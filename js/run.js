@@ -1,0 +1,745 @@
+'use strict';
+// The run (v0.7.0). The user: "we'll have a roguelike function with normal fights, elites, etc. ... the
+// normal enemies should have 2-3 different attack patterns and styles so players need to learn those".
+// Their choices: a branching map (the whole area seen, the route picked), boons after fights and gold for
+// shops, and a fall ends the run.
+//
+//  - A run is one area: a map of rows of nodes joined by paths. Row 0 is fights; row 3 is treasure; row 6
+//    is a rest before the boss at the top. Between them: fights, elites (from row 2), shops and rests.
+//  - The hero's health carries from fight to fight. Focus starts afresh each fight.
+//  - A won fight gives gold and a pick of one of three boons (or none); an elite gives more gold and
+//    stronger boons. A shop sells boons and mending for gold. A rest heals, or trains a boon.
+//  - A fall ends the run; beating the boss clears the area. Either way, Space starts a new run.
+//  - The boss is a stand-in until the user's first boss is designed (plan, section 2, decision 4).
+// Everything is drawn from the run's seed, so a run can be replayed.
+
+// ---------------------------------------------------------------- boons
+// tier 1: common; tier 2: from elites, treasure and the shop's dearer shelf. stat: added to the hero's
+// stats (v0.8.0); mod: changes to a fight (FIGHT_MODS in engine.js, added or multiplied); run: changes to
+// the run itself.
+const BOONS = {
+  whetstone:   { tier: 1, name: 'Whetstone',      text: 'STR +4.', stat: { str: 4 } },
+  keenEdge:    { tier: 1, name: 'Keen Edge',      text: 'CRIT +6%.', stat: { crit: 6 } },
+  fleetFoot:   { tier: 1, name: 'Fleet Foot',     text: 'SPD +2. Your turns come sooner.', stat: { spd: 2 } },
+  bankedCoals: { tier: 1, name: 'Banked Coals',   text: 'MAG +8. Your ember skills burn hotter.', stat: { mag: 8 } },
+  steady:      { tier: 1, name: 'Steady Stance',  text: 'A good block lets through a quarter, not half.', mod: { goodBlock: 0.25 }, set: true },
+  kindling:    { tier: 1, name: 'Kindling',       text: 'Start every fight with 2 more Focus.', mod: { startFocus: 2 } },
+  ironLungs:   { tier: 1, name: 'Iron Lungs',     text: '+100 max health, and heal 100.', run: { maxHp: 100 } },
+  lightStep:   { tier: 1, name: 'Light Step',     text: 'A dodge in time gives 1 Focus.', mod: { dodgeFocus: 1 } },
+  dressing:    { tier: 1, name: 'Field Dressing', text: 'Heal 50 after every won fight.', run: { healAfter: 50 } },
+  riposte:     { tier: 2, name: 'Riposte',        text: 'Counters hit half again as hard.', mod: { counterMul: 1.5 }, mul: true },
+  breaker:     { tier: 2, name: 'Breaker',        text: 'Stagger fills a third faster.', mod: { stagMul: 1.35 }, mul: true },
+  crushing:    { tier: 2, name: 'Crushing Blows', text: 'Broken enemies take double damage.', mod: { breakMult: 2 }, set: true },
+  emberHeart:  { tier: 2, name: 'Ember Heart',    text: 'Skills and the ultimate deal 25% more.', mod: { skillMul: 1.25 }, mul: true },
+  deepCut:     { tier: 2, name: 'Deep Cut',       text: 'Critical hits deal 35% more.', stat: { cdmg: 35 } },
+  lastLight:   { tier: 2, name: 'Last Light',     text: 'Ultimates cost 1 less Focus.', mod: { ultDiscount: 1 } },
+  // (v0.26.0) more of them (the user, 2026-12-05: "start developing boons"). Some use what crafted gear already
+  // does to a fight; all: added to everyone's stats, the party's too; for: offered only while that one is on
+  // the run, and about their own gauge.
+  deepBreath:  { tier: 1, name: 'Deep Breath',    text: 'Brace restores 8% of your health.', mod: { braceHeal: 0.08 } },
+  hammerWrist: { tier: 1, name: 'Hammer Wrist',   text: 'Counters stagger half again as much.', mod: { counterStag: 1.5 }, mul: true },
+  campTales:   { tier: 1, name: 'Campfire Tales', text: 'Everyone: STR +2, MAG +4.', all: { str: 2, mag: 4 } },
+  trailBread:  { tier: 1, name: 'Trail Bread',    text: 'Everyone: +40 max health, and heal 40.', run: { maxHpAll: 40 } },
+  thickHide:   { tier: 1, name: 'Thick Hide',     text: 'Everyone: DEF +4, RES +4.', all: { def: 4, res: 4 } },
+  marchSong:   { tier: 2, name: 'Marching Song',  text: 'Everyone: SPD +2.', all: { spd: 2 } },
+  gambit:      { tier: 2, name: 'Opening Gambit', text: 'The first clean blow on each enemy is a critical hit.', mod: { openCrit: 1 }, set: true },
+  hotStreak:   { tier: 2, name: 'Hot Streak',     text: 'A critical hit gives 1 Focus, once an action.', mod: { critFocus: 1 }, set: true },
+  slipstream:  { tier: 2, name: 'Slipstream',     text: 'A dodge in time gives Haste for 1 action.', mod: { dodgeHaste: 1 }, set: true },
+  stoneGuard:  { tier: 2, name: 'Stone Guard',    text: 'A perfect block restores 3% of your health.', mod: { blockHeal: 0.03 } },
+  flourish:    { tier: 1, name: 'Flourish',       text: "The duelist's clean cuts leave 1 more Mark.", mod: { markMore: 1 }, set: true, for: 'duelist' },
+  executioner: { tier: 2, name: 'Executioner',    text: 'His finishers gain 12% more for each Mark.', mod: { reapMore: 0.12 }, for: 'duelist' },
+  heldBreath:  { tier: 1, name: 'Held Breath',    text: 'The archer starts each fight with 2 Steady.', mod: { steadyStart: 2 }, set: true, for: 'archer' },
+  trueFlight:  { tier: 2, name: 'True Flight',    text: 'Each point of Steady adds 4% more to her shots.', mod: { steadyMore: 0.04 }, for: 'archer' },
+  evensong:    { tier: 1, name: 'Evensong',       text: 'The healer starts each fight with 2 Resonance.', mod: { chimeStart: 2 }, set: true, for: 'healer' },
+  warmLantern: { tier: 2, name: 'Warm Lantern',   text: 'Each of her turns, her lantern mends whoever is lowest, more for each Resonance she holds.', mod: { glowMore: 0.5 }, set: true, for: 'healer' },
+  // (v0.27.0) boons about how you play, ideas taken from Expedition 33's Pictos, Dead Cells, Slay the Spire and
+  // Darkest Dungeon (the user: "more universal boons are good! gameplay based ones are good, too"). Our own
+  // names and numbers; each one leans on the presses.
+  rhythm:      { tier: 2, name: 'Unbroken Rhythm', text: 'Every clean press in a row, by anyone, adds 2% to every blow the party lands (up to 20%). A miss, or a blow that gets through, ends it.', mod: { streakMul: 0.02 }, set: true },
+  secondWind:  { tier: 2, name: 'Second Wind',    text: 'Once a fight, each hero lives through the blow that would fell them, with 1 health.', mod: { lastStand: 1 }, set: true },
+  shellWill:   { tier: 1, name: 'Shell of Will',  text: 'Brace also wards a tenth of your health until your next turn.', mod: { braceWard: 0.1 }, set: true },
+  primer:      { tier: 2, name: 'Riposte Primer', text: 'After a counter, the one who countered deals 30% more with their next action.', mod: { primed: 0.3 }, set: true },
+  glassEdge:   { tier: 2, name: 'Glass Edge',     text: 'A dare: the party deals 30% more, but every timing window is a fifth narrower.', mod: { glassMul: 1.3, glassTight: 0.8 }, set: true },
+  shatter:     { tier: 2, name: 'Shatterpoint',   text: 'Breaking an enemy gives whoever broke it 2 Focus, and doubles the Marks on it.', mod: { breakFocus: 2, breakMarks: 1 }, set: true },
+  firstLight:  { tier: 1, name: 'Opening Bell',   text: "Each hero's first attack of a fight deals 25% more.", mod: { firstMul: 0.25 } },
+  reapersDue:  { tier: 1, name: "Reaper's Due",   text: 'Felling an enemy gives 1 Focus and restores 5% of your health.', mod: { killFocus: 1, killHeal: 0.05 } },
+  wallBack:    { tier: 2, name: 'Back to the Wall', text: 'Below a third of their health, a hero deals 35% more.', mod: { lowMul: 0.35 }, set: true },
+  coverCall:   { tier: 1, name: 'Covering Call',  text: 'When one hero counters, everyone else gains 1 Focus.', mod: { coverFocus: 1 }, set: true, party: true },
+  // one each for the hero and the three newest (the duelist's about his string's gamble)
+  bankedFire:  { tier: 1, name: 'Banked Fire',    text: 'The hero starts each fight with 2 Heat.', mod: { heatStart: 2 }, set: true },
+  hedge:       { tier: 1, name: 'Gilded Edge',    text: "The duelist's perfect zone, where Q lays a golden Mark, is half again as wide.", mod: { perfectMore: 0.2 }, set: true, for: 'duelist' },
+  allIn:       { tier: 2, name: 'Golden Hour',    text: 'His golden Marks count as three Marks when a finisher spends them, not two.', mod: { goldMark: 1 }, set: true, for: 'duelist' },
+  pitch:       { tier: 1, name: 'Perfect Pitch',  text: 'A song of hers answered with every note clean gives 1 more Resonance.', mod: { songMore: 1 }, set: true, for: 'healer' },
+  // (v0.27.1) more (the user: "add even more boons")
+  bloodPrice:  { tier: 1, name: 'Blood Price',    text: 'A critical hit restores 3% of your health, once an action.', mod: { critHeal: 0.03 } },
+  rattle:      { tier: 1, name: 'Rattling Guard', text: 'Perfect blocks stagger the attacker twice as much.', mod: { blockStag: 2 }, set: true },
+  grief:       { tier: 2, name: 'Grief into Fire', text: 'When a hero falls, the others gain 2 Focus and deal 20% more for the rest of the fight.', mod: { fallFocus: 2, fallMul: 0.2 }, set: true, party: true },
+  barbs:       { tier: 1, name: 'Barbed Guard',   text: 'A blow you block in time cuts the one who struck for a quarter of it.', mod: { thorn: 0.25 } },
+  tailwind:    { tier: 1, name: 'Tailwind',       text: 'Any Haste you earn lasts one action longer.', mod: { hasteMore: 1 }, set: true },
+  mercy:       { tier: 2, name: 'Mercy Stroke',   text: 'Blows on an enemy below a quarter of its health deal 40% more.', mod: { lowFoeMul: 0.4 }, set: true },
+  layered:     { tier: 1, name: 'Layered Wards',  text: 'Every ward the party raises is a third stronger.', mod: { wardMul: 1.33 }, set: true },
+  loadedDice:  { tier: 2, name: 'Loaded Dice',    text: 'A dare: everyone gets CRIT +12%, but blows that do not crit deal 10% less.', all: { crit: 12 }, mod: { nonCritMul: 0.9 }, set: true },
+  patience:    { tier: 1, name: 'Patient Blade',  text: 'After a Brace, your next action deals 40% more.', mod: { braceNext: 0.4 }, set: true },
+  tithe:       { tier: 1, name: 'Ember Tithe',    text: 'A quarter more gold from every fight and chest.', run: { goldMore: 0.25 }, set: true },
+  purse:       { tier: 1, name: "Pilgrim's Purse", text: 'Boons in shops cost a fifth less.', run: { priceOff: 0.2 }, set: true },
+  wildfire:    { tier: 1, name: 'Wildfire',       text: 'A blow that gets through knocks off half as much of his Heat.', mod: { heatKeep: 2 }, set: true },
+  wellspring:  { tier: 1, name: 'Wellspring',     text: 'The mage starts each fight holding an Echo of water.', mod: { echoStart: 'water' }, set: true, for: 'mage' },
+  calmBreath:  { tier: 1, name: 'Calm Breath',    text: 'A missed release halves her Steady instead of losing it all.', mod: { steadyKeep: 1 }, set: true, for: 'archer' },
+  oldMask:     { tier: 1, name: 'Well-worn Mask', text: 'The duelist puts his mask back on a turn sooner.', mod: { bareLess: 1 }, set: true, for: 'duelist' },
+  harmony:     { tier: 2, name: 'Harmony',        text: 'A song of hers answered all clean gives every hero 1 Focus.', mod: { songFocus: 1 }, set: true, for: 'healer' },
+};
+
+// ---------------------------------------------------------------- encounters
+// Where enemies stand, by how many there are (the fight layouts used so far).
+function placeEnemies(kinds) {
+  const at = kinds.length === 1 ? [[452, 0]] : kinds.length === 2 ? [[440, 14], [522, -14]] : [[430, 12], [490, -22], [556, 2]];
+  return kinds.map((k, i) => ({ kind: k, x: at[i][0], y: FIGHT_Y + at[i][1] + (k === 'duskwing' ? -6 : 0) })).map(e => (e.kind === 'shellbeast' ? Object.assign(e, { x: 430 }) : e));   // (the shell beast is long: it stands further in)
+}
+const ENCOUNTERS = {
+  early: [
+    { name: 'A Tusker', kinds: ['tusker'] },
+    { name: 'Two Duskwings', kinds: ['duskwing', 'duskwing'] },
+  ],
+  late: [
+    { name: 'Two Tuskers', kinds: ['tusker', 'tusker'] },
+    { name: 'Tusker and Duskwing', kinds: ['tusker', 'duskwing'] },
+    { name: 'Tusker and two Duskwings', kinds: ['tusker', 'duskwing', 'duskwing'] },
+  ],
+  elite: [
+    { name: 'Elite: the Sparring Golem', kinds: ['golem'] },
+    { name: 'Elite: Golem and Duskwing', kinds: ['golem', 'duskwing'] },
+  ],
+  boss: [
+    { name: 'The Shell Beast', kinds: ['shellbeast'] },          // (v0.25.0: it was a stand-in, Golem and Tusker)
+  ],
+};
+
+const NODE = {
+  fight:    { name: 'Fight',    text: 'Normal enemies. Gold and a boon.' },
+  elite:    { name: 'Elite',    text: 'A tough enemy. More gold, a stronger boon.' },
+  rest:     { name: 'Rest',     text: 'Heal, or train a new boon.' },
+  shop:     { name: 'Shop',     text: 'Spend gold on boons and mending.' },
+  treasure: { name: 'Treasure', text: 'Gold, and a choice of strong boons.' },
+  event:    { name: 'Event',    text: 'Something on the road.' },
+  boss:     { name: 'Boss',     text: 'The end of the area.' },
+};
+
+const MAP_ROWS = 8, MAP_COLS = 4;
+
+// ---------------------------------------------------------------- the scripted first run (v0.18.0, plan 07)
+// Until Area 1 has been cleared once, its map is set by hand, each stop teaching one thing in order (plan 07
+// section 2). A stop with enc fights exactly that; an event stop opens EVENTS[event]. The meeting with the
+// mage is only on it until she has been met; after that her stop is treasure.
+// (row, column, type, and what: an encounter's name and kinds, or an event's id)
+const STORY_STOPS = [
+  [0, 1.5, 'fight', { name: 'A Tusker', kinds: ['tusker'] }],
+  [1, 1.5, 'fight', { name: 'Two Duskwings', kinds: ['duskwing', 'duskwing'] }],
+  [2, 1.5, 'event', 'shrine'],
+  [3, 1.5, 'rest'],
+  [4, 1.5, 'fight', { name: 'Tusker and Duskwing', kinds: ['tusker', 'duskwing'] }],      // (the shell fight, once its enemy is drawn: plan 07)
+  [5, 1, 'fight', { name: 'Two Tuskers', kinds: ['tusker', 'tusker'] }],
+  [5, 2, 'shop'],
+  [6, 1.5, 'elite', { name: 'Elite: the Sparring Golem', kinds: ['golem'] }],
+];
+
+// ---------------------------------------------------------------- events (v0.18.0, plan 02 section 5)
+// An event: a title, two or three lines, and two to four choices with their effects written on them.
+// act(s) does what the choice does; it may start a fight (Run.fight).
+const EVENTS = {
+  // the mage, met on the road (plan 07 stop 3): either way she joins
+  shrine: {
+    title: 'A SHRINE ON THE ROAD', pic: 'full.mage.action', cut: 'shrine',      // (cut: a cutscene before the choice, js/cutscene.js)
+    lines: ['Duskwings wheel over a roadside shrine, diving at someone inside.', 'A girl holds them off with an open book of runes, frost cracking off its pages.', 'There are too many.'],
+    choices: [
+      { label: 'Step in beside her', sub: 'Fight them together. She joins you.', act: s => { Run.join('mage'); s.afterCut = 'shrineAfter'; Run.fight({ name: 'At the shrine', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
+      { label: 'Draw them off her', sub: 'Fight them alone. She follows after.', act: s => { s.joinAfter = 'mage'; s.afterCut = 'shrineAfter'; Run.fight({ name: 'At the shrine', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
+    ],
+  },
+};
+
+const Run = {
+  s: null,
+
+  // A new run from a seed. gear: the pieces he sets out in ([{ id, lv }], what is worn at the Gate);
+  // they stay as they are for the whole run.
+  start(seed, gear = wornNowOf('hero')) {
+    const r = makeRng((seed * 2654435761) >>> 0), hp = heroWith(gear).hp;
+    // party: who walks the road with him (v0.13.0: the mage, once she has come to town), each with health
+    // carried from fight to fight like his
+    // (v0.26.0) each sets out in what they wear, like him
+    const party = partyOf().map(kind => { const g = wornNowOf(kind), hp = fighterWith(kind, g).hp; return { kind, hp, hpMax: hp, gear: g }; });
+    this.s = { seed, r, map: Bank.story.cleared1 ? this.makeMap(r) : this.storyMap(), story: !Bank.story.cleared1, at: null, path: [], hp, hpMax: hp, gold: 0, boons: [], fights: 0, n: 0, result: null, gear, party,
+      pack: {}, embers: 0, home: null,     // pack: items found this run; embers; home: what came back when it ended
+      seen: {}, elites: 0, before: null }; // seen, elites: what was learned of the monsters (items.js, Bank.seen); before: home as it was when the run ended
+    RunUI.open('map');
+  },
+
+  // The map: four walkers climb from row 0, each step up and at most one column across; the nodes and
+  // paths they leave are the map. Every node of row 6 leads to the boss.
+  makeMap(r) {
+    const nodes = {}, edges = {}, id = (row, c) => row + ',' + c;
+    const node = (row, c) => nodes[id(row, c)] || (nodes[id(row, c)] = { id: id(row, c), row, c, type: null });
+    const link = (a, b) => { (edges[a] = edges[a] || []); if (!edges[a].includes(b)) edges[a].push(b); };
+    const cols = [0, 1, 2, 3];
+    for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cols[i], cols[j]] = [cols[j], cols[i]]; }
+    const starts = cols.slice(0, 3);
+    starts.push(starts[0]);
+    for (const s of starts) {
+      let c = s;
+      node(0, c);
+      for (let row = 0; row < MAP_ROWS - 2; row++) {
+        const nc = clamp(c + Math.floor(r() * 3) - 1, 0, MAP_COLS - 1);
+        node(row + 1, nc); link(id(row, c), id(row + 1, nc)); c = nc;
+      }
+    }
+    const boss = nodes['7,b'] = { id: '7,b', row: 7, c: 1.5, type: 'boss' };
+    for (const n of Object.values(nodes)) if (n.row === MAP_ROWS - 2) link(n.id, boss.id);
+    // what each node is
+    const pick = (row) => {
+      const x = r();
+      if (row === 0) return 'fight';
+      if (row === 3) return 'treasure';
+      if (row === MAP_ROWS - 2) return 'rest';
+      if (row <= 2) return x < 0.62 ? 'fight' : x < 0.74 ? 'elite' : x < 0.87 ? 'shop' : 'rest';
+      return x < 0.5 ? 'fight' : x < 0.75 ? 'elite' : x < 0.88 ? 'shop' : 'rest';
+    };
+    for (const n of Object.values(nodes)) if (!n.type) n.type = pick(n.row);
+    // at least one elite and one shop in the middle rows
+    const mid = Object.values(nodes).filter(n => n.row === 4 || n.row === 5);
+    if (!mid.some(n => n.type === 'elite')) mid[0].type = 'elite';
+    if (!Object.values(nodes).some(n => n.type === 'shop')) mid[mid.length - 1].type = 'shop';
+    // no elite at row 1, and the same kind not twice running on a path where it can be helped
+    for (const n of Object.values(nodes)) if (n.row === 1 && n.type === 'elite') n.type = 'fight';
+    return { nodes, edges };
+  },
+
+  // The scripted first run's map (STORY_STOPS): each row joins every stop of the row above to every stop of
+  // the row below, and the last row to the boss.
+  storyMap() {
+    const nodes = {}, edges = {};
+    for (const [row, c, type, what] of STORY_STOPS) {
+      const n = { id: row + ',' + c, row, c, type };
+      if (type === 'event') { if (Bank.story.metMage && what === 'shrine') n.type = 'treasure'; else n.event = what; }
+      else if (what) n.enc = what;
+      nodes[n.id] = n;
+    }
+    const all = Object.values(nodes);
+    for (const a of all) for (const b of all) if (b.row === a.row + 1) (edges[a.id] = edges[a.id] || []).push(b.id);
+    nodes['7,b'] = { id: '7,b', row: 7, c: 1.5, type: 'boss' };
+    for (const a of all) if (a.row === MAP_ROWS - 2) (edges[a.id] = edges[a.id] || []).push('7,b');
+    return { nodes, edges };
+  },
+  // Someone joins the run, at full health, and for good (Bank.story).
+  join(kind) {
+    const s = this.s;
+    if (!(s.party || []).some(p => p.kind === kind)) { const g = wornNowOf(kind), hp = fighterWith(kind, g).hp; (s.party = s.party || []).push({ kind, hp, hpMax: hp, gear: g }); }
+    if (kind === 'mage') { Bank.story.metMage = true; Bank.save(); }
+  },
+  // A fight of the run: enc, an encounter ({ name, kinds }); kind, the stop's kind (fight, elite, boss).
+  fight(enc, kind) {
+    const s = this.s;
+    const def = withParty({ name: enc.name, heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y, hp: s.hp, hpMax: s.hpMax, stats: this.stats() }], enemies: placeEnemies(enc.kinds) },
+      (s.party || []).map(p => ({ kind: p.kind, hp: p.hp, hpMax: p.hpMax, stats: this.statsOf(p.kind) })));
+    startRunFight(def, (s.seed * 131 + s.n * 7919) >>> 0, this.mods(), kind);
+  },
+
+  // Where the hero can go next.
+  next() {
+    const s = this.s;
+    if (!s.at) return Object.values(s.map.nodes).filter(n => n.row === 0);
+    return (s.map.edges[s.at] || []).map(id => s.map.nodes[id]);
+  },
+  node(id) { return this.s.map.nodes[id]; },
+  owns(id) { return this.s.boons.filter(b => b === id).length; },
+
+  // The changes to a fight, gathered: the special effects of the pieces worn, then the boons'
+  // (modAdd in engine.js says how two of a kind combine).
+  mods() {
+    const m = Object.assign({}, gearTotals(this.s.gear.concat(...(this.s.party || []).map(p => p.gear || []))).mods);          // (the party's pieces too)
+    for (const id of this.s.boons) for (const k in BOONS[id].mod || {}) modAdd(m, k, BOONS[id].mod[k]);
+    return m;
+  },
+  runMod(k) { return this.s.boons.reduce((a, id) => a + ((BOONS[id].run || {})[k] || 0), 0); },
+  // The hero's stats in this run: the kit's, plus the pieces worn, plus what the boons add.
+  stats() {
+    const st = heroWith(this.s.gear).st;
+    for (const id of this.s.boons) for (const k in BOONS[id].stat || {}) st[k] += BOONS[id].stat[k];
+    for (const id of this.s.boons) for (const k in BOONS[id].all || {}) st[k] += BOONS[id].all[k];
+    return st;
+  },
+  // (v0.26.0) one of the party's stats in this run: their kit's, plus the boons that are for everyone
+  statsOf(kind) {
+    const P = (this.s.party || []).find(p => p.kind === kind), st = fighterWith(kind, (P && P.gear) || []).st;
+    for (const id of this.s.boons) for (const k in BOONS[id].all || {}) st[k] = (st[k] || 0) + BOONS[id].all[k];
+    return st;
+  },
+
+  // Three boons not yet owned (stackable ones may come again): tier 2 for elites and treasure.
+  offer(n, tier2) {
+    const s = this.s, pool = Object.keys(BOONS).filter(id => (BOONS[id].set || BOONS[id].tier === 2 ? !this.owns(id) : this.owns(id) < 2))
+      .filter(id => !BOONS[id].for || (s.party || []).some(p => p.kind === BOONS[id].for))          // (theirs only while they are on the run)
+      .filter(id => !(BOONS[id].all || BOONS[id].party || (BOONS[id].run || {}).maxHpAll) || (s.party || []).length);
+    const want = pool.filter(id => (tier2 ? BOONS[id].tier === 2 : BOONS[id].tier === 1));
+    const from = want.length >= n ? want : pool, out = [];
+    while (out.length < n && out.length < from.length) { const id = from[Math.floor(s.r() * from.length)]; if (!out.includes(id)) out.push(id); }
+    return out;
+  },
+  gain(id) {
+    const s = this.s;
+    s.boons.push(id);
+    const B = BOONS[id];
+    if (B.run && B.run.maxHp) { s.hpMax += B.run.maxHp; s.hp = Math.min(s.hpMax, s.hp + B.run.maxHp); }
+    if (B.run && B.run.maxHpAll) for (const p of runParty(s)) { const n = B.run.maxHpAll; p.grow(n); }
+    Sfx.play('flare');
+  },
+
+  // The pieces whose blueprint or relic can't drop again: known, owned, or already in the pack.
+  have() {
+    const h = {}, P = this.s.pack;
+    for (const id in GEAR) if (Bank.knows(id) || P['bp_' + id] || P['relic_' + id] || (GEAR[id].relic && Bank.gear.some(p => p.id === id))) h[id] = true;
+    return h;
+  },
+  // Into the pack.
+  stow(pile, embers) {
+    const s = this.s;
+    for (const id in pile) s.pack[id] = (s.pack[id] || 0) + pile[id];
+    s.embers += embers;
+  },
+  // The run is over: what comes home (docs/plan/04, section 6). Won: the whole pack and the embers.
+  // Fallen: the embers, and FALL_KEEPS items of the player's choice, picked on the last screen.
+  endRun() {
+    const s = this.s, won = s.result === 'won';
+    // (home as it was, so the town can say what is new when he walks back in: town.js, Town.home)
+    s.before = { open: { stall: townOpen('stall'), archive: townOpen('archive') }, prints: Object.assign({}, Bank.prints), relics: Bank.gear.filter(p => GEAR[p.id].relic).map(p => p.id), kinds: Object.keys(Bank.seen).filter(k => Bank.seen[k].met) };
+    // what was learned comes home whether he won or fell
+    Bank.elites += s.elites;
+    for (const k in s.seen) { const o = Bank.know(k), e = s.seen[k]; o.met += e.met; o.felled += e.felled; Object.assign(o.drops, e.drops); }
+    Bank.runs++; Bank.embers += s.embers;
+    if (won) { Bank.wins++; Bank.story.cleared1 = true; for (const id in s.pack) Bank.add(id, s.pack[id]); }
+    s.home = { won, embers: s.embers, items: won ? itemList(s.pack) : [], pick: won ? 0 : Math.min(FALL_KEEPS, itemCount(s.pack)) };
+    Bank.save();
+  },
+  // One item from a fallen run's pack, carried home.
+  carryHome(id) {
+    const s = this.s, h = s.home;
+    if (!h || h.pick <= 0 || !s.pack[id]) return;
+    s.pack[id]--; h.pick--; Bank.add(id, 1);
+    const got = h.items.find(e => e[0] === id);
+    if (got) got[1]++; else h.items.push([id, 1]);
+    Bank.save(); Sfx.play('coin');
+  },
+
+  // Go to a node.
+  enter(n) {
+    const s = this.s;
+    s.at = n.id; s.path.push(n.id); s.n++;
+    if (n.type === 'fight' || n.type === 'elite' || n.type === 'boss') {
+      const pool = n.type === 'fight' ? (n.row <= 2 ? ENCOUNTERS.early : ENCOUNTERS.late) : ENCOUNTERS[n.type];
+      this.fight(n.enc || pool[Math.floor(s.r() * pool.length)], n.type);
+      return;
+    }
+    if (n.type === 'event') { const E = EVENTS[n.event], go = () => { RunUI.event = E; RunUI.open('event'); }; if (E.cut) Cutscene.play(E.cut, go); else go(); return; }
+    if (n.type === 'rest') RunUI.open('rest');
+    else if (n.type === 'shop') { RunUI.shop = this.offer(2, false).concat(this.offer(1, true)); RunUI.open('shop'); }
+    else if (n.type === 'treasure') {
+      // gold, one or two essences, and a choice of strong boons
+      const g = Math.round((22 + Math.floor(s.r() * 8)) * (1 + this.runMod('goldMore'))), dr = makeRng((s.seed * 977 + s.n * 31) >>> 0), got = {};
+      for (let i = 0, k = 1 + Math.floor(dr() * 2); i < k; i++) { const id = ESSENCES[Math.floor(dr() * ESSENCES.length)]; got[id] = (got[id] || 0) + 1; }
+      // now and then, a relic: a finished piece, found whole
+      if (dr() < RELIC_CHANCE) { const id = relicPick(dr(), this.have()); if (id) got['relic_' + id] = 1; }
+      s.gold += g; this.stow(got, 0);
+      RunUI.reward = { gold: g, boons: this.offer(3, true), title: 'TREASURE', drops: itemList(got), embers: 0 };
+      RunUI.open('reward'); Sfx.play('win');
+    }
+  },
+
+  // What a fight taught: each kind met, how many fell, an elite beaten (for the Archive and the stall).
+  note(foes, won, kind) {
+    const s = this.s, know = k => s.seen[k] || (s.seen[k] = { met: 0, felled: 0, drops: {} }), met = {};
+    for (const u of foes) if (u.kind && DROPS_OF[u.kind]) { if (!met[u.kind]) { met[u.kind] = true; know(u.kind).met++; } if (won) know(u.kind).felled++; }
+    if (won && kind === 'elite') s.elites++;
+    return know;
+  },
+  // A fight of the run is over.
+  afterFight(F, kind) {
+    const s = this.s, hero = F.units.find(u => u.side === 'hero'), foes = F.units.filter(u => u.side === 'enemy');
+    s.hp = hero ? hero.hp : 0;
+    // the party: whoever fell in a fight that was won gets up again with a tenth of their health
+    const up = u => (u.hp > 0 ? u.hp : F.over === 'won' ? Math.ceil(u.hpMax * PARTY_UP) : 0);
+    if (hero) s.hp = up(hero);
+    (s.party || []).forEach((p, i) => { const u = F.units.filter(q => q.side === 'hero')[i + 1]; if (u) p.hp = up(u); });
+    Bank.learn(F);
+    RunUI.stats = F.stats ? Object.assign({}, F.stats) : null;
+    const know = this.note(foes, F.over === 'won', kind);
+    if (F.over !== 'won') { s.result = 'lost'; this.endRun(); RunUI.open('over'); return; }
+    s.fights++;
+    // (someone who follows after the fight: the mage, when he drew the Duskwings off her alone)
+    if (s.joinAfter) { this.join(s.joinAfter); s.joinAfter = null; }
+    // what the enemies dropped (items.js): its own dice, so the rest of the run is the same however the
+    // fight went
+    const dr = makeRng((s.seed * 977 + s.n * 31) >>> 0);
+    const D = foes.length && foes[0].kind ? dropsFor(dr, foes, kind, !(F.stats && F.stats.taken), this.have()) : { items: [], embers: 0 };
+    this.stow(Object.fromEntries(D.items), D.embers);
+    for (const [id] of D.items) if (ITEMS[id].from) know(ITEMS[id].from).drops[id] = true;
+    if (kind === 'boss') { s.result = 'won'; this.endRun(); RunUI.open('over'); return; }
+    s.hp = Math.min(s.hpMax, s.hp + this.runMod('healAfter'));
+    for (const p of s.party || []) p.hp = Math.min(p.hpMax, p.hp + this.runMod('healAfter'));
+    const g = Math.round((kind === 'elite' ? 30 + Math.floor(s.r() * 9) : 10 + Math.floor(s.r() * 7)) * (1 + this.runMod('goldMore')));
+    s.gold += g;
+    RunUI.reward = { gold: g, boons: this.offer(3, kind === 'elite'), title: kind === 'elite' ? 'ELITE DEFEATED' : 'VICTORY', stats: RunUI.stats, drops: D.items, embers: D.embers };
+    // (v0.19.0) a cutscene after the fight (the shrine: the two of them, after), then the reward
+    if (s.afterCut) { const id = s.afterCut; s.afterCut = null; Cutscene.play(id, () => RunUI.open('reward')); } else RunUI.open('reward');
+    Sfx.play('coin');
+  },
+};
+
+// ---------------------------------------------------------------- the screens between fights
+
+const boonPrice = id => Math.round(PRICE[BOONS[id].tier] * (1 - Run.runMod('priceOff')));
+const PRICE = { 1: 35, 2: 60 }, MEND = { hp: 130, gold: 20 }, REST_HEAL = 0.35, PARTY_UP = 0.1;
+// everyone on the run with their health: the hero first, then the party ({ name, hp, hpMax, ref })
+const runParty = s => [{ name: 'Hero', hp: s.hp, hpMax: s.hpMax, set: v => { s.hp = v; }, grow: n => { s.hpMax += n; s.hp = Math.min(s.hpMax, s.hp + n); } }].concat((s.party || []).map(p => ({ name: KITS[p.kind].name, hp: p.hp, hpMax: p.hpMax, set: v => { p.hp = v; }, grow: n => { p.hpMax += n; p.hp = Math.min(p.hpMax, p.hp + n); } })));
+
+const RunUI = {
+  mode: null, sel: 0, reward: null, shop: null, msg: null, t0: 0,
+
+  open(mode) {
+    if (App.screen !== 'run') { this.visit = (this.visit || 0) + 1; uiWipeStart(); }
+    this.mode = mode; this.sel = 0; this.msg = null; this.t0 = App.wall; this.n = (this.n || 0) + 1;
+    App.screen = 'run';
+    if (mode === 'map') { const nx = Run.next(); this.sel = Math.max(0, nx.findIndex(n => n.type === 'fight')); }
+  },
+
+  // the choices on the current screen: { label, sub, ok, act }
+  rows() {
+    const s = Run.s;
+    if (this.mode === 'reward') return this.reward.boons.map(id => ({ boon: id, act: () => { Run.gain(id); this.open('map'); } }))
+      .concat([{ label: 'Take nothing', act: () => this.open('map') }]);
+    if (this.mode === 'shop') return this.shop.map(id => ({ boon: id, price: boonPrice(id), ok: !Run.owns(id) || !BOONS[id].set,
+      act: () => { const p = boonPrice(id); if (s.gold < p) return this.no('Not enough gold'); s.gold -= p; Run.gain(id); this.shop = this.shop.filter(b => b !== id); this.sel = 0; } }))
+      .concat([{ label: `Mend ${MEND.hp} health` + ((s.party || []).length ? ' each' : ''), price: MEND.gold, act: () => { const P = runParty(s); if (s.gold < MEND.gold) return this.no('Not enough gold'); if (P.every(p => p.hp >= p.hpMax)) return this.no('Already whole'); s.gold -= MEND.gold; for (const p of P) p.set(Math.min(p.hpMax, p.hp + MEND.hp)); Sfx.play('brace'); } },
+        { label: 'Leave', act: () => this.open('map') }]);
+    if (this.mode === 'rest') {
+      const heal = Math.round(s.hpMax * REST_HEAL), party = (s.party || []).length;
+      return [{ label: party ? `Rest: everyone heals ${Math.round(REST_HEAL * 100)}%` : `Rest: heal ${heal} health`, sub: runParty(s).map(p => `${p.hp} / ${p.hpMax}`).join(', ') + ' now', act: () => { for (const p of runParty(s)) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * REST_HEAL))); Sfx.play('brace'); this.open('map'); } },
+        { label: 'Train: learn a boon', sub: 'One at random', act: () => { const o = Run.offer(1, false); if (o.length) { Run.gain(o[0]); this.msg = { text: 'Learned ' + BOONS[o[0]].name, t0: App.wall }; } this.open('map'); } }];
+    }
+    if (this.mode === 'over') {
+      // a fallen run: first choose what to carry home (the rarest nine are offered)
+      if (s.home && s.home.pick > 0) return itemList(s.pack).slice(0, 9).map(([id, n]) => ({ item: id, n, small: true, act: () => { Run.carryHome(id); this.sel = 0; this.t0 = App.wall; } }));
+      return [{ label: 'Return to town', act: () => Town.home() }];
+    }
+    if (this.mode === 'pack') return [{ label: 'Back to the map', act: () => this.open('map') }];
+    if (this.mode === 'event') return this.event.choices.map(c => ({ label: c.label, sub: c.sub, tall: true, act: () => c.act(s) }));
+    return [];
+  },
+  no(text) { this.msg = { text, t0: App.wall }; this.denyT = UIA.now(); Sfx.play('deny'); },
+
+  key(code) {
+    if (this.mode === 'map') {
+      const nx = Run.next();
+      if (code === 'ArrowLeft' || code === 'KeyA' || code === 'ArrowUp' || code === 'KeyW') { this.sel = (this.sel + nx.length - 1) % nx.length; Sfx.play('uiMove'); }
+      else if (code === 'ArrowRight' || code === 'KeyD' || code === 'ArrowDown' || code === 'KeyS') { this.sel = (this.sel + 1) % nx.length; Sfx.play('uiMove'); }
+      else if (ACT_KEYS.has(code) && nx[this.sel]) { Sfx.play('ui'); Run.enter(nx[this.sel]); }
+      else if (code === 'KeyI' || code === 'Tab') { Sfx.play('ui'); this.open('pack'); }
+      else return false;
+      return true;
+    }
+    if (this.mode === 'pack' && (code === 'KeyI' || code === 'Tab' || code === 'Escape' || DODGE_KEYS.has(code))) { Sfx.play('uiBack'); this.open('map'); return true; }
+    const rows = this.rows();
+    if (!rows.length) return false;
+    if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowLeft' || code === 'KeyA') { this.sel = (this.sel + rows.length - 1) % rows.length; Sfx.play('uiMove'); }
+    else if (code === 'ArrowDown' || code === 'KeyS' || code === 'ArrowRight' || code === 'KeyD') { this.sel = (this.sel + 1) % rows.length; Sfx.play('uiMove'); }
+    else if (ACT_KEYS.has(code)) { if (App.wall - this.t0 < 0.3) return true; Sfx.play('ui'); rows[clamp(this.sel, 0, rows.length - 1)].act(); }
+    else return false;
+    return true;
+  },
+  click(x, y) {
+    if (this.mode === 'map') {
+      const nx = Run.next();
+      let best = -1, bd = 1e9;
+      nx.forEach((n, i) => { const p = this.nodeXY(n), d = Math.hypot(x - p.x, y - p.y); if (d < bd) { bd = d; best = i; } });
+      if (best >= 0 && bd < 14) { if (best === this.sel) { Sfx.play('ui'); Run.enter(nx[best]); } else { this.sel = best; Sfx.play('uiMove'); } }
+      return;
+    }
+    const L = this.layout(), i = L.rowAt(x, y);
+    if (i >= 0) { if (i === this.sel) this.key('Space'); else { this.sel = i; Sfx.play('uiMove'); } }
+  },
+
+  // ---- drawing
+  nodeXY(n) { return { x: Math.round(n.type === 'boss' ? 446 : 446 + (n.c - 1.5) * 58 + (n.row % 2 ? 7 : -7)), y: n.type === 'boss' ? 52 : 292 - n.row * 33 }; },
+
+  draw(t) {
+    if (this.mode !== 'rest') uiBox(0, 0, AW, AH, 'rgba(10,5,5,0.5)');          // (v0.24.1: the campfire is seen undimmed)
+    this.drawSide(t);
+    if (this.mode === 'map') this.drawMap(t);
+    else this.drawChoices(t);
+    if (this.msg && App.wall - this.msg.t0 < 1.6) uiText(this.msg.text, AW / 2, AH - 12, { color: '#ffe08c', edge: 'line', align: 'center' });
+  },
+
+  // the hero's state, on the left: health, gold, boons. It slides in when the run screens come back
+  // from a fight; gold counts up and health drains or fills, as in the JRPG study.
+  drawSide(t) {
+    const s = Run.s, g = UI.g, k = uiEase(UIA.since('run.side', this.visit), 0.13), w0 = UIA.now();
+    g.save(); g.translate(-Math.round((1 - k) * 60), 0);
+    uiPanel(0, 14, 176, 332, 'THE RUN', { cut: 'right', fade: 6, lean: 26, big: false });
+    const hp = UIA.tween('run.hp', s.hp, 0.35, 0.25), lo = Math.min(hp, s.hp), hi = Math.max(hp, s.hp);
+    uiText((s.party || []).length ? 'HERO' : 'HP', 16, 54, { color: HY.dim });
+    uiText(`${Math.round(hp)} / ${s.hpMax}`, 140, 54, { color: s.hp / s.hpMax < 0.3 ? '#ff8a6e' : HY.cream, edge: 'line', align: 'right' });
+    uiBar(16, 59, 128, 4, lo / s.hpMax, HY.hp, hi / s.hpMax);
+    // the party under him, a line each, and the rest of the panel moved down to make room
+    (s.party || []).forEach((p, i) => {
+      const y = 74 + i * 14, ph = UIA.tween('run.hp.' + i, p.hp, 0.35, 0.25);
+      uiText(KITS[p.kind].name.toUpperCase(), 16, y, { color: HY.dim });
+      uiText(`${Math.round(ph)} / ${p.hpMax}`, 140, y, { color: p.hp / p.hpMax < 0.3 ? '#ff8a6e' : HY.cream, edge: 'line', align: 'right' });
+      uiBar(16, y + 4, 128, 2, Math.min(ph, p.hp) / p.hpMax, HY.hp, Math.max(ph, p.hp) / p.hpMax);
+    });
+    g.translate(0, (s.party || []).length * 16);
+    uiText('GOLD', 16, 80, { color: HY.dim });
+    const gold = Math.round(UIA.tween('run.gold', s.gold, 0.4, 0.15));
+    uiText(String(gold), 70, 80, { color: gold !== s.gold ? '#fff2cc' : HY.gold, align: 'right' });
+    // embers (kept between runs) and how much is in the pack
+    const emb = Math.round(UIA.tween('run.embers', s.embers, 0.4, 0.15)), packN = itemCount(s.pack);
+    uiText('EMBERS', 80, 80, { color: HY.dim });
+    uiText(String(emb), 134, 80, { color: emb !== s.embers ? '#fff2cc' : HY.hot[2], align: 'right' });
+    uiText('PACK', 16, 94, { color: HY.dim });
+    uiText(packN ? `${packN} item${packN > 1 ? 's' : ''}` : 'empty', 132, 94, { color: UIA.since('run.pack', packN) < 0.3 && Math.floor(w0 * 16) % 2 ? '#ffffff' : HY.cream, align: 'right' });
+    uiBox(16, 102, 110, 1, HY.hot[4]);
+    // the hero's stats, two to a line; one a boon has raised is gold, and flashes as it rises
+    const st = Run.stats(), base = KITS.hero.stats;
+    [['STR', 'str'], ['MAG', 'mag'], ['DEF', 'def'], ['RES', 'res'], ['SPD', 'spd'], ['CRIT', 'crit', '%'], ['CRIT DMG', 'cdmg']].forEach(([name, k, unit], i) => {
+      const x = 16 + (i % 2) * 64, y = 115 + Math.floor(i / 2) * 11, up = st[k] > (base[k] || 0), fresh = UIA.since('run.stat.' + k, st[k]);
+      uiText(name, x, y, { color: HY.dim });
+      uiText(k === 'cdmg' ? 'x' + (CRIT_BASE + st[k] / 100).toFixed(2) : st[k] + (unit || ''), k === 'cdmg' ? 124 : x + 54, y, { color: up && fresh < 0.3 && Math.floor(fresh * 16) % 2 ? '#ffffff' : up ? HY.gold : HY.cream, align: 'right' });
+    });
+    uiBox(16, 154, 110, 1, HY.hot[4]);
+    uiText('BOONS', 16, 167, { color: HY.hot[2] });
+    const seen = [];
+    for (const id of s.boons) if (!seen.includes(id)) seen.push(id);
+    if (!seen.length) uiText('none yet', 16, 180, { color: HY.faint });
+    // (v0.27.1) their pictures, five to a row, three rows (with more, the newest fourteen and a count of the rest);
+    // one held twice shows x2; one just gained flashes once
+    const show = seen.length > 15 ? seen.slice(-14) : seen;
+    show.forEach((id, i) => {
+      const n = Run.owns(id), fresh = UIA.since('run.boon.' + id, n), x = 16 + (i % 5) * 24, y = 173 + Math.floor(i / 5) * 25;
+      boonIconDraw(id, x, y, { on: fresh < 0.25 && Math.floor(fresh * 16) % 2 });
+      if (n > 1) uiText('x' + n, x + 23, y + 23, { color: HY.gold, edge: 'line', align: 'right' });
+    });
+    if (show.length < seen.length) uiText(`+${seen.length - show.length}`, 16 + 4 * 24 + 11, 173 + 2 * 25 + 15, { color: HY.dim, align: 'center' });
+    // the chosen stop on the map: what it is and what it gives (the legend is on the map itself)
+    const cur = this.mode === 'map' && Run.next()[this.sel];
+    if (cur) {
+      uiBox(16, 258, 110, 1, HY.hot[4]);
+      uiText('NEXT', 16, 272, { color: HY.hot[2] });
+      const ic = mapIcon(cur.type);
+      g.drawImage(ic, 16, 280);
+      uiText(NODE[cur.type].name.toUpperCase(), 40, 292, { color: HY.gold, track: 1 });
+      uiWrap(NODE[cur.type].text, 16, 312, 122, { color: HY.body });
+    }
+    g.restore();
+  },
+
+  drawMap(t) {
+    const s = Run.s, M = s.map, nx = Run.next(), cur = nx[this.sel], g = UI.g, w = UIA.now();
+    const k = uiEase(UIA.since('run.screen', this.n), 0.14);
+    g.save(); g.translate(Math.round((1 - k) * 80), 0);
+    // the slab, cut down its left to meet the side panel in one thin slash; on it, the map (runmap.js)
+    uiPanel(158, 14, 482, 336, null, { fade: 6, lean: 26 });
+    g.drawImage(MapArt.get(s, n => this.nodeXY(n)), MAPV.x, MAPV.y);
+    uiText('AREA 1', MAPV.x + 66, MAPV.y + 24, { color: '#fff0d0', align: 'center', track: 3 });
+    // everything still reachable through the chosen stop is lit, the rest dims (planning ahead, as in
+    // Slay the Spire)
+    const reach = new Set();
+    if (cur) { const q = [cur.id]; while (q.length) { const id = q.pop(); if (reach.has(id)) continue; reach.add(id); for (const b of M.edges[id] || []) q.push(b); } }
+    // over the sepia roads: the route walked in red ink, the open roads in ember, and the road to the
+    // chosen stop burning like a fuse toward it
+    for (const a in M.edges) for (const b of M.edges[a]) {
+      const pts = MapArt.roads[a + '>' + b], taken = s.path.includes(a) && s.path.includes(b) && s.path.indexOf(b) === s.path.indexOf(a) + 1;
+      const open = a === s.at && cur && b === cur.id, lit = reach.has(a) && reach.has(b);
+      if (!pts || !(taken || open || lit)) continue;
+      pts.forEach((p, i) => {
+        if (taken) { uiBox(p.x, p.y, 1, 1, '#a8202a'); uiBox(p.x + 1, p.y + 1, 1, 1, '#5a1014'); }
+        else if (open) { const f = ((i - Math.floor(w * 24)) % 7 + 7) % 7; if (i % 5 < 3 || f === 0) uiBox(p.x, p.y, 1, 1, f === 0 ? '#fff2cc' : f < 2 ? HY.hot[1] : HY.hot[2]); }
+        else if (i % 5 < 3) uiBox(p.x, p.y, 1, 1, HY.hot[3]);
+      });
+    }
+    const row0 = s.at ? M.nodes[s.at].row : 0;
+    for (const n of Object.values(M.nodes)) {
+      const p = this.nodeXY(n), can = nx.includes(n), done = s.path.includes(n.id), on = n === cur;
+      const state = done ? 'done' : can ? 'open' : n.row < row0 ? 'past' : reach.size && !reach.has(n.id) ? 'dim' : 'far';
+      mapStop(n.type, p.x, p.y, state, t);
+      if (on) {
+        // a diamond of fire round the chosen stop, snapping in with an overshoot
+        const r = Math.round((n.type === 'boss' ? 16 : 13) * uiBack(UIA.since('run.node', n.id), 0.1)) + Math.floor(t * 4) % 2;
+        for (let i = 0; i <= r + 2; i++) for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) uiBox(p.x + sx * i, p.y + sy * (r + 2 - i), 1, 1, i % 3 ? HY.hot[1] : HY.hot[0]);
+      }
+      if (s.at === n.id) {
+        // where you stand: a red pennant on a pin
+        const fx = p.x + 8, fy = p.y - 22, wave = Math.floor(w * 4) % 2;
+        uiBox(fx, fy, 1, 15, '#2a1a10');
+        for (let j = 0; j < 6; j++) uiBox(fx + 1, fy + j, Math.round((6 - Math.abs(j - 2.5) * 1.6)) + (j > 2 ? wave : 0), 1, j === 0 ? '#e8503a' : '#a8202a');
+        uiText('YOU', fx - 12, fy + 5, { color: HY.gold, edge: 'line', align: 'center' });
+      }
+    }
+    mapLegend(MAPV.x + 7, MAPV.y + MAPV.h - 176);
+    g.restore();
+    uiKeys([['ARROWS', 'choose'], ['SPACE', 'go'], ['I', 'pack']], 414, 356);
+  },
+
+  // a node's mark: a small picture for each kind, in a dark disc
+  icon(type, x, y, state, t) {
+    // (nodes further up keep their colours, faded, so the route can be read ahead; ones left behind go grey)
+    const col = state === 'done' ? '#8e7a50' : state === 'past' ? '#4a3e3a' : null;
+    const R = (dx, dy, w, h, c) => uiBox(x + dx, y + dy, w, h, col || c);
+    UI.g.globalAlpha = state === 'far' ? 0.6 : state === 'dim' ? 0.32 : 1;
+    uiBox(x - 7, y - 6, 15, 13, '#0a0607'); uiBox(x - 6, y - 7, 13, 15, '#0a0607');
+    uiBox(x - 6, y - 6, 13, 13, state === 'open' ? (Math.floor(t * 3) % 2 ? '#3a2018' : '#2a1812') : '#161011');
+    if (state === 'open') uiBox(x - 6, y - 7, 13, 1, HY.hot[2]);
+    if (type === 'fight') { for (let i = -4; i <= 4; i++) { R(i, i, 1, 1, '#e6e4f0'); R(i, -i, 1, 1, '#e6e4f0'); } R(-4, 3, 2, 2, '#c9a868'); R(3, 3, 2, 2, '#c9a868'); }
+    else if (type === 'elite') { R(-3, -2, 7, 6, '#d8483c'); R(-4, -4, 1, 3, '#f2deb0'); R(4, -4, 1, 3, '#f2deb0'); R(-2, 0, 2, 1, '#05040c'); R(1, 0, 2, 1, '#05040c'); R(-1, 3, 3, 1, '#7a1a1a'); }
+    else if (type === 'rest') { R(-1, -4, 2, 2, '#ffe08a'); R(-2, -2, 4, 2, '#ff9a3a'); R(-3, 0, 6, 2, '#e0481c'); R(-4, 3, 9, 1, '#8a5a2a'); }
+    else if (type === 'shop') { R(-2, -4, 5, 1, '#ffd27a'); R(-3, -3, 7, 7, '#e0a830'); R(-2, -2, 5, 5, '#ffd27a'); R(0, -2, 1, 5, '#a8781a'); R(-2, 4, 5, 1, '#a8781a'); }
+    else if (type === 'treasure') { R(-4, -3, 9, 3, '#a8682a'); R(-4, 0, 9, 4, '#7a4a1a'); R(-4, -1, 9, 1, '#ffd27a'); R(0, -1, 1, 2, '#fff6dc'); }
+    else if (type === 'boss') {
+      uiBox(x - 10, y - 9, 21, 19, '#05040c'); uiBox(x - 9, y - 8, 19, 17, state === 'open' ? '#3a1220' : '#1a0c14');
+      R(-6, -5, 13, 10, '#c8202a'); R(-6, -7, 2, 3, '#f2deb0'); R(5, -7, 2, 3, '#f2deb0'); R(-4, -2, 3, 2, '#05040c'); R(2, -2, 3, 2, '#05040c'); R(-3, 2, 7, 1, '#5a0a10'); R(-2, 3, 1, 1, '#f2deb0'); R(2, 3, 1, 1, '#f2deb0');
+    }
+    UI.g.globalAlpha = 1;
+  },
+
+  // the screens with a list of choices: reward, shop, rest, the end of a run
+  layout() {
+    const rows = this.rows(), X = 212, W = 404, h = rows.map(r => (r.boon ? 42 : r.tall ? 34 : r.small ? 15 : 18));
+    // (the rows start lower where a list of items is drawn above them)
+    const drops = this.mode === 'reward' && this.reward.drops && this.reward.drops.length;
+    const top = this.mode === 'over' ? (rows[0] && rows[0].item ? 138 : 250) : this.mode === 'pack' ? 316 : this.mode === 'event' ? 150 : this.mode === 'rest' ? 302 : drops ? 132 : 112;
+    const ys = []; let y = top; for (const hh of h) { ys.push(y); y += hh + (rows[0] && rows[0].small ? 2 : 4); }
+    return { X, W, ys, h, rowAt: (x, yy) => ys.findIndex((y0, i) => x >= X && x <= X + W && yy >= y0 && yy < y0 + h[i]) };
+  },
+  drawChoices(t) {
+    const s = Run.s, rows = this.rows(), L = this.layout(), g = UI.g, w = UIA.now();
+    const title = this.mode === 'event' ? this.event.title : this.mode === 'reward' ? this.reward.title : this.mode === 'shop' ? 'SHOP' : this.mode === 'rest' ? 'REST' : this.mode === 'pack' ? 'THE PACK' : s.result === 'won' ? 'AREA CLEARED' : 'THE RUN ENDS';
+    // each screen's entrance: the title slab slashes in from the right, then the choices are dealt in,
+    // four frames apart; the chosen one pushes out with a small overshoot and the trail sweeps under it
+    const open = UIA.since('run.screen', this.n), ps = UIA.since('run.sel', this.n + ':' + this.sel), deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
+    g.save(); g.translate(Math.round((1 - uiEase(open, 0.13)) * 120), 0);
+    uiCut(186, 26, 454, 48, { cut: 'left', lean: 18, fade: 30, embers: 6 });
+    uiText(title, 418, 62, { font: 'M', n: 2, color: '#ffd08a', align: 'center', track: 4, cut: true });
+    g.restore();
+    if (this.mode === 'reward') {
+      const R = this.reward, st = R.stats;
+      uiText(`+${R.gold} gold` + (R.embers ? `  ·  +${R.embers} embers` : ''), 418, 88, { color: HY.gold, edge: 'line', align: 'center' });
+      // what dropped, each with its gems, dealt in one after another
+      if (R.drops && R.drops.length) uiItems(R.drops, 418, 116, { center: true, t: open - 0.25 });
+      // how the fight went: the presses and guards the run rewards you for mastering
+      if (st) {
+        const parts = [`${st.clean} clean`].concat(st.crits ? [`${st.crits} crit${st.crits > 1 ? 's' : ''}`] : [], [`${st.perfect} perfect blocks`], st.counters ? [`${st.counters} counter${st.counters > 1 ? 's' : ''}`] : [], [`best hit ${st.best}`, st.taken ? `took ${st.taken}` : 'untouched']);
+        uiText(parts.join('  ·  '), 418, 101, { color: st.taken ? HY.dim : '#fff2cc', edge: 'line', align: 'center' });
+      } else uiText('Choose a boon', 418, 101, { color: HY.body, edge: 'line', align: 'center' });
+    } else if (this.mode === 'shop') uiText(`You have ${s.gold} gold`, 418, 96, { color: HY.gold, edge: 'line', align: 'center' });
+    else if (this.mode === 'rest') uiText('A quiet fire. Rest a while, or train.', 418, 96, { color: HY.body, edge: 'line', align: 'center' });
+    else if (this.mode === 'event') {
+      // (v0.18.0) the scene in a few lines, and its picture to the right where there is one
+      const E = this.event;
+      E.lines.forEach((line, i) => { if (open > 0.15 + i * 0.25) uiText(line, 222, 92 + i * 14, { color: i === E.lines.length - 1 ? '#fff2cc' : HY.body, edge: 'line' }); });
+      if (E.pic && PicArt.has(E.pic)) { const S = PicArt.size(E.pic), k = uiEase(open - 0.3, 0.3); uiPic(E.pic, Math.round(AW - 8 - S.w), Math.round(AH - 12 - S.h + (1 - k) * 6), { alpha: k }); }
+    }
+    else if (this.mode === 'over') {
+      const won = s.result === 'won';
+      const H = s.home || { items: [], embers: 0, pick: 0 };
+      uiText(won ? 'The Shell Beast is down.' : 'He falls. The run is over.', 414, 90, { color: won ? '#ffe08c' : '#ff8a6e', edge: 'line', align: 'center' });
+      uiText(`Fights won: ${s.fights}  ·  reached row ${s.at ? Run.node(s.at).row + 1 : 0} of ${MAP_ROWS}  ·  boons: ${s.boons.length}`, 414, 104, { color: HY.body, edge: 'line', align: 'center' });
+      if (H.pick > 0) {
+        // fallen, with a pack: the embers are safe; one item may be carried home
+        uiText(`${H.embers} embers come home. Choose ${H.pick === 1 ? 'one item' : H.pick + ' items'} to carry back; the rest is lost.`, 414, 126, { color: HY.gold, edge: 'line', align: 'center' });
+      } else {
+        uiText('COMES HOME', 414, 130, { color: HY.hot[2], edge: 'line', align: 'center', track: 2 });
+        uiText(`${H.embers} embers` + (won ? '  ·  the whole pack' : H.items.length ? '' : '  ·  no items'), 414, 144, { color: HY.gold, edge: 'line', align: 'center' });
+        if (H.items.length) uiItems(H.items, 414, 160, { center: true, w: 400, t: open - 0.2 });
+        uiText(`At home now: ${Bank.embers} embers, ${itemCount(Bank.items)} items  ·  runs ${Bank.runs}, cleared ${Bank.wins}`, 414, 238, { color: HY.dim, edge: 'line', align: 'center' });
+      }
+    } else if (this.mode === 'pack') {
+      // the pack (this run), and what he set out in (what is at home is in the town's Storehouse)
+      const P = itemList(s.pack);
+      uiText('IN THE PACK', 222, 96, { color: HY.hot[2], track: 2 });
+      uiText(`${s.embers} embers`, 606, 96, { color: HY.gold, align: 'right' });
+      if (P.length) uiItems(P, 222, 110, { w: 390, cols: 2 }); else uiText('Nothing yet. Enemies drop parts when they fall.', 222, 112, { color: HY.faint });
+      uiBox(222, 196, 384, 1, HY.hot[4]);
+      uiText('HE WEARS', 222, 209, { color: HY.hot[2], track: 2 });
+      if (!s.gear.length) uiText('Nothing. The Forge in town makes gear from what you bring home.', 222, 224, { color: HY.faint });
+      s.gear.forEach((p, i) => {
+        const G = GEAR[p.id], y = 223 + i * 32, fx = gearText(G, p.lv);
+        Town.pieceName(p.id, p.lv, 222, y, false);
+        uiText(Object.entries(gearStat(G, p.lv)).map(e => statText(e[0], e[1])).join('  ·  '), 606, y, { color: HY.cream, align: 'right' });
+        uiWrap(fx || 'No special effect.', 232, y + 11, 374, { color: fx ? HY.gold : HY.faint }, 10);
+      });
+    }
+    rows.forEach((r, i) => {
+      const q = open - 0.1 - i * 0.067, k = uiEase(q, 0.12);
+      if (k <= 0) return;
+      const y = L.ys[i], h = L.h[i], on = i === this.sel, B = r.boon && BOONS[r.boon], poor = r.price && s.gold < r.price;
+      const dx = Math.round((1 - k) * 60) - i * 3 + (on ? -Math.round(5 * uiBack(ps, 0.09)) + deny : 0);
+      g.save(); g.translate(dx + i * 3, 0);
+      uiRow(L.X - i * 3, y, L.W, h, on, w, { sweep: uiEase(ps, 0.12), dim: poor });
+      if (B) {
+        // (v0.27.1) its picture on a slab, the name beside it, what it does under the name in up to two lines
+        boonIconDraw(r.boon, L.X + 7, y + 9, { on });
+        uiText(B.name, L.X + 38, y + 13, { color: B.tier === 2 ? '#ff9a4a' : on ? '#ffffff' : HY.cream });
+        uiText(B.tier === 2 ? 'RARE' : 'BOON', L.X + L.W - 10, y + 13, { color: B.tier === 2 ? '#ff9a4a' : HY.faint, align: 'right' });
+        uiWrap(B.text, L.X + 38, y + 25, L.W - 38 - (r.price ? 70 : 14), { color: on ? HY.body : HY.dim }, 10);
+        if (Run.owns(r.boon)) uiText('owned', L.X + L.W - 10, y + 37, { color: HY.dim, align: 'right' });
+        // a rare one catches the light once as it lands: a glint runs along its top edge
+        const gq = q - 0.12;
+        if (B.tier === 2 && gq > 0 && gq < 0.25) { const gx = L.X + Math.round(gq / 0.25 * L.W); uiBox(gx, y, 6, 1, '#fff2cc'); uiBox(gx + 2, y, 3, 1, '#ffffff'); }
+      } else if (r.item) {
+        // an item of the pack, to carry home
+        const I = ITEMS[r.item];
+        uiGems(L.X + 12 + (I.rar - 1) * 5, y + 5, I.rar);
+        uiText(I.name + (r.n > 1 ? '  x' + r.n : ''), L.X + 18 + I.rar * 5, y + 11, { color: on ? '#ffffff' : RARITY[I.rar].col });
+        uiText(RARITY[I.rar].name.toUpperCase(), L.X + L.W - 10, y + 11, { color: RARITY[I.rar].col, align: 'right' });
+      } else if (r.tall) {
+        // an event's choice: what you do, and under it what it does (plan 02: the effect on the button)
+        uiText(r.label, L.X + 14, y + 13, { color: on ? '#ffffff' : HY.cream });
+        uiText(r.sub, L.X + 20, y + 27, { color: on ? HY.gold : HY.dim });
+      } else {
+        uiText(r.label, L.X + 14, y + 13, { color: on ? '#ffffff' : HY.body });
+        if (r.sub) uiText(r.sub, L.X + L.W - 10, y + 13, { color: HY.dim, align: 'right' });
+      }
+      // a price you can't pay is red: red only ever means "can't"
+      if (r.price) uiText(`${r.price} gold`, L.X + L.W - 10, y + (B ? 27 : 13), { color: poor ? '#e8503a' : HY.gold, align: 'right' });
+      g.restore();
+    });
+    // (2026-12-05) the party at the end of a run, from the user's pictures (js/portraits.js): fallen, each
+    // in their own way, when the run ends; their victory poses when the area is cleared. They stand on the
+    // stage's floor to the right, in front of the choices (whose words are on the left), and fade up.
+    if (this.mode === 'over') {
+      const pose = s.result === 'won' ? 'victory' : 'fallen', who = ['hero'].concat(partyOf()).filter(k => PicArt.has('full.' + k + '.' + pose));
+      const k = uiEase(open - 0.35, 0.3), floor = AH - 12;
+      who.forEach((id, i) => {
+        const n = 'full.' + id + '.' + pose, S = PicArt.size(n), x = Math.round(592 - i * 92 - S.w / 2), y = floor - S.h - (i ? 4 : 0);
+        g.save(); g.globalAlpha = k * 0.5; uiBox(x + 6, floor - 2 - (i ? 4 : 0), S.w - 12, 3, '#05030a'); g.restore();
+        uiPic(n, x, y + Math.round((1 - k) * 6), { alpha: k });
+      });
+    }
+    uiKeys(this.mode === 'pack' ? [['SPACE', 'back']] : [['ARROWS', 'choose'], ['SPACE', 'take']], 414, 352);
+  },
+};
+
+// A list of items, each with its rarity's gems and colour. list: [[id, count], ...].
+// o.center: laid out in rows centred on x (within o.w); o.cols: in that many columns from x; o.t: seconds
+// since they began to appear, one every 0.06 s (left out: all at once).
+function uiItems(list, x, y, o = {}) {
+  const w = o.w || 400, parts = list.map(([id, n]) => { const I = ITEMS[id], text = I.name + (n > 1 ? '  x' + n : ''); return { I, text, w: I.rar * 5 + 5 + uiTextW(text) }; });
+  const draw = (p, px, py, i) => {
+    if (o.t !== undefined && o.t < i * 0.06) return;
+    const fresh = o.t !== undefined && o.t - i * 0.06 < 0.1;
+    uiGems(px + (p.I.rar - 1) * 5, py - 6, p.I.rar);
+    uiText(p.text, px + p.I.rar * 5 + 4, py, { color: fresh ? '#ffffff' : RARITY[p.I.rar].col, edge: 'line' });
+  };
+  if (o.cols) { const cw = Math.floor(w / o.cols); parts.forEach((p, i) => draw(p, x + (i % o.cols) * cw, y + Math.floor(i / o.cols) * 12, i)); return; }
+  // centred rows
+  const rows = [[]];
+  for (const p of parts) { const r = rows[rows.length - 1], used = r.reduce((a, q) => a + q.w + 14, 0); if (r.length && used + p.w > w) rows.push([p]); else r.push(p); }
+  let i = 0;
+  rows.forEach((r, j) => { let px = Math.round(x - (r.reduce((a, q) => a + q.w + 14, 0) - 14) / 2); for (const p of r) { draw(p, px, y + j * 12, i++); px += p.w + 14; } });
+}

@@ -1,0 +1,81 @@
+'use strict';
+// Shared constants and small helpers. Every other script relies on these.
+
+const VERSION = 'v0.33.0';
+// The game's name, a draft (2026-12-05, the user: "maybe.. Fallember"). On the title it is a logo (js/logo-data.js,
+// made by tools/mklogo.py, which has its own copy of the name); this is for the name written as text.
+const GAME_NAME = 'FALLEMBER';
+
+// The logical view is 1280 x 720. Art is drawn at half that (640 x 360) and enlarged without smoothing,
+// so one art pixel is a 2 x 2 block of the scene; light, glow and blur stay smooth on top of it.
+const VW = 1280, VH = 720, APX = 2, AW = VW / APX, AH = VH / APX, LPAD = 16;
+const TAU = Math.PI * 2;
+const FLOOR_TOP = 198;       // art y where the stage floor starts
+const FIGHT_Y = 288;         // art y of the line the fighters stand on
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, k) => a + (b - a) * k;
+const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const easeOut = t => { t = 1 - clamp(t, 0, 1); return 1 - t * t * t; };
+const easeIn = t => { t = clamp(t, 0, 1); return t * t * t; };
+// a hump from 0 up to 1 and back to 0 while x runs from a to a + d (for idle moments that come and go)
+const bump = (x, a, d) => (x >= a && x <= a + d ? Math.sin(Math.PI * (x - a) / d) : 0);
+
+// A fixed pseudo-random number for a pair of whole numbers. Effects use this instead of Math.random,
+// so nothing that is only drawn can ever change a fight.
+function hash2(x, y, s = 0) {
+  let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1013904223)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+
+// A seeded random source for fight logic (mulberry32). The same seed always gives the same numbers.
+function makeRng(seed) {
+  let a = seed >>> 0;
+  const next = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  next.state = () => a >>> 0;
+  return next;
+}
+
+// Ordered dither threshold, 0 to 1.
+const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const bayer = (x, y) => (BAYER4[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+
+// '#rgb', '#rrggbb', 'rgb(…)' or 'rgba(…)' as [r, g, b, a] with a from 0 to 1.
+function cssRGB(c) {
+  if (c[0] === '#') {
+    let s = c.slice(1);
+    if (s.length === 3) s = s.split('').map(x => x + x).join('');
+    const n = parseInt(s, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 1];
+  }
+  const m = c.match(/[\d.]+/g).map(Number);
+  return [m[0], m[1], m[2], m.length > 3 ? m[3] : 1];
+}
+
+// Where the logical view sits on the screen: scale and offset, in device pixels.
+const view = { s: 1, ox: 0, oy: 0 };
+
+// Player options. The first three are the timing options the plan asks for from the first build.
+const Settings = { windows: 'normal', offset: 0, practice: false, sound: true, music: true, blur: true, heroLook: 'gc', enemyLook: 'gc', motion: 'full', sfxVol: 10, musicVol: 10, bgMute: true, keys: {} };          // (v0.33.0: keys: the player's own key for an action)          // (v0.32.0: volumes in tenths, mute while hidden)
+const Store = {
+  key: 'hyuugame.settings', canWrite: true, writes: 0,
+  load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(this.key) || 'null');
+      if (s) for (const k in Settings) if (typeof s[k] === typeof Settings[k]) Settings[k] = s[k];
+    } catch (e) { /* no storage: keep the defaults */ }
+  },
+  // Test pages set canWrite to false, so a test can never touch what the player saved.
+  save() {
+    if (!this.canWrite) return;
+    this.writes++;
+    try { localStorage.setItem(this.key, JSON.stringify(Settings)); } catch (e) { /* ignore */ }
+  },
+};

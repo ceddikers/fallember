@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keepers</title>
+<style>html, body { margin: 0; background: #05040a; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720" style="display:none"></canvas>
+<script src="../js/core.js"></script>
+<script src="../js/pix.js"></script>
+<script src="../js/gc/hunter.js"></script>
+<script src="../js/lens.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/portraits-data.js"></script>
+<script src="../js/logo-data.js"></script>
+<script src="../js/portraits.js"></script>
+<script src="../js/sfx.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/songs/title.js"></script>
+<script src="../js/songs/street.js"></script>
+<script src="../js/songs/road.js"></script>
+<script src="../js/songs/fight.js"></script>
+<script src="../js/songs/boss.js"></script>
+<script src="../js/songs/won.js"></script>
+<script src="../js/songs/stops.js"></script>
+<script src="../js/music.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/skillfx.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/moves.js"></script>
+<script src="../js/shellbeast-moves.js"></script>
+<script src="../js/items.js"></script>
+<script src="../js/gear.js"></script>
+<script src="../js/run.js"></script>
+<script src="../js/runmap.js"></script>
+<script src="../js/boonicons.js"></script>
+<script src="../js/town.js"></script>
+<script src="../js/street.js"></script>
+<script src="../js/keepers.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/hero-gc.js"></script>
+<script src="../js/mage.js"></script>
+<script src="../js/magefx.js"></script>
+<script src="../js/cast.js"></script>
+<script src="../js/duelist.js"></script>
+<script src="../js/archer.js"></script>
+<script src="../js/healer.js"></script>
+<script src="../js/partyfx.js"></script>
+<script src="../js/victory.js"></script>
+<script src="../js/golem.js"></script>
+<script src="../js/tusker.js"></script>
+<script src="../js/duskwing.js"></script>
+<script src="../js/monsters-gc.js"></script>
+<script src="../js/wyvern.js"></script>
+<script src="../js/party-moves.js"></script>
+<script src="../js/arts.js"></script>
+<script src="../js/view.js"></script>
+<script src="../js/glossary.js"></script>
+<script src="../js/main.js"></script>
+<script>
+'use strict';
+// A sheet of the keepers for checking their look: each one at several moments of its story, at true size
+// and enlarged, beside the hero at ease. ?k=smith,scholar (which; all by default) &t=0,2.9,7.4 (moments)
+// &z=5 (how much enlarged) &face=1 (face SE instead of their own way)
+window.removeEventListener('load', boot);
+Store.canWrite = false;
+const Q = new URLSearchParams(location.search);
+const ids = (Q.get('k') || KEEPERS.map(K => K.id).join(',')).split(','), ts = (Q.get('t') || '0').split(',').map(Number), Z = +(Q.get('z') || 5);
+const cellW = 64, cellH = 64, rows = ids.length;
+const sheet = document.createElement('canvas'); sheet.width = (ts.length + 1) * cellW * Z + 40; sheet.height = rows * cellH * Z + 40;
+const g = sheet.getContext('2d'); g.imageSmoothingEnabled = false;
+g.fillStyle = '#2a2232'; g.fillRect(0, 0, sheet.width, sheet.height);
+const tmp = document.createElement('canvas'); tmp.width = cellW; tmp.height = cellH; const tg = tmp.getContext('2d'); tg.imageSmoothingEnabled = false;
+ids.forEach((id, r) => {
+  const K = KEEPERS.find(k => k.id === id);
+  if (!K) return;
+  if (Q.has('face')) K.face = +Q.get('face');
+  [...ts, null].forEach((t, c) => {
+    tg.fillStyle = '#5a4e58'; tg.fillRect(0, 0, cellW, cellH); tg.fillStyle = '#7a6c74'; tg.fillRect(0, 52, cellW, 12);
+    if (t === null) {
+      // the hero at ease, for size
+      const st = {}; Walker.rig = null; Walker.place(0, K.face, 0); Walker.wake(); Walker.idle = 9; Walker.frame(1);
+      sprDraw(tg, Walker.st, 32, 54, {});
+    } else {
+      K.st = null; keeperFrame(K, t);
+      sprDraw(tg, K.st, 32, 54, {});
+    }
+    g.drawImage(tmp, 0, 0, cellW, cellH, 20 + c * cellW * Z, 20 + r * cellH * Z, cellW * Z, cellH * Z);
+    g.drawImage(tmp, 0, 0, cellW, cellH, 20 + c * cellW * Z + 4, 20 + r * cellH * Z + 4, cellW, cellH);
+  });
+});
+const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = sheet.toDataURL('image/png'); document.body.appendChild(pre);
+</script>
+</body></html>

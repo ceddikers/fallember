@@ -1,0 +1,6 @@
+docs/look/
+.claude/settings.local.json
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini

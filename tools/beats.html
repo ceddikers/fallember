@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beat strips</title>
+<style>
+  body { background: #14121c; color: #dfe4f6; font: 13px/1.5 system-ui, sans-serif; margin: 16px; }
+  h1 { font-size: 18px; } h2 { font-size: 15px; margin: 22px 0 4px; color: #fff3d6; }
+  canvas { image-rendering: pixelated; display: block; margin: 6px 0; background: #2a2636; }
+  .bad { color: #ff8a7a; } .ok { color: #9be08c; } .note { color: #9aa0ba; }
+  select { background: #221f2e; color: inherit; border: 1px solid #555; padding: 2px 6px; }
+</style>
+</head>
+<body>
+<h1>Beat strips</h1>
+<p class="note">Every move drawn by the game's own code, one frame each 1/30 s. A red frame is a landing. Under each strip: the time line with
+the good window (pale) and the clean window (bright) either side of each landing. Then every wind-up as a still, side by side: no two may look alike.
+Windows: <select id="win"><option>strict</option><option selected>normal</option><option>generous</option></select></p>
+<div id="out"></div>
+<script src="../js/core.js"></script>
+<script src="../js/pix.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/moves.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/golem.js"></script>
+<script src="../js/tusker.js"></script>
+<script src="../js/duskwing.js"></script>
+<script>
+'use strict';
+Store.canWrite = false;
+const Z = 2, CW = 110, CH = 104, FX0 = 50, FY0 = 94;      // cell size and where the feet go, in art pixels
+
+// Which fighter performs each move.
+const WHO = {};
+for (const id in MOVES) WHO[id] = MOVES[id].who;
+
+// An action as it would be if every press were clean (cutAt: the chain ends after that blow instead).
+function fakeAction(id, cutAt) {
+  const m = MOVES[id], n = cutAt === undefined ? m.blows.length : cutAt + 1;
+  return { move: m, t0: 0, bi: n, done: true, cut: cutAt !== undefined, lastL: m.blows[n - 1].at, blows: m.blows.map(b => ({ def: b, L: b.at })) };
+}
+
+function stamp(g, art, pose, cx, cy) {
+  const st = {};
+  art.draw(pose, st, {});
+  g.imageSmoothingEnabled = false;
+  g.drawImage(st.c, 0, 0, st.w, st.h, (cx + st.ox) * Z, (cy + st.oy) * Z, st.w * Z, st.h * Z);
+}
+
+function strip(out, id, cutAt) {
+  const m = MOVES[id], art = ART[WHO[id]], a = fakeAction(id, cutAt), K = actionKeys(a), W = WINDOWS[document.getElementById('win').value];
+  const end = a.lastL + (a.cut ? m.cutEnd : m.end), n = Math.ceil(end * 30) + 1, perRow = 12, rows = Math.ceil(n / perRow);
+  const c = document.createElement('canvas'); c.width = perRow * CW * Z; c.height = rows * (CH + 14) * Z + 46;
+  const g = c.getContext('2d');
+  for (let f = 0; f < n; f++) {
+    const t = f / 30, x = (f % perRow) * CW, y = Math.floor(f / perRow) * (CH + 14);
+    const land = m.blows.findIndex((b, i) => i < a.bi && Math.abs(b.at - t) < 1 / 60 + 1e-9);
+    g.fillStyle = land >= 0 ? '#5a1f24' : f % 2 ? '#2f2b3c' : '#2a2636'; g.fillRect(x * Z, y * Z, CW * Z, CH * Z);
+    g.fillStyle = '#4a4560'; g.fillRect(x * Z, (y + FY0) * Z, CW * Z, 1);
+    stamp(g, art, poseAt(K, art.poses, art.rest, t), x + FX0, y + FY0);
+    g.fillStyle = land >= 0 ? '#ff9a8a' : '#9aa0ba'; g.font = '11px system-ui';
+    g.fillText(t.toFixed(2) + (land >= 0 ? '  LANDING ' + (land + 1) : ''), x * Z + 4, (y + CH) * Z + 12);
+  }
+  // the time line
+  const y0 = rows * (CH + 14) * Z + 8, px = t => 10 + t / end * (c.width - 20);
+  g.fillStyle = '#3a3650'; g.fillRect(10, y0 + 10, c.width - 20, 2);
+  m.blows.forEach((b, i) => {
+    if (i >= a.bi) return;
+    g.fillStyle = 'rgba(255,236,190,0.28)'; g.fillRect(px(b.at - W.good), y0, px(b.at + W.late) - px(b.at - W.good), 22);
+    g.fillStyle = 'rgba(255,224,140,0.85)'; g.fillRect(px(b.at - W.clean), y0 + 4, px(b.at + W.clean) - px(b.at - W.clean), 14);
+    g.fillStyle = '#ff5a4a'; g.fillRect(px(b.at) - 1, y0 - 2, 2, 26);
+    g.fillStyle = '#7fd0ff'; g.fillRect(px(b.at + b.wind) - 1, y0 + 2, 2, 18);
+    g.fillStyle = '#dfe4f6'; g.fillText(`${b.at.toFixed(2)} s`, px(b.at) + 4, y0 + 36);
+  });
+  out.appendChild(c);
+}
+
+function build() {
+  const out = document.getElementById('out'); out.innerHTML = '';
+  for (const id in MOVES) {
+    const m = MOVES[id], art = ART[WHO[id]];
+    if (!m.blows.length) continue;                 // Brace: no blows, nothing to time
+    const last = m.blows[m.blows.length - 1].at, len = last + m.end, bad = checkMove(id);
+    const h = document.createElement('h2'); h.textContent = `${m.name} (${id})`; out.appendChild(h);
+    const p = document.createElement('p');
+    const gaps = m.blows.map((b, i) => (i ? (b.at - m.blows[i - 1].at).toFixed(2) : b.at.toFixed(2))).join(', ');
+    const enemy = m.who !== 'hero' && m.who !== 'puppet', lim = m.cost ? 4 : 2, fits = enemy || len <= lim + 0.05;
+    p.innerHTML = `Length ${len.toFixed(2)} s <span class="${fits ? 'ok' : 'bad'}">(${enemy ? 'an enemy attack, with the walk over and back' : (fits ? 'within' : 'over') + ` the ${lim} s limit for a hero ${m.cost ? 'skill' : 'move'}`})</span> · landings at ${m.blows.map(b => b.at.toFixed(2)).join(', ')} · gaps ${gaps}<br>` +
+      (bad.length ? `<span class="bad">Data problems: ${bad.join('; ')}</span>` : '<span class="ok">Data rules: all met</span>') +
+      '<br><span class="note">Time line: red = landing, blue = wind-up sound.</span>';
+    out.appendChild(p);
+    strip(out, id);
+    // wind-ups side by side
+    const h3 = document.createElement('p'); h3.textContent = 'Wind-ups as stills (the pose held before each swing), then each contact pose:'; out.appendChild(h3);
+    const c = document.createElement('canvas'); c.width = m.blows.length * 2 * CW * Z; c.height = CH * Z + 16;
+    const g = c.getContext('2d');
+    m.blows.forEach((b, i) => {
+      [b.keys[0][1], b.keys.find(k => k[0] === 0)[1]].forEach((name, j) => {
+        const x = (j * m.blows.length + i) * CW;
+        g.fillStyle = j ? '#3a2428' : '#2a2636'; g.fillRect(x * Z, 0, CW * Z - 2, CH * Z);
+        stamp(g, art, art.poses[name], x + FX0, FY0);
+        g.fillStyle = '#dfe4f6'; g.font = '11px system-ui'; g.fillText(`${j ? 'contact' : 'wind-up'} ${i + 1}: ${name}`, x * Z + 4, CH * Z + 12);
+      });
+    });
+    out.appendChild(c);
+    if (m.cutTail) { const q = document.createElement('p'); q.textContent = 'When the first press is missed, the chain ends there:'; out.appendChild(q); strip(out, id, 0); }
+  }
+}
+document.getElementById('win').addEventListener('change', build);
+build();
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+'use strict';
+// Arts (v0.26.0): more skills and ultimates than a fighter can carry, and the choice of which to take. The
+// user, 2026-12-05: "start developing ... different skills and ultimates". Each fighter carries as many skills
+// as their kit began with, and one ultimate; the rest wait in town. Chosen at the Gate (Town, 'arts'), kept in
+// Bank.arts. A start: the hero has one more skill and a second ultimate, the duelist one more skill.
+//
+// The new moves use the poses and effects their fighters already have; what differs is the rhythm and the trade.
+
+Object.assign(MOVES, {
+  // Searing Brand (hero, press): two cuts, close together. The second, in time, knocks the enemy's next turn
+  // back. Less damage than Rising Ember; it buys time.
+  searBrand: {
+    name: 'Searing Brand', who: 'hero', reach: 58, cost: 2, delay: 1, kind: 'press',
+    hint: 'Two cuts, close together. Press as each lands.',
+    note: 'The second in time: its turn pushed back.',
+    lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
+    blows: [
+      { at: 0.56, input: 'press', wt: 5, str: 0.9, mag: 0.3, wind: -0.24, sfx: 'windA',
+        keys: [[-0.16, 'gatherA', 0.08], [0, 'cutA', 0.045, 'in'], [0.11, 'followA', 0.06, 'out']],
+        slash: { a0: 128, a1: -52, r: 44, w: 8 } },
+      { at: 0.92, input: 'press', wt: 7, str: 1.1, mag: 0.4, push: { clean: 0.4, good: 0.18 }, wind: -0.2, sfx: 'windB',
+        keys: [[-0.13, 'gatherB', 0.07], [0, 'cutB', 0.045, 'in'], [0.11, 'followB', 0.06, 'out']],
+        slash: { a0: -160, a1: 92, r: 46, w: 10 } },
+    ],
+    tail: [[0.26, 'settle', 0.12], [0.5, 'home', 0.22]], end: 0.52,
+  },
+  // Twin Embers (hero, his second ultimate): the same charge, then two heavy cuts and the fall. Three keys
+  // where Last Ember has five: each one carries more, so a missed key costs more and a clean set is simpler.
+  twinEmbers: {
+    name: 'Twin Embers', who: 'hero', reach: 56, cost: 6, delay: 1.8, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
+    hint: 'He charges: press the two keys by him. Then three cut keys: press each as its square closes.',
+    note: 'Fewer, heavier cuts than Last Ember.',
+    dashAt: 2.0,
+    qte: { groups: [[0, 1], [2, 3, 4]] },
+    lead: [[0.14, 'ulCall', 0.12]],
+    blows: [
+      { at: 0.56, input: 'press', beat: true, wt: 0, wind: -0.06, sfx: 'flare', ult: 'charge',
+        keys: [[-0.05, 'ulCall', 0.04], [0, 'ulCall', 0.02, 'in']] },
+      { at: 0.80, input: 'press', beat: true, wt: 0, wind: -0.06, sfx: 'flare', ult: 'charge',
+        keys: [[0, 'ulCall', 0.02, 'in'], [0.25, 'ulCall2', 0.2]] },
+      { at: 2.42, input: 'press', wt: 8, str: 1.5, mag: 0.7, wind: -0.16, sfx: 'windA', ult: 'cut',
+        keys: [[-0.48, 'ready', 0.1], [-0.26, 'dash', 0.16, 'out'], [-0.16, 'flG', 0.07], [0, 'fl1', 0.045, 'in'], [0.09, 'fl1h', 0.05, 'out']],
+        slash: { a0: 150, a1: -40, r: 44, w: 11 } },
+      { at: 2.92, input: 'press', wt: 8, str: 1.5, mag: 0.7, wind: -0.2, sfx: 'windB', ult: 'cut',
+        keys: [[-0.18, 'flG', 0.07], [0, 'fl2', 0.045, 'in'], [0.09, 'fl2h', 0.05, 'out']],
+        slash: { a0: -150, a1: 70, r: 44, w: 11 } },
+      { at: 3.6, input: 'press', wt: 16, str: 2.8, mag: 1.4, wind: -0.4, sfx: 'charge', ult: 'fall', burst: true,
+        keys: [[-0.4, 'ulLow', 0.06], [-0.26, 'ulHang', 0.12], [-0.05, 'ulCoil', 0.2], [0, 'ulSlam', 0.05, 'in'], [0.18, 'ulSlamF', 0.1, 'out']] },
+    ],
+    tail: [[0.55, 'settle', 0.18], [0.86, 'home', 0.24]], end: 0.9,
+  },
+  // Estoc (duelist, press): one stiff thrust for the gaps in armour. It ignores most of an enemy's Plate and
+  // leaves a Mark. Weaker than Coup on a marked enemy; the answer to a plated one.
+  estoc: {
+    markBuild: true,
+    name: 'Estoc', who: 'duelist', reach: 46, cost: 2, delay: 1, kind: 'press',
+    hint: 'One stiff thrust. Press as it lands.',
+    note: 'Goes through most of a Plate. In time: 1 Mark.',
+    lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
+    blows: [
+      { at: 0.78, input: 'press', wt: 8, str: 1.5, mark: 1, plateCut: 0.6, wind: -0.3, sfx: 'windC', thrust: true, lunge: true,
+        keys: [[-0.3, 'coupG', 0.12], [0, 'coup', 0.045, 'in'], [0.14, 'coupF', 0.1, 'out']] },
+    ],
+    tail: [[0.26, 'settle', 0.1], [0.48, 'home', 0.2]], end: 0.5,
+  },
+});
+
+// What each fighter knows: skills (in menu order), ultimates, and how many skills they carry. Anyone not
+// named here carries their kit as it is.
+const ARTS = {
+  hero: { skills: ['quickSlash', 'risingEmber', 'heartfire', 'cinderWheel', 'searBrand'], ults: ['lastEmber', 'twinEmbers'], max: 4 },
+  // (v0.28.0) single-target for now (the user: "he should be a single target focused character with maybe aoe options
+  // coming in later"), so Crescent Veil is out. v: a loadout saved before this version is set aside.
+  duelist: { skills: ['remise', 'tierce', 'coup', 'rend', 'expose', 'feint', 'estoc', 'waltz'], ults: ['lastCurtain'], max: 5, v: 2 },
+};
+const ARTS_BASE = {};
+for (const k in ARTS) ARTS_BASE[k] = { skills: KITS[k].skills.slice(), ult: KITS[k].ult };
+
+// what a fighter carries now: { skills, ult }
+function artsOf(kind) {
+  const A = ARTS[kind], B = ARTS_BASE[kind], L0 = (typeof Bank !== 'undefined' && Bank.arts && Bank.arts[kind]) || null, L = L0 && (L0.v || 1) === (A.v || 1) ? L0 : null;
+  if (!A) return { skills: KITS[kind].skills || [], ult: KITS[kind].ult };
+  const sk = L && Array.isArray(L.skills) ? A.skills.filter(id => L.skills.includes(id)).slice(0, A.max) : [];
+  return { skills: sk.length ? sk : B.skills.slice(), ult: L && A.ults.includes(L.ult) ? L.ult : B.ult };
+}
+// the kits carry what was chosen (the fight and its menus read KITS)
+function applyArts() { for (const k in ARTS) { const L = artsOf(k); KITS[k].skills = L.skills; KITS[k].ult = L.ult; } }
+// take a skill along or leave it (false: no room, or it would leave none); an ultimate replaces the other
+function artsToggle(kind, id) {
+  const A = ARTS[kind], L = artsOf(kind);
+  if (A.ults.includes(id)) L.ult = id;
+  else if (L.skills.includes(id)) { if (L.skills.length <= 1) return false; L.skills = L.skills.filter(x => x !== id); }
+  else { if (L.skills.length >= A.max) return false; L.skills.push(id); }
+  Bank.arts = Bank.arts || {}; Bank.arts[kind] = { skills: A.skills.filter(x => L.skills.includes(x)), ult: L.ult, v: A.v || 1 };
+  applyArts(); Bank.save();
+  return true;
+}

@@ -1,0 +1,135 @@
+# 09 · The score: Final Fantasy's way of writing music, and hyuugame's songs
+
+Written 2026-12-05. The user, after hearing "First Light": "same music philosophy but make it more final
+fantasy esque? study ff music, especially games like FFX, FF14, FF16, FF9, FF7 (and the remakes) and design
+music in that sort of way. i like the first light, that's a good way to keep the vibe."
+
+The same philosophy as before: every song composed note by note in `js/songs/` and played on recorded
+instruments by Gravecaller's engine (`js/score.js`). What this document adds is the way Final Fantasy scores
+are built, so hyuugame's songs work the same way. **Nothing is copied.** Every melody here is new; what is
+borrowed is method: themes, forms, instruments, harmony.
+
+How this was studied: from what I know of these scores and of writing about them (I can't listen to audio),
+checked against a few articles: Soken on FFXVI's choir-led victory theme and classical direction (Game
+Informer's "Music of Final Fantasy 16" series), the FF7 Remake team on its many crossfading arrangements
+(GameSpot, Square Enix's composer notes), and Sean Atkinson's analysis of FFIX's themes (First Person Scholar).
+
+---
+
+## 1. What the five scores do
+
+**FFVII (Uematsu, 1997) and the Remake (Hamauzu, Suzuki and others, 2020 on)**
+- Leitmotifs carry the story: the main theme, Aerith's theme and Sephiroth's motif come back in many
+  arrangements. The world map *is* the main theme.
+- The Remake keeps the old melodies but rewrites the music around them. Nearly every track exists in several
+  arrangements that crossfade: walking music turns into a battle version of the same area's tune.
+- Battle music: a hard, short introduction, then a driving low ostinato under a brass melody, a contrasting
+  middle section, and a loop of about a minute.
+
+**FFIX (Uematsu, 2000)**
+- Medieval and Renaissance colour (recorder, lute, fiddle, small percussion), but not strictly in the old
+  modes. Uematsu found that "a little boring", so the harmony stays warm and modern.
+- A family of themes that are heard separately for the whole game and joined at the end ("Melodies of Life").
+  Themes share shapes: repeated notes, falling phrases, a leap of a sixth.
+- Towns waltz and lilt: woodwinds over plucked strings, often in 3/4 or 6/8.
+
+**FFX (Uematsu, Hamauzu, Nakano, 2001)**
+- Solo piano for grief and memory ("To Zanarkand"): a slow melody with wide leaps over arpeggios in the left hand.
+- One sung hymn is threaded through the whole game: in temples, in battle, in the ending.
+- Each place has its own instrument colour (an island's steel drums, a temple's choir and organ).
+- The boss of a temple is organ, choir and low brass.
+
+**FFXIV (Soken and others, 2010 on)**
+- Each expansion has a main theme that turns up everywhere: town music, dungeons, boss fights, the last battle.
+- Boss music is written with the fight: when the fight changes phase, the music changes with it. It might go
+  from choir to rock, or into a new key and tempo. That moment is a big part of why the fights feel huge.
+- Styles are mixed freely (orchestra, choir, rock, folk), but always on top of the shared themes.
+
+**FFXVI (Soken, 2023)**
+- Asked to be "very classical": orchestra and large choir, darker. The series' harp prelude comes back in a
+  minor key, and in battle a big mixed choir sings a countermelody against it.
+- The victory theme was rewritten for male choir to set a dark, heavy tone at once.
+- Boss fights against giant summons are long pieces with several movements that follow the fight.
+
+## 2. What hyuugame takes from them
+
+1. **One main theme, everywhere.** The flute tune of "First Light" is hyuugame's main theme (the *ember
+   theme*). Its first four notes, falling from the third to the root and dropping to the fifth below (3 2 1 ↓5),
+   are its motif. Every song quotes it: warm in town, marching on the road, defiant in minor in battle,
+   sung by the choir in the boss fight, crowned in the victory fanfare, alone on piano in defeat.
+2. **The harp signature.** "First Light" opens on a harp breaking each chord up and over the octave and back.
+   That figure is hyuugame's own signature, as the prelude is Final Fantasy's. It is not the same pattern: theirs
+   climbs straight up four octaves, ours rises and turns back. Songs open or rest on it.
+3. **One instrument colour per place.** The street: oboe, clarinet, plucked strings and marimba (warm
+   evening). The road: horns and snare (setting out). Battle: brass over running strings. The boss: organ and choir.
+4. **Battle form.** A two-bar strike to start, a running low line in minor, the brass melody, then a
+   middle section that turns to the relative major with the ember motif, and back. About a minute a loop, 150 bpm.
+5. **The boss changes with the fight (FFXIV).** The engine already has Gravecaller's phase 2: when the boss
+   fight turns (an enemy falls or their health drops below half), a two-bar rise plays and a darker, faster
+   second song lands on its downbeat, a half step higher.
+6. **Harmony that sounds like the series.** Sus4 chords that open into thirds; the flat sixth and flat
+   seventh rising to the tonic for heroic cadences (♭VI ♭VII I); the borrowed minor iv in a major key for
+   ache; the "royal road" progression (IV V iii vi) for bittersweet melodies; pedal points under moving chords;
+   minor endings that turn major at the very end (Picardy third).
+7. **Songs that hand over smoothly (FF7 Remake).** Every song lives in E-flat major or its family (C minor,
+   A-flat, the half step above for the boss's dread), so the crossfades between them never clash.
+
+What hyuugame does not take: no copied melodies, no copied fanfare (the series' victory fanfare's rhythm and
+notes are its own; hyuugame's fanfare is built from the ember motif), no lyrics (the choir sings ahs and oohs).
+
+## 3. The songs (v0.23.0)
+
+| id | Where | Title | Key, metre, tempo | Colour | The ember motif |
+|---|---|---|---|---|---|
+| `title` | the title | First Light | E-flat, 4/4, 72 | harp, flute, strings | the theme itself (kept as the user liked it) |
+| `street` | the town | Lanternfall | A-flat, 6/8, 108 | oboe, clarinet, pizzicato, harp, marimba | as a lilting answer in the B section |
+| `road` | the run's map | The Road Out | E-flat, 4/4, 96 | horns, strings, snare | the whole theme, marching |
+| `fight` | fights | Steel and Cinder | C minor, 4/4, 150 | brass, running strings, timpani, snare | in minor in the brass, then major in the bridge |
+| `boss` | the boss | The Wound Opens | D minor, 4/4, 138 | organ, choir, low brass, taiko | sung slow by the choir over the drive |
+| `boss-2` | the boss, second phase | Cinderfall | E-flat minor, 4/4, 152 | full choir, brass, organ | shouted by brass and choir together |
+| `won` | a fight won | Victory · Embers Rise | E-flat, 4/4, 112, once | brass, strings, timpani | climbing, crowned with a ♭VI ♭VII I cadence |
+| `fallen` | a fight lost | Ashes | C minor, 4/4, 60, once | solo piano | alone, slow, ending unresolved |
+| `rest` | a rest stop (v0.24.0) | Embers Low | E-flat, 3/4, 66 | solo piano, then cello | the piano's first bar; the B half walks IV V iii vi and aches through the minor iv |
+| `event` | an event (v0.24.0) | Something on the Road | C minor, 4/4, 76 | piano ostinato, shakuhachi, temple bell | twice in the piano's B tune (in E-flat, then C minor); the last chord turns major |
+| `shop` | a shop (v0.24.0) | A Wayside Stall | B-flat, 4/4, 112 | bouncing piano, clarinet, bassoon, woodblock | the flute, in the bassoon's B section |
+| `treasure` | a chest opened (v0.24.0) | Something Bright | E-flat, 4/4, 100, once | harp sweep, glockenspiel, piano, chime | climbing (5 1 2 3), then A-flat's 3 2 1 home |
+
+The map's stops (v0.24.0): the user asked for them, then said "more piano could be good for calmer themes", so
+piano leads the rest and the event. `Music.stop` (js/music.js) picks them from `RunUI.mode`; the treasure jingle plays
+once over a chest's reward, then quiet; the map itself and a fight's rewards keep the road.
+
+Phase 2 is reached by `Music.pick` when a boss fight turns (js/music.js). A won fight plays `won`
+once, then holds quiet over the results; a lost one plays `fallen`.
+
+## 3b. Boss themes waiting for their bosses (2026-12-05)
+
+The user: "each boss will get its own theme too in this game", then "start designing some new songs for the
+potential bosses of the future, just for placeholders or even potential use for now". Each has a phase 2 with
+a rise, as Gravecaller's bosses do. **None is in the game yet**; `tools/music.html` plays them (BOSSES). Only the
+shell beast and the Duskwing are real creatures. The other two are written to a role, because boss designs are
+the user's to choose (00-README, section 2).
+
+| id | For | Phase 1 | Phase 2 (when) |
+|---|---|---|---|
+| `boss-shell` | the shell beast, area 1 | **Plates Close**, F minor, 112: a crawling tuba motif, plates sliding shut on a 3+3+2 beat of staccato low brass, the ember motif trying on a muted horn while frost glints above | **The Shell Breaks**, F-sharp minor, 132, *when the shell breaks*: the plates shatter down the glockenspiel and harp, the ember motif runs free on trumpets, then the mage's flute sings the hero's motif |
+| `boss-duskwing` | the Duskwing, if it becomes a boss | **Wings at Dusk**, G minor, 3/4, 168: a wingbeat on every downbeat, a broad climbing horn theme, swooping violin runs | **Into the Storm**, A-flat minor, 180: the same music a half step up, wings on every beat, choir and snare |
+| `boss-trio` | area 2's boss (asks for hero, mage and duelist equally) | **Three Edges**, B-flat minor, 144: a section each, the duelist's 3+3+2 violins, the mage's flute and harp frost, the hero's ember motif on horns, over the boss's falling chromatic line | **One Blade**, B minor, 156: all three at once |
+| `boss-rival` | a one-on-one rival duel, if the story has one | **Crossed Blades**, E minor, 152: a cold piano ostinato, a dark cello tune, then violins and horns trading blows | **Steel Unbound**, F minor, 164: horns take the tune, harpsichord, choir and organ |
+
+When a boss is built: point `Music.pick` (js/music.js) at its id, decide its phase-2 moment, and load its file
+in index.html.
+
+## 4. Writing more
+
+- A new place: its own colour (one or two instruments only it uses), in the E-flat family, and the motif
+  somewhere, even if only once, in passing.
+- A new boss: `boss-<name>` and `boss-<name>-2`, the second with a `rise`. Use the boss's own motif with the
+  ember motif against it when the party is winning.
+- Check every song with `tools/music.html?check`: peaks under 0.9.
+- Calm songs lead with piano (the user, 2026-12-05).
+- Sample tuning (v0.24.0): the choir (`gmchoir`) samples were up to 37 cents flat, which made "The Wound Opens"
+  sound flat; each note's `tune` in `music/samples/index.json` now holds its measured offset in cents (negative
+  = flat). After changing that file run `python tools/mkmusicpacks.py`. Pack urls carry `?v=VERSION`
+  (`SCORE.bust`), so players get retuned samples instead of their cached ones. The other sustained instruments
+  measured in tune; the piano's top octave, the taiko and the woodblock couldn't be measured this way (bells and
+  drums), and sound fine.

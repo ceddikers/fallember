@@ -1,0 +1,110 @@
+'use strict';
+// Cutscenes (v0.19.0, docs/plan/08). The user: "maybe a cutscene? with a pixel art piece i can generate,
+// can be displayed when meeting her?" A cutscene is a few panels, each one of the user's generated
+// pictures (scene.cs.NAME, from docs/look/cutscenes/ by tools/mkcutscenes.py into js/cutscenes-data.js)
+// shown full screen between black bars, with one to three lines each under it, each line with the talk face
+// of whoever says it (js/portraits.js), or none for the narrator. The text types out; Space (or a click)
+// shows the rest of it, then goes on; Escape skips the whole cutscene. A picture not made yet is a dark
+// stand-in with its name and what it is to show, so every cutscene can be played before its art exists.
+//
+// A line: { who, mood, text, name } (who: a row of the talk faces; name: what to call them, if not
+// CUTSCENE_NAMES[who]). A panel: { pic, desc, lines }.
+
+const CUTSCENE_NAMES = { hero: 'HIM', mage: 'THE GIRL', master: 'THE SPARRING MASTER' };
+// (the lines are a first draft: the story is the user's, docs/plan/08 section 1)
+const CUTSCENES = {
+  intro: [
+    { pic: 'intro-wound', desc: 'Endless mountains at dusk; far above the highest peak, a burning tear in the sky. A lone swordsman looks up at it.',
+      lines: [{ text: 'Far above the cliff road, the sky is torn open.' },
+        { text: 'Embers fall from the wound, and fiends climb down the mountain after them.' },
+        { text: 'No one who has gone up that road has come back down.' }] },
+    { pic: 'intro-ember', desc: 'Close on his hands on the blade; a living ember glows in its guard, fire running along the steel.',
+      lines: [{ text: 'But one blade holds a living ember. When its bearer falls, it carries him home.' },
+        { who: 'hero', mood: 'determined', text: 'Then I\'ll keep climbing. However long it takes, I\'ll reach it.' }] },
+    { pic: 'intro-yard', desc: 'A walled training yard at dawn: an old sword master, arms folded; the young swordsman facing a stone training golem.',
+      lines: [{ who: 'master', mood: 'sigh', text: 'Reach it? You can barely hold that sword the right way up.' },
+        { who: 'master', mood: 'lesson', text: 'Before the road, the way of the blade. Into the yard. The golem will not go easy on you.' },
+        { who: 'hero', mood: 'half', text: 'Yes, master.' }] },
+  ],
+  shrine: [
+    { pic: 'shrine', desc: 'A stone shrine on the cliff road at sunset; Duskwings dive at it; inside, a girl mage holds up an open spell book, frost bursting from its pages.',
+      lines: [{ text: 'A cry from the shrine ahead. Duskwings, a whole flock of them, diving at the doorway.' },
+        { who: 'mage', mood: 'determined', text: 'Stay back! I have a book, and I know how to use it!' }] },
+  ],
+  shrineAfter: [
+    { pic: 'shrine-together', desc: 'The swordsman and the girl mage back to back on the cliff road at sunset, his blade burning, her book open; the Duskwings scatter.',
+      lines: [{ who: 'mage', mood: 'happy', name: 'THE GIRL', text: 'You fight like someone with somewhere to be.' },
+        { who: 'hero', mood: 'neutral', text: 'Up there. The wound in the sky.' },
+        { who: 'mage', mood: 'giggle', name: 'THE GIRL', text: 'Then you\'ll want someone who can do magic. Lead on!' }] },
+  ],
+};
+
+const Cutscene = {
+  id: null, P: null, pi: 0, li: 0, pt0: 0, lt0: 0, then: null,
+  CPS: 42,                      // letters a second as a line types out
+  play(id, then) {
+    const P = CUTSCENES[id];
+    if (!P) { if (then) then(); return; }
+    this.id = id; this.P = P; this.pi = 0; this.li = 0; this.then = then || null;
+    this.pt0 = this.lt0 = App.wall;
+    if (App.screen !== 'cutscene') uiWipeStart();
+    App.screen = 'cutscene';
+  },
+  line() { const p = this.P[this.pi]; return p && p.lines[this.li]; },
+  typed() { const L = this.line(); return L ? Math.min(L.text.length, Math.floor((App.wall - this.lt0) * this.CPS)) : 0; },
+  end() {
+    const then = this.then;
+    this.P = null; this.then = null;
+    Sfx.play('ui');
+    if (then) then(); else Town.open('street');
+  },
+  key(code) {
+    if (!this.P) return;
+    if (code === 'Escape') { this.end(); return; }
+    if (!(ACT_KEYS.has(code) || code === 'Enter' || code === 'ArrowRight')) return;
+    if (App.wall - this.lt0 < 0.15) return;
+    const L = this.line();
+    // the rest of the line at once, then the next line, then the next panel, then out
+    if (L && this.typed() < L.text.length) { this.lt0 = App.wall - L.text.length / this.CPS - 0.01; return; }
+    Sfx.play('uiMove');
+    if (this.li + 1 < this.P[this.pi].lines.length) { this.li++; this.lt0 = App.wall; return; }
+    if (this.pi + 1 < this.P.length) { this.pi++; this.li = 0; this.pt0 = this.lt0 = App.wall; return; }
+    this.end();
+  },
+  draw(t) {
+    const g = UI.g, p = this.P && this.P[this.pi];
+    uiBox(0, 0, AW, AH, '#05040a');
+    if (!p) return;
+    const q = t - this.pt0, fade = clamp(q / 0.6, 0, 1), name = 'scene.cs.' + p.pic, BAR = 22;
+    // the picture, fading up; a slow breath of light over it
+    g.save(); g.globalAlpha = fade;
+    if (!uiPic(name, 0, 0)) {
+      // a stand-in until the user's picture is made: dark, with what it will show
+      for (let y = 0; y < AH; y += 4) uiBox(0, y, AW, 4, y < AH * 0.55 ? '#140c16' : '#0c0810');
+      uiText('[ ' + p.pic + ' ]', AW / 2, 120, { color: HY.dim, align: 'center', track: 2 });
+      uiWrap(p.desc, 150, 140, 340, { color: HY.faint });
+    }
+    g.globalAlpha = fade * (0.04 + 0.03 * Math.sin(q * 0.8));
+    uiBox(0, BAR, AW, 120, '#ffb070');
+    g.restore();
+    // the bars, closing in
+    const bar = Math.round(BAR * clamp((t - (this.pi ? 0 : this.pt0)) / 0.4, 0, 1));
+    uiBox(0, 0, AW, bar, '#05040a'); uiBox(0, AH - bar, AW, bar, '#05040a');
+    uiBox(0, bar, AW, 1, '#2a1416'); uiBox(0, AH - bar - 1, AW, 1, '#2a1416');
+    // the line: a slab over the foot of the picture, the speaker's face at its left
+    const L = this.line();
+    if (L && q > 0.35) {
+      const face = L.who && TalkFaces.has(L.who), x = face ? 112 : 40, w = AW - x - 40, top = AH - BAR - 78;
+      uiSlab(24, top, AW - 48, 70, { lean: 12 });
+      if (face) uiPortrait(L.who, L.mood, 36, top + 3, 64);
+      if (L.who) uiText(L.name || CUTSCENE_NAMES[L.who] || L.who.toUpperCase(), x, top + 14, { color: HY.hot[2], track: 1 });
+      // typed so far, wrapped as the whole line will be (so words never jump from one row to the next)
+      const rows = uiWrapLines(L.text, w, { color: HY.cream });
+      let left = this.typed();
+      rows.forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), x, top + (L.who ? 30 : 22) + i * 12, { color: L.who ? HY.cream : '#e8dcc4', edge: 'line' }); left -= r.length + 1; });
+      // done: a small ember at the slab's corner, pulsing, to go on
+      if (this.typed() >= L.text.length && Math.floor(t * 3) % 2) { uiBox(AW - 46, top + 58, 5, 3, HY.hot[2]); uiBox(AW - 45, top + 61, 3, 1, HY.hot[3]); }
+    }
+    uiKeys([['SPACE', 'next'], ['ESC', 'skip']], AW - 90, 14);
+  },
+};

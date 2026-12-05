@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Poses</title>
+<style>
+  html, body { margin: 0; background: #05040a; color: #dfe4f6; font: 13px system-ui, sans-serif; }
+  canvas { display: block; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<canvas id="sheet"></canvas>
+<script src="../js/core.js"></script>
+<script src="../js/pix.js"></script>
+<script src="../js/gc/hunter.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/hero-gc.js"></script>
+<script src="../js/mage.js"></script>
+<script src="../js/magefx.js"></script>
+<script src="../js/cast.js"></script>
+<script src="../js/duelist.js"></script>
+<script src="../js/archer.js"></script>
+<script src="../js/healer.js"></script>
+<script src="../js/golem.js"></script>
+<script src="../js/tusker.js"></script>
+<script src="../js/duskwing.js"></script>
+<script src="../js/monsters-gc.js"></script>
+<script src="../js/wyvern.js"></script>
+<script>
+'use strict';
+// Every pose of one fighter, enlarged on plain panels, each with its name.
+// ?art=hero|golem  &z=4 (enlargement)  &cols=6  &only=idle,cutA (some poses)  &cw=110&ch=96 (panel, in art pixels)
+Store.canWrite = false;
+const Q = new URLSearchParams(location.search), A = ART[Q.get('art') || 'hero'];
+const Z = +Q.get('z') || 4, COLS = +Q.get('cols') || 6, CW = +Q.get('cw') || 120, CH = +Q.get('ch') || 96;
+const names = Q.get('only') ? Q.get('only').split(',') : Object.keys(A.poses);
+const c = document.getElementById('sheet'), rows = Math.ceil(names.length / COLS);
+c.width = CW * Z * Math.min(COLS, names.length); c.height = rows * (CH * Z + 22);
+const g = c.getContext('2d');
+g.imageSmoothingEnabled = false;
+names.forEach((n, i) => {
+  const x0 = (i % COLS) * CW * Z, y0 = Math.floor(i / COLS) * (CH * Z + 22);
+  g.fillStyle = (i + Math.floor(i / COLS)) % 2 ? '#7a7a80' : '#86868c'; g.fillRect(x0, y0, CW * Z, CH * Z);
+  g.fillStyle = '#5c5c62'; g.fillRect(x0, y0 + (CH - 8) * Z, CW * Z, Z);
+  const st = {}, fx = A.facing === 'left' ? 0.62 : 0.4;
+  A.draw(Object.assign({}, A.poses[n]), st, {});
+  g.drawImage(st.c, 0, 0, st.w, st.h, x0 + (Math.round(CW * fx) + st.ox) * Z, y0 + (CH - 8 + st.oy) * Z, st.w * Z, st.h * Z);
+  g.fillStyle = '#dfe4f6'; g.font = '14px system-ui'; g.fillText(n, x0 + 6, y0 + CH * Z + 16);
+});
+</script>
+</body>
+</html>

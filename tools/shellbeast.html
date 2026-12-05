@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shell beast</title>
+<style>html, body { margin: 0; background: #05040a; } canvas { display: block; } #game { display: none; }</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+<script src="../js/core.js"></script>
+<script src="../js/pix.js"></script>
+<script src="../js/gc/hunter.js"></script>
+<script src="../js/lens.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/portraits-data.js"></script>
+<script src="../js/logo-data.js"></script>
+<script src="../js/portraits.js"></script>
+<script src="../js/sfx.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/songs/title.js"></script>
+<script src="../js/songs/street.js"></script>
+<script src="../js/songs/road.js"></script>
+<script src="../js/songs/fight.js"></script>
+<script src="../js/songs/boss.js"></script>
+<script src="../js/songs/won.js"></script>
+<script src="../js/songs/stops.js"></script>
+<script src="../js/music.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/skillfx.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/moves.js"></script>
+<script src="../js/items.js"></script>
+<script src="../js/gear.js"></script>
+<script src="../js/run.js"></script>
+<script src="../js/runmap.js"></script>
+<script src="../js/boonicons.js"></script>
+<script src="../js/town.js"></script>
+<script src="../js/street.js"></script>
+<script src="../js/keepers.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/hero-gc.js"></script>
+<script src="../js/mage.js"></script>
+<script src="../js/magefx.js"></script>
+<script src="../js/cast.js"></script>
+<script src="../js/duelist.js"></script>
+<script src="../js/archer.js"></script>
+<script src="../js/healer.js"></script>
+<script src="../js/partyfx.js"></script>
+<script src="../js/victory.js"></script>
+<script src="../js/golem.js"></script>
+<script src="../js/tusker.js"></script>
+<script src="../js/duskwing.js"></script>
+<script src="../js/monsters-gc.js"></script>
+<script src="../js/wyvern.js"></script>
+<script src="../js/party-moves.js"></script>
+<script src="../js/arts.js"></script>
+<script src="../js/view.js"></script>
+<script src="../js/glossary.js"></script>
+<script src="../js/main.js"></script>
+<script src="shellbeast-concept.js"></script>
+<script>
+'use strict';
+// The shell beast (area 1's boss, a concept) on the real stage beside the hero.
+// ?plates=0..4 &pose=idle|side|roar &x=478 &t=1.2 (the idle's clock) &yaw= &hyaw= &jaw= &hot= &tusker=1 (a Tusker too, for size)
+window.removeEventListener('load', boot);
+Store.canWrite = false;
+window.onerror = (m, f, l) => { const e = document.createElement('pre'); e.id = 'err'; e.textContent = m + ' @' + l; document.body.appendChild(e); };
+const Q = new URLSearchParams(location.search), c = document.getElementById('game');
+App.canvas = c; App.ctx = c.getContext('2d'); view.s = 1; view.ox = 0; view.oy = 0;
+App.noHud = true;
+const rest = Object.assign({}, ART.shellbeast.poses[Q.get('pose') || 'idle']);
+for (const k of ['plates', 'yaw', 'hyaw', 'jaw', 'hot', 'head', 'neck', 'lean', 'crouch', 'tail']) if (Q.get(k) !== null) rest[k] = +Q.get(k);
+if (Q.get('gone') !== null) rest.gone = Q.get('gone').split('').map(Number);
+ART.shellbeast.poses.shown = rest; ART.shellbeast.rest = 'shown';
+const en = [{ kind: 'shellbeast', x: +(Q.get('x') || 478), y: FIGHT_Y }];
+if (Q.get('tusker')) en.push({ kind: 'tusker', x: 330, y: FIGHT_Y });
+const F = App.F = makeFight({ name: 'Shell beast', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: en }, { seed: 1, windows: 'normal' });
+F.units[0].next = 1e9;
+View.reset(F); Fx.clear();
+View.camera = () => null;                    // the whole court, not the fight's own framing
+const T = +(Q.get('t') || 1.2);
+while (F.t < T) { F.step(); App.wall = F.t; View.update(F.t); }
+render(F.t);
+const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = c.toDataURL('image/png'); document.body.appendChild(pre);
+document.title = 'Film done';
+</script>
+</body>
+</html>

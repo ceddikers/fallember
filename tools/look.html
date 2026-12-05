@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hero look</title>
+<style>
+  html, body { margin: 0; background: #05040a; color: #dfe4f6; font: 13px system-ui, sans-serif; }
+  canvas { display: block; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+<canvas id="sheet"></canvas>
+<script src="../js/core.js"></script>
+<script src="../js/pix.js"></script>
+<script src="../js/lens.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/moves.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script>
+'use strict';
+// The hero's look for approval: on the real stage at both sizes, then enlarged on plain panels.
+// ?hair=brown|ash|black picks the hair on the stage; the sheet below shows all three.
+Store.canWrite = false;
+const Q = new URLSearchParams(location.search), HAIR = Q.get('hair') || 'ash';
+
+function stageShot() {
+  const c = document.getElementById('game'), ctx = c.getContext('2d');
+  view.s = 1; view.ox = 0; view.oy = 0;
+  const g = Lens.begin();
+  Stage.draw(g);
+  Light.build(0);
+  Light.apply(g);
+  const put = (art, x, o) => {
+    const st = {}; art.draw(art.poses[art.rest], st, o);
+    const lit = Light.at(x);
+    sprShadow(g, st, x, FIGHT_Y, lit.sx, lit.sy, lit.sh);
+    sprDraw(g, st, x, FIGHT_Y, { shade: lit.shade, rimL: lit.rimL, rimR: lit.rimR });
+  };
+  const ZOOM = +Q.get('zoom') || 1;
+  if (ZOOM > 1) { Cam.zoom = ZOOM; Lens.f = ZOOM; Lens.cy = Math.min(Lens.H - LPAD / 2 - VH / 2 / ZOOM, LPAD + FIGHT_Y * APX - 40); }
+  put(ART.hero, 222, {});
+  put(ART.post, 444, {});
+  Light.glow(g);
+  Stage.drawFront(g);
+  Lens.end(ctx, { tilt: 0.85 });
+  uiBegin();
+  uiText('HERO LOOK 4' + (ZOOM > 1 ? ' · camera closer' : ' · on the stage'), 8, 14, { color: '#fff3d6', edge: 'line', track: 1 });
+  uiEnd(ctx);
+}
+
+function sheet() {
+  const Z = 9, CW = 100, CH = 66;
+  const c = document.getElementById('sheet'); c.width = CW * Z * 2; c.height = CH * Z + 28;
+  const g = c.getContext('2d');
+  g.fillStyle = '#7f7f7f'; g.fillRect(0, 0, c.width, CH * Z);
+  const st = {}; ART.hero.draw(Object.assign({}, ART.hero.poses.idle, Q.has('blade') ? { blade: +Q.get('blade') } : {}), st, {});
+  g.imageSmoothingEnabled = false;
+  g.drawImage(st.c, 0, 0, st.w, st.h, (52 + st.ox) * Z, (60 + st.oy) * Z, st.w * Z, st.h * Z);
+  g.fillStyle = '#dfe4f6'; g.font = '14px system-ui';
+  g.fillText(`In the game (enlarged ${Z}x)`, 8, CH * Z + 19); g.fillText('Your reference', CW * Z + 8, CH * Z + 19);
+  const im = new Image();
+  im.onload = () => { const k = 54 * Z / 570, w = 660 * k, h = 580 * k; g.imageSmoothingEnabled = true; g.drawImage(im, 106, 312, 660, 580, CW * Z + (52 - 29.5) * Z + 40, 60 * Z - 55 * Z + 1 * Z, w, h); };
+  im.src = '../docs/look/reference-1.png';
+}
+const ONLY = Q.get('only');
+if (ONLY === 'sheet') document.getElementById('game').style.display = 'none'; else stageShot();
+if (ONLY === 'stage') document.getElementById('sheet').style.display = 'none'; else sheet();
+</script>
+</body>
+</html>

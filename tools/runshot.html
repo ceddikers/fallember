@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Run screens</title>
+<style>html, body { margin: 0; background: #05040a; } canvas { display: block; } #game { display: none; }</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+<script src="../js/core.js"></script>
+<script src="../js/pix.js"></script>
+<script src="../js/gc/hunter.js"></script>
+<script src="../js/lens.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/portraits-data.js"></script>
+<script src="../js/logo-data.js"></script>
+<script src="../js/cutscenes-data.js"></script>
+<script src="../js/portraits.js"></script>
+<script src="../js/title.js"></script>
+<script src="../js/cutscene.js"></script>
+<script src="../js/sfx.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/songs/title.js"></script>
+<script src="../js/songs/street.js"></script>
+<script src="../js/songs/road.js"></script>
+<script src="../js/songs/fight.js"></script>
+<script src="../js/songs/boss.js"></script>
+<script src="../js/songs/won.js"></script>
+<script src="../js/songs/stops.js"></script>
+<script src="../js/music.js"></script>
+<script src="../js/chimes.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/skillfx.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/moves.js"></script>
+<script src="../js/shellbeast-moves.js"></script>
+<script src="../js/items.js"></script>
+<script src="../js/lessons.js"></script>
+<script src="../js/gear.js"></script>
+<script src="../js/run.js"></script>
+<script src="../js/runmap.js"></script>
+<script src="../js/boonicons.js"></script>
+<script src="../js/town.js"></script>
+<script src="../js/street.js"></script>
+<script src="../js/keepers.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/hero-gc.js"></script>
+<script src="../js/mage.js"></script>
+<script src="../js/magefx.js"></script>
+<script src="../js/cast.js"></script>
+<script src="../js/duelist.js"></script>
+<script src="../js/archer.js"></script>
+<script src="../js/healer.js"></script>
+<script src="../js/partyfx.js"></script>
+<script src="../js/victory.js"></script>
+<script src="../js/golem.js"></script>
+<script src="../js/tusker.js"></script>
+<script src="../js/duskwing.js"></script>
+<script src="../js/monsters-gc.js"></script>
+<script src="../js/wyvern.js"></script>
+<script src="../js/nums.js"></script>
+<script src="../js/party-moves.js"></script>
+<script src="../js/arts.js"></script>
+<script src="../js/view.js"></script>
+<script src="../js/glossary.js"></script>
+<script src="../js/main.js"></script>
+<script>
+'use strict';
+// Draws one of the run's screens, for checking (tools/mkgif.py OUT.png "..." reads the frame).
+// ?seed=1 &screen=map|reward|elite|shop|rest|treasure|over|won &walk=n (go n steps up the map first,
+// taking the first choice each time) &boons=id,id &gold=n &hp=n
+window.removeEventListener('load', boot);
+Store.canWrite = false;
+const Q = new URLSearchParams(location.search), c = document.getElementById('game');
+App.canvas = c; App.ctx = c.getContext('2d'); view.s = 1; view.ox = 0; view.oy = 0;
+App.seed = +(Q.get('seed') || 1);
+// (v0.9.0) &prints=id,id (blueprints found)  &gear=id:lv,id:lv (pieces owned; the first of each slot is
+// worn)  &bank=n (embers at home)  &town=town|gate|pick|forge|craft|temper|break|store|yard (a town
+// screen instead of a run's)  &slot=weapon|armor|charm (for pick)  &arm=1 (break down, asked once)
+for (const id of (Q.get('prints') || '').split(',').filter(Boolean)) Bank.prints[id] = true;
+for (const e of (Q.get('gear') || '').split(',').filter(Boolean)) { const [id, lv] = e.split(':'), p = { uid: Bank.uid++, id, lv: +(lv || 0) }; Bank.gear.push(p); const W = Bank.wornOf(GEAR[id].slot === 'weapon' ? GEAR[id].who || 'hero' : 'hero'); if (!Bank.piece(W[GEAR[id].slot])) W[GEAR[id].slot] = p.uid; }
+// (v0.11.0) &elites=n &wins=n &runs=n (the tally at home)  &seen=kind:met:felled:drop.drop,...  &told=id,id (Hearth
+// lines heard)  &runelites=n (elites beaten on this run)  &town=home (the homecoming, after &screen=over|won)
+for (const k of ['elites', 'wins', 'runs']) if (Q.has(k)) Bank[k] = +Q.get(k);
+// (v0.25.0) &aff=kind:el:weak|resist|normal,... (what is known of a monster's elements)
+for (const e of (Q.get('aff') || '').split(',').filter(Boolean)) { const [k, el, w] = e.split(':'); Bank.aff[k + ':' + el] = w; }
+for (const e of (Q.get('seen') || '').split(',').filter(Boolean)) { const [k, met, felled, drops] = e.split(':'), o = Bank.know(k); o.met = +met; o.felled = +(felled || 0); for (const id of (drops || '').split('.').filter(Boolean)) o.drops[id] = true; }
+for (const id of (Q.get('told') || '').split(',').filter(Boolean)) Bank.told[id] = true;
+// (v0.18.0) &story=metMage,cleared1: what has happened for good (left out: a first run, the scripted map)
+for (const k of (Q.get('story') || '').split(',').filter(Boolean)) Bank.story[k] = true;
+// (v0.26.0) &party=duelist,healer: who was chosen at the Gate  &sel=n (the row chosen on a town screen)
+if (Q.has('party')) Bank.party = Q.get('party').split(',').filter(Boolean);
+newFight(); Run.start(App.seed);
+const s = Run.s;
+if (Q.has('runelites')) s.elites = +Q.get('runelites');
+for (const id of (Q.get('boons') || '').split(',').filter(Boolean)) Run.gain(id);
+if (Q.has('gold')) s.gold = +Q.get('gold');
+if (Q.has('hp')) s.hp = +Q.get('hp');
+// &pack=id:n,id:n  &embers=n  &home=id:n,...  &foes=kind,kind (the enemies of the faked fight)
+for (const e of (Q.get('pack') || '').split(',').filter(Boolean)) { const [id, n] = e.split(':'); s.pack[id] = +(n || 1); }
+if (Q.has('embers')) s.embers = +Q.get('embers');
+for (const e of (Q.get('home') || '').split(',').filter(Boolean)) { const [id, n] = e.split(':'); Bank.items[id] = +(n || 1); Bank.embers = 240; }
+if (Q.has('bank')) Bank.embers = +Q.get('bank');
+for (let i = 0; i < +(Q.get('walk') || 0); i++) { const n = Run.next()[0]; s.at = n.id; s.path.push(n.id); }
+const sc = Q.get('screen') || 'map', fakeF = won => ({ over: won ? 'won' : 'lost', units: [{ side: 'hero', hp: won ? s.hp - 80 : 0 }].concat((Q.get('foes') || 'tusker,duskwing').split(',').map((kind, i) => ({ side: 'enemy', kind, fellBroken: i === 0, countered: 1 }))), stats: { clean: 14, good: 3, miss: 1, wrong: 0, perfect: 5, dodges: 1, counters: 1, crits: 2, best: 281, dealt: 1840, taken: 80 } });
+if (sc === 'reward') Run.afterFight(fakeF(true), 'fight');
+else if (sc === 'elite') Run.afterFight(fakeF(true), 'elite');
+else if (sc === 'over') Run.afterFight(fakeF(false), 'fight');
+else if (sc === 'won') Run.afterFight(fakeF(true), 'boss');
+else if (sc === 'shop' || sc === 'rest' || sc === 'treasure') Run.enter({ id: 'x', row: 3, type: sc });
+else if (sc === 'pack') RunUI.open('pack');
+// (v0.27.1) &offer=id,id,id: the boons a shop or a reward offers, in place of the random ones
+if (Q.has('offer')) { const o = Q.get('offer').split(','); if (sc === 'shop') RunUI.shop = o; else if (RunUI.reward) RunUI.reward.boons = o; }
+// (v0.19.0) &screen=cutscene&cut=intro&panel=n&line=n&typed=1: a cutscene's panel and line, typed out or not
+else if (sc === 'cutscene') { Cutscene.play(Q.get('cut') || 'intro'); Cutscene.pi = +(Q.get('panel') || 0); Cutscene.li = +(Q.get('line') || 0); App.wall = 5; Cutscene.pt0 = 0; Cutscene.lt0 = Q.get('typed') === '0' ? 4.8 : 0; }
+else if (sc === 'event') Run.enter(Object.values(s.map.nodes).find(n => n.type === 'event'));      // (v0.18.0: the first event on the map)
+if (Q.get('pick')) RunUI.rows()[+Q.get('pick') - 1].act();
+// (v0.20.0) &screen=lesson&course=id&upto=k&secs=s&skill=0.9: the master's lessons, the bot playing, each line read at
+// once until lesson k (from 0); there the line is left up (the fight held) unless &secs, which plays that long into it
+let lessonT = null;
+if (sc === 'lesson') {
+  Tutorial.start(Q.get('course') || 'basics', 'street');
+  const F = App.F, L = Tutorial.L, B = botMake(F, { seed: 3, skill: +(Q.get('skill') || 0.9) }), upto = +(Q.get('upto') || 0), secs = +(Q.get('secs') || 0);
+  let played = 0, k = 0;
+  App.wall = 1;
+  while (k++ < 60 * 900 && !F.over) {
+    if (L.phase === 'say' && F.phase === 'gap') {
+      if (L.i < upto) L.ack(); else if (L.i === upto && secs && played === 0) { L.ack(); played = 1e-9; } else if (App.wall - Tutorial.lt0 > 3) break;
+    }
+    if (played && L.i > upto && L.phase === 'say') break;
+    if (L.phase === 'end' && App.wall - Tutorial.lt0 > 3) break;
+    botStep(B); F.step(); Tutorial.update(F); Menu.update(); View.update(F.t); App.wall += 1 / 60; App.uiT += 1 / 60;
+    if (played) { played += 1 / 60; if (played >= secs) break; }
+  }
+  lessonT = F.t;
+}
+if (sc !== 'cutscene' && sc !== 'lesson') App.wall = 1;
+RunUI.t0 = -9;
+if (Q.has('sel')) RunUI.sel = +Q.get('sel');
+if (Q.has('town')) {
+  Town.slot = Q.get('slot') || 'weapon'; Town.from = Q.get('from') || 'forge';
+  if (Q.get('town') === 'home') Town.home(); else Town.open(Q.get('town'));
+  Town.t0 = -9;
+  if (Q.has('sel')) Town.sel = +Q.get('sel');
+  if (Q.has('arm')) Town.arm = Town.rows()[Town.sel].piece.uid;
+  // (v0.10.0) town=street: &x=n &dir=1|-1 (where he stands)  &sim=dir:secs,dir:secs (then he runs or stands that long)
+  if (Q.has('x')) Walker.place(+Q.get('x'), +(Q.get('dir') || 1), +(Q.get('d') || 0));      // &d=n: toward the camera (+) or the houses (-)
+  if (Q.has('sim')) { Walker.wake(); for (const e of Q.get('sim').split(',')) { const [d, s, dy] = e.split(':').map(Number); for (let i = 0; i < Math.round(s * 60); i++) Walker.step(d, dy || 0); App.wall += s; } }
+  Street.cam = Street.camGoal(); Street.last = App.wall;
+}
+if (lessonT !== null) render(lessonT); else renderRun();
+let shot = c;
+// &strip=n:secs &sdir=1|0|-1: n pictures of him, secs apart, running that way (0: standing), side by side
+if (Q.has('strip')) {
+  const [n, dt] = Q.get('strip').split(':').map(Number), d = +(Q.get('sdir') || 0);
+  shot = document.createElement('canvas'); shot.width = 150 * n; shot.height = 170;
+  const sg = shot.getContext('2d');
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < Math.round(dt * 60); k++) Walker.step(d);
+    App.wall += dt; Street.cam = Street.camGoal(); Street.last = App.wall; renderRun();
+    sg.drawImage(c, (Math.round(Walker.x) - Math.round(Street.cam)) * 2 - 75, (STREET.Y + STREET.DY) * 2 - 130, 150, 170, i * 150, 0, 150, 170);
+  }
+}
+// &film=dir:secs,dir:secs (town=street): he runs (1, -1) or stands (0) for each stretch, filmed at 30 pictures a
+// second (tools/mkstreet.py makes the GIF)
+let dump = null;
+if (Q.has('film')) {
+  const [cx, cy, cw, ch] = (Q.get('crop') || '0,0,640,360').split(',').map(Number);      // &crop=x,y,w,h: only that part of the screen
+  const fc = document.createElement('canvas'); fc.width = cw; fc.height = ch; const fg = fc.getContext('2d'); fg.imageSmoothingEnabled = false; dump = []; App.live = true;
+  for (const e of Q.get('film').split(',')) {
+    const [d, s, dy] = e.split(':').map(Number);      // (a third number: -1 toward the houses, 1 toward the camera)
+    for (let i = 0; i < Math.round(s * 30); i++) {
+      Street.keys.right = d > 0; Street.keys.left = d < 0; Street.keys.down = dy > 0; Street.keys.up = dy < 0; App.wall += 1 / 30; App.uiT += 1 / 30; renderRun();
+      fg.drawImage(c, cx * 2, cy * 2, cw * 2, ch * 2, 0, 0, cw, ch); dump.push(fc.toDataURL('image/png'));
+    }
+  }
+}
+const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = dump ? dump.join(' ') : shot.toDataURL('image/png'); document.body.appendChild(pre);
+document.title = 'Film done';
+</script>
+</body>
+</html>

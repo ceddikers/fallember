@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Camp</title>
+<style>
+  html, body { margin: 0; background: #05040a; color: #dfe4f6; font: 13px system-ui, sans-serif; }
+  canvas { display: block; }
+</style>
+<script>
+window.addEventListener('error', e => { const p = document.createElement('pre'); p.id = 'err'; p.textContent = 'ERROR ' + (e.message || '') + ' ' + (e.filename || (e.target && e.target.src) || '') + ':' + (e.lineno || ''); (document.body || document.documentElement).appendChild(p); }, true);
+</script>
+</head>
+<body>
+<!-- (v0.24.1) The campfire at a rest (js/camp.js), played as the game plays it, for looking at and filming.
+     ?party=0 (the hero alone) &ui=1 (the rest screen over it) &from=0&to=4&every=0.0333 (or &at=1,2.5)
+     &crop=x,y,w,h (in the 1280x720 frame) &scale=1 &dump=1 (frames into the page, for tools/mkgif.py page=camp)
+     Without &dump it just plays. -->
+<canvas id="game" width="1280" height="720"></canvas>
+<script src="../js/core.js"></script>
+<script src="../js/pix.js"></script>
+<script src="../js/gc/hunter.js"></script>
+<script src="../js/lens.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/portraits-data.js"></script>
+<script src="../js/logo-data.js"></script>
+<script src="../js/portraits.js"></script>
+<script src="../js/sfx.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/songs/title.js"></script>
+<script src="../js/songs/street.js"></script>
+<script src="../js/songs/road.js"></script>
+<script src="../js/songs/fight.js"></script>
+<script src="../js/songs/boss.js"></script>
+<script src="../js/songs/won.js"></script>
+<script src="../js/songs/stops.js"></script>
+<script src="../js/music.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/skillfx.js"></script>
+<script src="../js/camp.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/moves.js"></script>
+<script src="../js/items.js"></script>
+<script src="../js/lessons.js"></script>
+<script src="../js/gear.js"></script>
+<script src="../js/run.js"></script>
+<script src="../js/runmap.js"></script>
+<script src="../js/boonicons.js"></script>
+<script src="../js/town.js"></script>
+<script src="../js/street.js"></script>
+<script src="../js/keepers.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/hero-gc.js"></script>
+<script src="../js/mage.js"></script>
+<script src="../js/magefx.js"></script>
+<script src="../js/cast.js"></script>
+<script src="../js/duelist.js"></script>
+<script src="../js/archer.js"></script>
+<script src="../js/healer.js"></script>
+<script src="../js/partyfx.js"></script>
+<script src="../js/victory.js"></script>
+<script src="../js/golem.js"></script>
+<script src="../js/tusker.js"></script>
+<script src="../js/duskwing.js"></script>
+<script src="../js/monsters-gc.js"></script>
+<script src="../js/duskwing2.js"></script>
+<script src="../js/wyvern.js"></script>
+<script src="../js/nums.js"></script>
+<script src="../js/party-moves.js"></script>
+<script src="../js/arts.js"></script>
+<script src="../js/view.js"></script>
+<script src="../js/glossary.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/shellbeast-moves.js"></script>
+<script src="../js/shellbeast.js"></script>
+<script>
+'use strict';
+window.removeEventListener('load', boot);
+Store.canWrite = false;
+const Q = new URLSearchParams(location.search), num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
+const c = document.getElementById('game');
+App.canvas = c; App.ctx = c.getContext('2d'); view.s = 1; view.ox = 0; view.oy = 0;
+Run.start(1); if (Q.get('party') !== '0') Run.join('mage');
+App.screen = 'run'; RunUI.open('rest');
+const UIon = Q.get('ui') === '1';
+// &raw=1: the seated sprites alone, unlit, eight times size on grey with the floor line, to judge poses and faces
+function rawShot(t) {
+  Camp.render(Lens.begin(), t);
+  const g = App.ctx, Z = 8; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+  g.fillStyle = '#8a8a90'; g.fillRect(0, 0, 1280, 720);
+  let x = 40;
+  for (const k of Object.keys(Camp.seats)) {
+    const S = Camp.seats[k], st = Camp.SEATS[k].dir < 0 ? S.m : S.st; if (!st.w) continue;
+    const fx = x - st.ox * Z, fy = 520;
+    g.fillStyle = '#6a5040'; g.fillRect(fx - 20 * Z, fy - 7 * Z, 22 * Z, 6 * Z);      // the log (its top 7 up)
+    g.fillStyle = '#5a5a60'; g.fillRect(fx - 30 * Z, fy, 60 * Z, 2);
+    g.drawImage(st.c, 0, 0, st.w, st.h, fx + st.ox * Z, fy + st.oy * Z, st.w * Z, st.h * Z);
+    x += st.w * Z + 80;
+  }
+}
+function shot(t) {
+  App.wall = t; App.uiT = t + 10;
+  if (Q.get('raw')) return rawShot(t);
+  if (UIon) renderRun(); else { App.ctx.fillStyle = '#000'; App.ctx.fillRect(0, 0, 1280, 720); Camp.draw(App.ctx, t); }
+}
+if (Q.get('dump')) {
+  const times = Q.has('at') ? Q.get('at').split(',').map(Number) : (() => { const L = []; for (let t = num('from', 0); t <= num('to', 3) + 1e-9; t += num('every', 1 / 30)) L.push(+t.toFixed(4)); return L; })();
+  const [cx, cy, cw, ch] = (Q.get('crop') || '0,0,1280,720').split(',').map(Number), S = num('scale', 1), W = Math.round(cw * S), H = Math.round(ch * S);
+  // the scene is stepped through every 1/60 s before the first frame, so the rigs and the cloth have settled
+  for (let t = 0; t < times[0]; t += 1 / 60) Camp.render(Lens.begin(), t);
+  const out = [];
+  for (const t of times) {
+    shot(t);
+    const f = document.createElement('canvas'); f.width = W; f.height = H; const fg = f.getContext('2d'); fg.imageSmoothingEnabled = S < 1;
+    fg.drawImage(c, cx, cy, cw, ch, 0, 0, W, H); out.push(f.toDataURL('image/png'));
+  }
+  const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = out.join(' '); document.body.appendChild(pre);
+} else {
+  const t0 = performance.now();
+  (function loop() { shot((performance.now() - t0) / 1000); requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>

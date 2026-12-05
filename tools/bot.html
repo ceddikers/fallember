@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Press bot and replays</title>
+<style>
+  body { background: #14121c; color: #dfe4f6; font: 13px/1.5 system-ui, sans-serif; margin: 16px; }
+  h1 { font-size: 18px; } h2 { font-size: 15px; margin: 22px 0 4px; color: #fff3d6; }
+  table { border-collapse: collapse; } td, th { border: 1px solid #3a3650; padding: 3px 10px; text-align: right; }
+  th { background: #221f2e; } .bad { color: #ff8a7a; } .ok { color: #9be08c; } .note { color: #9aa0ba; }
+  pre { background: #1b1926; padding: 8px; }
+</style>
+</head>
+<body>
+<h1>Press bot and replays</h1>
+<p class="note">Fights played flat out by a bot that lands a set share of its presses cleanly (of the rest, half are good and half are missed).
+A bot shows that a fight can be won and that the engine judges what was pressed; it says nothing about whether the fight is fun.</p>
+<div id="out">Running…</div>
+<script src="../js/core.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/moves.js"></script>
+<script>
+'use strict';
+Store.canWrite = false;
+const N = 200, out = [];
+const fights = Object.keys(FIGHTS);
+for (const id of fights) {
+  out.push(`<h2>Fight: ${id}</h2>`);
+  for (const win of ['strict', 'normal', 'generous']) {
+    out.push(`<p>Windows: <b>${win}</b></p><table><tr><th>Clean share</th><th>Fights</th><th>Won</th><th>Hero turns (avg)</th><th>Length (avg s)</th><th>Blows</th><th>Clean / good / missed</th><th>Judged differently from what the bot meant</th></tr>`);
+    for (const skill of [0.3, 0.6, 0.9]) {
+      let won = 0, turns = 0, secs = 0, blows = 0, mm = 0; const g = { clean: 0, good: 0, miss: 0, wrong: 0 };
+      for (let s = 1; s <= N; s++) {
+        const r = botRun(FIGHTS[id], { seed: s, skill, windows: win });
+        if (r.F.over === 'won') won++;
+        turns += r.F.stats.turns; secs += r.F.t; blows += r.blows; mm += r.mismatch;
+        for (const k in g) g[k] += r.F.stats[k];
+      }
+      out.push(`<tr><td>${skill * 100}%</td><td>${N}</td><td>${won}</td><td>${(turns / N).toFixed(1)}</td><td>${(secs / N).toFixed(1)}</td><td>${blows}</td><td>${g.clean} / ${g.good} / ${g.miss + g.wrong}</td><td class="${mm ? 'bad' : 'ok'}">${mm}</td></tr>`);
+    }
+    out.push('</table>');
+  }
+  // seeded replays: one number built from every health value and state
+  const digest = s => botRun(FIGHTS[id], { seed: s, skill: 0.6 }).F.digest;
+  const a = [1, 2, 3, 4, 5].map(digest), b = [1, 2, 3, 4, 5].map(digest);
+  out.push(`<h2>Seeded replays: ${id}</h2><p class="note">The same seed and presses must give the same number, on every run and after any change that only touches art.</p>`);
+  out.push(`<pre id="digest-${id}">${a.join(' ')}</pre><p class="${a.join() === b.join() ? 'ok' : 'bad'}">Played twice: ${a.join() === b.join() ? 'identical' : 'DIFFERENT'}</p>`);
+}
+out.push(`<h2>The save</h2><p class="${Store.writes ? 'bad' : 'ok'}">Writes to the save during these tests: ${Store.writes}</p>`);
+document.getElementById('out').innerHTML = out.join('');
+</script>
+</body>
+</html>

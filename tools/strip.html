@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Strip</title>
+<style>
+  html, body { margin: 0; background: #05040a; color: #dfe4f6; font: 13px system-ui, sans-serif; }
+  canvas { display: block; }
+  #game { display: none; }
+</style>
+<script>
+window.addEventListener('error', e => { const p = document.createElement('pre'); p.id = 'err'; p.textContent = 'ERROR ' + (e.message || '') + ' ' + (e.filename || (e.target && e.target.src) || '') + ':' + (e.lineno || ''); (document.body || document.documentElement).appendChild(p); }, true);
+</script>
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+<canvas id="sheet"></canvas>
+<script src="../js/core.js"></script>
+<script src="../js/pix.js"></script>
+<script src="../js/gc/hunter.js"></script>
+<script src="../js/lens.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/portraits-data.js"></script>
+<script src="../js/logo-data.js"></script>
+<script src="../js/portraits.js"></script>
+<script src="../js/sfx.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/songs/title.js"></script>
+<script src="../js/songs/street.js"></script>
+<script src="../js/songs/road.js"></script>
+<script src="../js/songs/fight.js"></script>
+<script src="../js/songs/boss.js"></script>
+<script src="../js/songs/won.js"></script>
+<script src="../js/songs/stops.js"></script>
+<script src="../js/music.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/skillfx.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/moves.js"></script>
+<script src="../js/items.js"></script>
+<script src="../js/gear.js"></script>
+<script src="../js/run.js"></script>
+<script src="../js/runmap.js"></script>
+<script src="../js/boonicons.js"></script>
+<script src="../js/town.js"></script>
+<script src="../js/street.js"></script>
+<script src="../js/keepers.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/hero-gc.js"></script>
+<script src="../js/mage.js"></script>
+<script src="../js/magefx.js"></script>
+<script src="../js/cast.js"></script>
+<script src="../js/duelist.js"></script>
+<script src="../js/archer.js"></script>
+<script src="../js/healer.js"></script>
+<script src="../js/partyfx.js"></script>
+<script src="../js/victory.js"></script>
+<script src="../js/golem.js"></script>
+<script src="../js/tusker.js"></script>
+<script src="../js/duskwing.js"></script>
+<script src="../js/monsters-gc.js"></script>
+<script src="../js/wyvern.js"></script>
+<script src="../js/nums.js"></script>
+<script src="../js/party-moves.js"></script>
+<script src="../js/arts.js"></script>
+<script src="../js/view.js"></script>
+<script src="../js/glossary.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/shellbeast-moves.js"></script>
+<script src="../js/shellbeast.js"></script>
+<script>
+'use strict';
+// Motion strips (v0.21.0): a real fight, stepped by the engine and posed by the view, with the fighters
+// drawn alone on a plain backdrop, one frame each 1/30 s, so a move can be read frame by frame: what the
+// whole body does, whether a planted foot stays put (the floor has a tick every 10 pixels), where a blow
+// meets the hero. A red frame is a landing. No stage, no effects, no camera.
+//   ?fight=golem|showTusker|showDusk &emove=id &from=0&to=3&every=0.0333 &z=2 &cols=8
+//   &box=x,y,w,h (stage art pixels: the hero stands at 232,288, the enemy at 452) &bot=0 (the hero takes it)
+//   &skill=1 (he blocks) &look=old &move=id (the hero's move; without &wait=1 he acts)
+window.removeEventListener('load', boot);
+Store.canWrite = false;
+const Q = new URLSearchParams(location.search), num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
+if (Q.get('look') === 'old') Settings.enemyLook = 'old';
+const c = document.getElementById('game');
+App.canvas = c; App.ctx = c.getContext('2d'); view.s = 1; view.ox = 0; view.oy = 0;
+FIGHTS.showTusker = { name: 'A Tusker', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'tusker', x: 452, y: FIGHT_Y }] };
+FIGHTS.showDusk = { name: 'A Duskwing', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'duskwing', x: 452, y: FIGHT_Y }] };
+const F = App.F = makeFight(FIGHTS[Q.get('fight') || 'golem'], { seed: num('seed', 1), windows: 'normal' });
+View.reset(F); Fx.clear();
+const EM = Q.get('emove');
+if (EM) for (const k in KITS) if (KITS[k].moves && (KITS[k].moves.includes(EM) || MOVES[EM].who === KITS[k].art)) KITS[k].ai = () => EM;
+const MV = Q.get('move'), only = MV ? (MV === KITS.hero.basic ? { cmd: 'attack' } : MV === KITS.hero.ult ? { cmd: 'ult' } : { cmd: 'skill', move: MV }) : null;
+const B = botMake(F, { seed: num('seed', 1), skill: num('skill', 0.9), only });
+const BOT = Q.get('bot') !== '0';
+if (!MV) F.units[0].next = 1e9;
+const pend = [], press0 = F.press;
+F.press = (k, t) => { press0(k, t); pend.push([k, t]); };
+const LANDS = [], on0 = View.on.bind(View);
+View.on = e => { if (e.type === 'land') LANDS.push(e.t); on0(e); };
+Sfx.play = () => {};
+
+const [bx, by, bw, bh] = (Q.get('box') || '160,150,380,160').split(',').map(Number), Z = num('z', 2), COLS = num('cols', 8), EVERY = num('every', 1 / 30);
+const times = []; for (let t = num('from', 0); t <= num('to', 3) + 1e-9; t += EVERY) times.push(+t.toFixed(4));
+const sheet = document.getElementById('sheet'), W = bw * Z, H = bh * Z + 14;
+sheet.width = W * Math.min(COLS, times.length); sheet.height = Math.ceil(times.length / COLS) * H;
+const g = sheet.getContext('2d'), cell = document.createElement('canvas'); cell.width = bw * Z; cell.height = bh * Z;
+const cg = cell.getContext('2d');
+try { Light.build(0, []); } catch (e) { /* no stage light: sprites are drawn plain */ }
+let i = 0, nl = 0;
+for (const T of times) {
+  while (F.t + 1e-9 < T && F.t < 900) {
+    if (MV) for (const u of F.units) if (u.side === 'hero') u.focus = FOCUS_MAX;
+    if (BOT) botStep(B);
+    for (let j = pend.length - 1; j >= 0; j--) if (pend[j][1] <= F.t + STEP) { View.press(pend[j][0], pend[j][1]); pend.splice(j, 1); }
+    F.step(); App.wall = F.t;
+    View.update(F.t);
+  }
+  const landed = LANDS.slice(nl).some(t => t <= T + 1e-9 && t > T - EVERY - 1e-9); nl = LANDS.filter(t => t <= T + 1e-9).length;
+  cg.setTransform(1, 0, 0, 1, 0, 0);
+  cg.fillStyle = landed ? '#8a6a6e' : i % 2 ? '#84848a' : '#7c7c82'; cg.fillRect(0, 0, cell.width, cell.height);
+  // the floor line, a tick every 10 pixels (a longer one every 50)
+  cg.fillStyle = '#5a5a60'; cg.fillRect(0, (FIGHT_Y - by) * Z, cell.width, Z);
+  for (let x = Math.ceil(bx / 10) * 10; x < bx + bw; x += 10) cg.fillRect((x - bx) * Z, (FIGHT_Y - by) * Z, Z, (x % 50 ? 3 : 7) * Z);
+  cg.setTransform(Z, 0, 0, Z, -bx * Z, -by * Z);
+  const lit0 = Light.at; Light.at = () => ({ sx: 0, sy: 0, sh: 0, shade: 0, rimL: 0, rimR: 0 });
+  const ss = window.sprShadow; window.sprShadow = () => {};
+  View.draw(cg, F.t);
+  Light.at = lit0; window.sprShadow = ss;
+  const x = (i % COLS) * W, y = Math.floor(i / COLS) * H;
+  g.drawImage(cell, x, y);
+  g.fillStyle = '#05040a'; g.fillRect(x, y + bh * Z, W, 14);
+  g.fillStyle = landed ? '#ff9a8a' : '#dfe4f6'; g.font = '11px system-ui';
+  const a = F.act;
+  g.fillText(`${T.toFixed(2)}  ${a ? a.id + ' ' + a.bi : F.phase}${landed ? '  LANDS' : ''}`, x + 4, y + bh * Z + 11);
+  i++;
+}
+{ const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = sheet.toDataURL('image/png'); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
+document.title = 'Strip done';
+</script>
+</body>
+</html>

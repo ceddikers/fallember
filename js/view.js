@@ -1,0 +1,1164 @@
+'use strict';
+// The fight as the player sees it: turns the engine's state and the fight clock into poses, sprites,
+// effects and sound. Nothing here feeds back into the engine.
+
+const FREEZE = { clean: 0.09, good: 0.05, miss: 0, wrong: 0 };     // the hold on contact, by timing
+// Weight (v0.6.3, the user: "make hits more natural and feel heavier"). How heavy a blow is, about 0 (a
+// flick) to 1.6 (the heaviest): from its damage, a burst or a thrust, and the striker's mass. The hold on
+// contact, the knockback, the skid, the shake and the thud all grow with it.
+function blowWeight(def, mass = 1) {
+  return clamp((def.wt - 3) / 7, 0, 1.3) * (def.burst || def.pierce ? 1.25 : 1) * (0.85 + 0.15 * mass);
+}
+// the hold on contact for a blow of weight w, by timing: a clean heavy blow holds about 0.15 s
+const freezeOf = (g, w) => g === 'clean' ? 0.07 + 0.06 * w : g === 'good' ? 0.045 + 0.04 * w : 0.02 + 0.02 * w;
+const SWING = 0.045;                                                // the swing starts this long before the landing
+const SMEAR_CLEAR = 0.12;                                           // a smear's old end clears this long after contact
+const GHOST_GAP = 0.034, GHOST_ALPHA = [0, 0.5, 0.3, 0.16];         // afterimages: how far apart, and how strong
+// The counter (v0.6.2). The user: "give the full counter a cool slow mo effect and zoom in", then "i want
+// the counter to be like throwing the enemy off balance and hitting it, like give it some prep". In three
+// beats, timed in fight seconds from the last perfect block:
+//   break   0 .. prep: the block shoves the attack aside and the enemy reels back off balance, held there
+//   prep    he shoves the blade out, draws it back to his hip and coils, while embers gather and a ring
+//           closes in on him; the clock runs at SLOW.rate, so this lasts about a second of real time
+//   strike  at hit: the clock snaps back to speed, he lunges across and cuts; on contact the whole fight
+//           freezes for a moment (SLOW.stop for stopT), the enemy is flung back, and it all eases out
+// The camera pushes in on the two of them through the prep, punches in further on the hit, and eases out.
+// (v0.28.1) a slow motion can carry its own timings (slowmo.P: the duelist's spending blows, partyfx.js); the
+// counter's are SLOW
+const SLOW = { rate: 0.28, inT: 0.03, prep: 0.31, hit: 0.34, stop: 0.07, stopT: 0.018, outT: 0.3, zoom: 1.9, punch: 2.15, dark: 0.45 };
+const SLOW_COUNTER = SLOW;
+// (v0.28.1) whether the duelist's face is bare at time t: from the flick at bareAt, until the mask is put back at maskAt
+// (and whether the mask is in his hand: just after it comes off, and as he brings it back up to put it on)
+const duelMaskHand = (u, t) => (u.bareAt !== undefined && t >= u.bareAt && t < u.bareAt + (UNMASK_END - UNMASK_AT) - 0.42) || (u.maskAt !== undefined && t >= u.maskAt - (REMASK_AT - REMASK_SHOW) && t < u.maskAt);
+const duelBare = (u, t) => u.bareAt !== undefined && t >= u.bareAt && !(u.maskAt !== undefined && t >= u.maskAt);
+// The camera between those moments (v0.8.6; the fighters were about 40 pixels tall on a 360 pixel screen,
+// with sky over half of it). A fight opens on the whole stage, then the camera comes in on the fighters
+// and stays there: z times closer when they fit, their feet on the line `feet` of the screen. While the
+// command menu is open it stands so the hero is clear of the menu (heroAt: where he is on the screen);
+// when a move starts it eases over to put the two sides either side of the middle. A heavy blow that
+// lands punches it in a little. w: how stiff the spring is that carries it from one framing to the next.
+const CAM = { z: 1.5, feet: 264, heroAt: 258, w: 7.5 };
+
+// How a hero answers an enemy's blow, from the moment of the press: a pose for each moment, and how
+// far the body is carried (dx back or forward, dy up). life: seconds until it is over.
+const REACT = {
+  guard: { life: 0.5, keys: [[0, 'idle'], [0.06, 'guard'], [0.38, 'guard'], [0.5, 'idle']] },
+  // (r.w: the weight of the blow: a heavier one drives him further back)
+  braced: { life: 0.46, keys: [[0, 'braced'], [0.16, 'braced'], [0.3, 'guard'], [0.46, 'idle']], dx: (u, r) => -(4 + 7 * (r.w || 0)) * Math.sin(Math.PI * Math.min(1, u * 2.2)) },
+  dodge: { life: 0.72, keys: [[0, 'idle'], [0.05, 'hop'], [0.34, 'hop'], [0.46, 'guard'], [0.72, 'idle']],
+    dx: u => (u < 0.5 ? -24 * smooth(u / 0.5) : -24 * (1 - smooth((u - 0.5) / 0.5))), dy: u => (u < 0.5 ? -10 * Math.sin(Math.PI * u / 0.5) : 0) },
+  hurt: { life: 0.56, keys: [[0, 'hurt'], [0.26, 'hurt'], [0.56, 'idle']], dx: (u, r) => { const w = r.w || 0, s = Math.max(0, u * 0.56 - (r.hold || 0)), k = 13; return -(7 + 11 * w) * k * s * Math.exp(1 - k * s); } },
+  counter: { life: 0.55, keys: [[0, 'guard'], [0.06, 'counter'], [0.28, 'counter'], [0.55, 'idle']], dx: u => 10 * Math.sin(Math.PI * Math.min(1, u * 1.5)) },
+  // the counter (see SLOW): shove, draw back and coil, lunge and cut, come back. r.dist: how far the lunge
+  // carries him (to the enemy). Timed in fight seconds like the keys.
+  riposte: { life: 0.9, keys: [[0, 'braced'], [0.07, 'counter'], [0.17, 'hfDraw'], [0.31, 'hfCoil'], [0.345, 'cutC'], [0.46, 'followC'], [0.66, 'settle'], [0.9, 'idle']],
+    dx: (u, r) => { const q = u * 0.9; return q < 0.07 ? 3 * easeOut(q / 0.07) : q < 0.31 ? lerp(3, -6, smooth((q - 0.07) / 0.24)) : q < 0.345 ? lerp(-6, r.dist, easeOut((q - 0.31) / 0.035)) : q < 0.56 ? r.dist : r.dist * (1 - smooth((q - 0.56) / 0.34)); } },
+};
+
+// Which drawing a kind of fighter uses. While the Gravecaller look is on trial, the hero and the enemies
+// each have two: Gravecaller's (the default) or the old flat one, chosen in Options.
+const artOf = kind => {
+  const a = KITS[kind].art, gc = kind === 'hero' ? Settings.heroLook !== 'old' : Settings.enemyLook !== 'old';
+  return gc && ART[a + 'GC'] ? a + 'GC' : a;
+};
+
+// (v0.31.0) the words a status puts over a fighter: why it lost its turn, how one ended; and the sparks of each tick
+const FX_LOST_WORD = { sleep: 'ASLEEP', frozen: 'FROZEN', stun: 'STUNNED', silence: 'SILENCED', confused: 'LOST TURN' };
+const FX_END_WORD = { shatter: 'SHATTER', wake: 'AWAKE', fall: 'DOOM', rise: 'REVIVED' };
+const FX_TICK_TONES = { poison: ['#e8ffc0', '#7ac83a', '#2e5a14'], burn: ['#fff0b0', '#ff8a2e', '#a8301a'], confused: ['#ffffff', '#ff9ad8', '#b04a90'] };
+const View = {
+  F: null, vis: [], warp: null, nums: [], lights: [], readout: [], shake: { t0: -9, amp: 0 }, flare: null, banner: null, slowmo: null,
+
+  reset(F) {
+    this.F = F; this.wonT = undefined;
+    if (typeof Chimes !== "undefined" && F.units.some(u => u.kind === "healer")) Chimes.want();          // (v0.27.0) her bells, from the music library
+    this.vis = F.units.map(u => ({ u, art: ART[artOf(u.kind)], st: {}, key: '', x: u.x, y: u.y, lift: 0, hit: null, flashT: -9, fallT: null, hpLag: u.hp, lagT: 0, react: null }));
+    this.warp = null; this.nums = []; this.lights = []; this.readout = []; this.shake = { t0: -9, amp: 0 }; this.flare = null; this.banner = null; this.slowmo = null;
+    this.cam0 = null; this.camNow = null; this.punch = null;
+    if (typeof HeroFx !== 'undefined') HeroFx.clear();
+  },
+  of(u) { return this.vis[u.id]; },
+  // how a fighter answers a blow (a fighter's art may have its own, like the mage's counter)
+  reactOf(v, kind) { return (v.art.react && v.art.react[kind]) || REACT[kind]; },
+  dirOf(u) { return u.side === 'hero' ? 1 : -1; },
+  artOf(u) { return ART[KITS[u.kind].art]; },
+
+  // Where an attacker stands to strike (or where it stands, for an attack from afar), and the point
+  // on the target where the blow meets it.
+  // front: how much further the target's body reaches toward an attacker than the golem's, whose front
+  // the heroes' reach was set by
+  // (v0.15.0) The arc a hero's blade really sweeps in a blow, for the fire that follows it (the user: "actual
+  // flame curved with the sword and not a weird line"). The blade's tip is followed from the wind-up pose
+  // through the strike to the follow-through, round the sword shoulder of the strike pose, so the fire
+  // lies where the smear does. Kept on the blow's data, since the poses never change in a fight.
+  bladeArc(a, d) {
+    const P = this.artOf(a.actor);
+    if (!P.edge || !d.keys) return null;
+    if (d._arc === undefined) {
+      const ki = d.keys.findIndex(k => k[0] === 0), K = n => P.poses[n];
+      if (ki < 0) return (d._arc = null);
+      const hit = K(d.keys[ki][1]), from = ki > 0 ? K(d.keys[ki - 1][1]) : hit, to = ki + 1 < d.keys.length ? K(d.keys[ki + 1][1]) : hit;
+      const sh = P.shoulder(hit), pts = [];
+      for (let i = 0; i <= 12; i++) pts.push(P.edge(poseMix(from, hit, i / 12)));
+      for (let i = 1; i <= 6; i++) pts.push(P.edge(poseMix(hit, to, i / 6)));
+      let prev = null, a0 = 0, a1 = 0, rs = 0, w = 0;
+      pts.forEach((e, i) => {
+        const tip = e[e.length - 1], dx = tip.x - sh.x, dy = -(tip.y - sh.y) / 0.92;
+        let ang = Math.atan2(dy, dx) * 180 / Math.PI;
+        if (prev !== null) { while (ang - prev > 180) ang -= 360; while (ang - prev < -180) ang += 360; }
+        if (i === 0) a0 = ang; a1 = ang; prev = ang;
+        const r = Math.hypot(dx, dy); rs += r; w = Math.max(w, r);
+      });
+      const r = rs / pts.length;
+      // too small a sweep (a thrust, a planted blade) is no arc
+      d._arc = Math.abs(a1 - a0) < 50 ? null : { sh, a0, a1, r: Math.round((r + w) / 2) };
+    }
+    if (!d._arc) return null;
+    const dir = this.dirOf(a.actor), st = this.strikeAt(a), A = d._arc;
+    return { x: st.x + dir * A.sh.x, y: st.y + A.sh.y, a0: A.a0, a1: A.a1, r: A.r, dir };
+  },
+  // (v0.15.0) The area a hero's blade really sweeps (and the flames reaching on past its tip) in a blow, step by step from the
+  // wind-up through the strike to the follow-through, placed where he strikes: the shape his fire burns in.
+  bladePath(a, d) {
+    // (the drawing on screen: the Gravecaller one or the old one, as chosen in Options)
+    const an = artOf(a.actor.kind), P = ART[an], C = d._path = d._path || {};
+    if (!P.edge || !d.keys) return null;
+    if (C[an] === undefined) {
+      const ki = d.keys.findIndex(k => k[0] === 0), K = n => P.poses[n];
+      if (ki < 0) return (C[an] = null);
+      // (a cut with no wind-up key of its own, like a flurry's, starts from where the blow before it ended)
+      const bi = a.blows.findIndex(b => b.def === d), prev = bi > 0 ? a.blows[bi - 1].def.keys : null;
+      const hit = K(d.keys[ki][1]), from = ki > 0 ? K(d.keys[ki - 1][1]) : prev ? K(prev[prev.length - 1][1]) : hit, to = ki + 1 < d.keys.length ? K(d.keys[ki + 1][1]) : hit;
+      const pts = [], step = p => { const e = P.edge(p), g = e[0], tp = e[e.length - 1], ix = lerp(g.x, tp.x, 0.08), iy = lerp(g.y, tp.y, 0.08); pts.push([ix, iy, tp.x + (tp.x - g.x) * 1.1, tp.y + (tp.y - g.y) * 1.1]); };
+      for (let i = 0; i <= 14; i++) step(poseMix(from, hit, i / 14));
+      for (let i = 1; i <= 6; i++) step(poseMix(hit, to, i / 6));
+      C[an] = pts;
+    }
+    if (!C[an]) return null;
+    const dir = this.dirOf(a.actor), st = this.strikeAt(a);
+    return { dir, k: 14 / 20, pts: C[an].map(p => [st.x + dir * p[0], st.y + p[1], st.x + dir * p[2], st.y + p[3]]) };
+  },
+  strikeAt(a) { return a.move.ranged ? { x: a.actor.x, y: a.actor.y } : { x: a.target.x - this.dirOf(a.actor) * (a.move.reach + (this.artOf(a.target).front || 0)), y: a.target.y }; },
+  contactAt(a) { const A = this.artOf(a.target); return { x: a.target.x - this.dirOf(a.actor) * (A.hitX || 5), y: a.target.y - (A.hitY || 25) }; },
+
+  // A press from the player, as it happens. During an enemy's attack the hero answers at once, so the
+  // press is seen even before the blow decides whether it was in time.
+  press(key, t) {
+    const a = this.F.act;
+    if (!a || a.actor.side === 'hero' || a.done) return;
+    const v = this.of(a.target), r = v.react;
+    if (r && t - r.t0 < (r.kind === 'dodge' ? 0.4 : 0.2)) return;
+    v.react = { kind: key === 'dodge' ? 'dodge' : 'guard', t0: t };
+    Sfx.play(key === 'dodge' ? 'hop' : 'uiMove');
+  },
+
+  // Called every frame with the fight clock's exact time, after the engine has stepped.
+  update(t) {
+    const F = this.F;
+    for (const e of F.events) this.on(e);
+    F.events.length = 0;
+    const a = F.act;
+    if (a) {
+      // sounds and effects are set off a little ahead and scheduled for their exact moment
+      a.fired = a.fired || new Set();
+      const due = (key, at) => { if (t + 0.06 < at || a.fired.has(key)) return false; a.fired.add(key); return true; };
+      const dir = this.dirOf(a.actor), strike = this.strikeAt(a), P = this.artOf(a.actor), hero = a.actor.side === 'hero';
+      const dashAt = a.t0 + (a.move.dashAt || 0.13);
+      if (hero && !a.move.ranged && due('dash', dashAt)) {
+        // the push off, then the skid as he brakes in front of the target
+        Sfx.play('dash', dashAt - t);
+        Fx.dust({ x: a.actor.x - dir * 4, y: a.actor.y, dir, n: 6, t0: dashAt });
+      }
+      if (hero && typeof HeroFx !== 'undefined') HeroFx.act(this, a, t, due, dir, strike);
+      if (hero && typeof MageFx !== 'undefined') MageFx.act(this, a, t, due, dir);
+      if (!hero && P.actFx) P.actFx(this, a, t, due, dir);          // a monster's own effects for its moves
+      if (hero && !a.move.ranged && due('skid', dashAt + 0.14)) Fx.dust({ x: strike.x + dir * 8, y: strike.y, dir: -dir, n: 4, t0: dashAt + 0.14 });
+      if (!hero && !a.move.ranged) {
+        // steps on the way over (each fighter its own: stone feet, hooves, wing beats)
+        if (!P.stride) (a.move.lead || []).forEach((k, i) => {
+          if (!due('step' + i, a.t0 + k[0])) return;
+          Sfx.play(P.stepSfx || 'step', a.t0 + k[0] - t);
+          if (!P.floats) Fx.dust({ x: lerp(a.actor.x, strike.x, P.poses[k[1]].adv || 0) + dir * 6, y: a.actor.y, dir: -dir, n: 3, t0: a.t0 + k[0] });
+        });
+      }
+      a.blows.forEach((b, i) => {
+        if (a.done && i >= a.bi) return;          // the chain ended before this blow
+        const d = b.def;
+        if (d.sfx && due(i + 'w', b.L + d.wind)) Sfx.play(d.sfx, b.L + d.wind - t, d.mote);
+        if (b.input === 'hold') {
+          // the charge: the blade's glow grows until the peak, where it flares (the moment to let go)
+          const hv = this.of(a.actor);
+          if (due(i + 'glow', b.L + d.wind)) this.lights.push({ follow: hv, r: 30, col: (hero && KITS[a.actor.kind].glow) || [255, 140, 70], a: 0.3, t0: b.L + d.wind, life: -d.wind, grow: true });
+          if (due(i + 'flare', b.L)) {
+            Sfx.play('flare', b.L - t);
+            this.flare = { v: hv, t0: b.L };
+            this.lights.push(P.edge ? { follow: hv, r: 58, col: [255, 230, 190], a: 0.55, t0: b.L - 0.02, life: 0.18 } : { follow: hv, r: 26, col: KITS[a.actor.kind].glow || [255, 230, 190], a: 0.3, t0: b.L - 0.02, life: 0.14 });
+          }
+        }
+        if (d.flashAt !== undefined && due(i + 'f', b.L + d.flashAt)) {
+          const c = { x: a.actor.x + dir * 6, y: a.actor.y - 44 };
+          this.lights.push({ x: lerp(a.actor.x, strike.x, 1) + dir * 4, y: c.y, r: 60, col: [110, 190, 255], a: 0.5, t0: b.L + d.flashAt - 0.04, life: 0.3 });
+        }
+        if (d.mark && !hero && due(i + 'm', b.L + d.wind)) {          // (an enemy's: a hero's mark is the duelist's Marks)
+          const mt = b.tgt || a.target;
+          Fx.mark({ x: mt.x, y: mt.y + 1, t0: b.L + d.wind, life: -d.wind + 0.12 });
+          this.lights.push({ x: mt.x, y: mt.y - 2, r: 34, col: [255, 70, 50], a: 0.22, t0: b.L + d.wind, life: -d.wind + 0.12 });
+        }
+        if (d.poundAt !== undefined && due(i + 'p', b.L + d.poundAt)) {
+          const x0 = a.actor.x + dir * 30;
+          Sfx.play('gPound', b.L + d.poundAt - t);
+          Fx.dust({ x: x0, y: a.actor.y, dir, n: 6, t0: b.L + d.poundAt });
+          Fx.wave({ x0, x1: a.target.x + dir * 14, y: a.actor.y, t0: b.L + d.poundAt, dur: -d.poundAt });
+          this.shake = { t0: b.L + d.poundAt, amp: 2 };
+        }
+        if (due(i + 's', b.L - SWING)) {
+          if (d.body || d.beat || P.caster || P.noSwing) return;   // struck with the whole body (or a spell, or a charge key): no swing to draw
+          Sfx.play(hero ? 'whoosh' : 'gWhoosh', b.L - SWING - t - (hero ? 0 : 0.06));
+          if (d.slash && !P.edge) {          // fighters with a smear drawn in the sprite get the arc only on a clean press
+            const hitPose = P.poses[d.keys.find(k => k[0] === 0)[1]], sh = P.shoulder(hitPose);
+            Fx.slash(Object.assign({ x: strike.x + dir * sh.x, y: strike.y + sh.y, dir, t0: b.L - SWING }, d.slash));
+          }
+          Fx.dust({ x: strike.x + dir * 6, y: strike.y, dir, n: 3, t0: b.L - SWING });
+        }
+      });
+    }
+    // what a monster does standing by that is drawn apart from it (a snort, a scrape, falling grit)
+    for (const v of this.vis) if (v.art.idleFx && !v.u.down && !(F.act && F.act.actor === v.u) && v.p) v.art.idleFx(v, t);
+    // feathers shed by fliers: one now and then, more when it beats hard; the moment comes from hashed
+    // time slots, so it is the same in every replay and never touches the fight
+    for (const v of this.vis) {
+      if (!v.art.sheds || v.u.down || !v.p) continue;
+      const slot = Math.floor(t / 0.9 + v.u.id * 0.31);
+      if (slot !== v.shedSlot) {
+        v.shedSlot = slot;
+        if (hash2(slot, v.u.id, 41) < (this.F.act && this.F.act.actor === v.u ? 0.85 : 0.4)) {
+          const top = v.y - (v.p.hov + 18) * 1.25;
+          Fx.feather({ x: v.x + (hash2(slot, 2, 41) - 0.3) * 30, y: top + hash2(slot, 3, 41) * 8, floorY: v.y + (hash2(slot, 4, 41) - 0.5) * 10, t0: t, red: hash2(slot, 5, 41) < 0.25 });
+        }
+      }
+    }
+    // a flier's downstroke blows the dust on the floor under it out to both sides, when it is low enough
+    for (const v of this.vis) {
+      if (!v.art.beatAt || v.u.down || !v.p) continue;
+      const n = Math.floor(v.art.beatAt(v.p) - 0.3);
+      if (n !== v.beatN) {
+        if (v.beatN !== undefined && v.p.flap * (1 - v.p.fold) > 0.5 && v.p.hov < 40) { Fx.dust({ x: v.x - 9, y: v.y + 1, dir: 1, n: 2, t0: t }); Fx.dust({ x: v.x + 9, y: v.y + 1, dir: -1, n: 2, t0: t }); }
+        v.beatN = n;
+      }
+    }
+    for (const v of this.vis) {
+      if (v.u.hp < v.hpLag && t > v.lagT) v.hpLag = Math.max(v.u.hp, v.hpLag - (t - v.lagAt || 0) * 40);
+      v.lagAt = t;
+      if (v.react && t > v.react.t0 + this.reactOf(v, v.react.kind).life) v.react = null;
+    }
+    this.nums = this.nums.filter(n => t < n.t0 + n.life);
+    this.lights = this.lights.filter(l => t < l.t0 + l.life);
+    // camera shake: a few whole pixels, changing 30 times a second, dying away quickly
+    // a blow with a direction (s.dir) judders the camera along its line, heavy and low, a few whole
+    // pixels at 30 a second; the random part is smaller then
+    const s = Settings.motion === 'reduced' ? Object.assign({}, this.shake, { amp: (this.shake.amp || 0) * 0.35 }) : this.shake, sd = s.dir || 0, len = s.len || 0.22, q = Math.floor((t - s.t0) * 30) / 30, k = clamp(1 - q / len, 0, 1), f = Math.floor(t * 30);
+    const osc = sd ? Math.cos(q * 34) * Math.exp(-q * 8) : 0, rnd = sd ? 0.35 : 1;
+    Cam.ox = t < s.t0 ? 0 : Math.round(sd * osc * s.amp * 1.3 + (hash2(f, 1, 7) - 0.5) * 2 * s.amp * k * rnd) * APX;
+    Cam.oy = t < s.t0 ? 0 : Math.round((s.down ? Math.abs(osc) * s.amp * 0.7 : 0) + (hash2(f, 2, 7) - 0.5) * 2 * s.amp * k * 0.6 * rnd) * APX;
+    Cam.zoom = 1 + (t < s.t0 ? 0 : 0.02 * s.amp / 3 * k * k);
+    // an ultimate's cutscene or a counter takes the camera: in on a point of the stage, by a zoom
+    const cam = this.camNow = this.camera(t);
+    if (cam) { Cam.zoom *= cam.z; Cam.ox -= (cam.x - AW / 2) * APX * Cam.zoom; Cam.oy -= (cam.y - AH / 2) * APX * Cam.zoom; }
+  },
+
+  // (v0.28.1) How far the camera has closed in on the duelist charging a key string (0 .. 1): in as the keys
+  // come up, out as the string ends (the strike's own slow motion takes it from there). The stage dims with it.
+  strK(t) {
+    const F = this.F, a = F && (F.act || F.lastAct);
+    if (!a || !a.str || Settings.motion === 'reduced') return 0;
+    const S = a.str, b0 = a.blows[0], end = b0.grade ? (b0.pressT !== null ? b0.pressT : b0.L) : Infinity;
+    return smooth(clamp((t - (S.t0 - 0.16)) / 0.3, 0, 1)) * (1 - smooth(clamp((t - end - 0.05) / 0.35, 0, 1)));
+  },
+  // How far into the counter's slow motion the fight is at time t: 0 (none) .. 1 (full): the zoom and the
+  // darkness follow it.
+  slowK(t) {
+    const s = this.slowmo;
+    if (!s || t < s.t0) return 0;
+    const SLOW = s.P || SLOW_COUNTER, q = t - s.t0, end = SLOW.hit + SLOW.stopT + 0.06 + (s.hold || 0);          // (v0.29.3) hold: it stays in after the hit
+    if (q < SLOW.inT) return easeOut(q / SLOW.inT);
+    if (q < end) return 1;
+    return 1 - smooth(Math.min(1, (q - end) / SLOW.outT));
+  },
+  // How fast the fight clock runs against real time at fight time t (1 is real time): slowed through the
+  // prep, at speed for the lunge, all but stopped on contact, then back to speed.
+  rate(t) {
+    const s = this.slowmo;
+    if (!s || t < s.t0) return 1;
+    const SLOW = s.P || SLOW_COUNTER, q = t - s.t0;
+    if (q < SLOW.inT) return lerp(1, SLOW.rate, easeOut(q / SLOW.inT));
+    if (q < SLOW.prep) return SLOW.rate;
+    if (q < SLOW.hit) return lerp(SLOW.rate, 1, (q - SLOW.prep) / (SLOW.hit - SLOW.prep));
+    if (q < SLOW.hit + SLOW.stopT) return SLOW.stop;
+    return lerp(0.55, 1, smooth(Math.min(1, (q - SLOW.hit - SLOW.stopT) / 0.2)));
+  },
+  // Real seconds from the start of the counter until fight time t0 + q (to time its sounds).
+  realAfter(q) {
+    let r = 0;
+    for (let x = 0; x < q; x += 0.002) r += 0.002 / this.rate(this.slowmo.t0 + x);
+    return r;
+  },
+  // The camera: the ultimate's cutscene has it first; otherwise the counter's push in on the fighters,
+  // which punches in further on the hit. { x, y: the point at the middle of the screen, z: the zoom } or null.
+  camera(t) {
+    const b = this.baseCam(t);
+    let c = { x: b.x, y: b.y, z: b.z };
+    // a heavy blow landing: in a little, toward the point of contact, and straight back out
+    const pn = this.punch;
+    if (pn && t >= pn.t0 && t < pn.t0 + 0.7 && Settings.motion !== 'reduced') {
+      const k = pn.amp * Math.exp(-(t - pn.t0) * 7);
+      c.z *= 1 + k; c.x = lerp(c.x, pn.x, k * 2.2); c.y = lerp(c.y, pn.y, k * 1.4);
+    }
+    const sk = this.strK(t), sa = this.F && (this.F.act || this.F.lastAct);
+    if (sk > 0) { const hv = this.of(sa.actor); c = { z: lerp(c.z, Math.max(c.z, 2.1), sk), x: lerp(c.x, hv.x + 18, sk), y: lerp(c.y, hv.y - 30, sk) }; }
+    const h = typeof HeroFx !== 'undefined' && HeroFx.camera(t, this, c);
+    if (h) c = h;
+    else {
+      const s = this.slowmo, k = this.slowK(t);
+      if (s && k > 0) {
+        const SLOW = s.P || SLOW_COUNTER, q = t - s.t0, pk = q < SLOW.hit ? 0 : Math.exp(-(q - SLOW.hit) * 9);
+        let sx = lerp(s.x, s.ex, 0.25 * pk), sz = lerp(SLOW.zoom, SLOW.punch, pk);
+        // (v0.29.3) a held ending (Coup's still moment before the burst): it drifts across to frame him and the
+        // enemy together (hx) and creeps slowly in
+        if (s.hold && q > SLOW.hit) { const h = smooth(Math.min(1, (q - SLOW.hit) / 0.5)), cr = Math.min(1, (q - SLOW.hit) / s.hold); sx = lerp(sx, s.hx, h); sz += 0.3 * smooth(cr) * h; }
+        c = { z: lerp(c.z, Math.max(c.z, sz), k), x: lerp(c.x, sx, k), y: lerp(c.y, s.y, k) };
+      }
+    }
+    const hw = AW / 2 / c.z, hh = AH / 2 / c.z;
+    return { z: c.z, x: clamp(c.x, hw - LPAD / APX, AW - hw + LPAD / APX), y: clamp(c.y, hh - LPAD / APX, AH - hh + LPAD / APX) };
+  },
+  // Where the camera wants to be when nothing special has it (see CAM).
+  camTarget(t) {
+    const F = this.F, wide = { x: AW / 2, y: AH / 2, z: 1 };
+    if (!F || t < 0.45 || F.over) return wide;
+    const up = this.vis.filter(v => !(v.u.side === 'enemy' && v.fallT !== null && t > v.fallT + 1.2));
+    const hs = up.filter(v => v.u.side === 'hero'), es = up.filter(v => v.u.side === 'enemy');
+    if (!hs.length || !es.length) return wide;
+    const hx = Math.min(...hs.map(v => v.u.x)), ex = Math.max(...es.map(v => v.u.x)), span = Math.max(60, ex - hx);
+    const menu = (F.phase === 'menu' && F.turn && F.turn.side === 'hero') || Settings.motion === 'reduced';
+    // (wide: how far the hindmost enemy reaches behind where it stands; its wings must stay on the screen)
+    const back = Math.max(...es.filter(v => v.u.x === ex).map(v => v.art.wide || 34)), zm = clamp((AW - 8 - CAM.heroAt) / (span + back), 1, CAM.z);
+    let z = zm, x = hx + (AW / 2 - CAM.heroAt) / zm;
+    // (no more than 0.3 closer for a move than for the menu, so a wide fight does not pump in and out)
+    if (!menu) {
+      z = Math.min(CAM.z, (AW - 120) / span, zm + 0.3); x = (hx + ex) / 2;
+      // a move in play: the camera goes most of the way to the two fighters it is between, so an enemy that
+      // walks over to the hero does not leave the fight at the edge of the screen
+      const a = F.act;
+      if (a && a.target && !a.move.ranged) x = lerp(x, (this.of(a.actor).x + this.of(a.target).x) / 2, 0.75);
+      // (but never so far that the hero or the hindmost enemy, wings and all, leaves the screen)
+      const hw = AW / 2 / z, lo = ex + back - hw + 4, hi = hx - 34 + hw;
+      if (lo <= hi) x = clamp(x, lo, hi);
+    }
+    const feet = lerp(FIGHT_Y, CAM.feet, (z - 1) / (CAM.z - 1));
+    return { x, y: FIGHT_Y - (feet - AH / 2) / z, z };
+  },
+  // The camera's own place: it follows camTarget on a spring with no overshoot, stepped 60 times a second.
+  baseCam(t) {
+    const T = this.camTarget(t);
+    let C = this.cam0;
+    if (!C || t < C.t - 1e-6 || t - C.t > 0.5) C = this.cam0 = { t, x: T.x, y: T.y, z: T.z, vx: 0, vy: 0, vz: 0 };
+    const n = Math.min(30, Math.floor((t - C.t) * 60 + 1e-6)), w = CAM.w;
+    for (let i = 0; i < n; i++) {
+      C.vx += ((T.x - C.x) * w * w - C.vx * 2 * w) / 60; C.x += C.vx / 60;
+      C.vy += ((T.y - C.y) * w * w - C.vy * 2 * w) / 60; C.y += C.vy / 60;
+      C.vz += ((T.z - C.z) * w * w - C.vz * 2 * w) / 60; C.z += C.vz / 60;
+    }
+    C.t += n / 60;
+    return C;
+  },
+  // A point of the stage, on the interface's sheet (where the camera shows it).
+  toUI(x, y) {
+    const c = this.camNow;
+    return c ? { x: Math.round(AW / 2 + (x - c.x) * c.z), y: Math.round(AH / 2 + (y - c.y) * c.z) } : { x: Math.round(x), y: Math.round(y) };
+  },
+  // Where a fighter's name, health and numbers hang: over its head, following it across the stage (and a
+  // flier up and down), a little behind, so they glide after it.
+  tagOf(v, t) {
+    const A = v.art, P = typeof Portraits !== 'undefined' ? Portraits.of(v.u) : null;
+    const top = A.floats && v.p ? -(v.p.hov + (A.tagUp || 46)) * 1.25 : v.u.side === 'hero' ? -(A.tall || 46) : (P ? P.oy : -50) - 8 + (A.tagDown || 0);          // (a hero's sprite has room for his sword and cape in it: by his height instead)
+    const to = { x: v.x, y: v.y + Math.min(0, v.lift) + top };
+    const g = v.tag;
+    if (!g || t < g.t || t - g.t > 0.5) return (v.tag = { x: to.x, y: to.y, t });
+    const k = 1 - Math.exp(-(t - g.t) * 16);
+    g.x += (to.x - g.x) * k; g.y += (to.y - g.y) * k; g.t = t;
+    return g;
+  },
+  // Behind the fighters while the counter plays: the stage darkens, deepest at the edges.
+  drawSlowBack(g, t) {
+    const k = Math.max(this.slowK(t) * (this.slowmo && this.slowmo.P || SLOW).dark, this.strK(t) * 0.32);
+    if (k <= 0) return;
+    g.save(); g.fillStyle = '#08030a';
+    g.globalAlpha = k; g.fillRect(-LPAD, -LPAD, AW + LPAD * 2, AH + LPAD * 2);
+    for (let i = 0; i < 4; i++) {
+      const w = 24 + i * 22; g.globalAlpha = k * 0.35;
+      g.fillRect(-LPAD, -LPAD, w, AH + LPAD * 2); g.fillRect(AW + LPAD - w, -LPAD, w, AH + LPAD * 2);
+    }
+    g.restore();
+  },
+  // An enemy thrown off balance by the counter's block: knocked back, rocked back on its heels with its
+  // head flung up, wobbling there while he prepares; after the hit it comes back (the hit's own recoil
+  // throws it further). Added to its pose like the recoil.
+  staggerOf(v, t) {
+    const S = v.stagger;
+    if (!S || t < S.t0) return null;
+    const q = Math.floor((t - S.t0) * 60) / 60, m = v.art.mass || 1;
+    if (q > S.hitAt + 0.7) { v.stagger = null; return null; }
+    const out = q < 0.1 ? easeOut(q / 0.1) : 1, back = q < S.hitAt + 0.15 ? 1 : 1 - smooth((q - S.hitAt - 0.15) / 0.55);
+    const wob = q < S.hitAt ? Math.sin(q * 26) * Math.exp(-q * 3) : 0, k = out * back;
+    return {
+      dx: Math.round(S.dir * 18 / Math.sqrt(m) * k), dy: v.art.floats ? -Math.round(8 * k) : 0,
+      tilt: (-8 - 1.8 * wob) / Math.sqrt(m) * k, head: (-12 - 3 * wob) / Math.sqrt(m) * k, sink: Math.round(3 * k),
+    };
+  },
+
+  // An enemy broken (its stagger gauge full) at time tb: a crack, a burst of amber, BREAK!, and it reels
+  // dazed (see poseOf and drawFx) until its lost turn is over.
+  breaks(u, tb) {
+    const v = this.of(u), A = v.art, y = u.y - (A.hitY || 25), d = Math.max(0, tb - this.F.t);
+    const real = this.slowmo && tb > this.slowmo.t0 ? this.realAfter(tb - this.slowmo.t0) - this.realAfter(Math.max(0, this.F.t - this.slowmo.t0)) : d;
+    Sfx.play('crack', real); Sfx.play('thud', real); Sfx.play('flare', real + 0.05);
+    Fx.ring({ x: u.x, y: y + 6, t0: tb, r0: 6, r1: 46, life: 0.34, tones: ['#ffffff', '#ffd27a', '#c87a2a'] });
+    Fx.sparks({ x: u.x, y, dx: 0, dy: -1, n: 22, speed: 170, t0: tb, tones: ['#ffffff', '#ffd27a', '#ff9a3a'] });
+    Fx.star({ x: u.x, y, t0: tb, size: 9 });
+    this.lights.push({ x: u.x, y, r: 60, col: [255, 200, 110], a: 0.4, t0: tb, life: 0.3 });
+    this.num(u, u.x, y, 'BREAK!', 'break', tb);
+    if (tb >= (this.shake.t0 || 0)) this.shake = { t0: tb, amp: 4, dir: 0, len: 0.3 };
+    v.dazeT = tb + 0.25;
+  },
+
+  // Haste, Slow, or a turn pushed back: a word over the fighter and a ring at its feet, closing in for
+  // Haste (gathering speed) and spreading for the other two.
+  tempo(e, t) {
+    const u = e.unit, v = this.of(u), top = u.y - (v.art.hitY || 25) - 22, haste = e.kind === 'haste';
+    if (e.kind === 'freeze') {
+      // (v0.17.0: the water Echo on Frost Lance) frozen: ice over them, its next turn later
+      this.num(u, null, top, 'CHILLED', 'slow', t + 0.12); Sfx.play('slowed', 0.1);
+      const C = MFX.frost;
+      Fx.ring({ x: u.x, y: u.y, t0: t + 0.06, r0: 34, r1: 8, life: 0.4, tones: [C[4], C[3], C[2]] });
+      Fx.sparks({ x: u.x, y: u.y - (v.art.hitY || 25), dx: 0, dy: -0.6, n: 16, speed: 90, t0: t + 0.08, tones: [C[4], C[3], C[2]] });
+      return;
+    }
+    this.num(u, null, top, haste ? 'HASTE' : e.kind === 'slow' ? 'SLOWED' : 'TURN PUSHED BACK', haste ? 'haste' : 'slow', t + 0.12);
+    Sfx.play(haste ? 'haste' : 'slowed', 0.1);
+    Fx.ring({ x: u.x, y: u.y, t0: t + 0.08, r0: haste ? 30 : 6, r1: haste ? 6 : 30, life: 0.36, tones: haste ? ['#ffffff', '#fff2cc', '#ffd27a'] : ['#c8b8d8', '#8a7aa0', '#4a3e5a'] });
+    if (haste) Fx.sparks({ x: u.x, y: u.y - 4, dx: 0, dy: -1, n: 8, speed: 120, t0: t + 0.1, tones: ['#ffffff', '#fff2cc', '#ffd27a'] });
+  },
+
+  // A number or word over fighter u (drawn by js/nums.js). x, y: where on the stage it starts from (the
+  // point of contact), or null to appear in its place. kind: see Nums.spec. o.by: who caused it, whose
+  // lettering it is drawn in. Earlier ones over the same fighter make room above it.
+  num(u, x, y, text, kind, t, o = {}) {
+    const spec = Nums.spec(kind, o.by ? KITS[o.by.kind].art : null);
+    // BREAK! stands beside the number of the blow that did it, for as long as that number stays
+    const with_ = kind === 'break' ? this.nums.filter(n => n.u === u && Math.abs(n.t0 - t) < 0.09 && n.spec.n > 1).pop() : null;
+    if (!with_) for (const n of this.nums) if (n.u === u && t < n.t0 + n.life) { n.liftFrom = n.lift; n.liftT = t; n.lift += spec.h; }
+    const e = { u, text: String(text), kind, spec, t0: t, life: with_ ? with_.t0 + with_.life - t : spec.life, lift: 0, h: spec.h, from: x === null ? null : { x, y }, beside: with_ };
+    this.nums.push(e);
+    return e;
+  },
+  // A perfect block: one word over the hero for the whole string, counting up ("PERFECT", "PERFECT x2"),
+  // where v0.8.5 put a new word on top of the last one.
+  perfect(a, t, c) {
+    a.perfN = (a.perfN || 0) + 1;
+    const text = a.perfN > 1 ? 'PERFECT x' + a.perfN : 'PERFECT', P = this.perf;
+    if (P && P.act === a && t < P.e.t0 + P.e.life) { P.e.text = text; P.e.bumpT = t; P.e.life = t - P.e.t0 + 0.75; }
+    else this.perf = { act: a, e: this.num(a.target, c.x + 6, c.y - 2, text, 'perfect', t) };
+  },
+
+  on(e) {
+    if (e.type === 'land') {
+      if (e.act.actor.side === 'hero') { const bd = e.blow.def;
+        if (typeof MageFx !== 'undefined' && MageFx.caster(e.act.actor)) MageFx.land(this, e);
+        // (v0.26.0) a blow of the later party members' laid on the party (a mend, a blessing, the fallen raised)
+        else if (typeof PartyFx !== 'undefined' && PartyFx.of(e.act.actor) && !bd.beat && (bd.heal || bd.healParty || bd.bless || bd.raise)) { PartyFx.ally(this, e); if (e.act.move.ult && HeroFx.ult && HeroFx.ult.a === e.act) { /* (nothing to tally) */ } }
+        else this.heroLands(e);
+      }
+      else this.enemyLands(e);
+      // a stagger gauge filled: the break lands with the blow (with a counter's strike, when it comes)
+      if (e.broke) this.breaks(e.broke, e.counter ? e.t + SLOW.hit : e.t + 0.02);
+    }
+    // (v0.25.0) Sunder: plates break off the target (its art throws the shards)
+    if (e.type === 'land' && e.sunder) {
+      const v = this.of(e.act.target);
+      this.num(e.act.target, null, 0, e.sunder > 1 ? e.sunder + ' PLATES BREAK' : 'PLATE BREAKS', 'word', e.t + 0.06);
+      Sfx.play('crack', 0.02); Sfx.play('thud', 0.05); this.shake = { t0: e.t + 0.02, amp: 2 };
+      if (v.art.onSunder) v.art.onSunder(this, v, e);
+    }
+    if (e.type === 'plated') Sfx.play('sbPlates');
+    if (e.type === 'shut') { Sfx.play('sbPlates'); this.shake = { t0: e.t, amp: 1.5 }; }
+    // (v0.17.0) an ice ward broken: the shards hit back at whoever broke it
+    if (e.type === 'land' && e.shatter) {
+      const at = this.of(e.act.target), c = this.contactAt(e.act), C = MFX.frost;
+      Fx.sparks({ x: at.u.x, y: at.u.y - 12, dx: this.dirOf(e.act.target), dy: -0.3, n: 18, speed: 200, t0: e.t + 0.02, tones: [C[4], C[3], C[2]] });
+      this.num(e.act.actor, null, 0, e.shatter, 'tick', e.t + 0.12, { by: e.act.target });
+      Sfx.play('crack', 0.02);
+    }
+    if (e.type === 'land' && e.thorn) this.num(e.act.actor, null, 0, e.thorn, 'tick', e.t + 0.14, { by: e.act.target });      // (v0.27.1, Barbed Guard)
+    if (e.type === 'lost') {
+      // its turn comes and goes while it lies dazed
+      const v = this.of(e.unit), A = v.art;
+      this.num(e.unit, null, 0, FX_LOST_WORD[e.why] || 'DAZED', e.why ? 'slow' : 'word', e.t);          // (statuses sit with the tempo words, v0.31.0)
+    }
+    else if (e.type === 'recover') {
+      // the lost turn is over: it shakes itself and stands up
+      const v = this.of(e.unit);
+      v.dazeT = null; v.rise = { t0: e.t };
+      Sfx.play('step'); Fx.dust({ x: v.u.x, y: v.u.y, dir: 1, n: 4, t0: e.t }); Fx.dust({ x: v.u.x, y: v.u.y, dir: -1, n: 4, t0: e.t });
+    }
+    else if (e.type === 'act') {
+      this.readout = [];
+      if (e.act.move === MOVES.brace) {
+        const v = this.of(e.act.actor);
+        Sfx.play('brace', 0.1);
+        Fx.ring({ x: v.u.x, y: v.u.y, t0: e.t + 0.12, r0: 6, r1: 26, life: 0.4, tones: ['#fff4d0', '#ffd27a', '#b88a3c'] });
+      }
+    }
+    else if (e.type === 'heal' && e.glow && typeof PartyFx !== 'undefined') PartyFx.glow(this, e);          // (v0.26.0: the healer's Resonance)
+    else if (e.type === 'bleed') {          // (v0.28.0) a Bleed ticking as its turn comes (v0.30.4: on either side)
+      this.num(e.unit, null, 0, e.dmg, 'tick', e.t + 0.05, { by: e.by });
+      const hy = e.unit.y - (this.of(e.unit).art.hitY || 25);
+      Fx.sparks({ x: e.unit.x, y: hy, dx: 0, dy: 1, n: 7, speed: 50, t0: e.t, tones: ['#ffd0c0', '#e8503a', '#8a1a22'] });
+      Sfx.play('hitGood');
+    }
+    // (v0.31.0) the genre's statuses: a word as one is laid, the tick of one, and how one ends
+    else if (e.type === 'afflict') { this.num(e.unit, null, 0, GLOSS[e.id].name.toUpperCase() + (e.k > 1 ? ' x' + e.k : ''), FX[e.id].bad ? 'slow' : 'haste', e.t + 0.08); Sfx.play(FX[e.id].bad ? 'thud' : 'ui', 0.08); }
+    else if (e.type === 'fxTick') {
+      if (e.heal) this.num(e.unit, null, 0, '+' + e.heal, 'heal', e.t + 0.05);
+      else if (e.dmg) {
+        if (e.id === 'confused') this.num(e.unit, null, 0, 'CONFUSED', 'slow', e.t);
+        this.num(e.unit, null, 0, e.dmg, 'tick', e.t + 0.05, { by: e.by });
+        const hy = e.unit.y - (this.of(e.unit).art.hitY || 25), T = FX_TICK_TONES[e.id] || FX_TICK_TONES.poison;
+        Fx.sparks({ x: e.unit.x, y: hy, dx: 0, dy: e.id === 'burn' ? -1 : 1, n: 6, speed: 40, t0: e.t, tones: T });
+        Sfx.play('hitGood');
+      }
+    }
+    else if (e.type === 'fxEnd' && FX_END_WORD[e.how]) {
+      this.num(e.unit, null, 0, FX_END_WORD[e.how], e.how === 'rise' ? 'heal' : 'slow', e.t + 0.04);
+      if (e.how === 'shatter') { Sfx.play('crack', 0.02); const hy = e.unit.y - (this.of(e.unit).art.hitY || 25); Fx.sparks({ x: e.unit.x, y: hy, dx: 0, dy: -1, n: 10, speed: 70, t0: e.t, tones: ['#ffffff', '#8fd8ff', '#3a78b8'] }); }
+      if (e.how === 'rise') Sfx.play('bellHit');
+      if (e.how === 'fall') Sfx.play('thud');
+    }
+    else if (e.type === 'mask' && !e.shown) { this.num(e.unit, null, 0, 'MASK ON', 'word', e.t + 0.05); Sfx.play('ui'); }
+    else if (e.type === 'stand') { this.num(e.unit, null, 0, 'SECOND WIND', 'heal', e.t + 0.15); Sfx.play('bellHit'); }      // (v0.27.0 boon)
+    else if (e.type === 'heal') this.num(e.unit, null, 0, '+' + e.heal, 'heal', e.t + 0.18);      // (gear: Brace that mends)
+    else if (e.type === 'over') Sfx.play(e.result === 'won' ? 'win' : 'lose', 0.5);
+  },
+
+  // A hero's blow lands on an enemy.
+  heroLands(e) {
+    // (v0.15.3) a fighter's charge key (Last Ember's two): no blow lands; it flares on the blade
+    if (e.blow.def.beat) { HeroFx.chargeKey(this, e); return; }
+    // (v0.30.0) an evasive enemy slips the blow: it steps back out of it (no hurt pose, no freeze), MISS over it
+    if (e.evaded) {
+      const a = e.act, tv = this.of(a.target), dir = this.dirOf(a.actor);
+      tv.hit = { t0: e.t, amp: 5.5, dir, fl: 0, up: !!tv.art.floats };
+      this.num(a.target, null, 0, 'MISS', 'word', e.t + 0.02);
+      Sfx.play('whoosh'); Sfx.play('hitMiss', 0.02);
+      Fx.dust({ x: tv.u.x + dir * 4, y: tv.u.y, dir, n: 3, t0: e.t });
+      return;
+    }
+    const a = e.act, g = e.grade, dir = this.dirOf(a.actor), c = this.contactAt(a), tv = this.of(a.target), caster = !!this.artOf(a.actor).caster;
+    const KT = KITS[a.actor.kind] || {}, own = !!KT.fx, P0 = this.artOf(a.actor);
+    const tones = caster ? { tones: mfxTones(a.move.el).slice(2).reverse() } : own ? { tones: KT.tones } : {};
+    const dd = e.blow.def, W = blowWeight(dd), hold = freezeOf(g, W), landed = g === 'clean' || g === 'good';
+    this.warp = { act: a, at: e.blow.L, t0: e.t, hold, catch: 0.08 + 0.04 * W };
+    Sfx.play(g === 'clean' ? 'hitClean' : g === 'good' ? 'hitGood' : 'hitMiss');
+    // the weight of it: a low thud under a heavy blow, the target thrown back harder (a rising cut lifts
+    // it, a falling one drives it down), its feet skidding, and the striker rebounding off the impact
+    if (landed && W > 0.45) Sfx.play('thud');
+    const rising = dd.slash ? dd.slash.a1 > dd.slash.a0 : false;
+    tv.hit = { t0: e.t, amp: (g === 'clean' ? 4 : g === 'good' ? 2.8 : 1.2) * (0.8 + 0.55 * W), dir, up: rising, down: !rising && !!dd.slash };
+    // how far into its hurt pose the blow throws it (see flinchOf): by timing and by weight
+    tv.hit.fl = g === 'clean' ? 0.72 + 0.28 * Math.min(1, W) : g === 'good' ? 0.45 + 0.25 * Math.min(1, W) : 0.14;
+    // what the blow knocks off it: grit from stone, feathers from a flier
+    if (landed && tv.art.hitFx) tv.art.hitFx(tv, e.t + 0.02, dir, g === 'clean' ? 1 : 0.5, c);
+    if (landed && W > 0.6 && !this.artOf(a.target).floats) Fx.dust({ x: a.target.x + dir * 4, y: a.target.y, dir, n: Math.round(3 + 4 * W), t0: e.t + hold });
+    if (landed) this.of(a.actor).kick = { t0: e.t + hold, amp: 1.5 + 2.5 * W, dir: -dir };
+    tv.flashT = g === 'miss' || g === 'wrong' ? -9 : e.t;
+    tv.lagT = e.t + 0.45;
+    const heavy = e.blow.def.wt >= 7;
+    if (g === 'clean') {
+      // a clean press: a bigger slash over the first, a cut line, a star and a shake
+      const s = e.blow.def.slash, P = this.artOf(a.actor), strike = this.strikeAt(a);
+      const ba = !caster && this.bladeArc(a, e.blow.def);
+      if (s && ba) { /* his fire burns along the blade's own path (HeroFx.act), so no crescent */ }
+      else if (s) { const sh = P.shoulder(P.poses[e.blow.def.keys.find(k => k[0] === 0)[1]]); Fx.slash(Object.assign({ x: strike.x + dir * sh.x, y: strike.y + sh.y, dir, t0: e.t - 0.03 }, s, { r: s.r + 2, w: s.w + 1, life: 0.24, tones: ['#ffffff', '#ffd0a0', '#e0503a'] })); }
+      if (!caster && !P0.noSwing) Fx.cut({ x: c.x, y: c.y, dir, t0: e.t, ang: s && s.a1 > s.a0 ? 40 : -40, len: heavy ? 30 : 22 });
+      Fx.star({ x: c.x, y: c.y, t0: e.t, size: heavy ? 7 : 5 });
+      Fx.sparks(Object.assign({ x: c.x, y: c.y, dx: dir, dy: -0.5, n: heavy ? 14 : 10, t0: e.t }, tones));
+      this.shake = { t0: e.t, amp: 2 + 2.6 * W, dir, down: !rising, len: 0.2 + 0.12 * W };
+      this.lights.push({ x: c.x, y: c.y, r: heavy ? 46 : 36, col: [255, 200, 140], a: 0.26, t0: e.t, life: 0.14 });
+    } else if (g === 'good') {
+      Fx.sparks(Object.assign({ x: c.x, y: c.y, dx: dir, dy: -0.5, n: 6, speed: 100, t0: e.t }, tones));
+      this.shake = { t0: e.t, amp: 1 + 1.4 * W, dir, len: 0.18 + 0.08 * W };
+      this.lights.push({ x: c.x, y: c.y, r: 26, col: [255, 200, 140], a: 0.14, t0: e.t, life: 0.1 });
+    } else Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.2, n: 2, speed: 60, t0: e.t, tones: ['#d8cfc4', '#a89e9c', '#6f6878'] });
+    const d = e.blow.def, hit = g === 'clean' || g === 'good';
+    if (d.burst) {
+      // the plunging slam: a ring of fire along the floor and stone thrown up
+      Fx.ring({ x: a.target.x - dir * 20, y: a.target.y, t0: e.t, r1: hit ? 40 : 24 });
+      Fx.dust({ x: a.target.x - dir * 20, y: a.target.y, dir, n: 8, t0: e.t }); Fx.dust({ x: a.target.x - dir * 20, y: a.target.y, dir: -dir, n: 6, t0: e.t });
+      Fx.sparks({ x: a.target.x - dir * 20, y: a.target.y - 2, dx: 0, dy: -1, n: hit ? 16 : 6, speed: 150, t0: e.t });
+      if (hit) this.shake = { t0: e.t, amp: 5.5, dir, down: true, len: 0.34 };
+      this.lights.push({ x: a.target.x - dir * 20, y: a.target.y - 6, r: 60, col: [255, 140, 70], a: hit ? 0.4 : 0.15, t0: e.t, life: 0.22 });
+    }
+    if (d.pierce) {
+      // the thrust runs a streak of fire straight through, along the blade (v0.16.2: it ran at the
+      // enemy's chest, above a low thrust; the user: "the ability isnt lined up with where he attacks")
+      const path = this.bladePath(a, d), P = path && path.pts[14];
+      const y = P ? Math.round((P[1] + P[3]) / 2) : c.y + 2, x0 = P ? P[0] : a.target.x - dir * 64;
+      Fx.streak({ x0, x1: a.target.x + dir * (hit ? 58 : 14), y, t0: e.t - 0.02, life: hit ? 0.34 : 0.2 });
+      if (hit) { Fx.sparks({ x: a.target.x + dir * 20, y, dx: dir, dy: -0.15, n: 18, speed: 190, t0: e.t }); this.shake = { t0: e.t, amp: g === 'clean' ? 5.5 : 3.5, dir, len: 0.32 }; }
+      this.lights.push({ x: a.target.x, y, r: 70, col: [255, 160, 90], a: hit ? 0.45 : 0.15, t0: e.t, life: 0.2 });
+    }
+    if (e.crit) {
+      // a critical hit (v0.8.0), shown apart from a clean press: a white-hot cross-cut on the target, a
+      // sharper sound over the hit, a longer hold on contact, and a white-hot number a size larger
+      Sfx.play('crit');
+      if (!caster && !P0.noSwing) { Fx.cut({ x: c.x, y: c.y, dir, t0: e.t, ang: 48, len: 38, life: 0.2 }); Fx.cut({ x: c.x, y: c.y, dir, t0: e.t + 0.02, ang: -48, len: 38, life: 0.2 }); }
+      Fx.star({ x: c.x, y: c.y, t0: e.t, size: 10, life: 0.14 });
+      Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.6, n: 12, speed: 210, t0: e.t, tones: ['#ffffff', '#fff2cc', '#ffd27a'] });
+      this.lights.push({ x: c.x, y: c.y, r: 58, col: [255, 244, 220], a: 0.42, t0: e.t, life: 0.16 });
+      this.warp.hold += 0.035;
+      if (this.shake.t0 === e.t) this.shake.amp += 1.5; else this.shake = { t0: e.t, amp: 3.5, dir, len: 0.24 };
+    }
+    // (an ultimate's single elements show only WEAK! or RESISTED; their damage adds to the cutscene's tally)
+    if (dd.ult !== 'star') this.num(a.target, c.x, c.y, e.dmg, e.crit ? 'crit' : g, e.t, { by: a.actor });
+    // a heavy blow that lands punches the camera in on it
+    if (landed && W > 0.5) this.punch = { t0: e.t, amp: (0.03 + 0.035 * Math.min(1.3, W)) * (g === 'clean' ? 1 : 0.6), x: c.x, y: c.y };
+    if (e.tempo) this.tempo(e.tempo, e.t);
+    if (a.move.kind !== 'cast' && e.blow.input !== 'auto') this.readout.push({ i: e.blow.i, d: e.d, grade: g, what: e.blow.input === 'hold' ? 'release' : caster ? (a.move.ult ? 'star ' : 'bolt ') + (e.blow.i + 1) : 'cut' });
+    if (this.readout.length > 3) this.readout.shift();
+    if (typeof HeroFx !== 'undefined') HeroFx.land(this, e);
+    tv.hit.hold = this.warp ? this.warp.hold : 0;          // the recoil waits out the freeze on contact
+    if (a.target.down) { tv.fallT = e.t; Sfx.play('down', 0.05); }
+    this.splashLands(e);
+  },
+
+  // (v0.14.0) A blow that struck every enemy: the others it struck, each with its own recoil and number
+  // (and BREAK! if it filled a gauge), and the party a blow mended (Wishfall's last).
+  splashLands(e) {
+    const a = e.act, g = e.grade, dir = this.dirOf(a.actor), landed = g === 'clean' || g === 'good', W = blowWeight(e.blow.def);
+    (e.splash || []).forEach((s, i) => {
+      const u = s.unit, v = this.of(u), T = e.t + 0.03 * (i + 1), c = { x: u.x - dir * 6, y: u.y - (v.art.hitY || 25) };
+      v.hit = { t0: T, amp: (g === 'clean' ? 4 : g === 'good' ? 2.8 : 1.2) * (0.8 + 0.55 * W), dir, fl: g === 'clean' ? 0.8 : g === 'good' ? 0.55 : 0.14, hold: 0.04 };
+      v.flashT = landed ? T : -9; v.lagT = T + 0.45;
+      if (landed && v.art.hitFx) v.art.hitFx(v, T + 0.02, dir, g === 'clean' ? 1 : 0.5, c);
+      if (e.blow.def.ult !== 'star') this.num(u, c.x, c.y, s.dmg, e.crit ? 'crit' : g, T, { by: a.actor });
+      if (s.broke) this.breaks(u, T + 0.02);
+      if (u.down) { v.fallT = T; Sfx.play('down', 0.08); }
+    });
+    for (const h of e.heals || []) if (h.heal) this.num(h.unit, null, 0, '+' + h.heal, KITS[a.actor.kind].fx === 'healer' ? 'glow' : 'mend', e.t + 0.25, { by: a.actor });
+  },
+
+  // An enemy's blow lands on a hero: blocked, dodged, countered or taken.
+  enemyLands(e) {
+    const a = e.act, b = e.blow, g = e.grade, dir = this.dirOf(a.actor), hv = this.of(a.target), av = this.of(a.actor), c = this.contactAt(a);
+    const dodge = b.key === 'dodge', ok = g === 'clean' || g === 'good', W = blowWeight(b.def, av.art.mass || 1);
+    this.warp = { act: a, at: b.L, t0: e.t, hold: dodge && ok ? 0.04 : ok ? freezeOf(g, W) : 0.05 + 0.06 * W, catch: 0.08 + 0.04 * W };
+    // (v0.21.0) the time lost to the freeze used to be made up in a tenth of a second, which skipped the
+    // follow-through: the enemy flashed from the blow to its next wind-up. Now it is made up over the whole
+    // of what follows (to the next strike, or the flight home), fastest as it comes out of the freeze
+    { const w = this.warp, nb = a.done ? null : a.blows[a.blows.indexOf(b) + 1], lim = nb ? nb.L - 0.13 : a.endT - 0.12;
+      w.soft = true; w.catch = clamp(lim - (w.t0 + w.hold), w.catch, 0.5); }
+    if (ok && !dodge && hv.art.caster && typeof MageFx !== 'undefined') MageFx.ward(this, e, hv, g);
+    // (v0.14.0) Lumen Ward's shell took some or all of it
+    if (e.warded && typeof MageFx !== 'undefined') MageFx.shellHit(this, e, hv, c);
+    if (ok && !dodge && g === 'clean') {
+      // a perfect block: the blade turns the blow aside and throws the attacker back a little. Nothing
+      // gets through; a bright ring of sparks, a star and a clear ring
+      hv.react = { kind: 'braced', t0: e.t, w: W * 0.5 };
+      Sfx.play('guardClean');
+      Fx.sparks({ x: c.x + 6, y: c.y - 2, dx: -dir, dy: -0.6, n: 16, speed: 150, t0: e.t, tones: ['#ffffff', '#fff0b0', '#ffc860'] });
+      Fx.star({ x: c.x + 6, y: c.y - 2, t0: e.t, size: 7 });
+      Fx.ring({ x: c.x + 6, y: c.y - 2, t0: e.t, r0: 4, r1: 22, life: 0.24, tones: ['#ffffff', '#ffe6a0', '#d8a050'] });
+      this.lights.push({ x: c.x, y: c.y, r: 40, col: [255, 236, 190], a: 0.32, t0: e.t, life: 0.14 });
+      av.hit = { t0: e.t, amp: 2.2 + 1.2 * W, dir: -dir, hold: freezeOf('clean', W) };
+      this.shake = { t0: e.t, amp: 1.5 + 1.2 * W, dir, len: 0.18 };
+      this.perfect(a, e.t, c);
+    } else if (ok && !dodge) {
+      // a good block: the blade takes it, and half gets through
+      // a good block: the weight of it drives him back, his heels skidding
+      hv.react = { kind: 'braced', t0: e.t, w: W };
+      Sfx.play('guardGood');
+      if (W > 0.5) { Sfx.play('thud'); Fx.dust({ x: a.target.x - 4, y: a.target.y, dir, n: Math.round(2 + 4 * W), t0: e.t }); }
+      Fx.sparks({ x: c.x + 6, y: c.y - 2, dx: -dir, dy: -0.6, n: 6, t0: e.t, tones: ['#ffffff', '#fff0b0', '#ffc860'] });
+      this.lights.push({ x: c.x, y: c.y, r: 30, col: [255, 236, 190], a: 0.12, t0: e.t, life: 0.12 });
+      this.shake = { t0: e.t, amp: 2 + 2 * W, dir, len: 0.2 + 0.08 * W };
+      if (e.dmg) this.num(a.target, c.x, c.y, e.dmg, 'blocked', e.t, { by: a.actor });
+    } else if (ok) {
+      // a dodge: it passes him by
+    } else if (e.warded && !e.dmg) {
+      // the ward took all of it: a jolt, no more
+      hv.react = { kind: 'braced', t0: e.t, w: W * 0.6 };
+      this.shake = { t0: e.t, amp: 1.5 + 1.5 * W, dir, len: 0.18 };
+    } else {
+      // taken: thrown back by the weight of it, heels skidding, a thud under the cry
+      hv.react = { kind: 'hurt', t0: e.t, w: W, hold: 0.05 + 0.06 * W };
+      hv.flashT = e.t; hv.lagT = e.t + 0.45;
+      Sfx.play('hurt'); if (W > 0.4) Sfx.play('thud');
+      if (W > 0.5) Fx.dust({ x: a.target.x - 4, y: a.target.y, dir, n: Math.round(3 + 4 * W), t0: e.t + 0.08 });
+      Fx.sparks({ x: c.x, y: c.y, dx: -dir, dy: -0.5, n: 8, speed: 110, t0: e.t, tones: ['#ffe0d0', '#ff7a5a', '#b8283a'] });
+      this.shake = { t0: e.t, amp: 3 + 2.6 * W, dir, down: true, len: 0.22 + 0.12 * W };
+      this.lights.push({ x: c.x, y: c.y, r: 34, col: [255, 120, 100], a: 0.18, t0: e.t, life: 0.14 });
+      this.num(a.target, c.x, c.y, e.dmg, 'taken', e.t, { by: a.actor });
+    }
+    if (e.counter && hv.art.caster && typeof MageFx !== 'undefined') MageFx.riposte(this, e, hv, av, c, dir);
+    else if (e.counter) {
+      // every blow of the string blocked perfectly: the counter (see SLOW). The break: the block shoves the
+      // attack aside and the enemy reels back off balance, its attack held where it was turned
+      const t0 = e.t, t1 = t0 + SLOW.hit, adir = -dir;          // adir: away from the hero
+      const dist = Math.max(0, Math.abs(av.x - hv.x) - 34);
+      hv.react = { kind: 'riposte', t0, dist };
+      av.stagger = { t0, hitAt: SLOW.hit, dir: adir };
+      av.hit = null;
+      this.warp = { act: a, at: b.L, t0, hold: SLOW.hit + 0.12, catch: 0.14 };
+      this.slowmo = { t0, x: (hv.x + av.x) / 2, y: Math.min(hv.y, av.y) - 30, ex: av.x };
+      const R = q => this.realAfter(q);
+      Sfx.play('slowmo');
+      Fx.ring({ x: c.x + 6, y: c.y - 2, t0, r0: 4, r1: 30, life: 0.2, tones: ['#ffffff', '#ffe6a0', '#d8a050'] });
+      // the prep: embers gather at his feet and a ring closes in on him; a glint runs up the blade
+      Sfx.play('charge', R(0.06));
+      Fx.ring({ x: hv.x, y: hv.y, t0: t0 + 0.06, r0: 36, r1: 6, life: SLOW.prep - 0.06, tones: [EMB[4], EMB[3], EMB[1]] });
+      Fx.kind('tongues', { x: hv.x, y: hv.y + 1, w: 10, n: 5, h: 10, life: SLOW.prep - 0.02, t0: t0 + 0.04, spread: 0.4, follow: hv });
+      this.lights.push({ follow: hv, r: 34, col: [255, 140, 70], a: 0.3, t0: t0 + 0.05, life: SLOW.prep - 0.04, grow: true });
+      Sfx.play('flare', R(SLOW.prep - 0.03));
+      Fx.kind('flare', { x: hv.x - 9, y: hv.y - 14, r: 16, ang: -20, life: 0.06, t0: t0 + SLOW.prep - 0.03 });
+      // the strike: he lunges across and cuts down through it; the trail of fire stays along the cut
+      Sfx.play('whoosh', R(SLOW.hit - 0.03)); Sfx.play('hitClean', R(SLOW.hit)); Sfx.play('counter', R(SLOW.hit)); Sfx.play('crack', R(SLOW.hit + 0.01)); Sfx.play('ignite', R(SLOW.hit + 0.03));
+      const hx = hv.x + dist, sh = this.artOf(a.target).shoulder(HERO_POSES.cutC), sx = hx + sh.x, sy = a.target.y + sh.y;
+      const tones = [EMB[5], EMB[4], EMB[2]];
+      Fx.slash({ x: sx, y: sy, dir: -dir, t0: t1 - SWING, a0: 150, a1: -60, r: 50, w: 12, life: 0.3, tones });
+      Fx.kind('flameArc', { x: sx, y: sy, r: 56, w: 15, a0: 150, a1: -60, dir: -dir, ry: 0.92, sweep: 0.05, h: 46, t0: t1 - SWING, life: 0.55, seed: 77 });
+      const cc = { x: av.x + adir * 12 - dir * 0, y: av.y - 40 };
+      Fx.cut({ x: cc.x, y: cc.y, dir: -dir, t0: t1, ang: -40, len: 40 });
+      Fx.star({ x: cc.x, y: cc.y, t0: t1, size: 9 });
+      Fx.sparks({ x: cc.x, y: cc.y, dx: adir, dy: -0.4, n: 24, speed: 200, t0: t1, tones: ['#ffffff', '#ffd27a', '#ff8a3c'] });
+      Fx.kind('flare', { x: cc.x, y: cc.y, r: 26, ang: -40, life: 0.18, t0: t1 });
+      av.hit = { t0: t1, amp: 7, dir: adir, hold: SLOW.stopT, fl: 1.15 }; av.flashT = t1; av.lagT = t1 + 0.45;
+      if (av.art.hitFx) av.art.hitFx(av, t1 + 0.02, adir, 1.4, cc);
+      this.shake = { t0: t1, amp: 6 };
+      this.lights.push({ x: cc.x, y: cc.y, r: 70, col: [255, 170, 100], a: 0.5, t0: t1, life: 0.22 });
+      // (the word comes in as the slow motion starts and goes with it; the last PERFECT makes way)
+      if (this.perf && this.perf.act === a) this.perf.e.life = Math.min(this.perf.e.life, t0 - this.perf.e.t0 + 0.3);
+      this.num(a.actor, cc.x, cc.y, e.counter, 'counter', t1, { by: a.target });
+      this.banner = { text: 'COUNTER!', t0: t0 + 0.04, hit: t1 };
+      if (a.actor.down) av.fallT = t1 + 0.1;
+    }
+    if (e.tempo) this.tempo(e.tempo, e.t);
+    if (e.heal) this.num(a.target, null, 0, '+' + e.heal, 'heal', e.t + 0.1);                     // (gear: a perfect block that mends)
+    this.readout.push({ i: b.i, d: e.d, grade: g, what: dodge ? 'dodge' : 'block' });
+    if (this.readout.length > 3) this.readout.shift();
+    if (a.target.down) { hv.fallT = e.t; Sfx.play('down', 0.05); }
+  },
+
+  // The time an acting fighter's pose is taken from: the fight clock, held on contact while a late
+  // press may still come and for the freeze after a hit, then catching up.
+  dispTime(a, t) {
+    let td = t;
+    const b = a.blows[a.bi], w = this.warp;
+    if (!a.done && b && t > b.L) td = b.L;
+    if (w && w.act === a) {
+      if (t < w.t0 + w.hold) td = Math.min(td, w.at);
+      else if (t < w.t0 + w.hold + w.catch) {
+        const u = (t - w.t0 - w.hold) / w.catch;
+        td = Math.min(td, w.soft ? t - (w.t0 + w.hold - w.at) * (1 - u) * (1 - u) : lerp(w.at, t, smooth(u)));
+      }
+    }
+    // attacks are drawn 30 times a second, counted from the nearest landing so contact is never late
+    let L = a.t0, best = 1e9;
+    for (const q of a.blows) if (Math.abs(td - q.L) < best) { best = Math.abs(td - q.L); L = q.L; }
+    return L + Math.floor((td - L) * 30 + 1e-6) / 30;
+  },
+
+  // A reaction's pose and how far it carries the body, at time t.
+  reactAt(v, t) {
+    const r = v.react, R = this.reactOf(v, r.kind), u = clamp((t - r.t0) / R.life, 0, 1), q = Math.floor((t - r.t0) * 30) / 30, P = v.art.poses;
+    let p = P[R.keys[0][1]];
+    for (let i = 1; i < R.keys.length; i++) {
+      const [t0, a] = R.keys[i - 1], [t1, b] = R.keys[i];
+      if (q >= t1) { p = P[b]; continue; }
+      const k = smooth((q - t0) / (t1 - t0)), A = P[a], B = P[b];
+      p = {}; for (const c in A) p[c] = A[c] + (B[c] - A[c]) * k;
+      break;
+    }
+    return { p: Object.assign({}, p), dx: R.dx ? Math.round(R.dx(u, r)) : 0, dy: R.dy ? Math.round(R.dy(u, r)) : 0 };
+  },
+
+  // A swing's smear at display time td: from the pose the swing began in to the pose now. It is whole
+  // through the swing and the freeze on contact, then its old end clears over SMEAR_CLEAR seconds.
+  smearAt(a, K, td) {
+    const A = this.artOf(a.actor);
+    if (!A.edge) return null;
+    const n = a.done ? a.bi : a.blows.length;
+    for (let i = 0; i < n; i++) {
+      const b = a.blows[i], k0 = b.def.keys.find(k => k[0] === 0);
+      if (b.def.body || b.def.blink || !k0) continue;          // (a blink pass: he is elsewhere; no smear across)
+      const s0 = b.L - k0[2];
+      if (td < s0 + 1e-6 || td >= b.L + SMEAR_CLEAR) continue;
+      return { from: poseAt(K, A.poses, A.rest, s0), tail: easeOut(clamp((td - b.L) / SMEAR_CLEAR, 0, 1)), seed: i * 7 + 3, part: b.def.smear };
+    }
+    return null;
+  },
+
+  poseOf(v, t) {
+    const F = this.F, A = v.art, a = F.act && F.act.actor === v.u ? F.act : null;
+    let p, dx = 0, dy = 0, smear = null;
+    if (a) {
+      const K = actionKeys(a), td = this.dispTime(a, t);
+      p = Object.assign({}, poseAt(K, A.poses, A.rest, td));
+      smear = this.smearAt(a, K, td);
+      // (v0.25.0) what it stands in after the move blends in from where the move left it (a pose held between
+      // turns, like the shell beast reared up, would otherwise start from the stance before the move)
+      v.stanceNow = Object.assign({}, p); v.stance = null;
+    }
+    else if (v.fallT !== null && t >= v.fallT) {
+      const k = smooth((t - v.fallT) / 0.4), D = A.poses[A.poses.kneel ? 'kneel' : 'down'] || A.poses[A.rest], R0 = A.poses[A.rest];
+      p = {}; for (const c in R0) p[c] = R0[c] + (D[c] - R0[c]) * k;
+    } else if (v.react && t >= v.react.t0) {
+      ({ p, dx, dy } = this.reactAt(v, t));
+      // the counter cut smears in the counter's blue
+      const q = Math.floor((t - v.react.t0) * 30) / 30;
+      // the counter's cut smears in his embers, from the coil
+      if (v.react.kind === 'riposte' && A.edge && q > 0.31 && q < 0.345 + SMEAR_CLEAR)
+        smear = { from: A.poses.hfCoil, tail: easeOut(clamp((q - 0.345) / SMEAR_CLEAR, 0, 1)), seed: 13, tones: ['#ffffff', '#ffe08a', '#ff8a2e', '#5a1410'] };
+      else if (v.react.kind === 'counter' && A.edge && q > 0.02 && q < 0.06 + SMEAR_CLEAR)
+        smear = { from: A.poses.guard, tail: easeOut(clamp((q - 0.06) / SMEAR_CLEAR, 0, 1)), seed: 11, tones: ['#ffffff', '#bfe6ff', '#4f9cff', '#1c2c6e'] };
+    } else if (F.over === 'won' && v.u.side === 'hero' && !v.u.down && typeof VICTORY !== 'undefined' && VICTORY[v.u.kind]) {
+      // (v0.27.0) the fight is won: each one standing does their victory, a beat apart, and holds the pose
+      if (this.wonT === undefined || t < this.wonT) this.wonT = t + 0.3;
+      p = vicPose(v.u.kind, t - this.wonT - 0.25 * F.units.filter(u => u.side === 'hero').indexOf(v.u));
+    } else {
+      // standing by: the stance it is in (blended when it changes), then its own idle on top
+      const ctx = this.idleCtx(v);
+      p = this.stanceAt(v, ctx.stance, t);
+      if (A.idle) A.idle(p, t, v.u.id, ctx);
+      else if ('crouch' in p) p.crouch += Math.floor(t * 10 + v.u.id * 3) % 24 < 12 ? 0 : 1;      // breathing
+      // broken: slumped forward, head hanging, swaying on its feet (a flier sags in the air), eased in;
+      // getting up again eases it back out
+      const dz = v.dazeT != null && t >= v.dazeT ? smooth(Math.min(1, (t - v.dazeT) / 0.3)) : v.rise ? 1 - smooth(Math.min(1, (t - v.rise.t0) / 0.35)) : 0;
+      if (dz > 0) {
+        const sw = Math.sin(t * 2.4 + v.u.id), q = Math.floor(t * 30) / 30;
+        if ('tilt' in p) p.tilt += (3 + 1.2 * Math.sin(q * 2.4)) * dz;
+        if ('head' in p) p.head += (7 + 2 * Math.sin(q * 3.1)) * dz;
+        if ('wing' in p) p.wing += 8 * dz;
+        if ('crouch' in p && !A.floats) p.crouch += Math.round(3 * dz);
+        dx += Math.round(sw * 2 * dz); if (A.floats) dy += Math.round(6 * dz);
+      } else if (v.rise) v.rise = null;
+    }
+    if ('beat' in p) p.beat = Math.floor(t * 24) / 24 + v.u.id * 0.37;          // wings beat on their own clock (24 drawings a second: a downstroke is only a fifth of a second long)
+    if ('sway' in p) p.sway = Math.floor(t * 6) % 12;
+    if ('tilt' in p) {
+      if (v.fallT !== null && t >= v.fallT) p.tilt = -6 * easeOut((t - v.fallT) / 0.4);
+    }
+    // the striker's rebound off a heavy blow: a small push back after the hold, on a stiff spring
+    const kk = v.kick, ks = kk ? Math.floor((t - kk.t0) * 30) / 30 : -1;
+    if (kk && ks >= 0) { if (ks > 0.5) v.kick = null; else dx += Math.round(kk.dir * kk.amp * 16 * ks * Math.exp(1 - 16 * ks)); }
+    const rc = this.recoilOf(v, t), sg = this.staggerOf(v, t);
+    if (sg) {
+      dx += sg.dx; dy += sg.dy;
+      if ('tilt' in p && !(v.fallT !== null && t >= v.fallT)) p.tilt += sg.tilt;
+      if ('head' in p) p.head += sg.head;
+      if ('wing' in p) p.wing += sg.head * 2;
+      if ('crouch' in p && !v.art.floats) p.crouch += sg.sink;
+    }
+    if (rc) {
+      dx += rc.dx; dy += rc.dy;
+      if ('tilt' in p && !(v.fallT !== null && t >= v.fallT)) p.tilt = rc.tilt;
+      if ('head' in p) p.head += rc.head;
+      if ('wing' in p) p.wing += rc.head * 2;
+      if ('crouch' in p && !v.art.floats) p.crouch += rc.sink;
+    }
+    // the flinch: thrown into its own hurt pose on contact, as far as the blow was good
+    const fk = this.flinchOf(v, t);
+    if (fk > 0) { const H = A.hurt(v.hit, p); for (const c in H) if (c in p) p[c] += (H[c] - p[c]) * Math.min(1, fk); }
+    return { p, dx, dy, smear };
+  },
+
+  // What a standing fighter is doing: braced, poised on its turn, aimed at by the player's cursor.
+  idleCtx(v) {
+    const F = this.F, A = v.art, u = v.u, myTurn = F.phase === 'menu' && F.turn === u;
+    const aimed = typeof Menu !== 'undefined' && Menu.mode === 'target' && Menu.targetId() === u.id;
+    const stance = u.stance && A.poses[u.stance] ? u.stance : u.brace && A.poses.bracing ? 'bracing' : myTurn && A.poses.ready ? 'ready' : A.rest;   // (u.stance: a pose held between turns, engine.js)
+    return { stance, braced: u.brace, ready: myTurn, aimed };
+  },
+  // The stance, eased over a quarter of a second from wherever it was when it changed.
+  stanceAt(v, name, t) {
+    const P = v.art.poses;
+    if (v.stance !== name) { v.stanceFrom = v.stanceNow || P[name]; v.stance = name; v.stanceT0 = t; }
+    const k = smooth((t - v.stanceT0) / 0.25), p = k >= 1 ? Object.assign({}, P[name]) : poseMix(v.stanceFrom, P[name], k);
+    v.stanceNow = Object.assign({}, p);
+    return p;
+  },
+
+  // A fighter's cloth and hair (see clothStep): stepped at 60 a second in stage space from wherever the
+  // body was to where it is now, so a dash leaves the cape streaming and a stop lets it swing on. What
+  // is drawn is taken 30 times a second, like every other change of pose, relative to the feet.
+  clothOf(v, p, t) {
+    if (!v.art.cloth) return null;
+    const spec = v.art.cloth(p, t), ox = v.x, oy = v.y + v.lift;
+    let C = v.cl;
+    if (!C || t < C.t - 1e-6 || t - C.t > 0.5) C = v.cl = { t, ch: {}, at: {}, f: -1, snap: null };
+    const steps = Math.min(30, Math.floor((t - C.t) * 60 + 1e-6));
+    for (const k in spec) {
+      const s = spec[k], W = { x: ox + s.at.x, y: oy + s.at.y };
+      if (!C.ch[k]) { C.ch[k] = clothRest({ [k]: s })[k].map(q => ({ x: q.x + ox, y: q.y + oy, px: q.x + ox, py: q.y + oy })); C.at[k] = W; }
+      const W0 = C.at[k];
+      for (let i = 1; i <= steps; i++) {
+        const a = i / steps;
+        clothStep(C.ch[k], { x: lerp(W0.x, W.x, a), y: lerp(W0.y, W.y, a) }, s, 1 / 60, C.t + i / 60, v.y - 1, lerp(W0.x, W.x, a) + 1);
+      }
+      C.at[k] = W;
+    }
+    C.t += steps / 60;
+    const f = Math.floor(t * 30);
+    if (f !== C.f || !C.snap) {
+      C.f = f; C.snap = { key: '' };
+      for (const k in C.ch) {
+        C.snap[k] = C.ch[k].map(q => ({ x: Math.round((q.x - ox) * 2) / 2, y: Math.round((q.y - oy) * 2) / 2 }));
+        C.snap.key += C.snap[k].map(q => q.x * 2 + ',' + q.y * 2).join();
+      }
+    }
+    return C.snap;
+  },
+
+  // Recoil (v0.5.1, the user: "a bit more recoil, but natural"). A hit holds still through the freeze on
+  // contact, then throws the body back fast and lets it come back slower, the way a struck weight moves:
+  //   - the push is a struck spring's answer (it peaks a moment after the freeze, then eases home);
+  //   - the body rocks back about its feet and settles past upright once;
+  //   - the head (or the wings) is flung with it, and the knees give a little;
+  //   - heavier monsters (art.mass) move less and come back slower; fliers are knocked up as well as back.
+  // The loose parts trail all of it through the follow-through spring, because the body really moves.
+  // The flinch (v0.8.6, the user: "more reaction from the enemy when they get hit, some sort of recoil
+  // animation"). The push above moves the body; this is the pose. On contact the monster snaps into its
+  // own hurt pose (art.hurt: the golem knocked back on its heels with its arms left behind, the Tusker's
+  // head whipped up and its front hooves off the floor, the Duskwing thrown belly-up with its wings
+  // flung), holds it through the freeze, and eases out of it, slower the heavier it is. 0 .. about 1.
+  flinchOf(v, t) {
+    const h = v.hit;
+    if (!h || !h.fl || v.u.side !== 'enemy' || !v.art.hurt || (v.fallT !== null && t >= v.fallT)) return 0;
+    const s = Math.floor((t - h.t0) * 30 + 1e-6) / 30, hold = (h.hold || 0) + 0.07, D = 0.26 * Math.sqrt(v.art.mass || 1) + 0.12;
+    if (s < 0 || s > hold + D) return 0;
+    return h.fl * (s < hold ? 1 : 1 - smooth((s - hold) / D));
+  },
+  recoilOf(v, t) {
+    const h = v.hit;
+    if (!h || v.u.side !== 'enemy') return null;
+    const s = Math.floor((t - h.t0 - (h.hold || 0)) * 30) / 30;          // (30 times a second, like every other change of pose)
+    if (s < 0 || s > 1.2) return s < 0 && t >= h.t0 ? { dx: 0, dy: 0, tilt: 0, head: 0, sink: 0 } : null;
+    // (v0.6.3: a slower spring, so a heavy blow throws the body back and it takes its time to return; a
+    // rising cut lifts it off its feet a little, a falling one drives it down)
+    const m = v.art.mass || 1, w = 11 / Math.sqrt(m), push = w * s * Math.exp(1 - w * s), A = h.amp * 2.5 / m;          // (v0.8.6: thrown back a third further)
+    const rock = Math.exp(-4 * s) * Math.sin(12 * s / Math.sqrt(m));
+    return {
+      dx: Math.round(h.dir * A * push),
+      dy: v.art.floats ? -Math.round(A * 0.6 * push) : h.up ? -Math.round(A * 0.3 * push) : 0,
+      tilt: -h.amp * 1.7 / m * rock,
+      head: -h.amp * 2.4 / Math.sqrt(m) * rock * (h.down ? -0.6 : 1),
+      sink: Math.round(h.amp * (h.down ? 0.55 : 0.3) * push),
+    };
+  },
+
+  // Follow-through (v0.5.0, "enemies still stiff"): a point that chases the body on a spring, so the loose
+  // parts of a monster (tail, bristles, mane, moss, tail feathers) trail behind a move, swing past where
+  // it stops, and settle. Returned as how far the body is ahead of that point, toward the way it faces,
+  // in art pixels (whole half-pixels, so a frame is only redrawn when it shows). Display only: stepped at
+  // 60 a second, like the cloth.
+  dragOf(v, t) {
+    let D = v.dg;
+    if (!D || t < D.t - 1e-6 || t - D.t > 0.5) D = v.dg = { t, x: v.x, vx: 0 };
+    const n = Math.min(30, Math.floor((t - D.t) * 60 + 1e-6));
+    for (let i = 0; i < n; i++) { D.vx += ((v.x - D.x) * 110 - D.vx * 13) / 60; D.x += D.vx / 60; }
+    D.t += n / 60;
+    return Math.round(clamp((v.x - D.x) * this.dirOf(v.u), -16, 16) * 2) / 2;
+  },
+
+  // The stride follows the distance covered, so a planted foot stays where it was put. A fighter with a
+  // stride of its own (art.stride: stage pixels to a step) takes a whole, even number of steps to the
+  // place it strikes from, so it arrives on the foot its poses expect; carried back (a recoil, the walk
+  // home) it steps backward.
+  gaitOf(v, a, strike) {
+    const A = v.art, d = (v.x - v.u.x) * this.dirOf(v.u);
+    if (!A.stride) return Math.round(Math.abs(d) / 15 * 8) / 8;
+    const D = a ? Math.abs(strike.x - v.u.x) : 0, n = Math.max(2, 2 * Math.round(D / (2 * A.stride))), L = D > A.stride ? D / n : A.stride;
+    return Math.round(d / L * 32) / 32;
+  },
+  // A flier's wingbeats by the distance it has flown (art.wingStride: stage pixels to a beat), so it rows
+  // itself across the stage and back instead of drifting on a clock. Climbing takes beats; falling none.
+  flownOf(v, p, t) {
+    let f = v.fl;
+    if (!f || t < f.t - 1e-6 || t - f.t > 0.5) f = v.fl = { t, x: v.x, h: p.hov || 0, d: 0 };
+    f.d += Math.abs(v.x - f.x) + Math.max(0, (p.hov || 0) - f.h) * 1.2;
+    f.x = v.x; f.h = p.hov || 0; f.t = t;
+    return Math.round(f.d / (v.art.wingStride || 60) * 24) / 24;
+  },
+
+  // Afterimages behind a fighter crossing the stage fast: the poses it had a moment ago, where it was,
+  // washed crimson and fading in steps. Only for fighters whose art asks for them.
+  ghostsOf(v, t) {
+    const a = this.F.act && this.F.act.actor === v.u ? this.F.act : null;
+    if (!a || !v.art.ghosts) return [];
+    const K = actionKeys(a), strike = this.strikeAt(a), out = [];
+    const pn = poseAt(K, v.art.poses, v.art.rest, this.dispTime(a, t)), nowX = Math.round(lerp(v.u.x, strike.x, pn.adv || 0) + this.pastOf(a, pn));
+    for (let k = 1; k <= 3; k++) {
+      const tg = t - k * GHOST_GAP;
+      if (tg < a.t0) break;
+      const p = Object.assign({}, poseAt(K, v.art.poses, v.art.rest, this.dispTime(a, tg))), adv = p.adv || 0;
+      const x = Math.round(lerp(v.u.x, strike.x, adv) + this.pastOf(a, p)), y = Math.round(lerp(v.u.y, strike.y, adv));
+      if (Math.abs(x - nowX) < 5) continue;
+      p.flip = (p.fl || 0) > 0.5;
+      p.sway = Math.floor(tg * 6) % 12;
+      out.push({ k, p, x, y });
+    }
+    return out;
+  },
+
+  // (v0.29.0) how far past the strike point a pose puts its fighter: bk 1 is as far behind the enemy as the
+  // strike point is before it (the duelist blinking through and round it)
+  pastOf(a, p) { return a && p.bk ? (a.target.x - this.strikeAt(a).x) * 2 * p.bk : 0; },
+
+  draw(g, t) {
+    const F = this.F, order = this.vis.slice().sort((a, b) => a.y - b.y);
+    for (const v of this.vis) {
+      const { p, dx, dy, smear } = this.poseOf(v, t), a = F.act && F.act.actor === v.u ? F.act : null;
+      const strike = a ? this.strikeAt(a) : v.u, adv = p.adv || 0;
+      v.x = Math.round(lerp(v.u.x, strike.x, adv) + this.pastOf(a, p)) + dx; v.flip = (p.fl || 0) > 0.5; v.y = Math.round(lerp(v.u.y, strike.y, adv)); v.lift = dy;
+      if ('gait' in p) {
+        p.gait = this.gaitOf(v, a, strike);          // the stride follows the distance covered
+        // (v0.21.0) a fighter that runs on its own strides: dust and a thud as each foot comes down
+        if (v.art.stride) {
+          const n = Math.round(p.gait + 0.3);
+          if (v.gN !== undefined && n !== v.gN && Math.abs(n - v.gN) === 1 && (p.run || 0) > 0.3 && t - (v.gT || -9) > 0.05) {
+            const dir = this.dirOf(v.u); v.gT = t;
+            Sfx.play(v.art.stepSfx || 'step', 0); Fx.dust({ x: v.x + dir * 8, y: v.y, dir: -dir, n: 4, t0: t });
+            if (v.art.stepShake) this.shake = { t0: t, amp: v.art.stepShake };
+          }
+          v.gN = n;
+        }
+      }
+      if ('fly' in p) p.fly = this.flownOf(v, p, t);                // and a flier's wingbeats the distance flown
+      // an enemy that has fallen lies a moment, then fades away
+      v.alpha = v.u.side === 'enemy' && v.fallT !== null ? 1 - clamp((t - v.fallT - 1.2) / 0.5, 0, 1) : 1;
+      v.p = p;
+      this.tagOf(v, t);
+      if ('yaw' in p) p.drag = this.dragOf(v, t);
+      if (v.art.state) v.art.state(v, p, t, a);          // (v0.25.0) what of the unit's own state shows on its body (the shell beast's plates)
+      // a hit target shudders by a pixel for as long as the freeze lasts
+      const w = this.warp;
+      if (v.hit && w && (w.act.target === v.u || w.act.actor === v.u) && t >= v.hit.t0 && t < v.hit.t0 + 0.09) v.x += Math.floor(t * 30) % 2 ? 1 : -1;
+      const flash = t - v.flashT < 0.05 && t >= v.flashT ? (v.u.side === 'enemy' ? 0.2 : 0.4) : 0;
+      const cloth = this.clothOf(v, p, t);
+      // a fighter with a rig of its own (the hero built the Gravecaller way) steps it every frame
+      const live = v.art.live ? v.art.live(v, p, t, !!a) : null;
+      const sk = smear ? `|${Math.round(smear.tail * 20)},${smear.seed},` + Object.values(smear.from).map(n => Math.round(n * 4)).join() : '';
+      const key = (live ? live.key : Object.values(p).map(n => Math.round(n * 4)).join()) + '|' + flash + sk + (cloth ? '|' + cloth.key : '') + (duelBare(v.u, t) ? '|bare' : '') + (duelMaskHand(v.u, t) ? '|mh' : '');
+      if (key !== v.key) { v.key = key; v.art.draw(p, v.st, { tint: flash ? { color: '#ffffff', a: flash } : null, smear, cloth, live, bare: duelBare(v.u, t), maskHand: duelMaskHand(v.u, t) }); }          // (u.bare: the duelist with his mask off, for the stance to come)
+      v.lit = Light.at(v.x);
+      // afterimages, each kept like a sprite until its pose changes
+      v.ghosts = this.ghostsOf(v, t);
+      v.gst = v.gst || [];
+      for (const gh of v.ghosts) {
+        const s = v.gst[gh.k] = v.gst[gh.k] || {}, gk = Object.values(gh.p).map(n => Math.round(n * 4)).join();
+        if (s.key !== gk) { s.key = gk; v.art.draw(gh.p, s, { tint: { color: v.art.ghostTint || '#9c1a2e', a: 0.62 } }); }
+        gh.st = s; gh.flip = gh.p.flip;
+      }
+    }
+    for (const v of order) for (const gh of v.ghosts.slice().reverse()) sprDraw(g, gh.st, gh.x, gh.y, { alpha: GHOST_ALPHA[gh.k], flip: gh.flip });
+    for (const v of order) {
+      if (v.alpha <= 0) continue;
+      if (v.art.floats) floatShadow(g, v.x, v.y, v.p.hov, v.alpha);
+      else sprShadow(g, v.st, v.x, v.y, v.lit.sx, v.lit.sy, v.lit.sh * (1 + v.lift / 30) * v.alpha);
+    }
+    for (const v of order) if (v.alpha > 0) sprDraw(g, v.st, v.x, v.y + v.lift, { flip: v.flip, alpha: v.alpha, shade: v.lit.shade, rimL: v.lit.rimL, rimR: v.lit.rimR });
+  },
+
+  glows(t) {
+    // (v0.29.0) in his slow motion the lights of a contact stack up and the freeze holds them: dimmed, or they wash the screen white
+    const dim = this.slowmo && this.slowmo.P === DUEL_SLOW ? 1 - 0.8 * this.slowK(t) : 1;
+    const out = this.lights.filter(l => t >= l.t0).map(l => {
+      const k = (t - l.t0) / l.life, at = l.follow ? this.bladeAt(l.follow) : l;
+      return { x: at.x, y: at.y, r: l.r * (l.grow ? 0.4 + k * 0.6 : 1), col: l.col, a: l.a * (l.grow ? k : 1 - k) * dim };
+    });
+    // a braced hero glows faintly gold until his next turn
+    for (const v of this.vis) if (v.u.brace && !v.u.down) out.push({ x: v.x, y: v.y - 20, r: 34, col: [255, 214, 140], a: 0.12 + 0.04 * Math.sin(t * 5) });
+    return out;
+  },
+  // the middle of a fighter's blade (or what it strikes with), on the stage
+  bladeAt(v) {
+    if (v.art.crystal && v.p) { const c = v.art.crystal(v.p); return { x: v.x + c.x, y: v.y + v.lift + c.y }; }          // (her staff's crystal)
+    if (!v.art.edge || !v.p) return { x: v.x, y: v.y - 30 };
+    const [a, b] = v.art.edge(v.p);
+    return { x: v.x + (a.x + b.x) * 0.5 * (v.flip ? -1 : 1), y: v.y + v.lift + (a.y + b.y) * 0.5 };
+  },
+
+  // effects drawn with the others, in art pixels: the embers drawn into a charging blade, and its flare
+  drawFx(q, t) {
+    // a broken enemy: three small stars circling over its head
+    for (const v of this.vis) {
+      if (v.dazeT == null || t < v.dazeT || v.u.down || !v.p) continue;
+      const A = v.art, cy = v.y + v.lift - (A.hitY || 25) - 16 - (A.floats ? (v.p.hov || 0) * 0.4 : 0), ft = Math.floor(t * 20) / 20;
+      for (let i = 0; i < 3; i++) {
+        const ang = ft * 3.4 + i * TAU / 3, sx = Math.round(v.x + Math.cos(ang) * 11), sy = Math.round(cy + Math.sin(ang) * 3), front = Math.sin(ang) > 0;
+        q.fillStyle = front ? '#fff6c8' : '#c88a3a'; q.fillRect(sx, sy, 1, 1);
+        q.fillStyle = front ? '#ffd27a' : '#8a5a2a'; q.fillRect(sx - 1, sy, 1, 1); q.fillRect(sx + 1, sy, 1, 1); q.fillRect(sx, sy - 1, 1, 1); q.fillRect(sx, sy + 1, 1, 1);
+      }
+    }
+    const a = this.F.act;
+    if (a && a.actor.side === 'hero' && !a.done) {
+      const b = a.blows[a.bi];
+      if (b && b.input === 'hold' && t > b.L + b.def.wind && t < b.L && !this.of(a.actor).art.edge) {
+        // (v0.26.0) no blade (the archer's draw): her light gathers on the arrowhead instead, in her colour
+        const v = this.of(a.actor), c = this.bladeAt(v), k = clamp((t - b.L - b.def.wind) / -b.def.wind, 0, 1), held = b.holdT !== null && t >= b.holdT, T = (typeof PartyFx !== 'undefined' && PartyFx.tones(a.actor)) || ['#000', '#444', '#888', '#ccc', '#fff'];
+        for (let i = 0; i < 14; i++) {
+          const ph = ((t * (1.4 + k * 1.6) + hash2(i, 3, 5)) % 1), r = (1 - ph) * (14 + hash2(i, 4, 5) * 10), a0 = hash2(i, 6, 5) * TAU + ph * 2.5;
+          q.fillStyle = ph > 0.75 ? T[4] : held ? T[3] : T[2];
+          q.fillRect(Math.round(c.x + Math.cos(a0) * r), Math.round(c.y + Math.sin(a0) * r * 0.7), 1, 1);
+        }
+      } else
+      if (b && b.input === 'hold' && t > b.L + b.def.wind && t < b.L) {
+        const v = this.of(a.actor), [e0, e1] = v.art.edge(v.p), k = clamp((t - b.L - b.def.wind) / -b.def.wind, 0, 1), held = b.holdT !== null && t >= b.holdT;
+        // embers spiral in from around him onto the blade, faster and brighter as the peak nears
+        for (let i = 0; i < 26; i++) {
+          const ph = ((t * (1.4 + k * 1.6) + hash2(i, 3, 5)) % 1), r = (1 - ph) * (26 + hash2(i, 4, 5) * 14), a0 = hash2(i, 6, 5) * TAU + ph * 2.5;
+          const s = hash2(i, 7, 5), px = v.x + lerp(e0.x, e1.x, s), py = v.y + lerp(e0.y, e1.y, s), big = k > 0.6 && ph < 0.6 && i % 3 === 0;
+          q.fillStyle = ph > 0.75 ? '#fff0c8' : held ? '#ff9a4a' : '#c8583a';
+          q.fillRect(Math.round(px + Math.cos(a0) * r), Math.round(py + Math.sin(a0) * r * 0.7), big ? 2 : 1, big ? 2 : 1);
+        }
+        // the blade's core heats along its length
+        const n = Math.round(k * 10);
+        for (let i = 0; i < n; i++) {
+          const s = 0.15 + i / 10 * 0.8;
+          q.fillStyle = i > n - 3 ? '#fff6dc' : '#ffb060';
+          q.fillRect(Math.round(v.x + lerp(e0.x, e1.x, s)), Math.round(v.y + lerp(e0.y, e1.y, s)), 1, 1);
+        }
+      }
+    }
+    if (typeof HeroFx !== 'undefined') { HeroFx.drawCharge(q, t, this); HeroFx.drawHeat(q, t, this); }
+    if (typeof MageFx !== 'undefined') { MageFx.drawFx(q, t, this); MageFx.drawEchoes(q, t, this); }
+    // the flare: a bright star on the blade at the peak
+    const f = this.flare;
+    if (f && t >= f.t0 && t < f.t0 + 0.16) {
+      const c = this.bladeAt(f.v), u = (t - f.t0) / 0.16, s = Math.round(9 * (1 - u * 0.6));
+      q.fillStyle = u < 0.5 ? '#ffffff' : '#ffe2b0';
+      q.fillRect(Math.round(c.x) - s, Math.round(c.y), s * 2 + 1, 1); q.fillRect(Math.round(c.x), Math.round(c.y) - s, 1, s * 2 + 1);
+      q.fillRect(Math.round(c.x) - 1, Math.round(c.y) - 1, 3, 3);
+    }
+  },
+};
+
+// A hovering fighter's shadow: a soft dark ellipse on the floor under it, smaller the higher it flies.
+function floatShadow(g, x, y, hov, alpha) {
+  const M = g.getTransform(), k = M.a, rx = Math.round(clamp(16 - hov * 0.1, 6, 16)), ry = Math.max(2, Math.round(rx * 0.3));
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = `rgba(10,6,20,${(0.42 * alpha * clamp(1.3 - hov / 90, 0.3, 1)).toFixed(3)})`;
+  for (let j = -ry; j <= ry; j++) {
+    const w = Math.round(rx * Math.sqrt(1 - (j / (ry + 0.5)) ** 2));
+    g.fillRect(M.e + (x - w) * k, M.f + (y + j) * k, (w * 2 + 1) * k, k);
+  }
+  g.restore();
+}

@@ -1,0 +1,945 @@
+'use strict';
+// The hero's skills and his ultimate, drawn the Gravecaller way (v0.5.0). The user asked to "use vfx
+// ideas from gravecaller", so these are its effects (fx/fx.js) in his ember colours:
+//   - flare: two crossed needles of light, the long one along the cut;
+//   - tongues: flames standing on the floor, licking up and shrinking away;
+//   - shards: bits thrown up that trail and fall back;
+//   - crack: seams that run out across the floor, white-hot, then ember, then dark;
+//   - pierce: rings thrown out along a thrust, one after another;
+//   - pillar: a column of fire up from the floor;
+//   - sigil: a ring of marks turning on the floor where a blow will fall;
+// and, for the ultimate, the stage going dark round a banner with its name, cuts that hang in the air
+// until the last blow sets them all off (scar), a line that splits the screen top to bottom (split),
+// a white flash, and embers drifting up through the dark the whole time.
+// Like Fx, every effect is a function of its age and hashed noise (no Math.random), so they never
+// touch a fight and the same moment always looks the same.
+
+// his colours, outline to white
+const EMB = ['#2a0810', '#7a1620', '#d8402c', '#ff9a3a', '#ffe6a0', '#ffffff'];
+// loose flames (Gravecaller's FLAME.ember): outline, body, edge, hot edge, tip
+const FLAME_EMBER = ['#1a0405', '#4a0e08', '#a42a0c', '#ff8a2e', '#ffe08a'];
+
+// Each kind draws itself: (q, e, u: 0..1 through its life, dt: its age in seconds, t: the clock)
+const FX_KINDS = {
+  // two crossed needles of light (Gravecaller's flare): r is the long one's half-length, ang its angle
+  flare(q, e, u) {
+    const S = e.r * (0.6 + 0.6 * easeOut(Math.min(1, u * 2.5))), w = 2.6 * (1 - u), a0 = (e.ang || 0) * Math.PI / 180;
+    for (const [m, col] of [[1.9, EMB[2]], [1.2, EMB[4]], [0.6, EMB[5]]]) for (const [a, f] of [[a0, 1], [a0 + Math.PI / 2, 0.45]]) {
+      const l = S * f * (0.8 + m * 0.1), h = Math.max(0.5, w * m);
+      skNeedle(q, e.x, e.y, a, l, h, col);
+    }
+  },
+  // Fire on the floor round (x, y): n sources across w (ry deep) that flare up and die down, each a little
+  // after the last (spread); h: how tall the flames lick. One body of fire (skBlaze), not separate flames.
+  tongues(q, e, u, dt, t) {
+    if (e.follow) { e.x = e.follow.x; e.y = e.follow.y + 1; }
+    const H = Math.round((e.h || 18) * 2.2), W = Math.round(e.w * 2 + 24), x0 = Math.round(e.x - W / 2), y1 = Math.round(e.y + (e.ry || 4) + 3);
+    const src = [];
+    for (let i = 0; i < e.n; i++) {
+      const late = hash2(i, e.seed, 3) * (e.spread || 0.15) * e.life, L = (e.life - late) * (0.6 + 0.4 * hash2(i, e.seed, 5)), a = dt - late;
+      if (a <= 0 || a >= L) continue;
+      const k = a / L, I = Math.min(1, a / 0.06) * (1 - k * k);
+      src.push([e.x + (hash2(i, e.seed, 1) - 0.5) * 2 * e.w, e.y + (hash2(i, e.seed, 2) - 0.5) * 2 * (e.ry || 4), (3 + (e.h || 18) * 0.16) * (0.7 + 0.5 * hash2(i, e.seed, 4)), I]);
+    }
+    if (!src.length) return;
+    const k = clamp(dt / e.life, 0, 1);
+    skBlaze(q, x0, y1 - H - 8, W, H + 8, (x, y) => {
+      let h = 0;
+      for (const [sx, sy, r, I] of src) { const d = Math.hypot((x - sx) / r, (y - sy) / (r * 0.45)); if (d < 1) h = Math.max(h, I * (1 - d * d) * 1.25); }
+      return h;
+    }, { len: (e.h || 18) * 1.45 * (1 - 0.4 * k), seed: e.seed, t });
+  },
+  // A burning wall along a slash (v0.5.6). The user: "its back to those weird pips of ember where i want a
+  // coherent flame, think yamamoto from bleach" (whose sword leaves a solid wall of fire in the shape of
+  // the cut, flames licking up off it). The crescent stays (Fx.slash). Behind it the cut itself catches:
+  // as the blade's leading end passes each point of the crescent (x, y, r, a0 .. a1, dir, ry), a band of
+  // fire as thick as the cut lights there, and flames lick up off the whole band as one body (skBlaze),
+  // blown a little back the way the blade came. As it dies the flames shorten and the band thins away.
+  // A trail of the sword (v0.5.8, the user: "make it more a trail of the sword"): the fire is drawn along
+  // the cut as the blade goes (s 0 where the swing starts, 1 where the sword ends), and is shaped like
+  // the streak it leaves: thin, faint and quick to burn out where the swing began, thick, white-hot and
+  // tallest at the sword, so as it dies the trail shrinks back along the cut toward the blade.
+  // h: how tall the flames lick (art pixels); w: the band's thickness; sweep: how long the blade takes to
+  // draw the whole cut (seconds).
+  flameArc(q, e, u, dt, t) {
+    const span = e.a1 - e.a0, R = e.r - (e.w || 8) * 0.45, T = ((e.w || 8) * 0.75 + 2) * 0.8, ry = e.ry || 0.92, life = e.life * 0.75;
+    const H = Math.round(e.h || 30), pad = Math.round(H * 1.8) + T + 6, x0 = Math.round(e.x - e.r - T - 8), y0 = Math.round(e.y - e.r * ry - pad), W = Math.round(e.r * 2 + T * 2 + 16), Hh = Math.round(e.r * ry * 2 + pad + T + 6);
+    const sweep = e.sweep || 0.07, kAll = clamp(dt / life, 0, 1), tick = Math.floor(t * 12);
+    if (kAll >= 1) return;
+    skBlaze(q, x0, y0, W, Hh, (x, y) => {
+      const dx = (x + 0.5 - e.x) * e.dir, dy = -(y + 0.5 - e.y) / ry, rad = Math.hypot(dx, dy), off = Math.abs(rad - R);
+      if (off > T) return 0;
+      let rel = Math.atan2(dy, dx) * 180 / Math.PI - e.a0;
+      if (span < 0) { while (rel > 0) rel -= 360; while (rel <= -360) rel += 360; } else { while (rel < 0) rel += 360; while (rel >= 360) rel -= 360; }
+      const s = rel / span;
+      if (s < 0 || s > 1) return 0;
+      // lit as the blade passes; the tail (where the swing began) burns out first, the head at the sword last
+      const born = s * sweep, a = dt - born, L = life * (0.3 + 0.7 * Math.pow(s, 0.8));
+      if (a <= 0 || a >= L) return 0;
+      const head = 0.2 + 0.8 * Math.pow(s, 0.9), I = Math.min(1, a / 0.03) * Math.pow(1 - a / L, 0.7);
+      const band = 1 - off / (T * head * (1 - 0.5 * a / L));
+      // hotter toward the sword: more heat there rises into taller flames
+      return band <= 0 ? 0 : Math.min(1, band * 1.2) * I * (0.45 + 0.75 * s) * (0.9 + 0.2 * hash2(x >> 1, y >> 1, tick));
+    }, { len: H * (1 - 0.55 * kAll), wind: -e.dir * 0.5, seed: e.seed, t });
+  },
+  // Fire in the exact shape the blade sweeps (v0.15.0, the user: "actual flame curved with the sword and
+  // not a weird line", with three pictures of a sword trailing fire). What those pictures do:
+  //   - the whole area the blade sweeps burns, as one sheet, from near the hilt to past the tip;
+  //   - it is white-hot right behind the blade and cools through gold, orange and red the further behind
+  //     the blade it falls (by when the blade passed, not by where);
+  //   - it is streaked along the swing, and its outer edge is ragged flame licking off the tip, blown back;
+  //   - the old end chars and breaks up as it dies.
+  // pts: the blade at each step of the swing, [near-hilt x, y, past-the-tip x, y], from the wind-up to the
+  // follow-through; k: the step the blow lands on (0..1); t1, t2: how long the blade takes to reach the
+  // landing and then the follow-through (seconds from t0).
+  flamePath(q, e, u, dt, t) {
+    const P = e.pts, N = P.length - 1, life = e.life, tick = Math.floor(t * 15), K = e.k || 0.7, T1 = e.t1 || 0.045, T2 = e.t2 || 0.11;
+    if (N < 1 || dt > T1 + T2 + life) return;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const p of P) { x0 = Math.min(x0, p[0], p[2]); x1 = Math.max(x1, p[0], p[2]); y0 = Math.min(y0, p[1], p[3]); y1 = Math.max(y1, p[1], p[3]); }
+    const H = Math.round(e.h || 10), pad = H * 2 + 10;
+    x0 = Math.floor(x0 - pad); x1 = Math.ceil(x1 + pad); y0 = Math.floor(y0 - pad - H); y1 = Math.ceil(y1 + pad * 0.5);
+    const tri = (x, y, ax, ay, bx, by, cx, cy) => {
+      const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+      if (Math.abs(d) < 1e-6) return null;
+      const l1 = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / d, l2 = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / d, l3 = 1 - l1 - l2;
+      return l1 >= -0.03 && l2 >= -0.03 && l3 >= -0.03 ? [l1, l2, l3] : null;
+    };
+    // where (x, y) is in the sweep: [s along it 0..1, v across it, 0 at the hilt end .. 1 past the tip]
+    const where = (x, y) => {
+      for (let i = 0; i < N; i++) {
+        const A = P[i], B = P[i + 1];
+        let w = tri(x, y, A[0], A[1], A[2], A[3], B[2], B[3]);
+        if (w) return [(i + w[2]) / N, w[1] + w[2]];
+        w = tri(x, y, A[0], A[1], B[2], B[3], B[0], B[1]);
+        if (w) return [(i + w[1] + w[2]) / N, w[1]];
+      }
+      return null;
+    };
+    // when the blade passed step s (the wind-up to the landing takes T1, the follow-through T2)
+    const born = s => s < K ? s / K * T1 : T1 + (s - K) / (1 - K) * T2;
+    skBlaze(q, x0, y0, x1 - x0, y1 - y0, (x, y) => {
+      const r = where(x, y);
+      if (!r) return 0;
+      const [s, v] = r, a = dt - born(s);
+      if (a <= 0) return 0;
+      // the start of the swing burns out first, the end at the sword last
+      const L = life * (0.35 + 0.65 * s), k = a / L;
+      if (k >= 1) return 0;
+      // the ragged rim: flames lick out past the tip, longer toward the sword, changing as they burn
+      const band = Math.floor(s * 22), lick = 0.72 + 0.28 * hash2(band, tick >> 1, e.seed) * (0.4 + 0.6 * s);
+      if (v > lick || v < 0.04) return 0;
+      // streaks along the swing: bands across the blade, each a little hotter or cooler
+      const streak = 0.78 + 0.32 * hash2(Math.floor(v * 14), band >> 2, e.seed + 3);
+      // white-hot just behind the blade, cooling as it falls behind; fading in at the hilt and the rim
+      const fresh = Math.exp(-a / 0.05), edge = Math.min(1, (v - 0.04) / 0.12) * Math.min(1, (lick - v) / 0.08 + 0.3);
+      let h = (0.55 * Math.pow(1 - k, 0.9) + 0.5 * fresh) * streak * edge;
+      // the old end chars: holes open in it as it dies
+      if (k > 0.5 && hash2(x >> 1, y >> 1, e.seed + (tick >> 2)) < (k - 0.5) * 1.6) h *= 0.25;
+      return Math.min(1.05, h);
+    }, { len: H * (1 - 0.5 * clamp(dt / (T1 + T2 + life), 0, 1)), wind: -e.dir * 0.7, wisp: 0.7, seed: e.seed, t });
+  },
+  // bits thrown up from (x, y) that trail and fall back
+  shards(q, e, u, dt) {
+    const go = s => (1 - Math.exp(-4 * s)) / 4;
+    for (let i = 0; i < e.n; i++) {
+      if (hash2(i, e.seed, 9) < (u - 0.5) * 1.6) continue;
+      const a = (e.ang || -90) * Math.PI / 180 + (hash2(i, e.seed, 1) - 0.5) * 2 * (e.spread || 1.2);
+      const v = (e.speed || 220) * (0.35 + 0.65 * hash2(i, e.seed, 2));
+      const at = s => [Math.round(e.x + Math.cos(a) * v * go(s)), Math.round(e.y + Math.sin(a) * v * go(s) + 260 * s * s)];
+      const [x, y] = at(dt), [bx, by] = at(Math.max(0, dt - 0.035)), cols = e.cols || EMB;
+      if (e.floorY !== undefined && y > e.floorY) continue;          // (gone once it falls to the floor)
+      const col = u < 0.3 ? cols[5] || cols[cols.length - 1] : u < 0.6 ? cols[4] : cols[3];
+      skLine(q, bx, by, x, y, cols[1]);
+      fxPx(q, x, y, col); if (u < 0.5 && i % 3 === 0) { fxPx(q, x + 1, y, col); fxPx(q, x, y + 1, cols[2]); }
+    }
+  },
+  // seams that run out over the floor from (x, y), flattened by the floor's tilt
+  crack(q, e, u, dt) {
+    const grow = easeOut(Math.min(1, dt / 0.16));
+    for (let i = 0; i < e.n; i++) {
+      const a = (i + hash2(i, e.seed, 1) * 0.7) / e.n * TAU, L = e.r * (0.5 + 0.5 * hash2(i, e.seed, 2)) * grow;
+      skBranch(q, e, e.x, e.y, a, L, i, dt, u, 0);
+    }
+  },
+  // rings thrown out one after another along a thrust from x0 to x1 at height y
+  pierce(q, e, u, dt) {
+    for (let i = 0; i < 3; i++) {
+      const t = dt - i * 0.03, m = clamp(t / (e.life - 0.08), 0, 1), x = lerp(e.x0, e.x1, 0.35 + i * 0.25), R = (8 + i * 4) * (0.4 + easeOut(m));
+      if (t < 0 || m >= 1) continue;
+      for (let j = 0; j < 48; j++) {
+        if (hash2(j >> 1, i, e.seed) < m * 1.1 - 0.2) continue;
+        const a = j / 48 * TAU, px = Math.round(x + Math.cos(a) * R * 0.32), py = Math.round(e.y + Math.sin(a) * R);
+        const col = m < 0.3 ? EMB[5] : m < 0.65 ? EMB[4] : EMB[3];
+        fxPx(q, px, py, col); if (m < 0.5) fxPx(q, px + Math.sign(e.x1 - e.x0), py, EMB[2]);
+      }
+    }
+  },
+  // a column of fire up from the floor at x: up fast, ragged at the edges, thinning out as it goes
+  pillar(q, e, u, dt) {
+    const up = easeOut(Math.min(1, dt / 0.09)), H = Math.round(e.h * up), tick = Math.floor(dt * 24);
+    const W = e.w * (u < 0.3 ? 1 : 1 - (u - 0.3) / 0.7 * 0.8);
+    for (let j = 0; j < H; j++) {
+      const k = j / Math.max(1, e.h), y = Math.round(e.y - j), wob = (hash2(j >> 2, tick, e.seed) - 0.5) * 2;
+      const hw = Math.max(0.5, W * (1 - k * 0.55) + wob), x0 = Math.round(e.x - hw), x1 = Math.round(e.x + hw);
+      if (u > 0.55 && hash2(j, tick, e.seed + 5) < (u - 0.55) * 2) continue;
+      for (let x = x0 - 1; x <= x1 + 1; x++) {
+        const d = Math.abs(x - e.x) / Math.max(1, hw);
+        const c = x < x0 || x > x1 ? EMB[1] : d < 0.35 ? (u < 0.25 ? EMB[5] : EMB[4]) : d < 0.75 ? EMB[3] : EMB[2];
+        if ((x < x0 || x > x1) && hash2(x, j, tick) < 0.5) continue;
+        fxPx(q, x, y, c);
+      }
+    }
+    // sparks peeling off the top
+    for (let i = 0; i < 10; i++) {
+      const ph = (dt * 1.8 + hash2(i, e.seed, 7)) % 1, x = Math.round(e.x + (hash2(i, e.seed, 8) - 0.5) * e.w * 4 * ph), y = Math.round(e.y - H * (0.4 + 0.6 * hash2(i, e.seed, 9)) - ph * 18);
+      if (u < 0.9) fxPx(q, x, y, ph < 0.5 ? EMB[4] : EMB[3]);
+    }
+  },
+  // a ring of marks turning on the floor round (x, y), filling in until the blow falls (life)
+  sigil(q, e, u, dt, t) {
+    const R = e.r, ry = 0.34, rot = dt * 1.6, pulse = Math.floor(t * 12) % 2, fill = smooth(u / 0.9);
+    const n = Math.ceil(R * 7);
+    for (let i = 0; i < n; i++) {
+      const a = i / n * TAU;
+      if (hash2(Math.floor(a * 6), e.seed, 2) > 0.3 + fill) continue;
+      fxPx(q, Math.round(e.x + Math.cos(a) * R), Math.round(e.y + Math.sin(a) * R * ry), u > 0.85 && pulse ? EMB[5] : EMB[3]);
+      if (i % 2 === 0) fxPx(q, Math.round(e.x + Math.cos(a) * (R - 5)), Math.round(e.y + Math.sin(a) * (R - 5) * ry), EMB[2]);
+    }
+    // eight marks, turning
+    for (let k = 0; k < 8; k++) {
+      const a = k / 8 * TAU + rot;
+      for (let s = 0; s < 4; s++) {
+        const r = R - 4 + s * 2.5;
+        fxPx(q, Math.round(e.x + Math.cos(a) * r), Math.round(e.y + Math.sin(a) * r * ry), s === 3 ? EMB[5] : EMB[4]);
+      }
+    }
+    // the middle fills toward the moment
+    for (let y = -Math.ceil(R * ry); y <= Math.ceil(R * ry); y++) for (let x = -R; x <= R; x++) {
+      const d = Math.hypot(x / R, y / (R * ry));
+      if (d > 0.7) continue;
+      if (bayer(e.x + x, e.y + y) < fill * 0.45 * (1 - d)) fxPx(q, Math.round(e.x + x), Math.round(e.y + y), fill > 0.8 ? EMB[3] : EMB[2]);
+    }
+  },
+  // a cut left hanging in the air through the target: a thin line that flickers until the last blow
+  // sets it off (det), when it flares white, thickens and is gone
+  scar(q, e, u, dt, t) {
+    const a = e.ang * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), boom = e.det !== undefined && t >= e.det;
+    const k = boom ? (t - e.det) / 0.14 : 0;
+    if (boom && k >= 1) return;
+    const n = Math.round(e.len * (dt < 0.06 ? dt / 0.06 : 1) * (boom ? 1 + k * 0.6 : 1)), flick = Math.floor(t * 20) % 3 === 0;
+    for (let i = -n; i <= n; i++) {
+      const x = Math.round(e.x + c * i * e.dir), y = Math.round(e.y - s * i);
+      if (boom) {
+        const col = k < 0.5 ? EMB[5] : EMB[4];
+        fxPx(q, x, y, col); fxPx(q, x, y - 1, col); fxPx(q, x, y + 1, k < 0.5 ? EMB[4] : EMB[3]);
+      } else {
+        if (Math.abs(i) > n - 3 && hash2(i, e.seed, 4) < 0.5) continue;
+        fxPx(q, x, y + 1, EMB[1]);
+        fxPx(q, x, y, dt < 0.1 ? EMB[5] : flick && Math.abs(i) < n * 0.5 ? EMB[4] : EMB[3]);
+      }
+    }
+  },
+  // the line that splits the screen top to bottom at x, a little slanted, then breaks apart
+  split(q, e, u, dt) {
+    const grow = easeOut(Math.min(1, dt / 0.05)), top = -LPAD, bot = AH + LPAD, slope = Math.tan((e.ang || 8) * Math.PI / 180);
+    const w = dt < 0.04 ? 0 : Math.round(3 * (1 - u)), mid = (e.y || AH / 2);
+    for (let y = top; y <= bot; y++) {
+      if (Math.abs(y - mid) > (bot - top) / 2 * grow) continue;
+      if (u > 0.45 && hash2(y >> 2, e.seed, 3) < (u - 0.45) * 2.2) continue;
+      const x = Math.round(e.x + (y - mid) * slope);
+      for (let d = -w - 2; d <= w + 2; d++) {
+        const ad = Math.abs(d), c = ad <= w ? (u < 0.4 ? EMB[5] : EMB[4]) : ad === w + 1 ? EMB[3] : EMB[2];
+        if (ad > w + 1 && hash2(y, d, e.seed) < 0.5) continue;
+        fxPx(q, x + d, y, c);
+      }
+    }
+  },
+  // embers drifting up through an area (x .. x + w along the floor at y), for as long as it lasts
+  embers(q, e, u, dt) {
+    const fade = Math.min(1, (e.life - dt) / 0.6);
+    for (let i = 0; i < e.n; i++) {
+      const sp = 0.25 + 0.4 * hash2(i, e.seed, 1), ph = (dt * sp + hash2(i, e.seed, 2)) % 1;
+      if (hash2(i, e.seed, 6) > fade) continue;
+      const x = Math.round(e.x + hash2(i, e.seed, 3) * e.w + Math.sin(dt * 2 + i) * 4), y = Math.round(e.y - ph * (e.h || 160) + hash2(i, e.seed, 4) * 10);
+      const c = ph < 0.2 ? EMB[4] : ph < 0.7 ? EMB[3] : EMB[2];
+      fxPx(q, x, y, c);
+      if (hash2(i, e.seed, 5) < 0.2 && ph < 0.5) fxPx(q, x, y - 1, EMB[2]);
+    }
+  },
+};
+// drawn before the fighters (fx.js drawFloor): marks on the floor, and the fire blown off a slash, which
+// flows behind the bodies the way the fire does in the user's reference picture
+const FX_FLOOR = new Set(['crack', 'sigil', 'flameArc']);
+Fx.kind = function (type, o) { return this.add(Object.assign({ type, floor: FX_FLOOR.has(type) }, o)); };
+
+// Fire as one coherent body (v0.5.6): a heat field, the classic way solid pixel fire is drawn. src(x, y)
+// gives the heat a source puts at each pixel of the box (x0, y0, W, H) (0 cold .. 1 white-hot). The heat
+// then rises a row at a time from the bottom: each pixel takes the heat below it (a step to one side or
+// the other, flickering 12 times a second, leaning with the wind), cooled a little; cooling faster or
+// slower column by column, it rises into licking tongues that narrow to points. What is drawn is the
+// heat in bands: white, gold, orange, red, and a dark red rim round the outside.
+// o: len (how far flames lick above their source, art pixels), wind (lean per row, -1 .. 1), seed, t.
+// The heat is worked out on a grid of 2x2 art-pixel cells (the flicker and the cooling already change in
+// steps of 2 and 4 pixels, so nothing is lost) and blended back up to every art pixel when drawn, so the
+// edges stay one pixel fine. A full-size field cost about 4 ms for each burning cut; this is a quarter.
+// heat, colour, opacity: the two outer bands are see-through, so the tips of the wisps fade, not stop
+const BLAZE = [[0.9, '#fff4cc', 1], [0.72, '#ffc050', 1], [0.52, '#ff8a2e', 1], [0.34, '#e0481c', 0.95], [0.2, '#9a2018', 0.78], [0.11, '#4a0c10', 0.5]];
+function skBlaze(q, x0, y0, W, H, src, o) {
+  const w = (W + 1) >> 1, h = (H + 1) >> 1, F = new Float32Array(w * h), tick = Math.floor(o.t * 12), len = Math.max(2, o.len), wind = o.wind || 0, seed = o.seed || 1;
+  // each column cools at its own rate, changing slowly, so the flames are of different heights: a broad
+  // rate per 8 art columns (c2) and a finer one per 4 that slides with the wind as it rises (cA). Both
+  // are worked out once per frame here rather than per cell.
+  // Wispy (v0.5.7, the user: "more wispy"): the flames are thin tendrils that curl and break away rather
+  // than broad tongues. Three things make that:
+  //  - the cooling changes every 4 art pixels across, with strong contrast: most columns die quickly,
+  //    a few cool slowly and stream up as long thin wisps;
+  //  - the heat blurs little from side to side as it rises, so the wisps stay thin;
+  //  - each wisp sways from side to side as it rises, the sway travelling up it (a curl), and cold
+  //    pinches ride up through the fire, so wisps break off and float away before they burn out.
+  // o.wisp (0 .. 1, default 1) sets how strongly.
+  const wisp = o.wisp == null ? 1 : o.wisp;
+  // o.minCool (default 0, no limit): the least any column cools, so streamers taper off instead of running to the
+  // box's top. A calm fire with little wind needs it (the camp, v0.24.1): nothing bends its streamers away.
+  const minCool = o.minCool || 0;
+  const inv = 2 / len, c2 = new Float32Array(w), sh = Math.round(Math.abs(wind) * H) + 2, kMin = (x0 - sh) >> 2, cA = new Float32Array(((x0 + W + sh) >> 2) - kMin + 2);
+  for (let i = 0; i < w; i++) c2[i] = 0.2 + hash2((x0 + 2 * i) >> 3, tick >> 2, seed + 11) * 0.45;
+  // the columns: about one in three is a streamer that cools slowly and runs on long and thin; the rest
+  // die fast into a lower body. Each column changes at its own moment (about 4 times a second, staggered),
+  // so the streamers never all jump at once.
+  for (let k = 0; k < cA.length; k++) {
+    const kk = k + kMin, tb = Math.floor(o.t * 4 + hash2(kk, 5, seed)), r = hash2(kk, tb, seed + 7);
+    cA[k] = (1 - wisp) * 0.9 * r + wisp * (r < 0.3 ? r * 0.8 - 0.12 : 1.1 + r * 1.2);
+  }
+  const lean = wind * (0.8 + 0.6 * wisp), fs = Math.imul(seed + tick, 0x27d4eb2d), side = 1 - 0.6 * wisp, mid = 2 + 2 * wisp, kn = 1 / (side * 2 + mid);
+  // the sway, sin(row phase + column phase), split so no sine is taken per cell
+  const curl = 1.5 * wisp, ph = o.t * 6 + seed, sC = new Float32Array(w), cC = new Float32Array(w);
+  for (let i = 0; i < w; i++) { sC[i] = Math.sin(i * 0.13) * curl; cC[i] = Math.cos(i * 0.13) * curl; }
+  for (let j = h - 1; j >= 0; j--) {
+    const top = j === h - 1, ay = y0 + 2 * j, wy = Math.round(wind * (H - 2 * j)), ny = Math.imul((ay + tick * 3) >> 1, 0x165667b1), pj = j * 0.3 + ph, sj = Math.sin(pj), cj = Math.cos(pj);
+    for (let i = 0; i < w; i++) {
+      const ax = x0 + 2 * i;
+      let v = src(ax + 1, ay + 1);
+      if (!top) {
+        // the heat from below, a step to one side or the other: it flickers, sways, and leans with the wind
+        let n = Math.imul(Math.imul(ax >> 1, 0x9e3779b1) ^ ny ^ fs, 0x85ebca6b); n ^= n >>> 13; n = Math.imul(n, 0xc2b2ae35); n ^= n >>> 16;
+        const r = (n >>> 0) / 4294967296, sway = sj * cC[i] + cj * sC[i];
+        const sx = clamp(i + Math.round((r - 0.5) * 1.5 + lean + sway), 1, w - 2), b = (j + 1) * w + sx;
+        const below = (F[b - 1] * side + F[b] * mid + F[b + 1] * side) * kn;
+        if (below > 0) v = Math.max(v, below - inv * Math.max(minCool, c2[i] + cA[((ax + wy) >> 2) - kMin]));
+      }
+      F[j * w + i] = v;
+    }
+  }
+  // cold gaps rising through the fire, cut only from what is drawn (the heat above still carries on), so a
+  // wisp above a gap breaks off and floats free. Faint heat (the tendrils) is cut through; the hot body is
+  // only dimmed, so the base of the fire stays whole.
+  if (wisp) {
+    const gs = Math.imul(seed, 0x2c1b3c6d);
+    for (let j = 0; j < h; j++) {
+      const gy = Math.imul(((j + tick * 2) >> 1) * 0x27d4eb2d ^ gs, 1);
+      for (let i = 0; i < w; i++) {
+        const k = j * w + i, f = F[k];
+        if (f <= 0 || f > 0.8) continue;
+        let g = Math.imul(Math.imul((i + (j >> 2)) >> 1, 0x9e3779b1) ^ gy, 0x85ebca6b); g ^= g >>> 15;
+        if ((g & 7) === 0) F[k] = f * (1 - 0.55 * wisp * (1 - f / 0.8));
+      }
+    }
+  }
+  // drawn as one image: each art pixel blends the four cells round it and takes the colour band its
+  // heat falls in; the pixels go into a scratch canvas and down in a single call
+  const S = skBlaze.scratch || (skBlaze.scratch = { cv: document.createElement('canvas'), w: 0, h: 0 });
+  if (S.w < W || S.h < H) { S.w = Math.max(S.w, W); S.h = Math.max(S.h, H); S.cv.width = S.w; S.cv.height = S.h; S.cx = S.cv.getContext('2d'); }
+  const img = S.cx.createImageData(W, H), px = new Uint32Array(img.data.buffer), lo = BLAZE_RGBA[BLAZE_RGBA.length - 1][0];
+  for (let y = 0; y < H; y++) {
+    const fy = Math.max(0, (y - 0.5) * 0.5), j0 = Math.min(h - 1, fy | 0), j1 = Math.min(h - 1, j0 + 1), ty = fy - j0;
+    for (let x = 0; x < W; x++) {
+      const fx = Math.max(0, (x - 0.5) * 0.5), i0 = Math.min(w - 1, fx | 0), i1 = Math.min(w - 1, i0 + 1), tx = fx - i0;
+      const a = F[j0 * w + i0], b = F[j0 * w + i1], c = F[j1 * w + i0], d = F[j1 * w + i1];
+      if (a < lo && b < lo && c < lo && d < lo) continue;
+      const v = (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty;
+      if (v < lo) continue;
+      for (const [lim, col] of BLAZE_RGBA) if (v >= lim) { px[y * W + x] = col; break; }
+    }
+  }
+  S.cx.putImageData(img, 0, 0);
+  q.drawImage(S.cv, 0, 0, W, H, x0, y0, W, H);
+}
+// the BLAZE colours as packed pixels (little-endian: alpha, blue, green, red from the top byte down)
+const BLAZE_RGBA = BLAZE.map(([lim, col, op]) => { const n = parseInt(col.slice(1), 16); return [lim, ((Math.round(op * 255) << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0]; });
+// a needle of light: a long thin diamond along angle a through (x, y)
+function skNeedle(q, x, y, a, l, h, col) {
+  const c = Math.cos(a), s = Math.sin(a), R = Math.ceil(l) + 1;
+  q.fillStyle = col;
+  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+    const along = i * c + j * s, across = -i * s + j * c;
+    if (Math.abs(along) / l + Math.abs(across) / h <= 1) q.fillRect(Math.round(x) + i, Math.round(y) + j, 1, 1);
+  }
+}
+function skLine(q, x0, y0, x1, y1, col) {
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+  for (let i = 0; i <= n; i++) fxPx(q, Math.round(lerp(x0, x1, n ? i / n : 0)), Math.round(lerp(y0, y1, n ? i / n : 0)), col);
+}
+// one seam of a crack, with a fork or two; the heat runs out along it and cools behind
+function skBranch(q, e, x, y, a, L, i, dt, u, depth) {
+  let px = x, py = y, d = 0;
+  for (let sg = 0; d < L; sg++) {
+    a += (hash2(i * 13 + sg, e.seed + depth * 7, 3) - 0.5) * 0.6;
+    const len = Math.min(5, L - d), nx = px + Math.cos(a) * len, ny = py + Math.sin(a) * len * 0.4;
+    const n = Math.max(1, Math.round(Math.max(Math.abs(nx - px), Math.abs(ny - py))));
+    for (let k = 0; k < n; k++) {
+      const xx = Math.round(lerp(px, nx, k / n)), yy = Math.round(lerp(py, ny, k / n)), age = dt - (d + k / n * len) / 260;
+      if (age < 0) continue;
+      // (v0.8.6: the seams cool in steps and are gone in about a second; they used to turn black, with a
+      // black line under them, and lie there like a scribble into the next turn)
+      if (u > 0.5 && bayer(xx, yy) < (u - 0.5) / 0.5) continue;
+      const C = e.cols || EMB;          // (e.cols: a crack in other colours, like the mage's storm)
+      const c = age < 0.07 ? C[5] : age < 0.2 ? C[4] : age < 0.38 ? C[3] : age < 0.58 ? C[2] : age < 0.8 ? C[1] : e.cols ? C[0] : '#3c2228';
+      if (age < 0.38) fxPx(q, xx, yy + 1, C[1]);
+      fxPx(q, xx, yy, c);
+    }
+    if (depth === 0 && (sg === 1 || sg === 3) && hash2(i, sg, e.seed + 9) < 0.45) skBranch(q, e, nx, ny, a + (hash2(i, sg, e.seed) < 0.5 ? -0.7 : 0.7), (L - d) * 0.5, i * 7 + sg, dt, u, 1);
+    px = nx; py = ny; d += len;
+  }
+}
+
+// ---------------------------------------------------------------- when they go off
+
+// ---------------------------------------------------------------- key prompts (v0.15.3)
+// The keys of a spell or an ultimate, drawn in the UI by the one pressing them (the user: "buttons near him,
+// i don't want the row", and "i want each abilities qte to feel unique"). P: the blows that take a key, in
+// order. A move's qte = { groups, style, lead } says how they come:
+//   groups  which keys come up together ([[0, 1], [2]]: the first two at once, then the third); by default
+//           one at a time. A group comes up once the group before it is done (pressed or missed) and a
+//           moment after (QTE_STEP), its keys popping in one after another (POP for its style); it clears
+//           just before the next group comes. The key due next has a frame closing on it.
+//   style   how a group looks: 'row' (side by side), 'ripple' (welling up, staggered up and down), 'flick'
+//           (both at once), 'burst' (side by side, fast), 'arc' (round the caster), 'stamp' (one big key).
+//   lead    how long before its key's moment a group can come up (0.55 s).
+// Every key waiting has its own frame, closing at the same rate from lead before its moment, so its size
+// always says how long is left (v0.15.5-6). (v0.15.7) No key waits beside the ones being pressed: once a
+// set is done the next comes up about a second later, alone (the user: "the next one should appear a
+// second or so later so the player can prepare ... instead of like queuing up next to it"). The moves
+// are timed for it: a set's first key is due at least QTE_REST + lead after the last key of the set before.
+// at: the point over the caster's head, in UI pixels. blind: letters hidden until pressed. pips: how many
+// keys are left, as pips under the keys.
+const QTE_STEP = 0.1, QTE_REST = 1.0, QTE_POP = { row: 0.08, ripple: 0.12, flick: 0, burst: 0.06, arc: 0.07, stamp: 0 };
+const qteDone = q => (q.pressT !== null ? q.pressT : q.grade && q.at !== null ? q.at : null);   // (pressed, or missed)
+const qteWord = g => (g === 'clean' ? 'CLEAN' : g === 'good' ? 'GOOD' : g === 'wrong' ? 'WRONG' : 'MISS');
+function qteDraw(t, a, P, o) {
+  const Q = a.move.qte || {}, style = Q.style || 'row', groups = Q.groups || P.map((_, i) => [i]), lead = Q.lead || 0.6;
+  const S = style === 'stamp' ? 19 : 15, POP = QTE_POP[style] === undefined ? 0.08 : QTE_POP[style];
+  const cur = a.done ? null : P.find(q => qteDone(q) === null);
+  let prevDone = a.t0, word = null, right = -1e9;
+  for (let gi = 0; gi < groups.length; gi++) {
+    const B = groups[gi].map(i => P[i]).filter(Boolean), n = B.length;
+    if (!n) continue;
+    if (prevDone === null) break;                                        // (the set before is still up)
+    const show = Math.max(gi ? prevDone + QTE_STEP : a.t0, B[0].L - lead - POP * (n - 1)), deck = false, ox = 0;
+    if (t < show) break;
+    const ds = B.map(qteDone), gDone = ds.every(d => d !== null) ? Math.max(...ds) : null, last = gi === groups.length - 1;
+    // (a set done stays up a moment to show how it went, rising and flickering out, well before the next)
+    const hideAt = gDone === null ? Infinity : gDone + 0.3;
+    if (gDone === null && a.done) break;
+    prevDone = gDone;
+    // where each key of the group stands
+    const pos = j => style === 'arc' ? (() => { const an = Math.PI * (1.08 + 0.84 * (n > 1 ? j / (n - 1) : 0.5)); return { x: o.at.x + ox + Math.cos(an) * 34, y: o.at.y + 20 + Math.sin(an) * 26 }; })()
+      : style === 'ripple' ? { x: o.at.x + ox + (j - (n - 1) / 2) * (S + 3), y: o.at.y + (j % 2 ? 5 : -3) }
+      : { x: o.at.x + ox + (j - (n - 1) / 2) * (S + 5), y: o.at.y };
+    const keysOver = [];                                                 // (the keys, drawn over all the frames)
+    B.forEach((b, j) => {
+      const appear = show + j * POP, p = pos(j), graded = b.grade && b.at !== null, ok = b.grade === 'clean' || b.grade === 'good';
+      if (t >= appear) right = Math.max(right, p.x + (deck ? 8 : 0));
+      if (graded && t - b.at < 0.3 && (!word || b.at > word.b.at)) word = { b, ok, y: p.y };
+      if (t < appear || t >= hideAt) return;
+      if (graded && gDone !== null && Math.floor((t - gDone) * 30) % 2 && t - gDone > 0.18) return;          // (goes out in a flicker)
+      const x = Math.round(p.x), y = Math.round(p.y - (graded && gDone !== null ? (t - gDone) * 20 : 0)), now = b === cur;
+      // it pops in: a pixel high for the first moment
+      const pop = t - appear < 0.05 ? -2 : 0;
+      const face = graded ? (b.grade === 'clean' ? '#ffd27a' : b.grade === 'good' ? HY.cream : '#4a4652') : b.pressT !== null || now ? '#f4ecdc' : deck ? '#7c7688' : '#a8a2b4';
+      keysOver.push(() => {
+      uiBox(x - S / 2 - 1, y - S / 2 - 1 + pop, S + 2, S + 2, '#0a0607');
+      uiBox(x - S / 2, y - S / 2 + pop, S, S, face);
+      uiBox(x - S / 2, y + S / 2 - 2 + pop, S, 2, graded ? (ok ? HY.hot[2] : '#2a2632') : now ? HY.hot[3] : '#5a5266');
+      if (style === 'stamp') uiBox(x - S / 2 + 2, y - S / 2 + 1 + pop, S - 4, 1, '#ffffff');
+      const letter = graded ? (b.key && SPELL_KEYS.includes(b.key) ? b.key : '·') : o.blind && b.pressT === null ? '' : b.input;
+      if (letter) uiText(SPELL_KEYS.includes(letter) && typeof keyLabel === 'function' ? keyLabel(letter) : letter.toUpperCase(), x, y + 4 + pop, { font: 'M', n: 1, color: graded && !ok ? '#2a2632' : '#1a1018', align: 'center' });
+      if (graded && !ok) for (let k = 1; k < S - 1; k++) { uiBox(x - S / 2 + k, y - S / 2 + k, 1, 1, '#c02a30'); uiBox(x + S / 2 - 1 - k, y - S / 2 + k, 1, 1, '#c02a30'); }
+      });
+      if (!graded && b.pressT === null) {
+        // every key waiting has its own frame closing on it as its moment comes, all at the same rate, so
+        // their sizes say how long each has left (v0.15.6, the user: "both keys should show the square for
+        // timing but just have a different amount of time to get to the perfect position"). The key due
+        // next is bright, white in the last moment; the others softer, and dimmer still on deck. Smaller
+        // in a group, so it keeps off the keys beside it.
+        const k = clamp((b.L - t) / lead, 0, 1), f = Math.round(S + 6 + (style === 'arc' ? 8 : n > 1 ? 12 : 30) * k);
+        const c = deck ? '#8a6a3c' : !now ? '#b08848' : b.L - t < 0.07 ? '#ffffff' : '#ffd27a';
+        uiBox(x - f / 2, y - f / 2, f, 1, c); uiBox(x - f / 2, y + f / 2, f + 1, 1, c);
+        uiBox(x - f / 2, y - f / 2, 1, f, c); uiBox(x + f / 2, y - f / 2, 1, f, c);
+      }
+    });
+    keysOver.forEach(d => d());
+    if (o.pips && t < hideAt && cur && B.includes(cur)) {
+      const m = P.length, i0 = P.indexOf(cur), py = Math.round(o.at.y + S / 2 + (style === 'arc' ? 26 : 5));
+      for (let j = 0; j < m; j++) uiBox(Math.round(o.at.x - m * 3 + j * 6 + 1), py, 4, 2, j < i0 ? HY.hot[2] : j === i0 ? '#ffffff' : '#4a4048');
+    }
+  }
+  if (word) word.x = right;
+  // how the last key was judged, out to the side, clear of the closing frame
+  if (word) uiText(qteWord(word.b.grade), Math.round(word.x + 30), Math.round(word.y + 3), { color: word.b.grade === 'clean' ? '#ffe08c' : word.ok ? HY.cream : '#9a98ae', edge: 'line' });
+}
+
+// the cutscene's colours for the later party members' ultimates (v0.26.0)
+const ULT_OWN = {
+  duelist: { line: '#6a3ac8', rim: '#8a50f0', deep: '#1c0a34', band: '#0a0614', name: '#f0e4ff', tag: '#b890ff', floor: '#2a1450' },
+  archer: { line: '#3a8a24', rim: '#5ab038', deep: '#0e2408', band: '#060c06', name: '#f0ffd8', tag: '#9ae06a', floor: '#163a10' },
+  healer: { line: '#b8801c', rim: '#e0a030', deep: '#2a1a06', band: '#0c0804', name: '#fff4c8', tag: '#ffc860', floor: '#4a3008' },
+};
+
+const HeroFx = {
+  ult: null,          // the ultimate being played: { a, t0 }
+  flashes: [],        // whole-screen flashes: { t0, life, col, a }
+
+  clear() { this.ult = null; this.flashes = []; this.heatSeen = {}; },
+  heatSeen: {},
+
+  // Each frame while a hero acts (View.update): the effects timed from the move's start.
+  act(V, a, t, due, dir, strike) {
+    const m = a.move, hv = V.of(a.actor), floorY = a.actor.y;
+    // (v0.26.0) the later party members have their own effects (js/partyfx.js): none of his fire
+    const own = typeof PartyFx !== 'undefined' && PartyFx.of(a.actor);
+    if (own) PartyFx.act(V, a, t, due, dir, strike);
+    // any charge: flames gather at his feet and a ring closes in round him while the key is held
+    a.blows.forEach((b, i) => {
+      if (own || b.input !== 'hold' || a.done && i >= a.bi) return;
+      const T = b.L + b.def.wind;
+      if (due('h-gather' + i, T)) {
+        // (where he is by now: up at the enemy for a blow, not back where he started; the user, v0.15.0)
+        const at = strike || { x: hv.x, y: floorY };
+        Fx.kind('tongues', { x: at.x, y: at.y + 1, w: 12, n: 6, h: 12, life: -b.def.wind + 0.1, t0: T, spread: 0.5, follow: hv });
+        Fx.ring({ x: at.x, y: at.y, t0: T + 0.2, r0: 34, r1: 6, life: -b.def.wind - 0.2, tones: [EMB[4], EMB[3], EMB[1]] });
+      }
+    });
+    // (v0.15.0) every cut of his burns: a sheet of fire laid along the arc the blade really sweeps, lit
+    // as the blade passes, thickest and tallest where the sword is, and blown back (flameArc, the slash
+    // fire the user approved). Heavier blows burn taller. The ultimate's cuts burn as they land instead.
+    if (!own && !V.artOf(a.actor).caster && !m.ranged) a.blows.forEach((b, i) => {
+      const d = b.def;
+      if (d.ult || !d.slash || !due('fire' + i, b.L - 0.05)) return;
+      const path = V.bladePath(a, d);
+      if (!path) return;
+      const wt = d.wt || 5;
+      const k0 = d.keys.find(k => k[0] < 0), k1 = d.keys.find(k => k[0] > 0);
+      // (from the wind-up key to the landing, then on to the follow-through key; the swing proper begins
+      // SWING before the landing)
+      Fx.kind('flamePath', { pts: path.pts, dir: path.dir, k: path.k, t1: 0.05, t2: k1 ? Math.max(0.06, k1[0]) : 0.08, h: (12 + wt * 1.0) * (1 + 0.05 * a.actor.heat), t0: b.L - 0.05, life: 0.5 + wt * 0.03, seed: 31 + i * 7 });   // (taller with his Heat, v0.16.1)
+    });
+    if (m.ult) {
+      if (!this.ult || this.ult.a !== a) this.ult = { a, t0: a.t0, hits: 0, dmg: 0, said: [], mage: !!V.artOf(a.actor).caster, own };
+      // (a caster's ultimate shares the cutscene, bars and keys; its effects are her own: MageFx)
+      if (this.ult.mage || own) return;
+      const fall = a.blows.find(b => b.def.ult === 'fall');
+      // the call: the blade raised and caught alight, fire up out of the floor round him, embers rising everywhere
+      if (due('u-call', a.t0 + 0.14)) {
+        const T = a.t0 + 0.14, b = V.bladeAt(hv);
+        Sfx.play('ignite', T - t);
+        Fx.kind('tongues', { x: a.actor.x, y: floorY + 1, w: 16, n: 9, h: 16, life: 1.0, t0: T, spread: 0.4 });
+        Fx.kind('flare', { x: b.x, y: b.y - 14, r: 18, ang: 90, life: 0.26, t0: T + 0.02 });
+        Fx.kind('embers', { x: -LPAD, y: floorY + 10, w: AW + LPAD * 2, h: 200, n: 70, life: (fall ? fall.L - T : 2) + 1.4, t0: T });
+        V.lights.push({ follow: hv, r: 60, col: [255, 120, 60], a: 0.25, t0: T, life: 0.95, grow: true });
+      }
+      // the charge peaks: fire up out of the floor round him, a ring thrown out, the blade flares
+      if (due('u-full', a.t0 + 1.06)) {
+        const T = a.t0 + 1.06, b = V.bladeAt(hv), H = this.heat(a);
+        Sfx.play('flare', T - t);
+        Fx.kind('pillar', { x: a.actor.x, y: floorY, h: 40 + 70 * H, w: H > 0.5 ? 6 : 3, life: 0.3 + 0.2 * H, t0: T });
+        Fx.kind('flare', { x: b.x, y: b.y - 14, r: 12 + 18 * H, ang: 90, life: 0.3, t0: T });
+        Fx.ring({ x: a.actor.x, y: floorY, t0: T, r0: 6, r1: 22 + 28 * H, life: 0.5, tones: H > 0.5 ? [EMB[5], EMB[3], EMB[1]] : [EMB[3], EMB[2], EMB[1]] });
+        if (H < 0.5) Fx.sparks({ x: b.x, y: b.y - 10, dx: 0, dy: -1, n: 5, speed: 40, t0: T, tones: ['#b8b0b8', '#7c7480', '#4a4450'] });
+        V.lights.push({ follow: hv, r: 40 + 40 * H, col: [255, 200, 140], a: 0.2 + 0.3 * H, t0: T, life: 0.25 });
+        V.shake = { t0: T, amp: 1 + H };
+      }
+      if (fall && due('u-sigil', fall.L + fall.def.wind)) Fx.kind('sigil', { x: a.target.x, y: a.target.y + 1, r: 26, life: -fall.def.wind + 0.05, t0: fall.L + fall.def.wind });
+    }
+  },
+
+  // The charge, drawn with the effects (View.drawFx): embers drawn in onto the blade from all round
+  // him, faster as it builds, and the blade heating along its length.
+  drawCharge(q, t, V) {
+    const U = this.ult;
+    if (!U || U.a.done || U.own) return;
+    const k = (t - U.t0 - 0.14) / 0.92;
+    if (k < 0 || k > 1.05) return;
+    const v = V.of(U.a.actor);
+    if (!v.p || !v.art.edge) return;
+    const [e0, e1] = v.art.edge(v.p), H = this.heat(U.a), K = clamp(k, 0, 1) * (0.35 + 0.65 * H);
+    for (let i = 0, N = Math.round(14 + 26 * H); i < N; i++) {
+      const ph = (t * (1.2 + K * 2) + hash2(i, 3, 9)) % 1, r = (1 - ph) * (30 + hash2(i, 4, 9) * 26), a0 = hash2(i, 6, 9) * TAU + ph * 3;
+      const s = hash2(i, 7, 9), px = v.x + lerp(e0.x, e1.x, s), py = v.y + v.lift + lerp(e0.y, e1.y, s), big = K > 0.5 && ph < 0.6 && i % 3 === 0;
+      q.fillStyle = ph > 0.75 ? EMB[5] : ph > 0.4 ? EMB[4] : EMB[3];
+      q.fillRect(Math.round(px + Math.cos(a0) * r), Math.round(py + Math.sin(a0) * r * 0.7), big ? 2 : 1, big ? 2 : 1);
+    }
+    const n = Math.round(K * 12);
+    for (let i = 0; i < n; i++) {
+      const s = 0.12 + i / 12 * 0.86;
+      q.fillStyle = i > n - 3 ? EMB[5] : EMB[4];
+      q.fillRect(Math.round(v.x + lerp(e0.x, e1.x, s)), Math.round(v.y + v.lift + lerp(e0.y, e1.y, s)), 1, 1);
+    }
+  },
+
+  // (v0.16.1) His Heat, on the blade: fire along it as one body (skBlaze), from the hilt outward, more of
+  // the blade alight and the flames taller the more Heat he has. A point gained flares on the blade; a blow
+  // that knocks Heat off puts out a puff of grey; a move that spends it all throws the fire down round him.
+  // The Heat to show (v0.16.4: never spent, so simply his Heat).
+  heatOf(V, u) { return u.heat; },
+  drawHeat(q, t, V) {
+    for (const u of V.F.units) {
+      if (!u.heatMax) continue;
+      const n = this.heatOf(V, u), v = V.of(u), s = this.heatSeen[u.id] || (this.heatSeen[u.id] = { n, shown: n, t: t, spent: null });
+      if (n !== s.n && v) { this.heatChange(V, u, v, n - s.n, t); s.n = n; }
+      s.shown += (n - s.shown) * clamp((t - s.t) * 8, 0, 1); s.t = t;
+      const k = s.shown / u.heatMax;
+      if (u.down || k < 0.04 || !v || !v.p || !v.art.edge) continue;
+      const [e0, e1] = v.art.edge(v.p), ox = v.x, oy = v.y + v.lift;
+      const ax = ox + e0.x, ay = oy + e0.y, bx = ox + e1.x, by = oy + e1.y, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
+      const len = 3 + 10 * k, reach = 0.3 + 0.7 * k, r = 1.6 + 1.2 * k;
+      const x0 = Math.floor(Math.min(ax, bx) - 8), x1 = Math.ceil(Math.max(ax, bx) + 8), y0 = Math.floor(Math.min(ay, by) - len * 2 - 6), y1 = Math.ceil(Math.max(ay, by) + 4);
+      skBlaze(q, x0, y0, x1 - x0, y1 - y0, (x, y) => {
+        const p = clamp(((x - ax) * dx + (y - ay) * dy) / L2, 0, 1);
+        if (p < 0.12 || p > reach) return 0;
+        const d = Math.hypot(x - (ax + dx * p), y - (ay + dy * p));
+        return d < r ? (1 - d / r) * (0.6 + 0.5 * k) * Math.min(1, (reach - p) * 8) : 0;
+      }, { len, seed: 40 + u.id, t, wisp: 0.8 });
+    }
+  },
+  heatChange(V, u, v, n, t) {
+    const b = V.bladeAt(v);
+    if (n > 0) Fx.kind('flare', { x: b.x, y: b.y - 6, r: 8 + u.heat, ang: 90, life: 0.14, t0: t });
+    else Fx.sparks({ x: b.x, y: b.y - 6, dx: 0, dy: -1, n: 4, speed: 40, t0: t, tones: ['#b8b0b8', '#7c7480', '#4a4450'] });
+  },
+
+  // (v0.15.4) How hot Last Ember burns, from its two charge keys: 1 both clean (a key not judged yet
+  // counts as clean, so the charge looks full until a key is missed), 0.6 a good key, 0 missed. Everything
+  // after the charge burns by it: with both keys missed the cuts still catch fire, but thin and short.
+  heat(a) {
+    const ch = a.blows.filter(q => q.def.beat && q.def.ult === 'charge');
+    if (!ch.length) return 1;
+    return ch.reduce((n, q) => n + (!q.grade || q.grade === 'clean' ? 1 : q.grade === 'good' ? 0.6 : 0), 0) / ch.length;
+  },
+
+  // (v0.15.3) A charge key of his ultimate is answered: in time, the blade flares and fire lifts round his
+  // feet, bigger for a clean key; missed, a dull grey puff. It counts in the tally like a cut.
+  chargeKey(V, e) {
+    const a = e.act, g = e.grade, hit = g === 'clean' || g === 'good', hv = V.of(a.actor), T = e.t, U = this.ult;
+    if (U && U.a === a) { U.said.push({ t: T, g }); if (hit) U.hits++; }
+    if (typeof PartyFx !== 'undefined' && PartyFx.of(a.actor)) { PartyFx.beat(V, e); return; }
+    const b = V.bladeAt(hv);
+    if (hit) {
+      Sfx.play(g === 'clean' ? 'hitClean' : 'hitGood');
+      Fx.kind('flare', { x: b.x, y: b.y - 10, r: g === 'clean' ? 22 : 15, ang: 90, life: 0.22, t0: T });
+      Fx.kind('tongues', { x: a.actor.x, y: a.actor.y + 1, w: 12, n: g === 'clean' ? 7 : 4, h: g === 'clean' ? 16 : 10, life: 0.45, t0: T, spread: 0.3, follow: hv });
+      Fx.ring({ x: a.actor.x, y: a.actor.y, t0: T, r0: 4, r1: g === 'clean' ? 36 : 24, life: 0.3, tones: [EMB[5], EMB[4], EMB[2]] });
+      V.lights.push({ follow: hv, r: g === 'clean' ? 60 : 40, col: [255, 170, 100], a: g === 'clean' ? 0.4 : 0.25, t0: T, life: 0.2 });
+    } else {
+      Sfx.play('hitMiss');
+      Fx.sparks({ x: b.x, y: b.y - 8, dx: 0, dy: -1, n: 3, speed: 50, t0: T, tones: ['#b8b0b8', '#7c7480', '#4a4450'] });
+    }
+  },
+
+  // A hero's blow has landed (View.heroLands, after its own effects).
+  land(V, e) {
+    const a = e.act, d = e.blow.def, g = e.grade, hit = g === 'clean' || g === 'good', dir = V.dirOf(a.actor), c = V.contactAt(a), T = e.t;
+    const fy = a.target.y;
+    if (typeof PartyFx !== 'undefined' && PartyFx.of(a.actor)) {
+      // (theirs: js/partyfx.js; an ultimate's blows still count in the cutscene's tally)
+      const U = this.ult;
+      if (a.move.ult && U && U.a === a) { U.dmg += e.dmg + (e.splash || []).reduce((n, s) => n + s.dmg, 0); if (e.blow.input !== 'auto') { if (hit) U.hits++; U.said.push({ t: T, g }); } }
+      PartyFx.land(V, e);
+      return;
+    }
+    if (a.id === 'risingEmber') {
+      if (e.blow.i === 0 && hit) {
+        Fx.kind('pillar', { x: a.target.x - dir * 4, y: fy, h: 62, w: 3, life: 0.36, t0: T });
+        Fx.kind('flare', { x: c.x, y: c.y - 6, r: 14, ang: 70, life: 0.2, t0: T });
+      }
+      if (d.burst) {
+        Fx.kind('crack', { x: a.target.x - dir * 20, y: fy, r: hit ? 48 : 22, n: hit ? 6 : 4, life: 1.1, t0: T });
+        if (hit) {
+          Fx.kind('tongues', { x: a.target.x - dir * 20, y: fy + 1, w: 14, n: 7, h: 18, life: 0.8, t0: T, spread: 0.3 });
+          Fx.kind('shards', { x: a.target.x - dir * 20, y: fy - 2, n: 14, life: 0.6, t0: T });
+          Sfx.play('crack');
+        }
+      }
+    }
+    if (a.id === 'heartfire' && d.pierce) {
+      // (v0.16.2) along his blade as it thrusts, not at a fixed height on the enemy (the user: "the ability
+      // isnt lined up with where he attacks"): the line runs from the blade's root out past its point and on
+      // through them, the flare at the point. The Heat it took burns in the thrust: the line runs further,
+      // the flare is bigger, and fire streams along the path the blade drove through.
+      const hp = Math.floor(a.actor.heat / 2), path = V.bladePath(a, d), P = path && path.pts[14], hk = 1 + 0.18 * hp;
+      const root = P ? { x: P[0], y: P[1] } : { x: a.target.x - dir * 30, y: c.y + 2 }, tip = P ? { x: P[2], y: P[3] } : { x: a.target.x + dir * 20, y: c.y + 2 };
+      const y = Math.round((root.y + tip.y) / 2);
+      Fx.kind('pierce', { x0: root.x, x1: tip.x + dir * (40 + 10 * hp), y, life: (hit ? 0.42 : 0.25) * (1 + 0.1 * hp), t0: T - 0.01 });
+      if (hit) Fx.kind('flare', { x: tip.x, y, r: 26 * hk, ang: 0, life: 0.24, t0: T });
+      // (a jet along the blade's line, from its root out through them: not the swept path, which runs back
+      // to where the blade was drawn and left the fire trailing behind him)
+      if (hit && hp && P) {
+        const ex = tip.x + dir * (30 + 8 * hp), pts = [];
+        for (let i = 0; i <= 20; i++) { const s = i / 20, x = lerp(root.x, ex, s), yy = lerp(root.y, tip.y, s); pts.push([x, yy - 3, x, yy + 3]); }
+        Fx.kind('flamePath', { pts, dir, k: 0.7, t1: 0.04, t2: 0.1, h: 8 + 4 * hp, t0: T - 0.03, life: 0.4 + 0.07 * hp, seed: 57 });
+      }
+    }
+    if (a.id === KITS[a.actor.kind].basic && g === 'clean' && d.wt >= 7) Fx.kind('flare', { x: c.x, y: c.y, r: 16, ang: -35, life: 0.18, t0: T });
+    if (d.wheel) this.wheel(V, e, hit, dir);
+    if (!a.move.ult) return;
+
+    // ---- the ultimate: every cut lands; a press in time makes it hit harder and look it
+    const U = this.ult;
+    // (a blow that lands by itself adds its damage, never a press to the tally)
+    if (U && U.a === a) { U.dmg += e.dmg + (e.splash || []).reduce((n, s) => n + s.dmg, 0); if (e.blow.input !== 'auto') { if (hit) U.hits++; U.said.push({ t: T, g }); } }
+    if (U && U.mage) return;
+    // (v0.15.4) everything after the charge burns as hot as the charge keys made it (heat: 1 .. 0)
+    const H = this.heat(a), w = 0.3 + 0.7 * H, tonesU = H > 0.5 ? [EMB[5], EMB[4], EMB[2]] : [EMB[4], EMB[3], EMB[1]];
+    if (d.ult === 'cut') {
+      const s = d.slash, ang = s ? (s.a1 > s.a0 ? 40 : -40) + (e.blow.i % 2 ? 18 : -10) : 30;
+      if (hit) {
+        // a cut in time: a crescent of fire, a flare, and the cut left hanging in the air through the
+        // target until the fifth blow sets it off
+        const fall = a.blows.find(b => b.def.ult === 'fall');
+        const sc = Fx.kind('scar', { x: c.x + (hash2(e.blow.i, 3, 7) - 0.5) * 10, y: c.y + (hash2(e.blow.i, 4, 7) - 0.5) * 12, ang, len: 15 + e.blow.i * 2, dir, t0: T, life: fall ? fall.L - T + 0.6 : 0.6 });
+        (this.scars = this.scars || []).push(sc);
+        if (s) {
+          const strike = V.strikeAt(a), sh = V.artOf(a.actor).shoulder(V.artOf(a.actor).poses[d.keys.find(k => k[0] === 0)[1]]);
+          const arc = Object.assign({ x: strike.x + dir * sh.x, y: strike.y + sh.y, dir, t0: T - 0.03 }, s, { r: s.r + 6, w: Math.max(3, Math.round((s.w + 3) * w)), life: 0.26, tones: tonesU });
+          Fx.slash(arc);
+          // a sheet of fire pours off the path of the blade as it passes, and is blown away (fuller when
+          // clean; thin and quickly gone after a fumbled charge)
+          Fx.kind('flameArc', { x: arc.x, y: arc.y, r: arc.r, w: arc.w, a0: arc.a0, a1: arc.a1, dir, ry: 0.92, sweep: 0.07, h: (g === 'clean' ? 50 : 32) * w, t0: arc.t0, life: (g === 'clean' ? 0.95 : 0.7) * (0.55 + 0.45 * H) });
+        }
+        Fx.kind('flare', { x: c.x, y: c.y, r: (g === 'clean' ? 18 : 12) * w, ang, life: 0.16, t0: T });
+        Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.5, n: Math.round((g === 'clean' ? 16 : 10) * w), speed: 170, t0: T, tones: [EMB[5], EMB[4], EMB[3]] });
+        V.lights.push({ x: c.x, y: c.y, r: 50, col: [255, 150, 80], a: 0.35 * w, t0: T, life: 0.16 });
+      } else {
+        // missed: the blade still goes through, but cold: a dull grey line and a few dull sparks
+        Fx.cut({ x: c.x, y: c.y, dir, t0: T, ang: ang, len: 12 });
+        Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.3, n: 3, speed: 60, t0: T, tones: ['#b8b0b8', '#7c7480', '#4a4450'] });
+      }
+    }
+    if (d.ult === 'fall') {
+      const x = a.target.x - dir * 10;
+      Fx.kind('crack', { x, y: fy, r: hit ? 40 + 44 * H : 26, n: hit ? 5 + Math.round(3 * H) : 4, life: 1.4, t0: T });
+      if (hit) {
+        // everything at once: the line through the screen, the hanging cuts set off, fire along the seams
+        Sfx.play('ultBoom');
+        Fx.kind('split', { x: a.target.x, y: c.y, ang: 8 * dir, life: 0.6, t0: T });
+        for (const sc of this.scars || []) if (sc.t0 >= a.t0) {
+          sc.det = T + 0.04;
+          Fx.kind('flare', { x: sc.x, y: sc.y, r: 20, ang: sc.ang * sc.dir, life: 0.22, t0: T + 0.04 });
+          Fx.sparks({ x: sc.x, y: sc.y, dx: dir, dy: -0.6, n: 8, speed: 150, t0: T + 0.04, tones: [EMB[5], EMB[4], EMB[3]] });
+        }
+        Fx.kind('flare', { x: a.target.x, y: c.y, r: 46 * w, ang: 90 - 8 * dir, life: 0.32, t0: T });
+        // fire where the blade went in, then catching along the seams as they open, out on both sides
+        // (after a fumbled charge: low flames that barely spread)
+        Fx.kind('tongues', { x, y: fy + 1, w: 12, n: Math.round(5 + 6 * H), h: 30 * w, life: 1.2 * (0.6 + 0.4 * H), t0: T + 0.03, spread: 0.25, ry: 3, rise: 18 * w });
+        for (const sd of [-1, 1]) Fx.kind('tongues', { x: x + sd * 38 * w, y: fy + 1 + sd * 3, w: 14, n: Math.round(2 + 3 * H), h: 19 * w, life: 0.85, t0: T + 0.12, spread: 0.4, ry: 3, rise: 12 * w });
+        Fx.kind('shards', { x, y: fy - 2, n: Math.round(28 * w), life: 0.8, t0: T, speed: 260, spread: 1.4 });
+        Fx.ring({ x, y: fy, t0: T, r0: 10, r1: 90 * w, life: 0.55, tones: [EMB[5], EMB[3], EMB[1]] });
+        Fx.ring({ x, y: fy, t0: T + 0.08, r0: 6, r1: 56 * w, life: 0.45, tones: [EMB[4], EMB[2], EMB[1]] });
+        this.flashes.push({ t0: T, life: 0.06, col: '#ffe2b8', a: 0.32 * w }, { t0: T + 0.06, life: 0.3, col: '#ff6a2a', a: 0.22 * w });
+        V.shake = { t0: T, amp: 3 + 4 * H };
+        V.lights.push({ x, y: fy - 20, r: 50 + 70 * H, col: [255, 140, 70], a: 0.45 * w, t0: T + 0.03, life: 0.6 });
+        if (V.warp) V.warp.hold = Math.max(V.warp.hold, 0.22);
+        const tv = V.of(a.target); if (tv.hit) tv.hit.amp = 8;
+      } else {
+        // missed: the hanging cuts gutter out, and only dust goes up
+        for (const sc of this.scars || []) if (sc.t0 >= a.t0) sc.life = Math.min(sc.life, T - sc.t0 + 0.12);
+        Fx.dust({ x, y: fy, dir, n: 8, t0: T }); Fx.dust({ x, y: fy, dir: -dir, n: 6, t0: T });
+        V.shake = { t0: T, amp: 2 };
+      }
+      this.scars = [];
+    }
+  },
+
+  // Cinder Wheel (v0.14.0): fire thrown out along the floor from where he cuts, reaching each enemy in
+  // turn (the nearest first). The sweep sends a low wave of flame through them; the rising cut throws a
+  // column of fire up under each. Missed: a little dust and smoke, no fire.
+  wheel(V, e, hit, dir) {
+    const a = e.act, d = e.blow.def, T = e.t, from = a.actor.x + dir * 16;
+    const all = [a.target].concat((e.splash || []).map(s => s.unit)).sort((p, q) => Math.abs(p.x - from) - Math.abs(q.x - from));
+    if (hit) {
+      Sfx.play(d.wheel === 1 ? 'ignite' : 'flare', 0.02);
+      // the run along the floor: a streak of fire from his blade out past the furthest
+      const far = all[all.length - 1];
+      Fx.kind('pierce', { x0: from, x1: far.x + dir * 24, y: lerp(a.actor.y, far.y, 0.5) - 2, life: 0.34, t0: T });
+    }
+    all.forEach((u, i) => {
+      const t0 = T + Math.abs(u.x - from) / 520, y = u.y + 1;
+      if (!hit) { Fx.dust({ x: u.x, y: u.y, dir, n: 3, t0 }); return; }
+      if (d.wheel === 1) {
+        Fx.kind('tongues', { x: u.x, y, w: 16, n: 7, h: e.grade === 'clean' ? 18 : 12, life: 0.7, t0, spread: 0.45, ry: 3, rise: 8 });
+        Fx.ring({ x: u.x, y: u.y, t0, r0: 6, r1: 26, life: 0.3, tones: [EMB[5], EMB[3], EMB[1]] });
+      } else {
+        Fx.kind('pillar', { x: u.x, y: u.y, h: e.grade === 'clean' ? 74 : 50, w: 4, life: 0.45, t0 });
+        Fx.kind('tongues', { x: u.x, y, w: 10, n: 5, h: 14, life: 0.6, t0: t0 + 0.04, spread: 0.3, ry: 3, rise: 12 });
+        Fx.sparks({ x: u.x, y: u.y - 10, dx: 0, dy: -1, n: e.grade === 'clean' ? 12 : 6, speed: 160, t0, tones: [EMB[5], EMB[4], EMB[3]] });
+      }
+      V.lights.push({ x: u.x, y: u.y - 14, r: 40, col: [255, 140, 70], a: e.grade === 'clean' ? 0.3 : 0.18, t0, life: 0.24 });
+    });
+    if (hit && d.wheel === 2) V.shake = { t0: T, amp: e.grade === 'clean' ? 4.5 : 3, dir, len: 0.28 };
+  },
+
+  // ---------------------------------------------------------------- the cutscene
+  // How far into the cutscene the screen is (0 none .. 1 all of it): the bars and the camera follow it.
+  cut(t) {
+    const U = this.ult;
+    if (!U) return 0;
+    const a = U.a, inn = smooth((t - U.t0) / 0.3);
+    if (!a.done) return inn;
+    const out = smooth((t - a.lastL - 0.55) / 0.5);
+    return inn * (1 - out);
+  },
+  // The camera (View.update adds it to the shake): pushed in on him while he charges, then on the two
+  // of them through the cuts, in closer as he leaps, and thrown back out by the fifth blow.
+  camera(t, V, base = { x: AW / 2, y: AH / 2, z: 1 }) {
+    const U = this.ult, w = this.cut(t);
+    if (!U || w <= 0) return null;
+    const a = U.a, hv = V.of(a.actor), tv = V.of(a.target), q = t - U.t0;
+    const fall = a.blows.find(b => b.def.ult === 'fall'), L = fall ? fall.L : a.t0 + 3;
+    // (hers: in on her and the book over her head, then out over the whole field and the sky above it)
+    const es = V.F.units.filter(u => u.side === 'enemy' && !u.down), ex = es.length ? es.reduce((n, u) => n + u.x, 0) / es.length : tv.x;
+    const onHim = U.mage ? { x: hv.x + 10, y: hv.y - 40, z: 1.9 } : { x: hv.x + 8, y: hv.y - 26, z: 1.95 };
+    // (an ultimate on one enemy frames the two of them, closer)
+    const onBoth = U.mage || a.move.ranged ? (a.move.all ? { x: (hv.x + ex) / 2 + 10, y: tv.y - 50, z: 1.2 } : { x: (hv.x + tv.x) / 2, y: tv.y - 36, z: 1.45 }) : { x: (V.strikeAt(a).x + tv.x) / 2, y: tv.y - 32, z: 1.65 };
+    let f = onHim;
+    // (across to the two of them as he dashes: his ultimate's dashAt, v0.15.7)
+    const m = smooth((q - (U.mage ? 1.25 : (a.move.dashAt || 1.3) - 0.05)) / 0.3);
+    if (m > 0) f = { x: lerp(onHim.x, onBoth.x, m), y: lerp(onHim.y, onBoth.y, m), z: lerp(onHim.z, onBoth.z, m) };
+    const up = smooth((t - L + 0.4) / 0.35), back = t > L ? easeOut((t - L) / 0.2) : 0;
+    let z = f.z + 0.2 * up * (1 - back) - 0.25 * back;
+    const y = f.y - 20 * up * (1 - back);
+    // (from wherever the fight's own camera stands: View.camera keeps the result on the stage)
+    return { z: lerp(base.z, Math.max(1, z), w), x: lerp(base.x, f.x, w), y: lerp(base.y, y, w) };
+  },
+  // How dark the stage is behind the fighters while the ultimate plays.
+  dark(t) {
+    const k = this.cut(t);
+    if (this.ult && this.ult.a.done && t > this.ult.a.lastL + 1.2) this.ult = null;
+    return 0.68 * k;
+  },
+  // Over the stage, under the fighters: the dark, deepest at the top, with a red glow along the floor.
+  drawBack(g, t) {
+    const k = this.dark(t);
+    if (k <= 0) return;
+    g.save();
+    for (let i = 0; i < 6; i++) {
+      g.globalAlpha = k * (1 - i * 0.08);
+      g.fillStyle = '#07030c';
+      g.fillRect(-LPAD, -LPAD + i * (AH + LPAD * 2) / 6, AW + LPAD * 2, (AH + LPAD * 2) / 6 + 1);
+    }
+    // (hers: a night sky, rose light along the floor)
+    g.globalAlpha = k * 0.5; g.fillStyle = this.ult && this.ult.own ? ULT_OWN[this.ult.own].floor : this.ult && this.ult.mage ? '#4a1a40' : '#5a1018'; g.fillRect(-LPAD, FIGHT_Y + 2, AW + LPAD * 2, 3);
+    g.globalAlpha = k * 0.3; g.fillRect(-LPAD, FIGHT_Y - 6, AW + LPAD * 2, 8);
+    g.restore();
+  },
+  // Over everything: the flashes.
+  drawFlash(g, t) {
+    this.flashes = this.flashes.filter(f => t < f.t0 + f.life);
+    for (const f of this.flashes) {
+      if (t < f.t0) continue;
+      g.save(); g.globalAlpha = f.a * (1 - (t - f.t0) / f.life); g.fillStyle = f.col;
+      g.fillRect(-LPAD, -LPAD, AW + LPAD * 2, AH + LPAD * 2); g.restore();
+    }
+  },
+  // Over the HUD, in the UI (crisp): the bars, the banner with its name, and the big prompts.
+  drawUI(t) {
+    const U = this.ult, w = this.cut(t);
+    if (!U || w <= 0) return;
+    // the bars: black, closing in from top and bottom, a crimson line on their inner edges
+    const H = Math.round(42 * w), line = U.own ? ULT_OWN[U.own].line : U.mage ? '#c8608e' : '#8a1a22';
+    uiBox(0, 0, AW, H, '#030206'); uiBox(0, H - 1, AW, 1, line);
+    uiBox(0, AH - H, AW, H, '#030206'); uiBox(0, AH - H, AW, 1, line);
+    this.drawBanner(t);
+    this.drawPrompts(t, H);
+  },
+  // the name: a dark band slides in across the stage, the name in gold, red lines above and below; it
+  // holds through the charge, then slides off the other way
+  drawBanner(t) {
+    const U = this.ult;
+    const q = t - U.t0 - 0.12, inn = 0.14, hold = 0.8, out = 0.14;
+    if (q < 0 || q > inn + hold + out) return;
+    const k = q < inn ? easeOut(q / inn) : q < inn + hold ? 1 : 1 + easeIn((q - inn - hold) / out);
+    const dx = Math.round((k - 1) * AW), y = 66, h = 26, name = U.a.move.name.toUpperCase();
+    const M = U.mage, O = U.own ? ULT_OWN[U.own] : null, rim = O ? O.rim : M ? '#d0507e' : '#b8202a', deep = O ? O.deep : M ? '#2a0a24' : '#2a0810', band = O ? O.band : M ? '#0e0614' : '#0c0610';
+    for (let j = 0; j < h; j++) uiBox(dx + j * 0.6 - 20, y + j, AW + 40, 1, j < 2 || j >= h - 2 ? rim : j === 2 || j === h - 3 ? deep : band);
+    uiBox(dx - 20, y + 5, AW + 40, 1, O ? O.deep : M ? '#3a1030' : '#3a1018');
+    uiText(name, AW / 2 + dx, y + 19, { font: 'M', n: 2, color: O ? O.name : M ? '#fff0b8' : '#ffd27a', edge: 'line', align: 'center', track: 2 });
+    uiText('ULTIMATE', AW / 2 + dx - 2, y - 3, { color: O ? O.tag : M ? '#f582ac' : '#ff9a6a', edge: 'line', align: 'center', track: 2 });
+    // (2026-12-05) with the name, the user's cut-in of the one casting it (cutin.WHO, js/portraits.js). It
+    // was a slide; the user: "just sliding in is a bit.. weird no? can it like flash across or do something
+    // cooler?" Now it is cut open like the sword cuts: a white-hot line shoots across, the strip splits open
+    // from it (one white frame, one ember frame), a glint runs across the eyes while it holds, then it snaps
+    // shut to a line that shoots off the other side. Low on the stage, just above the bottom bar: the key
+    // prompts come up by the hero's head.
+    const who = U.a.actor.kind, pic = 'cutin.' + who;
+    if (!PicArt.has(pic)) return;
+    const S = PicArt.size(pic), c = t - U.t0 - 0.1, cy = AH - 42 - S.h - 6, mid = cy + Math.floor(S.h / 2);
+    const SHOOT = 0.07, OPEN = 0.07, HOLD = 0.78, SHUT = 0.06, END = SHOOT + OPEN + HOLD + SHUT;
+    if (c < 0 || c > END + 0.08) return;
+    const hotC = O ? O.name : M ? '#ffd0e2' : '#fff2cc', hot2 = O ? O.tag : M ? '#f582ac' : HY.hot[1];
+    if (c < SHOOT) {
+      // the line shoots across from the left, its head white-hot
+      const x = Math.round(easeOut(c / SHOOT) * (AW + 40));
+      uiBox(0, mid - 1, x, 2, hot2); uiBox(Math.max(0, x - 60), mid - 1, 60, 2, hotC); uiBox(Math.max(0, x - 18), mid - 2, 18, 4, '#ffffff');
+      return;
+    }
+    if (c > END) {
+      // shut: the line shoots off to the right, leaving embers
+      const k = (c - END) / 0.08, x0 = Math.round(easeIn(k) * AW);
+      uiBox(x0, mid - 1, AW - x0, 2, hot2); uiBox(x0, mid - 1, 40, 2, '#ffffff');
+      for (let e = 0; e < 8; e++) uiPx(Math.round(hash2(e, 5, 9) * AW), mid - 3 - Math.round(k * 8 * hash2(e, 6, 9)), hot2);
+      return;
+    }
+    const q2 = c - SHOOT, open2 = q2 < OPEN ? easeOut(q2 / OPEN) : q2 > OPEN + HOLD ? 1 - easeIn((q2 - OPEN - HOLD) / SHUT) : 1;
+    const hh = Math.max(2, Math.round(S.h * open2)), top = mid - Math.floor(hh / 2), sy = Math.floor((S.h - hh) / 2);
+    uiBox(0, top - 2, AW, hh + 4, '#030206');
+    uiPic(pic, 0, top, { clip: [0, sy, S.w, hh] });
+    // the first frames of the opening burn white, then ember, over the picture
+    const g = UI.g;
+    if (q2 < OPEN * 0.5) { g.save(); g.globalAlpha = 0.85; uiBox(0, top, AW, hh, '#ffffff'); g.restore(); }
+    else if (q2 < OPEN * 1.3) { g.save(); g.globalAlpha = 0.35; uiBox(0, top, AW, hh, hot2); g.restore(); }
+    // a glint: a slanted band of light crosses once while it holds
+    const gq = (q2 - OPEN - 0.12) / 0.32;
+    if (gq > 0 && gq < 1) {
+      g.save(); g.globalAlpha = 0.22;
+      const gx = Math.round(-60 + gq * (AW + 120));
+      for (let r = 0; r < hh; r++) uiBox(gx + Math.round((hh - r) * 0.6), top + r, 14, 1, '#ffffff');
+      g.globalAlpha = 0.35;
+      for (let r = 0; r < hh; r++) uiBox(gx + 16 + Math.round((hh - r) * 0.6), top + r, 3, 1, '#ffffff');
+      g.restore();
+    }
+    // its edges: the move's colour, a white-hot line along them while it opens
+    const edge = q2 < OPEN * 1.3 ? hotC : rim;
+    uiBox(0, top - 1, AW, 1, edge); uiBox(0, top + hh, AW, 1, edge);
+  },
+  // the prompts (v0.5.9, the user: pressing "QWER buttons in a certain order that appears on screen"; v0.15.3:
+  // "buttons near him, i don't want the row"): the keys come up by the one pressing them (qteDraw), as the
+  // move's qte says. The bar keeps a short label of what is being pressed and the hits so far.
+  drawPrompts(t, H) {
+    const U = this.ult, a = U.a, y = AH - H + 12;
+    if (H < 30) return;
+    const P = a.blows.filter(b => b.input !== 'auto'), cur = !a.done ? a.blows[a.bi] : null;
+    const v = View.of(a.actor);
+    if (v && v.p) qteDraw(t, a, P, { at: View.toUI(v.x, v.y + (v.lift || 0) - (v.art.tall || 40) - 16) });
+    if (cur) {
+      const cuts = P.filter(q => !q.def.beat), label = cur.input === 'auto' ? (cur.def.ult === 'fall' ? 'THE KNOT' : 'RELEASE')
+        : U.mage ? `${cur.def.bind ? 'BIND' : (cur.def.el || '').toUpperCase()} ${P.indexOf(cur) + 1} / ${P.length}`
+        : cur.def.toll ? `TOLL ${P.indexOf(cur) + 1} / ${P.length}` : cur.def.beat ? 'CHARGE' : `${U.a.move.ultWord || 'CUT'} ${cuts.indexOf(cur) + 1} / ${cuts.length}`;
+      uiText(label, AW / 2, y + 10, { color: '#b9c0dc', align: 'center', track: 1 });
+    }
+    // the hits so far, and what they did
+    if (U.said.length) {
+      uiText(`${U.hits} HIT${U.hits === 1 ? '' : 'S'}`, AW - 14, y + 4, { font: 'M', n: 1, color: U.hits ? '#ffd27a' : '#8a8898', edge: 'line', align: 'right', track: 1 });
+      uiText(`${U.dmg} DMG`, AW - 14, y + 18, { color: '#ff9a6a', edge: 'line', align: 'right' });
+    }
+  },
+};

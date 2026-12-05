@@ -1,0 +1,223 @@
+'use strict';
+// The master's lessons (v0.20.0, docs/plan/08 section 3). The user: "Need a tutorial ... him learning the
+// way of the blade. A tutorial fight explaining the hero's systems for combat". A sparring fight in the
+// Yard against the Sparring Golem, the hero alone. The master teaches one thing at a time: the fight is held
+// between turns while he speaks (a slab at the top, with his face), goes on once you've read it, and the
+// lesson ends when you've done what he asked. Three tries, then he lets it go. While a lesson wants the
+// hero to act, the hero gets every turn; while it wants the golem to swing, the golem gets them, with the
+// attack the lesson is about. Neither can fall until the last lesson (minHp).
+// (v0.20.1) The user: "maybe don't make it required, but you get rewards for doing each of the tutorials? of
+// course the first one is required but the rest can be done if they so want the rewards". So the lessons
+// come in courses (LESSON_COURSES): the first, cutting and blocking, plays after the intro and can't be
+// skipped; the others are in the Yard, each with a reward the first time every lesson in it is passed (not
+// let go). Escape leaves an optional course.
+//
+// The lessons are plain data, and makeLessons(F) is the fight's script (engine.js: hold, next, move), so
+// tools/check.js can play them through with the bot.
+
+// A lesson: say (his line), mood, goal (the reminder while you do it), turn ('hero', 'golem' or null: as
+// the turn clock says), move (the golem's attack on its turns), setup(F, L) (run as the lesson starts, once his line is read), and judge(F, e): 'done',
+// 'fail' or nothing, for each event of the fight (and e = null once a frame). again: his line after a miss. turns: no tries, but let go after this many turns.
+const LESSONS = [
+  { id: 'cuts', mood: 'lesson', turn: 'hero',
+    say: 'Your cuts land three times. Press as each one lands, not before. Attack.',
+    goal: 'Attack: Space as each of the three cuts lands.',
+    again: 'Too early, or too late. Watch the blade, not your hands.',
+    judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'hero' && e.act.id === KITS.hero.basic
+      ? (!e.act.cut && e.act.blows.every(b => b.grade === 'clean' || b.grade === 'good') ? 'done' : 'fail') : null },
+  { id: 'block', mood: 'lesson', turn: 'golem', move: 'slam',
+    say: 'Now it swings at you. Space as the fist lands. Not when it draws back: when it lands.',
+    goal: 'Block: Space as the blow lands.',
+    again: 'You flinched. Wait for it.',
+    judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'enemy'
+      ? (e.act.blows.every(b => b.key === 'act' && (b.grade === 'clean' || b.grade === 'good')) ? 'done' : 'fail') : null },
+  { id: 'counter', mood: 'lesson', turn: 'golem', move: 'barrage',
+    say: 'Block every blow of a string perfectly and you answer it. The hammer comes late. Don\'t guess the beat.',
+    goal: 'Block all three blows perfectly, for a counter.',
+    again: 'One got through. Again.',
+    judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'enemy'
+      ? (e.act.blows.every(b => b.key === 'act' && b.grade === 'clean') ? 'done' : 'fail') : null },
+  { id: 'dodge', mood: 'neutral', turn: 'golem', move: 'pound',
+    say: 'Or step aside. Shift. A dodge takes nothing, but it never earns a counter.',
+    goal: 'Dodge the ground pound: Shift as the wave reaches you.',
+    again: 'Shift, as the wave reaches you.',
+    judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'enemy'
+      ? (e.act.blows.every(b => b.key === 'dodge' && (b.grade === 'clean' || b.grade === 'good')) ? 'done' : 'fail') : null },
+  { id: 'focus', mood: 'lesson', turn: 'hero',
+    say: 'Clean cuts and perfect blocks feed your Focus: the embers under your health. Spend it. Skills, then Quick Slash.',
+    goal: 'Use a skill: Skills, then Quick Slash.',
+    again: 'A skill. Skills, then Quick Slash.',
+    setup: F => { const h = lessonHero(F); h.focus = Math.max(h.focus, F.costOf(MOVES.quickSlash)); },
+    judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'hero' ? (e.act.move.cost && !e.act.move.ult ? 'done' : 'fail') : null },
+  { id: 'heat', mood: 'eyeopen', turn: null,
+    say: 'Hit true and don\'t get hit, and the blade warms. That\'s Heat: every cut bites harder. Take a blow and it cools.',
+    goal: 'Build Heat to two embers.', turns: 8,
+    judge: F => (lessonHero(F).heat >= 4 ? 'done' : null) },
+  { id: 'break', mood: 'lesson', turn: null,
+    say: 'Clean cuts shake it. Fill the gauge under its health and it breaks: it loses a turn, and every blow hits harder.',
+    goal: 'Break it: fill its stagger gauge.', turns: 10,
+    judge: F => (lessonFoe(F).broken ? 'done' : null) },
+  { id: 'finish', mood: 'eyeopen', turn: null,
+    say: 'Now finish it.',
+    goal: 'Win the sparring.',
+    setup: F => { lessonFoe(F).minHp = 0; },
+    judge: F => (F.over === 'won' ? 'done' : null) },
+];
+const LESSON_PRAISE = ['Good.', 'Better.', 'Like that. Every time.', 'Hm. Not bad.', 'Good. Remember it.', 'Again like that, on the road.', 'Good.'];
+const LESSON_LETGO = 'Close enough. The road will teach you the rest.';
+const LESSON_TRIES = 3, LESSON_PRAISE_T = 1.3;
+const lessonHero = F => F.units.find(u => u.side === 'hero');
+const lessonFoe = F => F.units.find(u => u.side === 'enemy');
+const lessonById = id => LESSONS.find(l => l.id === id);
+
+// The courses. required: plays after the intro, can't be left. reward: given the first time every lesson in it
+// is passed (Bank.story['lesson.' + id] remembers it). hp: the golem's health (it can't drop below a quarter
+// of it until a 'finish' lesson). end: his last word, with the reward.
+const LESSON_COURSES = [
+  { id: 'basics', name: 'The first lesson', required: true, lessons: ['cuts', 'block'], hp: 1500,
+    teaches: 'Cutting on the beat, and blocking.' },
+  { id: 'counter', name: 'The counter', lessons: ['counter', 'dodge'], hp: 1500,
+    teaches: 'Blocking a whole string perfectly for a counter, and dodging.',
+    reward: { embers: 15, items: { runedStone: 2 } }, end: 'That\'s the answer. Make them pay for every string.' },
+  { id: 'focus', name: 'Focus and Heat', lessons: ['focus', 'heat'], hp: 1500,
+    teaches: 'Spending Focus on a skill, and building Heat.',
+    reward: { embers: 15, items: { emberShard: 1 } }, end: 'Feel the blade? Keep it that warm.' },
+  { id: 'break', name: 'Breaking', lessons: ['break', 'finish'], hp: 900,
+    teaches: 'Filling the stagger gauge to break it, then finishing it.',
+    reward: { embers: 25, items: { ironBand: 1 } }, end: 'Broken, then finished. That\'s the whole of it.' },
+];
+const lessonCourse = id => LESSON_COURSES.find(c => c.id === id);
+const courseLearned = c => !!Bank.story['lesson.' + c.id];
+const lessonFight = c => ({ name: c.name, heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }],
+  enemies: [{ kind: 'golem', name: 'Sparring Golem', x: 452, y: FIGHT_Y, hpMax: c.hp, stats: { str: 34 } }] });
+
+// A course's state, and the fight's script. L.phase: 'say' (his line is up and the fight held until you've
+// read it), 'do' (the fight goes on), 'good' (his praise, a moment, held), 'end' (the course is over: held).
+// L.clean: every lesson passed, none let go.
+function makeLessons(F, course) {
+  const list = course.lessons.map(lessonById);
+  const L = { i: -1, phase: 'say', tries: 0, line: '', mood: 'neutral', t0: 0, goal: '', note: null, n: list.length, clean: true, log: [] };
+  lessonHero(F).minHp = 1; const foe = lessonFoe(F); foe.minHp = Math.ceil(foe.hpMax * 0.25);
+  const cur = () => list[L.i];
+  L.begin = i => {
+    L.i = i; L.tries = 0; L.turnsSeen = 0;
+    const s = cur(); L.phase = 'say'; L.line = s.say; L.mood = s.mood; L.goal = s.goal; L.t0 = F.t;
+  };
+  // (setup runs once his line is read: the fight is held by then, so nothing already under way is changed by it)
+  L.ack = () => { if (L.phase === 'say') { L.phase = 'do'; L.t0 = F.t; if (cur().setup) cur().setup(F, L); L.judge(null); } };
+  const pass = letGo => {
+    L.log.push({ i: L.i, letGo, tries: L.tries + (letGo ? 0 : 1), t: F.t });
+    if (letGo) L.clean = false;
+    const last = L.i === list.length - 1;
+    L.line = letGo ? LESSON_LETGO : LESSON_PRAISE[(L.i + course.lessons.length) % LESSON_PRAISE.length]; L.mood = letGo ? 'sigh' : 'impressed'; L.t0 = F.t;
+    if (!last) { L.phase = 'good'; return; }
+    L.phase = 'end';
+    if (course.end && L.clean) L.line = course.end;
+  };
+  // what the fight did: a lesson passed or missed
+  L.judge = e => {
+    if (L.phase !== 'do') return;
+    const r = cur().judge(F, e);
+    // (turns: a lesson with no tries, let go after this many turns of the fight)
+    if (!r && e && e.type === 'actEnd' && cur().turns && ++L.turnsSeen >= cur().turns) { pass(true); return; }
+    if (r === 'done') pass(false);
+    else if (r === 'fail' && ++L.tries >= LESSON_TRIES) pass(true);
+    else if (r === 'fail') { L.line = cur().again || L.line; L.mood = 'sigh'; L.note = F.t; }
+  };
+  L.tick = () => { if (L.phase === 'good' && F.t >= L.t0 + LESSON_PRAISE_T) L.begin(L.i + 1); L.judge(null); };
+  // the script (engine.js)
+  L.hold = () => L.phase !== 'do';
+  L.next = () => { const s = L.phase === 'do' && cur(); return s && s.turn ? (s.turn === 'hero' ? lessonHero(F) : lessonFoe(F)) : null; };
+  L.move = (F, u) => { const s = L.phase === 'do' && cur(); return s && s.turn === 'golem' && s.move ? s.move : null; };
+  L.begin(0);
+  return L;
+}
+
+// The lessons in the game: the fight, the slab, the keys, the reward.
+const Tutorial = {
+  L: null, course: null, from: 'street', first: false, paid: null,
+  // from: where it goes after ('street' after the intro; 'yard' when started there)
+  start(id, from) {
+    const c = this.course = lessonCourse(id);
+    this.from = from || 'street'; this.first = c.required && !Bank.story.tutorial; this.paid = null;
+    const def = FIGHTS.lesson = lessonFight(c); App.fight = 'lesson'; App.runKind = 'lesson'; App.overAt = 0;
+    beginFight(def, 7, {});
+    this.L = App.F.script = makeLessons(App.F, c);
+    this.shown = -1; this.lt0 = App.wall;
+  },
+  on() { return App.runKind === 'lesson' && this.L && App.F && App.F.script === this.L; },
+  // each frame, before the view takes the fight's events
+  update(F) {
+    if (!this.on()) return;
+    for (const e of F.events) this.L.judge(e);
+    this.L.tick();
+    const L = this.L, key = L.i + ':' + L.phase + ':' + L.line;
+    if (key !== this.shown) { this.shown = key; this.lt0 = App.wall; if (L.phase !== 'do' || L.note) Sfx.play('uiMove'); }
+    // the course is over: the reward, the first time every lesson in it was passed
+    if (L.phase === 'end' && !this.paid) {
+      const c = this.course, R = c.reward;
+      this.paid = { got: !!(R && L.clean && !courseLearned(c)), clean: L.clean };
+      if (L.clean) Bank.story['lesson.' + c.id] = true;
+      if (c.required) Bank.story.tutorial = true;
+      if (this.paid.got) { Bank.embers += R.embers || 0; for (const k in R.items || {}) Bank.add(k, R.items[k]); Sfx.play('ui'); }
+      Bank.save();
+    }
+  },
+  typed() { return Math.min(this.L.line.length, Math.floor((App.wall - this.lt0) * 46)); },
+  // Space reads on (only while the fight is held: otherwise it's a press in the fight); at the end, Space
+  // leaves. Escape leaves an optional course.
+  key(code) {
+    if (!this.on()) return false;
+    if (code === 'Escape') { if (this.course.required) return false; Sfx.play('uiBack'); this.done(); return true; }
+    const L = this.L, F = App.F, go = ACT_KEYS.has(code) || code === 'Enter';
+    if (!go || F.phase !== 'gap' && !F.over) return false;
+    if (L.phase === 'say' || (L.phase === 'end' && !F.over)) {
+      if (this.typed() < L.line.length) this.lt0 = App.wall - 99;
+      else if (L.phase === 'say') { L.ack(); Sfx.play('ui'); }
+      else this.done();
+      return true;
+    }
+    return false;
+  },
+  // out of the Yard: after the first lesson, the master's word (and the street); otherwise back where it began
+  done() {
+    const first = this.first && this.L.phase === 'end', from = this.from;
+    this.L = null; App.runKind = null;
+    const out = () => Town.open(from === 'yard' ? 'yard' : 'street', from === 'yard');
+    if (first) Cutscene.play('lessonsDone', out); else out();
+  },
+  // his slab, at the top left under the turn strip: his face, his name, the line typing out; at its foot,
+  // while you do it, what to do; at the end, what he gave you
+  draw(t) {
+    if (!this.on()) return;
+    const L = this.L, F = App.F, x = 8, y = 44, w = 312, h = 76, tx = x + 80, held = F.phase === 'gap' && L.phase === 'say';
+    const c = this.course, end = L.phase === 'end';
+    uiSlab(x, y, w, h, { lean: 10 });
+    uiPortrait('master', L.mood, x + 8, y + 6, 64);
+    uiText('THE MASTER', tx, y + 13, { color: HY.hot[2], track: 1 });
+    uiText(c.name.toUpperCase() + '  ' + Math.min(L.i + 1, L.n) + '/' + L.n, x + w - 18, y + 13, { color: HY.dim, align: 'right' });
+    const rows = uiWrapLines(L.line, w - 100, { color: HY.cream });
+    let left = this.typed();
+    rows.slice(0, 3).forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), tx, y + 26 + i * 11, { color: HY.cream, edge: 'line' }); left -= r.length + 1; });
+    // what to do, in gold, at the foot of the slab while the lesson runs (it flickers after a miss)
+    if (L.phase === 'do') uiText(L.goal, tx, y + h - 8, { color: !L.note || Math.floor(t * 4) % 2 ? HY.gold : '#fff2cc', edge: 'line' });
+    // the end: the reward, or why there's none
+    if (end && this.paid) {
+      const R = c.reward, P = this.paid;
+      const what = R ? [R.embers ? R.embers + ' embers' : ''].concat(Object.keys(R.items || {}).map(k => (R.items[k] > 1 ? R.items[k] + ' ' : '') + ITEMS[k].name)).filter(Boolean).join(', ') : '';
+      const words = !R ? (P.clean ? 'Learned.' : 'Done.') : P.got ? 'Reward: ' + what : P.clean ? 'Learned (the reward was given before).' : 'No reward: pass every lesson in it.';
+      uiText(words, tx, y + h - 8, { color: P.got ? HY.gold : HY.dim, edge: 'line' });
+    }
+    const typedAll = this.typed() >= L.line.length;
+    if ((held || (end && !F.over && F.phase === 'gap')) && typedAll) uiKeys([['SPACE', end ? 'leave' : 'go on']].concat(c.required ? [] : [['ESC', 'stop the lesson']]), x + w / 2 + 10, y + h + 12);
+    if (L.note && F.t > L.note + 2.5) L.note = null;
+  },
+};
+
+if (typeof CUTSCENES !== 'undefined') CUTSCENES.lessonsDone = [
+  { pic: 'intro-yard', desc: 'A walled training yard at dawn: an old sword master, arms folded; the young swordsman facing a stone training golem.',
+    lines: [{ who: 'master', mood: 'impressed', text: 'Not bad. Not good, either. Good enough to walk the road.' },
+      { who: 'master', mood: 'lesson', text: 'There\'s more to the blade than that. Come to the Yard when you want it, and learn it properly. I\'ll make it worth your while.' },
+      { who: 'master', mood: 'lesson', text: 'The wound will still be up there tomorrow, and the day after. Climb as far as you can. When you fall, the ember brings you home, and you climb again.' },
+      { who: 'hero', mood: 'determined', text: 'Then I start today.' }] },
+];

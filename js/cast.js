@@ -1,0 +1,84 @@
+'use strict';
+// The later party members' bodies (v0.26.0): the duelist, the archer and the healer are drawn one way, the
+// way the mage is (js/mage.js): a hand-drawn head and torso in pixel letters, arms, legs and what they hold
+// drawn in code so they pose freely, their cloth trailing every move. This file is what they share: the pose
+// channels, where the body's parts are for a pose (castRig), and the limbs.
+//
+// A pose is points in screen pixels from the feet, facing the enemies (x+ toward them):
+//   adv    0 at home .. 1 at the place they strike from          air   the whole body off the floor
+//   ff fb  the front and back foot                               drop  the hips lowered
+//   lean   shoulders and head forward of the hips                tip   the head tipped forward, degrees
+//   rEx rEy rHx rHy   the near arm's elbow and hand (standing; they come down with drop and go with lean)
+//   lEx lEy lHx lHy   the far arm's
+//   wa wb  the angles of what the near and far hand hold, degrees (0 at the enemy, 90 down)
+//   wk     how much of the far hand's thing shows (0 put away .. 1)
+//   pull   a bow drawn (0 .. 1), a lantern swung                 glow  its light, 0 .. 1
+//   (v0.29.0) bk  0 at the strike point .. 1 the same distance past the enemy (behind it)
+//   fl     facing turned away (over 0.5: drawn mirrored; a spin flips it back and forth)
+//   fby ffy  the back and the front foot lifted off the floor (a skater's arabesque, a knee tucked)
+const CAST_BASE = { adv: 0, air: 0, ff: 4, fb: -3, drop: 0, lean: 0, tip: 0, rEx: -5, rEy: -18, rHx: -2, rHy: -13, lEx: 1, lEy: -17, lHx: -5, lHy: -13, wa: 25, wb: 110, wk: 1, pull: 0, glow: 0.3, bk: 0, fl: 0, fby: 0, ffy: 0 };
+const castPose = (o, from = CAST_BASE) => Object.assign({}, from, o);
+// every pose of a table filled out with the base's channels
+function castPoses(P) { for (const n in P) P[n] = Object.assign({}, CAST_BASE, P[n]); return P; }
+
+function castRamps(C) {
+  if (C.ch) return C.ch;
+  const c = {}; for (const k in C.pal) c[k] = PK(C.pal[k]);
+  C.R = {};
+  for (const k in C.ramps) { const [d, m, l, h] = C.ramps[k]; C.R[k] = { d: PK(d), m: PK(m), l: PK(l), h: PK(h), sep: PK(d), rgb: hexRGB(m) }; }
+  return (C.ch = c);
+}
+
+// Where the body is for a pose. C.hip: the hips' height standing. C.sh: the shoulders' height above the hips.
+function castRig(C, p) {
+  const drop = Math.round(p.drop), lean = Math.round(p.lean), air = Math.round(p.air || 0), hipY = -(C.hip || 14.6) + drop - air, sh = C.sh || 10.4;
+  const O = (x, y, k = 1) => ({ x: x + lean * k, y: y + drop - air });
+  const leg = (hx, fx, up = 0) => {
+    const H = { x: hx, y: hipY }, F = { x: fx, y: -2 - air - up }, L1 = C.thigh || 6.2, L2 = C.shin || 6.6;
+    const dx = F.x - H.x, dy = F.y - H.y, D = Math.min(Math.hypot(dx, dy), L1 + L2 - 0.05);
+    const a = Math.atan2(dy, dx), k = Math.acos(clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1));
+    const K = { x: H.x + Math.cos(a - k) * L1, y: H.y + Math.sin(a - k) * L1 };
+    // (a foot that can't reach the floor, in the air or stretched too far, hangs at the end of the leg)
+    const u = Math.hypot(F.x - K.x, F.y - K.y) || 1, Fr = { x: K.x + (F.x - K.x) / u * Math.min(u, L2), y: K.y + (F.y - K.y) / u * Math.min(u, L2) };
+    return { H, K, F: Fr };
+  };
+  return { drop, lean, air, hipY, O, front: leg(1.5, p.ff, p.ffy || 0), back: leg(-1.5, p.fb, p.fby || 0),
+    sR: O(-3, -(C.hip || 14.6) - sh, 0.8), sL: O(3, -(C.hip || 14.6) - sh - 0.5, 0.8),
+    elR: O(p.rEx, p.rEy, 0.7), hand: O(p.rHx, p.rHy, 0.6), elL: O(p.lEx, p.lEy, 0.7), handL: O(p.lHx, p.lHy, 0.6),
+    headX: -8 + lean, headY: -(C.hip || 14.6) - (C.headUp || 27.4) + drop - air };
+}
+
+// a point k along a held thing from the hand h at ang degrees, s to its side
+const castAt = (h, ang) => { const a = ang * D2R, u = { x: Math.cos(a), y: Math.sin(a) }; return (k, s = 0) => ({ x: h.x + u.x * k - u.y * s, y: h.y + u.y * k + u.x * s }); };
+
+// an arm: shoulder, elbow, hand, in the sleeve's tones W, the hand in H
+function castArm(s, e, h, W, H, r = 1.6) { prPart(); prCap(s, e, r, r - 0.2, W); prPart(); prCap(e, h, r - 0.2, r - 0.4, W); prPart(); prEll(h, 1.3, 1.2, H); }
+// a leg in trousers W into a boot B (from below the knee), the foot pointing at the enemy
+function castLeg(L, W, B, o = {}) {
+  const sh = o.boot === undefined ? 0.4 : o.boot, m = { x: lerp(L.K.x, L.F.x, sh), y: lerp(L.K.y, L.F.y, sh) };
+  prPart(); prCap(L.H, L.K, o.r || 1.9, (o.r || 1.9) - 0.3, W); prPart(); prCap(L.K, m, (o.r || 1.9) - 0.3, 1.4, W);
+  prPart(); prCap(m, L.F, 1.5, 1.4, B);
+  prPart(); prCap({ x: L.F.x - 0.6, y: L.F.y + 1 }, { x: L.F.x + 2.2, y: L.F.y + 1.2 }, 1.2, 1.0, B);
+}
+// the torso's rows, leaning over the hips (each row slides by how far up it is)
+function castTorso(C, G, rows, ch) {
+  const n = rows.length;
+  rows.forEach((row, j) => { prPart(); prArt([row], ch, -8 + Math.round(G.lean * (1 - j / (n - 2))), Math.round(G.hipY) - (n - 2) + j); });
+}
+function castHead(C, G, rows, ch, tip) { prPart(); prArtRot(rows, ch, G.headX, G.headY, Math.round(tip / 8) * 8, G.headX + 8, G.headY + 16); }
+
+// How a party member answers a blow with a counter of their own: the timings of the hero's (view.js REACT),
+// with their poses. keys: [seconds, pose].
+function castRiposte(keys) {
+  return { life: 0.9, keys,
+    dx: (u, r) => { const q = u * 0.9; return q < 0.07 ? 3 * easeOut(q / 0.07) : q < 0.31 ? lerp(3, -6, smooth((q - 0.07) / 0.24)) : q < 0.345 ? lerp(-6, r.dist, easeOut((q - 0.31) / 0.035)) : q < 0.56 ? r.dist : r.dist * (1 - smooth((q - 0.56) / 0.34)); } };
+}
+// (one who answers from where they stand: no lunge across)
+function castStand(keys) { return { life: 0.9, keys }; }
+
+// the plain breathing and weight shift of someone standing by
+function castBreath(p, t, id) {
+  const q = Math.floor(t * 10) / 10 + id * 2.3;
+  p.drop += Math.floor(q * 10) % 26 < 13 ? 0 : 1;
+  return q;
+}

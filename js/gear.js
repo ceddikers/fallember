@@ -1,0 +1,249 @@
+'use strict';
+// Gear (v0.9.0, docs/plan/04 sections 7 and 8, and 03 section 6). The user: "Gear is only crafted, maybe
+// based on some items you find during a run? ... the player, if they complete a run, can use those items
+// in the main hub town ... to craft for their characters. Characters will each have their own unique item
+// type for weapons, but armor can be universally worn, same as charms. Maybe there can be a small chance
+// to get a really rare items during a run that you can bring back?"
+//
+//  - Three slots: a weapon (the hero's are swords), an armor and a charm. Armor and charms fit anyone.
+//  - A piece has stats and, from Rare up, one special effect: a change to the fight's rules (FIGHT_MODS
+//    in engine.js), the same kind of thing a boon does.
+//  - A recipe is a blueprint, materials and embers. What comes out is always the same: the luck is in
+//    finding the materials, never in the forge. The smith knows the Common pieces from the start; every
+//    other blueprint has to be found (items.js).
+//  - Tempering takes a piece from +1 to +5: about 8% more of its stats a step, and at +5 its effect
+//    improves once. Breaking a piece down returns half its materials.
+//  - Relics are finished Legendary pieces found whole, each with an effect no recipe makes.
+// Nothing here touches the page: tools/check.js loads it.
+
+const SLOTS = ['weapon', 'armor', 'charm'];
+const SLOT_NAME = { weapon: 'Sword', armor: 'Armor', charm: 'Charm' };
+// (v0.26.0) "Characters will each have their own unique item type for weapons": a weapon is its owner's kind
+// (GEAR who; none: the hero's swords). Armor and charms fit anyone.
+const WEAPON_NAME = { hero: 'Sword', mage: 'Grimoire', duelist: 'Rapier', archer: 'Bow', healer: 'Lantern' };
+const slotName = (G, who) => (G.slot === 'weapon' ? WEAPON_NAME[G.who || who || 'hero'] : SLOT_NAME[G.slot]);
+const fitsWho = (G, who) => G.slot !== 'weapon' || (G.who || 'hero') === who;
+const STAT_NAME = { hp: 'HP', str: 'STR', mag: 'MAG', def: 'DEF', res: 'RES', spd: 'SPD', crit: 'CRIT', cdmg: 'CRIT DMG' };
+const TEMPER_MAX = 5, TEMPER_STEP = 0.08;
+
+// stat: what it adds. fx / text: its special effect, and fx5 / text5 what that becomes at +5.
+// needs: [[item, count], ...] with the most plentiful first (tempering asks for more of that one).
+// known: the smith can make it from the start. relic: found whole, never made.
+const GEAR = {
+  // ---- swords (the hero's)
+  hideEdge:    { name: 'Hidebound Sword', slot: 'weapon', rar: 1, known: true, stat: { str: 5 },
+    needs: [['bristleHide', 3]], embers: 25 },
+  quillSabre:  { name: 'Quill Sabre', slot: 'weapon', rar: 1, known: true, stat: { str: 3, crit: 3 },
+    needs: [['duskFeather', 3]], embers: 25 },
+  tuskblade:   { name: 'Tuskblade', slot: 'weapon', rar: 2, stat: { str: 14, cdmg: 10 },
+    fx: { counterStag: 1.5 }, text: 'Counters stagger half again as much.', fx5: { counterStag: 2 }, text5: 'Counters stagger twice as much.',
+    needs: [['bristleHide', 3], ['hookedTusk', 2]], embers: 80 },
+  talonRapier: { name: 'Talon Rapier', slot: 'weapon', rar: 2, stat: { str: 9, spd: 2 },
+    fx: { hasteMore: 1 }, text: 'Haste you earn lasts 1 more action.', fx5: { hasteMore: 2 }, text5: 'Haste you earn lasts 2 more actions.',
+    needs: [['duskFeather', 3], ['hookedTalon', 2]], embers: 80 },
+  ashenBlade:  { name: 'Ashen Blade', slot: 'weapon', rar: 2, stat: { str: 8, mag: 10 },
+    fx: { skillMul: 1.12 }, text: 'Skills and the ultimate deal 12% more.', fx5: { skillMul: 1.2 }, text5: 'Skills and the ultimate deal 20% more.',
+    needs: [['runedStone', 2], ['emberShard', 2]], embers: 90 },
+  runebreaker: { name: 'Runebreaker', slot: 'weapon', rar: 3, stat: { str: 20, def: 4 },
+    fx: { stagMul: 1.25 }, text: 'Stagger fills a quarter faster.', fx5: { stagMul: 1.4 }, text5: 'Stagger fills 40% faster.',
+    needs: [['ironBand', 2], ['hookedTusk', 1], ['runeCore', 1]], embers: 220 },
+  heartbrand:  { name: 'Heartbrand', slot: 'weapon', rar: 4, stat: { str: 26, crit: 8 },
+    fx: { critFocus: 1 }, text: 'A critical hit gives 1 Focus, once an action.', fx5: { critFocus: 2 }, text5: 'A critical hit gives 2 Focus, once an action.',
+    needs: [['boarIvory', 1], ['bossTrophy', 1], ['heartstone', 1]], embers: 500 },
+  emberfall:   { name: 'Emberfall', slot: 'weapon', rar: 5, stat: { str: 34, mag: 16, crit: 6 },
+    fx: { critBroken: 1 }, text: 'Every clean press on a broken enemy is a critical hit.',
+    fx5: { critBroken: 1, stagMul: 1.2 }, text5: 'Every clean press on a broken enemy is a critical hit. Stagger fills a fifth faster.',
+    needs: [['bossTrophy', 1], ['heartstone', 1], ['firstFlame', 1]], embers: 1500 },
+  // ---- the party's weapons (v0.26.0): a plain one the smith knows and a better one to find, each
+  mageTome:    { name: 'Feathered Primer', slot: 'weapon', who: 'mage', rar: 1, known: true, stat: { mag: 6 },
+    needs: [['duskFeather', 3]], embers: 25 },
+  runeGrimoire: { name: 'Runed Grimoire', slot: 'weapon', who: 'mage', rar: 2, stat: { mag: 14, res: 4 },
+    fx: { skillMul: 1.08 }, text: 'Skills and ultimates deal 8% more.', fx5: { skillMul: 1.14 }, text5: 'Skills and ultimates deal 14% more.',
+    needs: [['runedStone', 2], ['emberShard', 2]], embers: 90 },
+  boarFoil:    { name: 'Tusk-hilt Foil', slot: 'weapon', who: 'duelist', rar: 1, known: true, stat: { str: 4, crit: 3 },
+    needs: [['bristleHide', 3]], embers: 25 },
+  talonEstoc:  { name: 'Talon Estoc', slot: 'weapon', who: 'duelist', rar: 2, stat: { str: 10, crit: 6 },
+    fx: { reapMore: 0.05 }, text: 'His finishers gain 5% more for each Mark.', fx5: { reapMore: 0.1 }, text5: 'His finishers gain 10% more for each Mark.',
+    needs: [['duskFeather', 3], ['hookedTalon', 2]], embers: 80 },
+  hideBow:     { name: 'Hidebound Bow', slot: 'weapon', who: 'archer', rar: 1, known: true, stat: { str: 5 },
+    needs: [['bristleHide', 3]], embers: 25 },
+  tuskRecurve: { name: 'Tusk Recurve', slot: 'weapon', who: 'archer', rar: 2, stat: { str: 12, spd: 1 },
+    fx: { steadyStart: 1 }, text: 'She starts each fight with 1 Steady.', fx5: { steadyStart: 2 }, text5: 'She starts each fight with 2 Steady.',
+    needs: [['bristleHide', 3], ['hookedTusk', 2]], embers: 80 },
+  duskLantern: { name: 'Dusk Lantern', slot: 'weapon', who: 'healer', rar: 1, known: true, stat: { mag: 5, res: 2 },
+    needs: [['duskFeather', 3]], embers: 25 },
+  runeLantern: { name: 'Runed Lantern', slot: 'weapon', who: 'healer', rar: 2, stat: { hp: 40, mag: 12 },
+    fx: { glowMore: 0.25 }, text: "Her lantern's mend each turn is a quarter stronger.", fx5: { glowMore: 0.5 }, text5: "Her lantern's mend each turn is half again as strong.",
+    needs: [['runedStone', 3], ['emberShard', 1]], embers: 90 },
+  // ---- armor
+  boarhideCoat: { name: 'Boarhide Coat', slot: 'armor', rar: 1, known: true, stat: { hp: 60, def: 6 },
+    needs: [['bristleHide', 4]], embers: 30 },
+  featherCloak: { name: 'Featherweave Cloak', slot: 'armor', rar: 1, known: true, stat: { hp: 30, res: 6, spd: 1 },
+    needs: [['duskFeather', 4]], embers: 30 },
+  bastionCoat:  { name: 'Bastion Coat', slot: 'armor', rar: 2, stat: { hp: 90, def: 10 },
+    fx: { goodBlock: 0.4 }, text: 'A good block lets through 40%, not half.', fx5: { goodBlock: 0.3 }, text5: 'A good block lets through 30%, not half.',
+    needs: [['runedStone', 3], ['hookedTusk', 1]], embers: 90 },
+  windrunner:   { name: 'Windrunner Leathers', slot: 'armor', rar: 2, stat: { hp: 50, def: 5, spd: 2 },
+    fx: { dodgeHaste: 1 }, text: 'A dodge in time gives Haste for 1 action.', fx5: { dodgeHaste: 2 }, text5: 'A dodge in time gives Haste for 2 actions.',
+    needs: [['duskFeather', 3], ['hookedTalon', 1], ['stormGlass', 1]], embers: 90 },
+  runeboundMail: { name: 'Runebound Mail', slot: 'armor', rar: 3, stat: { hp: 140, def: 16, res: 10 },
+    fx: { blockHeal: 0.02 }, text: 'A perfect block restores 2% of your health.', fx5: { blockHeal: 0.03 }, text5: 'A perfect block restores 3% of your health.',
+    needs: [['ironBand', 3], ['runeCore', 1]], embers: 200 },
+  mirrorMail:   { name: 'Mirror Mail', slot: 'armor', rar: 4, stat: { hp: 160, def: 18, res: 14 },
+    fx: { reflect: 0.5 }, text: 'A counter also gives back half of what the blows you blocked would have done.',
+    fx5: { reflect: 1 }, text5: 'A counter also gives back all of what the blows you blocked would have done.',
+    needs: [['lightMote', 2], ['runeCore', 1], ['heartstone', 1]], embers: 500 },
+  // ---- charms
+  tuskToken:   { name: 'Tusk Token', slot: 'charm', rar: 1, known: true, stat: { crit: 4 },
+    needs: [['bristleHide', 2], ['duskFeather', 1]], embers: 20 },
+  duskCharm:   { name: 'Duskfeather Charm', slot: 'charm', rar: 2, stat: { crit: 3, spd: 3 },
+    fx: { swiftDelay: 0.5 }, text: 'Swift moves set your next turn back x0.5, not x0.6.', fx5: { swiftDelay: 0.42 }, text5: 'Swift moves set your next turn back x0.42, not x0.6.',
+    needs: [['duskFeather', 3], ['hookedTalon', 1]], embers: 60 },
+  frostBead:   { name: 'Frostbloom Bead', slot: 'charm', rar: 2, stat: { res: 10, def: 4 },
+    fx: { dodgeFocus: 1 }, text: 'A dodge in time gives 1 Focus.', fx5: { dodgeFocus: 2 }, text5: 'A dodge in time gives 2 Focus.',
+    needs: [['duskFeather', 2], ['frostBloom', 2]], embers: 70 },
+  emberLocket: { name: 'Ember Locket', slot: 'charm', rar: 3, stat: { mag: 10, hp: 40 },
+    fx: { startFocus: 2 }, text: 'Start every fight with 2 more Focus.', fx5: { startFocus: 3 }, text5: 'Start every fight with 3 more Focus.',
+    needs: [['emberShard', 2], ['redCrest', 1]], embers: 180 },
+  // ---- relics: found whole (about 1 in 40 elite kills and treasure stops), never made
+  dawnsplitter: { name: 'Dawnsplitter', slot: 'weapon', rar: 4, relic: true, stat: { str: 18, cdmg: 15 },
+    fx: { openCrit: 1 }, text: 'Your first clean blow on each enemy is a critical hit.',
+    fx5: { openCrit: 1, critFocus: 1 }, text5: 'Your first clean blow on each enemy is a critical hit. A critical hit gives 1 Focus, once an action.', embers: 200 },
+  kingsMantle:  { name: "Old King's Mantle", slot: 'armor', rar: 4, relic: true, stat: { hp: 120, def: 12, res: 12 },
+    fx: { braceHeal: 0.08 }, text: 'Brace restores 8% of your health.', fx5: { braceHeal: 0.12 }, text5: 'Brace restores 12% of your health.', embers: 200 },
+  gamblersDie:  { name: "Gambler's Die", slot: 'charm', rar: 4, relic: true, stat: { crit: 6 },
+    fx: { cleanFocus: 1, missFocus: 1 }, text: 'A clean press of a skill gives 1 Focus. A missed press loses 1.',
+    fx5: { cleanFocus: 1 }, text5: 'A clean press of a skill gives 1 Focus.', embers: 200 },
+};
+
+// A blueprint and a relic are items while they are in the pack (items.js sorts and draws them).
+for (const id in GEAR) {
+  const G = GEAR[id];
+  if (G.relic) ITEMS['relic_' + id] = { name: 'Relic: ' + G.name, rar: G.rar, kind: 'relic', gear: id };
+  else if (!G.known) ITEMS['bp_' + id] = { name: 'Blueprint: ' + G.name, rar: G.rar, kind: 'print', gear: id };
+}
+
+// The blueprints an enemy of this tier can still drop: Rare ones from normal enemies, Rare and Epic from
+// elites, and from a boss the rarest kinds first (Epic and up; anything left when those are all found).
+function printPool(tier, have = {}) {
+  const left = Object.keys(GEAR).filter(id => !GEAR[id].known && !GEAR[id].relic && !have[id]);
+  if (tier === 'boss') { const top = left.filter(id => GEAR[id].rar >= 3); return top.length ? top : left; }
+  return left.filter(id => GEAR[id].rar === 2 || (tier === 'elite' && GEAR[id].rar === 3));
+}
+// A relic not yet owned (x: a number from 0 to 1), or null when all are.
+function relicPick(x, have = {}) {
+  const left = Object.keys(GEAR).filter(id => GEAR[id].relic && !have[id]);
+  return left.length ? left[Math.floor(x * left.length)] : null;
+}
+
+// ---------------------------------------------------------------- what a piece gives
+
+// Its stats at a temper level. Each step adds about 8% of the stat; the piece's first stat always
+// gains at least 1 a step, so no step is empty.
+function gearStat(G, lv = 0) {
+  const out = {};
+  Object.keys(G.stat).forEach((k, i) => { out[k] = G.stat[k] + Math.max(Math.round(G.stat[k] * TEMPER_STEP * lv), i === 0 ? lv : 0); });
+  return out;
+}
+const gearFx = (G, lv = 0) => (lv >= TEMPER_MAX && G.fx5 ? G.fx5 : G.fx) || null;
+const gearText = (G, lv = 0) => (lv >= TEMPER_MAX && G.text5 ? G.text5 : G.text) || '';
+const gearName = p => GEAR[p.id].name + (p.lv ? ' +' + p.lv : '');
+// "STR +14  ·  CRIT DMG +10%"
+const statText = (k, v) => STAT_NAME[k] + ' +' + v + (k === 'crit' || k === 'cdmg' ? '%' : '');
+
+// Everything a set of pieces ([{ id, lv }]) adds: stats (hp among them) and the changes to a fight.
+function gearTotals(pieces) {
+  const stat = {}, mods = {};
+  for (const p of pieces) {
+    const G = GEAR[p.id], S = gearStat(G, p.lv), fx = gearFx(G, p.lv);
+    for (const k in S) stat[k] = (stat[k] || 0) + S[k];
+    for (const k in fx || {}) modAdd(mods, k, fx[k]);
+  }
+  return { stat, mods };
+}
+
+// ---------------------------------------------------------------- the forge's rules
+
+// What the next temper step costs: more of the piece's most plentiful material, and embers. A relic has
+// no recipe, so it takes embers alone.
+function temperCost(G, lv) {
+  return { needs: G.needs ? [[G.needs[0][0], 1 + Math.ceil(lv / 2)]] : [], embers: Math.round((G.embers * 0.15 * (lv + 1)) / 5) * 5 };
+}
+// What breaking a piece down returns: half of each material, and at least one of the most plentiful.
+function breakYield(G) {
+  return (G.needs || []).map(([id, n], i) => [id, Math.max(Math.floor(n / 2), i === 0 ? 1 : 0)]).filter(e => e[1] > 0);
+}
+
+const Forge = {
+  // Can the bank pay this? Returns null, or what is missing in words.
+  short(needs, embers) {
+    for (const [id, n] of needs) if ((Bank.items[id] || 0) < n) return 'Not enough ' + ITEMS[id].name;
+    return Bank.embers < embers ? 'Not enough embers' : null;
+  },
+  pay(needs, embers) {
+    for (const [id, n] of needs) { Bank.items[id] -= n; if (Bank.items[id] <= 0) delete Bank.items[id]; }
+    Bank.embers -= embers;
+  },
+  // Each returns null when done, or why not.
+  craft(id) {
+    const G = GEAR[id];
+    if (!G || G.relic || !Bank.knows(id)) return 'No blueprint';
+    const no = this.short(G.needs, G.embers);
+    if (no) return no;
+    this.pay(G.needs, G.embers);
+    const p = { uid: Bank.uid++, id, lv: 0 };
+    Bank.gear.push(p);
+    { const W = Bank.wornOf(G.slot === 'weapon' ? G.who || 'hero' : 'hero'); if (!Bank.piece(W[G.slot])) W[G.slot] = p.uid; }      // an empty slot (its owner's, for a weapon): put it straight on
+    Bank.save();
+    return null;
+  },
+  temper(uid) {
+    const p = Bank.piece(uid);
+    if (!p) return 'Nothing there';
+    if (p.lv >= TEMPER_MAX) return 'Already at +' + TEMPER_MAX;
+    const C = temperCost(GEAR[p.id], p.lv), no = this.short(C.needs, C.embers);
+    if (no) return no;
+    this.pay(C.needs, C.embers);
+    p.lv++;
+    Bank.save();
+    return null;
+  },
+  breakDown(uid) {
+    const p = Bank.piece(uid);
+    if (!p) return 'Nothing there';
+    if (GEAR[p.id].relic) return 'A relic cannot be broken down';
+    if (Bank.wearer(uid)) return 'Take it off first';
+    for (const [id, n] of breakYield(GEAR[p.id])) Bank.add(id, n);
+    Bank.gear = Bank.gear.filter(q => q !== p);
+    Bank.save();
+    return null;
+  },
+  wear(slot, uid) {
+    // (a piece someone else has on comes off them)
+    if (uid) { const by = Bank.wearer(uid); if (by && by !== Bank.who) Bank.wornOf(by)[slot] = null; }
+    Bank.worn[slot] = uid;
+    Bank.save();
+  },
+  // three of a part for one of its monster's next grade (items.js)
+  trade(id) {
+    const to = tradeOf(id);
+    if (!to) return 'Nothing to trade it into';
+    if ((Bank.items[id] || 0) < TRADE_N) return 'It takes ' + TRADE_N + ' ' + ITEMS[id].name;
+    this.pay([[id, TRADE_N]], 0);
+    Bank.add(to, 1);
+    Bank.save();
+    return null;
+  },
+};
+
+// The pieces worn now, as plain data a run can keep: [{ id, lv }].
+const wornNowOf = kind => SLOTS.map(s => Bank.piece(Bank.wornOf(kind)[s])).filter(Boolean).map(p => ({ id: p.id, lv: p.lv }));
+const wornNow = () => wornNowOf(Bank.who);
+// The hero's health and stats with a set of pieces on (no boons): { hp, st }.
+function heroWith(pieces) { return fighterWith('hero', pieces); }
+// (v0.26.0) anyone's
+function fighterWith(kind, pieces) {
+  const K = KITS[kind], T = gearTotals(pieces), st = Object.assign({}, STATS0, K.stats);
+  for (const k in T.stat) if (k !== 'hp') st[k] += T.stat[k];
+  return { hp: K.hp + (T.stat.hp || 0), st, mods: T.mods };
+}

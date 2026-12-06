@@ -391,7 +391,7 @@ function talkTick() {
   if (App.wall > done + 1.1 + L.text.length * 0.03 && App.wall - (App.talkAt || 0) > 0.5) press();
 }
 function fastForward(F) {
-  if (!App.actHeld || !F || Menu.mode || LevelShow.on || Options.open || Tutorial.course) return false;
+  if (!App.actHeld || !F || Menu.mode || LevelShow.on || Options.open || Tutorial.on()) return false;
   const a = F.act;
   return !!(F.over || !a || a.done || (a.blows && a.blows.length && a.blows.every(b => b.grade)));
 }
@@ -407,7 +407,13 @@ function frame(now) {
   clearBars();
   UI.keyHits = [];          // (v0.56.0) the key buttons are found again as this frame draws them
   talkTick();          // (v0.56.0)
-  if (App.screen !== 'fight') { App.wall += dt; renderRun(); return; }
+  if (App.screen !== 'fight') {
+    App.wall += dt; renderRun();
+    // (v0.57.1) on a quiet screen (nothing pressed for a second), paint a field not painted yet, one every 1.5 s, so
+    // the way into a fight in a new place doesn't stall on it
+    if (!App.warmDone && dt > 0 && App.wall - (App.keyAt || 0) > 1 && App.wall - (App.warmAt || 0) > 1.5 && !Options.open) { App.warmAt = App.wall; App.warmDone = !Stage.warmOne(); }
+    return;
+  }
   const F = App.F;
   // the fight clock runs at the view's rate: real time, except in a counter's slow motion
   const ff = fastForward(F) ? FF_RATE : 1;          // (v0.56.0) Space held where nothing can be pressed
@@ -663,13 +669,15 @@ function drawHud(t) {
   Nums.draw(t, { hidden: cutK > 0, minY: bnUp ? 54 : HeroFx.cut(t) > 0.3 ? 34 : hide > 0.5 ? 14 : 36 });
   // (v0.52.0) Kindle's line, under the word KINDLED, in their colour
   const ks = View.kinSay;
+  // (plan 18, stranger) what an enemy says out loud: over it, in its colour, for a while (View.sayLines)
+  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const p = View.toUI(View.of(s.u).x, s.u.y - (ART[artOf(s.u.kind)].tall || 60) - 8), sy = p.y > 100 && p.y < 172 ? 174 : p.y; const hw = Math.ceil(uiTextW('"' + s.text + '"') / 2) + 6; uiText('"' + s.text + '"', Math.max(hw, Math.min(AW - hw, p.x)), sy, { color: s.color || HY.cream, edge: 'line', align: 'center' }); }
   if (ks && t >= ks.t0 && t < ks.t0 + 2.2) { const p = View.toUI(View.of(ks.u).x, ks.u.y - (KIN_WORD[ks.u.kind] && KIN_WORD[ks.u.kind].cut ? 37 : 40)), T = KINDLE[ks.u.kind].tones; uiText('"' + ks.text + '"', p.x, p.y, { color: T[1], edge: 'line', align: 'center' }); }
   if (Menu.mode && !F.over) Menu.draw(t);
   // (v0.33.0) Auto-battle is on
   if (App.auto && !F.over) { uiText('Tab: stop', AW - 10, 16, { color: HY.faint, align: 'right' }); uiText('AUTO', AW - 58, 16, { font: 'M', n: 1, color: Math.floor(App.wall * 2) % 2 ? '#ffe08c' : '#ffc062', edge: 'line', align: 'right' }); }
   // the prompt, or how the fight ended
   LevelShow.update(); LevelShow.draw();          // (v0.41.0) a level being shown, over the stage
-  if (F.over && App.wall > App.overAt + 0.9 && !LevelShow.on) {
+  if (F.over && App.wall > App.overAt + overWait(F) && !LevelShow.on) {
     const won = F.over === 'won';
     uiText(won ? 'VICTORY' : 'DEFEATED', AW / 2, 120, { font: 'M', n: 3, color: won ? '#ffc062' : '#e8503a', edge: 'line', align: 'center', track: 3, cut: true });
     uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won ? 'continue' : 'the run is over') : 'back to the map']], AW / 2, 144);
@@ -897,6 +905,9 @@ const STATUS_ART = {
   // (v0.44.0) studied by the archer: an eye with her green in it
   studied: { pal: { a: '#ffffff', b: '#d8f8c0', c: '#4a8a2a', e: '#1a3a10' }, rows: ['.......', '..aab..', '.abeec.', 'abeaebc', '.beecc.', '..bcc..', '.......'] },
   revive:  { pal: { a: '#ffe0e8', b: '#ff6a8a', c: '#a82a4a' }, rows: ['.ab.ab.', 'abbabbc', 'abbbbbc', 'abbbbbc', '.bbbbc.', '..bbc..', '...c...'] },
+  // (plan 18, stranger) a flame with a hand closed over it (Smother); a lamp hanging over a shield (his lamps' ward)
+  smother: { pal: { a: '#ffd860', b: '#c86a2a', c: '#5a2a1a', d: '#8a8498', e: '#d8d0c0' }, rows: ['.......', '..a....', '.aab...', 'ebbbce.', 'dddddd.', 'eddddd.', '.ddd...'] },
+  lampWard:{ pal: { a: '#ffffff', b: '#ffe08c', c: '#c8902a', d: '#5a5a66' }, rows: ['...d...', '..aab..', '..bbc..', '..bbc..', '...c...', 'd.....d', '.ddddd.'] },
 };
 function statusIcon(id, cx, y) {
   const A = STATUS_ART[id], R = A.rows, at = (i, j) => j >= 0 && j < 7 && i >= 0 && i < 7 && R[j][i] !== '.';
@@ -919,6 +930,7 @@ function unitStatuses(F, u) {
     if (K.aloft && !u.broken && !(u.grounded > 0)) add('aloft');          // (plan 16, Thing on the Roof: not while it is down on the floor)
     if (K.hotShell && !u.shellCool) add('hotShell');
     if (u.dark) add('darkBlade');          // (plan 16, Frozen Bearer)
+    if (u.lampWard && u.lampWard < 1) add('lampWard');          // (plan 18, stranger) warded by his lamps
     if (u.exposed > 0) add('exposed', u.exposed);
     else if (base > 0 && fightEva(F, u) > 0) add('eva');
     else if (base > 0 && !u.broken) add('pinned');
@@ -938,7 +950,7 @@ function unitStatuses(F, u) {
 }
 // How many are left, in words: "3 turns left"
 const leftOf = S => [S.n && S.unit ? `${S.n} ${S.unit}${S.n > 1 ? 's' : ''} left` : '', S.per ? `${S.per} a turn` : ''].filter(Boolean).join(' · ');
-const FX_ORDER = ['doom', 'poison', 'burn', 'sleep', 'frozen', 'stun', 'confused', 'blind', 'silence', 'weak', 'frost', 'vuln', 'regen', 'protect', 'shell', 'revive'];
+const FX_ORDER = ['doom', 'poison', 'burn', 'sleep', 'frozen', 'stun', 'confused', 'blind', 'silence', 'smother', 'weak', 'frost', 'vuln', 'regen', 'protect', 'shell', 'revive'];
 // A row of status icons from (x, y), each with its turns; each one notes itself for hovering. Returns where it ended.
 // (v0.31.0) maxW: the room it has. What doesn't fit becomes "+N", whose hover note names the rest (Analyze shows all).
 // A row that would run off the right of the screen starts further left.
@@ -1222,6 +1234,7 @@ const Menu = {
     const u = App.F.turn, m = c.move; if (!m) return true;
     if (u && u.bare && m.markBuild) return false;                            // (v0.27.0) unmasked: no Marks
     if (u && c.cmd !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return false;          // (v0.31.0) Silence
+    if (u && c.cmd !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return false;          // (plan 18, stranger) Smother
     if (m.resCost && (!u || u.chime < m.resCost)) return false;               // (v0.27.0) her heals spend Resonance
     return !m.cost || App.F.costOf(m) <= (u ? u.focus : 0);
   },
@@ -1236,6 +1249,7 @@ const Menu = {
     if (!m || !u || this.can(c)) return null;
     if (u.bare && m.markBuild) return 'Unmasked: no new Marks right now';
     if (c.id !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return 'Silenced: no spells or songs right now';
+    if (c.id !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return 'Smothered: no fire skills right now';
     if (m.resCost && u.chime < m.resCost) return `Needs ${m.resCost} Resonance (you have ${u.chime}). Her songs build it`;
     const cost = App.F.costOf(m);
     if (cost > u.focus) return `Needs ${cost} Focus (you have ${u.focus}). Clean presses and clean blocks earn it`;
@@ -1545,34 +1559,43 @@ const Menu = {
 
 // ---------------------------------------------------------------- options
 
+// (v0.57.5, the user: "make the pause menu less intimidating by including tabs for each thing") its 18 rows in five
+// tabs, a few at a time: Q / E or Tab (or a click) turn the tabs; Up / Down choose, Left / Right change. Close ends
+// every tab's list.
+const OPT_TABS = [['battle', 'Battle'], ['display', 'Display'], ['sound', 'Sound'], ['practice', 'Practice'], ['help', 'Help']];
 const Options = {
-  open: false, row: 0,
+  open: false, row: 0, tab: 'battle',
   rows: [
-    { label: 'Timing windows', get: () => Settings.windows[0].toUpperCase() + Settings.windows.slice(1), step(d) { const L = ['strict', 'normal', 'generous', 'assist']; Settings.windows = L[clamp(L.indexOf(Settings.windows) + d, 0, 3)]; }, hint: () => Settings.windows === 'assist' ? 'Assist: presses count as in time much further from the landing. Perfects stay as tight as Generous.' : 'How close to the landing a press must be.' },
-    { label: 'Timing offset', get: () => (Settings.offset > 0 ? '+' : '') + Settings.offset + ' ms', step(d) { Settings.offset = clamp(Settings.offset + d * 5, -150, 150); }, hint: 'Raise it if well-timed presses are judged late.' },
-    { label: 'Battle speed', get: () => ({ slow: 'Slow', calm: 'Calm', normal: 'Normal' })[Settings.pace] || 'Calm', step(d) { const L = ['slow', 'calm', 'normal'], i = L.indexOf(Settings.pace); Settings.pace = L[clamp((i < 0 ? 1 : i) + d, 0, 2)]; }, hint: 'How fast attacks play out. Slower gives you more time to press.' },          // (v0.56.0)
-    { label: 'Text speed', get: () => ({ slow: 'Slow', normal: 'Normal', fast: 'Fast', instant: 'Instant' })[Settings.textSpeed] || 'Normal', step(d) { const L = ['slow', 'normal', 'fast', 'instant'], i = L.indexOf(Settings.textSpeed); Settings.textSpeed = L[clamp((i < 0 ? 1 : i) + d, 0, 3)]; }, hint: 'How fast words appear in scenes and talk. Hold Space to skip ahead.' },          // (v0.56.0)
-    { label: 'Auto text', get: () => (Settings.autoText ? 'On' : 'Off'), step() { Settings.autoText = !Settings.autoText; }, hint: 'Scenes and talk move on by themselves after each line.' },          // (v0.56.0)
-    { label: 'Press timings', get: () => (Settings.practice ? 'On' : 'Off'), step() { Settings.practice = !Settings.practice; }, hint: 'Shows how early or late each press was (P).' },          // (v0.56.0: the ring itself is always shown)
+    { label: 'Timing windows', tab: 'battle', get: () => Settings.windows[0].toUpperCase() + Settings.windows.slice(1), step(d) { const L = ['strict', 'normal', 'generous', 'assist']; Settings.windows = L[clamp(L.indexOf(Settings.windows) + d, 0, 3)]; }, hint: () => Settings.windows === 'assist' ? 'Assist: presses count as in time much further from the landing. Perfects stay as tight as Generous.' : 'How close to the landing a press must be.' },
+    { label: 'Timing offset', tab: 'battle', get: () => (Settings.offset > 0 ? '+' : '') + Settings.offset + ' ms', step(d) { Settings.offset = clamp(Settings.offset + d * 5, -150, 150); }, hint: 'Raise it if well-timed presses are judged late.' },
+    { label: 'Battle speed', tab: 'battle', get: () => ({ slow: 'Slow', calm: 'Calm', normal: 'Normal' })[Settings.pace] || 'Calm', step(d) { const L = ['slow', 'calm', 'normal'], i = L.indexOf(Settings.pace); Settings.pace = L[clamp((i < 0 ? 1 : i) + d, 0, 2)]; }, hint: 'How fast attacks play out. Slower gives you more time to press.' },          // (v0.56.0)
+    { label: 'Text speed', tab: 'display', get: () => ({ slow: 'Slow', normal: 'Normal', fast: 'Fast', instant: 'Instant' })[Settings.textSpeed] || 'Normal', step(d) { const L = ['slow', 'normal', 'fast', 'instant'], i = L.indexOf(Settings.textSpeed); Settings.textSpeed = L[clamp((i < 0 ? 1 : i) + d, 0, 3)]; }, hint: 'How fast words appear in scenes and talk. Hold Space to skip ahead.' },          // (v0.56.0)
+    { label: 'Auto text', tab: 'display', get: () => (Settings.autoText ? 'On' : 'Off'), step() { Settings.autoText = !Settings.autoText; }, hint: 'Scenes and talk move on by themselves after each line.' },          // (v0.56.0)
+    { label: 'Press timings', tab: 'battle', get: () => (Settings.practice ? 'On' : 'Off'), step() { Settings.practice = !Settings.practice; }, hint: 'Shows how early or late each press was (P).' },          // (v0.56.0: the ring itself is always shown)
     // (v0.32.0) volume in tenths: Off, 10% ... 100% (M and N still mute and unmute)
-    { label: 'Sound', get: () => (Settings.sound && Settings.sfxVol ? Settings.sfxVol * 10 + '%' : 'Off'), step(d) { const v = clamp((Settings.sound ? Settings.sfxVol : 0) + d, 0, 10); Settings.sfxVol = v || Settings.sfxVol; Settings.sound = v > 0; if (v) Settings.sfxVol = v; }, hint: 'Each move has its own wind-up and landing sound.' },
-    { label: 'Music', get: () => (Settings.music && Settings.musicVol ? Settings.musicVol * 10 + '%' : 'Off'), step(d) { const v = clamp((Settings.music ? Settings.musicVol : 0) + d, 0, 10); Settings.music = v > 0; if (v) Settings.musicVol = v; }, hint: 'Songs played on recorded instruments (N).' },
-    { label: 'Depth blur', get: () => (Settings.blur ? 'On' : 'Off'), step() { Settings.blur = !Settings.blur; }, hint: 'Softens the top and bottom of the stage.' },
-    { label: 'Hero look', get: () => (Settings.heroLook === 'old' ? 'Old' : 'Gravecaller'), step() { Settings.heroLook = Settings.heroLook === 'old' ? 'gc' : 'old'; View.reset(App.F); }, hint: 'The hero drawn the Gravecaller way, or the old drawing.' },
-    { label: 'Enemy look', get: () => (Settings.enemyLook === 'old' ? 'Old' : 'Gravecaller'), step() { Settings.enemyLook = Settings.enemyLook === 'old' ? 'gc' : 'old'; View.reset(App.F); }, hint: 'The enemies sculpted the Gravecaller way, or the old flat drawings.' },
-    { label: 'Fight', get: () => FIGHTS[App.fight].name, step(d) { const L = FIGHT_ORDER.filter(practiceOK), i = L.indexOf(App.fight); App.fight = L[(i + d + L.length) % L.length];          /* (v0.56.0: only fights with monsters met) */ App.overAt = 0; if (App.screen === 'town') App.backTo = 'town'; newFight(); }, hint: 'Which fight to play. It starts again.' },
-    { label: 'Field', get: () => (App.fieldPick ? FIELDS[App.fieldPick].name : 'Usual'), step(d) { const L = [null].concat(Object.keys(FIELDS)), i = L.indexOf(App.fieldPick || null); App.fieldPick = L[(i + d + L.length) % L.length]; if (!App.runKind && App.F) { App.overAt = 0; if (App.screen === 'town') App.backTo = 'town'; newFight(); } }, hint: 'Where practice fights happen. Usual: the place that fits the fight. It starts again.' },          // (v0.39.0)
-    { label: 'Motion', get: () => (Settings.motion === 'reduced' ? 'Reduced' : 'Full'), step() { Settings.motion = Settings.motion === 'reduced' ? 'full' : 'reduced'; }, hint: 'Reduced: menus appear at once, and the camera shakes less.' },
-    { label: 'Controls', get: () => '', step() { Controls.open = true; Controls.row = 0; Controls.wait = false; }, hint: 'Choose your own keys.' },
-    { label: 'Mute in background', get: () => (Settings.bgMute ? 'On' : 'Off'), step() { Settings.bgMute = !Settings.bgMute; }, hint: 'Silence the game while you are in another tab or window.' },
-    { label: 'Fullscreen', get: () => (document.fullscreenElement ? 'On' : 'Off'), step() { toggleFullscreen(); }, hint: 'Fill the screen (F). Esc stays in the game; hold Esc to leave.' },
-    { label: 'Glossary', get: () => '', step() { Options.open = false; Glossary.show(); }, hint: 'Every effect and battle rule, explained (G).' },
-    { label: 'Close', get: () => '', step() { Options.open = false; }, hint: '' },
-  ],
-  X: 170, Y: 12, W: 300, H: 336, RH: 14,     // (v0.22.0: taller for the Music row; v0.32.0: 14 rows, a little tighter; v0.56.0: 16 rows, tighter again)
+    { label: 'Sound', tab: 'sound', get: () => (Settings.sound && Settings.sfxVol ? Settings.sfxVol * 10 + '%' : 'Off'), step(d) { const v = clamp((Settings.sound ? Settings.sfxVol : 0) + d, 0, 10); Settings.sfxVol = v || Settings.sfxVol; Settings.sound = v > 0; if (v) Settings.sfxVol = v; }, hint: 'Each move has its own wind-up and landing sound.' },
+    { label: 'Music', tab: 'sound', get: () => (Settings.music && Settings.musicVol ? Settings.musicVol * 10 + '%' : 'Off'), step(d) { const v = clamp((Settings.music ? Settings.musicVol : 0) + d, 0, 10); Settings.music = v > 0; if (v) Settings.musicVol = v; }, hint: 'Songs played on recorded instruments (N).' },
+    { label: 'Depth blur', tab: 'display', get: () => (Settings.blur ? 'On' : 'Off'), step() { Settings.blur = !Settings.blur; }, hint: 'Softens the top and bottom of the stage.' },
+    { label: 'Hero look', tab: 'display', get: () => (Settings.heroLook === 'old' ? 'Old' : 'Gravecaller'), step() { Settings.heroLook = Settings.heroLook === 'old' ? 'gc' : 'old'; View.reset(App.F); }, hint: 'The hero drawn the Gravecaller way, or the old drawing.' },
+    { label: 'Enemy look', tab: 'display', get: () => (Settings.enemyLook === 'old' ? 'Old' : 'Gravecaller'), step() { Settings.enemyLook = Settings.enemyLook === 'old' ? 'gc' : 'old'; View.reset(App.F); }, hint: 'The enemies sculpted the Gravecaller way, or the old flat drawings.' },
+    { label: 'Fight', tab: 'practice', get: () => FIGHTS[App.fight].name, step(d) { const L = FIGHT_ORDER.filter(practiceOK), i = L.indexOf(App.fight); App.fight = L[(i + d + L.length) % L.length];          /* (v0.56.0: only fights with monsters met) */ App.overAt = 0; if (App.screen === 'town') App.backTo = 'town'; newFight(); }, hint: 'Which fight to play. It starts again.' },
+    { label: 'Field', tab: 'practice', get: () => (App.fieldPick ? FIELDS[App.fieldPick].name : 'Usual'), step(d) { const L = [null].concat(Object.keys(FIELDS)), i = L.indexOf(App.fieldPick || null); App.fieldPick = L[(i + d + L.length) % L.length]; if (!App.runKind && App.F) { App.overAt = 0; if (App.screen === 'town') App.backTo = 'town'; newFight(); } }, hint: 'Where practice fights happen. Usual: the place that fits the fight. It starts again.' },          // (v0.39.0)
+    { label: 'Motion', tab: 'display', get: () => (Settings.motion === 'reduced' ? 'Reduced' : 'Full'), step() { Settings.motion = Settings.motion === 'reduced' ? 'full' : 'reduced'; }, hint: 'Reduced: menus appear at once, and the camera shakes less.' },
+    { label: 'Controls', tab: 'help', get: () => '', step() { Controls.open = true; Controls.row = 0; Controls.wait = false; }, hint: 'Choose your own keys.' },
+    { label: 'Mute in background', tab: 'sound', get: () => (Settings.bgMute ? 'On' : 'Off'), step() { Settings.bgMute = !Settings.bgMute; }, hint: 'Silence the game while you are in another tab or window.' },
+    { label: 'Fullscreen', tab: 'display', get: () => (document.fullscreenElement ? 'On' : 'Off'), step() { toggleFullscreen(); }, hint: 'Fill the screen (F). Esc stays in the game; hold Esc to leave.' },
+    { label: 'Glossary', tab: 'help', get: () => '', step() { Options.open = false; Glossary.show(); }, hint: 'Every effect and battle rule, explained (G).' },
+    { label: 'Close', tab: null, get: () => '', step() { Options.open = false; }, hint: '' },
 
+  ],
+  X: 160, Y: 58, W: 320, H: 244, RH: 16, TY: 46, LY: 60,
+
+  list() { return this.rows.filter(r => r.tab === this.tab || r.tab === null); },
+  cur() { const L = this.list(); this.row = clamp(this.row, 0, L.length - 1); return L[this.row]; },
+  turn(d) { const n = OPT_TABS.length, k = OPT_TABS.findIndex(t => t[0] === this.tab); this.pick(OPT_TABS[(k + d + n) % n][0]); },
+  pick(t) { if (t === this.tab) return; this.tab = t; this.row = 0; Sfx.play('uiMove'); },
   change(d) {
-    this.rows[this.row].step(d);
+    this.cur().step(d);
     Store.save();
     const F = App.F;
     F.win = WINDOWS[Settings.windows]; F.hold = Math.max(0, Settings.offset) / 1000;
@@ -1580,30 +1603,54 @@ const Options = {
   },
   key(code) {
     if (Controls.open) { Controls.key(code); return; }          // (v0.33.0)
+    const n = this.list().length;
     if (code === 'Escape' || code === 'KeyO') { this.open = false; Sfx.play('ui'); }
-    else if (code === 'ArrowUp' || code === 'KeyW') { this.row = (this.row + this.rows.length - 1) % this.rows.length; Sfx.play('uiMove'); }
-    else if (code === 'ArrowDown' || code === 'KeyS') { this.row = (this.row + 1) % this.rows.length; Sfx.play('uiMove'); }
+    else if (code === 'KeyQ') this.turn(-1);
+    else if (code === 'KeyE') this.turn(1);
+    else if (code === 'Tab') this.turn(App.shift ? -1 : 1);
+    else if (code === 'ArrowUp' || code === 'KeyW') { this.row = (this.row + n - 1) % n; Sfx.play('uiMove'); }
+    else if (code === 'ArrowDown' || code === 'KeyS') { this.row = (this.row + 1) % n; Sfx.play('uiMove'); }
     else if (code === 'ArrowLeft' || code === 'KeyA') this.change(-1);
     else if (code === 'ArrowRight' || code === 'KeyD' || code === 'Enter' || code === 'Space') this.change(1);
   },
-  rowAt(x, y) { const i = Math.floor((y - (this.Y + 36)) / this.RH); return x >= this.X + 10 && x <= this.X + this.W - 10 && i >= 0 && i < this.rows.length ? i : -1; },
-  click(x, y, button) { if (Controls.open) { Controls.click(x, y, button); return; } const i = this.rowAt(x, y); if (i >= 0) { this.row = i; this.change(button === 2 ? -1 : 1); } },
-  hover(x, y) { const i = this.rowAt(x, y); if (i >= 0 && i !== this.row) { this.row = i; Sfx.play('uiMove'); } },          // (v0.56.0)
+  // the tabs across the top: where each label sits (centred as a group)
+  tabs() {
+    const ws = OPT_TABS.map(([, n]) => uiTextW(n.toUpperCase(), { track: 1 })), gap = 18, all = ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1);
+    let x = Math.round(this.X + this.W / 2 - all / 2) + 4;
+    return OPT_TABS.map(([t, n], i) => { const r = { t, n: n.toUpperCase(), x, w: ws[i] }; x += ws[i] + gap; return r; });
+  },
+  tabAt(x, y) { const T = this.tabs().find(q => x >= q.x - 6 && x < q.x + q.w + 6 && y >= this.Y + this.TY - 10 && y < this.Y + this.TY + 4); return T ? T.t : null; },
+  rowAt(x, y) { const i = Math.floor((y - (this.Y + this.LY)) / this.RH); return x >= this.X + 10 && x <= this.X + this.W - 10 && i >= 0 && i < this.list().length ? i : -1; },
+  click(x, y, button) {
+    if (Controls.open) { Controls.click(x, y, button); return; }
+    const t = this.tabAt(x, y); if (t) { this.pick(t); return; }
+    const i = this.rowAt(x, y); if (i >= 0) { this.row = i; this.change(button === 2 ? -1 : 1); }
+  },
+  hover(x, y) { if (Controls.open) return; const i = this.rowAt(x, y); if (i >= 0 && i !== this.row) { this.row = i; Sfx.play('uiMove'); } },          // (v0.56.0)
   draw() {
     if (Controls.open) { Controls.draw(); return; }          // (v0.33.0)
-    const { X, Y, W, H } = this;
+    const { X, Y, W, H } = this, L = this.list(), cur = this.cur();
     uiBox(0, 0, AW, AH, 'rgba(10,5,5,0.6)');
-    const w = UIA.now(), open = UIA.since('options', this.open, w), ps = UIA.since('options.row', this.row, w);
-    uiPanel(X - Math.round((1 - uiEase(open, 0.12)) * 40), Y, W, H, 'OPTIONS');
-    this.rows.forEach((r, i) => {
-      const y = Y + 36 + i * this.RH, on = i === this.row;
-      if (on) uiRow(X + 10 - Math.round(4 * uiBack(ps, 0.09)), y, W - 24, this.RH, true, w, { sweep: uiEase(ps, 0.12) });
-      uiText(r.label, X + 20, y + 11, { color: on ? '#ffffff' : HY.body });
+    const w = UIA.now(), open = UIA.since('options', this.open, w), ps = UIA.since('options.row', this.tab + this.row, w), pt = UIA.since('options.tab', this.tab, w);
+    uiPanel(X - Math.round((1 - uiEase(open, 0.12)) * 40), Y, W, H, 'OPTIONS', { big: false });
+    // the tabs: the chosen one lit, with an ember line under it that sweeps out as it is chosen (as the glossary's)
+    for (const T of this.tabs()) {
+      const on = T.t === this.tab;
+      uiText(T.n, T.x, Y + this.TY, { color: on ? HY.gold : HY.dim, track: 1 });
+      if (on) { const k = uiEase(pt, 0.14), lw = Math.max(1, Math.round((T.w + 6) * k)); uiBox(T.x - 3, Y + this.TY + 3, lw, 1, HY.hot[2]); uiBox(T.x - 3, Y + this.TY + 4, lw, 1, HY.coal[3]); }
+    }
+    uiBox(X + 26, Y + this.TY + 8, W - 50, 1, HY.coal[3]);
+    // the tab's rows slide in a little as it is chosen
+    const slide = Math.round((1 - uiEase(pt, 0.14)) * 10);
+    L.forEach((r, i) => {
+      const y = Y + this.LY + i * this.RH, on = i === this.row;
+      if (on) uiRow(X + 10 - Math.round(4 * uiBack(ps, 0.09)), y, W - 24, this.RH - 2, true, w, { sweep: uiEase(ps, 0.12) });
+      uiText(r.label, X + 20 + slide, y + 10, { color: on ? '#ffffff' : HY.body });
       const v = r.get();
-      if (v) uiText(on ? '< ' + v + ' >' : v, X + W - 20, y + 11, { color: on ? '#ffe08c' : HY.cream, align: 'right' });
+      if (v) uiText(on ? '< ' + v + ' >' : v, X + W - 20, y + 10, { color: on ? '#ffe08c' : HY.cream, align: 'right' });
     });
-    { const hh = this.rows[this.row].hint; uiText(typeof hh === 'function' ? hh() : hh, X + W / 2, Y + H - 22, { color: HY.dim, align: 'center' }); }
-    uiText('Arrows to change · Esc to close', X + W / 2, Y + H - 10, { color: HY.faint, align: 'center' });
+    { const hh = cur.hint, s = typeof hh === 'function' ? hh() : hh; uiWrapLines(s || '', W - 40, { color: HY.dim }).slice(0, 2).forEach((l, i, A) => uiText(l, X + W / 2, Y + H - 34 + i * 10 - (A.length > 1 ? 4 : 0), { color: HY.dim, align: 'center' })); }
+    uiText('Q/E: tabs  ·  Arrows: choose and change  ·  Esc: close', X + W / 2, Y + H - 10, { color: HY.faint, align: 'center' });
   },
 };
 
@@ -1820,6 +1867,8 @@ const DODGE_KEYS = new Set(['ShiftLeft', 'ShiftRight', 'KeyK', 'KeyX']);
 // not restart.
 const QWER_KEYS = { KeyQ: 'q', KeyW: 'w', KeyE: 'e', KeyR: 'r', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyF: 'f' };
 // (the ultimate's keys are Q W E R; a spell's reach down to A S D F)
+// (plan 18, stranger) how long the end of a fight waits before VICTORY: longer when a boss yields, so he can bow and go
+const overWait = F => (F && F.units.some(u => u.yielded) ? 3.4 : 0.9);
 const keyedNow = () => { const F = App.F, a = F.act || F.lastAct; return !!a && (!!a.move.keyed || a.move.kind === 'cast' || !!a.move.sweep || !!a.move.string) && !F.over && (F.act === a || F.t < a.endT + 1); };
 
 // A practice fight is left: back to the Yard, or to the run's map if it was started from there.
@@ -1828,7 +1877,7 @@ function leavePractice() { if (App.backTo === 'town' || !Run.s || Run.s.result) 
 function gamePress(key, ts) {
   const F = App.F;
   if (F.over) {
-    if (key === 'act' && App.wall > App.overAt + 0.9) {
+    if (key === 'act' && App.wall > App.overAt + overWait(App.F)) {
       // a run's fight: on to its reward, or the end of the run; a practice fight: back to the map
       if (App.runKind === 'lesson') Tutorial.done();
       else if (App.runKind) {
@@ -1864,6 +1913,7 @@ function boot() {
     if (Options.open && Controls.open) { e0.preventDefault(); if (!e0.repeat) { Sfx.start(); Controls.key(e0.code); } return; }
     const e = { code: e0.pad ? e0.code : keyFrom(e0.code), repeat: e0.repeat, timeStamp: e0.timeStamp, key: e0.key, preventDefault: () => e0.preventDefault() };
     if (e.code !== e0.code) e0.preventDefault();
+    App.keyAt = App.wall;          // (v0.57.1) when a key was last pressed (fields are painted ahead only on a quiet screen)
     if (ACT_KEYS.has(e.code) && !e.repeat) { App.actHeld = true; App.actDownAt = App.wall; }          // (v0.56.0: held, it speeds up the waiting parts)
     if (e.repeat) { if (ACT_KEYS.has(e.code) || e.code.startsWith('Arrow')) e.preventDefault(); return; }
     Sfx.start();
@@ -1909,7 +1959,7 @@ function boot() {
   window.addEventListener('keyup', e => { if (ACT_KEYS.has(e.pad ? e.code : keyFrom(e.code)) && !Options.open && !Menu.mode && App.screen === 'fight') gamePress('release', e.timeStamp); });
   const artXY = e => { const dpr = window.devicePixelRatio || 1, r = App.canvas.getBoundingClientRect(); return [((e.clientX - r.left) * dpr - view.ox) / (view.s * APX), ((e.clientY - r.top) * dpr - view.oy) / (view.s * APX)]; };
   App.canvas.addEventListener('mousedown', e => {
-    Sfx.start(); App.padUsed = false;
+    Sfx.start(); App.padUsed = false; App.keyAt = App.wall;
     e.preventDefault();
     if (Confirm.open) { Confirm.click(...artXY(e), e.button); return; }          // (v0.56.0)
     // (v0.56.0) a key shown on screen is a button: the click presses that key (not mid-fight, where a click is a press)

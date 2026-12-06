@@ -417,4 +417,7 @@ function heroElbow(S, H, pole, l = 6.5) {
   return { x: S.x + nx * x + px * h, y: S.y + ny * x + py * h };
 }
 // two poses mixed channel by channel (as poses blend in a move)
-function poseMix(a, b, s) { const o = {}; for (const c in b) o[c] = a[c] === undefined ? b[c] : a[c] + (b[c] - a[c]) * s; return o; }
+// (v0.57.4) turn: a whole-body turn in degrees (the rival's flips), blended the short way round, so a flip can end at 360
+// and the next pose at 0 without it spinning back. Every other channel straight.
+const turnD = d => ((d % 360) + 540) % 360 - 180;
+function poseMix(a, b, s) { const o = {}; for (const c in b) o[c] = a[c] === undefined ? b[c] : c === 'turn' ? a[c] + turnD(b[c] - a[c]) * s : a[c] + (b[c] - a[c]) * s; return o; }

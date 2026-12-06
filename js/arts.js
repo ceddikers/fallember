@@ -7,18 +7,18 @@
 // The new moves use the poses and effects their fighters already have; what differs is the rhythm and the trade.
 
 Object.assign(MOVES, {
-  // Searing Brand (hero, press): two cuts, close together. The second, in time, knocks the enemy's next turn
-  // back. Less damage than Rising Ember; it buys time.
+  // Searing Brand (hero, press): two cuts, close together. The second, in time, brands the enemy: Weak, so it
+  // hits softer for two turns. (v0.57.2: was a push, the same job as Rising Ember's slam; now a different one.)
   searBrand: {
     name: 'Searing Brand', who: 'hero', reach: 58, cost: 2, delay: 1, kind: 'press',
     hint: 'Two cuts, close together. Press as each lands.',
-    note: 'The second in time: its turn pushed back.',
+    note: 'The second cut in time: the enemy is Weak (hits softer) for 2 turns.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.56, input: 'press', wt: 5, str: 0.9, mag: 0.3, wind: -0.24, sfx: 'windA',
         keys: [[-0.16, 'gatherA', 0.08], [0, 'cutA', 0.045, 'in'], [0.11, 'followA', 0.06, 'out']],
         slash: { a0: 128, a1: -52, r: 44, w: 8 } },
-      { at: 0.92, input: 'press', wt: 7, str: 1.1, mag: 0.4, push: { clean: 0.4, good: 0.18 }, wind: -0.2, sfx: 'windB',
+      { at: 0.92, input: 'press', wt: 7, str: 1.1, mag: 0.4, inflict: { id: 'weak', n: 2 }, wind: -0.2, sfx: 'windB',
         keys: [[-0.13, 'gatherB', 0.07], [0, 'cutB', 0.045, 'in'], [0.11, 'followB', 0.06, 'out']],
         slash: { a0: -160, a1: 92, r: 46, w: 10 } },
     ],

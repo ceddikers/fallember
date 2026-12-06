@@ -13,6 +13,10 @@
 // New blow fields (engine.js): mark n (Marks left), reap k (+k per Mark, takes them), sureAt n (a sure crit on
 // that many Marks), plateCut k (ignores that share of Plate), healParty, cleanse, bless n, raise k, spendChime.
 
+// (v0.57.2) his flourish after a sweep (Passata, Remise, Tierce): a twirl of the blade overhead and the point brought up
+// before his face, a glint off it (the move's flourish time), then home. It starts once the last cut's follow-through is
+// done (the axel's lands at 0.22); laid over it, the twirl got two frames and jumped.
+const DS_FLOURISH = [[0.34, 'flA', 0.12, 'out'], [0.42, 'flB', 0.06], [0.49, 'flA', 0.05], [0.6, 'flC', 0.08, 'in'], [0.92, 'home', 0.24]];
 Object.assign(MOVES, {
   // ================================================================ the duelist
   // Passata: his basic string. Two thrusts, a breath, a falling cut and a thrust over it. Uneven on purpose:
@@ -32,7 +36,7 @@ Object.assign(MOVES, {
         keys: [[-0.12, 'thHiG', 0.07], [0, 'thHi', 0.045, 'in'], [0.1, 'thHiF', 0.05, 'out']] },
     ],
     tail: [[0.24, 'settle', 0.1], [0.46, 'home', 0.2]], end: 0.5,
-    cutTail: [[0.2, 'slip', 0.1], [0.38, 'settle', 0.12], [0.62, 'home', 0.2]], cutEnd: 0.64,
+    cutTail: [[0.3, 'slip', 0.1], [0.48, 'settle', 0.12], [0.72, 'home', 0.2]], cutEnd: 0.74,          // (v0.57.2: after the follow-through)
   },
   // (v0.27.2) The sweep (his basic attack masked). The user: "like tidus? where the mark goes back and forth and
   // you gotta time it in the center, but it gets faster and faster", then "make him apply marks on the q press,
@@ -58,8 +62,8 @@ Object.assign(MOVES, {
         slash: { a0: -100, a1: 60, r: 46, w: 9 } },
     ],
     // (v0.29.2) a twirl of the blade overhead and the point brought up before his face, a glint off it, then home
-    tail: [[0.2, 'flA', 0.1, 'out'], [0.28, 'flB', 0.06], [0.35, 'flA', 0.05], [0.46, 'flC', 0.08, 'in'], [0.78, 'home', 0.24]], end: 0.82, flourish: 0.46,
-    cutTail: [[0.2, 'slip', 0.1], [0.38, 'settle', 0.12], [0.62, 'home', 0.2]], cutEnd: 0.64,
+    tail: DS_FLOURISH, end: 0.96, flourish: 0.6,
+    cutTail: [[0.3, 'slip', 0.1], [0.48, 'settle', 0.12], [0.72, 'home', 0.2]], cutEnd: 0.74,          // (v0.57.2: after the follow-through)
   },
   // (v0.27.0) Unmasked, his basic is the old fixed string, and it leaves no Marks (a stand-in until the user
   // chooses how his unmasked moves are pressed)
@@ -94,8 +98,8 @@ Object.assign(MOVES, {
         slash: { a0: 200, a1: -10, r: 48, w: 8 } },
     ],
     // (v0.29.2) a twirl of the blade overhead and the point brought up before his face, a glint off it, then home
-    tail: [[0.2, 'flA', 0.1, 'out'], [0.28, 'flB', 0.06], [0.35, 'flA', 0.05], [0.46, 'flC', 0.08, 'in'], [0.78, 'home', 0.24]], end: 0.82, flourish: 0.46,
-    cutTail: [[0.2, 'slip', 0.1], [0.38, 'settle', 0.12], [0.62, 'home', 0.2]], cutEnd: 0.64,
+    tail: DS_FLOURISH, end: 0.96, flourish: 0.6,
+    cutTail: [[0.3, 'slip', 0.1], [0.48, 'settle', 0.12], [0.72, 'home', 0.2]], cutEnd: 0.74,          // (v0.57.2: after the follow-through)
   },
   // Tierce: three quick crossings, a narrow gold core, and the mark moves: each crossing is judged at a different
   // place on the bar (zone: where, as a share of the half-bar), so the eye has to go there first.
@@ -115,8 +119,8 @@ Object.assign(MOVES, {
         slash: { a0: -100, a1: 60, r: 46, w: 9 } },
     ],
     // (v0.29.2) a twirl of the blade overhead and the point brought up before his face, a glint off it, then home
-    tail: [[0.2, 'flA', 0.1, 'out'], [0.28, 'flB', 0.06], [0.35, 'flA', 0.05], [0.46, 'flC', 0.08, 'in'], [0.78, 'home', 0.24]], end: 0.82, flourish: 0.46,
-    cutTail: [[0.2, 'slip', 0.1], [0.38, 'settle', 0.12], [0.62, 'home', 0.2]], cutEnd: 0.64,
+    tail: DS_FLOURISH, end: 0.96, flourish: 0.6,
+    cutTail: [[0.3, 'slip', 0.1], [0.48, 'settle', 0.12], [0.72, 'home', 0.2]], cutEnd: 0.74,          // (v0.57.2: after the follow-through)
   },
   // (v0.28.1) The user: "i want the chargeup to be at the start, so maybe the camera zooms into him, or something
   // and he takes a pose, and then we do the charge up". Each of these opens with him drawing the blade back along
@@ -226,7 +230,7 @@ Object.assign(MOVES, {
         slash: { a0: 120, a1: -50, r: 40, w: 7 } },
     ],
     tail: [[0.26, 'settle', 0.12], [0.5, 'home', 0.2]], end: 0.54,
-    cutTail: [[0.2, 'slip', 0.1], [0.38, 'settle', 0.12], [0.62, 'home', 0.2]], cutEnd: 0.64,
+    cutTail: [[0.3, 'slip', 0.1], [0.48, 'settle', 0.12], [0.72, 'home', 0.2]], cutEnd: 0.74,          // (v0.57.2: after the follow-through)
   },
   // Crescent Veil: a flat sweep through the front enemy that carries through all of them, then a rising cut.
   // A Mark on each enemy for each clean one. (v0.28.0: out of his list for now; he is single target)
@@ -353,14 +357,15 @@ Object.assign(MOVES, {
     tail: [[0.28, 'settle', 0.14], [0.5, 'idle', 0.2]], end: 0.54,
   },
   // (v0.44.0) Her lore: moves she learned by watching monsters, done her way, with her bow (LORE below)
-  // Gore Shot (the tusker's gore): down on one knee, one heavy arrow through every enemy.
+  // Gore Shot (the tusker's gore): down on one knee, one heavy arrow into one enemy. (v0.57.2: was through every
+  // enemy, the same job as Piercing Shot; now the one that breaks a single foe open.)
   goreShot: {
-    name: 'Gore Shot', who: 'archer', lore: 'tusker', ranged: true, cost: 3, delay: 1.3, kind: 'hold', all: true,
-    hint: 'Down on one knee, one heavy arrow. Hold all the way, let go as it flares. It goes through every enemy.',
-    note: 'Hits every enemy.',
+    name: 'Gore Shot', who: 'archer', lore: 'tusker', ranged: true, cost: 3, delay: 1.3, kind: 'hold',
+    hint: 'Down on one knee, one heavy arrow at one enemy. Hold all the way, let go as it flares.',
+    note: 'Fills its break bar fast. A clean shot: it takes more damage for 2 turns.',
     lead: [[0.14, 'nock', 0.12], [0.36, 'goreCr', 0.2]],
     blows: [
-      { at: 1.7, input: 'hold', wt: 14, str: 2.2, wind: -1.2, sfx: 'draw', arrow: 3, gore: true,
+      { at: 1.7, input: 'hold', wt: 22, str: 2.4, wind: -1.2, sfx: 'draw', arrow: 3, gore: true, inflict: { id: 'vuln', n: 2 }, cleanOnly: true,
         keys: [[-1.1, 'goreCr', 0.1], [-0.05, 'goreFull', 1.0], [0, 'goreLoose', 0.045, 'in'], [0.2, 'goreLooseF', 0.12, 'out']] },
     ],
     tail: [[0.4, 'settle', 0.2], [0.64, 'idle', 0.2]], end: 0.68,

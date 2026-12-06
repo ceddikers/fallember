@@ -101,7 +101,7 @@ Object.assign(MOVES, {
       { at: 1.9, input: 'f', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[-0.1, 'flD', 0.09], [0, 'flDh', 0.04, 'in']] },
       // she lifts the book and throws the lark up; it flies to the enemy and wraps it in a ring of fire (the first hit)
       { at: 2.86, input: 'auto', wt: 3, mag: 1.0, flWrap: true, twist: { wind: { inflict: { id: 'burn', n: 3 } } },
-        keys: [[-0.64, 'flLift', 0.14], [-0.56, 'flToss', 0.05, 'in'], [-0.4, 'flTossF', 0.14, 'out'], [0, 'flWatch', 0.24]] },
+        keys: [[-0.64, 'flLift', 0.14], [-0.54, 'flToss', 0.08, 'in'], [-0.4, 'flTossF', 0.14, 'out'], [0, 'flWatch', 0.24]] },
       // it dives into the enemy and bursts into a blossom of flame
       { at: 3.36, input: 'auto', wt: 10, mag: 2.4, flBurst: true, sunder: 1, inflict: { id: 'burn', n: 3 },
         keys: [[-0.18, 'flPoint', 0.14], [0, 'flOpen', 0.05, 'in'], [0.16, 'flOpenF', 0.12, 'out']] },

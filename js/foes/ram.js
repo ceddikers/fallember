@@ -353,7 +353,8 @@ function trSeg(q, a, b, col, halo) {
 // lvl: 3 white-hot, 2 hot, 1 cooling. depth: 0 the main channel.
 function trBoltDraw(q, x0, y0, x1, y1, seed, lvl, depth = 0, o = {}) {
   if (lvl <= 0) return;
-  const L = trPath(x0, y0, x1, y1, seed, o.rough || 1), core = TR_EL[lvl >= 3 ? 4 : lvl === 2 ? 3 : 2], halo = depth === 0 && lvl >= 2 && !o.thin ? TR_EL[2] : null;
+  const P = o.pal || TR_EL;          // (v0.57.3) o.pal: another colour of lightning (the rival's gold-white)
+  const L = trPath(x0, y0, x1, y1, seed, o.rough || 1), core = P[lvl >= 3 ? 4 : lvl === 2 ? 3 : 2], halo = depth === 0 && lvl >= 2 && !o.thin ? P[2] : null;
   for (let i = 0; i < L.length - 1; i++) trSeg(q, L[i], L[i + 1], core, halo);
   if (depth >= 2) return;
   const fk = o.forks === undefined ? 0.4 : o.forks;
@@ -363,7 +364,7 @@ function trBoltDraw(q, x0, y0, x1, y1, seed, lvl, depth = 0, o = {}) {
     const rem = Math.hypot(x1 - a[0], y1 - a[1]), l = rem * (0.25 + hash2(i, seed, 8) * 0.3) + 4;
     let ex = a[0] + Math.cos(ang) * l, ey = a[1] + Math.sin(ang) * l;
     if (o.floorY !== undefined) ey = Math.min(ey, o.floorY);
-    trBoltDraw(q, a[0], a[1], ex, ey, seed * 3 + i, lvl - 1 + (depth === 0 && lvl === 3 ? 1 : 0) - (depth ? 1 : 0), depth + 1, { rough: 1.2, thin: true, forks: fk * 0.6, floorY: o.floorY });
+    trBoltDraw(q, a[0], a[1], ex, ey, seed * 3 + i, lvl - 1 + (depth === 0 && lvl === 3 ? 1 : 0) - (depth ? 1 : 0), depth + 1, { rough: 1.2, thin: true, forks: fk * 0.6, floorY: o.floorY, pal: o.pal });
   }
 }
 // how hot a bolt is, frame by frame: strike, flicker, restrike, gone (30 a second, in steps)
@@ -373,7 +374,7 @@ const trLvl = (dt, sp = 1) => TR_FLICK[Math.min(TR_FLICK.length - 1, Math.floor(
 // e: bolts: [[x0, y0, x1, y1], ...], seed, sp (flicker speed), floorY
 FX_KINDS.trBolt = (q, e, u, dt) => {
   const lv = trLvl(dt, e.sp || 1), re = Math.floor(dt * 30 * (e.sp || 1)) >= 3 ? 1 : 0;
-  e.bolts.forEach((b, i) => trBoltDraw(q, b[0], b[1], b[2], b[3], e.seed * 11 + i * 5 + re, Math.min(lv, e.max || 3), 0, { forks: e.forks, floorY: e.floorY, thin: e.thin }));
+  e.bolts.forEach((b, i) => trBoltDraw(q, b[0], b[1], b[2], b[3], e.seed * 11 + i * 5 + re, Math.min(lv, e.max || 3), 0, { forks: e.forks, floorY: e.floorY, thin: e.thin, pal: e.pal }));
 };
 
 // Lightning run along the floor from (x0, y) to (x1, y): it crawls there in dur, hugging the floor with forks that
@@ -382,7 +383,7 @@ FX_KINDS.trBolt = (q, e, u, dt) => {
 // (the floor seen at a slant: the channel wanders far side to side across it, so its offsets are squashed upright)
 function trFloorPath(e) { return trPath(e.x0, e.y, e.x1, e.y, e.seed, 1.5).map(([x, y]) => [x, e.y + (y - e.y) * 0.4]); }
 FX_KINDS.trCrawl = (q, e, u, dt) => {
-  const head = clamp(dt / e.dur, 0, 1), L = trFloorPath(e), n = L.length - 1, reach = head * n, tq = Math.floor(dt * 30), keep = e.big ? 0.13 : 0.09;
+  const P = e.pal || TR_EL, head = clamp(dt / e.dur, 0, 1), L = trFloorPath(e), n = L.length - 1, reach = head * n, tq = Math.floor(dt * 30), keep = e.big ? 0.13 : 0.09;
   // the channel just behind its head, flickering; it is gone a moment after the head has passed (a running spark,
   // not a line left lying on the floor)
   for (let i = 0; i < n; i++) {
@@ -392,20 +393,20 @@ FX_KINDS.trCrawl = (q, e, u, dt) => {
     const lv = age < 0.035 ? 3 : (hash2(i, tq, e.seed) < 0.7 ? 2 : 1);
     const a = L[i], b = i + 1 > reach ? [lerp(L[i][0], L[i + 1][0], reach - i), lerp(L[i][1], L[i + 1][1], reach - i)] : L[i + 1];
     const j = (hash2(i, tq, e.seed + 1) - 0.5) * 2;
-    trSeg(q, [a[0], a[1] + j], [b[0], b[1] - j], TR_EL[lv === 3 ? 4 : 3], lv >= 2 ? TR_EL[2] : null);
-    if (e.big && lv >= 2) trSeg(q, [a[0], a[1] + j - 1], [b[0], b[1] - j - 1], TR_EL[3], null);
+    trSeg(q, [a[0], a[1] + j], [b[0], b[1] - j], P[lv === 3 ? 4 : 3], lv >= 2 ? P[2] : null);
+    if (e.big && lv >= 2) trSeg(q, [a[0], a[1] + j - 1], [b[0], b[1] - j - 1], P[3], null);
     // forks: half splayed along the floor, half leaping up off it
     if (hash2(i, e.seed, 9) < (e.big ? 0.6 : 0.45) && age < keep * 0.8) {
       const up = hash2(i, e.seed, 10) < 0.5, sd = hash2(i, tq >> 1, 11) < 0.5 ? -1 : 1, l = (8 + hash2(i, e.seed, 12) * 12) * (e.big ? 1.6 : 1);
       const ex = a[0] + sd * l * (up ? 0.35 : 0.7), ey = up ? a[1] - l : a[1] + sd * l * 0.2;
-      trBoltDraw(q, a[0], a[1], ex, ey, e.seed + i * 7 + (tq >> 1), lv - (up ? 0 : 1), 1, { thin: true, forks: 0.3 });
+      trBoltDraw(q, a[0], a[1], ex, ey, e.seed + i * 7 + (tq >> 1), lv - (up ? 0 : 1), 1, { thin: true, forks: 0.3, pal: e.pal });
     }
   }
   // it climbs him
   const ta = dt - e.dur;
   if (ta >= 0 && ta < 0.2) {
     const lv = trLvl(ta, 1.3), m = e.big ? 4 : 2;
-    for (let i = 0; i < m; i++) trBoltDraw(q, e.x1 + (i - (m - 1) / 2) * 4, e.y, e.x1 + (hash2(i, e.seed, 13) - 0.5) * 10, e.y - 16 - hash2(i, e.seed, 14) * (e.big ? 16 : 8), e.seed + 50 + i + (ta > 0.1 ? 1 : 0), lv, i ? 1 : 0, { thin: !!i, forks: 0.3 });
+    for (let i = 0; i < m; i++) trBoltDraw(q, e.x1 + (i - (m - 1) / 2) * 4, e.y, e.x1 + (hash2(i, e.seed, 13) - 0.5) * 10, e.y - 16 - hash2(i, e.seed, 14) * (e.big ? 16 : 8), e.seed + 50 + i + (ta > 0.1 ? 1 : 0), lv, i ? 1 : 0, { thin: !!i, forks: 0.3, pal: e.pal });
   }
 };
 // a scorch where the lightning went into the floor: short seams forking out from the spot, violet-white, cooling in

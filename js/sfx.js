@@ -205,6 +205,29 @@ const Sfx = {
   // a water drop: a sine that leaps up an octave in a few hundredths of a second
   drop(t, f, gain = 0.05) { this.tone(t, 0.07 * this.vary(0.2), { type: 'sine', f0: f * this.vary(0.03), f1: f * 1.9, gain, attack: 0.002, air: 0.6 }); },
   // small bits falling after a blow (stone, ice, dirt)
+  // (v0.57.3) a swell drawn in toward a hit (a slowed-down breath in): noise through a low-pass opening from f0 to f1
+  // and growing from nothing to its loudest at t + dur, then cut. o: f0, f1, gain, q, air
+  swell(t, dur, o = {}) {
+    const ac = this.ac, s = this._noise(t, 0.7), lp = ac.createBiquadFilter(), g = ac.createGain(), d = Math.max(0.05, dur), v = o.gain ?? 0.2; g.gain.value = 0;
+    lp.type = o.type || 'lowpass'; lp.Q.value = o.q || 1.2;
+    lp.frequency.setValueAtTime(o.f0 || 200, t); lp.frequency.exponentialRampToValueAtTime(o.f1 || 3000, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + d); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.04);
+    s.connect(lp); lp.connect(g); this._to(g, o.pan || 0, o.air ?? 0.5); s.start(t, Math.random() * 1.5); s.stop(t + d + 0.08);
+  },
+  // (v0.57.3, the user: "a special slow mo attack sound that matches everyone's animation and timing") each fighter's
+  // counter in its slow motion: [fight time after the counter starts, sound, length of the part (fight time)]. The
+  // riposte keys are shared: the draw from 0.17, the coil at 0.31, the strike at 0.345 (SLOW.hit), the follow at 0.46.
+  // A part with a length is told its length in real seconds (the slow motion stretches it). View.enemyLands plays them.
+  COUNTER_VOICE: {
+    hero:    [[0.17, 'cxSwellFire', 0.175], [0.345, 'cxHitHero'], [0.46, 'cxTailHero']],
+    duelist: [[0.17, 'cxSwellSteel', 0.175], [0.345, 'cxHitDuelist'], [0.46, 'cxTailDuelist']],
+    archer:  [[0.17, 'cxDrawBow', 0.14], [0.31, 'cxSwellAir', 0.035], [0.345, 'cxHitArcher'], [0.46, 'cxTailArcher']],
+    healer:  [[0.17, 'cxSwellChoir', 0.175], [0.345, 'cxHitHealer'], [0.46, 'cxTailHealer']],
+    mage:    [[0.17, 'cxSwellRune', 0.115], [0.345, 'cxHitMage'], [0.46, 'cxTailMage']],
+  },
+  counterVoice(kind, R) {
+    for (const [q, name, len] of this.COUNTER_VOICE[kind] || []) this.real(name, R(q), len ? R(q + len) - R(q) : undefined);
+  },
   debris(t, n, spread, lo, hi, gain) { for (let i = 0; i < n; i++) this.burst(t + Math.random() * spread, { dur: 0.02 + Math.random() * 0.03, f: lo + Math.random() * (hi - lo), q: 3, gain: gain * (0.5 + Math.random() * 0.5) }); },
 };
 
@@ -341,6 +364,73 @@ const SOUNDS = {
     S.ring(t, { f: 880, dur: 0.9, gain: 0.04, parts: [1, 1.5, 2.01], bend: 0.5 });
     S.swish(t, { dur: 0.5, f0: 4000, fp: 900, f1: 300, q: 0.8, gain: 0.06, peak: 0.1, pan: 0.2 });
   },
+  // ---- (v0.57.3) the counters' slow-motion strikes, one voice each (Sfx.COUNTER_VOICE). Slowed sound: pitches low and
+  // bent down, long tails, a breath drawn in before the hit.
+  // the hero: the fire drawn in along the blade, a deep heavy cut through it, the fire roaring after
+  cxSwellFire(S, t, d) {
+    S.swell(t, d, { f0: 180, f1: 2600, gain: 0.2 });
+    S.tone(t, d, { type: 'sine', f0: 55, f1: 110, gain: 0.12, attack: d * 0.9 });
+  },
+  cxHitHero(S, t) {
+    S.swish(t - 0.02, { dur: 0.5, f0: 200, fp: 900, f1: 220, q: 1, gain: 0.26, peak: 0.12, pan: 0.6 });
+    S.thump(t, { f0: 90, f1: 26, dur: 0.9, gain: 0.42 });
+    S.ring(t, { f: 440, dur: 1.6, gain: 0.07, parts: [1, 2.41, 3.87], bend: 0.9 });
+    S.fire(t + 0.02, { dur: 1.4, f0: 300, fp: 1800, f1: 200, gain: 0.22, peak: 0.12, attack: 0.02 });
+  },
+  cxTailHero(S, t) { S.tone(t, 1.2, { type: 'sine', f0: 110, f1: 55, gain: 0.06, attack: 0.05 }); },
+  // the duelist: a thin high whistle drawn in, a ringing "shing" of the thrust, a glassy shimmer hanging on
+  cxSwellSteel(S, t, d) {
+    S.swell(t, d, { f0: 2000, f1: 7000, gain: 0.12, type: 'bandpass', q: 2 });
+    S.tone(t, d, { type: 'sine', f0: 1320, f1: 2640, gain: 0.03, attack: d * 0.9 });
+  },
+  cxHitDuelist(S, t) {
+    S.burst(t, { dur: 0.03, f: 7000, type: 'highpass', gain: 0.3 });
+    S.ring(t, { f: 2637, dur: 1.8, gain: 0.09, parts: [1, 2.76, 5.4], bend: 0.94, vary: 0.004 });
+    S.ring(t + 0.01, { f: 1760, dur: 1.2, gain: 0.05, parts: [1, 1.5], bend: 0.94 });
+    S.swish(t - 0.03, { dur: 0.36, f0: 1200, fp: 5000, f1: 1800, q: 2.2, gain: 0.18, peak: 0.1, pan: 0.7 });
+    S.thump(t, { f0: 140, f1: 50, dur: 0.4, gain: 0.22 });
+  },
+  cxTailDuelist(S, t) { S.ring(t, { f: 5274, dur: 1.0, gain: 0.02, parts: [1, 1.5, 2.01], bend: 0.97 }); },
+  // the archer: the bow creaking as it bends (slowed, a groan of wood), a breath of air, the string's deep twang as the
+  // arrow goes, the arrow whistling off and striking
+  cxDrawBow(S, t, d) {
+    S.scrape(t, { dur: d + 0.06, f0: 500, f1: 900, q: 5, gain: 0.12, flutter: 22, peak: 0.85 });
+    S.tone(t, d, { type: 'triangle', f0: 70, f1: 95, gain: 0.05, attack: d * 0.8 });
+  },
+  cxSwellAir(S, t, d) { S.swell(t, d + 0.02, { f0: 900, f1: 5000, gain: 0.1 }); },
+  cxHitArcher(S, t) {
+    S.pluck(t, { f: 98, gain: 0.2, dur: 1.4 });
+    S.tone(t, 0.9, { type: 'triangle', f0: 196, f1: 147, gain: 0.06 });
+    S.swish(t, { dur: 0.4, f0: 1400, fp: 4200, f1: 1800, q: 2.4, gain: 0.14, peak: 0.3, pan: 0.8 });
+    S.burst(t + 0.05, { dur: 0.04, f: 2500, q: 1.2, gain: 0.2 });
+    S.thump(t + 0.05, { f0: 160, f1: 55, dur: 0.4, gain: 0.28 });
+  },
+  cxTailArcher(S, t) { S.tone(t, 0.8, { type: 'sine', f0: 1760, f1: 1320, gain: 0.015, attack: 0.05 }); },
+  // the healer: a chord of voices rising as the lantern is tolled up, a great low bell as it flares, its hum after
+  cxSwellChoir(S, t, d) {
+    for (const f of [262, 330, 392]) S.tone(t, d + 0.03, { type: 'sine', f0: f, f1: f * 1.004, gain: 0.03, attack: d * 0.9 });
+    S.swell(t, d, { f0: 600, f1: 4000, gain: 0.07, type: 'bandpass', q: 1.5 });
+  },
+  cxHitHealer(S, t) {
+    S.ring(t, { f: 196, dur: 2.6, gain: 0.16, parts: [1, 2.01, 2.76, 4.07, 5.4], bend: 0.99, vary: 0.002 });
+    S.ring(t, { f: 784, dur: 1.6, gain: 0.05, parts: [1, 1.5, 2.01] });
+    S.burst(t, { dur: 0.3, f: 2000, f1: 400, type: 'lowpass', gain: 0.16 });
+    S.thump(t, { f0: 120, f1: 40, dur: 0.5, gain: 0.26 });
+  },
+  cxTailHealer(S, t) { for (const f of [392, 494, 587]) S.tone(t, 1.4, { type: 'sine', f0: f, f1: f, gain: 0.018, attack: 0.1 }); },
+  // the mage: a rune humming up through her book, the cold burst of the lance, the ice ringing after
+  cxSwellRune(S, t, d) {
+    S.tone(t, d + 0.03, { type: 'sine', f0: 330, f1: 660, gain: 0.05, attack: d * 0.85 });
+    S.tone(t, d + 0.03, { type: 'triangle', f0: 495, f1: 990, gain: 0.025, attack: d * 0.85 });
+    S.swell(t, d, { f0: 1500, f1: 8000, gain: 0.1, type: 'highpass', q: 0.8 });
+  },
+  cxHitMage(S, t) {
+    S.burst(t, { dur: 0.05, f: 6000, type: 'highpass', gain: 0.26 });
+    S.ring(t, { f: 2093, dur: 1.6, gain: 0.08, parts: [1, 1.5, 2.76, 4.2], bend: 0.95, vary: 0.004 });
+    S.swish(t - 0.02, { dur: 0.3, f0: 2000, fp: 6000, f1: 2500, q: 1.8, gain: 0.12, peak: 0.15, pan: 0.7 });
+    S.thump(t + 0.06, { f0: 130, f1: 45, dur: 0.5, gain: 0.26 });
+  },
+  cxTailMage(S, t) { S.ring(t, { f: 4186, dur: 1.2, gain: 0.02, parts: [1, 1.33, 2.01], bend: 0.98 }); S.debris(t, 5, 0.6, 3000, 7000, 0.02); },
   // the counter landing: a ringing clash and the answering cut
   counter(S, t) {
     S.burst(t, { dur: 0.03, f: 7000, type: 'highpass', gain: 0.38 });

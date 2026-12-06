@@ -145,6 +145,10 @@ function autoValue(F, u, id, cmd, t, ctx) {
       const take = Math.min(dmg, e.hp - (e.minHp || 0)), threat = autoThreat(F, e);
       v += take * (1 + threat / 400);
       if (dmg >= e.hp && !e.minHp) v += 120 + threat * 2.5;          // a kill: its turns are gone
+      // (v0.57.1, plan 18, the stranger's lamps) while one of these burns, an enemy it wards takes only part of every blow:
+      // damage to a lamp is worth nearly double, and putting out the last one is worth a share of everything after it
+      const wd = L.find(q => { const W = KITS[q.kind].ward; return W && W.by === e.kind && (q.lampWard || 1) < 1; });
+      if (wd) { v += take * 0.9; if (dmg >= e.hp && L.filter(q => q.kind === e.kind).length === 1) v += Math.min(1500, wd.hp * 0.2); }
       // (plan 16, Frozen Bearer) the hero's fire lights a dark blade once it is low enough: it can fall after that, and
       // its plates are gone. Worth far more than the damage, the more so the longer it has stood at its floor
       if (e.dark && u.kind === 'hero' && m.el === 'fire' && e.hp - take <= e.hpMax * e.dark.from) v += 500 + threat * 3 + (e.hp <= (e.minHp || 0) + 1 ? 400 : 0);
@@ -155,7 +159,8 @@ function autoValue(F, u, id, cmd, t, ctx) {
         if (push && dmg < e.hp) v += threat * push * (before.includes(e) ? 1.2 : 0.6);
         // Sunder: the plates go for the whole party's blows to come
         if (b.sunder && e.plates > 0) v += Math.min(b.sunder, e.plates) * e.plateEach * 3 * DMG_K * (e.boss ? 2 : 1);
-        if (b.inflict && !fxHas(e, b.inflict.id)) v += ['frozen', 'stun', 'sleep'].includes(b.inflict.id) && !(KITS[e.kind].immune || []).includes(b.inflict.id) ? 80 + threat * 0.8 : 80;
+        if (b.inflict && !fxHas(e, b.inflict.id)) v += ['frozen', 'stun', 'sleep'].includes(b.inflict.id) && !(KITS[e.kind].immune || []).includes(b.inflict.id) ? 80 + threat * 0.8
+          : b.inflict.id === 'weak' && dmg < e.hp ? 80 + threat * 0.5 : 80;          // (Weak: its next blows land softer)
         // (v0.53.0, plan 17) Lullaby: the one aimed at falls asleep on an in-time song, every enemy on an all-clean one
         if (b.lull && !fxHas(e, 'sleep') && !(KITS[e.kind].immune || []).includes('sleep')) v += threat * 0.9 * (e === t ? 0.85 : 0.4);          // (the party's next hits wake it)
         // (v0.44.0) Study: worth it on an enemy that isn't studied, whose lore she hasn't learned, and that will live a while
@@ -237,6 +242,7 @@ function autoOptions(F) {
     if (!m || t.down) return false;
     if (u.bare && m.markBuild) return false;
     if (cmd !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return false;
+    if (cmd !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return false;          // (plan 18, stranger)
     if (m.ally ? t.side !== u.side : t.side === u.side) return false;
     const cost = F.costOf(m);
     if (cmd === 'skill' && (!K.skills.includes(id) || u.focus < cost)) return false;

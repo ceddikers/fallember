@@ -152,6 +152,7 @@ The hooks (`Music.pick`, js/music.js):
 | the Shell Beast | `boss-shell` | `boss-shell-2` from half health |
 | the Frozen Bearer | `boss-trio` | `boss-trio-2` the moment its blade is lit (`u.dark` cleared by `fightLight`, engine.js) |
 | the rival's duel | `boss-rival` | `boss-rival-2` from his half health |
+| the stranger (v0.57.5) | `boss-stranger`: **A Waltz by Lamplight**, F minor, 3/4, 168: his Lantern Man waltz as a weapon (harpsichord on two and three, the half-step slide in the viola, his tune on cello, the music box echoing; the motif held by choir and organ) | `boss-stranger-2` **Lanterns Out**, F-sharp minor, 180, from his second phase (72%): horns and trombones, choir shouting the motif |
 | any other boss (act 3's stand-in) | `boss` | `boss-2` when it turns |
 | a fight the Hunter drops into | `boss-duskwing` while she is in it | `boss-duskwing-2` from her half health (and after she falls) |
 | the master's lessons | `yard` | |
@@ -161,8 +162,8 @@ The hooks (`Music.pick`, js/music.js):
 | every other fight, practice | `fight` | |
 | a fight won / lost | `won` / `fallen` | |
 
-Still to come: area 2's monsters and places, and act 3's real boss (it keeps `boss`); a boss theme of its own when it is
-designed. The Abbey's boss arena (act 3's boss field) uses the boss song, not `bells`.
+Every boss and rival has a theme of their own (the user, 2026-12-07: "make sure rivals, bosses, etc. all have their own
+music"). Only the act 2 and act 3 stand-ins still use `boss`. Each real boss gets a theme of its own when it is designed. The Abbey's boss arena (act 3's boss field) uses the boss song, not `bells`.
 
 ## 4. Writing more
 

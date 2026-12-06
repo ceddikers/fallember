@@ -29,6 +29,9 @@ const Music = {
     if (fb) return fb.down || (KITS.bearer && KITS.bearer.darkBlade && !fb.dark) ? 'boss-trio-2' : 'boss-trio';
     // (v0.53.x) the rival's duel, one on one: "Crossed Blades", then "Steel Unbound" from his half health
     if (has('rival') || (Run.s && Run.s.duel)) return this.turned(F) ? 'boss-rival-2' : 'boss-rival';
+    // (plan 18, stranger) his lamps going out doesn't turn it: his second phase does (72% of his health)
+    const sg = has('stranger');
+    if (sg) return sg.down || sg.hp <= sg.hpMax * 0.72 ? 'boss-stranger-2' : 'boss-stranger';          // (v0.57.5: his own, "A Waltz by Lamplight" and "Lanterns Out"; was the shared boss song)
     if (App.runKind === 'boss') return this.turned(F) ? 'boss-2' : 'boss';
     // (v0.53.x) the Hunter dropping into a fight takes it over: "Wings at Dusk", "Into the Storm" from her half health
     const hu = has('hunter');
@@ -44,7 +47,7 @@ const Music = {
   },
   // (v0.53.x) a cutscene's song: the opening keeps "First Light"; a scene that comes off an event keeps the event's
   // music under it; the stranger has his own theme, the ember its own; the rest play the story theme
-  SCENES: { intro: 'title', shrine: 'event', duelistMeet: 'event', rivalMeet: 'event', stranger: 'lantern', bearerAfter: 'lantern', ember: 'ember' },
+  SCENES: { intro: 'title', shrine: 'event', duelistMeet: 'event', rivalMeet: 'event', stranger: 'lantern', bearerAfter: 'lantern', ember: 'ember', strangerAbbey: 'lantern', strangerThanks: 'lantern' },
   scene() { const id = typeof Cutscene !== 'undefined' && Cutscene.id; return (id && this.SCENES[id]) || 'story'; },
   // (v0.24.0) the run's map plays the road; each stop on it has its own song, and an opened chest its jingle
   stop() {
@@ -64,10 +67,11 @@ const Music = {
     return foes.some(u => u.down) || hp <= max / 2;
   },
   // What may come next from each song, loaded ahead so a fight never starts in silence
-  NEXT: { title: ['street', 'yard', 'story'], street: ['road', 'fight', 'yard'], road: ['fight', 'won', 'fallen', 'elite', 'boss', 'boss-shell', 'shop', 'rest', 'event', 'treasure', 'fight-mist', 'fight-deep', 'boss-trio', 'boss-duskwing', 'bells', 'camp', 'story', 'ember'],
+  NEXT: { title: ['street', 'yard', 'story'], street: ['road', 'fight', 'yard'], road: ['fight', 'won', 'fallen', 'elite', 'boss', 'boss-shell', 'shop', 'rest', 'event', 'treasure', 'fight-mist', 'fight-deep', 'boss-trio', 'boss-duskwing', 'boss-stranger', 'bells', 'camp', 'story', 'ember'],
     fight: ['won', 'fallen', 'road'], elite: ['won', 'fallen'], 'fight-mist': ['won', 'fallen'], 'fight-deep': ['won', 'fallen'], bells: ['won', 'fallen'], yard: ['won', 'story', 'street'],
     boss: ['boss-2', 'won', 'fallen'], 'boss-2': ['won', 'fallen'], 'boss-shell': ['boss-shell-2', 'won', 'fallen'], 'boss-shell-2': ['won', 'fallen', 'lantern'],
     'boss-trio': ['boss-trio-2', 'won', 'fallen'], 'boss-trio-2': ['won', 'fallen', 'lantern'], 'boss-rival': ['boss-rival-2', 'won', 'fallen', 'story'], 'boss-rival-2': ['won', 'fallen', 'story'],
+    'boss-stranger': ['boss-stranger-2', 'won', 'fallen', 'lantern'], 'boss-stranger-2': ['won', 'fallen', 'lantern'],
     'boss-duskwing': ['boss-duskwing-2', 'won', 'fallen'], 'boss-duskwing-2': ['won', 'fallen'],
     won: ['road', 'story', 'camp'], fallen: ['ember', 'story', 'road'],
     shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'story'], treasure: ['road'],

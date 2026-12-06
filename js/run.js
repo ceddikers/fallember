@@ -92,7 +92,7 @@ const BOONS = {
 // ---------------------------------------------------------------- encounters
 // Where enemies stand, by how many there are (the fight layouts used so far).
 function placeEnemies(kinds) {
-  const at = kinds.length === 1 ? [[452, 0]] : kinds.length === 2 ? [[440, 14], [522, -14]] : [[430, 12], [490, -22], [556, 2]];
+  const at = kinds.length === 1 ? [[452, 0]] : kinds.length === 2 ? [[440, 14], [522, -14]] : kinds[2] === 'hunter' ? [[418, 14], [468, -24], [522, 2]] : [[430, 12], [490, -22], [556, 2]];          // (plan 18, hunter: she is big; she comes in nearer, so her tail stays on the screen)
   return kinds.map((k, i) => ({ kind: k, x: at[i][0], y: FIGHT_Y + at[i][1] + (k === 'duskwing' ? -6 : 0) })).map(e => (e.kind === 'shellbeast' ? Object.assign(e, { x: 430 }) : e));   // (the shell beast is long: it stands further in)
 }
 const ENCOUNTERS = {

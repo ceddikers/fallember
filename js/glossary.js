@@ -40,6 +40,11 @@ const GLOSSARY = [
   // (plan 16, Frozen Bearer)
   { id: 'frost', name: 'Frost', icon: 'frost', unit: 'action', short: 'Its attack timing is harder.',
     full: 'Ice on the weapon makes attack presses harder to time: the clean and good windows get smaller. Blocking is not changed. It wears off after a couple of actions. The Frozen Bearer\'s blows cause it.' },
+  // (plan 18, stranger)
+  { id: 'smother', name: 'Smothered', icon: 'smother', unit: 'action', short: 'No fire skills.',
+    full: 'The ember is banked low. Skills and ultimates that use fire are locked until it wears off. The basic attack still works.' },
+  { id: 'lampWard', name: 'Lamp Ward', icon: 'lampWard', short: 'Takes half damage while its lamps burn.',
+    full: 'The lamps hanging high above it shield it: it takes half damage from everything while any lamp is lit. The lamps hang out of reach, so a sword does little to them. Arrows and spells bring them down.' },
   { id: 'weak', name: 'Weakened', icon: 'weak', unit: 'action', short: 'Deals less damage.',
     full: 'Deals less damage with every attack.' },
   { id: 'vuln', name: 'Vulnerable', icon: 'vuln', unit: 'turn', short: 'Takes more damage.',

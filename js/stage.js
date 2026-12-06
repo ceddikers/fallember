@@ -10,6 +10,19 @@ const Stage = {
   bg: null, front: null, lanterns: [{ x: 119, y: 127 }, { x: 521, y: 127 }], sun: { x: 334, y: 152 },
   field: null, cache: {},    // (v0.36.0) which field the fight is in (FIELDS, js/fields.js), and each one painted once
 
+  // (v0.57.1) Paints one field not painted yet, then puts back the one in use. A field takes 0.2-0.3 s to paint the
+  // first time, which stalled the way into a fight in a new place; the game calls this on a quiet screen instead
+  // (main.js: between fights, nothing pressed for a second), one field at a time. Returns false when all are painted.
+  warmOne() {
+    if (typeof FIELDS === 'undefined') return false;
+    const id = Object.keys(FIELDS).find(k => !this.cache[k]);
+    if (!id) return false;
+    const prev = this.field;
+    this.field = null; this.use(id);
+    if (prev) { this.field = null; this.use(prev); }
+    return true;
+  },
+
   // (v0.36.0) Sets the stage to a field: its picture, its lights, its air.
   use(id) {
     if (typeof FIELDS === 'undefined' || !FIELDS[id]) id = 'yard';

@@ -102,8 +102,14 @@
 <script src="../js/foes/learn.js"></script>
 <script src="../js/foes/warden-moves.js"></script>
 <script src="../js/foes/warden.js"></script>
+<script src="../js/foes/stranger-moves.js"></script>
+<script src="../js/foes/stranger.js"></script>
 <script src="../js/foes/more-moves.js"></script>
 <script src="../js/foes/more.js"></script>
+<script src="../js/foes/hunter-moves.js"></script>
+<script src="../js/foes/hunter.js"></script>
+<script src="../js/foes/rival-moves.js"></script>
+<script src="../js/foes/rival.js"></script>
 <script>
 'use strict';
 // Any monsters standing beside the hero on the real stage, in one pose (a still, for looking at a design).
@@ -121,7 +127,7 @@ if (Q.get('pose')) for (const k of new Set(kinds)) { const a = ART[KITS[k].art];
 const xs = Q.get('xs') ? Q.get('xs').split(',').map(Number) : kinds.map((k, i) => 330 + i * Math.min(110, 260 / Math.max(1, kinds.length - 1 || 1)));
 const en = kinds.map((k, i) => ({ kind: k, x: xs[i], y: FIGHT_Y }));
 const F = App.F = makeFight({ name: 'Foe', heroes: Q.get('hero') === '0' ? [] : [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: en }, { seed: 1, windows: 'normal' });
-F.units.forEach(u => u.next = 1e9);
+F.units.forEach(u => { u.next = 1e9; if (u.off) { u.off = false; u.stance = null; } });          // (plan 18, hunter) one that drops in later stands here
 if (Q.get('field') && typeof Stage !== 'undefined' && Stage.use) Stage.use(Q.get('field'));
 View.reset(F); Fx.clear();
 View.camera = () => null;

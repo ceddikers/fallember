@@ -5,7 +5,7 @@
 //
 // PLACEHOLDERS. None of these has a body of its own yet. Each borrows one that exists, in new colours, so it can
 // be fought and its rules tested. Each is named "(stand-in)" until its own is drawn and approved:
-//   - the rival: the hero's own body, turned to face him and washed gold (his ember burns a different colour);
+//   - (plan 18) the rival has his own body, moves and duel rules now: js/foes/rival.js and rival-moves.js;
 //   - the white stag (act 2's elite): a Tusker in pale mist colours. Its Evasion is huge until Marks wear it down;
 //   - the frozen bearer (act 2's boss): the stone golem in ice colours, with plates (for the mage), a held guard
 //     (Evasion, for the duelist) and frost that weakens the party's blows;
@@ -53,12 +53,7 @@ const ACT2_KITS = () => ({ tusk: typeof TUSK3 !== 'undefined' ? TUSK3 : null, go
   // (the Duskwing is the wyvern, js/wyvern.js: its kit is DUSK5, and k is how big it is drawn)
   if (K.wing && ART.duskwingGC) ART.hunter = ART.hunterGC = artRecolor('duskwingGC', K.wing, palOf(K.wing, { _: ['#05070c', '#6a7c9c'], maw: null }), Object.assign({}, K.wing.light, { eye: '#ffd24a' }), { k: (K.wing.k || 1.45) * 1.3 });
   else ART.hunter = ART.duskwing;
-  // the rival: the hero's body facing the other way, washed gold
-  if (ART.heroGC) {
-    const P = {};
-    for (const k in ART.heroGC.poses) P[k] = Object.assign({}, ART.heroGC.poses[k], { fl: 1 });
-    ART.rival = ART.rivalGC = Object.assign({}, ART.heroGC, { poses: P, draw(p, st, o = {}) { return ART.heroGC.draw.call(this, p, st, Object.assign({}, o, { tint: { color: '#e0a040', a: 0.28 } })); } });
-  }
+  // (plan 18, rival: the rival has his own body now, js/foes/rival.js; the stand-in washed gold is gone)
 })();
 
 // ---------------------------------------------------------------- their moves: borrowed, renamed, retuned
@@ -69,69 +64,18 @@ function moveCopy(id, name, blow = {}, o = {}) {
   m.blows.forEach(b => Object.assign(b, typeof blow === 'function' ? blow(b) : blow));
   return m;
 }
-// the rival's: the hero's cuts as an enemy's, a beat slower to read, every one guarded
-function rivalMove(id, name) {
-  const m = moveCopy(id, name, b => ({ input: 'guard', at: b.at + 0.45, wt: b.wt * 1.2 }), { who: 'rival', kind: undefined, cost: undefined });
-  m.lead = [[0.2, 'ready', 0.15], [0.55, 'ready', 0.3], [0.85, 'dash', 0.3, 'out']];
-  delete m.hint; delete m.note; delete m.el;
-  return m;
-}
 Object.assign(MOVES, {
   stGore: moveCopy('gore', 'Antler sweep'), stCharge: moveCopy('charge', 'Mist charge'), stFrenzy: moveCopy('frenzy', 'Stamping fury'),
   brSlam: moveCopy('slam', 'Ice-line cut', { str: 1 }), brSmash: moveCopy('smash', 'Two-handed fall'),
   brPound: moveCopy('pound', 'Cold ember', { inflict: { id: 'weak', n: 2 } }), brBarrage: moveCopy('barrage', 'Frozen string'),
   huRake: moveCopy('rake', 'Talons'), huDive: moveCopy('dive', 'Out of the storm', { str: 1.2 }), huFlurry: moveCopy('flurry', 'Storm flurry'),
-  rvChain: rivalMove('heroChain', 'Three-Star Cut!'), rvQuick: rivalMove('quickSlash', 'Sunflash!'),
 });
 
 // ---------------------------------------------------------------- (more moves, Rival and Hunter) moves of their own
 // The user, 2026-12-06: "does every enemy in the game have at least 3 moves with differing speeds? bosses need more too".
-// The rival: a quick show-off cut and a slow, heavy one, in the hero's sword style (his cuts, his poses, mirrored).
+// (plan 18, rival: the rival's moves are his own now, js/foes/rival-moves.js)
 // The hunter: a dive from out of the sky above the stage, and a storm she calls down on him.
-if (ART.rival) {
-  const P = ART.rival.poses, R = (from, o) => Object.assign({}, P[from], { fl: 1 }, o);
-  Object.assign(P, {
-    // showing off in front of him: the blade raised high over his head to the crowd (Last Ember's call, kept close)
-    rvShow: R('ulCall', { adv: 1 }),
-    // the charge for Sunfall: the blade up over his head, sunk into his knees, then higher as it fills
-    // Sunfall's fall: Last Ember's, carried less far (his dives over a bigger enemy; this one lands in front of the hero)
-    rvHang: R('ulHang', { adv: 1.04 }), rvCoil: R('ulCoil', { adv: 1.06 }), rvSlam: R('ulSlam', { adv: 1.08 }), rvSlamF: R('ulSlamF', { adv: 1.08 }),
-    rvCharge: R('ulCall2', { adv: 0, crouch: P.ulCall2.crouch + 2.5, hRu: P.ulCall2.hRu + 4, hLu: P.ulCall2.hLu + 4 }),
-  });
-}
 Object.assign(MOVES, {
-  // Starflash (quick): a short burst in and one fast cut down through him, a rising backhand off it, and he stays
-  // right there in front of him with the blade up over his head, grinning (the hero's Quick Slash and cut 2)
-  rvFlash: {
-    name: 'Starflash!', who: 'rival', reach: 58, delay: 0.8,
-    lead: [[0.06, 'ready', 0.06], [0.3, 'dash', 0.2, 'out']],
-    blows: [
-      { at: 0.72, input: 'guard', wt: 4, str: 0.55, wind: -0.2, sfx: 'rvGlint',
-        keys: [[-0.18, 'qsG', 0.1], [0, 'qsCut', 0.045, 'in'], [0.11, 'qsF', 0.06, 'out']],
-        slash: { a0: 100, a1: -30, r: 44, w: 7 } },
-      { at: 1.08, input: 'guard', wt: 5, str: 0.6, wind: -0.18, sfx: 'windB',
-        keys: [[-0.12, 'gatherB', 0.07], [0, 'cutB', 0.045, 'in'], [0.11, 'followB', 0.06, 'out']],
-        slash: { a0: -160, a1: 92, r: 44, w: 8 } },
-    ],
-    tail: [[0.36, 'rvShow', 0.24], [0.62, 'rvShow', 0.2], [1.0, 'home', 0.34]], end: 1.04,
-  },
-  // Sunfall (slow, heavy): at home he raises the blade over his head and lets it fill with gold, long enough to read;
-  // then he dashes in, an uppercut lifts him off the floor, and he comes down through him with the whole blade
-  // (Rising Ember's uppercut, and Last Ember's fall)
-  rvSun: {
-    name: 'Sunfall!', who: 'rival', reach: 56, delay: 1.4,
-    lead: [[0.24, 'ulCall', 0.24], [0.72, 'ulCall2', 0.4], [1.3, 'rvCharge', 0.5], [1.6, 'ready', 0.16], [1.86, 'dash', 0.24, 'out']],
-    blows: [
-      { at: 2.32, input: 'guard', wt: 8, str: 0.8, wind: -0.22, sfx: 'windB',
-        keys: [[-0.22, 'reLow', 0.12], [0, 'reRise', 0.045, 'in'], [0.14, 'reUp', 0.12, 'out']],
-        slash: { a0: -150, a1: 80, r: 44, w: 9 } },
-      { at: 2.92, input: 'guard', wt: 16, str: 1.9, wind: -0.3, sfx: 'rvDrop',
-        keys: [[-0.28, 'rvHang', 0.14], [-0.05, 'rvCoil', 0.2], [0, 'rvSlam', 0.05, 'in'], [0.18, 'rvSlamF', 0.1, 'out']],
-        slash: { a0: 160, a1: -70, r: 46, w: 13 } },
-    ],
-    tail: [[0.5, 'settle', 0.18], [0.84, 'home', 0.26]], end: 0.88,
-    cutTail: [[0.3, 'settle', 0.14], [0.6, 'home', 0.24]], cutEnd: 0.64,
-  },
   // Storm Call (quick): she rears at home, wings high, and slams them down with a roar: lightning out of the cloud
   // she has drawn over him. One, a pause, then two close together, the last one leaving him slowed.
   huStorm: {
@@ -187,12 +131,10 @@ Object.assign(KITS, {
     moves: ['brSlam', 'brSmash', 'brPound', 'brBarrage'], ai: (F, u) => aiMix(F, u, ['brSlam', 'brPound', 'brSmash', 'brBarrage']) },
   hunter: { name: 'The Hunter (stand-in)', art: 'hunter', hp: 1800, stats: { str: 36, def: 10, res: 20, spd: 30, eva: 20 }, stagger: 26, weak: ['storm'], resist: ['frost'],
     moves: ['huRake', 'huFlurry', 'huStorm', 'huSky'], ai: (F, u) => aiMix(F, u, ['huStorm', 'huRake', 'huSky', 'huFlurry']) },          // (more moves, Hunter: Skyfall takes the borrowed Dive's place)
-  rival: { name: 'The Rival (stand-in)', art: 'rival', hp: 1700, stats: { str: 34, def: 20, res: 16, spd: 30, eva: 10 }, stagger: 30, weak: [], resist: ['fire'],
-    moves: ['rvChain', 'rvQuick', 'rvFlash', 'rvSun'], ai: (F, u) => aiMix(F, u, ['rvFlash', 'rvChain', 'rvSun', 'rvQuick']) },
 });
-// test fights for the checking pages (tools/film.html fight=rival, fight=hunter): the duel is the hero alone
+// (plan 18, rival: his kit and test fight, FIGHTS.rival, are in js/foes/rival-moves.js)
+// test fights for the checking pages (tools/film.html fight=hunter): the hunter alone with the hero
 if (typeof FIGHTS !== 'undefined') Object.assign(FIGHTS, {
-  rival: { name: 'The Rival (stand-in)', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'rival', x: 452, y: FIGHT_Y }] },
   hunter: { name: 'The Hunter (stand-in)', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'hunter', x: 452, y: FIGHT_Y - 6 }] },
 });
 // what they drop: what their borrowed bodies drop (js/items.js); the stag counts as an elite
@@ -229,7 +171,7 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
   ],
   // the rival, on the road
   rivalMeet: [
-    { pic: 'rival-road', desc: 'A misty mountain road. A tall, grinning young swordsman in a long gold-trimmed coat stands in the middle of it, striking a pose, his own ember blade burning with a gold-white fire. The swordsman, the mage and the masked fencer stop in front of him.',
+    { pic: 'rival-road', desc: 'A misty mountain road. A tall, grinning young swordsman in a long gold-trimmed coat stands in the middle of it, striking a pose, his blade raised and crackling with gold-white lightning. The swordsman, the mage and the masked fencer stop in front of him.',
       lines: [
         { who: 'rival', mood: 'grin', text: 'Hold it! Is that an ember blade? On you? That\'s adorable.' },
         { who: 'hero', mood: 'deadpan', text: 'Move.' },
@@ -292,7 +234,7 @@ EVENTS.rivalDuel = {
   cut: 'rivalMeet',
   lines: ['He wants a duel. Just the two of you.', 'The others will have to watch.'],
   choices: [
-    { label: 'Fight him alone', sub: 'One on one. Losing won\'t end the run.', act: s => Run.duel({ name: 'The Rival (stand-in)', kinds: ['rival'] }) },
+    { label: 'Fight him alone', sub: 'One on one. Losing won\'t end the run.', act: s => Run.duel({ name: 'The Rival', kinds: ['rival'] }) },
   ],
 };
 Run.duel = function (enc) {
@@ -359,23 +301,7 @@ function actVisited(act) {
 
 // ---------------------------------------------------------------- (more moves, Rival and Hunter) their effects and sounds
 if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
-  // the rival: a bright glint off his blade as he flashes in; his fall from the air; the floor taking it
-  rvGlint(S, t) {
-    S.swish(t, { dur: 0.12, f0: 2400, fp: 6000, f1: 5000, q: 2.5, gain: 0.05, peak: 0.5, pan: 0.5 });
-    S.ring(t + 0.04, { f: 3136, dur: 0.5, gain: 0.06, parts: [1, 1.5, 2.76], vary: 0.005 });
-    S.burst(t + 0.04, { dur: 0.015, f: 7000, type: 'highpass', gain: 0.05, air: 0 });
-  },
-  rvDrop(S, t) {
-    S.swish(t, { dur: 0.32, f0: 700, fp: 3400, f1: 3000, q: 1.6, gain: 0.08, peak: 0.9, pan: 0.3 });
-    S.tone(t, 0.3, { type: 'triangle', f0: 392, f1: 1175, gain: 0.07, attack: 0.22 });
-  },
-  rvBoom(S, t) {
-    S.burst(t, { dur: 0.03, f: 4500, type: 'highpass', gain: 0.24 });
-    S.burst(t, { dur: 0.45, f: 1100, f1: 110, type: 'lowpass', gain: 0.34 });
-    S.thump(t, { f0: 115, f1: 42, dur: 0.4, gain: 0.34 });
-    S.ring(t + 0.005, { f: 1568, dur: 0.6, gain: 0.04, parts: [1, 2.41, 3.87], bend: 0.67 });
-    S.debris(t + 0.03, 5, 0.25, 1000, 2600, 0.04);
-  },
+  // (plan 18, rival: his sounds are in js/foes/rival.js)
   // the hunter: her cry, lower and longer than a Duskwing's; thunder (a crack, then the roll); the gale of her fall
   huCry(S, t) {
     S.tone(t, 0.5, { type: 'sawtooth', f0: 900, f1: 520, gain: 0.065, attack: 0.04, air: 0.5 });
@@ -463,36 +389,7 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
   },
 });
 
-// the rival's effects: the gold filling his blade at home, the glint of his pose, his fall splitting the floor
-if (ART.rival) ART.rival.actFx = function (V, a, t, due, dir) {
-  const av = V.of(a.actor), tv = V.of(a.target), t0 = a.t0, [b1, b2] = a.blows, GOLD = [255, 200, 90];
-  const pose = (key, at) => {          // the show-off: a glint off the raised blade
-    if (!due(key, at)) return;
-    Sfx.play('ting', at - t);
-    V.lights.push({ follow: av, r: 22, col: [255, 236, 170], a: 0.3, t0: at, life: 0.26 });
-  };
-  if (a.id === 'rvFlash') {
-    if (b1 && due('h1', b1.L)) V.lights.push({ x: tv.x, y: tv.y - 20, r: 34, col: GOLD, a: 0.22, t0: b1.L, life: 0.12 });
-    const bl = a.blows[a.blows.length - 1];
-    if (bl) pose('pose', bl.L + 0.5);
-  }
-  if (a.id === 'rvSun') {
-    pose('raise', t0 + 0.4);
-    // the blade fills with gold over a second (a hum building), and flares as he sets off
-    if (due('glow', t0 + 0.5)) { Sfx.play('charge', t0 + 0.5 - t); V.lights.push({ follow: av, r: 40, col: GOLD, a: 0.32, t0: t0 + 0.5, life: 1.2, grow: true }); }
-    if (due('flare', t0 + 1.62)) { Sfx.play('flare', t0 + 1.62 - t); V.lights.push({ follow: av, r: 26, col: [255, 236, 170], a: 0.22, t0: t0 + 1.62, life: 0.2 }); }
-    if (due('push', t0 + 1.7)) Fx.dust({ x: a.actor.x - dir * 4, y: a.actor.y, dir, n: 6, t0: t0 + 1.7 });
-    if (b1 && due('up', b1.L)) { V.lights.push({ x: tv.x, y: tv.y - 22, r: 36, col: GOLD, a: 0.24, t0: b1.L, life: 0.14 }); Fx.dust({ x: tv.x + dir * 8, y: tv.y, dir, n: 4, t0: b1.L }); }
-    if (b2 && due('fall', b2.L)) {
-      const T = b2.L;
-      Sfx.play('rvBoom', T - t);
-      V.shake = { t0: T, amp: 4, down: true, len: 0.3 };
-      V.lights.push({ x: tv.x, y: tv.y - 16, r: 56, col: GOLD, a: 0.26, t0: T, life: 0.24 });
-      Fx.ring({ x: lerp(av.x, tv.x, 0.5), y: tv.y + 1, r0: 6, r1: 46, life: 0.42, t0: T, tones: ['#fff6d0', '#ffd27a', '#b8802a'] });
-      Fx.dust({ x: tv.x - 12, y: tv.y, dir: -1, n: 7, t0: T }); Fx.dust({ x: tv.x + 12, y: tv.y, dir: 1, n: 7, t0: T });
-    }
-  }
-};
+// (plan 18, rival: his effects are in js/foes/rival.js)
 
 // the hunter's effects
 if (ART.hunter) ART.hunter.actFx = function (V, a, t, due, dir) {

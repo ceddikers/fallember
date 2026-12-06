@@ -93,8 +93,8 @@ const PartyFx = {
     }
     // (v0.29.2) the flourish at the end of a builder: a glint off the point as he brings it up before his face
     const m = a.move;
-    if (m.flourish && a.done && !a.cut && !a.unmask && !a.remask && due('glint', a.lastL + m.flourish)) {
-      const tm = a.lastL + m.flourish, at = V.bladeAt(hv);
+    if (m.flourish && a.done && !a.cut && !a.unmask && !a.remask && due('glint', a.lastL + (a.tailLate || 0) + m.flourish)) {          // (v0.57.2: + the tail's wait)
+      const tm = a.lastL + (a.tailLate || 0) + m.flourish, at = V.bladeAt(hv);
       Fx.star({ x: at.x, y: at.y - 10, t0: tm, size: 9, life: 0.18 });
       Fx.kind('dShards', { x: at.x, y: at.y - 10, n: 6, r: 10, T, seed: 5, t0: tm, life: 0.3 });
       V.lights.push({ x: at.x, y: at.y - 10, r: 24, col: [230, 210, 255], a: 0.3, t0: tm, life: 0.2 });
@@ -149,11 +149,11 @@ const PartyFx = {
       // (shot at the sky: it goes up out of sight, and comes down with the blows after it)
       if (d.sky && due('sky' + i, b.L)) { const from = this.at(V, a.actor); Fx.kind('pArrow', { x0: from.x, y0: from.y, x1: from.x + dir * 60, y1: from.y - 240, fly: 0.16, t0: b.L, life: 0.18, T, seed: i }); }
       // (v0.45.0) her lore, each with its own trace:
-      // Gore Shot: dust kicked back from her feet as she lunges, and the heavy arrow punching out the back of each of them
+      // Gore Shot: dust kicked back from her feet as she lunges, and the heavy arrow punching out the back of its one target
       if (d.gore && due('gore' + i, b.L)) {
         const hv = V.of(a.actor);
         Fx.dust({ x: hv.x, y: hv.y, dir: -dir, n: 8, t0: b.L }); Fx.dust({ x: hv.x - dir * 6, y: hv.y, dir: -dir, n: 5, t0: b.L + 0.04 });
-        for (const u of V.F.living('enemy')) Fx.kind('pNeedle', { x: u.x - dir * 6, y: u.y - (V.of(u).art.hitY || 25), dir, len: 50, w: 3, T, t0: b.L + 0.02, life: 0.28 });
+        { const u = a.target; if (u) Fx.kind('pNeedle', { x: u.x - dir * 6, y: u.y - (V.of(u).art.hitY || 25), dir, len: 64, w: 4, T, t0: b.L + 0.02, life: 0.32 }); }
         V.shake = { t0: b.L + 0.02, amp: 3.5, dir, len: 0.24 };
       }
       // Wingbeat: green feathers off her as she hops and flings her arms out, a gust on each of them

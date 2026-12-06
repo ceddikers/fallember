@@ -193,7 +193,7 @@ const Tutorial = {
   // out of the Yard: after the first lesson, the master's word (and the street); otherwise back where it began
   done() {
     const first = this.first && this.L.phase === 'end', from = this.from;
-    this.L = null; App.runKind = null;
+    this.L = null; this.course = null; App.runKind = null;          // (v0.57.1: the course too, or holding Space never sped up a fight again)
     const out = () => Town.open(from === 'yard' ? 'yard' : 'street', from === 'yard');
     if (first) Cutscene.play('lessonsDone', out); else out();
   },

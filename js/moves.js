@@ -305,7 +305,7 @@ const MOVES = {
       { at: 3.0, input: 'e', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
         keys: [[-0.1, 'trA', 0.09], [0, 'trAh', 0.04, 'in']] },
       { at: 3.46, input: 'auto', wt: 16, mag: 4.2, storm: true, sunder: 1, push: { clean: 0.35, good: 0.15 },
-        keys: [[-0.26, 'stormUp', 0.02], [0, 'stormDown', 0.045, 'in'], [0.16, 'stormDownF', 0.1, 'out']] },
+        keys: [[-0.22, 'stormUp', 0.08], [0, 'stormDown', 0.045, 'in'], [0.16, 'stormDownF', 0.1, 'out']] },          // (v0.57.1: her arms go up over 0.08 s, not in one frame)
     ],
     tail: [[0.36, 'settle', 0.16], [0.7, 'idle', 0.26]], end: 0.74,
   },
@@ -382,7 +382,7 @@ const MOVES = {
       { at: 2.92, input: 'auto', from: 3, wt: 3, mag: 0.8, el: 'earth', ult: 'star', keys: [[0, 'release', 0.02]] },
       { at: 3.04, input: 'auto', from: 4, wt: 3, mag: 0.8, el: 'wind', ult: 'star', keys: [[0, 'release', 0.02]] },
       // the knot
-      { at: 3.3, input: 'auto', wt: 12, mag: 2.0, ult: 'fall', keys: [[-0.1, 'relDraw', 0.06], [0, 'release', 0.04, 'in'], [0.16, 'releaseF', 0.1, 'out']] },
+      { at: 3.3, input: 'auto', wt: 12, mag: 2.0, ult: 'fall', keys: [[-0.08, 'relDraw', 0.14], [0, 'release', 0.05, 'in'], [0.16, 'releaseF', 0.1, 'out']] },
     ],
     tail: [[0.4, 'settle', 0.16], [0.76, 'idle', 0.24]], end: 0.8,
   },
@@ -687,7 +687,12 @@ function actionKeys(a) {
   // (a pose that would send him back out to the strike point becomes one where he stands)
   const bl = a.done && m.blink || 0;
   if (bl) add(a.lastL, [bl, 'home', 0.02, 'in']);
-  if (a.done) for (const k of (a.unmask ? UNMASK_TAIL : a.remask ? REMASK_TAIL : a.cut ? m.cutTail || m.tail : m.tail)) add(a.lastL + bl, bl && k[1] === 'settle' ? [k[0], 'ready', k[2], k[3]] : k);
+  // (v0.57.1) the engine knows a move is over only once its last blow is judged, a little after it lands; a tail that would
+  // already be under way by then waits for that moment (it used to appear part done, and the pose jumped a frame)
+  if (a.done) {
+    const T = a.unmask ? UNMASK_TAIL : a.remask ? REMASK_TAIL : a.cut ? m.cutTail || m.tail : m.tail;
+    for (const k of T) add(a.lastL + bl + (a.tailLate || 0), bl && k[1] === 'settle' ? [k[0], 'ready', k[2], k[3]] : k);
+  }
   K.move = m;          // (smoothing pass) so a monster's move can turn off lag on the part it strikes with
   return K;
 }
@@ -696,14 +701,17 @@ function actionKeys(a) {
 // base: the pose before the first key. P: the fighter's table of poses.
 function poseAt(K, P, base, t) {
   if (P._sm) return smoothPoseAt(K, P, base, t, P._sm);          // (smoothing pass) monsters only; see below
-  let cur = P[base], out = cur;
+  // (v0.57.2) a key that would start before the one ahead of it is reached (a tail laid over a blow's follow-through)
+  // starts as that one arrives, over what is left of its time: it used to jump in part done on its first frame
+  let cur = P[base], out = cur, prevT = -Infinity;
   for (const k of K) {
-    if (t >= k.t) { cur = out = P[k.pose]; continue; }
-    if (t > k.t - k.in) {
-      let u = (t - (k.t - k.in)) / k.in;
+    if (t >= k.t) { cur = out = P[k.pose]; prevT = k.t; continue; }
+    const s = Math.max(k.t - k.in, prevT);
+    if (t > s) {
+      let u = (t - s) / (k.t - s);
       u = k.ease === 'in' ? u * u : k.ease === 'out' ? 1 - (1 - u) * (1 - u) : k.ease === 'lin' ? u : smooth(u);
       const to = P[k.pose]; out = {};
-      for (const c in cur) out[c] = cur[c] + (to[c] - cur[c]) * u;
+      for (const c in cur) out[c] = c === 'turn' ? cur[c] + (((to[c] - cur[c]) % 360 + 540) % 360 - 180) * u : cur[c] + (to[c] - cur[c]) * u;          // (v0.57.4: turn, the short way round)
     }
     break;
   }

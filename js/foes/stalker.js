@@ -253,6 +253,9 @@ ART.stalker = {
     p.crest = Math.max(p.crest, bump(cyc(6.1), 2, 0.4) * 0.7);
     const sh = bump(cyc(11.9), 7, 0.6); p.wo += sh * 0.25; p.wu += sh * 30;
     if (c.aimed) { p.crest = 1; p.neck = -0.7; p.lean += 4; p.crouch += 2; p.hyaw = 0; return; }
+    // on one leg for a while (v0.57.1: worked out first, so the fish below doesn't drop the leg for a moment)
+    const ol = cyc(17.3);
+    if (ol > 9 && ol < 15) p.lift = smooth((ol - 9) / 0.6) * (1 - smooth((ol - 14.4) / 0.6));
     // the fish: peer down (0.8 s), stab (0.1 s), hold, pull up and swallow
     const a = cyc(9.7) - 4;
     if (a > 0 && a < 1.9) {
@@ -262,9 +265,6 @@ ART.stalker = {
       const sw = bump(a, 1.45, 0.4); p.head -= sw * 24; p.mouth = sw * 0.4;
       return;
     }
-    // on one leg for a while
-    const ol = cyc(17.3);
-    if (ol > 9 && ol < 15) p.lift = smooth((ol - 9) / 0.6) * (1 - smooth((ol - 14.4) / 0.6));
   },
   // the splash of its fish stab, and the mist it hides in
   idleFx(v, t) {

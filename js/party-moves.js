@@ -416,7 +416,8 @@ Object.assign(MOVES, {
       { at: 2.4, input: 'press', wt: 4, str: 0.8, wind: -0.1, sfx: 'windA', ult: 'cut', arrow: 1, body: true, keys: [[-0.1, 'full', 0.03], [0, 'loose', 0.045, 'in'], [0.08, 'looseF', 0.04, 'out']] },
       { at: 2.7, input: 'press', wt: 4, str: 0.8, wind: -0.1, sfx: 'windA', ult: 'cut', arrow: 1, body: true, keys: [[-0.1, 'fullLo', 0.03], [0, 'looseLo', 0.045, 'in'], [0.08, 'looseLoF', 0.04, 'out']] },
       { at: 3.0, input: 'press', wt: 4, str: 0.8, wind: -0.1, sfx: 'windA', ult: 'cut', arrow: 1, body: true, keys: [[-0.1, 'full', 0.03], [0, 'loose', 0.045, 'in'], [0.08, 'looseF', 0.04, 'out']] },
-      { at: 4.2, input: 'press', wt: 14, str: 2.6, mag: 1.0, wind: -0.5, sfx: 'charge', ult: 'fall', star: true, body: true,
+      // (v0.56.3: wind -1.05, was -0.5: the 1.1 s 'charge' swell peaked about 0.45 s after the star came down; now on it)
+      { at: 4.2, input: 'press', wt: 14, str: 2.6, mag: 1.0, wind: -1.05, sfx: 'charge', ult: 'fall', star: true, body: true,
         keys: [[-0.78, 'drawUp', 0.2], [-0.5, 'fullUp', 0.26], [-0.44, 'looseUp', 0.045, 'in'], [0, 'looseUpF', 0.3, 'out']] },
     ],
     tail: [[0.5, 'settle', 0.2], [0.8, 'idle', 0.24]], end: 0.84,

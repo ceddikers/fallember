@@ -44,7 +44,8 @@ Object.assign(MOVES, {
       { at: 3.42, input: 'press', wt: 8, str: 1.5, mag: 0.7, wind: -0.2, sfx: 'windB', ult: 'cut',
         keys: [[-0.18, 'flG', 0.07], [0, 'fl2', 0.045, 'in'], [0.09, 'fl2h', 0.05, 'out']],
         slash: { a0: -150, a1: 70, r: 44, w: 11 } },
-      { at: 4.1, input: 'press', wt: 16, str: 2.8, mag: 1.4, wind: -0.4, sfx: 'charge', ult: 'fall', burst: true,
+      // (v0.56.3: wind -1.05, as Last Ember's fall: the 1.1 s 'charge' swell now peaks on the slam, not half a second after)
+      { at: 4.1, input: 'press', wt: 16, str: 2.8, mag: 1.4, wind: -1.05, sfx: 'charge', ult: 'fall', burst: true,
         keys: [[-0.4, 'ulLow', 0.06], [-0.26, 'ulHang', 0.12], [-0.05, 'ulCoil', 0.2], [0, 'ulSlam', 0.05, 'in'], [0.18, 'ulSlamF', 0.1, 'out']] },
     ],
     tail: [[0.55, 'settle', 0.18], [0.86, 'home', 0.24]], end: 0.9,

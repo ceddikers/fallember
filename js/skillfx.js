@@ -585,6 +585,14 @@ const HeroFx = {
     const after = last.def.keys.filter(k => k[0] > 0).map(k => k[0]);
     return last.L + (after.length ? Math.max(...after) + 0.01 : 0.26);
   },
+  // (v0.56.3) When the name banner and the cut-in leave: at 1.06 s as they always did, unless a charge key is still to
+  // come then; then just after the last charge key lands. They were timed for Last Ember's old keys (0.56 and 0.80 s);
+  // with its keys at 0.95 and 1.30 they swept off the screen just as the second key's square closed (the user: "not sure
+  // about the timing on the second press"). A big thing moving away right before a press pulls the eye off the key.
+  exitAt(a) {
+    const ch = a.blows.filter(q => q.def.beat && q.def.ult === 'charge'), last = ch[ch.length - 1];
+    return Math.max(a.t0 + 1.06, last ? last.L + 0.12 : 0);
+  },
   // The charge, drawn with the effects (View.drawFx): embers drawn in onto the blade from all round
   // him, faster as it builds, and the blade heating along its length.
   drawCharge(q, t, V) {
@@ -836,9 +844,18 @@ const HeroFx = {
     // (across to the two of them as he dashes: his ultimate's dashAt, v0.15.7)
     const m = smooth((q - (U.mage ? 1.25 : (a.move.dashAt || 1.3) - 0.05)) / 0.3);
     if (m > 0) f = { x: lerp(onHim.x, onBoth.x, m), y: lerp(onHim.y, onBoth.y, m), z: lerp(onHim.z, onBoth.z, m) };
-    const up = smooth((t - L + 0.4) / 0.35), back = t > L ? easeOut((t - L) / 0.2) : 0;
-    let z = f.z + 0.2 * up * (1 - back) - 0.25 * back;
-    const y = f.y - 20 * up * (1 - back);
+    // (v0.56.3, the user: "dont move the camera on that final slash") no push in and up with his leap any more: the camera
+    // holds still until the last blow is judged (pressed, or its time run out), then the blow throws it back out
+    // (others, with no leaping last blow: pushed in and up through the last 0.4 s, as before)
+    let z, y;
+    if (fall) {
+      const judged = fall.grade ? Math.max(L, fall.pressT !== null ? fall.pressT : fall.at !== null ? fall.at : L) : Infinity;
+      const back = t > judged ? easeOut((t - judged) / 0.2) : 0;
+      z = f.z - 0.25 * back; y = f.y;
+    } else {
+      const up = smooth((t - L + 0.4) / 0.35), back = t > L ? easeOut((t - L) / 0.2) : 0;
+      z = f.z + 0.2 * up * (1 - back) - 0.25 * back; y = f.y - 20 * up * (1 - back);
+    }
     // (from wherever the fight's own camera stands: View.camera keeps the result on the stage)
     return { z: lerp(base.z, Math.max(1, z), w), x: lerp(base.x, f.x, w), y: lerp(base.y, y, w) };
   },
@@ -887,7 +904,7 @@ const HeroFx = {
   // holds through the charge, then slides off the other way
   drawBanner(t) {
     const U = this.ult;
-    const q = t - U.t0 - 0.12, inn = 0.14, hold = 0.8, out = 0.14;
+    const q = t - U.t0 - 0.12, inn = 0.14, hold = Math.max(0.8, this.exitAt(U.a) - U.t0 - 0.12 - inn), out = 0.14;          // (v0.56.3: exitAt)
     if (q < 0 || q > inn + hold + out) return;
     const k = q < inn ? easeOut(q / inn) : q < inn + hold ? 1 : 1 + easeIn((q - inn - hold) / out);
     const dx = Math.round((k - 1) * AW), y = 66, h = 26, name = U.a.move.name.toUpperCase();
@@ -905,7 +922,7 @@ const HeroFx = {
     const who = U.a.actor.kind, pic = 'cutin.' + who;
     if (!PicArt.has(pic)) return;
     const S = PicArt.size(pic), c = t - U.t0 - 0.1, cy = AH - 42 - S.h - 6, mid = cy + Math.floor(S.h / 2);
-    const SHOOT = 0.07, OPEN = 0.07, HOLD = 0.78, SHUT = 0.06, END = SHOOT + OPEN + HOLD + SHUT;
+    const SHOOT = 0.07, OPEN = 0.07, HOLD = Math.max(0.78, this.exitAt(U.a) - U.t0 - 0.14 - SHOOT - OPEN), SHUT = 0.06, END = SHOOT + OPEN + HOLD + SHUT;          // (v0.56.3: shuts with the banner, exitAt)
     if (c < 0 || c > END + 0.08) return;
     const hotC = O ? O.name : M ? '#ffd0e2' : '#fff2cc', hot2 = O ? O.tag : M ? '#f582ac' : HY.hot[1];
     if (c < SHOOT) {
@@ -952,7 +969,11 @@ const HeroFx = {
     const P = a.blows.filter(b => b.input !== 'auto'), cur = !a.done ? a.blows[a.bi] : null;
     const v = View.of(a.actor);
     // (plan 17, the archer's charge to perfect) a hold with a notch has her tension bar instead of a key square
-    if (v && v.p) qteDraw(t, a, P.filter(b => b.def.notch == null), { at: View.toUI(v.x, v.y + (v.lift || 0) - (v.art.tall || 40) - 16) });
+    // (v0.56.3, the user: "the buttons for pressing at the enemy should not move during that last jump, cause then its hard
+    // to see the timing") from the moment the last blow is the one to press, its key stays where it stood: pinned on the
+    // stage where he stood after the cut before (not carried up and forward with his leap), and the camera holds still too
+    if (cur && cur.def.ult === 'fall' && v && !U.pin) U.pin = { x: v.x, y: v.y - (v.art.tall || 40) - 16 };
+    if (v && v.p) qteDraw(t, a, P.filter(b => b.def.notch == null), { at: U.pin ? View.toUI(U.pin.x, U.pin.y) : View.toUI(v.x, v.y + (v.lift || 0) - (v.art.tall || 40) - 16) });
     if (cur) {
       const cuts = P.filter(q => !q.def.beat), label = cur.input === 'auto' ? (cur.def.ult === 'fall' ? 'THE KNOT' : 'RELEASE')
         : U.mage ? `${cur.def.bind ? 'BIND' : (cur.def.el || '').toUpperCase()} ${P.indexOf(cur) + 1} / ${P.length}`

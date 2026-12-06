@@ -515,7 +515,7 @@ const RunUI = {
     }
     if (this.mode === 'over') {
       // a fallen run: first choose what to carry home (the rarest nine are offered)
-      if (s.home && s.home.pick > 0) return itemList(s.pack).slice(0, 6).map(([id, n]) => ({ item: id, n, info: true, act: () => { Run.carryHome(id); this.sel = 0; this.t0 = App.wall; } }));
+      if (s.home && s.home.pick > 0) return itemList(s.pack).slice(0, 8).map(([id, n]) => ({ item: id, n, small: true, keep: true, act: () => { Run.carryHome(id); this.sel = 0; this.t0 = App.wall; } }));
       return [{ label: 'Return to town', act: () => Town.home() }];
     }
     if (this.mode === 'pack') return [{ label: 'Back to the map', act: () => this.open('map') }];
@@ -729,7 +729,7 @@ const RunUI = {
     const rows = this.rows(), X = 212, W = 404, h = rows.map(r => (r.boon ? 42 : r.info ? 36 : r.tall ? 34 : r.small ? 15 : 18));
     // (the rows start lower where a list of items is drawn above them)
     const drops = this.mode === 'reward' && this.reward.drops && this.reward.drops.length;
-    const top = this.mode === 'over' ? (rows[0] && rows[0].item ? 138 : 250) : this.mode === 'pack' ? 316 : this.mode === 'event' ? 150 : this.mode === 'rest' ? 302 - 24 * Math.max(0, rows.length - 2) : drops ? 132 : 112;
+    const top = this.mode === 'over' ? (rows[0] && rows[0].item ? 138 : 236) : this.mode === 'pack' ? 316 : this.mode === 'event' ? 150 : this.mode === 'rest' ? 302 - 24 * Math.max(0, rows.length - 2) : drops ? 132 : 112;
     const ys = []; let y = top; for (const hh of h) { ys.push(y); y += hh + (rows[0] && rows[0].small ? 2 : 4); }
     return { X, W, ys, h, rowAt: (x, yy) => ys.findIndex((y0, i) => x >= X && x <= X + W && yy >= y0 && yy < y0 + h[i]) };
   },
@@ -775,7 +775,7 @@ const RunUI = {
         uiText('COMES HOME', 414, 130, { color: HY.hot[2], edge: 'line', align: 'center', track: 2 });
         uiText(`${H.embers} embers` + (won || H.home ? '  ·  the whole pack' : H.items.length ? '' : '  ·  no items'), 414, 144, { color: HY.gold, edge: 'line', align: 'center' });
         if (H.items.length) uiItems(H.items, 414, 160, { center: true, w: 400, t: open - 0.2 });
-        uiText(`At home now: ${Bank.embers} embers, ${itemCount(Bank.items)} items  ·  runs ${Bank.runs}, cleared ${Bank.wins}`, 414, 238, { color: HY.dim, edge: 'line', align: 'center' });
+        uiText(`At home now: ${Bank.embers} embers, ${itemCount(Bank.items)} items  ·  runs ${Bank.runs}, cleared ${Bank.wins}`, 414, 224, { color: HY.dim, edge: 'line', align: 'center' });
       }
     } else if (this.mode === 'pack') {
       // the pack (this run), and what he set out in (what is at home is in the town's Storehouse)
@@ -818,7 +818,6 @@ const RunUI = {
         uiGems(L.X + 12 + (I.rar - 1) * 5, y + 5, I.rar);
         uiText(I.name + (r.n > 1 ? '  x' + r.n : ''), L.X + 18 + I.rar * 5, y + 11, { color: on ? '#ffffff' : RARITY[I.rar].col });
         uiText(RARITY[I.rar].name.toUpperCase(), L.X + L.W - 10, y + 11, { color: RARITY[I.rar].col, align: 'right' });
-        if (r.info) uiWrap(itemInfo(r.item), L.X + 18, y + 23, L.W - 30, { color: on ? HY.body : HY.dim }, 10);          // (v0.60.0) what it is and what it makes
       } else if (r.tall) {
         // an event's choice: what you do, and under it what it does (plan 02: the effect on the button)
         uiText(r.label, L.X + 14, y + 13, { color: on ? '#ffffff' : HY.cream });
@@ -836,14 +835,22 @@ const RunUI = {
     // stage's floor to the right, in front of the choices (whose words are on the left), and fade up.
     if (this.mode === 'over' && !(s.home && (s.home.pick > 0 || s.home.home))) {          // (v0.60.0: not over the items while one is picked)
       const pose = s.result === 'won' ? 'victory' : 'fallen', who = ['hero'].concat((s.party || []).slice(0, PARTY_MAX).map(p => p.kind)).filter(k => PicArt.has('full.' + k + '.' + pose));
-      const k = uiEase(open - 0.35, 0.3), floor = AH - 12;
+      const k = uiEase(open - 0.35, 0.3), floor = AH - 18;          // (v0.60.2: clear of the key bar and the row above)
       who.forEach((id, i) => {
         const n = 'full.' + id + '.' + pose, S = PicArt.size(n), x = Math.round(592 - i * 92 - S.w / 2), y = floor - S.h - (i ? 4 : 0);
         g.save(); g.globalAlpha = k * 0.5; uiBox(x + 6, floor - 2 - (i ? 4 : 0), S.w - 12, 3, '#05030a'); g.restore();
         uiPic(n, x, y + Math.round((1 - k) * 6), { alpha: k });
       });
     }
-    uiKeys(this.mode === 'pack' ? [['SPACE', 'back']] : [['ARROWS', 'choose'], ['SPACE', 'take']], 414, 352);
+    // (v0.60.2) the keep pick: a short list, and one box under it that says what the highlighted item is and makes
+    // (each row used to carry its own two lines, and the list ran off the screen)
+    if (rows[0] && rows[0].keep) {
+      const r = rows[clamp(this.sel, 0, rows.length - 1)], n = rows.length - 1, y = L.ys[n] + L.h[n] + 8;
+      uiSlab(L.X, y, L.W, 40, { lean: 6 });
+      uiText(ITEMS[r.item].name, L.X + 14, y + 11, { color: RARITY[ITEMS[r.item].rar].col, edge: 'line' });
+      uiWrap(itemInfo(r.item), L.X + 14, y + 23, L.W - 28, { color: HY.body }, 10);
+    }
+    uiKeys(this.mode === 'pack' ? [['SPACE', 'back']] : [['ARROWS', 'choose'], ['SPACE', this.mode === 'over' && !(rows[0] && rows[0].keep) ? 'go' : 'take']], 414, 352);
   },
 };
 

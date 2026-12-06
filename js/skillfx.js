@@ -429,6 +429,7 @@ const QTE_STEP = 0.1, QTE_REST = 1.0, QTE_POP = { row: 0.08, ripple: 0.12, flick
 // (plan 17) QTE_POS[style](j, n, o, B, a, S): more styles from outside (js/plus/*.js), where key j of a group of n stands
 // (UI pixels; o.at is the point over the caster's head, B the group's blows). A style's pop time goes in QTE_POP.
 const QTE_POS = {};
+const ULT_SIGIL = 0.4;          // (v0.56.1) how long before Last Ember's fifth cut the sigil opens under the enemy (with his leap)
 const qteDone = q => (q.pressT !== null ? q.pressT : q.grade && q.at !== null ? q.at : null);   // (pressed, or missed)
 const qteWord = g => (g === 'clean' ? 'CLEAN' : g === 'good' ? 'GOOD' : g === 'wrong' ? 'WRONG' : 'MISS');
 function qteDraw(t, a, P, o) {
@@ -551,11 +552,14 @@ const HeroFx = {
         Fx.kind('tongues', { x: a.actor.x, y: floorY + 1, w: 16, n: 9, h: 16, life: 1.0, t0: T, spread: 0.4 });
         Fx.kind('flare', { x: b.x, y: b.y - 14, r: 18, ang: 90, life: 0.26, t0: T + 0.02 });
         Fx.kind('embers', { x: -LPAD, y: floorY + 10, w: AW + LPAD * 2, h: 200, n: 70, life: (fall ? fall.L - T : 2) + 1.4, t0: T });
-        V.lights.push({ follow: hv, r: 60, col: [255, 120, 60], a: 0.25, t0: T, life: 0.95, grow: true });
+        V.lights.push({ follow: hv, r: 60, col: [255, 120, 60], a: 0.25, t0: T, life: this.fullAt(a) - T, grow: true });
       }
       // the charge peaks: fire up out of the floor round him, a ring thrown out, the blade flares
-      if (due('u-full', a.t0 + 1.06)) {
-        const T = a.t0 + 1.06, b = V.bladeAt(hv), H = this.heat(a);
+      // (v0.56.1) as the raise after the second charge key reaches full charge (the user: "the timing for last ember felt
+      // weird/off"). It was fixed at 1.06 s, the old second key's time plus its raise; v0.56.0 moved the keys to 0.95 and
+      // 1.30 s, which left this burst, its shake and its flare going off between them, just before the second key.
+      if (due('u-full', this.fullAt(a))) {
+        const T = this.fullAt(a), b = V.bladeAt(hv), H = this.heat(a);
         Sfx.play('flare', T - t);
         Fx.kind('pillar', { x: a.actor.x, y: floorY, h: 40 + 70 * H, w: H > 0.5 ? 6 : 3, life: 0.3 + 0.2 * H, t0: T });
         Fx.kind('flare', { x: b.x, y: b.y - 14, r: 12 + 18 * H, ang: 90, life: 0.3, t0: T });
@@ -564,16 +568,25 @@ const HeroFx = {
         V.lights.push({ follow: hv, r: 40 + 40 * H, col: [255, 200, 140], a: 0.2 + 0.3 * H, t0: T, life: 0.25 });
         V.shake = { t0: T, amp: 1 + H };
       }
-      if (fall && due('u-sigil', fall.L + fall.def.wind)) Fx.kind('sigil', { x: a.target.x, y: a.target.y + 1, r: 26, life: -fall.def.wind + 0.05, t0: fall.L + fall.def.wind });
+      // (v0.56.1: its own lead, the leap's 0.4 s; the fifth cut's wind now times only its sound, a long swell)
+      if (fall && due('u-sigil', fall.L - ULT_SIGIL)) Fx.kind('sigil', { x: a.target.x, y: a.target.y + 1, r: 26, life: ULT_SIGIL + 0.05, t0: fall.L - ULT_SIGIL });
     }
   },
 
+  // (v0.56.1) When his ultimate reaches full charge: as the raise that goes with its last charge key ends (its pose key after
+  // the landing). Worked out from the move's data, so moving the charge keys moves the burst with them.
+  fullAt(a) {
+    const ch = a.blows.filter(q => q.def.beat && q.def.ult === 'charge'), last = ch[ch.length - 1];
+    if (!last) return a.t0 + 1.06;
+    const after = last.def.keys.filter(k => k[0] > 0).map(k => k[0]);
+    return last.L + (after.length ? Math.max(...after) + 0.01 : 0.26);
+  },
   // The charge, drawn with the effects (View.drawFx): embers drawn in onto the blade from all round
   // him, faster as it builds, and the blade heating along its length.
   drawCharge(q, t, V) {
     const U = this.ult;
     if (!U || U.a.done || U.own) return;
-    const k = (t - U.t0 - 0.14) / 0.92;
+    const k = (t - U.t0 - 0.14) / (this.fullAt(U.a) - U.t0 - 0.14);          // (v0.56.1: filling until full charge, after the second key)
     if (k < 0 || k > 1.05) return;
     const v = V.of(U.a.actor);
     if (!v.p || !v.art.edge) return;

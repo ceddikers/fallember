@@ -356,7 +356,10 @@ function resize() {
 function fightTimeOf(ts) {
   if (!(Math.abs(ts - performance.now()) < 2000)) ts = performance.now();      // a browser with odd event clocks
   // (in a counter's slow motion the fight clock runs slower than real time, and a press is placed by it)
-  return App.sync.fight + (ts - App.sync.real) / 1000 * (App.sync.rate || 1) - Settings.offset / 1000;
+  // (v0.56.1) the offset is real time (the player's screen and keyboard), so it goes onto the fight clock at its rate:
+  // at a slower battle speed it used to take off more than the player set (+40 ms counted as 55 ms at Slow)
+  const rate = App.sync.rate || 1;
+  return App.sync.fight + (ts - App.sync.real) / 1000 * rate - Settings.offset / 1000 * rate;
 }
 
 // (v0.39.1) The bars round the picture, when the window is not 16:9, are cleared every frame. Nothing did before, so

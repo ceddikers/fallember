@@ -168,7 +168,9 @@ const MOVES = {
         keys: [[0, 'fl4', 0.045, 'in'], [0.09, 'fl4h', 0.05, 'out']],
         slash: { a0: -170, a1: 40, r: 44, w: 9 } },
       // the fifth: up off the floor with the blade over his head, and down through it
-      { at: 4.44, input: 'press', wt: 16, str: 2.6, mag: 1.2, wind: -0.4, sfx: 'charge', ult: 'fall', burst: true,
+      // (v0.56.1) wind -1.05, was -0.4: 'charge' is a 1.1 s swell peaking near its end, so started 0.4 s ahead it peaked
+      // half a second AFTER the slam, under the boom. Now it builds under cuts three and four and tops out on the fifth.
+      { at: 4.44, input: 'press', wt: 16, str: 2.6, mag: 1.2, wind: -1.05, sfx: 'charge', ult: 'fall', burst: true,
         keys: [[-0.4, 'ulLow', 0.06], [-0.26, 'ulHang', 0.12], [-0.05, 'ulCoil', 0.2], [0, 'ulSlam', 0.05, 'in'], [0.18, 'ulSlamF', 0.1, 'out']] },
     ],
     tail: [[0.55, 'settle', 0.18], [0.86, 'home', 0.24]], end: 0.9,

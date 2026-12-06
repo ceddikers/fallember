@@ -439,7 +439,7 @@ const MageFx = {
     V.warp = { act: a, at: b.L, t0, hold: SLOW.hit + 0.12, catch: 0.14 };
     V.slowmo = { t0, x: (hv.x + av.x) / 2, y: Math.min(hv.y, av.y) - 30, ex: av.x };
     const R = q => V.realAfter(q);
-    Sfx.play('slowmo'); Sfx.play('charge', R(0.06)); Sfx.play('lance', R(SLOW.hit - 0.06)); Sfx.play('counter', R(SLOW.hit)); Sfx.play('frost', R(SLOW.hit + 0.01));
+    Sfx.play('slowmo'); Sfx.real('charge', R(0.06)); Sfx.real('lance', R(SLOW.hit - 0.06)); Sfx.real('counter', R(SLOW.hit)); Sfx.real('frost', R(SLOW.hit + 0.01));
     Fx.ring({ x: hv.x, y: hv.y, t0: t0 + 0.06, r0: 36, r1: 6, life: SLOW.prep - 0.06, tones: [MFX.frost[4], MFX.frost[3], MFX.frost[1]] });
     // (her pose at the throw: release, a little after the hit time)
     const A = hv.art, cr = A.crystal(A.poses.release), from = { x: hv.u.x + cr.x, y: hv.u.y + cr.y };

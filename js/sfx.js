@@ -44,6 +44,37 @@ const Sfx = {
     if (delay > 0 && typeof App !== 'undefined' && App.screen === 'fight' && typeof fightPace === 'function') delay /= fightPace();
     SOUNDS[name](this, this.ac.currentTime + Math.max(0, delay), arg);
   },
+  // (v0.56.1) Plays a sound `delay` REAL seconds from now: for times already worked out against the fight clock's rate
+  // (a counter's slow motion, View.realAfter, which has the battle speed in it). play() would slow them a second time.
+  real(name, delay = 0, arg) {
+    if (!this.ac || !Settings.sound || !SOUNDS[name]) return;
+    SOUNDS[name](this, this.ac.currentTime + Math.max(0, delay), arg);
+  },
+  // (v0.56.1) A wind-up's sound (a move's blow sfx, played `wind` before its landing). At a slower battle speed the
+  // wind-up it goes with is drawn out, so the sound is too: every part of it starts and lasts 1/pace as long (the
+  // pitch stays). A swell still peaks on the landing and a snort still starts with its pose, at every speed.
+  wind(name, delay = 0, arg) {
+    const k = typeof App !== 'undefined' && App.screen === 'fight' && typeof fightPace === 'function' ? 1 / fightPace() : 1;
+    if (k < 1.01) return this.play(name, delay, arg);
+    if (!this.ac || !Settings.sound || !SOUNDS[name]) return;
+    const t0 = this.ac.currentTime + Math.max(0, delay * k);
+    SOUNDS[name](this.stretched(t0, k), t0, arg);
+  },
+  // the helpers with time drawn out k times from t0 (only the lowest parts: pluck, drop and debris are made of them)
+  stretched(t0, k) {
+    const S = Object.create(this), at = t => t0 + (t - t0) * k, base = this;
+    const sc = (o, key, def) => Object.assign({}, o, { [key]: (o[key] ?? def) * k });
+    S.k = k;
+    S.tone = (t, dur, o) => base.tone.call(S, at(t), dur * k, o.attack ? sc(o, 'attack') : o);
+    S.noise = (t, dur, o) => base.noise.call(S, at(t), dur * k, o.attack ? sc(o, 'attack') : o);
+    S.swish = (t, o = {}) => base.swish.call(S, at(t), sc(o, 'dur', 0.2));
+    S.ring = (t, o = {}) => base.ring.call(S, at(t), sc(o, 'dur', 0.8));
+    S.burst = (t, o = {}) => base.burst.call(S, at(t), sc(o, 'dur', 0.05));
+    S.thump = (t, o = {}) => base.thump.call(S, at(t), sc(o, 'dur', 0.16));
+    S.scrape = (t, o = {}) => base.scrape.call(S, at(t), sc(o, 'dur', 0.3));
+    S.fire = (t, o = {}) => base.fire.call(S, at(t), sc(sc(o, 'dur', 0.6), 'attack', 0.05));
+    return S;
+  },
 
   // ---- plumbing
   vary(a = 0.08) { return 1 + (Math.random() * 2 - 1) * a; },
@@ -323,15 +354,16 @@ const SOUNDS = {
   // a rising, building charge through the whole of it (about a second): a filtered buzz opening up, a riser, and a
   // shimmer arriving at the top
   charge(S, t) {
-    const ac = S.ac, d = 1.12, s = ac.createOscillator(), s2 = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(); g.gain.value = 0;
+    // (v0.56.1: S.k, drawn out with a slower battle speed, Sfx.wind)
+    const ac = S.ac, d = 1.12 * (S.k || 1), s = ac.createOscillator(), s2 = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(); g.gain.value = 0;
     s.type = 'sawtooth'; s2.type = 'sawtooth'; s2.detune.value = 9;
     s.frequency.setValueAtTime(110, t); s.frequency.exponentialRampToValueAtTime(330, t + d); s2.frequency.setValueAtTime(110, t); s2.frequency.exponentialRampToValueAtTime(330, t + d);
     lp.type = 'lowpass'; lp.Q.value = 4; lp.frequency.setValueAtTime(300, t); lp.frequency.exponentialRampToValueAtTime(3200, t + d);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + d * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.08);
     s.connect(lp); s2.connect(lp); lp.connect(g); S._to(g, 0, 0.3);
     s.start(t); s2.start(t); s.stop(t + d + 0.1); s2.stop(t + d + 0.1);
-    S.noise(t, d, { filter: 'bandpass', f0: 600, f1: 4200, q: 1.6, gain: 0.07, attack: d * 0.9 });
-    S.noise(t + d * 0.6, 0.5, { filter: 'highpass', f0: 6000, f1: 9000, gain: 0.03, attack: 0.4 });
+    S.noise(t, 1.12, { filter: 'bandpass', f0: 600, f1: 4200, q: 1.6, gain: 0.07, attack: 1.12 * 0.9 });          // (the helpers draw these out themselves)
+    S.noise(t + 1.12 * 0.6, 0.5, { filter: 'highpass', f0: 6000, f1: 9000, gain: 0.03, attack: 0.4 });
   },
   // the blade catching fire: one whump, and a roar that swells and settles
   ignite(S, t) {

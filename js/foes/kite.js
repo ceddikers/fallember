@@ -577,7 +577,7 @@ Object.assign(ART.kite, {
           Fx.kind('ktMotes', { follow: av, top, n: big ? 26 : 10, life: -d.wind, t0: L + d.wind, seed: 3 + i });
           const at = ktPointAt(V, a, L - 0.1, R => R.B(0, 0, 0));
           V.lights.push({ x: at.x, y: at.y, r: big ? 46 : 30, col: [110, 170, 255], a: big ? 0.3 : 0.2, t0: L + d.wind, life: -d.wind, grow: true });
-          if (big) Sfx.play('ktKeen', L + d.wind - t);
+          if (big) Sfx.wind('ktKeen', L + d.wind - t);          // (v0.56.1: a wind-up's sound, drawn out with the battle speed)
         }
         if (due(i + 'bb', L - 0.03)) {
           const from = ktPointAt(V, a, L, R => R.B(0, 0, -3));

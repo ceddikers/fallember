@@ -223,7 +223,7 @@ const View = {
       a.blows.forEach((b, i) => {
         if (a.done && i >= a.bi) return;          // the chain ended before this blow
         const d = b.def;
-        if (d.sfx && due(i + 'w', b.L + d.wind)) Sfx.play(d.sfx, b.L + d.wind - t, d.mote);
+        if (d.sfx && due(i + 'w', b.L + d.wind)) Sfx.wind(d.sfx, b.L + d.wind - t, d.mote);          // (v0.56.1: drawn out with the battle speed)
         if (b.input === 'hold') {
           // the charge: the blade's glow grows until the peak, where it flares (the moment to let go)
           const hv = this.of(a.actor);
@@ -809,14 +809,14 @@ const View = {
       Sfx.play('slowmo');
       Fx.ring({ x: c.x + 6, y: c.y - 2, t0, r0: 4, r1: 30, life: 0.2, tones: ['#ffffff', '#ffe6a0', '#d8a050'] });
       // the prep: embers gather at his feet and a ring closes in on him; a glint runs up the blade
-      Sfx.play('charge', R(0.06));
+      Sfx.real('charge', R(0.06));
       Fx.ring({ x: hv.x, y: hv.y, t0: t0 + 0.06, r0: 36, r1: 6, life: SLOW.prep - 0.06, tones: [EMB[4], EMB[3], EMB[1]] });
       Fx.kind('tongues', { x: hv.x, y: hv.y + 1, w: 10, n: 5, h: 10, life: SLOW.prep - 0.02, t0: t0 + 0.04, spread: 0.4, follow: hv });
       this.lights.push({ follow: hv, r: 34, col: [255, 140, 70], a: 0.3, t0: t0 + 0.05, life: SLOW.prep - 0.04, grow: true });
-      Sfx.play('flare', R(SLOW.prep - 0.03));
+      Sfx.real('flare', R(SLOW.prep - 0.03));
       Fx.kind('flare', { x: hv.x - 9, y: hv.y - 14, r: 16, ang: -20, life: 0.06, t0: t0 + SLOW.prep - 0.03 });
       // the strike: he lunges across and cuts down through it; the trail of fire stays along the cut
-      Sfx.play('whoosh', R(SLOW.hit - 0.03)); Sfx.play('hitClean', R(SLOW.hit)); Sfx.play('counter', R(SLOW.hit)); Sfx.play('crack', R(SLOW.hit + 0.01)); Sfx.play('ignite', R(SLOW.hit + 0.03));
+      Sfx.real('whoosh', R(SLOW.hit - 0.03)); Sfx.real('hitClean', R(SLOW.hit)); Sfx.real('counter', R(SLOW.hit)); Sfx.real('crack', R(SLOW.hit + 0.01)); Sfx.real('ignite', R(SLOW.hit + 0.03));
       const hx = hv.x + dist, sh = this.artOf(a.target).shoulder(HERO_POSES.cutC), sx = hx + sh.x, sy = a.target.y + sh.y;
       const tones = [EMB[5], EMB[4], EMB[2]];
       Fx.slash({ x: sx, y: sy, dir: -dir, t0: t1 - SWING, a0: 150, a1: -60, r: 50, w: 12, life: 0.3, tones });

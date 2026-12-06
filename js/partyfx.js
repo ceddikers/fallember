@@ -334,8 +334,8 @@ const PartyFx = {
     const hitY = tg.y - (av.art.hitY || 25), c = { x: tg.x - dir * 12, y: hitY }, top = tg.y - (V.artOf(tg).tall || 50) - 6;
     const G = gold ? GOLD_TONES : T, ring = C => [C[4], C[3], C[2]];
     V.slowmo = { t0, P, x: tg.x - dir * 34, y: hitY - 8, ex: tg.x };
-    const R = q => Math.max(0, t0 - t) + V.realAfter(q);
-    Sfx.play('slowmo', R(0)); Sfx.play('charge', R(0.04));
+    const R = q => Math.max(0, t0 - t) / fightPace() + V.realAfter(q);          // (real seconds: Sfx.real)
+    Sfx.real('slowmo', R(0)); Sfx.real('charge', R(0.04));
     for (let i = 0; i < n; i++) {
       const C = i < gold ? GOLD_TONES : T, mx = tg.x + (i - (n - 1) / 2) * 8, tt = t0 + 0.02 + i * 0.03;
       Fx.kind('pMark', { x: mx, y: top, n: 1, T: C, t0: tt, life: 0.12 });
@@ -344,7 +344,7 @@ const PartyFx = {
     V.lights.push({ x: c.x, y: c.y, r: 30 + n * 2, col: gold ? [255, 214, 130] : [180, 130, 255], a: 0.22, t0: t0 + 0.04, life: P.hit - 0.04, grow: true });
     Fx.ring({ x: c.x, y: c.y, t0: t0 + 0.06, r0: 34, r1: 4, life: P.prep, ry: 0.9, tones: ring(G) });
     // contact
-    Sfx.play('whoosh', R(P.hit - 0.03)); Sfx.play('counter', R(P.hit)); Sfx.play('crack', R(P.hit + 0.01)); Sfx.play('crit', R(P.hit + 0.02));
+    Sfx.real('whoosh', R(P.hit - 0.03)); Sfx.real('counter', R(P.hit)); Sfx.real('crack', R(P.hit + 0.01)); Sfx.real('crit', R(P.hit + 0.02));
     HeroFx.flashes.push({ t0: L, life: 0.03, col: '#ffffff', a: 0.2 }, { t0: L + 0.04, life: 0.35, col: gold ? '#ffd27a' : '#a060ff', a: 0.14 });
     Fx.star({ x: c.x, y: c.y, t0: L, size: 11 + gold * 2 });
     Fx.ring({ x: c.x, y: c.y, t0: L, r0: 4, r1: 44 + n * 6, life: 0.42, tones: ring(G) });
@@ -364,7 +364,7 @@ const PartyFx = {
       // the skid: frost and dust thrown up along the floor as he digs in and slides to a stop past it
       Fx.kind('dFrost', { x0: X(1.12), x1: X(1.3), y: hy - 1, T, t0: L + 0.06, life: 0.6 });
       Fx.dust({ x: X(1.28), y: hy, dir, n: 6, t0: L + 0.2 });
-      Sfx.play('skate', R(P.hit) + 0.12);
+      Sfx.real('skate', R(P.hit) + 0.12);
       // the flick: a quick arc off the blade as it snaps down
       Fx.slash({ x: X(1.3) + dir * 1, y: hy - 19, dir, a0: -50, a1: 140, r: 24, w: 5, t0: P8 - 0.05, life: 0.22, tones: [T[4], T[3], T[2]] });          // (across his body)
       for (let i = 0; i < 10; i++) Fx.cut({ x: c.x, y: c.y, dir, t0: P8 + (i % 3) * 0.01, ang: i * 36 + 8, len: 34 + (i % 2) * 18, life: 0.22 });
@@ -378,7 +378,7 @@ const PartyFx = {
       Fx.ring({ x: c.x, y: tg.y, t0: P8, r0: 6, r1: 96, life: 0.5, ry: 0.28, tones: ring(GK >= 0.5 ? GOLD_TONES : T) });
       Fx.ring({ x: c.x, y: c.y, t0: P8 + 0.04, r0: 4, r1: 60, life: 0.4, tones: ring(G) });
       V.punch = { t0: P8, amp: 0.1, x: c.x, y: c.y };
-      Sfx.play('ting', R(P.hit) + (P8 - L) + 0.02);
+      Sfx.real('ting', R(P.hit + (P8 - L)) + 0.02);
       V.shake = { t0: P8, amp: 5.5, dir: 0, down: true, len: 0.38 };
     } else if (b.def.rend) {
       // Rend: the cut back crosses the first, both burning red, and the red runs off the cross

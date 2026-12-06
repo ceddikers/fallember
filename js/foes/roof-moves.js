@@ -158,9 +158,11 @@ Object.assign(MOVES, {
     name: 'Thrash', who: 'roof', reach: 40, delay: 1, stance: 'flIdle', lagOff: RF_ARMS.concat(['ha', 'jaw']),
     lead: [[0.02, 'flIdle', 0.02], [0.28, 'thRun1', 0.26], [0.5, 'thRun2', 0.22, 'lin'], [0.74, 'thRear', 0.24, 'out']],
     blows: [
-      { at: 1.0, input: 'guard', wt: 4, str: 0.34, wind: -0.14, sfx: 'rfSwish', body: true,
+      // (v0.56.4: wind -0.22, was -0.14: its sound peaked after the hit, telling you to block late)
+      { at: 1.0, input: 'guard', wt: 4, str: 0.34, wind: -0.22, sfx: 'rfSwish', body: true,
         keys: [[-0.14, 'th1A', 0.12], [0, 'th1', 0.08, 'in'], [0.12, 'th1F', 0.12, 'out']] },
-      { at: 1.22, input: 'guard', wt: 4, str: 0.34, wind: -0.06, sfx: 'rfSwish', body: true,
+      // (v0.56.4: wind -0.22, was -0.06: its sound peaked after the hit, telling you to block late)
+      { at: 1.22, input: 'guard', wt: 4, str: 0.34, wind: -0.22, sfx: 'rfSwish', body: true,
         keys: [[0, 'th2', 0.06, 'in'], [0.12, 'th2F', 0.12, 'out']] },
       { at: 2.1, input: 'guard', wt: 6, str: 0.5, wind: -0.5, sfx: 'rfHiss', body: true, bite: true,
         keys: [[-0.5, 'th3A', 0.22], [-0.14, 'th3B', 0.36], [0, 'th3', 0.1, 'in'], [0.16, 'th3F', 0.16, 'out']] },
@@ -176,7 +178,8 @@ Object.assign(MOVES, {
     blows: [
       { at: 1.02, input: 'guard', wt: 3, str: 0.24, wind: -0.2, sfx: 'rfSwish', body: true, limb: 'arm',
         keys: [[0, 'fr1', 0.22, 'in'], [0.1, 'fr1F', 0.1, 'out']] },
-      { at: 1.24, input: 'guard', wt: 3, str: 0.24, wind: -0.06, sfx: 'rfSwish', body: true, limb: 'arm',
+      // (v0.56.4: wind -0.22, was -0.06: its sound peaked after the hit, telling you to block late)
+      { at: 1.24, input: 'guard', wt: 3, str: 0.24, wind: -0.22, sfx: 'rfSwish', body: true, limb: 'arm',
         keys: [[0, 'fr2', 0.06, 'in'], [0.1, 'fr2F', 0.1, 'out']] },
       { at: 1.56, input: 'guard', wt: 3, str: 0.26, wind: -0.12, sfx: 'rfStab', body: true, limb: 'leg',
         keys: [[-0.1, 'fr3A', 0.06], [0, 'fr3', 0.08, 'in'], [0.1, 'fr3F', 0.1, 'out']] },

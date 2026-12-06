@@ -459,7 +459,8 @@ const MOVES = {
     blows: [
       { at: 0.8, input: 'guard', wt: 9, str: 0.7, wind: -0.6, sfx: 'gmGrind', body: true,
         keys: [[-0.5, 'gmLurch', 0.16], [-0.1, 'gmBound', 0.4, 'lin'], [0, 'gmBarge', 0.1, 'in'], [0.16, 'gmBargeF', 0.16, 'out']] },
-      { at: 1.18, input: 'guard', wt: 6, str: 0.45, wind: -0.16, sfx: 'gWind', smear: 'far',
+      // (v0.56.4: wind -0.28, was -0.16: its sound peaked after the hit, telling you to block late)
+      { at: 1.18, input: 'guard', wt: 6, str: 0.45, wind: -0.28, sfx: 'gWind', smear: 'far',
         keys: [[-0.12, 'gmCoil2', 0.08], [0, 'gmBack', 0.1, 'in'], [0.16, 'gmBackF', 0.16, 'out']] },
     ],
     tail: [[0.36, 'recover', 0.2], [0.54, 'turn', 0.18, 'in'], [0.84, 'runHome', 0.3, 'lin'], [0.98, 'home', 0.14, 'out']], end: 1.0,

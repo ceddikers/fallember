@@ -432,7 +432,7 @@ const QTE_POS = {};
 const ULT_SIGIL = 0.4;          // (v0.56.1) how long before Last Ember's fifth cut the sigil opens under the enemy (with his leap)
 const qteDone = q => (q.pressT !== null ? q.pressT : q.grade && q.at !== null ? q.at : null);   // (pressed, or missed)
 const qteWord = g => (g === 'clean' ? 'CLEAN' : g === 'good' ? 'GOOD' : g === 'wrong' ? 'WRONG' : 'MISS');
-function qteDraw(t, a, P, o) {
+function qteDraw(t, a, P, o0) {
   const Q = a.move.qte || {}, style = Q.style || 'row', groups = Q.groups || P.map((_, i) => [i]), lead = Q.lead || 0.6;
   const S = style === 'stamp' ? 19 : 15, POP = QTE_POP[style] === undefined ? 0.08 : QTE_POP[style];
   const cur = a.done ? null : P.find(q => qteDone(q) === null);
@@ -441,6 +441,8 @@ function qteDraw(t, a, P, o) {
     const B = groups[gi].map(i => P[i]).filter(Boolean), n = B.length;
     if (!n) continue;
     if (prevDone === null) break;                                        // (the set before is still up)
+    // (v0.56.4) o.atFor(B): a group's own anchor (an ultimate's cut keys wait where he will strike, not on him as he runs)
+    const o = o0.atFor ? Object.assign({}, o0, { at: o0.atFor(B) || o0.at }) : o0;
     const show = Math.max(gi ? prevDone + QTE_STEP : a.t0, B[0].L - lead - POP * (n - 1)), deck = false, ox = 0;
     if (t < show) break;
     const ds = B.map(qteDone), gDone = ds.every(d => d !== null) ? Math.max(...ds) : null, last = gi === groups.length - 1;
@@ -592,6 +594,18 @@ const HeroFx = {
   exitAt(a) {
     const ch = a.blows.filter(q => q.def.beat && q.def.ult === 'charge'), last = ch[ch.length - 1];
     return Math.max(a.t0 + 1.06, last ? last.L + 0.12 : 0);
+  },
+  // (v0.56.4) When an ultimate's camera starts across from the one using it to the fight, from the start of the move: no
+  // earlier than its charge keys are done (exitAt), and with the 0.3 s pan finished 0.35 s before the next key to press.
+  panAt(a) {
+    const base = this.ult && this.ult.mage ? 1.25 : (a.move.dashAt || 1.3) - 0.05, after = this.exitAt(a) - a.t0;
+    // the keys' moments: no key from 0.12 s before the pan (its late window) to 0.35 s after it ends
+    const keys = a.blows.filter(b => b.input !== 'auto').map(b => b.L - a.t0), ok = s => !keys.some(k => k >= s - 0.12 && k <= s + 0.65);
+    const want = Math.max(base, after);
+    if (ok(want)) return want;
+    for (let s = want; s >= after; s -= 0.01) if (ok(s)) return s;          // a little sooner (Last Ember: before his first cut)
+    for (let s = want; s < want + 4; s += 0.01) if (ok(s)) return s;          // or later (Falling Star: after her first release)
+    return want;
   },
   // The charge, drawn with the effects (View.drawFx): embers drawn in onto the blade from all round
   // him, faster as it builds, and the blade heating along its length.
@@ -831,9 +845,13 @@ const HeroFx = {
   // The camera (View.update adds it to the shake): pushed in on him while he charges, then on the two
   // of them through the cuts, in closer as he leaps, and thrown back out by the fifth blow.
   camera(t, V, base = { x: AW / 2, y: AH / 2, z: 1 }) {
-    const U = this.ult, w = this.cut(t);
-    if (!U || w <= 0) return null;
+    const U = this.ult, w0 = this.cut(t);
+    if (!U || w0 <= 0) return null;
     const a = U.a, hv = V.of(a.actor), tv = V.of(a.target), q = t - U.t0;
+    // (v0.56.4) the push in at the start is quicker when the first key comes early (Falling Star's at 0.56 s): it settles
+    // 0.35 s before that key, never more than 0.3 s long as before (the bars and the dark keep their own 0.3 s)
+    const k1 = a.blows.find(b => b.input !== 'auto'), inT = clamp(k1 ? k1.L - U.t0 - 0.37 : 0.3, 0.12, 0.3);
+    const w = a.done ? w0 : smooth(clamp(q / inT, 0, 1));
     const fall = a.blows.find(b => b.def.ult === 'fall'), L = fall ? fall.L : a.t0 + 3;
     // (hers: in on her and the book over her head, then out over the whole field and the sky above it)
     const es = V.F.units.filter(u => u.side === 'enemy' && !u.down), ex = es.length ? es.reduce((n, u) => n + u.x, 0) / es.length : tv.x;
@@ -842,7 +860,9 @@ const HeroFx = {
     const onBoth = U.mage || a.move.ranged ? (a.move.all ? { x: (hv.x + ex) / 2 + 10, y: tv.y - 50, z: 1.2 } : { x: (hv.x + tv.x) / 2, y: tv.y - 36, z: 1.45 }) : { x: (V.strikeAt(a).x + tv.x) / 2, y: tv.y - 32, z: 1.65 };
     let f = onHim;
     // (across to the two of them as he dashes: his ultimate's dashAt, v0.15.7)
-    const m = smooth((q - (U.mage ? 1.25 : (a.move.dashAt || 1.3) - 0.05)) / 0.3);
+    // (v0.56.4) the pan waits until the charge keys are done (it used to start at 1.25 s, in the middle of the mage's and
+    // the healer's charge keys) and is over 0.35 s before the next key lands (with his dash it ran into his first cut)
+    const m = smooth((q - this.panAt(a)) / 0.3);
     if (m > 0) f = { x: lerp(onHim.x, onBoth.x, m), y: lerp(onHim.y, onBoth.y, m), z: lerp(onHim.z, onBoth.z, m) };
     // (v0.56.3, the user: "dont move the camera on that final slash") no push in and up with his leap any more: the camera
     // holds still until the last blow is judged (pressed, or its time run out), then the blow throws it back out
@@ -973,7 +993,11 @@ const HeroFx = {
     // to see the timing") from the moment the last blow is the one to press, its key stays where it stood: pinned on the
     // stage where he stood after the cut before (not carried up and forward with his leap), and the camera holds still too
     if (cur && cur.def.ult === 'fall' && v && !U.pin) U.pin = { x: v.x, y: v.y - (v.art.tall || 40) - 16 };
-    if (v && v.p) qteDraw(t, a, P.filter(b => b.def.notch == null), { at: U.pin ? View.toUI(U.pin.x, U.pin.y) : View.toUI(v.x, v.y + (v.lift || 0) - (v.art.tall || 40) - 16) });
+    // (v0.56.4) a dashing ultimate's cut keys wait where he will strike from (they used to ride along with his dash, and
+    // slid about 130 px while the first cut's square closed); the charge keys stay on him where he stands
+    const dash = a.move.dashAt && !a.move.ranged, st = dash ? View.strikeAt(a) : null;
+    const atFor = dash ? B => (B.some(b => b.def.beat) ? null : View.toUI(st.x, a.actor.y - (v.art.tall || 40) - 16)) : null;
+    if (v && v.p) qteDraw(t, a, P.filter(b => b.def.notch == null), { at: U.pin ? View.toUI(U.pin.x, U.pin.y) : View.toUI(v.x, v.y + (v.lift || 0) - (v.art.tall || 40) - 16), atFor });
     if (cur) {
       const cuts = P.filter(q => !q.def.beat), label = cur.input === 'auto' ? (cur.def.ult === 'fall' ? 'THE KNOT' : 'RELEASE')
         : U.mage ? `${cur.def.bind ? 'BIND' : (cur.def.el || '').toUpperCase()} ${P.indexOf(cur) + 1} / ${P.length}`

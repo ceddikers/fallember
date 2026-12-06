@@ -132,6 +132,8 @@ const GLOSSARY = [
   { id: 'crit', name: 'Critical hits', short: 'Extra damage sometimes.',
     full: 'Party members can land critical hits for extra damage. Clean presses make crits more likely. You won\'t go too long without one, or get too many in a row.' },
   { tab: 'Battle', cat: 'Fighting' },
+  { id: 'speed', name: 'Speed', short: 'More bars: a longer wait for your next turn.',
+    full: 'Each move has a speed: Swift, Quick, Normal, Heavy or Crushing. The bars beside a move show it. Swift moves bring your next turn sooner. Heavy and Crushing moves push it back. Highlight a move and the turn order at the top shows where your next turn would land.' },
   { id: 'focus', name: 'Focus', short: 'Pays for skills.',
     full: 'Skills and ultimates cost Focus. Each party member gets their own Focus from clean presses in their basic attack and from clean blocks.' },
   { id: 'stagger', name: 'Stagger and Broken', short: 'Fill it to break the enemy.',

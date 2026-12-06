@@ -37,7 +37,7 @@ Object.assign(MOVES, {
   // A Mark for each clean Q; every Q clean: Haste.
   arabesque: {
     name: 'Arabesque', who: 'duelist', reach: 44, cost: 2, delay: 1, kind: 'press', sweep: true, markBuild: true, perfectK: 0.4,
-    hint: 'A glide on one leg, a spin, a leap. Q as the needle crosses the middle: a Mark each.',
+    hint: 'A glide on one leg, a spin, a leap. Press Q as the needle crosses the middle: a Mark each.',
     note: 'Up to 3 Marks. Every Q clean: Haste.',
     lead: [[0.08, 'ready', 0.07], [0.3, 'abIn', 0.2, 'out']],
     blows: [
@@ -60,7 +60,7 @@ Object.assign(MOVES, {
   // he blinks home (blink: seconds after the landing), as he does after Coup.
   fleche: {
     name: 'Fleche', who: 'duelist', reach: 44, cost: 1, delay: 0.8, kind: 'press', sweep: true, markBuild: true, perfectK: 0.45, dashAt: -2, blink: 1.16,
-    hint: 'A running thrust from across the stage. Q as the needle crosses the middle.',
+    hint: 'A running thrust from across the stage. Press Q as the needle crosses the middle.',
     note: 'Clean: 2 Marks, and its turn pushed back. Gold: 3 Marks.',
     lead: [[0.12, 'ready', 0.12], [0.46, 'fcLoad', 0.3, 'out'], [0.66, 'fcArm', 0.18, 'out']],
     blows: [

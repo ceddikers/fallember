@@ -1407,7 +1407,7 @@ const Menu = {
     else if (nb && !m.ult) groups.push({ s: nb + (m.kind === 'cast' ? ' keys' : ' presses') + ' to charge, then', n: 1 });
     for (const b of (m.blows || []).filter(b => !b.beat)) { const s = of(b), g = groups[groups.length - 1]; if (g && g.s === s) g.n++; else groups.push({ s, n: 1 }); }
     const scale = groups.map(g => g.s + (g.n > 1 ? ' x' + g.n : '')).join(', then ').replace('then, then', 'then');
-    const tags = [(m.blows || []).length ? '' : 'NO ATTACK', m.party ? 'WHOLE PARTY' : m.ally ? 'ALLY' : '', m.all ? 'EVERY ENEMY' : '', m.el ? m.el.toUpperCase() : '', speedClass(m.delay).name].filter(Boolean).join('  ·  ');
+    const tags = [(m.blows || []).length ? '' : 'NO ATTACK', m.party ? 'WHOLE PARTY' : m.ally ? 'ALLY' : '', m.all ? 'EVERY ENEMY' : '', m.el ? m.el.toUpperCase() : '', speedClass(m.delay).name + ' SPEED'].filter(Boolean).join('  ·  ');
     // (v0.17.0) her Echoes: what this spell leaves, and what an Echo would add to it (and whether she has one)
     const u = App.F && App.F.turn, E = u && u.echoes ? u.echoes : [];
     const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -1462,7 +1462,7 @@ const Menu = {
       if (on) uiRow(b.x + 5 + dx, y, b.w - 10, 13, true, w, { sweep: uiEase(ps, 0.12) });
       // the ultimate, once it can be used, shimmers gold
       const lit = r.ult && ok, shine = lit && Math.floor(t * 6) % 6 === 0;
-      if (r.move) uiSpeed(b.x + 13 + dx, y + 4, speedClass(r.move.delay).n);
+      if (r.move) { const sc = speedClass(r.move.delay); uiSpeed(b.x + 13 + dx, y + 4, sc.n); Tips.add(b.x + 10 + dx, y + 1, 18, 12, 'SPEED: ' + sc.name, GLOSS.speed.short, 'speed'); }          // (v0.57.8: hover notes on the menu's marks)
       if (r.item) bottleIcon(b.x + 15 + dx, y + 1, POUCH[r.item].tones, !ok);          // (v0.48.0) the bottle, in its colours
       if (r.locked) statusIcon('studied', b.x + 17 + dx, y + 6);          // (v0.45.0) a locked lore: the eye, dark
       if (r.from && !r.locked) uiText(LORE[r.from].name.toUpperCase(), b.x + 104 + dx, y + 10, { color: on ? '#b8f08a' : '#5a8a3a' });          // the monster she took it from, between its name and its press
@@ -1471,6 +1471,7 @@ const Menu = {
       if (rc) {
         const cx = b.x + b.w - 60 - (rc > 4 ? (rc - 4) * 9 : 0) + dx;
         for (let k = 0; k < rc; k++) focusPip(cx + k * 9, y + 3, ok ? (lit && Math.floor(t * 8 - k) % 8 === 0 ? '#fff6dc' : '#ffd27a') : '#5a5060');
+        Tips.add(cx - 3, y + 1, rc * 9 + 2, 12, 'FOCUS: ' + rc, ok ? 'What it costs. ' + GLOSS.focus.short : 'Not enough Focus yet. Clean presses earn it.', 'focus');
         // the kind of press, or what is missing when it can't be afforded (in red: red means "can't")
         uiText(ok ? (r.move.string ? 'KEYS' : r.move.sweep ? 'SWEEP' : r.move.kind.toUpperCase()) : `NEED ${rc}`, cx - 6, y + 10, { color: ok ? '#c8a080' : '#e8503a', align: 'right' });
       }

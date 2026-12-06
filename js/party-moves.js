@@ -47,7 +47,7 @@ Object.assign(MOVES, {
   // nothing; a miss ends the string. The last is a heavier thrust. Filling the enemy with Marks takes his mask off.
   duelString: {
     name: 'Passata', who: 'duelist', reach: 44, sweep: true, markBuild: true,
-    hint: 'Q as the needle crosses the middle: a glide, a pirouette, a hop and lunge, a jump that turns. The jump lays a Mark.',
+    hint: 'Press Q as the needle crosses the middle: a glide, a pirouette, a hop and lunge, a jump that turns. The jump lays a Mark.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.55, input: 'q', wt: 3, str: 0.72, mark: 0, wind: -0.18, sfx: 'windA', thrust: true, lunge: true, glide: true,
@@ -87,7 +87,7 @@ Object.assign(MOVES, {
   // Remise: two slow crossings, a wide gold core (perfectK). The steady one.
   remise: {
     name: 'Remise', who: 'duelist', reach: 44, cost: 1, delay: 0.8, kind: 'press', sweep: true, markBuild: true, perfectK: 0.55,
-    hint: 'A long glide, then a pirouette. Q as the needle crosses the middle: a Mark each. The gold core is wide.',
+    hint: 'A long glide, then a pirouette. Press Q as the needle crosses the middle: a Mark each. The gold core is wide.',
     note: 'Up to 2 Marks. A wide gold core.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
@@ -105,7 +105,7 @@ Object.assign(MOVES, {
   // place on the bar (zone: where, as a share of the half-bar), so the eye has to go there first.
   tierce: {
     name: 'Tierce', who: 'duelist', reach: 44, cost: 2, delay: 1.0, kind: 'press', sweep: true, markBuild: true, perfectK: 0.3,
-    hint: 'A hop and lunge, a sit spin, a jump that turns, each to a different mark on the bar. Q as the needle reaches it.',
+    hint: 'A hop and lunge, a sit spin, a jump that turns, each to a different mark on the bar. Press Q as the needle reaches it.',
     note: 'Up to 3 Marks. The mark moves; a narrow gold core.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [

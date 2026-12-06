@@ -11,7 +11,7 @@
 // descriptions without much trouble. be straightforward". Plain words, short sentences, no clever phrasing.
 // `short` is what an icon's hover note says (a few words), `full` is what the glossary page says. unit: what the number
 // beside its icon counts. icon: how it is drawn (main.js glossIcon). G opens it; G over a hover note opens that entry.
-const GLOSS_TABS = ['Harmful', 'Helpful', 'Characters', 'Battle'];
+const GLOSS_TABS = ['How to play', 'Harmful', 'Helpful', 'Characters', 'Battle'];          // (v0.57.9: How to play first)
 const GLOSSARY = [
   // ------------------------------------------------------------ Harmful
   // (v0.31.0) the genre's common statuses join them (FX in engine.js; the user asked for "the most common effects"
@@ -130,7 +130,48 @@ const GLOSSARY = [
   { id: 'effects', name: 'Effects from blows', short: 'Block in time to stop them.',
     full: 'Some attacks carry an effect, like Poison or Sleep. An enemy\'s effect only lands if you don\'t block or dodge in time. A party member\'s effect lands on a press in time. Some heals remove all bad effects.' },
   { id: 'crit', name: 'Critical hits', short: 'Extra damage sometimes.',
-    full: 'Party members can land critical hits for extra damage. Clean presses make crits more likely. You won\'t go too long without one, or get too many in a row.' },
+    full: 'Party members can land critical hits for extra damage. Clean presses make crits more likely. You won\'t go too long without one, or get too many in a row. CRIT is the chance. CRIT DMG is how hard a crit hits: x1.25 means 25% more damage.' },
+  // (v0.57.9) A tester: "dunno what some of this text means, the glossary doesn't cover it". Every kind of press, the
+  // menu's commands and the run's words get a page. who: shown once that fighter has joined; when: once it is unlocked.
+  { tab: 'How to play', cat: 'Presses' },
+  { id: 'kPress', name: 'Press', tag: 'PRESS', short: 'Press Space as each hit lands.',
+    full: 'Press Space as each hit of the move lands. Watch the weapon, not the wind-up. Each move\'s menu row says which kind of press it uses.' },
+  { id: 'kHold', name: 'Hold and release', tag: 'HOLD', who: 'archer', short: 'Hold Space, let go as it flares.',
+    full: 'Hold Space while she draws the bow, and let go when the arrowhead flares. Some shots have a bright notch on the bar: let go right on it. Letting go too late is a miss.' },
+  { id: 'kCast', name: 'Cast', tag: 'CAST', who: 'mage', short: 'Press each key as its rune flares.',
+    full: 'Keys like Q, W, E and R show up around her book. Press each one when its rune flares. The better your timing, the stronger the spell. A wrong key makes it weaker but never stops it.' },
+  { id: 'kBlind', name: 'Casting blind', who: 'mage', short: 'No runes shown. 25% more damage.',
+    full: 'Hold Shift as you pick a spell to cast it blind. The runes don\'t show, so you press by rhythm. A blind spell does 25% more damage, and every key pressed in time counts as clean.' },
+  { id: 'kSweep', name: 'Sweep', tag: 'SWEEP', who: 'duelist', short: 'Press Q as the needle crosses the middle.',
+    full: 'A needle sweeps across a bar. Press Q as it crosses the middle mark. A press in the small gold zone right in the middle makes a golden Mark.' },
+  { id: 'kKeys', name: 'Key string', tag: 'KEYS', who: 'duelist', short: 'Press the keys in order before time runs out.',
+    full: 'A row of keys shows up over him. Press them in order before the bar runs out. Each right key adds to the move. A wrong key buzzes, but you can keep going.' },
+  { id: 'kSong', name: 'Song', tag: 'SONG', who: 'healer', short: 'Listen, then ring the rhythm back.',
+    full: 'The bell plays a short rhythm. Then press Space in the same rhythm from memory. Clean answers build Resonance.' },
+  { id: 'kSquares', name: 'Key squares', short: 'Press each key as its square closes on it.',
+    full: 'Ultimates show keys inside squares that shrink. Press each key when its square closes onto it. Some ultimates first ask for a key or two to charge up.' },
+  { tab: 'How to play', cat: 'Your turn' },
+  { id: 'ultimate', name: 'Ultimate', tag: 'ULT', short: 'A fighter\'s strongest move.',
+    full: 'Each fighter carries one ultimate. It costs the most Focus. It glows gold in the menu when you can use it. Choose which skills and ultimate each fighter carries at the Gate, under Arts.' },
+  { id: 'block', name: 'Block and dodge', short: 'Space blocks. Shift dodges.',
+    full: 'When an enemy attacks, press Space as each hit lands to block. A clean block takes no damage. A good block takes half. Or press Shift to dodge: a dodge in time takes no damage, but it never earns a counter.' },
+  { id: 'counter', name: 'Counter', short: 'Block every hit clean to strike back.',
+    full: 'Block every hit of an enemy\'s attack clean, and your fighter strikes back right away. Counters fill the enemy\'s stagger bar. Dodging never leads to a counter.' },
+  { id: 'swap', name: 'Swap', short: 'Trade a fighter with one on the bench.',
+    full: 'Only some of the party fight at once. The rest wait on the bench. Swap trades a fighter for someone on the bench. If the one whose turn it is swaps out, the one coming in takes that turn. Swapping anyone else doesn\'t use the turn.' },
+  { id: 'items', name: 'Items', short: 'Your pouch. Anyone can use them.',
+    full: 'You carry a pouch of up to 4 items on a run. Anyone in the party can use one from the Item command. You find more in fights and shops.' },
+  { id: 'analyze', name: 'Analyze', short: 'Look at an enemy. Costs no turn.',
+    full: 'Look over one enemy: its HP, stats, when it acts next, the elements you have found it weak to, and every effect on it. It doesn\'t use your turn.' },
+  { id: 'autoCmd', name: 'Auto', when: () => typeof autoOpen === 'function' && autoOpen(), short: 'The party fights by itself.',
+    full: 'The party picks moves and presses for you. Press Tab to take control back. Bosses still count: a loss ends the run.' },
+  { id: 'kindle', name: 'Kindle', when: () => typeof Bank !== 'undefined' && Bank.story && Bank.story.kindle, short: 'A full gauge powers a fighter up.',
+    full: 'Each fighter\'s Kindle gauge fills when they take damage, make clean blocks, or see a friend fall. When it is full, they kindle as their next turn starts. For 3 of their turns, each gets a power-up of their own.' },
+  { tab: 'How to play', cat: 'The run' },
+  { id: 'boons', name: 'Boons', short: 'Pick one after a won fight. Lasts the run.',
+    full: 'After you win a fight, pick one boon or take nothing. Boons help the party until the run ends. Shops sell them too.' },
+  { id: 'money', name: 'Gold and embers', short: 'Gold for shops. Embers for town.',
+    full: 'Gold is for shops on the road. Embers come home with you, and you spend them in town to craft gear.' },
   { tab: 'Battle', cat: 'Fighting' },
   { id: 'speed', name: 'Speed', short: 'More bars: a longer wait for your next turn.',
     full: 'Each move has a speed: Swift, Quick, Normal, Heavy or Crushing. The bars beside a move show it. Swift moves bring your next turn sooner. Heavy and Crushing moves push it back. Highlight a move and the turn order at the top shows where your next turn would land.' },

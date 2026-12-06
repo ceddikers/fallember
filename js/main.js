@@ -1473,7 +1473,10 @@ const Menu = {
         for (let k = 0; k < rc; k++) focusPip(cx + k * 9, y + 3, ok ? (lit && Math.floor(t * 8 - k) % 8 === 0 ? '#fff6dc' : '#ffd27a') : '#5a5060');
         Tips.add(cx - 3, y + 1, rc * 9 + 2, 12, 'FOCUS: ' + rc, ok ? 'What it costs. ' + GLOSS.focus.short : 'Not enough Focus yet. Clean presses earn it.', 'focus');
         // the kind of press, or what is missing when it can't be afforded (in red: red means "can't")
-        uiText(ok ? (r.move.string ? 'KEYS' : r.move.sweep ? 'SWEEP' : r.move.kind.toUpperCase()) : `NEED ${rc}`, cx - 6, y + 10, { color: ok ? '#c8a080' : '#e8503a', align: 'right' });
+        const tag = r.move.string ? 'KEYS' : r.move.sweep ? 'SWEEP' : r.move.kind.toUpperCase();
+        uiText(ok ? tag : `NEED ${rc}`, cx - 6, y + 10, { color: ok ? '#c8a080' : '#e8503a', align: 'right' });
+        const TG = ok && GLOSSARY.find(q => q.tag === tag);          // (v0.57.9) what the kind of press means, on hover
+        if (TG) { const tw = uiTextW(tag); Tips.add(cx - 8 - tw, y + 1, tw + 4, 12, TG.name.toUpperCase(), TG.short, TG.id); }
       }
       // (v0.27.0) what it spends of her Resonance, as amber diamonds
       if (r.move && r.move.resCost) {
@@ -1798,11 +1801,12 @@ const GLOSS_WHO = { Mage: 'mage', Duelist: 'duelist', Archer: 'archer', Healer: 
 let glossCat = null;
 function glossShown(e) {
   if (!glossCat) { glossCat = new Map(); let c = null; for (const q of GLOSSARY) { if (!q.id) c = q.cat; glossCat.set(q, c); } }
-  const who = GLOSS_WHO[glossCat.get(e)];
+  const who = GLOSS_WHO[glossCat.get(e)] || e.who;          // (v0.57.9: an entry can name its fighter, or wait to be unlocked)
+  if (e.when && !e.when()) return false;
   return !who || rosterOpen(who);
 }
 const Glossary = {
-  open: false, sel: 1, X: 92, Y: 18, W: 456, H: 324, TY: 42, LY: 62,
+  open: false, sel: -1, X: 92, Y: 18, W: 456, H: 324, TY: 42, LY: 62,
   // (v0.30.4) three tabs (GLOSS_TABS): the list shows the chosen entry's tab only
   tab() { return GLOSSARY[this.sel].tab; },
   rows() { const t = this.tab(); return GLOSSARY.filter(e => e.tab === t && glossShown(e)); },

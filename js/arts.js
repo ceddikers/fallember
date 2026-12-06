@@ -12,7 +12,7 @@ Object.assign(MOVES, {
   searBrand: {
     name: 'Searing Brand', who: 'hero', reach: 58, cost: 2, delay: 1, kind: 'press',
     hint: 'Two cuts, close together. Press as each lands.',
-    note: 'The second cut in time: the enemy is Weak (hits softer) for 2 turns.',
+    note: 'Time the second cut right to make the enemy Weak for 2 turns.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.56, input: 'press', wt: 5, str: 0.9, mag: 0.3, wind: -0.24, sfx: 'windA',
@@ -28,7 +28,7 @@ Object.assign(MOVES, {
   // where Last Ember has five: each one carries more, so a missed key costs more and a clean set is simpler.
   twinEmbers: {
     name: 'Twin Embers', who: 'hero', reach: 56, cost: 6, delay: 1.8, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
-    hint: 'He charges: press the two keys by him. Then three cut keys: press each as its square closes.',
+    hint: 'First press the two keys by him to charge. Then press each cut key as its square closes.',
     note: 'Fewer, heavier cuts than Last Ember.',
     dashAt: 2.5,          // (v0.56.0: 0.5 s later, after the slower charge keys)
     qte: { groups: [[0, 1], [2, 3, 4]] },
@@ -56,7 +56,7 @@ Object.assign(MOVES, {
     markBuild: true,
     name: 'Estoc', who: 'duelist', reach: 46, cost: 2, delay: 1, kind: 'press',
     hint: 'One stiff thrust. Press as it lands.',
-    note: 'Goes through most of a Plate. In time: 1 Mark.',
+    note: 'Gets through most of the enemy\'s Plate. Time it right for 1 Mark.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.78, input: 'press', wt: 8, str: 1.5, mark: 1, plateCut: 0.6, wind: -0.3, sfx: 'windC', thrust: true, lunge: true,

@@ -88,7 +88,7 @@ const MOVES = {
   quickSlash: {
     name: 'Quick Slash', who: 'hero', reach: 58, cost: 1, delay: 0.6, kind: 'press',
     hint: 'One light cut. Press as it lands.',
-    note: 'In time: Haste. Clean 2 actions, good 1.',
+    note: 'Time it right to get Haste: 2 turns for a clean press, 1 for a good one.',
     lead: [[0.08, 'ready', 0.07], [0.24, 'dash', 0.15, 'out']],
     blows: [
       { at: 0.48, input: 'press', wt: 4, str: 0.8, haste: { clean: 2, good: 1 }, wind: -0.2, sfx: 'windA',
@@ -102,7 +102,7 @@ const MOVES = {
   risingEmber: {
     name: 'Rising Ember', who: 'hero', reach: 56, cost: 2, delay: 1.4, kind: 'press', el: 'fire',
     hint: 'An uppercut, then a plunging slam. Press as each lands.',
-    note: 'A slam in time pushes its next turn back.',
+    note: 'Time the slam right and the enemy\'s next turn comes later.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.62, input: 'press', wt: 7, str: 1.25, mag: 0.3, wind: -0.22, sfx: 'windB',
@@ -137,8 +137,8 @@ const MOVES = {
   // still lands, weak and dull, and the combo goes on (noCut).
   lastEmber: {
     name: 'Last Ember', who: 'hero', reach: 56, cost: 6, delay: 1.8, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
-    hint: 'He charges: press the two keys that come up by him. Then all five cut keys come up: press each as its square closes.',
-    note: 'The two charge keys in time: the cuts at full power.',
+    hint: 'First press the two keys by him to charge. Then press each of the five cut keys as its square closes.',
+    note: 'Hit both charge keys in time for full power.',
     // (dashAt: when he pushes off: after the charge)
     dashAt: 2.5,          // (v0.56.0: 0.5 s later, after the slower charge keys)
     // (v0.15.3, the user: "two buttons can be at the initial charge but the rest can be while attacking and
@@ -181,7 +181,7 @@ const MOVES = {
   cinderWheel: {
     name: 'Cinder Wheel', who: 'hero', reach: 56, cost: 3, delay: 1.4, kind: 'press', el: 'fire', all: true,
     hint: 'A low sweep, then a rising cut. Each sends fire through every enemy. Press as each lands.',
-    note: 'Hits every enemy standing.',
+    note: 'Hits every enemy.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.62, input: 'press', wt: 6, str: 0.7, mag: 0.25, wind: -0.22, sfx: 'windB', wheel: 1,
@@ -220,7 +220,7 @@ const MOVES = {
   wispBolts: {
     // (echo: v0.17.1, the motes linger like dew: three in time leave a water Echo, so her basic attack sets up
     // the freezing Lance and the arcing Lattice; in the bot fights a twist came up about once a fight)
-    name: 'Wisp Bolts', who: 'mage', ranged: true, noCut: true, hint: 'three motes of cold light. Press as each forms, then she throws them. Clean presses earn Focus.', echo: 'water',
+    name: 'Wisp Bolts', who: 'mage', ranged: true, noCut: true, hint: 'Three bits of frost. Press as each one forms, then she throws them. Clean presses earn Focus.', echo: 'water',
     lead: [[0.12, 'ready', 0.1]],
     blows: [
       { at: 0.46, input: 'press', beat: true, wt: 0, wind: -0.08, sfx: 'mote', mote: 1,
@@ -245,7 +245,7 @@ const MOVES = {
   frostLance: {
     name: 'Frost Lance', who: 'mage', ranged: true, cost: 2, delay: 1, kind: 'cast', el: 'frost', noCut: true, seq: 'EWQ', echo: 'frost', uses: 'water',
     hint: 'Press each key as its rune flares while the ice grows. Then she throws it. Hold Shift as you pick it to cast blind: no runes, more damage.',
-    note: 'Every key in time: full power. Cast blind: stronger.',
+    note: 'Hit every key in time for full power. Cast it blind for more damage.',
     // (v0.15.7) one steady row: E W Q come up together, evenly spaced
     qte: { groups: [[0, 1, 2]] },
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
@@ -270,7 +270,7 @@ const MOVES = {
     // unique") a ripple: R, and E welling up after it, then a quick double tap
     qte: { groups: [[0, 1]], style: 'ripple' },
     hint: 'Heals one of the party with rain. Press each key as its rune flares. Hold Shift as you pick it to cast blind: no runes, more damage.',
-    note: 'Heals one ally. Every key in time: full. Cast blind: stronger.',
+    note: 'Heals one ally. Hit every key in time for a full heal. Cast it blind to heal more.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.92, input: 'r', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
@@ -289,8 +289,8 @@ const MOVES = {
     // (v0.15.8, the user: "a set for the build of the lattice and a press to execute") Q A W S burst up
     // together and build the net, a node a key, in a quick run; a second later E comes up alone and drops it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'burst' },
-    hint: 'Four keys build the net, a node each. Then one more key drops it. Hold Shift as you pick it to cast blind: no runes, more damage.',
-    note: 'Every key in time: full power. Cast blind: stronger.',
+    hint: 'Press four keys to build the net, then one more to drop it. Hold Shift as you pick it to cast blind: no runes, more damage.',
+    note: 'Hit every key in time for full power. Cast it blind for more damage.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.74, input: 'q', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
@@ -319,8 +319,8 @@ const MOVES = {
     name: 'Stone Ward', who: 'mage', ranged: true, cost: 3, delay: 1, kind: 'cast', el: 'earth', noCut: true, ally: true, party: true, seq: 'WRQ', echo: 'earth', uses: 'frost',
     // (v0.15.3) heavy stamps, slow and wide apart; (v0.15.7) all three big keys come up as one set
     qte: { groups: [[0, 1, 2]], style: 'stamp' },
-    hint: 'Stones circle the whole party and take blows. Press each key as its rune flares. Hold Shift as you pick it to cast blind: no runes, more damage.',
-    note: 'A ward on each ally, until her next turn.',
+    hint: 'Stones circle the whole party and block hits. Press each key as its rune flares. Hold Shift as you pick it to cast blind: no runes, more damage.',
+    note: 'Puts a ward on each ally until her next turn.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.74, input: 'w', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
@@ -342,7 +342,7 @@ const MOVES = {
     // (v0.15.3) a flick: Q and W come up at once and go as one fast roll
     qte: { groups: [[0, 1]], style: 'flick' },
     hint: 'Haste on one of the party. Press each key as its rune flares. Hold Shift as you pick it to cast blind: no runes, more damage.',
-    note: 'Every key clean: Haste for 2 actions. Otherwise 1.',
+    note: 'Gives Haste for 1 turn, or 2 turns if every key is clean.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.96, input: 'q', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
@@ -366,8 +366,8 @@ const MOVES = {
     // (v0.15.3, no row: "i don't want the row") all five keys come up in an arc round her, one after
     // another, and are pressed in order round it
     qte: { groups: [[0, 1, 2, 3, 4]], style: 'arc' },
-    hint: 'Five keys over both rows, shown in order, each spinning an element round the book. Then she looses them at one enemy.',
-    note: 'One enemy, an element a strand, then the knot of all five.',
+    hint: 'Press five keys in order, one for each element. Then she throws them all at one enemy.',
+    note: 'Hits one enemy with five elements, one at a time, then all five at once.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.9, input: 'press', beat: true, wt: 0, el: 'frost', wind: -0.1, sfx: 'rune', ult: 'charge', keys: [[-0.06, 'trA', 0.05], [0, 'trAh', 0.04, 'in']] },

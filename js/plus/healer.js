@@ -29,7 +29,7 @@ Object.assign(MOVES, {
   lullaby: {
     name: 'Lullaby', who: 'healer', ranged: true, cost: 2, delay: 1, kind: 'song', noCut: true, all: true,
     hint: 'Ring the bell\'s three slow notes back. Enemies fall asleep.',
-    note: 'Every answer clean: every enemy falls asleep. Otherwise, the one in front. Builds Resonance.',
+    note: 'If every press is clean, every enemy falls asleep. If not, only the one in front does. Builds Resonance.',
     song: { start: 0.5, rest: 0.7, pats: [[0, 0.6, 1.2], [0, 0.4, 1.2], [0, 0.8, 1.2]], notes: [[69, 66, 62], [62, 66, 69], [66, 69, 62]], callKeys: HPL_LULL_CALL },
     lead: [[0.14, 'lulReady', 0.12]],
     blows: [
@@ -61,8 +61,8 @@ Object.assign(MOVES, {
   // Lantern Comet: a quick call of three; the answers are her spin (coil, turn, throw), the comet leaves on the third.
   lanternComet: {
     name: 'Lantern Comet', who: 'healer', ranged: true, cost: 2, delay: 1, kind: 'song', noCut: true,
-    hint: 'Ring the bell\'s three quick notes back. On the last, she hurls the lantern\'s light.',
-    note: 'Light damage to one enemy. Every answer clean: it is Blinded. Builds Resonance.',
+    hint: 'Ring the bell\'s three quick notes back. On the last note, she throws the lantern\'s light.',
+    note: 'Light damage to one enemy. If every press is clean, it is Blinded. Builds Resonance.',
     song: { start: 0.4, rest: 0.5, pats: [[0, 0.2, 0.4], [0, 0.25, 0.45], [0, 0.2, 0.45]], notes: [[81, 86, 90], [78, 83, 90], [86, 83, 90]], callKeys: HPL_COMET_CALL },
     lead: [[0.14, 'ready', 0.12]],
     blows: [

@@ -715,8 +715,11 @@ function drawHud(t) {
   // should always be there for timing as its asking a bit much of players without it"; P now only shows the readout.)
   // Only on the party's own attacks: an enemy's attack is learned from its wind-up, as the user asked.
   {
+    // (v0.57.10) only where the cue is the blow itself. The user: "characters that dont use the timing wheel dont need it
+    // to show like frost lance for mage": runes, the needle, the bow's flare, the bell and key squares are their own cue
     const a = F.act, b = a && !a.done && a.actor.side === 'hero' ? a.blows[a.bi] : null;
-    if (b && !b.grade && a.target && b.input !== 'string') {
+    const ownCue = a && (a.move.kind === 'cast' || a.move.kind === 'song' || a.move.kind === 'ult' || a.move.keyed || a.call || a.str || a.move.sweep || KITS[a.actor.kind].steady || (b && b.input && b.input.length === 1));
+    if (b && !b.grade && a.target && b.input !== 'string' && !ownCue) {
       const c0 = View.contactAt(a), c = View.toUI(c0.x, c0.y), left = b.L - t;
       uiRing(c.x, c.y, 6, '#ffffff');
       if (left > 0 && left < 0.6) uiRing(c.x, c.y, 6 + left * 80, b.input === 'dodge' ? '#ff6a5a' : b.input === 'hold' ? '#ff9a4a' : '#ffe08c');
@@ -949,7 +952,7 @@ function unitStatuses(F, u) {
   return L;
 }
 // How many are left, in words: "3 turns left"
-const leftOf = S => [S.n && S.unit ? `${S.n} ${S.unit}${S.n > 1 ? 's' : ''} left` : '', S.per ? `${S.per} a turn` : ''].filter(Boolean).join(' · ');
+const leftOf = S => { const u = S.unit === 'action' ? 'turn' : S.unit; return [S.n && u ? `${S.n} ${u}${S.n > 1 ? 's' : ''} left` : '', S.per ? `${S.per} a turn` : ''].filter(Boolean).join(' · '); };
 const FX_ORDER = ['doom', 'poison', 'burn', 'sleep', 'frozen', 'stun', 'confused', 'blind', 'silence', 'smother', 'weak', 'frost', 'vuln', 'regen', 'protect', 'shell', 'revive'];
 // A row of status icons from (x, y), each with its turns; each one notes itself for hovering. Returns where it ended.
 // (v0.31.0) maxW: the room it has. What doesn't fit becomes "+N", whose hover note names the rest (Analyze shows all).
@@ -1127,7 +1130,8 @@ function drawStrip(t) {
     for (let k = 0; k < 4; k++) uiBox(end - d * k, ay - k, 1, k * 2 + 1, col);
   } else uiBox(end - 2, ay, 5, 1, col);
   const sc = speedClass(pv), gave = later ? list.filter((u, i) => u.side !== 'hero' && i > 0 && i >= baseI && (far || i < nextI)).length : 0;
-  const words = later ? `${gave || 'more'} enemy turn${gave === 1 ? '' : 's'} before your next` : sooner ? 'you act again sooner' : sc.n < 3 ? 'same next turn, the one after sooner' : sc.n > 3 ? 'same next turn, the one after later' : 'your next turn, as usual';
+  // (v0.57.10) plain sentences (a tester: "it's just talking in code")
+  const words = later ? (gave ? `Enemies get ${gave} more turn${gave === 1 ? '' : 's'} before yours` : 'Your next turn comes later') : sooner ? 'Your next turn comes sooner' : sc.n < 3 ? 'Next turn stays put. The one after comes sooner' : sc.n > 3 ? 'Next turn stays put. The one after comes later' : 'Your next turn stays where it is';
   uiText(sc.name, AW / 2 - 4, ay + 12, { color: col, edge: 'line', align: 'right', track: 1 });
   uiText(words, AW / 2 + 4, ay + 12, { color: HY.body, edge: 'line' });
 }
@@ -1411,8 +1415,9 @@ const Menu = {
     // (v0.17.0) her Echoes: what this spell leaves, and what an Echo would add to it (and whether she has one)
     const u = App.F && App.F.turn, E = u && u.echoes ? u.echoes : [];
     const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-    const echo = (m.echo ? ` Leaves a ${m.echo} Echo.` : '') + (m.uses === 'all' ? ` Uses every Echo: ${ECHO_TWIST.spiralWeave}${E.length ? ` (${E.length} now)` : ''}.`
-      : m.uses ? ` ${cap(m.uses)} Echo: ${ECHO_TWIST[Object.keys(MOVES).find(k => MOVES[k] === m)]}${E.includes(m.uses) ? ' (ready)' : ''}.` : '');
+    // (v0.57.10) whole sentences: "With a frost Echo, the enemy's next turn also comes later. You have one."
+    const echo = (m.echo ? ` Leaves a ${m.echo} Echo.` : '') + (m.uses === 'all' ? ` Uses every Echo: ${ECHO_TWIST.spiralWeave}.${E.length ? ` You have ${E.length}.` : ''}`
+      : m.uses ? ` With a ${m.uses} Echo, ${ECHO_TWIST[Object.keys(MOVES).find(k => MOVES[k] === m)]}.${E.includes(m.uses) ? ' You have one.' : ''}` : '');
     return { scale, tags, note: ((m === MOVES.brace ? `Half damage until your next turn. +${BRACE_FOCUS} Focus.` : m.note || '') + echo).trim() };
   },
   drawCard(m, x, y, w) {
@@ -1546,7 +1551,7 @@ const Menu = {
       uiBar(X + 62, Y + 36, 50, 2, u.broken ? 1 : u.stag / u.stagMax, HY.hot[2]);
     }
     const fin = (m.blows || [])[(m.blows || []).length - 1] || {};
-    uiText(m.pouch ? this.itemSays(m.pouch, u) : fin.quicken ? 'Haste: 2 actions if clean' : fin.ward ? `wards ${dmg}-${most} each` : dmg ? (m.ally ? `heals ${dmg}-${most}` : `clean ${dmg}-${most}` + (m.all ? ' each' : '')) : m.ally ? 'already whole' : '', R, Y + 41, { color: HY.gold, align: 'right' });
+    uiText(m.pouch ? this.itemSays(m.pouch, u) : fin.quicken ? 'Haste: 2 turns if clean' : fin.ward ? `wards ${dmg}-${most} each` : dmg ? (m.ally ? `heals ${dmg}-${most}` : `clean ${dmg}-${most}` + (m.all ? ' each' : '')) : m.ally ? 'already whole' : '', R, Y + 41, { color: HY.gold, align: 'right' });
     // a spell's element against it: learned by trying, '?' until then
     if (m.el && u.side === 'enemy') {
       const k = Bank.affOf(u.kind, m.el, F), word = k === 'weak' ? 'WEAK TO ' + m.el.toUpperCase() : k === 'resist' ? 'RESISTS ' + m.el.toUpperCase() : k === 'normal' ? m.el.toUpperCase() + ': NO EFFECT' : m.el.toUpperCase() + ': ?';

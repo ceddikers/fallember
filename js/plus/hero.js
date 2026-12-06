@@ -16,7 +16,7 @@ Object.assign(MOVES, {
   blazingRush: {
     name: 'Blazing Rush', who: 'hero', reach: 58, cost: 2, delay: 1, kind: 'press', el: 'fire', noCut: true,
     hint: 'He blinks through it, back again, then flicks his blade. Press as each lands.',
-    note: 'A clean flick sets it burning.',
+    note: 'A clean press sets the enemy on fire (Burn).',
     dashAt: 0.36,
     lead: [[0.14, 'brCoil', 0.12]],
     blows: [
@@ -39,7 +39,7 @@ Object.assign(MOVES, {
   phoenixSpiral: {
     name: 'Phoenix Spiral', who: 'hero', reach: 46, cost: 3, delay: 1.4, kind: 'press', el: 'fire', noCut: true,
     hint: 'He circles it, climbing inside a fire tornado, then cuts down from the top. Press as each cut lands.',
-    note: 'A clean last cut pushes its next turn back.',
+    note: 'A clean last cut makes the enemy\'s next turn come later.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.6, input: 'press', wt: 4, str: 0.4, mag: 0.15, wind: -0.22, sfx: 'windB',
@@ -65,7 +65,7 @@ Object.assign(MOVES, {
   sunbreaker: {
     name: 'Sunbreaker', who: 'hero', ranged: true, cost: 4, delay: 1.6, kind: 'press', el: 'fire', all: true, noCut: true, charged: true,
     hint: 'Press as he drives the sword into the floor, then as he tears it up and the fire rolls out.',
-    note: 'Hits every enemy standing.',
+    note: 'Hits every enemy.',
     lead: [[0.14, 'ready', 0.1], [0.44, 'sbLift', 0.26]],
     blows: [
       { at: 0.66, input: 'press', beat: true, ult: 'charge', wt: 0, wind: -0.02, sfx: 'sbPlant',

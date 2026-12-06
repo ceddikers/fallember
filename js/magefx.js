@@ -81,9 +81,10 @@ function mageCrystalAt(V, a, t) {
 // (v0.17.0) Her Echoes (engine.js): what each spell's Echo does, for the menu, and their lights round her
 // crystal. An Echo a spell has taken stays up, drawn in close and bright, until that spell has gone off
 // (as the hero's Heat stays on his blade through the move: the user, "go away AFTER the character attacks").
-const ECHO_TWIST = { frostLance: 'the target is chilled: its next turn comes later', stormLattice: 'the net arcs to every enemy, at half damage',
-  mend: 'a small stone ward on them too', stoneWard: 'the stones are ice, and hit back as they break', tailwind: '+1 Focus for them too',
-  spiralWeave: 'each Echo doubles its own strand' };
+// (v0.57.10) each finishes the sentence "With a <element> Echo, ..."
+const ECHO_TWIST = { frostLance: "the enemy's next turn also comes later", stormLattice: 'it also hits every other enemy for half damage',
+  mend: 'they also get a small stone ward', stoneWard: 'the stones turn to ice and hit back when they break', tailwind: 'they also get 1 Focus',
+  spiralWeave: 'each Echo doubles the damage of its own element' };
 function echoesShown(V, u) {
   const a = V.F.act;
   let used = [];

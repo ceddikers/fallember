@@ -29,7 +29,7 @@ Object.assign(MOVES, {
     // one steady row, evenly spaced (as Frost Lance's)
     qte: { groups: [[0, 1, 2, 3]] },
     hint: 'Ice flowers open over every enemy, a ring of petals for each key. Then they burst into hail. Hold Shift as you pick it to cast blind: no runes, more damage.',
-    note: 'Hits every enemy. Every key clean: they freeze for a turn.',
+    note: 'Hits every enemy. If every key is clean, they are Frozen for a turn.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.9, input: 'q', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[-0.1, 'hbA', 0.09], [0, 'hbAh', 0.04, 'in']] },
@@ -48,7 +48,7 @@ Object.assign(MOVES, {
     // four keys in a ripple (Tidemend's water rhythm) raise the swell; D alone, a moment later, sends it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'ripple' },
     hint: 'Four keys raise a wave behind her, then one more sends it. She rides it into the enemy. Hold Shift as you pick it to cast blind: no runes, more damage.',
-    note: 'One enemy. Its next turn comes later.',
+    note: 'Hits one enemy. Its next turn comes later.',
     prompt: a => (a.blind ? 'Cast blind: the keys from memory, on the beat' : !a.blows[3].grade ? 'Press each key as its frame closes' : !a.blows[4].grade ? 'Now D to send the wave' : ''),
     lead: [[0.14, 'gather', 0.14], [0.5, 'rtHold', 0.3]],
     blows: [
@@ -71,7 +71,7 @@ Object.assign(MOVES, {
     // a quick burst of four (Storm Lattice's layout); each key sends the spark ahead to the next place it will strike
     qte: { groups: [[0, 1, 2, 3]], style: 'burst' },
     hint: 'Each key sends a spark ahead to an enemy the lightning will hit. Then it jumps by itself. Hold Shift as you pick it to cast blind: no runes, more damage.',
-    note: 'Jumps from enemy to enemy, a hit each jump, then back to the first.',
+    note: 'Jumps from enemy to enemy, hitting each one, then back to the first.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'csHold', 0.3]],
     blows: [
       { at: 0.86, input: 'r', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[-0.1, 'csA', 0.08], [0, 'csAh', 0.05, 'in']] },
@@ -92,7 +92,7 @@ Object.assign(MOVES, {
     // one steady row of four, a piece of the bird each
     qte: { groups: [[0, 1, 2, 3]] },
     hint: 'A lark of fire grows on her book, a piece a key. Then it flies, circles the enemy and bursts. Hold Shift as you pick it to cast blind: no runes, more damage.',
-    note: 'One enemy. Keys in time: it burns.',
+    note: 'Hits one enemy. Hit the keys in time to set it on fire (Burn).',
     lead: [[0.14, 'gather', 0.14], [0.5, 'flHold', 0.3]],
     blows: [
       { at: 0.82, input: 's', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[-0.1, 'flA', 0.09], [0, 'flAh', 0.04, 'in']] },
@@ -232,10 +232,10 @@ if (typeof document !== 'undefined' && typeof MageFx !== 'undefined' && typeof A
   MFX.fire = ['#5c1440', '#d23c78', '#ff7894', '#ffd8a0', '#ffffff'];
   MFX_LIT.fire = [255, 170, 150];
   Object.assign(ECHO_TWIST, {
-    hailbloom: 'they freeze even if not every key was clean',
-    riptide: "every enemy's next turn comes later too",
-    chainSpark: 'each one it hits: its next turn comes later',
-    fireLark: 'two Burns at once',
+    hailbloom: 'they freeze even if not every key is clean',
+    riptide: "every enemy's next turn also comes later",
+    chainSpark: 'every enemy it hits has its next turn come later',
+    fireLark: 'it sets two Burns at once',
   });
   const MS = MFX.storm, MW = MFX.water, MF = MFX.frost, ASH = MFX.ash, MR = MFX.fire;
   // the petals behind the flower's heart: a cooler, darker frost

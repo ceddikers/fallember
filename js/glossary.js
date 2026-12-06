@@ -39,7 +39,7 @@ const GLOSSARY = [
     full: 'About half of its turns, it hits itself instead and loses the turn.' },
   // (plan 16, Frozen Bearer)
   { id: 'frost', name: 'Frost', icon: 'frost', unit: 'action', short: 'Its attack timing is harder.',
-    full: 'Ice on the weapon makes attack presses harder to time: the clean and good windows get smaller. Blocking is not changed. It wears off after a couple of actions. The Frozen Bearer\'s blows cause it.' },
+    full: 'Ice on the weapon makes attack presses harder to time: the clean and good windows get smaller. Blocking is not changed. It wears off after a couple of turns. The Frozen Bearer\'s attacks cause it.' },
   // (plan 18, stranger)
   { id: 'smother', name: 'Smothered', icon: 'smother', unit: 'action', short: 'No fire skills.',
     full: 'The ember is banked low. Skills and ultimates that use fire are locked until it wears off. The basic attack still works.' },
@@ -99,7 +99,7 @@ const GLOSSARY = [
   // ------------------------------------------------------------ Characters
   { tab: 'Characters', cat: 'Hero' },
   { id: 'heat', name: 'Heat', icon: 'heat', short: 'More damage and more Burn the hotter he gets.',
-    full: 'Every clean press in his attacks and every perfect block adds Heat, up to 5 embers. More Heat means more damage. His hits can also Burn the enemy: a 10% chance, plus 3% for each point of Heat (up to 40% at full). Stronger moves have a bigger chance, up to 3 times as much. Getting hit takes away 2 embers. Heat is never used up.' },
+    full: 'Every clean press in his attacks and every clean block adds Heat, up to 5 embers. More Heat means more damage. His hits can also Burn the enemy: a 10% chance, plus 3% for each point of Heat (up to 40% at full). Stronger moves have a bigger chance, up to 3 times as much. Getting hit takes away 2 embers. Heat is never used up.' },
   { tab: 'Characters', cat: 'Mage' },
   { id: 'echoes', name: 'Echoes', icon: 'echoes', short: 'Leftover magic for her next spells.',
     full: 'When she casts a spell with every key in time, it leaves an Echo of that element. She can hold 4. Some spells use an Echo to get stronger: Frost Lance pushes the enemy\'s turn back, Storm Lattice hits every enemy, Stone Ward turns to ice. Spiral Weave uses all of them.' },

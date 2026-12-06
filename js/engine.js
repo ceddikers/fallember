@@ -123,7 +123,7 @@ const BARE_CDMG = 40, BLEED_TURNS = 3, BLEED_K = 0.25, EXPOSE_CRIT = 8, EXPOSE_C
 // key, at most STR_TMAX.
 const STR_MIN = 3, STR_MAX = 8, STR_T0 = 2.0, STR_PER = 0.36, STR_TMAX = 5, STR_FLOOR = 0.5, STR_PART = 0.3;
 // What the Marks on an enemy are worth when spent: a golden one counts as GOLD_MARK (more with Golden Hour)
-const markWorth = (F, u) => (u.marks || 0) + (u.gold || 0) * (GOLD_MARK + F.mods.goldMark - 1);
+const markWorth = (F, u) => { const d = F.units.concat(F.bench || []).find(q => q.side === 'hero' && q.markMax); return (u.marks || 0) + (u.gold || 0) * (GOLD_MARK + modsOf(F, d).goldMark - 1); };          // (the duelist's own: Golden Hour)
 // (v0.30.0) A fighter's evasion now, in %: its eva, less EVA_PIN for each Mark's worth on it; none while Exposed
 const fightEva = (F, u) => u.side !== 'enemy' || u.exposed > 0 || u.broken ? 0 : Math.max(0, ((u.st.eva || 0) + fightStanceEva(u)) * (1 - EVA_PIN * markWorth(F, u)));
 // (plan 16, Mire Stalker) a kit's stanceEva: { pose: n } adds n Evasion while it holds that pose between turns
@@ -242,6 +242,10 @@ const FIGHT_MODS = {
 };
 // How two sources of the same change combine (a run's boons and the pieces worn): multiplied, the
 // lower, the higher, or (anything not named here) added.
+// (v0.58.0) The mods that belong to the whole party, never to one fighter: read from F.mods. The rest are read
+// from the unit they are about (modsOf), which holds the party's mods plus its own boons and pieces.
+const PARTY_MODS = ['lastStand', 'fallFocus', 'fallMul', 'streakMul', 'streakCap', 'glassMul', 'glassTight', 'coverFocus'];
+const modsOf = (F, u) => (u && u.mods) || F.mods;
 const MOD_KIND = { skillMul: 'mul', counterMul: 'mul', stagMul: 'mul', counterStag: 'mul', goodBlock: 'min', swiftDelay: 'min', breakMult: 'max', critBroken: 'max', openCrit: 'max', glassMul: 'mul', glassTight: 'min', lastStand: 'max', streakCap: 'max', breakMarks: 'max', blockStag: 'mul', wardMul: 'mul', nonCritMul: 'mul', steadyKeep: 'max', echoStart: 'max' };
 function modAdd(m, k, v) {
   const kind = MOD_KIND[k];
@@ -269,7 +273,8 @@ function makeFight(def, o = {}) {
   };
   const add = (u, side) => {
     const K = KITS[u.kind], n = F.units.length, st = Object.assign({}, STATS0, K.stats || {}, u.stats || {}), hpMax = u.hpMax || K.hp;
-    F.units.push({ id: n, side, kind: u.kind, name: u.name || K.name, hp: u.hp != null ? u.hp : hpMax, hpMax, x: u.x, y: u.y, down: false, passive: !!K.passive, mem: {},
+    const um = Object.assign({}, mods); for (const k in (side === 'hero' && u.mods) || {}) modAdd(um, k, u.mods[k]);          // (v0.58.0) its own boons and pieces
+    F.units.push({ id: n, side, kind: u.kind, name: u.name || K.name, hp: u.hp != null ? u.hp : hpMax, hpMax, x: u.x, y: u.y, down: false, passive: !!K.passive, mem: {}, mods: um,
       st, spd: st.spd, brace: false, stag: 0, stagMax: K.stagger || 0, broken: false,
       // (v0.25.0) shell plates (a kit's plates: { n, each }): each whole plate is worth `each` Plate; a spell's
       // Sunder breaks them, Plate up grows them back. open: they are lifted (Deepwake), worth nothing, until
@@ -278,13 +283,13 @@ function makeFight(def, o = {}) {
       luck: LUCK_START,     // the crit tally: evened-out luck, see fightCrit
       haste: 0, slow: 0,    // actions left under Haste or Slow
       fx: {},               // (v0.31.0) its statuses (FX): { id: { n, ... } }
-      focus: side === 'hero' ? Math.min(FOCUS_MAX, FOCUS_START + mods.startFocus) : 0,   // their own Focus
-      heat: Math.min(K.heat || 0, mods.heatStart || 0), heatMax: K.heat || 0,                                                      // his Heat (only a kit with heat)
-      echoes: K.echoes && mods.echoStart ? [mods.echoStart] : [], echoMax: K.echoes || 0,                                                 // her Echoes, oldest first
+      focus: side === 'hero' ? Math.min(FOCUS_MAX, FOCUS_START + um.startFocus) : 0,   // their own Focus
+      heat: Math.min(K.heat || 0, um.heatStart || 0), heatMax: K.heat || 0,                                                      // his Heat (only a kit with heat)
+      echoes: K.echoes && um.echoStart ? [um.echoStart] : [], echoMax: K.echoes || 0,                                                 // her Echoes, oldest first
       // (v0.26.0) the later party members' own gauges. marks: the duelist's Marks on an enemy (markMax on him:
       // how many one enemy can carry); steady: the archer's Steady; chime: the healer's Resonance; bless: actions
       // left under a blessing (damage up)
-      marks: 0, markMax: K.marks || 0, steady: Math.min(K.steady || 0, mods.steadyStart || 0), steadyMax: K.steady || 0, chime: Math.min(K.chime || 0, mods.chimeStart || 0), chimeMax: K.chime || 0, bless: 0,
+      marks: 0, markMax: K.marks || 0, steady: Math.min(K.steady || 0, um.steadyStart || 0), steadyMax: K.steady || 0, chime: Math.min(K.chime || 0, um.chimeStart || 0), chimeMax: K.chime || 0, bless: 0,
       // the turn clock: heroes start a little ahead, enemies are spread out so they don't act together
       next: (100 / st.spd) * (side === 'hero' ? 0.55 : 0.8 + 0.17 * def.enemies.indexOf(u)) });
   };
@@ -368,9 +373,9 @@ function makeFight(def, o = {}) {
   };
 
   // What a move costs in Focus here (a boon can make the ultimate cheaper).
-  F.costOf = (m, u = F.turn) => (u && fightKin(u) && fightKin(u).free && m.kind === 'cast' ? 0 : Math.max(0, (m.cost || 0) - (m.ult ? F.mods.ultDiscount : 0)));          // (v0.52.0: the mage kindled casts for free)
+  F.costOf = (m, u = F.turn) => (u && fightKin(u) && fightKin(u).free && m.kind === 'cast' ? 0 : Math.max(0, (m.cost || 0) - (m.ult ? modsOf(F, u).ultDiscount : 0)));          // (v0.52.0: the mage kindled casts for free)
   // How far a hero's move sets his next turn back here (a charm can make Swift moves swifter).
-  F.delayOf = m => { const d = m.delay || 1; return d <= 0.65 && F.mods.swiftDelay ? Math.min(d, F.mods.swiftDelay) : d; };
+  F.delayOf = (m, u = F.turn) => { const d = m.delay || 1, sw = modsOf(F, u).swiftDelay; return d <= 0.65 && sw ? Math.min(d, sw) : d; };
 
   // The next n turns as units, the current one first. delay: what the acting unit's move will cost it
   // (a menu shows how a choice moves the hero's next turn before it is made). free: that move gives
@@ -435,7 +440,7 @@ function fightPress(F, p) {
   if (b.input === 'guard') b.grade = p.key === 'act' || p.key === 'dodge' ? fightGrade(F, b.d) : 'wrong';
   else b.grade = p.key !== fightWants(b) ? 'wrong' : fightGrade(F, b.d, (b.def.tight || 1) * fxTight(a, b));          // (plan 16, Frozen Bearer: frost)
   // (v0.27.2) the sweep's perfect zone: the middle of the clean window
-  if (b.grade === 'clean' && a.move.sweep && b.def.mark) b.perfect = Math.abs(b.d) <= F.win.clean * (b.def.tight || 1) * F.mods.glassTight * ((a.move.perfectK || PERFECT_K) + F.mods.perfectMore);
+  if (b.grade === 'clean' && a.move.sweep && b.def.mark) b.perfect = Math.abs(b.d) <= F.win.clean * (b.def.tight || 1) * F.mods.glassTight * ((a.move.perfectK || PERFECT_K) + modsOf(F, a.actor).perfectMore);
   if (a.blind && b.grade === 'good') b.grade = 'clean';        // (cast from memory: in time is clean)
 }
 
@@ -459,10 +464,11 @@ function fightItem(F, a) {
 function fightBrace(F, u) {
   u.brace = true;
   fightGain(u, BRACE_FOCUS);
-  if (F.mods.braceWard && !u.ward) { const n = Math.ceil(u.hpMax * F.mods.braceWard * F.mods.wardMul); u.ward = { n, max: n, by: u.id }; }      // (Shell of Will)
-  if (F.mods.braceHeal) { const heal = Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * F.mods.braceHeal)); u.hp += heal; if (heal) fightEmit(F, 'heal', { unit: u, heal }); }
+  const UM = modsOf(F, u);
+  if (UM.braceWard && !u.ward) { const n = Math.ceil(u.hpMax * UM.braceWard * UM.wardMul); u.ward = { n, max: n, by: u.id }; }      // (Shell of Will)
+  if (UM.braceHeal) { const heal = Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * UM.braceHeal)); u.hp += heal; if (heal) fightEmit(F, 'heal', { unit: u, heal }); }
   fightStart(F, u, KITS[u.kind].brace || 'brace', null);
-  if (F.mods.braceNext) u.primed = Math.max(u.primed || 0, F.mods.braceNext);          // (Patient Blade: after fightStart, which spends it)
+  if (UM.braceNext) u.primed = Math.max(u.primed || 0, UM.braceNext);          // (Patient Blade: after fightStart, which spends it)
 }
 
 function fightStart(F, actor, moveId, target) {
@@ -839,7 +845,7 @@ function fxTurnStart(F, u) {
 
 // A blow lands: work out what it does from how it was answered.
 function fightResolve(F, a, b) {
-  const m = a.move, attacking = a.actor.side === 'hero', g = b.grade, M = F.mods, inTime = g === 'clean' || g === 'good';
+  const m = a.move, attacking = a.actor.side === 'hero', g = b.grade, M = modsOf(F, attacking ? a.actor : a.target), inTime = g === 'clean' || g === 'good';
   let evaded = false, bled = null, exposed = null, gilded = false, reapedGold = 0, thorn = 0, dmg = 0, counter = 0, counterStag = 0, crit = false, tempo = null, heal = 0, ward = 0, warded = 0, sunder = 0, marked = 0, reaped = 0, blessed = null, raised = null, item = null;
   const splash = [], heals = [];
   // (a move that strikes every enemy, m.all: once the one it was aimed at is down, it goes on at the next)
@@ -870,7 +876,7 @@ function fightResolve(F, a, b) {
     for (const h of F.living('hero')) h.ward = { n: ward, max: ward, by: a.actor.id, ice };
   } else if (attacking && b.def.quicken) {
     // Haste on one hero (v0.14.0): two actions when every key was clean, one otherwise
-    const n = (fightPresses(a).every(q => q.grade === 'clean') ? 2 : 1) + M.hasteMore, u = a.target;
+    const n = (fightPresses(a).every(q => q.grade === 'clean') ? 2 : 1) + modsOf(F, a.target).hasteMore, u = a.target;
     u.haste = Math.max(u.haste, n); u.slow = 0;
     if (u === a.actor) a.hasted = true;
     tempo = { unit: u, kind: 'haste', n };
@@ -1113,7 +1119,7 @@ function fightResolve(F, a, b) {
     : (g === 'clean' && b.key === 'act' ? STAG_BLOCK * M.blockStag : 0) + counterStag;
   let broke = false;
   if (add && foe.stagMax && !foe.broken && !foe.down) {
-    foe.stag = Math.min(foe.stagMax, foe.stag + add * F.mods.stagMul);
+    foe.stag = Math.min(foe.stagMax, foe.stag + add * M.stagMul);
     if (foe.stag >= foe.stagMax) {
       foe.broken = true; foe.skip = true; broke = true; foe.stance = null;
       // (v0.27.0, Shatterpoint: a break pays the one who did it, and doubles the Marks on it)
@@ -1128,7 +1134,7 @@ function fightResolve(F, a, b) {
     F.stats.dealt += s.dmg; F.stats.best = Math.max(F.stats.best, s.dmg);
     const o = s.unit, k = (cast ? (inTime ? b.def.wt * timing / DMG_MULT.clean : 0) : g === 'clean' ? b.def.wt : g === 'good' ? b.def.wt * STAG_GOOD : 0) * (fightElement(o, b.def, m) > 1 ? 2 : 1);
     if (k && o.stagMax && !o.broken && !o.down) {
-      o.stag = Math.min(o.stagMax, o.stag + k * F.mods.stagMul);
+      o.stag = Math.min(o.stagMax, o.stag + k * M.stagMul);
       if (o.stag >= o.stagMax) { o.broken = true; o.skip = true; s.broke = true; o.stance = null; }
     }
   }
@@ -1152,7 +1158,7 @@ function fightResolve(F, a, b) {
     a.done = true;
     // (v0.27.2) the enemy full of his Marks: he takes his mask off as the move ends (UNMASK_TAIL in moves.js), and
     // fights unmasked for BARE_TURNS of his turns
-    if (a.unmask && !a.actor.down) { a.actor.bare = true; a.actor.bareTurns = Math.max(1, BARE_TURNS - F.mods.bareLess); a.actor.bareAt = b.L + UNMASK_AT; a.endT = b.L + UNMASK_END; }
+    if (a.unmask && !a.actor.down) { a.actor.bare = true; a.actor.bareTurns = Math.max(1, BARE_TURNS - modsOf(F, a.actor).bareLess); a.actor.bareAt = b.L + UNMASK_AT; a.endT = b.L + UNMASK_END; }
     // (v0.28.1) unmasked, and this move spent the last of his Marks: he puts the mask back on as it ends (REMASK_TAIL)
     else if (a.actor.bare && !a.actor.down && a.blows.some(q => q.def.reap || q.def.rend || q.def.expose) && !F.living('enemy').some(q => q.marks > 0)) {
       const bl = m.blink || 0; a.remask = true; a.actor.maskAt = b.L + bl + REMASK_AT; a.endT = b.L + bl + REMASK_END;
@@ -1173,7 +1179,7 @@ function fightResolve(F, a, b) {
 
 // How far an action sets its fighter's next turn back: the move's delay, or for a hero what the
 // fight's rules make of it (F.delayOf).
-const fightDelay = (F, a) => (a.actor.side === 'hero' ? F.delayOf(a.move) : a.move.delay || 1);
+const fightDelay = (F, a) => (a.actor.side === 'hero' ? F.delayOf(a.move, a.actor) : a.move.delay || 1);
 
 function fightEndAction(F) {
   const a = F.act;
@@ -1278,7 +1284,7 @@ function fightNextTurn(F) {
     fightEmit(F, 'recover', { unit: u });
   }
   // (v0.26.0) her lantern's glow: as her turn comes, whoever of the party is lowest is mended a little, more with her Resonance
-  if (u.chimeMax && u.chime > 0 && F.mods.glowMore) {          // (v0.27.0) only with Warm Lantern now: she is no longer a mend every turn
+  if (u.chimeMax && u.chime > 0 && modsOf(F, u).glowMore) {          // (v0.27.0) only with Warm Lantern now: she is no longer a mend every turn
     const low = F.living('hero').filter(q => q.hp < q.hpMax).sort((p, q) => p.hp / p.hpMax - q.hp / q.hpMax || p.id - q.id)[0];
     if (low) { const n = Math.min(low.hpMax - low.hp, Math.max(1, Math.round(GLOW_HEAL * u.st.mag * DMG_K * u.chime))); low.hp += n; fightEmit(F, 'heal', { unit: low, heal: n, glow: u }); }
   }

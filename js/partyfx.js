@@ -477,7 +477,7 @@ const PartyFx = {
     if (cur) {
       // the windows, drawn at the needle's speed (the early side, where it comes from, reaches further)
       const i = a.bi, S = seg(i), v0 = S.v, k = (cur.def.tight || 1) * gk, cx = bx + Z[i], sd = Math.sign(S.e - Z[i]) || side(i);
-      const cl = Math.max(2, Math.round(v0 * W.clean * k)), pf = Math.max(1, Math.round(v0 * W.clean * k * ((a.move.perfectK || PERFECT_K) + F.mods.perfectMore)));
+      const cl = Math.max(2, Math.round(v0 * W.clean * k)), pf = Math.max(1, Math.round(v0 * W.clean * k * ((a.move.perfectK || PERFECT_K) + modsOf(F, a.actor).perfectMore)));
       const ge = Math.round(v0 * W.good * k), la = Math.round(v0 * W.late * k);
       band(sd < 0 ? cx - ge : cx - la, sd < 0 ? cx + la : cx + ge, byy - 3, 7, '#3a2c50');          // a good press: a hit, no Mark
       if (cur.def.mark) {

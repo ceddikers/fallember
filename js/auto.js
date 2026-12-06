@@ -87,14 +87,14 @@ function autoDamage(F, u, m, t) {
 
 // How much a move is worth on this target, in health points
 function autoValue(F, u, id, cmd, t, ctx) {
-  const m = MOVES[id], K = KITS[u.kind], cost = F.costOf(m);
+  const m = MOVES[id], K = KITS[u.kind], cost = F.costOf(m, u);
   let v = 0;
-  const before = autoBefore(F, u, F.delayOf(m)), heroes = F.living('hero');
+  const before = autoBefore(F, u, F.delayOf(m, u)), heroes = F.living('hero');
   const danger = h => before.reduce((n, e) => n + autoHit(F, e, h), 0) / Math.max(1, heroes.length) * 1.4;
   // ------------------------------------------------ allies
   if (m.ally) {
     for (const b of m.blows || []) {
-      const tm = (1 + CHIME_STEP * Math.max(0, u.chime - (m.resCost || 0))) * (m.cost ? F.mods.skillMul : 1);
+      const tm = (1 + CHIME_STEP * Math.max(0, u.chime - (m.resCost || 0))) * (m.cost ? modsOf(F, u).skillMul : 1);
       const healOne = (h, k) => {
         const miss = h.hpMax - h.hp, amt = Math.min(miss, k * u.st.mag * DMG_K * tm);
         // health matters more the closer they are to falling, and most if the next blows could drop them
@@ -113,7 +113,7 @@ function autoValue(F, u, id, cmd, t, ctx) {
       if (b.raise) for (const h of F.units) if (h.side === 'hero' && h.down) v += 900 + h.hpMax * b.raise;
       if (b.ward) {
         // a ward on each ally until her next turn: worth the blows it would soak
-        const n = b.ward * u.st.mag * DMG_K * F.mods.wardMul;
+        const n = b.ward * u.st.mag * DMG_K * modsOf(F, u).wardMul;
         for (const h of heroes) if (!h.ward) v += Math.min(n, danger(h)) * 0.9 * (b.party || m.party ? 1 : 0);
       }
       if (b.bless) {
@@ -244,7 +244,7 @@ function autoOptions(F) {
     if (cmd !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return false;
     if (cmd !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return false;          // (plan 18, stranger)
     if (m.ally ? t.side !== u.side : t.side === u.side) return false;
-    const cost = F.costOf(m);
+    const cost = F.costOf(m, u);
     if (cmd === 'skill' && (!K.skills.includes(id) || u.focus < cost)) return false;
     if (cmd === 'lore' && (!(K.lore || []).includes(id) || u.focus < cost)) return false;
     if (cmd === 'ult' && (!K.ult || u.focus < cost)) return false;
@@ -262,7 +262,7 @@ function autoOptions(F) {
   for (const id of K.lore || []) tryOne('lore', id);          // (v0.44.0) the archer's lore
   if (K.ult) tryOne('ult', K.ult);
   // Brace: half damage until the next turn, when the blows before it could drop this hero
-  const heroes = F.living('hero'), before = autoBefore(F, u, MOVES.brace ? F.delayOf(MOVES.brace) : 1);
+  const heroes = F.living('hero'), before = autoBefore(F, u, MOVES.brace ? F.delayOf(MOVES.brace, u) : 1);
   const inc = before.reduce((n, e) => n + autoHit(F, e, u), 0) / Math.max(1, heroes.length) * 1.4;
   out.push({ cmd: 'brace', v: inc >= u.hp * 0.7 ? inc * 0.6 + 60 : -1 });
   // (v0.48.0) the pouch, spent sparingly: Rising Ash on the fallen, a Potion on one about to drop, Clearwater on one

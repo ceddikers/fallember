@@ -242,7 +242,7 @@ Run.duel = function (enc) {
   s.duel = true;
   const def = withParty({ name: enc.name, heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y, hp: s.hp, hpMax: s.hpMax, stats: this.stats() }], enemies: placeEnemies(enc.kinds) }, [], []);
   def.field = actField(s, 'fight');
-  startRunFight(def, (s.seed * 131 + s.n * 7919) >>> 0, this.mods(), 'fight');
+  startRunFight(this.dress(def), (s.seed * 131 + s.n * 7919) >>> 0, this.mods(), 'fight');
 };
 // how a duel ends (from Run.afterFight)
 function duelOver(F) {
@@ -256,7 +256,7 @@ function duelOver(F) {
     s.hp = hero ? Math.max(1, hero.hp) : 1;
     const g = 30 + Math.floor(s.r() * 9);
     s.gold += g;
-    RunUI.reward = { gold: g, boons: Run.offer(3, true), title: 'YOU LASTED', stats: RunUI.stats, drops: [], embers: 0, bottles: [] };
+    RunUI.reward = { gold: g, boons: Run.pick(true), title: 'YOU LASTED', stats: RunUI.stats, drops: [], embers: 0, bottles: [] };
     Bank.save();
     Cutscene.play('rivalWon', () => RunUI.open('reward'));
   } else {

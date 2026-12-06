@@ -169,7 +169,7 @@ const GLOSSARY = [
     full: 'Each fighter\'s Kindle gauge fills when they take damage, make clean blocks, or see a friend fall. When it is full, they kindle as their next turn starts. For 3 of their turns, each gets a power-up of their own.' },
   { tab: 'How to play', cat: 'The run' },
   { id: 'boons', name: 'Boons', short: 'Pick one after a won fight. Lasts the run.',
-    full: 'After you win a fight, pick one boon or take nothing. Boons help the party until the run ends. Shops sell them too.' },
+    full: 'After you win a fight, pick one boon or take nothing. There is one for each fighter on the field and one for the whole party. Boons for one fighter only help them. Boons last until the run ends. Shops sell them too, and you can learn one at a rest.' },
   { id: 'money', name: 'Gold and embers', short: 'Gold for shops. Embers for town.',
     full: 'Gold is for shops on the road. Embers come home with you, and you spend them in town to craft gear.' },
   { tab: 'Battle', cat: 'Fighting' },

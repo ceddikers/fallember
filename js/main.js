@@ -1393,7 +1393,7 @@ const Menu = {
   // the most (v0.8.3: every blow has a small spread), from the engine's own sum, so Plate is counted.
   predict(m, u) {
     if (m.pouch) return [0, 0];          // (v0.48.0) a bottle: said in words (itemSays)
-    const F = App.F, M = F.mods, me = this.hero(), blind = App.shift && m.kind === 'cast' ? BLIND : 1, mul = (m.cost ? M.skillMul : 1) * DMG_MULT.clean * (u.broken ? M.breakMult : 1) * blind;
+    const F = App.F, me = this.hero(), M = modsOf(F, me), blind = App.shift && m.kind === 'cast' ? BLIND : 1, mul = (m.cost ? M.skillMul : 1) * DMG_MULT.clean * (u.broken ? M.breakMult : 1) * blind;
     // (a mend: what it restores; a spell's beats land nothing)
     // (a ward: how much each shell takes; Quicken gives no number)
     if (m.ally) { const b = m.blows[m.blows.length - 1], h = k => Math.min(b.ward ? 1e9 : u.hpMax - u.hp, Math.round((b.heal || b.ward || 0) * me.st.mag * DMG_K * (m.cost ? M.skillMul : 1) * blind * k)); return [h(1 - SPREAD), h(1 + SPREAD)]; }

@@ -478,7 +478,11 @@ function qteDraw(t, a, P, o) {
         // timing but just have a different amount of time to get to the perfect position"). The key due
         // next is bright, white in the last moment; the others softer, and dimmer still on deck. Smaller
         // in a group, so it keeps off the keys beside it.
-        const k = clamp((b.L - t) / lead, 0, 1), f = Math.round(S + 6 + (style === 'arc' ? 8 : n > 1 ? 12 : 30) * k);
+        // (v0.56.2, the user: "it should be press it when the telegraph reaches the letter, no?") the frame closes ON the
+        // key at the landing: S + 1 lands on the key's own dark outline (its rows and columns exactly), drawn over it, so the frame meets the key and is gone
+        // on the moment to press. It used to stop at S + 6, two pixels outside the outline, and never touched: players waited for a
+        // touch that never came and pressed late. (Its starting size is the same as before.)
+        const k = clamp((b.L - t) / lead, 0, 1), f = Math.round(S + 1 + ((style === 'arc' ? 8 : n > 1 ? 12 : 30) + 5) * k);
         const c = deck ? '#8a6a3c' : !now ? '#b08848' : b.L - t < 0.07 ? '#ffffff' : '#ffd27a';
         uiBox(x - f / 2, y - f / 2, f, 1, c); uiBox(x - f / 2, y + f / 2, f + 1, 1, c);
         uiBox(x - f / 2, y - f / 2, 1, f, c); uiBox(x + f / 2, y - f / 2, 1, f, c);

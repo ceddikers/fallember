@@ -481,6 +481,9 @@ function fightStart(F, actor, moveId, target) {
     blows: m.blows.map((b, i) => ({ def: b, i, L: t0 + b.at, input: b.input, grade: null, pressT: null, d: null, dmg: 0, at: null, open: 0, holdT: null })),
     echo: null, echoes: null,   // the Echo this spell took for its twist; all of them (Spiral Weave)
     primed: actor.primed || 0,  // (v0.27.0, Riposte Primer: this action deals that much more)
+    // (v0.59.1) A tester: "I just missed every QTE the first time I did any move". The first try of each move (the page
+    // says which: F.firstTry) gets wider timing windows (FIRST_K)
+    first: actor.side === 'hero' && !!(F.firstTry && F.firstTry(actor.kind, moveId)),
   };
   actor.primed = 0;
   if (m.uses && actor.echoMax) {
@@ -755,7 +758,8 @@ const FX_BUSY = ['sleep', 'frozen', 'stun'];          // can't act, and can't gu
 const FX_OWN = ['weak', 'blind', 'silence', 'confused', 'frost'];   // change what it does: they count its actions (a lost turn counts)
 // (plan 16, Frozen Bearer) how much smaller a press's windows are for its maker: frost on a party member's weapon
 // shrinks the windows of their own presses (not their blocks); 1 for everything else
-const fxTight = (a, b) => (b.input !== 'guard' && fxHas(a.actor, 'frost') ? FX.frost.tight : 1);
+const FIRST_K = 1.8;          // (v0.59.1) how much wider a move's windows are on its first try
+const fxTight = (a, b) => (b.input !== 'guard' && fxHas(a.actor, 'frost') ? FX.frost.tight : 1) * (a.first && b.input !== 'guard' ? FIRST_K : 1);
 function fxActed(F, u) { if (u.fx) for (const id of FX_OWN) if (u.fx[id] && --u.fx[id].n <= 0) { delete u.fx[id]; fightEmit(F, 'fxEnd', { unit: u, id, how: 'over' }); } }
 const fxHas = (u, id) => !!(u.fx && u.fx[id]);
 const fxHelpless = u => FX_BUSY.some(id => fxHas(u, id));

@@ -29,6 +29,7 @@ function beginFight(def, seed, mods) {
   const snap = introSnap();          // (v0.34.0) the screen it came from, before the fight draws over it
   if (typeof fieldFor === 'function') Stage.use(!App.runKind && App.fieldPick ? App.fieldPick : fieldFor(def, App.runKind));          // (v0.36.0) where it happens (v0.39.0: practice can pick one)
   App.F = makeFight(def, { seed, windows: Settings.windows, hold: Math.max(0, Settings.offset) / 1000, mods });
+  App.F.firstTry = (kind, id) => !App.auto && App.runKind !== 'lesson' && !(Bank.story.tried && Bank.story.tried[kind + ':' + id]);          // (v0.59.1) a move's first try is forgiving
   App.acc = 0; App.overAt = 0; App.screen = 'fight'; App.lvGiven = false; LevelShow.on = false;
   View.reset(App.F); Fx.clear(); Menu.reset();
   introStart(App.F, snap);
@@ -672,7 +673,7 @@ function drawHud(t) {
   // (v0.52.0) Kindle's line, under the word KINDLED, in their colour
   const ks = View.kinSay;
   // (plan 18, stranger) what an enemy says out loud: over it, in its colour, for a while (View.sayLines)
-  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const p = View.toUI(View.of(s.u).x, s.u.y - (ART[artOf(s.u.kind)].tall || 60) - 8), sy = p.y > 100 && p.y < 172 ? 174 : p.y; const hw = Math.ceil(uiTextW('"' + s.text + '"') / 2) + 6; uiText('"' + s.text + '"', Math.max(hw, Math.min(AW - hw, p.x)), sy, { color: s.color || HY.cream, edge: 'line', align: 'center' }); }
+  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const p = View.toUI(View.of(s.u).x, s.u.y - (ART[artOf(s.u.kind)].tall || 60) - 8), sy = p.y > 100 && p.y < 172 ? 174 : p.y; const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6; uiText(q, Math.max(hw, Math.min(AW - hw, p.x)), sy, { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
   if (ks && t >= ks.t0 && t < ks.t0 + 2.2) { const p = View.toUI(View.of(ks.u).x, ks.u.y - (KIN_WORD[ks.u.kind] && KIN_WORD[ks.u.kind].cut ? 37 : 40)), T = KINDLE[ks.u.kind].tones; uiText('"' + ks.text + '"', p.x, p.y, { color: T[1], edge: 'line', align: 'center' }); }
   if (Menu.mode && !F.over) Menu.draw(t);
   // (v0.33.0) Auto-battle is on

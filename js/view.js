@@ -548,6 +548,19 @@ const View = {
 
   on(e) {
     if (e.type === 'swap') { this.swapRun(e); return; }
+    // (v0.59.1) A tester: "felt like the echoes weren't working". Her Echoes say so out loud, over her, in their colour:
+    // the one a spell takes and what it adds; the one a spell leaves; and when a missed key leaves none.
+    // (v0.59.1) a move's first try: easier timing, said over them; once it is done it is tried for good
+    if (e.type === 'act' && e.act && e.act.first) { this.sayLines = (this.sayLines || []).filter(s => s.t0 + s.life > e.t - 1); this.sayLines.push({ u: e.act.actor, text: 'First try: easier timing', t0: e.t, life: 1.6, color: '#fff2cc', plain: true }); }
+    if (e.type === 'actEnd' && e.act && e.act.first && typeof Bank !== 'undefined') { (Bank.story.tried = Bank.story.tried || {})[e.act.actor.kind + ':' + e.act.id] = true; Bank.save(); }
+    if ((e.type === 'act' || e.type === 'actEnd') && e.act && e.act.actor.echoMax) {
+      const a = e.act, u = a.actor, say = (text, el, t0) => { this.sayLines = (this.sayLines || []).filter(s => s.t0 + s.life > e.t - 1); this.sayLines.push({ u, text, t0, life: 1.8, color: el && MFX[el] ? MFX[el][3] : '#d8d0c8', plain: true }); };
+      const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+      if (e.type === 'act' && a.echo) { const id = Object.keys(MOVES).find(k => MOVES[k] === a.move); say(cap(a.echo) + ' Echo used: ' + (ECHO_TWIST[id] || 'stronger'), a.echo, e.t + 0.1); }
+      if (e.type === 'act' && a.echoes && a.echoes.length) say(a.echoes.length + ' Echo' + (a.echoes.length > 1 ? 'es' : '') + ' used: each doubles its element', a.echoes[0], e.t + 0.1);
+      if (e.type === 'actEnd' && a.echoed) say('+ ' + cap(a.echoed) + ' Echo', a.echoed, e.t);
+      else if (e.type === 'actEnd' && a.move.echo && !a.cut) say('No Echo: a key was missed', null, e.t);
+    }
     // (v0.52.0, plan 15) Kindle: ready, starting (a zoom, a flare, the word and their line) and ending
     if (e.type === 'kinFull') { const T = KINDLE[e.unit.kind].tones; Fx.ring({ x: e.unit.x, y: e.unit.y, t0: e.t, r0: 4, r1: 18, life: 0.35, tones: T }); this.num(e.unit, null, 0, 'KINDLE READY', 'haste', e.t + 0.05); Sfx.play('ignite'); return; }
     if (e.type === 'kindle') {

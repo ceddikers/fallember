@@ -12,10 +12,12 @@ const COACH = {
   mage: { who: 'mage', face: 'happy', title: 'HOW SHE FIGHTS', pages: [
     'Her skills say CAST. When she casts, keys like Q, W, E and R show up around her book. Press each key when its frame closes on it.',
     'Better timing makes a stronger spell. A wrong key makes it weaker, but the spell still goes off.',
-    'Cast with every key in time and she keeps an Echo of that element. Some spells use an Echo to get stronger. Her move cards say which.',
+    'Cast with no key missed and she keeps an Echo of that element (the diamonds under her health). Some spells use an Echo to get stronger.',
+    'For example: Wisp Bolts leaves a water Echo. Frost Lance then uses that water Echo to make the enemy wait longer for its next turn. Her move cards say what each spell leaves and uses.',
     'Once you know a spell, try it from memory. Hold Shift when you press Space to cast. The keys stay hidden: press them in the same order and rhythm. It is 25% stronger.',
   ] },
   duelist: { who: 'duelist', face: 'smirk', title: 'HOW HE FIGHTS', pages: [
+    'His plan: build Marks on an enemy, get it to 5, then spend them all at once with a finisher.',
     'His cuts say SWEEP. A needle crosses a bar. Press Q as it passes the middle mark.',
     'Each cut puts Marks on the enemy, up to 5. Hit the small gold zone in the very middle for a golden Mark. It counts as 2.',
     'Marks make the enemy worse at dodging. His finishers (Coup, Rend, Expose) use up every Mark. More Marks, bigger finisher.',

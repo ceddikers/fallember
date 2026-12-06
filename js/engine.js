@@ -581,7 +581,7 @@ function fightUpdate(F) {
     }
     if (a.done && F.t >= a.endT) fightEndAction(F);
   // (v0.20.0) a script (the master's lessons, js/lessons.js) can hold the fight between turns
-  } else if (F.phase === 'gap' && F.t >= F.gapT && !(F.script && F.script.hold(F))) fightNextTurn(F);
+  } else if (F.phase === 'gap' && F.t >= F.gapT && !(F.script && F.script.hold(F)) && !(typeof Coach !== 'undefined' && Coach.holds(F))) fightNextTurn(F);          // (v0.59.0) a member's first lesson holds it
 }
 
 function fightHurt(F, u, dmg) {

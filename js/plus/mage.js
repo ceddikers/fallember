@@ -28,7 +28,7 @@ Object.assign(MOVES, {
     name: 'Hailbloom', who: 'mage', ranged: true, cost: 3, delay: 1.2, kind: 'cast', el: 'frost', noCut: true, all: true, seq: 'QWER', echo: 'frost', uses: 'water',
     // one steady row, evenly spaced (as Frost Lance's)
     qte: { groups: [[0, 1, 2, 3]] },
-    hint: 'Ice flowers open over every enemy, a ring of petals for each key. Then they burst into hail. Hold Shift as you pick it to cast blind: no runes, more damage.',
+    hint: 'Ice flowers open over every enemy, then burst into hail.',
     note: 'Hits every enemy. If every key is clean, they are Frozen for a turn.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
@@ -47,9 +47,9 @@ Object.assign(MOVES, {
     name: 'Riptide', who: 'mage', ranged: true, cost: 2, delay: 1, kind: 'cast', el: 'water', noCut: true, seq: 'ASASD', echo: 'water', uses: 'wind',
     // four keys in a ripple (Tidemend's water rhythm) raise the swell; D alone, a moment later, sends it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'ripple' },
-    hint: 'Four keys raise a wave behind her, then one more sends it. She rides it into the enemy. Hold Shift as you pick it to cast blind: no runes, more damage.',
+    hint: 'She raises a wave and rides it into the enemy.',
     note: 'Hits one enemy. Its next turn comes later.',
-    prompt: a => (a.blind ? 'Cast blind: the keys from memory, on the beat' : !a.blows[3].grade ? 'Press each key as its frame closes' : !a.blows[4].grade ? 'Now D to send the wave' : ''),
+    prompt: a => (a.blind ? 'From memory: the keys are hidden. Press them in the same order and rhythm' : !a.blows[3].grade ? 'Press each key as its frame closes' : !a.blows[4].grade ? 'Now D to send the wave' : ''),
     lead: [[0.14, 'gather', 0.14], [0.5, 'rtHold', 0.3]],
     blows: [
       { at: 0.86, input: 'a', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[-0.08, 'rtA', 0.07], [0, 'rtAh', 0.04, 'in']] },
@@ -70,7 +70,7 @@ Object.assign(MOVES, {
     name: 'Chain Spark', who: 'mage', ranged: true, cost: 3, delay: 1.2, kind: 'cast', el: 'storm', noCut: true, hops: true, seq: 'RFED', echo: 'storm', uses: 'frost',
     // a quick burst of four (Storm Lattice's layout); each key sends the spark ahead to the next place it will strike
     qte: { groups: [[0, 1, 2, 3]], style: 'burst' },
-    hint: 'Each key sends a spark ahead to an enemy the lightning will hit. Then it jumps by itself. Hold Shift as you pick it to cast blind: no runes, more damage.',
+    hint: 'Lightning jumps from enemy to enemy.',
     note: 'Jumps from enemy to enemy, hitting each one, then back to the first.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'csHold', 0.3]],
     blows: [
@@ -91,7 +91,7 @@ Object.assign(MOVES, {
     name: 'Fire Lark', who: 'mage', ranged: true, cost: 3, delay: 1, kind: 'cast', el: 'fire', noCut: true, seq: 'SWDF', echo: 'fire', uses: 'wind',
     // one steady row of four, a piece of the bird each
     qte: { groups: [[0, 1, 2, 3]] },
-    hint: 'A lark of fire grows on her book, a piece a key. Then it flies, circles the enemy and bursts. Hold Shift as you pick it to cast blind: no runes, more damage.',
+    hint: 'A lark of fire grows on her book, circles the enemy and bursts.',
     note: 'Hits one enemy. Hit the keys in time to set it on fire (Burn).',
     lead: [[0.14, 'gather', 0.14], [0.5, 'flHold', 0.3]],
     blows: [

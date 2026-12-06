@@ -31,6 +31,13 @@ const LV_GROWTH = {
 const lvNeed = lv => Math.round(90 + 35 * (lv - 1) + 4 * (lv - 1) * (lv - 1));
 const LV_XP = { normal: 15, elite: 60, boss: 160 };
 const LV_BENCH = 0.5;
+// (v0.59.0) The usual level of each act (what its boss is built for; area n adds 6 a level for each area before it).
+// The user: "fully develop the leveling system for balance". A fighter below it earns more experience (up to x2.5), so
+// late joiners and the bench catch up; one more than a level above it earns less (down to a tenth), so a run done
+// again and again can't outgrow the area. Without it, four full runs of area 1 made the hero level 13; with it, 10.
+const LV_PAR = [3, 5, 7];
+const lvPar = (act, area = 1) => 6 * (area - 1) + LV_PAR[Math.max(1, Math.min(3, act || 1)) - 1];
+const lvXpK = (lv, par) => (lv < par ? Math.min(2.5, 1 + 0.35 * (par - lv)) : lv > par + 1 ? Math.max(0.1, 1 - 0.3 * (lv - par - 1)) : 1);
 // The bonus wheel: each slot is the points it adds to the stat picked (HP: ten times that), the 4 the bright one.
 // (v0.57.7) The user: "did not realize the bonus wheel had a +9 ... bonus +9 should be a +4 at most, and lots of 2s
 // and 1s with some 3s". It used to be counted in rises (a STR rise is 3), so its bright 3 was +9 STR.
@@ -94,9 +101,9 @@ const Levels = {
   xpOf(F, fightKind) {
     let xp = 0;
     F.units.filter(u => u.side === 'enemy').forEach((u, i) => { xp += fightKind === 'boss' && i === 0 ? LV_XP.boss : typeof ELITE_KIND !== 'undefined' && ELITE_KIND[u.kind] ? LV_XP.elite : LV_XP.normal; });
-    const out = {};
-    for (const u of F.units) if (u.side === 'hero') out[u.kind] = xp;
-    for (const u of F.bench || []) if (!out[u.kind]) out[u.kind] = Math.round(xp * LV_BENCH);
+    const out = {}, par = lvPar(F.def && F.def.act, F.def && F.def.area), k = kind => lvXpK(this.level(kind), par);
+    for (const u of F.units) if (u.side === 'hero') out[u.kind] = Math.round(xp * k(u.kind));
+    for (const u of F.bench || []) if (!out[u.kind]) out[u.kind] = Math.round(xp * LV_BENCH * k(u.kind));
     return out;
   },
   // One level for a fighter, rolled (r: 0..1 dice). Applied to the record at once; the bonus comes later (bonus()).
@@ -115,7 +122,7 @@ const Levels = {
   bonus(E, k, n) { const R = this.own(E.kind); E.bonus = { k, n, add: lvBonusPts(k, n) }; R.gain[k] = (R.gain[k] || 0) + E.bonus.add; if (typeof Bank !== 'undefined' && Bank.save) Bank.save(); },
   // A won fight's experience given out. Returns the levels gained, in order (each one shown by the show).
   award(F, fightKind, r = Math.random) {
-    const got = this.xpOf(F, fightKind), out = [];
+    const got = this.lastXp = this.xpOf(F, fightKind), out = [];          // (v0.59.0: lastXp, said on the reward screen)
     const order = F.units.filter(u => u.side === 'hero').map(u => u.kind).concat((F.bench || []).map(u => u.kind));
     for (const kind of order) {
       if (!got[kind] || !LV_GROWTH[kind]) continue;
@@ -185,6 +192,7 @@ const LevelShow = {
     this.again = null; this.flash = null; this.line = LV_LINES[E.kind] ? LV_LINES[E.kind][E.tier][E.to % 2].replace('{n}', E.to) : '';
     this.ticked = 0; this.tiered = false;
     Sfx.play('lvOpen');
+    if (typeof Coach !== 'undefined') Coach.start('lvRoll');          // (v0.59.0) the first level-up teaches each part
   },
   rowsEnd() { return LV_T.rows + LV_STATS.length * LV_T.row; },
   tierAt() { return this.rowsEnd() + LV_T.tier; },
@@ -207,6 +215,7 @@ const LevelShow = {
       if (W[prev] === top && late < S.d * (Settings.windows === 'assist' ? 0.7 : Settings.windows === 'generous' ? 0.4 : 0)) n = top;
       this.stopI = S.i; Levels.bonus(this.E, LV_STATS[this.sel], n);
       this.phase = 'land'; this.landT = App.wall;
+      if (this.E.learned.length && typeof Coach !== 'undefined') Coach.start('lvSkill');
       Sfx.play(n === top ? 'lvBright' : 'lvStop');
       return;
     }
@@ -220,13 +229,14 @@ const LevelShow = {
     if (this.phase === 'pick') { const i = this.statAt(x, y); if (i < 0) return; this.sel = i; }
     this.key('Space');
   },
-  toPick() { this.phase = 'pick'; Sfx.play('ui'); },
+  toPick() { this.phase = 'pick'; Sfx.play('ui'); if (typeof Coach !== 'undefined') Coach.start('lvBonus'); },
   next() {
     if (this.i < this.q.length - 1) { this.i++; this.begin(); return; }
     this.on = false; const d = this.done; this.done = null; if (d) d(this.q);
   },
   update() {
     if (!this.on) return;
+    const held = typeof Coach !== 'undefined' && Coach.on; if (held && this.lastW) this.t0 += App.wall - this.lastW; this.lastW = App.wall; if (held) return;          // (v0.59.0) a lesson up: the show waits
     const E = this.E, q = App.wall - this.t0;
     if (this.phase !== 'show') return;
     // a chime as each stat that rose comes up, higher each time
@@ -302,6 +312,8 @@ const LevelShow = {
         uiText(String(now) + (k === 'crit' ? '%' : ''), x + 216, ry, { color: '#ffffff', align: 'right', edge: 'line' });
         if (b) uiText('BONUS', x + 230, ry, { color: E.bonus.n === Math.max(...(this.wheel || LV_WHEEL)) ? '#ffe08c' : HY.dim });
       } else uiText(String(now) + (k === 'crit' ? '%' : ''), x + 216, ry, { color: HY.faint, align: 'right' });
+      // (v0.59.0) while picking: the most each stat's bonus can give (a stat behind for this level spins the big wheel)
+      if (this.phase === 'pick' && !b) { const W = lvWheel(E.kind, k), top = lvBonusPts(k, Math.max(...W)); uiText('up to +' + top, x + 230, ry, { color: W === LV_WHEEL ? (pick ? '#ffe08c' : HY.gold) : HY.faint }); }
     });
     // the word, and what they say
     const tq = q - this.tierAt(), T = LV_TIER[E.tier];

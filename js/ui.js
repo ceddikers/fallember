@@ -394,6 +394,17 @@ function uiWrapLines(text, w, o = {}) {
   if (line) out.push(line);
   return out;
 }
+// (v0.59.0) A line with some words in their own colour (marks: [[regex, colour]]), drawn piece by piece.
+const ELEM_TINT = [[/\b(?:frost|water|storm|earth|wind|fire)(?: Echoe?s?)?\b/gi, w => ({ frost: '#a8f4ee', water: '#8ac4ff', storm: '#c4b0ff', earth: '#e8c48c', wind: '#9af0b4', fire: '#ffa060' })[w.split(' ')[0].toLowerCase()]]];
+function uiTextTint(s, x, y, o = {}, marks = ELEM_TINT) {
+  const cuts = [];
+  for (const [re, col] of marks) { re.lastIndex = 0; let m; while ((m = re.exec(s))) cuts.push({ a: m.index, b: m.index + m[0].length, col: typeof col === 'function' ? col(m[0]) : col }); }
+  cuts.sort((p, q) => p.a - q.a);
+  let at = 0, X = x;
+  const put = (t, c) => { if (!t) return; uiText(t, X, y, Object.assign({}, o, c ? { color: c } : {})); X += uiTextW(t + '|', o) - uiTextW('|', o); };
+  for (const c of cuts) { if (c.a < at) continue; put(s.slice(at, c.a)); put(s.slice(c.a, c.b), c.col); at = c.b; }
+  put(s.slice(at));
+}
 function uiWrap(text, x, y, w, o = {}, lh = 11) {
   for (const line of uiWrapLines(text, w, o)) { uiText(line, x, y, o); y += lh; }
   return y;

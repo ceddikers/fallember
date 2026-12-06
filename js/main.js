@@ -423,6 +423,7 @@ function frame(now) {
   const t = F.t + App.acc;
   if (F.over && !App.overAt) { App.overAt = App.wall; Bank.learn(F); }
   Tutorial.update(F);          // (v0.20.0: the master's lessons read the fight's events first)
+  Coach.update(F);          // (v0.59.0) a new member's lesson, in their first fight
   Menu.update();
   View.update(t);
   render(t);
@@ -472,6 +473,7 @@ function render(t) {
   Tips.begin();
   if (!App.noHud) drawHud(t);
   if (!App.noHud) Tutorial.draw(t);
+  if (!App.noHud) Coach.draw(t);          // (v0.59.0)
   if (!App.noHud) { MageFx.drawUI(t); PartyFx.drawUI(t); }
   HeroFx.drawUI(t);
   if (!App.noHud && !Options.open && !Glossary.open) Tips.draw();
@@ -700,7 +702,7 @@ function drawHud(t) {
     : kind === 'toll' ? 'Press as each toll rings'
     : kind === 'ult' ? ''
     : a && a.move.item ? ''          // (v0.48.0) a thrown bottle: nothing to press
-    : kind === 'cast' ? (a.blind ? 'Cast blind: the keys from memory, on the beat' : 'Press each key as it comes up over her, as the frame closes')
+    : kind === 'cast' ? (a.blind ? 'From memory: the keys are hidden. Press them in the same order and rhythm' : 'Press each key as it comes up over her, as the frame closes')
     : a && a.str ? (!a.blows[0].grade && !a.done ? 'Press the keys in order before the bar runs out' : '')
     : a && a.move.sweep ? (a.move.blows.some(q => q.zone) ? 'Q as the needle reaches each mark on the bar' : 'Q as the needle crosses the middle')
     : kind ? 'Press as each blow lands'
@@ -1367,7 +1369,7 @@ const Menu = {
   },
   prompt() {
     if (this.mode === 'analyze') return 'Arrows or mouse: look at another enemy  ·  Esc: back';
-    if (this.mode === 'target') return this.casting() ? (App.shift ? 'Shift held: Space casts it BLIND (no runes shown, +25%)' : 'Space or click: cast  ·  hold Shift with Space: cast blind  ·  Esc: back')
+    if (this.mode === 'target') return this.casting() ? (App.shift ? 'Shift held: Space casts it from memory (keys hidden, 25% stronger)' : 'Space or click: cast  ·  Shift + Space: cast from memory (keys hidden, 25% stronger)  ·  Esc: back')
       : 'Arrows or mouse: choose a target  ·  Space or click: go  ·  Esc: back';
     const c = this.cur();
     // (v0.45.0) the Lore menu: where each move came from, or how to learn the ones still locked
@@ -1428,7 +1430,7 @@ const Menu = {
     let yy = y - h + 7;
     for (const l of A) { uiText(l, x + 12, yy, o); yy += 11; }
     uiText(c.tags, x + 12, yy, { color: HY.hot[2], track: 1 }); yy += 11;
-    for (const l of B) { uiText(l, x + 12, yy, on); yy += 11; }
+    for (const l of B) { uiTextTint(l, x + 12, yy, on); yy += 11; }          // (v0.59.0) Echo words in their element's colour
   },
   draw(t) {
     // (motion, from the JRPG study: the menu slashes in from the hero's side in about 0.12 s, its rows
@@ -1441,7 +1443,7 @@ const Menu = {
       const ly = AH - 80 - this.lift(), blind = App.shift && m.kind === 'cast';
       uiSlab(this.X + dx, ly, 160, 20);
       uiText(m.name, this.X + 8 + dx, ly + 14, { color: blind ? '#ffd27a' : HY.cream });
-      uiText(blind ? 'BLIND' : m.party ? 'The whole party' : m.all ? 'Every enemy' : m.ally ? 'Choose who' : 'Choose a target', this.X + 148 + dx, ly + 14, { color: blind ? '#ffd27a' : HY.dim, align: 'right' });
+      uiText(blind ? 'FROM MEMORY' : m.party ? 'The whole party' : m.all ? 'Every enemy' : m.ally ? 'Choose who' : 'Choose a target', this.X + 148 + dx, ly + 14, { color: blind ? '#ffd27a' : HY.dim, align: 'right' });
       if (u) this.drawTarget(u, m, t);
       return;
     }
@@ -1953,6 +1955,7 @@ function boot() {
       else RunUI.key(e.code);
       return;
     }
+    if (Coach.key(e.code)) return;          // (v0.59.0) a lesson up: Space reads on
     if (Tutorial.key(e.code)) return;
     if (LevelShow.on) { LevelShow.key(e.code); return; }          // (v0.41.0) a level being shown
     Menu.update();
@@ -1989,6 +1992,7 @@ function boot() {
     if (App.screen === 'cutscene') { Cutscene.key('Space'); return; }
     if (App.screen === 'town') { Town.click(...artXY(e), e.button); return; }
     if (App.screen !== 'fight') { RunUI.click(...artXY(e), e.button); return; }
+    if (Coach.on) { if (e.button === 0) Coach.key('Space'); return; }
     if (e.button === 0 && Tutorial.key('Space')) return;
     if (LevelShow.on) { LevelShow.click(...artXY(e), e.button); return; }
     Menu.update();

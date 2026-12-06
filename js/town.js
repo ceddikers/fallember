@@ -499,7 +499,9 @@ const Town = {
     uiText('LEVEL ' + R.lv, x, y, { color: HY.cream, track: 1 });
     uiText(max ? 'highest level' : R.xp + ' / ' + need + ' to the next', x + w, y, { color: HY.dim, align: 'right' });
     uiBox(x, y + 4, w, 2, '#2a1a14'); if (!max) uiBox(x, y + 4, Math.round(w * R.xp / need), 2, HY.hot[1]);
-    return y + 14;
+    // (v0.59.0) what they grow best in, so the bonus can be aimed (their three likeliest stats)
+    const G = LV_GROWTH[kind]; if (G) uiText('Grows best in: ' + Object.keys(G).sort((a, b) => G[b] - G[a]).slice(0, 3).map(k => STAT_NAME[k]).join(', '), x, y + 15, { color: HY.dim });
+    return y + (G ? 25 : 14);
   },
 
   drawHero(x, y, cur, alt) {

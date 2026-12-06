@@ -454,7 +454,7 @@ const Run = {
     const big = kind === 'elite' || kind === 'boss';
     const g = Math.round((big ? 30 + Math.floor(s.r() * 9) : 10 + Math.floor(s.r() * 7)) * (1 + this.runMod('goldMore')));
     s.gold += g;
-    RunUI.reward = { gold: g, boons: this.pick(big), title: kind === 'boss' ? 'ACT ' + (s.act || 1) + ' CLEARED' : kind === 'elite' ? 'ELITE DEFEATED' : 'VICTORY', stats: RunUI.stats, drops: D.items, embers: D.embers, bottles };
+    RunUI.reward = { xp: Levels.lastXp, gold: g, boons: this.pick(big), title: kind === 'boss' ? 'ACT ' + (s.act || 1) + ' CLEARED' : kind === 'elite' ? 'ELITE DEFEATED' : 'VICTORY', stats: RunUI.stats, drops: D.items, embers: D.embers, bottles };
     if (kind === 'boss' && (s.act || 1) === 1 && typeof Stranger !== 'undefined') Stranger.after(s, RunUI.reward);
     if (kind === 'boss' && typeof act2BossDown === 'function') act2BossDown(s);          // (v0.51.0) the stranger takes the cold sword, once          // (v0.50.0) the kind stranger, once
     if (kind === 'boss') actCleared(s);          // (v0.47.0) on to the camp between acts, then the next act
@@ -736,7 +736,8 @@ const RunUI = {
     g.restore();
     if (this.mode === 'reward') {
       const R = this.reward, st = R.stats;
-      uiText(`+${R.gold} gold` + (R.embers ? `  ·  +${R.embers} embers` : '') + (R.bottles || []).map(id => '  ·  ' + POUCH[id].name).join(''), 418, 88, { color: HY.gold, edge: 'line', align: 'center' });
+      const xp = R.xp ? Object.keys(R.xp).filter(k => R.xp[k]).map(k => KITS[k].name + ' +' + R.xp[k]).join(', ') : '';          // (v0.59.0)
+      uiText(`+${R.gold} gold` + (R.embers ? `  ·  +${R.embers} embers` : '') + (R.bottles || []).map(id => '  ·  ' + POUCH[id].name).join('') + (xp ? '  ·  XP: ' + xp : ''), 418, 88, { color: HY.gold, edge: 'line', align: 'center' });
       // what dropped, each with its gems, dealt in one after another
       if (R.drops && R.drops.length) uiItems(R.drops, 418, 116, { center: true, t: open - 0.25 });
       // how the fight went: the presses and guards the run rewards you for mastering

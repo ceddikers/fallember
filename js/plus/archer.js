@@ -18,7 +18,7 @@
 Object.assign(MOVES, {
   piercingShot: {
     name: 'Piercing Shot', who: 'archer', ranged: true, cost: 2, delay: 1, kind: 'hold', all: true, noCut: true, pc: true,
-    hint: 'One long draw. The arrow flies straight through every enemy in its line. Let go on the bright notch.',
+    hint: 'One long draw. The arrow flies through every enemy in its line.',
     note: 'Hits every enemy once.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
@@ -30,7 +30,7 @@ Object.assign(MOVES, {
   // (ranged: she stays on her own spot, and springs straight up from it)
   hawkDive: {
     name: 'Hawk Dive', who: 'archer', ranged: true, cost: 2, delay: 1, kind: 'hold', noCut: true, hd: true,
-    hint: 'She backflips straight up and draws upside down at the top. Let go on the bright notch.',
+    hint: 'She backflips straight up and shoots upside down at the top.',
     note: 'Hits one enemy. Time it right and its next turn comes later.',
     lead: [[0.16, 'hdSet', 0.14]],
     blows: [
@@ -43,7 +43,7 @@ Object.assign(MOVES, {
   },
   quickdraw: {
     name: 'Quickdraw', who: 'archer', ranged: true, cost: 3, delay: 1.2, kind: 'hold', noCut: true, qd: true,
-    hint: 'Five arrows, each drawn faster. Five draws in a row: let go on each bright notch.',
+    hint: 'Five arrows, each drawn faster than the last.',
     note: 'Hits one enemy. Each clean arrow builds Steady.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [

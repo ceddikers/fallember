@@ -220,7 +220,7 @@ const MOVES = {
   wispBolts: {
     // (echo: v0.17.1, the motes linger like dew: three in time leave a water Echo, so her basic attack sets up
     // the freezing Lance and the arcing Lattice; in the bot fights a twist came up about once a fight)
-    name: 'Wisp Bolts', who: 'mage', ranged: true, noCut: true, hint: 'Three bits of frost. Press as each one forms, then she throws them. Clean presses earn Focus.', echo: 'water',
+    name: 'Wisp Bolts', who: 'mage', ranged: true, noCut: true, hint: 'Three bits of frost, thrown at one enemy. Clean presses earn Focus.', echo: 'water',
     lead: [[0.12, 'ready', 0.1]],
     blows: [
       { at: 0.46, input: 'press', beat: true, wt: 0, wind: -0.08, sfx: 'mote', mote: 1,
@@ -244,8 +244,8 @@ const MOVES = {
   // Frost Lance: E W Q. Ice grows on the book through the keys, then she throws it through one enemy.
   frostLance: {
     name: 'Frost Lance', who: 'mage', ranged: true, cost: 2, delay: 1, kind: 'cast', el: 'frost', noCut: true, seq: 'EWQ', echo: 'frost', uses: 'water',
-    hint: 'Press each key as its rune flares while the ice grows. Then she throws it. Hold Shift as you pick it to cast blind: no runes, more damage.',
-    note: 'Hit every key in time for full power. Cast it blind for more damage.',
+    hint: 'A spear of ice, thrown at one enemy.',
+    note: 'Hit every key in time for full power.',
     // (v0.15.7) one steady row: E W Q come up together, evenly spaced
     qte: { groups: [[0, 1, 2]] },
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
@@ -269,8 +269,8 @@ const MOVES = {
     // (v0.15.3: each spell's keys have their own rhythm, the user: "i want each abilities qte to feel
     // unique") a ripple: R, and E welling up after it, then a quick double tap
     qte: { groups: [[0, 1]], style: 'ripple' },
-    hint: 'Heals one of the party with rain. Press each key as its rune flares. Hold Shift as you pick it to cast blind: no runes, more damage.',
-    note: 'Heals one ally. Hit every key in time for a full heal. Cast it blind to heal more.',
+    hint: 'Rain that heals one of the party.',
+    note: 'Heals one ally. Hit every key in time for a full heal.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.92, input: 'r', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
@@ -289,8 +289,8 @@ const MOVES = {
     // (v0.15.8, the user: "a set for the build of the lattice and a press to execute") Q A W S burst up
     // together and build the net, a node a key, in a quick run; a second later E comes up alone and drops it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'burst' },
-    hint: 'Press four keys to build the net, then one more to drop it. Hold Shift as you pick it to cast blind: no runes, more damage.',
-    note: 'Hit every key in time for full power. Cast it blind for more damage.',
+    hint: 'A net of lightning, dropped on the enemy.',
+    note: 'Hit every key in time for full power.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.74, input: 'q', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
@@ -319,7 +319,7 @@ const MOVES = {
     name: 'Stone Ward', who: 'mage', ranged: true, cost: 3, delay: 1, kind: 'cast', el: 'earth', noCut: true, ally: true, party: true, seq: 'WRQ', echo: 'earth', uses: 'frost',
     // (v0.15.3) heavy stamps, slow and wide apart; (v0.15.7) all three big keys come up as one set
     qte: { groups: [[0, 1, 2]], style: 'stamp' },
-    hint: 'Stones circle the whole party and block hits. Press each key as its rune flares. Hold Shift as you pick it to cast blind: no runes, more damage.',
+    hint: 'Stones circle the whole party and block hits.',
     note: 'Puts a ward on each ally until her next turn.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
@@ -341,7 +341,7 @@ const MOVES = {
     name: 'Tailwind', who: 'mage', ranged: true, cost: 2, delay: 0.8, kind: 'cast', el: 'wind', noCut: true, ally: true, seq: 'QW', echo: 'wind', uses: 'storm',
     // (v0.15.3) a flick: Q and W come up at once and go as one fast roll
     qte: { groups: [[0, 1]], style: 'flick' },
-    hint: 'Haste on one of the party. Press each key as its rune flares. Hold Shift as you pick it to cast blind: no runes, more damage.',
+    hint: 'Haste on one of the party.',
     note: 'Gives Haste for 1 turn, or 2 turns if every key is clean.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
@@ -366,7 +366,7 @@ const MOVES = {
     // (v0.15.3, no row: "i don't want the row") all five keys come up in an arc round her, one after
     // another, and are pressed in order round it
     qte: { groups: [[0, 1, 2, 3, 4]], style: 'arc' },
-    hint: 'Press five keys in order, one for each element. Then she throws them all at one enemy.',
+    hint: 'Five elements, one after another, all thrown at one enemy.',
     note: 'Hits one enemy with five elements, one at a time, then all five at once.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [

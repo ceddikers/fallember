@@ -37,7 +37,7 @@ Object.assign(MOVES, {
   // A Mark for each clean Q; every Q clean: Haste.
   arabesque: {
     name: 'Arabesque', who: 'duelist', reach: 44, cost: 2, delay: 1, kind: 'press', sweep: true, markBuild: true, perfectK: 0.4,
-    hint: 'Three moves. Press Q each time the needle crosses the middle. Each one leaves a Mark.',
+    hint: 'Three moves. Each one leaves a Mark.',
     note: 'Up to 3 Marks. Press Q clean every time to get Haste.',
     lead: [[0.08, 'ready', 0.07], [0.3, 'abIn', 0.2, 'out']],
     blows: [
@@ -60,7 +60,7 @@ Object.assign(MOVES, {
   // he blinks home (blink: seconds after the landing), as he does after Coup.
   fleche: {
     name: 'Fleche', who: 'duelist', reach: 44, cost: 1, delay: 0.8, kind: 'press', sweep: true, markBuild: true, perfectK: 0.45, dashAt: -2, blink: 1.16,
-    hint: 'One running thrust. Press Q as the needle crosses the middle.',
+    hint: 'One running thrust.',
     note: 'A clean press leaves 2 Marks and makes its next turn come later. A gold press leaves 3.',
     lead: [[0.12, 'ready', 0.12], [0.46, 'fcLoad', 0.3, 'out'], [0.66, 'fcArm', 0.18, 'out']],
     blows: [
@@ -81,7 +81,7 @@ Object.assign(MOVES, {
   // Vulnerable for 2 turns.
   deathSpiral: {
     name: 'Death Spiral', who: 'duelist', reach: 44, cost: 3, delay: 1.2, kind: 'press', string: true, noCut: true, dashAt: -2, blink: 0.7,
-    hint: 'A string of keys: press them in order before the time runs out. Then he spins, and cuts it from every side.',
+    hint: 'He spins, and cuts the enemy from every side.',
     note: 'Uses up all Marks and hits harder for each, but works with none too. Finish every key to make it Vulnerable for 2 turns.',
     lead: [[0.08, 'ready', 0.07], [0.44, 'dsGl', 0.3, 'out'], [0.66, 'dsIn', 0.16]],
     blows: [

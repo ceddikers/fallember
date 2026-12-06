@@ -510,7 +510,7 @@ const MageFx = {
     const g = UI.g;
     // the spell's name, and BLIND when it is cast from memory
     const q0 = t - a.t0;
-    if (q0 < 2.4) uiText(a.move.name.toUpperCase() + (blind ? ' · BLIND' : ''), top.x, top.y - 26, { color: blind ? '#ffd27a' : HY.cream, edge: 'line', align: 'center', track: 1 });
+    if (q0 < 2.4) uiText(a.move.name.toUpperCase() + (blind ? ' · FROM MEMORY' : ''), top.x, top.y - 26, { color: blind ? '#ffd27a' : HY.cream, edge: 'line', align: 'center', track: 1 });
     const P = a.blows.filter(q => q.input !== 'auto');          // (v0.14.2: what lands by itself has no key)
     // (v0.15.3) the keys over her head, each spell in its own rhythm (moves.js qte; skillfx.js qteDraw)
     qteDraw(t, a, P, { at: top, blind, pips: true });

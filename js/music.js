@@ -53,7 +53,7 @@ const Music = {
   stop() {
     const m = RunUI.mode, rs = typeof Run !== 'undefined' && Run.s;
     // (v0.53.x) the end of a run: a cleared area comes home on the main theme; a fallen run hears Ashes once more
-    if (m === 'over') return rs && rs.result === 'won' ? 'title' : 'fallen';
+    if (m === 'over') return rs && (rs.result === 'won' || rs.result === 'home') ? 'title' : 'fallen';
     // (v0.53.x) the camp between acts, and the scenes played at a fire, have the campfire's own lullaby
     if (m === 'rest' && ((rs && rs.actCamp) || (typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.kind === 'scene'))) return 'camp';
     if (m === 'shop' || m === 'rest' || m === 'event') return m;

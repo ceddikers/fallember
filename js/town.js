@@ -54,7 +54,7 @@ const GATE_FACE = { hero: ['hero', 'smirk'], mage: ['mage', 'happy'], duelist: [
 const HEARTH_LINES = [
   { id: 'first', who: 'hero', mood: 'neutral', when: c => c.runs >= 1, text: 'The town at the foot of the cliff road is nearly empty. Two fires are lit: the forge, and this one.' },
   { id: 'mage', who: 'mage', mood: 'happy', opens: 'mage', when: c => c.met, text: 'The girl from the shrine sat by this fire tonight, her spell book in her lap, its pages stirring with frost and rain and wind. She is staying. From now on she walks the road at his side.' },
-  { id: 'fall', who: 'hero', mood: 'hurt', when: c => !c.won, text: 'He fell on the road. The ember in his sword carried him home, as it will each time.' },
+  { id: 'fall', who: 'hero', mood: 'hurt', when: c => !c.won && !c.home, text: 'He fell on the road. The ember in his sword carried him home, as it will each time.' },
   { id: 'elite', who: 'charm', mood: 'holdup', opens: 'stall', when: c => c.elites >= 1, text: 'A golem lies broken on the cliff road. Word of it came down ahead of him, and a charm-maker with it: the stall by the Gate is open.' },
   { id: 'print', who: 'smith', mood: 'appraise', when: c => c.prints >= 1, text: 'A blueprint came home in the pack. The smith read it twice, and kept it.' },
   { id: 'relic', who: 'hero', mood: 'surprised', when: c => c.relics >= 1, text: 'Something old came home whole. No one in town can say who made it.' },
@@ -176,7 +176,7 @@ const Town = {
       for (const id of prints) news.push({ gear: id, text: 'Blueprint learned' });
       for (const id of relics) news.push({ gear: id, text: 'A relic, yours to wear' });
       if (kinds.length && townOpen('archive')) news.push({ text: 'Written into the Archive: ' + kinds.map(k => KITS[k].name).join(', ') });
-      const c = { won: s.result === 'won', met: !!Bank.story.metMage, runs: Bank.runs, wins: Bank.wins, falls: Bank.runs - Bank.wins, elites: Bank.elites, prints: Object.keys(Bank.prints).length, relics: Bank.gear.filter(p => GEAR[p.id].relic).length };
+      const c = { won: s.result === 'won', home: s.result === 'home', met: !!Bank.story.metMage, runs: Bank.runs, wins: Bank.wins, falls: Bank.runs - Bank.wins, elites: Bank.elites, prints: Object.keys(Bank.prints).length, relics: Bank.gear.filter(p => GEAR[p.id].relic).length };
       const due = HEARTH_LINES.filter(L => !Bank.told[L.id] && L.when(c)), now = L => (L.opens && news.some(n => n.open === L.opens) ? 0 : 1);
       for (const L of due.sort((a, b) => now(a) - now(b)).slice(0, 2).sort((a, b) => HEARTH_LINES.indexOf(a) - HEARTH_LINES.indexOf(b))) { Bank.told[L.id] = true; lines.push(L); }
       if (lines.length) Bank.save();
@@ -618,7 +618,7 @@ const Town = {
       y = uiWrap(townOpen('stall') ? 'Swords and armor are made here. Charms are made at the stall by the Gate.' : 'Until the charm-maker and the armourer come, he makes charms and armor too.', x, y, tw, { color: HY.dim }) + 8;
       line(); head('AT HOME');
       const B = itemList(Bank.items);
-      if (B.length) uiItems(B.slice(0, 16), x, y, { w: tw, cols: 2 }); else uiWrap('No materials yet. Enemies drop parts when they fall; clear the area to bring the whole pack home.', x, y, tw, { color: HY.faint });
+      if (B.length) uiItems(B.slice(0, 16), x, y, { w: tw, cols: 2 }); else uiWrap('No materials yet. Enemies drop parts when they fall; clear the area or go home (H on the map) to bring the whole pack back. A fall keeps the common parts and one more item.', x, y, tw, { color: HY.faint });
     } else if (m === 'stall') {
       head('THE CHARM-MAKER');
       y = uiWrap('Charms fit anyone. They are made here from a blueprint, materials and embers, as at the Forge. Tempering and breaking down are still the smith\'s work.', x, y, tw, { color: HY.body }) + 6;

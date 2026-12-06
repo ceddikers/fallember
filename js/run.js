@@ -368,7 +368,7 @@ const Run = {
   // The run is over: what comes home (docs/plan/04, section 6). Won: the whole pack and the embers.
   // Fallen: the embers, and FALL_KEEPS items of the player's choice, picked on the last screen.
   endRun() {
-    const s = this.s, won = s.result === 'won';
+    const s = this.s, won = s.result === 'won', home = s.result === 'home', all = won || home;
     // (home as it was, so the town can say what is new when he walks back in: town.js, Town.home)
     s.before = { open: { stall: townOpen('stall'), archive: townOpen('archive') }, prints: Object.assign({}, Bank.prints), relics: Bank.gear.filter(p => GEAR[p.id].relic).map(p => p.id), kinds: Object.keys(Bank.seen).filter(k => Bank.seen[k].met) };
     // what was learned comes home whether he won or fell
@@ -376,10 +376,16 @@ const Run = {
     for (const k in s.seen) { const o = Bank.know(k), e = s.seen[k]; o.met += e.met; o.felled += e.felled; Object.assign(o.drops, e.drops); }
     Bank.runs++; Bank.embers += s.embers;
     if (won && typeof Ember !== 'undefined') Ember.clear();          // (v0.49.0) a clear wakes it a little too
-    if (won) { Bank.wins++; Bank.story.cleared1 = true; for (const id in s.pack) Bank.add(id, s.pack[id]); }
-    s.home = { won, embers: s.embers, items: won ? itemList(s.pack) : [], pick: won ? 0 : Math.min(FALL_KEEPS, itemCount(s.pack)) };
+    if (won) { Bank.wins++; Bank.story.cleared1 = true; }
+    if (all) for (const id in s.pack) Bank.add(id, s.pack[id]);
+    // (v0.60.0) a fall: every common material comes home by itself, then FALL_KEEPS picks from the rest
+    const commons = all ? [] : itemList(s.pack).filter(([id]) => fallKeepsAll(id));
+    for (const [id, n] of commons) { Bank.add(id, n); delete s.pack[id]; }
+    s.home = { won, home, embers: s.embers, items: all ? itemList(s.pack) : commons.map(e => e.slice()), pick: all ? 0 : Math.min(FALL_KEEPS, itemCount(s.pack)) };
     Bank.save();
   },
+  // (v0.60.0) Go home now: the run ends, and everything in the pack comes along (no clear)
+  goHome() { const s = this.s; if (!s || s.result) return; s.result = 'home'; this.endRun(); RunUI.open('over'); },
   // One item from a fallen run's pack, carried home.
   carryHome(id) {
     const s = this.s, h = s.home;
@@ -504,17 +510,19 @@ const RunUI = {
       return [{ label: party ? `Rest: everyone heals ${Math.round(REST_HEAL * 100)}%` : `Rest: heal ${heal} health`, sub: runParty(s).map(p => `${p.hp} / ${p.hpMax}`).join(', ') + ' now', act: () => { for (const p of runParty(s)) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * REST_HEAL))); Sfx.play('brace'); this.open('map'); } },
         { label: 'Train: learn a boon', sub: 'One at random', act: () => { const o = Run.offer(1, false); if (o.length) { Run.gain(o[0]); this.msg = { text: 'Learned ' + boonOf(o[0]).name + (boonWho(o[0]) ? ' (' + KITS[boonWho(o[0])].name + ')' : ' (party)'), t0: App.wall }; } this.open('map'); } }]
         // (v0.45.0) a word from everyone at the fire: free, and the rest goes on after it
-        .concat(typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Hear what the others have to say', act: () => CampTalk.talk() }] : []);
+        .concat(typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Hear what the others have to say', act: () => CampTalk.talk() }] : [])
+        .concat([{ label: 'Go home', sub: 'End the run here and keep everything in the pack', act: () => this.askHome() }]);          // (v0.60.0)
     }
     if (this.mode === 'over') {
       // a fallen run: first choose what to carry home (the rarest nine are offered)
-      if (s.home && s.home.pick > 0) return itemList(s.pack).slice(0, 9).map(([id, n]) => ({ item: id, n, small: true, act: () => { Run.carryHome(id); this.sel = 0; this.t0 = App.wall; } }));
+      if (s.home && s.home.pick > 0) return itemList(s.pack).slice(0, 6).map(([id, n]) => ({ item: id, n, info: true, act: () => { Run.carryHome(id); this.sel = 0; this.t0 = App.wall; } }));
       return [{ label: 'Return to town', act: () => Town.home() }];
     }
     if (this.mode === 'pack') return [{ label: 'Back to the map', act: () => this.open('map') }];
     if (this.mode === 'event') return this.event.choices.map(c => ({ label: c.label, sub: c.sub, tall: true, act: () => c.act(s) }));
     return [];
   },
+  askHome() { Sfx.play('ui'); Confirm.ask('Go home now? The run ends, but you keep everything in the pack.', () => Run.goHome()); },
   no(text) { this.msg = { text, t0: App.wall }; this.denyT = UIA.now(); Sfx.play('deny'); },
 
   key(code) {
@@ -525,6 +533,7 @@ const RunUI = {
       else if (code === 'ArrowRight' || code === 'KeyD' || code === 'ArrowDown' || code === 'KeyS') { this.sel = (this.sel + 1) % nx.length; Sfx.play('uiMove'); }
       else if (ACT_KEYS.has(code) && nx[this.sel]) { Sfx.play('ui'); Run.enter(nx[this.sel]); }
       else if (code === 'KeyI' || code === 'Tab') { Sfx.play('ui'); this.open('pack'); }
+      else if (code === 'KeyH') this.askHome();
       else return false;
       return true;
     }
@@ -691,7 +700,7 @@ const RunUI = {
     }
     mapLegend(MAPV.x + 7, MAPV.y + MAPV.h - 176);
     g.restore();
-    uiKeys([['ARROWS', 'choose'], ['SPACE', 'go'], ['I', 'pack']], 414, 356);
+    uiKeys([['ARROWS', 'choose'], ['SPACE', 'go'], ['I', 'pack'], ['H', 'go home']], 414, 356);
   },
 
   // a node's mark: a small picture for each kind, in a dark disc
@@ -717,7 +726,7 @@ const RunUI = {
 
   // the screens with a list of choices: reward, shop, rest, the end of a run
   layout() {
-    const rows = this.rows(), X = 212, W = 404, h = rows.map(r => (r.boon ? 42 : r.tall ? 34 : r.small ? 15 : 18));
+    const rows = this.rows(), X = 212, W = 404, h = rows.map(r => (r.boon ? 42 : r.info ? 36 : r.tall ? 34 : r.small ? 15 : 18));
     // (the rows start lower where a list of items is drawn above them)
     const drops = this.mode === 'reward' && this.reward.drops && this.reward.drops.length;
     const top = this.mode === 'over' ? (rows[0] && rows[0].item ? 138 : 250) : this.mode === 'pack' ? 316 : this.mode === 'event' ? 150 : this.mode === 'rest' ? 302 - 24 * Math.max(0, rows.length - 2) : drops ? 132 : 112;
@@ -756,14 +765,15 @@ const RunUI = {
     else if (this.mode === 'over') {
       const won = s.result === 'won';
       const H = s.home || { items: [], embers: 0, pick: 0 };
-      uiText(won ? 'Act 3 is done. Area 1 is cleared.' : 'He falls. The run is over.', 414, 90, { color: won ? '#ffe08c' : '#ff8a6e', edge: 'line', align: 'center' });
+      uiText(won ? 'Act 3 is done. Area 1 is cleared.' : H.home ? 'They head home with everything they found.' : 'He falls. The run is over.', 414, 90, { color: won || H.home ? '#ffe08c' : '#ff8a6e', edge: 'line', align: 'center' });
       uiText(`Fights won: ${s.fights}  ·  reached row ${s.at ? Run.node(s.at).row + 1 : 0} of ${MAP_ROWS}  ·  boons: ${s.boons.length}`, 414, 104, { color: HY.body, edge: 'line', align: 'center' });
       if (H.pick > 0) {
         // fallen, with a pack: the embers are safe; one item may be carried home
-        uiText(`${H.embers} embers come home. Choose ${H.pick === 1 ? 'one item' : H.pick + ' items'} to carry back; the rest is lost.`, 414, 126, { color: HY.gold, edge: 'line', align: 'center' });
+        uiText(`${H.embers} embers` + (H.items.length ? ` and every common part (${itemCount(Object.fromEntries(H.items))})` : '') + ' come home.', 414, 120, { color: HY.gold, edge: 'line', align: 'center' });
+        uiText(`Choose ${H.pick === 1 ? 'one more item' : H.pick + ' more items'} to carry back. The rest is lost.`, 414, 132, { color: HY.gold, edge: 'line', align: 'center' });
       } else {
         uiText('COMES HOME', 414, 130, { color: HY.hot[2], edge: 'line', align: 'center', track: 2 });
-        uiText(`${H.embers} embers` + (won ? '  ·  the whole pack' : H.items.length ? '' : '  ·  no items'), 414, 144, { color: HY.gold, edge: 'line', align: 'center' });
+        uiText(`${H.embers} embers` + (won || H.home ? '  ·  the whole pack' : H.items.length ? '' : '  ·  no items'), 414, 144, { color: HY.gold, edge: 'line', align: 'center' });
         if (H.items.length) uiItems(H.items, 414, 160, { center: true, w: 400, t: open - 0.2 });
         uiText(`At home now: ${Bank.embers} embers, ${itemCount(Bank.items)} items  ·  runs ${Bank.runs}, cleared ${Bank.wins}`, 414, 238, { color: HY.dim, edge: 'line', align: 'center' });
       }
@@ -808,6 +818,7 @@ const RunUI = {
         uiGems(L.X + 12 + (I.rar - 1) * 5, y + 5, I.rar);
         uiText(I.name + (r.n > 1 ? '  x' + r.n : ''), L.X + 18 + I.rar * 5, y + 11, { color: on ? '#ffffff' : RARITY[I.rar].col });
         uiText(RARITY[I.rar].name.toUpperCase(), L.X + L.W - 10, y + 11, { color: RARITY[I.rar].col, align: 'right' });
+        if (r.info) uiWrap(itemInfo(r.item), L.X + 18, y + 23, L.W - 30, { color: on ? HY.body : HY.dim }, 10);          // (v0.60.0) what it is and what it makes
       } else if (r.tall) {
         // an event's choice: what you do, and under it what it does (plan 02: the effect on the button)
         uiText(r.label, L.X + 14, y + 13, { color: on ? '#ffffff' : HY.cream });
@@ -823,7 +834,7 @@ const RunUI = {
     // (2026-12-05) the party at the end of a run, from the user's pictures (js/portraits.js): fallen, each
     // in their own way, when the run ends; their victory poses when the area is cleared. They stand on the
     // stage's floor to the right, in front of the choices (whose words are on the left), and fade up.
-    if (this.mode === 'over') {
+    if (this.mode === 'over' && !(s.home && (s.home.pick > 0 || s.home.home))) {          // (v0.60.0: not over the items while one is picked)
       const pose = s.result === 'won' ? 'victory' : 'fallen', who = ['hero'].concat((s.party || []).slice(0, PARTY_MAX).map(p => p.kind)).filter(k => PicArt.has('full.' + k + '.' + pose));
       const k = uiEase(open - 0.35, 0.3), floor = AH - 12;
       who.forEach((id, i) => {

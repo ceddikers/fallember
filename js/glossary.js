@@ -178,6 +178,8 @@ const GLOSSARY = [
     full: 'After you win a fight, pick one boon or take nothing. There is one for each fighter on the field and one for the whole party. Boons for one fighter only help them. Boons last until the run ends. Shops sell them too, and you can learn one at a rest.' },
   { id: 'money', name: 'Gold and embers', short: 'Gold for shops. Embers for town.',
     full: 'Gold is for shops on the road. Embers come home with you, and you spend them in town to craft gear.' },
+  { id: 'pack', name: 'The pack', short: 'What you find on a run.',
+    full: 'Enemies drop parts into your pack. Clear the area, or press H on the map (or pick Go home at a rest) to end the run, and the whole pack comes home. If you fall, every common part still comes home, and you pick one more item to keep.' },
   { tab: 'Battle', cat: 'Fighting' },
   { id: 'speed', name: 'Speed', short: 'More bars: a longer wait for your next turn.',
     full: 'Each move has a speed: Swift, Quick, Normal, Heavy or Crushing. The bars beside a move show it. Swift moves bring your next turn sooner. Heavy and Crushing moves push it back. Highlight a move and the turn order at the top shows where your next turn would land.' },

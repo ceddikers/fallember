@@ -72,7 +72,20 @@ const DROP_SKILL = {
   counter: 0.05,    // each counter landed on an enemy: added to its rare chance
   untouched: 1,     // a fight won without losing health: this many more rolls on every enemy
 };
-const FALL_KEEPS = 1;   // items of the player's choice that come home from a run that ends in a fall
+const FALL_KEEPS = 1;   // items of the player's choice that come home from a run that ends in a fall (v0.60.0: on top of every common one)
+// (v0.60.0) What a fallen run brings home without asking: every common material (crafting needs them by the handful)
+const fallKeepsAll = id => ITEMS[id] && ITEMS[id].rar === 1 && (ITEMS[id].kind === 'part' || ITEMS[id].kind === 'essence');
+// (v0.60.0) An item in plain words: what it is, and what it is for (the pieces the smith knows that use it)
+function itemInfo(id) {
+  const I = ITEMS[id]; if (!I) return '';
+  const G = I.gear && typeof GEAR !== 'undefined' ? GEAR[I.gear] : null;
+  if (I.kind === 'print' && G) return 'Teaches the smith to make ' + G.name + ' (' + G.slot + '). It needs ' + (G.needs || []).map(n => n[1] + ' ' + ITEMS[n[0]].name).join(', ') + '.';
+  if (I.kind === 'relic' && G) return 'A finished ' + G.name + ' (' + G.slot + '), ready to wear.';
+  const what = I.kind === 'part' && I.from ? RARITY[I.rar].name + ' part from the ' + KITS[I.from].name + '.' : I.kind === 'essence' ? 'An essence, found in treasure.' : I.kind === 'trophy' ? 'A boss trophy.' : RARITY[I.rar].name + ' material, very hard to find.';
+  const known = id2 => typeof Bank === 'undefined' || !Bank.knows || Bank.knows(id2) || (typeof Run !== 'undefined' && Run.s && Run.s.pack && Run.s.pack['bp_' + id2]);
+  const uses = typeof GEAR === 'undefined' ? [] : Object.keys(GEAR).filter(g => known(g) && (GEAR[g].needs || []).some(n => n[0] === id));
+  return what + ' ' + (uses.length ? 'Used in: ' + uses.slice(0, 4).map(g => GEAR[g].name).join(', ') + (uses.length > 4 ? ', and more' : '') + '.' : 'No piece you know uses it yet.');
+}
 
 // One roll of an enemy's drops. r: a seeded source. o: { broken, counters, again, have } (again: a further
 // roll, which never gives a second trophy; have: the pieces whose blueprint or relic is already owned or

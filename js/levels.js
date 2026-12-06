@@ -31,19 +31,24 @@ const LV_GROWTH = {
 const lvNeed = lv => Math.round(90 + 35 * (lv - 1) + 4 * (lv - 1) * (lv - 1));
 const LV_XP = { normal: 15, elite: 60, boss: 160 };
 const LV_BENCH = 0.5;
-// The bonus wheel: each slot is how many rises it adds; the 3 is the bright one.
-const LV_WHEEL = [1, 2, 1, 1, 3, 1, 2, 1];
-// (v0.56.0) the stat each one usually spins the wheel for, and how many rises it usually lands (its mean is 1.5 by
-// chance; players aim for the bright 3)
-const LV_MAIN = { hero: 'str', mage: 'mag', duelist: 'str', archer: 'str', healer: 'mag' }, LV_WHEEL_AVG = 1.8;
+// The bonus wheel: each slot is the points it adds to the stat picked (HP: ten times that), the 4 the bright one.
+// (v0.57.7) The user: "did not realize the bonus wheel had a +9 ... bonus +9 should be a +4 at most, and lots of 2s
+// and 1s with some 3s". It used to be counted in rises (a STR rise is 3), so its bright 3 was +9 STR.
+const LV_WHEEL = [2, 1, 2, 3, 1, 2, 4, 1, 2, 3];
+const LV_BONUS_UNIT = { hp: 10 };          // (any other stat: one point a slot)
+const lvBonusPts = (k, n) => n * (LV_BONUS_UNIT[k] || 1);
+// (v0.56.0) the stat each one usually spins the wheel for, and the points it usually lands there (2.1 by chance;
+// players aim for the bright 4)
+const LV_MAIN = { hero: 'str', mage: 'mag', duelist: 'str', archer: 'str', healer: 'mag' }, LV_WHEEL_AVG = 2.4;
 // (v0.56.0) The user: "nerf bonus wheel so that if a player is above average stats, the amount of stats on the bonus
-// wheel become ... mostly +1": a stat already above what that fighter usually has at that level spins this wheel,
-// all +1 but for one bright +2.
+// wheel become ... mostly +1": a stat already at or above what that fighter usually has at that level spins this
+// wheel, all +1 but for one bright +2. (v0.57.7: "as they reach the average/above average stat range, they should get
+// +2 as their special full of +1s": at the average now, not only above it.)
 const LV_WHEEL_HIGH = [1, 1, 1, 1, 2, 1, 1, 1];
 // what a fighter usually has gained in a stat by a level: their growth, and the wheel in their main stat
-const lvAvgGain = (kind, k, lv) => { const G = LV_GROWTH[kind] || LV_GROWTH.hero; return (Math.round(G[k] / 100 * (lv - 1)) + (k === LV_MAIN[kind] ? Math.round(LV_WHEEL_AVG * (lv - 1)) : 0)) * LV_RISE[k]; };
+const lvAvgGain = (kind, k, lv) => { const G = LV_GROWTH[kind] || LV_GROWTH.hero; return Math.round(G[k] / 100 * (lv - 1)) * LV_RISE[k] + (k === LV_MAIN[kind] ? lvBonusPts(k, Math.round(LV_WHEEL_AVG * (lv - 1))) : 0); };
 // the wheel for this fighter and stat now (E: the level being shown)
-const lvWheel = (kind, k) => { const R = Levels.rec(kind); return (R.gain[k] || 0) > lvAvgGain(kind, k, R.lv) ? LV_WHEEL_HIGH : LV_WHEEL; };
+const lvWheel = (kind, k) => { const R = Levels.rec(kind); return R.lv > 1 && (R.gain[k] || 0) >= lvAvgGain(kind, k, R.lv) ? LV_WHEEL_HIGH : LV_WHEEL; };
 const LV_SLOT = 0.11;          // seconds a slot is under the marker (wider with easier timing windows)
 
 // When each move is learned: a level, or a story moment (a boss beaten). Moves not named here are known from the start.
@@ -67,7 +72,7 @@ const Levels = {
     // (v0.56.0) and what the bonus wheel would usually have given them, in their main stat: without it the archer
     // joined with half the hero's STR and the healer with half the mage's MAG (the level check, docs/playtest/v0.56.0.md)
     const main = LV_MAIN[kind];
-    if (main) gain[main] += Math.round(LV_WHEEL_AVG * (L - 1)) * LV_RISE[main];
+    if (main) gain[main] += lvBonusPts(main, Math.round(LV_WHEEL_AVG * (L - 1)));
     return { lv: L, xp: 0, gain };
   },
   own(kind) { const B = Bank; B.lv = B.lv || {}; return B.lv[kind] || (B.lv[kind] = this.rec(kind)); },
@@ -107,7 +112,7 @@ const Levels = {
     const n = Object.keys(ups).length;
     return { kind, from, to: R.lv, ups, n, tier: n >= 7 ? 3 : n >= 6 ? 2 : n >= 4 ? 1 : 0, learned: this.learnedAt(kind, R.lv), bonus: null };
   },
-  bonus(E, k, n) { const R = this.own(E.kind); E.bonus = { k, n, add: n * LV_RISE[k] }; R.gain[k] = (R.gain[k] || 0) + E.bonus.add; if (typeof Bank !== 'undefined' && Bank.save) Bank.save(); },
+  bonus(E, k, n) { const R = this.own(E.kind); E.bonus = { k, n, add: lvBonusPts(k, n) }; R.gain[k] = (R.gain[k] || 0) + E.bonus.add; if (typeof Bank !== 'undefined' && Bank.save) Bank.save(); },
   // A won fight's experience given out. Returns the levels gained, in order (each one shown by the show).
   award(F, fightKind, r = Math.random) {
     const got = this.xpOf(F, fightKind), out = [];
@@ -295,7 +300,7 @@ const LevelShow = {
         const since = q - (LV_T.rows + i * LV_T.row), s = this.phase === 'show' ? clamp(since / 0.12, 0, 1) : 1;
         uiText('+' + (up + b), x + 124 - Math.round((1 - s) * 8), ry, { color: b && !up ? '#ffe08c' : HY.gold, edge: 'line' });
         uiText(String(now) + (k === 'crit' ? '%' : ''), x + 216, ry, { color: '#ffffff', align: 'right', edge: 'line' });
-        if (b) uiText('BONUS', x + 230, ry, { color: E.bonus.n === 3 ? '#ffe08c' : HY.dim });
+        if (b) uiText('BONUS', x + 230, ry, { color: E.bonus.n === Math.max(...(this.wheel || LV_WHEEL)) ? '#ffe08c' : HY.dim });
       } else uiText(String(now) + (k === 'crit' ? '%' : ''), x + 216, ry, { color: HY.faint, align: 'right' });
     });
     // the word, and what they say
@@ -329,7 +334,7 @@ const LevelShow = {
       if (px < cx - 106 || px > cx + 106) continue;
       const lit = stopped && mid ? (Math.floor(App.wall * 10) % 2 ? '#ffffff' : '#ffe08c') : bright ? '#ffc062' : HY.dim;
       if (bright) uiBox(px - 13, y - 9, 26, 13, stopped && mid ? '#7a4a14' : '#3a2410');
-      uiText('+' + n * LV_RISE[k], px, y, { color: lit, align: 'center', edge: bright ? 'line' : undefined });
+      uiText('+' + lvBonusPts(k, n), px, y, { color: lit, align: 'center', edge: bright ? 'line' : undefined });
     }
     uiBox(cx - 1, y - 15, 3, 2, '#ffffff'); uiBox(cx, y - 13, 1, 2, '#ffffff'); uiBox(cx - 1, y + 5, 3, 2, '#ffffff');
     if (!stopped) uiText(STAT_NAME[k] + ': press as the bright number passes', cx, y + 20, { color: HY.dim, align: 'center' });

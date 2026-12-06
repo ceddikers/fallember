@@ -190,8 +190,15 @@ const View = {
   // Called every frame with the fight clock's exact time, after the engine has stepped.
   update(t) {
     const F = this.F;
-    for (const e of F.events) this.on(e);
+    for (const e of F.events) { this.on(e); this.fellBy(e); }
     F.events.length = 0;
+    // (v0.57.7) and anyone down whom no blow felled (a reflected blow, a move's cost...) falls a moment later, so every
+    // death plays (the stranger's yield and lamp-out keep their own timing)
+    for (const v of this.vis) {
+      if (!v || !v.u.down || v.fallT !== null || v.u.yielded || (v.art && v.art.ownFall)) { if (v && !v.u.down) v.downSeen = null; continue; }
+      if (v.downSeen == null) v.downSeen = t;
+      else if (t - v.downSeen > 0.6) { v.fallT = t; Sfx.play('down'); }
+    }
     const a = F.act;
     if (a) {
       // sounds and effects are set off a little ahead and scheduled for their exact moment
@@ -633,6 +640,15 @@ const View = {
     else if (e.type === 'stand') { this.num(e.unit, null, 0, 'SECOND WIND', 'heal', e.t + 0.15); Sfx.play('bellHit'); }      // (v0.27.0 boon)
     else if (e.type === 'heal') this.num(e.unit, null, 0, '+' + e.heal, 'heal', e.t + 0.18);      // (gear: Brace that mends)
     else if (e.type === 'over') Sfx.play(e.result === 'won' ? 'win' : 'lose', 0.5);
+  },
+
+  // (v0.57.7) The user: "if an enemy dies to burn or a special effect, they should still play their death effect". A
+  // tick (burn, poison, bleed, confusion), doom or a spent unit that fells it starts its fall just after its number.
+  fellBy(e) {
+    if (!['fxTick', 'fxEnd', 'bleed', 'spent'].includes(e.type) || !e.unit || !e.unit.down || e.unit.yielded) return;
+    const v = this.of(e.unit);
+    if (!v || v.fallT !== null) return;
+    v.fallT = e.t + 0.25; Sfx.play('down', 0.25);
   },
 
   // A hero's blow lands on an enemy.

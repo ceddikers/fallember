@@ -822,16 +822,22 @@ const Street = {
     return false;
   },
   // a click runs him there; a click on a building runs him to its door and in
+  // the building under a point on the screen, or null
+  placeAt(x, y) {
+    const S = STREET, wx = clamp(x + Math.round(this.cam), S.MINX, S.MAXX), dy = y - S.DY + streetG(wx);      // (the height clicked, as on the lowest terrace)
+    return dy < S.B + streetF(wx) + 4 ? STREET_PLACES.find(p => Math.abs(wx - p.x) < 36) || null : null;
+  },
   click(x, y, button) {
     if (button !== 0) return;
-    const S = STREET, D = STREET_DEPTH, wx = clamp(x + Math.round(this.cam), S.MINX, S.MAXX), dy = y - S.DY + streetG(wx);      // (the height clicked, as on the lowest terrace)
-    const P = dy < S.B + streetF(wx) + 4 ? STREET_PLACES.find(p => Math.abs(wx - p.x) < 36) : null, gx = P ? P.x : wx;
+    const S = STREET, D = STREET_DEPTH, wx = clamp(x + Math.round(this.cam), S.MINX, S.MAXX), dy = y - S.DY + streetG(wx);
+    const P = this.placeAt(x, y), gx = P ? P.x : wx;
     Walker.goal = { x: gx, d: clamp(P ? -99 : dy - S.Y, streetF(gx) + D.back, D.front), enter: P || null, t: 0 };
   },
 
   // over the street: the name of the place he stands at, the embers, the keys
   drawHud(t) {
-    const cam = Math.round(this.cam), P = this.near();
+    // (v0.57.6) the cursor over a building shows its name too, as standing at its door does
+    const cam = Math.round(this.cam), P = (App.mouse && this.placeAt(...App.mouse)) || this.near();
     const emb = Math.round(UIA.tween('town.embers', Bank.embers, 0.4, 0.05));
     uiEmber(AW - 22, 34, HY.hot[2]);
     uiText(String(emb), AW - 28, 41, { color: HY.gold, align: 'right', edge: 'line' });
@@ -842,7 +848,8 @@ const Street = {
       UI.g.save(); UI.g.globalAlpha = clamp(k * 1.2, 0, 1);
       uiCut(Math.round(x - w / 2), y, w, 18, { cut: 'right', lean: 6, fade: 6, embers: P.open ? 2 : 0, hot: P.open ? true : 'dull' });
       uiText(name, Math.round(x - 3), y + 12, { color: P.open ? '#ffd08a' : HY.dim, align: 'center', track: 1 });
-      if (P.open) uiKeys([['SPACE', 'enter']], Math.round(x), y + 32);
+      if (P.open && P === this.near()) uiKeys([['SPACE', 'enter']], Math.round(x), y + 32);
+      else if (P.open) uiText('click to go in', Math.round(x), y + 30, { color: HY.body, align: 'center', edge: 'line' });
       else uiText('dark: no keeper yet', Math.round(x), y + 30, { color: HY.dim, align: 'center', edge: 'line' });
       UI.g.restore();
     } else UIA.since('street.at', '');

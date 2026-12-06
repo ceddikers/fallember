@@ -1635,8 +1635,8 @@ const Options = {
     uiPanel(X - Math.round((1 - uiEase(open, 0.12)) * 40), Y, W, H, 'OPTIONS', { big: false });
     // the tabs: the chosen one lit, with an ember line under it that sweeps out as it is chosen (as the glossary's)
     for (const T of this.tabs()) {
-      const on = T.t === this.tab;
-      uiText(T.n, T.x, Y + this.TY, { color: on ? HY.gold : HY.dim, track: 1 });
+      const on = T.t === this.tab, over = !on && App.mouse && this.tabAt(...App.mouse) === T.t;          // (v0.57.6: a tab lights under the cursor)
+      uiText(T.n, T.x, Y + this.TY, { color: on ? HY.gold : over ? '#ffffff' : HY.dim, track: 1 });
       if (on) { const k = uiEase(pt, 0.14), lw = Math.max(1, Math.round((T.w + 6) * k)); uiBox(T.x - 3, Y + this.TY + 3, lw, 1, HY.hot[2]); uiBox(T.x - 3, Y + this.TY + 4, lw, 1, HY.coal[3]); }
     }
     uiBox(X + 26, Y + this.TY + 8, W - 50, 1, HY.coal[3]);
@@ -1754,6 +1754,8 @@ const Controls = {
       else { this.wait = true; Sfx.play('ui'); }
     }
   },
+  // (v0.57.6) the cursor lights a row here too (not while it waits for a key)
+  hover(x, y) { if (this.wait) return; const i = Math.floor((y - (this.Y + 36)) / this.RH); if (x >= this.X + 10 && x <= this.X + this.W - 10 && i >= 0 && i < this.rows().length && i !== this.row) { this.row = i; Sfx.play('uiMove'); } },
   click(x, y, button) {
     const i = Math.floor((y - (this.Y + 36)) / this.RH);
     if (button === 2) { if (this.wait) this.wait = false; else this.open = false; return; }
@@ -1821,10 +1823,14 @@ const Glossary = {
   tabs() { let x = this.X + 32; return GLOSS_TABS.map(t => { const w = uiTextW(t.toUpperCase(), { track: 1 }), r = { t, x, w }; x += w + 22; return r; }); },
   // the list's rows: a heading is 14 below the last row (10 if first), an entry 11
   layout() { let y = this.LY; return this.rows().map(e => { const r = { e, y }; y += e.id ? 11 : (y === this.LY ? 10 : 14); return r; }); },
+  tabAt(x, y) { return this.tabs().find(q => x >= q.x - 6 && x < q.x + q.w + 6 && y >= this.Y + this.TY - 10 && y < this.Y + this.TY + 4); },
+  entryAt(x, y) { return this.layout().find(q => q.e.id && x >= this.X + 26 && x < this.X + 180 && y >= this.Y + q.y - 8 && y < this.Y + q.y + 3); },
+  // (v0.57.6) the cursor shows the entry under it, as the arrows would
+  hover(x, y) { const r = this.entryAt(x, y); if (r && GLOSSARY.indexOf(r.e) !== this.sel) { this.sel = GLOSSARY.indexOf(r.e); Sfx.play('uiMove'); } },
   click(x, y) {
-    const T = this.tabs().find(q => x >= q.x - 6 && x < q.x + q.w + 6 && y >= this.Y + this.TY - 10 && y < this.Y + this.TY + 4);
+    const T = this.tabAt(x, y);
     if (T) { this.pick(T.t); return; }
-    const r = this.layout().find(q => q.e.id && x >= this.X + 26 && x < this.X + 180 && y >= this.Y + q.y - 8 && y < this.Y + q.y + 3);
+    const r = this.entryAt(x, y);
     if (r) { this.sel = GLOSSARY.indexOf(r.e); Sfx.play('uiMove'); }
     else if (x < this.X || x > this.X + this.W || y < this.Y || y > this.Y + this.H) this.close();
   },
@@ -1835,8 +1841,8 @@ const Glossary = {
     uiPanel(X - Math.round((1 - uiEase(open, 0.12)) * 40), Y, W, H, 'GLOSSARY', { big: false });
     // the tabs: the chosen one lit, with an ember line under it that sweeps out as it is chosen
     for (const T of this.tabs()) {
-      const on = T.t === tab;
-      uiText(T.t.toUpperCase(), T.x, Y + this.TY, { color: on ? HY.gold : HY.dim, track: 1 });
+      const on = T.t === tab, M = App.mouse && this.tabAt(...App.mouse), over = !on && M && M.t === T.t;          // (v0.57.6)
+      uiText(T.t.toUpperCase(), T.x, Y + this.TY, { color: on ? HY.gold : over ? '#ffffff' : HY.dim, track: 1 });
       if (on) { const k = uiEase(pt, 0.14), lw = Math.max(1, Math.round((T.w + 6) * k)); uiBox(T.x - 3, Y + this.TY + 3, lw, 1, HY.hot[2]); uiBox(T.x - 3, Y + this.TY + 4, lw, 1, HY.coal[3]); }
     }
     uiBox(X + 26, Y + this.TY + 8, W - 50, 1, HY.coal[3]);
@@ -1988,8 +1994,8 @@ function boot() {
     if (!(e.movementX || e.movementY)) return;
     const [x, y] = App.mouse;
     if (Confirm.open) { Confirm.hover(x, y); return; }
-    if (Options.open) { if (!Controls.open) Options.hover(x, y); return; }
-    if (Glossary.open) return;
+    if (Options.open) { if (Controls.open) Controls.hover(x, y); else Options.hover(x, y); return; }
+    if (Glossary.open) { Glossary.hover(x, y); return; }          // (v0.57.6: the user, "please make sure mouse over works for litrally anything")
     if (App.screen === 'town') Town.hover(x, y);
     else if (App.screen === 'run') RunUI.hover(x, y);
     else if (App.screen === 'fight' && LevelShow.on) LevelShow.hover(x, y);

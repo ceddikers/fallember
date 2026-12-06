@@ -40,6 +40,9 @@ CAST = [
     ("scholar", "keepers-talk-2", 6, 3, 0, "neutral lookup excited puzzled thinking worried", -1),
     ("charm", "keepers-talk-2", 6, 3, 6, "neutral holdup wink laugh haggle offended", -1),
     ("armourer", "keepers-talk-2", 6, 3, 12, "neutral unimpressed thinking thankful laughing haggle", -1),
+    # (v0.56.0) the user's sheets for the kind stranger and the rival (docs/look/portrait-prompts.md sections 10, 11)
+    ("stranger", "stranger-talk", 4, 3, 0, "neutral smile thankful concerned listening asking sad closed lantern firm cold hurt", 1),
+    ("rival", "rival-talk", 4, 3, 0, "neutral grin laughing posing shout impressed annoyed generous serious quiet surprised hurt", 1),
 ]
 
 

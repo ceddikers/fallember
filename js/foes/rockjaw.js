@@ -1,0 +1,694 @@
+'use strict';
+// Rockjaw (area 1 act 1): how it is drawn, how it moves, and its effects. docs/plan/16-monsters.md
+//
+// A lizard-mole: long and low, sprawled on short legs like a monitor lizard, with a mole's huge spade hands
+// (five long claws each) and a mole's soft back of dark velvet fur. Its head is the one hard thing on it: a
+// broad shovel of slate plates over the skull and down the snout, chisel-edged at the front for digging, with
+// a ragged collar of stone spikes behind. Tiny amber eyes under the plate; amber in the plate's seams (its
+// one accent), brighter when it means to do something. A long scaled tail that drags.
+// Its trick: it burrows. It digs in, a ridge of earth runs across the floor, the floor cracks under its target
+// and it bursts up under him jaws first. The head is the fight's one plate (KITS.rockjaw.plates): the mage's
+// Sunder breaks it and it stays broken.
+//
+// Its own skeleton, in real depth (f forward, s toward the viewer, u up; build units, drawn RJ_K times), so it
+// turns right round to go home:
+//  - a long low spine (tail, hips, shoulders, neck), pitched about a pivot (pv: the hips, or the shoulders when
+//    it bursts up out of the floor);
+//  - four sprawled legs, the feet planted and stepped by the distance walked; the front hands lift and swing
+//    for digging and flinging (nfx nfy ffx ffy);
+//  - the head on a short neck that draws back and thrusts out, its jaw hinged under the plate;
+//  - sink: how far it is under the floor. Whatever is under the floor is cut away pixel by pixel (from the
+//    depth of each pixel), and a mound of broken earth is drawn over the hole (mound).
+//
+// Pose channels:
+//   adv    0 at home, 1 at the place it strikes from      gait, run  set by the view (steps; 1 while it walks)
+//   bx     the body carried forward (+) or back           crouch  sunk on its legs (units)
+//   lean   degrees, nose down        rear  degrees, front up        pv  the pitch's pivot (f, units)
+//   sink   units under the floor     mound  0..1, the heap of earth over it
+//   neck   -1 drawn back .. 1 thrust out                  head  degrees, nose up     jaw  0..1 open
+//   nfx nfy ffx ffy   a front hand's swing (near, far): forward, and up (negative is up)
+//   tail   degrees, side to side      tailUp  the tail's tip raised (units)
+//   hot    0..1, amber in the plate's seams               yaw hyaw breath  as the Shellback's
+//   tilt   set by the view when hit  pl  set by state(): 1 while its head plate is whole
+//   pad    steps taken on the spot (cycles; with run), so it walks itself round when it turns
+
+const RJ = {
+  tilt: 0.5,
+  pal: {
+    fur: [['#050406', '#0b090d', '#131017', '#1d1822', '#28212e', '#372d3e', '#4a3e52'], 'body', 1],
+    scale: [['#060504', '#0d0b09', '#17130f', '#231d17', '#322921', '#46392d', '#5f4e3d'], 'body', 3],
+    plate: [['#07080a', '#111318', '#1e2128', '#2e323b', '#434852', '#5e6470', '#858c98', '#b8bec8'], 'iron', 2],
+    claw: [['#080706', '#16120f', '#2a231c', '#44392d', '#675846', '#9a8a70'], 'bone'],
+    tooth: [['#1a1612', '#3a332a', '#6a5f4e', '#a89a80', '#d8ccb0'], 'bone'],
+    mouth: [['#0a0304', '#1a0608', '#2e0c10', '#4a161a'], 'body'],
+    raw: [['#2a0e04', '#6a2608', '#b8500e', '#f08a22', '#ffc060'], 'body', 9],
+    dirt: [['#0d0a08', '#1a1510', '#2a2219', '#3b3024', '#4f4231', '#685842', '#857258'], 'body', 2],
+  },
+  light: { eye: '#ffe0a0', glow: '#ff9a2a' },
+};
+const RJ_K = 1.5;
+const RJ_FUR = ['#040305', '#0b090d', '#151119', '#201a26', '#2d2434', '#3e3247', '#55465e', '#6e5c78'].map(PK);
+const RJ_AMBER = ['#3a1604', '#8a3a0a', '#e07018', '#ffb040', '#ffe0a0'].map(PK);
+
+const RJ_BASE = { adv: 0, gait: 0, run: 0, bx: 0, crouch: 0, lean: 0, rear: 0, pv: -10, sink: 0, mound: 0, neck: 0, head: 0, jaw: 0.05,
+  nfx: 0, nfy: 0, ffx: 0, ffy: 0, tail: 0, tailUp: 0, hot: 0, yaw: 0, hyaw: 0, breath: 0, tilt: 0, pad: 0 };
+const rjP = o => Object.assign({}, RJ_BASE, o);
+
+// ---------------------------------------------------------------- its skeleton
+const RJ_STRIDE = 13;          // stage pixels to a step
+const RJ_LEGS = [
+  { front: false, s: -1, hip: [-10, -4.5, 7], foot: [-8.5, -10.5], o: 0.5 },
+  { front: true, s: -1, hip: [8, -4.5, 7], foot: [11, -9.5], o: 0 },
+  { front: false, s: 1, hip: [-10, 4.5, 7], foot: [-8.5, 10.5], o: 0 },
+  { front: true, s: 1, hip: [8, 4.5, 7], foot: [11, 9.5], o: 0.5 },
+];
+function rjStep(c) {
+  const fr = c - Math.floor(c);
+  if (fr < 0.34) { const k = fr / 0.34; return { k: -0.5 + smooth(k), lift: Math.sin(Math.PI * k) }; }
+  return { k: 0.5 - (fr - 0.34) / 0.66, lift: 0 };
+}
+
+function rjRig(p) {
+  const K = RJ_K, Y = (p.yaw || 0) * D2R, cy = Math.cos(Y), sy = Math.sin(Y);
+  const pit = ((p.rear || 0) - (p.lean || 0) - (p.tilt || 0)) * D2R, cp = Math.cos(pit), sp = Math.sin(pit);
+  const c = (p.gait || 0) * cy / 2 + (p.pad || 0), bob = (p.run || 0) > 0.3 ? Math.round(Math.abs(Math.sin(c * 2 * Math.PI)) * 0.8) : 0;
+  const bx = p.bx || 0, ck = p.crouch || 0, PF = p.pv === undefined ? -10 : p.pv, PU = 4, sink = p.sink || 0;
+  // a point of the body in its own frame, posed: pitched about the pivot, carried, sunk on its legs, sunk in the floor
+  const body = (f, s, u) => { const df = f - PF, du = u - PU; return [PF + df * cp - du * sp + bx, s, PU + df * sp + du * cp - ck + bob - sink]; };
+  const bdir = (f, s, u) => [f * cp - u * sp, s, f * sp + u * cp];
+  const rot = q => [q[0] * cy - q[1] * sy, q[0] * sy + q[1] * cy, q[2]];
+  const scr = q => ({ x: -q[0] * K, y: q[1] * K, u: q[2] * K });
+  // the head's frame, from the root of the neck: pitched (nose up +), turned (hyaw), drawn back or thrust out
+  const nk = p.neck || 0, NB = [12.5, 0, 8.5], thrust = nk < 0 ? nk * 4.5 : nk * 4;
+  const hp = -(p.head || 0) * D2R, hc = Math.cos(hp), hn = Math.sin(hp), hy = (p.hyaw || 0) * D2R, yc = Math.cos(hy), ys = Math.sin(hy);
+  const hrot = (f, s, u) => { const f1 = f * hc + u * hn, u1 = -f * hn + u * hc; return [f1 * yc - s * ys, f1 * ys + s * yc, u1]; };
+  const head = (f, s, u) => { const q = hrot(f + thrust, s, u); return body(NB[0] + q[0], NB[1] + q[1], NB[2] + q[2]); };
+  return { K, Y, cy, sy, c, body, bdir, rot, scr, hrot, head, bx, ck, pit, sink };
+}
+
+// Cut away whatever is under the floor: each pixel of the depth buffer knows its own height (from where it
+// is on screen and how near it is), so the cut follows the body's real shape, not a line across the sprite.
+function rjCut(cut) {
+  const S = GC.SC, T = GC.MO.T, B = S.b, SW = PR.SW, kk = 1 / T + T;
+  for (let y = Math.max(0, B[1]); y <= B[3]; y++) {
+    const ys = y + PR.oy + 0.5;
+    for (let x = Math.max(0, B[0]); x <= B[2]; x++) {
+      const i = y * SW + x;
+      if (!S.m[i]) continue;
+      if ((S.z[i] / 0.9 - ys / T) / kk < cut) { S.m[i] = 0; S.z[i] = -1e6; }
+    }
+  }
+}
+
+// ---------------------------------------------------------------- drawn
+function rjDraw(p, st, o = {}) {
+  const R = rjRig(p), { K, body, bdir, rot, scr, hrot } = R, M = GC.M;
+  const KC = scStart(st, RJ, [-110, -90, 110, 24], 0, 0);
+  const W = (f, s, u) => scr(rot(body(f, s, u))), Wg = q => scr(rot(q));
+  const D = (f, s, u) => M.norm(scr(rot(bdir(f, s, u)))), Dg = q => M.norm(scr(rot(q)));
+  const HW = (f, s, u) => scr(rot(R.head(f, s, u))), HD = (f, s, u) => { const q = hrot(f, s, u); return D(q[0], q[1], q[2]); };
+  const up = q => q.u > 0.6;          // (details are drawn only above the floor)
+  const hot = clamp(p.hot || 0, 0, 1.2), br = 1 + 0.035 * (p.breath || 0), whole = p.pl === undefined ? 1 : p.pl;
+  const under = (p.sink || 0) > 0.3, deep = (p.sink || 0) > 30;
+
+  if (!deep) {
+    // ---- the tail: thick at the root, dragging, swinging side to side, its tip raised when it dives
+    const ta = (p.tail || 0) * D2R, tu = p.tailUp || 0, TP = [];
+    for (let k = 0; k <= 5; k++) { const f = -13 - k * 5.2, sw = Math.sin(ta) * k * k * 0.5; TP.push(body(f, sw, Math.max(1.2, 6.5 - k * 1.25) + tu * (k / 5) * (k / 5))); }
+    // (dragging: the tail's points rest on the floor unless it is lifted)
+    for (let k = 0; k < 5; k++) M.mass(Wg(TP[k]), Wg(TP[k + 1]), (4.3 - k * 0.72) * K, (4.3 - (k + 1) * 0.72) * K, 'scale', 0.7);
+
+    // ---- the body: hips, belly, shoulders; furred along the back, scaled underneath
+    M.mass(W(-12, 0, 7), W(-2, 0, 8.4), 5.4 * K * br, 6.2 * K * br, 'fur', 0.5);
+    M.mass(W(-2, 0, 8.4), W(9, 0, 8.4), 6.2 * K * br, 5.8 * K * br, 'fur', 0.5);
+    M.mass(W(-10, 0, 4.4), W(8, 0, 4.8), 4.2 * K, 4.2 * K, 'scale', 0.6);
+    M.mass(W(9, 0, 8.4), W(12.5, 0, 8.6), 5.4 * K, 4.8 * K, 'fur', 0.5);
+
+    // ---- the legs: sprawled, elbows and knees out to the side. The front hands are a mole's: a broad
+    // paddle of a palm and five long claws. A hand swung (digging, flinging) goes with the body.
+    for (const L of RJ_LEGS) {
+      const stp = rjStep(R.c - L.o), run = clamp(p.run || 0, 0, 1), E = RJ_STRIDE / K * 2 * 0.62;
+      let foot = [L.foot[0] + stp.k * E * run + R.bx * 0.15, L.foot[1], 2.8 * stp.lift * run], sw = 0;
+      if (L.front) {
+        const ox = L.s > 0 ? (p.nfx || 0) : (p.ffx || 0), oy = L.s > 0 ? (p.nfy || 0) : (p.ffy || 0);
+        sw = clamp(Math.hypot(ox, oy) / 6, 0, 1);
+        if (sw > 0) { const at = body(13 + ox, L.s * 10, 1.5 - oy); foot = foot.map((v, j) => lerp(v, at[j], sw)); }
+      }
+      // (sunk, the feet sink with it)
+      foot[2] -= (p.sink || 0) * (1 - sw);
+      const hip = body(...L.hip), knee = [lerp(hip[0], foot[0], 0.45) + (L.front ? -1 : 1), L.s * 10.5, lerp(hip[2], foot[2], 0.4) + 2.4];
+      const an = [foot[0], foot[1], foot[2] + 1.4];
+      M.mass(Wg(hip), Wg(knee), (L.front ? 3.9 : 3.6) * K, 2.9 * K, 'scale', 0.6);
+      M.mass(Wg(knee), Wg(an), 2.8 * K, (L.front ? 2.5 : 2.1) * K, 'scale', 0.6);
+      if (L.front) {
+        // the palm, turned out and down like a spade; flung, it turns up and forward
+        const fw = [lerp(0.8, 0.75, sw), L.s * lerp(0.55, 0.2, sw), lerp(-0.25, 0.55, sw)], fl = Math.hypot(...fw), d = fw.map(v => v / fl);
+        const tip = [an[0] + d[0] * 3.4, an[1] + d[1] * 3.4, Math.max(0.6 - (p.sink || 0), an[2] + d[2] * 3.4 - 0.6)];
+        M.mass(Wg(an), Wg(tip), 2.7 * K, 2.4 * K, 'scale', 0.7);
+        for (let j = -2; j <= 2; j++) {
+          const side = [-d[1] * 0.9, d[0] * 0.9, 0], cd = Dg([d[0], d[1] + j * 0.12, d[2] - 0.3]);
+          const base = [tip[0] + side[0] * j * 0.7, tip[1] + side[1] * j * 0.7, tip[2] + (Math.abs(j) === 2 ? 0.4 : 0)];
+          M.horn(Wg(base), cd, Dg([0, 0, -1]), (Math.abs(j) === 2 ? 3.6 : 5.2) * K, 1.05 * K, 'claw', 3, 1.4);
+        }
+      } else {
+        for (let j = -1; j <= 1; j++) M.horn(Wg([an[0] + 1.6, an[1] + j * 1.1, Math.max(0.6, an[2] - 0.8)]), Dg([0.9, L.s * 0.3 + j * 0.3, -0.2]), Dg([0, 0, -1]), 2.6 * K, 0.85 * K, 'claw', 2, 1.3);
+      }
+    }
+
+    // ---- the head: a broad flat skull, a long snout, the lower jaw hinged under it
+    const jw = clamp(p.jaw || 0, 0, 1.2), ja = jw * 38 * D2R;
+    M.mass(W(11, 0, 8.6), HW(1, 0, 0), 5 * K, 4.4 * K, 'fur', 0.6);
+    M.mass(HW(0, 0, 0), HW(8, 0, -0.6), 4.6 * K, 3.6 * K, 'scale', 0.7);
+    M.mass(HW(8, 0, -0.6), HW(14, 0, -1.2), 3.6 * K, 2.5 * K, 'scale', 0.7);
+    const jp = k => [1.5 + 12.4 * k * Math.cos(ja), -2.4 - 12.4 * k * Math.sin(ja) - 0.6 * k];
+    if (jw > 0.15) M.mass(HW(2.5, 0, -2.2), HW(...[jp(0.75)[0], 0, jp(0.75)[1] + 1.4]), 2.8 * K, 1.8 * K, 'mouth', 0);
+    M.mass(HW(jp(0)[0], 0, jp(0)[1]), HW(jp(0.55)[0], 0, jp(0.55)[1]), 3.3 * K, 2.6 * K, 'scale', 0.7);
+    M.mass(HW(jp(0.55)[0], 0, jp(0.55)[1]), HW(jp(1)[0], 0, jp(1)[1]), 2.6 * K, 1.8 * K, 'scale', 0.7);
+    // teeth: a row along the upper snout pointing down, and along the jaw pointing up; long ones at the front
+    for (let k = 0; k < 6; k++) {
+      const f = 4.5 + k * 1.9, ln = (k > 3 ? 2.3 : 1.5) * K;
+      for (const s of [-1.6, 1.6]) {
+        M.horn(HW(f, s, -1.9 - k * 0.12), HD(0.1, 0, -1), HD(-0.3, 0, -1), ln, 0.6 * K, 'tooth', 2, 1.4);
+        if (jw > 0.15) { const q = jp(0.3 + k * 0.12); M.horn(HW(q[0], s * 0.9, q[1] + 1.2), HD(-Math.sin(ja) * 0.3, 0, 1), HD(0.2, 0, 1), ln * 0.85, 0.55 * K, 'tooth', 2, 1.4); }
+      }
+    }
+    // the plate: a shovel of slate over the skull and down the snout, wider than the head, chisel-edged at the
+    // front; side slabs over the cheeks; a ragged collar of stone spikes behind. Broken (Sunder), the front
+    // half is gone and what is left is split.
+    const pK = whole ? 1 : 0.86;
+    // (three slabs, each lapped over the one behind it, so a dark seam and a lit lip cross the plate)
+    M.mass(HW(-3, 0, 4.7), HW(2.2, 0, 4.5), 4.5 * K * pK, 4.2 * K * pK, 'plate', 1.1);
+    M.mass(HW(2.4, 0, 4.7), HW(7.4, 0, 3.7), 4.1 * K * pK, 3.4 * K * pK, 'plate', 1.2);
+    if (whole) M.mass(HW(7.8, 0, 3.6), HW(14.5, 0, 1.2), 3.4 * K, 2.3 * K, 'plate', 1.2);
+    else M.mass(HW(7.8, 0, 3.2), HW(9.6, 0, 2.6), 2.9 * K, 2.4 * K, 'plate', 1.0);
+    // (broken: the raw hide under where the front slab was, hot with the amber in it)
+    if (!whole) M.mass(HW(9.6, 0, 1.9), HW(13.6, 0, 0.4), 2.3 * K, 1.6 * K, 'raw', 0.4);
+    for (const s of [-1, 1]) {
+      M.mass(HW(-1, s * 3.6, 3.2), HW(7, s * 3.3, 1.6), 2.8 * K * pK, 2.1 * K * pK, 'plate', 1.1);
+      if (whole) M.mass(HW(7, s * 2.6, 1.8), HW(12.5, s * 1.8, 0.2), 2.1 * K, 1.5 * K, 'plate', 1.1);
+      // the brow over each eye, jutting
+      M.horn(HW(4.6, s * 3.6, 2.8), HD(0.6, s * 0.7, 0.1), HD(1, 0, -0.3), 2.4 * K, 1.3 * K, 'plate', 2, 1.3);
+    }
+    if (whole) M.horn(HW(13.8, 0, 1.6), HD(1, 0, -0.5), HD(0.2, 0, -1), 2.4 * K, 2 * K, 'plate', 2, 1.5);
+    // the collar: spikes of stone fanned back over the neck
+    for (let k = -2; k <= 2; k++) {
+      const s = k * 2.4, ln = (7.2 - Math.abs(k) * 1.3) * (whole ? 1 : 0.8) * K;
+      M.horn(HW(-2.8, s, 4.6 - Math.abs(k) * 0.7), HD(-0.75, k * 0.36, 0.62), HD(-1, 0, -0.2), ln, 1.8 * K, 'plate', 3, 1.4);
+    }
+  }
+
+  // ---- under the floor: cut away what is below it; then the heap of broken earth over the hole or the tunnel
+  if (under) rjCut(0.4);
+  const mo = clamp(p.mound || 0, 0, 1);
+  if (mo > 0.02) {
+    const cx = R.bx + (deep ? 4 : 13), L = 12 * mo;
+    for (let k = 0; k < 13; k++) {
+      const h = j => hash2(k, j, 71), f = cx + (h(1) - 0.5) * L * 2, s = (h(2) - 0.5) * 7, hh = (1.2 + 2.6 * h(3)) * mo * (1 - Math.abs(f - cx) / (L + 4) * 0.6);
+      M.ball(Wg([f, s, hh * 0.5]), (2 + 2.4 * h(4)) * mo * K, 'dirt', 0.5);
+    }
+    // broken slabs of the floor tipped up on its back
+    for (let k = 0; k < 4; k++) {
+      const h = j => hash2(k, j, 77), f = cx + (h(1) - 0.5) * L * 1.6, s = (h(2) - 0.5) * 10, a = (h(3) - 0.5) * 1.2, w = (2.2 + 1.6 * h(4)) * mo;
+      const c0 = [f, s, 0.3], up2 = [Math.sin(a) * 0.5, 0.25, 1].map(v => v * 3.2 * mo), sd = [Math.cos(a) * w, Math.sin(a) * w * 0.4, 0];
+      M.poly([[c0[0] - sd[0], c0[1] - sd[1], 0.3], [c0[0] + sd[0], c0[1] + sd[1], 0.3], [c0[0] + sd[0] + up2[0], c0[1] + sd[1] + up2[1], up2[2]], [c0[0] - sd[0] + up2[0], c0[1] - sd[1] + up2[1], up2[2]]].map(Wg), 'dirt', { b: 0.1, edge: 0.55 });
+    }
+  }
+  M.flush(1.05);
+
+  // ================================================================ details
+  if (!deep) {
+    const PR0 = KC.R.plate, FR = KC.R.fur;
+    // the fur of its back: dense short strokes laid back from the head toward the tail, lit along the ridge
+    prPart(); prNoRim();
+    for (let k = 0; k < 70; k++) {
+      const h = j => hash2(k, j, 211), f = 11 - h(1) * 23, th = (h(2) - 0.5) * 2.4, rr = (f > 4 ? 5.6 : f < -8 ? 5.2 : 6.1) * br;
+      const pt = W(f, Math.sin(th) * rr, 8.4 + Math.cos(th) * rr);
+      if (!up(pt)) continue;
+      const tone = clamp(0.25 + 0.5 * Math.cos(th + 0.5) + (h(3) - 0.5) * 0.3, 0, 1);
+      M.hair(pt, D(-1, Math.sin(th) * 0.35, Math.cos(th) * 0.45 + 0.1), (2 + h(4) * 2.6) * K, RJ_FUR, tone, 1, 0.08, 1.8);
+    }
+    // a few long guard hairs standing off the ridge (the broken outline)
+    for (let k = 0; k < 9; k++) {
+      const h = j => hash2(k, j, 223), f = 9 - h(1) * 20, pt = W(f, (h(2) - 0.5) * 3, 8.4 + 6);
+      if (up(pt)) M.hair(pt, D(-0.7, (h(3) - 0.5) * 0.6, 0.8), (3 + h(4) * 2.5) * K, RJ_FUR, 0.6 + h(5) * 0.3, 1, 0.12, 1.6);
+    }
+    prPart();
+    // the eyes: tiny and amber under the brow
+    for (const s of [-1, 1]) {
+      const e = HW(5.6, s * 3.5, 1.2);
+      if (!up(e) || M.face(HD(0.2, s, 0.1)) < -0.1 || !M.dot(e, KC.C.eyeP, 3)) continue;
+      M.dot(M.add(e, { x: -1, y: 0, u: 0 }), RJ_AMBER[3], 3);
+      M.glow(e, 3, 0.35 + 0.3 * hot, KC.C.glow);
+    }
+    // the plate's edges lit, its seams dark, and amber in them when it is hot; broken, a split down it
+    const lip = (a, b, c) => { if (up(a) && up(b)) M.line(a, b, c, 2, true); };
+    lip(HW(-2, -3, 6.2), HW(6, -2.6, 5.4), PR0[7]); lip(HW(6, -2.6, 5.4), HW(whole ? 14 : 9, -1.4, whole ? 3 : 4.4), PR0[6]);
+    for (let k = 0; k < 6; k++) { const f = 1 + hash2(k, 1, 231) * (whole ? 11 : 6), s = (hash2(k, 2, 231) - 0.5) * 5; lip(HW(f, s, 4.3 - f * 0.2), HW(f + 1 + hash2(k, 3, 231) * 2, s + 0.4, 4.1 - f * 0.2), PR0[hash2(k, 4, 231) < 0.5 ? 6 : 1]); }
+    // the slabs' front lips lit, the seams behind them dark (amber when it is hot)
+    const arc = (f, u0, r, c, off) => { let prev = null; for (let th = -70; th <= 70; th += 20) { const a = th * D2R, cur = HW(f + off, Math.sin(a) * r, u0 + Math.cos(a) * r * 0.55); if (prev) lip(prev, cur, c); prev = cur; } };
+    for (const [f, u0, r] of [[2.3, 4.9, 4.4], [7.6, 3.6, 3.6]]) {
+      if (f > 7 && !whole) continue;
+      arc(f, u0 + 0.3, r, PR0[6], 0.3);
+      arc(f, u0 - 0.2, r * 0.95, hot > 0.35 ? RJ_AMBER[hot > 0.8 ? 3 : 2] : PR0[0], -0.5);
+    }
+    if (!whole) {
+      // the split: a jagged crack from the broken front edge back over the skull, amber deep in it
+      let a = HW(9, 0.4, 3.2);
+      for (let k = 0; k < 6; k++) { const b = HW(9 - k * 1.8, (hash2(k, 5, 233) - 0.5) * 2.4, 3.6 + k * 0.3); lip(a, b, RJ_AMBER[k < 3 ? 3 : 2]); a = b; }
+      const g = HW(7, 0, 3.4); if (up(g)) M.glow(g, 7, 0.22 + 0.2 * hot, KC.C.glow);
+    }
+    if (hot > 0.5) { const g = HW(5, 0, 4.2); if (up(g)) M.glow(g, 6 + 3 * hot, 0.1 * hot, KC.C.glow); }
+    // folds in the soft skin of the neck
+    for (let k = 0; k < 3; k++) {
+      let prev = null;
+      for (let th = -20; th <= 100; th += 20) { const a = th * D2R, t = 0.3 + k * 0.22, c0 = M.mix(W(11, 0, 8.6), HW(1, 0, 0), t), cur = M.add(c0, D(0.1, Math.sin(a), Math.cos(a)), lerp(5, 4.4, t) * K + 0.3); if (prev && up(prev) && up(cur)) M.line(prev, cur, FR[th < 40 ? 1 : 0], 1.5, true); prev = cur; }
+    }
+  }
+  // (glows of what is under the floor are dropped)
+  if (under) st.glow = st.glow.filter(g => g.y < 2);
+  prPart();
+  sprKeep(st, true, o.tint, '#f0d8b0');
+}
+
+// ---------------------------------------------------------------- its poses
+const RJ_POSES = {
+  idle: rjP({ yaw: 12, head: -4, neck: 0.1 }),
+  home: rjP({ yaw: 12, head: -4, neck: 0.1 }),
+  // the scuttle in: low and fast, its tail swinging, then it brakes on its spade hands
+  scut1: rjP({ adv: 0.42, run: 1, bx: 1.5, crouch: 0.8, lean: 2, neck: 0.4, head: -6, tail: 14 }),
+  scut2: rjP({ adv: 0.88, run: 1, bx: 2, crouch: 0.8, lean: 2, neck: 0.4, head: -6, tail: -12 }),
+  arrive: rjP({ adv: 1, run: 0.4, bx: -1.5, crouch: 1.6, lean: -2, neck: 0, head: 4, tail: 8 }),
+  back1: rjP({ adv: 0.96, bx: -1, crouch: 1.2, lean: 0, neck: 0, head: 0, jaw: 0.1, tail: 6 }),
+  // (the head leads the turn, the body follows, and the feet walk it round: it comes round through facing us)
+  trnA: rjP({ adv: 0.93, yaw: 72, hyaw: 40, run: 0.8, pad: 0.5, crouch: 1.2, lean: 1, neck: 0.35, head: -3, tail: -22 }),
+  turn: rjP({ adv: 0.86, yaw: 180, hyaw: 4, run: 0.7, pad: 1, crouch: 1, lean: 2, neck: 0.25, tail: 16 }),
+  homeRun: rjP({ adv: 0.14, yaw: 180, run: 1, pad: 1, bx: 1.5, crouch: 0.8, lean: 2, neck: 0.4, head: -6, tail: -12 }),
+  hmA: rjP({ adv: 0.02, yaw: 110, hyaw: -40, run: 0.8, pad: 1.5, crouch: 1.1, lean: 1, neck: 0.35, head: -4, tail: 22 }),
+  homeT: rjP({ yaw: 12, pad: 2, head: -4, neck: 0.1 }),
+  // Head Butt: the head drawn back and up on the neck and the body set back (the shape that will hit), then the
+  // whole of it thrown forward and up behind the plate
+  btBack: rjP({ adv: 1, bx: -4, crouch: 1.6, lean: -3, neck: -0.6, head: 12, jaw: 0.25, hot: 0.4, tail: 14 }),
+  btBack2: rjP({ adv: 1, bx: -5.5, crouch: 2.2, lean: -4, neck: -0.85, head: 18, jaw: 0.35, hot: 0.6, tail: 20 }),
+  btGo: rjP({ adv: 1, bx: 2, crouch: 0.8, lean: 2, rear: 4, neck: 0.4, head: -8, jaw: 0, hot: 0.6, tail: 6 }),
+  butt: rjP({ adv: 1, bx: 7, crouch: 0.2, lean: 0, rear: 12, neck: 1, head: -20, jaw: 0, hot: 0.5, tail: -8 }),
+  buttF: rjP({ adv: 1, bx: 5, crouch: 1.4, lean: 1, rear: 5, neck: 0.6, head: -10, jaw: 0.1, hot: 0.4, tail: -12 }),
+  butt2: rjP({ adv: 1, bx: 6.5, crouch: 0.3, rear: 11, neck: 1, head: -18, jaw: 0, hot: 0.6, tail: 10 }),
+  btSnap: rjP({ adv: 1, bx: 1, crouch: 1.8, lean: -2, rear: 2, neck: -0.5, head: 10, jaw: 0.3, hot: 0.8, tail: 16 }),
+  butt3: rjP({ adv: 1, bx: 9, crouch: 0, rear: 15, neck: 1, head: -24, jaw: 0, hot: 0.9, tail: -14 }),
+  butt3F: rjP({ adv: 1, bx: 6.5, crouch: 1.8, lean: 2, rear: 4, neck: 0.7, head: -14, jaw: 0.15, hot: 0.5, tail: -18 }),
+  // Grit Spray: braced, a spade hand dragged back under its chest through the floor, then flung forward and up
+  // with the shoulders behind it (each fling a lunge of the whole front)
+  grPlant: rjP({ adv: 1, bx: -1, crouch: 1.6, lean: 3, neck: 0.2, head: -8, tail: 10 }),
+  grCockN: rjP({ adv: 1, bx: -2.5, crouch: 2.2, lean: 6, neck: 0.1, head: -14, nfx: -9, nfy: 0.5, ffx: 1, ffy: 0, hot: 0.3, tail: 14 }),
+  grFlingN: rjP({ adv: 1, bx: 3, crouch: 0.6, lean: -2, rear: 6, neck: 0.5, head: 4, jaw: 0.3, nfx: 8, nfy: -9, ffx: -2, ffy: 0, hot: 0.4, tail: -8 }),
+  grCockF: rjP({ adv: 1, bx: -2.5, crouch: 2.2, lean: 6, neck: 0.1, head: -14, ffx: -9, ffy: 0.5, nfx: 2, nfy: -2, hot: 0.3, tail: -14 }),
+  grFlingF: rjP({ adv: 1, bx: 3, crouch: 0.6, lean: -2, rear: 6, neck: 0.5, head: 4, jaw: 0.3, ffx: 8, ffy: -9, nfx: -2, nfy: 0, hot: 0.4, tail: 8 }),
+  grSettle: rjP({ adv: 1, bx: 0, crouch: 1.6, lean: 2, neck: 0.3, head: -4, nfx: 3, nfy: -1, tail: 4 }),
+  grDeep: rjP({ adv: 1, bx: -3.5, crouch: 2.8, lean: 9, neck: 0, head: -20, nfx: -9, nfy: 0.5, ffx: -7, ffy: 0.5, hot: 0.6, tail: 18 }),
+  grBoth: rjP({ adv: 1, bx: 4.5, crouch: 0.2, lean: -3, rear: 10, neck: 0.6, head: 10, jaw: 0.6, nfx: 9, nfy: -10, ffx: 8, ffy: -9, hot: 0.8, tail: -14 }),
+  grEnd: rjP({ adv: 1, bx: 2, crouch: 1.6, lean: 1, rear: 2, neck: 0.4, head: 0, jaw: 0.2, nfx: 4, nfy: -1, ffx: 3, ffy: 0, tail: -6 }),
+  // Burrow: nose down and side-on, the spade hands churning, sinking out of sight with the tail last
+  dg0: rjP({ lean: 10, neck: 0.3, head: -26, crouch: 1, nfx: -2, nfy: -3, ffx: 2, ffy: -1, tail: 8, hot: 0.2 }),
+  dgA: rjP({ sink: 4, lean: 22, neck: 0.3, head: -30, nfx: -6, nfy: 0, ffx: 4, ffy: -4, mound: 0.45, tail: 14, tailUp: 4, hot: 0.3 }),
+  dgB: rjP({ sink: 9, lean: 28, neck: 0.3, head: -30, nfx: 4, nfy: -4, ffx: -6, ffy: 0, mound: 0.7, tail: -10, tailUp: 7, hot: 0.3 }),
+  dgC: rjP({ sink: 14, lean: 32, neck: 0.3, head: -30, nfx: -6, nfy: 0, ffx: 4, ffy: -4, mound: 0.9, tail: 12, tailUp: 10, hot: 0.3 }),
+  dgD: rjP({ sink: 22, lean: 30, neck: 0.3, head: -30, mound: 1, tail: -8, tailUp: 13, hot: 0.3 }),
+  dgGone: rjP({ sink: 36, lean: 0, mound: 1 }),
+  tun1: rjP({ adv: 0.5, sink: 36, mound: 1 }),
+  tun2: rjP({ adv: 1, sink: 36, mound: 1 }),
+  lurk: rjP({ adv: 1, sink: 36, mound: 0.3 }),
+  lurk2: rjP({ adv: 1, sink: 36, mound: 0 }),
+  // the burst: up out of the floor steeply, pitched on its shoulders, jaws wide, the stone head driven up into him
+  // as the jaws snap shut
+  // (it breaks the floor with its jaws already gaping, teeth up, and they slam shut on him: a bite, not a butt)
+  bur0: rjP({ adv: 1, sink: 16, rear: 62, pv: 6, neck: 0.1, head: 6, jaw: 1.2, nfx: 3, nfy: -7, ffx: 2, ffy: -6, hot: 1, tail: 0 }),
+  burOpen: rjP({ adv: 1, sink: 10, rear: 56, pv: 6, neck: 0.6, head: -8, jaw: 1.2, nfx: 5, nfy: -8, ffx: 4, ffy: -7, hot: 1, mound: 0.3 }),
+  burst: rjP({ adv: 1, sink: 9, rear: 52, pv: 6, neck: 0.85, head: -4, jaw: 0.05, nfx: 6, nfy: -9, ffx: 5, ffy: -8, hot: 0.9, mound: 0.35 }),
+  burstF: rjP({ adv: 1, sink: 7, rear: 46, pv: 6, neck: 0.5, head: -8, jaw: 0.25, nfx: 7, nfy: -6, ffx: 6, ffy: -5, hot: 0.6, mound: 0.4 }),
+  hang: rjP({ adv: 1, sink: 7, rear: 48, pv: 6, neck: 0.6, head: -4, jaw: 0.2, nfx: 7, nfy: -5, ffx: 6, ffy: -4, hot: 0.5, mound: 0.45, hyaw: 14 }),
+  drop: rjP({ adv: 1, sink: 24, rear: 40, pv: 6, neck: 0.2, head: -10, jaw: 0.3, nfx: 4, nfy: -6, ffx: 3, ffy: -5, hot: 0.3, mound: 0.75 }),
+  drop2: rjP({ adv: 1, sink: 36, rear: 0, mound: 1 }),
+  tunHome: rjP({ adv: 0, sink: 36, mound: 1 }),
+  riseA: rjP({ adv: 0, sink: 14, lean: -14, neck: 0.4, head: 14, jaw: 0.4, mound: 0.8, yaw: 4 }),
+  riseB: rjP({ adv: 0, sink: 0, lean: 0, neck: 0.2, head: 2, mound: 0.3, yaw: 10, hyaw: -10 }),
+  // beaten: it slumps flat, head out along the floor, tail limp, the seams gone dark
+  // ---- (more moves, Rockjaw) Lunge Bite: gathered back on its haunches with the head drawn in and the plate
+  // lowered; one low dart across the floor, legs a blur, nose out; the jaws gape as it arrives and it throws the
+  // whole body in behind them; it clamps on, and wrenches: the tail swings one way, the head and shoulders the other
+  lnCoil: rjP({ bx: -4.5, crouch: 2.6, lean: -2, neck: -0.7, head: 10, jaw: 0.15, hot: 0.6, tail: 18, yaw: 6 }),
+  lnDash: rjP({ adv: 0.62, run: 1, bx: 2.5, crouch: 0.6, lean: 3, neck: 0.5, head: -8, jaw: 0.2, hot: 0.7, tail: -14 }),
+  lnReach: rjP({ adv: 1, run: 0.6, bx: 3.5, crouch: 0.8, lean: 1, rear: 3, neck: 0.55, head: 4, jaw: 0.7, hot: 0.8, tail: 10 }),
+  lnOpen: rjP({ adv: 1, bx: 3, crouch: 1.2, rear: 6, neck: 0.45, head: 14, jaw: 1.15, hot: 0.9, tail: 14 }),
+  lnBite: rjP({ adv: 1, bx: 7, crouch: 0.2, rear: 10, neck: 1, head: -6, jaw: 0, hot: 1, tail: -10 }),
+  lnHold: rjP({ adv: 1, bx: 6.5, crouch: 1, rear: 6, neck: 0.85, head: -4, jaw: 0.05, hot: 0.8, tail: -14, hyaw: -8 }),
+  lnTwist: rjP({ adv: 1, bx: 6, crouch: 1.4, rear: 5, lean: 1, neck: 0.8, head: -2, jaw: 0.05, hot: 0.9, tail: -26, hyaw: -24 }),
+  lnWrench: rjP({ adv: 1, bx: 3, crouch: 0.6, rear: 7, neck: 0.5, head: 8, jaw: 0.05, hot: 1, tail: 26, hyaw: 30 }),
+  lnWrenchF: rjP({ adv: 1, bx: 0.5, crouch: 1.8, rear: 2, neck: 0.15, head: 6, jaw: 0.4, hot: 0.5, tail: 14, hyaw: 12 }),
+
+  down: rjP({ yaw: 12, crouch: 4, lean: 4, neck: 0.8, head: -14, jaw: 0.5, tail: -16, hot: 0 }),
+};
+
+// the tip of its snout on the screen from its feet (for the checks)
+const rjTip = p => { const R = rjRig(p), q = R.scr(R.rot(R.head(14, 0, -1.5))); return { x: q.x, y: q.y * RJ.tilt - q.u }; };
+
+ART.rockjaw = {
+  rest: 'idle', facing: 'left', stepSfx: 'rjStep', stride: RJ_STRIDE, mass: 1.3, poses: RJ_POSES,
+  hitY: 14, hitX: 22, front: 30, wide: 56, face: { x: -34, y: -12 },
+  shoulder: p => ({ x: -14, y: -14 + Math.round(p.crouch || 0) }),
+  // struck: the head snatched up and back, the body knocked back on its haunches, the tail lashing;
+  // from above, flattened
+  hurt: h => (h.down ? { crouch: 4, lean: 4, neck: -0.4, hot: 0.2, tail: 20 } : { bx: -4, crouch: 1.8, lean: -6, rear: 3, neck: -0.6, head: 16, jaw: 0.7, hot: 0.4, tail: 24, hyaw: -10 }),
+  // Standing by: it breathes, its head sweeps low, snuffling; now and then one spade hand scrapes at the floor
+  // twice (it can't help digging), and every so often it shakes its head hard, the plate rattling.
+  // Aimed at, it lowers the plate at the one aiming.
+  idle(p, t, id, c) {
+    const q = Math.floor(t * 12) / 12 + id * 2.3, cyc = P => (q + 3) % P;
+    p.q = q; p.breath = Math.sin(q * 2.2);
+    p.hyaw += Math.sin(q * 0.6) * 10; p.head += Math.sin(q * 1.4) * 2 - 2; p.tail += Math.sin(q * 0.9) * 10;
+    const sn = bump(cyc(5.3), 1.6, 1.4); p.head -= sn * 14; p.neck += sn * 0.4; p.jaw += sn * 0.12 * Math.max(0, Math.sin(q * 24));
+    // the scrape: the near hand back and forward twice, quick
+    const sc = cyc(7.9); if (sc > 5 && sc < 5.9) { const k = (sc - 5) / 0.9, w = Math.sin(k * Math.PI * 2); p.nfx = -5 * Math.max(0, -w) + 3 * Math.max(0, w); p.nfy = -2 * Math.abs(w); p.lean += 3 * Math.sin(k * Math.PI); }
+    // the head shake: three quick swings, fading
+    const hs = cyc(11.3); if (hs > 8 && hs < 8.75) { const k = (hs - 8) / 0.75; p.hyaw = Math.sin(k * Math.PI * 6) * 26 * (1 - k); p.hot = Math.max(p.hot, 0.4 * (1 - k)); p.head += 6; }
+    if (c && c.aimed) { p.head = Math.min(p.head, -14); p.neck = Math.min(p.neck, -0.2); p.crouch += 0.8; p.hot = Math.max(p.hot, 0.4); p.hyaw = 0; }
+  },
+  // what of the fight shows on its body: whether its head plate is whole
+  state(v, p) {
+    const u = v.u; if (!u.platesMax) return;
+    if (RJ_FILM.plates !== null && !v.rjFilm) { v.rjFilm = 1; u.plates = Math.min(u.plates, RJ_FILM.plates); if (typeof fightPlates === 'function') fightPlates(u); }
+    p.pl = u.plates;
+  },
+  idleFx(v, t) {
+    // grit shaken off its plate when it shakes its head
+    const q = Math.floor(t * 12) / 12 + (v.u.id || 0) * 2.3, hs = (q + 3) % 11.3, n = Math.floor((q + 3) / 11.3);
+    if (hs > 8.1 && hs < 8.1 + 1 / 12 + 1e-6 && v.rjShake !== n) {
+      v.rjShake = n;
+      Fx.kind('rjRubble', { x: v.x - 30, y: v.y - 16, dir: 1, spread: 40, up: 40, n: 5, floorY: v.y + 2, t0: t, life: 0.9, seed: 5 + n, small: 1 });
+      Sfx.play('rjClack', 0);
+    }
+  },
+  hitFx(v, t, dir, k, c) {
+    Fx.kind('rjRubble', { x: c.x, y: c.y, dir, spread: 70, up: 70, n: Math.round(2 + 3 * k), floorY: v.y + 2, t0: t, life: 0.8, seed: Math.floor(t * 30), small: 1 });
+  },
+  onSunder(V, v, e) {
+    // the plate splits: slabs of it thrown off the head, amber light out of the crack
+    Fx.kind('rjRubble', { x: v.x - 30, y: v.y - 18, dir: 1, spread: 90, up: 110, n: 9, floorY: v.y + 2, t0: e.t + 0.02, life: 1.6, seed: 9 + (e.t * 10 | 0), amber: 1 });
+    V.lights.push({ x: v.x - 30, y: v.y - 18, r: 36, col: [255, 160, 60], a: 0.35, t0: e.t + 0.02, life: 0.3 });
+  },
+  draw: rjDraw,
+};
+// (filming pages only: ?plates=0 its head plate starts broken)
+const RJ_FILM = { plates: null };
+if (typeof location !== 'undefined' && /\/tools\//.test(location.pathname)) {
+  const q = new URLSearchParams(location.search);
+  if (q.has('plates')) RJ_FILM.plates = +q.get('plates');
+}
+
+// ---------------------------------------------------------------- its effects
+// Whole pixels, see-through only in quarter steps, hashed, never random.
+const RJ_STONE = ['#0b0907', '#231c16', '#3a3027', '#4f4334', '#6e5f4b', '#968468'];
+const RJ_SLATE = ['#07080a', '#1b1e24', '#3d424c', '#575d68', '#7c8390', '#aab0ba'];
+const rjQ = (q, a) => { q.globalAlpha = Math.round(clamp(a, 0, 1) * 4) / 4; };
+// a chunk of stone: an irregular lump (never a square), dark edged, lit along its top, turned by `turn` (0..3)
+function rjChunk(q, x, y, w, h, T, lit, turn, seed = 0) {
+  const r = Math.max(w, h) / 2 + 0.6, cx = x + w / 2, cy = y + h / 2, a = turn * 0.8;
+  const ca = Math.cos(a), sa = Math.sin(a), rx = w / 2 + 0.6, ry = h / 2 + 0.6;
+  for (let yy = Math.floor(cy - r - 1); yy <= Math.ceil(cy + r); yy++) for (let xx = Math.floor(cx - r - 1); xx <= Math.ceil(cx + r); xx++) {
+    const dx = xx + 0.5 - cx, dy = yy + 0.5 - cy, u = (dx * ca + dy * sa) / rx, v = (-dx * sa + dy * ca) / ry;
+    const d = Math.hypot(u, v) - 0.3 * hash2(Math.round(Math.atan2(v, u) * 2), seed, 13);
+    if (d > 1) continue;
+    q.fillStyle = d > 0.72 ? T[0] : dy < -h * 0.2 ? (lit || T[4]) : dx > w * 0.15 ? T[2] : T[3];
+    q.fillRect(xx, yy, 1, 1);
+  }
+}
+// rubble: chunks of earth and floor thrown up from (x, y), turning, falling, lying a moment where they land
+// (each at its own depth, so they never line up). small: grit off its body; amber: plate slabs, lit amber.
+FX_KINDS.rjRubble = (q, e, u, dt) => {
+  for (let i = 0; i < e.n; i++) {
+    const h = j => hash2(i, j, e.seed), vx = (e.dir || 1) * (h(1) - 0.3) * e.spread * 1.6, vy = -(e.up * (0.45 + 0.75 * h(2))), g = 420;
+    const fy = e.floorY + Math.round((h(5) - 0.35) * 12), sz = e.small ? 1 + Math.floor(h(4) * 2) : 3 + Math.floor(h(4) * 3);
+    const Tl = (-vy + Math.sqrt(vy * vy + 2 * g * Math.max(1, fy - e.y))) / g, T = Math.min(dt, Tl), landed = dt > Tl;
+    if (landed && dt - Tl > (e.small ? 0.15 : 0.3)) continue;
+    const x = Math.round(e.x + (h(3) - 0.5) * 10 + vx * T), y = Math.round(e.y + vy * T + 0.5 * g * T * T) - (landed ? sz : 0), turn = landed ? 0 : Math.floor(dt * 12 + i) % 4;
+    rjQ(q, landed && dt - Tl > (e.small ? 0.08 : 0.16) ? 0.5 : 1);
+    rjChunk(q, x, y, sz + 1, sz, e.amber ? RJ_SLATE : RJ_STONE, e.amber && i % 2 ? '#ffb040' : null, turn, i + e.seed);
+  }
+  rjQ(q, 1);
+};
+// the floor cracking under him: a star of cracks spreading out from one point over `grow` seconds, forking as
+// they go, flattened onto the floor; just before it breaks, amber light seeps up them. After the burst the
+// middle is a broken hole, its edge lifted, fading away.
+FX_KINDS.rjCrack = (q, e, u, dt) => {
+  const grow = e.grow, k = clamp(dt / grow, 0, 1), broke = dt > grow, fade = broke ? clamp((dt - grow - (e.life - grow) * 0.55) / ((e.life - grow) * 0.45), 0, 1) : 0;
+  const heat = broke ? Math.max(0, 1 - (dt - grow) / 0.3) : smooth((dt - grow * 0.6) / (grow * 0.4));
+  rjQ(q, 1 - fade);
+  const px = (x, y, c) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); };
+  const line = (x0, y0, x1, y1, t) => {
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+    for (let j = 0; j <= n; j++) {
+      const x = lerp(x0, x1, j / n), y = lerp(y0, y1, j / n);
+      const core = heat > 0.25 && t < 0.6 ? (heat > 0.7 && t < 0.3 ? '#ffd27a' : '#e07018') : '#140e0a';
+      px(x, y - 1, '#d8c8a8'); px(x, y, core);
+      if (t < 0.5) { px(x + 1, y, core); px(x, y + 1, '#0a0705'); }
+    }
+  };
+  for (let b = 0; b < e.n; b++) {
+    const h = j => hash2(b, j, e.seed), a0 = (b / e.n) * Math.PI * 2 + (h(1) - 0.5) * 0.7, len = e.r * (0.65 + 0.5 * h(2)), seg = 5;
+    let x = e.x, y = e.y, a = a0;
+    const reach = len * smooth(k * (1.1 - 0.2 * h(3)));
+    for (let s = 0; s < seg; s++) {
+      const L = len / seg, t = s / seg;
+      if (t * len > reach) break;
+      a += (hash2(b, s, e.seed + 3) - 0.5) * 0.9;
+      const l = Math.min(L, reach - t * len), nx = x + Math.cos(a) * l, ny = y + Math.sin(a) * l * e.ry;
+      line(x, y, nx, ny, t);
+      // a fork off it, now and then
+      if (s > 0 && hash2(b, s, e.seed + 5) < 0.45 && l > L * 0.6) {
+        const fa = a + (hash2(b, s, e.seed + 6) < 0.5 ? -1 : 1) * (0.6 + 0.5 * hash2(b, s, e.seed + 7)), fl = L * (0.4 + 0.5 * hash2(b, s, e.seed + 8)) * clamp((reach - t * len - L) / L + 1, 0, 1);
+        line(nx, ny, nx + Math.cos(fa) * fl, ny + Math.sin(fa) * fl * e.ry, t + 0.3);
+      }
+      x = nx; y = ny;
+    }
+  }
+  if (broke) {
+    // the hole: dark, with its broken rim lifted and lit on the far side
+    const r = e.hole;
+    for (let yy = -Math.ceil(r * e.ry) - 1; yy <= Math.ceil(r * e.ry) + 1; yy++) for (let xx = -r - 1; xx <= r + 1; xx++) {
+      const d = Math.hypot(xx / r, yy / (r * e.ry)), jag = 0.82 + 0.25 * hash2(Math.round(Math.atan2(yy, xx) * 5), 1, e.seed);
+      if (d > jag + 0.12) continue;
+      px(e.x + xx, e.y + yy, d > jag ? (yy < 0 ? '#86745c' : '#2a231c') : d > jag - 0.2 ? '#1a1410' : '#070504');
+    }
+  }
+  rjQ(q, 1);
+};
+// grit flung at him from a spade hand: a fan of pebbles thrown along the ground and up into his face, with a
+// plume of dust that follows them and hangs
+FX_KINDS.rjSpray = (q, e, u, dt) => {
+  const D = ['#d8cfc4', '#a89e8c', '#6f6458'];
+  // the plume: puffs along the throw, swelling and thinning
+  for (let i = 0; i < 6; i++) {
+    const h = j => hash2(i, j, e.seed), late = i * 0.025, a = dt - late;
+    if (a < 0) continue;
+    const kk = clamp(a / (e.life - late), 0, 1), r = (2.4 + 2.6 * h(1)) * (0.5 + kk), along = Math.min(1, a / e.fly) * (0.35 + 0.65 * (i / 5));
+    const cx = lerp(e.x, e.tx, along) + (h(2) - 0.5) * 6, cy = lerp(e.y, e.ty, along) - 2 - a * 8 + (h(3) - 0.5) * 6;
+    for (let yy = -Math.ceil(r); yy <= Math.ceil(r); yy++) for (let xx = -Math.ceil(r); xx <= Math.ceil(r); xx++) {
+      const d = Math.hypot(xx, yy * 1.2) / r, hx = Math.round(cx + xx), hy = Math.round(cy + yy);
+      if (d > 1 || hash2(hx, hy, e.seed + i) < kk * 1.1 - 0.05 + d * 0.3) continue;
+      rjQ(q, 0.75); q.fillStyle = D[yy < -r * 0.3 ? 0 : d > 0.7 ? 2 : 1]; q.fillRect(hx, hy, 1, 1);
+    }
+  }
+  // the pebbles: out along the throw, a little arc, then falling past him
+  rjQ(q, 1);
+  for (let i = 0; i < e.n; i++) {
+    const h = j => hash2(i, j, e.seed + 1), late = h(1) * 0.05, a = dt - late;
+    if (a < 0 || a > e.fly * 1.6) continue;
+    const k = a / e.fly, spread = (h(2) - 0.5) * 18, x = lerp(e.x, e.tx + (h(3) - 0.3) * 10 * (e.dir || 1), k), y = lerp(e.y, e.ty + spread, k) - Math.sin(Math.min(1, k) * Math.PI) * 6 + (k > 1 ? (k - 1) * (k - 1) * 90 : 0);
+    rjChunk(q, Math.round(x), Math.round(y), 1 + (i % 3 === 0 ? 1 : 0), 1, RJ_STONE, null, i % 4, i);
+  }
+};
+
+// set off by the view as its moves play
+ART.rockjaw.actFx = function (V, a, t, due, dir) {
+  const av = V.of(a.actor), tv = V.of(a.target), id = a.id;
+  if (id === 'rjButt') a.blows.forEach((b, i) => {
+    if (due('bt' + i, b.L)) {
+      Sfx.play(i === 2 ? 'rjCrunch' : 'rjKnock', b.L - t);
+      Fx.kind('rjRubble', { x: tv.x - dir * 6, y: tv.y - 18, dir: -dir, spread: 50, up: 60, n: i === 2 ? 5 : 3, floorY: tv.y + 2, t0: b.L, life: 0.8, seed: 11 + i, small: 1 });
+      Fx.dust({ x: av.x - dir * 14, y: av.y, dir: -dir, n: i === 2 ? 5 : 3, t0: b.L });
+      if (i === 2) { V.shake = { t0: b.L, amp: 2.5 }; V.lights.push({ x: tv.x, y: tv.y - 18, r: 30, col: [255, 170, 80], a: 0.2, t0: b.L, life: 0.12 }); }
+    }
+  });
+  if (id === 'rjGrit') a.blows.forEach((b, i) => {
+    // each throw: grit kicked up where the hand rips through the floor, then the spray into his face
+    const T0 = b.L - 0.07;
+    if (due('gs' + i, T0)) {
+      Sfx.play('rjScoop', T0 - t);
+      const near = i % 2 === 0 || i === 4, hx = av.x + dir * (16 + (near ? 2 : 0)), hy = av.y - (near ? 2 : 4);
+      Fx.kind('rjSpray', { x: hx, y: hy, tx: tv.x - dir * 2, ty: tv.y - 24, dir, n: i === 4 ? 14 : 9, fly: 0.08, t0: T0, life: 0.55, seed: 21 + i });
+      Fx.dust({ x: hx, y: av.y, dir: -dir, n: 3, t0: T0 });
+    }
+    if (due('gh' + i, b.L)) { Sfx.play('rjPelt', b.L - t); if (i === 4) Fx.dust({ x: tv.x, y: tv.y - 20, dir, n: 6, t0: b.L }); }
+  });
+  // (more moves, Rockjaw) Lunge Bite: dust thrown back as it pushes off and as it brakes; the plate's seams flare
+  // amber as the jaws gape; the bite cracks shut; the wrench throws grit off him
+  if (id === 'rjLunge') {
+    const T0 = a.t0, live = i => !(a.done && i >= a.bi);
+    if (due('push', T0 + 0.16)) { Sfx.play('rjScrabble', T0 + 0.16 - t); Fx.dust({ x: av.x + dir * 4, y: av.y, dir: -dir, n: 5, t0: T0 + 0.16 }); }
+    if (due('brake', T0 + 0.6)) Fx.dust({ x: av.x - dir * 10, y: av.y, dir, n: 4, t0: T0 + 0.6 });
+    a.blows.forEach((b, i) => {
+      if (!live(i)) return;
+      if (i === 0 && due('gape', b.L - 0.16)) V.lights.push({ x: av.x + dir * 30, y: av.y - 14, r: 22, col: [255, 160, 60], a: 0.22, t0: b.L - 0.16, life: 0.2 });
+      if (due('ln' + i, b.L)) {
+        Sfx.play(i === 0 ? 'rjSnap' : 'rjCrunch', b.L - t);
+        Fx.kind('rjRubble', { x: tv.x - dir * 4, y: tv.y - 20, dir: i === 0 ? -dir : dir, spread: 50, up: 60, n: i === 0 ? 3 : 5, floorY: tv.y + 2, t0: b.L, life: 0.8, seed: 101 + i, small: 1 });
+        if (i === 1) { V.shake = { t0: b.L, amp: 2 }; Fx.dust({ x: av.x - dir * 10, y: av.y, dir: -dir, n: 4, t0: b.L }); }
+      }
+    });
+  }
+  if (id === 'rjBurrow') {
+    const b = a.blows[0], T0 = a.t0;
+    // digging in: the floor ripped up and thrown back over its shoulders, a beat to each churn of the hands
+    for (let k = 0; k < 5; k++) {
+      const T = T0 + 0.34 + k * 0.16;
+      if (due('dg' + k, T)) {
+        Sfx.play('rjDig', T - t);
+        Fx.kind('rjRubble', { x: av.x + dir * 14, y: av.y - 2, dir: -dir, spread: 60, up: 110, n: 6, floorY: av.y + 2, t0: T, life: 1.0, seed: 31 + k });
+        Fx.dust({ x: av.x + dir * 10, y: av.y, dir: -dir, n: 4, t0: T });
+      }
+    }
+    if (due('gone', T0 + 1.04)) { Sfx.play('rjRumble', T0 + 1.04 - t); V.shake = { t0: T0 + 1.04, amp: 1.5 }; }
+    // the ridge of earth running under the floor: dust thrown off it, and its rumble
+    for (let k = 0; k < 8; k++) {
+      const T = T0 + 1.1 + k * 0.1;
+      if (due('tn' + k, T)) { Fx.dust({ x: av.x - dir * 6, y: av.y, dir: -dir, n: 3, t0: T }); if (k % 2 === 0) Sfx.play('rjDig', T - t); }
+    }
+    // the warning: the floor under him cracks, slowly and then all at once; a rumble; amber at the end
+    const Tc = b.L - 0.72;
+    if (due('crack', Tc)) {
+      Fx.kind('rjCrack', { x: tv.x - dir * 32, y: tv.y + 1, n: 8, r: 38, ry: 0.36, hole: 12, grow: 0.72, t0: Tc, life: 2.2, seed: 61, floor: true });
+      Sfx.play('rjCrackle', Tc - t); Sfx.play('rjRumble', Tc - t);
+      V.shake = { t0: Tc, amp: 1 };
+    }
+    if (due('crack2', b.L - 0.3)) { Sfx.play('rjCrackle', b.L - 0.3 - t); V.lights.push({ x: tv.x - dir * 32, y: tv.y, r: 34, col: [255, 140, 40], a: 0.3, t0: b.L - 0.3, life: 0.34, grow: true }); }
+    // it breaks through: slabs of floor thrown up round it, a crash, a jolt
+    if (due('burst', b.L - 0.1)) {
+      Sfx.play('rjBurst', b.L - 0.1 - t); V.shake = { t0: b.L - 0.1, amp: 5 };
+      Fx.kind('rjRubble', { x: av.x + dir * 10, y: av.y, dir: 1, spread: 70, up: 120, n: 6, floorY: tv.y + 2, t0: b.L - 0.1, life: 1.2, seed: 71 });
+      Fx.dust({ x: av.x + dir * 22, y: av.y, dir: 1, n: 6, t0: b.L - 0.08 }); Fx.dust({ x: av.x, y: av.y, dir: -1, n: 6, t0: b.L - 0.08 });
+      V.lights.push({ x: av.x + dir * 10, y: av.y - 8, r: 44, col: [255, 170, 80], a: 0.3, t0: b.L - 0.1, life: 0.2 });
+    }
+    if (due('bite', b.L)) Sfx.play('rjCrunch', b.L - t);
+    // it drops back down its hole: the edge caves in after it
+    if (due('drop', b.L + 0.6)) { Sfx.play('rjThud', b.L + 0.6 - t); Sfx.play('rjDig', b.L + 0.64 - t); V.shake = { t0: b.L + 0.6, amp: 2 }; Fx.dust({ x: av.x + dir * 20, y: av.y, dir: 1, n: 5, t0: b.L + 0.6 }); Fx.dust({ x: av.x + dir * 8, y: av.y, dir: -1, n: 4, t0: b.L + 0.62 }); }
+    for (let k = 0; k < 5; k++) { const T = b.L + 0.86 + k * 0.1; if (due('th' + k, T)) { Fx.dust({ x: av.x + dir * 4, y: av.y, dir: dir, n: 2, t0: T }); if (k % 2 === 0) Sfx.play('rjDig', T - t); } }
+    // and comes up at home, shaking the earth off
+    if (due('up', b.L + 1.4)) {
+      Sfx.play('rjBurst', b.L + 1.4 - t);
+      Fx.kind('rjRubble', { x: av.x + dir * 8, y: av.y - 2, dir: 1, spread: 60, up: 110, n: 6, floorY: av.y + 2, t0: b.L + 1.4, life: 1.0, seed: 91 });
+      Fx.dust({ x: av.x, y: av.y, dir: -dir, n: 5, t0: b.L + 1.4 });
+    }
+  }
+};
+
+// ---------------------------------------------------------------- its voice
+if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
+  // its feet: a soft scuff with a claw click
+  rjStep(S, t) {
+    S.burst(t, { dur: 0.04, f: 700, f1: 200, type: 'lowpass', gain: 0.08, air: 0.1 });
+    S.thump(t, { f0: 140, f1: 70, dur: 0.05, gain: 0.1 });
+    S.burst(t + 0.006, { dur: 0.015, f: 2600, q: 5, gain: 0.05, air: 0 });
+  },
+  // a low throaty growl
+  rjGrowl(S, t) {
+    S.tone(t, 0.34, { type: 'sawtooth', f0: 70, f1: 58, gain: 0.065, attack: 0.05 });
+    S.noise(t, 0.34, { filter: 'bandpass', f0: 500, f1: 380, q: 2, gain: 0.05, attack: 0.05 });
+    S.scrape(t, { dur: 0.34, f0: 420, f1: 320, q: 4, gain: 0.05, flutter: 26, peak: 0.35 });
+  },
+  // a snort through the nose as it braces to throw
+  rjHuff(S, t) {
+    S.burst(t, { dur: 0.02, f: 1400, q: 1.4, gain: 0.07 });
+    S.noise(t, 0.16, { filter: 'bandpass', f0: 1400, f1: 900, q: 1.4, gain: 0.07, attack: 0.01 });
+  },
+  // the stone head against him: a hard knock
+  rjKnock(S, t) {
+    S.burst(t, { dur: 0.02, f: 3500, type: 'highpass', gain: 0.16 });
+    S.burst(t, { dur: 0.04, f: 1700, q: 3, gain: 0.14 });
+    S.thump(t, { f0: 220, f1: 85, dur: 0.11, gain: 0.26 });
+    S.debris(t + 0.015, 2, 0.06, 1500, 2800, 0.025);
+  },
+  // the heavy butt, or the jaws: a crunch of stone and teeth
+  rjCrunch(S, t) {
+    S.burst(t, { dur: 0.02, f: 3200, type: 'highpass', gain: 0.16 });
+    S.burst(t, { dur: 0.1, f: 1800, f1: 400, type: 'lowpass', gain: 0.22 });
+    S.thump(t, { f0: 160, f1: 50, dur: 0.16, gain: 0.3 });
+    S.scrape(t + 0.01, { dur: 0.08, f0: 1600, f1: 900, q: 2, gain: 0.06, flutter: 80, peak: 0.1 });
+    S.debris(t + 0.02, 3, 0.1, 1200, 2800, 0.03);
+  },
+  // its plate rattling when it shakes
+  rjClack(S, t) { for (let i = 0; i < 3; i++) { S.burst(t + i * 0.05, { dur: 0.03, f: 1300 + i * 200, q: 5, gain: 0.09 }); S.thump(t + i * 0.05, { f0: 300 + i * 30, f1: 160, dur: 0.03, gain: 0.04 }); } },
+  // a spade hand ripping through the floor
+  rjScoop(S, t) {
+    S.burst(t, { dur: 0.02, f: 1500, q: 1.5, gain: 0.08 });
+    S.scrape(t, { dur: 0.1, f0: 900, f1: 2400, q: 1.6, gain: 0.1, flutter: 60, peak: 0.2 });
+    S.debris(t + 0.03, 3, 0.1, 1500, 3200, 0.03);
+  },
+  // grit pattering on him
+  rjPelt(S, t) { S.debris(t, 5, 0.08, 2800, 4400, 0.08); },
+  // digging: a crunching scrape of earth
+  rjDig(S, t) {
+    S.burst(t, { dur: 0.04, f: 700, f1: 300, type: 'lowpass', gain: 0.12 });
+    S.scrape(t, { dur: 0.12, f0: 700, f1: 400, q: 1.4, gain: 0.08, flutter: 50, peak: 0.15 });
+    S.debris(t + 0.03, 2, 0.06, 2000, 3200, 0.03);
+  },
+  // under the floor: a deep rumble
+  rjRumble(S, t) {
+    S.noise(t, 0.7, { filter: 'lowpass', f0: 160, f1: 260, gain: 0.18, attack: 0.2 });
+    S.tone(t, 0.7, { type: 'sawtooth', f0: 38, f1: 46, gain: 0.05, attack: 0.25 });
+    S.scrape(t, { dur: 0.7, f0: 200, f1: 320, q: 2, gain: 0.08, flutter: 16, peak: 0.6 });
+  },
+  // the floor cracking: dry snaps, faster and faster
+  rjCrackle(S, t) {
+    for (let i = 0; i < 6; i++) { const k = 1 - Math.pow(1 - i / 6, 1.6); S.burst(t + k * 0.6, { dur: 0.02, f: 2200 + i * 200, q: 1.5, gain: 0.08 + i * 0.014 }); }
+    S.scrape(t, { dur: 0.65, f0: 400, f1: 700, q: 2, gain: 0.04, flutter: 20, peak: 0.9 });
+  },
+  // bursting up through it: a crash of stone
+  rjBurst(S, t) {
+    S.burst(t, { dur: 0.03, f: 3500, type: 'highpass', gain: 0.24 });
+    S.thump(t, { f0: 110, f1: 36, dur: 0.32, gain: 0.34 });
+    S.burst(t, { dur: 0.32, f: 2400, f1: 300, type: 'lowpass', gain: 0.32 });
+    S.debris(t + 0.04, 7, 0.3, 1000, 2800, 0.055);
+  },
+  // (more moves, Rockjaw) its claws scrabbling on stone as it darts: a fast patter
+  rjScrabble(S, t) {
+    for (let i = 0; i < 7; i++) S.burst(t + i * 0.04, { dur: 0.018, f: 2200 + (i % 3) * 400, q: 4, gain: 0.07, air: 0.1 });
+    S.scrape(t, { dur: 0.3, f0: 900, f1: 600, q: 2, gain: 0.04, flutter: 25, peak: 0.3 });
+  },
+  // (more moves, Rockjaw) a dry hiss through the jaws as it comes
+  rjHiss(S, t) {
+    S.noise(t, 0.26, { filter: 'bandpass', f0: 2600, f1: 3400, q: 1.8, gain: 0.06, attack: 0.03 });
+    S.scrape(t, { dur: 0.26, f0: 3000, f1: 3800, q: 2, gain: 0.035, flutter: 85, peak: 0.25 });
+    S.tone(t, 0.2, { type: 'sawtooth', f0: 90, f1: 120, gain: 0.03, attack: 0.02 });
+  },
+  // (more moves, Rockjaw) the jaws slamming shut: a sharp stone clack with a wet thud
+  rjSnap(S, t) {
+    S.burst(t, { dur: 0.02, f: 2800, type: 'highpass', gain: 0.26 });
+    S.burst(t, { dur: 0.03, f: 1400, q: 3, gain: 0.1 });
+    S.tone(t, 0.05, { type: 'square', f0: 520, f1: 240, gain: 0.05, attack: 0.002 });
+    S.thump(t, { f0: 170, f1: 68, dur: 0.11, gain: 0.26 });
+  },
+  // flopping onto its belly
+  rjThud(S, t) {
+    S.burst(t, { dur: 0.1, f: 900, f1: 200, type: 'lowpass', gain: 0.2 });
+    S.thump(t, { f0: 120, f1: 45, dur: 0.16, gain: 0.3 });
+    S.debris(t + 0.02, 2, 0.06, 1200, 2400, 0.02);
+  },
+});
+
+// its numbers: stone grey, edged in its amber, blocky and a little forward-leaning, like it digs
+if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.rockjaw = {
+  slant: 0.08, bold: true, line: '#120a04', drop: '#4a2408',
+  fill: ['#f4f0ea', '#cfc6b8', '#a0927e', '#e07018', '#3a1604'],
+};
+
+// (smoothing pass, 2026-12-06) keys run on, holds settle, the tail drags
+smoothArt(ART.rockjaw, { lag: { tail: 0.08, tailUp: 0.08 }, hold: { crouch: 1, head: 3, lean: 1 } });

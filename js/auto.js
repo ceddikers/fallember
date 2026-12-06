@@ -30,8 +30,21 @@ function autoHit(F, e, h) {
   if (e.down || e.passive || fxHas(e, 'sleep') || fxHas(e, 'frozen') || fxHas(e, 'stun')) return 0;
   const d = fightDamage(e, h, { str: autoMoveStr(e.kind) }, {}, 1, F.K);
   const ward = h.ward ? h.ward.n : 0;
-  return Math.max(0, d * (h.brace ? 0.5 : 1) - ward);
+  // (plan 16, Thunder Ram) a kit with a shock blow (its Stun goes through any block short of perfect) is likelier to
+  // cost a hero a turn: it counts a quarter more, so it is put down or stopped sooner
+  return Math.max(0, d * (h.brace ? 0.5 : 1) * (autoShock(e.kind) ? 1.25 : 1) * autoLearnK(e, h) - ward);
 }
+// (plan 16, monsters learn) a monster with learned moves (u.learn, js/foes/learn-moves.js) is a little more dangerous:
+// a learned move that puts to sleep or goes for the back row counts a fifth more against whoever stands at the back
+// (the healer and the archer), the rest a tenth more; so the AI puts old monsters down sooner in acts 2 and 3
+function autoLearnK(e, h) {
+  if (!e.learn || !e.learn.length) return 1;
+  const harsh = e.learn.some(id => MOVES[id] && (MOVES[id].aimBack || (MOVES[id].blows || []).some(b => b.inflict)));
+  return harsh && h.kind !== 'hero' ? 1.2 : 1.1;
+}
+const AUTO_SHOCK = {};
+const autoShock = kind => AUTO_SHOCK[kind] != null ? AUTO_SHOCK[kind]
+  : (AUTO_SHOCK[kind] = (KITS[kind].moves || []).some(id => (MOVES[id].blows || []).some(b => b.shock && b.inflict)));
 
 // The enemies' turns that come before unit u acts again, if u's move sets it back by `delay`
 function autoBefore(F, u, delay) {
@@ -109,16 +122,32 @@ function autoValue(F, u, id, cmd, t, ctx) {
         else v += autoBasic(F, t, ctx.foe) * (BLESS_MUL - 1) * b.bless * 1.1;
       }
       if (b.quicken && !t.haste) v += autoBasic(F, t, ctx.foe) * 0.75;          // (Tailwind: Haste)
+      // (v0.44.0) a status granted (Stoneskin's Protect): worth part of the blows it would soften, on whoever is in danger
+      // (v0.53.0) on the whole party for a party move (Sanctuary); Regen is worth the health it would put back
+      if (b.grant) for (const h of m.party ? heroes : [t]) if (!fxHas(h, b.grant.id)) v += b.grant.id === 'protect' ? danger(h) * 0.35 + (h.hp < h.hpMax * 0.5 ? 40 : 0) : b.grant.id === 'regen' ? Math.min(h.hpMax - h.hp + danger(h) * 0.5, h.hpMax * 0.2) * 0.6 : 60;
     }
     if (m.ward && !v) v = 0;
   } else {
     // ------------------------------------------------ enemies: every one for a move on all, else the one aimed at
-    const foes = m.all ? F.living('enemy') : [t];
+    // (v0.53.0, plan 17) a move that hops from enemy to enemy (Chain Spark) splits its blows among them
+    const L = F.living('enemy'), hopShare = e => {
+      if (!m.hops) return 1;
+      const i0 = Math.max(0, L.indexOf(t)); let cur = i0, n = 0, all = 0;
+      for (const b of m.blows || []) { if (b.hop != null) cur = (i0 + b.hop) % L.length; if (b.str || b.mag) { all++; if (L[cur] === e) n++; } }
+      return all ? n / all : 1;
+    };
+    const foes = m.all || m.hops ? L : [t];
     for (const e of foes) {
-      const { dmg, rend } = autoDamage(F, u, m, e);
-      const take = Math.min(dmg, e.hp), threat = autoThreat(F, e);
+      let { dmg, rend } = autoDamage(F, u, m, e);
+      dmg *= hopShare(e);
+      if (!dmg && m.hops) continue;
+      // (plan 16, Frozen Bearer) an enemy that can't fall below minHp (its dark blade) takes only what is above it
+      const take = Math.min(dmg, e.hp - (e.minHp || 0)), threat = autoThreat(F, e);
       v += take * (1 + threat / 400);
-      if (dmg >= e.hp) v += 120 + threat * 2.5;          // a kill: its turns are gone
+      if (dmg >= e.hp && !e.minHp) v += 120 + threat * 2.5;          // a kill: its turns are gone
+      // (plan 16, Frozen Bearer) the hero's fire lights a dark blade once it is low enough: it can fall after that, and
+      // its plates are gone. Worth far more than the damage, the more so the longer it has stood at its floor
+      if (e.dark && u.kind === 'hero' && m.el === 'fire' && e.hp - take <= e.hpMax * e.dark.from) v += 500 + threat * 3 + (e.hp <= (e.minHp || 0) + 1 ? 400 : 0);
       v += Math.min(rend, Math.max(0, e.hp - dmg)) * 0.7;
       // pushing a turn back is worth a share of that enemy's next blow (if it comes before ours)
       for (const b of m.blows || []) {
@@ -126,14 +155,26 @@ function autoValue(F, u, id, cmd, t, ctx) {
         if (push && dmg < e.hp) v += threat * push * (before.includes(e) ? 1.2 : 0.6);
         // Sunder: the plates go for the whole party's blows to come
         if (b.sunder && e.plates > 0) v += Math.min(b.sunder, e.plates) * e.plateEach * 3 * DMG_K * (e.boss ? 2 : 1);
-        if (b.inflict && !fxHas(e, b.inflict.id)) v += 80;
+        if (b.inflict && !fxHas(e, b.inflict.id)) v += ['frozen', 'stun', 'sleep'].includes(b.inflict.id) && !(KITS[e.kind].immune || []).includes(b.inflict.id) ? 80 + threat * 0.8 : 80;
+        // (v0.53.0, plan 17) Lullaby: the one aimed at falls asleep on an in-time song, every enemy on an all-clean one
+        if (b.lull && !fxHas(e, 'sleep') && !(KITS[e.kind].immune || []).includes('sleep')) v += threat * 0.9 * (e === t ? 0.85 : 0.4);          // (the party's next hits wake it)
+        // (v0.44.0) Study: worth it on an enemy that isn't studied, whose lore she hasn't learned, and that will live a while
+        if (b.study && !e.studied && LORE[e.kind] && !(KITS.archer.lore || []).includes(LORE[e.kind].move) && !((Bank.lore || {}).archer || []).includes(LORE[e.kind].move) && e.hp > autoBasic(F, u, e) * 2) v += autoBasic(F, u, e) * 1.3 + 120 + (e.boss ? 120 : 0);
       }
       // Burn: the hero's chance, by his Heat and the move's weight
       if (K.burns && (m.el === 'fire' || id === kitBasic(u))) v += burnChance(u, m.blows.find(b => b.str || b.mag) || {}) * u.st.str * 0.25 * DMG_K * 2;
-      if (!m.all) break;
+      // (v0.53.0, plan 16) a hot shell burns whoever hits it up close: a physical close attack costs some Burn
+      if (KITS[e.kind].hotShell && !e.shellCool && !m.ranged && m.kind !== 'cast' && (m.blows || []).some(b => b.str) && !fxHas(u, 'burn')) v -= u.hpMax * 0.1 + 40;
+      // (plan 16, Thing on the Roof) while it hangs out of reach, only arrows (and spells) fill its break bar well;
+      // a break brings it down to the floor where swords hit in full, so arrows at it are worth more than their damage
+      if (KITS[e.kind].aloftStag && e.stagMax && !e.broken && fightAloft(e, {}) < 1) {
+        const fill = (m.blows || []).reduce((n, b) => n + (b.arrow && b.str ? b.wt || 0 : 0), 0);
+        if (fill) v += Math.min(1, fill / Math.max(1, e.stagMax - e.stag)) * (150 + threat * 1.5);
+      }
+      if (!m.all && !m.hops) break;
     }
     // the last enemy falls to this: nothing after it matters, so only the cost counts
-    const ends = F.living('enemy').every(e => (m.all || e === t) && autoDamage(F, u, m, e).dmg >= e.hp);
+    const ends = F.living('enemy').every(e => (m.all || m.hops || e === t) && !e.minHp && autoDamage(F, u, m, e).dmg * hopShare(e) >= e.hp);          // (minHp: plan 16, Frozen Bearer)
     if (ends) return 5000 - cost * 100 - (m.resCost || 0) * 50;
     // Haste for the hero himself (Quick Slash, Gale Shot)
     if ((m.blows || []).some(b => b.haste) && !u.haste) v += autoBasic(F, u, t) * 0.7;
@@ -155,8 +196,16 @@ function autoValue(F, u, id, cmd, t, ctx) {
     }
     // Steady (the archer): a full gauge makes the next clean shot a sure crit; spend it on a big shot
     if (u.steadyMax && u.steady >= u.steadyMax) v *= 1 + (u.st.cdmg + 50) / 100 * 0.6;
+    // (v0.53.0, plan 17) each clean release builds Steady: a move of many arrows (Quickdraw) fills it for the next big shot
+    else if (u.steadyMax) v += Math.min((m.blows || []).filter(b => b.str && !b.beat).length - 1, u.steadyMax - u.steady) / u.steadyMax * autoBasic(F, u, t) * 0.8;
     // a big move on a nearly dead enemy wastes Focus
     if (!m.all && cost && autoDamage(F, u, MOVES[kitBasic(u)], t).dmg >= t.hp) v -= cost * 60;
+  }
+  // (plan 16, Bell Wardens) any song of hers undoes every harm a songUndo kit (the Bell Wardens) laid on the party:
+  // worth what a cleanse of those would be, on everyone at once
+  if (m.song) for (const h of F.living('hero')) for (const s in h.fx) {
+    const by = h.fx[s].by != null && F.units[h.fx[s].by];
+    if (by && FX[s] && FX[s].bad && KITS[by.kind].songUndo) v += FX_BUSY.includes(s) ? 240 : 110;
   }
   // Focus spent is worth something
   v -= cost * AUTO_FOCUS * autoBasic(F, u, ctx.foe);
@@ -191,6 +240,7 @@ function autoOptions(F) {
     if (m.ally ? t.side !== u.side : t.side === u.side) return false;
     const cost = F.costOf(m);
     if (cmd === 'skill' && (!K.skills.includes(id) || u.focus < cost)) return false;
+    if (cmd === 'lore' && (!(K.lore || []).includes(id) || u.focus < cost)) return false;
     if (cmd === 'ult' && (!K.ult || u.focus < cost)) return false;
     if (m.resCost && u.chime < m.resCost) return false;
     return true;
@@ -203,17 +253,27 @@ function autoOptions(F) {
   };
   tryOne('attack', kitBasic(u));
   for (const id of K.skills || []) tryOne('skill', id);
+  for (const id of K.lore || []) tryOne('lore', id);          // (v0.44.0) the archer's lore
   if (K.ult) tryOne('ult', K.ult);
   // Brace: half damage until the next turn, when the blows before it could drop this hero
   const heroes = F.living('hero'), before = autoBefore(F, u, MOVES.brace ? F.delayOf(MOVES.brace) : 1);
   const inc = before.reduce((n, e) => n + autoHit(F, e, u), 0) / Math.max(1, heroes.length) * 1.4;
   out.push({ cmd: 'brace', v: inc >= u.hp * 0.7 ? inc * 0.6 + 60 : -1 });
+  // (v0.48.0) the pouch, spent sparingly: Rising Ash on the fallen, a Potion on one about to drop, Clearwater on one
+  // carrying bad statuses, a Focus Draught only when this one has none
+  const P = typeof fightPouch === 'function' ? fightPouch(F) : null;
+  if (P) for (const id of POUCH_ORDER) if (P[id] > 0) for (const t of F.units) {
+    if (t.side !== 'hero' || !pouchFits(id, t)) continue;
+    const I = POUCH[id], bad = Object.keys(t.fx || {}).filter(k => FX[k] && FX[k].bad).length + (t.slow ? 1 : 0);
+    const v = I.raise ? 260 : I.heal ? (t.hp < t.hpMax * 0.3 ? Math.ceil(t.hpMax * I.heal) * 1.2 : -1) : I.focus ? (t === u && u.focus === 0 ? 50 : -1) : bad ? 70 * bad : -1;
+    if (v > 0) out.push({ cmd: 'item', item: id, target: t.id, v });
+  }
   out.sort((a, b) => b.v - a.v || (a.target || 0) - (b.target || 0));
   return out;
 }
 
 // The choice to make: the worthiest that the fight accepts
 function autoChoose(F) {
-  for (const c of autoOptions(F)) { const o = { cmd: c.cmd, target: c.target }; if (c.move && c.cmd === 'skill') o.move = c.move; if (F.choose(o)) return c; }
+  for (const c of autoOptions(F)) { const o = { cmd: c.cmd, target: c.target }; if (c.move && (c.cmd === 'skill' || c.cmd === 'lore')) o.move = c.move; if (c.item) o.item = c.item; if (F.choose(o)) return c; }
   return F.choose({ cmd: 'attack', target: F.living('enemy')[0].id }) ? { cmd: 'attack' } : null;
 }

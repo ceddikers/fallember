@@ -1,0 +1,71 @@
+'use strict';
+// PLAN 16'S MONSTERS IN THE ACTS (v0.53.0): docs/plan/16-monsters.md. The user: "each act should have more monsters
+// added / areas change monsters entirely".
+//
+//  - Act 1, plates: the Tusker and the Duskwing, now with Shellbacks and Rockjaws.
+//  - Act 2, mist and dodging: some of act 1's (Duskwing, Tusker, Shellback) with Fogfang packs and Mire Stalkers.
+//    The White Stag is the real elite now (it was a recoloured Tusker).
+//  - Act 3, out of reach and harms: Tuskers, Rockjaws and Fogfangs, with Lantern Moths and Mine Crawlers. (This also
+//    takes out the stand-in fight of four, which placeEnemies has no places for.)
+//  - Area 2's monsters (Ash Jackal, Cinder Beetle, Storm Kite, Thunder Ram, Ember Whelp) are built but wait for
+//    area 2. They can be seen with tools/foe.html and filmed with tools/film.html (&fight=ID).
+// A fight never has more than three enemies (placeEnemies' places). A kind that failed to load is left out.
+
+(function () {
+  const has = k => !!(KITS[k] && ART[KITS[k].art]);
+  const ok = L => L.filter(e => e.kinds.every(has));
+
+  // act 1 keeps its old fights and gains these
+  ENCOUNTERS.early.push(
+    { name: 'Two Shellbacks', kinds: ['shellback', 'shellback'] },
+    { name: 'A Rockjaw', kinds: ['rockjaw'] },
+    { name: 'Shellback and Duskwing', kinds: ['shellback', 'duskwing'] });
+  ENCOUNTERS.late.push(
+    { name: 'Rockjaw and Tusker', kinds: ['rockjaw', 'tusker'] },
+    { name: 'Two Shellbacks and a Duskwing', kinds: ['shellback', 'shellback', 'duskwing'] },
+    { name: 'Rockjaw and two Shellbacks', kinds: ['rockjaw', 'shellback', 'shellback'] });
+  for (const t of ['early', 'late']) ENCOUNTERS[t] = ok(ENCOUNTERS[t]);
+
+  const A2 = ACTS[2].enc, A3 = ACTS[3].enc;
+  A2.early = ok([
+    { name: 'Fogfang pack', kinds: ['fogfang', 'fogfang', 'fogfang'] },
+    { name: 'Mire Stalker and Duskwing', kinds: ['stalker', 'duskwing'] },
+    { name: 'Two Fogfangs and a Shellback', kinds: ['fogfang', 'fogfang', 'shellback'] },
+    { name: 'A Mire Stalker', kinds: ['stalker'] },
+  ]);
+  A2.late = ok([
+    { name: 'Mire Stalker and two Fogfangs', kinds: ['stalker', 'fogfang', 'fogfang'] },
+    { name: 'Two Mire Stalkers', kinds: ['stalker', 'stalker'] },
+    { name: 'Tusker and two Fogfangs', kinds: ['tusker', 'fogfang', 'fogfang'] },
+    { name: 'Mire Stalker, Fogfang and Duskwing', kinds: ['stalker', 'fogfang', 'duskwing'] },
+  ]);
+  if (has('stag')) A2.elite = [{ name: 'Elite: The White Stag', kinds: ['stag'] }];
+
+  A3.early = ok([
+    { name: 'Lantern Moth and Rockjaw', kinds: ['moth', 'rockjaw'] },
+    { name: 'Two Mine Crawlers', kinds: ['crawler', 'crawler'] },
+    { name: 'Mine Crawler and Tusker', kinds: ['crawler', 'tusker'] },
+    { name: 'Two Lantern Moths', kinds: ['moth', 'moth'] },
+  ]);
+  A3.late = ok([
+    { name: 'Lantern Moth and two Mine Crawlers', kinds: ['moth', 'crawler', 'crawler'] },
+    { name: 'Lantern Moth, Fogfang and Tusker', kinds: ['moth', 'fogfang', 'tusker'] },
+    { name: 'Two Lantern Moths and a Rockjaw', kinds: ['moth', 'moth', 'rockjaw'] },
+    { name: 'Mine Crawler, Rockjaw and Fogfang', kinds: ['crawler', 'rockjaw', 'fogfang'] },
+  ]);
+  // plan 16, Thing on the Roof: the act-3 elite in Hollowdeep (replaces the 'two Golems' stand-in, as the Stag did in act 2)
+  if (has('roof')) { A3.elite = [{ name: 'Elite: The Thing on the Roof', kinds: ['roof'] }]; if (typeof ELITE_KIND !== 'undefined') ELITE_KIND.roof = true; }          // (v0.56.0: it gave a normal fight's experience)
+  // (plan 16, Bell Wardens) a second act-3 elite next to the roof: the pair who raised the healer
+  if (has('bwtall') && has('bwquick')) { A3.elite = A3.elite || []; A3.elite.push({ name: 'Elite: The Bell Wardens', kinds: ['bwquick', 'bwtall'], field: 'abbey' }); if (typeof ELITE_KIND !== 'undefined') Object.assign(ELITE_KIND, { bwtall: true, bwquick: true }); }
+  // (an act with nothing left falls back to the old fights)
+  for (const E of [A2, A3]) for (const t of ['early', 'late']) if (!E[t].length) delete E[t];
+
+  // what they drop: the parts there are, by what each is most like
+  Object.assign(DROPS_OF, {
+    shellback: DROPS_OF.shellbeast, rockjaw: DROPS_OF.golem, fogfang: DROPS_OF.tusker, stalker: DROPS_OF.duskwing,
+    moth: DROPS_OF.duskwing, crawler: DROPS_OF.shellbeast, jackal: DROPS_OF.tusker, beetle: DROPS_OF.golem,
+    kite: DROPS_OF.duskwing, ram: DROPS_OF.tusker, whelp: DROPS_OF.shellbeast, roof: DROPS_OF.duskwing,
+    bwtall: DROPS_OF.golem, bwquick: DROPS_OF.tusker, // (plan 16, Bell Wardens)
+  });
+  for (const k in DROPS_OF) if (!DROPS_OF[k]) delete DROPS_OF[k];
+})();

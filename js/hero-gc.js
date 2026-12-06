@@ -292,6 +292,10 @@ function gcMore(q, o) {
     guard: at('guard', R.guard, { face: 1 }), braced: at('braced', gcMore(R.guard, { crouch: 14, st: { h: 8 } }), { face: 1 }), hop: at('hop', hop, { face: 1 }),
     hurt: at('hurt', R.hurt, { face: 1 }), counter: at('counter', R.counter), kneel: at('kneel', R.kneel, { face: 1 }),
     bracing: at('bracing', R.bracing, { face: 1 }),
+    // (v0.48.0) Item: his near hand (the sword hand, so it shows) swings back, then flicks the bottle up and forward
+    tossW: at('tossW', gcMore(R.idle, { hR: { f: -8, s: 12, u: 52 }, bYaw: 0.6, bPitch: -0.5, leanF: -0.12 }), { face: 1 }),
+    toss: at('toss', gcMore(R.idle, { hR: { f: 24, s: 8, u: 100 }, bYaw: 0, bPitch: 1.1, leanF: 0.18 }), { face: 1 }),
+    tossF: at('tossF', gcMore(R.idle, { hR: { f: 24, s: 8, u: 84 }, bYaw: 0, bPitch: 0.7, leanF: 0.1 }), { face: 1 }),
     reLow: at('reLow', R.reLow, { coil: 1 }), reRise: at('reRise', R.reRise), reUp: at('reUp', R.reUp),
     reApex: at('reApex', R.reApex), reSlam: at('reSlam', R.reSlam), reSlamF: at('reSlamF', gcMore(R.reSlam, { crouch: 25, leanF: 0.5 })),
     hfDraw: at('hfDraw', R.hfDraw, { coil: 1 }), hfCoil: at('hfCoil', R.hfCoil, { coil: 1 }),
@@ -403,7 +407,7 @@ ART.heroGC = {
       path = s => { const u = clamp(s, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), k = u - i; return E[i].map((q, j) => ({ x: lerp(q.x, E[i + 1][j].x, k), y: lerp(q.y, E[i + 1][j].y, k) })); };
     }
     const J = o.live ? o.live.J : gcSolve(p), f = o.live ? o.live.f : gcFrameInfo(p, J, 0, p.stOn > 0.5, {});
-    GC.hunterFrame(st, J, GCH.pal, f, {
+    GC.hunterFrame(st, J, heroSwordPal(), f, {          // (v0.41.0) the sword he wears (js/weapons.js)
       tint: o.tint, rim: '#ffd6a8',
       post: () => { if (path) prSweep(path, o.smear.tail, o.smear.tones || HERO_SMEAR, o.smear.seed); },
     });

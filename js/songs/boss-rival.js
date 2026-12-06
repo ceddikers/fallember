@@ -1,4 +1,5 @@
 'use strict';
+// In the game since v0.53.x: the rival's duel (js/act2.js); phase 2 from his half health (js/music.js).
 // BOSS · A RIVAL (a placeholder for a one-on-one duel with a rival or a fallen equal, the kind of fight Final
 // Fantasy gives Seymour, Sephiroth or Gilgamesh; no such character exists yet). 2026-12-05, not in the game yet
 // (tools/music.html plays it).

@@ -30,21 +30,21 @@ Object.assign(MOVES, {
     name: 'Twin Embers', who: 'hero', reach: 56, cost: 6, delay: 1.8, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
     hint: 'He charges: press the two keys by him. Then three cut keys: press each as its square closes.',
     note: 'Fewer, heavier cuts than Last Ember.',
-    dashAt: 2.0,
+    dashAt: 2.5,          // (v0.56.0: 0.5 s later, after the slower charge keys)
     qte: { groups: [[0, 1], [2, 3, 4]] },
     lead: [[0.14, 'ulCall', 0.12]],
     blows: [
-      { at: 0.56, input: 'press', beat: true, wt: 0, wind: -0.06, sfx: 'flare', ult: 'charge',
+      { at: 0.95, input: 'press', beat: true, wt: 0, wind: -0.06, sfx: 'flare', ult: 'charge',
         keys: [[-0.05, 'ulCall', 0.04], [0, 'ulCall', 0.02, 'in']] },
-      { at: 0.80, input: 'press', beat: true, wt: 0, wind: -0.06, sfx: 'flare', ult: 'charge',
+      { at: 1.30, input: 'press', beat: true, wt: 0, wind: -0.06, sfx: 'flare', ult: 'charge',
         keys: [[0, 'ulCall', 0.02, 'in'], [0.25, 'ulCall2', 0.2]] },
-      { at: 2.42, input: 'press', wt: 8, str: 1.5, mag: 0.7, wind: -0.16, sfx: 'windA', ult: 'cut',
+      { at: 2.92, input: 'press', wt: 8, str: 1.5, mag: 0.7, wind: -0.16, sfx: 'windA', ult: 'cut',
         keys: [[-0.48, 'ready', 0.1], [-0.26, 'dash', 0.16, 'out'], [-0.16, 'flG', 0.07], [0, 'fl1', 0.045, 'in'], [0.09, 'fl1h', 0.05, 'out']],
         slash: { a0: 150, a1: -40, r: 44, w: 11 } },
-      { at: 2.92, input: 'press', wt: 8, str: 1.5, mag: 0.7, wind: -0.2, sfx: 'windB', ult: 'cut',
+      { at: 3.42, input: 'press', wt: 8, str: 1.5, mag: 0.7, wind: -0.2, sfx: 'windB', ult: 'cut',
         keys: [[-0.18, 'flG', 0.07], [0, 'fl2', 0.045, 'in'], [0.09, 'fl2h', 0.05, 'out']],
         slash: { a0: -150, a1: 70, r: 44, w: 11 } },
-      { at: 3.6, input: 'press', wt: 16, str: 2.8, mag: 1.4, wind: -0.4, sfx: 'charge', ult: 'fall', burst: true,
+      { at: 4.1, input: 'press', wt: 16, str: 2.8, mag: 1.4, wind: -0.4, sfx: 'charge', ult: 'fall', burst: true,
         keys: [[-0.4, 'ulLow', 0.06], [-0.26, 'ulHang', 0.12], [-0.05, 'ulCoil', 0.2], [0, 'ulSlam', 0.05, 'in'], [0.18, 'ulSlamF', 0.1, 'out']] },
     ],
     tail: [[0.55, 'settle', 0.18], [0.86, 'home', 0.24]], end: 0.9,
@@ -72,26 +72,49 @@ const ARTS = {
   // (v0.28.0) single-target for now (the user: "he should be a single target focused character with maybe aoe options
   // coming in later"), so Crescent Veil is out. v: a loadout saved before this version is set aside.
   duelist: { skills: ['remise', 'tierce', 'coup', 'rend', 'expose', 'feint', 'estoc', 'waltz'], ults: ['lastCurtain'], max: 5, v: 2 },
+  // (v0.41.0) the others, so their moves can be earned too (js/levels.js LEARN): they carry all they know
+  mage: { skills: ['frostLance', 'mend', 'stoneWard', 'tailwind', 'stormLattice'], ults: ['spiralWeave'], max: 5 },
+  // (v0.44.0) Study joins her kit from the start, so she carries five
+  archer: { skills: ['study', 'pinShot', 'galeShot', 'heartseeker', 'arrowRain'], ults: ['fallingStar'], max: 5 },
+  healer: { skills: ['mendLight', 'vigil', 'blessing', 'benediction', 'dazzle'], ults: ['daybreak'], max: 5 },
 };
-const ARTS_BASE = {};
-for (const k in ARTS) ARTS_BASE[k] = { skills: KITS[k].skills.slice(), ult: KITS[k].ult };
+const ARTS_BASE = {}, ARTS_ROLES = {};
+for (const k in ARTS) { ARTS_BASE[k] = { skills: KITS[k].skills.slice(), ult: KITS[k].ult }; ARTS_ROLES[k] = {}; for (const r of ['heals', 'wards', 'raises', 'blesses', 'reaps']) if (KITS[k][r]) ARTS_ROLES[k][r] = KITS[k][r]; }
+// (v0.41.0) what a fighter has learned so far (levels and the story)
+const artsKnown = (kind, id) => typeof Levels === 'undefined' || Levels.knows(kind, id);
 
-// what a fighter carries now: { skills, ult }
+// what a fighter carries now: { skills, ult }. Only what they have learned; a skill learned since the loadout was
+// chosen fills an empty place by itself.
 function artsOf(kind) {
-  const A = ARTS[kind], B = ARTS_BASE[kind], L0 = (typeof Bank !== 'undefined' && Bank.arts && Bank.arts[kind]) || null, L = L0 && (L0.v || 1) === (A.v || 1) ? L0 : null;
+  const A = ARTS[kind], B = ARTS_BASE[kind], L0 = (typeof Bank !== 'undefined' && Bank.arts && Bank.arts[kind]) || null, L = L0 && (L0.v || 1) === (A ? A.v || 1 : 1) ? L0 : null;
   if (!A) return { skills: KITS[kind].skills || [], ult: KITS[kind].ult };
-  const sk = L && Array.isArray(L.skills) ? A.skills.filter(id => L.skills.includes(id)).slice(0, A.max) : [];
-  return { skills: sk.length ? sk : B.skills.slice(), ult: L && A.ults.includes(L.ult) ? L.ult : B.ult };
+  const know = id => artsKnown(kind, id);
+  let sk = L && Array.isArray(L.skills) ? A.skills.filter(id => L.skills.includes(id) && know(id)).slice(0, A.max) : [];
+  if (!sk.length) sk = B.skills.filter(know);
+  const left = L && Array.isArray(L.left) ? L.left : [];
+  for (const id of A.skills) if (sk.length < A.max && know(id) && !sk.includes(id) && !left.includes(id)) sk.push(id);
+  sk = A.skills.filter(id => sk.includes(id));
+  const ult = L && A.ults.includes(L.ult) && know(L.ult) ? L.ult : know(B.ult) ? B.ult : A.ults.find(know);
+  return { skills: sk, ult };
 }
-// the kits carry what was chosen (the fight and its menus read KITS)
-function applyArts() { for (const k in ARTS) { const L = artsOf(k); KITS[k].skills = L.skills; KITS[k].ult = L.ult; } }
-// take a skill along or leave it (false: no room, or it would leave none); an ultimate replaces the other
+// the kits carry what was chosen (the fight and its menus read KITS); a helper role (the mend the AI reaches for) only
+// while that move is carried
+function applyArts() {
+  for (const k in ARTS) {
+    const L = artsOf(k); KITS[k].skills = L.skills; KITS[k].ult = L.ult;
+    if (k === 'archer' && typeof Bank !== 'undefined') KITS.archer.lore = ((Bank.lore || {}).archer || []).filter(id => MOVES[id]).slice(0, LORE_MAX);          // (v0.44.0) her lore
+    for (const r in ARTS_ROLES[k]) KITS[k][r] = L.skills.includes(ARTS_ROLES[k][r]) ? ARTS_ROLES[k][r] : null;
+  }
+}
+// take a skill along or leave it (false: no room, it would leave none, or it isn't learned yet); an ultimate replaces the other
 function artsToggle(kind, id) {
   const A = ARTS[kind], L = artsOf(kind);
+  if (!artsKnown(kind, id)) return false;
   if (A.ults.includes(id)) L.ult = id;
   else if (L.skills.includes(id)) { if (L.skills.length <= 1) return false; L.skills = L.skills.filter(x => x !== id); }
   else { if (L.skills.length >= A.max) return false; L.skills.push(id); }
-  Bank.arts = Bank.arts || {}; Bank.arts[kind] = { skills: A.skills.filter(x => L.skills.includes(x)), ult: L.ult, v: A.v || 1 };
+  // (left: what was put down on purpose, so a learned skill doesn't refill that place by itself)
+  Bank.arts = Bank.arts || {}; Bank.arts[kind] = { skills: A.skills.filter(x => L.skills.includes(x)), left: A.skills.filter(x => artsKnown(kind, x) && !L.skills.includes(x)), ult: L.ult, v: A.v || 1 };
   applyArts(); Bank.save();
   return true;
 }

@@ -27,6 +27,10 @@ const WINDOWS = {
 };
 const OPEN_MIN = 0.30;       // a press earlier than this before a landing isn't meant for that blow
 const HOLD_MIN = 0.3;        // a hold must begin at least this long before its peak to count as charging
+// (plan 17, the archer's charge to perfect) a hold blow with notch (where its perfect point sits on her tension bar, 0-1)
+// is judged in windows this much tighter, and held past the late window it is overdrawn: a miss there and then
+const TAUT_K = 0.8;
+const tautK = b => (b.def.notch != null ? TAUT_K : 1);
 // (v0.16.0) Focus is each hero's own: their own moves spend it, their own play earns it (the user: "i
 // dont want the characters to share focus but each have their own individual playstyle"; docs/plan/06)
 const FOCUS_MAX = 8, FOCUS_START = 2;
@@ -121,7 +125,9 @@ const STR_MIN = 3, STR_MAX = 8, STR_T0 = 2.0, STR_PER = 0.36, STR_TMAX = 5, STR_
 // What the Marks on an enemy are worth when spent: a golden one counts as GOLD_MARK (more with Golden Hour)
 const markWorth = (F, u) => (u.marks || 0) + (u.gold || 0) * (GOLD_MARK + F.mods.goldMark - 1);
 // (v0.30.0) A fighter's evasion now, in %: its eva, less EVA_PIN for each Mark's worth on it; none while Exposed
-const fightEva = (F, u) => u.side !== 'enemy' || u.exposed > 0 || u.broken ? 0 : Math.max(0, (u.st.eva || 0) * (1 - EVA_PIN * markWorth(F, u)));
+const fightEva = (F, u) => u.side !== 'enemy' || u.exposed > 0 || u.broken ? 0 : Math.max(0, ((u.st.eva || 0) + fightStanceEva(u)) * (1 - EVA_PIN * markWorth(F, u)));
+// (plan 16, Mire Stalker) a kit's stanceEva: { pose: n } adds n Evasion while it holds that pose between turns
+const fightStanceEva = u => { const K = KITS[u.kind]; return K && K.stanceEva && u.stance ? K.stanceEva[u.stance] || 0 : 0; };
 // What a crit multiplies a blow by: CRIT_BASE and the fighter's CDMG, unmasked and Exposed
 const critMul = u => CRIT_BASE + (u.st.cdmg + (u.bare ? BARE_CDMG : 0) + (u.xp && !u.xp.fresh ? u.xp.cdmg : 0)) / 100;
 // a fighter's basic attack now (the duelist unmasked has his own)
@@ -145,6 +151,8 @@ const fightWants = b => SPELL_KEYS.includes(b.input) ? b.input : b.input === 'do
 const fightPresses = a => a.blows.filter(q => q.input !== 'auto');
 const fightChargeMul = (a, b) => a.str ? DMG_MULT.clean * a.strMul : b && b.def.from != null ? DMG_MULT[a.blows[b.def.from].grade || 'miss']
   : fightPresses(a).reduce((n, q) => n + DMG_MULT[q.grade || 'miss'], 0) / fightPresses(a).length;
+// (plan 16, Thing on the Roof) did the hero block the move's grab in time?
+const fightEscaped = a => a.blows.some(q => q.def.grab && (q.grade === 'clean' || q.grade === 'good'));
 function fightAutoGrade(a, b) {
   if (a.str) return a.str.i >= a.str.keys.length ? 'clean' : 'good';          // (a key string: it always lands)
   const src = b.def.from != null ? [a.blows[b.def.from]] : fightPresses(a);
@@ -282,7 +290,20 @@ function makeFight(def, o = {}) {
   };
   def.heroes.forEach(u => add(u, 'hero'));
   def.enemies.forEach(u => add(u, 'enemy'));
+  // (v0.38.0) the bench: party members waiting off the stage, made like the rest, swapped in with F.swap
+  F.bench = [];
+  F.kindle = o.kindle != null ? !!o.kindle : typeof Bank !== 'undefined' && !!(Bank.story && Bank.story.kindle);          // (v0.52.0, plan 15) Kindle, once unlocked
+  for (const u of def.bench || []) { add(u, 'hero'); const b = F.units.pop(); b.id = -1; F.bench.push(b); }
   F.units.forEach(fightPlates);
+  for (const u of F.units) if (KITS[u.kind].darkBlade) fightDark(u);          // (plan 16, Frozen Bearer)
+  def.enemies.forEach((e, i) => { if (e.grounded) F.units[def.heroes.length + i].grounded = e.grounded; });          // (plan 16, Thing on the Roof) a test fight's start on the floor
+  // (plan 16, monsters learn) in act 2 or 3 (def.act, from js/run.js) a monster kept from an earlier act has learned moves
+  // (js/foes/learn-moves.js): u.learn, which learnPick works into its turns, and a little more STR. Act 1: nothing.
+  if (def.act > 1 && typeof learnOf === 'function') for (const u of F.units) if (u.side === 'enemy') { const L = learnOf(u.kind, def.act); if (L.moves.length) { u.learn = L.moves; u.st.str += L.str; } }
+
+  // (v0.38.0) FFX's swap: one of the party on the stage (not him) goes to the bench and one from the bench takes their
+  // place. On the leaver's own turn the newcomer takes that turn, once they have run in; otherwise it costs no turn.
+  F.swap = (out, inn) => fightSwap(F, out, inn);
 
   // A press of 'act', 'dodge', 'release' or one of QWER made at fight time t. Presses may arrive a little
   // out of order.
@@ -310,12 +331,22 @@ function makeFight(def, o = {}) {
     if (F.phase !== 'menu' || F.over) return false;
     const u = F.turn, K = KITS[u.kind];
     if (c.cmd === 'brace') { F.inputs.push([F.t, 'brace']); fightBrace(F, u); return true; }
+    // (v0.48.0) Item: a bottle from the pouch to one of the party (Rising Ash only to the fallen). Spent as it is chosen.
+    if (c.cmd === 'item') {
+      const P = fightPouch(F), I = POUCH[c.item], tgt = F.units[c.target];
+      if (!I || !P || !(P[c.item] > 0) || !tgt || tgt.side !== u.side || !pouchFits(c.item, tgt)) return false;
+      P[c.item]--; (F.used = F.used || {})[c.item] = (F.used[c.item] || 0) + 1;
+      F.inputs.push([F.t, 'item', c.item, tgt.id]);
+      fightStart(F, u, 'useItem', tgt); F.act.item = c.item;
+      return true;
+    }
     const id = c.cmd === 'attack' ? kitBasic(u) : c.cmd === 'ult' ? K.ult : c.move, m = MOVES[id], tgt = F.units[c.target];
     if (m && u.bare && m.markBuild) return false;          // (v0.27.0) unmasked, the duelist can't build Marks
     if (m && c.cmd !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return false;          // (v0.31.0) Silence: no spells or songs (the basic attack still goes)
     if (!m || !tgt || tgt.down || (m.ally ? tgt.side !== u.side : tgt.side === u.side)) return false;
     const cost = F.costOf(m);
     if (c.cmd === 'skill' && (!K.skills.includes(id) || u.focus < cost)) return false;
+    if (c.cmd === 'lore' && (!(K.lore || []).includes(id) || u.focus < cost)) return false;          // (v0.44.0) the archer's lore
     if (m.resCost && u.chime < m.resCost) return false;          // (v0.27.0) her heals spend Resonance
     if (m.resCost) u.chime -= m.resCost;
     if (c.cmd === 'ult' && (!K.ult || u.focus < cost)) return false;
@@ -329,7 +360,7 @@ function makeFight(def, o = {}) {
   };
 
   // What a move costs in Focus here (a boon can make the ultimate cheaper).
-  F.costOf = m => Math.max(0, (m.cost || 0) - (m.ult ? F.mods.ultDiscount : 0));
+  F.costOf = (m, u = F.turn) => (u && fightKin(u) && fightKin(u).free && m.kind === 'cast' ? 0 : Math.max(0, (m.cost || 0) - (m.ult ? F.mods.ultDiscount : 0)));          // (v0.52.0: the mage kindled casts for free)
   // How far a hero's move sets his next turn back here (a charm can make Swift moves swifter).
   F.delayOf = m => { const d = m.delay || 1; return d <= 0.65 && F.mods.swiftDelay ? Math.min(d, F.mods.swiftDelay) : d; };
 
@@ -386,7 +417,7 @@ function fightPress(F, p) {
   if (b.input === 'hold') {
     // hold and release: the key goes down while the blade charges, and the release is what is judged
     if (p.key === 'act' && b.holdT === null && p.t >= b.open && p.t <= b.L - HOLD_MIN) b.holdT = p.t;
-    else if (p.key === 'release' && b.holdT !== null) { b.pressT = p.t; b.d = p.t - b.L; b.key = 'release'; b.grade = fightGrade(F, b.d); }
+    else if (p.key === 'release' && b.holdT !== null) { b.pressT = p.t; b.d = p.t - b.L; b.key = 'release'; b.grade = fightGrade(F, b.d, tautK(b) * fxTight(a, b)); }          // (plan 17, charge to perfect: tighter with a notch) (plan 16, Frozen Bearer: frost)
     return;
   }
   if (p.key === 'release') return;
@@ -394,12 +425,28 @@ function fightPress(F, p) {
   if (b.input === 'guard' && fxHelpless(a.target)) return;          // (v0.31.0) asleep, frozen or stunned: no guard
   b.pressT = p.t; b.d = p.t - b.L; b.key = p.key;
   if (b.input === 'guard') b.grade = p.key === 'act' || p.key === 'dodge' ? fightGrade(F, b.d) : 'wrong';
-  else b.grade = p.key !== fightWants(b) ? 'wrong' : fightGrade(F, b.d, b.def.tight || 1);
+  else b.grade = p.key !== fightWants(b) ? 'wrong' : fightGrade(F, b.d, (b.def.tight || 1) * fxTight(a, b));          // (plan 16, Frozen Bearer: frost)
   // (v0.27.2) the sweep's perfect zone: the middle of the clean window
   if (b.grade === 'clean' && a.move.sweep && b.def.mark) b.perfect = Math.abs(b.d) <= F.win.clean * (b.def.tight || 1) * F.mods.glassTight * ((a.move.perfectK || PERFECT_K) + F.mods.perfectMore);
   if (a.blind && b.grade === 'good') b.grade = 'clean';        // (cast from memory: in time is clean)
 }
 
+// (v0.48.0) The pouch a fight uses: its own (tests), or the one kept in the Bank.
+const fightPouch = F => F.pouch || (typeof Bank !== 'undefined' ? Bank.pouch : null);
+// An item lands on the one it was thrown to. Returns what it did, for the 'land' event.
+function fightItem(F, a) {
+  const I = POUCH[a.item], u = a.target, out = { id: a.item, unit: u };
+  if (I.raise) {
+    if (!u.down) return out;
+    u.down = false; u.hp = Math.max(1, Math.round(u.hpMax * I.raise)); u.next = F.now + 100 / u.spd; u.stag = 0; u.haste = u.slow = 0; u.fx = {};
+    out.heal = u.hp; out.raised = true; return out;
+  }
+  if (u.down) return out;
+  if (I.heal) { out.heal = Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * I.heal)); u.hp += out.heal; }
+  if (I.focus) { const f0 = u.focus; fightGain(u, I.focus); out.focus = u.focus - f0; }
+  if (I.cleanse) { fightCleanse(u); out.cleansed = true; }
+  return out;
+}
 // Brace: no attack; Focus, and less damage until this hero's next turn. A short move with no blows.
 function fightBrace(F, u) {
   u.brace = true;
@@ -412,6 +459,9 @@ function fightBrace(F, u) {
 
 function fightStart(F, actor, moveId, target) {
   const m = MOVES[moveId], t0 = F.t;
+  // (v0.44.0) a studied enemy using its lore move with the archer standing there: she has seen it (learned when it's won)
+  const lo = actor.side === 'enemy' && actor.studied && typeof LORE !== 'undefined' && LORE[actor.kind];
+  if (lo && lo.from === moveId && F.living('hero').some(h => h.kind === 'archer')) (F.lore = F.lore || {})[actor.kind] = lo.move;
   const a = F.act = {
     id: moveId, move: m, actor, target, t0, bi: 0, cut: false, done: false, endT: Infinity, lastL: t0,
     blows: m.blows.map((b, i) => ({ def: b, i, L: t0 + b.at, input: b.input, grade: null, pressT: null, d: null, dmg: 0, at: null, open: 0, holdT: null })),
@@ -423,6 +473,9 @@ function fightStart(F, actor, moveId, target) {
     if (m.uses === 'all') { if (actor.echoes.length) a.echoes = actor.echoes.splice(0); }
     else { const i = actor.echoes.indexOf(m.uses); if (i >= 0) a.echo = actor.echoes.splice(i, 1)[0]; }
   }
+  // (plan 17, Hailbloom, Riptide, Chain Spark) a blow's own Echo twist (twist: { element: flags }): with that Echo taken, the
+  // blow plays with those flags added (any a blow already has: push, pushAll, inflict, cleanOnly...)
+  if (a.echo) for (const b of a.blows) if (b.def.twist && b.def.twist[a.echo]) b.def = Object.assign({}, b.def, b.def.twist[a.echo]);
   // (v0.27.0) a song (the healer, m.song): her bell plays a short rhythm (the call), and the presses answer it
   // a bar later, in the same rhythm, from memory. One of the move's rhythms is picked by the seed and the
   // moment; the answers (the first blows, as many as the rhythm has notes) and what follows are moved to it.
@@ -434,7 +487,8 @@ function fightStart(F, actor, moveId, target) {
     const shift = r0 + len - (t0 + m.blows[n - 1].at);
     a.blows.forEach((b, i) => { b.L = i < n ? r0 + pat[i] : t0 + b.def.at + shift; b.note = i < n ? notes[i] : null; });
     a.callKeys = [];
-    for (const c of a.call) a.callKeys.push([c.t - 0.08, 'tollUp', 0.06], [c.t, 'toll', 0.04, 'in'], [c.t + 0.1, 'tollF', 0.06, 'out']);
+    if (S.callKeys) a.callKeys.push(...S.callKeys(a.call, r0, pat));          // (plan 17, Lullaby, Sanctuary, Lantern Comet) a song's own poses for its call, when it has them
+    else for (const c of a.call) a.callKeys.push([c.t - 0.08, 'tollUp', 0.06], [c.t, 'toll', 0.04, 'in'], [c.t + 0.1, 'tollF', 0.06, 'out']);
     a.callKeys.push([r0 - 0.25, 'ready', 0.15]);
   }
   a.blows.forEach((b, i) => {
@@ -461,8 +515,13 @@ function fightStart(F, actor, moveId, target) {
   // F.rng, like the keys above.
   if (m.spread) {
     const sr = makeRng((Math.imul(F.seed, 2246822519) ^ Math.imul(F.n + 7, 3266489917)) >>> 0), hs = F.living('hero');
-    a.blows = a.blows.slice(0, Math.max(2, Math.min(a.blows.length, hs.length)));
-    for (const b of a.blows) b.tgt = hs[Math.floor(sr() * hs.length)];
+    // (plan 16, Thing on the Roof) m.spreadAll: every blow kept, each at random; m.spread 'row': every blow kept, on
+    // each hero in turn, nearest the attacker first, round again if there are more blows than heroes
+    if (m.spread === 'row') { const row = hs.slice().sort((p, q) => (actor.side === 'enemy' ? q.x - p.x : p.x - q.x)); a.blows.forEach((b, i) => { b.tgt = row[i % row.length]; }); }
+    else {
+      if (!m.spreadAll) a.blows = a.blows.slice(0, Math.max(2, Math.min(a.blows.length, hs.length)));
+      for (const b of a.blows) b.tgt = hs[Math.floor(sr() * hs.length)];
+    }
     a.target = a.blows[0].tgt;
   }
   // (v0.28.0) a key string (m.string, Coup): the first blow takes the keys, from its moment on, and the blows after
@@ -495,6 +554,8 @@ function fightUpdate(F) {
         const S = a.str; a.strMul = STR_FLOOR + STR_PART * S.i / S.keys.length; b.grade = S.i ? 'good' : 'miss'; fightResolve(F, a, b);
       }
       else if (b.grade && F.t >= b.L) fightResolve(F, a, b);
+      // (plan 17, charge to perfect) held past a notch's late window: overdrawn (b.over, when the time came), a miss
+      else if (!b.grade && b.def.notch != null && F.t >= b.L + F.win.late * TAUT_K * F.mods.glassTight + F.hold) { b.grade = 'miss'; if (b.holdT !== null) b.over = F.t; fightResolve(F, a, b); }
       else if (!b.grade && F.t >= b.L + F.win.late + F.hold) { b.grade = 'miss'; fightResolve(F, a, b); }
       else break;
     }
@@ -506,17 +567,39 @@ function fightUpdate(F) {
 function fightHurt(F, u, dmg) {
   // (v0.27.0, Second Wind: once a fight a hero stands through the blow that would fell them)
   if (F.mods.lastStand && u.side === 'hero' && !u.stood && dmg > 0 && u.hp > 1 && u.hp - dmg <= 0) { u.stood = true; u.hp = 1; fightEmit(F, 'stand', { unit: u }); return; }
+  if (u.side === 'hero' && dmg > 0) fightKindleGain(F, u, KINDLE_HURT * Math.min(dmg, u.hp) / u.hpMax);          // (v0.52.0)
   u.hp = Math.max(u.minHp || 0, u.hp - dmg);         // (minHp: a sparring partner that can't fall yet, v0.20.0)
   // (fellBroken: it went down while broken, which doubles its better drops: items.js)
   // (v0.31.0) Revive: it gets straight back up, once
   if (u.hp <= 0 && !u.down && u.fx && u.fx.revive) { delete u.fx.revive; fightCleanse(u); u.hp = Math.max(1, Math.round(u.hpMax * FX.revive.hp)); fightEmit(F, 'fxEnd', { unit: u, id: 'revive', how: 'rise', heal: u.hp }); return; }
   if (u.hp <= 0 && !u.down) {
     u.down = true; u.fellBroken = !!u.broken; u.fx = {};
+    if (u.side === 'hero') { u.kindled = 0; for (const h of F.living('hero')) fightKindleGain(F, h, KINDLE_FALL); }          // (v0.52.0) the others take it to heart
     // (v0.27.1, Grief into Fire: the others take up the fight)
     if (u.side === 'hero' && (F.mods.fallFocus || F.mods.fallMul)) { F.fallen = (F.fallen || 0) + 1; for (const h of F.living('hero')) fightGain(h, F.mods.fallFocus); }
   }
 }
 const fightGain = (u, n) => { if (u.side === 'hero') u.focus = Math.min(FOCUS_MAX, u.focus + n); };
+
+// (v0.52.0, plan 15) Kindle: each hero's gauge (u.kin, 0 to KINDLE_MAX) fills from damage taken (all their health's
+// worth: KINDLE_HURT), perfect guards and allies falling. Full, it kindles them as their next turn comes, for
+// KINDLE_TURNS of their turns (u.kindled counts them down). Only once it is unlocked (F.kindle: Bank.story.kindle).
+const KINDLE_MAX = 100, KINDLE_TURNS = 3, KINDLE_HURT = 120, KINDLE_GUARD = 6, KINDLE_FALL = 25;
+// each fighter's Kindle: mul, their blows hit harder; the rest are read where they act
+// (tones: the colours of their flare, light to dark; says: their line as it starts)
+const KINDLE = {
+  hero:    { mul: 1.3, burn: true, tones: ['#fff6dc', '#ffb04a', '#e0502a'], says: 'Not yet.' },
+  mage:    { mul: 1.25, free: true, tones: ['#ffffff', '#ffc4e4', '#d868a8'], says: 'Okay. Okay! My turn.' },
+  archer:  { pierce: 0.5, tones: ['#ffffff', '#d8f8c0', '#6ab83a'], says: "Now I'm awake." },
+  duelist: { mark: 1, tones: ['#ffffff', '#e2ccff', '#9a58f0'], says: 'Ah. There it is.' },
+  healer:  { party: true, tones: ['#ffffff', '#ffe9a8', '#e89a28'], says: 'Everyone, behind me.' },
+};
+const fightKin = u => (u.kindled && KINDLE[u.kind]) || null;
+function fightKindleGain(F, u, n) {
+  if (!F.kindle || u.side !== 'hero' || u.down || u.kindled || !(n > 0)) return;
+  const was = u.kin || 0; u.kin = Math.min(KINDLE_MAX, was + n);
+  if (was < KINDLE_MAX && u.kin >= KINDLE_MAX) fightEmit(F, 'kinFull', { unit: u });
+}
 
 // What a blow does before timing, crits and a break: each half of its scaling against its own defence,
 // times the element (a move's el against the target kit's weak and resist lists).
@@ -524,6 +607,16 @@ const fightGain = (u, n) => { if (u.side === 'hero') u.focus = Math.min(FOCUS_MA
 function fightElement(to, d, m) {
   const el = d.el || (m && m.el), K = KITS[to.kind];
   return !el ? 1 : (K.weak || []).includes(el) ? ELEMENT.weak : (K.resist || []).includes(el) ? ELEMENT.resist : 1;
+}
+// (plan 16, Frozen Bearer) A dark blade (a kit's darkBlade: { floor, from, melt }): while u.dark is set it can't fall
+// below floor of its health (minHp). At from of its health or under, the hero's fire landing in time on it lights the
+// blade (fightResolve): it can fall again, melt takes its plates away, and its kit's AI starts its last phase.
+function fightDark(u) { const D = KITS[u.kind].darkBlade; u.dark = { from: D.from }; u.minHp = Math.ceil(u.hpMax * D.floor); }
+function fightLight(F, u, by) {
+  const D = KITS[u.kind].darkBlade;
+  u.dark = null; u.minHp = 0;
+  if (D.melt && u.plates) { u.plates = 0; fightPlates(u); }
+  fightEmit(F, 'lit', { unit: u, by });
 }
 // A plated fighter's Plate follows its whole plates (none while they are lifted open).
 function fightPlates(u) { if (u.platesMax) u.st.plate = u.open ? 0 : u.plates * u.plateEach; }
@@ -534,9 +627,16 @@ const fightPlate = u => (u.broken ? 0 : u.st.plate || 0);
 // The menu's forecast calls this too, so what it says is what lands.
 function fightDamage(from, to, d, m, mul, K = DEF_K) {
   const A = from.st, T = to.st, k = DMG_K * fightElement(to, d, m) * mul, X = fxMul(from, to);          // (X: Weak, Vulnerable, Protect, Shell)
-  const phys = (d.str || 0) * A.str * K / (K + T.def) * k * X.phys, mag = (d.mag || 0) * A.mag * K / (K + T.res) * k * X.mag;
+  const phys = (d.str || 0) * A.str * K / (K + T.def) * k * X.phys * fightAloft(to, d), mag = (d.mag || 0) * A.mag * K / (K + T.res) * k * X.mag;
   return Math.max(1, Math.round(Math.max(0, phys - fightPlate(to) * (1 - (d.plateCut || 0))) + mag));          // (plateCut: an arrow that goes through plate)
 }
+// (plan 16, Lantern Moth) a kit's aloft k: it hangs out of reach, so the physical part of a blow that isn't an arrow
+// (d.arrow) takes only k of its damage, until it is broken and falls into reach
+const fightAloft = (to, d) => { const K = KITS[to.kind]; return K && K.aloft && !d.arrow && !to.broken && !(to.grounded > 0) ? K.aloft : 1; };
+// (plan 16, Thing on the Roof) a kit's aloftStag: while it hangs out of reach, a physical blow that isn't an arrow fills
+// its stagger gauge by the same share (arrows and spells bring it down). to.grounded: its turns on the floor after it
+// was brought down (a kit's grounded), open to every blow; counted down as it acts.
+const fightAloftStag = (to, d) => (KITS[to.kind] && KITS[to.kind].aloftStag && (d.str || 0) > (d.mag || 0) ? fightAloft(to, d) : 1);
 // The spread of one blow: one number from the fight's spread dice, every blow, whatever came of it.
 const fightSpread = F => 1 + SPREAD * (2 * F.spreadRng() - 1);
 
@@ -596,9 +696,13 @@ const FX = {
   protect:  { n: 3, mul: 2 / 3 },                     // takes less physical damage
   shell:    { n: 3, mul: 2 / 3 },                     // takes less magic damage
   revive:   { n: 0, hp: 0.25 },                       // once: when it falls, it gets back up with this share of its HP
+  frost:    { bad: true, n: 2, tight: 0.7 },          // (plan 16, Frozen Bearer) frost on the weapon: its own presses are judged in windows this size
 };
 const FX_BUSY = ['sleep', 'frozen', 'stun'];          // can't act, and can't guard
-const FX_OWN = ['weak', 'blind', 'silence', 'confused'];   // change what it does: they count its actions (a lost turn counts)
+const FX_OWN = ['weak', 'blind', 'silence', 'confused', 'frost'];   // change what it does: they count its actions (a lost turn counts)
+// (plan 16, Frozen Bearer) how much smaller a press's windows are for its maker: frost on a party member's weapon
+// shrinks the windows of their own presses (not their blocks); 1 for everything else
+const fxTight = (a, b) => (b.input !== 'guard' && fxHas(a.actor, 'frost') ? FX.frost.tight : 1);
 function fxActed(F, u) { if (u.fx) for (const id of FX_OWN) if (u.fx[id] && --u.fx[id].n <= 0) { delete u.fx[id]; fightEmit(F, 'fxEnd', { unit: u, id, how: 'over' }); } }
 const fxHas = (u, id) => !!(u.fx && u.fx[id]);
 const fxHelpless = u => FX_BUSY.some(id => fxHas(u, id));
@@ -608,6 +712,7 @@ const fxSpell = m => !!m && (m.kind === 'cast' || !!m.song || (m.blows || []).so
 function fightAfflict(F, u, id, o = {}) {
   const D = FX[id], K = KITS[u.kind];
   if (!D || u.down || (K.immune || []).includes(id) || (id === 'doom' && K.boss)) return null;
+  if (o.by && D.bad && KITS[o.by.kind].spare === u.kind) return null;          // (plan 16, Bell Wardens) kit.spare: they never ring a harm onto the one they raised
   u.fx = u.fx || {};
   const n = o.n || D.n, by = o.by, old = u.fx[id];
   let S;
@@ -688,20 +793,27 @@ function fxTurnStart(F, u) {
 // A blow lands: work out what it does from how it was answered.
 function fightResolve(F, a, b) {
   const m = a.move, attacking = a.actor.side === 'hero', g = b.grade, M = F.mods, inTime = g === 'clean' || g === 'good';
-  let evaded = false, bled = null, exposed = null, gilded = false, reapedGold = 0, thorn = 0, dmg = 0, counter = 0, counterStag = 0, crit = false, tempo = null, heal = 0, ward = 0, warded = 0, sunder = 0, marked = 0, reaped = 0, blessed = null, raised = null;
+  let evaded = false, bled = null, exposed = null, gilded = false, reapedGold = 0, thorn = 0, dmg = 0, counter = 0, counterStag = 0, crit = false, tempo = null, heal = 0, ward = 0, warded = 0, sunder = 0, marked = 0, reaped = 0, blessed = null, raised = null, item = null;
   const splash = [], heals = [];
   // (a move that strikes every enemy, m.all: once the one it was aimed at is down, it goes on at the next)
   if (attacking && m.all && a.target.down && F.living('enemy').length) a.target = F.living('enemy')[0];
+  // (plan 17) A per-blow target, for moves that jump from enemy to enemy (the archer's Ricochet, the mage's Chain Spark):
+  // a blow with hop k lands on the k-th enemy standing after the one the move was first aimed at, wrapping round (with
+  // one enemy, that one again; hop 0, the first). A move with hops: true goes on while any enemy stands.
+  if (attacking && b.def.hop != null) { const L = F.living('enemy'); a.hop0 = a.hop0 || a.target; if (L.length) a.target = L[(Math.max(0, L.indexOf(a.hop0)) + b.def.hop) % L.length]; }
   const spread = fightSpread(F);
   const cast = m.kind === 'cast', beat = !!b.def.beat, auto = b.input === 'auto', phys = (b.def.str || 0) > (b.def.mag || 0);
   const timing = (cast ? fightCastMul(a) * (auto && b.def.from != null ? fightChargeMul(a, b) / fightChargeMul(a) : 1) : auto ? fightChargeMul(a, b) : DMG_MULT[g])
     * (m.ult && !cast && !auto && !beat ? fightUltCharge(a) : 1)
+    * (m.charged && !m.ult && !cast && !auto && !beat ? fightUltCharge(a) : 1)          // (plan 17, Sunbreaker) a skill's charge beat (ult: 'charge') sets how hard its blows land, as Last Ember's keys do
     * (attacking && !beat && a.actor.heatMax ? 1 + HEAT_STEP * a.actor.heat : 1)
     * (attacking && !beat && a.actor.steadyMax ? 1 + (STEADY_STEP + (M.steadyMore || 0)) * a.actor.steady : 1)
     * (attacking && !beat && a.actor.bless ? BLESS_MUL : 1)
     * (auto && a.echoes && b.def.el && a.echoes.includes(b.def.el) ? 2 : 1);
   if (attacking && beat) {
     // a beat of a spell: the key is judged, and nothing lands until the last one
+  } else if (attacking && b.def.item) {
+    item = fightItem(F, a);          // (v0.48.0) a bottle from the pouch
   } else if (attacking && b.def.ward) {
     // a ward (v0.14.0): a shell of light over every hero standing, MAG times its scaling, that takes the
     // damage of enemy blows until it is used up or the caster's next turn comes (fightNextTurn)
@@ -734,6 +846,12 @@ function fightResolve(F, a, b) {
       h.hp += n; heals.push({ unit: h, heal: n });
       if (b.def.cleanse) fightCleanse(h);
     }
+  } else if (attacking && b.def.heal && fightKin(a.actor) && fightKin(a.actor).party) {
+    // (v0.52.0) the healer kindled: her mend reaches every hero standing
+    for (const h of F.living('hero')) {
+      const n = Math.min(h.hpMax - h.hp, Math.max(1, Math.round(b.def.heal * a.actor.st.mag * DMG_K * timing / DMG_MULT.clean * (1 + CHIME_STEP * a.actor.chime) * (m.cost ? M.skillMul : 1) * spread)));
+      h.hp += n; heals.push({ unit: h, heal: n }); if (b.def.cleanse) fightCleanse(h);
+    }
   } else if (attacking && b.def.heal) {
     // a mend: MAG times its scaling, at full power when every key is clean (no crits, no defences)
     heal = Math.max(1, Math.round(b.def.heal * a.actor.st.mag * DMG_K * timing / DMG_MULT.clean * (1 + CHIME_STEP * a.actor.chime) * (m.cost ? M.skillMul : 1) * spread));
@@ -745,14 +863,20 @@ function fightResolve(F, a, b) {
       const n = Math.max(1, Math.round(ECHO_WARD * a.actor.st.mag * DMG_K * timing / DMG_MULT.clean * (m.cost ? M.skillMul : 1) * spread * M.wardMul));
       a.target.ward = { n, max: n, by: a.actor.id };
     }
-  } else if (attacking) {
+  } else if (attacking && b.def.lull) {
+    // (plan 17) Lullaby: every answer clean, every enemy falls asleep; otherwise the one in front, if the song was in time
+    const every = fightPresses(a).every(q => q.grade === 'clean');
+    a.lulled = (every ? F.living('enemy') : inTime ? [a.target] : []).filter(o => fightAfflict(F, o, 'sleep', { n: b.def.lull, by: a.actor }));
+  } else if (attacking && m.ally && b.def.grant) {
+    // (v0.44.0) a status laid on an ally and nothing else (granted below)
+} else if (attacking) {
     // (what this showed of the target's elements, for the menu and the Archive: nothing here reads it)
     const el = b.def.el || m.el;
     if (el) { const x = fightElement(a.target, b.def, m); (F.aff = F.aff || {})[a.target.kind + ':' + el] = x > 1 ? 'weak' : x < 1 ? 'resist' : 'normal'; }
     // (gear: a clean press that is certain to crit takes no roll, and leaves the luck tally alone)
     const clean = cast ? fightPresses(a).every(q => q.grade === 'clean') : g === 'clean';
     // (v0.27.0 boons) the streak, Glass Edge, the first attack, low health, a counter's primer
-    const boost = (M.streakMul ? 1 + M.streakMul * Math.min(M.streakCap, F.streak || 0) : 1) * M.glassMul * (M.firstMul && !a.actor.acted ? 1 + M.firstMul : 1)
+    const boost = (fightKin(a.actor) && fightKin(a.actor).mul || 1) * (M.streakMul ? 1 + M.streakMul * Math.min(M.streakCap, F.streak || 0) : 1) * M.glassMul * (M.firstMul && !a.actor.acted ? 1 + M.firstMul : 1)
       * (M.lowMul && a.actor.hp < a.actor.hpMax / 3 ? 1 + M.lowMul : 1) * (1 + a.primed)
       * (M.lowFoeMul && a.target.hp < a.target.hpMax / 4 ? 1 + M.lowFoeMul : 1) * (M.fallMul ? 1 + M.fallMul * (F.fallen || 0) : 1);
     const sure = clean && ((M.critBroken && a.target.broken) || (M.openCrit && !a.target.opened) || (a.actor.steadyMax && a.actor.steady >= a.actor.steadyMax) || (b.def.sureAt && a.target.marks >= b.def.sureAt));
@@ -787,7 +911,8 @@ function fightResolve(F, a, b) {
     if (clean && !evaded) a.target.opened = true;
     dmg = evaded ? 0 : fightDamage(a.actor, a.target, b.def, m, boost * (m.cost ? M.skillMul : 1) * timing * reap * (crit ? critMul(a.actor) : M.nonCritMul) * (a.target.broken ? M.breakMult : 1) * spread, F.K);
     // (his cuts in time leave Marks: `mark` of them on a clean press, one fewer on a good one)
-    const mk = b.def.mark && inTime && a.actor.markMax ? (clean ? b.def.mark : b.def.mark - 1) + (clean ? M.markMore || 0 : 0) : 0;
+    const mk0 = b.def.mark && inTime && a.actor.markMax ? (clean ? b.def.mark : b.def.mark - 1) + (clean ? M.markMore || 0 : 0) + (b.perfect && b.def.goldMore ? b.def.goldMore : 0) : 0;          // (plan 17, Fleche) goldMore: that many more Marks from the gold core
+    const mk = mk0 > 0 && fightKin(a.actor) && fightKin(a.actor).mark ? mk0 + fightKin(a.actor).mark : mk0;          // (v0.52.0) the duelist kindled: one Mark more
     if (mk > 0 && !a.target.down) {
       const n0 = a.target.marks; a.target.marks = Math.min(a.actor.markMax, n0 + mk); marked = a.target.marks - n0;
       // (v0.27.2) the sweep's perfect zone: one of them golden (even onto a full set, a purple one turns gold)
@@ -798,10 +923,11 @@ function fightResolve(F, a, b) {
     // (m.all: the same blow lands on every other enemy standing, each with its own spread, the crit shared)
     // (Echo of water on the lattice's drop: it arcs to every other enemy, at half damage)
     const arc = !m.all && a.echo === 'water' && b.def.storm;
-    if (m.all || arc) for (const o of F.living('enemy')) if (o !== a.target) {
+    const pierce = !m.all && !arc && !evaded && fightKin(a.actor) && fightKin(a.actor).pierce;          // (v0.52.0) the archer kindled: every arrow goes through
+    if (m.all || arc || pierce) for (const o of F.living('enemy')) if (o !== a.target) {
       if (el) { const x = fightElement(o, b.def, m); F.aff[o.kind + ':' + el] = x > 1 ? 'weak' : x < 1 ? 'resist' : 'normal'; }
       if (mk > 0) o.marks = Math.min(a.actor.markMax, o.marks + mk);
-      splash.push({ unit: o, arc, marked: mk > 0, dmg: fightDamage(a.actor, o, b.def, m, boost * (arc ? ECHO_ARC : 1) * (m.cost ? M.skillMul : 1) * timing * (crit ? critMul(a.actor) : 1) * (o.broken ? M.breakMult : 1) * fightSpread(F), F.K) });
+      splash.push({ unit: o, arc, marked: mk > 0, dmg: fightDamage(a.actor, o, b.def, m, boost * (arc ? ECHO_ARC : pierce ? pierce : 1) * (m.cost ? M.skillMul : 1) * timing * (crit ? critMul(a.actor) : 1) * (o.broken ? M.breakMult : 1) * fightSpread(F), F.K) });
     }
     // (healAll: the blow also mends every hero standing, MAG times it, by this press's timing)
     if (b.def.healAll) for (const h of F.living('hero')) {
@@ -827,6 +953,9 @@ function fightResolve(F, a, b) {
       // a block: perfect (clean) turns the whole blow aside; good takes half
       // (v0.31.0) a Blind attacker's physical blow: any block in time stops it
       dmg = g === 'clean' || (g === 'good' && phys && fxHas(a.actor, 'blind')) ? 0 : g === 'good' ? Math.ceil(full * M.goodBlock) : full;
+      // (plan 16, Thing on the Roof) a grab blocked in time (blow grab: true) is a hero who got away: its drop (blow
+      // drop: true, which takes no press) has no one to drop
+      if (b.def.drop && fightEscaped(a)) dmg = 0;
       // the last blow of a string, and every blow of it blocked perfectly: a counter, always a crit
       if (b.i === a.blows.length - 1 && a.blows.every(q => q.grade === 'clean' && q.key === 'act')) {
         const hero = a.target, more = a.blows.length - 1, HK = KITS[hero.kind];
@@ -849,9 +978,19 @@ function fightResolve(F, a, b) {
   const inf = b.def.inflict, lulls = !!inf && inf.id === 'sleep';
   if (dmg > 0) dmg = fxStruck(F, a.target, dmg, phys, lulls);
   for (const s of splash) s.dmg = fxStruck(F, s.unit, s.dmg, phys, lulls);
-  if (inf && (attacking ? inTime && !evaded && !b.def.ally : !inTime)) for (const t of [a.target, ...splash.map(s => s.unit)]) fightAfflict(F, t, inf.id, { n: inf.n, by: a.actor });
+  // (plan 16, Thunder Ram) b.def.shock: an enemy blow whose inflict also goes off on a merely good block; only a
+  // perfect block (or a dodge in time) is safe
+  const shockGood = !attacking && b.def.shock && g === 'good' && b.key !== 'dodge';
+  if (inf && (attacking ? (b.def.cleanOnly ? g === 'clean' : inTime) && !evaded && !b.def.ally : !inTime || shockGood)) for (const t of [a.target, ...splash.map(s => s.unit)]) fightAfflict(F, t, inf.id, { n: inf.n, by: a.actor });
   // (v0.31.2) his hits in time may set it burning, more likely the more Heat he has (asked before this blow's Heat is added)
   if (attacking && inTime && !evaded && !beat && dmg > 0 && !a.target.down && burnChance(a.actor, b.def) > 0 && fxBurnRoll(F, a.actor, b.def)) fightAfflict(F, a.target, 'burn', { by: a.actor });
+  else if (attacking && g === 'clean' && !evaded && !beat && dmg > 0 && !a.target.down && fightKin(a.actor) && fightKin(a.actor).burn) fightAfflict(F, a.target, 'burn', { by: a.actor });          // (v0.52.0) the hero kindled: clean cuts set it burning
+  // (plan 16, Cinder Beetle) a kit with hotShell burns whoever lands a physical blow on it up close (not ranged, not a
+  // spell), once an attack, unless its shell is cool; a move of its own with vent cools it until its next move
+  if (attacking && KITS[a.target.kind].hotShell && !a.target.shellCool && !m.ranged && m.kind !== 'cast' && phys && !evaded && dmg > 0 && !a.scorched && !a.actor.down) { a.scorched = true; a.target.scorched = F.t; fightAfflict(F, a.actor, 'burn', { by: a.target }); }
+  if (!attacking && KITS[a.actor.kind].hotShell) { if (!m.vent) a.actor.shellCool = false; else if (b.i === a.blows.length - 1) a.actor.shellCool = true; }
+  // (v0.44.0) Study: a clean release, and the archer knows what to watch it for, for the rest of the fight
+  if (attacking && b.def.study && g === 'clean' && !a.target.down && !a.target.studied) { a.target.studied = true; fightEmit(F, 'studied', { unit: a.target }); }
   if (attacking && b.def.grant && inTime) for (const t of m.party ? F.living('hero') : [a.target]) fightAfflict(F, t, b.def.grant.id, { n: b.def.grant.n, by: a.actor });
   if (!attacking && dmg && a.target.brace) dmg = Math.max(1, Math.ceil(dmg * BRACE_TAKE));
   // a ward takes what it can of the blow first
@@ -894,6 +1033,8 @@ function fightResolve(F, a, b) {
   const wasDown = a.target.down;
   b.dmg = dmg; b.crit = crit; b.at = F.t;
   fightHurt(F, a.target, dmg);
+  // (plan 16, Frozen Bearer) its dark blade: the hero's fire landing in time on it, once it is low enough, lights it
+  if (attacking && inTime && !evaded && a.target.dark && a.actor.kind === 'hero' && (b.def.el || m.el) === 'fire' && a.target.hp <= a.target.hpMax * a.target.dark.from) fightLight(F, a.target, a.actor);
   // (v0.27.0, Reaper's Due: felling an enemy)
   if (attacking && !wasDown && a.target.down && (M.killFocus || M.killHeal)) {
     fightGain(a.actor, M.killFocus);
@@ -905,18 +1046,21 @@ function fightResolve(F, a, b) {
   // tempo, by timing: a blow can haste its striker (haste: { clean: turns, good: turns }) or push the
   // target's next turn back (push: { clean: share of its wait, good: share })
   if (attacking && inTime) {
-    const h = b.def.haste && b.def.haste[g], p = b.def.push && b.def.push[g];
+    const h = b.def.haste && b.def.haste[g] && (!b.def.hasteAll || fightPresses(a).every(q => q.grade === 'clean')), p = b.def.push && b.def.push[g];          // (plan 17) hasteAll: only when every press was clean
     if (h) { const n = h + M.hasteMore; a.actor.haste = Math.max(a.actor.haste, n); a.actor.slow = 0; a.hasted = true; tempo = { unit: a.actor, kind: 'haste', n }; }
     if (p && !a.target.down) { a.target.next += (100 / a.target.spd) * p; tempo = { unit: a.target, kind: 'push', n: p }; }
   }
   // (v0.26.0) pushAll: every enemy's next turn pushed back by that share of its wait (half on a good press)
   if (attacking && inTime && b.def.pushAll) { for (const o of F.living('enemy')) o.next += (100 / o.spd) * b.def.pushAll * (g === 'clean' ? 1 : 0.5); tempo = { unit: a.target, kind: 'push', n: b.def.pushAll, all: true }; }
+  // (plan 16, Fogfang) b.def.rally: an enemy blow (guarded or not: it is the howl before it) brings every other
+  // living enemy's next turn sooner, by that share of its wait (one howls and the others go first)
+  if (!attacking && b.def.rally) for (const o of F.living('enemy')) if (o !== a.actor) o.next = Math.max(F.now, o.next - (100 / o.spd) * b.def.rally);
   // (Echo of water on the lance: the target is chilled, its next turn later (v0.31.0: was 'freezes'; Frozen is now the status))
   if (attacking && auto && a.echo === 'water' && b.def.lance && !a.target.down) { a.target.next += (100 / a.target.spd) * ECHO_FREEZE; tempo = { unit: a.target, kind: 'freeze', n: ECHO_FREEZE }; }
   // stagger: the hero's clean and good presses fill the target's gauge (twice as fast against a weakness);
   // perfect blocks and the counter fill the attacker's
   const foe = attacking ? a.target : a.actor;
-  const add = attacking ? (beat || b.def.heal || evaded ? 0 : cast ? (inTime ? b.def.wt * timing / DMG_MULT.clean : 0) : g === 'clean' ? b.def.wt : g === 'good' ? b.def.wt * STAG_GOOD : 0) * (fightElement(a.target, b.def, m) > 1 ? 2 : 1)
+  const add = attacking ? (beat || b.def.heal || evaded ? 0 : cast ? (inTime ? b.def.wt * timing / DMG_MULT.clean : 0) : g === 'clean' ? b.def.wt : g === 'good' ? b.def.wt * STAG_GOOD : 0) * (fightElement(a.target, b.def, m) > 1 ? 2 : 1) * fightAloftStag(a.target, b.def)          // (plan 16, Thing on the Roof)
     : (g === 'clean' && b.key === 'act' ? STAG_BLOCK * M.blockStag : 0) + counterStag;
   let broke = false;
   if (add && foe.stagMax && !foe.broken && !foe.down) {
@@ -943,7 +1087,7 @@ function fightResolve(F, a, b) {
   // the fight's tally, for the summary after it (nothing reads these during the fight)
   const S = F.stats;
   if (attacking) { S.dealt += dmg; S.best = Math.max(S.best, dmg); }
-  else { S.taken += dmg; if (g === 'clean' && b.key === 'act') S.perfect++; if (b.key === 'dodge' && (g === 'clean' || g === 'good')) S.dodges++; }
+  else { S.taken += dmg; if (g === 'clean' && b.key === 'act') { S.perfect++; fightKindleGain(F, a.target, KINDLE_GUARD); } if (b.key === 'dodge' && (g === 'clean' || g === 'good')) S.dodges++; }
   if (counter) { S.counters++; S.dealt += counter; S.best = Math.max(S.best, counter); }
   if (crit) S.crits++;
   a.bi++; a.lastL = b.L;
@@ -952,7 +1096,7 @@ function fightResolve(F, a, b) {
   if (attacking && a.bi >= a.blows.length && m.echo && a.actor.echoMax && fightPresses(a).every(q => q.grade === 'clean' || q.grade === 'good')) {
     const E = a.actor.echoes; E.push(m.echo); if (E.length > a.actor.echoMax) E.shift(); a.echoed = m.echo;
   }
-  const last = a.bi >= a.blows.length, stop = (m.all ? !F.living('enemy').length : m.spread ? !F.living('hero').length : a.target.down) || a.actor.down;
+  const last = a.bi >= a.blows.length, stop = (m.all || m.hops ? !F.living('enemy').length : m.spread ? !F.living('hero').length : a.target.down) || a.actor.down;
   // a missed press ends a hero's chain there
   if (attacking && (g === 'miss' || g === 'wrong') && !last && !stop && !m.noCut) a.cut = true;
   if (last || a.cut || stop) {
@@ -969,7 +1113,7 @@ function fightResolve(F, a, b) {
   let h = F.digest;
   for (const v of [F.n, GRADES.indexOf(g), dmg, counter, crit ? 1 : 0, ...F.units.map(u => u.focus), ...F.units.map(u => u.heat), ...F.units.map(u => u.echoes.length), ...F.units.map(u => u.hp)]) h = Math.imul(h ^ v, 16777619) >>> 0;
   F.digest = h;
-  fightEmit(F, 'land', { act: a, blow: b, grade: g, dmg, counter, crit, tempo, heal, d: b.d, broke: broke ? foe : null, splash, heals, ward, warded, shatter, thorn, sunder, marked, reaped, blessed, raised, gilded, reapedGold, bled, exposed, evaded });
+  fightEmit(F, 'land', { act: a, blow: b, grade: g, dmg, counter, crit, tempo, heal, d: b.d, broke: broke ? foe : null, splash, heals, ward, warded, shatter, thorn, sunder, marked, reaped, blessed, raised, gilded, reapedGold, bled, exposed, evaded, item });
 }
 
 // How far an action sets its fighter's next turn back: the move's delay, or for a hero what the
@@ -986,6 +1130,8 @@ function fightEndAction(F) {
   if (!a.hasted) { if (u.haste > 0) { k = TEMPO.haste; u.haste--; } else if (u.slow > 0) { k = TEMPO.slow; u.slow--; } }
   u.next = F.now + (100 / u.spd) * fightDelay(F, a) * k;
   fxActed(F, u);          // (v0.31.0) Weak, Blind, Silence, Confused count its actions
+  // (plan 16, Bell Wardens) a kit with songUndo: any song of the party's (the healer's) undoes every harm it laid on the party
+  if (u.side === 'hero' && a.move.song) for (const h of F.living('hero')) for (const id in h.fx) { const by = h.fx[id].by != null && F.units[h.fx[id].by]; if (by && FX[id] && FX[id].bad && KITS[by.kind].songUndo) { delete h.fx[id]; fightEmit(F, 'fxEnd', { unit: h, id, how: 'song', by: u }); } }
   if (!a.move.ally && a.blows.some(q => !q.def.beat)) { if (u.bless > 0) u.bless--; if (u.side === 'hero' && a.move.blows.length) u.acted = true; }          // (a blessing lasts that many of their attacks)
   // (v0.28.0) Expose lasts that many of his attacks after the one that gave it
   if (u.xp && a.blows.some(q => !q.def.beat)) { if (u.xp.fresh) u.xp.fresh = false; else if (--u.xp.n <= 0) u.xp = null; }
@@ -993,6 +1139,7 @@ function fightEndAction(F) {
   if (u.bare && !a.unmask && !F.living('enemy').some(q => q.marks > 0)) fightMask(F, u, a.remask);
   if (a.move.plateUp && u.platesMax) { u.plates = u.platesMax; fightPlates(u); fightEmit(F, 'plated', { unit: u }); }
   if (a.move.stance && !u.broken && !u.down) u.stance = a.move.stance;
+  if (u.grounded > 0 && !u.broken) u.grounded--;          // (plan 16, Thing on the Roof) a turn on the floor gone
   fightEmit(F, 'actEnd', { act: F.lastAct });
   if (!F.living('enemy').length) { F.over = 'won'; F.phase = 'over'; fightEmit(F, 'over', { result: 'won' }); return; }
   if (!F.living('hero').length) { F.over = 'lost'; F.phase = 'over'; fightEmit(F, 'over', { result: 'lost' }); return; }
@@ -1000,6 +1147,21 @@ function fightEndAction(F) {
 }
 
 function fightMask(F, u, shown) { u.bare = false; u.bareAt = undefined; u.maskAt = undefined; fightEmit(F, 'mask', { unit: u, shown: !!shown }); }
+
+const SWAP_T = 1.05;          // (v0.38.0) how long a swap's run takes before the newcomer acts
+function fightSwap(F, out, inn) {
+  const i = F.units.indexOf(out), bi = (F.bench || []).indexOf(inn);
+  if (i < 0 || bi < 0 || out.side !== 'hero' || out.kind === 'hero' || inn.down || F.over) return false;
+  if (F.phase !== 'menu' || (F.turn && F.turn.side !== 'hero')) return false;
+  const acting = F.turn === out;
+  inn.id = out.id; inn.x = out.x; inn.y = out.y;
+  F.units[i] = inn; F.bench[bi] = out; out.id = -1;
+  if (acting) { inn.next = F.now - 1e-6; F.turn = null; F.phase = 'gap'; F.gapT = F.t + SWAP_T; }
+  else inn.next = Math.max(F.now, out.next);
+  inn.brace = false;
+  fightEmit(F, 'swap', { out, inn, acting, slot: i });
+  return true;
+}
 
 function fightNextTurn(F) {
   // the living fighter whose next turn comes first (by speed and by the weight of what it last did)
@@ -1054,6 +1216,7 @@ function fightNextTurn(F) {
   if (u.broken) {
     // the turn after: it gets up, the gauge empty, and acts
     u.broken = false; u.stag = 0;
+    if (KITS[u.kind].grounded) u.grounded = KITS[u.kind].grounded;          // (plan 16, Thing on the Roof) it gets up on the floor
     fightEmit(F, 'recover', { unit: u });
   }
   // (v0.26.0) her lantern's glow: as her turn comes, whoever of the party is lowest is mended a little, more with her Resonance
@@ -1061,18 +1224,25 @@ function fightNextTurn(F) {
     const low = F.living('hero').filter(q => q.hp < q.hpMax).sort((p, q) => p.hp / p.hpMax - q.hp / q.hpMax || p.id - q.id)[0];
     if (low) { const n = Math.min(low.hpMax - low.hp, Math.max(1, Math.round(GLOW_HEAL * u.st.mag * DMG_K * u.chime))); low.hp += n; fightEmit(F, 'heal', { unit: low, heal: n, glow: u }); }
   }
+  // (v0.52.0) Kindle: a full gauge kindles them now; kindled, it burns down a third each turn, then goes out
+  if (F.kindle && u.side === 'hero') {
+    if (u.kindled) { if (--u.kindled <= 0) { u.kindled = 0; u.kin = 0; fightEmit(F, 'kindleEnd', { unit: u }); } else u.kin = Math.round(KINDLE_MAX * u.kindled / KINDLE_TURNS); }
+    else if ((u.kin || 0) >= KINDLE_MAX) { u.kindled = KINDLE_TURNS; u.kinT = F.t; F.stats.kindles = (F.stats.kindles || 0) + 1; fightEmit(F, 'kindle', { unit: u }); }
+  }
   fightEmit(F, 'turn', { unit: u });
   if (u.side === 'hero') F.phase = 'menu';
   else {
     // an enemy goes for one hero; with a party, which one comes from its own dice
     let id = (F.script && F.script.move(F, u)) || KITS[u.kind].ai(F, u);
+    if (u.learn && !F.script && typeof learnPick === 'function') id = learnPick(F, u, id);          // (plan 16, monsters learn)
     const hs = F.living('hero');
     // (v0.31.0) silenced: a spell gives way to its first move that isn't one; with none, the turn goes by
     if (fxHas(u, 'silence') && fxSpell(MOVES[id])) {
       id = (KITS[u.kind].moves || []).find(k => !fxSpell(MOVES[k]));
       if (!id) { u.next = F.now + 100 / u.spd; fxActed(F, u); fightEmit(F, 'lost', { unit: u, why: 'silence' }); F.phase = 'gap'; F.gapT = F.t + TURN_GAP + 0.3; return; }
     }
-    fightStart(F, u, id, hs.length > 1 ? hs[Math.floor(F.aimRng() * hs.length)] : hs[0]);
+    // (plan 16, monsters learn) a move with aimBack goes for whoever stands furthest back (the party's back row)
+    fightStart(F, u, id, MOVES[id].aimBack && hs.length > 1 ? hs.reduce((b, q) => (q.x < b.x ? q : b)) : hs.length > 1 ? hs[Math.floor(F.aimRng() * hs.length)] : hs[0]);
   }
 }
 
@@ -1153,7 +1323,7 @@ function botDuel(B, foes) {
 
 function botStep(B) {
   const F = B.F, o = B.o, r = B.r;
-  if (F.phase === 'menu') { if (B.readyAt < 0) B.readyAt = F.t + 0.25; if (F.t >= B.readyAt) botChoose(B); return; }
+  if (F.phase === 'menu') { if (B.readyAt < 0) B.readyAt = F.t + 0.25 + (F.turn.kindled === KINDLE_TURNS && F.turn.kinT != null && F.t - F.turn.kinT < 0.2 ? 1.25 : 0); if (F.t >= B.readyAt) botChoose(B); return; }          // (v0.52.1: waits out Kindle's moment, as the menu does)
   B.readyAt = -1;
   if (F.phase !== 'act') return;
   const a = F.act, b = a.blows[a.bi];
@@ -1172,10 +1342,12 @@ function botStep(B) {
     b.want = t < b.L ? 'clean' : 'good';
     return;
   }
-  const gk = F.mods.glassTight, W = { clean: F.win.clean * gk, good: F.win.good * gk, late: F.win.late * gk }, key = fightWants(b), other = QWER.includes(key) ? QWER[(QWER.indexOf(key) + 1 + Math.floor(r() * 3)) % 4]
+  const gk = F.mods.glassTight * fxTight(a, b), W = { clean: F.win.clean * gk, good: F.win.good * gk, late: F.win.late * gk }, key = fightWants(b), other = QWER.includes(key) ? QWER[(QWER.indexOf(key) + 1 + Math.floor(r() * 3)) % 4]
     : SPELL_KEYS.includes(key) ? SPELL_KEYS[(SPELL_KEYS.indexOf(key) + 1 + Math.floor(r() * 7)) % 8] : key === 'act' ? 'dodge' : 'act';
   if (b.input === 'hold') {
-    // hold from early on, and let go: clean, good, too soon or never
+    // hold from early on, and let go: clean, good, too soon or never (with a notch, never is an overdraw)
+    // (plan 17, charge to perfect: a notch's windows are tighter)
+    if (b.def.notch != null) for (const k in W) W[k] *= TAUT_K;
     const down = Math.max(b.open, b.L - 0.8) + 0.02 + r() * 0.1;
     F.press('act', down);
     if (r() < (o.skill || 0)) { b.want = 'clean'; F.press('release', b.L + (r() * 2 - 1) * W.clean * 0.9); }

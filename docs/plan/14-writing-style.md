@@ -1,0 +1,188 @@
+# 14 · Writing style (draft, 2026-12-06)
+
+You said: "I want the writing to be as little AI sounding as possible too! Give characters personality", "please make
+sure the writing is easy to understand and enjoy, maybe young adult 15-18 year old level", "study scripts of other
+games like ffx and clair and dq!" and then "writing style would be nice!"
+
+This is the guide every story line gets written from. It covers what the story text should feel like, how a line is
+built, and how to check one. It comes from the scripts studied in plan 12, section 9, most of all the complete Final
+Fantasy X script you gave me. Methods only: no lines are taken from any game.
+
+It covers story text: cutscenes, camp scenes, remarks, the ember's voice, events and lines in fights. Menus, move
+cards and the glossary keep their own plain-words rule.
+
+Every example line here is a draft. Nobody is named, because the names are yours.
+
+## 1. What it should feel like
+
+- **Warm and quick.** These are people who like each other and are a bit tired.
+- **Funny in small ways.** Someone burns the soup. Nobody does a comedy routine.
+- **Sad things are said small.** The bigger the feeling, the shorter the line.
+- **Nothing sounds written.** If a line would look good on a poster, it's wrong.
+
+## 2. How a line is built
+
+### Length
+- **Most lines are five to eight words.** A text box holds one or two short sentences.
+- **Three boxes in a row from one person is a lot.** After that, someone else talks or something happens.
+- **Long talk lives in one place the player chooses to visit,** such as the Archive. Never in a main scene.
+
+### Shape
+- **Half sentences are fine.** "Which way did it go?" beats "Do you know which way it went?"
+- **People trail off.** "..." is allowed, and a pause can be a box of its own. They rarely cut each other off.
+- **Always use short forms:** "I'm", "don't", "you'll". Only the villain sometimes says the full words.
+- **Questions and answers don't have to match.** Someone asks one thing and gets an answer to another.
+
+### Punctuation
+- No long dashes and no semicolons in story text. Use a full stop.
+- **"!" is rationed.** The mage and the rival get them. The hero and the archer almost never do.
+- No capitals for shouting. If someone shouts, the line is short and has a "!".
+- Stage notes like *(laughs)* are rare. If the line needs one to work, rewrite the line.
+
+### Names
+- People don't keep saying each other's names. A name is for calling across a field, or for the one moment it matters.
+- Nicknames say more than names. The rival has one for the hero and never uses anything else.
+
+## 3. Words
+
+- **Easy words.** A 15-year-old never has to stop and work a sentence out. Nothing childish either.
+- **Say the plain thing:** "the hole in the sky", "it hurts", "I was scared".
+- **Words to keep out of story text.** They are what makes fantasy writing sound machine-made:
+  - destiny, fate, prophecy, chosen;
+  - darkness, shadows, ancient, forgotten, realm;
+  - whispers, embrace, tapestry, shattered (unless something really broke);
+  - journey, when someone means a walk.
+- **No old-time speech.** No "'tis", "thee" or "good sir".
+- **No accents written out,** and no catchphrases.
+- **Different people can have different words for the wound** (an idea). The villain's house would have a gentle name
+  for it. The archer would have a rude one. What someone calls it shows which side they're on.
+
+## 4. Who is talking
+
+Cover the name and it should still be clear who said it. Each voice has its own length, its own habit and one
+thing it never does. The full sheets are in plan 12, section 9.
+
+| Character | Typical line | Habit | Never |
+|---|---|---|---|
+| The hero | 4 words or fewer | counts things | says how he feels |
+| The mage | 8 to 10 words, changing direction | "Okay, so" | lies well |
+| The duelist | 6 to 8 words | a boast, then how long it took him | puts anyone down |
+| The archer | 5 words or fewer | counts what's left | wastes a word |
+| The healer | 5 to 7 words, mostly orders | tells people to sit | gives up on someone |
+| The master | short | "nearly" | praises to your face |
+| The rival | medium, loud | the score | is cruel |
+| The villain | 12 words or more, polite | asks questions, says thank you | lies, shouts or cackles |
+| The sibling | grows from one word to full lines | corrects his form | says they're proud of him |
+
+**A habit turns up in about one line in seven.** More than that and it becomes a catchphrase.
+
+## 5. How things get said
+
+### Facts
+- **Nobody explains the world.** The mage asks, because she is new to the mountain. The archer answers, because she
+  grew up under it. Her answers are five words long.
+- **Someone is wrong and gets corrected.** The mage's early guesses about the wound are wrong, and she crosses them
+  out one at a time.
+- **If two people both know a thing, neither of them says it.**
+
+### Jokes
+- **A joke comes from who the person is.** The hero thinks he can cook. The mage names monsters. The duelist admits
+  how many times he fell over learning a move.
+- **Running jokes last for many runs.** The hero's count. The mask answers. The soup.
+- **A silly, simple way of saying a true thing beats a wise saying.**
+- Nobody notices that they're being funny.
+
+### Sad parts
+- **Short lines, and somebody says something ordinary.** About food, or the time, or whose turn it is.
+- **Feelings can be said in opposite words.** "You were always slow" can mean "I missed you".
+- **Say sorry for the small thing.** The big thing goes unsaid, and the player fills it in.
+- **A goodbye is under ten lines.** Nobody makes a speech.
+- **The happy plans come first.** What the party says they'll do afterwards is what hurts later (section 7).
+
+### The villain
+- He is polite from the first scene to the last. He asks questions. He waits for the answer.
+- He never lies. If a line of his isn't true, it's cut.
+- His lines are about twice as long as anyone else's, and that is how the ear knows him.
+
+## 6. Each kind of text
+
+| Kind | Where | How it sounds | Example (draft) |
+|---|---|---|---|
+| **The looking-back voice** | cutscene panels with no speaker | First person, looking back. It uses "was" and "maybe". It says what wasn't said out loud that day. It speaks less and less as the game goes on. | "There's a hole in the sky above our mountain. You stop looking up, after a while." |
+| **A scene** | cutscenes, camps | Two to twelve boxes. It ends on something ordinary. | section 7 |
+| **A remark** | camp, one per member | One or two sentences about what just happened. It never retells it. | Mage, after the Shell Beast: "Okay, so the shell grows back. Good to know. I hate it." |
+| **The ember** | on a fall, at the start of a run | One line. One word at first. | "Up." |
+| **An event** | "?" stops | Two or three plain sentences. What you see, then what's odd about it. The effect goes on the button, as plan 02 says. | "A sword stands in the ground by the road. Someone wrapped the grip in blue cloth. It's cold." |
+| **In a fight** | over a fighter's head | Five words or fewer. | Mage: "Leave the shell to me." |
+| **A boss** | once, at the start or the turn of a fight | One line. People only. Monsters don't talk. | Villain: "Thank you for coming all this way." |
+
+## 7. Before and after
+
+The lines on the left are in the game now. I wrote them as a first draft, before any of this. They are the easiest
+way to show the difference.
+
+| Now | What's wrong | In this style |
+|---|---|---|
+| Narrator: "Far above the cliff road, the sky is torn open. Embers fall from the wound, and fiends climb down the mountain after them. No one who has gone up that road has come back down." | It reads well and sounds like a book. Nobody is saying it. | "There's a hole in the sky above our mountain. It was there before I was born. You stop looking up, after a while. People go up the road to close it. They don't come back. ...I didn't either." |
+| Hero: "Then I'll keep climbing. However long it takes, I'll reach it." | A speech. He doesn't make speeches. | "Then I'll go again." |
+| Master: "Before the road, the way of the blade. Into the yard. The golem will not go easy on you." | The first half is a wise saying. | "Yard. Now. The golem's been bored." |
+| Mage: "You fight like someone with somewhere to be." | A poster line. Too neat for someone who was just attacked. | "You're in a hurry. Where are you going? Sorry. Thank you. Where are you going?" |
+| Hero: "Up there. The wound in the sky." | He is explaining. He wouldn't. | "Up." |
+| Mage: "Then you'll want someone who can do magic. Lead on!" | Fine, but it could be anyone. | "Up where? Up there? Okay, so... okay. You'll want someone who can do magic, then." |
+
+Two lines already in the game that are right as they are:
+- Master: "Reach it? You can barely hold that sword the right way up."
+- Mage: "Stay back! I have a book, and I know how to use it!"
+
+**About the first row:** that rewrite makes the opening's voice a person, and "I didn't either" tells the player the
+speaker went up the road and never came down. If the narrator is the sibling (an idea in plan 12), that line is the
+whole secret hidden in the first minute. Cut it if it gives away too much.
+
+## 8. A whole scene in the style
+
+The first campfire of area 2. All five sit round one fire for the first time. This is the night bonds begin (your
+rule), and it is where the happy plans get said. The hero is stirring a pot. Nobody asked him to.
+
+> **Healer:** Sit. All of you. You too.
+> **Archer:** I am sitting.
+> **Healer:** Sit like you mean it.
+> **Mage:** Okay, so, question. When it's closed. What does everyone do after?
+> **Archer:** Sleep.
+> **Mage:** After that.
+> **Archer:** ...Sleep more.
+> **Duelist:** I'd like to do one show where nothing tries to eat the crowd.
+> **Healer:** I'm cooking for the whole street. Three days. Nobody leaves hungry.
+> **Mage:** I finish the book. Obviously. What about you?
+> **Hero:** ...
+> **Hero:** Soup's ready.
+> **Duelist:** Huh.
+> **Archer:** It's bad.
+> **Duelist:** It's very bad. I respect how sure he was.
+> **Healer:** Give me the spoon.
+
+What it is doing:
+- Everyone answers the mage's question in their own way. The hero doesn't answer, and nobody says so.
+- No line is over twelve words. Most are under six.
+- It ends on a spoon.
+- Later, after the twist, the game can bring these answers back.
+
+## 9. Checking a line
+
+Before a line goes in:
+1. **Say it out loud.** Would a person say it?
+2. **Cover the name.** Is it still clear who said it?
+3. **Count the words.** Is it inside that character's length?
+4. **Is anyone explaining something the listener already knows?** Cut it.
+5. **Is the feeling said straight out?** Put it under something ordinary.
+6. **Could it go on a poster?** Rewrite it.
+7. **Is there a word from the keep-out list?** Change it.
+
+**A tool for the numbers** (proposed in plan 12): it reads every story line and reports each character's typical
+length, how many lines are questions, how many have a "!", and how often the habit turns up. It can't tell whether a
+line is good. It can tell when the hero has started making speeches.
+
+## 10. Questions for you
+
+1. Does the scene in section 8 sound like the game you want?
+2. Is the opening rewrite too much of a giveaway, with "I didn't either"?
+3. Any words you want added to the keep-out list, or taken off it?

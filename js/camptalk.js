@@ -1,0 +1,235 @@
+'use strict';
+// CAMP TALK (v0.45.0): what is said at a rest's campfire in area 1. The story plan (docs/plan/12-story.md):
+// "In area 1, a camp is simple. It has a short set scene for the story, and each member has one remark about what
+// just happened (one or two sentences, read or skipped as the player likes)." No bonds yet: those start at area 2's
+// first campfire.
+//
+//  - A set scene plays once, the first time its moment comes: the first rest with the mage at the fire is
+//    "the first night" (js/campnight.js). Space goes to the next line, Escape skips it.
+//  - After that the rest has a Talk choice: everyone at the fire says one thing about the run so far (who they
+//    fought, how hurt they are, gold, falls). It costs nothing and doesn't end the rest.
+//
+// Lines follow docs/plan/14-writing-style.md: the hero short and counting, the mage asking, naming monsters and
+// writing everything down.
+
+// ---------------------------------------------------------------- the remarks
+// c (what the run has been, from CampTalk.context): each member's list in the order they would rather say them;
+// the first that fits and hasn't been said this run is said
+const NUM_WORD = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const numWord = n => (n < NUM_WORD.length ? NUM_WORD[n] : String(n));
+const capWord = w => w.charAt(0).toUpperCase() + w.slice(1);
+
+const CAMP_REMARKS = {
+  mage: [
+    { id: 'm-sleeve', mood: 'flustered', when: c => c.mageLow, text: 'I\'m fine! I froze my own sleeve, that\'s all. Don\'t tell anyone.' },
+    { id: 'm-face', mood: 'pout', when: c => c.heroLow, text: 'That\'s your not-fine face. I have a page on it.' },
+    { id: 'm-pip', mood: 'worried', when: c => c.night && c.felled('duskwing') >= 2, text: 'Pip\'s whole family keeps finding us. Do you think they\'re upset?' },
+    { id: 'm-tusk', mood: 'determined', when: c => c.felled('tusker') >= 1, text: 'Okay, so the tuskers only charge in straight lines. Mostly. I wrote "mostly".' },
+    { id: 'm-golem', mood: 'surprised', when: c => c.felled('golem') >= 1, text: 'The stone one had a crack down its back. Did you see it? I drew it.' },
+    { id: 'm-gold', mood: 'happy', when: c => c.gold >= 60, text: 'We have so much gold. Is this a lot? I\'ve never bought a sword.' },
+    { id: 'm-book', mood: 'happy', when: c => c.boons >= 4, text: 'My book\'s nearly full. I might need a second book. Or smaller writing.' },
+    { id: 'm-map', mood: 'neutral', when: c => c.falls >= 1, text: 'We\'ve been up this road before. I\'ve started drawing a map of it.' },
+    { id: 'm-fog', mood: 'pout', when: c => c.act >= 2 && Bank.story.metStranger, text: 'The man with the lantern said the fog was bad. He was right. I hate that.' },          // (v0.50.0)
+    { id: 'm-wound', mood: 'worried', when: () => true, text: 'Is the wound a door, or a hole? I\'ve crossed out both twice.' },
+    { id: 'm-first', mood: 'determined', when: () => true, text: 'Tomorrow I\'m going first. Just once. To see what it\'s like.' },
+  ],
+  // (v0.49.0) the others, once they've joined. One or two sentences about what just happened. No bonds: those
+  // start at area 2's first campfire.
+  duelist: [
+    { id: 'd-low', mood: 'flustered', when: c => c.low('duelist'), text: 'That one got me. Fair. I was showing off.' },
+    { id: 'd-herolow', mood: 'neutral', when: c => c.heroLow, text: 'You took a lot today. I\'ll go in first tomorrow.' },
+    { id: 'd-act', mood: 'bow', when: c => c.between, text: 'Good act. Mostly you two. I helped. A bit.' },
+    { id: 'd-wing', mood: 'smirk', when: c => c.felled('duskwing') >= 3, text: 'Those birds dive the way I used to. Badly.' },
+    { id: 'd-tusk', mood: 'laughing', when: c => c.felled('tusker') >= 1, text: 'Tuskers can\'t turn. Neither could I, my first year.' },
+    { id: 'd-golem', mood: 'bored', when: c => c.felled('golem') >= 1, text: 'I hit that golem nine times. It felt like ninety.' },
+    { id: 'd-gold', mood: 'sly', when: c => c.gold >= 60, text: 'We\'re rich. I\'d buy a new mask, but I like this one.' },
+    { id: 'd-race', mood: 'smirk', when: c => c.falls >= 1, text: 'This road again? Fine. I\'ll race you up it.' },
+    { id: 'd-spin', mood: 'smirk', when: () => true, text: 'Tomorrow I try the double spin. Don\'t watch the first one.' },
+    { id: 'd-good', mood: 'neutral', when: () => true, text: 'Yeah, I\'m good. Two years of cold mornings, though, so.' },
+  ],
+  archer: [
+    { id: 'a-left', mood: 'neutral', when: c => c.heroLow, text: 'You\'re slow on the left.' },
+    { id: 'a-low', mood: 'sulking', when: c => c.low('archer'), text: 'Scratch. Don\'t look at it.' },
+    { id: 'a-eat', mood: 'neutral', when: c => c.low('mage'), text: 'Your hands are shaking. Eat.' },
+    { id: 'a-pip', mood: 'neutral', when: c => c.felled('duskwing') >= 2, text: 'Stop naming them.' },
+    { id: 'a-tusk', mood: 'determined', when: c => c.felled('tusker') >= 2, text: 'Tuskers. Go for the eyes.' },
+    { id: 'a-gold', mood: 'neutral', when: c => c.gold >= 60, text: 'Don\'t spend it all.' },
+    { id: 'a-loud', mood: 'grin', when: c => c.size >= 5, text: 'Five of us. Too loud.' },
+    { id: 'a-watch', mood: 'neutral', when: () => true, text: 'Sleep. I\'ll take first watch.' },
+  ],
+  healer: [
+    { id: 'l-herolow', mood: 'stern', when: c => c.heroLow, text: 'You. Sit. Let me see that.' },
+    { id: 'l-low', mood: 'stern', when: c => c.anyLow, text: 'Nobody fights tomorrow until they\'ve eaten.' },
+    { id: 'l-tusk', mood: 'amused', when: c => c.felled('tusker') >= 2, text: 'More tuskers? Then eat more. Sit.' },
+    { id: 'l-road', mood: 'teasing', when: c => c.falls >= 2, text: 'You\'ve all done this road before? Then sleep longer.' },
+    { id: 'l-soup', mood: 'smile', when: () => true, text: 'Sit. Eat. You can be brave after soup.' },
+    { id: 'l-sing', mood: 'smile', when: () => true, text: 'I\'ll hum you all to sleep. No complaining.' },
+  ],
+  hero: [
+    { id: 'h-fine', mood: 'determined', when: c => c.heroLow, text: 'I\'m fine. Which way?' },
+    { id: 'h-sleeve', mood: 'half', when: c => c.mageLow, text: 'Your sleeve\'s frozen.' },
+    { id: 'h-falls', mood: 'determined', when: c => c.falls >= 2, text: c => capWord(numWord(c.falls)) + ' falls. Not again.' },
+    { id: 'h-fights', mood: 'half', when: c => c.fights >= 4, text: c => capWord(numWord(c.fights)) + ' fights today.' },
+    { id: 'h-tusk', mood: 'determined', when: c => c.felled('tusker') >= 2, text: 'Tuskers turn slow. Go left.' },
+    { id: 'h-gold', mood: 'smirk', when: c => c.gold >= 60, text: 'Gold\'s getting heavy.' },
+    { id: 'h-soup', mood: 'half', when: c => c.night, text: '...Is there more soup?' },
+    { id: 'h-sleep', mood: 'neutral', when: () => true, text: 'Sleep. Then up.' },
+  ],
+};
+
+// ---------------------------------------------------------------- the camp between acts (v0.49.0)
+// A short set scene the first time each camp comes (plan 12: "a short set scene for the story"), then remarks on
+// Talk like any rest. Each scene needs everyone it names to be at the fire; Bank.story['campAct' + n] once seen.
+const CAMP_SCENES = {
+  // after the Shell Beast: the hero and the mage
+  1: { needs: ['mage'], lines: [
+    { who: 'mage', mood: 'happy', text: 'Okay, so the shell grows back. Good to know. I hate it.' },
+    { who: 'hero', mood: 'half', text: 'It broke, though.' },
+    { who: 'mage', mood: 'determined', text: 'Because I broke it. Twice. I\'d like that on record.' },
+    { who: 'hero', mood: 'deadpan', text: 'Noted.' },
+    { who: 'mage', mood: 'surprised', text: 'Was that a joke? Did you just make a joke?' },
+    { who: 'hero', mood: 'neutral', text: '...' },
+    { who: 'mage', mood: 'neutral', text: 'What\'s past the Court, anyway? Have you been that far?' },
+    { who: 'hero', mood: 'neutral', text: 'Trees. Fog.' },
+    { who: 'mage', mood: 'pout', text: 'Fog. Great. I can\'t read in fog.' },
+    { who: 'hero', mood: 'smirk', text: 'Then don\'t read.' },
+    { who: 'mage', mood: 'giggle', text: 'Wow. Okay. Goodnight.' },
+  ] },
+  // after act 2's boss: the duelist's first night at their fire
+  2: { needs: ['mage', 'duelist'], lines: [
+    { who: 'duelist', mood: 'smirk', text: 'Nice fire. Honestly. Who built it?' },
+    { who: 'hero', mood: 'neutral', text: 'Me.' },
+    { who: 'mage', mood: 'worried', text: 'He made the soup too. Just so you know. Before you try it.' },
+    { who: 'duelist', mood: 'laughing', text: 'I lived on burnt bread for a year. I\'ll survive.' },
+    { who: 'duelist', mood: 'neutral', text: 'That last cut back there was yours, right? Better than mine.' },
+    { who: 'hero', mood: 'half', text: 'How long\'d yours take?' },
+    { who: 'duelist', mood: 'sly', text: 'Two winters. And my nose, once.' },
+    { who: 'mage', mood: 'surprised', text: 'Is that why the mask? Because of the nose?' },
+    { who: 'duelist', mood: 'bow', text: 'Sure. Let\'s say the nose.' },
+    { who: 'mage', mood: 'pout', text: 'That\'s not true, is it.' },
+    { who: 'duelist', mood: 'smirk', text: 'Not even a little.' },
+    { who: 'hero', mood: 'neutral', text: 'Soup\'s ready.' },
+  ] },
+};
+
+const CampTalk = {
+  on: false, kind: null, sc: null, t0: 0, lines: [], i: 0, lt0: 0,
+  NAMES: { hero: 'HIM', mage: 'THE GIRL', duelist: 'THE DUELIST', archer: 'THE ARCHER', healer: 'THE HEALER' },
+  ORDER: ['mage', 'duelist', 'archer', 'healer'],          // who speaks first at Talk; the hero answers last
+  get CPS() { return 40 * textK(); },          // (v0.56.0: times the Text speed option)
+
+  // ---- at a rest
+  // the scene this rest plays first, if one is due
+  sceneFor(s) {
+    const mage = (s.party || []).some(p => p.kind === 'mage');
+    if (mage && !Bank.story.campNight) return CampNight;
+    return null;
+  },
+  here(s, k) { return k === 'hero' || (s.party || []).some(p => p.kind === k); },
+  // (v0.49.0) the camp between acts: its scene, if it hasn't been seen and everyone in it is here
+  actScene(s) {
+    if (!s.actCamp) return null;
+    const n = (s.act || 2) - 1, S = CAMP_SCENES[n];
+    if (!S || Bank.story['campAct' + n] || !S.needs.every(k => this.here(s, k))) return null;
+    return n;
+  },
+  arrive(s) {
+    const sc = this.sceneFor(s);
+    if (sc) { this.on = true; this.kind = 'scene'; this.sc = sc; sc.setup(); this.t0 = App.wall; return; }
+    const n = this.actScene(s);
+    if (n) this.say(CAMP_SCENES[n].lines.map(L => Object.assign({}, L)), n);
+  },
+  // lines over the camp, one box at a time (a remark, or a scene between acts: script, its number)
+  say(lines, script) {
+    this.lines = lines; this.script = script || null;
+    if (!lines.length) return;
+    this.on = true; this.kind = 'talk'; this.i = 0; this.lt0 = App.wall;
+  },
+  clock() { return App.wall - this.t0; },
+  // the Talk row of a rest: there when someone is at the fire to talk to, once a rest
+  canTalk(s) { return this.ORDER.some(k => this.here(s, k)) && s.talked !== (s.actCamp ? 'camp' + s.act : s.at); },
+
+  // what the run has been
+  context(s) {
+    const P = s.party || [], low = k => P.some(p => p.kind === k && p.hp < p.hpMax * 0.4);
+    return {
+      runs: Bank.runs, falls: Bank.runs - Bank.wins, fights: s.fights, gold: s.gold, boons: s.boons.length,
+      heroLow: s.hp < s.hpMax * 0.4, mageLow: low('mage'), low, anyLow: s.hp < s.hpMax * 0.4 || P.some(p => p.hp < p.hpMax * 0.4),
+      felled: k => (s.seen[k] && s.seen[k].felled) || 0, night: !!Bank.story.campNight,
+      act: s.act || 1, between: !!s.actCamp, size: 1 + P.length,
+    };
+  },
+  pick(s, who, c) {
+    const said = s.campSaid = s.campSaid || {}, L = CAMP_REMARKS[who].filter(r => r.when(c));
+    const r = L.find(r => !said[r.id]) || L[0];
+    if (!r) return null;
+    said[r.id] = true;
+    return { who, mood: r.mood, text: typeof r.text === 'function' ? r.text(c) : r.text };
+  },
+  talk() {
+    const s = Run.s, c = this.context(s);
+    // (v0.49.0) everyone who has joined says one thing, in the order they joined; he answers last
+    s.talked = s.actCamp ? 'camp' + s.act : s.at;
+    this.say(this.ORDER.concat('hero').filter(k => this.here(s, k)).map(k => this.pick(s, k, c)).filter(Boolean));
+  },
+
+  // ---- keys
+  key(code) {
+    if (code === 'Escape' || DODGE_KEYS.has(code)) { Sfx.play('uiBack'); this.end(); return true; }
+    if (!ACT_KEYS.has(code)) return true;
+    if (this.kind === 'scene') {
+      // finish the line typing out; or on to the next line; past the last, done
+      const sc = this.sc, t = this.clock(), N = sc.lineAt(t);
+      let to = null;
+      if (N && N.n < N.L.text.length) to = sc.S[N.i] + sc.C[N.i][N.L.text.length - 1] + 0.05;
+      else { const nx = sc.S.find(x => x > t + 0.05); to = nx !== undefined ? nx : sc.len; }
+      this.t0 = App.wall - to;
+      Sfx.play('ui');
+      return true;
+    }
+    const L = this.lines[this.i], typed = Math.floor((App.wall - this.lt0) * this.CPS);
+    if (L && typed < L.text.length) this.lt0 = App.wall - L.text.length / this.CPS;
+    else if (++this.i >= this.lines.length) this.end();
+    else this.lt0 = App.wall;
+    Sfx.play('ui');
+    return true;
+  },
+  end() {
+    if (this.kind === 'scene') {
+      Bank.story.campNight = true; Bank.save(); uiWipeStart();
+      // (v0.49.0) the camp between acts has its own scene still to come
+      const n = Run.s && this.actScene(Run.s);
+      if (n) { this.sc = null; this.say(CAMP_SCENES[n].lines.map(L => Object.assign({}, L)), n); RunUI.t0 = App.wall; return; }
+    }
+    if (this.script) { Bank.story['campAct' + this.script] = true; Bank.save(); this.script = null; }
+    this.on = false; this.kind = null; this.sc = null;
+    RunUI.t0 = App.wall;
+  },
+
+  // ---- drawing
+  // the scene (it draws its own bars and line); when it is over, the rest's camp under its menu again
+  drawScene(ctx) {
+    const t = this.clock();
+    if (t >= this.sc.len) { this.end(); Camp.draw(ctx, App.wall); return; }
+    this.sc.draw(ctx, t);
+    uiBegin();
+    uiText('Space: next   Esc: skip', AW - 10, AH - 8, { color: HY.dim, align: 'right' });
+    uiEnd(ctx);
+  },
+  // a remark: the slab with the talk face, on the side of the fire they sit on
+  drawTalk() {
+    const L = this.lines[this.i]; if (!L) return;
+    const seat = Camp.SEATS[L.who], g = UI.g, top = AH - 92, right = seat ? seat.x > 320 : L.who !== 'hero', n = Math.floor((App.wall - this.lt0) * this.CPS);
+    uiSlab(24, top, AW - 48, 66, { lean: 12 });
+    if (TalkFaces.has(L.who)) uiPortrait(L.who, L.mood, right ? AW - 36 - 64 : 36, top + 1, 64, { flip: right });
+    const x = right ? 56 : 112, w = AW - 112 - 56 - 8;
+    uiText(this.NAMES[L.who] || L.who.toUpperCase(), x, top + 14, { color: HY.hot[2], track: 1 });
+    const rows = uiWrapLines(L.text, w, { color: HY.cream });
+    let left = n;
+    rows.forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), x, top + 30 + i * 12, { color: HY.cream, edge: 'line' }); left -= r.length + 1; });
+    uiText(this.script ? 'Space: next   Esc: skip' : 'Space: next   Esc: done', AW - 10, AH - 8, { color: HY.dim, align: 'right' });
+    g.globalAlpha = 1;
+  },
+  // who is talking now (the camp has them look up)
+  speaker() { return this.on && this.kind === 'talk' && this.lines[this.i] ? this.lines[this.i].who : null; },
+};

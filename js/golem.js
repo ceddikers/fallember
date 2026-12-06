@@ -211,3 +211,104 @@ ART.golem = {
     return [T(E), T(G)];
   },
 };
+
+// (smoothing pass, 2026-12-06) keys run on through each other, holds settle (its fists strike, so nothing lags)
+smoothArt(ART.golem, { hold: { crouch: 1, pitch: 2, lean: 1 } });
+
+// ---------------------------------------------------------------- (more moves, Sparring Golem) Shoulder Barge, Rune Blast
+// Their data is in js/moves.js (gmBarge, gmRune). The game draws ART.golemGC, which shares these poses.
+Object.assign(GOLEM_POSES, {
+  // Shoulder Barge: sunk at home with the near shoulder dropped; off the back foot in one long bound (run: its feet
+  // stride by the distance covered), the shoulder driven into him with the whole trunk behind it; then it twists
+  // back and the far arm comes round in a backhand
+  gmSet: golemPose({ crouch: 7, pitch: 16, lean: -2, aN: -128, bN: -150, aF: -104, bF: -70, step: -0.8, yaw: 8 }),
+  gmLurch: golemPose({ adv: 0.1, run: 1, crouch: 3, pitch: 22, lean: 6, aN: -122, bN: -158, aF: -64, bF: -30, yaw: 2 }),
+  gmBound: golemPose({ adv: 0.9, run: 1, crouch: 1, pitch: 22, lean: 8, aN: -112, bN: -166, aF: -56, bF: -24 }),
+  gmBarge: golemPose({ adv: 1.04, crouch: 5, pitch: 28, lean: 16, aN: -102, bN: -170, aF: -150, bF: -118, step: 1, yaw: -6 }),
+  gmBargeF: golemPose({ adv: 1.06, crouch: 7, pitch: 32, lean: 18, aN: -96, bN: -166, aF: -178, bF: -150, step: 1, yaw: -10 }),
+  gmCoil2: golemPose({ adv: 1.06, crouch: 6, pitch: 22, lean: 10, aN: -76, bN: -110, aF: -196, bF: -170, step: 0.6, yaw: 16 }),
+  gmBack: golemPose({ adv: 1.06, crouch: 6, pitch: 18, lean: 18, aN: -150, bN: -118, aF: -16, bF: 8, step: -0.4, yaw: -14 }),
+  gmBackF: golemPose({ adv: 1.06, crouch: 3, pitch: 4, lean: 14, aN: -160, bN: -126, aF: 26, bF: 62, step: -1, yaw: -18 }),
+  // Rune Blast: its hands on its knees, feet planted; the arms folded in over the rune; hunched tighter; the elbows
+  // lift as it rises; then arms flung wide and back and the chest thrown open at him
+  gmPlant: golemPose({ crouch: 8, pitch: 12, lean: 2, aN: -150, bN: -110, aF: -140, bF: -100, step: 0.4, yaw: 10 }),
+  gmGather: golemPose({ crouch: 6, pitch: 6, lean: -1, aN: 40, bN: 170, aF: 58, bF: 178, step: 0.4, yaw: 8 }),
+  gmGather2: golemPose({ crouch: 10, pitch: 20, lean: 2, aN: 18, bN: 160, aF: 32, bF: 170, step: 0.4, yaw: 6 }),
+  gmGather3: golemPose({ crouch: 5, pitch: 2, lean: -3, aN: 52, bN: 162, aF: 64, bF: 172, step: 0.4, yaw: 6 }),
+  gmCoil: golemPose({ crouch: 12, pitch: 28, lean: 2, aN: 2, bN: 152, aF: 12, bF: 162, step: 0.4, yaw: 4 }),
+  gmRearB: golemPose({ crouch: 5, pitch: 6, lean: 1, aN: 70, bN: 150, aF: 82, bF: 160, step: 0.4, yaw: 2 }),
+  gmOpen: golemPose({ crouch: 2, pitch: -18, lean: 6, aN: 160, bN: 196, aF: 168, bF: 204, step: 0.4 }),
+  gmOpenF: golemPose({ crouch: 3, pitch: -22, lean: 5, aN: 168, bN: 204, aF: 176, bF: 212, step: 0.4 }),
+});
+
+// The rune's heat blown out across the floor: hot grit-laden air in the golem's amber (the stag's mist, js/foes/stag.js,
+// in a fire-dust body), one body of overlapping puffs that rolls low over the floor and breaks over him
+const GM_HEAT = typeof blazePal === 'function' ? blazePal([[0.92, '#fff0c0', 0.75], [0.7, '#ffb860', 0.6], [0.5, '#d07a34', 0.46], [0.32, '#8a4a24', 0.32], [0.18, '#4a2a1a', 0.2]]) : null;
+const gmPuff = o => { if (typeof FX_KINDS !== 'undefined' && FX_KINDS.sgMist) Fx.kind('sgMist', Object.assign({ pal: GM_HEAT }, o)); };
+ART.golem.actFx = function (V, a, t, due, dir) {
+  const av = V.of(a.actor), tv = V.of(a.target), t0 = a.t0, b1 = a.blows[0];
+  if (a.id === 'gmBarge') {
+    const b2 = a.blows[1];
+    // the push off: its back foot digs in and throws up grit; it lands on him with the floor jolting
+    if (due('push', t0 + 0.3)) { Sfx.play('step', t0 + 0.3 - t); Fx.dust({ x: a.actor.x - dir * 10, y: a.actor.y, dir: -dir, n: 7, t0: t0 + 0.3 }); }
+    if (b1 && due('h1', b1.L)) {
+      Sfx.play('gmThud', b1.L - t); V.shake = { t0: b1.L, amp: 3.5, dir: 1 };
+      Fx.dust({ x: tv.x + dir * 10, y: tv.y, dir, n: 6, t0: b1.L }); Fx.dust({ x: av.x - dir * 6, y: av.y, dir: -dir, n: 5, t0: b1.L });
+      Fx.kind('grit', { x: av.x + dir * 12, y: av.y - 58, n: 8, w: 18, floor0: av.y, life: 0.9, t0: b1.L });
+    }
+    if (b2 && due('h2', b2.L)) { V.shake = { t0: b2.L, amp: 2 }; Fx.dust({ x: tv.x + dir * 8, y: tv.y, dir, n: 4, t0: b2.L }); }
+  }
+  if (a.id === 'gmRune' && b1) {
+    const L = b1.L, chest = () => ({ x: av.x + dir * 10, y: av.y - 32 });
+    // the rune heats while it hunches: a light that swells on its chest, grit shaken off its shoulders in three falls
+    if (due('glow', L - 1.5)) { const c = chest(); V.lights.push({ x: c.x, y: c.y, r: 40, col: [255, 150, 60], a: 0.42, t0: L - 1.5, life: 1.5, grow: true }); }
+    for (let k = 0; k < 3; k++) {
+      const T = L - 1.3 + k * 0.42;
+      if (due('gr' + k, T)) { Fx.kind('grit', { x: av.x + dir * (2 + k * 3), y: av.y - 62, n: 6 + k * 2, w: 22, floor0: av.y, life: 0.9, t0: T }); V.shake = { t0: T, amp: 0.8 + k * 0.5 }; if (k === 2) Sfx.play('gRumble', T - t); }
+    }
+    // thrown open: a flash on the chest, and the heat rolls out low across the floor and breaks over him
+    if (due('open', L - 0.12)) { Sfx.play('gmBlast', L - 0.12 - t); const c = chest(); V.lights.push({ x: c.x, y: c.y, r: 50, col: [255, 170, 80], a: 0.45, t0: L - 0.12, life: 0.22 }); }
+    const c = chest();
+    // (one rolling body, js/foes/more.js mrGust: a row of separate puffs read as pips)
+    if (due('wave', L - 0.12)) {
+      const o = { x0: c.x + dir * 4, x1: tv.x - dir * 2, y: a.actor.y - 2, ground: a.actor.y + 1, dur: 0.12, w0: 12, w1: 30, h0: 16, h1: 30, n: 8, life: 0.6, grow: 0.06, hold: 0.25, rise: 6, drift: dir * 10, dens: 1.2, pal: GM_HEAT, t0: L - 0.12, seed: 210 };
+      if (FX_KINDS.mrGust) Fx.kind('mrGust', o); else gmPuff(Object.assign({ x: tv.x, y: tv.y - 6 }, o));
+    }
+    if (due('hit', L)) {
+      V.shake = { t0: L, amp: 4.5 };
+      gmPuff({ x: tv.x, y: tv.y - 8, ground: tv.y + 1, w: 20, h: 20, n: 7, life: 1.2, grow: 0.15, hold: 0.4, rise: 8, drift: dir * 6, dens: 1, t0: L, seed: 230 });
+      Fx.ring({ x: tv.x, y: tv.y + 1, t0: L, life: 0.45, r0: 6, r1: 34, ry: 0.32, tones: ['#fff0c0', '#ffa850', '#8a4a24'] });
+      Fx.dust({ x: tv.x - dir * 12, y: tv.y, dir: -dir, n: 6, t0: L });
+      V.lights.push({ x: tv.x, y: tv.y - 18, r: 40, col: [255, 160, 70], a: 0.3, t0: L, life: 0.2 });
+    }
+  }
+};
+
+// its voices for the new moves
+Object.assign(SOUNDS, {
+  // the barge: stone grinding as it throws its weight forward, and the dull thud of a shoulder of rock landing
+  gmGrind(S, t) {
+    S.scrape(t, { dur: 0.38, f0: 180, f1: 420, q: 2, gain: 0.2, flutter: 22, peak: 0.6 });
+    S.noise(t, 0.36, { filter: 'lowpass', f0: 200, f1: 600, gain: 0.16, attack: 0.12 });
+    S.tone(t, 0.3, { type: 'sawtooth', f0: 50, f1: 70, gain: 0.06, attack: 0.2 });
+  },
+  gmThud(S, t) {
+    S.burst(t, { dur: 0.025, f: 3000, type: 'highpass', gain: 0.18 });
+    S.burst(t, { dur: 0.25, f: 700, f1: 90, type: 'lowpass', gain: 0.4 });
+    S.thump(t, { f0: 90, f1: 36, dur: 0.26, gain: 0.38 });
+    S.debris(t + 0.02, 4, 0.18, 900, 2200, 0.04);
+  },
+  // the rune heating: a low hum that rises and thickens; the blast: a deep boom with a hiss of hot air in it
+  gmHum(S, t) {
+    S.tone(t, 1.6, { type: 'sawtooth', f0: 46, f1: 92, gain: 0.06, attack: 1.0 });
+    S.tone(t, 1.6, { type: 'sine', f0: 92, f1: 184, gain: 0.06, attack: 1.1 });
+    S.fire(t, { dur: 1.6, f0: 150, fp: 900, f1: 800, gain: 0.07, attack: 1.0, peak: 0.9, hold: 0.9, lick: 4 });
+  },
+  gmBlast(S, t) {
+    S.burst(t, { dur: 0.04, f: 3500, type: 'highpass', gain: 0.2 });
+    S.thump(t, { f0: 82, f1: 28, dur: 0.55, gain: 0.42 });
+    S.burst(t, { dur: 0.5, f: 1800, f1: 160, type: 'lowpass', gain: 0.4 });
+    S.fire(t + 0.01, { dur: 0.6, f0: 1400, fp: 3600, f1: 600, gain: 0.12, attack: 0.01, peak: 0.1, lick: 7 });
+    S.debris(t + 0.04, 6, 0.35, 900, 2600, 0.045);
+  },
+});

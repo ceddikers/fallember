@@ -1,4 +1,5 @@
 'use strict';
+// In the game since v0.53.x: any fight the Hunter drops into (js/act2.js); phase 2 from her half health (js/music.js).
 // BOSS · THE DUSKWING (the wyvern of js/wyvern.js, approved 2026-12-05, should it ever be a boss). A placeholder
 // theme, 2026-12-05; not in the game yet (tools/music.html plays it).
 // Phase 1, "Wings at Dusk": G minor in 3/4, so every bar is one wingbeat: the downstroke lands on the first beat

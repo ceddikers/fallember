@@ -91,7 +91,7 @@ const NUM_STYLE = {
 // flash (all white, for the first moment), cut (the line under it).
 const numCache = new Map();
 function numArt(text, sk, n = 1, o = {}) {
-  const key = [text, sk, n, o.font || 'M', o.tone || '', o.flash ? 1 : 0, o.cut ? 1 : 0].join('|');
+  const key = [text, sk, n, o.font || 'M', o.tone || '', o.flash ? 1 : 0, o.cut ? 1 : 0, o.bold ? 1 : 0].join('|');
   let T = numCache.get(key);
   if (T) return T;
   if (numCache.size > 500) numCache.clear();
@@ -99,7 +99,7 @@ function numArt(text, sk, n = 1, o = {}) {
   let p = { w: L.w + 3, h: F.cap + 4 };
   p.m = new Uint8Array(p.w * p.h);
   for (const [g, gx] of L.out) g.rows.forEach((r, j) => {
-    for (let i = 0; i < r.length; i++) if (r[i] === '#' && 1 + g.y + j < p.h) { p.m[(1 + g.y + j) * p.w + 1 + gx + i] = 1; if (S.bold && o.font !== 'S') p.m[(1 + g.y + j) * p.w + 2 + gx + i] = 1; }
+    for (let i = 0; i < r.length; i++) if (r[i] === '#' && 1 + g.y + j < p.h) { p.m[(1 + g.y + j) * p.w + 1 + gx + i] = 1; if ((S.bold || o.bold) && o.font !== 'S') p.m[(1 + g.y + j) * p.w + 2 + gx + i] = 1; }
   });
   for (let q = n; q > 1;) { const f = q % 3 === 0 ? 3 : 2; p = scaleMask(p, f); q /= f; }
   // the lean: each row pushed aside, the top the furthest
@@ -137,6 +137,134 @@ function numArt(text, sk, n = 1, o = {}) {
   return T;
 }
 
+// (v0.52.1) KINDLED in each fighter's own hand, and the letters themselves are the fire. The user: "change the font
+// to kindled, make it more fire-y? and different for each character", then "make the letters themselves have the
+// effect, not like words with a separate effect". So no lettering is drawn: each letter is a shape of heat, white-hot
+// at its foot and cooler up its strokes, the heat crawling through it, and flames grow out of its top edges as one
+// body with it (the same heat rising, as in skBlaze). Before it catches it lies dark like a coal. Each fighter:
+//   hero     heavy, leaning; ember fire blown back like his cuts; the heat crawls up fast; catches left to right
+//   mage     round, upright; rose fire in soft low tongues; slow soft shimmer; the word bobs; catches from the middle
+//   archer   plain, upright; green fire in tall straight streamers; the heat runs in upright streaks; catches upward
+//   duelist  thin, leaning hard, a blade line under it; violet fire streaming sideways; the heat races along the
+//            word; slides in from behind him and catches in a flash
+//   healer   soft; lantern-gold fire, calm and even like a candle; a slow steady glow; brightens slowly
+const KIN_WORD = {
+  hero: { style: 'hero', bold: true, wind: 0.32, wisp: 1, len: 22, catch: 'fuse', crawl: [0, -60, 0.32, 3],
+    pal: BLAZE },
+  mage: { style: 'mage', wind: -0.06, wisp: 0.4, len: 16, minCool: 0.3, catch: 'mid', bob: 1, crawl: [0, -14, 0.2, 5],
+    pal: [[0.9, '#ffffff', 1], [0.72, '#ffe2f0', 1], [0.52, '#ffa8d0', 1], [0.34, '#e8649e', 0.95], [0.2, '#a83472', 0.75], [0.11, '#561040', 0.45]] },
+  archer: { style: 'archer', wind: 0, wisp: 1, len: 26, minCool: 0.2, catch: 'rise', crawl: [0, -45, 0.3, 2],
+    pal: [[0.9, '#f8ffe8', 1], [0.72, '#d4f89a', 1], [0.52, '#8edc52', 1], [0.34, '#46a42c', 0.95], [0.2, '#1e6420', 0.75], [0.11, '#0a2e10', 0.45]] },
+  duelist: { style: 'duelist', wind: 0.75, wisp: 1, len: 16, catch: 'slash', cut: true, crawl: [-90, 0, 0.32, 3],
+    pal: [[0.9, '#ffffff', 1], [0.72, '#eadcff', 1], [0.52, '#b88eff', 1], [0.34, '#7a48e4', 0.95], [0.2, '#44209c', 0.75], [0.11, '#1c0a4c', 0.45]] },
+  healer: { style: 'healer', wind: 0, wisp: 0.3, len: 18, minCool: 0.42, catch: 'glow', front: 0.3, crawl: [0, -8, 0.12, 6],
+    pal: [[0.9, '#fffdf0', 1], [0.72, '#fff0b4', 1], [0.52, '#ffd468', 1], [0.34, '#eca032', 0.95], [0.2, '#a8641a', 0.75], [0.11, '#4a2a0a', 0.45]] },
+};
+for (const k in KIN_WORD) KIN_WORD[k].rgba = blazePal(KIN_WORD[k].pal);
+// which pixels of a word's picture are letter (not outline or shadow), kept for next time
+const kinMasks = new Map();
+function kinMask(text, N) {
+  const key = text + '|' + N.style + '|' + N.n + '|' + (N.bold ? 1 : 0);
+  let M = kinMasks.get(key);
+  if (M) return M;
+  const A = numArt(text, N.style, N.n, { flash: true, bold: N.bold, cut: N.cut }), d = A.c.getContext('2d').getImageData(0, 0, A.c.width, A.c.height).data;
+  M = { w: A.c.width, h: A.c.height, m: new Uint8Array(A.c.width * A.c.height) };
+  for (let i = 0; i < M.m.length; i++) if (d[i * 4] === 255 && d[i * 4 + 1] === 255 && d[i * 4 + 2] === 255 && d[i * 4 + 3] === 255) M.m[i] = 1;
+  kinMasks.set(key, M);
+  return M;
+}
+// smooth noise over a grid of g pixels, 0 .. 1
+function kinNoise(x, y, g, seed) {
+  const fx = x / g, fy = y / g, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy, sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+  const a = hash2(ix, iy, seed), b = hash2(ix + 1, iy, seed), c = hash2(ix, iy + 1, seed), d = hash2(ix + 1, iy + 1, seed);
+  return (a + (b - a) * sx) * (1 - sy) + (c + (d - c) * sx) * sy;
+}
+// a burning KINDLED whose letters' corner is at (bx, by), q seconds after it came
+function kinWordBurn(g, e, N, bx, by, q, t) {
+  const K = N.kin, M = kinMask(e.text, N), len = K.len, side = Math.ceil(Math.abs(K.wind) * len) + 4;
+  // (v0.52.4) room above for the flare: the flames leap to about twice their height as it catches, then settle
+  const LH = Math.ceil(len * 1.9), W = M.w + side * 2, H = M.h + LH, x0 = bx - side, y0 = by - LH, seed = 7 + e.text.length, tick = Math.floor(t * 14);
+  const C = K.catch;
+  // (v0.52.4) the end: the word burns away from the top down, a white-hot line eating through the letters and rising
+  // off them as flame, in place of flickering out
+  const bq = clamp((q - (e.life - 0.42)) / 0.38, 0, 1), boost = 1 + 1.1 * Math.exp(-Math.max(0, q - 0.12) / 0.22) * (q > 0.04 ? 1 : 0) + 0.6 * bq;
+  const caught = (fx, fy) => {
+    const k = C === 'fuse' ? (q - 0.02 - fx * 0.32) / 0.08 : C === 'mid' ? (q - 0.03 - Math.abs(fx - 0.5) * 0.4) / 0.1
+      : C === 'rise' ? (q - 0.03 - (1 - fy) * 0.25) / 0.08 : C === 'slash' ? (q - 0.02 - (1 - fx) * 0.1) / 0.05 : (q - 0.05) / 0.45;
+    return clamp(k, 0, 1);
+  };
+  const [vx, vy, amp, gr] = K.crawl, ox = t * vx, oy = t * vy;
+  // heat in each letter pixel: hottest at the stroke's foot, crawling with the fighter's own motion; a coal till caught
+  const L = new Float32Array(W * H), SRC = new Float32Array(W * H);
+  for (let my = 0; my < M.h; my++) for (let mx = 0; mx < M.w; mx++) if (M.m[my * M.w + mx]) {
+    const idx = (my + LH) * W + mx + side;
+    if (bq > 0) {
+      const thr = bq * (M.h + 10) - 5 + (kinNoise(mx, 0, 3, seed + 9) - 0.5) * 8;
+      if (my < thr) continue;                                                  // burned away
+      if (my < thr + 2.5) { SRC[idx] = 1; continue; }                          // the burning line, white-hot
+    }
+    const fy = my / M.h, n = kinNoise(mx + ox, my + oy, gr, seed), lit = 0.6 + 0.32 * fy + amp * (n - 0.5) * 2;
+    const k = caught(mx / M.w, fy);
+    // (v0.52.4) the catching front runs white-hot through the letter as it lights
+    L[idx] = 0.26 + (Math.max(0.56, lit) - 0.26) * k + (K.front != null ? K.front : 0.95) * Math.sin(Math.PI * k);
+  }
+  // the heat rising off them, a row at a time from the bottom, cooling column by column into flames
+  const F = new Float32Array(W * H), inv = 1 / (len * boost), wisp = K.wisp, minCool = K.minCool || 0, sideW = 1 - 0.6 * wisp, mid = 2 + 2 * wisp, kn = 1 / (sideW * 2 + mid);
+  const cA = new Float32Array((W >> 1) + 2);
+  for (let k = 0; k < cA.length; k++) { const r = hash2(k, Math.floor(t * 4 + hash2(k, 5, seed)), seed + 7); cA[k] = (1 - wisp) * (0.5 + 0.6 * r) + wisp * (r < 0.32 ? 0.15 + r : 1.1 + r * 1.3); }
+  for (let j = H - 1; j >= 0; j--) {
+    const sj = Math.sin(j * 0.35 + t * 6 + seed) * 1.2 * wisp;
+    for (let i = 0; i < W; i++) {
+      let v = Math.max(L[j * W + i], SRC[j * W + i]);
+      if (j < H - 1) {
+        const r = hash2(i, j + tick * 3, seed + tick), sx = clamp(i + Math.round((r - 0.5) * 1.4 + K.wind + sj * Math.cos(i * 0.2)), 1, W - 2), b = (j + 1) * W + sx;
+        const below = (F[b - 1] * sideW + F[b] * mid + F[b + 1] * sideW) * kn;
+        if (below > 0) v = Math.max(v, below - inv * Math.max(minCool, cA[i >> 1]));
+      }
+      F[j * W + i] = v;
+    }
+  }
+  // drawn: the heat in the fighter's colour bands, and nothing else. (v0.52.3, the user: "less bordered and more in line
+  // with the effect ... write the word with the effect": no dark edge and no shadow.) The letters are the hottest
+  // part of the fire; round them burns a thin flickering rim of the fire's own red, ragged and changing, in place of a
+  // drawn edge; the letters' own edges flicker cooler too, so they burn rather than stop.
+  const PAL = K.rgba, lo = PAL[PAL.length - 1][0], img = new ImageData(W, H), px = new Uint32Array(img.data.buffer);
+  const isL = (i, j) => i >= 0 && j >= 0 && i < W && j < H && L[j * W + i] > 0;
+  const band = (k, v) => { for (const [lim, col] of PAL) if (v >= lim) { px[k] = col; return; } };
+  const fl = (i, j, s2) => kinNoise(i * 1.0 + ox * 0.5, j + oy * 0.5 + t * 20, 2, seed + s2);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const k = j * W + i, a1 = isL(i - 1, j) || isL(i + 1, j) || isL(i, j - 1) || isL(i, j + 1);
+    let v = F[k];
+    if (L[k] > 0) {
+      // a letter pixel on the edge burns a little cooler now and then: a ragged, living edge
+      const out = !isL(i - 1, j) || !isL(i + 1, j) || !isL(i, j - 1) || !isL(i, j + 1);
+      if (out) v -= Math.max(0, fl(i, j, 1) - 0.45) * 0.5;
+      band(k, v); continue;
+    }
+    // between and inside the letters the fire stays below the letters' heat, so they read as the brightest strokes
+    if (j >= LH + 2 && j < LH + M.h) v = Math.min(v, 0.5);
+    // the rim: the fire's own red hugging each letter, flickering
+    const near = a1 ? 1 : isL(i - 2, j) || isL(i + 2, j) || isL(i, j + 2) || isL(i - 1, j - 1) || isL(i + 1, j - 1) || isL(i - 1, j + 1) || isL(i + 1, j + 1) ? 2 : 0;
+    if (near) { const f = fl(i, j, 2), r = near === 1 ? 0.3 + 0.2 * f : f > 0.5 ? 0.12 + 0.16 * f : 0; v = Math.max(v, r); }
+    // cold gaps riding up the flames, so wisps break off
+    if (!near && v > 0 && v < 0.6 && wisp && (hash2((i + (j >> 2)) >> 1, (j + tick * 2) >> 1, seed + 3) * 8 | 0) === 0) v *= 0.5;
+    if (v >= lo) band(k, v);
+  }
+  const cv = kinWordBurn.cv || (kinWordBurn.cv = document.createElement('canvas'));
+  if (cv.width < W || cv.height < H) { cv.width = Math.max(cv.width, W); cv.height = Math.max(cv.height, H); }
+  const cx = cv.getContext('2d'); cx.clearRect(0, 0, cv.width, cv.height); cx.putImageData(img, 0, 0);
+  // (v0.52.4) the fire lights the air round the word in its colour, flaring as it catches and as it burns away
+  const gk = clamp(q / 0.3, 0, 1) * (1 - bq * bq) * (0.85 + 0.15 * Math.sin(t * 13)) * (0.7 + 0.5 * (boost - 1));
+  if (gk > 0.02) {
+    const [r, gg, b] = hexRGB(K.pal[2][1]), R = Math.max(40, W * 0.55), gx = x0 + W / 2, gy = by + M.h * 0.45;
+    g.save(); g.globalCompositeOperation = 'lighter'; g.translate(gx, gy); g.scale(1, 0.42);
+    const gr2 = g.createRadialGradient(0, 0, 0, 0, 0, R);
+    gr2.addColorStop(0, `rgba(${r},${gg},${b},${0.5 * gk})`); gr2.addColorStop(0.5, `rgba(${r},${gg},${b},${0.2 * gk})`); gr2.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+    g.fillStyle = gr2; g.fillRect(-R, -R, R * 2, R * 2); g.restore();
+  }
+  g.drawImage(cv, 0, 0, W, H, x0, y0, W, H);
+}
+
 const Nums = {
   // What a number or word of this kind looks like. by: the art name of whoever caused it (its style).
   // h: the room it takes in the stack. life: seconds it stays.
@@ -152,6 +280,7 @@ const Nums = {
       case 'blocked': return { style: st, n: 1, tag: 'BLOCK', tagStyle: 'plain', h: 17, life: 0.8 };
       case 'perfect': return { style: 'hero', n: 1, tone: 'gold', h: 17, life: 0.75 };
       case 'break': return { style: 'break', n: 2, h: 28, life: 1.0 };
+      case 'kindle': { const K = KIN_WORD[st] || KIN_WORD.hero; return { style: K.style, n: 3, tone: K.tone, bold: K.bold, cut: K.cut, kin: K, h: 44, life: 1.4 }; }          // (v0.52.0) KINDLED; (v0.52.1) on fire, in their own hand
       case 'haste': return { style: 'haste', n: 1, font: 'S', h: 13, life: 0.9 };
       case 'slow': return { style: 'slow', n: 1, font: 'S', h: 13, life: 0.9 };
       case 'mend': return { style: 'water', n: 2, h: 28, life: 1.0 };
@@ -181,14 +310,14 @@ const Nums = {
     for (const e of live) { const s = slot(e), over = minY - (s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2); if (over > (down[e.u.id] || 0)) down[e.u.id] = over; }
     for (const e of live) {
       const q = t - e.t0, s = slot(e), N = e.spec;
-      if (q > e.life - 0.16 && Math.floor(q * 30) % 2) continue;                              // it goes out in a flicker
+      if (q > e.life - 0.16 && Math.floor(q * 30) % 2 && !N.kin) continue;                              // it goes out in a flicker
       s.y += down[e.u.id] || 0;
       // the jump from the point of contact to its place, in an arc, then a slow drift up
       const k = uiMotion() ? easeOut(q / 0.2) : 1, from = e.from ? View.toUI(e.from.x, e.from.y) : s;
       let x = lerp(from.x, s.x, k), y = lerp(from.y, s.y, k) - (e.from ? Math.sin(Math.PI * k) * 9 : 0) - Math.round(3 * smooth((q - 0.2) / 0.5));
       // it lands a size too large and white, for two frames; a word counted up again jumps once more
-      const qb = e.bumpT !== undefined ? t - e.bumpT : q, pop = uiMotion() && qb >= 0 && qb < 0.05 && N.n > 1, flash = qb >= 0 && qb < 0.035;
-      const A = numArt(e.text, N.style, N.n + (pop ? 1 : 0), { font: N.font, tone: N.tone, flash, cut: N.cut });
+      const qb = e.bumpT !== undefined ? t - e.bumpT : q, pop = uiMotion() && qb >= 0 && qb < 0.05 && N.n > 1 && !N.kin, flash = qb >= 0 && qb < 0.035;
+      const A = numArt(e.text, N.style, N.n + (pop ? 1 : 0), { font: N.font, tone: N.tone, flash, cut: N.cut, bold: N.bold });
       const crit = e.kind === 'crit' && q < 0.36 && Math.floor(q * 24) % 2;
       const B = crit ? numArt(e.text, N.style, N.n, { tone: 'gold', cut: N.cut }) : A;
       const G = N.tag ? numArt(N.tag, N.tagStyle || N.style, 1, { font: 'S', tone: N.tagTone }) : null;
@@ -202,7 +331,11 @@ const Nums = {
       else if (R) { const tx = R.right + 6 + W > AW - 6 ? R.left - 6 - Math.ceil(W / 2) : R.right + 6 + Math.ceil(W / 2); x = Math.round(lerp(from.x, tx, k)); y = Math.round(lerp(from.y, R.y, k) - Math.sin(Math.PI * k) * 9); }
       e.at = { left: x - Math.round(W / 2), right: x + Math.round(W / 2), y };
       if (qb >= 0 && qb < 0.1 && e.bumpT !== undefined) y -= 2;
+      // (v0.52.1) KINDLED moves in its owner's way: the mage's bobs, the duelist's slides in from behind him
+      if (N.kin && N.kin.bob && uiMotion()) y += Math.round(Math.sin(q * 5));
+      if (N.kin && N.kin.catch === 'slash' && uiMotion()) x -= Math.round(14 * (1 - easeOut(Math.min(1, q / 0.12))));
       const left = x - Math.round(W / 2);
+      if (N.kin) { kinWordBurn(g, e, N, left - B.pad, y - B.base, q, t); continue; }          // (its letters are the fire: no lettering drawn)
       if (G) g.drawImage(G.c, left - G.pad + Math.min(4, B.lean >> 1), y - (B.base - B.pad) + (N.n > 1 ? 1 : 0) - G.pad);
       g.drawImage(B.c, left + (G ? G.w : 0) - B.pad, y - B.base);
     }

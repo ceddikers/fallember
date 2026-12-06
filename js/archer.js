@@ -34,7 +34,7 @@ ARCH.head = [
   '.12sSeSSSSeS31..',
   '..1sSiSSSSiS31..',
   '..1asSSSSSSs21..',
-  '...FasSSaSs.1...',
+  '...FasSSSSs.1...',
   '...f.asSSa......',
   '.......aa.......',
 ];
@@ -82,6 +82,10 @@ const ARCH_POSES = (function () {
   // her turn: the bow up, an arrow on the string, half drawn
   P.ready = castPose(archAim(9, -19, 6, 0.2, { ff: 6, fb: -5, drop: 1 }));
   P.settle = castPose({ ff: 5, fb: -4, lEx: 5, lEy: -20, lHx: 9, lHy: -17, wa: 24, pull: 0, wk: 0, rEx: -6, rEy: -19, rHx: -4, rHy: -15, glow: 0 });
+  // (v0.48.0) Item: the free hand drawn back, then a bottle thrown up and forward to whoever it's for
+  P.tossW = castPose(Object.assign({}, P.idle, { lean: -1, drop: 1, rEx: -7, rEy: -17, rHx: -11, rHy: -14, wa: 20 }));
+  P.toss = castPose(Object.assign({}, P.idle, { lean: 2, rEx: 5, rEy: -25, rHx: 11, rHy: -31, wa: 10 }));
+  P.tossF = castPose(Object.assign({}, P.idle, { lean: 1, rEx: 6, rEy: -22, rHx: 12, rHy: -25, wa: 12 }));
   // an arrow taken from the quiver at her hip
   P.nock = castPose({ ff: 5, fb: -4, drop: 1, lean: -1, lEx: 5, lEy: -21, lHx: 9, lHy: -19, wa: 14, pull: 0, wk: 0, rEx: -8, rEy: -18, rHx: -7, rHy: -13, glow: 0 });
   // the draw, level: half, then full (sunk back on the rear leg), then loosed (the string hand flung back)
@@ -104,6 +108,29 @@ const ARCH_POSES = (function () {
   P.knFull = castPose(archAim(10, -21, 0, 1, { ff: 8, fb: -9, drop: 7, lean: -2, tip: -4 }));
   P.knLoose = castPose({ ff: 8, fb: -9, drop: 7, lean: 1, lEx: 6, lEy: -23, lHx: 11, lHy: -21, wa: 2, pull: 0, wk: 0, rEx: -9, rEy: -22, rHx: -12, rHy: -24, glow: 0.5 });
   P.knLooseF = castPose(Object.assign({}, P.knLoose, { wa: 12, rHx: -12, rHy: -20, glow: 0 }));
+  // (v0.45.0) her lore, each in a stance of its own taken from the monster it came from:
+  // Gore Shot (the tusker): head down in a charging crouch, the bow low and level like a tusk; on the release she
+  // lunges a step after it
+  P.goreCr = castPose(archAim(10, -22, 4, 0.5, { ff: 10, fb: -8, drop: 7, lean: 6, tip: 14 }));
+  P.goreFull = castPose(archAim(10, -22, 4, 1, { ff: 10, fb: -9, drop: 8, lean: 6, tip: 14 }));
+  P.goreLoose = castPose({ ff: 14, fb: -7, drop: 6, lean: 8, tip: 10, lEx: 7, lEy: -22, lHx: 12, lHy: -21, wa: 6, pull: 0, wk: 0, rEx: -8, rEy: -15, rHx: -12, rHy: -18, glow: 0.5 });
+  P.goreLooseF = castPose(Object.assign({}, P.goreLoose, { ff: 12, lean: 6, drop: 5, wa: 10, glow: 0 }));
+  // Wingbeat (the duskwing): a hop as she draws, aiming down at them from the top of it; the release flings both
+  // arms out like wings and she lands
+  P.wingDraw = castPose(archAim(8, -25, -16, 0.6, { ff: 4, fb: -6, lean: -2, tip: -8 }));
+  P.wingFull = castPose(archAim(8, -26, 14, 1, { air: 6, ff: 3, fb: -6, fby: 2, ffy: 2, lean: 1, tip: 6 }));
+  P.wingLoose = castPose({ air: 4, ff: 5, fb: -7, fby: 1, lean: 2, tip: 4, lEx: 8, lEy: -24, lHx: 14, lHy: -22, wa: 30, pull: 0, wk: 0, rEx: -9, rEy: -25, rHx: -14, rHy: -28, glow: 0.5 });
+  P.wingLooseF = castPose(Object.assign({}, P.wingLoose, { air: 0, fby: 0, drop: 3, lean: 1, lHy: -19, rHy: -24, glow: 0 }));
+  // Stoneskin (the golem): planted wide and low, the bow tipped down to set an arrow in the ground at an ally's feet
+  P.stoneDraw = castPose(archAim(9, -20, 34, 0.5, { ff: 8, fb: -8, drop: 5, lean: 3, tip: 10 }));
+  P.stoneFull = castPose(archAim(9, -20, 36, 0.9, { ff: 8, fb: -9, drop: 6, lean: 3, tip: 12 }));
+  P.stoneLoose = castPose({ ff: 8, fb: -9, drop: 7, lean: 4, tip: 12, lEx: 6, lEy: -22, lHx: 10, lHy: -20, wa: 38, pull: 0, wk: 0, rEx: -6, rEy: -15, rHx: -9, rHy: -14, glow: 0.5 });
+  P.stoneLooseF = castPose(Object.assign({}, P.stoneLoose, { drop: 5, lean: 2, tip: 8, glow: 0 }));
+  // Shell Ward (the Shell Beast): the bow straight up over her head, the arrow loosed at the top of the sky
+  P.shUp = castPose(archAim(5, -28, -84, 0.5, { ff: 4, fb: -5, lean: -3, tip: -14 }));
+  P.shFull = castPose(archAim(5, -29, -86, 1, { ff: 4, fb: -6, drop: 2, lean: -4, tip: -16 }));
+  P.shLoose = castPose({ ff: 4, fb: -6, drop: 2, lean: -3, tip: -16, lEx: 4, lEy: -29, lHx: 5, lHy: -35, wa: -86, pull: 0, wk: 0, rEx: -7, rEy: -20, rHx: -9, rHy: -15, glow: 0.5 });
+  P.shLooseF = castPose(Object.assign({}, P.shLoose, { lean: -1, tip: -8, lHy: -32, glow: 0 }));
   // answers to an enemy's blow: the bow held up across her as a bar; braced deeper; a hop back; hurt; and
   // her counter, a snap shot from where she stands
   P.guard = castPose({ ff: 6, fb: -5, drop: 2, lean: -1, lEx: 5, lEy: -20, lHx: 9, lHy: -21, wa: -8, pull: 0, wk: 0, rEx: -3, rEy: -17, rHx: 3, rHy: -16, glow: 0 });
@@ -123,8 +150,9 @@ const ARCH_POSES = (function () {
 function archBow(G, p) {
   const a = p.wa * D2R, u = { x: Math.cos(a), y: Math.sin(a) }, n = { x: -u.y, y: u.x }, g = G.handL, pull = clamp(p.pull, 0, 1);
   const at = (k, s) => ({ x: g.x + u.x * k + n.x * s, y: g.y + u.y * k + n.y * s });
-  const flex = 1 - 3 * pull;
-  return { at, u, n, pull, tipA: at(flex, -ARCH_BOW), tipB: at(flex, ARCH_BOW), midA: at(-2.4, -7), midB: at(-2.4, 7), nockAt: at(-3 - 10 * pull, 0), head: at(13 - 10 * pull, 0) };
+  // (v0.41.0) the bow's own shape (js/weapons.js): its length, how far the limbs sweep back, how far the tips curl
+  const S = typeof lookBowShape === 'function' ? lookBowShape() : { len: ARCH_BOW, bend: 2.4, flex: 1 }, flex = S.flex - 3 * pull, mk = S.len * 7 / 13;
+  return { at, u, n, pull, tipA: at(flex, -S.len), tipB: at(flex, S.len), midA: at(-S.bend, -mk), midB: at(-S.bend, mk), nockAt: at(-3 - 10 * pull, 0), head: at(13 - 10 * pull, 0) };
 }
 function archRig(p) {
   const G = castRig(ARCH, p);
@@ -167,11 +195,7 @@ ART.archer = {
     arm(G.sL, G.elL, G.handL, R.mantle, R.shirtF, R.skinF);
     prPart(); prCap({ x: lerp(G.elL.x, G.handL.x, 0.35), y: lerp(G.elL.y, G.handL.y, 0.35) }, { x: lerp(G.elL.x, G.handL.x, 0.85), y: lerp(G.elL.y, G.handL.y, 0.85) }, 1.5, 1.4, R.leather);
     // the string, then the stave: two limbs curving back from the grip and forward again at the tips
-    const nk = p.wk > 0.5 || B.pull > 0.05 ? B.nockAt : null, sc = R.bone.m;
-    if (nk) { prPart(); prLine(B.tipA, nk, sc); prLine(nk, B.tipB, sc); } else { prPart(); prLine(B.tipA, B.tipB, sc); }
-    prPart(); prCap(G.handL, B.midA, 1.3, 1.1, R.wood); prCap(B.midA, B.tipA, 1.1, 0.8, R.wood);
-    prPart(); prCap(G.handL, B.midB, 1.3, 1.1, R.wood); prCap(B.midB, B.tipB, 1.1, 0.8, R.wood);
-    prDot(B.tipA, R.bone.l); prDot(B.tipB, R.bone.l); prPart(); prEll(G.handL, 1.4, 1.4, R.fletch, 0.5);
+    lookBow(G, B, R, p);          // (v0.41.0) the bow she carries (js/weapons.js)
     // her short tail of hair, then her head
     const T = CL.tail; prPart(); prChain(T, T.map((q, i) => 1.5 - i * 0.2), R.hair, 0.6);
     castHead(ARCH, G, ARCH.head, ch, p.tip);
@@ -181,6 +205,12 @@ ART.archer = {
       prDot(B.at(-2 - 10 * B.pull, -1), R.fletch.m); prDot(B.at(-2 - 10 * B.pull, 1), R.fletch.m);
       const g = clamp(p.glow, 0, 1);
       prDot(B.head, g > 0.85 ? R.fletch.h : g > 0.45 ? R.fletch.l : R.bone.l); prDot(B.at(14 - 10 * B.pull, 0), g > 0.85 ? R.fletch.l : R.bone.m);
+    }
+    // (v0.43.0) an arrow held in her string hand, nock at her fingers, haA its angle (0 at the enemy, 90 down)
+    if (p.ha > 0.5 && p.wk <= 0.5) {
+      const ua = { x: Math.cos(p.haA * D2R), y: Math.sin(p.haA * D2R) }, h = G.hand, A = (d, s) => ({ x: h.x + ua.x * d - ua.y * s, y: h.y + ua.y * d + ua.x * s });
+      prPart(); prLine(A(0, 0), A(16, 0), R.bone.m);
+      prDot(A(1, -1), R.fletch.m); prDot(A(1, 1), R.fletch.m); prDot(A(16, 0), R.bone.l); prDot(A(15, 0), R.bone.m);
     }
     // the near arm: the string hand, a shooting glove on it
     arm(G.sR, G.elR, G.hand, R.mantle, R.shirt, R.leather);
@@ -193,19 +223,63 @@ ART.archer = {
       tail: { at: G.tailAt, dir: 160 + p.tip * 0.6, n: 4, seg: 1.8, droop: 0.7, K: 10, Z: 0.45, wave: 1.5, wf: 3 },
     };
   },
-  // Standing by: she breathes and shifts her weight; now and then she rolls her bow shoulder, or looks down
-  // the stave. On her turn the half-drawn arrow wanders a little on its mark.
+  // Standing by (v0.42.0, the user: "a bit better idle animations"). Patient, always reading something:
+  //  - she lifts the bow and sights along the stave, then lets it down;
+  //  - she tests the string: two fingers draw it a hair and let go, and it hums;
+  //  - she drops to a knee to read the ground, a hand flat on it, then rises over a few frames;
+  //  - she rolls her bow shoulder;
+  //  - a look up at the sky, held;
+  //  - (v0.43.0) she draws an arrow from her quiver, nocks it, raises the bow to a half draw and holds it on a
+  //    mark, then lets it down and slides the arrow back.
+  // Her weight shifts every few seconds. On her turn the half-drawn arrow wanders a little on its mark.
   idle(p, t, id, c) {
     const q = castBreath(p, t, id);
     if (c.braced) return;
     if (c.ready) { p.wa += Math.round(2 * Math.sin(q * 2.3)); p.pull = clamp(p.pull + 0.06 * Math.sin(q * 1.7), 0, 1); return; }
     const w = Math.sin(q * 0.5);
     if (w > 0.6) p.lean += 1; else if (w < -0.6) p.lean -= 1;
-    const T = (t + id * 1.9) % 9.2;
-    if (T < 1.8) {
-      // the bow lifted and sighted along, then let down again
-      const k = Math.floor(T * 30) / 30 / 1.8, s = Math.sin(Math.PI * k);
-      p.lHy -= 6 * s; p.lHx += 2 * s; p.lEy -= 3 * s; p.wa -= 44 * s; p.tip += 6 * s;
+    const T = (t + id * 1.9) % 18.8;
+    p.ha = 0; p.haA = 0;
+    // sighting along the bow
+    const a = castBump(T, 0, 1.8, 0.5, 0.5);
+    if (a) { p.lHy -= 6 * a; p.lHx += 2 * a; p.lEy -= 3 * a; p.wa -= 44 * a; p.tip += 6 * a; }
+    // testing the string: her hand to it, a small draw, let go, the string humming as it settles
+    const s1 = castBump(T, 3.2, 5.0, 0.35, 0.4);
+    if (s1) {
+      p.rEx += (2 - p.rEx) * s1; p.rEy += (-17 - p.rEy) * s1; p.rHx += (4 - p.rHx) * s1; p.rHy += (-14 - p.rHy) * s1; p.tip += 6 * s1;
+      const k = Math.floor(T * 30) / 30;
+      if (k > 3.6 && k < 4.0) p.pull = 0.18 * smooth((k - 3.6) / 0.3);
+      else if (k >= 4.0 && k < 4.6) p.pull = 0.07 * Math.abs(Math.sin((k - 4.0) * 40)) * (1 - (k - 4.0) / 0.6);
+    }
+    // down on a knee, reading the ground
+    const d = castBump(T, 6.4, 9.2, 0.4, 0.5);
+    if (d) {
+      p.drop += Math.round(5 * d); p.lean += Math.round(3 * d); p.tip += 14 * d; p.fb -= Math.round(2 * d);
+      p.rEx += (3 - p.rEx) * d; p.rEy += (-10 - p.rEy) * d; p.rHx += (8 - p.rHx) * d; p.rHy += (-6 - p.rHy) * d;
+      p.lHy -= 1 * d; p.wa += 64 * d;          // (the bow laid nearly level across her knee, so its tip stays off the floor)
+    }
+    // the bow shoulder rolled
+    const r = castBump(T, 10.2, 11.2, 0.3, 0.4); if (r) { p.lEy -= 3 * r; p.lHy -= 2 * r; p.tip -= 4 * r; p.drop -= r > 0.6 ? 1 : 0; }
+    // a look up at the sky
+    const u = castBump(T, 12.0, 13.6, 0.35, 0.45); if (u) p.tip -= 12 * u;
+    // an arrow from the quiver, onto the string, the bow up to a half draw and held; then down, and the arrow put back
+    if (T >= 14.4 && T < 18.4) {
+      const k = Math.floor(T * 30) / 30, ease = K => castKeys(k, K);
+      const rest = [p.rEx, p.rEy, p.rHx, p.rHy], Q = [-10, -19, -9, -23], U = [-9, -22, -5, -27], F = [-4, -20, 3, -20];
+      [p.rEx, p.rEy, p.rHx, p.rHy] = ease([[14.4, rest], [14.8, Q], [15.1, Q], [15.4, U], [15.75, F], [17.55, F], [17.85, U], [18.1, Q], [18.15, Q], [18.4, rest]]);
+      p.haA = ease([[14.4, [95]], [15.4, [95]], [15.75, [6]], [17.55, [6]], [17.85, [95]], [18.4, [95]]])[0];
+      p.ha = k >= 14.9 && k < 18.1 ? 1 : 0;
+      p.tip += ease([[14.4, [0]], [14.8, [-6]], [15.1, [-6]], [15.6, [4]], [17.6, [4]], [17.95, [-6]], [18.4, [0]]])[0];          // (a glance back at the quiver)
+      // up to the string: her whole body into her ready stance
+      const b = k < 15.55 ? 0 : k < 15.95 ? smooth((k - 15.55) / 0.4) : k < 17.2 ? 1 : k < 17.6 ? 1 - smooth((k - 17.2) / 0.4) : 0;
+      if (b) {
+        const RP = ARCH_POSES.ready;
+        for (const key of ['ff', 'fb', 'drop', 'lean', 'lEx', 'lEy', 'lHx', 'lHy', 'wa', 'pull']) p[key] += (RP[key] - p[key]) * b;
+        p.drop = Math.round(p.drop); if (b > 0.5) { p.wk = 1; p.ha = 0; }
+        // a half draw, held on a mark, then eased off
+        const dr = k < 16.25 ? 0 : k < 16.55 ? smooth((k - 16.25) / 0.3) : k < 16.95 ? 1 : 1 - smooth((k - 16.95) / 0.25);
+        p.pull += 0.28 * dr * b; p.lean -= dr > 0.5 ? 1 : 0; p.glow = 0.2 + 0.3 * dr;
+      }
     }
   },
 };

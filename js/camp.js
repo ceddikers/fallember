@@ -25,6 +25,8 @@ const Camp = {
   SEATS: {
     hero: { x: 285, y: 247, dir: 1 },
     mage: { x: 357, y: 246, dir: -1 },
+    // (v0.47.0) the others, once they have joined in their acts: as they sit at the first campfire (js/campscene.js)
+    duelist: { x: 262, y: 254, dir: 1 }, archer: { x: 364, y: 214, dir: -1 }, healer: { x: 408, y: 241, dir: -1 },
   },
 
   // ---------------------------------------------------------------- the painted camp
@@ -325,6 +327,12 @@ const Camp = {
       if (R > 3 && R < 4.6) { const k = Math.sin((R - 3) * 18); p.hRs += k * 1.5; p.hLs -= k * 1.5; p.hRu += 1; p.hLu += 1; }
       return p;
     }
+    // (v0.47.0) the duelist on the grass, his rapier laid behind him; the archer on the ground, knees up, the bow on
+    // her shoulder; the healer kneeling by her lantern staff. Each breathes in their own time.
+    const br = id => (Math.floor((Math.floor(t * 10) / 10 + id * 2.3) * 10) % 30 < 15 ? 0 : 1);
+    if (kind === 'duelist') { const p = castPose({ drop: 11, ff: 9, fb: 4, lean: -1, rEx: -5, rEy: -18, rHx: -3, rHy: -12.5, wa: -182, lEx: 2, lEy: -20, lHx: 4, lHy: -20, wk: 0 }); p.drop += br(2); return p; }
+    if (kind === 'archer') { const p = castPose({ drop: 11, ff: 11, fb: 7, lean: -1, lEx: 3, lEy: -25, lHx: 6, lHy: -26, wa: -6, pull: 0, wk: 0, rEx: -3, rEy: -23, rHx: 5, rHy: -21, glow: 0 }); p.drop += br(1); return p; }
+    if (kind === 'healer') { const p = castPose(HEAL_POSES.idle); Object.assign(p, { drop: 8, rHy: -24, rEy: -21, rEx: 4, lHy: -18, lEy: -22, lHx: 5, ff: 4, glow: 0.4, lean: 0, tip: 0 }); p.drop += br(4); return p; }
     if (kind === 'mage') {
       // the grimoire open on her lap, her head bent over it; a page turns every seven seconds; now and then she
       // looks up into the fire
@@ -337,6 +345,8 @@ const Camp = {
       const U = t % 13.7;
       if (U > 9 && U < 11.6) { const k = Math.sin(Math.PI * clamp((U - 9) / 2.6, 0, 1)); p.tip = 10 - 14 * k; p.look = k > 0.5 ? 1 : 0; }
       p.glow = 0.3 + 0.08 * Math.sin(t * 1.7);
+      // (v0.45.0) saying her piece at the fire (js/camptalk.js): her head up from the book
+      if (typeof CampTalk !== 'undefined' && CampTalk.speaker() === 'mage') { p.tip = -2; p.look = 1; }
       return p;
     }
     return null;
@@ -346,6 +356,7 @@ const Camp = {
   sprite(kind, t) {
     const S = this.seats[kind] = this.seats[kind] || { v: { x: 0, y: 0, lift: 0, art: ART[kind === 'hero' ? 'heroGC' : kind] }, st: {}, m: {} };
     const p = this.pose(kind, t); if (!p) return null;
+    if (kind !== 'hero' && kind !== 'mage' && typeof CampTalk !== 'undefined' && CampTalk.speaker() === kind) p.tip = (p.tip || 0) - 2;          // (v0.49.0) whoever talks lifts their head
     const A = S.v.art;
     let key;
     if (A.live) {
@@ -353,7 +364,7 @@ const Camp = {
       // his sword is set down against the log; every 11 s or so he glances across at her for a moment (the head a
       // step round, held), then back into the fire
       live.f.sheathed = 'down';
-      const T = t % 11.3, glance = T > 6 && T < 7.9;
+      const T = t % 11.3, glance = (T > 6 && T < 7.9) || (typeof CampTalk !== 'undefined' && CampTalk.speaker() === 'hero');          // (v0.45.0: and when he says his piece)
       live.f.dH = glance ? (live.f.dB + 7) % 8 : live.f.dB;
       key = live.key + (glance ? 'g' : '');
       // drawn with darker eyes: the fire's warm light pushed his red irises into a red smear (the user: "fix hero's

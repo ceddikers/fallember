@@ -148,6 +148,40 @@ const PartyFx = {
       }
       // (shot at the sky: it goes up out of sight, and comes down with the blows after it)
       if (d.sky && due('sky' + i, b.L)) { const from = this.at(V, a.actor); Fx.kind('pArrow', { x0: from.x, y0: from.y, x1: from.x + dir * 60, y1: from.y - 240, fly: 0.16, t0: b.L, life: 0.18, T, seed: i }); }
+      // (v0.45.0) her lore, each with its own trace:
+      // Gore Shot: dust kicked back from her feet as she lunges, and the heavy arrow punching out the back of each of them
+      if (d.gore && due('gore' + i, b.L)) {
+        const hv = V.of(a.actor);
+        Fx.dust({ x: hv.x, y: hv.y, dir: -dir, n: 8, t0: b.L }); Fx.dust({ x: hv.x - dir * 6, y: hv.y, dir: -dir, n: 5, t0: b.L + 0.04 });
+        for (const u of V.F.living('enemy')) Fx.kind('pNeedle', { x: u.x - dir * 6, y: u.y - (V.of(u).art.hitY || 25), dir, len: 50, w: 3, T, t0: b.L + 0.02, life: 0.28 });
+        V.shake = { t0: b.L + 0.02, amp: 3.5, dir, len: 0.24 };
+      }
+      // Wingbeat: green feathers off her as she hops and flings her arms out, a gust on each of them
+      if (d.wing && due('wingup' + i, b.L - 0.3)) { const hv = V.of(a.actor); Fx.kind('motes', { x: hv.x, y: hv.y - 6, w: 20, n: 8, tones: ['#ffffff', T[3], T[2]], t0: b.L - 0.3, life: 0.5 }); Fx.dust({ x: hv.x, y: hv.y, dir: 1, n: 4, t0: b.L - 0.3 }); Fx.dust({ x: hv.x, y: hv.y, dir: -1, n: 4, t0: b.L - 0.3 }); }
+      if (d.wing && due('wing' + i, b.L)) {
+        const at = this.at(V, a.actor);
+        Fx.kind('wispBurst', { x: at.x, y: at.y, n: 14, r: 24, tones: T, t0: b.L, life: 0.4 });
+        for (const u of V.F.living('enemy')) Fx.kind('pGust', { x: u.x, y: u.y - (V.of(u).art.hitY || 25), dir, T, t0: b.L + ARROW_FLY * 0.5, life: 0.4 });
+      }
+      // Stoneskin: the arrow set in the ground at the ally's feet, and stone climbing them in rings
+      if (d.stone && due('stone' + i, b.L - 0.1)) { const from = this.at(V, a.actor), tv = V.of(a.target); Fx.kind('pArrow', { x0: from.x, y0: from.y, x1: tv.x + dir * 8, y1: tv.y - 1, fly: 0.1, t0: b.L - 0.1, life: 0.12, T, seed: i }); }
+      if (d.stone && due('stoneup' + i, b.L)) {
+        const tv = V.of(a.target), ST = ['#fff6e0', '#d8c8a0', '#a08a64', '#5a4a34', '#2a2018'];
+        Fx.dust({ x: tv.x, y: tv.y, dir: 1, n: 6, t0: b.L }); Fx.dust({ x: tv.x, y: tv.y, dir: -1, n: 6, t0: b.L });
+        for (let k = 0; k < 3; k++) Fx.ring({ x: tv.x, y: tv.y - 4 - k * 12, t0: b.L + k * 0.07, r0: 4, r1: 16, life: 0.3, ry: 0.35, tones: [ST[0], ST[1], ST[2]] });
+        Fx.kind('motes', { x: tv.x, y: tv.y - 4, w: 16, n: 8, tones: [ST[0], ST[1], ST[2]], t0: b.L + 0.05, life: 0.55 });
+      }
+      // Shell Ward: the arrow comes back down as light, and a shell closes over each of them
+      if (d.shellw && due('shellw' + i, b.L + 0.3)) {
+        const SH = ['#ffffff', '#d8f0ff', '#8ac8e8', '#3a78a8'];
+        for (const u of V.F.living('hero')) {
+          const tv = V.of(u);
+          Fx.kind('pArrow', { x0: tv.x, y0: tv.y - 200, x1: tv.x, y1: tv.y - 30, fly: 0.08, t0: b.L + 0.22, life: 0.1, T, seed: i + u.id });
+          Fx.ring({ x: tv.x, y: tv.y - 18, t0: b.L + 0.3, r0: 26, r1: 16, life: 0.32, ry: 1, tones: [SH[0], SH[1], SH[2]] });
+          Fx.kind('wispBurst', { x: tv.x, y: tv.y - 18, n: 8, r: 16, tones: SH, t0: b.L + 0.3, life: 0.34 });
+          V.lights.push({ x: tv.x, y: tv.y - 18, r: 34, col: [150, 210, 240], a: 0.28, t0: b.L + 0.3, life: 0.3 });
+        }
+      }
       // the falling star: its light gathers high over them before it comes down
       if (d.star && due('starlit' + i, b.L - 0.5)) {
         V.lights.push({ x: a.target.x, y: a.target.y - 120, r: 70, col: KITS[a.actor.kind].glow, a: 0.3, t0: b.L - 0.5, life: 0.5, grow: true });
@@ -560,6 +594,24 @@ const PartyFx = {
     if (t >= a.answer0 - 0.5 && t < a.answer0 - 0.5 + 0.02 && !a.tick1) a.tick1 = 1;
   },
   // Her Resonance mends the lowest of the party as her turn comes (the engine's 'heal' event with glow).
+  // (v0.48.0) Item: the bottle leaves the thrower's hand as the throw ends, arcs over and bursts on the one it was for,
+  // in its own colours (a rose Potion, a gold Focus Draught, a blue Clearwater, ember Rising Ash).
+  item(V, e) {
+    const it = e.item, I = POUCH[it.id], a = e.act.actor, u = it.unit, fly = a === u ? 0.2 : 0.32, t1 = e.t + fly;
+    const dir = u.x >= a.x ? 1 : -1, T = I.tones;
+    Fx.kind('pBottle', { x0: a.x + dir * 8, y0: a.y - 34, x1: u.x, y1: u.y - 30, fly, h: a === u ? 18 : 26, T, t0: e.t, life: fly });
+    Sfx.play('whoosh', 0.02);
+    Fx.sparks({ x: u.x, y: u.y - 30, dx: 0, dy: -1, n: 8, speed: 46, t0: t1, tones: [T[0], T[1], T[2]] });
+    Fx.ring({ x: u.x, y: u.y, t0: t1 + 0.02, r0: 4, r1: 22, life: 0.42, tones: [T[0], T[1], T[2]] });
+    Fx.kind('motes', { x: u.x, y: u.y - 30, w: 9, n: 8, tones: [T[0], T[1], T[2]], t0: t1 + 0.05, life: 0.7 });
+    V.lights.push({ x: u.x, y: u.y - 24, r: 30, col: [1, 3, 5].map(i => parseInt(T[1].slice(i, i + 2), 16)), a: 0.3, t0: t1, life: 0.4 });
+    Sfx.play(it.raised ? 'bellHit' : it.id === 'draught' ? 'quick' : 'mend', fly);
+    if (it.raised) V.num(u, null, 0, 'REVIVED', 'heal', t1 + 0.04);
+    if (it.heal) V.num(u, null, 0, '+' + it.heal, 'heal', t1 + (it.raised ? 0.3 : 0.05));
+    if (it.focus) V.num(u, null, 0, '+' + it.focus + ' FOCUS', 'haste', t1 + 0.05);
+    if (it.cleansed) V.num(u, null, 0, 'CLEARED', 'heal', t1 + 0.05);
+    if (!it.heal && !it.focus && !it.cleansed && !it.raised) V.num(u, null, 0, 'NO EFFECT', 'slow', t1 + 0.05);
+  },
   glow(V, e) {
     const T = PFX.healer, at = this.at(V, e.glow), u = e.unit;
     Fx.kind('pOrb', { x0: at.x, y0: at.y, x1: u.x, y1: u.y - 36, fly: 0.22, T, t0: e.t, life: 0.24 });
@@ -569,6 +621,17 @@ const PartyFx = {
 };
 
 Object.assign(FX_KINDS, {
+  // (v0.48.0) a thrown bottle: a small glass body in its colour with a cork, turning over as it arcs (h: how high)
+  pBottle(q, e, u, dt) {
+    const k = clamp(dt / e.fly, 0, 1), T = e.T;
+    if (k >= 1) return;
+    const x = Math.round(lerp(e.x0, e.x1, k)), y = Math.round(lerp(e.y0, e.y1, k) - e.h * 4 * k * (1 - k)), turn = Math.floor(k * 6) % 4;
+    const body = turn % 2 ? [[-2, -1, 4, 3]] : [[-1, -2, 3, 4]];
+    q.fillStyle = '#1a1424'; for (const [bx, by, bw, bh] of body) q.fillRect(x + bx - 1, y + by - 1, bw + 2, bh + 2);
+    q.fillStyle = T[2]; for (const [bx, by, bw, bh] of body) q.fillRect(x + bx, y + by, bw, bh);
+    fxPx(q, x, y, T[1]); fxPx(q, turn % 2 ? x - 1 : x, turn % 2 ? y : y - 1, T[0]);
+    const ck = [[0, -3], [3, 0], [0, 3], [-3, 0]][turn]; fxPx(q, x + ck[0], y + ck[1], '#c89a6a');
+  },
   // An arrow in flight from (x0, y0) to (x1, y1) in e.fly seconds: a pale shaft with a bright head, a streak
   // of its speed behind it thinning to nothing (big: a second row, and a longer streak).
   pArrow(q, e, u, dt) {

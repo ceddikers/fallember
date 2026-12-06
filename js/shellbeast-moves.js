@@ -127,6 +127,38 @@ Object.assign(MOVES, {
     ],
     tail: [[0.6, 'tbRise', 0.6], [1.0, 'recover', 0.4], [1.6, 'home', 0.6, 'out']], end: 1.65,
   },
+  // (more moves 2026-12-06) Pounce: its quick one. No walk: it sinks and leaps across the court in one low throw
+  // of the shell, comes down front plate first on him (harder for each whole plate), and clamps its jaws on him
+  // while he is still under it. Guard the landing straight away, then the bite.
+  sbPounce: {
+    name: 'Pounce', who: 'shellbeast', reach: 122,
+    lead: [[0.14, 'poSink', 0.14, 'out'], [0.4, 'poCoil', 0.26, 'out'], [0.6, 'poLeap', 0.2, 'in']],
+    blows: [
+      { at: 0.86, input: 'guard', wt: 10, str: 0.6, wind: -0.46, sfx: 'sbLeap', body: true, perPlate: 0.04, pounce: true,
+        keys: [[-0.08, 'poFly', 0.18, 'lin'], [0, 'poHit', 0.08, 'in'], [0.22, 'poHitF', 0.22, 'out']] },
+      { at: 1.5, input: 'guard', wt: 7, str: 0.45, wind: -0.3, sfx: 'sbHiss', body: true,
+        keys: [[-0.12, 'poBack', 0.32, 'out'], [-0.06, 'poGo2', 0.06, 'in'], [0, 'poBite', 0.06, 'lin'], [0.26, 'poBiteF', 0.26, 'out']] },
+    ],
+    tail: [[0.6, 'recover', 0.5], [1.4, 'turnAway', 0.8], [2.5, 'walkHome', 1.1], [3.3, 'homeTurn', 0.8, 'out']], end: 3.35,
+  },
+  // Shell Pound: it walks over, stands up and drops its chest on him; half up and down again, quicker; then all
+  // the way up with a roar and a sway, the biggest drop, and in its bounce the head smashes down at once. Four
+  // guards: one, two, a long wait, then two together.
+  sbPound: {
+    name: 'Shell Pound', who: 'shellbeast', reach: 108,
+    lead: [[0.3, 'walkA', 0.3, 'in'], [1.0, 'walkB', 0.7, 'lin'], [1.35, 'arrive', 0.35, 'out']],
+    blows: [
+      { at: 2.45, input: 'guard', wt: 10, str: 0.45, wind: -0.6, sfx: 'sbHeave', body: true, pound: 3,
+        keys: [[-0.8, 'pdBrace', 0.3], [-0.42, 'pdUp', 0.38, 'out'], [-0.2, 'pdTop', 0.22], [-0.07, 'pdFall', 0.13, 'in'], [0, 'pdHit', 0.07, 'lin'], [0.2, 'pdHitF', 0.2, 'out']] },
+      { at: 3.0, input: 'guard', wt: 8, str: 0.35, body: true, pound: 2.5,
+        keys: [[-0.17, 'pdUp2', 0.21, 'out'], [-0.06, 'pdFall2', 0.11, 'in'], [0, 'pdHit2', 0.06, 'lin'], [0.14, 'pdHit2F', 0.14, 'out']] },
+      { at: 4.1, input: 'guard', wt: 14, str: 0.7, wind: -0.75, sfx: 'sbRoar', body: true, pound: 5,
+        keys: [[-0.55, 'pdUp3', 0.39, 'out'], [-0.24, 'pdTop3', 0.31], [-0.08, 'pdFall3', 0.16, 'in'], [0, 'pdHit3', 0.08, 'lin'], [0.15, 'pdHead', 0.15, 'out']] },
+      { at: 4.38, input: 'guard', wt: 7, str: 0.35, body: true, pound: 2.5, smash: true,
+        keys: [[0, 'pdSmash', 0.12, 'in'], [0.3, 'pdSmashF', 0.3, 'out']] },
+    ],
+    tail: [[0.7, 'pdRise', 0.45], [1.1, 'recover', 0.4], [1.9, 'turnAway', 0.8], [3.0, 'walkHome', 1.1], [3.8, 'homeTurn', 0.8, 'out']], end: 3.85,
+  },
 });
 
 // The kit. plates: four shell plates, each worth 30 Plate (engine.js: Sunder breaks them, Plate up grows them
@@ -138,19 +170,23 @@ Object.assign(MOVES, {
 //  - Act 2 (at 60% and under): Maelstrom joins, and Tidebreak, the stagger check, every few turns.
 //  - Deepwake, once, the first turn it has at half health or under: its plates lift open and stay open until
 //    its turn after, so his blows bite (and a counter in the middle of it).
-const SB_ACT1 = ['sbShear', 'sbSnap', 'sbWheel', 'sbBrine', 'sbWheelR'], SB_ACT2 = ['sbSpin', 'sbShear', 'sbSnap', 'sbWheelR', 'sbBrine', 'sbWheel'];
+//  - (more moves 2026-12-06) Pounce in both acts, and straight after its first Plate up (the whole shell thrown
+//    at him); Shell Pound in act 2, and once in act 1 when its first plate breaks.
+const SB_ACT1 = ['sbShear', 'sbPounce', 'sbSnap', 'sbWheel', 'sbBrine', 'sbWheelR'], SB_ACT2 = ['sbSpin', 'sbPound', 'sbShear', 'sbPounce', 'sbSnap', 'sbWheelR', 'sbBrine', 'sbWheel'];
 function sbAi(F, u) {
   const m = u.mem, k = u.hp / u.hpMax, done = id => { m.prev = id; return id; };
   if (u.stance === 'tbHoldH') return done('sbTideFall');
   if (!m.deep && k <= 0.5) { m.deep = true; return done('sbDeep'); }
   if (u.platesMax - u.plates >= 2 && m.prev !== 'sbPlate') return done('sbPlate');
+  if (m.prev === 'sbPlate' && !m.plPounce) { m.plPounce = true; return done('sbPounce'); }
   const act2 = k <= 0.6;
+  if (!act2 && !m.pound1 && u.platesMax - u.plates === 1) { m.pound1 = true; return done('sbPound'); }
   if (act2 && !m.act2) { m.act2 = true; m.n = 0; m.tide = 2; }
   if (act2 && --m.tide <= 0) { m.tide = 4; return done('sbTideUp'); }
   return done(aiMix(F, u, act2 ? SB_ACT2 : SB_ACT1));
 }
 KITS.shellbeast = { name: 'Shell Beast', art: 'shellbeast', boss: true, hp: 9000, stats: { str: 30, def: 30, res: 15, spd: 16 }, stagger: 60, weak: ['storm'], plates: { n: 4, each: 30 },
-  moves: ['sbShear', 'sbSnap', 'sbWheel', 'sbWheelR', 'sbBrine', 'sbSpin', 'sbPlate', 'sbTideUp', 'sbTideFall', 'sbDeep'], ai: sbAi };
+  moves: ['sbShear', 'sbSnap', 'sbWheel', 'sbWheelR', 'sbBrine', 'sbSpin', 'sbPlate', 'sbTideUp', 'sbTideFall', 'sbDeep', 'sbPounce', 'sbPound'], ai: sbAi };
 FIGHTS.showShell = { name: 'The Shell Beast', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'shellbeast', x: 430, y: FIGHT_Y }] };
 
 FIGHTS.shell = { name: 'The Shell Beast', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'shellbeast', x: 430, y: FIGHT_Y }] };

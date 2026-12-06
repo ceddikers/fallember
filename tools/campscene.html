@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Campfire scene</title>
+<style>
+  html, body { margin: 0; background: #05040a; color: #dfe4f6; font: 13px system-ui, sans-serif; }
+  canvas { display: block; max-width: 100vw; max-height: 100vh; margin: 0 auto; }          /* (the whole frame fits any window) */
+</style>
+<script>
+window.addEventListener('error', e => { const p = document.createElement('pre'); p.id = 'err'; p.textContent = 'ERROR ' + (e.message || '') + ' ' + (e.filename || (e.target && e.target.src) || '') + ':' + (e.lineno || ''); (document.body || document.documentElement).appendChild(p); }, true);
+</script>
+</head>
+<body>
+<!-- (2026-12-06) The first campfire of area 2 (js/campscene.js), played as a film, for looking at and filming.
+     Space: on to the next line. R: from the start. P: stop and go.
+     ?t=12 (start there) &from=0&to=4&every=0.0333 (or &at=1,2.5) &crop=x,y,w,h (in the 1280x720 frame) &scale=1
+     &dump=1 (frames into the page, for tools/mkscene.py and tools/mkgif.py page=campscene)
+     &raw=1 (the five sprites alone, unlit, six times size, to judge poses) -->
+<canvas id="game" width="1280" height="720"></canvas>
+<script src="../js/core.js"></script>
+<script src="../js/pix.js"></script>
+<script src="../js/gc/hunter.js"></script>
+<script src="../js/lens.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/portraits-data.js"></script>
+<script src="../js/logo-data.js"></script>
+<script src="../js/portraits.js"></script>
+<script src="../js/sfx.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/songs/title.js"></script>
+<script src="../js/songs/street.js"></script>
+<script src="../js/songs/road.js"></script>
+<script src="../js/songs/fight.js"></script>
+<script src="../js/songs/boss.js"></script>
+<script src="../js/songs/won.js"></script>
+<script src="../js/songs/stops.js"></script>
+<script src="../js/music.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/skillfx.js"></script>
+<script src="../js/camp.js"></script>
+<script src="../js/campscene.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/moves.js"></script>
+<script src="../js/items.js"></script>
+<script src="../js/lessons.js"></script>
+<script src="../js/gear.js"></script>
+<script src="../js/weapons.js"></script>
+<script src="../js/run.js"></script>
+<script src="../js/runmap.js"></script>
+<script src="../js/boonicons.js"></script>
+<script src="../js/town.js"></script>
+<script src="../js/street.js"></script>
+<script src="../js/keepers.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/hero-gc.js"></script>
+<script src="../js/mage.js"></script>
+<script src="../js/magefx.js"></script>
+<script src="../js/cast.js"></script>
+<script src="../js/duelist.js"></script>
+<script src="../js/archer.js"></script>
+<script src="../js/healer.js"></script>
+<script src="../js/partyfx.js"></script>
+<script src="../js/victory.js"></script>
+<script src="../js/golem.js"></script>
+<script src="../js/tusker.js"></script>
+<script src="../js/duskwing.js"></script>
+<script src="../js/monsters-gc.js"></script>
+<script src="../js/duskwing2.js"></script>
+<script src="../js/wyvern.js"></script>
+<script src="../js/nums.js"></script>
+<script src="../js/party-moves.js"></script>
+<script src="../js/arts.js"></script>
+<script src="../js/levels.js"></script>
+<script src="../js/plus/hero.js"></script>
+<script src="../js/plus/mage.js"></script>
+<script src="../js/plus/duelist.js"></script>
+<script src="../js/plus/archer.js"></script>
+<script src="../js/plus/healer.js"></script>
+<script src="../js/view.js"></script>
+<script src="../js/glossary.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/shellbeast-moves.js"></script>
+<script src="../js/shellbeast.js"></script>
+<script src="../js/campnight.js"></script>
+<script>
+'use strict';
+window.removeEventListener('load', boot);
+Store.canWrite = false;
+const Q = new URLSearchParams(location.search), num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
+const c = document.getElementById('game');
+App.canvas = c; App.ctx = c.getContext('2d'); view.s = 1; view.ox = 0; view.oy = 0;
+// &scene=night: the first night with the mage (js/campnight.js), as a run plays it at its first rest with her
+const SC = Q.get('scene') === 'night' ? CampNight : CampScene;
+Run.start(1); for (const k of SC === CampNight ? ['mage'] : ['mage', 'duelist', 'archer', 'healer']) Run.join(k);
+App.screen = 'run';
+if (SC.setup) SC.setup(); else SC.plan();
+// &raw=1: the five sprites alone, unlit, six times size on grey with the floor line, to judge poses and faces
+function rawShot(t) {
+  SC.draw(App.ctx, t);
+  const g = App.ctx, Z = 6; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+  g.fillStyle = '#8a8a90'; g.fillRect(0, 0, 1280, 720);
+  let x = 130;
+  for (const k of ['hero', 'duelist', 'archer', 'mage', 'healer']) {
+    const S = SC.seats[k]; if (!S) continue; const st = k !== 'hero' && SC.P[k].dir < 0 ? S.m : S.st; if (!st || !st.w) continue;
+    const fy = 560;
+    g.fillStyle = '#5a5a60'; g.fillRect(x - 20 * Z, fy, 40 * Z, 2);
+    g.drawImage(st.c, 0, 0, st.w, st.h, x + st.ox * Z, fy + st.oy * Z, st.w * Z, st.h * Z);
+    x += 250;
+  }
+  g.fillStyle = '#000'; g.font = '14px monospace'; g.fillText('t=' + t.toFixed(2) + '  lines start: ' + SC.S.map(s => s.toFixed(1)).join(' ') + '  ends ' + SC.len.toFixed(1), 10, 20);
+}
+function shot(t) {
+  App.wall = t; App.uiT = t + 10;
+  if (Q.get('raw')) return rawShot(t);
+  App.ctx.fillStyle = '#000'; App.ctx.fillRect(0, 0, 1280, 720); SC.draw(App.ctx, t);
+}
+if (Q.get('dump')) {
+  const times = Q.has('at') ? Q.get('at').split(',').map(Number) : (() => { const L = []; for (let t = num('from', 0); t <= num('to', 3) + 1e-9; t += num('every', 1 / 30)) L.push(+t.toFixed(4)); return L; })();
+  const [cx, cy, cw, ch] = (Q.get('crop') || '0,0,1280,720').split(',').map(Number), S = num('scale', 1), W = Math.round(cw * S), H = Math.round(ch * S);
+  // the scene is stepped through every 1/60 s for two seconds before each frame it jumps to, so the rigs and the
+  // cloth have settled
+  let last = -9;
+  const out = [];
+  for (const t of times) {
+    if (t - last > 0.4) for (let u = Math.max(0, t - 2); u < t; u += 1 / 60) SC.draw(App.ctx, u);
+    last = t;
+    shot(t);
+    const f = document.createElement('canvas'); f.width = W; f.height = H; const fg = f.getContext('2d'); fg.imageSmoothingEnabled = S < 1; fg.imageSmoothingQuality = 'high';
+    fg.drawImage(c, cx, cy, cw, ch, 0, 0, W, H); out.push(f.toDataURL(Q.get('jpg') ? 'image/jpeg' : 'image/png', 0.92));
+  }
+  const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = out.join(' '); document.body.appendChild(pre);
+} else {
+  let t0 = performance.now() - num('t', 0) * 1000, held = null;
+  const now = () => (held !== null ? held : (performance.now() - t0) / 1000);
+  addEventListener('keydown', e => {
+    if (e.code === 'KeyR') { t0 = performance.now(); held = null; }
+    else if (e.code === 'KeyP') { if (held === null) held = now(); else { t0 = performance.now() - held * 1000; held = null; } }
+    else if (e.code === 'Space' || e.code === 'Enter') { const t = now(), nx = SC.S.find(s => s > t + 0.05); if (nx !== undefined) { t0 = performance.now() - nx * 1000; if (held !== null) held = nx; } e.preventDefault(); }
+  });
+  (function loop() { let t = now(); if (t > SC.len + 1.5) { t0 = performance.now(); t = 0; } shot(t); requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>

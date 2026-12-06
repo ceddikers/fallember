@@ -96,6 +96,8 @@ MAGE.head = {
     '................',
   ],
 };
+// (v0.43.0) her startled face, front on: brows up, eyes wide, a small open mouth
+MAGE.head.Sfear = MAGE.head.S.map((row, j) => j === 10 ? '.232SeSSSSeS232.' : j === 11 ? '.232SvSSSSvS232.' : j === 14 ? '..1..sSaaSs..1..' : row);
 // (the ponytail's tie at the back of the head, in the head map, under the flower)
 MAGE.tie = { SE: [3, 3], E: [2, 3], S: [3, 3] };
 
@@ -195,7 +197,7 @@ function mageChars() {
 // ---------------------------------------------------------------- poses
 // m(base, changes): a pose from another with some channels changed
 const MAGE_BASE = { adv: 0, air: 0, rEx: -4, rEy: -13, rHx: -1, rHy: -16, lEx: 6, lEy: -14, lHx: 3, lHy: -18, bx: 1, by: -17, bo: 0, br: -10, bf: 0,
-  drop: 0, lean: 0, tip: 0, look: 0, glow: 0.3, palm: 0, sb: 0 };
+  drop: 0, lean: 0, tip: 0, look: 0, glow: 0.3, palm: 0, sb: 0, fear: 0 };
 const mp = (o, from = MAGE_BASE) => Object.assign({}, from, o);
 const MAGE_POSES = {};
 (function () {
@@ -206,6 +208,10 @@ const MAGE_POSES = {};
   // her turn: the book open in her near hand, held out, the free hand raised with light in it
   P.ready = mp({ rEx: 1, rEy: -14, rHx: 8, rHy: -15, lEx: 9, lEy: -19, lHx: 12, lHy: -24, bx: 11, by: -17, bo: 1, br: 0, drop: 1, lean: 1, glow: 0.6, palm: 0.6 });
   P.settle = mp({ rEx: -2, rEy: -14, rHx: 6, rHy: -15, lEx: 7, lEy: -15, lHx: 7, lHy: -14, bx: 9, by: -16, bo: 0.6, br: -4, drop: 1, glow: 0.4, palm: 0.2 });
+  // (v0.48.0) Item: the free hand drawn back, then a bottle thrown up and forward to whoever it's for
+  P.tossW = mp(Object.assign({}, P.ready, { lean: -1, drop: 1, rEx: -2, rEy: -16, rHx: -5, rHy: -14, palm: 0 }));
+  P.toss = mp(Object.assign({}, P.ready, { lean: 2, rEx: 4, rEy: -20, rHx: 10, rHy: -27, palm: 0.4 }));
+  P.tossF = mp(Object.assign({}, P.ready, { lean: 1, rEx: 4, rEy: -18, rHx: 10, rHy: -22, palm: 0.2 }));
   // a spell: the book lets go of her hand and floats up open before her, her arms spread
   P.gather = mp({ rEx: -8, rEy: -16, rHx: -6, rHy: -22, lEx: 9, lEy: -18, lHx: 13, lHy: -22, bx: 14, by: -29, bo: 1, br: -6, drop: 3, lean: -1, glow: 0.8, palm: 1 });
   P.hold = mp({ rEx: -8, rEy: -18, rHx: -7, rHy: -24, lEx: 9, lEy: -20, lHx: 13, lHy: -25, bx: 15, by: -31, bo: 1, br: -4, drop: 3, glow: 0.9, palm: 1 });
@@ -324,7 +330,7 @@ ART.mage = {
       prPart(); prEll(h, 1.3, 1.2, near ? R.hand : R.handF);
     };
     arm(G.sL, G.elL, G.handL, false);
-    if (p.sb > 0.5) mageBook(G, p, R);
+    if (p.sb > 0.5) mageBook(G, p, lookBookR(R, Looks.of('mage')));
     // the ponytail and its two white ribbon tails (white since the portraits, 2026-12-05)
     // (2026-12-05, the user: "can the ponytail be a bit more like the reference? fuller?") a second lock
     // behind it, swinging on its own timing, makes it a full, wavy mass rather than one rope
@@ -342,7 +348,9 @@ ART.mage = {
     prPart(); prEll({ x: bw.x - 2.2, y: bw.y - 2 }, 2.8, 2, R.sash); prPart(); prEll({ x: bw.x - 1.8, y: bw.y + 1.8 }, 2.4, 1.8, R.sash);
     prPart(); prEll({ x: bw.x + 0.4, y: bw.y }, 1.3, 1.3, R.sash);
     prPart();
-    prArtRot(MAGE.head[G.view], ch, G.headX, G.headY, Math.round(-p.tip / 8) * 8, G.headX + 8, G.headY + 16);
+    const scared = p.fear > 0.5 && G.view === 'S';
+    prArtRot(MAGE.head[scared ? 'Sfear' : G.view], ch, G.headX, G.headY, Math.round(-p.tip / 8) * 8, G.headX + 8, G.headY + 16);
+    if (scared) { prPart(); prDot({ x: G.headX + 14, y: G.headY + 7 }, R.crystal.l); prDot({ x: G.headX + 14, y: G.headY + 8 }, R.crystal.h); }          // (a bead of sweat)
     // the rose in her hair, bigger than the head map's own (2026-12-05, the user: "the rose could be a bit
     // bigger too"): five petals round a pale heart, over where the map has it
     const fx = { SE: [3.2, 1.6], E: [2.4, 1.8], S: [3.4, 1.6] }[G.view], tt = Math.round(-p.tip / 8) * 8 * D2R;
@@ -350,7 +358,7 @@ ART.mage = {
     for (let k = 0; k < 5; k++) { const a = k / 5 * TAU - 0.4; prPart(); prEll({ x: fc.x + Math.cos(a) * 1.1, y: fc.y + Math.sin(a) * 1.0 }, 1.0, 0.9, R.rose); }
     prPart(); prDot({ x: fc.x, y: fc.y }, R.rose.h);
     // the book in front, then the near arm (her hand over its edge)
-    if (p.sb <= 0.5) mageBook(G, p, R);
+    if (p.sb <= 0.5) mageBook(G, p, lookBookR(R, Looks.of('mage')));
     arm(G.sR, G.elR, G.hand, true);
     // the free hand's light
     if (p.palm > 0.3) { const h = G.handL; prDot({ x: h.x + 0.5, y: h.y - 1.5 }, p.palm > 0.75 ? R.crystal.h : R.crystal.l); if (p.palm > 0.75) prDot({ x: h.x + 1.5, y: h.y - 2.5 }, R.crystal.l); }
@@ -375,10 +383,15 @@ ART.mage = {
       sash2: { at: { x: G.sashAt.x + 2, y: G.sashAt.y + 1 }, dir: 108 + 34 * fwd, n: 4, seg: 2.2, K: 6, Z: 0.32, droop: 0.25, wave: 5 + 6 * fwd, wf: 5 + 4 * fwd },
     };
   },
-  // Standing by. She hugs the book and breathes (the body drops a pixel); her weight shifts, her
-  // ponytail sways with it. Every seven seconds or so she peeks into the book: it opens a little, its
-  // pages glow, and shuts again. On her turn the open book bobs in her hand and her free hand's light
-  // flickers. Braced, she only breathes.
+  // Standing by (v0.42.0, the user: "a bit better idle animations"). Light and a little restless:
+  //  - she peeks into the book: it opens a little, its pages glow, and shuts again;
+  //  - a happy bob: two little dips at the knee, her head tipping one way then the other;
+  //  - her far hand comes off the book to tuck her hair behind her ear, her head tipped into it;
+  //  - she hugs the book tight, looking down at it, pleased with it;
+  //  - (v0.43.0) it slips: the book drops flat on the floor, her hands fly up, eyes wide; then a quick
+  //    crouch to snatch it up and a relieved hug;
+  // her weight shifts every few seconds and the ponytail swings with it. On her turn the open book bobs in her hand
+  // and her free hand's light flickers. Braced, she only breathes.
   idle(p, t, id, c) {
     const q = Math.floor(t * 10) / 10 + id * 2.3, breath = Math.floor(q * 10) % 26 < 13 ? 0 : 1;
     p.drop += breath; p.glow = clamp(p.glow + 0.15 * Math.sin(q * 2.1), 0, 1);
@@ -386,11 +399,40 @@ ART.mage = {
     if (c.ready) { p.by += Math.round(Math.sin(q * 2.2)); p.rHy += Math.round(Math.sin(q * 2.2)); p.palm = clamp(p.palm + 0.25 * Math.sin(q * 5.3), 0, 1); return; }
     const w = Math.sin(q * 0.55);
     if (w > 0.6) p.lean += 1; else if (w < -0.6) p.lean -= 1;
-    const T = (t + id * 1.7) % 7.2;
-    if (T < 1.4) {
-      const k = Math.floor(T * 30) / 30 / 1.4, op = Math.sin(Math.PI * Math.min(1, k * 1.2));
-      p.bx += 3 * op; p.by -= 2 * op; p.br += 10 * op; p.rHx += 3 * op; p.rHy -= 2 * op; p.bo = op > 0.5 ? 0.6 : 0; p.glow = Math.max(p.glow, op);
-      p.look = op > 0.5 ? 2 : p.look; p.tip += 6 * op;
+    const T = (t + id * 1.7) % 16.0;
+    // the peek
+    const op = castBump(T, 0, 1.5, 0.4, 0.45);
+    if (op) { p.bx += 3 * op; p.by -= 2 * op; p.br += 10 * op; p.rHx += 3 * op; p.rHy -= 2 * op; p.bo = op > 0.5 ? 0.6 : 0; p.glow = Math.max(p.glow, op); p.look = op > 0.5 ? 2 : p.look; p.tip += 6 * op; }
+    // the bob: two dips, the head tipping each way
+    if (T > 3.0 && T < 4.4) {
+      const k = Math.floor((T - 3.0) * 30) / 30;
+      p.drop += (k > 0.1 && k < 0.3) || (k > 0.62 && k < 0.82) ? 1 : 0;
+      p.tip += k < 0.5 ? 8 * castBump(T, 3.0, 3.75, 0.15, 0.15) : -8 * castBump(T, 3.6, 4.4, 0.15, 0.2);
+    }
+    // the hair tucked behind her ear
+    const h = castBump(T, 6.0, 7.9, 0.45, 0.5);
+    if (h) { p.lEx += (8 - p.lEx) * h; p.lEy += (-23 - p.lEy) * h; p.lHx += (3 - p.lHx) * h; p.lHy += (-30 - p.lHy) * h; p.tip += 8 * h; p.lean -= h > 0.5 ? 1 : 0; }
+    // the hug: the book pulled in, her head bowed over it
+    const g = castBump(T, 9.4, 11.0, 0.3, 0.45);
+    if (g) { p.bx -= 1.5 * g; p.by -= 1 * g; p.rHx -= 1 * g; p.lHx -= 1 * g; p.tip += 12 * g; p.look = g > 0.5 ? 2 : p.look; p.drop += g > 0.5 ? 1 : 0; }
+    // the drop: it slips, falls open on the floor, a scared beat, a quick crouch, and the book hugged back
+    if (T >= 12.0 && T < 14.6) {
+      const k = Math.floor(T * 30) / 30, f = Math.floor(T * 30);
+      const rest = [p.rEx, p.rEy, p.rHx, p.rHy, p.lEx, p.lEy, p.lHx, p.lHy, p.drop, p.lean, p.tip];
+      const up = [-8, -18, -6, -23, 9, -19, 10, -25, -1, -2, -8], up2 = up.slice(0, 8).concat([0, -2, -8]);
+      const low = [2, -14, 7, -10, 8, -15, 11, -11, 6, 3, 8], hug = [-4, -13, -1, -17, 5, -14, 1, -19, 1, 0, 8];
+      const v = castKeys(k, [[12.0, rest], [12.1, up], [12.25, up2], [12.95, up2], [13.2, low], [13.35, low], [13.65, hug], [14.3, hug.slice(0, 10).concat([6])], [14.6, rest]]);
+      [p.rEx, p.rEy, p.rHx, p.rHy, p.lEx, p.lEy, p.lHx, p.lHy] = v; p.drop = Math.round(v[8]); p.lean = Math.round(v[9]); p.tip = v[10];
+      if (k > 12.4 && k < 12.95 && f % 4 >= 2) { p.rHy += 1; p.lHy += 1; }          // (her hands shaking)
+      // the book: falling (speeding up) and turning, a bounce, flat on its side on the floor; snatched up and hugged in
+      const fl = -3 - p.drop;
+      if (k < 12.27) { const e = ((k - 12.0) / 0.27) ** 2; p.bx = lerp(1, 8, e); p.by = lerp(-17, fl, e); p.br = lerp(-10, 70, e); }
+      else if (k < 12.4) { const e = (k - 12.27) / 0.13; p.bx = lerp(8, 10, e); p.by = fl - 1.5 * Math.sin(Math.PI * e); p.br = lerp(70, 90, e); }
+      else if (k < 13.3) { p.bx = 10; p.by = fl; p.br = 90; }
+      else if (k < 13.65) { const e = smooth((k - 13.3) / 0.35); p.bx = lerp(10, -0.5, e); p.by = lerp(fl, -18, e); p.br = lerp(90, -10, e); }
+      else { const b = castKeys(k, [[14.3, [-0.5, -18]], [14.6, [p.bx, p.by]]]); p.bx = b[0]; p.by = b[1]; p.br = -10; }
+      p.look = k >= 12.05 && k < 14.3 ? 2 : p.look;
+      p.fear = k >= 12.08 && k < 13.7 ? 1 : 0;
     }
   },
 };
@@ -399,28 +441,31 @@ ART.mage = {
 // (two pages in a shallow V either side of the spine, the cover's edge round them), a page turning
 // over when bf is between 0 and 1, the pages glowing and runes on them as glow rises.
 function mageBook(G, p, R) {
-  const c = G.book, X = G.ux, Y = G.uy, at = (a, b) => ({ x: c.x + X.x * a + Y.x * b, y: c.y + X.y * a + Y.y * b });
+  // (v0.41.0) the grimoire she carries (js/weapons.js): its size, cover, trim and what's on it
+  const LK = Looks.of('mage') || WEAPON_LOOKS.mageNone, sw = LK.w || 1, sh = LK.h || 1;
+  const c = G.book, X = G.ux, Y = G.uy, at = (a, b) => ({ x: c.x + X.x * a * sw + Y.x * b * sh, y: c.y + X.y * a * sw + Y.y * b * sh });
   const g = clamp(p.glow, 0, 1);
   if (p.bo < 0.45) {
     // shut: the spine on the near side
-    prPart(); prPoly([at(-3, -3.6), at(3, -3.6), at(3, 3.6), at(-3, 3.6)], R.cover, 0.4);
-    prPart(); prLine(at(2.6, 3.4), at(-2.4, 3.4), R.page.l);
-    prPart(); prLine(at(-2.6, -3.3), at(-2.6, 3.3), R.cover.d);
-    for (const [a, b] of [[-2.4, -3], [2.4, -3], [2.4, 2.8], [-2.4, 2.8]]) prDot(at(a, b), R.gold.l);
-    prDot(at(2.8, 0), R.gold.h); prDot(at(1.4, -0.4), g > 0.5 ? R.crystal.h : R.gold.m);          // (the clasp, and the jewel on the cover)
+    lookBookShut(at, R, LK, g > 0.5);          // (v0.42.0: its own shape, its cover, and what hangs off it; js/weapons.js)
     return;
   }
   const W = 5 * Math.min(1, p.bo), dip = 1.2;
-  prPart(); prPoly([at(-W - 0.7, -3.8), at(0, -3.8 + dip), at(W + 0.7, -3.8), at(W + 0.7, 3.8), at(0, 3.8 + dip + 0.6), at(-W - 0.7, 3.8)], R.cover, 0.3);
+  // (v0.41.0) the cover shows a pixel wider round the pages, so the grimoire she carries reads even open
+  const rim = LK === WEAPON_LOOKS.mageNone ? 0.7 : 1.7;
+  prPart(); prPoly([at(-W - rim, -3.8 - rim * 0.3), at(0, -3.8 + dip - rim * 0.3), at(W + rim, -3.8 - rim * 0.3), at(W + rim, 3.8 + rim * 0.3), at(0, 3.8 + dip + 0.6 + rim * 0.3), at(-W - rim, 3.8 + rim * 0.3)], R.cover, 0.3);
+  if (rim > 1) { prLine(at(-W - rim + 0.4, 3.9), at(-0.4, 3.9 + dip), R.gold.m, true); prLine(at(0.4, 3.9 + dip), at(W + rim - 0.4, 3.9), R.gold.m, true); }
   const pages = g > 0.7 ? Object.assign({}, R.page, { m: R.page.l, l: R.page.h }) : R.page;
   prPart(); prPoly([at(-W, -3.2), at(-0.2, -3.2 + dip), at(-0.2, 3.2 + dip), at(-W, 3.2)], pages, 0.2);
   prPart(); prPoly([at(0.2, -3.2 + dip), at(W, -3.2), at(W, 3.2), at(0.2, 3.2 + dip)], pages, 0.2);
   // lines of writing, and runes glowing on them as she casts
   for (const k of [-1.6, -0.2, 1.2, 2.4]) {
-    prLine(at(-W + 1, k), at(-1, k + dip * 0.8), g > 0.6 && k < 1 ? R.crystal.l : R.page.d, true);
-    prLine(at(1, k + dip * 0.8), at(W - 1, k), g > 0.6 && k > 0 ? R.crystal.l : R.page.d, true);
+    // (v0.41.0) each grimoire writes in its own ink: its glow's colour, darker
+    const ink = LK.inkLight ? R.crystal.m : rim > 1 ? R.cover.m : R.page.d;          // (light ink on dark pages)
+    prLine(at(-W + 1, k), at(-1, k + dip * 0.8), g > 0.6 && k < 1 ? R.crystal.l : ink, true);
+    prLine(at(1, k + dip * 0.8), at(W - 1, k), g > 0.6 && k > 0 ? R.crystal.l : ink, true);
   }
-  for (const [a, b] of [[-W - 0.4, -3.4], [W + 0.4, -3.4]]) prDot(at(a, b), R.gold.l);
+  if (LK.corners !== 'none') for (const [a, b] of [[-W - 0.4, -3.4], [W + 0.4, -3.4]]) prDot(at(a, b), R.gold.l);
   // a page turning over: its free edge swings from the right to the left over the spine
   const f = p.bf;
   if (f > 0.06 && f < 0.94) {
@@ -429,4 +474,10 @@ function mageBook(G, p, R) {
   }
   // the ribbon marker hanging from the spine
   prPart(); prLine(at(0, 3.8 + dip), at(0.4, 6 + dip), R.sash.l); prDot(at(0.4, 6.4 + dip), R.sash.m);
+  // (v0.42.0) what stands out of an open grimoire: shards or star points at its corners, and what hangs off it
+  const bs = LK.shape, ow = W + rim;
+  if (bs === 'shard' || bs === 'star') for (const s of [1]) {          // (only on the far side: the near one would cross her face)
+    prPart(); prCap(at(s * ow, -3.8), at(s * (ow + 1.8), -5.6), 1.0, 0.2, bs === 'shard' ? R.crystal : R.gold, 0.6); prCap(at(s * ow, 3.8), at(s * (ow + 1.6), 5.2), 0.9, 0.2, bs === 'shard' ? R.crystal : R.gold, 0.6); }
+  if (bs === 'slab') for (const s of [-1, 1]) prDot(at(s * (ow - 0.4), 3.6), R.gold.h);
+  lookBookX(at, R, LK, ow, 3.8, g > 0.5, true);
 }

@@ -3,7 +3,7 @@
 // way of the blade. A tutorial fight explaining the hero's systems for combat". A sparring fight in the
 // Yard against the Sparring Golem, the hero alone. The master teaches one thing at a time: the fight is held
 // between turns while he speaks (a slab at the top, with his face), goes on once you've read it, and the
-// lesson ends when you've done what he asked. Three tries, then he lets it go. While a lesson wants the
+// lesson ends when you've done what he asked (v0.56.0: tried until passed; see LESSON_TRIES_FIRST). While a lesson wants the
 // hero to act, the hero gets every turn; while it wants the golem to swing, the golem gets them, with the
 // attack the lesson is about. Neither can fall until the last lesson (minHp).
 // (v0.20.1) The user: "maybe don't make it required, but you get rewards for doing each of the tutorials? of
@@ -65,7 +65,11 @@ const LESSONS = [
 ];
 const LESSON_PRAISE = ['Good.', 'Better.', 'Like that. Every time.', 'Hm. Not bad.', 'Good. Remember it.', 'Again like that, on the road.', 'Good.'];
 const LESSON_LETGO = 'Close enough. The road will teach you the rest.';
-const LESSON_TRIES = 3, LESSON_PRAISE_T = 1.3;
+// (v0.56.0) The user: "the yard lessons should not advance until the player succeeds or exits, cause then they just gotta
+// restart anyway". A lesson is never let go: a miss is tried again until it is passed, and Escape leaves. Only the first
+// course, the one after the intro that can't be left, still lets a lesson go, and only after LESSON_TRIES_FIRST misses,
+// so no one is held there for good.
+const LESSON_TRIES_FIRST = 6, LESSON_PRAISE_T = 1.3;
 const lessonHero = F => F.units.find(u => u.side === 'hero');
 const lessonFoe = F => F.units.find(u => u.side === 'enemy');
 const lessonById = id => LESSONS.find(l => l.id === id);
@@ -119,9 +123,10 @@ function makeLessons(F, course) {
     if (L.phase !== 'do') return;
     const r = cur().judge(F, e);
     // (turns: a lesson with no tries, let go after this many turns of the fight)
-    if (!r && e && e.type === 'actEnd' && cur().turns && ++L.turnsSeen >= cur().turns) { pass(true); return; }
+    // (v0.56.0: no more letting go after a number of turns or tries, but in the first course)
+    if (!r && e && e.type === 'actEnd' && cur().turns && course.required && ++L.turnsSeen >= cur().turns * 2) { pass(true); return; }
     if (r === 'done') pass(false);
-    else if (r === 'fail' && ++L.tries >= LESSON_TRIES) pass(true);
+    else if (r === 'fail' && ++L.tries >= LESSON_TRIES_FIRST && course.required) pass(true);
     else if (r === 'fail') { L.line = cur().again || L.line; L.mood = 'sigh'; L.note = F.t; }
   };
   L.tick = () => { if (L.phase === 'good' && F.t >= L.t0 + LESSON_PRAISE_T) L.begin(L.i + 1); L.judge(null); };
@@ -145,12 +150,14 @@ const Tutorial = {
     this.L = App.F.script = makeLessons(App.F, c);
     this.shown = -1; this.lt0 = App.wall;
   },
+  leavable() { return !!this.course && (!this.course.required || this.from === 'yard'); },          // (v0.56.0)
   on() { return App.runKind === 'lesson' && this.L && App.F && App.F.script === this.L; },
   // each frame, before the view takes the fight's events
   update(F) {
     if (!this.on()) return;
     for (const e of F.events) this.L.judge(e);
     this.L.tick();
+    if (F.t < this.speakAt(F)) { this.lt0 = App.wall; return; }          // (v0.34.0) his words wait for the way in, and a breath after it
     const L = this.L, key = L.i + ':' + L.phase + ':' + L.line;
     if (key !== this.shown) { this.shown = key; this.lt0 = App.wall; if (L.phase !== 'do' || L.note) Sfx.play('uiMove'); }
     // the course is over: the reward, the first time every lesson in it was passed
@@ -163,13 +170,17 @@ const Tutorial = {
       Bank.save();
     }
   },
-  typed() { return Math.min(this.L.line.length, Math.floor((App.wall - this.lt0) * 46)); },
+  // (v0.34.0) when he starts to speak: about a second after the way into the fight has settled
+  speakAt(F) { return F.intro ? F.intro.end + 1 : 0; },
+  typed() { return Math.min(this.L.line.length, Math.floor((App.wall - this.lt0) * 46 * textK())); },
   // Space reads on (only while the fight is held: otherwise it's a press in the fight); at the end, Space
   // leaves. Escape leaves an optional course.
   key(code) {
     if (!this.on()) return false;
-    if (code === 'Escape') { if (this.course.required) return false; Sfx.play('uiBack'); this.done(); return true; }
+    if (code === 'Escape' && Menu.mode && Menu.mode !== 'main') return false;          // (v0.56.0: Esc in a submenu steps back first)
+    if (code === 'Escape') { if (!this.leavable()) return false; Sfx.play('uiBack'); this.done(); return true; }          // (v0.56.0: the first course can be left when it is replayed in the Yard)
     const L = this.L, F = App.F, go = ACT_KEYS.has(code) || code === 'Enter';
+    if (go && F.t < this.speakAt(F)) return true;          // (v0.34.0) a key held over from the cutscene skips nothing
     if (!go || F.phase !== 'gap' && !F.over) return false;
     if (L.phase === 'say' || (L.phase === 'end' && !F.over)) {
       if (this.typed() < L.line.length) this.lt0 = App.wall - 99;
@@ -191,7 +202,13 @@ const Tutorial = {
   draw(t) {
     if (!this.on()) return;
     const L = this.L, F = App.F, x = 8, y = 44, w = 312, h = 76, tx = x + 80, held = F.phase === 'gap' && L.phase === 'say';
-    const c = this.course, end = L.phase === 'end';
+    const c = this.course, end = L.phase === 'end', s0 = this.speakAt(F) - 0.3, hide = !F.intro ? 0 : !uiMotion() ? (F.t < s0 ? 1 : 0) : 1 - easeOut((F.t - s0) / 0.3);
+    if (hide >= 1) return;
+    UI.g.save(); UI.g.translate(-Math.round(hide * (x + w + 20)), 0);          // (v0.34.0) slides in just before he speaks
+    this.drawSlab(t, L, F, x, y, w, h, tx, held, c, end);
+    UI.g.restore();
+  },
+  drawSlab(t, L, F, x, y, w, h, tx, held, c, end) {
     uiSlab(x, y, w, h, { lean: 10 });
     uiPortrait('master', L.mood, x + 8, y + 6, 64);
     uiText('THE MASTER', tx, y + 13, { color: HY.hot[2], track: 1 });
@@ -209,7 +226,7 @@ const Tutorial = {
       uiText(words, tx, y + h - 8, { color: P.got ? HY.gold : HY.dim, edge: 'line' });
     }
     const typedAll = this.typed() >= L.line.length;
-    if ((held || (end && !F.over && F.phase === 'gap')) && typedAll) uiKeys([['SPACE', end ? 'leave' : 'go on']].concat(c.required ? [] : [['ESC', 'stop the lesson']]), x + w / 2 + 10, y + h + 12);
+    if ((held || (end && !F.over && F.phase === 'gap')) && typedAll) uiKeys([['SPACE', end ? 'leave' : 'go on']].concat(this.leavable() ? [['ESC', 'stop the lesson']] : []), x + w / 2 + 10, y + h + 12);
     if (L.note && F.t > L.note + 2.5) L.note = null;
   },
 };

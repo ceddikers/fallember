@@ -923,10 +923,10 @@ const Walker = {
     const rest = moving ? 0 : clamp(Math.ceil((this.idle - 1.8) / 0.045), 0, 12) / 12;
     const beat = Math.floor(t * 10), still = rest >= 1, look = still && beat % 90 > 68 ? 1 : 0;
     const gait = moving ? Math.floor(r.phase * 8) % 8 : 0, tick = Math.floor(t * (moving || (rest > 0 && rest < 1) ? 20 : 10)), blink = t % 4.3 < 0.12;
-    const key = [d, moving, gait, rest, tick, blink, look].join();
+    const key = [d, moving, gait, rest, tick, blink, look, Looks.key('hero')].join();
     if (key === this.key) return;
     this.key = key;
-    GC.hunterFrame(this.st, r.J, GCH.pal, { dS: d, dB: d, dH: (d + look) % 8, swing: [0, 0], dL: d, look, stance: moving ? 'run' : 'stand', gait, back: false, rest, tap: still ? [0.14, 0.26, 0.12][beat % 47] || 0 : 0, hot: false, tick: beat, blink, dead: false, sheathed: true }, { tint: null, rim: '#ffd6a8' });
+    GC.hunterFrame(this.st, r.J, heroSwordPal(), { dS: d, dB: d, dH: (d + look) % 8, swing: [0, 0], dL: d, look, stance: moving ? 'run' : 'stand', gait, back: false, rest, tap: still ? [0.14, 0.26, 0.12][beat % 47] || 0 : 0, hot: false, tick: beat, blink, dead: false, sheathed: true }, { tint: null, rim: '#ffd6a8' });
   },
   draw(g, cam, t) {
     this.frame(t);

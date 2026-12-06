@@ -350,7 +350,8 @@ function skBlaze(q, x0, y0, W, H, src, o) {
   // heat falls in; the pixels go into a scratch canvas and down in a single call
   const S = skBlaze.scratch || (skBlaze.scratch = { cv: document.createElement('canvas'), w: 0, h: 0 });
   if (S.w < W || S.h < H) { S.w = Math.max(S.w, W); S.h = Math.max(S.h, H); S.cv.width = S.w; S.cv.height = S.h; S.cx = S.cv.getContext('2d'); }
-  const img = S.cx.createImageData(W, H), px = new Uint32Array(img.data.buffer), lo = BLAZE_RGBA[BLAZE_RGBA.length - 1][0];
+  const PAL = o.pal || BLAZE_RGBA;          // (v0.52.1: o.pal, fire in other colours: blazePal)
+  const img = S.cx.createImageData(W, H), px = new Uint32Array(img.data.buffer), lo = PAL[PAL.length - 1][0];
   for (let y = 0; y < H; y++) {
     const fy = Math.max(0, (y - 0.5) * 0.5), j0 = Math.min(h - 1, fy | 0), j1 = Math.min(h - 1, j0 + 1), ty = fy - j0;
     for (let x = 0; x < W; x++) {
@@ -359,14 +360,15 @@ function skBlaze(q, x0, y0, W, H, src, o) {
       if (a < lo && b < lo && c < lo && d < lo) continue;
       const v = (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty;
       if (v < lo) continue;
-      for (const [lim, col] of BLAZE_RGBA) if (v >= lim) { px[y * W + x] = col; break; }
+      for (const [lim, col] of PAL) if (v >= lim) { px[y * W + x] = col; break; }
     }
   }
   S.cx.putImageData(img, 0, 0);
   q.drawImage(S.cv, 0, 0, W, H, x0, y0, W, H);
 }
 // the BLAZE colours as packed pixels (little-endian: alpha, blue, green, red from the top byte down)
-const BLAZE_RGBA = BLAZE.map(([lim, col, op]) => { const n = parseInt(col.slice(1), 16); return [lim, ((Math.round(op * 255) << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0]; });
+function blazePal(B) { return B.map(([lim, col, op]) => { const n = parseInt(col.slice(1), 16); return [lim, ((Math.round(op * 255) << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0]; }); }
+const BLAZE_RGBA = blazePal(BLAZE);
 // a needle of light: a long thin diamond along angle a through (x, y)
 function skNeedle(q, x, y, a, l, h, col) {
   const c = Math.cos(a), s = Math.sin(a), R = Math.ceil(l) + 1;
@@ -424,6 +426,9 @@ function skBranch(q, e, x, y, a, L, i, dt, u, depth) {
 // at: the point over the caster's head, in UI pixels. blind: letters hidden until pressed. pips: how many
 // keys are left, as pips under the keys.
 const QTE_STEP = 0.1, QTE_REST = 1.0, QTE_POP = { row: 0.08, ripple: 0.12, flick: 0, burst: 0.06, arc: 0.07, stamp: 0 };
+// (plan 17) QTE_POS[style](j, n, o, B, a, S): more styles from outside (js/plus/*.js), where key j of a group of n stands
+// (UI pixels; o.at is the point over the caster's head, B the group's blows). A style's pop time goes in QTE_POP.
+const QTE_POS = {};
 const qteDone = q => (q.pressT !== null ? q.pressT : q.grade && q.at !== null ? q.at : null);   // (pressed, or missed)
 const qteWord = g => (g === 'clean' ? 'CLEAN' : g === 'good' ? 'GOOD' : g === 'wrong' ? 'WRONG' : 'MISS');
 function qteDraw(t, a, P, o) {
@@ -443,7 +448,7 @@ function qteDraw(t, a, P, o) {
     if (gDone === null && a.done) break;
     prevDone = gDone;
     // where each key of the group stands
-    const pos = j => style === 'arc' ? (() => { const an = Math.PI * (1.08 + 0.84 * (n > 1 ? j / (n - 1) : 0.5)); return { x: o.at.x + ox + Math.cos(an) * 34, y: o.at.y + 20 + Math.sin(an) * 26 }; })()
+    const pos = j => QTE_POS[style] ? QTE_POS[style](j, n, o, B, a, S) : style === 'arc' ? (() => { const an = Math.PI * (1.08 + 0.84 * (n > 1 ? j / (n - 1) : 0.5)); return { x: o.at.x + ox + Math.cos(an) * 34, y: o.at.y + 20 + Math.sin(an) * 26 }; })()
       : style === 'ripple' ? { x: o.at.x + ox + (j - (n - 1) / 2) * (S + 3), y: o.at.y + (j % 2 ? 5 : -3) }
       : { x: o.at.x + ox + (j - (n - 1) / 2) * (S + 5), y: o.at.y };
     const keysOver = [];                                                 // (the keys, drawn over all the frames)
@@ -929,7 +934,8 @@ const HeroFx = {
     if (H < 30) return;
     const P = a.blows.filter(b => b.input !== 'auto'), cur = !a.done ? a.blows[a.bi] : null;
     const v = View.of(a.actor);
-    if (v && v.p) qteDraw(t, a, P, { at: View.toUI(v.x, v.y + (v.lift || 0) - (v.art.tall || 40) - 16) });
+    // (plan 17, the archer's charge to perfect) a hold with a notch has her tension bar instead of a key square
+    if (v && v.p) qteDraw(t, a, P.filter(b => b.def.notch == null), { at: View.toUI(v.x, v.y + (v.lift || 0) - (v.art.tall || 40) - 16) });
     if (cur) {
       const cuts = P.filter(q => !q.def.beat), label = cur.input === 'auto' ? (cur.def.ult === 'fall' ? 'THE KNOT' : 'RELEASE')
         : U.mage ? `${cur.def.bind ? 'BIND' : (cur.def.el || '').toUpperCase()} ${P.indexOf(cur) + 1} / ${P.length}`

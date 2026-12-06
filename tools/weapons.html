@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weapon sheets</title>
+<style>html, body { margin: 0; background: #05040a; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720" style="display:none"></canvas>
+<script src="../js/core.js"></script>
+<script src="../js/pix.js"></script>
+<script src="../js/gc/hunter.js"></script>
+<script src="../js/lens.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/portraits-data.js"></script>
+<script src="../js/logo-data.js"></script>
+<script src="../js/portraits.js"></script>
+<script src="../js/sfx.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/songs/title.js"></script>
+<script src="../js/songs/street.js"></script>
+<script src="../js/songs/road.js"></script>
+<script src="../js/songs/fight.js"></script>
+<script src="../js/songs/boss.js"></script>
+<script src="../js/songs/won.js"></script>
+<script src="../js/songs/stops.js"></script>
+<script src="../js/music.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/skillfx.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/moves.js"></script>
+<script src="../js/shellbeast-moves.js"></script>
+<script src="../js/items.js"></script>
+<script src="../js/gear.js"></script>
+<script src="../js/weapons.js"></script>
+<script src="../js/run.js"></script>
+<script src="../js/runmap.js"></script>
+<script src="../js/boonicons.js"></script>
+<script src="../js/town.js"></script>
+<script src="../js/street.js"></script>
+<script src="../js/keepers.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/hero-gc.js"></script>
+<script src="../js/mage.js"></script>
+<script src="../js/magefx.js"></script>
+<script src="../js/cast.js"></script>
+<script src="../js/duelist.js"></script>
+<script src="../js/archer.js"></script>
+<script src="../js/healer.js"></script>
+<script src="../js/partyfx.js"></script>
+<script src="../js/victory.js"></script>
+<script src="../js/golem.js"></script>
+<script src="../js/tusker.js"></script>
+<script src="../js/duskwing.js"></script>
+<script src="../js/monsters-gc.js"></script>
+<script src="../js/wyvern.js"></script>
+<script src="../js/party-moves.js"></script>
+<script src="../js/arts.js"></script>
+<script src="../js/levels.js"></script>
+<script src="../js/plus/hero.js"></script>
+<script src="../js/plus/mage.js"></script>
+<script src="../js/plus/duelist.js"></script>
+<script src="../js/plus/archer.js"></script>
+<script src="../js/plus/healer.js"></script>
+<script src="../js/view.js"></script>
+<script src="../js/glossary.js"></script>
+<script src="../js/main.js"></script>
+<script>
+'use strict';
+// (v0.41.0) Every weapon on its owner (js/weapons.js): ?who=hero|mage|duelist|archer|healer (default all) &z=3
+// &t=seconds into their victory (default 3: the held pose) &pose=a pose of theirs instead
+window.removeEventListener('load', boot);
+Store.canWrite = false;
+const Q = new URLSearchParams(location.search), Z = +(Q.get('z') || 3), T = +(Q.get('t') || 3), POSE = Q.get('pose');
+const KINDS = Q.get('who') ? Q.get('who').split(',') : ['hero', 'mage', 'duelist', 'archer', 'healer'];
+const cells = [];
+for (const k of KINDS) {
+  const ids = (k === 'hero' ? [null] : [LOOK_NONE[k]]).concat(Object.keys(GEAR).filter(id => GEAR[id].slot === 'weapon' && (GEAR[id].who || 'hero') === k));
+  for (const id of ids) cells.push([k, id]);
+}
+const COLS = +(Q.get('cols') || 6), cellW = 76, cellH = 80, ox = 34, rows = Math.ceil(cells.length / COLS);
+const sheet = document.createElement('canvas'); sheet.width = COLS * cellW * Z + 40; sheet.height = rows * (cellH * Z + 30) + 40;
+const g = sheet.getContext('2d'); g.imageSmoothingEnabled = false;
+g.fillStyle = '#2a2232'; g.fillRect(0, 0, sheet.width, sheet.height);
+const tmp = document.createElement('canvas'); tmp.width = cellW; tmp.height = cellH; const tg = tmp.getContext('2d'); tg.imageSmoothingEnabled = false;
+cells.forEach(([k, id], i) => {
+  const c = i % COLS, r = Math.floor(i / COLS);
+  tg.fillStyle = '#4a4252'; tg.fillRect(0, 0, cellW, cellH); tg.fillStyle = '#6a5e66'; tg.fillRect(0, 70, cellW, 10);
+  let label = id ? (GEAR[id] ? GEAR[id].name : 'nothing worn') : 'nothing worn';
+  Looks.over[k] = id && GEAR[id] ? id : null;
+  try {
+    if (POSE) { const st = {}, A = ART[k === 'hero' ? 'heroGC' : k], p = Object.assign({}, A.poses[POSE] || A.poses.idle); A.draw(p, st, {}); sprDraw(tg, st, ox + Math.round(-10 * (p.adv || 0)), 72, {}); }
+    else { const S = {}; const st2 = vicSprite(S, k, T); sprDraw(tg, st2, ox, 72, {}); }
+  } catch (e) { label += ' ERR ' + e.message; console.error(e); }
+  const X = 20 + c * cellW * Z, Y = 20 + r * (cellH * Z + 30);
+  g.drawImage(tmp, 0, 0, cellW, cellH, X, Y, cellW * Z, cellH * Z);
+  const G = id && GEAR[id];
+  g.fillStyle = G ? RARITY[G.rar].col : '#fff'; g.font = '13px monospace'; g.fillText(label, X + 4, Y + cellH * Z + 14);
+  if (G) { g.fillStyle = '#aaa'; g.fillText(RARITY[G.rar].name + (G.relic ? ' relic' : ''), X + 4, Y + cellH * Z + 27); }
+});
+Looks.over = {};
+const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = sheet.toDataURL('image/png'); document.body.appendChild(pre);
+</script>
+</body></html>

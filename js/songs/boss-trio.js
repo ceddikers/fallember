@@ -1,4 +1,5 @@
 'use strict';
+// In the game since v0.53.x: the Frozen Bearer (area 1, act 2); phase 2 when its dark blade is lit (js/music.js).
 // BOSS · FOR THREE (area 2's boss, which asks for the hero, the mage and the duelist equally; memory:
 // area-structure-2026-12-05). The boss itself isn't designed yet, so this is written to its role, not to a monster:
 // a placeholder theme, 2026-12-05, not in the game yet (tools/music.html plays it).

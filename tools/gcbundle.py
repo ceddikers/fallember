@@ -13,7 +13,7 @@ import os, re, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GC = os.path.normpath(os.path.join(HERE, '..', '..', 'solo leveling type game', 'js'))
-OUT = os.path.normpath(os.path.join(HERE, '..', 'js', 'gc', 'hunter.js'))
+OUT = os.environ.get('GC_OUT') or os.path.normpath(os.path.join(HERE, '..', 'js', 'gc', 'hunter.js'))
 FILES = ['pixel/hunter-art.js', 'rig/biped.js', 'pixel/hunter.js', 'anim/player-poses.js', 'pixel/beasts.js', 'pixel/sculpt.js']
 
 PRELUDE = r"""
@@ -144,6 +144,10 @@ PATCHES = [
     ('pixel/hunter.js',
      "  const weapon = () => { const a0 = PR.cur,",
      "  const weapon = () => { if (SHEATHED) return; const a0 = PR.cur,"),
+    # (hyuugame v0.42.0) P.swordX: a weapon's own parts drawn over the blade (js/weapons.js lookSwordX)
+    ('pixel/hunter.js',
+     "  return [at(q(0.2)), at(q(0.95))];\n",
+     "  if (P.swordX) P.swordX(H, T, P, hot);\n  return [at(q(0.2)), at(q(0.95))];\n"),
 ]
 
 EXPORTS = ['Biped', 'basePose', 'clonePose', 'mixPose', 'BODY', 'hunterFrame', 'hunterChars', 'HUN', 'NOD', 'SWING_HEAD',

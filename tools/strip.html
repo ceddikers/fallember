@@ -40,6 +40,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/moves.js"></script>
 <script src="../js/items.js"></script>
 <script src="../js/gear.js"></script>
+<script src="../js/weapons.js"></script>
 <script src="../js/run.js"></script>
 <script src="../js/runmap.js"></script>
 <script src="../js/boonicons.js"></script>
@@ -65,6 +66,12 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/nums.js"></script>
 <script src="../js/party-moves.js"></script>
 <script src="../js/arts.js"></script>
+<script src="../js/levels.js"></script>
+<script src="../js/plus/hero.js"></script>
+<script src="../js/plus/mage.js"></script>
+<script src="../js/plus/duelist.js"></script>
+<script src="../js/plus/archer.js"></script>
+<script src="../js/plus/healer.js"></script>
 <script src="../js/view.js"></script>
 <script src="../js/glossary.js"></script>
 <script src="../js/main.js"></script>
@@ -87,7 +94,9 @@ const c = document.getElementById('game');
 App.canvas = c; App.ctx = c.getContext('2d'); view.s = 1; view.ox = 0; view.oy = 0;
 FIGHTS.showTusker = { name: 'A Tusker', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'tusker', x: 452, y: FIGHT_Y }] };
 FIGHTS.showDusk = { name: 'A Duskwing', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'duskwing', x: 452, y: FIGHT_Y }] };
-const F = App.F = makeFight(FIGHTS[Q.get('fight') || 'golem'], { seed: num('seed', 1), windows: 'normal' });
+// &party=duelist,mage,archer: those three standing by, nobody acting (to film idles)
+if (Q.get('party')) FIGHTS.showParty = { name: 'Idle', heroes: Q.get('party').split(',').map((k, i) => ({ kind: k, x: 150 + i * 110, y: FIGHT_Y })), enemies: [{ kind: 'golem', x: 700, y: FIGHT_Y }] };
+const F = App.F = makeFight(FIGHTS[Q.get('party') ? 'showParty' : Q.get('fight') || 'golem'], { seed: num('seed', 1), windows: 'normal' });
 View.reset(F); Fx.clear();
 const EM = Q.get('emove');
 if (EM) for (const k in KITS) if (KITS[k].moves && (KITS[k].moves.includes(EM) || MOVES[EM].who === KITS[k].art)) KITS[k].ai = () => EM;
@@ -95,6 +104,8 @@ const MV = Q.get('move'), only = MV ? (MV === KITS.hero.basic ? { cmd: 'attack' 
 const B = botMake(F, { seed: num('seed', 1), skill: num('skill', 0.9), only });
 const BOT = Q.get('bot') !== '0';
 if (!MV) F.units[0].next = 1e9;
+if (Q.get('party')) for (const u of F.units) u.next = 1e9;
+const FOE = F.units.find(u => u.side !== 'hero');
 const pend = [], press0 = F.press;
 F.press = (k, t) => { press0(k, t); pend.push([k, t]); };
 const LANDS = [], on0 = View.on.bind(View);
@@ -112,6 +123,7 @@ let i = 0, nl = 0;
 for (const T of times) {
   while (F.t + 1e-9 < T && F.t < 900) {
     if (MV) for (const u of F.units) if (u.side === 'hero') u.focus = FOCUS_MAX;
+    if (Q.get('party')) F.turn = FOE;
     if (BOT) botStep(B);
     for (let j = pend.length - 1; j >= 0; j--) if (pend[j][1] <= F.t + STEP) { View.press(pend[j][0], pend[j][1]); pend.splice(j, 1); }
     F.step(); App.wall = F.t;

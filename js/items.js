@@ -136,6 +136,9 @@ const Bank = {
   aff: {},          // (v0.13.0) what is known of each monster's elements: { 'tusker:frost': 'weak' | 'resist' | 'normal' }
   arts: {},         // (v0.26.0) the skills and ultimate each fighter carries, chosen at the Gate (js/arts.js)
   party: null,      // (v0.26.0) who goes with the hero, chosen at the Gate (null: never chosen)
+  pouch: typeof POUCH_START !== 'undefined' ? Object.assign({}, POUCH_START) : {},          // (v0.48.0) bottles for the Item command: { id: count }
+  lore: {},         // (v0.44.0) moves learned from monsters: { archer: [move ids] } (plan 13, section 3c)
+  lv: {},           // (v0.41.0) each fighter's level, experience and what levels have added (js/levels.js)
   story: {},        // (v0.18.0, plan 07) what has happened for good: intro (seen, v0.19.0), metMage, cleared1
   load() {
     try {
@@ -148,22 +151,29 @@ const Bank = {
       for (const k in s.seen || {}) { const e = s.seen[k]; if (DROPS_OF[k] && e) { const o = this.know(k); o.met = Math.max(0, Math.floor(e.met || 0)); o.felled = Math.max(0, Math.floor(e.felled || 0)); for (const id in e.drops || {}) if (ITEMS[id]) o.drops[id] = true; } }
       for (const id in s.told || {}) this.told[id] = true;
       for (const k in s.aff || {}) if (['weak', 'resist', 'normal'].includes(s.aff[k])) this.aff[k] = s.aff[k];
-      for (const k in s.story || {}) if (s.story[k]) this.story[k] = true;
-      if (s.arts && typeof s.arts === 'object') for (const k in s.arts) if (s.arts[k] && Array.isArray(s.arts[k].skills)) this.arts[k] = { skills: s.arts[k].skills.filter(x => typeof x === 'string'), ult: s.arts[k].ult };
+      // (v0.49.0) flags come back as true; counts (reach1, emberWoke) and lists (emberSaid) as they were
+      for (const k in s.story || {}) { const v = s.story[k]; if (v) this.story[k] = typeof v === 'number' ? v : v && typeof v === 'object' ? Object.assign({}, v) : true; }
+      if (s.pouch && typeof s.pouch === 'object' && typeof POUCH !== 'undefined') { this.pouch = {}; for (const id of POUCH_ORDER) this.pouch[id] = clamp(Math.floor(s.pouch[id] || 0), 0, POUCH_MAX); }          // (v0.48.0)
+      for (const k in s.lore || {}) if (Array.isArray(s.lore[k])) this.lore[k] = s.lore[k].filter(id => typeof id === 'string' && (typeof MOVES === 'undefined' || MOVES[id]));
+      if (s.arts && typeof s.arts === 'object') for (const k in s.arts) if (s.arts[k] && Array.isArray(s.arts[k].skills)) this.arts[k] = { skills: s.arts[k].skills.filter(x => typeof x === 'string'), left: Array.isArray(s.arts[k].left) ? s.arts[k].left.filter(x => typeof x === 'string') : [], ult: s.arts[k].ult, v: s.arts[k].v };
+      // (v0.41.0) levels
+      for (const k in s.lv || {}) { const L = s.lv[k]; if (L && typeof L.lv === 'number') { const gain = {}; for (const st in L.gain || {}) if (typeof L.gain[st] === 'number') gain[st] = Math.max(0, Math.floor(L.gain[st])); this.lv[k] = { lv: clamp(Math.floor(L.lv), 1, 40), xp: Math.max(0, Math.floor(L.xp || 0)), gain }; } }
       if (typeof applyArts === 'function') applyArts();
       if (Array.isArray(s.party)) this.party = s.party.filter(k => typeof k === 'string').slice(0, 4);
       // (a save from before the story: she came after the first run, and the area may have been cleared)
       if (!s.story) { if (this.runs > 0) this.story.metMage = true; if (this.wins > 0) this.story.cleared1 = true; }
+      if (this.story.cleared1) this.story.beatShell = true;          // (v0.47.0) a save that beat the Shell Beast when it ended the area
     } catch (e) { /* no storage: start empty */ }
   },
   save() {
     if (!Store.canWrite) return;
     Store.writes++;
     const gear = this.gear.map(p => { const by = this.wearer(p.uid); return by ? { id: p.id, lv: p.lv, worn: 1, by } : { id: p.id, lv: p.lv, worn: 0 }; });
-    try { localStorage.setItem(this.key, JSON.stringify({ items: this.items, embers: this.embers, runs: this.runs, wins: this.wins, gear, prints: this.prints, seen: this.seen, elites: this.elites, told: this.told, aff: this.aff, story: this.story, party: this.party, arts: this.arts })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(this.key, JSON.stringify({ items: this.items, embers: this.embers, runs: this.runs, wins: this.wins, gear, prints: this.prints, seen: this.seen, elites: this.elites, told: this.told, aff: this.aff, story: this.story, party: this.party, arts: this.arts, lv: this.lv, lore: this.lore, pouch: this.pouch })); } catch (e) { /* ignore */ }
   },
   // Something comes home. A blueprint is learned and a relic becomes a piece owned; the rest is stored.
   add(id, n = 1) {
+    if (n > 0) { const H = this.story.had = this.story.had || {}; H[id] = true; }          // (v0.56.0: ever had, for itemHad)
     const I = ITEMS[id];
     if (I && I.kind === 'print') { this.prints[I.gear] = true; return; }
     if (I && I.kind === 'relic') { for (let i = 0; i < n; i++) this.gear.push({ uid: this.uid++, id: I.gear, lv: 0 }); return; }
@@ -175,11 +185,33 @@ const Bank = {
   piece(uid) { return this.gear.find(p => p.uid === uid) || null; },
   // what a fight showed of the enemies' elements (the engine notes it in F.aff), kept from now on; saved
   // with everything else when the run ends
-  learn(F) { for (const k in F.aff || {}) this.aff[k] = F.aff[k]; },
+  learn(F) {
+    for (const k in F.aff || {}) this.aff[k] = F.aff[k];
+    // (v0.44.0) lore she saw, kept only when the fight is won; F.loreNew: what was new, for her moment on the victory screen
+    if (F.over === 'won' && F.lore && !F.loreDone) {
+      F.loreDone = true; F.loreNew = [];
+      const L = (this.lore.archer = this.lore.archer || []);
+      for (const k in F.lore) if (!L.includes(F.lore[k])) { L.push(F.lore[k]); F.loreNew.push(F.lore[k]); }
+      if (F.loreNew.length && typeof applyArts === 'function') applyArts();
+    }
+  },
   // an element of a kind of monster: 'weak', 'resist', 'normal', or null (not tried yet: '?')
   affOf(kind, el, F) { const k = kind + ':' + el; return (F && F.aff && F.aff[k]) || this.aff[k] || null; },
   wornPiece(slot) { return this.piece(this.worn[slot]); },
 };
+
+// (v0.48.0) Bottles for the pouch after a run's fight, on the run's own dice: a fight 35% for one, an elite one and
+// 35% for a second, a boss two. Potions come most. A full slot (POUCH_MAX) takes no more. Returns what was added.
+const POUCH_WEIGHT = { potion: 50, draught: 20, clear: 15, ash: 15 };
+function pouchDrops(rng, kind) {
+  const n = kind === 'boss' ? 2 : kind === 'elite' ? 1 + (rng() < 0.35 ? 1 : 0) : rng() < 0.35 ? 1 : 0, got = [];
+  for (let i = 0; i < n; i++) {
+    let r = rng() * 100, id = 'potion';
+    for (const k of POUCH_ORDER) if ((r -= POUCH_WEIGHT[k]) < 0) { id = k; break; }
+    if ((Bank.pouch[id] || 0) < POUCH_MAX) { Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; got.push(id); }
+  }
+  return got;
+}
 
 // ---------------------------------------------------------------- the town's doors (plan 04, section 8)
 
@@ -197,15 +229,26 @@ const Bank = {
 // the first area is cleared. Bank.party: who was chosen (null: never chosen, so whoever came first goes).
 const ROSTER = ['mage', 'duelist', 'archer', 'healer'], PARTY_MAX = 2;
 const ROSTER_ROLE = { mage: 'Elemental caster. Presses build her spells.', duelist: 'Quick strings. Marks, then a finisher.', archer: 'Hold and release. Steady aim, sure crits.', healer: 'Bell tolls on the beat. Mends, blessings, raises the fallen.' };
-function rosterOpen(kind) { return kind === 'mage' ? !!Bank.story.metMage : !!Bank.story.cleared1 && !!KITS[kind]; }
+// (v0.47.0) each joins in their act of area 1 (js/acts.js): the duelist in act 2, the archer and the healer in act 3
+function rosterOpen(kind) { return kind === 'mage' ? !!Bank.story.metMage : !!KITS[kind] && (!!Bank.story['met' + kind.charAt(0).toUpperCase() + kind.slice(1)] || !!Bank.story.cleared1); }
 // (v0.33.0) Auto-battle opens once the whole roster has joined (the user: "auto battle can be unlocked later on once you
 // have the full party")
-function autoOpen() { return ROSTER.every(rosterOpen); }
-function partyOf() {
-  const open = ROSTER.filter(rosterOpen);
-  if (!Bank.party) return open.slice(0, 1);
-  return Bank.party.filter(k => open.includes(k)).slice(0, PARTY_MAX);
+// (v0.56.0) A material the player has come across: carried, ever brought home, or seen to drop. Others show as ? ? ?
+// (the user: "they shouldnt show stuff players havent experienced yet").
+function itemHad(id) {
+  const I = ITEMS[id]; if (!I) return false;
+  if ((Bank.items[id] || 0) > 0 || (Bank.story.had && Bank.story.had[id])) return true;
+  if (I.from && Bank.seen[I.from] && Bank.seen[I.from].drops && Bank.seen[I.from].drops[id]) return true;
+  const rs = typeof Run !== 'undefined' && Run.s; return !!(rs && rs.pack && rs.pack[id]);
 }
+const itemShown = id => (itemHad(id) ? ITEMS[id].name : '? ? ?');
+const metKind = k => !!(Bank.seen[k] && Bank.seen[k].met);
+// a practice fight offered (Yard, Options, the number keys): every monster in it met (the Sparring Golem always)
+const practiceOK = id => (FIGHTS[id].enemies || []).every(e => e.kind === 'golem' || metKind(e.kind));
+function autoOpen() { return ROSTER.every(rosterOpen); }
+// (v0.50.0) everyone who has joined goes. The user: "picking isnt needed with the swap function i think". The first
+// two in the order they joined start on the stage, the rest on the bench, and the swap changes that in a fight.
+function partyOf() { return ROSTER.filter(rosterOpen); }
 function partyToggle(kind) {
   const now = partyOf(), i = now.indexOf(kind);
   if (i >= 0) now.splice(i, 1); else { if (now.length >= PARTY_MAX) return false; now.push(kind); }

@@ -422,3 +422,6 @@ Object.assign(ART.duskwingGC3, {
 ART.duskwingGC1 = ART.duskwingGC;
 ART.duskwingGC = ART.duskwingGC3;
 ART.duskwingGC.mass = ART.duskwingGC1.mass;
+
+// (smoothing pass, 2026-12-06) only the keys running on and a settle in held hovers: its tail, neck and wings already follow on their own springs (wyvFollow), and its look and timings are approved
+smoothArt(ART.duskwingGC3, { hold: { hov: 1.5, lean: 1.5 } });

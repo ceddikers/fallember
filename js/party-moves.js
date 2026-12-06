@@ -339,6 +339,68 @@ Object.assign(MOVES, {
     ],
     tail: [[0.3, 'idle', 0.2]], end: 0.4,
   },
+  // (v0.44.0, plan 13 section 3c) Study: she watches one enemy down the shaft, then lets fly. A clean release studies it
+  // for the rest of the fight; anything else is a weak arrow that studies nothing.
+  study: {
+    name: 'Study', who: 'archer', ranged: true, cost: 1, delay: 0.8, kind: 'hold',
+    hint: 'She watches it down the arrow, then lets fly. Let go as it flares. A clean release studies it.',
+    note: 'Clean: studied for this fight. If it then uses its lore move, she learns it.',
+    lead: [[0.12, 'nock', 0.1]],
+    blows: [
+      { at: 1.1, input: 'hold', wt: 4, str: 0.6, study: true, wind: -0.8, sfx: 'draw', arrow: 1,
+        keys: [[-0.7, 'draw', 0.2], [-0.05, 'full', 0.6], [0, 'loose', 0.045, 'in'], [0.1, 'looseF', 0.06, 'out']] },
+    ],
+    tail: [[0.28, 'settle', 0.14], [0.5, 'idle', 0.2]], end: 0.54,
+  },
+  // (v0.44.0) Her lore: moves she learned by watching monsters, done her way, with her bow (LORE below)
+  // Gore Shot (the tusker's gore): down on one knee, one heavy arrow through every enemy.
+  goreShot: {
+    name: 'Gore Shot', who: 'archer', lore: 'tusker', ranged: true, cost: 3, delay: 1.3, kind: 'hold', all: true,
+    hint: 'Down on one knee, one heavy arrow. Hold all the way, let go as it flares. It goes through every enemy.',
+    note: 'Hits every enemy.',
+    lead: [[0.14, 'nock', 0.12], [0.36, 'goreCr', 0.2]],
+    blows: [
+      { at: 1.7, input: 'hold', wt: 14, str: 2.2, wind: -1.2, sfx: 'draw', arrow: 3, gore: true,
+        keys: [[-1.1, 'goreCr', 0.1], [-0.05, 'goreFull', 1.0], [0, 'goreLoose', 0.045, 'in'], [0.2, 'goreLooseF', 0.12, 'out']] },
+    ],
+    tail: [[0.4, 'settle', 0.2], [0.64, 'idle', 0.2]], end: 0.68,
+  },
+  // Wingbeat (the duskwing's raking wings): a gust shot that hits them all and knocks their turns back.
+  wingbeat: {
+    name: 'Wingbeat', who: 'archer', lore: 'duskwing', ranged: true, cost: 2, delay: 1, kind: 'hold', all: true, el: 'wind',
+    hint: 'Wind winds round the arrow as she draws, and the gust hits them all. Let go as it flares.',
+    note: 'Wind. Every enemy. In time: their turns pushed back.',
+    lead: [[0.12, 'nock', 0.1]],
+    blows: [
+      { at: 1.2, input: 'hold', wt: 6, str: 0.9, mag: 0.8, pushAll: 0.35, wind: -0.9, sfx: 'draw', arrow: 2, gale: true, wing: true,
+        keys: [[-0.86, 'wingDraw', 0.18], [-0.05, 'wingFull', 0.6], [0, 'wingLoose', 0.045, 'in'], [0.2, 'wingLooseF', 0.12, 'out']] },
+    ],
+    tail: [[0.3, 'settle', 0.14], [0.52, 'idle', 0.2]], end: 0.56,
+  },
+  // Stoneskin (the golem's stone body, seen in its haymaker): an arrow planted at an ally's feet, and the stone climbs them.
+  stoneskin: {
+    name: 'Stoneskin', who: 'archer', lore: 'golem', ranged: true, cost: 2, delay: 0.8, kind: 'hold', ally: true, noCut: true,
+    hint: 'She plants an arrow at an ally\'s feet and stone climbs them. Let go as it flares.',
+    note: 'In time: Protect on one ally.',
+    lead: [[0.12, 'nock', 0.1]],
+    blows: [
+      { at: 0.8, input: 'hold', wt: 0, grant: { id: 'protect' }, wind: -0.56, sfx: 'draw', stone: true,
+        keys: [[-0.5, 'stoneDraw', 0.14], [-0.05, 'stoneFull', 0.4], [0, 'stoneLoose', 0.045, 'in'], [0.14, 'stoneLooseF', 0.1, 'out']] },
+    ],
+    tail: [[0.26, 'settle', 0.12], [0.46, 'idle', 0.18]], end: 0.5,
+  },
+  // Shell Ward (the Shell Beast's plates): an arrow into the sky that comes down as a ward over the whole party.
+  shellWard: {
+    name: 'Shell Ward', who: 'archer', lore: 'shellbeast', ranged: true, cost: 3, delay: 1.1, kind: 'hold', ally: true, party: true, noCut: true,
+    hint: 'She looses one arrow at the sky, and a shell comes down over the whole party. Let go as it flares.',
+    note: 'A ward on each ally that takes blows, until her next turn.',
+    lead: [[0.12, 'nock', 0.1]],
+    blows: [
+      { at: 1.1, input: 'hold', wt: 0, ward: 2.6, wind: -0.8, sfx: 'draw', sky: true, shellw: true,
+        keys: [[-0.76, 'shUp', 0.18], [-0.05, 'shFull', 0.65], [0, 'shLoose', 0.045, 'in'], [0.14, 'shLooseF', 0.08, 'out']] },
+    ],
+    tail: [[0.3, 'settle', 0.14], [0.52, 'idle', 0.2]], end: 0.56,
+  },
   // Falling Star: her first ultimate, kept modest. Two keys as she draws (the arrowhead catches light), four
   // arrows loosed in a run, a key each; the last, drawn long, comes down on them from above.
   fallingStar: {
@@ -488,11 +550,22 @@ Object.assign(KITS, {
     basic: 'duelString', bareBasic: 'duelChainBare', counter: 2.1, skills: ['remise', 'tierce', 'coup', 'rend', 'expose'], ult: 'lastCurtain', reaps: 'coup', spends: ['coup', 'rend', 'expose'], brace: 'brace' },
   archer: { name: 'Archer', art: 'archer', hp: 420, steady: 4, fx: 'archer', tones: ['#ffffff', '#d8f8c0', '#7ac84a'], glow: [150, 230, 120],
     stats: { str: 30, mag: 12, def: 13, res: 14, spd: 26, crit: 10, cdmg: 10 },
-    basic: 'bowShot', counter: 1.7, skills: ['pinShot', 'galeShot', 'heartseeker', 'arrowRain'], ult: 'fallingStar', brace: 'brace' },
+    basic: 'bowShot', counter: 1.7, skills: ['study', 'pinShot', 'galeShot', 'heartseeker', 'arrowRain'], lore: [], ult: 'fallingStar', brace: 'brace' },
   healer: { name: 'Healer', art: 'healer', hp: 460, chime: 6, fx: 'healer', tones: ['#ffffff', '#ffe9a8', '#f0a830'], glow: [255, 200, 110],
     stats: { str: 8, mag: 30, def: 16, res: 28, spd: 20, crit: 3, cdmg: 0 },
     basic: 'lanternToll', counterMag: 1.6, skills: ['mendLight', 'benediction', 'blessing', 'dazzle', 'vigil'], ult: 'daybreak', heals: 'mendLight', raises: 'vigil', blesses: 'blessing', brace: 'brace' },
 });
+
+// (v0.44.0, plan 13 section 3c) Each monster's lore: the move of its she has to see (from), the move she learns (move),
+// and what she says when she has it. She sees it only if she studied that one and is standing in the fight when it goes.
+const LORE = {
+  tusker:     { name: 'Tusker',      from: 'gore',   move: 'goreShot',  says: 'Huh. That\'s how it does that.' },
+  duskwing:   { name: 'Duskwing',    from: 'rake',   move: 'wingbeat',  says: 'All that flapping. Fine. I get it.' },
+  golem:      { name: 'Golem',       from: 'slam',   move: 'stoneskin', says: 'It doesn\'t dodge. It doesn\'t need to.' },
+  shellbeast: { name: 'Shell Beast', from: 'sbPlate', move: 'shellWard', says: 'Close up and wait. I can do that.' },
+};
+const LORE_MAX = 4;          // (how many she carries; the Gate picks once she knows more)
+const loreOf = move => Object.keys(LORE).find(k => LORE[k].move === move);
 
 // Practice fights with each of them beside the hero (the Yard's list): with: who stands with him, whoever is
 // in the party. They can be tried here before they have joined.

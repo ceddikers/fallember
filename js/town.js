@@ -100,14 +100,13 @@ const Town = {
     if (m === 'town') return PLACES.map(P => ({ place: P, shut: !townOpen(P.id), act: () => { if (!townOpen(P.id)) return this.no(TOWN_WAITS[P.id]); Sfx.play('ui'); this.open(P.id); } }));
     if (m === 'gate') return (partyOf().length ? [{ label: 'Outfitting', whoRow: true, act: () => { const W = ['hero'].concat(partyOf()); Bank.who = W[(W.indexOf(Bank.who) + 1) % W.length]; Sfx.play('ui'); this.n++; } }] : [])
       .concat(SLOTS.map(slot => ({ slot, piece: Bank.wornPiece(slot), act: () => { Sfx.play('ui'); this.slot = slot; this.open('pick'); } })))
-      // (v0.26.0) who goes with him, once more than one has joined
-      .concat(ROSTER.filter(rosterOpen).length > 1 ? [{ label: 'Party', team: true, act: () => { Sfx.play('ui'); this.open('party'); } }] : [])
+      // (v0.50.0: no Party row any more. Everyone who has joined goes, and the swap picks who fights.)
       // (v0.26.0) the skills and ultimate each one carries, where there is a choice (js/arts.js)
       .concat([{ label: 'Arts', artsRow: true, act: () => { Sfx.play('ui'); const who = ['hero'].concat(partyOf()).filter(k => ARTS[k]); this.who = who[0]; this.open(who.length > 1 ? 'arts' : 'art'); } }])
       .concat([{ label: 'Set out', go: true, act: () => { Sfx.play('ui'); Bank.who = 'hero'; App.seed = Bank.runs + 1; Run.start(App.seed); } }]);
     if (m === 'party') return ROSTER.filter(rosterOpen).map(kind => ({ member: kind, act: () => { if (partyToggle(kind)) Sfx.play('brace'); else this.no('Two go with him. Send one home first.'); } }));
     if (m === 'arts') return ['hero'].concat(partyOf()).filter(k => ARTS[k]).map(kind => ({ artist: kind, act: () => { Sfx.play('ui'); this.who = kind; this.open('art'); } }));
-    if (m === 'art') { const who = ARTS[this.who] ? this.who : 'hero', A = ARTS[who]; return A.skills.concat(A.ults).map(id => ({ art: id, who, act: () => { if (artsToggle(who, id)) Sfx.play('brace'); else this.no(artsOf(who).skills.includes(id) ? 'He must carry one.' : 'No room: leave one behind first.'); } })); }
+    if (m === 'art') { const who = ARTS[this.who] ? this.who : 'hero', A = ARTS[who]; return A.skills.concat(A.ults).map(id => ({ art: id, who, act: () => { if (!artsKnown(who, id)) return this.no('Not learned yet: ' + Levels.waits(who, id).toLowerCase() + '.'); if (artsToggle(who, id)) Sfx.play('brace'); else this.no(artsOf(who).skills.includes(id) ? 'He must carry one.' : 'No room: leave one behind first.'); } })); }
     if (m === 'pick') return this.owned(this.slot).filter(p => fitsWho(GEAR[p.id], Bank.who)).map(p => ({ piece: p, act: () => { Forge.wear(this.slot, p.uid); Sfx.play('brace'); this.open('gate', true); } }))
       .concat([{ label: 'Nothing', none: true, act: () => { Forge.wear(this.slot, null); Sfx.play('uiBack'); this.open('gate', true); } }]);
     if (m === 'forge') return [
@@ -119,15 +118,18 @@ const Town = {
       { label: 'Craft', text: 'Make a charm from a blueprint, materials and embers.', act: () => { Sfx.play('ui'); this.from = 'stall'; this.open('craft'); } },
       { label: 'Trade up', text: TRADE_N + ' parts of one monster make one of its next grade.', act: () => { Sfx.play('ui'); this.open('trade'); } },
     ];
-    if (m === 'trade') return Object.keys(ITEMS).filter(id => tradeOf(id)).map(id => ({ trade: id, to: tradeOf(id), act: () => this.trade(id) }));
+    if (m === 'trade') return Object.keys(ITEMS).filter(id => tradeOf(id) && itemHad(id)).map(          // (v0.56.0: only parts come across)
+      id => ({ trade: id, to: tradeOf(id), act: () => this.trade(id) }));
     if (m === 'archive') return BOOK_KINDS.map(kind => ({ kind, met: Bank.seen[kind] && Bank.seen[kind].met ? Bank.seen[kind] : null, act: () => {} }));
     // (charms are the charm-maker's once the stall is open; until then the smith makes them too)
-    if (m === 'craft') return Object.keys(GEAR).filter(id => !GEAR[id].relic && (!townOpen('stall') || (GEAR[id].slot === 'charm') === (this.from === 'stall')))
+    // (v0.56.0) not another fighter's gear before they have joined
+    if (m === 'craft') return Object.keys(GEAR).filter(id => !GEAR[id].relic && (!GEAR[id].who || GEAR[id].who === 'hero' || rosterOpen(GEAR[id].who)) && (!townOpen('stall') || (GEAR[id].slot === 'charm') === (this.from === 'stall')))
       .sort((a, b) => SLOTS.indexOf(GEAR[a].slot) - SLOTS.indexOf(GEAR[b].slot) || GEAR[a].rar - GEAR[b].rar)
       .map(id => ({ gear: id, known: Bank.knows(id), act: () => this.craft(id) }));
     if (m === 'temper') return this.owned().map(p => ({ piece: p, act: () => this.temper(p) }));
     if (m === 'break') return this.owned().filter(p => !GEAR[p.id].relic).map(p => ({ piece: p, act: () => this.breakDown(p) }));
-    if (m === 'yard') return LESSON_COURSES.map(c => ({ label: 'Lesson: ' + c.name, course: c, tag: courseLearned(c) || (c.required && Bank.story.tutorial) ? 'learned' : c.reward ? 'reward' : '', act: () => { Sfx.play('ui'); Tutorial.start(c.id, 'yard'); } })).concat(FIGHT_ORDER.concat(typeof SPAR_ORDER !== 'undefined' ? SPAR_ORDER : []).map(id => ({ label: FIGHTS[id].name, fight: id, act: () => { Sfx.play('ui'); App.fight = id; App.backTo = 'town'; newFight(); } })));
+    if (m === 'yard') return LESSON_COURSES.map(c => ({ label: 'Lesson: ' + c.name, course: c, tag: courseLearned(c) || (c.required && Bank.story.tutorial) ? 'learned' : c.reward ? 'reward' : '', act: () => { Sfx.play('ui'); Tutorial.start(c.id, 'yard'); } }))          // (v0.56.0) only monsters met, and spars only with those who have joined
+          .concat(FIGHT_ORDER.filter(practiceOK).concat(typeof SPAR_ORDER !== 'undefined' ? SPAR_ORDER.filter(id => !FIGHTS[id].with || rosterOpen(FIGHTS[id].with)) : []).map(id => ({ label: FIGHTS[id].name, fight: id, act: () => { Sfx.play('ui'); App.fight = id; App.backTo = 'town'; newFight(); } })));
     return [];
   },
 
@@ -212,7 +214,18 @@ const Town = {
     if (button === 2) { this.back(); return; }
     const L = this.layout(), i = L.rowAt(x, y);
     if (i < 0) { if (!this.rows().length) this.back(); return; }
-    if (i === this.sel) this.key('Space'); else { this.sel = i; this.arm = null; Sfx.play('uiMove'); }
+    // (v0.56.0) one click takes the row (the cursor has already lit it); Break down still asks twice
+    if (i !== this.sel) { this.sel = i; this.arm = null; }
+    this.key('Space');
+  },
+  // (v0.56.0) the cursor lights the row under it, as the arrows would
+  hover(x, y) {
+    if (this.mode === 'street' || !this.rows().length) return;
+    const L = this.layout(), i = L.rowAt(x, y);
+    if (i < 0 || i === this.sel) return;
+    const was = this.sel; this.sel = i;
+    if (this.layout().first !== L.first) { this.sel = was; return; }          // (a long list would scroll out from under the cursor: the arrows or a click do that)
+    this.arm = null; Sfx.play('uiMove');
   },
 
   // ---------------------------------------------------------------- drawing
@@ -232,7 +245,9 @@ const Town = {
     uiBox(0, 0, AW, AH, 'rgba(10,5,5,0.58)');
     // (2026-12-05) inside the inn: the user's picture of the Hearth fills the screen, under the title and the
     // slab (which lets it glow through)
-    if ((m === 'hearth' || m === 'home') && PicArt.has('scene.hearth')) {
+    // (v0.56.0) the picture shows the whole party: only once all of them have joined (the user: "the tavern shouldnt show
+    // the full party until everyone has joined")
+    if ((m === 'hearth' || m === 'home') && PicArt.has('scene.hearth') && autoOpen()) {
       g.save(); g.globalAlpha = clamp(open / 0.3, 0, 1); uiPic('scene.hearth', 0, 0);
       g.globalAlpha *= 0.3; uiBox(0, 0, AW, AH, '#0b0809'); g.restore();
     }
@@ -264,7 +279,7 @@ const Town = {
     for (const id of who) if (this.vicT[id] === undefined) this.vicT[id] = now;
     for (const id in this.vicT) if (!who.includes(id)) delete this.vicT[id];
     // the hero in the middle, a step forward; the others either side of him
-    const xs = who.length === 1 ? [150] : who.length === 2 ? [184, 104] : [150, 66, 236];
+    const xs = who.length === 1 ? [150] : who.length === 2 ? [184, 104] : who.length === 3 ? [150, 66, 236] : who.length === 4 ? [150, 84, 216, 30] : [150, 92, 208, 36, 262];          // (v0.50.0: up to five)
     const order = who.map((id, i) => ({ id, x: xs[i], y: floor - (i ? 5 : 0) })).sort((a, b) => a.y - b.y);
     g.save(); g.scale(2, 2);
     for (const o of order) {
@@ -275,6 +290,27 @@ const Town = {
     g.restore();
   },
 
+  // (v0.41.0) A weapon in its owner's hands (plan 13): they do their victory with it each time a new piece is
+  // picked, then hold the pose, in a light of its rarity. Looks.over only lasts for this drawing.
+  drawWeaponOn(id, cx, floor, open) {
+    const G = GEAR[id]; if (!G || G.slot !== 'weapon' || !WEAPON_LOOKS[id]) return false;
+    const kind = G.who || 'hero', g = UI.g, now = App.wall, k = uiEase(open - 0.1, 0.2);
+    if (this.wpnId !== id) { this.wpnId = id; this.wpnT = now; }
+    const S = this.wpnS = this.wpnS || {}, t = Math.max(0, now - this.wpnT - 0.05);
+    Looks.over[kind] = id;
+    const st = vicSprite(S[kind] = S[kind] || {}, kind, t);
+    delete Looks.over[kind];
+    const col = hexRGB(RARITY[G.rar].col), pulse = G.rar >= 4 ? 0.85 + 0.15 * Math.sin(now * 3) : 1;
+    g.save(); g.globalAlpha = k * 0.22 * pulse;
+    const rg = g.createRadialGradient(cx, floor - 44, 4, cx, floor - 44, 60);
+    rg.addColorStop(0, `rgb(${col.join()})`); rg.addColorStop(1, `rgba(${col.join()},0)`);
+    g.fillStyle = rg; g.fillRect(cx - 60, floor - 104, 120, 120);
+    g.globalAlpha = k * 0.5; uiBox(cx - 18, floor - 2, 36, 3, '#05030a');
+    g.restore();
+    g.save(); g.scale(2, 2); sprDraw(g, st, Math.round(cx / 2), Math.round(floor / 2), { alpha: k }); g.restore();
+    return true;
+  },
+
   drawRows(t, w, open) {
     const L = this.layout(), g = UI.g, m = this.mode;
     const ps = UIA.since('town.sel', this.n + ':' + this.sel), deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
@@ -283,7 +319,7 @@ const Town = {
       const r = L.rows[i], k = uiEase(open - 0.06 - (i - L.first) * 0.04, 0.12);
       if (k <= 0) continue;
       const y = L.yOf(i), h = L.h, on = i === this.sel, x = L.X + Math.round((1 - k) * -50) + (on ? Math.round(5 * uiBack(ps, 0.09)) + deny : 0);
-      const dim = (r.gear && !r.known) || (m === 'break' && r.piece && this.isWorn(r.piece)) || r.shut || (r.kind && !r.met) || (r.trade && (Bank.items[r.trade] || 0) < TRADE_N);
+      const dim = (r.gear && !r.known) || (m === 'break' && r.piece && this.isWorn(r.piece)) || r.shut || (r.kind && !r.met) || (r.art && !artsKnown(r.who, r.art)) || (r.trade && (Bank.items[r.trade] || 0) < TRADE_N);
       uiRow(x, y, L.W, h, on, w, { sweep: uiEase(ps, 0.12), dim });
       const tx = x + 14, col = on ? '#ffffff' : HY.body;
       if (r.place) {
@@ -334,9 +370,9 @@ const Town = {
         uiText(KITS[r.artist].name.toUpperCase(), tx, y + 11, { color: on ? '#ffffff' : HY.cream, track: 1 });
         uiText(L.skills.length + ' / ' + ARTS[r.artist].skills.length + ' skills', x + this.LW - 10, y + 11, { color: HY.dim, align: 'right' });
       } else if (r.art) {
-        const L = artsOf(r.who), A = ARTS[r.who], isUlt = A.ults.includes(r.art), has = isUlt ? L.ult === r.art : L.skills.includes(r.art);
-        uiText(MOVES[r.art].name, tx, y + 11, { color: has ? (isUlt ? '#ffd08a' : '#ffffff') : HY.dim });
-        uiText(has ? (isUlt ? 'ULTIMATE' : 'CARRIED') : isUlt ? 'ultimate' : 'in town', x + this.LW - 10, y + 11, { color: has ? HY.gold : HY.faint, align: 'right' });
+        const L = artsOf(r.who), A = ARTS[r.who], isUlt = A.ults.includes(r.art), has = isUlt ? L.ult === r.art : L.skills.includes(r.art), locked = !artsKnown(r.who, r.art);
+        uiText(locked ? '? ? ?' : MOVES[r.art].name, tx, y + 11, { color: locked ? HY.faint : has ? (isUlt ? '#ffd08a' : '#ffffff') : HY.dim });
+        uiText(locked ? Levels.waits(r.who, r.art) : has ? (isUlt ? 'ULTIMATE' : 'CARRIED') : isUlt ? 'ultimate' : 'in town', x + this.LW - 10, y + 11, { color: locked ? HY.dim : has ? HY.gold : HY.faint, align: 'right' });
       } else if (r.go) {
         uiText('SET OUT', tx, y + 18, { font: 'M', color: on ? '#fff2cc' : '#ffd08a', track: 2 });
         uiText('begin a run', x + L.W - 10, y + 17, { color: HY.dim, align: 'right' });
@@ -399,7 +435,7 @@ const Town = {
     for (const [id, n] of needs) {
       const I = ITEMS[id], have = Bank.items[id] || 0;
       uiGems(x + (I.rar - 1) * 5, y - 6, I.rar);
-      uiText(I.name, x + I.rar * 5 + 4, y, { color: RARITY[I.rar].col });
+      uiText(itemShown(id), x + I.rar * 5 + 4, y, { color: RARITY[I.rar].col });          // (v0.56.0)
       uiText(have + ' / ' + n, x + w, y, { color: have < n ? '#e8503a' : HY.cream, align: 'right' });
       y += 11;
     }
@@ -410,6 +446,15 @@ const Town = {
 
   // The hero's health and stats in two columns. alt: with another set of pieces on; where it differs the
   // row reads "30 > 44", gold when it rises.
+  // (v0.41.0) a fighter's level, and how far to the next
+  drawLevel(kind, x, y, w) {
+    const R = Levels.rec(kind), need = lvNeed(R.lv), max = R.lv >= LV_MAX;
+    uiText('LEVEL ' + R.lv, x, y, { color: HY.cream, track: 1 });
+    uiText(max ? 'highest level' : R.xp + ' / ' + need + ' to the next', x + w, y, { color: HY.dim, align: 'right' });
+    uiBox(x, y + 4, w, 2, '#2a1a14'); if (!max) uiBox(x, y + 4, Math.round(w * R.xp / need), 2, HY.hot[1]);
+    return y + 14;
+  },
+
   drawHero(x, y, cur, alt) {
     const val = (H, k) => (k === 'hp' ? H.hp : H.st[k]), fmt = (k, v) => (k === 'cdmg' ? 'x' + (CRIT_BASE + v / 100).toFixed(2) : v + (k === 'crit' ? '%' : ''));
     const base = heroWith([]);
@@ -455,9 +500,10 @@ const Town = {
       let alt = null;
       if (m === 'pick' && r) { const set = SLOTS.map(s => (s === this.slot ? (r.piece || null) : Bank.wornPiece(s))).filter(Boolean).map(p => ({ id: p.id, lv: p.lv })); alt = fighterWith(Bank.who, set); }
       head(alt ? 'WITH IT ON' : 'THE ' + KITS[Bank.who].name.toUpperCase());
+      if (!alt) y = this.drawLevel(Bank.who, x, y, tw) + 2;
       y = this.drawHero(x, y, H, alt) + 6; line();
       const p = m === 'pick' ? r && r.piece : r && r.slot ? r.piece : null;
-      if (p) this.drawPiece(p.id, p.lv, x, y + 2, tw);
+      if (p) { const on = m === 'pick' && this.drawWeaponOn(p.id, X + W - 58, y + 104, open); this.drawPiece(p.id, p.lv, x, y + 2, on ? tw - 104 : tw); }
       else if (r && r.go) {
         head('SPECIAL EFFECTS');
         const fx = worn.map(q => gearText(GEAR[q.id], q.lv)).filter(Boolean);
@@ -468,7 +514,12 @@ const Town = {
     } else if (m === 'art' || m === 'arts') {
       // a move: what it is, what it costs, what it does
       const M = r && r.art ? MOVES[r.art] : null;
-      if (M) {
+      if (M && !artsKnown(r.who, r.art)) {
+        head('NOT LEARNED YET');
+        const R = LEARN[r.who][r.art];
+        y = uiWrap(R.lv ? KITS[r.who].name + ' learns it at level ' + R.lv + '. Now level ' + Levels.level(r.who) + '.' : (R.story === 'beatShell' && !metKind('shellbeast') ? 'Learned later, on the road' : R.says || 'Later') + '.', x, y, tw, { color: HY.body }) + 6;
+        uiWrap('What it does stays hidden until then.', x, y, tw, { color: HY.dim });
+      } else if (M) {
         const A = ARTS[r.who], L = artsOf(r.who);
         head(M.name.toUpperCase());
         uiText(M.ult ? 'ultimate' : M.cost + ' focus', x + tw, y - 13, { color: HY.dim, align: 'right' });
@@ -477,12 +528,13 @@ const Town = {
         y += 4; line();
         y = uiWrap(KITS[r.who].name + ' carries ' + L.skills.length + ' of ' + A.max + ' skills and one ultimate.', x, y, tw, { color: HY.dim });
         uiWrap('Space: take it or leave it. It stays as chosen for the whole run.', x, 318, tw, { color: HY.dim });
-      } else if (r && r.artist) { head(KITS[r.artist].name.toUpperCase()); const L = artsOf(r.artist); for (const id of L.skills.concat([L.ult])) { uiText(MOVES[id].name, x, y, { color: id === L.ult ? '#ffd08a' : HY.body }); y += 11; } }
+      } else if (r && r.artist) { head(KITS[r.artist].name.toUpperCase()); y = this.drawLevel(r.artist, x, y, tw) + 6; const L = artsOf(r.artist); for (const id of L.skills.concat([L.ult])) { uiText(MOVES[id].name, x, y, { color: id === L.ult ? '#ffd08a' : HY.body }); y += 11; } }
     } else if (m === 'party') {
       // one of the roster: who they are, their gauge, their moves
       const K = r && KITS[r.member];
       if (K) {
         head(K.name.toUpperCase());
+        y = this.drawLevel(r.member, x, y, tw) + 4;
         y = uiWrap(ROSTER_ROLE[r.member], x, y, tw, { color: HY.body }) + 4;
         uiText('HP ' + K.hp + '   STR ' + K.stats.str + '   MAG ' + K.stats.mag + '   SPD ' + K.stats.spd, x, y + 8, { color: HY.cream }); y += 18; line();
         const gauge = K.marks ? 'Marks: his cuts in time mark an enemy; his finisher takes them and hits harder for each.' : K.steady ? 'Steady: clean releases build it; each point adds to her shots, and full means a sure crit.' : K.chime ? 'Resonance: tolls in time build it; her mends grow, and her lantern mends the weakest each turn.' : K.echoes ? 'Echoes: each spell leaves its element behind for the next to use.' : '';
@@ -549,7 +601,16 @@ const Town = {
           const n = MOVES[id].blows.length, cx = x + (two && i >= half ? cw + 12 : 0), cy = y + (two ? (i >= half ? i - half : i) : i) * 11;
           uiText(MOVES[id].name, cx, cy, { color: HY.cream }); uiText(n ? n + (n > 1 ? ' blows' : ' blow') : 'no blow', cx + cw, cy, { color: HY.dim, align: 'right' });
         });
-        y += (two ? half : K.moves.length) * 11 + 3; line(); head('IT DROPS');
+        y += (two ? half : K.moves.length) * 11 + 3;
+        // (v0.44.0) the lore the archer can learn from it: its name once she has it, "? ? ?" until then
+        const LO = typeof LORE !== 'undefined' && LORE[r.kind];
+        if (LO) {
+          const has = ((Bank.lore || {}).archer || []).includes(LO.move);
+          uiText('Archer lore', x, y, { color: HY.dim });
+          uiText(has ? MOVES[LO.move].name + '  (watched: ' + MOVES[LO.from].name + ')' : '? ? ?', x + tw, y, { color: has ? '#b8f08a' : HY.faint, align: 'right' });
+          y += 12;
+        }
+        line(); head('IT DROPS');
         for (const id of D) {
           const I = ITEMS[id], seen = r.met.drops[id];
           uiGems(x + (I.rar - 1) * 5, y - 6, I.rar);
@@ -561,7 +622,8 @@ const Town = {
     } else if (m === 'craft' && r) {
       const G = GEAR[r.gear];
       if (r.known) {
-        y = this.drawPiece(r.gear, 0, x, y, tw) + 8; line();
+        const on = this.drawWeaponOn(r.gear, X + W - 58, y + 92, open);
+        y = Math.max(this.drawPiece(r.gear, 0, x, y, on ? tw - 104 : tw) + 8, on ? y + 104 : 0); line();
         this.drawCost(G.needs, G.embers, x, y, tw, 'NEEDS');
       } else {
         uiGems(x + (G.rar - 1) * 5, y - 6, G.rar);
@@ -572,12 +634,13 @@ const Town = {
       }
     } else if (m === 'temper' && r) {
       const p = r.piece, G = GEAR[p.id];
-      y = this.drawPiece(p.id, p.lv, x, y, tw, { next: true }) + 8; line();
+      const on = this.drawWeaponOn(p.id, X + W - 58, y + 92, open);
+      y = Math.max(this.drawPiece(p.id, p.lv, x, y, on ? tw - 104 : tw, { next: true }) + 8, on ? y + 104 : 0); line();
       if (p.lv >= TEMPER_MAX) uiText('Tempered as far as it goes.', x, y, { color: HY.dim });
       else { const C = temperCost(G, p.lv); this.drawCost(C.needs, C.embers, x, y, tw, 'TO +' + (p.lv + 1)); }
     } else if (m === 'break' && r) {
-      const p = r.piece, G = GEAR[p.id];
-      y = this.drawPiece(p.id, p.lv, x, y, tw) + 8; line();
+      const p = r.piece, G = GEAR[p.id], on = this.drawWeaponOn(p.id, X + W - 58, y + 92, open);
+      y = Math.max(this.drawPiece(p.id, p.lv, x, y, on ? tw - 104 : tw) + 8, on ? y + 104 : 0); line();
       head('RETURNS');
       uiItems(breakYield(G), x, y, { w: tw, cols: 1 });
       uiWrap(this.isWorn(p) ? 'He is wearing it. Take it off at the Gate first.' : p.lv ? 'The tempering is lost with it.' : 'Half its materials. The embers are spent.', x, 318, tw, { color: HY.dim });
@@ -681,11 +744,11 @@ const Town = {
     uiText('MATERIALS', x0, y, { color: HY.hot[2], track: 2 }); y += 14;
     for (const [name, is] of groups) {
       const ids = Object.keys(ITEMS).filter(id => !ITEMS[id].gear && is(id));
-      uiText(name, x0, y, { color: HY.dim, track: 1 }); y += 11;
+      uiText(['TUSKER', 'DUSKWING', 'GOLEM'].includes(name) && !metKind(name.toLowerCase()) ? '? ? ?' : name, x0, y, { color: HY.dim, track: 1 }); y += 11;          // (v0.56.0)
       for (const id of ids) {
         const I = ITEMS[id], n = Bank.items[id] || 0;
         uiGems(x0 + (I.rar - 1) * 5, y - 6, I.rar);
-        uiText(I.name, x0 + I.rar * 5 + 4, y, { color: n ? RARITY[I.rar].col : HY.faint });
+        uiText(itemShown(id), x0 + I.rar * 5 + 4, y, { color: n ? RARITY[I.rar].col : HY.faint });          // (v0.56.0)
         uiText(n ? 'x' + n : '-', x0 + colW - 24, y, { color: n ? HY.cream : HY.faint, align: 'right' });
         y += 10;
       }

@@ -42,7 +42,8 @@ const SB_SEG = [[12, 38], [-8, 16], [-30, -4], [-52, -26]];
 // the filming pages set it, and regrowAt makes the plates whole again at that moment of a film.)
 const SB_STATE = { plates: 4, regrowAt: null };
 const SB_BASE = { adv: 0, gait: 0, run: 0, bx: 0, crouch: 0, lean: 0, rear: 0, yaw: 0, hop: 0, claw: 0, fdx: 0,
-  head: 0, hyaw: 0, neck: 0, jaw: 0.3, tail: 0, tsw: 0, grow: 0, hot: 0, flare: 0, tuck: 0, breath: 0, q: 0, tilt: 0 };
+  head: 0, hyaw: 0, neck: 0, jaw: 0.3, tail: 0, tsw: 0, grow: 0, hot: 0, flare: 0, tuck: 0, breath: 0, q: 0, tilt: 0, jy: 0 };
+// (more moves 2026-12-06) jy: the whole body off the floor (the view lifts it), for the Pounce
 const sbP = o => Object.assign({}, SB_BASE, o);
 const SB_POSES = {
   idle: sbP({ yaw: 14, jaw: 0.5 }),
@@ -217,6 +218,46 @@ Object.assign(SB_POSES, {
   Urecover: sbP({ adv: 1.0, run: 1, yaw: -360, crouch: 2, head: 2, jaw: 0.4 }),
   UturnAway: sbP({ adv: 0.45, run: 1, yaw: -180, crouch: 1, head: -4, jaw: 0.4 }),
   UwalkHome: sbP({ adv: 0, yaw: -180, run: 1, crouch: 1, head: -4, jaw: 0.4 }),
+});
+
+// (more moves 2026-12-06) POUNCE, its quick one: no walk, no long build. From where it stands it drops on its
+// haunches, head drawn in under the front plate, and the hind legs throw the whole shell across the court in one
+// low leap; it comes down front plate first on him, skids, and while he is still under it the head shoots out of
+// the shell and the jaws clamp on him. Then it turns and plods home like after any bite.
+// SHELL POUND, a long string with an uneven beat: it walks over, stands up on its hind legs and drops its chest
+// on him; half up and down again, quicker; then all the way up with a roar, a held sway at the top, the biggest
+// drop of all, and in the bounce of it the head comes up and smashes down on him at once.
+Object.assign(SB_POSES, {
+  poSink: sbP({ yaw: 4, crouch: 8, bx: -8, lean: 2, head: -8, neck: -0.7, jaw: 0.3, hot: 0.6, tail: 0.25, tsw: 8 }),
+  poCoil: sbP({ yaw: 0, crouch: 11, bx: -14, lean: -5, rear: 5, head: 4, neck: -0.6, jaw: 0.8, hot: 1, tail: 0.5, tsw: 16, claw: 0.1 }),
+  poLeap: sbP({ adv: 0.3, hop: 1, crouch: 2, bx: -2, rear: 14, lean: -2, head: 14, neck: 0.1, jaw: 1.1, hot: 1, claw: 0.6, tail: 0.6, tsw: 6, jy: 16 }),
+  poFly: sbP({ adv: 0.8, hop: 1, crouch: 0, bx: 8, rear: 5, lean: 5, head: 6, neck: 0.4, jaw: 1.2, hot: 1, claw: 1, fdx: 20, tail: 0.45, tsw: -4, jy: 14 }),
+  poHit: sbP({ adv: 1, crouch: 7, bx: 16, rear: -2, lean: 8, head: 8, neck: 0.6, jaw: 0.6, hot: 0.9, fdx: 24, tail: 0.3, tsw: -12 }),
+  poHitF: sbP({ adv: 1, crouch: 9, bx: 17, rear: -3, lean: 9, head: 2, neck: 0.3, jaw: 0.5, hot: 0.7, fdx: 24, tail: 0.15, tsw: -18 }),
+  poBack: sbP({ adv: 1, crouch: 6, bx: 10, lean: 3, rear: 4, head: 26, hyaw: 16, neck: -0.55, jaw: 1.25, hot: 1, fdx: 18, tail: 0.3, tsw: 8 }),
+  poGo2: sbP({ adv: 1, crouch: 4, bx: 18, lean: 6, rear: 2, head: 22, hyaw: 8, neck: 0.2, jaw: 1.2, hot: 1, fdx: 16, tail: 0.25, tsw: 2 }),
+  poBite: sbP({ adv: 1, crouch: 3, bx: 30, lean: 9, head: 15, hyaw: -8, neck: 1, jaw: 0, hot: 0.9, fdx: 14, tail: 0.15, tsw: -8 }),
+  poBiteF: sbP({ adv: 1, crouch: 5, bx: 27, lean: 8, head: 17, hyaw: -22, neck: 0.7, jaw: 0.45, hot: 0.6, fdx: 12, tail: 0.2, tsw: -16 }),
+
+  pdBrace: sbP({ adv: 1, crouch: 6, bx: -8, head: -6, lean: 4, hot: 0.4, jaw: 0.6 }),
+  pdUp: sbP({ adv: 1, rear: 30, bx: -10, head: 20, crouch: 2, jaw: 0.9, hot: 0.8, claw: 0.6, tail: 0.1 }),
+  pdTop: sbP({ adv: 1, rear: 38, bx: -11, head: 24, jaw: 1.1, hot: 1, claw: 0.9, neck: 0.2, tail: 0.1 }),
+  pdFall: sbP({ adv: 1, rear: 14, bx: 6, head: 4, jaw: 0.8, hot: 1, claw: 0.7, fdx: 20, lean: 2 }),
+  pdHit: sbP({ adv: 1, rear: -2, lean: 8, bx: 18, crouch: 5, head: -8, jaw: 0.4, hot: 0.9, fdx: 22, tsw: 6 }),
+  pdHitF: sbP({ adv: 1, rear: -3, lean: 9, bx: 17, crouch: 8, head: -12, jaw: 0.3, hot: 0.6, fdx: 22, tsw: 10 }),
+  pdUp2: sbP({ adv: 1, rear: 22, bx: -3, head: 16, crouch: 2, jaw: 1, hot: 1, claw: 0.8, fdx: 10, tsw: 4 }),
+  pdFall2: sbP({ adv: 1, rear: 9, bx: 8, head: 3, jaw: 0.8, hot: 1, claw: 0.6, fdx: 20, lean: 3 }),
+  pdHit2: sbP({ adv: 1, rear: -2, lean: 9, bx: 19, crouch: 6, head: -9, hyaw: -10, jaw: 0.4, hot: 0.9, fdx: 22, tsw: -6 }),
+  pdHit2F: sbP({ adv: 1, rear: -3, lean: 9, bx: 18, crouch: 8, head: -11, hyaw: -12, jaw: 0.3, hot: 0.7, fdx: 22, tsw: -10 }),
+  pdUp3: sbP({ adv: 1, rear: 40, bx: -11, head: 30, crouch: 1, jaw: 1.2, hot: 1.1, claw: 0.9, neck: 0.2, tail: 0.15 }),
+  pdTop3: sbP({ adv: 1, rear: 50, bx: -14, head: 34, jaw: 1.3, hot: 1.2, claw: 1, neck: 0.3, tail: 0.2 }),
+  pdFall3: sbP({ adv: 1, hop: 0.6, rear: 18, bx: 10, head: 2, jaw: 0.9, hot: 1.2, claw: 0.7, fdx: 22, lean: 3 }),
+  pdHit3: sbP({ adv: 1, rear: -3, lean: 10, bx: 21, crouch: 8, head: -6, jaw: 0.5, hot: 1, fdx: 24, tsw: 8 }),
+  // the bounce: the chest down, the head flung up on its neck, jaws wide (the shape of the smash coming)
+  pdHead: sbP({ adv: 1, rear: 7, lean: 1, bx: 16, crouch: 3, head: 46, neck: -0.4, jaw: 1.3, hot: 1.1, fdx: 24, tsw: 4 }),
+  pdSmash: sbP({ adv: 1, rear: -4, lean: 13, bx: 23, crouch: 10, head: -26, neck: 0.9, jaw: 0.2, hot: 1, fdx: 24, tsw: -8 }),
+  pdSmashF: sbP({ adv: 1, rear: -3, lean: 12, bx: 21, crouch: 10, head: -22, neck: 0.6, jaw: 0.4, hot: 0.6, fdx: 24, tsw: -12 }),
+  pdRise: sbP({ adv: 1, rear: 10, bx: 6, crouch: 3, head: 4, lean: 2, jaw: 0.5, hot: 0.3, fdx: 10 }),
 });
 
 const SB = {
@@ -1110,6 +1151,32 @@ ART.shellbeast.actFx = function (V, a, t, due, dir) {
         Sfx.play('splash', b.L - t);
       }
     }
+    // (more moves 2026-12-06) Pounce: the hind feet kick the floor away as it leaps; it comes down front plate
+    // first on him (the plates clatter, the floor cracks, dust both ways), then its jaws clap shut on him
+    if (d.pounce) {
+      if (due(i + 'pol', b.L - 0.3)) Fx.dust({ x: av.x + 34, y: av.y, dir: -dir, n: 8, t0: b.L - 0.3 });
+      if (due(i + 'poh', b.L)) {
+        Sfx.play('sbShellHit', b.L - t); V.shake = { t0: b.L, amp: 4 };
+        Fx.kind('sbCrack', { x: tv.x + 20, y: tv.y + 2, t0: b.L, life: 2.4, seed: 57 });
+        for (const dd of [-1, 1]) Fx.dust({ x: tv.x + 22 + dd * 22, y: tv.y, dir: dd, n: 8, t0: b.L });
+        V.lights.push({ x: tv.x + 10, y: tv.y - hy, r: 52, col: [90, 240, 200], a: 0.3, t0: b.L, life: 0.16 });
+      }
+    }
+    if (a.id === 'sbPounce' && i === 1 && due(i + 'snap', b.L)) Sfx.play('sbSnap', b.L - t);
+    // Shell Pound: each drop of its chest booms and shakes the court; the big one cracks the floor and throws
+    // the sea off its plates; the head smash claps its jaws
+    if (d.pound) {
+      if (i === 2 && due('pdglow', b.L - 0.55)) V.lights.push({ x: av.x - 10, y: av.y - 70, r: 60, col: [70, 240, 195], a: 0.12, t0: b.L - 0.55, life: 0.55, grow: true });
+      if (due(i + 'pdh', b.L)) {
+        const x = tv.x + 18, y = tv.y;
+        Sfx.play('sbPound', b.L - t); if (d.smash) Sfx.play('sbSnap', b.L - t);
+        V.shake = { t0: b.L, amp: d.pound };
+        if (i === 0 || i === 2) Fx.kind('sbCrack', { x, y: y + 2, t0: b.L, life: 3, seed: 61 + i });
+        for (const dd of [-1, 1]) Fx.dust({ x: x + dd * (i === 2 ? 28 : 18), y, dir: dd, n: i === 2 ? 10 : 6, t0: b.L });
+        if (i === 2) { Fx.kind('sbSplash', { x: x - 6, y: y - 16, fy: y, r: 30, t0: b.L, life: 1, seed: 67 }); Sfx.play('splash', b.L + 0.03 - t); }
+        V.lights.push({ x, y: y - 12, r: i === 2 ? 70 : 44, col: [90, 240, 200], a: i === 2 ? 0.32 : 0.22, t0: b.L, life: 0.16 });
+      }
+    }
     if (d.spin !== undefined) {
       if (due(i + 'sbc', b.L + d.spin)) {
         const life = d.spinEnd - d.spin;
@@ -1128,9 +1195,47 @@ ART.shellbeast.actFx = function (V, a, t, due, dir) {
   });
 };
 
+// (more moves 2026-12-06) its sounds for Pounce and Shell Pound
+if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
+  // the leap: hind claws raking the floor and a short grunt as the shell is thrown
+  sbLeap(S, t) {
+    S.burst(t, { dur: 0.03, f: 2200, q: 1.2, gain: 0.16 });
+    S.scrape(t, { dur: 0.18, f0: 2200, f1: 700, q: 2, gain: 0.14, flutter: 60, peak: 0.1 });
+    S.thump(t + 0.04, { f0: 120, f1: 55, dur: 0.12, gain: 0.22 });
+    S.tone(t + 0.06, 0.22, { type: 'sawtooth', f0: 120, f1: 75, gain: 0.12, attack: 0.03 });
+    S.noise(t + 0.06, 0.25, { filter: 'bandpass', f0: 520, f1: 260, q: 3, gain: 0.2, attack: 0.03 });
+  },
+  // shell on him: a hollow knock, the plates rattling after it
+  sbShellHit(S, t) {
+    S.burst(t, { dur: 0.04, f: 900, q: 1.5, gain: 0.28 });
+    S.tone(t, 0.3, { type: 'triangle', f0: 180, f1: 60, gain: 0.26, attack: 0.002 });
+    S.thump(t, { f0: 85, f1: 30, dur: 0.45, gain: 0.42 });
+    for (let i = 0; i < 3; i++) S.burst(t + 0.06 + i * 0.05, { dur: 0.05, f: 1100 - i * 150, f1: 600, q: 5, gain: 0.16 });
+    S.debris(t + 0.05, 3, 0.15, 1200, 2400, 0.03);
+  },
+  // standing up: a straining groan from deep in the shell
+  sbHeave(S, t) {
+    S.tone(t, 0.55, { type: 'sawtooth', f0: 58, f1: 78, gain: 0.15, attack: 0.15 });
+    S.noise(t, 0.55, { filter: 'bandpass', f0: 240, f1: 420, q: 3, gain: 0.18, attack: 0.15 });
+    S.scrape(t, { dur: 0.55, f0: 300, f1: 520, q: 3, gain: 0.08, flutter: 20, peak: 0.75 });
+  },
+  // its chest coming down: a deep boom
+  sbPound(S, t) {
+    S.burst(t, { dur: 0.03, f: 3000, type: 'highpass', gain: 0.22 });
+    S.thump(t, { f0: 72, f1: 22, dur: 0.55, gain: 0.5 });
+    S.burst(t, { dur: 0.35, f: 600, f1: 70, type: 'lowpass', gain: 0.42 });
+    S.tone(t, 0.12, { type: 'square', f0: 130, f1: 60, gain: 0.08, attack: 0.002 });
+    S.debris(t + 0.03, 6, 0.35, 800, 2200, 0.045);
+  },
+});
+
 // (filming pages only: ?plates=0..4 how many are whole, &regrow=T the moment of a film they are whole again)
 if (typeof location !== 'undefined' && /\/tools\//.test(location.pathname)) {
   const q = new URLSearchParams(location.search);
   if (q.has('plates')) SB_STATE.plates = +q.get('plates');
   if (q.has('regrow')) SB_STATE.regrowAt = +q.get('regrow');
 }
+
+// (smoothing pass, 2026-12-06) keys run on through each other, holds settle; tail and jaw drag (not in the tail wheels, which strike with it)
+smoothArt(ART.shellbeast, { lag: { tail: 0.08, tsw: 0.08, jaw: 0.04 }, hold: { crouch: 1, head: 3, lean: 1 } });
+if (typeof MOVES !== 'undefined') for (const id of ['sbWheel', 'sbWheelR']) if (MOVES[id]) MOVES[id].lagOff = ['tail', 'tsw'];

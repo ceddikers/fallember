@@ -1694,6 +1694,7 @@ function hunterSword(H, T, P, hot, tick) {
   prCap(at(g0, -3.4), at(g0, 3.4), 0.8, 0.8, R.guard);
   prDot(at(g0 + 1.3, -4), R.guard.l); prDot(at(g0 + 1.3, 4), R.guard.l);
   prDot(at(g0), soul[2]);
+  if (P.swordX) P.swordX(H, T, P, hot);
   return [at(q(0.2)), at(q(0.95))];
 }
 
@@ -2065,7 +2066,8 @@ function hunterFrame(st, J, P, f, opts) {
     }));
   }
   if (P.armour) gearEdge(P);
-  if (opts.post) opts.post(st);
+  // (hyuugame, the campfire scene) post is also told where his hands are, to put a thing in one
+  if (opts.post) opts.post(st, { L: Q(hand.L), R: Q(hand.R), nearL: arms.L.near, nearR: arms.R.near });
   return sprKeep(st, true, opts.tint, opts.rim);
 }
 

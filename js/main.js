@@ -8,6 +8,7 @@ const App = {
   overAt: 0, fight: 'tuskers',
   screen: 'fight',     // 'fight', 'run' (the screens between a run's fights, run.js) or 'town' (town.js)
   backTo: 'run',       // where a practice fight goes back to when it is over: 'run' (the map) or 'town' (the Yard)
+  fieldPick: null,     // (v0.39.0) a field picked in Options for practice fights; null: the usual one
   runKind: null,       // the kind of node a run's fight came from ('fight', 'elite', 'boss'); null: a practice fight
 };
 const FIGHT_ORDER = ['golem', 'tuskers', 'pack', 'shell'];          // (v0.25.0: 4 is the shell beast; the party is whoever is with him)
@@ -16,7 +17,8 @@ const FIGHT_ORDER = ['golem', 'tuskers', 'pack', 'shell'];          // (v0.25.0:
 function newFight() {
   App.runKind = null;
   const def = FIGHTS[App.fight];          // (a spar with one of the roster: that one stands with him)
-  beginFight(withParty(def, def.with ? [{ kind: def.with }] : partyOf().map(kind => ({ kind }))), App.seed, {});
+  const P = def.with ? [def.with] : partyOf().slice(0, PARTY_MAX), bench = def.with ? [] : ROSTER.filter(k => rosterOpen(k) && !P.includes(k));          // (v0.50.0: everyone joined goes; two on the stage)          // (v0.38.0) the rest wait on the bench
+  beginFight(withParty(def, P.map(kind => ({ kind })), bench.map(kind => ({ kind }))), App.seed, {});
 }
 // A fight of the run: its hero carries the run's health; the run's boons change it.
 function startRunFight(def, seed, mods, kind) {
@@ -24,16 +26,322 @@ function startRunFight(def, seed, mods, kind) {
   beginFight(def, seed, mods);
 }
 function beginFight(def, seed, mods) {
-  if (App.screen !== 'fight') uiWipeStart();
+  const snap = introSnap();          // (v0.34.0) the screen it came from, before the fight draws over it
+  if (typeof fieldFor === 'function') Stage.use(!App.runKind && App.fieldPick ? App.fieldPick : fieldFor(def, App.runKind));          // (v0.36.0) where it happens (v0.39.0: practice can pick one)
   App.F = makeFight(def, { seed, windows: Settings.windows, hold: Math.max(0, Settings.offset) / 1000, mods });
-  App.acc = 0; App.overAt = 0; App.screen = 'fight';
+  App.acc = 0; App.overAt = 0; App.screen = 'fight'; App.lvGiven = false; LevelShow.on = false;
   View.reset(App.F); Fx.clear(); Menu.reset();
+  introStart(App.F, snap);
+}
+
+// (v0.34.0) Into a fight. The screen it came from is cut by three sword strokes, one after another, with
+// ember edges. The cut pieces fall away into the dark. Then the dark splits open on the stage, and the camera
+// sweeps out from close on the foes to the whole field. The interface slides in last, and only then does the
+// first turn come. All on the fight clock, so Options pauses it like the rest of the fight.
+// Motion: Reduced: no cuts or sweep, only a short fade from black.
+const INTRO = { cut: 0.2, fall: 0.6, open: 0.55, sweep: 1.05, hud: 1.25, end: 1.6 };
+const INTRO_CUTS = [[0.52, 0.42], [0.2, 0.1], [0.82, 0.74]];          // stroke order: each cut's x at the top and the bottom, as a share of the width
+function introSnap() {
+  const c = App.canvas;
+  if (!c || !App.live || !uiMotion() || !c.width) return null;
+  try { const s = document.createElement('canvas'); s.width = c.width; s.height = c.height; s.getContext('2d').drawImage(c, 0, 0); return s; } catch (e) { return null; }
+}
+function introStart(F, snap) {
+  if (!App.live) return;          // (the checking tools start their fights straight away)
+  if (!uiMotion()) { F.intro = { reduced: true, end: 0.4 }; F.gapT = 0.4; return; }
+  const boss = F.units.find(u => u.side === 'enemy' && KITS[u.kind].boss);
+  if (boss) { bossIntroStart(F, snap, boss); return; }
+  F.intro = Object.assign({ snap }, INTRO); F.gapT = INTRO.end + 0.35;          // (a breath once all is in place)
+  if (snap) { for (let i = 0; i < 3; i++) Sfx.play('whoosh', i * 0.06); Sfx.play('crack', 0.2); }
+  Sfx.play('wipe', INTRO.open);
+}
+
+// (v0.35.0) A boss gets its own way in, after FFX (a boss fight comes on with a slow blur, not the shatter) and
+// Expedition 33 (the world turns dreamlike before the fight). The user: "i want the boss fight to have a special
+// transition".
+//   0.0-1.1  the build: the screen it came from pushes in, blurs and darkens from the edges, on two heartbeats;
+//   1.1      (v0.40.0) the screen twists into a spinning blur that burns out to white, like FFX;
+//   1.6      the light opens close on the boss, which rears and roars (its own roar poses, if it has them);
+//   3.1-4.5  the camera pulls back to the whole field; its name banner comes in, then the interface, then
+//            the first turn.
+const BOSS_INTRO = { slash: 1.1, fall: 2.1, open: 1.6, sweep: 2.1, pull: 3.1, hud: 4.2, end: 4.5 };          // (v0.40.0: slash is now when the swirl starts)
+// how each boss roars on the way in: poses from its own art ([time, pose, ease-in, ease]) and its sound
+const BOSS_ROAR = {
+  shellbeast: { keys: [[1.95, 'Uroar1', 0.35], [2.55, 'Uroar', 0.45, 'out'], [3.4, 'UroarF', 0.5], [4.2, null, 0.5]], sfx: 'sbRoar', at: 2.6 },
+};
+function bossIntroStart(F, snap, boss) {
+  const I = F.intro = Object.assign({ snap, boss: true, foe: boss }, BOSS_INTRO);
+  F.gapT = I.end + 1.0;          // the banner has its moment before anyone moves
+  const R = BOSS_ROAR[boss.kind];
+  if (snap) { Sfx.play('thud', 0.05); Sfx.play('thud', 0.55); Sfx.play('whoosh', I.slash); Sfx.play('whoosh', I.slash + 0.25); Sfx.play('ultBoom', I.open - 0.03); }          // (v0.40.0: the swirl, and its flash)
+  if (R) Sfx.play(R.sfx, R.at); else Sfx.play('thud', I.open + 0.4);
+  View.shake = { t0: (R ? R.at : I.open + 0.4) + 0.1, amp: 2, len: 0.6 };          // the ground shakes as it roars
+}
+// The boss's pose on the way in, or null (View.poseOf asks).
+function bossIntroPose(F, v, t) {
+  const I = F && F.intro, R = I && I.boss && v.u === I.foe && BOSS_ROAR[v.u.kind];
+  if (!R || t >= I.end) return null;
+  const A = v.art, K = R.keys.map(k => ({ t: k[0], pose: k[1] || A.rest, in: k[2], ease: k[3] }));
+  return Object.assign({}, poseAt(K, A.poses, A.rest, t));
+}
+// The camera on the way in to a boss: close on it as the dark opens, drifting in as it roars, then all the way out.
+function bossIntroCam(F, t) {
+  const I = F.intro, b = I.foe, k = smooth(clamp((t - I.pull) / (I.end - I.pull), 0, 1)), drift = clamp((t - I.open) / (I.pull - I.open), 0, 1);
+  const hx = b.x - 34, hy = b.y - 64;
+  return { z: lerp(lerp(1.6, 1.75, drift), 1, k), x: lerp(hx, AW / 2, k), y: lerp(hy, AH / 2, k) };
+}
+// The build and the great slash, on the real canvas.
+function bossIntroDraw(g, F, t) {
+  // (v0.40.0) No slash any more. The user: "i think boss transition doesnt need the slash but an entirely different
+  // transition like the ffx blur". FFX twists the world into a spinning blur that burns out to white, and the battle
+  // comes out of the light. Here:
+  //   0.0-1.1  the build: two heartbeats, the screen pushing in, the dark closing from the edges (as before);
+  //   1.1-1.6  the swirl: the old screen spins and stretches into a vortex of blurred copies round the middle,
+  //            faster and brighter, until it burns out to a white flash;
+  //   1.6-2.1  the boss's field comes out of the flash, the last of the vortex flung outward and fading.
+  const I = F.intro;
+  if (!I.snap || t >= I.fall) return;
+  const W = g.canvas.width, H = g.canvas.height, u = H / 720;
+  // a soft copy of the old screen (a quarter size, scaled back up, so it blurs for free)
+  if (!I.soft) { const c = document.createElement('canvas'); c.width = Math.max(1, W >> 2); c.height = Math.max(1, H >> 2); const q = c.getContext('2d'); q.imageSmoothingEnabled = true; q.drawImage(I.snap, 0, 0, c.width, c.height); I.soft = c; }
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true;
+  const b = clamp(t / I.slash, 0, 1), beat = q => Math.exp(-Math.max(0, t - q) * 9) * (t >= q ? 1 : 0);
+  const pulse = beat(0.05) + beat(0.55) * 1.3, z0 = 1 + 0.06 * b * b + 0.012 * pulse;
+  const sw = clamp((t - I.slash) / (I.open - I.slash), 0, 1), out = clamp((t - I.open) / (I.fall - I.open), 0, 1);
+  const spin = Math.pow(sw, 2.2) * 1.5 + out * 0.9, grow = Math.pow(sw, 2) * 0.5 + out * out * 1.6;
+  const copy = (img, a, ang, sc) => {
+    g.save(); g.globalAlpha = a; g.translate(W / 2, H / 2); g.rotate(ang); g.scale(z0 * sc, z0 * sc); g.translate(-W / 2, -H / 2);
+    g.drawImage(img, 0, 0, W, H); g.restore();
+  };
+  if (out <= 0) {
+    // the base: sharp at first, going soft as the swirl takes it
+    copy(I.snap, 1, 0, 1);
+    const soft = clamp(b * b * 0.5 + sw * 1.2, 0, 1);
+    if (soft > 0) copy(I.soft, soft, 0, 1);
+  }
+  // the vortex: copies turned and stretched further round the middle, each a little fainter; they light up as it goes
+  if (sw > 0) {
+    const N = 14, fade = Math.pow(1 - out, 2.5);
+    for (let i = 1; i <= N; i++) {
+      const k = i / N;
+      copy(I.soft, (0.55 * (1 - k) + 0.12) * fade * Math.min(1, sw * 3), spin * k * (i % 2 ? 1 : 0.85), 1 + grow * k);
+    }
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 1; i <= 5; i++) copy(I.soft, 0.18 * Math.pow(sw, 1.5) * Math.pow(1 - out, 3) * (1 - i / 6), -spin * 0.6 * i / 5, 1 + grow * (0.3 + i * 0.15));
+    g.globalCompositeOperation = 'source-over';
+  }
+  // the dark from the edges during the build, easing off as the light comes
+  const dk = Math.min(1, 0.35 + 0.6 * b + 0.15 * pulse) * (1 - sw);
+  if (dk > 0.01) {
+    const r = g.createRadialGradient(W / 2, H / 2, H * lerp(0.9, 0.18, b), W / 2, H / 2, H * lerp(1.3, 0.75, b));
+    r.addColorStop(0, 'rgba(11,8,9,0)'); r.addColorStop(1, 'rgba(11,8,9,' + dk.toFixed(3) + ')');
+    g.fillStyle = r; g.fillRect(0, 0, W, H);
+  }
+  // the burn to white at the vortex's heart, then the flash fading off the boss's field
+  const white = out > 0 ? Math.pow(1 - out, 3) * 0.95 : Math.pow(sw, 3) * 0.95;
+  if (white > 0.01) {
+    const r = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, H * (0.3 + sw * 0.9 + out));
+    r.addColorStop(0, 'rgba(255,250,236,' + white.toFixed(3) + ')'); r.addColorStop(0.6, 'rgba(255,224,190,' + (white * 0.85).toFixed(3) + ')'); r.addColorStop(1, 'rgba(230,200,190,' + (white * 0.6).toFixed(3) + ')');
+    g.fillStyle = r; g.fillRect(0, 0, W, H);
+  }
+  void u;
+  g.restore();
+}
+// How far the interface is put away by the opening: 1 until it slides in, then 0.
+function introHide(F, t) {
+  const I = F && F.intro;
+  if (!I) return 0;
+  if (I.reduced) return t < 0.3 ? 1 : 0;
+  return 1 - easeOut((t - I.hud) / (I.end - I.hud));
+}
+// The camera's sweep: a zoom and the point it is on, or null once it is out.
+function introCam(F, t) {
+  const I = F && F.intro;
+  if (!I || I.reduced || t >= I.end) return null;
+  if (I.boss) return bossIntroCam(F, t);
+  const k = easeOut(clamp((t - I.open) / (I.end - I.open), 0, 1)), foes = F.units.filter(u => u.side === 'enemy');
+  const fx = foes.length ? foes.reduce((s, u) => s + u.x, 0) / foes.length : AW / 2;
+  const x0 = lerp(AW / 2, fx, 0.6), y0 = FIGHT_Y - 40;
+  return { z: lerp(1.32, 1, k), x: lerp(x0, AW / 2, k), y: lerp(y0, AH / 2, k) };
+}
+// The dark and the falling pieces, over everything (on the interface layer).
+function introDrawUI(F, t) {
+  const I = F && F.intro;
+  if (!I || t >= (I.reduced ? I.end : I.sweep)) return;
+  if (I.boss) return;          // (v0.40.0) the boss's swirl covers the screen itself, and opens out of its flash
+  if (I.reduced) { uiBox(0, 0, AW, AH, 'rgba(11,8,9,' + (1 - smooth(t / I.end)).toFixed(3) + ')'); return; }
+  if (t < I.open) uiBox(0, 0, AW, AH, '#0b0809');
+  else uiWipeDraw(t - I.open);
+}
+// The old screen in pieces, drawn on the real canvas (full resolution) once the interface is down.
+// (v0.37.0) A cut's edge, ragged like burnt paper: points along the line from (ax, ay) to (bx, by), the ends kept on
+// it. The pieces on both sides share it, so they fit back together. The user: "maybe a burnt edge or something".
+function cutEdge(ax, ay, bx, by, u, seed) {
+  const len = Math.hypot(bx - ax, by - ay), n = Math.max(8, Math.round(len / (12 * u))), nx = (by - ay) / len, ny = -(bx - ax) / len, P = [];
+  for (let i = 0; i <= n; i++) {
+    const k = i / n, j = i === 0 || i === n ? 0 : ((hash2(i, seed, 141) - 0.5) * 8 + Math.sin(k * 29 + seed) * 2.2 + (hash2(i >> 2, seed, 143) - 0.5) * 6) * u;
+    P.push([lerp(ax, bx, k) + nx * j, lerp(ay, by, k) + ny * j]);
+  }
+  return P;
+}
+// The ember colour of a burning edge as it cools: heat 1 (just cut) to 0 (cold).
+function emberAt(heat) {
+  const S = [[0, [40, 14, 10]], [0.3, [120, 30, 16]], [0.55, [200, 64, 28]], [0.8, [255, 122, 42]], [1, [255, 210, 130]]];
+  for (let i = 1; i < S.length; i++) if (heat <= S[i][0]) { const k = (heat - S[i - 1][0]) / (S[i][0] - S[i - 1][0]); return 'rgb(' + S[i - 1][1].map((v, c) => Math.round(v + (S[i][1][c] - v) * k)).join() + ')'; }
+  return 'rgb(255,210,130)';
+}
+// Burns an edge into the piece it is clipped to (the strokes are centred on the edge, so only the inner half shows):
+// a scorched fade, a charred band, then the ember rim, glowing and cooling. One continuous edge, no sparks.
+function burnEdge(g, P, u, heat) {
+  if (heat < 0) return;
+  const path = () => { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); };
+  g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+  path(); g.strokeStyle = 'rgba(30,14,10,0.45)'; g.lineWidth = 30 * u; g.stroke();
+  path(); g.strokeStyle = '#1e100c'; g.lineWidth = 15 * u; g.stroke();
+  path(); g.strokeStyle = '#3e1c12'; g.lineWidth = 9 * u; g.stroke();
+  path(); g.strokeStyle = emberAt(0.25 + 0.75 * heat); g.lineWidth = 5 * u; g.stroke();
+  if (heat > 0.4) { g.globalAlpha = (heat - 0.4) / 0.6; path(); g.strokeStyle = emberAt(1); g.lineWidth = 2 * u; g.stroke(); }
+  g.restore();
+}
+// (v0.39.0) Fire along a cut. The user: "maybe the slash could also match the burnt edges? maybe add some sparks or
+// fire to it". The seam burns as one sheet of fire (skBlaze, the hero's own fire: one body, wispy at the top), worked
+// out at art resolution and drawn up in pixels. P: the cut's ragged edge (canvas pixels, top to bottom); heatAt(k):
+// how hot the cut burns k of the way down it (0 .. 1); size: 1 for the fight's cuts, more for the boss's slash.
+const SEAM_CV = [];
+function seamFire(idx, W, H, P, heatAt, seed, t, size, wind) {
+  const s = H / 360, aw = Math.ceil(W / s), ah = 360;
+  let S = SEAM_CV[idx];
+  if (!S) S = SEAM_CV[idx] = { cv: document.createElement('canvas') };
+  if (S.cv.width !== aw || S.cv.height !== ah) { S.cv.width = aw; S.cv.height = ah; S.g = S.cv.getContext('2d'); }
+  S.g.clearRect(0, 0, aw, ah);
+  // where the cut runs on each art row, and how hot it is there
+  const xAt = new Float32Array(ah), hAt = new Float32Array(ah);
+  let lo = 1e9, hi = -1e9, any = 0;
+  for (let y = 0; y < ah; y++) {
+    const py = (y + 0.5) * s;
+    let x = null;
+    for (let i = 1; i < P.length; i++) if ((P[i - 1][1] <= py && P[i][1] >= py) || (P[i - 1][1] >= py && P[i][1] <= py)) { const k = (py - P[i - 1][1]) / ((P[i][1] - P[i - 1][1]) || 1); x = (P[i - 1][0] + (P[i][0] - P[i - 1][0]) * k) / s; break; }
+    if (x === null) { hAt[y] = 0; continue; }
+    xAt[y] = x; hAt[y] = Math.max(0, heatAt(py / H)); if (hAt[y] > 0) { any = Math.max(any, hAt[y]); lo = Math.min(lo, x); hi = Math.max(hi, x); }
+  }
+  if (any <= 0) return null;
+  const peak = size > 1.2 ? 1.12 : 1.5;          // (a long diagonal stacks its heat: the boss's burns less white)
+  const r0 = 4.5 * size, reach = 48 * size, x0 = Math.floor(lo - reach), bw = Math.ceil(hi - lo + reach * 2);
+  skBlaze(S.g, x0, 0, bw, ah, (x, y) => {
+    const row = y | 0; if (row < 0 || row >= ah) return 0;
+    const h = hAt[row]; if (h <= 0) return 0;
+    const d = Math.abs(x - xAt[row]), r = r0 * (0.45 + 0.55 * h);
+    return d < r ? h * peak * (1 - 0.6 * d / r) : 0;
+  }, { len: 36 * size * (0.45 + 0.55 * any), seed, t, wind: wind || 0 });
+  return { cv: S.cv, aw, ah, s };
+}
+function drawSeam(g, f, alpha) {
+  if (!f) return;
+  g.save(); g.globalAlpha = alpha; g.imageSmoothingEnabled = false;
+  g.drawImage(f.cv, 0, 0, f.aw, f.ah, 0, 0, f.aw * f.s, f.ah * f.s);
+  g.restore();
+}
+// The stroke itself drawn down the ragged edge as far as it has reached (y1, canvas pixels).
+function strokeEdge(g, P, y1, widths, u) {
+  const pts = [];
+  for (let i = 0; i < P.length; i++) {
+    if (P[i][1] <= y1) { pts.push(P[i]); continue; }
+    if (i > 0) { const k = (y1 - P[i - 1][1]) / ((P[i][1] - P[i - 1][1]) || 1); pts.push([lerp(P[i - 1][0], P[i][0], k), y1]); }
+    break;
+  }
+  if (pts.length < 2) return;
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  for (const [col, w] of widths) { g.strokeStyle = col; g.lineWidth = w * u; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const p of pts) g.lineTo(p[0], p[1]); g.stroke(); }
+}
+// Sparks thrown off the blade's tip as it goes down the cut: short bright streaks that fly out and fall, each drawn
+// as its own motion (a line from where it was a moment ago), white-hot cooling to ember.
+function cutSparks(g, P, startT, dur, t, n, seed, u, size) {
+  const at = k => { const f = k * (P.length - 1), i = Math.min(P.length - 2, Math.floor(f)), r = f - i; return [lerp(P[i][0], P[i + 1][0], r), lerp(P[i][1], P[i + 1][1], r)]; };
+  g.save(); g.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const k = 0.12 + 0.76 * hash2(i, seed, 151), born = startT + k * dur, a = t - born, life = (0.2 + 0.14 * hash2(i, seed, 153)) * Math.min(1.2, size);
+    if (a <= 0 || a >= life) continue;
+    const [px, py] = at(k), side = hash2(i, seed, 155) < 0.5 ? -1 : 1, sp = (380 + 520 * hash2(i, seed, 157)) * u * size, ang = (0.15 + 0.6 * hash2(i, seed, 159)) * Math.PI / 2;
+    const vx = side * Math.cos(ang) * sp, vy = -Math.sin(ang) * sp * 0.8, gr = 1400 * u;
+    const pos = q => [px + vx * q, py + vy * q + 0.5 * gr * q * q], [x1, y1] = pos(a);
+    // (v0.40.0) the streak's tail is capped, so a spark late in its fall never stretches into a long rogue slash
+    let [x0, y0] = pos(Math.max(0, a - 0.03)); const L = Math.hypot(x1 - x0, y1 - y0), cap = 16 * u * size;
+    if (L > cap) { x0 = x1 + (x0 - x1) * cap / L; y0 = y1 + (y0 - y1) * cap / L; }
+    if (py < 0 || py > g.canvas.height) continue;
+    const heat = 1 - a / life;
+    g.globalAlpha = Math.min(1, heat * 1.6);
+    g.strokeStyle = emberAt(0.35 + 0.65 * heat); g.lineWidth = 3.2 * u * size; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    if (heat > 0.45) { g.strokeStyle = '#fff6e2'; g.lineWidth = 1.4 * u * size; g.beginPath(); g.moveTo(lerp(x0, x1, 0.4), lerp(y0, y1, 0.4)); g.lineTo(x1, y1); g.stroke(); }
+  }
+  g.restore();
+}
+function introDrawCuts(g, F, t) {
+  const I = F && F.intro;
+  if (I && I.boss) { bossIntroDraw(g, F, t); return; }
+  if (!I || I.reduced || !I.snap || t >= I.fall + 0.05) return;
+  const W = g.canvas.width, H = g.canvas.height, u = H / 720;
+  const cutAt = i => i * 0.06, cuts = INTRO_CUTS.map((c, i) => ({ c, i })).sort((a, b) => a.c[0] - b.c[0]);
+  const xs = [[0, 0], ...cuts.map(q => [q.c[0] * W, q.c[1] * W]), [W, W]];
+  // each cut's ragged edge, run past the top and bottom; the screen's own sides stay straight, far outside
+  const ext = (a, b, k) => a + (b - a) * k;
+  const edges = xs.map(([a, b], k) => k === 0 ? [[-W, -H], [-W, 2 * H]] : k === xs.length - 1 ? [[2 * W, -H], [2 * W, 2 * H]]
+    : cutEdge(ext(a, b, -0.08), -0.08 * H, ext(a, b, 1.08), 1.08 * H, u, 7 + k * 13));
+  const heatOf = k => { if (k === 0 || k === xs.length - 1) return -1; const q = t - cutAt(cuts[k - 1].i); return q < 0 ? -1 : 1 - clamp((q - 0.06) / 0.55, 0, 1); };
+  // (v0.39.0) each cut's fire: hottest just behind the blade's tip, burning out over half a second
+  const fires = xs.map((x, k) => {
+    if (k === 0 || k === xs.length - 1) return null;
+    const i = cuts[k - 1].i, lean = (x[1] - x[0]) / W;
+    return seamFire(k, W, H, edges[k], yf => { const a = t - (cutAt(i) + yf * 0.05); return a < 0 ? 0 : Math.min(1, a / 0.03) * (1 - Math.pow(clamp(a / 0.75, 0, 1), 1.5)); }, 7 + k * 13, t, 1, -lean * 0.8 + (k % 2 ? 0.22 : -0.22));
+  });
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  if (t < I.cut) g.drawImage(I.snap, 0, 0);          // (v0.37.0) whole under the pieces until they part, so no seam shows early
+  // the pieces between the cuts: each shifts a little along its cut as the stroke goes through, then falls
+  for (let p = 0; p < xs.length - 1; p++) {
+    const L = xs[p], R = xs[p + 1], side = (p + 0.5) / (xs.length - 1) - 0.5;
+    const q = Math.max(0, t - I.cut), fall = q * q * 4400 * u - q * 160 * u, drift = side * q * 1500 * u, spin = side * q * q * 2.2;
+    const shear = (p % 2 ? 1 : -1) * clamp((t - I.cut) / 0.08, 0, 1) * 10 * u;          // (v0.37.0) they shift once every cut is through
+    const cx = (L[0] + R[0] + L[1] + R[1]) / 4, cy = H / 2;
+    g.save();
+    g.beginPath(); g.translate(cx + drift, cy + fall + shear); g.rotate(spin); g.translate(-cx, -cy);
+    const EL = edges[p], ER = edges[p + 1];
+    g.moveTo(EL[0][0], EL[0][1]); for (const pt of EL) g.lineTo(pt[0], pt[1]);
+    for (let i = ER.length - 1; i >= 0; i--) g.lineTo(ER[i][0], ER[i][1]);
+    g.closePath(); g.clip();
+    g.drawImage(I.snap, 0, 0);
+    const dark = Math.pow(clamp(q / (I.fall - I.cut), 0, 1), 1.6) * 0.8;
+    if (dark > 0) { g.fillStyle = 'rgba(11,8,9,' + dark.toFixed(3) + ')'; g.fillRect(0, 0, W, H); }
+    burnEdge(g, EL, u, heatOf(p)); burnEdge(g, ER, u, heatOf(p + 1));          // (v0.37.0) the cut sides, burnt
+    g.restore();
+    // (v0.39.0) once the pieces part, each carries its burning edges with it
+    if (t >= I.cut) { g.save(); g.translate(cx + drift, cy + fall + shear); g.rotate(spin); g.translate(-cx, -cy); drawSeam(g, fires[p], 0.8); drawSeam(g, fires[p + 1], 0.8); g.restore(); }
+  }
+  if (t < I.cut) for (const f of fires) drawSeam(g, f, 1);
+  // the strokes: a white-hot line drawn down each cut in turn, cooling to ember as the pieces part
+  for (const { c, i } of cuts) {
+    const q = t - cutAt(i); if (q < 0) continue;
+    const reach = Math.min(1, q / 0.05), cool = clamp((q - 0.07) / 0.3, 0, 1);
+    if (cool >= 1) continue;
+    const k = xs.findIndex(x => x[0] === c[0] * W && x[1] === c[1] * W);
+    g.globalAlpha = 1 - cool;          // (v0.39.0) down the same ragged line the pieces burn along
+    strokeEdge(g, edges[k], H * reach, [['rgba(255,122,42,0.35)', 26 * (1 - cool * 0.5)], [HY.hot[3], 14], [HY.hot[1], 7], ['#fff6e2', 3]], u);
+    g.globalAlpha = 1;
+  }
+  for (const { c, i } of cuts) { const k = xs.findIndex(x => x[0] === c[0] * W && x[1] === c[1] * W); cutSparks(g, edges[k], cutAt(i), 0.05, t, 12, 7 + k * 13, u, 1.3); }
+  g.restore();
 }
 
 // (v0.32.0) fullscreen, from Options or F
 function toggleFullscreen() {
-  try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {}
+  try {
+    if (document.fullscreenElement) { unlockEsc(); document.exitFullscreen(); }
+    else { const p = document.documentElement.requestFullscreen(); if (p && p.then) p.then(lockEsc, () => {}); else lockEsc(); }
+  } catch (e) {}
 }
+// (v0.56.0) in fullscreen, Escape belongs to the game: a quick tap opens menus; holding Escape (about 2 s) still leaves
+// fullscreen, as do F and the Options entry. Keyboard Lock works in Chrome and Edge; other browsers keep their usual Escape.
+function lockEsc() { try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {}); } catch (e) {} }
+function unlockEsc() { try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch (e) {} }
+document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) lockEsc(); else unlockEsc(); });
 // (v0.32.0) the game goes quiet while the page is hidden (Settings.bgMute), and comes back with it
 function bgMute() { const ac = Sfx.ac; if (!ac) return; if (document.hidden && Settings.bgMute) ac.suspend(); else if (ac.state === 'suspended') ac.resume(); }
 function resize() {
@@ -51,6 +359,39 @@ function fightTimeOf(ts) {
   return App.sync.fight + (ts - App.sync.real) / 1000 * (App.sync.rate || 1) - Settings.offset / 1000;
 }
 
+// (v0.39.1) The bars round the picture, when the window is not 16:9, are cleared every frame. Nothing did before, so
+// the opening's cuts and fire (drawn over the whole window) left stale embers there: "what is the weird orange stuff".
+function clearBars() {
+  const c = App.canvas, g = App.ctx, w = Math.round(VW * view.s), h = Math.round(VH * view.s);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#05040a';
+  if (view.oy > 0) { g.fillRect(0, 0, c.width, view.oy); g.fillRect(0, view.oy + h, c.width, c.height - view.oy - h); }
+  if (view.ox > 0) { g.fillRect(0, 0, view.ox, c.height); g.fillRect(view.ox + w, 0, c.width - view.ox - w, c.height); }
+  g.restore();
+}
+// (v0.56.0) Holding Space (the act key, or the pad's A) runs the fight FF_RATE times as fast while nothing in it can be
+// pressed: between turns, a fighter walking home after their last blow, the intro, and the victory once it is over.
+// It drops back to the battle speed the moment an attack begins, so a held key never costs a block or a press.
+const FF_RATE = 3;
+// (v0.56.0) Talk that plays itself: with Auto text on, a line typed out moves on after a reading pause; holding Space
+// (past a tap) skips along a line every FF_TALK seconds. For cutscenes and the campfire's lines (its scripted first
+// night already runs on its own clock; held, it skips the same way).
+const FF_TALK = 0.18;
+function talkTick() {
+  const cut = App.screen === 'cutscene' && Cutscene.P, camp = App.screen === 'run' && RunUI.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on;
+  if (!cut && !camp || Options.open || Glossary.open) return;
+  const press = () => { App.talkAt = App.wall; if (cut) Cutscene.key('Space'); else CampTalk.key('Space'); };
+  if (App.actHeld && App.wall - (App.actDownAt || 0) > 0.4) { if (App.wall - (App.talkAt || 0) > FF_TALK) press(); return; }
+  if (!Settings.autoText) return;
+  const L = cut ? Cutscene.line() : CampTalk.kind === 'talk' ? CampTalk.lines[CampTalk.i] : null;
+  if (!L) return;
+  const lt0 = cut ? Cutscene.lt0 : CampTalk.lt0, cps = cut ? Cutscene.CPS : CampTalk.CPS, done = lt0 + L.text.length / cps;
+  if (App.wall > done + 1.1 + L.text.length * 0.03 && App.wall - (App.talkAt || 0) > 0.5) press();
+}
+function fastForward(F) {
+  if (!App.actHeld || !F || Menu.mode || LevelShow.on || Options.open || Tutorial.course) return false;
+  const a = F.act;
+  return !!(F.over || !a || a.done || (a.blows && a.blows.length && a.blows.every(b => b.grade)));
+}
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - App.last) / 1000;
@@ -59,13 +400,17 @@ function frame(now) {
   Music.update();          // (v0.22.0)
   // A hidden tab, an open window or a stall pauses the fight: a press is never judged against a clock
   // that jumped. Short slow frames are caught up in full, so the clock keeps real time.
-  if (document.hidden || Options.open || Glossary.open || App.hold || dt > 0.25 || dt < 0) dt = 0;
+  if (document.hidden || Options.open || Glossary.open || Confirm.open || App.hold || dt > 0.25 || dt < 0) dt = 0;
+  clearBars();
+  UI.keyHits = [];          // (v0.56.0) the key buttons are found again as this frame draws them
+  talkTick();          // (v0.56.0)
   if (App.screen !== 'fight') { App.wall += dt; renderRun(); return; }
   const F = App.F;
   // the fight clock runs at the view's rate: real time, except in a counter's slow motion
-  App.wall += dt; App.acc += dt * View.rate(F.t + App.acc);
+  const ff = fastForward(F) ? FF_RATE : 1;          // (v0.56.0) Space held where nothing can be pressed
+  App.wall += dt; App.acc += dt * View.rate(F.t + App.acc) * ff;
   while (App.acc >= STEP) { F.step(); App.acc -= STEP; }
-  App.sync.real = now; App.sync.fight = F.t + App.acc; App.sync.rate = View.rate(App.sync.fight);
+  App.sync.real = now; App.sync.fight = F.t + App.acc; App.sync.rate = View.rate(App.sync.fight) * (fastForward(F) ? FF_RATE : 1);
   const t = F.t + App.acc;
   if (F.over && !App.overAt) { App.overAt = App.wall; Bank.learn(F); }
   Tutorial.update(F);          // (v0.20.0: the master's lessons read the fight's events first)
@@ -80,8 +425,9 @@ function renderRun() {
   if (App.screen === 'town') Street.render();          // in town the street is the scene, under its screens too
   else if (App.screen === 'title') { uiBegin(); Title.draw(App.wall); if (Options.open) Options.draw(); uiWipeDraw(); uiEnd(App.ctx); return; }
   else if (App.screen === 'cutscene') { uiBegin(); Cutscene.draw(App.wall); if (Options.open) Options.draw(); uiWipeDraw(); uiEnd(App.ctx); return; }      // (v0.19.0)
-  else if (App.screen === 'run' && RunUI.mode === 'rest') Camp.draw(App.ctx, App.wall);      // (v0.24.1) the campfire (js/camp.js)
+  else if (App.screen === 'run' && RunUI.mode === 'rest') { if (typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.kind === 'scene') CampTalk.drawScene(App.ctx); else Camp.draw(App.ctx, App.wall); }      // (v0.24.1) the campfire (js/camp.js); (v0.45.0) its scenes (js/camptalk.js)
   else {
+    if (App.screen === 'run') Stage.use(typeof actField === 'function' && Run.s ? actField(Run.s, 'fight') : 'cliff');          // (v0.36.0) the run's screens sit over the road
     const g = Lens.begin();
     Stage.draw(g);
     Light.build(App.wall, []);
@@ -92,6 +438,7 @@ function renderRun() {
   if (App.screen === 'town') Town.draw(App.wall); else RunUI.draw(App.wall);
   if (Glossary.open) Glossary.draw();
   if (Options.open) Options.draw();
+  if (Confirm.open) Confirm.draw();          // (v0.56.0)
   uiWipeDraw();
   uiEnd(App.ctx);
 }
@@ -109,7 +456,9 @@ function render(t) {
   Light.glow(g, View.glows(t));
   Stage.drawFront(g);
   HeroFx.drawFlash(g, t);
-  Lens.end(App.ctx, { tilt: 0.85 * (1 - 0.7 * HeroFx.cut(t)) });
+  // (plan 16, Thing on the Roof) an enemy that hangs high (art.camTall) lives at the top of the screen: less depth blur
+  const tallK = View.vis && View.vis.some(v => v.u.side === 'enemy' && v.art && v.art.camTall) ? 0.4 : 1;
+  Lens.end(App.ctx, { tilt: 0.85 * tallK * (1 - 0.7 * HeroFx.cut(t)) });
   uiBegin();
   Tips.begin();
   if (!App.noHud) drawHud(t);
@@ -119,8 +468,11 @@ function render(t) {
   if (!App.noHud && !Options.open && !Glossary.open) Tips.draw();
   if (Glossary.open) Glossary.draw();
   if (Options.open) Options.draw();
+  if (Confirm.open) Confirm.draw();          // (v0.56.0)
   uiWipeDraw();
+  introDrawUI(App.F, t);
   uiEnd(App.ctx);
+  introDrawCuts(App.ctx, App.F, t);
 }
 
 // ---------------------------------------------------------------- HUD
@@ -149,14 +501,14 @@ function drawHud(t) {
   // While a counter or an ultimate has the camera the whole interface gets out of the way (v0.8.5 put
   // away only half of it): what is at the top slides up, what is at the bottom slides down, and the
   // names and health over the enemies go.
-  const cam = View.camNow || View.camera(t), cutK = Math.max(HeroFx.cut(t), View.slowK(t)), hide = uiMotion() ? cutK : cutK > 0 ? 1 : 0;
+  const cam = View.camNow || View.camera(t), cutK = Math.max(HeroFx.cut(t), View.slowK(t), introHide(F, t)), hide = uiMotion() ? cutK : cutK > 0 ? 1 : 0;
   const offTop = -Math.round(hide * 54), offBot = Math.round(hide * 76);
   G.save(); G.translate(0, offBot);
   uiText(VERSION, AW - 7, AH - 7, { color: HY.body, edge: 'line', align: 'right' });
-  uiKeys(App.runKind === 'lesson' ? [['ESC', Tutorial.course && !Tutorial.course.required ? 'stop the lesson' : 'options'], ['P', 'practice'], ['M', 'sound']] : App.runKind ? [['ESC', 'options'], ['G', 'glossary'], ['P', 'practice'], ['M', 'sound']] : [['ESC', 'options'], ['G', 'glossary'], ['1 2 3 4', 'fights'], ['P', 'practice'], ['M', 'sound'], ['R', 'restart'], ['T', 'town']], 8, AH - 5, 'left');
+  uiKeys(App.runKind === 'lesson' ? [['ESC', Tutorial.course && Tutorial.leavable() ? 'stop the lesson' : 'options'], ['P', 'timings'], ['M', 'sound']] : App.runKind ? [['ESC', 'options'], ['G', 'glossary'], ['P', 'timings'], ['M', 'sound']] : [['ESC', 'options'], ['G', 'glossary'], ['1 2 3 4', 'fights'], ['P', 'timings'], ['M', 'sound'], ['R', 'restart'], ['T', 'town']], 8, AH - 5, 'left');
   G.restore();
   G.save(); G.translate(0, offTop);
-  uiText((App.runKind === 'lesson' ? 'THE YARD · ' : App.runKind ? 'AREA 1 · ' : 'PRACTICE · ') + FIGHTS[App.fight].name.toUpperCase(), 8, 14, { color: '#fff3d6', edge: 'line', track: 1 });
+  uiText((App.runKind === 'lesson' ? 'THE YARD · ' : App.runKind ? 'AREA 1 · ACT ' + ((Run.s && Run.s.act) || 1) + ' · ' : 'PRACTICE · ') + FIGHTS[App.fight].name.toUpperCase(), 8, 14, { color: '#fff3d6', edge: 'line', track: 1 });
   drawStrip(t);
   G.restore();
   // (v0.25.0) a boss is announced: its name as the fight opens, and the name of its great move when it begins
@@ -165,7 +517,8 @@ function drawHud(t) {
   {
     const boss = F.units.find(u => u.side === 'enemy' && KITS[u.kind].boss), a = F.act;
     let text = null, k = 0, sub = null, hot = false;
-    if (boss && F.t < 2.6) { text = boss.name.toUpperCase(); k = F.t / 2.6; sub = 'AREA 1 · THE COURT ABOVE THE SEA'; }
+    const bt = F.t - (F.intro ? F.intro.end - 0.2 : 0);          // (v0.34.0) after the opening
+    if (boss && bt >= 0 && bt < 2.6) { text = boss.name.toUpperCase(); k = bt / 2.6; sub = 'AREA 1 · THE DROWNED COURT'; }
     else if (a && a.move.banner && F.t - a.t0 < 2.4 && F.t - a.t0 > 0.5) { text = a.move.name.toUpperCase(); k = (F.t - a.t0 - 0.5) / 1.9; hot = true; }
     if (text && !F.over) {
       const inK = Math.min(1, Math.floor(k / 0.12 * 4) / 4), outK = k > 0.85 ? Math.ceil((1 - k) / 0.15 * 4) / 4 : 1, al = Math.min(inK, outK), y0 = 132;
@@ -305,22 +658,37 @@ function drawHud(t) {
   }
   // damage numbers and words, each in the lettering of whoever caused it (js/nums.js)
   Nums.draw(t, { hidden: cutK > 0, minY: bnUp ? 54 : HeroFx.cut(t) > 0.3 ? 34 : hide > 0.5 ? 14 : 36 });
+  // (v0.52.0) Kindle's line, under the word KINDLED, in their colour
+  const ks = View.kinSay;
+  if (ks && t >= ks.t0 && t < ks.t0 + 2.2) { const p = View.toUI(View.of(ks.u).x, ks.u.y - (KIN_WORD[ks.u.kind] && KIN_WORD[ks.u.kind].cut ? 37 : 40)), T = KINDLE[ks.u.kind].tones; uiText('"' + ks.text + '"', p.x, p.y, { color: T[1], edge: 'line', align: 'center' }); }
   if (Menu.mode && !F.over) Menu.draw(t);
   // (v0.33.0) Auto-battle is on
   if (App.auto && !F.over) { uiText('Tab: stop', AW - 10, 16, { color: HY.faint, align: 'right' }); uiText('AUTO', AW - 58, 16, { font: 'M', n: 1, color: Math.floor(App.wall * 2) % 2 ? '#ffe08c' : '#ffc062', edge: 'line', align: 'right' }); }
   // the prompt, or how the fight ended
-  if (F.over && App.wall > App.overAt + 0.9) {
+  LevelShow.update(); LevelShow.draw();          // (v0.41.0) a level being shown, over the stage
+  if (F.over && App.wall > App.overAt + 0.9 && !LevelShow.on) {
     const won = F.over === 'won';
     uiText(won ? 'VICTORY' : 'DEFEATED', AW / 2, 120, { font: 'M', n: 3, color: won ? '#ffc062' : '#e8503a', edge: 'line', align: 'center', track: 3, cut: true });
     uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won ? 'continue' : 'the run is over') : 'back to the map']], AW / 2, 144);
+    // (v0.44.0) lore the archer learned in this fight: its name in her green, and what she makes of it
+    if (won && F.loreNew && F.loreNew.length && App.wall > App.overAt + 1.4) {
+      if (!F.loreSaid) { F.loreSaid = true; Sfx.play('ui'); }
+      F.loreNew.forEach((id, j) => {
+        const y = 176 + j * 30, k = loreOf(id);
+        uiText('LORE: ' + MOVES[id].name.toUpperCase(), AW / 2, y, { font: 'M', n: 1, color: '#b8f08a', edge: 'line', align: 'center', track: 1 });
+        uiText('Archer: "' + LORE[k].says + '"', AW / 2, y + 14, { color: HY.cream, edge: 'line', align: 'center' });
+      });
+    }
   }
   const a = F.act, enemyTurn = a && a.actor.side === 'enemy', kind = a && !enemyTurn ? a.move.kind || (a.blows.length ? 'press' : '') : '';
   const party = F.units.filter(q => q.side === 'hero').length > 1;
-  const line = F.over ? '' : Menu.mode ? Menu.prompt()
+  let line = F.over ? '' : Menu.mode ? Menu.prompt()
+    : a && !enemyTurn && typeof a.move.prompt === 'function' ? a.move.prompt(a, F)          // (plan 17, Ricochet) a move's own words for its presses
     : kind === 'hold' ? (KITS[a.actor.kind].steady ? 'Hold Space or the left button as she draws · let go as the arrowhead flares' : 'Hold Space or the left button · let go as the blade flares')
     : a && a.call ? (F.t < a.answer0 - 0.3 ? 'Listen to the bell, then answer it' : 'Ring it back from memory: Space or the left button on each note')
     : kind === 'toll' ? 'Press as each toll rings'
     : kind === 'ult' ? ''
+    : a && a.move.item ? ''          // (v0.48.0) a thrown bottle: nothing to press
     : kind === 'cast' ? (a.blind ? 'Cast blind: the keys from memory, on the beat' : 'Press each key as it comes up over her, as the frame closes')
     : a && a.str ? (!a.blows[0].grade && !a.done ? 'Press the keys in order before the bar runs out' : '')
     : a && a.move.sweep ? (a.move.blows.some(q => q.zone) ? 'Q as the needle reaches each mark on the bar' : 'Q as the needle crosses the middle')
@@ -329,23 +697,21 @@ function drawHud(t) {
     : enemyTurn ? 'Space: block  ·  block every blow perfectly to counter  ·  Shift: dodge' : '';
   // (v0.30.2: centred in the room right of the party's panel, so a long hint no longer runs over its gauges)
   // (a long move hint wraps, its last line on the usual row and the rest above it)
+  line = keyWords(line);          // (v0.56.0: the player's own keys)
   if (line) { const LN = uiWrapLines(line, AW - 196, { color: '#fff3d6', edge: 'line' }); LN.forEach((l, i) => uiText(l, Math.round((176 + AW) / 2), AH - 26 + offBot - (LN.length - 1 - i) * 11, { color: '#fff3d6', edge: 'line', align: 'center' })); }
 
-  // (v0.20.0: in the lessons, the ring is shown on his cuts)
-  if (App.runKind === 'lesson' && !Settings.practice) {
-    const a = F.act, b = a && !a.done && a.actor.side === 'hero' ? a.blows[a.bi] : null;
-    if (b && !b.grade && a.target && b.input !== 'string') { const c0 = View.contactAt(a), c = View.toUI(c0.x, c0.y), left = b.L - t; uiRing(c.x, c.y, 6, '#ffffff'); if (left > 0 && left < 0.6) uiRing(c.x, c.y, 6 + left * 80, '#ffe08c'); }
-  }
-  if (Settings.practice) {
-    // a ring that closes on the point of contact as the blow lands
-    // (only on the hero's own attacks: an enemy's attack is learned from its wind-up, with nothing on
-    // screen to say when, as the user asked)
+  // A ring that closes on the point of contact as the blow lands. (v0.56.0: always shown, the user: "the indicator
+  // should always be there for timing as its asking a bit much of players without it"; P now only shows the readout.)
+  // Only on the party's own attacks: an enemy's attack is learned from its wind-up, as the user asked.
+  {
     const a = F.act, b = a && !a.done && a.actor.side === 'hero' ? a.blows[a.bi] : null;
     if (b && !b.grade && a.target && b.input !== 'string') {
       const c0 = View.contactAt(a), c = View.toUI(c0.x, c0.y), left = b.L - t;
       uiRing(c.x, c.y, 6, '#ffffff');
       if (left > 0 && left < 0.6) uiRing(c.x, c.y, 6 + left * 80, b.input === 'dodge' ? '#ff6a5a' : b.input === 'hold' ? '#ff9a4a' : '#ffe08c');
     }
+  }
+  if (Settings.practice) {
     // how each press was timed, and the tally
     uiSlab(AW - 132, 40, 126, 58);
     uiText('PRACTICE', AW - 126, 52, { color: '#fff3d6', track: 1 });
@@ -383,6 +749,12 @@ function drawParty(t, offBot) {
     else statusRow(F, u, 56, y - 3, up, 44);          // (room up to their health numbers)
     uiText(u.hp + ' / ' + u.hpMax, 142, y, { color: u.down ? HY.faint : u.hp / u.hpMax < 0.3 ? '#ff8a6e' : HY.cream, edge: 'line', align: 'right' });
     uiBar(12, y + 4, 134, 3, u.hp / u.hpMax, HY.hp, v.hpLag / u.hpMax);
+    // (v0.52.0, plan 15) the Kindle gauge: a thin line under their health in their colour, pulsing once full or kindled
+    if (F.kindle && !u.down && KINDLE[u.kind]) {
+      const T = KINDLE[u.kind].tones, k = clamp((u.kin || 0) / KINDLE_MAX, 0, 1), hot = u.kindled || k >= 1;
+      uiBox(12, y + 7, 131, 2, '#2a2030'); if (k > 0) { const w = Math.round(131 * k); uiBox(12, y + 7, w, 2, T[2]); uiBox(12, y + 7, w, 1, hot && Math.floor(t * 6) % 2 ? T[0] : T[1]); }
+      Tips.add(12, y + 6 + up, 134, 3, u.kindled ? 'Kindled: ' + u.kindled + ' turns left' : 'Kindle ' + Math.floor(k * 100) + '%', 'Fills as they get hurt, guard perfectly, or see an ally fall. Full: their moves get stronger for three turns.');
+    }
     // their own Focus, under their health (what the highlighted choice would spend blinks, on their row)
     for (let k = 0; k < FOCUS_MAX; k++) {
       const have = k < u.focus, spend = mine && have && k >= u.focus - cost;
@@ -473,6 +845,16 @@ function bleedMark(cx, y, n) {
 // (v0.30.1) Status icons. The user: "having a lot of text on enemies wouldn't be good so for buffs and debuffs, lets
 // use icons, there can be an analyze button that lets you view enemies specifically ... but hovering over icons is
 // enough too". Each is a 7x7 picture lit from the upper left, outlined dark, centred on (cx, y) like the diamonds.
+// (v0.48.0) a small bottle for the Item list: a dark outline, a cork, the glass in its colours with a glint (grey when
+// it can't be used now). x, y: its top left; 7 wide, 11 tall.
+function bottleIcon(x, y, T, dim) {
+  const c = dim ? ['#8a8496', '#5a5468', '#3a3448'] : T, o = '#140e1c';
+  uiBox(x + 2, y, 3, 3, o); uiBox(x + 3, y + 1, 1, 1, dim ? '#7a6a5a' : '#c89a6a');          // the cork
+  uiBox(x + 2, y + 3, 3, 2, o); uiBox(x + 3, y + 3, 1, 2, c[1]);          // the neck
+  uiBox(x, y + 5, 7, 6, o); uiBox(x + 1, y + 5, 5, 5, c[2]); uiBox(x + 1, y + 5, 5, 2, c[1]);          // the body, lighter at the top
+  uiBox(x + 2, y + 6, 1, 2, c[0]);          // the glint
+}
+const LORE_EDGE = ['#e8ffd0', '#9ad85a', '#3a7a2a'];          // (v0.45.0) the archer's Lore menu edge
 const STATUS_ART = {
   eva:     { pal: { a: '#ffffff', b: '#c8c0f0', c: '#7a70b0' }, rows: ['....aab', '...abbc', '..abbbc', '.abbbc.', '.abbc..', '.bcc...', 'c......'] },
   pinned:  { pal: { a: '#8a8498', b: '#5a5468', c: '#3a3448', x: '#c890ff' }, rows: ['x....ax', '.x..ab.', '..xab..', '..xx...', '.ab.x..', '.b...x.', 'x.....x'] },
@@ -502,6 +884,15 @@ const STATUS_ART = {
   regen:   { pal: { a: '#e0ffd0', b: '#6ad86a', c: '#2a8a3a' }, rows: ['..aab..', '..abc..', 'aaabbbc', 'abbbbbc', 'bccbccc', '..bcc..', '..bcc..'] },
   protect: { pal: { r: '#ffe08c', s: '#c87a24', a: '#c8e0ff', b: '#4a78c8' }, rows: ['rrrrrrs', 'rabbbbs', 'rbbbbbs', 'rbbbbbs', '.rbbbs.', '..rbs..', '...s...'] },
   shell:   { pal: { r: '#e8e0ff', s: '#7a70b0', a: '#ffffff', b: '#a060e0', c: '#5a2a9a' }, rows: ['rrrrrrs', 'rbbabbs', 'rbabcbs', 'rbbcbbs', '.rbbbs.', '..rbs..', '...s...'] },
+  // (v0.53.0, plan 16) the new monsters' tricks: a bank of mist, a wing out of reach, a burning shell
+  inMist:  { pal: { a: '#ffffff', b: '#c8d4e0', c: '#7a8aa0' }, rows: ['.......', '..aab..', '.abbbc.', 'aabbbbc', '.bbccc.', 'abbbbcc', '.cccc..'] },
+  aloft:   { pal: { a: '#ffffff', b: '#c8c0f0', c: '#7a70b0', d: '#ffc062' }, rows: ['...d...', '..ddd..', 'a..d..b', 'aa...bb', '.aabbc.', '..bcc..', '.......'] },
+  // (plan 16, Frozen Bearer) ice on a blade (Frost), and a dark sword with a cold ember in it
+  frost:   { pal: { a: '#ffffff', b: '#a8dcff', c: '#3a78b8', d: '#8a8498' }, rows: ['a.....b', '.a...b.', '..dab..', '..adb..', '.b.ad..', 'b...dd.', '.....dd'] },
+  darkBlade:{ pal: { a: '#8a8aa0', b: '#2a2a3a', c: '#0a0a12', e: '#8fd8ff' }, rows: ['.....ab', '....abc', '...aec.', '..abc..', 'aabc...', '.ac....', 'a.a....'] },
+  hotShell:{ pal: { a: '#fff0b0', b: '#ff8a2e', c: '#a8301a', d: '#3a2a20' }, rows: ['..a.b..', '.abab..', '..dddd.', '.dbcbdd', 'ddcbcdd', 'dddddd.', '.d...d.'] },
+  // (v0.44.0) studied by the archer: an eye with her green in it
+  studied: { pal: { a: '#ffffff', b: '#d8f8c0', c: '#4a8a2a', e: '#1a3a10' }, rows: ['.......', '..aab..', '.abeec.', 'abeaebc', '.beecc.', '..bcc..', '.......'] },
   revive:  { pal: { a: '#ffe0e8', b: '#ff6a8a', c: '#a82a4a' }, rows: ['.ab.ab.', 'abbabbc', 'abbbbbc', 'abbbbbc', '.bbbbc.', '..bbc..', '...c...'] },
 };
 function statusIcon(id, cx, y) {
@@ -518,6 +909,13 @@ function unitStatuses(F, u) {
   const L = [], add = (id, n, per) => { const G = GLOSS[id]; L.push({ id, icon: G.icon, n: n || 0, name: G.name, desc: G.short, unit: G.unit, per }); };
   if (u.side === 'enemy') {
     const base = u.st.eva || 0;
+    if (u.studied) add('studied');          // (v0.44.0) the archer studied it
+    // (v0.53.0, plan 16) the new monsters' tricks
+    const K = KITS[u.kind] || {};
+    if (fightStanceEva(u) > 0) add('inMist');
+    if (K.aloft && !u.broken && !(u.grounded > 0)) add('aloft');          // (plan 16, Thing on the Roof: not while it is down on the floor)
+    if (K.hotShell && !u.shellCool) add('hotShell');
+    if (u.dark) add('darkBlade');          // (plan 16, Frozen Bearer)
     if (u.exposed > 0) add('exposed', u.exposed);
     else if (base > 0 && fightEva(F, u) > 0) add('eva');
     else if (base > 0 && !u.broken) add('pinned');
@@ -537,7 +935,7 @@ function unitStatuses(F, u) {
 }
 // How many are left, in words: "3 turns left"
 const leftOf = S => [S.n && S.unit ? `${S.n} ${S.unit}${S.n > 1 ? 's' : ''} left` : '', S.per ? `${S.per} a turn` : ''].filter(Boolean).join(' · ');
-const FX_ORDER = ['doom', 'poison', 'burn', 'sleep', 'frozen', 'stun', 'confused', 'blind', 'silence', 'weak', 'vuln', 'regen', 'protect', 'shell', 'revive'];
+const FX_ORDER = ['doom', 'poison', 'burn', 'sleep', 'frozen', 'stun', 'confused', 'blind', 'silence', 'weak', 'frost', 'vuln', 'regen', 'protect', 'shell', 'revive'];
 // A row of status icons from (x, y), each with its turns; each one notes itself for hovering. Returns where it ended.
 // (v0.31.0) maxW: the room it has. What doesn't fit becomes "+N", whose hover note names the rest (Analyze shows all).
 // A row that would run off the right of the screen starts further left.
@@ -726,25 +1124,57 @@ const Menu = {
   X: 8, W: 132,
   // (v0.32.0) each character's last command and skill (FF and DQ remember them per character): mem[unit id]
   mem: {}, memFor: null,
-  reset() { this.mode = null; this.row = 0; this.skillRow = 0; this.pick = null; this.mem = {}; this.memFor = null; },
+  reset() { this.mode = null; this.row = 0; this.skillRow = 0; this.pick = null; this.mem = this.mem || {}; this.memFor = null; },          // (v0.56.0: mem kept from fight to fight)
   hero() { return App.F.turn; },
   skills() { return KITS[this.hero().kind].skills || []; },
+  lore() { return KITS[this.hero().kind].lore || []; },          // (v0.44.0) the archer's lore, its own row
+  loreRow: 0,
   rows() {
+    // (v0.45.0, the user: "make sure the archer has a special menu for learned moves") every lore there is: what she
+    // carries can be used, the rest show as locked so she can see what's left to learn
+    if (this.mode === 'lore') {
+      const have = this.lore();
+      return Object.keys(LORE).map(k => have.includes(LORE[k].move) ? { id: LORE[k].move, label: MOVES[LORE[k].move].name, move: MOVES[LORE[k].move], from: k } : { id: 'locked', label: '? ? ?', locked: true, from: k })
+        .concat([{ id: 'back', label: 'Back' }]);
+    }
+    // (v0.48.0) the pouch: every kind of bottle, how many are left, then Back
+    if (this.mode === 'items') { const P = fightPouch(App.F) || {}; return POUCH_ORDER.map(id => ({ id: 'item', item: id, label: POUCH[id].name, note: 'x' + (P[id] || 0), n: P[id] || 0 })).concat([{ id: 'back', label: 'Back' }]); }
     if (this.mode === 'skills') return this.skills().map(id => ({ id, label: MOVES[id].name, move: MOVES[id] })).concat([{ id: 'back', label: 'Back' }]);
+    // (v0.38.0) the swap: first who comes in from the bench, then who leaves the stage
+    const F = App.F, hpOf = u => (u.down ? 'DOWN' : u.hp + ' / ' + u.hpMax);
+    if (this.mode === 'swap') return (F.bench || []).map(u => ({ id: 'in', u, label: u.name, note: hpOf(u) })).concat([{ id: 'back', label: 'Back' }]);
+    if (this.mode === 'swapOut') return F.units.filter(u => u.side === 'hero' && u.kind !== 'hero').map(u => ({ id: 'out', u, label: u.name + (u === F.turn ? ' (now)' : ''), note: hpOf(u) })).concat([{ id: 'back', label: 'Back' }]);
     const K = KITS[this.hero().kind];
     return [{ id: 'attack', label: 'Attack', move: MOVES[kitBasic(this.hero())] }, { id: 'skills', label: 'Skills' }]
+      .concat(K.lore ? [{ id: 'lore', label: 'Lore', note: K.lore.length + ' / ' + Object.keys(LORE).length, lore: true }] : [])          // (v0.45.0: always hers, so it can be found)
+      // (v0.48.0, the user: "each char should have attack, skills, item, swap commands") Item and Swap for everyone,
+      // always there (Swap greyed while no one is on the bench)
+      .concat([{ id: 'items', label: 'Item', note: 'x' + this.pouchLeft() }, { id: 'swap', label: 'Swap' }])
       .concat(K.ult ? [{ id: 'ult', label: MOVES[K.ult].name, move: MOVES[K.ult], ult: true }] : [])
       .concat([{ id: 'brace', label: 'Brace', move: MOVES.brace }, { id: 'analyze', label: 'Analyze' }])          // (v0.30.1: look an enemy over; it costs no turn)
       .concat(autoOpen() ? [{ id: 'auto', label: 'Auto' }] : []);          // (v0.33.0: once the whole roster has joined)
   },
-  cur() { const r = this.rows(); return r[this.mode === 'skills' ? this.skillRow : this.row]; },
+  subRow: 0, swapIn: null, itemRow: 0,
+  pouchLeft() { const P = fightPouch(App.F) || {}; return POUCH_ORDER.reduce((n, id) => n + (P[id] || 0), 0); },
+  // (v0.48.0) can this bottle be used now: one left, and someone it can go to
+  itemOk(id) { const P = fightPouch(App.F) || {}; return (P[id] || 0) > 0 && App.F.units.some(u => u.side === 'hero' && pouchFits(id, u)); },
+  // what a bottle would do to u, for the aiming slab
+  itemSays(id, u) {
+    const I = POUCH[id];
+    if (I.raise) return 'back up with ' + Math.max(1, Math.round(u.hpMax * I.raise)) + ' HP';
+    if (I.heal) { const n = Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * I.heal)); return n ? 'heals ' + n : 'already whole'; }
+    if (I.focus) { const n = Math.min(FOCUS_MAX - u.focus, I.focus); return n ? '+' + n + ' Focus' : 'Focus already full'; }
+    return Object.keys(u.fx || {}).some(id => FX[id] && FX[id].bad) || u.slow || u.bleed ? 'clears bad statuses' : 'nothing to clear';
+  },
+  sel() { return this.mode === 'items' ? this.itemRow : this.mode === 'lore' ? this.loreRow : this.mode === 'skills' ? this.skillRow : this.mode === 'swap' || this.mode === 'swapOut' ? this.subRow : this.row; },
+  cur() { const r = this.rows(); return r[this.sel()]; },
   // what the highlighted choice would cost, for the Focus pips and the turn strip
   previewMove() { if (!this.mode || this.mode === 'analyze') return null; if (this.mode === 'target') return this.pick.move; const c = this.cur(); return c && c.move; },
   previewCost() { const m = this.previewMove(), u = App.F.turn; return m && m.cost && u ? Math.min(App.F.costOf(m), u.focus) : 0; },
   previewDelay() { const m = this.previewMove(); return m ? App.F.delayOf(m) : undefined; },
   previewFree() { const m = this.previewMove(); return !!m && (m.blows || []).some(b => b.haste); },
   // what can be aimed at: the enemies, or the party for a move that aims at allies (a mend)
-  foes() { return App.F.living(this.pick && this.pick.move && this.pick.move.ally && this.mode === 'target' ? 'hero' : 'enemy').slice().sort((a, b) => a.x - b.x || a.y - b.y); },
+  foes() { if (this.pick && this.pick.item && this.mode === 'target') return App.F.units.filter(u => u.side === 'hero' && pouchFits(this.pick.item, u)).sort((a, b) => a.x - b.x || a.y - b.y); return App.F.living(this.pick && this.pick.move && this.pick.move.ally && this.mode === 'target' ? 'hero' : 'enemy').slice().sort((a, b) => a.x - b.x || a.y - b.y); },
   // how far the menu stands above the party's panel
   lift() { return 16 * Math.max(0, App.F.units.filter(q => q.side === 'hero').length - 1); },
   // the move highlighted (or being aimed) is a spell, so Shift is held to cast it blind
@@ -753,7 +1183,7 @@ const Menu = {
   // is u marked as aimed at? (a move on the whole party or on every enemy marks them all)
   aims(u) {
     if (this.mode === 'analyze') return !u.down && this.targetId() === u.id;
-    if (this.mode !== 'target' || !this.pick || u.down) return false;
+    if (this.mode !== 'target' || !this.pick || (u.down && !(this.pick.item && POUCH[this.pick.item].raise))) return false;
     const m = this.pick.move;
     return m.party ? u.side === 'hero' : m.all ? u.side === 'enemy' : this.targetId() === u.id;
   },
@@ -764,21 +1194,28 @@ const Menu = {
     // (v0.33.0) Auto-battle: the AI makes each hero's choice after a beat (js/auto.js); the player still presses
     if (App.auto && F.phase === 'menu' && !F.over && F.turn && F.turn.side === 'hero') {
       if (this.mode) this.mode = null;
-      if (App.autoAt == null || App.autoFor !== F.turn.id) { App.autoAt = F.t + 0.45; App.autoFor = F.turn.id; }
+      if (App.autoAt == null || App.autoFor !== F.turn.id) { App.autoAt = F.t + 0.45; App.autoFor = F.turn.id; if (F.turn.kindled === KINDLE_TURNS && F.turn.kinT != null) App.autoAt = Math.max(App.autoAt, F.turn.kinT + 1.5); }          // (v0.52.1: Kindle's moment and its word first)
       if (F.t >= App.autoAt) { App.autoAt = null; App.autoFor = null; if (autoChoose(F)) Sfx.play('ui'); }
       return;
     }
     if (F.phase === 'menu' && !F.over) {
+      if (!this.mode && F.turn.kindled === KINDLE_TURNS && F.turn.kinT != null && F.t < F.turn.kinT + 1.15) return;          // (v0.52.0) Kindle's moment first
       if (!this.mode) {
         this.mode = 'main'; Sfx.play('ui');
-        const M = this.mem[F.turn.id] || { row: 0, skillRow: 0 }; this.memFor = F.turn.id;
-        this.row = Math.min(M.row, this.rows().length - 1); this.skillRow = Math.min(M.skillRow, this.skills().length);
+        // (v0.56.0) by who they are (kept from fight to fight), with their item and lore rows too
+        const M = this.mem[F.turn.kind] || { row: 0, skillRow: 0 }; this.memFor = F.turn.id;
+        this.row = Math.min(M.row, this.rows().length - 1); this.skillRow = Math.min(M.skillRow, this.skills().length); this.itemRow = M.itemRow || 0; this.loreRow = M.loreRow || 0;
       }
-      if (this.memFor === F.turn.id) this.mem[F.turn.id] = { row: this.row, skillRow: this.skillRow };
+      if (this.memFor === F.turn.id) this.mem[F.turn.kind] = { row: this.row, skillRow: this.skillRow, itemRow: this.itemRow, loreRow: this.loreRow };
     }
     else if (this.mode) this.mode = null;
   },
   can(c) {
+    if (c.locked) return false;          // (v0.45.0) lore not learned yet
+    if (c.id === 'item') return this.itemOk(c.item);          // (v0.48.0)
+    if (c.id === 'items') return POUCH_ORDER.some(id => this.itemOk(id));
+    if (c.id === 'swap') return !!(App.F.bench && App.F.bench.length);
+    if (c.id === 'in') return !c.u.down;          // (v0.38.0) the fallen can't come in
     const u = App.F.turn, m = c.move; if (!m) return true;
     if (u && u.bare && m.markBuild) return false;                            // (v0.27.0) unmasked: no Marks
     if (u && c.cmd !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return false;          // (v0.31.0) Silence
@@ -788,6 +1225,11 @@ const Menu = {
   // (v0.32.0) Why a choice can't be used now, in plain words (null if it can)
   whyNot(c) {
     const u = App.F.turn, m = c && c.move;
+    if (c && !this.can(c)) {          // (v0.48.0) the rows that aren't moves
+      if (c.id === 'swap') return 'Swap: no one is on the bench';
+      if (c.id === 'items') return this.pouchLeft() ? 'Item: none of them would help anyone right now' : 'Item: the pouch is empty. Fights drop more';
+      if (c.id === 'item') return c.n ? (POUCH[c.item].raise ? 'No one has fallen' : 'No one it can help right now') : 'None left. Fights drop more';
+    }
     if (!m || !u || this.can(c)) return null;
     if (u.bare && m.markBuild) return 'Unmasked: no new Marks right now';
     if (c.id !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return 'Silenced: no spells or songs right now';
@@ -807,6 +1249,25 @@ const Menu = {
     }
     const c = this.cur();
     if (c.id === 'skills') { this.mode = 'skills'; Sfx.play('ui'); return; }
+    // (v0.48.0) the pouch, and a bottle from it: on to choosing who it's for (Rising Ash: the fallen)
+    if (c.id === 'items') { if (!this.can(c)) { Sfx.play('deny'); this.denyT = UIA.now(); return; } this.mode = 'items'; this.itemRow = Math.min(this.itemRow || 0, Math.max(0, this.rows().length - 1)); Sfx.play('ui'); return; }
+    if (c.id === 'item') {
+      if (!this.can(c)) { Sfx.play('deny'); this.denyT = UIA.now(); return; }
+      this.pick = { from: 'items', item: c.item, move: Object.assign({}, MOVES.useItem, { name: POUCH[c.item].name, pouch: c.item }), choice: { cmd: 'item', item: c.item } };
+      this.mode = 'target'; Sfx.play('ui');
+      const f = this.foes(); this.tIndex = f.length ? f.reduce((b, u, j) => (u.hp / u.hpMax < f[b].hp / f[b].hpMax ? j : b), 0) : 0;
+      return;
+    }
+    if (c.id === 'lore') { this.mode = 'lore'; this.loreRow = Math.min(this.loreRow || 0, Math.max(0, this.rows().length - 1)); Sfx.play('ui'); return; }
+    // (v0.38.0) the swap
+    if (c.id === 'swap') { if (!this.can(c)) { Sfx.play('deny'); this.denyT = UIA.now(); return; } this.mode = 'swap'; this.subRow = 0; Sfx.play('ui'); return; }
+    if (c.id === 'in') {
+      if (!this.can(c)) { Sfx.play('deny'); this.denyT = UIA.now(); return; }
+      this.swapIn = c.u; const outs = F.units.filter(u => u.side === 'hero' && u.kind !== 'hero');
+      if (outs.length === 1) { this.doSwap(outs[0]); return; }
+      this.mode = 'swapOut'; this.subRow = Math.max(0, outs.indexOf(F.turn)); Sfx.play('ui'); return;
+    }
+    if (c.id === 'out') { this.doSwap(c.u); return; }
     if (c.id === 'back') { this.back(); return; }
     if (c.id === 'brace') { if (F.choose({ cmd: 'brace' })) { Sfx.play('ui'); this.mode = null; } return; }
     if (c.id === 'auto') { App.auto = true; App.autoAt = null; Sfx.play('ui'); this.mode = null; return; }          // (v0.33.0)
@@ -817,15 +1278,23 @@ const Menu = {
     }
     if (!this.can(c)) { Sfx.play('deny'); this.denyT = UIA.now(); return; }
     // on to choosing a target: the last one aimed at if it still stands
-    this.pick = { from: this.mode, move: c.move, choice: c.id === 'attack' ? { cmd: 'attack' } : c.id === 'ult' ? { cmd: 'ult' } : { cmd: 'skill', move: c.id } };
+    this.pick = { from: this.mode, move: c.move, choice: c.id === 'attack' ? { cmd: 'attack' } : c.id === 'ult' ? { cmd: 'ult' } : { cmd: this.mode === 'lore' ? 'lore' : 'skill', move: c.id } };
     this.mode = 'target'; Sfx.play('ui');
     // (a mend starts on whoever is lowest)
     const f = this.foes(), i = c.move.ally ? f.reduce((b, u, j) => (u.hp / u.hpMax < f[b].hp / f[b].hpMax ? j : b), 0) : f.findIndex(u => u.id === this.lastTarget);
     this.tIndex = i >= 0 ? i : 0;
   },
+  doSwap(out) {
+    const F = App.F, acting = F.turn === out;
+    if (!F.swap(out, this.swapIn)) { Sfx.play('deny'); this.denyT = UIA.now(); return; }
+    Sfx.play('ui'); this.swapIn = null;
+    if (acting) this.mode = null; else { this.mode = 'main'; }
+  },
   back() {
+    if (this.mode === 'swapOut') { this.mode = 'swap'; Sfx.play('uiBack'); return true; }
+    if (this.mode === 'swap') { this.mode = 'main'; Sfx.play('uiBack'); return true; }
     if (this.mode === 'target' || this.mode === 'analyze') this.mode = this.pick.from;
-    else if (this.mode === 'skills') this.mode = 'main';
+    else if (this.mode === 'skills' || this.mode === 'lore' || this.mode === 'items') this.mode = 'main';
     else return false;
     Sfx.play('uiBack');
     return true;
@@ -833,6 +1302,9 @@ const Menu = {
   move(d) {
     if (this.mode === 'target' || this.mode === 'analyze') { const n = this.foes().length; this.tIndex = (this.tIndex + d + n) % n; }
     else if (this.mode === 'skills') this.skillRow = (this.skillRow + d + this.rows().length) % this.rows().length;
+    else if (this.mode === 'lore') this.loreRow = (this.loreRow + d + this.rows().length) % this.rows().length;
+    else if (this.mode === 'items') this.itemRow = (this.itemRow + d + this.rows().length) % this.rows().length;
+    else if (this.mode === 'swap' || this.mode === 'swapOut') this.subRow = (this.subRow + d + this.rows().length) % this.rows().length;
     else this.row = (this.row + d + this.rows().length) % this.rows().length;
     Sfx.play('uiMove');
   },
@@ -846,27 +1318,49 @@ const Menu = {
     else return false;
     return true;
   },
-  box() { const n = this.rows().length, W = this.mode === 'skills' || this.rows().some(r => r.ult) ? 212 : this.W; return { x: this.X, y: AH - 62 - (n * 14 + 14) - this.lift(), w: W, h: n * 14 + 12, n }; },
+  box() { const n = this.rows().length, W = this.mode === 'lore' ? 290 : this.mode === 'items' ? 172 : this.mode === 'skills' || this.rows().some(r => r.ult) ? 212 : this.mode === 'swap' || this.mode === 'swapOut' ? 172 : this.W; return { x: this.X, y: AH - 62 - (n * 14 + 14) - this.lift(), w: W, h: n * 14 + 12, n }; },
+  // (v0.56.0) the mouse, the user: "can we make it so that you can use your cursor too? like to click the menu buttons"
+  // The enemy (or ally, for a mend) nearest the cursor, where the camera shows it; -1 if none is close.
+  foeAt(x, y) {
+    let best = -1, bd = 1e9;
+    this.foes().forEach((u, i) => { const s = View.toUI(u.x, u.y - 24), d = Math.hypot(x - s.x, (y - s.y) * 0.8); if (d < bd) { bd = d; best = i; } });
+    return bd < 56 ? best : -1;
+  },
+  rowAt(x, y) { const b = this.box(), i = Math.floor((y - b.y - 6) / 14); return x >= b.x && x <= b.x + b.w && i >= 0 && i < b.n ? i : -1; },
+  setRow(i) { if (this.mode === 'skills') this.skillRow = i; else if (this.mode === 'lore') this.loreRow = i; else if (this.mode === 'items') this.itemRow = i; else if (this.mode === 'swap' || this.mode === 'swapOut') this.subRow = i; else this.row = i; },
+  curRow() { return this.mode === 'skills' ? this.skillRow : this.mode === 'lore' ? this.loreRow : this.mode === 'items' ? this.itemRow : this.mode === 'swap' || this.mode === 'swapOut' ? this.subRow : this.row; },
+  // the cursor moving: it lights the row (or aims at the enemy) under it, as the arrows would
+  hover(x, y) {
+    if (this.mode === 'target' || this.mode === 'analyze') { const i = this.foeAt(x, y); if (i >= 0 && i !== this.tIndex) { this.tIndex = i; Sfx.play('uiMove'); } return; }
+    const i = this.rowAt(x, y);
+    if (i >= 0 && i !== this.curRow()) { this.setRow(i); Sfx.play('uiMove'); }
+  },
+  // left click: a row picks it; an enemy is aimed at and gone for in one click (Analyze: a click closes it);
+  // right click: back, as Esc
   click(x, y, button) {
     if (button === 2) { this.back(); return; }
-    if (this.mode === 'target' || this.mode === 'analyze') {
-      // click an enemy to aim at it, click it again (or anywhere) to confirm (Analyze: to close)
-      const f = this.foes();
-      let best = -1, bd = 1e9;
-      f.forEach((u, i) => { const s = View.toUI(u.x, u.y - 24), d = Math.hypot(x - s.x, (y - s.y) * 0.8); if (d < bd) { bd = d; best = i; } });          // (where the camera shows it)
-      if (best >= 0 && bd < 56 && best !== this.tIndex) { this.tIndex = best; Sfx.play('uiMove'); return; }
-      this.confirm(); return;
-    }
-    const b = this.box(), i = Math.floor((y - b.y - 6) / 14);
-    if (x >= b.x && x <= b.x + b.w && i >= 0 && i < b.n) { if (this.mode === 'skills') this.skillRow = i; else this.row = i; this.confirm(); }
+    if (this.mode === 'analyze') { this.confirm(); return; }
+    if (this.mode === 'target') { const i = this.foeAt(x, y); if (i >= 0) { this.tIndex = i; this.confirm(); } return; }
+    const i = this.rowAt(x, y);
+    if (i >= 0) { this.setRow(i); this.confirm(); }
   },
   prompt() {
-    if (this.mode === 'analyze') return 'Arrows: look at another enemy  ·  Space or Shift: back';
-    if (this.mode === 'target') return this.casting() ? (App.shift ? 'Shift held: Space casts it BLIND (no runes shown, +25%)' : 'Space: cast  ·  hold Shift with Space: cast blind  ·  Backspace: back')
-      : 'Arrows: choose a target  ·  Space: go  ·  Shift: back';
-    const c = this.cur(), why = this.whyNot(c);
-    if (why) return why;          // (v0.32.0: what stops it, in place of what it does)
-    if (this.mode === 'skills') return c.move ? c.move.hint : 'Back to the commands';
+    if (this.mode === 'analyze') return 'Arrows or mouse: look at another enemy  ·  Esc: back';
+    if (this.mode === 'target') return this.casting() ? (App.shift ? 'Shift held: Space casts it BLIND (no runes shown, +25%)' : 'Space or click: cast  ·  hold Shift with Space: cast blind  ·  Esc: back')
+      : 'Arrows or mouse: choose a target  ·  Space or click: go  ·  Esc: back';
+    const c = this.cur();
+    // (v0.45.0) the Lore menu: where each move came from, or how to learn the ones still locked
+    if (this.mode === 'lore' && c.locked) { const met = Bank.seen[c.from] && Bank.seen[c.from].met; return met ? 'Not learned yet. Study a ' + LORE[c.from].name + ', then watch what it does' : 'Not learned yet. From a monster not met yet'; }
+    const why = this.whyNot(c);
+    if (why) return why;
+    if (this.mode === 'lore' && c.move) return 'From the ' + LORE[c.from].name + '. ' + c.move.hint;          // (v0.32.0: what stops it, in place of what it does)
+    if (this.mode === 'items') return c.id === 'back' ? 'Back to the commands' : POUCH[c.item].name + ': ' + POUCH[c.item].hint + ' No press. Quick';
+    if (c.id === 'items') return 'Item: use something from the pouch on one of the party. No press';
+    if (this.mode === 'swap') return c.id === 'back' ? 'Back to the commands' : c.u.down ? 'Down: they can\'t fight right now' : 'Swap: ' + c.u.name + ' comes in from the bench';
+    if (this.mode === 'swapOut') return c.id === 'back' ? 'Back' : c.u === App.F.turn ? 'Swap them out. ' + this.swapIn.name + ' takes this turn' : 'Swap them out. It costs no turn';
+    if (c.id === 'swap') return 'Swap: bring someone in from the bench. Swapping the one whose turn it is hands them the turn';
+    if (this.mode === 'skills' || this.mode === 'lore') return c.move ? c.move.hint : 'Back to the commands';
+    if (c.id === 'lore') return 'Lore: moves she learned by watching monsters. Study one, then watch what it does';
     if (c.id === 'attack' && c.move.hint) return 'Attack: ' + c.move.hint;
     if (c.id === 'ult') return this.can(c) ? 'Ultimate: ' + c.move.hint : `Ultimate: needs ${c.move.cost} Focus. Clean presses and clean guards earn it`;
     if (c.id === 'analyze') return 'Analyze: look an enemy over (its stats, buffs and debuffs). It costs no turn';
@@ -877,6 +1371,7 @@ const Menu = {
   // What the chosen move would do to the aimed enemy with every press clean and no crits: the least and
   // the most (v0.8.3: every blow has a small spread), from the engine's own sum, so Plate is counted.
   predict(m, u) {
+    if (m.pouch) return [0, 0];          // (v0.48.0) a bottle: said in words (itemSays)
     const F = App.F, M = F.mods, me = this.hero(), blind = App.shift && m.kind === 'cast' ? BLIND : 1, mul = (m.cost ? M.skillMul : 1) * DMG_MULT.clean * (u.broken ? M.breakMult : 1) * blind;
     // (a mend: what it restores; a spell's beats land nothing)
     // (a ward: how much each shell takes; Quicken gives no number)
@@ -928,10 +1423,19 @@ const Menu = {
       if (u) this.drawTarget(u, m, t);
       return;
     }
-    const b = this.box(), rows = this.rows(), sel = this.mode === 'skills' ? this.skillRow : this.row;
+    const b = this.box(), rows = this.rows(), sel = this.sel();
     const ps = UIA.since('menu.sel', this.mode + ':' + sel, w), deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
     const px = -Math.round((1 - uiEase(open, 0.12)) * (b.w * 0.4));
-    uiPanel(b.x + px, b.y, b.w, b.h);
+    const loreM = this.mode === 'lore';
+    uiPanel(b.x + px, b.y, b.w, b.h, null, loreM ? { edge: LORE_EDGE } : {});
+    // (v0.45.0) her Lore menu: a green edge, and a tab beside it with the eye of her Study and what she has learned
+    if (loreM && open > 0.1) {
+      const tx = b.x + px + b.w + 6, n = this.lore().length, N = Object.keys(LORE).length;
+      uiSlab(tx, b.y, 86, 34, { edge: LORE_EDGE, cut: 'right', lean: 8 });
+      statusIcon('studied', tx + 10, b.y + 11);
+      uiText('LORE', tx + 18, b.y + 14, { font: 'M', n: 1, color: '#b8f08a', track: 1 });
+      uiText(n + ' of ' + N + ' learned', tx + 12, b.y + 27, { color: HY.dim });
+    }
     if (rows[sel] && rows[sel].move && open > 0.1) this.drawCard(rows[sel].move, b.x + px, b.y, b.w);
     rows.forEach((r, i) => {
       const q = open - 0.033 * (i + 1), k = uiEase(q, 0.1);
@@ -942,7 +1446,10 @@ const Menu = {
       // the ultimate, once it can be used, shimmers gold
       const lit = r.ult && ok, shine = lit && Math.floor(t * 6) % 6 === 0;
       if (r.move) uiSpeed(b.x + 13 + dx, y + 4, speedClass(r.move.delay).n);
-      uiText(r.label, b.x + (r.move ? 32 : 14) + dx, y + 10, { color: !ok ? HY.faint : lit ? (shine ? '#ffffff' : '#ffd27a') : on ? '#ffffff' : HY.body });
+      if (r.item) bottleIcon(b.x + 15 + dx, y + 1, POUCH[r.item].tones, !ok);          // (v0.48.0) the bottle, in its colours
+      if (r.locked) statusIcon('studied', b.x + 17 + dx, y + 6);          // (v0.45.0) a locked lore: the eye, dark
+      if (r.from && !r.locked) uiText(LORE[r.from].name.toUpperCase(), b.x + 104 + dx, y + 10, { color: on ? '#b8f08a' : '#5a8a3a' });          // the monster she took it from, between its name and its press
+      uiText(r.label, b.x + (r.move || r.locked || r.item ? 32 : 14) + dx, y + 10, { color: !ok ? HY.faint : lit ? (shine ? '#ffffff' : '#ffd27a') : r.lore ? (on ? '#d8ffb8' : '#a8d888') : on ? '#ffffff' : HY.body });
       const rc = r.move ? App.F.costOf(r.move) : 0;
       if (rc) {
         const cx = b.x + b.w - 60 - (rc > 4 ? (rc - 4) * 9 : 0) + dx;
@@ -956,6 +1463,7 @@ const Menu = {
         for (let k = 0; k < n; k++) gaugeDiamond(cx + k * 7, y + 6, k < have ? PFX.healer : null, false);
         if (have < n) uiText(`NEED ${n}`, cx - 6, y + 10, { color: '#e8503a', align: 'right' });
       }
+      if (r.note) uiText(r.note, b.x + b.w - 12 + dx, y + 10, { color: !ok ? '#e8503a' : on ? HY.cream : HY.dim, align: 'right' });          // (v0.38.0) health, on the swap lists
       if (r.move && r.move.markBuild && App.F.turn && App.F.turn.bare) uiText('UNMASKED', b.x + b.w - 12 + dx, y + 10, { color: '#b890ff', align: 'right' });
     });
   },
@@ -1017,7 +1525,7 @@ const Menu = {
       uiBar(X + 62, Y + 36, 50, 2, u.broken ? 1 : u.stag / u.stagMax, HY.hot[2]);
     }
     const fin = (m.blows || [])[(m.blows || []).length - 1] || {};
-    uiText(fin.quicken ? 'Haste: 2 actions if clean' : fin.ward ? `wards ${dmg}-${most} each` : dmg ? (m.ally ? `heals ${dmg}-${most}` : `clean ${dmg}-${most}` + (m.all ? ' each' : '')) : m.ally ? 'already whole' : '', R, Y + 41, { color: HY.gold, align: 'right' });
+    uiText(m.pouch ? this.itemSays(m.pouch, u) : fin.quicken ? 'Haste: 2 actions if clean' : fin.ward ? `wards ${dmg}-${most} each` : dmg ? (m.ally ? `heals ${dmg}-${most}` : `clean ${dmg}-${most}` + (m.all ? ' each' : '')) : m.ally ? 'already whole' : '', R, Y + 41, { color: HY.gold, align: 'right' });
     // a spell's element against it: learned by trying, '?' until then
     if (m.el && u.side === 'enemy') {
       const k = Bank.affOf(u.kind, m.el, F), word = k === 'weak' ? 'WEAK TO ' + m.el.toUpperCase() : k === 'resist' ? 'RESISTS ' + m.el.toUpperCase() : k === 'normal' ? m.el.toUpperCase() + ': NO EFFECT' : m.el.toUpperCase() + ': ?';
@@ -1039,22 +1547,26 @@ const Options = {
   rows: [
     { label: 'Timing windows', get: () => Settings.windows[0].toUpperCase() + Settings.windows.slice(1), step(d) { const L = ['strict', 'normal', 'generous', 'assist']; Settings.windows = L[clamp(L.indexOf(Settings.windows) + d, 0, 3)]; }, hint: () => Settings.windows === 'assist' ? 'Assist: presses count as in time much further from the landing. Perfects stay as tight as Generous.' : 'How close to the landing a press must be.' },
     { label: 'Timing offset', get: () => (Settings.offset > 0 ? '+' : '') + Settings.offset + ' ms', step(d) { Settings.offset = clamp(Settings.offset + d * 5, -150, 150); }, hint: 'Raise it if well-timed presses are judged late.' },
-    { label: 'Practice ring', get: () => (Settings.practice ? 'On' : 'Off'), step() { Settings.practice = !Settings.practice; }, hint: 'A closing ring and the timing of each press.' },
+    { label: 'Battle speed', get: () => ({ slow: 'Slow', calm: 'Calm', normal: 'Normal' })[Settings.pace] || 'Calm', step(d) { const L = ['slow', 'calm', 'normal'], i = L.indexOf(Settings.pace); Settings.pace = L[clamp((i < 0 ? 1 : i) + d, 0, 2)]; }, hint: 'How fast attacks play out. Slower gives you more time to press.' },          // (v0.56.0)
+    { label: 'Text speed', get: () => ({ slow: 'Slow', normal: 'Normal', fast: 'Fast', instant: 'Instant' })[Settings.textSpeed] || 'Normal', step(d) { const L = ['slow', 'normal', 'fast', 'instant'], i = L.indexOf(Settings.textSpeed); Settings.textSpeed = L[clamp((i < 0 ? 1 : i) + d, 0, 3)]; }, hint: 'How fast words appear in scenes and talk. Hold Space to skip ahead.' },          // (v0.56.0)
+    { label: 'Auto text', get: () => (Settings.autoText ? 'On' : 'Off'), step() { Settings.autoText = !Settings.autoText; }, hint: 'Scenes and talk move on by themselves after each line.' },          // (v0.56.0)
+    { label: 'Press timings', get: () => (Settings.practice ? 'On' : 'Off'), step() { Settings.practice = !Settings.practice; }, hint: 'Shows how early or late each press was (P).' },          // (v0.56.0: the ring itself is always shown)
     // (v0.32.0) volume in tenths: Off, 10% ... 100% (M and N still mute and unmute)
     { label: 'Sound', get: () => (Settings.sound && Settings.sfxVol ? Settings.sfxVol * 10 + '%' : 'Off'), step(d) { const v = clamp((Settings.sound ? Settings.sfxVol : 0) + d, 0, 10); Settings.sfxVol = v || Settings.sfxVol; Settings.sound = v > 0; if (v) Settings.sfxVol = v; }, hint: 'Each move has its own wind-up and landing sound.' },
     { label: 'Music', get: () => (Settings.music && Settings.musicVol ? Settings.musicVol * 10 + '%' : 'Off'), step(d) { const v = clamp((Settings.music ? Settings.musicVol : 0) + d, 0, 10); Settings.music = v > 0; if (v) Settings.musicVol = v; }, hint: 'Songs played on recorded instruments (N).' },
     { label: 'Depth blur', get: () => (Settings.blur ? 'On' : 'Off'), step() { Settings.blur = !Settings.blur; }, hint: 'Softens the top and bottom of the stage.' },
     { label: 'Hero look', get: () => (Settings.heroLook === 'old' ? 'Old' : 'Gravecaller'), step() { Settings.heroLook = Settings.heroLook === 'old' ? 'gc' : 'old'; View.reset(App.F); }, hint: 'The hero drawn the Gravecaller way, or the old drawing.' },
     { label: 'Enemy look', get: () => (Settings.enemyLook === 'old' ? 'Old' : 'Gravecaller'), step() { Settings.enemyLook = Settings.enemyLook === 'old' ? 'gc' : 'old'; View.reset(App.F); }, hint: 'The enemies sculpted the Gravecaller way, or the old flat drawings.' },
-    { label: 'Fight', get: () => FIGHTS[App.fight].name, step(d) { const i = FIGHT_ORDER.indexOf(App.fight); App.fight = FIGHT_ORDER[(i + d + FIGHT_ORDER.length) % FIGHT_ORDER.length]; App.overAt = 0; if (App.screen === 'town') App.backTo = 'town'; newFight(); }, hint: 'Which fight to play. It starts again.' },
+    { label: 'Fight', get: () => FIGHTS[App.fight].name, step(d) { const L = FIGHT_ORDER.filter(practiceOK), i = L.indexOf(App.fight); App.fight = L[(i + d + L.length) % L.length];          /* (v0.56.0: only fights with monsters met) */ App.overAt = 0; if (App.screen === 'town') App.backTo = 'town'; newFight(); }, hint: 'Which fight to play. It starts again.' },
+    { label: 'Field', get: () => (App.fieldPick ? FIELDS[App.fieldPick].name : 'Usual'), step(d) { const L = [null].concat(Object.keys(FIELDS)), i = L.indexOf(App.fieldPick || null); App.fieldPick = L[(i + d + L.length) % L.length]; if (!App.runKind && App.F) { App.overAt = 0; if (App.screen === 'town') App.backTo = 'town'; newFight(); } }, hint: 'Where practice fights happen. Usual: the place that fits the fight. It starts again.' },          // (v0.39.0)
     { label: 'Motion', get: () => (Settings.motion === 'reduced' ? 'Reduced' : 'Full'), step() { Settings.motion = Settings.motion === 'reduced' ? 'full' : 'reduced'; }, hint: 'Reduced: menus appear at once, and the camera shakes less.' },
     { label: 'Controls', get: () => '', step() { Controls.open = true; Controls.row = 0; Controls.wait = false; }, hint: 'Choose your own keys.' },
     { label: 'Mute in background', get: () => (Settings.bgMute ? 'On' : 'Off'), step() { Settings.bgMute = !Settings.bgMute; }, hint: 'Silence the game while you are in another tab or window.' },
-    { label: 'Fullscreen', get: () => (document.fullscreenElement ? 'On' : 'Off'), step() { toggleFullscreen(); }, hint: 'Fill the screen (F).' },
+    { label: 'Fullscreen', get: () => (document.fullscreenElement ? 'On' : 'Off'), step() { toggleFullscreen(); }, hint: 'Fill the screen (F). Esc stays in the game; hold Esc to leave.' },
     { label: 'Glossary', get: () => '', step() { Options.open = false; Glossary.show(); }, hint: 'Every effect and battle rule, explained (G).' },
     { label: 'Close', get: () => '', step() { Options.open = false; }, hint: '' },
   ],
-  X: 170, Y: 22, W: 300, H: 314, RH: 16,     // (v0.22.0: taller for the Music row; v0.32.0: 14 rows, a little tighter)
+  X: 170, Y: 12, W: 300, H: 336, RH: 14,     // (v0.22.0: taller for the Music row; v0.32.0: 14 rows, a little tighter; v0.56.0: 16 rows, tighter again)
 
   change(d) {
     this.rows[this.row].step(d);
@@ -1073,6 +1585,7 @@ const Options = {
   },
   rowAt(x, y) { const i = Math.floor((y - (this.Y + 36)) / this.RH); return x >= this.X + 10 && x <= this.X + this.W - 10 && i >= 0 && i < this.rows.length ? i : -1; },
   click(x, y, button) { if (Controls.open) { Controls.click(x, y, button); return; } const i = this.rowAt(x, y); if (i >= 0) { this.row = i; this.change(button === 2 ? -1 : 1); } },
+  hover(x, y) { const i = this.rowAt(x, y); if (i >= 0 && i !== this.row) { this.row = i; Sfx.play('uiMove'); } },          // (v0.56.0)
   draw() {
     if (Controls.open) { Controls.draw(); return; }          // (v0.33.0)
     const { X, Y, W, H } = this;
@@ -1081,13 +1594,42 @@ const Options = {
     uiPanel(X - Math.round((1 - uiEase(open, 0.12)) * 40), Y, W, H, 'OPTIONS');
     this.rows.forEach((r, i) => {
       const y = Y + 36 + i * this.RH, on = i === this.row;
-      if (on) uiRow(X + 10 - Math.round(4 * uiBack(ps, 0.09)), y, W - 24, 15, true, w, { sweep: uiEase(ps, 0.12) });
+      if (on) uiRow(X + 10 - Math.round(4 * uiBack(ps, 0.09)), y, W - 24, this.RH, true, w, { sweep: uiEase(ps, 0.12) });
       uiText(r.label, X + 20, y + 11, { color: on ? '#ffffff' : HY.body });
       const v = r.get();
       if (v) uiText(on ? '< ' + v + ' >' : v, X + W - 20, y + 11, { color: on ? '#ffe08c' : HY.cream, align: 'right' });
     });
     { const hh = this.rows[this.row].hint; uiText(typeof hh === 'function' ? hh() : hh, X + W / 2, Y + H - 22, { color: HY.dim, align: 'center' }); }
     uiText('Arrows to change · Esc to close', X + W / 2, Y + H - 10, { color: HY.faint, align: 'center' });
+  },
+};
+
+// ---------------------------------------------------------------- confirm
+// (v0.56.0) "Are you sure?" before something that throws progress away (restarting or leaving a practice fight). The
+// fight waits while it is up. Arrows or the mouse pick Yes or No (No first); Space takes it; Esc, Shift or a right
+// click is No.
+const Confirm = {
+  open: false, text: '', yes: null, row: 1, X: 220, Y: 140, W: 200, H: 74,
+  ask(text, yes) { this.open = true; this.text = text; this.yes = yes; this.row = 1; Sfx.play('ui'); },
+  close(take) { const y = this.yes; this.open = false; this.yes = null; if (take && y) y(); else Sfx.play('uiBack'); },
+  rowAt(x, y) { const ry = this.Y + 38; if (y < ry || y >= ry + 18) return -1; const mid = this.X + this.W / 2; return x >= this.X + 14 && x < mid ? 0 : x >= mid && x < this.X + this.W - 14 ? 1 : -1; },
+  key(code) {
+    if (code === 'Escape' || DODGE_KEYS.has(code) || code === 'Backspace') this.close(false);
+    else if (code.startsWith('Arrow') || code === 'KeyA' || code === 'KeyD') { this.row = 1 - this.row; Sfx.play('uiMove'); }
+    else if (ACT_KEYS.has(code) || code === 'Enter') this.close(this.row === 0);
+  },
+  hover(x, y) { const i = this.rowAt(x, y); if (i >= 0 && i !== this.row) { this.row = i; Sfx.play('uiMove'); } },
+  click(x, y, button) { if (button === 2) { this.close(false); return; } const i = this.rowAt(x, y); if (i >= 0) this.close(i === 0); },
+  draw() {
+    const { X, Y, W, H } = this, w = UIA.now();
+    uiBox(0, 0, AW, AH, 'rgba(10,5,5,0.55)');
+    uiSlab(X, Y, W, H);
+    uiText(this.text, X + W / 2, Y + 22, { color: '#fff3d6', align: 'center', edge: 'line' });
+    ['Yes', 'No'].forEach((s, i) => {
+      const bx = i === 0 ? X + 14 : X + W / 2, bw = W / 2 - 14, on = i === this.row;
+      uiRow(bx, Y + 38, bw - 4, 18, on, w);
+      uiText(s, bx + bw / 2, Y + 51, { color: on ? '#ffffff' : HY.body, align: 'center' });
+    });
   },
 };
 
@@ -1120,6 +1662,21 @@ function keyName(code) {
 // The key an action is on now (for the letters drawn on runes and key strings)
 const keyOf = a => { const K = Settings.keys || {}, d = KEY_ACTIONS.find(q => q[0] === a); return K[a] || (d ? d[2] : a); };
 const keyLabel = a => keyName(keyOf(a));
+// (v0.56.0) The keys printed in hints follow the player: a key they moved shows where it is now, and after a gamepad
+// button is used, the pad's buttons are shown (until a key or the mouse is used again). shownKey takes a hint's usual
+// label (SPACE, SHIFT, Q, ESC...); keyWords rewrites "Space:" and "Shift:" in a sentence.
+const PAD_NAME = { Space: 'A', ShiftLeft: 'B', KeyQ: 'X', KeyW: 'Y', KeyE: 'LB', KeyR: 'RB', KeyA: 'LT', KeyS: 'RT', KeyD: 'L3', KeyF: 'R3', KeyG: 'VIEW', Escape: 'MENU' };
+const SHOWN_ACTION = { SPACE: 'act', SHIFT: 'dodge', Q: 'q', W: 'w', E: 'e', R: 'r', A: 'a', S: 's', D: 'd', F: 'f', G: 'glossary', O: 'options' };
+function shownKey(k) {
+  if (App.padUsed) {
+    if (k === 'ARROWS' || k === 'UP/DOWN') return 'D-PAD';
+    const code = { SPACE: 'Space', SHIFT: 'ShiftLeft', ESC: 'Escape' }[k] || (/^[A-Z]$/.test(k) ? 'Key' + k : null);
+    return (code && PAD_NAME[code]) || k;
+  }
+  const a = SHOWN_ACTION[k];
+  return a ? keyLabel(a) : k;
+}
+const keyWords = s => (s && (App.padUsed || Object.keys(Settings.keys || {}).length) ? s.replace(/\b(Space|Shift)\b/g, w => { const n = shownKey(w.toUpperCase()); return n === 'SPACE' ? 'Space' : n === 'SHIFT' ? 'Shift' : n; }) : s);
 const Controls = {
   open: false, row: 0, wait: false, X: 150, Y: 22, W: 340, H: 314, RH: 16,
   rows() { return KEY_ACTIONS.concat([['reset', 'Put every key back', ''], ['close', 'Back', '']]); },
@@ -1183,11 +1740,19 @@ function glossIcon(icon, cx, y) {
   else if (icon && STATUS_ART[icon]) statusIcon(icon, cx, y);
 }
 const ECHO_GEM = ['#0a1a2a', '#2a5a8a', '#6ab8f0', '#d0f0ff', '#ffffff'];   // (an Echo's diamond in the glossary: frost blue)
+// (v0.56.0) A fighter's section of the Characters tab shows once they have joined (the mage's once she is met)
+const GLOSS_WHO = { Mage: 'mage', Duelist: 'duelist', Archer: 'archer', Healer: 'healer' };
+let glossCat = null;
+function glossShown(e) {
+  if (!glossCat) { glossCat = new Map(); let c = null; for (const q of GLOSSARY) { if (!q.id) c = q.cat; glossCat.set(q, c); } }
+  const who = GLOSS_WHO[glossCat.get(e)];
+  return !who || rosterOpen(who);
+}
 const Glossary = {
   open: false, sel: 1, X: 92, Y: 18, W: 456, H: 324, TY: 42, LY: 62,
   // (v0.30.4) three tabs (GLOSS_TABS): the list shows the chosen entry's tab only
   tab() { return GLOSSARY[this.sel].tab; },
-  rows() { const t = this.tab(); return GLOSSARY.filter(e => e.tab === t); },
+  rows() { const t = this.tab(); return GLOSSARY.filter(e => e.tab === t && glossShown(e)); },
   first(t) { return GLOSSARY.findIndex(e => e.id && e.tab === t); },
   show(id) { const i = id ? GLOSSARY.findIndex(e => e.id === id) : -1; if (i >= 0) this.sel = i; else if (!GLOSSARY[this.sel] || !GLOSSARY[this.sel].id) this.sel = this.first(GLOSS_TABS[0]); this.open = true; Sfx.play('ui'); },
   close() { this.open = false; Sfx.play('uiBack'); },
@@ -1263,7 +1828,14 @@ function gamePress(key, ts) {
     if (key === 'act' && App.wall > App.overAt + 0.9) {
       // a run's fight: on to its reward, or the end of the run; a practice fight: back to the map
       if (App.runKind === 'lesson') Tutorial.done();
-      else if (App.runKind) Run.afterFight(F, App.runKind);
+      else if (App.runKind) {
+        // (v0.41.0) a run's fight won: the experience, and any levels it brings, shown before going on (js/levels.js)
+        const kind = App.runKind, rs = Run.s, r = rs ? makeRng((rs.seed * 733 + rs.n * 97 + 5) >>> 0) : Math.random;
+        const q = F.over === 'won' && !App.lvGiven ? Levels.award(F, kind, r) : [];
+        App.lvGiven = true;
+        if (q.length) LevelShow.start(q, done => { applyArts(); Run.afterFight(F, kind); lvRunHp(done); });
+        else Run.afterFight(F, kind);
+      }
       else leavePractice();
     }
     return;
@@ -1274,7 +1846,7 @@ function gamePress(key, ts) {
 }
 
 function boot() {
-  Store.load(); Bank.load();
+  Store.load(); Bank.load(); applyArts();          // (v0.41.0: what each has learned, even with nothing saved yet)
   App.canvas = document.getElementById('game'); App.ctx = App.canvas.getContext('2d');
   resize();
   window.addEventListener('resize', resize);
@@ -1282,15 +1854,18 @@ function boot() {
   // Shift held down (a spell chosen with it is cast blind)
   window.addEventListener('keydown', e => { if (e.key === 'Shift') App.shift = true; }, true);
   window.addEventListener('keyup', e => { if (e.key === 'Shift') App.shift = false; }, true);
-  window.addEventListener('blur', () => { App.shift = false; });
+  window.addEventListener('blur', () => { App.shift = false; App.actHeld = false; });
   window.addEventListener('keydown', e0 => {
     // (v0.33.0) the Controls screen hears the raw key; everywhere else a bound key is read as its action's usual one
+    if (!e0.pad) App.padUsed = false;          // (v0.56.0: a real key: the hints show keys again)
     if (Options.open && Controls.open) { e0.preventDefault(); if (!e0.repeat) { Sfx.start(); Controls.key(e0.code); } return; }
     const e = { code: e0.pad ? e0.code : keyFrom(e0.code), repeat: e0.repeat, timeStamp: e0.timeStamp, key: e0.key, preventDefault: () => e0.preventDefault() };
     if (e.code !== e0.code) e0.preventDefault();
+    if (ACT_KEYS.has(e.code) && !e.repeat) { App.actHeld = true; App.actDownAt = App.wall; }          // (v0.56.0: held, it speeds up the waiting parts)
     if (e.repeat) { if (ACT_KEYS.has(e.code) || e.code.startsWith('Arrow')) e.preventDefault(); return; }
     Sfx.start();
     if (ACT_KEYS.has(e.code) || e.code.startsWith('Arrow') || e.code === 'Tab') e.preventDefault();
+    if (Confirm.open) { Confirm.key(e.code); return; }          // (v0.56.0)
     if (Options.open) { Options.key(e.code); return; }
     // (v0.30.3) the glossary: G, anywhere but the title and the cutscenes (not while a keyed move wants its keys)
     if (Glossary.open) { Glossary.key(e.code); return; }
@@ -1304,39 +1879,49 @@ function boot() {
       else if (App.screen === 'title') Title.key(e.code);
       else if (App.screen === 'cutscene') Cutscene.key(e.code);
       else if (App.screen === 'town') Town.key(e.code);
-      else if (e.code === 'Escape') { Options.open = true; Sfx.play('ui'); }
-      else if (RunUI.mode === 'map' && (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3' || e.code === 'Digit4')) { App.fight = FIGHT_ORDER[+e.code.slice(5) - 1]; App.backTo = 'run'; newFight(); }
+      else if (e.code === 'Escape' && !(RunUI.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on)) { Options.open = true; Sfx.play('ui'); }          // (v0.45.0: at the fire, Escape skips the talk)
+      else if (RunUI.mode === 'map' && (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3' || e.code === 'Digit4') && practiceOK(FIGHT_ORDER[+e.code.slice(5) - 1])) { App.fight = FIGHT_ORDER[+e.code.slice(5) - 1]; App.backTo = 'run'; newFight(); }
       else RunUI.key(e.code);
       return;
     }
     if (Tutorial.key(e.code)) return;
+    if (LevelShow.on) { LevelShow.key(e.code); return; }          // (v0.41.0) a level being shown
     Menu.update();
     if (e.code === 'Tab' && App.screen === 'fight' && App.auto) { App.auto = false; App.autoAt = null; Sfx.play('uiBack'); return; }          // (v0.33.0)
     if (Menu.mode && Menu.key(e.code)) return;
     if (e.code === 'Escape' || e.code === 'KeyO') { Options.open = true; Sfx.play('ui'); }
-    else if (!App.runKind && (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3' || e.code === 'Digit4')) { App.fight = FIGHT_ORDER[+e.code.slice(5) - 1]; App.overAt = 0; newFight(); }
+    else if (!App.runKind && (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3' || e.code === 'Digit4') && practiceOK(FIGHT_ORDER[+e.code.slice(5) - 1])) { App.fight = FIGHT_ORDER[+e.code.slice(5) - 1]; App.overAt = 0; newFight(); }
     else if (e.code === 'KeyP') { Settings.practice = !Settings.practice; Store.save(); Sfx.play('ui'); }
     else if (e.code === 'KeyM') { Settings.sound = !Settings.sound; Store.save(); Sfx.play('ui'); }
     else if (e.code === 'KeyN') { Settings.music = !Settings.music; Store.save(); Sfx.play('ui'); }
     else if (QWER_KEYS[e.code] && keyedNow()) gamePress(QWER_KEYS[e.code], e.timeStamp);
-    else if (e.code === 'KeyR' && !App.runKind) { App.overAt = 0; newFight(); }
-    else if (e.code === 'KeyT' && !App.runKind) { Sfx.play('uiBack'); leavePractice(); }
+    // (v0.56.0) asked first, unless the fight is already over
+    else if (e.code === 'KeyR' && !App.runKind) { const go = () => { App.overAt = 0; newFight(); }; if (App.F.over) go(); else Confirm.ask('Start this fight again?', go); }
+    else if (e.code === 'KeyT' && !App.runKind) { const go = () => { Sfx.play('uiBack'); leavePractice(); }; if (App.F.over) go(); else Confirm.ask('Leave this fight for town?', go); }
     else if (ACT_KEYS.has(e.code)) gamePress('act', e.timeStamp);
     else if (DODGE_KEYS.has(e.code)) gamePress('dodge', e.timeStamp);
   });
   // a key or button let go: what a hold skill is judged on
+  window.addEventListener('keyup', e => { if (ACT_KEYS.has(e.pad ? e.code : keyFrom(e.code))) App.actHeld = false; });
   window.addEventListener('keyup', e => { if (ACT_KEYS.has(e.pad ? e.code : keyFrom(e.code)) && !Options.open && !Menu.mode && App.screen === 'fight') gamePress('release', e.timeStamp); });
   const artXY = e => { const dpr = window.devicePixelRatio || 1, r = App.canvas.getBoundingClientRect(); return [((e.clientX - r.left) * dpr - view.ox) / (view.s * APX), ((e.clientY - r.top) * dpr - view.oy) / (view.s * APX)]; };
   App.canvas.addEventListener('mousedown', e => {
-    Sfx.start();
+    Sfx.start(); App.padUsed = false;
     e.preventDefault();
+    if (Confirm.open) { Confirm.click(...artXY(e), e.button); return; }          // (v0.56.0)
+    // (v0.56.0) a key shown on screen is a button: the click presses that key (not mid-fight, where a click is a press)
+    if (e.button === 0 && !Options.open && !Glossary.open && !(App.screen === 'fight' && !Menu.mode && !App.F.over && !LevelShow.on)) {
+      const h = uiKeyAt(...artXY(e));
+      if (h) { padSend('keydown', h.code); padSend('keyup', h.code); return; }
+    }
     if (Options.open) { Options.click(...artXY(e), e.button); return; }
     if (Glossary.open) { if (e.button === 2) Glossary.close(); else Glossary.click(...artXY(e)); return; }
     if (App.screen === 'title') { Title.go(); return; }
     if (App.screen === 'cutscene') { Cutscene.key('Space'); return; }
     if (App.screen === 'town') { Town.click(...artXY(e), e.button); return; }
-    if (App.screen !== 'fight') { RunUI.click(...artXY(e)); return; }
+    if (App.screen !== 'fight') { RunUI.click(...artXY(e), e.button); return; }
     if (e.button === 0 && Tutorial.key('Space')) return;
+    if (LevelShow.on) { LevelShow.click(...artXY(e), e.button); return; }
     Menu.update();
     if (Menu.mode) { Menu.click(...artXY(e), e.button); App.mouseMenu = true; return; }
     if (e.button === 0) gamePress('act', e.timeStamp);
@@ -1344,8 +1929,34 @@ function boot() {
   });
   window.addEventListener('mouseup', e => { if (e.button === 0 && !Options.open && !Menu.mode && !App.mouseMenu && App.screen === 'fight') gamePress('release', e.timeStamp); App.mouseMenu = false; });
   App.canvas.addEventListener('contextmenu', e => e.preventDefault());
-  App.canvas.addEventListener('mousemove', e => { App.mouse = artXY(e); });          // (v0.30.1) for the hover notes
+  App.canvas.addEventListener('mousemove', e => {
+    App.mouse = artXY(e);          // (v0.30.1) for the hover notes
+    // (v0.56.0) the cursor lights what it is over, as the arrows would (only when it moves, so the arrows still lead)
+    if (!(e.movementX || e.movementY)) return;
+    const [x, y] = App.mouse;
+    if (Confirm.open) { Confirm.hover(x, y); return; }
+    if (Options.open) { if (!Controls.open) Options.hover(x, y); return; }
+    if (Glossary.open) return;
+    if (App.screen === 'town') Town.hover(x, y);
+    else if (App.screen === 'run') RunUI.hover(x, y);
+    else if (App.screen === 'fight' && LevelShow.on) LevelShow.hover(x, y);
+    else if (App.screen === 'fight' && Menu.mode) Menu.hover(x, y);
+  });
   App.canvas.addEventListener('mouseleave', () => { App.mouse = null; });
+  // (v0.56.0) the wheel steps through a list as the up and down arrows do (long town lists scroll with it). Not on the
+  // street, where the arrows walk, nor mid-attack. A notch at a time, however fine the wheel or pad reports.
+  let wheelAcc = 0;
+  App.canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (App.screen === 'town' && Town.mode === 'street' && !Options.open && !Glossary.open) return;
+    if (App.screen === 'fight' && !Menu.mode && !LevelShow.on && !Options.open && !Glossary.open) return;
+    wheelAcc += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+    while (Math.abs(wheelAcc) >= 100) {          // (a notch is 100)
+      const code = wheelAcc > 0 ? 'ArrowDown' : 'ArrowUp';
+      wheelAcc -= Math.sign(wheelAcc) * 100;
+      padSend('keydown', code); padSend('keyup', code);
+    }
+  }, { passive: false });
   document.addEventListener('visibilitychange', () => { App.last = performance.now(); });
   setInterval(padPoll, 4);          // (v0.33.0) a gamepad, read often so its presses keep their timing
   newFight();
@@ -1376,7 +1987,7 @@ function padPoll() {
     const [x, y] = gp.axes;
     if (y < -0.6) now.ArrowUp = true; if (y > 0.6) now.ArrowDown = true; if (x < -0.6) now.ArrowLeft = true; if (x > 0.6) now.ArrowRight = true;
   }
-  for (const k in now) if (!GAMEPAD.down[k]) padSend('keydown', k);
+  for (const k in now) if (!GAMEPAD.down[k]) { App.padUsed = true; padSend('keydown', k); }          // (v0.56.0: the key hints show pad buttons)
   for (const k in GAMEPAD.down) if (!now[k]) padSend('keyup', k);
   GAMEPAD.down = now;
 }

@@ -76,6 +76,28 @@ function castRiposte(keys) {
 // (one who answers from where they stand: no lunge across)
 function castStand(keys) { return { life: 0.9, keys }; }
 
+// (v0.42.0) Idle gestures. castBump: how far into a gesture between a and b seconds (0 .. 1 .. 0), easing in over
+// rin and out over rout, at 30 a second (the guide: gestures at 30, breathing at 10). castStep: a foot stepping
+// from x0 to x1 over 0.25 s from `at`, lifted a pixel on the way (feet step, never slide).
+// castKeys(k, [[t, [values..]], ..]): the values eased (smoothstep) between keyframes at time k (held past the ends)
+function castKeys(k, K) {
+  if (k <= K[0][0]) return K[0][1].slice();
+  let i = 0; while (i < K.length - 2 && k >= K[i + 1][0]) i++;
+  const [t0, a] = K[i], [t1, b] = K[i + 1], f = smooth((k - t0) / (t1 - t0));
+  return a.map((v, j) => v + (b[j] - v) * f);
+}
+function castBump(T, a, b, rin = 0.3, rout = 0.3) {
+  if (T <= a || T >= b) return 0;
+  const t = Math.floor(T * 30) / 30;
+  return t < a + rin ? smooth((t - a) / rin) : t > b - rout ? smooth((b - t) / rout) : 1;
+}
+function castStep(T, at, x0, x1) {
+  const k = clamp((Math.floor(T * 30) / 30 - at) / 0.25, 0, 1);
+  return { x: Math.round(lerp(x0, x1, smooth(k))), up: k > 0 && k < 1 ? 1 : 0 };
+}
+// a rapier's or bow's point kept above the floor: the most its angle can be, from where the hand is
+function castTipCap(p, len) { const lim = Math.asin(clamp((-1.5 - (p.rHy + p.drop)) / len, -1, 1)) / D2R; if (p.wa > lim) p.wa = lim; }
+
 // the plain breathing and weight shift of someone standing by
 function castBreath(p, t, id) {
   const q = Math.floor(t * 10) / 10 + id * 2.3;

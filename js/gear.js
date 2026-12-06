@@ -245,5 +245,7 @@ function heroWith(pieces) { return fighterWith('hero', pieces); }
 function fighterWith(kind, pieces) {
   const K = KITS[kind], T = gearTotals(pieces), st = Object.assign({}, STATS0, K.stats);
   for (const k in T.stat) if (k !== 'hp') st[k] += T.stat[k];
-  return { hp: K.hp + (T.stat.hp || 0), st, mods: T.mods };
+  // (v0.41.0) and what their levels have added (js/levels.js)
+  const hp = typeof Levels !== 'undefined' ? Levels.addTo(kind, K.hp, st) : K.hp;
+  return { hp: hp + (T.stat.hp || 0), st, mods: T.mods };
 }

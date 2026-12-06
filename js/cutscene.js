@@ -41,7 +41,7 @@ const CUTSCENES = {
 
 const Cutscene = {
   id: null, P: null, pi: 0, li: 0, pt0: 0, lt0: 0, then: null,
-  CPS: 42,                      // letters a second as a line types out
+  get CPS() { return 42 * textK(); },          // letters a second as a line types out (v0.56.0: times the Text speed option)
   play(id, then) {
     const P = CUTSCENES[id];
     if (!P) { if (then) then(); return; }
@@ -76,6 +76,8 @@ const Cutscene = {
     uiBox(0, 0, AW, AH, '#05040a');
     if (!p) return;
     const q = t - this.pt0, fade = clamp(q / 0.6, 0, 1), name = 'scene.cs.' + p.pic, BAR = 22;
+    // (v0.34.0) the panel before stays under the new one as it fades up, so panels melt into each other
+    if (this.pi > 0 && fade < 1) uiPic('scene.cs.' + this.P[this.pi - 1].pic, 0, 0);
     // the picture, fading up; a slow breath of light over it
     g.save(); g.globalAlpha = fade;
     if (!uiPic(name, 0, 0)) {
@@ -86,6 +88,8 @@ const Cutscene = {
     }
     g.globalAlpha = fade * (0.04 + 0.03 * Math.sin(q * 0.8));
     uiBox(0, BAR, AW, 120, '#ffb070');
+    // (v0.49.0) p.dim: darker, for the ember's voice in the dark; its light breathes slowly
+    if (p.dim) { g.globalAlpha = p.dim * (0.92 + 0.08 * Math.sin(q * 1.3)); uiBox(0, 0, AW, AH, '#05040a'); }
     g.restore();
     // the bars, closing in
     const bar = Math.round(BAR * clamp((t - (this.pi ? 0 : this.pt0)) / 0.4, 0, 1));
@@ -93,15 +97,22 @@ const Cutscene = {
     uiBox(0, bar, AW, 1, '#2a1416'); uiBox(0, AH - bar - 1, AW, 1, '#2a1416');
     // the line: a slab over the foot of the picture, the speaker's face at its left
     const L = this.line();
-    if (L && q > 0.35) {
+    // (v0.49.0) the ember's voice: no slab and no name, the words alone in warm light under the blade
+    if (L && q > 0.35 && L.voice === 'ember') {
+      const n = this.typed(), k = clamp((App.wall - this.lt0) / 0.5, 0, 1);
+      g.save(); g.globalAlpha = 0.35 * k; uiBox(0, AH - BAR - 74, AW, 44, '#05040a'); g.restore();
+      uiText(L.text.slice(0, n), AW / 2, AH - BAR - 48, { font: 'M', track: 1, color: '#ffc890', edge: 'line', align: 'center' });
+    }
+    else if (L && q > 0.35) {
       const face = L.who && TalkFaces.has(L.who), x = face ? 112 : 40, w = AW - x - 40, top = AH - BAR - 78;
       uiSlab(24, top, AW - 48, 70, { lean: 12 });
       if (face) uiPortrait(L.who, L.mood, 36, top + 3, 64);
       if (L.who) uiText(L.name || CUTSCENE_NAMES[L.who] || L.who.toUpperCase(), x, top + 14, { color: HY.hot[2], track: 1 });
+      const ink = L.voice === 'ember' ? '#ffc890' : L.who ? HY.cream : '#e8dcc4';          // (v0.49.0) the ember: no name, warm
       // typed so far, wrapped as the whole line will be (so words never jump from one row to the next)
       const rows = uiWrapLines(L.text, w, { color: HY.cream });
       let left = this.typed();
-      rows.forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), x, top + (L.who ? 30 : 22) + i * 12, { color: L.who ? HY.cream : '#e8dcc4', edge: 'line' }); left -= r.length + 1; });
+      rows.forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), x, top + (L.who ? 30 : 22) + i * 12, { color: ink, edge: 'line' }); left -= r.length + 1; });
       // done: a small ember at the slab's corner, pulsing, to go on
       if (this.typed() >= L.text.length && Math.floor(t * 3) % 2) { uiBox(AW - 46, top + 58, 5, 3, HY.hot[2]); uiBox(AW - 45, top + 61, 3, 1, HY.hot[3]); }
     }

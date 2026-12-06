@@ -8,7 +8,22 @@
 const Stage = {
   M: 8,                      // margin round the art, for camera shake
   bg: null, front: null, lanterns: [{ x: 119, y: 127 }, { x: 521, y: 127 }], sun: { x: 334, y: 152 },
+  field: null, cache: {},    // (v0.36.0) which field the fight is in (FIELDS, js/fields.js), and each one painted once
 
+  // (v0.36.0) Sets the stage to a field: its picture, its lights, its air.
+  use(id) {
+    if (typeof FIELDS === 'undefined' || !FIELDS[id]) id = 'yard';
+    if (this.field === id && this.bg) return;
+    const F = typeof FIELDS !== 'undefined' ? FIELDS[id] : null;
+    this.field = id;
+    let c = this.cache[id];
+    if (!c) { if (F && F.paint) F.paint(this); else this.build(); c = this.cache[id] = { bg: this.bg, front: this.front }; }
+    // (v0.56.0) after painting: the light-engine fields declare their lanterns and pools as they paint
+    if (F) { this.lanterns = F.lanterns || []; this.sun = F.sun; Light.amb = F.amb; Light.sunCol = F.sunCol || null; Light.extra = F.lights || null; }
+    this.bg = c.bg; this.front = c.front;
+  },
+
+  // The Yard: the first stage, a stone duelling court on a hill above the sea at sunset (FIELDS.yard).
   build() {
     const M = this.M, W = AW + M * 2, H = AH + M * 2;
     const img = new ImageData(W, H), P = new Uint32Array(img.data.buffer);
@@ -170,11 +185,19 @@ const SW = 32, SD = 20;
   },
 
   draw(g) {
-    if (!this.bg) this.build();
+    if (!this.bg) this.use(this.field || 'yard');
     g.imageSmoothingEnabled = false;
     g.drawImage(this.bg, -this.M, -this.M);
+    // (v0.40.0) the field's moving parts behind the fighters (js/fields-anim.js)
+    const A = typeof FIELD_ANIM !== 'undefined' && FIELD_ANIM[this.field], t = App.wall || 0;
+    if (A) { if (A.tick) A.tick(t); if (A.under) A.under(g, t); if (A.back) Lens.chunky(q => A.back(q, t)); }
   },
-  drawFront(g) { g.imageSmoothingEnabled = false; g.drawImage(this.front, -this.M, -this.M); },
+  drawFront(g) {
+    const A = typeof FIELD_ANIM !== 'undefined' && FIELD_ANIM[this.field], t = App.wall || 0;
+    if (A && A.glow) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; A.glow(g, t); g.restore(); }
+    if (A && A.front) Lens.chunky(q => A.front(q, t));
+    g.imageSmoothingEnabled = false; g.drawImage(this.front, -this.M, -this.M);
+  },
 };
 
 // ---------------------------------------------------------------- light
@@ -192,7 +215,8 @@ const Light = {
       L.push({ x: l.x, y: l.y + 2, r: 120 * fl(i), col: [255, 190, 110], a: 0.75 * fl(i), side: true });
       L.push({ x: l.x, y: FLOOR_TOP + 22, r: 150, ry: 0.42, col: [255, 180, 110], a: 0.4 * fl(i) });
     }
-    L.push({ x: Stage.sun.x, y: Stage.sun.y, r: 240, col: [255, 200, 150], a: 0.3 });
+    L.push({ x: Stage.sun.x, y: Stage.sun.y, r: 240, col: this.sunCol || [255, 200, 150], a: 0.3 });
+    if (this.extra) for (const e of this.extra) L.push(e);          // (v0.36.0) a field's own lights
     L.push({ x: 320, y: FIGHT_Y - 4, r: 290, ry: 0.4, col: [255, 226, 200], a: 0.5 });      // the court's own pool of light
     for (const e of extra) L.push(e);
   },
@@ -244,7 +268,7 @@ const Light = {
     g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
     const blob = (x, y, r, col, a) => { g.globalAlpha = a; g.drawImage(this.grad(col), x - r, y - r, r * 2, r * 2); };
     for (const l of Stage.lanterns) { blob(l.x, l.y + 4, 24, [255, 170, 80], 0.32); blob(l.x, l.y + 4, 8, [255, 210, 140], 0.3); }
-    blob(Stage.sun.x, Stage.sun.y, 60, [255, 180, 120], 0.16);
+    blob(Stage.sun.x, Stage.sun.y, 60, this.sunCol || [255, 180, 120], 0.16);
     for (const e of extra) blob(e.x, e.y, e.r, e.col, e.a);
     g.restore();
   },

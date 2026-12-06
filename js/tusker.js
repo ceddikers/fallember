@@ -251,3 +251,6 @@ ART.tusker = {
     return [J.T(J.H(12, 6)), J.T(J.H(19, -7))];
   },
 };
+
+// (smoothing pass, 2026-12-06) keys run on through each other, holds settle; tail, ears and bristles drag after the body
+smoothArt(ART.tusker, { lag: { tail: 0.07, ear: 0.05, hackle: 0.08 }, hold: { crouch: 1, head: 3, lean: 1.5, bx: 1 } });

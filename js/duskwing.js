@@ -238,3 +238,6 @@ ART.duskwing = {
     return [J.T(J.B(2, 8)), J.T({ x: J.foot.x + 4, y: J.foot.y + 2 })];
   },
 };
+
+// (smoothing pass, 2026-12-06) keys run on through each other; held hovers settle
+smoothArt(ART.duskwing, { hold: { hov: 1.5 } });

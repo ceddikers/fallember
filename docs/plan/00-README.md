@@ -1185,6 +1185,266 @@ latest: the run, the home base and what carries over between runs take their pla
   - Auto-battle AI (`js/auto.js`, `autoChoose`). It opens once the whole roster has joined (`autoOpen`); Tab stops it.
   - Enemy move names as they wind up, and gamepad support (`padPoll`).
   - Notes in `docs/playtest/v0.33.0.md`.
+- **v0.34.0 (2026-12-06): the way into a fight.**
+  - The screen it came from is cut by three ember sword strokes and falls away. The dark splits open on the stage, and the
+    camera sweeps out from the foes. The HUD slides in, then the first turn (`introStart`, `introCam`, `INTRO` in main.js).
+  - Motion: Reduced gets a short fade from black instead. A boss's name banner and the master's lesson text wait for the opening.
+  - Notes in `docs/playtest/v0.34.0.md`.
+- **v0.34.1 (2026-12-06): smoother screen changes.**
+  - Every screen change closes on the old screen first (`uiWipeCover`, `WIPE_CLOSE`), then opens.
+  - The master speaks 1 s after a lesson's opening (`Tutorial.speakAt`). A 0.35 s breath before the first turn. Cutscene panels cross-fade.
+  - Notes in `docs/playtest/v0.34.1.md`.
+- **v0.35.0 (2026-12-06): a boss's own way in.**
+  - The build (blur, push-in and darkening on two heartbeats), one great slash, a reveal close on the boss as it roars, then the pull-back and banner
+    (`bossIntroStart`, `BOSS_INTRO`, `BOSS_ROAR`, `bossIntroPose` in main.js). After FFX's boss blur and Expedition 33's dreamlike change.
+  - Notes in `docs/playtest/v0.35.0.md`.
+- **v0.36.0 (2026-12-06): fields.**
+  - Ten fields designed (`docs/plan/11-fields.md`). The Cliff Road and the Drowned Court built (`js/fields.js`, `FIELDS`, `fieldFor`, `Stage.use`).
+  - The old court is the Yard (lessons, spars, golem). The Shell Beast fights in the Drowned Court.
+  - Notes in `docs/playtest/v0.36.0.md`.
+- **v0.37.0 (2026-12-06): burnt edges on the cuts.**
+  - Ragged shared cut edges (`cutEdge`), charred with a cooling ember rim (`burnEdge`, `emberAt`), on both fight openings.
+  - Notes in `docs/playtest/v0.37.0.md`.
+- **v0.38.0 (2026-12-06): party formation and the FFX swap.**
+  - The triangle from the user's sketch (`PARTY_SLOTS`, `HERO_SLOT`). The rest wait on the bench (`F.bench`).
+  - Menu Swap (`fightSwap`): the leaver runs off and the newcomer runs in (`View.swapRun`, `runPose`). It hands over the
+    turn if the one acting leaves, and is free otherwise. Bench HP is kept on the run.
+  - The camera keeps the lower ally clear of the party panel (`PANEL_R`).
+  - Notes in `docs/playtest/v0.38.0.md`.
+- **v0.39.0 (2026-12-06): all ten fields, and fire on the slash.**
+  - `js/fields2.js`: Wayside Shrine, Mistpine Hollow, Frozen Mere, Lantern Abbey, Hollowdeep Mine, Ashfall Steppe and
+    Torn Sky, with new helpers (`fieldBlend`, `fieldCrack`, `fieldBareTree`, `fieldCrystal`, `fieldIsland`) and
+    `FRONT_DARK`.
+  - Elites fight at the shrine (`fieldFor`). Options → Field (`App.fieldPick`) picks any field for practice.
+  - The opening's strokes follow the burnt edges (`strokeEdge`) and burn as one sheet (`seamFire`, `skBlaze`), with
+    spark streaks off the tip (`cutSparks`). This applies to both the fight's cuts and the boss's slash.
+  - Notes in `docs/playtest/v0.39.0.md`.
+- **v0.39.1 (2026-12-06): clean bars.** The bars round the picture are cleared every frame (`clearBars`). The
+  opening's fire had left stale embers in them. Notes in `docs/playtest/v0.39.1.md`.
+- **v0.40.0 (2026-12-06): living fields, an FFX swirl for bosses, no rogue slash.**
+  - The opening wipe no longer draws a line down its seam first. Spark streaks are capped.
+  - `bossIntroDraw` is now a swirl into a white flash, with no slash.
+  - `js/fields-anim.js` (`FIELD_ANIM`: back, front, glow, tick, under) gives every field moving parts. The stage draws
+    them (`Stage.draw`, `drawFront`).
+  - `fieldFinish` and `FIELD_DETAIL` add contact shadow, foot shadows, light pools and more details to each field.
+  - Notes in `docs/playtest/v0.40.0.md`.
+- **v0.41.0 (2026-12-06): levels, moves you earn, ten weapons each (plan 13, sections 1–3).**
+  - `js/levels.js`: experience (`LV_XP`, bench half, `lvNeed`, max 40), Fire Emblem rolls (`LV_GROWTH`, at least
+    two), the bonus wheel (`LV_WHEEL`), tiers and lines (`LV_LINES`), the show (`LevelShow`, after the victory press),
+    and `LEARN`, the levels that teach each skill. `Bank.lv` keeps levels; `fighterWith` adds their gains.
+  - `arts.js`: `artsOf` hides unlearned moves and fills empty places with new ones (`left` keeps what was put down).
+    The Gate's Arts list shows locked skills; the Gate, Party and Arts screens show level and XP.
+  - `js/weapons.js`: 34 new weapons (10+ per fighter) and `WEAPON_LOOKS` for every weapon. `Looks` picks the look;
+    each fighter's draw takes it (sword palette, `lookRapier`, `lookBookR`, `lookBow`, `lookLantern`). The forge
+    and the Gate's pick show the weapon on its owner (`Town.drawWeaponOn`).
+  - Fixes: victory poses restarting every frame in fights; the duelist's loadout reset on load.
+  - Notes in `docs/playtest/v0.41.0.md`.
+- **v0.42.0 (2026-12-06): weapons with their own shapes, livelier idles.**
+  - `js/weapons.js`: every weapon gets a shape, not just colours. Swords: bolder outlines, plus parts drawn over the
+    blade (`lookSwordX`, called through `P.swordX` from a one-line hook in `js/gc/hunter.js`, also a patch in
+    `tools/gcbundle.py`). Rapiers: blade forms and new guards. Grimoires: `lookBookShut` shapes, `lookBookX` parts,
+    page colours. Bows and lanterns: new parts and heads.
+  - Idles: `castBump`, `castStep`, `castTipCap` (js/cast.js); new idle moments for the duelist, mage and archer.
+  - `tools/strip.html`: `&party=` films fighters standing by.
+  - Notes in `docs/playtest/v0.42.0.md`.
+- **v0.43.0 (2026-12-06): three idle moments the user asked for.**
+  - Duelist (js/duelist.js, round 19.8 s): the blade laid level over his far hand and drawn back across his body,
+    guard to point (the user's correction), then he looks up and nods twice.
+  - Archer (js/archer.js, 18.8 s): an arrow from the quiver (new held-arrow channels `ha`/`haA`), nocked, her
+    ready stance at a half draw, held, then let down and put back.
+  - Mage (js/mage.js, 16.0 s): the book slips and lands flat on the floor; hands up, a startled face (`fear`,
+    head map `Sfear`, a bead of sweat); a quick crouch to grab it; a relieved hug.
+  - `castKeys` (js/cast.js): eased keyframes for idle moments.
+  - Notes in `docs/playtest/v0.43.0.md`.
+- **v0.44.0 (2026-12-06): plan 13 step 4, the archer's Study and lore.**
+  - `js/party-moves.js`: `study`, the lore moves `goreShot`, `wingbeat`, `stoneskin`, `shellWard`; `LORE` (monster ->
+    the move she must see, the move she learns, her line); `KITS.archer.lore`.
+  - `js/engine.js`: `cmd: 'lore'` in `F.choose`; a clean Study sets `u.studied`; `fightStart` records `F.lore` when a
+    studied enemy uses its lore move with her standing; an ally move that only grants a status.
+  - `js/items.js`: `Bank.lore` saved; learned on a won fight in `Bank.learn` (`F.loreNew` for the victory moment).
+  - `js/main.js`: Lore row in the fight menu, LORE line under VICTORY, the Studied icon. `js/town.js`: Archive line.
+    `js/auto.js`: Study and Protect scored, lore moves offered. `js/glossary.js`: Studied.
+  - Also: the duelist's inspection glints (blade and eye).
+  - Notes in `docs/playtest/v0.44.0.md`.
+- **v0.45.0 (2026-12-06): talk at the campfire (plan 12 step 2, camp scenes and remarks for act 1).** The user,
+  after the animated campfire: "keep building".
+  - `js/campnight.js`: the first night, a scene on `CampScene`'s code (`Object.create`). He tastes his soup, brings
+    it round the fire and pours it into her cup; she lies about it and writes "Do not let him cook." His second line
+    counts his runs (`Bank.runs`).
+  - `js/camptalk.js`: `CampTalk.arrive` plays a due scene at a rest (`Bank.story.campNight`, once); the REST menu's
+    Talk row (`canTalk`, once a rest) plays one remark each from `CAMP_REMARKS`, picked by what the run has been
+    (`context`), never repeated in a run (`s.campSaid`).
+  - Hooks: `Run.enter` (rest), `RunUI.rows/key/click/draw` and the rest menu's height in `js/run.js`; `renderRun` and
+    Escape in `js/main.js`; the speaker looks up in `Camp.pose`/`Camp.sprite`. `CampScene.seated(t)` added.
+  - `tools/campscene.html?scene=night` plays it; `tools/mkscene.py` takes `"campscene&scene=night"`.
+  - Notes in `docs/playtest/v0.45.0.md`.
+- **v0.46.0 (2026-12-06): the archer's own Lore menu, and a look for each lore move.** The user: "Make sure the
+  archer has a special menu for learned moves!"
+  - `js/main.js`: Lore mode lists every `LORE` entry (learned, or locked "? ? ?" with how to learn it), a green edge
+    (`LORE_EDGE`, through `uiCut`'s new `o.edge` in `js/ui.js`) and a side tab; the Lore row always shows for her.
+  - `js/party-moves.js`: `LORE[k].name` (short monster names); the lore moves use new poses in `js/archer.js`
+    (`gore*`, `wing*`, `stone*`, `sh*`) and new effects in `js/partyfx.js` (`gore`, `wing`, `stone`, `shellw`).
+  - `js/cast.js`: `castKeys` (eased keyframes). `tools/film.html` films lore moves with `mmove`.
+  - Notes in `docs/playtest/v0.46.0.md`.
+- **v0.47.0 (2026-12-06): area 1 as three acts, with the camp between them (plan 12 step 1), and a natural walk in
+  the camp scenes.** The user: "thats good just make the walk more natural - i wanna start on the plan building we
+  made after".
+  - `js/acts.js` (new): `ACTS` (1 the Road, 2 Mistpine Hollow, 3 Hollowdeep), `actPool`/`actField`/`actMap`/
+    `actCleared`/`actStart`, stand-in meeting events `duelistMeet` and `pairMeet`. Acts 2 and 3 use stand-in fights
+    and bosses until their monsters are drawn (steps 5 and 6).
+  - `js/run.js`: a boss win ends the run only in act 3; before that it's "ACT n CLEARED", then a CAMP stop (Sleep
+    heals all, Talk), then the next act's map. A fall restarts at the furthest act reached (`ACT_CHECKPOINT`).
+  - `js/camp.js`: seats for the duelist, archer and healer. `js/items.js`: the roster opens from `met<Kind>`.
+  - `js/campscene.js`: walks follow smooth curves, ease in and out, and use a posed stride (`heroStride`) with the
+    pot carried in front instead of the run frames. Both films re-made.
+  - Notes in `docs/playtest/v0.47.0.md`.
+- **v0.49.0 (2026-12-06): the camp between acts finished, and the ember's voice (plan 12 step 3).** The user: "the
+  others shouldnt even be at camp until they join · lets finish camp and go to next step planned"; restarting is by
+  act (confirmed).
+  - `js/acts.js`: `JOIN_ACT`/`actJoined`: until the area is cleared a run brings only those who join before its
+    starting act; `duelistBack`/`pairBack` stops when they rejoin after a restart.
+  - `js/camptalk.js`: `CAMP_SCENES` 1 and 2 (once each, `Bank.story.campAct<n>`); remarks for the duelist, archer
+    and healer; Talk has everyone who joined speak, the hero last.
+  - `js/ember.js` (new): `EMBER_LINES` by stage (wakes at 1, 3, 6, 10), `Ember.fall`/`start`/`clear`, shown over
+    `scene.cs.intro-ember` darkened (`js/cutscene.js`: `p.dim`, `L.voice`).
+  - `js/items.js`: story counts and lists survive a save (they used to load back as true).
+  - Notes in `docs/playtest/v0.49.0.md`.
+- **v0.50.0 (2026-12-06): no party picking, and the kind stranger (plan 12 step 4).** The user: "picking isnt needed
+  with the swap function i think" and "if you need more art please ask so it can better fit scenes".
+  - `js/items.js`: `partyOf()` is everyone who has joined (two on the stage, the rest on the bench); `js/town.js`:
+    the Gate's Party row is gone.
+  - `js/stranger.js` (new): `CUTSCENES.stranger` (stand-in panels `stranger-steps`, `stranger-help`,
+    `stranger-gone`), `Stranger.after` after the act 1 boss, once (`Bank.story.metStranger`), a Rising Ash for the
+    pouch.
+  - Art asked for: `docs/look/cutscenes/prompts.txt` (three stranger pictures, `ember-carry`) and
+    `docs/look/portrait-prompts.md` section 10 (his talk sheet).
+  - Notes in `docs/playtest/v0.50.0.md`.
+- **v0.51.0 (2026-12-06): act 2 with placeholders (plan 12 step 5).** The user: "build what can be built with
+  placeholders for now", pictures later ("remind me later": `docs/look/art-wanted.md`).
+  - `js/act2.js` (new): `artRecolor` (a body in new colours: swaps a kit's palette while it draws); stand-in kinds
+    `rival` (hero body, gold, `fl: 1`), `stag` (white Tusker, EVA 55), `bearer` (ice golem, plate 30, EVA 25, Weak),
+    `hunter` (storm Duskwing); cutscenes `duelistMeet`, `duelistJoin`, `rivalMeet`, `rivalWon`, `rivalLost`,
+    `bearerAfter`; `EVENTS.rivalDuel` + `Run.duel` + `duelOver` (alone, a loss doesn't end the run); `hunterJoins`
+    (once a run, act 2+, never on a first visit: `Bank.story.beenAct`).
+  - Hooks in `js/run.js` (afterFight, boss win, fight, start) and `js/acts.js` (actCleared).
+  - Notes in `docs/playtest/v0.51.0.md`.
+- **v0.52.0 (2026-12-06): Kindle, the powered-up state (plan 15).** The user: "a powered up state could be cool! yeah
+  i wanna do that, but maybe unlock it at a hard boss battle". Built now, off until `Bank.story.kindle` (area 2 act 2,
+  the hunter's nest, scripted loss: plan 15 section 4, built with area 2).
+  - `js/engine.js`: `KINDLE` (each fighter's effect, tones, line), `KINDLE_*`, `fightKin`, `fightKindleGain` (hurt,
+    perfect guards, an ally falling); kindling at the turn start (`u.kin`, `u.kindled`, `u.kinT`; events `kinFull`,
+    `kindle`, `kindleEnd`); the effects in `fightResolve` and `F.costOf`; `F.kindle` from `Bank.story.kindle`.
+  - `js/view.js`: the zoom (`kinCam`), flare, glow and motes, the lit sprite. `js/main.js`: the gauge under each
+    health bar, the line under KINDLED (`View.kinSay`), the menu waiting for the moment. `js/nums.js`: 'kindle'.
+  - `tools/film.html`: `&kin=hero` (starts full, goes first).
+  - Notes in `docs/playtest/v0.52.0.md`.
+- **v0.52.1 (2026-12-06): KINDLED burns, in each fighter's own hand.** The user: "maybe change the font to kindled,
+  make it more fire-y? and different for each character".
+  - `js/nums.js`: `KIN_WORD` (each fighter's style, fire colours, wind, wisp, height, how it catches), `kinWordFire`
+    (skBlaze with the letters as its source, behind them), the mage's bob and the duelist's slide-in.
+  - `js/skillfx.js`: `skBlaze` takes `o.pal` (fire in other colours); `blazePal`.
+  - `js/view.js` passes whose word it is; `js/main.js` auto-battle waits out Kindle's moment; `js/engine.js` so does
+    the film bot.
+  - Notes in `docs/playtest/v0.52.1.md`.
+- **v0.52.2 (2026-12-06): KINDLED's letters are the fire.** The user: "make the letters themselves have the effect,
+  not like words with a separate effect". `js/nums.js`: `kinWordBurn` (the letter mask as heat that crawls in each
+  fighter's way, `KIN_WORD.crawl`; flames rise from it; a coal before it catches; a dark edge; the fire between
+  letters kept low) replaces `kinWordFire`; the word is drawn at size 3. Notes in `docs/playtest/v0.52.2.md`.
+- **v0.52.3 (2026-12-06): KINDLED written in fire, no border.** The user: "less bordered and more in line with the
+  effect ... write the word with the effect". `kinWordBurn` in `js/nums.js`: no dark edge or shadow; a flickering rim
+  in the fire's own red; ragged letter edges; the letters' floor heat raised. Notes in `docs/playtest/v0.52.3.md`.
+- **v0.52.4 (2026-12-06): KINDLED a level further.** The user: "go a level further if possible". `kinWordBurn` in
+  `js/nums.js`: a white-hot catching front (`KIN_WORD.front`), the flames flaring to twice their height as it catches
+  (`boost`), a glow in its colour (drawn 'lighter'), and the word burning away from the top down at the end (`bq`) in
+  place of the flicker. Notes in `docs/playtest/v0.52.4.md`.
+- **v0.56.0 (2026-12-06): a light engine and all ten fields rebuilt on it, every sound remade, boss tuning, music for
+  every scene.** The user: "make sure environments match those that of the pic too", "give EVERYTHING that layer of
+  care for the backgrounds … can we design a light engine?", "they all feel very flat".
+  - `js/fieldlight.js` (FL: per-pixel lit painting from a field's declared `lit` lights, hue-shifted ramps, shapes,
+    perspective floors, shadows, rims, reflections; `flToStage` hands the lights to the fight). `js/fields-lit.js`
+    (yard, cliff, tidecourt, shrine, mistpine, mere), `js/fields-lit-a.js` (abbey, mine), `js/fields-lit-b.js`
+    (steppe, tornsky) override the old paintings in fields.js / fields2.js. `fieldFall` (fields2.js) for waterfalls.
+    Viewer: `tools/field.html?f=<id>`. `Stage.use` now takes a field's lights after it paints.
+  - Sounds: monster sounds remade, old ones in `tools/sfx-old.js`, every sound in `tools/sfx-lab.html`.
+  - Earlier in the batch: grab escape, 13–15 map stops, level wheel, boss tuning, 9 songs, enemy quick/slow moves,
+    the user's cutscene art. Also (another session): fight pace (Settings.pace, fightPace), hold Space 3x, timing ring
+    always on, Last Ember keys later, Esc keyboard lock, mouse everywhere (UI.keyHits, hover/click on menus, wheel),
+    text speed / auto text, confirm dialog, lessons retry until passed, no spoilers (itemHad/itemShown/metKind/
+    practiceOK in items.js). The camp and street on the engine: js/camp-lit.js, js/street-lit.js (viewer tools/street.html). The dodge steps up or down the field (js/view.js). Notes in `docs/playtest/v0.56.0.md`.
+- **v0.55.0 (2026-12-06): round 2 of the new moves, the Frozen Bearer, the Thing on the Roof, the Bell Wardens,
+  monsters that learn, and smoother enemies.** The user: "continue with skills and enemies but cap to 2 agents at a
+  time", "smooth out animations overall for enemies to look more natural", and the roof and tornado verdicts. v0.54.0
+  (round 2 of plan 17) was numbered but had no note; this build covers both.
+  - Plan 17 round 2 and 3: every move presses in its fighter's one style; archer charge-to-perfect (blow `notch`,
+    overdraw = miss); Piercing Shot, Fire Lark; Phoenix Spiral's tornado drawn in two halves round the enemy.
+  - `js/foes/bearer*.js` (act 2 boss; `FX.frost`, `fxTight`, `fightDark`/`fightLight` in engine.js),
+    `js/foes/roof*.js` (act 3 elite; `grounded`, `aloftStag`, `spread: 'row'`, `spreadAll`, view.js `carryOf`,
+    `camTall`), `js/foes/warden*.js` (act 3 elite at the Abbey; `spare`, `songUndo`), `js/foes/learn*.js`
+    (`FOE_LEARN`, `def.act`, `aimBack`). run.js honours an encounter's `field`.
+  - `js/moves.js` `smoothArt` / `smoothPoseAt` (enemy-only smoother), view.js eases into moves and back to the idle.
+  - Details in `docs/plan/16-monsters-progress.md` and plan 17. Notes in `docs/playtest/v0.55.0.md`.
+- **v0.53.0 (2026-12-06): plan 16's twelve monsters and plan 17's fifteen moves.** The user: "Please continue with the
+  enemy builder and character abilities". Built by helpers from `docs/plan/16-monsters-brief.md` and
+  `docs/plan/17-new-moves-brief.md`; their reports are summed up in `16-monsters-progress.md` and plan 17's Progress.
+  - `js/foes/ID-moves.js` (data) and `js/foes/ID.js` (drawing) for each monster; `js/foes/acts-foes.js` puts them in
+    the acts (the `index.html` block is on again; stag.js loads before fogfang.js). `js/plus/<kind>.js` for the moves.
+  - Engine hooks, each switched on by a flag: `stanceEva` (Mire Stalker), `aloft` (Lantern Moth), `shock` (Thunder
+    Ram), `hotShell`/`vent` (Cinder Beetle), `rally` (Fogfang), `S.callKeys` (healer songs), `charged` (Sunbreaker),
+    `goldMore` (Flèche). `js/view.js`: pose `jy` lifts the body, `bd.calm` blows go to `PartyFx.ally`.
+    `js/main.js`: a move may give its own `prompt`; mirror and hold song prompts.
+  - Status icons and glossary entries `inMist`, `aloft`, `hotShell`. `js/auto.js`: hot shells, hopping moves split
+    across enemies, Lullaby, party-wide grants (Sanctuary), Steady building.
+  - `tools/film.html`: `&mmove=` puts a move not yet in the kit into it (and Resonance enough); `&mfail=` covers
+    every companion.
+  - Notes in `docs/playtest/v0.53.0.md`.
+- **v0.48.0 (2026-12-06): Item and Swap for everyone, and the pouch.** The user: "each char should have attack,
+  skills, item, swap commands!" (Built alongside the story session's v0.49.0, which bumped the version tags.)
+  - `js/moves.js`: `POUCH` (Potion, Focus Draught, Clearwater, Rising Ash), `POUCH_ORDER`, `POUCH_MAX` 5,
+    `POUCH_START`, `pouchFits`; the move `useItem` (no press: an auto blow with `item: true`, delay 0.7).
+  - `js/engine.js`: `cmd: 'item'` in `F.choose` (spent as chosen), `fightPouch`, `fightItem` (applied as it lands),
+    `item` on the 'land' event.
+  - `js/items.js`: `Bank.pouch` saved; `pouchDrops` (fight 35%, elite 1 + 35%, boss 2). `js/run.js`: drops after a
+    run's fight on the run's own dice, named on the reward screen.
+  - `js/main.js`: commands are Attack, Skills, (Lore), Item, Swap, the ultimate, Brace, Analyze; Swap always shown
+    (greyed with no bench); the Item list with bottle icons (`bottleIcon`); aiming at the fallen for Rising Ash.
+  - Poses `tossW`/`toss`/`tossF` for all five; `PartyFx.item` and the `pBottle` effect; `js/auto.js` uses items.
+  - `tools/film.html`: `&item=id&by=kind` films a throw.
+  - Notes in `docs/playtest/v0.48.0.md`.
+- **12-story.md (2026-12-06), a draft, not built:** the story plan. The user chose: bittersweet like FFX; one rival (a
+  proud show-off with an ember blade); a villain who wants the wound open; a twist at the top; the ember is a person;
+  a dragon, a giant in parts, a hunter that ambushes runs, duels; the user names everyone. Draft 2 the same day: a run
+  is one area in three acts, each act ends in a boss and act 3's is the story boss; the ember is the hero's older
+  sibling; replay by acts that change, party talks and foes that keep score (new boss moves wait for a New Game+);
+  writing rules and a voice for each character, for ages 15 to 18. Draft 3 the same day: three areas; area 1's acts
+  are the Shell Beast (mage), the duelist's boss, and a story boss that needs the archer and the healer, who join
+  together; the duelist rewritten as cocky but humble; lessons from the scripts of Final Fantasy X, Clair Obscur and
+  Dragon Quest (tiny text boxes, one small habit each, Talk at camp). Draft 4 the same day: acts stay full size
+  (the user: long areas are fine "as long as random events are fun and combat is varied and engaging"), with rules
+  for events and for variety in fights; the Final Fantasy X part redone from the complete script the user gave
+  (auronlu.istad.org/ffx-script, every line measured), and a proposed check that measures our own story lines. It
+  holds the three areas act by act (the definite part), ideas for nine act bosses, the rival and the villain, sample
+  lines, and eight open questions. Draft 5: bond talks and pair moves (dual skills) begin at area 2's first campfire,
+  once the whole party is together (the user's rule; also noted in plan 13, section 3d).
+- **14-writing-style.md (2026-12-06), a draft:** the guide all story text is written from (the user: "writing style
+  would be nice!"). How a line is built (five to eight words, trailing off, no long dashes), words to keep out, each
+  voice's length and habit, how facts, jokes and sad parts get said, each kind of text, the game's current cutscene
+  lines rewritten as before and after, one whole scene (area 2's first campfire), and a seven-step check.
+- **The first campfire, animated (2026-12-06), a first look, not in the game:** the user: "i think the campfire
+  scenes could be animated too or have art made! can you animate that scene to see how it'd look?" Plan 14's scene
+  acted out at the night camp by all five (`js/campscene.js`, played and filmed by `tools/campscene.html` and
+  `tools/mkscene.py`; the film is `docs/look/campscene/first-campfire.mp4`). The hero stirs a pot, the duelist bows
+  and sits, the archer squats then drops, the ladle changes hands. Lines show in the cutscene slab with talk faces.
+  Notes in `docs/playtest/v0.41.0-campfire-scene.md`. Second pass, the same day (the user: "talk faces are okay,
+  in fact id like you to remove the dot for a mouth for each character too" and "i wanted the animation to include
+  movement too like him bringing the soup etc"): the mouth pixel is gone from the duelist's, archer's and healer's
+  sprites game-wide (the hero and mage had none). The scene now walks: the healer comes in, the duelist crosses
+  to the fire, the hero gets up, serves the duelist and the archer from the pot, then takes the spoon to the
+  healer, who steps down to meet him.
+- **16-monsters.md (2026-12-06), a draft:** the monsters for each act and area (the user: "i want more for area
+  one, too! each act should have more monsters added / areas change monsters entirely"). Two new families per act
+  of area 1, each with the act's trick; area 2 all new; notes on Kindle (plan 15), which no area 1 monster needs.
+  First drawn: the White Stag, act 2's elite, three looks side by side (`tools/stag.html`, `tools/stag-concept.js`,
+  `docs/look/foes/stag-options.png`), waiting for the user's pick. Not in the game yet.
 - **Designs agreed or proposed on 2026-12-04, not built:**
   - `02-stats-gear-party-events.md` (party, story, events);
   - `03-stats-v2.md` (scale, speed classes, magic);

@@ -12,22 +12,47 @@ const Music = {
   // The song for what is on screen now, or null for quiet.
   pick() {
     const s = App.screen;
-    if (s === 'title' || s === 'cutscene') return 'title';          // the opening rides on the main theme
+    if (s === 'title') return 'title';
+    if (s === 'cutscene') return this.scene();          // (v0.53.x) each story scene has its music; the opening rides on the main theme
     if (s === 'town') return 'street';
     if (s === 'run') return this.stop();
     if (s !== 'fight' || !App.F) return null;
-    const F = App.F;
+    const F = App.F, has = k => F.units.find(u => u.kind === k);
     if (F.over === 'won') return 'won';
     if (F.over === 'lost') return 'fallen';
-    // (v0.25.0) the shell beast has its own theme, and its second from half health (when Deepwake comes)
-    if (F.units.some(u => u.kind === 'shellbeast')) return this.turned(F) ? 'boss-shell-2' : 'boss-shell';
+    // every boss has its own theme (docs/plan/09-music.md 3b), and its second from the moment the fight turns
+    // (v0.25.0) the shell beast: from half health (when Deepwake comes)
+    if (has('shellbeast')) return this.turned(F) ? 'boss-shell-2' : 'boss-shell';
+    // (v0.53.x) the Frozen Bearer asks for hero, mage and duelist equally: "Three Edges", then "One Blade" once the
+    // hero's fire lights its dark blade (fightLight in js/engine.js clears u.dark)
+    const fb = has('bearer');
+    if (fb) return fb.down || (KITS.bearer && KITS.bearer.darkBlade && !fb.dark) ? 'boss-trio-2' : 'boss-trio';
+    // (v0.53.x) the rival's duel, one on one: "Crossed Blades", then "Steel Unbound" from his half health
+    if (has('rival') || (Run.s && Run.s.duel)) return this.turned(F) ? 'boss-rival-2' : 'boss-rival';
     if (App.runKind === 'boss') return this.turned(F) ? 'boss-2' : 'boss';
+    // (v0.53.x) the Hunter dropping into a fight takes it over: "Wings at Dusk", "Into the Storm" from her half health
+    const hu = has('hunter');
+    if (hu) return hu.down || hu.hp <= hu.hpMax / 2 ? 'boss-duskwing-2' : 'boss-duskwing';
+    if (App.runKind === 'lesson') return 'yard';          // the master's lessons
+    // (v0.53.x) the acts' places colour their fights: the Abbey's bells (the Bell Wardens), the mine, the mist
+    const field = typeof Stage !== 'undefined' ? Stage.field : null;
+    if (field === 'abbey') return 'bells';
+    if (App.runKind === 'elite') return 'elite';
+    if (field === 'mine') return 'fight-deep';
+    if (field === 'mistpine' || field === 'mere') return 'fight-mist';
     return 'fight';
   },
+  // (v0.53.x) a cutscene's song: the opening keeps "First Light"; a scene that comes off an event keeps the event's
+  // music under it; the stranger has his own theme, the ember its own; the rest play the story theme
+  SCENES: { intro: 'title', shrine: 'event', duelistMeet: 'event', rivalMeet: 'event', stranger: 'lantern', bearerAfter: 'lantern', ember: 'ember' },
+  scene() { const id = typeof Cutscene !== 'undefined' && Cutscene.id; return (id && this.SCENES[id]) || 'story'; },
   // (v0.24.0) the run's map plays the road; each stop on it has its own song, and an opened chest its jingle
   stop() {
-    const m = RunUI.mode;
-    if (m === 'over') return null;
+    const m = RunUI.mode, rs = typeof Run !== 'undefined' && Run.s;
+    // (v0.53.x) the end of a run: a cleared area comes home on the main theme; a fallen run hears Ashes once more
+    if (m === 'over') return rs && rs.result === 'won' ? 'title' : 'fallen';
+    // (v0.53.x) the camp between acts, and the scenes played at a fire, have the campfire's own lullaby
+    if (m === 'rest' && ((rs && rs.actCamp) || (typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.kind === 'scene'))) return 'camp';
     if (m === 'shop' || m === 'rest' || m === 'event') return m;
     if (m === 'reward' && RunUI.reward && RunUI.reward.title === 'TREASURE') return 'treasure';
     return 'road';
@@ -39,8 +64,14 @@ const Music = {
     return foes.some(u => u.down) || hp <= max / 2;
   },
   // What may come next from each song, loaded ahead so a fight never starts in silence
-  NEXT: { title: ['street'], street: ['road', 'fight'], road: ['fight', 'won', 'fallen', 'boss', 'boss-shell', 'shop', 'rest', 'event', 'treasure'], fight: ['won', 'fallen', 'road'], boss: ['boss-2', 'won', 'fallen'], 'boss-2': ['won', 'fallen'], 'boss-shell': ['boss-shell-2', 'won', 'fallen'], 'boss-shell-2': ['won', 'fallen'],
-    shop: ['road'], rest: ['road'], event: ['road', 'fight'], treasure: ['road'] },
+  NEXT: { title: ['street', 'yard', 'story'], street: ['road', 'fight', 'yard'], road: ['fight', 'won', 'fallen', 'elite', 'boss', 'boss-shell', 'shop', 'rest', 'event', 'treasure', 'fight-mist', 'fight-deep', 'boss-trio', 'boss-duskwing', 'bells', 'camp', 'story', 'ember'],
+    fight: ['won', 'fallen', 'road'], elite: ['won', 'fallen'], 'fight-mist': ['won', 'fallen'], 'fight-deep': ['won', 'fallen'], bells: ['won', 'fallen'], yard: ['won', 'story', 'street'],
+    boss: ['boss-2', 'won', 'fallen'], 'boss-2': ['won', 'fallen'], 'boss-shell': ['boss-shell-2', 'won', 'fallen'], 'boss-shell-2': ['won', 'fallen', 'lantern'],
+    'boss-trio': ['boss-trio-2', 'won', 'fallen'], 'boss-trio-2': ['won', 'fallen', 'lantern'], 'boss-rival': ['boss-rival-2', 'won', 'fallen', 'story'], 'boss-rival-2': ['won', 'fallen', 'story'],
+    'boss-duskwing': ['boss-duskwing-2', 'won', 'fallen'], 'boss-duskwing-2': ['won', 'fallen'],
+    won: ['road', 'story', 'camp'], fallen: ['ember', 'story', 'road'],
+    shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'story'], treasure: ['road'],
+    story: ['road', 'street'], lantern: ['road', 'camp'], ember: ['road', 'fallen'] },
 
   // Each frame: what should play, then lay the next notes
   update() {

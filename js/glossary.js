@@ -37,6 +37,9 @@ const GLOSSARY = [
     full: 'Can\'t use spells or songs. Its basic attack still works.' },
   { id: 'confused', name: 'Confused', icon: 'confused', unit: 'action', short: 'Sometimes hurts itself.',
     full: 'About half of its turns, it hits itself instead and loses the turn.' },
+  // (plan 16, Frozen Bearer)
+  { id: 'frost', name: 'Frost', icon: 'frost', unit: 'action', short: 'Its attack timing is harder.',
+    full: 'Ice on the weapon makes attack presses harder to time: the clean and good windows get smaller. Blocking is not changed. It wears off after a couple of actions. The Frozen Bearer\'s blows cause it.' },
   { id: 'weak', name: 'Weakened', icon: 'weak', unit: 'action', short: 'Deals less damage.',
     full: 'Deals less damage with every attack.' },
   { id: 'vuln', name: 'Vulnerable', icon: 'vuln', unit: 'turn', short: 'Takes more damage.',
@@ -75,6 +78,18 @@ const GLOSSARY = [
     full: 'Can dodge physical attacks. Spells always hit. Clean presses make dodging harder, and a string of all-clean presses can\'t be dodged unless the enemy is very good at dodging. A broken enemy can\'t dodge.' },
   { id: 'plate', name: 'Plate', icon: 'plate', short: 'Blocks some physical damage.',
     full: 'Takes away the same amount of damage from every physical hit, so small hits are hurt the most. Magic goes right through. Breaking the enemy knocks its Plate off until it gets up.' },
+  // (v0.53.0, plan 16) the new monsters' tricks
+  { id: 'inMist', name: 'In the mist', icon: 'inMist', short: 'Much harder to hit until it comes out.',
+    full: 'It has stepped back into a bank of mist, so it dodges far more. It stays there until it attacks. Marks still wear its dodging down, and spells always hit.' },
+  { id: 'aloft', name: 'Out of reach', icon: 'aloft', short: 'Swords do less damage. Arrows and spells do full.',
+    full: 'It is too high to reach. Physical hits that aren\'t arrows do only part of their damage (half or less). Arrows and magic do full damage. Break it and it falls into reach. Some are also hard to break with swords, and some stay on the ground for a while before they climb back up.' },
+  { id: 'shock', name: 'Shock', icon: 'stun', short: 'Only a clean block stops its Stun.',
+    full: 'Some charges hit with so much force that a good block isn\'t enough. You still take less damage, but you are Stunned anyway. Only a clean block stops the Stun. The Thunder Ram\'s Thunder Charge does this.' },
+  { id: 'hotShell', name: 'Hot shell', icon: 'hotShell', short: 'Hit it up close and you catch Burn.',
+    full: 'Its shell is burning. Anyone who hits it up close catches Burn, once per attack. Arrows and spells are safe. After it blasts out its fire, the shell is cool until it moves again.' },
+  // (plan 16, Frozen Bearer)
+  { id: 'darkBlade', name: 'Dark blade', icon: 'darkBlade', short: 'Can\'t fall while its blade is dark.',
+    full: 'Its sword holds a cold, dead ember. While the blade is dark, it can\'t drop below 30% HP. When it is at half HP or less, a fire attack from the hero lights the blade. Then it can fall, and its ice plates melt away. But the lit blade burns, and it fights harder.' },
 
   // ------------------------------------------------------------ Characters
   { tab: 'Characters', cat: 'Hero' },
@@ -97,6 +112,8 @@ const GLOSSARY = [
   { tab: 'Characters', cat: 'Archer' },
   { id: 'steady', name: 'Steady', icon: 'steady', short: 'Her shots hit harder. Full means a sure crit.',
     full: 'Each clean release adds Steady. More Steady means more damage. A shot at full Steady is always a critical hit and uses it all up. A missed release loses it all.' },
+  { id: 'studied', name: 'Studied', icon: 'studied', short: 'The archer is watching it. She can learn its lore.',
+    full: 'A clean release on her Study marks an enemy for the rest of the fight. If it then uses its lore move while she is standing in the fight, she learns that move when the fight is won. Her lore moves go in their own Lore row.' },
   { tab: 'Characters', cat: 'Healer' },
   { id: 'resonance', name: 'Resonance', icon: 'resonance', short: 'Her heals heal more.',
     full: 'Her songs add Resonance. More Resonance means bigger heals. With the Warm Lantern, she also heals whoever has the lowest HP at the start of her turn.' },
@@ -116,6 +133,9 @@ const GLOSSARY = [
     full: 'Clean presses, clean blocks and counters fill the enemy\'s stagger bar. When it\'s full, the enemy is broken: it skips its next turn, takes more damage, and can\'t dodge.' },
   { id: 'elements', name: 'Elements', short: 'Weak: takes more. Resists: takes less.',
     full: 'Spells have an element: fire, frost, storm, water, earth or wind. An enemy weak to it takes 50% more damage. One that resists it takes half. Analyze shows what you\'ve found out.' },
+  // (plan 16, Bell Wardens)
+  { id: 'songUndo', name: 'Bell harms', short: 'Any song of the healer\'s takes them off.',
+    full: 'The Bell Wardens ring harms onto you with their bells, like Sleep, Silence and Weak. Any song the healer sings takes off every harm they rang, on the whole party. They never ring a harm onto her.' },
 ];
 const GLOSS = {};
 for (const e of GLOSSARY) if (e.id) GLOSS[e.id] = e;

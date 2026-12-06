@@ -51,9 +51,9 @@ function vicSprite(S, kind, t) {
   if (t > vicLength(kind) + 0.4 && 'drop' in p) p.drop += Math.floor((t + kind.length) * 10) % 26 < 13 ? 0 : 1;
   if (A.live) {
     const live = A.live(S.v, p, t, true);
-    if (live.key !== S.key) { S.key = live.key; GC.hunterFrame(S.st, live.J, GCH.pal, live.f, { rim: '#ffd6a8' }); }
+    if (live.key + Looks.key('hero') !== S.key) { S.key = live.key + Looks.key('hero'); GC.hunterFrame(S.st, live.J, heroSwordPal(), live.f, { rim: '#ffd6a8' }); }
   } else {
-    const key = Object.values(p).map(n => Math.round(n * 4)).join();
+    const key = Object.values(p).map(n => Math.round(n * 4)).join() + Looks.key(kind);
     if (key !== S.key) { S.key = key; A.draw(p, S.st, {}); }
   }
   return S.st;

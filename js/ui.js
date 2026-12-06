@@ -5,7 +5,7 @@
 // Everything is drawn on one sheet of 640 x 360 pixels, the same size as the art, and enlarged without
 // smoothing. All positions here are in the sheet's own pixels.
 
-const UI = { c: null, g: null, big: null, cursor: 0 };
+const UI = { c: null, g: null, big: null, cursor: 0, keyHits: [] };
 
 function uiBegin() {
   if (!UI.c) { UI.c = document.createElement('canvas'); UI.c.width = AW; UI.c.height = AH; UI.g = UI.c.getContext('2d'); }
@@ -35,7 +35,7 @@ function uiEnd(ctx) {
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.imageSmoothingEnabled = src === UI.big;
   ctx.drawImage(src, view.ox, view.oy, Math.round(VW * view.s), Math.round(VH * view.s));
-  ctx.restore();
+  ctx.restore();  if (ctx === App.ctx) uiWipeCover(ctx);          // (v0.34.0)
 }
 
 // ---------------------------------------------------------------- fonts
@@ -308,7 +308,8 @@ function uiCut(x, y, w, h, o = {}) {
   });
   UI.g.drawImage(art, x - 2, y);
   if (o.hot === false) return;
-  const c = o.hot === 'dull' ? [HY.hot[2], HY.hot[3], HY.hot[4]] : [HY.hot[0], HY.hot[1], HY.hot[3]], s = right ? 1 : -1;
+  // (v0.45.0) o.edge: three tones for the cut edge and its embers in place of the ember's (the archer's Lore menu is green)
+  const c = o.edge || (o.hot === 'dull' ? [HY.hot[2], HY.hot[3], HY.hot[4]] : [HY.hot[0], HY.hot[1], HY.hot[3]]), s = right ? 1 : -1;
   for (let j = 0; j < h; j++) {
     const ex = x + (right ? w - Math.round(lean * j / h) - 1 : Math.round(lean * (1 - j / h)));
     uiPx(ex, y + j, c[0]); uiPx(ex + s, y + j, c[1]); if (j % 3) uiPx(ex + s * 2, y + j, c[2]);
@@ -316,7 +317,7 @@ function uiCut(x, y, w, h, o = {}) {
   // embers lifting off the cut (fixed per slab, so they never flicker)
   if (o.hot !== 'dull') for (let k = 0; k < (o.embers === undefined ? 4 : o.embers); k++) {
     const j = Math.floor(hash2(k, x, 9) * h), ex = x + (right ? w - lean * j / h : lean * (1 - j / h)) + s * (2 + hash2(k, y, 3) * 7);
-    uiPx(ex, y + j - Math.floor(hash2(k, 1, 4) * 6), k % 2 ? HY.hot[1] : HY.hot[2]);
+    uiPx(ex, y + j - Math.floor(hash2(k, 1, 4) * 6), o.edge ? o.edge[k % 2 ? 1 : 2] : k % 2 ? HY.hot[1] : HY.hot[2]);
   }
 }
 
@@ -411,34 +412,81 @@ function uiGems(x, y, tier) {
 }
 
 // Key prompts as small key caps: pairs of [key, what it does], centred on x.
+// (v0.56.0) Each key shown is also a button: a click on it (the key or its word) presses that key, so everything
+// the keys do the mouse can do too (the user: "everything should be mouse-friendly but also have the keyboard
+// shortcuts work"). Keys with no single code (ARROWS, UP/DOWN, 1 2 3 4) are only shown. The cursor over one lights it.
+// UI.keyHits: this frame's buttons, cleared as each frame begins (main.js frame), read by the mouse.
+const UI_KEY_CODE = { SPACE: 'Space', ESC: 'Escape', SHIFT: 'ShiftLeft', TAB: 'Tab', ENTER: 'Enter' };
+const uiKeyCode = k => UI_KEY_CODE[k] || (/^[A-Z]$/.test(k) ? 'Key' + k : null);
 function uiKeys(pairs, x, y, align = 'center') {
-  const parts = pairs.map(([k, what]) => ({ k, what, kw: uiTextW(k) + 6, ww: uiTextW(what) }));
+  // (v0.56.0) the label as this player has it (their own key, or the pad's button: main.js shownKey); the click still sends the usual key
+  const parts = pairs.map(([k0, what]) => { const k = typeof shownKey === 'function' ? shownKey(k0) : k0; return { k, k0, what, kw: uiTextW(k) + 6, ww: uiTextW(what) }; });
   const W = parts.reduce((n, p) => n + p.kw + p.ww + 18, 0) - 14;
   let X = Math.round(align === 'left' ? x : align === 'right' ? x - W : x - W / 2);
+  const m = typeof App !== 'undefined' ? App.mouse : null, tr = UI.g && UI.g.getTransform ? UI.g.getTransform() : null;
   for (const p of parts) {
-    uiBox(X - 1, y - 9, p.kw + 2, 12, '#0a0607');
-    uiBox(X, y - 8, p.kw, 10, '#2a1e20'); uiBox(X, y - 8, p.kw, 1, '#5a4844'); uiBox(X, y + 1, p.kw, 1, '#140c0e');
-    uiText(p.k, X + 3, y, { color: HY.cream });
-    uiText(p.what, X + p.kw + 4, y, { color: HY.body, edge: 'line' });
+    const code = uiKeyCode(p.k0), bw = p.kw + p.ww + 6;
+    // (where it is on the screen: a key drawn inside a moved or scaled layer is found where it is seen)
+    let hx = X - 2, hy = y - 10;
+    if (tr) { hx = (X - 2) * tr.a + tr.e; hy = (y - 10) * tr.d + tr.f; }
+    const over = code && m && m[0] >= hx && m[0] < hx + bw && m[1] >= hy && m[1] < hy + 14;
+    if (code && UI.keyHits) UI.keyHits.push({ x: hx, y: hy, w: bw, h: 14, code });
+    uiBox(X - 1, y - 9, p.kw + 2, 12, over ? HY.hot[1] : '#0a0607');
+    uiBox(X, y - 8, p.kw, 10, over ? '#4a2c22' : '#2a1e20'); uiBox(X, y - 8, p.kw, 1, '#5a4844'); uiBox(X, y + 1, p.kw, 1, '#140c0e');
+    uiText(p.k, X + 3, y, { color: over ? '#ffffff' : HY.cream });
+    uiText(p.what, X + p.kw + 4, y, { color: over ? '#ffe08c' : HY.body, edge: 'line' });
     X += p.kw + p.ww + 18;
   }
 }
+// the key button under the point (UI pixels), or null
+const uiKeyAt = (x, y) => (UI.keyHits || []).slice().reverse().find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) || null;
 
 // The cut between the run and a fight: the screen goes dark behind one hot slash, which then opens,
 // its halves sliding apart (about half a second; none with reduced motion).
-function uiWipeStart() { if (!uiMotion() || !App.live) return; UIA.wipeT = UIA.now(); Sfx.play('wipe'); }
-function uiWipeDraw() {
-  if (UIA.wipeT === undefined) return;
+// (v0.34.0) A change of screen first closes on the old one: it is kept, and two dark doors with ember edges
+// slide in from the sides and meet along the slanted seam (WIPE_CLOSE seconds). Then they part on the new one.
+const WIPE_CLOSE = 0.3;
+function uiWipeStart() {
+  if (!uiMotion() || !App.live) return;
+  let snap = null;
+  const c = App.canvas;
+  try { if (c && c.width) { snap = document.createElement('canvas'); snap.width = c.width; snap.height = c.height; snap.getContext('2d').drawImage(c, 0, 0); } } catch (e) { snap = null; }
+  UIA.wipeT = UIA.now(); UIA.wipeSnap = snap; UIA.wipeClose = snap ? WIPE_CLOSE : 0;
+  if (snap) Sfx.play('whoosh');
+  Sfx.play('wipe', UIA.wipeClose);
+}
+// The closing half, on the page's canvas at full size, over everything (from uiEnd).
+function uiWipeCover(ctx) {
+  const S = UIA.wipeSnap;
+  if (!S) return;
   const q = UIA.now() - UIA.wipeT;
-  if (q > 0.5 || q < 0) return;
-  const d = q < 0.1 ? 0 : Math.round(uiEase(q - 0.1, 0.34) * AW * 0.75), drawn = q < 0.1 ? q / 0.1 : 1;
+  if (q >= UIA.wipeClose || q < 0) { UIA.wipeSnap = null; return; }
+  const W = ctx.canvas.width, H = ctx.canvas.height, u = H / 720, k = Math.pow(q / UIA.wipeClose, 2), d = (1 - k) * W * 0.62;
+  const xc = y => W / 2 + (H / 2 - y) * 0.45 * (W / H) * (AH / AW);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  ctx.drawImage(S, 0, 0);
+  const door = (sgn) => {
+    const e0 = xc(0) - sgn * d, e1 = xc(H) - sgn * d, far = sgn > 0 ? -W : 2 * W;
+    ctx.fillStyle = '#0b0809'; ctx.beginPath(); ctx.moveTo(far, 0); ctx.lineTo(e0, 0); ctx.lineTo(e1, H); ctx.lineTo(far, H); ctx.closePath(); ctx.fill();
+    for (const [col, w] of [[HY.hot[3], 5], [HY.hot[1], 2.5], [HY.hot[0], 1]]) { ctx.strokeStyle = col; ctx.lineWidth = w * u; ctx.beginPath(); ctx.moveTo(e0, 0); ctx.lineTo(e1, H); ctx.stroke(); }
+  };
+  door(1); door(-1);
+  ctx.restore();
+}
+function uiWipeDraw(at) {          // at: how far in, if the caller keeps its own clock (the fight's opening)
+  if (at === undefined && UIA.wipeT === undefined) return;
+  const q = at !== undefined ? at : UIA.now() - UIA.wipeT - (UIA.wipeClose || 0);
+  if (q < 0) { uiBox(0, 0, AW, AH, '#0b0809'); return; }
+  if (q > 0.45 || q < 0) return;
+  // (v0.40.0) no hot line drawn down the seam first: the user saw it as "a rogue slash appearing at the very end"
+  const d = Math.round(uiEase(q, 0.4) * AW * 0.75);
   const hot = d < 30 ? [HY.hot[0], HY.hot[1]] : d < 120 ? [HY.hot[1], HY.hot[2]] : [HY.hot[3], HY.hot[4]];
   for (let y = 0; y < AH; y++) {
     const xc = Math.round(AW / 2 + (AH / 2 - y) * 0.45), a = xc - d, b = xc + d;
     uiBox(0, y, Math.max(0, a), 1, '#0b0809'); uiBox(b, y, Math.max(0, AW - b), 1, '#0b0809');
-    if (y > AH * drawn) continue;
+    if (d <= 0) continue;
     uiPx(a - 1, y, hot[0]); uiPx(a - 2, y, hot[1]);
-    if (d > 0) { uiPx(b, y, hot[0]); uiPx(b + 1, y, hot[1]); }
+    uiPx(b, y, hot[0]); uiPx(b + 1, y, hot[1]);
   }
 }
 

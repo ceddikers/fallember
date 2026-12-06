@@ -14,7 +14,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 const root = path.join(__dirname, '..'), N = +process.argv[2] || 60;
 const ctx = { console, Math };
 vm.createContext(ctx);
-for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', 'party-moves', 'arts', 'items', 'gear', 'lessons', 'glossary', 'auto']) vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8').replace(/^const /gm, 'var ').replace(/^let /gm, 'var '), ctx);
+for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', ...fs.readdirSync(path.join(root, 'js', 'foes')).filter(n => n.endsWith('-moves.js')).map(n => 'foes/' + n.slice(0, -3)), 'party-moves', 'arts', 'items', 'gear', 'weapons', 'levels', 'plus/hero', 'plus/mage', 'plus/duelist', 'plus/archer', 'plus/healer', 'lessons', 'glossary', 'auto']) vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8').replace(/^const /gm, 'var ').replace(/^let /gm, 'var '), ctx);
 ctx.N = N;
 vm.runInContext(`
 var out = [];
@@ -99,6 +99,16 @@ for (const id in GEAR) {
   out.push('  ' + RARITY[G.rar].name + ' ' + SLOT_NAME[G.slot].toLowerCase() + '  ' + G.name + ':  ' + line(0) + '  |  +5: ' + line(5) + '  |  ' + (G.relic ? 'relic' : G.needs.map(e => e[1] + ' ' + ITEMS[e[0]].name).join(', ') + ', ' + G.embers + ' embers') + '  |  to +5: ' + (mats ? mats + ' more, ' : '') + emb + ' embers');
 }
 out.push('  recipes and effects that name something missing: ' + gearBad);
+// (v0.41.0) every weapon has a look, ten or more for each fighter; every move learned exists and is in its fighter's arts
+{
+  const kinds = ['hero', 'mage', 'duelist', 'archer', 'healer'], n = {};
+  for (const id in GEAR) if (GEAR[id].slot === 'weapon') { const k = GEAR[id].who || 'hero'; n[k] = (n[k] || 0) + 1; if (!WEAPON_LOOKS[id]) out.push('LOOK ' + id + ': no look'); }
+  for (const k of kinds) if ((n[k] || 0) < 10) out.push('WEAPONS ' + k + ': only ' + (n[k] || 0));
+  for (const k in LEARN) for (const id in LEARN[k]) if (!MOVES[id] || !ARTS[k] || !ARTS[k].skills.concat(ARTS[k].ults).includes(id)) out.push('LEARN ' + k + ' ' + id + ': not a move of theirs');
+  for (const k of kinds) { const s = (ARTS[k] ? ARTS[k].skills : KITS[k].skills).filter(id => !LEARN[k] || !LEARN[k][id]); if (s.length < 1) out.push('LEARN ' + k + ': starts with no skill'); }
+  let need = 0; for (let l = 1; l < LV_MAX; l++) need += lvNeed(l);
+  out.push('  weapons: ' + kinds.map(k => k + ' ' + n[k]).join(', ') + '  ·  levels: ' + LV_MAX + ', ' + need + ' experience in all (a run is about ' + (6 * LV_XP.normal * 2 + LV_XP.elite + LV_XP.boss) + ')');
+}
 const SETS = [['no gear', []], ['common set', [['hideEdge', 0], ['boarhideCoat', 0], ['tuskToken', 0]]], ['rare set', [['tuskblade', 0], ['bastionCoat', 0], ['duskCharm', 0]]],
   ['epic set at +5', [['runebreaker', 5], ['runeboundMail', 5], ['emberLocket', 5]]], ['the best, at +5', [['emberfall', 5], ['mirrorMail', 5], ['gamblersDie', 5]]]];
 out.push('', 'BOT FIGHTS IN GEAR (the golem, ' + N + ' each: won, seconds, health left of the maximum)');

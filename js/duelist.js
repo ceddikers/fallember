@@ -36,7 +36,7 @@ DUEL.head = {
     '..122meeMMeemm1.',
     '..12smmZmmmmms..',
     '..1.assSSSSSs...',
-    '.....asSSaSs....',
+    '.....asSSSSs....',
     '......asSSa.....',
     '.......aa.......',
   ],
@@ -54,7 +54,7 @@ DUEL.head = {
     '..122SeSSSSeSs1.',
     '..12ssiSSSSiSs..',
     '..1.assSSSSSs...',
-    '.....asSSaSs....',
+    '.....asSSSSs....',
     '......asSSa.....',
     '.......aa.......',
   ],
@@ -105,6 +105,10 @@ const DUEL_POSES = (function () {
   P.ready = castPose({ ff: 8, fb: -6, drop: 2, lean: -1, rEx: 1, rEy: -17, rHx: 7, rHy: -19, wa: -7, lEx: -6, lEy: -19, lHx: -10, lHy: -23, wb: 150 });
   P.settle = castPose(Object.assign({}, P.ready, at, { rHx: 5, rHy: -17, wa: 6, drop: 1 }));
   P.slip = castPose(Object.assign({}, P.ready, at, { lean: -3, rHx: 2, rHy: -15, wa: 30, drop: 2, tip: -6 }));
+  // (v0.48.0) Item: the free hand drawn back, then a bottle thrown up and forward to whoever it's for
+  P.tossW = castPose(Object.assign({}, P.ready, at, { lean: -2, drop: 1, lEx: -7, lEy: -17, lHx: -12, lHy: -15 }));
+  P.toss = castPose(Object.assign({}, P.ready, at, { lean: 2, lEx: 6, lEy: -21, lHx: 11, lHy: -27, rHx: 4, rHy: -16, wa: 20 }));
+  P.tossF = castPose(Object.assign({}, P.ready, at, { lean: 1, lEx: 6, lEy: -19, lHx: 11, lHy: -22, rHx: 5, rHy: -17, wa: 14 }));
   // the salute: heels together, the blade raised upright before his face
   P.salute = castPose({ ff: 2, fb: -2, rEx: -1, rEy: -17, rHx: 4, rHy: -21, wa: -84, lEx: 0, lEy: -17, lHx: -4, lHy: -13 });
   // the half bow he is always making: the blade swept out behind, his free hand at his chest
@@ -341,9 +345,16 @@ ART.duelist = {
     castHead(DUEL, G, DUEL.head[o.bare ? 'bare' : 'masked'], ch, p.tip);
     // the rapier: a long thin blade with a violet edge and a pale core, a silver cup and a bar across it
     const at = castAt(G.hand, duelAng(G, p));
-    prPart(); prCap(at(1.5), at(DUEL_BLADE), 1.0, 0.5, R.steel, 0.6); prLine(at(2.5), at(DUEL_BLADE - 1), R.steel.h, true);
-    prPart(); prLine(at(1.2, -2.6), at(1.2, 2.6), R.silver.l); prPart(); prEll(at(1.6), 1.7, 1.7, R.silver, 0.6); prDot(at(-1.6), R.silver.l);
+    lookRapier(at, Looks.of('duelist') || WEAPON_LOOKS.duelNone);          // (v0.41.0) the rapier he wears (js/weapons.js)
     castArm(G.sR, G.elR, G.hand, R.coat, R.glove);
+    // (v0.43.0) a glint: a little four-point star, white at its heart. gls runs it along the blade from guard to point,
+    // eys pops one beside his eye. Their sizes (0..2) step, never scale.
+    const star = (c, r) => {
+      prPart(); prDot(c, R.steel.h);
+      for (let d = 1; d <= r; d++) { const col = d === 1 ? R.steel.l : R.violet.h; for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) prDot({ x: c.x + dx, y: c.y + dy }, col); }
+    };
+    if (p.gls > 0) { const len = (Looks.of('duelist') || WEAPON_LOOKS.duelNone).len || DUEL_BLADE, f = p.gls % 1 || 1; star(at(3 + f * (len - 5), -0.5), Math.floor(p.gls)); }
+    if (p.eys > 0) star({ x: Math.round(G.headX + 18), y: Math.round(G.headY + 9) }, Math.round(p.eys));
     sprKeep(st, true, o.tint, '#e8e0ff');
   },
   cloth(p, t) {
@@ -360,25 +371,75 @@ ART.duelist = {
     }
     return c;
   },
-  // Standing by: he breathes; now and then he turns the point in a small circle, or tips into the half bow.
-  // On his turn the point makes small circles at the enemy's eyes. Braced, he only breathes.
+  // Standing by (v0.42.0, the user: "a bit better idle animations"). He's showing off even when he waits:
+  //  - the point drawn in a slow circle at the enemy's eyes;
+  //  - a fencer's salute: the hilt up to his chin, blade straight up, a held beat with his chin raised, then a flick
+  //    down to guard;
+  //  - he steps back onto his back foot and leans away, bored, the blade low, twirling it in his fingers, then steps
+  //    in again;
+  //  - the small bow to the enemy;
+  //  - two fingers up to the mask, setting it straight.
+  //  - (v0.43.0, the user: "check his sword by inspecting it and nodding like 'yeah, thats good'") he lays the blade
+  //    level over his far hand and draws it back across his body, looking it over guard to point, then two nods.
+  // His shoulders ride a pixel up for the held beats. On his turn the point circles; braced, he only breathes.
   idle(p, t, id, c) {
     const q = castBreath(p, t, id);
     if (c.braced) return;
     if (c.ready) { p.wa += Math.round(3 * Math.sin(q * 3.1)); p.rHy += Math.round(Math.sin(q * 2.2)); return; }
-    const T = (t + id * 1.3) % 8.4;
-    if (T < 1.6) {
-      // the point drawn in a slow circle
-      const k = Math.floor(T * 30) / 30 / 1.6, s = Math.sin(Math.PI * k);
-      p.wa += 14 * s * Math.sin(k * TAU); p.rHy -= 2 * s; p.rHx += 2 * s;
-    } else if (T > 4.4 && T < 6.2) {
-      // a small bow to the enemy
-      const k = Math.floor((T - 4.4) * 30) / 30 / 1.8, s = Math.sin(Math.PI * k);
-      p.lean += 3 * s; p.tip += 12 * s; p.wa += 20 * s;
-    } else if (T > 6.7) {
-      // (v0.29.1, from the reference sheet) two fingers up to the mask, setting it straight
-      const k = Math.floor((T - 6.7) * 30) / 30 / 1.7, s = Math.min(1, Math.sin(Math.PI * k) * 1.6);
-      p.lEx += (4 - p.lEx) * s; p.lEy += (-25 - p.lEy) * s; p.lHx += (3 - p.lHx) * s; p.lHy += (-31 - p.lHy) * s; p.tip -= 4 * s; p.wk = s > 0.3 ? 0 : p.wk;
+    const T = (t + id * 1.3) % 20.4;
+    p.gls = 0; p.eys = 0;
+    // the point's circle
+    const a = castBump(T, 0, 1.7, 0.4, 0.4);
+    if (a) { const k = Math.floor(T * 30) / 30 / 1.7; p.wa += 14 * a * Math.sin(k * TAU); p.rHy -= 2 * a; p.rHx += 2 * a; }
+    // the salute: up (0.45 s), held, then snapped down (0.14 s)
+    const up = castBump(T, 2.4, 4.0, 0.45, 0.14);
+    if (up) {
+      p.rEx += (1 - p.rEx) * up; p.rEy += (-22 - p.rEy) * up; p.rHx += (3 - p.rHx) * up; p.rHy += (-27 - p.rHy) * up;
+      p.wa += (-88 - p.wa) * up; p.tip -= 8 * up; p.drop -= up > 0.9 ? 1 : 0;
     }
+    // the flick that ends it: the point overshoots past guard for a moment
+    const fl = castBump(T, 3.86, 4.3, 0.06, 0.3); if (fl) p.wa += 16 * fl;
+    // stepping back onto his back foot, leaning away with the blade low, twirling it
+    if (T > 6.0 && T < 9.6) {
+      const out = castStep(T, 6.0, p.fb, p.fb - 4), back = castStep(T, 9.2, p.fb - 4, p.fb), st = T < 9.2 ? out : back;
+      p.fb = st.x; p.fby = st.up;
+      const r = castBump(T, 6.1, 9.5, 0.35, 0.35);
+      p.lean -= 3 * r; p.drop += r > 0.5 ? 1 : 0; p.tip -= 4 * r; p.rHy += 2 * r; p.rHx -= 1 * r; p.wa += 4 * r;
+      // the twirl: three quick turns of the point, the wrist rolling
+      const tw = castBump(T, 6.9, 8.4, 0.2, 0.25);
+      if (tw) { const k = Math.floor(T * 30) / 30 - 6.9; p.rHy -= 4 * tw; p.rHx += 1 * tw; p.wa += 26 * tw * Math.sin(k * TAU * 2.1) - 10 * tw; p.rHx += Math.round(tw * Math.sin(k * TAU * 2.1)); }
+    }
+    // the small bow
+    const b = castBump(T, 10.6, 12.2, 0.5, 0.5); if (b) { p.lean += 3 * b; p.tip += 12 * b; p.wa += 20 * b; }
+    // the mask set straight
+    const m = castBump(T, 13.0, 14.7, 0.35, 0.45);
+    if (m) { const s2 = Math.min(1, m * 1.2); p.lEx += (4 - p.lEx) * s2; p.lEy += (-25 - p.lEy) * s2; p.lHx += (3 - p.lHx) * s2; p.lHy += (-31 - p.lHy) * s2; p.tip -= 4 * s2; p.wk = s2 > 0.3 ? 0 : p.wk; }
+    // the inspection (v0.43.0, the user: "pulling it across his body horizontally like a full inspection of each
+    // part"): the blade brought up level at his chest, laid over his flat far hand, then drawn back across his body so
+    // it slides over that hand and past his eyes, guard to point, with two stops on the way; two nods; back to guard
+    if (T >= 15.8 && T < 19.7) {
+      const k = Math.floor(T * 30) / 30;
+      const rest = [p.rEx, p.rEy, p.rHx, p.rHy, p.wa, p.tip, p.lean, p.lEx, p.lEy, p.lHx, p.lHy];
+      //            rEx  rEy  rHx  rHy   wa  tip lean  lEx  lEy lHx  lHy
+      const guard = [2, -18, 5, -23, -2, 12, 0, 6, -19, 9, -21];          // (the guard at his eyes, the blade on his far hand)
+      const mid = [-3, -18, -4, -23, -2, 12, 0, 6, -19, 9, -21];
+      const point = [-8, -18, -13, -23, -2, 16, -1, 6, -19, 9, -21];
+      const up = point.slice(0, 5).concat([0], point.slice(6));          // (he looks up from it)
+      const v = castKeys(k, [[15.8, rest], [16.2, guard], [16.5, guard], [16.95, mid], [17.25, mid.slice(0, 4).concat([-7], mid.slice(5))],
+        [17.4, mid], [17.85, point], [17.95, point], [18.15, up], [19.2, up], [19.7, rest]]);
+      [p.rEx, p.rEy, p.rHx, p.rHy, p.wa, p.tip] = v; p.lean = Math.round(v[6]); [p.lEx, p.lEy, p.lHx, p.lHy] = v.slice(7);
+      p.wk = k >= 15.95 && k < 19.5 ? 0 : p.wk;
+      // "yeah, that's good": he looks up from it and nods twice, the second smaller
+      // a beat looking at nothing, then a slow full nod and a smaller one. The shoulders lead, the head follows, the
+      // hips settle last and the blade hand dips with him, so it moves as one body.
+      const n1 = castBump(T, 18.3, 18.8, 0.22, 0.28), n2 = castBump(T, 18.84, 19.16, 0.14, 0.18);
+      p.tip += 10 * n1 + 8.4 * n2; p.lean += (n1 > 0.25 ? 1 : 0) + (n2 > 0.35 ? 1 : 0); p.drop += n1 > 0.55 ? 1 : 0;          // (one 8-degree tip each: a deeper tip smears the face)
+      p.rHy += Math.round(n1 * 1.4 + n2 * 0.6); p.rEy += Math.round(n1);
+      // the shine: as he tips the blade to the light a glint runs along it, guard to point; on the "yeah" a sparkle
+      // pops by his eye. (gls: whole part the glint's size, fraction where it is along the blade)
+      if (k >= 17.1 && k < 17.45) { const f = (k - 17.1) / 0.35; p.gls = (f < 0.25 || f > 0.8 ? 1 : 2) + Math.min(0.99, Math.max(0.01, f)); }
+      if (k >= 18.4 && k < 18.7) p.eys = k < 18.47 ? 1 : k < 18.6 ? 2 : 1;
+    }
+    castTipCap(p, (Looks.of('duelist') || WEAPON_LOOKS.duelNone).len || 27);
   },
 };

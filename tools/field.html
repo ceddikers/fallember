@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Field</title>
+<style>html, body { margin: 0; background: #05040a; color: #dfe4f6; font: 13px system-ui, sans-serif; } canvas { display: block; image-rendering: pixelated; }</style>
+<script>for (const s of ["../js/core.js", "../js/pix.js", "../js/lens.js", "../js/ui.js", "../js/stage.js", "../js/fieldlight.js", "../js/fields.js", "../js/fields2.js", "../js/fields-lit.js", "../js/fields-anim.js", "../js/fields-lit-a.js", "../js/fields-lit-b.js"]) document.write(`<script src="${s}?n=${Date.now()}"><\/script>`);</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// (v0.56.0) One field on its own, lit roughly as in a fight, at 2x: field.html?f=tidecourt&t=3&light=0
+const App = { wall: 0 };
+const Q = new URLSearchParams(location.search), id = Q.get('f') || 'tidecourt', T = +(Q.get('t') || 2), Z = +(Q.get('z') || 2);
+// &crop=x,y,w,h: only that part of the field (art pixels), at the zoom
+const CR = (Q.get('crop') || `0,0,${AW},${AH}`).split(',').map(Number);
+const cv = document.getElementById('c'); cv.width = CR[2] * Z; cv.height = CR[3] * Z;
+const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(Z, Z); g.translate(-CR[0], -CR[1]);
+App.wall = T;
+Stage.use(id);
+// the moving layers drawn straight (Lens.chunky stands in as a plain call on this context)
+Lens.chunky = fn => fn(g);
+g.drawImage(Stage.bg, -Stage.M, -Stage.M);
+const A = FIELD_ANIM[id];
+if (A) { if (A.tick) A.tick(T); if (A.under) A.under(g, T); if (A.back) A.back(g, T); }
+if (Q.get('light') !== '0') {
+  Light.build(T);
+  const L = document.createElement('canvas'); L.width = AW; L.height = AH; const q = L.getContext('2d');
+  q.fillStyle = `rgb(${Light.amb.map(v => Math.round(v * 255)).join()})`; q.fillRect(0, 0, AW, AH);
+  q.globalCompositeOperation = 'lighter';
+  for (const l of Light.list) { q.globalAlpha = Math.min(1, l.a); const ry = l.ry || 1; q.drawImage(Light.grad(l.col), l.x - l.r, l.y - l.r * ry, l.r * 2, l.r * 2 * ry); }
+  g.save(); g.globalCompositeOperation = 'multiply'; g.imageSmoothingEnabled = true; g.drawImage(L, 0, 0); g.restore();
+  g.imageSmoothingEnabled = false;
+}
+if (A && A.glow) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; A.glow(g, T); g.restore(); g.imageSmoothingEnabled = false; }
+if (A && A.front) A.front(g, T);
+g.drawImage(Stage.front, -Stage.M, -Stage.M);
+document.title = 'Field done';
+</script>
+</body>
+</html>

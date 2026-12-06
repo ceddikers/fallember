@@ -414,10 +414,17 @@ function sprDraw(g, st, x, y, o = {}) {
   const a = o.alpha === undefined ? 1 : o.alpha;
   if (a <= 0 || !st.w) return;
   const M = g.getTransform(), k = M.a;
-  let X = M.e + (Math.round(x) + st.ox) * k; const Y = M.f + (Math.round(y) + st.oy) * k, { w, h } = st;
+  let X = M.e + (Math.round(x) + st.ox) * k, Y = M.f + (Math.round(y) + st.oy) * k; const { w, h } = st;
   g.save();
   // (v0.29.0) flip: mirrored about the anchor (a fighter turned away, or mid-spin); its rims swap sides
   if (o.flip) { g.setTransform(-1, 0, 0, 1, M.e + (Math.round(x) - st.ox) * k, 0); X = 0; } else g.setTransform(1, 0, 0, 1, 0, 0);
+  // (plan 17) roll: the whole sprite turned (radians, in its facing's frame: negative tips the head back) about a point
+  // piv art pixels above its feet: the archer's backflip
+  if (o.roll) {
+    const pv = o.piv || 20, s1 = o.flip ? -1 : 1, c = Math.cos(o.roll), sn = Math.sin(o.roll);
+    g.setTransform(s1 * c, sn, -s1 * sn, c, M.e + Math.round(x) * k, M.f + (Math.round(y) - pv) * k);
+    X = st.ox * k; Y = (st.oy + pv) * k;
+  }
   const rL = o.flip ? o.rimR : o.rimL, rR = o.flip ? o.rimL : o.rimR;
   g.imageSmoothingEnabled = false;
   g.globalAlpha = a;

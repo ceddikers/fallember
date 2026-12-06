@@ -101,7 +101,7 @@ once over a chest's reward, then quiet; the map itself and a fight's rewards kee
 Phase 2 is reached by `Music.pick` when a boss fight turns (js/music.js). A won fight plays `won`
 once, then holds quiet over the results; a lost one plays `fallen`.
 
-## 3b. Boss themes waiting for their bosses (2026-12-05)
+## 3b. Boss themes waiting for their bosses (2026-12-05; all in the game from v0.53.x)
 
 The user: "each boss will get its own theme too in this game", then "start designing some new songs for the
 potential bosses of the future, just for placeholders or even potential use for now". Each has a phase 2 with
@@ -118,6 +118,51 @@ the user's to choose (00-README, section 2).
 
 When a boss is built: point `Music.pick` (js/music.js) at its id, decide its phase-2 moment, and load its file
 in index.html.
+
+**All three are in the game now (v0.53.x)**: the Frozen Bearer plays `boss-trio`, the rival's duel `boss-rival`, and
+the Hunter `boss-duskwing` (rows in 3c).
+
+## 3c. Music for everything built so far (v0.53.x, 2026-12-06)
+
+The user: "make sure theres music for everything so far too". Every screen, fight and scene now has a song. New songs:
+
+| id | Where | Title | Key, metre, tempo | Colour | The ember motif |
+|---|---|---|---|---|---|
+| `elite` | elite fights (the Golem elite, the White Stag, the Thing on the Roof) | Cinder and Bone | C minor, 4/4, 156 | horns, trombones and low strings on 3+3+2, choir oohs, taiko | horns open on it in minor (E-flat D C, G); the bridge sings it in E-flat on violins and choir |
+| `fight-mist` | act 2's fights (Mistpine Hollow, the Frozen Mere) | Mist Between the Pines | G minor, 6/8, 176 | koto turning in the mist, shakuhachi call, trembling strings, taiko in six | horn opens on it in G minor (B-flat A G, D); flute and violins sing it in B-flat |
+| `fight-deep` | act 3's fights in Hollowdeep mine | Hollowdeep | F minor, 4/4, 138 | marimba drips, shime, stabbing low brass, bassoon, the cave's hush (`amb: 'cave'`) | horns open on it in F minor (A-flat G F, C); violins and clarinet sing it in A-flat |
+| `bells` | fights at the Lantern Abbey (the Bell Wardens) | Bronze and Lantern | C minor, 4/4, 144 | tubular bells pealing and tolling, organ and pedals, choir, running cellos | horns in minor; the choir sings it broad in E-flat |
+| `yard` | the master's lessons in the Yard | The Way of the Blade | B-flat, 4/4, 120 | horn, oboe, pizzicato, woodblock, snare: a brisk march | horn opens on it (D C B-flat, F); the oboe has it in G minor |
+| `story` | cutscenes (the default) | Along the Way | E-flat, 4/4, 80 | piano, then violin, then flute; soft strings, harp | the piano's first bar |
+| `camp` | the camp between acts, and the scenes at a fire | Night at the Fire | A-flat, 6/8, 69 | piano rocking in six, harp, glockenspiel, then clarinet, cello | the piano's first bar (C B-flat A-flat, E-flat), and again to end the B half |
+| `lantern` | the kind stranger's scenes | The Lantern Man | A-flat, 3/4, 92 | piano and music box waltz, harp, pizzicato, an inner line sliding down by half steps; organ and clarinet in the minor half | sweet in A-flat to open, then bent into F minor with a B natural leaning on the C |
+| `ember` | the ember's voice (start of a run, carried home) | The Voice in the Blade | E-flat, 4/4, 56 | solo piano, a high harp now and then, a breath of strings | the first two bars, slow, half remembered |
+
+The hooks (`Music.pick`, js/music.js):
+
+| Moment | Song | Phase 2 |
+|---|---|---|
+| title; the opening cutscene | `title` | |
+| other cutscenes (`Music.SCENES`) | `story`; scenes that come off an event (the shrine, meeting the duelist, the rival on the road) keep `event`; the stranger and the bearer's sword `lantern`; the ember `ember` | |
+| town (every sub-screen: smith, yard, lore, gear) | `street` | |
+| the run's map, rewards, the pack | `road` (a chest's reward: `treasure`) | |
+| shop, event, rest | `shop`, `event`, `rest` | |
+| the camp between acts; a set scene at a fire (CampTalk scene) | `camp` (a Talk at a rest stays on `rest`) | |
+| the end of a run | cleared: `title` (home on the main theme); fallen: `fallen` once more | |
+| the Shell Beast | `boss-shell` | `boss-shell-2` from half health |
+| the Frozen Bearer | `boss-trio` | `boss-trio-2` the moment its blade is lit (`u.dark` cleared by `fightLight`, engine.js) |
+| the rival's duel | `boss-rival` | `boss-rival-2` from his half health |
+| any other boss (act 3's stand-in) | `boss` | `boss-2` when it turns |
+| a fight the Hunter drops into | `boss-duskwing` while she is in it | `boss-duskwing-2` from her half health (and after she falls) |
+| the master's lessons | `yard` | |
+| fights at the Abbey (Bell Wardens) | `bells` | |
+| other elites | `elite` | |
+| fights in the mine / Mistpine and the Mere | `fight-deep` / `fight-mist` | |
+| every other fight, practice | `fight` | |
+| a fight won / lost | `won` / `fallen` | |
+
+Still to come: area 2's monsters and places, and act 3's real boss (it keeps `boss`); a boss theme of its own when it is
+designed. The Abbey's boss arena (act 3's boss field) uses the boss song, not `bells`.
 
 ## 4. Writing more
 

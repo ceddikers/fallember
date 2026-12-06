@@ -32,7 +32,7 @@ HEAL.head = [
   'rRtrsSeSSSeS3rTr',
   'rRtrsSiSSSiS3rT.',
   'rRRtrsSSSSSsrTr.',
-  '.rRtrasSaSs.rT..',
+  '.rRtrasSSSs.rT..',
   '..rRtrasSa..rT..',
   '...rRt.aa...T...',
 ];
@@ -79,6 +79,10 @@ const HEAL_POSES = (function () {
   // her turn: the staff taken in both hands and leant forward, the lantern out in front
   P.ready = castPose(healHold(4, -17, -74, { ff: 5, fb: -4, drop: 1, lEx: 3, lEy: -20, lHx: 6, lHy: -22, glow: 0.55 }));
   P.settle = castPose(healHold(8, -16, -86, { ff: 4, fb: -3, glow: 0.4 }));
+  // (v0.48.0) Item: the free hand drawn back, then a bottle thrown up and forward to whoever it's for
+  P.tossW = castPose(Object.assign({}, P.ready, { lean: -1, drop: 1, lEx: -3, lEy: -18, lHx: -7, lHy: -15 }));
+  P.toss = castPose(Object.assign({}, P.ready, { lean: 2, lEx: 8, lEy: -24, lHx: 14, lHy: -30 }));
+  P.tossF = castPose(Object.assign({}, P.ready, { lean: 1, lEx: 8, lEy: -21, lHx: 14, lHy: -24 }));
   // the toll: the staff lifted, struck down on the ground (the lantern swings out and rings), swinging back
   P.tollUp = castPose(healHold(8, -22, -86, { ff: 4, fb: -4, lean: -1, tip: -6, lEx: 3, lEy: -22, lHx: 5, lHy: -27, pull: -0.5, glow: 0.6 }));
   P.toll = castPose(healHold(9, -15, -82, { ff: 5, fb: -4, drop: 2, lean: 1, tip: 5, lEx: 4, lEy: -18, lHx: 6, lHy: -20, pull: 1, glow: 1 }));
@@ -152,7 +156,7 @@ ART.healer = {
     // her feet under the robe, then the robe's skirt (it spreads to her stance), the white apron down its
     // front, gold at the hem
     for (const L of [G.back, G.front]) { prPart(); prCap({ x: L.F.x - 0.6, y: L.F.y + 1 }, { x: L.F.x + 2.2, y: L.F.y + 1.2 }, 1.2, 1.0, R.boot); }
-    const hy = G.hipY - 1, hemY = -2 - G.air, hl = Math.min(p.fb, -3) - 2.5, hr = Math.max(p.ff, 3) + 3;
+    const hy = G.hipY - 1, hemY = -2 - G.air, hm = Math.round(p.hem || 0), hl = Math.min(p.fb, -3) - 2.5 + hm, hr = Math.max(p.ff, 3) + 3 + hm;          // (plan 17, healer's songs) hem: the skirt's hem trailing her
     prPart(); prPoly([{ x: -4.5, y: hy }, { x: 4.5, y: hy }, { x: hr, y: hemY }, { x: hl, y: hemY }], R.robe, 0.5);
     prPart(); prPoly([{ x: 0, y: hy }, { x: 3.6, y: hy }, { x: hr - 2.6, y: hemY - 3 }, { x: hr - 6.4, y: hemY - 3 }], R.white, 0.3);
     for (let x = Math.ceil(hl) + 1; x < hr; x += 2) prDot({ x, y: hemY }, R.gold.l);
@@ -165,14 +169,7 @@ ART.healer = {
     for (let i = 1; i < B.length - 1; i++) prDot({ x: B[i].x + (i % 2 ? 0.6 : -0.4), y: B[i].y }, R.hair.l);
     prDot(B[B.length - 1], R.gold.l);
     // the staff: pale wood, a crook at its top, the lantern on its chain; little bells under the crook
-    prPart(); prCap(G.butt, G.top, 0.9, 0.9, R.wood);
-    prPart(); prCap(G.top, { x: G.top.x + 1.5, y: G.top.y - 1.5 }, 0.9, 0.8, R.wood); prCap({ x: G.top.x + 1.5, y: G.top.y - 1.5 }, G.hook, 0.8, 0.7, R.wood);
-    prDot({ x: G.top.x - 1, y: G.top.y + 3 }, R.brass.l); prDot({ x: G.top.x - 1, y: G.top.y + 5 }, R.brass.m);
-    const g = clamp(p.glow, 0, 1), LR = g > 0.25 ? R.lamp : R.dim, L = G.lamp;
-    prLine(G.hook, { x: L.x, y: L.y - 3 }, R.brass.m);
-    prPart(); prEll({ x: L.x, y: L.y - 2.4 }, 1.8, 0.9, R.brass); prEll({ x: L.x, y: L.y + 2.6 }, 1.8, 0.8, R.brass);
-    prPart(); prEll(L, 1.9, 2.2, LR, 0.4);
-    prDot(L, g > 0.7 ? LR.h : g > 0.25 ? LR.l : LR.m); if (g > 0.7) prDot({ x: L.x - 1, y: L.y }, LR.l);
+    lookLantern(G, R, p);          // (v0.41.0) the lantern she carries (js/weapons.js)
     // the near arm: her hand on the staff
     arm(G.sR, G.elR, G.hand, R.robe, R.skin);
     sprKeep(st, true, o.tint, '#fff4d0');

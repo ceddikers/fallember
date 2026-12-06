@@ -140,7 +140,7 @@ const MOVES = {
     hint: 'He charges: press the two keys that come up by him. Then all five cut keys come up: press each as its square closes.',
     note: 'The two charge keys in time: the cuts at full power.',
     // (dashAt: when he pushes off: after the charge)
-    dashAt: 2.0,
+    dashAt: 2.5,          // (v0.56.0: 0.5 s later, after the slower charge keys)
     // (v0.15.3, the user: "two buttons can be at the initial charge but the rest can be while attacking and
     // actually buttons near him, i don't want the row") Two charge keys come up together by him while he
     // raises the blade (beats: nothing lands; they power the cuts, engine.js fightUltCharge); then each cut's
@@ -151,24 +151,24 @@ const MOVES = {
     qte: { groups: [[0, 1], [2, 3, 4, 5, 6]] },
     lead: [[0.14, 'ulCall', 0.12]],
     blows: [
-      { at: 0.56, input: 'press', beat: true, wt: 0, wind: -0.06, sfx: 'flare', ult: 'charge',
+      { at: 0.95, input: 'press', beat: true, wt: 0, wind: -0.06, sfx: 'flare', ult: 'charge',
         keys: [[-0.05, 'ulCall', 0.04], [0, 'ulCall', 0.02, 'in']] },
-      { at: 0.80, input: 'press', beat: true, wt: 0, wind: -0.06, sfx: 'flare', ult: 'charge',
+      { at: 1.30, input: 'press', beat: true, wt: 0, wind: -0.06, sfx: 'flare', ult: 'charge',
         keys: [[0, 'ulCall', 0.02, 'in'], [0.25, 'ulCall2', 0.2]] },
-      { at: 2.42, input: 'press', wt: 5, str: 0.8, mag: 0.4, wind: -0.16, sfx: 'windA', ult: 'cut',
+      { at: 2.92, input: 'press', wt: 5, str: 0.8, mag: 0.4, wind: -0.16, sfx: 'windA', ult: 'cut',
         keys: [[-0.48, 'ready', 0.1], [-0.26, 'dash', 0.16, 'out'], [-0.16, 'flG', 0.07], [0, 'fl1', 0.045, 'in'], [0.09, 'fl1h', 0.05, 'out']],
         slash: { a0: 150, a1: -40, r: 42, w: 8 } },
-      { at: 2.72, input: 'press', wt: 5, str: 0.8, mag: 0.4, wind: -0.1, sfx: 'windB', ult: 'cut',
+      { at: 3.22, input: 'press', wt: 5, str: 0.8, mag: 0.4, wind: -0.1, sfx: 'windB', ult: 'cut',
         keys: [[0, 'fl2', 0.045, 'in'], [0.09, 'fl2h', 0.05, 'out']],
         slash: { a0: -150, a1: 70, r: 42, w: 8 } },
-      { at: 3.0, input: 'press', wt: 5, str: 0.8, mag: 0.4, wind: -0.1, sfx: 'windA', ult: 'cut',
+      { at: 3.5, input: 'press', wt: 5, str: 0.8, mag: 0.4, wind: -0.1, sfx: 'windA', ult: 'cut',
         keys: [[0, 'fl3', 0.045, 'in'], [0.09, 'fl3h', 0.05, 'out']],
         slash: { a0: 120, a1: -70, r: 44, w: 9 } },
-      { at: 3.28, input: 'press', wt: 5, str: 0.8, mag: 0.4, wind: -0.1, sfx: 'windB', ult: 'cut',
+      { at: 3.78, input: 'press', wt: 5, str: 0.8, mag: 0.4, wind: -0.1, sfx: 'windB', ult: 'cut',
         keys: [[0, 'fl4', 0.045, 'in'], [0.09, 'fl4h', 0.05, 'out']],
         slash: { a0: -170, a1: 40, r: 44, w: 9 } },
       // the fifth: up off the floor with the blade over his head, and down through it
-      { at: 3.94, input: 'press', wt: 16, str: 2.6, mag: 1.2, wind: -0.4, sfx: 'charge', ult: 'fall', burst: true,
+      { at: 4.44, input: 'press', wt: 16, str: 2.6, mag: 1.2, wind: -0.4, sfx: 'charge', ult: 'fall', burst: true,
         keys: [[-0.4, 'ulLow', 0.06], [-0.26, 'ulHang', 0.12], [-0.05, 'ulCoil', 0.2], [0, 'ulSlam', 0.05, 'in'], [0.18, 'ulSlamF', 0.1, 'out']] },
     ],
     tail: [[0.55, 'settle', 0.18], [0.86, 'home', 0.24]], end: 0.9,
@@ -196,6 +196,14 @@ const MOVES = {
   brace: {
     name: 'Brace', who: 'hero', ranged: true, delay: 0.8,
     lead: [[0.12, 'bracing', 0.12]], blows: [], tail: [], end: 0.55,
+  },
+  // (v0.48.0) Item: anyone in the party throws a bottle from the pouch (POUCH) to one of the party. No press: it lands
+  // by itself. Quicker than most moves, like an item in Final Fantasy.
+  useItem: {
+    name: 'Item', who: 'hero', ranged: true, ally: true, noCut: true, delay: 0.7, item: true,
+    lead: [[0.14, 'tossW', 0.14]],
+    blows: [{ at: 0.46, input: 'auto', wt: 0, item: true, keys: [[-0.1, 'toss', 0.08], [0, 'tossF', 0.06, 'in']] }],
+    tail: [[0.3, 'idle', 0.2]], end: 0.62,
   },
 
   // ---- the mage's moves (v0.13.0, docs/plan/04 section 4). She fights from where she stands (ranged).
@@ -440,6 +448,33 @@ const MOVES = {
     ],
     tail: [[0.36, 'recover', 0.2], [0.54, 'turn', 0.18, 'in'], [0.84, 'runHome', 0.3, 'lin'], [0.98, 'home', 0.14, 'out']], end: 1.0,
   },
+  // (more moves, Sparring Golem) its quick one and its slow one; poses, effects and sounds in js/golem.js.
+  // Shoulder Barge: no walk. It sinks, throws itself off its back foot in one long bound and drives its shoulder into
+  // him; off the recoil it twists back and swings the far arm round in a backhand. The fastest thing it does.
+  gmBarge: {
+    name: 'Shoulder Barge', who: 'golem', reach: 50, delay: 1,
+    lead: [[0.14, 'gmSet', 0.14]],
+    blows: [
+      { at: 0.8, input: 'guard', wt: 9, str: 0.7, wind: -0.6, sfx: 'gmGrind', body: true,
+        keys: [[-0.5, 'gmLurch', 0.16], [-0.1, 'gmBound', 0.4, 'lin'], [0, 'gmBarge', 0.1, 'in'], [0.16, 'gmBargeF', 0.16, 'out']] },
+      { at: 1.18, input: 'guard', wt: 6, str: 0.45, wind: -0.16, sfx: 'gWind', smear: 'far',
+        keys: [[-0.12, 'gmCoil2', 0.08], [0, 'gmBack', 0.1, 'in'], [0.16, 'gmBackF', 0.16, 'out']] },
+    ],
+    tail: [[0.36, 'recover', 0.2], [0.54, 'turn', 0.18, 'in'], [0.84, 'runHome', 0.3, 'lin'], [0.98, 'home', 0.14, 'out']], end: 1.0,
+  },
+  // Rune Blast: from where it stands. It plants its feet and folds its arms in over the rune in its chest; it hunches
+  // tighter and tighter while the rune heats and grit shakes off it; then it throws its arms wide and its chest open,
+  // and the rune's heat blows out across the floor onto him. Taken in full it leaves him Weak for two turns.
+  gmRune: {
+    name: 'Rune Blast', who: 'golem', ranged: true, delay: 1.4,
+    lead: [[0.2, 'brace', 0.2]],
+    blows: [
+      { at: 2.5, input: 'guard', wt: 13, str: 1.25, wind: -1.7, sfx: 'gmHum', body: true, inflict: { id: 'weak', n: 2 },
+        keys: [[-2.0, 'gmPlant', 0.3], [-1.5, 'gmGather', 0.4], [-1.1, 'gmGather2', 0.34], [-0.72, 'gmGather3', 0.3], [-0.4, 'gmCoil', 0.3], [-0.14, 'gmRearB', 0.22, 'in'],
+          [0, 'gmOpen', 0.12, 'in'], [0.3, 'gmOpenF', 0.3, 'out'], [0.74, 'rise', 0.4]] },
+    ],
+    tail: [[1.04, 'home', 0.3]], end: 1.06,
+  },
 
   // ---- the Tusker: a bristle-backed boar fiend
   // Gore: trots over, drops its head low and holds it, then hooks its tusks up.
@@ -542,6 +577,19 @@ const MOVES = {
 // in engine.js). weak, resist: lists of elements. passive: never takes a turn. ai(F, unit): picks an enemy's move.
 // (v0.8.0: the numbers are set so each fight takes as many clean chains, and each enemy blow takes the same share of the hero's health, as before the stats came in:
 // tools/check.js prints both.)
+// (v0.48.0) The pouch: what the Item command can use. Kept between runs in Bank.pouch (items.js); found after fights.
+// heal: a share of max HP; focus: Focus given; cleanse: clears bad statuses; raise: brings back a fallen one with
+// that share of max HP (only on the fallen).
+const POUCH = {
+  potion:  { name: 'Potion',        heal: 0.35,   hint: 'Heals 35% of max HP.',               tones: ['#ffffff', '#ff9aa8', '#c83a52'] },
+  draught: { name: 'Focus Draught', focus: 3,     hint: 'Gives 3 Focus.',                     tones: ['#ffffff', '#ffe08a', '#c88a2a'] },
+  clear:   { name: 'Clearwater',    cleanse: true, hint: 'Clears poison, blind, sleep and other bad statuses.', tones: ['#ffffff', '#a8e8ff', '#3a8ac8'] },
+  ash:     { name: 'Rising Ash',    raise: 0.3,   hint: 'Brings a fallen ally back with 30% of max HP.', tones: ['#ffffff', '#ffc070', '#e0503a'] },
+};
+const POUCH_ORDER = ['potion', 'draught', 'clear', 'ash'], POUCH_MAX = 5, POUCH_START = { potion: 3, draught: 1, clear: 1, ash: 1 };
+// who an item can go to: the fallen for Rising Ash, the standing for the rest
+const pouchFits = (id, u) => !!u && (POUCH[id].raise ? u.down : !u.down);
+
 const KITS = {
   puppet: { name: 'Stand-in', art: 'puppet', hp: 300, stats: { str: 25, def: 10, spd: 20 }, basic: 'testChain', counter: 1.9 },
   post: { name: 'Training post', art: 'post', hp: 600, stats: { def: 10 }, passive: true },
@@ -558,7 +606,7 @@ const KITS = {
   // stamp stays in MOVES for later.)
   // (No fighter has Plate yet. The user, 2026-12-04: "plate is good, and it should be something introduced later,
   // after the mage gets made". The stat works: add plate: n to an enemy's stats. With Plate 30 the golem was tuned to 1800 health.)
-  golem: { name: 'Sparring Golem', art: 'golem', hp: 2400, stats: { str: 42, def: 40, res: 5, spd: 18 }, stagger: 46, weak: ['storm'], moves: ['slam', 'smash', 'pound', 'barrage'], ai: (F, u) => aiMix(F, u, ['slam', 'barrage', 'smash', 'pound']) },
+  golem: { name: 'Sparring Golem', art: 'golem', hp: 2400, stats: { str: 42, def: 40, res: 5, spd: 18 }, stagger: 46, weak: ['storm'], moves: ['slam', 'smash', 'pound', 'barrage', 'gmBarge', 'gmRune'], ai: (F, u) => aiMix(F, u, ['slam', 'gmBarge', 'gmRune', 'barrage', 'smash', 'pound']) },          // (more moves, Sparring Golem: gmBarge, gmRune)
   tusker: { name: 'Tusker', art: 'tusker', hp: 1200, stats: { str: 32, def: 15, res: 10, spd: 18 }, stagger: 28, weak: ['frost'], moves: ['gore', 'charge', 'frenzy'], ai: (F, u) => aiMix(F, u, ['gore', 'frenzy', 'charge']) },
   duskwing: { name: 'Duskwing', art: 'duskwing', hp: 580, stats: { str: 28, def: 5, res: 15, spd: 24, eva: 15 }, stagger: 16, weak: ['storm'], resist: ['frost'], moves: ['rake', 'dive', 'flurry'], ai: (F, u) => aiMix(F, u, ['rake', 'flurry', 'dive']) },
 };
@@ -592,10 +640,14 @@ const FIGHTS = {
 const PARTY_HP = 1.6, PARTY_STR = 1.9, PARTY_SPD = 1.0;
 // (v0.26.0) three heroes (two companions, chosen at the Gate): the enemies grow again
 const PARTY3_HP = 2.5, PARTY3_STR = 2.9;
-function withParty(def, party) {
+// (v0.38.0) Where the party stands: he is at the front in the middle, the other two behind him, one up and one down
+// (the user's sketch). Whoever else has joined waits off the stage (bench) and can be swapped in.
+const PARTY_SLOTS = [{ dx: -10, dy: -40 }, { dx: 12, dy: 42 }], HERO_SLOT = { dx: 32, dy: 1 };          // (v0.38.0: clear of the command menu above and the party panel below)
+function withParty(def, party, bench) {
   if (!party || !party.length) return def;
   const h = def.heroes[0], out = Object.assign({}, def, { party: true });
-  out.heroes = [Object.assign({}, h, { x: h.x + 6, y: h.y + 10 })].concat(party.map((p, i) => Object.assign({ x: h.x - 44 - i * 40, y: h.y - 14 + i * 8 }, p)));
+  out.heroes = [Object.assign({}, h, { x: h.x + HERO_SLOT.dx, y: h.y + HERO_SLOT.dy })].concat(party.map((p, i) => Object.assign({ x: h.x + PARTY_SLOTS[i % 2].dx, y: h.y + PARTY_SLOTS[i % 2].dy }, p)));
+  out.bench = (bench || []).map(p => Object.assign({ x: -40, y: h.y }, p));
   out.enemies = def.enemies.map(e => { const st = Object.assign({}, KITS[e.kind].stats, e.stats || {}); st.str = Math.round((st.str || 0) * (party.length > 1 ? PARTY3_STR : PARTY_STR)); st.spd = Math.round((st.spd || 20) * PARTY_SPD); return Object.assign({}, e, { hpMax: Math.round((e.hpMax || KITS[e.kind].hp) * (party.length > 1 ? PARTY3_HP : PARTY_HP)), stats: st }); });
   return out;
 }
@@ -626,19 +678,21 @@ function actionKeys(a) {
   for (const k of m.lead || []) add(a.t0, k);
   if (a.callKeys) { for (const k of a.callKeys) add(0, k); K.sort((p, q) => p.t - q.t); }          // (v0.27.0) a song's call, on the fight clock
   const n = a.done ? a.bi : a.blows.length;
-  for (let i = 0; i < n; i++) { const b = a.blows[i]; for (const k of b.def.keys) add(b.L, k); }
+  for (let i = 0; i < n; i++) { const b = a.blows[i]; for (const k of b.def.keys) { add(b.L, k); if (k[0] === 0) K[K.length - 1].land = true; } }
   // (v0.27.2) a move that filled an enemy with the duelist's Marks ends with him taking his mask off
   // (v0.29.0) a move that leaves him past the enemy (m.blink): he blinks home first, and the rest follows from there
   // (a pose that would send him back out to the strike point becomes one where he stands)
   const bl = a.done && m.blink || 0;
   if (bl) add(a.lastL, [bl, 'home', 0.02, 'in']);
   if (a.done) for (const k of (a.unmask ? UNMASK_TAIL : a.remask ? REMASK_TAIL : a.cut ? m.cutTail || m.tail : m.tail)) add(a.lastL + bl, bl && k[1] === 'settle' ? [k[0], 'ready', k[2], k[3]] : k);
+  K.move = m;          // (smoothing pass) so a monster's move can turn off lag on the part it strikes with
   return K;
 }
 
 // The pose at time t: every channel eased at one speed from the last pose reached to the next.
 // base: the pose before the first key. P: the fighter's table of poses.
 function poseAt(K, P, base, t) {
+  if (P._sm) return smoothPoseAt(K, P, base, t, P._sm);          // (smoothing pass) monsters only; see below
   let cur = P[base], out = cur;
   for (const k of K) {
     if (t >= k.t) { cur = out = P[k.pose]; continue; }
@@ -649,6 +703,95 @@ function poseAt(K, P, base, t) {
       for (const c in cur) out[c] = cur[c] + (to[c] - cur[c]) * u;
     }
     break;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- (smoothing pass, 2026-12-06) monsters move as bodies
+// The user: "smooth out animations overall for enemies to look more natural". poseAt above eases every channel
+// from rest to rest, so a monster stops dead at every key and freezes between keys. A monster's art switches on
+// this instead with smoothArt(ART.x, { lag, hold }) (party arts never do: their moves are approved as they are).
+// Every key is still reached exactly at its time (blows land where they always did); what changes is between keys:
+//  - a channel that keeps going the same way through a key carries its speed through it (one curve through the
+//    keys, with monotone tangents, so it never overshoots a pose); where it turns round, it stops, as before.
+//    The eases keep their meaning ('in' arrives at speed, 'out' leaves at speed, 'lin' is even); with no key
+//    run-on this gives exactly the old curves;
+//  - a held pose lives: in a gap between keys each channel in `hold` creeps a little further the way it was
+//    going (the coil tightens, the weight settles) and the next key starts from there;
+//  - secondary parts lag: each channel in `lag` (seconds) follows the body through a soft spring, so tails,
+//    ears, wings and manes drag behind a move and swing past and settle after it stops. Never lag a part a
+//    blow is struck with (a move can turn lag off for some channels with `lagOff: [...]`).
+// All of it is a function of time: no state, no randomness.
+function smoothArt(A, o = {}) {
+  if (!A || !A.poses) return A;
+  Object.defineProperty(A.poses, '_sm', { value: Object.assign({ lag: {}, hold: {}, damp: 0.55 }, o), configurable: true, writable: true });
+  return A;
+}
+const SM_KERN = {};
+function smKernel(L, z) {          // a spring's impulse response, sampled at 60 a second and summed to 1
+  const key = L + ':' + z;
+  if (SM_KERN[key]) return SM_KERN[key];
+  const w = 2 * z / L, wd = w * Math.sqrt(1 - z * z), h = 1 / 60, n = Math.min(48, Math.ceil(5 / (z * w) / h)), ws = [];
+  let sum = 0;
+  for (let j = 0; j < n; j++) { const s = (j + 0.5) * h, v = Math.exp(-z * w * s) * Math.sin(wd * s); ws.push(v); sum += v; }
+  return (SM_KERN[key] = { h, ws: ws.map(v => v / sum) });
+}
+const smHarm = (a, b) => (a * b > 0 ? 2 * a * b / (a + b) : 0);
+// One channel's track through the keys: segments with their tangents, and the creep in the gaps.
+// Only the stretches where the channel moves are kept; between them it is held (a gap, or keys that leave it
+// where it is). A short pause between two moves the same way is closed up (the next move starts as the last one
+// arrives); a longer hold creeps, from the hold's start or the last landing in it, whichever is later.
+function smTrack(K, P, base, c, amp) {
+  const S = [], lands = [];
+  let prevE = -Infinity, v = P[base][c], last = null;
+  for (const k of K) {
+    const to = P[k.pose][c], s = Math.max(k.t - k.in, prevE), e = Math.max(k.t, s);
+    if (k.land) lands.push(e);
+    prevE = e;
+    if (Math.abs(to - v) < 1e-9) continue;
+    const g = { s, e, v0: v, v1: to, ease: k.ease, hs: last ? last.e : -Infinity, dv: 0 };
+    if (last) {
+      const dir = Math.sign(last.v1 - last.v0);
+      if (s - last.e < 0.06 && dir === Math.sign(to - v) && !lands.some(L => L > last.e + 1e-6 && L <= s + 1e-6)) g.s = last.e;
+      else {
+        for (const L of lands) if (L > g.hs && L <= s) g.hs = L;
+        if (amp) g.dv = amp * dir * clamp((s - g.hs - 0.1) / 0.35, 0, 1);
+        g.v0 += g.dv;
+      }
+    }
+    S.push(g); v = to; last = g;
+  }
+  for (const g of S) { const dur = g.e - g.s; g.d = dur > 1e-6 ? (g.v1 - g.v0) / dur : 0; }
+  for (let i = 0; i < S.length; i++) {
+    const g = S[i], A = S[i - 1], B = S[i + 1], d = g.d;
+    const joinA = A && g.s - A.e < 1e-6 && !g.dv, joinB = B && B.s - g.e < 1e-6 && !B.dv;
+    g.m0 = g.ease === 'out' ? 2 * d : g.ease === 'lin' ? d : joinA ? smHarm(A.d, d) : 0;
+    g.m1 = g.ease === 'in' ? 2 * d : g.ease === 'lin' ? d : joinB ? smHarm(d, B.d) : 0;
+  }
+  return { S, v0: P[base][c] };
+}
+function smEval(T, t) {
+  const S = T.S;
+  for (const g of S) {
+    if (t >= g.e) continue;
+    if (t >= g.s) {
+      const h = g.e - g.s, u = (t - g.s) / h, u2 = u * u, u3 = u2 * u;
+      return (2 * u3 - 3 * u2 + 1) * g.v0 + (u3 - 2 * u2 + u) * h * g.m0 + (-2 * u3 + 3 * u2) * g.v1 + (u3 - u2) * h * g.m1;
+    }
+    const v = g.v0 - g.dv;          // held from the last key, creeping
+    return g.dv ? v + g.dv * smooth((t - g.hs) / (g.s - g.hs)) : v;
+  }
+  return S.length ? S[S.length - 1].v1 : T.v0;
+}
+function smoothPoseAt(K, P, base, t, sm) {
+  const out = {}, off = K.move && K.move.lagOff;
+  for (const c in P[base]) {
+    const T = smTrack(K, P, base, c, sm.hold[c] || 0), L = off && off.includes(c) ? 0 : sm.lag[c] || 0;
+    if (!L) { out[c] = smEval(T, t); continue; }
+    const k = smKernel(L, sm.damp);
+    let y = 0;
+    for (let j = 0; j < k.ws.length; j++) y += k.ws[j] * smEval(T, t - (j + 0.5) * k.h);
+    out[c] = y;
   }
   return out;
 }

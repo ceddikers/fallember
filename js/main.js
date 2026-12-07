@@ -468,12 +468,13 @@ function render(t) {
   Light.apply(g);
   HeroFx.drawBack(g, t);
   View.drawSlowBack(g, t);
-  Lens.chunky(q => Fx.drawFloor(q, t));
+  Lens.chunky(q => { Fx.drawFloor(q, t); View.drawAimFloor(q, t); });
   View.draw(g, t);
   Lens.chunky(q => { Fx.draw(q, t); View.drawFx(q, t); });
   Light.glow(g, View.glows(t));
   Stage.drawFront(g);
   HeroFx.drawFlash(g, t);
+  View.drawImpact(g, t);          // (v0.62.0) the counter's impact frame
   // (plan 16, Thing on the Roof) an enemy that hangs high (art.camTall) lives at the top of the screen: less depth blur
   const tallK = View.vis && View.vis.some(v => v.u.side === 'enemy' && v.art && v.art.camTall) ? 0.4 : 1;
   Lens.end(App.ctx, { tilt: 0.85 * tallK * (1 - 0.7 * HeroFx.cut(t)) });
@@ -481,7 +482,7 @@ function render(t) {
   Tips.begin();
   if (!App.noHud) drawHud(t);
   if (!App.noHud) Tutorial.draw(t);
-  if (!App.noHud) Coach.draw(t);          // (v0.59.0)
+  if (!App.noHud && typeof Coach !== 'undefined') Coach.draw(t);          // (v0.59.0; the film page has no coach)
   if (!App.noHud) { MageFx.drawUI(t); PartyFx.drawUI(t); }
   HeroFx.drawUI(t);
   if (!App.noHud && !Options.open && !Glossary.open) Tips.draw();
@@ -566,6 +567,7 @@ function drawHud(t) {
       G.restore();
     }
   }
+  if (hide < 1) drawAimMarks(t);          // (v0.62.0) who an enemy goes for, in every fight
   // the camera moves: what is drawn over a fighter goes where the camera shows it
   for (const v of View.vis) {
     const u = v.u;
@@ -760,14 +762,14 @@ function drawHud(t) {
 const PARTY_ROW = 25;
 function drawParty(t, offBot) {
   const F = App.F, hs = F.units.filter(q => q.side === 'hero'), n = hs.length, extra = PARTY_ROW * (n - 1), g = UI.g;
-  const up = Math.round((1 - uiEase(UIA.since('fight', F) - 0.3, 0.15)) * 50) + offBot, a = F.act, aimed = a && a.actor.side === 'enemy' && !a.done ? a.target : null;
+  const up = Math.round((1 - uiEase(UIA.since('fight', F) - 0.3, 0.15)) * 50) + offBot, a = F.act, AIM = View.aimOf(F), aimed = AIM && !(View.slowK(t) > 0) ? AIM.units : [];
   g.save(); g.translate(0, up);
   uiSlab(0, AH - 49 - extra, 186, 33 + extra, { lean: 14 });          // (v0.62.0: wider, for the ultimate's ring)
   const blink = Math.floor(t * 5) % 2, cost = Menu.previewCost();
   hs.forEach((u, i) => {
     const y = AH - 36 - PARTY_ROW * (n - 1 - i), v = View.of(u), mine = F.turn === u && F.phase === 'menu', name = u.kind === 'hero' ? 'HERO' : u.name.toUpperCase();
     if (mine) { uiBox(5, y - 6, 3, 3, HY.hot[1]); uiBox(6, y - 5, 1, 1, '#fff6dc'); }
-    if (aimed === u) uiBox(5, y - 7, 3, 5, blink ? '#ff5a4a' : '#c8283a');
+    if (aimed.includes(u)) uiBox(5, y - 7, 3, 5, blink ? '#ff5a4a' : '#c8283a');
     // (v0.32.0) under a quarter of their health, the name pulses red
     const low = !u.down && u.hp < u.hpMax * 0.25, pulse = low && Math.floor(t * 3) % 2 === 0;
     uiText(name, 12, y, { color: u.down ? HY.faint : pulse ? '#ff5a4a' : mine ? '#ffffff' : low ? '#ff9a8a' : HY.dim, track: 1 });
@@ -808,15 +810,39 @@ function drawParty(t, offBot) {
     }
   });
   g.restore();
-  // over their heads: who a mend is aimed at, and who an enemy goes for
+}
+
+// (v0.62.0) Over their heads, in any fight (it used to be drawn with the party panel only, so a fight with the hero alone had
+// none): who a mend is aimed at, and who an enemy goes for
+function drawAimMarks(t) {
+  const F = App.F, hs = F.units.filter(q => q.side === 'hero'), AIM = View.aimOf(F), aimed = AIM && !(View.slowK(F.t) > 0) ? AIM.units : [];
   for (const u of hs) {
     const v = View.of(u);
     if (!v.tag || u.down) continue;
     const tg = View.toUI(v.tag.x, v.tag.y), bob = Math.floor(t * 4) % 2, ax = tg.x, ay = Math.max(40, tg.y) - 8 + bob;
     const heal = Menu.mode === 'target' && Menu.pick && Menu.pick.move.ally && Menu.aims(u);
-    if (!heal && aimed !== u) continue;
-    for (let i = 0; i < 5; i++) uiBox(ax - 4 + i, ay + i, 9 - i * 2, 1, heal ? (i < 2 ? '#fff6dc' : '#f2c860') : (i < 2 ? '#ffb0a0' : '#e8503a'));
-    uiBox(ax - 5, ay - 1, 11, 1, heal ? '#5a4020' : '#4a1014');
+    if (!heal && !aimed.includes(u)) continue;
+    if (heal) {
+      for (let i = 0; i < 5; i++) uiBox(ax - 4 + i, ay + i, 9 - i * 2, 1, i < 2 ? '#fff6dc' : '#f2c860');
+      uiBox(ax - 5, ay - 1, 11, 1, '#5a4020');
+      continue;
+    }
+    // (v0.62.0) an enemy's aim: a bold red arrow over each one it goes for, the next blow's bouncing and brightest
+    const now = AIM.now === u, hop = now ? [0, -2, -3, -2][Math.floor(t * 8) % 4] : bob, ay2 = Math.max(40, tg.y) - 4 + hop, hot = Math.floor(t * 6) % 2;
+    // a stem and a head, outlined dark: a down arrow you can't miss
+    uiBox(ax - 4, ay2 - 10, 9, 7, '#2a0608'); uiBox(ax - 3, ay2 - 9, 7, 6, now ? (hot ? '#ff6a4a' : '#ffb0a0') : '#c8283a'); uiBox(ax - 3, ay2 - 9, 7, 1, now ? '#ffffff' : '#ff9a8a');
+    for (let i = 0; i < 9; i++) uiBox(ax - 9 + i, ay2 - 3 + i, 19 - i * 2, 1, '#2a0608');
+    for (let i = 0; i < 8; i++) uiBox(ax - 8 + i, ay2 - 3 + i, 17 - i * 2, 1, now ? (i < 2 ? '#ffffff' : i < 5 ? (hot ? '#ff6a4a' : '#ffb0a0') : '#e8402e') : (i < 2 ? '#ff9a8a' : '#c8283a'));
+  }
+  // a move at the whole party says so, over the middle of them
+  if (AIM && AIM.whole && aimed.length) {
+    const tags = aimed.map(u => View.of(u)).filter(v => v.tag).map(v => View.toUI(v.tag.x, v.tag.y));
+    if (tags.length) {
+      const cx = Math.round(tags.reduce((n, p) => n + p.x, 0) / tags.length), top = Math.max(52, Math.min(...tags.map(p => p.y)) - 18), w = uiTextW('WHOLE PARTY', { track: 1 }) + 12;
+      uiBox(cx - Math.round(w / 2), top - 8, w, 11, 'rgba(42,6,8,0.86)');
+      uiBox(cx - Math.round(w / 2), top - 9, w, 1, Math.floor(t * 6) % 2 ? '#ff5a3a' : '#c8283a');
+      uiText('WHOLE PARTY', cx, top, { color: '#ffd8c8', edge: 'line', align: 'center', track: 1 });
+    }
   }
 }
 

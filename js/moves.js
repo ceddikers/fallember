@@ -668,6 +668,9 @@ function blowScale(b) {
 // can take a few seconds to play his animation"), then his far hand goes to the mask, pulls it away with his head
 // tossed back (the flick, at UNMASK_AT), swings out wide behind him with the mask in it, and holds there a moment.
 // Keys from the last landing; the move ends at UNMASK_END.
+// (v0.62.0) a volley's rhythm (m.volley, engine.js): the least time between two beats, and the least rest between the set
+// and the shots (the user: "after a second")
+const VOLLEY_GAP = 0.2, VOLLEY_REST = 0.8;
 const UNMASK_TAIL = [[0.24, 'settle', 0.12], [0.5, 'home', 0.22], [0.86, 'mkFace', 0.26], [1.16, 'mkFace', 0.3], [1.3, 'mkPull', 0.12, 'out'], [1.54, 'mkSwing', 0.2, 'out'], [2.0, 'mkHold', 0.3], [2.4, 'home', 0.34]];
 const UNMASK_AT = 1.3, UNMASK_END = 2.45;
 // (v0.28.1, v0.28.2) and putting it back on once his Marks are spent, the same backwards: home, the mask in his hand
@@ -711,7 +714,7 @@ function poseAt(K, P, base, t) {
       let u = (t - s) / (k.t - s);
       u = k.ease === 'in' ? u * u : k.ease === 'out' ? 1 - (1 - u) * (1 - u) : k.ease === 'lin' ? u : smooth(u);
       const to = P[k.pose]; out = {};
-      for (const c in cur) out[c] = c === 'turn' ? cur[c] + (((to[c] - cur[c]) % 360 + 540) % 360 - 180) * u : cur[c] + (to[c] - cur[c]) * u;          // (v0.57.4: turn, the short way round)
+      for (const c in cur) out[c] = c === 'turn' || c === 'pa' ? cur[c] + (((to[c] - cur[c]) % 360 + 540) % 360 - 180) * u : cur[c] + (to[c] - cur[c]) * u;          // (v0.57.4: turn, the short way round)
     }
     break;
   }
@@ -756,7 +759,11 @@ function smTrack(K, P, base, c, amp) {
   const S = [], lands = [];
   let prevE = -Infinity, v = P[base][c], last = null;
   for (const k of K) {
-    const to = P[k.pose][c], s = Math.max(k.t - k.in, prevE), e = Math.max(k.t, s);
+    // (v0.61.0, the Sackhead's wheel) turn and pa (a held pole's angle) go the short way round here too, as in poseAt: each key unwrapped
+    // against the last, so a pole can be whirled in steps of under 180 and come home without unwinding
+    let to = P[k.pose][c];
+    if (c === 'turn' || c === 'pa') to = v + (((to - v) % 360 + 540) % 360 - 180);
+    const s = Math.max(k.t - k.in, prevE), e = Math.max(k.t, s);
     if (k.land) lands.push(e);
     prevE = e;
     if (Math.abs(to - v) < 1e-9) continue;
@@ -811,6 +818,19 @@ function smoothPoseAt(K, P, base, t, sm) {
 function checkMove(id) {
   const m = MOVES[id], bad = [];
   let prevEnd = (m.lead || []).reduce((a, k) => Math.max(a, k[0]), 0);
+  // (v0.62.0) a volley's blows are made from its rhythms (engine.js fightStart): every beat at least VOLLEY_GAP after the one
+  // before, the set starting after the lead, a rest of at least VOLLEY_REST before the shots, notes for every beat
+  if (m.volley) {
+    const V = m.volley;
+    if (V.start < prevEnd - 1e-9) bad.push(`the set starts at ${V.start} before the lead ends at ${prevEnd}`);
+    if (V.rest < VOLLEY_REST - 1e-9) bad.push(`a rest of ${V.rest} s (needs ${VOLLEY_REST})`);
+    V.pats.forEach((p, i) => {
+      if (p[0] !== 0) bad.push(`rhythm ${i + 1} does not start at 0`);
+      for (let j = 1; j < p.length; j++) if (p[j] - p[j - 1] < VOLLEY_GAP - 1e-9) bad.push(`rhythm ${i + 1} beat ${j + 1} comes ${(p[j] - p[j - 1]).toFixed(2)} s after the last (needs ${VOLLEY_GAP})`);
+      if (V.notes && V.notes[i % V.notes.length].length < p.length) bad.push(`rhythm ${i + 1} has more beats than notes`);
+    });
+    return bad;
+  }
   m.blows.forEach((b, i) => {
     const first = b.at + b.keys[0][0] - b.keys[0][2];
     if (i === 0 && first < prevEnd - 1e-9) bad.push(`blow 1 gathers at ${first.toFixed(3)} before the lead ends at ${prevEnd.toFixed(3)}`);

@@ -509,6 +509,18 @@ function fightStart(F, actor, moveId, target) {
     else for (const c of a.call) a.callKeys.push([c.t - 0.08, 'tollUp', 0.06], [c.t, 'toll', 0.04, 'in'], [c.t + 0.1, 'tollF', 0.06, 'out']);
     a.callKeys.push([r0 - 0.25, 'ready', 0.15]);
   }
+  // (v0.62.0) a volley (m.volley, an enemy's): it sets its shots in the air one on each beat of a rhythm (the set), and
+  // after a rest of about a second fires them in the very same rhythm (the user: "setting the feathers ... into the air
+  // and then after a second they shoot at the player with the exact same rhythm"). One of the move's rhythms is picked by
+  // the seed and the moment. A shot leaves at its beat and lands fly seconds later, so the landings keep the rhythm too:
+  // each is one blow, guarded. Blow defs: the move's first blow for every shot, its last (when it has two) for the last.
+  if (m.volley) {
+    const V = m.volley, vr = makeRng((Math.imul(F.seed, 2654435789) ^ Math.imul(F.n + 11, 1597334677)) >>> 0), pi = Math.floor(vr() * V.pats.length);
+    const pat = V.pats[pi], n = pat.length, len = pat[n - 1], c0 = t0 + V.start, r0 = c0 + len + V.rest, last = m.blows[m.blows.length - 1];
+    a.vol = { pat: pi, sets: pat.map(o => c0 + o), fires: pat.map(o => r0 + o), fly: V.fly, notes: (V.notes || [])[pi % Math.max(1, (V.notes || []).length)] || null };
+    a.blows = pat.map((o, i) => ({ def: i === n - 1 ? last : m.blows[0], i, L: r0 + o + V.fly, input: 'guard', grade: null, pressT: null, d: null, dmg: 0, at: null, open: 0, holdT: null }));
+    a.callKeys = V.keys ? V.keys(a.vol) : [];
+  }
   a.blows.forEach((b, i) => {
     // a blow takes presses once the one before it has landed: an unanswered blow keeps the press for
     // itself until its late window closes (it stays the current blow), so the windows never fight
@@ -930,9 +942,13 @@ function fxTurnStart(F, u) {
 }
 
 // A blow lands: work out what it does from how it was answered.
+// (v0.62.0) the party's counter together: each one's own counter times this, and the stagger it does times the other.
+// (v0.62.1) they go one after another, each their own counter, PARTY_COUNTER_STEP fight seconds apart; the move's
+// end waits for them
+const PARTY_COUNTER_K = 0.6, PARTY_COUNTER_STAG = 1.5, PARTY_COUNTER_STEP = 0.5;
 function fightResolve(F, a, b) {
   const m = a.move, attacking = a.actor.side === 'hero', g = b.grade, M = modsOf(F, attacking ? a.actor : a.target), inTime = g === 'clean' || g === 'good';
-  let evaded = false, bled = null, exposed = null, gilded = false, reapedGold = 0, thorn = 0, dmg = 0, counter = 0, counterStag = 0, crit = false, tempo = null, heal = 0, ward = 0, warded = 0, sunder = 0, marked = 0, reaped = 0, blessed = null, raised = null, item = null;
+  let partyCounter = null, evaded = false, bled = null, exposed = null, gilded = false, reapedGold = 0, thorn = 0, dmg = 0, counter = 0, counterStag = 0, crit = false, tempo = null, heal = 0, ward = 0, warded = 0, sunder = 0, marked = 0, reaped = 0, blessed = null, raised = null, item = null;
   const splash = [], heals = [];
   // (a move that strikes every enemy, m.all: once the one it was aimed at is down, it goes on at the next)
   if (attacking && m.all && a.target.down && F.living('enemy').length) a.target = F.living('enemy')[0];
@@ -1106,6 +1122,19 @@ function fightResolve(F, a, b) {
         counterStag = (COUNTER_STAG + COUNTER_STAG_BLOW * more) * M.counterMul * M.counterStag;
         if (M.primed) hero.primed = M.primed;                                                       // (Riposte Primer)
         if (M.coverFocus) for (const h of F.living('hero')) if (h !== hero) fightGain(h, M.coverFocus);   // (Covering Call)
+        // (v0.62.0) a move at the whole party (m.spread) blocked perfectly by every one of it it reached: the party counters
+        // together (the user: "if its full party then they should do a full party counter"), each with their own
+        // counter, PARTY_COUNTER_K of it each
+        const hit = [...new Set(a.blows.map(q => q.tgt).filter(Boolean))];
+        if (m.spread && hit.length >= 2) {
+          partyCounter = F.living('hero').map(h => {
+            const K2 = KITS[h.kind];
+            return { unit: h, dmg: fightDamage(h, a.actor, K2.counterMag ? { mag: K2.counterMag + COUNTER_PER_BLOW * more } : { str: (K2.counter || 0) + COUNTER_PER_BLOW * more }, null,
+              PARTY_COUNTER_K * M.counterMul * critMul(h) * (a.actor.broken ? M.breakMult : 1) * fightSpread(F), F.K) };
+          });
+          counter = partyCounter.reduce((n, q) => n + q.dmg, 0) + (M.reflect ? Math.round(M.reflect * a.blows.reduce((n, q) => n + (q.full || 0), 0)) : 0);
+          counterStag *= PARTY_COUNTER_STAG;
+        }
       }
       if (inTime && M.thorn && !a.actor.down) thorn = Math.max(1, Math.round(full * M.thorn));          // (v0.27.1, Barbed Guard)
       if (g === 'clean' && M.blockHeal && !a.target.down) { heal = Math.min(a.target.hpMax - a.target.hp, Math.ceil(a.target.hpMax * M.blockHeal)); a.target.hp += heal; }
@@ -1257,12 +1286,13 @@ function fightResolve(F, a, b) {
     // (and the hold on contact the view gives the last blow, so the follow-through isn't rushed to make up for it)
     a.tailLate = T && T.length ? Math.max(0, F.t + freezeOf(g, blowWeight(b.def)) - (b.L + (m.blink || 0) + T[0][0] - T[0][2])) : 0;
     if (a.tailLate) { a.endT += a.tailLate; if (a.unmask) a.actor.bareAt += a.tailLate; if (a.remask) a.actor.maskAt += a.tailLate; }
+    if (partyCounter && partyCounter.length > 1) { const w = PARTY_COUNTER_STEP * (partyCounter.length - 1); a.endT += w; a.tailLate = (a.tailLate || 0) + w; }
   }
   fightOdLand(F, a, b, { attacking, g, dmg, crit, heal, heals, splash, reaped, reapedGold, bled, exposed, tempo, sunder });          // (v0.62.0)
   let h = F.digest;
   for (const v of [F.n, GRADES.indexOf(g), dmg, counter, crit ? 1 : 0, ...F.units.map(u => u.focus), ...F.units.map(u => u.heat), ...F.units.map(u => u.echoes.length), ...F.units.map(u => u.hp)]) h = Math.imul(h ^ v, 16777619) >>> 0;
   F.digest = h;
-  fightEmit(F, 'land', { act: a, blow: b, grade: g, dmg, counter, crit, tempo, heal, d: b.d, broke: broke ? foe : null, splash, heals, ward, warded, shatter, thorn, sunder, marked, reaped, blessed, raised, gilded, reapedGold, bled, exposed, evaded, item });
+  fightEmit(F, 'land', { act: a, blow: b, grade: g, dmg, counter, party: partyCounter, crit, tempo, heal, d: b.d, broke: broke ? foe : null, splash, heals, ward, warded, shatter, thorn, sunder, marked, reaped, blessed, raised, gilded, reapedGold, bled, exposed, evaded, item });
 }
 
 // How far an action sets its fighter's next turn back: the move's delay, or for a hero what the

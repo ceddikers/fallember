@@ -438,14 +438,14 @@ const MageFx = {
     av.stagger = { t0, hitAt: SLOW.hit, dir: adir };
     av.hit = null;
     V.warp = { act: a, at: b.L, t0, hold: SLOW.hit + 0.12, catch: 0.14 };
-    V.slowmo = { t0, x: (hv.x + av.x) / 2, y: Math.min(hv.y, av.y) - 30, ex: av.x };
+    V.slowmo = Object.assign(V.slowAt(hv, av), { t0, ex: av.x, P: e.slowP, cont: e.slowCont, keep: e.slowKeep, from: e.slowFrom });          // (v0.62.1: the party's counter)
     const R = q => V.realAfter(q);
     Sfx.play('slowmo'); Sfx.real('lance', R(SLOW.hit - 0.06)); Sfx.real('counter', R(SLOW.hit)); Sfx.real('frost', R(SLOW.hit + 0.01)); Sfx.counterVoice('mage', R);          // (v0.57.3: her own slow-motion voice; the hero's fire charge is gone)
     Fx.ring({ x: hv.x, y: hv.y, t0: t0 + 0.06, r0: 36, r1: 6, life: SLOW.prep - 0.06, tones: [MFX.frost[4], MFX.frost[3], MFX.frost[1]] });
     // (her pose at the throw: release, a little after the hit time)
     const A = hv.art, cr = A.crystal(A.poses.release), from = { x: hv.u.x + cr.x, y: hv.u.y + cr.y };
     Fx.kind('iceForm', { fixed: from, t0: t0 + 0.12, life: SLOW.hit - 0.2, seed: 21 });
-    const cc = { x: av.x + adir * 12, y: av.y - (av.art.hitY || 25) - 8 };
+    const cc = { x: av.x + adir * 12, y: V.hitY ? V.hitY(av, (av.art.hitY || 25) + 8) : av.y - (av.art.hitY || 25) - 8 };
     Fx.kind('iceLance', { x0: from.x, y0: from.y, x1: cc.x, y1: cc.y, t0: t1 - 0.06, fly: 0.06, life: 0.09 });
     Fx.kind('shards', { x: cc.x, y: cc.y, n: 22, life: 0.6, t0: t1, speed: 220, spread: 1.6, ang: -30, cols: [MFX.frost[0], MFX.frost[1], MFX.frost[2], MFX.frost[3], MFX.frost[4], MFX.frost[4]] });
     Fx.kind('frostBloom', { x: av.u.x, y: av.u.y, n: 8, r: 24, t0: t1 + 0.03, life: 1.2, seed: 31 });

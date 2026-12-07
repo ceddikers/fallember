@@ -20,9 +20,15 @@ const AUTO_FOCUS = 0.25;
 
 // What an enemy's moves carry on average (the STR of all their blows), read once from its kit
 const AUTO_MOVE = {};
+// (v0.62.0) what a move's blows add up to: a volley's (m.volley) by its rhythms' average count of shots
+function autoMoveSum(m) {
+  const one = b => (b.str || 0) + (b.mag || 0), B = m.blows || [];
+  if (m.volley && B.length) { const n = m.volley.pats.reduce((k, p) => k + p.length, 0) / m.volley.pats.length; return one(B[0]) * (n - 1) + one(B[B.length - 1]); }
+  return B.reduce((n, b) => n + one(b), 0);
+}
 function autoMoveStr(kind) {
   if (AUTO_MOVE[kind] != null) return AUTO_MOVE[kind];
-  const L = (KITS[kind].moves || []).map(id => (MOVES[id].blows || []).reduce((n, b) => n + (b.str || 0) + (b.mag || 0), 0)).filter(n => n > 0);
+  const L = (KITS[kind].moves || []).map(id => autoMoveSum(MOVES[id])).filter(n => n > 0);
   return (AUTO_MOVE[kind] = L.length ? L.reduce((a, b) => a + b, 0) / L.length : 2.6);
 }
 // A rough move of an enemy against a hero, taken in full, through the hero's defences, ward and Brace

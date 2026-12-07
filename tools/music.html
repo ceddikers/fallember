@@ -33,7 +33,7 @@
 <div class="credit">Instrument samples: VSCO 2 Community Edition by Versilian Studios (CC0); choir, koto, shamisen, shakuhachi, taiko,
 woodblock and a few more from the Fluid R3 GM SoundFont by Frank Wen (CC-BY 3.0). See music/samples/CREDITS.txt.</div>
 <script>
-const FILES = ['title', 'street', 'road', 'fight', 'boss', 'won', 'stops', 'boss-shell', 'boss-duskwing', 'boss-trio', 'boss-rival', 'boss-stranger', 'boss-sable', 'boss-bearer', 'elite', 'places', 'story'];   // (v0.53.x) every boss theme is in the game now; elite, places and story are the acts' and the story's songs
+const FILES = ['title', 'street', 'road', 'fight', 'boss', 'won', 'stops', 'boss-shell', 'boss-duskwing', 'boss-trio', 'boss-rival', 'boss-stranger', 'boss-sable', 'boss-bearer', 'elite', 'elites', 'places', 'story'];   // (v0.53.x) every boss theme is in the game now; elite, places and story are the acts' and the story's songs
 const BARS = [];   // bars that don't add up (filled while the songs load)
 function load(src) { return new Promise(ok => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { console.warn('missing', src); ok(); }; document.head.appendChild(s); }); }
 (async () => {
@@ -54,7 +54,7 @@ function load(src) { return new Promise(ok => { const s = document.createElement
 
 function start() {
   const AC = new AudioContext(), cards = {}, ids = Object.keys(SONGS);
-  const FIGHTY = ['fight', 'won', 'fallen', 'elite', 'fight-mist', 'fight-deep', 'bells', 'yard'], MAP = ['road', 'shop', 'rest', 'event', 'treasure', 'camp'], groups = [['PLACES', id => !FIGHTY.includes(id) && !MAP.includes(id) && !id.startsWith('boss')], ['THE MAP', id => MAP.includes(id)], ['FIGHTS', id => FIGHTY.includes(id)], ['BOSSES', id => id.startsWith('boss') && !/-2$/.test(id)]];
+  const FIGHTY = ['fight', 'won', 'fallen', 'elite', 'elite-ogre', 'elite-stag', 'elite-roof', 'elite-wardens', 'fight-mist', 'fight-deep', 'bells', 'yard'], MAP = ['road', 'shop', 'rest', 'event', 'treasure', 'camp'], groups = [['PLACES', id => !FIGHTY.includes(id) && !MAP.includes(id) && !id.startsWith('boss')], ['THE MAP', id => MAP.includes(id)], ['FIGHTS', id => FIGHTY.includes(id)], ['BOSSES', id => id.startsWith('boss') && !/-2$/.test(id)]];
   const box = document.getElementById('cards');
   for (const [name, f] of groups) {
     const these = ids.filter(f); if (!these.length) continue;

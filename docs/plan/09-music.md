@@ -157,7 +157,11 @@ The hooks (`Music.pick`, js/music.js):
 | any other boss (act 3's stand-in) | `boss` | `boss-2` when it turns |
 | a fight the Hunter drops into | `boss-duskwing` while she is in it | `boss-duskwing-2` from her half health (and after she falls) |
 | the master's lessons | `yard` | |
-| fights at the Abbey (Bell Wardens) | `bells` | |
+| other fights at the Abbey | `bells` | |
+| the Road Ogre (v0.64.1) | `elite-ogre`: **The Nailed Club**, D minor, 126: bassoon and tuba lumbering over giant-drum footsteps, the club landing every fourth bar; then the horns stand up to him with the motif | |
+| the White Stag | `elite-stag`: **The Frost Crown**, B minor, 6/8, 132: a shime gallop, the mist's shakuhachi, one more glockenspiel glint each bar as the crown grows; The Hollow Herd: horns and choir over the Neapolitan C, the crown shattering down the bells | |
+| the Thing on the Roof | `elite-roof`: **Out of Reach**, C-sharp minor, 112: pizzicato creeping, drips, an organ pedal, six high violin eyes, a viola swaying on a half step; Brought Down: horns and taiko | |
+| the Bell Wardens | `elite-wardens`: **Two Bells, One Rhythm**, F minor, 132: the great bell (tubes and horn) calls, the hand bells (glockenspiel and flute) answer; In Tune: together with choir and organ | |
 | other elites | `elite` | |
 | fights in the mine / Mistpine and the Mere | `fight-deep` / `fight-mist` | |
 | every other fight, practice | `fight` | |

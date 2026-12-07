@@ -65,13 +65,12 @@ burns gold for the end: an ice bearer fighting with fire.
 | 1 | **Coffin** | A breath of white frost over one of them: an ice coffin | magic |
 | 1 to 2 | **Set piece: The Mere Gives Way** | He drives the ice sword into the floor. Cracks spread across the whole stage. The floor drops away and the camera follows the party down under the ice. The giant's crust is left frozen in the ceiling, and he steps out of it | |
 | 2 | **Silt Lunge** | He sinks into a crouch, then shoots along the bottom at one of them, a ring closing ahead of him | physical, 1 |
-| 2 | **Riptide** | He swims out into the open water, loops round behind the party and cuts through each of them in turn | physical, 1 each |
 | 2 | **Dead Calm** | The water goes dead still and he vanishes in it. A ring forms on one of them, then he's there; then another | cunning, 2 |
 | 2 | **Anchor** | He swims up to the ice ceiling, turns over, and dives sword first onto one of them | physical, 1 heavy |
 | 2 | **Coffin** | As in phase 1, but here a coffin left two of his turns hurts the one inside | magic |
 | 2 to 3 | **Set piece: The Ember Wakes** (at 25%) | The camera comes in; a hand to his chest; the ember lights and flares; the water turns hot gold, his sword catches fire, and the steam pushes out at each of them | |
 | 3 | **Steam Cut** | He cuts through a column of steam he made; the cut comes out of it burning | magic, 2 |
-| 3 | Silt Lunge, Riptide, Anchor | Back again, now with a burning blade | |
+| 3 | Silt Lunge, Anchor | Back again, now with a burning blade | |
 | 3 | **Thaw** (ultimate, once, at 15%) | The camera comes in on his chest as the ember flares. The ice ceiling breaks into a thousand shards, all lit gold. They rain on the party, each fighter blocking their own string as their shards glint. Then one cut of fire through all three, and the steam blows out to the edges of the screen | ultimate |
 
 **The end:** he kneels. The ember in his chest goes out slowly. One line, about the form he kept (a hint that the

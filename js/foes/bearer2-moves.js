@@ -27,8 +27,6 @@
 //   and the ring reaches them as it lands: the ring is the cue.
 //   fgLunge   Silt Lunge        down into a crouch, a kick off the floor in a cloud of silt, and he flies flat through
 //                               the water like a thrown spear, through one of them; drifts to a stop behind. 1 hit.
-//   fgRip     Riptide           he spins, and rides the current in a great loop round the whole party, behind them
-//                               and back along the front, cutting each one as he comes past. 1 each.
 //   fgCalm    Dead Calm         the water goes still and he's gone in it; a ring closes on one of them, and he's
 //                               there; then on another. 2 hits.
 //   fgAnchor  Anchor            he swims up high, turns head down and drops on one of them point first. 1 heavy hit.
@@ -36,7 +34,7 @@
 // Set piece, at 25%: fgWake  THE EMBER WAKES. A hand to his chest; the ember in it lights gold; the water boils; the
 //   blade catches fire; the steam blasts out through each of them. 1 each. Phase 3: frost and water do half again
 //   (the mage's), fire half (weak: frost, water; resist: fire).
-// Phase 3, THE LAST EMBER (25-0%): the lit blade; Silt Lunge, Riptide and Anchor burn, and
+// Phase 3, THE LAST EMBER (25-0%): the lit blade; Silt Lunge and Anchor burn, and
 //   fgSteam   Steam Cut         the blade dragged up through the water raises a wall of steam; he walks into it, and
 //                               the burning cut comes out of it at them, then a backhand. 2 hits.
 // Ultimate, once, at 15%: fgThaw  THAW. The ember flares; the ice above breaks into a thousand shards lit gold and
@@ -116,12 +114,7 @@ Object.assign(MOVES, {
     ],
     tail: [[0.7, 'luSlow', 0.45, 'out'], [1.1, 'luTurn', 0.4], [2.2, 'swimHome', 1.1, 'lin'], [2.6, 'homeTurn', 0.4, 'out']], end: 2.6,
   },
-  fgRip: {
-    name: 'Riptide', who: 'bearer', ranged: true, stay: true, delay: 1.3, plan: fb2RipPlan, fbPath: true,
-    lead: [[0.4, 'rpSet', 0.4], [0.9, 'rpSpin1', 0.5, 'in'], [1.3, 'rpSpin2', 0.4, 'lin'], [1.6, 'rpSwim', 0.3, 'out']],
-    blows: [0, 1, 2].map(i => fb2Beat(2.4 + i * 0.6, [[-0.16, 'rpCoil', 0.12, 'out'], [0, 'rpCut', 0.06, 'in'], [0.14, 'rpSwim', 0.14, 'out']], { wt: 7, str: 0.62, sfx: 'fbWhoosh', fbRing: true })),
-    tail: [[0.9, 'rpSwim', 0.2], [1.25, 'luSlow', 0.35, 'out'], [1.26, 'luSlowY', 0.01], [1.7, 'homeTurn', 0.44, 'out']], end: 1.75,
-  },
+
   fgCalm: {
     name: 'Dead Calm', who: 'bearer', ranged: true, stay: true, delay: 1.1, plan: fb2CalmPlan, fbPath: true,
     lead: [[0.45, 'clmSet', 0.45], [1.0, 'clmStill', 0.55, 'out']],
@@ -235,26 +228,6 @@ function fb2LungePlan(F, a) {
   const u = a.actor, tg = a.target, dir = tg.x < u.x ? -1 : 1, b = a.blows[0];
   a.fbLunge = { x0: u.x, y0: u.y, x1: tg.x, y1: tg.y, x2: tg.x + dir * 70, t0: b.L - 0.5, hit: b.L, t2: b.L + 0.95 };
 }
-// Riptide: a loop round the party, behind them leftward and back along the front; each cut when he comes past one
-// on the way back (planned once, the cuts timed from where the loop reaches them)
-function fb2RipPlan(F, a) {
-  fb2Row(F, a);
-  const t0 = fb2T0(a), hs = a.blows.filter(b => b.def.fb2Each).map(b => b.tgt);
-  const xs = hs.map(q => q.x), lo = Math.min(...xs) - 70, cy = hs.reduce((s, q) => s + q.y, 0) / Math.max(1, hs.length);
-  // behind (up the screen) from home to the far end, round, then along the front (down the screen) to the right
-  const P = { x0: a.actor.x, y0: a.actor.y, lo, back: cy - 66, front: cy + 34, t0: t0 + 1.6, turn: t0 + 2.3, t1: 0 };
-  // the front pass: from lo to home in speed v; each one cut as he passes them, at least 0.55 s apart
-  const order = hs.slice().sort((p, q) => p.x - q.x);
-  // (2026-12-07, the user: "he should just cut while he swims by and no delay": one even swim through them, each cut
-  // as he passes; still at least 0.45 s apart, one beat each)
-  let t = P.turn + 0.6, lastX = lo + 6, lastY = P.front;
-  const cuts = [];
-  for (const q of order) { t += Math.max(0.45, Math.hypot(q.x - lastX, q.y - lastY) / 300); cuts.push({ q, t }); lastX = q.x; lastY = q.y; }
-  for (const b of a.blows) if (b.def.fb2Each) { const c = cuts.find(c => c.q === b.tgt); b.L = c.t; }
-  a.blows.sort((p, q) => p.L - q.L);
-  P.cuts = cuts; P.t1 = cuts.length ? cuts[cuts.length - 1].t + 0.45 : t + 0.45;
-  a.fbRip = P;
-}
 // Dead Calm: two of them (or one twice); where and when he comes out of the water
 function fb2CalmPlan(F, a) {
   const L = fb2Free(F), t0 = fb2T0(a);
@@ -364,8 +337,8 @@ function fb2Free1(F, c, how) {
 
 // ---------------------------------------------------------------- its mind
 // Phase 1: Glacier Fall, Mere Breaker, Reflection Cut, Frost Crown, and a Coffin now and then.
-// At 60%: The Mere Gives Way (its first turn there). Phase 2: Silt Lunge, Riptide, Dead Calm, Anchor, Coffin.
-// At 25%: The Ember Wakes. Phase 3: Steam Cut, Silt Lunge, Riptide, Anchor; the ember heals him back to 35%; Boiling Point from 32%; Thaw once at 22%;
+// At 60%: The Mere Gives Way (its first turn there). Phase 2: Silt Lunge, Dead Calm, Anchor, Coffin.
+// At 25%: The Ember Wakes. Phase 3: Steam Cut, Silt Lunge, Anchor; the ember heals him back to 35%; Boiling Point from 32%; Thaw once at 22%;
 // The Last Form from 14%, where he also gets faster (each new one comes first, the moment he has it).
 // A Coffin only with two of them free, and never two running; the cold eats at one left in a coffin under the ice.
 function fb2Ai(F, u) {
@@ -387,8 +360,8 @@ function fb2Ai(F, u) {
   m.cof = (m.cof || 0) + 1;
   if (free >= 2 && cofs === 0 && m.prev !== 'fgCoffin' && m.cof >= (m.cofs ? 4 : 3)) { m.cof = 0; m.cofs = (m.cofs || 0) + 1; return done('fgCoffin'); }
   const L = m.phase === 1 ? ['fgFall', 'fgBreak', 'fgMirror', 'fgCrown', 'fgMirror']
-    : m.phase === 2 ? ['fgLunge', 'fgRip', 'fgCalm', 'fgAnchor', 'fgLunge']
-    : ['fgSteam', 'fgLunge', 'fgRip', 'fgAnchor', 'fgSteam', ...(k <= 0.32 ? ['fgBoil', 'fgBoil'] : []), ...(k <= 0.14 ? ['fgForm', 'fgForm'] : [])];
+    : m.phase === 2 ? ['fgLunge', 'fgCalm', 'fgAnchor', 'fgLunge']
+    : ['fgSteam', 'fgLunge', 'fgAnchor', 'fgSteam', ...(k <= 0.32 ? ['fgBoil', 'fgBoil'] : []), ...(k <= 0.14 ? ['fgForm', 'fgForm'] : [])];
   // (each of its new moves comes once before any comes twice)
   m.seen = m.seen || {};
   const fresh = L.filter(id => !m.seen[id]).sort((x, y) => (['fgForm', 'fgBoil'].includes(y) ? 1 : 0) - (['fgForm', 'fgBoil'].includes(x) ? 1 : 0));
@@ -402,7 +375,7 @@ const FB2_OLD = KITS.bearer;
 KITS.bearerOld = FB2_OLD;
 KITS.bearer = { name: 'The Frozen Bearer', art: 'bearer', boss: true, hp: 11800, stats: { str: 54, mag: 40, def: 26, res: 22, spd: 18, eva: 0 }, stagger: 64,
   weak: ['fire'], resist: ['frost'], coffins: true, eva2: 40, eva3: 25,
-  moves: ['fgFall', 'fgBreak', 'fgMirror', 'fgCrown', 'fgCoffin', 'fgGive', 'fgLunge', 'fgRip', 'fgCalm', 'fgAnchor', 'fgWake', 'fgSteam', 'fgThaw', 'fgBoil', 'fgForm'], ai: fb2Ai };
+  moves: ['fgFall', 'fgBreak', 'fgMirror', 'fgCrown', 'fgCoffin', 'fgGive', 'fgLunge', 'fgCalm', 'fgAnchor', 'fgWake', 'fgSteam', 'fgThaw', 'fgBoil', 'fgForm'], ai: fb2Ai };
 // (in the game, its new look must have loaded too: if js/foes/bearer2-fx.js didn't, the old fight is used)
 if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => { if (!(typeof ART !== 'undefined' && ART.bearerFB && ART.bearerFB.fb2)) KITS.bearer = FB2_OLD; });
 

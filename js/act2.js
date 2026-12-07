@@ -240,7 +240,7 @@ EVENTS.rivalDuel = {
 Run.duel = function (enc) {
   const s = this.s;
   s.duel = true;
-  const def = withParty({ name: enc.name, heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y, hp: s.hp, hpMax: s.hpMax, stats: this.stats() }], enemies: placeEnemies(enc.kinds) }, [], []);
+  const def = withParty({ name: enc.name, heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y, hp: s.hp, hpMax: s.hpMax, stats: this.stats(), od: s.od || 0 }], enemies: placeEnemies(enc.kinds) }, [], []);
   def.field = actField(s, 'fight');
   startRunFight(this.dress(def), (s.seed * 131 + s.n * 7919) >>> 0, this.mods(), 'fight');
 };
@@ -248,6 +248,7 @@ Run.duel = function (enc) {
 function duelOver(F) {
   const s = Run.s, hero = F.units.find(u => u.side === 'hero'), won = F.over === 'won';
   s.duel = false;
+  if (hero) s.od = hero.od || 0;          // (v0.62.0) the ultimate's gauge goes on
   Bank.story.rival1 = won ? 'won' : 'lost';
   Bank.story.rivalScore = { him: (Bank.story.rivalScore && Bank.story.rivalScore.him) || 0, you: (Bank.story.rivalScore && Bank.story.rivalScore.you) || 0 };
   if (won) Bank.story.rivalScore.you++; else Bank.story.rivalScore.him++;

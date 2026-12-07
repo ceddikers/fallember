@@ -33,10 +33,10 @@ const PLACES = [
   { id: 'tannery', name: 'The Tannery', text: 'Armor will be made here.' },
 ];
 const TOWN_TITLE = { town: 'THE TOWN', gate: 'THE GATE', pick: 'THE GATE', forge: 'THE FORGE', craft: 'CRAFT', temper: 'TEMPER', break: 'BREAK DOWN', store: 'THE STOREHOUSE', yard: 'THE YARD',
-  stall: 'THE STALL', trade: 'TRADE UP', archive: 'THE ARCHIVE', hearth: 'THE HEARTH', home: 'HOME', party: 'THE PARTY', arts: 'ARTS', art: 'ARTS', kit: 'THE GATE' };
+  stall: 'THE STALL', trade: 'TRADE UP', archive: 'THE ARCHIVE', hearth: 'THE HEARTH', home: 'HOME', party: 'THE PARTY', arts: 'ARTS', art: 'ARTS', kit: 'THE GATE', charge: 'ULTIMATE CHARGE' };
 // (craft is reached from the Forge or from the stall: Town.from says which)
 const TOWN_UP = { town: 'street', gate: 'street', forge: 'street', store: 'street', yard: 'street', pick: 'kit', kit: 'gate', craft: 'forge', temper: 'forge', break: 'forge',
-  stall: 'street', trade: 'stall', archive: 'street', hearth: 'street', home: 'street', party: 'gate', arts: 'gate', art: 'kit' };
+  stall: 'street', trade: 'stall', archive: 'street', hearth: 'street', home: 'street', party: 'gate', arts: 'gate', art: 'kit', charge: 'kit' };
 // (v0.57.6) The Gate shows the party's faces; one picked opens their gear (mode 'kit': sword, armor, charm, arts).
 // The user: "can we make it so it shows the player's portraits instead and when you click on them, it shows the gear".
 // At home the duelist has his mask off.
@@ -81,7 +81,7 @@ const Town = {
     if (App.screen !== 'town') { this.visit++; uiWipeStart(); }
     App.screen = 'town'; App.runKind = null;
     this.mode = mode; this.n++; this.arm = null; this.t0 = App.wall;
-    if (!['gate', 'kit', 'pick', 'art'].includes(mode)) Bank.who = 'hero';          // (outfitting someone else is the Gate's business only)
+    if (!['gate', 'kit', 'pick', 'art', 'charge'].includes(mode)) Bank.who = 'hero';          // (outfitting someone else is the Gate's business only)
     if (!['hero'].concat(partyOf()).includes(Bank.who)) Bank.who = 'hero';
     if (!keep) this.sel = 0;
     if (mode === 'pick') { const i = this.rows().findIndex(r => r.piece && Bank.worn[this.slot] === r.piece.uid); this.sel = Math.max(0, i); }
@@ -108,7 +108,11 @@ const Town = {
       .concat([{ label: 'Set out', go: true, act: () => { Sfx.play('ui'); Bank.who = 'hero'; App.seed = Bank.runs + 1; Run.start(App.seed); } }]);
     if (m === 'kit') return SLOTS.map(slot => ({ slot, piece: Bank.wornPiece(slot), act: () => { Sfx.play('ui'); this.slot = slot; this.open('pick'); } }))
       // (v0.26.0) the skills and ultimate they carry, where there is a choice (js/arts.js)
-      .concat(ARTS[Bank.who] ? [{ label: 'Arts', artsRow: true, act: () => { Sfx.play('ui'); this.who = Bank.who; this.open('art'); } }] : []);
+      .concat(ARTS[Bank.who] ? [{ label: 'Arts', artsRow: true, act: () => { Sfx.play('ui'); this.who = Bank.who; this.open('art'); } }] : [])
+      // (v0.62.0) how their ultimate's gauge fills (engine.js OD_MODES)
+      .concat(OD_KITS[Bank.who] ? [{ label: 'Ultimate charge', chargeRow: true, act: () => { Sfx.play('ui'); this.open('charge'); } }] : []);
+    // (v0.62.0) the ways they know to fill it (only the ones learned show)
+    if (m === 'charge') return (OD_KITS[Bank.who] || []).filter(id => odKnown(Bank.who, id)).map(id => ({ odMode: id, act: () => { odSaved().pick[Bank.who] = id; Bank.save(); Sfx.play('brace'); this.open('kit', true); } }));
     if (m === 'party') return ROSTER.filter(rosterOpen).map(kind => ({ member: kind, act: () => { if (partyToggle(kind)) Sfx.play('brace'); else this.no('Two go with him. Send one home first.'); } }));
     if (m === 'arts') return ['hero'].concat(partyOf()).filter(k => ARTS[k]).map(kind => ({ artist: kind, act: () => { Sfx.play('ui'); this.who = kind; this.open('art'); } }));
     if (m === 'art') { const who = ARTS[this.who] ? this.who : 'hero', A = ARTS[who]; return A.skills.concat(A.ults).filter(id => artsKnown(who, id)).map(id => ({ art: id, who, act: () => { if (!artsKnown(who, id)) return this.no('Not learned yet: ' + Levels.waits(who, id).toLowerCase() + '.'); if (artsToggle(who, id)) Sfx.play('brace'); else this.no(artsOf(who).skills.includes(id) ? 'He must carry one.' : 'No room: leave one behind first.'); } })); }
@@ -316,7 +320,7 @@ const Town = {
     else { if (m === 'party' || m === 'arts') this.drawParty(open); /* (with the Gate's longer list the rows would stand over their heads) */ if (m === 'gate') this.drawGate(t, w, open); else this.drawRows(t, w, open); this.drawDetail(t, w, open); }
     if (this.msg && App.wall - this.msg.t0 < 1.8) uiText(this.msg.text, AW / 2, AH - 22, { color: '#ffe08c', edge: 'line', align: 'center' });
     uiText(VERSION, AW - 7, AH - 7, { color: HY.body, edge: 'line', align: 'right' });
-    const verb = { town: 'enter', gate: (this.rows()[this.sel] || {}).go ? 'set out' : 'gear', kit: 'choose', pick: 'wear', arts: 'open', art: 'take or leave', party: partyOf().includes((this.rows()[this.sel] || {}).member) ? 'send home' : 'take along', forge: 'open', stall: 'open', craft: 'craft', trade: 'trade', temper: 'temper', break: this.arm ? 'break it' : 'break down', yard: 'fight' }[m];
+    const verb = { town: 'enter', gate: (this.rows()[this.sel] || {}).go ? 'set out' : 'gear', kit: 'choose', pick: 'wear', charge: 'use it', arts: 'open', art: 'take or leave', party: partyOf().includes((this.rows()[this.sel] || {}).member) ? 'send home' : 'take along', forge: 'open', stall: 'open', craft: 'craft', trade: 'trade', temper: 'temper', break: this.arm ? 'break it' : 'break down', yard: 'fight' }[m];
     uiKeys(m === 'home' ? [['SPACE', 'go on']] : m === 'store' || m === 'hearth' ? [['SHIFT', 'back']] : [['ARROWS', 'choose']].concat(verb ? [['SPACE', verb]] : [], this.up() ? [['SHIFT', 'back']] : [['ESC', 'options']]), 320, AH - 5);
   },
 
@@ -416,6 +420,13 @@ const Town = {
       } else if (r.artsRow) {
         uiText('ARTS', tx, y + 11, { color: HY.hot[2], track: 1 });
         uiText('skills and ultimates carried', tx, y + 23, { color: on ? '#ffffff' : HY.cream });
+      } else if (r.chargeRow) {
+        uiText('ULTIMATE CHARGE', tx, y + 11, { color: HY.hot[2], track: 1 });
+        uiText(OD_MODES[odModeOf(Bank.who)].name, x + this.LW - 10, y + 11, { color: on ? '#ffffff' : '#ffd08a', align: 'right' });
+      } else if (r.odMode) {
+        const use = odModeOf(Bank.who) === r.odMode;
+        uiText(OD_MODES[r.odMode].name, tx, y + 11, { color: use ? '#ffd08a' : on ? '#ffffff' : HY.body });
+        uiText(use ? 'IN USE' : '', x + this.LW - 10, y + 11, { color: HY.gold, align: 'right' });
       } else if (r.artist) {
         const L = artsOf(r.artist);
         uiText(KITS[r.artist].name.toUpperCase(), tx, y + 11, { color: on ? '#ffffff' : HY.cream, track: 1 });
@@ -574,11 +585,27 @@ const Town = {
       y = this.drawHero(x, y, H, alt) + 6; line();
       const p = m === 'pick' ? r && r.piece : r && r.slot ? r.piece : null;
       if (p) { const on = m === 'pick' && this.drawWeaponOn(p.id, X + W - 58, y + 104, open); this.drawPiece(p.id, p.lv, x, y + 2, on ? tw - 104 : tw); }
+      else if (r && r.chargeRow) {
+        const md = odModeOf(Bank.who);
+        head('ULTIMATE CHARGE');
+        y = uiWrap('Their ultimate costs no Focus. It has its own gauge, the ring by their health, and it is ready when the ring is full. The gauge keeps its charge from fight to fight on a run.', x, y, tw, { color: HY.body }) + 6;
+        uiText(OD_MODES[md].name.toUpperCase(), x, y, { color: '#ffd08a', track: 1 }); y += 12;
+        y = uiWrap(OD_MODES[md].short, x, y, tw, { color: HY.gold }) + 6;
+        uiWrap('More ways to fill it are learned by fighting.', x, y, tw, { color: HY.dim });
+      }
       else if (r && r.artsRow) {
         const A = artsOf(Bank.who);
         head('CARRIED');
         for (const id of A.skills.concat([A.ult])) { uiText(MOVES[id].name, x, y, { color: id === A.ult ? '#ffd08a' : HY.body }); y += 11; }
       } else uiWrap(m === 'pick' ? 'Wear nothing in this slot.' : 'Nothing worn. Space: choose a piece.', x, y + 2, tw, { color: HY.faint });
+    } else if (m === 'charge') {
+      // (v0.62.0) a way to fill the ultimate's gauge: what fills it
+      if (r && r.odMode) {
+        head(OD_MODES[r.odMode].name.toUpperCase());
+        y = uiWrap(OD_MODES[r.odMode].short, x, y, tw, { color: HY.body }) + 8;
+        uiWrap(odModeOf(Bank.who) === r.odMode ? 'This is the one in use.' : 'Space: fill the ultimate this way instead.', x, y, tw, { color: HY.dim });
+      }
+      uiWrap('More ways to fill it are learned by fighting.', x, 318, tw, { color: HY.dim });
     } else if (m === 'art' || m === 'arts') {
       // a move: what it is, what it costs, what it does
       const M = r && r.art ? MOVES[r.art] : null;

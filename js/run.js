@@ -36,7 +36,7 @@ const BOONS = {
   crushing:    { tier: 2, name: 'Crushing Blows', text: 'Hits on broken enemies deal double damage.', mod: { breakMult: 2 }, set: true },
   emberHeart:  { tier: 2, name: 'Ember Heart',    text: 'Skills and ultimates deal 25% more damage.', mod: { skillMul: 1.25 }, mul: true },
   deepCut:     { gone: true, tier: 2, name: 'Deep Cut',       text: 'Critical hits deal 35% more damage.', stat: { cdmg: 35 } },
-  lastLight:   { tier: 2, name: 'Last Light',     text: 'The ultimate costs 1 less Focus.', mod: { ultDiscount: 1 } },
+  lastLight:   { tier: 2, name: 'Last Light',     text: 'The ultimate\'s gauge fills a quarter faster.', mod: { odRate: 0.25 } },          // (v0.62.0: was 1 less Focus)
   // (v0.26.0) more of them (the user, 2026-12-05: "start developing boons"). Some use what crafted gear already
   // does to a fight; all: added to everyone's stats, the party's too; for: offered only while that one is on
   // the run, and about their own gauge.
@@ -267,10 +267,10 @@ const Run = {
   fight(enc, kind) {
     const s = this.s;
     if (typeof hunterJoins === 'function') enc = hunterJoins(s, enc, kind);          // (v0.51.0) the hunter may drop in
-    const all = (s.party || []).map(p => ({ kind: p.kind, hp: p.hp, hpMax: p.hpMax, stats: this.statsOf(p.kind) }));
+    const all = (s.party || []).map(p => ({ kind: p.kind, hp: p.hp, hpMax: p.hpMax, stats: this.statsOf(p.kind), od: p.od || 0 }));          // (v0.62.0: od, the ultimate's gauge, carried)
     // (v0.56.0) an encounter may scale its enemies (scale: { hp, str }), for a stand-in boss tuned to the party's levels
     const foes = placeEnemies(enc.kinds).map(e => !enc.scale ? e : Object.assign(e, { hpMax: Math.round(KITS[e.kind].hp * (enc.scale.hp || 1)), stats: { str: Math.round(KITS[e.kind].stats.str * (enc.scale.str || 1)) } }));
-    const def = withParty({ name: enc.name, heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y, hp: s.hp, hpMax: s.hpMax, stats: this.stats() }], enemies: foes },
+    const def = withParty({ name: enc.name, heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y, hp: s.hp, hpMax: s.hpMax, stats: this.stats(), od: s.od || 0 }], enemies: foes },
       all.slice(0, PARTY_MAX), all.slice(PARTY_MAX));          // (v0.38.0) the first two on the stage, the rest on the bench
     if ((s.act || 1) > 1 && typeof actField === 'function') def.field = actField(s, kind);          // (v0.47.0) acts 2 and 3 have their own places
     if (enc.field && typeof FIELDS !== 'undefined' && FIELDS[enc.field]) def.field = enc.field;          // an encounter can name its own place (the Bell Wardens: the Abbey)
@@ -438,7 +438,8 @@ const Run = {
     if (hero) s.hp = up(hero);
     // (v0.38.0) by who they are, the bench too; and the party stays as it was swapped, those on the stage first
     const mine = F.units.filter(q => q.side === 'hero' && q.kind !== 'hero').concat(F.bench || []);
-    (s.party || []).forEach(p => { const u = mine.find(q => q.kind === p.kind); if (u) p.hp = up(u); });
+    (s.party || []).forEach(p => { const u = mine.find(q => q.kind === p.kind); if (u) { p.hp = up(u); p.od = u.od || 0; } });
+    if (hero) s.od = hero.od || 0;          // (v0.62.0) the ultimate's gauge goes on to the next fight
     s.party = (s.party || []).slice().sort((a, b) => { const ia = mine.findIndex(q => q.kind === a.kind), ib = mine.findIndex(q => q.kind === b.kind); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     Bank.learn(F);
     RunUI.stats = F.stats ? Object.assign({}, F.stats) : null;

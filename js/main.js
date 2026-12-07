@@ -18,7 +18,9 @@ function newFight() {
   App.runKind = null;
   const def = FIGHTS[App.fight];          // (a spar with one of the roster: that one stands with him)
   const P = def.with ? [def.with] : partyOf().slice(0, PARTY_MAX), bench = def.with ? [] : ROSTER.filter(k => rosterOpen(k) && !P.includes(k));          // (v0.50.0: everyone joined goes; two on the stage)          // (v0.38.0) the rest wait on the bench
-  beginFight(withParty(def, P.map(kind => ({ kind })), bench.map(kind => ({ kind }))), App.seed, {});
+  // (v0.62.0) a practice fight starts with every ultimate ready, so they can be tried
+  const d = withParty(def, P.map(kind => ({ kind })), bench.map(kind => ({ kind }))), full = h => Object.assign({}, h, { od: OD_MAX });
+  beginFight(Object.assign({}, d, { heroes: d.heroes.map(full), bench: (d.bench || []).map(full) }), App.seed, {});
 }
 // A fight of the run: its hero carries the run's health; the run's boons change it.
 function startRunFight(def, seed, mods, kind) {
@@ -422,7 +424,12 @@ function frame(now) {
   while (App.acc >= STEP) { F.step(); App.acc -= STEP; }
   App.sync.real = now; App.sync.fight = F.t + App.acc; App.sync.rate = View.rate(App.sync.fight) * (fastForward(F) ? FF_RATE : 1);
   const t = F.t + App.acc;
-  if (F.over && !App.overAt) { App.overAt = App.wall; Bank.learn(F); }
+  if (F.over && !App.overAt) {
+    App.overAt = App.wall;
+    // (v0.62.0) what they did toward new ways to fill the ultimate; a way learned just now is said over their head
+    for (const [kind, mode] of odLearn(F)) { const u = F.units.find(q => q.side === 'hero' && q.kind === kind); if (u && View.num) View.num(u, null, 0, 'NEW ULTIMATE CHARGE: ' + OD_MODES[mode].name.toUpperCase(), 'word', F.t + 0.6); }
+    Bank.learn(F);
+  }
   Tutorial.update(F);          // (v0.20.0: the master's lessons read the fight's events first)
   Coach.update(F);          // (v0.59.0) a new member's lesson, in their first fight
   Menu.update();
@@ -755,7 +762,7 @@ function drawParty(t, offBot) {
   const F = App.F, hs = F.units.filter(q => q.side === 'hero'), n = hs.length, extra = PARTY_ROW * (n - 1), g = UI.g;
   const up = Math.round((1 - uiEase(UIA.since('fight', F) - 0.3, 0.15)) * 50) + offBot, a = F.act, aimed = a && a.actor.side === 'enemy' && !a.done ? a.target : null;
   g.save(); g.translate(0, up);
-  uiSlab(0, AH - 49 - extra, 172, 33 + extra, { lean: 14 });
+  uiSlab(0, AH - 49 - extra, 186, 33 + extra, { lean: 14 });          // (v0.62.0: wider, for the ultimate's ring)
   const blink = Math.floor(t * 5) % 2, cost = Menu.previewCost();
   hs.forEach((u, i) => {
     const y = AH - 36 - PARTY_ROW * (n - 1 - i), v = View.of(u), mine = F.turn === u && F.phase === 'menu', name = u.kind === 'hero' ? 'HERO' : u.name.toUpperCase();
@@ -781,6 +788,7 @@ function drawParty(t, offBot) {
       focusPip(12 + k * 9, y + 9, have ? (spend ? (blink ? '#fff6dc' : '#ff9a4a') : '#ffd27a') : null);
     }
     if (u.heatMax) heatPips(u, 98, y + 9, 9, t);                     // (his Heat, after a gap)
+    if (F.odOn && KITS[u.kind].ult && !u.down) { odRing(u, 160, y + 2, t); Tips.add(153, y - 5 + up, 15, 15, 'ULTIMATE ' + (u.od >= OD_MAX ? 'READY' : Math.floor(u.od) + '%'), OD_MODES[u.odMode].name + ': ' + OD_MODES[u.odMode].short, 'ultimate'); }          // (v0.62.0) the ultimate's gauge
     if (u.echoMax) echoPips(u, 100, y + 12, 9, t);                   // (her Echoes, v0.17.0)
     // (v0.26.0) the archer's Steady and the healer's Resonance: a diamond each, lit as they build, all of them
     // flashing white when the gauge is full
@@ -849,6 +857,15 @@ function echoPips(u, x, y, step, t) {
   }
 }
 // A small diamond of a gauge, in a ramp C (outline .. white), or dark when C is null; hot: flashing white.
+// (v0.62.0) The ultimate's gauge: a ring by their health that fills clockwise from the top, and flashes once full.
+function odRing(u, cx, cy, t) {
+  const k = clamp((u.od || 0) / OD_MAX, 0, 1), full = k >= 1, R = 6, hot = full && Math.floor(t * 6) % 2 === 0;
+  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+    const d = Math.hypot(i, j); if (d > R + 0.3) continue;
+    const edge = d > R - 1.2, a = (Math.atan2(i, -j) + TAU) % TAU, lit = full || (k > 0 && a <= k * TAU);
+    uiPx(cx + i, cy + j, edge ? (full ? (hot ? '#ffffff' : '#ffd27a') : lit ? '#a8702a' : '#4a3a2c') : lit ? (full ? (hot ? '#fff4c8' : '#ffc062') : d < R * 0.5 ? '#ffd27a' : '#e0902a') : '#1a1016');
+  }
+}
 function gaugeDiamond(cx, y, C, hot) {
   const D = [[0, -2], [-1, -1], [0, -1], [1, -1], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]];
   for (const [i, j] of D) uiPx(cx + i, y + j, !C ? (Math.abs(i) + Math.abs(j) === 2 ? '#3a3040' : '#14101a') : hot ? '#ffffff' : i === 0 && j === 0 ? C[4] : Math.abs(i) + Math.abs(j) === 2 ? C[1] : j < 0 || i < 0 ? C[3] : C[2]);
@@ -1251,6 +1268,7 @@ const Menu = {
     if (u && c.cmd !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return false;          // (v0.31.0) Silence
     if (u && c.cmd !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return false;          // (plan 18, stranger) Smother
     if (m.resCost && (!u || u.chime < m.resCost)) return false;               // (v0.27.0) her heals spend Resonance
+    if (m.ult && u) return fightUltReady(App.F, u);          // (v0.62.0) its own gauge
     return !m.cost || App.F.costOf(m) <= (u ? u.focus : 0);
   },
   // (v0.32.0) Why a choice can't be used now, in plain words (null if it can)
@@ -1266,6 +1284,7 @@ const Menu = {
     if (c.id !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return 'Silenced: no spells or songs right now';
     if (c.id !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return 'Smothered: no fire skills right now';
     if (m.resCost && u.chime < m.resCost) return `Needs ${m.resCost} Resonance (you have ${u.chime}). Her songs build it`;
+    if (m.ult && App.F.odOn) return 'Not ready: its gauge is at ' + Math.floor(u.od) + '%. ' + OD_MODES[u.odMode].name + ': ' + OD_MODES[u.odMode].short;          // (v0.62.0)
     const cost = App.F.costOf(m);
     if (cost > u.focus) return `Needs ${cost} Focus (you have ${u.focus}). Clean presses and clean blocks earn it`;
     return null;
@@ -1421,7 +1440,7 @@ const Menu = {
     if (this.mode === 'skills' || this.mode === 'lore') return c.move ? c.move.hint : c.id === 'back' && this.mode === 'lore' ? 'Back to her skills' : 'Back to the commands';
     if (c.id === 'lore') return 'Lore: moves she learned by watching monsters. Study one, then watch what it does';
     if (c.id === 'attack' && c.move.hint) return 'Attack: ' + c.move.hint;
-    if (c.id === 'ult') return this.can(c) ? 'Ultimate: ' + c.move.hint : `Ultimate: needs ${c.move.cost} Focus. Clean presses and clean guards earn it`;
+    if (c.id === 'ult') return this.can(c) ? 'Ultimate: ' + c.move.hint : (App.F.odOn ? 'Ultimate: ' + this.whyNot(c) : `Ultimate: needs ${c.move.cost} Focus. Clean presses and clean guards earn it`);
     if (c.id === 'analyze') return 'Analyze: look an enemy over (its stats, buffs and debuffs). It costs no turn';
     if (c.id === 'auto') return 'Auto: the party picks its own moves. You still press. Tab stops it';
     return c.id === 'brace' ? 'Brace: take less damage until your next turn, and gain Focus' : c.id === 'skills' ? 'Skills spend Focus. Clean presses and clean guards earn it'
@@ -1547,9 +1566,15 @@ const Menu = {
       uiText(r.label, cx + 10, cy + 12, { color: !ok ? HY.faint : lit ? (shine ? '#ffffff' : '#ffd27a') : on ? '#ffffff' : HY.body });
       if (r.note) uiText(r.note, cx + cw - 6, cy + 12, { color: !ok ? '#e8503a' : on ? HY.cream : HY.dim, align: 'right' });
       if (r.ult) {
+        // (v0.62.0) its gauge, not Focus: READY, or how full it is
+        if (App.F.odOn && u) {
+          uiText(ok ? 'READY' : Math.floor(u.od) + '%', cx + cw - 6, cy + 12, { color: ok ? (shine ? '#ffffff' : '#ffd27a') : HY.dim, align: 'right', track: ok ? 1 : 0 });
+          Tips.add(cx + cw - 40, cy + 2, 36, 12, 'ULTIMATE ' + (ok ? 'READY' : Math.floor(u.od) + '%'), OD_MODES[u.odMode].name + ': ' + OD_MODES[u.odMode].short, 'ultimate');
+        } else {
         const rc = App.F.costOf(r.move), x0 = cx + cw - 8 - (rc - 1) * 8;
         for (let q = 0; q < rc; q++) focusPip(x0 + q * 8, cy + 5, ok ? (lit && Math.floor(t * 8 - q) % 8 === 0 ? '#fff6dc' : '#ffd27a') : q < (u ? u.focus : 0) ? '#a88a5a' : '#5a5060');
         Tips.add(x0 - 3, cy + 2, rc * 8 + 2, 12, 'FOCUS: ' + rc, ok ? 'What it costs. ' + GLOSS.focus.short : 'Not enough Focus yet. Clean presses earn it.', 'focus');
+        }
       }
       if (r.id === 'attack' && r.move) { const sc = speedClass(r.move.delay); uiSpeed(cx + cw - 14, cy + 5, sc.n); Tips.add(cx + cw - 18, cy + 2, 16, 12, 'SPEED: ' + sc.name, GLOSS.speed.short, 'speed'); }
     });

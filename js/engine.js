@@ -181,7 +181,8 @@ const FIGHT_MODS = {
   dodgeFocus: 0,      // Focus for a dodge in time
   stagMul: 1,         // how fast stagger fills
   breakMult: BREAK_MULT, // damage taken while broken
-  ultDiscount: 0,     // Focus off the ultimate's cost
+  ultDiscount: 0,     // Focus off the ultimate's cost (only where the ultimate is still paid in Focus: the test pages)
+  odRate: 0,          // (v0.62.0) how much faster the ultimate's gauge fills (0.25: a quarter faster)
   // v0.9.0: the special effects of crafted gear (gear.js). Every default changes nothing.
   counterStag: 1,     // multiplies the stagger a counter does
   hasteMore: 0,       // actions added to any Haste the hero earns
@@ -281,6 +282,7 @@ function makeFight(def, o = {}) {
       haste: 0, slow: 0,    // actions left under Haste or Slow
       fx: {},               // (v0.31.0) its statuses (FX): { id: { n, ... } }
       focus: side === 'hero' ? Math.min(FOCUS_MAX, FOCUS_START + um.startFocus) : 0,   // their own Focus
+      od: side === 'hero' ? Math.max(0, Math.min(OD_MAX, u.od || 0)) : 0, odMode: side === 'hero' ? u.odMode || odModeOf(u.kind) : null,          // (v0.62.0) the ultimate's gauge, and how it fills
       heat: Math.min(K.heat || 0, um.heatStart || 0), heatMax: K.heat || 0,                                                      // his Heat (only a kit with heat)
       echoes: K.echoes && um.echoStart ? [um.echoStart] : [], echoMax: K.echoes || 0,                                                 // her Echoes, oldest first
       // (v0.26.0) the later party members' own gauges. marks: the duelist's Marks on an enemy (markMax on him:
@@ -297,6 +299,9 @@ function makeFight(def, o = {}) {
   F.kindle = o.kindle != null ? !!o.kindle : typeof Bank !== 'undefined' && !!(Bank.story && Bank.story.kindle);          // (v0.52.0, plan 15) Kindle, once unlocked
   for (const u of def.bench || []) { add(u, 'hero'); const b = F.units.pop(); b.id = -1; F.bench.push(b); }
   F.units.forEach(fightPlates);
+  // (v0.62.0) the ultimate has its own gauge (u.od). The test pages (Store.canWrite false) keep the old Focus-paid ultimate,
+  // so their films of ultimates still play. odCount: what each fighter did this fight, toward learning new charge modes.
+  F.odOn = o.od != null ? !!o.od : !(typeof Store !== 'undefined' && Store.canWrite === false); F.odCount = {};
   for (const u of F.units) if (KITS[u.kind].darkBlade) fightDark(u);          // (plan 16, Frozen Bearer)
   for (const u of F.units) if (KITS[u.kind].dropsIn) { u.stance = KITS[u.kind].dropsIn; u.off = true; u.next = 0; }          // (plan 18, hunter) up in her storm, off the stage: she takes the first turn and drops in (js/foes/hunter-moves.js)
   for (const u of F.units) if (KITS[u.kind].yields) u.minHp = Math.ceil(u.hpMax * KITS[u.kind].yields);          // (plan 18, stranger) he stops himself at this share of his health
@@ -359,8 +364,9 @@ function makeFight(def, o = {}) {
     if (c.cmd === 'lore' && (!(K.lore || []).includes(id) || u.focus < cost)) return false;          // (v0.44.0) the archer's lore
     if (m.resCost && u.chime < m.resCost) return false;          // (v0.27.0) her heals spend Resonance
     if (m.resCost) u.chime -= m.resCost;
-    if (c.cmd === 'ult' && (!K.ult || u.focus < cost)) return false;
+    if (c.cmd === 'ult' && (!K.ult || !fightUltReady(F, u))) return false;
     if (cost) u.focus -= cost;
+    if (c.cmd === 'ult' && F.odOn && u.side === 'hero') u.od = 0;          // (v0.62.0) the gauge is spent
     F.inputs.push([F.t, 'choose', id, tgt.id]);
     // (a move on every enemy goes at the nearest, whichever was chosen: he steps up to the front one)
     fightStart(F, u, id, m.all ? F.living('enemy').reduce((b, q) => (Math.abs(q.x - u.x) < Math.abs(b.x - u.x) ? q : b)) : tgt);
@@ -368,7 +374,7 @@ function makeFight(def, o = {}) {
   };
 
   // What a move costs in Focus here (a boon can make the ultimate cheaper).
-  F.costOf = (m, u = F.turn) => (u && fightKin(u) && fightKin(u).free && m.kind === 'cast' ? 0 : Math.max(0, (m.cost || 0) - (m.ult ? modsOf(F, u).ultDiscount : 0)));          // (v0.52.0: the mage kindled casts for free)
+  F.costOf = (m, u = F.turn) => (m.ult && F.odOn && u && u.side === 'hero' ? 0 : u && fightKin(u) && fightKin(u).free && m.kind === 'cast' ? 0 : Math.max(0, (m.cost || 0) - (m.ult ? modsOf(F, u).ultDiscount : 0)));          // (v0.52.0: the mage kindled casts for free)
   // How far a hero's move sets his next turn back here (a charm can make Swift moves swifter).
   F.delayOf = (m, u = F.turn) => { const d = m.delay || 1, sw = modsOf(F, u).swiftDelay; return d <= 0.65 && sw ? Math.min(d, sw) : d; };
 
@@ -483,6 +489,7 @@ function fightStart(F, actor, moveId, target) {
   if (m.uses && actor.echoMax) {
     if (m.uses === 'all') { if (actor.echoes.length) a.echoes = actor.echoes.splice(0); }
     else { const i = actor.echoes.indexOf(m.uses); if (i >= 0) a.echo = actor.echoes.splice(i, 1)[0]; }
+    const spent = a.echoes ? a.echoes.length : a.echo ? 1 : 0; if (spent) fightOd(F, actor, 'echo', OD_GAIN.echoSpend * spent, spent);          // (v0.62.0)
   }
   // (plan 17, Hailbloom, Riptide, Chain Spark) a blow's own Echo twist (twist: { element: flags }): with that Echo taken, the
   // blow plays with those flags added (any a blow already has: push, pushAll, inflict, cleanOnly...)
@@ -598,6 +605,86 @@ function fightHurt(F, u, dmg) {
   }
 }
 const fightGain = (u, n) => { if (u.side === 'hero') u.focus = Math.min(FOCUS_MAX, u.focus + n); };
+
+// (v0.62.0) The ultimate's gauge, filled in a way the player picks for each fighter (FFX's Overdrive modes). The user:
+// "i think giving the ultimate a toggle-able charge method could be cool, like FFX", after "why use other focus spenders
+// when you can just use your ulti?". So the ultimate costs no Focus: Focus is for skills. Each fighter starts with one
+// mode (the first in OD_KITS) and learns the others by doing what they count, OD_LEARN times, in any mode (Bank.od).
+// Kindle already fills from being hurt, clean blocks and an ally falling, so those (FFX's Stoic, Rook, Avenger) are not
+// here. The gauge carries over from fight to fight in a run (Run keeps it), as FFX's does.
+const OD_MAX = 100;
+const OD_MODES = {
+  warrior:   { name: 'Warrior',   short: 'Fills as they land hits. Clean hits fill it most.' },
+  slayer:    { name: 'Slayer',    short: 'Fills when they finish off an enemy.' },
+  ally:      { name: 'Ally',      short: 'Fills a little every turn they get.' },
+  echo:      { name: 'Echo',      short: 'Fills when she uses an Echo, and when she casts with every key in time.' },
+  tactician: { name: 'Tactician', short: 'Fills when they put a bad effect on an enemy, or push its turn back.' },
+  dancer:    { name: 'Dancer',    short: 'Fills when they dodge an attack in time (Shift).' },
+  finisher:  { name: 'Finisher',  short: 'Fills for every Mark a finisher uses up. Golden Marks fill it twice as much.' },
+  daredevil: { name: 'Daredevil', short: 'Fills a lot on each turn they start under half health.' },
+  marksman:  { name: 'Marksman',  short: 'Fills on critical hits, and when they finish off an enemy.' },
+  healer:    { name: 'Healer',    short: 'Fills by how much they heal the party.' },
+  comrade:   { name: 'Comrade',   short: 'Fills when the others in the party take damage.' },
+  victor:    { name: 'Victor',    short: 'Fills when the party wins a fight.' },
+};
+// each fighter's modes: the first they know from the start; the others are learned
+const OD_KITS = { hero: ['warrior', 'slayer', 'ally'], mage: ['echo', 'tactician', 'ally'], duelist: ['dancer', 'finisher', 'daredevil'], archer: ['marksman', 'slayer', 'tactician'], healer: ['healer', 'comrade', 'victor'] };
+// how many times they must do it to learn the mode (counted whatever mode they are in)
+const OD_LEARN = { slayer: 20, ally: 60, tactician: 20, finisher: 40, daredevil: 12, comrade: 30, victor: 12 };
+// how much each thing fills (out of OD_MAX)
+// (tuned on bot fights, tools: about a third of the gauge a fight in the usual modes, so an ultimate every two or three
+// fights of a run; the gauge keeps what is left over)
+const OD_GAIN = { clean: 4, good: 2.5, miss: 1, kill: 30, turn: 6, echoSpend: 15, echoCast: 8, status: 22, dodge: 16, mark: 10, lowTurn: 16, crit: 12, shot: 20, heal: 100, healCap: 35, hurt: 80, hurtCap: 25, win: 25 };
+// what is saved (Bank.story.od): pick, each fighter's mode; n, how many times each fighter has done what each mode counts
+const odSaved = () => (typeof Bank !== 'undefined' && Bank.story ? (Bank.story.od = Bank.story.od || { pick: {}, n: {} }) : { pick: {}, n: {} });
+const odDone = (kind, mode) => odSaved().n[kind + ':' + mode] || 0;
+const odKnown = (kind, mode) => !!OD_KITS[kind] && (OD_KITS[kind][0] === mode || (OD_KITS[kind].includes(mode) && odDone(kind, mode) >= (OD_LEARN[mode] || 0)));
+const odModeOf = kind => { const p = odSaved().pick[kind]; return p && odKnown(kind, p) ? p : (OD_KITS[kind] || [null])[0]; };
+// after a fight: what each did, added up; returns the modes learned just now ([kind, mode])
+function odLearn(F) {
+  if (!F || F.odBanked || !F.odCount) return []; F.odBanked = true;
+  const S = odSaved(), got = [];
+  for (const key in F.odCount) {
+    const [kind, mode] = key.split(':'); if (!OD_KITS[kind] || !OD_KITS[kind].includes(mode)) continue;
+    const was = odKnown(kind, mode); S.n[key] = (S.n[key] || 0) + F.odCount[key];
+    if (!was && odKnown(kind, mode)) got.push([kind, mode]);
+  }
+  return got;
+}
+const fightUltReady = (F, u) => (F.odOn && u.side === 'hero' ? u.od >= OD_MAX : u.focus >= F.costOf(MOVES[KITS[u.kind].ult], u));
+// a fighter did what a mode counts: tallied toward learning it, and it fills their gauge if it is their mode
+function fightOd(F, u, mode, n, count = 1) {
+  if (!u || u.side !== 'hero' || !(n > 0)) return;
+  if (F.odCount) F.odCount[u.kind + ':' + mode] = (F.odCount[u.kind + ':' + mode] || 0) + count;
+  if (!F.odOn || u.odMode !== mode || u.down || u.od >= OD_MAX) return;
+  u.od = Math.min(OD_MAX, u.od + n * (1 + (modsOf(F, u).odRate || 0)));
+  if (u.od >= OD_MAX) fightEmit(F, 'odFull', { unit: u });
+}
+// what one blow did, for the gauges
+function fightOdLand(F, a, b, o) {
+  const m = a.move, G = OD_GAIN;
+  if (o.attacking && a.actor.side === 'hero') {
+    const u = a.actor;
+    if (o.dmg > 0) fightOd(F, u, 'warrior', o.g === 'clean' ? G.clean : o.g === 'good' ? G.good : G.miss);
+    if (o.crit) fightOd(F, u, 'marksman', G.crit);
+    if (o.reaped) fightOd(F, u, 'finisher', G.mark * (o.reaped + (o.reapedGold || 0)), o.reaped);
+    if (o.bled) fightOd(F, u, 'tactician', G.status);
+    if (o.exposed) fightOd(F, u, 'tactician', G.status);
+    if (o.tempo && o.tempo.kind === 'freeze') fightOd(F, u, 'tactician', G.status);
+    if (o.sunder > 0) fightOd(F, u, 'tactician', G.status / 2 * o.sunder, o.sunder);
+    const healed = (o.heal > 0 && a.target.side === 'hero' ? [{ unit: a.target, heal: o.heal }] : []).concat(o.heals || []);
+    for (const h of healed) if (h.heal > 0) fightOd(F, u, 'healer', Math.min(G.healCap, h.heal / h.unit.hpMax * G.heal));
+  }
+  // a dodge in time
+  if (!o.attacking && a.target.side === 'hero' && b.key === 'dodge' && (o.g === 'clean' || o.g === 'good')) fightOd(F, a.target, 'dancer', G.dodge);
+  // one of the party hurt: the others' Comrade
+  if (!o.attacking && a.target.side === 'hero' && o.dmg > 0) for (const h of F.living('hero')) if (h !== a.target) fightOd(F, h, 'comrade', Math.min(G.hurtCap, o.dmg / a.target.hpMax * G.hurt));
+  // enemies this blow brought down (a counter's too): Slayer and Marksman for whoever did it
+  const by = o.attacking ? a.actor : a.target, hit = o.attacking ? [a.target].concat((o.splash || []).map(s => s.unit)) : [a.actor];
+  for (const e of hit) if (e.side === 'enemy' && e.down && !e.odDown) { e.odDown = true; fightOd(F, by, 'slayer', G.kill); fightOd(F, by, 'marksman', G.shot); }
+}
+// the fight is won: Victor, for everyone in the party (the bench too)
+function fightOdWin(F) { for (const h of F.units.concat(F.bench || [])) if (h.side === 'hero') fightOd(F, h, 'victor', OD_GAIN.win); }
 
 // (v0.52.0, plan 15) Kindle: each hero's gauge (u.kin, 0 to KINDLE_MAX) fills from damage taken (all their health's
 // worth: KINDLE_HURT), perfect guards and allies falling. Full, it kindles them as their next turn comes, for
@@ -778,6 +865,7 @@ function fightAfflict(F, u, id, o = {}) {
   if (by) S.by = by.id;
   u.fx[id] = S;
   if (id === 'regen') delete u.fx.poison; else if (id === 'poison') delete u.fx.regen;     // (they cancel, as in FF VII)
+  if (!old && by && D.bad && u.side === 'enemy') fightOd(F, by, 'tactician', OD_GAIN.status);          // (v0.62.0)
   if (!old || id === 'burn') fightEmit(F, 'afflict', { unit: u, id, n: S.n, by, k: S.k });          // (a refresh says nothing; a burn says each stack)
   return S;
 }
@@ -1148,6 +1236,7 @@ function fightResolve(F, a, b) {
   // her Echo: the spell's last blow, with every key in time
   if (attacking && a.bi >= a.blows.length && m.echo && a.actor.echoMax && fightPresses(a).every(q => q.grade === 'clean' || q.grade === 'good')) {
     const E = a.actor.echoes; E.push(m.echo); if (E.length > a.actor.echoMax) E.shift(); a.echoed = m.echo;
+    fightOd(F, a.actor, 'echo', OD_GAIN.echoCast);          // (v0.62.0)
   }
   const last = a.bi >= a.blows.length, stop = (m.all || m.hops ? !F.living('enemy').length : m.spread ? !F.living('hero').length : a.target.down) || a.actor.down;
   // a missed press ends a hero's chain there
@@ -1169,6 +1258,7 @@ function fightResolve(F, a, b) {
     a.tailLate = T && T.length ? Math.max(0, F.t + freezeOf(g, blowWeight(b.def)) - (b.L + (m.blink || 0) + T[0][0] - T[0][2])) : 0;
     if (a.tailLate) { a.endT += a.tailLate; if (a.unmask) a.actor.bareAt += a.tailLate; if (a.remask) a.actor.maskAt += a.tailLate; }
   }
+  fightOdLand(F, a, b, { attacking, g, dmg, crit, heal, heals, splash, reaped, reapedGold, bled, exposed, tempo, sunder });          // (v0.62.0)
   let h = F.digest;
   for (const v of [F.n, GRADES.indexOf(g), dmg, counter, crit ? 1 : 0, ...F.units.map(u => u.focus), ...F.units.map(u => u.heat), ...F.units.map(u => u.echoes.length), ...F.units.map(u => u.hp)]) h = Math.imul(h ^ v, 16777619) >>> 0;
   F.digest = h;
@@ -1202,7 +1292,7 @@ function fightEndAction(F) {
   if (u.grounded > 0 && !u.broken) u.grounded--;          // (plan 16, Thing on the Roof) a turn on the floor gone
   if (a.move.carry && typeof fightCarryStart === 'function') fightCarryStart(F, a);          // (plan 18, hunter) Snatch taken: she carries them off the stage
   fightEmit(F, 'actEnd', { act: F.lastAct });
-  if (!F.living('enemy').length) { F.over = 'won'; F.phase = 'over'; fightEmit(F, 'over', { result: 'won' }); return; }
+  if (!F.living('enemy').length) { fightOdWin(F); F.over = 'won'; F.phase = 'over'; fightEmit(F, 'over', { result: 'won' }); return; }
   if (!F.living('hero').length) { F.over = 'lost'; F.phase = 'over'; fightEmit(F, 'over', { result: 'lost' }); return; }
   F.phase = 'gap'; F.gapT = F.t + TURN_GAP;
 }
@@ -1232,6 +1322,7 @@ function fightNextTurn(F) {
   const f = F.script && F.script.next(F);
   if (f && !f.down && f !== u) { for (const c of F.units) if (c !== f && !c.down && !c.passive && c.next <= f.next) c.next = f.next + 0.001 * (c.id + 1); u = f; }
   F.turn = u; F.now = u.next; F.stats.turns++;
+  if (u.side === 'hero') { fightOd(F, u, 'ally', OD_GAIN.turn); if (u.hp < u.hpMax / 2) fightOd(F, u, 'daredevil', OD_GAIN.lowTurn); }          // (v0.62.0)
   if ((F.carry || u.off) && typeof fightCarryTurn === 'function' && fightCarryTurn(F, u)) return;          // (plan 18, hunter) she comes back down with the one she carried
   if (u.bare && --u.bareTurns <= 0) fightMask(F, u);
   u.brace = false;
@@ -1245,7 +1336,7 @@ function fightNextTurn(F) {
     if (--u.bleed.n <= 0) u.bleed = null;
     fightEmit(F, 'bleed', { unit: u, dmg: n, by });
     if (u.down) {
-      if (!F.living('enemy').length) { F.over = 'won'; F.phase = 'over'; fightEmit(F, 'over', { result: 'won' }); return; }
+      if (!F.living('enemy').length) { fightOdWin(F); F.over = 'won'; F.phase = 'over'; fightEmit(F, 'over', { result: 'won' }); return; }
       if (!F.living('hero').length) { F.over = 'lost'; F.phase = 'over'; fightEmit(F, 'over', { result: 'lost' }); return; }
       F.phase = 'gap'; F.gapT = F.t + TURN_GAP + 0.3; return;
     }
@@ -1253,7 +1344,7 @@ function fightNextTurn(F) {
   // (v0.31.0) its statuses: the ticks, doom, the turns left, and whether it loses this turn
   const fr = fxTurnStart(F, u);
   if (fr === 'down') {
-    if (!F.living('enemy').length) { F.over = 'won'; F.phase = 'over'; fightEmit(F, 'over', { result: 'won' }); return; }
+    if (!F.living('enemy').length) { fightOdWin(F); F.over = 'won'; F.phase = 'over'; fightEmit(F, 'over', { result: 'won' }); return; }
     if (!F.living('hero').length) { F.over = 'lost'; F.phase = 'over'; fightEmit(F, 'over', { result: 'lost' }); return; }
     F.phase = 'gap'; F.gapT = F.t + TURN_GAP + 0.3; return;
   }
@@ -1360,10 +1451,10 @@ function botChoose(B) {
   // (v0.26.0) raises the fallen when someone is down; blesses the strongest now and then; reaps a marked enemy
   if (K.raises && MOVES[K.raises].cost <= u.focus && (MOVES[K.raises].resCost || 0) <= u.chime && F.units.some(q => q.side === 'hero' && q.down)) return F.choose({ cmd: 'skill', move: K.raises, target: u.id });
   if (K.blesses && MOVES[K.blesses].cost <= u.focus && r() < 0.3) { const best = F.living('hero').filter(q => q !== u && !q.bless).sort((p, q) => q.st.str + q.st.mag - p.st.str - p.st.mag || p.id - q.id)[0]; if (best) return F.choose({ cmd: 'skill', move: K.blesses, target: best.id }); }
-  if (K.ult && K.spends && MOVES[K.ult].cost <= u.focus && r() < 0.8) return F.choose({ cmd: 'ult', target });
+  if (K.ult && K.spends && fightUltReady(F, u) && r() < 0.8) return F.choose({ cmd: 'ult', target });
   if (K.spends) return botDuel(B, foes);
   if (K.reaps && MOVES[K.reaps].cost <= u.focus) { const mk = F.living('enemy').filter(q => q.marks >= 3).sort((p, q) => q.marks - p.marks || p.id - q.id)[0]; if (mk) return F.choose({ cmd: 'skill', move: K.reaps, target: mk.id }); }
-  if (K.ult && MOVES[K.ult].cost <= u.focus && r() < 0.8) return F.choose({ cmd: 'ult', target });
+  if (K.ult && fightUltReady(F, u) && r() < 0.8) return F.choose({ cmd: 'ult', target });
   const can = (K.skills || []).filter(id => MOVES[id].cost <= u.focus && (MOVES[id].resCost || 0) <= u.chime && !MOVES[id].ally && id !== K.reaps && !(u.bare && MOVES[id].markBuild));
   // (v0.17.1) a spell whose partner Echo she holds, most of the time, for its twist
   const tw = can.filter(id => MOVES[id].uses && u.echoes.includes(MOVES[id].uses));

@@ -247,7 +247,7 @@ function autoOptions(F) {
     const cost = F.costOf(m, u);
     if (cmd === 'skill' && (!K.skills.includes(id) || u.focus < cost)) return false;
     if (cmd === 'lore' && (!(K.lore || []).includes(id) || u.focus < cost)) return false;
-    if (cmd === 'ult' && (!K.ult || u.focus < cost)) return false;
+    if (cmd === 'ult' && (!K.ult || !fightUltReady(F, u))) return false;          // (v0.62.0) its own gauge
     if (m.resCost && u.chime < m.resCost) return false;
     return true;
   };

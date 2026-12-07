@@ -40,7 +40,7 @@ const NEW_WEAPONS = {
     fx: { critHeal: 0.03 }, text: 'A critical hit heals you for 3% of your max HP, once per turn.', fx5: { critHeal: 0.05 }, text5: 'A critical hit heals you for 5% of your max HP, once per turn.',
     needs: [['tidePlate', 2], ['brineHeart', 1]], embers: 210 },
   heartGrimoire: { name: 'Heartlight Grimoire', slot: 'weapon', who: 'mage', rar: 4, stat: { mag: 28, res: 8 },
-    fx: { ultDiscount: 1 }, text: 'Ultimates cost 1 less Focus.', fx5: { ultDiscount: 2 }, text5: 'Ultimates cost 2 less Focus.',
+    fx: { odRate: 0.15 }, text: 'The ultimate\'s gauge fills 15% faster.', fx5: { odRate: 0.3 }, text5: 'The ultimate\'s gauge fills 30% faster.',          // (v0.62.0: was less Focus)
     needs: [['lightMote', 2], ['bossTrophy', 1], ['heartstone', 1]], embers: 500 },
   starCanticle: { name: 'Starfall Canticle', slot: 'weapon', who: 'mage', rar: 5, stat: { mag: 36, res: 6, crit: 6 },
     fx: { skillMul: 1.15, breakFocus: 1 }, text: 'Skills and ultimates deal 15% more. Breaking an enemy gives 1 Focus.',

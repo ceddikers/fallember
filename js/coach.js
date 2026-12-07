@@ -27,7 +27,7 @@ const COACH = {
     { say: 'SKILLS: their special moves. Most cost Focus, the small embers under their health.', at: 'menu:skills' },
     { say: 'ITEMS: use something from the pouch on anyone in the party. The number is how many are left.', at: 'menu:items' },
     { say: 'MORE: Swap in someone from the bench, Brace to take less damage, or Analyze an enemy. Analyze is free.', at: 'menu:more' },
-    { say: 'The bottom row is their ULTIMATE, their strongest move. It costs the most Focus. It glows gold when it is ready.', at: 'menu:ult', need: () => !!Menu.cellOf('ult') },
+    { say: 'The bottom row is their ULTIMATE, their strongest move. It costs no Focus. It is ready when the ring by their health is full.', at: 'menu:ult', need: () => !!Menu.cellOf('ult') },
   ] },
   // the timing grades, right after
   grades: { who: 'master', face: 'lesson', title: 'TIMING', pages: [
@@ -37,6 +37,13 @@ const COACH = {
     { say: 'Enemies attack too. Press Space as each of their hits lands to block. A CLEAN block takes no damage. GOOD takes half.', pic: 'grades' },
     { say: 'Block every hit of an attack CLEAN and you hit back right away. That is a counter.', pic: 'grades' },
     { say: 'Each skill says how to press it: PRESS, CAST, SWEEP, HOLD, SONG or KEYS. Each new fighter shows you theirs.', at: 'menu:skills' },
+  ] },
+  // (v0.62.0) the first time an ultimate is ready
+  ultReady: { who: 'master', face: 'eyeopen', title: 'ULTIMATE', pages: [
+    { say: 'Their ultimate is READY. It costs no Focus. It has its own gauge instead.', at: 'menu:ult' },
+    { say: 'This ring is the gauge. When it is full, the ultimate can be used. Using it empties the ring.', at: 'ring:turn' },
+    { say: 'Each fighter fills it in their own way. The ring keeps its charge from fight to fight on a run.', at: 'ring:turn' },
+    'At the Gate, under Ultimate charge, you can see how each one fills it. They learn more ways by fighting.',
   ] },
   mage: { who: 'mage', face: 'happy', title: 'HOW SHE FIGHTS', pages: [
     { say: 'Her skills say CAST. Keys like Q, W, E and R show up around her book. Press each key when its rune flares.', at: 'menu:skills' },
@@ -102,11 +109,13 @@ function coachRect(at) {
   if (k === 'menuBox') { if (Menu.mode !== 'main') return null; const b = Menu.box(); return [b.x, b.y, b.w, b.h]; }
   if (k === 'menu') return Menu.cellOf(p);
   if (k === 'lv') return typeof LevelShow !== 'undefined' && LevelShow.on ? LevelShow.rect(p) : null;
-  if (k === 'party' || k === 'gauge') {
+  if (k === 'party' || k === 'gauge' || k === 'ring') {
     const F = App.F; if (!F) return null;
-    const hs = F.units.filter(q => q.side === 'hero'), i = hs.findIndex(u => u.kind === p); if (i < 0) return null;
+    const want = p === 'turn' && F.turn ? F.turn.kind : p;
+    const hs = F.units.filter(q => q.side === 'hero'), i = hs.findIndex(u => u.kind === want); if (i < 0) return null;
     const y = AH - 36 - PARTY_ROW * (hs.length - 1 - i);
     const u = hs[i], n = u.echoMax || u.steadyMax || u.chimeMax || 4;          // (the diamonds: centred on y + 12, 9 apart from x 100)
+    if (k === 'ring') return [153, y - 5, 15, 15];          // (v0.62.0) the ultimate's gauge (main.js odRing)
     return k === 'party' ? [4, y - 9, 150, 24] : [96, y + 8, (n - 1) * 9 + 9, 9];
   }
   return null;
@@ -130,6 +139,7 @@ const Coach = {
     const T = F.turn;
     if (!App.auto && F.phase === 'menu' && Menu.mode === 'main' && T && T.side === 'hero') {
       if (this.start('menu') || this.start('grades')) return;
+      if (F.odOn && KITS[T.kind].ult && T.od >= OD_MAX && this.start('ultReady')) return;          // (v0.62.0)
       if (App.runKind !== 'lesson' && T.kind !== 'hero') this.start(T.kind);
       return;
     }

@@ -391,7 +391,7 @@ ART.hunterHU = Object.assign({}, ART.duskwingGC3, {
   // Now and then she shakes the rain off her wings: a stretch up, a shudder. Aimed at by the player: the crown goes
   // up, the head drops, the jaws part on the gold.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 24) / 24 + id * 1.9, cyc = P => q % P;
+    const q = Math.floor(t * 30) / 30 + id * 1.9, cyc = P => q % P;
     p.hov += Math.sin(q * 0.8) * 2.5;
     p.look = Math.sin(q * 0.45) * 5 + Math.sin(q * 1.3) * 2;
     p.neck = 0.12 * Math.sin(q * 0.4);

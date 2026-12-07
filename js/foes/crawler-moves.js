@@ -9,6 +9,8 @@
 //   Fang Flurry   five quick bites in an uneven rhythm: two fast, a pause, two fast, one hard.
 //   Venom Spit    from where it stands: it draws its head back, venom welling at the fangs, and spits one glob. Poison.
 //   Rush Bite     quick: one flat rush across the floor into a bite, then it wrenches him down and aside. 2 hits.
+//   Ore Whip      (plan 19, its basic attack) its tail end crusted with ore into a stone club, brought up over its back
+//                 like a scorpion's: a crack, then a long wind and the whole length smashed down. 2 hits.
 Object.assign(MOVES, {
   mcDrop: {
     name: 'Drop Bite', who: 'crawler', reach: 16, delay: 1.3,
@@ -62,6 +64,21 @@ Object.assign(MOVES, {
     ],
     tail: [[0.36, 'backA', 0.2], [0.76, 'backB', 0.4, 'lin'], [0.94, 'idle', 0.18, 'out']], end: 0.96,
   },
+  // (plan 19, its basic attack) Ore Whip: its tail end is crusted with ore into a stone club. It runs in and plants its
+  // front low; the club climbs up behind it, grinding, curled back like a scorpion's; it cracks it down over its own
+  // back onto him; the club bounces up and it hauls it higher, holds it; and brings the whole length down. 2 hits:
+  // a crack, then a long wind and the smash.
+  mcWhip: {
+    name: 'Ore Whip', who: 'crawler', reach: 24, delay: 1.1,
+    lead: [[0.14, 'run0', 0.14], [0.42, 'run1', 0.28, 'lin'], [0.62, 'run2', 0.2, 'out'], [0.9, 'owPlant', 0.28, 'out'], [1.4, 'owRaise', 0.5]],
+    blows: [
+      { at: 1.86, input: 'guard', wt: 4, str: 0.4, body: true, wind: -0.3, sfx: 'mcRattle', club: 1,
+        keys: [[-0.16, 'owCock', 0.3], [0, 'ow1', 0.14, 'in'], [0.2, 'ow1F', 0.2, 'out']] },
+      { at: 2.96, input: 'guard', wt: 8, str: 0.75, body: true, wind: -0.5, sfx: 'mcRattle', club: 2, big: true,
+        keys: [[-0.56, 'owHaul', 0.34, 'out'], [-0.2, 'owTop', 0.36], [0, 'ow2', 0.2, 'in'], [0.24, 'ow2F', 0.24, 'out']] },
+    ],
+    tail: [[0.5, 'owDrag', 0.4], [0.74, 'backA', 0.24], [1.14, 'backB', 0.4, 'lin'], [1.32, 'idle', 0.18, 'out']], end: 1.34,
+  },
   mcSpit: {
     name: 'Venom Spit', who: 'crawler', ranged: true, delay: 1.1,
     lead: [[0.24, 'spRear', 0.24]],
@@ -74,6 +91,8 @@ Object.assign(MOVES, {
 });
 Object.assign(KITS, {
   crawler: { name: 'Mine Crawler', art: 'crawler', hp: 1050, stats: { str: 30, def: 12, res: 12, spd: 24, eva: 10 }, stagger: 24, weak: ['fire'], resist: ['earth'],
-    moves: ['mcFlurry', 'mcSpit', 'mcLash', 'mcDrop', 'mcRush'], ai: (F, u) => aiMix(F, u, ['mcRush', 'mcFlurry', 'mcDrop', 'mcSpit', 'mcLash']) },
+    moves: ['mcWhip', 'mcFlurry', 'mcSpit', 'mcLash', 'mcDrop', 'mcRush'],
+    // (plan 19) Ore Whip is its basic attack, the one it reaches for most; Rush Bite stays its quick second
+    ai: (F, u) => aiMix(F, u, ['mcWhip', 'mcRush', 'mcWhip', 'mcFlurry', 'mcDrop', 'mcWhip', 'mcSpit', 'mcLash']) },
 });
 FIGHTS.crawler = { name: 'Mine Crawler', field: 'mine', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'crawler', x: 452, y: FIGHT_Y }] };

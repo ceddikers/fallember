@@ -179,3 +179,134 @@ FX_KINDS.ctrLines = function (q, e, u) {
   }
 };
 
+
+// ---------------------------------------------------------------- Wing Blade (its basic attack: js/foes/volley-moves.js dwBlade)
+// The wing's leading edge, the long arm bone from shoulder to wrist claw, swung like a scythe. A discus thrower's
+// turn: it banks away from him with the near wing cocked up and back over its shoulder, hangs there (still drifting,
+// the far wing working), then unwinds its whole body, shoulders first, hips and tail after, and the wing follows
+// over the top and down through him in one wide arc, carried on low past him before it rights itself.
+(function () {
+  const WP = ART.duskwingGC && ART.duskwingGC.poses;
+  if (!WP) return;
+  const w = o => (typeof wyvPose === 'function' ? wyvPose(o) : Object.assign({}, WP.idle, o));
+  Object.assign(WP, {
+    // arriving high, already turning its shoulder away
+    wbBank: w({ adv: 0.94, hov: 34, lean: -18, wing: 70, flap: 0.4, spread: 0.8, neck: -0.4, look: -10, tailA: 0.3, yaw: 8 }),
+    // one hard downstroke to hang on: it heaves up and turns further away
+    wbBeat: w({ adv: 0.97, hov: 30, lean: -24, wing: 14, flap: 0, spread: 1, neck: -0.6, look: -12, mouth: 0.5, tailA: 0.6, yaw: -22, bx: 2 }),
+    // the blade drawn: wing up and back over its shoulder, body wound away, tail coiled the other way
+    wbCock: w({ adv: 0.98, hov: 26, lean: -22, wing: 104, flap: 0, spread: 1, neck: -1.0, look: -20, mouth: 0.8, roar: 0.4, tailA: 0.9, tailCurl: 0.4, yaw: -44, bx: 0 }),
+    wbCock2: w({ adv: 0.98, hov: 32, lean: -30, wing: 122, flap: 0, spread: 1, neck: -1.1, look: -24, mouth: 1, roar: 0.7, tailA: 1.0, tailCurl: 0.5, yaw: -52, bx: -3 }),
+    // the unwinding: the body leads, the wing is still high behind it
+    wbTurn: w({ adv: 1, hov: 26, lean: -12, wing: 100, flap: 0, spread: 1, neck: -0.5, look: -16, mouth: 0.9, roar: 0.5, tailA: 0.5, tailCurl: 0.2, yaw: -14, bx: 6 }),
+    // the cut: through him, the wing swept down and forward, the body thrown after it
+    wbCut: w({ adv: 1, hov: 18, lean: 24, wing: 6, flap: 0, spread: 1, neck: 0.3, look: -10, mouth: 0.6, tailA: -0.6, tailCurl: -0.2, talon: 0.3, yaw: 20, bx: 6 }),
+    wbCutF: w({ adv: 1, hov: 12, lean: 18, wing: -40, flap: 0, spread: 0.8, neck: 0.5, look: -6, mouth: 0.4, tailA: -0.9, tailCurl: -0.3, talon: 0.2, trail: 0.6, yaw: 32, bx: 6 }),
+    // (the Flurry's way out, banking round from its back to him to face him again)
+    lashOut: w({ adv: 0.97, hov: 22, lean: 6, wing: 70, flap: 0.3, spread: 0.6, talon: 0.2, mouth: 0.4, neck: -0.3, look: -10, tailA: -0.3, tailCurl: 0.1, yaw: 140, bx: 18 }),
+    lashOut2: w({ adv: 0.8, hov: 34, lean: -12, wing: 50, flap: 0.8, spread: 0.4, talon: 0.2, neck: -0.2, look: -8, tailA: 0.1, yaw: 60, bx: 6 }),
+    // righting itself, a beat of the wings to lift off him
+    wbRight: w({ adv: 0.96, hov: 26, lean: -10, wing: 64, flap: 0.6, spread: 0.6, neck: 0, look: -6, tailA: 0.2, yaw: 18, bx: 8 }),
+  });
+  const OP = ART.duskwing && ART.duskwing.poses;
+  if (OP && OP !== WP) for (const k in WP) if (/^(wb[A-Z]|lashOut)/.test(k)) { OP[k] = Object.assign({}, WP[k]); for (const c in OP.idle) if (OP[k][c] === undefined) OP[k][c] = 0; }
+})();
+
+// The cut it leaves: a scythe's crescent swept through the air, pixel by pixel. Revealed from the back of the swing
+// to the front as the wing travels (over `sweep` s), then it hangs and is eaten away in quarter steps. Thick in the
+// middle, thin at both ends; the outer (leading) edge burns ember, the body is the wing's violet-black, a darker
+// lip inside. e.x, e.y the pivot (the shoulder), e.r the radius, e.a0..e.a1 the angles (0 forward, + down), e.dir.
+const WB_TONES = ['#0b0612', '#281637', '#4c2b62', '#7c66ac', '#ff8a3a', '#ffd890'];
+FX_KINDS.wbScythe = (q, e, u, dt) => {
+  const rev = clamp(dt / e.sweep, 0, 1), fade = clamp((dt - e.sweep) / (e.life - e.sweep), 0, 1);
+  const span = e.a1 - e.a0, head = e.a0 + span * smooth(rev), n = Math.ceil(Math.abs(span) * e.r * 1.6);
+  for (let i = 0; i <= n; i++) {
+    const a = e.a0 + span * i / n;
+    if ((span > 0 && a > head) || (span < 0 && a < head)) break;
+    const k = i / n, thick = Math.max(1, Math.round(e.w * Math.sin(Math.PI * Math.pow(k, 0.8)) * (1 - 0.5 * fade)));
+    // the newest stretch of the arc, just behind the wing, is the hottest
+    const fresh = rev < 1 ? clamp(1 - (head - a) / (span * 0.35), 0, 1) : 0;
+    for (let d = 0; d < thick; d++) {
+      const r = e.r - d, x = Math.round(e.x + e.dir * Math.cos(a) * r), y = Math.round(e.y + Math.sin(a) * r * 0.82);
+      if (hash2(x, y, e.seed) < fade * 1.2 - 0.1 + (d / thick) * 0.3 * fade) continue;
+      const c = d === 0 ? (fresh > 0.4 || fade < 0.2 ? 5 : 4) : d === 1 ? (fade < 0.5 ? 4 : 3) : d >= thick - 1 ? 0 : d < thick * 0.5 ? 3 : 2;
+      q.globalAlpha = Math.round((1 - fade * 0.5) * 4) / 4;
+      q.fillStyle = WB_TONES[c]; q.fillRect(x, y, 1, 1);
+    }
+  }
+  q.globalAlpha = 1;
+};
+// where the edge goes through him: a hard white nick along the cut, gone to ember, then nothing; and a few torn
+// scraps of the dark (the air it split) thrown on along the swing
+FX_KINDS.wbNick = (q, e, u, dt) => {
+  const L = e.len, ux = e.dir * Math.cos(e.a), uy = Math.sin(e.a) * 0.82, k = dt / e.life;
+  if (k < 0.5) {
+    const half = Math.round(L * (k < 0.15 ? 0.5 + k * 3 : 1 - (k - 0.15) * 1.6) / 2);
+    for (let s = -half; s <= half; s++) {
+      const x = Math.round(e.x + ux * s), y = Math.round(e.y + uy * s), mid = Math.abs(s) < half * 0.4;
+      q.fillStyle = k < 0.12 ? '#ffffff' : mid ? '#ffd890' : '#ff8a3a'; q.fillRect(x, y, 1, 1);
+      if (k < 0.2 && mid) { q.fillStyle = '#ffd890'; q.fillRect(x, y - 1, 1, 1); }
+    }
+  }
+  for (let i = 0; i < e.n; i++) {
+    const h = j => hash2(i, j, e.seed), sp = 70 + 90 * h(1), a = e.a + (h(2) - 0.5) * 0.9, life = 0.22 + 0.2 * h(3), tt = dt - h(4) * 0.05;
+    if (tt < 0 || tt > life) continue;
+    const x = Math.round(e.x + e.dir * Math.cos(a) * sp * tt), y = Math.round(e.y + Math.sin(a) * sp * tt * 0.82 + 40 * tt * tt), f = tt / life;
+    q.fillStyle = f < 0.3 ? '#4c2b62' : f < 0.7 ? '#281637' : '#0b0612';
+    q.fillRect(x, y, f < 0.5 ? 2 : 1, 1);
+    if (f < 0.25) { q.fillStyle = '#ff8a3a'; q.fillRect(x - e.dir, y, 1, 1); }
+  }
+};
+(function () {
+  const art = ART.duskwing; if (!art) return;
+  const prev = art.actFx;
+  art.actFx = function (V, a, t, due, dir) {
+    if (prev) prev.call(this, V, a, t, due, dir);
+    if (a.id !== 'dwBlade') return;
+    const av = V.of(a.actor), tv = V.of(a.target), b = a.blows[0], ground = a.actor.y + 1;
+    if (!b) return;
+    // the downstroke it hangs on: dust off the floor both ways
+    if (due('wbb', b.L - 0.56)) { Sfx.play('dFlap', b.L - 0.56 - t); Fx.dust({ x: av.x - 12, y: ground, dir: -1, n: 4, t0: b.L - 0.56 }); Fx.dust({ x: av.x + 12, y: ground, dir: 1, n: 4, t0: b.L - 0.56 }); }
+    // the blade drawn: a glint runs along the wing's edge up over its shoulder
+    if (due('wbg', b.L - 0.3)) V.lights.push({ x: av.x + dir * -6, y: av.y - 96, r: 26, col: [255, 150, 80], a: 0.14, t0: b.L - 0.3, life: 0.26, grow: true });
+    // the swing: the whoom, and the crescent through him (its pivot set so the arc passes ~20 px up him)
+    if (due('wbs', b.L - 0.1)) {
+      Sfx.play('wbSwing', b.L - 0.1 - t);
+      const R = 50, aHit = 0.36, hx = tv.x - dir * 4, hy = tv.y - 20;
+      Fx.kind('wbScythe', { x: hx - dir * Math.cos(aHit) * R, y: hy - Math.sin(aHit) * R * 0.82, r: R, w: 6, a0: -2.2, a1: 0.95, dir, sweep: 0.14, t0: b.L - 0.1, life: 0.5, seed: 707 });
+    }
+    if (due('wbh', b.L)) {
+      Sfx.play('wbCut', b.L - t); V.shake = { t0: b.L, amp: 3, dir: 1 };
+      Fx.kind('wbNick', { x: tv.x - dir * 4, y: tv.y - 20, a: 0.36 + Math.PI / 2 * 0, len: 30, dir, n: 9, t0: b.L, life: 0.5, seed: 709 });
+      V.lights.push({ x: tv.x, y: tv.y - 20, r: 30, col: [255, 170, 100], a: 0.3, t0: b.L, life: 0.12 });
+      // carried on low past him: the floor swept by the wing's wind
+      Fx.dust({ x: tv.x + dir * 8, y: tv.y, dir, n: 6, t0: b.L + 0.04 });
+    }
+    if (due('wbr', b.L + 0.5)) Sfx.play('dFlap', b.L + 0.5 - t);
+  };
+})();
+if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
+  // the blade drawn: leather creaking taut, a low growl through the teeth
+  wbDraw(S, t) {
+    for (let i = 0; i < 3; i++) S.scrape(t + i * 0.07, { dur: 0.08, f0: 520 + i * 70, f1: 440 + i * 70, q: 4, gain: 0.05, flutter: 40, peak: 0.4 });
+    S.tone(t + 0.04, 0.3, { type: 'sawtooth', f0: 92, f1: 78, gain: 0.04, attack: 0.05 });
+  },
+  // the swing: a deep whoom that tightens into a hiss as the edge comes round
+  wbSwing(S, t) {
+    S.swish(t, { dur: 0.16, f0: 260, fp: 2200, f1: 3800, q: 1.4, gain: 0.16, peak: 0.85 });
+    S.noise(t, 0.14, { filter: 'lowpass', f0: 300, f1: 900, gain: 0.06, attack: 0.08 });
+  },
+  // the edge through him: a hard leathery crack with a ring of bone under it
+  wbCut(S, t) {
+    S.burst(t, { dur: 0.02, f: 4200, type: 'highpass', gain: 0.24 });
+    S.burst(t, { dur: 0.06, f: 1600, q: 2, gain: 0.14 });
+    S.tone(t, 0.16, { type: 'triangle', f0: 1240, f1: 980, gain: 0.04, attack: 0.002 });
+    S.thump(t, { f0: 170, f1: 70, dur: 0.12, gain: 0.24 });
+    S.swish(t + 0.02, { dur: 0.18, f0: 3000, fp: 2000, f1: 900, q: 1.6, gain: 0.06, peak: 0.1 });
+  },
+});
+
+// (smoothing pass 2, 2026-12-07, the user: "they could have much smoother animations as whole") its held wind-ups keep
+// living: the raised wings and its turn creep on the way they were going (its tail, neck and wing tips already follow
+// on their own springs: wyvFollow)
+if (ART.duskwingGC && typeof smoothArt === 'function') smoothArt(ART.duskwingGC, { hold: { hov: 1.5, lean: 1.5, wing: 5, yaw: 3 } });

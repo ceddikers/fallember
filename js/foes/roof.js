@@ -368,7 +368,7 @@ ART.roof = {
   // all the way over on its neck and back, flexing its claws. Aimed at: the eyes flare and the arms open. On the
   // floor: it breathes, its head jerks round to the side and back, the claws tap.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 24) / 24 + id * 3.1, cyc = P => q % P;
+    const q = Math.floor(t * 30) / 30 + id * 3.1, cyc = P => q % P;
     p.blink = bump(cyc(4.3), 2.6, 0.5);
     if (p.flr > 0.5) {
       p.py += Math.sin(q * 1.8) * 1.2; p.sa += Math.sin(q * 1.8 + 0.6) * 1.5;
@@ -417,7 +417,7 @@ ART.roof = {
       // a beat as its feet tear loose, then it falls (gravity: slow at first, fast at the end)
       const uu = clamp((t - v.rfFallT - 0.08) / 0.4, 0, 1), kk = uu * uu, C = Object.assign({}, RF_POSES.crash, { sa: -180 });
       // twitches as it lies there
-      const qq = Math.floor(t * 24) / 24, tw = bump((qq + u.id) % 2.3, 0.5, 0.35);
+      const qq = Math.floor(t * 30) / 30, tw = bump((qq + u.id) % 2.3, 0.5, 0.35);
       C.fa += tw * 20; C.nhy += tw * 8; C.jaw += tw * 0.3; C.glow += 0.3 * Math.sin(qq * 3);
       for (const c in C) if (c in p && c !== 'hov') p[c] = v.rfFrom[c] + (C[c] - v.rfFrom[c]) * kk;
       p.sa = v.rfFrom.sa + (C.sa - v.rfFrom.sa) * kk;

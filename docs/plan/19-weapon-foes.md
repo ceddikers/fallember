@@ -91,3 +91,6 @@ The old bites stay as second moves, so a fight still has one.
 4. The auto-battle AI learns each new move, and the playtest notes list what to check.
 
 Names are stand-ins. You name them.
+
+**Status (v0.63.0):** the Road Ogre (kind `ogre`, js/foes/ogre*.js), look A "the Nailed Club", is built and is act 1's
+elite in place of the Sparring Golem. Moves: Nail Driver, Wide Swing, Batting Practice, Hammer It In. Not approved yet.

@@ -18,6 +18,9 @@
 //   Dart          (more moves, 2026-12-06: its quick move) it folds its wings back and darts straight in at him, the
 //                 whole body clipping him, then throws itself back with one hard backhand beat of the wings down on him.
 //                 Two quick blows, the first landing at 0.72 s.
+//   Lamp Swing    (plan 19, its basic attack) it unrolls its proboscis into a long feeler with a glowing bead at the end
+//                 and swings it like a flail: back, up, over and down on him (a light clip), on round as it climbs, a
+//                 hang at the top, and its whole body thrown down into the second swing. Two blows, the second heavy.
 
 Object.assign(MOVES, {
   // ---- Wing Buffet. reach: its body hangs over him, its wings come down on him
@@ -64,6 +67,18 @@ Object.assign(MOVES, {
     ],
     tail: [[0.36, 'lmOut', 0.22], [0.76, 'home', 0.4]], end: 0.78,
   },
+  // ---- Lamp Swing (plan 19, its basic attack): reach: it hangs in front of him and the bead on its feeler reaches him
+  lmSwing: {
+    name: 'Lamp Swing', who: 'moth', reach: 30, delay: 1.0,
+    lead: [[0.12, 'lmLift', 0.12], [0.48, 'lmCross', 0.36, 'in'], [0.72, 'lmBrake', 0.24, 'out'], [1.0, 'lsUncoil', 0.28]],
+    blows: [
+      { at: 1.6, input: 'guard', wt: 3, str: 0.34, wind: -0.3, sfx: 'lmWhirl', body: true, swing: 1,
+        keys: [[-0.3, 'lsBack', 0.16, 'in'], [-0.14, 'lsOver', 0.16, 'lin'], [0, 'ls1', 0.14, 'in'], [0.16, 'ls1F', 0.16, 'out']] },
+      { at: 2.5, input: 'guard', wt: 6, str: 0.52, wind: -0.4, sfx: 'lmWhirl', body: true, swing: 2,
+        keys: [[-0.62, 'lsClimb', 0.12], [-0.4, 'lsTop', 0.22, 'out'], [-0.18, 'lsTopH', 0.22], [0, 'ls2', 0.18, 'in'], [0.24, 'ls2F', 0.24, 'out']] },
+    ],
+    tail: [[0.5, 'lsReel1', 0.26, 'out'], [0.78, 'lsReel', 0.28], [1.06, 'lmOut', 0.3], [1.34, 'home', 0.3]], end: 1.36,
+  },
   // ---- Lantern Drop. reach: its body comes down just in front of him, the lantern swung under it onto him
   lmDrop: {
     name: 'Lantern Drop', who: 'moth', reach: 10, delay: 1.4,
@@ -79,7 +94,8 @@ Object.assign(MOVES, {
 // aloft: what share of a blow's physical damage reaches it while it hangs out of reach (engine.js fightAloft: plan 16)
 KITS.moth = { name: 'Lantern Moth', art: 'moth', hp: 640, stats: { str: 30, def: 6, res: 16, mag: 26, spd: 26, eva: 10 }, stagger: 18, weak: ['storm'], resist: [],
   aloft: 0.5,
-  moves: ['lmBuffet', 'lmDust', 'lmDrop', 'lmDart'],
+  moves: ['lmSwing', 'lmBuffet', 'lmDust', 'lmDrop', 'lmDart'],
   // it dusts a party that is all awake; otherwise it batters them or drops on them
-  ai: (F, u) => (F.living('hero').some(h => fxHas(h, 'sleep')) ? aiMix(F, u, ['lmBuffet', 'lmDrop', 'lmDart']) : aiMix(F, u, ['lmBuffet', 'lmDust', 'lmDrop', 'lmDart'])) };
+  // (plan 19) Lamp Swing is its basic attack, the one it reaches for most
+  ai: (F, u) => (F.living('hero').some(h => fxHas(h, 'sleep')) ? aiMix(F, u, ['lmSwing', 'lmBuffet', 'lmSwing', 'lmDrop', 'lmDart']) : aiMix(F, u, ['lmSwing', 'lmDust', 'lmBuffet', 'lmSwing', 'lmDrop', 'lmDart'])) };
 FIGHTS.moth = { name: 'A Lantern Moth', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'moth', x: 452, y: FIGHT_Y }] };

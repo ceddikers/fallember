@@ -215,7 +215,7 @@ const Bank = {
 
 // (v0.48.0) Bottles for the pouch after a run's fight, on the run's own dice: a fight 35% for one, an elite one and
 // 35% for a second, a boss two. Potions come most. A full slot (POUCH_MAX) takes no more. Returns what was added.
-const POUCH_WEIGHT = { potion: 50, draught: 20, clear: 15, ash: 15 };
+const POUCH_WEIGHT = { potion: 50, draught: 20, clear: 15, ash: 15, honey: 0 };
 function pouchDrops(rng, kind) {
   const n = kind === 'boss' ? 2 : kind === 'elite' ? 1 + (rng() < 0.35 ? 1 : 0) : rng() < 0.35 ? 1 : 0, got = [];
   for (let i = 0; i < n; i++) {

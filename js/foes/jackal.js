@@ -218,7 +218,7 @@ ART.jackal = {
   // Standing by: it pants, its big ears swivel each on its own, its tail sways low; now and then it tilts its head
   // the way a dog does, and every few seconds it snaps at a cinder drifting past. Aimed at, it drops low, ears flat.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 12) / 12 + id * 2.3, cyc = P => (q + 7) % P;
+    const q = Math.floor(t * 30) / 30 + id * 2.3, cyc = P => (q + 7) % P;
     p.q = q; p.breath = Math.sin(q * 5.2);
     p.jaw = 0.18 + 0.1 * Math.max(0, Math.sin(q * 5.2));
     p.yaw += Math.sin(q * 0.41) * 8; p.hyaw = Math.sin(q * 0.8) * 12;

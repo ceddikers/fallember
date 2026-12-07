@@ -200,7 +200,7 @@ ART.ram = {
   // Standing by: it chews, its ears flick, its breath heaves its wool. Every few seconds it shakes its head hard and a
   // crackle of static jumps along its horns. Aimed at, it drops its head and squares its horns, the charge rising.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 12) / 12 + id * 1.7, cyc = P => (q + 5) % P;
+    const q = Math.floor(t * 30) / 30 + id * 1.7, cyc = P => (q + 5) % P;
     p.q = q; p.breath = Math.sin(q * 2.4);
     p.jaw = 0.08 + 0.08 * Math.max(0, Math.sin(q * 6.5)) * (Math.sin(q * 0.5) > -0.3 ? 1 : 0);
     p.yaw += Math.sin(q * 0.33) * 6; p.hyaw = Math.sin(q * 0.6) * 10;

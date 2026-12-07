@@ -113,7 +113,7 @@ ART.duskwing = {
   // the body drifts up and down; now and then it stretches its wings high and shakes them out; the
   // talons flex. Aimed at by the player, it opens its beak at you.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 12) / 12 + id * 1.9, cyc = P => q % P;
+    const q = Math.floor(t * 30) / 30 + id * 1.9, cyc = P => q % P;
     p.look = (hash2(Math.floor(q / 0.7), id, 31) - 0.5) * 26;
     p.hov += Math.sin(q * 1.3) * 2.5;
     const st = bump(cyc(6.7), 0, 0.9); p.wing += st * 46; p.flap *= 1 - st; p.lean -= st * 8;

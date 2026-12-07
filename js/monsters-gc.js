@@ -309,7 +309,7 @@ ART.golemGC = Object.assign({}, ART.golem, {
 const SNORT = 4.6, SCRAPE = 7.3, ROLL = 6.1;
 ART.tuskerGC.idle = (p, t, id, c) => {
   ART.tusker.idle(p, t, id, c);
-  const q = Math.floor(t * 15) / 15 + id * 2.9, br = Math.sin(q * TAU / 2.4);
+  const q = Math.floor(t * 30) / 30 + id * 2.9, br = Math.sin(q * TAU / 2.4);
   p.yaw += Math.sin(q * 0.37) * 9;
   p.hyaw = Math.sin(q * 0.9) * 14 + Math.sin(q * 2.3) * 4;
   p.breath = 0.5 + 0.5 * br;
@@ -334,7 +334,7 @@ ART.tuskerGC.idleFx = (v, t) => {
 };
 ART.duskwingGC.idle = (p, t, id, c) => {
   ART.duskwing.idle(p, t, id, c);
-  const q = Math.floor(t * 15) / 15 + id * 1.9;
+  const q = Math.floor(t * 30) / 30 + id * 1.9;
   p.yaw += Math.sin(q * 0.5) * 10;
   // a bird's head: it snaps to a new angle and holds it
   p.hyaw = (hash2(Math.floor(q / 0.8), id, 41) - 0.5) * 60;
@@ -347,7 +347,7 @@ ART.duskwingGC.idle = (p, t, id, c) => {
 };
 ART.golemGC.idle = (p, t, id, c) => {
   ART.golem.idle(p, t, id, c);
-  const q = Math.floor(t * 12) / 12 + id * 1.7, br = Math.sin(q * TAU / 3.4);
+  const q = Math.floor(t * 30) / 30 + id * 1.7, br = Math.sin(q * TAU / 3.4);
   p.yaw += Math.sin(q * 0.3) * 7;
   p.hyaw = Math.sin(q * 0.55 + 1) * 16;
   p.breath = 0.5 + 0.5 * br;

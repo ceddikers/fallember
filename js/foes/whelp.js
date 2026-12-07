@@ -250,7 +250,7 @@ ART.whelp = {
   // lights), then a stretch of its too-small wings, and it folds them back with a shake of its whole head.
   // Aimed at, it drops low, mantles its wings, jaws open, embers up.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 12) / 12 + id * 1.7, cyc = P => (q + 3) % P;
+    const q = Math.floor(t * 30) / 30 + id * 1.7, cyc = P => (q + 3) % P;
     p.q = q; p.breath = Math.sin(q * 2.1);
     p.heat = 0.28 + 0.12 * Math.max(0, p.breath) + 0.05 * Math.sin(q * 7.3) * Math.sin(q * 3.1);
     p.crouch += 0.4 * p.breath;

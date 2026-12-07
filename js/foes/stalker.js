@@ -245,7 +245,7 @@ ART.stalker = {
   // stands on the other; the crest lifts and falls; the wings are shuffled straight. Hidden in its mist it only
   // sways, low and coiled. Aimed at by the player, it coils its neck and raises its crest.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 12) / 12, s = id * 2.3, cyc = P => (q + s) % P;
+    const q = Math.floor(t * 30) / 30, s = id * 2.3, cyc = P => (q + s) % P;
     p.breath = 0.5 + 0.5 * Math.sin((q + s) * 2.1);
     if (c.stance === 'msMist') { p.neck += Math.sin((q + s) * 0.8) * 0.05; p.hyaw = Math.sin((q + s) * 0.5) * 14; p.wu += Math.sin((q + s) * 1.3) * 4; p.bx += Math.sin((q + s) * 0.8 + 1) * 0.7; return; }
     p.neck += Math.sin((q + s) * 0.9) * 0.07; p.bx += Math.sin((q + s) * 0.9 + 0.6) * 0.6;
@@ -269,7 +269,7 @@ ART.stalker = {
   // the splash of its fish stab, and the mist it hides in
   idleFx(v, t) {
     if (v.u.stance === 'msMist') msMistOn(v, t, 0);
-    const s = v.u.id * 2.3, q = Math.floor(t * 12) / 12, n = Math.floor((q + s) / 9.7), a = ((q + s) % 9.7) - 4;
+    const s = v.u.id * 2.3, q = Math.floor(t * 30) / 30, n = Math.floor((q + s) / 9.7), a = ((q + s) % 9.7) - 4;
     if (v.u.stance !== 'msMist' && a > 0.86 && a < 1.0 && v.msFish !== n && !(typeof Menu !== 'undefined' && Menu.mode === 'target' && Menu.targetId() === v.u.id)) {
       v.msFish = n;
       Fx.kind('msSplash', { x: v.x - 40, y: v.y + 1, t0: t, life: 0.7, n: 9, s: 0.7, seed: 3 + n });

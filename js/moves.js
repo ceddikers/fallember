@@ -588,8 +588,10 @@ const POUCH = {
   draught: { name: 'Focus Draught', focus: 3,     hint: 'Gives 3 Focus.',                     tones: ['#ffffff', '#ffe08a', '#c88a2a'] },
   clear:   { name: 'Clearwater',    cleanse: true, hint: 'Clears poison, blind, sleep and other bad statuses.', tones: ['#ffffff', '#a8e8ff', '#3a8ac8'] },
   ash:     { name: 'Rising Ash',    raise: 0.3,   hint: 'Brings a fallen ally back with 30% of max HP.', tones: ['#ffffff', '#ffc070', '#e0503a'] },
+  // (v0.63.0) only from the road (js/roadevents.js: the peddler's mule); listed once there is some
+  honey:   { name: 'Honey',         heal: 0.2, focus: 2, rare: true, hint: 'Heals 20% of max HP and gives 2 Focus.', tones: ['#fff4c8', '#ffc850', '#c87a1a'] },
 };
-const POUCH_ORDER = ['potion', 'draught', 'clear', 'ash'], POUCH_MAX = 5, POUCH_START = { potion: 3, draught: 1, clear: 1, ash: 1 };
+const POUCH_ORDER = ['potion', 'draught', 'clear', 'ash', 'honey'], POUCH_MAX = 5, POUCH_START = { potion: 3, draught: 1, clear: 1, ash: 1 };
 // who an item can go to: the fallen for Rising Ash, the standing for the rest
 const pouchFits = (id, u) => !!u && (POUCH[id].raise ? u.down : !u.down);
 
@@ -683,7 +685,7 @@ function actionKeys(a) {
   const add = (t, k) => K.push({ t: t + k[0], pose: k[1], in: k[2], ease: k[3] });
   for (const k of m.lead || []) add(a.t0, k);
   if (a.callKeys) { for (const k of a.callKeys) add(0, k); K.sort((p, q) => p.t - q.t); }          // (v0.27.0) a song's call, on the fight clock
-  const n = a.done ? a.bi : a.blows.length;
+  const n = a.done && !m.ownClock ? a.bi : a.blows.length;          // (an ownClock move's keys stand whatever happens, v0.63.0)
   for (let i = 0; i < n; i++) { const b = a.blows[i]; for (const k of b.def.keys) { add(b.L, k); if (k[0] === 0) K[K.length - 1].land = true; } }
   // (v0.27.2) a move that filled an enemy with the duelist's Marks ends with him taking his mask off
   // (v0.29.0) a move that leaves him past the enemy (m.blink): he blinks home first, and the rest follows from there
@@ -692,10 +694,11 @@ function actionKeys(a) {
   if (bl) add(a.lastL, [bl, 'home', 0.02, 'in']);
   // (v0.57.1) the engine knows a move is over only once its last blow is judged, a little after it lands; a tail that would
   // already be under way by then waits for that moment (it used to appear part done, and the pose jumped a frame)
-  if (a.done) {
+  // (v0.63.0) a move on its own clock (m.ownClock, the Boomerang Club) has its tail from the start, after its last blow
+  if (a.done && !m.ownClock) {
     const T = a.unmask ? UNMASK_TAIL : a.remask ? REMASK_TAIL : a.cut ? m.cutTail || m.tail : m.tail;
     for (const k of T) add(a.lastL + bl + (a.tailLate || 0), bl && k[1] === 'settle' ? [k[0], 'ready', k[2], k[3]] : k);
-  }
+  } else if (m.ownClock && a.blows.length) for (const k of m.tail) add(a.blows[a.blows.length - 1].L, k);
   K.move = m;          // (smoothing pass) so a monster's move can turn off lag on the part it strikes with
   return K;
 }

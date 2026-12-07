@@ -125,8 +125,16 @@ const NEW_WEAPONS = {
     fx5: { glowMore: 0.8, songFocus: 2 }, text5: "Her lantern's heal each turn is 80% stronger. A song of hers with every press clean gives everyone 2 Focus.",
     needs: [['bossTrophy', 1], ['heartstone', 1], ['firstFlame', 1]], embers: 1500 },
 };
+// (plan 21) Sable's blade: a relic only beating her gives (never found, never made). For the duelist, as plan 21 says.
+NEW_WEAPONS.seamcutter = { name: 'Seamcutter', slot: 'weapon', who: 'duelist', rar: 4, relic: true, sable: true, stat: { str: 28, spd: 3, crit: 6 },
+  fx: { dodgeFocus: 1, dodgeHaste: 1 }, text: 'A dodge in time gives 1 Focus and 1 turn of Haste.',
+  fx5: { dodgeFocus: 2, dodgeHaste: 1 }, text5: 'A dodge in time gives 2 Focus and 1 turn of Haste.', embers: 200 };
 Object.assign(GEAR, NEW_WEAPONS);
-for (const id in NEW_WEAPONS) if (!GEAR[id].known) ITEMS['bp_' + id] = { name: 'Blueprint: ' + GEAR[id].name, rar: GEAR[id].rar, kind: 'print', gear: id };
+for (const id in NEW_WEAPONS) {
+  const G = GEAR[id];
+  if (G.relic) ITEMS['relic_' + id] = { name: 'Relic: ' + G.name, rar: G.rar, kind: 'relic', gear: id };
+  else if (!G.known) ITEMS['bp_' + id] = { name: 'Blueprint: ' + G.name, rar: G.rar, kind: 'print', gear: id };
+}
 
 // ---------------------------------------------------------------- the looks
 
@@ -188,6 +196,8 @@ const WEAPON_LOOKS = {
   crestSabre:  { len: 27, w: 1.3, steel: ['#3a0a14', '#b02a40', '#ff90a0', '#ffffff'], guard: 'swept', guardC: ['#5a3a10', '#9a6a1c', '#f0c050', '#fff0b0'], ribbon: ['#5a0a10', '#c02030', '#ff7060', '#ffd8c8'], curve: true },
   ivoryColiche: { len: 28, w: 1.5, steel: ['#5a4a38', '#b8a888', '#f0e4c8', '#ffffff'], guard: 'cup', guardC: ['#2a1a10', '#5a3c24', '#9a7048', '#d8a878'], forte: true },
   heartsting:  { len: 28, w: 1.0, steel: ['#2a0814', '#8a1a40', '#f07098', '#ffffff'], guard: 'swept', guardC: ['#2a0a12', '#6a1a2a', '#e0607a', '#ffc0d0'], core: ['#8a0a3a', '#ff3a7a', '#ffd0e4', '#ffffff'], glow: '#ff4a7a' },
+  // (plan 21) Sable's blade, cut down to his length: a pale ash slab, black cracks, a dark spine and a square end
+  seamcutter:  { len: 28, w: 1.8, blade: 'slab', steel: ['#3a3a48', '#8e8ea0', '#b8b8c6', '#ffffff'], guard: 'bar', guardC: ['#141218', '#3a3644', '#6a6a7c', '#b8b8c6'], ribbon: ['#05040a', '#141018', '#2a2434', '#4a4458'] },
   lastLight:   { len: 28, w: 1.0, steel: ['#7a5a1c', '#e0b040', '#fff0a0', '#ffffff'], guard: 'swept', guardC: ['#3a2a0c', '#9a7020', '#ffe080', '#ffffff'], core: ['#c08a20', '#fff0a0', '#ffffff', '#ffffff'], ribbon: ['#c8c0e0', '#f4f0ff', '#ffffff', '#ffffff'], glow: '#fff0a0', aura: 'motes' },
 
   // ---------------------------------------------------------------- bows
@@ -388,6 +398,12 @@ function lookRapier(at, L) {
   else if (form === 'forte') { prCap(at(1.5), at(9), 1.7, 1.2, S, 0.6); prCap(at(9), at(10.5), 1.2, 0.55, S, 0.6); prCap(at(10.5), at(len), 0.55, 0.4, S, 0.6); }
   else if (form === 'wavy') { let a = at(1.5); for (let k = 4.5, j = 0; k <= len + 0.01; k += 3, j++) { const b = at(k, k >= len - 1 ? 0 : (j % 2 ? 1.3 : -1.3)); prCap(a, b, k < len - 2 ? w : 0.7, k < len - 2 ? w : 0.35, S, 0.6); a = b; } }
   else if (form === 'light') { prCap(at(1.5), at(len), 2.0, 0.6, S, 0.6); }
+  else if (form === 'slab') {
+    // (Seamcutter) broad all the way to a square end with one corner chipped; a dark spine; black cracks across it
+    prCap(at(1.5), at(len - 1.5), w, w * 0.95, S, 0.6); prCap(at(len - 1.5), at(len, 0.5), w * 0.95, w * 0.6, S, 0.6);
+    prLine(at(2.5, -w * 0.75), at(len - 1, -w * 0.75), S.d, true);
+    for (const [k, a, b] of [[7, 0.9, -0.4], [13, -0.2, 1.0], [19, 0.8, -0.6], [23.5, -0.4, 0.7]]) { prLine(at(k, a), at(k + 1.5, b), '#05040a', true); prDot(at(k + 0.7, (a + b) / 2), '#05040a'); }
+  }
   else prCap(at(1.5), at(len), w, w * 0.5, S, 0.6);
   // the edge line in the steel's own light colour (white only at its glints), so each blade keeps its colour
   if (form !== 'wavy') prLine(at(2.5), at(len - 1), Co ? Co.m : S.m, true);

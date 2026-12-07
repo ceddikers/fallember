@@ -104,7 +104,7 @@ ART.tusker = {
   // snort, puts its snout to the floor and sniffs, stamps twice, swishes its tail, flicks an ear. The
   // bristles ripple all the time. Aimed at by the player, it lowers its head and its hackles rise.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 12) / 12, s = id * 2.9, cyc = P => (q + s) % P;
+    const q = Math.floor(t * 30) / 30, s = id * 2.9, cyc = P => (q + s) % P;
     p.crouch += Math.sin((q + s) * 3.6) > 0.2 ? 1 : 0;
     p.head += Math.sin((q + s) * 1.9) * 3;
     const toss = bump(cyc(5.3), 0, 0.5); p.head += toss * 16; p.lean -= toss * 3;

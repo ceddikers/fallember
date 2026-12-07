@@ -332,7 +332,7 @@ ART.slamp = {
   rest: 'idle', facing: 'left', poses: KL_POSES, mass: 0.6, floats: true,
   hitY: KL_UP, hitX: 0, front: 4, wide: 14, tall: KL_UP + 12, face: { x: 0, y: -KL_UP - 4 }, tagUp: KL_UP - 30,
   hurt: (h, p) => ({ sw: p.sw + 18, lg: p.lg * 0.7 }),
-  idle(p, t, id) { const q = Math.floor(t * 12) / 12 + id * 1.7; p.sw += 4 * Math.sin(q * 0.8); p.lg = clamp(p.lg + 0.08 * Math.sin(q * 2.1 + id), 0, 1); },
+  idle(p, t, id) { const q = Math.floor(t * 30) / 30 + id * 1.7; p.sw += 4 * Math.sin(q * 0.8); p.lg = clamp(p.lg + 0.08 * Math.sin(q * 2.1 + id), 0, 1); },
   state(v, p, t) {
     const u = v.u;
     // lit again (Relight): up out of the dark once more

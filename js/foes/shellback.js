@@ -53,7 +53,7 @@ const SHB_L = (() => { const l = [-0.5, -0.66, 0.56], n = Math.hypot(...l); retu
 const SHB_H = (() => { const h = [SHB_L[0], SHB_L[1], SHB_L[2] + 1], n = Math.hypot(...h); return h.map(v => v / n); })();
 
 const SH_BASE = { adv: 0, gait: 0, run: 0, bx: 0, crouch: 0, lean: 0, rear: 0, curl: 0, spin: 0, rollG: 0, hop: 0, neck: 0, head: 0, jaw: 0.1,
-  nfx: 0, nfy: 0, ffx: 0, ffy: 0, rip: 0, hot: 0, grow: 0, tail: 0, yaw: 0, hyaw: 0, breath: 0, tilt: 0, pad: 0 };
+  nfx: 0, nfy: 0, ffx: 0, ffy: 0, rip: 0, hot: 0, grow: 0, tail: 0, yaw: 0, hyaw: 0, breath: 0, tilt: 0, pad: 0, flip: 0, fu: 0, twirl: 0 };
 const shP = o => Object.assign({}, SH_BASE, o);
 
 // ---------------------------------------------------------------- its skeleton
@@ -76,7 +76,7 @@ function shStep(c) {
 // Where everything is for a pose: the body's frame, the shell's arc, the turn.
 function shRig(p) {
   const K = SHB_K, cu = clamp(p.curl || 0, 0, 1), open = 1 - cu;
-  const Y = (p.yaw || 0) * D2R, cy = Math.cos(Y), sy = Math.sin(Y);
+  const Y = ((p.yaw || 0) + ((p.twirl || 0) % 360)) * D2R, cy = Math.cos(Y), sy = Math.sin(Y);
   const pit = ((p.rear || 0) - (p.lean || 0) - (p.tilt || 0)) * D2R * open, cp = Math.cos(pit), sp = Math.sin(pit);
   // (turned round it walks the way it faces)
   const c = (p.gait || 0) * cy / 2 + (p.pad || 0), bob = (p.run || 0) > 0.3 && cu < 0.5 ? Math.round(Math.abs(Math.sin(c * 2 * Math.PI)) * 0.8) : 0;
@@ -84,7 +84,12 @@ function shRig(p) {
   // a point of the body in its own frame, posed: pitched about its hind feet, carried, sunk
   const body = (f, s, u) => { const df = f - PF, du = u - PU; return [PF + df * cp - du * sp + bx, s, Math.max(0.5, PU + df * sp + du * cp - ck + bob)]; };
   const bdir = (f, s, u) => [f * cp - u * sp, s, f * sp + u * cp];
-  const rot = q => [q[0] * cy - q[1] * sy, q[0] * sy + q[1] * cy, q[2]];
+  // (plan 19, Shell Spin) flip: degrees rolled over about its long axis (180: on its back, the shell's dome on the
+  // floor and its legs in the air), turning about a line FH units up; fu lifts it off the floor (the hop over)
+  const FL = (p.flip || 0) * D2R, fc = Math.cos(FL), fs = Math.sin(FL), FH = 10, fu = p.fu || 0;
+  const roll = (q, pt) => (FL ? (pt ? [q[0], q[1] * fc - (q[2] - FH) * fs, FH + q[1] * fs + (q[2] - FH) * fc + fu] : [q[0], q[1] * fc - q[2] * fs, q[1] * fs + q[2] * fc]) : q);
+  const yawR = q => [q[0] * cy - q[1] * sy, q[0] * sy + q[1] * cy, q[2]];
+  const rot = q => yawR(roll(q, true)), rotD = q => yawR(roll(q, false));
   const scr = q => ({ x: -q[0] * K, y: q[1] * K, u: q[2] * K });
   // the shell's arc: its centre, its radius, how far round it goes, and the cross-section of a band
   // (rolling, it jolts a little over the flagstones)
@@ -111,15 +116,15 @@ function shRig(p) {
   const thrust = Math.min(0, nk) * 9.5 + Math.max(0, nk) * 5;
   const hrot = (f, s, u) => { const f1 = f * hc + u * hn, u1 = -f * hn + u * hc; return [f1 * yc - s * ys, f1 * ys + s * yc, u1]; };
   const head = (f, s, u) => { const q = hrot(f + thrust, s, u); return body(NB[0] + q[0], NB[1] + q[1], NB[2] + q[2] + Math.min(0, nk) * 1.5); };
-  return { K, cu, open, Y, cy, sy, c, body, bdir, rot, scr, C, Rc, hh, sw, span, turn, shell, nrm, fwd, nk, hrot, head, bx, ck, pit };
+  return { K, cu, open, Y, cy, sy, c, body, bdir, rot, rotD, scr, C, Rc, hh, sw, span, turn, shell, nrm, fwd, nk, hrot, head, bx, ck, pit };
 }
 
 // ---------------------------------------------------------------- drawn
 function shDraw(p, st, o = {}) {
-  const R = shRig(p), { K, cu, open, body, bdir, rot, scr, C, span, shell, nrm, fwd, hrot } = R, M = GC.M;
+  const R = shRig(p), { K, cu, open, body, bdir, rot, rotD, scr, C, span, shell, nrm, fwd, hrot } = R, M = GC.M;
   const KC = scStart(st, SHB, [-100, -95, 100, 20], 0, 0);
   const W = (f, s, u) => scr(rot(body(f, s, u))), Wg = q => scr(rot(q));
-  const D = (f, s, u) => M.norm(scr(rot(bdir(f, s, u)))), Dg = q => M.norm(scr(rot(q)));
+  const D = (f, s, u) => M.norm(scr(rotD(bdir(f, s, u)))), Dg = q => M.norm(scr(rotD(q)));
   const HW = (f, s, u) => scr(rot(R.head(f, s, u))), HD = (f, s, u) => { const q = hrot(f, s, u); return D(q[0], q[1], q[2]); };
   const hot = clamp(p.hot || 0, 0, 1.2), br = 1 + 0.03 * (p.breath || 0);
   const whole = p.pl === undefined ? 3 : p.pl, gone = new Set(SHB_BREAK.slice(0, 3 - whole)), grow = clamp(p.grow || 0, 0, 1);
@@ -365,6 +370,36 @@ const SH_POSES = {
   slam: shP({ adv: 1, rear: 0, lean: 7, bx: 6, crouch: 2.6, neck: -1, head: -4, nfx: 5, nfy: 1, ffx: 4, ffy: 1, hot: 1, rip: 1, tail: 10 }),
   slamF: shP({ adv: 1, rear: 0, lean: 5, bx: 5, crouch: 3.4, neck: -0.6, head: -6, nfx: 3, nfy: 0.5, ffx: 3, ffy: 0.5, hot: 0.5, rip: 1, tail: 14 }),
   slUp: shP({ adv: 1, rear: 2, bx: 1, crouch: 1.4, neck: 0.1, head: 0, hot: 0.2, rip: 1, tail: 6 }),
+  // ---- (plan 19 section 2) Shell Spin: rear, throw itself over sideways onto its back (flip), rock on the dome, then
+  // kick round faster and faster (twirl: degrees spun, kept apart from yaw so the turn home is not unwound), legs
+  // pedalling in the air, and skitter into him like a top, the rim a buzz-saw; thrown off, it runs down, wobbles and
+  // hops back onto its feet (twirl ends on a whole number of turns: facing him again)
+  ssRun: shP({ adv: 0.72, run: 1, bx: 3, crouch: 0.5, lean: 4, neck: 0.2, head: -6, tail: -8 }),
+  ssBrake: shP({ adv: 0.78, run: 0.3, bx: -2, crouch: 2.2, rear: 9, neck: -0.85, head: 6, hot: 0.45, tail: 16, hyaw: -10 }),
+  ssTipA: shP({ adv: 0.8, flip: 30, fu: 5, rear: 6, bx: -1, crouch: 1, neck: -1, hot: 0.55, tail: 6, pad: 0.15 }),
+  ssTip: shP({ adv: 0.8, flip: 100, fu: 9, bx: 0, crouch: 0.6, neck: -1, hot: 0.6, tail: -14, pad: 0.3 }),
+  ssOver: shP({ adv: 0.8, flip: 180, fu: 0, neck: -1, hot: 0.6, tail: 10, pad: 0.6 }),
+  ssRock: shP({ adv: 0.8, flip: 164, fu: 0, twirl: 14, neck: -1, hot: 0.65, tail: -10, run: 1, pad: 1.2 }),
+  ssWind1: shP({ adv: 0.81, flip: 176, twirl: 200, neck: -1, hot: 0.85, tail: 6, run: 1, pad: 2.6, bx: -1 }),
+  ssWind2: shP({ adv: 0.82, flip: 179, twirl: 560, neck: -1, hot: 1, tail: 0, run: 1, pad: 4.2, bx: 1 }),
+  ssSkit: shP({ adv: 0.9, flip: 176, twirl: 920, fu: 1, neck: -1, hot: 1, run: 1, pad: 5.6, bx: -4 }),
+  ssSkit2: shP({ adv: 0.97, flip: 181, twirl: 1180, fu: 0, neck: -1, hot: 1.05, run: 1, pad: 6.8, bx: 3 }),
+  ssBite: shP({ adv: 1, flip: 178, twirl: 1400, neck: -1, hot: 1.15, run: 1, pad: 7.8, bx: 6 }),
+  ssGrind: shP({ adv: 1, flip: 176, twirl: 1640, fu: 1.5, neck: -1, hot: 1.05, run: 1, pad: 8.8, bx: 3 }),
+  ssBite2: shP({ adv: 1, flip: 181, twirl: 1880, fu: 0, neck: -1, hot: 1.15, run: 1, pad: 9.8, bx: 7 }),
+  ssGrind2: shP({ adv: 1, flip: 177, twirl: 2100, fu: 1, neck: -1, hot: 1.05, run: 1, pad: 10.8, bx: 4 }),
+  ssKick: shP({ adv: 1, flip: 172, twirl: 2300, fu: 5, neck: -1, hot: 1.1, run: 1, pad: 11.6, bx: 1 }),
+  ssBite3: shP({ adv: 1, flip: 180, twirl: 2400, fu: 0, neck: -1, hot: 1.2, run: 1, pad: 12, bx: 9 }),
+  ssOff: shP({ adv: 0.9, flip: 170, twirl: 2590, fu: 5, neck: -1, hot: 0.8, run: 1, pad: 12.8, bx: -10 }),
+  ssSlow: shP({ adv: 0.84, flip: 176, twirl: 2760, fu: 0, neck: -1, hot: 0.5, run: 0.6, pad: 13.6, bx: -12 }),
+  ssWob: shP({ adv: 0.84, flip: 158, twirl: 2856, neck: -1, hot: 0.3, run: 0.8, pad: 14.4, bx: -12 }),
+  ssHop: shP({ adv: 0.84, flip: 80, fu: 9, twirl: 2880, neck: -0.6, hot: 0.2, pad: 14.8, bx: -10, crouch: 0.5 }),
+  ssUp: shP({ adv: 0.84, flip: 0, fu: 0, twirl: 2880, neck: 0.2, head: 6, crouch: 2.2, pad: 15, bx: -8, tail: 14 }),
+  ssTrnA: shP({ adv: 0.8, yaw: 72, twirl: 2880, hyaw: 38, run: 0.8, pad: 15.5, crouch: 1, lean: 1, neck: 0.3, head: -2, tail: -16 }),
+  ssTurn: shP({ adv: 0.74, yaw: 180, twirl: 2880, hyaw: 4, run: 0.7, pad: 16, crouch: 0.8, lean: 2, neck: 0.15, tail: 10 }),
+  ssHomeRun: shP({ adv: 0.14, yaw: 180, twirl: 2880, run: 1, pad: 16, bx: 2, crouch: 0.5, lean: 3, neck: 0.25, head: -4, tail: 12 }),
+  ssHmA: shP({ adv: 0.02, yaw: 112, twirl: 2880, hyaw: -38, run: 0.8, pad: 16.5, crouch: 0.9, lean: 1, neck: 0.3, head: -2, tail: 16 }),
+  ssHomeT: shP({ yaw: 14, twirl: 2880, pad: 17, neck: 0.25, head: -2 }),
   // beaten: it slumps flat on its belly, head out on the floor, the seams gone dark
   down: shP({ yaw: 14, crouch: 4.5, lean: 6, neck: 0.8, head: -22, jaw: 0.6, tail: -18, hot: 0 }),
 };
@@ -383,7 +418,7 @@ ART.shellback = {
   // every few seconds it snatches its head in under the front band and eases it back out, and a shiver runs
   // down its bands with the seams lit. Aimed at, it draws its head half in and the seams glow.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 12) / 12 + id * 1.9, cyc = P => (q + 5) % P;
+    const q = Math.floor(t * 30) / 30 + id * 1.9, cyc = P => (q + 5) % P;
     p.q = q; p.breath = Math.sin(q * 2.4);
     p.hyaw += Math.sin(q * 0.7) * 12; p.head += Math.sin(q * 1.3) * 2; p.tail += Math.sin(q * 1.1) * 8;
     const sniff = bump(cyc(6.1), 2.2, 1.2); p.head -= sniff * 16; p.neck += sniff * 0.4; p.hyaw *= 1 - sniff; p.jaw += sniff * 0.15 * Math.max(0, Math.sin(q * 26));
@@ -401,7 +436,7 @@ ART.shellback = {
   },
   idleFx(v, t) {
     // a few grains shaken off its back when the shiver runs down it
-    const q = Math.floor(t * 12) / 12 + (v.u.id || 0) * 1.9, rp = (q + 5) % 11.7;
+    const q = Math.floor(t * 30) / 30 + (v.u.id || 0) * 1.9, rp = (q + 5) % 11.7;
     if (rp > 7.3 && rp < 7.3 + 1 / 12 + 1e-6 && v.shRip !== Math.floor((q + 5) / 11.7)) {
       v.shRip = Math.floor((q + 5) / 11.7);
       Fx.kind('grit', { x: v.x + 4, y: v.y - 30, w: 30, n: 7, floor0: v.y + 2, t0: t, life: 0.9, seed: 3 + v.shRip });
@@ -501,6 +536,41 @@ FX_KINDS.shSeam = (q, e, u, dt) => {
   shQ(q, 1);
 };
 
+// (plan 19, Shell Spin) sparks struck off the floor by the spinning rim: thrown flat and low along the tangent of the
+// spin, each skips once off the flagstones and dies (white, gold, dull orange); never up in a fountain like the roll's
+FX_KINDS.ssSkip = (q, e, u, dt) => {
+  const T = ['#ffffff', '#fff2c8', '#ffc860', '#c8702e'];
+  for (let i = 0; i < e.n; i++) {
+    const h = j => hash2(i, j, e.seed), late = h(7) * e.spread, a = dt - late, life = 0.2 + 0.18 * h(8);
+    if (a < 0 || a > life) continue;
+    // where on the rim it leaves (near side, far side), and which way round: the near side throws toward him, the far away
+    const side = h(1) < 0.5 ? 1 : -1, x0 = (e.follow ? e.follow.x : e.x) + side * (8 + 10 * h(2)) * (e.w || 1), y0 = e.y + (h(3) - 0.5) * 6;
+    const vx = side * e.spin * (80 + 110 * h(4)), vy0 = -(10 + 26 * h(5)), g = 520, tb = -2 * vy0 / g;
+    // one skip: up a little, down to the floor, a smaller hop on, then flat
+    const tt = a < tb ? a : a - tb, vy = a < tb ? vy0 : vy0 * 0.4, x = x0 + vx * a, y = y0 + vy * tt + 0.5 * g * tt * tt;
+    const k = a / life, c = T[k < 0.18 ? 0 : k < 0.4 ? 1 : k < 0.7 ? 2 : 3];
+    q.fillStyle = c; q.fillRect(Math.round(x), Math.round(Math.min(y, y0)), 1, 1);
+    const tl = k < 0.3 ? 3 : k < 0.6 ? 2 : 0;
+    for (let j = 1; j <= tl; j++) { q.fillStyle = T[Math.min(3, (k < 0.18 ? 0 : 1) + j)]; q.fillRect(Math.round(x - Math.sign(vx) * j), Math.round(Math.min(y, y0) - (a < tb ? Math.sign(vy0 + g * tt) * j * 0.4 : 0)), 1, 1); }
+  }
+};
+// the ring it scores in the floor where it spins: short pale scratches round an ellipse, appearing as it turns, then fading
+FX_KINDS.ssScore = (q, e, u, dt) => {
+  const n = 22, cx = e.follow ? e.follow.x : e.x;
+  for (let i = 0; i < n; i++) {
+    const born = (i / n) * e.grow;
+    if (dt < born) continue;
+    const age = (dt - born) / (e.life - born), a0 = (i / n) * TAU + hash2(i, 1, e.seed) * 0.2, a1 = a0 + 0.22;
+    if (hash2(i, 3, e.seed) < age * 1.3 - 0.2) continue;
+    q.globalAlpha = age < 0.5 ? 0.75 : 0.5;
+    for (let s = 0; s <= 3; s++) {
+      const a = lerp(a0, a1, s / 3), x = Math.round(cx + Math.cos(a) * e.r), y = Math.round(e.y + Math.sin(a) * e.r * 0.34);
+      q.fillStyle = s === 1 && age < 0.3 ? '#d8d0c0' : '#8a8072'; q.fillRect(x, y, 1, 1);
+    }
+  }
+  q.globalAlpha = 1;
+};
+
 // set off by the view as its moves play
 ART.shellback.actFx = function (V, a, t, due, dir) {
   const av = V.of(a.actor), tv = V.of(a.target), id = a.id;
@@ -552,6 +622,32 @@ ART.shellback.actFx = function (V, a, t, due, dir) {
       for (const dd of [-1, 1]) Fx.dust({ x: av.x - dir * 22 + dd * 12, y: av.y, dir: dd, n: 6, t0: b.L });
       V.lights.push({ x: av.x - dir * 20, y: av.y - 14, r: 50, col: [70, 245, 200], a: 0.3, t0: b.L, life: 0.18 });
     }
+  }
+  // (plan 19) Shell Spin: a clack as it lands on its back; a rising whirr and sparks skipping off the floor as it spins
+  // up; the ring scored in the floor; a saw's bite on each hit, with sparks and his guard's chips; thrown off on the last
+  if (id === 'shSpin') {
+    const T0 = a.t0, [b1, b2, b3] = a.blows;
+    if (due('tip', T0 + 0.56)) Sfx.play('shHiss', T0 + 0.56 - t);
+    if (due('over', T0 + 0.8)) { Sfx.play('shClack', T0 + 0.8 - t); Sfx.play('shStep', T0 + 0.8 - t); V.shake = { t0: T0 + 0.8, amp: 1.5 }; for (const dd of [-1, 1]) Fx.dust({ x: av.x + dd * 14, y: av.y, dir: dd, n: 4, t0: T0 + 0.8 }); }
+    if (due('whirr', T0 + 1.0)) {
+      Sfx.play('ssWhirr', T0 + 1.0 - t);
+      Fx.kind('ssScore', { follow: av, y: av.y + 1, r: 22, grow: 0.5, t0: T0 + 1.0, life: 2.0, seed: 401 });
+      V.lights.push({ x: av.x, y: av.y - 6, r: 30, col: [60, 240, 190], a: 0.14, t0: T0 + 1.0, life: 0.9, grow: true });
+    }
+    // sparks all the way through the spin, heavier as it speeds up
+    for (let k = 0; k < 9; k++) { const T = T0 + 1.16 + k * 0.16; if (due('sk' + k, T)) Fx.kind('ssSkip', { follow: av, y: av.y, w: 1.2, spin: dir, n: 8 + 2 * k, spread: 0.16, t0: T, life: 0.6, seed: 410 + k }); }
+    const bite = (key, b, big) => {
+      if (!b || !due(key, b.L)) return;
+      Sfx.play(big ? 'shThud' : 'ssSaw', b.L - t); if (big) Sfx.play('ssSaw', b.L - t);
+      V.shake = { t0: b.L, amp: big ? 4 : 1.5 };
+      Fx.kind('ssSkip', { x: tv.x - dir * 4, y: tv.y, w: 0.6, spin: -dir, n: big ? 26 : 14, spread: 0.06, t0: b.L, life: 0.6, seed: 430 + key.length * 3 + (big ? 7 : 0) });
+      Fx.kind('shFlake', { x: tv.x - dir * 4, y: tv.y - 12, dir: -dir, n: big ? 8 : 4, floorY: tv.y + 2, t0: b.L, life: 0.8, seed: 440 + key.length + (big ? 5 : 0) });
+      V.lights.push({ x: tv.x - dir * 4, y: tv.y - 10, r: big ? 36 : 24, col: [255, 220, 160], a: big ? 0.3 : 0.2, t0: b.L, life: 0.1 });
+      if (big) Fx.ring({ x: tv.x - dir * 4, y: tv.y, r0: 4, r1: 26, ry: 0.32, t0: b.L, life: 0.3, tones: ['#d8d0c0', '#8a8072', '#4a443c'] });
+    };
+    bite('b1', b1, false); bite('b2', b2, false); bite('b3', b3, true);
+    if (b3 && due('flop', b3.L + 0.78)) { Sfx.play('shClack', b3.L + 0.78 - t); Fx.dust({ x: av.x, y: av.y, dir: -dir, n: 3, t0: b3.L + 0.78 }); }
+    if (b3 && due('up', b3.L + 1.16)) { Sfx.play('shClack', b3.L + 1.16 - t); Sfx.play('shStep', b3.L + 1.16 - t); for (const dd of [-1, 1]) Fx.dust({ x: av.x + dd * 12, y: av.y, dir: dd, n: 3, t0: b3.L + 1.16 }); }
   }
   if (id === 'shClaw') a.blows.forEach((b, i) => {
     // each rake drags its claws down through him: grit thrown off the floor where the foot comes down
@@ -628,6 +724,19 @@ if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
     for (let i = 0; i < 4; i++) S.burst(t + 0.04 + i * 0.04, { dur: 0.03, f: 1300 + i * 240, q: 5, gain: 0.1 });
     S.debris(t + 0.05, 4, 0.25, 1000, 2400, 0.035);
   },
+  // (plan 19, Shell Spin) the spin winding up: a stone whirr that climbs in pitch, grit rattling under it
+  ssWhirr(S, t) {
+    S.tone(t, 1.0, { type: 'sawtooth', f0: 60, f1: 190, gain: 0.04, attack: 0.3 });
+    S.scrape(t, { dur: 1.0, f0: 400, f1: 1400, q: 2, gain: 0.08, flutter: 26, peak: 0.85 });
+    S.debris(t + 0.2, 5, 0.8, 1800, 3600, 0.018);
+  },
+  // the rim biting: a buzz-saw's snarl, sharp at the front
+  ssSaw(S, t) {
+    S.burst(t, { dur: 0.02, f: 3600, type: 'highpass', gain: 0.18 });
+    S.tone(t, 0.16, { type: 'sawtooth', f0: 420, f1: 300, gain: 0.07, attack: 0.002 });
+    S.scrape(t, { dur: 0.18, f0: 2400, f1: 1500, q: 3, gain: 0.12, flutter: 90, peak: 0.1 });
+    S.thump(t, { f0: 160, f1: 80, dur: 0.08, gain: 0.16 });
+  },
   // claws dragged through: a short scrape
   shScrape(S, t) {
     S.burst(t, { dur: 0.02, f: 2600, q: 2, gain: 0.08 });
@@ -642,4 +751,6 @@ if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.shellback = {
 };
 
 // (smoothing pass, 2026-12-06) keys run on, holds settle, the tail drags
-smoothArt(ART.shellback, { lag: { tail: 0.07 }, hold: { crouch: 1, head: 3, lean: 1 } });
+// (smoothing pass 2, 2026-12-07, the user: "they could have much smoother animations as whole") the head, jaw and
+// the head's turn trail the body too (a move that strikes with them turns that off: lagOff), the tail drags longer
+smoothArt(ART.shellback, { lag: { tail: 0.11, hyaw: 0.09, head: 0.06, neck: 0.05, jaw: 0.05 }, hold: { crouch: 1, head: 3, lean: 1, rear: 2 }, damp: 0.5 });

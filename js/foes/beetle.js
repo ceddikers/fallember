@@ -297,8 +297,8 @@ ART.beetle = {
   // wing cases lift a crack to let a breath of heat out and settle again; the feelers twitch. Aimed at, it lowers
   // its horn at the cursor and its cracks flare.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 12) / 12 + id * 1.7, cyc = P => q % P;
-    p.flick = Math.floor(t * 12) / 12;
+    const q = Math.floor(t * 30) / 30 + id * 1.7, cyc = P => q % P;
+    p.flick = Math.floor(t * 30) / 30;
     p.lift += Math.sin(q * 1.1) * 0.6;
     p.fwd += Math.sin(q * 0.55) * 1.2;
     p.pitch += Math.sin(q * 0.8 + 1) * 1.2;

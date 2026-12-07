@@ -15,9 +15,9 @@
 // Every blow is guarded (input 'guard'). The landings are what the player learns; the keys round them are the body.
 Object.assign(MOVES, {
   shSnap: {
-    name: 'Snap', who: 'shellback', reach: 46, delay: 0.8,
+    name: 'Snap', who: 'shellback', lagOff: ['head', 'neck', 'jaw'], reach: 46, delay: 0.8,
     // (more moves, Shellback) re-timed quicker: a shorter scuttle, the bite lands at 0.9 s (was 1.02)
-    lead: [[0.16, 'scut1', 0.16, 'in'], [0.34, 'scut2', 0.18, 'lin'], [0.46, 'arrive', 0.12, 'out']],
+    lead: [[0.16, 'scut1', 0.16], [0.34, 'scut2', 0.18, 'lin'], [0.46, 'arrive', 0.12, 'out']],
     blows: [
       { at: 0.9, input: 'guard', wt: 6, str: 0.8, wind: -0.32, sfx: 'shHiss', body: true,
         keys: [[-0.3, 'snCoil', 0.14, 'out'], [-0.14, 'snCoil2', 0.16], [-0.05, 'snGo', 0.09, 'in'], [0, 'snap', 0.05, 'lin'], [0.16, 'snapF', 0.16, 'out']] },
@@ -26,7 +26,7 @@ Object.assign(MOVES, {
   },
   shClaw: {
     name: 'Claw Flurry', who: 'shellback', reach: 30, delay: 1.1,
-    lead: [[0.2, 'scut1', 0.2, 'in'], [0.42, 'scut2', 0.22, 'lin'], [0.56, 'arrive', 0.14, 'out']],
+    lead: [[0.2, 'scut1', 0.2], [0.42, 'scut2', 0.22, 'lin'], [0.56, 'arrive', 0.14, 'out']],
     blows: [
       { at: 1.2, input: 'guard', wt: 3, str: 0.3, wind: -0.3, sfx: 'shHiss',
         keys: [[-0.44, 'rkRise', 0.2], [-0.2, 'rkUpN', 0.16, 'out'], [0, 'rkN', 0.07, 'in'], [0.1, 'rkNF', 0.1, 'out']] },
@@ -53,13 +53,32 @@ Object.assign(MOVES, {
   // (more moves, Shellback) Shell Slam: a long climb onto its hind legs (the build), then the drop
   shSlam: {
     name: 'Shell Slam', who: 'shellback', reach: 44, delay: 1.3,
-    lead: [[0.2, 'scut1', 0.2, 'in'], [0.42, 'scut2', 0.22, 'lin'], [0.56, 'arrive', 0.14, 'out'],
+    lead: [[0.2, 'scut1', 0.2], [0.42, 'scut2', 0.22, 'lin'], [0.56, 'arrive', 0.14, 'out'],
       [0.92, 'slRise0', 0.34], [1.36, 'slRise', 0.44, 'out'], [1.74, 'slTop', 0.38]],
     blows: [
       { at: 2.4, input: 'guard', wt: 13, str: 1.4, wind: -0.6, sfx: 'shHiss', body: true,
         keys: [[-0.22, 'slHitch', 0.44, 'out'], [0, 'slam', 0.2, 'in'], [0.24, 'slamF', 0.24, 'out']] },
     ],
     tail: [[0.56, 'slUp', 0.3], [0.8, 'trnA', 0.24, 'in'], [1.04, 'turn', 0.24, 'out'], [1.34, 'homeRun', 0.3, 'lin'], [1.58, 'hmA', 0.24, 'in'], [1.82, 'homeT', 0.24, 'out']], end: 1.84,
+  },
+  // (plan 19 section 2) Shell Spin: it scuttles in, rears and throws itself over onto its back, rocks, then kicks itself
+  // round on the dome of its shell, faster and faster, and skitters into him like a top, the rim of its bands a
+  // buzz-saw at shin height striking sparks off the floor: two quick saw bites, a hop, and a hard one that throws it
+  // off him; it runs down, wobbles, and hops back onto its feet. 3 hits (the third heavy).
+  shSpin: {
+    name: 'Shell Spin', who: 'shellback', reach: 40, delay: 1.1,
+    lead: [[0.18, 'scut1', 0.18], [0.38, 'ssRun', 0.2, 'lin'], [0.52, 'ssBrake', 0.14, 'out'], [0.62, 'ssTipA', 0.1, 'out'], [0.72, 'ssTip', 0.1], [0.82, 'ssOver', 0.1, 'in'],
+      [0.98, 'ssRock', 0.18, 'out'], [1.22, 'ssWind1', 0.24, 'in'], [1.46, 'ssWind2', 0.24, 'lin']],
+    blows: [
+      { at: 1.9, input: 'guard', wt: 3, str: 0.35, wind: -0.44, sfx: 'shHiss', body: true,
+        keys: [[-0.26, 'ssSkit', 0.18, 'lin'], [-0.1, 'ssSkit2', 0.16, 'lin'], [0, 'ssBite', 0.1, 'lin'], [0.12, 'ssGrind', 0.12, 'lin']] },
+      { at: 2.16, input: 'guard', wt: 3, str: 0.35, body: true,
+        keys: [[0, 'ssBite2', 0.1, 'lin'], [0.1, 'ssGrind2', 0.1, 'lin']] },
+      { at: 2.48, input: 'guard', wt: 8, str: 0.8, wind: -0.16, body: true,
+        keys: [[-0.06, 'ssKick', 0.1, 'out'], [0, 'ssBite3', 0.06, 'in'], [0.22, 'ssOff', 0.22, 'out']] },
+    ],
+    tail: [[0.52, 'ssSlow', 0.3, 'out'], [0.8, 'ssWob', 0.28, 'out'], [1.0, 'ssHop', 0.2, 'out'], [1.16, 'ssUp', 0.16, 'in'],
+      [1.4, 'ssTrnA', 0.24, 'in'], [1.62, 'ssTurn', 0.22, 'out'], [1.92, 'ssHomeRun', 0.3, 'lin'], [2.16, 'ssHmA', 0.24, 'in'], [2.4, 'ssHomeT', 0.24, 'out']], end: 2.42,
   },
   shShell: {
     name: 'Shell Up', who: 'shellback', ranged: true, plateUp: true, delay: 0.7,
@@ -74,8 +93,8 @@ Object.assign(MOVES, {
 function shAi(F, u) {
   const m = u.mem, done = id => { m.prev = id; return id; };
   if (u.platesMax - u.plates >= 2 && m.prev !== 'shShell') return done('shShell');
-  return done(aiMix(F, u, ['shSnap', 'shClaw', 'shSlam', 'shRoll']));
+  return done(aiMix(F, u, ['shSpin', 'shSnap', 'shClaw', 'shSlam', 'shSpin', 'shRoll']));
 }
 KITS.shellback = { name: 'Shellback', art: 'shellback', hp: 900, stats: { str: 28, def: 16, res: 8, spd: 17 }, stagger: 26,
-  weak: ['storm'], resist: ['water'], plates: { n: 3, each: 20 }, moves: ['shSnap', 'shClaw', 'shRoll', 'shSlam', 'shShell'], ai: shAi };
+  weak: ['storm'], resist: ['water'], plates: { n: 3, each: 20 }, moves: ['shSnap', 'shClaw', 'shRoll', 'shSlam', 'shShell', 'shSpin'], ai: shAi };
 FIGHTS.shellback = { name: 'A Shellback', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'shellback', x: 452, y: FIGHT_Y }] };

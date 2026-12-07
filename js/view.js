@@ -198,7 +198,17 @@ const View = {
     const dir = this.dirOf(a.actor), st = this.strikeAt(a);
     return { dir, k: 14 / 20, pts: C[an].map(p => [st.x + dir * p[0], st.y + p[1], st.x + dir * p[2], st.y + p[3]]) };
   },
-  strikeAt(a) { return a.move.ranged ? { x: a.actor.x, y: a.actor.y } : { x: a.target.x - this.dirOf(a.actor) * (a.move.reach + (this.artOf(a.target).front || 0)), y: a.target.y }; },
+  strikeAt(a) {
+    if (a.move.planted && !a.move.ranged) return a._plant || (a._plant = this.plantAt(a));
+    return a.move.ranged ? { x: a.actor.x, y: a.actor.y } : { x: a.target.x - this.dirOf(a.actor) * (a.move.reach + (this.artOf(a.target).front || 0)), y: a.target.y };
+  },
+  // (v0.63.0, the Road Ogre's Wide Swing) m.planted: one place for the whole move, worked out once: reach off the nearest of
+  // the ones its blows strike, at the middle of their depths, so a sweep through them all is swung from where he stands
+  plantAt(a) {
+    const dir = this.dirOf(a.actor), ts = [...new Set(a.blows.map(b => b.tgt || a.target))];
+    const near = ts.reduce((n, u) => (dir * (u.x - n.x) < 0 ? u : n), ts[0]);
+    return { x: near.x - dir * (a.move.reach + (this.artOf(near).front || 0)), y: Math.round(ts.reduce((s, u) => s + u.y, 0) / ts.length) };
+  },
   contactAt(a) { const A = this.artOf(a.target); return { x: a.target.x - this.dirOf(a.actor) * (A.hitX || 5), y: a.target.y - (A.hitY || 25) }; },
 
   // A press from the player, as it happens. During an enemy's attack the hero answers at once, so the
@@ -1049,6 +1059,9 @@ const View = {
   // The time an acting fighter's pose is taken from: the fight clock, held on contact while a late
   // press may still come and for the freeze after a hit, then catching up.
   dispTime(a, t) {
+    // (v0.63.0) a move on its own clock (m.ownClock, the Boomerang Club): the fight clock itself, 30 times a second from
+    // its start; no hold on contact and no catching up (the club in flight used to stop on each of them and then dash)
+    if (a.move.ownClock) return a.t0 + Math.floor((t - a.t0) * 30 + 1e-6) / 30;
     let td = t;
     const b = a.blows[a.bi], w = this.warp;
     if (!a.done && b && t > b.L) td = b.L;
@@ -1057,6 +1070,13 @@ const View = {
       // the clock's speed (crammed into 0.1 s, the follow-through and the settle after it used to jump a frame)
       const cat = a.done && !w.slow ? Math.max(w.catch, Math.min(0.4, (w.t0 + w.hold - w.at) * 1.6)) : w.catch;
       if (t < w.t0 + w.hold) td = Math.min(td, w.at);
+      // (v0.63.0) after the last blow nothing waits on the pose, so the time the freeze took is spread evenly over the
+      // rest of the move (the follow-through and the trip home used to go by in a few frames after a counter). From the
+      // animals of plan 19 (js/foes/fogfang.js animalClock), for every fighter now.
+      else if (a.done && !w.slow && isFinite(a.endT)) {
+        const fe = w.t0 + w.hold, end = Math.max(a.endT, fe + 0.35), r = Math.max(1, (end - w.at) / (end - fe));
+        td = Math.min(td, w.at + (t - fe) * r);
+      }
       else if (t < w.t0 + w.hold + cat) {
         const u = (t - w.t0 - w.hold) / cat;
         // (v0.57.1) eased out: quick as the hold lets go, back to the clock's own speed as it ends (it used to start slow and
@@ -1293,7 +1313,10 @@ const View = {
     if (!h || !h.fl || v.u.side !== 'enemy' || !v.art.hurt || (v.fallT !== null && t >= v.fallT)) return 0;
     const s = Math.floor((t - h.t0) * 30 + 1e-6) / 30, hold = (h.hold || 0) + 0.07, D = 0.26 * Math.sqrt(v.art.mass || 1) + 0.12;
     if (s < 0 || s > hold + D) return 0;
-    return h.fl * (s < hold ? 1 : 1 - smooth((s - hold) / D));
+    // (v0.63.0) thrown into it over three frames, not one: a third of the way at contact, all of it by the third
+    // frame (the user: "much smoother animations"); the hold and the slow way out as before
+    const into = Math.min(1, (s + 1 / 30) / 0.1);
+    return h.fl * into * (s < hold ? 1 : 1 - smooth((s - hold) / D));
   },
   recoilOf(v, t) {
     const h = v.hit;
@@ -1430,7 +1453,9 @@ const View = {
       if (v.art.floats) floatShadow(g, v.x, v.y, v.p.hov, v.alpha);
       else sprShadow(g, v.st, v.x, v.y, v.lit.sx, v.lit.sy, v.lit.sh * (1 + v.lift / 30) * v.alpha);
     }
-    for (const v of order) if (v.alpha > 0) sprDraw(g, v.st, v.x, v.y + v.lift, { flip: v.flip, alpha: v.alpha, shade: v.lit.shade, rimL: v.lit.rimL, rimR: v.lit.rimR, roll: v.p && v.p.roll ? v.p.roll * D2R : 0, piv: v.p && v.p.piv });          // (plan 17: roll, a whole-body turn)
+    for (const v of order) if (v.alpha > 0) { if (v.art.drawBack) Lens.chunky(q => v.art.drawBack(q, v, t));          // (plan 21, Sable) what is drawn just behind a fighter: his void orbs and aura
+      sprDraw(g, v.st, v.x, v.y + v.lift, { flip: v.flip, alpha: v.alpha, shade: v.lit.shade, rimL: v.lit.rimL, rimR: v.lit.rimR, roll: v.p && v.p.roll ? v.p.roll * D2R : 0, piv: v.p && v.p.piv });          // (plan 17: roll, a whole-body turn)
+    }
   },
 
   glows(t) {

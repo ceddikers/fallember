@@ -46,7 +46,7 @@ const LM = {
 //   legs   0 hanging, 1 thrown forward to grip     glow  0..1 the lantern swelling brighter    ant  0..1 the antennae laid back
 //   beat fly   its own clock and the distance flown (from the view)    yaw hyaw breath tilt
 const LM_BEAT = { rate: 1.05, stride: 56 };
-const LM_BASE = { adv: 0, hov: 56, bx: 0, lean: 0, wing: 10, flap: 1, fold: 0, sweep: 0, curl: 0, legs: 0, glow: 0, ant: 0, beat: 0, fly: 0, yaw: 0, hyaw: 0, breath: 0, tilt: 0 };
+const LM_BASE = { adv: 0, hov: 56, bx: 0, lean: 0, wing: 10, flap: 1, fold: 0, sweep: 0, curl: 0, legs: 0, glow: 0, ant: 0, beat: 0, fly: 0, yaw: 0, hyaw: 0, breath: 0, tilt: 0, pro: 0, sw: 0, sb: 0, lg: 0 };
 const lmPose = o => Object.assign({}, LM_BASE, o);
 
 // The beat: c in beats. u is where the wings are, 1 at the top and 1 - depth at the bottom; bend is how the tips trail
@@ -99,7 +99,21 @@ function lmJoints(p) {
     const m = { x: (hip.x + foot.x) / 2 + lerp(2.2, -1.5, lg), y: (hip.y + foot.y) / 2 - 1 };
     return { hip, knee: m, foot };
   });
-  return { T, B, A, lamp, legs, wingAt, head: B(8.5, -1.5), cy, wa, bt };
+  // (Lamp Swing, plan 19) its proboscis, uncoiled into a long feeler with a glowing bead at its end (its lure), swung
+  // like a flail. pro 0..1 how far it is out; sw degrees the line hangs at (0 straight down, + forward toward him, past
+  // 180 over the top); sb degrees its tip trails behind the swing; lg 0..1 the bead lit
+  const pro = clamp(p.pro || 0, 0, 1), lure = [];
+  if (pro > 0.02) {
+    let q = B(9.5, 2.2);
+    lure.push(q);
+    const n = 10, L = 38 * pro / n;
+    for (let i = 1; i <= n; i++) {
+      const a = ((p.sw || 0) + (p.sb || 0) * Math.pow(i / n, 1.5)) * D2R;
+      q = { x: q.x + Math.sin(a) * L, y: q.y + Math.cos(a) * L };
+      lure.push(q);
+    }
+  }
+  return { T, B, A, lamp, legs, wingAt, head: B(8.5, -1.5), cy, wa, bt, lure };
 }
 
 const LM_POSES = {
@@ -157,6 +171,21 @@ const LM_POSES = {
   dpFall: lmPose({ adv: 1, hov: 44, lean: 40, flap: 0, wing: 84, fold: 0.7, curl: 0.3, glow: 1, ant: 1, bx: 4, yaw: 12 }),
   dpHit: lmPose({ adv: 1, hov: 34, lean: 18, flap: 0, wing: -42, wbend: 0.9, fold: 0, curl: 1, glow: 1, legs: 1, ant: 1, bx: 6, yaw: 12 }),
   dpHitF: lmPose({ adv: 1, hov: 38, lean: 8, flap: 0, wing: -60, wbend: 0.2, curl: 0.7, glow: 0.6, legs: 0.7, ant: 0.6, bx: 5, yaw: 12 }),
+  // ---- Lamp Swing (plan 19): it unrolls its proboscis into a long feeler, the bead at its end lighting; draws back and
+  // whirls it overhand, back, up and over, down onto him (a light clip); climbs as the bead swings on round, hangs a
+  // moment at the top reared back with the bead high over it, and throws its whole body down into the second swing
+  lsUncoil: lmPose({ adv: 1, hov: 54, lean: -10, flap: 1, wing: 30, curl: -0.2, legs: 0.4, ant: 0.4, glow: 0.3, yaw: 14, pro: 1, sw: -50, sb: 24, lg: 0.8 }),
+  lsBack: lmPose({ adv: 1, hov: 52, lean: -20, flap: 0, wing: 70, wbend: -0.3, curl: -0.4, legs: 0.5, ant: 0.5, glow: 0.3, yaw: 14, pro: 1, sw: -100, sb: 30, lg: 1 }),
+  lsOver: lmPose({ adv: 1, hov: 50, lean: -6, flap: 0, wing: 40, curl: -0.2, legs: 0.6, ant: 0.5, glow: 0.3, yaw: 14, pro: 1, sw: -230, sb: 40, lg: 1 }),
+  ls1: lmPose({ adv: 1, hov: 50, lean: 16, flap: 0, wing: -40, wbend: 0.7, curl: 0.4, legs: 0.9, ant: 0.7, glow: 0.4, yaw: 14, pro: 1, sw: -332, sb: 18, lg: 1.1 }),
+  ls1F: lmPose({ adv: 1, hov: 49, lean: 8, flap: 0, wing: -54, wbend: 0.2, curl: 0.3, legs: 0.7, ant: 0.5, glow: 0.3, yaw: 14, pro: 1, sw: -400, sb: -10, lg: 1 }),
+  lsClimb: lmPose({ adv: 1, hov: 58, lean: -16, flap: 0, wing: 60, wbend: -0.4, curl: -0.3, legs: 0.5, ant: 0.5, glow: 0.4, yaw: 14, pro: 1, sw: -470, sb: 35, lg: 1 }),
+  lsTop: lmPose({ adv: 1, hov: 64, lean: -26, flap: 0, wing: 102, wbend: -0.5, curl: -0.7, legs: 0.8, ant: 0.7, glow: 0.6, yaw: 14, pro: 1, sw: -556, sb: 20, lg: 1.2 }),
+  lsTopH: lmPose({ adv: 1, hov: 65, lean: -28, flap: 0, wing: 106, wbend: -0.3, curl: -0.75, legs: 0.85, ant: 0.8, glow: 0.7, yaw: 14, pro: 1, sw: -566, sb: 8, lg: 1.3 }),
+  ls2: lmPose({ adv: 1, hov: 52, lean: 30, bx: 3, flap: 0, wing: -52, wbend: 0.9, curl: 0.8, legs: 1, ant: 1, glow: 0.8, yaw: 12, pro: 1, sw: -700, sb: 22, lg: 1.3 }),
+  ls2F: lmPose({ adv: 1, hov: 48, lean: 16, bx: 3, flap: 0, wing: -64, wbend: 0.2, curl: 0.6, legs: 0.8, ant: 0.7, glow: 0.5, yaw: 12, pro: 1, sw: -745, sb: -14, lg: 0.8 }),
+  lsReel1: lmPose({ adv: 0.98, hov: 52, lean: -12, flap: 0.6, wing: 40, curl: -0.2, legs: 0.5, ant: 0.4, glow: 0.3, yaw: 15, pro: 0.5, sw: -770, sb: 40, lg: 0.5 }),
+  lsReel: lmPose({ adv: 0.95, hov: 54, lean: -10, flap: 1, wing: 20, legs: 0.3, yaw: 16, pro: 0, sw: -790, sb: 60, lg: 0 }),
   dpRise: lmPose({ adv: 1, hov: 56, lean: -16, flap: 0, wing: 92, wbend: -0.5, curl: 0.2, glow: 0.3, legs: 0.4, bx: 2, yaw: 14 }),
 };
 
@@ -173,7 +202,7 @@ ART.moth = {
   // breathes slowly. Now and then it glides: the wings held out level for a long moment while it sinks, then three
   // hard beats to climb back. Aimed at by the player, it spreads its wings wide and the lantern flares.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 24) / 24 + id * 2.7, cyc = P => q % P;
+    const q = t + id * 2.7, cyc = P => q % P;          // (smoothing: its own clock, not stepped 24 times a second)
     p.hov += Math.sin(q * 0.9) * 2.5 + Math.sin(q * 2.3) * 0.8;
     p.bx += Math.sin(q * 0.55) * 1.8;
     p.lean += Math.sin(q * 1.1) * 3;
@@ -193,14 +222,22 @@ ART.moth = {
   // Broken (its "out of reach" gone): it drops out of the air like a stone, wings flung up, and lies on the floor
   // with them folded up over its back like a resting moth, fluttering weakly now and then; when it recovers it beats hard and climbs back to its height.
   // (display only: v.dazeT and v.rise are the view's broken and getting-up times)
+  // (smoothing) broken in the middle of a move, it flies the move out and drops as it ends (it used to be on the floor
+  // the frame the move ended); then the shared smoothing (animalTail, animalSoften: js/foes/fogfang.js)
   state(v, p, t, a) {
+    this.drop(v, p, t, a);
+    animalTail(v, p, t, a);
+    animalSoften(v, p, t);
+  },
+  drop(v, p, t, a) {
     if (v.u.down) { v.lmUp = v.lmLand = null; return; }
     if (v.rise && v.lmUp == null && v.lmLand != null) v.lmUp = v.rise.t0;
     if (a && v.lmUp == null) return;          // (its own move: only the climb off the floor carries into it)
     let k = 0, fall = 0, up = 0;
     if (v.dazeT != null && t >= v.dazeT) {
       v.lmUp = null;
-      const u = clamp((t - v.dazeT) / 0.42, 0, 1); k = u * u; fall = 1 - u;
+      if (v.lmDzOf !== v.dazeT) { v.lmDzOf = v.dazeT; v.lmDz0 = Math.max(v.dazeT, t); }          // (when it is first seen broken, out of its move)
+      const u = clamp((t - v.lmDz0) / 0.42, 0, 1); k = u * u; fall = 1 - u;
       if (u >= 1 && v.lmLand !== v.dazeT) {          // it hits the floor: a puff of dust and its own scales
         v.lmLand = v.dazeT; Sfx.play('thud', 0); Fx.dust({ x: v.x - 6, y: v.y, dir: -1, n: 6, t0: t }); Fx.dust({ x: v.x + 6, y: v.y, dir: 1, n: 6, t0: t });
         Fx.kind('lmPuff', { x: v.x, y: v.y - 6, dir: -1, t0: t, life: 0.9, k: 0.8, seed: 31 });
@@ -266,6 +303,8 @@ ART.moth = {
     // the near wings, over it all
     wing(1, shH, LM_HIND, 'hind', 2.5, 10, [6, 20, -12, -22]);
     wing(1, shF, LM_FORE, 'wing', 4, 20, [22, 28, 10, -9]);
+    // (Lamp Swing) the lure's bead, in front of it all
+    if (J.lure.length) M.ball(P(J.lure[J.lure.length - 1], 7), (1.6 + 1.6 * clamp(p.pro, 0, 1)) * k, 'lamp', 1);
     M.flush();
 
     // ---- after the flush: the veins, the band, the fringe of scales along the edges, the fur, the antennae
@@ -291,6 +330,19 @@ ART.moth = {
         if (i > 1 && i % 2 === 0) { const b = M.add(nq, M.norm({ x: d.x * 0.3 + 0.6, y: 0, u: d.u * 0.3 - 0.6 }), (2.2 - i * 0.08) * k); M.line(nq, b, LM.fringe[i % 4 === 0 ? 1 : 3], 1.6); }
         q = nq; d = M.norm({ x: d.x + 0.05, y: 0, u: d.u - 0.07 });
       }
+    }
+    // (Lamp Swing) the proboscis: what is still coiled curls up under the head; what is out runs down to the bead
+    if (J.lure.length) {
+      const pr = clamp(p.pro, 0, 1), c0 = J.lure[0];
+      for (let i = 0; i < J.lure.length - 1; i++) M.line(P(J.lure[i], 6.5), P(J.lure[i + 1], 6.5), i > J.lure.length - 4 && p.lg > 0.3 ? LM.amber[1] : LM.fringe[i % 2 ? 3 : 2], 1.6);
+      if (pr < 0.95) for (let i = 0; i < 9; i++) {
+        const a0 = i * 0.8, a1 = a0 + 0.8, r0 = (1 - pr) * (3.2 - i * 0.3), r1 = (1 - pr) * (3.2 - (i + 1) * 0.3);
+        if (r1 <= 0.2) break;
+        M.line(P({ x: c0.x - 1 + Math.cos(a0) * r0, y: c0.y + 1.5 + Math.sin(a0) * r0 }, 6.4), P({ x: c0.x - 1 + Math.cos(a1) * r1, y: c0.y + 1.5 + Math.sin(a1) * r1 }, 6.4), LM.fringe[3], 1.6);
+      }
+      const tip = P(J.lure[J.lure.length - 1], 7.2), lg = clamp(p.lg || 0, 0, 1.3);
+      M.glow(tip, 6 + 10 * lg, 0.25 + 0.35 * lg, LM.light.glow);
+      if (lg > 0.4) M.glow(tip, 3 + 2 * lg, 0.6, '#fff0b0');
     }
     // the eye: a great dark dome that catches the lantern's light
     M.eye(PH(B(10, -1.4), 2.8), { x: -0.2, y: 1, u: 0 }, 1, 2.6, 0.35 * lit);
@@ -382,6 +434,38 @@ FX_KINDS.lmBurst = (q, e, u, dt, t) => {
   }, { len: 14 * (1 - 0.5 * u), wind: -0.15 * (e.dir || 1), seed: e.seed, t });
 };
 
+// (Lamp Swing) where the bead on its feeler is on the stage, or null while it is coiled
+function lmLureTip(v, p = v && v.p) {
+  if (!p || !(p.pro > 0.02)) return null;
+  const J = lmJoints(p), s = J.T(J.lure[J.lure.length - 1]), y = (p.yaw || 0) * D2R, fl = v.flip ? -1 : 1;
+  return { x: v.x + s.x * Math.cos(y) * fl, y: v.y + (v.lift || 0) + s.y - s.x * Math.sin(y) * LM.tilt };
+}
+// the bead's light drawn out behind it as it whips round, along the path it really took (e.pts: where it was, oldest
+// first, a sixtieth of a second apart): white-gold at the bead, cooling to ember and breaking up toward the old end.
+// Drawn fresh each frame (life: one frame).
+FX_KINDS.lmTrail = (q, e) => {
+  const P = e.pts, C = ['#a8480c', '#f09a2a', '#ffd870', '#fff8d8'];
+  for (let j = 1; j < P.length; j++) {
+    const a = P[j - 1], b = P[j], k = j / (P.length - 1), n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)));
+    const c = C[Math.min(3, Math.floor(k * 4))];
+    for (let i = 0; i < n; i++) {
+      if (k < 0.45 && hash2(j * 31 + i, 7, e.seed) > k * 2) continue;
+      const x = Math.round(lerp(a.x, b.x, i / n)), y = Math.round(lerp(a.y, b.y, i / n));
+      fxPx(q, x, y, c);
+      if (k > 0.6) fxPx(q, x, y + 1, C[Math.min(3, Math.floor(k * 4)) - 1]);
+    }
+  }
+};
+// the bead landing: its light thrown out in one round flare that swells and thins (k: how big)
+FX_KINDS.lmBloom = (q, e, u, dt) => {
+  const k = e.k || 1, r = lerp(2, 13 * k, easeOut(u)), C = ['#fffbe0', '#ffe8a0', '#ffc04a', '#d8781a', '#7a3208'];
+  for (let a = 0; a < 40; a++) {
+    const an = a / 40 * TAU, x = Math.round(e.x + Math.cos(an) * r), y = Math.round(e.y + Math.sin(an) * r * 0.8);
+    if (hash2(a, 3, e.seed) < u * 1.1 - 0.15) continue;
+    fxPx(q, x, y, C[Math.min(4, Math.floor(u * 5))]);
+  }
+  if (u < 0.3) for (let yy = -2; yy <= 2; yy++) for (let xx = -2; xx <= 2; xx++) if (xx * xx + yy * yy <= 5) fxPx(q, Math.round(e.x) + xx, Math.round(e.y) + yy, C[xx * xx + yy * yy <= 1 ? 0 : 1]);
+};
 // its lantern's light on the stage, renewed a few times a second where the lantern is now
 function lmLampLight(v, t) {
   if (!v.p || v.u.down || (v.lmLT !== undefined && t < v.lmLT && t > v.lmLT - 1)) return;
@@ -422,6 +506,29 @@ ART.moth.actFx = function (V, a, t, due, dir) {
     if (i === 0) { Fx.kind('lmPuff', { x: tv.x + dir * 4, y: tv.y - 24, dir, t0: b.L, life: 0.6, k: 0.6, seed: 41 + (a.actor.id || 0) }); Fx.dust({ x: tv.x - dir * 6, y: tv.y, dir: -dir, n: 3, t0: b.L }); V.shake = { t0: b.L, amp: 2 }; }
     else { for (const dd of [-1, 1]) Fx.dust({ x: tv.x + dd * 10, y: tv.y, dir: dd, n: 4, t0: b.L }); Sfx.play('lmClip', b.L - t); }
   });
+  // Lamp Swing (plan 19): the feeler unrolling with a tick and the bead lighting with a hum; its light streaking round
+  // behind it as it whirls; a flare and a glassy knock where it lands, the second with a shake and the dust jumping
+  if (a.id === 'lmSwing') {
+    if (due('uncoil', a.t0 + 0.74)) Sfx.play('lmUncoil', a.t0 + 0.74 - t);
+    // the trail: where the bead was over the last 0.14 s, from the move's own poses
+    if (av.p && (av.p.lg || 0) > 0.5) {
+      const K = ART.moth.keysOf ? ART.moth.keysOf(a, actionKeys(a)) : actionKeys(a), pts = [];
+      for (let j = 8; j >= 0; j--) { const tt = t - j / 60; if (tt < a.t0) continue; const q = lmLureTip(av, poseAt(K, LM_POSES, 'idle', V.dispTime(a, tt))); if (q) pts.push(q); }
+      if (pts.length > 2 && Math.hypot(pts[pts.length - 1].x - pts[0].x, pts[pts.length - 1].y - pts[0].y) > 8) Fx.kind('lmTrail', { pts, t0: t, life: 1 / 30, seed: Math.floor(t * 30) });
+      const tip = lmLureTip(av);
+      if (tip && t - (a.lmLT || -9) > 0.1) { a.lmLT = t; V.lights.push({ x: tip.x, y: tip.y, r: 26, col: [255, 176, 70], a: 0.16 * clamp(av.p.lg, 0, 1.3), t0: t, life: 0.14 }); }
+    }
+    a.blows.forEach((b, i) => {
+      if (!live(i)) return;
+      const tv = V.of(b.tgt || a.target);
+      if (!tv || !due('sw' + i, b.L)) return;
+      const at = { x: tv.x + dir * 6, y: tv.y - 22 };
+      Fx.kind('lmBloom', { x: at.x, y: at.y, k: i ? 1.3 : 0.8, t0: b.L, life: i ? 0.4 : 0.28, seed: 9 + i * 7 });
+      V.lights.push({ x: at.x, y: at.y, r: i ? 56 : 34, col: [255, 176, 70], a: i ? 0.45 : 0.28, t0: b.L, life: i ? 0.3 : 0.18 });
+      Sfx.play('lmBonk', b.L - t, i);
+      if (i) { V.shake = { t0: b.L, amp: 3, dir }; for (const dd of [-1, 1]) Fx.dust({ x: tv.x + dd * 9, y: tv.y, dir: dd, n: 5, t0: b.L }); Fx.kind('lmPuff', { x: at.x, y: at.y + 4, dir, t0: b.L, life: 0.8, k: 0.7, seed: 51 }); }
+    });
+  }
   // Lantern Drop: the lantern hums as it swells, a light gathering on it; the whoosh of the fall; and fire where it lands
   if (a.id === 'lmDrop' && live(0)) {
     const b = a.blows[0], tv = V.of(a.target);
@@ -468,6 +575,24 @@ if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
     S.burst(t, { dur: 0.2, f: 500, f1: 140, type: 'lowpass', gain: 0.12 });
     S.thump(t, { f0: 130, f1: 60, dur: 0.08, gain: 0.12 });
   },
+  // (Lamp Swing) the feeler unrolling: dry ticks running out, and the bead lighting with a low hum
+  lmUncoil(S, t) {
+    for (let i = 0; i < 6; i++) S.burst(t + i * 0.035, { dur: 0.012, f: 2600 + i * 180, q: 3, gain: 0.05 });
+    S.tone(t + 0.12, 0.4, { type: 'sine', f0: 180, f1: 260, gain: 0.07, attack: 0.15 });
+    S.tone(t + 0.12, 0.4, { type: 'triangle', f0: 360, f1: 520, gain: 0.025, attack: 0.2 });
+  },
+  // (Lamp Swing) the bead whipping round: a whum that climbs as it comes
+  lmWhirl(S, t) {
+    S.swish(t, { dur: 0.3, f0: 260, fp: 1300, f1: 900, q: 1.1, gain: 0.12, peak: 0.8, pan: 0.4 });
+    S.tone(t, 0.3, { type: 'sine', f0: 140, f1: 300, gain: 0.05, attack: 0.1 });
+  },
+  // (Lamp Swing) the bead landing: a knock like a glass lamp on bone, ringing, with a warm thud (k 1: harder)
+  lmBonk(S, t, k = 0) {
+    S.burst(t, { dur: 0.02, f: 4200, type: 'highpass', gain: 0.14 });
+    S.thump(t, { f0: k ? 170 : 220, f1: 70, dur: k ? 0.2 : 0.1, gain: k ? 0.3 : 0.18 });
+    S.ring(t + 0.005, { f: k ? 1320 : 1760, dur: 0.4, gain: 0.05, parts: [1, 2.76, 5.4] });
+    S.burst(t, { dur: 0.12, f: 900, f1: 300, type: 'lowpass', gain: 0.12 });
+  },
   // folding and falling: the air tearing past it
   lmFall(S, t) { S.swish(t, { dur: 0.38, f0: 500, fp: 2400, f1: 2000, q: 0.9, gain: 0.14, peak: 0.9, pan: 0.3 }); },
   // the lantern smashing down: a deep thud and the whoomp of fire
@@ -487,4 +612,5 @@ if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.moth = {
 };
 
 // (smoothing pass, 2026-12-06) keys run on, held hovers settle, antennae and abdomen drag
-smoothArt(ART.moth, { lag: { ant: 0.06, curl: 0.06 }, hold: { hov: 1.5, lean: 1.5 } });
+// (smoothing, plan 19) the feeler's bend trails its swing (sb), and the bead's glow its light (lg)
+smoothArt(ART.moth, { lag: { ant: 0.06, curl: 0.06, sb: 0.06, lg: 0.05 }, hold: { hov: 1.5, lean: 1.5 } });

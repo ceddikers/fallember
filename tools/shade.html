@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shade looks</title>
+<style>html, body { margin: 0; background: #05040a; } canvas { display: block; } #game { display: none; }</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+<script src="../js/core.js"></script>
+<script src="../js/pix.js"></script>
+<script src="../js/gc/hunter.js"></script>
+<script src="../js/lens.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/portraits-data.js"></script>
+<script src="../js/logo-data.js"></script>
+<script src="../js/portraits.js"></script>
+<script src="../js/sfx.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/songs/title.js"></script>
+<script src="../js/songs/street.js"></script>
+<script src="../js/songs/road.js"></script>
+<script src="../js/songs/fight.js"></script>
+<script src="../js/songs/boss.js"></script>
+<script src="../js/songs/won.js"></script>
+<script src="../js/songs/stops.js"></script>
+<script src="../js/music.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/skillfx.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/moves.js"></script>
+<script src="../js/items.js"></script>
+<script src="../js/gear.js"></script>
+<script src="../js/weapons.js"></script>
+<script src="../js/run.js"></script>
+<script src="../js/runmap.js"></script>
+<script src="../js/boonicons.js"></script>
+<script src="../js/town.js"></script>
+<script src="../js/street.js"></script>
+<script src="../js/keepers.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/hero-gc.js"></script>
+<script src="../js/mage.js"></script>
+<script src="../js/magefx.js"></script>
+<script src="../js/cast.js"></script>
+<script src="../js/duelist.js"></script>
+<script src="../js/archer.js"></script>
+<script src="../js/healer.js"></script>
+<script src="../js/partyfx.js"></script>
+<script src="../js/victory.js"></script>
+<script src="../js/golem.js"></script>
+<script src="../js/tusker.js"></script>
+<script src="../js/duskwing.js"></script>
+<script src="../js/monsters-gc.js"></script>
+<script src="../js/wyvern.js"></script>
+<script src="../js/party-moves.js"></script>
+<script src="../js/arts.js"></script>
+<script src="../js/levels.js"></script>
+<script src="../js/plus/hero.js"></script>
+<script src="../js/plus/mage.js"></script>
+<script src="../js/plus/duelist.js"></script>
+<script src="../js/plus/archer.js"></script>
+<script src="../js/plus/healer.js"></script>
+<script src="../js/view.js"></script>
+<script src="../js/glossary.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/shellbeast-moves.js"></script>
+<script src="../js/shellbeast.js"></script>
+<!-- (more moves, Rival and Hunter) act 2's stand-ins, before the foes as in index.html: kinds=rival, kinds=hunter -->
+<script src="../js/act2.js"></script>
+<script src="../js/foes/shellback-moves.js"></script>
+<script src="../js/foes/shellback.js"></script>
+<script src="../js/foes/rockjaw-moves.js"></script>
+<script src="../js/foes/rockjaw.js"></script>
+<script src="../js/foes/stag-moves.js"></script>
+<script src="../js/foes/stag.js"></script>
+<script src="../js/foes/fogfang-moves.js"></script>
+<script src="../js/foes/fogfang.js"></script>
+<script src="../js/foes/stalker-moves.js"></script>
+<script src="../js/foes/stalker.js"></script>
+<script src="../js/foes/moth-moves.js"></script>
+<script src="../js/foes/moth.js"></script>
+<script src="../js/foes/crawler-moves.js"></script>
+<script src="../js/foes/crawler.js"></script>
+<script src="../js/foes/jackal-moves.js"></script>
+<script src="../js/foes/jackal.js"></script>
+<script src="../js/foes/beetle-moves.js"></script>
+<script src="../js/foes/beetle.js"></script>
+<script src="../js/foes/kite-moves.js"></script>
+<script src="../js/foes/kite.js"></script>
+<script src="../js/foes/ram-moves.js"></script>
+<script src="../js/foes/ram.js"></script>
+<script src="../js/foes/whelp-moves.js"></script>
+<script src="../js/foes/whelp.js"></script>
+<script src="../js/foes/bearer-moves.js"></script>
+<script src="../js/foes/bearer.js"></script>
+<script src="../js/foes/roof-moves.js"></script>
+<script src="../js/foes/roof.js"></script>
+<script src="../js/foes/learn-moves.js"></script>
+<script src="../js/foes/learn.js"></script>
+<script src="../js/foes/warden-moves.js"></script>
+<script src="../js/foes/warden.js"></script>
+<script src="../js/foes/stranger-moves.js"></script>
+<script src="../js/foes/stranger.js"></script>
+<script src="../js/foes/more-moves.js"></script>
+<script src="../js/foes/more.js"></script>
+<script src="../js/foes/hunter-moves.js"></script>
+<script src="../js/foes/hunter.js"></script>
+<script src="../js/foes/rival-moves.js"></script>
+<script src="../js/foes/rival.js"></script>
+<script src="../js/foes/sackhead-moves.js"></script>
+<script src="../js/foes/sackhead.js"></script>
+<script src="../js/foes/quarryox-moves.js"></script>
+<script src="../js/foes/quarryox.js"></script>
+<script>window.addEventListener('error',e=>{const d=document.createElement('pre');d.id='err';d.textContent=e.message+' @'+e.filename+':'+e.lineno;document.documentElement.appendChild(d);});</script>
+<script src="shade-concept.js"></script>
+<script>
+'use strict';
+// Any monsters standing beside the hero on the real stage, in one pose (a still, for looking at a design).
+// ?kinds=shellback,rockjaw &pose=idle (a pose name from each one's ART.poses; default its rest) &t=1.2 (the idle's clock)
+// &xs=330,440 (stage x of each) &field=yard (a field's backdrop) &hero=0 (no hero)
+// Moves are filmed by tools/film.html: python tools/mkgif.py OUT.png "fight=ID&emove=MOVE&wait=1&from=0&to=3&every=0.05&crop=..." 1 8
+window.removeEventListener('load', boot);
+Store.canWrite = false;
+window.onerror = (m, f, l) => { const e = document.createElement('pre'); e.id = 'err'; e.textContent = m + ' @' + l; document.body.appendChild(e); };
+const Q = new URLSearchParams(location.search), c = document.getElementById('game');
+App.canvas = c; App.ctx = c.getContext('2d'); view.s = 1; view.ox = 0; view.oy = 0;
+App.noHud = true;
+const kinds = (Q.get('kinds') || 'shellback').split(',');
+if (Q.get('pose')) for (const k of new Set(kinds)) { const a = ART[KITS[k].art]; if (a.poses[Q.get('pose')]) { a.poses.shown = Object.assign({}, a.poses[Q.get('pose')]); a.rest = 'shown'; } }
+const xs = Q.get('xs') ? Q.get('xs').split(',').map(Number) : kinds.map((k, i) => 330 + i * Math.min(110, 260 / Math.max(1, kinds.length - 1 || 1)));
+const en = kinds.map((k, i) => ({ kind: k, x: xs[i], y: FIGHT_Y }));
+const F = App.F = makeFight({ name: 'Foe', heroes: Q.get('hero') === '0' ? [] : [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: en }, { seed: 1, windows: 'normal' });
+F.units.forEach(u => { u.next = 1e9; if (u.off) { u.off = false; u.stance = null; } });          // (plan 18, hunter) one that drops in later stands here
+if (Q.get('field') && typeof Stage !== 'undefined' && Stage.use) Stage.use(Q.get('field'));
+View.reset(F); Fx.clear();
+View.camera = () => null;
+const T = +(Q.get('t') || 1.2);
+while (F.t < T) { F.step(); App.wall = F.t; View.update(F.t); }
+render(F.t);
+const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = c.toDataURL('image/png'); document.body.appendChild(pre);
+document.title = 'Film done';
+</script>
+</body>
+</html>

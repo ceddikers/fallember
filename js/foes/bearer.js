@@ -457,7 +457,7 @@ ART.bearerFB = {
   // struck: rocked back on its heels, the sword's point lifting, the head snapping back; low blows fold it forward
   hurt: h => (h.down ? { lean: 16, crouch: 4, head: 18, sw: 30 } : { lean: -8, bx: -3, crouch: 1, head: -10, tw: -28, sw: 74, gy: 5, fN: -1.5 }),
   idle(p, t, id, c) {
-    const q = Math.floor(t * 12) / 12 + id * 1.9, cyc = P => q % P;
+    const q = Math.floor(t * 30) / 30 + id * 1.9, cyc = P => q % P;
     p.breath = Math.sin(q * 1.6);
     p.crouch += 0.4 * (1 + p.breath); p.gy += 0.5 * p.breath;
     p.head += Math.sin(q * 0.5) * 2; p.hyaw += Math.sin(q * 0.37 + 1) * 6;

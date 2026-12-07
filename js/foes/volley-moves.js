@@ -69,6 +69,29 @@ Object.assign(MOVES, {
   },
 });
 
+// ---- (plan 19 section 2, new basic attacks) Wing Blade: the wing's hard leading edge used like a scythe, one wide
+// pass. It rows in high and banks away from him, the near wing cocked up and back over its shoulder like a blade
+// drawn, hangs there a beat on the far wing (drifting, never still), then turns its whole body through the cut:
+// shoulders, hips and tail swing round together and the wing comes over the top and down through him in one arc,
+// carrying on low past him before it rights itself. 1 hit, its basic attack.
+Object.assign(MOVES, {
+  dwBlade: {
+    name: 'Wing Blade', who: 'duskwing', reach: 46, delay: 1,
+    lead: [[0.12, 'launch', 0.12], [0.42, 'glide', 0.3, 'in'], [0.64, 'wbBank', 0.22, 'out']],
+    blows: [
+      { at: 1.4, input: 'guard', wt: 7, str: 1.05, wind: -0.5, sfx: 'wbDraw',
+        keys: [[-0.56, 'wbBeat', 0.2, 'out'], [-0.34, 'wbCock', 0.22, 'out'], [-0.12, 'wbCock2', 0.22], [-0.04, 'wbTurn', 0.08, 'in'], [0, 'wbCut', 0.04, 'lin'], [0.26, 'wbCutF', 0.26, 'out']] },
+    ],
+    tail: [[0.56, 'wbRight', 0.3, 'out'], [0.84, 'flyOut', 0.28], [1.14, 'home', 0.3]], end: 1.16,
+  },
+});
+// (smoothing pass 2, 2026-12-07) the Flurry's whip leaves it turned right round (yaw 188): it used to spin back to face
+// him in 0.2 s on the way out; now it banks round over half a second while it climbs away
+if (MOVES.flurry) MOVES.flurry.tail = [[0.3, 'lashOut', 0.22, 'out'], [0.58, 'lashOut2', 0.28], [0.84, 'flyOut', 0.26], [1.12, 'home', 0.28, 'out']], MOVES.flurry.end = 1.14;
+KITS.duskwing.moves.push('dwBlade');
+// Wing Blade is its basic attack now (three turns in eight); the Rake stays in the mix
+KITS.duskwing.ai = (F, u) => aiMix(F, u, ['dwBlade', 'rake', 'dwSnap', 'dwBlade', 'dwGale', 'flurry', 'dwBlade', 'dive']);
+
 // In their kits, from act 1. Each opens with its volley the first time, so the fight shows it early; after that the
 // volley is part of the mix (and a whole-party one only once there are two or more to aim at).
 (function () {

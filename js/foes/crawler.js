@@ -39,11 +39,13 @@ const MC = {
     joint: [['#030604', '#08100a', '#11200f', '#1c3412', '#2e5216'], 'body', 9],
     leg: [['#050304', '#0f0a09', '#1b120f', '#2b1d16', '#3f2c1f', '#5a422b', '#7a5e3c'], 'body', 6],
     head: [['#040305', '#0c070a', '#170e11', '#26171b', '#3a2328', '#55353b', '#7c5359'], 'body', 6],
+    ore: [['#1a1612', '#342b22', '#4e4234', '#6e5e48', '#8e7c60', '#b09c7c', '#d4c4a0'], 'body', 3],
     fang: [['#050404', '#120e0b', '#261f16', '#443926', '#73663f', '#ad9f62', '#e2dc9a'], 'bone', 0],
   },
   light: { eye: '#e0ff70', glow: '#96e02a' },
   venom: ['#13240a', '#3c6a10', '#7ab820', '#b8ec3c', '#ecffa8'].map(PK),
   ant: ['#050305', '#100a0c', '#1e1418', '#33252a', '#54433f', '#86725c'].map(PK),
+  ore: ['#e2d49a', '#b49c74'].map(PK),
   lip: PK('#8a5a60'), lip2: PK('#4a2a30'), groove: PK('#050304'), claw: PK('#a8906a'), dull: PK('#2f5418'),
 };
 const MC_SEG = 26, MC_SP = 5.4, MC_RIDE = 5.5;           // (MC_RIDE: its legs hold the body this far off the floor)           // plates, and how far apart they are along the track
@@ -51,7 +53,8 @@ const MC_SEG = 26, MC_SP = 5.4, MC_RIDE = 5.5;           // (MC_RIDE: its legs h
 const mcR = j => { const k = j / (MC_SEG - 1); return k < 0.12 ? 4.2 + k * 7 : 5.05 - Math.max(0, k - 0.5) * 3.6; };
 
 const MC_BASE = { adv: 0, hx: 16, hy: 42, na: -16, nl: 24, bx: -40, bh: 0, ba: 0, bl: 30, lf: 300, hang: 0, lead: 0, head: 0, fang: 0.45, feel: 0, glow: 0,
-  tail: 0, ripple: 0, gait: 0, wave: 1, coil: 0, veer: 1, swing: 0, flail: 0, rolled: 0, flip: 0 };
+  tail: 0, ripple: 0, gait: 0, wave: 1, coil: 0, veer: 1, swing: 0, flail: 0, rolled: 0, flip: 0, whip: 0, wl: 0, wd: 0 };
+const MC_WHIP0 = 8;          // (Ore Whip) the plate the tail end turns up from
 const mcPose = o => Object.assign({}, MC_BASE, o);
 
 // ---------------------------------------------------------------- the track and the joints
@@ -113,6 +116,20 @@ function mcJoints(p) {
     const lj = j - (MC_SEG - 8);
     if (lj > 0) { const k = Math.pow(lj / 7, 1.5); c.h += p.tail * 15 * k; c.x += p.tail * 3 * k; }
     segs.push({ c, r: mcR(j) });
+  }
+  // (Ore Whip, plan 19) the tail end swung up off the floor and over, a chain from plate MC_WHIP0 back: whip degrees it
+  // is turned up and over (0 lying back along the floor, 90 straight up, 180 laid forward), wl degrees the last plates
+  // trail behind that (the club's weight), wd how far it is swung toward the viewer
+  // (smoothing) wv0..wv4 and wq0..wq4, when its state has set them: whip and wl as they were a moment ahead at the base,
+  // easing back to now at the club, so a swing runs down the plates as a wave (ART.crawler.state)
+  if (p.whip || p.wl) {
+    const j0 = MC_WHIP0, n = MC_SEG - 1 - j0, P0 = segs.map(s => mcV(s.c.x, s.c.h, s.c.d)), wave = p.wv0 !== undefined;
+    const at = (k, f) => { const x = clamp(f, 0, 1) * 4, i = Math.min(3, Math.floor(x)); return lerp(p[k + i], p[k + (i + 1)], x - i); };
+    for (let j = j0 + 1; j < MC_SEG; j++) {
+      const f = (j - j0) / n, a = ((wave ? at('wv', f) : p.whip || 0) * Math.min(1, (j - j0) / 4) + (wave ? at('wq', f) : p.wl || 0) * f * f) * D2R, ca = Math.cos(a), sa = Math.sin(a);
+      const o = mcSub(P0[j], P0[j - 1]), prev = segs[j - 1].c;
+      segs[j].c = mcV(prev.x + o.x * ca + o.h * sa, prev.h - o.x * sa + o.h * ca, prev.d + o.d + (p.wd || 0) * (1 / n));
+    }
   }
   const N = mcAt(T, lead), Nb = mcAt(T, lead + 5);
   N.h += MC_RIDE; Nb.h += MC_RIDE;
@@ -203,6 +220,16 @@ function mcDraw(p, st, o = {}) {
     M.mass(W(mcAdd(mcAdd(c, up, -r * 0.5), t, 1.6)), W(mcAdd(mcAdd(c, up, -r * 0.5), t, -1.6)), r * 0.62, r * 0.62, 'belly', 0.8);
     if (j < MC_SEG - 1) { const m = mcMix(c, segs[j + 1].c, 0.5); M.mass(W(c), W(segs[j + 1].c), r * 0.76, segs[j + 1].r * 0.76, 'joint', 0.4); joints.push({ m, up, side: segs[j].side, r }); }
   }
+  // (Ore Whip) its tail end crusted with ore, the last plates a stone club: lumps of rock grown over them, thickest at
+  // the end
+  for (let j = MC_SEG - 4; j < MC_SEG; j++) {
+    const { c, t, up, side, r } = segs[j], g = (j - (MC_SEG - 5)) / 4;
+    for (let i = 0; i < 4; i++) {
+      const an = i * 1.7 + j * 0.9, q = mcAdd(mcAdd(mcAdd(c, up, Math.cos(an) * r * 0.75), side, Math.sin(an) * r * 0.8), t, (hash2(i, j, 41) - 0.5) * 3);
+      M.ball(W(q), (2 + 2.4 * g) * (0.8 + 0.4 * hash2(i, j, 43)), 'ore', 1.4);
+    }
+  }
+  { const L = segs[MC_SEG - 1]; M.ball(W(mcAdd(L.c, L.t, -2.5)), 5.4, 'ore', 1.4); M.ball(W(mcAdd(mcAdd(L.c, L.t, -5.5), L.up, 1.5)), 4.2, 'ore', 1.4); }
   // the two long hind legs, trailing back from the last plate, spread and raised as the tail lifts
   {
     const L = segs[MC_SEG - 1], back = mcV(-L.t.x, -L.t.h, -L.t.d);
@@ -245,6 +272,11 @@ function mcDraw(p, st, o = {}) {
     M.line(W(g0), W(g1), lit ? R.venom[gl > 0.7 ? 3 : 2] : R.dull, 1.4, true);
     if (lit) { M.dot(W(mcMix(g0, g1, 0.5)), R.venom[gl > 0.7 ? 4 : 3], 1.6); if (i % 3 === 1) M.glow(W(mid), 3 + 3 * gl, 0.1 + 0.18 * gl, MC.light.glow); }
   });
+  // (Ore Whip) glints of ore in the club's rock
+  for (let j = MC_SEG - 4; j < MC_SEG; j++) {
+    const { c, up, side, r } = segs[j];
+    for (let i = 0; i < 4; i++) if (hash2(i, j, 47) < 0.8) M.dot(W(mcAdd(mcAdd(c, up, r * (0.6 + 0.5 * hash2(i, j, 48))), side, r * (hash2(i, j, 49) - 0.3))), R.ore[hash2(i, j, 50) < 0.5 ? 1 : 0], 1.4);
+  }
   // the eyes: a cluster of small black eyes, the front one glinting
   M.eye(W(mcAdd(mcAdd(mcAdd(N, hd, 6.2), hu, 1.6), hs, 2.8)), Wd(mcAdd(hs, hd, 0.3)), 1, 1.6, 0.25 + 0.35 * gl);
   M.dot(W(mcAdd(mcAdd(mcAdd(N, hd, 5), hu, 1.9), hs, 3)), R.groove, 1.6);
@@ -332,6 +364,20 @@ const MC_POSES = {
   rbHaul: mcPose({ adv: 0.98, hx: 14, hy: 32, na: 6, nl: 22, bx: -34, bl: 26, ripple: 7.1, fang: 0.05, glow: 0.9, head: 4, swing: 11, feel: 0.4, tail: 0.5 }),
   rbWrench: mcPose({ adv: 1, hx: 28, hy: 12, na: -40, nl: 22, bx: -26, bl: 30, ripple: 7.5, fang: 0.4, glow: 1, head: -16, swing: -10, feel: -0.5, tail: 0.3 }),
   rbWrenchF: mcPose({ adv: 1, hx: 24, hy: 18, na: -26, nl: 22, bx: -28, bl: 29, ripple: 7.8, fang: 0.7, glow: 0.7, head: -8, swing: -6, tail: 0.2 }),
+  // ---- Ore Whip (plan 19, its basic attack): it runs in, plants its front low with the fangs to the floor, and raises
+  // its stone-crusted tail up behind it like a scorpion, the club grinding as it climbs; cracks it down over its own
+  // back onto him (light), lets it bounce up, hauls it higher still, holds, and brings the whole length down, the club
+  // smashing into him and the floor
+  owPlant: mcPose({ adv: 1, hx: -2, hy: 10, na: -12, nl: 16, bx: -40, bl: 24, fang: 0.8, glow: 0.5, ripple: 6, head: -12, feel: 0.6, whip: 30, wl: 20, wd: 2 }),
+  owRaise: mcPose({ adv: 1, hx: -4, hy: 9, na: -10, nl: 16, bx: -41, bl: 24, fang: 0.9, glow: 0.7, ripple: 6.6, head: -16, feel: 0.8, whip: 80, wl: 60, wd: 6 }),
+  owCock: mcPose({ adv: 1, hx: -5, hy: 9, na: -8, nl: 16, bx: -42, bl: 24, fang: 1, glow: 0.8, ripple: 6.9, head: -18, feel: 1, whip: 75, wl: -30, wd: 8 }),
+  ow1: mcPose({ adv: 1, hx: -2, hy: 7, na: -14, nl: 16, bx: -39, bl: 24, fang: 0.6, glow: 0.8, ripple: 7.3, head: -20, feel: -0.3, whip: 130, wl: 80, wd: 8 }),
+  ow1F: mcPose({ adv: 1, hx: -2, hy: 8, na: -12, nl: 16, bx: -39, bl: 24, fang: 0.7, glow: 0.7, ripple: 7.5, head: -18, whip: 112, wl: 40, wd: 8 }),
+  owHaul: mcPose({ adv: 1, hx: -2, hy: 14, na: 6, nl: 18, bx: -43, bl: 22, fang: 1, glow: 0.9, ripple: 8.2, head: -8, feel: 0.8, whip: 85, wl: -50, wd: 8 }),
+  owTop: mcPose({ adv: 1, hx: -4, hy: 17, na: 10, nl: 18, bx: -44, bl: 22, fang: 1.1, glow: 1, ripple: 8.5, head: -6, feel: 1, whip: 78, wl: -70, wd: 8 }),
+  ow2: mcPose({ adv: 1, hx: 0, hy: 4, na: -20, nl: 16, bx: -38, bl: 26, fang: 0.5, glow: 1, ripple: 9.1, head: -22, feel: -0.6, whip: 134, wl: 82, wd: 8, flail: 0.3 }),
+  ow2F: mcPose({ adv: 1, hx: 0, hy: 5, na: -18, nl: 16, bx: -38, bl: 26, fang: 0.6, glow: 0.8, ripple: 9.3, head: -20, whip: 142, wl: 110, wd: 8 }),
+  owDrag: mcPose({ adv: 0.95, hx: 14, hy: 30, na: -14, nl: 22, bx: -36, bl: 28, fang: 0.5, glow: 0.4, ripple: 10.2, head: -2, whip: 40, wl: 20, wd: 4 }),
   // ---- Venom Spit: it rears where it stands, draws its head back and up, the S bunching, venom welling at the
   // fangs; throws its head forward and spits
   spRear: mcPose({ hx: 10, hy: 54, na: 10, nl: 24, bx: -40, fang: 0.9, glow: 0.4, ripple: 0.6, head: 8, feel: 0.5 }),
@@ -358,7 +404,7 @@ ART.crawler = {
   // tail end and spreads the long hind legs like a second head. Aimed at by the player, it opens its fangs and
   // its joints light.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 15) / 15 + id * 2.3, cyc = P => q % P;
+    const q = t + id * 2.3, cyc = P => q % P;          // (smoothing: its own clock, not stepped 15 times a second)
     p.ripple += q * 0.32;
     p.hy += Math.sin(q * 1.3) * 2.5 + Math.sin(q * 0.5) * 1.5;
     p.hx += Math.sin(q * 0.8) * 2;
@@ -436,6 +482,23 @@ FX_KINDS.mcVenom = (q, e, u, dt) => {
   }
 };
 
+// (Ore Whip) the club's chips of rock, and the floor split where it lands: dark cracks running out from the point,
+// opening fast, with a pale lip of broken stone along them, then fading as the dust settles
+const MC_ORE_T = ['#b49c74', '#64543f', '#2e2620', '#e2d49a'];
+FX_KINDS.mcFloorCrack = (q, e, u, dt) => {
+  const grow = easeOut(clamp(dt / 0.12, 0, 1)), fade = clamp((dt - e.life * 0.55) / (e.life * 0.45), 0, 1);
+  for (let i = 0; i < 6; i++) {
+    const side = i % 2 ? 1 : -1, len = (14 + 16 * hash2(i, 1, e.seed)) * grow;
+    let x = e.x, y = e.y, ang = (side < 0 ? Math.PI : 0) + (hash2(i, 2, e.seed) - 0.5) * 1.2;
+    for (let s = 0; s < len; s++) {
+      if (s % 4 === 0) ang += (hash2(i, s, e.seed) - 0.5) * 0.9;
+      x += Math.cos(ang); y += Math.sin(ang) * 0.35;
+      if (hash2(Math.round(x), Math.round(y), e.seed) < fade) continue;
+      fxPx(q, Math.round(x), Math.round(y), '#0a0806');
+      if (s < len * 0.6) fxPx(q, Math.round(x), Math.round(y) - 1, s < len * 0.3 ? '#8a7556' : '#463a2e');
+    }
+  }
+};
 // ---------------------------------------------------------------- set off as its moves play
 ART.crawler.actFx = function (V, a, t, due, dir) {
   const av = V.of(a.actor), tv = V.of(a.target), P = MC_POSES, b0 = a.blows[0], floorY = a.actor.y, top = -6;
@@ -485,6 +548,25 @@ ART.crawler.actFx = function (V, a, t, due, dir) {
         for (const dd of [-1, 1]) Fx.dust({ x: a.target.x + dd * 8, y: floorY, dir: dd, n: 5, t0: b.L });
         V.shake = { t0: b.L, amp: 2.5, dir: 0, down: true, len: 0.22 };
         Sfx.play('mcWrench', b.L - t);
+      }
+    });
+  }
+  // Ore Whip (plan 19): the club grinding up behind it; a whip-crack and chips of stone off the first; the second a
+  // smash: the floor cracking under him, rock chips and dust thrown out both ways, the stage shaking
+  if (a.id === 'mcWhip') {
+    if (due('grind', a.t0 + 0.9)) Sfx.play('mcGrind', a.t0 + 0.9 - t);
+    a.blows.forEach((b, i) => {
+      if (a.done && i >= a.bi) return;
+      if (!due('ow' + i, b.L)) return;
+      const cx = a.target.x + dir * 4, cy = a.target.y - (i ? 16 : 22);
+      Fx.sparks({ x: cx, y: cy, dx: -dir * 0.6, dy: -0.7, n: i ? 10 : 6, speed: i ? 120 : 90, t0: b.L, life: 0.4, tones: MC_ORE_T });
+      if (!i) { Sfx.play('mcCrack', b.L - t); V.shake = { t0: b.L, amp: 2, dir }; Fx.dust({ x: a.target.x - dir * 6, y: floorY, dir: -dir, n: 3, t0: b.L }); }
+      else {
+        Sfx.play('mcSmash', b.L - t);
+        V.shake = { t0: b.L, amp: 4.5, dir: 0, down: true, len: 0.32 };
+        Fx.kind('mcFloorCrack', { x: a.target.x + dir * 2, y: floorY, t0: b.L, life: 1.6, seed: 19 + (a.actor.id || 0) });
+        for (const dd of [-1, 1]) Fx.dust({ x: a.target.x + dd * 10, y: floorY, dir: dd, n: 7, t0: b.L });
+        V.lights.push({ x: a.target.x, y: floorY - 12, r: 40, col: [230, 200, 140], a: 0.22, t0: b.L, life: 0.18 });
       }
     });
   }
@@ -545,6 +627,26 @@ if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
     S.scrape(t, { dur: 0.26, f0: 500, f1: 1200, q: 3, gain: 0.11, flutter: 40, peak: 0.3 });
     S.thump(t, { f0: 120, f1: 55, dur: 0.12, gain: 0.24 });
   },
+  // (Ore Whip) the club climbing: stone grinding on chitin, rocks knocking together
+  mcGrind(S, t) {
+    S.scrape(t, { dur: 0.55, f0: 260, f1: 420, q: 3, gain: 0.1, flutter: 26, peak: 0.6 });
+    for (let i = 0; i < 6; i++) S.burst(t + 0.05 + i * 0.08 + (i % 2) * 0.02, { dur: 0.03, f: 900 + i * 90, q: 2.5, gain: 0.08 });
+    S.thump(t + 0.3, { f0: 90, f1: 60, dur: 0.2, gain: 0.06 });
+  },
+  // (Ore Whip) the first blow: a whip's crack with stone in it
+  mcCrack(S, t) {
+    S.burst(t, { dur: 0.015, f: 5200, type: 'highpass', gain: 0.24 });
+    S.burst(t, { dur: 0.05, f: 2200, q: 2, gain: 0.14 });
+    S.thump(t, { f0: 200, f1: 80, dur: 0.1, gain: 0.2 });
+    S.debris(t + 0.02, 3, 0.1, 1400, 2800, 0.03);
+  },
+  // (Ore Whip) the club brought down: a deep smash, rock splitting, stone raining down after
+  mcSmash(S, t) {
+    S.burst(t, { dur: 0.03, f: 3800, type: 'highpass', gain: 0.18 });
+    S.thump(t, { f0: 110, f1: 36, dur: 0.34, gain: 0.42 });
+    S.burst(t, { dur: 0.3, f: 1400, f1: 160, type: 'lowpass', gain: 0.28 });
+    S.debris(t + 0.03, 7, 0.3, 900, 2600, 0.04);
+  },
   // many feet on stone
   mcSkitter(S, t) { for (let i = 0; i < 10; i++) S.burst(t + i * 0.028 + (i * 7 % 3) * 0.006, { dur: 0.014, f: 2600 + (i % 3) * 500, q: 2, gain: 0.07, air: 0.1 }); },
 });
@@ -556,5 +658,18 @@ if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.crawler = {
 };
 
 // (smoothing pass, 2026-12-06) keys run on, holds settle, feelers and hind end drag (not in the lash)
+// (smoothing, plan 19) its own state: Ore Whip's wave down the plates, then the smoothing the three animals share
+// (animalTail, animalSoften: js/foes/fogfang.js)
+ART.crawler.state = function (v, p, t, a) {
+  animalTail(v, p, t, a);
+  if (a && a.id === 'mcWhip' && (p.whip || p.wl)) {
+    const K = actionKeys(a), td = animalClock(a, t), P = ART.crawler.poses, q0 = poseAt(K, P, 'idle', td);
+    for (let i = 0; i < 5; i++) {
+      const q = i < 4 ? poseAt(K, P, 'idle', td + 0.09 * (1 - i / 4)) : q0;
+      p['wv' + i] = p.whip + q.whip - q0.whip; p['wq' + i] = p.wl + q.wl - q0.wl;
+    }
+  }
+  animalSoften(v, p, t);
+};
 smoothArt(ART.crawler, { lag: { feel: 0.06, tail: 0.07 }, hold: { head: 3 } });
 if (typeof MOVES !== 'undefined' && MOVES.mcLash) MOVES.mcLash.lagOff = ['tail'];

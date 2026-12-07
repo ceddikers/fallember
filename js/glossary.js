@@ -43,6 +43,9 @@ const GLOSSARY = [
   // (plan 18, stranger)
   { id: 'smother', name: 'Smothered', icon: 'smother', unit: 'action', short: 'No fire skills.',
     full: 'The ember is banked low. Skills and ultimates that use fire are locked until it wears off. The basic attack still works.' },
+  // (plan 21, Sable)
+  { id: 'gloom', name: 'Gloom', icon: 'gloom', unit: 'action', short: "Focus doesn't come back on its own.",
+    full: "Clean presses and Brace give no Focus while it lasts. Items and allies can still give Focus. Sable's heaviest void attacks cause it, unless they're blocked or dodged in time. The healer's cleanse removes it." },
   { id: 'lampWard', name: 'Lamp Ward', icon: 'lampWard', short: 'Takes half damage while its lamps burn.',
     full: 'The lamps hanging high above it shield it: it takes half damage from everything while any lamp is lit. The lamps hang out of reach, so a sword does little to them. Arrows and spells bring them down.' },
   { id: 'weak', name: 'Weakened', icon: 'weak', unit: 'action', short: 'Deals less damage.',
@@ -92,6 +95,9 @@ const GLOSSARY = [
     full: 'It is too high to reach. Physical hits that aren\'t arrows do only part of their damage (half or less). Arrows and magic do full damage. Break it and it falls into reach. Some are also hard to break with swords, and some stay on the ground for a while before they climb back up.' },
   { id: 'shock', name: 'Shock', icon: 'stun', short: 'Only a clean block stops its Stun.',
     full: 'Some charges hit with so much force that a good block isn\'t enough. You still take less damage, but you are Stunned anyway. Only a clean block stops the Stun. The Thunder Ram\'s Thunder Charge does this.' },
+  // (v0.63.0, Road Ogre)
+  { id: 'nailed', name: 'Nailed club', icon: 'nailed', short: 'Each nail in his club: he hits 20% harder.',
+    full: 'He hammered a nail into his club. Each nail makes his blows 20% stronger for the rest of the fight. He can do it twice.' },
   { id: 'hotShell', name: 'Hot shell', icon: 'hotShell', short: 'Hit it up close and you catch Burn.',
     full: 'Its shell is burning. Anyone who hits it up close catches Burn, once per attack. Arrows and spells are safe. After it blasts out its fire, the shell is cool until it moves again.' },
   // (plan 16, Frozen Bearer)

@@ -132,7 +132,7 @@ function printPool(tier, have = {}) {
 }
 // A relic not yet owned (x: a number from 0 to 1), or null when all are.
 function relicPick(x, have = {}) {
-  const left = Object.keys(GEAR).filter(id => GEAR[id].relic && !have[id]);
+  const left = Object.keys(GEAR).filter(id => GEAR[id].relic && !GEAR[id].sable && !have[id]);
   return left.length ? left[Math.floor(x * left.length)] : null;
 }
 

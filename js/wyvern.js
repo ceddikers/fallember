@@ -337,7 +337,7 @@ Object.assign(ART.duskwingGC3, {
   // the tail lashes slowly, the jaws snap now and then; every few seconds it rears back and roars, the
   // fire showing in its throat. Aimed at by the player, it drops its head and hisses, tail raised.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 24) / 24 + id * 1.9, cyc = P => q % P;
+    const q = Math.floor(t * 30) / 30 + id * 1.9, cyc = P => q % P;
     p.hov += Math.sin(q * 1.1) * 3;
     p.look = Math.sin(q * 0.7) * 8 + Math.sin(q * 1.9) * 3;
     p.neck = 0.18 * Math.sin(q * 0.55);

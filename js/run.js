@@ -91,7 +91,13 @@ const BOONS = {
   calmBreath:  { tier: 1, name: 'Calm Breath',    text: "A missed release only halves the archer's Steady instead of emptying it.", mod: { steadyKeep: 1 }, set: true, for: 'archer' },
   oldMask:     { tier: 1, name: 'Well-worn Mask', text: 'The duelist puts his mask back on a turn sooner.', mod: { bareLess: 1 }, set: true, for: 'duelist' },
   harmony:     { tier: 2, name: 'Harmony',        text: "When every press in one of the healer's songs is clean, everyone gets 1 Focus.", mod: { songFocus: 1 }, set: true, for: 'healer' },
+  // (plan 21) Sable's own: only beating her offers them (never in a shop or after another fight), one for each of
+  // her powers: time, gravity and the void
+  hourLock:    { party: true, tier: 2, sable: true, name: 'Hour Lock',   text: 'In every fight, enemies take their first turn later.', mod: { foeLate: 0.6 }, set: true },
+  heavyFall:   { party: true, tier: 2, sable: true, name: 'Heavy Fall',  text: "Blocks and counters fill an enemy's stagger bar 60% faster.", mod: { blockStag: 1.6, counterStag: 1.6 }, set: true },
+  voidMantle:  { party: true, tier: 2, sable: true, name: 'Void Mantle', text: 'Everyone starts each fight with a shield worth 20% of their max HP.', mod: { startWard: 0.2 }, set: true },
 };
+const SABLE_BOONS = ['hourLock', 'heavyFall', 'voidMantle'];
 
 const boonId = e => e.split('@')[0], boonWho = e => e.split('@')[1] || null, boonOf = e => BOONS[boonId(e)];
 const boonFor = (id, who) => { const B = BOONS[id]; return !B.for || [].concat(B.for).includes(who); };
@@ -147,7 +153,7 @@ const STORY_STOPS = [
   [3, 1.5, 'fight', { name: 'Tusker and Duskwing', kinds: ['tusker', 'duskwing'] }],      // (the shell fight, once its enemy is drawn: plan 07)
   [4, 1, 'fight', { name: 'Two Tuskers', kinds: ['tusker', 'tusker'] }],
   [4, 2, 'shop'],
-  [5, 1.5, 'elite', { name: 'Elite: the Sparring Golem', kinds: ['golem'] }],
+  [5, 1.5, 'elite', { name: 'Elite: the Sparring Golem', kinds: ['golem'] }],          // (v0.63.0: the Road Ogre in his place, js/foes/acts-foes.js)
   [6, 1.5, 'rest'],
 ];
 
@@ -303,7 +309,12 @@ const Run = {
     for (const e of this.s.boons) if (boonWho(e) === kind) for (const k in boonOf(e).mod || {}) modAdd(m, k, boonOf(e).mod[k]);
     return m;
   },
-  dress(def) { for (const h of (def.heroes || []).concat(def.bench || [])) h.mods = this.modsFor(h.kind); return def; },
+  dress(def) {
+    // (v0.63.0) what a road event left for the next fight only (s.nextFx: by kind, or 'all'), used up here
+    const N = this.s.nextFx || {}; this.s.nextFx = null;
+    for (const h of (def.heroes || []).concat(def.bench || [])) { h.mods = this.modsFor(h.kind); for (const M of [N.all, N[h.kind]]) for (const k in M || {}) modAdd(h.mods, k, M[k]); }
+    return def;
+  },
   runMod(k) { return this.s.boons.reduce((a, e) => a + ((boonOf(e).run || {})[k] || 0), 0); },
   // The hero's stats in this run: the kit's, plus the pieces worn, plus what the boons add.
   stats() {
@@ -325,7 +336,7 @@ const Run = {
   // for elites and treasure, and not one of taken. An entry: 'id@kind', or 'id' for the party.
   draw(who, tier2, taken = []) {
     const s = this.s, ent = id => (who ? id + '@' + who : id);
-    const pool = Object.keys(BOONS).filter(id => !BOONS[id].gone && !!BOONS[id].party === !who && (!who || boonFor(id, who)))
+    const pool = Object.keys(BOONS).filter(id => !BOONS[id].gone && !BOONS[id].sable && !!BOONS[id].party === !who && (!who || boonFor(id, who)))
       .filter(id => (BOONS[id].set || BOONS[id].tier === 2 ? !this.owns(ent(id)) : this.owns(ent(id)) < 2) && !taken.includes(ent(id)))
       .filter(id => !(BOONS[id].all || (who === null && /coverCall|grief/.test(id))) || (s.party || []).length);
     const want = pool.filter(id => (tier2 ? BOONS[id].tier === 2 : BOONS[id].tier === 1)), from = want.length ? want : pool;
@@ -406,6 +417,8 @@ const Run = {
       this.fight(n.enc || pool[Math.floor(s.r() * pool.length)], n.type);
       return;
     }
+    // (v0.63.0) a road stop: which event it is, drawn now (js/roadevents.js); none left that fit, a chest instead
+    if (n.type === 'event' && n.road && typeof RoadEv !== 'undefined') { if (!n.event) n.event = roadPick(s) || 'none'; if (ROAD_EVENTS[n.event]) { RoadEv.begin(n.event); return; } n.type = 'treasure'; }
     if (n.type === 'event') { const E = EVENTS[n.event], go = () => { RunUI.event = E; RunUI.open('event'); }; if (E.cut) Cutscene.play(E.cut, go); else go(); return; }
     if (n.type === 'rest') { RunUI.open('rest'); if (typeof CampTalk !== 'undefined') CampTalk.arrive(s); }          // (v0.45.0) a scene at the fire first, if one is due (js/camptalk.js)
     else if (n.type === 'shop') { RunUI.shop = this.offer(2, false).concat(this.offer(1, true)); RunUI.open('shop'); }
@@ -444,6 +457,7 @@ const Run = {
     Bank.learn(F);
     RunUI.stats = F.stats ? Object.assign({}, F.stats) : null;
     const know = this.note(foes, F.over === 'won', kind);
+    if (F.over !== 'won' && typeof RoadEv !== 'undefined' && RoadEv.afterLoss(s)) return;          // (plan 21) losing to Sable ends her event, not the run
     if (F.over !== 'won') { s.result = 'lost'; this.endRun(); const over = () => RunUI.open('over'); if (typeof Ember !== 'undefined') Ember.fall(over); else over(); return; }          // (v0.49.0) the ember speaks as it carries him home
     s.fights++;
     // (someone who follows after the fight: the mage, when he drew the Duskwings off her alone)
@@ -466,6 +480,7 @@ const Run = {
     if (kind === 'boss' && typeof act2BossDown === 'function') act2BossDown(s);          // (v0.51.0) the stranger takes the cold sword, once          // (v0.50.0) the kind stranger, once
     if (kind === 'boss') actCleared(s);          // (v0.47.0) on to the camp between acts, then the next act
     // (v0.19.0) a cutscene after the fight (the shrine: the two of them, after), then the reward
+    if (typeof RoadEv !== 'undefined' && RoadEv.afterFight(s)) return;          // (v0.63.0) a road event's fight: its after-talk, then the spoils
     if (s.afterCut) { const id = s.afterCut; s.afterCut = null; Cutscene.play(id, () => RunUI.open('reward')); } else RunUI.open('reward');
     Sfx.play('coin');
   },
@@ -508,7 +523,7 @@ const RunUI = {
     }
     if (this.mode === 'rest') {
       const heal = Math.round(s.hpMax * REST_HEAL), party = (s.party || []).length;
-      return [{ label: party ? `Rest: everyone heals ${Math.round(REST_HEAL * 100)}%` : `Rest: heal ${heal} health`, sub: runParty(s).map(p => `${p.hp} / ${p.hpMax}`).join(', ') + ' now', act: () => { for (const p of runParty(s)) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * REST_HEAL))); Sfx.play('brace'); this.open('map'); } },
+      return [{ label: party ? `Rest: everyone heals ${Math.round((REST_HEAL + (s.restMore || 0)) * 100)}%` : `Rest: heal ${heal} health`, sub: runParty(s).map(p => `${p.hp} / ${p.hpMax}`).join(', ') + ' now', act: () => { for (const p of runParty(s)) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * (REST_HEAL + (s.restMore || 0))))); Sfx.play('brace'); this.open('map'); } },
         { label: 'Train: learn a boon', sub: 'One at random', act: () => { const o = Run.offer(1, false); if (o.length) { Run.gain(o[0]); this.msg = { text: 'Learned ' + boonOf(o[0]).name + (boonWho(o[0]) ? ' (' + KITS[boonWho(o[0])].name + ')' : ' (party)'), t0: App.wall }; } this.open('map'); } }]
         // (v0.45.0) a word from everyone at the fire: free, and the rest goes on after it
         .concat(typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Hear what the others have to say', act: () => CampTalk.talk() }] : [])
@@ -520,6 +535,7 @@ const RunUI = {
       return [{ label: 'Return to town', act: () => Town.home() }];
     }
     if (this.mode === 'pack') return [{ label: 'Back to the map', act: () => this.open('map') }];
+    if (this.mode === 'event' && this.event.road) return RoadEv.rows();
     if (this.mode === 'event') return this.event.choices.map(c => ({ label: c.label, sub: c.sub, tall: true, act: () => c.act(s) }));
     return [];
   },
@@ -528,6 +544,7 @@ const RunUI = {
 
   key(code) {
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) return CampTalk.key(code);          // (v0.45.0) talk at the fire
+    if (this.mode === 'event' && this.event.road && RoadEv.busy()) return RoadEv.key(code);          // (v0.63.0) a road event's talk
     if (this.mode === 'map') {
       const nx = Run.next();
       if (code === 'ArrowLeft' || code === 'KeyA' || code === 'ArrowUp' || code === 'KeyW') { this.sel = (this.sel + nx.length - 1) % nx.length; Sfx.play('uiMove'); }
@@ -562,6 +579,7 @@ const RunUI = {
   },
   click(x, y, button) {
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) { CampTalk.key(button === 2 ? 'Escape' : 'Space'); return; }
+    if (this.mode === 'event' && this.event.road && RoadEv.busy()) { RoadEv.key(button === 2 ? 'Escape' : 'Space'); return; }
     if (button === 2) { if (this.mode === 'pack') this.key('Escape'); return; }
     if (this.mode === 'map') {
       const i = this.nodeAt(x, y);
@@ -730,7 +748,7 @@ const RunUI = {
     const rows = this.rows(), X = 212, W = 404, h = rows.map(r => (r.boon ? 42 : r.info ? 36 : r.tall ? 34 : r.small ? 15 : 18));
     // (the rows start lower where a list of items is drawn above them)
     const drops = this.mode === 'reward' && this.reward.drops && this.reward.drops.length;
-    const top = this.mode === 'over' ? (rows[0] && rows[0].item ? 138 : 236) : this.mode === 'pack' ? 316 : this.mode === 'event' ? 150 : this.mode === 'rest' ? 302 - 24 * Math.max(0, rows.length - 2) : drops ? 132 : 112;
+    const top = this.mode === 'over' ? (rows[0] && rows[0].item ? 138 : 236) : this.mode === 'pack' ? 316 : this.mode === 'event' ? (this.event.road ? RoadEv.top() : 150) : this.mode === 'rest' ? 302 - 24 * Math.max(0, rows.length - 2) : drops ? 132 : 112;
     const ys = []; let y = top; for (const hh of h) { ys.push(y); y += hh + (rows[0] && rows[0].small ? 2 : 4); }
     return { X, W, ys, h, rowAt: (x, yy) => ys.findIndex((y0, i) => x >= X && x <= X + W && yy >= y0 && yy < y0 + h[i]) };
   },
@@ -747,7 +765,7 @@ const RunUI = {
     if (this.mode === 'reward') {
       const R = this.reward, st = R.stats;
       const xp = R.xp ? Object.keys(R.xp).filter(k => R.xp[k]).map(k => KITS[k].name + ' +' + R.xp[k]).join(', ') : '';          // (v0.59.0)
-      uiText(`+${R.gold} gold` + (R.embers ? `  ·  +${R.embers} embers` : '') + (R.bottles || []).map(id => '  ·  ' + POUCH[id].name).join('') + (xp ? '  ·  XP: ' + xp : ''), 418, 88, { color: HY.gold, edge: 'line', align: 'center' });
+      uiText((R.gold || !R.road ? `+${R.gold} gold` : 'A thank-you from the road') + (R.embers ? `  ·  +${R.embers} embers` : '') + (R.bottles || []).map(id => '  ·  ' + POUCH[id].name).join('') + (xp ? '  ·  XP: ' + xp : ''), 418, 88, { color: HY.gold, edge: 'line', align: 'center' });
       // what dropped, each with its gems, dealt in one after another
       if (R.drops && R.drops.length) uiItems(R.drops, 418, 116, { center: true, t: open - 0.25 });
       // how the fight went: the presses and guards the run rewards you for mastering
@@ -757,6 +775,7 @@ const RunUI = {
       } else uiText('Choose a boon', 418, 101, { color: HY.body, edge: 'line', align: 'center' });
     } else if (this.mode === 'shop') uiText(`You have ${s.gold} gold`, 418, 96, { color: HY.gold, edge: 'line', align: 'center' });
     else if (this.mode === 'rest') uiText(s.actCamp ? 'The act is done. Sleep, and set out at first light.' : 'A quiet fire. Rest a while, or train.', 418, 96, { color: HY.body, edge: 'line', align: 'center' });
+    else if (this.mode === 'event' && this.event.road) RoadEv.draw(open);
     else if (this.mode === 'event') {
       // (v0.18.0) the scene in a few lines, and its picture to the right where there is one
       const E = this.event;
@@ -806,7 +825,7 @@ const RunUI = {
         boonIconDraw(boonId(r.boon), L.X + 7, y + 9, { on });
         uiText(B.name, L.X + 38, y + 13, { color: B.tier === 2 ? '#ff9a4a' : on ? '#ffffff' : HY.cream });
         // (v0.58.0) whose it is: their name, or the party's; a rare one says so after it
-        const tag = (who ? 'FOR ' + KITS[who].name.toUpperCase() : 'WHOLE PARTY') + (B.tier === 2 ? ' · RARE' : '');
+        const tag = (who ? 'FOR ' + KITS[who].name.toUpperCase() : 'WHOLE PARTY') + (B.sable ? ' · SABLE' : B.tier === 2 ? ' · RARE' : '');
         uiText(tag, L.X + L.W - 10, y + 13, { color: who ? (on ? HY.gold : HY.cream) : (B.tier === 2 ? '#ff9a4a' : HY.body), align: 'right' });
         uiWrap(B.text, L.X + 38, y + 25, L.W - 38 - (r.price ? 70 : 14), { color: on ? HY.body : HY.dim }, 10);
         if (Run.owns(r.boon)) uiText('owned', L.X + L.W - 10, y + 37, { color: HY.dim, align: 'right' });

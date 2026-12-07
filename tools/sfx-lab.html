@@ -29,7 +29,7 @@ the sound as it was before v0.56.0 where one is kept. The first click starts the
 <pre id="out"></pre>
 <script>
 const FILES = ('core.js pix.js gc/hunter.js lens.js ui.js portraits-data.js logo-data.js cutscenes-data.js portraits.js title.js cutscene.js sfx.js score.js ' +
-  'songs/title.js songs/street.js songs/road.js songs/fight.js songs/boss.js songs/boss-shell.js songs/won.js songs/stops.js songs/boss-trio.js songs/boss-rival.js songs/boss-stranger.js ' +
+  'songs/title.js songs/street.js songs/road.js songs/fight.js songs/boss.js songs/boss-shell.js songs/won.js songs/stops.js songs/boss-trio.js songs/boss-rival.js songs/boss-stranger.js songs/boss-sable.js ' +
   'songs/boss-duskwing.js songs/elite.js songs/places.js songs/story.js music.js chimes.js stage.js fields.js fields2.js fields-anim.js fx.js skillfx.js camp.js ' +
   'engine.js moves.js items.js lessons.js gear.js weapons.js run.js acts.js runmap.js boonicons.js town.js street.js keepers.js puppet.js hero.js hero-gc.js ' +
   'mage.js magefx.js cast.js duelist.js archer.js healer.js partyfx.js victory.js golem.js tusker.js duskwing.js monsters-gc.js wyvern.js nums.js ' +
@@ -38,7 +38,7 @@ const FILES = ('core.js pix.js gc/hunter.js lens.js ui.js portraits-data.js logo
   'foes/stag-moves.js foes/stag.js foes/fogfang-moves.js foes/fogfang.js foes/stalker-moves.js foes/stalker.js foes/moth-moves.js foes/moth.js ' +
   'foes/crawler-moves.js foes/crawler.js foes/jackal-moves.js foes/jackal.js foes/beetle-moves.js foes/beetle.js foes/kite-moves.js foes/kite.js ' +
   'foes/ram-moves.js foes/ram.js foes/whelp-moves.js foes/whelp.js foes/bearer-moves.js foes/bearer.js foes/roof-moves.js foes/roof.js foes/learn-moves.js ' +
-  'foes/learn.js foes/warden-moves.js foes/warden.js foes/sackhead-moves.js foes/sackhead.js foes/quarryox-moves.js foes/quarryox.js foes/miller-moves.js foes/miller.js foes/volley-moves.js foes/volley.js foes/more-moves.js foes/more.js foes/tuskdirt-moves.js foes/tuskdirt.js foes/acts-foes.js').split(' ');
+  'foes/learn.js foes/warden-moves.js foes/warden.js foes/sackhead-moves.js foes/sackhead.js foes/quarryox-moves.js foes/quarryox.js foes/miller-moves.js foes/miller.js foes/ogre-moves.js foes/ogre.js foes/volley-moves.js foes/volley.js foes/more-moves.js foes/more.js foes/tuskdirt-moves.js foes/tuskdirt.js foes/acts-foes.js').split(' ');
 const ERRS = [];
 window.addEventListener('error', e => ERRS.push(`${(e.filename || '').replace(/.*\/(js|tools)\//, '$1/')}:${e.lineno} ${e.message}`));
 const BUST = '?' + Date.now();

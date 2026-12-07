@@ -207,7 +207,7 @@ ART.kite = {
   // a crackle runs along its fins. Its quirk: every so often it rolls over once on the wind, lazily, the pale belly
   // coming up and over, the edges crackling as it comes round. Aimed at, it lifts its tail and its edges light up.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 24) / 24 + id * 2.3;
+    const q = Math.floor(t * 30) / 30 + id * 2.3;
     p.hov += Math.sin(q * 0.9) * 2.2 + Math.sin(q * 2.3) * 0.7;
     p.yaw += Math.sin(q * 0.4) * 9;
     p.roll += Math.sin(q * 0.7) * 6;

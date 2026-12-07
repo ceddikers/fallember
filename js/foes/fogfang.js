@@ -39,7 +39,10 @@ const FF = {
 };
 
 // ---------------------------------------------------------------- poses
-const FF_BASE = { adv: 0, bk: 0, fl: 0, bx: 0, crouch: 0, lean: 0, lift: 0, air: 0, neck: 30, head: -14, mouth: 0, ear: 0, hackle: 0, tail: 18, sit: 0, go: 0, run: 0, fx: 0, hx: 0, paw: 0, mist: 0, yaw: 8, hyaw: 0, breath: 0, tilt: 0, gait: 0 };
+const FF_BASE = { adv: 0, bk: 0, fl: 0, bx: 0, crouch: 0, lean: 0, lift: 0, air: 0, neck: 30, head: -14, mouth: 0, ear: 0, hackle: 0, tail: 18, sit: 0, go: 0, run: 0, fx: 0, hx: 0, paw: 0, mist: 0, yaw: 8, hyaw: 0, breath: 0, tilt: 0, gait: 0,
+  // (Pack Relay) dz: set back up the field (the view's); rel rx ry: a packmate's place, set by its own state hook (rel 0 at
+  // home, 1 at the target plus rx reach-lengths toward its strike place and ry pixels down the field)
+  dz: 0, rel: 0, rx: 0, ry: 0 };
 const ffPose = o => Object.assign({}, FF_BASE, o);
 const FF_POSES = {
   idle: ffPose({}),
@@ -118,7 +121,7 @@ const FF_POSES = {
 function ffJoints(p) {
   const S = FF.S, tl = (p.tilt || 0) * D2R, ct = Math.cos(tl), sn = Math.sin(tl);
   const T = q => ({ x: -(q.x * ct - q.y * sn) * S, y: (q.x * sn + q.y * ct) * S });
-  const away = (p.yaw || 0) > 90, go = clamp(p.go || 0, 0, 1), run = clamp(p.run || 0, 0, 1), air = clamp(p.air || 0, 0, 1);
+  const away = Math.cos((p.yaw || 0) * D2R) < 0, go = clamp(p.go || 0, 0, 1), run = clamp(p.run || 0, 0, 1), air = clamp(p.air || 0, 0, 1);
   const ph = (away ? -1 : 1) * (p.gait || 0) * Math.PI;
   const bob = go * (1 - air) * Math.abs(Math.sin(ph)) * lerp(0.6, 1.8, run);
   // a lope: the back flexes, the body rocking a little over its feet
@@ -291,10 +294,11 @@ ART.fogfang = {
   // rise in a silent snarl, ears flat, then it settles; and the fog it is made of curls off its back and tail
   // (idleFx). The three of a pack never move together (id). Aimed at by the player, it snarls and holds it.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 12) / 12 + id * 3.7, cyc = P => q % P;
+    // (smoothing: on its own clock, not stepped twelve times a second; the breath lifts the back in a curve, not a click)
+    const q = t + id * 3.7, cyc = P => q % P;
     p.breath = Math.sin(q * 5.2);
     p.head += Math.sin(q * 1.1) * 3; p.neck += Math.sin(q * 0.8 + 1) * 2;
-    p.crouch += Math.sin(q * 5.2) > 0.4 ? 0.5 : 0;
+    p.crouch += 0.25 + 0.25 * Math.sin(q * 5.2);
     // the weight shifts: a forepaw lifted and set down again
     const sh = cyc(6.3);
     if (sh > 4 && sh < 4.7) p.paw = Math.sin((sh - 4) / 0.7 * Math.PI) * 0.6;
@@ -307,7 +311,7 @@ ART.fogfang = {
     const sn = cyc(8.3);
     if (sn < 2.4) {
       const k = smooth(clamp(sn / 0.35, 0, 1)) * (1 - smooth(clamp((sn - 1.9) / 0.5, 0, 1)));
-      p.neck -= 14 * k; p.head -= 8 * k; p.lean += 3 * k; p.crouch += 1.5 * k; p.ear = Math.max(p.ear, k); p.hackle = Math.max(p.hackle, k); p.mouth = Math.max(p.mouth, 0.28 * k + (k > 0.9 ? Math.sin(q * 30) * 0.03 : 0));
+      p.neck -= 14 * k; p.head -= 8 * k; p.lean += 3 * k; p.crouch += 1.5 * k; p.ear = Math.max(p.ear, k); p.hackle = Math.max(p.hackle, k); p.mouth = Math.max(p.mouth, 0.28 * k + Math.sin(q * 30) * 0.03 * k * k);
     }
     if (c.aimed) { p.neck = 12; p.head = -18; p.ear = 1; p.hackle = 1; p.mouth = 0.3; p.crouch += 2; p.lean += 2; p.hyaw = 0; }
   },
@@ -379,6 +383,33 @@ ART.fogfang.actFx = function (V, a, t, due, dir) {
     if (due('fog', t0 + 0.8)) ffBank(a.actor.x - 6, a.actor.x - 60, a.actor.y, t0 + 0.8, { n: 4, dur: 0.6, life: 2.2, dens: 0.9, seed: 3 });
     if (b && due('nip', b.L)) Sfx.play('ffSnap', b.L - t, 1);
   }
+  // Pack Relay: a growl and the pack's yips as each sets off; fog trailing low behind whoever runs; each bite two pale
+  // jaws snapping shut from the side it comes from, the snaps climbing in pitch; the leap's push-off; and at the last,
+  // the fog they trailed closing round him in a ring
+  if (a.id === 'ffRelay' || a.id === 'ffRelay1') {
+    const pk = ffPackOf(a), n = a.id === 'ffRelay1' ? 1 : pk.n;
+    if (due('gr', t0 + 0.06)) Sfx.play('ffGrowl', t0 + 0.06 - t);
+    if (n >= 2 && due('yB', t0 + 0.5)) Sfx.play('ffYip', t0 + 0.5 - t, 0);
+    if (n >= 3 && due('yC', t0 + 0.7)) Sfx.play('ffYip', t0 + 0.7 - t, 1);
+    if (av.p && (av.p.go || 0) > 0.5 && t - (a.ffMt || -9) > 0.09) { a.ffMt = t; Fx.kind('ffMist', { x: av.x, y: av.y + 1, w: 10, h: 5, n: 3, life: 0.9, grow: 0.15, hold: 0.3, rise: 2, drift: 0, dens: 0.5, t0: t, seed: Math.floor(t * 61) | 0 }); }
+    // where each bite comes from: f front, b behind, l low in front, u from above (the leap)
+    const sides = n === 1 ? ['f', 'b'] : n === 2 ? ['f', 'b', 'l', 'b'] : ['f', 'b', 'l', 'u'];
+    a.blows.forEach((b, i) => {
+      if (a.done && i >= a.bi) return;
+      const sd = sides[i], last = i === a.blows.length - 1 && n > 1, bd = sd === 'b' ? -dir : dir;
+      const px = tv.x + dir * (sd === 'b' ? -6 : 8), py = tv.y - (sd === 'l' ? 14 : sd === 'u' ? 24 : 20);
+      if (last && due('push', b.L - 0.3)) Sfx.play('ffLeap', b.L - 0.3 - t);
+      if (!due('bite' + i, b.L)) return;
+      Sfx.play('ffSnap', b.L - t, last ? 3 : i);
+      Fx.kind('ffFangs', { x: px, y: py, dir: -bd, k: last ? 1.4 : 1, t0: b.L, life: last ? 0.34 : 0.24, seed: 5 + i * 13 });
+      V.lights.push({ x: px, y: py, r: last ? 40 : 22, col: FF_COLD, a: last ? 0.24 : 0.12, t0: b.L, life: last ? 0.16 : 0.1 });
+      if (last || (n === 1 && i === 1)) { Sfx.play('ffThud', b.L - t); V.shake = { t0: b.L, amp: last ? 3 : 2, dir: -bd }; }
+      if (last) for (let j = 0; j < 7; j++) {
+        const an = j / 7 * TAU + 0.3, x = tv.x + Math.cos(an) * 30, y = tv.y + Math.sin(an) * 10;
+        mist('ring' + j, b.L + 0.04 + j * 0.03, { x, y: y + 1, w: 16, h: 10, n: 5, life: 1.5, grow: 0.25, hold: 0.4, rise: 3, drift: -Math.cos(an) * 6, dens: 0.85 });
+      }
+    });
+  }
   if (a.id === 'ffFade') {
     const [b1, b2, b3, b4] = a.blows;
     // it sinks into its own fog; the fog runs out over the floor to him and lies there
@@ -402,6 +433,276 @@ ART.fogfang.actFx = function (V, a, t, due, dir) {
       mist('m4s', b4.L + 0.45, { x: strike.x - 10, y: a.target.y + 1, w: 18, h: 14, n: 6, life: 1.3, grow: 0.2, hold: 0.4, rise: 4, drift: 3, dens: 1 });
       mist('m4r', b4.L + 0.7, { x: a.actor.x - 2, y: a.actor.y + 1, w: 20, h: 16, n: 6, life: 1.4, grow: 0.3, hold: 0.4, rise: 5, drift: -2, dens: 0.95 });
     }
+  }
+};
+
+// ---------------------------------------------------------------- Pack Relay (plan 19): the pack passes him between them
+// The one whose turn it is (A) bites from the front, then springs up the field and coils for the leap. A packmate (B)
+// runs round the far side of him and wheels to bite from behind; the third (C) comes in low down the field. Alone, A
+// runs round him itself. Their turns are their own (yaw), never a flip.
+Object.assign(FF_POSES, {
+  prGrowl: ffPose({ yaw: 0, crouch: 2, lean: 2, neck: 14, head: -20, ear: 1, hackle: 1, tail: 24, mouth: 0.3 }),
+  prLope1: ffPose({ adv: 0.35, go: 1, run: 1, yaw: 0, lean: 3, crouch: 1, neck: 12, head: -22, ear: 0.8, hackle: 0.8, tail: 34 }),
+  prLope2: ffPose({ adv: 0.92, go: 1, run: 1, yaw: 0, lean: 4, crouch: 1.5, neck: 8, head: -24, ear: 1, hackle: 1, tail: 38, mouth: 0.3 }),
+  prSet: ffPose({ adv: 1, yaw: 0, lean: 1, crouch: 4, bx: -3, neck: 14, head: -14, ear: 1, hackle: 1, tail: 32, fx: 1, mouth: 0.6 }),
+  prCock: ffPose({ adv: 1, yaw: 0, lean: -3, crouch: 4, bx: -5, neck: 20, head: -2, ear: 1, hackle: 1, tail: 36, fx: 1, mouth: 0.9 }),
+  prBite: ffPose({ adv: 1, yaw: 0, lean: 8, crouch: 2, bx: 7, neck: 4, head: -24, ear: 1, hackle: 1, tail: 46, fx: 5, mouth: 0.05 }),
+  // (it wrenches its head round, throwing him to the one behind)
+  prBiteF: ffPose({ adv: 1, yaw: 0, lean: 2, crouch: 3, bx: 3, neck: 14, head: -18, hyaw: -34, ear: 1, hackle: 1, tail: 36, fx: 5, mouth: 0.1 }),
+  prOutUp: ffPose({ adv: 0.72, dz: 18, yaw: 0, lean: -2, crouch: 3, bx: -2, neck: 18, head: -10, ear: 1, hackle: 1, tail: 30, mouth: 0.3 }),
+  prCoilUp: ffPose({ adv: 0.64, dz: 22, yaw: 0, lean: -3, crouch: 8, sit: 0.6, bx: -6, neck: 12, head: -4, ear: 1, hackle: 1, tail: 12, mouth: 0.5, hx: -1 }),
+  prLeap0: ffPose({ adv: 0.68, dz: 20, yaw: 0, lean: -16, lift: 5, air: 0.5, bx: 4, neck: 26, head: 6, ear: 1, hackle: 1, tail: 30, mouth: 0.9 }),
+  prLeapAir: ffPose({ adv: 0.93, dz: 6, yaw: 0, lift: 11, air: 1, bx: 6, neck: 18, head: 4, ear: 1, hackle: 1, tail: 36, mouth: 1 }),
+  prLeapBite: ffPose({ adv: 1, yaw: 0, lean: 12, lift: 3, air: 1, bx: 6, neck: -6, head: -30, ear: 1, hackle: 1, tail: 44, mouth: 0.05 }),
+  prLand: ffPose({ adv: 1, yaw: 0, lean: 6, crouch: 5, fx: 3, neck: 8, head: -20, ear: 1, hackle: 1, tail: 30, mouth: 0.1 }),
+  // (two wolves: it slips down the field and bites up at his arm from low in front; then watches the other leap)
+  prSlide: ffPose({ adv: 0.96, dz: -14, yaw: 0, crouch: 3, neck: 16, head: -12, ear: 1, hackle: 1, tail: 30, mouth: 0.4 }),
+  prCockL: ffPose({ adv: 1, dz: -12, yaw: 0, lean: -4, crouch: 3, bx: -4, neck: 24, head: 6, ear: 1, hackle: 1, tail: 34, mouth: 0.9 }),
+  prBiteL: ffPose({ adv: 1, dz: -12, yaw: 0, lean: 6, crouch: 1, bx: 7, neck: 18, head: -6, ear: 1, hackle: 1, tail: 44, fx: 5, mouth: 0.05 }),
+  prBiteLF: ffPose({ adv: 1, dz: -12, yaw: 0, crouch: 3, bx: 2, neck: 14, head: -16, hyaw: 28, ear: 1, hackle: 1, tail: 34, fx: 4, mouth: 0.15 }),
+  prWatch: ffPose({ adv: 0.84, dz: -16, yaw: 0, crouch: 2, neck: 26, head: -8, ear: 0.9, hackle: 1, tail: 28, mouth: 0.3 }),
+  // (alone: round him up the field, wheeling, and in from behind)
+  prRound1: ffPose({ adv: 1, bk: 0.25, dz: 16, yaw: 40, go: 1, run: 1, lean: 4, crouch: 1, neck: 10, head: -20, ear: 1, hackle: 1, tail: 38 }),
+  prRound2: ffPose({ adv: 1, bk: 0.8, dz: 12, yaw: -60, go: 1, run: 1, lean: 4, crouch: 1, neck: 10, head: -20, ear: 1, hackle: 1, tail: 38 }),
+  prSetB: ffPose({ adv: 1, bk: 1, yaw: -180, crouch: 4, bx: -3, neck: 14, head: -14, ear: 1, hackle: 1, tail: 32, fx: 1, mouth: 0.6 }),
+  prCockB: ffPose({ adv: 1, bk: 1, yaw: -180, lean: -3, crouch: 4, bx: -5, neck: 20, head: -2, ear: 1, hackle: 1, tail: 36, fx: 1, mouth: 0.9 }),
+  prBiteB: ffPose({ adv: 1, bk: 1, yaw: -180, lean: 8, crouch: 2, bx: 7, neck: 4, head: -24, ear: 1, hackle: 1, tail: 46, fx: 5, mouth: 0.05 }),
+  prBiteBF: ffPose({ adv: 1, bk: 1, yaw: -180, lean: -4, crouch: 5, sit: 0.4, bx: -2, neck: 18, head: -24, hyaw: -30, ear: 1, hackle: 1, tail: 30, fx: 5, mouth: 0.1 }),
+  prBackB: ffPose({ adv: 1, bk: 1.25, yaw: -180, crouch: 3, neck: 20, head: -10, ear: 0.7, hackle: 0.7, tail: 24, mouth: 0.2 }),
+  prHomeA: ffPose({ adv: 0.78, bk: 0.55, dz: 14, yaw: -180, go: 1, run: 1, lean: 3, crouch: 1, neck: 18, head: -16, ear: 0.4, hackle: 0.3, tail: 30 }),
+  // ---- the packmates (their place from rel rx ry, ART.fogfang.state)
+  mHome: ffPose({}),
+  mWake: ffPose({ yaw: 0, crouch: 2, neck: 22, head: -14, ear: 1, hackle: 0.8, tail: 26, mouth: 0.2 }),
+  mbUp: ffPose({ rel: 1, rx: 1.8, ry: -24, yaw: 0, go: 1, run: 1, lean: 3, crouch: 1, neck: 12, head: -20, ear: 0.8, hackle: 0.8, tail: 34 }),
+  mbPast: ffPose({ rel: 1, rx: -0.6, ry: -20, yaw: 0, go: 1, run: 1, lean: 4, crouch: 1, neck: 10, head: -22, ear: 1, hackle: 1, tail: 38 }),
+  mbTurn: ffPose({ rel: 1, rx: -1.08, ry: -8, yaw: -120, go: 0.6, run: 0.3, crouch: 3, neck: 16, head: -14, ear: 1, hackle: 1, tail: 30 }),
+  mbSet: ffPose({ rel: 1, rx: -1, yaw: -180, crouch: 4, bx: -3, neck: 14, head: -14, ear: 1, hackle: 1, tail: 32, fx: 1, mouth: 0.6 }),
+  mbCock: ffPose({ rel: 1, rx: -1, yaw: -180, lean: -3, crouch: 4, bx: -5, neck: 20, head: -2, ear: 1, hackle: 1, tail: 36, fx: 1, mouth: 0.9 }),
+  mbBite: ffPose({ rel: 1, rx: -1, yaw: -180, lean: 8, crouch: 2, bx: 7, neck: 4, head: -24, ear: 1, hackle: 1, tail: 46, fx: 5, mouth: 0.05 }),
+  mbBiteF: ffPose({ rel: 1, rx: -1.05, yaw: -180, lean: -4, crouch: 5, sit: 0.4, bx: -2, neck: 18, head: -24, hyaw: 30, ear: 1, hackle: 1, tail: 30, fx: 5, mouth: 0.1 }),
+  mbOff: ffPose({ rel: 1, rx: -1.5, ry: -8, yaw: -180, crouch: 3, neck: 20, head: -10, ear: 1, hackle: 1, tail: 28, mouth: 0.3 }),
+  mbWatch: ffPose({ rel: 1, rx: -1.6, ry: -12, yaw: -180, crouch: 2, neck: 26, head: -8, ear: 0.8, hackle: 0.8, tail: 26, mouth: 0.2 }),
+  mbRun3: ffPose({ rel: 0.65, rx: -1, ry: -24, yaw: -180, go: 1, run: 1, lean: 3, crouch: 1, neck: 18, head: -16, ear: 0.4, hackle: 0.3, tail: 30 }),
+  mbRun4: ffPose({ rel: 0.08, rx: -1, ry: -24, yaw: -180, go: 1, run: 1, lean: 3, crouch: 1, neck: 18, head: -16, ear: 0.4, hackle: 0.3, tail: 30 }),
+  mbOff2: ffPose({ rel: 1, rx: -1.75, ry: -2, yaw: -180, crouch: 4, neck: 16, head: -8, ear: 1, hackle: 1, tail: 20, mouth: 0.4 }),
+  mbCoil: ffPose({ rel: 1, rx: -1.72, ry: -2, yaw: -180, lean: -3, crouch: 8, sit: 0.6, bx: -6, neck: 12, head: -2, ear: 1, hackle: 1, tail: 12, mouth: 0.6, hx: -1 }),
+  mbLeap0: ffPose({ rel: 1, rx: -1.6, yaw: -180, lean: -16, lift: 5, air: 0.5, bx: 4, neck: 26, head: 6, ear: 1, hackle: 1, tail: 30, mouth: 0.9 }),
+  mbLeapAir: ffPose({ rel: 1, rx: -1.2, yaw: -180, lift: 11, air: 1, bx: 6, neck: 18, head: 4, ear: 1, hackle: 1, tail: 36, mouth: 1 }),
+  mbLeapBite: ffPose({ rel: 1, rx: -1, yaw: -180, lean: 12, lift: 3, air: 1, bx: 6, neck: -6, head: -30, ear: 1, hackle: 1, tail: 44, mouth: 0.05 }),
+  mbLand: ffPose({ rel: 1, rx: -0.95, yaw: -180, lean: 6, crouch: 5, fx: 3, neck: 8, head: -20, ear: 1, hackle: 1, tail: 30, mouth: 0.1 }),
+  mbBack: ffPose({ rel: 1, rx: -1.3, ry: -8, yaw: -180, crouch: 3, neck: 18, head: -12, ear: 0.7, hackle: 0.7, tail: 26 }),
+  mcIn1: ffPose({ rel: 1, rx: 2.4, ry: 18, yaw: 0, go: 1, run: 1, lean: 3, crouch: 1, neck: 12, head: -20, ear: 0.8, hackle: 0.8, tail: 34 }),
+  mcIn2: ffPose({ rel: 1, rx: 1.45, ry: 15, yaw: 0, go: 0.6, run: 0.3, lean: 2, crouch: 5, neck: 4, head: -12, ear: 1, hackle: 1, tail: 4, mouth: 0.2 }),
+  mcSet: ffPose({ rel: 1, rx: 1.05, ry: 12, yaw: 0, crouch: 5, bx: -3, neck: 10, head: -8, ear: 1, hackle: 1, tail: 20, fx: 1, mouth: 0.5 }),
+  mcCock: ffPose({ rel: 1, rx: 1.05, ry: 12, yaw: 0, lean: -5, crouch: 5, sit: 0.3, bx: -5, neck: 26, head: 8, ear: 1, hackle: 1, tail: 30, fx: 1, mouth: 0.9 }),
+  mcBite: ffPose({ rel: 1, rx: 1, ry: 12, yaw: 0, lean: 4, crouch: 1, bx: 7, neck: 22, head: -4, ear: 1, hackle: 1, tail: 46, fx: 5, mouth: 0.05 }),
+  mcBiteF: ffPose({ rel: 1, rx: 1.02, ry: 12, yaw: 0, lean: -2, crouch: 4, bx: 1, neck: 12, head: -18, hyaw: 30, ear: 1, hackle: 1, tail: 34, fx: 4, mouth: 0.12 }),
+  mcOff: ffPose({ rel: 1, rx: 1.6, ry: 15, yaw: 0, crouch: 3, neck: 20, head: -10, ear: 1, hackle: 1, tail: 26, mouth: 0.3 }),
+  mcTurn: ffPose({ rel: 1, rx: 1.75, ry: 16, yaw: 180, crouch: 2, neck: 22, head: -12, ear: 0.5, hackle: 0.4, tail: 26 }),
+  mcRun: ffPose({ rel: 0.45, rx: 1.75, ry: 16, yaw: 180, go: 1, run: 1, lean: 3, crouch: 1, neck: 18, head: -16, ear: 0.4, hackle: 0.3, tail: 30 }),
+  mcRun2: ffPose({ rel: 0.06, rx: 1.75, ry: 16, yaw: 180, go: 1, run: 1, lean: 3, crouch: 1, neck: 18, head: -16, ear: 0.4, hackle: 0.3, tail: 30 }),
+});
+// who runs in the relay, fixed when it starts: the pack's size (with it), B the one furthest up the field, C the other
+function ffPackOf(a) {
+  if (!a.ffPack) {
+    const mates = a.id === 'ffRelay' && View.F && typeof ffMatesOf === 'function' ? ffMatesOf(View.F, a.actor) : [];
+    a.ffPack = { n: Math.min(3, 1 + mates.length), B: mates[0] || null, C: mates[1] || null };
+  }
+  return a.ffPack;
+}
+// with two wolves the first plays the move's alt2 keys in place of its own blow keys (built the way actionKeys builds them)
+ART.fogfang.keysOf = function (a, K) {
+  if (a.id !== 'ffRelay' || ffPackOf(a).n !== 2) return K;
+  const m = a.move, K2 = [], add = (t, k) => K2.push({ t: t + k[0], pose: k[1], in: k[2], ease: k[3] });
+  for (const k of m.lead) add(a.t0, k);
+  const n = a.done ? a.bi : a.blows.length;
+  for (let i = 0; i < n; i++) for (const k of m.alt2[i]) { add(a.blows[i].L, k); if (k[0] === 0) K2[K2.length - 1].land = true; }
+  if (a.done) for (const k of m.tail) add(a.lastL + (a.tailLate || 0), k);
+  K2.move = m;
+  return K2;
+};
+// ---------------------------------------------------------------- (smoothing) shared by the three animals of plan 19
+// (the Fogfang, the Lantern Moth and the Mine Crawler: their art's state hooks call these)
+// animalClock: a move's display time, with its last blow's freeze let go evenly. The view holds the pose while a blow is
+// judged and then catches up: after a counter it caught up in a tenth of a second, so the whole follow-through and the
+// trip home went by in three frames. Nothing waits on the pose after the last blow, so the time it lost is spread over
+// what is left of the move instead.
+function animalClock(a, t) {
+  const V = View, w = V.warp;
+  if (w && w.act === a && a.done && a.lastL != null && w.at >= a.lastL - 1e-6) a.anFz = { at: w.at, fe: w.t0 + w.hold };
+  const z = a.anFz;
+  if (!z || t < z.at) return V.dispTime(a, t);
+  if (t < z.fe) return z.at;
+  const end = Math.max(a.endT || 0, z.fe + 0.35), r = Math.max(1, (end - z.at) / (end - z.fe));
+  return z.at + (t - z.fe) * r;
+}
+// the acting animal on that clock: the difference between its pose there and the view's laid onto what the view drew
+// (so its flinch and recoil stay), and its place moved with it
+function animalTail(v, p, t, a) {
+  if (!a || !a.done || !a.anFz && !(View.warp && View.warp.act === a)) return;
+  const V = View, A = v.art, td = animalClock(a, t), tv = V.dispTime(a, t);
+  if (Math.abs(td - tv) < 1e-4) return;
+  const K = A.keysOf ? A.keysOf(a, actionKeys(a)) : actionKeys(a), qv = poseAt(K, A.poses, A.rest, tv), qm = poseAt(K, A.poses, A.rest, td), s = V.strikeAt(a);
+  for (const c in qm) if (typeof qm[c] === 'number' && typeof p[c] === 'number' && (c === 'yaw' || !AN_SKIP.has(c))) p[c] += qm[c] - qv[c];
+  const X = q => lerp(v.u.x, s.x, q.adv || 0) + V.pastOf(a, q), Y = q => lerp(v.u.y, s.y, q.adv || 0) - (q.dz || 0);
+  v.x = Math.round(v.x + X(qm) - X(qv)); v.y = Math.round(v.y + Y(qm) - Y(qv)); v.flip = (p.fl || 0) > 0.5;
+}
+// animalSoften: what the view swaps in whole on one frame eases in from what was last drawn. Felled, or a packmate let go
+// back to standing (mode: a name for what drives it besides the view), or broken (the view sways it from the moment it
+// was broken, so broken in the middle of a move it took the sway up whole as the move ended): blended from the last pose
+// over 0.16 s or 0.3 s. And any part that jumps on one frame out of stillness (thrown into its hurt pose as a blow
+// lands, let go of it again as the view catches up, the push back off a blow, which starts at full speed): that one
+// part is laid back where it was drawn and let go over 0.09 s, still quick but drawn. Only while struck (the view's
+// flinch and push), and not on a blow's own landing.
+const AN_SKIP = new Set(['beat', 'gait', 'fly', 'sway', 'drag', 'yaw']);
+function animalRanges(P) {
+  const R = {};
+  for (const k in P) for (const c in P[k]) if (typeof P[k][c] === 'number') { const r = R[c] || (R[c] = [P[k][c], P[k][c]]); r[0] = Math.min(r[0], P[k][c]); r[1] = Math.max(r[1], P[k][c]); }
+  for (const c in R) R[c] = R[c][1] - R[c][0];
+  return R;
+}
+function animalSoften(v, p, t, mode = '') {
+  const V = View, a = V.F && V.F.act && V.F.act.actor === v.u ? V.F.act : null;
+  const fall = v.fallT != null && t >= v.fallT ? v.fallT : '', brk = v.dazeT != null && t >= v.dazeT && !a ? 'b' : '';
+  const key = [fall, mode + brk], was = v.anKey;
+  if (was && v.anLast && t > v.anLastT && (key[0] !== was[0] || key[1] !== was[1])) {
+    v.anFrom = v.anLast; v.anT0 = t; v.anX = v.anLastX - v.x; v.anY = v.anLastY - v.y; v.anOff = {};
+    v.anDur = key[1] !== was[1] ? 0.3 : 0.16;
+  }
+  v.anKey = key;
+  // the parts that jump
+  const raw = { x: v.x, y: v.y, t };
+  for (const c in p) if (typeof p[c] === 'number' && !AN_SKIP.has(c)) raw[c] = p[c];
+  const R = v.art.anRng || (v.art.anRng = animalRanges(v.art.poses)), L = v.anRaw, L2 = v.anRaw2;
+  const land = a && a.blows.some(b => b.L != null && Math.abs(t - b.L) < 0.1), struck = v.hit && t >= v.hit.t0 && t < v.hit.t0 + 1.4;
+  v.anOff = v.anOff || {}; v.anMv = v.anMv || {};
+  if (struck && L && t > L.t && t - L.t < 0.1 && !v.anFrom) for (const c in raw) {
+    if (c === 't' || !(c in L)) continue;
+    const r = c === 'x' || c === 'y' ? 30 : R[c];
+    if (!r) continue;
+    const d = raw[c] - L[c], still = !L2 || !(c in L2) || Math.abs(L[c] - L2[c]) <= 0.2 * Math.abs(d);
+    if (!land && Math.abs(d) > 0.3 * r && still && t - (v.anMv[c] ?? -9) > 0.045) v.anOff[c] = { o: (c === 'x' ? v.anLastX : c === 'y' ? v.anLastY : v.anLast[c]) - raw[c], t0: t };
+    if (Math.abs(d) > 0.01 * r) v.anMv[c] = t;
+  }
+  if (!L || t > L.t) { v.anRaw2 = L; v.anRaw = raw; }
+  // the blend
+  if (v.anFrom) {
+    const k = t < v.anT0 ? 1 : smooth(clamp((t - v.anT0) / v.anDur, 0, 1));
+    if (k >= 1) v.anFrom = null;
+    else {
+      for (const c in p) if (!AN_SKIP.has(c) && typeof p[c] === 'number' && typeof v.anFrom[c] === 'number') p[c] = v.anFrom[c] + (p[c] - v.anFrom[c]) * k;
+      if ('yaw' in p && typeof v.anFrom.yaw === 'number') p.yaw = v.anFrom.yaw + turnD(p.yaw - v.anFrom.yaw) * k;
+      v.x = Math.round(v.x + v.anX * (1 - k)); v.y = Math.round(v.y + v.anY * (1 - k));
+    }
+  }
+  for (const c in v.anOff) {
+    const q = v.anOff[c], k = smooth(clamp((t - q.t0) / 0.09, 0, 1));
+    if (k >= 1 || t < q.t0 || typeof q.o !== 'number') { delete v.anOff[c]; continue; }
+    const o = q.o * (1 - k);
+    if (c === 'x') v.x = Math.round(v.x + o); else if (c === 'y') v.y = Math.round(v.y + o); else if (c in p) p[c] += o;
+  }
+  v.anLast = Object.assign({}, p); v.anLastT = t; v.anLastX = v.x; v.anLastY = v.y;
+}
+
+// (smoothing) Pack Relay's runs (the move's runs): a Catmull-Rom curve through the points, walked by its length, at an
+// even speed between a start and a stop. pts in the move's units (see ffRelay runs); H: home, the wolf's own place.
+function ffRunPts(A, home, W) {
+  const s = View.strikeAt(A), ux = s.x - A.target.x;
+  return W.map(w => w === 'H' ? { x: home.x, y: home.y } : { x: A.target.x + ux * w[0], y: A.target.y + w[1] });
+}
+function ffRunCurve(P) {
+  const S = [{ x: P[0].x, y: P[0].y, d: 0 }], f = (a, b, c, d, u) => 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
+  for (let i = 0; i < P.length - 1; i++) {
+    const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)];
+    for (let j = 1; j <= 16; j++) {
+      const u = j / 16, q = { x: f(a.x, b.x, c.x, d.x, u), y: f(a.y, b.y, c.y, d.y, u) }, L = S[S.length - 1];
+      q.d = L.d + Math.hypot(q.x - L.x, q.y - L.y); S.push(q);
+    }
+  }
+  return S;
+}
+// where it is at time td on a list of runs (null before the first): its place, and the way it faces as it runs
+function ffRunAt(A, R, home, td, base, cache) {
+  let r = null;
+  for (const q of R) if (td >= base + q[0]) r = q;
+  if (!r) return null;
+  const C = cache[R.indexOf(r)] || (cache[R.indexOf(r)] = ffRunCurve(ffRunPts(A, home, r[2])));
+  const T = r[1] - r[0], u = clamp((td - base - r[0]) / T, 0, 1), ac = r[3], dc = r[4], vm = 1 / (1 - ac / 2 - dc / 2);
+  const f = u < ac ? vm * u * u / (2 * ac) : u <= 1 - dc ? vm * (ac / 2 + u - ac) : 1 - vm * (1 - u) * (1 - u) / (2 * dc);
+  const sp = u >= 1 ? 0 : u < ac ? u / ac : u <= 1 - dc ? 1 : (1 - u) / dc;          // its speed, 0..1 of its fastest
+  const D = C[C.length - 1].d * clamp(f, 0, 1);
+  let i = 1;
+  while (i < C.length - 1 && C[i].d < D) i++;
+  const a = C[i - 1], b = C[i], k = b.d > a.d ? (D - a.d) / (b.d - a.d) : 0;
+  return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), yaw: Math.atan2(-(b.y - a.y) * 0.7, -(b.x - a.x)) / D2R, face: r[5] ? smooth(clamp(sp * 1.6, 0, 1)) : 0 };
+}
+// facing the way it runs, eased in as it gets going and out as it stops, and never turning faster than 900 degrees a
+// second (a wheel at the end of a run takes a few frames, whichever way round the keys and the run disagree). Never
+// wrapped, so it never jumps a whole turn (its keys that follow a run round him are set -180, the way it came round)
+function ffFace(v, p, R, t, free) {
+  let y = R && R.face ? p.yaw + turnD(R.yaw - p.yaw) * R.face : p.yaw;
+  if (v.ffYT != null && t > v.ffYT && t - v.ffYT < 0.2) { const m = free ? 360 : 900 * (t - v.ffYT); y = v.ffY + clamp(turnD(y - v.ffY), -m, m); }
+  else if (v.ffYT != null && t === v.ffYT) y = v.ffY;
+  v.ffY = y; v.ffYT = t;
+  p.yaw = y;
+}
+
+// a packmate's part in another's Pack Relay: the move's mates keys on that move's clock, its place on the move's runs, its
+// strides by the ground it covers (a pad and a little dust at each), a wisp of its fog trailing low as it runs. Alone
+// (ffRelay1), the biter's own run round him and home follows its runs the same way.
+ART.fogfang.state = function (v, p, t, a) {
+  const V = View, A = V.F && V.F.act;
+  let mode = '';
+  if (a) {
+    animalTail(v, p, t, a);
+    if (a.id === 'ffRelay1' && !v.u.down) {
+      const td = animalClock(a, t), R = a.move.runs, c = a.ffRC || (a.ffRC = { r: {}, h: {} });
+      const b2 = a.blows[1], home = { x: v.u.x, y: v.u.y };
+      let at = b2 && b2.L != null ? ffRunAt(a, R.round, home, td, b2.L, c.r) : null;
+      if (a.done && a.bi >= 2) { const h = ffRunAt(a, R.home, home, td, a.lastL + (a.tailLate || 0), c.h); if (h) at = h; }
+      if (at) { v.x = Math.round(at.x); v.y = Math.round(at.y); ffFace(v, p, at, t); v.ffFaced = true; ffStride(v, p, t, a); }
+    }
+  } else if (A && A.id === 'ffRelay' && A.actor !== v.u && !v.u.down) {
+    const P = ffPackOf(A), role = P.B === v.u ? (P.n === 2 ? 'B2' : 'B3') : P.C === v.u ? 'C3' : null;
+    if (role) {
+      mode = 'mate' + A.t0;
+      A.ffK = A.ffK || {}; A.ffRC = A.ffRC || {};
+      const K = A.ffK[role] || (A.ffK[role] = A.move.mates[role].map(k => ({ t: A.t0 + k[0], pose: k[1], in: k[2], ease: k[3] })));
+      const td = animalClock(A, t), q = poseAt(K, FF_POSES, 'idle', td);
+      Object.assign(p, q);
+      const at = ffRunAt(A, A.move.runs[role], { x: v.u.x, y: v.u.y }, td, A.t0, A.ffRC[role] || (A.ffRC[role] = {}));
+      if (at) { v.x = Math.round(at.x); v.y = Math.round(at.y); } else { v.x = v.u.x; v.y = v.u.y; }
+      ffFace(v, p, at, t); v.ffFaced = true;
+      v.flip = false;
+      ffStride(v, p, t, A, true);
+    }
+  }
+  // (the rest of the time its facing is only counted on from the last frame's, so it never jumps a whole turn on paper)
+  if (!v.ffFaced) ffFace(v, p, null, t, true);
+  v.ffFaced = false;
+  animalSoften(v, p, t, mode);
+};
+// its strides by the ground it covers on a run (a pad and a little dust at each), and for a packmate a wisp of its fog
+// trailing low (the one whose move it is trails its own: actFx)
+function ffStride(v, p, t, A, mist) {
+  const r = v.ffRun && v.ffRun.act === A ? v.ffRun : (v.ffRun = { act: A, x: v.x, y: v.y, d: 0, n: 0, mt: 0 });
+  r.d += Math.hypot(v.x - r.x, (v.y - r.y) * 0.8); r.x = v.x; r.y = v.y;
+  p.gait = Math.round(r.d / 22 * 32) / 32;
+  const n = Math.round(p.gait + 0.3);
+  if (n !== r.n && (p.run || 0) > 0.3 && (p.air || 0) < 0.5) { Sfx.play('ffPad', 0); Fx.dust({ x: v.x, y: v.y, dir: Math.cos((p.yaw || 0) * D2R) > 0 ? 1 : -1, n: 2, t0: t }); }
+  r.n = n;
+  if (mist && (p.go || 0) > 0.5 && t - r.mt > 0.09) { r.mt = t; Fx.kind('ffMist', { x: v.x, y: v.y + 1, w: 10, h: 5, n: 3, life: 0.9, grow: 0.15, hold: 0.3, rise: 2, drift: 0, dens: 0.5, t0: t, seed: (Math.floor(t * 61) + v.u.id * 7) | 0 }); }
+}
+// The bite of the relay: two pale jaws snapping shut on the point, from the biter's side (dir: the way it bites), a
+// glint of its sea-green at the hinge. Short: shut in 0.06 s, gone by life.
+FX_KINDS.ffFangs = function (q, e, u, dt) {
+  const shut = easeOut(clamp(dt / 0.06, 0, 1)), fade = clamp((dt - 0.07) / Math.max(0.05, e.life - 0.07), 0, 1), d = e.dir || 1, R = 10 * (e.k || 1);
+  const gap = lerp(8, 1, shut) * (e.k || 1), cols = ['#ffffff', '#e8f4f0', '#a8e8d4', '#3f8f78'];
+  for (const sd of [-1, 1]) for (let i = 0; i <= 14; i++) {
+    const s = i / 14, x = Math.round(e.x - d * R * (1 - s)), y = Math.round(e.y + sd * (gap * (1 - 0.55 * s * s) + 2.5 * (1 - s)));
+    if (hash2(i, sd + 2, e.seed) < fade * 1.2 - 0.1) continue;
+    fxPx(q, x, y, cols[s > 0.75 ? 0 : s > 0.4 ? 1 : s > 0.15 ? 2 : 3]);
+    if (i === 11 || i === 7) fxPx(q, x, y - sd, cols[0]);          // the fangs
   }
 };
 
@@ -433,6 +734,13 @@ Object.assign(SOUNDS, {
     S.burst(t, { dur: 0.03, f: 1800, q: 1.2, gain: 0.1 });
     S.scrape(t, { dur: 0.12, f0: 1800, f1: 800, q: 2, gain: 0.08, flutter: 60, peak: 0.1 });
     S.swish(t + 0.05, { dur: 0.3, f0: 500, fp: 1400, f1: 800, q: 0.9, gain: 0.09, peak: 0.45, pan: 0.4 });
+  },
+  // (Pack Relay) one of the pack calling as it sets off: a short sharp yip, k 1 a little higher
+  ffYip(S, t, k = 0) {
+    const f = 760 + 120 * k;
+    S.tone(t, 0.09, { type: 'triangle', f0: f, f1: f * 1.45, gain: 0.08, attack: 0.006, air: 0.3 });
+    S.tone(t + 0.07, 0.07, { type: 'triangle', f0: f * 1.45, f1: f * 1.1, gain: 0.05, air: 0.3 });
+    S.burst(t, { dur: 0.03, f: 1800, q: 2, gain: 0.06 });
   },
   // a body knocked down
   ffThud(S, t) {

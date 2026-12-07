@@ -327,7 +327,7 @@ ART.shellbeast = {
   // standing by: it breathes (the plates lift and the joints glow a little), its head sways low, now and
   // then it swings its head round to look along the court, and its tail drags and curls
   idle(p, t, id) {
-    const q = Math.floor(t * 12) / 12 + id * 1.3, cyc = P => (q + 9) % P;
+    const q = Math.floor(t * 30) / 30 + id * 1.3, cyc = P => (q + 9) % P;
     p.q = q; p.breath = 0.5 + 0.5 * Math.sin(q * 1.9); p.hyaw += Math.sin(q * 0.6) * 7; p.jaw += 0.12 * Math.sin(q * 1.9 + 1);
     const look = bump(cyc(9.7), 3, 1.6); p.hyaw += look * 26; p.head += look * 8;
     p.tsw += Math.sin(q * 0.8) * 8; p.tail += 0.08 + 0.08 * Math.sin(q * 1.3);

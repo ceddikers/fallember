@@ -388,7 +388,7 @@ ART.stag = {
   // forehoof, and snorts (the breath comes out as a puff of mist: idleFx). Mist curls round its legs (idleFx).
   // Aimed at by the player, it lowers its antlers at you.
   idle(p, t, id, c) {
-    const q = Math.floor(t * 12) / 12 + id * 2.3, cyc = P => q % P;
+    const q = Math.floor(t * 30) / 30 + id * 2.3, cyc = P => q % P;
     p.breath = Math.sin(q * 2.2);
     p.head += Math.sin(q * 0.9) * 3; p.neck += Math.sin(q * 0.7 + 1) * 2;
     // an ear flicks (a quick twitch back and forward again), at uneven moments
@@ -412,7 +412,7 @@ ART.stag = {
   },
   // what it does standing by that is drawn apart from it: the mist round its legs, and the snort's breath
   idleFx(v, t) {
-    const q = Math.floor(t * 12) / 12 + v.u.id * 2.3, slot = Math.floor(t / 1.7 + v.u.id * 0.4);
+    const q = Math.floor(t * 30) / 30 + v.u.id * 2.3, slot = Math.floor(t / 1.7 + v.u.id * 0.4);
     if (slot !== v.sgMistSlot) {
       if (v.sgMistSlot !== undefined) {
         const s = hash2(slot, v.u.id, 63);
@@ -470,7 +470,7 @@ FX_KINDS.sgMist = function (q, e, u, dt, t) {
   const S = FX_KINDS.sgMist.scratch || (FX_KINDS.sgMist.scratch = { cv: document.createElement('canvas'), w: 0, h: 0 });
   if (S.w < W || S.h < H) { S.w = Math.max(S.w, W); S.h = Math.max(S.h, H); S.cv.width = S.w; S.cv.height = S.h; S.cx = S.cv.getContext('2d'); }
   const PAL = e.pal || SG_MIST_RGBA, img = S.cx.createImageData(W, H), px = new Uint32Array(img.data.buffer);
-  const dens = (e.dens || 1) * (1 - 0.35 * fade), tq = Math.floor(t * 12) / 12, wx = (e.drift || 0) * 0.3 + 3, sd = e.seed * 3 + 1;
+  const dens = (e.dens || 1) * (1 - 0.35 * fade), tq = Math.floor(t * 30) / 30, wx = (e.drift || 0) * 0.3 + 3, sd = e.seed * 3 + 1;
   for (let y = 0; y < H; y++) {
     const ay = y0 + y;
     for (let x = 0; x < W; x++) {

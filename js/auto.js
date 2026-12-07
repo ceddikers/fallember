@@ -89,7 +89,11 @@ function autoDamage(F, u, m, t) {
   // a frozen target shatters on a physical blow
   if (fxHas(t, 'frozen') && phys > 0) phys *= FX.frozen.shatter || 1.5;
   void X;
-  return { dmg: phys + mag, rend, blows: n };
+  // (plan 21, Sable) a target that swallows spells takes only a share of them, and throws them back next turn (about
+  // what the spell would have done, guarded like any blow): a spell at her costs more than it deals
+  const sw = KITS[t.kind] && KITS[t.kind].swallow, back = sw ? mag * (1 - sw) * 0.4 : 0;
+  if (sw) mag *= sw;
+  return { dmg: phys + mag, rend, blows: n, back };
 }
 
 // How much a move is worth on this target, in health points
@@ -145,7 +149,8 @@ function autoValue(F, u, id, cmd, t, ctx) {
     };
     const foes = m.all || m.hops ? L : [t];
     for (const e of foes) {
-      let { dmg, rend } = autoDamage(F, u, m, e);
+      let { dmg, rend, back } = autoDamage(F, u, m, e);
+      if (back) v -= back;          // (plan 21, Sable's orbs)
       dmg *= hopShare(e);
       if (!dmg && m.hops) continue;
       // (plan 16, Frozen Bearer) an enemy that can't fall below minHp (its dark blade) takes only what is above it

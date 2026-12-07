@@ -953,12 +953,15 @@ const STATUS_ART = {
   // (plan 16, Frozen Bearer) ice on a blade (Frost), and a dark sword with a cold ember in it
   frost:   { pal: { a: '#ffffff', b: '#a8dcff', c: '#3a78b8', d: '#8a8498' }, rows: ['a.....b', '.a...b.', '..dab..', '..adb..', '.b.ad..', 'b...dd.', '.....dd'] },
   darkBlade:{ pal: { a: '#8a8aa0', b: '#2a2a3a', c: '#0a0a12', e: '#8fd8ff' }, rows: ['.....ab', '....abc', '...aec.', '..abc..', 'aabc...', '.ac....', 'a.a....'] },
+  nailed:  { pal: { a: '#f0f0f8', b: '#8a8a96', c: '#b04a22', d: '#4a3020' }, rows: ['a......', '.ab....', '..bb...', '...bb..', '....bd.', '....dcd', '.....dd'] },
   hotShell:{ pal: { a: '#fff0b0', b: '#ff8a2e', c: '#a8301a', d: '#3a2a20' }, rows: ['..a.b..', '.abab..', '..dddd.', '.dbcbdd', 'ddcbcdd', 'dddddd.', '.d...d.'] },
   // (v0.44.0) studied by the archer: an eye with her green in it
   studied: { pal: { a: '#ffffff', b: '#d8f8c0', c: '#4a8a2a', e: '#1a3a10' }, rows: ['.......', '..aab..', '.abeec.', 'abeaebc', '.beecc.', '..bcc..', '.......'] },
   secondWind: { pal: { a: '#fff6c8', b: '#ffd27a', c: '#a8784a', d: '#e8d8c0' }, rows: ['.abbba.', 'b.....b', '.abbba.', '...d...', '..ddd..', '.ddddd.', '..ccc..'] },          // (v0.61.0) a halo over a head
   revive:  { pal: { a: '#ffe0e8', b: '#ff6a8a', c: '#a82a4a' }, rows: ['.ab.ab.', 'abbabbc', 'abbbbbc', 'abbbbbc', '.bbbbc.', '..bbc..', '...c...'] },
   // (plan 18, stranger) a flame with a hand closed over it (Smother); a lamp hanging over a shield (his lamps' ward)
+  // (plan 21, Sable) Gloom: a black sun with a white rim, a white flame cut off its top
+  gloom:   { pal: { a: '#ffffff', b: '#8a8a9a', c: '#14121a', d: '#05040a' }, rows: ['..a.a..', '.aabaa.', 'abcdcba', 'acdddca', 'abcdcba', '.abcba.', '..aaa..'] },
   smother: { pal: { a: '#ffd860', b: '#c86a2a', c: '#5a2a1a', d: '#8a8498', e: '#d8d0c0' }, rows: ['.......', '..a....', '.aab...', 'ebbbce.', 'dddddd.', 'eddddd.', '.ddd...'] },
   lampWard:{ pal: { a: '#ffffff', b: '#ffe08c', c: '#c8902a', d: '#5a5a66' }, rows: ['...d...', '..aab..', '..bbc..', '..bbc..', '...c...', 'd.....d', '.ddddd.'] },
 };
@@ -982,6 +985,7 @@ function unitStatuses(F, u) {
     if (fightStanceEva(u) > 0) add('inMist');
     if (K.aloft && !u.broken && !(u.grounded > 0)) add('aloft');          // (plan 16, Thing on the Roof: not while it is down on the floor)
     if (K.hotShell && !u.shellCool) add('hotShell');
+    if (u.nails) add('nailed', u.nails);          // (v0.63.0, the Road Ogre) nails hammered into his club this fight
     if (u.dark) add('darkBlade');          // (plan 16, Frozen Bearer)
     if (u.lampWard && u.lampWard < 1) add('lampWard');          // (plan 18, stranger) warded by his lamps
     if (u.exposed > 0) add('exposed', u.exposed);
@@ -1004,7 +1008,7 @@ function unitStatuses(F, u) {
 }
 // How many are left, in words: "3 turns left"
 const leftOf = S => { const u = S.unit === 'action' ? 'turn' : S.unit; return [S.n && u ? `${S.n} ${u}${S.n > 1 ? 's' : ''} left` : '', S.per ? `${S.per} a turn` : ''].filter(Boolean).join(' · '); };
-const FX_ORDER = ['doom', 'poison', 'burn', 'sleep', 'frozen', 'stun', 'confused', 'blind', 'silence', 'smother', 'weak', 'frost', 'vuln', 'regen', 'protect', 'shell', 'revive'];
+const FX_ORDER = ['doom', 'poison', 'burn', 'sleep', 'frozen', 'stun', 'confused', 'blind', 'silence', 'smother', 'gloom', 'weak', 'frost', 'vuln', 'regen', 'protect', 'shell', 'revive'];
 // A row of status icons from (x, y), each with its turns; each one notes itself for hovering. Returns where it ended.
 // (v0.31.0) maxW: the room it has. What doesn't fit becomes "+N", whose hover note names the rest (Analyze shows all).
 // A row that would run off the right of the screen starts further left.
@@ -1208,7 +1212,7 @@ const Menu = {
         .concat([{ id: 'back', label: 'Back' }]);
     }
     // (v0.48.0) the pouch: every kind of bottle, how many are left, then Back
-    if (this.mode === 'items') { const P = fightPouch(App.F) || {}; return POUCH_ORDER.map(id => ({ id: 'item', item: id, label: POUCH[id].name, note: 'x' + (P[id] || 0), n: P[id] || 0 })).concat([{ id: 'back', label: 'Back' }]); }
+    if (this.mode === 'items') { const P = fightPouch(App.F) || {}; return POUCH_ORDER.filter(id => !POUCH[id].rare || P[id] > 0).map(id => ({ id: 'item', item: id, label: POUCH[id].name, note: 'x' + (P[id] || 0), n: P[id] || 0 })).concat([{ id: 'back', label: 'Back' }]); }
     const K0 = KITS[this.hero().kind];
     if (this.mode === 'skills') return this.skills().map(id => ({ id, label: MOVES[id].name, move: MOVES[id] }))
       .concat(K0.lore ? [{ id: 'lore', label: 'Lore', note: K0.lore.length + ' / ' + Object.keys(LORE).length, lore: true }] : [])          // (v0.61.0: her Lore, under Skills)

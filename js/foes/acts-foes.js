@@ -36,6 +36,9 @@
     { name: 'Millstone Man and Duskwing', kinds: ['miller', 'duskwing'] },
     { name: 'The Mill', kinds: ['sackhead', 'miller'] });
   for (const t of ['early', 'late']) ENCOUNTERS[t] = ok(ENCOUNTERS[t]);
+  // (v0.63.0) the Road Ogre takes the Sparring Golem's place as act 1's elite (the user picked look A, the Nailed Club)
+  if (has('ogre')) { ENCOUNTERS.elite = [{ name: 'Elite: the Road Ogre', kinds: ['ogre'] }, { name: 'Elite: Road Ogre and Duskwing', kinds: ['ogre', 'duskwing'] }]; if (typeof ELITE_KIND !== 'undefined') ELITE_KIND.ogre = true;
+    if (typeof STORY_STOPS !== 'undefined') for (const st of STORY_STOPS) if (st[2] === 'elite' && st[3].kinds[0] === 'golem') st[3] = { name: 'Elite: the Road Ogre', kinds: ['ogre'], scale: { hp: 0.85, str: 0.85 } }; }          // (the story map is a first run: a softer ogre)
 
   const A2 = ACTS[2].enc, A3 = ACTS[3].enc;
   A2.early = ok([
@@ -77,7 +80,7 @@
     moth: DROPS_OF.duskwing, crawler: DROPS_OF.shellbeast, jackal: DROPS_OF.tusker, beetle: DROPS_OF.golem,
     kite: DROPS_OF.duskwing, ram: DROPS_OF.tusker, whelp: DROPS_OF.shellbeast, roof: DROPS_OF.duskwing,
     bwtall: DROPS_OF.golem, bwquick: DROPS_OF.tusker, // (plan 16, Bell Wardens)
-    sackhead: DROPS_OF.golem, quarryox: DROPS_OF.golem, miller: DROPS_OF.golem, // (plan 19)
+    sackhead: DROPS_OF.golem, quarryox: DROPS_OF.golem, miller: DROPS_OF.golem, ogre: DROPS_OF.golem, // (plan 19)
   });
   for (const k in DROPS_OF) if (!DROPS_OF[k]) delete DROPS_OF[k];
 })();

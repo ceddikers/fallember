@@ -153,6 +153,7 @@ The hooks (`Music.pick`, js/music.js):
 | the Frozen Bearer | `boss-trio` | `boss-trio-2` the moment its blade is lit (`u.dark` cleared by `fightLight`, engine.js) |
 | the rival's duel | `boss-rival` | `boss-rival-2` from his half health |
 | the stranger (v0.57.5) | `boss-stranger`: **A Waltz by Lamplight**, F minor, 3/4, 168: his Lantern Man waltz as a weapon (harpsichord on two and three, the half-step slide in the viola, his tune on cello, the music box echoing; the motif held by choir and organ) | `boss-stranger-2` **Lanterns Out**, F-sharp minor, 180, from his second phase (72%): horns and trombones, choir shouting the motif |
+| Sable (plan 21, 2026-12-07) | `boss-sable`: **The Slow Hour**, E-flat minor, 4/4, 54: First Light bent into minor, two octaves down on solo cello and bassoon, under a clock (wood tick on each beat, a piano tick-tock a fifth apart, a temple bell every other bar); violins take it up with a horn answering and wordless choir. `boss-sable-2`: **The Other Side**, E minor, 132, from her world opening (The Other Side): horns and trombones on the tune, strings in sixteenths, taiko, the clock twice as fast; then the choir shouts it over organ |
 | any other boss (act 3's stand-in) | `boss` | `boss-2` when it turns |
 | a fight the Hunter drops into | `boss-duskwing` while she is in it | `boss-duskwing-2` from her half health (and after she falls) |
 | the master's lessons | `yard` | |

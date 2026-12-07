@@ -232,7 +232,9 @@ function rfAi(F, u) {
 
 // aloft: the share of a sword's (any blow not an arrow) physical damage and stagger that reaches it on the roof.
 // grounded: its own turns on the floor after it is brought down (the last one climbs back).
-KITS.roof = { name: 'Thing on the Roof', art: 'roof', hp: 3000, stats: { str: 34, mag: 26, def: 14, res: 16, spd: 26 }, stagger: 100,
+// (v0.64.2, area 1 balance at act 3's level 7: hp 3000 to 3800, str 34 to 60, mag 26 to 46, spd 26 to 32; a 40% timing
+// party won 20 of 20 with two thirds of its health left; now 12 of 20, like the other elites)
+KITS.roof = { name: 'Thing on the Roof', art: 'roof', hp: 3800, stats: { str: 60, mag: 46, def: 14, res: 16, spd: 32 }, stagger: 100,
   weak: ['storm'], resist: ['earth'], aloft: 0.35, aloftStag: true, grounded: 2,
   moves: ['rfRake', 'rfRain', 'rfSnatch', 'rfSweep', 'rfShriek', 'rfFall', 'rfThrash', 'rfFrenzy', 'rfVault', 'rfLob'], ai: rfAi };
 

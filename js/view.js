@@ -634,7 +634,10 @@ const View = {
     if (q < 0.03) {
       // the negative: every colour of the stage turned inside out, and the point struck a white star on it
       g.globalCompositeOperation = 'difference'; g.fillStyle = '#ffffff'; g.fillRect(-LPAD, -LPAD, AW + LPAD * 2, AH + LPAD * 2);
-      g.globalCompositeOperation = 'source-over'; g.fillStyle = '#ffffff';
+      // (v0.64.2) dimmed: the stages are dark, so their negative came out a white screen (the frame the user saw after
+      // the Full Peal's counter); held down to about the stage's own brightness, it reads as an inverted frame
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(5, 4, 12, 0.68)'; g.fillRect(-LPAD, -LPAD, AW + LPAD * 2, AH + LPAD * 2);
+      g.fillStyle = '#ffffff';
       const x = Math.round(I.x), y = Math.round(I.y);
       g.fillRect(x - 40, y, 81, 1); g.fillRect(x, y - 30, 1, 61); g.fillRect(x - 3, y - 3, 7, 7);
       for (let i = 1; i < 18; i++) { g.fillRect(x + i, y - i, 1, 1); g.fillRect(x - i, y + i, 1, 1); g.fillRect(x + i, y + i, 1, 1); g.fillRect(x - i, y - i, 1, 1); }

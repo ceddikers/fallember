@@ -1129,6 +1129,14 @@ const View = {
   poseOf(v, t) {
     const F = this.F, A = v.art, a = F.act && F.act.actor === v.u ? F.act : null;
     let p, dx = 0, dy = 0, dz = 0, smear = null;
+    // (plan 24) a pair move: the partner acts it out on a pose track of their own (m.pair.keys), where they stand
+    const pa = !a && F.act && F.act.partner === v.u && F.act.move.pair && !v.u.down ? F.act : null;
+    if (pa) {
+      if (!pa.pairK) pa.pairK = pa.move.pair.keys.map(k => ({ t: pa.t0 + k[0], pose: k[1], in: k[2], ease: k[3] }));
+      p = Object.assign({}, poseAt(pa.pairK, A.poses, A.rest, pa.t0 + Math.floor((t - pa.t0) * 30 + 1e-6) / 30));
+      v.stanceNow = Object.assign({}, p); v.stance = null;
+      return { p, dx: 0, dy: 0, dz: 0, smear: null };
+    }
     if (v.run && t < v.run.t0 + v.run.dur) { const rp = this.runPose(v, t); if (rp) { v.brNow = 'run'; v.brDrawn = Object.assign({}, rp); return { p: rp, dx: 0, dy: 0, smear: null }; } }          // (v0.38.0) running on or off
     const bip = !a && typeof bossIntroPose === 'function' ? bossIntroPose(F, v, t) : null;          // (v0.35.0) a boss's roar on the way in
     if (bip) p = bip;

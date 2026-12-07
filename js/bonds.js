@@ -1,0 +1,174 @@
+'use strict';
+// BOND TALKS (v0.67.0): docs/plan/24-area-2.md step 2, plan 13 section 3d, plan 12 section 9.
+//
+// From area 2's first campfire (js/area2.js: bondsBegin), every pair has a bond. Fights won with both of them on the
+// field count for it (Bank.story.bonds[pair]). When a pair has fought together enough and both are at the fire, a
+// "Bond talk" row comes up at a rest or the camp between acts: a short talk of their own about their running thing.
+// Three per pair; the third ends with a pair move (js/pairmoves.js). One bond talk a fire. Never in area 1.
+//
+// A line may carry ask: [{ label, lines }]: a small choice, the lines after it are the chosen one's. A line may carry
+// fx: a sound and a flash as it starts (her little lightning).
+//
+// Written first: the hero and the mage. "She asks. He dodges. She keeps a page on him and reads from it."
+
+const BOND_NEED = [2, 6, 12];          // fights won together before each talk
+
+const BOND_TALKS = {
+  'hero+mage': [
+    // 1: the page
+    [
+      { who: 'mage', mood: 'happy', text: 'Okay, so I started a page on you.' },
+      { who: 'hero', mood: 'neutral', text: 'A page.' },
+      { who: 'mage', mood: 'neutral', text: 'In the book. Everyone gets one. Yours is the shortest.' },
+      { who: 'hero', mood: 'half', text: 'Good.' },
+      { who: 'mage', mood: 'pout', text: 'It\'s not good. It says "white hair" and "soup".' },
+      { who: 'hero', mood: 'deadpan', text: 'Both true.' },
+      { who: 'mage', mood: 'determined', text: 'Tell me one thing. Where\'d you learn the sword?' },
+      { who: 'hero', mood: 'neutral', text: 'The yard. Down the hill.' },
+      { who: 'mage', mood: 'surprised', text: 'That\'s a place. I asked for a story.' },
+      { who: 'hero', mood: 'half', text: 'It\'s a short story.' },
+      { who: 'mage', mood: 'giggle', text: 'Okay. Writing "short story". Underlined.' },
+    ],
+    // 2: the counting (a choice)
+    [
+      { who: 'mage', mood: 'neutral', text: 'Okay, so, real question. You count things.' },
+      { who: 'hero', mood: 'neutral', text: 'Do I.' },
+      { who: 'mage', mood: 'determined', text: 'Steps. Swings. Bowls of soup. I\'ve watched you do it.' },
+      { who: 'mage', mood: 'neutral', text: 'Why?',
+        ask: [
+          { label: 'Tell her', lines: [
+            { who: 'hero', mood: 'half', text: '...It keeps my head quiet.', cps: 18 },
+            { who: 'mage', mood: 'surprised', text: 'Oh.' },
+            { who: 'mage', mood: 'neutral', text: 'That\'s a really good answer, actually.' },
+            { who: 'hero', mood: 'deadpan', text: 'Don\'t write it down.' },
+            { who: 'mage', mood: 'giggle', text: 'Already did. Sorry.' },
+          ] },
+          { label: 'Dodge it', lines: [
+            { who: 'hero', mood: 'deadpan', text: 'Nine.' },
+            { who: 'mage', mood: 'pout', text: 'Nine what?' },
+            { who: 'hero', mood: 'half', text: 'Questions. Tonight.' },
+            { who: 'mage', mood: 'flustered', text: 'That\'s... okay, that\'s fair. I\'m writing that down too.' },
+          ] },
+        ] },
+    ],
+    // 3: the move
+    [
+      { who: 'mage', mood: 'determined', text: 'Okay, so, hold your sword up. Higher.' },
+      { who: 'hero', mood: 'neutral', text: 'Why.' },
+      { who: 'mage', mood: 'happy', text: 'I want to try something. Don\'t move.' },
+      { who: 'hero', mood: 'worried', text: '...Is it lightning?' },
+      { who: 'mage', mood: 'giggle', text: 'It\'s a little lightning.' },
+      { who: 'hero', mood: 'surprised', text: '...', fx: 'zap', cps: 4 },
+      { who: 'mage', mood: 'surprised', text: 'It caught! Your fire took my storm!' },
+      { who: 'hero', mood: 'smirk', text: 'Again.' },
+      { who: 'mage', mood: 'happy', text: 'Okay. That\'s a new page. That\'s a whole new page.' },
+    ],
+  ],
+};
+
+// ---------------------------------------------------------------- the bond itself
+const bondSeen = pair => (Bank.story.bonds && Bank.story.bonds.lv && Bank.story.bonds.lv[pair]) || 0;
+const bondNames = pair => pair.split('+').map(k => k === 'hero' ? 'Hero' : KITS[k].name).join(' and ');
+// the talk due at this fire, if any: { pair, n }
+function bondDue(s) {
+  const B = Bank.story.bonds;
+  if (!B || !s || (s.act || 1) <= 3) return null;
+  if (s.bondAt === (s.actCamp ? 'camp' + s.act : s.at)) return null;          // (one a fire)
+  const here = k => k === 'hero' || (s.party || []).some(p => p.kind === k);
+  for (const pair of Object.keys(BOND_TALKS)) {
+    const n = bondSeen(pair), [a, b] = pair.split('+');
+    if (n < BOND_TALKS[pair].length && here(a) && here(b) && (B[pair] || 0) >= BOND_NEED[n]) return { pair, n };
+  }
+  return null;
+}
+// a talk heard: the bond goes up; the third teaches their pair move
+function bondDone(pair) {
+  const B = Bank.story.bonds; if (!B) return null;
+  B.lv = Object.assign({}, B.lv || {}); B.lv[pair] = (B.lv[pair] || 0) + 1;
+  let learned = null;
+  if (B.lv[pair] >= BOND_TALKS[pair].length && typeof PAIR_MOVES !== 'undefined' && PAIR_MOVES[pair]) {
+    B.moves = (B.moves || []).filter(k => k !== pair).concat(pair); learned = PAIR_MOVES[pair];
+  }
+  Bank.save();
+  return learned;
+}
+
+// ---------------------------------------------------------------- at the fire: the row
+if (typeof RunUI !== 'undefined') {
+  const rRows = RunUI.rows;
+  RunUI.rows = function () {
+    const R = rRows.call(this), s = Run.s;
+    if (this.mode !== 'rest' || !s) return R;
+    const due = bondDue(s);
+    if (!due) return R;
+    const row = { label: 'Bond talk', sub: bondNames(due.pair) + (due.n === BOND_TALKS[due.pair].length - 1 ? ': the last one' : ''), act: () => bondTalk(s, due) };
+    const at = R.findIndex(r => r.label === 'Talk' || r.label === 'Go home');
+    return at < 0 ? R.concat(row) : R.slice(0, at).concat(row, R.slice(at));
+  };
+}
+function bondTalk(s, due) {
+  s.bondAt = s.actCamp ? 'camp' + s.act : s.at;
+  CampTalk.say(BOND_TALKS[due.pair][due.n].map(L => Object.assign({}, L)));
+  CampTalk.bond = due.pair; CampTalk.askSel = 0;
+}
+
+// ---------------------------------------------------------------- CampTalk: choices, flashes, and the end of a bond talk
+if (typeof CampTalk !== 'undefined') {
+  const cKey = CampTalk.key, cEnd = CampTalk.end, cDraw = CampTalk.drawTalk;
+  const asking = C => { const L = C.on && C.kind === 'talk' && C.lines[C.i]; return L && L.ask && Math.floor((App.wall - C.lt0) * C.CPS) >= L.text.length ? L : null; };
+  CampTalk.askRects = function (L) {
+    const w = 150, h = 18, x = AW - 24 - w, y0 = AH - 92 - 8 - L.ask.length * (h + 4);
+    return L.ask.map((o, i) => [x, y0 + i * (h + 4), w, h]);
+  };
+  CampTalk.pickAsk = function (L, i) {
+    const o = L.ask[i]; delete L.ask;
+    this.lines.splice(this.i + 1, 0, ...o.lines.map(q => Object.assign({}, q)));
+    this.chose = o.label;
+    this.i++; this.lt0 = App.wall; Sfx.play('ui');
+  };
+  CampTalk.key = function (code) {
+    const L = asking(this);
+    if (L) {
+      if (code === 'ArrowUp' || code === 'KeyW') { this.askSel = (this.askSel + L.ask.length - 1) % L.ask.length; Sfx.play('uiMove'); return true; }
+      if (code === 'ArrowDown' || code === 'KeyS') { this.askSel = (this.askSel + 1) % L.ask.length; Sfx.play('uiMove'); return true; }
+      if (ACT_KEYS.has(code)) { this.pickAsk(L, clamp(this.askSel || 0, 0, L.ask.length - 1)); return true; }
+      if (code === 'Escape' || DODGE_KEYS.has(code)) { this.pickAsk(L, clamp(this.askSel || 0, 0, L.ask.length - 1)); }          // (skipping picks what is lit)
+    }
+    return cKey.call(this, code);
+  };
+  CampTalk.hover = function (x, y) {
+    const L = asking(this); if (!L) return;
+    const i = this.askRects(L).findIndex(([rx, ry, rw, rh]) => x >= rx && x < rx + rw && y >= ry && y < ry + rh);
+    if (i >= 0 && i !== this.askSel) { this.askSel = i; Sfx.play('uiMove'); }
+  };
+  CampTalk.click = function (x, y, button) {
+    const L = asking(this); if (!L || button === 2) return false;
+    const i = this.askRects(L).findIndex(([rx, ry, rw, rh]) => x >= rx && x < rx + rw && y >= ry && y < ry + rh);
+    if (i >= 0) { this.pickAsk(L, i); return true; }
+    return true;          // (a click elsewhere waits for a choice)
+  };
+  CampTalk.end = function () {
+    const pair = this.bond;
+    this.bond = null;
+    cEnd.call(this);
+    if (pair) {
+      const id = bondDone(pair);
+      RunUI.msg = { text: id ? bondNames(pair) + ' learned a pair move: ' + MOVES[id].name + '. Find it in the hero\'s Skills.' : bondNames(pair) + ': bond ' + bondSeen(pair) + ' of ' + BOND_TALKS[pair].length, t0: App.wall };
+      if (id) Sfx.play('lvBright');
+    }
+  };
+  CampTalk.drawTalk = function () {
+    const L = this.lines[this.i];
+    // a line's sound and flash, as it starts
+    if (L && L.fx && !L.fxT) { L.fxT = App.wall; Sfx.play(L.fx); }
+    if (L && L.fxT && App.wall - L.fxT < 0.25) { const g = UI.g; g.save(); g.globalAlpha = 0.5 * (1 - (App.wall - L.fxT) / 0.25); uiBox(0, 0, AW, AH, '#d8ccff'); g.restore(); }
+    cDraw.call(this);
+    const A = asking(this);
+    if (A) this.askRects(A).forEach(([x, y, w, h], i) => {
+      const on = i === (this.askSel || 0);
+      uiSlab(x, y, w, h, { lean: 6 });
+      if (on) { uiBox(x + 4, y + h - 2, w - 8, 1, HY.hot[2]); uiBox(x + 2, y + 4, 2, h - 8, HY.hot[1]); }
+      uiText(A.ask[i].label, x + 12, y + 12, { color: on ? '#fff2cc' : HY.body, edge: 'line' });
+    });
+  };
+}

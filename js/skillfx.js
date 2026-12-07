@@ -546,7 +546,7 @@ const HeroFx = {
       // SWING before the landing)
       Fx.kind('flamePath', { pts: path.pts, dir: path.dir, k: path.k, t1: 0.05, t2: k1 ? Math.max(0.06, k1[0]) : 0.08, h: (12 + wt * 1.0) * (1 + 0.05 * a.actor.heat), t0: b.L - 0.05, life: 0.5 + wt * 0.03, seed: 31 + i * 7 });   // (taller with his Heat, v0.16.1)
     });
-    if (m.ult) {
+    if (m.ult || m.pair) {          // (plan 24: a pair move plays as a cutscene too)
       if (!this.ult || this.ult.a !== a) this.ult = { a, t0: a.t0, hits: 0, dmg: 0, said: [], mage: !!V.artOf(a.actor).caster, own };
       // (a caster's ultimate shares the cutscene, bars and keys; its effects are her own: MageFx)
       if (this.ult.mage || own) return;
@@ -697,7 +697,7 @@ const HeroFx = {
     if (typeof PartyFx !== 'undefined' && PartyFx.of(a.actor)) {
       // (theirs: js/partyfx.js; an ultimate's blows still count in the cutscene's tally)
       const U = this.ult;
-      if (a.move.ult && U && U.a === a) { U.dmg += e.dmg + (e.splash || []).reduce((n, s) => n + s.dmg, 0); if (e.blow.input !== 'auto') { if (hit) U.hits++; U.said.push({ t: T, g }); } }
+      if ((a.move.ult || a.move.pair) && U && U.a === a) { U.dmg += e.dmg + (e.splash || []).reduce((n, s) => n + s.dmg, 0); if (e.blow.input !== 'auto') { if (hit) U.hits++; U.said.push({ t: T, g }); } }
       PartyFx.land(V, e);
       return;
     }
@@ -735,7 +735,7 @@ const HeroFx = {
     }
     if (a.id === KITS[a.actor.kind].basic && g === 'clean' && d.wt >= 7) Fx.kind('flare', { x: c.x, y: c.y, r: 16, ang: -35, life: 0.18, t0: T });
     if (d.wheel) this.wheel(V, e, hit, dir);
-    if (!a.move.ult) return;
+    if (!a.move.ult && !a.move.pair) return;
 
     // ---- the ultimate: every cut lands; a press in time makes it hit harder and look it
     const U = this.ult;
@@ -932,16 +932,19 @@ const HeroFx = {
     for (let j = 0; j < h; j++) uiBox(dx + j * 0.6 - 20, y + j, AW + 40, 1, j < 2 || j >= h - 2 ? rim : j === 2 || j === h - 3 ? deep : band);
     uiBox(dx - 20, y + 5, AW + 40, 1, O ? O.deep : M ? '#3a1030' : '#3a1018');
     uiText(name, AW / 2 + dx, y + 19, { font: 'M', n: 2, color: O ? O.name : M ? '#fff0b8' : '#ffd27a', edge: 'line', align: 'center', track: 2 });
-    uiText('ULTIMATE', AW / 2 + dx - 2, y - 3, { color: O ? O.tag : M ? '#f582ac' : '#ff9a6a', edge: 'line', align: 'center', track: 2 });
+    uiText(U.a.move.pair ? 'PAIR MOVE' : 'ULTIMATE', AW / 2 + dx - 2, y - 3, { color: O ? O.tag : M ? '#f582ac' : '#ff9a6a', edge: 'line', align: 'center', track: 2 });
     // (2026-12-05) with the name, the user's cut-in of the one casting it (cutin.WHO, js/portraits.js). It
     // was a slide; the user: "just sliding in is a bit.. weird no? can it like flash across or do something
     // cooler?" Now it is cut open like the sword cuts: a white-hot line shoots across, the strip splits open
     // from it (one white frame, one ember frame), a glint runs across the eyes while it holds, then it snaps
     // shut to a line that shoots off the other side. Low on the stage, just above the bottom bar: the key
     // prompts come up by the hero's head.
-    const who = U.a.actor.kind, pic = 'cutin.' + who;
+    // (plan 24) a pair move: both cut-ins, the partner's opening a moment after, just above
+    const pics = [U.a.actor.kind].concat(U.a.partner ? [U.a.partner.kind] : []);
+    pics.forEach((who, pi) => {
+    const pic = 'cutin.' + who;
     if (!PicArt.has(pic)) return;
-    const S = PicArt.size(pic), c = t - U.t0 - 0.1, cy = AH - 42 - S.h - 6, mid = cy + Math.floor(S.h / 2);
+    const S = PicArt.size(pic), c = t - U.t0 - 0.1 - pi * 0.12, cy = AH - 42 - S.h - 6 - pi * (S.h + 8), mid = cy + Math.floor(S.h / 2);
     const SHOOT = 0.07, OPEN = 0.07, HOLD = Math.max(0.78, this.exitAt(U.a) - U.t0 - 0.14 - SHOOT - OPEN), SHUT = 0.06, END = SHOOT + OPEN + HOLD + SHUT;          // (v0.56.3: shuts with the banner, exitAt)
     if (c < 0 || c > END + 0.08) return;
     const hotC = O ? O.name : M ? '#ffd0e2' : '#fff2cc', hot2 = O ? O.tag : M ? '#f582ac' : HY.hot[1];
@@ -979,6 +982,7 @@ const HeroFx = {
     // its edges: the move's colour, a white-hot line along them while it opens
     const edge = q2 < OPEN * 1.3 ? hotC : rim;
     uiBox(0, top - 1, AW, 1, edge); uiBox(0, top + hh, AW, 1, edge);
+    });
   },
   // the prompts (v0.5.9, the user: pressing "QWER buttons in a certain order that appears on screen"; v0.15.3:
   // "buttons near him, i don't want the row"): the keys come up by the one pressing them (qteDraw), as the
@@ -996,7 +1000,8 @@ const HeroFx = {
     // (v0.56.4) a dashing ultimate's cut keys wait where he will strike from (they used to ride along with his dash, and
     // slid about 130 px while the first cut's square closed); the charge keys stay on him where he stands
     const dash = a.move.dashAt && !a.move.ranged, st = dash ? View.strikeAt(a) : null;
-    const atFor = dash ? B => (B.some(b => b.def.beat) ? null : View.toUI(st.x, a.actor.y - (v.art.tall || 40) - 16)) : null;
+    const pv = a.partner && View.of(a.partner);          // (plan 24) a pair move: her keys come up over her
+    const atFor = dash || pv ? B => (pv && B.some(b => b.def.pairRune != null) ? View.toUI(pv.x, pv.y + (pv.lift || 0) - (pv.art.tall || 40) - 16) : !dash || B.some(b => b.def.beat) ? null : View.toUI(st.x, a.actor.y - (v.art.tall || 40) - 16)) : null;
     if (v && v.p) qteDraw(t, a, P.filter(b => b.def.notch == null), { at: U.pin ? View.toUI(U.pin.x, U.pin.y) : View.toUI(v.x, v.y + (v.lift || 0) - (v.art.tall || 40) - 16), atFor });
     if (cur) {
       const cuts = P.filter(q => !q.def.beat), label = cur.input === 'auto' ? (cur.def.ult === 'fall' ? 'THE KNOT' : 'RELEASE')

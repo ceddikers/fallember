@@ -366,7 +366,7 @@ function makeFight(def, o = {}) {
     if (m && c.cmd !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return false;          // (plan 18, stranger) Smother: no fire moves
     if (!m || !tgt || tgt.down || (m.ally ? tgt.side !== u.side : tgt.side === u.side)) return false;
     const cost = F.costOf(m);
-    if (c.cmd === 'skill' && (!K.skills.includes(id) || u.focus < cost)) return false;
+    if (c.cmd === 'skill' && ((!K.skills.includes(id) && !(m.pair && typeof pairOk === 'function' && pairOk(F, u, m))) || u.focus < cost)) return false;          // (plan 24) a pair move (js/pairmoves.js)
     if (c.cmd === 'lore' && (!(K.lore || []).includes(id) || u.focus < cost)) return false;          // (v0.44.0) the archer's lore
     if (m.resCost && u.chime < m.resCost) return false;          // (v0.27.0) her heals spend Resonance
     if (m.resCost) u.chime -= m.resCost;
@@ -492,6 +492,7 @@ function fightStart(F, actor, moveId, target) {
     first: actor.side === 'hero' && !!(F.firstTry && F.firstTry(actor.kind, moveId)),
   };
   actor.primed = 0;
+  if (m.pair && typeof pairPartner === 'function') a.partner = pairPartner(F, actor, m);          // (plan 24) a pair move: the one who does it with them
   if (m.uses && actor.echoMax) {
     if (m.uses === 'all') { if (actor.echoes.length) a.echoes = actor.echoes.splice(0); }
     else { const i = actor.echoes.indexOf(m.uses); if (i >= 0) a.echo = actor.echoes.splice(i, 1)[0]; }
@@ -1076,7 +1077,7 @@ function fightResolve(F, a, b) {
       || (!(perfectSoFar && (a.target.st.eva || 0) < EVA_HIGH) && fightEvade(F, a.target, clean)));
     crit = !evaded && inTime && (sure || fightCrit(F, a.actor, clean));
     if (clean && !evaded) a.target.opened = true;
-    dmg = evaded ? 0 : fightDamage(a.actor, a.target, b.def, m, boost * (m.cost ? M.skillMul : 1) * timing * reap * (crit ? critMul(a.actor) : M.nonCritMul) * (a.target.broken ? M.breakMult : 1) * spread, F.K);
+    dmg = evaded ? 0 : fightDamage(b.def.partner && a.partner ? a.partner : a.actor, a.target, b.def, m, boost * (m.cost ? M.skillMul : 1) * timing * reap * (crit ? critMul(a.actor) : M.nonCritMul) * (a.target.broken ? M.breakMult : 1) * spread, F.K);
     if (typeof rivalGuard === 'function' && KITS[a.target.kind].parry) dmg = rivalGuard(F, a, b, dmg, inTime, phys);
     if (typeof sableSwallow === 'function' && KITS[a.target.kind].voidOrbs) dmg = sableSwallow(F, a, b, m, dmg, phys);          // (plan 21, Sable) his orbs swallow a spell, to throw it back          // (plan 18, rival) out-of-time cuts parried; his poses are openings
     // (his cuts in time leave Marks: `mark` of them on a clean press, one fewer on a good one)
@@ -1322,7 +1323,8 @@ function fightEndAction(F) {
   const u = a.actor;
   let k = 1;
   if (!a.hasted) { if (u.haste > 0) { k = TEMPO.haste; u.haste--; } else if (u.slow > 0) { k = TEMPO.slow; u.slow--; } }
-  if (!a.free) { u.next = F.now + (100 / u.spd) * fightDelay(F, a) * k; fxActed(F, u); }          // (plan 18, hunter: a.free, her coming back down with the one she carried costs no turn)          // (v0.31.0) Weak, Blind, Silence, Confused count its actions
+  if (!a.free) { u.next = F.now + (100 / u.spd) * fightDelay(F, a) * k; fxActed(F, u); }
+  if (a.partner && !a.partner.down) a.partner.next = Math.max(a.partner.next, F.now) + 100 / a.partner.spd;          // (plan 24) a pair move takes the partner's turn too          // (plan 18, hunter: a.free, her coming back down with the one she carried costs no turn)          // (v0.31.0) Weak, Blind, Silence, Confused count its actions
   if (typeof rivalAfter === 'function') rivalAfter(F, a);          // (plan 18, rival) a sloppy string brings his counter now; his own turn keeps its place
   // (plan 16, Bell Wardens) a kit with songUndo: any song of the party's (the healer's) undoes every harm it laid on the party
   if (u.side === 'hero' && a.move.song) for (const h of F.living('hero')) for (const id in h.fx) { const by = h.fx[id].by != null && F.units[h.fx[id].by]; if (by && FX[id] && FX[id].bad && KITS[by.kind].songUndo) { delete h.fx[id]; fightEmit(F, 'fxEnd', { unit: h, id, how: 'song', by: u }); } }

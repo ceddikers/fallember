@@ -212,7 +212,8 @@ BW2_FX.bw2Last = function (V, a, t, due) {
   if (due('br', a.t0 + 0.4)) V.lights.push({ x: av.x, y: av.y - 40, r: 60, col: BW2_LIGHT, a: 0.35, t0: a.t0 + 0.4, life: 1.0, grow: true });
   for (const b of a.blows) {
     const tv = bw2Tv(V, b.tgt), i = b.def.last, L = b.L;
-    if (due('cue' + i, L - 0.9)) Fx.kind('bwClose', { x: tv.x, y: b.tgt.y + 1, r0: 26, t0: L - 0.9, life: 0.9, seed: 100 + i });
+    const c0 = i ? L - 0.7 : L - 0.9;
+    if (due('cue' + i, c0)) { Fx.kind('bwClose', { x: tv.x, y: b.tgt.y + 1, r0: 26, t0: c0, life: L - c0, seed: 100 + i }); Fx.kind('bw2Pillar', { x: tv.x, y: b.tgt.y + 1, t0: c0, life: L - c0, seed: 160 + i }); Sfx.play('bwChime', c0 - t); }
     if (due('r' + i, L - 0.32)) { Fx.kind('bw2Flash', { x: av.x - 8, y: av.y - 40, r: 20, n: 10, t0: L - 0.32, life: 0.2, seed: i }); Fx.kind('bwWave', { x: av.x - 8, y: av.y - 38, dir: -1, r0: 6, r1: Math.abs(av.x - tv.x) + 6, ry: 0.9, half: 0.6, n: 3, t0: L - 0.32, life: 0.4, seed: 110 + i }); Sfx.play('bwChime', L - 0.32 - t); }
     if (due('h' + i, L)) bw2Land(V, L, tv.x, tv.y - 22, b.tgt.y + 1, 0.7);
   }

@@ -245,12 +245,14 @@ function fb2RipPlan(F, a) {
   const P = { x0: a.actor.x, y0: a.actor.y, lo, back: cy - 66, front: cy + 34, t0: t0 + 1.6, turn: t0 + 2.3, t1: 0 };
   // the front pass: from lo to home in speed v; each one cut as he passes them, at least 0.55 s apart
   const order = hs.slice().sort((p, q) => p.x - q.x);
-  let t = P.turn + 0.35, lastX = lo;
+  // (2026-12-07, the user: "he should just cut while he swims by and no delay": one even swim through them, each cut
+  // as he passes; still at least 0.45 s apart, one beat each)
+  let t = P.turn + 0.6, lastX = lo + 6, lastY = P.front;
   const cuts = [];
-  for (const q of order) { t += Math.max(0.55, (q.x - lastX) / 260); cuts.push({ q, t }); lastX = q.x; }
+  for (const q of order) { t += Math.max(0.45, Math.hypot(q.x - lastX, q.y - lastY) / 300); cuts.push({ q, t }); lastX = q.x; lastY = q.y; }
   for (const b of a.blows) if (b.def.fb2Each) { const c = cuts.find(c => c.q === b.tgt); b.L = c.t; }
   a.blows.sort((p, q) => p.L - q.L);
-  P.cuts = cuts; P.t1 = cuts.length ? cuts[cuts.length - 1].t + 0.6 : t + 0.6;
+  P.cuts = cuts; P.t1 = cuts.length ? cuts[cuts.length - 1].t + 0.45 : t + 0.45;
   a.fbRip = P;
 }
 // Dead Calm: two of them (or one twice); where and when he comes out of the water

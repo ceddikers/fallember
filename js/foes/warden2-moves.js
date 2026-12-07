@@ -35,7 +35,7 @@ Object.assign(MOVES, {
   bw2Pend: {
     name: 'Pendulum', who: 'bwtall', reach: 34, delay: 1.3, plan: bw2Row,
     lead: [[0.42, 'tWalk1', 0.42], [0.86, 'tWalk2', 0.44, 'lin'], [1.26, 'pdSet', 0.4, 'out'], [1.8, 'pdLet', 0.54, 'out']],
-    blows: [0, 1, 2, 3].map(i => bw2Beat(2.5 + i * 0.52, [[-0.18, i % 2 ? 'pdFwd' : 'pdBack', 0.16], [0, i % 2 ? 'pdBack2' : 'pdFwd2', 0.08, 'in']], { wt: 8, str: 0.62, sfx: 'bwToll', pend: i })),
+    blows: [0, 1, 2, 3].map(i => bw2Beat(2.5 + i * 0.8, [[-0.18, i % 2 ? 'pdFwd' : 'pdBack', 0.16], [0, i % 2 ? 'pdBack2' : 'pdFwd2', 0.08, 'in']], { wt: 8, str: 0.62, sfx: 'bwToll', pend: i })),
     tail: [[0.6, 'pdReel', 0.5, 'out'], [1.2, 'tBackA', 0.6], [1.7, 'idle', 0.5, 'out']], end: 1.72,
   },
   bw2Ring: {
@@ -54,7 +54,7 @@ Object.assign(MOVES, {
   bw2Wrong: {
     name: 'Wrong Note', who: 'bwquick', ranged: true, stay: true, delay: 1.0, plan: bw2Row,
     lead: [[0.34, 'hsHold', 0.34], [0.9, 'wnHum', 0.56, 'out'], [1.3, 'wnLift', 0.4, 'out']],
-    blows: [0, 1, 2, 3, 4].map(i => bw2Beat(1.9 + i * 0.46, [[-0.12, i % 2 ? 'srB2' : 'srB1', 0.1], [0, i % 2 ? 'sr2' : 'sr1', 0.08, 'out']], { wt: 2, str: 0.08, mag: 0.18, sfx: 'bwSour', wrong: i })),
+    blows: [0, 1, 2, 3, 4].map(i => bw2Beat(1.9 + i * 0.8, [[-0.12, i % 2 ? 'srB2' : 'srB1', 0.1], [0, i % 2 ? 'sr2' : 'sr1', 0.08, 'out']], { wt: 2, str: 0.08, mag: 0.18, sfx: 'bwSour', wrong: i })),
     tail: [[0.5, 'srF', 0.5], [1.0, 'qidle', 0.5, 'out']], end: 1.02,
   },
   bw2Shelt: {
@@ -69,7 +69,7 @@ Object.assign(MOVES, {
   bw2Last: {
     name: 'Last Peal', who: 'bwquick', ranged: true, stay: true, delay: 1.2, plan: bw2Row,
     lead: [[0.4, 'lpBreath', 0.4], [1.0, 'p5A', 0.6, 'out'], [1.4, 'p5B', 0.4]],
-    blows: [0, 1, 2, 3, 4].map(i => bw2Beat(2.1 + i * 0.48, [[-0.14, i % 2 ? 'p5B' : 'p5A', 0.1], [0, i % 2 ? 'lpRing2' : 'lpRing1', 0.06, 'in']], { wt: 8, str: 0.25, mag: 0.55, sfx: 'bwPeal', last: i })),
+    blows: [0, 1, 2, 3, 4].map(i => bw2Beat(2.1 + i * 0.8, [[-0.14, i % 2 ? 'p5B' : 'p5A', 0.1], [0, i % 2 ? 'lpRing2' : 'lpRing1', 0.06, 'in']], { wt: 8, str: 0.25, mag: 0.55, sfx: 'bwPeal', last: i })),
     tail: [[0.5, 'lpSpent', 0.5, 'out'], [1.4, 'lpSpent', 0.9], [1.9, 'qidle', 0.5, 'out']], end: 1.9,
   },
 });

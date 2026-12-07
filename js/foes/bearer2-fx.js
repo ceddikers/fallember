@@ -259,13 +259,24 @@ FB2_PLACE.fgLunge = function (V, a, t, v, p) {
 // Riptide: round behind them to the far end, then along the front back to his place, cutting each as he passes
 function fb2RipKeys(a) {
   const P = a.fbRip, K = [[P.t0, P.x0, P.y0, 0], [P.t0 + 0.4, P.x0 - 50, P.back, 10], [P.turn, P.lo, P.back, 14], [P.turn + 0.35, P.lo - 14, (P.back + P.front) / 2, 12], [P.turn + 0.6, P.lo + 6, P.front, 10]];
-  for (const c of P.cuts) K.push([c.t, c.q.x + 6, P.front, 10]);
+  // (through each of them as he cuts them, at their own depth: he weaves between the rows, a little ahead of each
+  // a moment before, so the cut lands where he is)
+  for (const c of P.cuts) K.push([c.t, c.q.x + 4, c.q.y + 2, 10]);
   K.push([P.t1, P.x0 - 40, P.front, 10], [P.t1 + 0.6, P.x0, P.y0, 0]);
   return K;
 }
+// the swim through them: one smooth curve through the points (Catmull-Rom), no slowing at any of them
+function fb2Through(K, i0, i1, t) {
+  let i = i0; while (i < i1 - 1 && t >= K[i + 1][0]) i++;
+  const g = j => K[Math.max(i0, Math.min(i1, j))], A = g(i - 1), B = g(i), C = g(i + 1), D = g(i + 2);
+  const u = clamp((t - B[0]) / Math.max(0.01, C[0] - B[0]), 0, 1), u2 = u * u, u3 = u2 * u;
+  const cr = (a0, a1, a2, a3) => 0.5 * (2 * a1 + (a2 - a0) * u + (2 * a0 - 5 * a1 + 4 * a2 - a3) * u2 + (3 * a1 - a0 - 3 * a2 + a3) * u3);
+  return { x: cr(A[1], B[1], C[1], D[1]), y: cr(A[2], B[2], C[2], D[2]), l: cr(A[3], B[3], C[3], D[3]), vx: C[1] - B[1] };
+}
 FB2_PLACE.fgRip = function (V, a, t, v, p) {
   const P = a.fbRip; if (!P) return;
-  const K = fb2RipKeys(a), at = fb2Path(K, t);
+  const K = fb2RipKeys(a), i0 = 4, i1 = K.length - 2;
+  const at = t >= K[i0][0] && t < K[i1][0] ? fb2Through(K, i0, i1, t) : fb2Path(K, t);
   if (t > P.t0 - 0.6 && t < P.t1 + 0.6) fb2Set(v, at);
   // the spin before it: one whole turn
   if (t > a.t0 + 0.4 && t < P.t0) p.yaw = (p.yaw || 0) + 360 * smooth((t - a.t0 - 0.4) / (P.t0 - a.t0 - 0.4));

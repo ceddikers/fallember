@@ -85,3 +85,61 @@ SONGS['boss-stranger-2'] = {
   ],
 };
 })();
+
+// THE VIGIL (plan 22, the Stranger rebuilt): his second part, from the moment the windows go dark and the hall's lanterns
+// rise (js/music.js, at mem.vgVigilAt.rise). Not a weapon any more: warm and grand, a hymn. E-flat major, 4/4, 76. "First
+// Light" (js/songs/title.js) is threaded through it: the choir sings its theme over the organ and the harp, then its
+// swell with the horns, while the trombones hold the ember motif (3 2 1, down to 5) slow underneath, his own shape kept
+// inside the party's song. Tubular bells on the downbeats: the Abbey's.
+(() => {
+const { seq, arp, pads, hit } = Mu;
+const CH = {
+  'Eb': ['Eb2', 'G3 Bb3 Eb4'], 'Bb/D': ['D2', 'F3 Bb3 D4'], 'Cm': ['C2', 'G3 C4 Eb4'], 'Ab': ['Ab1', 'Ab3 C4 Eb4'],
+  'Fm': ['F2', 'F3 Ab3 C4'], 'Bb': ['Bb1', 'F3 Bb3 D4'], 'Eb/G': ['G1', 'G3 Bb3 Eb4'], 'Gm': ['G1', 'G3 Bb3 D4'], 'Bbsus': ['Bb1', 'F3 Bb3 Eb4'],
+};
+const mids = hs => hs.map(n => CH[n][1]), lows = hs => hs.map(n => CH[n][0]);
+const THEME = ['Eb', 'Bb/D', 'Cm', 'Ab', 'Fm', 'Bb', 'Eb/G', 'Bb'];
+const THEME_V = 'G5.4 F5.2 Eb5.2 Bb4.8 | F5.4 Eb5.2 D5.2 Bb4.8 | Eb5.4 D5.2 C5.2 G5.6 F5.2 | Eb5.12> r.4 | '
+  + 'Ab5.4 G5.2 F5.2 C5.8 | D5.4 Eb5.2 F5.2 Bb5.8 | G5.6 F5.2 Eb5.4 C5.4 | D5.12> r.4';
+const SWELL = ['Ab', 'Bb', 'Gm', 'Cm', 'Fm', 'Bb', 'Eb', 'Eb'];
+const SWELL_V = 'C6.6 Bb5.2 Ab5.4 Eb5.4 | D6.6 C6.2 Bb5.4 F5.4 | Bb5.4 G5.4 D6.8< | Eb6.8 D6.4 C6.4 | '
+  + 'Ab5.4 C6.4 F6.8< | F6.6 Eb6.2 D6.4 Bb5.4 | Eb6.16> | r.16';
+// the ember motif, slow, under the swell (his line from the waltz, here in the party's key)
+const EMBER = 'G3.8 F3.4 Eb3.4 | Bb2.16 | Bb3.8 Ab3.4 G3.4 | C3.16 | C4.8 Bb3.4 Ab3.4 | Bb3.8 F3.8 | Eb3.16 | Eb3.16';
+const harp = (hs, dyn = 'mp') => arp(mids(hs), [0, 1, 2, 3, 4, 5, 4, 3], 'harp', 0, { every: 2, dyn });
+const bells = n => Array.from({ length: n }, (_, b) => hit('gmtubes', 0, b, 0, b % 4 ? 'p' : 'mf'));
+SONGS['boss-stranger-vigil'] = {
+  title: 'BOSS · THE STRANGER · THE VIGIL', name: 'The Vigil', info: 'E-flat major · 4/4 · 76 bpm · choir, organ, harp, strings, horns, trombones, tubular bells, timpani · First Light as a hymn',
+  bpm: 76, barLen: 16, loop: 1, hard: true, gain: 1.2,
+  mix: { gmchoir: 0.36, gmoohs: 0.28, organ: 0.2, harp: 0.3, vla: 0.22, vc: 0.28, cb: 0.3, vln: 0.28, horn: 0.34, tbn: 0.28, tuba: 0.24, gmtubes: 0.2, timp: 0.36, timproll: 0.32, cym: 0.2 },
+  sections: [
+    // the windows go dark: the organ's low E-flat, the choir breathing in, and the first of the lanterns
+    { name: 'THE WINDOWS GO DARK', bars: 2, build: () => [
+      ...seq('pp Eb2.32<', 'organ', 0, { attack: 1.2, release: 1.5 }),
+      ...seq('p Bb3+Eb4+G4.16< | Bb3+F4+Ab4.16', 'gmoohs', 0, { attack: 1, release: 1.2 }),
+      hit('timproll', 0, 0, 8, 'p'), hit('gmtubes', 0, 1, 0, 'mp'),
+      ...seq('p Bb5.8 G5.8 | Eb6.16', 'harp', 0, { release: 2 }),
+    ] },
+    // First Light, kept: the choir sings its theme over the organ and the harp
+    { name: 'FIRST LIGHT, KEPT', bars: 8, build: () => [
+      ...harp(THEME), ...bells(8),
+      ...pads(mids(THEME), 'organ', 0, { dyn: 'p', swell: 1, attack: 0.6, release: 1.2 }),
+      ...pads(lows(THEME), 'cb', 0, { dyn: 'p', swell: 0, attack: 0.4, release: 1.2 }),
+      ...pads(mids(THEME), 'vla', 0, { dyn: 'pp', swell: 1, attack: 0.8, release: 1.2 }),
+      ...seq('mf ' + THEME_V, 'gmchoir', 0, { attack: 0.25, release: 0.9, oct: -1 }),
+      ...seq('mp ' + THEME_V, 'vc', 0, { attack: 0.2, release: 0.8, vib: 10, oct: -2 }),
+    ] },
+    // the Vigil: its swell, grand, with the horns; the ember motif underneath on the trombones
+    { name: 'THE VIGIL', bars: 8, build: () => [
+      ...harp(SWELL, 'mf'), ...bells(8),
+      ...pads(mids(SWELL), 'organ', 0, { dyn: 'mf', swell: 1, attack: 0.4, release: 1.2 }),
+      ...pads(lows(SWELL), 'tuba', 0, { dyn: 'mp', swell: 0, attack: 0.2, release: 1, oct: 1 }),
+      ...seq('f ' + SWELL_V, 'gmchoir', 0, { attack: 0.2, release: 0.9, oct: -1 }),
+      ...seq('mf ' + SWELL_V, 'vln', 0, { attack: 0.1, release: 0.7, vib: 12 }),
+      ...seq('mf ' + SWELL_V, 'horn', 0, { attack: 0.12, release: 0.8, oct: -1 }),
+      ...seq('mp ' + EMBER, 'tbn', 0, { attack: 0.1, release: 0.6 }),
+      hit('cym', 0, 0, 0, 'mp'), hit('timproll', 0, 2, 0, 'mp'), hit('timproll', 0, 4, 8, 'mf'), hit('timp', 0, 6, 0, 'f'), hit('timp', 1, 6, 8, 'mf'),
+    ] },
+  ],
+};
+})();

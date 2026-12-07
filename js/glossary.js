@@ -30,6 +30,8 @@ const GLOSSARY = [
     full: 'Skips its next turn and can\'t block until then.' },
   { id: 'frozen', name: 'Frozen', icon: 'frozen', unit: 'turn', short: 'Skips turns. Takes extra damage.',
     full: 'Skips its turns and can\'t block. A physical hit breaks the ice and does extra damage. Spells don\'t break it.' },
+  { id: 'encased', name: 'Ice Coffin', icon: 'encased', short: 'Frozen in a coffin. Safe, but can\'t act.',
+    full: 'Frozen solid inside an ice coffin. Can\'t act or block, and takes no damage. Any spell or any fire on the coffin melts it at once. A weapon breaks it in four hits. Under the ice, the cold starts to hurt after two of the boss\'s turns.' },
   { tab: 'Harmful', cat: 'Hindered' },
   { id: 'blind', name: 'Blind', icon: 'blind', unit: 'action', short: 'Its physical hits miss more.',
     full: 'If a party member is blind, their physical attacks only hit on a clean press. If an enemy is blind, any block in time stops its physical attacks, even a good one. Spells still work.' },
@@ -48,6 +50,11 @@ const GLOSSARY = [
     full: "Clean presses and Brace give no Focus while it lasts. Items and allies can still give Focus. Sable's heaviest void attacks cause it, unless they're blocked or dodged in time. The healer's cleanse removes it." },
   { id: 'lampWard', name: 'Lamp Ward', icon: 'lampWard', short: 'Takes half damage while its lamps burn.',
     full: 'The lamps hanging high above it shield it: it takes half damage from everything while any lamp is lit. The lamps hang out of reach, so a sword does little to them. Arrows and spells bring them down.' },
+  // (plan 22, stranger) the Stranger rebuilt: his hymn's verses, and a kept ember
+  { id: 'hymn', name: 'Hymn', icon: 'hymn', unit: 'verse', short: 'At 3 verses he sings the Last Hymn.',
+    full: 'Each of his turns adds a verse to his hymn. At three verses, his next turn is the Last Hymn: one note at each of you, and anyone who does not block it falls asleep. Every song the healer sings takes one verse away.' },
+  { id: 'kept', name: 'Kept', icon: 'kept', unit: 'turn', short: 'Someone is inside. Break it to free them.',
+    full: 'When one of you falls, the Stranger keeps them in a lantern over where they stood. Break the lantern and they come back with some of their health. It hangs high, so swords do little to it. Arrows and spells do full damage. Raising cannot reach them. If it is left for three of his turns, it goes dark and they are out for the rest of the fight.' },
   { id: 'weak', name: 'Weakened', icon: 'weak', unit: 'action', short: 'Deals less damage.',
     full: 'Deals less damage with every attack.' },
   { id: 'vuln', name: 'Vulnerable', icon: 'vuln', unit: 'turn', short: 'Takes more damage.',
@@ -95,6 +102,14 @@ const GLOSSARY = [
     full: 'It is too high to reach. Physical hits that aren\'t arrows do only part of their damage (half or less). Arrows and magic do full damage. Break it and it falls into reach. Some are also hard to break with swords, and some stay on the ground for a while before they climb back up.' },
   { id: 'shock', name: 'Shock', icon: 'stun', short: 'Only a clean block stops its Stun.',
     full: 'Some charges hit with so much force that a good block isn\'t enough. You still take less damage, but you are Stunned anyway. Only a clean block stops the Stun. The Thunder Ram\'s Thunder Charge does this.' },
+  // (plan 23, Bell Wardens)
+  { id: 'inTune', name: 'In tune', icon: 'inTune', short: 'Its next attack is 25% stronger and lays a harm. Hit it to stop that.',
+    full: 'When one Warden rings, the other is in tune. If it attacks while in tune, the attack is 25% stronger and leaves one of you with a harm. Any hit that lands on it knocks it out of tune. Her songs undo their harms.' },
+  { id: 'sheltered', name: 'Sheltered', icon: 'sheltered', short: 'The next hit on her strikes the bell and hurts the attacker.',
+    full: 'The Tall Warden holds his bell over her. The next blow on her hits the bell instead: she takes nothing, and its ring hurts whoever struck. Then the shelter is gone.' },
+  // (plan 23, White Stag)
+  { id: 'frostCrown', name: 'Frost crown', icon: 'frostCrown', short: 'Each tine: it hits 8% harder. At 5 it calls the herd.',
+    full: 'It grows a tine of ice on its antlers every turn. Each one makes its blows 8% stronger. At five, the crown shatters and the herd charges through your whole party. A finisher or a fire attack breaks a tine off.' },
   // (v0.63.0, Road Ogre)
   { id: 'nailed', name: 'Nailed club', icon: 'nailed', short: 'Each nail in his club: he hits 20% harder.',
     full: 'He hammered a nail into his club. Each nail makes his blows 20% stronger for the rest of the fight. He can do it twice.' },

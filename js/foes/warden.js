@@ -661,11 +661,11 @@ function bwActFx(V, a, t, due, dir) {
       if (b.def.ring && due('pc' + i, L - 0.3)) { shim(c, L - 0.3, 10); ring(c, L - 0.3, 0.7, Math.abs(c.x - tv.x) + 14, false, 2, 0.6); light(c, L - 0.3, 60, 0.42, 0.35); Sfx.play('bwChime', L - 0.3 - t); }
       if (b.def.peal && due('peal', L)) {
         shim(c, L, 11); light(c, L, 140, 0.6, 0.6);
-        ring(c, L, 0.9, 260, false, 3, 0.95); ring(c, L + 0.12, 0.9, 240, false, 2, 0.95);
+        ring(c, L, 0.6, 110, false, 3, 0.8);
         Fx.ring({ x: c.x, y: at.y + 1, r0: 8, r1: 90, ry: 0.28, t0: L, life: 0.6, tones: ['#ffffff', BW_TONE[2], BW_TONE[3]] });
         thud(c.x, L, 10, 7); Sfx.play('bwPeal', L - t); Sfx.play('thud', L - t);
       }
-      if (b.def.peal && due('pealV' + i, L + 0.05)) Fx.kind('bwClose', { x: tv.x, y: tv.y - 20, r0: 20, t0: L + 0.05, life: 0.45, seed: 41 + i });
+      if (b.def.peal && !b.def.bw2Each && due('pealV' + i, L + 0.05)) Fx.kind('bwClose', { x: tv.x, y: tv.y - 20, r0: 20, t0: L + 0.05, life: 0.45, seed: 41 + i });
     }
   });
   // the walk's footfalls are the view's (stride); the bell's swish on the big swings

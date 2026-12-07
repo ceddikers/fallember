@@ -224,6 +224,10 @@ function autoValue(F, u, id, cmd, t, ctx) {
     const by = h.fx[s].by != null && F.units[h.fx[s].by];
     if (by && FX[s] && FX[s].bad && KITS[by.kind].songUndo) v += FX_BUSY.includes(s) ? 240 : 110;
   }
+  if (typeof vgAuto === 'function') v += vgAuto(F, u, id, m, t);
+  if (typeof bw2Auto === 'function') v += bw2Auto(F, u, id, m, t);          // (plan 23, Bell Wardens) hit the one in tune; leave the sheltered one
+  if (typeof sg2Auto === 'function') v += sg2Auto(F, u, id, m, t);          // (plan 23, White Stag) crits, finishers and fire hold its crown back
+  if (typeof fb2Auto === 'function') v += fb2Auto(F, u, id, m, t);          // (plan 22, bearer) coffins to break with spells and fire          // (plan 22, stranger) kept lanterns to break, verses to sing back
   // Focus spent is worth something
   v -= cost * AUTO_FOCUS * autoBasic(F, u, ctx.foe);
   if (m.resCost) v -= m.resCost * 25;
@@ -281,7 +285,7 @@ function autoOptions(F) {
   // carrying bad statuses, a Focus Draught only when this one has none
   const P = typeof fightPouch === 'function' ? fightPouch(F) : null;
   if (P) for (const id of POUCH_ORDER) if (P[id] > 0) for (const t of F.units) {
-    if (t.side !== 'hero' || !pouchFits(id, t)) continue;
+    if (t.side !== 'hero' || !pouchFits(id, t) || (POUCH[id].raise && (t.vgKept != null || t.vgLost))) continue;          // (plan 22, stranger: no raising the kept)
     const I = POUCH[id], bad = Object.keys(t.fx || {}).filter(k => FX[k] && FX[k].bad).length + (t.slow ? 1 : 0);
     const v = I.raise ? 260 : I.heal ? (t.hp < t.hpMax * 0.3 ? Math.ceil(t.hpMax * I.heal) * 1.2 : -1) : I.focus ? (t === u && u.focus === 0 ? 50 : -1) : bad ? 70 * bad : -1;
     if (v > 0) out.push({ cmd: 'item', item: id, target: t.id, v });

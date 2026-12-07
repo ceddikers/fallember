@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 // White Stag (area 1 act 2 elite): how it is drawn, how it moves, and its effects. docs/plan/16-monsters.md
 //
 // "A huge pale stag in the mist. Every cut meets mist until the duelist's Marks wear its Evasion down." (plan 12)
@@ -38,7 +38,11 @@ const SG_PAL = {
   antler: [['#3a3630', '#625a4e', '#8e8472', '#bcb29c', '#e2dac6', '#fbf6ea'], 'bone', 6],
   nose: [['#06070a', '#111319', '#1e222a', '#30353f'], 'body', 5],
   mouth: [['#050608', '#0a0c10', '#14161c'], 'body', 9],
+  // (plan 23) the frost crown: clear ice grown on the antlers, lit from inside
+  ice: [['#1e3c64', '#3a6ea4', '#6aa8dc', '#a6d8fa', '#dcf4ff', '#ffffff'], 'bone', 6],
 };
+// (plan 23) where the five frost tines grow, in the order they come: [side, beam point, reach, length]
+const SG_CROWN = [[1, 3, [3, -10], 11], [-1, 4, [2, -11], 10], [1, 5, [-1, -12], 13], [-1, 2, [5, -9], 10], [1, 1, [-4, -9], 9]];
 const SG = {
   tilt: 0.5, S: 1.1, pal: SG_PAL, light: { eye: '#cfeeff', glow: '#7cc8ff' },
   mane: ['#3a4658', '#6a7a90', '#a0b0c4', '#d0dce8', '#f4f8fc', '#ffffff'].map(PK), coat: SG_PAL.hide[0].map(PK),
@@ -314,6 +318,13 @@ function sgDraw(p, st, o = {}) {
     }
     tips.push(at(SG_BEAM.length - 1));
   }
+  // (plan 23) the frost crown: a tine of clear ice for each it has grown, each one lit from inside
+  const crownTips = [], cn = clamp(Math.round(p.crown || 0), 0, 5);
+  for (let k = 0; k < cn; k++) {
+    const [side, i, v, len] = SG_CROWN[k], far = side < 0, sx = far ? -6 : 0, sy = far ? -1.5 : 0, dd = (far ? -2 : 2) + side * (1.5 + i * 0.9);
+    const a = PH(H(SG_BEAM[i][0] + sx, SG_BEAM[i][1] + sy), dd), b = PH(H(SG_BEAM[i][0] + sx + v[0], SG_BEAM[i][1] + sy + v[1]), dd);
+    const dv = dir(a, b); crownTips.push(M.horn(a, dv, M.norm(M.add(dv, { x: 0, y: 0, u: 1 }, 0.9)), len * S, 2.1 * S, 'ice', 4));
+  }
   M.flush();
 
   // ---- details: the eye, a nostril, the coat, the winter ruff, long hair along the belly
@@ -338,6 +349,7 @@ function sgDraw(p, st, o = {}) {
   // the antler tips: its one cold glow, brighter with frost in them
   const bl = clamp(p.blue || 0, 0, 1);
   // (not while the mist has it: the lit tips would be left hanging in the air as loose specks)
+  if ((p.mist || 0) < 0.3) for (const q of crownTips) { M.glow(q, 4 + 2 * cn / 5, 0.4 + 0.12 * cn, '#9adcff'); M.dot(q, SG.tipHot, 2.8); }
   if ((p.mist || 0) < 0.3) for (const q of tips) { M.glow(q, 2.6 + 2 * bl, 0.32 + 0.3 * bl, SG.light.glow); M.dot(q, bl > 0.6 ? SG.tipHot : SG.tip, 2.4); }
 
   const mist = clamp(p.mist || 0, 0, 1);

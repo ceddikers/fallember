@@ -33,7 +33,7 @@
 <div class="credit">Instrument samples: VSCO 2 Community Edition by Versilian Studios (CC0); choir, koto, shamisen, shakuhachi, taiko,
 woodblock and a few more from the Fluid R3 GM SoundFont by Frank Wen (CC-BY 3.0). See music/samples/CREDITS.txt.</div>
 <script>
-const FILES = ['title', 'street', 'road', 'fight', 'boss', 'won', 'stops', 'boss-shell', 'boss-duskwing', 'boss-trio', 'boss-rival', 'boss-stranger', 'boss-sable', 'elite', 'places', 'story'];   // (v0.53.x) every boss theme is in the game now; elite, places and story are the acts' and the story's songs
+const FILES = ['title', 'street', 'road', 'fight', 'boss', 'won', 'stops', 'boss-shell', 'boss-duskwing', 'boss-trio', 'boss-rival', 'boss-stranger', 'boss-sable', 'boss-bearer', 'elite', 'places', 'story'];   // (v0.53.x) every boss theme is in the game now; elite, places and story are the acts' and the story's songs
 const BARS = [];   // bars that don't add up (filled while the songs load)
 function load(src) { return new Promise(ok => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { console.warn('missing', src); ok(); }; document.head.appendChild(s); }); }
 (async () => {

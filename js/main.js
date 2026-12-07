@@ -935,6 +935,7 @@ const STATUS_ART = {
   // (v0.31.0) the genre's common statuses (FX in engine.js), one light from the upper left like the rest
   poison:  { pal: { a: '#e8ffc0', b: '#7ac83a', c: '#2e5a14', d: '#b8f070' }, rows: ['...a...', '..adc..', '.adbbc.', 'adbabbc', 'abbbbbc', '.bbbbc.', '..ccc..'] },
   burn:    { pal: { a: '#fff0b0', b: '#ff8a2e', c: '#a8301a', d: '#ffd860' }, rows: ['...a...', '..ab...', '..abb..', '.abbbc.', 'abbdbbc', 'abdddbc', '.cdddc.'] },
+  encased: { pal: { a: '#ffffff', b: '#a8e4ff', c: '#3a78b8', d: '#ffd8a0' }, rows: ['.aaaab.', 'ab...bc', 'ab.d.bc', 'ab.d.bc', 'ab.d.bc', 'ab...bc', '.bcccc.'] },          // (plan 22) a coffin of ice, someone inside
   sleep:   { pal: { a: '#ffffff', b: '#c8c8f0', c: '#6a6ab0' }, rows: ['..aab..', '.abb...', 'abb....', 'abb....', 'abb...c', '.bbb.cc', '..bccc.'] },
   stun:    { pal: { a: '#ffffff', b: '#ffe070', c: '#c88a1a' }, rows: ['...aab.', '..abc..', '.abc...', 'abbbbbc', '...abc.', '..abc..', '.bc....'] },
   frozen:  { pal: { a: '#ffffff', b: '#8fd8ff', c: '#3a78b8' }, rows: ['.aaaab.', 'aabbbbc', 'abbbabc', 'abbabbc', 'ababbbc', 'abbbbcc', '.bcccc.'] },
@@ -953,6 +954,9 @@ const STATUS_ART = {
   // (plan 16, Frozen Bearer) ice on a blade (Frost), and a dark sword with a cold ember in it
   frost:   { pal: { a: '#ffffff', b: '#a8dcff', c: '#3a78b8', d: '#8a8498' }, rows: ['a.....b', '.a...b.', '..dab..', '..adb..', '.b.ad..', 'b...dd.', '.....dd'] },
   darkBlade:{ pal: { a: '#8a8aa0', b: '#2a2a3a', c: '#0a0a12', e: '#8fd8ff' }, rows: ['.....ab', '....abc', '...aec.', '..abc..', 'aabc...', '.ac....', 'a.a....'] },
+  inTune: { pal: { a: '#ffffff', b: '#9ef0cc', c: '#3ab08a', d: '#e8b84a' }, rows: ['...d...', '..aba..', '.abbba.', '.bbbbb.', 'abbbbba', 'ccccccc', '...a...'] },
+  sheltered: { pal: { a: '#ffffff', b: '#9ef0cc', c: '#3ab08a', d: '#155a46' }, rows: ['..aaa..', '.abbba.', 'abcccba', 'bc...cb', 'b.....b', 'b..d..b', 'b.ddd.b'] },
+  frostCrown: { pal: { a: '#ffffff', b: '#a6d8fa', c: '#3a6ea4', d: '#1e3c64' }, rows: ['a..a..a', 'b..b..b', 'b.bab.b', '.bcbcb.', '..ccc..', '...c...', '..ddd..'] },
   nailed:  { pal: { a: '#f0f0f8', b: '#8a8a96', c: '#b04a22', d: '#4a3020' }, rows: ['a......', '.ab....', '..bb...', '...bb..', '....bd.', '....dcd', '.....dd'] },
   hotShell:{ pal: { a: '#fff0b0', b: '#ff8a2e', c: '#a8301a', d: '#3a2a20' }, rows: ['..a.b..', '.abab..', '..dddd.', '.dbcbdd', 'ddcbcdd', 'dddddd.', '.d...d.'] },
   // (v0.44.0) studied by the archer: an eye with her green in it
@@ -964,6 +968,9 @@ const STATUS_ART = {
   gloom:   { pal: { a: '#ffffff', b: '#8a8a9a', c: '#14121a', d: '#05040a' }, rows: ['..a.a..', '.aabaa.', 'abcdcba', 'acdddca', 'abcdcba', '.abcba.', '..aaa..'] },
   smother: { pal: { a: '#ffd860', b: '#c86a2a', c: '#5a2a1a', d: '#8a8498', e: '#d8d0c0' }, rows: ['.......', '..a....', '.aab...', 'ebbbce.', 'dddddd.', 'eddddd.', '.ddd...'] },
   lampWard:{ pal: { a: '#ffffff', b: '#ffe08c', c: '#c8902a', d: '#5a5a66' }, rows: ['...d...', '..aab..', '..bbc..', '..bbc..', '...c...', 'd.....d', '.ddddd.'] },
+  // (plan 22, stranger) his hymn (a gold note, its verses beside it), and a kept ember (a small lantern with a gold spark in it)
+  hymn:    { pal: { a: '#fff4cc', b: '#ffd98a', c: '#a8742a' }, rows: ['...abb.', '...a.cb', '...a..c', '...a...', '.aab...', 'abbbc..', '.bcc...'] },
+  kept:    { pal: { a: '#fff4cc', b: '#d8b874', c: '#6a4a20', d: '#3e2c1c', e: '#ffffff' }, rows: ['..ddd..', '.abbbc.', 'ab.e.bc', 'ab.a.bc', 'abbbbbc', '.bbbbc.', '..ddd..'] },
 };
 function statusIcon(id, cx, y) {
   const A = STATUS_ART[id], R = A.rows, at = (i, j) => j >= 0 && j < 7 && i >= 0 && i < 7 && R[j][i] !== '.';
@@ -985,9 +992,13 @@ function unitStatuses(F, u) {
     if (fightStanceEva(u) > 0) add('inMist');
     if (K.aloft && !u.broken && !(u.grounded > 0)) add('aloft');          // (plan 16, Thing on the Roof: not while it is down on the floor)
     if (K.hotShell && !u.shellCool) add('hotShell');
+    if (u.tune && KITS[u.kind] && KITS[u.kind].tuneRule) add('inTune');          // (plan 23, Bell Wardens)
+    if (u.shelter) add('sheltered');
+    if (u.crown && KITS[u.kind] && KITS[u.kind].crownRule) add('frostCrown', u.crown);          // (plan 23, White Stag)
     if (u.nails) add('nailed', u.nails);          // (v0.63.0, the Road Ogre) nails hammered into his club this fight
     if (u.dark) add('darkBlade');          // (plan 16, Frozen Bearer)
     if (u.lampWard && u.lampWard < 1) add('lampWard');          // (plan 18, stranger) warded by his lamps
+    if (typeof vgStatuses === 'function') vgStatuses(F, u, add);          // (plan 22, stranger) his hymn's verses, a kept ember's turns
     if (u.exposed > 0) add('exposed', u.exposed);
     else if (base > 0 && fightEva(F, u) > 0) add('eva');
     else if (base > 0 && !u.broken) add('pinned');
@@ -1001,14 +1012,14 @@ function unitStatuses(F, u) {
   }
   if (u.bleed && u.bleed.n > 0) add('bleed', u.bleed.n, u.bleed.dmg);          // (v0.30.4: on either side)
   // (v0.31.0) the genre's statuses (FX), harmful first, in the glossary's order
-  if (u.fx) for (const id of FX_ORDER) { const S = u.fx[id]; if (S) add(id, id === 'revive' ? 0 : S.n, S.dmg || (S.heal ? '+' + S.heal : undefined)); }
+  if (u.fx) for (const id of FX_ORDER) { const S = u.fx[id]; if (S) add(id, id === 'revive' || id === 'encased' ? 0 : S.n, S.dmg || (S.heal ? '+' + S.heal : undefined)); }
   if (u.slow > 0) add('slow', u.slow);
   if (u.haste > 0) add('haste', u.haste);
   return L;
 }
 // How many are left, in words: "3 turns left"
 const leftOf = S => { const u = S.unit === 'action' ? 'turn' : S.unit; return [S.n && u ? `${S.n} ${u}${S.n > 1 ? 's' : ''} left` : '', S.per ? `${S.per} a turn` : ''].filter(Boolean).join(' · '); };
-const FX_ORDER = ['doom', 'poison', 'burn', 'sleep', 'frozen', 'stun', 'confused', 'blind', 'silence', 'smother', 'gloom', 'weak', 'frost', 'vuln', 'regen', 'protect', 'shell', 'revive'];
+const FX_ORDER = ['doom', 'poison', 'burn', 'sleep', 'frozen', 'encased', 'stun', 'confused', 'blind', 'silence', 'smother', 'gloom', 'weak', 'frost', 'vuln', 'regen', 'protect', 'shell', 'revive'];
 // A row of status icons from (x, y), each with its turns; each one notes itself for hovering. Returns where it ended.
 // (v0.31.0) maxW: the room it has. What doesn't fit becomes "+N", whose hover note names the rest (Analyze shows all).
 // A row that would run off the right of the screen starts further left.

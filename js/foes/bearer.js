@@ -288,9 +288,9 @@ function fbPoints(p) {
 
 // ---------------------------------------------------------------- drawing
 function fbDraw(p, st, o = {}) {
-  const J = fbJoints(p), S = FB.S, tl = (p.tilt || 0) * D2R, ct = Math.cos(tl), sn = Math.sin(tl);
+  const J = fbJoints(p), S = FB.S * (p.gs || 1), tl = (p.tilt || 0) * D2R, ct = Math.cos(tl), sn = Math.sin(tl);
   const T = q => ({ x: -(q.x * ct - q.y * sn) * S, y: (q.x * sn + q.y * ct) * S });
-  const K = scStart(st, FB, [-125, -140, 125, 18], 0, p.yaw || 0), M = scM();
+  const K = scStart(st, FB, (p.gs || 1) > 1.05 || Math.abs(p.tilt || 0) > 20 ? [-180, -180, 180, 120] : [-125, -140, 125, 18], 0, p.yaw || 0), M = scM();
   const P = (q, dd) => scPoint(T, FB.tilt)(q, dd == null ? q.d || 0 : dd);
   const PH = (() => { const f = scHead(T, FB.tilt, J.N0, p.hyaw || 0); return (q, dd) => f(q, dd == null ? q.d || 0 : dd); })();
   const ds = Math.cos((p.yaw || 0) * D2R) < 0 ? -1 : 1;
@@ -399,6 +399,8 @@ function fbDraw(p, st, o = {}) {
     M.mass(P(at(g0 - 1, 0)), P(at(-FB_HILT.pommel + 1.2, 0)), 1.25, 1.25, 'grip', 0.6);
     M.ball(P(at(-FB_HILT.pommel, 0)), 1.9, 'dark', 1.8);
   }
+  // (plan 22) what the new fight adds to its body: the giant's crust of ice, the ember in its chest (js/foes/bearer2-fx.js)
+  if (FB.more) FB.more({ M, P, PH, J, p, spike, K });
   // ---- ice: icicles hanging from every rim (frozen in the mere)
   for (const [q, len, r] of ice) M.horn(P(q), { x: 0, y: 0, u: -1 }, { x: 0, y: 0, u: -1 }, len, r, 'ice', 2, 1.6);
   M.flush(1);
@@ -443,6 +445,7 @@ function fbDraw(p, st, o = {}) {
     else q = B(-2 + 9 * h, -18 - hash2(i, 4, 48) * 1.5, (hash2(i, 5, 48) - 0.5) * 10);
     M.dot(P(q), FB.rime[Math.floor(hash2(i, 6, 48) * 4)], 1.8);
   }
+  if (FB.after) FB.after({ M, P, PH, J, p, K });          // (plan 22) the ember in its chest, on top (js/foes/bearer2-fx.js)
   // where the blade is on the screen, for the fire that runs on it once it is lit (FX_KINDS.fbBlade)
   st.fbBlade = { a: M.Q(P(sword.guard)), b: M.Q(P(sword.tip)), lit: Math.abs(((p.yaw || 0) % 360 + 540) % 360 - 180) < 90 ? clamp(p.lit || 0, 0, 1) : 0 };          // (turned away, the blade is behind it: no fire drawn over its back)
   sprKeep(st, true, o.tint, '#bfe2ff');

@@ -235,9 +235,12 @@ const Score = {
     return { ac, master, dry, wet, noise };
   },
   // One song's own way into the hall, so two can cross-fade: its level, and a seat for each instrument
-  makeBus(H, gain = 1) {
+  makeBus(H, gain = 1, muffle = 0) {
     const { ac } = H, dry = ac.createGain(), wet = ac.createGain();
-    dry.gain.value = wet.gain.value = gain; dry.connect(H.dry); wet.connect(H.wet);
+    dry.gain.value = wet.gain.value = gain;
+    // (plan 22) S.muffle: a song heard through something (the Bearer's under the ice): everything through one low-pass
+    if (muffle) for (const [g, to] of [[dry, H.dry], [wet, H.wet]]) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = muffle; f.Q.value = 0.9; g.connect(f); f.connect(to); }
+    else { dry.connect(H.dry); wet.connect(H.wet); }
     return { ac, H, dry, wet, seats: {}, noise: H.noise, gain };
   },
   seat(P, inst) {
@@ -327,7 +330,7 @@ const Score = {
   // A player runs one song (or one rise) from a time on: events are laid a little ahead, and it loops from `loop`.
   player(id, part, base, gain) {
     const S = SONGS[id], C = this.compiled(id, part);
-    return { id, part, S, C, sx: 60 / S.bpm / 4, base, i: 0, looped: false, done: false, bus: this.makeBus(this.hall, gain), ambUntil: 0 };
+    return { id, part, S, C, sx: 60 / S.bpm / 4, base, i: 0, looped: false, done: false, bus: this.makeBus(this.hall, gain, S.muffle || 0), ambUntil: 0 };
   },
   human: () => (Math.random() - 0.5) * 0.024,
   run(P, until) {
@@ -398,7 +401,7 @@ const Score = {
   // Renders sections [from, to) of a song offline (or its rise, part 'rise'); for the listening page's check
   async render(id, from = 0, to = null, tail = 3, part = 'song') {
     const S = SONGS[id], C = this.compiled(id, part), sx = 60 / S.bpm / 4, a = C.starts[from], b = to == null ? C.total : C.starts[to] ?? C.total;
-    const secs = (b - a) * sx + tail, ac = new OfflineAudioContext(2, Math.ceil(44100 * secs), 44100), H = this.makeHall(ac, ac.destination), P = this.makeBus(H, S.gain || 1);
+    const secs = (b - a) * sx + tail, ac = new OfflineAudioContext(2, Math.ceil(44100 * secs), 44100), H = this.makeHall(ac, ac.destination), P = this.makeBus(H, S.gain || 1, S.muffle || 0);
     if (S.amb && part === 'song') this.ambience(P, S.amb, 0, secs);
     for (const e of C.ev) if (e.t >= a && e.t < b) this.note(P, e, Math.max(0, 0.05 + (e.t - a) * sx + this.human()), sx, S.mix[e.inst] ?? 0.3);
     return ac.startRendering();

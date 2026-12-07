@@ -884,7 +884,7 @@ const ROAD_EVENTS = {
   // The optional boss. A crossroads, two swords in the road, and she waits. She never starts it. Built for the whole
   // party at level 9 (act 3's usual level is 7). A loss ends the event, not the run: everyone keeps the damage.
   sable: {
-    title: 'THE CROSSROADS', act: 3, when: s => (s.party || []).length >= 4 && makeRng((s.seed * 4271 + 9) >>> 0)() < SABLE_CHANCE,
+    title: 'THE CROSSROADS', act: 3, when: s => (s.party || []).length >= 4 && (!Bank.story.sableMet || makeRng((s.seed * 4271 + 9) >>> 0)() < SABLE_CHANCE),          // (2026-12-07) the user: the first act 3 always has her, then it's a chance
     talk: [
       { who: 'archer', mood: 'surprised', text: "Hey! There's somebody at the crossroads! Hi!" },
       { who: 'hero', mood: 'deadpan', text: 'Two swords. One person. Great.' },
@@ -978,7 +978,8 @@ function roadPick(s) {
   const met = s.roadMet = s.roadMet || [], act = s.act || 1;
   const ids = Object.keys(ROAD_EVENTS).filter(id => ROAD_EVENTS[id].act === act && !met.includes(id) && (!ROAD_EVENTS[id].when || ROAD_EVENTS[id].when(s)));
   if (!ids.length) return null;
-  const id = ids[Math.floor(s.r() * ids.length)];
+  const id = (ids.includes('sable') && !Bank.story.sableMet) ? 'sable' : ids[Math.floor(s.r() * ids.length)];          // (her first time is sure: the first act 3 road stop is hers)
+  if (id === 'sable') Bank.story.sableMet = true;
   met.push(id);
   return id;
 }

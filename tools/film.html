@@ -101,6 +101,8 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/rockjaw.js?v=0.63.0"></script>
 <script src="../js/foes/stag-moves.js?v=0.63.0"></script>
 <script src="../js/foes/stag.js?v=0.63.0"></script>
+<script src="../js/foes/stag2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/stag2-fx.js?v=0.63.0"></script>
 <script src="../js/foes/fogfang-moves.js?v=0.63.0"></script>
 <script src="../js/foes/fogfang.js?v=0.63.0"></script>
 <script src="../js/foes/stalker-moves.js?v=0.63.0"></script>
@@ -127,8 +129,12 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/learn.js?v=0.63.0"></script>
 <script src="../js/foes/warden-moves.js?v=0.63.0"></script>
 <script src="../js/foes/warden.js?v=0.63.0"></script>
+<script src="../js/foes/warden2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/warden2-fx.js?v=0.63.0"></script>
 <script src="../js/foes/stranger-moves.js?v=0.63.0"></script>
 <script src="../js/foes/stranger.js?v=0.63.0"></script>
+<script src="../js/foes/stranger2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/stranger2-fx.js?v=0.63.0"></script>
 <script src="../js/foes/more-moves.js?v=0.63.0"></script>
 <script src="../js/foes/more.js?v=0.63.0"></script>
 <script src="../js/foes/hunter-moves.js?v=0.63.0"></script>
@@ -138,6 +144,8 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/sable-moves.js?v=0.63.0"></script>
 <script src="../js/foes/sable.js?v=0.63.0"></script>
 <script src="../js/foes/sable-fx.js?v=0.63.0"></script>
+<script src="../js/foes/bearer2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/bearer2-fx.js?v=0.63.0"></script>
 <script src="../js/foes/sackhead-moves.js?v=0.63.0"></script>
 <script src="../js/foes/sackhead.js?v=0.63.0"></script>
 <script src="../js/foes/quarryox-moves.js?v=0.63.0"></script>
@@ -233,6 +241,7 @@ if (Q.has('heat')) for (const u of F.units) if (u.heatMax) u.heat = Math.min(u.h
 // &echoes=water,earth: the mage starts with those Echoes (v0.17.0)
 if (Q.get('echoes')) for (const u of F.units) if (u.echoMax) u.echoes = Q.get('echoes').split(',').slice(0, u.echoMax);
 if (Q.get('wait')) F.units[0].next = 1e9;
+if (Q.get('wait') === 'all') for (const u of F.units) if (u.side === 'hero') u.next = 1e9;          // (plan 23) &wait=all: no one in the party takes a turn (to film a foe's moves)
 // &late=1: the enemies act first and the hero right after them, so an enemy's attack opens the film
 // with the turn strip as it is in a fight
 if (Q.get('late')) for (const u of F.units) if (u.side === 'hero') u.next = Math.min(...F.units.filter(u => u.side === 'enemy').map(u => u.next)) + 0.001 + u.id * 0.001;

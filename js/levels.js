@@ -202,6 +202,30 @@ const LV_TIER = [
 // intro: the close-up (their XP bar fills over their head, LEVEL UP! bursts out of it in a column of light); every
 // time after it is counted from the slab's arrival (s0)
 const LV_T = { intro: 1.7, again: 1.25, bench: 1.0, xp: [0.2, 0.75], burst: 0.8, level: 0.6, ladder: 1.1, rise: 0.38, skip: 0.14, tier: 0.3 };
+// (v0.61.1) the user: "give a bit more oomph to the level up animation and the new level number falling down". The new
+// number falls (LV_FALL seconds, speeding up like a dropped thing), slams down squashed, bounces, throws sparks and knocks
+// the slab; LEVEL UP! strikes out of a burst of rays, a ring and sparks, overshoots, settles, and a shine runs across it.
+const LV_FALL = 0.2;
+// sparks thrown out from (x, y): n of them, flying out and falling, gone after life seconds (the same every time: no randomness)
+function lvSparks(x, y, q, n, life, cols, reach = 1) {
+  if (q < 0 || q > life) return;
+  const k = q / life;
+  for (let i = 0; i < n; i++) {
+    const a = TAU * i / n + 0.61 * i, v = (90 + ((i * 37) % 70)) * reach, up = i % 3 === 0 ? 40 : 0;
+    const px = x + Math.cos(a) * v * q, py = y + (Math.sin(a) * v - up) * q + 160 * q * q, sz = k < 0.3 ? 3 : k < 0.7 ? 2 : 1;
+    UI.g.save(); UI.g.globalAlpha *= 1 - k * k; uiBox(Math.round(px), Math.round(py), sz, sz, cols[i % cols.length]); UI.g.restore();
+  }
+}
+// rays out from (x, y): thin wedges of light, turning slowly, reaching r
+function lvRays(g, x, y, n, r, a, col, turn = 0) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha *= a; g.fillStyle = col;
+  for (let i = 0; i < n; i++) {
+    const an = TAU * i / n + turn, w = i % 2 ? 0.05 : 0.09, rr = r * (i % 2 ? 0.7 : 1);
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(an - w) * rr, y + Math.sin(an - w) * rr); g.lineTo(x + Math.cos(an + w) * rr, y + Math.sin(an + w) * rr); g.closePath(); g.fill();
+  }
+  g.restore();
+}
 const LV_FACE = { hero: 'determined', mage: 'happy', duelist: 'smirk', archer: 'grin', healer: 'smile' };
 const LevelShow = {
   on: false, q: [], i: 0, t0: 0, phase: '', sel: 0, done: null,
@@ -265,11 +289,11 @@ const LevelShow = {
     const held = typeof Coach !== 'undefined' && Coach.on; if (held && this.lastW) this.t0 += App.wall - this.lastW; this.lastW = App.wall; if (held) return;          // (v0.59.0) a lesson up: the show waits
     const E = this.E, q = App.wall - this.t0;
     if (this.phase !== 'show') return;
-    if (!this.burst && q >= (this.s0 === LV_T.intro ? LV_T.burst : 0.05)) { this.burst = true; Sfx.play('lvBright'); }
+    if (!this.burst && q >= (this.s0 === LV_T.intro ? LV_T.burst : 0.05)) { this.burst = true; Sfx.play('lvBright'); if (View.F) View.shake = { t0: View.F.t, amp: 3, len: 0.3 }; }          // (v0.61.1: a jolt as it strikes)
     if (!this.slabbed && q >= this.s0) { this.slabbed = true; Sfx.play('lvOpen'); }
     // (v0.61.0) the level lessons wait until the whole level has been seen
     if (q >= this.tierAt() + 0.7 && typeof Coach !== 'undefined') Coach.start('lvRoll');
-    if (!this.popped && q >= this.s0 + LV_T.level) { this.popped = true; Sfx.play('lvStop'); }
+    if (!this.popped && q >= this.s0 + LV_T.level + LV_FALL) { this.popped = true; Sfx.play('lvStop'); if (View.F) View.shake = { t0: View.F.t, amp: 2.5, len: 0.22, down: true }; }          // (v0.61.1: as the number lands)
     // a chime as the marker reaches each stat that rose, higher each time (a skipped one is quiet)
     while (this.ticked < LV_STATS.length && q >= this.rungs[this.ticked].t) { const k = LV_STATS[this.ticked]; if (E.ups[k]) Sfx.play('lvTick', 0, Object.keys(E.ups).indexOf(k) + 1); this.ticked++; }
     if (!this.tiered && q >= this.tierAt()) {
@@ -341,14 +365,23 @@ const LevelShow = {
     if (typeof TalkFaces !== 'undefined' && TalkFaces.has(E.kind)) uiPortrait(E.kind, LV_FACE[E.kind] || 'neutral', X + 16, Y + 8, 64);
     uiText(K.name.toUpperCase(), X + 92, Y + 20, { color: HY.hot[2], track: 2 });
     uiText('LEVEL', X + 92, Y + 44, { color: HY.dim, track: 1 });
-    const pq = show ? qs - LV_T.level : 9, pop = clamp(pq / 0.22, 0, 1);
-    lvNum(String(E.from), E.kind, 2, X + 136, Y + 50, { tone: pop > 0 ? 'dim' : undefined });
+    // (v0.61.1) the new number drops from high up, speeding as it falls, slams down squashed, bounces once and settles;
+    // the old one is knocked back and dims; sparks, two rings and rays go off where it lands
+    const pq = show ? qs - LV_T.level : 9, lq = pq - LV_FALL, landed = lq >= 0;
+    const knock = landed && lq < 0.25 ? Math.round(Math.sin(lq / 0.25 * Math.PI) * 4) : 0;
+    lvNum(String(E.from), E.kind, 2, X + 136 - knock, Y + 50, { tone: landed ? 'dim' : undefined });
     uiText('>', X + 168, Y + 46, { color: pq > -0.25 ? HY.cream : HY.dim });
-    if (pop > 0) {
-      // falls in from above and a size bigger, lands with a flash, a ring opens round it
-      const s = 1 + (1 - easeOut(pop)) * 0.8, nx = X + 196, ny = Y + 54 - Math.round((1 - easeOut(pop)) * 22);
-      g.save(); g.translate(nx, ny); g.scale(s, s); lvNum(String(E.to), E.kind, 3, -12, 0, { flash: pq < 0.3 }); g.restore();
-      if (pq > 0.2 && pq < 0.7) { const rk = (pq - 0.2) / 0.5; g.save(); g.globalAlpha *= 1 - rk; uiRing(nx, ny - 12, Math.round(8 + rk * 26), '#ffe08c'); g.restore(); }
+    if (pq > 0) {
+      const nx = X + 196, base = Y + 54, fk = clamp(pq / LV_FALL, 0, 1);
+      // squash on landing, then a little hop
+      const sq = landed ? Math.max(0, 1 - lq / 0.12) : 0, hop = landed && lq > 0.08 && lq < 0.3 ? Math.round(Math.sin((lq - 0.08) / 0.22 * Math.PI) * 5) : 0;
+      const ny = landed ? base - hop : base - Math.round((1 - fk * fk) * 80), sx = landed ? 1 + 0.4 * sq : 1.35 - 0.35 * fk, sy = landed ? 1 - 0.32 * sq : 1.35 - 0.35 * fk + 0.25 * (1 - fk);
+      if (landed && lq < 0.6) lvRays(g, nx, base - 14, 10, 16 + easeOut(clamp(lq / 0.25, 0, 1)) * 34, (1 - lq / 0.6) * 0.5, '#ffe8a8', lq * 0.8);
+      // while it falls, a fading trail of itself above
+      if (!landed) for (let j = 2; j >= 1; j--) { g.save(); g.globalAlpha *= 0.22 / j; g.translate(nx, ny - j * 10 * (0.4 + fk)); g.scale(sx, sy); lvNum(String(E.to), E.kind, 3, -12, 0, {}); g.restore(); }
+      g.save(); g.translate(nx, ny); g.scale(sx, sy); lvNum(String(E.to), E.kind, 3, -12, 0, { flash: landed && lq < 0.12 }); g.restore();
+      if (landed && lq < 0.5) { const rk = lq / 0.5; g.save(); g.globalAlpha *= 1 - rk; uiRing(nx, base - 12, Math.round(8 + easeOut(rk) * 34), '#fff4c8'); if (rk > 0.15) uiRing(nx, base - 12, Math.round(6 + easeOut(rk - 0.15) * 22), '#ffc062'); g.restore(); }
+      if (landed) lvSparks(nx, base - 10, lq, 16, 0.6, ['#fff4c8', '#ffe08c', '#ffc062'], 0.8);
     }
     // experience toward the next level
     const R = Levels.rec(E.kind), need = lvNeed(R.lv), xk = R.lv >= LV_MAX ? 1 : clamp(R.xp / need, 0, 1);
@@ -427,9 +460,19 @@ const LevelShow = {
     }
     // the word: struck in big over their head, settling, then away as the slab arrives
     const out = clamp((q - this.s0 - 0.1) / 0.4, 0, 1); if (out >= 1) return;
-    const s = 1 + (1 - easeOut(clamp(bq / 0.18, 0, 1))) * 0.9, hot = bq < 0.08;
-    g.save(); g.globalAlpha *= 1 - out; g.translate(Math.round(head.x), Math.round(head.y - 6 - out * 18)); g.scale(s, s);
-    uiText('LEVEL UP!', 0, 0, { font: 'M', n: 2, color: hot ? '#ffffff' : '#ffe08c', edge: 'line', align: 'center', track: 2, cut: true });
+    // (v0.61.1) behind it: rays and a ring as it strikes, sparks thrown out
+    const cy = head.y - 12, wk = 1 - out;
+    if (bq < 0.9) lvRays(g, head.x, cy, 14, 22 + easeOut(clamp(bq / 0.35, 0, 1)) * 60, (1 - bq / 0.9) * 0.55 * wk, '#ffe8a8', bq * 0.6);
+    if (bq > 0.02 && bq < 0.45) { const rk = (bq - 0.02) / 0.43; g.save(); g.globalAlpha *= (1 - rk) * wk; uiRing(head.x, cy, Math.round(10 + easeOut(rk) * 56), '#fff4c8'); if (rk > 0.2) uiRing(head.x, cy, Math.round(6 + easeOut(rk - 0.2) * 34), '#ffc062'); g.restore(); }
+    lvSparks(head.x, cy, bq - 0.02, 22, 0.8, ['#fff4c8', '#ffe08c', '#ffc062', '#ff9a4a']);
+    // the word: in huge, overshoots small, springs back a little big, settles
+    const s0 = bq < 0.1 ? lerp(2.6, 0.86, easeOut(bq / 0.1)) : bq < 0.26 ? lerp(0.86, 1.1, smooth((bq - 0.1) / 0.16)) : lerp(1.1, 1, smooth(clamp((bq - 0.26) / 0.2, 0, 1))), s = s0 * 1.25, hot = bq < 0.09;          // (settles a quarter bigger than before)
+    const O = { font: 'M', n: 2, color: hot ? '#ffffff' : '#ffe08c', edge: 'line', align: 'center', track: 2, cut: true }, ww = uiTextW('LEVEL UP!', O);
+    g.save(); g.globalAlpha *= wk; g.translate(Math.round(head.x), Math.round(head.y - 6 - out * 18)); g.scale(s, s);
+    uiText('LEVEL UP!', 0, 0, O);
+    // a shine runs across it once it has settled
+    const sh = (bq - 0.4) / 0.35;
+    if (sh > 0 && sh < 1) { const sx = -ww / 2 - 10 + sh * (ww + 20); g.beginPath(); g.rect(Math.round(sx), -24, 7, 40); g.clip(); uiText('LEVEL UP!', 0, 0, Object.assign({}, O, { color: '#ffffff' })); }
     g.restore();
   },
   // the strip of numbers going by under the marker (each "+n" in the picked stat's own amount)

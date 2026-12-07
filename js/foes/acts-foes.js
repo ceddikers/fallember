@@ -24,14 +24,17 @@
     // (v0.61.0, plan 19) the quarry hands: foes that carry something
     { name: 'A Sackhead', kinds: ['sackhead'] },
     { name: 'Sackhead and Duskwing', kinds: ['sackhead', 'duskwing'] },
-    { name: 'A Quarry Ox', kinds: ['quarryox'] });
+    { name: 'A Quarry Ox', kinds: ['quarryox'] },
+    { name: 'The Millstone Man', kinds: ['miller'] });
   ENCOUNTERS.late.push(
     { name: 'Rockjaw and Tusker', kinds: ['rockjaw', 'tusker'] },
     { name: 'Two Shellbacks and a Duskwing', kinds: ['shellback', 'shellback', 'duskwing'] },
     { name: 'Rockjaw and two Shellbacks', kinds: ['rockjaw', 'shellback', 'shellback'] },
     { name: 'The Quarry', kinds: ['sackhead', 'quarryox'] },
     { name: 'Quarry Ox and Shellback', kinds: ['shellback', 'quarryox'] },
-    { name: 'Sackhead and Tusker', kinds: ['sackhead', 'tusker'] });
+    { name: 'Sackhead and Tusker', kinds: ['sackhead', 'tusker'] },
+    { name: 'Millstone Man and Duskwing', kinds: ['miller', 'duskwing'] },
+    { name: 'The Mill', kinds: ['sackhead', 'miller'] });
   for (const t of ['early', 'late']) ENCOUNTERS[t] = ok(ENCOUNTERS[t]);
 
   const A2 = ACTS[2].enc, A3 = ACTS[3].enc;
@@ -74,7 +77,7 @@
     moth: DROPS_OF.duskwing, crawler: DROPS_OF.shellbeast, jackal: DROPS_OF.tusker, beetle: DROPS_OF.golem,
     kite: DROPS_OF.duskwing, ram: DROPS_OF.tusker, whelp: DROPS_OF.shellbeast, roof: DROPS_OF.duskwing,
     bwtall: DROPS_OF.golem, bwquick: DROPS_OF.tusker, // (plan 16, Bell Wardens)
-    sackhead: DROPS_OF.golem, quarryox: DROPS_OF.golem, // (plan 19)
+    sackhead: DROPS_OF.golem, quarryox: DROPS_OF.golem, miller: DROPS_OF.golem, // (plan 19)
   });
   for (const k in DROPS_OF) if (!DROPS_OF[k]) delete DROPS_OF[k];
 })();

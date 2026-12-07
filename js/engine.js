@@ -1316,6 +1316,7 @@ function fightEndAction(F) {
   if (u.xp && a.blows.some(q => !q.def.beat)) { if (u.xp.fresh) u.xp.fresh = false; else if (--u.xp.n <= 0) u.xp = null; }
   // the mask goes back on once no enemy standing carries his Marks
   if (u.bare && !a.unmask && !F.living('enemy').some(q => q.marks > 0)) fightMask(F, u, a.remask);
+  if (a.move.selfFx && !u.down) fightAfflict(F, u, a.move.selfFx.id, { n: a.move.selfFx.n, by: u });          // (v0.62.2, the Millstone Man's Turn the Stone) a status on itself
   if (a.move.plateUp && u.platesMax) { u.plates = u.platesMax; fightPlates(u); fightEmit(F, 'plated', { unit: u }); }
   fightStrangerEnd(F, a);          // (plan 18, stranger) mends, relights, spent lamps, a call off the stage, and his yielding
   if (a.move.stance && !u.broken && !u.down) u.stance = a.move.stance;

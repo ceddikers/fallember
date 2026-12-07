@@ -2,7 +2,8 @@
 
 **Status, v0.61.0:** the user picked look B, the Sackhead (a wheel on a hook-pole), for act 1, and asked for look A,
 the Quarry Ox (a millstone maul), as an enemy of its own too. Both are built and in act 1: js/foes/sackhead*.js,
-js/foes/quarryox*.js, notes docs/playtest/v0.61.0.md. The user's direction: the rival's level of cool attacks for
+js/foes/quarryox*.js, notes docs/playtest/v0.61.0.md. v0.62.2: look C, the Old Miller, is the Millstone Man (js/foes/miller*.js, notes docs/playtest/v0.62.2.md),
+with moves of his own: Back Drop, Seesaw, Flour Sack, Turn the Stone. The user's direction: the rival's level of cool attacks for
 humanoids, without copying his moves, so that even basic enemies are fun to fight. Next: the Eel-Netter (act 2), the
 Lamplighter (act 3), then each animal's own-part basic attack.
 

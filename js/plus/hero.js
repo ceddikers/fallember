@@ -15,8 +15,8 @@ Object.assign(MOVES, {
   // (noCut: he can't stop half way through; a missed press still lands, weak and cold, and the rush goes on)
   blazingRush: {
     name: 'Blazing Rush', who: 'hero', reach: 58, cost: 2, delay: 1, kind: 'press', el: 'fire', noCut: true,
-    hint: 'He blinks through it, back again, then flicks his blade. Press as each lands.',
-    note: 'A clean press sets the enemy on fire (Burn).',
+    hint: 'He blinks through the targeted enemy, back again, then flicks his blade. Press as each lands.',
+    note: 'A clean press sets the target on fire (Burn).',
     dashAt: 0.36,
     lead: [[0.14, 'brCoil', 0.12]],
     blows: [
@@ -38,8 +38,8 @@ Object.assign(MOVES, {
   // for every cut. (noCut: a missed cut lands weak and the spiral goes on.) A clean slam pushes its next turn back.
   phoenixSpiral: {
     name: 'Phoenix Spiral', who: 'hero', reach: 46, cost: 3, delay: 1.4, kind: 'press', el: 'fire', noCut: true,
-    hint: 'He circles it, climbing inside a fire tornado, then cuts down from the top. Press as each cut lands.',
-    note: 'A clean last cut makes the enemy\'s next turn come later.',
+    hint: 'He circles the targeted enemy, climbing inside a fire tornado, then cuts down from the top. Press as each cut lands.',
+    note: "A clean last cut makes the target's next turn come later.",
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.6, input: 'press', wt: 4, str: 0.4, mag: 0.15, wind: -0.22, sfx: 'windB',

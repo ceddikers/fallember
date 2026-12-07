@@ -18,7 +18,10 @@
 
 const LV_MAX = 40;
 const LV_STATS = ['hp', 'str', 'mag', 'def', 'res', 'spd', 'crit'];
-const LV_RISE = { hp: 30, str: 3, mag: 3, def: 2, res: 2, spd: 1, crit: 1 };
+const LV_RISE = { hp: 30, str: 3, mag: 3, def: 2, res: 2, spd: 1, crit: 1 };          // (v0.61.0: with LV_GROWTH, the points a level on average)
+const LV_UNIT = { hp: 10 };          // (v0.61.0) a step of a rise: HP in tens, the rest one point
+// (v0.61.0) a stat's growth in steps a level, on average (hero STR: 60% x 3 = 1.8 steps)
+const lvGrowPts = (kind, k) => (LV_GROWTH[kind] || LV_GROWTH.hero)[k] / 100 * LV_RISE[k] / (LV_UNIT[k] || 1);
 // each fighter's chance in a hundred for each stat to rise at a level (plan 13's table)
 const LV_GROWTH = {
   hero:    { hp: 70, str: 60, mag: 25, def: 50, res: 25, spd: 40, crit: 20 },
@@ -107,12 +110,23 @@ const Levels = {
     return out;
   },
   // One level for a fighter, rolled (r: 0..1 dice). Applied to the record at once; the bonus comes later (bonus()).
+  // (v0.61.0) The user: "each stat has a chance to be rolled, with the stats that the character needs have a higher
+  // chance, and then the amount is rolled (can you double check how fire emblem does it)". Fire Emblem rolls each stat
+  // on its own against its growth; past 100% a growth gives a sure point and a chance at a second (+3 at most). Here:
+  // each stat's growth, as points a level (lvGrowPts), is split into a chance to rise and an amount, +1 to +3 (HP in
+  // tens): the bigger the growth, the likelier the rise and the bigger the amount, and the average is what it was. A
+  // stat behind what this fighter usually has at this level grows a third more; one ahead, a fifth less.
   roll(kind, r) {
     const R = this.own(kind), G = LV_GROWTH[kind] || LV_GROWTH.hero, ups = {};
-    for (const k of LV_STATS) if (r() * 100 < G[k]) ups[k] = LV_RISE[k];
-    // never fewer than two: the likeliest of those that didn't rise go up
+    for (const k of LV_STATS) {
+      const u = LV_UNIT[k] || 1, have = R.gain[k] || 0, avg = lvAvgGain(kind, k, R.lv);
+      const g = lvGrowPts(kind, k) * (R.lv > 1 ? (have < avg ? 1.35 : have > avg ? 0.8 : 1) : 1);
+      const p = Math.min(0.9, g), q = (Math.min(3, Math.max(1, g / p)) - 1) / 2;
+      if (r() < p) { const n = 1 + (r() < q ? 1 : 0) + (r() < q ? 1 : 0); ups[k] = n * u; }
+    }
+    // never fewer than two: the likeliest of those that didn't rise go up by one step
     const missed = LV_STATS.filter(k => !ups[k]).sort((a, b) => G[b] - G[a]);
-    while (Object.keys(ups).length < 2 && missed.length) { const k = missed.shift(); ups[k] = LV_RISE[k]; }
+    while (Object.keys(ups).length < 2 && missed.length) { const k = missed.shift(); ups[k] = LV_UNIT[k] || 1; }
     const from = R.lv;
     R.lv++;
     for (const k in ups) R.gain[k] = (R.gain[k] || 0) + ups[k];
@@ -142,10 +156,10 @@ const Levels = {
 // Two lines a tier, in each one's own voice (plan 12, section 8). {n}: the level reached.
 const LV_LINES = {
   hero: [
-    ['{n}. Keep moving.', 'Slow. Still counts.'],
-    ["Better. I'll take it.", '{n}. That one felt like something.'],
+    ['Level {n}. Keep moving.', 'Slow. Still counts.'],
+    ["Better. I'll take it.", 'Level {n}. That one felt like something.'],
     ['...Okay. That was a good one.', "Don't tell anyone I smiled."],
-    ['Every one of them. Write that down.', '{n}, and nothing wasted. Huh.'],
+    ['Every one of them. Write that down.', 'Level {n}, and nothing wasted. Huh.'],
   ],
   mage: [
     ['Okay, so, small steps. Small steps are still steps.', "That's... fine. I'm writing \"fine\"."],
@@ -181,21 +195,33 @@ const LV_TIER = [
 
 // ---------------------------------------------------------------- the show
 // Played on the fight's own screen after its VICTORY, one level at a time. Times are the wall clock (App.wall).
-const LV_T = { rows: 0.55, row: 0.17, tier: 0.35 };
+// (v0.61.0) the user: "it shows the screen, THEN it shows the next level appear, and then ... it goes down the stat list ...
+// and the stats that get the level up appear and get their + stats ... and THEN the wheel"
+// (v0.61.0, second ask) "it zooms in on a character and as they play their level up animation, a 'level up!' appears above
+// their head, then the right window appears stylishly, showing Level 6 -> and then the seven like appears in a fancy way".
+// intro: the close-up (their XP bar fills over their head, LEVEL UP! bursts out of it in a column of light); every
+// time after it is counted from the slab's arrival (s0)
+const LV_T = { intro: 1.7, again: 1.25, bench: 1.0, xp: [0.2, 0.75], burst: 0.8, level: 0.6, ladder: 1.1, rise: 0.38, skip: 0.14, tier: 0.3 };
+const LV_FACE = { hero: 'determined', mage: 'happy', duelist: 'smirk', archer: 'grin', healer: 'smile' };
 const LevelShow = {
   on: false, q: [], i: 0, t0: 0, phase: '', sel: 0, done: null,
   start(q, done) { this.on = true; this.q = q; this.i = 0; this.done = done; this.begin(); },
   get E() { return this.q[this.i]; },
   begin() {
     const E = this.E;
+    this.camFrom = typeof View !== 'undefined' && View.camNow ? Object.assign({}, View.camNow) : null;          // (v0.61.0: pan from wherever the camera is)
     this.t0 = App.wall; this.phase = 'show'; this.sel = Math.max(0, LV_STATS.indexOf(Object.keys(LV_GROWTH[E.kind]).sort((a, b) => LV_GROWTH[E.kind][b] - LV_GROWTH[E.kind][a])[0]));
     this.again = null; this.flash = null; this.line = LV_LINES[E.kind] ? LV_LINES[E.kind][E.tier][E.to % 2].replace('{n}', E.to) : '';
-    this.ticked = 0; this.tiered = false;
-    Sfx.play('lvOpen');
-    if (typeof Coach !== 'undefined') Coach.start('lvRoll');          // (v0.59.0) the first level-up teaches each part
+    this.ticked = 0; this.tiered = false; this.popped = false; this.burst = false; this.slabbed = false;
+    // the close-up first (shorter for a second level of the same fighter, and for the bench); their victory as it starts
+    const prev = this.i > 0 && this.q[this.i - 1].kind === E.kind;
+    this.s0 = E.bench ? LV_T.bench : prev ? LV_T.again : LV_T.intro;
+    if (!E.bench && !prev) this.again = App.wall;
+    // the ladder: when the marker reaches each stat, and how long it stays
+    let t = this.s0 + LV_T.ladder; this.rungs = LV_STATS.map(k => { const d = E.ups[k] ? LV_T.rise : LV_T.skip, R = { t, d }; t += d; return R; }); this.ladEnd = t;
   },
-  rowsEnd() { return LV_T.rows + LV_STATS.length * LV_T.row; },
-  tierAt() { return this.rowsEnd() + LV_T.tier; },
+  rowsEnd() { return this.ladEnd; },
+  tierAt() { return this.ladEnd + LV_T.tier; },
   // the slot under the marker now (the wheel turns at a steady speed from when it starts)
   slot() { const d = LV_SLOT * [0.9, 1, 1.25, 1.5][['strict', 'normal', 'generous', 'assist'].indexOf(Settings.windows)] || LV_SLOT; return { d, i: Math.floor((App.wall - this.wheelT) / d) }; },
   key(code) {
@@ -222,7 +248,7 @@ const LevelShow = {
     if (this.phase === 'land' && go && App.wall - this.landT > 0.35) this.next();
   },
   // (v0.56.0) the mouse: while picking, the cursor lights a stat and a click on it spins for it; any other click is Space
-  statAt(x, y) { const X = 318, Y = 54, x0 = X + 30 - 8, i = Math.floor((y - (Y + 76 - 8)) / 15); return x >= x0 && x < x0 + 300 - 46 && i >= 0 && i < LV_STATS.length ? i : -1; },
+  statAt(x, y) { const G = this.geo(), i = Math.floor((y - (G.row(0) - 8)) / 16); return x >= G.x0 - 8 && x < G.x0 + G.W - 54 && i >= 0 && i < LV_STATS.length ? i : -1; },
   hover(x, y) { if (this.phase !== 'pick') return; const i = this.statAt(x, y); if (i >= 0 && i !== this.sel) { this.sel = i; Sfx.play('ui'); } },
   click(x, y, button) {
     if (button !== 0) return;
@@ -239,9 +265,13 @@ const LevelShow = {
     const held = typeof Coach !== 'undefined' && Coach.on; if (held && this.lastW) this.t0 += App.wall - this.lastW; this.lastW = App.wall; if (held) return;          // (v0.59.0) a lesson up: the show waits
     const E = this.E, q = App.wall - this.t0;
     if (this.phase !== 'show') return;
-    // a chime as each stat that rose comes up, higher each time
-    const shown = Math.floor((q - LV_T.rows) / LV_T.row) + 1;
-    while (this.ticked < Math.min(shown, LV_STATS.length)) { const k = LV_STATS[this.ticked]; if (E.ups[k]) Sfx.play('lvTick', 0, Object.keys(E.ups).indexOf(k)); this.ticked++; }
+    if (!this.burst && q >= (this.s0 === LV_T.intro ? LV_T.burst : 0.05)) { this.burst = true; Sfx.play('lvBright'); }
+    if (!this.slabbed && q >= this.s0) { this.slabbed = true; Sfx.play('lvOpen'); }
+    // (v0.61.0) the level lessons wait until the whole level has been seen
+    if (q >= this.tierAt() + 0.7 && typeof Coach !== 'undefined') Coach.start('lvRoll');
+    if (!this.popped && q >= this.s0 + LV_T.level) { this.popped = true; Sfx.play('lvStop'); }
+    // a chime as the marker reaches each stat that rose, higher each time (a skipped one is quiet)
+    while (this.ticked < LV_STATS.length && q >= this.rungs[this.ticked].t) { const k = LV_STATS[this.ticked]; if (E.ups[k]) Sfx.play('lvTick', 0, Object.keys(E.ups).indexOf(k) + 1); this.ticked++; }
     if (!this.tiered && q >= this.tierAt()) {
       this.tiered = true;
       Sfx.play(['lvPlain', 'lvGood', 'lvGreat', 'lvPerfect'][E.tier]);
@@ -257,8 +287,11 @@ const LevelShow = {
   cam(c) {
     if (!this.on) return null;
     const v = this.vis(); if (!v) return null;
-    const k = smooth(clamp((App.wall - (this.i === 0 ? this.t0 : this.t0 - 0.5)) / 0.5, 0, 1)), z = 2.0;
-    return { z: lerp(c.z, z, k), x: lerp(c.x, v.x + 62, k), y: lerp(c.y, v.y - 30, k) };
+    // (v0.61.0) a real close-up: in on them, centred, while LEVEL UP! plays; as the slab comes in they move left of the
+    // middle to make room. From one fighter to the next (top of the party panel to the bottom) the camera pans across.
+    const q = App.wall - this.t0, from = this.camFrom || c, k = smooth(clamp(q / 0.6, 0, 1)), sk = smooth(clamp((q - this.s0 + 0.1) / 0.45, 0, 1));
+    const z = lerp(2.7, 2.15, sk), tx = v.x + lerp(0, 165 / z, sk);          // (after a win the camera stands wide, z 1)
+    return { z: lerp(from.z, z, k), x: lerp(from.x, tx, k), y: lerp(from.y, v.y - 30, k) };
   },
   // their victory again, for a great or perfect level (View's victory poses ask): seconds into it, or null
   againOf(u) { return this.on && this.again !== null && this.E && u.kind === this.E.kind ? App.wall - this.again : null; },
@@ -269,72 +302,135 @@ const LevelShow = {
     out.push({ x: v.x, y: v.y - 22, r: this.E.tier >= 3 ? 70 : 48, col: this.E.tier >= 3 ? [255, 250, 230] : [255, 200, 110], a: (this.E.tier >= 3 ? 0.4 : 0.28) * k * (0.85 + 0.15 * Math.sin(App.wall * 4)) });
   },
 
+  // (v0.61.0) the slab's parts, for drawing and for the lessons' spotlight: [x, y, w, h]
+  geo() { const X = 300, Y = 18, W = 332, x0 = X + 26; return { X, Y, W, H: 324, x0, row: i => Y + 104 + i * 16 }; },
+  rect(part) {
+    const { X, Y, W, x0 } = this.geo();
+    return { head: [X + 10, Y + 6, 230, 74], level: [X + 86, Y + 30, 140, 32], xp: [X + 86, Y + 58, 236, 20], stats: [X + 10, Y + 80, W - 20, 128],
+      gain: [x0 - 6, Y + 80, 100, 128], bonus: [x0 + 202, Y + 80, 92, 128], tier: [X + 10, Y + 214, W - 20, 58],
+      wheel: [X + 10, Y + 272, W - 20, 50], skill: [X - 8, Y - 16, W + 4, 18] }[part] || null;
+  },
   draw() {
     if (!this.on) return;
-    const g = UI.g, E = this.E, q = App.wall - this.t0, K = KITS[E.kind], open = smooth(clamp(q / 0.35, 0, 1));
+    const g = UI.g, E = this.E, q = App.wall - this.t0, K = KITS[E.kind], show = this.phase === 'show', qs = show ? q - this.s0 : 9, open = easeOut(clamp(qs / 0.3, 0, 1));
     const v = this.vis(), at = v ? View.toUI(v.x, v.y - 24) : { x: 150, y: 210 };
     // the stage dims round them
     g.save();
     const grd = g.createRadialGradient(at.x, at.y, 30, at.x, at.y, 260);
-    grd.addColorStop(0, 'rgba(5,4,10,0)'); grd.addColorStop(1, 'rgba(5,4,10,' + (0.72 * open).toFixed(3) + ')');
+    grd.addColorStop(0, 'rgba(5,4,10,0)'); grd.addColorStop(1, 'rgba(5,4,10,' + (0.72 * clamp(q / 0.5, 0, 1)).toFixed(3) + ')');
     g.fillStyle = grd; g.fillRect(0, 0, AW, AH);
     g.restore();
     // a bench member, who isn't on the stage: drawn big on the left, doing their victory
     if (!v) {
-      g.save(); g.globalAlpha = open * 0.8; uiBox(0, 0, AW, AH, '#05040a'); g.restore();
+      const bk = clamp(q / 0.3, 0, 1);
+      g.save(); g.globalAlpha = bk * 0.8; uiBox(0, 0, AW, AH, '#05040a'); g.restore();
       const S = this.benchS = this.benchS && this.benchS.kind === E.kind ? this.benchS : { kind: E.kind }, st = vicSprite(S, E.kind, q);
-      g.save(); g.scale(3, 3); sprDraw(g, st, 46, 92, { alpha: open }); g.restore();
+      g.save(); g.scale(3, 3); sprDraw(g, st, 46, 92, { alpha: bk }); g.restore();
       uiText('FROM THE BENCH', 138, 300, { color: HY.dim, align: 'center', track: 2 });
     }
     // the white flash of a perfect level, a softer gold one for good and great
     if (this.flash) { const f = clamp(1 - (App.wall - this.flash.t0) / (E.tier >= 3 ? 0.7 : 0.35), 0, 1); if (f > 0) { g.save(); g.globalAlpha = f * this.flash.a; uiBox(0, 0, AW, AH, E.tier >= 3 ? '#ffffff' : '#ffd890'); g.restore(); } }
-    // the slab: who, the level, each stat
-    const X = 318 + Math.round((1 - open) * 60), Y = 54, W = 300, x = X + 30;
-    uiCut(X, Y, W, 262, { cut: 'left', lean: 16, fade: 4, embers: 3 });
-    uiText(K.name.toUpperCase(), x, Y + 22, { color: HY.hot[2], track: 2 });
-    uiText('LEVEL', x, Y + 46, { color: HY.dim, track: 1 });
-    lvNum(String(E.from), E.kind, 2, x + 44, Y + 50, { tone: 'dim' });
-    uiText('>', x + 76, Y + 46, { color: HY.dim });
-    const pop = clamp((q - 0.25) / 0.2, 0, 1);
-    if (pop > 0) lvNum(String(E.to), E.kind, 3, x + 92, Y + 52 - Math.round((1 - pop) * 6), { flash: pop < 1 });
-    const base = fighterWith(E.kind, []);
+    this.drawIntro(g, E, q, v);
+    if (show && qs < 0) return;
+    // (v0.61.0) the slab, in parts: who and their level, their experience; the stats; the word; the bonus. It slashes in
+    // from the right: fast, its left edge white-hot for a moment, the sword trail running under it.
+    const G0 = this.geo(), X = G0.X + Math.round((1 - open) * 150), Y = G0.Y, W = G0.W, x0 = G0.x0 + (X - G0.X);
+    g.save(); g.globalAlpha *= clamp(qs / 0.12, 0, 1); uiCut(X, Y, W, G0.H, { cut: 'left', lean: 16, fade: 4, embers: 3 }); g.restore();
+    if (show && qs < 0.45) { const hk = 1 - clamp(qs / 0.45, 0, 1); g.save(); g.globalAlpha *= hk; uiBox(X - 1, Y, 2, G0.H, '#fff6dc'); g.restore(); uiTrail(X - 8, Y + G0.H + 3, Math.round(W * 0.8), clamp(qs / 0.3, 0, 1)); }
+    // who: their face, their name, the level (the new number pops in a beat after the slab is up)
+    if (typeof TalkFaces !== 'undefined' && TalkFaces.has(E.kind)) uiPortrait(E.kind, LV_FACE[E.kind] || 'neutral', X + 16, Y + 8, 64);
+    uiText(K.name.toUpperCase(), X + 92, Y + 20, { color: HY.hot[2], track: 2 });
+    uiText('LEVEL', X + 92, Y + 44, { color: HY.dim, track: 1 });
+    const pq = show ? qs - LV_T.level : 9, pop = clamp(pq / 0.22, 0, 1);
+    lvNum(String(E.from), E.kind, 2, X + 136, Y + 50, { tone: pop > 0 ? 'dim' : undefined });
+    uiText('>', X + 168, Y + 46, { color: pq > -0.25 ? HY.cream : HY.dim });
+    if (pop > 0) {
+      // falls in from above and a size bigger, lands with a flash, a ring opens round it
+      const s = 1 + (1 - easeOut(pop)) * 0.8, nx = X + 196, ny = Y + 54 - Math.round((1 - easeOut(pop)) * 22);
+      g.save(); g.translate(nx, ny); g.scale(s, s); lvNum(String(E.to), E.kind, 3, -12, 0, { flash: pq < 0.3 }); g.restore();
+      if (pq > 0.2 && pq < 0.7) { const rk = (pq - 0.2) / 0.5; g.save(); g.globalAlpha *= 1 - rk; uiRing(nx, ny - 12, Math.round(8 + rk * 26), '#ffe08c'); g.restore(); }
+    }
+    // experience toward the next level
+    const R = Levels.rec(E.kind), need = lvNeed(R.lv), xk = R.lv >= LV_MAX ? 1 : clamp(R.xp / need, 0, 1);
+    uiText('XP', X + 92, Y + 70, { color: HY.dim, track: 1 });
+    uiBox(X + 108, Y + 65, 96, 5, '#1a1016'); uiBox(X + 108, Y + 65, Math.round(96 * xk), 5, '#ffc062'); uiBox(X + 108, Y + 65, Math.round(96 * xk), 1, '#fff0c8');
+    uiText(R.lv >= LV_MAX ? 'Highest level' : R.xp + ' / ' + need + ' to level ' + (R.lv + 1), X + 316, Y + 70, { color: HY.dim, align: 'right' });
+    // the stats: a heading, then a rung each. The marker goes down them one at a time; where a stat rose, its +N slides
+    // out of its name and fades in, and its number goes up; where it didn't, nothing, and the marker moves on.
+    uiText('STATS', x0 - 8, Y + 90, { color: HY.hot[2], track: 2 });
+    uiText(this.phase === 'show' ? '' : 'BONUS', x0 + 208, Y + 90, { color: HY.faint, track: 1 });
+    const base = fighterWith(E.kind, []), Gr = LV_GROWTH[E.kind] || LV_GROWTH.hero;
     LV_STATS.forEach((k, i) => {
-      const ry = Y + 76 + i * 15, show = q >= LV_T.rows + i * LV_T.row || this.phase !== 'show', up = E.ups[k] || 0, b = E.bonus && E.bonus.k === k ? E.bonus.add : 0;
-      if (!show) return;
+      const ry = G0.row(i), R1 = this.rungs[i], up = E.ups[k] || 0, b = E.bonus && E.bonus.k === k ? E.bonus.add : 0;
+      const now = k === 'hp' ? base.hp : base.st[k], was = now - up - b, pc = k === 'crit' ? '%' : '';
+      const here = show && q >= R1.t && q < R1.t + R1.d, past = !show || q >= R1.t;
+      const s = !show ? 1 : clamp((q - R1.t) / 0.24, 0, 1), landed = up && s >= 1;
       const pick = (this.phase === 'pick' || this.phase === 'wheel') && this.sel === i;
-      if (pick) { uiBox(x - 8, ry - 8, W - 46, 13, '#3a2418'); uiBox(x - 8, ry - 8, 2, 13, HY.hot[1]); }
-      const now = k === 'hp' ? base.hp : base.st[k], was = now - up - b;
-      uiText(STAT_NAME[k], x, ry, { color: up || b ? HY.cream : HY.faint });
-      uiText(String(was) + (k === 'crit' ? '%' : ''), x + 96, ry, { color: HY.dim, align: 'right' });
-      if (up || b) {
-        const since = q - (LV_T.rows + i * LV_T.row), s = this.phase === 'show' ? clamp(since / 0.12, 0, 1) : 1;
-        uiText('+' + (up + b), x + 124 - Math.round((1 - s) * 8), ry, { color: b && !up ? '#ffe08c' : HY.gold, edge: 'line' });
-        uiText(String(now) + (k === 'crit' ? '%' : ''), x + 216, ry, { color: '#ffffff', align: 'right', edge: 'line' });
-        if (b) uiText('BONUS', x + 230, ry, { color: E.bonus.n === Math.max(...(this.wheel || LV_WHEEL)) ? '#ffe08c' : HY.dim });
-      } else uiText(String(now) + (k === 'crit' ? '%' : ''), x + 216, ry, { color: HY.faint, align: 'right' });
-      // (v0.59.0) while picking: the most each stat's bonus can give (a stat behind for this level spins the big wheel)
-      if (this.phase === 'pick' && !b) { const W = lvWheel(E.kind, k), top = lvBonusPts(k, Math.max(...W)); uiText('up to +' + top, x + 230, ry, { color: W === LV_WHEEL ? (pick ? '#ffe08c' : HY.gold) : HY.faint }); }
+      if (pick) { uiBox(x0 - 8, ry - 8, W - 46, 13, '#3a2418'); uiBox(x0 - 8, ry - 8, 2, 13, HY.hot[1]); }
+      if (here) { uiBox(x0 - 8, ry - 8, W - 46, 13, '#24160f'); uiText('>', x0 - 16, ry, { color: HY.hot[1] }); }
+      uiText(STAT_NAME[k], x0, ry, { color: past && !up && show ? HY.faint : up && past ? HY.cream : HY.body });
+      // the +N: out of the name, to the right, fading in
+      if (up && past) { g.save(); g.globalAlpha *= s; uiText('+' + up, x0 + Math.round(easeOut(s) * 40), ry, { color: HY.gold, edge: 'line' }); g.restore(); }
+      // the number: what it was, then (as the +N lands) what it is now, with a flash
+      const shownNow = landed ? now - b : was, fl = landed && show && q < R1.t + 0.4;
+      uiText(String(shownNow + (b && this.phase === 'land' ? b : 0)) + pc, x0 + 124, ry, { color: fl ? '#ffffff' : landed || b ? '#ffffff' : HY.dim, align: 'right', edge: landed ? 'line' : undefined });
+      // the bonus column: what was won, or (while picking) the most it can give
+      if (b) uiText('+' + b + ' BONUS', x0 + 208, ry, { color: E.bonus.n === Math.max(...(this.wheel || LV_WHEEL)) ? '#ffe08c' : HY.gold });
+      else if (this.phase === 'pick') { const Wh = lvWheel(E.kind, k), top = lvBonusPts(k, Math.max(...Wh)); uiText('up to +' + top, x0 + 208, ry, { color: Wh === LV_WHEEL ? (pick ? '#ffe08c' : HY.gold) : HY.faint }); }
     });
     // the word, and what they say
     const tq = q - this.tierAt(), T = LV_TIER[E.tier];
-    if (this.phase !== 'show' || tq > 0) {
-      const s = this.phase === 'show' ? clamp(tq / 0.12, 0, 1) : 1, big = E.tier >= 2 && s < 1 ? 1 + (1 - s) * 0.6 : 1;
-      const wy = Y + 210, hot = this.phase === 'show' && tq < 0.08;
+    if (!show || tq > 0) {
+      const s = show ? clamp(tq / 0.12, 0, 1) : 1, big = E.tier >= 2 && s < 1 ? 1 + (1 - s) * 0.6 : 1;
+      const wy = Y + 246, hot = show && tq < 0.08;
       g.save(); g.translate(X + W / 2 + 6, wy); g.scale(big, big);
       uiText(T.word, 0, 0, { font: 'M', n: T.n, color: hot ? '#ffffff' : T.col, edge: 'line', align: 'center', track: 2, cut: E.tier >= 1 });
       g.restore();
-      if (E.tier >= 3 && Math.floor(App.wall * 8) % 2 && this.phase === 'show') uiText(T.word, X + W / 2 + 6, wy, { font: 'M', n: T.n, color: '#ffe08c', edge: 'line', align: 'center', track: 2 });
-      if (this.line) { const n = this.phase === 'show' ? Math.floor(clamp((tq - 0.15) * 40, 0, this.line.length)) : this.line.length; uiWrap('"' + this.line.slice(0, n) + (n < this.line.length ? '' : '"'), x - 4, wy + 18, W - 46, { color: HY.body }); }
+      if (E.tier >= 3 && Math.floor(App.wall * 8) % 2 && show) uiText(T.word, X + W / 2 + 6, wy, { font: 'M', n: T.n, color: '#ffe08c', edge: 'line', align: 'center', track: 2 });
+      if (this.line) { const n = show ? Math.floor(clamp((tq - 0.15) * 40, 0, this.line.length)) : this.line.length; uiWrap('"' + this.line.slice(0, n) + (n < this.line.length ? '' : '"'), X + 24, wy + 13, W - 46, { color: HY.body }); }
     }
-    // the bonus: pick a stat, then the wheel
-    if (this.phase === 'pick') uiKeys([['UP/DOWN', 'pick a stat'], ['SPACE', 'spin for a bonus']], X + W / 2 + 6, Y + 278);
-    if (this.phase === 'wheel' || this.phase === 'land') this.drawWheel(X + W / 2 + 6, Y + 276);
+    // the bonus: its own box under the rest
+    if (!show) {
+      uiSlab(X + 12, Y + 274, W - 24, 46, { lean: 8 });
+      uiText('BONUS', X + 24, Y + 286, { color: HY.hot[2], track: 2 });
+      if (this.phase === 'pick') uiText('Pick a stat with UP and DOWN, then press SPACE to spin.', X + 70, Y + 286, { color: HY.body });
+      if (this.phase === 'wheel' || this.phase === 'land') this.drawWheel(X + W / 2 + 6, Y + 304);
+    }
     if (this.phase === 'land') {
       const lq = App.wall - this.landT;
-      E.learned.forEach((id, j) => { if (lq > 0.25 + j * 0.2) { uiSlab(X - 6, Y - 26 - j * 18, W, 16, { lean: 8 }); uiText('NEW SKILL: ' + MOVES[id].name.toUpperCase(), X + W / 2, Y - 15 - j * 18, { color: '#ffe08c', align: 'center', track: 1, edge: 'line' }); } });
-      if (lq > 0.35) uiKeys([['SPACE', this.i < this.q.length - 1 ? 'next' : 'go on']], X + W / 2 + 6, Y + 302);
+      E.learned.forEach((id, j) => { if (lq > 0.25 + j * 0.2) { uiSlab(X - 6, Y - 16 - j * 18, W, 16, { lean: 8 }); uiText('NEW SKILL: ' + MOVES[id].name.toUpperCase(), X + W / 2, Y - 5 - j * 18, { color: '#ffe08c', align: 'center', track: 1, edge: 'line' }); } });
+      if (lq > 0.35) uiKeys([['SPACE', this.i < this.q.length - 1 ? 'next' : 'go on']], X + W / 2 + 6, Y + G0.H + 10);
     }
-    if (this.phase === 'show') uiKeys([['SPACE', 'skip']], X + W / 2 + 6, Y + 278);
+    if (this.phase === 'pick') uiKeys([['UP/DOWN', 'pick a stat'], ['SPACE', 'spin']], X + W / 2 + 6, Y + G0.H + 10);
+    if (show) uiKeys([['SPACE', 'skip']], X + W / 2 + 6, Y + G0.H + 10);
+  },
+  // (v0.61.0) the close-up: over their head a thin XP bar fills to the brim, then LEVEL UP! bursts out of it with a
+  // column of light up through them; the word holds until the slab comes in, then lifts away and fades
+  drawIntro(g, E, q, v) {
+    if (this.phase !== 'show') return;
+    const full = this.s0 === LV_T.intro, head = v ? View.toUI(v.x, v.y + (v.lift || 0) - 36) : { x: 138, y: 120 }, feet = v ? View.toUI(v.x, v.y) : { x: 138, y: 290 };
+    if (full && q < LV_T.burst + 0.1) {
+      const k = clamp((q - LV_T.xp[0]) / (LV_T.xp[1] - LV_T.xp[0]), 0, 1), w = 40, x = Math.round(head.x - w / 2), y = Math.round(head.y);
+      g.save(); g.globalAlpha *= clamp(q / 0.15, 0, 1);
+      uiBox(x - 1, y - 1, w + 2, 5, '#0a0607'); uiBox(x, y, Math.round(w * smooth(k)), 3, k >= 1 ? '#fff6dc' : '#ffc062');
+      uiText('XP', x - 4, y + 4, { color: HY.dim, align: 'right' });
+      g.restore();
+    }
+    const bq = q - (full ? LV_T.burst : 0.05);
+    if (bq < 0) return;
+    // the column of light: up from their feet, gone in under a second
+    if (bq < 0.9) {
+      const k = bq / 0.9, top = head.y - 60, hw = Math.round(10 + 10 * (1 - k));
+      const gr = g.createLinearGradient(0, feet.y, 0, top);
+      gr.addColorStop(0, 'rgba(255,224,140,' + (0.5 * (1 - k)).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,240,200,0)');
+      g.save(); g.fillStyle = gr; g.fillRect(Math.round(feet.x - hw), Math.round(top), hw * 2, Math.round(feet.y - top)); g.restore();
+    }
+    // the word: struck in big over their head, settling, then away as the slab arrives
+    const out = clamp((q - this.s0 - 0.1) / 0.4, 0, 1); if (out >= 1) return;
+    const s = 1 + (1 - easeOut(clamp(bq / 0.18, 0, 1))) * 0.9, hot = bq < 0.08;
+    g.save(); g.globalAlpha *= 1 - out; g.translate(Math.round(head.x), Math.round(head.y - 6 - out * 18)); g.scale(s, s);
+    uiText('LEVEL UP!', 0, 0, { font: 'M', n: 2, color: hot ? '#ffffff' : '#ffe08c', edge: 'line', align: 'center', track: 2, cut: true });
+    g.restore();
   },
   // the strip of numbers going by under the marker (each "+n" in the picked stat's own amount)
   drawWheel(cx, y) {
@@ -349,7 +445,7 @@ const LevelShow = {
       uiText('+' + lvBonusPts(k, n), px, y, { color: lit, align: 'center', edge: bright ? 'line' : undefined });
     }
     uiBox(cx - 1, y - 15, 3, 2, '#ffffff'); uiBox(cx, y - 13, 1, 2, '#ffffff'); uiBox(cx - 1, y + 5, 3, 2, '#ffffff');
-    if (!stopped) uiText(STAT_NAME[k] + ': press as the bright number passes', cx, y + 20, { color: HY.dim, align: 'center' });
+    if (!stopped) uiText(STAT_NAME[k] + ': press SPACE as the bright number passes the marker', cx, y + 13, { color: HY.dim, align: 'center' });
   },
 };
 // a number in a fighter's own lettering (js/nums.js), its foot at y

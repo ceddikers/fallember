@@ -87,7 +87,7 @@ const MOVES = {
   // speeding you up"): two actions on a clean press, one on a good one.
   quickSlash: {
     name: 'Quick Slash', who: 'hero', reach: 58, cost: 1, delay: 0.6, kind: 'press',
-    hint: 'One light cut. Press as it lands.',
+    hint: 'One light cut at the targeted enemy. Press as it lands.',
     note: 'Time it right to get Haste: 2 turns for a clean press, 1 for a good one.',
     lead: [[0.08, 'ready', 0.07], [0.24, 'dash', 0.15, 'out']],
     blows: [
@@ -101,8 +101,8 @@ const MOVES = {
   // Rising Ember (press): a low uppercut that carries him into the air, then a plunging two-handed slam.
   risingEmber: {
     name: 'Rising Ember', who: 'hero', reach: 56, cost: 2, delay: 1.4, kind: 'press', el: 'fire',
-    hint: 'An uppercut, then a plunging slam. Press as each lands.',
-    note: 'Time the slam right and the enemy\'s next turn comes later.',
+    hint: 'An uppercut, then a plunging slam, on the targeted enemy. Press as each lands.',
+    note: "Time the slam right and the target's next turn comes later.",
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.62, input: 'press', wt: 7, str: 1.25, mag: 0.3, wind: -0.22, sfx: 'windB',
@@ -119,7 +119,7 @@ const MOVES = {
   // blade flares and he runs it through.
   heartfire: {
     name: 'Heartfire', who: 'hero', reach: 60, cost: 3, delay: 1.8, kind: 'hold', el: 'fire',
-    hint: 'Hold the key while the blade charges. Let go as it flares.',
+    hint: 'A charged cut at the targeted enemy. Hold the key while the blade charges. Let go as it flares.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 1.6, input: 'hold', wt: 22, str: 3.6, mag: 1.2, wind: -1.1, sfx: 'charge', pierce: true,
@@ -138,7 +138,7 @@ const MOVES = {
   lastEmber: {
     name: 'Last Ember', who: 'hero', reach: 56, cost: 6, delay: 1.8, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
     hint: 'First press the two keys by him to charge. Then press each of the five cut keys as its square closes.',
-    note: 'Hit both charge keys in time for full power.',
+    note: 'Hits the targeted enemy. Hit both charge keys in time for full power.',
     // (dashAt: when he pushes off: after the charge)
     dashAt: 2.5,          // (v0.56.0: 0.5 s later, after the slower charge keys)
     // (v0.15.3, the user: "two buttons can be at the initial charge but the rest can be while attacking and
@@ -220,7 +220,7 @@ const MOVES = {
   wispBolts: {
     // (echo: v0.17.1, the motes linger like dew: three in time leave a water Echo, so her basic attack sets up
     // the freezing Lance and the arcing Lattice; in the bot fights a twist came up about once a fight)
-    name: 'Wisp Bolts', who: 'mage', ranged: true, noCut: true, hint: 'Three bits of frost, thrown at one enemy. Clean presses earn Focus.', echo: 'water',
+    name: 'Wisp Bolts', who: 'mage', ranged: true, noCut: true, hint: 'Three bits of frost, thrown at the targeted enemy. Clean presses earn Focus.', echo: 'water',
     lead: [[0.12, 'ready', 0.1]],
     blows: [
       { at: 0.46, input: 'press', beat: true, wt: 0, wind: -0.08, sfx: 'mote', mote: 1,
@@ -244,7 +244,7 @@ const MOVES = {
   // Frost Lance: E W Q. Ice grows on the book through the keys, then she throws it through one enemy.
   frostLance: {
     name: 'Frost Lance', who: 'mage', ranged: true, cost: 2, delay: 1, kind: 'cast', el: 'frost', noCut: true, seq: 'EWQ', echo: 'frost', uses: 'water',
-    hint: 'A spear of ice, thrown at one enemy.',
+    hint: 'A spear of ice, thrown at the targeted enemy.',
     note: 'Hit every key in time for full power.',
     // (v0.15.7) one steady row: E W Q come up together, evenly spaced
     qte: { groups: [[0, 1, 2]] },
@@ -289,7 +289,7 @@ const MOVES = {
     // (v0.15.8, the user: "a set for the build of the lattice and a press to execute") Q A W S burst up
     // together and build the net, a node a key, in a quick run; a second later E comes up alone and drops it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'burst' },
-    hint: 'A net of lightning, dropped on the enemy.',
+    hint: 'A net of lightning, dropped on the targeted enemy.',
     note: 'Hit every key in time for full power.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
@@ -366,8 +366,8 @@ const MOVES = {
     // (v0.15.3, no row: "i don't want the row") all five keys come up in an arc round her, one after
     // another, and are pressed in order round it
     qte: { groups: [[0, 1, 2, 3, 4]], style: 'arc' },
-    hint: 'Five elements, one after another, all thrown at one enemy.',
-    note: 'Hits one enemy with five elements, one at a time, then all five at once.',
+    hint: 'Five elements, one after another, all thrown at the targeted enemy.',
+    note: 'Hits the target with five elements, one at a time, then all five at once.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.9, input: 'press', beat: true, wt: 0, el: 'frost', wind: -0.1, sfx: 'rune', ult: 'charge', keys: [[-0.06, 'trA', 0.05], [0, 'trAh', 0.04, 'in']] },

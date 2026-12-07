@@ -80,6 +80,33 @@ const View = {
   },
   mkVis(u) { return { u, art: ART[artOf(u.kind)], st: {}, key: '', x: u.x, y: u.y, lift: 0, hit: null, flashT: -9, fallT: null, hpLag: u.hp, lagT: 0, react: null }; },
   of(u) { return this.vis[u.id]; },
+  // (v0.61.0) Second Wind: a thin gold halo over each fighter it still guards, bobbing a little and glinting now and then.
+  // When it saves them it breaks: the ring flies apart in bits that fall and fade.
+  drawHalos(q, t) {
+    const F = this.F; if (!F || !F.mods.lastStand) return;
+    for (const u of F.units) {
+      if (u.side !== 'hero') continue;
+      const v = this.of(u); if (!v || !v.art) continue;
+      const hx = Math.round(v.x), hy = Math.round(v.y + (v.lift || 0) - (v.art.tall || 46) + 6 + Math.sin(t * 2.2 + u.id) * 1);
+      const gone = this.haloGone && this.haloGone[u.id];
+      if (!u.stood && !u.down) {
+        for (let i = 0; i < 28; i++) {
+          const a = i / 28 * TAU, x = Math.round(hx + Math.cos(a) * 7), y = Math.round(hy + Math.sin(a) * 2), front = Math.sin(a) > 0;
+          const glint = Math.floor((t * 1.3 + u.id * 0.37) % 3 * 28) === i;
+          q.fillStyle = glint ? '#ffffff' : front ? '#ffe08c' : '#b8884a';
+          q.globalAlpha = front ? 0.95 : 0.6; q.fillRect(x, y, 1, 1);
+        }
+        q.globalAlpha = 1;
+      } else if (gone != null && t >= gone && t < gone + 0.7) {
+        const k = (t - gone) / 0.7;
+        for (let i = 0; i < 14; i++) {
+          const a = i / 14 * TAU, r = 7 + k * 14, x = Math.round(hx + Math.cos(a) * r), y = Math.round(hy + Math.sin(a) * (2 + k * 6) + k * k * 16);
+          q.globalAlpha = 1 - k; q.fillStyle = i % 3 ? '#ffe08c' : '#ffffff'; q.fillRect(x, y, k < 0.4 ? 2 : 1, 1);
+        }
+        q.globalAlpha = 1;
+      }
+    }
+  },
   // (v0.38.0) a swap: the one leaving runs off the left of the stage (drawn until gone), the one coming runs in from
   // it to the empty place and pulls up there
   swapRun(e) {
@@ -541,7 +568,7 @@ const View = {
   // where v0.8.5 put a new word on top of the last one.
   perfect(a, t, c) {
     a.perfN = (a.perfN || 0) + 1;
-    const text = a.perfN > 1 ? 'PERFECT x' + a.perfN : 'PERFECT', P = this.perf;
+    const text = a.perfN > 1 ? 'CLEAN BLOCK x' + a.perfN : 'CLEAN BLOCK', P = this.perf;          // (v0.61.0: was PERFECT; perfect is the duelist's gold zone only)
     if (P && P.act === a && t < P.e.t0 + P.e.life) { P.e.text = text; P.e.bumpT = t; P.e.life = t - P.e.t0 + 0.75; }
     else this.perf = { act: a, e: this.num(a.target, c.x + 6, c.y - 2, text, 'perfect', t) };
   },
@@ -650,7 +677,7 @@ const View = {
       if (e.how === 'fall') Sfx.play('thud');
     }
     else if (e.type === 'mask' && !e.shown) { this.num(e.unit, null, 0, 'MASK ON', 'word', e.t + 0.05); Sfx.play('ui'); }
-    else if (e.type === 'stand') { this.num(e.unit, null, 0, 'SECOND WIND', 'heal', e.t + 0.15); Sfx.play('bellHit'); }      // (v0.27.0 boon)
+    else if (e.type === 'stand') { (this.haloGone || (this.haloGone = {}))[e.unit.id] = e.t; this.num(e.unit, null, 0, 'SECOND WIND', 'heal', e.t + 0.15); Sfx.play('bellHit'); }      // (v0.27.0 boon)
     else if (e.type === 'heal') this.num(e.unit, null, 0, '+' + e.heal, 'heal', e.t + 0.18);      // (gear: Brace that mends)
     else if (e.type === 'over') Sfx.play(e.result === 'won' ? 'win' : 'lose', 0.5);
   },
@@ -1336,6 +1363,7 @@ const View = {
     }
     if (typeof HeroFx !== 'undefined') { HeroFx.drawCharge(q, t, this); HeroFx.drawHeat(q, t, this); }
     if (typeof MageFx !== 'undefined') { MageFx.drawFx(q, t, this); MageFx.drawEchoes(q, t, this); }
+    this.drawHalos(q, t);          // (v0.61.0) Second Wind
     // the flare: a bright star on the blade at the peak
     const f = this.flare;
     if (f && t >= f.t0 && t < f.t0 + 0.16) {

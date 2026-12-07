@@ -62,7 +62,7 @@ Object.assign(MOVES, {
   lanternComet: {
     name: 'Lantern Comet', who: 'healer', ranged: true, cost: 2, delay: 1, kind: 'song', noCut: true,
     hint: 'A song of three quick notes. On the last note, she throws the lantern\'s light.',
-    note: 'Light damage to one enemy. If every press is clean, it is Blinded. Builds Resonance.',
+    note: 'Light damage to the targeted enemy. If every press is clean, the target is Blinded. Builds Resonance.',
     song: { start: 0.4, rest: 0.5, pats: [[0, 0.2, 0.4], [0, 0.25, 0.45], [0, 0.2, 0.45]], notes: [[81, 86, 90], [78, 83, 90], [86, 83, 90]], callKeys: HPL_COMET_CALL },
     lead: [[0.14, 'ready', 0.12]],
     blows: [

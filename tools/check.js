@@ -165,12 +165,12 @@ for (const id of [KITS.mage.basic, ...KITS.mage.skills, KITS.mage.ult]) { const 
 const mtotal = (id, foe, t) => MOVES[id].blows.reduce((n, b) => n + (b.beat || b.heal || b.ward || b.quicken ? 0 : fightDamage(Mg, foe, b, MOVES[id], t)), 0);
 for (const kind of ['tusker', 'duskwing', 'golem']) {
   const E = unit(kind), K = KITS[kind], chain = total('heroChain', E, 1.5);
-  out.push('  on a ' + K.name + (K.weak ? ' (weak ' + K.weak.join(', ') + ')' : '') + (K.resist ? ' (resists ' + K.resist.join(', ') + ')' : '') + ': ' + ['wispBolts', 'frostLance', 'stormLattice'].map(id => MOVES[id].name + ' ' + mtotal(id, E, 1.5) + ' (x' + (mtotal(id, E, 1.5) / chain).toFixed(2) + ' of his chain)').join(', ') + ', blind Frost Lance ' + mtotal('frostLance', E, 1.5 * BLIND));
+  out.push('  on a ' + K.name + (K.weak ? ' (weak ' + K.weak.join(', ') + ')' : '') + (K.resist ? ' (resists ' + K.resist.join(', ') + ')' : '') + ': ' + ['wispBolts', 'frostLance', 'stormLattice'].map(id => MOVES[id].name + ' ' + mtotal(id, E, 1.5) + ' (x' + (mtotal(id, E, 1.5) / chain).toFixed(2) + ' of his chain)').join(', '));
   out.push('    it hits her: ' + K.moves.map(id => MOVES[id].name + ' ' + MOVES[id].blows.map(b => { const d = fightDamage(E, Mg, b, MOVES[id], 1); return d + ' (' + pct(d / Mg.hp) + ')'; }).join(' + ')).join(',  '));
 }
-out.push('  Tidemend, every key clean: ' + Math.round(1.8 * Mg.st.mag * DMG_K) + ' (' + pct(1.8 * Mg.st.mag * DMG_K / H.hp) + ' of his health), blind ' + Math.round(1.8 * Mg.st.mag * DMG_K * BLIND));
+out.push('  Tidemend, every key clean: ' + Math.round(1.8 * Mg.st.mag * DMG_K) + ' (' + pct(1.8 * Mg.st.mag * DMG_K / H.hp) + ' of his health)');
 out.push('', 'PARTY BOT FIGHTS (the hero and the mage; enemies x' + PARTY_HP + ' health, x' + PARTY_STR + ' strength; ' + N + ' each)');
-for (const fight of ['golem', 'tuskers', 'pack']) for (const skill of [0.3, 0.6, 0.9]) for (const blind of skill === 0.9 ? [false, true] : [false]) {
+for (const fight of ['golem', 'tuskers', 'pack']) for (const skill of [0.3, 0.6, 0.9]) for (const blind of [false]) {
   let won = 0, mm = 0, T = 0, hp = [0, 0], turns = 0, spells = 0, heals = 0, list = [];
   const def = withParty(FIGHTS[fight], [{ kind: 'mage' }]);
   for (let s = 1; s <= N; s++) {

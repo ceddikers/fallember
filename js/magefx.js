@@ -506,14 +506,14 @@ const MageFx = {
   drawUI(t) {
     const F = App.F, a = F.act;
     if (!a || !this.caster(a.actor) || a.move.kind !== 'cast') return;
-    const V = View, v = V.of(a.actor), top = V.toUI(v.x, v.y - (v.art.tall || 46) - 14), blind = !!a.blind;
+    const V = View, v = V.of(a.actor), top = V.toUI(v.x, v.y - (v.art.tall || 46) - 14);
     const g = UI.g;
-    // the spell's name, and BLIND when it is cast from memory
+    // the spell's name
     const q0 = t - a.t0;
-    if (q0 < 2.4) uiText(a.move.name.toUpperCase() + (blind ? ' · FROM MEMORY' : ''), top.x, top.y - 26, { color: blind ? '#ffd27a' : HY.cream, edge: 'line', align: 'center', track: 1 });
+    if (q0 < 2.4) uiText(a.move.name.toUpperCase(), top.x, top.y - 26, { color: HY.cream, edge: 'line', align: 'center', track: 1 });
     const P = a.blows.filter(q => q.input !== 'auto');          // (v0.14.2: what lands by itself has no key)
     // (v0.15.3) the keys over her head, each spell in its own rhythm (moves.js qte; skillfx.js qteDraw)
-    qteDraw(t, a, P, { at: top, blind, pips: true });
+    qteDraw(t, a, P, { at: top, pips: true });
   },
 };
 

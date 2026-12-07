@@ -423,7 +423,7 @@ function skBranch(q, e, x, y, a, L, i, dt, u, depth) {
 // set is done the next comes up about a second later, alone (the user: "the next one should appear a
 // second or so later so the player can prepare ... instead of like queuing up next to it"). The moves
 // are timed for it: a set's first key is due at least QTE_REST + lead after the last key of the set before.
-// at: the point over the caster's head, in UI pixels. blind: letters hidden until pressed. pips: how many
+// at: the point over the caster's head, in UI pixels.. pips: how many
 // keys are left, as pips under the keys.
 const QTE_STEP = 0.1, QTE_REST = 1.0, QTE_POP = { row: 0.08, ripple: 0.12, flick: 0, burst: 0.06, arc: 0.07, stamp: 0 };
 // (plan 17) QTE_POS[style](j, n, o, B, a, S): more styles from outside (js/plus/*.js), where key j of a group of n stands
@@ -470,7 +470,7 @@ function qteDraw(t, a, P, o0) {
       uiBox(x - S / 2, y - S / 2 + pop, S, S, face);
       uiBox(x - S / 2, y + S / 2 - 2 + pop, S, 2, graded ? (ok ? HY.hot[2] : '#2a2632') : now ? HY.hot[3] : '#5a5266');
       if (style === 'stamp') uiBox(x - S / 2 + 2, y - S / 2 + 1 + pop, S - 4, 1, '#ffffff');
-      const letter = graded ? (b.key && SPELL_KEYS.includes(b.key) ? b.key : '·') : o.blind && b.pressT === null ? '' : b.input;
+      const letter = graded ? (b.key && SPELL_KEYS.includes(b.key) ? b.key : '·') : b.input;
       if (letter) uiText(SPELL_KEYS.includes(letter) && typeof keyLabel === 'function' ? keyLabel(letter) : letter.toUpperCase(), x, y + 4 + pop, { font: 'M', n: 1, color: graded && !ok ? '#2a2632' : '#1a1018', align: 'center' });
       if (graded && !ok) for (let k = 1; k < S - 1; k++) { uiBox(x - S / 2 + k, y - S / 2 + k, 1, 1, '#c02a30'); uiBox(x + S / 2 - 1 - k, y - S / 2 + k, 1, 1, '#c02a30'); }
       });

@@ -513,7 +513,10 @@ function drawHud(t) {
   // While a counter or an ultimate has the camera the whole interface gets out of the way (v0.8.5 put
   // away only half of it): what is at the top slides up, what is at the bottom slides down, and the
   // names and health over the enemies go.
-  const cam = View.camNow || View.camera(t), cutK = Math.max(HeroFx.cut(t), View.slowK(t), introHide(F, t)), hide = uiMotion() ? cutK : cutK > 0 ? 1 : 0;
+  // (v0.61.0) the user: "when a fight is won, the bottom left menu goes away like character status, action bar, etc. like clear
+  // the screen basically": a won fight puts it all away (VICTORY and the level-ups have the screen to themselves)
+  const endK = F.over === 'won' && App.overAt ? clamp((App.wall - App.overAt - 0.3) / 0.35, 0, 1) : 0;
+  const cam = View.camNow || View.camera(t), cutK = Math.max(HeroFx.cut(t), View.slowK(t), introHide(F, t), endK), hide = uiMotion() ? cutK : cutK > 0 ? 1 : 0;
   const offTop = -Math.round(hide * 54), offBot = Math.round(hide * 76);
   G.save(); G.translate(0, offBot);
   uiText(VERSION, AW - 7, AH - 7, { color: HY.body, edge: 'line', align: 'right' });
@@ -703,12 +706,12 @@ function drawHud(t) {
     : kind === 'toll' ? 'Press as each toll rings'
     : kind === 'ult' ? ''
     : a && a.move.item ? ''          // (v0.48.0) a thrown bottle: nothing to press
-    : kind === 'cast' ? (a.blind ? 'From memory: the keys are hidden. Press them in the same order and rhythm' : 'Press each key as it comes up over her, as the frame closes')
+    : kind === 'cast' ? 'Press each key as it comes up over her, as the frame closes'
     : a && a.str ? (!a.blows[0].grade && !a.done ? 'Press the keys in order before the bar runs out' : '')
     : a && a.move.sweep ? (a.move.blows.some(q => q.zone) ? 'Q as the needle reaches each mark on the bar' : 'Q as the needle crosses the middle')
     : kind ? 'Press as each blow lands'
     : enemyTurn && party ? `It goes for ${a.target.kind === 'hero' ? 'the hero' : 'the ' + a.target.name.toLowerCase()}  ·  Space: block  ·  Shift: dodge`
-    : enemyTurn ? 'Space: block  ·  block every blow perfectly to counter  ·  Shift: dodge' : '';
+    : enemyTurn ? 'Space: block  ·  block every blow clean to counter  ·  Shift: dodge' : '';
   // (v0.30.2: centred in the room right of the party's panel, so a long hint no longer runs over its gauges)
   // (a long move hint wraps, its last line on the usual row and the rest above it)
   line = keyWords(line);          // (v0.56.0: the player's own keys)
@@ -770,7 +773,7 @@ function drawParty(t, offBot) {
     if (F.kindle && !u.down && KINDLE[u.kind]) {
       const T = KINDLE[u.kind].tones, k = clamp((u.kin || 0) / KINDLE_MAX, 0, 1), hot = u.kindled || k >= 1;
       uiBox(12, y + 7, 131, 2, '#2a2030'); if (k > 0) { const w = Math.round(131 * k); uiBox(12, y + 7, w, 2, T[2]); uiBox(12, y + 7, w, 1, hot && Math.floor(t * 6) % 2 ? T[0] : T[1]); }
-      Tips.add(12, y + 6 + up, 134, 3, u.kindled ? 'Kindled: ' + u.kindled + ' turns left' : 'Kindle ' + Math.floor(k * 100) + '%', 'Fills as they get hurt, guard perfectly, or see an ally fall. Full: their moves get stronger for three turns.');
+      Tips.add(12, y + 6 + up, 134, 3, u.kindled ? 'Kindled: ' + u.kindled + ' turns left' : 'Kindle ' + Math.floor(k * 100) + '%', 'Fills as they get hurt, block clean, or see an ally fall. Full: their moves get stronger for three turns.');
     }
     // their own Focus, under their health (what the highlighted choice would spend blinks, on their row)
     for (let k = 0; k < FOCUS_MAX; k++) {
@@ -910,6 +913,7 @@ const STATUS_ART = {
   hotShell:{ pal: { a: '#fff0b0', b: '#ff8a2e', c: '#a8301a', d: '#3a2a20' }, rows: ['..a.b..', '.abab..', '..dddd.', '.dbcbdd', 'ddcbcdd', 'dddddd.', '.d...d.'] },
   // (v0.44.0) studied by the archer: an eye with her green in it
   studied: { pal: { a: '#ffffff', b: '#d8f8c0', c: '#4a8a2a', e: '#1a3a10' }, rows: ['.......', '..aab..', '.abeec.', 'abeaebc', '.beecc.', '..bcc..', '.......'] },
+  secondWind: { pal: { a: '#fff6c8', b: '#ffd27a', c: '#a8784a', d: '#e8d8c0' }, rows: ['.abbba.', 'b.....b', '.abbba.', '...d...', '..ddd..', '.ddddd.', '..ccc..'] },          // (v0.61.0) a halo over a head
   revive:  { pal: { a: '#ffe0e8', b: '#ff6a8a', c: '#a82a4a' }, rows: ['.ab.ab.', 'abbabbc', 'abbbbbc', 'abbbbbc', '.bbbbc.', '..bbc..', '...c...'] },
   // (plan 18, stranger) a flame with a hand closed over it (Smother); a lamp hanging over a shield (his lamps' ward)
   smother: { pal: { a: '#ffd860', b: '#c86a2a', c: '#5a2a1a', d: '#8a8498', e: '#d8d0c0' }, rows: ['.......', '..a....', '.aab...', 'ebbbce.', 'dddddd.', 'eddddd.', '.ddd...'] },
@@ -946,6 +950,7 @@ function unitStatuses(F, u) {
     if (u.bless > 0) add('bless', u.bless);
     if (u.xp) add('keen', u.xp.n);
     if (u.bare) add('unmasked', u.bareTurns);
+    if (F.mods.lastStand && !u.stood) add('secondWind');          // (v0.61.0) Second Wind, while it is still ready
   }
   if (u.bleed && u.bleed.n > 0) add('bleed', u.bleed.n, u.bleed.dmg);          // (v0.30.4: on either side)
   // (v0.31.0) the genre's statuses (FX), harmful first, in the glossary's order
@@ -1161,22 +1166,25 @@ const Menu = {
     }
     // (v0.48.0) the pouch: every kind of bottle, how many are left, then Back
     if (this.mode === 'items') { const P = fightPouch(App.F) || {}; return POUCH_ORDER.map(id => ({ id: 'item', item: id, label: POUCH[id].name, note: 'x' + (P[id] || 0), n: P[id] || 0 })).concat([{ id: 'back', label: 'Back' }]); }
-    if (this.mode === 'skills') return this.skills().map(id => ({ id, label: MOVES[id].name, move: MOVES[id] })).concat([{ id: 'back', label: 'Back' }]);
+    const K0 = KITS[this.hero().kind];
+    if (this.mode === 'skills') return this.skills().map(id => ({ id, label: MOVES[id].name, move: MOVES[id] }))
+      .concat(K0.lore ? [{ id: 'lore', label: 'Lore', note: K0.lore.length + ' / ' + Object.keys(LORE).length, lore: true }] : [])          // (v0.61.0: her Lore, under Skills)
+      .concat([{ id: 'back', label: 'Back' }]);
+    // (v0.61.0) More: everything that isn't a fight move
+    if (this.mode === 'more') return [{ id: 'swap', label: 'Swap' }, { id: 'brace', label: 'Brace', move: MOVES.brace }, { id: 'analyze', label: 'Analyze' }]
+      .concat(autoOpen() ? [{ id: 'auto', label: 'Auto' }] : []).concat([{ id: 'back', label: 'Back' }]);
     // (v0.38.0) the swap: first who comes in from the bench, then who leaves the stage
     const F = App.F, hpOf = u => (u.down ? 'DOWN' : u.hp + ' / ' + u.hpMax);
     if (this.mode === 'swap') return (F.bench || []).map(u => ({ id: 'in', u, label: u.name, note: hpOf(u) })).concat([{ id: 'back', label: 'Back' }]);
     if (this.mode === 'swapOut') return F.units.filter(u => u.side === 'hero' && u.kind !== 'hero').map(u => ({ id: 'out', u, label: u.name + (u === F.turn ? ' (now)' : ''), note: hpOf(u) })).concat([{ id: 'back', label: 'Back' }]);
+    // (v0.61.0) the user: "turn it into allowing side by side options and make it Attack Skills / Items (whatever else) /
+    // Ultimate". The commands are a grid: col and line place each cell; the ultimate spans both columns.
     const K = KITS[this.hero().kind];
-    return [{ id: 'attack', label: 'Attack', move: MOVES[kitBasic(this.hero())] }, { id: 'skills', label: 'Skills' }]
-      .concat(K.lore ? [{ id: 'lore', label: 'Lore', note: K.lore.length + ' / ' + Object.keys(LORE).length, lore: true }] : [])          // (v0.45.0: always hers, so it can be found)
-      // (v0.48.0, the user: "each char should have attack, skills, item, swap commands") Item and Swap for everyone,
-      // always there (Swap greyed while no one is on the bench)
-      .concat([{ id: 'items', label: 'Item', note: 'x' + this.pouchLeft() }, { id: 'swap', label: 'Swap' }])
-      .concat(K.ult ? [{ id: 'ult', label: MOVES[K.ult].name, move: MOVES[K.ult], ult: true }] : [])
-      .concat([{ id: 'brace', label: 'Brace', move: MOVES.brace }, { id: 'analyze', label: 'Analyze' }])          // (v0.30.1: look an enemy over; it costs no turn)
-      .concat(autoOpen() ? [{ id: 'auto', label: 'Auto' }] : []);          // (v0.33.0: once the whole roster has joined)
+    return [{ id: 'attack', label: 'Attack', move: MOVES[kitBasic(this.hero())], col: 0, line: 0 }, { id: 'skills', label: 'Skills', col: 1, line: 0 },
+      { id: 'items', label: 'Items', note: 'x' + this.pouchLeft(), col: 0, line: 1 }, { id: 'more', label: 'More', col: 1, line: 1 }]
+      .concat(K.ult ? [{ id: 'ult', label: MOVES[K.ult].name, move: MOVES[K.ult], ult: true, col: 0, line: 2, span: 2 }] : []);
   },
-  subRow: 0, swapIn: null, itemRow: 0,
+  subRow: 0, swapIn: null, itemRow: 0, moreRow: 0,
   pouchLeft() { const P = fightPouch(App.F) || {}; return POUCH_ORDER.reduce((n, id) => n + (P[id] || 0), 0); },
   // (v0.48.0) can this bottle be used now: one left, and someone it can go to
   itemOk(id) { const P = fightPouch(App.F) || {}; return (P[id] || 0) > 0 && App.F.units.some(u => u.side === 'hero' && pouchFits(id, u)); },
@@ -1188,7 +1196,7 @@ const Menu = {
     if (I.focus) { const n = Math.min(FOCUS_MAX - u.focus, I.focus); return n ? '+' + n + ' Focus' : 'Focus already full'; }
     return Object.keys(u.fx || {}).some(id => FX[id] && FX[id].bad) || u.slow || u.bleed ? 'clears bad statuses' : 'nothing to clear';
   },
-  sel() { return this.mode === 'items' ? this.itemRow : this.mode === 'lore' ? this.loreRow : this.mode === 'skills' ? this.skillRow : this.mode === 'swap' || this.mode === 'swapOut' ? this.subRow : this.row; },
+  sel() { return this.mode === 'more' ? this.moreRow : this.mode === 'items' ? this.itemRow : this.mode === 'lore' ? this.loreRow : this.mode === 'skills' ? this.skillRow : this.mode === 'swap' || this.mode === 'swapOut' ? this.subRow : this.row; },
   cur() { const r = this.rows(); return r[this.sel()]; },
   // what the highlighted choice would cost, for the Focus pips and the turn strip
   previewMove() { if (!this.mode || this.mode === 'analyze') return null; if (this.mode === 'target') return this.pick.move; const c = this.cur(); return c && c.move; },
@@ -1199,7 +1207,7 @@ const Menu = {
   foes() { if (this.pick && this.pick.item && this.mode === 'target') return App.F.units.filter(u => u.side === 'hero' && pouchFits(this.pick.item, u)).sort((a, b) => a.x - b.x || a.y - b.y); return App.F.living(this.pick && this.pick.move && this.pick.move.ally && this.mode === 'target' ? 'hero' : 'enemy').slice().sort((a, b) => a.x - b.x || a.y - b.y); },
   // how far the menu stands above the party's panel
   lift() { return 16 * Math.max(0, App.F.units.filter(q => q.side === 'hero').length - 1); },
-  // the move highlighted (or being aimed) is a spell, so Shift is held to cast it blind
+  // the move highlighted (or being aimed) is a spell
   casting() { const m = this.previewMove(); return !!m && m.kind === 'cast'; },
   targetId() { const f = this.foes(); return f.length ? f[clamp(this.tIndex, 0, f.length - 1)].id : -1; },
   // is u marked as aimed at? (a move on the whole party or on every enemy marks them all)
@@ -1266,13 +1274,14 @@ const Menu = {
     const F = App.F;
     if (this.mode === 'analyze') { this.back(); return; }
     if (this.mode === 'target') {
-      const ok = F.choose(Object.assign({}, this.pick.choice, { target: this.targetId(), blind: !!App.shift && this.pick.move.kind === 'cast' }));
+      const ok = F.choose(Object.assign({}, this.pick.choice, { target: this.targetId() }));
       Sfx.play(ok ? 'ui' : 'uiMove');
       if (ok) { if (!this.pick.move.ally) this.lastTarget = this.targetId(); this.mode = null; }
       return;
     }
     const c = this.cur();
     if (c.id === 'skills') { this.mode = 'skills'; Sfx.play('ui'); return; }
+    if (c.id === 'more') { this.mode = 'more'; this.moreRow = Math.min(this.moreRow || 0, this.rows().length - 1); Sfx.play('ui'); return; }
     // (v0.48.0) the pouch, and a bottle from it: on to choosing who it's for (Rising Ash: the fallen)
     if (c.id === 'items') { if (!this.can(c)) { Sfx.play('deny'); this.denyT = UIA.now(); return; } this.mode = 'items'; this.itemRow = Math.min(this.itemRow || 0, Math.max(0, this.rows().length - 1)); Sfx.play('ui'); return; }
     if (c.id === 'item') {
@@ -1316,9 +1325,10 @@ const Menu = {
   },
   back() {
     if (this.mode === 'swapOut') { this.mode = 'swap'; Sfx.play('uiBack'); return true; }
-    if (this.mode === 'swap') { this.mode = 'main'; Sfx.play('uiBack'); return true; }
+    if (this.mode === 'swap') { this.mode = 'more'; Sfx.play('uiBack'); return true; }
+    if (this.mode === 'lore') { this.mode = 'skills'; Sfx.play('uiBack'); return true; }
     if (this.mode === 'target' || this.mode === 'analyze') this.mode = this.pick.from;
-    else if (this.mode === 'skills' || this.mode === 'lore' || this.mode === 'items') this.mode = 'main';
+    else if (this.mode === 'skills' || this.mode === 'items' || this.mode === 'more') this.mode = 'main';
     else return false;
     Sfx.play('uiBack');
     return true;
@@ -1328,21 +1338,43 @@ const Menu = {
     else if (this.mode === 'skills') this.skillRow = (this.skillRow + d + this.rows().length) % this.rows().length;
     else if (this.mode === 'lore') this.loreRow = (this.loreRow + d + this.rows().length) % this.rows().length;
     else if (this.mode === 'items') this.itemRow = (this.itemRow + d + this.rows().length) % this.rows().length;
+    else if (this.mode === 'more') this.moreRow = (this.moreRow + d + this.rows().length) % this.rows().length;
     else if (this.mode === 'swap' || this.mode === 'swapOut') this.subRow = (this.subRow + d + this.rows().length) % this.rows().length;
     else this.row = (this.row + d + this.rows().length) % this.rows().length;
     Sfx.play('uiMove');
   },
   key(code) {
-    // (Shift held on a spell is for casting it blind, not for stepping back)
-    if ((code === 'ShiftLeft' || code === 'ShiftRight') && this.casting()) return true;
     if (ACT_KEYS.has(code)) this.confirm();
     else if (DODGE_KEYS.has(code) || code === 'Backspace' || code === 'Escape') { if (!this.back() && code === 'Escape') { Options.open = true; Sfx.play('ui'); } }
+    else if (this.mode === 'main' && (code === 'ArrowUp' || code === 'KeyW')) this.gridMove(0, -1);
+    else if (this.mode === 'main' && (code === 'ArrowDown' || code === 'KeyS')) this.gridMove(0, 1);
+    else if (this.mode === 'main' && (code === 'ArrowLeft' || code === 'KeyA')) this.gridMove(-1, 0);
+    else if (this.mode === 'main' && (code === 'ArrowRight' || code === 'KeyD')) this.gridMove(1, 0);
     else if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowLeft' || code === 'KeyA') this.move(-1);
     else if (code === 'ArrowDown' || code === 'KeyS' || code === 'ArrowRight' || code === 'KeyD') this.move(1);
     else return false;
     return true;
   },
-  box() { const n = this.rows().length, W = this.mode === 'lore' ? 290 : this.mode === 'items' ? 172 : this.mode === 'skills' || this.rows().some(r => r.ult) ? 212 : this.mode === 'swap' || this.mode === 'swapOut' ? 172 : this.W; return { x: this.X, y: AH - 62 - (n * 14 + 14) - this.lift(), w: W, h: n * 14 + 12, n }; },
+  // (v0.61.0) a step across the command grid: to the cell that way (the ultimate's wide cell meets both columns; the
+  // edges wrap round)
+  gridMove(dx, dy) {
+    const R = this.rows(), c = R[this.row] || R[0], lines = Math.max(...R.map(r => r.line)) + 1;
+    let col = c.col, line = c.line;
+    if (dy) line = (line + dy + lines) % lines; else if (!c.span) col = (col + dx + 2) % 2; else return;
+    const at = R.findIndex(r => r.line === line && (r.span || r.col === col));
+    if (at >= 0 && at !== this.row) { this.row = at; Sfx.play('uiMove'); }
+  },
+  // (v0.61.0) the grid's cells, in UI pixels: [x, y, w, h] for each row of the main menu
+  GRID: { w: 74, h: 17, gap: 3, pad: 6 },
+  cells() {
+    const b = this.box(), G = this.GRID;
+    return this.rows().map(r => [b.x + G.pad + r.col * (G.w + G.gap), b.y + G.pad + r.line * (G.h + G.gap), r.span ? G.w * 2 + G.gap : G.w, G.h]);
+  },
+  // where a command is on the screen (for the lessons' spotlight); null if not there
+  cellOf(id) { if (this.mode !== 'main') return null; const i = this.rows().findIndex(r => r.id === id); return i < 0 ? null : this.cells()[i]; },
+  box() {
+    if (this.mode === 'main') { const R = this.rows(), G = this.GRID, L = Math.max(...R.map(r => r.line)) + 1, h = G.pad * 2 + L * G.h + (L - 1) * G.gap; return { x: this.X, y: AH - 62 - h - this.lift(), w: G.pad * 2 + G.w * 2 + G.gap, h, n: R.length, grid: true }; }
+    const n = this.rows().length, W = this.mode === 'lore' ? 290 : this.mode === 'items' ? 172 : this.mode === 'skills' || this.rows().some(r => r.ult) ? 212 : this.mode === 'swap' || this.mode === 'swapOut' ? 172 : this.W; return { x: this.X, y: AH - 62 - (n * 14 + 14) - this.lift(), w: W, h: n * 14 + 12, n }; },
   // (v0.56.0) the mouse, the user: "can we make it so that you can use your cursor too? like to click the menu buttons"
   // The enemy (or ally, for a mend) nearest the cursor, where the camera shows it; -1 if none is close.
   foeAt(x, y) {
@@ -1350,9 +1382,9 @@ const Menu = {
     this.foes().forEach((u, i) => { const s = View.toUI(u.x, u.y - 24), d = Math.hypot(x - s.x, (y - s.y) * 0.8); if (d < bd) { bd = d; best = i; } });
     return bd < 56 ? best : -1;
   },
-  rowAt(x, y) { const b = this.box(), i = Math.floor((y - b.y - 6) / 14); return x >= b.x && x <= b.x + b.w && i >= 0 && i < b.n ? i : -1; },
-  setRow(i) { if (this.mode === 'skills') this.skillRow = i; else if (this.mode === 'lore') this.loreRow = i; else if (this.mode === 'items') this.itemRow = i; else if (this.mode === 'swap' || this.mode === 'swapOut') this.subRow = i; else this.row = i; },
-  curRow() { return this.mode === 'skills' ? this.skillRow : this.mode === 'lore' ? this.loreRow : this.mode === 'items' ? this.itemRow : this.mode === 'swap' || this.mode === 'swapOut' ? this.subRow : this.row; },
+  rowAt(x, y) { if (this.mode === 'main') return this.cells().findIndex(([cx, cy, cw, ch]) => x >= cx && x < cx + cw && y >= cy && y < cy + ch); const b = this.box(), i = Math.floor((y - b.y - 6) / 14); return x >= b.x && x <= b.x + b.w && i >= 0 && i < b.n ? i : -1; },
+  setRow(i) { if (this.mode === 'more') this.moreRow = i; else if (this.mode === 'skills') this.skillRow = i; else if (this.mode === 'lore') this.loreRow = i; else if (this.mode === 'items') this.itemRow = i; else if (this.mode === 'swap' || this.mode === 'swapOut') this.subRow = i; else this.row = i; },
+  curRow() { return this.mode === 'more' ? this.moreRow : this.mode === 'skills' ? this.skillRow : this.mode === 'lore' ? this.loreRow : this.mode === 'items' ? this.itemRow : this.mode === 'swap' || this.mode === 'swapOut' ? this.subRow : this.row; },
   // the cursor moving: it lights the row (or aims at the enemy) under it, as the arrows would
   hover(x, y) {
     if (this.mode === 'target' || this.mode === 'analyze') { const i = this.foeAt(x, y); if (i >= 0 && i !== this.tIndex) { this.tIndex = i; Sfx.play('uiMove'); } return; }
@@ -1370,7 +1402,7 @@ const Menu = {
   },
   prompt() {
     if (this.mode === 'analyze') return 'Arrows or mouse: look at another enemy  ·  Esc: back';
-    if (this.mode === 'target') return this.casting() ? (App.shift ? 'Shift held: Space casts it from memory (keys hidden, 25% stronger)' : 'Space or click: cast  ·  Shift + Space: cast from memory (keys hidden, 25% stronger)  ·  Esc: back')
+    if (this.mode === 'target') return this.casting() ? 'Arrows or mouse: choose a target  ·  Space or click: cast  ·  Esc: back'
       : 'Arrows or mouse: choose a target  ·  Space or click: go  ·  Esc: back';
     const c = this.cur();
     // (v0.45.0) the Lore menu: where each move came from, or how to learn the ones still locked
@@ -1379,11 +1411,14 @@ const Menu = {
     if (why) return why;
     if (this.mode === 'lore' && c.move) return 'From the ' + LORE[c.from].name + '. ' + c.move.hint;          // (v0.32.0: what stops it, in place of what it does)
     if (this.mode === 'items') return c.id === 'back' ? 'Back to the commands' : POUCH[c.item].name + ': ' + POUCH[c.item].hint + ' No press. Quick';
-    if (c.id === 'items') return 'Item: use something from the pouch on one of the party. No press';
+    if (c.id === 'items') return 'Items: use something from the pouch on one of the party. No press';
+    if (c.id === 'more') return 'More: Swap, Brace and Analyze';
+    if (this.mode === 'more' && c.id === 'back') return 'Back to the commands';
     if (this.mode === 'swap') return c.id === 'back' ? 'Back to the commands' : c.u.down ? 'Down: they can\'t fight right now' : 'Swap: ' + c.u.name + ' comes in from the bench';
     if (this.mode === 'swapOut') return c.id === 'back' ? 'Back' : c.u === App.F.turn ? 'Swap them out. ' + this.swapIn.name + ' takes this turn' : 'Swap them out. It costs no turn';
     if (c.id === 'swap') return 'Swap: bring someone in from the bench. Swapping the one whose turn it is hands them the turn';
-    if (this.mode === 'skills' || this.mode === 'lore') return c.move ? c.move.hint : 'Back to the commands';
+    if (this.mode === 'skills' && c.id === 'lore') return 'Lore: moves she learned by watching monsters. Study one, then watch what it does';
+    if (this.mode === 'skills' || this.mode === 'lore') return c.move ? c.move.hint : c.id === 'back' && this.mode === 'lore' ? 'Back to her skills' : 'Back to the commands';
     if (c.id === 'lore') return 'Lore: moves she learned by watching monsters. Study one, then watch what it does';
     if (c.id === 'attack' && c.move.hint) return 'Attack: ' + c.move.hint;
     if (c.id === 'ult') return this.can(c) ? 'Ultimate: ' + c.move.hint : `Ultimate: needs ${c.move.cost} Focus. Clean presses and clean guards earn it`;
@@ -1396,10 +1431,10 @@ const Menu = {
   // the most (v0.8.3: every blow has a small spread), from the engine's own sum, so Plate is counted.
   predict(m, u) {
     if (m.pouch) return [0, 0];          // (v0.48.0) a bottle: said in words (itemSays)
-    const F = App.F, me = this.hero(), M = modsOf(F, me), blind = App.shift && m.kind === 'cast' ? BLIND : 1, mul = (m.cost ? M.skillMul : 1) * DMG_MULT.clean * (u.broken ? M.breakMult : 1) * blind;
+    const F = App.F, me = this.hero(), M = modsOf(F, me), mul = (m.cost ? M.skillMul : 1) * DMG_MULT.clean * (u.broken ? M.breakMult : 1);
     // (a mend: what it restores; a spell's beats land nothing)
     // (a ward: how much each shell takes; Quicken gives no number)
-    if (m.ally) { const b = m.blows[m.blows.length - 1], h = k => Math.min(b.ward ? 1e9 : u.hpMax - u.hp, Math.round((b.heal || b.ward || 0) * me.st.mag * DMG_K * (m.cost ? M.skillMul : 1) * blind * k)); return [h(1 - SPREAD), h(1 + SPREAD)]; }
+    if (m.ally) { const b = m.blows[m.blows.length - 1], h = k => Math.min(b.ward ? 1e9 : u.hpMax - u.hp, Math.round((b.heal || b.ward || 0) * me.st.mag * DMG_K * (m.cost ? M.skillMul : 1) * k)); return [h(1 - SPREAD), h(1 + SPREAD)]; }
     const sum = k => (m.blows || []).reduce((n, b) => n + (b.beat ? 0 : fightDamage(me, u, b, m, mul * k, F.K)), 0);
     return [sum(1 - SPREAD), sum(1 + SPREAD)];
   },
@@ -1441,16 +1476,17 @@ const Menu = {
     if (this.mode === 'analyze') { const u = App.F.units.find(q => q.id === this.targetId()); if (u) this.drawAnalyze(u, t); return; }
     if (this.mode === 'target') {
       const m = this.pick.move, u = App.F.units.find(q => q.id === this.targetId()), dx = -Math.round((1 - uiEase(open, 0.12)) * 30);
-      const ly = AH - 80 - this.lift(), blind = App.shift && m.kind === 'cast';
+      const ly = AH - 80 - this.lift();
       uiSlab(this.X + dx, ly, 160, 20);
-      uiText(m.name, this.X + 8 + dx, ly + 14, { color: blind ? '#ffd27a' : HY.cream });
-      uiText(blind ? 'FROM MEMORY' : m.party ? 'The whole party' : m.all ? 'Every enemy' : m.ally ? 'Choose who' : 'Choose a target', this.X + 148 + dx, ly + 14, { color: blind ? '#ffd27a' : HY.dim, align: 'right' });
+      uiText(m.name, this.X + 8 + dx, ly + 14, { color: HY.cream });
+      uiText(m.party ? 'The whole party' : m.all ? 'Every enemy' : m.ally ? 'Choose who' : 'Choose a target', this.X + 148 + dx, ly + 14, { color: HY.dim, align: 'right' });
       if (u) this.drawTarget(u, m, t);
       return;
     }
     const b = this.box(), rows = this.rows(), sel = this.sel();
     const ps = UIA.since('menu.sel', this.mode + ':' + sel, w), deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
     const px = -Math.round((1 - uiEase(open, 0.12)) * (b.w * 0.4));
+    if (b.grid) { this.drawGrid(t, b, rows, sel, open, ps, deny, px); return; }
     const loreM = this.mode === 'lore';
     uiPanel(b.x + px, b.y, b.w, b.h, null, loreM ? { edge: LORE_EDGE } : {});
     // (v0.45.0) her Lore menu: a green edge, and a tab beside it with the eye of her Study and what she has learned
@@ -1494,6 +1530,28 @@ const Menu = {
       }
       if (r.note) uiText(r.note, b.x + b.w - 12 + dx, y + 10, { color: !ok ? '#e8503a' : on ? HY.cream : HY.dim, align: 'right' });          // (v0.38.0) health, on the swap lists
       if (r.move && r.move.markBuild && App.F.turn && App.F.turn.bare) uiText('UNMASKED', b.x + b.w - 12 + dx, y + 10, { color: '#b890ff', align: 'right' });
+    });
+  },
+  // (v0.61.0) the command grid: Attack and Skills, Items and More, the ultimate across the bottom. Each cell slides in
+  // after the one before; the lit one is hot with the sword trail under it, as the rows were.
+  drawGrid(t, b, rows, sel, open, ps, deny, px) {
+    const w = UIA.now(), C = this.cells(), u = App.F.turn;
+    uiPanel(b.x + px, b.y, b.w, b.h, null, {});
+    if (rows[sel] && rows[sel].move && open > 0.1) this.drawCard(rows[sel].move, b.x + px, b.y, b.w);
+    rows.forEach((r, i) => {
+      const k = uiEase(open - 0.033 * (i + 1), 0.1); if (k <= 0) return;
+      const [cx0, cy, cw, ch] = C[i], on = i === sel, ok = this.can(r);
+      const cx = cx0 + px - Math.round((1 - k) * 16) + (on ? -Math.round(3 * uiBack(ps, 0.09)) + deny : 0);
+      uiRow(cx, cy, cw, ch, on, w, { sweep: uiEase(ps, 0.12), dim: !ok });
+      const lit = r.ult && ok, shine = lit && Math.floor(t * 6) % 6 === 0;
+      uiText(r.label, cx + 10, cy + 12, { color: !ok ? HY.faint : lit ? (shine ? '#ffffff' : '#ffd27a') : on ? '#ffffff' : HY.body });
+      if (r.note) uiText(r.note, cx + cw - 6, cy + 12, { color: !ok ? '#e8503a' : on ? HY.cream : HY.dim, align: 'right' });
+      if (r.ult) {
+        const rc = App.F.costOf(r.move), x0 = cx + cw - 8 - (rc - 1) * 8;
+        for (let q = 0; q < rc; q++) focusPip(x0 + q * 8, cy + 5, ok ? (lit && Math.floor(t * 8 - q) % 8 === 0 ? '#fff6dc' : '#ffd27a') : q < (u ? u.focus : 0) ? '#a88a5a' : '#5a5060');
+        Tips.add(x0 - 3, cy + 2, rc * 8 + 2, 12, 'FOCUS: ' + rc, ok ? 'What it costs. ' + GLOSS.focus.short : 'Not enough Focus yet. Clean presses earn it.', 'focus');
+      }
+      if (r.id === 'attack' && r.move) { const sc = speedClass(r.move.delay); uiSpeed(cx + cw - 14, cy + 5, sc.n); Tips.add(cx + cw - 18, cy + 2, 16, 12, 'SPEED: ' + sc.name, GLOSS.speed.short, 'speed'); }
     });
   },
   // (v0.30.1) Analyze: one enemy looked over, a tall slab at the top right: its health, stats, the elements found on
@@ -1578,7 +1636,7 @@ const OPT_TABS = [['battle', 'Battle'], ['display', 'Display'], ['sound', 'Sound
 const Options = {
   open: false, row: 0, tab: 'battle',
   rows: [
-    { label: 'Timing windows', tab: 'battle', get: () => Settings.windows[0].toUpperCase() + Settings.windows.slice(1), step(d) { const L = ['strict', 'normal', 'generous', 'assist']; Settings.windows = L[clamp(L.indexOf(Settings.windows) + d, 0, 3)]; }, hint: () => Settings.windows === 'assist' ? 'Assist: presses count as in time much further from the landing. Perfects stay as tight as Generous.' : 'How close to the landing a press must be.' },
+    { label: 'Timing windows', tab: 'battle', get: () => Settings.windows[0].toUpperCase() + Settings.windows.slice(1), step(d) { const L = ['strict', 'normal', 'generous', 'assist']; Settings.windows = L[clamp(L.indexOf(Settings.windows) + d, 0, 3)]; }, hint: () => Settings.windows === 'assist' ? 'Assist: presses count as in time much further from the landing. The clean window stays as tight as Generous.' : 'How close to the landing a press must be.' },
     { label: 'Timing offset', tab: 'battle', get: () => (Settings.offset > 0 ? '+' : '') + Settings.offset + ' ms', step(d) { Settings.offset = clamp(Settings.offset + d * 5, -150, 150); }, hint: 'Raise it if well-timed presses are judged late.' },
     { label: 'Battle speed', tab: 'battle', get: () => ({ slow: 'Slow', calm: 'Calm', normal: 'Normal' })[Settings.pace] || 'Calm', step(d) { const L = ['slow', 'calm', 'normal'], i = L.indexOf(Settings.pace); Settings.pace = L[clamp((i < 0 ? 1 : i) + d, 0, 2)]; }, hint: 'How fast attacks play out. Slower gives you more time to press.' },          // (v0.56.0)
     { label: 'Text speed', tab: 'display', get: () => ({ slow: 'Slow', normal: 'Normal', fast: 'Fast', instant: 'Instant' })[Settings.textSpeed] || 'Normal', step(d) { const L = ['slow', 'normal', 'fast', 'instant'], i = L.indexOf(Settings.textSpeed); Settings.textSpeed = L[clamp((i < 0 ? 1 : i) + d, 0, 3)]; }, hint: 'How fast words appear in scenes and talk. Hold Space to skip ahead.' },          // (v0.56.0)

@@ -136,10 +136,7 @@ const kitBasic = u => (u.bare && KITS[u.kind].bareBasic) || KITS[u.kind].basic;
 // for the stronger ones, A S D F, a beat apart. Each key is a blow of the move (input: the key); the
 // keys before the last are beats (beat: true), where nothing lands yet; the last key casts the spell,
 // and its power is the average timing of every key (a wrong key weakens it and never cancels it).
-// A blind cast (Shift held as the spell is chosen: no keys shown) is BLIND times stronger, and every key
-// pressed in time counts as clean.
 const SPELL_KEYS = ['q', 'w', 'e', 'r', 'a', 's', 'd', 'f'];
-const BLIND = 1.25;
 // the key a press must be to answer blow b
 // (an enemy's blow, input 'guard', is answered with 'act' (a block) or 'dodge': either is right)
 const fightWants = b => SPELL_KEYS.includes(b.input) ? b.input : b.input === 'dodge' ? 'dodge' : 'act';
@@ -159,7 +156,7 @@ function fightAutoGrade(a, b) {
   return src.every(q => q.grade === 'clean') ? 'clean' : src.some(q => q.grade === 'clean' || q.grade === 'good') ? 'good' : 'miss';
 }
 // A spell's power from the timing of all its keys (1.5 when every key is clean, like any clean press).
-const fightCastMul = a => fightChargeMul(a) * (a.blind ? BLIND : 1);
+const fightCastMul = a => fightChargeMul(a);          // (v0.61.0: casting from memory removed)
 // (v0.15.3) A fighter's ultimate with charge keys (beats with ult: 'charge', Last Ember's two): its cuts land
 // at full power when every charge key was clean, a good key counts six tenths, a missed or wrong one nothing,
 // and with nothing at all they land at 0.85. (So a clean charge is today's full power; it never adds.)
@@ -337,7 +334,7 @@ function makeFight(def, o = {}) {
   { const all = F.living; F.living = side => { const L = all(side), on = L.filter(u => !u.off); return on.length ? on : L; }; }
 
   // The hero's choice on their turn: { cmd: 'attack' | 'skill' | 'ult' | 'brace', move, target (unit id),
-  // blind (a spell cast blind) }. A move with ally: true (a mend) aims at a hero instead of an enemy.
+  // }. A move with ally: true (a mend) aims at a hero instead of an enemy.
   // Returns false (and changes nothing) if it can't be done.
   F.choose = c => {
     if (F.phase !== 'menu' || F.over) return false;
@@ -364,11 +361,9 @@ function makeFight(def, o = {}) {
     if (m.resCost) u.chime -= m.resCost;
     if (c.cmd === 'ult' && (!K.ult || u.focus < cost)) return false;
     if (cost) u.focus -= cost;
-    const blind = !!c.blind && m.kind === 'cast';
-    F.inputs.push(blind ? [F.t, 'choose', id, tgt.id, 'blind'] : [F.t, 'choose', id, tgt.id]);
+    F.inputs.push([F.t, 'choose', id, tgt.id]);
     // (a move on every enemy goes at the nearest, whichever was chosen: he steps up to the front one)
     fightStart(F, u, id, m.all ? F.living('enemy').reduce((b, q) => (Math.abs(q.x - u.x) < Math.abs(b.x - u.x) ? q : b)) : tgt);
-    if (blind) F.act.blind = true;
     return true;
   };
 
@@ -441,7 +436,6 @@ function fightPress(F, p) {
   else b.grade = p.key !== fightWants(b) ? 'wrong' : fightGrade(F, b.d, (b.def.tight || 1) * fxTight(a, b));          // (plan 16, Frozen Bearer: frost)
   // (v0.27.2) the sweep's perfect zone: the middle of the clean window
   if (b.grade === 'clean' && a.move.sweep && b.def.mark) b.perfect = Math.abs(b.d) <= F.win.clean * (b.def.tight || 1) * F.mods.glassTight * ((a.move.perfectK || PERFECT_K) + modsOf(F, a.actor).perfectMore);
-  if (a.blind && b.grade === 'good') b.grade = 'clean';        // (cast from memory: in time is clean)
 }
 
 // (v0.48.0) The pouch a fight uses: its own (tests), or the one kept in the Bank.
@@ -1356,14 +1350,13 @@ function botChoose(B) {
   const foes = F.living('enemy').slice().sort((a, b) => a.hp - b.hp || a.id - b.id), target = foes[0].id;
   if (B.o.only) return F.choose(Object.assign({ target }, B.o.only));
   if (B.o.auto && typeof autoChoose === 'function') return autoChoose(F);          // (v0.33.0: the auto-battle AI)
-  const blind = B.o.blind ? { blind: true } : {};
   // a healer mends whoever is lowest, once someone is under half
   if (K.heals && MOVES[K.heals].cost <= u.focus && (MOVES[K.heals].resCost || 0) <= u.chime) {
     const low = F.living(u.side).filter(q => q.hp < q.hpMax * 0.5).sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0];
-    if (low && r() < 0.8) return F.choose(Object.assign({ cmd: 'skill', move: K.heals, target: low.id }, blind));
+    if (low && r() < 0.8) return F.choose({ cmd: 'skill', move: K.heals, target: low.id });
   }
   // (and now and then wards the party once someone is hurt)
-  if (K.wards && MOVES[K.wards].cost <= u.focus && F.living(u.side).some(q => q.hp < q.hpMax * 0.7) && r() < 0.25) return F.choose(Object.assign({ cmd: 'skill', move: K.wards, target: u.id }, blind));
+  if (K.wards && MOVES[K.wards].cost <= u.focus && F.living(u.side).some(q => q.hp < q.hpMax * 0.7) && r() < 0.25) return F.choose({ cmd: 'skill', move: K.wards, target: u.id });
   // (v0.26.0) raises the fallen when someone is down; blesses the strongest now and then; reaps a marked enemy
   if (K.raises && MOVES[K.raises].cost <= u.focus && (MOVES[K.raises].resCost || 0) <= u.chime && F.units.some(q => q.side === 'hero' && q.down)) return F.choose({ cmd: 'skill', move: K.raises, target: u.id });
   if (K.blesses && MOVES[K.blesses].cost <= u.focus && r() < 0.3) { const best = F.living('hero').filter(q => q !== u && !q.bless).sort((p, q) => q.st.str + q.st.mag - p.st.str - p.st.mag || p.id - q.id)[0]; if (best) return F.choose({ cmd: 'skill', move: K.blesses, target: best.id }); }
@@ -1374,8 +1367,8 @@ function botChoose(B) {
   const can = (K.skills || []).filter(id => MOVES[id].cost <= u.focus && (MOVES[id].resCost || 0) <= u.chime && !MOVES[id].ally && id !== K.reaps && !(u.bare && MOVES[id].markBuild));
   // (v0.17.1) a spell whose partner Echo she holds, most of the time, for its twist
   const tw = can.filter(id => MOVES[id].uses && u.echoes.includes(MOVES[id].uses));
-  if (tw.length && r() < 0.7) return F.choose(Object.assign({ cmd: 'skill', move: tw[Math.floor(r() * tw.length)], target }, blind));
-  if (can.length && r() < 0.7) return F.choose(Object.assign({ cmd: 'skill', move: can[Math.floor(r() * can.length)], target }, blind));
+  if (tw.length && r() < 0.7) return F.choose({ cmd: 'skill', move: tw[Math.floor(r() * tw.length)], target });
+  if (can.length && r() < 0.7) return F.choose({ cmd: 'skill', move: can[Math.floor(r() * can.length)], target });
   if (u.hp < u.hpMax * 0.4 && r() < 0.2) return F.choose({ cmd: 'brace' });
   return F.choose({ cmd: 'attack', target });
 }
@@ -1444,5 +1437,4 @@ function botStep(B) {
     else if (b.input === 'guard') { b.want = 'clean'; F.press('dodge', b.L + (r() * 2 - 1) * W.clean * 0.9); }   // a dodge in time
     else { b.want = 'wrong'; F.press(other, b.L + (r() * 2 - 1) * W.clean * 0.9); }
   }
-  if (a.blind && b.want === 'good') b.want = 'clean';          // (a blind cast counts every key in time as clean)
 }

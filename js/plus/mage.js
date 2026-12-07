@@ -47,9 +47,9 @@ Object.assign(MOVES, {
     name: 'Riptide', who: 'mage', ranged: true, cost: 2, delay: 1, kind: 'cast', el: 'water', noCut: true, seq: 'ASASD', echo: 'water', uses: 'wind',
     // four keys in a ripple (Tidemend's water rhythm) raise the swell; D alone, a moment later, sends it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'ripple' },
-    hint: 'She raises a wave and rides it into the enemy.',
-    note: 'Hits one enemy. Its next turn comes later.',
-    prompt: a => (a.blind ? 'From memory: the keys are hidden. Press them in the same order and rhythm' : !a.blows[3].grade ? 'Press each key as its frame closes' : !a.blows[4].grade ? 'Now D to send the wave' : ''),
+    hint: 'She raises a wave and rides it into the targeted enemy.',
+    note: "Hits the targeted enemy. The target's next turn comes later.",
+    prompt: a => (!a.blows[3].grade ? 'Press each key as its frame closes' : !a.blows[4].grade ? 'Now D to send the wave' : ''),
     lead: [[0.14, 'gather', 0.14], [0.5, 'rtHold', 0.3]],
     blows: [
       { at: 0.86, input: 'a', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[-0.08, 'rtA', 0.07], [0, 'rtAh', 0.04, 'in']] },
@@ -70,8 +70,8 @@ Object.assign(MOVES, {
     name: 'Chain Spark', who: 'mage', ranged: true, cost: 3, delay: 1.2, kind: 'cast', el: 'storm', noCut: true, hops: true, seq: 'RFED', echo: 'storm', uses: 'frost',
     // a quick burst of four (Storm Lattice's layout); each key sends the spark ahead to the next place it will strike
     qte: { groups: [[0, 1, 2, 3]], style: 'burst' },
-    hint: 'Lightning jumps from enemy to enemy.',
-    note: 'Jumps from enemy to enemy, hitting each one, then back to the first.',
+    hint: 'Lightning hits the targeted enemy, jumps to 2 other enemies, then comes back to the target.',
+    note: '4 hits in all. With fewer enemies, the extra jumps hit the target again.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'csHold', 0.3]],
     blows: [
       { at: 0.86, input: 'r', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[-0.1, 'csA', 0.08], [0, 'csAh', 0.05, 'in']] },
@@ -91,8 +91,8 @@ Object.assign(MOVES, {
     name: 'Fire Lark', who: 'mage', ranged: true, cost: 3, delay: 1, kind: 'cast', el: 'fire', noCut: true, seq: 'SWDF', echo: 'fire', uses: 'wind',
     // one steady row of four, a piece of the bird each
     qte: { groups: [[0, 1, 2, 3]] },
-    hint: 'A lark of fire grows on her book, circles the enemy and bursts.',
-    note: 'Hits one enemy. Hit the keys in time to set it on fire (Burn).',
+    hint: 'A lark of fire grows on her book, circles the targeted enemy and bursts.',
+    note: 'Hit the keys in time to set the target on fire (Burn).',
     lead: [[0.14, 'gather', 0.14], [0.5, 'flHold', 0.3]],
     blows: [
       { at: 0.82, input: 's', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[-0.1, 'flA', 0.09], [0, 'flAh', 0.04, 'in']] },

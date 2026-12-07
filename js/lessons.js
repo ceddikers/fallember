@@ -32,8 +32,8 @@ const LESSONS = [
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'enemy'
       ? (e.act.blows.every(b => b.key === 'act' && (b.grade === 'clean' || b.grade === 'good')) ? 'done' : 'fail') : null },
   { id: 'counter', mood: 'lesson', turn: 'golem', move: 'barrage',
-    say: 'Block every blow of a string perfectly and you answer it. The hammer comes late. Don\'t guess the beat.',
-    goal: 'Block all three blows perfectly, for a counter.',
+    say: 'Block every blow of a string clean and you answer it. The hammer comes late. Don\'t guess the beat.',
+    goal: 'Block all three blows clean, for a counter.',
     again: 'One got through. Again.',
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'enemy'
       ? (e.act.blows.every(b => b.key === 'act' && b.grade === 'clean') ? 'done' : 'fail') : null },
@@ -44,7 +44,7 @@ const LESSONS = [
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'enemy'
       ? (e.act.blows.every(b => b.key === 'dodge' && (b.grade === 'clean' || b.grade === 'good')) ? 'done' : 'fail') : null },
   { id: 'focus', mood: 'lesson', turn: 'hero',
-    say: 'Clean cuts and perfect blocks feed your Focus: the embers under your health. Spend it. Skills, then Quick Slash.',
+    say: 'Clean cuts and clean blocks feed your Focus: the embers under your health. Spend it. Skills, then Quick Slash.',
     goal: 'Use a skill: Skills, then Quick Slash.',
     again: 'A skill. Skills, then Quick Slash.',
     setup: F => { const h = lessonHero(F); h.focus = Math.max(h.focus, F.costOf(MOVES.quickSlash)); },
@@ -81,7 +81,7 @@ const LESSON_COURSES = [
   { id: 'basics', name: 'The first lesson', required: true, lessons: ['cuts', 'block'], hp: 1500,
     teaches: 'Cutting on the beat, and blocking.' },
   { id: 'counter', name: 'The counter', lessons: ['counter', 'dodge'], hp: 1500,
-    teaches: 'Blocking a whole string perfectly for a counter, and dodging.',
+    teaches: 'Blocking a whole string clean for a counter, and dodging.',
     reward: { embers: 15, items: { runedStone: 2 } }, end: 'That\'s the answer. Make them pay for every string.' },
   { id: 'focus', name: 'Focus and Heat', lessons: ['focus', 'heat'], hp: 1500,
     teaches: 'Spending Focus on a skill, and building Heat.',

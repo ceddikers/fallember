@@ -91,7 +91,7 @@ const MOVES = {
     note: 'Time it right to get Haste: 2 turns for a clean press, 1 for a good one.',
     lead: [[0.08, 'ready', 0.07], [0.24, 'dash', 0.15, 'out']],
     blows: [
-      { at: 0.48, input: 'press', wt: 4, str: 0.8, haste: { clean: 2, good: 1 }, wind: -0.2, sfx: 'windA',
+      { at: 0.48, input: 'press', wt: 4, str: 1.6, haste: { clean: 2, good: 1 }, wind: -0.2, sfx: 'windA',
         keys: [[-0.16, 'qsG', 0.08], [0, 'qsCut', 0.045, 'in'], [0.11, 'qsF', 0.06, 'out']],
         slash: { a0: 100, a1: -30, r: 44, w: 7 } },
     ],
@@ -105,10 +105,10 @@ const MOVES = {
     note: "Time the slam right and the target's next turn comes later.",
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
-      { at: 0.62, input: 'press', wt: 7, str: 1.25, mag: 0.3, wind: -0.22, sfx: 'windB',
+      { at: 0.62, input: 'press', wt: 7, str: 1.75, mag: 0.42, wind: -0.22, sfx: 'windB',
         keys: [[-0.2, 'reLow', 0.1], [0, 'reRise', 0.045, 'in'], [0.14, 'reUp', 0.12, 'out']],
         slash: { a0: -150, a1: 80, r: 44, w: 9 } },
-      { at: 1.12, input: 'press', wt: 12, str: 2.1, mag: 0.5, push: { clean: 0.5, good: 0.25 }, wind: -0.3, sfx: 'windC', burst: true,
+      { at: 1.12, input: 'press', wt: 12, str: 2.94, mag: 0.7, push: { clean: 0.5, good: 0.25 }, wind: -0.3, sfx: 'windC', burst: true,
         keys: [[-0.22, 'reApex', 0.12], [0, 'reSlam', 0.045, 'in'], [0.14, 'reSlamF', 0.08, 'out']],
         slash: { a0: 160, a1: -70, r: 46, w: 13 } },
     ],
@@ -118,11 +118,11 @@ const MOVES = {
   // Heartfire (hold): he draws the blade back to his hip and holds it while it charges. Let go as the
   // blade flares and he runs it through.
   heartfire: {
-    name: 'Heartfire', who: 'hero', reach: 60, cost: 3, delay: 1.8, kind: 'hold', el: 'fire',
+    name: 'Heartfire', who: 'hero', reach: 60, cost: 3, delay: 1.5, kind: 'hold', el: 'fire',
     hint: 'A charged cut at the targeted enemy. Hold the key while the blade charges. Let go as it flares.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
-      { at: 1.6, input: 'hold', wt: 22, str: 3.6, mag: 1.2, wind: -1.1, sfx: 'charge', pierce: true,
+      { at: 1.6, input: 'hold', wt: 22, str: 5.76, mag: 1.92, wind: -1.1, sfx: 'charge', pierce: true,
         keys: [[-1.06, 'hfDraw', 0.16], [-0.05, 'hfCoil', 0.85], [0, 'hfThrust', 0.045, 'in'], [0.18, 'hfThrustF', 0.12, 'out']] },
     ],
     tail: [[0.36, 'settle', 0.16], [0.62, 'home', 0.22]], end: 0.66,
@@ -184,10 +184,10 @@ const MOVES = {
     note: 'Hits every enemy.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
-      { at: 0.62, input: 'press', wt: 6, str: 0.7, mag: 0.25, wind: -0.22, sfx: 'windB', wheel: 1,
+      { at: 0.62, input: 'press', wt: 6, str: 0.88, mag: 0.31, wind: -0.22, sfx: 'windB', wheel: 1,
         keys: [[-0.2, 'cwLow', 0.1], [0, 'cwCut', 0.045, 'in'], [0.12, 'cwCutF', 0.08, 'out']],
         slash: { a0: -172, a1: 20, r: 50, w: 10 } },
-      { at: 1.14, input: 'press', wt: 9, str: 1.1, mag: 0.4, wind: -0.26, sfx: 'windC', wheel: 2,
+      { at: 1.14, input: 'press', wt: 9, str: 1.38, mag: 0.5, wind: -0.26, sfx: 'windC', wheel: 2,
         keys: [[-0.22, 'reLow', 0.1], [0, 'reRise', 0.045, 'in'], [0.14, 'reUp', 0.12, 'out']],
         slash: { a0: -150, a1: 80, r: 46, w: 11 } },
     ],

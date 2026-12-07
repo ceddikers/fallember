@@ -1034,7 +1034,7 @@ function fightResolve(F, a, b) {
     const boost = (fightKin(a.actor) && fightKin(a.actor).mul || 1) * (M.streakMul ? 1 + M.streakMul * Math.min(M.streakCap, F.streak || 0) : 1) * M.glassMul * (M.firstMul && !a.actor.acted ? 1 + M.firstMul : 1)
       * (M.lowMul && a.actor.hp < a.actor.hpMax / 3 ? 1 + M.lowMul : 1) * (1 + a.primed)
       * (M.lowFoeMul && a.target.hp < a.target.hpMax / 4 ? 1 + M.lowFoeMul : 1) * (M.fallMul ? 1 + M.fallMul * (F.fallen || 0) : 1);
-    const sure = clean && ((M.critBroken && a.target.broken) || (M.openCrit && !a.target.opened) || (a.actor.steadyMax && a.actor.steady >= a.actor.steadyMax) || (b.def.sureAt && a.target.marks >= b.def.sureAt));
+    const sure = clean && ((M.critBroken && a.target.broken) || (M.openCrit && !a.target.opened) || (a.actor.steadyMax && a.actor.steady >= a.actor.steadyMax) || (b.def.sureAt && a.target.marks >= b.def.sureAt) || b.def.sureCrit);          // (v0.62.1) sureCrit: Hawk Dive, from above
     // (v0.26.0) Marks: a finisher takes them all, and hits harder for each
     // (v0.27.2) a golden Mark counts as GOLD_MARK of them
     const worth = markWorth(F, a.target), gold0 = a.target.gold || 0;

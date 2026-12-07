@@ -22,7 +22,7 @@ Object.assign(MOVES, {
     note: 'Hits every enemy once.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
-      { at: 1.32, input: 'hold', wt: 9, str: 1.4, wind: -1.0, sfx: 'draw', notch: 0.74, pc: true,
+      { at: 1.32, input: 'hold', wt: 9, str: 1.82, wind: -1.0, sfx: 'draw', notch: 0.74, pc: true,
         keys: [[-0.98, 'pcDraw', 0.22], [-0.05, 'pcFull', 0.85], [0, 'pcLoose', 0.045, 'in'], [0.12, 'pcLooseF', 0.08, 'out'], [0.44, 'pcWatch', 0.26]] },
     ],
     tail: [[0.74, 'settle', 0.24], [1.02, 'idle', 0.24]], end: 1.06,
@@ -31,10 +31,10 @@ Object.assign(MOVES, {
   hawkDive: {
     name: 'Hawk Dive', who: 'archer', ranged: true, cost: 2, delay: 1, kind: 'hold', noCut: true, hd: true,
     hint: 'She backflips straight up and shoots the targeted enemy upside down from the top.',
-    note: "Time it right and the target's next turn comes later.",
+    note: 'A clean shot from above is always a critical hit.',
     lead: [[0.16, 'hdSet', 0.14]],
     blows: [
-      { at: 1.76, input: 'hold', wt: 8, str: 2.4, push: { clean: 0.5, good: 0.25 }, wind: -0.64, sfx: 'draw', notch: 0.6, hd: true,
+      { at: 1.76, input: 'hold', wt: 8, str: 2.76, sureCrit: true, wind: -0.64, sfx: 'draw', notch: 0.6, hd: true,
         keys: [[-1.38, 'hdCrouch', 0.2], [-1.24, 'hdCrouchB', 0.12], [-1.12, 'hdSpring', 0.08, 'out'], [-0.88, 'hdTuck', 0.24, 'out'],
           [-0.64, 'hdOpen', 0.24, 'out'], [-0.05, 'hdFull', 0.59], [0, 'hdLoose', 0.045, 'in'], [0.14, 'hdLooseF', 0.14, 'out'], [0.24, 'hdLooseH', 0.1],
           [0.38, 'hdTuck2', 0.14, 'in'], [0.52, 'hdLand', 0.13, 'in'], [0.521, 'hdLand0', 0.001], [0.68, 'hdAbsorb', 0.14, 'out']] },
@@ -47,17 +47,17 @@ Object.assign(MOVES, {
     note: 'Each clean arrow builds Steady.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
-      { at: 1.0, input: 'hold', qd: 1, wt: 3, str: 0.6, wind: -0.72, sfx: 'draw', arrow: 1, notch: 0.72,
+      { at: 1.0, input: 'hold', qd: 1, wt: 3, str: 0.69, wind: -0.72, sfx: 'draw', arrow: 1, notch: 0.72,
         keys: [[-0.72, 'qdNock1', 0.16], [-0.7, 'qdSet1', 0.02], [-0.36, 'qdDraw1', 0.34], [-0.05, 'qdFull1', 0.31], [0, 'qdLoose1', 0.045, 'in'], [0.1, 'qdLooseF1', 0.06, 'out']] },
-      { at: 1.8, input: 'hold', qd: 2, wt: 3, str: 0.6, wind: -0.5, sfx: 'draw', arrow: 1, notch: 0.46,
+      { at: 1.8, input: 'hold', qd: 2, wt: 3, str: 0.69, wind: -0.5, sfx: 'draw', arrow: 1, notch: 0.46,
         keys: [[-0.5, 'qdGrab2', 0.14], [-0.36, 'qdNock2', 0.12], [-0.34, 'qdSet2', 0.02], [-0.04, 'qdFull2', 0.3], [0, 'qdLoose2', 0.04, 'in'], [0.09, 'qdLooseF2', 0.05, 'out']] },
-      { at: 2.48, input: 'hold', qd: 3, wt: 3, str: 0.6, wind: -0.4, sfx: 'draw', arrow: 1, notch: 0.8,
+      { at: 2.48, input: 'hold', qd: 3, wt: 3, str: 0.69, wind: -0.4, sfx: 'draw', arrow: 1, notch: 0.8,
         keys: [[-0.4, 'qdGrab3', 0.12], [-0.28, 'qdNock3', 0.1], [-0.26, 'qdSet3', 0.02], [-0.04, 'qdFull3', 0.22], [0, 'qdLoose3', 0.035, 'in'], [0.08, 'qdLooseF3', 0.05, 'out']] },
-      { at: 3.06, input: 'hold', qd: 4, wt: 3, str: 0.6, wind: -0.32, sfx: 'draw', arrow: 1, notch: 0.38,
+      { at: 3.06, input: 'hold', qd: 4, wt: 3, str: 0.69, wind: -0.32, sfx: 'draw', arrow: 1, notch: 0.38,
         keys: [[-0.32, 'qdGrab4', 0.1], [-0.22, 'qdNock4', 0.08], [-0.2, 'qdSet4', 0.02], [-0.03, 'qdFull4', 0.17], [0, 'qdLoose4', 0.03, 'in'], [0.08, 'qdLooseF4', 0.05, 'out']] },
       // the last as she spins round: turned away (the far hand takes an arrow), round, the arrow on the string as she
       // comes back to face it, and loosed straight off the turn
-      { at: 3.58, input: 'hold', qd: 5, wt: 6, str: 1.25, wind: -0.3, sfx: 'draw', arrow: 2, notch: 0.62,
+      { at: 3.58, input: 'hold', qd: 5, wt: 6, str: 1.44, wind: -0.3, sfx: 'draw', arrow: 2, notch: 0.62,
         keys: [[-0.27, 'qdSpA', 0.09], [-0.19, 'qdSpB', 0.08], [-0.11, 'qdSpC', 0.08], [-0.1, 'qdSpSet', 0.01], [-0.02, 'qdFull5', 0.08], [0, 'qdLoose5', 0.02, 'in'], [0.16, 'qdLooseF5', 0.14, 'out']] },
     ],
     tail: [[0.5, 'settle', 0.22], [0.78, 'idle', 0.24]], end: 0.82,

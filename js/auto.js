@@ -77,7 +77,8 @@ function autoDamage(F, u, m, t) {
     const p = (b.str || 0) * u.st.str, q = (b.mag || 0) * u.st.mag, sh = p + q ? p / (p + q) : 0;
     phys += full * sh; mag += full * (1 - sh); n++;
     // (Coup: 4 Marks or more and the whole string is a sure crit)
-    if (b.sureAt && t.marks >= b.sureAt) { const c = 1 + (50 + (u.st.cdmg || 0)) / 100; phys += full * sh * (c - 1); mag += full * (1 - sh) * (c - 1); }
+    // (v0.62.1: and Hawk Dive's sureCrit, on a clean shot)
+    if ((b.sureAt && t.marks >= b.sureAt) || b.sureCrit) { const c = 1 + (50 + (u.st.cdmg || 0)) / 100; phys += full * sh * (c - 1); mag += full * (1 - sh) * (c - 1); }
     if (b.rend && t.marks) rend += Math.max(1, Math.round(b.rend * u.st.str * DMG_K * worth)) * (BLEED_TURNS + (t.gold || 0));
   }
   // a blind hero's physical blows land only on a clean press: count them at about half

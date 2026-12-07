@@ -15,10 +15,10 @@ Object.assign(MOVES, {
     note: 'Time the second cut right to make the target Weak for 2 turns.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
-      { at: 0.56, input: 'press', wt: 5, str: 0.9, mag: 0.3, wind: -0.24, sfx: 'windA',
+      { at: 0.56, input: 'press', wt: 5, str: 1.22, mag: 0.41, wind: -0.24, sfx: 'windA',
         keys: [[-0.16, 'gatherA', 0.08], [0, 'cutA', 0.045, 'in'], [0.11, 'followA', 0.06, 'out']],
         slash: { a0: 128, a1: -52, r: 44, w: 8 } },
-      { at: 0.92, input: 'press', wt: 7, str: 1.1, mag: 0.4, inflict: { id: 'weak', n: 2 }, wind: -0.2, sfx: 'windB',
+      { at: 0.92, input: 'press', wt: 7, str: 1.49, mag: 0.54, inflict: { id: 'weak', n: 2 }, wind: -0.2, sfx: 'windB',
         keys: [[-0.13, 'gatherB', 0.07], [0, 'cutB', 0.045, 'in'], [0.11, 'followB', 0.06, 'out']],
         slash: { a0: -160, a1: 92, r: 46, w: 10 } },
     ],
@@ -59,7 +59,7 @@ Object.assign(MOVES, {
     note: "Gets through most of the target's Plate. Time it right for 1 Mark.",
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
-      { at: 0.78, input: 'press', wt: 8, str: 1.5, mark: 1, plateCut: 0.6, wind: -0.3, sfx: 'windC', thrust: true, lunge: true,
+      { at: 0.78, input: 'press', wt: 8, str: 2.03, mark: 1, plateCut: 0.6, wind: -0.3, sfx: 'windC', thrust: true, lunge: true,
         keys: [[-0.3, 'coupG', 0.12], [0, 'coup', 0.045, 'in'], [0.14, 'coupF', 0.1, 'out']] },
     ],
     tail: [[0.26, 'settle', 0.1], [0.48, 'home', 0.2]], end: 0.5,

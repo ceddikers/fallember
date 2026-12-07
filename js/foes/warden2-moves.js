@@ -147,7 +147,9 @@ function bw2QuickAi(F, u) {
 }
 KITS.bwtallOld = KITS.bwtall; KITS.bwquickOld = KITS.bwquick;
 KITS.bwtall = Object.assign({}, KITS.bwtallOld, { tuneRule: true, hp: 3400, stats: Object.assign({}, KITS.bwtallOld.stats, { str: 62, mag: 48, def: 22 }), moves: ['bwToll', 'bw2Pend', 'bwPeal', 'bw2Shelt'], ai: bw2TallAi });
-KITS.bwquick = Object.assign({}, KITS.bwquickOld, { tuneRule: true, hp: 2400, stats: Object.assign({}, KITS.bwquickOld.stats, { str: 52, mag: 54, eva: 25 }), moves: ['bw2Ring', 'bwPatter', 'bw2Wrong', 'bw2Last'], ai: bw2QuickAi });
+// (v0.64.3, area 1 balance: str 52 to 44, spd 30 to 22, still quicker than the tall one's 18. Her Ring Out and Patter
+// did most of a 40% party's damage taken: they won 4 of 20 at act 3's level and it killed more 60% runs than either boss)
+KITS.bwquick = Object.assign({}, KITS.bwquickOld, { tuneRule: true, hp: 2400, stats: Object.assign({}, KITS.bwquickOld.stats, { str: 44, mag: 54, eva: 25, spd: 22 }), moves: ['bw2Ring', 'bwPatter', 'bw2Wrong', 'bw2Last'], ai: bw2QuickAi });
 // (in the game, their new look must have loaded too: if js/foes/warden2-fx.js didn't, the old fight is used)
 if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => { if (!(typeof ART !== 'undefined' && ART.bwtall && ART.bwtall.bw2)) { KITS.bwtall = KITS.bwtallOld; KITS.bwquick = KITS.bwquickOld; } });
 // withParty copies foe stats when called, so rebuild the act fight now that the kits have changed

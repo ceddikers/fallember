@@ -1041,14 +1041,17 @@ const RoadEv = {
     RunUI.open('event');
     return true;
   },
-  // (plan 21) a road fight that can be lost (Sable): everyone keeps what she left them (at least 1 HP), the rest of
+  // (plan 21) a road fight that can be lost (Sable): everyone keeps what she left them (at least a quarter), the rest of
   // its talk, and on down the road. False when the fight lost wasn't one of these (the run ends as usual).
   afterLoss(s) {
     const A = s.roadAfter;
     if (!A || !A.lost) return false;
     s.roadAfter = null;
-    s.hp = Math.max(1, s.hp);
-    for (const p of s.party || []) p.hp = Math.max(1, p.hp);
+    // (v0.64.3) at least a quarter of their health: the healer sees to them ("I've got all of you"). At 1 HP the next fight
+    // ended the run every time (full autopilot runs: 3 of 33 at 60% timing lost to her, then fell to the Bell Wardens),
+    // so "losing ends this, not the run" wasn't true. The rival's duel leaves the hero 35% the same way.
+    s.hp = Math.max(Math.round(s.hpMax * 0.25), s.hp);
+    for (const p of s.party || []) p.hp = Math.max(Math.round(p.hpMax * 0.25), p.hp);
     const E = ROAD_EVENTS[A.id];
     this.E = E; this.id = A.id; this.log = []; this.game = null;
     RunUI.event = { title: E.title, choices: [], road: true };

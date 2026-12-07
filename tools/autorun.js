@@ -1,0 +1,108 @@
+'use strict';
+// Full runs on autopilot, as fast as the machine allows (tools/autorun.html?skill=0.6&n=33&tag=a).
+// Each page load plays one whole run of area 1 from an empty save (nothing is read or written: Store.canWrite is false
+// and the save keys are never touched), records it under localStorage['autorun.<tag>'], and reloads until n are done.
+// The game's own frame loop is off (autorun.html stubs requestAnimationFrame before the game loads); this calls frame()
+// itself on a made-up clock: fights are stepped one fight step at a time with the press bot (auto-battle choices, a set
+// share of clean presses, as tools/area1bal.js), never drawn; the screens between them get 0.24 s a frame and Space.
+// Read the results with autorunReport() in the console, or tools/autorun-report.js.
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const SKILL = +(Q.get('skill') || 0.6), N = +(Q.get('n') || 33), TAG = Q.get('tag') || String(SKILL), KEY = 'autorun.' + TAG;
+  const store = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+  const done = store();
+  window.autorunReport = () => store();
+  if (done.length >= N) { document.title = 'AUTORUN DONE ' + TAG + ' ' + done.length; return; }
+  const idx = done.length, SEED = 1000 * Math.round(SKILL * 100) + idx + 1;
+
+  Store.canWrite = false;
+  Settings.music = false; Settings.sound = false; if ('sfxVol' in Settings) Settings.sfxVol = 0;
+  // fights are never drawn; the game's own clock never runs
+  render = () => {};
+  fastForward = () => false;
+  let now = 1000;
+  const R = { tag: TAG, skill: SKILL, i: idx, seed: SEED, fights: [], errs: [], stuck: [], t0: Date.now() };
+  window.addEventListener('error', e => R.errs.push(String(e.message) + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
+  const key = code => { padSend('keydown', code); padSend('keyup', code); };
+  let state = '', since = 0, lastKey = 0, BF = null, B = null, fightAt = 0, ended = false;
+
+  function finish(why) {
+    if (ended) return; ended = true;
+    const s = Run.s || {};
+    R.result = why || s.result || '?'; R.act = s.act || 1; R.n = s.n; R.wall = Math.round((Date.now() - R.t0) / 1000);
+    R.lv = Object.fromEntries(Object.entries(Bank.lv || {}).map(([k, v]) => [k, v.lv]));
+    R.party = (s.party || []).map(p => p.kind); R.boons = (s.boons || []).length; R.gold = s.gold;
+    const all = store(); all.push(R); localStorage.setItem(KEY, JSON.stringify(all));
+    document.title = 'autorun ' + TAG + ' ' + all.length + '/' + N;
+    setTimeout(() => location.reload(), 50);
+  }
+
+  function step() {
+    const st = App.screen + '|' + (App.screen === 'run' ? RunUI.mode : '') + (App.screen === 'fight' && App.F ? (App.F.over || '') : '');
+    if (st !== state) { state = st; since = now; }
+    const stuck = now - since;
+    if (App.screen === 'fight' && App.F) {
+      const F = App.F;
+      if (BF !== F) { BF = F; B = botMake(F, { seed: SEED * 31 + R.fights.length, skill: SKILL, auto: true }); App.auto = true; fightAt = F.t; }
+      if ((typeof Coach !== 'undefined' && Coach.on) || (typeof LevelShow !== 'undefined' && LevelShow.on) || (Tutorial.course && Tutorial.on && Tutorial.on())) {
+        if (now - lastKey > 300) { key('Space'); lastKey = now; }
+      }
+      if (!F.over) {
+        // a lesson, a scripted fight or a panel waiting: the game's own frame (it holds the clock where it should)
+        const held = F.script || App.runKind === 'lesson' || (Tutorial.on && Tutorial.on()) || Tutorial.course || App.hold || (typeof Coach !== 'undefined' && Coach.on) || (typeof LevelShow !== 'undefined' && LevelShow.on);
+        if (held) {
+          if (F.phase !== 'menu' || !F.script) botStep(B);
+          now += 17; frame(now);
+          if (now - lastKey > 900 && F.phase !== 'act') { key('Space'); lastKey = now; }
+          if (now - since > 900000) { R.stuck.push('held fight: ' + (F.def && F.def.name)); finish('stuck'); }
+          return;
+        }
+        for (let i = 0; i < 240 && !F.over; i++) { botStep(B); F.step(); }
+        if (F.t > 1800 && !F.over) { R.stuck.push('fight too long: ' + (F.def && F.def.name)); finish('stuck'); return; }
+        now += 1; frame(now);
+        return;
+      }
+      if (!F.logged) {
+        F.logged = 1;
+        R.fights.push({ name: F.def && F.def.name, over: F.over, t: Math.round(F.t - fightAt), act: (Run.s && Run.s.act) || 1,
+          hp: F.units.filter(u => u.side === 'hero').map(u => Math.max(0, u.hp) + '/' + u.hpMax).join(' '),
+          foe: F.units.filter(u => u.side === 'enemy').map(u => Math.round(100 * Math.max(0, u.hp) / u.hpMax)).join(' ') });
+      }
+      now += 240; frame(now);
+      if (now - lastKey > 900) { key('Space'); lastKey = now; }
+      return;
+    }
+    now += 240; frame(now);
+    if (App.screen === 'run' && RunUI.mode === 'over') { finish(); return; }
+    if (App.screen === 'town' && Run.s && Run.s.result) { finish(); return; }
+    if (App.screen === 'town' && !Run.s && stuck > 1500 && !R.started) { R.started = 1; Bank.who = 'hero'; App.seed = SEED; Run.start(SEED); return; }
+    if (stuck > 600000) { R.stuck.push(state); finish('stuck'); return; }
+    // the map: choose a stop as a careful player would (&route=first: always the first, as the autopilot did before)
+    if (App.screen === 'run' && RunUI.mode === 'map' && Q.get('route') !== 'first' && Run.s) {
+      const nx = Run.next(), s = Run.s;
+      const fr = [s.hp / s.hpMax, ...(s.party || []).map(p => p.hp / p.hpMax)], frac = fr.reduce((a, b) => a + b, 0) / fr.length;
+      const score = n => ({ rest: frac < 0.75 ? 3 : 0.5, shop: frac < 0.6 ? 2.5 : 1, treasure: 1.5, event: 1, fight: 1.2, boss: 1, elite: frac > 0.75 ? 1.3 : frac > 0.5 ? 0.6 : 0.1 })[n.type] ?? 1;
+      if (nx.length > 1) { let b = 0; nx.forEach((n, i) => { if (score(n) > score(nx[b])) b = i; }); RunUI.sel = b; }
+    }
+    // Sable at the crossroads ("Best at level 9"): a careful player walks round unless the party is near her level
+    // (&sable=1: always fight her, as the autopilot did before)
+    if (App.screen === 'run' && RunUI.mode === 'event' && Q.get('sable') !== '1' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'choose' && RoadEv.E === ROAD_EVENTS.sable) {
+      const lvs = Object.values(Bank.lv || {}).map(v => v.lv), avg = lvs.length ? lvs.reduce((a, b) => a + b, 0) / lvs.length : 1;
+      RunUI.sel = avg >= 8 ? 0 : 1;
+      if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
+    }
+    if (now - lastKey > 900) {
+      if (stuck > 20000 && stuck < 21000) R.stuck.push('slow: ' + state);
+      key(stuck > 15000 && ((stuck / 900) | 0) % 3 === 0 ? 'ArrowDown' : 'Space'); lastKey = now;
+    }
+  }
+
+  // run in slices, scheduled through a message channel (a hidden tab throttles timers, not messages)
+  const ch = new MessageChannel();
+  ch.port1.onmessage = () => {
+    const t0 = performance.now();
+    try { while (!ended && performance.now() - t0 < 40) step(); } catch (e) { R.errs.push('driver: ' + e.message); finish('error'); }
+    if (!ended) ch.port2.postMessage(0);
+  };
+  window.addEventListener('load', () => { App.last = now; setTimeout(() => ch.port2.postMessage(0), 0); });
+})();

@@ -573,12 +573,14 @@ const RunUI = {
   },
   hover(x, y) {
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) return;
+    if (this.mode === 'event' && this.event.road && RoadEv.phase === 'scene') { Crossroads.hover(x, y); return; }          // (v0.65.0)
     const ic = (this.icons || []).find(q => x >= q.x && x < q.x + 22 && y >= q.y && y < q.y + 22); this.tipBoon = ic ? ic.id : null;          // (v0.58.0) a boon's note
     const i = this.mode === 'map' ? this.nodeAt(x, y) : this.rows().length ? this.layout().rowAt(x, y) : -1;
     if (i >= 0 && i !== this.sel) { this.sel = i; Sfx.play('uiMove'); }
   },
   click(x, y, button) {
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) { CampTalk.key(button === 2 ? 'Escape' : 'Space'); return; }
+    if (this.mode === 'event' && this.event.road && RoadEv.phase === 'scene') { Crossroads.click(x, y, button); return; }          // (v0.65.0) the crossroads
     if (this.mode === 'event' && this.event.road && RoadEv.busy()) { RoadEv.key(button === 2 ? 'Escape' : 'Space'); return; }
     if (button === 2) { if (this.mode === 'pack') this.key('Escape'); return; }
     if (this.mode === 'map') {
@@ -594,7 +596,8 @@ const RunUI = {
   nodeXY(n) { return { x: Math.round(n.type === 'boss' ? 446 : 446 + (n.c - 1.5) * 58 + (n.row % 2 ? 7 : -7)), y: n.type === 'boss' ? 52 : 292 - n.row * 33 }; },
 
   draw(t) {
-    if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) { if (CampTalk.kind === 'talk') CampTalk.drawTalk(); return; }          // (v0.45.0) only the talk, over the fire
+    if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) { if (CampTalk.kind === 'talk') CampTalk.drawTalk(); return; }
+    if (this.mode === 'event' && this.event && this.event.road && RoadEv.phase === 'scene') return;          // (v0.65.0) the crossroads draws its own          // (v0.45.0) only the talk, over the fire
     if (this.mode !== 'rest') uiBox(0, 0, AW, AH, 'rgba(10,5,5,0.5)');          // (v0.24.1: the campfire is seen undimmed)
     this.drawSide(t);
     if (this.mode === 'map') this.drawMap(t);

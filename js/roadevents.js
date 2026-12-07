@@ -883,29 +883,14 @@ const ROAD_EVENTS = {
   // ---------------------------------------------------------------- act 3: Sable (plan 21)
   // The optional boss. A crossroads, two swords in the road, and she waits. She never starts it. Built for the whole
   // party at level 9 (act 3's usual level is 7). A loss ends the event, not the run: everyone keeps the damage.
+  // (v0.65.0) played as a scene (js/crossroads.js): they hide behind an ore cart and watch her practise, the archer
+  // knows her, she turns round, and the choice comes up over the scene as it plays. The talk and the lines before the fight are the scene's; what comes after is said here.
   sable: {
-    title: 'THE CROSSROADS', act: 3, when: s => (s.party || []).length >= 4 && (!Bank.story.sableMet || makeRng((s.seed * 4271 + 9) >>> 0)() < SABLE_CHANCE),          // (2026-12-07) the user: the first act 3 always has her, then it's a chance
-    talk: [
-      { who: 'archer', mood: 'surprised', text: "Hey! There's somebody at the crossroads! Hi!" },
-      { who: 'hero', mood: 'deadpan', text: 'Two swords. One person. Great.' },
-      { name: 'THE SWORDSWOMAN', text: 'You took your time.' },
-      { who: 'mage', mood: 'surprised', text: 'Okay, so, were you waiting for us? Since when?' },
-      { name: 'THE SWORDSWOMAN', text: "Since this morning. I don't mind waiting." },
-      { who: 'duelist', mood: 'bow', text: "Madam. Whatever you need, it's yours." },
-      { name: 'THE SWORDSWOMAN', text: 'Your best. All five of you.' },
-      { who: 'archer', mood: 'grin', text: "Look at her stand. She's SO strong. I want to fight her so bad." },
-      { who: 'healer', mood: 'worried', text: "Please, can we not? We could just go round. Round is nice." },
-      { name: 'THE SWORDSWOMAN', text: "Go round, then. I'll be here next time." },
-    ],
+    title: 'THE CROSSROADS', act: 3, scene: 'crossroads', when: s => (s.party || []).length >= 4 && (!Bank.story.sableMet || makeRng((s.seed * 4271 + 9) >>> 0)() < SABLE_CHANCE),          // (2026-12-07) the user: the first act 3 always has her, then it's a chance
+    talk: [],
     choices: [
-      { label: 'Draw your weapons', sub: 'Fight her. Best at level 9. Losing ends this, not the run',
+      { label: 'Confront her', go: 'confront',
         fight: { name: 'Sable', kinds: ['sable'], kind: 'elite' },
-        after: [
-          { who: 'hero', mood: 'determined', text: 'Okay. Five on one.' },
-          { name: 'THE SWORDSWOMAN', text: 'Five is fair.' },
-          { who: 'mage', mood: 'determined', text: "Was that a compliment? I'm taking it." },
-          { name: 'THE SWORDSWOMAN', text: "I'm Sable. Try to keep up." },
-        ],
         won: { fx: s => sableSpoils(s),
           after: [
             { name: 'SABLE', text: '...Good. That was good.' },
@@ -923,14 +908,8 @@ const ROAD_EVENTS = {
             { who: 'archer', mood: 'hurt', text: 'That was AWESOME. Ow. But awesome.' },
             { say: 'When they look up, the crossroads is empty. Only two cuts in the road are left where her swords stood.' },
             { who: 'healer', mood: 'tired', text: "Slowly. Slowly. I've got you. I've got all of you." },
-          ], gain: 'Nothing gained  ·  Everyone keeps the damage' } },
-      { label: 'Walk the long way round', sub: 'Nothing lost',
-        after: [
-          { who: 'healer', mood: 'smile', text: "Thank you. Really. The long way is good. I like the long way." },
-          { who: 'duelist', mood: 'sad', text: 'It hurts to keep a lady waiting.' },
-          { name: 'THE SWORDSWOMAN', text: "I'll wait." },
-          { say: 'The long way takes an hour. Nobody complains about it.' },
-        ] },
+          ], gain: 'Nothing gained. Everyone is left badly hurt' } },
+      { label: 'Go around', go: 'around' },
     ],
   },
 };
@@ -994,6 +973,8 @@ const RoadEv = {
     const E = ROAD_EVENTS[id];
     this.E = E; this.id = id; this.log = []; this.out = null; this.game = null;
     RunUI.event = { title: E.title, choices: [], road: true };
+    // (v0.65.0) an event played as a scene: it has its own talk and choice, and calls back with the choice taken
+    if (E.scene === 'crossroads' && typeof Crossroads !== 'undefined') { this.phase = 'scene'; Crossroads.start(Run.s, go => this.sceneDone(go)); RunUI.open('event'); return; }
     this.play(E.talk, 'choose');
     RunUI.open('event');
   },
@@ -1003,7 +984,14 @@ const RoadEv = {
     this.phase = ph; RunUI.sel = 0; RunUI.t0 = App.wall; RunUI.n = (RunUI.n || 0) + 1;
     if (ph === 'done' && this.out && this.out.onDone) { const f = this.out.onDone; this.out.onDone = null; f(); }
   },
-  busy() { return this.phase === 'talk' || this.phase === 'game'; },
+  busy() { return this.phase === 'talk' || this.phase === 'game' || this.phase === 'scene'; },
+  // (v0.65.0) the scene is over: its fight, or on down the road
+  sceneDone(go) {
+    const s = Run.s, c = this.E.choices.find(q => q.go === go);
+    this.phase = null;
+    if (c && c.fight) { s.roadAfter = { id: this.id, won: c.won, lost: c.lost }; this.E = null; Run.fight(c.fight, c.fight.kind || 'fight'); return; }
+    this.E = null; Bank.save(); RunUI.open('map');
+  },
 
   // a choice taken: its cost now, then its after-talk
   choose(c) {
@@ -1080,6 +1068,7 @@ const RoadEv = {
 
   key(code) {
     if (this.phase === 'game') return this.gameKey(code);
+    if (this.phase === 'scene') return Crossroads.key(code);          // (v0.65.0) the crossroads
     if (this.phase !== 'talk') return false;
     if (!ACT_KEYS.has(code) && code !== 'Escape') return true;
     const L = this.lines[this.i], typed = Math.floor((App.wall - this.lt0) * this.CPS);

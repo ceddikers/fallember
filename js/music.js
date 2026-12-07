@@ -68,6 +68,7 @@ const Music = {
     if (m === 'over') return rs && (rs.result === 'won' || rs.result === 'home') ? 'title' : 'fallen';
     // (v0.53.x) the camp between acts, and the scenes played at a fire, have the campfire's own lullaby
     if (m === 'rest' && ((rs && rs.actCamp) || (typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.kind === 'scene'))) return 'camp';
+    if (m === 'event' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'scene') return Crossroads.song();          // (v0.65.0) quiet once she looks up
     if (m === 'shop' || m === 'rest' || m === 'event') return m;
     if (m === 'reward' && RunUI.reward && RunUI.reward.title === 'TREASURE') return 'treasure';
     return 'road';

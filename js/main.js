@@ -443,6 +443,7 @@ function renderRun() {
   if (App.screen === 'town') Street.render();          // in town the street is the scene, under its screens too
   else if (App.screen === 'title') { uiBegin(); Title.draw(App.wall); if (Options.open) Options.draw(); uiWipeDraw(); uiEnd(App.ctx); return; }
   else if (App.screen === 'cutscene') { uiBegin(); Cutscene.draw(App.wall); if (Options.open) Options.draw(); uiWipeDraw(); uiEnd(App.ctx); return; }      // (v0.19.0)
+  else if (App.screen === 'run' && RunUI.mode === 'event' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'scene') Crossroads.draw(App.ctx);          // (v0.65.0) Sable's crossroads, played as a scene
   else if (App.screen === 'run' && RunUI.mode === 'rest') { if (typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.kind === 'scene') CampTalk.drawScene(App.ctx); else Camp.draw(App.ctx, App.wall); }      // (v0.24.1) the campfire (js/camp.js); (v0.45.0) its scenes (js/camptalk.js)
   else {
     if (App.screen === 'run') Stage.use(typeof actField === 'function' && Run.s ? actField(Run.s, 'fight') : 'cliff');          // (v0.36.0) the run's screens sit over the road

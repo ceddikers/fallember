@@ -41,8 +41,8 @@ Top row: her stance. Bottom row: blades crossed. None use violet, because that's
 A road event in act 3, where the whole party of five is there. Written in the event style. A figure stands at a
 crossroads with two swords planted in the road, and she waits. She doesn't attack unless they choose to fight.
 
-- **Draw your weapons:** the fight.
-- **Walk the long way round:** nothing lost, and she's still there the next time that event comes up in a run.
+- **Confront her:** the fight.
+- **Go around:** nothing lost, and she's still there the next time that event comes up in a run.
 
 She only appears once a run, and only after act 3's first fight (so the party has a feel for five fighters first).
 
@@ -97,7 +97,7 @@ cleanse removes it.
     square end (STR 28, SPD 3, CRIT 6; a dodge in time gives 1 Focus and a turn of Haste). The second time she's
     beaten it's a second Heartstone instead.
 - **The event:** THE CROSSROADS, js/roadevents.js. Act 3, the whole party of five, half of all runs (her own dice).
-  "Draw your weapons" or "Walk the long way round". A loss plays her lines and leaves everyone on at least 1 HP.
+  "Confront her" or "Go around" (since v0.65.0 a scene, js/crossroads.js: they hide behind an ore cart and watch her practise, the archer knows her, she turns round, and the choice comes up over the scene). A loss plays her lines and leaves everyone on at least a quarter of their health.
 - **The auto-battle AI** knows her orbs: a spell at her is worth only what gets through, less what comes back.
 
 ## Build order (after you approve the look)

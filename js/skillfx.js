@@ -856,6 +856,8 @@ const HeroFx = {
     // (hers: in on her and the book over her head, then out over the whole field and the sky above it)
     const es = V.F.units.filter(u => u.side === 'enemy' && !u.down), ex = es.length ? es.reduce((n, u) => n + u.x, 0) / es.length : tv.x;
     const onHim = U.mage ? { x: hv.x + 10, y: hv.y - 40, z: 1.9 } : { x: hv.x + 8, y: hv.y - 26, z: 1.95 };
+    // (v0.67.1, a pair move: the whole field, him, her and every enemy, until her lightning has run its chain to him)
+    if (a.partner) { const xs = [hv.x, V.of(a.partner).x, ...es.map(u => u.x)], x0 = Math.min(...xs) - 30, x1 = Math.max(...xs) + 30; Object.assign(onHim, { x: (x0 + x1) / 2, y: tv.y - 50, z: clamp(AW / (x1 - x0), 1, 1.5) }); }
     // (an ultimate on one enemy frames the two of them, closer)
     const onBoth = U.mage || a.move.ranged ? (a.move.all ? { x: (hv.x + ex) / 2 + 10, y: tv.y - 50, z: 1.2 } : { x: (hv.x + tv.x) / 2, y: tv.y - 36, z: 1.45 }) : { x: (V.strikeAt(a).x + tv.x) / 2, y: tv.y - 32, z: 1.65 };
     let f = onHim;

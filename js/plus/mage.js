@@ -1111,6 +1111,7 @@ if (typeof document !== 'undefined' && typeof MageFx !== 'undefined' && typeof A
   };
 
   // ---------------------------------------------------------------- hooks into her effects (js/magefx.js)
+  self.CSX = { csBolt, csKnot };          // (v0.67.1) her lightning, lent to the pair move Firestorm (js/pairmoves.js)
   const OWN = { hailbloom: HB, riptide: RT, chainSpark: CS, fireLark: FL };
   const act0 = MageFx.act, land0 = MageFx.land, draw0 = MageFx.drawFx;
   MageFx.act = function (V, a, t, due, dir) { act0.call(this, V, a, t, due, dir); if (this.caster(a.actor) && OWN[a.id]) OWN[a.id].act(V, a, t, due, dir); };

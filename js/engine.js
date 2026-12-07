@@ -1283,6 +1283,9 @@ function fightResolve(F, a, b) {
     fightOd(F, a.actor, 'echo', OD_GAIN.echoCast);          // (v0.62.0)
   }
   const last = a.bi >= a.blows.length, stop = (m.all || m.hops ? !F.living('enemy').length : m.spread ? !F.living('hero').length : a.target.down) || a.actor.down;
+  // (v0.67.1) a move that goes on while any enemy stands (m.hops): the one it was on is down, so it turns to the next at
+  // once (the next blow's hop would pick the same one), and its next moves are seen going there
+  if (attacking && m.hops && !last && !stop && a.target.down) a.target = F.living('enemy')[0];
   // a missed press ends a hero's chain there
   if (attacking && (g === 'miss' || g === 'wrong') && !last && !stop && !m.noCut) a.cut = true;
   if (last || a.cut || stop) {

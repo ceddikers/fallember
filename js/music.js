@@ -39,7 +39,7 @@ const Music = {
     // (plan 21) Sable: "The Slow Hour", then "The Other Side" as her world opens (js/foes/sable-moves.js, saWorld)
     const sa = has('sable');
     if (sa) return sa.down || (sa.mem && sa.mem.worldAt && F.t >= sa.mem.worldAt.lift) ? 'boss-sable-2' : 'boss-sable';
-    if (App.runKind === 'boss') return this.turned(F) ? 'boss-2' : 'boss';
+    if (App.runKind === 'boss' && !has('hunter')) return this.turned(F) ? 'boss-2' : 'boss';          // (v0.66.0: the hunter's nest plays her theme)
     // (v0.53.x) the Hunter dropping into a fight takes it over: "Wings at Dusk", "Into the Storm" from her half health
     const hu = has('hunter');
     if (hu) return hu.down || hu.hp <= hu.hpMax / 2 ? 'boss-duskwing-2' : 'boss-duskwing';

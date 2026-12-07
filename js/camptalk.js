@@ -122,7 +122,9 @@ const CampTalk = {
   // the scene this rest plays first, if one is due
   sceneFor(s) {
     const mage = (s.party || []).some(p => p.kind === 'mage');
-    if (mage && !Bank.story.campNight) return CampNight;
+    // (v0.66.0) area 2's first campfire with all five: bonds begin (js/area2.js)
+    if ((s.act || 1) > 3 && !Bank.story.campFirst && typeof CampScene !== 'undefined' && CampScene.setup && ['mage', 'duelist', 'archer', 'healer'].every(k => this.here(s, k))) return CampScene;
+    if (mage && !Bank.story.campNight && (s.act || 1) <= 3) return CampNight;          // (area 1's first night stays in area 1)
     return null;
   },
   here(s, k) { return k === 'hero' || (s.party || []).some(p => p.kind === k); },
@@ -196,7 +198,7 @@ const CampTalk = {
   },
   end() {
     if (this.kind === 'scene') {
-      Bank.story.campNight = true; Bank.save(); uiWipeStart();
+      const sc = this.sc; Bank.story[(sc && sc.flag) || 'campNight'] = true; if (sc && sc.done) sc.done(); Bank.save(); uiWipeStart();
       // (v0.49.0) the camp between acts has its own scene still to come
       const n = Run.s && this.actScene(Run.s);
       if (n) { this.sc = null; this.say(CAMP_SCENES[n].lines.map(L => Object.assign({}, L)), n); RunUI.t0 = App.wall; return; }

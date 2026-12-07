@@ -273,14 +273,15 @@ const Run = {
   fight(enc, kind) {
     const s = this.s;
     if (typeof hunterJoins === 'function') enc = hunterJoins(s, enc, kind);          // (v0.51.0) the hunter may drop in
-    const all = (s.party || []).map(p => ({ kind: p.kind, hp: p.hp, hpMax: p.hpMax, stats: this.statsOf(p.kind), od: p.od || 0 }));          // (v0.62.0: od, the ultimate's gauge, carried)
+    const all = (enc.solo ? [] : s.party || []).map(p => ({ kind: p.kind, hp: p.hp, hpMax: p.hpMax, stats: this.statsOf(p.kind), od: p.od || 0 }));          // (v0.62.0: od, the ultimate's gauge, carried)
     // (v0.56.0) an encounter may scale its enemies (scale: { hp, str }), for a stand-in boss tuned to the party's levels
     const foes = placeEnemies(enc.kinds).map(e => !enc.scale ? e : Object.assign(e, { hpMax: Math.round(KITS[e.kind].hp * (enc.scale.hp || 1)), stats: { str: Math.round(KITS[e.kind].stats.str * (enc.scale.str || 1)) } }));
     const def = withParty({ name: enc.name, heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y, hp: s.hp, hpMax: s.hpMax, stats: this.stats(), od: s.od || 0 }], enemies: foes },
       all.slice(0, PARTY_MAX), all.slice(PARTY_MAX));          // (v0.38.0) the first two on the stage, the rest on the bench
     if ((s.act || 1) > 1 && typeof actField === 'function') def.field = actField(s, kind);          // (v0.47.0) acts 2 and 3 have their own places
     if (enc.field && typeof FIELDS !== 'undefined' && FIELDS[enc.field]) def.field = enc.field;          // an encounter can name its own place (the Bell Wardens: the Abbey)
-    def.act = s.act || 1;          // (plan 16, monsters learn) old monsters have learned moves in later acts (js/foes/learn-moves.js)
+    def.act = typeof actNo === 'function' ? actNo(s) : s.act || 1; def.area = typeof areaOf === 'function' ? areaOf(s) : 1;          // (v0.66.0: area 2's acts count 1 to 3 again, with def.area)
+    // (plan 16, monsters learn) old monsters have learned moves in later acts (js/foes/learn-moves.js)
     startRunFight(this.dress(def), (s.seed * 131 + s.n * 7919) >>> 0, this.mods(), kind);
   },
 
@@ -387,7 +388,7 @@ const Run = {
     for (const k in s.seen) { const o = Bank.know(k), e = s.seen[k]; o.met += e.met; o.felled += e.felled; Object.assign(o.drops, e.drops); }
     Bank.runs++; Bank.embers += s.embers;
     if (won && typeof Ember !== 'undefined') Ember.clear();          // (v0.49.0) a clear wakes it a little too
-    if (won) { Bank.wins++; Bank.story.cleared1 = true; }
+    if (won) { Bank.wins++; Bank.story['cleared' + (typeof areaOf === 'function' ? areaOf(s) : 1)] = true; }
     if (all) for (const id in s.pack) Bank.add(id, s.pack[id]);
     // (v0.60.0) a fall: every common material comes home by itself, then FALL_KEEPS picks from the rest
     const commons = all ? [] : itemList(s.pack).filter(([id]) => fallKeepsAll(id));
@@ -469,13 +470,13 @@ const Run = {
     this.stow(Object.fromEntries(D.items), D.embers);
     for (const [id] of D.items) if (ITEMS[id].from) know(ITEMS[id].from).drops[id] = true;
     const bottles = pouchDrops(makeRng((s.seed * 613 + s.n * 17) >>> 0), kind); Bank.save();          // (v0.48.0) for the Item command
-    if (kind === 'boss' && (s.act || 1) >= 3) { s.result = 'won'; this.endRun(); RunUI.open('over'); return; }          // (v0.47.0) only act 3's boss clears the area
+    if (kind === 'boss' && (s.act || 1) % 3 === 0) { s.result = 'won'; this.endRun(); RunUI.open('over'); return; }          // (v0.47.0) only act 3's boss clears the area
     s.hp = Math.min(s.hpMax, s.hp + this.runMod('healAfter'));
     for (const p of s.party || []) p.hp = Math.min(p.hpMax, p.hp + this.runMod('healAfter'));
     const big = kind === 'elite' || kind === 'boss';
     const g = Math.round((big ? 30 + Math.floor(s.r() * 9) : 10 + Math.floor(s.r() * 7)) * (1 + this.runMod('goldMore')));
     s.gold += g;
-    RunUI.reward = { xp: Levels.lastXp, gold: g, boons: this.pick(big), title: kind === 'boss' ? 'ACT ' + (s.act || 1) + ' CLEARED' : kind === 'elite' ? 'ELITE DEFEATED' : 'VICTORY', stats: RunUI.stats, drops: D.items, embers: D.embers, bottles };
+    RunUI.reward = { xp: Levels.lastXp, gold: g, boons: this.pick(big), title: kind === 'boss' ? 'ACT ' + actNo(s) + ' CLEARED' : kind === 'elite' ? 'ELITE DEFEATED' : 'VICTORY', stats: RunUI.stats, drops: D.items, embers: D.embers, bottles };
     if (kind === 'boss' && (s.act || 1) === 1 && typeof Stranger !== 'undefined') Stranger.after(s, RunUI.reward);
     if (kind === 'boss' && typeof act2BossDown === 'function') act2BossDown(s);          // (v0.51.0) the stranger takes the cold sword, once          // (v0.50.0) the kind stranger, once
     if (kind === 'boss') actCleared(s);          // (v0.47.0) on to the camp between acts, then the next act
@@ -519,7 +520,7 @@ const RunUI = {
     if (this.mode === 'rest' && s.actCamp) {
       // (v0.47.0) the camp between acts: a night's sleep heals everyone in full
       const talk = typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Hear what the others have to say', act: () => CampTalk.talk() }] : [];
-      return [{ label: 'Sleep: everyone heals in full', sub: 'Then on to Act ' + s.act + ': ' + actOf(s).name, act: () => { for (const p of runParty(s)) p.set(p.hpMax); s.actCamp = false; Sfx.play('brace'); this.open('map'); } }].concat(talk);
+      return [{ label: 'Sleep: everyone heals in full', sub: 'Then on to Act ' + actNo(s) + ': ' + actOf(s).name, act: () => { for (const p of runParty(s)) p.set(p.hpMax); s.actCamp = false; Sfx.play('brace'); this.open('map'); } }].concat(talk);
     }
     if (this.mode === 'rest') {
       const heal = Math.round(s.hpMax * REST_HEAL), party = (s.party || []).length;
@@ -685,7 +686,7 @@ const RunUI = {
     uiPanel(158, 14, 482, 336, null, { fade: 6, lean: 26 });
     g.drawImage(MapArt.get(s, n => this.nodeXY(n)), MAPV.x, MAPV.y);
     uiText('AREA 1', MAPV.x + 66, MAPV.y + 24, { color: '#fff0d0', align: 'center', track: 3 });
-    if (typeof actOf === 'function') uiText('ACT ' + (s.act || 1) + ' · ' + actOf(s).name.toUpperCase(), MAPV.x + 66, MAPV.y + 38, { color: HY.dim, align: 'center', track: 1 });          // (v0.47.0)
+    if (typeof actOf === 'function') uiText(actLabel(s) + ' · ' + actOf(s).name.toUpperCase(), MAPV.x + 66, MAPV.y + 38, { color: HY.dim, align: 'center', track: 1 });          // (v0.47.0)
     // everything still reachable through the chosen stop is lit, the rest dims (planning ahead, as in
     // Slay the Spire)
     const reach = new Set();
@@ -788,7 +789,7 @@ const RunUI = {
     else if (this.mode === 'over') {
       const won = s.result === 'won';
       const H = s.home || { items: [], embers: 0, pick: 0 };
-      uiText(won ? 'Act 3 is done. Area 1 is cleared.' : H.home ? 'They head home with everything they found.' : 'He falls. The run is over.', 414, 90, { color: won || H.home ? '#ffe08c' : '#ff8a6e', edge: 'line', align: 'center' });
+      uiText(won ? 'Act 3 is done. Area ' + areaOf(s) + ' is cleared.' : H.home ? 'They head home with everything they found.' : 'He falls. The run is over.', 414, 90, { color: won || H.home ? '#ffe08c' : '#ff8a6e', edge: 'line', align: 'center' });
       uiText(`Fights won: ${s.fights}  ·  reached row ${s.at ? Run.node(s.at).row + 1 : 0} of ${MAP_ROWS}  ·  boons: ${s.boons.length}`, 414, 104, { color: HY.body, edge: 'line', align: 'center' });
       if (H.pick > 0) {
         // fallen, with a pack: the embers are safe; one item may be carried home

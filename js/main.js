@@ -532,7 +532,7 @@ function drawHud(t) {
   uiKeys(App.runKind === 'lesson' ? [['ESC', Tutorial.course && Tutorial.leavable() ? 'stop the lesson' : 'options'], ['P', 'timings'], ['M', 'sound']] : App.runKind ? [['ESC', 'options'], ['G', 'glossary'], ['P', 'timings'], ['M', 'sound']] : [['ESC', 'options'], ['G', 'glossary'], ['1 2 3 4', 'fights'], ['P', 'timings'], ['M', 'sound'], ['R', 'restart'], ['T', 'town']], 8, AH - 5, 'left');
   G.restore();
   G.save(); G.translate(0, offTop);
-  uiText((App.runKind === 'lesson' ? 'THE YARD · ' : App.runKind ? 'AREA 1 · ACT ' + ((Run.s && Run.s.act) || 1) + ' · ' : 'PRACTICE · ') + FIGHTS[App.fight].name.toUpperCase(), 8, 14, { color: '#fff3d6', edge: 'line', track: 1 });
+  uiText((App.runKind === 'lesson' ? 'THE YARD · ' : App.runKind ? actLabel(Run.s) + ' · ' : 'PRACTICE · ') + FIGHTS[App.fight].name.toUpperCase(), 8, 14, { color: '#fff3d6', edge: 'line', track: 1 });
   drawStrip(t);
   G.restore();
   // (v0.25.0) a boss is announced: its name as the fight opens, and the name of its great move when it begins

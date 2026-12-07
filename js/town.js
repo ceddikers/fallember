@@ -105,7 +105,9 @@ const Town = {
     // (v0.57.6) everyone who has joined, by their face; then Set out
     if (m === 'gate') return ['hero'].concat(partyOf()).map(kind => ({ face: kind, act: () => { Sfx.play('ui'); Bank.who = kind; this.open('kit'); } }))
       // (v0.50.0: no Party row any more. Everyone who has joined goes, and the swap picks who fights.)
-      .concat([{ label: 'Set out', go: true, act: () => { Sfx.play('ui'); Bank.who = 'hero'; App.seed = Bank.runs + 1; Run.start(App.seed); } }]);
+      // (v0.66.0) once area 1 is cleared, a Set out for each area
+      .concat((Bank.story.cleared1 && typeof ACTS !== 'undefined' && ACTS[4] ? [1, 2] : [1]).map(area => ({ label: 'Set out', go: true, area,
+        act: () => { Sfx.play('ui'); Bank.who = 'hero'; App.area = area; App.seed = Bank.runs + 1; Run.start(App.seed); } })));
     if (m === 'kit') return SLOTS.map(slot => ({ slot, piece: Bank.wornPiece(slot), act: () => { Sfx.play('ui'); this.slot = slot; this.open('pick'); } }))
       // (v0.26.0) the skills and ultimate they carry, where there is a choice (js/arts.js)
       .concat(ARTS[Bank.who] ? [{ label: 'Arts', artsRow: true, act: () => { Sfx.play('ui'); this.who = Bank.who; this.open('art'); } }] : [])
@@ -261,7 +263,7 @@ const Town = {
     const rows = this.rows(), X = this.LX, W = this.LW, CW = 80, CH = 92, per = 3, rects = [];
     const faces = rows.filter(r => r.face).length;
     rows.forEach((r, i) => {
-      if (r.go) { rects.push([X, 296, W, 28]); return; }
+      if (r.go) { const gs = rows.filter(q => q.go), k = gs.indexOf(r), gw = Math.floor((W - 8 * (gs.length - 1)) / gs.length); rects.push([X + k * (gw + 8), 296, gw, 28]); return; }
       const row = Math.floor(i / per), inRow = Math.min(per, faces - row * per), col = i % per, step = CW + 8;
       rects.push([Math.round(X + W / 2 - (inRow * step - 8) / 2 + col * step), this.TOP + 2 + row * (CH + 8), CW, CH]);
     });
@@ -278,8 +280,9 @@ const Town = {
       if (r.go) {
         const x = x0 + Math.round((1 - k) * -50) + (on ? Math.round(5 * uiBack(ps, 0.09)) : 0);
         uiRow(x, y0, cw, ch, on, w, { sweep: uiEase(ps, 0.12) });
-        uiText('SET OUT', x + 14, y0 + 18, { font: 'M', color: on ? '#fff2cc' : '#ffd08a', track: 2 });
-        uiText('begin a run', x + cw - 10, y0 + 17, { color: HY.dim, align: 'right' });
+        const two = L.rows.some(q => q.area === 2);          // (v0.66.0) one for each area
+        uiText(two ? 'AREA ' + r.area : 'SET OUT', x + 14, y0 + 18, { font: 'M', color: on ? '#fff2cc' : '#ffd08a', track: 2 });
+        uiText(two ? (r.area === 2 ? 'the steppe' : 'the road') : 'begin a run', x + cw - 10, y0 + 17, { color: HY.dim, align: 'right' });
         return;
       }
       // the card: a dark slab, hot along its foot when chosen, the face lifting a little

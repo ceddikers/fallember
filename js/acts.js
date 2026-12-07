@@ -55,8 +55,13 @@ const actOf = s => ACTS[(s && s.act) || 1];
 const actPool = (s, type) => { const A = actOf(s); return (A.enc && A.enc[type]) || ENCOUNTERS[type]; };
 // where a stop's fight happens
 const actField = (s, type) => { const A = actOf(s); return type === 'boss' ? A.bossField : type === 'elite' ? A.elite : A.field; };
-// where a new run starts
+// (v0.66.0) area 2's acts are ACTS[4..6] (js/area2.js): the area a run is in, and its act there (1 to 3)
+const areaOf = s => (((s && s.act) || 1) > 3 ? 2 : 1);
+const actNo = s => (((s && s.act) || 1) - 1) % 3 + 1;
+const actLabel = s => 'AREA ' + areaOf(s) + ' · ACT ' + actNo(s);
+// where a new run starts (App.area: the area picked at the Gate)
 function actStart() {
+  if (typeof App !== 'undefined' && App.area === 2) return 3 + (!ACT_CHECKPOINT || Bank.story.cleared2 ? 1 : clamp(+Bank.story.reach2 || 1, 1, 3));
   if (!ACT_CHECKPOINT || Bank.story.cleared1) return 1;
   return clamp(+Bank.story.reach1 || 1, 1, 3);          // (v0.49.0: an older save may hold true here)
 }
@@ -117,7 +122,7 @@ function actMap(s) {
 function actCleared(s) {
   if (s.act === 1) Bank.story.beatShell = true;          // (the Shell Beast: what 'Beat the Shell Beast' asks for, js/levels.js)
   s.act++;
-  Bank.story.reach1 = Math.max(Bank.story.reach1 || 1, s.act); Bank.save();
+  const rk = 'reach' + areaOf(s); Bank.story[rk] = Math.max(Bank.story[rk] || 1, actNo(s)); Bank.save();
   s.map = actMap(s); s.at = null; s.path = []; s.campNext = true;
   if (typeof actVisited === 'function') actVisited(s.act);          // (v0.51.0) for the hunter: never on a first visit
 }

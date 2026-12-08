@@ -221,3 +221,14 @@ Built in v0.68.0. Every later pair gets its own area, lines, pose, moments and f
   (dbFireLight); full, he comes back for the sun charge; she swirls the petals round the beam (dbHelix); he swings
   down an Excalibur-style wave of light (dbBeam) and chases it with a shorter fire-light blade (four cuts).
 
+
+### v0.70.2, the user's notes
+
+- Every pair move takes the same presses: `keyed: 'spell'`, every input `'press'` (engine draws Q W E R A S D F,
+  never the same twice running). No holds and no fixed letters anywhere. Keys in a row are at least 0.25 s apart
+  (Crossfire's string moved to 14.05 / 14.3 / 14.55 / 14.8).
+- Sunfall: the fall is eleven auto cuts (`sfBat`, `from` the split), hopping from burning arrow to arrow
+  (`pair.hopAt`, suPerch), drawn 20 px nearer the camera so he stays in front of the foes.
+- Dawnbreak: the wave is a tall wall (up to 300 px); he dashes into it (`dbInside`, DB_SKY.inside silhouettes with
+  full rims) and blinks round them with auto cuts between his four keys (DB_INSIDE), out with a burst.
+- One enemy: all four checked on `fight=golem`.

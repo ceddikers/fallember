@@ -26,7 +26,7 @@
 const CF = {
   pose: 4.1, tag: [5.3, 6.2, 7.1, 8.0], tagGap: 0.45, vault: 9.1, land: 9.55, bare: 10.3,
   torIn: 10.6, tor: [10.8, 11.35, 11.9], leap: 12.25, toss: 12.88, catch: 13.28, wink: 13.55,
-  str: [14.15, 14.35, 14.55, 14.75], fl0: 14.95, coup: 17.25, run: 17.55, jump: 17.95, back: 18.05, grab: 18.4,
+  str: [14.05, 14.3, 14.55, 14.8], fl0: 14.95, coup: 17.25, run: 17.55, jump: 17.95, back: 18.05, grab: 18.4,
   slam: 18.72, proc: 18.76, finish: 20.4,
 };
 // the twelve cuts of the flurry: each gap shorter than the one before (0.24 s down to 0.12 s)
@@ -49,14 +49,14 @@ const CF_FLANG = [-24, 30, -60, 12, 70, -38, 20, -8, 48, -70, 4, 36];
 
 const cfTag = k => [
   // his key: a blink behind the enemy, a thrust that leaves a Mark (on his stats)
-  { at: CF.tag[k], input: 'asdf'[k], beat: true, wt: 0, wind: -0.08, sfx: 'brBlink', ult: 'charge', pairRune: k, keys: [] },
+  { at: CF.tag[k], input: 'press', beat: true, wt: 0, wind: -0.08, sfx: 'brBlink', ult: 'charge', pairRune: k, keys: [] },
   { at: CF.tag[k] + 0.04, input: 'auto', partner: true, from: k * 3, hop: k, wt: 3, str: 0.5, cfMark: k, keys: [] },
   // the hero's press: in from the front, a cut
   { at: CF.tag[k] + CF.tagGap, input: 'press', hop: k, wt: 5, str: 0.7, mag: 0.2, wind: -0.14, sfx: 'windA', cfCut: k, keys: CF_CUT[k] },
 ];
 
 MOVES.crossfire = {
-  name: 'Crossfire', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: true, charged: true, el: 'fire', hops: true,
+  name: 'Crossfire', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true,
   hint: "With the duelist. His keys, then your cuts, in turns; the tornado; his key string; then your strike from the air.",
   note: "Once a fight. Takes the duelist's turn too. Both must be in the front three.",
   // the keys: in turns, his over him and the hero's over the hero; the tornado; his string; the strike from the air
@@ -75,7 +75,7 @@ MOVES.crossfire = {
     { at: CF.toss, input: 'auto', from: 14, beat: true, wt: 0, cfToss: true,
       keys: [[-0.22, 'gatherA', 0.12], [0, 'cutA', 0.05, 'in'], [0.16, 'followA', 0.12, 'out'], [0.6, 'ready', 0.3]] },          // (his cut, turned to the duelist, letting go)
     // his key string, the burning sword in his hand
-    ...CF.str.map((at, i) => ({ at, input: 'qwer'[i], beat: true, wt: 0, wind: -0.06, sfx: 'rune', ult: 'charge', pairRune: 4 + i, cfStr: i, keys: [] })),
+    ...CF.str.map((at, i) => ({ at, input: 'press', beat: true, wt: 0, wind: -0.06, sfx: 'rune', ult: 'charge', pairRune: 4 + i, cfStr: i, keys: [] })),
     // the flurry: twelve blinks round them, on his stats, each as good as the key of the string it follows
     ...CF.fl.map((at, i) => ({ at, input: 'auto', partner: true, from: 16 + (i % 4), hop: i, wt: 2, str: 0.22, el: 'fire', cfFl: i, keys: [] })),
     // his last pass, through all of them

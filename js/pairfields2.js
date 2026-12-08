@@ -151,7 +151,7 @@ const FLF = {
     [[0, '#3a4a8a'], [0.45, '#8a7aa8'], [0.75, '#f0a070'], [0.92, '#ffd090'], [1, '#fff4d0']],  // gold, the sun up
   ],
 };
-const DB_SKY = { k: 0, sun: 0, sil: 0 };          // how light (0 night .. 3 sunrise), how far up the sun is (0 .. 1), the silhouette shot (0 .. 1)
+const DB_SKY = { k: 0, sun: 0, sil: 0, inside: 0 };          // how light (0 night .. 3 sunrise), how far up the sun is (0 .. 1), the silhouette shot (0 .. 1)
 const ffHill = x => 186 - 10 * Math.sin(x * 0.012 + 0.4) - 5 * Math.sin(x * 0.037 + 1.9) - 3 * (flbNoise(x * 0.05, 0, 1701) - 0.5) * 2 + 12 * Math.exp(-Math.pow((x - FLF.sunX) / 46, 2));
 const ffHill2 = x => 198 - 6 * Math.sin(x * 0.02 + 2.2) - 4 * Math.sin(x * 0.07 + 0.3) - 2 * (flbNoise(x * 0.09, 1, 1702) - 0.5) * 2 + 4 * Math.exp(-Math.pow((x - FLF.sunX) / 40, 2));
 function ffTree(x, y) {

@@ -19,41 +19,45 @@
 
 const SU = {
   pose: 4.1, shot: [5.6, 6.7], pin: 0.16, cut: [7.75, 8.35, 8.95], launch: 9.95, up: 10.35, leap: 10.55, top: 11.35,
-  split: 11.45, turn: 12.1, td0: 12.3, td1: 13.8, rain: [13.95, 14.15, 14.35, 14.55, 14.75, 14.95, 15.15, 15.35], bat: [14.05, 14.65, 15.25],
+  split: 11.45, turn: 12.1, td0: 12.3, td1: 13.8, rain: [13.95, 14.15, 14.35, 14.55, 14.75, 14.95, 15.15, 15.35], fall: [13.95, 14.1, 14.25, 14.4, 14.55, 14.7, 14.85, 15.0, 15.15, 15.3, 15.45],
   land: 15.8, hop: 16.2, beside: 16.6, light: 17.1, last: 18.05, off: 19.35, bird: 19.55, boom: 19.9, finish: 22.0,
 };
 const SU_GOLD = ['#5a2a10', '#c8601a', '#ffb040', '#ffe090', '#fffbe8'];
 const SU_GREEN = ['#122010', '#25421a', '#46a42c', '#a8e070', '#f4ffd8'];
 const SU_SPARK = [SU_GOLD[4], SU_GOLD[3], SU_GOLD[2]];
 const SU_FIRE = typeof EMB !== 'undefined' ? [EMB[5], EMB[4], EMB[3]] : ['#fff4c0', '#ffc860', '#ff7a2a'];
-const SU_BAT = [
-  [[-0.12, 'gatherA', 0.06], [0, 'cutA', 0.04, 'in'], [0.14, 'followA', 0.1, 'out'], [0.34, 'ulHang', 0.14]],
-  [[-0.14, 'gatherC', 0.05], [-0.06, 'coilC', 0.04], [0, 'cutC', 0.04, 'in'], [0.14, 'followC', 0.1, 'out'], [0.34, 'ulHang', 0.14]],
-  [[-0.12, 'qsG', 0.06], [0, 'qsCut', 0.04, 'in'], [0.16, 'qsF', 0.1, 'out'], [0.42, 'ulLow', 0.08], [SU.land - 14.9, 'settle', 0.1, 'out']],
+// his cuts as he comes down through the rain, one off each arrow he lands on, round and round
+const SU_HOP = [
+  [[-0.06, 'flG', 0.03], [0, 'fl1', 0.03, 'in'], [0.08, 'fl1h', 0.05, 'out']],
+  [[-0.06, 'flG', 0.03], [0, 'fl2', 0.03, 'in'], [0.08, 'fl2h', 0.05, 'out']],
+  [[-0.06, 'flG', 0.03], [0, 'fl3', 0.03, 'in'], [0.08, 'fl3h', 0.05, 'out']],
+  [[-0.06, 'flG', 0.03], [0, 'fl4', 0.03, 'in'], [0.08, 'fl4h', 0.05, 'out']],
 ];
 
 MOVES.sunfall = (function () {
   const B = [];
-  // her two shots: each held and let go (the hold is hers: its key comes up over her), the arrow landing on its own
+  // her two shots: a key each, like every pair move's keys (v0.70.2, the user: "the same QTE ... QWERASDF ... instead
+  // of holding"); its key comes up over her, the arrow landing on its own
   SU.shot.forEach((at, k) => {
-    B.push({ at, input: 'hold', beat: true, wt: 0, wind: k ? -0.6 : -0.7, sfx: 'draw', pairRune: k, pairHold: true, sfShot: k, keys: [] });
+    B.push({ at, input: 'press', beat: true, wt: 0, wind: k ? -0.6 : -0.7, sfx: 'draw', pairRune: k, sfDraw: true, sfShot: k, keys: [] });
     B.push({ at: at + SU.pin, input: 'auto', partner: true, from: B.length - 1, hop: k, wt: 3, str: 0.7, sfPin: k, keys: [] });
   });
   // his three cuts through them
   SU.cut.forEach((at, k) => B.push({ at, input: 'press', hop: k, wt: 5, str: 0.75, mag: 0.2, wind: -0.14, sfx: 'windA', sfCut: k, keys: CF_CUT[k].slice(k ? 0 : 0) }));
   // the arrow straight up, and his cut at the top of his leap that splits it into a hundred
   const up = B.length;
-  B.push({ at: SU.up, input: 'hold', beat: true, wt: 0, wind: -0.75, sfx: 'draw', pairRune: 2, pairHold: true, sfUp: true, keys: [] });
+  B.push({ at: SU.up, input: 'press', beat: true, wt: 0, wind: -0.75, sfx: 'draw', pairRune: 2, sfDraw: true, sfUp: true, keys: [] });
   const split = B.length;
   B.push({ at: SU.split, input: 'press', beat: true, wt: 0, wind: -0.1, sfx: 'windB', sfSplit: true,
     keys: [[SU.launch - 0.4 - SU.split, 'dash', 0.08], [SU.leap - 0.06 - SU.split, 'ulLow', 0.06], [SU.leap - SU.split, 'ulUp', 0.1, 'out'], [-0.3, 'ulHang', 0.12],
       [-0.1, 'gatherB', 0.06], [0, 'cutB', 0.04, 'in'], [0.14, 'followB', 0.12, 'out'], [0.45, 'ulHang', 0.2]] });
-  // the rain, on her stats and as good as the arrow it came from (as good as his split, too: the worse of them), and
-  // his three cuts as he falls through it, each knocking a burning arrow into one of them
-  const ev = [...SU.rain.map((at, i) => ({ at, r: i })), ...SU.bat.map((at, i) => ({ at, b: i }))].sort((p, q) => p.at - q.at);
+  // the rain, on her stats and as good as the arrow it came from; and (v0.70.2, the user: "many more rapid slices that
+  // don't need the presses ... hopping from arrow to arrow") him coming down through it on his own, a cut off every
+  // burning arrow he lands on, each one knocked down into them, as good as his split
+  const ev = [...SU.rain.map((at, i) => ({ at, r: i })), ...SU.fall.map((at, i) => ({ at, f: i }))].sort((p, q) => p.at - q.at);
   for (const e of ev) {
     if (e.r != null) B.push({ at: e.at, input: 'auto', partner: true, from: up, hop: e.r, wt: 1.5, str: 0.3, el: 'fire', sfRain: e.r, keys: [] });
-    else B.push({ at: e.at, input: 'press', hop: e.b, wt: 4, str: 0.6, mag: 0.2, wind: -0.12, sfx: 'windA', sfBat: e.b, keys: SU_BAT[e.b] });
+    else B.push({ at: e.at, input: 'auto', from: split, hop: e.f, wt: 1.5, str: 0.35, el: 'fire', sfBat: e.f, keys: SU_HOP[e.f % SU_HOP.length].concat(e.f === SU.fall.length - 1 ? [[SU.land - e.at, 'settle', 0.1, 'out']] : []) });
   }
   // the firebird: his blade laid along her arrow (his press), her last release; it goes through all of them, and his
   // fire goes off on each as it passes
@@ -63,15 +67,15 @@ MOVES.sunfall = (function () {
   const last = B.length;
   // (v0.70.1, the user: "i want him to fly with the phoenix") as she lets go he jumps on its back and rides it up over
   // the field and down into them, leaps off just before it hits, and comes down through its fire with one cut
-  B.push({ at: SU.last, input: 'hold', beat: true, wt: 0, wind: -0.85, sfx: 'draw', pairRune: 3, pairHold: true, sfLast: true,
+  B.push({ at: SU.last, input: 'press', beat: true, wt: 0, wind: -0.85, sfx: 'draw', pairRune: 3, sfDraw: true, sfLast: true,
     keys: [[0, 'ulLow', 0.04, 'in'], [0.07, 'ulUp', 0.07, 'out'], [0.2, 'fl5C', 0.1, 'out'], [SU.off - SU.last, 'ulHang', 0.08, 'out']] });
   B.push({ at: SU.bird, input: 'auto', partner: true, from: last, hop: 0, all: true, wt: 18, str: 3.0, el: 'fire', sfBird: true, keys: [[0, 'ulCoil', 0.1, 'out']] });
   B.push({ at: SU.boom, input: 'auto', from: light, hop: 0, all: true, wt: 8, str: 1.6, mag: 0.6, el: 'fire', sfBoom: true, keys: [[-0.05, 'ulSlam', 0.05, 'in'], [0.12, 'ulSlamF', 0.12, 'out'], [0.9, 'settle', 0.2]] });
   return {
-    name: 'Sunfall', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: true, charged: true, el: 'fire', hops: true,
-    hint: "With the archer. Hold and let go for her shots; your cuts; her shot up, your cut at the top; your cuts as you fall; light her last arrow, and her release.",
+    name: 'Sunfall', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true,
+    hint: "With the archer. Her keys for her shots; your cuts; her shot up, your cut at the top; light her last arrow; her last key.",
     note: "Once a fight. Takes the archer's turn too. Both must be in the front three.",
-    qte: { groups: [[0], [1], [2, 3, 4], [5], [6], [7], [8], [9], [10], [11]] },
+    qte: { groups: [[0], [1], [2, 3, 4], [5], [6], [7], [8]] },
     lead: [[0.14, 'ulCall', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [SU.pose, 'ulCall', 0.16, 'out'], [SU.pose + 0.9, 'ready', 0.3]],
     blows: B,
     tail: [[0.75, 'settle', 0.2], [1.05, 'idle', 0.12]], end: 0.9,
@@ -99,7 +103,7 @@ MOVES.sunfall = (function () {
         [SU.top - 0.3, 'actorUp', 2.4, 0.2, 0.08],          // the split, close
         [SU.split + 0.06, 'actorUp', 1.45, 0.3, 0.05, { dy: -34 }],     // out, for the sun of arrows round him
         [SU.td1, 'foes', 1.3, 0, 0.04],                     // back at the side for the rain
-        [SU.bat[1] - 0.1, 'actorUp', 1.8, 0.3, 0.04],
+        [SU.fall[2], 'foes', 1.45, 0.45, 0.03, { dy: -40 }],     // him hopping down the arrows
         [SU.land - 0.1, 'foes', 1.4, 0.2],
         [SU.beside - 0.1, 'pair', 2.3, 0.3, 0.03],
         [SU.last - 0.5, 'partner', 2.8, 0.2, 0.06],          // the blade along her arrow
@@ -120,6 +124,12 @@ MOVES.sunfall = (function () {
         [SU.bird, 'impact', 0.035, { at: 'foes' }], [SU.bird + 0.035, 'speed', 0.5, { at: 'foes', col: '#fff0d0' }],
         [SU.boom, 'impact', 0.04, { at: 'foes' }], [SU.boom + 0.04, 'speed', 0.5, { at: 'foes', col: '#ffd890' }],
       ],
+      // where he perches for the k-th cut on the way down: on an arrow beside one of them, the sides taking turns, lower
+      // each time (one enemy: round and round it)
+      hopAt(A, k) {
+        const [fx] = A.foe(k), side = k % 2 ? 1 : -1, n = SU.fall.length;
+        return { x: fx + side * (26 + 10 * (k % 3)) - 4, up: Math.round(lerp(170, 30, k / (n - 1))), flip: side > 0 };
+      },
       path(A) {
         const H = A.home.actor, M = A.home.partner, hv = [[0, H[0], H[1], 'cut', 0, false]];
         let hx = H[0], hy = H[1];
@@ -134,7 +144,10 @@ MOVES.sunfall = (function () {
         hv.push([SU.leap, LX, LY, 'cut', 0, false], [SU.top, mx - 70, my, 'out', 168, false], [SU.split + 0.2, mx - 65, my, 'out', 172, false], [SU.td0, mx - 63, my, 'lin', 176, false]);
         // down through the rain past each of them, and the landing among them
         const f = [0, 1, 2].map(k => A.foe(k));
-        hv.push([SU.td1 + 0.04, f[0][0] - 46, my, 'cut', 150, false], [SU.bat[0], f[0][0] - 30, my, 'lin', 112, false], [SU.bat[1], f[1][0] - 30, my, 'lin', 70, false], [SU.bat[2], f[2][0] - 30, my, 'lin', 28, false], [SU.land, mx + 4, my + 2, 'in', 0, false]);
+        // (v0.70.2) from arrow to arrow, round them and down: each hop to the next arrow, a cut off it, on to the next
+        hv.push([SU.td1 + 0.04, f[0][0] - 46, my + 20, 'cut', 180, false]);
+        SU.fall.forEach((T, k) => { const p = this.hopAt(A, k); hv.push([T - 0.08, p.x, my + 20, 'out', p.up, p.flip], [T + 0.05, p.x + (p.flip ? -4 : 4), my + 20, 'lin', p.up - 2, p.flip]); });
+        hv.push([SU.land, mx + 4, my + 2, 'in', 0, false]);
         // the hop back to her side, turned to face them
         const BX = M[0] + 26, BY = M[1] + 7;
         hv.push([SU.hop, mx + 4, my + 2, 'cut', 0, true], [SU.hop + 0.2, (mx + BX) / 2, (my + BY) / 2, 'out', 46, true], [SU.beside, BX, BY, 'in', 0, false]);
@@ -207,7 +220,7 @@ const SunFx = {
     }
     // ---- her draws: light gathering on the arrowhead while she holds, quicker as the moment nears
     a.blows.forEach(b => {
-      const d = b.def; if (!d.pairHold || !live(b)) return;
+      const d = b.def; if (!d.sfDraw || !live(b)) return;
       if (due('su-g' + b.i, b.L + d.wind)) Fx.kind('suGather', { v: av, t0: b.L + d.wind, life: -d.wind, big: !!d.sfLast });
       if (due('su-fl' + b.i, b.L)) { const h = V.bladeAt(av); Sfx.play('twang', b.L - t); Fx.kind('flare', { x: h.x, y: h.y, r: d.sfLast ? 26 : 14, ang: 0, life: 0.18, t0: b.L }); V.lights.push({ x: h.x, y: h.y, r: 40, col: [255, 220, 150], a: 0.35, t0: b.L, life: 0.18 }); }
     });
@@ -225,8 +238,10 @@ const SunFx = {
       const d = b.def; if (d.sfCut == null && d.sfBat == null) return;
       const T = b.L - 0.05;
       if (!live(b) || !due('su-sw' + b.i, T)) return;
-      const pts = pfSwingPath(V, a, b.L - 0.05, b.L, b.L + 0.14, 20, d.sfCut === 2 || d.sfBat === 1 ? 1.5 : 1.35), until = Math.min(T + 1.6, a.t0 + SU.bird);
-      (a.suSw = a.suSw || {})[b.i] = Fx.kind('pfSwing', { pts, sw: 0.12, wide: d.sfCut === 2 || d.sfBat === 1 ? 1.3 : 1, until, t0: T, life: until - T + 0.1, seed: 940 + b.i });
+      const hop = d.sfBat != null, pts = pfSwingPath(V, a, b.L - 0.05, b.L, b.L + (hop ? 0.09 : 0.14), 20, d.sfCut === 2 ? 1.5 : hop ? 1.25 : 1.35), until = Math.min(T + (hop ? 0.45 : 1.6), a.t0 + SU.bird);
+      (a.suSw = a.suSw || {})[b.i] = Fx.kind('pfSwing', { pts, sw: hop ? 0.08 : 0.12, wide: d.sfCut === 2 ? 1.3 : hop ? 0.85 : 1, until, t0: T, life: until - T + 0.1, seed: 940 + b.i });
+      // the burning arrow he lands on for it, under his feet, and the kick off it
+      if (hop) { const f = this.at(a.actor, b.L - 0.05); Fx.kind('suPerch', { x: f.x, y: f.y - f.up, t0: b.L - 0.09, life: 0.3, flip: f.flip, seed: 300 + b.i }); Sfx.play('whoosh', T - t); }
     });
     // ---- the arrow straight up: a gold streak off the top of the screen; then he goes up after it
     const up = blow('sfUp');
@@ -362,11 +377,11 @@ const SunFx = {
     const u = a.target, c = this.hitOf(V, u);
     a.suStuck = a.suStuck || new Map();
     if (d.pairRune != null) {
-      // a release of hers: a rune over her in her green (a hold, so it says how the release went)
+      // a key of hers: its key over her, in gold and her green, and a glint off her bow
       const av = V.of(a.partner), at = { x: av.x + 2, y: av.y + (av.lift || 0) - 50 };
-      // (a hold has no key to show: a gold burst over her, bigger the cleaner the release)
-      if (hit) { Fx.ring({ x: at.x, y: at.y, t0: T, r0: 2, r1: g === 'clean' ? 18 : 12, ry: 1, life: 0.25, tones: SU_SPARK }); Fx.sparks({ x: at.x, y: at.y, dx: 0, dy: -1, n: g === 'clean' ? 10 : 5, speed: 90, t0: T, tones: SU_SPARK }); }
-      else Fx.sparks({ x: at.x, y: at.y, dx: 0, dy: 1, n: 4, speed: 40, t0: T, tones: ASH.slice(2) });
+      Fx.kind('rune', { x: at.x, y: at.y, key: b.input, g, t0: T, life: 0.5, tones: [SU_GREEN[4], SU_GOLD[3], SU_GREEN[2], SU_GREEN[1], SU_GREEN[0]], seed: b.i });
+      if (hit) { Fx.ring({ x: at.x, y: at.y + 18, t0: T, r0: 2, r1: g === 'clean' ? 18 : 12, ry: 1, life: 0.25, tones: SU_SPARK }); Fx.sparks({ x: at.x, y: at.y + 18, dx: 0, dy: -1, n: g === 'clean' ? 10 : 5, speed: 90, t0: T, tones: SU_SPARK }); }
+      else Fx.sparks({ x: at.x, y: at.y + 18, dx: 0, dy: 1, n: 4, speed: 40, t0: T, tones: ASH.slice(2) });
       return;
     }
     if (d.sfPin != null) {
@@ -668,6 +683,12 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
         if (Math.floor(t * 12 + i) % 3) { q.fillStyle = b > 0.5 ? SU_FIRE[1] : SU_FIRE[2]; q.fillRect(Math.round(x1 - 1), Math.round(y1 - 6 - b * 3), 2, Math.round(1 + b * 3)); }
       }
     }
+  },
+  // (v0.70.2) a burning arrow from the rain that he lands on to cut off: slanting under his feet, then kicked away
+  suPerch(q, e, u, dt, t) {
+    const k = Math.min(1, dt / 0.08), go = Math.max(0, dt - 0.12), d = e.flip ? 1 : -1, x = e.x + d * go * 60, y = e.y + 2 + go * go * 300;
+    for (let j = 0; j < 14; j++) { const px = Math.round(x - d * (j - 7) * 0.9), py = Math.round(y + (j - 7) * 0.45); q.fillStyle = j < 2 ? '#ffffff' : '#3a1a0c'; q.fillRect(px, py, 1, 1); if (j > 8 && k >= 1) { q.fillStyle = (j + Math.floor(t * 20)) % 3 ? SU_FIRE[1] : SU_FIRE[2]; q.fillRect(px, py - 1 - (j % 2), 1, 1); } }
+    if (dt < 0.12) { q.fillStyle = SU_FIRE[0]; q.fillRect(Math.round(e.x) - 1, Math.round(e.y) + 1, 3, 1); }
   },
   // his fire flowing off his blade onto her arrowhead: a stream of embers from one to the other
   suFeed(q, e, u, dt) {

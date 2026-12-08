@@ -45,7 +45,7 @@ const fsPass = (k, extra) => Object.assign({ at: FS.passes[k], input: 'press', h
   keys: [[-0.3, 'brCoil', 0.1], [-0.08, 'brDart', 0.07, 'in'], [0, 'brPassA', 0.04, 'lin'], [0.14, 'brSkidA', 0.12, 'out'], [0.42, 'brCoil', 0.2]] }, extra || {});
 
 MOVES.firestorm = {
-  name: 'Firestorm', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: true, charged: true, el: 'fire', hops: true,
+  name: 'Firestorm', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true,
   hint: 'With the mage. Her keys charge her lightning; press as it strikes his sword; press each dash; her last key; then his.',
   note: "Once a fight. Takes the mage's turn too. Both must be in the front three.",
   dashAt: FS.passes[0] - 0.08,
@@ -56,9 +56,9 @@ MOVES.firestorm = {
   lead: [[0.14, 'ulCall', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [FS.lift, 'ulCall', 0.4, 'out']],
   blows: [
     // her keys: each sets a knot of static on the enemy it will strike, and charges her (and his blade)
-    { at: FS.keys[0], input: 'q', beat: true, wt: 0, wind: -0.1, sfx: 'rune', ult: 'charge', pairRune: 0, keys: [] },
-    { at: FS.keys[1], input: 'a', beat: true, wt: 0, wind: -0.1, sfx: 'rune', ult: 'charge', pairRune: 1, keys: [] },
-    { at: FS.keys[2], input: 'w', beat: true, wt: 0, wind: -0.1, sfx: 'rune', ult: 'charge', pairRune: 2, keys: [] },
+    { at: FS.keys[0], input: 'press', beat: true, wt: 0, wind: -0.1, sfx: 'rune', ult: 'charge', pairRune: 0, keys: [] },
+    { at: FS.keys[1], input: 'press', beat: true, wt: 0, wind: -0.1, sfx: 'rune', ult: 'charge', pairRune: 1, keys: [] },
+    { at: FS.keys[2], input: 'press', beat: true, wt: 0, wind: -0.1, sfx: 'rune', ult: 'charge', pairRune: 2, keys: [] },
     // the three bounces (her MAG: partner); hop k: the k-th enemy along (one or two enemies: back and forth)
     { at: FS.hits[0], input: 'auto', partner: true, from: 0, hop: 0, fsHit: 0, wt: 4, mag: 1.5, el: 'storm', keys: [] },
     { at: FS.hits[1], input: 'auto', partner: true, from: 1, hop: 1, fsHit: 1, wt: 4, mag: 1.5, el: 'storm', keys: [] },
@@ -74,7 +74,7 @@ MOVES.firestorm = {
       keys: [[-0.3, 'brCoil', 0.1], [-0.08, 'brDart', 0.07, 'in'], [0, 'brPassA', 0.04, 'lin'], [0.14, 'brSkidA', 0.14, 'out'], [0.5, 'brCoil', 0.25],
         [FS.jump - FS.passes[3] - 0.18, 'ulLow', 0.14], [FS.jump - FS.passes[3], 'ulUp', 0.12, 'out'], [FS.hang - FS.passes[3], 'ulHang', 0.3]] }),
     // together: her last key brings the whole storm round him where he hangs
-    { at: FS.final, input: 'e', beat: true, wt: 0, wind: -0.1, sfx: 'rune', pairRune: 3, pairFinal: true, keys: [] },
+    { at: FS.final, input: 'press', beat: true, wt: 0, wind: -0.1, sfx: 'rune', pairRune: 3, pairFinal: true, keys: [] },
     // his strike from the sky, and her giant lightning with it, on every enemy
     { at: FS.slam, input: 'press', hop: 0, all: true, wt: 18, str: 3.0, mag: 1.4, wind: -0.9, sfx: 'charge', ult: 'fall', burst: true, fsSlam: true, push: { clean: 0.3, good: 0.15 },
       keys: [[-0.3, 'ulCoil', 0.16], [0, 'ulSlam', 0.05, 'in'], [0.2, 'ulSlamF', 0.12, 'out']] },

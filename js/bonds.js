@@ -117,6 +117,102 @@ const BOND_TALKS = {
       { who: 'hero', mood: 'smirk', text: 'Bring it back.' },
     ],
   ],
+  // (v0.70.0) the hero and the archer: her counting, a miss, and Sunfall
+  'hero+archer': [
+    // 1: the count
+    [
+      { who: 'archer', mood: 'neutral', text: 'Eleven arrows left.' },
+      { who: 'hero', mood: 'neutral', text: 'That\'s fine.' },
+      { who: 'archer', mood: 'neutral', text: 'It\'s eleven. Not fine.' },
+      { who: 'hero', mood: 'half', text: 'I have one sword.' },
+      { who: 'archer', mood: 'grin', text: 'And you drop it.' },
+      { who: 'hero', mood: 'deadpan', text: 'Once.' },
+      { who: 'archer', mood: 'laughing', text: 'Twice. I counted.' },
+      { who: 'hero', mood: 'smirk', text: 'Of course you did.' },
+    ],
+    // 2: the miss (a choice)
+    [
+      { who: 'archer', mood: 'sulking', text: 'I missed today.' },
+      { who: 'hero', mood: 'neutral', text: 'Didn\'t see.' },
+      { who: 'archer', mood: 'neutral', text: 'You did. You looked away.' },
+      { who: 'hero', mood: 'half', text: 'Want me to say something?',
+        ask: [
+          { label: 'Say something', lines: [
+            { who: 'hero', mood: 'neutral', text: 'You don\'t miss much.' },
+            { who: 'archer', mood: 'surprised', text: '...That\'s it?' },
+            { who: 'hero', mood: 'deadpan', text: 'Two today. Counted.' },
+            { who: 'archer', mood: 'laughing', text: 'Liar. It was one.' },
+          ] },
+          { label: 'Don\'t', lines: [
+            { who: 'hero', mood: 'neutral', text: 'No.' },
+            { who: 'archer', mood: 'neutral', text: 'Good.' },
+            { who: 'archer', mood: 'grin', text: 'You\'re learning.' },
+          ] },
+        ] },
+    ],
+    // 3: the move
+    [
+      { who: 'archer', mood: 'aiming', text: 'Your sword catches fire.' },
+      { who: 'hero', mood: 'neutral', text: 'Sometimes.' },
+      { who: 'archer', mood: 'neutral', text: 'Could it light an arrow?' },
+      { who: 'hero', mood: 'worried', text: 'Why.' },
+      { who: 'archer', mood: 'grin', text: 'I shoot one. Very high.' },
+      { who: 'hero', mood: 'half', text: 'And then?' },
+      { who: 'archer', mood: 'cocky', text: 'You go get it.' },
+      { who: 'hero', mood: 'deadpan', text: 'Arrows come down.' },
+      { who: 'archer', mood: 'laughing', text: 'Not as one.' },
+      { who: 'archer', mood: 'neutral', text: 'One arrow. You light it.' },
+      { who: 'hero', mood: 'smirk', text: 'Just one?' },
+    ],
+  ],
+  // (v0.70.0) the hero and the healer: a blanket, her song, and Dawnbreak
+  'hero+healer': [
+    // 1: the blanket
+    [
+      { who: 'healer', mood: 'smile', text: 'Sit.' },
+      { who: 'hero', mood: 'neutral', text: 'I\'m fine.' },
+      { who: 'healer', mood: 'stern', text: 'Sit. You\'re bleeding on my blanket.' },
+      { who: 'hero', mood: 'half', text: 'It\'s my blanket.' },
+      { who: 'healer', mood: 'teasing', text: 'Then bleed on yours. Sitting down.' },
+      { who: 'hero', mood: 'deadpan', text: '...Sitting.' },
+      { who: 'healer', mood: 'smile', text: 'Good. Arm out. Don\'t flinch.' },
+      { who: 'hero', mood: 'neutral', text: 'Didn\'t.' },
+      { who: 'healer', mood: 'amused', text: 'You flinched twice. I\'m humming now.' },
+    ],
+    // 2: the song (a choice)
+    [
+      { who: 'healer', mood: 'tired', text: 'You always stand at the edge.' },
+      { who: 'hero', mood: 'neutral', text: 'Someone has to watch.' },
+      { who: 'healer', mood: 'worried', text: 'Watch from here. By the fire.' },
+      { who: 'hero', mood: 'half', text: 'What are you humming?',
+        ask: [
+          { label: 'Ask about it', lines: [
+            { who: 'hero', mood: 'neutral', text: 'That song. Where\'s it from?' },
+            { who: 'healer', mood: 'sad', text: 'Someone taught me. A long time ago.' },
+            { who: 'healer', mood: 'smile', text: 'I get the words wrong. Every time.' },
+            { who: 'hero', mood: 'smirk', text: 'I noticed.' },
+          ] },
+          { label: 'Just sit', lines: [
+            { who: 'hero', mood: 'neutral', text: 'Fine. Sitting.' },
+            { who: 'healer', mood: 'surprised', text: 'Without arguing? Who are you?' },
+            { who: 'healer', mood: 'smile', text: 'Stay right there. I\'ll get soup.' },
+          ] },
+        ] },
+    ],
+    // 3: the move
+    [
+      { who: 'healer', mood: 'neutral', text: 'There\'s a song for mornings.' },
+      { who: 'hero', mood: 'neutral', text: 'Is there.' },
+      { who: 'healer', mood: 'smile', text: 'It brings the sun up. Slowly.' },
+      { who: 'hero', mood: 'half', text: 'How slowly?' },
+      { who: 'healer', mood: 'teasing', text: 'Slow enough that you\'d have to wait.' },
+      { who: 'hero', mood: 'worried', text: 'I don\'t wait.' },
+      { who: 'healer', mood: 'stern', text: 'You will. Right in front of me.' },
+      { who: 'healer', mood: 'smile', text: 'I sing. You wait. Then it\'s yours.' },
+      { who: 'healer', mood: 'stern', text: 'Stand right there. Don\'t move.' },
+      { who: 'hero', mood: 'deadpan', text: 'How long?' },
+    ],
+  ],
 };
 
 // ---------------------------------------------------------------- the bond itself

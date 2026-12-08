@@ -537,7 +537,7 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
   pfSwing(q, e, u, dt, t) {
     const P = e.pts, n = P.length - 1; if (n < 1) return;
     const grow = clamp(dt / e.sw, 0, 1), tail = clamp((dt - e.sw * 0.6) / 0.22, 0, 1), head = grow * n;
-    const hot = e.cold ? [ '#d8d4dc', '#a8a4b0', '#6a6676', '#3a3644'] : ['#ffffff', EMB[5], EMB[4], EMB[3], '#a8241a'];
+    const hot = e.cold ? [ '#d8d4dc', '#a8a4b0', '#6a6676', '#3a3644'] : e.pal || ['#ffffff', EMB[5], EMB[4], EMB[3], '#a8241a'];          // (v0.70.0) e.pal: another colour (Dawnbreak's light)
     if (tail < 1) {
       for (let i = 0; i < head; i++) {
         const s = i / n; if (s < tail) continue;
@@ -555,7 +555,7 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
       if (!e.cold && grow < 1) { const H = P[Math.min(n, Math.floor(head))]; q.fillStyle = '#ffffff'; q.fillRect(Math.round(H.ox) - 1, Math.round(H.oy) - 1, 3, 3); }
     }
     // fire off it, one body (skBlaze), while it is fresh
-    if (!e.cold && dt > 0.03 && dt < 0.55) {
+    if (!e.cold && !e.noFire && dt > 0.03 && dt < 0.55) {
       const xs = P.map(p => p.ox), ys = P.map(p => p.oy), x0 = Math.floor(Math.min(...xs)) - 8, y0 = Math.floor(Math.min(...ys)) - 34, W = Math.ceil(Math.max(...xs)) - x0 + 8, H = Math.ceil(Math.max(...ys)) - y0 + 6, k = 1 - clamp((dt - 0.03) / 0.52, 0, 1);
       skBlaze(q, x0, y0, W, H, (x, y) => {
         let d = 1e9; for (let i = 0; i <= n; i += 2) d = Math.min(d, Math.hypot(x - P[i].ox, y - P[i].oy));
@@ -567,7 +567,7 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
       const end = t >= e.until - 0.02, f = Math.floor(dt * 15);
       for (let i = 0; i <= n; i++) {
         if (!end && (f + i) % 5 === 0) continue;
-        q.fillStyle = end ? '#ffffff' : (f + i) % 3 ? EMB[3] : EMB[4];
+        q.fillStyle = end ? '#ffffff' : (f + i) % 3 ? (e.pal ? e.pal[3] : EMB[3]) : (e.pal ? e.pal[2] : EMB[4]);
         q.fillRect(Math.round(P[i].ox), Math.round(P[i].oy), end ? 2 : 1, 1);
         if (i < n) q.fillRect(Math.round((P[i].ox + P[i + 1].ox) / 2), Math.round((P[i].oy + P[i + 1].oy) / 2), 1, 1);
       }

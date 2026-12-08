@@ -1010,8 +1010,9 @@ function fightResolve(F, a, b) {
     }
   } else if (attacking && b.def.healParty) {
     // a mend on every hero standing (v0.26.0): MAG times its scaling each, more with her Resonance
+    const hb = b.def.partner && a.partner ? a.partner : a.actor;          // (v0.70.0) a pair move's heal: on the partner's MAG
     for (const h of F.living('hero')) {
-      const n = Math.min(h.hpMax - h.hp, Math.max(1, Math.round(b.def.healParty * a.actor.st.mag * DMG_K * timing / DMG_MULT.clean * (1 + CHIME_STEP * a.actor.chime) * (m.cost ? M.skillMul : 1) * spread)));
+      const n = Math.min(h.hpMax - h.hp, Math.max(1, Math.round(b.def.healParty * hb.st.mag * DMG_K * timing / DMG_MULT.clean * (1 + CHIME_STEP * (hb.chime || 0)) * (m.cost ? M.skillMul : 1) * spread)));
       h.hp += n; heals.push({ unit: h, heal: n });
       if (b.def.cleanse) fightCleanse(h);
     }

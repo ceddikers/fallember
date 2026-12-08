@@ -229,6 +229,7 @@ const PairScene = {
       this.speed(q / 0.5, AW / 2, AH / 2, '#fff0d0', 0.5);
     }
     if (S.ported || (S.returned && t < (S.backT || 0) + 0.01)) {
+      if (P.overlay) P.overlay(t, q, S);          // (v0.70.0) a shot drawn over the whole stage (Sunfall's view from above)
       for (const f of P.frames || []) this.drawFrame(t, V, f);
       for (const L of P.lines || []) this.drawLine(t, V, L);
       if (P.title) this.drawTitle(t, P.title);
@@ -487,7 +488,7 @@ const PS_SAY = {
     const hCam = HeroFx.camera, hCut = HeroFx.cut, hUI = HeroFx.drawUI, hExit = HeroFx.exitAt, hDark = HeroFx.dark;
     // the stage is darkened behind an ultimate; in a pair's area it is the scene, so only a little (and the cutscene's
     // state is kept to the end of the scene: HeroFx.dark lets it go 1.2 s after the last hit)
-    HeroFx.dark = function (t) { const S = PairScene.S; if (S && this.ult && this.ult.a === S.a) return (S.ported ? 0.1 : 0.68) * PairScene.cutK(t); return hDark.call(this, t); };
+    HeroFx.dark = function (t) { const S = PairScene.S; if (S && this.ult && this.ult.a === S.a) return Math.max((S.ported ? 0.1 : 0.68) * PairScene.cutK(t), S.ported && S.P.dim ? S.P.dim(t - S.t0) : 0); return hDark.call(this, t); };          // (v0.70.0) m.pair.dim(q): a scene's own darkening (the firebird against the sky)
     HeroFx.camera = function (t, V, base) { const S = PairScene.S; if (S && this.ult && this.ult.a === S.a && !S.returned) { const c = PairScene.camera(t, V); if (c) return c; } return hCam.call(this, t, V, base); };
     HeroFx.cut = function (t) { const S = PairScene.S; if (S && this.ult && this.ult.a === S.a) return PairScene.cutK(t); return hCut.call(this, t); };
     HeroFx.drawUI = function (t) { hUI.call(this, t); PairScene.drawUI(t, View); };

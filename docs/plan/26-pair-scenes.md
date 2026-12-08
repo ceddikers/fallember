@@ -97,6 +97,24 @@ Built in v0.69.0 (js/pairduel.js, the Glass Lake in js/pairfields.js), about 23 
 the hero's presses take turns (each over the one pressing it), three presses for the tornado, his Q W E R string, then
 the hero's strike from the air. Each of his twelve flurry cuts is as good as the key of the string it follows.
 
+## Sunfall and Dawnbreak (built v0.70.0)
+
+You picked **Sunfall** for the hero + archer and **Dawnbreak** for the hero + healer.
+
+- **Sunfall** (js/pairarcher.js, the Cloud Sea in js/pairfields2.js), about 24 seconds. Her keys are holds: hold and
+  let go, her charge to perfect. Two shots pin enemies; his three cuts light her arrows in them. She shoots straight up;
+  he cuts it at the top of his leap and it bursts into a hundred. The camera goes over the top and looks straight down
+  as they fall (drawn a pixel at a time, chunky like everything far away). He drops through the rain, three cuts
+  knocking arrows into them. His press lays his burning blade along her last arrow; the stage dims; she lets go and it
+  flies as a firebird through all of them.
+- **Dawnbreak** (js/pairhealer.js, the Flower Field), about 23 seconds. Three phrases of three notes (her keys, on
+  the beat), each answered by one of his cuts; every note lights more of a gold spiral of flowers round where he will
+  stand; each phrase lightens the sky a step (night, grey, rose). The enemies' shadows stretch away from the light.
+  Her last four notes; the sun comes up behind him. He holds his sword up into it (his hold) while it grows into a
+  blade of light; everyone turns to black shapes with gold edges against the sun; one cut across the whole field.
+  Then a storm of petals off her lantern, through them and back over the party: it heals them (on her MAG).
+- Both learned in a third bond talk, like the others (js/bonds.js: the hero and the archer, the hero and the healer).
+
 ## More cinematic ideas for the hero + archer and hero + healer (round two, for you to pick)
 
 You asked for more cinematic ones. Each has its own place, one camera trick nobody else uses, and one shot it's

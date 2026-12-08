@@ -266,7 +266,7 @@ const View = {
         if (a.done && i >= a.bi) return;          // the chain ended before this blow
         const d = b.def;
         if (d.sfx && due(i + 'w', b.L + d.wind)) Sfx.wind(d.sfx, b.L + d.wind - t, d.mote);          // (v0.56.1: drawn out with the battle speed)
-        if (b.input === 'hold') {
+        if (b.input === 'hold' && !d.pairHold) {
           // the charge: the blade's glow grows until the peak, where it flares (the moment to let go)
           const hv = this.of(a.actor);
           if (due(i + 'glow', b.L + d.wind)) this.lights.push({ follow: hv, r: 30, col: (hero && KITS[a.actor.kind].glow) || [255, 140, 70], a: 0.3, t0: b.L + d.wind, life: -d.wind, grow: true });
@@ -1511,6 +1511,8 @@ const View = {
     const a = this.F.act;
     if (a && a.actor.side === 'hero' && !a.done) {
       const b = a.blows[a.bi];
+      if (b && b.def.pairHold) {          // (v0.70.0) a pair move's hold is the partner's draw: its own effects (js/pairarcher.js)
+      } else
       if (b && b.input === 'hold' && t > b.L + b.def.wind && t < b.L && !this.of(a.actor).art.edge) {
         // (v0.26.0) no blade (the archer's draw): her light gathers on the arrowhead instead, in her colour
         const v = this.of(a.actor), c = this.bladeAt(v), k = clamp((t - b.L - b.def.wind) / -b.def.wind, 0, 1), held = b.holdT !== null && t >= b.holdT, T = (typeof PartyFx !== 'undefined' && PartyFx.tones(a.actor)) || ['#000', '#444', '#888', '#ccc', '#fff'];

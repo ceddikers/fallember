@@ -824,8 +824,12 @@ const fightPlate = u => (u.broken ? 0 : u.st.plate || 0);
 // What a blow takes off the target. mul: everything that multiplies it (timing, crit, break, spread, a
 // boon). The target's Plate comes off the physical half after that; at least 1 always gets through.
 // The menu's forecast calls this too, so what it says is what lands.
+// (v0.79.0) The user: "basic attack should be cut by 20%", for everyone. With the basic chain as strong as it was,
+// spending Focus on a skill beat it by only a few percent; at 0.8, Basic then Heartfire beats basic-only by ~30%.
+const BASIC_MUL = 0.8;
+const fightBasicMul = (from, m) => { const K = from.side === 'hero' && KITS[from.kind]; return K && (m === MOVES[K.basic] || (K.bareBasic && m === MOVES[K.bareBasic])) ? BASIC_MUL : 1; };
 function fightDamage(from, to, d, m, mul, K = DEF_K) {
-  const A = from.st, T = to.st, k = DMG_K * fightElement(to, d, m) * mul * (to.lampWard || 1), X = fxMul(from, to);          // (plan 18, stranger: lampWard, warded by his lamps)          // (X: Weak, Vulnerable, Protect, Shell)
+  const A = from.st, T = to.st, k = DMG_K * fightElement(to, d, m) * mul * (to.lampWard || 1) * fightBasicMul(from, m), X = fxMul(from, to);          // (plan 18, stranger: lampWard, warded by his lamps)          // (X: Weak, Vulnerable, Protect, Shell)
   const phys = (d.str || 0) * A.str * K / (K + T.def) * k * X.phys * fightAloft(to, d), mag = (d.mag || 0) * A.mag * K / (K + T.res) * k * X.mag;
   return Math.max(1, Math.round(Math.max(0, phys - fightPlate(to) * (1 - (d.plateCut || 0))) + mag));          // (plateCut: an arrow that goes through plate)
 }

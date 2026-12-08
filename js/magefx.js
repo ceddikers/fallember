@@ -921,7 +921,7 @@ Object.assign(FX_KINDS, {
   },
   // a rune thrown up off the crystal: bright when clean, dim when good, grey and breaking when missed
   rune(q, e, u, dt) {
-    const art = RUNE_ART[e.key], ok = e.g === 'clean' || e.g === 'good', T = ok ? e.tones : MFX.ash;
+    const art = RUNE_ART[e.key] || RUNE_ART[SPELL_KEYS[(e.seed || 0) % 8]], ok = e.g === 'clean' || e.g === 'good', T = ok ? e.tones : MFX.ash;
     if (!art) return;
     const lift = Math.round(easeOut(Math.min(1, dt / 0.3)) * 8), x0 = Math.round(e.x - 3), y0 = Math.round(e.y - 3 - lift);
     mfxQuarter(q, u < 0.5 ? 1 : 1 - (u - 0.5) * 2);

@@ -66,7 +66,7 @@ const PairScene = {
   tick(V, t) {
     const F = V.F, a = F && F.act;
     if (this.S && this.S.a !== a) { if (this.S.ported) this.back(V); this.S = null; }
-    if (!this.S && this.of(a)) this.S = { a, P: a.move.pair, t0: a.t0, ported: false, returned: false };
+    if (!this.S && this.of(a) && !(a.pc && t < a.t0)) this.S = { a, P: a.move.pair, t0: a.t0, ported: false, returned: false };
     const S = this.S;
     if (!S) return;
     const fin = this.finAt(S);

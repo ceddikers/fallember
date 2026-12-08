@@ -471,3 +471,25 @@ Thunderline, the mage and archer's pair move, on the Storm Ridge (js/pairthunder
 - New field: the Storm Ridge (rolling low cloud, the wound through a tear, far ridges under rain, long grass combed by
   the wind, far-off bolts, sideways rain that flashes white with every strike).
 - Their third bond talk now ends on the idea: the archer's arrows stay in, and the mage's storm hits every one at once.
+
+### v0.74.0
+
+The user: the two archer moves were "just.. shooting arrows", and the presses all through the combo were hard to reach.
+"Remove the presses throughout the combo and just have a small combo at the start while they charge up."
+
+- **Every pair move now starts with a key string** (js/paircharge.js, js/engine.js `a.pc`). Five QWER keys in a slab at
+  the top while the two of them charge up together, 3.2 s to press them, the same keys every time for each move. Each
+  right key sends a pulse through one of them, taking turns. The scene starts a moment after the last key. No presses
+  after that: every hit is graded by the string (all five: clean, at least half: good, less: miss). The auto-battle
+  presses the string too.
+- **Night Hunt remade** (js/pairnight.js, about 16 s). The dark stays. The archer's one arrow splits into a thread of
+  light for each enemy and marks them. She kneels in front of the healer, and the lantern's light pours into her bow,
+  which grows into a bow of light taller than the trees. She fires one beam as wide as a door across the whole field
+  (WOW), it pushes her back on her knee with the healer bracing her, every mark bursts, then the beam breaks into a
+  field of light that the healer's bell turns into falling arrows. Blind on all of them.
+- **Thunderline remade** (js/pairthunder.js, about 14.5 s). The mage's bolt goes into the archer's bow and she moves as
+  lightning: three blinks with a different strike on each enemy (a swing, upside down straight down, a low sweep up),
+  then the zigzags she left all go off. A pillar of lightning comes down onto her bow and stays (WOW); she swings it
+  through all of them like a whip. Then the mage draws a line along the ground, the archer jumps over them and shoots
+  it, and a wall of bolts goes up the whole length. Shocked on all of them.
+- The mage and archer's third bond talk now ends on her lightning going into the archer's bow.

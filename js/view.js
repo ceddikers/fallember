@@ -238,7 +238,7 @@ const View = {
       else if (t - v.downSeen > 0.6) { v.fallT = t; Sfx.play('down'); }
     }
     const a = F.act;
-    if (a) {
+    if (a && !(a.pc && t < a.t0 - 0.1)) {          // (v0.74.0: a pair move's scene waits for its charge string)
       // sounds and effects are set off a little ahead and scheduled for their exact moment
       a.fired = a.fired || new Set();
       const due = (key, at) => { if (t + 0.06 < at || a.fired.has(key)) return false; a.fired.add(key); return true; };

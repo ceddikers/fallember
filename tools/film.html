@@ -91,17 +91,18 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/view.js?v=0.63.0"></script>
 <script src="../js/glossary.js?v=0.63.0"></script>
 <script src="../js/main.js?v=0.63.0"></script>
-<script src="../js/pairmoves.js?v=0.73.0"></script>
-<script src="../js/pairduel.js?v=0.73.0"></script>
-<script src="../js/pairarcher.js?v=0.73.0"></script>
-<script src="../js/pairhealer.js?v=0.73.0"></script>
-<script src="../js/pairstep.js?v=0.73.0"></script>
-<script src="../js/pairrime.js?v=0.73.0"></script>
-<script src="../js/pairnight.js?v=0.73.0"></script>
-<script src="../js/pairthunder.js?v=0.73.0"></script>
-<script src="../js/pairfields.js?v=0.73.0"></script>
-<script src="../js/pairfields2.js?v=0.73.0"></script>
-<script src="../js/pairscene.js?v=0.73.0"></script>
+<script src="../js/pairmoves.js?v=0.74.0"></script>
+<script src="../js/pairduel.js?v=0.74.0"></script>
+<script src="../js/pairarcher.js?v=0.74.0"></script>
+<script src="../js/pairhealer.js?v=0.74.0"></script>
+<script src="../js/pairstep.js?v=0.74.0"></script>
+<script src="../js/pairrime.js?v=0.74.0"></script>
+<script src="../js/pairnight.js?v=0.74.0"></script>
+<script src="../js/pairthunder.js?v=0.74.0"></script>
+<script src="../js/pairfields.js?v=0.74.0"></script>
+<script src="../js/pairfields2.js?v=0.74.0"></script>
+<script src="../js/pairscene.js?v=0.74.0"></script>
+<script src="../js/paircharge.js?v=0.74.0"></script>
 <script src="../js/shellbeast-moves.js?v=0.63.0"></script>
 <script src="../js/shellbeast.js?v=0.63.0"></script>
 <!-- (more moves, Rival and Hunter) act 2's stand-ins, before the foes as in index.html: fight=rival, fight=hunter -->
@@ -178,6 +179,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 window.removeEventListener('load', boot);
 Store.canWrite = false;
 const Q = new URLSearchParams(location.search), num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
+if (Q.get('pc') === '0') window.PC_OFF = 1;          // (v0.74.0) &pc=0: a pair move without its charge string, so a scene's own times film as before
 const times = Q.has('at') ? Q.get('at').split(',').map(Number) : (() => { const L = []; for (let t = num('from', 0); t <= num('to', 6) + 1e-9; t += num('every', 0.1)) L.push(+t.toFixed(4)); return L; })();
 const [cx, cy, cw, ch] = (Q.get('crop') || '240,330,820,330').split(',').map(Number), S = num('scale', 0.6), COLS = num('cols', 5);
 const c = document.getElementById('game');

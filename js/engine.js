@@ -146,11 +146,12 @@ const fightWants = b => SPELL_KEYS.includes(b.input) ? b.input : b.input === 'do
 // and lands on its own once the charge is done, as well as the presses that charged it went. from: the
 // one press it comes from (a bolt from its mote); without it, all the presses of the move.
 const fightPresses = a => a.blows.filter(q => q.input !== 'auto');
-const fightChargeMul = (a, b) => a.str ? DMG_MULT.clean * a.strMul : b && b.def.from != null ? DMG_MULT[a.blows[b.def.from].grade || 'miss']
-  : fightPresses(a).reduce((n, q) => n + DMG_MULT[q.grade || 'miss'], 0) / fightPresses(a).length;
+const fightChargeMul = (a, b) => a.pc ? DMG_MULT[pcGrade(a.pc)] : a.str ? DMG_MULT.clean * a.strMul : b && b.def.from != null ? DMG_MULT[a.blows[b.def.from].grade || 'miss']
+  : !fightPresses(a).length ? DMG_MULT.clean : fightPresses(a).reduce((n, q) => n + DMG_MULT[q.grade || 'miss'], 0) / fightPresses(a).length;
 // (plan 16, Thing on the Roof) did the hero block the move's grab in time?
 const fightEscaped = a => a.blows.some(q => q.def.grab && (q.grade === 'clean' || q.grade === 'good'));
 function fightAutoGrade(a, b) {
+  if (a.pc) return pcGrade(a.pc);          // (v0.74.0) a pair move: every blow lands as well as its charge string went
   if (a.str) return a.str.i >= a.str.keys.length ? 'clean' : 'good';          // (a key string: it always lands)
   const src = b.def.from != null ? [a.blows[b.def.from]] : fightPresses(a);
   return src.every(q => q.grade === 'clean') ? 'clean' : src.some(q => q.grade === 'clean' || q.grade === 'good') ? 'good' : 'miss';
@@ -416,9 +417,25 @@ function fightGrade(F, d, k = 1) {
   return Math.abs(d) <= W.clean * k ? 'clean' : d >= -W.good * k && d <= W.late * k ? 'good' : 'miss';
 }
 
+// (v0.74.0) a pair move's charge string (a.pc): each key in order; a wrong one only flashes and costs time. With the last
+// key the scene comes on sooner (PC_LEAD after it).
+const PC_KEYS = 5, PC_IN = 0.45, PC_T = 3.2, PC_LEAD = 0.4;
+const pcGrade = S => (S.i >= S.keys.length ? 'clean' : S.i * 2 >= S.keys.length ? 'good' : 'miss');
+function fightPairKey(F, a, p) {
+  const S = a.pc;
+  if (p.t < S.t0 || !QWER.includes(p.key)) return;
+  if (p.key !== S.keys[S.i]) { S.wrong++; S.bad = { t: p.t, i: S.i, key: p.key }; return; }
+  S.i++; S.at.push(p.t);
+  if (S.i < S.keys.length) return;
+  S.done = true; S.end = p.t;
+  const dt = a.t0 - (p.t + PC_LEAD);
+  if (dt > 0) { a.t0 -= dt; a.lastL -= dt; for (const q of a.blows) q.L -= dt; }
+}
+
 function fightPress(F, p) {
   if (F.over || F.phase !== 'act') return;
   const a = F.act, b = a.blows[a.bi];
+  if (a.pc && !a.pc.done) return fightPairKey(F, a, p);          // (v0.74.0) a pair move's charge string
   if (a.done || !b || b.grade || b.input === 'auto') return;       // already answered (or wants none): a press changes nothing
   if (b.input === 'string') {
     // (v0.28.0) a key string: each key in order; a wrong one only flashes (the time runs on). The last key sends
@@ -494,6 +511,20 @@ function fightStart(F, actor, moveId, target) {
   actor.primed = 0;
   if (m.pair && typeof pairPartner === 'function') a.partner = pairPartner(F, actor, m);          // (plan 24) a pair move: the one who does it with them
   if (m.pair) (F.pairUsed = F.pairUsed || {})[Object.keys(MOVES).find(k => MOVES[k] === m)] = true;          // (v0.68.0) once a fight
+  // (v0.74.0) the user: "the buttons need to be in an easier place or just remove the presses throughout the combo and
+  // just have a small combo at the start while they charge up". A pair move with a scene opens on a key string (a.pc):
+  // the two of them charge up while the keys are pressed in order, then the whole scene plays by itself, every blow
+  // landing as well as the string went. The keys: Q W E R, never the same twice running, the same every use (seeded
+  // from the move's name). The scene waits for the string: it starts PC_LEAD after the last key, or when the time is up.
+  if (m.pair && m.pair.area && !(typeof window !== 'undefined' && window.PC_OFF)) {
+    let ks = 2166136261; for (const c of String(m.id || m.name) + '+pc') ks = Math.imul(ks ^ c.charCodeAt(0), 16777619) >>> 0;
+    const kr = makeRng(ks), keys = [];
+    for (let i = 0; i < (m.pair.pcKeys || PC_KEYS); i++) { const pick = QWER.filter(k => k !== keys[i - 1]); keys.push(pick[Math.floor(kr() * pick.length)]); }
+    a.pc = { keys, i: 0, wrong: 0, at: [], bad: null, t0: t0 + PC_IN, T: PC_T, done: false, end: null };
+    const sh = PC_IN + PC_T + PC_LEAD;
+    a.t0 += sh; a.lastL = a.t0;
+    for (const b of a.blows) { b.L += sh; b.input = 'auto'; }
+  }
   if (m.uses && actor.echoMax) {
     if (m.uses === 'all') { if (actor.echoes.length) a.echoes = actor.echoes.splice(0); }
     else { const i = actor.echoes.indexOf(m.uses); if (i >= 0) a.echo = actor.echoes.splice(i, 1)[0]; }
@@ -599,6 +630,7 @@ function fightStart(F, actor, moveId, target) {
 function fightUpdate(F) {
   if (F.phase === 'act') {
     const a = F.act;
+    if (a.pc && !a.pc.done && F.t >= a.pc.t0 + a.pc.T) { a.pc.done = true; a.pc.end = a.pc.t0 + a.pc.T; }          // (v0.74.0) the string's time is up
     while (!a.done) {
       const b = a.blows[a.bi];
       if (b.input === 'auto' && F.t >= b.L) { b.grade = fightAutoGrade(a, b); fightResolve(F, a, b); }
@@ -1555,6 +1587,17 @@ function botStep(B) {
   B.readyAt = -1;
   if (F.phase !== 'act') return;
   const a = F.act, b = a.blows[a.bi];
+  if (a.pc && !a.pc.planned) {
+    // (v0.74.0) a pair move's charge string: read and press each key, like Coup's
+    a.pc.planned = true;
+    const sk = o.skill || 0;
+    let t = a.pc.t0 + 0.35 + r() * 0.15;
+    for (const k of a.pc.keys) {
+      if (r() < (1 - sk) * 0.25) { F.press(QWER[(QWER.indexOf(k) + 1 + Math.floor(r() * 3)) % 4], t); t += 0.18; }
+      t += lerp(0.5, 0.26, sk) * (0.8 + 0.4 * r());
+      F.press(k, t);
+    }
+  }
   if (a.done || !b || b === B.planned) return;
   B.planned = b;
   if (b.input === 'auto') return;          // (lands by itself)

@@ -998,7 +998,7 @@ const HeroFx = {
   // move's qte says. The bar keeps a short label of what is being pressed and the hits so far.
   drawPrompts(t, H) {
     const U = this.ult, a = U.a, y = AH - H + 12;
-    if (H < 30) return;
+    if (H < 30 || a.pc || (a.move.pair && !a.blows.some(b => b.input !== 'auto'))) return;          // (v0.74.0: a pair move's keys were all pressed before it began)
     const P = a.blows.filter(b => b.input !== 'auto'), cur = !a.done ? a.blows[a.bi] : null;
     const v = View.of(a.actor);
     // (plan 17, the archer's charge to perfect) a hold with a notch has her tension bar instead of a key square

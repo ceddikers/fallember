@@ -1,7 +1,7 @@
 'use strict';
 // Shared constants and small helpers. Every other script relies on these.
 
-const VERSION = 'v0.67.1';
+const VERSION = 'v0.68.0';
 // The game's name, a draft (2026-12-05, the user: "maybe.. Fallember"). On the title it is a logo (js/logo-data.js,
 // made by tools/mklogo.py, which has its own copy of the name); this is for the name written as text.
 const GAME_NAME = 'FALLEMBER';

@@ -91,7 +91,9 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/view.js?v=0.63.0"></script>
 <script src="../js/glossary.js?v=0.63.0"></script>
 <script src="../js/main.js?v=0.63.0"></script>
-<script src="../js/pairmoves.js?v=0.67.0"></script>
+<script src="../js/pairmoves.js?v=0.68.0"></script>
+<script src="../js/pairfields.js?v=0.68.0"></script>
+<script src="../js/pairscene.js?v=0.68.0"></script>
 <script src="../js/shellbeast-moves.js?v=0.63.0"></script>
 <script src="../js/shellbeast.js?v=0.63.0"></script>
 <!-- (more moves, Rival and Hunter) act 2's stand-ins, before the foes as in index.html: fight=rival, fight=hunter -->
@@ -227,6 +229,8 @@ if (EM && EM !== 'huEnter') for (const u of F.units) if (u.off) { u.off = false;
 // &move=heroChain (or a skill's id): the hero always uses that move, with Focus kept full
 // (&spend=1: Focus is full at the start only, so the move is seen to spend it)
 // (an art from the Arts screen: put it in his kit first)
+// (v0.68.0) &bonds=1: every pair move learned (to see the PAIR MOVE READY badge in the menu)
+if (Q.get('bonds')) { Bank.story.bonds = Bank.story.bonds || {}; Bank.story.bonds.moves = Object.keys(PAIR_MOVES); }
 if (Q.get('move') && MOVES[Q.get('move')] && MOVES[Q.get('move')].who === 'hero') { const id = Q.get('move'); if (MOVES[id].ult) KITS.hero.ult = id; else if (id !== KITS.hero.basic && !KITS.hero.skills.includes(id)) KITS.hero.skills.push(id); }
 const MV = Q.get('move'), only = MV ? (MV === KITS.hero.basic ? { cmd: 'attack' } : MV === KITS.hero.ult ? { cmd: 'ult' } : { cmd: 'skill', move: MV }) : null;
 const B = botMake(F, { seed: num('seed', 1), skill: num('skill', 0.9), only });

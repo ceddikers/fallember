@@ -35,6 +35,18 @@ const SU_HOP = [
   [[-0.06, 'flG', 0.03], [0, 'fl4', 0.03, 'in'], [0.08, 'fl4h', 0.05, 'out']],
 ];
 
+// (v0.70.11, the user: "make him look like hes jumping with an animation") his key poses in the shot from above, as
+// seen from over his back: the dive (sword out ahead, legs streaming back), the crouch on an arrow (knees out, sword low
+// to the side, a hand down), the tuck in mid-air (knees pulled in, sword cocked back, coat flared) and the reach for the
+// next arrow (legs coming down under him, arms out for balance). Blended between, never snapped (SunFx.hopPose).
+const SU_DIVE = {
+  stretch: { bBx: 10, bBy: -19, bTx: 17, bTy: -47, sEx: 8, sEy: -12.5, sHx: 9.5, sHy: -16.5, fEx: -12, fEy: -4.5, fHx: -16.5, fHy: -7.5, lKx: -4.1, lKy: 12.5, lFx: -6, lFy: 23, rKx: 7.4, rKy: 13, rFx: 8, rFy: 18.4, tl: 1, ts: 1, sc: 1 },
+  crouch: { bBx: 12.5, bBy: 0.5, bTx: 31, bTy: 8, sEx: 9, sEy: -4, sHx: 11, sHy: 0, fEx: -9, fEy: -2, fHx: -9.5, fHy: 4, lKx: -8.5, lKy: 1.5, lFx: -6.5, lFy: 8, rKx: 8.5, rKy: 1.5, rFx: 6.5, rFy: 8, tl: 0.5, ts: 1.35, sc: 0.55 },
+  tuck: { bBx: 13, bBy: -11.5, bTx: 25, bTy: -33, sEx: 8.5, sEy: -6, sHx: 12, sHy: -10, fEx: -11, fEy: -9, fHx: -15, fHy: -13, lKx: -3.5, lKy: 3, lFx: -4, lFy: 7, rKx: 3.5, rKy: 3, rFx: 4, rFy: 7, tl: 1.15, ts: 1.5, sc: 1.1 },
+  reach: { bBx: 16.5, bBy: -6, bTx: 35, bTy: -13, sEx: 10, sEy: -7, sHx: 14.5, sHy: -5.5, fEx: -11, fEy: -6, fHx: -16, fHy: -3, lKx: -5.5, lKy: 9, lFx: -5.5, lFy: 14, rKx: 5.5, rKy: 9, rFx: 5.5, rFy: 14, tl: 0.85, ts: 1.25, sc: 0.8 },
+};
+const suBlend = (a, b, m) => { const o = {}, k = m * m * (3 - 2 * m); for (const n in a) o[n] = a[n] + (b[n] - a[n]) * k; return o; };
+
 MOVES.sunfall = (function () {
   const B = [];
   // her two shots: a key each, like every pair move's keys (v0.70.2, the user: "the same QTE ... QWERASDF ... instead
@@ -477,7 +489,7 @@ const SunFx = {
   // him from above, diving face down after the arrows: his back, the black coat with its red lining flapping open, the
   // scarf streaming, his spiked hair, one arm out for balance and the sword arm reaching ahead. Built from shaded parts
   // in a pixel buffer, outlined in each part's own dark, redrawn 15 times a second (sprite-library section 3)
-  diverFrame(f) {
+  diverFrame(f, pz) {
     const W = 72, H = 84, OX = 34, OY = 48, col = new Uint32Array(W * H), part = new Int16Array(W * H).fill(-1), outs = [], trims = [], rims = [];
     const rgb = h => { const n = parseInt(h.slice(1), 16); return ((255 << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; };
     let pid = -1;
@@ -508,17 +520,20 @@ const SunFx = {
         if (inside) put(x, y, shade(x, y));
       }
     };
-    const P = GCH.pal, w1 = Math.sin(f * 1.3) * 2.2, w2 = Math.sin(f * 1.3 + 1.7) * 2.2, fl = Math.sin(f * 0.9);
-    // the sword, out ahead of him (farthest from the camera): steel with its edge glowing, the guard across his fist
+    const P = GCH.pal, w1 = Math.sin(f * 1.3) * 2.2, w2 = Math.sin(f * 1.3 + 1.7) * 2.2, Z = pz || SU_DIVE.stretch;
+    // (v0.70.11) the pose (SU_DIVE): where his sword, arms, legs and coat tails are, so the shot from above can show him
+    // crouch on an arrow, push off, tuck in the air and reach for the next one
+    const BB = [Z.bBx, Z.bBy], BT = [Z.bTx, Z.bTy], BL = Math.hypot(BT[0] - BB[0], BT[1] - BB[1]) || 1, bd = [(BT[0] - BB[0]) / BL, (BT[1] - BB[1]) / BL], bn = [-bd[1], bd[0]];
+    // the sword (farthest from the camera): steel with its edge glowing, the guard across his fist
     begin(P.steel[0]);
-    for (let s2 = 0; s2 <= 1.0001; s2 += 0.02) {
-      const x = lerp(10, 17, s2), y = lerp(-19, -47, s2), hw = s2 > 0.88 ? (1 - s2) / 0.12 * 1.6 : 1.6;
-      for (let k = -2; k <= 2; k++) { if (Math.abs(k) > hw + 0.4) continue; put(Math.round(x + k), Math.round(y), k === -2 || (k === -1 && hw < 1.2) ? P.steel[2] : k === 2 ? P.edgeGlow : k === 1 ? P.steel[3] : P.steel[2]); }
+    for (let s2 = 0; s2 <= 1.0001; s2 += 0.6 / BL) {
+      const x = lerp(BB[0], BT[0], s2), y = lerp(BB[1], BT[1], s2), hw = s2 > 0.88 ? (1 - s2) / 0.12 * 1.6 : 1.6;
+      for (let k = -2; k <= 2; k++) { if (Math.abs(k) > hw + 0.4) continue; put(Math.round(x + bn[0] * k), Math.round(y + bn[1] * k), k === -2 || (k === -1 && hw < 1.2) ? P.steel[2] : k === 2 ? P.edgeGlow : k === 1 ? P.steel[3] : P.steel[2]); }
     }
-    begin(P.guard[0]); limb(6, -17.5, 13.5, -19.5, 1.1, 1.1, P.guard);
-    // his sword arm, reaching ahead
-    begin(P.coat[0], 0, P.coat[3]); limb(5, -8, 8, -12.5, 2.4, 2.1, P.coat.slice(1)); limb(8, -12.5, 9.5, -16.5, 2.1, 1.8, P.coat.slice(1));
-    begin(P.leather[0]); ell(9.8, -17.2, 1.8, 1.8, [P.leather[0], P.leather[1], P.leather[1]]);
+    { const gx = BB[0] - bd[0] * 0.5, gy = BB[1] - bd[1] * 0.5; begin(P.guard[0]); limb(gx - bn[0] * 3.8, gy - bn[1] * 3.8, gx + bn[0] * 3.8, gy + bn[1] * 3.8, 1.1, 1.1, P.guard); }
+    // his sword arm
+    begin(P.coat[0], 0, P.coat[3]); limb(5, -8, Z.sEx, Z.sEy, 2.4, 2.1, P.coat.slice(1)); limb(Z.sEx, Z.sEy, Z.sHx, Z.sHy, 2.1, 1.8, P.coat.slice(1));
+    begin(P.leather[0]); ell(lerp(Z.sHx, BB[0], 0.3), lerp(Z.sHy, BB[1], 0.3), 1.8, 1.8, [P.leather[0], P.leather[1], P.leather[1]]);
     // his head from above and behind: spiked hair breaking the outline, one light lock
     begin(P.hair[1], 0, P.hair[4]);
     const spikes = [[-1, -16, -2.5, -24], [2.2, -16, 5, -23], [-3.6, -15, -10, -19.5], [3.8, -14.5, 9.5, -18.5], [-4.4, -11.5, -10.5, -10], [4.4, -11, 9.5, -8], [-2, -9.5, -6, -6]];
@@ -530,22 +545,28 @@ const SunFx = {
     poly([[-7.5, -9], [7.5, -9], [6.5, -3], [5.2, 4.5], [-5.2, 4.5], [-6.5, -3]], (x, y) => pick(P.coat.slice(1), clamp(-x / 9 * 0.9 - (y + 3) / 14 * 0.3 + (x === 0 ? -0.6 : 0), -1, 1)));
     begin(P.lining[0]); limb(-4, -9.2, 4, -9.2, 1.2, 1.2, [P.lining[0], P.lining[1], P.lining[1]]);
     begin(P.coat[0]); limb(-3.5, -8.4, 3.5, -8.4, 1.1, 1.1, P.coat.slice(1));
-    // the arm out to the side for balance
-    begin(P.coat[0], 0, P.coat[3]); limb(-6, -7, -12, -4.5, 2.4, 2.1, P.coat.slice(1)); limb(-12, -4.5, -16.5, -7.5, 2.1, 1.8, P.coat.slice(1));
-    begin(P.trim[0]); limb(-15.4, -6.8, -15.6, -6.8, 1.9, 1.9, P.trim);
-    begin(P.leather[0]); ell(-17.6, -8.2, 1.8, 1.7, [P.leather[0], P.leather[1], P.leather[1]]);
-    // his legs, the near one bent, the boots
-    begin(P.legs[0], 0, P.legs[2]); limb(-2.6, 4, -5.6, 21, 2.4, 1.9, P.legs); limb(2.6, 4, 7.4, 13, 2.4, 2.1, P.legs); limb(7.4, 13, 7.8, 16.5, 2.1, 1.9, P.legs);
-    begin(P.boots[0], 0, P.boots[2]); ell(-6, 23, 2.1, 2.8, P.boots); ell(8, 18.4, 2.1, 2.2, P.boots);
-    // the coat tails over them, flapping, torn at the hem; the red lining where they fold open
-    begin(P.lining[0]); poly([[-5.6, 4], [-0.5, 4], [-2 + w1, 19], [-6 + w1, 21.5], [-11 + w1, 17]], () => P.lining[1]);
-    poly([[0.5, 4], [5.6, 4], [11 + w2, 15.5], [6.5 + w2, 20.5], [2 + w2, 18.5]], () => P.lining[1]);
+    // the other arm, for balance
+    begin(P.coat[0], 0, P.coat[3]); limb(-6, -7, Z.fEx, Z.fEy, 2.4, 2.1, P.coat.slice(1)); limb(Z.fEx, Z.fEy, Z.fHx, Z.fHy, 2.1, 1.8, P.coat.slice(1));
+    { const cx = lerp(Z.fEx, Z.fHx, 0.85), cy = lerp(Z.fEy, Z.fHy, 0.85), L = Math.hypot(Z.fHx - Z.fEx, Z.fHy - Z.fEy) || 1;
+      begin(P.trim[0]); limb(cx, cy, cx + 0.1, cy, 1.9, 1.9, P.trim);
+      begin(P.leather[0]); ell(Z.fHx + (Z.fHx - Z.fEx) / L * 1.2, Z.fHy + (Z.fHy - Z.fEy) / L * 1.2, 1.8, 1.7, [P.leather[0], P.leather[1], P.leather[1]]); }
+    // his legs and boots
+    begin(P.legs[0], 0, P.legs[2]);
+    limb(-2.6, 4, Z.lKx, Z.lKy, 2.4, 2.1, P.legs); limb(Z.lKx, Z.lKy, Z.lFx, Z.lFy - 1.5, 2.1, 1.9, P.legs);
+    limb(2.6, 4, Z.rKx, Z.rKy, 2.4, 2.1, P.legs); limb(Z.rKx, Z.rKy, Z.rFx, Z.rFy - 1.5, 2.1, 1.9, P.legs);
+    begin(P.boots[0], 0, P.boots[2]); ell(Z.lFx, Z.lFy, 2.1, 2.6, P.boots); ell(Z.rFx, Z.rFy, 2.1, 2.4, P.boots);
+    // the coat tails over them, flapping, torn at the hem; the red lining where they fold open. Longer streaming back
+    // when he dives, spread short round him when he crouches, flared when he tucks
+    const T = ([x, y]) => y > 4.6 ? [x * Z.ts, 4 + (y - 4) * Z.tl] : [x, y];
+    begin(P.lining[0]); poly([[-5.6, 4], [-0.5, 4], [-2 + w1, 19], [-6 + w1, 21.5], [-11 + w1, 17]].map(T), () => P.lining[1]);
+    poly([[0.5, 4], [5.6, 4], [11 + w2, 15.5], [6.5 + w2, 20.5], [2 + w2, 18.5]].map(T), () => P.lining[1]);
     begin(P.coat[0], P.trim[1]);
-    poly([[-5.2, 3.5], [-1, 3.5], [-3 + w1, 17.5], [-5 + w1, 19.5], [-6.8 + w1, 18], [-8.8 + w1, 18.8], [-10 + w1, 15.5]], (x, y) => pick(P.coat.slice(1), clamp(-0.1 - (x + 5) / 8 * 0.6 - (y - 4) / 30, -1, 1)));
-    poly([[1, 3.5], [5.2, 3.5], [9.6 + w2, 14.5], [8.6 + w2, 16.5], [6.4 + w2, 17.5], [4.8 + w2, 19.4], [2.4 + w2, 17]], (x, y) => pick(P.coat.slice(1), clamp(-0.3 - (x - 1) / 9 * 0.5 - (y - 4) / 30, -1, 1)));
+    poly([[-5.2, 3.5], [-1, 3.5], [-3 + w1, 17.5], [-5 + w1, 19.5], [-6.8 + w1, 18], [-8.8 + w1, 18.8], [-10 + w1, 15.5]].map(T), (x, y) => pick(P.coat.slice(1), clamp(-0.1 - (x + 5) / 8 * 0.6 - (y - 4) / 30, -1, 1)));
+    poly([[1, 3.5], [5.2, 3.5], [9.6 + w2, 14.5], [8.6 + w2, 16.5], [6.4 + w2, 17.5], [4.8 + w2, 19.4], [2.4 + w2, 17]].map(T), (x, y) => pick(P.coat.slice(1), clamp(-0.3 - (x - 1) / 9 * 0.5 - (y - 4) / 30, -1, 1)));
     // the scarf, nearest the camera, streaming back over his shoulder
     begin(P.scarf[0]);
-    for (const [len, ph, sx] of [[17, 0, 0], [11, 1.4, 1.5]]) {
+    for (const [len0, ph, sx] of [[17, 0, 0], [11, 1.4, 1.5]]) {
+      const len = Math.max(3, Math.round(len0 * Z.sc));
       let px = -1.5 + sx, py = -9.5;
       for (let i = 1; i <= len; i++) {
         const x = -1.5 + sx - i * 1.25 + Math.sin(f * 0.9 + ph - i * 0.55) * i * 0.2, y = -9.5 + i * 1.45 + Math.cos(f * 0.9 + ph - i * 0.5) * i * 0.08;
@@ -561,23 +582,25 @@ const SunFx = {
       if (trims[me] && nb[3] !== me && nb[3] < me) { out[k] = trims[me]; continue; }
       if (nb.some(n => n < me)) out[k] = rims[me] && (nb[0] < 0 || nb[2] < 0) && nb[1] >= 0 && nb[3] >= 0 ? rims[me] : outs[me];
     }
-    return { W, H, OX, OY, px: out };
+    return { W, H, OX, OY, px: out, bB: BB, bT: BT, bn };
   },
-  diver(U, x, y, s) {
-    const f = Math.floor(s * 15), D = this.dv || (this.dv = { f: -1, c: document.createElement('canvas') });
-    if (D.f !== f) {
-      const F = this.diverFrame(f); D.c.width = F.W; D.c.height = F.H; D.OX = F.OX; D.OY = F.OY;
-      const g = D.c.getContext('2d'), img = g.createImageData(F.W, F.H); new Uint32Array(img.data.buffer).set(F.px); g.putImageData(img, 0, 0); D.f = f;
+  diver(U, x, y, s, pz) {
+    const f = Math.floor(s * 15), D = this.dv || (this.dv = { k: '', c: document.createElement('canvas') });
+    const key = f + ':' + (pz ? Object.values(pz).map(v => Math.round(v * 2)).join(',') : '');
+    if (D.k !== key) {
+      const F = this.diverFrame(f, pz); D.c.width = F.W; D.c.height = F.H; D.OX = F.OX; D.OY = F.OY; D.F = F;
+      const g = D.c.getContext('2d'), img = g.createImageData(F.W, F.H); new Uint32Array(img.data.buffer).set(F.px); g.putImageData(img, 0, 0); D.k = key;
     }
     // the fire on his blade first (one body of it, streaming back toward the camera), then him
-    const bx0 = x + 10, by0 = y - 19, bx1 = x + 17, by1 = y - 47, dx = bx1 - bx0, dy = by1 - by0, L2 = dx * dx + dy * dy;
-    skBlaze(U, bx0 - 14, by1 - 20, 40, by0 - by1 + 30, (px, py) => {
+    const F = D.F, bx0 = x + F.bB[0], by0 = y + F.bB[1], bx1 = x + F.bT[0], by1 = y + F.bT[1], dx = bx1 - bx0, dy = by1 - by0, L2 = dx * dx + dy * dy;
+    const X0 = Math.min(bx0, bx1) - 14, Y0 = Math.min(by0, by1) - 22;
+    skBlaze(U, Math.round(X0), Math.round(Y0), Math.round(Math.abs(dx) + 28), Math.round(Math.abs(dy) + 32), (px, py) => {
       const m = clamp(((px - bx0) * dx + (py - by0) * dy) / L2, 0, 1), d = Math.hypot(px - bx0 - dx * m, py - by0 - dy * m);
       return d < 4.5 ? 1.1 * (1 - d / 4.5) * (0.5 + 0.6 * m) : 0;
     }, { len: 18, seed: 61, t: s, wind: 0.25, wisp: 0.85 });
     U.save(); U.imageSmoothingEnabled = false; U.drawImage(D.c, x - D.OX, y - D.OY); U.restore();
     // the edge, hot, over the fire
-    for (let k = 0; k <= 26; k++) { const m = k / 26; U.fillStyle = (k + f) % 4 ? '#ffd8a0' : '#fff4e0'; U.fillRect(Math.round(bx0 + dx * m) + 2, Math.round(by0 + dy * m), 1, 1); }
+    for (let k = 0; k <= 26; k++) { const m = k / 26; U.fillStyle = (k + f) % 4 ? '#ffd8a0' : '#fff4e0'; U.fillRect(Math.round(bx0 + dx * m + F.bn[0] * 2), Math.round(by0 + dy * m + F.bn[1] * 2), 1, 1); }
   },
   // (v0.70.10) his hops down the arrows in the shot from above, all in the half-size picture's pixels: five arrows,
   // each placed so that at the moment he lands it is at p[k], at depth d[k] (0 at the camera, 1 at the ground); he rides
@@ -592,20 +615,33 @@ const SunFx = {
       return Object.assign(at(s), { at, on: ON[k], off: ON[k] + RIDE, seed: k * 1.7 });
     });
     // where he is: on an arrow, or in the air between two (the first leap is from just under the camera)
-    let x, y, depth, land = 1, flip = false;
+    let x, y, depth, land = 1, flip = false, air = null, last = false;
     let on = -1; ON.forEach((T, i) => { if (s >= T) on = i; });
     if (on < 0) {
       const m = clamp(s / ON[0], 0, 1), p = arrows[0].at(ON[0]);
       x = lerp(cx - 4, p.x, easeOut(m)); y = lerp(cy + 14, p.y, easeOut(m)); depth = lerp(0, p.e, m);
+      air = -1 - m;          // (v0.70.11) the first leap, from the dive: -1 to -2
     } else if (s < ON[on] + RIDE || on === ON.length - 1) {
-      const p = arrows[on].at(s); x = p.x; y = p.y; depth = p.e; land = s - ON[on];
+      const p = arrows[on].at(s); x = p.x; y = p.y; depth = p.e; land = s - ON[on]; last = on === ON.length - 1;
       flip = on > 0 && arrows[on].at(ON[on]).x < arrows[on - 1].at(ON[on] - 0.01).x;
     } else {
       const A = arrows[on].at(ON[on] + RIDE), B = arrows[on + 1].at(ON[on + 1]), m = (s - ON[on] - RIDE) / (ON[on + 1] - ON[on] - RIDE);
       const sm = m * m * (3 - 2 * m); x = lerp(A.x, B.x, sm); y = lerp(A.y, B.y, sm) - Math.sin(m * Math.PI) * 6 * (1 - A.e);
       depth = lerp(A.e, B.e, m) - Math.sin(m * Math.PI) * 0.07; flip = B.x < A.x;
+      air = m;
     }
-    return { arrows, x, y, depth: clamp(depth, 0, 1), land, flip };
+    return { arrows, x, y, depth: clamp(depth, 0, 1), land, flip, air, last, pose: this.hopPose(air, land, last, s, D) };
+  },
+  // (v0.70.11) his pose through a hop: on the arrow he lands out of the reach into the crouch and holds it; off it he
+  // springs out long, pulls into the tuck, then reaches for the next arrow under him. The first leap comes out of the dive.
+  hopPose(air, land, last, s, D) {
+    const P = SU_DIVE, seg = (m, a, b) => clamp((m - a) / (b - a), 0, 1);
+    if (air != null && air <= -1) { const m = -1 - air; return m < 0.5 ? suBlend(P.stretch, P.tuck, seg(m, 0, 0.5)) : suBlend(P.tuck, P.reach, seg(m, 0.5, 1)); }
+    if (air != null) return air < 0.25 ? suBlend(P.crouch, P.stretch, seg(air, 0, 0.25)) : air < 0.6 ? suBlend(P.stretch, P.tuck, seg(air, 0.25, 0.6)) : suBlend(P.tuck, P.reach, seg(air, 0.6, 1));
+    if (land < 0.06) return suBlend(P.reach, P.crouch, land / 0.06);
+    // off the last arrow at the end of the shot, springing out toward the ground
+    if (last && s > D - 0.16) return suBlend(P.crouch, P.stretch, seg(s, D - 0.16, D - 0.04));
+    return P.crouch;
   },
   topDown(t, q, S) {
     const s = q - SU.td0, D = SU.td1 - SU.td0;
@@ -679,10 +715,10 @@ const SunFx = {
     // him, smaller the deeper he goes: drawn whole in a buffer, then scaled down (a squash as he lands)
     {
       const B = this.dvb || (this.dvb = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 140; return { c, g: c.getContext('2d') }; })());
-      B.g.clearRect(0, 0, 128, 140); this.diver(B.g, 60, 84, s);
-      const land = HP.land, sq = land < 0.08 ? 1 - 0.12 * Math.sin(land / 0.08 * Math.PI) : 1, sc = lerp(1, 0.3, HP.depth) * sq, sx = sc * (2 - sq);
+      B.g.clearRect(0, 0, 128, 140); this.diver(B.g, 60, 84, s, HP.pose);
+      const land = HP.air == null ? HP.land : 1, sq = land < 0.08 ? 1 - 0.06 * Math.sin(land / 0.08 * Math.PI) : 1, sc = lerp(1, 0.3, HP.depth) * sq, sx = sc * (2 - sq);
       U.save(); U.imageSmoothingEnabled = false; if (HP.flip) { U.translate(Math.round(HP.x * 2), 0); U.scale(-1, 1); U.translate(-Math.round(HP.x * 2), 0); }
-      U.drawImage(B.c, Math.round(HP.x * 2 - 60 * sx), Math.round(HP.y * 2 - 104 * sc), Math.max(1, Math.round(128 * sx)), Math.max(1, Math.round(140 * sc)));
+      U.drawImage(B.c, Math.round(HP.x * 2 - 60 * sx), Math.round(HP.y * 2 - (84 + (HP.pose.lFy + HP.pose.rFy) / 2) * sc), Math.max(1, Math.round(128 * sx)), Math.max(1, Math.round(140 * sc)));
       U.restore();
     }
     if (s < 0.06) { U.globalAlpha = 0.8 * (1 - s / 0.06); U.fillStyle = '#fff4e0'; U.fillRect(0, 0, AW, AH); U.globalAlpha = 1; }

@@ -316,3 +316,13 @@ in the above camera shot? so his body gets farther and farther from the camera".
   arrow), with a squash as he lands, sparks off each arrow as he lands and leaves, and his arrows burning brighter.
 - Plan 28 redone a third time: the user found the second draft "much worse ... i want something that involves a lot of
   action like what we had, less funny more cool and awesome".
+
+### v0.70.11
+
+The user, about the hops from above: "make him look like hes jumping with an animation".
+
+- The figure from above now has poses (`SU_DIVE`): the dive, a crouch on the arrow (knees out, sword low to the side, a
+  hand down, coat spread short), a tuck in mid-air (knees in, sword cocked back, coat flared) and a reach for the next
+  arrow (legs under him, arms out). `SunFx.hopPose` blends them through each hop: land out of the reach into the
+  crouch, hold, spring out long, pull into the tuck, reach, land. The first leap comes out of the dive; off the last
+  arrow he springs out toward the ground. His boots sit on the arrow in every pose.

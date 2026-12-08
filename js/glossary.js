@@ -22,7 +22,7 @@ const GLOSSARY = [
   { id: 'poison', name: 'Poison', icon: 'poison', unit: 'turn', short: 'Takes damage each turn, based on max HP.',
     full: 'Takes damage at the start of each of its turns, based on its max HP. Armor doesn\'t block it. Regen removes it.' },
   { id: 'burn', name: 'Burn', icon: 'burn', unit: 'turn', short: 'Takes fire damage each turn.',
-    full: 'Takes fire damage at the start of each of its turns. A stronger attacker makes it burn more. Armor doesn\'t block it. Burn can stack up to 3 times, and each stack adds more damage.' },
+    full: 'Takes fire damage at the start of each of its turns. A stronger attacker makes it burn more. Armor doesn\'t block it. Burn can stack up to 3 times, and each stack adds more damage. Swapping a fighter to the bench puts their Burn out.' },
   { tab: 'Harmful', cat: 'Lose turns' },
   { id: 'sleep', name: 'Sleep', icon: 'sleep', unit: 'turn', short: 'Skips turns. Wakes up when hit.',
     full: 'Skips its turns and can\'t block. It wakes up when a hit lands on it. Poison, Burn and Bleeding don\'t wake it.' },

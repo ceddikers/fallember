@@ -290,12 +290,35 @@ function autoOptions(F) {
     const v = I.raise ? 260 : I.heal ? (t.hp < t.hpMax * 0.3 ? Math.ceil(t.hpMax * I.heal) * 1.2 : -1) : I.focus ? (t === u && u.focus === 0 ? 50 : -1) : bad ? 70 * bad : -1;
     if (v > 0) out.push({ cmd: 'item', item: id, target: t.id, v });
   }
+  // (v0.77.0, plan 27) a pair move: saved for an elite, a boss, or a field with enough health left to use it all; it
+  // costs the partner's turn too, so it must beat
+  // that (his own turn is weighed against his other choices already)
+  if (typeof pairMovesOf === 'function' && typeof pairOk === 'function' && typeof pairPartner === 'function') for (const id of pairMovesOf(u.kind)) {
+    const m = MOVES[id], p = m && pairOk(F, u, m) ? pairPartner(F, u, m) : null; if (!p) continue;
+    let est = 0; for (const e of foes) est += Math.min(e.hp, autoDamage(F, u, m, e).dmg);
+    const heal = (m.blows || []).some(b => b.healParty) ? F.living('hero').reduce((n, h) => n + Math.min(h.hpMax - h.hp, h.hpMax * 0.25), 0) : 0;
+    const big = typeof App !== 'undefined' && (App.runKind === 'boss' || App.runKind === 'elite'), left = foes.reduce((n, e) => n + e.hp, 0);
+    const v = big || left > est * 0.8 ? est + heal - autoBasic(F, p, foe) * 1.2 : -1;
+    if (v > 0) out.push({ cmd: 'skill', move: id, target: foe.id, v });
+  }
   out.sort((a, b) => b.v - a.v || (a.target || 0) - (b.target || 0));
   return out;
+}
+// (v0.77.0, plan 27) The swap: one on the stage (never him) burning at full Burn, or nearly down, goes to the bench
+// for whoever there is fittest. The one whose turn it is hands it to the newcomer; the others cost nothing.
+function autoSwap(F) {
+  if (typeof fightSwap !== 'function' || !(F.bench || []).length) return false;
+  const fit = F.bench.filter(b => !b.down && b.hp > b.hpMax * 0.6).sort((a, b) => b.hp / b.hpMax - a.hp / a.hpMax);
+  if (!fit.length) return false;
+  const burnt = h => h.fx && h.fx.burn && h.fx.burn.k >= (FX.burn.cap || 3);
+  const worst = F.living('hero').filter(h => h.kind !== 'hero' && !h.off && (burnt(h) || h.hp < h.hpMax * 0.22)).sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0];
+  return worst ? F.swap(worst, fit[0]) : false;
 }
 
 // The choice to make: the worthiest that the fight accepts
 function autoChoose(F) {
+  const u = F.turn;
+  if (autoSwap(F) && F.turn !== u) return { cmd: 'swap' };          // the one whose turn it was went to the bench
   for (const c of autoOptions(F)) { const o = { cmd: c.cmd, target: c.target }; if (c.move && (c.cmd === 'skill' || c.cmd === 'lore')) o.move = c.move; if (c.item) o.item = c.item; if (F.choose(o)) return c; }
   return F.choose({ cmd: 'attack', target: F.living('enemy')[0].id }) ? { cmd: 'attack' } : null;
 }

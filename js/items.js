@@ -112,8 +112,9 @@ function dropRoll(r, kind, tier, o = {}) {
 function dropsFor(r, units, kind, untouched, have = {}) {
   const got = {};
   let embers = 0;
+  const standIn = kind === 'elite' && !units.some(v => ELITE_KIND[v.kind]);          // (v0.77.0) an elite stop of plain kinds (area 2's for now): its first is the elite
   units.forEach((u, i) => {
-    const tier = kind === 'boss' && i === 0 ? 'boss' : ELITE_KIND[u.kind] ? 'elite' : 'normal', T = DROP_TABLE[tier];
+    const tier = kind === 'boss' && i === 0 ? 'boss' : ELITE_KIND[u.kind] || (standIn && i === 0) ? 'elite' : 'normal', T = DROP_TABLE[tier];
     const o = { broken: !!u.fellBroken, counters: u.countered || 0, have };
     for (let n = 0; n <= (untouched ? DROP_SKILL.untouched : 0); n++)
       for (const [id, c] of dropRoll(r, u.kind, tier, Object.assign({ again: n > 0 }, o))) got[id] = (got[id] || 0) + c;

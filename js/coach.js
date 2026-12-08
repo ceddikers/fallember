@@ -78,6 +78,11 @@ const COACH = {
     { say: 'Keep her on the field when the party is hurt. You can bring her in from the bench with Swap, under More.', at: 'menu:more' },
   ] },
   // (v0.70.4) bonds, at the first fight after they begin (area 2's first campfire)
+  // (v0.77.0, plan 27) the first time one of the party has Burn 2 in area 2
+  burn: { who: 'mage', face: 'worried', title: 'BURN', pages: [
+    'Burn stacks up to 3. Each one hurts more at the start of their turn.',
+    'Swap them out to the bench. They come back with no Burn.',
+  ] },
   bonds: { who: 'mage', face: 'happy', title: 'BONDS', pages: [
     'Every pair in the party has a bond. It grows when those two fight together and go through events together.',
     'A won fight with both of them on the field gives 1 bond point. An elite gives 2. A boss gives 3. Every event gives 1 to each pair in the party.',
@@ -151,6 +156,7 @@ const Coach = {
       if (this.start('menu') || this.start('grades')) return;
       if (F.odOn && KITS[T.kind].ult && T.od >= OD_MAX && this.start('ultReady')) return;          // (v0.62.0)
       if (Bank.story.bonds && typeof Run !== 'undefined' && Run.s && (Run.s.act || 1) > 3 && App.runKind !== 'lesson' && this.start('bonds')) return;          // (v0.70.4)
+      if (typeof Run !== 'undefined' && Run.s && (Run.s.act || 1) > 3 && App.runKind !== 'lesson' && (F.bench || []).length && F.units.some(q => q.side === 'hero' && q.fx && q.fx.burn && q.fx.burn.k >= 2) && this.start('burn')) return;          // (v0.77.0)
       if (App.runKind !== 'lesson' && T.kind !== 'hero') this.start(T.kind);
       return;
     }

@@ -1413,6 +1413,7 @@ function fightSwap(F, out, inn) {
   if (acting) { inn.next = F.now - 1e-6; F.turn = null; F.phase = 'gap'; F.gapT = F.t + SWAP_T; }
   else inn.next = Math.max(F.now, out.next);
   inn.brace = false;
+  if (out.fx && out.fx.burn) delete out.fx.burn;          // (v0.77.0, plan 27) the bench puts out Burn
   fightEmit(F, 'swap', { out, inn, acting, slot: i });
   return true;
 }

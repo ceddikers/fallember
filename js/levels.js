@@ -103,7 +103,8 @@ const Levels = {
   // The experience a won fight gives each of its fighters: { kind: xp }.
   xpOf(F, fightKind) {
     let xp = 0;
-    F.units.filter(u => u.side === 'enemy').forEach((u, i) => { xp += fightKind === 'boss' && i === 0 ? LV_XP.boss : typeof ELITE_KIND !== 'undefined' && ELITE_KIND[u.kind] ? LV_XP.elite : LV_XP.normal; });
+    const E = F.units.filter(u => u.side === 'enemy'), isE = u => typeof ELITE_KIND !== 'undefined' && ELITE_KIND[u.kind], standIn = fightKind === 'elite' && !E.some(isE);          // (v0.77.0) an elite stop of plain kinds: its first is the elite
+    E.forEach((u, i) => { xp += fightKind === 'boss' && i === 0 ? LV_XP.boss : isE(u) || (standIn && i === 0) ? LV_XP.elite : LV_XP.normal; });
     const out = {}, par = lvPar(F.def && F.def.act, F.def && F.def.area), k = kind => lvXpK(this.level(kind), par);
     for (const u of F.units) if (u.side === 'hero') out[u.kind] = Math.round(xp * k(u.kind));
     for (const u of F.bench || []) if (!out[u.kind]) out[u.kind] = Math.round(xp * LV_BENCH * k(u.kind));

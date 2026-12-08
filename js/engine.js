@@ -540,7 +540,10 @@ function fightStart(F, actor, moveId, target) {
   // comes from the seed and the moment, not from F.rng, so the rest of the fight plays out the same.
   // (keyed: 'spell', a caster's ultimate: the keys come from both rows, Q W E R and A S D F)
   if (m.keyed) {
-    const kr = makeRng((Math.imul(F.seed, 2654435761) ^ Math.imul(F.n + 1, 40503)) >>> 0), pool = m.keyed === 'spell' ? SPELL_KEYS : QWER;
+    // (v0.70.9) a pair move's keys are random but the same every time it is used: seeded from its name alone
+    let ks = (Math.imul(F.seed, 2654435761) ^ Math.imul(F.n + 1, 40503)) >>> 0;
+    if (m.pair) { ks = 2166136261; for (const c of String(m.id || m.name)) ks = Math.imul(ks ^ c.charCodeAt(0), 16777619) >>> 0; }
+    const kr = makeRng(ks), pool = m.keyed === 'spell' ? SPELL_KEYS : QWER;
     let last = null;
     for (const b of a.blows) {
       if (b.input !== 'press') continue;

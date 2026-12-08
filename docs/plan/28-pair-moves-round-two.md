@@ -1,327 +1,344 @@
-# 28 · Pair moves, round two: the six pairs without the hero (2026-12-08)
+# 28 · Pair moves, round two: the six pairs without the hero (2026-12-08, redone)
 
-You said: "start the talks and have some of the same level of cinematic for pair skill for the other members too,
-create just the idea and plan for the rest of the pairings in terms of animation and scenes of the animation and plans
-for vfx etc".
+You said first: "start the talks and have some of the same level of cinematic for pair skill for the other members
+too". Then, about the first draft of this page: "can we make these better and more fun? they dont need to force camera
+tricks either if possible, go through a 'WOW moment' for each, starting from 0 for all of them".
 
-The talks are built (v0.70.5, js/bonds.js). This page is the plan for the six moves. Nothing here is built yet. Each
-one gets built, filmed frame by frame and shown to you before the next, the way Sunfall and Dawnbreak were.
+So every move below is new. Each one is built around one **WOW moment**: the single picture you'd tell a friend about.
+Everything before it builds up to it, and everything after it is the payoff and a small, warm joke. Camera moves are
+used only where they help that moment.
 
-The moves come from plan 27 section 6 (names, areas, the pair's running thing). What's new here: each scene is now at
-Sunfall's level, with its own camera trick, a beat sheet with times, the poses each fighter needs, and every effect
-listed.
+The talks are built (v0.70.5, js/bonds.js), and every move still grows out of its pair's third talk, so no talk needs
+rewriting. Nothing here is built yet. Each one gets built, filmed frame by frame and shown to you before the next.
 
 ---
 
 ## What all six share
 
 Everything from plan 26 still holds: the pop, the two-colour slab wipe and the glass shatter, the pose and two lines,
-each fighter's moment, the all-out attack together, the finish card, the way back. On top of that, from what you said
-about Firestorm, Crossfire, Sunfall and Dawnbreak:
+each fighter's moment, the all-out attack together, the finish card, the way back. On top of that:
 
-- **20 to 25 seconds**, with room for close-ups, a wide shot, a slow build, then the hit.
-- **The same presses in every pair move.** One key at a time from Q W E R A S D F, picked at random, never the same
-  twice in a row. No holds. Keys at least 0.25 s apart. Her keys show over her, his over him. (This replaces plan 27's
-  line about each fighter keeping their own press style inside pair moves.)
-- **Long stretches you just watch.** Like the arrow hops and the fight inside the wave: quick hits that need no press,
-  each as good as the key before it.
-- **One camera trick of its own per move,** the way Sunfall looks down from above the arrows and Dawnbreak goes inside
-  the wave. No two moves share one.
-- **It works on one enemy.** Every path, hop and effect that goes from enemy to enemy wraps round to the same one, and
-  every move is filmed on the Sparring Golem as well as a pack.
+- **20 to 25 seconds**: a build, the WOW, the payoff, a joke.
+- **The same presses in every pair move.** One key at a time from Q W E R A S D F, never the same twice in a row. No
+  holds. Keys at least 0.25 s apart. Her keys show over her, his over him.
+- **The keys are the same every time you use the move.** They look random, but each move always asks for the same
+  keys in the same order, so you can learn it (built v0.70.9: the keys are picked from the move's name).
+- **Long stretches you just watch**, each as good as the key before it.
+- **It works on one enemy.** Every path that goes from enemy to enemy wraps round to the same one. Every move is
+  filmed on the Sparring Golem as well as a pack.
 - **Effects at Sable's level.** Fire is one body (skBlaze). Every hit gets its own trail, impact and sparks. The light
   engine lights every scene.
-- **Black flash impact frames** only on the one or two biggest hits.
-- **Lines call back to the third talk.** The two lines at the pose are from it.
+- **Black flash impact frames** only on the WOW and the last hit.
+- **The two lines at the pose come from the third talk.**
 
 **Pair colours** (the slabs, the title letters, the finish card):
 
 | Pair | First colour | Second colour |
 |---|---|---|
 | Mage + duelist | frost blue | mask violet |
-| Mage + archer | ink black and wind white | her green |
-| Mage + healer | water blue | moon silver and her gold |
-| Duelist + archer | violet | green and stage gold |
+| Mage + archer | ink black | her green |
+| Mage + healer | water blue | lantern gold |
+| Duelist + archer | violet | green |
 | Duelist + healer | violet | bell gold |
 | Archer + healer | green | lantern amber |
 
 ---
 
-## 1. Hall of Masks (mage + duelist)
+## 1. Three's a Show (mage + duelist)
 
-**Their thing:** she wants to know what's under the mask. **The move:** she makes mirrors, he comes out of every one.
-**Camera trick: through the looking glass.** The camera goes into a mirror. On the other side everything is flipped
-left to right and tinted cold, and there are duelists in every direction.
+**From the talk:** "You have ice. Make me three." / "Why three?" / "Two isn't a show."
 
-**Area: the Mirror Hall.** A long hall of ice at night. Tall panes of ice stand in rows like mirrors. Half the roof is
-gone and green-violet light ripples through the gap. The floor is black ice that shows everything upside down, a little
-blurred. Frost hangs in the air.
+**The idea:** she makes ice copies of him, and they fight with him, copying every move. She gets the third one wrong.
+It's huge.
 
-**Lines:** MAGE: "So what is under there?" DUELIST: "Watch closely."
-**Pose:** she holds her book open and frost runes turn round her. He raises his blade to his mask in a salute.
-**Title:** HALL OF (frost blue) MASKS (violet).
+**WOW: the giant.** The third copy rises out of the ice behind the enemies, ten times his size, mask and all. He looks
+up at it, then at her. She shrugs. He salutes, and the giant salutes. He lunges, and the giant lunges, its ice blade
+sweeping the whole field.
+
+**Area: a frozen lake at night**, snow blowing across it, cliffs of ice round the edge.
+
+**Lines:** DUELIST: "Make me three." MAGE: "Why three?"
+**Pose:** she opens her book, frost curling up off the pages. He spins his blade and points it at her: "Go on."
+**Title:** THREE'S A (frost blue) SHOW (violet).
 
 | Time | Beat | Presses | What you see |
 |---|---|---|---|
 | 0 to 4.1 | The pop, the wipe, the pose | | |
-| 4.6, 5.6, 6.6 | **Her mirrors** | 3, hers | Each key drops a seed of frost by an enemy. Ice grows out of it in a branching rush, flattens into a tall pane, and polishes from the bottom up. The pane shows the stage behind it, flipped, and a masked duelist standing in it who isn't really there. With one enemy, the three panes stand round it in a triangle |
-| 7.6 to 12.4 | **Out of every mirror** | 6, his | Each key: he steps into a pane (it ripples like water), comes out of another one with a cut, and leaves a Mark. Between keys his reflections in all the panes copy him, a beat late. The camera swings round the triangle |
-| 12.8 | **Through the glass** | | He steps into the middle pane, and the camera follows him in. The screen ripples outward and flips |
-| 13.0 to 16.6 | **Inside the mirror** | 3, hers, spaced out | Flipped, cold blue, the panes repeat into the distance in both directions like two mirrors facing each other. Dozens of duelists in the copies cut at the same time (hits you watch). Her keys hold the mirrors steady: on each one a ring of frost runs round the frame of the world |
-| 16.8 | **Cracks** | 1, his | His last cut inside. A crack shoots across the screen itself, then more from that point |
-| 17.6 | **Shatter** | 1, hers | Her last key. The screen breaks like a mirror (the transition's glass, but every shard shows the mirror world) and falls away to show the real hall. Every pane breaks at the same moment. Black flash |
-| 17.8 to 19.6 | **Shards** | | The shards rain down on every enemy (hits you watch), each catching the light as it turns. He lands in the middle and lifts his mask a little, too little to see |
-| 21.5 | Finish card | | |
+| 4.6, 5.4 | **One, two** | 2, hers | Each key: frost shoots across the ice and an ice copy of him grows out of it, feet first, polishing up to the mask. It turns its head and copies his stance. |
+| 6.2 to 9.8 | **Three of him** | 6, his | Each key: he cuts through an enemy, and the two copies cut with him a beat apart, from the other sides. Three cuts make a triangle round the enemy, with frost on the copies' cuts and violet on his. Between keys the copies glide, mirroring him. |
+| 10.4 | **The third** | 1, hers | She casts too hard. The ice under everything groans. |
+| 10.6 to 12.4 | **WOW: the giant** | | A crack opens behind the enemies and a giant ice duelist rises out of the lake, shedding water and snow, until it fills the sky. Low angle. He looks up. Cut to her, hands over her mouth. Cut back: he shrugs, and salutes. The giant salutes too. Black flash. |
+| 12.8 to 15.6 | **Big and small** | 4, his | Each key: he does a move and the giant does it too, much bigger. A lunge, and its blade comes down the length of the field. A spin, and its swing throws snow off the cliffs. The two small copies go in with him. The hits you watch come between keys. |
+| 16.0 | **The bow** | 1, his | All four bow at once, small, small, him, giant. |
+| 16.4 | **Together** | 1, hers | Her last key. The giant's blade sweeps in one flat circle through every enemy at the height of his blade. Black flash. |
+| 17.0 to 19.0 | **The mask** | | The giant cracks and falls apart. Its mask drops last, spinning, and lands at his feet face up. Inside it, scratched in the ice, is her doodle of a face with a question mark. He laughs. |
+| 21 | Finish card | | |
 
-**Also does:** he is unmasked for his next turn (his crits hit harder).
+**Also does:** one small ice copy stays by him until his next turn ends, and copies his next attack at half strength.
 
-**Poses to draw:** duelist: step into a pane (lean in, half gone), come out of one (blade first), the salute,
-the mask lift at the end. Mage: book raised to cast frost, both hands pushing a pane up, the hold (feet planted,
-leaning back).
+**With one enemy:** the copies' cuts all go round the one enemy, and the giant's sweep is aimed at it.
+
+**Poses to draw:** duelist: pointing his blade at her, the salute, looking up, the shrug, the four-way bow, laughing
+at the mask. Mage: casting too hard (leaning back, book flaring), hands over her mouth. The giant: the duelist's
+sprite drawn in ice (blue-white, lit from inside, snow on its shoulders) at ten times the size, never just scaled up.
 
 **Effects:**
-- `hmSeed`: a frost seed with ice branching out of it, growing fast then slowing.
-- `hmPane`: a pane of ice with a frost edge, a light sweep up its face, and inside it a live flipped copy of the
-  stage under a blue wash. One of his reflections stands in each pane.
-- `hmRipple`: rings across the pane where he goes in or comes out, with a slight colour split at the edge.
-- `hmBlink`: his streak from pane to pane, violet with frost motes, fading from the tail.
-- `hmCorridor`: inside the mirror, copies of the scene getting smaller into the distance, both ways.
-- `hmCrack`: crack lines that grow across the screen from a point, white with a blue edge.
-- `hmShards`: falling shards that show bits of the mirror world, spin, glint on one edge, and break on the ground.
-- Light: cold blue from the panes, a white rim on each fighter.
+- `tsGrow`: ice growing up from the feet, polishing as it goes.
+- `tsCopy`: a copy's cut, frost white, a beat behind his.
+- `tsCrack`: the lake splitting open behind the enemies.
+- `tsGiant`: the giant rising, water and snow pouring off it, frost breath.
+- `tsSweep`: the giant's blade trail, wide, with snow thrown up along it.
+- `tsShatter`: the giant breaking into blocks that slide across the ice.
+- Light: cold blue from the ice, the giant lit from inside.
 
 ---
 
-## 2. By Name (mage + archer)
+## 2. In Big Letters (mage + archer)
 
-**Their thing:** the mage names monsters. The archer won't say the names, until she does. **The move:** the mage
-writes a name over each enemy and the archer shoots the word. **Camera trick: the sketch.** Time stops and the screen
-turns into a page from the mage's book: ink lines on paper, the archer's shot drawn as a dotted line with the mage's
-notes in the margin. Then it plays out for real.
+**From the talk:** "Don't write that down." / "Already did. In big letters." / "What if I write it on them?" /
+"Then I hit the word."
 
-**Area: the mage's page.** A sky of paper with faint ruled lines across it. Hills drawn in ink, shaded with
-cross-hatching. Little sketches of monsters in the margins with names under them, some crossed out. The fighters stay
-in full colour. The enemies get a thin ink outline.
+**The idea:** the mage's wind steers the archer's arrow, and the arrow writes the monster's name across the sky in her
+round handwriting, each loop going through an enemy.
 
-**Lines:** MAGE: "That one's a Biter." ARCHER: "...Biter. Fine."
-**Pose:** the mage writes a big loop in the air with one finger, leaving a line of light. The archer draws her bow.
-**Title:** BY (ink and white) NAME (green), written stroke by stroke like handwriting.
+**WOW: the arrow writes.** One arrow, steered by her wind, loops and curls through the air and leaves a burning line of
+writing behind it, the whole name in joined-up letters across the field, hitting an enemy on every loop. Then it
+dots the i.
+
+**Area: a high meadow in the wind**, long grass rolling in waves, clouds racing.
+
+**Lines:** ARCHER: "Don't write that down." MAGE: "Already did."
+**Pose:** the mage licks her finger and holds it up to feel the wind. The archer nocks, eyes on the mage, not the target.
+**Title:** IN BIG (ink black) LETTERS (green), written as you watch, in her handwriting.
 
 | Time | Beat | Presses | What you see |
 |---|---|---|---|
 | 0 to 4.1 | The pop, the wipe, the pose | | |
-| 4.6, 5.5, 6.4 | **The names** | 3, hers | Each key writes a name over an enemy in her round handwriting, stroke by stroke, glowing. A gust spirals up under it and lifts the enemy off the ground, with paper scraps in the wind. With one enemy, she writes three names over it, one above the other, each crossing out the last |
-| 7.2 | **The sketch** | | Everything stops. The screen goes to ink on paper. A dotted line runs from the archer's bow to each word. Margin notes appear in the mage's hand ("aim HERE", an arrow, a little drawing of the archer). The archer's eyes move, and only she stays in colour |
-| 8.4 | Back to colour | | The page lifts away like a sheet being turned |
-| 8.8, 9.6, 10.4 | **Shooting the words** | 3, hers (the archer) | Each arrow hits a word. The word bursts into ink and confetti, and its letters scatter round the enemy and stay there, turning slowly. The enemy drops |
-| 11.2 to 13.4 | **The letters gather** | | Watch: every scattered letter flies back to the archer and circles her bow, a ring of letters, faster and faster |
-| 13.8 | **The mage's wind** | 1, hers (the mage) | A huge gust from behind the archer bends the grass flat and lifts the paper sky at its corners |
-| 14.3 | **The shout** | 1, the archer's | She lets go and shouts the name. It shows in her own short, blocky letters, not handwriting: "BITER." The arrow takes every letter with it, a comet of words |
-| 14.4 to 15.6 | **Through all of them** | | The arrow goes through each enemy. The page tears along its line, and the tear shows the real sky behind for a moment. Black flash on the last |
-| 16 to 18 | **After** | | Letters drift down like leaves. The mage writes "Biter" on a fresh page, underlines it twice. The archer looks away |
-| 20.5 | Finish card | | |
+| 4.6, 5.3, 6.0 | **Pins** | 3, the archer's | Three quick shots, one into each enemy (with one enemy, all three into it). Each pinned arrow has a little green flag of wind tied to it. |
+| 6.8 to 7.6 | **The wind** | 2, the mage's | Each key: a gust spirals up round the archer. The grass lies flat in a ring. |
+| 8.0 | **The shot** | 1, the archer's | She lets go, straight up. |
+| 8.2 to 13.0 | **WOW: the arrow writes** | 4, the mage's | The arrow turns at the top and comes down writing. A glowing line pours out behind it in joined-up letters: the target's name. Each of the mage's keys starts a new letter, and she draws it in the air with her finger at the same time. Each loop goes through an enemy (a hit you watch), and the flags pull the arrow toward them. The camera pulls back so you see the whole word. |
+| 13.4 | **The dot** | 1, the archer's | The arrow stops at the end of the word, hangs, turns, and comes straight down for the dot on the i (or a full stop if there's no i) through the target. Black flash. |
+| 13.8 to 15.4 | **Underline** | 2, the mage's | Each key: the word is underlined, a sweep of wind along the ground under every enemy. Two lines, as she always does it. |
+| 15.8 | **Say it** | 1, the archer's | The archer says the name. It comes up in her own short block letters, small, under the big word. Every letter of the big word bursts at once. Black flash. |
+| 16.2 to 18.5 | **After** | | Burning letters drift down over the meadow. The mage has her book open, writing. The archer pulls the book's page toward her, reads it, and pushes it back. |
+| 21 | Finish card | | |
 
-**Also does:** each enemy hit is marked for the archer's Study (her next Study on it is free).
+**Also does:** every enemy hit is written in the book: the archer's next Study on it costs nothing.
 
-**Poses to draw:** mage: writing in the air (three frames of a loop), the big push of wind with both arms. Archer:
-the shout (mouth open, a rare face for her), looking away at the end.
+**With one enemy:** every loop goes back through it.
+
+**The word:** the target's name, in capitals for the block letters and joined-up for the sky. A long name is written
+faster, so the beat keeps its length.
+
+**Poses to draw:** mage: finger up for the wind, writing in the air (three frames of a loop), writing in the book.
+Archer: shooting straight up, the dot shot, saying the name (a rare face for her), reading the page.
 
 **Effects:**
-- `bnWrite`: handwriting drawn stroke by stroke, glowing, with an ink blot where each stroke starts.
-- `bnGust`: a spiral of wind with paper scraps and grass.
-- `bnSketch`: the whole stage drawn as ink: dark lines on paper colour, cross-hatched shade, the dotted shot path, the
-  margin notes. The archer stays in colour.
-- `bnInk`: ink splatter, dark with a wet shine, where an arrow hits a word.
-- `bnLetters`: single letters that tumble, orbit, and fly together into the arrow's tail.
-- `bnShout`: her block letters slammed onto the screen with a shake.
-- `bnTear`: the page ripping along the arrow's line, a jagged white edge, the real sky behind.
-- Light: warm paper light, the words lighting the enemies under them.
+- `blFlag`: a small green wind flag fluttering from a pinned arrow.
+- `blGust`: a spiral of wind with grass blades in it.
+- `blWrite`: the burning line of handwriting poured out behind the arrow, fading slowly from where it began.
+- `blDot`: the dot shot, a bright point with a ring.
+- `blUnder`: the underline sweeps, wind along the ground.
+- `blSay`: her block letters, small, with a little shake.
+- `blBurst`: every letter of the word bursting into embers at once.
+- Light: the writing lights the meadow as it goes.
 
 ---
 
-## 3. Moon Tide (mage + healer)
+## 3. Whale Song (mage + healer)
 
-**Their thing:** they trade spells for songs, and talk about the other three. **The move:** her song pulls the moon
-close, the mage's water keys raise the lake, and the tide goes through everything and comes back over the party as a
-heal. **Camera trick: under the water.** The tide rises over the camera itself: the waterline climbs the screen and
-the view goes under, with light rippling across everything and shafts of moonlight from above.
+**From the talk:** "Is the fire... wet?" / "It's moving like water." / "It went round the pot! Twice!"
 
-(Plan 27 called this Lantern Tide. It's Moon Tide here so that lanterns stay with Lantern Volley.)
+**The idea:** her song and the mage's water mix, by accident again, into glowing water that moves like something alive.
+It grows into a whale.
 
-**Area: a still lake at night.** Black water so flat it shows every star. Reeds at the edges. A huge low moon. The
-two of them stand on the water, rings spreading from their feet.
+**WOW: the whale.** A whale made of glowing water bursts up out of the ground behind the enemies, rolls through the night
+sky over the whole field, swims round twice (like the soup), and dives straight down through them. Its song and hers
+are the same tune.
 
-**Lines:** HEALER: "He didn't eat again." MAGE: "Which he?" HEALER: "All of them."
-**Pose:** back to back. The healer raises her lantern, the mage opens her book. Rings spread out from where they stand.
-**Title:** MOON (silver) TIDE (water blue).
+**Area: a low shore at night**, a dark sea behind, the moon on the water.
+
+**Lines:** MAGE: "Your song, my spell." HEALER: "On three."
+**Pose:** back to back. The healer raises her lantern and starts to hum. The mage opens her book. They count:
+"One, two..."
+**Title:** WHALE (water blue) SONG (gold).
 
 | Time | Beat | Presses | What you see |
 |---|---|---|---|
 | 0 to 4.1 | The pop, the wipe, the pose | | |
-| 4.6, 5.1, 5.6, 6.1 | **The song** | 4, hers (the healer) | Each note sends a ring of moonlight out across the water. The moon grows a little on every note, and its reflection stretches into a bright path across the lake to the enemies |
-| 6.8, 7.5, 8.2, 8.9 | **The lake rises** | 4, hers (the mage) | Each key raises a pillar of water under an enemy, lifting it, with foam at the top and spray that catches the moon. With one enemy, the pillars rise one after another under it, each higher |
-| 9.6 | **Going under** | | The whole lake lifts. The waterline climbs up the screen past the camera |
-| 9.8 to 13.6 | **Under the water** | 2, one each | Everything is blue and slow. Light ripples over the enemies. Moonlight comes down in shafts. Watch: the current spins the enemies, and the healer's notes come down as bubbles of light that burst on them. On the mage's key, the bubbles freeze into shards. On the healer's, a deep note rolls through and everything shakes |
-| 13.8 | **Pulled back** | | The water drains away at once, the camera comes back up, and the lake pulls back from the shore, further and further, showing the lake bed |
-| 14.6 | **The tide** | 1, the mage's | A wave rises far out: a real curl with a foam lip, the moon's light running along the inside of it |
-| 15.1 | **Together** | 1, the healer's | Her last note. The wave comes in and goes through every enemy. Black flash |
-| 15.4 to 17.5 | **Back over the party** | | The wave rolls on past the enemies and breaks over the two of them as glittering spray, silver and green. The lake goes still again. The moon shrinks back. |
-| 18 to 19.5 | **After** | | The mage wrings out her ponytail. The healer is completely dry. The mage notices |
+| 4.4 | **Too early** | | They go on "two", not "three". A splash of glowing water goes up between them. They look at each other. |
+| 4.8 to 7.8 | **Puddles** | 4, taking turns | Each healer key: a note rings and a pool of glowing water spreads under an enemy. Each mage key: the pool swirls round and round the enemy, faster. A small glowing fish jumps out of each pool and back. |
+| 8.2 | **Deeper** | 1, the healer's | All the pools run together under the enemies into one shining pool. The ground shakes. |
+| 8.6 to 11.4 | **WOW: the whale** | | A whale of glowing water bursts up out of the pool, hurling the enemies up, so big it fills the sky. It rolls slowly overhead, water streaming off its fins, and sings: one long low note. The healer's note joins it. The mage's mouth falls open. Black flash at the burst. |
+| 11.8 to 15.0 | **Round twice** | 2, one each | The whale swims round the field in a big loop (a hit on every enemy it passes), then a second loop. Mage key: it sprays a fountain from its blowhole that freezes into falling shards. Healer key: it sings again and everything shakes. |
+| 15.4 | **The dive** | 1, the mage's | It turns at the top of the sky and dives straight down. |
+| 15.7 | **Together** | 1, the healer's | It goes down through every enemy and into the ground, and the ground bursts up in a ring of glowing water. Black flash. |
+| 16.0 to 17.6 | **Splash** | | The water comes back down over the party as glittering spray, healing everyone. Its tail comes up out of the ground once, waves, and sinks. |
+| 18.0 to 19.5 | **After** | | The mage is soaked, wringing out her ponytail. The healer is completely dry. The mage notices. |
 | 21 | Finish card | | |
 
 **Also does:** heals the whole party and clears one harmful effect from each.
 
-**Poses to draw:** healer: lantern raised high, singing (two frames), the dry smile at the end. Mage: both hands up
-raising water, the wave call (book thrown open), wringing her hair.
+**With one enemy:** the whale's loops go round the one enemy, and the pools all open under it.
+
+**Poses to draw:** healer: lantern raised, humming, singing (two frames), the dry smile. Mage: counting on her fingers,
+mouth open at the whale, casting (book thrown open), wringing her ponytail. The whale: its own sprite, glowing water
+with light moving inside it, fins and tail that move in big slow beats, never stiff.
 
 **Effects:**
-- `mtMoon`: a moon disc with shading and a soft halo that grows on each note.
-- `mtPath`: the moon's reflection on the water as broken bright lines that shimmer.
-- `mtRing`: rings of moonlight across the water.
-- `mtPillar`: a column of water with a foam crown and falling spray.
-- `mtLine`: the waterline climbing the screen, with the surface seen from just under it.
-- `mtUnder`: the underwater look: a blue wash, moving rippled light, shafts from above, bubbles, the enemies drifting.
-- `mtWave`: a curling wave with a foam lip, the moon's light along the curl, spray off the top.
-- `mtSpray`: the heal: glittering spray falling on the party.
-- Light: moon silver from above, blue from the water under everyone.
+- `wsPool`: a pool of glowing water spreading on the ground, with ripples.
+- `wsFish`: small glowing fish jumping.
+- `wsWhale`: the whale, water streaming off it, light rippling through its body, a trail of drops.
+- `wsSpout`: its fountain, freezing into shards.
+- `wsSong`: rings of sound coming off it, gold and blue.
+- `wsRing`: the ring of water bursting up after the dive.
+- `wsSpray`: the heal: glittering spray falling on the party.
+- Light: blue-gold from the whale, which lights the whole field as it passes over.
 
 ---
 
-## 4. No Applause (duelist + archer)
+## 4. Near Miss (duelist + archer)
 
-**Their thing:** she is the only one who never claps. He likes her for it. **The move:** his whole show, every cut a
-Mark, and from the back row she spends every Mark. At the end she claps, once. **Camera trick: the stage.** The lights
-go down and one spotlight follows him. Her shots are seen from behind her in the back row, her bow huge and blurred in
-front of the camera.
+**From the talk:** "I'll shoot when it's right." / "Shoot at me?" / "Near you." / "...Deal. Mind the mask."
 
-**Area: an open-air stage** on a cliff at dusk. Rows of empty stone seats rise on every side. One person in them: her,
-in the back row. The stage floor is ice. Footlights along the front.
+**The idea:** she shoots at him, and he turns every arrow into an enemy with his blade. Each one is a trick shot.
 
-**Lines:** DUELIST: "Well?" ARCHER: "Your left foot."
-**Pose:** a red curtain closes over the slab wipe and opens again on the stage. He bows to the empty seats. Far up the
-stands, she nocks an arrow and doesn't look impressed.
-**Title:** NO (violet) APPLAUSE (green), lit up like a stage sign, letter by letter.
+**WOW: the ring of arrows.** She shoots a full volley straight at him, a dozen arrows at once. He spins on one blade,
+and in slow motion his rapier turns every arrow in turn, sending them out in a ring into every enemy. The last one
+passes so close it takes a thread off his mask. He doesn't blink.
 
-| Time | Beat | Presses | What you see |
-|---|---|---|---|
-| 0 to 4.4 | The pop, the wipe, the curtain, the pose | | |
-| 4.6 | **Lights down** | | Every light goes out but one spotlight on him. Dust in the beam |
-| 5.0 to 10.6 | **The show** | 8, his | His whole routine on the ice: glides, spins, an axel, a spin on one blade. Each key is a cut through an enemy, and each cut leaves a Mark: a glowing violet sign over the enemy. The spotlight follows him. Each landing makes one clean sound in the silence. With one enemy, the Marks stack in a ring round it |
-| 10.8 | **From the back row** | | The camera cuts to behind her. Her bow and hand fill the near side of the screen, out of focus. The stage is far below, tiny, the Marks glowing over the enemies |
-| 11.2, 11.7, 12.2, 12.7 | **Her shots** | 4, hers | Each arrow flies from the back row across the empty seats and hits a Mark. The Mark bursts like a firework in violet and green. Each one is a crit |
-| 13.0 to 14.4 | **Watch** | | Her last arrows go on their own (hits you watch), one into every Mark left |
-| 14.8 | **The lift** | 1, his | A rising spin that lifts the enemy with him. At the top he holds his last pose in mid-air. Everything slows almost to a stop. The spotlight closes in on him |
-| 15.3 | **Through it** | 1, hers | She shoots through the gap under his arm. The arrow goes through the enemy. Black flash |
-| 15.5 to 17 | **The bow** | | He lands, slides, and bows deep to the empty seats. Silence |
-| 17.4 | **One clap** | | Behind her, she claps once. A huge single sound. A ring goes out from her hands across the whole stage, and every light comes on at once |
-| 18 to 19.5 | He looks up, delighted. She is already looking at something else | | |
-| 21 | Finish card | | Her cut-in is clapping |
+**Area: an empty practice yard on the ice**, straw targets round the edge, evening light.
 
-**Also does:** spends every Mark on the field.
-
-**Poses to draw:** duelist: the bow to the seats, the one-blade spin, the held mid-air pose, looking up delighted.
-Archer: nocking from a seat (sitting), the clap (two frames), looking away. Her bow up close: a big drawing of her
-hand and bow for the shot from behind her.
-
-**Effects:**
-- `naCurtain`: a red curtain with deep folds, closing and opening.
-- `naSpot`: a spotlight cone with dust turning in it; the rest of the stage in near black.
-- `naFoot`: footlights coming on one at a time.
-- `naMark`: a violet Mark sign that turns slowly over the enemy.
-- `naPop`: a firework burst in violet and green, with falling sparks.
-- `naNear`: her bow and hand drawn large and blurred in front of the camera.
-- `naClap`: the ring from her hands, the lights slamming on, a flash on every seat.
-- Light: one hard white spotlight, then warm stage light everywhere.
-
----
-
-## 5. Plain Face (duelist + healer)
-
-**Their thing:** she talks to him the same way with the mask on or off. **The move:** she sings, he skates the song,
-and his trails on the ice turn into a picture that goes off. The mask comes off for the last bar. **Camera trick: the
-crane.** The camera rises slowly from the ice to high overhead, and from up there you see that his trails have been
-drawing one big picture all along.
-
-**Area: a frozen pond behind an abbey wall.** Snow falling slowly. A bell tower over the wall. Bare trees. The ice is
-smooth and dark, and the snow lies only at its edges.
-
-**Lines:** DUELIST: "Mask on or off?" HEALER: "I can't tell the difference."
-**Pose:** she rings her bell once. He laces a boot, stands, and pushes off backwards with his arms open.
-**Title:** PLAIN (violet) FACE (gold).
+**Lines:** ARCHER: "I'll shoot when it's right." DUELIST: "Mind the mask."
+**Pose:** he takes his stance and taps his left foot. She nocks and aims at him, not the enemies.
+**Title:** NEAR (violet) MISS (green).
 
 | Time | Beat | Presses | What you see |
 |---|---|---|---|
 | 0 to 4.1 | The pop, the wipe, the pose | | |
-| 4.6, 5.2, 5.8, 6.4 | **She sets the time** | 4, hers | Each note rings the bell. Rings of sound spread across the ice and the falling snow jumps with each one |
-| 7.0 to 11.2 | **He skates the song** | 6, his, on her beat | Each key is a cut through an enemy on a long curve. His blades leave glowing lines in the ice, violet. Where his lines cross her rings they turn gold |
-| 11.6 to 14.4 | **The crane** | | Watch: the camera rises slowly to look straight down. From up there his lines are one big picture on the ice (her bell, inside a flower). The picture lights up line by line, and each enemy standing on a line is hit as it lights |
-| 14.6 | **The mask** | | Back down at the ice. The mask comes off. A close cut-in of his face, bare |
-| 15.0 | **The last bar** | 1, hers | Her last note, the loudest. The bell tower answers |
-| 15.3 | **The jump** | 1, his | A huge spinning jump on the last note, higher than anything before |
-| 15.9 | **The picture goes off** | | He lands. The whole picture on the ice bursts upward as walls of light and ice, gold and violet. Black flash |
-| 16.2 to 18 | **After** | | Ice dust comes down like snow. She claps for him (she always does). He is still bare-faced, and doesn't put the mask back on |
-| 20.5 | Finish card | | His cut-in is mask off |
+| 4.6, 5.4, 6.2 | **The first ones** | 3, hers then his, for each shot | Each pair of keys: she shoots at him; he flicks the arrow with the flat of his blade and it goes into an enemy. A spark where steel meets arrow. Each one leaves a Mark. |
+| 7.2 to 10.0 | **Harder** | 4, hers | Each key: a harder shot. One behind his back, one he turns twice off the blade before it goes, one he spins through and sends under his own arm, one he kicks off his skate. The hits you watch come between keys. |
+| 10.4 | **Left foot** | 1, his | He lands a jump. Left foot on time. She notices; her eyebrow goes up. |
+| 10.8 | **The volley** | 1, hers | She nocks a fistful of arrows and shoots them all at him. |
+| 11.0 to 13.6 | **WOW: the ring** | | Time slows almost to a stop. The arrows come at him in a fan. He spins on one blade, and his rapier turns them one after another, sending them out all round him in a ring. Close-up: the last arrow passes the edge of his mask and takes a thread with it. He doesn't blink. Back to speed: every arrow hits an enemy at once. Black flash. |
+| 14.0 | **The Marks** | 1, his | Every Mark on the field glows. |
+| 14.4 | **Together** | 1, hers | Her last shot. He tosses the arrow up off his blade, catches it, and throws it the last stretch himself into the target. Every Mark goes off. Black flash. |
+| 15.0 to 18.0 | **After** | | He bows to her. She doesn't clap. She walks over, picks the thread off the ice, and hands it back. "Left foot." He freezes. "...On time." He laughs. |
+| 20.5 | Finish card | | |
+
+**Also does:** spends every Mark on the field. Each turned arrow is a crit.
+
+**With one enemy:** every turned arrow goes into it, and the ring closes round it.
+
+**Poses to draw:** duelist: the flat-blade flick, a turn behind the back, the one-blade spin (more frames than his
+axel), the arrow toss and throw, the bow, freezing, laughing. Archer: aiming at him, the fistful of arrows, the raised
+eyebrow, handing back the thread.
+
+**Effects:**
+- `nmFlick`: the spark where his blade turns an arrow, with a short bright scratch.
+- `nmTrail`: each turned arrow's trail, green until he touches it, violet after.
+- `nmFan`: the volley coming at him in slow motion.
+- `nmRing`: the arrows going out round him, each with its trail, like spokes.
+- `nmThread`: the thread off his mask, drifting.
+- `nmMark`: the Marks glowing and going off.
+- Light: low evening light, long shadows across the ice.
+
+---
+
+## 5. Held Note (duelist + healer)
+
+**From the talk:** "Skate while I sing. I want to see it." / "Mask on or off?" / "I can't tell the difference."
+
+**The idea:** when she holds a note, the falling snow holds still in the air. He skates through it.
+
+**WOW: the frozen snowfall.** She holds one long note, and every snowflake on the pond stops where it is, hanging
+in the air and catching the light like a sky full of stars. He skates slowly through it, cutting, and every flake he
+touches rings like a tiny bell.
+
+**Area: a frozen pond behind an abbey wall** at dusk, snow falling, a bell tower over the wall.
+
+**Lines:** DUELIST: "Mask on or off?" HEALER: "I can't tell the difference."
+**Pose:** she rings her bell once. He laces a boot, stands, pushes off backwards with his arms open.
+**Title:** HELD (violet) NOTE (gold).
+
+| Time | Beat | Presses | What you see |
+|---|---|---|---|
+| 0 to 4.1 | The pop, the wipe, the pose | | |
+| 4.6 to 7.6 | **The song** | 6, taking turns | Healer key: a note, and a gold ring of sound goes across the ice. Duelist key: he skates a long curve through an enemy on that note. The snow keeps falling. |
+| 8.0 | **The held note** | 1, the healer's | She holds a note. |
+| 8.2 to 12.6 | **WOW: the snow stops** | 3, his, spaced out | Every snowflake stops in mid-air. Everything goes quiet except her note. The flakes catch her lantern light and the dusk, a whole sky of still points. He skates through them slowly. Every flake he touches rings and lights gold, so his path through the air is drawn in rung flakes. On each of his keys he cuts through an enemy, and the flakes round it ring at once. |
+| 13.0 | **The mask** | | Gliding past her, he takes off his mask and tosses it to her. She catches it without looking, still singing. |
+| 13.4 | **The jump** | 1, his | A huge spinning jump through the still snow, flakes ringing all round him. |
+| 14.0 | **Let go** | 1, the healer's | She lets the note go. Every rung flake falls at once, hard and fast, onto every enemy, ringing as they hit. Black flash. |
+| 14.6 to 17.8 | **After** | | The snow falls normally again. He skates back to her bare-faced. She holds out the mask. He looks at it, then leaves it in her hand. She claps for him (she always does). |
+| 20.5 | Finish card | | His cut-in is mask off. |
 
 **Also does:** heals the party a little. He stays unmasked until the fight ends.
 
-**Poses to draw:** duelist: lacing a boot, pushing off backwards, the long spin jump (more frames than his axel), landing
-bare-faced. Healer: ringing the bell (three frames), clapping.
+**With one enemy:** his path loops round the one enemy, and all the flakes fall on it.
+
+**Poses to draw:** duelist: lacing a boot, pushing off backwards, the slow glide, taking the mask off and tossing it,
+the long spin jump, leaving the mask with her. Healer: ringing the bell, holding the note (eyes closed), catching
+without looking, holding out the mask, clapping.
 
 **Effects:**
-- `pfBell`: rings of sound across the ice, gold, and the snow jumping.
-- `pfGroove`: his blade lines in the ice, glowing violet, gold where they cross her rings.
-- `pfPicture`: the whole drawing seen from above, lighting line by line.
-- `pfBurst`: walls of light and ice shooting up along every line of the picture.
-- `pfSnow`: slow snow with depth, near flakes big and blurred.
-- Light: cold pond light, warm gold from the bell rings.
+- `hnRing`: a gold ring of sound across the ice.
+- `hnSnow`: falling snow with depth, near flakes big and soft. When held, every flake stops and catches the light.
+- `hnChime`: a flake ringing: it lights gold with a small ring and a tiny flash.
+- `hnPath`: his path drawn in rung flakes, fading slowly.
+- `hnFall`: the rung flakes dropping all at once, gold streaks.
+- Light: dusk blue, her lantern gold, the rung flakes lighting him as he passes.
 
-**Art to ask you for:** a cut-in of the duelist with his mask off, for the last bar and the finish card. I'll send a
-ready prompt when we get there.
+**Art to ask you for:** a cut-in of the duelist with his mask off, for the finish card. I'll send a ready prompt when
+we get there.
 
 ---
 
-## 6. Lantern Volley (archer + healer)
+## 6. After This (archer + healer)
 
-**Their thing:** they argue about the wound more than anyone, and they are best friends. **The move:** she lifts
-lanterns, the archer shoots through them, and the biggest lantern goes up in front of the wound and turns into a
-lighthouse. **Camera trick: riding the arrow.** The camera rides right behind one arrow through three lanterns in one
-long shot, the arrow changing each time it goes through one.
+**From the talk:** "After this, we fight properly." / "Here. Shoot through my lantern." / "It'll light the arrow."
 
-(Plan 27 ended this one with a rain of lit arrows. Sunfall already has the rain, so it ends with the lighthouse.)
+**The idea:** each lantern-lit arrow strings a line of light to an enemy. The lines join into one giant bowstring, and
+the two of them draw it together.
 
-**Area: a hillside at night under the wound.** Long grass bending in the wind. The wound is huge in the sky, red at
-its edges. Their side of the hill is dark.
+**WOW: the giant bow.** A bowstring of light as long as the field, strung between the two of them. They pull it back
+together, one on each end, arguing about where to aim, then aim the same way. One enormous arrow of light.
 
-**Lines:** ARCHER: "Shut it." HEALER: "Not yet." BOTH: "After this."
-**Pose:** back to back. The healer lifts her lantern, the archer nocks. Both look up at the wound.
-**Title:** LANTERN (amber) VOLLEY (green).
+**Area: a hillside at night under the wound**, long grass bending in the wind, the wound red at its edges.
+
+**Lines:** ARCHER: "Still want it shut." HEALER: "After this."
+**Pose:** the healer holds her lantern out at arm's length. The archer nocks and lays the arrow through the lantern's
+light.
+**Title:** AFTER (green) THIS (amber).
 
 | Time | Beat | Presses | What you see |
 |---|---|---|---|
 | 0 to 4.1 | The pop, the wipe, the pose | | |
-| 4.6, 5.4, 6.2 | **The lanterns** | 3, hers (the healer) | Each key sends a paper lantern up from her lantern to float over an enemy, a warm pool of light on the ground under it. With one enemy, three lanterns stack over it |
-| 7.0 | **The first shot, ridden** | 1, the archer's | The camera goes in right behind the arrow and rides it. Through the first lantern it lights, through the second it splits into three, through the third the three turn white. Then the camera pulls out to see them hit |
-| 9.4, 10.0 | **Two more** | 2, the archer's | Normal camera: one through each lantern left, each one lighting and bursting on its enemy |
-| 10.8 to 12.6 | **The big lantern** | 2, hers (the healer) | She raises the biggest lantern. It rises slowly into the sky in front of the wound, growing, until the warm light holds the red back. A quiet wide shot of the two of them small on the hill |
-| 13.0 | **Together** | 1, the archer's | She shoots straight up into the big lantern |
-| 13.3 | | 1, the healer's | The lantern bursts into a lighthouse: beams of light swing out from it |
-| 13.5 to 16.0 | **The beams** | | Watch: the beams sweep across the hill and over each enemy (hits you watch), the grass lit in stripes as they pass |
-| 16.2 | **All on one** | | Every beam swings onto the target at once. Black flash |
-| 16.6 to 18.5 | **After** | | The lighthouse fades to a lantern again and floats away. The wound is just as big. The two of them are still arguing, quietly, walking back |
+| 4.6 to 8.2 | **Lit arrows** | 6, taking turns | Healer key: her lantern flares and lights the archer's arrow. Archer key: she shoots it through the light into an enemy, and a line of lantern light stays strung from the arrow back to the lantern. The lines hum. |
+| 8.6 | **Tie off** | 1, the healer's | She swings the lantern round, and all the lines wind together into one string, pulling the enemies in close together. |
+| 9.0 | **Grab it** | 1, the archer's | She grabs the other end. The string runs between them across the hill. |
+| 9.4 to 12.2 | **WOW: the giant bow** | 2, one each | Wide shot: the two of them small on the hill, a bowstring of light the length of the field between them, bending back. Each key pulls it further. It creaks. The light is so bright the wound's red pulls back. They pull the aim toward the wound (archer) and away (healer), side to side, a short tug. Then they look at each other and aim at the enemies together. |
+| 12.6 | **Together** | 2, one each, close | They let go together. One enormous arrow of light leaves the string and goes through every enemy. Black flash. |
+| 13.0 to 15.0 | **The wave** | | The string snaps back and sends a wave of light rolling down the hill, laying the grass flat in a bright stripe over every enemy (hits you watch). |
+| 15.4 to 18.0 | **After** | | They both fall over backwards in the grass. They lie there. The archer: "Still want it shut." The healer: "After this." They both laugh. |
 | 20.5 | Finish card | | |
 
 **Also does:** each enemy hit is Blinded for a turn.
 
-**Poses to draw:** healer: sending a lantern up (two frames), raising the big one with both arms. Archer: shooting
-straight up, arguing while walking (both of them, a short loop).
+**With one enemy:** every line goes to the one enemy, and the giant arrow goes through it.
+
+**Poses to draw:** healer: holding the lantern out, swinging it round, pulling the string, falling backwards, laughing
+(lying down). Archer: shooting through the light, grabbing the string, pulling, falling backwards, laughing. Both: the
+tug (leaning, feet dug in).
 
 **Effects:**
-- `lvLantern`: a paper lantern with ribs, a fire inside (skBlaze, small), a glow pool under it, swaying.
-- `lvRide`: the arrow seen from just behind it, the lantern rushing up to fill the screen, then through it.
-- `lvLit`: the arrow lit, split, then white: each with its own trail.
-- `lvBig`: the big lantern rising and growing against the wound.
-- `lvBeams`: lighthouse beams with dust, sweeping, lighting the grass in stripes.
-- `lvWound`: the red of the wound on the edges of everything, pushed back by the lantern's light.
+- `atLit`: the arrow catching the lantern's light, a warm flare along its shaft.
+- `atLine`: a humming line of light from arrow to lantern, wobbling.
+- `atString`: the giant string, thick and bright, bending back, small sparks along it.
+- `atArrow`: the giant arrow of light, with a long trail that lights the hill.
+- `atWave`: the wave rolling down the hill, grass flattening in a bright stripe.
+- `atWound`: the red of the wound at the edges, pushed back by the light.
 - Light: lantern amber against the wound's red.
 
 ---
@@ -330,20 +347,19 @@ straight up, arguing while walking (both of them, a short loop).
 
 One at a time, each filmed and shown before the next:
 
-1. **No Applause** (duelist + archer). Its payoff is the clearest, and its camera trick (the spotlight and the shot
-   from behind her) is simple to build, so it's a good first one.
-2. **Lantern Volley** (archer + healer).
-3. **Hall of Masks** (mage + duelist). The mirror reflections are the hardest effect in the list.
-4. **Plain Face** (duelist + healer). Needs the mask-off cut-in.
-5. **By Name** (mage + archer).
-6. **Moon Tide** (mage + healer).
+1. **Near Miss** (duelist + archer). All its parts are things he already does (spins, jumps, Marks), so it's the
+   quickest to get right.
+2. **After This** (archer + healer).
+3. **Held Note** (duelist + healer). Needs the mask-off cut-in.
+4. **In Big Letters** (mage + archer). The joined-up writing path is new work.
+5. **Three's a Show** (mage + duelist). The giant needs a big sprite of its own.
+6. **Whale Song** (mage + healer). The whale is the biggest new drawing in the list.
 
-For each one: its pair field, the sprite poses above (drawn and checked frame by frame), the scene with its own
-effects file like js/pairarcher.js, its line in PAIR_MOVES, the auto-battle taught, one enemy checked, GIFs of the
-whole scene.
+For each one: its field, the poses above (drawn and checked frame by frame), the scene with its own effects file like
+js/pairarcher.js, its line in PAIR_MOVES, the auto-battle taught, one enemy checked, GIFs of the whole scene.
 
 **Things to decide:**
-- [ ] The six camera tricks (the looking glass, the sketch, under the water, the stage, the crane, riding the arrow).
-- [ ] Moon Tide's new name, and Lantern Volley ending on a lighthouse instead of a rain.
+- [ ] The six WOW moments: the giant ice copy, the arrow that writes, the whale, the ring of turned arrows, the
+      frozen snowfall, the giant bow.
 - [ ] The build order.
 - [ ] Should pair moves without the hero count against plan 27's "one pair move a round" rule the same way?

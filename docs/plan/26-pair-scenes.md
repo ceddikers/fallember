@@ -296,3 +296,11 @@ no sword on him while it is away; and the duelist seen using both blades, with m
 - Engine: when a pair move's enemies are all down and a `healParty` blow is still to come, it skips to it instead
   of ending.
 - Scene lines go under the speaker's feet when a press key is due within 1.6 s.
+
+### v0.70.9
+
+The user: "the QWERASDF is random but it should be the same every time you use the move."
+
+- A pair move's keys are still picked at random, but from a seed made of the move's name alone (engine.js, the keyed
+  block), so every use asks for the same keys in the same order. Other keyed moves still roll new keys each time.
+- Plan 28 redone from scratch around one WOW moment per move.

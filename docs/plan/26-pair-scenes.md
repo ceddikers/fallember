@@ -97,7 +97,64 @@ Built in v0.69.0 (js/pairduel.js, the Glass Lake in js/pairfields.js), about 23 
 the hero's presses take turns (each over the one pressing it), three presses for the tornado, his Q W E R string, then
 the hero's strike from the air. Each of his twelve flurry cuts is as good as the key of the string it follows.
 
-## Ideas for the hero + archer and hero + healer (not built, for you to pick)
+## More cinematic ideas for the hero + archer and hero + healer (round two, for you to pick)
+
+You asked for more cinematic ones. Each has its own place, one camera trick nobody else uses, and one shot it's
+built around. All about 20 to 25 seconds, like the others.
+
+**Hero + archer** (she's blunt, competitive, and wants to shoot everything)
+
+- **A. Eagle Eye.** *A broken clock tower over a canyon at sunset.*
+  - The trick: **split screen.** The screen cuts in two on the slant. One side is her, high on the tower, aiming down
+    a long shot with crosshair rings. The other side is him, down on the ground, fighting up close.
+  - He cuts (presses). Every clean cut knocks an enemy into the open, and a red lock ring snaps onto it in her half.
+  - The clock bell rings. The halves slam back together into one picture.
+  - The shot it's built around: she fires once, and the **camera rides the arrow** in slow motion as it bends from lock
+    to lock, through every enemy. He catches it at the end and drives it into the ground. Fire everywhere.
+
+- **B. Sunfall.** *Above the clouds at dawn, on a floating ledge of rock.*
+  - She shoots one arrow straight up. He leaps after it and cuts it at the top: it catches his fire and bursts into a
+    hundred burning arrows.
+  - The trick: **the camera looks straight down from above** the arrows, the enemies tiny below, as the rain falls.
+  - He drops through the rain, knocking burning arrows into the enemies with his sword as they pass him.
+  - The shot it's built around: she draws her last arrow and he lays his blade along it. It catches his fire, she
+    lets go, and it flies as a **firebird** as big as the screen.
+
+- **C. Wild Hunt.** *A moonlit forest.*
+  - The trick: **a chase, filmed from the side.** The two of them sprint across the screen, trees whipping past in
+    front. She runs along the branches above, shooting; he runs along the ground, cutting. Her arrows drive the
+    enemies into one clearing.
+  - They burst out of the trees together. She jumps high over the clearing and **hangs upside down in the air**,
+    everything frozen, three arrows on the string.
+  - The shot it's built around: he plants his sword and a ring of fire goes up round the clearing just as her three
+    arrows come down into the middle.
+
+**Hero + healer** (she's gentle, sings, and carries the lantern and the bell)
+
+- **A. Dawnbreak.** *A field of white flowers at night.*
+  - She sings (her rhythm keys). Every note makes the flowers glow in a spiral round him, and **the sky gets lighter one
+    step at a time**, from night to grey to rose.
+  - The enemies' shadows stretch long across the field as the light comes.
+  - The shot it's built around: on her last note the sun comes up right behind him. His sword grows into a blade of
+    light as long as the screen. One cut, shown as **black shapes against the sun**, and a storm of petals that heals
+    the party.
+
+- **B. Guardian.** *A ruined chapel with tall coloured windows.*
+  - The enemies all go for her. Slow motion: he steps in front and blocks blow after blow (dodge presses), sparks
+    flying.
+  - The trick: **every block breaks a window**, and a beam of coloured light falls in. Each window is a different
+    colour.
+  - She rings her bell. The beams bend to him and form **wings of light** on his back.
+  - The shot it's built around: he goes up through the roof and comes down on all of them in a column of every
+    colour.
+
+- **C. Bell and Blade.** *A great bronze bell standing in a lake that reflects the stars.*
+  - A duet. She strikes the bell on the beat, and he cuts on her beats. Each cut leaves a glowing line that hums.
+  - The trick: **the camera circles them the whole way round**, faster as the song speeds up.
+  - The shot it's built around: on the last beat every line rings at once, a chord, and the enemies crack like glass.
+    Then silence, one petal falls, and she smiles.
+
+## Ideas for the hero + archer and hero + healer, round one (not built)
 
 **Hero + archer.**
 

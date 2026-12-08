@@ -232,6 +232,7 @@ const PairScene = {
       for (const f of P.frames || []) this.drawFrame(t, V, f);
       for (const L of P.lines || []) this.drawLine(t, V, L);
       if (P.title) this.drawTitle(t, P.title);
+      for (const c of P.cutins || []) this.drawCutin(t, c, S);
     }
     if (t >= fin && t < fin + PS_CARD) this.drawCard(t - fin, S);
     const kinds = [S.a.actor.kind, S.a.partner.kind];
@@ -382,6 +383,30 @@ const PairScene = {
     let x = Math.round(AW / 2 - W / 2);
     Ns.forEach((p, i) => { kinWordBurn(UI.g, { text: p.text, life }, p.N, x, 56, Math.max(0, q - i * 0.12), t); x += p.M.w + gap; });
   },
+  // (v0.69.1) a cut-in: on a big beat, a slanted strip with one of them close up slices across the screen and is gone,
+  // the way Persona's Showtimes punch in on a face. c: [t, kind, how long, { y, side, spark: [x, y] (a share of the
+  // picture: a sparkle there, the wink), col }]
+  drawCutin(t, c, S) {
+    const [at, who, life, o = {}] = c, q = t - S.t0 - at;
+    if (q < 0 || q > life) return;
+    const g = UI.g, pic = 'cutin.' + who, S2 = PicArt.has(pic) ? PicArt.size(pic) : { w: AW, h: 44 }, h = S2.h + 8, y = o.y != null ? o.y : 150, side = o.side || 1;
+    const col = (PS_SAY[who] || PS_SAY.hero).rim, inK = easeOut(Math.min(1, q / 0.1)), outK = q > life - 0.1 ? easeIn((q - life + 0.1) / 0.1) : 0;
+    const dx = Math.round(side * (1 - inK) * (AW + 80) - side * outK * (AW + 80));
+    // speed streaks behind it, in their colour
+    for (let i = 0; i < 14; i++) { const yy = y - 20 + Math.round(hash2(i, 1, 71) * (h + 40)), len = 40 + hash2(i, 2, 71) * 120, xx = ((hash2(i, 3, 71) * AW + side * q * 900) % (AW + 200)) - 100; g.save(); g.globalAlpha = 0.5 * (1 - outK); uiBox(Math.round(xx), yy, Math.round(len), 1, i % 3 ? col : '#ffffff'); g.restore(); }
+    for (let j = 0; j < h; j++) uiBox(dx - 30 + Math.round((h - j) * 0.5), y + j, AW + 60, 1, j < 2 || j >= h - 2 ? col : '#06040a');
+    g.save(); g.beginPath(); g.rect(0, y + 4, AW, S2.h); g.clip();
+    uiPic(pic, dx + Math.round(h * 0.25), y + 4);
+    g.restore();
+    if (q < 0.07) { g.save(); g.globalAlpha = 0.7 * (1 - q / 0.07); uiBox(0, y, AW, h, '#ffffff'); g.restore(); }
+    if (o.spark) {
+      const sx = dx + Math.round(h * 0.25) + Math.round(o.spark[0] * S2.w), sy = y + 4 + Math.round(o.spark[1] * S2.h), k = Math.sin(clamp((q - 0.12) / 0.45, 0, 1) * Math.PI), L = Math.round(14 * k);
+      for (let i = -L; i <= L; i++) { const c2 = Math.abs(i) < L * 0.3 ? '#ffffff' : '#d8c4ff'; uiBox(sx + i, sy, 1, 1, c2); uiBox(sx, sy + i, 1, 1, c2); }
+      if (L > 4) { uiBox(sx - 1, sy - 1, 3, 3, '#ffffff'); for (const [a2, b2] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) uiBox(sx + a2 * 3, sy + b2 * 3, 1, 1, '#b88eff'); }
+      const k2 = Math.sin(clamp((q - 0.3) / 0.35, 0, 1) * Math.PI), L2 = Math.round(6 * k2);
+      for (let i = -L2; i <= L2; i++) { uiBox(sx + 22 + i, sy - 12, 1, 1, '#ffffff'); uiBox(sx + 22, sy - 12 + i, 1, 1, '#ffffff'); }
+    }
+  },
   // the finish: the screen dims, two slanted slabs cut in from opposite sides with their cut-ins, the name, the damage
   drawCard(c, S) {
     const g = UI.g, a = S.a, U = HeroFx.ult, dmg = U && U.a === a ? U.dmg : 0;
@@ -445,6 +470,19 @@ const PS_SAY = {
   View.update = function (t) { vUpd.call(this, t); PairScene.tick(this, t); };
   View.posHook = (v, t) => PairScene.posAt(v.u, t);
   View.bladeOff = (u, t) => PairScene.bladeOff(u, t);
+  // (v0.69.1) the scene's slow motion (m.pair.slow: [t, how long, rate], seconds from the start): the clock eases down
+  // to the rate and back up over a few hundredths, on the beats that should be seen (a throw, a catch, a hit)
+  const vRate0 = View.rate0;
+  View.rate0 = function (t) {
+    const r = vRate0.call(this, t), S = PairScene.S;
+    if (!S || !S.ported || !S.P.slow) return r;
+    const q = t - S.t0;
+    for (const [at, d, k] of S.P.slow) if (q >= at && q < at + d) return r * lerp(1, k, Math.min(1, Math.min(q - at, at + d - q) / 0.04));
+    return r;
+  };
+  // (v0.69.1) no damage numbers over the scene, so what they do can be seen (the tally stays in the corner, the total
+  // comes on the finish card)
+  if (typeof Nums !== 'undefined') { const nDraw = Nums.draw; Nums.draw = function (t, o) { const S = PairScene.S; if (S && S.ported) return; return nDraw.call(this, t, o); }; }
   if (typeof HeroFx !== 'undefined') {
     const hCam = HeroFx.camera, hCut = HeroFx.cut, hUI = HeroFx.drawUI, hExit = HeroFx.exitAt, hDark = HeroFx.dark;
     // the stage is darkened behind an ultimate; in a pair's area it is the scene, so only a little (and the cutscene's

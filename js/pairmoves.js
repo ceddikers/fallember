@@ -41,7 +41,7 @@ const FS = {
 };
 const FS_JUMP = FS.strike, FS_FULL = FS.strike;
 const FS_CLOUD = 150;          // how far above the enemies' feet her storm hangs (art pixels)
-const fsPass = (k, extra) => Object.assign({ at: FS.passes[k], input: 'press', hop: Math.min(k, 2), wt: 6, str: 1.0, mag: 0.45, wind: -0.14, sfx: 'brBlink', ult: 'cut', fsCut: k,
+const fsPass = (k, extra) => Object.assign({ at: FS.passes[k], input: 'press', hop: Math.min(k, 2), wt: 6, str: 1.0, mag: 0.45, wind: -0.14, sfx: 'brBlink', fsCut: k,
   keys: [[-0.3, 'brCoil', 0.1], [-0.08, 'brDart', 0.07, 'in'], [0, 'brPassA', 0.04, 'lin'], [0.14, 'brSkidA', 0.12, 'out'], [0.42, 'brCoil', 0.2]] }, extra || {});
 
 MOVES.firestorm = {
@@ -117,6 +117,10 @@ MOVES.firestorm = {
       [FS.jump, 'speed', 0.4, { at: 'actor', col: '#fff0d0', a: 0.4 }],
       [FS.slam, 'impact', 0.12, { at: 'foes' }], [FS.slam + 0.12, 'speed', 0.6, { at: 'foes', col: '#fff0d0' }],
     ],
+    // (v0.69.1) slow motion on the beats to be seen: the bolt into his sword, the top of his jump, the strike
+    slow: [[FS.strike - 0.06, 0.32, 0.25], [FS.hang - 0.15, 0.6, 0.45], [FS.slam - 0.08, 0.3, 0.2]],
+    // (v0.69.1) cut-ins: him as the bolt fills his sword; her as she brings the storm down
+    cutins: [[FS.strike + 0.12, 'hero', 0.75, { y: 40, side: 1 }], [FS.final - 0.05, 'mage', 0.7, { y: 236, side: -1 }]],
     // their paths: he stands charging until the dashes; through each enemy, back through all; up into the storm, down
     // on them all, and a hop back to his place. She steps up for the finish
     path(A) {
@@ -261,6 +265,27 @@ function pfEdge(V, v) {
   const [a, b] = v.art.edge(v.p), s = v.flip ? -1 : 1, y = v.y + (v.lift || 0);
   return { x0: v.x + a.x * s, y0: y + a.y, x1: v.x + b.x * s, y1: y + b.y };
 }
+// (v0.69.1) the way his blade went over a cut, from his own poses and his path through the scene (the user: "the slices
+// should be different with what hero is doing"): n+1 points from time t0 to t1, each the guard and the tip pushed out
+// past the real blade (reach: how far, as a share of the blade) so the slash reads bigger than the sword
+function pfSwingPath(V, a, t0, tm, t1, n, reach) {
+  // (half the points over the swing into the cut, t0..tm, half over the follow-through, tm..t1; all of it where he
+  // stands as the blow lands, so a run or a dash into it doesn't smear it out)
+  const A = V.artOf(a.actor), K = actionKeys(a), out = [];
+  if (!A.edge) return out;
+  const o = (typeof PairScene !== 'undefined' && PairScene.posAt(a.actor, tm)) || { x: a.actor.x, y: a.actor.y, up: 0, flip: false };
+  const sx = o.flip ? -1 : 1, h = n >> 1;
+  for (let i = 0; i <= n; i++) {
+    // (the swing into the cut is a frame or two of poses: blended between them, as his own smear is; the follow-through
+    // by time)
+    const pz = t => poseAt(K, A.poses, A.rest, V.dispTime ? V.dispTime(a, t) : t);
+    const p = i <= h ? poseMix(pz(t0), pz(tm), 0.3 + 0.7 * i / h) : pz(lerp(tm, t1, (i - h) / (n - h))), [g, e] = A.edge(p);
+    const by = o.y - (o.up || 0) - (p.air ? p.air * 0.8 : 0);
+    const gx = o.x + g.x * sx, gy = by + g.y, tx = o.x + e.x * sx, ty = by + e.y;
+    out.push({ ix: lerp(gx, tx, 0.7), iy: lerp(gy, ty, 0.7), ox: gx + (tx - gx) * reach, oy: gy + (ty - gy) * reach });
+  }
+  return out;
+}
 const PF_VIOLET = typeof blazePal === 'function' ? blazePal([[0.9, '#ffffff', 1], [0.72, '#e4dcff', 1], [0.52, '#a87cff', 1], [0.34, '#6a3ae0', 0.95], [0.2, '#3a1a8a', 0.78], [0.11, '#180a40', 0.5]]) : null;
 const PF_SMOKE = typeof blazePal === 'function' ? blazePal([[0.9, '#4a3a48', 0.7], [0.66, '#352a38', 0.6], [0.44, '#241c28', 0.5], [0.26, '#140f18', 0.36]]) : null;
 const PairFx = {
@@ -374,12 +399,14 @@ const PairFx = {
       Fx.kind('fsDash', { x0: from.x, y0: from.y - 18, x1: to.x, y1: to.y - 18, t0: T, life: 0.5, big: k === 3, seed: 400 + k });
       Fx.kind('flare', { x: from.x, y: from.y - 20, r: 14, ang: 0, life: 0.18, t0: T });
       const hitOn = k === 3 ? es : [A ? S.foes[k % S.foes.length] : a.target];
-      for (const u of hitOn) {
-        if (!u) continue;
-        const AU = V.artOf(u), cy = u.y - (AU.hitY || 25);
-        Fx.kind('fsCutLine', { x: u.x, y: cy, len: k === 3 ? 60 : 48, ang: k === 3 ? -4 : [-18, 14, -26][k], t0: T + 0.07, life: k === 3 ? 1.1 : 0.85, seed: 500 + k * 7 + u.id });
-      }
-      void q0;
+      void hitOn; void q0;
+      // (v0.69.1) the slash: the shape his blade really cut along the dash, hanging in the air until the strike
+      // (his blade is held out through a dash, so each gets a crescent of its own through what he cuts: flat, down on the
+      // slant, rising, and one huge flat one through all of them)
+      const tgt = k === 3 ? null : (A ? S.foes[k % S.foes.length] : a.target), cx = tgt ? tgt.x : (A ? A.mid()[0] : a.target.x), cy = (tgt ? tgt.y - (V.artOf(tgt).hitY || 25) : (A ? A.mid()[1] : a.target.y) - 26);
+      const SH = [[38, 200, 340, 0.35], [34, 230, 20, 0.8], [36, 120, -60, 0.9], [120, 190, 350, 0.22]][k], dirX = to.x >= from.x ? 1 : -1;
+      const pts = []; for (let i = 0; i <= 20; i++) { const an = lerp(SH[1], SH[2], i / 20) * D2R, c0 = Math.cos(an) * dirX, s0 = Math.sin(an) * SH[3]; pts.push({ ox: cx + c0 * SH[0], oy: cy + s0 * SH[0], ix: cx + c0 * SH[0] * 0.8, iy: cy + s0 * SH[0] * 0.8 }); }
+      Fx.kind('pfSwing', { pts, sw: k === 3 ? 0.16 : 0.1, wide: k === 3 ? 1.4 : 1, until: END, t0: T + 0.02, life: END - T + 0.1, seed: 520 + k });
     });
     // ---- the sky strike: fire off the floor as he goes up, the storm turning over him, her key, then down: her
     // giant lightning and his explosion of fire and lightning land together on all of them
@@ -488,6 +515,49 @@ if (typeof HeroFx !== 'undefined') {
 }
 
 if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
+  // (v0.69.1) his slash, the shape his blade really swept (pfSwingPath): a crescent of fire drawn along the way in the
+  // swing's own time (sw), white-hot at the cutting edge and the leading end, ember to crimson toward the inside, the
+  // old end peeling away; fire streams up off it. Then (hang) a thin ember line keeps its shape in the air, flickering,
+  // until e.until, when it flashes white and is gone
+  pfSwing(q, e, u, dt, t) {
+    const P = e.pts, n = P.length - 1; if (n < 1) return;
+    const grow = clamp(dt / e.sw, 0, 1), tail = clamp((dt - e.sw * 0.6) / 0.22, 0, 1), head = grow * n;
+    const hot = e.cold ? [ '#d8d4dc', '#a8a4b0', '#6a6676', '#3a3644'] : ['#ffffff', EMB[5], EMB[4], EMB[3], '#a8241a'];
+    if (tail < 1) {
+      for (let i = 0; i < head; i++) {
+        const s = i / n; if (s < tail) continue;
+        const A = P[i], B = P[Math.min(n, i + 1)], fade = (s - tail) / Math.max(0.01, grow - tail), steps = Math.max(2, Math.ceil(Math.hypot(B.ox - A.ox, B.oy - A.oy) * 1.5));
+        for (let k = 0; k < steps; k++) {
+          const m = k / steps, ox = lerp(A.ox, B.ox, m), oy = lerp(A.oy, B.oy, m), ix = lerp(A.ix, B.ix, m), iy = lerp(A.iy, B.iy, m);
+          const L0 = Math.hypot(ox - ix, oy - iy) || 1, w = Math.max(1, Math.round(Math.min(L0, 13 * (e.wide || 1)) * (0.2 + 0.8 * fade)));
+          for (let j = 0; j <= w; j++) {
+            const c = j / L0, x = Math.round(lerp(ox, ix, c)), y = Math.round(lerp(oy, iy, c)), r = j / w;
+            q.fillStyle = hot[Math.min(hot.length - 1, j === 0 && fade > 0.4 ? 0 : 1 + Math.floor(r * (hot.length - 2) + (1 - fade) * 1.2))];
+            q.fillRect(x, y, 1, 1);
+          }
+        }
+      }
+      if (!e.cold && grow < 1) { const H = P[Math.min(n, Math.floor(head))]; q.fillStyle = '#ffffff'; q.fillRect(Math.round(H.ox) - 1, Math.round(H.oy) - 1, 3, 3); }
+    }
+    // fire off it, one body (skBlaze), while it is fresh
+    if (!e.cold && dt > 0.03 && dt < 0.55) {
+      const xs = P.map(p => p.ox), ys = P.map(p => p.oy), x0 = Math.floor(Math.min(...xs)) - 8, y0 = Math.floor(Math.min(...ys)) - 34, W = Math.ceil(Math.max(...xs)) - x0 + 8, H = Math.ceil(Math.max(...ys)) - y0 + 6, k = 1 - clamp((dt - 0.03) / 0.52, 0, 1);
+      skBlaze(q, x0, y0, W, H, (x, y) => {
+        let d = 1e9; for (let i = 0; i <= n; i += 2) d = Math.min(d, Math.hypot(x - P[i].ox, y - P[i].oy));
+        return d < 3 ? k * 1.1 * (1 - d / 3) : 0;
+      }, { len: 10 + 16 * k, seed: e.seed, t, wind: 0.05, wisp: 0.9 });
+    }
+    // the cut hanging in the air until the strike that sets everything off
+    if (e.until && !e.cold && dt > e.sw + 0.2) {
+      const end = t >= e.until - 0.02, f = Math.floor(dt * 15);
+      for (let i = 0; i <= n; i++) {
+        if (!end && (f + i) % 5 === 0) continue;
+        q.fillStyle = end ? '#ffffff' : (f + i) % 3 ? EMB[3] : EMB[4];
+        q.fillRect(Math.round(P[i].ox), Math.round(P[i].oy), end ? 2 : 1, 1);
+        if (i < n) q.fillRect(Math.round((P[i].ox + P[i + 1].ox) / 2), Math.round((P[i].oy + P[i + 1].oy) / 2), 1, 1);
+      }
+    }
+  },
   // the storm she builds: dark clouds rolling in over the enemies, lit from inside by flickers that come quicker toward
   // his plunge; it clears after
   fsSky(q, e, u, dt, t) {

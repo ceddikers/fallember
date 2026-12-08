@@ -52,7 +52,7 @@ const cfTag = k => [
   { at: CF.tag[k], input: 'asdf'[k], beat: true, wt: 0, wind: -0.08, sfx: 'brBlink', ult: 'charge', pairRune: k, keys: [] },
   { at: CF.tag[k] + 0.04, input: 'auto', partner: true, from: k * 3, hop: k, wt: 3, str: 0.5, cfMark: k, keys: [] },
   // the hero's press: in from the front, a cut
-  { at: CF.tag[k] + CF.tagGap, input: 'press', hop: k, wt: 5, str: 0.7, mag: 0.2, wind: -0.14, sfx: 'windA', ult: 'cut', cfCut: k, keys: CF_CUT[k] },
+  { at: CF.tag[k] + CF.tagGap, input: 'press', hop: k, wt: 5, str: 0.7, mag: 0.2, wind: -0.14, sfx: 'windA', cfCut: k, keys: CF_CUT[k] },
 ];
 
 MOVES.crossfire = {
@@ -65,11 +65,11 @@ MOVES.crossfire = {
   blows: [
     ...cfTag(0), ...cfTag(1), ...cfTag(2), ...cfTag(3),
     // the fire tornado, in among them: two cuts and a whirl that takes all of them
-    { at: CF.tor[0], input: 'press', hop: 0, wt: 4, str: 0.5, mag: 0.2, wind: -0.14, sfx: 'windB', ult: 'cut', cfTor: 0,
+    { at: CF.tor[0], input: 'press', hop: 0, wt: 4, str: 0.5, mag: 0.2, wind: -0.14, sfx: 'windB', cfTor: 0,
       keys: [[CF.torIn - CF.tor[0] - 0.35, 'dash', 0.1], [-0.2, 'cwLow', 0.12], [0, 'cwCut', 0.05, 'in'], [0.2, 'cwCutF', 0.1, 'out'], [0.36, 'cwLow', 0.12]] },
-    { at: CF.tor[1], input: 'press', hop: 1, wt: 4, str: 0.5, mag: 0.2, wind: -0.14, sfx: 'windB', ult: 'cut', cfTor: 1,
+    { at: CF.tor[1], input: 'press', hop: 1, wt: 4, str: 0.5, mag: 0.2, wind: -0.14, sfx: 'windB', cfTor: 1,
       keys: [[-0.16, 'cwLow', 0.1], [0, 'cwCut', 0.05, 'in'], [0.2, 'cwCutF', 0.1, 'out'], [0.36, 'cwLow', 0.12]] },
-    { at: CF.tor[2], input: 'press', hop: 0, all: true, wt: 8, str: 0.8, mag: 0.3, wind: -0.2, sfx: 'windC', ult: 'cut', cfTor: 2,
+    { at: CF.tor[2], input: 'press', hop: 0, all: true, wt: 8, str: 0.8, mag: 0.3, wind: -0.2, sfx: 'windC', cfTor: 2,
       keys: [[-0.16, 'cwLow', 0.1], [0, 'cwCut', 0.05, 'in'], [0.22, 'cwCutF', 0.12, 'out'], [CF.leap - CF.tor[2], 'hop', 0.08], [CF.leap - CF.tor[2] + 0.3, 'settle', 0.08]] },
     // the throw: the burning sword, end over end, to him (no key: it goes with the whirl)
     { at: CF.toss, input: 'auto', from: 14, beat: true, wt: 0, cfToss: true,
@@ -92,6 +92,10 @@ MOVES.crossfire = {
     place: { actor: [250, 292], partner: [190, 280] },
     lines: [[2.5, 'duelist', 'Mind if I borrow it?', 1.0], [3.4, 'hero', 'Bring it back.', 0.6]],
     title: [CF.pose + 0.05, [['CROSS', 'duelist'], ['FIRE', 'hero']], 1.0],
+    // (v0.69.1) slow motion on the beats to be seen: the throw, the catch, the sword going back up, the strike
+    slow: [[CF.toss - 0.05, 0.42, 0.35], [CF.catch - 0.02, 0.1, 0.12], [CF.back - 0.04, 0.42, 0.35], [CF.slam - 0.06, 0.26, 0.18]],
+    // (v0.69.1) cut-ins: the duelist's wink as he catches the sword; the hero as he leaps back in
+    cutins: [[CF.wink - 0.12, 'duelist', 0.8, { y: 46, side: -1, spark: [0.6, 0.42] }], [CF.jump + 0.02, 'hero', 0.6, { y: 230, side: 1 }]],
     // his sword is out of his hands from the throw until he catches it again in the air
     bladeOff: [[CF.toss, CF.grab]],
     shots: [
@@ -225,6 +229,14 @@ const CrossFx = {
       Fx.kind('cfStreak', { x0: f.x, y0: f.y - 20, x1: to.x, y1: to.y - 20, t0: T, life: 0.35, seed: 600 + k });
       Fx.ring({ x: to.x, y: to.y, t0: T, r0: 3, r1: 22, ry: 0.4, life: 0.25, tones: CF_SPARK });
     }
+    // ---- (v0.69.1) his slashes: the shape his blade really sweeps on each cut, hanging until the strike from the air
+    a.blows.forEach(b => {
+      const d = b.def; if (d.cfCut == null && d.cfTor == null) return;
+      const tor = d.cfTor != null, T = b.L - (tor ? 0.07 : 0.05);
+      if (!live(b) || !due('cf-sw' + b.i, T)) return;
+      const pts = pfSwingPath(V, a, b.L - (tor ? 0.07 : 0.05), b.L, b.L + (tor ? 0.22 : 0.14), 20, tor ? 1.6 : d.cfCut === 2 ? 1.5 : 1.35), until = a.t0 + CF.proc;
+      (a.cfSw = a.cfSw || {})[b.i] = Fx.kind('pfSwing', { pts, sw: tor ? 0.18 : 0.12, wide: d.cfCut === 2 || tor ? 1.3 : 1, until, t0: T, life: until - T + 0.1, seed: 900 + b.i });
+    });
     // ---- the vault back: a ring off the floor as he goes; the mask comes off and every Mark lights up
     if (due('cf-vault', T0 + CF.vault)) {
       const T = T0 + CF.vault, f = this.at(p, T);
@@ -381,13 +393,31 @@ const CrossFx = {
       return;
     }
     if (d.cfCut != null || d.cfTor != null) {
-      // his cuts: fire off the blade where it went through, hotter as the heat builds
-      if (!hit) return;
-      const k = d.cfCut != null ? d.cfCut : 4 + d.cfTor;
-      Fx.kind('flameArc', { x: c.x - 4, y: c.y + 2, r: 20 + k * 2, a0: 120 - k * 20, a1: -50 + k * 10, dir: 1, w: 7 + k, h: 18 + k * 3, life: 0.5, sweep: 0.06, t0: T, seed: 50 + k });
-      Fx.sparks({ x: c.x, y: c.y, dx: 1, dy: -0.4, n: 10 + 2 * k, speed: 170, t0: T, tones: CF_FIRE });
-      V.lights.push({ x: c.x, y: c.y, r: 40, col: [255, 170, 100], a: 0.3, t0: T, life: 0.15 });
-      if (a.cfTor) for (const p of [a.cfTor, a.cfTorF]) if (p) p.lvl = (p.lvl || 0) + 1;
+      // his cuts: each its own finish, to go with the swing (the slash itself is traced from his blade: pfSwing)
+      if (!hit) { const sw = a.cfSw && a.cfSw[b.i]; if (sw) sw.cold = true; Fx.sparks({ x: c.x, y: c.y, dx: 1, dy: -0.3, n: 3, speed: 60, t0: T, tones: ASH.slice(2) }); return; }
+      const k = d.cfCut;
+      Fx.sparks({ x: c.x, y: c.y, dx: 1, dy: -0.4, n: 12, speed: 180, t0: T, tones: CF_FIRE });
+      V.lights.push({ x: c.x, y: c.y, r: 46, col: [255, 170, 100], a: 0.35, t0: T, life: 0.15 });
+      if (k === 0) {          // down on the slant: an X of light, sparks thrown down, the ice cracks under it
+        Fx.kind('flare', { x: c.x, y: c.y, r: 22, ang: 45, life: 0.2, t0: T });
+        Fx.sparks({ x: c.x, y: c.y, dx: 0.4, dy: 1, n: 14, speed: 160, t0: T, tones: CF_FIRE });
+        Fx.kind('crack', { x: u.x, y: u.y + 1, r: 20, n: 5, life: 1.2, t0: T, cols: ['#0c0c22', '#22224e', '#4a4a88', '#c4c6ec', '#ffd890', '#ffffff'] });
+      } else if (k === 1) {   // up from under: a column of embers thrown up after it
+        Fx.sparks({ x: c.x, y: c.y + 8, dx: 0, dy: -1, n: 26, speed: 230, t0: T, tones: CF_FIRE });
+        Fx.kind('flare', { x: c.x, y: c.y - 6, r: 18, ang: 80, life: 0.2, t0: T });
+      } else if (k === 2) {   // the heavy one, flat across: a shockwave along the ice, a frame of speed lines
+        Fx.ring({ x: u.x, y: u.y, t0: T, r0: 6, r1: 70, ry: 0.25, life: 0.4, tones: CF_FIRE });
+        Fx.kind('flare', { x: c.x, y: c.y, r: 28, ang: 0, life: 0.22, t0: T });
+        V.shake = { t0: T, amp: 3 };
+      } else if (k === 3) {   // the spin: a ring of fire round him as he comes out of it
+        const h = this.at(a.actor, T);
+        Fx.kind('flameArc', { x: h.x, y: h.y - 20, r: 30, a0: 180, a1: -180, dir: 1, w: 8, h: 26, life: 0.6, sweep: 0.12, t0: T - 0.04, seed: 61 });
+        Fx.ring({ x: h.x, y: h.y, t0: T, r0: 8, r1: 54, ry: 0.3, life: 0.4, tones: CF_FIRE });
+      } else {                // the tornado's cuts feed it
+        Fx.kind('flare', { x: c.x, y: c.y, r: 16, ang: 30 * d.cfTor, life: 0.18, t0: T });
+        if (a.cfTor) for (const p of [a.cfTor, a.cfTorF]) if (p) p.lvl = (p.lvl || 0) + 1;
+      }
+      if (k === 2 || d.cfTor === 2) HeroFx.flashes.push({ t0: T, life: 0.04, col: '#fff0d0', a: 0.14 });
       return;
     }
     if (d.cfFl != null) {

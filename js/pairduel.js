@@ -93,7 +93,7 @@ MOVES.crossfire = {
     lines: [[2.5, 'duelist', 'Mind if I borrow it?', 1.0], [3.4, 'hero', 'Bring it back.', 0.6]],
     title: [CF.pose + 0.05, [['CROSS', 'duelist'], ['FIRE', 'hero']], 1.0],
     // (v0.69.1) slow motion on the beats to be seen: the throw, the catch, the sword going back up, the strike
-    slow: [[CF.toss - 0.05, 0.42, 0.35], [CF.catch - 0.02, 0.1, 0.12], [CF.back - 0.04, 0.42, 0.35], [CF.slam - 0.06, 0.26, 0.18]],
+    slow: [[CF.toss - 0.05, 0.42, 0.35], [CF.catch - 0.02, 0.1, 0.12], [CF.back - 0.04, 0.42, 0.35], [CF.slam - 0.03, 0.45, 0.14]],
     // (v0.69.1) cut-ins: the duelist's wink as he catches the sword; the hero as he leaps back in
     cutins: [[CF.wink - 0.12, 'duelist', 0.8, { y: 46, side: -1, spark: [0.6, 0.42] }], [CF.jump + 0.02, 'hero', 0.6, { y: 230, side: 1 }]],
     // his sword is out of his hands from the throw until he catches it again in the air
@@ -130,7 +130,7 @@ MOVES.crossfire = {
       [CF.fl[8], 'speed', 0.5, { at: 'foes', col: '#ffd890', a: 0.4 }],
       [CF.coup, 'impact', 0.08, { at: 'foes' }],
       [CF.jump, 'speed', 0.4, { at: 'actor', col: '#fff0d0', a: 0.4 }],
-      [CF.slam, 'impact', 0.12, { at: 'foes' }], [CF.slam + 0.12, 'speed', 0.6, { at: 'foes', col: '#fff0d0' }],
+      [CF.slam, 'impact', 0.04, { at: 'foes' }], [CF.slam + 0.04, 'speed', 0.6, { at: 'foes', col: '#fff0d0' }],
     ],
     path(A) {
       const H = A.home.actor, M = A.home.partner, D = [M[0] + 30, M[1] + 1], hv = [];

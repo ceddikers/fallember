@@ -238,3 +238,21 @@ Built in v0.68.0. Every later pair gets its own area, lines, pose, moments and f
 - Sunfall: `sfRet` auto (all, from the split) after the fall: over the far-right foe (`SU.far`), dash back to her
   (`SU.dash`, suLine fire cut), foes burn left to right at `SU.ret`. Firebird `birdAt` is a hover off the bow until
   `SU.go`, then a straight line into them; suLine trail. Finish 21.2.
+
+### v0.70.6: camera tricks
+
+- js/lens.js: the final shader takes a scene's tricks for one frame (`Lens.fx`, cleared once drawn): `rot` (the
+  picture turned about the middle), `split` (a second camera `{x, y, z}` past a line `{nx, ny, off}`, UI pixels),
+  `under` (`{k, hy}`: turned over about the floor line, which sits at `hy` of the screen, wobbling, blue, frosted
+  ice above the line, caustics), `strobe` (dark except what glows) and `flash`. Past the scene's edge goes dark.
+- js/pairscene.js: `m.pair.lens(q, S, V, c, t)` returns them each frame; reduced motion drops `rot`.
+- Firestorm: the camera turns round him (to 43°, k^2.4) from `strike - 0.2` while `fsFunnel` pours the storm into
+  the blade; the flash cuts it level. The dashes are in strobe dark from `passes[0] - 0.3`, lit by a flash at each
+  pass and a flicker after; a long flash at `passes[3] + 0.32` (thunder) shows every cut. The sky strike hangs at
+  `FS_HIGH` 185, over a cloud deck (`fsDeck`, over the fighters, top `fsDeckTop`) with a still night sky and a big
+  wound above it (`fsAbove`, floor layer, painted once per place); both go as he dives through (`pf-dive`).
+- Crossfire: slanted split screens (`cfSplit`, `cfLine`): the throw (duelist left at 3.0, hero right at 4.6) and the
+  throw back up (hero above, duelist below). Under the ice for the flurry (`fl0 - 0.14` to `run - 0.05`) and for the
+  slam (`slam - 0.1` to `slam + 0.21`): `CrossFx.shatter` cracks along the 12 flurry angles, then the pieces burst
+  at the camera over the explosion above. The duelist's last pass ends on the stage (`AW - 44`) for the split.
+  The hero's cut-in moved to the run so it doesn't cover the split.

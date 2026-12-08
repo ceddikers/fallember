@@ -12,7 +12,7 @@ const Cam = { ox: 0, oy: 0, zoom: 1 };
 const Lens = {
   W: VW + LPAD * 2, H: VH + LPAD * 2, c: null, g: null, low: null, lg: null,
   cx: 0, cy: 0, qx: 0, qy: 0, f: 1,
-  focus: 520, gl: undefined,
+  focus: 520, gl: undefined, fx: null, plain: {},
 
   // Clears the scene and returns its context, counting in art pixels.
   begin() {
@@ -56,6 +56,9 @@ const Lens = {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     const w = Math.round(VW * view.s), h = Math.round(VH * view.s), L = this.gl;
+    // (v0.70.6) a scene's camera tricks for this frame only (set by js/pairscene.js); the lens forgets them once drawn
+    if (this.fx && !o.fx && o !== Lens.plain) o = Object.assign({}, o, { fx: this.fx });
+    this.fx = null;
     if (L && !L.gl.isContextLost()) {
       const k = Math.min(1, 2560 / w), tw = Math.round(w * k), th = Math.round(h * k);
       drawLensGL(L, this, tw, th, o);
@@ -90,20 +93,48 @@ const LENS_FS = {
     gl_FragColor = vec4(c,1.); }`,
   final: LENS_HEAD + `uniform sampler2D tSoft, tB1, tB2;
     uniform vec2 res, size, ctr, q0; uniform float f, focus, tilt, scale, dim, sat;
+    uniform float rot, strobe, flash, under, uA, uHy, utime, split, fb, sOff; uniform vec2 q0b, sN;
     void main(){
       vec2 q = vec2(uv.x, 1.-uv.y)*res;                       // the logical view, y down
-      vec2 s = ctr + (q - q0)/f;                              // scene pixels, y down
+      vec2 qv = q;
+      // (v0.70.6) under the ice: the picture turned over about the floor, which sits at uHy of the screen; the water wobbles it
+      if (under > 0.) { qv.y = uA - q.y; qv.x += (sin(q.y*0.045 + utime*2.6)*3. + sin(q.y*0.11 - utime*3.7)*1.5)*under; }
+      // (v0.70.6) the camera turned about the middle of the screen
+      if (rot != 0.) { vec2 dd = qv - res*0.5; float cr = cos(rot), sr = sin(rot); qv = res*0.5 + vec2(cr*dd.x - sr*dd.y, sr*dd.x + cr*dd.y); }
+      // (v0.70.6) a split screen: past the line (sN, sOff) a second camera
+      float ff = f; vec2 qq = q0;
+      if (split > 0.) { float sb = step(sOff, dot(q, sN)); ff = mix(f, fb, sb); qq = mix(q0, q0b, sb); }
+      vec2 s = ctr + (qv - qq)/ff;                            // scene pixels, y down
       vec2 t = vec2(s.x, size.y - s.y);
       // crisp edges at any scale: blend only across the last screen pixel of each scene pixel
       vec2 b = floor(t-0.5)+0.5, fr = t - b;
-      vec2 w = clamp((fr-0.5)*scale*f+0.5, 0., 1.);
+      vec2 w = clamp((fr-0.5)*scale*ff+0.5, 0., 1.);
       vec2 st = (b+w)/size, su = t/size;
       vec3 c = texture2D(t0,st).rgb;
       vec3 soft = texture2D(tSoft,su).rgb;
+      { vec2 oo = max(-s, s - size); float ob = max(oo.x, oo.y); if (ob > 0.) { c *= 1. - clamp(ob/50., 0., 0.85); soft *= 1. - clamp(ob/50., 0., 0.85); } }          // (v0.70.6) past the scene's edge (a turned camera): dark
       float d = (q.y - focus)/res.y;
       float k = d < 0. ? smoothstep(0.2,0.5,-d) : smoothstep(0.24,0.52,d);
-      c = mix(c, soft, k*tilt);
-      c += texture2D(tB1,su).rgb*0.5 + texture2D(tB2,su).rgb*0.55;
+      c = mix(c, soft, k*tilt*(1.-under));
+      vec3 bl = texture2D(tB1,su).rgb*0.5 + texture2D(tB2,su).rgb*0.55;
+      c += bl;
+      // (v0.70.6) the dark between lightning flashes: only what burns or shines is left
+      if (strobe > 0.) c = mix(c, c*0.04 + bl*1.5, strobe);
+      if (flash > 0.) c += flash*(vec3(0.82,0.8,1.)*0.3 + c*0.7);
+      if (under > 0.) {
+        float ly = uHy*res.y, ice = 1. - smoothstep(ly - 5., ly + 3., q.y);
+        vec3 fro = mix(c, soft, 0.3);
+        float l = dot(fro, vec3(.3,.59,.11));
+        vec3 water = mix(vec3(0.05,0.16,0.3), vec3(0.0,0.02,0.07), clamp((q.y - ly)/(res.y*0.75), 0., 1.));
+        vec3 uc = water*(1.15 - l*0.9) + fro*vec3(0.42,0.7,1.05)*1.25 + bl*vec3(0.75,0.95,1.25);
+        float cs = pow(max(0., sin(q.x*0.031 + sin(q.y*0.05 + utime)*2. + utime*1.3)*sin(q.y*0.043 - utime*0.9 + sin(q.x*0.021)*2.)), 5.);
+        uc += vec3(0.25,0.55,0.75)*cs*0.35*(1.-ice)*(1.-clamp((q.y - ly)/(res.y*0.6), 0., 1.));
+        float fn = fract(sin(dot(floor(q/6.), vec2(12.9898,78.233)))*43758.5453);
+        vec3 icec = mix(vec3(0.32,0.5,0.66), vec3(0.62,0.8,0.94), fn*0.35 + l*0.8);
+        uc = mix(uc, icec*0.75 + bl*0.7, ice*0.9);
+        uc += vec3(0.55,0.85,1.)*exp(-abs(q.y - ly)*0.25)*0.5;
+        c = mix(c, uc, under);
+      }
       // grade: cool shadows, warm light, a soft shoulder and a little more contrast
       float l = dot(c, vec3(.3,.59,.11));
       c = max(mix(vec3(l), c, sat), 0.);
@@ -206,6 +237,17 @@ function drawLensGL(L, S, tw, th, o) {
     gl.uniform1f(u.tilt, Settings.blur === false ? 0 : o.tilt === undefined ? 0.85 : o.tilt);
     gl.uniform1f(u.dim, o.dim === undefined ? 1 : o.dim);
     gl.uniform1f(u.sat, o.sat === undefined ? 1.12 : o.sat);
+    // (v0.70.6) a scene's camera tricks (Lens.fx): the camera turned, a split screen, under the ice, strobe dark
+    const X = o.fx || {}, sp = X.split, un = X.under;
+    gl.uniform1f(u.rot, X.rot || 0); gl.uniform1f(u.strobe, X.strobe || 0); gl.uniform1f(u.flash, X.flash || 0); gl.uniform1f(u.utime, X.t || 0);
+    gl.uniform1f(u.split, sp ? 1 : 0);
+    if (sp) {
+      const zb = sp.z, n = Math.hypot(sp.nx, sp.ny) || 1;
+      gl.uniform1f(u.fb, zb); gl.uniform2f(u.q0b, VW / 2 - (sp.x - AW / 2) * APX * zb, VH / 2 - (sp.y - AH / 2) * APX * zb);
+      gl.uniform2f(u.sN, sp.nx / n, sp.ny / n); gl.uniform1f(u.sOff, sp.off * APX / n);
+    }
+    gl.uniform1f(u.under, un ? un.k : 0);
+    if (un) { const qf = S.qy + (LPAD + FIGHT_Y * APX - S.cy) * S.f; gl.uniform1f(u.uHy, un.hy); gl.uniform1f(u.uA, qf + un.hy * VH); }
   });
   for (let n = 1; n < 4; n++) bind(n, null);
   gl.activeTexture(gl.TEXTURE0);

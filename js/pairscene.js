@@ -194,6 +194,12 @@ const PairScene = {
     if (r >= 0 && r < 0.7) c = { x: c.x, y: c.y, z: c.z * (1 + 0.3 * (1 - easeOut(r / 0.7))) };
     // the camera kicks on the biggest hits (m.pair.frames 'impact')
     for (const f of P.frames || []) if (f[1] === 'impact') { const d = q - f[0]; if (d >= 0 && d < 0.3) c = { x: c.x, y: c.y, z: c.z * (1 + 0.12 * (1 - d / 0.3)) }; }
+    // (v0.70.6) m.pair.lens(q, S, V, c, t): the scene's camera tricks for this frame (turned, split, under the ice,
+    // strobe dark: see js/lens.js); with reduced motion the camera does not turn
+    if (P.lens && typeof Lens !== 'undefined') {
+      const L = P.lens(q, S, V, c, t);
+      if (L) { if (Settings.motion === 'reduced') delete L.rot; Lens.fx = Object.assign({ t }, L); }
+    }
     return c;
   },
   shotAt(V, sh, i, q, t) {

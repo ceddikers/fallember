@@ -41,6 +41,9 @@ const FS = {
 };
 const FS_JUMP = FS.strike, FS_FULL = FS.strike;
 const FS_CLOUD = 150;          // how far above the enemies' feet her storm hangs (art pixels)
+const FS_HIGH = 185;           // (v0.70.6) how high he hangs for the sky strike: up through her clouds and above them
+// (v0.70.6) the top of the cloud deck he goes up through: billows, art y at x
+const fsDeckTop = x => 136 - 10 * Math.abs(Math.sin(x * 0.034 + 0.3)) - 5 * Math.abs(Math.sin(x * 0.081 + 1.7));
 const fsPass = (k, extra) => Object.assign({ at: FS.passes[k], input: 'press', hop: Math.min(k, 2), wt: 6, str: 1.0, mag: 0.45, wind: -0.14, sfx: 'brBlink', fsCut: k,
   keys: [[-0.3, 'brCoil', 0.1], [-0.08, 'brDart', 0.07, 'in'], [0, 'brPassA', 0.04, 'lin'], [0.14, 'brSkidA', 0.12, 'out'], [0.42, 'brCoil', 0.2]] }, extra || {});
 
@@ -98,14 +101,14 @@ MOVES.firestorm = {
       [FS.fling - 0.15, 'partnerWide', 1.4, 0.25],
       [FS.hits[0] - 0.08, 'e0', 2.0, 0.12], [FS.hits[1] - 0.07, 'e1', 2.0, 0.15], [FS.hits[2] - 0.07, 'e2', 2.0, 0.15],          // the camera after the bolt
       [FS.rise, 'sky', 1.15, 0.35, 0.03],                  // up into the storm
-      [FS.strike - 0.2, 'actorUp', 2.5, 0, 0.06],          // cut to him looking up as it comes down
-      [FS.strike + 0.35, 'actor', 1.8, 0.4, 0.02],
-      [FS.flash - 0.1, 'actor', 2.6, 0.1, 0.05],
+      [FS.strike - 0.2, 'actorUp', 3.0, 0, 0.06, { dy: -14 }],          // cut to him looking up as it comes down; (v0.70.6) the camera turns round him
+      [FS.strike + 0.35, 'actorUp', 2.9, 0.4, 0.03, { dy: -14 }],
+      [FS.flash, 'actor', 2.6, 0, 0.05],                   // (v0.70.6) the flash snaps it level: a cut
       [FS.passes[0] - 0.35, 'foes', 1.5, 0.2, 0.02],
       [FS.passes[3] - 0.15, 'wide', 1.3, 0.2],
-      [FS.jump - 0.2, 'actorUp', 1.7, 0.3, 0.03],
+      [FS.jump - 0.2, 'actorUp', 2.1, 0.3, 0.03, { dy: -12 }],          // (v0.70.6) up with him, through the clouds
       [FS.final - 0.1, 'partner', 2.4, 0, 0.04],           // her last key, close
-      [FS.final + 0.3, 'actorUp', 2.2, 0, 0.08],           // him over them, coiling
+      [FS.final + 0.3, 'actorUp', 2.4, 0, 0.06, { dy: -24 }],           // him over them, coiling, above the clouds
       [FS.slam - 0.1, 'foes', 1.25, 0, 0.02],
       [FS.slam + 0.8, 'wide', 1.15, 0.5],
     ],
@@ -119,6 +122,27 @@ MOVES.firestorm = {
     ],
     // (v0.69.1) slow motion on the beats to be seen: the bolt into his sword, the top of his jump, the strike
     slow: [[FS.strike - 0.02, 0.5, 0.18], [FS.hang - 0.15, 0.6, 0.45], [FS.slam - 0.03, 0.45, 0.14]],
+    // (v0.70.6) camera tricks (js/lens.js): the picture turns round him, faster and faster, as the storm pours into his
+    // sword, and his flash snaps it level; the dashes happen in the dark, and only lightning shows where he is now, until
+    // one long flash after the last shows every cut at once
+    lens(q) {
+      const L = {}, r0 = FS.strike - 0.2;
+      if (q >= r0 && q < FS.flash) { const k = (q - r0) / (FS.flash - r0); L.rot = 0.75 * Math.pow(k, 2.4) + 0.02 * Math.sin(q * 38) * k; }
+      else if (q >= FS.flash && q < FS.flash + 0.3) { const d = q - FS.flash; L.rot = -0.07 * Math.exp(-d * 16) * Math.cos(d * 48); }
+      const P = FS.passes, s0 = P[0] - 0.3, LF = P[3] + 0.32, s1 = LF + 0.6;
+      if (q >= s0 && q < s1) {
+        const env = Math.min(1, (q - s0) / 0.12);
+        let fl = 0;
+        for (const p of P) {
+          const d = q - (p - 0.05); if (d >= 0 && d < 0.17) fl = Math.max(fl, d < 0.035 ? 1 : 1 - (d - 0.035) / 0.135);
+          const d2 = q - (p + 0.21); if (d2 >= 0 && d2 < 0.05 && p !== P[3]) fl = Math.max(fl, 0.5);          // a second flicker
+        }
+        const dl = q - LF; if (dl >= 0) fl = Math.max(fl, dl < 0.06 ? 1.25 : Math.max(0, 1 - (dl - 0.06) / 0.5) * 0.95 + 0.05);
+        L.strobe = env * Math.max(0, 1 - Math.min(1, fl) - (dl >= 0 ? smooth(dl / 0.5) : 0));
+        L.flash = env * Math.min(1.25, fl) * 0.75;
+      }
+      return L;
+    },
     // (v0.69.1) cut-ins: him as the bolt fills his sword; her as she brings the storm down
     cutins: [[FS.strike + 0.12, 'hero', 0.75, { y: 40, side: 1 }], [FS.final - 0.05, 'mage', 0.7, { y: 236, side: -1 }]],
     // their paths: he stands charging until the dashes; through each enemy, back through all; up into the storm, down
@@ -139,7 +163,7 @@ MOVES.firestorm = {
       x = ex + (left ? -12 : 12);
       // up into the storm over the middle of them, hanging, then down
       const [mx, my] = A.mid();
-      out.push([FS.jump, x, H[1], 'cut', 0, false], [FS.hang, mx - 14, my, 'out', 150, false], [FS.slam - 0.14, mx - 10, my, 'lin', 160, false], [FS.slam, mx, my + 2, 'in', 0, false]);
+      out.push([FS.jump, x, H[1], 'cut', 0, false], [FS.hang, mx - 14, my, 'out', FS_HIGH, false], [FS.slam - 0.14, mx - 10, my, 'lin', FS_HIGH + 10, false], [FS.slam, mx, my + 2, 'in', 0, false]);
       // and back to his place, a hop
       out.push([FS.slam + 1.0, mx, my + 2, 'cut', 0, false], [FS.slam + 1.25, (mx + H[0]) / 2, (my + H[1]) / 2, 'out', 30, false], [FS.slam + 1.5, H[0], H[1], 'in', 0, false]);
       return {
@@ -372,6 +396,31 @@ const PairFx = {
       Fx.kind('fsCrawl', { v: hv, t0: T + 0.05, life: END - T - 0.05, seed: 23 });
       V.lights.push({ follow: hv, r: 70, col: [210, 170, 255], a: 0.3, t0: T + 0.3, life: END - T - 0.3 });
     }
+    // (v0.70.6) the storm pouring down into his sword in a turning funnel while the camera turns
+    if (due('pf-funnel', T0 + FS.strike - 0.22)) Fx.kind('fsFunnel', { v: hv, t0: T0 + FS.strike - 0.22, life: FS.flash - FS.strike + 0.26, seed: 31 });
+    // (v0.70.6) the long flash after the last dash: thunder, and everything lit at once
+    if (S && S.ported && due('pf-lflash', T0 + FS.passes[3] + 0.32)) {
+      const T = T0 + FS.passes[3] + 0.32;
+      Sfx.play('rvThunder', T - t);
+      V.lights.push({ x: A ? A.mid()[0] : ex, y: ey - 80, r: 300, col: [220, 210, 255], a: 0.5, t0: T, life: 0.5 });
+    }
+    // (v0.70.6) the sky strike goes up through her clouds: the deck he passes through, the still sky over it with the
+    // wound huge in it; both gone as he dives back down through
+    if (S && S.ported && due('pf-deck', T0 + FS.jump - 0.05)) {
+      const T = T0 + FS.jump - 0.05, mid = A ? A.mid() : [ex, ey];
+      Fx.kind('fsAbove', { floor: true, mx: Math.round(mid[0]), t0: T, life: FS.slam - FS.jump + 0.1, fade: T0 + FS.slam - 0.06 });
+      Fx.kind('fsDeck', { t0: T, life: FS.slam - FS.jump + 0.2, fade: T0 + FS.slam - 0.02 });
+    }
+    if (S && S.ported && due('pf-thru', T0 + FS.jump + 0.12)) {
+      const T = T0 + FS.jump + 0.12, at = PairScene.posAt(a.actor, T + 0.06) || a.actor;
+      Sfx.play('windA', T - t);
+      Fx.ring({ x: at.x, y: fsDeckTop(at.x) + 10, t0: T + 0.04, r0: 4, r1: 46, life: 0.5, tones: ['#c8a8d8', '#6a4a8a', '#2a1a48'] });
+    }
+    if (slam && live(slam) && due('pf-dive', slam.L - 0.13)) {
+      const T = slam.L - 0.13, mid = A ? A.mid() : [ex, ey];
+      Fx.ring({ x: mid[0], y: fsDeckTop(mid[0]) + 12, t0: T, r0: 6, r1: 90, life: 0.45, tones: ['#e8c8d8', '#7a5a9a', '#2a1a48'] });
+      Fx.sparks({ x: mid[0], y: fsDeckTop(mid[0]) + 14, dx: 0, dy: 1, n: 18, speed: 120, t0: T, tones: ['#9a7ab8', '#4a3270', '#1a0e30'] });
+    }
     // ---- he finishes charging with a flash, and swings the sword down to his side
     if (due('pf-flash', T0 + FS.flash)) {
       const T = T0 + FS.flash, b = V.bladeAt(hv);
@@ -529,7 +578,85 @@ if (typeof HeroFx !== 'undefined') {
   HeroFx.land = function (V, e) { hLand.call(this, V, e); if (e.act.move.pair) PairFx.land(V, e); };
 }
 
+// (v0.70.6) the still sky over her clouds, painted once per place: night blue going violet down to the cloud tops,
+// stars, and the wound huge and near; nothing below the deck's top
+const FS_ABOVE = {};
+function fsAboveImg(mx) {
+  if (FS_ABOVE[mx]) return FS_ABOVE[mx];
+  const M = 8, W = AW + M * 2, H = 150 + M, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), img = g.createImageData(W, H), P = new Uint32Array(img.data.buffer);
+  const put = (x, y, c) => { x = Math.round(x) + M; y = Math.round(y) + M; if (x >= 0 && y >= 0 && x < W && y < H) P[y * W + x] = c; };
+  const st = [[-8, '#04050f'], [34, '#090c26'], [80, '#141640'], [114, '#262056'], [142, '#3a2c66']].map(([y, c]) => [y, hexRGB(c)]);
+  const at = y => { for (let i = 1; i < st.length; i++) if (y <= st[i][0]) return [i - 1, (y - st[i - 1][0]) / (st[i][0] - st[i - 1][0])]; return [st.length - 2, 1]; };
+  for (let x = -M; x < AW + M; x++) {
+    const top = fsDeckTop(x) + 5;
+    for (let y = -M; y < top; y++) {
+      const [i, k] = at(y), c = bayer(x, y) < k ? st[i + 1][1] : st[i][1];
+      put(x, y, packRGB(c[0], c[1], c[2]));
+      const h = hash2(x, y, 77);
+      if (y < 112 && h < 0.0035) put(x, y, PK(h < 0.0012 ? '#f4f0ff' : '#8e96d0'));
+    }
+  }
+  if (typeof fieldWound === 'function') fieldWound({ put }, mx + 96, 44, 1.9, '#3e2a6a');
+  g.putImageData(img, 0, 0);
+  return (FS_ABOVE[mx] = cv);
+}
+// (v0.70.6) the cloud deck seen from above and through: billowed tops lit pale by the wound, violet going dark below,
+// thinning out into her storm underneath
+let FS_DECK = null;
+function fsDeckImg() {
+  if (FS_DECK) return FS_DECK;
+  const M = 8, W = AW + M * 2, Y0 = 118, H = 78, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), img = g.createImageData(W, H), P = new Uint32Array(img.data.buffer);
+  const C = ['#f2d4dc', '#c4a0cc', '#8e6cae', '#5e4486', '#3a2a62', '#24183e', '#160e2a'].map(PK);
+  for (let x = -M; x < AW + M; x++) {
+    const top = fsDeckTop(x), sl = fsDeckTop(x + 2) - fsDeckTop(x - 2);
+    for (let y = Math.floor(top); y < Y0 + H; y++) {
+      const d = y - top + (sl > 0 ? 1.5 : 0) + (bayer(x, y) - 0.5) * 2.2, low = (Y0 + H - y) / 22;
+      if (low < 1 && bayer(x, y) > low) continue;          // thinning out underneath
+      const i = d < 1.2 ? 0 : d < 3 ? 1 : d < 6.5 ? 2 : d < 13 ? 3 : d < 24 ? 4 : d < 40 ? 5 : 6;
+      P[(y - Y0) * W + x + M] = C[i];
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return (FS_DECK = { cv, M, Y0 });
+}
+
 if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
+  // (v0.70.6) the sky over the clouds (under everything else): in as he leaves the floor, out as he dives
+  fsAbove(q, e, u, dt, t) {
+    const k = Math.min(1, dt / 0.12) * (1 - clamp((t - e.fade) / 0.14, 0, 1));
+    if (k <= 0) return;
+    q.globalAlpha = Math.round(k * 4) / 4; q.drawImage(fsAboveImg(e.mx), -8, -8); q.globalAlpha = 1;
+  },
+  // (v0.70.6) the cloud deck (over the fighters: he goes into it and comes out above), drifting a little, wisps on top
+  fsDeck(q, e, u, dt, t) {
+    const k = Math.min(1, dt / 0.12) * (1 - clamp((t - e.fade) / 0.12, 0, 1));
+    if (k <= 0) return;
+    const D = fsDeckImg(), sx = Math.round(Math.sin(dt * 0.7) * 2);
+    q.globalAlpha = Math.round(k * 4) / 4; q.drawImage(D.cv, -D.M + sx, D.Y0);
+    for (let i = 0; i < 14; i++) {
+      const x = ((hash2(i, 3, 9) * (AW + 80) + dt * (6 + i % 3 * 3)) % (AW + 80)) - 40, y = fsDeckTop(x) - 1 - hash2(i, 4, 9) * 5, w = 6 + hash2(i, 5, 9) * 14;
+      mfxRow(q, x - w, x + w, y, '#c4a0cc'); mfxRow(q, x - w * 0.6, x + w * 0.5, y - 1, '#f2d4dc');
+    }
+    q.globalAlpha = 1;
+  },
+  // (v0.70.6) the storm pouring into his raised sword: strands of cloud and lightning spiralling down a funnel onto the
+  // tip, turning faster and faster; the back of the funnel dim, the front bright
+  fsFunnel(q, e, u, dt) {
+    const v = e.v; if (!v || !v.p) return;
+    const b = View.bladeAt(v), tx = b.x, ty = b.y - 16, top = ty - 120, S = FS_STORM, k = Math.min(1, dt / 0.25) * (u > 0.92 ? (1 - u) / 0.08 : 1);
+    const spin = dt * (3 + 9 * u * u);
+    for (let st = 0; st < 6; st++) for (let i = 0; i < 46; i++) {
+      const s = i / 46, an = st * TAU / 6 + s * 5.2 - spin, r = (1 - s) * (1 - s) * 78 * k + 1.5;
+      const x = tx + Math.cos(an) * r, y = lerp(top, ty, s) + Math.sin(an) * r * 0.3, front = Math.sin(an) > 0;
+      if (!front && (i + st) % 2) continue;
+      q.fillStyle = front ? (s > 0.75 ? S[4] : S[3]) : S[1];
+      const w = s < 0.5 && front ? 2 : 1;
+      q.fillRect(Math.round(x), Math.round(y), w, 1);
+    }
+    if (Math.floor(dt * 20) % 3 === 0) mfxBolt(q, tx + (hash2(Math.floor(dt * 20), 1, e.seed) - 0.5) * 70, top + 10, tx, ty, S, e.seed + Math.floor(dt * 20), 1);
+  },
   // (v0.69.1) his slash, the shape his blade really swept (pfSwingPath): a crescent of fire drawn along the way in the
   // swing's own time (sw), white-hot at the cutting edge and the leading end, ember to crimson toward the inside, the
   // old end peeling away; fire streams up off it. Then (hang) a thin ember line keeps its shape in the air, flickering,

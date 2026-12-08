@@ -3,7 +3,8 @@
 // as a scene on the Cloud Sea (js/pairfields2.js), through js/pairscene.js, with effects of its own here. The user
 // picked it from plan 26's round-two ideas: "Above the clouds at dawn, on a floating ledge of rock. She shoots one arrow
 // straight up. He leaps after it and cuts it at the top: it catches his fire and bursts into a hundred burning arrows.
-// The camera looks straight down from above the arrows, the enemies tiny below, as the rain falls. He drops through the
+// The camera looks straight down from above the arrows, the enemies tiny below, as the rain falls (v0.70.10: he hops
+// down from arrow to arrow in that shot, smaller each time). He drops through the
 // rain, knocking burning arrows into the enemies with his sword as they pass him. She draws her last arrow and he lays
 // his blade along it. It catches his fire, she lets go, and it flies as a firebird as big as the screen."
 //
@@ -578,6 +579,34 @@ const SunFx = {
     // the edge, hot, over the fire
     for (let k = 0; k <= 26; k++) { const m = k / 26; U.fillStyle = (k + f) % 4 ? '#ffd8a0' : '#fff4e0'; U.fillRect(Math.round(bx0 + dx * m) + 2, Math.round(by0 + dy * m), 1, 1); }
   },
+  // (v0.70.10) his hops down the arrows in the shot from above, all in the half-size picture's pixels: five arrows,
+  // each placed so that at the moment he lands it is at p[k], at depth d[k] (0 at the camera, 1 at the ground); he rides
+  // each a moment, then leaps to the next, coming up toward the camera a little in the middle of each leap
+  hops(s, D, cx, cy, toS) {
+    const ON = [0.16, 0.42, 0.68, 0.94, 1.2], RIDE = 0.1, DEP = [0.12, 0.3, 0.47, 0.63, 0.78], fall = D - 0.35;
+    const P = [[-14, -6], [12, -12], [-8, 10], [16, 6], [2, -2]].map(([x, y]) => [cx + x, cy + y]);
+    const arrows = DEP.map((d, k) => {
+      const kd = Math.cbrt(d), start = ON[k] - kd * fall, [tx0, ty0] = toS(26 + (k % 3 - 1) * 14, k % 2 ? 8 : -6);
+      const sx = (P[k][0] - d * tx0) / (1 - d), sy = (P[k][1] - d * ty0) / (1 - d);
+      const at = q => { const e = easeIn((q - start) / fall), [tx, ty] = toS(26 + (k % 3 - 1) * 14, k % 2 ? 8 : -6); return { x: lerp(sx, tx, e), y: lerp(sy, ty, e), e, tx, ty }; };
+      return Object.assign(at(s), { at, on: ON[k], off: ON[k] + RIDE, seed: k * 1.7 });
+    });
+    // where he is: on an arrow, or in the air between two (the first leap is from just under the camera)
+    let x, y, depth, land = 1, flip = false;
+    let on = -1; ON.forEach((T, i) => { if (s >= T) on = i; });
+    if (on < 0) {
+      const m = clamp(s / ON[0], 0, 1), p = arrows[0].at(ON[0]);
+      x = lerp(cx - 4, p.x, easeOut(m)); y = lerp(cy + 14, p.y, easeOut(m)); depth = lerp(0, p.e, m);
+    } else if (s < ON[on] + RIDE || on === ON.length - 1) {
+      const p = arrows[on].at(s); x = p.x; y = p.y; depth = p.e; land = s - ON[on];
+      flip = on > 0 && arrows[on].at(ON[on]).x < arrows[on - 1].at(ON[on] - 0.01).x;
+    } else {
+      const A = arrows[on].at(ON[on] + RIDE), B = arrows[on + 1].at(ON[on + 1]), m = (s - ON[on] - RIDE) / (ON[on + 1] - ON[on] - RIDE);
+      const sm = m * m * (3 - 2 * m); x = lerp(A.x, B.x, sm); y = lerp(A.y, B.y, sm) - Math.sin(m * Math.PI) * 6 * (1 - A.e);
+      depth = lerp(A.e, B.e, m) - Math.sin(m * Math.PI) * 0.07; flip = B.x < A.x;
+    }
+    return { arrows, x, y, depth: clamp(depth, 0, 1), land, flip };
+  },
   topDown(t, q, S) {
     const s = q - SU.td0, D = SU.td1 - SU.td0;
     if (s < 0 || s > D) return;
@@ -626,11 +655,36 @@ const SunFx = {
       const x = lerp(sx, tx, e), y = lerp(sy, ty, e), dx = tx - x, dy = ty - y, L = Math.hypot(dx, dy) || 1, sz = Math.max(1, Math.round(3 * (1 - e))), tl = 3 + 12 * (1 - e);
       for (let j = 0; j < tl; j++) { g.fillStyle = j < 1 ? '#fff4c0' : j < tl * 0.5 ? '#ffb040' : '#c83818'; const w = j < tl * 0.4 ? sz : Math.max(1, sz - 1); g.fillRect(Math.round(x - dx / L * j), Math.round(y - dy / L * j), w, w); }
     }
+    // (v0.70.10, the user: "instead of falling, can it look like hes jumping from arrow to arrow steadily getting closer
+    // to the ground ... so his body gets farther and farther from the camera") five of the hundred are his: each is
+    // placed so it is where he lands at the moment he lands, a little deeper each time (SunFx.hops)
+    const HP = this.hops(s, D, cx, cy, toS);
+    for (const h of HP.arrows) {
+      if (h.e <= 0 || h.e >= 1) continue;
+      const dx = h.tx - h.x, dy = h.ty - h.y, L = Math.hypot(dx, dy) || 1, sz = Math.max(1, Math.round(4 * (1 - h.e))), tl = 4 + 14 * (1 - h.e);
+      // his arrows burn brighter and longer once he has stood on them
+      const hot = s >= h.on;
+      for (let j = 0; j < tl * (hot ? 1.4 : 1); j++) { g.fillStyle = j < (hot ? 2 : 1) ? '#fffbe8' : j < tl * 0.5 ? (hot ? '#ffe090' : '#ffb040') : j < tl ? '#ff8a2e' : '#c83818'; const w = j < tl * 0.4 ? sz : Math.max(1, sz - 1); g.fillRect(Math.round(h.x - dx / L * j), Math.round(h.y - dy / L * j), w, w); }
+      // the kick: a ring of sparks off the arrow as he lands on it and as he leaves it
+      for (const T of [h.on, h.off]) {
+        const k = (s - T) / 0.12; if (k < 0 || k > 1) continue;
+        const r = (1 + 9 * k) * (1 - h.e * 0.6);
+        for (let i = 0; i < 10; i++) { const an = i / 10 * TAU + h.seed; if ((i + f) % 3 === 0) continue; g.fillStyle = k < 0.4 ? '#fff4c0' : '#ff8a2e'; g.fillRect(Math.round(h.x + Math.cos(an) * r), Math.round(h.y + Math.sin(an) * r * 0.8), 1, 1); }
+      }
+    }
     const U = UI.g; U.save(); U.imageSmoothingEnabled = false; U.drawImage(C.c, 0, 0, W, H, 0, 0, AW, AH); U.restore();
     PairScene.speed((s * 2) % 1, AW / 2, AH / 2, '#ffffff', 0.3);
     // (v0.70.1, the user: "can the model for the hero not just be some rectangles") him, close under the camera, at
     // full detail: diving after the arrows, his blade out ahead of him and burning
-    this.diver(U, Math.round(AW / 2 - 26 + Math.sin(s * 2.6) * 3), Math.round(AH / 2 - 18 + 8 * u), s);
+    // him, smaller the deeper he goes: drawn whole in a buffer, then scaled down (a squash as he lands)
+    {
+      const B = this.dvb || (this.dvb = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 140; return { c, g: c.getContext('2d') }; })());
+      B.g.clearRect(0, 0, 128, 140); this.diver(B.g, 60, 84, s);
+      const land = HP.land, sq = land < 0.08 ? 1 - 0.12 * Math.sin(land / 0.08 * Math.PI) : 1, sc = lerp(1, 0.3, HP.depth) * sq, sx = sc * (2 - sq);
+      U.save(); U.imageSmoothingEnabled = false; if (HP.flip) { U.translate(Math.round(HP.x * 2), 0); U.scale(-1, 1); U.translate(-Math.round(HP.x * 2), 0); }
+      U.drawImage(B.c, Math.round(HP.x * 2 - 60 * sx), Math.round(HP.y * 2 - 104 * sc), Math.max(1, Math.round(128 * sx)), Math.max(1, Math.round(140 * sc)));
+      U.restore();
+    }
     if (s < 0.06) { U.globalAlpha = 0.8 * (1 - s / 0.06); U.fillStyle = '#fff4e0'; U.fillRect(0, 0, AW, AH); U.globalAlpha = 1; }
     if (s > D - 0.06) { U.globalAlpha = 0.8 * ((s - D + 0.06) / 0.06); U.fillStyle = '#fff4e0'; U.fillRect(0, 0, AW, AH); U.globalAlpha = 1; }
   },

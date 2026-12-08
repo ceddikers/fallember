@@ -304,3 +304,15 @@ The user: "the QWERASDF is random but it should be the same every time you use t
 - A pair move's keys are still picked at random, but from a seed made of the move's name alone (engine.js, the keyed
   block), so every use asks for the same keys in the same order. Other keyed moves still roll new keys each time.
 - Plan 28 redone from scratch around one WOW moment per move.
+
+### v0.70.10
+
+The user: "instead of falling, can it look like hes jumping from arrow to arrow steadily getting closer to the ground
+in the above camera shot? so his body gets farther and farther from the camera".
+
+- Sunfall's shot from above: five of the hundred arrows are his (`SunFx.hops`), each placed so it is where he lands when
+  he lands, a little deeper each time. He rides each a moment with his boots on it, then leaps to the next, coming up
+  toward the camera a little mid-leap. He is drawn smaller the deeper he is (full size at the camera, 0.3 at the last
+  arrow), with a squash as he lands, sparks off each arrow as he lands and leaves, and his arrows burning brighter.
+- Plan 28 redone a third time: the user found the second draft "much worse ... i want something that involves a lot of
+  action like what we had, less funny more cool and awesome".

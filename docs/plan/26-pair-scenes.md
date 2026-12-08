@@ -513,3 +513,14 @@ it, plus a special arrow from her quiver and a buff from the healer at the start
 - **The cage** (the end, in place of the arrow rain): she lobs arrows into the ground all round them; the healer's light
   runs up out of each and joins them into a cage, and it snaps shut on them. Blind on all of them.
 - The archer never leaves the back of the field during the hunt.
+
+### v0.74.2
+
+The user: "feels like there should be one more thing to climax after the cage". Picked all four ideas, so they run as
+one finale after the cage (about 22 s in all):
+
+- **The knot:** the cage crushes into one burning knot of light over them.
+- **One bow, two hands:** the healer puts her hand on the archer's bow ("Together.") and they draw the special arrow.
+- **The moon:** the arrow goes through the knot and carries it up over the trees, where it blooms into a huge green
+  moon. The bell rings and a pillar of moonlight crashes down on them (Blind).
+- **Dawn:** the healer throws her light up into the moon and it turns into a rising sun. Daylight floods the forest.

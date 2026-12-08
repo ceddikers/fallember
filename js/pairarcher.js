@@ -19,8 +19,8 @@
 
 const SU = {
   pose: 4.1, shot: [5.6, 6.7], pin: 0.16, cut: [7.75, 8.35, 8.95], launch: 9.95, up: 10.35, leap: 10.55, top: 11.35,
-  split: 11.45, td0: 11.95, td1: 13.45, rain: [13.6, 13.8, 14.0, 14.2, 14.4, 14.6, 14.8, 15.0], bat: [13.7, 14.3, 14.9],
-  land: 15.45, hop: 15.85, beside: 16.25, light: 16.75, last: 17.7, bird: 18.3, boom: 18.36, finish: 20.2,
+  split: 11.45, turn: 12.1, td0: 12.3, td1: 13.8, rain: [13.95, 14.15, 14.35, 14.55, 14.75, 14.95, 15.15, 15.35], bat: [14.05, 14.65, 15.25],
+  land: 15.8, hop: 16.2, beside: 16.6, light: 17.1, last: 18.05, off: 19.35, bird: 19.55, boom: 19.9, finish: 22.0,
 };
 const SU_GOLD = ['#5a2a10', '#c8601a', '#ffb040', '#ffe090', '#fffbe8'];
 const SU_GREEN = ['#122010', '#25421a', '#46a42c', '#a8e070', '#f4ffd8'];
@@ -61,9 +61,12 @@ MOVES.sunfall = (function () {
   B.push({ at: SU.light, input: 'press', beat: true, wt: 0, wind: -0.1, sfx: 'ignite', sfLight: true,
     keys: [[SU.hop - SU.light, 'hop', 0.08], [SU.beside - SU.light, 'settle', 0.08, 'in'], [-0.3, 'ready', 0.15], [-0.1, 'gatherC', 0.06], [0, 'ready', 0.05, 'in']] });
   const last = B.length;
-  B.push({ at: SU.last, input: 'hold', beat: true, wt: 0, wind: -0.85, sfx: 'draw', pairRune: 3, pairHold: true, sfLast: true, keys: [] });
-  B.push({ at: SU.bird, input: 'auto', partner: true, from: last, hop: 0, all: true, wt: 18, str: 3.0, el: 'fire', sfBird: true, keys: [] });
-  B.push({ at: SU.boom, input: 'auto', from: light, hop: 0, all: true, wt: 8, str: 1.6, mag: 0.6, el: 'fire', sfBoom: true, keys: [[0, 'ulCall', 0.08, 'out'], [0.9, 'settle', 0.2]] });
+  // (v0.70.1, the user: "i want him to fly with the phoenix") as she lets go he jumps on its back and rides it up over
+  // the field and down into them, leaps off just before it hits, and comes down through its fire with one cut
+  B.push({ at: SU.last, input: 'hold', beat: true, wt: 0, wind: -0.85, sfx: 'draw', pairRune: 3, pairHold: true, sfLast: true,
+    keys: [[0, 'ulLow', 0.04, 'in'], [0.07, 'ulUp', 0.07, 'out'], [0.2, 'fl5C', 0.1, 'out'], [SU.off - SU.last, 'ulHang', 0.08, 'out']] });
+  B.push({ at: SU.bird, input: 'auto', partner: true, from: last, hop: 0, all: true, wt: 18, str: 3.0, el: 'fire', sfBird: true, keys: [[0, 'ulCoil', 0.1, 'out']] });
+  B.push({ at: SU.boom, input: 'auto', from: light, hop: 0, all: true, wt: 8, str: 1.6, mag: 0.6, el: 'fire', sfBoom: true, keys: [[-0.05, 'ulSlam', 0.05, 'in'], [0.12, 'ulSlamF', 0.12, 'out'], [0.9, 'settle', 0.2]] });
   return {
     name: 'Sunfall', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: true, charged: true, el: 'fire', hops: true,
     hint: "With the archer. Hold and let go for her shots; your cuts; her shot up, your cut at the top; your cuts as you fall; light her last arrow, and her release.",
@@ -76,7 +79,7 @@ MOVES.sunfall = (function () {
       place: { actor: [252, 292], partner: [188, 282] },
       lines: [[2.5, 'archer', 'One arrow. You light it.', 1.0], [3.4, 'hero', 'Just one?', 0.6], [SU.split + 0.3, 'archer', 'Now it\'s a hundred.', 0.9]],
       title: [SU.pose + 0.05, [['SUN', 'archer'], ['FALL', 'hero']], 1.0],
-      slow: [[SU.split - 0.04, 0.5, 0.35], [SU.last - 0.03, 0.4, 0.4], [SU.bird - 0.03, 0.12, 0.45]],
+      slow: [[SU.split - 0.04, 0.8, 0.4], [SU.last - 0.03, 0.3, 0.45], [SU.bird - 0.03, 0.12, 0.45], [SU.boom - 0.03, 0.2, 0.3]],
       cutins: [[SU.split - 0.2, 'hero', 0.6, { y: 236, side: 1 }], [SU.last - 0.45, 'archer', 0.75, { y: 44, side: -1 }]],
       overlay: (t, q, S) => SunFx.topDown(t, q, S),
       // the stage dims as she draws her last arrow, so the firebird burns against it; back as it bursts
@@ -94,13 +97,16 @@ MOVES.sunfall = (function () {
         [SU.up - 0.6, 'partner', 2.3, 0.25, 0.04],          // her arrow up
         [SU.leap - 0.05, 'actorUp', 1.7, 0.2, 0.05],
         [SU.top - 0.3, 'actorUp', 2.4, 0.2, 0.08],          // the split, close
+        [SU.split + 0.06, 'actorUp', 1.45, 0.3, 0.05, { dy: -34 }],     // out, for the sun of arrows round him
         [SU.td1, 'foes', 1.3, 0, 0.04],                     // back at the side for the rain
         [SU.bat[1] - 0.1, 'actorUp', 1.8, 0.3, 0.04],
         [SU.land - 0.1, 'foes', 1.4, 0.2],
         [SU.beside - 0.1, 'pair', 2.3, 0.3, 0.03],
         [SU.last - 0.5, 'partner', 2.8, 0.2, 0.06],          // the blade along her arrow
-        [SU.last + 0.05, 'wide', 1.15, 0.1, 0.02],          // the firebird across everything
-        [SU.bird + 0.9, 'wide', 1.12, 0.5],
+        [SU.last + 0.04, 'wide', 1.15, 0.1, 0.02],          // the firebird leaving her bow
+        [SU.last + 0.2, 'actorUp', 1.75, 0.3, 0.02],        // him on its back, the camera riding with them
+        [SU.off - 0.15, 'foes', 1.3, 0.3, 0.04],             // the dive into them
+        [SU.boom + 0.9, 'wide', 1.12, 0.5],
       ],
       frames: [
         [SU.shot[0], 'speed', 0.25, { at: 'partner', col: '#ffe090', a: 0.35 }],
@@ -110,7 +116,9 @@ MOVES.sunfall = (function () {
         [SU.split, 'impact', 0.03, { at: 'actor' }], [SU.split + 0.03, 'speed', 0.5, { at: 'actor', col: '#ffe090' }],
         [SU.land, 'speed', 0.3, { at: 'foes', col: '#ffd890', a: 0.4 }],
         [SU.last, 'speed', 0.5, { at: 'partner', col: '#ffe090', a: 0.5 }],
-        [SU.bird, 'impact', 0.035, { at: 'foes' }], [SU.bird + 0.035, 'speed', 0.6, { at: 'foes', col: '#fff0d0' }],
+        [SU.last + 0.25, 'speed', 0.8, { at: 'actor', col: '#ffd890', a: 0.3 }],
+        [SU.bird, 'impact', 0.035, { at: 'foes' }], [SU.bird + 0.035, 'speed', 0.5, { at: 'foes', col: '#fff0d0' }],
+        [SU.boom, 'impact', 0.04, { at: 'foes' }], [SU.boom + 0.04, 'speed', 0.5, { at: 'foes', col: '#ffd890' }],
       ],
       path(A) {
         const H = A.home.actor, M = A.home.partner, hv = [[0, H[0], H[1], 'cut', 0, false]];
@@ -123,14 +131,21 @@ MOVES.sunfall = (function () {
         // back out to take off, then up after her arrow; over the top while the camera looks down
         const [mx, my] = A.mid(), LX = 336, LY = 292;
         hv.push([SU.launch - 0.4, hx, hy, 'cut', 0, true], [SU.launch, LX, LY, 'io', 0, false]);
-        hv.push([SU.leap, LX, LY, 'cut', 0, false], [SU.top, mx - 70, my, 'out', 168, false], [SU.split + 0.2, mx - 64, my, 'lin', 176, false], [SU.td0, mx - 60, my, 'lin', 200, false]);
+        hv.push([SU.leap, LX, LY, 'cut', 0, false], [SU.top, mx - 70, my, 'out', 168, false], [SU.split + 0.2, mx - 65, my, 'out', 172, false], [SU.td0, mx - 63, my, 'lin', 176, false]);
         // down through the rain past each of them, and the landing among them
         const f = [0, 1, 2].map(k => A.foe(k));
         hv.push([SU.td1 + 0.04, f[0][0] - 46, my, 'cut', 150, false], [SU.bat[0], f[0][0] - 30, my, 'lin', 112, false], [SU.bat[1], f[1][0] - 30, my, 'lin', 70, false], [SU.bat[2], f[2][0] - 30, my, 'lin', 28, false], [SU.land, mx + 4, my + 2, 'in', 0, false]);
         // the hop back to her side, turned to face them
         const BX = M[0] + 26, BY = M[1] + 7;
         hv.push([SU.hop, mx + 4, my + 2, 'cut', 0, true], [SU.hop + 0.2, (mx + BX) / 2, (my + BY) / 2, 'out', 46, true], [SU.beside, BX, BY, 'in', 0, false]);
-        hv.push([SU.bird + 0.9, BX, BY, 'cut', 0, false], [SU.bird + 1.25, (BX + H[0]) / 2, (BY + H[1]) / 2, 'out', 20, false], [SU.bird + 1.5, H[0], H[1], 'in', 0, false]);
+        // on the firebird's back from just after it leaves her bow, riding it up and down into them (SunFx.birdAt); off
+        // its back just before it hits, up over the blast, and down through it with the cut
+        const ride = SunFx.ride(A), GY = my + 2;
+        hv.push([SU.last, BX, BY, 'cut', 0, false]);
+        for (let k = 0; k <= 12; k++) { const T = lerp(SU.last + 0.13, SU.off, k / 12), r = ride(T); hv.push([T, r.x, GY, k ? 'lin' : 'out', GY - r.y, false]); }
+        const ro = ride(SU.off);
+        hv.push([SU.bird + 0.1, ro.x + 18, GY, 'out', GY - ro.y + 34, false], [SU.boom, mx + 4, GY, 'in', 0, false]);
+        hv.push([SU.boom + 1.0, mx + 4, GY, 'cut', 0, false], [SU.boom + 1.35, (mx + H[0]) / 2, (GY + H[1]) / 2, 'out', 30, false], [SU.boom + 1.65, H[0], H[1], 'in', 0, false]);
         return { actor: hv, partner: [[0, M[0], M[1], 'cut', 0, false]] };
       },
       // her own track
@@ -141,7 +156,7 @@ MOVES.sunfall = (function () {
         [SU.up - 0.75, 'nock', 0.12], [SU.up - 0.6, 'drawUp', 0.15], [SU.up - 0.35, 'fullUp', 0.2], [SU.up, 'looseUp', 0.04, 'in'], [SU.up + 0.15, 'looseUpF', 0.1, 'out'], [SU.up + 0.7, 'ready', 0.25],
         [SU.td1, 'settle', 0.2],
         [SU.last - 1.2, 'nock', 0.12], [SU.last - 1.0, 'knDraw', 0.2], [SU.last - 0.75, 'knFull', 0.25], [SU.last, 'knLoose', 0.04, 'in'], [SU.last + 0.15, 'knLooseF', 0.12, 'out'],
-        [SU.bird + 0.7, 'settle', 0.2], [SU.bird + 1.4, 'idle', 0.26],
+        [SU.bird + 0.4, 'settle', 0.2], [SU.boom + 1.2, 'idle', 0.26],
       ],
       fx: (V, a, t, due) => SunFx.act(V, a, t, due),
       land: (V, e) => SunFx.land(V, e),
@@ -156,6 +171,24 @@ const SunFx = {
   at(u, T) { return (typeof PairScene !== 'undefined' && PairScene.posAt(u, T)) || { x: u.x, y: u.y, up: 0 }; },
   foes(V, S) { return (S ? S.foes : V.F.living('enemy')).filter(u => !u.down && !(typeof PairScene !== 'undefined' && PairScene.hides(u))); },
   hitOf(V, u) { const A = V.artOf(u); return { x: u.x - (A.hitX || 5), y: u.y - (A.hitY || 25) }; },
+  // (v0.70.1) the firebird's flight, k 0..1 from her bow to them: up over the field in a long climb, then a dive,
+  // quicker as it goes. Its centre, the way it is heading, and its size. One path for the bird and for him on it.
+  birdAt(A, k) {
+    const M = A.home.partner, [mx, my] = A.mid(), e = 0.55 * k + 0.45 * k * k, f = 1 - e;
+    const P = [[M[0] + 16, M[1] - 30], [M[0] + 90, M[1] - 175], [mx - 110, my - 200], [mx + 10, my - 34]];
+    const x = f * f * f * P[0][0] + 3 * f * f * e * P[1][0] + 3 * f * e * e * P[2][0] + e * e * e * P[3][0];
+    const y = f * f * f * P[0][1] + 3 * f * f * e * P[1][1] + 3 * f * e * e * P[2][1] + e * e * e * P[3][1];
+    const dx = 3 * f * f * (P[1][0] - P[0][0]) + 6 * f * e * (P[2][0] - P[1][0]) + 3 * e * e * (P[3][0] - P[2][0]);
+    const dy = 3 * f * f * (P[1][1] - P[0][1]) + 6 * f * e * (P[2][1] - P[1][1]) + 3 * e * e * (P[3][1] - P[2][1]);
+    return { x, y, ang: clamp(Math.atan2(dy, dx), -0.75, 0.95), S: 1.2 * (0.6 + 0.4 * Math.min(1, k / 0.12)) };
+  },
+  // where his feet go on its back at scene time T: on its shoulders, between the wings
+  ride(A) {
+    return T => {
+      const b = this.birdAt(A, clamp((T - SU.last) / (SU.bird - SU.last), 0, 1)), c = Math.cos(b.ang), s = Math.sin(b.ang), lx = 9 * b.S, ly = -6.5 * b.S;
+      return { x: b.x + lx * c - ly * s, y: b.y + lx * s + ly * c };
+    };
+  },
   act(V, a, t, due) {
     const T0 = a.t0, p = a.partner, hv = V.of(a.actor), av = V.of(p), S = this.scene();
     const live = b => b && !(a.done && a.blows.indexOf(b) >= a.bi), blow = f => a.blows.find(b => b.def[f] != null && b.def[f] !== false);
@@ -221,14 +254,24 @@ const SunFx = {
     if (live(split) && due('su-split', split.L)) {
       const T = split.L, h = this.at(a.actor, T), x = h.x + 14, y = h.y - h.up - 36;
       Sfx.play('ultBoom', T - t); Sfx.play('ignite', T - t + 0.02); Sfx.play('rvGlint', T - t + 0.05);
-      Fx.kind('suBloom', { x, y, t0: T + 0.01, life: SU.td0 - SU.split + 0.1, seed: 5 });
-      Fx.kind('flare', { x, y, r: 40, ang: 30, life: 0.3, t0: T });
+      // (v0.70.1, the user: "the arrow splitting could be cooler") his cut hangs in the air; the arrow's two halves fly
+      // apart, and out of the cut a sun of arrows opens round him, ring on ring, lighting in a sweep; it turns, every
+      // arrow swings to point down, and they go
+      const pts = pfSwingPath(V, a, T - 0.05, T, T + 0.16, 22, 1.7);
+      Fx.kind('pfSwing', { pts, sw: 0.12, wide: 1.4, until: T0 + SU.td0, t0: T - 0.05, life: SU.td0 - SU.split + 0.1, seed: 951 });
+      const cx = h.x + 4, cy = h.y - h.up - 58;          // (his chest: the hang pose holds him up off his path)
+      Fx.kind('suSun', { x: cx, y: cy, t0: T, life: SU.td0 - SU.split + 0.05, turn: SU.turn - SU.split, floor: true, seed: 5 });
+      Fx.kind('suWheel', { x: cx, y: cy, sx: x, sy: y, t0: T, life: SU.td0 - SU.split + 0.05, turn: SU.turn - SU.split, seed: 5 });
+      for (let i = 0; i < 3; i++) Sfx.play('ignite', T - t + 0.18 + i * 0.09);
+      Sfx.play('windC', T0 + SU.turn - t); Sfx.play('rvGlint', T0 + SU.turn - t + 0.02);
+      HeroFx.flashes.push({ t0: T0 + SU.turn, life: 0.04, col: '#fff4d0', a: 0.14 }); Fx.ring({ x: cx, y: cy, t0: T0 + SU.turn, r0: 20, r1: 120, ry: 1, life: 0.35, tones: SU_FIRE });
+      Fx.kind('flare', { x, y, r: 30, ang: 30, life: 0.2, t0: T });
       Fx.ring({ x, y, t0: T, r0: 4, r1: 90, ry: 1, life: 0.45, tones: SU_SPARK });
       Fx.ring({ x, y, t0: T + 0.06, r0: 4, r1: 60, ry: 1, life: 0.4, tones: SU_FIRE });
       Fx.sparks({ x, y, dx: 0, dy: -1, n: 30, speed: 220, t0: T, tones: SU_FIRE });
-      HeroFx.flashes.push({ t0: T, life: 0.05, col: '#fff4d0', a: 0.22 });
+      HeroFx.flashes.push({ t0: T, life: 0.04, col: '#fff4d0', a: 0.14 });
       V.shake = { t0: T, amp: 3 };
-      V.lights.push({ x, y, r: 160, col: [255, 190, 110], a: 0.6, t0: T, life: 0.6 });
+      V.lights.push({ x, y, r: 130, col: [255, 190, 110], a: 0.4, t0: T, life: 0.7 });
     }
     // ---- the rain, at the side again: burning arrows coming down on them all, sticking and burning in the ground
     if (due('su-rain', T0 + SU.td1 - 0.05)) {
@@ -259,20 +302,33 @@ const SunFx = {
       a.suArrowFire = Fx.kind('suArrowFire', { v: av, t0: T + 0.12, life: END - T - 0.12, k: light.grade === 'clean' ? 1 : light.grade === 'good' ? 0.8 : 0.5, seed: 27 });
       V.lights.push({ follow: av, r: 70, col: [255, 160, 90], a: 0.45, t0: T + 0.1, life: END - T });
     }
-    // ---- the firebird: from her bow, across everything, through all of them
+    // ---- the firebird: from her bow, up over the field with him on its back, and down into them. Drawn in two
+    // layers, both under him (floor effects) so he reads against it: its body, tail and far wing, then its near wing
     if (live(last) && due('su-bird', last.L)) {
       const T = last.L, h = V.bladeAt(av), g = last.grade, k = g === 'clean' ? 1 : g === 'good' ? 0.85 : 0.6, bird = a.blows.find(q => q.def.sfBird);
+      const hitT = (bird ? bird.L : T0 + SU.bird) - T, path = A ? (q => this.birdAt(A, q)) : null, share = {};
       Sfx.play('ultBoom', T - t); Sfx.play('ignite', T - t); Sfx.play('windC', T - t + 0.05);
-      Fx.kind('suBird', { x0: h.x + 10, y0: h.y, x1: (bird ? mid[0] : mid[0]), y1: mid[1] - 36, hitT: (bird ? bird.L : T0 + SU.bird) - T, t0: T, life: (bird ? bird.L : T0 + SU.bird) - T + 0.55, k, seed: 3 });
+      for (let i = 0; i < 4; i++) Sfx.play('whoosh', T - t + 0.3 + i * 0.28);
+      const o = { x0: h.x + 10, y0: h.y, x1: mid[0], y1: mid[1] - 36, path, share, hitT, t0: T, life: hitT + 0.12, k, seed: 3 };
+      // (once he is off its back, the last of the dive is drawn over everything, so it hits them in front of them)
+      const cut = (SU.off - SU.last) / (SU.bird - SU.last);
+      for (const part of ['back', 'near']) { Fx.kind('suBird', Object.assign({}, o, { part, floor: true, until: cut })); Fx.kind('suBird', Object.assign({}, o, { part, from: cut })); }
       Fx.ring({ x: p.x, y: p.y, t0: T, r0: 6, r1: 90, ry: 0.3, life: 0.5, tones: SU_FIRE });
       Fx.sparks({ x: h.x, y: h.y, dx: 1, dy: -0.2, n: 30, speed: 220, t0: T, tones: SU_FIRE });
       V.lights.push({ x: h.x + 40, y: h.y, r: 90, col: [255, 150, 80], a: 0.3, t0: T, life: 0.4 });
+      // him on it: his blade burning the whole way, his trail behind him, its light on him
+      Fx.kind('fsBladeFire', { v: hv, t0: T, life: T0 + SU.boom + 0.5 - T, k0: 0.7, k1: 1, ramp: 0.6, seed: 29 });
+      Fx.kind('fsTrail', { v: hv, t0: T + 0.12, life: T0 + SU.boom - T - 0.1, seed: 31 });
+      V.lights.push({ follow: hv, r: 70, col: [255, 160, 80], a: 0.15, t0: T + 0.1, life: hitT });
     }
+    if (live(last) && due('su-jump', last.L + 0.06)) { const T = last.L + 0.06, f = this.at(a.actor, T); Sfx.play('windB', T - t); Fx.dust({ x: f.x, y: f.y, dir: 1, n: 6, t0: T }); }
+    // off its back just before it hits
+    if (live(last) && due('su-off', T0 + SU.off)) { const T = T0 + SU.off, f = this.at(a.actor, T); Sfx.play('windB', T - t); Fx.ring({ x: f.x, y: f.y - f.up, t0: T, r0: 4, r1: 40, ry: 0.4, life: 0.3, tones: SU_FIRE }); }
     const bird = blow('sfBird'), boom = blow('sfBoom');
     if (bird && live(bird) && due('su-hit', bird.L - 0.02)) {
       const T = bird.L - 0.02, k = 0.45 + 0.55 * HeroFx.heat(a), cx = mid[0], fy = mid[1];
       Sfx.play('ultBoom', T - t + 0.02); Sfx.play('ignite', T - t);
-      Fx.kind('fsBlast', { x: cx, y: fy, R: 124, t0: T + 0.02, life: 1.4, seed: 11 });
+      Fx.kind('fsBlast', { x: cx, y: fy, R: 100, t0: T + 0.02, life: 0.9, seed: 11 });
       if (FX_KINDS.cbPyre) for (let i = 0; i < 4; i++) Fx.kind('cbPyre', { x: cx + (i - 1.5) * 36, y: fy + (i % 2) * 3, t0: T + 0.06 + i * 0.07, life: 0.9, dir: i % 2 ? 1 : -1, seed: 13 + i * 4 });
       Fx.kind('suFeathers', { x: cx, y: fy - 40, w: 260, t0: T + 0.1, life: 2.2, n: 34, seed: 15 });
       Fx.ring({ x: cx, y: fy, t0: T + 0.02, r0: 8, r1: 170, life: 0.7, tones: SU_FIRE });
@@ -283,12 +339,22 @@ const SunFx = {
       Fx.kind('embers', { x: cx - 160, y: fy + 6, w: 320, h: 160, n: 46, life: 2.2, t0: T + 0.3 });
       HeroFx.flashes.push({ t0: T + 0.02, life: 0.05, col: '#ffffff', a: 0.2 * k }, { t0: T + 0.08, life: 0.5, col: '#ff8a3a', a: 0.12 * k });
       V.shake = { t0: T, amp: 6 + 4 * k };
-      V.lights.push({ x: cx, y: fy - 40, r: 220, col: [255, 170, 80], a: 0.6 * k, t0: T, life: 1.0 });
+      V.lights.push({ x: cx, y: fy - 40, r: 200, col: [255, 170, 80], a: 0.35 * k, t0: T, life: 0.8 });
     }
-    if (boom && live(boom) && due('su-boom', boom.L - 0.02)) {
-      const T = boom.L - 0.02;
-      Sfx.play('flare', T - t);
-      es.forEach((u, i) => { const c = this.hitOf(V, u); Fx.kind('flameArc', { x: u.x, y: c.y + 4, r: 22, a0: 200, a1: -20, dir: 1, w: 7, h: 22, life: 0.6, sweep: 0.12, t0: T + 0.1 + i * 0.06, seed: 70 + i }); Fx.kind('flare', { x: c.x, y: c.y, r: 24, ang: 45, life: 0.24, t0: T + 0.1 + i * 0.06 }); });
+    // ---- his cut down through its fire: a burning crescent as tall as he fell, the ground split open, a pillar each
+    if (boom && live(boom) && due('su-boom', boom.L - 0.04)) {
+      const T = boom.L - 0.04, k = 0.45 + 0.55 * HeroFx.heat(a), cx = mid[0] + 4, fy = mid[1] + 2;
+      Sfx.play('ultBoom', T - t + 0.04); Sfx.play('flare', T - t); Sfx.play('thud', T - t + 0.04);
+      const pts = pfSwingPath(V, a, T - 0.04, T + 0.04, T + 0.2, 24, 2.2);
+      Fx.kind('pfSwing', { pts, sw: 0.14, wide: 2, until: T + 1.0, t0: T, life: 1.1, seed: 959 });
+            Fx.ring({ x: cx, y: fy, t0: T + 0.04, r0: 8, r1: 190, ry: 0.28, life: 0.6, tones: SU_FIRE });
+      Fx.ring({ x: cx, y: fy, t0: T + 0.12, r0: 6, r1: 120, ry: 0.28, life: 0.5, tones: SU_SPARK });
+      Fx.dust({ x: cx, y: fy, dir: 1, n: 10, t0: T + 0.04 }); Fx.dust({ x: cx, y: fy, dir: -1, n: 10, t0: T + 0.04 });
+      Fx.sparks({ x: cx, y: fy - 10, dx: 0, dy: -1, n: 40, speed: 260, t0: T + 0.05, tones: SU_FIRE });
+      es.forEach((u, i) => { const c = this.hitOf(V, u); if (FX_KINDS.cbPyre) Fx.kind('cbPyre', { x: u.x, y: u.y, t0: T + 0.1 + i * 0.05, life: 0.9, dir: i % 2 ? -1 : 1, seed: 80 + i * 3 }); Fx.kind('flare', { x: c.x, y: c.y, r: 26, ang: 45, life: 0.24, t0: T + 0.08 + i * 0.05 }); });
+      HeroFx.flashes.push({ t0: T + 0.04, life: 0.05, col: '#ffffff', a: 0.2 * k });
+      V.shake = { t0: T + 0.04, amp: 6 + 3 * k };
+      V.lights.push({ x: cx, y: fy - 30, r: 150, col: [255, 160, 80], a: 0.3 * k, t0: T + 0.04, life: 0.6 });
     }
   },
   land(V, e) {
@@ -347,6 +413,111 @@ const SunFx = {
   // The camera over the top of the hundred arrows, looking straight down: the ledge far below in the cloud, the
   // enemies tiny dots on it, clouds rushing up past the camera, and the burning arrows falling away from it, shrinking
   // toward where each will land; him in the middle of them, falling head first with his blade burning.
+  // him from above, diving face down after the arrows: his back, the black coat with its red lining flapping open, the
+  // scarf streaming, his spiked hair, one arm out for balance and the sword arm reaching ahead. Built from shaded parts
+  // in a pixel buffer, outlined in each part's own dark, redrawn 15 times a second (sprite-library section 3)
+  diverFrame(f) {
+    const W = 72, H = 84, OX = 34, OY = 48, col = new Uint32Array(W * H), part = new Int16Array(W * H).fill(-1), outs = [], trims = [], rims = [];
+    const rgb = h => { const n = parseInt(h.slice(1), 16); return ((255 << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; };
+    let pid = -1;
+    const begin = (out, trim, rim) => { pid++; outs.push(rgb(out)); trims.push(trim ? rgb(trim) : 0); rims.push(rim ? rgb(rim) : 0); return pid; };
+    const put = (x, y, c) => { const i = x + OX, j = y + OY; if (i < 0 || j < 0 || i >= W || j >= H) return; col[j * W + i] = rgb(c); part[j * W + i] = pid; };
+    const LX = -0.62, LY = -0.78;          // light from the upper left
+    const pick = (ramp, l) => ramp[clamp(Math.floor((l + 1) * 0.5 * ramp.length), 0, ramp.length - 1)];
+    const ell = (cx, cy, rx, ry, ramp, lift = 0) => {
+      for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+        const nx = (x - cx) / rx, ny = (y - cy) / ry, d = nx * nx + ny * ny; if (d > 1) continue;
+        put(x, y, pick(ramp, clamp((nx * LX + ny * LY) * 0.9 + (1 - d) * 0.35 + lift, -1, 1)));
+      }
+    };
+    const limb = (ax, ay, bx, by, r0, r1, ramp, lift = 0) => {
+      const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1, L = Math.sqrt(L2), nx = -dy / L, ny = dx / L, R = Math.max(r0, r1) + 1;
+      for (let y = Math.floor(Math.min(ay, by) - R); y <= Math.ceil(Math.max(ay, by) + R); y++) for (let x = Math.floor(Math.min(ax, bx) - R); x <= Math.ceil(Math.max(ax, bx) + R); x++) {
+        const m = clamp(((x - ax) * dx + (y - ay) * dy) / L2, 0, 1), ox = x - ax - dx * m, oy = y - ay - dy * m, r = lerp(r0, r1, m);
+        if (ox * ox + oy * oy > r * r) continue;
+        const across = (ox * nx + oy * ny) / r;
+        put(x, y, pick(ramp, clamp(across * (nx * LX + ny * LY) * 1.1 + lift, -1, 1)));
+      }
+    };
+    const poly = (pts, shade) => {
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) for (let x = Math.floor(Math.min(...xs)); x <= Math.ceil(Math.max(...xs)); x++) {
+        let inside = false;
+        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside; }
+        if (inside) put(x, y, shade(x, y));
+      }
+    };
+    const P = GCH.pal, w1 = Math.sin(f * 1.3) * 2.2, w2 = Math.sin(f * 1.3 + 1.7) * 2.2, fl = Math.sin(f * 0.9);
+    // the sword, out ahead of him (farthest from the camera): steel with its edge glowing, the guard across his fist
+    begin(P.steel[0]);
+    for (let s2 = 0; s2 <= 1.0001; s2 += 0.02) {
+      const x = lerp(10, 17, s2), y = lerp(-19, -47, s2), hw = s2 > 0.88 ? (1 - s2) / 0.12 * 1.6 : 1.6;
+      for (let k = -2; k <= 2; k++) { if (Math.abs(k) > hw + 0.4) continue; put(Math.round(x + k), Math.round(y), k === -2 || (k === -1 && hw < 1.2) ? P.steel[2] : k === 2 ? P.edgeGlow : k === 1 ? P.steel[3] : P.steel[2]); }
+    }
+    begin(P.guard[0]); limb(6, -17.5, 13.5, -19.5, 1.1, 1.1, P.guard);
+    // his sword arm, reaching ahead
+    begin(P.coat[0], 0, P.coat[3]); limb(5, -8, 8, -12.5, 2.4, 2.1, P.coat.slice(1)); limb(8, -12.5, 9.5, -16.5, 2.1, 1.8, P.coat.slice(1));
+    begin(P.leather[0]); ell(9.8, -17.2, 1.8, 1.8, [P.leather[0], P.leather[1], P.leather[1]]);
+    // his head from above and behind: spiked hair breaking the outline, one light lock
+    begin(P.hair[1], 0, P.hair[4]);
+    const spikes = [[-1, -16, -2.5, -24], [2.2, -16, 5, -23], [-3.6, -15, -10, -19.5], [3.8, -14.5, 9.5, -18.5], [-4.4, -11.5, -10.5, -10], [4.4, -11, 9.5, -8], [-2, -9.5, -6, -6]];
+    for (const [ax, ay, bx, by] of spikes) poly([[ax - 2.4, ay + 1], [bx, by], [ax + 2.4, ay + 1.4], [ax, ay + 3]], (x, y) => pick(P.hair.slice(1), clamp(((x - ax) * LX + (y - ay) * LY) * 0.22 - 0.1, -1, 1)));
+    ell(0, -12.8, 4.8, 5, P.hair.slice(1), -0.25);
+    for (let i = 0; i < 4; i++) put(-2 + Math.round(i * 0.3), -16 + i, i < 2 ? P.streak[1] : P.streak[0]);
+    // the coat's back, its high collar showing the red lining, the seam down the spine
+    begin(P.coat[0], 0, P.coat[4]);
+    poly([[-7.5, -9], [7.5, -9], [6.5, -3], [5.2, 4.5], [-5.2, 4.5], [-6.5, -3]], (x, y) => pick(P.coat.slice(1), clamp(-x / 9 * 0.9 - (y + 3) / 14 * 0.3 + (x === 0 ? -0.6 : 0), -1, 1)));
+    begin(P.lining[0]); limb(-4, -9.2, 4, -9.2, 1.2, 1.2, [P.lining[0], P.lining[1], P.lining[1]]);
+    begin(P.coat[0]); limb(-3.5, -8.4, 3.5, -8.4, 1.1, 1.1, P.coat.slice(1));
+    // the arm out to the side for balance
+    begin(P.coat[0], 0, P.coat[3]); limb(-6, -7, -12, -4.5, 2.4, 2.1, P.coat.slice(1)); limb(-12, -4.5, -16.5, -7.5, 2.1, 1.8, P.coat.slice(1));
+    begin(P.trim[0]); limb(-15.4, -6.8, -15.6, -6.8, 1.9, 1.9, P.trim);
+    begin(P.leather[0]); ell(-17.6, -8.2, 1.8, 1.7, [P.leather[0], P.leather[1], P.leather[1]]);
+    // his legs, the near one bent, the boots
+    begin(P.legs[0], 0, P.legs[2]); limb(-2.6, 4, -5.6, 21, 2.4, 1.9, P.legs); limb(2.6, 4, 7.4, 13, 2.4, 2.1, P.legs); limb(7.4, 13, 7.8, 16.5, 2.1, 1.9, P.legs);
+    begin(P.boots[0], 0, P.boots[2]); ell(-6, 23, 2.1, 2.8, P.boots); ell(8, 18.4, 2.1, 2.2, P.boots);
+    // the coat tails over them, flapping, torn at the hem; the red lining where they fold open
+    begin(P.lining[0]); poly([[-5.6, 4], [-0.5, 4], [-2 + w1, 19], [-6 + w1, 21.5], [-11 + w1, 17]], () => P.lining[1]);
+    poly([[0.5, 4], [5.6, 4], [11 + w2, 15.5], [6.5 + w2, 20.5], [2 + w2, 18.5]], () => P.lining[1]);
+    begin(P.coat[0], P.trim[1]);
+    poly([[-5.2, 3.5], [-1, 3.5], [-3 + w1, 17.5], [-5 + w1, 19.5], [-6.8 + w1, 18], [-8.8 + w1, 18.8], [-10 + w1, 15.5]], (x, y) => pick(P.coat.slice(1), clamp(-0.1 - (x + 5) / 8 * 0.6 - (y - 4) / 30, -1, 1)));
+    poly([[1, 3.5], [5.2, 3.5], [9.6 + w2, 14.5], [8.6 + w2, 16.5], [6.4 + w2, 17.5], [4.8 + w2, 19.4], [2.4 + w2, 17]], (x, y) => pick(P.coat.slice(1), clamp(-0.3 - (x - 1) / 9 * 0.5 - (y - 4) / 30, -1, 1)));
+    // the scarf, nearest the camera, streaming back over his shoulder
+    begin(P.scarf[0]);
+    for (const [len, ph, sx] of [[17, 0, 0], [11, 1.4, 1.5]]) {
+      let px = -1.5 + sx, py = -9.5;
+      for (let i = 1; i <= len; i++) {
+        const x = -1.5 + sx - i * 1.25 + Math.sin(f * 0.9 + ph - i * 0.55) * i * 0.2, y = -9.5 + i * 1.45 + Math.cos(f * 0.9 + ph - i * 0.5) * i * 0.08;
+        limb(px, py, x, y, lerp(1.7, 0.7, i / len), lerp(1.7, 0.7, i / len), P.scarf, i < 3 ? 0.2 : 0);
+        px = x; py = y;
+      }
+    }
+    // outlines in each part's own dark where it meets the air or a part under it; gold along the coat's torn hem
+    const out = col.slice();
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const k = j * W + i, me = part[k]; if (me < 0) continue;
+      const nb = [i > 0 ? part[k - 1] : -1, i < W - 1 ? part[k + 1] : -1, j > 0 ? part[k - W] : -1, j < H - 1 ? part[k + W] : -1];
+      if (trims[me] && nb[3] !== me && nb[3] < me) { out[k] = trims[me]; continue; }
+      if (nb.some(n => n < me)) out[k] = rims[me] && (nb[0] < 0 || nb[2] < 0) && nb[1] >= 0 && nb[3] >= 0 ? rims[me] : outs[me];
+    }
+    return { W, H, OX, OY, px: out };
+  },
+  diver(U, x, y, s) {
+    const f = Math.floor(s * 15), D = this.dv || (this.dv = { f: -1, c: document.createElement('canvas') });
+    if (D.f !== f) {
+      const F = this.diverFrame(f); D.c.width = F.W; D.c.height = F.H; D.OX = F.OX; D.OY = F.OY;
+      const g = D.c.getContext('2d'), img = g.createImageData(F.W, F.H); new Uint32Array(img.data.buffer).set(F.px); g.putImageData(img, 0, 0); D.f = f;
+    }
+    // the fire on his blade first (one body of it, streaming back toward the camera), then him
+    const bx0 = x + 10, by0 = y - 19, bx1 = x + 17, by1 = y - 47, dx = bx1 - bx0, dy = by1 - by0, L2 = dx * dx + dy * dy;
+    skBlaze(U, bx0 - 14, by1 - 20, 40, by0 - by1 + 30, (px, py) => {
+      const m = clamp(((px - bx0) * dx + (py - by0) * dy) / L2, 0, 1), d = Math.hypot(px - bx0 - dx * m, py - by0 - dy * m);
+      return d < 4.5 ? 1.1 * (1 - d / 4.5) * (0.5 + 0.6 * m) : 0;
+    }, { len: 18, seed: 61, t: s, wind: 0.25, wisp: 0.85 });
+    U.save(); U.imageSmoothingEnabled = false; U.drawImage(D.c, x - D.OX, y - D.OY); U.restore();
+    // the edge, hot, over the fire
+    for (let k = 0; k <= 26; k++) { const m = k / 26; U.fillStyle = (k + f) % 4 ? '#ffd8a0' : '#fff4e0'; U.fillRect(Math.round(bx0 + dx * m) + 2, Math.round(by0 + dy * m), 1, 1); }
+  },
   topDown(t, q, S) {
     const s = q - SU.td0, D = SU.td1 - SU.td0;
     if (s < 0 || s > D) return;
@@ -395,15 +566,11 @@ const SunFx = {
       const x = lerp(sx, tx, e), y = lerp(sy, ty, e), dx = tx - x, dy = ty - y, L = Math.hypot(dx, dy) || 1, sz = Math.max(1, Math.round(3 * (1 - e))), tl = 3 + 12 * (1 - e);
       for (let j = 0; j < tl; j++) { g.fillStyle = j < 1 ? '#fff4c0' : j < tl * 0.5 ? '#ffb040' : '#c83818'; const w = j < tl * 0.4 ? sz : Math.max(1, sz - 1); g.fillRect(Math.round(x - dx / L * j), Math.round(y - dy / L * j), w, w); }
     }
-    // him, falling head first among them: dark coat, white hair, his scarf flicking, the blade below him burning
-    const hx = Math.round(cx - 10), hy = Math.round(cy - 22 + 6 * u);
-    for (let j = 0; j < 16; j++) { g.fillStyle = j < 3 ? '#fff4c0' : j < 8 ? '#ffb040' : '#e0481c'; g.fillRect(hx + 4 + Math.round(Math.sin(s * 40 + j) * 0.6), hy - 4 - j, j < 6 ? 2 : 1, 1); }
-    g.fillStyle = '#a8a4b8'; g.fillRect(hx + 4, hy - 4, 1, 10);
-    g.fillStyle = '#1c1420'; g.fillRect(hx - 2, hy - 3, 5, 7);
-    g.fillStyle = '#7a1e22'; g.fillRect(hx - 4 + (f % 2), hy - 4, 2, 4);
-    g.fillStyle = '#e8e4f0'; g.fillRect(hx - 1, hy + 4, 3, 3); g.fillStyle = '#ffffff'; g.fillRect(hx, hy + 4, 1, 1);
     const U = UI.g; U.save(); U.imageSmoothingEnabled = false; U.drawImage(C.c, 0, 0, W, H, 0, 0, AW, AH); U.restore();
     PairScene.speed((s * 2) % 1, AW / 2, AH / 2, '#ffffff', 0.3);
+    // (v0.70.1, the user: "can the model for the hero not just be some rectangles") him, close under the camera, at
+    // full detail: diving after the arrows, his blade out ahead of him and burning
+    this.diver(U, Math.round(AW / 2 - 26 + Math.sin(s * 2.6) * 3), Math.round(AH / 2 - 18 + 8 * u), s);
     if (s < 0.06) { U.globalAlpha = 0.8 * (1 - s / 0.06); U.fillStyle = '#fff4e0'; U.fillRect(0, 0, AW, AH); U.globalAlpha = 1; }
     if (s > D - 0.06) { U.globalAlpha = 0.8 * ((s - D + 0.06) / 0.06); U.fillStyle = '#fff4e0'; U.fillRect(0, 0, AW, AH); U.globalAlpha = 1; }
   },
@@ -439,15 +606,50 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
     if (!e.lit && Math.floor(t * 6) % 3 === 0) { q.fillStyle = SU_GOLD[4]; q.fillRect(Math.round(x), Math.round(y), 1, 1); }
     if (e.lit) skBlaze(q, Math.round(x - 14), Math.round(y - 22), 18, 26, (px, py) => { const d = Math.hypot(px - (x - 4), py - y); return d < 4 ? 0.9 * (1 - d / 4) : 0; }, { len: 12, seed: e.seed, t, wisp: 0.8 });
   },
-  // the hundred, bursting out from his cut: burning streaks flung out all round, slowing, turning to point down
-  suBloom(q, e, u, dt, t) {
-    for (let i = 0; i < 100; i++) {
-      const an = hash2(i, 1, e.seed) * TAU, sp = 60 + hash2(i, 2, e.seed) * 140, k = 1 - Math.exp(-dt * 4), r = sp * k / 4 * 4;
-      const x = e.x + Math.cos(an) * r, y = e.y + Math.sin(an) * r * 0.8 + dt * dt * 40, dir = Math.atan2(Math.sin(an) * 0.8 * (1 - k) + k * 1.2, Math.cos(an) * (1 - k));
-      const c = Math.cos(dir), s = Math.sin(dir);
-      for (let j = 0; j < 7; j++) { q.fillStyle = j < 2 ? SU_FIRE[0] : j < 4 ? SU_FIRE[1] : SU_FIRE[2]; q.fillRect(Math.round(x - c * j), Math.round(y - s * j), 1, 1); }
+  // (v0.70.1) the sun behind him at the split: a white burst, then a disc of gold light with rays between the arrows,
+  // turning with them; it shrinks away as they swing down (a floor effect, so he hangs in front of it)
+  suSun(q, e, u, dt, t) {
+    const out = dt > e.turn ? 1 - clamp((dt - e.turn) / 0.15, 0, 1) : 1, R = (22 * easeOut(Math.min(1, dt / 0.22)) + Math.sin(t * 9) * 1) * out, rot = dt * 0.35;
+    if (dt < 0.08) { const r = 22 * (1 - dt / 0.08) + 4; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x, y); if (d > r || (d > r * 0.7 && bayer(x & 7, y & 7) > 0.5)) continue; q.fillStyle = '#ffffff'; q.fillRect(Math.round(e.x + x), Math.round(e.y + y), 1, 1); } }
+    if (R < 1) return;
+    // the rays, out between the rings of arrows
+    for (let i = 0; i < 20; i++) {
+      const an = i / 20 * TAU + rot + 0.08, L = (i % 2 ? 70 : 110) * out;
+      for (let r = R + 2; r < L; r += 1) { if ((r + i) % 2 || hash2(i, r >> 2, 71) < 0.3) continue; q.globalAlpha = 0.5 * (1 - r / L); q.fillStyle = i % 2 ? SU_GOLD[3] : SU_GOLD[4]; q.fillRect(Math.round(e.x + Math.cos(an) * r), Math.round(e.y + Math.sin(an) * r), 1, 1); }
     }
-    if (dt < 0.1) { q.fillStyle = '#ffffff'; q.fillRect(Math.round(e.x) - 3, Math.round(e.y) - 3, 7, 7); }
+    q.globalAlpha = 1;
+    for (let y = -R - 6; y <= R + 6; y++) for (let x = -R - 6; x <= R + 6; x++) {
+      const d = Math.hypot(x, y), bz = bayer((x + 64) & 7, (y + 64) & 7);
+      let c = null;
+      if (d < R * 0.55) c = '#fffbe8'; else if (d < R * 0.8) c = '#ffe090'; else if (d < R) c = bz < 0.5 ? '#ffb040' : '#ffe090';
+      else if (d < R + 6 && bz < 0.55 * (1 - (d - R) / 6)) c = '#ff8a2e';
+      if (c) { q.fillStyle = c; q.fillRect(Math.round(e.x + x), Math.round(e.y + y), 1, 1); }
+    }
+  },
+  // the sun of arrows: the arrow's two halves flying apart, then a hundred copies opening round him ring on ring, gold,
+  // lighting in a sweep round the wheel, turning; at turn each swings to point down and they start to fall
+  suWheel(q, e, u, dt, t) {
+    if (dt < 0.25) {
+      const k = dt / 0.25, sp = easeOut(k) * 26;
+      for (const sg of [-1, 1]) { const x = e.sx + sg * sp, y = e.sy + sg * sp * 0.5 - (sg < 0 ? 4 : -4) * k; for (let j = 0; j < 7; j++) { q.fillStyle = j < 2 ? '#ffffff' : SU_GOLD[3]; q.fillRect(Math.round(x + j * sg * 0.6), Math.round(y - j * 0.8 * sg), 1, 1); } }
+    }
+    if (dt < 0.06) { const L = 120 * (1 - dt / 0.06); for (let i = -L; i <= L; i++) { q.fillStyle = Math.abs(i) < L * 0.3 ? '#ffffff' : SU_GOLD[3]; q.fillRect(Math.round(e.sx + i), Math.round(e.sy), 1, 1); if (Math.abs(i) < L * 0.5) q.fillRect(Math.round(e.sx), Math.round(e.sy + i * 0.6), 1, 1); } }
+    const rot = dt * 0.35, rings = [[16, 30], [32, 54], [52, 80]];
+    rings.forEach(([n, R], r) => {
+      for (let j = 0; j < n; j++) {
+        const dl = 0.03 + r * 0.06 + hash2(j, r, e.seed) * 0.03, kk = clamp((dt - dl) / 0.28, 0, 1); if (kk <= 0) continue;
+        const a0 = j / n * TAU + r * 0.13 + rot, rr = R * (1 - Math.pow(1 - kk, 3)) + Math.sin(kk * Math.PI) * 5;
+        const tk = smooth(clamp((dt - e.turn + 0.05 - hash2(j, r + 5, e.seed) * 0.08) / 0.12, 0, 1)), fall = Math.max(0, dt - e.turn - 0.1);
+        let da = Math.PI / 2 - a0; da = Math.atan2(Math.sin(da), Math.cos(da));
+        const dir = a0 + da * tk, c = Math.cos(dir), s2 = Math.sin(dir);
+        const x = e.x + Math.cos(a0) * rr, y = e.y + Math.sin(a0) * rr + fall * fall * 2600;
+        const lit = dt > 0.15 + (j / n) * 0.24 + r * 0.04, fk = Math.floor(t * 20 + j) % 3;
+        // fire streaming off its tail (once lit), the dark shaft, the bright head, its fletching
+        if (lit) for (let m = 6; m < 16 + fk * 2; m++) { q.fillStyle = m < 9 ? SU_FIRE[0] : m < 12 ? SU_FIRE[1] : SU_FIRE[2]; q.fillRect(Math.round(x - c * m + (m > 11 ? (hash2(j, m, fk) - 0.5) * 2 : 0)), Math.round(y - s2 * m), 1, 1); }
+        for (let m = 0; m < 9; m++) { q.fillStyle = m < 2 ? (lit ? '#ffffff' : SU_GOLD[4]) : lit ? '#3a1a0c' : SU_GOLD[2]; q.fillRect(Math.round(x - c * m), Math.round(y - s2 * m), 1, 1); }
+        if (!lit) { q.fillStyle = SU_GREEN[3]; q.fillRect(Math.round(x - c * 8 - s2), Math.round(y - s2 * 8 + c), 1, 1); }
+      }
+    });
   },
   // the rain at the side: burning arrows coming down on the slant over all of them; each sticks in the ground where it
   // lands and burns a moment
@@ -486,48 +688,63 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
   // all of them; its tail streaming behind; it bursts on them at hitT
   suBird(q, e, u, dt, t) {
     const hk = clamp(dt / e.hitT, 0, 1);
-    if (dt > e.hitT + 0.1) return;
-    const x = lerp(e.x0, e.x1 + 30, hk), y = lerp(e.y0, e.y1, hk) - Math.sin(hk * Math.PI) * 20, S = (0.8 + 0.7 * Math.min(1, dt / 0.25)) * (0.8 + 0.2 * e.k);
-    const K = 12;
-    // its shape, in its own pixels: body, head, beak, three tail streamers, and two wings raised in a V, each a curved
-    // band from the shoulder up and back to its tip, the near one bigger, the far one a beat behind; notches cut into
-    // their back edges for feathers. Gives how hot each point is (0: outside)
-    const wings = [[1, 0, -1], [0.8, 0.7, 1]].map(([sz, lag, sw]) => {
-      const a = 0.45 + 0.6 * (0.5 + 0.5 * Math.sin(dt * 12 - lag)), pts = [];
-      // the near wing sweeps up and back, the far one up and forward: a V over its back
-      for (let i = 0; i <= K; i++) { const s2 = i / K; pts.push([(sw < 0 ? 0 : 8) + (sw < 0 ? -(22 * s2 + 30 * s2 * s2) : 26 * s2 - 22 * s2 * s2) * sz, -(110 * s2 - 12 * s2 * s2) * a * sz - 3, (13 * (1 - s2) + 3) * sz]); }
-      return pts;
-    });
-    const shape = (lx, ly) => {
-      const body = Math.hypot((lx + 4) / 24, ly / 8);
-      if (body < 1) return 1.0 - body * 0.15;
-      if (Math.hypot((lx - 24) / 8, (ly + 6) / 6.5) < 1) return 1.0;
-      if (lx > 30 && lx < 40 && Math.abs(ly + 6 - (lx - 30) * 0.2) < 2 - (lx - 30) * 0.18) return 0.9;
-      if (lx < -20 && lx > -120) { const m = (-20 - lx) / 100; for (let k = -1; k <= 1; k++) { const cy = k * 11 * m + Math.sin(lx * 0.08 + dt * 11 + k * 2) * 5 * m + m * 6; if (Math.abs(ly - cy) < 3.2 * (1 - m) + 0.8) return 0.8 - m * 0.35; } }
-      let best = 0;
-      for (const W of wings) for (let i = 0; i < K; i++) {
-        const [ax, ay, aw] = W[i], [bx, by] = W[i + 1], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1, m = clamp(((lx - ax) * dx + (ly - ay) * dy) / L2, 0, 1);
-        const ox = lx - ax - dx * m, oy = ly - ay - dy * m, d = Math.hypot(ox, oy), s2 = (i + m) / K;
-        const back = ox * -dy + oy * dx < 0, notch = back && Math.sin(s2 * 26) > 0.2 ? 0.5 : 1;
-        if (d < aw * notch) best = Math.max(best, 0.88 - s2 * 0.42);
+    if (dt > e.hitT + 0.1 || (e.until != null && hk >= e.until) || (e.from != null && hk < e.from)) return;
+    let x, y, ang = 0, S;
+    if (e.path) { const b = e.path(hk); x = b.x; y = b.y; ang = b.ang; S = b.S * (0.85 + 0.15 * e.k); }
+    else { x = lerp(e.x0, e.x1 + 30, hk); y = lerp(e.y0, e.y1, hk) - Math.sin(hk * Math.PI) * 20; S = (0.8 + 0.7 * Math.min(1, dt / 0.25)) * (0.8 + 0.2 * e.k); }
+    const K = 12, sh = e.share || {};
+    // its shape (once a frame for both layers), in its own pixels, turned the way it flies: body, head, beak, three tail
+    // streamers, and two wings raised in a V, each a curved band from the shoulder up and back to its tip, the near one
+    // bigger, the far one a beat behind; notches cut into their back edges for feathers. G: how hot each point is (0:
+    // outside); N: the near wing (drawn over him)
+    if (sh.t !== t) {
+      const wings = [[1, 0, -1], [0.8, 0.7, 1]].map(([sz, lag, sw]) => {
+        const a = 0.45 + 0.6 * (0.5 + 0.5 * Math.sin(dt * 12 - lag)), pts = [];
+        for (let i = 0; i <= K; i++) { const s2 = i / K; pts.push([(sw < 0 ? -6 : 8) + (sw < 0 ? -(22 * s2 + 30 * s2 * s2) : 26 * s2 - 22 * s2 * s2) * sz, -(110 * s2 - 12 * s2 * s2) * a * sz - 3, (13 * (1 - s2) + 3) * sz]); }
+        return pts;
+      });
+      const wing = (W, lx, ly) => {
+        let best = 0;
+        for (let i = 0; i < K; i++) {
+          const [ax, ay, aw] = W[i], [bx, by] = W[i + 1], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1, m = clamp(((lx - ax) * dx + (ly - ay) * dy) / L2, 0, 1);
+          const ox = lx - ax - dx * m, oy = ly - ay - dy * m, d = Math.hypot(ox, oy), s2 = (i + m) / K;
+          const back = ox * -dy + oy * dx < 0, notch = back && Math.sin(s2 * 26) > 0.2 ? 0.5 : 1;
+          if (d < aw * notch) best = Math.max(best, 0.88 - s2 * 0.42);
+        }
+        return best;
+      };
+      const rest = (lx, ly) => {
+        const body = Math.hypot((lx + 4) / 24, ly / 8);
+        if (body < 1) return 0.95 - body * 0.2;
+        if (Math.hypot((lx - 24) / 8, (ly + 6) / 6.5) < 1) return 0.9;
+        if (lx > 30 && lx < 40 && Math.abs(ly + 6 - (lx - 30) * 0.2) < 2 - (lx - 30) * 0.18) return 0.9;
+        if (lx < -20 && lx > -120) { const m = (-20 - lx) / 100; for (let k = -1; k <= 1; k++) { const cy = k * 11 * m + Math.sin(lx * 0.08 + dt * 11 + k * 2) * 5 * m + m * 6; if (Math.abs(ly - cy) < 3.2 * (1 - m) + 0.8) return 0.8 - m * 0.35; } }
+        return wing(wings[1], lx, ly);
+      };
+      const c = Math.cos(ang), s = Math.sin(ang), cx = [-128, 48, 48, -128], cy = [-124, -124, 26, 26];
+      const xs = cx.map((v, i) => (v * c - cy[i] * s) * S), ys = cx.map((v, i) => (v * s + cy[i] * c) * S);
+      const L = Math.round(x + Math.min(...xs)), T = Math.round(y + Math.min(...ys)), W = Math.round(Math.max(...xs) - Math.min(...xs)), H = Math.round(Math.max(...ys) - Math.min(...ys));
+      const G = new Float32Array(W * H), N = new Uint8Array(W * H);
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+        const wx = L + i - x, wy = T + j - y, lx = (wx * c + wy * s) / S, ly = (-wx * s + wy * c) / S;
+        const n = wing(wings[0], lx, ly);
+        if (n > 0) { G[j * W + i] = n; N[j * W + i] = 1; } else G[j * W + i] = rest(lx, ly);
       }
-      return best;
-    };
-    const L = Math.round(x - 128 * S), T = Math.round(y - 124 * S), W = Math.round(176 * S), H = Math.round(150 * S);
-    const G = new Float32Array(W * H);
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) G[j * W + i] = shape((L + i - x) / S, (T + j - y) / S);
-    // the fire licking up off it (behind it), then the bird itself over that: hot at its heart, gold to red out along its
-    // wings and tail, a dark red edge round it so it reads against the bright sky
-    skBlaze(q, L, T - 20, W, H + 20, (px, py) => { const i = px - L, j = py - T; return i >= 0 && j >= 0 && i < W && j < H ? G[j * W + i] * 0.6 : 0; }, { len: 16, seed: e.seed, t, wind: -0.7, wisp: 0.85 });
-    const f = Math.floor(dt * 15);
+      Object.assign(sh, { t, L, T, W, H, G, N, c, s });
+    }
+    const { L, T, W, H, G, N } = sh, near = e.part === 'near';
+    // the fire licking up off it (behind it, with the far layer), then the bird itself over that: hot at its heart, gold to
+    // red out along its wings and tail, a dark red edge round it so it reads against the bright sky
+    if (!near) skBlaze(q, L, T - 20, W, H + 20, (px, py) => { const i = px - L, j = py - T; return i >= 0 && j >= 0 && i < W && j < H ? G[j * W + i] * 0.6 : 0; }, { len: 16, seed: e.seed, t, wind: -0.7, wisp: 0.85 });
+    const f = Math.floor(dt * 15), mine = k => G[k] > 0 && (near ? N[k] === 1 : N[k] === 0), on = k => near ? N[k] === 1 : G[k] > 0;
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const h = G[j * W + i]; if (h <= 0) continue;
-      const edge = !(i > 0 && G[j * W + i - 1] > 0 && i < W - 1 && G[j * W + i + 1] > 0 && j > 0 && G[(j - 1) * W + i] > 0 && j < H - 1 && G[(j + 1) * W + i] > 0);
+      const k = j * W + i; if (!mine(k)) continue;
+      const h = G[k], edge = !(i > 0 && on(k - 1) && i < W - 1 && on(k + 1) && j > 0 && on(k - W) && j < H - 1 && on(k + W));
       const fl = hash2(i >> 1, (j >> 1) + f, e.seed) * 0.08;
       q.fillStyle = edge ? '#6a1010' : h + fl > 0.92 ? '#fff4cc' : h + fl > 0.78 ? '#ffc050' : h + fl > 0.64 ? '#ff8a2e' : h + fl > 0.52 ? '#e0481c' : '#a82418';
       q.fillRect(L + i, T + j, 1, 1);
     }
-    q.fillStyle = '#ffffff'; q.fillRect(Math.round(x + 25 * S), Math.round(y - 8 * S), 2, 1);          // its eye
+    if (!near) { const ex = 25 * S, ey = -8 * S; q.fillStyle = '#ffffff'; q.fillRect(Math.round(x + ex * sh.c - ey * sh.s), Math.round(y + ex * sh.s + ey * sh.c), 2, 1); }          // its eye
   },
   // burning feathers drifting down after it bursts: little fire-edged feathers rocking as they fall
   suFeathers(q, e, u, dt, t) {

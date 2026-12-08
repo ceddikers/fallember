@@ -211,3 +211,13 @@ shows through the clouds.
    presses his last key and plunges, and her storm comes down with him.
 
 Built in v0.68.0. Every later pair gets its own area, lines, pose, moments and finish, on the same frame.
+
+### v0.70.1, the user's notes
+
+- Sunfall: "the arrow splitting could be cooler" (now a sun of arrows opening round him, then all turning down);
+  "the rain going down is super epic"; "can the model for the hero not just be some rectangles" (a real sprite from
+  above, built in SunFx.diverFrame); "i want him to fly with the phoenix" (he rides it, SunFx.birdAt/ride).
+- Dawnbreak: he hits the enemies while she sings; each song fills his blade with more light on top of his fire
+  (dbFireLight); full, he comes back for the sun charge; she swirls the petals round the beam (dbHelix); he swings
+  down an Excalibur-style wave of light (dbBeam) and chases it with a shorter fire-light blade (four cuts).
+

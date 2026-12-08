@@ -47,8 +47,9 @@ const Fx = {
   },
   draw(q, t) {
     this.list = this.list.filter(e => t < e.t0 + e.life);
+    this.lastT = t;
     for (const e of this.list) {
-      if (t < e.t0 || e.floor) continue;
+      if (t < e.t0 || e.floor || e.over) continue;
       if (e.place) { Object.assign(e, e.place()); e.place = null; }          // (v0.70.8) placed on the pose it shows on, not the one before
       const u = (t - e.t0) / e.life;
       if (e.type === 'slash') drawSlash(q, e, u);
@@ -61,6 +62,16 @@ const Fx = {
       else if (e.type === 'streak') drawStreak(q, e, u);
       else if (e.type === 'feather') drawFeather(q, e, t - e.t0, u);
       else if (typeof FX_KINDS !== 'undefined' && FX_KINDS[e.type]) FX_KINDS[e.type](q, e, u, t - e.t0, t);
+    }
+  },
+  // (v0.72.0, Night Hunt) effects marked over: drawn by a field over everything else, its front layer included (the
+  // night's dark, and what shows through it), on the clock of the last draw
+  drawOver(q) {
+    const t = this.lastT; if (t == null) return;
+    for (const e of this.list) {
+      if (!e.over || t < e.t0 || t >= e.t0 + e.life) continue;
+      if (e.place) { Object.assign(e, e.place()); e.place = null; }
+      if (typeof FX_KINDS !== 'undefined' && FX_KINDS[e.type]) FX_KINDS[e.type](q, e, (t - e.t0) / e.life, t - e.t0, t);
     }
   },
 };

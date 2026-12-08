@@ -433,3 +433,20 @@ as the shards slice them". The end after his blinks is now:
   the last, and Frozen. Her pillar breaks and she floats down.
 - Gone: the ride down, the spires, the tombs (rsQuake, rsBeam, rsSpires, rsTomb). Still 24 presses; 16 more hits. The
   scene runs to 20.9 s.
+
+### v0.72.0
+
+Night Hunt, the archer and healer's pair move, in the Nightwood (js/pairnight.js, about 17.8 s, 3 + 3 + 6 presses):
+
+- The wood goes black. Only her lantern's pool, its beam and the wound in the sky show through (nhDark, drawn over the
+  fighters). Arrows only show where there is light.
+- Three hunts: the healer swings the lantern and the beam finds a foe (nhSear); the archer looses into the lit spot,
+  one, two, then three arrows, each a Blind (nhStreak, nhHit). Then three moving shots as she runs through the dark.
+- WOW: the archer springs into the treetops, the healer lifts the lantern and it bursts into noon (nhDay): a sun over
+  the trees, shafts through the trunks, the whole wood lit at once. From the air she looses a 12-arrow volley that glows
+  amber in the light (nhVol).
+- Dark again. The healer catches her fall with a light ring (nhRing, nhFlare), they land back to back, the healer
+  holds the beam out on every foe (nhBeam) and the archer fires one burning arrow down it (nhBurn, one flame body);
+  every lit foe bursts (nhPop), Blind on all.
+- New field: the Nightwood (grooved trunks with red rims, moss, ferns, mushrooms, leaf floor, mist, fireflies).
+- Fx gains drawOver: effects marked over draw after the field's front layer, so the dark covers the fighters.

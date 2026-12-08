@@ -92,7 +92,7 @@ MOVES.greatBell = (function () {
   return {
     name: 'Great Bell', who: 'duelist', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, charged: true, hops: true,
     hint: "With the healer. Press the keys while you both charge up. She rings and you skate through them; her bell of light comes down over them, you cut it ringing, then drive your blade into it.",
-    note: "Once a fight. Heals the party a little and strips the enemies' good statuses. Takes the healer's turn too. Both must be in the front three.",
+    note: "Needs both ultimate rings full, and empties them. Once a fight. Heals the party a little and strips the enemies' good statuses. Takes the healer's turn too. Both must be in the front three.",
     lead: [[0.14, 'salute', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [GB.pose - 0.2, 'ready', 0.1]],
     blows: B,
     tail: [[GB.finish - GB.heal - 0.6, 'idle', 0.3]], end: 0.9,

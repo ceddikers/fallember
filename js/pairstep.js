@@ -95,7 +95,7 @@ MOVES.arrowstep = (function () {
   return {
     name: 'Arrowstep', who: 'duelist', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, hops: true,
     hint: "With the archer. Her keys and yours in turns; her fan of arrows, then your key; in turns again; your spin, then her shot through it.",
-    note: "Once a fight. Takes the archer's turn too. Both must be in the front three.",
+    note: "Needs both ultimate rings full, and empties them. Once a fight. Takes the archer's turn too. Both must be in the front three.",
     qte: { groups: Array.from({ length: 19 }, (_, i) => [i]) },
     lead: [[0.14, 'salute', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [AS.pose - 0.1, 'salute', 0.14, 'out'], [AS.pose + 0.9, 'ready', 0.3]],
     blows: B,

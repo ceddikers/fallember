@@ -246,6 +246,15 @@ function autoBasic(F, u, t) {
   return autoDamage(F, u, MOVES[kitBasic(u)], t).dmg;
 }
 
+// (v0.78.0) What a fighter's full ultimate gauge is worth here: its ultimate's damage (on every enemy it reaches), or,
+// for one that helps the party, two basic attacks. 0 without gauges (the test pages).
+function autoUltWorth(F, q, foe) {
+  const m = F.odOn && q && MOVES[KITS[q.kind].ult];
+  if (!m || !foe) return 0;
+  if (m.ally) return 2 * autoBasic(F, q, foe);
+  return (m.all ? F.living('enemy') : [foe]).reduce((n, e) => n + Math.min(e.hp, autoDamage(F, q, m, e).dmg), 0);
+}
+
 // Every choice the hero could make now, with its worth; the best first
 function autoOptions(F) {
   const u = F.turn, K = KITS[u.kind], foes = F.living('enemy'), out = [];
@@ -295,10 +304,17 @@ function autoOptions(F) {
   // that (his own turn is weighed against his other choices already)
   if (typeof pairMovesOf === 'function' && typeof pairOk === 'function' && typeof pairPartner === 'function') for (const id of pairMovesOf(u.kind)) {
     const m = MOVES[id], p = m && pairOk(F, u, m) ? pairPartner(F, u, m) : null; if (!p) continue;
-    let est = 0; for (const e of foes) est += Math.min(e.hp, autoDamage(F, u, m, e).dmg);
+    // (v0.78.0) blow by blow, each on the stats of the one who lands it (the whole move on his stats came out ~40% low)
+    const got = new Map();
+    for (const b of m.blows || []) { const mm = Object.assign({}, m, { blows: [b], el: b.el || m.el }), by = b.partner ? p : u;
+      for (const e of (b.all || m.all ? foes : [foe])) got.set(e, (got.get(e) || 0) + autoDamage(F, by, mm, e).dmg); }
+    let est = 0; for (const [e, n] of got) est += Math.min(e.hp, n);
     const heal = (m.blows || []).some(b => b.healParty) ? F.living('hero').reduce((n, h) => n + Math.min(h.hpMax - h.hp, h.hpMax * 0.25), 0) : 0;
     const big = typeof App !== 'undefined' && (App.runKind === 'boss' || App.runKind === 'elite'), left = foes.reduce((n, e) => n + e.hp, 0);
-    const v = big || left > est * 0.8 ? est + heal - autoBasic(F, p, foe) * 1.2 : -1;
+    // (v0.78.0) it spends both full ultimate gauges: worth his ultimate's place in his choices, plus what it deals
+    // beyond both ultimates and the partner's turn
+    const ultV = (out.find(o => o.cmd === 'ult') || { v: 0 }).v;
+    const v = big || left > est * 0.8 ? ultV + est + heal - autoBasic(F, p, foe) * 1.2 - autoUltWorth(F, p, foe) - autoUltWorth(F, u, foe) : -1;
     if (v > 0) out.push({ cmd: 'skill', move: id, target: foe.id, v });
   }
   out.sort((a, b) => b.v - a.v || (a.target || 0) - (b.target || 0));

@@ -670,7 +670,7 @@ if (typeof CampTalk !== 'undefined') {
     cEnd.call(this);
     if (pair) {
       const id = bondDone(pair);
-      RunUI.msg = { text: id ? bondNames(pair) + ' learned a pair move: ' + MOVES[id].name + '. Find it in the hero\'s Skills.' : bondNames(pair) + ': bond talk ' + bondSeen(pair) + ' of ' + BOND_TALKS[pair].length, t0: App.wall };
+      RunUI.msg = { text: id ? bondNames(pair) + ' learned a pair move: ' + MOVES[id].name + '. Find it in Skills. Both their ultimate rings must be full to use it.' : bondNames(pair) + ': bond talk ' + bondSeen(pair) + ' of ' + BOND_TALKS[pair].length, t0: App.wall };
       if (id) Sfx.play('lvBright');
     }
   };

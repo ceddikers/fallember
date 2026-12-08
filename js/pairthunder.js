@@ -60,7 +60,7 @@ MOVES.thunderline = (function () {
   return {
     name: 'Thunderline', who: 'mage', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, charged: true, el: 'storm', hops: true,
     hint: "With the archer. Press the keys while you both charge up. Your lightning goes into her, and she fights with it.",
-    note: "Once a fight. Takes the archer's turn too. Both must be in the front three. Pushes back every enemy's next turn.",
+    note: "Needs both ultimate rings full, and empties them. Once a fight. Takes the archer's turn too. Both must be in the front three. Pushes back every enemy's next turn.",
     lead: [[0.14, 'gather', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [TL.pose - 0.25, 'gather', 0.1], [TL.pose, 'stormUp', 0.05, 'in'], [TL.pose + 0.4, 'wishCall', 0.15]],
     blows: B,
     tail: [[TL.finish - TL.pop - 0.6, 'idle', 0.3]], end: 0.9,

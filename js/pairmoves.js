@@ -5,6 +5,7 @@
 //  - It sits in the hero's Skills once learned. Both of the pair must be in the front three, standing, and free to
 //    act (not asleep, stunned, frozen, silenced or confused).
 //  - It takes both their turns: the partner's next turn comes a full turn later. (v0.68.0) Once a fight, no Focus.
+//    (v0.78.0) It needs both their ultimate gauges full, and empties both.
 //  - It plays as a scene of its own (js/pairscene.js): the pop, the pair's own area, a pose, a moment each, both together.
 //  - The partner acts it out where they stand, on a pose track of their own (m.pair.keys, drawn by View.poseOf), and a
 //    blow marked partner hits with the partner's stats (engine.js fightResolve).
@@ -50,7 +51,7 @@ const fsPass = (k, extra) => Object.assign({ at: FS.passes[k], input: 'press', h
 MOVES.firestorm = {
   name: 'Firestorm', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true,
   hint: 'With the mage. Her keys charge her lightning; press as it strikes his sword; press each dash; her last key; then his.',
-  note: "Once a fight. Takes the mage's turn too. Both must be in the front three.",
+  note: "Needs both ultimate rings full, and empties them. Once a fight. Takes the mage's turn too. Both must be in the front three.",
   dashAt: FS.passes[0] - 0.08,
   // her three keys; his catch; his four dashes; her last key; his strike from the sky
   qte: { groups: [[0, 1, 2], [3], [4, 5, 6, 7], [8], [9]] },          // (indices among the presses: autos don't count)
@@ -193,6 +194,12 @@ function pairWhyNot(F, u, m) {
   if (!p) return name + ' must be in the front three, standing';
   const busy = PAIR_BUSY.find(id => fxHas(p, id));
   if (busy) return name + ' can\'t act right now';
+  // (v0.78.0) the user, asked what a pair move should cost: both fighters' ultimate gauges, full, and both empty after.
+  // So it is a choice: two ultimates, or one pair move. (The test pages, without gauges, keep it free.)
+  if (F.odOn) {
+    const low = [u, p].filter(q => KITS[q.kind].ult && q.od < OD_MAX);
+    if (low.length) return 'Needs both ultimate rings full. ' + low.map(q => KITS[q.kind].name + ': ' + Math.floor(q.od) + '%').join(', ');
+  }
   return null;
 }
 function pairOk(F, u, m) { return !!m.pair && pairMovesOf(u.kind).includes(Object.keys(MOVES).find(k => MOVES[k] === m)) && !pairWhyNot(F, u, m); }
@@ -245,7 +252,8 @@ if (typeof autoOptions === 'function') {
         // boss, or plenty of health still on the field)
         const left = L.reduce((n, e) => n + e.hp, 0), big = L.some(e => e.hpMax >= 3 * u.hpMax);
         if (!big && left < 0.7 * all) continue;
-        out.push({ cmd: 'skill', move: id, target: t.id, v: dealt - herBasic - basic - AUTO_FOCUS * F.costOf(m, u) * basic });
+        const ults = typeof autoUltWorth === 'function' ? autoUltWorth(F, p, t) : 0;          // (v0.78.0) her gauge, spent too
+        out.push({ cmd: 'skill', move: id, target: t.id, v: dealt - herBasic - basic - ults - AUTO_FOCUS * F.costOf(m, u) * basic });
       }
     }
     out.sort((a, b) => b.v - a.v || (a.target || 0) - (b.target || 0));

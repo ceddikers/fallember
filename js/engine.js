@@ -511,6 +511,7 @@ function fightStart(F, actor, moveId, target) {
   actor.primed = 0;
   if (m.pair && typeof pairPartner === 'function') a.partner = pairPartner(F, actor, m);          // (plan 24) a pair move: the one who does it with them
   if (m.pair) (F.pairUsed = F.pairUsed || {})[Object.keys(MOVES).find(k => MOVES[k] === m)] = true;          // (v0.68.0) once a fight
+  if (m.pair && F.odOn && actor.side === 'hero') for (const q of [actor, a.partner]) if (q && KITS[q.kind].ult) q.od = 0;          // (v0.78.0) a pair move empties both ultimate gauges
   // (v0.74.0) the user: "the buttons need to be in an easier place or just remove the presses throughout the combo and
   // just have a small combo at the start while they charge up". A pair move with a scene opens on a key string (a.pc):
   // the two of them charge up while the keys are pressed in order, then the whole scene plays by itself, every blow

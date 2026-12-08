@@ -97,7 +97,7 @@ MOVES.sunfall = (function () {
   return {
     name: 'Sunfall', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true,
     hint: "With the archer. Her keys for her shots; your cuts; her shot up, your cut at the top; light her last arrow; her last key.",
-    note: "Once a fight. Takes the archer's turn too. Both must be in the front three.",
+    note: "Needs both ultimate rings full, and empties them. Once a fight. Takes the archer's turn too. Both must be in the front three.",
     qte: { groups: [[0], [1], [2, 3, 4], [5], [6], [7], [8]] },
     lead: [[0.14, 'ulCall', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [SU.pose, 'ulCall', 0.16, 'out'], [SU.pose + 0.9, 'ready', 0.3]],
     blows: B,

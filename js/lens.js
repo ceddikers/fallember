@@ -56,9 +56,12 @@ const Lens = {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     const w = Math.round(VW * view.s), h = Math.round(VH * view.s), L = this.gl;
-    // (v0.70.6) a scene's camera tricks for this frame only (set by js/pairscene.js); the lens forgets them once drawn
+    // (v0.70.6) a scene's camera tricks (set by js/pairscene.js each time the camera is worked out). (v0.70.7) The game
+    // can draw more frames than it works out the camera, so they hold for a few frames, then lapse (the scene is over)
+    this.fxN = (this.fxN || 0) + 1;
+    if (this.fx && this.fx.n === undefined) this.fx.n = this.fxN;
+    if (this.fx && this.fxN - this.fx.n > 3) this.fx = null;
     if (this.fx && !o.fx && o !== Lens.plain) o = Object.assign({}, o, { fx: this.fx });
-    this.fx = null;
     if (L && !L.gl.isContextLost()) {
       const k = Math.min(1, 2560 / w), tw = Math.round(w * k), th = Math.round(h * k);
       drawLensGL(L, this, tw, th, o);

@@ -265,3 +265,6 @@ Built in v0.68.0. Every later pair gets its own area, lines, pose, moments and f
   so neither shows twice; the second camera set where its fighter stands at the window's start (`CF_SPW[k].lock`)
   instead of following his sprite; the line slides in from the edge and back out (`cfOpen`, `cfSlide`) with the
   second picture riding on it; the main camera eases in and out instead of cutting.
+- The split's stutter was the lens dropping `Lens.fx` after every drawn frame while the camera (and so `m.pair.lens`)
+  is worked out less often: every other frame showed the main camera in the second half. `Lens.fx` now holds for up
+  to 3 drawn frames after it was last set.

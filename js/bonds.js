@@ -249,6 +249,331 @@ const BOND_TALKS = {
       { who: 'hero', mood: 'deadpan', text: "Deal." },
     ],
   ],
+  // (v0.70.5) the six pairs without the hero, from plan 27 section 5 and plan 12's running things. Each third talk is
+  // where their pair move comes from (docs/plan/28-pair-moves-round-two.md).
+  // The mage and the duelist: "She wants to know what's under the mask. He gives her a new, sillier answer every time."
+  'mage+duelist': [
+    // 1: the scar
+    [
+      { who: 'mage', mood: 'happy', text: "Okay, so. What's under the mask?" },
+      { who: 'duelist', mood: 'sly', text: "A scar. A big one." },
+      { who: 'mage', mood: 'pout', text: "That's too easy." },
+      { who: 'duelist', mood: 'smirk', text: "Easy things are true sometimes." },
+      { who: 'mage', mood: 'determined', text: "Is this one?" },
+      { who: 'duelist', mood: 'laughing', text: "No. But it's a good scar." },
+      { who: 'mage', mood: 'neutral', text: "I'm writing it down anyway. With a question mark." },
+      { who: 'duelist', mood: 'bow', text: "Make it two. I worked hard on that one." },
+    ],
+    // 2: worse answers (a choice: which one she believes)
+    [
+      { who: 'mage', mood: 'determined', text: "New day. New answer. Go." },
+      { who: 'duelist', mood: 'sly', text: "A second mask. A smaller one." },
+      { who: 'mage', mood: 'pout', text: "And under that?" },
+      { who: 'duelist', mood: 'smirk', text: "My twin brother's face. He has mine." },
+      { who: 'mage', mood: 'surprised', text: "That's worse. That's so much worse." },
+      { who: 'duelist', mood: 'laughing', text: "Took me all morning." },
+      { who: 'mage', mood: 'neutral', text: "Okay. I get to believe one.",
+        ask: [
+          { label: 'The small mask', lines: [
+            { who: 'mage', mood: 'giggle', text: "A tiny mask. With a tinier one under it." },
+            { who: 'duelist', mood: 'bow', text: "Masks all the way down." },
+            { who: 'mage', mood: 'happy', text: "I'm drawing it. Hold still." },
+          ] },
+          { label: 'The twin', lines: [
+            { who: 'mage', mood: 'worried', text: "Does he know you have his face?" },
+            { who: 'duelist', mood: 'laughing', text: "He's furious. He writes every week." },
+            { who: 'mage', mood: 'flustered', text: "...I almost believed that. Don't look at me." },
+          ] },
+          { label: 'Neither', lines: [
+            { who: 'mage', mood: 'determined', text: "Neither. You're stalling." },
+            { who: 'duelist', mood: 'neutral', text: "...Yeah. A bit." },
+            { who: 'mage', mood: 'happy', text: "Ha! New line on your page. 'Stalls.'" },
+          ] },
+        ] },
+    ],
+    // 3: someone tired, and a trick with a mirror (Hall of Masks)
+    [
+      { who: 'mage', mood: 'neutral', text: "I stopped guessing." },
+      { who: 'duelist', mood: 'surprised', text: "You? Stopped?" },
+      { who: 'mage', mood: 'neutral', text: "I think under it there's someone really tired." },
+      { who: 'duelist', mood: 'neutral', text: "...", cps: 4 },
+      { who: 'mage', mood: 'worried', text: "Sorry. Was that too much?" },
+      { who: 'duelist', mood: 'bow', text: "You're half right." },
+      { who: 'duelist', mood: 'sly', text: "Want to see a trick with a mirror?" },
+      { who: 'mage', mood: 'surprised', text: "I don't have a mirror." },
+      { who: 'duelist', mood: 'smirk', text: "You have ice. Make me three.", fx: 'frost' },
+      { who: 'mage', mood: 'giggle', text: "Three mirrors. Okay. Why three?" },
+      { who: 'duelist', mood: 'smirk', text: "Two isn't a show." },
+    ],
+  ],
+  // The mage and the archer: "The mage names the monsters. The archer won't use the names. Then one day she does."
+  'mage+archer': [
+    // 1: that one
+    [
+      { who: 'mage', mood: 'happy', text: "The jumpy one today? That's a Hopper." },
+      { who: 'archer', mood: 'neutral', text: "That one." },
+      { who: 'mage', mood: 'pout', text: "It has a name now. I gave it one." },
+      { who: 'archer', mood: 'neutral', text: "It had a face. I shot it." },
+      { who: 'mage', mood: 'determined', text: "And the big shell one is a Grumbler." },
+      { who: 'archer', mood: 'grin', text: "That one too." },
+      { who: 'mage', mood: 'pout', text: "You can't call everything 'that one'." },
+      { who: 'archer', mood: 'neutral', text: "Watch me." },
+    ],
+    // 2: almost (a choice: push or not)
+    [
+      { who: 'archer', mood: 'neutral', text: "Shot one by the river." },
+      { who: 'archer', mood: 'neutral', text: "Long neck. Stripes." },
+      { who: 'mage', mood: 'happy', text: "A Ribbon Neck!" },
+      { who: 'archer', mood: 'neutral', text: "...", cps: 4 },
+      { who: 'mage', mood: 'surprised', text: "Wait. You knew I'd say that." },
+      { who: 'archer', mood: 'sulking', text: "It's a that one." },
+      { who: 'mage', mood: 'determined', text: "You almost said it.",
+        ask: [
+          { label: 'Push', lines: [
+            { who: 'mage', mood: 'happy', text: "Say it. Just once. Ribbon. Neck." },
+            { who: 'archer', mood: 'sulking', text: "No." },
+            { who: 'mage', mood: 'giggle', text: "Your mouth moved!" },
+            { who: 'archer', mood: 'neutral', text: "I yawned." },
+          ] },
+          { label: 'Let it go', lines: [
+            { who: 'mage', mood: 'neutral', text: "Okay. That one. With the stripes." },
+            { who: 'archer', mood: 'surprised', text: "...Thanks." },
+            { who: 'mage', mood: 'happy', text: "I'm still writing Ribbon Neck." },
+          ] },
+        ] },
+    ],
+    // 3: a name out loud (By Name)
+    [
+      { who: 'archer', mood: 'neutral', text: "Six arrows. Biters, mostly." },
+      { who: 'mage', mood: 'surprised', text: "...What did you call them?" },
+      { who: 'archer', mood: 'surprised', text: "...", cps: 4 },
+      { who: 'archer', mood: 'neutral', text: "It's a good name." },
+      { who: 'archer', mood: 'sulking', text: "Don't write that down." },
+      { who: 'mage', mood: 'happy', text: "Already did. In big letters." },
+      { who: 'mage', mood: 'determined', text: "Okay, so. What if I write it on them?" },
+      { who: 'archer', mood: 'neutral', text: "On the monster?" },
+      { who: 'mage', mood: 'casting', text: "Over it. In the air. Glowing." },
+      { who: 'archer', mood: 'aiming', text: "Then I hit the word." },
+      { who: 'mage', mood: 'giggle', text: "And you say it out loud." },
+      { who: 'archer', mood: 'grin', text: "...Maybe." },
+    ],
+  ],
+  // The mage and the healer: "They trade spells for songs, and talk about the other three."
+  'mage+healer': [
+    // 1: the trade
+    [
+      { who: 'healer', mood: 'smile', text: "Teach me a spell. I'll teach you a song." },
+      { who: 'mage', mood: 'happy', text: "Deal! Song first." },
+      { who: 'healer', mood: 'amused', text: "Low note. Then up. Like this." },
+      { who: 'mage', mood: 'determined', text: "La... laaa." },
+      { who: 'healer', mood: 'teasing', text: "That was a door opening." },
+      { who: 'mage', mood: 'pout', text: "Doors are allowed to sing." },
+      { who: 'mage', mood: 'casting', text: "Your turn. A little frost. Point and push." },
+      { who: 'healer', mood: 'surprised', text: "Oh. Oh, my sleeve.", fx: 'frost' },
+      { who: 'mage', mood: 'worried', text: "Sorry! Don't move! It'll crack!" },
+      { who: 'healer', mood: 'amused', text: "It's frozen to my knee." },
+      { who: 'mage', mood: 'giggle', text: "...So we're even?" },
+    ],
+    // 2: the other three (a choice: who first)
+    [
+      { who: 'healer', mood: 'stern', text: "Sit. We're talking about them." },
+      { who: 'mage', mood: 'giggle', text: "About who?" },
+      { who: 'healer', mood: 'smile', text: "The other three. Pick one.",
+        ask: [
+          { label: 'The hero', lines: [
+            { who: 'mage', mood: 'neutral', text: "He eats everything you give him." },
+            { who: 'healer', mood: 'smile', text: "Only him. The others argue." },
+            { who: 'mage', mood: 'determined', text: "Why him, though?" },
+            { who: 'healer', mood: 'amused', text: "He's too tired to argue." },
+            { who: 'mage', mood: 'happy', text: "Writing 'too tired'." },
+            { who: 'healer', mood: 'stern', text: "Write 'eats his greens'." },
+          ] },
+          { label: 'The duelist', lines: [
+            { who: 'mage', mood: 'neutral', text: "Does he take the mask off to eat?" },
+            { who: 'healer', mood: 'amused', text: "Halfway. Like a lid." },
+            { who: 'mage', mood: 'giggle', text: "Like a lid!" },
+            { who: 'healer', mood: 'teasing', text: "Don't tell him I said lid." },
+          ] },
+          { label: 'The archer', lines: [
+            { who: 'healer', mood: 'worried', text: "She doesn't sleep before fights." },
+            { who: 'mage', mood: 'worried', text: "She says she does." },
+            { who: 'healer', mood: 'tired', text: "She only lies about sleep." },
+            { who: 'mage', mood: 'neutral', text: "Should we do something?" },
+            { who: 'healer', mood: 'smile', text: "Extra blanket. Don't tell her." },
+          ] },
+        ] },
+    ],
+    // 3: both at once, by accident (Moon Tide)
+    [
+      { who: 'mage', mood: 'determined', text: "Okay, so, one more try. Your song, my spell." },
+      { who: 'healer', mood: 'smile', text: "Together this time. On three." },
+      { who: 'mage', mood: 'happy', text: "One, two..." },
+      { who: 'healer', mood: 'surprised', text: "...", fx: 'splash', cps: 4 },
+      { who: 'mage', mood: 'surprised', text: "Is the fire... wet?" },
+      { who: 'healer', mood: 'surprised', text: "It's light. It's moving like water." },
+      { who: 'mage', mood: 'giggle', text: "It went round the pot! Twice!" },
+      { who: 'healer', mood: 'amused', text: "Look at the soup." },
+      { who: 'mage', mood: 'happy', text: "It's glowing." },
+      { who: 'healer', mood: 'stern', text: "Eat it anyway." },
+    ],
+  ],
+  // The duelist and the archer: "She is the only one who never claps. He likes her for it, and asks her what he got wrong."
+  'duelist+archer': [
+    // 1: four claps
+    [
+      { who: 'duelist', mood: 'smirk', text: "You saw the spin? The last one?" },
+      { who: 'archer', mood: 'neutral', text: "Yes." },
+      { who: 'duelist', mood: 'bow', text: "Everyone clapped." },
+      { who: 'archer', mood: 'neutral', text: "Four people clapped." },
+      { who: 'duelist', mood: 'sly', text: "And you?" },
+      { who: 'archer', mood: 'grin', text: "Hands were busy." },
+      { who: 'duelist', mood: 'laughing', text: "Not even a little clap?" },
+      { who: 'archer', mood: 'neutral', text: "No." },
+      { who: 'duelist', mood: 'smirk', text: "...Huh. I like that." },
+      { who: 'archer', mood: 'neutral', text: "Weird." },
+    ],
+    // 2: the left foot (a choice)
+    [
+      { who: 'duelist', mood: 'neutral', text: "Okay. What was wrong with it?" },
+      { who: 'archer', mood: 'neutral', text: "Your left foot." },
+      { who: 'duelist', mood: 'surprised', text: "My left foot?" },
+      { who: 'archer', mood: 'neutral', text: "It lands late." },
+      { who: 'duelist', mood: 'laughing', text: "Nobody's ever told me that!" },
+      { who: 'archer', mood: 'grin', text: "Nobody watches feet." },
+      { who: 'duelist', mood: 'sly', text: "What do I do with that?",
+        ask: [
+          { label: 'Ask for more', lines: [
+            { who: 'duelist', mood: 'neutral', text: "What else? Go on." },
+            { who: 'archer', mood: 'neutral', text: "Elbow. And your face." },
+            { who: 'duelist', mood: 'surprised', text: "My face?" },
+            { who: 'archer', mood: 'neutral', text: "Too pleased." },
+            { who: 'duelist', mood: 'laughing', text: "Fair. Took me years to look this pleased." },
+          ] },
+          { label: 'Try it now', lines: [
+            { who: 'duelist', mood: 'smirk', text: "Watch. Left foot first.", fx: 'skate' },
+            { who: 'duelist', mood: 'sly', text: "Better?" },
+            { who: 'archer', mood: 'neutral', text: "Worse." },
+            { who: 'duelist', mood: 'laughing', text: "Worse! Great. Again tomorrow." },
+          ] },
+        ] },
+    ],
+    // 3: again, and she shoots when it's right (No Applause)
+    [
+      { who: 'duelist', mood: 'smirk', text: "Fixed the foot. Took me nine days." },
+      { who: 'archer', mood: 'neutral', text: "Show me." },
+      { who: 'duelist', mood: 'bow', text: "No crowd. Just you.", fx: 'skate' },
+      { who: 'archer', mood: 'neutral', text: "...", cps: 4 },
+      { who: 'duelist', mood: 'sly', text: "Well?" },
+      { who: 'archer', mood: 'neutral', text: "Better." },
+      { who: 'duelist', mood: 'laughing', text: "No clap?" },
+      { who: 'archer', mood: 'aiming', text: "Again. I'll shoot when it's right." },
+      { who: 'duelist', mood: 'surprised', text: "Shoot at me?" },
+      { who: 'archer', mood: 'grin', text: "Near you." },
+      { who: 'duelist', mood: 'smirk', text: "...Deal. Mind the mask." },
+    ],
+  ],
+  // The duelist and the healer: "She talks to him the same way with the mask on or off."
+  'duelist+healer': [
+    // 1: the bowl (his mask off)
+    [
+      { who: 'healer', mood: 'smile', text: "Bowl. Both hands." },
+      { who: 'duelistBare', mood: 'surprised', text: "Oh. Thanks." },
+      { who: 'healer', mood: 'smile', text: "Too hot?" },
+      { who: 'duelistBare', mood: 'neutral', text: "No. You didn't say anything." },
+      { who: 'healer', mood: 'amused', text: "About the soup?" },
+      { who: 'duelistBare', mood: 'bow', text: "About my face." },
+      { who: 'healer', mood: 'surprised', text: "Is something wrong with it?" },
+      { who: 'duelistBare', mood: 'laughing', text: "No. Nothing. Forget it." },
+      { who: 'healer', mood: 'stern', text: "Eat first. Then forget it." },
+    ],
+    // 2: on, off, on (a choice: ask her or not)
+    [
+      { who: 'duelist', mood: 'smirk', text: "Soup's good." },
+      { who: 'healer', mood: 'smile', text: "More?" },
+      { who: 'duelistBare', mood: 'neutral', text: "...Still good." },
+      { who: 'healer', mood: 'smile', text: "More?" },
+      { who: 'duelist', mood: 'sly', text: "And now?" },
+      { who: 'healer', mood: 'amused', text: "You're being strange. More?",
+        ask: [
+          { label: 'Ask her', lines: [
+            { who: 'duelistBare', mood: 'neutral', text: "It doesn't change anything for you? On or off?" },
+            { who: 'healer', mood: 'smile', text: "You're hungry both ways." },
+            { who: 'duelistBare', mood: 'surprised', text: "...That's it?" },
+            { who: 'healer', mood: 'stern', text: "Sit. That's it." },
+          ] },
+          { label: 'Let it go', lines: [
+            { who: 'duelist', mood: 'laughing', text: "Yes. More, please." },
+            { who: 'healer', mood: 'teasing', text: "That's your third bowl." },
+            { who: 'duelist', mood: 'bow', text: "Took me three to be sure." },
+          ] },
+        ] },
+    ],
+    // 3: skate while she sings (Plain Face)
+    [
+      { who: 'healer', mood: 'neutral', text: "Can I ask you something?" },
+      { who: 'duelist', mood: 'neutral', text: "Sure." },
+      { who: 'healer', mood: 'smile', text: "Skate while I sing. I want to see it." },
+      { who: 'duelist', mood: 'surprised', text: "On the pond? Now?" },
+      { who: 'healer', mood: 'stern', text: "It's frozen. I checked. Twice." },
+      { who: 'duelist', mood: 'laughing', text: "You checked twice?" },
+      { who: 'duelist', mood: 'sly', text: "Mask on or off?" },
+      { who: 'healer', mood: 'amused', text: "I can't tell the difference." },
+      { who: 'duelistBare', mood: 'smirk', text: "...Off, then." },
+      { who: 'healer', mood: 'smile', text: "Sit first. Lace your boots." },
+    ],
+  ],
+  // The archer and the healer: "They disagree about the wound more than anyone. They are also each other's best friend."
+  'archer+healer': [
+    // 1: one blanket
+    [
+      { who: 'healer', mood: 'stern', text: "Move over. It's my blanket too." },
+      { who: 'archer', mood: 'neutral', text: "Half. Not that half." },
+      { who: 'healer', mood: 'teasing', text: "You're on the warm side." },
+      { who: 'archer', mood: 'grin', text: "Got here first." },
+      { who: 'healer', mood: 'neutral', text: "You still want it shut." },
+      { who: 'archer', mood: 'neutral', text: "Yes." },
+      { who: 'healer', mood: 'stern', text: "Not yet." },
+      { who: 'archer', mood: 'neutral', text: "Yes." },
+      { who: 'healer', mood: 'smile', text: "Not yet. Move over." },
+      { who: 'archer', mood: 'sulking', text: "...Fine." },
+    ],
+    // 2: worse, and one falls asleep (a choice: which)
+    [
+      { who: 'archer', mood: 'determined', text: "Every night it's open, more come down." },
+      { who: 'healer', mood: 'stern', text: "And if shutting it hurts him?" },
+      { who: 'archer', mood: 'neutral', text: "Then it hurts." },
+      { who: 'healer', mood: 'angry', text: "You don't mean that." },
+      { who: 'archer', mood: 'sulking', text: "I mean most of it." },
+      { who: 'healer', mood: 'tired', text: "We're both too tired for this.",
+        ask: [
+          { label: 'The archer nods off', lines: [
+            { who: 'archer', mood: 'neutral', text: "Most of it... is...", cps: 10 },
+            { who: 'healer', mood: 'amused', text: "Asleep. Mid-word. Of course." },
+            { who: 'healer', mood: 'smile', text: "Not yet. Goodnight." },
+          ] },
+          { label: 'The healer nods off', lines: [
+            { who: 'healer', mood: 'tired', text: "If we just... wait a...", cps: 10 },
+            { who: 'archer', mood: 'sulking', text: "Asleep. On my arm." },
+            { who: 'archer', mood: 'neutral', text: "...Fine. Not yet." },
+          ] },
+        ] },
+    ],
+    // 3: after this (Lantern Volley)
+    [
+      { who: 'archer', mood: 'neutral', text: "Still want it shut." },
+      { who: 'healer', mood: 'neutral', text: "Still not yet." },
+      { who: 'archer', mood: 'neutral', text: "After this, we fight properly." },
+      { who: 'healer', mood: 'smile', text: "After this. Loud. With yelling." },
+      { who: 'archer', mood: 'grin', text: "You can't yell." },
+      { who: 'healer', mood: 'teasing', text: "I'll learn." },
+      { who: 'healer', mood: 'healing', text: "Here. Shoot through my lantern." },
+      { who: 'archer', mood: 'surprised', text: "Through it?" },
+      { who: 'healer', mood: 'smile', text: "It'll light the arrow. Try." },
+      { who: 'archer', mood: 'aiming', text: "...", fx: 'twang', cps: 4 },
+      { who: 'archer', mood: 'grin', text: "Again." },
+      { who: 'healer', mood: 'stern', text: "Sit first. Then again." },
+    ],
+  ],
 };
 
 // ---------------------------------------------------------------- the bond itself
@@ -347,7 +672,13 @@ if (typeof CampTalk !== 'undefined') {
     // a line's sound and flash, as it starts
     if (L && L.fx && !L.fxT) { L.fxT = App.wall; Sfx.play(L.fx); }
     if (L && L.fxT && App.wall - L.fxT < 0.25) { const g = UI.g; g.save(); g.globalAlpha = 0.5 * (1 - (App.wall - L.fxT) / 0.25); uiBox(0, 0, AW, AH, '#d8ccff'); g.restore(); }
-    cDraw.call(this);
+    // (v0.70.5) in a bond talk the two face each other: the first of the pair on the left, the second on the right
+    // (by seat, the mage, archer and healer all sit right of the fire, and the duelist left)
+    if (this.bond && typeof Camp !== 'undefined') {
+      const [pa, pb] = this.bond.split('+'), S0 = Camp.SEATS, side = k => ({ x: k === pa ? 100 : 500, y: 0, dir: 1 });
+      Camp.SEATS = Object.assign({}, S0, { [pa]: side(pa), [pb]: side(pb) }, pa === 'duelist' || pb === 'duelist' ? { duelistBare: side('duelist') } : {});
+      try { cDraw.call(this); } finally { Camp.SEATS = S0; }
+    } else cDraw.call(this);
     const A = asking(this);
     if (A) this.askRects(A).forEach(([x, y, w, h], i) => {
       const on = i === (this.askSel || 0);
@@ -409,3 +740,6 @@ if (typeof RunUI !== 'undefined') {
     g.restore();
   };
 }
+
+// (v0.70.5) the duelist with his mask off talks under the same name (portrait row duelistBare)
+if (typeof CampTalk !== 'undefined' && CampTalk.NAMES && !CampTalk.NAMES.duelistBare) CampTalk.NAMES.duelistBare = CampTalk.NAMES.duelist;

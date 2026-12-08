@@ -336,3 +336,21 @@ The user: "make him bend forward and jump, like animate the whole process".
   far he is bent (`hb`) and his squash or stretch (`sq`).
 - Four hops instead of five, so each is slow enough to read: on each arrow (`SU_RIDE` 0.2 s) he lands into `absorb`,
   rises to the crouch, bends forward into `wind`, and springs out of it into the stretch, tuck and reach.
+
+### v0.71.0
+
+The user: "go ahead and develop these pair skills" (plan 28, in its build order). The first: **Arrowstep**, the duelist
+and the archer (js/pairstep.js), in its own place, the Red Canyon at sunset.
+
+- Six keys in turns: she shoots, he blinks to the arrowhead just before it lands and cuts with it (a Mark each).
+- Four of her keys: arrows into the canyon walls, left and right; he blinks onto each, kicks off and comes down
+  through one of them.
+- The WOW: her fan of twelve arrows, slowed right down. He blinks onto each in turn and leaves a copy of himself
+  standing on it (drawn from his own art, washed violet, flickering). His key: all twelve cut at once, black flash.
+- Five keys in turns: the copies are used up a few at a time, running in with her arrows or with him.
+- His key: up into a spin, a wheel of violet, coming down onto her line. Her key: one arrow through the middle of it,
+  out the far side as a violet and green drill through all of them; every Mark goes off (the engine now spends each
+  enemy's Marks on a blow that hits all of them, not only the target's).
+- Back to back beside her, then home.
+- Not done from the plan: the river far below, her three arrows on the string at the pose, and "every hit that
+  spends a Mark is a crit".

@@ -1104,7 +1104,10 @@ function fightResolve(F, a, b) {
     if (allB || arc || pierce) for (const o of F.living('enemy')) if (o !== a.target) {
       if (el) { const x = fightElement(o, b.def, m); F.aff[o.kind + ':' + el] = x > 1 ? 'weak' : x < 1 ? 'resist' : 'normal'; }
       if (mk > 0) o.marks = Math.min(a.actor.markMax, o.marks + mk);
-      splash.push({ unit: o, arc, marked: mk > 0, dmg: fightDamage(by, o, b.def, m, boost * (arc ? ECHO_ARC : pierce ? pierce : 1) * (m.cost ? M.skillMul : 1) * timing * (crit ? critMul(a.actor) : 1) * (o.broken ? M.breakMult : 1) * fightSpread(F), F.K) });
+      // (v0.71.0, Arrowstep's drill) a finisher on all of them takes every enemy's Marks, each its own
+      const rp = allB && b.def.reap && inTime && o.marks ? 1 + (b.def.reap + (M.reapMore || 0)) * markWorth(F, o) : 1;
+      if (rp > 1) { o.marks = 0; o.gold = 0; }
+      splash.push({ unit: o, arc, marked: mk > 0, dmg: fightDamage(by, o, b.def, m, rp * boost * (arc ? ECHO_ARC : pierce ? pierce : 1) * (m.cost ? M.skillMul : 1) * timing * (crit ? critMul(a.actor) : 1) * (o.broken ? M.breakMult : 1) * fightSpread(F), F.K) });
     }
     // (healAll: the blow also mends every hero standing, MAG times it, by this press's timing)
     if (b.def.healAll) for (const h of F.living('hero')) {

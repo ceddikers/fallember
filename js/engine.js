@@ -835,7 +835,7 @@ function fightDamage(from, to, d, m, mul, K = DEF_K) {
 }
 // (plan 16, Lantern Moth) a kit's aloft k: it hangs out of reach, so the physical part of a blow that isn't an arrow
 // (d.arrow) takes only k of its damage, until it is broken and falls into reach
-const fightAloft = (to, d) => { const K = KITS[to.kind]; return K && K.aloft && !d.arrow && !to.broken && !(to.grounded > 0) ? K.aloft : 1; };
+const fightAloft = (to, d) => { const K = KITS[to.kind]; return K && K.aloft && !d.arrow && !d.shaft && !to.broken && !(to.grounded > 0) ? K.aloft : 1; };
 // (plan 16, Thing on the Roof) a kit's aloftStag: while it hangs out of reach, a physical blow that isn't an arrow fills
 // its stagger gauge by the same share (arrows and spells bring it down). to.grounded: its turns on the floor after it
 // was brought down (a kit's grounded), open to every blow; counted down as it acts.
@@ -1116,7 +1116,7 @@ function fightResolve(F, a, b) {
     const perfectSoFar = fightPresses(a).every(q => q.i > b.i || q.grade === 'clean');
     // (v0.31.0) Blind: only a clean press lands a physical blow
     const blindMiss = inTime && !clean && phys && fxHas(a.actor, 'blind');
-    evaded = blindMiss || inTime && !a.actor.markMax && (b.def.str || 0) > (b.def.mag || 0) && (!!(F.script && F.script.evade && F.script.evade(F, a, b))
+    evaded = blindMiss || inTime && !a.actor.markMax && !b.def.noEvade && (b.def.str || 0) > (b.def.mag || 0) && (!!(F.script && F.script.evade && F.script.evade(F, a, b))
       || (!(perfectSoFar && (a.target.st.eva || 0) < EVA_HIGH) && fightEvade(F, a.target, clean)));
     crit = !evaded && inTime && (sure || fightCrit(F, a.actor, clean));
     if (clean && !evaded) a.target.opened = true;

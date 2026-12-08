@@ -87,6 +87,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/plus/mage.js?v=0.63.0"></script>
 <script src="../js/plus/duelist.js?v=0.63.0"></script>
 <script src="../js/plus/archer.js?v=0.63.0"></script>
+<script src="../js/plus/archer-lore.js?v=0.63.0"></script>
 <script src="../js/plus/healer.js?v=0.63.0"></script>
 <script src="../js/view.js?v=0.63.0"></script>
 <script src="../js/glossary.js?v=0.63.0"></script>
@@ -219,6 +220,7 @@ if (Q.get('down')) { const h = F.units[0]; h.down = true; h.hp = 0; }
 const MSEQ = Q.get('mseq') ? Q.get('mseq').split(',') : null;          // (v0.28.1) &mseq=remise,tierce,coup: the companion's moves in turn
 if (MSEQ) { let k = 0; const bc1 = botChoose; botChoose = Bb => { const u = Bb.F.turn; if (u.kind !== COMP.split(',')[0]) return bc1(Bb); u.focus = FOCUS_MAX; const id = MSEQ[Math.min(k++, MSEQ.length - 1)], tgt = Bb.F.living('enemy')[0]; return Bb.F.choose({ cmd: id === kitBasic(u) ? 'attack' : 'skill', move: id, target: tgt.id }); }; }
 const MMV = Q.get('mmove');
+if (MMV && MOVES[MMV] && MOVES[MMV].lore) KITS.archer.lore = [MMV];          // (plan 29) a lore move she hasn't learned here
 if (MMV) { const bc0 = botChoose; botChoose = Bb => { const u = Bb.F.turn; if (u.kind !== COMP.split(',')[0]) return bc0(Bb); u.focus = FOCUS_MAX; const m = MOVES[MMV], tgt = m.ally ? Bb.F.living('hero').sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0] : Bb.F.living('enemy')[0]; if (MOVES[MMV].lore) KITS[u.kind].lore = [MMV]; else if (!MOVES[MMV].ult && MMV !== KITS[u.kind].basic && !KITS[u.kind].skills.includes(MMV)) KITS[u.kind].skills.push(MMV); if (MOVES[MMV].resCost) u.chime = Math.max(u.chime || 0, MOVES[MMV].resCost);          // (v0.53.0) a move not in the kit yet (plan 17's) is put in it; Resonance enough for it          // (v0.45.0) a lore move is used from her Lore row
     return Bb.F.choose({ cmd: MMV === KITS[u.kind].basic ? 'attack' : MMV === KITS[u.kind].ult ? 'ult' : MOVES[MMV].lore ? 'lore' : 'skill', move: MMV, target: tgt.id, blind: Q.get('blind') === '1' }); }; }
 // (v0.48.0) &item=potion|draught|clear|ash: whoever of the party acts first throws it, to the most hurt (Rising Ash:

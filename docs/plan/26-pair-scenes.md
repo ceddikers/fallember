@@ -493,3 +493,23 @@ The user: the two archer moves were "just.. shooting arrows", and the presses al
   through all of them like a whip. Then the mage draws a line along the ground, the archer jumps over them and shoots
   it, and a wall of bolts goes up the whole length. Shocked on all of them.
 - The mage and archer's third bond talk now ends on her lightning going into the archer's bow.
+
+### v0.74.1
+
+The user, on the new Night Hunt: the beam "was just an idea, i want them to do a bunch of other cool stuff during it
+too tho, like the others", and "i dont know why the archer is in melee range". Asked for a list; the user picked all of
+it, plus a special arrow from her quiver and a buff from the healer at the start. Now about 19.8 s:
+
+- **Start:** the archer pulls one special arrow out of her quiver and holds it up (it glints). The healer pours light
+  over her: a green and amber aura that stays on her for the rest of the move.
+- **Lighthouse:** in the dark, the healer's lantern turns like a lighthouse onto each enemy; each time it finds one, a
+  shot from the archer far back in the dark, a line of light back to her. Each one is marked.
+- **Ricochet:** one arrow bounces off a tree, through one, off a tree, through the next.
+- **Mirror motes:** the healer scatters motes of light in the air; two arrows bounce mote to mote into them.
+- **Bell-lit spiral:** a volley up; the healer's bell turns each arrow to light and splits it in three; they come down
+  on them in a turning spiral.
+- **Comet:** the healer whirls her light and flings it through them; the archer shoots into it and it bursts.
+- **The gift and the beam** as before (the marks burst).
+- **The cage** (the end, in place of the arrow rain): she lobs arrows into the ground all round them; the healer's light
+  runs up out of each and joins them into a cage, and it snaps shut on them. Blind on all of them.
+- The archer never leaves the back of the field during the hunt.

@@ -1,38 +1,49 @@
 'use strict';
-// NIGHT HUNT (v0.72.0; remade v0.74.0), the archer and the healer: their pair move (plan 28). It plays as a scene in the
-// Nightwood (painted here), through js/pairscene.js, with effects of its own here, every one drawn for this move.
+// NIGHT HUNT (v0.72.0; remade v0.74.0, rebuilt v0.74.1), the archer and the healer: their pair move (plan 28). It plays
+// as a scene in the Nightwood (painted here), through js/pairscene.js, with effects of its own here, every one drawn
+// for this move.
 // v0.74.0, the user: "it needs to be more than just shooting arrows ... the archer's bow getting charged up with light
 // energy and shooting a giant beam of light". The dark stays (the user: "the idea of the darkness is pretty cool").
-// The idea: the healer's lantern is the only light in the forest, and she gives all of it to the archer's bow.
+// v0.74.1, the user: the beam "was just an idea, i want them to do a bunch of other cool stuff during it too", and "i
+// dont know why the archer is in melee range": she stays far back in the dark and shoots. The user picked every idea:
+// a special arrow out of her quiver at the start, the healer's aura on her, sniping in a lighthouse sweep, a ricochet
+// through the trees, mirror motes, bell-lit arrows in a spiral, the comet throw, and a cage of arrows.
 // The WOW moment: the light poured into her bow grows it into a bow of light taller than the trees; she draws it on
 // one knee and lets go a beam as wide as a door that burns a road through the dark and through every one of them.
 //
-//   the pose       the healer lifts her lantern; the archer steps back out of its light and is gone.
-//   dark           everything goes black but the lantern's light, and the wound's red through the branches.
-//   marks          the healer sweeps her light over them; out of the dark the archer's one arrow splits into a thread
-//                  of green for each of them, and leaves a mark of light glowing on each.
-//   the gift       the archer walks into the light and kneels in front of her, bow up. The healer holds out the
-//                  lantern and its light pours into the bow in a twisting stream; the bow's limbs grow out of light,
-//                  longer and longer, a ring of runes turning under her. The healer lifts the lantern and pours again,
-//                  brighter, as the archer draws: the string comes back and an arrow of light grows along it. The
-//                  whole forest's light pulls in toward its head. A breath where everything goes still.
-//   the beam       she lets go. White, then black. A beam of light out of the bow, across the whole field, through
-//                  every one of them, the dark burned off along it, the ground under it lit; it pours for a second and
-//                  pushes her back on her knee, the healer bracing behind her. Every mark on them bursts.
-//   the rain       the beam breaks into a field of light hanging over them. The healer rings her bell and each mote
-//                  turns into an arrow pointing down; the archer shoots one arrow up into the middle of it, and it all
-//                  falls on them. Blinded, all of them.
+//   the pose       the healer lifts her lantern. The archer reaches back into her quiver and pulls out one arrow
+//                  that isn't like the others, its head glowing, and holds it up. The healer pours a little of her
+//                  light over her: an aura of green and amber round her, there the whole time after.
+//   dark           everything goes black but the lantern's light and the archer's aura, far back in the dark.
+//   lighthouse     the healer holds the lantern high and its light turns like a lighthouse from one of them to the
+//                  next; each time it finds one, a shot out of the dark, a line of light back to the archer. Marked.
+//   ricochet       one arrow off a tree, through the first, off a tree, through the next, and on, a green zigzag.
+//   mirror motes   the healer scatters motes of light into the air between them; the archer's two arrows bounce mote
+//                  to mote and come at them from where they aren't looking.
+//   bell-lit       a volley up into the dark; the healer rings her bell and each arrow turns into light and splits
+//                  in three; they come down on them as one turning spiral.
+//   the throw      the healer whirls her light over her head and flings it through all of them, a ball of it with a
+//                  long ribbon behind; the archer shoots into it and it bursts. It comes back to the lantern.
+//   the gift       the archer kneels in front of her, bow up. The lantern's light pours into the bow; its limbs grow
+//                  out of light, taller than the trees. She draws. A breath where everything goes still.
+//   the beam       she lets go. White, then black. A beam of light across the whole field, through every one of them;
+//                  it pushes her back on her knee, the healer bracing behind her. Every mark bursts.
+//   the cage       she lobs arrows into the ground all round them; the healer's light runs up out of each and joins
+//                  them into a cage of light, and it snaps shut on them. Blinded, all of them.
 //   after          the light comes back to the forest slowly, the mist glowing; back to back, the lantern lit again.
 
 const NH = {
-  pose: 4.1, dark: 4.45,
-  sweep: 4.7, mark: 5.2, split: 5.36, marks: 5.56,
-  walk: 6.0, kneel: 6.5, pour: 6.6, grow: 6.9, surge: 7.75, draw: 7.9, full: 8.6, hush: 8.95,
-  loose: 9.25, rays: [9.3, 9.5, 9.7, 9.9, 10.1, 10.3], thin: 10.3, break: 10.55,
-  toll: 11.15, up: 11.45, burst: 11.62, rain0: 11.72, rainGap: 0.07, rainN: 8,
-  pop: 12.42, after: 12.85, light: 13.0, home: 14.6, finish: 15.8,
+  pose: 4.1, reach: 4.3, show: 4.55, buff: 4.85, dark: 5.45,
+  turn: 5.6, snipe: [5.88, 6.24, 6.6],
+  rico: 6.98, ricoHit: [7.14, 7.3, 7.46],
+  scatter: 7.72, moteShot: 8.02, moteHit: 8.3,
+  volley: 8.6, toll: 8.82, spiral: [9.05, 9.17, 9.29],
+  whirl: 9.45, fling: 9.95, meet: 10.33, comeback: 10.8,
+  walk: 10.45, kneel: 10.95, pour: 11.05, grow: 11.35, surge: 12.2, draw: 12.35, full: 13.05, hush: 13.4,
+  loose: 13.7, rays: [13.75, 13.95, 14.15, 14.35, 14.55, 14.75], thin: 14.75, break: 15.0,
+  cage: 15.2, posts: [15.3, 15.38, 15.46, 15.54, 15.62, 15.7], link: 15.95, pop: 16.35,
+  after: 16.8, light: 16.95, home: 18.55, finish: 19.75,
 };
-NH.rain = Array.from({ length: NH.rainN }, (_, j) => +(NH.rain0 + j * NH.rainGap).toFixed(3));
 const NH_GREEN = ['#0e2414', '#1f5a26', '#3fae3a', '#9ae878', '#f0ffe0'];          // hers
 const NH_AMBER = ['#3a1a06', '#c06a10', '#f0a830', '#ffe9a8', '#ffffff'];          // the lantern's
 const NH_KNEEL = [262, 288];          // where the archer kneels to take the light (the healer behind her)
@@ -42,64 +53,91 @@ MOVES.nightHunt = (function () {
   const B = [];
   // the archer's whole track rides on the first blow (times from its moment)
   const track = [
-    [4.85, 'nock', 0.1], [5.0, 'draw', 0.08], [5.12, 'full', 0.06], [NH.mark, 'loose', 0.03, 'in'], [NH.mark + 0.12, 'looseF', 0.1, 'out'], [5.75, 'ready', 0.2],
+    // the special arrow: reached for over her shoulder, held up
+    [NH.reach - 0.08, 'nhReach', 0.12], [NH.show, 'nhShow', 0.1, 'out'], [NH.buff + 0.35, 'ready', 0.2],
+    // the lighthouse: a shot each time the light finds one
+    ...NH.snipe.flatMap(s => [[s - 0.2, 'draw', 0.06], [s - 0.1, 'full', 0.05], [s - 0.04, 'loose', 0.03, 'in'], [s + 0.08, 'looseF', 0.08, 'out']]),
+    // the ricochet
+    [NH.rico - 0.25, 'draw', 0.08], [NH.rico - 0.12, 'full', 0.06], [NH.rico, 'loose', 0.03, 'in'], [NH.rico + 0.12, 'looseF', 0.1, 'out'],
+    // two into the motes
+    [NH.moteShot - 0.15, 'full', 0.06], [NH.moteShot, 'loose', 0.03, 'in'], [NH.moteShot + 0.04, 'full', 0.03], [NH.moteShot + 0.08, 'loose', 0.03, 'in'], [NH.moteShot + 0.2, 'looseF', 0.1, 'out'],
+    // the volley up
+    [NH.volley - 0.25, 'drawUp', 0.08], [NH.volley - 0.12, 'fullUp', 0.06], [NH.volley, 'looseUp', 0.03, 'in'], [NH.volley + 0.14, 'looseUpF', 0.12, 'out'], [NH.volley + 0.45, 'ready', 0.2],
+    // into the thrown light
+    [NH.meet - 0.32, 'draw', 0.08], [NH.meet - 0.16, 'full', 0.06], [NH.meet - 0.04, 'loose', 0.03, 'in'], [NH.meet + 0.1, 'looseF', 0.1, 'out'],
+    // the gift and the beam
     [NH.kneel - 0.1, 'nhKnee', 0.25], [NH.draw, 'nhKnDraw', 0.5], [NH.full, 'nhKnFull', 0.3], [NH.loose, 'nhKnLoose', 0.03, 'in'], [NH.loose + 0.25, 'nhKnPush', 0.2],
-    [NH.break, 'knLooseF', 0.25], [NH.toll - 0.25, 'ready', 0.2], [NH.up - 0.3, 'drawUp', 0.1], [NH.up - 0.14, 'fullUp', 0.1], [NH.up, 'looseUp', 0.03, 'in'], [NH.up + 0.14, 'looseUpF', 0.15, 'out'],
+    [NH.break, 'knLooseF', 0.2],
+    // the cage: three lobs, two arrows each
+    [NH.cage - 0.05, 'drawUp', 0.08], ...[0, 2, 4].flatMap(i => [[NH.posts[i] - 0.17, 'fullUp', 0.04], [NH.posts[i] - 0.13, 'looseUp', 0.02, 'in']]),
+    [NH.posts[5] + 0.05, 'looseUpF', 0.1, 'out'], [NH.link - 0.1, 'ready', 0.2], [NH.pop - 0.05, 'braced', 0.05, 'in'],
     [NH.after, 'nhB2B', 0.3], [NH.home - 0.1, 'ready', 0.2],
   ];
-  B.push({ at: NH.mark, input: 'auto', beat: true, wt: 0, nhTrack: true, keys: track.map(k => [+(k[0] - NH.mark).toFixed(3), ...k.slice(1)]) });
-  // marks: her one arrow, split, a thread into each of them
-  B.push({ at: NH.marks, input: 'auto', hop: 0, all: true, wt: 3, str: 0.6, nhMark: true, keys: [] });
+  B.push({ at: NH.snipe[0], input: 'auto', beat: true, wt: 0, nhTrack: true, keys: track.map(k => [+(k[0] - NH.snipe[0]).toFixed(3), ...k.slice(1)]) });
+  // the lighthouse: one of them each time the light finds one (each marked)
+  NH.snipe.forEach((at, j) => B.push({ at, input: 'auto', hop: j, wt: 3, str: 0.4, mag: 0.35, nhSnipe: j, keys: [] }));
+  // the ricochet: one after another
+  NH.ricoHit.forEach((at, j) => B.push({ at, input: 'auto', hop: j, wt: 2, str: 0.35, mag: 0.3, nhRico: j, keys: [] }));
+  // off the motes, into all of them
+  B.push({ at: NH.moteHit, input: 'auto', hop: 0, all: true, wt: 4, str: 0.4, mag: 0.4, el: 'light', nhMote: true, keys: [] });
+  // the bell-lit spiral, in three waves
+  NH.spiral.forEach((at, j) => B.push({ at, input: 'auto', partner: j === 1, hop: 0, all: true, wt: 2, str: 0.3, mag: 0.25, el: 'light', nhSpiral: j, keys: [] }));
+  // the healer's light flung through all of them; her arrow into it, and it bursts
+  B.push({ at: NH.meet - 0.1, input: 'auto', partner: true, hop: 0, all: true, wt: 4, str: 0.4, mag: 0.4, el: 'light', nhComet: true, keys: [] });
+  B.push({ at: NH.meet + 0.03, input: 'auto', hop: 0, all: true, wt: 5, str: 0.5, mag: 0.5, el: 'light', nhFlare: true, keys: [] });
   // the beam: on all of them, again and again while it pours (the first the hardest)
   NH.rays.forEach((at, j) => B.push({ at, input: 'auto', hop: 0, all: true, wt: j ? 2 : 8, str: j ? 0.32 : 0.7, mag: j ? 0.28 : 0.6, el: 'light', nhRay: j, keys: [] }));
-  // the rain: arrows of light, one after another, onto one of them each
-  NH.rain.forEach((at, j) => B.push({ at, input: 'auto', partner: j % 2 === 1, hop: j, wt: 2, str: 0.3, mag: 0.25, el: 'light', nhRain: j, keys: [] }));
-  // and all of it at once: blinded
+  // the cage snapping shut: blinded
   B.push({ at: NH.pop, input: 'auto', partner: true, hop: 0, all: true, wt: 10, mag: 1.1, str: 0.5, el: 'light', reap: 1, inflict: { id: 'blind', n: 1 }, nhPop: true, keys: [] });
   return {
     name: 'Night Hunt', who: 'archer', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, charged: true, hops: true,
-    hint: "With the healer. Press the keys while you both charge up. Her light goes into your bow, and it fires a beam through all of them.",
+    hint: "With the healer. Press the keys while you both charge up. You hunt them from the dark by her light, then her light goes into your bow, and it fires a beam through all of them.",
     note: "Once a fight. Takes the healer's turn too. Both must be in the front three.",
-    lead: [[0.14, 'ready', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [NH.pose - 0.1, 'nock', 0.12], [NH.pose + 0.45, 'ready', 0.2]],
+    lead: [[0.14, 'ready', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [NH.pose - 0.1, 'nock', 0.12], [NH.reach - 0.2, 'ready', 0.1]],
     blows: B,
     tail: [[NH.finish - NH.pop - 0.6, 'idle', 0.3]], end: 0.9,
     pair: { who: 'healer', area: 'nightwood', beatLand: true, portAt: 1.05, bannerOut: 1.0, finish: NH.finish,
       place: { actor: [204, 284], partner: [240, 292] },
-      lines: [[2.5, 'archer', 'Give me your light.', 0.8], [3.3, 'healer', 'All of it?', 0.7], [7.05, 'archer', 'All of it.', 0.75]],
+      lines: [[2.5, 'archer', 'Give me your light.', 0.8], [3.3, 'healer', 'All of it?', 0.7], [NH.pour + 0.45, 'archer', 'All of it.', 0.75]],
       title: [NH.pose + 0.05, [['NIGHT', 'archer'], ['HUNT', 'healer']], 1.0],
-      slow: [[NH.hush, 0.28, 0.45], [NH.loose - 0.02, 0.34, 0.35], [NH.up - 0.02, 0.2, 0.45], [NH.pop - 0.02, 0.22, 0.3]],
+      slow: [[NH.show, 0.4, 0.3], [NH.meet - 0.02, 0.3, 0.3], [NH.hush, 0.28, 0.45], [NH.loose - 0.02, 0.34, 0.35], [NH.pop - 0.02, 0.22, 0.3]],
       cutins: [[NH.surge - 0.25, 'healer', 0.45, { y: 236, side: -1 }], [NH.full - 0.15, 'archer', 0.45, { y: 236, side: 1 }]],
       shots: [
         [1.6, 'wide', 1.1, 0, 0.03],
         [2.4, 'pair', 2.0, 0.5, 0.04],
         [NH.pose - 0.1, 'pair', 2.4, 0.15, 0.03],
-        [NH.pose + 0.35, 'partner', 1.8, 0.35, 0.02],          // her lantern as the dark comes down
-        [NH.sweep - 0.1, 'wide', 1.2, 0.3, 0.02, { dx: 10 }],          // the light over them; the archer in the dark
-        [NH.split - 0.04, 'foes', 1.45, 0.18, 0.03],          // the threads into them
-        [NH.walk + 0.05, 'pair', 1.8, 0.45, 0.02, { dx: 20 }],          // into the light
+        [NH.reach - 0.05, 'actor', 2.6, 0.25, 0.02, { dy: -14 }],          // the special arrow
+        [NH.buff - 0.05, 'pair', 2.1, 0.3, 0.03, { dy: -8 }],          // the aura
+        [NH.dark + 0.05, 'wide', 1.2, 0.3, 0.02, { dx: 10 }],          // the lighthouse, the shots out of the dark
+        [NH.rico - 0.1, 'wide', 1.05, 0.2, 0.02, { dx: 30, dy: -20 }],          // through the trees
+        [NH.scatter - 0.1, 'wide', 1.15, 0.2, 0.02, { dx: 20, dy: -10 }],          // the motes
+        [NH.volley - 0.15, 'actorUp', 1.6, 0.2, 0.03],          // the volley up
+        [NH.toll - 0.05, 'foes', 1.15, 0.2, 0.02, { dy: -50 }],          // the spiral down
+        [NH.whirl - 0.1, 'partner', 1.9, 0.25, 0.03, { dy: -12 }],          // her light whirled over her head
+        [NH.fling - 0.02, 'wide', 1.1, 0.3, 0.02, { dx: 40, dy: -10 }],          // flung through them
+        [NH.walk + 0.35, 'pair', 1.8, 0.4, 0.02, { dx: 20 }],          // into the light
         [NH.grow - 0.05, 'actor', 1.55, 0.4, 0.03, { dy: -18 }],          // the bow growing: all of it in the frame
         [NH.draw, 'actor', 2.1, 0.7, 0.05, { dx: -6, dy: -10 }],          // in on her as she draws
         [NH.hush, 'actor', 2.8, 0.12, 0.02, { dx: -4, dy: -4 }],          // the breath
         [NH.loose - 0.01, 'wide', 1.05, 0.05, 0.015, { dx: 40 }],          // the beam, all the way across
         [NH.rays[3], 'foes', 1.3, 0.45, 0.02],
-        [NH.break + 0.05, 'wide', 1.0, 0.4, 0.01, { dx: 40, dy: -40 }],          // the light hanging over them
-        [NH.toll - 0.15, 'partner', 2.0, 0.2, 0.03],          // her bell
-        [NH.up - 0.3, 'actorUp', 1.8, 0.2, 0.03],          // the arrow up
-        [NH.burst - 0.06, 'foes', 1.15, 0.25, 0.02, { dy: -50 }],          // it all coming down
+        [NH.break + 0.05, 'wide', 1.1, 0.3, 0.02, { dx: 30 }],          // the arrows lobbed round them
+        [NH.link - 0.05, 'foes', 1.3, 0.3, 0.02, { dy: -10 }],          // the cage
         [NH.pop + 0.25, 'foes', 1.3, 0.3, 0.02],
         [NH.after + 0.4, 'pair', 2.4, 0.6, 0.03],
         [NH.home - 0.1, 'pair', 1.8, 0.5],
       ],
       frames: [
-        [NH.split, 'speed', 0.25, { at: 'foes', col: '#e0ffd0', a: 0.3 }],
+        [NH.snipe[0], 'speed', 0.2, { at: 'foes', col: '#e0ffd0', a: 0.25 }],
+        [NH.spiral[0], 'speed', 0.3, { at: 'foes', col: '#fff4d0', a: 0.4 }],
+        [NH.meet, 'speed', 0.35, { at: 'foes', col: '#ffe0a0', a: 0.45 }],
         [NH.loose, 'impact', 0.08, { at: 'foes' }], [NH.loose + 0.08, 'speed', 0.7, { at: 'foes', col: '#fff4d0', a: 0.5 }],
-        [NH.burst, 'speed', 0.35, { at: 'foes', col: '#fff4d0', a: 0.4 }],
         [NH.pop, 'impact', 0.07, { at: 'foes' }], [NH.pop + 0.07, 'speed', 0.6, { at: 'foes', col: '#ffe0a0' }],
       ],
       path(A) {
         const H = A.home.actor, M = A.home.partner, K = NH_KNEEL, ar = [[0, H[0], H[1], 'cut', 0, false]];
-        // she steps back out of the light, into the dark, and shoots from there
-        ar.push([NH.dark - 0.05, H[0], H[1], 'cut', 0, false], [NH.dark + 0.5, NH_BACK[0], NH_BACK[1], 'out', 0, false]);
+        // she backs off into the dark, and shoots from there the whole hunt
+        ar.push([NH.buff + 0.25, H[0], H[1], 'cut', 0, false], [NH.dark + 0.1, NH_BACK[0], NH_BACK[1], 'out', 0, false]);
         // into the light, in front of the healer, and down on one knee
         ar.push([NH.walk, NH_BACK[0], NH_BACK[1], 'cut', 0, false], [NH.kneel, K[0], K[1], 'io', 0, false]);
         // the beam's kick: pushed back along the floor on her knee
@@ -115,11 +153,23 @@ MOVES.nightHunt = (function () {
       },
       // the healer's own track
       keys: [
-        [0.2, 'ready', 0.14], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [NH.pose - 0.15, 'raiseUp', 0.12], [NH.pose, 'raise', 0.06, 'in'], [NH.pose + 0.5, 'raiseF', 0.2], [NH.dark + 0.25, 'ready', 0.25],
-        [NH.sweep - 0.1, 'point', 0.12], [NH.marks + 0.1, 'pointF', 0.15],
-        [NH.pour - 0.15, 'flareOut', 0.2], [NH.surge - 0.18, 'raiseUp', 0.1], [NH.surge, 'raise', 0.05, 'in'], [NH.surge + 0.3, 'flareOut', 0.2],
-        [NH.loose + 0.02, 'braced', 0.05, 'in'], [NH.break, 'ready', 0.3],
+        [0.2, 'ready', 0.14], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [NH.pose - 0.15, 'raiseUp', 0.12], [NH.pose, 'raise', 0.06, 'in'], [NH.pose + 0.4, 'raiseF', 0.2],
+        // her light poured over the archer
+        [NH.buff - 0.12, 'raiseUp', 0.1], [NH.buff, 'flareOut', 0.06, 'in'], [NH.buff + 0.45, 'ready', 0.25],
+        // the lighthouse: held high, turning
+        [NH.turn - 0.1, 'raiseUp', 0.1], [NH.turn, 'raise', 0.06], [NH.snipe[2] + 0.25, 'ready', 0.2],
+        // the motes scattered
+        [NH.scatter - 0.12, 'raiseUp', 0.08], [NH.scatter, 'flareOut', 0.05, 'in'], [NH.scatter + 0.4, 'ready', 0.2],
+        // the bell
         [NH.toll - 0.2, 'tollUp', 0.1], [NH.toll, 'toll', 0.04, 'in'], [NH.toll + 0.22, 'tollF', 0.12, 'out'],
+        // the whirl over her head and the throw; caught back
+        [NH.whirl - 0.12, 'raiseUp', 0.1], [NH.whirl, 'raise', 0.05], [NH.fling - 0.03, 'flareOut', 0.05, 'in'], [NH.fling + 0.2, 'point', 0.15],
+        [NH.comeback - 0.05, 'raise', 0.06, 'in'], [NH.comeback + 0.12, 'ready', 0.1],
+        // the gift
+        [NH.pour - 0.1, 'flareOut', 0.15], [NH.surge - 0.18, 'raiseUp', 0.1], [NH.surge, 'raise', 0.05, 'in'], [NH.surge + 0.3, 'flareOut', 0.2],
+        [NH.loose + 0.02, 'braced', 0.05, 'in'], [NH.break, 'ready', 0.3],
+        // the cage lit and shut
+        [NH.link - 0.15, 'raiseUp', 0.1], [NH.link, 'raise', 0.05, 'in'], [NH.pop - 0.03, 'flareOut', 0.04, 'in'],
         [NH.after + 0.2, 'raiseUp', 0.3], [NH.home - 0.1, 'ready', 0.2], [NH.finish - 0.5, 'idle', 0.3],
       ],
       fx: (V, a, t, due) => NightFx.act(V, a, t, due),
@@ -128,10 +178,13 @@ MOVES.nightHunt = (function () {
   };
 })();
 PAIR_MOVES['archer+healer'] = 'nightHunt';
-// hers: on one knee with the bow straight up and no arrow (taking the light); drawing it; full and leaning back into
-// it; the loose, flung back; held against the beam's push; back to back after, turned away
+// hers: reaching back into her quiver; the special arrow held up in front of her; on one knee with the bow straight
+// up and no arrow (taking the light); drawing it; full and leaning back into it; the loose, flung back; held against
+// the beam's push; back to back after, turned away
 if (typeof ARCH_POSES !== 'undefined') {
   const P = ARCH_POSES;
+  P.nhReach = castPose(Object.assign({}, P.idle, { lean: -1, tip: -3, rEx: -4, rEy: -30, rHx: -7, rHy: -36 }));
+  P.nhShow = castPose(Object.assign({}, P.idle, { lean: 1, tip: -5, drop: 1, rEx: 3, rEy: -27, rHx: 7, rHy: -33 }));
   P.nhKnee = castPose(archAim(10, -22, -4, 0, { ff: 8, fb: -8, drop: 6, lean: 0, wk: 0, rEx: -6, rEy: -17, rHx: -3, rHy: -13, glow: 0.3 }));
   P.nhKnDraw = castPose(archAim(10, -21, 0, 0.55, { ff: 8, fb: -8, drop: 7, lean: -1, glow: 0.6 }));
   P.nhKnFull = castPose(archAim(11, -21, 0, 1, { ff: 9, fb: -9, drop: 7, lean: -3, tip: -5, glow: 1 }));
@@ -140,8 +193,6 @@ if (typeof ARCH_POSES !== 'undefined') {
   P.nhB2B = castPose(Object.assign({}, P.ready, { lean: -1, drop: 1 }));
 }
 
-// ---------------------------------------------------------------- what it looks like
-// the night: what the dark leaves lit this frame (filled by nhDark, read by everything drawn over it)
 const NightFx = {
   k: 0, pools: [],
   scene() { const S = typeof PairScene !== 'undefined' ? PairScene.S : null; return S && S.ported ? S : null; },
@@ -161,20 +212,53 @@ const NightFx = {
     const v = V.of(a.actor);
     if (!v || !v.p || typeof archRig !== 'function') return null;
     const G = archRig(v.p), B = G.bow, f = v.flip ? -1 : 1, W = p => ({ x: v.x + p.x * f, y: v.y + (v.lift || 0) + p.y });
-    return { g: W(G.handL), nock: W(B.nockAt), head: W(B.head), u: { x: B.u.x * f, y: B.u.y }, n: { x: B.n.x * f, y: B.n.y }, pull: B.pull, v };
+    return { g: W(G.handL), nock: W(B.nockAt), head: W(B.head), hand: W(G.hand), u: { x: B.u.x * f, y: B.u.y }, n: { x: B.n.x * f, y: B.n.y }, pull: B.pull, v };
+  },
+  // where her arrows leave the bow at T (from where she stands then): straight ahead, or up
+  muzzle(a, T, up) { const o = this.at(a.actor, T); return up ? { x: o.x + 8, y: o.y - 32 - o.up } : { x: o.x + 13, y: o.y - 21 - o.up }; },
+  // (v0.74.1) the thrown light's path: s from 0 to 7 along its points (a smooth curve through all of them)
+  comet(C, s) {
+    const W = C.W, n = W.length - 1, i = clamp(Math.floor(s), 0, n - 1), f = clamp(s - i, 0, 1), P = j => W[clamp(j, 0, n)];
+    const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2), f2 = f * f, f3 = f2 * f;
+    const cr = (a0, a1, a2, a3) => 0.5 * (2 * a1 + (-a0 + a2) * f + (2 * a0 - 5 * a1 + 4 * a2 - a3) * f2 + (-a0 + 3 * a1 - 3 * a2 + a3) * f3);
+    return { x: cr(p0[0], p1[0], p2[0], p3[0]), y: cr(p0[1], p1[1], p2[1], p3[1]) };
+  },
+  cometS(C, dt) { return dt < C.out ? 2.5 * (dt / C.out) : 2.5 + 4.5 * smooth(clamp((dt - C.out) / (C.life - C.out), 0, 1)); },
+  // (v0.74.1) a point along a timed path [{ x, y, T }, ...]
+  along(pts, T) {
+    if (T <= pts[0].T) return { x: pts[0].x, y: pts[0].y, i: 0 };
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p = pts[i], q = pts[i + 1];
+      if (T <= q.T) { const k = (T - p.T) / Math.max(1e-4, q.T - p.T); return { x: lerp(p.x, q.x, k), y: lerp(p.y, q.y, k), i }; }
+    }
+    const L = pts[pts.length - 1]; return { x: L.x, y: L.y, i: pts.length - 1, end: true };
   },
   bowOf(V, a) { const v = V.of(a.actor); return v ? V.bladeAt(v) : { x: a.actor.x + 10, y: a.actor.y - 24 }; },
   lampOf(V, a) { const v = V.of(a.partner); return v ? V.bladeAt(v) : { x: a.partner.x + 12, y: a.partner.y - 30 }; },
   act(V, a, t, due) {
     const T0 = a.t0, S = this.scene(), A = S ? PairScene.api(S) : null, hv = V.of(a.partner);
-    const live = b => b && !(a.done && a.blows.indexOf(b) >= a.bi), blow = f => a.blows.find(b => b.def[f] != null && b.def[f] !== false);
+    const live = b => b && !(a.done && a.blows.indexOf(b) >= a.bi);
     const at = k => T0 + NH[k];
+    const es = this.foes(V, S), cs = () => (es.length ? es.map(u => this.hitOf(V, u)) : [{ x: 460, y: 260 }]);
     // ---- the pose: the lantern lifted, a ring of its light out round her
     if (due('nh-pose', at('pose'))) {
       const T = at('pose');
       Sfx.play('rvGlint', T - t); Sfx.play('csLock', T - t + 0.1);
       Fx.kind('nhLampRing', { a, t0: T, life: 0.7, R: 70, seed: 3 });
       V.lights.push({ follow: hv, r: 90, col: [255, 200, 120], a: 0.3, t0: T, life: 0.8 });
+    }
+    // ---- (v0.74.1) the special arrow out of her quiver, held up; the healer's light poured over her, her aura
+    if (due('nh-reach', at('reach'))) {
+      const T = at('reach');
+      Sfx.play('windA', T - t); Sfx.play('csLock', at('show') - t); Sfx.play('rvGlint', at('show') - t + 0.02);
+      Fx.kind('nhSpecial', { over: true, a, t0: T, show: at('show'), life: NH.buff + 0.35 - NH.reach, seed: 170 });
+    }
+    if (due('nh-buff', at('buff'))) {
+      const T = at('buff');
+      Sfx.play('ignite', T - t + 0.1); Sfx.play('rvGlint', T - t + 0.25); Sfx.play('gWind', T - t);
+      Fx.kind('nhGift', { over: true, a, t0: T, life: 0.5, seed: 171 });
+      Fx.kind('nhAura', { over: true, a, T0, t0: T + 0.2, life: NH.finish - NH.buff, seed: 172 });
+      V.lights.push({ follow: V.of(a.actor), r: 110, col: [190, 255, 170], a: 0.35, t0: T + 0.2, life: 0.6 });
     }
     // ---- dark: everything goes black but her light; her lamp's own glow over it all
     if (due('nh-dark', at('dark'))) {
@@ -183,23 +267,104 @@ const NightFx = {
       a.nhDark = Fx.kind('nhDark', { over: true, a, T0, t0: T, life: NH.finish - NH.dark + 0.5, aims: [], flash: [], holds: [], seed: 5 });
       Fx.kind('nhLamp', { over: true, a, T0, t0: T, life: NH.finish - NH.dark + 0.5, seed: 6 });
       Fx.kind('nhMist', { over: true, t0: T, life: NH.finish - NH.dark, T0, seed: 8 });
+      // her aura: a faint glow of her in the dark, so she is seen (just) where she shoots from
+      a.nhDark.holds.push(T2 => { const o = this.at(a.actor, T2); return T2 > at('walk') ? null : { x: o.x, y: o.y - 18 - o.up, rx: 20, ry: 28, a: 0.5, warm: 0 }; });
     }
-    const D = a.nhDark, es = this.foes(V, S);
-    // ---- marks: her light swept over them, one after another
-    if (D && due('nh-sweep', at('sweep'))) {
-      const T = at('sweep'), n = Math.max(1, S ? S.foes.length : 1);
-      for (let k = 0; k < n; k++) D.aims.push({ T: T + k * 0.16, u: this.foeOf(S, a, k) });
-      D.aims.push({ T: at('marks') + 0.25, u: null });
-      Sfx.play('windA', T - t);
+    const D = a.nhDark;
+    // ---- the lighthouse: the lantern held high, its light turning onto each in turn; a shot out of the dark at each
+    if (D && due('nh-turn', at('turn'))) {
+      const T = at('turn');
+      NH.snipe.forEach((s, j) => D.aims.push({ T: T0 + s - 0.22, u: this.foeOf(S, a, j) }));
+      D.aims.push({ T: T0 + NH.snipe[2] + 0.3, u: null });
+      Fx.kind('nhHouse', { over: true, a, t0: T, life: NH.snipe[2] + 0.45 - NH.turn, seed: 173 });
+      Sfx.play('windA', T - t); Sfx.play('csLock', T - t);
     }
-    // her arrow out of the dark, splitting into a thread for each of them
-    if (due('nh-mark', at('mark') - 0.02)) {
-      const T = at('mark') - 0.02, o = this.at(a.actor, T), x0 = o.x + 10, y0 = o.y - 22;
-      Sfx.play('twang', T - t); Sfx.play('rvGlint', at('split') - t);
-      Fx.kind('nhMuzzle', { over: true, x: x0, y: y0, t0: T, life: 0.25, dir: 1, seed: 30 });
-      if (D) D.flash.push({ T, x: x0, y: y0 + 6, rx: 34, ry: 30, life: 0.3 });
-      Fx.kind('nhSplit', { over: true, a, x0, y0, t0: T, sp: at('split') - T, hit: at('marks') - T, life: at('marks') - T + 0.2, seed: 31 });
+    NH.snipe.forEach((s, j) => {
+      if (!due('nh-sn' + j, T0 + s - 0.04)) return;
+      const T = T0 + s - 0.04, m = this.muzzle(a, T), u = this.foeOf(S, a, j);
+      Sfx.play('twang', T - t); Sfx.play('crack', T - t + 0.04);
+      Fx.kind('nhMuzzle', { over: true, x: m.x, y: m.y, t0: T, life: 0.22, dir: 1, seed: 180 + j });
+      Fx.kind('nhSnipe', { over: true, u, x0: m.x, y0: m.y, t0: T, fly: 0.04, life: 0.7, seed: 183 + j });
+      if (D) D.flash.push({ T, x: m.x, y: m.y, rx: 30, ry: 26, life: 0.25 });
+    });
+    // ---- the ricochet: off a trunk, through one, off a trunk, through the next
+    if (due('nh-rico', at('rico') - 0.02)) {
+      const T = at('rico') - 0.02, m = this.muzzle(a, T), pts = [{ x: m.x, y: m.y, T }];
+      const near = NW_TREES.filter(r => r[2] < 0.75);
+      NH.ricoHit.forEach((h, j) => {
+        const u = this.foeOf(S, a, j), c = this.hitOf(V, u), p = pts[pts.length - 1], mx = (p.x + c.x) / 2;
+        const tr = near.reduce((b, r) => (Math.abs(r[0] - mx) < Math.abs(b[0] - mx) ? r : b), near[0]);
+        pts.push({ x: tr[0] + (p.x < c.x ? 1 : -1) * tr[1] * 0.3, y: 150 + 40 * hash2(j, 1, 190), T: (p.T + T0 + h) / 2, b: true });
+        pts.push({ x: c.x, y: c.y, T: T0 + h, hit: true });
+      });
+      const L = pts[pts.length - 1]; pts.push({ x: L.x + 140, y: L.y - 90, T: L.T + 0.12 });
+      Sfx.play('twang', T - t); Sfx.play('windB', T - t + 0.02);
+      for (const p of pts) if (p.b) Sfx.play('csLock', p.T - t);
+      Fx.kind('nhBounce', { over: true, pts, t0: T, life: L.T + 0.4 - T, seed: 191 });
     }
+    // ---- the mirror motes: scattered into the air; her two arrows off them, three each, into them
+    if (due('nh-scatter', at('scatter'))) {
+      const T = at('scatter'), lp = this.lampOf(V, a), C = cs(), xa = Math.min(...C.map(c => c.x)), m = [];
+      for (let i = 0; i < 8; i++) m.push({ x: lerp(190, xa - 30, (i + 0.5) / 8) + (hash2(i, 1, 200) - 0.5) * 20, y: (i % 2 ? 160 : 222) + (hash2(i, 2, 200) - 0.5) * 30 });
+      a.nhMotes = m;
+      a.nhMoteFx = Fx.kind('nhMotes', { over: true, a, m, from: lp, t0: T, used: [], life: NH.moteHit - NH.scatter + 0.4, seed: 201 });
+      Sfx.play('rvGlint', T - t); Sfx.play('windA', T - t + 0.05);
+      if (D) D.holds.push(T2 => (T2 < T + 0.2 || T2 > at('moteHit') + 0.2 ? null : { x: (190 + xa) / 2, y: 195, rx: (xa - 190) / 2 + 20, ry: 60, a: 0.35, warm: 0.6 }));
+    }
+    [0, 1].forEach(k => {
+      if (!due('nh-ms' + k, at('moteShot') + k * 0.08 - 0.02)) return;
+      const T = at('moteShot') + k * 0.08 - 0.02, mo = a.nhMotes || [], M = this.muzzle(a, T), u = this.foeOf(S, a, k ? -1 : 0), c = this.hitOf(V, u);
+      const idx = k ? [1, 4, 7] : [0, 3, 6], dt3 = (at('moteHit') - T) / 4, pts = [{ x: M.x, y: M.y, T }];
+      idx.forEach((i, n) => { if (mo[i]) { pts.push({ x: mo[i].x, y: mo[i].y, T: T + dt3 * (n + 1), b: true, mote: i }); if (a.nhMoteFx) a.nhMoteFx.used.push({ i, T: T + dt3 * (n + 1) }); } });
+      pts.push({ x: c.x, y: c.y, T: at('moteHit'), hit: true });
+      Sfx.play('twang', T - t);
+      for (const p of pts) if (p.b) Sfx.play('rvGlint', p.T - t);
+      Fx.kind('nhBounce', { over: true, pts, amber: true, t0: T, life: at('moteHit') + 0.3 - T, seed: 205 + k });
+    });
+    // ---- bell-lit: a volley up into the dark; the bell; each one light, split in three, down on them in a spiral
+    if (due('nh-volley', at('volley') - 0.02)) {
+      const T = at('volley') - 0.02, M = this.muzzle(a, T, true), C = cs(), mx = C.reduce((s, c) => s + c.x, 0) / C.length, tops = [];
+      for (let i = 0; i < 5; i++) tops.push({ x: mx - 100 + i * 50, y: 50 + 20 * hash2(i, 1, 210) });
+      a.nhTops = tops;
+      Sfx.play('twang', T - t); Sfx.play('windB', T - t + 0.02);
+      tops.forEach((p, i) => Fx.kind('nhStreak', { over: true, day: true, x0: M.x, y0: M.y, x1: p.x, y1: p.y, t0: T + i * 0.012, fly: at('toll') - T - i * 0.012, life: at('toll') - T, seed: 211 + i }));
+    }
+    if (due('nh-toll', at('toll'))) {
+      const T = at('toll'), C = cs(), mx = C.reduce((s, c) => s + c.x, 0) / C.length;
+      Sfx.play('bellHit', T - t, 3); Sfx.play('bellHit', T - t + 0.06, 5); Sfx.play('rvGlint', T - t + 0.04);
+      NH.spiral.forEach(s => Sfx.play('windA', T0 + s - t - 0.05));
+      Fx.kind('nhLampRing', { over: true, a, t0: T, life: 0.5, R: 80, seed: 215 });
+      Fx.kind('nhSpiral', { over: true, a, tops: a.nhTops || [], cx: mx, t0: T, life: NH.spiral[2] - NH.toll + 0.25, seed: 216 });
+      if (D) D.holds.push(T2 => (T2 < T || T2 > T0 + NH.spiral[2] + 0.25 ? null : { x: mx, y: 170, rx: 140, ry: 110, a: 0.4, warm: 0.5 }));
+    }
+    // ---- the throw: her light whirled over her head, flung through all of them in a long burning arc; the archer's
+    // arrow into it as it comes through, and it bursts; then back into the lantern
+    if (due('nh-whirl', at('whirl'))) {
+      const T = at('whirl');
+      Sfx.play('windA', T - t); Sfx.play('windB', T - t + 0.18); Sfx.play('windA', T - t + 0.34); Sfx.play('ignite', at('fling') - t);
+      Fx.kind('nhWhirl', { over: true, a, t0: T, life: NH.fling - NH.whirl + 0.02, seed: 160 });
+    }
+    if (due('nh-fling', at('fling'))) {
+      const T = at('fling'), lp = this.lampOf(V, a), C = cs();
+      const xa = Math.min(...C.map(c => c.x)), xb = Math.max(...C.map(c => c.x)), hy = C.reduce((s, c) => s + c.y, 0) / C.length;
+      // through them low, from the near side to the far, then up and back over the top
+      const W = [[lp.x, lp.y], [lp.x + 50, lp.y - 70], [xa - 50, hy - 6], [xb + 50, hy + 4], [xb + 80, hy - 70], [(lp.x + xb) / 2, hy - 140], [lp.x + 30, lp.y - 50], [lp.x, lp.y]];
+      a.nhCo = Fx.kind('nhComet', { over: true, a, W, t0: T, out: NH.meet - NH.fling + 0.08, life: NH.comeback - NH.fling, seed: 161 });
+      Sfx.play('gust', T - t); Sfx.play('windC', T - t + 0.1);
+      V.lights.push({ follow: hv, r: 120, col: [255, 200, 120], a: 0.3, t0: T, life: 0.3 });
+      if (D) D.holds.push(T2 => { const Cc = a.nhCo; if (!Cc || !Cc.hx || T2 < T || T2 > at('comeback')) return null; return { x: Cc.hx, y: Cc.hy, rx: 64, ry: 56, a: 1, warm: 1 }; });
+    }
+    if (due('nh-meet', at('meet') - 0.12)) {
+      const T = at('meet') - 0.12, M = this.muzzle(a, T), Cc = a.nhCo, cp = Cc ? NightFx.comet(Cc, 2.5) : { x: 420, y: 250 };
+      Sfx.play('twang', T - t); Sfx.play('crack', at('meet') - t); Sfx.play('ultBoom', at('meet') - t + 0.02); Sfx.play('bellHit', at('meet') - t + 0.03, 4);
+      Fx.kind('nhStreak', { over: true, day: true, x0: M.x, y0: M.y, x1: cp.x, y1: cp.y, t0: T, fly: 0.12, life: 0.16, seed: 162 });
+      Fx.kind('nhFlare', { over: true, a, t0: at('meet'), life: 0.7, seed: 163 });
+      HeroFx.flashes.push({ t0: at('meet'), life: 0.05, col: '#fff2c8', a: 0.18 });
+      V.lights.push({ x: cp.x, y: cp.y, r: 340, col: [255, 225, 160], a: 0.45, t0: at('meet'), life: 0.5 });
+      V.shake = { t0: at('meet'), amp: 6 };
+      if (D) D.flash.push({ T: at('meet'), x: cp.x, y: cp.y, rx: 200, ry: 120, life: 0.7 });
+    }
+    if (due('nh-back', at('comeback'))) { Sfx.play('csLock', at('comeback') - t); Fx.kind('nhLampRing', { over: true, a, t0: at('comeback'), life: 0.45, R: 50, seed: 164 }); }
     // ---- the gift: the light poured out of the lantern into her bow; the bow of light; the runes under her
     if (due('nh-pour', at('pour'))) {
       const T = at('pour');
@@ -241,29 +406,25 @@ const NightFx = {
       const d = b.def; if (d.nhRay == null || d.nhRay === 0 || !live(b) || !due('nh-r' + b.i, b.L - 0.02)) return;
       V.shake = { t0: b.L, amp: 3 };
     });
-    // ---- the rain: the light left hanging; her bell; the arrow up; all of it down
-    if (due('nh-motes', at('break') - 0.05)) {
-      const T = at('break') - 0.05, R = a.nhRay;
-      a.nhField = Fx.kind('nhField', { over: true, a, T0, t0: T, life: NH.pop - NH.break + 0.2, y: R && R.ay ? R.ay : 250, x0: R && R.ax ? R.ax : 280, seed: 60 });
-      if (D) D.holds.push(T2 => (T2 < T || T2 > at('pop') + 0.1 ? null : { x: 470, y: (R && R.ay ? R.ay : 250) - 40, rx: 220, ry: 60, a: 0.55, warm: 0.4 }));
+    // ---- the cage: arrows lobbed into the ground all round them; the healer's light up out of each, joined, shut
+    if (due('nh-cage', at('cage'))) {
+      const T = at('cage'), C = cs(), xa = Math.min(...C.map(c => c.x)), xb = Math.max(...C.map(c => c.x)), gy = Math.max(...es.map(u => u.y), 290);
+      const cx = (xa + xb) / 2, rx = (xb - xa) / 2 + 52, posts = [];
+      NH.posts.forEach((p, i) => { const an = Math.PI + i / NH.posts.length * TAU + 0.3; posts.push({ x: cx + Math.cos(an) * rx, y: gy + Math.sin(an) * 14, T: T0 + p + 0.06 }); });
+      a.nhCage = Fx.kind('nhCage', { over: true, a, posts, cx, cy: gy - 34, link: at('link'), pop: at('pop'), t0: T, life: NH.pop - NH.cage + 0.45, seed: 220 });
+      if (D) D.holds.push(T2 => (T2 < at('link') || T2 > at('pop') + 0.3 ? null : { x: cx, y: gy - 30, rx: rx + 20, ry: 60, a: 0.8, warm: 0.8 }));
     }
-    if (due('nh-toll', at('toll'))) { const T = at('toll'); Sfx.play('bellHit', T - t, 3); Sfx.play('bellHit', T - t + 0.06, 5); Sfx.play('rvGlint', T - t + 0.1); Fx.kind('nhLampRing', { over: true, a, t0: T, life: 0.5, R: 80, seed: 61 }); }
-    if (due('nh-up', at('up') - 0.02)) {
-      const T = at('up') - 0.02, o = this.at(a.actor, T), F0 = a.nhField;
-      Sfx.play('twang', T - t); Sfx.play('windB', T - t + 0.02); Sfx.play('crack', at('burst') - t); Sfx.play('gust', at('burst') - t + 0.05);
-      Fx.kind('nhStreak', { over: true, x0: o.x + 4, y0: o.y - 34, x1: F0 ? F0.cx : 470, y1: F0 ? F0.cy : 170, t0: T, fly: at('burst') - T, life: at('burst') - T + 0.12, day: true, seed: 62 });
-      Fx.kind('nhRing', { over: true, x: F0 ? F0.cx : 470, y: F0 ? F0.cy : 170, ry: 0.5, t0: at('burst'), life: 0.45, R: 90, col: NH_AMBER, seed: 63 });
-      HeroFx.flashes.push({ t0: at('burst'), life: 0.05, col: '#fff4d0', a: 0.2 });
-    }
-    a.blows.forEach(b => {
-      const d = b.def; if (d.nhRain == null || !live(b) || !due('nh-rn' + b.i, b.L - 0.12)) return;
-      const T = b.L - 0.12, u = this.foeOf(S, a, d.nhRain), F0 = a.nhField;
-      Sfx.play(d.nhRain % 2 ? 'windA' : 'windB', T - t);
-      for (let m = 0; m < 3; m++) Fx.kind('nhDrop', { over: true, u, t0: T + m * 0.02, fly: 0.12, life: 0.14, ox: (m - 1) * 9 + (hash2(b.i, m, 64) - 0.5) * 6, y0: (F0 ? F0.cy : 170) + (hash2(b.i, m, 65) - 0.5) * 30, seed: 70 + b.i * 3 + m });
+    NH.posts.forEach((p, i) => {
+      if (!due('nh-post' + i, T0 + p - 0.13)) return;
+      const T = T0 + p - 0.13, Cg = a.nhCage, q = Cg ? Cg.posts[i] : { x: 440, y: 290 }, M = this.muzzle(a, T, true);
+      if (i % 2 === 0) Sfx.play('twang', T - t);
+      Sfx.play('crack', q.T - t);
+      Fx.kind('nhLob', { over: true, x0: M.x, y0: M.y, x1: q.x, y1: q.y, t0: T, fly: q.T - T, life: q.T - T, seed: 225 + i });
     });
+    if (due('nh-link', at('link'))) { const T = at('link'); Sfx.play('csLock', T - t); Sfx.play('rvGlint', T - t + 0.05); Sfx.play('gWind', T - t + 0.1); }
     if (due('nh-pop', at('pop') - 0.02)) {
       const T = at('pop') - 0.02;
-      Sfx.play('crack', T - t); Sfx.play('ultBoom', T - t + 0.02); Sfx.play('lance', T - t + 0.05);
+      Sfx.play('crack', T - t); Sfx.play('ultBoom', T - t + 0.02); Sfx.play('lance', T - t + 0.05); Sfx.play('bellHit', T - t + 0.04, 3);
       HeroFx.flashes.push({ t0: T + 0.02, life: 0.05, col: '#fff2c8', a: 0.14 });
       V.shake = { t0: T, amp: 7 };
       for (const u of es) Fx.kind('nhStar', { over: true, u, t0: T + 0.02 + (u.id % 3) * 0.03, life: 0.6, seed: 80 + u.id });
@@ -274,16 +435,23 @@ const NightFx = {
     const a = e.act, d = e.blow.def, g = e.grade, hit = g === 'clean' || g === 'good', T = e.t, b = e.blow;
     const u = a.target, c = this.hitOf(V, u), D = a.nhDark;
     if (!hit) return;
-    // a thread in: a mark of light set on them (it glows until the beam bursts it)
     const all = [u, ...(e.splash || []).map(s => s.unit)].filter(Boolean);
-    if (d.nhMark) {
+    // a shot out of the dark: in, and a mark of light set on them (it glows until the beam bursts it)
+    if (d.nhSnipe != null) {
+      Fx.kind('nhHit', { over: true, x: c.x, y: c.y, ang: 0, t0: T, life: 0.3, seed: 110 + b.i });
       a.nhMarks = a.nhMarks || [];
-      for (const w of all) { if (a.nhMarks.includes(w)) continue; a.nhMarks.push(w); const cw = this.hitOf(V, w); Fx.kind('nhMarkOn', { over: true, a, u: w, t0: T, life: NH.rays[0] - NH.marks + 0.5, seed: 90 + w.id }); if (D) D.flash.push({ T, x: cw.x, y: cw.y, rx: 30, ry: 30, life: 0.25 }); }
+      if (!a.nhMarks.includes(u)) { a.nhMarks.push(u); Fx.kind('nhMarkOn', { over: true, a, u, pop: a.t0 + NH.rays[0], t0: T, life: NH.rays[0] - (T - a.t0) + 0.5, seed: 90 + u.id }); }
+      if (D) D.flash.push({ T, x: c.x, y: c.y, rx: 30, ry: 30, life: 0.25 });
       return;
     }
+    if (d.nhRico != null) { Fx.kind('nhHit', { over: true, x: c.x, y: c.y, ang: d.nhRico % 2 ? 200 : -20, t0: T, life: 0.3, seed: 115 + b.i }); if (D) D.flash.push({ T, x: c.x, y: c.y, rx: 34, ry: 34, life: 0.25 }); return; }
+    if (d.nhMote) { for (const w of all) { const cw = this.hitOf(V, w); Fx.kind('nhHit', { over: true, x: cw.x, y: cw.y, ang: 60, t0: T, life: 0.3, burn: true, seed: 118 + w.id }); } return; }
+    if (d.nhSpiral != null) { for (const w of all) { const cw = this.hitOf(V, w); Fx.kind('nhHit', { over: true, x: cw.x + (hash2(b.i, w.id, 3) - 0.5) * 16, y: cw.y + (hash2(b.i, w.id, 4) - 0.5) * 16, ang: 90, t0: T, life: 0.28, burn: true, seed: 121 + b.i + w.id }); } return; }
+    // the thrown light through them; its burst
+    if (d.nhComet) { for (const w of all) { const cw = this.hitOf(V, w); Fx.kind('nhHit', { over: true, x: cw.x, y: cw.y, ang: 0, t0: T + (w.x - 300) / 2000, life: 0.3, burn: true, seed: 125 + w.id }); } return; }
+    if (d.nhFlare) { for (const w of all) Fx.kind('nhStar', { over: true, u: w, t0: T + (w.id % 3) * 0.03, life: 0.45, seed: 130 + w.id }); return; }
     // the beam on them: a white burst, light streaming off them back along it; the first bursts their mark
     if (d.nhRay != null) { for (const w of all) Fx.kind('nhSear', { over: true, a, u: w, t0: T, life: 0.22, big: d.nhRay === 0, seed: 100 + b.i + w.id }); return; }
-    if (d.nhRain != null) { Fx.kind('nhHit', { over: true, x: c.x + (hash2(b.i, 1, 3) - 0.5) * 14, y: c.y + (hash2(b.i, 2, 3) - 0.5) * 14, ang: 90, t0: T, life: 0.3, burn: true, seed: 110 + b.i }); if (D) D.flash.push({ T, x: c.x, y: c.y, rx: 34, ry: 34, life: 0.18 }); return; }
   },
 };
 
@@ -383,12 +551,19 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
   // an arrow out of the dark: lit only where it crosses the light (a faint green streak elsewhere); at noon, all of it.
   // Flies to the one it's for (u), or to x1, y1
   nhStreak(q, e, u, dt, t) {
-    const k = clamp(dt / e.fly, 0, 1); if (k >= 1 && dt > e.fly + 0.12) return;
+    const k = clamp(dt / e.fly, 0, 1); if (k >= 1 && dt > e.fly + (e.dash ? e.life - e.fly : 0.12)) return;
     let x1 = e.x1, y1 = e.y1;
-    if (e.u) { const c = NightFx.hitOf(View, e.u); x1 = c.x; y1 = c.y; }
+    if (e.u) { const c = NightFx.hitOf(View, e.u); x1 = c.x; y1 = c.y + (e.oy || 0); }
     const kk = Math.min(1, k), hx = lerp(e.x0, x1, kk), hy = lerp(e.y0, y1, kk) - Math.sin(kk * Math.PI) * (e.day ? 0 : 6), dx = x1 - e.x0, dy = y1 - e.y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
     // the trail: where it has been, green, lit where the light is
-    const tr = Math.min(70, kk * L), fade = k >= 1 ? 1 - (dt - e.fly) / 0.12 : 1;
+    const tr = e.dash ? kk * L : Math.min(70, kk * L), fade = k >= 1 ? 1 - (dt - e.fly) / (e.dash ? e.life - e.fly : 0.12) : 1;
+    if (e.dash) {
+      // (v0.74.1) where she went in the dark: a thin zigzag of green, lit where the light is, gone slowly
+      if (fade <= 0) return;
+      const nx = -uy, ny = ux;
+      for (let s = 0; s < tr; s += 1) { const z = Math.sin(s * 0.35 + e.seed) * 3 * (1 - s / (L + 1)), x = e.x0 + ux * s + nx * z, y = e.y0 + uy * s + ny * z, l = NightFx.lit(x, y); q.globalAlpha = fade * (0.3 + 0.7 * l) * (0.4 + 0.6 * s / (tr + 1)); q.fillStyle = s > tr - 6 ? NH_GREEN[4] : s % 2 ? NH_GREEN[3] : NH_GREEN[2]; q.fillRect(Math.round(x), Math.round(y), 1, 1); }
+      q.globalAlpha = 1; return;
+    }
     for (let s = 0; s < tr; s++) {
       const x = hx - ux * s, y = hy - uy * s, l = e.day ? 1 : NightFx.lit(x, y);
       q.globalAlpha = fade * (0.25 + 0.75 * l) * (1 - s / tr); q.fillStyle = l > 0.5 && s < 8 ? NH_GREEN[4] : s % 2 ? NH_GREEN[3] : NH_GREEN[2];
@@ -430,40 +605,11 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
     const R = e.R * easeOut(u), ry = e.ry || 0.8;
     for (let i = 0; i < 70; i++) { if (hash2(i, 1, e.seed) < u * 0.9) continue; const an = i / 70 * TAU; q.fillStyle = i % 3 ? e.col[3] : '#ffffff'; q.fillRect(Math.round(e.x + Math.cos(an) * R), Math.round(e.y + Math.sin(an) * R * ry), 1, 1); }
   },
-  // ---- (v0.74.0) the remade Night Hunt's own
-  // her one arrow out of the dark: it flies a little way, bursts into a small ring of green, and a thread of green
-  // curves out of the burst into each of them, a white point at the head of each
-  nhSplit(q, e, u, dt, t) {
-    const S = NightFx.scene(), V = View, es = S ? S.foes.filter(w => !w.down) : [];
-    if (!es.length) return;
-    const cs = es.map(w => NightFx.hitOf(V, w)), mx = cs.reduce((s, c) => s + c.x, 0) / cs.length, my = cs.reduce((s, c) => s + c.y, 0) / cs.length;
-    const sx = lerp(e.x0, mx, 0.42), sy = lerp(e.y0, my, 0.42) - 8;
-    if (dt < e.sp) {
-      const k = dt / e.sp, hx = lerp(e.x0, sx, k), hy = lerp(e.y0, sy, k), L = Math.hypot(sx - e.x0, sy - e.y0) || 1, ux = (sx - e.x0) / L, uy = (sy - e.y0) / L;
-      for (let s = 0; s < Math.min(50, k * L); s++) { q.globalAlpha = 1 - s / 50; q.fillStyle = s < 3 ? '#ffffff' : s % 2 ? NH_GREEN[3] : NH_GREEN[2]; q.fillRect(Math.round(hx - ux * s), Math.round(hy - uy * s), 1, 1); }
-      q.globalAlpha = 1; return;
-    }
-    const k = clamp((dt - e.sp) / (e.hit - e.sp), 0, 1), fade = dt > e.hit ? clamp(1 - (dt - e.hit) / (e.life - e.hit), 0, 1) : 1, b = dt - e.sp;
-    // the burst where it splits
-    if (b < 0.22) { const R = 3 + 16 * easeOut(b / 0.22); for (let i = 0; i < 30; i++) { const an = i / 30 * TAU; q.globalAlpha = 1 - b / 0.22; q.fillStyle = i % 3 ? NH_GREEN[3] : '#ffffff'; q.fillRect(Math.round(sx + Math.cos(an) * R), Math.round(sy + Math.sin(an) * R * 0.8), 1, 1); } }
-    cs.forEach((c, i) => {
-      const off = (i - (cs.length - 1) / 2) * 26, cx = (sx + c.x) / 2, cy = Math.min(sy, c.y) - 18 + off;
-      const P = s => ({ x: (1 - s) * (1 - s) * sx + 2 * (1 - s) * s * cx + s * s * c.x, y: (1 - s) * (1 - s) * sy + 2 * (1 - s) * s * cy + s * s * c.y });
-      const N = 40, end = Math.round(N * easeOut(k));
-      for (let j = 0; j <= end; j++) {
-        const p = P(j / N), near = end - j;
-        q.globalAlpha = fade * (near < 6 ? 1 : 0.35 + 0.5 * (j / Math.max(1, end)));
-        q.fillStyle = near < 2 ? '#ffffff' : near < 8 ? NH_GREEN[4] : j % 2 ? NH_GREEN[3] : NH_GREEN[2];
-        q.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
-      }
-    });
-    q.globalAlpha = 1;
-  },
   // a mark of light left on one of them: a small green diamond turning over their middle, four ticks round it,
   // pulsing; the beam's first touch bursts it
   nhMarkOn(q, e, u, dt, t) {
     const v = View.of(e.u); if (!v || (e.u.down && dt < 0.1)) return;
-    const c = NightFx.hitOf(View, e.u), pop = NH.rays[0] - NH.marks, d = dt - pop;
+    const c = NightFx.hitOf(View, e.u), pop = e.pop - e.t0, d = dt - pop;
     if (d >= 0) {
       if (d > 0.35) return;
       const k = d / 0.35, R = 4 + 26 * easeOut(k);
@@ -670,31 +816,6 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
     }
     q.globalAlpha = 1;
   },
-  // what is left of the beam: a field of light hanging over them (motes rising off its line and holding), each turning
-  // into an arrow pointing down at her bell; when the archer's arrow bursts in the middle, every one falls
-  nhField(q, e, u, dt, t) {
-    const T = e.t0 + dt, N = 90, x0 = e.x0 + 20, x1 = AW - 20, hy = e.y - 82;
-    e.cx = (x0 + x1) / 2 + 30; e.cy = hy;
-    const toll = T >= e.T0 + NH.toll, fall0 = e.T0 + NH.burst;
-    for (let i = 0; i < N; i++) {
-      const fx = lerp(x0, x1, hash2(i, 1, e.seed)), ty = hy + (hash2(i, 2, e.seed) - 0.5) * 50, rise = easeOut(clamp(dt / 0.5, 0, 1));
-      let x = fx + Math.sin(t * 1.3 + i) * 2, y = lerp(e.y + (hash2(i, 3, e.seed) - 0.5) * 16, ty, rise) + Math.sin(t * 2 + i * 0.7) * 1.5;
-      const fall = T - fall0 - hash2(i, 4, e.seed) * 0.45;
-      if (fall > 0) { y += fall * fall * 2400 + fall * 300; if (y > 330) continue; }
-      const sh = toll ? clamp((T - (e.T0 + NH.toll)) / 0.15, 0, 1) : 0, len = Math.round(1 + 6 * sh + (fall > 0 ? 8 : 0));
-      for (let s = 0; s < len; s++) { q.globalAlpha = s === len - 1 ? 1 : 0.4 + 0.5 * (s / len); q.fillStyle = s === len - 1 ? '#ffffff' : i % 3 ? NH_AMBER[3] : NH_GREEN[3]; q.fillRect(Math.round(x), Math.round(y - len + 1 + s), 1, 1); }
-      if (sh > 0 && fall <= 0) { q.globalAlpha = 0.8; q.fillStyle = '#ffffff'; q.fillRect(Math.round(x) - 1, Math.round(y) - 1, 1, 1); q.fillRect(Math.round(x) + 1, Math.round(y) - 1, 1, 1); }
-    }
-    q.globalAlpha = 1;
-  },
-  // one of the arrows of light coming down onto them
-  nhDrop(q, e, u, dt, t) {
-    const v = View.of(e.u); if (!v) return;
-    const c = NightFx.hitOf(View, e.u), k = clamp(dt / e.fly, 0, 1), x = c.x + e.ox, y = lerp(e.y0, c.y, easeIn(k));
-    if (k >= 1) return;
-    for (let s = 0; s < 18; s++) { q.globalAlpha = 1 - s / 18; q.fillStyle = s < 2 ? '#ffffff' : s < 6 ? NH_AMBER[3] : NH_AMBER[2]; q.fillRect(Math.round(x), Math.round(y - s * 1.5), 1, 2); }
-    q.globalAlpha = 1;
-  },
   // the beam on one of them: a flash of white over them, and light streaming off them on along the beam
   nhSear(q, e, u, dt, t) {
     const v = View.of(e.u); if (!v) return;
@@ -705,6 +826,259 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
     for (let s = 0; s < 4; s++) { const f = 1 - s * 0.24; q.globalAlpha = (e.big ? 0.1 : 0.06) * (1 - u); q.fillStyle = s > 2 ? '#ffffff' : '#fff0c0'; q.beginPath(); q.ellipse(c.x, c.y, w * f, h * f, 0, 0, TAU); q.fill(); }
     q.restore();
     for (let i = 0; i < (e.big ? 16 : 8); i++) { const y = c.y + (hash2(i, 1, e.seed) - 0.5) * h * 1.6, x = c.x + u * (40 + 60 * hash2(i, 2, e.seed)), L = 6 + 10 * hash2(i, 3, e.seed); q.globalAlpha = 1 - u; q.fillStyle = i % 2 ? '#ffffff' : NH_AMBER[3]; q.fillRect(Math.round(x), Math.round(y), Math.round(L), 1); }
+    q.globalAlpha = 1;
+  },
+  // her light whirled over her head: a ball of it going round faster and faster, a ring of its own trail behind it
+  nhWhirl(q, e, u, dt, t) {
+    const hv = View.of(e.a.partner); if (!hv) return;
+    const lp = View.bladeAt(hv), cx = lp.x, cy = lp.y - 12, R = 10 + 10 * smooth(Math.min(1, dt / 0.2)), ang = d => 5 * d + 26 * d * d;
+    q.save(); q.globalCompositeOperation = 'lighter';
+    for (let s = 0; s < 3; s++) { q.globalAlpha = 0.06 * smooth(Math.min(1, dt / 0.2)); q.fillStyle = '#f0a830'; q.beginPath(); q.ellipse(cx, cy, R * (1.4 - s * 0.25), R * 0.5 * (1.4 - s * 0.25), 0, 0, TAU); q.fill(); }
+    q.restore();
+    const N = 26;
+    for (let j = N; j >= 0; j--) {
+      const d = Math.max(0, dt - j * 0.009), an = ang(d), x = cx + Math.cos(an) * R, y = cy + Math.sin(an) * R * 0.45, r = 3.2 * (1 - j / N) + 0.6;
+      q.globalAlpha = 1 - j / (N + 1); q.fillStyle = j < 2 ? '#ffffff' : j < 8 ? NH_AMBER[3] : NH_AMBER[2];
+      q.beginPath(); q.arc(Math.round(x), Math.round(y), r, 0, TAU); q.fill();
+    }
+    q.globalAlpha = 1;
+  },
+  // the thrown light: a ball of the lantern's light with a long ribbon of it behind, through all of them low and back
+  // over the top to her hand; it lights what it passes (NightFx.holds)
+  nhComet(q, e, u, dt, t) {
+    const F = NightFx, s = F.cometS(e, dt), h = F.comet(e, s); e.hx = h.x; e.hy = h.y;
+    q.save(); q.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 4; k++) { q.globalAlpha = 0.07; q.fillStyle = k > 2 ? '#fff4d0' : '#f0a830'; q.beginPath(); q.arc(h.x, h.y, 6 + k * k * 4, 0, TAU); q.fill(); }
+    q.restore();
+    const N = 46, step = 0.035;
+    for (let j = N; j >= 0; j--) {
+      const sj = s - j * step; if (sj < 0) continue;
+      const p = F.comet(e, sj), f = 1 - j / N, w = 0.8 + 4.6 * f * f, fl = 0.85 + 0.15 * flbNoise(j * 0.4 - t * 14, Math.floor(t * 30), e.seed);
+      q.globalAlpha = f * fl; q.fillStyle = j < 2 ? '#ffffff' : j < 10 ? NH_AMBER[3] : j % 2 ? NH_AMBER[2] : NH_AMBER[1];
+      q.beginPath(); q.arc(Math.round(p.x), Math.round(p.y), w, 0, TAU); q.fill();
+    }
+    q.fillStyle = '#ffffff'; q.beginPath(); q.arc(Math.round(h.x), Math.round(h.y), 2.5, 0, TAU); q.fill();
+    q.globalAlpha = 1;
+  },
+  // her arrow into the thrown light: it bursts into a flower of it, curled petals of amber thrown out round a white
+  // heart, and green needles straight out between them, a ring going wide
+  nhFlare(q, e, u, dt, t) {
+    const C = e.a.nhCo; if (!C) return;
+    const c = NightFx.comet(C, 2.5), fade = 1 - easeIn(u), L = 70 * easeOut(Math.min(1, dt / 0.25));
+    q.save(); q.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 4; k++) { q.globalAlpha = 0.1 * fade; q.fillStyle = k > 2 ? '#ffffff' : '#ffd890'; q.beginPath(); q.ellipse(c.x, c.y, (10 + k * 12) * (1 + u), (8 + k * 9) * (1 + u), 0, 0, TAU); q.fill(); }
+    q.restore();
+    for (let i = 0; i < 12; i++) {
+      const a0 = i / 12 * TAU + hash2(i, 1, e.seed) * 0.3, Li = L * (0.7 + 0.3 * hash2(i, 2, e.seed));
+      for (let s = 2; s < Li; s += 0.8) { const f = s / Li, an = a0 + f * 0.9, w = Math.max(0.5, 2.6 * (1 - f) * Math.sin(Math.min(1, f * 4) * Math.PI / 2)); q.globalAlpha = fade * (1 - f * 0.7); q.fillStyle = f < 0.2 ? '#ffffff' : f < 0.55 ? NH_AMBER[3] : NH_AMBER[2]; q.fillRect(Math.round(c.x + Math.cos(an) * s - w / 2), Math.round(c.y + Math.sin(an) * s * 0.8 - w / 2), Math.max(1, Math.round(w)), Math.max(1, Math.round(w))); }
+    }
+    for (let i = 0; i < 8; i++) { const an = i / 8 * TAU + 0.2, Li = L * 1.1; for (let s = 4; s < Li; s += 1) { q.globalAlpha = fade * (1 - s / Li); q.fillStyle = s < 10 ? '#ffffff' : NH_GREEN[3]; q.fillRect(Math.round(c.x + Math.cos(an) * s), Math.round(c.y + Math.sin(an) * s * 0.8), 1, 1); } }
+    const R = 10 + 110 * easeOut(u);
+    for (let i = 0; i < 80; i++) { if (hash2(i, 3, e.seed) < u) continue; const an = i / 80 * TAU; q.globalAlpha = 1 - u; q.fillStyle = i % 3 ? NH_AMBER[3] : '#ffffff'; q.fillRect(Math.round(c.x + Math.cos(an) * R), Math.round(c.y + Math.sin(an) * R * 0.6), 1, 1); }
+    q.globalAlpha = 1;
+  },
+  // ---- (v0.74.1) the rebuilt hunt's own
+  // the special arrow, in her right hand from the quiver up: a black shaft, a long leaf of a head glowing green-white,
+  // a slow pulse along it; when she holds it up, a long glint off the head and a ring
+  nhSpecial(q, e, u, dt, t) {
+    const V = View, B = NightFx.bow(V, e.a); if (!B) return;
+    const T = e.t0 + dt, h = B.hand, fade = Math.min(1, (e.life - dt) / 0.15), sh = T >= e.show ? 1 : 0.6;
+    const x = Math.round(h.x), y0 = Math.round(h.y + 6), L = 20;
+    for (let s = 0; s < L; s++) { q.globalAlpha = fade; q.fillStyle = s < 3 ? NH_GREEN[3] : s % 4 === 0 ? NH_GREEN[3] : '#d8c8a0'; q.fillRect(x, y0 - s, 1, 1); }
+    q.fillStyle = NH_GREEN[3]; q.fillRect(x - 1, y0 - 1, 1, 2); q.fillRect(x + 1, y0 - 1, 1, 2);
+    const hy = y0 - L, pul = 0.7 + 0.3 * Math.sin(t * 9);
+    q.save(); q.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 3; k++) { q.globalAlpha = 0.12 * fade * sh * pul; q.fillStyle = k === 2 ? '#ffffff' : NH_GREEN[3]; q.beginPath(); q.arc(x, hy - 2, 3 + k * 3, 0, TAU); q.fill(); }
+    q.restore();
+    for (let s = 0; s < 6; s++) { const w = s < 2 ? 0 : s < 5 ? 1 : 0; q.globalAlpha = fade; q.fillStyle = s < 2 ? '#ffffff' : NH_GREEN[4]; q.fillRect(x - w, hy - 5 + s, 1 + w * 2, 1); }
+    const run = ((t * 1.6) % 1) * L; q.globalAlpha = 0.8 * fade * sh; q.fillStyle = NH_GREEN[4]; q.fillRect(x, Math.round(y0 - run), 1, 2);
+    // the glint as she holds it up
+    const g = T - e.show;
+    if (g >= 0 && g < 0.4) {
+      const k = g / 0.4, R = Math.round(16 * (1 - easeIn(k)));
+      for (let j = -R; j <= R; j++) { const f = 1 - Math.abs(j) / (R + 1); q.globalAlpha = f; q.fillStyle = f > 0.6 ? '#ffffff' : NH_GREEN[4]; q.fillRect(x + j, hy - 3, 1, 1); if (Math.abs(j) < R * 0.6) q.fillRect(x, hy - 3 + j, 1, 1); }
+      const RR = 4 + 18 * easeOut(k);
+      for (let i = 0; i < 30; i++) { const an = i / 30 * TAU; q.globalAlpha = 1 - k; q.fillStyle = i % 2 ? NH_GREEN[3] : '#ffffff'; q.fillRect(Math.round(x + Math.cos(an) * RR), Math.round(hy - 3 + Math.sin(an) * RR), 1, 1); }
+    }
+    q.globalAlpha = 1;
+  },
+  // the healer's light poured over the archer: a soft arc of motes from the lantern that wraps round her and sinks in
+  nhGift(q, e, u, dt, t) {
+    const V = View, hv = V.of(e.a.partner), av = V.of(e.a.actor); if (!hv || !av) return;
+    const lp = V.bladeAt(hv), tx = av.x, ty = av.y + (av.lift || 0) - 18;
+    for (let i = 0; i < 26; i++) {
+      const d = clamp((u * 1.4 - i / 26 * 0.4), 0, 1); if (d <= 0 || d >= 1) continue;
+      const side = i % 2 ? 1 : -1, cx = (lp.x + tx) / 2, cy = Math.min(lp.y, ty) - 26, s = smooth(d);
+      let x = (1 - s) * (1 - s) * lp.x + 2 * (1 - s) * s * cx + s * s * tx, y = (1 - s) * (1 - s) * lp.y + 2 * (1 - s) * s * cy + s * s * ty;
+      if (s > 0.7) { const w = (s - 0.7) / 0.3, an = w * TAU * side + i; x = tx + Math.cos(an) * 12 * (1 - w); y = ty + Math.sin(an) * 20 * (1 - w); }
+      q.globalAlpha = 0.9 * Math.sin(d * Math.PI); q.fillStyle = i % 3 ? NH_AMBER[3] : '#ffffff'; q.fillRect(Math.round(x), Math.round(y), 1, 1); q.fillRect(Math.round(x), Math.round(y) + 1, 1, 1);
+    }
+    q.globalAlpha = 1;
+  },
+  // her aura: a glow the shape of her, green near her and amber at its rim, and thin wisps of it rising off her
+  // shoulders and bow; breathing slowly; brighter for a moment as it comes on
+  nhAura(q, e, u, dt, t) {
+    const V = View, av = V.of(e.a.actor); if (!av) return;
+    const T = e.t0 + dt, on = smooth(clamp(dt / 0.25, 0, 1)) * (1 - smooth(clamp((T - (e.T0 + NH.after)) / 0.8, 0, 1))), surge = dt < 0.5 ? 1 + (0.5 - dt) * 2 : 1;
+    if (on <= 0.01) return;
+    const cx = av.x, cy = av.y + (av.lift || 0) - 18, br = (0.8 + 0.2 * Math.sin(t * 3.1)) * on * surge;
+    q.save(); q.globalCompositeOperation = 'lighter';
+    for (let s = 0; s < 4; s++) { const f = 1 - s * 0.2; q.globalAlpha = 0.05 * br; q.fillStyle = s < 2 ? NH_AMBER[2] : NH_GREEN[3]; q.beginPath(); q.ellipse(Math.round(cx), Math.round(cy), 13 * f, 24 * f, 0, 0, TAU); q.fill(); }
+    q.restore();
+    for (let i = 0; i < 16; i++) {
+      const ph = (t * (0.9 + 0.5 * hash2(i, 1, e.seed)) + hash2(i, 2, e.seed)) % 1, x0 = cx + (hash2(i, 3, e.seed) - 0.5) * 20, y = cy + 20 - ph * 50, sw = Math.sin(ph * 6 + i) * 2 * ph, L = 2 + Math.round(4 * (1 - ph));
+      q.globalAlpha = br * (1 - ph) * 0.8; q.fillStyle = ph < 0.3 ? NH_GREEN[4] : ph < 0.6 ? NH_GREEN[3] : NH_AMBER[3];
+      q.fillRect(Math.round(x0 + sw), Math.round(y), 1, L);
+    }
+    q.globalAlpha = 1;
+  },
+  // the lantern as a lighthouse: a long bright cone out of it onto the one it has found and past, and a turning star
+  // of light on the lantern itself
+  nhHouse(q, e, u, dt, t) {
+    const V = View, hv = V.of(e.a.partner), D = e.a.nhDark; if (!hv) return;
+    const lp = V.bladeAt(hv), on = smooth(clamp(dt / 0.15, 0, 1)) * Math.min(1, (e.life - dt) / 0.2);
+    const B = D && D.beam;
+    if (B && B.a > 0.02) {
+      const ang = Math.atan2(B.y1 - lp.y, B.x1 - lp.x), L = Math.hypot(B.x1 - lp.x, B.y1 - lp.y) + 120, nx = -Math.sin(ang), ny = Math.cos(ang), ux = Math.cos(ang), uy = Math.sin(ang);
+      q.save(); q.globalCompositeOperation = 'lighter';
+      const SEG = 10;
+      for (let s = 0; s < 3; s++) for (let g = 0; g < SEG; g++) {
+        const f0 = g / SEG, f1 = (g + 1) / SEG, W0 = 2 + (40 - s * 9) * f0, W1 = 2 + (40 - s * 9) * f1;
+        const ax = lp.x + ux * L * f0, ay = lp.y + uy * L * f0, bx = lp.x + ux * L * f1, by = lp.y + uy * L * f1;
+        q.globalAlpha = 0.05 * on * B.a * (f1 < 0.7 ? 1 : (1 - f1) / 0.3 + 0.05); q.fillStyle = s > 1 ? '#fff4d0' : '#f0a830';
+        q.beginPath(); q.moveTo(ax + nx * W0, ay + ny * W0); q.lineTo(bx + nx * W1, by + ny * W1); q.lineTo(bx - nx * W1, by - ny * W1); q.lineTo(ax - nx * W0, ay - ny * W0); q.closePath(); q.fill();
+      }
+      q.restore();
+      // the cone's edges, thin bright lines of it
+      for (let s = 0; s < L; s += 2) { const w = 2 + 40 * s / L; for (const sg of [-1, 1]) { q.globalAlpha = 0.25 * on * B.a * Math.pow(1 - s / L, 1.5); q.fillStyle = NH_AMBER[3]; q.fillRect(Math.round(lp.x + ux * s + nx * w * sg), Math.round(lp.y + uy * s + ny * w * sg), 1, 1); } }
+    }
+    const R = 8 + 3 * Math.sin(t * 7), sp = t * 3;
+    for (let j = 0; j < 4; j++) { const an = sp + j * Math.PI / 2, Lr = j % 2 ? R : R * 1.6; for (let s = 1; s < Lr; s++) { q.globalAlpha = on * (1 - s / Lr); q.fillStyle = s < 3 ? '#ffffff' : NH_AMBER[3]; q.fillRect(Math.round(lp.x + Math.cos(an) * s), Math.round(lp.y + Math.sin(an) * s), 1, 1); } }
+    q.globalAlpha = 1;
+  },
+  // a shot out of the dark: a dead-straight line of light from her bow to the one it hit, white at the heart, green
+  // either side, left hanging a moment and fading from her end
+  nhSnipe(q, e, u, dt, t) {
+    const v = View.of(e.u); if (!v) return;
+    const c = NightFx.hitOf(View, e.u), dx = c.x - e.x0, dy = c.y - e.y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+    const k = clamp(dt / e.fly, 0, 1), len = L * k, gone = clamp((dt - e.fly) / (e.life - e.fly), 0, 1);
+    for (let s = 0; s < len; s += 1) {
+      const f = s / L; if (f < gone) continue;
+      const a0 = (1 - gone) * (0.4 + 0.6 * f), x = e.x0 + ux * s, y = e.y0 + uy * s;
+      q.globalAlpha = a0; q.fillStyle = '#ffffff'; q.fillRect(Math.round(x), Math.round(y), 1, 1);
+      q.globalAlpha = a0 * 0.6; q.fillStyle = NH_GREEN[3]; q.fillRect(Math.round(x + nx), Math.round(y + ny), 1, 1); q.fillRect(Math.round(x - nx), Math.round(y - ny), 1, 1);
+    }
+    q.globalAlpha = 1;
+  },
+  // an arrow that bounces: along its timed points (pts), a white head with a trail that bends where it bent; a burst
+  // of sparks where it bounced (b) — green off the trees, amber off her motes
+  nhBounce(q, e, u, dt, t) {
+    const F = NightFx, T = e.t0 + dt, C = e.amber ? NH_AMBER : NH_GREEN, end = e.pts[e.pts.length - 1].T;
+    if (T < end) {
+      const h = F.along(e.pts, T), N = 24;
+      for (let j = N; j >= 0; j--) { const p = F.along(e.pts, T - j * 0.005); q.globalAlpha = 1 - j / (N + 1); q.fillStyle = j < 2 ? '#ffffff' : j < 8 ? C[4] : j % 2 ? C[3] : C[2]; q.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); if (j < 6) q.fillRect(Math.round(p.x), Math.round(p.y) + 1, 1, 1); }
+      q.save(); q.globalCompositeOperation = 'lighter';
+      for (let k = 0; k < 3; k++) { q.globalAlpha = 0.08; q.fillStyle = C[3]; q.beginPath(); q.arc(h.x, h.y, 2 + k * 3, 0, TAU); q.fill(); }
+      q.restore();
+    }
+    for (const p of e.pts) {
+      if (!p.b) continue; const b = T - p.T; if (b < 0 || b > 0.3) continue;
+      const k = b / 0.3, R = 2 + 12 * easeOut(k);
+      for (let i = 0; i < 16; i++) { const an = i / 16 * TAU + e.seed; q.globalAlpha = 1 - k; q.fillStyle = i % 3 ? C[3] : '#ffffff'; q.fillRect(Math.round(p.x + Math.cos(an) * R), Math.round(p.y + Math.sin(an) * R), 1, 1); }
+      const r = Math.round(5 * (1 - k)); q.globalAlpha = 1 - k; q.fillStyle = '#ffffff'; for (let j = -r; j <= r; j++) { q.fillRect(Math.round(p.x + j), Math.round(p.y), 1, 1); q.fillRect(Math.round(p.x), Math.round(p.y + j), 1, 1); }
+    }
+    q.globalAlpha = 1;
+  },
+  // her motes: thrown out of the lantern to hang in the air between them, each a small soft light bobbing; each
+  // flares when an arrow bounces off it, then is gone
+  nhMotes(q, e, u, dt, t) {
+    const T = e.t0 + dt, fadeAll = Math.min(1, (e.life - dt) / 0.25);
+    e.m.forEach((m, i) => {
+      const go = clamp((dt - i * 0.02) / 0.25, 0, 1); if (go <= 0) return;
+      const s = easeOut(go), x = lerp(e.from.x, m.x, s), y = lerp(e.from.y, m.y, s) - Math.sin(s * Math.PI) * 20 + Math.sin(t * 3 + i) * 2 * s;
+      const us = e.used.find(w => w.i === i), b = us ? T - us.T : -1; if (b > 0.3) return;
+      const fl = b >= 0 ? 1 + 2 * (1 - b / 0.3) : 1, al = (b >= 0 ? 1 - b / 0.3 : 1) * fadeAll;
+      q.save(); q.globalCompositeOperation = 'lighter';
+      for (let k = 0; k < 3; k++) { q.globalAlpha = 0.09 * al * fl; q.fillStyle = k === 2 ? '#ffffff' : NH_AMBER[2]; q.beginPath(); q.arc(x, y, (2 + k * 2.5) * fl, 0, TAU); q.fill(); }
+      q.restore();
+      q.globalAlpha = al; q.fillStyle = '#ffffff'; q.fillRect(Math.round(x), Math.round(y), 1, 1); q.fillStyle = NH_AMBER[3]; q.fillRect(Math.round(x) - 1, Math.round(y), 1, 1); q.fillRect(Math.round(x) + 1, Math.round(y), 1, 1); q.fillRect(Math.round(x), Math.round(y) - 1, 1, 1); q.fillRect(Math.round(x), Math.round(y) + 1, 1, 1);
+      if (go < 1) for (let j = 1; j < 8; j++) { const sj = easeOut(Math.max(0, go - j * 0.04)), tx = lerp(e.from.x, m.x, sj), ty = lerp(e.from.y, m.y, sj) - Math.sin(sj * Math.PI) * 20; q.globalAlpha = (1 - j / 8) * 0.7; q.fillStyle = NH_AMBER[2]; q.fillRect(Math.round(tx), Math.round(ty), 1, 1); }
+    });
+    q.globalAlpha = 1;
+  },
+  // bell-lit: at the bell each arrow up there turns to light and splits in three (a flash, three sparks apart); then
+  // fifteen arrows of light coming down on them in one turning spiral, a wave at a time
+  nhSpiral(q, e, u, dt, t) {
+    const S = NightFx.scene(), es = S ? S.foes.filter(w => !w.down) : [];
+    const T = e.t0 + dt, hy = es.length ? es.reduce((s, w) => s + NightFx.hitOf(View, w).y, 0) / es.length : 260;
+    for (const p of e.tops) {
+      if (dt > 0.25) break;
+      const k = dt / 0.25, R = 3 + 14 * easeOut(k);
+      for (let i = 0; i < 20; i++) { const an = i / 20 * TAU; q.globalAlpha = 1 - k; q.fillStyle = i % 2 ? NH_AMBER[3] : '#ffffff'; q.fillRect(Math.round(p.x + Math.cos(an) * R), Math.round(p.y + Math.sin(an) * R), 1, 1); }
+    }
+    const pos = (i, TT) => {
+      const w = Math.floor(i / 5), land = e.a.t0 + NH.spiral[w], st = e.t0 + 0.06, k = clamp((TT - st) / (land - st), 0, 1);
+      const top = e.tops[i % 5] || { x: e.cx, y: 60 }, an = (i % 5) / 5 * TAU + (i % 3) * 0.7 + k * 3.2, R = (1 - k) * (40 + 30 * (i % 3)) + 8;
+      const x = lerp(top.x + ((i % 3) - 1) * 10, e.cx, easeIn(k) * 0.6) + Math.cos(an) * R * (1 - k * 0.3), y = lerp(top.y, hy + ((i % 3) - 1) * 10, easeIn(k)) + Math.sin(an) * R * 0.25;
+      return { x, y, k };
+    };
+    for (let i = 0; i < 15; i++) {
+      const p = pos(i, T); if (p.k >= 1 || T < e.t0 + 0.06) continue;
+      const pr = pos(i, T - 0.03), dx = p.x - pr.x, dy = p.y - pr.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+      q.save(); q.globalCompositeOperation = 'lighter';
+      for (let k2 = 0; k2 < 3; k2++) { q.globalAlpha = 0.08; q.fillStyle = NH_AMBER[2]; q.beginPath(); q.arc(p.x, p.y, 3 + k2 * 3, 0, TAU); q.fill(); }
+      q.restore();
+      for (let s = 0; s < 22; s++) { q.globalAlpha = 1 - s / 22; q.fillStyle = s < 3 ? '#ffffff' : s < 9 ? NH_AMBER[3] : NH_AMBER[2]; const x = Math.round(p.x - ux * s * 1.3), y = Math.round(p.y - uy * s * 1.3); q.fillRect(x, y, 1, 1); if (s < 10) q.fillRect(x + 1, y, 1, 1); }
+    }
+    q.globalAlpha = 1;
+  },
+  // an arrow lobbed high: up and over, turning as it falls, into the ground
+  nhLob(q, e, u, dt, t) {
+    const k = clamp(dt / e.fly, 0, 1); if (k >= 1) return;
+    const P = s => ({ x: lerp(e.x0, e.x1, s), y: lerp(e.y0, e.y1, s) - Math.sin(s * Math.PI) * 90 });
+    const h = P(k), b = P(Math.max(0, k - 0.04)), dx = h.x - b.x, dy = h.y - b.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+    for (let j = 1; j < 14; j++) { const p = P(Math.max(0, k - j * 0.02)); q.globalAlpha = (1 - j / 14) * 0.7; q.fillStyle = j % 2 ? NH_GREEN[3] : NH_GREEN[2]; q.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
+    for (let s = 0; s < 10; s++) { q.globalAlpha = 1; q.fillStyle = s < 2 ? '#ffffff' : s > 7 ? NH_GREEN[3] : '#c8a070'; q.fillRect(Math.round(h.x - ux * s), Math.round(h.y - uy * s), 1, 1); }
+    q.globalAlpha = 1;
+  },
+  // the cage: her arrows standing in the ground round them, glowing green; the healer's light running up out of each,
+  // joined post to post at the foot and the top and crossed over them; at the snap, all of it pulled in on them at once
+  nhCage(q, e, u, dt, t) {
+    const T = e.t0 + dt, P = e.posts, Ht = 72, up = clamp((T - e.link) / 0.15, 0, 1), join = clamp((T - e.link - 0.12) / 0.15, 0, 1), sn = T >= e.pop ? clamp((T - e.pop) / 0.1, 0, 1) : 0;
+    const gone = T >= e.pop ? clamp((T - e.pop - 0.08) / 0.3, 0, 1) : 0; if (gone >= 1) return;
+    const pull = p => ({ x: lerp(p.x, e.cx, easeIn(sn) * 0.85), y: lerp(p.y, e.cy, easeIn(sn) * 0.85) });
+    const line = (A, B, al, col) => {
+      const L = Math.hypot(B.x - A.x, B.y - A.y), nx = -(B.y - A.y) / (L || 1), ny = (B.x - A.x) / (L || 1);
+      for (let s = 0; s < L; s += 1) {
+        const f = s / L, fl = 0.7 + 0.3 * hash2(Math.floor(s / 3), Math.floor(t * 20), e.seed), x = lerp(A.x, B.x, f), y = lerp(A.y, B.y, f);
+        q.globalAlpha = al * fl; q.fillStyle = hash2(Math.floor(s), Math.floor(t * 30), e.seed) > 0.85 ? '#ffffff' : col; q.fillRect(Math.round(x), Math.round(y), 1, 1);
+        q.globalAlpha = al * fl * 0.35; q.fillStyle = NH_AMBER[2]; q.fillRect(Math.round(x + nx), Math.round(y + ny), 1, 1); q.fillRect(Math.round(x - nx), Math.round(y - ny), 1, 1);
+      }
+    };
+    // the arrows in the ground
+    for (const p of P) {
+      if (T < p.T) continue; const b = T - p.T, x = Math.round(p.x), y = Math.round(p.y);
+      if (b < 0.2) { const R = 2 + 10 * easeOut(b / 0.2); for (let i = 0; i < 14; i++) { const an = i / 14 * TAU; q.globalAlpha = 1 - b / 0.2; q.fillStyle = NH_GREEN[3]; q.fillRect(Math.round(x + Math.cos(an) * R), Math.round(y + Math.sin(an) * R * 0.3), 1, 1); } }
+      q.globalAlpha = 1 - gone;
+      for (let s = 0; s < 10; s++) { q.fillStyle = s > 7 ? NH_GREEN[3] : '#8a6a48'; q.fillRect(x - Math.round(s * 0.3), y - s, 1, 1); }
+      q.save(); q.globalCompositeOperation = 'lighter'; q.globalAlpha = 0.1 * (1 - gone); q.fillStyle = NH_GREEN[3]; q.beginPath(); q.ellipse(x, y, 6, 3, 0, 0, TAU); q.fill(); q.restore();
+    }
+    if (up <= 0) { q.globalAlpha = 1; return; }
+    const al = 1 - gone, bot = P.map(p => pull({ x: p.x, y: p.y - 4 })), top = P.map(p => pull({ x: p.x, y: p.y - 4 - Ht * up }));
+    q.save(); q.globalCompositeOperation = 'lighter';
+    for (let s = 0; s < 3; s++) { q.globalAlpha = 0.05 * al * (1 + sn * 2); q.fillStyle = s === 2 ? '#fff4d0' : '#f0a830'; q.beginPath(); q.ellipse(e.cx, e.cy, (Math.abs(P[0].x - e.cx) + 10) * (1 - s * 0.25) * (1 - sn * 0.7), (Ht / 2 + 10) * (1 - s * 0.25), 0, 0, TAU); q.fill(); }
+    q.restore();
+    for (let i = 0; i < P.length; i++) line(bot[i], top[i], al, NH_AMBER[3]);
+    if (join > 0) {
+      for (let i = 0; i < P.length; i++) {
+        const j = (i + 1) % P.length, k2 = (i + 2) % P.length;
+        const part = (A, B) => ({ x: lerp(A.x, B.x, join), y: lerp(A.y, B.y, join) });
+        line(top[i], part(top[i], top[j]), al, NH_AMBER[3]); line(bot[i], part(bot[i], bot[j]), al * 0.7, NH_AMBER[2]);
+        line(bot[i], part(bot[i], top[k2]), al * 0.5, NH_AMBER[2]);
+      }
+    }
+    // the snap: a white flash ring closing on them
+    if (sn > 0) { const R = 80 * (1 - sn) + 6; for (let i = 0; i < 50; i++) { const an = i / 50 * TAU; q.globalAlpha = al; q.fillStyle = i % 2 ? NH_AMBER[3] : '#ffffff'; q.fillRect(Math.round(e.cx + Math.cos(an) * R), Math.round(e.cy + Math.sin(an) * R * 0.5), 1, 1); } }
     q.globalAlpha = 1;
   },
   // the end: each of them bursting into light, a long star and a ring

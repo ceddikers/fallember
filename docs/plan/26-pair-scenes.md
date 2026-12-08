@@ -524,3 +524,22 @@ one finale after the cage (about 22 s in all):
 - **The moon:** the arrow goes through the knot and carries it up over the trees, where it blooms into a huge green
   moon. The bell rings and a pillar of moonlight crashes down on them (Blind).
 - **Dawn:** the healer throws her light up into the moon and it turns into a rising sun. Daylight floods the forest.
+
+### v0.75.0: Great Bell (duelist + healer)
+
+Built overnight from plan 28 (the user asleep, so no idea list this time). About 16 s, in the Bell Yard: a frozen
+courtyard in the abbey walls at night, an empty bell tower in the middle with the moon showing through its belfry.
+
+- **The pose:** she rings her hand bell once, a gold ring out across the ice; he spins off backwards.
+- **On the beat:** four rings, each a little sooner than the last; on each he skates through one of them with a long
+  cut (a flat cut, a thrust, a rising cut, a spin cut).
+- **The bell (WOW):** she lifts her bell; motes of gold rise into the empty belfry and a bell of light forms there. It
+  drops, growing to the size of a house, and slams down over them. The ice cracks out in a star. Black flash.
+- **Round it:** he skates round the bell faster and faster, six cuts across it; each one rings it, a gold shock through
+  everything inside. Her bell answers every other cut.
+- **The last ring:** she rings loudest and the bell glows white.
+- **Together:** he leaps over it turning and drives his rapier into its crown. The toll goes out across the whole
+  field, a pillar of light, and the bell breaks into light. Black flash.
+- **The echo and after:** three quieter rings, gold snow; he lands, glides back to her and skids to a stop.
+- It heals the party a little (on her MAG) and strips the enemies it hits of their good statuses (new engine rule,
+  `dispel`). Pair heals now show in the partner's colours (this also fixes Dawnbreak's heal showing in the hero's).

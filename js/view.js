@@ -989,7 +989,8 @@ const View = {
       if (s.broke) this.breaks(u, T + 0.02);
       if (u.down) { v.fallT = T; Sfx.play('down', 0.08); }
     });
-    for (const h of e.heals || []) if (h.heal) this.num(h.unit, null, 0, '+' + h.heal, KITS[a.actor.kind].fx === 'healer' ? 'glow' : 'mend', e.t + 0.25, { by: a.actor });
+    const hb = e.blow.def.partner && a.partner ? a.partner : a.actor;          // (v0.75.0) a pair move's heal shows in the partner's style
+    for (const h of e.heals || []) if (h.heal) this.num(h.unit, null, 0, '+' + h.heal, KITS[hb.kind].fx === 'healer' ? 'glow' : 'mend', e.t + 0.25, { by: hb });
   },
 
   // An enemy's blow lands on a hero: blocked, dodged, countered or taken.

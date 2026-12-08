@@ -1209,6 +1209,8 @@ function fightResolve(F, a, b) {
   // perfect block (or a dodge in time) is safe
   const shockGood = !attacking && b.def.shock && g === 'good' && b.key !== 'dodge';
   if (inf && (attacking ? (b.def.cleanOnly ? g === 'clean' : inTime) && !evaded && !b.def.ally : !inTime || shockGood)) for (const t of [a.target, ...splash.map(s => s.unit)]) fightAfflict(F, t, inf.id, { n: inf.n, by: a.actor });
+  // (v0.75.0, Great Bell) dispel: an enemy hit in time loses its good statuses
+  if (attacking && b.def.dispel && inTime && !evaded) for (const t of [a.target, ...splash.map(s => s.unit)]) if (t && t.fx) for (const id of Object.keys(t.fx)) if (FX[id] && !FX[id].bad) delete t.fx[id];
   if (!attacking && b.def.callOut && (!inTime || shockGood) && !a.target.down) a.callOut = a.target;          // (plan 18, stranger) called off the stage, once the move is over
   // (v0.31.2) his hits in time may set it burning, more likely the more Heat he has (asked before this blow's Heat is added)
   if (attacking && inTime && !evaded && !beat && dmg > 0 && !a.target.down && burnChance(a.actor, b.def) > 0 && fxBurnRoll(F, a.actor, b.def)) fightAfflict(F, a.target, 'burn', { by: a.actor });

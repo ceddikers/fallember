@@ -524,6 +524,7 @@ const BOND_TALKS = {
       { who: 'healer', mood: 'amused', text: "I can't tell the difference." },
       { who: 'duelistBare', mood: 'smirk', text: "...Off, then." },
       { who: 'healer', mood: 'smile', text: "Sit first. Lace your boots." },
+      { who: 'healer', mood: 'teasing', text: "I'll ring. You keep time." },
     ],
   ],
   // The archer and the healer: "They disagree about the wound more than anyone. They are also each other's best friend."

@@ -397,12 +397,12 @@ const PartyFx = {
 
   // A blow of theirs laid on the party: a mend, a blessing, the fallen raised. Nothing is struck.
   ally(V, e) {
-    const a = e.act, d = e.blow.def, T = PFX[this.of(a.actor)], t = e.t, at = this.at(V, a.actor), glow = KITS[a.actor.kind].glow;
+    const a = e.act, d = e.blow.def, who = d.partner && a.partner ? a.partner : a.actor, T = PFX[this.of(who)], t = e.t, at = this.at(V, who), glow = KITS[who.kind].glow;          // (v0.75.0) a pair move's heal: the partner's
     const mend = (u, n, dt) => {
       Fx.kind('pBeam', { x: u.x, y: u.y, h: 70, w: 5, T, t0: t + dt, life: 0.5, soft: true });
       Fx.kind('motes', { x: u.x, y: u.y - 50, w: 10, n: 12, fall: true, tones: T, t0: t + dt, life: 0.8 });
       V.lights.push({ x: u.x, y: u.y - 22, r: 34, col: glow, a: 0.2, t0: t + dt, life: 0.5 });
-      if (n) V.num(u, null, 0, '+' + n, 'glow', t + dt + 0.12, { by: a.actor });
+      if (n) V.num(u, null, 0, '+' + n, 'glow', t + dt + 0.12, { by: who });
     };
     Fx.kind('wispBurst', { x: at.x, y: at.y, n: 10, r: 16, tones: T, t0: t, life: 0.3 });
     V.lights.push({ x: at.x, y: at.y, r: 60, col: glow, a: 0.4, t0: t, life: 0.3 });

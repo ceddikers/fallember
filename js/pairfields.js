@@ -272,3 +272,155 @@ FIELD_ANIM.stormfield = {
     for (let i = 0; i < 8; i++) faBlob(g, 40 + i * 80, 250 + (i % 3) * 36, 30, [255, 110, 40], 0.06 + 0.04 * Math.sin(t * 1.6 + i * 2.3));
   },
 };
+
+// ================================================================ The Glass Lake (hero + duelist: Crossfire)
+// One idea: his stage. A frozen lake at night, smooth as a ballroom floor, under a big pale moon: the fencer on ice
+// (the user: "fencer on ice ... style itself"). An old duelling hall stands broken on the far shore, its marble columns
+// and one lintel still up; pines behind it; the ice is a mirror for the sky, the moon and the ruin, cut by white
+// cracks. The hero's fire will be the only warm thing in it, and the ice throws its light back.
+// Light: the moon, cold and silver-violet from high up; the ice lit from below where the moon lies in it.
+const GL = {
+  horizon: 196, moon: [404, 74, 30],
+  sky: [[0, '#04030c'], [0.3, '#0a0920'], [0.6, '#16143a'], [0.82, '#2a2656'], [0.94, '#4a4276'], [1, '#6a5e92']],
+  marble: ['#121024', '#24223e', '#3e3c5e', '#646284', '#9a98ba', '#d4d2ec'],
+  ice: ['#0c0c22', '#16163a', '#22224e', '#30306a', '#4a4a88'],
+};
+function glSkyAt(y) {
+  const t = clamp(y / GL.horizon, 0, 1), S = GL.sky;
+  for (let i = 1; i < S.length; i++) if (t <= S[i][0]) return mixRGB(hexRGB(S[i - 1][1]), hexRGB(S[i][1]), (t - S[i - 1][0]) / (S[i][0] - S[i - 1][0]));
+  return hexRGB(S[S.length - 1][1]);
+}
+// the far hills and the pines on them: the top of the dark at x
+const glHill = x => 170 - 10 * Math.sin(x * 0.011 + 1.2) - 6 * Math.sin(x * 0.031 + 0.4) - 4 * (flbNoise(x * 0.05, 0, 9) - 0.5) * 2;
+const GL_PINES = (function () { const P = []; for (let i = 0, x = -40; x < AW + 40; i++) { const h = 14 + hash2(i, 1, 1501) * 26, w = 5 + hash2(i, 2, 1501) * 5; P.push([x, h, w]); x += 6 + hash2(i, 3, 1501) * 9; } return P; })();
+function glPineTop(x) {
+  let top = 999;
+  for (const [px, h, w] of GL_PINES) { const d = Math.abs(x - px); if (d < w) { const base = glHill(px) + 6, y = base - h * (1 - d / w) - (Math.floor((base - h + (h * d / w)) / 4) % 2) * 0; top = Math.min(top, y + ((Math.floor(d * 1.3) + Math.floor(h)) % 3 === 0 ? 1 : 0)); } }
+  return top;
+}
+// the ruined hall on the far shore: columns [x, half-width, top], a lintel over two of them, and the base line
+const GL_COLS = [[452, 6, 110], [486, 6, 122], [520, 6, 106], [556, 6, 146], [588, 6, 132], [112, 5, 150], [140, 5, 138]];
+const GL_LINTEL = [446, 526, 104, 112];          // x0, x1, y0, y1: the slab still lying across the first three
+const GL_BASE = 194;
+// what is above the ice at (x, y), as a colour: sky, moon, stars, hills, pines, the ruin
+function glUpper(x, y, mirror) {
+  const [mx, my, mr] = GL.moon, md = Math.hypot(x - mx, y - my);
+  // the ruin first (it stands in front of everything behind)
+  for (const [cx, w, top] of GL_COLS) {
+    if (y >= top && y <= GL_BASE && Math.abs(x - cx) <= w) {
+      const u = (x - cx) / w, flute = Math.floor((u + 1) * 2.5) % 2, brk = y < top + 3 && hash2(x, 7, 1503) < 0.5;
+      if (brk) break;
+      const lit = u > 0.35 ? 4 : u > -0.2 ? 3 - flute : u > -0.7 ? 2 : 1;
+      return hexRGB(GL.marble[y > GL_BASE - 6 ? Math.max(1, lit - 1) : lit]);
+    }
+    if (y >= top - 5 && y < top && Math.abs(x - cx) <= w + 2) return hexRGB(GL.marble[x > cx ? 4 : 2]);          // the capital
+  }
+  if (x >= GL_LINTEL[0] && x <= GL_LINTEL[1] && y >= GL_LINTEL[2] && y <= GL_LINTEL[3] && !(x > GL_LINTEL[1] - 8 && y > GL_LINTEL[2] + 4 + (x - GL_LINTEL[1] + 8))) return hexRGB(GL.marble[y < GL_LINTEL[2] + 2 ? 5 : y > GL_LINTEL[3] - 2 ? 1 : 3]);
+  if (y >= GL_BASE - 4 && y <= GL_BASE && x > 436 && x < 604) return hexRGB(GL.marble[y === GL_BASE - 4 ? 4 : 2]);          // the steps
+  // the pines, then the hills
+  const pt = glPineTop(x), ht = glHill(x);
+  if (y >= pt) { const rim = y - pt < 2 && x % 3 !== 0; return hexRGB(rim ? '#2e2c52' : y > ht + 8 ? '#07060f' : '#0b0a18'); }
+  if (y >= ht) return hexRGB(y - ht < 2 ? '#24224a' : '#100e22');
+  // the moon: a pale disc, darker seas on it, a soft halo round it
+  if (md < mr && !mirror) {
+    const sea = flbNoise((x - mx) * 0.09, (y - my) * 0.09, 1505), rim = md > mr - 2;
+    return hexRGB(rim ? '#c8c6e4' : sea > 0.62 ? '#c4c2dc' : sea > 0.5 ? '#dcdaf0' : '#f2f0fc');
+  }
+  let c = glSkyAt(y);
+  if (md < mr * 3.2) c = mixRGB(c, [150, 140, 200], 0.38 * Math.pow(1 - (md - mr) / (mr * 2.2), 2));
+  // stars, more toward the top, none near the moon
+  if (!mirror && y < 150 && md > mr * 2 && hash2(x, y, 1507) > 0.9965 - (150 - y) / 150 * 0.002) c = hash2(x, y, 1508) < 0.3 ? [240, 236, 255] : [150, 146, 200];
+  return c;
+}
+FIELDS.glasslake = {
+  name: 'The Glass Lake', sun: { x: GL.moon[0], y: GL.moon[1] }, sunCol: [200, 205, 255], amb: [0.5, 0.52, 0.7], lanterns: [],
+  lights: [
+    { x: GL.moon[0], y: GL.moon[1], r: 300, col: [190, 190, 255], a: 0.12 },          // the moon on everything
+    { x: GL.moon[0], y: 300, r: 220, ry: 0.4, col: [170, 170, 240], a: 0.1 },          // the moon lying in the ice
+  ],
+  pools: [], feet: [[520, 200, 90, 5, 0.4]],
+  paint(S) {
+    const c = fieldCanvas(), { put } = c, H0 = GL.horizon;
+    // ---- above the ice
+    for (let y = -c.M; y < H0 + 2; y++) for (let x = -c.M; x < AW + c.M; x++) {
+      const col = glUpper(x, y), d = (bayer(x, y) - 0.5) * 6;
+      put(x, y, packRGB(...col.map(v => Math.round(clamp(v + d, 0, 255)))));
+    }
+    // ---- the ice: a dark mirror. Each point shows what is above it, flipped at the shore, dimmed and tinted, a little
+    // wavy far off (the ice isn't perfect); the moon lies in it as a broken column of light; white cracks run across
+    const crack = new Set();
+    for (let k = 0; k < 9; k++) {
+      let x = hash2(k, 1, 1511) * AW, y = 214 + hash2(k, 2, 1511) * 140, an = (hash2(k, 3, 1511) - 0.5) * 0.8 + (k % 2 ? Math.PI : 0);
+      const n = 40 + Math.floor(hash2(k, 4, 1511) * 80);
+      for (let s = 0; s < n; s++) {
+        an += (hash2(k, s, 1512) - 0.5) * 0.6; x += Math.cos(an) * 2; y += Math.sin(an) * 0.6;
+        crack.add(Math.round(x) + ',' + Math.round(y));
+        if (hash2(k, s, 1513) < 0.05) { let bx = x, by = y, ba = an + (hash2(s, k, 1514) < 0.5 ? 1 : -1); for (let j = 0; j < 12; j++) { ba += (hash2(j, s, 1515) - 0.5) * 0.5; bx += Math.cos(ba) * 2; by += Math.sin(ba) * 0.6; crack.add(Math.round(bx) + ',' + Math.round(by)); } }
+      }
+    }
+    for (let y = H0 + 2; y < AH + c.M; y++) for (let x = -c.M; x < AW + c.M; x++) {
+      const depth = (y - H0) / (AH - H0), wob = Math.round(Math.sin(y * 0.9 + x * 0.02) * (1.6 * (1 - depth))), my = 2 * H0 - y + 4;
+      const up = my > -c.M ? glUpper(x + wob, my, true) : glSkyAt(0);
+      let col = mixRGB(up, hexRGB(GL.ice[Math.min(4, 1 + Math.floor(depth * 3))]), 0.42 + 0.22 * depth);
+      // the moon's column in the ice: broken into dashes, wider near
+      const dxm = Math.abs(x - GL.moon[0] - Math.sin(y * 0.4) * 2), w = 8 + 26 * depth;
+      if (dxm < w && (Math.floor(y / (2 + 3 * depth)) % 3 !== 0)) col = mixRGB(col, [210, 210, 255], 0.5 * Math.pow(1 - dxm / w, 1.5) * (0.6 + 0.4 * hash2(Math.floor(y / 3), 1, 1516)));
+      // a faint grain of long streaks across the ice
+      if (hash2(Math.floor(x / 9), y, 1517) > 0.93) col = mixRGB(col, [120, 120, 190], 0.18);
+      if (crack.has(x + ',' + y)) col = mixRGB(col, [220, 226, 255], 0.75);
+      else if (crack.has(x + ',' + (y - 1))) col = mixRGB(col, [6, 6, 18], 0.4);
+      const d = (bayer(x, y) - 0.5) * 5;
+      put(x, y, packRGB(...col.map(v => Math.round(clamp(v + d, 0, 255)))));
+    }
+    // snow lying along the shore line and in drifts at the near corners
+    for (let x = -c.M; x < AW + c.M; x++) {
+      const h = 1 + Math.round(2 * flbNoise(x * 0.08, 0, 1519));
+      for (let j = 0; j < h; j++) put(x, H0 + j, PK(j === 0 ? '#c4c6ec' : '#8a8cc0'));
+    }
+    for (const [cx, w] of [[-10, 90], [AW + 10, 90]]) for (let y = AH - 40; y < AH + c.M; y++) for (let x = cx - w; x <= cx + w; x++) {
+      const top = AH - 40 + Math.pow(Math.abs(x - cx) / w, 1.6) * 40 + flbNoise(x * 0.1, 0, 1521) * 6;
+      if (y >= top) put(x, y, PK(y - top < 2 ? '#e4e6ff' : (x + y) % 5 === 0 ? '#9a9cd0' : '#b8bae6'));
+    }
+    if (typeof fieldFinish === 'function') fieldFinish(c, 'glasslake');
+    S.bg = c.done(); S.front = glFront(c);
+  },
+};
+// the front: two broken marble columns at the near corners, dark against the ice with the moon on their edges
+function glFront(c) {
+  const W = c.W, H = c.H, f = new ImageData(W, H), Q = new Uint32Array(f.data.buffer), M = c.M;
+  const put = (x, y, col) => { x += M; y += M; if (x >= 0 && y >= 0 && x < W && y < H) Q[y * W + x] = PK(col); };
+  for (const [cx, top, w, dir] of [[18, 250, 22, 1], [626, 262, 24, -1]]) {
+    for (let y = top; y < AH + M; y++) for (let x = cx - w; x <= cx + w; x++) {
+      const u = (x - cx) / w, brk = top + Math.abs(Math.sin(x * 0.7)) * 8 + (u * dir > 0 ? 6 : 0);
+      if (y < brk) continue;
+      const flute = Math.floor((u + 1) * 3) % 2;
+      put(x, y, u * dir > 0.75 ? '#6a6890' : y < brk + 2 ? '#8a88b0' : flute ? '#0e0c1c' : '#14122a');
+    }
+  }
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(f, 0, 0); return cv;
+}
+// its moving parts: thin cloud drifting over the moon, the stars twinkling, snow coming down slow, glints on the ice
+FIELD_ANIM.glasslake = {
+  back(q, t) {
+    faSlide(q, faBand('glWisp', 900, 6, '#3a3660', 0.35, 21), 66, 5, t, 0.6);
+    faSlide(q, faBand('glWisp2', 800, 4, '#4a4678', 0.3, 23), 88, -3, t, 0.5);
+    for (let i = 0; i < 24; i++) {
+      const x = hash2(i, 1, 1531) * AW, y = hash2(i, 2, 1531) * 140;
+      if (Math.sin(t * (2 + hash2(i, 3, 1531) * 3) + i) > 0.7) { q.fillStyle = '#ffffff'; q.fillRect(Math.round(x), Math.round(y), 1, 1); q.fillStyle = '#8a86c0'; q.fillRect(Math.round(x) - 1, Math.round(y), 1, 1); q.fillRect(Math.round(x) + 1, Math.round(y), 1, 1); }
+    }
+  },
+  front(q, t) {
+    for (let i = 0; i < 60; i++) {
+      const sp = 14 + hash2(i, 1, 1533) * 16, y = ((t * sp + hash2(i, 2, 1533) * 380) % 380) - 10, x = (hash2(i, 3, 1533) * AW + Math.sin(t * 0.8 + i) * 8 + 700) % AW;
+      q.fillStyle = i % 4 === 0 ? '#ffffff' : '#c4c6ec'; q.fillRect(Math.round(x), Math.round(y), i % 7 === 0 ? 2 : 1, 1);
+    }
+    for (let i = 0; i < 14; i++) {
+      const f = Math.floor(t * 3 + hash2(i, 1, 1535) * 9), x = hash2(i, f, 1536) * AW, y = 206 + hash2(i, f, 1537) * 150, k = (t * 3 + hash2(i, 1, 1535) * 9) % 1;
+      if (k < 0.3) { q.fillStyle = '#ffffff'; q.fillRect(Math.round(x), Math.round(y), 1, 1); if (k < 0.15) { q.fillStyle = '#b8bcff'; q.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); q.fillRect(Math.round(x), Math.round(y) - 1, 1, 3); } }
+    }
+  },
+  glow(g, t) {
+    faBlob(g, GL.moon[0], GL.moon[1], 90, [190, 190, 255], 0.14 + 0.02 * Math.sin(t * 0.7));
+    faBlob(g, GL.moon[0], 290, 120, [170, 170, 240], 0.07);
+  },
+};

@@ -1093,12 +1093,14 @@ function fightResolve(F, a, b) {
     }
     // (m.all: the same blow lands on every other enemy standing, each with its own spread, the crit shared)
     // (Echo of water on the lattice's drop: it arcs to every other enemy, at half damage)
-    const arc = !m.all && a.echo === 'water' && b.def.storm;
-    const pierce = !m.all && !arc && !evaded && fightKin(a.actor) && fightKin(a.actor).pierce;          // (v0.52.0) the archer kindled: every arrow goes through
-    if (m.all || arc || pierce) for (const o of F.living('enemy')) if (o !== a.target) {
+    const arc = !m.all && !b.def.all && a.echo === 'water' && b.def.storm;
+    const pierce = !m.all && !b.def.all && !arc && !evaded && fightKin(a.actor) && fightKin(a.actor).pierce;          // (v0.52.0) the archer kindled: every arrow goes through
+    // (v0.69.0) b.def.all: one blow of a move lands on every enemy (a pair move's finish); b.def.partner: with their stats
+    const allB = m.all || b.def.all, by = b.def.partner && a.partner ? a.partner : a.actor;
+    if (allB || arc || pierce) for (const o of F.living('enemy')) if (o !== a.target) {
       if (el) { const x = fightElement(o, b.def, m); F.aff[o.kind + ':' + el] = x > 1 ? 'weak' : x < 1 ? 'resist' : 'normal'; }
       if (mk > 0) o.marks = Math.min(a.actor.markMax, o.marks + mk);
-      splash.push({ unit: o, arc, marked: mk > 0, dmg: fightDamage(a.actor, o, b.def, m, boost * (arc ? ECHO_ARC : pierce ? pierce : 1) * (m.cost ? M.skillMul : 1) * timing * (crit ? critMul(a.actor) : 1) * (o.broken ? M.breakMult : 1) * fightSpread(F), F.K) });
+      splash.push({ unit: o, arc, marked: mk > 0, dmg: fightDamage(by, o, b.def, m, boost * (arc ? ECHO_ARC : pierce ? pierce : 1) * (m.cost ? M.skillMul : 1) * timing * (crit ? critMul(a.actor) : 1) * (o.broken ? M.breakMult : 1) * fightSpread(F), F.K) });
     }
     // (healAll: the blow also mends every hero standing, MAG times it, by this press's timing)
     if (b.def.healAll) for (const h of F.living('hero')) {

@@ -41,6 +41,84 @@ If the enemies all go down before the end, the finish card comes half a second a
 - It shows in the Skills menu. When it's ready on the hero's turn, a badge pops up by the command menu.
 - Auto-battle saves it for a fight that's worth it (an elite, a boss, or enough health left on the field to use it all).
 
+## Round two (v0.69.0)
+
+You said: "these can be like 20-25s long scenes! i like the transition you did, just make it even cooler and more
+animated! more vfx!", with notebook pages for Firestorm and a new hero + duelist move.
+
+- **Scenes run 20 to 25 seconds.** Each beat gets room: a held close-up, a wide shot, a slow build, then the hit.
+- **The transition, round two.** The two slabs are now in the pair's two colours, with sparks streaming off their torn
+  edges. When they meet, cracks run out from the middle, and then the whole screen shatters like glass. The shards fly
+  out and spin away, and the camera punches in on the new area. The way back works the same, and the third fighter
+  shimmers back in.
+- **Impact frames.** On the biggest hits the screen goes white with black streaks for a frame, then black with white,
+  the way anime does.
+- **The fighters move on their own paths.** Each scene scripts where the two of them go (dashes, jumps, blinks), and
+  afterimages follow them.
+
+## Firestorm (hero + mage), round two
+
+From your page:
+
+1. **The pose.** "Again?" / "Again." FIRE STORM burns in.
+2. **The charge.** He lifts his sword and fire grows on it. She charges her lightning (her keys **Q A W**).
+3. **The bounces.** Her static hits three times, one enemy after another. With fewer than three enemies it bounces
+   back and forth. The camera follows the bolt.
+4. **Into the sword.** Off the last enemy the lightning shoots up into the storm. The clouds light up, then a huge bolt
+   comes down into his raised sword (press as it lands). Fire and lightning twist up the blade.
+5. **The flash.** He finishes charging with a flash and swings the sword down to his side.
+6. **The afterimage dash.** He blinks through each enemy with a fire and lightning cut, then back through all of them
+   at once.
+7. **The sky strike.** He jumps high into the storm. She presses **E** and the storm gathers on him. He comes down: a
+   giant lightning strike and his fire and lightning explosion land together.
+8. **The way back.** They go back to their spots, the world comes back, and the third fighter reappears.
+
+## Crossfire (hero + duelist)
+
+From your page: a tag team.
+
+- **The area: the Glass Lake.** A frozen lake at night under a big pale moon. Fallen marble columns stand on the shore,
+  the ice reflects the sky and the fire, and there are pines in the distance.
+- **The lines.** The duelist: "Mind if I borrow it?" The hero: "Bring it back." (from their third bond talk)
+- **The pose.** The duelist salutes, still masked. CROSS burns in his violet and FIRE in the hero's fire.
+- **Tag team.** They take turns. The duelist blinks in and thrusts (his keys **A S D F**), leaving Marks on the enemies.
+  The hero cuts (press), and his sword heats up more with each cut.
+- **The unmask.** The duelist jumps back and takes off his mask, and the Marks start to glow. The hero spins up a fire
+  tornado around the enemies (press).
+- **The pass.** The hero jumps back out of the tornado and throws the duelist his burning sword. The duelist catches it
+  and winks, with a sparkle.
+- **The flurry.** The camera zooms in. The duelist presses his key string, then blinks through the enemies from every
+  side with the burning sword. Every cut hangs in the air.
+- **Together.** Before the duelist finishes, the hero runs and jumps back in. The duelist throws the sword up to him
+  mid-jump. The hero comes down with a jump slash (press) just as every hanging cut and Mark bursts. Both explosions
+  land at once.
+
+Built in v0.69.0 (js/pairduel.js, the Glass Lake in js/pairfields.js), about 23 seconds. The keys: his A S D F and
+the hero's presses take turns (each over the one pressing it), three presses for the tornado, his Q W E R string, then
+the hero's strike from the air. Each of his twelve flurry cuts is as good as the key of the string it follows.
+
+## Ideas for the hero + archer and hero + healer (not built, for you to pick)
+
+**Hero + archer.**
+
+- **A. Meteor Shot.** She fires an arrow straight up and he jumps after it. He lands on her next arrow mid-air and rides
+  it in, cutting. Her last arrow carries his fire, and it falls as a rain of burning arrows. Then he comes down through
+  the middle.
+- **B. Blind Spot.** He draws everything toward him, cut after cut, while she climbs to a high ledge. Each clean press
+  of his marks a weak point for her. Her charged shot hits every mark at once, and he finishes the one left standing.
+- **C. The Hunt.** A chase through a forest area. She shoots to drive the enemies into one spot, and he waits there. On
+  her signal he cuts through all of them as her volley lands.
+
+**Hero + healer.**
+
+- **A. Last Light.** She rings her lantern and the light builds on his sword. Each song key of hers makes his cut
+  bigger. On her last note the whole area turns to morning and he cuts through with a blade of sunlight. Her bell
+  heals the party as it lands.
+- **B. Guardian.** The enemies all go for her. He blocks every blow in time (dodge presses), and each block charges her
+  song. When the song is full she lifts him up on a beam of light, and he comes down on all of them.
+- **C. Bell and Blade.** A duet. She plays a rhythm, and he cuts on her beats. The cuts ring like bells and get louder
+  each time. On the last beat every cut rings at once and the enemies shatter.
+
 ## Firestorm (hero + mage)
 
 The area: **the Stormfield**, a plain of black basalt columns under a storm. Ember cracks run between the columns,

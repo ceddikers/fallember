@@ -64,6 +64,59 @@ const BOND_TALKS = {
       { who: 'mage', mood: 'happy', text: 'Okay. That\'s a new page. That\'s a whole new page.' },
     ],
   ],
+  // (v0.69.0) the hero and the duelist. "He shows off. The hero doesn't take the bait, and that gets to him." The
+  // third talk is where they work out Crossfire: the sword thrown back and forth.
+  'hero+duelist': [
+    // 1: the feet
+    [
+      { who: 'duelist', mood: 'smirk', text: 'You plant your feet too much. Like a fence post.' },
+      { who: 'hero', mood: 'neutral', text: 'Fence posts don\'t fall over.' },
+      { who: 'duelist', mood: 'laughing', text: 'Fair. They don\'t dodge either, though.' },
+      { who: 'duelist', mood: 'neutral', text: 'Weight on the front foot. Now step.' },
+      { who: 'hero', mood: 'deadpan', text: '...I stepped.' },
+      { who: 'duelist', mood: 'smirk', text: 'You stomped. It\'s fine. Took me a winter.' },
+      { who: 'hero', mood: 'half', text: 'You fell on your nose.' },
+      { who: 'duelist', mood: 'flustered', text: 'Once! Who told you that?' },
+      { who: 'hero', mood: 'smirk', text: 'You did. At the fire.' },
+      { who: 'duelist', mood: 'bow', text: '...Right. I did.' },
+    ],
+    // 2: the mask (a choice)
+    [
+      { who: 'duelist', mood: 'neutral', text: 'You never ask about the mask.' },
+      { who: 'hero', mood: 'neutral', text: 'Didn\'t seem like my business.' },
+      { who: 'duelist', mood: 'sly', text: 'Everyone asks. She asked twice in one night.' },
+      { who: 'hero', mood: 'half', text: 'Want me to ask?',
+        ask: [
+          { label: 'Ask', lines: [
+            { who: 'hero', mood: 'neutral', text: 'Why the mask?' },
+            { who: 'duelist', mood: 'neutral', text: 'I fight better with it on. Calmer.' },
+            { who: 'hero', mood: 'half', text: 'And with it off?' },
+            { who: 'duelist', mood: 'sly', text: 'With it off I fight like I mean it.' },
+            { who: 'duelist', mood: 'bored', text: 'That\'s worse for everyone. Mostly me.' },
+          ] },
+          { label: 'Don\'t', lines: [
+            { who: 'hero', mood: 'neutral', text: 'No.' },
+            { who: 'duelist', mood: 'laughing', text: 'No?' },
+            { who: 'hero', mood: 'deadpan', text: 'Tell me when you feel like it.' },
+            { who: 'duelist', mood: 'bow', text: '...Okay. That\'s nicer than I expected.' },
+          ] },
+        ] },
+    ],
+    // 3: the move
+    [
+      { who: 'duelist', mood: 'smirk', text: 'Can I hold your sword?' },
+      { who: 'hero', mood: 'worried', text: 'Why.' },
+      { who: 'duelist', mood: 'sly', text: 'It\'s heavy. Heavy swords are fun.' },
+      { who: 'hero', mood: 'neutral', text: 'It\'s also on fire. Sometimes.' },
+      { who: 'duelist', mood: 'laughing', text: 'Even better.' },
+      { who: 'duelist', mood: 'neutral', text: 'Listen. You heat it up. You throw it. I cut with it.' },
+      { who: 'hero', mood: 'half', text: 'And then?' },
+      { who: 'duelist', mood: 'smirk', text: 'Then I throw it back to you. In the air.' },
+      { who: 'hero', mood: 'deadpan', text: 'If you drop it...' },
+      { who: 'duelist', mood: 'bow', text: 'I won\'t. Mind if I borrow it?' },
+      { who: 'hero', mood: 'smirk', text: 'Bring it back.' },
+    ],
+  ],
 };
 
 // ---------------------------------------------------------------- the bond itself

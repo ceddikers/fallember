@@ -406,7 +406,8 @@ ART.heroGC = {
       for (let i = 0; i <= n; i++) E.push(ART.heroGC.edge(poseMix(o.smear.from, p, i / n)));
       path = s => { const u = clamp(s, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), k = u - i; return E[i].map((q, j) => ({ x: lerp(q.x, E[i + 1][j].x, k), y: lerp(q.y, E[i + 1][j].y, k) })); };
     }
-    const J = o.live ? o.live.J : gcSolve(p), f = o.live ? o.live.f : gcFrameInfo(p, J, 0, p.stOn > 0.5, {});
+    const J = o.live ? o.live.J : gcSolve(p), f0 = o.live ? o.live.f : gcFrameInfo(p, J, 0, p.stOn > 0.5, {});
+    const f = o.noBlade ? Object.assign({}, f0, { sheathed: 'down' }) : f0;          // (v0.69.0) his sword in someone else's hands (a pair move)
     GC.hunterFrame(st, J, heroSwordPal(), f, {          // (v0.41.0) the sword he wears (js/weapons.js)
       tint: o.tint, rim: '#ffd6a8',
       post: () => { if (path) prSweep(path, o.smear.tail, o.smear.tones || HERO_SMEAR, o.smear.seed); },

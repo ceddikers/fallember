@@ -91,9 +91,10 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/view.js?v=0.63.0"></script>
 <script src="../js/glossary.js?v=0.63.0"></script>
 <script src="../js/main.js?v=0.63.0"></script>
-<script src="../js/pairmoves.js?v=0.68.0"></script>
-<script src="../js/pairfields.js?v=0.68.0"></script>
-<script src="../js/pairscene.js?v=0.68.0"></script>
+<script src="../js/pairmoves.js?v=0.69.0"></script>
+<script src="../js/pairduel.js?v=0.69.0"></script>
+<script src="../js/pairfields.js?v=0.69.0"></script>
+<script src="../js/pairscene.js?v=0.69.0"></script>
 <script src="../js/shellbeast-moves.js?v=0.63.0"></script>
 <script src="../js/shellbeast.js?v=0.63.0"></script>
 <!-- (more moves, Rival and Hunter) act 2's stand-ins, before the foes as in index.html: fight=rival, fight=hunter -->
@@ -245,6 +246,10 @@ if (SPEND) for (const u of F.units) if (u.side === 'hero') u.focus = FOCUS_MAX;
 if (Q.has('heat')) for (const u of F.units) if (u.heatMax) u.heat = Math.min(u.heatMax, +Q.get('heat'));
 // &echoes=water,earth: the mage starts with those Echoes (v0.17.0)
 if (Q.get('echoes')) for (const u of F.units) if (u.echoMax) u.echoes = Q.get('echoes').split(',').slice(0, u.echoMax);
+// (v0.69.0) &first=hero: that one takes the first turn (a faster companion would go before him)
+if (Q.get('first') && !F.script) { const b = F.units.find(u => u.kind === Q.get('first')); if (b && F.turn !== b) { F.script = { next: G => (G.stats.turns === 0 ? b : null) }; F.stats.turns = 0; fightNextTurn(F); F.script = null; } }
+// (v0.69.0) &ehp=0.1: the enemies start at that share of their health (to see a move end early)
+if (Q.get('ehp')) for (const u of F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * num('ehp', 1)));
 if (Q.get('wait')) F.units[0].next = 1e9;
 if (Q.get('wait') === 'all') for (const u of F.units) if (u.side === 'hero') u.next = 1e9;          // (plan 23) &wait=all: no one in the party takes a turn (to film a foe's moves)
 // &late=1: the enemies act first and the hero right after them, so an enemy's attack opens the film

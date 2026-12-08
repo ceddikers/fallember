@@ -25,81 +25,134 @@ const PAIR_MOVES = { 'hero+mage': 'firestorm' };
 const pairLearned = () => (typeof Bank !== 'undefined' && Bank.story.bonds && Bank.story.bonds.moves) || [];
 const pairMovesOf = kind => Object.keys(PAIR_MOVES).filter(k => k.split('+')[0] === kind && pairLearned().includes(k)).map(k => PAIR_MOVES[k]);
 
-// the scene's moments (seconds from the start)
-const FS = { pose: 3.15, her: 4.0, jump: 6.4, full: 6.45, hang: 8.8, final: 9.0, slam: 9.7 };
-const FS_JUMP = FS.jump, FS_FULL = FS.full;
-const FS_CLOUD = 118;          // how far above the enemies' feet her storm hangs (art pixels)
+// the scene's moments (seconds from the start). v0.69.0, from the user's notebook page: "starts w/ hero lifting up his
+// sword to charge it with fire and the mage charges up electricity to hit the enemies. The static bounces 3 times (if
+// less than 3 enemies it bounces back and forth or hits same enemy 3 times). After the final bounce, it jumps into the
+// hero's sword and electrically charges it along w/ the fire that had been growing. Hero finishes charging w/ a flash
+// and swings the sword to his side. Then he does an afterimage dash to the enemies and dashes through each one with a
+// fire/electric slash, and then ending it with a giant sky strike where the mage rejoins and causes a giant strike of
+// lightning along with the fire/electric explosion caused by the hero. Resolves w/ them going back to their spots and
+// the world going back & 3rd party member reappearing." And: "i want the lightning going to the sword to be a bit more
+// dramatic".
+const FS = {
+  pose: 4.0, lift: 5.2, her: 6.6, keys: [7.2, 7.55, 7.9], fling: 8.45, hits: [8.7, 9.35, 10.0],
+  rise: 10.12, strike: 11.25, flash: 12.5, side: 12.85, passes: [13.75, 14.45, 15.15, 15.95],
+  jump: 17.1, hang: 17.55, final: 18.0, slam: 18.62, finish: 20.1,
+};
+const FS_JUMP = FS.strike, FS_FULL = FS.strike;
+const FS_CLOUD = 150;          // how far above the enemies' feet her storm hangs (art pixels)
+const fsPass = (k, extra) => Object.assign({ at: FS.passes[k], input: 'press', hop: Math.min(k, 2), wt: 6, str: 1.0, mag: 0.45, wind: -0.14, sfx: 'brBlink', ult: 'cut', fsCut: k,
+  keys: [[-0.3, 'brCoil', 0.1], [-0.08, 'brDart', 0.07, 'in'], [0, 'brPassA', 0.04, 'lin'], [0.14, 'brSkidA', 0.12, 'out'], [0.42, 'brCoil', 0.2]] }, extra || {});
 
 MOVES.firestorm = {
   name: 'Firestorm', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: true, charged: true, el: 'fire', hops: true,
-  hint: 'With the mage. Her keys set her lightning on every enemy, and it runs into his sword. Then his cuts, then both together. Press each key as its square closes.',
+  hint: 'With the mage. Her keys charge her lightning; press as it strikes his sword; press each dash; her last key; then his.',
   note: "Once a fight. Takes the mage's turn too. Both must be in the front three.",
-  dashAt: 6.99,
-  // her three keys; his four cuts; her last key; his plunge
-  qte: { groups: [[0, 1, 2], [6, 7, 8, 9], [10], [11]] },
-  // him: the sword up as it pops; set down behind the slabs; on guard; the sword up again for the pose (his charge
-  // runs from the start until her chain reaches him)
-  lead: [[0.14, 'ulCall', 0.12], [1.5, 'idle', 0.01], [1.95, 'ready', 0.3], [3.0, 'ulCall', 0.14, 'out']],
+  dashAt: FS.passes[0] - 0.08,
+  // her three keys; his catch; his four dashes; her last key; his strike from the sky
+  qte: { groups: [[0, 1, 2], [3], [4, 5, 6, 7], [8], [9]] },          // (indices among the presses: autos don't count)
+  // him: the sword up as it pops; set down behind the slabs; on guard for the lines and the pose; then the sword up,
+  // and he holds it up, the fire growing on it, until her lightning comes down into it
+  lead: [[0.14, 'ulCall', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [FS.lift, 'ulCall', 0.4, 'out']],
   blows: [
-    // her keys: each sets a knot of static on the next enemy along and charges his blade (fightUltCharge)
-    { at: 4.9, input: 'q', beat: true, wt: 0, wind: -0.1, sfx: 'rune', ult: 'charge', pairRune: 0, keys: [] },
-    { at: 5.15, input: 'a', beat: true, wt: 0, wind: -0.1, sfx: 'rune', ult: 'charge', pairRune: 1, keys: [] },
-    { at: 5.4, input: 'w', beat: true, wt: 0, wind: -0.1, sfx: 'rune', ult: 'charge', pairRune: 2,
-      keys: [[FS_FULL - 5.4 - 0.01, 'ulCall2', 0.16]] },
-    // her chain runs by itself (her MAG: partner); hop k lands on the k-th enemy along (engine.js)
-    { at: 5.9, input: 'auto', partner: true, from: 0, hop: 0, fsHit: 0, wt: 4, mag: 1.5, el: 'storm', keys: [] },
-    { at: 6.05, input: 'auto', partner: true, from: 1, hop: 1, fsHit: 1, wt: 4, mag: 1.5, el: 'storm', keys: [] },
-    { at: 6.2, input: 'auto', partner: true, from: 2, hop: 2, fsHit: 2, wt: 4, mag: 1.5, el: 'storm', keys: [] },
-    // his moment: a lightning step in, two cuts, a whirl, a rising cut. hop 0 on each: the one first aimed at, or,
-    // once it is down, the next enemy standing (m.hops: the move goes on while any enemy stands)
-    { at: 7.25, input: 'press', hop: 0, wt: 5, str: 1.05, mag: 0.5, wind: -0.16, sfx: 'windA', ult: 'cut', fsCut: 0,
-      keys: [[-0.26, 'dash', 0.12, 'out'], [-0.13, 'gatherA', 0.06], [0, 'cutA', 0.045, 'in'], [0.1, 'followA', 0.05, 'out']],
-      slash: { a0: 128, a1: -52, r: 44, w: 9 } },
-    { at: 7.5, input: 'press', hop: 0, wt: 5, str: 1.05, mag: 0.5, wind: -0.1, sfx: 'windB', ult: 'cut', fsCut: 1,
-      keys: [[-0.12, 'gatherB', 0.06], [0, 'cutB', 0.045, 'in'], [0.1, 'followB', 0.05, 'out']],
-      slash: { a0: -160, a1: 92, r: 46, w: 10 } },
-    { at: 7.8, input: 'press', hop: 0, wt: 6, str: 1.05, mag: 0.5, wind: -0.12, sfx: 'windA', ult: 'cut', fsCut: 2,
-      keys: [[-0.16, 'cwLow', 0.08], [0, 'cwCut', 0.045, 'in'], [0.11, 'cwCutF', 0.06, 'out']],
-      slash: { a0: -172, a1: 20, r: 50, w: 11 } },
-    { at: 8.12, input: 'press', hop: 0, wt: 7, str: 1.05, mag: 0.5, wind: -0.14, sfx: 'windB', ult: 'cut', fsCut: 3,
-      keys: [[-0.18, 'reLow', 0.08], [0, 'reRise', 0.045, 'in'], [0.13, 'reUp', 0.1, 'out'], [0.38, 'ulUp', 0.2, 'out'], [FS.hang - 8.12, 'ulHang', 0.25]],
-      slash: { a0: -150, a1: 80, r: 46, w: 11 } },
-    // together: her last key brings the whole storm down into his blade, up in the air
+    // her keys: each sets a knot of static on the enemy it will strike, and charges her (and his blade)
+    { at: FS.keys[0], input: 'q', beat: true, wt: 0, wind: -0.1, sfx: 'rune', ult: 'charge', pairRune: 0, keys: [] },
+    { at: FS.keys[1], input: 'a', beat: true, wt: 0, wind: -0.1, sfx: 'rune', ult: 'charge', pairRune: 1, keys: [] },
+    { at: FS.keys[2], input: 'w', beat: true, wt: 0, wind: -0.1, sfx: 'rune', ult: 'charge', pairRune: 2, keys: [] },
+    // the three bounces (her MAG: partner); hop k: the k-th enemy along (one or two enemies: back and forth)
+    { at: FS.hits[0], input: 'auto', partner: true, from: 0, hop: 0, fsHit: 0, wt: 4, mag: 1.5, el: 'storm', keys: [] },
+    { at: FS.hits[1], input: 'auto', partner: true, from: 1, hop: 1, fsHit: 1, wt: 4, mag: 1.5, el: 'storm', keys: [] },
+    { at: FS.hits[2], input: 'auto', partner: true, from: 2, hop: 2, fsHit: 2, wt: 4, mag: 1.5, el: 'storm', keys: [] },
+    // off the last one the lightning goes up into the storm and comes down into his raised sword: he presses as it
+    // lands. Then the flash, and the sword swung down to his side
+    { at: FS.strike, input: 'press', beat: true, wt: 0, wind: -0.2, sfx: 'flare', ult: 'charge', fsCatch: true,
+      keys: [[-1.0, 'ulCall2', 0.35, 'out'], [0, 'ulCall2', 0.03, 'in'], [FS.flash - FS.strike - 0.12, 'ulCall2', 0.1],
+        [FS.side - FS.strike - 0.2, 'brFlickG', 0.16], [FS.side - FS.strike, 'brFlick', 0.05, 'in'], [FS.side - FS.strike + 0.16, 'brFlickF', 0.12, 'out'], [FS.side - FS.strike + 0.45, 'brStand', 0.2]] },
+    // the afterimage dash: through each enemy in turn, then back through all of them at once
+    fsPass(0), fsPass(1), fsPass(2),
+    fsPass(3, { hop: 0, all: true, wt: 8, str: 1.2, mag: 0.6,
+      keys: [[-0.3, 'brCoil', 0.1], [-0.08, 'brDart', 0.07, 'in'], [0, 'brPassA', 0.04, 'lin'], [0.14, 'brSkidA', 0.14, 'out'], [0.5, 'brCoil', 0.25],
+        [FS.jump - FS.passes[3] - 0.18, 'ulLow', 0.14], [FS.jump - FS.passes[3], 'ulUp', 0.12, 'out'], [FS.hang - FS.passes[3], 'ulHang', 0.3]] }),
+    // together: her last key brings the whole storm round him where he hangs
     { at: FS.final, input: 'e', beat: true, wt: 0, wind: -0.1, sfx: 'rune', pairRune: 3, pairFinal: true, keys: [] },
-    // his plunge, and her storm with it
-    { at: FS.slam, input: 'press', hop: 0, wt: 18, str: 3.4, mag: 1.5, wind: -1.05, sfx: 'charge', ult: 'fall', burst: true, fsSlam: true, push: { clean: 0.3, good: 0.15 },
-      keys: [[-0.05, 'ulCoil', 0.2], [0, 'ulSlam', 0.05, 'in'], [0.18, 'ulSlamF', 0.1, 'out']] },
-    { at: FS.slam + 0.04, input: 'auto', partner: true, from: 10, hop: 0, wt: 14, mag: 3.6, el: 'storm', pairDrop: true, keys: [] },
+    // his strike from the sky, and her giant lightning with it, on every enemy
+    { at: FS.slam, input: 'press', hop: 0, all: true, wt: 18, str: 3.0, mag: 1.4, wind: -0.9, sfx: 'charge', ult: 'fall', burst: true, fsSlam: true, push: { clean: 0.3, good: 0.15 },
+      keys: [[-0.3, 'ulCoil', 0.16], [0, 'ulSlam', 0.05, 'in'], [0.2, 'ulSlamF', 0.12, 'out']] },
+    { at: FS.slam + 0.04, input: 'auto', partner: true, from: 11, hop: 0, all: true, wt: 14, mag: 3.2, el: 'storm', pairDrop: true, keys: [] },
   ],
-  tail: [[0.6, 'settle', 0.18], [1.0, 'home', 0.3]], end: 0.9,
-  pair: { who: 'mage', area: 'stormfield', portAt: 1.05, bannerOut: 1.0, finish: 10.1,
+  tail: [[0.75, 'settle', 0.2], [1.05, 'hop', 0.12], [1.35, 'home', 0.25]], end: 0.9,
+  pair: { who: 'mage', area: 'stormfield', portAt: 1.05, bannerOut: 1.0, finish: FS.finish,
     // where they stand on the Stormfield: him in front, her just behind and to his left
     place: { actor: [274, 292], partner: [184, 280] },
     // [t, who, line, how long]: a callback to their third bond talk (js/bonds.js)
-    lines: [[2.2, 'mage', 'Again?', 0.8], [2.85, 'hero', 'Again.', 0.55]],
+    lines: [[2.5, 'mage', 'Again?', 0.9], [3.3, 'hero', 'Again.', 0.6]],
     // the name burns in on the pose: FIRE in his fire, STORM in hers
-    title: [FS.pose + 0.05, [['FIRE', 'hero'], ['STORM', 'mage']], 0.85],
+    title: [FS.pose + 0.05, [['FIRE', 'hero'], ['STORM', 'mage']], 1.0],
     // the camera: [t, shot, zoom, ease in (0: a cut), push (zoom added each second)]
     shots: [
-      [1.45, 'wide', 1.1, 0, 0.04],          // the area first, wide
-      [2.0, 'pair', 2.0, 0, 0.05],
-      [FS.pose, 'pair', 2.3, 0.12, 0.04],
-      [FS.her, 'partner', 2.5, 0, 0.05],
-      [4.35, 'partnerWide', 1.35, 0.2],
-      [6.5, 'actor', 2.4, 0, 0.06],
-      [6.98, 'strike', 1.7, 0.22],
-      [8.3, 'air', 1.3, 0, 0.02],
+      [1.6, 'wide', 1.1, 0, 0.03],
+      [2.4, 'pair', 2.0, 0.5, 0.04],
+      [FS.pose - 0.05, 'pair', 2.4, 0.15, 0.03],
+      [FS.lift - 0.05, 'actor', 2.7, 0.3, 0.05],          // he lifts the sword: the fire grows on it
+      [FS.her, 'partner', 2.6, 0, 0.05],                   // her: the book open, the lightning gathering
+      [FS.fling - 0.15, 'partnerWide', 1.4, 0.25],
+      [FS.hits[0] - 0.08, 'e0', 2.0, 0.12], [FS.hits[1] - 0.07, 'e1', 2.0, 0.15], [FS.hits[2] - 0.07, 'e2', 2.0, 0.15],          // the camera after the bolt
+      [FS.rise, 'sky', 1.15, 0.35, 0.03],                  // up into the storm
+      [FS.strike - 0.2, 'actorUp', 2.5, 0, 0.06],          // cut to him looking up as it comes down
+      [FS.strike + 0.35, 'actor', 1.8, 0.4, 0.02],
+      [FS.flash - 0.1, 'actor', 2.6, 0.1, 0.05],
+      [FS.passes[0] - 0.35, 'foes', 1.5, 0.2, 0.02],
+      [FS.passes[3] - 0.15, 'wide', 1.3, 0.2],
+      [FS.jump - 0.2, 'actorUp', 1.7, 0.3, 0.03],
+      [FS.final - 0.1, 'partner', 2.4, 0, 0.04],           // her last key, close
+      [FS.final + 0.3, 'actorUp', 2.2, 0, 0.08],           // him over them, coiling
+      [FS.slam - 0.1, 'foes', 1.25, 0, 0.02],
+      [FS.slam + 0.8, 'wide', 1.15, 0.5],
     ],
+    frames: [
+      [FS.hits[0], 'speed', 0.25, { at: 'foes', col: '#e4dcff', a: 0.35 }],
+      [FS.strike, 'impact', 0.1, { at: 'actor' }], [FS.strike + 0.1, 'speed', 0.6, { at: 'actor', col: '#e4dcff' }],
+      [FS.flash, 'speed', 0.35, { at: 'actor', col: '#fff0d0' }],
+      [FS.passes[0] - 0.05, 'speed', 0.25, { col: '#ffd890', a: 0.4 }], [FS.passes[3] - 0.05, 'speed', 0.35, { col: '#ffd890', a: 0.5 }],
+      [FS.jump, 'speed', 0.4, { at: 'actor', col: '#fff0d0', a: 0.4 }],
+      [FS.slam, 'impact', 0.12, { at: 'foes' }], [FS.slam + 0.12, 'speed', 0.6, { at: 'foes', col: '#fff0d0' }],
+    ],
+    // their paths: he stands charging until the dashes; through each enemy, back through all; up into the storm, down
+    // on them all, and a hop back to his place. She steps up for the finish
+    path(A) {
+      const H = A.home.actor, M = A.home.partner, P = FS.passes, out = [[0, H[0], H[1], 'cut', 0, false]];
+      let x = H[0], y = H[1];
+      for (let k = 0; k < 3; k++) {
+        const [fx, fy] = A.foe(k), right = fx > x, ex = fx + (right ? 52 : -52), sx = fx + (right ? -60 : 60);
+        if (k === 0) out.push([P[0] - 0.3, x, y, 'cut', 0, false]);
+        else out.push([P[k] - 0.13, sx, fy + 2, 'cut', 0, !right]);          // a blink to the near side of the next one
+        out.push([P[k] + 0.06, ex, fy + 6, 'in', 0, !right], [P[k] + 0.32, ex + (right ? 12 : -12), fy + 6, 'out', 0, !right]);
+        x = ex + (right ? 12 : -12); y = fy + 6;
+      }
+      // back through every one of them at once
+      const xs = [0, 1, 2].map(k => A.foe(k)[0]), lo = Math.min(...xs), hi = Math.max(...xs), left = x > (lo + hi) / 2, ex = left ? lo - 70 : hi + 70;
+      out.push([P[3] - 0.12, x, y, 'cut', 0, left], [P[3] + 0.08, ex, H[1], 'in', 0, left], [P[3] + 0.36, ex + (left ? -12 : 12), H[1], 'out', 0, left]);
+      x = ex + (left ? -12 : 12);
+      // up into the storm over the middle of them, hanging, then down
+      const [mx, my] = A.mid();
+      out.push([FS.jump, x, H[1], 'cut', 0, false], [FS.hang, mx - 14, my, 'out', 150, false], [FS.slam - 0.14, mx - 10, my, 'lin', 160, false], [FS.slam, mx, my + 2, 'in', 0, false]);
+      // and back to his place, a hop
+      out.push([FS.slam + 1.0, mx, my + 2, 'cut', 0, false], [FS.slam + 1.25, (mx + H[0]) / 2, (my + H[1]) / 2, 'out', 30, false], [FS.slam + 1.5, H[0], H[1], 'in', 0, false]);
+      return {
+        actor: out,
+        partner: [[0, M[0], M[1], 'cut'], [FS.jump - 0.3, M[0], M[1], 'cut'], [FS.jump + 0.3, M[0] + 34, M[1] + 2, 'io'], [FS.slam + 1.0, M[0] + 34, M[1] + 2, 'cut'], [FS.slam + 1.45, M[0], M[1], 'io']],
+      };
+    },
     // her own track, where she stands
     keys: [
-      [0.2, 'gather', 0.14], [1.5, 'idle', 0.01], [1.95, 'hold', 0.3], [2.6, 'gather', 0.15], [3.0, 'stormUp', 0.14, 'out'],
-      [FS.her + 0.05, 'csHold', 0.22],
-      [4.8, 'csA', 0.08], [4.9, 'csAh', 0.05, 'in'], [5.15, 'csBh', 0.12, 'in'], [5.4, 'csCh', 0.12, 'in'],
-      [5.62, 'csDraw', 0.12], [5.85, 'csFling', 0.05, 'in'], [6.0, 'csFlingB', 0.06], [6.15, 'csFlingC', 0.06],
-      [6.7, 'hold', 0.3],
-      [8.45, 'stormUp', 0.2], [FS.final, 'stormDown', 0.045, 'in'], [FS.final + 0.18, 'stormDownF', 0.1, 'out'],
-      [9.5, 'stormUp', 0.14], [FS.slam + 0.02, 'stormDown', 0.045, 'in'], [FS.slam + 0.2, 'stormDownF', 0.1, 'out'],
-      [10.7, 'settle', 0.16], [11.1, 'idle', 0.26],
+      [0.2, 'gather', 0.14], [1.5, 'idle', 0.01], [2.0, 'hold', 0.3], [3.6, 'gather', 0.15], [FS.pose, 'stormUp', 0.14, 'out'], [FS.pose + 1.0, 'hold', 0.3],
+      [FS.her + 0.05, 'csHold', 0.25],
+      [FS.keys[0] - 0.1, 'csA', 0.08], [FS.keys[0], 'csAh', 0.05, 'in'], [FS.keys[1], 'csBh', 0.12, 'in'], [FS.keys[2], 'csCh', 0.12, 'in'],
+      [FS.fling - 0.25, 'csDraw', 0.14], [FS.fling, 'csFling', 0.05, 'in'], [FS.hits[1] - 0.05, 'csFlingB', 0.06], [FS.hits[2] - 0.05, 'csFlingC', 0.06],
+      [FS.rise + 0.3, 'stormUp', 0.3], [FS.strike + 0.4, 'hold', 0.3],
+      [FS.jump - 0.3, 'gather', 0.2], [FS.final - 0.4, 'stormUp', 0.2], [FS.final, 'stormDown', 0.045, 'in'], [FS.final + 0.18, 'stormDownF', 0.1, 'out'],
+      [FS.slam - 0.22, 'stormUp', 0.14], [FS.slam + 0.02, 'stormDown', 0.045, 'in'], [FS.slam + 0.2, 'stormDownF', 0.1, 'out'],
+      [FS.slam + 1.0, 'settle', 0.16], [FS.slam + 1.5, 'idle', 0.26],
     ] },
 };
 
@@ -141,8 +194,8 @@ if (typeof Menu !== 'undefined') {
 }
 
 // ---------------------------------------------------------------- the auto-battle (js/auto.js)
-// Worth: what both of them deal (his cuts on his stats, her chain on hers, spread as it hops), less the two ordinary
-// turns it takes the place of.
+// Worth: what both of them deal, each blow on the enemy it lands on (hop k: the k-th along; all: every one; a partner's
+// blow on the partner's stats), less the two ordinary turns it takes the place of. (v0.69.0: for every pair move)
 if (typeof autoOptions === 'function') {
   const aOpts = autoOptions;
   autoOptions = function (F) {
@@ -151,18 +204,22 @@ if (typeof autoOptions === 'function') {
     for (const id of pairMovesOf(u.kind)) {
       const m = MOVES[id], p = pairPartner(F, u, m);
       if (!p || pairWhyNot(F, u, m) || u.focus < F.costOf(m, u)) continue;
-      for (const t of F.living('enemy')) {
-        const mine = autoDamage(F, u, Object.assign({}, m, { blows: m.blows.filter(b => !b.partner) }), t);
-        // her chain: each link on the enemy it hops to (one enemy: all on it)
-        const L = F.living('enemy'), i0 = L.indexOf(t), got = new Map();
-        for (const b of m.blows.filter(b => b.partner)) { const e = L[(i0 + (b.hop || 0)) % L.length]; got.set(e, (got.get(e) || 0) + autoDamage(F, p, { blows: [b], el: 'storm' }, e)); }
-        const basic = autoDamage(F, u, MOVES[kitBasic(u)], t), herBasic = autoDamage(F, p, MOVES[kitBasic(p)], t);
-        let dealt = Math.min(t.hp, mine + (got.get(t) || 0));
-        for (const [e, n] of got) if (e !== t) dealt += Math.min(e.hp, n);
+      const L = F.living('enemy');
+      for (const t of L) {
+        const i0 = L.indexOf(t), got = new Map();
+        for (const b of m.blows) {
+          if (b.input === 'auto' && !b.partner && !b.wt) continue;
+          if (b.beat && !b.wt) continue;
+          const by = b.partner ? p : u, on = b.all ? L : [b.hop != null ? L[(i0 + b.hop) % L.length] : t];
+          for (const e of on) got.set(e, (got.get(e) || 0) + autoDamage(F, by, Object.assign({}, m, { blows: [b], el: b.el || m.el }), e).dmg);
+        }
+        const basic = autoDamage(F, u, MOVES[kitBasic(u)], t).dmg, herBasic = autoDamage(F, p, MOVES[kitBasic(p)], t).dmg;          // (autoDamage gives { dmg, ... })
+        let dealt = 0, all = 0;
+        for (const [e, n] of got) { dealt += Math.min(e.hp, n); all += n; }
         // (v0.68.0) once a fight and free: kept for a fight worth it, where most of what it deals lands (an elite, a
-        // boss, or plenty of health still on the field), and worth less than two ordinary turns' damage otherwise
+        // boss, or plenty of health still on the field)
         const left = L.reduce((n, e) => n + e.hp, 0), big = L.some(e => e.hpMax >= 3 * u.hpMax);
-        if (!big && left < 0.7 * (mine + [...got.values()].reduce((n, x) => n + x, 0))) continue;
+        if (!big && left < 0.7 * all) continue;
         out.push({ cmd: 'skill', move: id, target: t.id, v: dealt - herBasic - basic - AUTO_FOCUS * F.costOf(m, u) * basic });
       }
     }
@@ -172,6 +229,8 @@ if (typeof autoOptions === 'function') {
 }
 
 // ---------------------------------------------------------------- what it looks like
+// (a missed key's sparks: grey ash)
+const ASH = typeof MFX !== 'undefined' ? MFX.ash : ['#1a1620', '#3a3644', '#6a6676', '#a8a4b0', '#d8d4dc'];
 const FS_STORM = ['#140a30', '#4a2c9a', '#9a7cf4', '#e4dcff', '#ffffff'];
 const FS_SPARK = [FS_STORM[4], FS_STORM[3], FS_STORM[2]];
 // her book, where she stands, at time t (on her own track)
@@ -196,137 +255,196 @@ function fsNodes(V, a) {
   return (a.fsN = out);
 }
 const fsOk = b => b && (b.grade === 'clean' || b.grade === 'good');
+// a sword's edge in the stage's pixels, guard to tip, as it is drawn now (null: no blade to find)
+function pfEdge(V, v) {
+  if (!v || !v.p || !v.art.edge) return null;
+  const [a, b] = v.art.edge(v.p), s = v.flip ? -1 : 1, y = v.y + (v.lift || 0);
+  return { x0: v.x + a.x * s, y0: y + a.y, x1: v.x + b.x * s, y1: y + b.y };
+}
+const PF_VIOLET = typeof blazePal === 'function' ? blazePal([[0.9, '#ffffff', 1], [0.72, '#e4dcff', 1], [0.52, '#a87cff', 1], [0.34, '#6a3ae0', 0.95], [0.2, '#3a1a8a', 0.78], [0.11, '#180a40', 0.5]]) : null;
+const PF_SMOKE = typeof blazePal === 'function' ? blazePal([[0.9, '#4a3a48', 0.7], [0.66, '#352a38', 0.6], [0.44, '#241c28', 0.5], [0.26, '#140f18', 0.36]]) : null;
 const PairFx = {
   act(V, a, t, due) {
     const m = a.move, p = a.partner;
     if (!m.pair || !p) return;
+    if (m.pair.fx) return m.pair.fx(V, a, t, due);          // (a pair move with effects of its own: js/pairduel.js)
     const pv = V.of(p), hv = V.of(a.actor), N = fsNodes(V, a), slam = a.blows.find(b => b.def.fsSlam);
-    const JUMP = a.t0 + FS.jump, END = slam ? slam.L : a.t0 + FS.slam, live = b => !(a.done && a.blows.indexOf(b) >= a.bi);          // (a blow the move ended before: nothing for it)
-    const es = V.F.living('enemy').filter(u => typeof PairScene === 'undefined' || !PairScene.hides(u));
-    const ex = es.length ? es.reduce((n, u) => n + u.x, 0) / es.length : a.target.x, ey = es.length ? Math.min(...es.map(u => u.y)) : a.target.y;
-    // ---- the pose: the sword and the book go up together, and an arc jumps between them; his blade catches
-    if (due('pf-pose', a.t0 + FS.pose)) {
-      const T = a.t0 + FS.pose, bk = pairBookAt(V, a, T + 0.05), b = V.bladeAt(hv);
+    const T0 = a.t0, END = slam ? slam.L : T0 + FS.slam, live = b => !(a.done && a.blows.indexOf(b) >= a.bi);          // (a blow the move ended before: nothing for it)
+    const S = typeof PairScene !== 'undefined' ? PairScene.S : null, A = S && S.ported ? PairScene.api(S) : null;
+    const es = V.F.living('enemy').filter(u => !(S && PairScene.hides(u)));
+    const ex = es.length ? es.reduce((n, u) => n + u.x, 0) / es.length : a.target.x, ey = es.length ? Math.max(...es.map(u => u.y)) : a.target.y;
+    // ---- the pose: the sword and the book go up together, and an arc jumps between them
+    if (due('pf-pose', T0 + FS.pose)) {
+      const T = T0 + FS.pose, bk = pairBookAt(V, a, T + 0.05), b = V.bladeAt(hv);
       Sfx.play('zap', T - t); Sfx.play('ignite', T - t + 0.04);
-      Fx.kind('fsChain', { x0: bk.x, y0: bk.y - 3, x1: b.x, y1: b.y - 10, t0: T + 0.03, life: 0.55, w: 2, br: 3, seed: 5 });
+      Fx.kind('fsChain', { x0: bk.x, y0: bk.y - 3, x1: b.x, y1: b.y - 10, t0: T + 0.03, life: 0.7, w: 2, br: 3, seed: 5 });
       Fx.kind('flare', { x: b.x, y: b.y - 12, r: 16, ang: 90, life: 0.24, t0: T + 0.05 });
       Fx.ring({ x: bk.x, y: bk.y, t0: T + 0.03, r0: 3, r1: 18, ry: 1, life: 0.3, tones: FS_SPARK });
-      Fx.ring({ x: (a.actor.x + p.x) / 2, y: Math.max(a.actor.y, p.y) + 1, t0: T + 0.06, r0: 8, r1: 64, life: 0.5, tones: [EMB[5], EMB[3], EMB[1]] });
-      Fx.sparks({ x: b.x, y: b.y - 12, dx: 0, dy: -1, n: 12, speed: 110, t0: T + 0.05, tones: [EMB[5], EMB[4], EMB[3]] });
-      Fx.sparks({ x: bk.x, y: bk.y - 4, dx: 0, dy: -1, n: 10, speed: 90, t0: T + 0.05, tones: FS_SPARK });
+      Fx.ring({ x: (a.actor.x + p.x) / 2, y: Math.max(a.actor.y, p.y) + 1, t0: T + 0.06, r0: 8, r1: 80, life: 0.6, tones: [EMB[5], EMB[3], EMB[1]] });
+      Fx.sparks({ x: b.x, y: b.y - 12, dx: 0, dy: -1, n: 14, speed: 110, t0: T + 0.05, tones: [EMB[5], EMB[4], EMB[3]] });
+      Fx.sparks({ x: bk.x, y: bk.y - 4, dx: 0, dy: -1, n: 12, speed: 90, t0: T + 0.05, tones: FS_SPARK });
       HeroFx.flashes.push({ t0: T + 0.04, life: 0.05, col: '#ffffff', a: 0.16 });
       V.shake = { t0: T + 0.04, amp: 1.5 };
-      V.lights.push({ x: (b.x + bk.x) / 2, y: (b.y + bk.y) / 2, r: 70, col: [230, 160, 230], a: 0.35, t0: T + 0.03, life: 0.4 });
-      Fx.kind('fsAura', { v: hv, t0: T + 0.1, life: FS.her - FS.pose + 0.2, k0: 0.5, k1: 0.2, seed: 2 });
+      V.lights.push({ x: (b.x + bk.x) / 2, y: (b.y + bk.y) / 2, r: 80, col: [230, 160, 230], a: 0.35, t0: T + 0.03, life: 0.45 });
     }
-    // ---- her moment: her book lights, motes circle it; the storm gathers over the enemies and stays until the plunge
-    if (due('pf-shine', a.t0 + FS.her)) {
-      V.lights.push({ follow: pv, crystal: true, r: 34, col: [180, 150, 255], a: 0.3, t0: a.t0 + FS.her, life: JUMP - a.t0 - FS.her });
-      Fx.kind('fsOrbit', { a, t0: a.t0 + FS.her, life: 1.85, seed: 3 });
-      Sfx.play('rune', a.t0 + FS.her - t);
+    // ---- he lifts the sword: fire grows on it, embers are drawn in, a ring of fire stands up round his feet
+    if (due('pf-lift', T0 + FS.lift + 0.2)) {
+      const T = T0 + FS.lift + 0.2;
+      Sfx.play('ignite', T - t);
+      a.fsFire = Fx.kind('fsBladeFire', { v: hv, t0: T, life: END - T + 0.05, k0: 0.15, k1: 0.7, ramp: 2.2, seed: 3 });
+      Fx.kind('fsDraw', { v: hv, t0: T, life: T0 + FS.strike - T, seed: 4 });
+      V.lights.push({ follow: hv, r: 60, col: [255, 140, 70], a: 0.32, t0: T, life: END - T });
     }
-    if (due('pf-sky', a.t0 + FS.her + 0.1)) Fx.kind('fsSky', { x: ex, y: ey - FS_CLOUD, t0: a.t0 + FS.her + 0.1, life: END - a.t0 - FS.her - 0.1 + 0.7, peak: END, seed: 41 });
-    // while he waits, charging, static gathers on him too
-    if (due('pf-static', a.t0 + FS.her)) Fx.kind('fsAura', { v: hv, t0: a.t0 + FS.her, life: FS.jump - FS.her, k0: 0.15, k1: 0.6, seed: 3 });
-    // the chain: each leg from where the last one struck (her book for the first), jagged and forked, white at the core
+    // ---- her charge: her book lights, motes circle it, static round her, and the storm gathers over everything
+    if (due('pf-shine', T0 + FS.her)) {
+      const T = T0 + FS.her;
+      V.lights.push({ follow: pv, crystal: true, r: 40, col: [180, 150, 255], a: 0.34, t0: T, life: FS.fling - FS.her + 0.3 });
+      Fx.kind('fsOrbit', { a, t0: T, life: FS.fling - FS.her, seed: 3 });
+      Fx.kind('fsAura', { v: pv, t0: T, life: FS.fling - FS.her + 0.2, k0: 0.2, k1: 0.9, seed: 6 });
+      Sfx.play('rune', T - t);
+    }
+    if (due('pf-sky', T0 + FS.her + 0.1)) Fx.kind('fsSky', { x: AW / 2 + 40, y: ey - FS_CLOUD, wide: 1.8, t0: T0 + FS.her + 0.1, life: END - T0 - FS.her + 0.8, peak: END, surge: T0 + FS.strike, seed: 41 });
+    // the bounces: each leg from where the last one struck (her book for the first), jagged and forked
     N.forEach((nd, k) => {
-      const T = nd.b.L - 0.05;
+      const T = nd.b.L - 0.06;
       if (!live(nd.b) || !due('pf-ch' + k, T)) return;
       const src = a.blows[nd.b.def.from], ok = fsOk(src) || !src.grade, from = k ? N[k - 1].hit : pairBookAt(V, a, T);
       Sfx.play(ok ? 'csBolt' : 'zap', T - t);
-      Fx.kind('fsChain', { x0: from.x, y0: from.y, x1: nd.hit.x, y1: nd.hit.y, floor: nd.floor, t0: T, life: 0.5 + (2 - k) * 0.1, w: ok ? 3 : 1, br: ok ? 5 : 1, seed: 11 + k * 17 });
-      if (!k) V.lights.push({ x: from.x, y: from.y, r: 34, col: [190, 160, 255], a: 0.35, t0: T, life: 0.2 });
+      Fx.kind('fsChain', { x0: from.x, y0: from.y, x1: nd.hit.x, y1: nd.hit.y, floor: nd.floor, t0: T, life: 0.65, w: ok ? 3 : 1, br: ok ? 6 : 1, seed: 11 + k * 17 });
+      if (!k) V.lights.push({ x: from.x, y: from.y, r: 40, col: [190, 160, 255], a: 0.35, t0: T, life: 0.22 });
     });
-    // off the last one, onto his raised blade: his charge completes, fire and lightning together
-    if (N.length && live(N[N.length - 1].b) && due('pf-jump', JUMP - 0.04)) {
-      const T = JUMP - 0.04, last = N[N.length - 1], b = V.bladeAt(hv), H = HeroFx.heat(a);
-      Sfx.play('csBolt', T - t); Sfx.play('ignite', T - t + 0.05);
-      Fx.kind('fsChain', { x0: last.hit.x, y0: last.hit.y, x1: b.x, y1: b.y - 10, t0: T, life: 0.5, w: 3, br: 6, seed: 77 });
-      Fx.kind('flare', { x: b.x, y: b.y - 12, r: 20 + 8 * H, ang: 90, life: 0.3, t0: T + 0.03 });
-      Fx.ring({ x: b.x, y: b.y - 12, t0: T + 0.03, r0: 3, r1: 30, ry: 1, life: 0.32, tones: FS_SPARK });
-      Fx.ring({ x: a.actor.x, y: a.actor.y, t0: T + 0.06, r0: 6, r1: 44 + 20 * H, life: 0.5, tones: FS_SPARK });
-      Fx.sparks({ x: b.x, y: b.y - 10, dx: 0, dy: -1, n: 14 + Math.round(10 * H), speed: 150, t0: T + 0.04, tones: FS_SPARK });
-      HeroFx.flashes.push({ t0: T + 0.03, life: 0.05, col: '#ffffff', a: 0.14 }, { t0: T + 0.08, life: 0.22, col: '#8a5cf0', a: 0.1 });
-      V.lights.push({ follow: hv, r: 70 + 30 * H, col: [190, 160, 255], a: 0.4, t0: T, life: 0.35 });
-      V.lights.push({ follow: hv, r: 40, col: [210, 170, 255], a: 0.14 + 0.12 * H, t0: T + 0.3, life: END - T - 0.3 });
+    // ---- into the sword. Off the last one it shoots up into the storm; the clouds light, rumble, then a bolt as
+    // thick as a tree comes down into his raised blade. Fire and lightning twist up it together.
+    const last = N[N.length - 1];
+    if (last && live(last.b) && due('pf-rise', T0 + FS.rise)) {
+      const T = T0 + FS.rise;
+      Sfx.play('csBolt', T - t); Sfx.play('storm', T - t + 0.3);
+      const ox = hv.x + 40, oy = ey - FS_CLOUD - 6;
+      Fx.kind('fsChain', { x0: last.hit.x, y0: last.hit.y, x1: last.hit.x + 30, y1: oy - 4, t0: T, life: 0.8, w: 3, br: 7, seed: 71 });
+      Fx.kind('fsChain', { x0: last.hit.x + 30, y0: oy - 4, x1: ox, y1: oy, t0: T + 0.25, life: 0.7, w: 2, br: 5, seed: 73 });
+      Fx.kind('fsOrb', { x: ox, y: oy, t0: T + 0.3, life: FS.strike - FS.rise - 0.3, seed: 75 });
+      Fx.ring({ x: last.hit.x, y: last.hit.y, t0: T, r0: 4, r1: 30, ry: 1, life: 0.3, tones: FS_SPARK });
+      V.lights.push({ x: AW / 2, y: ey - FS_CLOUD, r: 200, col: [180, 140, 255], a: 0.25, t0: T + 0.2, life: FS.strike - FS.rise });
     }
-    // from then until the plunge he is charged: arcs crawling up the blade and jumping off him
-    if (due('pf-crawl', JUMP + 0.08)) {
-      Fx.kind('fsCrawl', { v: hv, t0: JUMP + 0.08, life: END - JUMP - 0.08, seed: 23 });
-      Fx.kind('fsAura', { v: hv, t0: JUMP + 0.08, life: END - JUMP - 0.08, k0: 0.7, k1: 1, seed: 9 });
+    if (due('pf-strike', T0 + FS.strike - 0.02)) {
+      const T = T0 + FS.strike - 0.02, E = pfEdge(V, hv) || { x1: hv.x, y1: hv.y - 50 }, catchB = a.blows.find(b => b.def.fsCatch), good = !catchB || !catchB.grade || fsOk(catchB);
+      const bx = E.x1, by = E.y1, fx = a.actor.x, fy = a.actor.y;
+      Sfx.play('rvThunder', T - t); Sfx.play('csBolt', T - t); Sfx.play('ignite', T - t + 0.08);
+      Fx.kind('fsMega', { x0: hv.x + 40, y0: ey - FS_CLOUD - 6, x1: bx, y1: by, t0: T, life: 0.7, w: good ? 6 : 3, seed: 201 });
+      Fx.kind('stormPillar', { x: fx, fy, t0: T + 0.05, life: 0.65, k: good ? 0.8 : 0.4, seed: 17 });
+      for (let i = 0; i < 3; i++) Fx.ring({ x: bx, y: by, t0: T + 0.02 + i * 0.07, r0: 4, r1: 26 + i * 22, ry: 1, life: 0.35 + i * 0.08, tones: i === 1 ? [EMB[5], EMB[3], EMB[1]] : FS_SPARK });
+      Fx.ring({ x: fx, y: fy, t0: T + 0.04, r0: 8, r1: 110, life: 0.6, tones: FS_SPARK });
+      Fx.ring({ x: fx, y: fy, t0: T + 0.12, r0: 6, r1: 80, life: 0.55, tones: [EMB[5], EMB[3], EMB[1]] });
+      Fx.kind('crack', { x: fx, y: fy + 1, r: 44, n: 8, life: 2.2, t0: T + 0.03, cols: ['#140a30', '#2c1a5a', '#5a3ab0', '#9a7cf4', '#ffd890', '#ffffff'] });
+      Fx.sparks({ x: bx, y: by, dx: 0, dy: -1, n: 40, speed: 220, t0: T + 0.03, tones: FS_SPARK });
+      Fx.sparks({ x: fx, y: fy - 4, dx: 0, dy: -1, n: 26, speed: 160, t0: T + 0.05, tones: [EMB[5], EMB[4], EMB[3]] });
+      HeroFx.flashes.push({ t0: T + 0.02, life: 0.06, col: '#ffffff', a: 0.3 }, { t0: T + 0.08, life: 0.4, col: '#8a5cf0', a: 0.16 });
+      V.shake = { t0: T, amp: good ? 6 : 3 };
+      V.lights.push({ x: bx, y: by, r: 160, col: [210, 180, 255], a: 0.6, t0: T, life: 0.5 });
+      if (a.fsFire) { a.fsFire.storm = T + 0.04; a.fsFire.k0 = a.fsFire.k1 = good ? 1 : 0.75; }
+      Fx.kind('fsHelix', { v: hv, t0: T + 0.05, life: END - T - 0.05, k: good ? 1 : 0.6, seed: 9 });
+      Fx.kind('fsAura', { v: hv, t0: T + 0.05, life: END - T - 0.05, k0: 1, k1: 0.8, seed: 9 });
+      Fx.kind('fsCrawl', { v: hv, t0: T + 0.05, life: END - T - 0.05, seed: 23 });
+      V.lights.push({ follow: hv, r: 70, col: [210, 170, 255], a: 0.3, t0: T + 0.3, life: END - T - 0.3 });
     }
-    // ---- his moment: held a beat, charged, then the lightning step in
-    if (due('pf-glint', a.t0 + FS.full + 0.32)) {
-      const T = a.t0 + FS.full + 0.32, b = V.bladeAt(hv);
+    // ---- he finishes charging with a flash, and swings the sword down to his side
+    if (due('pf-flash', T0 + FS.flash)) {
+      const T = T0 + FS.flash, b = V.bladeAt(hv);
       Sfx.play('flare', T - t);
-      Fx.kind('flare', { x: b.x, y: b.y - 22, r: 10, ang: 45, life: 0.2, t0: T });
-      V.lights.push({ x: b.x, y: b.y - 22, r: 26, col: [255, 230, 220], a: 0.3, t0: T, life: 0.18 });
+      Fx.kind('flare', { x: b.x, y: b.y - 16, r: 22, ang: 45, life: 0.28, t0: T });
+      Fx.ring({ x: b.x, y: b.y - 10, t0: T, r0: 3, r1: 40, ry: 1, life: 0.3, tones: [EMB[5], EMB[4], FS_STORM[2]] });
+      HeroFx.flashes.push({ t0: T, life: 0.05, col: '#fff4e0', a: 0.22 });
+      V.lights.push({ x: b.x, y: b.y - 16, r: 50, col: [255, 230, 210], a: 0.35, t0: T, life: 0.22 });
     }
-    const c0 = a.blows.find(b => b.def.fsCut === 0);
-    if (c0 && due('pf-step', c0.L - 0.26)) {
-      const T = c0.L - 0.26, st = V.strikeAt(a), y = a.actor.y - 18;
-      Sfx.play('zap', T - t);
-      Fx.kind('fsBolt', { x0: a.actor.x, y0: y, x1: st.x, y1: st.y - 18, t0: T + 0.04, life: 0.3, w: 2, strands: 2, seed: 61 });
-      Fx.kind('fsBolt', { x0: a.actor.x, y0: a.actor.y - 2, x1: st.x, y1: st.y - 2, t0: T + 0.06, life: 0.22, w: 1, strands: 1, seed: 67 });
-      Fx.sparks({ x: a.actor.x, y: a.actor.y - 4, dx: -V.dirOf(a.actor), dy: -0.3, n: 8, speed: 90, t0: T, tones: FS_SPARK });
-      V.lights.push({ x: (a.actor.x + st.x) / 2, y: y, r: 50, col: [190, 160, 255], a: 0.25, t0: T + 0.04, life: 0.2 });
+    if (due('pf-side', T0 + FS.side)) {
+      const T = T0 + FS.side, dir = V.dirOf(a.actor);
+      Sfx.play('windC', T - t);
+      Fx.kind('flameArc', { x: a.actor.x, y: a.actor.y - 22, r: 34, a0: 110, a1: -40, dir: -dir, w: 10, h: 26, life: 0.7, sweep: 0.08, t0: T, seed: 4 });
+      Fx.ring({ x: a.actor.x, y: a.actor.y, t0: T + 0.02, r0: 10, r1: 70, life: 0.4, tones: [EMB[5], EMB[3], FS_STORM[2]] });
+      for (let i = 0; i < 4; i++) Fx.kind('fsBolt', { x0: a.actor.x, y0: a.actor.y - 4, x1: a.actor.x + (i - 1.5) * 30, y1: a.actor.y + 4 + (i % 2) * 6, t0: T + 0.02 + i * 0.03, life: 0.2, w: 1, strands: 1, seed: 300 + i });
+      V.shake = { t0: T, amp: 2 };
     }
-    // the one he was cutting goes down and he goes on at the next: a lightning step across to it
-    if (c0 && t > c0.L - 0.3) {
-      const st = V.strikeAt(a);
-      if (a.fsSt && Math.hypot(st.x - a.fsSt.x, st.y - a.fsSt.y) > 4) {
-        Sfx.play('zap', 0);
-        Fx.kind('fsBolt', { x0: a.fsSt.x, y0: a.fsSt.y - 18, x1: st.x, y1: st.y - 18, t0: t, life: 0.24, w: 2, strands: 2, seed: 71 + Math.floor(t * 10) });
-        Fx.sparks({ x: st.x, y: st.y - 12, dx: 0, dy: -1, n: 8, speed: 100, t0: t, tones: FS_SPARK });
-        V.lights.push({ x: st.x, y: st.y - 18, r: 40, col: [190, 160, 255], a: 0.25, t0: t, life: 0.18 });
+    // ---- the afterimage dashes: a streak of fire and lightning along each, the cut left burning on what he went
+    // through; the last goes back through all of them at once
+    a.blows.filter(b => b.def.fsCut != null).forEach(b => {
+      if (!live(b) || !due('pf-dash' + b.def.fsCut, b.L - 0.07) || !S || !S.ported) return;
+      const k = b.def.fsCut, T = b.L - 0.07, q0 = T - T0;
+      const from = PairScene.posAt(a.actor, T - 0.08) || { x: a.actor.x, y: a.actor.y }, to = PairScene.posAt(a.actor, T + 0.16) || from;
+      Sfx.play('brBlink', T - t); Sfx.play('zap', T - t + 0.04);
+      Fx.kind('fsDash', { x0: from.x, y0: from.y - 18, x1: to.x, y1: to.y - 18, t0: T, life: 0.5, big: k === 3, seed: 400 + k });
+      Fx.kind('flare', { x: from.x, y: from.y - 20, r: 14, ang: 0, life: 0.18, t0: T });
+      const hitOn = k === 3 ? es : [A ? S.foes[k % S.foes.length] : a.target];
+      for (const u of hitOn) {
+        if (!u) continue;
+        const AU = V.artOf(u), cy = u.y - (AU.hitY || 25);
+        Fx.kind('fsCutLine', { x: u.x, y: cy, len: k === 3 ? 60 : 48, ang: k === 3 ? -4 : [-18, 14, -26][k], t0: T + 0.07, life: k === 3 ? 1.1 : 0.85, seed: 500 + k * 7 + u.id });
       }
-      a.fsSt = st;
+      void q0;
+    });
+    // ---- the sky strike: fire off the floor as he goes up, the storm turning over him, her key, then down: her
+    // giant lightning and his explosion of fire and lightning land together on all of them
+    if (due('pf-jump', T0 + FS.jump)) {
+      const T = T0 + FS.jump, at = PairScene.posAt && PairScene.posAt(a.actor, T) || a.actor;
+      Sfx.play('windB', T - t); Sfx.play('ignite', T - t);
+      Fx.dust({ x: at.x, y: at.y, dir: 1, n: 8, t0: T }); Fx.dust({ x: at.x, y: at.y, dir: -1, n: 8, t0: T });
+      Fx.ring({ x: at.x, y: at.y, t0: T, r0: 6, r1: 50, life: 0.4, tones: [EMB[5], EMB[3], EMB[1]] });
+      Fx.kind('fsTrail', { v: hv, t0: T, life: FS.hang - FS.jump + 0.2, seed: 12 });
     }
-    // ---- together: the storm turns over him as he hangs, before her key
-    if (due('pf-gather', a.t0 + FS.hang - 0.2)) Fx.kind('fsSwirl', { x: a.target.x, y: ey - FS_CLOUD + 8, t0: a.t0 + FS.hang - 0.2, life: FS.slam - FS.hang + 0.3, seed: 7 });
-    // the plunge lands: the lightning he held and her whole storm come down on the spot, and his fire goes up inside it
+    if (due('pf-gather', T0 + FS.hang - 0.1)) {
+      const mid = A ? A.mid() : [ex, ey];
+      Fx.kind('fsSwirl', { x: mid[0] - 12, y: mid[1] - 150 - 30, t0: T0 + FS.hang - 0.1, life: FS.slam - FS.hang + 0.3, big: true, seed: 7 });
+    }
     if (slam && live(slam) && due('pf-slam', slam.L - 0.02)) {
-      const T = slam.L - 0.02, k = 0.4 + 0.6 * HeroFx.heat(a), tgt = a.target, fy = tgt.y;
-      Sfx.play('storm', T - t);
-      Fx.kind('stormPillar', { x: tgt.x, fy, t0: T, life: 0.95, k, seed: 13 });
-      for (let i = 0; i < 6; i++) Fx.kind('fsBolt', { x0: tgt.x + (i - 2.5) * 46, y0: ey - FS_CLOUD + 4, x1: tgt.x + (i - 2.5) * 14, y1: fy, t0: T + 0.02 + i * 0.04, life: 0.32, w: 2, strands: 2, seed: 90 + i * 7 });
-      if (FX_KINDS.cbPyre) { Fx.kind('cbPyre', { x: tgt.x, y: fy, t0: T + 0.05, life: 0.9, dir: V.dirOf(a.actor), seed: 5 }); Fx.kind('cbPyre', { x: tgt.x + 14, y: fy + 2, t0: T + 0.16, life: 0.7, dir: -V.dirOf(a.actor), seed: 9 }); Fx.kind('cbPyre', { x: tgt.x - 16, y: fy + 1, t0: T + 0.24, life: 0.6, dir: V.dirOf(a.actor), seed: 12 }); }
-      Fx.kind('crack', { x: tgt.x, y: fy + 1, r: 34 * k, n: 7, life: 1.4, t0: T, cols: ['#140a30', '#2c1a5a', '#5a3ab0', '#9a7cf4', '#e4dcff', '#ffffff'] });
-      Fx.ring({ x: tgt.x, y: fy, t0: T + 0.02, r0: 8, r1: 90 + 30 * k, life: 0.6, tones: [FS_STORM[4], FS_STORM[2], FS_STORM[1]] });
-      Fx.ring({ x: tgt.x, y: fy, t0: T + 0.1, r0: 6, r1: 62 + 20 * k, life: 0.5, tones: [EMB[5], EMB[3], EMB[1]] });
-      Fx.ring({ x: tgt.x, y: fy, t0: T + 0.22, r0: 6, r1: 120, life: 0.6, tones: [FS_STORM[3], FS_STORM[1], FS_STORM[0]] });
-      Fx.sparks({ x: tgt.x, y: fy - 6, dx: 0, dy: -1, n: 28, speed: 230, t0: T + 0.03, tones: FS_SPARK });
-      Fx.sparks({ x: tgt.x, y: fy - 6, dx: 0, dy: -1, n: 20, speed: 180, t0: T + 0.08, tones: [EMB[5], EMB[4], EMB[3]] });
-      HeroFx.flashes.push({ t0: T + 0.02, life: 0.04, col: '#ffffff', a: 0.12 * k }, { t0: T + 0.06, life: 0.34, col: '#8a5cf0', a: 0.12 * k });
-      V.shake = { t0: T, amp: 3.5 + 3 * k };
-      V.lights.push({ x: tgt.x, y: fy - 40, r: 90 + 40 * k, col: [200, 160, 255], a: 0.45 * k, t0: T, life: 0.6 });
-      V.lights.push({ x: tgt.x, y: fy - 20, r: 60, col: [255, 140, 70], a: 0.34 * k, t0: T + 0.1, life: 0.7 });
+      const T = slam.L - 0.02, k = 0.45 + 0.55 * HeroFx.heat(a), mid = A ? A.mid() : [a.target.x, a.target.y], cx = mid[0], fy = mid[1];
+      Sfx.play('storm', T - t); Sfx.play('ultBoom', T - t + 0.02);
+      Fx.kind('fsMega', { x0: cx - 50, y0: -LPAD - 40, x1: cx, y1: fy, t0: T + 0.02, life: 0.85, w: 8, seed: 233 });
+      Fx.kind('stormPillar', { x: cx, fy, t0: T, life: 1.0, k, seed: 13 });
+      Fx.kind('fsBlast', { x: cx, y: fy, R: 120, t0: T + 0.03, life: 1.4, seed: 5 });
+      for (let i = 0; i < 6; i++) Fx.kind('fsBolt', { x0: cx + (i - 2.5) * 60, y0: fy - FS_CLOUD - 20, x1: cx + (i - 2.5) * 20, y1: fy, t0: T + 0.04 + i * 0.05, life: 0.35, w: 2, strands: 2, seed: 90 + i * 7 });
+      if (FX_KINDS.cbPyre) for (let i = 0; i < 4; i++) Fx.kind('cbPyre', { x: cx + (i - 1.5) * 34, y: fy + (i % 2) * 3, t0: T + 0.06 + i * 0.07, life: 0.9, dir: i % 2 ? 1 : -1, seed: 5 + i * 4 });
+      Fx.kind('crack', { x: cx, y: fy + 1, r: 70 * k, n: 10, life: 2.5, t0: T, cols: ['#140a30', '#2c1a5a', '#5a3ab0', '#9a7cf4', '#ffd890', '#ffffff'] });
+      Fx.ring({ x: cx, y: fy, t0: T + 0.02, r0: 8, r1: 160, life: 0.7, tones: [FS_STORM[4], FS_STORM[2], FS_STORM[1]] });
+      Fx.ring({ x: cx, y: fy, t0: T + 0.1, r0: 6, r1: 120, life: 0.6, tones: [EMB[5], EMB[3], EMB[1]] });
+      Fx.ring({ x: cx, y: fy, t0: T + 0.24, r0: 6, r1: 220, life: 0.8, tones: [FS_STORM[3], FS_STORM[1], FS_STORM[0]] });
+      Fx.sparks({ x: cx, y: fy - 6, dx: 0, dy: -1, n: 40, speed: 260, t0: T + 0.03, tones: FS_SPARK });
+      Fx.sparks({ x: cx, y: fy - 6, dx: 0, dy: -1, n: 34, speed: 200, t0: T + 0.08, tones: [EMB[5], EMB[4], EMB[3]] });
+      Fx.sparks({ x: cx, y: fy - 2, dx: 0, dy: -1, n: 24, speed: 240, t0: T + 0.04, tones: ['#6a5a70', '#3a2e40', '#1a141e'] });
+      Fx.kind('fsSmoke', { x: cx, y: fy, w: 150, t0: T + 0.35, life: 1.6, seed: 8 });
+      Fx.kind('embers', { x: cx - 160, y: fy + 6, w: 320, h: 160, n: 40, life: 2.2, t0: T + 0.3 });
+      Fx.kind('tongues', { x: cx, y: fy, w: 70, ry: 6, h: 14, n: 9, spread: 0.4, t0: T + 0.3, life: 1.6, seed: 13 });
+      HeroFx.flashes.push({ t0: T + 0.02, life: 0.07, col: '#ffffff', a: 0.3 * k }, { t0: T + 0.1, life: 0.45, col: '#8a5cf0', a: 0.16 * k }, { t0: T + 0.16, life: 0.5, col: '#ff7a3a', a: 0.1 * k });
+      V.shake = { t0: T, amp: 6 + 4 * k };
+      V.lights.push({ x: cx, y: fy - 50, r: 200, col: [210, 170, 255], a: 0.55 * k, t0: T, life: 0.7 });
+      V.lights.push({ x: cx, y: fy - 20, r: 120, col: [255, 140, 70], a: 0.45 * k, t0: T + 0.1, life: 1.4 });
     }
   },
   land(V, e) {
     const a = e.act, d = e.blow.def;
     if (!a.move.pair || !a.partner) return;
+    if (a.move.pair.land) return a.move.pair.land(V, e);
     const g = e.grade, hit = g === 'clean' || g === 'good', T = e.t, b = e.blow;
     if (d.pairFinal) {
-      // her last key: the whole storm comes down into his blade where he hangs
-      const at = pairBookAt(V, a, T), hv = V.of(a.actor), bl = V.bladeAt(hv), es = V.F.living('enemy'), ey = es.length ? Math.min(...es.map(u => u.y)) : a.target.y;
+      // her last key: her lightning goes up from the book to him where he hangs, and the storm comes down round him
+      const at = pairBookAt(V, a, T), hv = V.of(a.actor), bl = V.bladeAt(hv);
       Fx.kind('rune', { x: at.x, y: at.y - 6, key: b.input, g, t0: T, life: 0.5, tones: FS_STORM, seed: b.i });
-      if (!hit) { Fx.sparks({ x: bl.x, y: bl.y, dx: 0, dy: 1, n: 5, speed: 60, t0: T, tones: ASH.slice(2) }); return; }
+      if (!hit) { Fx.sparks({ x: at.x, y: at.y, dx: 0, dy: -1, n: 5, speed: 60, t0: T, tones: ASH.slice(2) }); return; }
       Sfx.play('csBolt', 0.01); Sfx.play('storm', 0.04);
-      Fx.kind('fsChain', { x0: bl.x - 8, y0: ey - FS_CLOUD + 2, x1: bl.x, y1: bl.y - 8, t0: T + 0.02, life: 0.6, w: 3, br: 7, seed: 133 });
-      Fx.kind('fsChain', { x0: at.x, y0: at.y - 3, x1: bl.x, y1: bl.y - 6, t0: T, life: 0.4, w: 2, br: 3, seed: 137 });
-      Fx.kind('flare', { x: bl.x, y: bl.y - 10, r: 26, ang: 90, life: 0.32, t0: T + 0.03 });
-      Fx.ring({ x: hv.x, y: hv.y + (hv.lift || 0) - 20, t0: T + 0.03, r0: 4, r1: 40, ry: 1, life: 0.4, tones: FS_SPARK });
-      Fx.sparks({ x: bl.x, y: bl.y - 8, dx: 0, dy: 1, n: 18, speed: 160, t0: T + 0.04, tones: FS_SPARK });
+      Fx.kind('fsChain', { x0: at.x, y0: at.y - 3, x1: bl.x, y1: bl.y - 6, t0: T, life: 0.55, w: 3, br: 6, seed: 137 });
+      Fx.kind('fsChain', { x0: bl.x - 30, y0: bl.y - 90, x1: bl.x, y1: bl.y - 8, t0: T + 0.05, life: 0.5, w: 2, br: 4, seed: 139 });
+      Fx.kind('fsChain', { x0: bl.x + 36, y0: bl.y - 80, x1: bl.x, y1: bl.y - 8, t0: T + 0.09, life: 0.45, w: 2, br: 4, seed: 141 });
+      Fx.kind('flare', { x: bl.x, y: bl.y - 10, r: 30, ang: 90, life: 0.34, t0: T + 0.03 });
+      Fx.ring({ x: hv.x, y: hv.y + (hv.lift || 0) - 20, t0: T + 0.03, r0: 4, r1: 50, ry: 1, life: 0.4, tones: FS_SPARK });
+      Fx.ring({ x: at.x, y: at.y, t0: T, r0: 3, r1: 26, ry: 1, life: 0.3, tones: FS_SPARK });
       HeroFx.flashes.push({ t0: T + 0.02, life: 0.05, col: '#e4dcff', a: 0.18 });
       V.shake = { t0: T + 0.02, amp: 2 };
-      V.lights.push({ follow: hv, r: 90, col: [200, 160, 255], a: 0.45, t0: T, life: 0.5 });
+      V.lights.push({ follow: hv, r: 110, col: [200, 160, 255], a: 0.5, t0: T, life: 0.6 });
       return;
     }
     if (d.pairRune != null) {
-      // a key of hers: a rune off her book, and a knot of static set on that enemy, crackling until her chain reaches it
+      // a key of hers: a rune off her book, and a knot of static set on that enemy, crackling until her bolt reaches it
       const at = pairBookAt(V, a, T), nd = fsNodes(V, a)[d.pairRune];
       Fx.kind('rune', { x: at.x, y: at.y - 6, key: b.key && SPELL_KEYS.includes(b.key) ? b.key : b.input, g, t0: T, life: 0.5, tones: FS_STORM, seed: b.i });
+      if (hit) { Fx.ring({ x: at.x, y: at.y - 3, t0: T, r0: 2, r1: 14 + d.pairRune * 5, ry: 1, life: 0.25, tones: FS_SPARK }); Fx.sparks({ x: at.x, y: at.y - 3, dx: 0, dy: -1, n: 6 + d.pairRune * 3, speed: 80, t0: T, tones: FS_SPARK }); }
       if (!nd) return;
       const to = nd.floor || nd.hit;
       if (hit) {
@@ -339,25 +457,27 @@ const PairFx = {
       return;
     }
     if (d.fsHit != null) {
-      // a link of the chain strikes: violet sparks, a crack under it, a jolt
+      // a bounce strikes: violet sparks, a crack under it, a jolt, a flash
       const nd = fsNodes(V, a)[d.fsHit], c = V.contactAt(a), ok = fsOk(a.blows[d.from]);
-      if (nd && nd.floor) Fx.kind('crack', { x: nd.floor.x, y: nd.floor.y, r: ok ? 14 : 8, n: 4, life: 0.8, t0: T - 0.03, cols: ['#140a30', '#2c1a5a', '#5a3ab0', '#9a7cf4', '#e4dcff', '#ffffff'] });
-      Fx.sparks({ x: c.x, y: c.y, dx: -V.dirOf(a.actor) * 0.2, dy: -0.6, n: ok ? 12 : 3, speed: 170, t0: T, tones: ok ? FS_SPARK : ASH.slice(2) });
-      Fx.ring({ x: c.x, y: c.y, t0: T, r0: 4, r1: ok ? 26 : 12, ry: 0.9, life: 0.3, tones: FS_SPARK });
-      Fx.kind('crack', { x: a.target.x, y: a.target.y + 1, r: ok ? 12 : 6, n: 3, life: 0.7, t0: T, cols: ['#140a30', '#2c1a5a', '#5a3ab0', '#9a7cf4', '#e4dcff', '#ffffff'] });
-      V.lights.push({ x: c.x, y: c.y, r: 40, col: [190, 160, 255], a: ok ? 0.3 : 0.08, t0: T, life: 0.16 });
-      if (ok) { V.shake = { t0: T, amp: 1.5 }; HeroFx.flashes.push({ t0: T, life: 0.04, col: '#e4dcff', a: 0.1 }); }
+      if (nd && nd.floor) Fx.kind('crack', { x: nd.floor.x, y: nd.floor.y, r: ok ? 16 : 8, n: 4, life: 0.9, t0: T - 0.03, cols: ['#140a30', '#2c1a5a', '#5a3ab0', '#9a7cf4', '#e4dcff', '#ffffff'] });
+      Fx.sparks({ x: c.x, y: c.y, dx: -V.dirOf(a.actor) * 0.2, dy: -0.6, n: ok ? 18 : 4, speed: 190, t0: T, tones: ok ? FS_SPARK : ASH.slice(2) });
+      Fx.ring({ x: c.x, y: c.y, t0: T, r0: 4, r1: ok ? 34 : 14, ry: 0.9, life: 0.32, tones: FS_SPARK });
+      Fx.kind('flare', { x: c.x, y: c.y, r: ok ? 18 : 8, ang: 30 * d.fsHit, life: 0.2, t0: T });
+      Fx.kind('crack', { x: a.target.x, y: a.target.y + 1, r: ok ? 16 : 6, n: 4, life: 0.9, t0: T, cols: ['#140a30', '#2c1a5a', '#5a3ab0', '#9a7cf4', '#e4dcff', '#ffffff'] });
+      V.lights.push({ x: c.x, y: c.y, r: 50, col: [190, 160, 255], a: ok ? 0.38 : 0.08, t0: T, life: 0.18 });
+      if (ok) { V.shake = { t0: T, amp: 2 }; HeroFx.flashes.push({ t0: T, life: 0.04, col: '#e4dcff', a: 0.12 }); }
       return;
     }
     if (d.fsCut != null && hit) {
-      // his cuts carry the lightning: arcs thrown off where the blade went through, more on each
-      const c = V.contactAt(a), dir = V.dirOf(a.actor), n = 2 + d.fsCut;
+      // his cuts carry the lightning: arcs thrown off where the blade went through
+      const c = V.contactAt(a), dir = V.dirOf(a.actor), n = 3 + d.fsCut;
       for (let i = 0; i < n; i++) {
-        const an = (hash2(d.fsCut, i, 5) - 0.5) * 2.6 + (dir > 0 ? 0 : Math.PI), r = 18 + hash2(i, d.fsCut, 6) * 22;
-        Fx.kind('fsBolt', { x0: c.x, y0: c.y, x1: c.x + Math.cos(an) * r, y1: c.y + Math.sin(an) * r * 0.7, t0: T + i * 0.02, life: 0.16, w: g === 'clean' ? 2 : 1, strands: 1, seed: 140 + d.fsCut * 11 + i });
+        const an = (hash2(d.fsCut, i, 5) - 0.5) * 2.6 + (dir > 0 ? 0 : Math.PI), r = 18 + hash2(i, d.fsCut, 6) * 26;
+        Fx.kind('fsBolt', { x0: c.x, y0: c.y, x1: c.x + Math.cos(an) * r, y1: c.y + Math.sin(an) * r * 0.7, t0: T + i * 0.02, life: 0.18, w: g === 'clean' ? 2 : 1, strands: 1, seed: 140 + d.fsCut * 11 + i });
       }
-      Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.4, n: 6 + 2 * d.fsCut, speed: 150, t0: T, tones: FS_SPARK });
-      V.lights.push({ x: c.x, y: c.y, r: 34, col: [200, 170, 255], a: 0.22, t0: T, life: 0.12 });
+      Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.4, n: 8 + 2 * d.fsCut, speed: 170, t0: T, tones: FS_SPARK });
+      Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.2, n: 6, speed: 140, t0: T, tones: [EMB[5], EMB[4], EMB[3]] });
+      V.lights.push({ x: c.x, y: c.y, r: 40, col: [255, 190, 150], a: 0.26, t0: T, life: 0.14 });
     }
   },
 };
@@ -373,16 +493,16 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
   fsSky(q, e, u, dt, t) {
     const S = FS_STORM, grow = easeOut(clamp(dt / 0.9, 0, 1)), out = clamp((t - e.peak - 0.15) / 0.5, 0, 1), k = grow * (1 - out);
     if (k <= 0) return;
-    const top = e.y - 22, n = Math.round(10 + 16 * k);
+    const top = e.y - 22, Wd = e.wide || 1, n = Math.round((10 + 16 * k) * Wd);
     mfxQuarter(q, 0.7 * k);
     for (let i = 0; i < n; i++) {
-      const cx = e.x + (hash2(i, e.seed, 1) - 0.5) * (140 + 140 * k) + Math.sin(dt * 0.6 + i) * 6, cy = top + 4 + hash2(i, e.seed, 2) * (10 + 14 * k), r = 9 + hash2(i, e.seed, 3) * 13;
+      const cx = e.x + (hash2(i, e.seed, 1) - 0.5) * (140 + 140 * k) * Wd + Math.sin(dt * 0.6 + i) * 6, cy = top + 4 + hash2(i, e.seed, 2) * (10 + 14 * k), r = 9 + hash2(i, e.seed, 3) * 13;
       for (let y = -r; y <= r; y++) { const w = Math.sqrt(r * r - y * y); mfxRow(q, cx - w, cx + w, cy + y * 0.55, y > r * 0.35 ? S[1] : S[0]); }
     }
     q.globalAlpha = 1;
-    const rate = 3 + 9 * clamp(1 - (e.peak - t) / 3, 0, 1), f = Math.floor(dt * rate);
+    const rate = 3 + 9 * clamp(1 - ((e.surge && t < e.surge ? e.surge : e.peak) - t) / 3, 0, 1), f = Math.floor(dt * rate);
     if (out < 0.5 && hash2(f, 3, e.seed) < 0.55) {
-      const fx = e.x + (hash2(f, 4, e.seed) - 0.5) * 200, fy = top + 10 + hash2(f, 5, e.seed) * 16;
+      const fx = e.x + (hash2(f, 4, e.seed) - 0.5) * 200 * Wd, fy = top + 10 + hash2(f, 5, e.seed) * 16;
       mfxQuarter(q, 0.5 * k);
       for (let y = -6; y <= 6; y++) { const w = Math.sqrt(36 - y * y) * 2.2; mfxRow(q, fx - w, fx + w, fy + y * 0.5, S[2]); }
       q.globalAlpha = 1;
@@ -429,7 +549,7 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
   fsSwirl(q, e, u, dt) {
     const S = FS_STORM, k = Math.min(1, dt / 0.3) * (u > 0.9 ? (1 - u) / 0.1 : 1);
     for (let arm = 0; arm < 4; arm++) for (let i = 0; i < 60; i++) {
-      const s = i / 60, an = arm * TAU / 4 + s * 3.2 - dt * (2 + 4 * u), r = (1 - s) * 70 * k + 4;
+      const s = i / 60, an = arm * TAU / 4 + s * 3.2 - dt * (2 + 4 * u), r = (1 - s) * (e.big ? 120 : 70) * k + 4;
       const x = e.x + Math.cos(an) * r, y = e.y + Math.sin(an) * r * 0.28;
       q.fillStyle = s > 0.8 ? S[4] : s > 0.5 ? S[3] : S[2]; q.fillRect(Math.round(x), Math.round(y), s > 0.6 ? 2 : 1, 1);
     }
@@ -456,5 +576,140 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
       mfxBolt(q, x0, y0, x0 + Math.cos(a1) * len, y0 + Math.sin(a1) * len, FS_STORM, e.seed + f * 13 + i, 1);
     }
     if (k > 0.5 && hash2(f, 99, e.seed) < 0.4) { const fx = x + (hash2(f, 98, e.seed) - 0.5) * 20; mfxBolt(q, fx, y + 1, fx + (hash2(f, 97, e.seed) - 0.5) * 6, y - 8 - 8 * k, FS_STORM, e.seed + f, 1); }
+  },
+  // ---- v0.69.0, round two
+  // fire growing on his raised blade: one body of flame wrapped round the steel and streaming off it (skBlaze), from
+  // k0 to k1 over ramp seconds; once her lightning is in it (storm), a white-violet core runs up the edge
+  fsBladeFire(q, e, u, dt, t) {
+    const E = pfEdge(View, e.v); if (!E) return;
+    const k = lerp(e.k0, e.k1, clamp(dt / (e.ramp || 1), 0, 1)) * (u > 0.97 ? (1 - u) / 0.03 : 1);
+    if (k <= 0.02) return;
+    const r = 2.5 + 3.5 * k, pad = 14 + Math.round(10 * k), top = Math.round(14 + 46 * k);
+    const x0 = Math.round(Math.min(E.x0, E.x1) - pad), x1 = Math.round(Math.max(E.x0, E.x1) + pad), y0 = Math.round(Math.min(E.y0, E.y1) - top), y1 = Math.round(Math.max(E.y0, E.y1) + 6);
+    const dx = E.x1 - E.x0, dy = E.y1 - E.y0, L2 = dx * dx + dy * dy || 1;
+    skBlaze(q, x0, y0, x1 - x0, y1 - y0, (x, y) => {
+      const s = clamp(((x - E.x0) * dx + (y - E.y0) * dy) / L2, 0, 1), d = Math.hypot(x - (E.x0 + dx * s), y - (E.y0 + dy * s));
+      return d < r ? k * 1.3 * (1 - d / r) * (0.7 + 0.5 * s) : 0;
+    }, { len: 8 + 30 * k, seed: e.seed, t, wind: 0.04, wisp: 0.85 });
+    if (e.storm && t >= e.storm) {
+      const f = Math.floor(t * 30);
+      for (let i = 0; i <= 18; i++) { const s = i / 18, j = (hash2(i, f >> 1, e.seed) - 0.5) * 1.6; q.fillStyle = i % 3 === f % 3 ? FS_STORM[4] : FS_STORM[3]; q.fillRect(Math.round(E.x0 + dx * s + j), Math.round(E.y0 + dy * s), 1, 1); }
+    }
+  },
+  // embers drawn in toward his blade from all round as it charges, faster as it goes
+  fsDraw(q, e, u, dt) {
+    const E = pfEdge(View, e.v); if (!E) return;
+    for (let i = 0; i < 18; i++) {
+      const ph = (dt * (0.8 + 1.2 * u) + hash2(i, 1, e.seed)) % 1, an = hash2(i, 2, e.seed) * TAU, R = (1 - ph) * (40 + 30 * hash2(i, 3, e.seed));
+      const s = hash2(i, 4, e.seed), bx = lerp(E.x0, E.x1, s), by = lerp(E.y0, E.y1, s);
+      q.fillStyle = ph > 0.8 ? EMB[5] : ph > 0.5 ? EMB[4] : EMB[3];
+      q.fillRect(Math.round(bx + Math.cos(an) * R), Math.round(by + Math.sin(an) * R * 0.7), 1, 1);
+    }
+  },
+  // a bolt as thick as a tree: a wide glow, a heavy forked core, side strands; grows down in a blink, flickers, thins
+  fsMega(q, e, u, dt) {
+    const f = Math.floor(dt * 30), grow = clamp(dt / 0.05, 0, 1), s = e.seed + (f >> 1);
+    if (u > 0.55 && f % 2) return;
+    const w = u < 0.3 ? e.w : u < 0.6 ? Math.max(2, e.w >> 1) : 1;
+    const y1 = lerp(e.y0, e.y1, grow), x1 = lerp(e.x0, e.x1, grow);
+    // the glow round it: a broad soft column
+    mfxQuarter(q, 0.5 * (1 - u));
+    const n = Math.max(1, Math.round(Math.abs(y1 - e.y0)));
+    for (let i = 0; i <= n; i += 2) { const k = i / n, x = lerp(e.x0, x1, k), hw = (e.w * 2.4 + 6) * (1 - u * 0.6); mfxRow(q, x - hw, x + hw, lerp(e.y0, y1, k), FS_STORM[2]); }
+    q.globalAlpha = 1;
+    if (self.CSX) {
+      CSX.csBolt(q, e.x0, e.y0, x1, y1, s, w, FS_STORM, u < 0.4 ? 9 : 3, 1);
+      if (u < 0.5) { CSX.csBolt(q, e.x0 - 14, e.y0, x1 - 4, y1, s + 7, 2, FS_STORM, 3, 1); CSX.csBolt(q, e.x0 + 16, e.y0, x1 + 4, y1, s + 13, 2, FS_STORM, 3, 1); }
+    } else mfxBolt(q, e.x0, e.y0, x1, y1, FS_STORM, s, w);
+    if (grow >= 1 && u < 0.35) { q.fillStyle = FS_STORM[4]; q.fillRect(Math.round(e.x1) - 3, Math.round(e.y1) - 3, 7, 7); }
+  },
+  // fire and lightning twisting up his blade together: two strands wound round the edge, climbing, one ember, one violet
+  fsHelix(q, e, u, dt) {
+    const E = pfEdge(View, e.v); if (!E) return;
+    const dx = E.x1 - E.x0, dy = E.y1 - E.y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, k = e.k * (u > 0.95 ? (1 - u) / 0.05 : 1);
+    for (let i = 0; i <= 40; i++) {
+      const s = i / 40, ph = s * 9 - dt * 14, r = (3 + 3 * k) * (1 - s * 0.3);
+      for (const [o, T] of [[0, EMB], [Math.PI, FS_STORM]]) {
+        const w = Math.sin(ph + o), front = Math.cos(ph + o) > 0;
+        q.fillStyle = front ? T[4] : T[2];
+        q.fillRect(Math.round(E.x0 + dx * s + nx * w * r), Math.round(E.y0 + dy * s + ny * w * r), front ? 2 : 1, 1);
+      }
+    }
+  },
+  // the afterimage dash: a streak of fire along the way he went, lightning strands crackling down it, burning out from
+  // the tail; big: the one back through all of them
+  fsDash(q, e, u, dt) {
+    const f = Math.floor(dt * 30), grow = clamp(dt / 0.06, 0, 1), tail = clamp((dt - 0.08) / (e.life - 0.08), 0, 1);
+    const n = Math.max(2, Math.round(Math.abs(e.x1 - e.x0))), th = (e.big ? 5 : 3) * (1 - tail);
+    for (let i = 0; i <= n; i++) {
+      const s = i / n;
+      if (s > grow || s < tail) continue;
+      const x = lerp(e.x0, e.x1, s), y = lerp(e.y0, e.y1, s), head = 1 - (grow - s) * 2, h = Math.max(1, Math.round(th * (0.4 + 0.6 * Math.max(0, head))));
+      for (let j = -h; j <= h; j++) { const c = Math.abs(j) / (h + 0.01); q.fillStyle = c < 0.3 ? EMB[5] : c < 0.65 ? EMB[4] : EMB[3]; q.fillRect(Math.round(x), Math.round(y + j), 1, 1); }
+    }
+    if (u < 0.6) for (let i = 0; i < (e.big ? 3 : 2); i++) {
+      const a = Math.max(tail, hash2(i, f >> 1, e.seed) * grow), b = Math.min(grow, a + 0.3);
+      mfxBolt(q, lerp(e.x0, e.x1, a), lerp(e.y0, e.y1, a) + (hash2(i, 3, e.seed) - 0.5) * 8, lerp(e.x0, e.x1, b), lerp(e.y0, e.y1, b) + (hash2(i, 4, f) - 0.5) * 10, FS_STORM, e.seed + f + i * 9, 1);
+    }
+  },
+  // the cut left on what he went through: a white line on the slant, then it catches and burns along its length, arcs
+  // crackling off it, and flickers out
+  fsCutLine(q, e, u, dt, t) {
+    const a = e.ang * D2R, cx = Math.cos(a), cy = Math.sin(a), L = e.len, f = Math.floor(dt * 30);
+    if (dt < 0.1) {
+      const grow = clamp(dt / 0.04, 0, 1);
+      for (let i = -L / 2; i <= -L / 2 + L * grow; i++) { q.fillStyle = '#ffffff'; q.fillRect(Math.round(e.x + cx * i), Math.round(e.y + cy * i), 2, 1); q.fillStyle = EMB[4]; q.fillRect(Math.round(e.x + cx * i), Math.round(e.y + cy * i) + 1, 2, 1); }
+      return;
+    }
+    const k = 1 - u;
+    skBlaze(q, Math.round(e.x - L / 2 - 8), Math.round(e.y - Math.abs(cy) * L / 2 - 30), L + 16, Math.round(Math.abs(cy) * L + 40), (x, y) => {
+      const s = clamp((x - e.x) * cx + (y - e.y) * cy, -L / 2, L / 2), d = Math.hypot(x - (e.x + cx * s), y - (e.y + cy * s));
+      return d < 2.5 ? k * 1.2 * (1 - d / 2.5) * (1 - Math.abs(s) / (L / 2) * 0.6) : 0;
+    }, { len: 10 + 14 * k, seed: e.seed, t, wisp: 0.9 });
+    if (u < 0.7 && f % 3 !== 2) { const s0 = (hash2(f, 1, e.seed) - 0.5) * L; mfxBolt(q, e.x + cx * s0, e.y + cy * s0, e.x + cx * s0 + (hash2(f, 2, e.seed) - 0.5) * 16, e.y + cy * s0 - 4 - hash2(f, 3, e.seed) * 10, FS_STORM, e.seed + f, 1); }
+  },
+  // fire left behind him as he goes up: a short tail of flame off his body, embers falling from it
+  fsTrail(q, e, u, dt, t) {
+    const v = e.v; if (!v || !v.p) return;
+    const x = v.x, y = v.y + (v.lift || 0), k = 1 - u;
+    skBlaze(q, x - 14, y - 30, 28, 60, (px, py) => { const d = Math.hypot((px - x) / 6, (py - y + 14) / 14); return d < 1 ? k * (1 - d) * 1.2 : 0; }, { len: 22 * k + 6, seed: e.seed, t, wind: 0, wisp: 0.7 });
+    for (let i = 0; i < 8; i++) { const ph = (dt * 2 + hash2(i, 1, e.seed)) % 1; q.fillStyle = ph < 0.3 ? EMB[4] : EMB[2]; q.fillRect(Math.round(x + (hash2(i, 2, e.seed) - 0.5) * 16), Math.round(y + ph * 40), 1, 1); }
+  },
+  // his strike from the sky going off: a dome of fire thrown up from the spot, roaring out to R and up, then burning
+  // down from the edges in; lightning crawling over it while it lasts
+  fsBlast(q, e, u, dt, t) {
+    const R = e.R * easeOut(clamp(dt / 0.28, 0, 1)), k = u < 0.2 ? 1 : 1 - (u - 0.2) / 0.8, hollow = clamp((dt - 0.2) / 0.6, 0, 0.8);
+    if (k <= 0) return;
+    const W = Math.round(R * 2 + 50), H = Math.round(R * 1.1 + 130), x0 = Math.round(e.x - W / 2), y0 = Math.round(e.y - H + 10);
+    skBlaze(q, x0, y0, W, H, (x, y) => {
+      const an = Math.atan2(e.y - y, x - e.x), rag = 0.78 + 0.32 * hash2(Math.floor(an * 7 + 20), Math.floor(dt * 8), e.seed);
+      const d = Math.hypot((x - e.x) / (R * rag), (y - e.y) / (R * 0.62 * rag));
+      if (d > 1 || y > e.y + 6) return 0;
+      return k * 1.4 * (d > hollow ? 1 - (d - hollow) / (1 - hollow + 0.01) * 0.6 : 0.3);
+    }, { len: 26 + 50 * k, seed: e.seed, t, wind: 0, wisp: 0.6 });
+    const f = Math.floor(dt * 15);
+    if (u < 0.6) for (let i = 0; i < 4; i++) { const an = -hash2(i, f, e.seed) * Math.PI, r = R * (0.5 + 0.4 * hash2(i, f + 1, e.seed)); mfxBolt(q, e.x, e.y - 6, e.x + Math.cos(an) * r, e.y + Math.sin(an) * r * 0.55, FS_STORM, e.seed + f * 7 + i, 1); }
+  },
+  // smoke rolling up off the spot as the fire dies: one dark body, lit from under by the embers
+  fsSmoke(q, e, u, dt, t) {
+    if (!PF_SMOKE) return;
+    const k = u < 0.3 ? u / 0.3 : 1 - (u - 0.3) / 0.7, W = Math.round(e.w + 40), H = 120;
+    skBlaze(q, Math.round(e.x - W / 2), Math.round(e.y - H), W, H, (x, y) => {
+      const d = Math.abs(x - e.x) / (e.w / 2);
+      return d < 1 && y > e.y - 14 ? k * 0.9 * (1 - d * d) : 0;
+    }, { len: 50 + 40 * u, seed: e.seed, t, wind: 0.06, wisp: 0.4, pal: PF_SMOKE });
+  },
+  // a ball of her lightning gathering in the cloud over him before it comes down: growing, arcs lashing off it
+  fsOrb(q, e, u, dt) {
+    const r = 3 + 15 * easeIn(u), f = Math.floor(dt * 30);
+    mfxQuarter(q, 0.5);
+    for (let y = -r * 1.6; y <= r * 1.6; y++) { const w = Math.sqrt(Math.max(0, r * r * 2.56 - y * y)); mfxRow(q, e.x - w, e.x + w, e.y + y, FS_STORM[1]); }
+    q.globalAlpha = 1;
+    for (let y = -r; y <= r; y++) { const w = Math.sqrt(r * r - y * y); mfxRow(q, e.x - w, e.x + w, e.y + y, Math.abs(y) < r * 0.5 ? FS_STORM[4] : FS_STORM[3]); }
+    for (let i = 0; i < 2 + Math.round(4 * u); i++) {
+      if (hash2(i, f >> 1, e.seed) < 0.3) continue;
+      const an = hash2(i, f, e.seed) * TAU, L = r + 10 + 30 * u * hash2(f, i, e.seed);
+      mfxBolt(q, e.x, e.y, e.x + Math.cos(an) * L, e.y + Math.sin(an) * L * 0.6, FS_STORM, e.seed + f * 5 + i, 1);
+    }
   },
 });

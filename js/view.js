@@ -1384,15 +1384,18 @@ const View = {
   // Afterimages behind a fighter crossing the stage fast: the poses it had a moment ago, where it was,
   // washed crimson and fading in steps. Only for fighters whose art asks for them.
   ghostsOf(v, t) {
-    const a = this.F.act && this.F.act.actor === v.u ? this.F.act : null;
+    // (v0.69.0) a pair move's partner on a path of the scene's leaves them too, from their own pose track
+    const pa = this.F.act && this.F.act.partner === v.u && this.F.act.pairK && this.posHook && this.posHook(v, t) ? this.F.act : null;
+    const a = this.F.act && this.F.act.actor === v.u ? this.F.act : pa;
     if (!a || !v.art.ghosts) return [];
-    const K = actionKeys(a), strike = this.strikeAt(a), out = [];
-    const pn = poseAt(K, v.art.poses, v.art.rest, this.dispTime(a, t)), nowX = Math.round(lerp(v.u.x, strike.x, pn.adv || 0) + this.pastOf(a, pn));
+    const K = pa ? pa.pairK : actionKeys(a), strike = pa ? v.u : this.strikeAt(a), out = [];
+    const pn = poseAt(K, v.art.poses, v.art.rest, this.dispTime(a, t)), o0 = this.posHook && this.posHook(v, t), nowX = o0 ? o0.x : Math.round(lerp(v.u.x, strike.x, pn.adv || 0) + this.pastOf(a, pn));
     for (let k = 1; k <= 3; k++) {
       const tg = t - k * GHOST_GAP;
       if (tg < a.t0) break;
       const p = Object.assign({}, poseAt(K, v.art.poses, v.art.rest, this.dispTime(a, tg))), adv = p.adv || 0;
-      const x = Math.round(lerp(v.u.x, strike.x, adv) + this.pastOf(a, p)), y = Math.round(lerp(v.u.y, strike.y, adv));
+      let x = Math.round(lerp(v.u.x, strike.x, adv) + this.pastOf(a, p)), y = Math.round(lerp(v.u.y, strike.y, adv));
+      if (this.posHook) { const o = this.posHook(v, tg); if (o) { x = o.x; y = o.y - o.up; if (o.flip != null) p.fl = o.flip ? 1 : 0; } }
       if (Math.abs(x - nowX) < 5) continue;
       p.flip = (p.fl || 0) > 0.5;
       p.sway = Math.floor(tg * 6) % 12;
@@ -1415,6 +1418,7 @@ const View = {
       if (p.dz) v.y -= Math.round(p.dz);
       if (dz) v.y -= dz;          // (v0.56.0) the dodge's sidestep, up or down the field          // (plan 17, Phoenix Spiral) dz: set back up the screen (behind the enemy he circles), or below 0 in front of it
       if (v.run) { if (t < v.run.t0 + v.run.dur) v.x += Math.round(this.runOff(v, t)); else if (!v.runner) v.run = null; }          // (v0.38.0)
+      if (this.posHook) { const o = this.posHook(v, t); if (o) { v.x = o.x; v.y = o.y; v.lift = (v.lift || 0) - o.up; if (o.flip != null) v.flip = o.flip; } }          // (v0.69.0) a pair scene's own paths (js/pairscene.js)
       if ('gait' in p) {
         p.gait = this.gaitOf(v, a, strike);          // the stride follows the distance covered
         // (v0.21.0) a fighter that runs on its own strides: dust and a thud as each foot comes down
@@ -1445,8 +1449,8 @@ const View = {
       const sk = smear ? `|${Math.round(smear.tail * 20)},${smear.seed},` + Object.values(smear.from).map(n => Math.round(n * 4)).join() : '';
       // (v0.52.0) kindled: lit in their colour, pulsing at 10 steps a second
       const kin = !flash && v.u.kindled && !v.u.down && KINDLE[v.u.kind] ? 0.1 + 0.08 * (0.5 + 0.5 * Math.sin(Math.floor(t * 10) / 10 * 7)) : 0;
-      const key = (live ? live.key : Object.values(p).map(n => Math.round(n * 4)).join()) + '|' + Looks.key(v.u.kind) + '|' + flash + (kin ? '|k' + kin.toFixed(2) : '') + sk + (cloth ? '|' + cloth.key : '') + (duelBare(v.u, t) ? '|bare' : '') + (duelMaskHand(v.u, t) ? '|mh' : '');
-      if (key !== v.key) { v.key = key; v.art.draw(p, v.st, { tint: flash ? { color: '#ffffff', a: flash } : kin ? { color: KINDLE[v.u.kind].tones[1], a: kin } : null, smear, cloth, live, bare: duelBare(v.u, t), maskHand: duelMaskHand(v.u, t) }); }          // (u.bare: the duelist with his mask off, for the stance to come)
+      const key = (live ? live.key : Object.values(p).map(n => Math.round(n * 4)).join()) + '|' + Looks.key(v.u.kind) + '|' + flash + (kin ? '|k' + kin.toFixed(2) : '') + sk + (cloth ? '|' + cloth.key : '') + (duelBare(v.u, t) ? '|bare' : '') + (duelMaskHand(v.u, t) ? '|mh' : '') + (this.bladeOff && this.bladeOff(v.u, t) ? '|nb' : '');
+      if (key !== v.key) { v.key = key; v.art.draw(p, v.st, { tint: flash ? { color: '#ffffff', a: flash } : kin ? { color: KINDLE[v.u.kind].tones[1], a: kin } : null, smear, cloth, live, bare: duelBare(v.u, t), maskHand: duelMaskHand(v.u, t), noBlade: !!(this.bladeOff && this.bladeOff(v.u, t)) }); }          // (u.bare: the duelist with his mask off, for the stance to come)
       v.lit = Light.at(v.x);
       // afterimages, each kept like a sprite until its pose changes
       v.ghosts = this.ghostsOf(v, t);

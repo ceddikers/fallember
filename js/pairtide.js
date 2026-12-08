@@ -3,9 +3,11 @@
 // drowned temple at night (painted here), through js/pairscene.js, with effects of its own here, every one drawn for
 // this move.
 // The idea: the mage's water and the healer's song together. The water fights; the song lights it.
-// The WOW moment: on the healer's long note, columns of water burst up in a ring round the whole field, as tall as the
-// sky, arches of water joining them at the top, and her light pours through them like stained glass. Then the whole
-// cathedral comes crashing in on the enemies.
+// The WOW moments: on the healer's long note, columns of water burst up in a ring round the whole field, as tall as the
+// sky, arches of water joining them at the top, and her light pours through them like stained glass. The cathedral
+// pours down into a whirlpool round the enemies, which fires them up in a geyser; and a wave taller than the screen
+// rises behind the two of them, the mage riding its crest and the healer singing it gold, and breaks over them.
+// (v0.77.2, the user: "tide hymn is cool but still needs a cool moment"; they picked the maelstrom and the tsunami.)
 //
 //   the pose       back to back in the water. She lifts her lantern and the water round them lights gold; the mage opens
 //                  her book and the water rises round her ankles in rings.
@@ -17,11 +19,13 @@
 //                  water join them at the top, and her light pours through the water like stained glass, gold and blue
 //                  and rose, over everything. The enemies are lifted up in the middle on a column of their own. Black
 //                  flash as the last one rises.
-//   inside         twice: a column bends and slams down through the middle like a fist; her note rings through the
-//                  water and every column flashes gold, striking every one of them.
-//   break          every arch cracks.
-//   together       her last note: every column falls in at once and the whole cathedral crashes down onto them, lit gold
-//                  from inside. Black flash.
+//   the maelstrom  the arches crack, the mage pulls it all down, and the whole cathedral pours into the floor round the
+//                  enemies and spins: a whirlpool, a turning wall of water round them carrying them round. The mage
+//                  lashes them through the wall four times; twice the healer's note rings through it and turns it gold.
+//   the geyser     the mage slams her book down and the whirlpool fires straight up, a geyser with them in it.
+//   the tsunami    behind the two of them a wave rises, taller than the screen. The mage jumps onto it and rides its
+//                  crest up; the healer sings a stream of gold light into it and it turns gold from the top down. It
+//                  curls over and breaks on the enemies as they fall out of the geyser. Black flash.
 //   the wash       the water floods out across the field, and where it reaches the party it's light, not water: it
 //                  heals, and takes one bad status off each. It settles back into the shallows.
 //   after          drops falling from the broken pillars. She lowers her lantern; the mage shuts her book.
@@ -30,8 +34,9 @@ const TH = {
   pose: 4.1,
   lash: [4.6, 5.06, 5.48, 5.86, 6.2, 6.5], notes: [4.84, 5.66, 6.34],
   rise: 6.9, note: 7.3, col0: 7.55, colGap: 0.13, arch: 8.82, flash: 8.86,
-  fist: [9.35, 10.2], ring: [9.8, 10.62], brk: 11.0, last: 11.28, fall: 11.4, crash: 11.72,
-  wash: 12.0, heal: 12.4, after: 13.3, home: 14.5, finish: 15.8,
+  brk: 9.2, fall: 9.4, whirl: 9.75, pour: 9.85, spin: [10.08, 10.42, 10.74, 11.0], ring: [10.24, 10.88], slam: 11.3, geyser: 11.4,
+  wave: 11.85, ride: 12.05, sing: 12.35, crest: 12.85, crash: 13.15,
+  wash: 13.45, heal: 13.85, after: 14.75, home: 15.95, finish: 17.25,
 };
 const TH_W = ['#061426', '#0e3458', '#1f6a9e', '#58b4e0', '#c8f0ff'];          // water, dark to light
 const TH_G = ['#3a2408', '#a0661a', '#e8b040', '#ffe6a0', '#ffffff'];          // her gold
@@ -52,27 +57,33 @@ MOVES.tideHymn = (function () {
     // the rise: both hands up, pulling the water to the edges
     [TH.rise - 0.15, 'gather', 0.1], [TH.rise, 'thPull', 0.06, 'in'], [TH.rise + 0.4, 'thPullH', 0.2],
     [TH.note, 'stormUp', 0.2], [TH.flash, 'wishCall', 0.15],
-    // inside: the fists, down through the middle
-    ...TH.fist.flatMap(f => [[f - 0.2, 'stormUp', 0.08], [f, 'stormDown', 0.04, 'in'], [f + 0.18, 'stormDownF', 0.1, 'out'], [f + 0.4, 'hold', 0.15]]),
-    // break and together: the book thrown up, then down with everything
-    [TH.brk - 0.1, 'thPull', 0.06], [TH.brk, 'thPullH', 0.04, 'in'], [TH.fall - 0.12, 'stormUp', 0.06], [TH.fall + 0.04, 'stormDown', 0.04, 'in'], [TH.crash + 0.1, 'stormDownF', 0.12, 'out'],
-    [TH.wash + 0.1, 'hold', 0.2], [TH.after, 'rsShut', 0.08, 'in'], [TH.after + 0.3, 'rsShutF', 0.15], [TH.home - 0.1, 'ready', 0.25],
+    // the maelstrom: she pulls the cathedral down into the floor, then lashes them through its wall
+    [TH.brk - 0.1, 'thPull', 0.06], [TH.brk, 'thPullH', 0.04, 'in'], [TH.fall + 0.1, 'stormDown', 0.05, 'in'], [TH.pour, 'stormDownF', 0.1],
+    ...TH.spin.flatMap((s, k) => [[s - 0.14, 'thLashW', 0.05], [s, k % 2 ? 'thLash2' : 'thLash', 0.03, 'in'], [s + 0.12, 'thLashF', 0.08, 'out']]),
+    // the geyser: the book slammed down
+    [TH.slam - 0.22, 'stormUp', 0.08], [TH.slam, 'stormDown', 0.03, 'in'], [TH.slam + 0.22, 'stormDownF', 0.1, 'out'],
+    // the tsunami: up onto the wave, riding it with both hands up, then bringing it down
+    [TH.wave - 0.05, 'gather', 0.06], [TH.ride - 0.08, 'thPull', 0.06, 'out'], [TH.ride + 0.15, 'thPullH', 0.15],
+    [TH.crest - 0.18, 'stormUp', 0.08], [TH.crash - 0.06, 'stormDown', 0.04, 'in'], [TH.crash + 0.25, 'stormDownF', 0.12, 'out'],
+    [TH.wash + 0.3, 'hold', 0.2], [TH.after, 'rsShut', 0.08, 'in'], [TH.after + 0.3, 'rsShutF', 0.15], [TH.home - 0.1, 'ready', 0.25],
   ];
   B.push({ at: T0, input: 'auto', beat: true, wt: 0, thTrack: true, keys: track.map(k => [+(k[0] - T0).toFixed(3), ...k.slice(1)]) });
   // lashes: the gold ones (after her notes) ring and hit harder
   TH.lash.forEach((at, k) => B.push({ at: at + 0.1, input: 'auto', hop: k, wt: k % 2 ? 3 : 2, mag: k % 2 ? 0.55 : 0.4, el: 'water', thLash: k, keys: [] }));
   // the cathedral rising round them: the last column, everything inside struck
   B.push({ at: TH.flash, input: 'auto', hop: 0, all: true, wt: 5, mag: 0.7, el: 'water', thRise: true, keys: [] });
-  // inside: the fists (hers to cast), her rings
-  TH.fist.forEach((at, k) => B.push({ at: at + 0.08, input: 'auto', hop: 0, all: true, wt: 4, mag: 0.6, el: 'water', thFist: k, keys: [] }));
+  // the maelstrom: her lashes through the wall, the healer's notes ringing it
+  TH.spin.forEach((at, k) => B.push({ at: at + 0.06, input: 'auto', hop: 0, all: true, wt: 3, mag: 0.25, el: 'water', thSpin: k, keys: [] }));
   TH.ring.forEach((at, k) => B.push({ at: at + 0.04, input: 'auto', partner: true, hop: 0, all: true, wt: 3, mag: 0.45, el: 'light', thRing: k, keys: [] }));
-  // together: the crash
-  B.push({ at: TH.crash, input: 'auto', hop: 0, all: true, wt: 10, mag: 1.6, el: 'water', thCrash: true, keys: [] });
+  // the geyser
+  B.push({ at: TH.geyser + 0.06, input: 'auto', hop: 0, all: true, wt: 6, mag: 0.7, el: 'water', thGeyser: true, keys: [] });
+  // the tsunami breaking on them
+  B.push({ at: TH.crash, input: 'auto', hop: 0, all: true, wt: 10, mag: 1.3, el: 'water', thCrash: true, keys: [] });
   // the wash: healing, one bad status off each
   B.push({ at: TH.heal, input: 'auto', partner: true, wt: 0, healParty: 0.8, cleanseOne: true, thHeal: true, keys: [] });
   return {
     name: 'Tide Hymn', who: 'mage', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, charged: true, el: 'water', hops: true, ranged: true,
-    hint: "With the healer. Press the keys while you both charge up. The mage lashes them with water while the healer sings; then a cathedral of water rises round them and comes crashing down.",
+    hint: "With the healer. Press the keys while you both charge up. A cathedral of water rises round the enemies, pours into a whirlpool, and shoots them up in a geyser. Then the mage rides a huge wave down onto them.",
     note: "Once a fight. Heals the party and takes one bad status off each. Takes the healer's turn too. Both must be in the front three.",
     lead: [[0.14, 'gather', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [TH.pose - 0.25, 'gather', 0.1], [TH.pose, 'hold', 0.08, 'in'], [TH.pose + 0.3, 'ready', 0.15]],
     blows: B,
@@ -81,10 +92,19 @@ MOVES.tideHymn = (function () {
       place: { actor: [246, 292], partner: [206, 290] },
       lines: [[2.5, 'healer', 'Sing with me.', 0.8], [3.3, 'mage', 'Loud as you want.', 0.7]],
       title: [TH.pose + 0.05, [['TIDE', 'mage'], ['HYMN', 'healer']], 1.0],
-      slow: [[TH.flash - 0.02, 0.3, 0.3], [TH.crash - 0.04, 0.3, 0.25]],
-      cutins: [[TH.note - 0.25, 'healer', 0.45, { y: 236, side: -1 }], [TH.fall - 0.3, 'mage', 0.45, { y: 46, side: 1 }]],
-      // the enemies lifted up in the middle on a column of their own, from the cathedral to the crash
-      foeUp: (q, i) => { const u0 = clamp((q - (TH.col0 + 0.3)) / 0.6, 0, 1), d = clamp((q - TH.crash) / 0.25, 0, 1); return u0 <= 0 || d >= 1 ? 0 : (easeOut(u0) * 40 + Math.sin(q * 2.4 + i) * 2) * (1 - easeIn(d)); },
+      slow: [[TH.flash - 0.02, 0.3, 0.3], [TH.geyser, 0.25, 0.3], [TH.crash - 0.04, 0.3, 0.25]],
+      cutins: [[TH.note - 0.25, 'healer', 0.45, { y: 236, side: -1 }], [TH.slam - 0.45, 'mage', 0.4, { y: 46, side: 1 }]],
+      // the enemies: lifted on the cathedral's column, carried round in the whirlpool, shot up in the geyser, and
+      // brought down by the wave
+      foeUp: (q, i) => {
+        const u0 = clamp((q - (TH.col0 + 0.3)) / 0.6, 0, 1), d = clamp((q - TH.crest - 0.02) / (TH.crash - TH.crest + 0.04), 0, 1);
+        if (u0 <= 0 || d >= 1) return 0;
+        const g = clamp((q - TH.geyser) / 0.28, 0, 1), w = clamp((q - TH.pour + 0.25) / 0.4, 0, 1) * (1 - g);
+        const an = (q - TH.whirl) * 4.2 + i * 2.1, R = 28 * w;
+        let up = easeOut(u0) * 40 * (1 - 0.45 * w) + Math.sin(q * 2.4 + i) * 2 + 5 * w * Math.sin(an);
+        up = lerp(up, 150 + i * 14 + Math.sin(q * 3 + i) * 5, easeOut(g));
+        return { dx: Math.cos(an) * R, up: up * (1 - easeIn(d)) };
+      },
       shots: [
         [1.6, 'wide', 1.1, 0, 0.03],
         [2.4, 'pair', 2.0, 0.5, 0.04],
@@ -95,9 +115,16 @@ MOVES.tideHymn = (function () {
         [TH.note - 0.1, 'partner', 2.2, 0.2, 0.03, { dy: -8 }],          // her long note
         [TH.col0, 'wide', 0.92, 0.6, 0.02, { dy: -60 }],          // low, looking up at the columns
         [TH.flash + 0.05, 'foes', 1.1, 0.4, 0.03, { dy: -50 }],
-        [TH.fist[1] - 0.2, 'foes', 1.3, 0.4, 0.03, { dy: -30 }],
-        [TH.brk - 0.05, 'wide', 0.95, 0.2, 0.02, { dy: -60 }],          // the arches cracking
-        [TH.crash - 0.1, 'foes', 1.15, 0.12, 0.04, { dy: -30 }],
+        [TH.brk - 0.05, 'wide', 0.95, 0.25, 0.02, { dy: -50 }],          // the cathedral cracking and pouring down
+        [TH.whirl + 0.15, 'foes', 1.3, 0.35, 0.03, { dy: -6 }],          // the maelstrom
+        [TH.ring[1] - 0.12, 'foes', 1.15, 0.3, 0.03, { dy: -14 }],
+        [TH.slam - 0.3, 'actor', 2.1, 0.15, 0.03, { dy: -6 }],          // she slams the book
+        [TH.geyser + 0.02, 'foes', 0.95, 0.18, 0.05, { dy: -95 }],          // up with the geyser
+        [TH.wave - 0.05, 'wide', 1.0, 0.45, 0.02],          // the wave behind them
+        [TH.ride + 0.05, 'actor', 1.25, 0.3, 0.02, { dy: 40 }],          // her on the crest
+        [TH.sing - 0.05, 'wide', 1.0, 0.3, 0.02],          // the healer's song up into it
+        [TH.crest - 0.15, 'wide', 1.0, 0.35, 0.03],          // it curls over them
+        [TH.crash - 0.06, 'foes', 1.0, 0.12, 0.05, { dy: -40 }],
         [TH.wash + 0.1, 'wide', 1.05, 0.4, 0.02],
         [TH.after - 0.1, 'pair', 2.2, 0.4, 0.03],
         [TH.home - 0.1, 'pair', 1.8, 0.5],
@@ -105,6 +132,7 @@ MOVES.tideHymn = (function () {
       frames: [
         [TH.lash[5], 'speed', 0.25, { at: 'foes', col: '#c8f0ff', a: 0.35 }],
         [TH.flash, 'impact', 0.07, { at: 'foes' }], [TH.flash + 0.07, 'speed', 0.5, { at: 'foes', col: '#c8f0ff' }],
+        [TH.geyser, 'speed', 0.4, { at: 'foes', col: '#c8f0ff', a: 0.5 }],
         [TH.crash, 'impact', 0.08, { at: 'foes' }], [TH.crash + 0.08, 'speed', 0.6, { at: 'foes', col: '#ffe6a0' }],
       ],
       path(A) {
@@ -112,7 +140,11 @@ MOVES.tideHymn = (function () {
         // the pose: back to back by the mage, then out to her place
         const hr = [[0, M[0], M[1], 'cut', 0, false], [TH.pose - 0.35, M[0], M[1], 'cut', 0, false], [TH.pose - 0.1, H[0] - 15, H[1] - 1, 'io', 0, true],
           [TH.lash[0] - 0.2, H[0] - 15, H[1] - 1, 'cut', 0, true], [TH.lash[0] + 0.15, M[0], M[1], 'io', 0, false]];
-        return { actor: [[0, H[0], H[1], 'cut', 0, false]], partner: hr };
+        // the mage: up onto the wave's crest and along it as it rises and runs, then down off it as it breaks
+        const C = A.mid ? A.mid() : [470, 292], ride = [[0, H[0], H[1], 'cut', 0, false], [TH.wave + 0.05, H[0], H[1], 'cut', 0, false]];
+        for (let q = TH.ride; q <= TH.crash + 0.001; q += 0.1) { const W = thWaveAt(q, C[0]), on = thCrestAt(W); ride.push([+q.toFixed(2), Math.round(on.x), H[1], q === TH.ride ? 'out' : 'lin', Math.round(Math.max(0, H[1] - on.y)), false]); }
+        ride.push([TH.crash + 0.3, C[0] - 140, H[1], 'in', 0, false], [TH.wash + 0.6, C[0] - 140, H[1], 'cut', 0, false], [TH.after - 0.2, H[0], H[1], 'io', 0, false]);
+        return { actor: ride, partner: hr };
       },
       // her own track
       keys: [
@@ -121,7 +153,8 @@ MOVES.tideHymn = (function () {
         ...TH.notes.flatMap(n => [[n - 0.12, 'tollUp', 0.05], [n, 'toll', 0.03, 'in'], [n + 0.16, 'tollF', 0.08, 'out']]),
         [TH.note - 0.15, 'raiseUp', 0.1], [TH.note, 'raise', 0.06, 'in'], [TH.flash + 0.2, 'raiseF', 0.2],
         ...TH.ring.flatMap(r => [[r - 0.12, 'tollUp', 0.05], [r, 'toll', 0.03, 'in'], [r + 0.16, 'tollF', 0.08, 'out']]),
-        [TH.last - 0.18, 'raiseUp', 0.1], [TH.last, 'raise', 0.04, 'in'], [TH.wash, 'raiseF', 0.2],
+        [TH.geyser + 0.2, 'ready', 0.2],
+        [TH.sing - 0.18, 'raiseUp', 0.1], [TH.sing, 'raise', 0.05, 'in'], [TH.crash + 0.1, 'raiseF', 0.2],
         [TH.heal - 0.1, 'raise', 0.08, 'in'], [TH.after + 0.1, 'raiseF', 0.2], [TH.after + 0.5, 'ready', 0.25], [TH.finish - 0.5, 'idle', 0.3],
       ],
       fx: (V, a, t, due) => TideFx.act(V, a, t, due),
@@ -162,8 +195,8 @@ const TideFx = {
     }
     // the cathedral itself, from the first column to the crash (and the water round the edge before it)
     if (due('th-temple', at('rise'))) {
-      a.thTemple = Fx.kind('thTemple', { T0, C, rings: [], floor: true, t0: at('rise'), life: TH.crash - TH.rise + 0.5, seed: 510 });          // under the fighters
-      a.thFront = Fx.kind('thTemple', { T0, C, rings: [], front: true, t0: at('rise'), life: TH.crash - TH.rise + 0.5, seed: 511 });          // the two in front
+      a.thTemple = Fx.kind('thTemple', { T0, C, rings: [], floor: true, t0: at('rise'), life: TH.pour - TH.rise + 0.3, seed: 510 });          // under the fighters
+      a.thFront = Fx.kind('thTemple', { T0, C, rings: [], front: true, t0: at('rise'), life: TH.pour - TH.rise + 0.3, seed: 511 });          // the two in front
     }
     // ---- lashes, her notes before every other one
     TH.notes.forEach((n, k) => {
@@ -197,37 +230,66 @@ const TideFx = {
     if (due('th-arch', at('arch'))) { const T = at('arch'); Sfx.play('rtCrash', T - t); Sfx.play('bellHit', T - t + 0.04, 1); Sfx.play('ultBoom', T - t + 0.04); V.shake = { t0: T, amp: 9 }; }
     if (due('th-glass', at('arch'))) {
       const T = at('arch');
-      Fx.kind('thGlass', { C, t0: T, life: TH.crash - TH.arch + 0.2, seed: 560 });
-      V.lights.push({ x: 320, y: 160, r: 420, col: [255, 214, 160], a: 0.18, t0: T, life: TH.crash - TH.arch });
-      V.lights.push({ x: C.x, y: C.y - 20, r: 200, col: [120, 190, 255], a: 0.35, t0: T, life: TH.crash - TH.arch });
+      Fx.kind('thGlass', { C, t0: T, life: TH.pour - TH.arch + 0.2, seed: 560 });
+      V.lights.push({ x: 320, y: 160, r: 420, col: [255, 214, 160], a: 0.18, t0: T, life: TH.pour - TH.arch });
+      V.lights.push({ x: C.x, y: C.y - 20, r: 200, col: [120, 190, 255], a: 0.35, t0: T, life: TH.pour - TH.arch });
     }
-    // ---- inside: the fists, her rings
-    TH.fist.forEach((f, k) => {
-      if (!due('th-f' + k, T0 + f - 0.12)) return;
-      const T = T0 + f - 0.12, ci = k ? 4 : 1;
-      Sfx.play('rtRush', T - t); Sfx.play('rtCrash', T - t + 0.2); Sfx.play('splash', T - t + 0.22);
-      Fx.kind('thFist', { col: TH_BACK.indexOf(TH_COLS[ci][0]) >= 0 ? TH_COLS[ci] : TH_COLS[1], C, k, t0: T, life: 0.75, seed: 570 + k });
-      V.shake = { t0: T + 0.2, amp: 7 };
+    // ---- the maelstrom: the arches crack, she pulls it all down, and it pours into the floor and spins
+    if (due('th-brk', at('brk'))) { const T = at('brk'); Sfx.play('crack', T - t); Sfx.play('hbShatter', T - t + 0.04); Sfx.play('crack', T - t + 0.12); V.shake = { t0: T, amp: 5 }; }
+    if (due('th-fall', at('fall'))) { const T = at('fall'); Sfx.play('rtSwell', T - t); Sfx.play('rtRush', T - t + 0.1); Sfx.play('rtCrash', T - t + 0.4); V.shake = { t0: T + 0.4, amp: 8 }; }
+    if (due('th-whirl', at('whirl') - 0.2)) {
+      const T = at('whirl') - 0.2;
+      a.thWhirlB = Fx.kind('thWhirl', { T0, C, rings: [], floor: true, t0: T, life: TH.geyser - TH.whirl + 0.6, seed: 640 });
+      a.thWhirlF = Fx.kind('thWhirl', { T0, C, rings: [], t0: T, life: TH.geyser - TH.whirl + 0.6, seed: 641 });
+      Sfx.play('gWind', T - t); Sfx.play('rtSwell', T - t + 0.1); Sfx.play('gust', T - t + 0.5); Sfx.play('rtRush', T - t + 0.8);
+      V.lights.push({ x: C.x, y: C.y - 10, r: 220, col: [110, 180, 255], a: 0.22, t0: T, life: TH.geyser - TH.whirl + 0.3 });
+    }
+    TH.spin.forEach((s, k) => {
+      if (!due('th-s' + k, T0 + s - 0.04)) return;
+      const T = T0 + s - 0.04, u = this.foeOf(S, a, k), c = this.hitOf(V, u), h = this.hand(V, a.actor);
+      Sfx.play('rtRise', T - t, k % 3); Sfx.play('splash', T - t + 0.1);
+      Fx.kind('thLash', { x0: h.x, y0: h.y + 24, x1: c.x, y1: c.y, gold: false, k: k + 2, t0: T, life: 0.45, seed: 650 + k });
     });
     TH.ring.forEach((r, k) => {
       if (!due('th-r' + k, T0 + r)) return;
       const T = T0 + r; Sfx.play('bellHit', T - t, 0); Sfx.play('bellHit', T - t + 0.06, 3); Sfx.play('ting', T - t + 0.08);
-      for (const x of [a.thTemple, a.thFront]) if (x && x.rings) x.rings.push(T);
-      Fx.kind('thChime', { C, t0: T, life: 0.6, seed: 580 + k });
-      V.lights.push({ x: C.x, y: C.y - 40, r: 360, col: [255, 214, 140], a: 0.4, t0: T, life: 0.35 });
+      for (const x of [a.thWhirlB, a.thWhirlF]) if (x && x.rings) x.rings.push(T);
+      Fx.kind('thNote', { u: a.partner, t0: T, life: 0.6, seed: 580 + k });
     });
-    // ---- break: every arch cracks
-    if (due('th-brk', at('brk'))) { const T = at('brk'); Sfx.play('crack', T - t); Sfx.play('hbShatter', T - t + 0.04); Sfx.play('crack', T - t + 0.12); V.shake = { t0: T, amp: 5 }; }
-    // ---- together: her last note; it all falls in
-    if (due('th-last', at('last'))) { const T = at('last'); Sfx.play('bellHit', T - t, 0); Sfx.play('bellHit', T - t + 0.03, 4); Sfx.play('ignite', T - t + 0.05); Fx.kind('thNote', { u: a.partner, big: true, t0: T, life: 0.9, seed: 590 }); V.lights.push({ follow: hv, r: 160, col: [255, 230, 160], a: 0.5, t0: T, life: 0.5 }); }
-    if (due('th-fall', at('fall'))) { const T = at('fall'); Sfx.play('rtSwell', T - t); Sfx.play('rtRush', T - t + 0.1); }
+    // ---- the geyser: the book slammed down, and it all goes straight up with them in it
+    if (due('th-slam', at('slam'))) { const T = at('slam'); Sfx.play('rtCrash', T - t); Sfx.play('rune', T - t); V.shake = { t0: T, amp: 6 }; V.lights.push({ follow: mv, r: 90, col: [140, 210, 255], a: 0.5, t0: T, life: 0.3 }); }
+    if (due('th-geyser', at('geyser'))) {
+      const T = at('geyser');
+      a.thGeyB = Fx.kind('thGeyser', { T0, C, floor: true, t0: T, life: TH.crash - TH.geyser + 0.5, seed: 660 });
+      Fx.kind('thGeyser', { T0, C, t0: T, life: TH.crash - TH.geyser + 0.5, seed: 661 });
+      Sfx.play('rtRush', T - t); Sfx.play('ultBoom', T - t + 0.02); Sfx.play('rtCrash', T - t + 0.05); Sfx.play('splash', T - t + 0.2);
+      HeroFx.flashes.push({ t0: T, life: 0.05, col: '#e8f8ff', a: 0.18 });
+      V.lights.push({ x: C.x, y: C.y - 120, r: 260, col: [150, 210, 255], a: 0.45, t0: T, life: TH.crash - TH.geyser });
+      V.shake = { t0: T, amp: 11 };
+    }
+    // ---- the tsunami: it rises behind them, she rides it, the healer sings it gold, it breaks on them
+    if (due('th-wave', at('wave'))) {
+      const T = at('wave');
+      Fx.kind('thWave', { T0, C, floor: true, t0: T, life: TH.crash - TH.wave + 0.35, seed: 670 });
+      Sfx.play('rtSwell', T - t); Sfx.play('rtRush', T - t + 0.2); Sfx.play('rtSwell', T - t + 0.5); Sfx.play('gWind', T - t + 0.3);
+      V.shake = { t0: T + 0.3, amp: 5 };
+    }
+    if (due('th-ride', at('ride'))) { const T = at('ride'); Sfx.play('skate', T - t); Sfx.play('splash', T - t + 0.05); Fx.kind('thSplash', { x: (mv ? mv.x : 200), y: (mv ? mv.y : 292) - 10, t0: T - 0.15, life: 0.5, seed: 675 }); }
+    if (due('th-sing', at('sing'))) {
+      const T = at('sing');
+      Sfx.play('bellHit', T - t, 1); Sfx.play('bellHit', T - t + 0.25, 4); Sfx.play('mend', T - t + 0.1); Sfx.play('ignite', T - t + 0.3);
+      Fx.kind('thNote', { u: a.partner, big: true, t0: T, life: 0.9, seed: 590 });
+      Fx.kind('thBeam', { a, t0: T, life: TH.crash - TH.sing + 0.15, seed: 680 });
+      V.lights.push({ follow: hv, r: 160, col: [255, 230, 160], a: 0.5, t0: T, life: TH.crash - TH.sing });
+    }
+    if (due('th-crest', at('crest'))) { const T = at('crest'); Sfx.play('rtSwell', T - t); Sfx.play('rtRush', T - t + 0.1); }
     if (due('th-crash', at('crash') - 0.02)) {
       const T = at('crash') - 0.02;
       Sfx.play('rtCrash', T - t); Sfx.play('ultBoom', T - t + 0.01); Sfx.play('splash', T - t + 0.1); Sfx.play('rtCrash', T - t + 0.18);
-      Fx.kind('thCrash', { C, t0: T - 0.3, life: 1.3, seed: 600 });
+      Fx.kind('thBreak', { C, t0: T, life: 1.4, seed: 600 });
       HeroFx.flashes.push({ t0: T + 0.02, life: 0.06, col: '#fff0c8', a: 0.22 });
-      V.lights.push({ x: C.x, y: C.y - 30, r: 460, col: [255, 225, 170], a: 0.55, t0: T, life: 0.8 });
-      V.shake = { t0: T, amp: 12 };
+      V.lights.push({ x: C.x, y: C.y - 30, r: 400, col: [255, 225, 170], a: 0.35, t0: T, life: 0.8 });
+      V.shake = { t0: T, amp: 13 };
     }
     // ---- the wash: the flood out across the field, light where it reaches the party
     if (due('th-wash', at('wash'))) {
@@ -247,7 +309,8 @@ const TideFx = {
       const c = this.hitOf(V, w);
       if (d.thLash != null) Fx.kind('thSplash', { x: c.x, y: c.y, gold: d.thLash % 2 === 1, t0: T, life: 0.5, seed: 700 + w.id });
       else if (d.thRing != null) Fx.kind('thSplash', { x: c.x, y: c.y, gold: true, small: true, t0: T + (w.id % 3) * 0.03, life: 0.4, seed: 710 + w.id });
-      else if (d.thFist != null || d.thRise || d.thCrash) Fx.kind('thSplash', { x: c.x, y: c.y, big: !!d.thCrash, t0: T + (w.id % 3) * 0.02, life: 0.6, seed: 720 + w.id });
+      else if (d.thSpin != null) Fx.kind('thSplash', { x: c.x, y: c.y, small: true, t0: T + (w.id % 3) * 0.03, life: 0.4, seed: 730 + w.id });
+      else if (d.thGeyser || d.thRise || d.thCrash) Fx.kind('thSplash', { x: c.x, y: c.y, big: !!d.thCrash, t0: T + (w.id % 3) * 0.02, life: 0.6, seed: 720 + w.id });
     }
   },
 };
@@ -291,6 +354,24 @@ function thColumn(q, x, base, top, w, t, seed, gold, tilt, A) {
   q.globalAlpha = 1;
 }
 const thMix = (a, b, k) => { const c = mixRGB(hexRGB(a), hexRGB(b), clamp(k, 0, 1)); return `rgb(${c.map(Math.round).join()})`; };
+// (v0.77.2) the wave at scene time q: its crest's x (F), its height there (H), how far its lip has curled, its foot.
+// It breaks with its lip's tip coming down on the middle of the enemies (Cx).
+function thWaveAt(q, Cx) {
+  const r = clamp((q - TH.wave) / 0.6, 0, 1), h2 = clamp((q - TH.wave - 0.6) / (TH.crest - TH.wave - 0.6), 0, 1), c = clamp((q - TH.crest) / (TH.crash - TH.crest), 0, 1);
+  const H = easeOut(r) * 200 * (1 - 0.3 * easeIn(c)), F = lerp(10, 140, easeOut(r)) + 40 * h2;
+  return { F: F + easeIn(c) * (Cx - 0.62 * 140 - F), H, curl: clamp((q - TH.crest + 0.3) / (TH.crash - TH.crest + 0.3), 0, 1), base: 304 };
+}
+// how far its face runs out ahead of the crest
+const thFaceW = W => W.H * 0.42;
+// its height at x: a long back rising to the crest, then the face falling away steep and hollow
+const thWaveH = (W, x) => { if (x <= W.F) return W.H * Math.pow(clamp((x - (W.F - 380)) / 380, 0, 1), 1.5) * 0.92 + W.H * 0.08 * clamp((x - (W.F - 380)) / 60, 0, 1); const u = (x - W.F) / thFaceW(W); return u >= 1 ? 0 : W.H * Math.pow(1 - u, 2.2); };
+// where the mage stands on it: just behind the crest, on top
+function thCrestAt(W) { const x = W.F - 10; return { x, y: W.base - thWaveH(W, x) - 2 }; }
+// one column of the water's texture, x wide, from y0 down to y1, scrolled (the texture repeats every 128)
+function thStrip(q, tile, tx, x, y0, y1, scroll, w) {
+  let y = Math.round(y0); const end = Math.round(y1);
+  while (y < end) { const sy = ((Math.floor(y + scroll) % 128) + 128) % 128, h = Math.min(128 - sy, end - y); q.drawImage(tile, tx, sy, 1, h, Math.round(x), y, w, h); y += h; }
+}
 
 if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
   // ---- (v0.76.0) Tide Hymn's own
@@ -375,12 +456,12 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
     q.globalAlpha = 1;
   },
   // THE CATHEDRAL: every column, the arches between the back row's tops, the column lifting them in the middle;
-  // each of her rings flashes it gold; at the break the arches crack; then it all falls in toward the middle
+  // at the break the arches crack; then it all falls in toward the middle and pours into the whirlpool
   thTemple(q, e, u, dt, t) {
     const T = e.t0 + dt, q0 = T - e.T0, C = e.C;
     e.rings = e.rings || [];
     let gold = 0; for (const r of e.rings) if (T >= r) gold = Math.max(gold, 1 - (T - r) / 0.45);
-    const fall = clamp((q0 - TH.fall) / (TH.crash - TH.fall), 0, 1), fe = easeIn(fall), A = 1 - clamp((q0 - TH.crash) / 0.15, 0, 1);
+    const fall = clamp((q0 - TH.fall) / (TH.pour - TH.fall), 0, 1), fe = easeIn(fall), A = 1 - clamp((q0 - TH.pour) / 0.15, 0, 1);
     if (A <= 0) return;
     // the column under them, lifting them up
     const lu = clamp((q0 - (TH.col0 + 0.3)) / 0.6, 0, 1);
@@ -450,55 +531,131 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
     }
     q.restore(); q.globalAlpha = 1;
   },
-  // a fist: one of the back columns bends over and slams down through the middle onto them, a thick arm of water
-  // curving from its top, a burst of spray and a ring of water out across the floor where it lands
-  thFist(q, e, u, dt, t) {
-    const [cx, base] = e.col, C = e.C, L = 0.22, grow = easeIn(clamp(dt / L, 0, 1)), fade = 1 - easeIn(clamp((dt - 0.3) / 0.45, 0, 1));
-    const p0 = { x: cx, y: 20 }, p2 = { x: C.x, y: C.y - 10 }, p1 = { x: lerp(cx, C.x, 0.3), y: -60 }, n = 80;
-    // a solid rope of water: dark round its edge, lighter in, a white core, drawn in three passes; its head a fist of foam
-    const pts = []; for (let i = 0; i <= n * grow; i++) { const s2 = i / n, a1 = (1 - s2) * (1 - s2), b1 = 2 * (1 - s2) * s2, c1 = s2 * s2; pts.push({ x: a1 * p0.x + b1 * p1.x + c1 * p2.x, y: a1 * p0.y + b1 * p1.y + c1 * p2.y, s: s2 }); }
-    [[TH_W[0], 1, 0.9], [TH_W[2], 0.8, 0.9], [TH_W[3], 0.5, 0.95], ['#ffffff', 0.18, 1]].forEach(([col, k, al]) => {
-      q.globalAlpha = fade * al; q.fillStyle = col;
-      for (const p of pts) { const r = (9 + p.s * 9) * k * fade + Math.sin(p.s * 30 - dt * 40) * k; if (r < 0.5) continue; q.beginPath(); q.arc(Math.round(p.x - k * 2), Math.round(p.y - k * 2), r, 0, TAU); q.fill(); }
-    });
-    for (let i = 0; i < pts.length; i += 3) { const p = pts[i], d2 = (dt * 3 + hash2(i, 4, e.seed)) % 1; q.globalAlpha = fade * (1 - d2) * 0.9; q.fillStyle = i % 2 ? TH_W[4] : '#ffffff'; q.fillRect(Math.round(p.x + (hash2(i, 5, e.seed) - 0.5) * 30 * d2), Math.round(p.y - 12 - d2 * 14 + d2 * d2 * 30), 1, 2); }
-    if (pts.length && dt < L) { const h = pts[pts.length - 1]; for (let i = 0; i < 16; i++) { const an = hash2(i, 1, e.seed) * TAU, r = 10 + 10 * hash2(i, 2, e.seed); q.globalAlpha = fade; q.fillStyle = '#ffffff'; q.fillRect(Math.round(h.x + Math.cos(an) * r), Math.round(h.y + Math.sin(an) * r), 2, 2); } }
-    if (dt > L) {
-      const k = (dt - L) / (e.life - L), R = 10 + 140 * easeOut(k);
-      for (let i = 0; i < 90; i++) { const an = i / 90 * TAU; q.globalAlpha = 1 - k; q.fillStyle = i % 3 ? TH_W[4] : '#ffffff'; q.fillRect(Math.round(C.x + Math.cos(an) * R), Math.round(C.y + 6 + Math.sin(an) * R * 0.22), 1, 2); }
-      for (let i = 0; i < 40; i++) { const an = -Math.PI / 2 + (hash2(i, 1, e.seed) - 0.5) * 2.4, v = 80 + 120 * hash2(i, 2, e.seed), d2 = dt - L; q.globalAlpha = 1 - k; q.fillStyle = TH_W[4]; q.fillRect(Math.round(C.x + Math.cos(an) * v * d2), Math.round(C.y - 10 + Math.sin(an) * v * d2 + 300 * d2 * d2), 1, 2); }
-    }
-    void base;
-    q.globalAlpha = 1;
-  },
-  // her note through the water: a ring of gold out through the middle and up every column (the columns flash in
-  // thTemple), sparks of gold lifting off them
-  thChime(q, e, u, dt, t) {
-    const C = e.C, R = 20 + 300 * easeOut(u);
-    for (let r = 0; r < 2; r++) { const RR = R - r * 14; if (RR < 0) continue; for (let i = 0; i < 120; i++) { const an = i / 120 * TAU; q.globalAlpha = (1 - u) * (r ? 0.6 : 1); q.fillStyle = r ? TH_G[2] : TH_G[3]; q.fillRect(Math.round(C.x + Math.cos(an) * RR), Math.round(C.y + Math.sin(an) * RR * 0.25), 1, 1); } }
-    for (let k = 0; k < TH_COLS.length; k++) { const c = TH_COLS[k]; for (let i = 0; i < 4; i++) { const y = c[1] - ((dt * 300 + i * 50) % 260); q.globalAlpha = 1 - u; q.fillStyle = '#ffffff'; q.fillRect(Math.round(c[0] - 1), Math.round(y), 3, 2); } }
-    q.globalAlpha = 1;
-  },
-  // THE CRASH: the falling columns meet over them as one wave, a dome of water lit gold from inside, then bursting
-  // out flat and up in a wall of spray
-  thCrash(q, e, u, dt, t) {
-    const C = e.C, T1 = 0.3, k0 = clamp(dt / T1, 0, 1), k1 = clamp((dt - T1) / (e.life - T1), 0, 1);
-    if (dt < T1 + 0.25) {
-      // the dome closing down over them
-      const W = 300 * (1 - 0.45 * easeIn(k0)), H = 140 * (1 - 0.6 * easeIn(k0)) * (1 - easeIn(clamp((dt - T1) / 0.25, 0, 1))), al = dt < T1 ? 0.85 : 0.85 * (1 - (dt - T1) / 0.25);
-      for (let j = 0; j < H; j++) {
-        const f = j / H, hw = W / 2 * Math.sqrt(1 - Math.pow(1 - f, 2)), y = C.y + 4 - H + j;
-        for (let s = 0; s < 4; s++) { q.globalAlpha = al * [0.6, 0.6, 0.55, 0.5][s]; q.fillStyle = [TH_W[1], TH_W[2], TH_W[3], TH_G[3]][s]; const w0 = hw * (1 - s * 0.25); q.fillRect(Math.round(C.x - w0), Math.round(y), Math.round(w0 * 2), 1); }
-        q.globalAlpha = al; q.fillStyle = TH_W[4]; q.fillRect(Math.round(C.x - hw), Math.round(y), 1, 1); q.fillRect(Math.round(C.x + hw), Math.round(y), 1, 1);
+  // (v0.77.2) THE MAELSTROM: the floor round them turned to a whirlpool, arms of foam spinning in to a dark middle; a
+  // wall of water round them turning (its back half under them, its front half over them, see-through), carrying
+  // them round; her notes flash it gold
+  thWhirl(q, e, u, dt, t) {
+    const T = e.t0 + dt, q0 = T - e.T0, C = e.C, tb = thTile(false); if (!tb) return;
+    const on = easeOut(clamp((q0 - TH.whirl + 0.2) / 0.45, 0, 1)), off = clamp((q0 - TH.geyser) / 0.25, 0, 1), A = on * (1 - off); if (A <= 0) return;
+    let gold = 0; for (const r of e.rings) if (T >= r) gold = Math.max(gold, 0.5 * (1 - (T - r) / 0.5));
+    const Rx = 175 * (0.7 + 0.3 * on), Ry = 36 * (0.7 + 0.3 * on), spin = (q0 - TH.whirl) * 6.5, cy = C.y + 6, tg = gold > 0.05 ? thTile(true) : null;
+    if (e.floor) {
+      for (let s = 0; s < 6; s++) { const k = 1 - s / 6; q.globalAlpha = A * 0.3; q.fillStyle = s > 3 ? TH_W[0] : TH_W[1]; q.beginPath(); q.ellipse(C.x, cy, Rx * k, Ry * k, 0, 0, TAU); q.fill(); }
+      for (let arm = 0; arm < 7; arm++) for (let i = 0; i < 110; i++) {
+        const s = i / 110, an = arm / 7 * TAU + spin + s * 6, r = 1 - s * 0.92, x = C.x + Math.cos(an) * Rx * r, y = cy + Math.sin(an) * Ry * r;
+        q.globalAlpha = A * (0.3 + 0.7 * (1 - s)); q.fillStyle = gold > 0.15 && i % 2 ? TH_G[3] : i % 4 ? TH_W[3] : '#ffffff'; q.fillRect(Math.round(x), Math.round(y), 2, 1);
       }
     }
-    if (dt >= T1) {
-      // the burst: a wall of spray up and out, a flat ring across the floor, gold through it
-      const R = 20 + 360 * easeOut(k1);
-      for (let r = 0; r < 3; r++) { const RR = R - r * 18; if (RR < 0) continue; for (let i = 0; i < 160; i++) { const an = i / 160 * TAU; q.globalAlpha = (1 - k1) * (r ? 0.5 : 1); q.fillStyle = r === 2 ? TH_G[3] : r ? TH_W[3] : '#ffffff'; q.fillRect(Math.round(C.x + Math.cos(an) * RR), Math.round(C.y + 4 + Math.sin(an) * RR * 0.22), 1, r ? 1 : 2); } }
-      for (let i = 0; i < 90; i++) { const an = -Math.PI / 2 + (hash2(i, 1, e.seed) - 0.5) * 2.8, v = 120 + 220 * hash2(i, 2, e.seed), d2 = dt - T1, x = C.x + Math.cos(an) * v * d2, y = C.y - 10 + Math.sin(an) * v * d2 + 320 * d2 * d2; q.globalAlpha = 1 - easeIn(k1); q.fillStyle = i % 5 === 0 ? TH_G[3] : i % 2 ? TH_W[4] : TH_W[3]; q.fillRect(Math.round(x), Math.round(y), 1, i % 3 ? 2 : 3); }
-      if (dt - T1 < 0.3) { const k = (dt - T1) / 0.3; q.save(); q.globalCompositeOperation = 'lighter'; for (let s = 0; s < 3; s++) { q.globalAlpha = 0.14 * (1 - k); q.fillStyle = s === 2 ? '#ffffff' : TH_G[3]; q.beginPath(); q.ellipse(C.x, C.y - 20, 120 * (1 + k) * (1 - s * 0.25), 60 * (1 + k) * (1 - s * 0.25), 0, 0, TAU); q.fill(); } q.restore(); }
+    // the wall, strip by strip round the ellipse: the back half drawn with the floor, the front half over them
+    const hW = 78 * on * (1 - easeIn(off)), n = 420;
+    for (let i = 0; i < n; i++) {
+      const an = i / n * TAU + spin * 0.25, front = Math.sin(an) > 0; if (front === !!e.floor) continue;
+      const x = Math.round(C.x + Math.cos(an) * Rx * 0.94), yb = cy + Math.sin(an) * Ry, h = hW * (0.72 + 0.28 * Math.sin(an * 5 - spin * 2)), side = Math.abs(Math.cos(an));
+      const tx = Math.round(4 + side * 40) % 48, scr = t * 180 + i * 2.5;
+      q.globalAlpha = A * (front ? 0.42 + 0.3 * side : 0.9); thStrip(q, tb, tx, x - 2, yb - h, yb, scr, 4);
+      if (tg) { q.globalAlpha = A * gold * (front ? 0.35 : 0.55); thStrip(q, tg, tx, x - 2, yb - h, yb, scr, 4); }
+      q.globalAlpha = A * 0.6; q.fillStyle = '#ffffff'; q.fillRect(x - 2, Math.round(yb - h), 4, 1);
+      if (hash2(i, Math.floor(t * 12), e.seed) < 0.06) { q.fillStyle = gold > 0.3 ? TH_G[3] : TH_W[4]; q.fillRect(x, Math.round(yb - h - 2 - hash2(i, 3, e.seed) * 8), 1, 2); }
     }
+    q.globalAlpha = 1;
+  },
+  // THE GEYSER: the whirlpool fired straight up, a great column of water with them in it, a ring of spray out across
+  // the floor at its foot; streaks of white rushing up its front (over them); it falls apart when the wave hits it
+  thGeyser(q, e, u, dt, t) {
+    const T = e.t0 + dt, q0 = T - e.T0, C = e.C;
+    const up = easeOut(clamp((q0 - TH.geyser) / 0.2, 0, 1)), down = clamp((q0 - TH.crest) / (TH.crash - TH.crest + 0.1), 0, 1), A = 1 - down; if (up <= 0 || A <= 0) return;
+    const base = C.y + 8, top = lerp(base, -80, up) + easeIn(down) * 260, w = 130 * (1 - 0.5 * easeIn(down)) * (0.85 + 0.15 * up);
+    if (e.floor) {
+      thColumn(q, C.x, base, top, w, t * 1.6, 900, 0, 0, A * 0.85);
+      thColumn(q, C.x + 4, base, top + 20, w * 0.4, t * 2.2, 901, 0.3, 0, A * 0.55);
+      // churn at its foot
+      for (let i = 0; i < 60; i++) { const ph = (t * 2.5 + hash2(i, 1, e.seed)) % 1, sd = hash2(i, 2, e.seed) - 0.5, x = C.x + sd * w * 1.9 * (0.5 + ph), y = base - ph * 36 * hash2(i, 3, e.seed); q.globalAlpha = A * (1 - ph); q.fillStyle = i % 3 ? TH_W[4] : '#ffffff'; q.fillRect(Math.round(x), Math.round(y), 2, 2); }
+    } else {
+      for (let i = 0; i < 46; i++) { const ph = (t * 3.2 + hash2(i, 4, e.seed)) % 1, x = C.x + (hash2(i, 5, e.seed) - 0.5) * w * 0.95, y = lerp(base, Math.max(top, -80), ph); q.globalAlpha = A * 0.5 * (1 - ph * 0.4); q.fillStyle = i % 4 ? '#ffffff' : TH_W[4]; q.fillRect(Math.round(x), Math.round(y), 1, 9); }
+      const bu = q0 - TH.geyser;
+      if (bu > 0 && bu < 0.55) { const k = bu / 0.55, R = w * 0.5 + 220 * easeOut(k); for (let i = 0; i < 140; i++) { const an = i / 140 * TAU; q.globalAlpha = 1 - k; q.fillStyle = i % 3 ? TH_W[4] : '#ffffff'; q.fillRect(Math.round(C.x + Math.cos(an) * R), Math.round(base + Math.sin(an) * R * 0.22), 2, 1); } }
+      if (bu > 0 && bu < 0.5) for (let i = 0; i < 50; i++) { const an = -Math.PI / 2 + (hash2(i, 6, e.seed) - 0.5) * 1.6, v = 200 + 220 * hash2(i, 7, e.seed); q.globalAlpha = 1 - bu / 0.5; q.fillStyle = '#ffffff'; q.fillRect(Math.round(C.x + Math.cos(an) * v * bu), Math.round(base - 20 + Math.sin(an) * v * bu + 300 * bu * bu), 2, 3); }
+    }
+    q.globalAlpha = 1;
+  },
+  // THE TSUNAMI: a wave rising behind them, taller than they can see over. Its back a long slope, darker the further
+  // back; its face steep and hollowed, lit, foam running up it; a thick lip curling out from the crest and over, the
+  // tube dark under it; spray blown back off the top. Once the healer sings into it, gold from the crest down.
+  thWave(q, e, u, dt, t) {
+    const T = e.t0 + dt, q0 = T - e.T0, W = thWaveAt(q0, e.C.x), A = 1 - clamp((q0 - TH.crash) / 0.2, 0, 1);
+    const tb = thTile(false); if (!tb || W.H < 2 || A <= 0) return;
+    const gold = clamp((q0 - TH.sing) / 0.6, 0, 1), base = W.base, fw = thFaceW(W), x0 = -44, x1 = Math.round(W.F + fw);
+    const deep = ['#061426', '#0a2442', '#123a66', '#1f5a8e', '#3a86c0', '#78c4ec', '#d8f4ff'], gd = ['#3a2408', '#6a4210', '#a0661a', '#c88a2a', '#e8b040', '#ffe6a0', '#ffffff'];
+    for (let x = x0; x <= x1; x += 3) {
+      const h = thWaveH(W, x) * (0.985 + 0.015 * Math.sin(x * 0.13 + t * 7)); if (h < 1) continue;
+      const top = base - h, face = x > W.F, lit = face ? 0.85 : clamp(0.25 + 0.6 * (x - (W.F - 300)) / 300, 0.1, 0.85);
+      for (let y = Math.floor(top); y < base; y += 3) {
+        const f = (y - top) / Math.max(1, h), v = clamp(lit * (1 - f * 0.8) + 0.12 * Math.sin(y * 0.09 - t * 9 + x * 0.05), 0, 0.99), i = Math.floor(v * 6);
+        const g = gold * clamp(1.4 - f * 1.6, 0, 1);
+        q.globalAlpha = A * 0.97; q.fillStyle = g > 0.02 ? thMix(deep[i], gd[i], g) : deep[i]; q.fillRect(x, y, 3, Math.min(3, base - y));
+      }
+      // its texture over it, faint; a white edge along the top
+      q.globalAlpha = A * 0.3; thStrip(q, tb, face ? 8 : 30, x, top, base, -t * 240 + x * 0.3, 3);
+      q.globalAlpha = A; q.fillStyle = '#ffffff'; q.fillRect(x, Math.round(top), 3, 1); q.fillStyle = gold > 0.4 ? TH_G[3] : TH_W[4]; q.fillRect(x, Math.round(top) + 1, 3, 2);
+    }
+    // foam running up the face, a churn along its foot
+    for (let i = 0; i < 46; i++) {
+      const ph = (t * 2 + hash2(i, 1, e.seed)) % 1, s = hash2(i, 2, e.seed), x = W.F + s * fw * 0.9, hx = thWaveH(W, x), y = base - hx * ph;
+      q.globalAlpha = A * 0.75 * (1 - ph * 0.5); q.fillStyle = gold > 0.5 && i % 2 ? TH_G[4] : '#ffffff'; q.fillRect(Math.round(x), Math.round(y), 1, 6);
+    }
+    for (let i = 0; i < 50; i++) { const ph = (t * 3 + hash2(i, 8, e.seed)) % 1, x = W.F - 20 + hash2(i, 9, e.seed) * (fw + 60) + ph * 20, y = base - ph * 16; q.globalAlpha = A * (1 - ph); q.fillStyle = '#ffffff'; q.fillRect(Math.round(x), Math.round(y), 2, 2); }
+    // spray off the top, blown back over the body
+    for (let i = 0; i < 80; i++) { const ph = (t * 1.5 + hash2(i, 3, e.seed)) % 1, xs = W.F - hash2(i, 4, e.seed) * 240, ys = base - thWaveH(W, xs); q.globalAlpha = A * (1 - ph) * 0.9; q.fillStyle = gold > 0.3 && i % 3 === 0 ? TH_G[3] : i % 2 ? '#ffffff' : TH_W[4]; q.fillRect(Math.round(xs - ph * 60), Math.round(ys - ph * 30 + ph * ph * 24), 1, i % 5 ? 1 : 2); }
+    // the lip: out from the crest, over and down; small at first (feathering), throwing out as it breaks; the hollow
+    // dark under it
+    const k = 0.18 + 0.82 * easeIn(W.curl), cT = base - W.H, th = W.H * 0.1;
+    const p0 = { x: W.F - 4, y: cT + th * 0.4 }, p1 = { x: W.F + W.H * 0.45 * k, y: cT - th * 0.6 }, p2 = { x: W.F + W.H * 0.62 * k, y: cT + W.H * 0.55 * k };
+    const pts = []; for (let i = 0; i <= 50; i++) { const s2 = i / 50, a1 = (1 - s2) * (1 - s2), b1 = 2 * (1 - s2) * s2, c1 = s2 * s2; pts.push({ x: a1 * p0.x + b1 * p1.x + c1 * p2.x, y: a1 * p0.y + b1 * p1.y + c1 * p2.y, s: s2 }); }
+    q.globalAlpha = A * 0.7 * k; q.fillStyle = TH_W[0]; q.beginPath(); q.moveTo(W.F, cT + th); for (const p of pts) q.lineTo(p.x, p.y + th * 0.5); q.lineTo(p2.x - 6, base - thWaveH(W, p2.x - 6)); q.closePath(); q.fill();
+    const lipC = [[TH_W[1], 1], [TH_W[2], 0.8], [TH_W[3], 0.58], [TH_W[4], 0.34], ['#ffffff', 0.14]];
+    for (const [col, kk] of lipC) {
+      q.globalAlpha = A * 0.97; q.fillStyle = gold > 0.2 ? thMix(col, kk > 0.7 ? TH_G[2] : kk > 0.3 ? TH_G[3] : '#ffffff', gold * 0.8) : col;
+      for (const p of pts) { const r = th * Math.min(1, 0.45 + p.s * 3) * (1 - p.s * 0.55) * kk; if (r < 0.6) continue; q.beginPath(); q.arc(Math.round(p.x - kk * 3), Math.round(p.y - kk * 3), r, 0, TAU); q.fill(); }
+    }
+    for (let i = 0; i < pts.length; i++) { const p = pts[i], d2 = (t * 3 + hash2(i, 5, e.seed)) % 1, rr = th * (1 - p.s * 0.55); q.globalAlpha = A * (1 - d2); q.fillStyle = i % 3 ? '#ffffff' : TH_W[4]; q.fillRect(Math.round(p.x + 2 + d2 * 18), Math.round(p.y - rr - d2 * 12 + d2 * d2 * 30), 1, 2); }
+    // streaks along it, the water running out to the tip
+    for (let i = 0; i < 18; i++) { const s0 = (t * 1.8 + i / 18) % 1, p = pts[Math.floor(s0 * 50)], rr = th * (1 - s0 * 0.55) * 0.5; q.globalAlpha = A * 0.8; q.fillStyle = gold > 0.4 ? TH_G[4] : '#ffffff'; q.fillRect(Math.round(p.x - 3), Math.round(p.y - rr * (hash2(i, 6, e.seed) * 2 - 1) - 2), 4, 1); }
+    q.globalAlpha = 1;
+  },
+  // her song into the wave: a stream of gold light from her lantern up to the mage on the crest, notes riding it
+  thBeam(q, e, u, dt, t) {
+    const hv = View.of(e.a.partner), mv = View.of(e.a.actor); if (!hv || !mv) return;
+    const x0 = hv.x + 6, y0 = hv.y + (hv.lift || 0) - 46, x1 = mv.x - 2, y1 = mv.y + (mv.lift || 0) + 2, n = Math.max(10, Math.round(Math.hypot(x1 - x0, y1 - y0)));
+    const fade = Math.min(1, dt / 0.15) * (1 - easeIn(clamp((dt - (e.life - 0.2)) / 0.2, 0, 1))), grow = easeOut(clamp(dt / 0.3, 0, 1));
+    const pt = s => ({ x: lerp(x0, x1, s) + Math.sin(s * 16 - t * 12) * 3 * Math.sin(s * Math.PI), y: lerp(y0, y1, s) - Math.sin(s * Math.PI) * 26 });
+    q.save(); q.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < n * grow; i++) { const p = pt(i / n), pulse = 0.8 + 0.2 * Math.sin(i * 0.3 - t * 20); for (let w = -7; w <= 7; w++) { const f = Math.abs(w) / 7; q.globalAlpha = fade * pulse * (f < 0.2 ? 1 : f < 0.45 ? 0.6 : 0.22 * (1 - f) + 0.04); q.fillStyle = f < 0.2 ? '#ffffff' : f < 0.45 ? TH_G[3] : TH_G[2]; q.fillRect(Math.round(p.x), Math.round(p.y + w), 1, 1); } }
+    q.restore();
+    for (let i = 0; i < 7; i++) {
+      const s = (dt * 0.8 + i / 7) % 1; if (s > grow) continue;
+      const p = pt(s); q.globalAlpha = fade * Math.sin(s * Math.PI); q.fillStyle = i % 2 ? TH_G[3] : '#ffffff';
+      q.fillRect(Math.round(p.x), Math.round(p.y - 8), 1, 5); q.fillRect(Math.round(p.x) + 1, Math.round(p.y - 8), 2, 1); q.fillRect(Math.round(p.x) - 2, Math.round(p.y - 4), 2, 2);
+    }
+    // where it reaches her: gold spreading out along the crest
+    if (grow >= 1) for (let i = 0; i < 24; i++) { const ph = (t * 2 + hash2(i, 1, e.seed)) % 1, x = x1 + (hash2(i, 2, e.seed) - 0.5) * 120 * ph, y = y1 + 2 - ph * 6; q.globalAlpha = fade * (1 - ph); q.fillStyle = TH_G[3]; q.fillRect(Math.round(x), Math.round(y), 1, 1); }
+    q.globalAlpha = 1;
+  },
+  // THE BREAK: the wave's lip slams down on them: a sheet of water rolling out across the floor, a fan of water and
+  // big drops thrown up and forward, a tower of white spray that stands and falls apart, gold light from inside it
+  thBreak(q, e, u, dt, t) {
+    const C = e.C, k = clamp(dt / e.life, 0, 1), y = C.y + 10;
+    const X = C.x - 90 + 460 * easeOut(clamp(dt / 0.9, 0, 1)), H = 52 * (1 - easeIn(k));
+    for (let x = Math.round(C.x - 150); x < X; x += 2) {
+      const s = (X - x) / 520, hh = H * Math.max(0, 1 - s) * Math.min(1, (x - (C.x - 150)) / 110) * Math.sqrt(Math.min(1, (X - x) / 16)) * (0.85 + 0.15 * Math.sin(x * 0.2 + t * 10)); if (hh < 1) continue;
+      q.globalAlpha = 0.85 * (1 - k); q.fillStyle = TH_W[2]; q.fillRect(x, Math.round(y - hh), 2, Math.round(hh));
+      q.fillStyle = TH_W[3]; q.fillRect(x, Math.round(y - hh), 2, Math.round(hh * 0.4)); q.fillStyle = '#ffffff'; q.fillRect(x, Math.round(y - hh), 2, 1);
+    }
+    if (dt < 0.8) { const kk = dt / 0.8, Hs = 220 * easeOut(Math.min(1, dt / 0.22)); for (let j = 0; j < 90; j++) { const x = C.x + (hash2(j, 5, e.seed) - 0.5) * 160 * (0.6 + kk), yy = C.y - hash2(j, 6, e.seed) * Hs + kk * kk * 140; q.globalAlpha = 1 - kk; q.fillStyle = j % 3 ? '#ffffff' : j % 2 ? TH_W[4] : TH_G[3]; q.fillRect(Math.round(x), Math.round(yy), 2, 3); } }
+    for (let i = 0; i < 160; i++) {
+      const an = -Math.PI / 2 + (hash2(i, 1, e.seed) - 0.3) * 2.3, v = 140 + 280 * hash2(i, 2, e.seed), x = C.x + Math.cos(an) * v * dt, yy = C.y - 20 + Math.sin(an) * v * dt + 340 * dt * dt;
+      q.globalAlpha = 1 - easeIn(k); q.fillStyle = i % 5 === 0 ? TH_G[3] : i % 2 ? TH_W[4] : '#ffffff'; const sz = i % 7 === 0 ? 3 : i % 3 ? 1 : 2; q.fillRect(Math.round(x), Math.round(yy), sz, sz + 1);
+    }
+    if (dt < 0.45) { q.save(); q.globalCompositeOperation = 'lighter'; for (let s = 0; s < 3; s++) { q.globalAlpha = 0.08 * (1 - dt / 0.45); q.fillStyle = s === 2 ? '#ffffff' : TH_G[3]; q.beginPath(); q.ellipse(C.x, C.y - 40, 160 * (1 - s * 0.25) * (1 + dt), 90 * (1 - s * 0.25) * (1 + dt), 0, 0, TAU); q.fill(); } q.restore(); }
     q.globalAlpha = 1;
   },
   // the wash: a wave of water across the floor from them out to the party and past, turning to gold light as it goes

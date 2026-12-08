@@ -563,3 +563,11 @@ shallow water, an empty rose window in the back wall with the moon behind it.
   them as one dome of water lit gold. Black flash.
 - **The wash:** a wave runs out across the floor, gold where it reaches the party: it heals and takes one bad status
   off each (new engine rule, `cleanseOne`).
+
+### v0.77.2
+
+Tide Hymn: the user said it "still needs a cool moment" and picked two from a list: the maelstrom (the cathedral pours
+into a whirlpool with a turning wall round the enemies, then fires up as a geyser) and the tsunami (a wave rises
+behind the pair, the mage rides its crest, the healer sings it gold, and it breaks on the enemies). The fists and the
+dome crash are gone. New effects: thWhirl, thGeyser, thWave, thBeam, thBreak. js/pairscene.js: foeUp may return
+{ dx, up } to move enemies sideways too.

@@ -132,7 +132,8 @@ const PairScene = {
     const S = this.S;
     if (!S || !S.ported || !S.paths) return null;
     // (v0.71.1) m.pair.foeUp(q, i): the targets lifted off the floor (Rime Spiral's wind holds them up), i in S.foes
-    if (S.P.foeUp && u.side === 'enemy' && S.foes && S.foes.includes(u)) { const up = S.P.foeUp(t - S.t0, S.foes.indexOf(u)); return up ? { x: u.x, y: u.y, up: Math.round(up), flip: null } : null; }
+    // (v0.77.2) or { dx, up }: moved sideways too (Tide Hymn's whirlpool carries them round)
+    if (S.P.foeUp && u.side === 'enemy' && S.foes && S.foes.includes(u)) { const r = S.P.foeUp(t - S.t0, S.foes.indexOf(u)), up = typeof r === 'number' ? r : (r && r.up) || 0, dx = (r && r.dx) || 0; return up || dx ? { x: u.x + Math.round(dx), y: u.y, up: Math.round(up), flip: null } : null; }
     const K = u === S.a.actor ? S.paths.actor : u === S.a.partner ? S.paths.partner : null;
     if (!K || !K.length) return null;
     const q = t - S.t0;

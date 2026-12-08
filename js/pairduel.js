@@ -31,10 +31,16 @@ const CF = {
 };
 // the twelve cuts of the flurry: each gap shorter than the one before (0.24 s down to 0.12 s)
 CF.fl = (function () { const T = [CF.fl0]; for (let i = 1; i < 12; i++) T.push(+(T[i - 1] + 0.24 - 0.12 * (i - 1) / 10).toFixed(3)); return T; })();
-// (v0.70.6) camera tricks: the two split screens (zooms: the throw across, the throw up) and the two shots from under the ice
-const CF_SPZ = 3.0, CF_SPZB = 4.6, CF_SPZ2 = 2.4, CF_CRK = 0.21;
-const cfSplit = q => q >= CF.toss - 0.1 && q < CF.catch - 0.08 ? 1 : q >= CF.back - 0.08 && q < CF.grab + 0.06 ? 2 : 0;
-const cfUnder = q => (q >= CF.fl0 - 0.14 && q < CF.run - 0.05) || (q >= CF.slam - 0.1 && q < CF.slam + CF_CRK) ? 1 : 0;
+// (v0.70.6) camera trick: the two split screens (zooms: the throw across, the throw up). (v0.70.7: the shots from under the ice taken out)
+// (v0.70.7) smoother: one zoom on both sides (each fighter in the middle of his half, so neither shows twice), the
+// second camera still (set where its fighter stands, not following his sprite), and the line sliding in and out with
+// the second picture riding on it instead of popping
+const CF_SPZ = 3.4, CF_SPZ2 = 2.4;
+const CF_SPW = [null, { q0: CF.toss - 0.16, q1: CF.catch - 0.02, lock: CF.toss }, { q0: CF.back - 0.14, q1: CF.grab + 0.1, lock: CF.back }];
+const cfSplit = q => q >= CF_SPW[1].q0 && q < CF_SPW[1].q1 ? 1 : q >= CF_SPW[2].q0 && q < CF_SPW[2].q1 ? 2 : 0;
+// how far open (0 .. 1) and how far the line has still to slide (interface pixels along its normal)
+const cfOpen = (k, q) => { const W = CF_SPW[k]; return smooth((q - W.q0) / 0.14) * (1 - smooth((q - (W.q1 - 0.12)) / 0.12)); };
+const cfSlide = (k, q) => (1 - cfOpen(k, q)) * (k === 1 ? AW / 2 + 70 : AH / 2 + 40);
 // the dividing line, in the interface's pixels: a point on it and its normal (the second camera is on the normal's side)
 const cfLine = k => k === 1 ? { x0: AW / 2 + 40, y0: 0, x1: AW / 2 - 40, y1: AH, nx: AH, ny: 80 } : { x0: 0, y0: AH * 0.58, x1: AW, y1: AH * 0.42, nx: AH * 0.16, ny: AW };
 const CF_DUEL = ['#1c0a4c', '#44209c', '#7a48e4', '#b88eff', '#ffffff'];          // his violet, darkest to white
@@ -100,19 +106,18 @@ MOVES.crossfire = {
     title: [CF.pose + 0.05, [['CROSS', 'duelist'], ['FIRE', 'hero']], 1.0],
     // (v0.69.1) slow motion on the beats to be seen: the throw, the catch, the sword going back up, the strike
     slow: [[CF.toss - 0.05, 0.42, 0.35], [CF.catch - 0.02, 0.1, 0.12], [CF.back - 0.04, 0.42, 0.35], [CF.slam - 0.03, 0.45, 0.14]],
-    // (v0.70.6) camera tricks (js/lens.js): each sword throw on a slanted split screen (the hero throwing on one side, the
-    // duelist catching on the other; then the hero in the air above and the duelist throwing up from below); the flurry
-    // seen from under the ice, and the slam from under it again, the ice cracking along every cut and bursting at us
+    // (v0.70.6) a camera trick (js/lens.js): each sword throw on a slanted split screen (the hero throwing on one side,
+    // the duelist catching on the other; then the hero in the air above and the duelist throwing up from below)
     lens(q, S, V, c, t) {
       const L = {}, k = cfSplit(q);
       if (k) {
-        const D = cfLine(k), z = k === 1 ? CF_SPZB : CF_SPZ2;
-        const b = k === 1 ? PairScene.point(V, 'faceA', z, t) : PairScene.point(V, 'partner', z, t);
-        if (k === 1) b.x -= AW / 4 / z, b.y += 6; else b.y -= 14;
+        const D = cfLine(k), z = k === 1 ? CF_SPZ : CF_SPZ2, n = Math.hypot(D.nx, D.ny), sl = cfSlide(k, q), lockT = S.t0 + CF_SPW[k].lock;
+        const b = k === 1 ? PairScene.point(V, 'actorUp', z, lockT) : PairScene.point(V, 'partner', z, lockT);
+        if (k === 1) b.x -= 6 + AW / 4 / z; else b.y -= 14;
         b.x = clamp(b.x, AW / 2 / z - 8, AW + 8 - AW / 2 / z); b.y = Math.min(b.y, AH + 8 - AH / 2 / z);          // the second camera stays on the stage
-        L.split = { x: b.x, y: b.y, z, nx: D.nx, ny: D.ny, off: D.nx * (D.x0 + D.x1) / 2 + D.ny * (D.y0 + D.y1) / 2 };
+        b.x -= sl * D.nx / n / z; b.y -= sl * D.ny / n / z;          // its picture rides in on the line
+        L.split = { x: b.x, y: b.y, z, nx: D.nx, ny: D.ny, off: D.nx * (D.x0 + D.x1) / 2 + D.ny * (D.y0 + D.y1) / 2 + sl * n };
       }
-      if (cfUnder(q)) L.under = { k: 1, hy: 0.3 };
       return L;
     },
     overlay: (t, q, S) => CrossFx.overlay(t, q, S),
@@ -131,16 +136,16 @@ MOVES.crossfire = {
       [CF.torIn, 'foes', 1.4, 0.25, 0.02],                // the tornado
       [CF.tor[2] - 0.1, 'foes', 1.65, 0.1, 0.05],
       [CF.leap, 'pair', 1.7, 0.25, 0.02],                 // back beside him, the throw
-      [CF.toss - 0.1, 'partner', CF_SPZ, 0, 0.03, { dx: AW / 4 / CF_SPZ, dy: -4 }],          // (v0.70.6) the split screen: the duelist's side
-      [CF.catch - 0.08, 'faceP', 3.4, 0.08, 0.05],        // the catch, the wink
+      [CF.toss - 0.16, 'partner', CF_SPZ, 0.14, 0.015, { dx: AW / 4 / CF_SPZ - 10, dy: -4 }],          // (v0.70.6) the split screen: the duelist's side (v0.70.7: eased in)
+      [CF.catch - 0.06, 'faceP', 3.4, 0.14, 0.05],        // the catch, the wink
       [CF.str[0] - 0.15, 'partner', 2.2, 0.2, 0.04],
       [CF.fl0 - 0.1, 'foes', 1.8, 0.1, 0.12],             // the flurry: the camera keeps pushing in
       [CF.fl[6], 'foes', 2.3, 0.4, 0.14],
       [CF.coup - 0.2, 'foes', 1.4, 0.08],
       [CF.run, 'actor', 1.8, 0.1, 0.03],
       [CF.jump - 0.05, 'actorUp', 1.8, 0.2, 0.04],
-      [CF.back - 0.08, 'actorUp', CF_SPZ2, 0, 0.04, { dy: 16 }],          // (v0.70.6) the split screen: the hero above
-      [CF.grab + 0.06, 'actorUp', 2.5, 0, 0.08],           // the catch in the air
+      [CF.back - 0.14, 'actorUp', CF_SPZ2, 0.14, 0.03, { dy: 16 }],          // (v0.70.6) the split screen: the hero above (v0.70.7: eased)
+      [CF.grab + 0.04, 'actorUp', 2.5, 0.14, 0.08],           // the catch in the air
       [CF.slam - 0.1, 'foes', 1.25, 0, 0.02],
       [CF.slam + 0.8, 'wide', 1.15, 0.5],
     ],
@@ -218,78 +223,21 @@ PAIR_MOVES['hero+duelist'] = 'crossfire';
 
 // ---------------------------------------------------------------- what it looks like
 const CrossFx = {
-  // (v0.70.6) drawn over everything (m.pair.overlay): the split screen's dividing line, cold flashes going under the ice
-  // and coming back up, and the ice cracking along every cut of the flurry and bursting toward the camera
+  // (v0.70.6) drawn over everything (m.pair.overlay): the split screen's dividing line
   overlay(t, q, S) {
     const g = UI.g, k = cfSplit(q);
     if (k) {
-      const D = cfLine(k), q0 = k === 1 ? CF.toss - 0.1 : CF.back - 0.08, grow = clamp((q - q0) / 0.07, 0, 1);
-      const x1 = lerp(D.x0, D.x1, grow), y1 = lerp(D.y0, D.y1, grow), n = Math.hypot(D.nx, D.ny), ox = D.nx / n, oy = D.ny / n;
+      const D = cfLine(k), n = Math.hypot(D.nx, D.ny), ox = D.nx / n, oy = D.ny / n, sl = cfSlide(k, q);
+      // the line slides in from the edge and back out (cfSlide), extended past the screen at both ends
+      const ex = (D.x1 - D.x0) * 0.2, ey = (D.y1 - D.y0) * 0.2, X0 = D.x0 - ex + ox * sl, Y0 = D.y0 - ey + oy * sl, X1 = D.x1 + ex + ox * sl, Y1 = D.y1 + ey + oy * sl;
       g.save(); g.lineCap = 'butt';
-      const ln = (w, col, dx, dy, a = 1) => { g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(D.x0 + dx, D.y0 + dy); g.lineTo(x1 + dx, y1 + dy); g.stroke(); };
+      const ln = (w, col, dx, dy, a = 1) => { g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(X0 + dx, Y0 + dy); g.lineTo(X1 + dx, Y1 + dy); g.stroke(); };
       ln(7, '#05040a', 0, 0);
       ln(2, k === 1 ? CF_DUEL[3] : '#ffb060', -ox * 2.5, -oy * 2.5);          // the first camera's side: his violet, then the hero's fire
       ln(2, k === 1 ? '#ffb060' : CF_DUEL[3], ox * 2.5, oy * 2.5);
       ln(1, '#ffffff', 0, 0);
-      if (grow < 1) { g.globalAlpha = 1; g.fillStyle = '#ffffff'; g.fillRect(Math.round(x1) - 2, Math.round(y1) - 2, 5, 5); }
       g.restore();
     }
-    // cold flashes as the camera goes under the ice and comes back up
-    for (const e of [CF.fl0 - 0.14, CF.run - 0.05, CF.slam - 0.1]) {
-      const d = q - e;
-      if (d >= 0 && d < 0.16) { g.save(); g.globalAlpha = 0.5 * (1 - d / 0.16); uiBox(0, 0, AW, AH, '#d8f0ff'); g.restore(); }
-    }
-    const d = q - CF.slam;
-    if (d >= -0.02 && d < 0.46) this.shatter(g, d, S);
-  },
-  // the ice over the camera breaking: from where he lands, a crack along the line of every cut in the flurry, branching,
-  // spreading in 0.16 s; at 0.2 s it bursts, every piece flying out and growing as it comes at the camera; a white flash
-  shatter(g, d, S) {
-    const A = PairScene.api(S), mid = A.mid(), o = View.toUI(mid[0], FIGHT_Y), O = { x: o.x, y: AH * 0.3 };
-    const grow = clamp(d / 0.16, 0, 1), burst = clamp((d - 0.2) / 0.22, 0, 1);
-    const cr = CF_FLANG.map((a, i) => (a + (i % 2 ? 180 : 0) + 360) % 360).map((a, i) => ({ a: a * D2R, i })).sort((p, q) => p.a - q.a);
-    const pts = cr.map(c => {
-      const R = 260 + hash2(c.i, 3, 61) * 180, P = [O];
-      for (let s = 1; s <= 7; s++) { const r = R * s / 7, j = (hash2(c.i, s, 62) - 0.5) * 16 * (s < 7 ? 1 : 0); P.push({ x: O.x + Math.cos(c.a) * r - Math.sin(c.a) * j, y: O.y + Math.sin(c.a) * r + Math.cos(c.a) * j }); }
-      return P;
-    });
-    g.save();
-    if (burst <= 0) {
-      const line = (P, upto, w, col) => {
-        g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(P[0].x, P[0].y);
-        const n = (P.length - 1) * upto;
-        for (let s = 1; s < P.length && s - 1 < n; s++) { const f = Math.min(1, n - (s - 1)); g.lineTo(lerp(P[s - 1].x, P[s].x, f), lerp(P[s - 1].y, P[s].y, f)); }
-        g.stroke();
-      };
-      pts.forEach((P, n) => {
-        const up = clamp(grow * 1.15 - hash2(n, 9, 63) * 0.15, 0, 1);
-        line(P, up, 4, 'rgba(10,30,60,0.7)'); line(P, up, 2, '#8ad8ff'); line(P, up, 1, '#ffffff');
-        // a branch off the third and the fifth joint
-        for (const s of [3, 5]) if (up > s / 7) {
-          const b = P[s], a2 = Math.atan2(P[s].y - P[s - 1].y, P[s].x - P[s - 1].x) + (hash2(n, s, 64) < 0.5 ? 0.7 : -0.7), r = 40 + hash2(n, s, 65) * 50;
-          line([b, { x: b.x + Math.cos(a2) * r, y: b.y + Math.sin(a2) * r }], clamp((up - s / 7) * 4, 0, 1), 1, '#cdeeff');
-        }
-      });
-      if (d >= 0 && d < 0.1) { g.globalAlpha = 0.5 * (1 - d / 0.1); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(O.x, O.y, 30 + d * 300, 0, TAU); g.fill(); }
-    } else {
-      // the pieces: each wedge between two cracks, out along its middle, growing, turning, going clear
-      const e = easeOut(burst);
-      pts.forEach((P, n) => {
-        const Q = pts[(n + 1) % pts.length], am = Math.atan2((P[7].y + Q[7].y) / 2 - O.y, (P[7].x + Q[7].x) / 2 - O.x);
-        for (let ring = 0; ring < 3; ring++) {
-          const i0 = ring * 2 + (ring ? 1 : 0), i1 = Math.min(7, i0 + 3), poly = [P[i0], P[i1], Q[i1], Q[i0]];
-          const cx = poly.reduce((s, p) => s + p.x, 0) / 4, cy = poly.reduce((s, p) => s + p.y, 0) / 4;
-          const sp = (80 + ring * 120 + hash2(n, ring, 66) * 90) * e, sc = 1 + (1.2 + ring) * e, rt = (hash2(n, ring, 67) - 0.5) * 2.4 * e;
-          const tx = cx + Math.cos(am) * sp, ty = cy + Math.sin(am) * sp, cs = Math.cos(rt), sn = Math.sin(rt);
-          g.globalAlpha = (1 - burst) * 0.85;
-          g.beginPath();
-          poly.forEach((p, m) => { const dx = (p.x - cx) * sc, dy = (p.y - cy) * sc, x = tx + dx * cs - dy * sn, y = ty + dx * sn + dy * cs; if (m) g.lineTo(x, y); else g.moveTo(x, y); });
-          g.closePath(); g.fillStyle = ring ? 'rgba(170,220,255,0.42)' : 'rgba(210,240,255,0.55)'; g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 2.5; g.stroke(); g.strokeStyle = 'rgba(40,110,170,0.6)'; g.lineWidth = 1; g.stroke();
-        }
-      });
-      if (burst < 0.3) { g.globalAlpha = 0.6 * (1 - burst / 0.3); uiBox(0, 0, AW, AH, '#ffffff'); }
-    }
-    g.restore();
   },
   scene() { const S = typeof PairScene !== 'undefined' ? PairScene.S : null; return S && S.ported ? S : null; },
   at(u, T) { return (typeof PairScene !== 'undefined' && PairScene.posAt(u, T)) || { x: u.x, y: u.y, up: 0 }; },
@@ -412,11 +360,6 @@ const CrossFx = {
       Fx.kind('cfStreak', { x0: f.x, y0: f.y - 20, x1: to.x, y1: to.y - 20, t0: T, life: 0.6, fire: true, big: true, seed: 760 });
       for (const u of es) Fx.kind('cfSlash', { x: u.x, y: u.y - (V.artOf(u).hitY || 25), len: 64, ang: -3, t0: T + 0.12, life: CF.proc - CF.coup + 0.05, fire: true, seed: 770 + u.id });
     }
-    // (v0.70.6) under the ice and back: a splash going under, the crack along every cut, the ice bursting
-    if (S && due('cf-under', T0 + CF.fl0 - 0.14)) Sfx.play('splash', T0 + CF.fl0 - 0.14 - t);
-    if (S && due('cf-up', T0 + CF.run - 0.05)) Sfx.play('splash', T0 + CF.run - 0.05 - t);
-    if (S && due('cf-crk', T0 + CF.slam)) Sfx.play('crack', T0 + CF.slam - t);
-    if (S && due('cf-burst', T0 + CF.slam + 0.2)) Sfx.play('hbShatter', T0 + CF.slam + 0.2 - t);
     // ---- together: the hero runs and leaps; the duelist throws the sword up; the catch in the air
     if (due('cf-run', T0 + CF.run)) { const T = T0 + CF.run, f = this.at(a.actor, T); Sfx.play('windA', T - t); Fx.dust({ x: f.x, y: f.y, dir: -1, n: 5, t0: T }); }
     if (due('cf-jump', T0 + CF.jump)) {

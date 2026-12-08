@@ -101,9 +101,9 @@ MOVES.firestorm = {
       [FS.fling - 0.15, 'partnerWide', 1.4, 0.25],
       [FS.hits[0] - 0.08, 'e0', 2.0, 0.12], [FS.hits[1] - 0.07, 'e1', 2.0, 0.15], [FS.hits[2] - 0.07, 'e2', 2.0, 0.15],          // the camera after the bolt
       [FS.rise, 'sky', 1.15, 0.35, 0.03],                  // up into the storm
-      [FS.strike - 0.2, 'actorUp', 3.0, 0, 0.06, { dy: -14 }],          // cut to him looking up as it comes down; (v0.70.6) the camera turns round him
-      [FS.strike + 0.35, 'actorUp', 2.9, 0.4, 0.03, { dy: -14 }],
-      [FS.flash, 'actor', 2.6, 0, 0.05],                   // (v0.70.6) the flash snaps it level: a cut
+      [FS.strike - 0.2, 'actorUp', 2.5, 0, 0.06],          // cut to him looking up as it comes down
+      [FS.strike + 0.35, 'actor', 1.8, 0.4, 0.02],
+      [FS.flash - 0.1, 'actor', 2.6, 0.1, 0.05],
       [FS.passes[0] - 0.35, 'foes', 1.5, 0.2, 0.02],
       [FS.passes[3] - 0.15, 'wide', 1.3, 0.2],
       [FS.jump - 0.2, 'actorUp', 2.1, 0.3, 0.03, { dy: -12 }],          // (v0.70.6) up with him, through the clouds
@@ -122,13 +122,10 @@ MOVES.firestorm = {
     ],
     // (v0.69.1) slow motion on the beats to be seen: the bolt into his sword, the top of his jump, the strike
     slow: [[FS.strike - 0.02, 0.5, 0.18], [FS.hang - 0.15, 0.6, 0.45], [FS.slam - 0.03, 0.45, 0.14]],
-    // (v0.70.6) camera tricks (js/lens.js): the picture turns round him, faster and faster, as the storm pours into his
-    // sword, and his flash snaps it level; the dashes happen in the dark, and only lightning shows where he is now, until
-    // one long flash after the last shows every cut at once
+    // (v0.70.6) a camera trick (js/lens.js): the dashes happen in the dark, and only lightning shows where he is now,
+    // until one long flash after the last shows every cut at once. (v0.70.7: the turning camera taken out)
     lens(q) {
-      const L = {}, r0 = FS.strike - 0.2;
-      if (q >= r0 && q < FS.flash) { const k = (q - r0) / (FS.flash - r0); L.rot = 0.75 * Math.pow(k, 2.4) + 0.02 * Math.sin(q * 38) * k; }
-      else if (q >= FS.flash && q < FS.flash + 0.3) { const d = q - FS.flash; L.rot = -0.07 * Math.exp(-d * 16) * Math.cos(d * 48); }
+      const L = {};
       const P = FS.passes, s0 = P[0] - 0.3, LF = P[3] + 0.32, s1 = LF + 0.6;
       if (q >= s0 && q < s1) {
         const env = Math.min(1, (q - s0) / 0.12);
@@ -396,8 +393,6 @@ const PairFx = {
       Fx.kind('fsCrawl', { v: hv, t0: T + 0.05, life: END - T - 0.05, seed: 23 });
       V.lights.push({ follow: hv, r: 70, col: [210, 170, 255], a: 0.3, t0: T + 0.3, life: END - T - 0.3 });
     }
-    // (v0.70.6) the storm pouring down into his sword in a turning funnel while the camera turns
-    if (due('pf-funnel', T0 + FS.strike - 0.22)) Fx.kind('fsFunnel', { v: hv, t0: T0 + FS.strike - 0.22, life: FS.flash - FS.strike + 0.26, seed: 31 });
     // (v0.70.6) the long flash after the last dash: thunder, and everything lit at once
     if (S && S.ported && due('pf-lflash', T0 + FS.passes[3] + 0.32)) {
       const T = T0 + FS.passes[3] + 0.32;
@@ -640,22 +635,6 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
       mfxRow(q, x - w, x + w, y, '#c4a0cc'); mfxRow(q, x - w * 0.6, x + w * 0.5, y - 1, '#f2d4dc');
     }
     q.globalAlpha = 1;
-  },
-  // (v0.70.6) the storm pouring into his raised sword: strands of cloud and lightning spiralling down a funnel onto the
-  // tip, turning faster and faster; the back of the funnel dim, the front bright
-  fsFunnel(q, e, u, dt) {
-    const v = e.v; if (!v || !v.p) return;
-    const b = View.bladeAt(v), tx = b.x, ty = b.y - 16, top = ty - 120, S = FS_STORM, k = Math.min(1, dt / 0.25) * (u > 0.92 ? (1 - u) / 0.08 : 1);
-    const spin = dt * (3 + 9 * u * u);
-    for (let st = 0; st < 6; st++) for (let i = 0; i < 46; i++) {
-      const s = i / 46, an = st * TAU / 6 + s * 5.2 - spin, r = (1 - s) * (1 - s) * 78 * k + 1.5;
-      const x = tx + Math.cos(an) * r, y = lerp(top, ty, s) + Math.sin(an) * r * 0.3, front = Math.sin(an) > 0;
-      if (!front && (i + st) % 2) continue;
-      q.fillStyle = front ? (s > 0.75 ? S[4] : S[3]) : S[1];
-      const w = s < 0.5 && front ? 2 : 1;
-      q.fillRect(Math.round(x), Math.round(y), w, 1);
-    }
-    if (Math.floor(dt * 20) % 3 === 0) mfxBolt(q, tx + (hash2(Math.floor(dt * 20), 1, e.seed) - 0.5) * 70, top + 10, tx, ty, S, e.seed + Math.floor(dt * 20), 1);
   },
   // (v0.69.1) his slash, the shape his blade really swept (pfSwingPath): a crescent of fire drawn along the way in the
   // swing's own time (sw), white-hot at the cutting edge and the leading end, ember to crimson toward the inside, the

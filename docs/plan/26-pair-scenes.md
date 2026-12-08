@@ -256,3 +256,12 @@ Built in v0.68.0. Every later pair gets its own area, lines, pose, moments and f
   slam (`slam - 0.1` to `slam + 0.21`): `CrossFx.shatter` cracks along the 12 flurry angles, then the pieces burst
   at the camera over the explosion above. The duelist's last pass ends on the stage (`AW - 44`) for the split.
   The hero's cut-in moved to the run so it doesn't cover the split.
+
+### v0.70.7
+
+- Taken out (the user's call): Firestorm's turning camera and its storm funnel; Crossfire's shots from under the ice
+  and the shatter. The lens can still do `rot` and `under` for later moves.
+- Crossfire's split screens made smoother: one zoom (3.4) on both sides with each fighter in the middle of his half,
+  so neither shows twice; the second camera set where its fighter stands at the window's start (`CF_SPW[k].lock`)
+  instead of following his sprite; the line slides in from the edge and back out (`cfOpen`, `cfSlide`) with the
+  second picture riding on it; the main camera eases in and out instead of cutting.

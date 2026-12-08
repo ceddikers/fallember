@@ -20,7 +20,7 @@
 const SU = {
   pose: 4.1, shot: [5.6, 6.7], pin: 0.16, cut: [7.75, 8.35, 8.95], launch: 9.95, up: 10.35, leap: 10.55, top: 11.35,
   split: 11.45, turn: 12.1, td0: 12.3, td1: 13.8, rain: [13.95, 14.15, 14.35, 14.55, 14.75, 14.95, 15.15, 15.35], fall: [13.95, 14.1, 14.25, 14.4, 14.55, 14.7, 14.85, 15.0, 15.15, 15.3, 15.45],
-  land: 15.8, hop: 16.2, beside: 16.6, light: 17.1, last: 18.05, off: 19.35, bird: 19.55, boom: 19.9, finish: 22.0,
+  land: 15.8, far: 16.05, dash: 16.18, ret: 16.42, beside: 16.75, light: 17.1, last: 18.05, go: 18.4, off: 18.64, bird: 18.76, boom: 19.08, finish: 21.2,
 };
 const SU_GOLD = ['#5a2a10', '#c8601a', '#ffb040', '#ffe090', '#fffbe8'];
 const SU_GREEN = ['#122010', '#25421a', '#46a42c', '#a8e070', '#f4ffd8'];
@@ -59,11 +59,16 @@ MOVES.sunfall = (function () {
     if (e.r != null) B.push({ at: e.at, input: 'auto', partner: true, from: up, hop: e.r, wt: 1.5, str: 0.3, el: 'fire', sfRain: e.r, keys: [] });
     else B.push({ at: e.at, input: 'auto', from: split, hop: e.f, wt: 1.5, str: 0.35, el: 'fire', sfBat: e.f, keys: SU_HOP[e.f % SU_HOP.length].concat(e.f === SU.fall.length - 1 ? [[SU.land - e.at, 'settle', 0.1, 'out']] : []) });
   }
+  // (v0.70.3, the user: "a slash from the furthest right enemy that brings him back to the archer") from the last arrow
+  // he jumps past the far one, turns, and cuts back through all of them in one dash, right to her side; they burn a
+  // beat after he stops
+  B.push({ at: SU.ret, input: 'auto', from: split, hop: 0, all: true, wt: 4, str: 0.9, el: 'fire', sfRet: true,
+    keys: [[SU.far - 0.18 - SU.ret, 'hop', 0.06], [SU.far - SU.ret, 'gatherB', 0.08, 'out'], [SU.dash - SU.ret, 'cutB', 0.03, 'in'], [SU.dash + 0.12 - SU.ret, 'followB', 0.08, 'out'], [SU.beside - SU.ret, 'settle', 0.12, 'in']] });
   // the firebird: his blade laid along her arrow (his press), her last release; it goes through all of them, and his
   // fire goes off on each as it passes
   const light = B.length;
   B.push({ at: SU.light, input: 'press', beat: true, wt: 0, wind: -0.1, sfx: 'ignite', sfLight: true,
-    keys: [[SU.hop - SU.light, 'hop', 0.08], [SU.beside - SU.light, 'settle', 0.08, 'in'], [-0.3, 'ready', 0.15], [-0.1, 'gatherC', 0.06], [0, 'ready', 0.05, 'in']] });
+    keys: [[-0.3, 'ready', 0.15], [-0.1, 'gatherC', 0.06], [0, 'ready', 0.05, 'in']] });
   const last = B.length;
   // (v0.70.1, the user: "i want him to fly with the phoenix") as she lets go he jumps on its back and rides it up over
   // the field and down into them, leaps off just before it hits, and comes down through its fire with one cut
@@ -105,11 +110,13 @@ MOVES.sunfall = (function () {
         [SU.td1, 'foes', 1.3, 0, 0.04],                     // back at the side for the rain
         [SU.fall[2], 'foes', 1.45, 0.45, 0.03, { dy: -40 }],     // him hopping down the arrows
         [SU.land - 0.1, 'foes', 1.4, 0.2],
-        [SU.beside - 0.1, 'pair', 2.3, 0.3, 0.03],
+        [SU.far - 0.05, 'wide', 1.2, 0.15, 0.02],            // the cut back through all of them to her
+        [SU.beside - 0.05, 'pair', 2.3, 0.3, 0.03],
         [SU.last - 0.5, 'partner', 2.8, 0.2, 0.06],          // the blade along her arrow
         [SU.last + 0.04, 'wide', 1.15, 0.1, 0.02],          // the firebird leaving her bow
-        [SU.last + 0.2, 'actorUp', 1.75, 0.3, 0.02],        // him on its back, the camera riding with them
-        [SU.off - 0.15, 'foes', 1.3, 0.3, 0.04],             // the dive into them
+        [SU.last + 0.16, 'actorUp', 2.1, 0.15, 0.03],       // him on its back as it spreads its wings
+        [SU.go - 0.02, 'wide', 1.15, 0.05, 0.05],           // (v0.70.3, the user: "a straight ... super fast shot forward")
+        [SU.off - 0.04, 'foes', 1.45, 0.1, 0.05],            // into them
         [SU.boom + 0.9, 'wide', 1.12, 0.5],
       ],
       frames: [
@@ -119,8 +126,9 @@ MOVES.sunfall = (function () {
         [SU.leap, 'speed', 0.4, { at: 'actor', col: '#fff0d0', a: 0.4 }],
         [SU.split, 'impact', 0.03, { at: 'actor' }], [SU.split + 0.03, 'speed', 0.5, { at: 'actor', col: '#ffe090' }],
         [SU.land, 'speed', 0.3, { at: 'foes', col: '#ffd890', a: 0.4 }],
+        [SU.dash, 'speed', 0.35, { at: 'foes', col: '#ffd890', a: 0.45 }],
         [SU.last, 'speed', 0.5, { at: 'partner', col: '#ffe090', a: 0.5 }],
-        [SU.last + 0.25, 'speed', 0.8, { at: 'actor', col: '#ffd890', a: 0.3 }],
+        [SU.go, 'speed', 0.45, { at: 'actor', col: '#fff0d0', a: 0.55 }],
         [SU.bird, 'impact', 0.035, { at: 'foes' }], [SU.bird + 0.035, 'speed', 0.5, { at: 'foes', col: '#fff0d0' }],
         [SU.boom, 'impact', 0.04, { at: 'foes' }], [SU.boom + 0.04, 'speed', 0.5, { at: 'foes', col: '#ffd890' }],
       ],
@@ -148,9 +156,10 @@ MOVES.sunfall = (function () {
         hv.push([SU.td1 + 0.04, f[0][0] - 46, my + 20, 'cut', 180, false]);
         SU.fall.forEach((T, k) => { const p = this.hopAt(A, k); hv.push([T - 0.08, p.x, my + 20, 'out', p.up, p.flip], [T + 0.05, p.x + (p.flip ? -4 : 4), my + 20, 'lin', p.up - 2, p.flip]); });
         hv.push([SU.land, mx + 4, my + 2, 'in', 0, false]);
-        // the hop back to her side, turned to face them
-        const BX = M[0] + 26, BY = M[1] + 7;
-        hv.push([SU.hop, mx + 4, my + 2, 'cut', 0, true], [SU.hop + 0.2, (mx + BX) / 2, (my + BY) / 2, 'out', 46, true], [SU.beside, BX, BY, 'in', 0, false]);
+        // (v0.70.3) over the far one, then the cut back through all of them to her side; he turns to face them there
+        const BX = M[0] + 26, BY = M[1] + 7, FR = Math.max(...[0, 1, 2].map(k => A.foe(k)[0])) + 38;
+        hv.push([SU.far - 0.2, mx + 4, my + 2, 'cut', 0, false], [SU.far - 0.08, (mx + FR) / 2 + 10, my + 2, 'out', 52, false], [SU.far, FR, my + 2, 'in', 0, true]);
+        hv.push([SU.dash, FR, my + 2, 'cut', 0, true], [SU.dash + 0.14, BX, BY, 'out', 0, true], [SU.beside, BX, BY, 'cut', 0, false]);
         // on the firebird's back from just after it leaves her bow, riding it up and down into them (SunFx.birdAt); off
         // its back just before it hits, up over the blast, and down through it with the cut
         const ride = SunFx.ride(A), GY = my + 2;
@@ -187,13 +196,12 @@ const SunFx = {
   // (v0.70.1) the firebird's flight, k 0..1 from her bow to them: up over the field in a long climb, then a dive,
   // quicker as it goes. Its centre, the way it is heading, and its size. One path for the bird and for him on it.
   birdAt(A, k) {
-    const M = A.home.partner, [mx, my] = A.mid(), e = 0.55 * k + 0.45 * k * k, f = 1 - e;
-    const P = [[M[0] + 16, M[1] - 30], [M[0] + 90, M[1] - 175], [mx - 110, my - 200], [mx + 10, my - 34]];
-    const x = f * f * f * P[0][0] + 3 * f * f * e * P[1][0] + 3 * f * e * e * P[2][0] + e * e * e * P[3][0];
-    const y = f * f * f * P[0][1] + 3 * f * f * e * P[1][1] + 3 * f * e * e * P[2][1] + e * e * e * P[3][1];
-    const dx = 3 * f * f * (P[1][0] - P[0][0]) + 6 * f * e * (P[2][0] - P[1][0]) + 3 * e * e * (P[3][0] - P[2][0]);
-    const dy = 3 * f * f * (P[1][1] - P[0][1]) + 6 * f * e * (P[2][1] - P[1][1]) + 3 * e * e * (P[3][1] - P[2][1]);
-    return { x, y, ang: clamp(Math.atan2(dy, dx), -0.75, 0.95), S: 1.2 * (0.6 + 0.4 * Math.min(1, k / 0.12)) };
+    // (v0.70.3, the user: "instead of an arc ... a straight up super fast shot forward") it hangs off her bow a moment,
+    // wings beating, while he gets on; then it goes straight at them, flat and fast
+    const M = A.home.partner, [mx, my] = A.mid(), kg = (SU.go - SU.last) / (SU.bird - SU.last), gx = M[0] + 44, gy = M[1] - 40;
+    if (k < kg) { const s = k / kg; return { x: M[0] + 16 + (gx - M[0] - 16) * easeOut(s), y: M[1] - 30 + (gy - M[1] + 30) * easeOut(s), ang: -0.12 * (1 - s), S: 1.2 * (0.6 + 0.4 * Math.min(1, k / 0.12)) }; }
+    const s = (k - kg) / (1 - kg), e = 0.75 * s + 0.25 * s * s;
+    return { x: lerp(gx, mx + 10, e), y: lerp(gy, my - 34, e), ang: 0.06, S: 1.2 };
   },
   // where his feet go on its back at scene time T: on its shoulders, between the wings
   ride(A) {
@@ -303,6 +311,35 @@ const SunFx = {
       Fx.ring({ x: f.x, y: f.y, t0: T, r0: 6, r1: 70, ry: 0.3, life: 0.45, tones: SU_FIRE });
       V.shake = { t0: T, amp: 3 };
     }
+    // ---- (v0.70.3) the cut back to her: over the far one, then one dash through all of them to her side, a burning line
+    // left along it; a beat after he stops they go up in fire one after another, the far one last
+    const ret = blow('sfRet');
+    if (live(ret) && due('su-far', T0 + SU.far)) { const T = T0 + SU.far, f = this.at(a.actor, T); Sfx.play('thud', T - t); Fx.dust({ x: f.x, y: f.y, dir: -1, n: 6, t0: T }); }
+    if (live(ret) && due('su-dash', T0 + SU.dash)) {
+      const T = T0 + SU.dash, f0 = this.at(a.actor, T), f1 = this.at(a.actor, T + 0.14), y = f0.y - 32;
+      Sfx.play('windC', T - t); Sfx.play('rvGlint', T - t + 0.1);
+      Fx.kind('suLine', { x0: f0.x, y0: y, x1: f1.x + 10, y1: f1.y - 32, grow: 0.14, w: 2, t0: T, life: 0.9, seed: 61 });
+      Fx.kind('fsTrail', { v: hv, t0: T, life: 0.3, seed: 63 });
+      Fx.dust({ x: f0.x, y: f0.y, dir: 1, n: 8, t0: T }); Fx.dust({ x: f1.x, y: f1.y, dir: -1, n: 8, t0: T + 0.14 });
+      Fx.ring({ x: f1.x, y: f1.y, t0: T + 0.14, r0: 4, r1: 40, ry: 0.3, life: 0.3, tones: SU_FIRE });
+      HeroFx.flashes.push({ t0: T + 0.02, life: 0.03, col: '#fff4d0', a: 0.12 });
+      V.lights.push({ x: (f0.x + f1.x) / 2, y, r: 140, col: [255, 190, 110], a: 0.3, t0: T, life: 0.35 });
+    }
+    if (live(ret) && due('su-ret', ret.L - 0.02)) {
+      const T = ret.L - 0.02, order = es.slice().sort((p1, p2) => p1.x - p2.x);
+      Sfx.play('ultBoom', T - t + 0.02);
+      order.forEach((u, i) => {
+        const c = this.hitOf(V, u), Ti = T + i * 0.06;
+        Sfx.play('ignite', Ti - t);
+        Fx.kind('flare', { x: c.x, y: c.y, r: 30, ang: -10, life: 0.24, t0: Ti });
+        Fx.ring({ x: c.x, y: c.y, t0: Ti, r0: 4, r1: 44, ry: 1, life: 0.35, tones: SU_SPARK });
+        Fx.sparks({ x: c.x, y: c.y, dx: -1, dy: -0.3, n: 18, speed: 220, t0: Ti, tones: SU_FIRE });
+        if (FX_KINDS.cbPyre) Fx.kind('cbPyre', { x: u.x, y: u.y, t0: Ti + 0.02, life: 0.7, dir: -1, seed: 70 + i * 3 });
+      });
+      V.shake = { t0: T, amp: 4 };
+      HeroFx.flashes.push({ t0: T, life: 0.04, col: '#fff0d0', a: 0.14 });
+      V.lights.push({ x: mid[0], y: mid[1] - 30, r: 170, col: [255, 160, 80], a: 0.35, t0: T, life: 0.5 });
+    }
     // ---- his blade along her arrow: fire on it from the hop, flowing onto the arrowhead with his press; it burns there
     if (due('su-heat', T0 + SU.beside)) {
       const T = T0 + SU.beside;
@@ -323,7 +360,7 @@ const SunFx = {
       const T = last.L, h = V.bladeAt(av), g = last.grade, k = g === 'clean' ? 1 : g === 'good' ? 0.85 : 0.6, bird = a.blows.find(q => q.def.sfBird);
       const hitT = (bird ? bird.L : T0 + SU.bird) - T, path = A ? (q => this.birdAt(A, q)) : null, share = {};
       Sfx.play('ultBoom', T - t); Sfx.play('ignite', T - t); Sfx.play('windC', T - t + 0.05);
-      for (let i = 0; i < 4; i++) Sfx.play('whoosh', T - t + 0.3 + i * 0.28);
+      Sfx.play('windC', T0 + SU.go - t); Sfx.play('ultBoom', T0 + SU.go - t + 0.02);
       const o = { x0: h.x + 10, y0: h.y, x1: mid[0], y1: mid[1] - 36, path, share, hitT, t0: T, life: hitT + 0.12, k, seed: 3 };
       // (once he is off its back, the last of the dive is drawn over everything, so it hits them in front of them)
       const cut = (SU.off - SU.last) / (SU.bird - SU.last);
@@ -335,6 +372,14 @@ const SunFx = {
       Fx.kind('fsBladeFire', { v: hv, t0: T, life: T0 + SU.boom + 0.5 - T, k0: 0.7, k1: 1, ramp: 0.6, seed: 29 });
       Fx.kind('fsTrail', { v: hv, t0: T + 0.12, life: T0 + SU.boom - T - 0.1, seed: 31 });
       V.lights.push({ follow: hv, r: 70, col: [255, 160, 80], a: 0.15, t0: T + 0.1, life: hitT });
+    }
+    // (v0.70.3) the straight shot: a line of fire left behind it, burning out
+    if (live(last) && A && due('su-go', T0 + SU.go)) {
+      const T = T0 + SU.go, p0 = this.birdAt(A, (SU.go - SU.last) / (SU.bird - SU.last)), p1 = this.birdAt(A, 1);
+      Fx.kind('suLine', { x0: p0.x - 30, y0: p0.y + 4, x1: p1.x, y1: p1.y + 4, grow: SU.bird - SU.go, w: 5, t0: T, life: 1.0, seed: 65, floor: true });
+      Fx.ring({ x: p0.x, y: p0.y, t0: T, r0: 10, r1: 90, ry: 1, life: 0.35, tones: SU_FIRE });
+      HeroFx.flashes.push({ t0: T, life: 0.03, col: '#fff4d0', a: 0.12 });
+      V.shake = { t0: T, amp: 3 };
     }
     if (live(last) && due('su-jump', last.L + 0.06)) { const T = last.L + 0.06, f = this.at(a.actor, T); Sfx.play('windB', T - t); Fx.dust({ x: f.x, y: f.y, dir: 1, n: 6, t0: T }); }
     // off its back just before it hits
@@ -707,6 +752,23 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
   },
   // the firebird: one body of fire, a bird as wide as the screen, its wings beating as it flies from her bow through
   // all of them; its tail streaming behind; it bursts on them at hitT
+  // (v0.70.3) a straight cut of fire: white at the head as it runs from x0 to x1 in grow seconds, gold behind it, then
+  // catching along its length and burning out (one body of fire, skBlaze)
+  suLine(q, e, u, dt, t) {
+    const g = clamp(dt / e.grow, 0, 1), dx = e.x1 - e.x0, dy = e.y1 - e.y0, L = Math.hypot(dx, dy) || 1, k = 1 - u, w = e.w || 2;
+    const lx = Math.min(e.x0, e.x1), hx = Math.max(e.x0, e.x1), ly = Math.min(e.y0, e.y1), hy = Math.max(e.y0, e.y1);
+    skBlaze(q, Math.round(lx - 8), Math.round(ly - 30 - w * 3), Math.round(hx - lx + 16), Math.round(hy - ly + 36 + w * 4), (x, y) => {
+      const s = clamp(((x - e.x0) * dx + (y - e.y0) * dy) / (L * L), 0, 1); if (s > g) return 0;
+      const d = Math.hypot(x - (e.x0 + dx * s), y - (e.y0 + dy * s)), R = w + 1.5;
+      return d < R ? k * 1.15 * (1 - d / R) * clamp((dt - s * e.grow) / 0.08, 0, 1) : 0;
+    }, { len: 8 + (10 + w * 3) * k, seed: e.seed, t, wisp: 0.9 });
+    const n = Math.round(L);
+    for (let i = 0; i <= n; i++) {
+      const s = i / n, age = dt - s * e.grow; if (s > g || age > 0.22) continue;
+      const x = Math.round(e.x0 + dx * s), y = Math.round(e.y0 + dy * s), h = Math.max(1, Math.round(w * (1 - age / 0.22)));
+      q.fillStyle = age < 0.05 ? '#ffffff' : age < 0.12 ? SU_GOLD[4] : SU_GOLD[3]; q.fillRect(x, y - (h >> 1), 1, h);
+    }
+  },
   suBird(q, e, u, dt, t) {
     const hk = clamp(dt / e.hitT, 0, 1);
     if (dt > e.hitT + 0.1 || (e.until != null && hk >= e.until) || (e.from != null && hk < e.from)) return;

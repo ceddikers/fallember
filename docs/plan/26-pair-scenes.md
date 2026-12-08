@@ -232,3 +232,9 @@ Built in v0.68.0. Every later pair gets its own area, lines, pose, moments and f
 - Dawnbreak: the wave is a tall wall (up to 300 px); he dashes into it (`dbInside`, DB_SKY.inside silhouettes with
   full rims) and blinks round them with auto cuts between his four keys (DB_INSIDE), out with a burst.
 - One enemy: all four checked on `fight=golem`.
+
+### v0.70.3
+
+- Sunfall: `sfRet` auto (all, from the split) after the fall: over the far-right foe (`SU.far`), dash back to her
+  (`SU.dash`, suLine fire cut), foes burn left to right at `SU.ret`. Firebird `birdAt` is a hover off the bow until
+  `SU.go`, then a straight line into them; suLine trail. Finish 21.2.

@@ -191,6 +191,8 @@ const GLOSSARY = [
   { id: 'kindle', name: 'Kindle', when: () => typeof Bank !== 'undefined' && Bank.story && Bank.story.kindle, short: 'A full gauge powers a fighter up.',
     full: 'Each fighter\'s Kindle gauge fills when they take damage, make clean blocks, or see a friend fall. When it is full, they kindle as their next turn starts. For 3 of their turns, each gets a power-up of their own.' },
   { tab: 'How to play', cat: 'The run' },
+  { id: 'bonds', name: 'Bonds', when: () => typeof Bank !== 'undefined' && Bank.story && Bank.story.bonds, short: 'Fight together, grow closer, unlock pair moves.',
+    full: 'Every pair in the party has a bond. A won fight with both on the field gives 1 point (an elite 2, a boss 3), and every event gives 1 to each pair in the party. Points raise the rank from 1 to 5. While both are on the field: rank 1, both start fights with 1 more Focus; rank 2, their ultimate rings fill 10% faster; rank 3, 2 more Focus; rank 4, 20% faster. A fighter uses their best bond on the field. Ranks 1, 3 and 5 open a bond talk at a rest, and the rank 5 talk teaches a pair move. The pips by each name on the map show their bond with the hero.' },
   { id: 'levels', name: 'Levels and XP', short: 'Win fights to level up.',
     full: 'Winning a fight gives experience (XP). Fighters on the field get all of it, the bench gets half, and you keep it even if the run ends. Each act has a usual level: fighters below it earn extra XP to catch up, and fighters well above it earn less. The Gate in town shows the level and XP of each fighter.' },
   { id: 'lvRolls', name: 'Level-up rolls', short: 'Each stat has its own chance to rise.',

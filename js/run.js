@@ -629,6 +629,11 @@ const RunUI = {
       uiText(KITS[p.kind].name.toUpperCase(), 16, y, { color: HY.dim });
       uiText(`${Math.round(ph)} / ${p.hpMax}`, 140, y, { color: p.hp / p.hpMax < 0.3 ? '#ff8a6e' : HY.cream, edge: 'line', align: 'right' });
       uiBar(16, y + 4, 128, 2, Math.min(ph, p.hp) / p.hpMax, HY.hp, Math.max(ph, p.hp) / p.hpMax);
+      // (v0.70.4) their bond with the hero: five pips after the name, lit to the rank (js/bonds.js)
+      if (typeof bondRank === 'function' && Bank.story.bonds) {
+        const r = bondRank(bondKey('hero', p.kind)), bx = 16 + uiTextW(KITS[p.kind].name.toUpperCase()) + 6;
+        for (let j = 0; j < 5; j++) { uiBox(bx + j * 5, y - 5, 3, 3, j < r ? HY.gold : '#3a2a26'); if (j < r) uiBox(bx + j * 5 + 1, y - 5, 1, 1, '#fff4c8'); }
+      }
     });
     g.translate(0, (s.party || []).length * 16);
     uiText('GOLD', 16, 80, { color: HY.dim });

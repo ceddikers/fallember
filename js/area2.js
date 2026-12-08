@@ -92,16 +92,4 @@ function bondsBegin() {
   if (!Bank.story.bonds) Bank.story.bonds = { begun: 1 };
   Bank.save();
 }
-// a fight won together: every pair who were on the field at the end counts it
-function bondFight(F) {
-  const B = Bank.story.bonds; if (!B) return;
-  const on = F.units.filter(u => u.side === 'hero').map(u => u.kind);
-  for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) { const k = bondKey(on[i], on[j]); if (BOND_PAIRS.includes(k)) B[k] = (B[k] || 0) + 1; }
-}
-if (typeof Run !== 'undefined') {
-  const a2After = Run.afterFight;
-  Run.afterFight = function (F, kind) {
-    if (F.over === 'won' && this.s && (this.s.act || 1) > 3 && !this.s.duel) bondFight(F);
-    return a2After.call(this, F, kind);
-  };
-}
+// (v0.70.4) bond points from fights and events, and the ranks: js/bonds.js (bondGain)

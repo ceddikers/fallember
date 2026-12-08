@@ -77,6 +77,16 @@ const COACH = {
     { say: 'CLEAN answers build Resonance: the diamonds under her health. More Resonance means bigger heals.', at: 'gauge:healer' },
     { say: 'Keep her on the field when the party is hurt. You can bring her in from the bench with Swap, under More.', at: 'menu:more' },
   ] },
+  // (v0.70.4) bonds, at the first fight after they begin (area 2's first campfire)
+  bonds: { who: 'mage', face: 'happy', title: 'BONDS', pages: [
+    'Every pair in the party has a bond. It grows when those two fight together and go through events together.',
+    'A won fight with both of them on the field gives 1 bond point. An elite gives 2. A boss gives 3. Every event gives 1 to each pair in the party.',
+    'Points raise the rank of a bond, from 1 to 5. Each rank gives both of them a boost while they are on the field together.',
+    'Rank 1: both start fights with 1 more Focus. Rank 2: their ultimate rings fill 10% faster. Rank 3: 2 more Focus. Rank 4: 20% faster.',
+    'A fighter with more than one bond on the field uses their best one. The boosts do not add up.',
+    'Ranks 1, 3 and 5 each open a bond talk at a rest. The talk at rank 5 teaches the two of them a PAIR MOVE: one big attack done together.',
+    'On the map, the pips next to each name show their bond rank with the hero.',
+  ] },
   // the first level-up, in three parts, each pointing at its piece of the slab
   lvRoll: { who: 'master', face: 'lesson', title: 'LEVELS', pages: [
     { say: 'Winning a fight gives experience (XP). Fighters on the field get all of it. The bench gets half. You keep it even if the run ends.', at: 'lv:xp' },
@@ -140,6 +150,7 @@ const Coach = {
     if (!App.auto && F.phase === 'menu' && Menu.mode === 'main' && T && T.side === 'hero') {
       if (this.start('menu') || this.start('grades')) return;
       if (F.odOn && KITS[T.kind].ult && T.od >= OD_MAX && this.start('ultReady')) return;          // (v0.62.0)
+      if (Bank.story.bonds && typeof Run !== 'undefined' && Run.s && (Run.s.act || 1) > 3 && App.runKind !== 'lesson' && this.start('bonds')) return;          // (v0.70.4)
       if (App.runKind !== 'lesson' && T.kind !== 'hero') this.start(T.kind);
       return;
     }

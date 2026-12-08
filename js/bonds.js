@@ -11,7 +11,43 @@
 //
 // Written first: the hero and the mage. "She asks. He dodges. She keeps a page on him and reads from it."
 
-const BOND_NEED = [2, 6, 12];          // fights won together before each talk
+// (v0.70.4) Bond ranks. The user: "they'll need bond rank 5 (going through events and fighting with them in your party
+// gives bond exp) and add a tutorial explaining bonds and what reward you get for getting them to 5. maybe some sort of
+// small reward from 1-4 too?" A pair's bond points (Bank.story.bonds[pair]) come from fights won with both on the field
+// (1, an elite 2, a boss 3) and from every event both are in the party for (1). Points make the rank, 0 to 5. Each
+// rank from 1 to 4 gives both a small boost in fights they are both on the field for; rank 5 opens the last talk, and
+// with it their pair move. A fighter with several bonds on the field uses the best one (the boosts don't stack).
+const BOND_XP = [3, 7, 12, 18, 25];          // points for ranks 1 to 5
+const BOND_TALK_AT = [1, 3, 5];          // the rank each talk needs
+const BOND_PERKS = [
+  null,
+  { text: 'Both start fights with 1 more Focus.', mod: { startFocus: 1 } },
+  { text: 'Both fill their ultimate ring 10% faster.', mod: { odRate: 0.1 } },
+  { text: 'Both start fights with 2 more Focus.', mod: { startFocus: 1 } },          // (each rank adds to the one before)
+  { text: 'Both fill their ultimate ring 20% faster.', mod: { odRate: 0.1 } },
+  { text: 'Their last bond talk, and their pair move.' },
+];
+const BOND_GAIN = { fight: 1, elite: 2, boss: 3, event: 1 };
+const bondPts = pair => (typeof Bank !== 'undefined' && Bank.story.bonds && Bank.story.bonds[pair]) || 0;
+const bondRank = pair => BOND_XP.filter(n => bondPts(pair) >= n).length;
+// points to every pair among these fighters; the ranks that went up, as [{ pair, rank }]
+function bondGain(kinds, n) {
+  const B = Bank.story.bonds, ups = []; if (!B || !n) return ups;
+  const K = [...new Set(kinds)];
+  for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) {
+    const pair = bondKey(K[i], K[j]); if (!BOND_PAIRS.includes(pair)) continue;
+    const r0 = bondRank(pair); B[pair] = (B[pair] || 0) + n;
+    const r1 = bondRank(pair); if (r1 > r0) ups.push({ pair, rank: r1 });
+  }
+  return ups;
+}
+// a rank reached, said plainly: what it gives, and the talk it opens
+function bondUpText(u) {
+  const P = BOND_PERKS[u.rank], talk = BOND_TALKS[u.pair] && BOND_TALK_AT.includes(u.rank);
+  return bondNames(u.pair) + ': bond rank ' + u.rank + '. ' + (u.rank < 5 ? P.text : '') + (talk ? (u.rank < 5 ? ' ' : '') + 'A bond talk is ready at a rest.' : '');
+}
+// the best bond a fighter has with someone else on the field
+function bondBest(kind, field) { return Math.max(0, ...field.filter(k => k !== kind).map(k => bondRank(bondKey(kind, k)))); }
 
 const BOND_TALKS = {
   'hero+mage': [
@@ -226,7 +262,7 @@ function bondDue(s) {
   const here = k => k === 'hero' || (s.party || []).some(p => p.kind === k);
   for (const pair of Object.keys(BOND_TALKS)) {
     const n = bondSeen(pair), [a, b] = pair.split('+');
-    if (n < BOND_TALKS[pair].length && here(a) && here(b) && (B[pair] || 0) >= BOND_NEED[n]) return { pair, n };
+    if (n < BOND_TALKS[pair].length && here(a) && here(b) && bondRank(pair) >= BOND_TALK_AT[n]) return { pair, n };
   }
   return null;
 }
@@ -302,7 +338,7 @@ if (typeof CampTalk !== 'undefined') {
     cEnd.call(this);
     if (pair) {
       const id = bondDone(pair);
-      RunUI.msg = { text: id ? bondNames(pair) + ' learned a pair move: ' + MOVES[id].name + '. Find it in the hero\'s Skills.' : bondNames(pair) + ': bond ' + bondSeen(pair) + ' of ' + BOND_TALKS[pair].length, t0: App.wall };
+      RunUI.msg = { text: id ? bondNames(pair) + ' learned a pair move: ' + MOVES[id].name + '. Find it in the hero\'s Skills.' : bondNames(pair) + ': bond talk ' + bondSeen(pair) + ' of ' + BOND_TALKS[pair].length, t0: App.wall };
       if (id) Sfx.play('lvBright');
     }
   };
@@ -319,5 +355,57 @@ if (typeof CampTalk !== 'undefined') {
       if (on) { uiBox(x + 4, y + h - 2, w - 8, 1, HY.hot[2]); uiBox(x + 2, y + 4, 2, h - 8, HY.hot[1]); }
       uiText(A.ask[i].label, x + 12, y + 12, { color: on ? '#fff2cc' : HY.body, edge: 'line' });
     });
+  };
+}
+
+// ---------------------------------------------------------------- (v0.70.4) points from fights and events; the boosts
+if (typeof Run !== 'undefined') {
+  // each fighter's boost from their best bond on the field
+  const rDress = Run.dress;
+  Run.dress = function (def) {
+    const d = rDress.call(this, def);
+    if (!Bank.story.bonds) return d;
+    const field = (d.heroes || []).map(h => h.kind);
+    for (const h of d.heroes || []) {
+      const r = Math.min(4, bondBest(h.kind, field));
+      h.mods = h.mods || {};
+      for (let i = 1; i <= r; i++) for (const k in BOND_PERKS[i].mod) modAdd(h.mods, k, BOND_PERKS[i].mod[k]);
+    }
+    return d;
+  };
+  // a fight won together: every pair on the field at the end (an elite counts 2, a boss 3)
+  const rAfter = Run.afterFight;
+  Run.afterFight = function (F, kind) {
+    const s = this.s;
+    const ups = F.over === 'won' && s && (s.act || 1) > 3 && !s.duel ? bondGain(F.units.filter(u => u.side === 'hero').map(u => u.kind), BOND_GAIN[kind] || BOND_GAIN.fight) : [];
+    const out = rAfter.call(this, F, kind);
+    if (ups.length) bondTell(ups);
+    return out;
+  };
+  // an event: everyone in the party
+  const rEnter = Run.enter;
+  Run.enter = function (n) {
+    const s = this.s, ev = n && n.type === 'event' && s && (s.act || 1) > 3;
+    const ups = ev ? bondGain(['hero'].concat((s.party || []).map(p => p.kind)), BOND_GAIN.event) : [];
+    const out = rEnter.call(this, n);
+    if (ups.length) bondTell(ups);
+    return out;
+  };
+}
+// rank-ups waiting to be shown: a slab each at the top of the run's screens, a few seconds apiece
+function bondTell(ups) { if (typeof RunUI === 'undefined') return; RunUI.bondUps = (RunUI.bondUps || []).concat(ups.map(u => ({ text: bondUpText(u), t0: null }))); Bank.save(); }
+if (typeof RunUI !== 'undefined') {
+  const rDraw = RunUI.draw;
+  RunUI.draw = function (t) {
+    rDraw.call(this, t);
+    const Q = this.bondUps; if (!Q || !Q.length || (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on)) return;
+    const u = Q[0]; if (u.t0 == null) { u.t0 = App.wall; Sfx.play('lvBright'); }
+    const age = App.wall - u.t0, a = clamp(age / 0.2, 0, 1) * clamp((3.4 - age) / 0.3, 0, 1);
+    if (age > 3.4) { Q.shift(); return; }
+    const g = UI.g, w = Math.min(AW - 200, uiTextW(u.text) + 36), x = Math.round(188 + (AW - 188 - w) / 2), y = AH - 46;
+    g.save(); g.globalAlpha *= a;
+    uiSlab(x, y, w, 20, { lean: 8 });
+    uiText(u.text, x + w / 2, y + 13, { color: '#ffe08c', edge: 'line', align: 'center' });
+    g.restore();
   };
 }

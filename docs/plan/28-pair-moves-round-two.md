@@ -337,7 +337,7 @@ dark and is gone.
 One at a time, each filmed and shown before the next:
 
 1. **Arrowstep** (duelist + archer). His blinks and her arrows are already drawn, so the WOW is the new part. **Built v0.71.0** (js/pairstep.js).
-2. **Rime Spiral** (mage + duelist). **Built v0.71.1** (js/pairrime.js), new end v0.71.2.
+2. **Rime Spiral** (mage + duelist). **Built v0.71.1** (js/pairrime.js), new end v0.71.2, remade whole v0.71.3.
 3. **Night Hunt** (archer + healer). The darkness is the light engine's job, so it's cheaper than it looks.
 4. **Thunderline** (mage + archer).
 5. **Great Bell** (duelist + healer).

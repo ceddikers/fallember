@@ -393,3 +393,26 @@ the shards fall) is replaced, and every effect in the new end is drawn for it, n
   She floats down to the ice while diamond dust drifts over everything.
 - New effects: rsPillar, rsHeart, rsBlink, rsQuake, rsBeam, rsSpires, rsTomb, rsSnap, rsShatter, rsGlitter. Two
   presses more (23). The scene runs to 21.7 s.
+
+### v0.71.3
+
+The user: "i think the entire rime spiral needs to be remade to be more flashy and exciting". Every beat is new, and
+every effect is drawn for this move (the end from v0.71.2 is kept, moved earlier):
+
+- The pose: she throws the book open and a great snowflake glyph spins out on the ice under both of them, frost racing
+  out past it. A violet ribbon trails his blade as he drops into his stance.
+- Three of her keys: frost lances thrown from her book. Each spears the ice at a foe's feet and bursts into a flower of
+  crystal petals that holds it there.
+- Five of his keys: he skates through them, carving glowing grooves in the ice, each cut a great violet crescent with
+  frost growing off its back. The fifth is a spin in the middle of them all: a frost twister, one crescent through each.
+- Her key: the spiral's first lap bursts up out of the ice round them, a burst of light with it, her wind lifting snow
+  up the middle. Then she raises it lap by lap ahead of him, a beam from her book to where each lap rises.
+- Up the spiral: a ribbon of violet behind him all the way round, after-images of him, and a ring of light cut through
+  every foe at his height each lap.
+- His leap off the top: a spinning star of needles round him, high over the field.
+- His key: the whole spiral breaks into shards that hang there, a burst of light out of it.
+- Five of his keys coming down: he blinks shard to shard, each shard popping, an X cut through a foe each time.
+- Then her pillar, the great crystal, his ride down, the spires and tombs, and the book snapping shut, as in v0.71.2.
+- New effects: rsGlyph, rsBladeRibbon, rsLance, rsBloom, rsStar, rsGroove, rsCrescent, rsTwister, rsRamp (remade, built
+  lap by lap), rsVortex, rsNova, rsBeamTo, rsRibbon, rsEcho, rsHalo, rsStarSpin, rsXcut. Gone: rsFrost, rsCuff, rsTrail,
+  rsLift, rsStreak, rsRing, rsSpinRing, rsSpikes, rsDust. 24 presses. The scene runs to 20.1 s.

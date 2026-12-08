@@ -829,7 +829,7 @@ const fightPlate = u => (u.broken ? 0 : u.st.plate || 0);
 const BASIC_MUL = 0.8;
 const fightBasicMul = (from, m) => { const K = from.side === 'hero' && KITS[from.kind]; return K && (m === MOVES[K.basic] || (K.bareBasic && m === MOVES[K.bareBasic])) ? BASIC_MUL : 1; };
 function fightDamage(from, to, d, m, mul, K = DEF_K) {
-  const A = from.st, T = to.st, k = DMG_K * fightElement(to, d, m) * mul * (to.lampWard || 1) * fightBasicMul(from, m), X = fxMul(from, to);          // (plan 18, stranger: lampWard, warded by his lamps)          // (X: Weak, Vulnerable, Protect, Shell)
+  const A = from.st, T = to.st, k = DMG_K * fightElement(to, d, m) * mul * (to.lampWard || 1) * fightBasicMul(from, m) * ((m && m.power) || 1), X = fxMul(from, to);          // (v0.80.0) m.power: one move's coefficient, to even out moves of the same cost          // (plan 18, stranger: lampWard, warded by his lamps)          // (X: Weak, Vulnerable, Protect, Shell)
   const phys = (d.str || 0) * A.str * K / (K + T.def) * k * X.phys * fightAloft(to, d), mag = (d.mag || 0) * A.mag * K / (K + T.res) * k * X.mag;
   return Math.max(1, Math.round(Math.max(0, phys - fightPlate(to) * (1 - (d.plateCut || 0))) + mag));          // (plateCut: an arrow that goes through plate)
 }

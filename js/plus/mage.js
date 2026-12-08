@@ -89,6 +89,7 @@ Object.assign(MOVES, {
   },
   fireLark: {
     name: 'Fire Lark', who: 'mage', ranged: true, cost: 3, delay: 1, kind: 'cast', el: 'fire', noCut: true, seq: 'SWDF', echo: 'fire', uses: 'wind',
+    power: 1.25,          // (v0.80.0) far under Chain Spark (same cost); its Burn makes up the rest
     // one steady row of four, a piece of the bird each
     qte: { groups: [[0, 1, 2, 3]] },
     hint: 'A lark of fire grows on her book, circles the targeted enemy and bursts.',

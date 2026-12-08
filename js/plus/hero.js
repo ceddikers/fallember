@@ -38,6 +38,7 @@ Object.assign(MOVES, {
   // for every cut. (noCut: a missed cut lands weak and the spiral goes on.) A clean slam pushes its next turn back.
   phoenixSpiral: {
     name: 'Phoenix Spiral', who: 'hero', reach: 46, cost: 3, delay: 1.4, kind: 'press', el: 'fire', noCut: true,
+    power: 1.05,          // (v0.80.0) closer to Heartfire's damage over time; it stays a little under, since it staggers far more
     hint: 'He circles the targeted enemy, climbing inside a fire tornado, then cuts down from the top. Press as each cut lands.',
     note: "A clean last cut makes the target's next turn come later.",
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],

@@ -101,6 +101,7 @@ const MOVES = {
   // Rising Ember (press): a low uppercut that carries him into the air, then a plunging two-handed slam.
   risingEmber: {
     name: 'Rising Ember', who: 'hero', reach: 56, cost: 2, delay: 1.4, kind: 'press', el: 'fire',
+    power: 1.1,          // (v0.80.0) it dealt less over time than Blazing Rush (same cost, which also Burns); now a little more
     hint: 'An uppercut, then a plunging slam, on the targeted enemy. Press as each lands.',
     note: "Time the slam right and the target's next turn comes later.",
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
@@ -286,6 +287,7 @@ const MOVES = {
   // enemy, a node a key; then she throws the book up and down and the net drops. Heavy.
   stormLattice: {
     name: 'Storm Lattice', who: 'mage', ranged: true, cost: 4, delay: 1.4, kind: 'cast', el: 'storm', noCut: true, seq: 'QAWSE', echo: 'storm', uses: 'water',
+    power: 1.2,          // (v0.80.0) at 4 Focus it dealt less over time than Chain Spark at 3; now more
     // (v0.15.8, the user: "a set for the build of the lattice and a press to execute") Q A W S burst up
     // together and build the net, a node a key, in a quick run; a second later E comes up alone and drops it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'burst' },

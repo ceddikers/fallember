@@ -214,8 +214,8 @@ const DawnFx = {
     if (due('db-pose', T0 + DB.pose)) {
       const T = T0 + DB.pose, b = V.bladeAt(hv), l = V.bladeAt(lv);
       Sfx.play('bell', T - t); Sfx.play('ignite', T - t + 0.06);
-      Fx.kind('flare', { x: l.x, y: l.y, r: 18, ang: 0, life: 0.3, t0: T + 0.06 });
-      Fx.kind('flare', { x: b.x, y: b.y - 12, r: 16, ang: 90, life: 0.24, t0: T + 0.05 });
+      Fx.kind('flare', { place: () => V.bladeAt(lv), r: 18, ang: 0, life: 0.3, t0: T + 0.06 });
+      Fx.kind('flare', { place: () => { const b = V.bladeAt(hv); return { x: b.x, y: b.y - 12 }; }, r: 16, ang: 90, life: 0.24, t0: T + 0.12 });
       Fx.ring({ x: (a.actor.x + p.x) / 2, y: Math.max(a.actor.y, p.y) + 1, t0: T + 0.06, r0: 8, r1: 80, life: 0.6, tones: DB_SPARK });
       Fx.ring({ x: (a.actor.x + p.x) / 2, y: Math.max(a.actor.y, p.y) + 1, t0: T + 0.14, r0: 6, r1: 60, life: 0.5, tones: DB_PETAL });
       HeroFx.flashes.push({ t0: T + 0.04, life: 0.05, col: '#fff4d0', a: 0.12 });

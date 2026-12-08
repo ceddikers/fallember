@@ -38,6 +38,7 @@ const Fx = {
   drawFloor(q, t) {
     for (const e of this.list) {
       if (!e.floor || t < e.t0 || t >= e.t0 + e.life) continue;
+      if (e.place) { Object.assign(e, e.place()); e.place = null; }          // (v0.70.8) e.place: where it goes, found when it first shows
       const u = (t - e.t0) / e.life;
       if (e.type === 'mark') drawMark(q, e, u, t);
       else if (e.type === 'wave') drawWave(q, e, t - e.t0);
@@ -48,6 +49,7 @@ const Fx = {
     this.list = this.list.filter(e => t < e.t0 + e.life);
     for (const e of this.list) {
       if (t < e.t0 || e.floor) continue;
+      if (e.place) { Object.assign(e, e.place()); e.place = null; }          // (v0.70.8) placed on the pose it shows on, not the one before
       const u = (t - e.t0) / e.life;
       if (e.type === 'slash') drawSlash(q, e, u);
       else if (e.type === 'sparks') drawSparks(q, e, t - e.t0, u);

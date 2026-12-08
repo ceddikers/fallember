@@ -1286,11 +1286,14 @@ function fightResolve(F, a, b) {
     const E = a.actor.echoes; E.push(m.echo); if (E.length > a.actor.echoMax) E.shift(); a.echoed = m.echo;
     fightOd(F, a.actor, 'echo', OD_GAIN.echoCast);          // (v0.62.0)
   }
-  const last = a.bi >= a.blows.length, stop = (m.all || m.hops ? !F.living('enemy').length : m.spread ? !F.living('hero').length : a.target.down) || a.actor.down;
+  const last = a.bi >= a.blows.length; let stop = (m.all || m.hops ? !F.living('enemy').length : m.spread ? !F.living('hero').length : a.target.down) || a.actor.down;
   // (v0.67.1) a move that goes on while any enemy stands (m.hops): the one it was on is down, so it turns to the next at
   // once (the next blow's hop would pick the same one), and its next moves are seen going there
   if (attacking && m.hops && !last && !stop && a.target.down) a.target = F.living('enemy')[0];
   // a missed press ends a hero's chain there
+  // (v0.70.8) a pair move that heals at its end (Dawnbreak's petals): with every enemy down it skips to the heal
+  // instead of ending there, so the party still gets it
+  if (attacking && stop && !last && m.pair && !a.actor.down) { const j = a.blows.findIndex((q, i) => i >= a.bi && q.def.healParty); if (j >= 0) { a.bi = j; stop = false; } }
   if (attacking && (g === 'miss' || g === 'wrong') && !last && !stop && !m.noCut) a.cut = true;
   if (last || a.cut || stop) {
     a.done = true;

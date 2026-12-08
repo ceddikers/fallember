@@ -285,11 +285,11 @@ const CrossFx = {
     if (due('cf-pose', T0 + CF.pose)) {
       const T = T0 + CF.pose, E = pfEdge(V, dv), b = V.bladeAt(hv);
       Sfx.play('rvGlint', T - t); Sfx.play('ignite', T - t + 0.06);
-      if (E) { Fx.kind('cfGleam', { v: dv, t0: T, life: 0.45 }); Fx.kind('flare', { x: E.x1, y: E.y1, r: 14, ang: 45, life: 0.24, t0: T + 0.12 }); }
-      Fx.kind('flare', { x: b.x, y: b.y - 12, r: 16, ang: 90, life: 0.24, t0: T + 0.05 });
+      if (E) { Fx.kind('cfGleam', { v: dv, t0: T, life: 0.45 }); Fx.kind('flare', { place: () => { const E2 = pfEdge(V, dv) || E; return { x: E2.x1, y: E2.y1 }; }, r: 14, ang: 45, life: 0.24, t0: T + 0.12 }); }
+      Fx.kind('flare', { place: () => { const b = V.bladeAt(hv); return { x: b.x, y: b.y - 12 }; }, r: 16, ang: 90, life: 0.24, t0: T + 0.12 });
       Fx.ring({ x: (a.actor.x + p.x) / 2, y: Math.max(a.actor.y, p.y) + 1, t0: T + 0.06, r0: 8, r1: 80, life: 0.6, tones: CF_SPARK });
       Fx.ring({ x: (a.actor.x + p.x) / 2, y: Math.max(a.actor.y, p.y) + 1, t0: T + 0.14, r0: 6, r1: 60, life: 0.5, tones: CF_FIRE });
-      Fx.sparks({ x: b.x, y: b.y - 12, dx: 0, dy: -1, n: 14, speed: 110, t0: T + 0.05, tones: CF_FIRE });
+      Fx.sparks({ place: () => { const b = V.bladeAt(hv); return { x: b.x, y: b.y - 12 }; }, dx: 0, dy: -1, n: 14, speed: 110, t0: T + 0.12, tones: CF_FIRE });
       HeroFx.flashes.push({ t0: T + 0.04, life: 0.05, col: '#ffffff', a: 0.14 });
       V.shake = { t0: T + 0.04, amp: 1.5 };
     }

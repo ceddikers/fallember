@@ -380,7 +380,9 @@ const PairScene = {
     if (q < 0 || q > dur) return;
     const u = who === S.a.actor.kind ? S.a.actor : S.a.partner, v = V.of(u);
     if (!v) return;
-    const p = V.toUI(v.x, v.y + (v.lift || 0) - (v.art.tall || 50) - 6), up = uiMotion() ? Math.round(4 * (1 - easeOut(Math.min(1, q / 0.1)))) : 0;
+    // (v0.70.8) over the head, where the key prompts go, unless a key is coming: then under the feet, clear of them
+    const keyNear = S.a.blows.some(b => b.def.input === 'press' && !b.grade && b.L > t - 0.2 && b.L - t < 1.6);
+    const p = V.toUI(v.x, keyNear ? v.y + 16 : v.y + (v.lift || 0) - (v.art.tall || 50) - 6), up = uiMotion() ? Math.round(4 * (1 - easeOut(Math.min(1, q / 0.1)))) : 0;
     const s = '"' + text + '"', w = uiTextW(s) + 14, x = clamp(p.x, w / 2 + 4, AW - w / 2 - 4), y = clamp(p.y, 52, AH - 40) + up;
     const col = PS_SAY[who] || PS_SAY.hero;
     // a small sword-cut slab: slanted ends, a line of their colour under it

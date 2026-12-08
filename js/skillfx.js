@@ -675,10 +675,12 @@ const HeroFx = {
   // feet, bigger for a clean key; missed, a dull grey puff. It counts in the tally like a cut.
   chargeKey(V, e) {
     const a = e.act, g = e.grade, hit = g === 'clean' || g === 'good', T = e.t, U = this.ult;
-    // (v0.70.8) his sword in the partner's hands (a pair move): the key's fire goes to the one holding it
-    const off = V.bladeOff && V.bladeOff(a.actor, T) && typeof PairScene !== 'undefined' && PairScene.S ? PairScene.S.a.partner : null;
-    const hv = V.of(off || a.actor), at = off || a.actor;
+    const hv = V.of(a.actor), d = e.blow.def;
     if (U && U.a === a) { U.said.push({ t: T, g }); if (hit) U.hits++; }
+    // (v0.70.8) a pair move: the partner's keys answer on the partner (m.pair.land draws them), so nothing here but
+    // the sound; and with his sword out of his hands, nothing on him either
+    if (a.move.pair && (d.pairRune != null || d.pairFinal || (V.bladeOff && V.bladeOff(a.actor, T)))) { Sfx.play(hit ? (g === 'clean' ? 'hitClean' : 'hitGood') : 'hitMiss'); return; }
+    const at = { x: hv.x, y: hv.y };          // (v0.70.8) where he is drawn (a pair scene moves him), not where he stands in the fight
     if (typeof PartyFx !== 'undefined' && PartyFx.of(a.actor)) { PartyFx.beat(V, e); return; }
     const b = V.bladeAt(hv);
     if (hit) {

@@ -284,3 +284,15 @@ no sword on him while it is away; and the duelist seen using both blades, with m
 - Nothing of the sword shows on the hero while it is away: no blade, no swing trail, no Heat fire, no weapon glow,
   no charge embers. His cut-in comes after he has it back. Fire for the duelist's string keys rises round the
   duelist, the one holding the sword.
+
+#### v0.70.8 coherence check (docs/playtest/pair-moves-check.md)
+
+- Pose flares are placed lazily on the first drawn frame (`e.place()` in fx.js), so they sit on the raised weapon
+  (`V.bladeAt`), not where it was 0.06 s before.
+- `HeroFx.chargeKey` draws nothing for pair partner keys (`pairRune`, `pairFinal`) or while his blade is away;
+  otherwise it uses his drawn position.
+- Firestorm: a lead `ulCall`/`ready` raise at the pose; the hanging cuts are drawn pixel by pixel with an inner line.
+- Sunfall: he stands at `M[0] + 35` facing her in `brDartB`, blade along her arrow.
+- Engine: when a pair move's enemies are all down and a `healParty` blow is still to come, it skips to it instead
+  of ending.
+- Scene lines go under the speaker's feet when a press key is due within 1.6 s.

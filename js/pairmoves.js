@@ -56,7 +56,7 @@ MOVES.firestorm = {
   qte: { groups: [[0, 1, 2], [3], [4, 5, 6, 7], [8], [9]] },          // (indices among the presses: autos don't count)
   // him: the sword up as it pops; set down behind the slabs; on guard for the lines and the pose; then the sword up,
   // and he holds it up, the fire growing on it, until her lightning comes down into it
-  lead: [[0.14, 'ulCall', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [FS.lift, 'ulCall', 0.4, 'out']],
+  lead: [[0.14, 'ulCall', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [FS.pose - 0.1, 'ulCall', 0.16, 'out'], [FS.pose + 0.9, 'ready', 0.3], [FS.lift, 'ulCall', 0.4, 'out']],          // (v0.70.8) his sword up with her book at the pose
   blows: [
     // her keys: each sets a knot of static on the enemy it will strike, and charges her (and his blade)
     { at: FS.keys[0], input: 'press', beat: true, wt: 0, wind: -0.1, sfx: 'rune', ult: 'charge', pairRune: 0, keys: [] },
@@ -323,11 +323,11 @@ const PairFx = {
     if (due('pf-pose', T0 + FS.pose)) {
       const T = T0 + FS.pose, bk = pairBookAt(V, a, T + 0.05), b = V.bladeAt(hv);
       Sfx.play('zap', T - t); Sfx.play('ignite', T - t + 0.04);
-      Fx.kind('fsChain', { x0: bk.x, y0: bk.y - 3, x1: b.x, y1: b.y - 10, t0: T + 0.03, life: 0.7, w: 2, br: 3, seed: 5 });
-      Fx.kind('flare', { x: b.x, y: b.y - 12, r: 16, ang: 90, life: 0.24, t0: T + 0.05 });
+      Fx.kind('fsChain', { x0: bk.x, y0: bk.y - 3, place: () => { const b = V.bladeAt(hv); return { x1: b.x, y1: b.y - 10 }; }, t0: T + 0.03, life: 0.7, w: 2, br: 3, seed: 5 });
+      Fx.kind('flare', { place: () => { const b = V.bladeAt(hv); return { x: b.x, y: b.y - 12 }; }, r: 16, ang: 90, life: 0.24, t0: T + 0.12 });
       Fx.ring({ x: bk.x, y: bk.y, t0: T + 0.03, r0: 3, r1: 18, ry: 1, life: 0.3, tones: FS_SPARK });
       Fx.ring({ x: (a.actor.x + p.x) / 2, y: Math.max(a.actor.y, p.y) + 1, t0: T + 0.06, r0: 8, r1: 80, life: 0.6, tones: [EMB[5], EMB[3], EMB[1]] });
-      Fx.sparks({ x: b.x, y: b.y - 12, dx: 0, dy: -1, n: 14, speed: 110, t0: T + 0.05, tones: [EMB[5], EMB[4], EMB[3]] });
+      Fx.sparks({ place: () => { const b = V.bladeAt(hv); return { x: b.x, y: b.y - 12 }; }, dx: 0, dy: -1, n: 14, speed: 110, t0: T + 0.12, tones: [EMB[5], EMB[4], EMB[3]] });
       Fx.sparks({ x: bk.x, y: bk.y - 4, dx: 0, dy: -1, n: 12, speed: 90, t0: T + 0.05, tones: FS_SPARK });
       HeroFx.flashes.push({ t0: T + 0.04, life: 0.05, col: '#ffffff', a: 0.16 });
       V.shake = { t0: T + 0.04, amp: 1.5 };
@@ -671,11 +671,21 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
     // the cut hanging in the air until the strike that sets everything off
     if (e.until && !e.cold && dt > e.sw + 0.2) {
       const end = t >= e.until - 0.02, f = Math.floor(dt * 15);
-      for (let i = 0; i <= n; i++) {
-        if (!end && (f + i) % 5 === 0) continue;
-        q.fillStyle = end ? '#ffffff' : (f + i) % 3 ? (e.pal ? e.pal[3] : EMB[3]) : (e.pal ? e.pal[2] : EMB[4]);
-        q.fillRect(Math.round(P[i].ox), Math.round(P[i].oy), end ? 2 : 1, 1);
-        if (i < n) q.fillRect(Math.round((P[i].ox + P[i + 1].ox) / 2), Math.round((P[i].oy + P[i + 1].oy) / 2), 1, 1);
+      // (v0.70.8) solid, flickering only in colour (it was broken up, and read as sparks): every pixel along the
+      // edge, and a second, inner line so the cut reads
+      const outC = e.pal ? e.pal[3] : EMB[3], outB = e.pal ? e.pal[2] : EMB[4];
+      for (let i = 0; i < n; i++) {
+        const A = P[i], B = P[i + 1], steps = Math.max(1, Math.ceil(Math.hypot(B.ox - A.ox, B.oy - A.oy)));
+        for (let k = 0; k < steps; k++) {
+          const m = k / steps, ox = lerp(A.ox, B.ox, m), oy = lerp(A.oy, B.oy, m);
+          q.fillStyle = end ? '#ffffff' : (f + i) % 3 ? outC : outB;
+          q.fillRect(Math.round(ox), Math.round(oy), end ? 2 : 1, 1);
+          if (!e.pal) {
+            const ix = lerp(A.ix, B.ix, m), iy = lerp(A.iy, B.iy, m);
+            q.fillStyle = end ? '#ffffff' : (f + i) % 3 ? EMB[4] : EMB[5];
+            q.fillRect(Math.round(lerp(ox, ix, 0.25)), Math.round(lerp(oy, iy, 0.25)), 1, 1);
+          }
+        }
       }
     }
   },

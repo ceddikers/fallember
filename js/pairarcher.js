@@ -68,7 +68,7 @@ MOVES.sunfall = (function () {
   // fire goes off on each as it passes
   const light = B.length;
   B.push({ at: SU.light, input: 'press', beat: true, wt: 0, wind: -0.1, sfx: 'ignite', sfLight: true,
-    keys: [[-0.3, 'ready', 0.15], [-0.1, 'gatherC', 0.06], [0, 'ready', 0.05, 'in']] });
+    keys: [[SU.beside + 0.05 - SU.light, 'brDartB', 0.2, 'out']] });          // (v0.70.8) turned to her, his blade held level along her arrow, its tip at the arrowhead
   const last = B.length;
   // (v0.70.1, the user: "i want him to fly with the phoenix") as she lets go he jumps on its back and rides it up over
   // the field and down into them, leaps off just before it hits, and comes down through its fire with one cut
@@ -156,14 +156,14 @@ MOVES.sunfall = (function () {
         hv.push([SU.td1 + 0.04, f[0][0] - 46, my + 20, 'cut', 180, false]);
         SU.fall.forEach((T, k) => { const p = this.hopAt(A, k); hv.push([T - 0.08, p.x, my + 20, 'out', p.up, p.flip], [T + 0.05, p.x + (p.flip ? -4 : 4), my + 20, 'lin', p.up - 2, p.flip]); });
         hv.push([SU.land, mx + 4, my + 2, 'in', 0, false]);
-        // (v0.70.3) over the far one, then the cut back through all of them to her side; he turns to face them there
-        const BX = M[0] + 26, BY = M[1] + 7, FR = Math.max(...[0, 1, 2].map(k => A.foe(k)[0])) + 38;
+        // (v0.70.3) over the far one, then the cut back through all of them to her side; (v0.70.8) he stays turned to her there, to lay his blade along her arrow
+        const BX = M[0] + 35, BY = M[1] + 1, FR = Math.max(...[0, 1, 2].map(k => A.foe(k)[0])) + 38;
         hv.push([SU.far - 0.2, mx + 4, my + 2, 'cut', 0, false], [SU.far - 0.08, (mx + FR) / 2 + 10, my + 2, 'out', 52, false], [SU.far, FR, my + 2, 'in', 0, true]);
-        hv.push([SU.dash, FR, my + 2, 'cut', 0, true], [SU.dash + 0.14, BX, BY, 'out', 0, true], [SU.beside, BX, BY, 'cut', 0, false]);
+        hv.push([SU.dash, FR, my + 2, 'cut', 0, true], [SU.dash + 0.14, BX, BY, 'out', 0, true], [SU.beside, BX, BY, 'cut', 0, true]);          // (v0.70.8) still facing her
         // on the firebird's back from just after it leaves her bow, riding it up and down into them (SunFx.birdAt); off
         // its back just before it hits, up over the blast, and down through it with the cut
         const ride = SunFx.ride(A), GY = my + 2;
-        hv.push([SU.last, BX, BY, 'cut', 0, false]);
+        hv.push([SU.last, BX, BY, 'cut', 0, true], [SU.last + 0.07, BX, BY, 'cut', 0, false]);          // (v0.70.8) round to the front as he jumps on
         for (let k = 0; k <= 12; k++) { const T = lerp(SU.last + 0.13, SU.off, k / 12), r = ride(T); hv.push([T, r.x, GY, k ? 'lin' : 'out', GY - r.y, false]); }
         const ro = ride(SU.off);
         hv.push([SU.bird + 0.1, ro.x + 18, GY, 'out', GY - ro.y + 34, false], [SU.boom, mx + 4, GY, 'in', 0, false]);
@@ -219,11 +219,11 @@ const SunFx = {
     if (due('su-pose', T0 + SU.pose)) {
       const T = T0 + SU.pose, b = V.bladeAt(hv), h = V.bladeAt(av);
       Sfx.play('rvGlint', T - t); Sfx.play('ignite', T - t + 0.06);
-      Fx.kind('flare', { x: h.x, y: h.y, r: 16, ang: 45, life: 0.26, t0: T + 0.08 });
-      Fx.kind('flare', { x: b.x, y: b.y - 12, r: 16, ang: 90, life: 0.24, t0: T + 0.05 });
+      Fx.kind('flare', { place: () => V.bladeAt(av), r: 16, ang: 45, life: 0.26, t0: T + 0.08 });
+      Fx.kind('flare', { place: () => { const b = V.bladeAt(hv); return { x: b.x, y: b.y - 12 }; }, r: 16, ang: 90, life: 0.24, t0: T + 0.12 });
       Fx.ring({ x: (a.actor.x + p.x) / 2, y: Math.max(a.actor.y, p.y) + 1, t0: T + 0.06, r0: 8, r1: 80, life: 0.6, tones: SU_SPARK });
       Fx.ring({ x: (a.actor.x + p.x) / 2, y: Math.max(a.actor.y, p.y) + 1, t0: T + 0.14, r0: 6, r1: 60, life: 0.5, tones: [SU_GREEN[4], SU_GREEN[3], SU_GREEN[2]] });
-      Fx.sparks({ x: h.x, y: h.y, dx: 0, dy: -1, n: 14, speed: 110, t0: T + 0.05, tones: SU_SPARK });
+      Fx.sparks({ place: () => V.bladeAt(av), dx: 0, dy: -1, n: 14, speed: 110, t0: T + 0.05, tones: SU_SPARK });
       HeroFx.flashes.push({ t0: T + 0.04, life: 0.05, col: '#fff4d0', a: 0.14 });
     }
     // ---- her draws: light gathering on the arrowhead while she holds, quicker as the moment nears

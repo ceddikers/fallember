@@ -326,3 +326,13 @@ The user, about the hops from above: "make him look like hes jumping with an ani
   arrow (legs under him, arms out). `SunFx.hopPose` blends them through each hop: land out of the reach into the
   crouch, hold, spring out long, pull into the tuck, reach, land. The first leap comes out of the dive; off the last
   arrow he springs out toward the ground. His boots sit on the arrow in every pose.
+
+### v0.70.12
+
+The user: "make him bend forward and jump, like animate the whole process".
+
+- Two more poses from above: the wind-up (`wind`: bent right forward over his knees, head and shoulders out ahead, both
+  arms swung back) and the landing (`absorb`: knees giving, wider, body dropping over them). Every pose also sets how
+  far he is bent (`hb`) and his squash or stretch (`sq`).
+- Four hops instead of five, so each is slow enough to read: on each arrow (`SU_RIDE` 0.2 s) he lands into `absorb`,
+  rises to the crouch, bends forward into `wind`, and springs out of it into the stretch, tuck and reach.

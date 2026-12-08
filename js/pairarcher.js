@@ -40,11 +40,16 @@ const SU_HOP = [
 // to the side, a hand down), the tuck in mid-air (knees pulled in, sword cocked back, coat flared) and the reach for the
 // next arrow (legs coming down under him, arms out for balance). Blended between, never snapped (SunFx.hopPose).
 const SU_DIVE = {
-  stretch: { bBx: 10, bBy: -19, bTx: 17, bTy: -47, sEx: 8, sEy: -12.5, sHx: 9.5, sHy: -16.5, fEx: -12, fEy: -4.5, fHx: -16.5, fHy: -7.5, lKx: -4.1, lKy: 12.5, lFx: -6, lFy: 23, rKx: 7.4, rKy: 13, rFx: 8, rFy: 18.4, tl: 1, ts: 1, sc: 1 },
-  crouch: { bBx: 12.5, bBy: 0.5, bTx: 31, bTy: 8, sEx: 9, sEy: -4, sHx: 11, sHy: 0, fEx: -9, fEy: -2, fHx: -9.5, fHy: 4, lKx: -8.5, lKy: 1.5, lFx: -6.5, lFy: 8, rKx: 8.5, rKy: 1.5, rFx: 6.5, rFy: 8, tl: 0.5, ts: 1.35, sc: 0.55 },
-  tuck: { bBx: 13, bBy: -11.5, bTx: 25, bTy: -33, sEx: 8.5, sEy: -6, sHx: 12, sHy: -10, fEx: -11, fEy: -9, fHx: -15, fHy: -13, lKx: -3.5, lKy: 3, lFx: -4, lFy: 7, rKx: 3.5, rKy: 3, rFx: 4, rFy: 7, tl: 1.15, ts: 1.5, sc: 1.1 },
-  reach: { bBx: 16.5, bBy: -6, bTx: 35, bTy: -13, sEx: 10, sEy: -7, sHx: 14.5, sHy: -5.5, fEx: -11, fEy: -6, fHx: -16, fHy: -3, lKx: -5.5, lKy: 9, lFx: -5.5, lFy: 14, rKx: 5.5, rKy: 9, rFx: 5.5, rFy: 14, tl: 0.85, ts: 1.25, sc: 0.8 },
+  stretch: { bBx: 10, bBy: -19, bTx: 17, bTy: -47, sEx: 8, sEy: -12.5, sHx: 9.5, sHy: -16.5, fEx: -12, fEy: -4.5, fHx: -16.5, fHy: -7.5, lKx: -4.1, lKy: 12.5, lFx: -6, lFy: 23, rKx: 7.4, rKy: 13, rFx: 8, rFy: 18.4, tl: 1, ts: 1, sc: 1, hb: 0, sq: 1.06 },
+  crouch: { bBx: 12.5, bBy: 0.5, bTx: 31, bTy: 8, sEx: 9, sEy: -4, sHx: 11, sHy: 0, fEx: -9, fEy: -2, fHx: -9.5, fHy: 4, lKx: -8.5, lKy: 1.5, lFx: -6.5, lFy: 8, rKx: 8.5, rKy: 1.5, rFx: 6.5, rFy: 8, tl: 0.5, ts: 1.35, sc: 0.55, hb: 1, sq: 1 },
+  // the wind-up: bent right forward over his knees, head and shoulders out ahead, both arms swung back behind him
+  wind: { bBx: 10, bBy: 7, bTx: 19, bTy: 27, sEx: 8.5, sEy: -1, sHx: 9.5, sHy: 5, fEx: -8.5, fEy: 0, fHx: -8, fHy: 6.5, lKx: -9.5, lKy: 0, lFx: -7, lFy: 7.5, rKx: 9.5, rKy: 0, rFx: 7, rFy: 7.5, tl: 0.42, ts: 1.45, sc: 0.45, hb: 5, sq: 0.9 },
+  // the landing: knees giving, wider, the body dropping over them
+  absorb: { bBx: 14, bBy: 2.5, bTx: 32, bTy: 12, sEx: 9.5, sEy: -2.5, sHx: 12, sHy: 2, fEx: -10, fEy: -1, fHx: -11, fHy: 5, lKx: -10, lKy: 2.5, lFx: -7, lFy: 8.5, rKx: 10, rKy: 2.5, rFx: 7, rFy: 8.5, tl: 0.48, ts: 1.5, sc: 0.5, hb: 3, sq: 0.92 },
+  tuck: { bBx: 13, bBy: -11.5, bTx: 25, bTy: -33, sEx: 8.5, sEy: -6, sHx: 12, sHy: -10, fEx: -11, fEy: -9, fHx: -15, fHy: -13, lKx: -3.5, lKy: 3, lFx: -4, lFy: 7, rKx: 3.5, rKy: 3, rFx: 4, rFy: 7, tl: 1.15, ts: 1.5, sc: 1.1, hb: -1, sq: 0.98 },
+  reach: { bBx: 16.5, bBy: -6, bTx: 35, bTy: -13, sEx: 10, sEy: -7, sHx: 14.5, sHy: -5.5, fEx: -11, fEy: -6, fHx: -16, fHy: -3, lKx: -5.5, lKy: 9, lFx: -5.5, lFy: 14, rKx: 5.5, rKy: 9, rFx: 5.5, rFy: 14, tl: 0.85, ts: 1.25, sc: 0.8, hb: 0, sq: 1 },
 };
+const SU_RIDE = 0.2;          // (v0.70.12) how long he is on each arrow in the shot from above
 const suBlend = (a, b, m) => { const o = {}, k = m * m * (3 - 2 * m); for (const n in a) o[n] = a[n] + (b[n] - a[n]) * k; return o; };
 
 MOVES.sunfall = (function () {
@@ -532,21 +537,22 @@ const SunFx = {
     }
     { const gx = BB[0] - bd[0] * 0.5, gy = BB[1] - bd[1] * 0.5; begin(P.guard[0]); limb(gx - bn[0] * 3.8, gy - bn[1] * 3.8, gx + bn[0] * 3.8, gy + bn[1] * 3.8, 1.1, 1.1, P.guard); }
     // his sword arm
-    begin(P.coat[0], 0, P.coat[3]); limb(5, -8, Z.sEx, Z.sEy, 2.4, 2.1, P.coat.slice(1)); limb(Z.sEx, Z.sEy, Z.sHx, Z.sHy, 2.1, 1.8, P.coat.slice(1));
+    const hy = -Z.hb;          // bent forward: head and shoulders out ahead of him
+    begin(P.coat[0], 0, P.coat[3]); limb(5, -8 + hy * 0.7, Z.sEx, Z.sEy, 2.4, 2.1, P.coat.slice(1)); limb(Z.sEx, Z.sEy, Z.sHx, Z.sHy, 2.1, 1.8, P.coat.slice(1));
     begin(P.leather[0]); ell(lerp(Z.sHx, BB[0], 0.3), lerp(Z.sHy, BB[1], 0.3), 1.8, 1.8, [P.leather[0], P.leather[1], P.leather[1]]);
     // his head from above and behind: spiked hair breaking the outline, one light lock
     begin(P.hair[1], 0, P.hair[4]);
     const spikes = [[-1, -16, -2.5, -24], [2.2, -16, 5, -23], [-3.6, -15, -10, -19.5], [3.8, -14.5, 9.5, -18.5], [-4.4, -11.5, -10.5, -10], [4.4, -11, 9.5, -8], [-2, -9.5, -6, -6]];
-    for (const [ax, ay, bx, by] of spikes) poly([[ax - 2.4, ay + 1], [bx, by], [ax + 2.4, ay + 1.4], [ax, ay + 3]], (x, y) => pick(P.hair.slice(1), clamp(((x - ax) * LX + (y - ay) * LY) * 0.22 - 0.1, -1, 1)));
-    ell(0, -12.8, 4.8, 5, P.hair.slice(1), -0.25);
-    for (let i = 0; i < 4; i++) put(-2 + Math.round(i * 0.3), -16 + i, i < 2 ? P.streak[1] : P.streak[0]);
+    for (const [ax, ay0, bx, by0] of spikes) { const ay = ay0 + hy, by = by0 + hy; poly([[ax - 2.4, ay + 1], [bx, by], [ax + 2.4, ay + 1.4], [ax, ay + 3]], (x, y) => pick(P.hair.slice(1), clamp(((x - ax) * LX + (y - ay) * LY) * 0.22 - 0.1, -1, 1))); }
+    ell(0, -12.8 + hy, 4.8, 5, P.hair.slice(1), -0.25);
+    for (let i = 0; i < 4; i++) put(-2 + Math.round(i * 0.3), Math.round(-16 + i + hy), i < 2 ? P.streak[1] : P.streak[0]);
     // the coat's back, its high collar showing the red lining, the seam down the spine
     begin(P.coat[0], 0, P.coat[4]);
-    poly([[-7.5, -9], [7.5, -9], [6.5, -3], [5.2, 4.5], [-5.2, 4.5], [-6.5, -3]], (x, y) => pick(P.coat.slice(1), clamp(-x / 9 * 0.9 - (y + 3) / 14 * 0.3 + (x === 0 ? -0.6 : 0), -1, 1)));
-    begin(P.lining[0]); limb(-4, -9.2, 4, -9.2, 1.2, 1.2, [P.lining[0], P.lining[1], P.lining[1]]);
-    begin(P.coat[0]); limb(-3.5, -8.4, 3.5, -8.4, 1.1, 1.1, P.coat.slice(1));
+    poly([[-7.5, -9 + hy], [7.5, -9 + hy], [6.5, -3 + hy * 0.5], [5.2, 4.5], [-5.2, 4.5], [-6.5, -3 + hy * 0.5]], (x, y) => pick(P.coat.slice(1), clamp(-x / 9 * 0.9 - (y + 3) / 14 * 0.3 + (x === 0 ? -0.6 : 0), -1, 1)));
+    begin(P.lining[0]); limb(-4, -9.2 + hy, 4, -9.2 + hy, 1.2, 1.2, [P.lining[0], P.lining[1], P.lining[1]]);
+    begin(P.coat[0]); limb(-3.5, -8.4 + hy, 3.5, -8.4 + hy, 1.1, 1.1, P.coat.slice(1));
     // the other arm, for balance
-    begin(P.coat[0], 0, P.coat[3]); limb(-6, -7, Z.fEx, Z.fEy, 2.4, 2.1, P.coat.slice(1)); limb(Z.fEx, Z.fEy, Z.fHx, Z.fHy, 2.1, 1.8, P.coat.slice(1));
+    begin(P.coat[0], 0, P.coat[3]); limb(-6, -7 + hy * 0.7, Z.fEx, Z.fEy, 2.4, 2.1, P.coat.slice(1)); limb(Z.fEx, Z.fEy, Z.fHx, Z.fHy, 2.1, 1.8, P.coat.slice(1));
     { const cx = lerp(Z.fEx, Z.fHx, 0.85), cy = lerp(Z.fEy, Z.fHy, 0.85), L = Math.hypot(Z.fHx - Z.fEx, Z.fHy - Z.fEy) || 1;
       begin(P.trim[0]); limb(cx, cy, cx + 0.1, cy, 1.9, 1.9, P.trim);
       begin(P.leather[0]); ell(Z.fHx + (Z.fHx - Z.fEx) / L * 1.2, Z.fHy + (Z.fHy - Z.fEy) / L * 1.2, 1.8, 1.7, [P.leather[0], P.leather[1], P.leather[1]]); }
@@ -567,9 +573,9 @@ const SunFx = {
     begin(P.scarf[0]);
     for (const [len0, ph, sx] of [[17, 0, 0], [11, 1.4, 1.5]]) {
       const len = Math.max(3, Math.round(len0 * Z.sc));
-      let px = -1.5 + sx, py = -9.5;
+      let px = -1.5 + sx, py = -9.5 + hy;
       for (let i = 1; i <= len; i++) {
-        const x = -1.5 + sx - i * 1.25 + Math.sin(f * 0.9 + ph - i * 0.55) * i * 0.2, y = -9.5 + i * 1.45 + Math.cos(f * 0.9 + ph - i * 0.5) * i * 0.08;
+        const x = -1.5 + sx - i * 1.25 + Math.sin(f * 0.9 + ph - i * 0.55) * i * 0.2, y = -9.5 + hy + i * 1.45 + Math.cos(f * 0.9 + ph - i * 0.5) * i * 0.08;
         limb(px, py, x, y, lerp(1.7, 0.7, i / len), lerp(1.7, 0.7, i / len), P.scarf, i < 3 ? 0.2 : 0);
         px = x; py = y;
       }
@@ -606,8 +612,9 @@ const SunFx = {
   // each placed so that at the moment he lands it is at p[k], at depth d[k] (0 at the camera, 1 at the ground); he rides
   // each a moment, then leaps to the next, coming up toward the camera a little in the middle of each leap
   hops(s, D, cx, cy, toS) {
-    const ON = [0.16, 0.42, 0.68, 0.94, 1.2], RIDE = 0.1, DEP = [0.12, 0.3, 0.47, 0.63, 0.78], fall = D - 0.35;
-    const P = [[-14, -6], [12, -12], [-8, 10], [16, 6], [2, -2]].map(([x, y]) => [cx + x, cy + y]);
+    // (v0.70.12) four hops, each long enough on the arrow to see him land, bend forward and spring
+    const ON = [0.14, 0.5, 0.86, 1.22], RIDE = SU_RIDE, DEP = [0.14, 0.37, 0.58, 0.77], fall = D - 0.35;
+    const P = [[-14, -6], [12, -12], [-8, 10], [10, 2]].map(([x, y]) => [cx + x, cy + y]);
     const arrows = DEP.map((d, k) => {
       const kd = Math.cbrt(d), start = ON[k] - kd * fall, [tx0, ty0] = toS(26 + (k % 3 - 1) * 14, k % 2 ? 8 : -6);
       const sx = (P[k][0] - d * tx0) / (1 - d), sy = (P[k][1] - d * ty0) / (1 - d);
@@ -635,13 +642,19 @@ const SunFx = {
   // (v0.70.11) his pose through a hop: on the arrow he lands out of the reach into the crouch and holds it; off it he
   // springs out long, pulls into the tuck, then reaches for the next arrow under him. The first leap comes out of the dive.
   hopPose(air, land, last, s, D) {
-    const P = SU_DIVE, seg = (m, a, b) => clamp((m - a) / (b - a), 0, 1);
+    const P = SU_DIVE, seg = (m, a, b) => clamp((m - a) / (b - a), 0, 1), R = SU_RIDE;
+    // the first leap, out of the dive
     if (air != null && air <= -1) { const m = -1 - air; return m < 0.5 ? suBlend(P.stretch, P.tuck, seg(m, 0, 0.5)) : suBlend(P.tuck, P.reach, seg(m, 0.5, 1)); }
-    if (air != null) return air < 0.25 ? suBlend(P.crouch, P.stretch, seg(air, 0, 0.25)) : air < 0.6 ? suBlend(P.stretch, P.tuck, seg(air, 0.25, 0.6)) : suBlend(P.tuck, P.reach, seg(air, 0.6, 1));
-    if (land < 0.06) return suBlend(P.reach, P.crouch, land / 0.06);
-    // off the last arrow at the end of the shot, springing out toward the ground
-    if (last && s > D - 0.16) return suBlend(P.crouch, P.stretch, seg(s, D - 0.16, D - 0.04));
-    return P.crouch;
+    // in the air: out of the wind-up he springs out long, pulls into the tuck, then reaches down for the next arrow
+    if (air != null) return air < 0.3 ? suBlend(P.wind, P.stretch, seg(air, 0, 0.3)) : air < 0.6 ? suBlend(P.stretch, P.tuck, seg(air, 0.3, 0.6)) : suBlend(P.tuck, P.reach, seg(air, 0.6, 1));
+    // on an arrow: the landing (knees giving), up into the crouch, then bending right forward to wind up the next jump
+    const W = last ? D - 0.3 - (s - land) : R;          // on the last arrow he winds up near the end of the shot
+    if (land < 0.06) return suBlend(P.reach, P.absorb, land / 0.06);
+    if (land < 0.11) return suBlend(P.absorb, P.crouch, seg(land, 0.06, 0.11));
+    if (land < W - 0.07) return P.crouch;
+    if (land < W) return suBlend(P.crouch, P.wind, seg(land, W - 0.07, W));
+    // off the last arrow, springing out toward the ground
+    return last ? suBlend(P.wind, P.stretch, seg(land, W, W + 0.1)) : P.wind;
   },
   topDown(t, q, S) {
     const s = q - SU.td0, D = SU.td1 - SU.td0;
@@ -716,7 +729,7 @@ const SunFx = {
     {
       const B = this.dvb || (this.dvb = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 140; return { c, g: c.getContext('2d') }; })());
       B.g.clearRect(0, 0, 128, 140); this.diver(B.g, 60, 84, s, HP.pose);
-      const land = HP.air == null ? HP.land : 1, sq = land < 0.08 ? 1 - 0.06 * Math.sin(land / 0.08 * Math.PI) : 1, sc = lerp(1, 0.3, HP.depth) * sq, sx = sc * (2 - sq);
+      const sq = HP.pose.sq, sc = lerp(1, 0.3, HP.depth) * sq, sx = sc * (2 - sq);
       U.save(); U.imageSmoothingEnabled = false; if (HP.flip) { U.translate(Math.round(HP.x * 2), 0); U.scale(-1, 1); U.translate(-Math.round(HP.x * 2), 0); }
       U.drawImage(B.c, Math.round(HP.x * 2 - 60 * sx), Math.round(HP.y * 2 - (84 + (HP.pose.lFy + HP.pose.rFy) / 2) * sc), Math.max(1, Math.round(128 * sx)), Math.max(1, Math.round(140 * sc)));
       U.restore();

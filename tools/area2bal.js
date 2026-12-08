@@ -1,0 +1,47 @@
+// Area 2 balance (v0.77.0): a late fight, the elite and the boss of each area 2 act at its usual level (9, 11, 13), all
+// five joined (two on the stage beside him, two on the bench), auto-battle AI. Pair moves aren't loaded here.
+// node tools/area2bal.js [N=20] [only]   (SKILLS=0.4,0.6 to pick timing levels; TWEAK="KITS.roof.hp=4000" to try a value)
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const root = path.join(__dirname, '..');
+const ctx = { console, Math, process, ART: new Proxy({}, { get: () => ({}) }), EVENTS: {} }; vm.createContext(ctx);
+for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', ...fs.readdirSync(path.join(root, 'js', 'foes')).filter(n => n.endsWith('-moves.js')).map(n => 'foes/' + n.slice(0, -3)), 'party-moves', 'arts', 'items', 'gear', 'weapons', 'levels', 'plus/hero', 'plus/mage', 'plus/duelist', 'plus/archer', 'plus/healer', 'lessons', 'glossary', 'auto', 'acts', 'area2']) vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8').replace(/^const /gm, 'var ').replace(/^let /gm, 'var '), ctx);
+ctx.N = +process.argv[2] || 20; ctx.ONLY = process.argv[3] || ''; ctx.SKILLS = (process.env.SKILLS || '0.4,0.6,0.8').split(',').map(Number);
+ctx.TWEAK = process.env.TWEAK || '';
+{ const R = fs.readFileSync(path.join(root, 'js', 'run.js'), 'utf8'), i = R.indexOf('function placeEnemies'); vm.runInContext(R.slice(i, R.indexOf('const ENCOUNTERS', i)), ctx); }
+vm.runInContext(`
+if (TWEAK) eval(TWEAK);
+const at = (kind, LV) => { const st = Object.assign({}, STATS0, KITS[kind].stats); let hp = KITS[kind].hp;
+  for (const k of ['hp','str','mag','def','res','spd','crit']) { const g = lvAvgGain(kind, k, LV); if (k === 'hp') hp += g; else st[k] = (st[k] || 0) + g; }
+  return { kind, hp, hpMax: hp, stats: st }; };
+const a2act = n => n.startsWith(ACTS[4].name) ? 1 : n.startsWith(ACTS[5].name) ? 2 : 3;
+// [name, act, kind of stop, encounter index]
+const ROWS = [];
+for (const a of [4, 5, 6]) { const E = ACTS[a].enc, LV = lvPar(a - 3, 2);
+  E.late.forEach((e, i) => ROWS.push([ACTS[a].name + ': ' + e.name, LV, e, 'fight']));
+  ROWS.push([ACTS[a].name + ': ' + E.elite[0].name, LV, E.elite[0], 'elite']);
+  ROWS.push([ACTS[a].name + ': ' + E.boss[0].name, LV, E.boss[0], 'boss']); }
+const ON = ['mage', 'duelist'], BENCH = ['archer', 'healer'];
+for (const [name, LV, enc, kind] of ROWS) {
+  if (ONLY && !name.toLowerCase().includes(ONLY.toLowerCase())) continue;
+  const H = at('hero', LV);
+  const sc = enc.scale || (kind === 'fight' && ACTS[3 + a2act(name)].foeScale) || null;
+  const foes = placeEnemies(enc.kinds).map(e => !sc ? e : Object.assign(e, { hpMax: Math.round(KITS[e.kind].hp * (sc.hp || 1)), stats: { str: Math.round(KITS[e.kind].stats.str * (sc.str || 1)) } }));
+  const def0 = { name: enc.name, heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y, hp: H.hp, hpMax: H.hp, stats: H.stats }], enemies: foes };
+  const def = enc.solo ? def0 : withParty(def0, ON.map(k => at(k, LV)), BENCH.map(k => at(k, LV)));
+  def.act = a2act(name); def.area = 2;
+  const row = [];
+  for (const SKILL of SKILLS) {
+    let won = 0, T = 0, hpLeft = 0, foeLeft = 0;
+    for (let s = 1; s <= N; s++) {
+      const F = makeFight(def, { seed: s, windows: 'normal' }), B = botMake(F, { seed: s, skill: SKILL, auto: true });
+      while (!F.over && F.t < 1500) { botStep(B); F.step(); F.events.length = 0; }
+      const hs = F.units.filter(u => u.side === 'hero'), es = F.units.filter(u => u.side === 'enemy' && KITS[u.kind] && (true));
+      if (F.over === 'won') { won++; hpLeft += hs.reduce((a, u) => a + Math.max(0, u.hp), 0) / hs.reduce((a, u) => a + u.hpMax, 0); }
+      else { foeLeft += es.reduce((n, e) => n + Math.max(0, e.hp), 0) / Math.max(1, es.reduce((n, e) => n + e.hpMax, 0)); }
+      T += F.t;
+    }
+    row.push(Math.round(SKILL * 100) + '%: won ' + won + '/' + N + ' (' + Math.round(100 * hpLeft / Math.max(1, won)) + '% hp left' + (won < N ? ', foe ' + Math.round(100 * foeLeft / (N - won)) + '% on losses' : '') + ', ' + Math.round(T / N) + ' s)');
+  }
+  console.log(name.padEnd(30) + ' lv' + LV + '  ' + row.join('   '));
+}
+`, ctx);

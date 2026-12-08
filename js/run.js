@@ -275,7 +275,9 @@ const Run = {
     if (typeof hunterJoins === 'function') enc = hunterJoins(s, enc, kind);          // (v0.51.0) the hunter may drop in
     const all = (enc.solo ? [] : s.party || []).map(p => ({ kind: p.kind, hp: p.hp, hpMax: p.hpMax, stats: this.statsOf(p.kind), od: p.od || 0 }));          // (v0.62.0: od, the ultimate's gauge, carried)
     // (v0.56.0) an encounter may scale its enemies (scale: { hp, str }), for a stand-in boss tuned to the party's levels
-    const foes = placeEnemies(enc.kinds).map(e => !enc.scale ? e : Object.assign(e, { hpMax: Math.round(KITS[e.kind].hp * (enc.scale.hp || 1)), stats: { str: Math.round(KITS[e.kind].stats.str * (enc.scale.str || 1)) } }));
+    // (v0.77.1) an act may scale its common fights too (foeScale: area 2's later acts, whose monsters meet a stronger party)
+    const sc = enc.scale || (kind === 'fight' && typeof ACTS !== 'undefined' && ACTS[s.act] && ACTS[s.act].foeScale) || null;
+    const foes = placeEnemies(enc.kinds).map(e => !sc ? e : Object.assign(e, { hpMax: Math.round(KITS[e.kind].hp * (sc.hp || 1)), stats: { str: Math.round(KITS[e.kind].stats.str * (sc.str || 1)) } }));
     const def = withParty({ name: enc.name, heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y, hp: s.hp, hpMax: s.hpMax, stats: this.stats(), od: s.od || 0 }], enemies: foes },
       all.slice(0, PARTY_MAX), all.slice(PARTY_MAX));          // (v0.38.0) the first two on the stage, the rest on the bench
     if ((s.act || 1) > 1 && typeof actField === 'function') def.field = actField(s, kind);          // (v0.47.0) acts 2 and 3 have their own places

@@ -37,7 +37,7 @@
     },
   };
   ACTS[5] = {
-    name: 'The Storm Ridge', field: 'steppe', elite: 'steppe', bossField: 'steppe', area: 2,
+    name: 'The Storm Ridge', field: 'steppe', elite: 'steppe', bossField: 'steppe', area: 2, foeScale: { hp: 1.3, str: 1.3 },          // (v0.77.1) its common fights: the party is 2 levels higher here
     enc: {
       early: ok([
         { name: 'Two Storm Kites', kinds: ['kite', 'kite'] },
@@ -50,12 +50,12 @@
         { name: 'Two Thunder Rams', kinds: ['ram', 'ram'] },
         { name: 'Ram, Kite and Jackal', kinds: ['ram', 'kite', 'jackal'] },
       ]),
-      elite: [{ name: 'Elite: two Thunder Rams', kinds: ['ram', 'ram'], scale: { hp: 1.4, str: 1.15 } }],
-      boss: [{ name: 'The Hunter\'s Nest (stand-in)', kinds: ['kite', 'hunter', 'kite'], scale: { hp: 1.5, str: 1.25 }, standIn: true }],
+      elite: [{ name: 'Elite: two Thunder Rams', kinds: ['ram', 'ram'], scale: { hp: 2.6, str: 1.85 } }],          // (v0.77.1: tools/area2bal.js, 11/20 at 40%)
+      boss: [{ name: 'The Hunter\'s Nest (stand-in)', kinds: ['kite', 'hunter', 'kite'], scale: { hp: 2.4, str: 1.7 }, standIn: true }],
     },
   };
   ACTS[6] = {
-    name: 'The Ember Hills', field: 'steppe', elite: 'steppe', bossField: 'steppe', area: 2,
+    name: 'The Ember Hills', field: 'steppe', elite: 'steppe', bossField: 'steppe', area: 2, foeScale: { hp: 1.55, str: 1.5 },          // (v0.77.1) its common fights: the party is 4 levels higher here
     enc: {
       early: ok([
         { name: 'An Ember Whelp', kinds: ['whelp'] },
@@ -67,7 +67,7 @@
         { name: 'Whelp, Ram and Kite', kinds: ['whelp', 'ram', 'kite'] },
         { name: 'Whelp and two Jackals', kinds: ['whelp', 'jackal', 'jackal'] },
       ]),
-      elite: [{ name: 'Elite: three Ember Whelps', kinds: ['whelp', 'whelp', 'whelp'], scale: { hp: 1.2, str: 1.1 } }],
+      elite: [{ name: 'Elite: three Ember Whelps', kinds: ['whelp', 'whelp', 'whelp'], scale: { hp: 1.35, str: 1.25 } }],          // (v0.77.1: 10/20 at 40%)
       boss: [{ name: 'The Dragon (stand-in)', kinds: ['whelp', 'whelp', 'whelp'], scale: { hp: 2.2, str: 1.4 }, standIn: true }],
     },
   };

@@ -615,7 +615,7 @@ const HeroFx = {
     const k = (t - U.t0 - 0.14) / (this.fullAt(U.a) - U.t0 - 0.14);          // (v0.56.1: filling until full charge, after the second key)
     if (k < 0 || k > 1.05) return;
     const v = V.of(U.a.actor);
-    if (!v.p || !v.art.edge) return;
+    if (!v.p || !v.art.edge || (V.bladeOff && V.bladeOff(U.a.actor, t))) return;          // (v0.70.8) no sword in his hands to charge
     const [e0, e1] = v.art.edge(v.p), H = this.heat(U.a), K = clamp(k, 0, 1) * (0.35 + 0.65 * H);
     for (let i = 0, N = Math.round(14 + 26 * H); i < N; i++) {
       const ph = (t * (1.2 + K * 2) + hash2(i, 3, 9)) % 1, r = (1 - ph) * (30 + hash2(i, 4, 9) * 26), a0 = hash2(i, 6, 9) * TAU + ph * 3;
@@ -643,7 +643,7 @@ const HeroFx = {
       if (n !== s.n && v) { this.heatChange(V, u, v, n - s.n, t); s.n = n; }
       s.shown += (n - s.shown) * clamp((t - s.t) * 8, 0, 1); s.t = t;
       const k = s.shown / u.heatMax;
-      if (u.down || k < 0.04 || !v || !v.p || !v.art.edge) continue;
+      if (u.down || k < 0.04 || !v || !v.p || !v.art.edge || (V.bladeOff && V.bladeOff(u, t))) continue;          // (v0.70.8) no fire where his sword isn't
       const [e0, e1] = v.art.edge(v.p), ox = v.x, oy = v.y + v.lift;
       const ax = ox + e0.x, ay = oy + e0.y, bx = ox + e1.x, by = oy + e1.y, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
       const len = 3 + 10 * k, reach = 0.3 + 0.7 * k, r = 1.6 + 1.2 * k;
@@ -674,15 +674,18 @@ const HeroFx = {
   // (v0.15.3) A charge key of his ultimate is answered: in time, the blade flares and fire lifts round his
   // feet, bigger for a clean key; missed, a dull grey puff. It counts in the tally like a cut.
   chargeKey(V, e) {
-    const a = e.act, g = e.grade, hit = g === 'clean' || g === 'good', hv = V.of(a.actor), T = e.t, U = this.ult;
+    const a = e.act, g = e.grade, hit = g === 'clean' || g === 'good', T = e.t, U = this.ult;
+    // (v0.70.8) his sword in the partner's hands (a pair move): the key's fire goes to the one holding it
+    const off = V.bladeOff && V.bladeOff(a.actor, T) && typeof PairScene !== 'undefined' && PairScene.S ? PairScene.S.a.partner : null;
+    const hv = V.of(off || a.actor), at = off || a.actor;
     if (U && U.a === a) { U.said.push({ t: T, g }); if (hit) U.hits++; }
     if (typeof PartyFx !== 'undefined' && PartyFx.of(a.actor)) { PartyFx.beat(V, e); return; }
     const b = V.bladeAt(hv);
     if (hit) {
       Sfx.play(g === 'clean' ? 'hitClean' : 'hitGood');
       Fx.kind('flare', { x: b.x, y: b.y - 10, r: g === 'clean' ? 22 : 15, ang: 90, life: 0.22, t0: T });
-      Fx.kind('tongues', { x: a.actor.x, y: a.actor.y + 1, w: 12, n: g === 'clean' ? 7 : 4, h: g === 'clean' ? 16 : 10, life: 0.45, t0: T, spread: 0.3, follow: hv });
-      Fx.ring({ x: a.actor.x, y: a.actor.y, t0: T, r0: 4, r1: g === 'clean' ? 36 : 24, life: 0.3, tones: [EMB[5], EMB[4], EMB[2]] });
+      Fx.kind('tongues', { x: at.x, y: at.y + 1, w: 12, n: g === 'clean' ? 7 : 4, h: g === 'clean' ? 16 : 10, life: 0.45, t0: T, spread: 0.3, follow: hv });
+      Fx.ring({ x: at.x, y: at.y, t0: T, r0: 4, r1: g === 'clean' ? 36 : 24, life: 0.3, tones: [EMB[5], EMB[4], EMB[2]] });
       V.lights.push({ follow: hv, r: g === 'clean' ? 60 : 40, col: [255, 170, 100], a: g === 'clean' ? 0.4 : 0.25, t0: T, life: 0.2 });
     } else {
       Sfx.play('hitMiss');

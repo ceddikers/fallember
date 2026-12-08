@@ -1450,7 +1450,9 @@ const View = {
       // (v0.52.0) kindled: lit in their colour, pulsing at 10 steps a second
       const kin = !flash && v.u.kindled && !v.u.down && KINDLE[v.u.kind] ? 0.1 + 0.08 * (0.5 + 0.5 * Math.sin(Math.floor(t * 10) / 10 * 7)) : 0;
       const key = (live ? live.key : Object.values(p).map(n => Math.round(n * 4)).join()) + '|' + Looks.key(v.u.kind) + '|' + flash + (kin ? '|k' + kin.toFixed(2) : '') + sk + (cloth ? '|' + cloth.key : '') + (duelBare(v.u, t) ? '|bare' : '') + (duelMaskHand(v.u, t) ? '|mh' : '') + (this.bladeOff && this.bladeOff(v.u, t) ? '|nb' : '');
-      if (key !== v.key) { v.key = key; v.art.draw(p, v.st, { tint: flash ? { color: '#ffffff', a: flash } : kin ? { color: KINDLE[v.u.kind].tones[1], a: kin } : null, smear, cloth, live, bare: duelBare(v.u, t), maskHand: duelMaskHand(v.u, t), noBlade: !!(this.bladeOff && this.bladeOff(v.u, t)) }); }          // (u.bare: the duelist with his mask off, for the stance to come)
+      const hs = this.heldSword ? this.heldSword(v.u, t, p) : null;          // (v0.70.7) someone else's sword in the far hand (a pair move)
+      const key2 = key + (hs ? '|hs' + Math.round(hs.ang == null ? 999 : hs.ang) : '');
+      if (key2 !== v.key) { v.key = key2; v.art.draw(p, v.st, { heroSword: hs, tint: flash ? { color: '#ffffff', a: flash } : kin ? { color: KINDLE[v.u.kind].tones[1], a: kin } : null, smear, cloth, live, bare: duelBare(v.u, t), maskHand: duelMaskHand(v.u, t), noBlade: !!(this.bladeOff && this.bladeOff(v.u, t)) }); }          // (u.bare: the duelist with his mask off, for the stance to come)
       v.lit = Light.at(v.x);
       // afterimages, each kept like a sprite until its pose changes
       v.ghosts = this.ghostsOf(v, t);

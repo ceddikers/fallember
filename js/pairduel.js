@@ -32,6 +32,29 @@ const CF = {
 // the twelve cuts of the flurry: each gap shorter than the one before (0.24 s down to 0.12 s)
 CF.fl = (function () { const T = [CF.fl0]; for (let i = 1; i < 12; i++) T.push(+(T[i - 1] + 0.24 - 0.12 * (i - 1) / 10).toFixed(3)); return T; })();
 // (v0.70.6) camera trick: the two split screens (zooms: the throw across, the throw up). (v0.70.7: the shots from under the ice taken out)
+// (v0.70.7) he throws the sword from where the tornado left him, in among them, and leaps back beside the duelist
+// after the catch, at CF_HB
+const CF_HB = CF.str[0] - 0.1;
+// (v0.70.7) the hero's sword in the duelist's far hand, from the catch to the throw back up (m.pair.heldSword): its
+// angle (degrees, 0 ahead, 90 down), null for the pose's own. Up in a salute at the catch, spun twice through his key
+// string, trailing behind him ready; in the flurry the even cuts are its: a big swing over (down) or under (rising),
+// the odd ones the rapier's, the sword drawn back between; level ahead for his last pass; up for the throw back
+const CF_SW = [[-140, 50], null, [130, -50], null];          // the sword's cuts: from, to
+function cfSwordAng(q) {
+  if (q < CF.catch || q >= CF.back) return null;
+  if (q < CF.str[0] - 0.12) return -70;
+  if (q < CF.str[3] + 0.1) return -70 + 720 * smooth((q - CF.str[0] + 0.12) / (CF.str[3] - CF.str[0] + 0.22));
+  if (q < CF.fl0 - 0.07) return lerp(-70, 200, smooth((q - CF.str[3] - 0.1) / 0.1));
+  if (q < CF.coup - 0.2) {
+    let j = 0; for (let i = 0; i < CF.fl.length; i++) if (CF.fl[i] - 0.07 <= q) j = i;
+    const T = CF.fl[j], W = CF_SW[j % 4];
+    if (W) return lerp(W[0], W[1], easeOut((q - T + 0.07) / 0.11));
+    const P = CF_SW[(j + 3) % 4];          // a rapier cut: the sword drawn back from where its last swing ended
+    return lerp(P ? P[1] : 200, 200, smooth((q - T + 0.07) / 0.1));
+  }
+  if (q < CF.back - 0.2) return 8;
+  return -100;
+}
 // (v0.70.7) smoother: one zoom on both sides (each fighter in the middle of his half, so neither shows twice), the
 // second camera still (set where its fighter stands, not following his sprite), and the line sliding in and out with
 // the second picture riding on it instead of popping
@@ -82,10 +105,11 @@ MOVES.crossfire = {
     { at: CF.tor[1], input: 'press', hop: 1, wt: 4, str: 0.5, mag: 0.2, wind: -0.14, sfx: 'windB', cfTor: 1,
       keys: [[-0.16, 'cwLow', 0.1], [0, 'cwCut', 0.05, 'in'], [0.2, 'cwCutF', 0.1, 'out'], [0.36, 'cwLow', 0.12]] },
     { at: CF.tor[2], input: 'press', hop: 0, all: true, wt: 8, str: 0.8, mag: 0.3, wind: -0.2, sfx: 'windC', cfTor: 2,
-      keys: [[-0.16, 'cwLow', 0.1], [0, 'cwCut', 0.05, 'in'], [0.22, 'cwCutF', 0.12, 'out'], [CF.leap - CF.tor[2], 'hop', 0.08], [CF.leap - CF.tor[2] + 0.3, 'settle', 0.08]] },
+      keys: [[-0.16, 'cwLow', 0.1], [0, 'cwCut', 0.05, 'in'], [0.22, 'cwCutF', 0.12, 'out'], [CF.leap - CF.tor[2], 'settle', 0.1]] },
     // the throw: the burning sword, end over end, to him (no key: it goes with the whirl)
     { at: CF.toss, input: 'auto', from: 14, beat: true, wt: 0, cfToss: true,
-      keys: [[-0.22, 'gatherA', 0.12], [0, 'cutA', 0.05, 'in'], [0.16, 'followA', 0.12, 'out'], [0.6, 'ready', 0.3]] },          // (his cut, turned to the duelist, letting go)
+      keys: [[-0.22, 'gatherA', 0.12], [0, 'cutA', 0.05, 'in'], [0.16, 'followA', 0.12, 'out'], [0.6, 'ready', 0.3],
+        [CF_HB - CF.toss, 'hop', 0.08], [CF_HB - CF.toss + 0.4, 'settle', 0.06], [CF_HB - CF.toss + 0.7, 'ready', 0.25]] },          // (his cut, turned to the duelist, letting go; then (v0.70.7) the leap back)
     // his key string, the burning sword in his hand
     ...CF.str.map((at, i) => ({ at, input: 'press', beat: true, wt: 0, wind: -0.06, sfx: 'rune', ult: 'charge', pairRune: 4 + i, cfStr: i, keys: [] })),
     // the flurry: twelve blinks round them, on his stats, each as good as the key of the string it follows
@@ -121,10 +145,12 @@ MOVES.crossfire = {
       return L;
     },
     overlay: (t, q, S) => CrossFx.overlay(t, q, S),
-    // (v0.69.1) cut-ins: the duelist's wink as he catches the sword; the hero as he runs back in (v0.70.6: before the split screen)
-    cutins: [[CF.wink - 0.12, 'duelist', 0.8, { y: 46, side: -1, spark: [0.6, 0.42] }], [CF.run - 0.02, 'hero', 0.42, { y: 230, side: 1 }]],
+    // (v0.69.1) cut-ins: the duelist's wink as he catches the sword; the hero (v0.70.7) once he has his sword back
+    cutins: [[CF.wink - 0.12, 'duelist', 0.8, { y: 46, side: -1, spark: [0.6, 0.42] }], [CF.grab + 0.02, 'hero', 0.36, { y: 46, side: 1 }]],
     // his sword is out of his hands from the throw until he catches it again in the air
     bladeOff: [[CF.toss, CF.grab]],
+    // (v0.70.7) and in the duelist's far hand, beside his own rapier, from the catch to the throw back
+    heldSword: q => (q >= CF.catch && q < CF.back ? { ang: cfSwordAng(q) } : null),
     shots: [
       [1.6, 'wide', 1.1, 0, 0.03],
       [2.4, 'pair', 2.0, 0.5, 0.04],
@@ -135,7 +161,7 @@ MOVES.crossfire = {
       [CF.bare - 0.5, 'faceP', 3.0, 0.15, 0.05],          // the mask comes off, close
       [CF.torIn, 'foes', 1.4, 0.25, 0.02],                // the tornado
       [CF.tor[2] - 0.1, 'foes', 1.65, 0.1, 0.05],
-      [CF.leap, 'pair', 1.7, 0.25, 0.02],                 // back beside him, the throw
+      [CF.leap, 'pair', 1.4, 0.25, 0.02],                 // (v0.70.7) both of them, far apart: the throw
       [CF.toss - 0.16, 'partner', CF_SPZ, 0.14, 0.015, { dx: AW / 4 / CF_SPZ - 10, dy: -4 }],          // (v0.70.6) the split screen: the duelist's side (v0.70.7: eased in)
       [CF.catch - 0.06, 'faceP', 3.4, 0.14, 0.05],        // the catch, the wink
       [CF.str[0] - 0.15, 'partner', 2.2, 0.2, 0.04],
@@ -180,10 +206,11 @@ MOVES.crossfire = {
       const [mx, my] = A.mid();
       hv.push([CF.torIn - 0.35, hx, hy, 'cut', 0, false], [CF.torIn, mx - 6, my + 2, 'in', 0, false]);
       for (let i = 0, q = CF.torIn + 0.1; q < CF.leap - 0.05; i++, q += 0.09) hv.push([q, mx - 6, my + 2, 'cut', 0, i % 2 === 0]);
-      // and the leap back beside the duelist, turned to him for the throw; then round to watch
+      // (v0.70.7) turned to the duelist, he throws from right there, in among them; after the catch he leaps back
+      // beside the duelist and turns round to watch
       const BX = D[0] + 62, BY = D[1] + 9;
-      hv.push([CF.leap, mx - 6, my + 2, 'cut', 0, true], [CF.leap + 0.2, (mx + BX) / 2, BY - 4, 'out', 46, true], [CF.leap + 0.4, BX, BY, 'in', 0, true]);
-      hv.push([CF.catch + 0.25, BX, BY, 'cut', 0, false]);
+      hv.push([CF.leap, mx - 6, my + 2, 'cut', 0, true], [CF_HB, mx - 6, my + 2, 'cut', 0, true], [CF_HB + 0.2, (mx + BX) / 2, BY - 4, 'out', 46, true], [CF_HB + 0.4, BX, BY, 'in', 0, true]);
+      hv.push([CF_HB + 0.6, BX, BY, 'cut', 0, false]);
       // the flurry: a blink to each cut, round the enemy it lands on, behind and before, low and high
       dv.push([CF.fl0 - 0.2, D[0], D[1], 'cut', 0, false]);
       CF.fl.forEach((T, i) => {
@@ -222,6 +249,13 @@ MOVES.crossfire = {
 PAIR_MOVES['hero+duelist'] = 'crossfire';
 
 // ---------------------------------------------------------------- what it looks like
+// (v0.70.7) the edge of the hero's sword in the duelist's far hand, on the stage, at fight time t
+function cfOffEdge(v, t) {
+  if (!v || !v.p || !ART.duelist.edgeL) return null;
+  const hs = View.heldSword && View.heldSword(v.u, t, v.p); if (!hs) return null;
+  const [a, b] = ART.duelist.edgeL(v.p, hs.ang), s = v.flip ? -1 : 1, y = v.y + (v.lift || 0);
+  return { x0: v.x + a.x * s, y0: y + a.y, x1: v.x + b.x * s, y1: y + b.y };
+}
 const CrossFx = {
   // (v0.70.6) drawn over everything (m.pair.overlay): the split screen's dividing line
   overlay(t, q, S) {
@@ -315,8 +349,8 @@ const CrossFx = {
       if (due('cf-td' + k, tk)) { const ang = k * 2.1, s = Math.cos(ang) > 0 ? 1 : -1; Fx.dust({ x: mid[0] + Math.cos(ang) * 32, y: mid[1] + Math.sin(ang) * 5, dir: Math.sin(ang) > 0 ? -s : s, n: 3, t0: tk }); }
     }
     // ---- the leap back, and the throw: the sword end over end, burning, from his hand to the duelist's
-    if (due('cf-leap', T0 + CF.leap)) {
-      const T = T0 + CF.leap, f = this.at(a.actor, T);
+    if (due('cf-leap', T0 + CF_HB)) {
+      const T = T0 + CF_HB, f = this.at(a.actor, T);
       Sfx.play('windB', T - t);
       Fx.dust({ x: f.x, y: f.y, dir: -1, n: 6, t0: T });
       Fx.ring({ x: f.x, y: f.y, t0: T, r0: 6, r1: 50, life: 0.4, tones: CF_FIRE });
@@ -325,14 +359,13 @@ const CrossFx = {
     if (live(toss) && due('cf-toss', T0 + CF.toss)) {
       const T = T0 + CF.toss, h = this.at(a.actor, T), d = this.at(p, T0 + CF.catch);
       Sfx.play('itemToss', T - t); Sfx.play('ignite', T - t + 0.05);
-      Fx.kind('cfSword', { x0: h.x - 10, y0: h.y - 30, x1: d.x + 6, y1: d.y - 40, arc: 46, spin: -16, t0: T, life: CF.catch - CF.toss, seed: 41 });
+      Fx.kind('cfSword', { x0: h.x - 10, y0: h.y - 30, x1: d.x - 8, y1: d.y - 34, arc: 62, spin: -16, t0: T, life: CF.catch - CF.toss, seed: 41 });
     }
     // ---- the catch: in a salute, the sword up before his face, and it takes light; then the wink
     if (live(toss) && due('cf-catch', T0 + CF.catch)) {
       const T = T0 + CF.catch, d = this.at(p, T), END = T0 + CF.back;
       Sfx.play('flCatch', T - t); Sfx.play('ignite', T - t + 0.03);
-      Fx.kind('cfHeld', { v: dv, t0: T, life: END - T });
-      a.cfFire2 = Fx.kind('fsBladeFire', { v: dv, t0: T, life: END - T, k0: 0.75, k1: 0.75, ramp: 0.1, seed: 33 });
+      a.cfFire2 = Fx.kind('fsBladeFire', { v: dv, edge: tt => cfOffEdge(dv, tt), t0: T, life: END - T, k0: 0.7, k1: 0.7, ramp: 0.1, seed: 33 });          // (v0.70.7) on the sword in his far hand
       Fx.ring({ x: d.x + 14, y: d.y - 20, t0: T, r0: 3, r1: 30, ry: 0.3, life: 0.26, tones: CF_FIRE });
       Fx.ring({ x: d.x, y: d.y, t0: T + 0.02, r0: 8, r1: 70, life: 0.5, tones: CF_SPARK });
       Fx.sparks({ x: d.x + 4, y: d.y - 40, dx: 0, dy: -1, n: 22, speed: 140, t0: T, tones: CF_FIRE });
@@ -466,12 +499,24 @@ const CrossFx = {
       return;
     }
     if (d.cfFl != null) {
-      // a cut of the flurry: left hanging in the air, burning, until the end; a Mark more
+      // a cut of the flurry, left hanging in the air until the end; a Mark more. (v0.70.7) Two blades, each its own
+      // shape: the hero's sword (even cuts) a big burning crescent along its swing, over or under; his rapier (odd
+      // cuts) three quick thrusts and a thin violet line; the last both at once
       if (!hit) { Fx.sparks({ x: c.x, y: c.y, dx: 0, dy: 1, n: 3, speed: 40, t0: T, tones: ASH.slice(2) }); return; }
       a.cfM.set(u, (a.cfM.get(u) || 0) + 1);
-      const i = d.cfFl;
-      Fx.kind('cfSlash', { x: c.x + (hash2(i, 1, 811) - 0.5) * 10, y: c.y + (hash2(i, 2, 811) - 0.5) * 16 - CF_FLUP[i] * 0.2, len: 40 + (i % 3) * 8, ang: CF_FLANG[i], t0: T, life: Math.max(0.4, a.t0 + CF.proc - T + 0.05), fire: i % 2 === 0, seed: 820 + i });
-      Fx.sparks({ x: c.x, y: c.y, dx: i % 2 ? -1 : 1, dy: -0.3, n: 8, speed: 170, t0: T, tones: i % 2 ? CF_SPARK : CF_FIRE });
+      const i = d.cfFl, o = this.at(a.partner, T), dir = o.flip ? -1 : 1, hang = Math.max(0.4, a.t0 + CF.proc - T + 0.05), last = i === CF.fl.length - 1;
+      const cy = c.y + (hash2(i, 2, 811) - 0.5) * 10 - CF_FLUP[i] * 0.15;
+      if (i % 2 === 0 || last) {
+        const W = CF_SW[i % 4] || CF_SW[0], R = 30 + (i % 3) * 4, pts = [];
+        for (let k = 0; k <= 20; k++) { const an = lerp(W[0], W[1], k / 20) * D2R, cx = Math.cos(an) * dir, sy = Math.sin(an) * 0.62; pts.push({ ox: c.x + cx * R, oy: cy + sy * R, ix: c.x + cx * R * 0.74, iy: cy + sy * R * 0.74 }); }
+        Fx.kind('pfSwing', { pts, sw: 0.08, wide: 1.1, until: a.t0 + CF.proc, t0: T - 0.03, life: hang + 0.05, seed: 830 + i });
+        Fx.sparks({ x: c.x, y: cy, dx: dir, dy: -0.3, n: 10, speed: 180, t0: T, tones: CF_FIRE });
+      }
+      if (i % 2 === 1 || last) {
+        Fx.kind('cfThrust', { x: c.x, y: cy, dir, t0: T - 0.05, life: 0.3, seed: 840 + i });
+        Fx.kind('cfSlash', { x: c.x + (hash2(i, 1, 811) - 0.5) * 8, y: cy, len: 38 + (i % 3) * 8, ang: CF_FLANG[i], t0: T, life: hang, fire: false, seed: 820 + i });
+        Fx.sparks({ x: c.x, y: cy, dx: -dir, dy: -0.3, n: 8, speed: 170, t0: T, tones: CF_SPARK });
+      }
       V.lights.push({ x: c.x, y: c.y, r: 36, col: [220, 160, 255], a: 0.26, t0: T, life: 0.12 });
       V.shake = { t0: T, amp: 1 + (i > 7 ? 1 : 0) };
       return;
@@ -550,7 +595,22 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
     seg(0, 17, 0, '#ffffff');
     for (let i = 0; i < 10; i++) { const ph = (dt * 3 + hash2(i, 1, e.seed)) % 1, bk = clamp(k - ph * 0.3, 0, 1); q.fillStyle = ph < 0.3 ? CF_FIRE[0] : CF_FIRE[2]; q.fillRect(Math.round(lerp(e.x0, e.x1, bk) + (hash2(i, 2, e.seed) - 0.5) * 8), Math.round(lerp(e.y0, e.y1, bk) - e.arc * 4 * bk * (1 - bk) + ph * 18), 1, 1); }
   },
-  // the hero's sword in the duelist's hand: a broad steel blade over his rapier, from his guard to its point
+  // (v0.70.7) his rapier's thrusts: three quick lines shooting through the enemy from his side, high, middle and low,
+  // one after another, white at the point, violet behind, gone as fast
+  cfThrust(q, e, u, dt) {
+    for (let k = 0; k < 3; k++) {
+      const d = dt - k * 0.05; if (d < 0 || d > 0.16) continue;
+      const out = clamp(d / 0.04, 0, 1), back = clamp((d - 0.07) / 0.09, 0, 1), y = e.y + [-7, 0, 6][k], tilt = [-0.12, 0.04, 0.16][k];
+      const x0 = e.x - e.dir * 34, L = 50 * out, L0 = 50 * back;
+      for (let s = L0; s <= L; s++) {
+        const x = Math.round(x0 + e.dir * s), yy = Math.round(y + tilt * (s - 34));
+        q.fillStyle = s > L - 4 ? '#ffffff' : s > L - 14 ? CF_DUEL[3] : CF_DUEL[2]; q.fillRect(x, yy, 1, 1);
+        if (s > L - 3) { q.fillStyle = CF_DUEL[4]; q.fillRect(x, yy - 1, 1, 1); q.fillRect(x, yy + 1, 1, 1); }
+      }
+      if (out >= 1 && back <= 0) { q.fillStyle = '#ffffff'; q.fillRect(Math.round(x0 + e.dir * 50) - 1, Math.round(y + tilt * 16) - 1, 3, 3); }
+    }
+  },
+  // (the hero's sword over his rapier, v0.69: retired in v0.70.7 for the sword in his far hand)
   cfHeld(q, e) {
     const E = pfEdge(View, e.v); if (!E) return;
     const dx = E.x1 - E.x0, dy = E.y1 - E.y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, n = Math.round(L);

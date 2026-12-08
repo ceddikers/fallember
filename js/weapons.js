@@ -624,7 +624,8 @@ function lookLantern(G, R, p) {
 // ---------------------------------------------------------------- the light of the best weapons
 // A weapon with a glow lights the stage round it a little, breathing; one with an aura gives off its own small things
 // (embers, motes of light, stars). The view asks for both each frame (View.glows, View.drawFx).
-const lookPoint = (v, k) => {
+const lookPoint = (v, k, t) => {
+  if (typeof View !== 'undefined' && View.bladeOff && View.bladeOff(v.u, t)) return null;          // (v0.70.8) his sword in someone else's hands (a pair move)
   if (v.art.edge && v.p && !v.art.crystal) { const [a, b] = v.art.edge(v.p); return { x: v.x + lerp(a.x, b.x, k) * (v.flip ? -1 : 1), y: v.y + v.lift + lerp(a.y, b.y, k) }; }
   if (v.art.crystal && v.p) { const c = v.art.crystal(v.p); return { x: v.x + c.x, y: v.y + v.lift + c.y }; }
   return null;
@@ -633,7 +634,7 @@ function lookGlows(vis, t, out) {
   for (const v of vis) {
     if (v.u.side !== 'hero' || v.u.down || !v.p || (v.alpha !== undefined && v.alpha <= 0)) continue;
     const L = Looks.of(v.u.kind); if (!L || !L.glow) continue;
-    const at = lookPoint(v, 0.6); if (!at) continue;
+    const at = lookPoint(v, 0.6, t); if (!at) continue;
     out.push({ x: at.x, y: at.y, r: L.aura ? 22 : 16, col: hexRGB(L.glow), a: (L.aura ? 0.16 : 0.1) + 0.04 * Math.sin(t * 3.1 + v.u.id) });
   }
 }
@@ -644,7 +645,7 @@ function lookFx(vis, q, t) {
     const cols = (L.soul || L.core || L.rune || L.crystal || L.lamp || [L.glow, L.glow, L.glow, '#ffffff']).slice(1);
     for (let i = 0; i < 5; i++) {
       const life = 1.1, ph = ((t + i * 0.23 + v.u.id * 0.37) % life) / life, seed = Math.floor((t + i * 0.23 + v.u.id * 0.37) / life) * 7 + i;
-      const at = lookPoint(v, 0.15 + hash2(seed, 3, 9) * 0.8); if (!at) continue;
+      const at = lookPoint(v, 0.15 + hash2(seed, 3, 9) * 0.8, t); if (!at) continue;
       let x = at.x, y = at.y;
       if (L.aura === 'embers') { x += Math.sin(ph * 6 + i) * 1.5; y -= ph * 10; }
       else if (L.aura === 'motes') { x += (hash2(seed, 5, 9) - 0.5) * 6; y += (hash2(seed, 6, 9) - 0.5) * 6 - ph * 3; }

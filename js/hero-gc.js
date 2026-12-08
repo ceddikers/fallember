@@ -401,7 +401,7 @@ ART.heroGC = {
     // a fast swing: the path the blade swept, white-hot at the front, ember, then crimson and torn. Its
     // edges are worked out first (working one out draws a frame of its own), then looked up between.
     let path = null;
-    if (o.smear) {
+    if (o.smear && !o.noBlade) {          // (v0.70.8) no sword in his hands, no swing trail
       const n = 24, E = [];
       for (let i = 0; i <= n; i++) E.push(ART.heroGC.edge(poseMix(o.smear.from, p, i / n)));
       path = s => { const u = clamp(s, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), k = u - i; return E[i].map((q, j) => ({ x: lerp(q.x, E[i + 1][j].x, k), y: lerp(q.y, E[i + 1][j].y, k) })); };

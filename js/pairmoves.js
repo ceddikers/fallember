@@ -772,7 +772,7 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
   // fire growing on his raised blade: one body of flame wrapped round the steel and streaming off it (skBlaze), from
   // k0 to k1 over ramp seconds; once her lightning is in it (storm), a white-violet core runs up the edge
   fsBladeFire(q, e, u, dt, t) {
-    const E = pfEdge(View, e.v); if (!E) return;
+    const E = e.edge ? e.edge(t) : pfEdge(View, e.v); if (!E) return;          // (v0.70.7) e.edge: another blade (Crossfire's sword in the duelist's far hand)
     const k = lerp(e.k0, e.k1, clamp(dt / (e.ramp || 1), 0, 1)) * (u > 0.97 ? (1 - u) / 0.03 : 1);
     if (k <= 0.02) return;
     const r = 2.5 + 3.5 * k, pad = 14 + Math.round(10 * k), top = Math.round(14 + 46 * k);

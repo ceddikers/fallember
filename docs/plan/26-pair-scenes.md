@@ -268,3 +268,19 @@ Built in v0.68.0. Every later pair gets its own area, lines, pose, moments and f
 - The split's stutter was the lens dropping `Lens.fx` after every drawn frame while the camera (and so `m.pair.lens`)
   is worked out less often: every other frame showed the main camera in the second half. `Lens.fx` now holds for up
   to 3 drawn frames after it was last set.
+
+### v0.70.8
+
+The user: the hero should throw the sword back while he is still near the enemies (or the split screen is pointless);
+no sword on him while it is away; and the duelist seen using both blades, with more intricate cuts.
+
+- The hero throws from where the tornado left him, in among them, and only leaps back beside the duelist after the
+  catch (`CF_HB = str[0] - 0.1`). The first split screen now has the hero among the enemies on one side.
+- The duelist holds the hero's sword in his far hand beside his rapier from the catch to the throw back
+  (`m.pair.heldSword`, drawn by the duelist's art as `o.heroSword`, burning through `fsBladeFire` with `e.edge`). He
+  salutes with it, spins it twice through his key string and trails it ready (`cfSwordAng`).
+- The flurry takes turns: even cuts are the sword's (a big swing over or under, a fire crescent), odd cuts the
+  rapier's (three quick violet thrusts, `cfThrust`, and a violet slash).
+- Nothing of the sword shows on the hero while it is away: no blade, no swing trail, no Heat fire, no weapon glow,
+  no charge embers. His cut-in comes after he has it back. Fire for the duelist's string keys rises round the
+  duelist, the one holding the sword.

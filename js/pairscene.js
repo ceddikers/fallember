@@ -142,6 +142,13 @@ const PairScene = {
     const k = (psEase[B[3]] || psEase.lin)(clamp((q - A[0]) / (B[0] - A[0]), 0, 1));
     return { x: Math.round(lerp(A[1], B[1], k)), y: Math.round(lerp(A[2], B[2], k)), up: Math.round(lerp(A[4] || 0, B[4] || 0, k)), flip: A[5] == null ? null : A[5] };
   },
+  // (v0.70.7) his sword in the partner's far hand (m.pair.heldSword(q, pose): { ang } in degrees, ang null for the pose's
+  // own; or null when she or he isn't holding it)
+  heldSword(u, t, p) {
+    const S = this.S;
+    if (!S || !S.ported || u !== S.a.partner || !S.P.heldSword) return null;
+    return S.P.heldSword(t - S.t0, p);
+  },
   // his sword out of his hands (m.pair.bladeOff: [[from, to], ...], seconds from the start)
   bladeOff(u, t) {
     const S = this.S;
@@ -477,6 +484,7 @@ const PS_SAY = {
   View.update = function (t) { vUpd.call(this, t); PairScene.tick(this, t); };
   View.posHook = (v, t) => PairScene.posAt(v.u, t);
   View.bladeOff = (u, t) => PairScene.bladeOff(u, t);
+  View.heldSword = (u, t, p) => PairScene.heldSword(u, t, p);
   // (v0.69.1) the scene's slow motion (m.pair.slow: [t, how long, rate], seconds from the start): the clock eases down
   // to the rate and back up over a few hundredths, on the beats that should be seen (a throw, a catch, a hit)
   const vRate0 = View.rate0;

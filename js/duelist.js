@@ -297,6 +297,8 @@ const duelAng = (G, p) => {
   if (Math.sin(ang * D2R) > need) { const lim = Math.asin(clamp(need, -1, 1)) / D2R; ang = Math.cos(ang * D2R) >= 0 ? lim : 180 - lim; }
   return ang;
 };
+// (v0.70.7) the hero's sword when he holds it (Crossfire): its length and tones
+const DUEL_HSWL = 21, DUEL_HSW = { steel: ramp('#a8a4b8'), gold: ramp('#c08a3a'), grip: solid('#3a2418') };
 const duelBlade = (G, p) => { const at = castAt(G.hand, duelAng(G, p)); return [at(1.5), at(DUEL_BLADE)]; };
 
 ART.duelist = {
@@ -312,6 +314,8 @@ ART.duelist = {
   shoulder: p => duelRig(p).sR,
   // the rapier's edge from the guard to the point, for a pose
   edge(p) { return duelBlade(duelRig(p), p); },
+  // (v0.70.7) the edge of a sword in his far hand at an angle (the pose's own if none)
+  edgeL(p, ang) { const at = castAt(duelRig(p).handL, ang == null ? p.wb : ang); return [at(1.5), at(DUEL_HSWL)]; },
   draw(p, st, o = {}) {
     const ch = castRamps(DUEL), R = DUEL.R, G = duelRig(p), look = o.look || DUEL.look;
     const CL = o.cloth || clothRest(ART.duelist.cloth(p, 0));
@@ -321,7 +325,12 @@ ART.duelist = {
     if (CL.cape) { prPart(); prRibbon(CL.cape, 3, 6.2, R.violet, { phase: 0.9 }); }
     prPart(); prRibbon(CL.tail2, 1.5, 2.4, look === 'A' ? R.violetF : R.coatF, { phase: 2.1 });
     // the far arm and the dagger, held reversed (the blade out of the heel of his fist)
-    if (p.wk > 0.5) {
+    if (o.heroSword) {          // (v0.70.7) the hero's sword in his far hand (Crossfire): broad steel, a gold guard
+      const at = castAt(G.handL, o.heroSword.ang == null ? p.wb : o.heroSword.ang);
+      prPart(); prCap(at(-3.5), at(0.5), 0.8, 0.8, DUEL_HSW.grip);
+      prPart(); prCap(at(1.5), at(DUEL_HSWL), 1.5, 0.6, DUEL_HSW.steel, 0.7); prLine(at(2.5), at(DUEL_HSWL - 1.5), DUEL_HSW.steel.h, true);
+      prPart(); prLine(at(1.2, -3), at(1.2, 3), DUEL_HSW.gold.l); prLine(at(0.6, -2.5), at(0.6, 2.5), DUEL_HSW.gold.d);
+    } else if (p.wk > 0.5) {
       const at = castAt(G.handL, p.wb);
       prPart(); prCap(at(1.5), at(8), 0.8, 0.5, R.steel, 0.6); prLine(at(2.5), at(7), R.steel.h, true);
       prPart(); prLine(at(0.6, -1.6), at(0.6, 1.6), R.silver.l);

@@ -416,3 +416,20 @@ every effect is drawn for this move (the end from v0.71.2 is kept, moved earlier
 - New effects: rsGlyph, rsBladeRibbon, rsLance, rsBloom, rsStar, rsGroove, rsCrescent, rsTwister, rsRamp (remade, built
   lap by lap), rsVortex, rsNova, rsBeamTo, rsRibbon, rsEcho, rsHalo, rsStarSpin, rsXcut. Gone: rsFrost, rsCuff, rsTrail,
   rsLift, rsStreak, rsRing, rsSpinRing, rsSpikes, rsDust. 24 presses. The scene runs to 20.1 s.
+
+### v0.71.4
+
+The user on the remade Rime Spiral: "maybe she can build the ice diamond, and then he does a final afterimage jump
+backwards and then dashes through the diamond, shattering it and doing massive damage in many small hits to everything
+as the shards slice them". The end after his blinks is now:
+
+- Her key: her pillar lifts her and every shard swirls in over them into one great diamond (higher than the old crystal).
+- Her key: she snaps the book shut and the diamond locks whole: light races round its edges and down its ridges, a star
+  at its heart, a ring thrown out (rsFacet).
+- His key: a backflip up and away from it, a trail of violet after-images turning with him (the duelist's poses gain
+  the archer's roll channel). He hangs coiled, light gathering on his point (rsCharge).
+- His key: he dashes in a straight line through the diamond's heart (rsDashLine). It bursts; she flings her hand at
+  them and its shards fly through every one of them (rsStorm), 16 small cuts each (rsNick), every Mark going off with
+  the last, and Frozen. Her pillar breaks and she floats down.
+- Gone: the ride down, the spires, the tombs (rsQuake, rsBeam, rsSpires, rsTomb). Still 24 presses; 16 more hits. The
+  scene runs to 20.9 s.

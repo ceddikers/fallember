@@ -20,18 +20,19 @@
 //   the leap       off the top into a spinning star of violet. Black flash. Her key: the book slammed shut, the whole
 //                  spiral breaks into shards that hang in the air.
 //   down through   five of his keys: a blink from shard to shard, the shard bursting, a great X cut through one of them.
-//   the heart      (v0.71.2) her key: a pillar of ice bursts up under her and lifts her over the field, book high;
-//                  every shard swirls in over them and fuses into one great crystal. His key: onto its top. Her key:
-//                  she pulls it down, him riding it; it smashes into the ice, spires of ice erupt in a ring and close
-//                  round each of them, every Mark goes off.
-//   shut           her key: up on her pillar she snaps the book shut, and every spire, tomb and her pillar shatter at
-//                  once. Black flash. Frozen, all of them. She floats down to the ice.
+//   the diamond    (v0.71.4) her key: a pillar of ice bursts up under her and lifts her over the field, book high;
+//                  every shard swirls in over them into one great diamond. Her key: she snaps the book shut and its
+//                  faces lock, light racing round its edges.
+//   the dash       his key: a backflip up and away from it, a trail of after-images behind him; he hangs there coiled,
+//                  light gathering on his point. His key: he dashes straight through it. It bursts, and its shards
+//                  fly through every one of them, many small cuts each, every Mark going off with the last. Frozen.
+//                  Her pillar breaks and she floats down to the ice.
 
 const RS = {
   pose: 4.1, lance: [4.6, 5.15, 5.7], skate: [6.25, 6.7, 7.15, 7.6, 8.1], ramp: 8.85, rise: 0.35,
   run: 9.3, lap: 0.95, laps: 3, jump: 12.2, apex: 12.6, shat: 12.95,
   down: [13.35, 13.8, 14.25, 14.7, 15.15],
-  call: 15.55, fuse: 16.18, ride: 16.25, drop: 16.5, impact: 16.72, burst: 17.35, land: 17.9, after: 18.0, home: 18.7, finish: 20.1,
+  call: 15.55, fuse: 16.18, back: 16.5, perch: 16.92, dash: 17.2, cuts: 16, cut: 0.055, crum: 18.3, land: 18.8, after: 18.9, home: 19.55, finish: 20.9,
 };
 RS.top = +(RS.run + RS.lap * RS.laps).toFixed(3);
 RS.lapKey = Array.from({ length: RS.laps }, (_, n) => +(RS.run + RS.lap * (0.75 + n)).toFixed(3));          // each time he passes the front
@@ -57,21 +58,23 @@ function rsBuilt(q) {
   RS.build.forEach((T, i) => { if (q >= T) n = Math.max(n, 1 + i + Math.min(1, (q - T) / 0.22) * (i === RS.build.length - 1 ? 1.12 : 1.06)); });
   return n;
 }
-// how high her wind holds the i-th of them: up as the ramp rises, a slow bob, slammed down with the crystal
+// how high her wind holds the i-th of them: up as the ramp rises, a slow bob, let fall as she turns to the diamond
 const rsFoeUp = (q, i) => {
-  if (q < RS.ramp + 0.05 || q > RS.impact + 0.3) return 0;
-  const H = 44 + (i % 2) * 14, k = smooth(clamp((q - RS.ramp - 0.05) / RS.rise, 0, 1)), d = 1 - easeIn(clamp((q - RS.impact + 0.05) / 0.07, 0, 1));
+  if (q < RS.ramp + 0.05 || q > RS.call + 0.4) return 0;
+  const H = 44 + (i % 2) * 14, k = smooth(clamp((q - RS.ramp - 0.05) / RS.rise, 0, 1)), d = 1 - easeIn(clamp((q - RS.call - 0.1) / 0.18, 0, 1));
   return (H + Math.sin(q * 2.4 + i * 1.7) * 3) * k * d;
 };
 // where the shards he blinks to hang: down the spiral's path, one beside each of them
 const RS_DOWN_S = [2.6, 2.1, 1.6, 1.1, 0.6];
-const RS_HEART = { up: 150, w: 17, h: 44 };          // the great crystal: how high its middle hangs over the ice, its half width and half height
+const RS_HEART = { up: 115, w: 17, h: 44 };          // the great diamond: how high its middle hangs over the ice, its half width and half height
 const RS_PILLAR = 96;          // how high her pillar lifts her
-// where the crystal's middle is (art y), from the fuse to the impact: hanging over them, then pulled down into the ice
-function rsHeartY(P, q) {
-  const hang = P.G - RS_HEART.up + Math.round(Math.sin(q * 3) * 2);
-  if (q < RS.drop) return hang;
-  return lerp(hang, P.G - RS_HEART.h * 0.55, easeIn(clamp((q - RS.drop) / (RS.impact - RS.drop), 0, 1)));
+// where the diamond's middle is (art y): hanging over them, bobbing
+function rsHeartY(P, q) { return P.G - RS_HEART.up + Math.round(Math.sin(q * 3) * 2); }
+// his back-flip perch and where his dash ends (out past them, off the edge for a wide pack): a straight line from
+// one to the other through the diamond's heart
+function rsDashLine(P) {
+  const px = Math.round(P.cx - 150), ex = Math.round(P.cx + 170), pu = Math.round(RS_HEART.up * (ex - px) / (ex - P.cx));
+  return { px, pu, ex };
 }
 
 MOVES.rimeSpiral = (function () {
@@ -109,36 +112,39 @@ MOVES.rimeSpiral = (function () {
     B.push({ at, input: 'press', beat: true, wt: 0, wind: -0.1, sfx: 'rune', pairRune: 8 + k, rsDownKey: k, keys: [] });
     B.push({ at: at + 0.06, input: 'auto', partner: true, from: i, hop: k, wt: 3, str: 0.6, mark: 1, rsDown: k, keys: [] });
   });
-  // the heart: her key, up on her pillar with the book high, the shards fusing over them
+  // the diamond: her key, up on her pillar with the book high, the shards swirling in over them
   B.push({ at: RS.call, input: 'press', beat: true, wt: 0, wind: -0.25, sfx: 'lance', rsCall: true,
-    keys: [[-0.25, 'gather', 0.08], [0, 'wishCall', 0.04, 'in'], [0.3, 'wishHold', 0.25], [RS.drop - RS.call - 0.28, 'wishPull', 0.14]] });
-  // his key: onto its top
-  const k2 = B.length;
-  B.push({ at: RS.ride, input: 'press', beat: true, wt: 0, wind: -0.15, sfx: 'rune', pairRune: 13, rsRideKey: true, keys: [] });
-  // her key: both arms down, and the crystal with them; it smashes in, the spires erupt and every Mark goes off
-  const k3 = B.length;
-  B.push({ at: RS.drop, input: 'press', beat: true, wt: 0, wind: -0.2, sfx: 'lance', rsDrop: true,
-    keys: [[0, 'wishDown', 0.04, 'in'], [0.16, 'wishDownF', 0.1, 'out'], [RS.burst - RS.drop - 0.35, 'stormUp', 0.16]] });
-  B.push({ at: RS.impact, input: 'auto', partner: true, from: k2, hop: 0, all: true, wt: 10, str: 1.2, reap: 1, rsImpact: true, keys: [] });
-  B.push({ at: RS.impact + 0.06, input: 'auto', from: k3, hop: 0, all: true, wt: 6, mag: 1.1, el: 'frost', rsSpire: true, keys: [] });
-  // shut: the book snapped shut; everything of ice shatters
-  B.push({ at: RS.burst, input: 'press', hop: 0, all: true, wt: 12, mag: 1.8, el: 'frost', wind: -0.3, sfx: 'lance', inflict: { id: 'frozen', n: 1 }, rsBurst: true,
-    keys: [[0, 'rsShut', 0.03, 'in'], [0.18, 'rsShutF', 0.1, 'out'], [0.3, 'hop', 0.15], [RS.land - RS.burst - 0.04, 'braced', 0.05, 'in'], [RS.land - RS.burst + 0.2, 'settle', 0.2]] });
+    keys: [[-0.25, 'gather', 0.08], [0, 'wishCall', 0.04, 'in'], [0.3, 'wishHold', 0.25]] });
+  // her key: the book snapped shut, the diamond locked whole; then her hand flung out at them as it bursts, sending the
+  // shards, and held there
+  B.push({ at: RS.fuse, input: 'press', beat: true, wt: 0, wind: -0.2, sfx: 'lance', rsSeal: true,
+    keys: [[0, 'rsShut', 0.03, 'in'], [0.18, 'rsShutF', 0.1, 'out'], [0.6, 'wishHold', 0.25], [RS.dash - RS.fuse - 0.12, 'csDraw', 0.06], [RS.dash - RS.fuse + 0.02, 'csFling', 0.04, 'in'], [RS.dash - RS.fuse + 0.25, 'csFlingB', 0.12, 'out'],
+      [RS.crum - RS.fuse + 0.1, 'hop', 0.15], [RS.land - RS.fuse - 0.04, 'braced', 0.05, 'in'], [RS.land - RS.fuse + 0.2, 'settle', 0.2]] });
+  // his key: the backflip away from it; his key: the dash through it
+  B.push({ at: RS.back, input: 'press', beat: true, wt: 0, wind: -0.15, sfx: 'rune', pairRune: 13, rsBackKey: true, keys: [] });
+  const kd = B.length;
+  B.push({ at: RS.dash, input: 'press', beat: true, wt: 0, wind: -0.15, sfx: 'rune', pairRune: 14, rsDashKey: true, keys: [] });
+  // the shards: many small cuts through every one of them, every Mark going off with the last; frozen
+  for (let n = 0; n < RS.cuts; n++) {
+    const last = n === RS.cuts - 1;
+    B.push(Object.assign({ at: +(RS.dash + 0.1 + n * RS.cut).toFixed(3), input: 'auto', partner: true, from: kd, hop: 0, all: true, wt: 1, str: last ? 0.5 : 0.24, rsCut: n, keys: [] },
+      last ? { reap: 1, inflict: { id: 'frozen', n: 1 } } : {}));
+  }
   const presses = B.filter(b => b.input === 'press').length;
   return {
     name: 'Rime Spiral', who: 'mage', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'frost', hops: true,
-    hint: 'With the duelist. Your lances; his skating cuts; your ramp, then his laps and your next laps in turns; your shatter; his blinks; your crystal; his ride; your pull; your book shut.',
+    hint: 'With the duelist. Your lances; his skating cuts; your ramp, then his laps and your next laps in turns; your shatter; his blinks; your diamond; your book shut; his flip back; his dash.',
     note: "Once a fight. Takes the duelist's turn too. Both must be in the front three.",
     qte: { groups: Array.from({ length: presses }, (_, i) => [i]) },
     lead: [[0.14, 'gather', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [RS.pose - 0.25, 'stormUp', 0.14, 'out'], [RS.pose, 'flOpen', 0.04, 'in'], [RS.pose + 0.25, 'flOpen', 0.1], [RS.pose + 0.7, 'ready', 0.25]],
     blows: B,
-    tail: [[RS.home - RS.burst + 0.4, 'idle', 0.3]], end: 0.9,
+    tail: [[RS.home - RS.dash + 0.4, 'idle', 0.3]], end: 0.9,
     pair: { who: 'duelist', area: 'frozensea', beatLand: true, portAt: 1.05, bannerOut: 1.0, finish: RS.finish,
       place: { actor: [188, 282], partner: [252, 292] },
       lines: [[2.5, 'mage', 'Ready?', 0.8], [3.3, 'duelist', 'Build it.', 0.7]],
       title: [RS.pose + 0.05, [['RIME', 'mage'], ['SPIRAL', 'duelist']], 1.0],
       foeUp: rsFoeUp,
-      slow: [[RS.skate[4] - 0.04, 0.22, 0.35], [RS.ramp - 0.02, 0.3, 0.45], [RS.apex - 0.12, 0.26, 0.25], [RS.call + 0.08, RS.fuse - RS.call - 0.06, 0.45], [RS.impact - 0.02, 0.16, 0.3], [RS.burst - 0.02, 0.22, 0.28]],
+      slow: [[RS.skate[4] - 0.04, 0.22, 0.35], [RS.ramp - 0.02, 0.3, 0.45], [RS.apex - 0.12, 0.26, 0.25], [RS.call + 0.08, RS.fuse - RS.call - 0.06, 0.45], [RS.fuse - 0.02, 0.18, 0.35], [RS.back + 0.08, 0.28, 0.45], [RS.dash - 0.02, 0.24, 0.2], [RS.dash + 0.25, 0.5, 0.55]],
       cutins: [[RS.ramp - 0.5, 'mage', 0.45, { y: 236, side: -1 }], [RS.jump - 0.45, 'duelist', 0.45, { y: 236, side: 1 }]],
       shots: [
         [1.6, 'wide', 1.1, 0, 0.03],
@@ -161,13 +167,15 @@ MOVES.rimeSpiral = (function () {
         [RS.down[0] - 0.15, 'foes', 1.35, 0.3, 0.03, { dy: -50 }],
         [RS.down[3], 'foes', 1.55, 0.3, 0.03, { dy: -30 }],
         [RS.call - 0.12, 'actor', 2.1, 0.15, 0.02],          // her pillar bursting up under her
-        [RS.call + 0.3, 'wide', 1.02, 0.35, 0.01, { dx: 30, dy: -95 }],          // her up on it, the crystal forming over them
-        [RS.ride - 0.04, 'partnerUp', 2.0, 0.1, 0.03],          // him onto its top
-        [RS.drop - 0.03, 'foes', 1.12, 0.12, 0.02, { dy: -70 }],          // down it comes
-        [RS.impact + 0.02, 'foes', 1.3, 0.06, 0.02, { dy: -20 }],
-        [RS.burst - 0.32, 'actor', 2.3, 0.2, 0.03],          // her, up on the pillar, the book snapped shut
-        [RS.burst + 0.03, 'wide', 1.04, 0.07, 0.02, { dx: 20, dy: -40 }],
-        [RS.land - 0.1, 'actor', 1.9, 0.4, 0.02],
+        [RS.call + 0.3, 'wide', 1.02, 0.35, 0.01, { dx: 30, dy: -70 }],          // her up on it, the diamond forming over them
+        [RS.fuse - 0.12, 'actor', 2.3, 0.15, 0.03],          // the book snapped shut
+        [RS.fuse + 0.1, 'foes', 1.7, 0.2, 0.02, { dy: -95 }],          // the diamond locking whole
+        [RS.back - 0.06, 'partner', 2.0, 0.12, 0.03],          // his flip back
+        [RS.back + 0.14, 'wide', 1.04, 0.3, 0.01, { dx: 10, dy: -90 }],
+        [RS.dash - 0.24, 'partnerUp', 2.3, 0.15, 0.03],          // coiled, close
+        [RS.dash + 0.01, 'wide', 1.0, 0.05, 0.015, { dx: 30, dy: -60 }],          // through it, and the shards
+        [RS.dash + 0.55, 'foes', 1.3, 0.4, 0.02, { dy: -20 }],
+        [RS.crum - 0.08, 'actor', 1.9, 0.4, 0.02],
         [RS.after + 0.2, 'pair', 2.2, 0.5, 0.03],
       ],
       frames: [
@@ -180,8 +188,9 @@ MOVES.rimeSpiral = (function () {
         [RS.apex, 'impact', 0.06, { at: 'partner' }], [RS.apex + 0.06, 'speed', 0.4, { at: 'partner', col: '#eadcff' }],
         [RS.shat, 'speed', 0.4, { at: 'foes', col: '#d8faff', a: 0.4 }],
         [RS.call, 'speed', 0.35, { at: 'actor', col: '#d8faff', a: 0.4 }],
-        [RS.impact, 'speed', 0.5, { at: 'foes', col: '#eadcff', a: 0.5 }],
-        [RS.burst, 'impact', 0.07, { at: 'foes' }], [RS.burst + 0.07, 'speed', 0.6, { at: 'foes', col: '#d8faff' }],
+        [RS.fuse, 'speed', 0.3, { at: 'foes', col: '#d8faff', a: 0.4 }],
+        [RS.back, 'speed', 0.3, { at: 'partner', col: '#eadcff', a: 0.35 }],
+        [RS.dash, 'impact', 0.07, { at: 'foes' }], [RS.dash + 0.07, 'speed', 0.7, { at: 'foes', col: '#eadcff' }],
       ],
       path(A) {
         const H = A.home.partner, M = A.home.actor, P = rsSpiral(A), dv = [[0, H[0], H[1], 'cut', 0, false]];
@@ -212,15 +221,16 @@ MOVES.rimeSpiral = (function () {
           dv.push([T - 0.1, x, y, 'cut', up, s < 0], [T - 0.07, sp.x, fy + 1, 'cut', sp.up, s < 0], [T + 0.06, fx, fy + 1, 'in', fu, s < 0], [T + 0.2, fx + s * 30, fy + 1, 'out', Math.max(0, fu - 16), s < 0]);
           x = fx + s * 30; y = fy + 1; up = Math.max(0, fu - 16);
         });
-        // the heart: a blink onto the crystal's top, riding it down into the ice
-        const cx = Math.round(P.cx), top = q => P.G - rsHeartY(P, q) + RS_HEART.h + 1;
-        dv.push([RS.ride - 0.03, x, y, 'cut', up, false], [RS.ride, cx, P.G, 'cut', top(RS.ride), false]);
-        for (let q = RS.ride + 0.1; q < RS.impact; q += 0.05) dv.push([q, cx, P.G, 'lin', top(q), false]);
-        dv.push([RS.impact, cx, P.G, 'lin', top(RS.impact), false], [RS.impact + 0.07, cx, P.G + 1, 'in', 0, false]);
-        dv.push([RS.home, cx, P.G + 1, 'cut', 0, true], [RS.home + 0.28, (cx + H[0]) / 2, (P.G + H[1]) / 2, 'out', 30, true], [RS.home + 0.55, H[0], H[1], 'in', 0, false]);
-        // her: up on her pillar, and floating down when it shatters
+        // the flip back: up and away from the diamond, over and round, to hang coiled; the dash straight through its heart
+        // to the ice on the far side, a skid, and home
+        const L = rsDashLine(P);
+        dv.push([RS.back - 0.02, x, y, 'cut', up, false], [RS.back + 0.2, (x + L.px) / 2, P.G, 'out', L.pu + 26, false], [RS.perch, L.px, P.G, 'in', L.pu, false],
+          [RS.dash - 0.12, L.px - 3, P.G, 'out', L.pu + 4, false], [RS.dash, L.px, P.G, 'in', L.pu, false], [RS.dash + 0.08, L.ex, P.G + 2, 'lin', 0, false],
+          [RS.dash + 0.4, L.ex + 22, P.G + 2, 'out', 0, false]);
+        dv.push([RS.home, L.ex + 22, P.G + 2, 'cut', 0, true], [RS.home + 0.28, (L.ex + 22 + H[0]) / 2, (P.G + H[1]) / 2, 'out', 34, true], [RS.home + 0.6, H[0], H[1], 'in', 0, false]);
+        // her: up on her pillar, and floating down when it breaks
         const mg = [[0, M[0], M[1], 'cut', 0, false], [RS.call - 0.02, M[0], M[1], 'cut', 0, false], [RS.call + 0.26, M[0], M[1], 'out', RS_PILLAR, false],
-          [RS.burst, M[0], M[1], 'lin', RS_PILLAR + 4, false], [RS.burst + 0.3, M[0], M[1], 'out', RS_PILLAR + 12, false], [RS.land, M[0], M[1], 'in', 0, false]];
+          [RS.crum, M[0], M[1], 'lin', RS_PILLAR + 4, false], [RS.crum + 0.3, M[0], M[1], 'out', RS_PILLAR + 12, false], [RS.land, M[0], M[1], 'in', 0, false]];
         return { actor: mg, partner: dv };
       },
       // his own track
@@ -236,9 +246,11 @@ MOVES.rimeSpiral = (function () {
         [RS.jump - 0.06, 'axCr', 0.04], ...Array.from({ length: 10 }, (_, i) => [RS.jump + 0.04 + i * 0.07, i % 2 ? 'rsAxB' : 'rsAxA', 0.03]), [RS.shat - 0.05, 'fxRise', 0.08, 'out'],
         // down through the shards
         ...RS.down.flatMap((T, k) => [[T - 0.07, 'fxG', 0.03], [T, 'fxDv', 0.03, 'in'], [T + 0.06, ['fxT', 'fxLo', 'fxT', 'fxLo', 'fxT'][k], 0.03, 'in'], [T + 0.2, 'fxRise', 0.06, 'out']]),
-        // onto the crystal, crouched with the rapier reversed; riding it down; the rapier through its top into the ice
-        [RS.ride - 0.03, 'fxG', 0.03], [RS.ride + 0.02, 'rsPerch', 0.06, 'out'], [RS.drop - 0.04, 'rsRide', 0.06], [RS.impact - 0.03, 'lp', 0.03, 'in'], [RS.impact + 0.12, 'kneel', 0.08, 'out'],
-        [RS.burst + 0.1, 'kneel', 0.01], [RS.after + 0.1, 'settle', 0.2], [RS.after + 0.45, 'coupFlG', 0.12], [RS.after + 0.62, 'coupFl', 0.05, 'in'], [RS.home - 0.1, 'ready', 0.2], [RS.home + 0.7, 'idle', 0.26],
+        // the flip back: a crouch, then over backwards, tucked; out of it coiled to dash, the point drawn back; through it
+        // stretched long; the skid, turned to watch the shards
+        [RS.back - 0.07, 'rsBfCr', 0.04], [RS.back + 0.02, 'rsBfA', 0.06, 'out'], [RS.back + 0.14, 'rsBfB', 0.08], [RS.back + 0.26, 'rsBfC', 0.08], [RS.perch - 0.04, 'rsCoil', 0.1, 'out'],
+        [RS.dash - 0.03, 'rsCoil2', 0.03], [RS.dash, 'rsDash', 0.02, 'in'], [RS.dash + 0.09, 'rsSkid', 0.05, 'out'], [RS.dash + 0.45, 'rsSkid', 0.01], [RS.dash + 0.47, 'rsSkid0', 0.01],
+        [RS.dash + 0.7, 'settle', 0.25], [RS.after + 0.45, 'coupFlG', 0.12], [RS.after + 0.62, 'coupFl', 0.05, 'in'], [RS.home - 0.1, 'ready', 0.2], [RS.home + 0.8, 'idle', 0.26],
       ],
       fx: (V, a, t, due) => RimeFx.act(V, a, t, due),
       land: (V, e) => RimeFx.land(V, e),
@@ -246,12 +258,21 @@ MOVES.rimeSpiral = (function () {
   };
 })();
 PAIR_MOVES['mage+duelist'] = 'rimeSpiral';
-// his: on the crystal's top, crouched with the rapier raised point down (the plunge's wind-up without its leap), and
-// lower as it falls; and his axel turns without the art's own lift (the scene's path lifts him)
+// his: the flip back (roll: the whole body turned, negative head back, as the archer's Hawk Dive), coiled in the air
+// to dash, stretched long through it, and the skid; his axel turns without the art's own lift (the scene's path lifts him)
 if (typeof ART !== 'undefined' && ART.duelist) {
   const DP = ART.duelist.poses;
-  DP.rsPerch = Object.assign({}, DP.lpG, { air: 0, drop: 7, lean: 2, tip: 6, ff: 6, fb: -6 });
-  DP.rsRide = Object.assign({}, DP.lpG, { air: 0, drop: 9, lean: 4, tip: 10, ff: 7, fb: -7, rHy: -30 });
+  for (const k in DP) { if (DP[k].roll === undefined) DP[k].roll = 0; if (DP[k].piv === undefined) DP[k].piv = 22; }
+  const tuck = { air: 0, ffy: 10, fby: 9, ff: 5, fb: -3, drop: 4, lean: 4, tip: 10, piv: 20 };
+  DP.rsBfCr = Object.assign({}, DP.lpCr, { air: 0, roll: 0 });
+  DP.rsBfA = Object.assign({}, DP.lpCr, tuck, { roll: -110 });
+  DP.rsBfB = Object.assign({}, DP.lpCr, tuck, { roll: -230 });
+  DP.rsBfC = Object.assign({}, DP.lpCr, tuck, { ffy: 4, fby: 3, roll: -320 });
+  DP.rsCoil = Object.assign({}, DP.fcLoad, { air: 0, roll: -360, ffy: 6, fby: 7, drop: 4, lean: -5, tip: -4 });
+  DP.rsCoil2 = Object.assign({}, DP.rsCoil, { lean: -7, rHx: 0, rHy: -21, roll: -364 });
+  DP.rsDash = Object.assign({}, DP.fcThru, { air: 0, roll: -336, ffy: 3, fby: 2 });
+  DP.rsSkid = Object.assign({}, DP.dsSkid || DP.fcStop, { air: 0, roll: -360 });
+  DP.rsSkid0 = Object.assign({}, DP.rsSkid, { roll: 0 });
   DP.rsAxA = Object.assign({}, DP.axA2, { air: 0 });
   DP.rsAxB = Object.assign({}, DP.axB, { air: 0 });
 }
@@ -284,7 +305,7 @@ const RimeFx = {
       HeroFx.flashes.push({ t0: T + 0.02, life: 0.05, col: '#e8fcff', a: 0.12 });
       V.shake = { t0: T, amp: 2 };
       V.lights.push({ x: (a.actor.x + p.x) / 2, y: a.actor.y - 10, r: 120, col: [160, 230, 255], a: 0.3, t0: T, life: 0.8 });
-      Fx.kind('rsMarks', { t0: T, life: RS.impact + 0.3 - RS.pose });
+      Fx.kind('rsMarks', { t0: T, life: RS.dash + RS.cuts * RS.cut + 0.3 - RS.pose });
     }
     // ---- lances: thrown from her book, landing on the key
     a.blows.forEach(b => {
@@ -312,7 +333,7 @@ const RimeFx = {
       Sfx.play('lance', T - t); Sfx.play('rock', T - t + 0.05); Sfx.play('gust', T - t + 0.15);
       Fx.kind('rsRamp', { floor: true, P, T0, t0: T, shat: T0 + RS.shat, life: RS.shat - RS.ramp + 0.05, back: true, seed: 50 });
       Fx.kind('rsRamp', { P, T0, t0: T, shat: T0 + RS.shat, life: RS.shat - RS.ramp + 0.05, back: false, seed: 50 });
-      Fx.kind('rsVortex', { P, t0: T + 0.05, life: RS.impact - RS.ramp + 0.05, seed: 52 });
+      Fx.kind('rsVortex', { P, t0: T + 0.05, life: RS.call - RS.ramp + 0.3, seed: 52 });
       Fx.kind('rsNova', { x: P.cx, y: P.G - 4, R: P.R + 50, ry: 0.3, t0: T, life: 0.5, seed: 53 });
       HeroFx.flashes.push({ t0: T, life: 0.05, col: '#e8fcff', a: 0.12 });
       V.shake = { t0: T, amp: 4 };
@@ -360,55 +381,54 @@ const RimeFx = {
       Fx.kind('rsBlink', { x0: f.x, y0: f.y - f.up - 20, x1: to.x, y1: to.y - to.up - 20, t0: T, life: 0.3, seed: 80 + b.i });
       Fx.kind('rsShatter', { src: [{ x: to.x, y: to.y - to.up - 16, w: 14, h: 14, n: 14 }], t0: T + 0.03, life: 0.7, seed: 85 + b.i });
     });
-    // ---- the heart: her pillar bursting up under her; the shards swirling in over them and fusing into one crystal
-    const call = blow('rsCall');
+    // ---- the diamond: her pillar bursting up under her; the shards swirling in over them into one great diamond
+    const call = blow('rsCall'), seal = blow('rsSeal'), bk = blow('rsBackKey'), dk = blow('rsDashKey');
     if (live(call) && due('rs-call', call.L - 0.02)) {
       const T = call.L - 0.02;
-      Sfx.play('rock', T - t); Sfx.play('lance', T - t + 0.03); Sfx.play('gust', T - t + 0.1); Sfx.play('csLock', T0 + RS.fuse - t);
-      Fx.kind('rsPillar', { v: mv, x: Math.round(a.actor.x), G: a.actor.y + 1, t0: T, burst: T0 + RS.burst, life: RS.burst - RS.call + 0.05, seed: 120 });
-      Fx.kind('rsHeart', { P, T0, t0: T, fuse: T0 + RS.fuse, drop: T0 + RS.drop, life: RS.impact - RS.call + 0.01, seed: 130 });
+      Sfx.play('rock', T - t); Sfx.play('lance', T - t + 0.03); Sfx.play('gust', T - t + 0.1);
+      Fx.kind('rsPillar', { v: mv, x: Math.round(a.actor.x), G: a.actor.y + 1, t0: T, burst: T0 + RS.crum, life: RS.crum - RS.call + 0.05, seed: 120 });
+      a.rsHeart = Fx.kind('rsHeart', { P, T0, t0: T, fuse: T0 + RS.fuse, drop: 1e9, life: RS.dash - RS.call + 0.04, seed: 130 });
       V.shake = { t0: T, amp: 3 };
-      V.lights.push({ follow: mv, r: 60, col: [160, 230, 255], a: 0.16, t0: T, life: RS.burst - RS.call });
-      V.lights.push({ x: P.cx, y: P.G - RS_HEART.up, r: 120, col: [150, 220, 255], a: 0.3, t0: T + 0.2, life: RS.impact - RS.call - 0.2, grow: true });
+      V.lights.push({ follow: mv, r: 60, col: [160, 230, 255], a: 0.16, t0: T, life: RS.crum - RS.call });
+      V.lights.push({ x: P.cx, y: P.G - RS_HEART.up, r: 110, col: [150, 220, 255], a: 0.26, t0: T + 0.2, life: RS.dash - RS.call - 0.2, grow: true });
     }
-    // his key: a blink up onto its top
-    const ride = blow('rsRideKey');
-    if (live(ride) && due('rs-ride', ride.L - 0.03)) {
-      const T = ride.L - 0.03, f = this.at(p, T - 0.01), to = this.at(p, T + 0.04);
-      Sfx.play('brBlink', T - t);
-      Fx.kind('rsBlink', { x0: f.x, y0: f.y - f.up - 20, x1: to.x, y1: to.y - to.up - 20, t0: T, life: 0.35, seed: 140 });
+    // her book snapped shut: a snowflake of frost off it, and the diamond's faces lock, light racing round its edges
+    if (live(seal) && due('rs-seal', seal.L - 0.02)) {
+      const T = seal.L - 0.02;
+      Sfx.play('csLock', T - t); Sfx.play('lance', T - t + 0.04); Sfx.play('rvGlint', T - t + 0.1);
+      Fx.kind('rsSnap', { v: mv, t0: T, life: 0.6, seed: 180 });
+      Fx.kind('rsFacet', { P, T0, t0: T + 0.03, life: RS.dash - RS.fuse, seed: 182 });
+      HeroFx.flashes.push({ t0: T + 0.04, life: 0.05, col: '#e8fcff', a: 0.1 });
+      V.shake = { t0: T, amp: 3 };
     }
-    const drop = blow('rsDrop');
-    if (live(drop) && due('rs-drop', drop.L)) Sfx.play('windC', drop.L - t);
-    // ---- it smashes in: a ridge of ice shoved out along the floor, a beam of light up out of the hole, spires erupting
-    // in a ring out to them and a tomb of ice closing round each one
-    const imp = blow('rsImpact');
-    if (live(imp) && due('rs-imp', imp.L - 0.02)) {
-      const T = imp.L - 0.02, es = this.foes(V, S);
-      Sfx.play('crack', T - t); Sfx.play('ultBoom', T - t + 0.01); Sfx.play('rock', T - t + 0.04); Sfx.play('lance', T - t + 0.08);
-      Fx.kind('rsQuake', { floor: true, x: P.cx, y: P.G, R: P.R + 90, t0: T, life: 0.9, seed: 150 });
-      Fx.kind('rsBeam', { x: Math.round(P.cx), y: P.G, t0: T, life: 0.5 });
-      Fx.kind('rsSpires', { floor: true, P, back: true, t0: T + 0.03, burst: T0 + RS.burst, life: RS.burst - RS.impact + 0.05, seed: 160 });
-      Fx.kind('rsSpires', { P, back: false, t0: T + 0.03, burst: T0 + RS.burst, life: RS.burst - RS.impact + 0.05, seed: 160 });
-      es.forEach((u, i) => { const dd = Math.abs(u.x - P.cx) / (P.R + 90); Fx.kind('rsTomb', { u, t0: T + 0.05 + dd * 0.25, burst: T0 + RS.burst, life: RS.burst - RS.impact + 0.05, seed: 170 + i }); });
-      HeroFx.flashes.push({ t0: T, life: 0.05, col: '#ffffff', a: 0.14 });
-      V.shake = { t0: T, amp: 8 };
-      V.lights.push({ x: P.cx, y: P.G - 40, r: 200, col: [170, 220, 255], a: 0.3, t0: T, life: 0.5 });
+    // his flip back: a trail of after-images over and round; light gathering on his point as he hangs there
+    if (live(bk) && due('rs-back', bk.L - 0.08)) {
+      const T = bk.L - 0.08;
+      Sfx.play('windC', T - t); Sfx.play('windB', T - t + 0.2);
+      Fx.kind('rsEcho', { v: dv, t0: T, life: RS.perch - RS.back + 0.45, until: T0 + RS.perch + 0.02, every: 0.028, keep: 0.38 });
+      Fx.kind('rsCharge', { v: dv, t0: T0 + RS.perch - 0.05, life: RS.dash - RS.perch + 0.05, seed: 186 });
+      V.lights.push({ follow: dv, r: 60, col: [200, 170, 255], a: 0.22, t0: T0 + RS.perch, life: RS.dash - RS.perch });
     }
-    // ---- shut: a snowflake of frost off her book as it snaps shut; every spire, tomb and her pillar breaks at once
-    const bu = blow('rsBurst');
-    if (live(bu) && due('rs-burst', bu.L - 0.02)) {
-      const T = bu.L - 0.02, es = this.foes(V, S), src = [];
-      Sfx.play('csLock', T - t); Sfx.play('crack', T - t + 0.02); Sfx.play('ultBoom', T - t + 0.03); Sfx.play('lance', T - t + 0.06);
-      Fx.kind('rsSnap', { v: mv, t0: T, life: 0.7, seed: 180 });
-      es.forEach(u => { const A2 = V.artOf(u); src.push({ x: u.x, y: u.y - (A2.tall || 40) / 2, w: Math.min(60, (A2.w || 40) * 0.8 + 16), h: (A2.tall || 40) + 8, n: 60 }); });
-      src.push({ x: P.cx, y: P.G - 24, w: (P.R + 60) * 2, h: 44, n: 110 });          // the spires
-      src.push({ x: a.actor.x, y: a.actor.y - RS_PILLAR / 2, w: 18, h: RS_PILLAR, n: 50 });          // her pillar
-      Fx.kind('rsShatter', { src, t0: T, life: 1.4, seed: 190 });
-      Fx.kind('rsGlitter', { x: P.cx - 60, y: P.G, w: 520, t0: T + 0.3, life: 2.6, seed: 195 });
-      HeroFx.flashes.push({ t0: T + 0.08, life: 0.05, col: '#ffffff', a: 0.12 });
-      V.shake = { t0: T, amp: 7 };
-      V.lights.push({ x: P.cx, y: P.G - 60, r: 220, col: [190, 240, 255], a: 0.3, t0: T + 0.06, life: 0.6 });
+    // ---- the dash: a streak of light through the diamond's heart; it bursts, its shards flying through every one of
+    // them; her pillar breaking after
+    if (live(dk) && due('rs-dash', dk.L - 0.01)) {
+      const T = dk.L - 0.01, L = rsDashLine(P), es = this.foes(V, S), hy = rsHeartY(P, RS.dash);
+      Sfx.play('brBlink', T - t); Sfx.play('crack', T - t + 0.04); Sfx.play('ultBoom', T - t + 0.05); Sfx.play('lance', T - t + 0.08);
+      Fx.kind('rsDashLine', { x0: L.px, y0: P.G - L.pu - 18, x1: L.ex, y1: P.G - 16, t0: T, go: 0.08, life: 0.75, seed: 187 });
+      Fx.kind('rsShatter', { src: [{ x: P.cx, y: hy, w: RS_HEART.w * 2, h: RS_HEART.h * 2, n: 70 }], t0: T + 0.045, life: 1.2, seed: 188 });
+      Fx.kind('rsNova', { x: P.cx, y: hy, R: 120, ry: 0.85, t0: T + 0.045, life: 0.45, seed: 189 });
+      Fx.kind('rsStorm', { P, us: es, hy, t0: T + 0.045, hit0: T0 + RS.dash + 0.1, gap: RS.cut, n: RS.cuts, life: RS.cuts * RS.cut + 0.5, seed: 190 });
+      HeroFx.flashes.push({ t0: T + 0.05, life: 0.05, col: '#ffffff', a: 0.14 });
+      V.shake = { t0: T + 0.05, amp: 8 };
+      V.lights.push({ x: P.cx, y: hy, r: 200, col: [190, 220, 255], a: 0.32, t0: T + 0.05, life: 0.5 });
+    }
+    if (due('rs-crum', T0 + RS.crum)) {
+      const T = T0 + RS.crum;
+      if (live(dk)) {
+        Sfx.play('crack', T - t); Sfx.play('lance', T - t + 0.04);
+        Fx.kind('rsShatter', { src: [{ x: a.actor.x, y: a.actor.y - RS_PILLAR / 2, w: 18, h: RS_PILLAR, n: 50 }], t0: T, life: 1.2, seed: 191 });
+        Fx.kind('rsGlitter', { x: P.cx - 60, y: P.G, w: 520, t0: T - 0.6, life: 2.6, seed: 195 });
+      }
     }
     // ---- after: frost flicked off his blade, in a little ribbon
     if (due('rs-flick', T0 + RS.after + 0.55)) { const T = T0 + RS.after + 0.55; Sfx.play('rvGlint', T0 + RS.after + 0.62 - t); Fx.kind('rsBladeRibbon', { v: dv, t0: T, life: 0.4, w: 2 }); }
@@ -458,6 +478,13 @@ const RimeFx = {
         Sfx.play('csLock', 0.02);
       }
       Fx.kind('rsStar', { x: c.x, y: c.y, r: 16, col: RS_DUEL, t0: T + 0.02, life: 0.25, seed: b.i + u.id });
+      return;
+    }
+    if (d.rsCut != null) {
+      // a shard through it: a small cut at a new angle each time, a chip of ice off it
+      Fx.kind('rsNick', { x: c.x + (hash2(d.rsCut, u.id, 3) - 0.5) * 22, y: c.y + (hash2(u.id, d.rsCut, 4) - 0.5) * 22, an: hash2(d.rsCut, u.id, 5) * 180, L: 14 + 9 * hash2(d.rsCut, u.id, 6), t0: T, life: 0.26, seed: d.rsCut * 7 + u.id });
+      if (d.rsCut % 4 === 0) V.shake = { t0: T, amp: 2 };
+      if (d.rsCut === RS.cuts - 1) { Fx.kind('rsStar', { x: c.x, y: c.y, r: 30, col: RS_FROST, t0: T, life: 0.35, seed: 9 }); V.shake = { t0: T, amp: 5 }; HeroFx.flashes.push({ t0: T, life: 0.05, col: '#e8fcff', a: 0.1 }); }
       return;
     }
     if (d.rsDown != null) {
@@ -701,10 +728,10 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
     if (t < e.until && (!e.c.length || t - e.c[e.c.length - 1].t >= e.every)) {
       const st = {}, P = Object.assign({}, v.p);
       ART.duelist.draw(P, st, { tint: { color: '#7a48e4', a: 0.6 } });
-      e.c.push({ st, x: v.x, y: v.y + (v.lift || 0), flip: v.flip, t });
+      e.c.push({ st, x: v.x, y: v.y + (v.lift || 0), flip: v.flip, t, roll: (v.p.roll || 0) * D2R, piv: v.p.piv });
     }
     e.c = e.c.filter(c => t - c.t < e.keep);
-    for (const c of e.c) sprDraw(q, c.st, c.x, c.y, { alpha: 0.5 * (1 - (t - c.t) / e.keep), flip: c.flip });
+    for (const c of e.c) sprDraw(q, c.st, c.x, c.y, { alpha: 0.5 * (1 - (t - c.t) / e.keep), flip: c.flip, roll: c.roll, piv: c.piv });
   },
   // a lap's cut: a ring of light round all of them at his height, swept from the front, rays bursting off it
   rsHalo(q, e, u, dt) {
@@ -741,6 +768,114 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
         if ((j + 40) % 9 === 0 && dt > 0.08) { q.fillStyle = '#a8f4ee'; q.fillRect(Math.round(e.x + cs * j - sn * (w + 2)), Math.round(e.y + sn * j + cs * (w + 2)), 1, 1); q.fillRect(Math.round(e.x + cs * j + sn * (w + 2)), Math.round(e.y + sn * j - cs * (w + 2)), 1, 1); }
       }
     });
+  },
+  // ---- (v0.71.4) the diamond and the dash
+  // her book shut and the diamond locked whole: light racing round its edges and down its ridges from the top, a star
+  // at its heart, a ring thrown out round it; its edges stay lit, a glint running round them now and then
+  rsFacet(q, e, u, dt, t) {
+    const P = e.P, cx = Math.round(P.cx), cy = rsHeartY(P, e.t0 + dt - e.T0), W = RS_HEART.w, H = RS_HEART.h, m = 0.38;
+    const V6 = [[0, -H], [W, -H * m], [W, H * m], [0, H], [-W, H * m], [-W, -H * m]];
+    const paths = [[V6[0], V6[1], V6[2], V6[3]], [V6[0], V6[5], V6[4], V6[3]], [V6[0], [-0.25 * W, -H * m], [-0.25 * W, H * m], V6[3]], [V6[0], [0.35 * W, -H * m], [0.35 * W, H * m], V6[3]]];
+    const run = clamp(dt / 0.22, 0, 1), glint = (dt * 0.9) % 1;
+    paths.forEach((pp, pi) => {
+      const seg = []; let tot = 0;
+      for (let i = 1; i < pp.length; i++) { const l = Math.hypot(pp[i][0] - pp[i - 1][0], pp[i][1] - pp[i - 1][1]); seg.push(l); tot += l; }
+      let acc = 0;
+      for (let i = 1; i < pp.length; i++) {
+        const n = Math.ceil(seg[i - 1]);
+        for (let s = 0; s <= n; s++) {
+          const f = (acc + s) / tot; if (f > run) break;
+          const x = cx + lerp(pp[i - 1][0], pp[i][0], s / n), y = cy + lerp(pp[i - 1][1], pp[i][1], s / n);
+          const head = run < 1 && run - f < 0.08, gl = pi < 2 && Math.abs(f - glint) < 0.05;
+          q.globalAlpha = head || gl ? 1 : pi < 2 ? 0.85 : 0.5; q.fillStyle = head || gl || pi < 2 ? '#ffffff' : '#d8f4ff';
+          q.fillRect(Math.round(x), Math.round(y), 1, 1);
+          if (head) { q.fillStyle = '#a8f4ee'; q.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); q.fillRect(Math.round(x), Math.round(y) - 1, 1, 3); }
+        }
+        acc += seg[i - 1];
+      }
+    });
+    q.globalAlpha = 1;
+    if (dt > 0.18 && dt < 0.6) {
+      const k = (dt - 0.18) / 0.42, r = 4 + 26 * (1 - k);
+      for (let j = -Math.round(r); j <= Math.round(r); j++) { const w = 1 - Math.abs(j) / r; q.globalAlpha = 1 - k; q.fillStyle = w > 0.5 ? '#ffffff' : '#a8f4ee'; q.fillRect(cx + j, Math.round(cy), 1, 1); q.fillRect(cx, Math.round(cy + j * 1.3), 1, 1); }
+      const R = 20 + 70 * easeOut(k);
+      for (let i = 0; i < 80; i++) { if (hash2(i, 1, e.seed) < k) continue; const an = i / 80 * TAU; q.fillStyle = i % 3 ? '#d8f4ff' : '#ffffff'; q.fillRect(Math.round(cx + Math.cos(an) * R), Math.round(cy + Math.sin(an) * R * 0.45), 1, 1); }
+      q.globalAlpha = 1;
+    }
+  },
+  // light gathering on his point as he hangs coiled: violet streaks drawn in to it from all round, a star at the tip
+  // swelling and flickering, a ring closing on it
+  rsCharge(q, e, u, dt, t) {
+    const v = e.v; if (!v) return;
+    const b = View.bladeAt(v), k = clamp(dt / (e.life * 0.9), 0, 1);
+    for (let i = 0; i < 14; i++) {
+      const an = hash2(i, 1, e.seed) * TAU, ph = (dt * 3.2 + hash2(i, 2, e.seed)) % 1, r0 = 46 * (1 - ph) + 4, L = 10 * (1 - ph) + 2;
+      for (let s = 0; s < L; s++) { const r = r0 + s; q.globalAlpha = (1 - s / L) * (0.4 + 0.6 * ph); q.fillStyle = s < 2 ? '#ffffff' : i % 2 ? RS_DUEL[3] : RS_DUEL[2]; q.fillRect(Math.round(b.x + Math.cos(an) * r), Math.round(b.y + Math.sin(an) * r), 1, 1); }
+    }
+    q.globalAlpha = 1;
+    const R = Math.round(2 + 7 * k + ((Math.floor(t * 24) % 2) ? 1 : 0));
+    for (let j = -R; j <= R; j++) { const w = 1 - Math.abs(j) / (R + 1); q.fillStyle = w > 0.6 ? '#ffffff' : RS_DUEL[3]; q.fillRect(Math.round(b.x + j), Math.round(b.y), 1, 1); q.fillRect(Math.round(b.x), Math.round(b.y + j), 1, 1); }
+    const rr = 30 * (1 - ((dt * 2.5) % 1));
+    for (let i = 0; i < 36; i++) { if (i % 3 === 2) continue; const an = i / 36 * TAU + dt * 4; q.globalAlpha = 0.6; q.fillStyle = RS_DUEL[3]; q.fillRect(Math.round(b.x + Math.cos(an) * rr), Math.round(b.y + Math.sin(an) * rr), 1, 1); }
+    q.globalAlpha = 1;
+  },
+  // the dash: a streak of light drawn straight through, its head where he is, white in its core, violet out from it;
+  // frost stars bursting along it; then breaking up into dashes
+  rsDashLine(q, e, u, dt) {
+    const k = clamp(dt / e.go, 0, 1), dx = e.x1 - e.x0, dy = e.y1 - e.y0, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len;
+    const fade = clamp((dt - e.go - 0.1) / (e.life - e.go - 0.1), 0, 1), n = Math.ceil(len * k);
+    for (let s = 0; s <= n; s++) {
+      const f = s / len, x = e.x0 + dx * f, y = e.y0 + dy * f;
+      if (hash2(s >> 3, 1, e.seed) < fade * 1.2 - 0.1) continue;
+      const w = Math.round((5 - 3 * fade) * (0.5 + 0.5 * Math.sin(Math.PI * Math.min(1, f / Math.max(k, 0.01)))));
+      for (let m = -w; m <= w; m++) {
+        const am = Math.abs(m); q.fillStyle = am === 0 ? '#ffffff' : am <= w * 0.45 ? RS_DUEL[3] : am < w ? RS_DUEL[2] : RS_DUEL[1];
+        q.fillRect(Math.round(x + nx * m), Math.round(y + ny * m), 1, 1);
+      }
+    }
+    if (dt > e.go * 0.5) for (let i = 0; i < 9; i++) {
+      const f = (i + 0.5) / 9, x = e.x0 + dx * f, y = e.y0 + dy * f, a = clamp((dt - e.go * f) / 0.06, 0, 1) * (1 - fade), r = Math.round((4 + 4 * hash2(i, 2, e.seed)) * a);
+      if (r < 1) continue;
+      q.fillStyle = '#ffffff'; for (let j = -r; j <= r; j++) { q.fillRect(Math.round(x + j), Math.round(y), 1, 1); q.fillRect(Math.round(x), Math.round(y + j), 1, 1); }
+      q.fillStyle = '#a8f4ee'; q.fillRect(Math.round(x - r * 0.6), Math.round(y - r * 0.6), 1, 1); q.fillRect(Math.round(x + r * 0.6), Math.round(y + r * 0.6), 1, 1);
+    }
+  },
+  // the diamond's shards flying through them: thin blades of ice thrown from where it burst, each aimed through one of
+  // them and on out past, a cold streak behind each; flowing out the whole time the cuts land
+  rsStorm(q, e, u, dt, t) {
+    const us = e.us.filter(x => x); if (!us.length) return;
+    const N = 110, span = e.n * e.gap, P = e.P;
+    for (let i = 0; i < N; i++) {
+      const h1 = hash2(i, 1, e.seed), h2 = hash2(i, 2, e.seed), h3 = hash2(i, 3, e.seed);
+      const ts = (i < 24 ? 0.02 * h1 : 0.05 + (i - 24) / (N - 24) * span) , age = dt - ts; if (age < 0) continue;
+      const tu = us[i % us.length], tv = View.of(tu); if (!tv) continue;
+      const A = View.artOf(tu), tx = tu.x - (A.hitX || 5) + (h2 - 0.5) * 28, ty = tu.y - (A.hitY || 25) + (tv.lift || 0) + (h3 - 0.5) * 30;
+      const sx = P.cx + (h1 - 0.5) * RS_HEART.w * 2, sy = e.hy + (h2 - 0.5) * RS_HEART.h * 1.4;
+      const ddx = tx - sx, ddy = ty - sy, D = Math.hypot(ddx, ddy) || 1, ux = ddx / D, uy = ddy / D, sp = 620 + 260 * h3, d = age * sp;
+      if (d > D + 140) continue;
+      const x = sx + ux * d, y = sy + uy * d, a = d > D ? 1 - (d - D) / 140 : 1, L = 10 + Math.round(9 * h2);
+      for (let j = 0; j < 26; j++) { if (j * 1.6 > d) break; q.globalAlpha = 0.65 * a * (1 - j / 26); q.fillStyle = j % 2 ? '#a8e2f0' : '#d8f4ff'; q.fillRect(Math.round(x - ux * (L + j * 1.6)), Math.round(y - uy * (L + j * 1.6)), 1, 1); }
+      q.globalAlpha = a;
+      for (let j = 0; j <= L; j++) {
+        const w = j < L * 0.6 ? 1 : 0, px = x - ux * j, py = y - uy * j;
+        q.fillStyle = j < 2 ? '#ffffff' : '#d8f4ff'; q.fillRect(Math.round(px), Math.round(py), 1, 1);
+        if (w) { q.fillStyle = '#5aa0c4'; q.fillRect(Math.round(px - uy), Math.round(py + ux), 1, 1); q.fillStyle = '#ffffff'; q.fillRect(Math.round(px + uy), Math.round(py - ux), 1, 1); }
+      }
+      if (Math.abs(d - D) < 10) { q.fillStyle = '#ffffff'; q.fillRect(Math.round(tx) - 2, Math.round(ty), 5, 1); q.fillRect(Math.round(tx), Math.round(ty) - 2, 1, 5); }
+    }
+    q.globalAlpha = 1;
+  },
+  // a shard's cut through one of them: a short line at its own angle, white in its core, cold at its edges, opening
+  // fast and gone, two chips of ice flung off
+  rsNick(q, e, u, dt) {
+    const an = e.an * D2R, cs = Math.cos(an), sn = Math.sin(an), g = clamp(dt / 0.04, 0, 1), f = clamp((dt - 0.06) / (e.life - 0.06), 0, 1);
+    for (let j = -e.L; j <= -e.L + 2 * e.L * g; j++) {
+      if (hash2(j + 40, 1, e.seed) < f) continue;
+      const w = Math.abs(j) < e.L * 0.6 && f < 0.6 ? 1 : 0;
+      for (let m = -w; m <= w; m++) { q.fillStyle = m === 0 ? '#ffffff' : m < 0 ? '#a8f4ee' : RS_DUEL[3]; q.fillRect(Math.round(e.x + cs * j - sn * m), Math.round(e.y + sn * j + cs * m), 1, 1); }
+    }
+    for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, d = 4 + dt * 70; q.globalAlpha = 1 - f; q.fillStyle = '#d8f4ff'; q.fillRect(Math.round(e.x - sn * s * d), Math.round(e.y + cs * s * d + dt * dt * 200), 2, 1); }
+    q.globalAlpha = 1;
   },
   // ---- kept from v0.71.2: the shards, and the finale
   // the shattered spiral: a shard for every bit of it, hanging, turning slowly, drifting out; at aim they all turn to
@@ -831,75 +966,6 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
       const k = i / n, x = Math.round(lerp(e.x0, e.x1, k)), y = Math.round(lerp(e.y0, e.y1, k)), j = Math.round((hash2(i >> 2, Math.floor(dt * 20), e.seed) - 0.5) * 5);
       q.fillStyle = RS_DUEL[3]; q.fillRect(x + j, y, 1, 1); q.fillStyle = '#ffffff'; q.fillRect(x - j, y, 1, 1);
       if (i % 9 === 0) { const r = Math.round(3 * (1 - u)); q.fillStyle = '#a8f4ee'; q.fillRect(x - r, y, 2 * r + 1, 1); q.fillRect(x, y - r, 1, 2 * r + 1); }
-    }
-  },
-  // where it went in: a ridge of broken ice shoved out along the floor, chunks thrown up off it, a dark ring behind it,
-  // and cracks of light out of the hole
-  rsQuake(q, e, u, dt) {
-    const r = e.R * easeOut(clamp(dt / 0.35, 0, 1)), fade = clamp((dt - 0.3) / (e.life - 0.3), 0, 1);
-    for (let k = 0; k < 170; k++) {
-      if (hash2(k, 1, e.seed) < fade) continue;
-      const an = k / 170 * TAU, cs = Math.cos(an), sn = Math.sin(an), x = Math.round(e.x + cs * r), y = Math.round(e.y + sn * r * 0.28), hg = Math.round((2 + 4 * hash2(k, 2, e.seed)) * (1 - fade));
-      for (let h = 0; h < hg; h++) { q.fillStyle = h === hg - 1 ? '#ffffff' : h ? '#a8e2f0' : '#3e6e9a'; q.fillRect(x, y - h, 1, 1); }
-      q.fillStyle = '#14305a'; q.fillRect(Math.round(e.x + cs * r * 0.75), Math.round(e.y + sn * r * 0.21), 1, 1);
-      if (k % 5 === 0 && dt < 0.6) { const hop = dt * 140 * hash2(k, 3, e.seed) - 280 * dt * dt; if (hop > 0) { q.fillStyle = k % 10 ? '#d8f4ff' : '#ffffff'; q.fillRect(x, Math.round(y - hop), 2, 2); } }
-    }
-    for (let k = 0; k < 10; k++) {
-      const an = k / 10 * TAU + hash2(k, 4, e.seed), L = (30 + 50 * hash2(k, 5, e.seed)) * Math.min(1, dt / 0.15); let x = e.x, y = e.y;
-      q.globalAlpha = 1 - fade;
-      for (let j = 0; j < L; j++) { x += Math.cos(an + Math.sin(j * 0.4 + k) * 0.5); y += Math.sin(an) * 0.28; q.fillStyle = j < L * 0.3 ? '#ffffff' : '#7ac8f0'; q.fillRect(Math.round(x), Math.round(y), 1, 1); }
-    }
-    q.globalAlpha = 1;
-  },
-  // a beam of white light straight up out of the hole, narrowing as it goes
-  rsBeam(q, e, u) {
-    const w = 9 * (1 - easeIn(u)), H = 280;
-    for (let y = 0; y < H; y++) {
-      const k = y / H, ww = Math.round(w * (1 - k * 0.7)), wc = Math.round(ww * 0.3);
-      for (let m = -ww; m <= ww; m++) { const c = Math.abs(m) <= wc; q.globalAlpha = (1 - u) * (1 - k) * (c ? 0.9 : 0.3); q.fillStyle = c ? '#ffffff' : '#a8f4ee'; q.fillRect(e.x + m, e.y - y, 1, 1); }
-    }
-    q.globalAlpha = 1;
-  },
-  // spires of ice erupting in a ring out from it as the ridge passes, leaning outward, tallest near the middle (back
-  // half under them, front half over)
-  rsSpires(q, e, u, dt, t) {
-    const P = e.P; if (e.t0 + dt >= e.burst) return;
-    for (let i = 0; i < 46; i++) {
-      const an = (i + hash2(i, 1, e.seed) * 0.7) / 46 * TAU, sn = Math.sin(an);
-      if ((sn < 0) !== e.back) continue;
-      const rr = (P.R + 20) * (0.35 + 0.75 * hash2(i, 2, e.seed)), x0 = P.cx + Math.cos(an) * rr, y0 = P.G + sn * rr * 0.28;
-      const g = easeOut(clamp((dt - rr / (P.R + 90) * 0.3) / 0.07, 0, 1)); if (g <= 0) continue;
-      const H = (26 + 48 * hash2(i, 3, e.seed)) * (1 - 0.35 * rr / (P.R + 110)) * g, lean = Math.cos(an) * 0.35, base = 3 + Math.round(3 * hash2(i, 4, e.seed));
-      for (let h = 0; h < H; h++) {
-        const w = Math.round(base * Math.pow(1 - h / H, 0.8));
-        for (let m = -w; m <= w; m++) { q.fillStyle = h > H - 2 || m === -w ? '#ffffff' : m < 0 ? '#d8f4ff' : m === 0 ? '#a8e2f0' : m === w ? '#14305a' : '#4a86b4'; q.fillRect(Math.round(x0 + lean * h + m), Math.round(y0 - h), 1, 1); }
-      }
-      if ((Math.floor(t * 10) + i) % 13 === 0) { q.fillStyle = '#ffffff'; q.fillRect(Math.round(x0 + lean * H * 0.7) - 1, Math.round(y0 - H * 0.7), 3, 1); }
-    }
-  },
-  // a tomb of clear ice closing round it from the floor up: faces, a bright edge, frost thick at the foot, glints;
-  // just before it breaks, cracks of light run all through it
-  rsTomb(q, e, u, dt) {
-    const v = View.of(e.u), T = e.t0 + dt; if (!v || e.u.down || T >= e.burst) return;
-    const A = View.artOf(e.u), w = Math.round(Math.min(36, (A.w || 40) * 0.42 + 8)), H = Math.round((A.tall || 40) + 10), x0 = Math.round(v.x - (A.hitX || 5) * 0.5), y0 = Math.round(v.y + (v.lift || 0) + 2);
-    const top = Math.round(H * easeOut(clamp(dt / 0.12, 0, 1)));
-    for (let h = 0; h < top; h++) {
-      const ww = w - Math.max(0, h - (H - 8));
-      for (let m = -ww; m <= ww; m++) {
-        const fx = (m + ww) / (2 * ww), edge = Math.abs(m) === ww || h === top - 1;
-        q.globalAlpha = edge ? 0.9 : h < 5 ? 0.75 : 0.3;
-        q.fillStyle = edge ? (m <= 0 ? '#ffffff' : '#a8e2f0') : fx < 0.3 ? '#d8f4ff' : fx < 0.7 ? '#7cc8e0' : '#3e6e9a';
-        q.fillRect(x0 + m, y0 - h, 1, 1);
-      }
-    }
-    q.globalAlpha = 0.85; q.fillStyle = '#ffffff';
-    const gl = (dt * 70 + e.seed * 7) % (H + 30);
-    for (let h = 0; h < top; h++) { if (Math.abs(h - gl) < 3) q.fillRect(x0 - Math.round(w * 0.45), y0 - h, 1, 1); if (h > 4 && h < top - 4 && h % 2 === 0) q.fillRect(x0 + Math.round(w * 0.3) + ((h >> 3) % 2), y0 - h, 1, 1); }
-    q.globalAlpha = 1;
-    const pre = e.burst - T;
-    if (pre < 0.14) {
-      const k = 1 - pre / 0.14;
-      for (let c = 0; c < 7; c++) { let x = x0 + (hash2(c, 1, e.seed) - 0.5) * w, y = y0 - hash2(c, 2, e.seed) * top; for (let j = 0; j < 16 * k; j++) { x += (hash2(c, j, e.seed) - 0.5) * 4; y -= (hash2(j, c, e.seed) - 0.4) * 3; q.fillStyle = '#ffffff'; q.fillRect(Math.round(x), Math.round(y), 1, 1); } }
     }
   },
   // the book snapped shut: a snowflake of frost thrown out from it, turning, branches off its six arms, and the ring

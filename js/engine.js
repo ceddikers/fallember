@@ -1050,6 +1050,7 @@ function fightResolve(F, a, b) {
       const n = Math.min(h.hpMax - h.hp, Math.max(1, Math.round(b.def.healParty * hb.st.mag * DMG_K * timing / DMG_MULT.clean * (1 + CHIME_STEP * (hb.chime || 0)) * (m.cost ? M.skillMul : 1) * spread)));
       h.hp += n; heals.push({ unit: h, heal: n });
       if (b.def.cleanse) fightCleanse(h);
+      else if (b.def.cleanseOne && h.fx) { const id = Object.keys(h.fx).find(k => FX[k] && FX[k].bad); if (id) delete h.fx[id]; }          // (v0.76.0, Tide Hymn) one bad status off each
     }
   } else if (attacking && b.def.heal && fightKin(a.actor) && fightKin(a.actor).party) {
     // (v0.52.0) the healer kindled: her mend reaches every hero standing

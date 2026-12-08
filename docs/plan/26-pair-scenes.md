@@ -543,3 +543,23 @@ courtyard in the abbey walls at night, an empty bell tower in the middle with th
 - **The echo and after:** three quieter rings, gold snow; he lands, glides back to her and skids to a stop.
 - It heals the party a little (on her MAG) and strips the enemies it hits of their good statuses (new engine rule,
   `dispel`). Pair heals now show in the partner's colours (this also fixes Dawnbreak's heal showing in the hero's).
+
+### v0.76.0: Tide Hymn (mage + healer)
+
+Built overnight from plan 28. About 16 s, in the Sunken Temple: a drowned temple at night, broken pillars in black
+shallow water, an empty rose window in the back wall with the moon behind it.
+
+- **The pose:** back to back; her lantern lights the water gold, rings round the mage's ankles.
+- **Lashes:** six whips of water out of the shallows, quicker as they go; before every other one the healer sings a
+  note and that lash turns gold and rings.
+- **The rise:** the mage pulls; the water swells into mounds round the edge of the field.
+- **The note and the cathedral (WOW):** her long note; ten columns of water burst up one after another (the back row
+  stands behind the fighters, two big ones in front at the edges), pointed arches of water join their tops, and her
+  light pours through like stained glass: coloured windows in every arch, the empty rose window filled with colour,
+  coloured shafts and patches over everything. The enemies are lifted on spouts of their own. Black flash.
+- **Inside:** twice, a column bends down through the middle as a fist of water; twice her note rings through and every
+  column flashes gold.
+- **Break, together:** every arch cracks; her last note; every column falls inward and the whole thing crashes down on
+  them as one dome of water lit gold. Black flash.
+- **The wash:** a wave runs out across the floor, gold where it reaches the party: it heals and takes one bad status
+  off each (new engine rule, `cleanseOne`).

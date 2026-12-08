@@ -344,7 +344,8 @@ One at a time, each filmed and shown before the next:
    lightning in her bow and carries it: blinks, a pillar, a whip, and a wall of bolts off a line along the ground.
 5. **Great Bell** (duelist + healer). **Built v0.75.0** (js/pairbell.js, the Bell Yard): on her rings he skates through them;
    a bell of gold light forms in the empty belfry, drops over them, he cuts it ringing, then drives his blade into its crown.
-6. **Tide Hymn** (mage + healer). The cathedral is the biggest new drawing in the list.
+6. **Tide Hymn** (mage + healer). **Built v0.76.0** (js/pairtide.js, the Sunken Temple): lashes of water while she sings;
+   a cathedral of water columns and arches rises round them with stained-glass light, fists of water, then it crashes in.
 
 For each one: its field, the poses above (drawn and checked frame by frame), the scene with its own effects file like
 js/pairarcher.js, its line in PAIR_MOVES, the auto-battle taught, one enemy checked, GIFs of the whole scene.

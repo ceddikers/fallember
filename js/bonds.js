@@ -419,6 +419,8 @@ const BOND_TALKS = {
       { who: 'healer', mood: 'amused', text: "Look at the soup." },
       { who: 'mage', mood: 'happy', text: "It's glowing." },
       { who: 'healer', mood: 'stern', text: "Eat it anyway." },
+      { who: 'mage', mood: 'determined', text: "Next time I'm doing it on purpose. Bigger." },
+      { who: 'healer', mood: 'smile', text: "Then sing with me. Not at the soup." },
     ],
   ],
   // The duelist and the archer: "She is the only one who never claps. He likes her for it, and asks her what he got wrong."

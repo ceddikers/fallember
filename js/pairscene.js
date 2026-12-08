@@ -131,6 +131,8 @@ const PairScene = {
   posAt(u, t) {
     const S = this.S;
     if (!S || !S.ported || !S.paths) return null;
+    // (v0.71.1) m.pair.foeUp(q, i): the targets lifted off the floor (Rime Spiral's wind holds them up), i in S.foes
+    if (S.P.foeUp && u.side === 'enemy' && S.foes && S.foes.includes(u)) { const up = S.P.foeUp(t - S.t0, S.foes.indexOf(u)); return up ? { x: u.x, y: u.y, up: Math.round(up), flip: null } : null; }
     const K = u === S.a.actor ? S.paths.actor : u === S.a.partner ? S.paths.partner : null;
     if (!K || !K.length) return null;
     const q = t - S.t0;

@@ -1086,10 +1086,12 @@ function fightResolve(F, a, b) {
     if (typeof rivalGuard === 'function' && KITS[a.target.kind].parry) dmg = rivalGuard(F, a, b, dmg, inTime, phys);
     if (typeof sableSwallow === 'function' && KITS[a.target.kind].voidOrbs) dmg = sableSwallow(F, a, b, m, dmg, phys);          // (plan 21, Sable) his orbs swallow a spell, to throw it back          // (plan 18, rival) out-of-time cuts parried; his poses are openings
     // (his cuts in time leave Marks: `mark` of them on a clean press, one fewer on a good one)
-    const mk0 = b.def.mark && inTime && a.actor.markMax ? (clean ? b.def.mark : b.def.mark - 1) + (clean ? M.markMore || 0 : 0) + (b.perfect && b.def.goldMore ? b.def.goldMore : 0) : 0;          // (plan 17, Fleche) goldMore: that many more Marks from the gold core
-    const mk = mk0 > 0 && fightKin(a.actor) && fightKin(a.actor).mark ? mk0 + fightKin(a.actor).mark : mk0;          // (v0.52.0) the duelist kindled: one Mark more
+    // (v0.71.1) a partner's blow in a pair move leaves the partner's Marks (the duelist's, in a move the mage leads)
+    const mby = b.def.partner && a.partner && a.partner.markMax ? a.partner : a.actor;
+    const mk0 = b.def.mark && inTime && mby.markMax ? (clean ? b.def.mark : b.def.mark - 1) + (clean ? M.markMore || 0 : 0) + (b.perfect && b.def.goldMore ? b.def.goldMore : 0) : 0;          // (plan 17, Fleche) goldMore: that many more Marks from the gold core
+    const mk = mk0 > 0 && fightKin(mby) && fightKin(mby).mark ? mk0 + fightKin(mby).mark : mk0;          // (v0.52.0) the duelist kindled: one Mark more
     if (mk > 0 && !a.target.down) {
-      const n0 = a.target.marks; a.target.marks = Math.min(a.actor.markMax, n0 + mk); marked = a.target.marks - n0;
+      const n0 = a.target.marks; a.target.marks = Math.min(mby.markMax, n0 + mk); marked = a.target.marks - n0;
       // (v0.27.2) the sweep's perfect zone: one of them golden (even onto a full set, a purple one turns gold)
       if (b.perfect) { a.target.gold = Math.min(a.target.marks, (a.target.gold || 0) + 1); gilded = true; }
       // a full set of Marks: he will take his mask off as this move ends
@@ -1103,7 +1105,7 @@ function fightResolve(F, a, b) {
     const allB = m.all || b.def.all, by = b.def.partner && a.partner ? a.partner : a.actor;
     if (allB || arc || pierce) for (const o of F.living('enemy')) if (o !== a.target) {
       if (el) { const x = fightElement(o, b.def, m); F.aff[o.kind + ':' + el] = x > 1 ? 'weak' : x < 1 ? 'resist' : 'normal'; }
-      if (mk > 0) o.marks = Math.min(a.actor.markMax, o.marks + mk);
+      if (mk > 0) o.marks = Math.min(mby.markMax, o.marks + mk);
       // (v0.71.0, Arrowstep's drill) a finisher on all of them takes every enemy's Marks, each its own
       const rp = allB && b.def.reap && inTime && o.marks ? 1 + (b.def.reap + (M.reapMore || 0)) * markWorth(F, o) : 1;
       if (rp > 1) { o.marks = 0; o.gold = 0; }

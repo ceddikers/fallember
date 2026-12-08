@@ -354,3 +354,23 @@ and the archer (js/pairstep.js), in its own place, the Red Canyon at sunset.
 - Back to back beside her, then home.
 - Not done from the plan: the river far below, her three arrows on the string at the pose, and "every hit that
   spends a Mark is a crit".
+
+### v0.71.1
+
+The second from plan 28: **Rime Spiral**, the mage and the duelist (js/pairrime.js), on a frozen sea at night with
+the aurora overhead, ice plates, icebergs and snow blowing sideways.
+
+- Three of her keys: frost blasts out from her book and freezes each enemy's feet (crystal columns round them).
+- Five of his: long skating cuts through the frozen enemies, a Mark each, violet trails on the ice.
+- Her key: the ice under them bursts up into a spiral ramp; her wind lifts the enemies into the middle. They stay up
+  until the slam (a new `foeUp` hook in the pair scene lifts enemies for a move).
+- The WOW: four laps up the spiral, one key each, a violet streak that leaves a ring of cuts at each height. The back
+  half of the ramp draws behind the enemies and the front half in front, so he really goes round them.
+- The jump off the top, black flash; her key: the whole spiral shatters into hanging shards.
+- Five of his: blinks down from shard to shard, a cut each.
+- Her key: the shards turn on the enemies; his: he lands, drives the rapier into the ice, everything comes down, every
+  Mark goes off. The last blow freezes them for a turn.
+- Engine: Marks on a partner blow now count from the partner who owns them (the duelist here, even though the mage
+  starts the move). Her keys can now draw their own effects (`beatLand`), so the hero's fire no longer shows at her
+  feet.
+- Not done from the plan: "every enemy hit is Frozen" (only the last blow freezes), thousands of shards (dozens).

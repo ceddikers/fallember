@@ -679,6 +679,8 @@ const HeroFx = {
     if (U && U.a === a) { U.said.push({ t: T, g }); if (hit) U.hits++; }
     // (v0.70.8) a pair move: the partner's keys answer on the partner (m.pair.land draws them), so nothing here but
     // the sound; and with his sword out of his hands, nothing on him either
+    // (v0.71.1) a pair move with beatLand: every key of either of them answers through m.pair.land (none of his fire)
+    if (a.move.pair && a.move.pair.beatLand && typeof PairFx !== 'undefined') { Sfx.play(hit ? (g === 'clean' ? 'hitClean' : 'hitGood') : 'hitMiss'); PairFx.land(V, e); return; }
     if (a.move.pair && (d.pairRune != null || d.pairFinal || (V.bladeOff && V.bladeOff(a.actor, T)))) { Sfx.play(hit ? (g === 'clean' ? 'hitClean' : 'hitGood') : 'hitMiss'); return; }
     const at = { x: hv.x, y: hv.y };          // (v0.70.8) where he is drawn (a pair scene moves him), not where he stands in the fight
     if (typeof PartyFx !== 'undefined' && PartyFx.of(a.actor)) { PartyFx.beat(V, e); return; }

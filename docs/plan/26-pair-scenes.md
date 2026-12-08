@@ -450,3 +450,24 @@ Night Hunt, the archer and healer's pair move, in the Nightwood (js/pairnight.js
   every lit foe bursts (nhPop), Blind on all.
 - New field: the Nightwood (grooved trunks with red rims, moss, ferns, mushrooms, leaf floor, mist, fireflies).
 - Fx gains drawOver: effects marked over draw after the field's front layer, so the dark covers the fighters.
+
+### v0.73.0
+
+Thunderline, the mage and archer's pair move, on the Storm Ridge (js/pairthunder.js, about 18.9 s, 18 presses):
+
+- Every arrow the archer lands stays in as a lightning rod: a spark crawls up and down it (tlRods).
+- Rods: five of her keys, five fast arrows into them. First strikes: four of the mage's, a forked bolt out of the clouds
+  onto an arrow and down through them (tlStrike); the arrow stays white after. Each strike lights the whole field and
+  the rain for a frame.
+- Up: the archer shoots into the clouds. They turn over where it went and glow from inside; the grass stands up.
+- WOW: the mage's key brings down a bolt as wide as a tree (tlGreat), white, then the black impact frame. It jumps arrow
+  to arrow through all of them in a web of lightning for a second (tlWeb), and scorches the grass.
+- In the storm, five keys in turns: the archer runs and shoots, and the web jumps to each new arrow (tlBolt); the mage
+  pulls a bolt sideways out of her book and whips it through all of them (tlWhip).
+- Together: the archer holds her last arrow up and the web pulls into its head (tlCharge). The mage's key: the arrow
+  goes through all of them as a straight line of lightning (tlLine), her bolts coming down on the line behind it
+  (tlCurtain), and every arrow in them bursts. Pushes back every enemy's next turn (Shocked).
+- After: smoke off them, sparks crawling over the wet grass, the rain going on.
+- New field: the Storm Ridge (rolling low cloud, the wound through a tear, far ridges under rain, long grass combed by
+  the wind, far-off bolts, sideways rain that flashes white with every strike).
+- Their third bond talk now ends on the idea: the archer's arrows stay in, and the mage's storm hits every one at once.

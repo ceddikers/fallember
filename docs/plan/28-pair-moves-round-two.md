@@ -339,7 +339,7 @@ One at a time, each filmed and shown before the next:
 1. **Arrowstep** (duelist + archer). His blinks and her arrows are already drawn, so the WOW is the new part. **Built v0.71.0** (js/pairstep.js).
 2. **Rime Spiral** (mage + duelist). **Built v0.71.1** (js/pairrime.js), new end v0.71.2, remade whole v0.71.3, diamond and dash end v0.71.4.
 3. **Night Hunt** (archer + healer). **Built v0.72.0** (js/pairnight.js). The darkness is the light engine's job, so it's cheaper than it looks.
-4. **Thunderline** (mage + archer).
+4. **Thunderline** (mage + archer). **Built v0.73.0** (js/pairthunder.js).
 5. **Great Bell** (duelist + healer).
 6. **Tide Hymn** (mage + healer). The cathedral is the biggest new drawing in the list.
 

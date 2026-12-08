@@ -374,3 +374,22 @@ the aurora overhead, ice plates, icebergs and snow blowing sideways.
   starts the move). Her keys can now draw their own effects (`beatLand`), so the hero's fire no longer shows at her
   feet.
 - Not done from the plan: "every enemy hit is Frozen" (only the last blow freezes), thousands of shards (dozens).
+
+### v0.71.2
+
+The user on Rime Spiral: "the explosion keyframe is a bit whatever, can we make it cooler with the mage actually doing
+something" and "i want NEW effects used, generate NEW effects". The old end (the shards turn, he drives his rapier in,
+the shards fall) is replaced, and every effect in the new end is drawn for it, none borrowed from other moves:
+
+- Her key: a pillar of ice bursts up under her and lifts her high over the field, both arms and the book up. Every
+  shard still hanging swirls in over the enemies and fuses into one great crystal, pointed at both ends, a cold light
+  in its heart, rings of her wind turning in round it.
+- His key: he blinks onto its top and crouches there, rapier raised.
+- Her key: she pulls both arms down and the crystal comes down with them, him riding it, frost streaming up off it.
+- It smashes into the ice: a ridge of broken ice shoved out along the floor, a beam of light up out of the hole,
+  spires erupting in a ring out through the enemies, and a tomb of clear ice closing round each one. Every Mark goes off.
+- Her key, the last: up on her pillar she snaps the book shut. A snowflake of frost spins out of it; cracks of light run
+  through the tombs; every spire, every tomb and her pillar shatter at once into glassy shards. Black flash. Frozen.
+  She floats down to the ice while diamond dust drifts over everything.
+- New effects: rsPillar, rsHeart, rsBlink, rsQuake, rsBeam, rsSpires, rsTomb, rsSnap, rsShatter, rsGlitter. Two
+  presses more (23). The scene runs to 21.7 s.

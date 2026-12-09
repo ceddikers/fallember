@@ -23,7 +23,7 @@ const STREET_PLACES = [
   { id: 'store', name: 'The Storehouse', x: 480, label: 56 },
   { id: 'hearth', name: 'The Hearth', x: 690, label: 52 },
   { id: 'forge', name: 'The Forge', x: 905, label: 80 },
-  { id: 'tannery', name: 'The Tannery', x: 1085, label: 96 },
+  // (v0.86.0, plan 34) the Tannery's door is gone until armour crafting has a plan; its house stands unlit
   { id: 'stall', name: "The Charm-maker's Stall", x: 1235, label: 122 },
   { id: 'gate', name: 'The Gate', x: 1420, label: 30 },
 ];

@@ -84,6 +84,9 @@ for (const k in ARTS) { ARTS_BASE[k] = { skills: KITS[k].skills.slice(), ult: KI
 // (v0.41.0) what a fighter has learned so far (levels and the story)
 const artsKnown = (kind, id) => typeof Levels === 'undefined' || Levels.knows(kind, id);
 
+// (v0.86.0, plan 34) is there a choice to make: more skills learned than they can carry, or a second ultimate. The
+// Gate shows its Arts row only then.
+function artsChoice(kind) { const A = ARTS[kind]; return !!A && (A.skills.filter(id => artsKnown(kind, id)).length > A.max || A.ults.filter(id => artsKnown(kind, id)).length > 1); }
 // what a fighter carries now: { skills, ult }. Only what they have learned; a skill learned since the loadout was
 // chosen fills an empty place by itself.
 function artsOf(kind) {

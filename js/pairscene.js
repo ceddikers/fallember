@@ -29,7 +29,7 @@ const PS_WIPE = PS_CLOSE;          // (the old name, for anything still reading 
 const PS_FOES = [[], [[452, 288]], [[432, 282], [528, 294]], [[418, 280], [500, 294], [574, 284]], [[408, 278], [468, 296], [530, 280], [590, 294]]];
 
 // a pair move's full length, and its length after its last hit when it ends early
-function psTimes(P) { const w = PS_CLOSE + PS_COVER + PS_OPEN; P.len = P.finish + PS_CARD + w + 0.35; P.outro = 0.6 + PS_CARD + w + 0.35; }
+function psTimes(P) { const w = P.stay ? PS_CLOSE : PS_CLOSE + PS_COVER + PS_OPEN; P.len = P.finish + PS_CARD + w + 0.35; P.outro = 0.6 + PS_CARD + w + 0.35; }
 const psEase = { lin: k => k, in: k => k * k, out: k => 1 - (1 - k) * (1 - k), io: k => smooth(k), cut: k => (k >= 1 ? 1 : 0) };
 
 // the shards the screen breaks into: a jittered grid, each cell two triangles (they tile the screen exactly)
@@ -51,22 +51,26 @@ const PS_SHARDS = (function () {
   return out;
 })();
 
+// (plan 33) a solo ultimate plays as a scene too (m.scene: the same shape as m.pair, with no partner): the HSR / ZZZ
+// ultimate, a short film of its own rather than a bigger skill
+const psOf = m => (m && (m.pair && m.pair.area ? m.pair : m.scene)) || null;
 const PairScene = {
   S: null,
-  of(a) { return a && a.move && a.move.pair && a.move.pair.area ? a : null; },
+  of(a) { return a && a.move && psOf(a.move) ? a : null; },
   // when the finish card comes: on time, or a moment after the last hit if the move ended early
   finAt(S) {
     const a = S.a, P = S.P;
-    if (S.fin == null && a.done) S.fin = a.bi < a.blows.length ? Math.min(a.t0 + P.finish, a.lastL + 0.6) : a.t0 + P.finish;
+    if (S.fin == null && a.done) S.fin = a.bi < a.blows.length && !P.stay ? Math.min(a.t0 + P.finish, a.lastL + 0.6) : a.t0 + P.finish;
     return S.fin != null ? S.fin : a.t0 + P.finish;
   },
   portAt(S) { return S.t0 + S.P.portAt; },
   backAt(S) { return this.finAt(S) + PS_CARD; },
   // called every frame after the view has stepped
   tick(V, t) {
+    this.now = t;
     const F = V.F, a = F && F.act;
     if (this.S && this.S.a !== a) { if (this.S.ported) this.back(V); this.S = null; }
-    if (!this.S && this.of(a) && !(a.pc && t < a.t0)) this.S = { a, P: a.move.pair, t0: a.t0, ported: false, returned: false };
+    if (!this.S && this.of(a) && !(a.pc && t < a.t0)) this.S = { a, P: psOf(a.move), t0: a.t0, ported: false, returned: false };
     const S = this.S;
     if (!S) return;
     const fin = this.finAt(S);
@@ -76,23 +80,34 @@ const PairScene = {
   // behind the closed slabs: the area, the others hidden, the two of them and the targets in their places
   port(V) {
     const S = this.S, a = S.a, P = S.P, F = V.F;
+    // (plan 33) m.scene.stay: a solo ultimate's film on the fight's own stage. No slabs, no other place: everyone
+    // stays where they are, and the scene only brings its camera, paths, lines, frames and slow motion. (The user:
+    // "i dont want the split screen to a new world as thats for pair skills".)
+    if (P.stay) {
+      S.field = null; S.hidden = new Set(); S.saved = new Map();
+      S.foes = F.living('enemy');
+      for (const u of [a.actor, ...S.foes]) S.saved.set(u, { x: u.x, y: u.y, bareAt: u.bareAt, maskAt: u.maskAt });
+      S.paths = P.path ? P.path(this.api(S)) : {};
+      S.ported = true; S.portT = F.t;
+      return;
+    }
     S.field = Stage.field;
     Stage.use(P.area);
     // the targets, in the order the engine hops through them (engine.js: hop k, the k-th standing after the first)
     const L = F.living('enemy'), i0 = Math.max(0, L.indexOf(a.hop0 || a.target));
     const foes = P.targets === 'one' ? [a.target] : L.map((_, k) => L[(i0 + k) % L.length]);
-    const keep = new Set([a.actor, a.partner, ...foes]);
+    const keep = new Set([a.actor, a.partner, ...foes].filter(Boolean));
     S.hidden = new Set(F.units.filter(u => !keep.has(u)));
     S.saved = new Map();
     for (const u of keep) S.saved.set(u, { x: u.x, y: u.y, bareAt: u.bareAt, maskAt: u.maskAt });
     const pl = P.place || {};
     [a.actor.x, a.actor.y] = pl.actor || [262, 290];
-    [a.partner.x, a.partner.y] = pl.partner || [204, 280];
+    if (a.partner) [a.partner.x, a.partner.y] = pl.partner || [204, 280];
     const slots = PS_FOES[Math.min(foes.length, 4)];
     foes.forEach((u, i) => { const s = slots[Math.min(i, slots.length - 1)]; u.x = s[0] + (i >= slots.length ? (i - slots.length + 1) * 30 : 0); u.y = s[1]; });
     S.foes = foes;
     // the duelist's mask comes off in the scene (m.pair.bareAt), and goes back as it was after
-    if (P.bareAt != null) { a.partner.bareAt = a.t0 + P.bareAt; a.partner.maskAt = undefined; }
+    if (P.bareAt != null && a.partner) { a.partner.bareAt = a.t0 + P.bareAt; a.partner.maskAt = undefined; }
     // the two of them on their paths, worked out now that everyone stands where they will
     S.paths = P.path ? P.path(this.api(S)) : {};
     Fx.list = [];          // what was burning in the field stays there
@@ -103,7 +118,7 @@ const PairScene = {
   api(S) {
     const a = S.a, n = S.foes.length;
     return {
-      n, home: { actor: [a.actor.x, a.actor.y], partner: [a.partner.x, a.partner.y] },
+      n, home: { actor: [a.actor.x, a.actor.y], partner: a.partner ? [a.partner.x, a.partner.y] : [a.actor.x, a.actor.y] },
       foe: k => { const u = S.foes[((k % n) + n) % n]; return u ? [u.x, u.y] : [452, 288]; },
       mid: () => [S.foes.reduce((s, u) => s + u.x, 0) / n, Math.max(...S.foes.map(u => u.y))],
     };
@@ -111,17 +126,24 @@ const PairScene = {
   back(V) {
     const S = this.S;
     if (!S || !S.ported) return;
-    Stage.use(S.field);
+    if (!S.P.stay) Stage.use(S.field);
     for (const [u, p] of S.saved) { u.x = p.x; u.y = p.y; u.bareAt = p.bareAt; u.maskAt = p.maskAt; }
     const was = S.hidden;
     S.hidden = null; S.ported = false; S.returned = true; S.backT = V.F ? V.F.t : 0;
-    Fx.list = [];
-    V.cam0 = null;
+    if (!S.P.stay) { Fx.list = []; V.cam0 = null; }
     // the one left out shimmers back in where they stood
     const T = S.backT + PS_COVER;
     for (const u of was || []) if (u.side === 'hero' && !u.down && !u.off) Fx.kind('psAppear', { x: u.x, y: u.y, t0: T, life: 0.7, tones: (KITS[u.kind] && KITS[u.kind].tones) || ['#ffffff', '#ffe6a0', '#ff9a3a'] });
   },
-  hides(u) { return !!(this.S && this.S.hidden && this.S.hidden.has(u)); },
+  hides(u) {
+    const S = this.S;
+    if (!S) return false;
+    // (plan 33) m.scene.hide: [[from, to], ...] seconds from the start, while the one doing it is out of sight (inside his volcano)
+    if (S.P.hide && u === S.a.actor && S.ported && S.P.hide.some(([a, b]) => this.now - S.t0 >= a && this.now - S.t0 < b)) return true;
+    // (plan 33) m.scene.alone: [[from, to], ...] while he is somewhere else (high in the sky): everyone else out of sight
+    if (S.P.alone && u !== S.a.actor && S.ported && S.P.alone.some(([a, b]) => this.now - S.t0 >= a && this.now - S.t0 < b)) return true;
+    return !!(S.hidden && S.hidden.has(u));
+  },
 
   // ---------------------------------------------------------------- the paths
   // m.pair.path(api) gives { actor: keys, partner: keys }; a key is [t, x, y, ease, up, flip]: where they stand at t
@@ -134,7 +156,7 @@ const PairScene = {
     // (v0.71.1) m.pair.foeUp(q, i): the targets lifted off the floor (Rime Spiral's wind holds them up), i in S.foes
     // (v0.77.2) or { dx, up }: moved sideways too (Tide Hymn's whirlpool carries them round)
     if (S.P.foeUp && u.side === 'enemy' && S.foes && S.foes.includes(u)) { const r = S.P.foeUp(t - S.t0, S.foes.indexOf(u)), up = typeof r === 'number' ? r : (r && r.up) || 0, dx = (r && r.dx) || 0; return up || dx ? { x: u.x + Math.round(dx), y: u.y, up: Math.round(up), flip: null } : null; }
-    const K = u === S.a.actor ? S.paths.actor : u === S.a.partner ? S.paths.partner : null;
+    const K = u === S.a.actor ? S.paths.actor : S.a.partner && u === S.a.partner ? S.paths.partner : null;
     if (!K || !K.length) return null;
     const q = t - S.t0;
     if (q < K[0][0]) return null;
@@ -166,9 +188,10 @@ const PairScene = {
     const S = this.S, a = S.a, tv = V.of(a.target) || a.target;
     // where the two of them are now: on their paths if they are on one (not where they were last drawn)
     const at = (u, v) => { const o = t != null && this.posAt(u, t); return o ? { x: o.x, y: o.y, lift: -o.up } : { x: v.x, y: v.y, lift: v.lift || 0 }; };
-    const hv = at(a.actor, V.of(a.actor)), pv = at(a.partner, V.of(a.partner));
+    const hv = at(a.actor, V.of(a.actor)), pv = a.partner ? at(a.partner, V.of(a.partner)) : hv;
     const es = (S.foes || V.F.living('enemy')).filter(u => !this.hides(u)), ex1 = es.length ? Math.max(...es.map(u => u.x)) : tv.x;
     const up = v => v.y + (v.lift || 0);
+    if (typeof kind === 'function') { const p = kind(this.api(S), t - S.t0); return { x: p[0], y: p[1], z }; }          // (plan 33) a shot's own point
     if (/^e\d$/.test(kind)) { const u = S.foes && S.foes.length ? S.foes[+kind[1] % S.foes.length] : a.target, v = V.of(u) || u; return { x: v.x, y: v.y - 30, z }; }
     switch (kind) {
       case 'pair': return { x: (hv.x + pv.x) / 2 + 4, y: Math.min(up(hv), up(pv)) - 30, z };
@@ -201,7 +224,7 @@ const PairScene = {
     else c = this.shotAt(V, sh, i, q, t);
     // the punch-in as the shatter clears
     const r = t - S.portT - PS_COVER;
-    if (r >= 0 && r < 0.7) c = { x: c.x, y: c.y, z: c.z * (1 + 0.3 * (1 - easeOut(r / 0.7))) };
+    if (r >= 0 && r < 0.7 && !P.stay) c = { x: c.x, y: c.y, z: c.z * (1 + 0.3 * (1 - easeOut(r / 0.7))) };
     // the camera kicks on the biggest hits (m.pair.frames 'impact')
     for (const f of P.frames || []) if (f[1] === 'impact') { const d = q - f[0]; if (d >= 0 && d < 0.3) c = { x: c.x, y: c.y, z: c.z * (1 + 0.12 * (1 - d / 0.3)) }; }
     // (v0.70.6) m.pair.lens(q, S, V, c, t): the scene's camera tricks for this frame (turned, split, under the ice,
@@ -252,7 +275,8 @@ const PairScene = {
       for (const c of P.cutins || []) this.drawCutin(t, c, S);
     }
     if (t >= fin && t < fin + PS_CARD) this.drawCard(t - fin, S);
-    const kinds = [S.a.actor.kind, S.a.partner.kind];
+    const kinds = [S.a.actor.kind, (S.a.partner || S.a.actor).kind];
+    if (P.stay) return;
     this.drawWipe(t - this.portAt(S), kinds);
     if (S.fin != null || t >= fin) this.drawWipe(t - this.backAt(S), kinds);
   },
@@ -365,7 +389,7 @@ const PairScene = {
     const S = this.S, [at, kind, dur, o = {}] = f, q = t - S.t0 - at;
     if (q < 0 || q > (dur || 0.1)) return;
     let cx = AW / 2, cy = AH / 2;
-    const w = o.at === 'actor' ? V.of(S.a.actor) : o.at === 'partner' ? V.of(S.a.partner) : o.at === 'foes' ? { x: this.api(S).mid()[0], y: this.api(S).mid()[1], lift: 0 } : null;
+    const w = o.at === 'actor' ? V.of(S.a.actor) : o.at === 'partner' ? V.of(S.a.partner || S.a.actor) : o.at === 'foes' ? { x: this.api(S).mid()[0], y: this.api(S).mid()[1], lift: 0 } : null;
     if (w) { const p = V.toUI(w.x, w.y + (w.lift || 0) - 24); cx = p.x; cy = p.y; }
     if (kind === 'speed') { this.speed(q / dur, cx, cy, o.col || '#ffffff', o.a || 0.55); return; }
     if (kind === 'impact') {
@@ -381,7 +405,7 @@ const PairScene = {
   drawLine(t, V, L) {
     const S = this.S, [at, who, text, dur] = L, q = t - S.t0 - at;
     if (q < 0 || q > dur) return;
-    const u = who === S.a.actor.kind ? S.a.actor : S.a.partner, v = V.of(u);
+    const u = who === S.a.actor.kind || !S.a.partner ? S.a.actor : S.a.partner, v = V.of(u);
     if (!v) return;
     // (v0.70.8) over the head, where the key prompts go, unless a key is coming: then under the feet, clear of them
     const keyNear = S.a.blows.some(b => b.def.input === 'press' && !b.grade && b.L > t - 0.2 && b.L - t < 1.6);
@@ -431,8 +455,8 @@ const PairScene = {
     const g = UI.g, a = S.a, U = HeroFx.ult, dmg = U && U.a === a ? U.dmg : 0;
     const inK = easeOut(Math.min(1, c / 0.16)), outK = c > PS_CARD - 0.14 ? easeIn((c - PS_CARD + 0.14) / 0.14) : 0;
     g.save(); g.globalAlpha = 0.5 * Math.min(1, c / 0.1) * (1 - outK); uiBox(0, 0, AW, AH, '#05030a'); g.restore();
-    const kinds = [a.actor.kind, a.partner.kind], cols = kinds.map(k => PS_SAY[k] || PS_SAY.hero);
-    [[96, -1], [214, 1]].forEach(([y, side], i) => {
+    const kinds = [a.actor.kind, (a.partner || a.actor).kind], cols = kinds.map(k => PS_SAY[k] || PS_SAY.hero);
+    (a.partner ? [[96, -1], [214, 1]] : [[112, -1]]).forEach(([y, side], i) => {
       const pic = 'cutin.' + kinds[i], S2 = PicArt.has(pic) ? PicArt.size(pic) : { w: AW, h: 44 }, h = S2.h + 8;
       const dx = Math.round(side * (1 - inK) * (AW + 80) - side * outK * (AW + 80));          // in from one side, out the other
       // the slab, leaning: each row a little further over
@@ -446,7 +470,7 @@ const PairScene = {
     const nk = clamp((c - 0.12) / 0.12, 0, 1) * (1 - outK);
     if (nk > 0) {
       g.save(); g.globalAlpha = nk;
-      uiText(a.move.name.toUpperCase(), AW / 2, 172, { font: 'M', n: 2, color: '#fff0b8', edge: 'line', align: 'center', track: 3 });
+      if (!S.P.stay) uiText(a.move.name.toUpperCase(), AW / 2, 172, { font: 'M', n: 2, color: '#fff0b8', edge: 'line', align: 'center', track: 3 });
       if (dmg > 0) uiText(dmg.toLocaleString('en-US') + ' DAMAGE', AW / 2, 194, { font: 'M', n: 1, color: '#ffc062', edge: 'line', align: 'center', track: 2 });
       g.restore();
     }
@@ -512,7 +536,7 @@ const PS_SAY = {
     HeroFx.cut = function (t) { const S = PairScene.S; if (S && this.ult && this.ult.a === S.a) return PairScene.cutK(t); return hCut.call(this, t); };
     HeroFx.drawUI = function (t) { hUI.call(this, t); PairScene.drawUI(t, View); };
     // the banner and the cut-ins leave as the slabs close
-    HeroFx.exitAt = function (a) { return PairScene.of(a) ? a.t0 + a.move.pair.bannerOut : hExit.call(this, a); };
+    HeroFx.exitAt = function (a) { return PairScene.of(a) ? a.t0 + psOf(a.move).bannerOut : hExit.call(this, a); };
   }
 })();
 if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
@@ -532,3 +556,4 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
 });
 // each pair move's lengths, for the engine
 if (typeof PAIR_MOVES !== 'undefined') for (const id of Object.values(PAIR_MOVES)) if (MOVES[id] && MOVES[id].pair && MOVES[id].pair.area) psTimes(MOVES[id].pair);
+for (const id in MOVES) if (MOVES[id].scene && MOVES[id].scene.len == null) psTimes(MOVES[id].scene);          // (plan 33) solo ultimates

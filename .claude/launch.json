@@ -36,6 +36,19 @@
         "127.0.0.1"
       ],
       "port": 8769
+    },
+    {
+      "name": "vfx",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8773",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8773,
+      "autoPort": false
     }
   ]
 }

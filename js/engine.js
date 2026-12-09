@@ -520,10 +520,11 @@ function fightStart(F, actor, moveId, target) {
   // the two of them charge up while the keys are pressed in order, then the whole scene plays by itself, every blow
   // landing as well as the string went. The keys: Q W E R, never the same twice running, the same every use (seeded
   // from the move's name). The scene waits for the string: it starts PC_LEAD after the last key, or when the time is up.
-  if (m.pair && m.pair.area && !(typeof window !== 'undefined' && window.PC_OFF)) {
+  const SC = m.pair && m.pair.area ? m.pair : m.scene;          // (plan 33: a solo ultimate's scene opens on a key string too)
+  if (SC && !(typeof window !== 'undefined' && window.PC_OFF)) {
     let ks = 2166136261; for (const c of String(m.id || m.name) + '+pc') ks = Math.imul(ks ^ c.charCodeAt(0), 16777619) >>> 0;
     const kr = makeRng(ks), keys = [];
-    for (let i = 0; i < (m.pair.pcKeys || PC_KEYS); i++) { const pick = QWER.filter(k => k !== keys[i - 1]); keys.push(pick[Math.floor(kr() * pick.length)]); }
+    for (let i = 0; i < (SC.pcKeys || PC_KEYS); i++) { const pick = QWER.filter(k => k !== keys[i - 1]); keys.push(pick[Math.floor(kr() * pick.length)]); }
     a.pc = { keys, i: 0, wrong: 0, at: [], bad: null, t0: t0 + PC_IN, T: PC_T, done: false, end: null };
     const sh = PC_IN + PC_T + PC_LEAD;
     a.t0 += sh; a.lastL = a.t0;
@@ -1303,7 +1304,8 @@ function fightResolve(F, a, b) {
   // tempo, by timing: a blow can haste its striker (haste: { clean: turns, good: turns }) or push the
   // target's next turn back (push: { clean: share of its wait, good: share })
   if (attacking && inTime) {
-    const h = b.def.haste && b.def.haste[g] && (!b.def.hasteAll || fightPresses(a).every(q => q.grade === 'clean')), p = b.def.push && b.def.push[g];          // (plan 17) hasteAll: only when every press was clean
+    // (v0.86.0: the hasteAll test came last in an && chain, so h was true, i.e. 1 turn, never the 2 a clean press gives)
+    const h = b.def.haste && (!b.def.hasteAll || fightPresses(a).every(q => q.grade === 'clean')) ? b.def.haste[g] || 0 : 0, p = b.def.push && b.def.push[g];          // (plan 17) hasteAll: only when every press was clean
     if (h) { const n = h + M.hasteMore; a.actor.haste = Math.max(a.actor.haste, n); a.actor.slow = 0; a.hasted = true; tempo = { unit: a.actor, kind: 'haste', n }; }
     if (p && !a.target.down) { a.target.next += (100 / a.target.spd) * p; tempo = { unit: a.target, kind: 'push', n: p }; }
   }
@@ -1374,7 +1376,7 @@ function fightResolve(F, a, b) {
       const bl = m.blink || 0; a.remask = true; a.actor.maskAt = b.L + bl + REMASK_AT; a.endT = b.L + bl + REMASK_END;
     }
     else a.endT = (m.ownClock ? a.blows[a.blows.length - 1].L : b.L) + (a.cut ? m.cutEnd || m.end : m.end);          // (an ownClock move ends on its own time)
-    if (m.pair && m.pair.len) a.endT = Math.max(a.endT, last ? a.t0 + m.pair.len : b.L + m.pair.outro);          // (v0.68.0) a pair scene holds the fight to its end (js/pairscene.js)
+    { const SL = m.pair || m.scene; if (SL && SL.len) a.endT = Math.max(a.endT, last || SL.stay ? a.t0 + SL.len : b.L + SL.outro); }          // (plan 33) a solo ultimate's film plays out even if they all fall early          // (v0.68.0) a pair scene holds the fight to its end (js/pairscene.js)
     // (v0.57.1) the move is known to be over only now, a little after its last landing: a tail that would already be under
     // way waits for this moment (actionKeys), and so do its end and the mask's moments (the pose used to jump a frame)
     const T = a.unmask ? UNMASK_TAIL : a.remask ? REMASK_TAIL : a.cut ? m.cutTail || m.tail : m.tail;

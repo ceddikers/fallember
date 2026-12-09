@@ -24,9 +24,11 @@
         { name: 'A Cinder Beetle', kinds: ['beetle'] },
         { name: 'Jackal and Beetle', kinds: ['jackal', 'beetle'] },
         { name: 'Jackal pack', kinds: ['jackal', 'jackal', 'jackal'] },
+        { name: 'An Ashwalker', kinds: ['ashwalker'] },          // (plan 27: the ash people, about one fight in four in act 1)
       ]),
       late: ok([
         { name: 'Two Cinder Beetles', kinds: ['beetle', 'beetle'] },
+        { name: 'Ashwalker and Jackal', kinds: ['ashwalker', 'jackal'] },
         { name: 'Beetle and two Jackals', kinds: ['beetle', 'jackal', 'jackal'] },
         { name: 'Jackal pack', kinds: ['jackal', 'jackal', 'jackal'] },
       ]),
@@ -93,3 +95,57 @@ function bondsBegin() {
   Bank.save();
 }
 // (v0.70.4) bond points from fights and events, and the ranks: js/bonds.js (bondGain)
+
+// ---------------------------------------------------------------- the Ash Flats the first time (plan 27 section 1)
+// Set by hand until area 2's act 1 has been cleared once, so it can teach, as area 1's first run does: two jackals
+// (Burn, lightly), a stop on the road, the first campfire with all five, a beetle and a jackal, an Ashwalker alone
+// (the first of the ash people), the shop, the act's elite, a rest, then the rival.
+// (The road stop is "The ash figure" (js/area2-events.js). The elite is the act's elite pool until the Ember Smith,
+// plan 27 step 2.)
+const STEPPE_STOPS = [
+  [0, 'fight', { name: 'Two Ash Jackals', kinds: ['jackal', 'jackal'] }],
+  [1, 'event', 'ashFigure'],
+  [2, 'rest'],
+  [3, 'fight', { name: 'Jackal and Beetle', kinds: ['beetle', 'jackal'] }],
+  [4, 'fight', { name: 'An Ashwalker', kinds: ['ashwalker'] }],
+  [5, 'shop'],
+  [6, 'elite'],
+  [7, 'rest'],
+];
+function steppeFirstMap() {
+  const nodes = {}, edges = {}, rows = STEPPE_STOPS.length + 1;
+  for (const [row, type, enc] of STEPPE_STOPS) {
+    const n = { id: row + ',1.5', row, c: 1.5, type };
+    if (type === 'event') { n.road = true; n.event = enc; }
+    else if (enc && enc.kinds.every(k => KITS[k] && ART[KITS[k].art])) n.enc = enc;
+    nodes[n.id] = n;
+  }
+  for (const n of Object.values(nodes)) { const nx = (n.row + 1) + ',1.5'; edges[n.id] = [nodes[nx] ? nx : (rows - 1) + ',b']; }
+  nodes[(rows - 1) + ',b'] = { id: (rows - 1) + ',b', row: rows - 1, c: 1.5, type: 'boss' };
+  return { nodes, edges, rows };
+}
+if (typeof actMap === 'function') {
+  const am0 = actMap;
+  actMap = function (s) {
+    if (s.act === 4 && !Bank.story.cleared2 && !((+Bank.story.reach2 || 1) >= 2)) { const M = steppeFirstMap(); s.steppeFirst = true; return M; }
+    return am0(s);
+  };
+}
+
+// ---------------------------------------------------------------- the steppe's parts (plan 27 section 7)
+// Three parts for each of area 2's foes, as in area 1 (they took area 1's parts until now). What they make comes
+// with the steppe's gear (plan 27 step 14).
+if (typeof ITEMS !== 'undefined') {
+  const P = (id, name, rar, from) => { ITEMS[id] = { name, rar, kind: 'part', from }; };
+  P('singedPelt', 'Singed Pelt', 1, 'jackal'); P('coalTooth', 'Coal Tooth', 2, 'jackal'); P('emberEye', 'Ember Eye', 3, 'jackal');
+  P('stovePlate', 'Stove Plate', 1, 'beetle'); P('furnaceHorn', 'Furnace Horn', 2, 'beetle'); P('slagPearl', 'Slag Pearl', 3, 'beetle');
+  P('wireTail', 'Wire Tail', 1, 'kite'); P('kiteSkin', 'Kite Skin', 2, 'kite'); P('stormBarb', 'Storm Barb', 3, 'kite');
+  P('chargedWool', 'Charged Wool', 1, 'ram'); P('splitHorn', 'Split Horn', 2, 'ram'); P('thunderCore', 'Thunder Core', 3, 'ram');
+  P('softScale', 'Soft Scale', 1, 'whelp'); P('milkFang', 'Milk Fang', 2, 'whelp'); P('firstSpark', 'First Spark', 3, 'whelp');
+  P('burntCloth', 'Burnt Cloth', 1, 'ashwalker'); P('maskShard', 'Clay Mask Shard', 2, 'ashwalker'); P('herdersCord', "Herder's Cord", 3, 'ashwalker');
+  Object.assign(DROPS_OF, {
+    jackal: ['singedPelt', 'coalTooth', 'emberEye'], beetle: ['stovePlate', 'furnaceHorn', 'slagPearl'],
+    kite: ['wireTail', 'kiteSkin', 'stormBarb'], ram: ['chargedWool', 'splitHorn', 'thunderCore'],
+    whelp: ['softScale', 'milkFang', 'firstSpark'], ashwalker: ['burntCloth', 'maskShard', 'herdersCord'],
+  });
+}

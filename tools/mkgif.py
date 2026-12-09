@@ -38,7 +38,7 @@ def main():
     url = f"{origin()}/tools/{pm.group(1) if pm else 'film'}.html?{q}{'' if 'every=' in q else '&every=0.033333'}{'' if 'hud=' in q else '&hud=0'}&dump=1&scale={scale}&cols=1&v={int(time.time())}"
     prof = tempfile.mkdtemp(prefix="mkgif-")          # its own profile, so several can run at once
     dom = subprocess.run([CHROME, "--headless=new", "--disk-cache-size=1", f"--user-data-dir={prof}", "--virtual-time-budget=60000", "--dump-dom", url],
-                         capture_output=True, text=True, timeout=300).stdout
+                         capture_output=True, text=True, timeout=int(os.environ.get("MKGIF_TIMEOUT", "300"))).stdout
     m = re.search(r'<pre id="frames">(.*?)</pre>', dom, re.S)
     if not m:
         if os.environ.get("MKGIF_DEBUG"):
@@ -55,12 +55,16 @@ def main():
         S.save(out)
         print(f"{out}: {len(frames)} frames in a sheet")
         return
+    # (plan 33) played at the speed it was filmed: one frame for each &every= step (it was always 30 a second, so a film
+    # taken at wider steps played sped up)
+    em = re.search(r"(?:^|&)every=([\d.]+)", q)
+    step = float(em.group(1)) if em else 1 / 30
     ff = shutil.which("ffmpeg")
     if ff:
         d = tempfile.mkdtemp(prefix="mkgif-f-")
         for i, f in enumerate(frames):
             f.save(os.path.join(d, f"f{i:04d}.png"))
-        r = subprocess.run([ff, "-y", "-loglevel", "error", "-framerate", "30", "-i", os.path.join(d, "f%04d.png"), "-filter_complex",
+        r = subprocess.run([ff, "-y", "-loglevel", "error", "-framerate", f"{1 / step:.4f}", "-i", os.path.join(d, "f%04d.png"), "-filter_complex",
                             "[0:v]split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
                             "-loop", "0", out], capture_output=True, text=True)
         shutil.rmtree(d, ignore_errors=True)
@@ -69,7 +73,7 @@ def main():
             return
         print("ffmpeg failed, writing with Pillow:", r.stderr.strip()[:200])
     pal = [f.quantize(128, method=Image.Quantize.MEDIANCUT) for f in frames]
-    pal[0].save(out, save_all=True, append_images=pal[1:], loop=0, duration=[30 if i % 2 else 40 for i in range(len(pal))], disposal=1)
+    pal[0].save(out, save_all=True, append_images=pal[1:], loop=0, duration=[round(step * 1000 * (i + 1)) - round(step * 1000 * i) for i in range(len(pal))], disposal=1)
     print(f"{out}: {len(frames)} frames, {frames[0].size[0]}x{frames[0].size[1]}")
 
 

@@ -258,7 +258,7 @@ ART.ashwalker = {
   },
   // the blade: lit from the flare of Strike the Match on (the unit's own state), and out again when it is put out
   state(v, p, t, a) {
-    let lit = (v.u.lit || KITS[v.u.kind].startLit) ? 1 : 0;
+    let lit = (v.u.lit === true || (KITS[v.u.kind].startLit && v.u.lit !== false)) ? 1 : 0;
     if (a && a.actor === v.u && a.id === 'awMatch' && !lit) lit = clamp((t - (a.t0 + AW_FLARE)) / 0.12, 0, 1);
     p.lit = lit;
   },
@@ -330,7 +330,7 @@ if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.ashwalker = { slant: 0, line: '#
 const awPx = (q, x, y, c) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); };
 const awQ = (q, a) => { q.globalAlpha = Math.round(clamp(a, 0, 1) * 4) / 4; };
 const AW_HOT = ['#ffffff', '#ffd070', '#f47a1c'], AW_ASH = ['#ece6da', '#aca28c', '#6a6258', '#2c272e'], AW_GREY = ['#f2eee6', '#c4bcae', '#847a68', '#3a3438'];
-const awLit = u => !!(u.lit || KITS[u.kind].startLit);
+const awLit = u => !!(u.lit === true || (KITS[u.kind].startLit && u.lit !== false));
 // a point on the glaive (k along it from the near hand, s across) on the stage, at time T of its action, as it is drawn
 function awAt(a, T, k, s, raw) {
   const v = View.of(a.actor), dir = View.dirOf(a.actor), td = raw || !View.dispTime ? T : View.dispTime(a, T);
@@ -615,3 +615,35 @@ if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
   awHit(S, t, o = {}) { S.thump(t, { f0: 170, f1: 70, dur: o.big ? 0.22 : 0.12, gain: o.big ? 0.3 : 0.2 }); S.burst(t, { dur: 0.05, f: 2200, q: 2, gain: o.big ? 0.16 : 0.1 }); },
   awHookSnag(S, t) { S.burst(t, { dur: 0.04, f: 2600, q: 3, gain: 0.1 }); S.scrape(t + 0.02, { dur: 0.14, f0: 1200, f1: 700, q: 2.5, gain: 0.06, flutter: 40, peak: 0.3 }); },
 });
+
+// ---- (plan 27 step 1) the blade put out by water or frost: the flame dies in a gout of steam with a hiss, and the iron
+// glows dull red for a moment. Its own steam: one soft body that billows up and thins from the bottom, not specks.
+FX_KINDS.awSteam = (q, e, u, dt) => {
+  const k = clamp(dt / e.life, 0, 1);
+  for (let i = 0; i < 9; i++) {
+    const h = j => hash2(i, j, e.seed), rise = (10 + h(1) * 26) * easeOut(k), sp = (h(2) - 0.5) * 18 * easeOut(k);
+    const r = (3 + h(3) * 4) * (0.6 + k * 1.4), x = e.x + sp + (h(4) - 0.5) * 6, y = e.y - rise;
+    awQ(q, (1 - k) * (0.75 - h(5) * 0.3)); q.fillStyle = k < 0.25 ? '#ffffff' : h(6) < 0.5 ? '#e6e2da' : '#b8b2a8';
+    q.beginPath(); q.ellipse(Math.round(x), Math.round(y), r, r * 0.8, 0, 0, TAU); q.fill();
+  }
+  q.globalAlpha = 1;
+};
+if (typeof SOUNDS !== 'undefined') SOUNDS.awQuench = (S, t) => { S.noise(t, 0.7, { filter: 'highpass', f0: 2600, f1: 1400, gain: 0.15, attack: 0.01 }); S.noise(t, 0.5, { filter: 'bandpass', f0: 700, f1: 300, q: 1.4, gain: 0.07, attack: 0.03 }); };
+if (typeof View !== 'undefined') {
+  const on0 = View.on;
+  View.on = function (e) {
+    const r = on0.call(this, e);
+    if (e.type === 'awOut' && e.unit) {
+      const v = this.of(e.unit);
+      if (v) {
+        const T = e.t, dir = View.dirOf(e.unit), x = v.x + dir * 6, y = e.unit.y - 46;
+        Fx.kind('awSteam', { x, y, t0: T, life: 1.2, seed: 40 + (e.unit.id || 0) });
+        Fx.kind('awSteam', { x: x - dir * 8, y: y + 10, t0: T + 0.08, life: 1.0, seed: 41 + (e.unit.id || 0) });
+        this.lights.push({ x, y, r: 26, col: [220, 230, 240], a: 0.25, t0: T, life: 0.3 });
+        Sfx.play('awQuench', 0);
+        this.num(e.unit, null, 0, 'BLADE PUT OUT', 'slow', T + 0.1);
+      }
+    }
+    return r;
+  };
+}

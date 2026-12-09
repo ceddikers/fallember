@@ -160,7 +160,7 @@ const Bank = {
   load() {
     try {
       const s = JSON.parse(localStorage.getItem(this.key) || 'null');
-      if (!s) return;
+      if (!s) { this.story.lessons86 = true; this.story.metFx = {}; this.story.looked = { _gloss: true }; return; }          // (v0.86.0) a new save starts on the new lessons
       for (const id in s.items || {}) if (ITEMS[id] && !ITEMS[id].gear && s.items[id] > 0) this.items[id] = Math.floor(s.items[id]);
       for (const k of ['embers', 'runs', 'wins', 'elites']) if (typeof s[k] === 'number') this[k] = Math.max(0, Math.floor(s[k]));
       for (const p of s.gear || []) if (p && GEAR[p.id]) { this.gear.push({ uid: this.uid++, id: p.id, lv: clamp(Math.floor(p.lv || 0), 0, TEMPER_MAX) }); if (p.worn) this.wornOf(typeof p.by === 'string' && KITS[p.by] ? p.by : 'hero')[GEAR[p.id].slot] = this.uid - 1; }
@@ -179,6 +179,10 @@ const Bank = {
       if (Array.isArray(s.party)) this.party = s.party.filter(k => typeof k === 'string').slice(0, 4);
       // (a save from before the story: she came after the first run, and the area may have been cleared)
       if (!s.story) { if (this.runs > 0) this.story.metMage = true; if (this.wins > 0) this.story.cleared1 = true; }
+      if (!this.story.metFx && this.runs > 0) this.story.metFx = { all: true };
+      // (v0.86.0, plan 34) a save from before the short lessons has had the long ones: the basics count as taught
+      if (this.runs > 0 && !this.story.lessons86) { for (const id of ['skills', 'counter', 'heat', 'stagger', 'items', 'dodge', 'analyze', 'speed', 'evasion', 'map', 'boons', 'embers']) this.story['taught.' + id] = true; if (this.story['taught.mage']) this.story['taught.elements'] = true; if (this.story['taught.duelist']) this.story['taught.unmask'] = true; if (this.story['taught.archer']) this.story['taught.study'] = true; }
+      this.story.lessons86 = true;          // (v0.86.0, plan 34) a save from before statuses were met: its glossary keeps every page
       if (this.story.cleared1) this.story.beatShell = true;          // (v0.47.0) a save that beat the Shell Beast when it ended the area
     } catch (e) { /* no storage: start empty */ }
   },
@@ -266,12 +270,6 @@ function autoOpen() { return ROSTER.every(rosterOpen); }
 // (v0.50.0) everyone who has joined goes. The user: "picking isnt needed with the swap function i think". The first
 // two in the order they joined start on the stage, the rest on the bench, and the swap changes that in a fight.
 function partyOf() { return ROSTER.filter(rosterOpen); }
-function partyToggle(kind) {
-  const now = partyOf(), i = now.indexOf(kind);
-  if (i >= 0) now.splice(i, 1); else { if (now.length >= PARTY_MAX) return false; now.push(kind); }
-  Bank.party = ROSTER.filter(k => now.includes(k)); Bank.save();
-  return true;
-}
 
 function townOpen(id) {
   if (id === 'stall') return Bank.elites > 0;
@@ -291,3 +289,34 @@ function tradeOf(id) {
   const I = ITEMS[id], L = I && I.kind === 'part' ? DROPS_OF[I.from] : null, i = L ? L.indexOf(id) : -1;
   return i >= 0 && i < L.length - 1 ? L[i + 1] : null;
 }
+
+// (v0.86.0) NEW tags. The user picked "a small tag on anything new since you last looked": a skill just learned in
+// the Gate's Arts list, a lesson in the glossary, a blueprint at the Forge. What has been looked at is kept in
+// Bank.story.looked; the first time this runs on a save, everything already there counts as looked at, so only what
+// comes after shows. A tag stays up for the rest of the visit once looked at (Fresh.now) and is gone the next time.
+const Fresh = {
+  now: new Set(),
+  // every key there is to look at now: arts learned (fighters who have joined), lessons seen, blueprints owned
+  keys() {
+    const out = [];
+    // (only what is learned, by level or the story: a fighter's starting skills come with them and are never new)
+    if (typeof ARTS !== 'undefined') for (const k in ARTS) if (k === 'hero' || rosterOpen(k)) for (const id of ARTS[k].skills.concat(ARTS[k].ults)) if (artsKnown(k, id) && (LEARN[k] || {})[id]) out.push('art.' + k + '.' + id);
+    if (typeof COACH !== 'undefined') for (const id in COACH) if (coachTaught(id)) out.push('lesson.' + id);
+    if (typeof GLOSSARY !== 'undefined') for (const e of GLOSSARY) if (e.id && !e.lesson && glossShown(e)) out.push('gloss.' + e.id);          // (glossary pages met)
+    for (const id in GEAR) if (!GEAR[id].known && Bank.prints[id]) out.push('print.' + id);
+    return out;
+  },
+  book() {
+    let L = Bank.story.looked;
+    if (!L || typeof L !== 'object') { L = Bank.story.looked = {}; for (const k of this.keys()) L[k] = true; }
+    if (!L._gloss) { L._gloss = true; for (const k of this.keys()) if (k.startsWith('gloss.')) L[k] = true; }          // (a save from before glossary tags: what it has is not new)
+    return L;
+  },
+  is(key) { const p = key.split('.'); if (p[0] === 'art' && !(LEARN[p[1]] || {})[p[2]]) return false; return !this.book()[key] || this.now.has(key); },
+  // the cursor is on it: looked at (its tag stays up until the menu is next opened)
+  look(key) { const L = this.book(); if (!L[key]) { L[key] = true; this.now.add(key); if (typeof Bank.save === 'function') Bank.save(); } },
+  any(pre) { return this.keys().some(k => k.startsWith(pre) && this.is(k)); },
+  clear() { this.now.clear(); },
+  // the tag itself: a small ember-gold NEW, right-aligned at (x, y)
+  draw(x, y) { const w = uiTextW('NEW', { track: 1 }) + 5; uiBox(x - w, y - 8, w, 10, '#ffb84a'); uiBox(x - w, y - 8, w, 1, '#fff0c0'); uiBox(x - w, y + 1, w, 1, '#c0701c'); uiText('NEW', x - 2, y, { color: '#2a1206', align: 'right', track: 1 }); return w; },
+};

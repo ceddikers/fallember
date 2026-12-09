@@ -74,7 +74,7 @@ const View = {
     this.F = F; this.wonT = undefined;
     if (typeof Chimes !== "undefined" && F.units.some(u => u.kind === "healer")) Chimes.want();          // (v0.27.0) her bells, from the music library
     this.vis = F.units.map(u => this.mkVis(u));
-    this.warp = null; this.nums = []; this.lights = []; this.readout = []; this.shake = { t0: -9, amp: 0 }; this.flare = null; this.banner = null; this.slowmo = null; this.pcq = null;
+    this.plateHit = null; this.warp = null; this.nums = []; this.lights = []; this.readout = []; this.shake = { t0: -9, amp: 0 }; this.flare = null; this.banner = null; this.slowmo = null; this.pcq = null;
     this.cam0 = null; this.camNow = null; this.punch = null; this.impact = null;
     if (typeof HeroFx !== 'undefined') HeroFx.clear();
   },
@@ -780,6 +780,8 @@ const View = {
   },
 
   on(e) {
+    // (v0.86.0) a party member's weapon hit that plates soaked: the mage's lesson about plates follows (coach.js)
+    if (e.type === 'land' && e.act && e.act.actor.side === 'hero' && e.act.target && e.act.target.side === 'enemy' && fightPlate(e.act.target) > 0 && (e.blow.def.str || 0) > (e.blow.def.mag || 0)) this.plateHit = e.act.target.kind;
     if (e.type === 'swap') { this.swapRun(e); return; }
     // (v0.59.1) A tester: "felt like the echoes weren't working". Her Echoes say so out loud, over her, in their colour:
     // the one a spell takes and what it adds; the one a spell leaves; and when a missed key leaves none.

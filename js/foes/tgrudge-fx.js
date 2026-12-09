@@ -86,6 +86,7 @@ function tkBubble(q, V, v, u, t) {
     const V = typeof View !== 'undefined' ? View : null;
     if (V && V.F) for (const u of V.F.units) {
       if (!tkOn(u) || u.down || (u.mem.markT == null && u.mem.lostT == null)) continue;
+      if (typeof PairScene !== 'undefined' && PairScene.S && !PairScene.S.returned) continue;          // (not over a scene: it would sit on the action)
       const v = V.of(u); if (!v || v.alpha <= 0 || (V.F.act && V.F.act.actor === u && V.F.act.move.tkRampage)) continue;
       tkBubble(q, V, v, u, t);
     }

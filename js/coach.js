@@ -20,62 +20,120 @@
 // page is left out when it says false (a command that isn't there).
 
 const COACH = {
+  // (v0.86.0, plan 34) The first fight teaches only the menu, Attack, pressing and blocking. Everything else waits for
+  // the fight where it first matters (the triggers in Coach.update), one lesson a fight, three pages at most.
   // the command menu, at the first menu of all
   menu: { who: 'master', face: 'lesson', title: 'THE COMMANDS', pages: [
     { say: 'On your turn, this menu opens. Arrow keys move, Space picks, Esc goes back. You can click it too.', at: 'menuBox' },
-    { say: 'ATTACK: their basic move. It costs nothing, so you can always use it.', at: 'menu:attack' },
-    { say: 'SKILLS: their special moves. Most cost Focus, the small embers under their health.', at: 'menu:skills' },
-    { say: 'ITEMS: use something from the pouch on anyone in the party. The number is how many are left.', at: 'menu:items' },
-    { say: 'MORE: Swap in someone from the bench, Brace to take less damage, or Analyze an enemy. Analyze is free.', at: 'menu:more' },
-    { say: 'The bottom row is their ULTIMATE, their strongest move. It costs no Focus. It is ready when the ring by their health is full.', at: 'menu:ult', need: () => !!Menu.cellOf('ult') },
+    { say: 'ATTACK costs nothing. You can always use it.', at: 'menu:attack' },
   ] },
-  // the timing grades, right after
-  grades: { who: 'master', face: 'lesson', title: 'TIMING', pages: [
-    { say: 'Every attack asks for a press. Press Space as each hit lands. Each press gets a grade.', pic: 'grades' },
-    { say: 'CLEAN: right on time. The most damage, and it earns Focus. GOOD: a little early or late. Normal damage.', pic: 'grades' },
-    { say: 'MISS: far off, or the wrong key. Half damage. The hit still happens.', pic: 'grades' },
-    { say: 'Enemies attack too. Press Space as each of their hits lands to block. A CLEAN block takes no damage. GOOD takes half.', pic: 'grades' },
-    { say: 'Block every hit of an attack CLEAN and you hit back right away. That is a counter.', pic: 'grades' },
-    { say: 'Each skill says how to press it: PRESS, CAST, SWEEP, HOLD, SONG or KEYS. Each new fighter shows you theirs.', at: 'menu:skills' },
+  // the timing grades, right after (the one fight allowed two lessons)
+  grades: { who: 'master', face: 'lesson', title: 'TIMING', after: 'menu', pages: [
+    { say: 'Every hit asks for a press. Press Space as the blade lands, not as it winds up.', pic: 'grades' },
+    { say: 'CLEAN: right on time. The most damage, and it earns Focus. GOOD: a little off. MISS: far off, half damage.', pic: 'grades' },
+    { say: 'When an enemy swings, press Space as each of its hits lands. That blocks. A CLEAN block takes no damage.', pic: 'grades' },
+  ] },
+  // (v0.86.0, plan 34) each of these at the first fight where it matters
+  skills: { who: 'master', face: 'lesson', title: 'SKILLS', pages: [
+    { say: 'SKILLS are special moves. Most cost Focus: the small embers under health.', at: 'menu:skills' },
+    { say: 'CLEAN presses in Attack and CLEAN blocks earn Focus. It is there to be spent.', at: 'party:turn' },
+  ] },
+  counter: { who: 'master', face: 'impressed', title: 'COUNTER', pages: [
+    'Every hit of that attack blocked CLEAN, so you hit back. That is a counter.',
+    'A counter is always a critical hit.',
+  ] },
+  heat: { who: 'master', face: 'eyeopen', title: 'HEAT', pages: [
+    { say: 'His CLEAN cuts and CLEAN blocks build Heat: the embers beside his Focus. Up to 5.', at: 'party:hero' },
+    'More Heat, more damage. His hits can also set the enemy on fire. That is Burn.',
+  ] },
+  stagger: { who: 'master', face: 'eyeopen', title: 'STAGGER', pages: [
+    'The bar under an enemy\'s health is its stagger bar. CLEAN presses, CLEAN blocks and counters fill it.',
+    'Fill it and the enemy is BROKEN. It loses its next turn, takes more damage and can\'t dodge.',
+  ] },
+  items: { who: 'master', face: 'lesson', title: 'ITEMS', pages: [
+    { say: 'Hurt? ITEMS uses a bottle from the pouch. Anyone can use one, on anyone in the party.', at: 'menu:items' },
+  ] },
+  dodge: { who: 'master', face: 'lesson', title: 'DODGE', pages: [
+    'Shift dodges. A dodge in time takes no damage, like a CLEAN block.',
+    'But a dodge never earns a counter.',
+  ] },
+  analyze: { who: 'master', face: 'eyeopen', title: 'ANALYZE', pages: [
+    { say: 'A strong one. MORE, then ANALYZE, shows its health, its stats and every effect on it. It does not use your turn.', at: 'menu:more' },
+  ] },
+  speed: { who: 'master', face: 'lesson', title: 'SPEED', pages: [
+    'Every move has a speed. The bars beside a move in the menu show it.',
+    'Quick moves bring your next turn sooner. Heavy ones push it back. Light up a move and watch the turn order at the top.',
+  ] },
+  evasion: { who: 'master', face: 'eyeopen', title: 'EVASION', pages: [
+    'That one is quick. Evasion is a chance that a hit misses it.',
+    'A BROKEN enemy can\'t dodge at all.',
+  ] },
+  swap: { who: 'master', face: 'lesson', title: 'THE BENCH', pages: [
+    { say: 'Someone is on the bench now. MORE, then SWAP, brings them in.', at: 'menu:more' },
+    'Swap out the one whose turn it is, and the one coming in takes that turn.',
+  ] },
+  arts: { who: 'master', face: 'impressed', title: 'ARTS', pages: [
+    'There are more moves now than can be carried. At the Gate in town, ARTS chooses which ones come along.',
+  ] },
+  elements: { who: 'mage', face: 'happy', title: 'ELEMENTS', pages: [
+    'My spells each have an element. Frost, storm, water, earth, wind, and one fire!',
+    'Some enemies are weak to one and take more. Some resist and take less. Analyze shows what we\'ve found out.',
+  ] },
+  unmask: { who: 'duelist', face: 'smirk', title: 'MASK OFF', pages: [
+    'Five Marks. The mask comes off.',
+    'For a few turns my crits hit much harder. I can\'t make new Marks until it goes back on, so spend them.',
+  ] },
+  study: { who: 'archer', face: 'grin', title: 'STUDY', pages: [
+    { say: 'STUDY: a CLEAN shot marks an enemy.', at: 'menu:skills' },
+    'If it uses its special move while I\'m standing, I learn that move when we win. It goes in my Lore, under Skills.',
+  ] },
+  // the run's own screens (Coach.runUpdate)
+  map: { who: 'master', face: 'lesson', title: 'THE ROAD', run: true, pages: [
+    'The road ahead. Pick a stop with the arrow keys. The lines show where you can go next.',
+    'The legend says what each stop gives. The boss waits at the top.',
+  ] },
+  boons: { who: 'master', face: 'lesson', title: 'BOONS', run: true, pages: [
+    'Pick one boon. It lasts until this run ends.',
+    'Each is for the fighter named on the right, or for the whole party.',
+  ] },
+  embers: { who: 'master', face: 'lesson', title: 'EMBERS', run: true, pages: [
+    'Gold stays on the road. Embers come home with you.',
+    'Spend embers at the Forge to make gear. Wear it at the Gate.',
   ] },
   // (v0.62.0) the first time an ultimate is ready
   ultReady: { who: 'master', face: 'eyeopen', title: 'ULTIMATE', pages: [
-    { say: 'Their ultimate is READY. It costs no Focus. It has its own gauge instead.', at: 'menu:ult' },
-    { say: 'This ring is the gauge. When it is full, the ultimate can be used. Using it empties the ring.', at: 'ring:turn' },
-    { say: 'Each fighter fills it in their own way. The ring keeps its charge from fight to fight on a run.', at: 'ring:turn' },
-    'At the Gate, under Ultimate charge, you can see how each one fills it. They learn more ways by fighting.',
+    { say: 'The ULTIMATE is READY. It costs no Focus. It has its own gauge instead.', at: 'menu:ult' },
+    { say: 'This ring is the gauge. Full means ready. Using it empties the ring, and the charge carries from fight to fight.', at: 'ring:turn' },
   ] },
   mage: { who: 'mage', face: 'happy', title: 'HOW SHE FIGHTS', pages: [
-    { say: 'Her skills say CAST. Keys like Q, W, E and R show up around her book. Press each key when its rune flares.', at: 'menu:skills' },
-    { say: 'Each key gets a grade, like a cut: CLEAN, GOOD or MISS. Better timing makes a stronger spell.', pic: 'grades' },
-    { say: 'A wrong key makes the spell weaker, but it still goes off. Keep pressing.', pic: 'grades' },
-    { say: 'Cast with every key in time and she keeps an Echo of that element. Echoes are the diamonds under her health. She holds up to 4.', at: 'gauge:mage' },
-    { say: 'Some spells use an Echo to get stronger. Wisp Bolts leaves a water Echo. Frost Lance uses it to push the enemy\'s next turn back.', at: 'gauge:mage' },
-    { say: 'Each spell\'s card says what Echo it leaves and what it uses. Read it before you cast.', at: 'menu:skills' },
+    { say: 'My spells say CAST. Keys like Q, W, E and R pop up around my book. Press each one when its rune flares!', at: 'menu:skills' },
+    { say: 'Each key gets a grade, like a cut. A wrong key makes the spell weaker, but it still goes off. So keep pressing!', pic: 'grades' },
+    { say: 'Every key in time, and I keep an Echo of that element. Some spells use Echoes to get stronger. Their cards say which.', at: 'gauge:mage' },
   ] },
   duelist: { who: 'duelist', face: 'smirk', title: 'HOW HE FIGHTS', pages: [
-    'His plan has three steps. Build Marks on an enemy. Get it to 5 Marks. Then spend them all at once with a finisher.',
-    { say: 'Most of his cuts say SWEEP. A needle runs across a bar. Press Q while the needle is inside the middle band.', pic: 'sweep' },
-    { say: 'Inside the band is CLEAN. A CLEAN cut puts a Mark on the enemy. Each move\'s card says which cuts leave one.', pic: 'sweep' },
-    { say: 'The tiny gold zone in the very middle is PERFECT. A PERFECT cut puts on a golden Mark. It counts as 2.', pic: 'sweep' },
-    { say: 'Outside the band is GOOD or MISS. The cut still hits, but it leaves no Mark.', pic: 'sweep' },
-    'Marks show under the enemy\'s health, up to 5. Each Mark makes the enemy worse at dodging.',
-    { say: 'His finishers (Coup, Rend, Expose) say KEYS. A row of keys shows up over him. Press them in order before the bar runs out.', at: 'menu:skills' },
-    'A finisher uses up every Mark on that enemy. More Marks make a bigger finisher. Golden Marks hit even harder.',
-    'At 5 Marks he takes off his mask. For a few turns his crits hit much harder, but he can\'t make new Marks.',
-    'So: SWEEP cuts build Marks. Aim for the middle. At 5 Marks, use a finisher. Then start again.',
+    'Simple plan. I put Marks on an enemy, up to 5. Then I spend them all at once with a finisher.',
+    { say: 'My cuts say SWEEP. Press Q while the needle is in the middle band. CLEAN leaves a Mark. The gold zone leaves a golden one: worth 2.', pic: 'sweep' },
+    { say: 'Finishers say KEYS. Press the keys in order before the bar runs out. More Marks, bigger finisher.', at: 'menu:skills' },
   ] },
   archer: { who: 'archer', face: 'grin', title: 'HOW SHE FIGHTS', pages: [
-    { say: 'Her shots say HOLD. Hold Space while she draws. Let go when the arrowhead flares.', at: 'menu:skills' },
-    'If the bar has a bright notch, let go right on it. Letting go too late is a MISS.',
-    { say: 'CLEAN releases build Steady: the diamonds under her health. More Steady means more damage.', at: 'gauge:archer' },
-    { say: 'A shot at full Steady is always a critical hit. Then Steady starts over. A MISS loses all of it.', at: 'gauge:archer' },
-    'Study: a CLEAN shot marks an enemy. If it uses its special move while she is in the fight, she learns that move after you win.',
+    { say: 'My shots say HOLD. Hold Space while I draw. Let go when the arrowhead flares. A bright notch means let go right on it.', at: 'menu:skills' },
+    { say: 'CLEAN shots build Steady: the diamonds under my health. More Steady, more damage.', at: 'gauge:archer' },
+    { say: 'At full Steady the shot always crits. Then it starts over. A MISS loses all of it.', at: 'gauge:archer' },
   ] },
   healer: { who: 'healer', face: 'smile', title: 'HOW SHE FIGHTS', pages: [
     { say: 'Her skills say SONG. Her bell plays a short rhythm first. Then press Space in the same rhythm, from memory.', at: 'menu:skills' },
     { say: 'CLEAN answers build Resonance: the diamonds under her health. More Resonance means bigger heals.', at: 'gauge:healer' },
     { say: 'Keep her on the field when the party is hurt. You can bring her in from the bench with Swap, under More.', at: 'menu:more' },
+  ] },
+  // (v0.86.0) the user: a tutorial at the area 1 act 1 boss, explaining plating, with the mage going "oh!! let me hit
+  // that" after the hero hits it and the damage is very low. It starts at the next menu after a party member's sword or
+  // fist hit lands on plates (View.plateHit). A page can have its own face.
+  plates: { who: 'mage', face: 'surprised', title: 'PLATES', urgent: true, pages: [
+    { say: 'Oh! That barely scratched it! Okay, so, look at its back.', face: 'surprised' },
+    { say: 'See the grey squares by its health? Those are its plates. The number says how much they stop.', at: 'boss', face: 'neutral' },
+    { say: 'Plates take the same amount off every weapon hit. Magic goes right through them, though.', at: 'boss', face: 'determined' },
+    { say: 'And my Frost Lance can crack plates right off! Clean keys crack more. Let me hit it!', face: 'casting' },
+    { say: 'Fewer plates, bigger hits for you. Filling its stagger bar knocks them off for a while too.', at: 'boss', face: 'happy' },
   ] },
   // (v0.70.4) bonds, at the first fight after they begin (area 2's first campfire)
   // (v0.77.0, plan 27) the first time one of the party has Burn 2 in area 2
@@ -83,30 +141,27 @@ const COACH = {
     'Burn stacks up to 3. Each one hurts more at the start of their turn.',
     'Swap them out to the bench. They come back with no Burn.',
   ] },
+  // (plan 27 step 1) the first Ashwalker to light its blade. It is the foe's own rule, so it can come in a fight
+  // that has had its lesson already.
+  litBlade: { who: 'archer', face: 'grin', title: 'THE LIT BLADE', urgent: true, pages: [
+    { say: 'It dragged that blade on the ground and lit it. Every cut from it burns now.', at: 'foe:ashwalker' },
+    'Water or frost puts it out. Then it has to light it again, and that costs it a turn.',
+  ] },
   bonds: { who: 'mage', face: 'happy', title: 'BONDS', pages: [
     'Every pair in the party has a bond. It grows when those two fight together and go through events together.',
-    'A won fight with both of them on the field gives 1 bond point. An elite gives 2. A boss gives 3. Every event gives 1 to each pair in the party.',
-    'Points raise the rank of a bond, from 1 to 5. Each rank gives both of them a boost while they are on the field together.',
-    'Rank 1: both start fights with 1 more Focus. Rank 2: their ultimate rings fill 10% faster. Rank 3: 2 more Focus. Rank 4: 20% faster.',
-    'A fighter with more than one bond on the field uses their best one. The boosts do not add up.',
-    'Ranks 1, 3 and 5 each open a bond talk at a rest. The talk at rank 5 teaches the two of them a PAIR MOVE: one big attack done together.',
-    'On the map, the pips next to each name show their bond rank with the hero.',
+    'A bond has ranks, 1 to 5. Each rank gives the pair a boost while both are on the field. The pips by each name show it.',
+    'Ranks 1, 3 and 5 open a talk at a rest. At rank 5 the two of them learn a PAIR MOVE.',
   ] },
   // the first level-up, in three parts, each pointing at its piece of the slab
   lvRoll: { who: 'master', face: 'lesson', title: 'LEVELS', pages: [
-    { say: 'Winning a fight gives experience (XP). Fighters on the field get all of it. The bench gets half. You keep it even if the run ends.', at: 'lv:xp' },
-    { say: 'Fill the bar and they reach the next level.', at: 'lv:level' },
-    { say: 'Each level, every stat gets its own roll. A stat that wins its roll goes up by 1 to 3. The rest stay the same.', at: 'lv:stats' },
-    { say: 'Each fighter grows best in their own stats. At least two stats always go up.', at: 'lv:gain' },
-    { say: 'The more stats go up, the better the level: GOOD, GREAT, or PERFECT when all seven rise.', at: 'lv:tier' },
-    'Each act has a usual level. Fighters below it earn extra XP to catch up. Fighters well above it earn less.',
+    { say: 'Winning gives experience (XP). The bench gets half. You keep it even if the run ends.', at: 'lv:xp' },
+    { say: 'Each level, every stat rolls. The ones that win go up by 1 to 3. Each fighter grows best in their own stats.', at: 'lv:stats' },
+    { say: 'More stats up, better level: GOOD, GREAT, or PERFECT when all seven rise.', at: 'lv:tier' },
   ] },
   lvBonus: { who: 'master', face: 'lesson', title: 'THE BONUS', pages: [
-    { say: 'Now pick one stat for a bonus. Next to each stat it says "up to +" a number. That is the most it can get.', at: 'lv:bonus' },
-    { say: 'Then a wheel of numbers slides past a marker. Most of them are small. Only one is bright, and the bright one is that "up to" number.', at: 'lv:wheel' },
-    { say: 'Press Space as the bright number passes the marker to get it. Miss, and you get the number under the marker instead.', at: 'lv:wheel' },
-    { say: 'A stat that is behind for this level has a +4 as its bright number. A stat that is already where it should be has a +2. HP gets ten times as much.', at: 'lv:bonus' },
-    'Use the bonus to fix a weak stat, or to push the one you care about.',
+    { say: 'Now pick one stat for a bonus. "Up to +" says the most it can get.', at: 'lv:bonus' },
+    { say: 'Numbers slide past the marker. Press Space as the bright one passes to get it. Miss, and you get the one under the marker.', at: 'lv:wheel' },
+    { say: 'A stat that is behind for this level has a bigger bright number.', at: 'lv:bonus' },
   ] },
   lvSkill: { who: 'master', face: 'impressed', title: 'NEW SKILL', pages: [
     { say: 'Some levels teach a new skill. It is in their Skills menu from the next fight. The Gate in town shows when each skill is learned.', at: 'lv:skill' },
@@ -124,6 +179,9 @@ function coachRect(at) {
   if (k === 'menuBox') { if (Menu.mode !== 'main') return null; const b = Menu.box(); return [b.x, b.y, b.w, b.h]; }
   if (k === 'menu') return Menu.cellOf(p);
   if (k === 'lv') return typeof LevelShow !== 'undefined' && LevelShow.on ? LevelShow.rect(p) : null;
+  if (k === 'boss') { const F = App.F; if (!F || !F.units.some(u => u.side === 'enemy' && !u.down && KITS[u.kind].boss)) return null; const BW = 240, bx = Math.round(AW / 2 - BW / 2); return [bx - 3, 30, BW + 6, 32]; }          // (v0.86.0) the boss's bar: health, stagger, plates
+  // (plan 27) foe:KIND, the first one of that kind standing: a box round its body
+  if (k === 'foe') { const F = App.F, u = F && F.units.find(q => q.side === 'enemy' && !q.down && (KITS[q.kind].art === p || q.kind === p)); if (!u) return null; const a = View.toUI(u.x, u.y - 52), b = View.toUI(u.x, u.y + 2); const h = Math.max(30, b.y - a.y), w = Math.round(h * 0.8); return [Math.round(a.x - w / 2), Math.round(a.y), w, Math.round(h)]; }
   if (k === 'party' || k === 'gauge' || k === 'ring') {
     const F = App.F; if (!F) return null;
     const want = p === 'turn' && F.turn ? F.turn.kind : p;
@@ -145,23 +203,71 @@ const Coach = {
     this.on = { id, i: 0, t0: App.wall, f0: App.wall, pages }; Sfx.play('uiMove'); return true;
   },
   // the fight waits while a lesson is up (and, with Auto on, for a member's lesson that is due)
-  holds(F) { return typeof App !== 'undefined' && F === App.F && (!!this.on || (!!App.auto && !!this.due(F))); },
+  holds(F) { return typeof App !== 'undefined' && F === App.F && (!!this.on || (!!App.auto && !!this.owed(F))); },
   // a member standing in this fight who has not been taught
   due(F) { if (!F || F.over || App.runKind === 'lesson') return null; const u = F.units.find(q => q.side === 'hero' && !q.down && COACH[q.kind] && !coachTaught(q.kind)); return u ? u.kind : null; },
+  // (v0.86.0, plan 34) due, and allowed in this fight: a second new member waits for the next fight
+  owed(F) { const k = this.due(F); return k && !(F.coached && ROSTER.includes(F.coached) && F.coached !== k) ? k : null; },
   // each frame of a fight: the menu and timing first, then each member at their first turn
+  // (v0.86.0, plan 34) one lesson a fight: a second waits for a later fight, unless it is the one named as coming
+  // straight after (the first fight's TIMING after THE COMMANDS) or it is urgent
+  tryF(F, id) {
+    const C = COACH[id]; if (!C) return false;
+    // a member's own lesson comes even after another lesson, unless another member was taught in this fight
+    const member = ROSTER.includes(id), urgent = C.urgent || (member && !ROSTER.includes(F.coached));
+    if (F.coached && C.after !== F.coached && !urgent) return false;
+    if (!this.start(id)) return false;
+    F.coached = id; return true;
+  },
+  // each frame of a fight: the menu and timing first, a member at their first turn, then whatever comes up
   update(F) {
     if (this.on || !F || F.over || (F.intro && F.t < F.intro.end + 0.6)) return;
     const T = F.turn;
     if (this.quiet) { if (F.phase === 'menu') return; this.quiet = false; }          // (v0.83.0) after Esc, no next lesson until this menu closes
     if (!App.auto && F.phase === 'menu' && Menu.mode === 'main' && T && T.side === 'hero') {
-      if (this.start('menu') || this.start('grades')) return;
-      if (F.odOn && KITS[T.kind].ult && T.od >= OD_MAX && this.start('ultReady')) return;          // (v0.62.0)
-      if (Bank.story.bonds && typeof Run !== 'undefined' && Run.s && (Run.s.act || 1) > 3 && App.runKind !== 'lesson' && this.start('bonds')) return;          // (v0.70.4)
-      if (typeof Run !== 'undefined' && Run.s && (Run.s.act || 1) > 3 && App.runKind !== 'lesson' && (F.bench || []).length && F.units.some(q => q.side === 'hero' && q.fx && q.fx.burn && q.fx.burn.k >= 2) && this.start('burn')) return;          // (v0.77.0)
-      if (App.runKind !== 'lesson' && T.kind !== 'hero') this.start(T.kind);
+      const go = id => this.tryF(F, id), run = !!App.runKind && App.runKind !== 'lesson', S = typeof Run !== 'undefined' ? Run.s : null, won = S ? S.fights || 0 : 0;
+      const foes = F.units.filter(q => q.side === 'enemy' && !q.down);
+      if (go('menu') || go('grades')) return;
+      // a member not yet taught: their lesson at their turn, and nothing else in this fight before it
+      const owed = App.runKind !== 'lesson' && this.due(F);
+      if (owed) { if (T.kind === owed && this.owed(F)) go(owed); return; }
+      // (v0.86.0) a weapon hit on plates, with the mage along: her lesson about them
+      if (App.runKind !== 'lesson' && View.plateHit && F.units.concat(F.bench || []).some(q => q.kind === 'mage') && go('plates')) return;
+      if (!run) return;
+      if (F.units.some(q => q.side === 'enemy' && !q.down && q.lit === true && KITS[q.kind] && KITS[q.kind].art === 'ashwalker') && F.units.concat(F.bench || []).some(q => q.kind === 'archer') && go('litBlade')) return;          // (plan 27)
+      if (F.odOn && KITS[T.kind].ult && T.od >= OD_MAX && go('ultReady')) return;          // (v0.62.0)
+      if (App.runKind === 'boss') return;          // (v0.86.0, plan 34) a boss fight keeps its one lesson for the boss's own trick
+      if (Bank.story.bonds && S && (S.act || 1) > 3 && go('bonds')) return;          // (v0.70.4)
+      if (S && (S.act || 1) > 3 && (F.bench || []).length && F.units.some(q => q.side === 'hero' && q.fx && q.fx.burn && q.fx.burn.k >= 2) && go('burn')) return;          // (v0.77.0)
+      if (T.kind === 'hero' && go('skills')) return;
+      if ((F.bench || []).length && go('swap')) return;
+      if (App.runKind === 'elite' && go('analyze')) return;
+      if (F.stats && F.stats.counters > 0 && go('counter')) return;
+      if (T.hp < T.hpMax / 2 && Menu.pouchLeft() > 0 && go('items')) return;
+      if (foes.some(q => q.stagMax && q.stag >= q.stagMax / 2) && go('stagger')) return;
+      if (T.kind === 'hero' && (T.heat || 0) >= 2 && go('heat')) return;
+      if (foes.some(q => fightEva(F, q) > 0) && go('evasion')) return;
+      if (T.kind === 'mage' && coachTaught('mage') && go('elements')) return;
+      if (T.kind === 'duelist' && T.bare && go('unmask')) return;
+      if (T.kind === 'archer' && coachTaught('archer') && go('study')) return;
+      if (['hero'].concat(partyOf()).some(k => typeof artsChoice === 'function' && artsChoice(k)) && go('arts')) return;
+      if (won >= 1 && go('speed')) return;
+      if (won >= 2 && go('dodge')) return;
       return;
     }
-    if (App.auto && F.phase === 'gap') { const k = this.due(F); if (k) this.start(k); }
+    if (App.auto && F.phase === 'gap') { const k = this.owed(F); if (k) this.tryF(F, k); }
+  },
+  // (v0.86.0, plan 34) the run's own screens and the town: a lesson the first time each is opened
+  runUpdate() {
+    if (this.on || typeof Options !== 'undefined' && Options.open || typeof Glossary !== 'undefined' && Glossary.open) return;
+    if (typeof UIA !== 'undefined' && UIA.wipeT != null && UIA.now() - UIA.wipeT < 1.0) return;          // (not under the wipe)
+    if (App.screen === 'run' && typeof RunUI !== 'undefined') {
+      if (RunUI.mode === 'map' && !RunUI.travel) this.start('map');
+      else if (RunUI.mode === 'reward' && RunUI.reward && (RunUI.reward.boons || []).length && App.wall - (RunUI.t0 || 0) > 0.8) this.start('boons');
+    } else if (App.screen === 'town' && typeof Town !== 'undefined') {
+      // (the Forge and the Stall explain themselves in their keepers' panels)
+      if (Town.mode === 'street' && Bank.runs > 0 && Bank.embers > 0) this.start('embers');
+    }
   },
   page() { return this.on.pages[this.on.i]; },
   typed() { return Math.min(this.page().say.length, Math.floor((App.wall - this.on.t0) * 60 * textK())); },
@@ -217,7 +323,7 @@ const Coach = {
     else { x = AW / 2 - w / 2 + 10; y = P.pic ? 88 : 112; }
     const tx = x + 80;
     uiSlab(x, y, w, h, { lean: 10 });
-    uiPortrait(COACH_FACE[C.who] || C.who, C.face, x + 8, y + 8, 64);
+    uiPortrait(COACH_FACE[C.who] || C.who, P.face || C.face, x + 8, y + 8, 64);          // (v0.86.0: a page can have its own face)
     const name = C.who === 'master' ? 'THE MASTER' : KITS[C.who].name.toUpperCase();
     uiText(C.title, tx, y + 14, { color: HY.hot[2], track: 1 });
     uiText(name + '  ' + (this.on.i + 1) + '/' + this.on.pages.length, x + w - 16, y + 14, { color: HY.dim, align: 'right' });

@@ -205,6 +205,7 @@ function prSweep(segAt, tail, tones, seed = 1) {
   let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
   for (const { seg } of S) for (const p of seg) { minx = Math.min(minx, p.x); maxx = Math.max(maxx, p.x); miny = Math.min(miny, p.y); maxy = Math.max(maxy, p.y); }
   const [x0, y0, x1, y1] = prBox(minx - 1, miny - 1, maxx + 1, maxy + 1), C = tones.map(c => (typeof c === 'number' ? c : PK(c)));
+  if (x1 < x0 || y1 < y0) return;          // (plan 33: a cut wholly off the screen, high in the air under a zoomed camera)
   const SW = PR.SW, best = new Float32Array((x1 - x0 + 1) * (y1 - y0 + 1)).fill(-1), along = new Float32Array(best.length);
   // each strip between two neighbouring edges: mark the pixels inside it with how new and how far out
   for (let i = 0; i < N; i++) {

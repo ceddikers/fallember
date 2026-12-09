@@ -51,23 +51,6 @@ const BOON_ICONS = {
     '.......i.......', '......iIi......', '.....iIIJi.....', '.....iIyJi.....', '....iIIyJJi....', '....iIyJJJi....', '...iIIyyJJJi...', '...iIIIyJJJi...', '....iIIyJJi....', '....iIIIJJi....', '.....iIJJi.....', '.....iIJi......', '......iJi......', '.......i.......'],
   kWhelpScale: [
     '...............', '....RRRRRRR....', '...RrrrrrrrR...', '..RrpprrrrrrR..', '..RrprrrrrrrR..', '..RrrrrfrrrrR..', '..RrrrfFfrrrR..', '...RrrrfrrrR...', '...RrrrrrrrR...', '....RrrrrrR....', '.....RrrrR.....', '......RrR......', '.......R.......'],
-  // a blade drawn across a whetstone, sparks flying
-  whetstone: [
-    '...........ws..', '..........wss..', '.........wss...', '........wss....', '..y....wss.....', '...y..wss...y..', '.....wss..y....',
-    '..y.Gss........', '....gG.........', '...gGg.........', '..SSSSSSSSSSS..', '.Soooooooooooo.', '.ooooooooooooO.', '..OOOOOOOOOOO..', '...............'],
-  // a blade's point with a gleam on it
-  keenEdge: [
-    '.............w.', '.......y...wsS.', '......ywy.wsS..', '.......y.wsS...', '........wsS....', '.......wsS.....', '...g..wsS......',
-    '....gwsS.......', '.....gS........', '....bBg........', '...bB..G.......', '..bB...........', '.gg............', '.GG............', '...............',
-  ],
-  // a winged boot
-  fleetFoot: [
-    '...............', '...............', '.n...bbbb......', 'nnN..bccb......', '.nnN.bcbb......', '..nnNbcbb......', '.nnnNbcbb......',
-    '..nnNbcbb......', '....bbcbb......', '....bbcbbb.....', '....bbbbbbbb...', '....bbbbbbbbbb.', '....BBBBBBBBBBB', '...............', '...............'],
-  // coals banked in a heap, glowing
-  bankedCoals: [
-    '...............', '...............', '.......y.......', '......y........', '.......y.......', '...............', '.....OeOO......',
-    '....OeFeOO.....', '...OOEeEOeO....', '..OeFOOOeFeO...', '..OEeEOeFFeO...', '.OOOOEeOEeOOO..', '.OeFeOOOOOeEO..', '.OOOOOOOOOOOO..', '...............'],
   // a round shield, its face whole
   steady: [
     '...............', '.....SSSSS.....', '...SSsssssSS...', '..SssGgggGssS..', '..SsGgggggGsS..', '.SsGggywyggGsS.', '.SsgggwwwgggsS.',
@@ -77,10 +60,6 @@ const BOON_ICONS = {
     '..F.........F..', '.FyF.......FyF.', '..F.........F..', '.......f.......', '......fFf......', '.....fFyFf.....', '.....FeyeF.....',
     '.bb...FeF...bb.', '.Bbb.......bbB.', '..Bbbb...bbbB..', '....Bbbbbbb....', '......BbbB.....', '....bbbBBbbb...', '..bbbB...Bbbb..', '.bbB.......Bbb.',
   ],
-  // a heart with an iron band round it
-  ironLungs: [
-    '...............', '..RRR.....RRR..', '.RrrpR...RrprR.', 'RrrprrR.RrrprrR', 'RrrrrrrRrrrrrrR', 'SsssssssssssssS', 'SdSdSdSdSdSdSdS',
-    'SsssssssssssssS', '.RrrrrrrrrrrrR.', '..RrrrrrrrrrR..', '...RrrrrrrrR...', '....RrrrrrR....', '.....RrrrR.....', '......RrR......', '.......R.......'],
   // a feather, drifting
   lightStep: [
     '...............', '...........nn..', '.........nnnNn.', '........nnnNnn.', '.......nnnNnnN.', '......nnnNnnN..', '.....nnnNnnN...',
@@ -107,11 +86,6 @@ const BOON_ICONS = {
   emberHeart: [
     '.......y.......', '......yFy......', '..F..yFFy..F...', '.FyF.FeeF.FyF..', '.RRR.FeFF.RRR..', 'RrprR.FF.RrprR.', 'RrrrrRF.RrrrrrR',
     'RrrrrrRRrrrrrrR', '.RrrrrrrrrrrrR.', '..RrrrrrrrrrR..', '...RrrrrrrrR...', '....RrrrrrR....', '.....RrrrR.....', '......RrR......', '.......R.......'],
-  // a cut, and a drop of blood falling from it
-  deepCut: [
-    '...............', '...............', '...............', '...........rrrr', '........ppprr..', '.......pprrr...', '......pprr.....',
-    '.....pprRR.....', '.....prRR......', '....prrRr......', '....pr..R..r...', '...rrr....rpr..', '...rr.....rrR..', '...r.......R...', '...r...........',
-  ],
   // a candle burnt low, its flame still bright
   lastLight: [
     '...............', '.......y.......', '......yfy......', '......yfF......', '.....yfFF......', '......FFe......', '.......k.......',
@@ -126,23 +100,6 @@ const BOON_ICONS = {
     '...............', '....SSSSSSSS...', '...SsssSssSsS..', '...SsSsSsSsSsS.', '...SsSsSsSsSsS.', '...SSSSSSSSSSS.', '..SsssssssssS..',
     '..SsSSSSSSSsS..', '..SssssssssSS..', '...SSSSSSSSS...', '....dSdSdSd....', '....dSdSdSd....', '....ddddddd....', '...............', '...............',
   ],
-  // an open book, a little flame of the fire's tale over it
-  campTales: [
-    '.......y.......', '......yfy......', '......fFf......', '.......e.......', '...............', '.nnnnnn.nnnnnn.', '.nNNNNn.nNNNNn.',
-    '.nnnnnnbnnnnnn.', '.nNNNNnbnNNNNn.', '.nnnnnnbnnnnnn.', '.nNNNnnbnnNNNn.', '.nnnnnnbnnnnnn.', 'bbbbbbbBbbbbbbb', '.BBBBBBBBBBBBB.', '...............'],
-  // a loaf, scored across its crust
-  trailBread: [
-    '...............', '...............', '...............', '...............', '....cccccc.....', '..ccbccbccbcc..', '.cbccbccbccbcc.',
-    'cccbccbccbccccc', 'bccccccccccccbb', 'bbccccccccccbbb', 'bbbbbbbbbbbbbbB', '.BBBBBBBBBBBBB.', '...............', '...............', '...............',
-  ],
-  // a stretched hide
-  thickHide: [
-    '...............', '.b...........b.', '.bbb.......bbb.', '..bccbbbbbccb..', '..bcbbbbbbbcb..', '...bbBbbbBbb...', '...bbbbbbbbb...',
-    '...bbBbbbBbb...', '...bbbbbbbbb...', '..bbbBbbbBbbb..', '..bbbbbbbbbbb..', '.bbb.bbbbb.bbb.', '.b....bbb....b.', '.......b.......', '...............'],
-  // a marching drum, its sticks crossed over it
-  marchSong: [
-    '.b...........b.', '..b.........b..', '...b.......b...', '....c.....c....', '..nnnnnnnnnnn..', '.nNNNNNNNNNNNn.', '.gnnnnnnnnnnng.',
-    '.RrgrrrgrrrgrR.', '.RrrgrgrgrgrrR.', '.RrrrgrrrgrrrR.', '.RrrrrrrrrrrrR.', '.gRRRRRRRRRRRg.', '..ggggggggggg..', '...............', '...............'],
   // a knight from a board game, the opening move
   gambit: [
     '...............', '......nnn......', '.....nnnnn.....', '....nnknnnn....', '...nnnnnnnn....', '..nnnnnnnnnn...', '..NNN.nnnnnn...',

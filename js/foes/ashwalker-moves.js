@@ -84,7 +84,7 @@ Object.assign(MOVES, {
 // move twice running.
 function awAi(F, u) {
   const m = u.mem, done = id => { m.prev = id; return id; };
-  if (!u.lit && m.prev !== 'awMatch') return done('awMatch');
+  if (!awIsLit(u) && m.prev !== 'awMatch') return done('awMatch');
   const ids = ['awMill', 'awVault', 'awCurtain', 'awHook'].filter(id => id !== m.prev);
   return done(ids[Math.floor(F.rng() * ids.length)]);
 }
@@ -99,3 +99,33 @@ if (typeof withParty === 'function') {
   FIGHTS.ashwalkerAct = withParty(FIGHTS.ashwalker, [{ kind: 'mage' }, { kind: 'duelist' }], []);
   FIGHTS.ashwalkerLitAct = withParty(FIGHTS.ashwalkerLit, [{ kind: 'mage' }, { kind: 'duelist' }], []);
 }
+
+// ---- (plan 27 step 1) Lit or cold, in the engine. The blade starts cold. Strike the Match lights it when its blow
+// lands. While lit, a blow marked litBurn lays that much Burn (taken in full, as any enemy effect). A water or frost
+// blow of the party's that lands in time on it puts the blade out (u.litOut: when), and its mind lights it again.
+const awIsLit = u => !!(u && (u.lit || (KITS[u.kind] && KITS[u.kind].startLit && u.lit !== false)));
+{
+  const fs0 = fightStart;
+  fightStart = function (F, actor, moveId, target) {
+    const r = fs0(F, actor, moveId, target), a = F.act;
+    if (a && a.actor === actor && KITS[actor.kind] && KITS[actor.kind].art === 'ashwalker' && awIsLit(actor))
+      a.blows = a.blows.map(b => b.def && b.def.litBurn && !b.def.inflict ? Object.assign({}, b, { def: Object.assign({}, b.def, { inflict: { id: 'burn', n: b.def.litBurn } }) }) : b);
+    return r;
+  };
+  const fr0 = fightResolve;
+  fightResolve = function (F, a, b) {
+    const r = fr0(F, a, b), U = a.actor;
+    if (KITS[U.kind] && KITS[U.kind].art === 'ashwalker' && b.def && b.def.match && !U.down && !awIsLit(U)) { U.lit = true; fightEmit(F, 'awLit', { unit: U }); }
+    if (U.side === 'hero' && (b.grade === 'clean' || b.grade === 'good')) {
+      const el = (b.d && b.d.el) || (b.def && b.def.el) || a.move.el;
+      if (el === 'water' || el === 'frost') for (const t of [a.target].concat(F.units.filter(q => q.side === 'enemy' && q !== a.target && (a.move.all || a.move.row)))) {
+        if (t && !t.down && KITS[t.kind] && KITS[t.kind].art === 'ashwalker' && awIsLit(t)) { t.lit = false; t.litOut = F.t; fightEmit(F, 'awOut', { unit: t, el }); }
+      }
+    }
+    return r;
+  };
+}
+KITS.ashwalker.resist = ['fire'];
+// (plan 27 step 1, tools/area2bal.js: at 1,500 HP and STR 42 the Ashwalker and a jackal were the act's easiest fight, 88% of
+// the party's health left at 40% timing; at these, 69%, as the jackal pack. Tuned again in plan 27's balance step.)
+KITS.ashwalker.hp = 2400; KITS.ashwalker.stats.str = 58;

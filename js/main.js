@@ -425,6 +425,7 @@ function frame(now) {
   if (App.popWas && !popNow && !UIA.setSnap && !(UIA.wipeSnap || (UIA.wipeT !== undefined && UIA.now() - UIA.wipeT < 0.8))) uiSettleStart(POP);
   App.popWas = popNow;
   Music.update();          // (v0.22.0)
+  if (typeof GlossNote !== 'undefined' && App.screen !== 'title') GlossNote.scan(App.uiT);          // (v0.86.0) entries newly met
   // A hidden tab, an open window or a stall pauses the fight: a press is never judged against a clock
   // that jumped. Short slow frames are caught up in full, so the clock keeps real time.
   if (document.hidden || Options.open || Glossary.open || Confirm.open || App.hold || dt > 0.25 || dt < 0) dt = 0;
@@ -477,6 +478,8 @@ function renderRun() {
   }
   uiBegin();
   if (App.screen === 'town') Town.draw(App.wall); else RunUI.draw(App.wall);
+  if (typeof Coach !== 'undefined') { Coach.runUpdate(); Coach.draw(App.wall); }
+  if (typeof GlossNote !== 'undefined' && !Glossary.open) GlossNote.draw(App.wall);          // (v0.86.0) "Burn added to the Glossary"          // (v0.86.0, plan 34) lessons on the run's screens and in town
   if (Glossary.open) Glossary.draw();
   if (Options.open) Options.draw();
   if (Confirm.open) Confirm.draw();          // (v0.56.0)
@@ -505,7 +508,8 @@ function render(t) {
   Tips.begin();
   if (!App.noHud) drawHud(t);
   if (!App.noHud && !(typeof Coach !== 'undefined' && Coach.on)) Tutorial.draw(t);          // (v0.83.0) not under a coach's tip: one master's slab at a time
-  if (!App.noHud && typeof Coach !== 'undefined') Coach.draw(t);          // (v0.59.0; the film page has no coach)
+  if (!App.noHud && typeof Coach !== 'undefined') Coach.draw(t);
+  if (!App.noHud && typeof GlossNote !== 'undefined' && !Glossary.open) GlossNote.draw(App.wall);          // (v0.59.0; the film page has no coach)
   if (!App.noHud) { MageFx.drawUI(t); PartyFx.drawUI(t); }
   HeroFx.drawUI(t);
   if (!App.noHud && !Options.open && !Glossary.open) Tips.draw();
@@ -554,7 +558,11 @@ function drawHud(t) {
   uiKeys(App.runKind === 'lesson' ? [['ESC', Tutorial.course && Tutorial.leavable() ? 'stop the lesson' : 'options'], ['P', 'timings'], ['M', 'sound']] : App.runKind ? [['ESC', 'options'], ['G', 'glossary'], ['P', 'timings'], ['M', 'sound']] : [['ESC', 'options'], ['G', 'glossary'], ['P', 'timings'], ['M', 'sound']], 8, AH - 5, 'left');          // (v0.83.0: fights, restart and town moved to Options, Practice)
   G.restore();
   G.save(); G.translate(0, offTop);
-  uiText((App.runKind === 'lesson' ? 'THE YARD · ' : App.runKind ? actLabel(Run.s) + ' · ' : 'PRACTICE · ') + FIGHTS[App.fight].name.toUpperCase(), 8, 14, { color: '#fff3d6', edge: 'line', track: 1 });
+  {          // (v0.86.0, plan 34) the fight's name is dropped when it would run under the turn strip's TURNS label
+    const pre = App.runKind === 'lesson' ? 'THE YARD' : App.runKind ? actLabel(Run.s) : 'PRACTICE', full = pre + ' · ' + FIGHTS[App.fight].name.toUpperCase();
+    const room = Math.round(AW / 2 - (26 + 7 * 24 + 4) / 2) - 6 - uiTextW('TURNS') - 14, o = { color: '#fff3d6', edge: 'line', track: 1 };
+    uiText(8 + uiTextW(full, o) <= room ? full : pre, 8, 14, o);
+  }
   drawStrip(t);
   G.restore();
   // (v0.25.0) a boss is announced: its name as the fight opens, and the name of its great move when it begins
@@ -606,6 +614,7 @@ function drawHud(t) {
         uiBox(bx - 3, by - 2, BW + 6, 13, 'rgba(10,6,7,0.72)');
         uiText(u.name.toUpperCase(), bx, by - 4, { color: aimed ? '#ffe08c' : HY.cream, edge: 'line', track: 1 });
         uiBar(bx, by, BW, 5, u.hp / u.hpMax, HY.scarf, v.hpLag / u.hpMax);
+        if (Settings.foeHp) uiText(Math.ceil(v.hpLag) + ' / ' + u.hpMax, bx + BW / 2, by - 4, { color: '#e8d8c4', edge: 'line', align: 'center' });          // (v0.86.0) the numbers, if asked for
         uiBox(bx + Math.round(BW / 2), by - 1, 1, 7, '#0a0607');          // the half mark: where it changes
         if (u.stagMax) uiBar(bx, by + 7, Math.round(BW * 0.6), 2, u.broken ? 1 : u.stag / u.stagMax, u.broken ? (blink ? '#fff6dc' : '#ffc860') : HY.hot[2]);
         if (u.broken) uiText('BROKEN', bx + BW, by - 4, { color: blink ? '#ffe08c' : '#ffb060', edge: 'line', align: 'right', track: 1 });
@@ -632,6 +641,8 @@ function drawHud(t) {
       } else {
         uiText(u.name, cx, top - 5, { color: aimed ? '#ffe08c' : HY.cream, edge: 'line', align: 'center' });
         uiBar(x, top, 56, 3, u.hp / u.hpMax, HY.scarf, v.hpLag / u.hpMax);
+        // (v0.86.0) its health as a number, if asked for: right of the bar, or left of it at the screen's edge
+        if (Settings.foeHp && !u.down) { const s = String(Math.ceil(v.hpLag)), past = x + 59 + uiTextW(s) > AW - 2; uiText(s, past ? x - 3 : x + 59, top - 2, { color: '#e8d8c4', edge: 'line', align: past ? 'right' : 'left' }); }
         // the stagger gauge under it, amber; full and flashing while broken
         if (u.stagMax) {
           const blink = Math.floor(t * 8) % 2;
@@ -1007,6 +1018,7 @@ const STATUS_ART = {
   sheltered: { pal: { a: '#ffffff', b: '#9ef0cc', c: '#3ab08a', d: '#155a46' }, rows: ['..aaa..', '.abbba.', 'abcccba', 'bc...cb', 'b.....b', 'b..d..b', 'b.ddd.b'] },
   frostCrown: { pal: { a: '#ffffff', b: '#a6d8fa', c: '#3a6ea4', d: '#1e3c64' }, rows: ['a..a..a', 'b..b..b', 'b.bab.b', '.bcbcb.', '..ccc..', '...c...', '..ddd..'] },
   nailed:  { pal: { a: '#f0f0f8', b: '#8a8a96', c: '#b04a22', d: '#4a3020' }, rows: ['a......', '.ab....', '..bb...', '...bb..', '....bd.', '....dcd', '.....dd'] },
+  awLit:   { pal: { a: '#fff4c0', b: '#ffa030', c: '#c8401a', d: '#5a5058' }, rows: ['....a..', '...aba.', '..abcb.', '..bcb..', '.d.c...', 'd......', '.......'] },          // (plan 27) a burning glaive blade
   hotShell:{ pal: { a: '#fff0b0', b: '#ff8a2e', c: '#a8301a', d: '#3a2a20' }, rows: ['..a.b..', '.abab..', '..dddd.', '.dbcbdd', 'ddcbcdd', 'dddddd.', '.d...d.'] },
   // (v0.44.0) studied by the archer: an eye with her green in it
   studied: { pal: { a: '#ffffff', b: '#d8f8c0', c: '#4a8a2a', e: '#1a3a10' }, rows: ['.......', '..aab..', '.abeec.', 'abeaebc', '.beecc.', '..bcc..', '.......'] },
@@ -1032,7 +1044,7 @@ function unitStatuses(F, u) {
   // (v0.30.3) which effects it has and their turns; what each is called and does comes from the glossary (GLOSS),
   // short for the hover notes and Analyze, in full on the glossary's page
   // (v0.31.0) per: what a tick does each turn (set when it was laid, so the note can say it: Bleeding, Poison, Burn, Regen)
-  const L = [], add = (id, n, per) => { const G = GLOSS[id]; L.push({ id, icon: G.icon, n: n || 0, name: G.name, desc: G.short, unit: G.unit, per }); };
+  const L = [], add = (id, n, per) => { const G = GLOSS[id]; glossMet(id); L.push({ id, icon: G.icon, n: n || 0, name: G.name, desc: G.short, unit: G.unit, per }); };
   if (u.side === 'enemy') {
     const base = u.st.eva || 0;
     if (u.studied) add('studied');          // (v0.44.0) the archer studied it
@@ -1044,7 +1056,8 @@ function unitStatuses(F, u) {
     if (u.tune && KITS[u.kind] && KITS[u.kind].tuneRule) add('inTune');          // (plan 23, Bell Wardens)
     if (u.shelter) add('sheltered');
     if (u.crown && KITS[u.kind] && KITS[u.kind].crownRule) add('frostCrown', u.crown);          // (plan 23, White Stag)
-    if (u.nails) add('nailed', u.nails);          // (v0.63.0, the Road Ogre) nails hammered into his club this fight
+    if (u.nails) add('nailed', u.nails);
+    if (typeof awIsLit === 'function' && KITS[u.kind] && KITS[u.kind].art === 'ashwalker' && awIsLit(u)) add('awLit');          // (plan 27) the Ashwalker's blade is burning          // (v0.63.0, the Road Ogre) nails hammered into his club this fight
     if (u.dark) add('darkBlade');          // (plan 16, Frozen Bearer)
     if (u.lampWard && u.lampWard < 1) add('lampWard');          // (plan 18, stranger) warded by his lamps
     if (typeof vgStatuses === 'function') vgStatuses(F, u, add);          // (plan 22, stranger) his hymn's verses, a kept ember's turns
@@ -1322,10 +1335,10 @@ const Menu = {
     if (this.mode === 'items') { const P = fightPouch(App.F) || {}; return POUCH_ORDER.filter(id => !POUCH[id].rare || P[id] > 0).map(id => ({ id: 'item', item: id, label: POUCH[id].name, note: 'x' + (P[id] || 0), n: P[id] || 0 })).concat([{ id: 'back', label: 'Back' }]); }
     const K0 = KITS[this.hero().kind];
     if (this.mode === 'skills') return this.skills().map(id => ({ id, label: MOVES[id].name, move: MOVES[id] }))
-      .concat(K0.lore ? [{ id: 'lore', label: 'Lore', note: K0.lore.length + ' / ' + Object.keys(LORE).length, lore: true }] : [])          // (v0.61.0: her Lore, under Skills)
+      .concat(K0.lore ? [{ id: 'lore', label: 'Lore', note: String(K0.lore.length), lore: true }] : [])          // (v0.86.0, plan 34: the count known, not out of how many)          // (v0.61.0: her Lore, under Skills)
       .concat([{ id: 'back', label: 'Back' }]);
     // (v0.61.0) More: everything that isn't a fight move
-    if (this.mode === 'more') return [{ id: 'swap', label: 'Swap' }, { id: 'brace', label: 'Brace', move: MOVES.brace }, { id: 'analyze', label: 'Analyze' }]
+    if (this.mode === 'more') return (App.F.bench && App.F.bench.length ? [{ id: 'swap', label: 'Swap' }] : []).concat([{ id: 'brace', label: 'Brace', move: MOVES.brace }, { id: 'analyze', label: 'Analyze' }])          // (v0.86.0, plan 34) Swap only once someone is on the bench
       .concat(autoOpen() ? [{ id: 'auto', label: 'Auto' }] : []).concat([{ id: 'back', label: 'Back' }]);
     // (v0.38.0) the swap: first who comes in from the bench, then who leaves the stage
     const F = App.F, hpOf = u => (u.down ? 'DOWN' : u.hp + ' / ' + u.hpMax);
@@ -1675,7 +1688,7 @@ const Menu = {
       uiSlab(tx, b.y, 86, 34, { edge: LORE_EDGE, cut: 'right', lean: 8 });
       statusIcon('studied', tx + 10, b.y + 11);
       uiText('LORE', tx + 18, b.y + 14, { font: 'M', n: 1, color: '#b8f08a', track: 1 });
-      uiText(n + ' of ' + N + ' learned', tx + 12, b.y + 27, { color: HY.dim });
+      uiText(n + ' learned', tx + 12, b.y + 27, { color: HY.dim });          // (v0.86.0, plan 34: not out of how many)
     }
     if (rows[sel] && open > 0.1) this.drawCard(rows[sel].move, b.x + px, b.y, this.cardW(b), keyWords(this.prompt()));
     rows.forEach((r, i) => {
@@ -1826,6 +1839,7 @@ const Options = {
     { label: 'Timing windows', tab: 'battle', get: () => Settings.windows[0].toUpperCase() + Settings.windows.slice(1), step(d) { const L = ['strict', 'normal', 'generous', 'assist']; Settings.windows = L[clamp(L.indexOf(Settings.windows) + d, 0, 3)]; }, hint: () => Settings.windows === 'assist' ? 'Assist: presses count as in time much further from the landing. The clean window stays as tight as Generous.' : 'How close to the landing a press must be.' },
     { label: 'Timing offset', tab: 'battle', get: () => (Settings.offset > 0 ? '+' : '') + Settings.offset + ' ms', step(d) { Settings.offset = clamp(Settings.offset + d * 5, -150, 150); }, hint: 'Raise it if well-timed presses are judged late.' },
     { label: 'Battle speed', tab: 'battle', get: () => ({ slow: 'Slow', calm: 'Calm', normal: 'Normal' })[Settings.pace] || 'Calm', step(d) { const L = ['slow', 'calm', 'normal'], i = L.indexOf(Settings.pace); Settings.pace = L[clamp((i < 0 ? 1 : i) + d, 0, 2)]; }, hint: 'How fast attacks play out. Slower gives you more time to press.' },          // (v0.56.0)
+    { label: 'Enemy health', tab: 'battle', get: () => (Settings.foeHp ? 'Numbers' : 'Bar only'), step() { Settings.foeHp = !Settings.foeHp; }, hint: 'Show the exact health of each enemy next to its bar.' },          // (v0.86.0)
     { label: 'Text speed', tab: 'display', get: () => ({ slow: 'Slow', normal: 'Normal', fast: 'Fast', instant: 'Instant' })[Settings.textSpeed] || 'Normal', step(d) { const L = ['slow', 'normal', 'fast', 'instant'], i = L.indexOf(Settings.textSpeed); Settings.textSpeed = L[clamp((i < 0 ? 1 : i) + d, 0, 3)]; }, hint: 'How fast words appear in scenes and talk. Hold Space to skip ahead.' },          // (v0.56.0)
     { label: 'In town', tab: 'display', get: () => (Settings.townRun === false ? 'Walk' : 'Run'), step() { Settings.townRun = Settings.townRun === false; }, hint: 'How he moves along the town street. Shift switches it there too.' },          // (v0.85.0)
     { label: 'Auto text', tab: 'display', get: () => (Settings.autoText ? 'On' : 'Off'), step() { Settings.autoText = !Settings.autoText; }, hint: 'Scenes and talk move on by themselves after each line.' },          // (v0.56.0)
@@ -1834,8 +1848,6 @@ const Options = {
     { label: 'Sound', tab: 'sound', get: () => (Settings.sound && Settings.sfxVol ? Settings.sfxVol * 10 + '%' : 'Off'), step(d) { const v = clamp((Settings.sound ? Settings.sfxVol : 0) + d, 0, 10); Settings.sfxVol = v || Settings.sfxVol; Settings.sound = v > 0; if (v) Settings.sfxVol = v; }, hint: 'Each move has its own wind-up and landing sound.' },
     { label: 'Music', tab: 'sound', get: () => (Settings.music && Settings.musicVol ? Settings.musicVol * 10 + '%' : 'Off'), step(d) { const v = clamp((Settings.music ? Settings.musicVol : 0) + d, 0, 10); Settings.music = v > 0; if (v) Settings.musicVol = v; }, hint: 'Songs played on recorded instruments (N).' },
     { label: 'Depth blur', tab: 'display', get: () => (Settings.blur ? 'On' : 'Off'), step() { Settings.blur = !Settings.blur; }, hint: 'Softens the top and bottom of the stage.' },
-    { label: 'Hero look', tab: 'display', get: () => (Settings.heroLook === 'old' ? 'Old' : 'Gravecaller'), step() { Settings.heroLook = Settings.heroLook === 'old' ? 'gc' : 'old'; View.reset(App.F); }, hint: 'The hero drawn the Gravecaller way, or the old drawing.' },
-    { label: 'Enemy look', tab: 'display', get: () => (Settings.enemyLook === 'old' ? 'Old' : 'Gravecaller'), step() { Settings.enemyLook = Settings.enemyLook === 'old' ? 'gc' : 'old'; View.reset(App.F); }, hint: 'The enemies sculpted the Gravecaller way, or the old flat drawings.' },
     { label: 'Fight', tab: 'practice', get: () => FIGHTS[App.fight].name, step(d) { const L = FIGHT_ORDER.filter(practiceOK), i = L.indexOf(App.fight); App.fight = L[(i + d + L.length) % L.length];          /* (v0.56.0: only fights with monsters met) */ App.overAt = 0; if (App.screen === 'town') App.backTo = 'town'; newFight(); }, hint: 'Which fight to play. It starts again.' },
     { label: 'Field', tab: 'practice', get: () => (App.fieldPick ? FIELDS[App.fieldPick].name : 'Usual'), step(d) { const L = [null].concat(Object.keys(FIELDS)), i = L.indexOf(App.fieldPick || null); App.fieldPick = L[(i + d + L.length) % L.length]; if (!App.runKind && App.F) { App.overAt = 0; if (App.screen === 'town') App.backTo = 'town'; newFight(); } }, hint: 'Where practice fights happen. Usual: the place that fits the fight. It starts again.' },          // (v0.39.0)
     // (v0.83.0) the practice fight's R and T, here rather than on the crowded key bar
@@ -2063,19 +2075,39 @@ function glossShown(e) {
   if (!glossCat) { glossCat = new Map(); let c = null; for (const q of GLOSSARY) { if (!q.id) c = q.cat; glossCat.set(q, c); } }
   const who = GLOSS_WHO[glossCat.get(e)] || e.who;          // (v0.57.9: an entry can name its fighter, or wait to be unlocked)
   if (e.when && !e.when()) return false;
+  // (v0.86.0, plan 34) only what has been met: a status once seen on someone in a fight, the rest once taught or first
+  // seen (GLOSS_KNOW in js/glossary.js). Lessons keep their own rule.
+  if (!e.lesson && e.id && !glossSeen(e.id)) return false;
   return !who || rosterOpen(who);
 }
+// (v0.86.0, plan 34) the statuses seen in fights so far (Bank.story.metFx; saved with the story)
+function glossSeen(id) { const M = typeof Bank !== 'undefined' && Bank.story && Bank.story.metFx; return !!M && (!!M.all || !!M[id]); }
+function glossMet(id) {
+  if (typeof Bank === 'undefined' || !Bank.story) return; const M = Bank.story.metFx || (Bank.story.metFx = {});
+  if (M[id]) return; M[id] = true;
+  if (!M.all && typeof GlossNote !== 'undefined' && GLOSS[id]) GlossNote.add(id);          // "Burn added to the Glossary"
+  if (typeof Bank.save === 'function') Bank.save();
+}
+// (v0.86.0) its NEW tag's key, while it is new since the glossary was last looked at
+const glossFreshKey = e => e.lesson ? 'lesson.' + e.lesson : 'gloss.' + e.id;
 const Glossary = {
   open: false, sel: -1, X: 92, Y: 18, W: 456, H: 324, TY: 42, LY: 62,
   // (v0.30.4) three tabs (GLOSS_TABS): the list shows the chosen entry's tab only
   tab() { return GLOSSARY[this.sel].tab; },
-  rows() { const t = this.tab(); return GLOSSARY.filter(e => e.tab === t && glossShown(e)); },
-  first(t) { return GLOSSARY.findIndex(e => e.id && e.tab === t); },
-  show(id) { const i = id ? GLOSSARY.findIndex(e => e.id === id) : -1; if (i >= 0) this.sel = i; else if (!GLOSSARY[this.sel] || !GLOSSARY[this.sel].id) this.sel = this.first(GLOSS_TABS[0]); this.open = true; Sfx.play('ui'); },
+  // (v0.86.0) a heading with nothing shown under it is left out (the lessons not seen yet), and so is a tab with nothing in it
+  rows() { const t = this.tab(), L = GLOSSARY.filter(e => e.tab === t && glossShown(e)); return L.filter((e, i) => e.id || (L[i + 1] && L[i + 1].id)); },
+  first(t) { return GLOSSARY.findIndex(e => e.id && e.tab === t && glossShown(e)); },
+  tabList() { return GLOSS_TABS.filter(t => this.first(t) >= 0); },
+  show(id) { Fresh.clear(); const T = this.tabList(); if (!T.length) { Sfx.play('uiBack'); return; } const i = id ? GLOSSARY.findIndex(e => e.id === id && glossShown(e)) : -1; if (i >= 0) this.sel = i; else if (!GLOSSARY[this.sel] || !GLOSSARY[this.sel].id || !glossShown(GLOSSARY[this.sel])) this.sel = this.first(T[0]); this.open = true; Sfx.play('ui'); },
   close() { this.open = false; Sfx.play('uiBack'); },
   step(d) { const L = this.rows().filter(e => e.id), k = L.indexOf(GLOSSARY[this.sel]); this.sel = GLOSSARY.indexOf(L[(k + d + L.length) % L.length]); Sfx.play('uiMove'); },
-  turn(d) { const n = GLOSS_TABS.length, k = GLOSS_TABS.indexOf(this.tab()); this.pick(GLOSS_TABS[(k + d + n) % n]); },
-  pick(t) { if (t === this.tab()) return; this.sel = this.first(t); Sfx.play('uiMove'); },
+  turn(d) { const T = this.tabList(), n = T.length, k = T.indexOf(this.tab()); this.pick(T[(k + d + n) % n]); },
+  pick(t) { if (t === this.tab() || this.first(t) < 0) return; this.sel = this.first(t); Sfx.play('uiMove'); },
+  // (v0.86.0) a lesson is read a page at a time: Space (or a click on it) turns the page, round to the first again
+  pg: 0, pgOf: -1,
+  page() { const e = GLOSSARY[this.sel]; if (this.pgOf !== this.sel) { this.pgOf = this.sel; this.pg = 0; } return e && e.lesson ? this.pages(e) : null; },
+  pages(e) { return COACH[e.lesson].pages.map(p => (typeof p === 'string' ? { say: p } : p)); },
+  turnPage() { const P = this.page(); if (!P) return false; this.pg = (this.pg + 1) % P.length; Sfx.play('uiMove'); return true; },
   key(code) {
     if (code === 'Escape' || code === 'KeyG' || code === 'Backspace' || DODGE_KEYS.has(code)) this.close();
     else if (code === 'ArrowUp' || code === 'KeyW') this.step(-1);
@@ -2083,9 +2115,10 @@ const Glossary = {
     else if (code === 'ArrowLeft' || code === 'KeyA' || code === 'KeyQ') this.turn(-1);
     else if (code === 'ArrowRight' || code === 'KeyD' || code === 'KeyE') this.turn(1);
     else if (code === 'Tab') this.turn(App.shift ? -1 : 1);
+    else if (ACT_KEYS.has(code)) this.turnPage();
   },
   // the tabs across the top: where each label sits
-  tabs() { let x = this.X + 32; return GLOSS_TABS.map(t => { const w = uiTextW(t.toUpperCase(), { track: 1 }), r = { t, x, w }; x += w + 22; return r; }); },
+  tabs() { let x = this.X + 32; return this.tabList().map(t => { const w = uiTextW(t.toUpperCase(), { track: 1 }), r = { t, x, w }; x += w + 22; return r; }); },
   // the list's rows: a heading is 14 below the last row (10 if first), an entry 11
   // (v0.83.0) a tab longer than the panel scrolls: it holds still until the chosen row would leave sight (as the town
   // lists do, so a row lit by the cursor stays under it); rows out of sight are marked hid and not drawn
@@ -2115,6 +2148,7 @@ const Glossary = {
     const r = this.entryAt(x, y);
     if (r) { this.sel = GLOSSARY.indexOf(r.e); Sfx.play('uiMove'); }
     else if (x < this.X || x > this.X + this.W || y < this.Y || y > this.Y + this.H) this.close();
+    else if (x > this.X + 190) this.turnPage();          // (v0.86.0) a click on a lesson turns its page
   },
   draw() {
     const { X, Y, W, H } = this, e = GLOSSARY[this.sel], w = UIA.now(), open = UIA.since('glossary', this.open, w), ps = UIA.since('glossary.sel', this.sel, w);
@@ -2125,6 +2159,7 @@ const Glossary = {
     for (const T of this.tabs()) {
       const on = T.t === tab, M = App.mouse && this.tabAt(...App.mouse), over = !on && M && M.t === T.t;          // (v0.57.6)
       uiText(T.t.toUpperCase(), T.x, Y + this.TY, { color: on ? HY.gold : over ? '#ffffff' : HY.dim, track: 1 });
+      if (GLOSSARY.some(q => q.id && q.tab === T.t && glossShown(q) && Fresh.is(glossFreshKey(q)))) uiBox(T.x + T.w + 2, Y + this.TY + 1, 3, 3, '#ffb84a');          // (v0.86.0) something new not looked at yet
       if (on) { const k = uiEase(pt, 0.14), lw = Math.max(1, Math.round((T.w + 6) * k)); uiBox(T.x - 3, Y + this.TY + 3, lw, 1, HY.hot[2]); uiBox(T.x - 3, Y + this.TY + 4, lw, 1, HY.coal[3]); }
     }
     uiBox(X + 26, Y + this.TY + 8, W - 50, 1, HY.coal[3]);
@@ -2137,6 +2172,7 @@ const Glossary = {
       if (on) uiRow(X + 26 - Math.round(3 * uiBack(ps, 0.09)), ry - 9, 150, 12, true, w, { sweep: uiEase(ps, 0.12) });
       glossIcon(r.e.icon, X + 40, ry - 3);
       uiText(r.e.name, X + 50, ry, { color: on ? '#ffffff' : HY.body });
+      { const fk = glossFreshKey(r.e); if (Fresh.is(fk)) Fresh.draw(X + 174, ry); if (on) Fresh.look(fk); }          // (v0.86.0) new since the last look
     }
     // (v0.83.0) small ember arrows where the list goes on past the panel
     const arrow = (ax, ay, d) => { for (let i = 0; i < 3; i++) uiBox(ax - i, ay + (d > 0 ? -i : i), 1 + 2 * i, 1, HY.hot[2]); };
@@ -2148,8 +2184,21 @@ const Glossary = {
     if (e.icon) glossIcon(e.icon, PX + 3, PY - 4);
     uiText(e.name.toUpperCase(), PX + (e.icon ? 13 : 0), PY, { color: HY.gold, track: 1 });
     // (v0.83.0) the full text only: the short line (the hover note's) said the same thing twice
-    uiWrapLines(e.full, PW, { color: HY.cream }).forEach((l, i) => uiText(l, PX, PY + 18 + i * 11, { color: HY.cream }));
-    uiText('Up/Down: choose  ·  Left/Right or Tab: tabs  ·  G or Esc: close', X + W / 2, Y + H - 10, { color: HY.faint, align: 'center' });
+    const LP = this.page();
+    if (LP) {
+      // (v0.86.0) a lesson: who teaches it (the face that page has), the page typed out whole, its picture, and the page count
+      const C = COACH[e.lesson], P = LP[this.pg], pq = UIA.since('glossary.pg', this.sel + ':' + this.pg, w);
+      uiText((this.pg + 1) + ' / ' + LP.length, X + W - 24, PY, { color: HY.dim, align: 'right' });
+      uiPortrait(COACH_FACE[C.who] || C.who, P.face || C.face, PX, PY + 10, 32);
+      uiText(C.who === 'master' ? 'THE MASTER' : KITS[C.who].name.toUpperCase(), PX + 40, PY + 22, { color: HY.hot[2], track: 1 });
+      const dx = Math.round((1 - uiEase(pq, 0.12)) * 8);
+      const L = uiWrapLines(P.say, PW, { color: HY.cream });
+      L.forEach((l, i) => uiTextTint(l, PX + dx, PY + 58 + i * 11, { color: HY.cream }, COACH_TINT));
+      if (P.pic) Coach.pic(P.pic, PX + 6, PY + 70 + L.length * 11, PW - 12, w);
+      // the pages as pips, the one being read lit
+      for (let i = 0; i < LP.length; i++) uiBox(PX + i * 7, Y + H - 34, 5, 2, i === this.pg ? HY.hot[1] : i < this.pg ? HY.hot[3] : HY.coal[3]);
+    } else uiWrapLines(e.full, PW, { color: HY.cream }).forEach((l, i) => uiText(l, PX, PY + 18 + i * 11, { color: HY.cream }));
+    uiText(LP ? 'Space: next page  ·  Up/Down: choose  ·  Tab: tabs  ·  G or Esc: close' : 'Up/Down: choose  ·  Left/Right or Tab: tabs  ·  G or Esc: close', X + W / 2, Y + H - 10, { color: HY.faint, align: 'center' });
   },
 };
 
@@ -2219,6 +2268,7 @@ function boot() {
     if ((e.code === 'FullscreenKey' || (e.code === 'KeyF' && !(Settings.keys || {}).fullscreen)) && !(App.screen === 'fight' && keyedNow())) { toggleFullscreen(); return; }          // (v0.32.0)
     if (e.code === 'KeyG' && App.screen !== 'title' && App.screen !== 'cutscene' && !(App.screen === 'fight' && keyedNow())) { Glossary.show(Tips.hovered); return; }
     if (App.screen !== 'fight') {
+      if (Coach.on && App.screen !== 'title' && App.screen !== 'cutscene') { Coach.key(e.code); return; }          // (v0.86.0, plan 34) a lesson on a run screen or in town
       // between a run's fights, or in town (where Escape first steps back out of a place)
       if (e.code === 'KeyO') { Options.open = true; Sfx.play('ui'); }
       else if (e.code === 'KeyM') { Settings.sound = !Settings.sound; Store.save(); Sfx.play('ui'); }
@@ -2275,7 +2325,7 @@ function boot() {
         App.mapDrag = { x, y, y0: y, look0: RunUI.lookY != null ? RunUI.lookY : RunUI.camY, moved: false }; return;
       }
     }
-    if (App.screen !== 'fight') { RunUI.click(...artXY(e), e.button); return; }
+    if (App.screen !== 'fight') { if (Coach.on && App.screen !== 'title' && App.screen !== 'cutscene') { if (e.button === 0) Coach.key('Space'); return; } RunUI.click(...artXY(e), e.button); return; }
     if (Coach.on) { if (e.button === 0) Coach.key('Space'); return; }
     if (e.button === 0 && Tutorial.key('Space')) return;
     if (LevelShow.on) { LevelShow.click(...artXY(e), e.button); return; }

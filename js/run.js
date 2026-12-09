@@ -22,30 +22,20 @@
 // and one for the party. So a boon is either party (for everyone) or goes to one fighter, taken as 'id@kind'
 // (for: only that one, or those, may take it). gone: no longer offered (the stat boons); a run that has one keeps it.
 const BOONS = {
-  whetstone:   { gone: true, tier: 1, name: 'Whetstone',      text: 'The hero: STR +4.', stat: { str: 4 } },
-  keenEdge:    { gone: true, tier: 1, name: 'Keen Edge',      text: 'The hero: CRIT +6%.', stat: { crit: 6 } },
-  fleetFoot:   { gone: true, tier: 1, name: 'Fleet Foot',     text: 'The hero: SPD +2, so his turns come sooner.', stat: { spd: 2 } },
-  bankedCoals: { gone: true, tier: 1, name: 'Banked Coals',   text: 'The hero: MAG +8, so his fire skills hit harder.', stat: { mag: 8 } },
   steady:      { tier: 1, name: 'Steady Stance',  text: 'A good block lets through 25% of the damage instead of 50%.', mod: { goodBlock: 0.25 }, set: true },
   kindling:    { party: true, tier: 1, name: 'Kindling',       text: 'Everyone starts each fight with 2 more Focus.', mod: { startFocus: 2 } },
-  ironLungs:   { gone: true, tier: 1, name: 'Iron Lungs',     text: 'The hero: +100 max HP, and he heals 100.', run: { maxHp: 100 } },
   lightStep:   { tier: 1, name: 'Light Step',     text: 'A dodge in time gives 1 Focus.', mod: { dodgeFocus: 1 } },
   dressing:    { party: true, tier: 1, name: 'Field Dressing', text: 'Everyone heals 50 HP after each won fight.', run: { healAfter: 50 } },
   riposte:     { tier: 2, name: 'Riposte',        text: 'Counters deal 50% more damage.', mod: { counterMul: 1.5 }, mul: true },
   breaker:     { tier: 2, name: 'Breaker',        text: 'Hits fill the stagger bar 35% faster.', mod: { stagMul: 1.35 }, mul: true },
   crushing:    { tier: 2, name: 'Crushing Blows', text: 'Hits on broken enemies deal double damage.', mod: { breakMult: 2 }, set: true },
   emberHeart:  { tier: 2, name: 'Ember Heart',    text: 'Skills and ultimates deal 25% more damage.', mod: { skillMul: 1.25 }, mul: true },
-  deepCut:     { gone: true, tier: 2, name: 'Deep Cut',       text: 'Critical hits deal 35% more damage.', stat: { cdmg: 35 } },
   lastLight:   { tier: 2, name: 'Last Light',     text: 'The ultimate\'s gauge fills a quarter faster.', mod: { odRate: 0.25 } },          // (v0.62.0: was 1 less Focus)
   // (v0.26.0) more of them (the user, 2026-12-05: "start developing boons"). Some use what crafted gear already
   // does to a fight; all: added to everyone's stats, the party's too; for: offered only while that one is on
   // the run, and about their own gauge.
   deepBreath:  { tier: 1, name: 'Deep Breath',    text: 'Bracing heals 8% of max HP.', mod: { braceHeal: 0.08 } },
   hammerWrist: { tier: 1, name: 'Hammer Wrist',   text: 'Counters fill stagger 50% more.', mod: { counterStag: 1.5 }, mul: true },
-  campTales:   { gone: true, tier: 1, name: 'Campfire Tales', text: 'Everyone: STR +2, MAG +4.', all: { str: 2, mag: 4 } },
-  trailBread:  { gone: true, tier: 1, name: 'Trail Bread',    text: 'Everyone: +40 max HP, and everyone heals 40.', run: { maxHpAll: 40 } },
-  thickHide:   { gone: true, tier: 1, name: 'Thick Hide',     text: 'Everyone: DEF +4, RES +4.', all: { def: 4, res: 4 } },
-  marchSong:   { gone: true, tier: 2, name: 'Marching Song',  text: 'Everyone: SPD +2.', all: { spd: 2 } },
   gambit:      { tier: 2, name: 'Opening Gambit', text: 'The first clean hit on each enemy is a critical hit.', mod: { openCrit: 1 }, set: true },
   hotStreak:   { tier: 2, name: 'Hot Streak',     text: 'A critical hit gives 1 Focus, once per turn.', mod: { critFocus: 1 }, set: true },
   slipstream:  { tier: 2, name: 'Slipstream',     text: 'A dodge in time gives Haste for 1 turn.', mod: { dodgeHaste: 1 }, set: true },
@@ -371,7 +361,7 @@ const Run = {
   draw(who, tier2, taken = []) {
     const s = this.s, ent = id => (who ? id + '@' + who : id);
     const pool = Object.keys(BOONS).filter(id => !BOONS[id].gone && !BOONS[id].sable && !BOONS[id].keep && !!BOONS[id].party === !who && (!who || boonFor(id, who)))
-      .filter(id => (BOONS[id].set || BOONS[id].tier === 2 ? !this.owns(ent(id)) : this.owns(ent(id)) < 2) && !taken.includes(ent(id)))
+      .filter(id => (BOONS[id].set || BOONS[id].tier === 2 ? !this.owns(ent(id)) : this.owns(ent(id)) < 2) && !taken.some(t => t.split('@')[0] === id))          // (v0.86.0, plan 34) one boon never offered twice in a pick, for two fighters
       .filter(id => !(BOONS[id].all || (who === null && /coverCall|grief/.test(id))) || (s.party || []).length);
     const want = pool.filter(id => (tier2 ? BOONS[id].tier === 2 : BOONS[id].tier === 1)), from = want.length ? want : pool;
     return from.length ? ent(from[Math.floor(s.r() * from.length)]) : null;
@@ -492,7 +482,7 @@ const Run = {
     else if (n.type === 'treasure') {
       // gold, one or two essences, and a choice of strong boons
       const g = Math.round((22 + Math.floor(s.r() * 8)) * (1 + this.runMod('goldMore'))), dr = makeRng((s.seed * 977 + s.n * 31) >>> 0), got = {};
-      for (let i = 0, k = 1 + Math.floor(dr() * 2); i < k; i++) { const id = ESSENCES[Math.floor(dr() * ESSENCES.length)]; got[id] = (got[id] || 0) + 1; }
+      for (let i = 0, k = 1 + Math.floor(dr() * 2); i < k; i++) { const E = typeof areaOf === 'function' && areaOf(s) === 2 ? ESSENCES.concat(['emberShard', 'stormGlass']) : ESSENCES, id = E[Math.floor(dr() * E.length)]; got[id] = (got[id] || 0) + 1; }          // (plan 27: the steppe leans to Ember Shards and Storm Glass)
       // now and then, a relic: a finished piece, found whole
       if (dr() < RELIC_CHANCE) { const id = relicPick(dr(), this.have()); if (id) got['relic_' + id] = 1; }
       s.gold += g; this.stow(got, 0);
@@ -591,8 +581,10 @@ const RunUI = {
       .concat([{ label: 'Take nothing', act: () => this.open('map') }]);
     if (this.mode === 'shop') return this.shop.map(id => ({ boon: id, price: boonPrice(id), ok: !Run.owns(id) || !boonOf(id).set,
       act: () => { const p = boonPrice(id); if (s.gold < p) return this.no('Not enough gold'); s.gold -= p; Run.gain(id); this.shop = this.shop.filter(b => b !== id); this.sel = 0; } }))
-      .concat([{ label: `Mend ${MEND.hp} health` + ((s.party || []).length ? ' each' : ''), price: MEND.gold, act: () => { const P = runParty(s); if (s.gold < MEND.gold) return this.no('Not enough gold'); if (P.every(p => p.hp >= p.hpMax)) return this.no('Already whole'); s.gold -= MEND.gold; for (const p of P) p.set(Math.min(p.hpMax, p.hp + MEND.hp)); Sfx.play('brace'); } },
-        { label: 'Leave', act: () => this.open('map') }]);
+      .concat([{ label: `Mend ${MEND.hp} health` + ((s.party || []).length ? ' each' : ''), price: MEND.gold, act: () => { const P = runParty(s); if (s.gold < MEND.gold) return this.no('Not enough gold'); if (P.every(p => p.hp >= p.hpMax)) return this.no('Already whole'); s.gold -= MEND.gold; for (const p of P) p.set(Math.min(p.hpMax, p.hp + MEND.hp)); Sfx.play('brace'); } }])
+        // (plan 27) on the steppe the ash trader also sells bottles for the pouch, 15 gold each (they stay in the pouch, home too)
+        .concat(typeof areaOf === 'function' && areaOf(s) === 2 ? ['potion', 'clear'].map(id => ({ label: 'Bottle: ' + POUCH[id].name, sub: POUCH[id].hint, price: 15, act: () => { if (s.gold < 15) return this.no('Not enough gold'); if ((Bank.pouch[id] || 0) >= POUCH_MAX) return this.no('The pouch holds ' + POUCH_MAX); s.gold -= 15; Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; Bank.save(); Sfx.play('coin'); } })) : [])
+        .concat([{ label: 'Leave', act: () => this.open('map') }]);
     // (v0.84.0) the Ember Well: one of its gifts, then on
     if (this.mode === 'well') {
       const out = [], P = runParty(s), em = WELL_EMBERS[actNo(s)] || 30, then = text => { this.open('map'); this.msg = { text, t0: App.wall }; Sfx.play('flare'); };
@@ -775,8 +767,8 @@ const RunUI = {
     const emb = Math.round(UIA.tween('run.embers', s.embers, 0.4, 0.15)), packN = itemCount(s.pack);
     uiText('EMBERS', 80, 80, { color: HY.dim });
     uiText(String(emb), 134, 80, { color: emb !== s.embers ? '#fff2cc' : HY.hot[2], align: 'right' });
-    uiText('PACK', 16, 94, { color: HY.dim });
-    uiText(packN ? `${packN} item${packN > 1 ? 's' : ''}` : 'empty', 132, 94, { color: UIA.since('run.pack', packN) < 0.3 && Math.floor(w0 * 16) % 2 ? '#ffffff' : HY.cream, align: 'right' });
+    if (packN) uiText('PACK', 16, 94, { color: HY.dim });          // (v0.86.0, plan 34) the pack and boon lines wait until there is something in them
+    if (packN) uiText(`${packN} item${packN > 1 ? 's' : ''}`, 132, 94, { color: UIA.since('run.pack', packN) < 0.3 && Math.floor(w0 * 16) % 2 ? '#ffffff' : HY.cream, align: 'right' });
     uiBox(16, 102, 110, 1, HY.hot[4]);
     // the hero's stats, two to a line; one a boon has raised is gold, and flashes as it rises
     const st = whoK === 'hero' ? Run.stats() : Run.statsOf(whoK), base = KITS[whoK].stats;          // (v0.83.0) the lit fighter's
@@ -786,10 +778,9 @@ const RunUI = {
       uiText(k === 'cdmg' ? 'x' + (CRIT_BASE + st[k] / 100).toFixed(2) : st[k] + (unit || ''), k === 'cdmg' ? 124 : x + 54, y, { color: up && fresh < 0.3 && Math.floor(fresh * 16) % 2 ? '#ffffff' : up ? HY.gold : HY.cream, align: 'right' });
     });
     uiBox(16, 154, 110, 1, HY.hot[4]);
-    uiText('BOONS', 16, 167, { color: HY.hot[2] });
     const seen = [];
     for (const id of s.boons) if (!seen.includes(id)) seen.push(id);
-    if (!seen.length) uiText('none yet', 16, 180, { color: HY.faint });
+    if (seen.length) uiText('BOONS', 16, 167, { color: HY.hot[2] });
     // (v0.27.1) their pictures, five to a row, three rows (with more, the newest fourteen and a count of the rest);
     // one held twice shows x2; one just gained flashes once
     const show = seen.length > 15 ? seen.slice(-14) : seen;

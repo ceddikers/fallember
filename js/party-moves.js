@@ -166,7 +166,7 @@ Object.assign(MOVES, {
   rend: {
     name: 'Rend', who: 'duelist', reach: 44, cost: 2, delay: 1.1, kind: 'press', string: true, noCut: true, blink: 0.5,
     hint: 'He cuts the targeted enemy open in crosses.',
-    note: "Uses up all Marks. The target bleeds for 3 turns, more for each Mark, and armor doesn't stop it. Golden Marks break plates.",
+    note: "Uses up all Marks. The target bleeds for 3 turns, and armor doesn't stop it. Each Mark makes it bleed harder. Each golden Mark adds a turn.",
     lead: [[0.08, 'ready', 0.07], [0.42, 'hfCoil', 0.26]],
     blows: [
       { at: 0.5, input: 'string', beat: true, wt: 0, keys: [[0, 'hfCoil', 0.05]] },
@@ -237,7 +237,7 @@ Object.assign(MOVES, {
   veil: {
     name: 'Crescent Veil', who: 'duelist', reach: 46, cost: 3, delay: 1.2, kind: 'press', all: true,
     hint: 'A flat sweep, then a rising cut, through every enemy.',
-    note: 'Hits every enemy and leaves a Mark on each.',
+    note: 'Hits every enemy. Each cut leaves a Mark on each one.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.62, input: 'press', wt: 5, str: 0.7, mark: 1, wind: -0.24, sfx: 'windB', veil: 1,

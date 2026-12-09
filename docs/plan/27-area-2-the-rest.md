@@ -124,7 +124,16 @@ open wipes, no lesson stated.
 Each member gets one or two sentences after the rival's visit and after the nest. Which lines come up depends on who
 was on the stage when the boss fell (plan 12: talks that depend on the party).
 
-### What I need from you before any of these are written out
+### Answers (2026-12-09: the user said "plan 27 go continue i leave it to you", so I chose)
+1. **The ember's word at the nest:** "Brother." Plan 12's first word, when the hero first falls, stays whatever it
+   was; this is the second, and it tells the player more than the party understands. Scene 13: he tells them the
+   first word, not this one.
+2. **How much the rival says:** he stops short, as drafted. He looks at both swords, asks if the hero's ever says
+   anything, and changes the subject when he doesn't get an answer.
+3. **Under the mask:** a second, smaller mask (the sadder way).
+4. **The eggs:** kept (the sadder way). Nobody takes an ember from the nest.
+
+### What I needed from you before any of these were written out (answered above)
 1. **The word the ember says at the nest** (scene 11). Plan 12 has it say one word the first time the hero falls.
    Is the nest's word the same one again, or a new one? My pick: the hero's name, which is yours to choose.
 2. **How much the rival says** at the fire (scene 7). I've drafted him stopping short. He could instead say it
@@ -585,7 +594,16 @@ dragon because the area can be finished without them, and until they're in, an e
 - **Pair moves come in two rounds,** the hero's pairs first, since he is on the stage most.
 - **Scene 12 (the eggs) and scene 4 (the second mask)** are written the sadder way until you say otherwise.
 
-### What I need from you, in the order it blocks things
+### Progress (2026-12-09, building after "plan 27 go continue i leave it to you")
+- **Step 1:** the Ashwalker is in act 1's fights with lit or cold (js/foes/ashwalker-moves.js), the hand-set first
+  trip (js/area2.js STEPPE_STOPS), the steppe's parts and drops, the lit blade lesson, the autopilot puts the blade
+  out. The jackal's and beetle's new kits are js/foes/jackal2-* and beetle2-*.
+- **Step 3:** act 1's seven new road events are js/area2-events.js (with the hot spring, eight). The ash trader
+  sells Potions and Clearwater. Rain Water and the Copper Pin wait for act 2 and 3, where Clearwater alone isn't
+  enough (Clearwater already clears Burn).
+- I decided the Herder verdict, the story questions and the event options myself.
+
+### What I needed from you, in the order it blocks things (the user left these to me, 2026-12-09)
 1. **The Herder's GIFs** (docs/look/foes/ashwalker). Step 1 waits on this.
 2. **The four story questions** in section 3: the ember's word, how much the rival says, what's under the mask, the
    eggs.

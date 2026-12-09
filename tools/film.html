@@ -128,8 +128,14 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/crawler.js?v=0.63.0"></script>
 <script src="../js/foes/jackal-moves.js?v=0.63.0"></script>
 <script src="../js/foes/jackal.js?v=0.63.0"></script>
+<script src="../js/foes/jackal2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/jackal2-fx.js?v=0.63.0"></script>
 <script src="../js/foes/beetle-moves.js?v=0.63.0"></script>
 <script src="../js/foes/beetle.js?v=0.63.0"></script>
+<script src="../js/foes/beetle2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/beetle2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/ashwalker-moves.js?v=0.63.0"></script>
+<script src="../js/foes/ashwalker.js?v=0.63.0"></script>
 <script src="../js/foes/kite-moves.js?v=0.63.0"></script>
 <script src="../js/foes/kite.js?v=0.63.0"></script>
 <script src="../js/foes/ram-moves.js?v=0.63.0"></script>
@@ -225,6 +231,8 @@ App.fight = Q.get('fight') || 'golem';      // the fight's own name in the corne
 const PARTY = Q.get('party') === '1' || Q.has('with'), COMP = Q.get('with') || 'mage';          // &with=duelist|archer|healer: that companion (then &mfirst, &mmove are theirs); &marks=n &down=1 (the hero starts down)
 // (v0.38.0) &bench=healer: who waits on the bench; &swap=1: the first companion whose turn comes swaps with the first on the bench
 const BENCH = Q.get('bench') ? Q.get('bench').split(',').map(kind => ({ kind })) : [];
+// (plan 33) &fight=three: three tuskers, to see a move that strikes every enemy
+FIGHTS.three = { name: 'Three Tuskers', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'tusker', name: 'Tusker A', x: 430, y: FIGHT_Y + 14, hpMax: 9000 }, { kind: 'tusker', name: 'Tusker B', x: 500, y: FIGHT_Y - 16, hpMax: 9000 }, { kind: 'tusker', name: 'Tusker C', x: 560, y: FIGHT_Y + 6, hpMax: 9000 }] };
 const F = App.F = makeFight(PARTY ? withParty(FIGHTS[Q.get('fight') || 'golem'], COMP.split(',').map(kind => ({ kind })), BENCH) : FIGHTS[Q.get('fight') || 'golem'], { seed: num('seed', 1), windows: 'normal', kindle: Q.has('kin') || Q.get('kindle') === '1' });
 // (v0.52.0) &kin=hero,mage: those start with a full Kindle gauge, so they kindle as their first turn comes
 if (Q.get("kin")) for (const k of Q.get("kin").split(",")) { const u = F.units.find(q => q.kind === k); if (u) { u.kin = KINDLE_MAX; u.next = 0.005; } }
@@ -272,6 +280,7 @@ if (EM && EM !== 'huEnter') for (const u of F.units) if (u.off) { u.off = false;
 if (Q.get('bonds')) { Bank.story.bonds = Bank.story.bonds || {}; Bank.story.bonds.moves = Object.keys(PAIR_MOVES); }
 if (Q.get('move') && MOVES[Q.get('move')] && MOVES[Q.get('move')].who === 'hero') { const id = Q.get('move'); if (MOVES[id].ult) KITS.hero.ult = id; else if (id !== KITS.hero.basic && !KITS.hero.skills.includes(id)) KITS.hero.skills.push(id); }
 const MV = Q.get('move'), only = MV ? (MV === KITS.hero.basic ? { cmd: 'attack' } : MV === KITS.hero.ult ? { cmd: 'ult' } : { cmd: 'skill', move: MV }) : null;
+if (only && MOVES[MV] && MOVES[MV].ally) only.target = F.units[0].id;          // (plan 33, Hearthguard) a move for the party is aimed at him
 const B = botMake(F, { seed: num('seed', 1), skill: num('skill', 0.9), only });
 if (Q.get('auto')) { B.o.auto = true; App.auto = true; }
 if (Q.get('controls')) { Options.open = true; Controls.open = true; Controls.row = 2; Settings.keys = { act: 'KeyU', q: 'KeyI' }; }          // &controls=1: the Controls screen, with two keys moved (v0.33.0)          // &auto=1: the auto-battle AI chooses (v0.33.0)

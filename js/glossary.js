@@ -11,7 +11,7 @@
 // descriptions without much trouble. be straightforward". Plain words, short sentences, no clever phrasing.
 // `short` is what an icon's hover note says (a few words), `full` is what the glossary page says. unit: what the number
 // beside its icon counts. icon: how it is drawn (main.js glossIcon). G opens it; G over a hover note opens that entry.
-const GLOSS_TABS = ['How to play', 'Harmful', 'Helpful', 'Characters', 'Battle'];          // (v0.57.9: How to play first)
+const GLOSS_TABS = ['How to play', 'Lessons', 'Harmful', 'Helpful', 'Characters', 'Battle'];          // (v0.57.9: How to play first; v0.86.0: Lessons)
 const GLOSSARY = [
   // ------------------------------------------------------------ Harmful
   // (v0.31.0) the genre's common statuses join them (FX in engine.js; the user asked for "the most common effects"
@@ -115,6 +115,9 @@ const GLOSSARY = [
     full: 'He hammered a nail into his club. Each nail makes his blows 20% stronger for the rest of the fight. He can do it twice.' },
   { id: 'hotShell', name: 'Hot shell', icon: 'hotShell', short: 'Hit it up close and you catch Burn.',
     full: 'Its shell is burning. Anyone who hits it up close catches Burn, once per attack. Arrows and spells are safe. After it blasts out its fire, the shell is cool until it moves again.' },
+  // (plan 27, the Ashwalker)
+  { id: 'awLit', name: 'Lit blade', icon: 'awLit', short: 'Its cuts lay Burn. Water or frost puts it out.',
+    full: 'It lit its blade by dragging it on the ground. While the blade burns, its cuts lay Burn. A water or frost hit that lands in time puts the blade out, until it strikes it again.' },
   // (plan 16, Frozen Bearer)
   { id: 'darkBlade', name: 'Dark blade', icon: 'darkBlade', short: 'Can\'t fall while its blade is dark.',
     full: 'Its sword holds a cold, dead ember. While the blade is dark, it can\'t drop below 30% HP. When it is at half HP or less, a fire attack from the hero lights the blade. Then it can fall, and its ice plates melt away. But the lit blade burns, and it fights harder.' },
@@ -173,7 +176,7 @@ const GLOSSARY = [
     full: 'Ultimates show keys inside squares that shrink. Press each key when its square closes onto it. Some ultimates first ask for a key or two to charge up.' },
   { tab: 'How to play', cat: 'Your turn' },
   { id: 'ultimate', name: 'Ultimate', tag: 'ULT', short: 'A fighter\'s strongest move.',
-    full: 'Each fighter carries one ultimate, their strongest move. It costs no Focus. It has its own gauge: the ring by their health. When the ring is full, the ultimate glows gold in the menu and says READY. Choose which ultimate each fighter carries at the Gate, under Arts.' },
+    full: 'Each fighter carries one ultimate, their strongest move. It costs no Focus. It has its own gauge: the ring by their health. When the ring is full, the ultimate glows gold in the menu and says READY. Once the hero knows more than one ultimate, choose which he carries at the Gate, under Arts.' },
   { id: 'ultCharge', name: 'Ultimate charge', short: 'How the ring by their health fills.',
     full: 'Each fighter fills their ultimate\'s gauge in their own way, like landing hits or dodging in time. The gauge keeps its charge from fight to fight on a run. Each fighter starts with one way and learns more by fighting. Choose which one they use at the Gate, under Ultimate charge.' },
   { id: 'block', name: 'Block and dodge', short: 'Space blocks. Shift dodges.',
@@ -183,7 +186,7 @@ const GLOSSARY = [
   { id: 'swap', name: 'Swap', short: 'Trade a fighter with one on the bench.',
     full: 'Only some of the party fight at once. The rest wait on the bench. Swap trades a fighter for someone on the bench. If the one whose turn it is swaps out, the one coming in takes that turn. Swapping anyone else doesn\'t use the turn.' },
   { id: 'items', name: 'Items', short: 'Your pouch. Anyone can use them.',
-    full: 'You carry a pouch of up to 4 items on a run. Anyone in the party can use one from the Item command. You find more in fights and shops.' },
+    full: 'You carry a pouch of bottles: up to 5 of each kind. It stays with you between runs. Anyone in the party can use one from the Item command. You find more after fights and on the road.' },
   { id: 'analyze', name: 'Analyze', short: 'Look at an enemy. Costs no turn.',
     full: 'Look over one enemy: its HP, stats, when it acts next, the elements you have found it weak to, and every effect on it. It doesn\'t use your turn.' },
   { id: 'autoCmd', name: 'Auto', when: () => typeof autoOpen === 'function' && autoOpen(), short: 'The party fights by itself.',
@@ -215,10 +218,76 @@ const GLOSSARY = [
   { id: 'elements', name: 'Elements', short: 'Weak: takes more. Resists: takes less.',
     full: 'Spells have an element: fire, frost, storm, water, earth or wind. An enemy weak to it takes 50% more damage. One that resists it takes half. Analyze shows what you\'ve found out.' },
   // (plan 16, Bell Wardens)
-  { id: 'songUndo', name: 'Bell harms', short: 'Any song of the healer\'s takes them off.',
+  { id: 'songUndo', name: 'Bell harms', when: () => typeof Bank !== 'undefined' && Object.keys(Bank.seen || {}).some(k => /^bw/.test(k) && Bank.seen[k].met), short: 'Any song of the healer\'s takes them off.',
     full: 'The Bell Wardens ring harms onto you with their bells, like Sleep, Silence and Weak. Any song the healer sings takes off every harm they rang, on the whole party. They never ring a harm onto her.' },
 ];
+// (v0.86.0) The user: "there should be a place in the menu to review tutorials and their contents". Every lesson
+// (coach.js COACH) once it has been seen, read again page by page in the glossary (main.js Glossary draws them).
+{
+  const kin = k => (typeof KITS !== 'undefined' && KITS[k] ? KITS[k].name : k.charAt(0).toUpperCase() + k.slice(1));
+  const LESSONS = [
+    ['First fights', [['menu', 'The commands'], ['grades', 'Timing'], ['skills', 'Skills'], ['counter', 'Counter'], ['heat', 'Heat'], ['stagger', 'Stagger'], ['items', 'Items'], ['speed', 'Speed'], ['dodge', 'Dodge'], ['evasion', 'Evasion'], ['analyze', 'Analyze'], ['ultReady', 'Ultimate ready'], ['plates', 'Plates'], ['swap', 'The bench']]],
+    ['The run', [['map', 'The road'], ['boons', 'Boons'], ['embers', 'Embers'], ['arts', 'Arts']]],
+    ['The party', [['mage', kin('mage') + ': how she fights'], ['elements', 'Elements'], ['duelist', kin('duelist') + ': how he fights'], ['unmask', 'Mask off'], ['archer', kin('archer') + ': how she fights'], ['study', 'Study'], ['healer', kin('healer') + ': how she fights']]],
+    ['Levels', [['lvRoll', 'Levels'], ['lvBonus', 'The bonus'], ['lvSkill', 'New skills']]],
+    ['Later on', [['bonds', 'Bonds'], ['burn', 'Burn'], ['litBlade', 'The lit blade']]],
+  ];
+  for (const [cat, L] of LESSONS) {
+    GLOSSARY.push({ tab: 'Lessons', cat });
+    for (const [id, name] of L) if (typeof COACH !== 'undefined' && COACH[id]) GLOSSARY.push({ tab: 'Lessons', id: 'lesson.' + id, lesson: id, name, short: 'A lesson you have seen.', full: '', when: () => coachTaught(id) });
+  }
+}
 const GLOSS = {};
 for (const e of GLOSSARY) if (e.id) GLOSS[e.id] = e;
 // the tab an entry sits in comes from the heading above it
 { let tab = GLOSS_TABS[0]; for (const e of GLOSSARY) { if (e.tab) tab = e.tab; else e.tab = tab; } }
+
+// (v0.86.0, plan 34; the user: "maybe the glossary should only show what we know? and then it can have a NEW next to
+// it/a small notification ... like BURN added to Glossary") An entry is in the glossary once it has been met. A status
+// is met when it shows on someone in a fight (glossMet, from unitStatuses). The rest are met through the lesson that
+// teaches them, or when they first happen. Lessons and the entries with a `when` keep their own rule.
+const glossTaught = id => typeof coachTaught === 'function' && coachTaught(id);
+const GLOSS_KNOW = {
+  presses: () => glossTaught('grades'), kPress: () => glossTaught('grades'), block: () => glossTaught('grades') || glossTaught('dodge'),
+  effects: () => GLOSSARY.some(e => e.icon && (e.tab === 'Harmful') && glossSeen(e.id) && !(Bank.story.metFx || {}).all),
+  crit: () => typeof App !== 'undefined' && App.F && App.F.stats && App.F.stats.crits > 0,
+  kCast: () => glossTaught('mage'), kSweep: () => glossTaught('duelist'), kKeys: () => glossTaught('duelist'),
+  kHold: () => glossTaught('archer'), kSong: () => glossTaught('healer'),
+  kSquares: () => glossTaught('ultReady'), ultimate: () => glossTaught('ultReady'),
+  ultCharge: () => typeof OD_KITS !== 'undefined' && Object.keys(OD_KITS).some(k => OD_KITS[k].filter(id => odKnown(k, id)).length > 1),
+  counter: () => glossTaught('counter'), swap: () => glossTaught('swap'), items: () => glossTaught('items'), analyze: () => glossTaught('analyze'),
+  levels: () => glossTaught('lvRoll'), lvRolls: () => glossTaught('lvRoll'), lvBonus: () => glossTaught('lvBonus'),
+  boons: () => glossTaught('boons'), money: () => glossTaught('embers') || Bank.runs > 0,
+  pack: () => Bank.runs > 0 || (typeof Run !== 'undefined' && Run.s && itemCount(Run.s.pack) > 0),
+  speed: () => glossTaught('speed'), focus: () => glossTaught('skills'), stagger: () => glossTaught('stagger'),
+  elements: () => glossTaught('elements') || glossTaught('mage'),
+  heat: () => glossTaught('heat'), echoes: () => glossTaught('mage'), sunder: () => glossTaught('mage') || glossTaught('plates'),
+  marks: () => glossTaught('duelist'), finishers: () => glossTaught('duelist'), steady: () => glossTaught('archer'), resonance: () => glossTaught('healer'),
+};
+// The new ones, one at a time, as a small note: "Burn added to the Glossary"
+const GlossNote = {
+  q: [], cur: null, t0: 0, last: 0,
+  add(id) { if (!this.q.includes(id) && (!this.cur || this.cur !== id)) this.q.push(id); },
+  // the rules are looked at twice a second; anything newly met is added and noted
+  scan(now) {
+    if (now - this.last < 0.5 || typeof Bank === 'undefined' || !Bank.story) return; this.last = now;
+    for (const id in GLOSS_KNOW) if (!glossSeen(id) && GLOSS[id] && (!GLOSS[id].when || GLOSS[id].when())) { let ok = false; try { ok = GLOSS_KNOW[id](); } catch (e) {} if (ok) glossMet(id); }
+    for (const e of GLOSSARY) if (e.id && e.when && !e.lesson && !glossSeen(e.id) && e.when()) glossMet(e.id);
+  },
+  draw(now) {
+    if (typeof Coach !== 'undefined' && Coach.on) return;          // (waits until a lesson is closed)
+    // (three or more met at once, as in the first lesson, make one note: "4 pages added to the Glossary")
+    if (!this.cur && this.q.length) { this.cur = this.q.length > 2 ? this.q.splice(0).length : this.q.shift(); this.t0 = now; }
+    if (!this.cur) return;
+    const t = now - this.t0, life = 2.6;
+    if (t > life) { this.cur = null; return; }
+    const many = typeof this.cur === 'number', e = many ? { name: this.cur + ' pages' } : GLOSS[this.cur]; if (!e) { this.cur = null; return; }
+    const k = Math.min(uiEase(t, 0.2), uiEase(life - t, 0.25)), name = many ? e.name : e.name.toUpperCase(), rest = ' added to the Glossary';
+    const w = (e.icon ? 14 : 0) + uiTextW(name, { track: 1 }) + uiTextW(rest) + 16, x = Math.round(AW / 2 - w / 2), y = (App.screen === 'fight' ? 96 : 38) - Math.round((1 - k) * 8);          // (in a fight, under the turn line)
+    UI.g.save(); UI.g.globalAlpha = k;
+    uiBox(x, y, w, 15, 'rgba(14,7,6,0.88)'); uiBox(x, y, w, 1, HY.hot[2]); uiBox(x, y + 14, w, 1, HY.coal[3]);
+    let tx = x + 8; if (e.icon) { glossIcon(e.icon, tx + 4, y + 7); tx += 14; }
+    uiText(name, tx, y + 11, { color: HY.gold, track: 1 }); uiText(rest, tx + uiTextW(name, { track: 1 }), y + 11, { color: HY.cream });
+    UI.g.restore();
+  },
+};

@@ -188,6 +188,8 @@ function autoValue(F, u, id, cmd, t, ctx) {
       if (K.burns && (m.el === 'fire' || id === kitBasic(u))) v += burnChance(u, m.blows.find(b => b.str || b.mag) || {}) * u.st.str * 0.25 * DMG_K * 2;
       // (v0.53.0, plan 16) a hot shell burns whoever hits it up close: a physical close attack costs some Burn
       if (KITS[e.kind].hotShell && !e.shellCool && !m.ranged && m.kind !== 'cast' && (m.blows || []).some(b => b.str) && !fxHas(u, 'burn')) v -= u.hpMax * 0.1 + 40;
+      // (plan 27) a lit Ashwalker: water or frost on it puts its blade out, and its next move is spent lighting it again
+      if (typeof awIsLit === 'function' && KITS[e.kind].art === 'ashwalker' && awIsLit(e) && (m.el === 'water' || m.el === 'frost' || (m.blows || []).some(b => b.el === 'water' || b.el === 'frost'))) v += 90 + threat * 0.6;
       // (plan 16, Thing on the Roof) while it hangs out of reach, only arrows (and spells) fill its break bar well;
       // a break brings it down to the floor where swords hit in full, so arrows at it are worth more than their damage
       if (KITS[e.kind].aloftStag && e.stagMax && !e.broken && fightAloft(e, {}) < 1) {

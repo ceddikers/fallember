@@ -754,3 +754,37 @@ if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.shellback = {
 // (smoothing pass 2, 2026-12-07, the user: "they could have much smoother animations as whole") the head, jaw and
 // the head's turn trail the body too (a move that strikes with them turns that off: lagOff), the tail drags longer
 smoothArt(ART.shellback, { lag: { tail: 0.11, hyaw: 0.09, head: 0.06, neck: 0.05, jaw: 0.05 }, hold: { crouch: 1, head: 3, lean: 1, rear: 2 }, damp: 0.5 });
+
+// ---------------------------------------------------------------- (plan 30) how it comes on, and how it falls
+// It comes on rolled up: a ball of shell bowling in from off the right, its seams lit, slowing as it comes; it rocks
+// back and forth as it stops, then uncurls, the head peeking out last. It falls the way its Shell Spin starts: a blow
+// tips it up and over onto its back, it lies there with its legs paddling at the air, slower and slower, and the seams
+// go dark.
+Object.assign(SH_POSES, {
+  lfBall: shP({ curl: 1, neck: -1, hot: 0.8, rollG: 1 }),
+  lfBallB: shP({ curl: 1, neck: -1, hot: 0.7, rollG: 1, bx: -3.5 }),
+  lfBallF: shP({ curl: 1, neck: -1, hot: 0.55, rollG: 1, bx: 1.5 }),
+  lfOpen: shP({ curl: 0.3, neck: -0.75, bx: 0, crouch: 1.6, hot: 0.25, rollG: 1, yaw: 8, tail: 12 }),
+  lfPeek: shP({ yaw: 12, neck: 0.55, head: 8, hyaw: -14, crouch: 0.6, tail: -6 }),
+  lfJolt: shP({ rear: 12, crouch: 1, neck: -0.3, head: 14, jaw: 0.9, hot: 0.9, tail: -14, yaw: 6 }),
+  lfTipA: shP({ flip: 46, fu: 5, rear: 4, crouch: 0.6, neck: -0.5, head: 10, jaw: 0.8, hot: 0.8, tail: 10, yaw: 6 }),
+  lfTip: shP({ flip: 124, fu: 8, neck: -0.2, head: 4, jaw: 0.6, hot: 0.75, tail: -12, yaw: 8 }),
+  lfOver: shP({ flip: 184, fu: 0, neck: 0.1, head: -6, jaw: 0.7, hot: 0.7, tail: 12, run: 1, pad: 0.2, yaw: 10 }),
+  lfPad: shP({ flip: 176, neck: 0.2, head: -10, jaw: 0.6, hot: 0.5, tail: -8, run: 1, pad: 1.6, yaw: 10 }),
+  lfPad2: shP({ flip: 181, neck: 0.3, head: -12, jaw: 0.6, hot: 0.25, tail: 6, run: 0.7, pad: 2.6, yaw: 10 }),
+  lfStill: shP({ flip: 179, neck: 0.45, head: -16, jaw: 0.65, hot: 0, tail: -6, run: 0, pad: 3, yaw: 10 }),
+});
+ARRIVE.shellback = {
+  len: 1.7,
+  keys: [[0, 'lfBall', 0], [0.72, 'lfBall', 0], [0.86, 'lfBallB', 0.14, 'out'], [1.0, 'lfBallF', 0.14], [1.08, 'lfBall', 0.08], [1.34, 'lfOpen', 0.26], [1.52, 'lfPeek', 0.18], [1.7, 'idle', 0.18]],
+  // bowled in, slowing steadily (it is rolling against the floor), stopping at 0.72
+  at(v, s) { const k = 1 - LIFE.k(s, 0, 0.74); return { dx: LIFE.edge(v, 40) * k * k, dy: s < 0.74 ? -Math.round(2 * Math.abs(Math.sin(s * 22)) * k) : 0 }; },
+  cues: [[0.02, () => Sfx.play('shRoll')], [0.72, (V, v, t) => { Sfx.play('shClack'); Fx.dust({ x: v.x - 12, y: v.u.y, dir: 1, n: 5, t0: t }); }],
+    [1.2, (V, v, t) => Sfx.play('shRattle')]],
+};
+FALL.shellback = {
+  len: 1.7, lie: 0.6,
+  keys: [[0, 'lfJolt', 0], [0.16, 'lfJolt', 0.16], [0.34, 'lfTipA', 0.18, 'in'], [0.5, 'lfTip', 0.16, 'lin'], [0.62, 'lfOver', 0.12, 'in'], [0.98, 'lfPad', 0.36, 'lin'], [1.36, 'lfPad2', 0.38, 'lin'], [1.7, 'lfStill', 0.34, 'out']],
+  cues: [[0.62, (V, v, t) => { Sfx.play('shThud'); Fx.dust({ x: v.x - 14, y: v.u.y, dir: 1, n: 5, t0: t }); Fx.dust({ x: v.x + 14, y: v.u.y, dir: -1, n: 5, t0: t }); LIFE.shake(V, t, 1.5, 0.2); }],
+    [0.8, () => Sfx.play('shClack')]],
+};

@@ -369,6 +369,25 @@ const Town = {
     return true;
   },
 
+  // (v0.83.0) the Gate: the chosen fighter standing in the empty foot of the panel, holding what they wear (their
+  // victory pose, played once as they are picked), in a warm glow
+  drawFighterOn(kind, cx, floor, open) {
+    if (typeof vicSprite !== 'function') return;
+    const g = UI.g, now = App.wall, k = uiEase(open - 0.1, 0.2), wp = Bank.piece(Bank.wornOf(kind).weapon);
+    if (this.figKind !== kind) { this.figKind = kind; this.figT = now; }
+    const S = this.figS = this.figS || {}, t = Math.max(0, now - this.figT - 0.05);
+    if (wp && WEAPON_LOOKS[wp.id]) Looks.over[kind] = wp.id;
+    const st = vicSprite(S[kind] = S[kind] || {}, kind, t);
+    delete Looks.over[kind];
+    g.save(); g.globalAlpha = k * 0.18;
+    const rg = g.createRadialGradient(cx, floor - 44, 4, cx, floor - 44, 60);
+    rg.addColorStop(0, '#ff9a4a'); rg.addColorStop(1, 'rgba(255,154,74,0)');
+    g.fillStyle = rg; g.fillRect(cx - 60, floor - 104, 120, 120);
+    g.globalAlpha = k * 0.5; uiBox(cx - 18, floor - 2, 36, 3, '#05030a');
+    g.restore();
+    g.save(); g.scale(2, 2); sprDraw(g, st, Math.round(cx / 2), Math.round(floor / 2), { alpha: k }); g.restore();
+  },
+
   drawRows(t, w, open) {
     const L = this.layout(), g = UI.g, m = this.mode;
     const ps = UIA.since('town.sel', this.n + ':' + this.sel), deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
@@ -446,7 +465,10 @@ const Town = {
         if (r.known) {
           this.pieceName(r.gear, 0, tx, y + 11, on);
           const can = !Forge.short(G.needs, G.embers);
-          uiText(own ? 'own ' + own : can ? 'can make' : '', x + L.W - 10, y + 11, { color: own ? HY.dim : HY.gold, align: 'right' });
+          // (v0.83.0) who it is for, a weapon's wielder (anyone can wear armor and charms), before what is owned
+          const tag = own ? 'own ' + own : can ? 'can make' : '', fw = G.slot === 'weapon' ? KITS[G.who || 'hero'].name : '';
+          uiText(tag, x + L.W - 10, y + 11, { color: own ? HY.dim : HY.gold, align: 'right' });
+          if (fw) uiText(fw, x + L.W - 10 - (tag ? uiTextW(tag) + 10 : 0), y + 11, { color: HY.faint, align: 'right' });
         }
       } else if (r.piece) {
         const p = r.piece, worn = this.isWorn(p);
@@ -496,12 +518,16 @@ const Town = {
     for (const [id, n] of needs) {
       const I = ITEMS[id], have = Bank.items[id] || 0;
       uiGems(x + (I.rar - 1) * 5, y - 6, I.rar);
-      uiText(itemShown(id), x + I.rar * 5 + 4, y, { color: RARITY[I.rar].col });          // (v0.56.0)
+      // (v0.83.0) the recipe names what it needs, even before one is found (faint until then): no "? ? ?" rows
+      uiText(I.name, x + I.rar * 5 + 4, y, { color: itemHad(id) ? RARITY[I.rar].col : HY.faint });
       uiText(have + ' / ' + n, x + w, y, { color: have < n ? '#e8503a' : HY.cream, align: 'right' });
       y += 11;
     }
     uiText('Embers', x, y, { color: HY.body });
-    uiText(Bank.embers + ' / ' + embers, x + w, y, { color: Bank.embers < embers ? '#e8503a' : HY.cream, align: 'right' });
+    // (v0.83.0) the price, then what is at home in brackets ("300 / 25" read backwards)
+    const hv = `  (have ${Bank.embers})`;
+    uiText(hv, x + w, y, { color: HY.dim, align: 'right' });
+    uiText(String(embers), x + w - uiTextW(hv), y, { color: Bank.embers < embers ? '#e8503a' : HY.cream, align: 'right' });
     return y + 11;
   },
 
@@ -570,7 +596,8 @@ const Town = {
         if (p) this.pieceName(p.id, p.lv, x + 70, y, false); else uiText('nothing', x + 70, y, { color: HY.faint });
         y += 13;
       }
-      uiWrap('Space or click: change gear and arts.', x, 318, tw, { color: HY.dim });
+      this.drawFighterOn(kind, x + tw - 56, 312, open);
+      uiWrap('Space or click: change gear and arts.', x, 318, tw - 110, { color: HY.dim });
     } else if (m === 'gate') {
       // Set out: what everyone's gear does on the run
       head('SPECIAL EFFECTS');

@@ -230,6 +230,7 @@ const View = {
     for (const e of F.events) { this.on(e); this.fellBy(e); }
     F.events.length = 0;
     if (this.pcq) this.pcNext(F.t);          // (v0.62.1) the party's counter, the next of them
+    this.lifeCues(t);          // (plan 30) each foe's own entrance and fall: their sounds and effects
     // (v0.57.7) and anyone down whom no blow felled (a reflected blow, a move's cost...) falls a moment later, so every
     // death plays (the stranger's yield and lamp-out keep their own timing)
     for (const v of this.vis) {
@@ -442,7 +443,7 @@ const View = {
   camTarget(t) {
     const F = this.F, wide = { x: AW / 2, y: AH / 2, z: 1 };
     if (!F || t < 0.45 || F.over) return wide;
-    const up = this.vis.filter(v => !(v.u.side === 'enemy' && v.fallT !== null && t > v.fallT + 1.2));
+    const up = this.vis.filter(v => !(v.u.side === 'enemy' && v.fallT !== null && t > v.fallT + this.fallLen(v)));
     const hs = up.filter(v => v.u.side === 'hero'), es = up.filter(v => v.u.side === 'enemy');
     if (!hs.length || !es.length) return wide;
     const hx = Math.min(...hs.map(v => v.u.x)), ex = Math.max(...es.map(v => v.u.x)), span = Math.max(60, ex - hx);
@@ -996,6 +997,7 @@ const View = {
   // An enemy's blow lands on a hero: blocked, dodged, countered or taken.
   enemyLands(e) {
     const a = e.act, b = e.blow, g = e.grade, dir = this.dirOf(a.actor), hv = this.of(a.target), av = this.of(a.actor), c = this.contactAt(a);
+    if (!hv || !av) return;          // (v0.84.0) its target went to the bench before this was drawn: nothing on the field to show it on
     const dodge = b.key === 'dodge', ok = g === 'clean' || g === 'good', W = blowWeight(b.def, av.art.mass || 1);
     this.warp = { act: a, at: b.L, t0: e.t, hold: dodge && ok ? 0.04 : ok ? freezeOf(g, W) : 0.05 + 0.06 * W, catch: 0.08 + 0.04 * W };
     // (v0.21.0) the time lost to the freeze used to be made up in a tenth of a second, which skipped the
@@ -1043,7 +1045,7 @@ const View = {
       Fx.sparks({ x: c.x, y: c.y, dx: -dir, dy: -0.5, n: 8, speed: 110, t0: e.t, tones: ['#ffe0d0', '#ff7a5a', '#b8283a'] });
       this.shake = { t0: e.t, amp: 3 + 2.6 * W, dir, down: true, len: 0.22 + 0.12 * W };
       this.lights.push({ x: c.x, y: c.y, r: 34, col: [255, 120, 100], a: 0.18, t0: e.t, life: 0.14 });
-      this.num(a.target, c.x, c.y, e.dmg, 'taken', e.t, { by: a.actor });
+      this.num(a.target, c.x, c.y, e.dmg, 'taken', e.t, { by: b.def.partner && a.partner ? a.partner : a.actor });          // (plan 30) a foe pair move: the partner's blow in its numbers
     }
     // (v0.57.2) a gust (b.def.gust, the hunter's Wing Buffet): whoever it reaches is shoved back across the floor, a
     // perfect block least, taken most, dust torn off their heels; a dodge steps out of it
@@ -1127,6 +1129,54 @@ const View = {
     return null;
   },
 
+  // ---- (plan 30) each foe's own entrance and fall (ARRIVE, FALL: core.js) ----
+  // A pose from an entrance's or a fall's keys s seconds in, and its offset: { p, dx, dy, alpha }.
+  lifePose(S, v, s, base) {
+    const A = v.art;
+    let p;
+    if (S.keys && S.keys.length) { if (!S._K) S._K = S.keys.map(k => ({ t: k[0], pose: k[1] || A.rest, in: k[2] || 0, ease: k[3] })); p = Object.assign({}, poseAt(S._K, A.poses, A.rest, Math.max(0, s))); }
+    else p = Object.assign({}, A.poses[base] || A.poses[A.rest]);
+    const o = S.at ? S.at(v, s, p) || {} : {};
+    return { p, dx: Math.round(o.dx || 0), dy: Math.round(o.dy || 0), alpha: o.alpha == null ? 1 : clamp(o.alpha, 0, 1) };
+  },
+  // Its entrance now, or null (before it starts it is hidden: arriveAlpha).
+  arriveOf(v, t) {
+    const F = this.F, t0 = F.arrive && F.arrive[v.u.id], S = ARRIVE[v.u.kind];
+    if (t0 == null || !S || t >= t0 + S.len || v.u.down) return null;
+    const L = this.lifePose(S, v, t - t0, v.art.rest);
+    v.arriveA = t < t0 ? 0 : L.alpha;
+    return L;
+  },
+  arriveAlpha(v, t) {
+    const F = this.F, t0 = F.arrive && F.arrive[v.u.id], S = ARRIVE[v.u.kind];
+    if (t0 == null || !S || t >= t0 + S.len) return 1;
+    return t < t0 ? 0 : v.arriveA == null ? 1 : v.arriveA;
+  },
+  // How long a fallen foe stays before it fades (its own fall's length and lie, or the old 1.2 s).
+  fallLen(v) { const S = FALL[v.u.kind]; return S ? S.len + (S.lie == null ? 0.5 : S.lie) : 1.2; },
+  // Seconds after the fight was won before the last fall is done (main.js overWait).
+  fallsLeft() {
+    const F = this.F;
+    if (!F || !F.over) return 0;
+    if (this.overSeen == null || this.overSeenF !== F) { this.overSeen = F.t; this.overSeenF = F; }
+    let end = 0;
+    for (const v of this.vis) if (v && v.u.side === 'enemy' && v.fallT !== null && FALL[v.u.kind]) end = Math.max(end, (v.fallFromT === v.fallT ? Math.max(v.fallT, v.fallShownT) : Math.max(v.fallT, this.F.t)) + FALL[v.u.kind].len + 0.3);
+    return Math.max(0, end - this.overSeen);
+  },
+  // Their cues (sounds, effects), each once, as its moment passes.
+  lifeCues(t) {
+    const F = this.F;
+    for (const v of this.vis) {
+      if (!v || v.u.side !== 'enemy') continue;
+      const t0 = F.arrive && F.arrive[v.u.id], S = ARRIVE[v.u.kind];
+      if (t0 != null && S && S.cues) { v.arrCue = v.arrCue || 0; while (v.arrCue < S.cues.length && t >= t0 + S.cues[v.arrCue][0]) { const c = S.cues[v.arrCue++]; try { c[1](this, v, t0 + c[0]); } catch (e) { console.error(e); } } }
+      const FS = FALL[v.u.kind];
+      // (timed from when the fall is first shown, as its poses are: felled mid-move, the move plays out first)
+      const f0 = v.fallT !== null && v.fallFromT === v.fallT ? Math.max(v.fallT, v.fallShownT) : null;
+      if (f0 !== null && FS && FS.cues) { if (v.fallCueT !== v.fallT) { v.fallCueT = v.fallT; v.fallCue = 0; } while (v.fallCue < FS.cues.length && t >= f0 + FS.cues[v.fallCue][0]) { const c = FS.cues[v.fallCue++]; try { c[1](this, v, f0 + c[0]); } catch (e) { console.error(e); } } }
+    }
+  },
+
   poseOf(v, t) {
     const F = this.F, A = v.art, a = F.act && F.act.actor === v.u ? F.act : null;
     let p, dx = 0, dy = 0, dz = 0, smear = null;
@@ -1139,7 +1189,9 @@ const View = {
       return { p, dx: 0, dy: 0, dz: 0, smear: null };
     }
     if (v.run && t < v.run.t0 + v.run.dur) { const rp = this.runPose(v, t); if (rp) { v.brNow = 'run'; v.brDrawn = Object.assign({}, rp); return { p: rp, dx: 0, dy: 0, smear: null }; } }          // (v0.38.0) running on or off
-    const bip = !a && typeof bossIntroPose === 'function' ? bossIntroPose(F, v, t) : null;          // (v0.35.0) a boss's roar on the way in
+    let bip = !a && typeof bossIntroPose === 'function' ? bossIntroPose(F, v, t) : null;          // (v0.35.0) a boss's roar on the way in
+    const arr = !a ? this.arriveOf(v, t) : null;          // (plan 30) its own entrance
+    if (arr) { bip = arr.p; dx += arr.dx; dy += arr.dy; }
     if (bip) p = bip;
     else if (a) {
       // (v0.57.2) A.keysOf: an art may play a move with other poses (the hunter's Snatch, blocked: she wheels home), and its
@@ -1162,8 +1214,13 @@ const View = {
       // (v0.57.1) from the pose it was last drawn in (felled mid-move, it used to be thrown back to its stance first)
       // (and from when it is first shown falling: felled mid-move, the move plays out first)
       if (v.fallFrom === undefined || v.fallFromT !== v.fallT) { v.fallFromT = v.fallT; v.fallFrom = v.smDrawn || v.brDrawn || null; v.fallShownT = t; }
+      const OF = v.u.side === 'enemy' ? FALL[v.u.kind] : null;          // (plan 30) its own fall
+      if (OF) { const fs = t - Math.max(v.fallT, v.fallShownT), L = this.lifePose(OF, v, fs, A.poses.kneel ? 'kneel' : A.poses.down ? 'down' : A.rest); p = L.p; dx += L.dx; dy += L.dy; v.fallAlpha = L.alpha;
+        if (A.poses._sm && v.fallFrom && fs < 0.16) p = poseMix(v.fallFrom, p, smooth(fs / 0.16)); }          // (a smoothed monster eases into its own fall from the pose it was drawn in)
+      else {
       const k = smooth((t - Math.max(v.fallT, v.fallShownT)) / 0.4), D = A.poses[A.poses.kneel ? 'kneel' : 'down'] || A.poses[A.rest], R0 = Object.assign({}, A.poses[A.rest], v.fallFrom || {});
       p = {}; for (const c in R0) p[c] = R0[c] + (D[c] - R0[c]) * k;
+      }
     } else if (v.react && t >= v.react.t0) {
       ({ p, dx, dy, dz } = this.reactAt(v, t));
       // the counter cut smears in the counter's blue
@@ -1225,7 +1282,7 @@ const View = {
     if ('beat' in p) p.beat = Math.floor(t * 24) / 24 + v.u.id * 0.37;          // wings beat on their own clock (24 drawings a second: a downstroke is only a fifth of a second long)
     if ('sway' in p) p.sway = Math.floor(t * 6) % 12;
     if ('tilt' in p) {
-      if (v.fallT !== null && t >= v.fallT) p.tilt = -6 * easeOut(clamp((t - Math.max(v.fallT, v.fallFromT === v.fallT ? v.fallShownT : v.fallT)) / 0.4, 0, 1));
+      if (v.fallT !== null && t >= v.fallT && !(v.u.side === 'enemy' && FALL[v.u.kind])) p.tilt =-6 * easeOut(clamp((t - Math.max(v.fallT, v.fallFromT === v.fallT ? v.fallShownT : v.fallT)) / 0.4, 0, 1));
     }
     // the striker's rebound off a heavy blow: a small push back after the hold, on a stiff spring
     const kk = v.kick, ks = kk ? Math.floor((t - kk.t0) * 30) / 30 : -1;
@@ -1435,7 +1492,8 @@ const View = {
       }
       if ('fly' in p) p.fly = this.flownOf(v, p, t);                // and a flier's wingbeats the distance flown
       // an enemy that has fallen lies a moment, then fades away
-      v.alpha = v.u.side === 'enemy' && v.fallT !== null ? 1 - clamp((t - v.fallT - 1.2) / 0.5, 0, 1) : 1;
+      v.alpha = v.u.side === 'enemy' && v.fallT !== null ? 1 - clamp((t - (FALL[v.u.kind] && v.fallFromT === v.fallT ? Math.max(v.fallT, v.fallShownT) : v.fallT) - this.fallLen(v)) / 0.5, 0, 1) : 1;          // (plan 30: its own fall, from when it is shown)
+      if (v.u.side === 'enemy') { if (v.fallT !== null && t >= v.fallT && FALL[v.u.kind] && v.fallAlpha != null) v.alpha *= v.fallAlpha; else if (v.fallT === null) v.alpha *= this.arriveAlpha(v, t); }          // (plan 30)
       v.p = p;
       this.tagOf(v, t);
       if ('yaw' in p) p.drag = this.dragOf(v, t);
@@ -1472,7 +1530,11 @@ const View = {
       else sprShadow(g, v.st, v.x, v.y, v.lit.sx, v.lit.sy, v.lit.sh * (1 + v.lift / 30) * v.alpha);
     }
     for (const v of order) if (v.alpha > 0) { if (v.art.drawBack) Lens.chunky(q => v.art.drawBack(q, v, t));          // (plan 21, Sable) what is drawn just behind a fighter: his void orbs and aura
+      // (plan 31) v.clipY, set by an entrance or fall each frame: nothing of it is drawn below that line (under water)
+      const cy = v.clipY; v.clipY = null;
+      if (cy != null) { g.save(); g.beginPath(); g.rect(-4000, -4000, 8000, cy + 4000); g.clip(); }
       sprDraw(g, v.st, v.x, v.y + v.lift, { flip: v.flip, alpha: v.alpha, shade: v.lit.shade, rimL: v.lit.rimL, rimR: v.lit.rimR, roll: v.p && v.p.roll ? v.p.roll * D2R : 0, piv: v.p && v.p.piv });          // (plan 17: roll, a whole-body turn)
+      if (cy != null) g.restore();
     }
   },
 

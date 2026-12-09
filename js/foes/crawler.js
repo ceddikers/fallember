@@ -221,15 +221,17 @@ function mcDraw(p, st, o = {}) {
     if (j < MC_SEG - 1) { const m = mcMix(c, segs[j + 1].c, 0.5); M.mass(W(c), W(segs[j + 1].c), r * 0.76, segs[j + 1].r * 0.76, 'joint', 0.4); joints.push({ m, up, side: segs[j].side, r }); }
   }
   // (Ore Whip) its tail end crusted with ore, the last plates a stone club: lumps of rock grown over them, thickest at
-  // the end
-  for (let j = MC_SEG - 4; j < MC_SEG; j++) {
+  // the end. (plan 30, js/foes/crawler2-fx.js) p.ore 0: knocked off, the tail bare but for two chips left in the plates
+  const oreOn = p.ore !== 0;
+  if (!oreOn) { const L = segs[MC_SEG - 1], L2 = segs[MC_SEG - 2]; M.ball(W(mcAdd(L.c, L.up, L.r * 0.7)), 1.5, 'ore', 1.4); M.ball(W(mcAdd(mcAdd(L2.c, L2.up, L2.r * 0.55), L2.side, L2.r * 0.5)), 1.2, 'ore', 1.4); }
+  if (oreOn) for (let j = MC_SEG - 4; j < MC_SEG; j++) {
     const { c, t, up, side, r } = segs[j], g = (j - (MC_SEG - 5)) / 4;
     for (let i = 0; i < 4; i++) {
       const an = i * 1.7 + j * 0.9, q = mcAdd(mcAdd(mcAdd(c, up, Math.cos(an) * r * 0.75), side, Math.sin(an) * r * 0.8), t, (hash2(i, j, 41) - 0.5) * 3);
       M.ball(W(q), (2 + 2.4 * g) * (0.8 + 0.4 * hash2(i, j, 43)), 'ore', 1.4);
     }
   }
-  { const L = segs[MC_SEG - 1]; M.ball(W(mcAdd(L.c, L.t, -2.5)), 5.4, 'ore', 1.4); M.ball(W(mcAdd(mcAdd(L.c, L.t, -5.5), L.up, 1.5)), 4.2, 'ore', 1.4); }
+  if (oreOn) { const L = segs[MC_SEG - 1]; M.ball(W(mcAdd(L.c, L.t, -2.5)), 5.4, 'ore', 1.4); M.ball(W(mcAdd(mcAdd(L.c, L.t, -5.5), L.up, 1.5)), 4.2, 'ore', 1.4); }
   // the two long hind legs, trailing back from the last plate, spread and raised as the tail lifts
   {
     const L = segs[MC_SEG - 1], back = mcV(-L.t.x, -L.t.h, -L.t.d);
@@ -273,7 +275,7 @@ function mcDraw(p, st, o = {}) {
     if (lit) { M.dot(W(mcMix(g0, g1, 0.5)), R.venom[gl > 0.7 ? 4 : 3], 1.6); if (i % 3 === 1) M.glow(W(mid), 3 + 3 * gl, 0.1 + 0.18 * gl, MC.light.glow); }
   });
   // (Ore Whip) glints of ore in the club's rock
-  for (let j = MC_SEG - 4; j < MC_SEG; j++) {
+  if (oreOn) for (let j = MC_SEG - 4; j < MC_SEG; j++) {
     const { c, up, side, r } = segs[j];
     for (let i = 0; i < 4; i++) if (hash2(i, j, 47) < 0.8) M.dot(W(mcAdd(mcAdd(c, up, r * (0.6 + 0.5 * hash2(i, j, 48))), side, r * (hash2(i, j, 49) - 0.3))), R.ore[hash2(i, j, 50) < 0.5 ? 1 : 0], 1.4);
   }
@@ -673,3 +675,36 @@ ART.crawler.state = function (v, p, t, a) {
 };
 smoothArt(ART.crawler, { lag: { feel: 0.06, tail: 0.07 }, hold: { head: 3 } });
 if (typeof MOVES !== 'undefined' && MOVES.mcLash) MOVES.mcLash.lagOff = ['tail'];
+
+// ---------------------------------------------------------------- (plan 30) how it comes on, and how it falls
+// It comes on down the wall: out of the dark above, head first, its body pouring down after it plate by plate and
+// along the floor to its place, grit trickling off the wall as it comes; the head lifts, the feelers sweep, and the
+// last of its tail drops off the wall and settles. It falls curling up from the tail: the tail end coils in on itself
+// first and the curl runs up the body to the head like a spring winding, it rolls half over, and its legs fold in.
+Object.assign(MC_POSES, {
+  lfPour: mcPose({ hx: 16, hy: 42, na: -16, nl: 24, bx: -40, lf: 50, lead: 360, fang: 0.4, glow: 0.2, ripple: 0, head: -6, feel: 0.6 }),
+  lfIn: mcPose({ hx: 16, hy: 42, na: -16, nl: 24, bx: -40, lf: 50, lead: 0, fang: 0.4, glow: 0.2, ripple: 9, head: -6, feel: 0.6 }),
+  lfLift: mcPose({ hx: 12, hy: 54, na: 10, nl: 24, bx: -40, lf: 50, lead: 0, fang: 0.7, glow: 0.3, ripple: 9.6, head: 12, feel: 1 }),
+  lfSettle: mcPose({ lf: 300, ripple: 10, fang: 0.45 }),
+  lfCurl1: mcPose({ hx: 18, hy: 46, na: -6, nl: 22, bx: -36, fang: 1, head: 14, feel: 0.8, flail: 0.6, ripple: 1, coil: 0.03, veer: 0, wave: 0.2 }),
+  lfCurl2: mcPose({ hx: 12, hy: 24, na: -10, nl: 16, bx: -24, bl: 16, fang: 0.9, head: 6, feel: 0, flail: 0.7, ripple: 2, coil: 0.022, veer: 0, wave: 0.2, rolled: 40 }),
+});
+// (its arrival's grit: where the wall is on the stage for its place, build units behind it, mirrored)
+const mcWallX = v => v.u.x + (40 + 50 + 6);
+ARRIVE.crawler = {
+  len: 1.8,
+  keys: [[0, 'lfPour', 0], [1.0, 'lfIn', 1.0, 'out'], [1.24, 'lfLift', 0.24], [1.5, 'lfLift', 0], [1.8, 'lfSettle', 0.3]],
+  cues: [[0, (V, v, t) => { const x = mcWallX(v); Fx.kind('mcGrit', { x0: x - 2, x1: x + 2, tA: t, tB: t + 1.1, top: -6, floorY: v.u.y, every: 0.07, seed: 11, t0: t, life: 2 }); Sfx.play('mcSkitter'); }],
+    [0.5, () => Sfx.play('mcSkitter')], [1.24, () => Sfx.play('mcRattle')]],
+};
+FALL.crawler = {
+  len: 1.7, lie: 0.6,
+  keys: [[0, 'lfCurl1', 0], [0.2, 'lfCurl1', 0.2], [1.3, 'lfCurl2', 1.1, 'in'], [1.7, 'down', 0.4]],
+  at(v, s, p) {
+    // the curl winds up the body from the tail: the floor path's curl grows from its far end in
+    const k = LIFE.ei(s, 0.2, 1.2);
+    p.coil *= 0.35 + 0.65 * k;
+    p.lf = lerp(300, 120, k);
+  },
+  cues: [[0.05, () => Sfx.play('mcRattle')], [1.3, (V, v, t) => { Sfx.play('thud'); Fx.dust({ x: v.u.x, y: v.u.y, dir: 1, n: 3, t0: t }); }]],
+};

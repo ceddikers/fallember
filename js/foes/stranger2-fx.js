@@ -714,18 +714,37 @@ function vgYield(V, v, p, t) {
     for (const L of V.F.units.filter(q => q.kind === 'keptlamp')) { const lv = V.of(L); if (lv && lv.alpha > 0) Fx.kind('vgRiseLampF', { x: L.x, y0: L.y - KP_UP, y1: -60, s: 1.4, ph: L.id, t0: t + 0.6, life: 3 }); }
     Sfx.play('vgHum', 0.3);
   }
-  const k = t - v.vgYT, B = KS_POSES.bowLow, S = KS_POSES.ydUp, G = KS_POSES.ydGo;
+  const k = t - v.vgYT, B = KS_POSES.bowLow, S = KS_POSES.ydUp, G = KS_POSES.ydGo, H = KS_POSES.vgHigh, H2 = KS_POSES.vgHigh2, D = KS_POSES.ldShut;
   const kb = smooth(clamp(k / 0.7, 0, 1)) * (1 - smooth(clamp((k - 1.9) / 0.4, 0, 1)));
   for (const c of ['lean', 'tip', 'drop', 'rHy', 'lHx', 'lHy', 'lg', 'sa']) p[c] = lerp(lerp(p[c], S[c], clamp(k / 0.3, 0, 1)), B[c], kb);
-  // turned away (one step round), and walking off into the dark at the back of the hall, fading
-  if (k > 2.2) {
-    const w = k - 2.2;
+  // (plan 30) his thanks: up out of the bow he lifts the lantern high and opens it, and lets his flame go to them, one
+  // ember to each in their own colour; then the lantern is dark in his hand
+  if (k > 2.1 && k < 4.3) {
+    const ku = smooth(clamp((k - 2.1) / 0.4, 0, 1)) * (1 - smooth(clamp((k - 3.7) / 0.5, 0, 1))), kh = smooth(clamp((k - 2.6) / 0.4, 0, 1));
+    for (const c of ['rHx', 'rHy', 'sa', 'vgGrip', 'tip', 'lean', 'lHx', 'lHy', 'open', 'drop']) if (typeof H[c] === 'number') p[c] = lerp(p[c] || 0, lerp(H[c], H2[c], kh), ku);
+  }
+  if (k > 2.7) p.lg = Math.max(0, 1 - (k - 2.7) / 0.25);
+  if (k > 2.1 && k <= 2.7) p.lg = lerp(p.lg, 1, smooth(clamp((k - 2.1) / 0.3, 0, 1)));
+  if (!v.vgThanks && k > 2.7) {
+    v.vgThanks = true;
+    const L = ksLampAt(v), to = V.F.living('hero').map(h => { const hv = vgTv(V, h); return { x: hv.x, y: hv.y + (hv.lift || 0) - 26, col: VG_EMBER[h.kind] || KS_GLOW[2] }; });
+    const T0 = v.vgYT + 2.7;
+    Fx.kind('vgThanksF', { x: L.x, y: L.y, to, travel: 0.9, t0: T0, life: 2.0 });
+    Fx.kind('vgShutF', { x: L.x, y: L.y, r: 50, t0: T0, life: 0.4 });
+    V.lights.push({ x: L.x, y: L.y, r: 110, col: KS_LIGHT, a: 0.45, t0: T0, life: 0.5 });
+    Sfx.play('vgUltOpen'); Sfx.play('vgPour', 0.85); Sfx.play('vgGoneDark', 1.3);
+    for (const [j, d] of to.entries()) V.lights.push({ x: d.x, y: d.y, r: 50, col: KS_LIGHT, a: 0.35, t0: T0 + 0.9 + j * 0.08, life: 0.5 });
+  }
+  // turned away (one step round), and walking off into the dark at the back of the hall, his lantern out, fading
+  if (k > 4.2) {
+    const w = k - 4.2;
     for (const c in G) if (typeof G[c] === 'number' && c !== 'adv') p[c] = G[c];
-    p.fl = 0; p.go = 1; p.gait = w * 34 / 12;
-    v.x = Math.round(u.x + w * 34); v.flip = false;
-    v.alpha = Math.round((1 - clamp((w - 0.3) / 1.0, 0, 1)) * 8) / 8;
+    p.fl = 0; p.go = 1; p.gait = w * 30 / 12; p.lg = 0;
+    v.x = Math.round(u.x + w * 30); v.flip = false;
+    v.alpha = Math.round((1 - clamp((w - 0.3) / 1.2, 0, 1)) * 8) / 8;
   }
   else v.alpha = 1;
+  void D;
 }
 
 // ---------------------------------------------------------------- his idle: he trims the wick, hums, and looks at each of them
@@ -951,3 +970,91 @@ ART.keptlamp.glowOf = function (v, t, out) {
 if (typeof CUTSCENES !== 'undefined' && CUTSCENES.strangerThanks && CUTSCENES.strangerThanks[0]) {
   CUTSCENES.strangerThanks[0].desc = 'The Abbey hall, quieter. Hundreds of small paper lanterns drift up through the open roof into the night. The tall man in grey lowers his lantern and gives a small bow. The party stands breathing hard, weapons still up.';
 }
+
+// ---------------------------------------------------------------- (plan 30) his entrance; his yield, made a set piece
+// The user, 2026-12-09: "make bosses each have a unique entrance and death/fall animation". He never dies: he yields
+// (vgYield above, now longer).
+// HIS ENTRANCE (ARRIVE.stranger, 3.0 s): the hall is dark and he is not there. A spark in the black, where a hand would
+// hold a lantern: a click, and the lantern catches; its light shows him, head bowed, as if he'd stood there all along. He
+// lifts it high and opens it, and the light rolls out of it across the whole hall (the WOW): a ring of gold running out
+// over the floor, and where it passes, small lights kindle in the air and drift up. He lowers it, bows to them, and waits.
+{
+  const P = KS_POSES, add = (n, hx, hy, sa, o = {}) => { P[n] = ks(hx, hy, sa, o); };
+  add('arDark', 9, -40, -88, { tip: 14, lean: 1, lg: 0 });
+  add('arBow', 9, -38, -86, { lean: 4, tip: 18, drop: 2, lHx: 6, lHy: -40, lg: 0.5 });
+}
+// a gold ring rolling out over the floor from him, kindling small lights in the air where it passes, which drift up
+FX_KINDS.vgKindleF = function (q, e, u, dt, t) {
+  const R = 330 * easeOut(clamp(dt / 0.9, 0, 1)), ra = 1 - clamp((dt - 0.6) / 0.4, 0, 1);
+  if (ra > 0) {
+    const n = Math.ceil(R * 3);
+    for (let i = 0; i < n; i++) { const th = i / n * TAU, x = e.x + Math.cos(th) * R, y = e.y + Math.sin(th) * R * 0.22; if (hash2(i, 1, 991) < 0.15) continue; const fr = Math.sin(th) > 0 ? 1 : 0.5; vgPx(q, x, y, i % 3 ? KS_GLOW[1] : '#ffffff', ra * fr); vgPx(q, x, y + 1, KS_GLOW[2], ra * fr * 0.75); if (i % 2) vgPx(q, x - Math.cos(th) * 3, y - Math.sin(th) * 0.7, KS_GLOW[3], ra * fr * 0.5); }
+  }
+  for (let i = 0; i < 46; i++) {
+    const h = j => hash2(i, j, 992), sd = h(1) < 0.5 ? -1 : 1, d = 20 + h(2) * 300, x0 = e.x + sd * d * (h(1) < 0.5 ? 1 : 0.6), y0 = e.y - 8 - h(3) * 110;
+    const born = Math.pow(d / 330, 1 / 1) * 0.9 * 0.8, s = dt - born, life = 1.6 + h(4) * 1.2; if (s < 0 || s > life) continue;
+    const k = s / life, a = (s < 0.12 ? 1 : 0.85) * (1 - clamp((k - 0.7) / 0.3, 0, 1)), x = x0 + Math.sin(s * 1.6 + i) * 3, y = y0 - s * (8 + 10 * h(5));
+    if (s < 0.12) vgBloom(q, x, y, 6, 0.5);
+    const sc = 0.5 + h(6) * h(6) * 0.9;
+    if (sc < 0.6) { vgPx(q, x, y, '#fff4cc', a); vgPx(q, x, y + 1, '#ffd98a', a * 0.75); } else vgLampPx(q, x, y, 1, sc, a);
+  }
+};
+// the spark in the black before the lantern catches
+FX_KINDS.vgSparkF = function (q, e, u, dt) {
+  const f = Math.floor(dt * 20);
+  vgBloom(q, e.x, e.y, 8, f % 2 ? 0.5 : 0.3);
+  vgPx(q, e.x, e.y, '#ffffff', 1);
+  if (f % 2) { vgPx(q, e.x - 1, e.y, KS_GLOW[2], 0.75); vgPx(q, e.x + 1, e.y, KS_GLOW[2], 0.75); vgPx(q, e.x, e.y - 1, KS_GLOW[1], 0.5); }
+  for (let i = 0; i < 3; i++) { const s = (dt * 2 + i / 3) % 1; vgPx(q, e.x + Math.sin(i * 2 + dt * 5) * 2, e.y - s * 8, KS_GLOW[2], 0.75 * (1 - s)); }
+};
+// (his yield) his flame let out of the lantern as one ember for each of them, each in its own colour, carried to them on
+// a slow arc, landing on them as a small bloom
+FX_KINDS.vgThanksF = function (q, e, u, dt) {
+  const tr = e.travel;
+  for (const [j, T] of e.to.entries()) {
+    const k = clamp((dt - j * 0.08) / tr, 0, 1), c = T.col;
+    if (k <= 0) continue;
+    if (k < 1) {
+      for (let g = 9; g >= 0; g--) {
+        const kk = clamp(k - g * 0.02, 0, 1), m = smooth(kk), x = lerp(e.x, T.x, m), y = lerp(e.y, T.y, m) - Math.sin(Math.PI * m) * (40 + j * 8);
+        if (g) { vgPx(q, x, y, g < 4 ? c : KS_GLOW[3], 1 - g * 0.09); if (g < 4) vgPx(q, x, y + 1, c, 0.5); } else { vgBloom(q, x, y, 12, 0.6, c); vgPx(q, x + 1, y + 1, '#ffffff'); vgPx(q, x - 2, y, c, 0.5); vgPx(q, x + 2, y, c, 0.5); vgPx(q, x, y - 2, c, 0.5); vgPx(q, x, y, '#ffffff'); vgPx(q, x - 1, y, c); vgPx(q, x + 1, y, c); vgPx(q, x, y - 1, c); vgPx(q, x, y + 1, c, 0.75); }
+      }
+    } else {
+      const s = dt - j * 0.08 - tr; if (s > 0.6) continue;
+      const r = 4 + 18 * easeOut(s / 0.6), a = 1 - s / 0.6;
+      for (let i = 0; i < 24; i++) { const th = i / 24 * TAU; vgPx(q, T.x + Math.cos(th) * r, T.y + Math.sin(th) * r * 0.9, i % 2 ? c : '#ffffff', a); }
+      if (s < 0.3) vgBloom(q, T.x, T.y, 22, 0.7 * (1 - s / 0.3), c);
+      for (let i = 0; i < 8; i++) { const an = i / 8 * TAU + 0.3, d = 6 + 26 * easeOut(s / 0.6); vgPx(q, T.x + Math.cos(an) * d, T.y + Math.sin(an) * d * 0.8 - s * 10, i % 2 ? '#ffffff' : c, a); }
+    }
+  }
+};
+// how long the end of the fight waits when he yields (js/main.js overWait)
+var VG_YIELD_LEN = 6.0;
+
+ARRIVE.stranger = {
+  len: 3.0,
+  keys: [[0, 'arDark'], [0.95, 'arDark'], [1.25, 'vgHigh', 0.35, 'out'], [1.85, 'vgHigh2', 0.4], [2.15, 'vgLower', 0.3], [2.45, 'arBow', 0.3, 'out'], [3.0, 'idle', 0.5]],
+  at(v, s, p) {
+    // seen only by his own lantern: dark, then the light of it catching shows him
+    if (s < 0.62) return { alpha: 0 };
+    p.lg = s < 0.95 ? smooth((s - 0.62) / 0.3) * 0.7 : p.lg;
+    return { alpha: s < 0.68 ? 0.25 : s < 0.76 ? 0.5 : s < 0.84 ? 0.75 : 1 };
+  },
+  cues: [
+    [0.15, (V, v, t) => { const L = ksLampAt({ x: v.u.x, y: v.u.y, p: KS_POSES.arDark, flip: v.flip }); Fx.kind('vgSparkF', { x: L.x, y: L.y, t0: t, life: 0.5 }); Sfx.play('vgClick'); Sfx.play('vgClick', 0.22); }],
+    [0.62, (V, v, t) => {
+      const L = ksLampAt(v); Sfx.play('vgDrawFlame'); Sfx.play('vgHum', 0.2);
+      V.lights.push({ x: L.x, y: L.y, r: 70, col: KS_LIGHT, a: 0.4, t0: t, life: 2.2, grow: true });
+    }],
+    // the light rolls out of it over the whole hall
+    [1.3, (V, v, t) => {
+      const L = ksLampAt(v);
+      Fx.kind('vgKindleF', { x: v.x, y: v.y, t0: t, life: 3.2 });
+      Fx.kind('vgShutF', { x: L.x, y: L.y, r: 60, t0: t, life: 0.5 });
+      V.lights.push({ x: L.x, y: L.y, r: 150, col: KS_LIGHT, a: 0.45, t0: t, life: 0.7 });
+      Sfx.play('vgBigBloom', -0.8); Sfx.play('vgRiseBeat', -0.4);
+      V.shake = { t0: t, amp: 1.5, len: 0.3 };
+    }],
+    [2.45, () => Sfx.play('vgStep')],
+  ],
+};

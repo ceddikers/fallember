@@ -152,6 +152,7 @@ const Coach = {
   update(F) {
     if (this.on || !F || F.over || (F.intro && F.t < F.intro.end + 0.6)) return;
     const T = F.turn;
+    if (this.quiet) { if (F.phase === 'menu') return; this.quiet = false; }          // (v0.83.0) after Esc, no next lesson until this menu closes
     if (!App.auto && F.phase === 'menu' && Menu.mode === 'main' && T && T.side === 'hero') {
       if (this.start('menu') || this.start('grades')) return;
       if (F.odOn && KITS[T.kind].ult && T.od >= OD_MAX && this.start('ultReady')) return;          // (v0.62.0)
@@ -168,7 +169,7 @@ const Coach = {
   key(code) {
     if (!this.on) return false;
     const go = ACT_KEYS.has(code) || code === 'Enter';
-    if (code === 'Escape') { this.finish(); Sfx.play('uiBack'); return true; }
+    if (code === 'Escape') { this.finish(); this.quiet = true; Sfx.play('uiBack'); return true; }
     if (!go) return true;
     if (this.typed() < this.page().say.length) { this.on.t0 = App.wall - 99; return true; }
     if (this.on.i < this.on.pages.length - 1) { this.on.i++; this.on.t0 = App.wall; Sfx.play('ui'); }

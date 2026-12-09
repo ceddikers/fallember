@@ -425,3 +425,61 @@ ART.duskwingGC.mass = ART.duskwingGC1.mass;
 
 // (smoothing pass, 2026-12-06) only the keys running on and a settle in held hovers: its tail, neck and wings already follow on their own springs (wyvFollow), and its look and timings are approved
 smoothArt(ART.duskwingGC3, { hold: { hov: 1.5, lean: 1.5 } });
+
+// ---------------------------------------------------------------- (plan 30) how it comes on, and how it falls
+// It comes on out of the sky: folded into a dart, it drops on a slant from high off the right of the stage, throws its
+// wings open just over the floor and brakes on them (a gust flattens the dust in a ring under it), rears up roaring,
+// and beats once to settle into its hover. It falls in the air: a blow stalls it with a screech, its wings fold and it
+// drops like a stone, hits the floor and bounces once, crumpled; a torn scrap of wing comes down after it, rocking.
+Object.assign(WYV_POSES, {
+  lfDart: wyvPose({ hov: 30, lean: 40, wing: -40, flap: 0, fold: 0.6, mouth: 0.4, neck: 0.8, tailA: 0.25, trail: 1 }),
+  lfOpen: wyvPose({ hov: 22, lean: -34, wing: 20, flap: 0, spread: 1, talon: 0.5, neck: -0.6, mouth: 0.7, tailA: 0.45, bx: 6, yaw: 10 }),
+  lfRear: wyvPose({ hov: 26, lean: -30, wing: 104, flap: 0, spread: 0.9, talon: 0.3, mouth: 1, roar: 0.8, neck: -1.0, look: -18, tailA: 0.4, tailCurl: 0.3, bx: -2, yaw: 18 }),
+  lfBeat: wyvPose({ hov: 19, lean: -8, wing: 8, flap: 0, spread: 1, talon: 0.2, mouth: 0.3, neck: -0.3, tailA: 0.3, yaw: 24 }),
+  lfStall: wyvPose({ hov: 24, lean: -26, wing: 110, flap: 0, spread: 0.7, talon: 0.6, mouth: 1, roar: 1, neck: -1.15, look: -30, tailA: 0.6, tailCurl: 0.4, bx: 3, yaw: 14 }),
+  lfDrop: wyvPose({ hov: 8, lean: 30, wing: -36, flap: 0, fold: 0.6, mouth: 0.6, neck: 0.6, look: 10, tailA: -0.2, talon: 0.3, yaw: 14 }),
+  lfCrash: wyvPose({ hov: 0, lean: 14, wing: -28, flap: 0, fold: 0.5, neck: 1.3, look: 44, mouth: 0.6, tailA: -0.6, tailCurl: 0.5, yaw: 20 }),
+});
+ARRIVE.duskwing = {
+  len: 1.55,
+  keys: [[0, 'lfDart', 0], [0.6, 'lfDart', 0], [0.76, 'lfOpen', 0.16, 'out'], [1.0, 'lfRear', 0.24], [1.18, 'lfBeat', 0.14, 'in'], [1.55, 'idle', 0.34]],
+  at(v, s) {
+    // down a straight slant, gathering speed, from high off the right; braked to a stop by the open wings
+    const D = 0.6, k = LIFE.ei(s, 0, D * 1.12) / LIFE.ei(D, 0, D * 1.12), b = LIFE.eo(s, D, 0.3), E = LIFE.edge(v, 40);
+    return s < D ? { dx: lerp(E, 26, k), dy: lerp(-180, -18, k) } : { dx: 26 * (1 - b), dy: -18 * (1 - b) };
+  },
+  cues: [[0.05, () => Sfx.play('dDive')], [0.6, (V, v, t) => { Sfx.play('dFlap'); Fx.ring({ x: v.u.x, y: v.u.y, r0: 6, r1: 34, life: 0.4, ry: 0.3, tones: ['#c8bcd8', '#8a7ca0', '#4a3c5e'], t0: t }); Fx.dust({ x: v.u.x - 16, y: v.u.y, dir: 1, n: 4, t0: t }); Fx.dust({ x: v.u.x + 16, y: v.u.y, dir: -1, n: 4, t0: t }); }],
+    [0.9, () => Sfx.play('dScreech')], [1.16, () => Sfx.play('dFlap')]],
+};
+FALL.duskwing = {
+  len: 1.5, lie: 0.8,
+  keys: [[0, 'lfStall', 0], [0.2, 'lfStall', 0.2], [0.34, 'lfDrop', 0.14, 'in'], [0.56, 'lfCrash', 0.22, 'in'], [0.7, 'down', 0.14, 'out'], [0.86, 'lfCrash', 0.16], [1.1, 'down', 0.24]],
+  at(v, s) { return { dy: -7 * LIFE.bump(s, 0.6, 0.26), dx: 6 * LIFE.eo(s, 0.3, 0.5) }; },          // knocked back a little as it drops; a bounce off the floor
+  cues: [[0.02, () => Sfx.play('dScreech')],
+    [0.3, (V, v, t) => Fx.kind('wingScrap', { x: v.x + 26, y: v.u.y - 64, floorY: v.u.y - 1, life: 2.6, t0: t })],
+    [0.58, (V, v, t) => { Sfx.play('thud'); Fx.dust({ x: v.x - 18, y: v.u.y, dir: 1, n: 6, t0: t }); Fx.dust({ x: v.x + 18, y: v.u.y, dir: -1, n: 5, t0: t }); LIFE.shake(V, t, 1.5, 0.2); }],
+    [0.86, (V, v, t) => { Sfx.play('thud'); Fx.dust({ x: v.x, y: v.u.y, dir: -1, n: 3, t0: t }); }]],
+};
+// a torn scrap of its wing: rocks down like a leaf, its lit edge catching as it swings, and lies on the floor
+if (typeof FX_KINDS !== 'undefined') FX_KINDS.wingScrap = (q, e, u, dt) => {
+  const H = e.floorY - e.y, fall = Math.min(H, dt * 30 * (0.6 + 0.4 * Math.min(1, dt))), down = fall >= H - 0.5;
+  const sw = down ? 0 : Math.sin(dt * 3.6 + 1), cx = e.x + sw * 10 + dt * 4, cy = e.y + fall - Math.abs(sw) * 2.5 - (down ? 0 : 1);
+  if (u > 0.85 && (Math.floor(dt * 12) & 1)) return;
+  // a torn triangle of membrane with a finger-bone along its top edge, tipped by the swing (flat once it lies down)
+  const a = down ? 0.08 : sw * 0.7, c = Math.cos(a), sn = Math.sin(a), R = (x, y) => ({ x: cx + x * c - y * sn, y: cy + x * sn + y * c });
+  const A = R(-7, -1), B = R(7, -2), C = R(1, down ? 2 : 5), C0 = ['#b8a4e0', '#7c66ac', '#4c3a78', '#1d1433'];
+  const side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  for (let y = Math.floor(Math.min(A.y, B.y, C.y)); y <= Math.ceil(Math.max(A.y, B.y, C.y)); y++) for (let x = Math.floor(Math.min(A.x, B.x, C.x)); x <= Math.ceil(Math.max(A.x, B.x, C.x)); x++) {
+    const P = { x: x + 0.5, y: y + 0.5 }, d1 = side(A, B, P), d2 = side(B, C, P), d3 = side(C, A, P);
+    if ((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)) continue;
+    if (hash2(x - Math.round(cx), y - Math.round(cy), e.seed) < 0.12) continue;          // ragged holes
+    const edge = Math.abs(d1) / Math.hypot(B.x - A.x, B.y - A.y);
+    fxPx(q, x, y, edge < 1 ? C0[0] : edge < 2.2 ? C0[2] : C0[3]);
+  }
+};
+
+// (plan 30, the life pass) its own numbers: thin and sharply slanted, dusk violet
+if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.duskwing = {
+  slant: 0.46, line: '#0c0618', drop: '#2c1a4a',
+  fill: ['#ffffff', '#ece0ff', '#b89ae8', '#7a5ab8', '#3a2668'],
+};

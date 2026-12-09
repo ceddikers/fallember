@@ -205,7 +205,8 @@ ART.sableGC = {
       prDot({ x: T.x, y: T.y }, PK('#ffffff')); prDot({ x: T.x, y: T.y - 1 }, PK('#ffffff')); prDot({ x: T.x - 1, y: T.y - 1 }, R.trim.h);
       for (let d = 1; d < 12; d++) prDot({ x: T.x - d, y: -0.5 }, d < 4 ? PK('#ffffff') : d < 8 ? R.trim.h : R.trim.l);
     }
-    sprKeep(st, true, o.tint, '#e8e8f4');
+    // (plan 30) sil 0..1: the colour out of her, black to the edge (her entrance, her fall)
+    sprKeep(st, true, p.sil > 0.02 ? { color: '#05050a', a: Math.round(clamp(p.sil, 0, 1) * 8) / 8 } : o.tint, '#e8e8f4');
   },
   cloth(p, t) {
     const G = saRig(p), fwd = clamp(p.lean / 5, 0, 1), deep = clamp(p.drop / 5, 0, 1);
@@ -284,15 +285,18 @@ function saVoidPts(p) {
   return L;
 }
 ART.sableGC.state = function (v, p, t, a) {
-  const gone = v.u.down && v.fallT !== null && t > v.fallT + 0.4;
-  if (gone) { v.saVoid = null; return; }
+  // (plan 30) her own entrance and fall shape the void (js/foes/sable-fx.js saLife): how strong, where the orbs are
+  const L = typeof saLife === 'function' ? saLife(v, p, t) : null;
+  const gone = v.u.down && v.fallT !== null && (L ? L.gone : t > v.fallT + 0.4);
+  if (gone || (L && L.hidden)) { v.saVoid = null; return; }
   const H = v.saH = v.saH || [], fx = pt => ({ x: v.flip ? v.x - pt.x - 0.5 : v.x + pt.x, y: v.y + (v.lift || 0) + pt.y });
   const G = saRig(p), back = fx({ x: (G.sR.x + G.sL.x) / 2 - 9, y: G.sR.y - 10 });
   // the emitters, kept for 1.5 s so a tongue rises from where she was when it was born
   const f = Math.floor(t * 30);
   if (!H.length || H[H.length - 1].f !== f) { H.push({ f, pts: saVoidPts(p).map(([q, w]) => [fx(q), w]) }); while (H.length > 50) H.shift(); }
   const hot = a && a.actor === v.u ? 1 : 0;
-  v.saVoid = { back, hot, k: v.u.down ? 0.4 : 1 };
+  v.saVoid = { back, hot, k: L ? L.k : v.u.down ? 0.4 : 1 };
+  if (L && L.orbs) v.saVoid.orbs = L.orbs(back, t);
   Fx.kind('saVoidF', { v, t0: t, life: 1 / 30 });
 };
 

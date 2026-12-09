@@ -54,3 +54,11 @@ pair moves. Nothing about bonds appears in area 1.
 - Duel 2 is the hero alone against the rival, like duel 1 ("an even duel"). As an act boss, losing it ends the run.
 - The stand-in bosses are marked "(stand-in)" in their names until their real fights are built.
 - A fall in area 2 restarts at the furthest act reached in area 2, as in area 1.
+
+## 5. Where the rest is planned (2026-12-08)
+
+- **Plan 25:** every enemy, elite and boss of area 2, move by move, and their music.
+- **Plan 26:** how a pair scene runs, and Firestorm.
+- **Plan 27:** the run stop by stop, the places, the story scenes, road events, the other nine bonds and pair moves,
+  rewards, lessons, what the game still needs, and one build order for all of it (its section 10 replaces the order
+  in section 3 above).

@@ -744,3 +744,69 @@ if (typeof NUM_STYLE !== 'undefined') {
   NUM_STYLE.bwtall = { slant: 0, line: '#06140e', drop: '#123a2c', fill: ['#ffffff', '#d8fff0', '#8ee0c0', '#3a9a7a', '#14463a'] };
   NUM_STYLE.bwquick = { slant: -0.06, line: '#06140e', drop: '#123a2c', fill: ['#ffffff', '#e8fff4', '#a8ecd0', '#4aaa88', '#1a5040'] };
 }
+
+// ---------------------------------------------------------------- (plan 30) how they come on, and how they fall
+// THE TALL WARDEN comes on as if to a service: he walks in from the right with the great bell carried low before
+// him, swinging with his steps, stops, and with one slow heave swings it out and lets it come back: one deep toll that
+// rolls out over the field, the bell still swaying as he settles. He falls the way the Abbey kneels: he steps back,
+// goes down on one knee, sets the bell on the floor before him mouth down, and it gives a last low hum as it touches;
+// he rests a hand on its crown and bows his head.
+// THE QUICK WARDEN comes on at a run, a bell in each hand, skids to a stop and claps the two together once, sharp
+// and bright, then lets them fall to her sides. She falls with both bells slipping out of her hands one after the
+// other, ringing off the floor, as she sinks to her knees with her head bowed under the hood.
+Object.assign(BWT_POSES, {
+  lfWalk: bwT(6, -26, 100, 6, { go: 1, run: 1, lean: 1, ff: 4, fb: -4 }),
+  lfStop: bwT(6, -25, 84, 6, { ff: 6, fb: -5, drop: 1 }),
+  lfHeave: bwT(-1, -21, 140, 8, { ff: 6, fb: -6, drop: 2, lean: -1, tip: 4 }),
+  lfToll: bwT(11, -29, 26, 9, { ff: 7, fb: -5, lean: 2, tip: -4, ring: 1 }),
+  lfBack: bwT(4, -24, 100, 6, { ff: 3, fb: -8, drop: 2, lean: -3, tip: -8 }),
+  lfKneel: bwT(9, -18, 90, 2, { ff: 6, fb: -5, drop: 9, lean: 3, tip: 18 }),
+  lfBow: bwT(9, -17, 90, 2, { ff: 6, fb: -5, drop: 10, lean: 4, tip: 30 }),
+});
+Object.assign(BWQ_POSES, {
+  lfRun: bwQ(1, -16, 120, 2, -17, 60, { go: 1, run: 1, lean: 3, tip: 6 }),
+  lfSkid: bwQ(4, -15, 110, 0, -17, 70, { ff: 8, fb: -6, drop: 3, lean: -2, tip: 2 }),
+  lfClapA: bwQ(4, -24, 10, 0, -24, 170, { ff: 6, fb: -5, drop: 1, lean: 0, tip: -6 }),
+  lfClap: bwQ(5, -26, -40, 3, -26, -140, { ff: 6, fb: -5, drop: 1, lean: 1, tip: -8, ring: 1 }),
+  lfSlip: bwQ(6, -12, 96, -2, -14, 92, { ff: 4, fb: -5, drop: 3, lean: -2, tip: 4 }),
+  lfKnees: bwQ(6, -6, 80, -3, -7, 100, { ff: 5, fb: -4, drop: 7, lean: 2, tip: 16 }),
+  lfBowQ: bwQ(5, -5, 80, -3, -6, 100, { ff: 5, fb: -4, drop: 8, lean: 3, tip: 26 }),
+});
+ARRIVE.bwtall = {
+  len: 1.85,
+  keys: [[0, 'lfWalk', 0], [0.86, 'lfWalk', 0], [1.0, 'lfStop', 0.14], [1.22, 'lfHeave', 0.22], [1.46, 'lfToll', 0.24], [1.85, 'idle', 0.39]],
+  at(v, s, p) {
+    p.go *= 1 - LIFE.k(s, 0.84, 0.14);
+    const E = LIFE.edge(v, 60), k = LIFE.k(s, 0, 0.98);
+    return { dx: Math.round(E * (1 - k) * (1 - 0.4 * k)) };
+  },
+  cues: [[1.22, () => Sfx.play('bwHeave')], [1.46, (V, v, t) => { Sfx.play('bwToll'); const c = { x: v.u.x - 18, y: v.u.y - 22 };
+    Fx.kind('bwWave', { x: c.x, y: c.y, dir: -1, r0: 6, r1: 80, ry: 0.9, half: 0.8, n: 3, t0: t, life: 0.9, seed: 13 }); Fx.kind('bwWave', { x: c.x, y: c.y, dir: 1, r0: 6, r1: 50, ry: 0.9, half: 0.6, n: 2, t0: t, life: 0.7, seed: 17 });
+    if (V.lights) V.lights.push({ x: c.x, y: c.y, r: 50, col: BW_LIGHT, a: 0.25, t0: t, life: 0.5 }); }]],
+};
+FALL.bwtall = {
+  len: 1.7, lie: 0.6,
+  keys: [[0, 'lfBack', 0], [0.26, 'lfBack', 0.26], [0.7, 'lfKneel', 0.44, 'in'], [0.86, 'lfKneel', 0], [1.4, 'lfBow', 0.54]],
+  cues: [[0.7, (V, v, t) => { Sfx.play('bwHumBell'); Fx.dust({ x: v.u.x - 12, y: v.u.y, dir: 1, n: 4, t0: t }); Fx.dust({ x: v.u.x - 12, y: v.u.y, dir: -1, n: 4, t0: t });
+    Fx.kind('bwShim', { x: v.u.x - 12, y: v.u.y - 10, r: 11, t0: t, life: 0.9 }); }]],
+};
+ARRIVE.bwquick = {
+  len: 1.55,
+  keys: [[0, 'lfRun', 0], [0.7, 'lfRun', 0], [0.84, 'lfSkid', 0.14, 'out'], [1.0, 'lfClapA', 0.16], [1.1, 'lfClap', 0.1, 'in'], [1.55, 'qidle', 0.45]],
+  at(v, s, p) {
+    p.go *= 1 - LIFE.k(s, 0.66, 0.14);
+    const E = LIFE.edge(v, 50), k = LIFE.k(s, 0, 0.86);
+    return { dx: Math.round(E * (1 - k) * (1 - 0.2 * k)) };
+  },
+  cues: [[0.84, (V, v, t) => { Sfx.play('bwStep'); Fx.dust({ x: v.u.x - 4, y: v.u.y, dir: 1, n: 4, t0: t }); }],
+    [1.1, (V, v, t) => { Sfx.play('bwClap'); const c = { x: v.u.x - 4, y: v.u.y - 44 };
+      Fx.ring({ x: c.x, y: c.y, r0: 3, r1: 22, ry: 1, t0: t, life: 0.3, tones: BW_TONE.slice(0, 3) }); Fx.kind('bwShim', { x: c.x, y: c.y, r: 6, t0: t, life: 0.6 });
+      if (V.lights) V.lights.push({ x: c.x, y: c.y, r: 30, col: BW_LIGHT, a: 0.3, t0: t, life: 0.25 }); }]],
+};
+FALL.bwquick = {
+  len: 1.5, lie: 0.6,
+  keys: [[0, 'lfSlip', 0], [0.2, 'lfSlip', 0.2], [0.6, 'lfKnees', 0.4, 'in'], [1.2, 'lfBowQ', 0.5]],
+  cues: [[0.42, (V, v, t) => { Sfx.play('bwClank'); Fx.kind('bwShim', { x: v.u.x - 6, y: v.u.y - 4, r: 4, t0: t, life: 0.5 }); }],
+    [0.6, (V, v, t) => { Sfx.play('thud'); Fx.dust({ x: v.u.x, y: v.u.y, dir: 1, n: 3, t0: t }); }],
+    [0.66, (V, v, t) => { Sfx.play('bwClank'); Fx.kind('bwShim', { x: v.u.x + 4, y: v.u.y - 4, r: 4, t0: t, life: 0.5 }); }]],
+};

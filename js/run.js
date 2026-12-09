@@ -138,6 +138,28 @@ const NODE = {
 };
 
 const MAP_ROWS = 8, MAP_COLS = 4, MAP_STOPS = [13, 15];          // (v0.56.0) stops on an act's map, the boss not counted
+// (v0.84.0) maps grow through an area: act 1 as before (7 stops a road), act 2 two rows more, act 3 four
+const MAP_SIZE = { 1: { rows: 8, stops: [13, 15] }, 2: { rows: 10, stops: [16, 19] }, 3: { rows: 12, stops: [20, 23] } };
+const mapRows = M => (M && M.rows) || MAP_ROWS;
+// (v0.84.0) the new kinds of stop, on their own dice so the rest of the map is as it was: Unknown stops (what they
+// are is drawn when you step on one), an Ember Well (an ultimate ring filled, a drink, or embers) and a Smith
+// (a worn piece tempered for the run). Each takes the place of a plain fight, never two on a row.
+function mapExtras(M, r0, act) {
+  const ROWS = mapRows(M), last = ROWS - 2, mid = Math.round(last / 2), r = makeRng(Math.floor(r0() * 1e9) >>> 0);
+  // (a Well takes a spare campfire's place where it can, a Smith a second shop's: the fights stay as they were)
+  const of = t => Object.values(M.nodes).filter(n => n.type === t && n.row > 0 && n.row < last && n.row !== mid);
+  const put = (type, n, from = 1, over) => {
+    for (let k = 0; k < n; k++) {
+      const spare = over && (over === 'shop' ? Object.values(M.nodes).filter(q => q.type === 'shop').length > 1 : true) ? of(over) : [];
+      const can = (spare.length ? spare : of('fight')).filter(q => q.row >= from && !Object.values(M.nodes).some(o => o.row === q.row && o.type === type));
+      if (!can.length) return;
+      can[Math.floor(r() * can.length)].type = type;
+    }
+  };
+  put('unknown', act - 1, 1);          // (and one more where a road event was going to be: roadPlace, js/roadevents.js)
+  put('well', 1, 2, 'rest');
+  if (act > 1) put('smith', 1, 3, 'shop');          // (act 1 is short, and tuned as it is: no smith there)
+}
 
 // ---------------------------------------------------------------- the scripted first run (v0.18.0, plan 07)
 // Until Area 1 has been cleared once, its map is set by hand, each stop teaching one thing in order (plan 07
@@ -202,7 +224,10 @@ const Run = {
   // paths they leave are the map. Every node of row 6 leads to the boss.
   // (v0.56.0) The user: "13 to 25 is a bit much, maybe 13-15 per?": three walkers, and the walk is made again
   // (from the same seed, so a run's map never changes) until it leaves 13 to 15 stops.
-  makeMap(r) {
+  makeMap(r, act = 1) {
+    // (v0.84.0) The user: "it could also scale, act 1 being 7, act 2 a bit longer, act 3 longest": MAP_SIZE by the act
+    // in its area (8, 10 or 12 rows). Act 1's walk is as it was, so its maps come out as before.
+    const Z = MAP_SIZE[act] || MAP_SIZE[1], ROWS = Z.rows, STOPS = Z.stops, last = ROWS - 2, mid = Math.round(last / 2), early = Math.floor(last / 3);
     let nodes, edges, best = null;
     const id = (row, c) => row + ',' + c;
     for (let tries = 0; tries < 80; tries++) {
@@ -214,36 +239,42 @@ const Run = {
       for (const s of cols.slice(0, 3)) {
         let c = s;
         node(0, c);
-        for (let row = 0; row < MAP_ROWS - 2; row++) {
+        for (let row = 0; row < ROWS - 2; row++) {
           const nc = clamp(c + Math.floor(r() * 3) - 1, 0, MAP_COLS - 1);
           node(row + 1, nc); link(id(row, c), id(row + 1, nc)); c = nc;
         }
       }
-      const n = Object.keys(nodes).length, off = n < MAP_STOPS[0] ? MAP_STOPS[0] - n : n > MAP_STOPS[1] ? n - MAP_STOPS[1] : 0;
+      const n = Object.keys(nodes).length, off = n < STOPS[0] ? STOPS[0] - n : n > STOPS[1] ? n - STOPS[1] : 0;
       if (!best || off < best.off) best = { nodes, edges, off };
       if (!off) break;
     }
     nodes = best.nodes; edges = best.edges;
     const link = (a, b) => { (edges[a] = edges[a] || []); if (!edges[a].includes(b)) edges[a].push(b); };
-    const boss = nodes['7,b'] = { id: '7,b', row: 7, c: 1.5, type: 'boss' };
-    for (const n of Object.values(nodes)) if (n.row === MAP_ROWS - 2) link(n.id, boss.id);
+    const boss = nodes[(ROWS - 1) + ',b'] = { id: (ROWS - 1) + ',b', row: ROWS - 1, c: 1.5, type: 'boss' };
+    for (const n of Object.values(nodes)) if (n.row === last) link(n.id, boss.id);
     // what each node is
     const pick = (row) => {
       const x = r();
       if (row === 0) return 'fight';
-      if (row === 3) return 'treasure';
-      if (row === MAP_ROWS - 2) return 'rest';
-      if (row <= 2) return x < 0.62 ? 'fight' : x < 0.74 ? 'elite' : x < 0.87 ? 'shop' : 'rest';
+      if (row === mid) return 'treasure';
+      if (row === last) return 'rest';
+      // (v0.84.0) a longer map's middle is more fights and fewer campfires (its Unknowns, Wells and events add the rest)
+      if (ROWS > 8) return row <= early ? (x < 0.7 ? 'fight' : x < 0.8 ? 'elite' : x < 0.92 ? 'shop' : 'rest') : (x < 0.6 ? 'fight' : x < 0.8 ? 'elite' : x < 0.92 ? 'shop' : 'rest');
+      if (row <= early) return x < 0.62 ? 'fight' : x < 0.74 ? 'elite' : x < 0.87 ? 'shop' : 'rest';
       return x < 0.5 ? 'fight' : x < 0.75 ? 'elite' : x < 0.88 ? 'shop' : 'rest';
     };
     for (const n of Object.values(nodes)) if (!n.type) n.type = pick(n.row);
     // at least one elite and one shop in the middle rows
-    const mid = Object.values(nodes).filter(n => n.row === 4 || n.row === 5);
-    if (!mid.some(n => n.type === 'elite')) mid[0].type = 'elite';
-    if (!Object.values(nodes).some(n => n.type === 'shop')) (mid.filter(n => n.type !== 'elite').pop() || mid[mid.length - 1]).type = 'shop';          // (v0.56.0: never over the only elite)
+    const midRows = Object.values(nodes).filter(n => n.row > mid && n.row < last);
+    if (!midRows.some(n => n.type === 'elite')) midRows[0].type = 'elite';
+    if (!Object.values(nodes).some(n => n.type === 'shop')) (midRows.filter(n => n.type !== 'elite').pop() || midRows[midRows.length - 1]).type = 'shop';          // (v0.56.0: never over the only elite)
     // no elite at row 1, and the same kind not twice running on a path where it can be helped
     for (const n of Object.values(nodes)) if (n.row === 1 && n.type === 'elite') n.type = 'fight';
-    return { nodes, edges };
+    // (v0.84.0) a longer map keeps its elites spread out: one within two rows after another becomes a fight
+    if (ROWS > 8) for (const n of Object.values(nodes).sort((a, b) => a.row - b.row)) if (n.type === 'elite' && Object.values(nodes).some(q => q.type === 'elite' && q.row < n.row && q.row >= n.row - 2)) n.type = 'fight';
+    const M = { nodes, edges, rows: ROWS };
+    mapExtras(M, r, act);
+    return M;
   },
 
   // The scripted first run's map (STORY_STOPS): each row joins every stop of the row above to every stop of
@@ -260,7 +291,7 @@ const Run = {
     for (const a of all) for (const b of all) if (b.row === a.row + 1) (edges[a.id] = edges[a.id] || []).push(b.id);
     nodes['7,b'] = { id: '7,b', row: 7, c: 1.5, type: 'boss' };
     for (const a of all) if (a.row === MAP_ROWS - 2) (edges[a.id] = edges[a.id] || []).push('7,b');
-    return { nodes, edges };
+    return { nodes, edges, rows: MAP_ROWS };
   },
   // Someone joins the run, at full health, and for good (Bank.story).
   join(kind) {
@@ -339,7 +370,7 @@ const Run = {
   // for elites and treasure, and not one of taken. An entry: 'id@kind', or 'id' for the party.
   draw(who, tier2, taken = []) {
     const s = this.s, ent = id => (who ? id + '@' + who : id);
-    const pool = Object.keys(BOONS).filter(id => !BOONS[id].gone && !BOONS[id].sable && !!BOONS[id].party === !who && (!who || boonFor(id, who)))
+    const pool = Object.keys(BOONS).filter(id => !BOONS[id].gone && !BOONS[id].sable && !BOONS[id].keep && !!BOONS[id].party === !who && (!who || boonFor(id, who)))
       .filter(id => (BOONS[id].set || BOONS[id].tier === 2 ? !this.owns(ent(id)) : this.owns(ent(id)) < 2) && !taken.includes(ent(id)))
       .filter(id => !(BOONS[id].all || (who === null && /coverCall|grief/.test(id))) || (s.party || []).length);
     const want = pool.filter(id => (tier2 ? BOONS[id].tier === 2 : BOONS[id].tier === 1)), from = want.length ? want : pool;
@@ -410,19 +441,52 @@ const Run = {
     Bank.save(); Sfx.play('coin');
   },
 
+  // (v0.84.0) an Unknown stop: what it is, drawn the moment it is chosen (its own dice, so the rest of the run is as
+  // it was): a road event (while the act has one left), an ambush (a late fight, half again the gold), treasure, an
+  // Ember Well or a Smith
+  reveal(n) {
+    if (n.type !== 'unknown') return;
+    const s = this.s, r = makeRng((s.seed * 4093 + s.n * 211 + n.row * 17 + Math.round(n.c * 5)) >>> 0);
+    const ev = typeof roadLeft === 'function' && roadLeft(s) > 0;
+    const W = [['event', ev ? 40 : 0], ['fight', 30], ['treasure', 14], ['well', 8], ['smith', actNo(s) > 1 ? 8 : 0]];
+    let x = r() * W.reduce((a, w) => a + w[1], 0), type = 'fight';
+    for (const [t, w] of W) { if (x < w) { type = t; break; } x -= w; }
+    n.was = 'unknown'; n.type = type;
+    if (type === 'event') n.road = true;
+    if (type === 'fight') n.ambush = true;
+  },
+
+  // (v0.84.0) a Smith's offer: up to three worn pieces that can still be tempered, by anyone on the run
+  smithOffer() {
+    const s = this.s, r = makeRng((s.seed * 6151 + s.n * 97) >>> 0), all = [];
+    for (const k of RunUI.fighters()) { const P = k === 'hero' ? s : s.party.find(p => p.kind === k); (P.gear || []).forEach(p => { if (GEAR[p.id] && p.lv < TEMPER_MAX) all.push({ kind: k, p }); }); }
+    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+    return all.slice(0, 3);
+  },
+  // a piece tempered for this run only (a run's gear is its own copy): its wearer's health grows with it
+  temper(kind, p) {
+    const s = this.s, P = kind === 'hero' ? null : s.party.find(q => q.kind === kind), gear = kind === 'hero' ? s.gear : P.gear;
+    const hp0 = fighterWith(kind, gear).hp; p.lv++;
+    const d = fighterWith(kind, gear).hp - hp0;
+    if (d > 0) { if (kind === 'hero') { s.hpMax += d; s.hp += d; } else { P.hpMax += d; P.hp += d; } }
+  },
+
   // Go to a node.
   enter(n) {
     const s = this.s;
+    this.reveal(n);
     s.at = n.id; s.path.push(n.id); s.n++;
     if (n.type === 'fight' || n.type === 'elite' || n.type === 'boss') {
       const P = t => (typeof actPool === 'function' ? actPool(s, t) : ENCOUNTERS[t]);          // (v0.47.0) each act its own fights
-      const pool = n.type === 'fight' ? (n.row <= 2 ? P('early') : P('late')) : P(n.type);
+      const pool = n.type === 'fight' ? (n.row <= Math.floor((mapRows(s.map) - 2) / 3) ? P('early') : P('late')) : P(n.type);
       this.fight(n.enc || pool[Math.floor(s.r() * pool.length)], n.type);
       return;
     }
     // (v0.63.0) a road stop: which event it is, drawn now (js/roadevents.js); none left that fit, a chest instead
     if (n.type === 'event' && n.road && typeof RoadEv !== 'undefined') { if (!n.event) n.event = roadPick(s) || 'none'; if (ROAD_EVENTS[n.event]) { RoadEv.begin(n.event); return; } n.type = 'treasure'; }
     if (n.type === 'event') { const E = EVENTS[n.event], go = () => { RunUI.event = E; RunUI.open('event'); }; if (E.cut) Cutscene.play(E.cut, go); else go(); return; }
+    if (n.type === 'well') { RunUI.open('well'); Sfx.play('flare'); return; }          // (v0.84.0)
+    if (n.type === 'smith') { RunUI.smith = this.smithOffer(); RunUI.open('smith'); return; }
     if (n.type === 'rest') { RunUI.open('rest'); if (typeof CampTalk !== 'undefined') CampTalk.arrive(s); }          // (v0.45.0) a scene at the fire first, if one is due (js/camptalk.js)
     else if (n.type === 'shop') { RunUI.shop = this.offer(2, false).concat(this.offer(1, true)); RunUI.open('shop'); }
     else if (n.type === 'treasure') {
@@ -476,9 +540,10 @@ const Run = {
     s.hp = Math.min(s.hpMax, s.hp + this.runMod('healAfter'));
     for (const p of s.party || []) p.hp = Math.min(p.hpMax, p.hp + this.runMod('healAfter'));
     const big = kind === 'elite' || kind === 'boss';
-    const g = Math.round((big ? 30 + Math.floor(s.r() * 9) : 10 + Math.floor(s.r() * 7)) * (1 + this.runMod('goldMore')));
+    const amb = !big && s.at && this.node(s.at) && this.node(s.at).ambush;          // (v0.84.0) an Unknown stop's ambush pays half again
+    const g = Math.round((big ? 30 + Math.floor(s.r() * 9) : 10 + Math.floor(s.r() * 7)) * (1 + this.runMod('goldMore')) * (amb ? 1.5 : 1));
     s.gold += g;
-    RunUI.reward = { xp: Levels.lastXp, gold: g, boons: this.pick(big), title: kind === 'boss' ? 'ACT ' + actNo(s) + ' CLEARED' : kind === 'elite' ? 'ELITE DEFEATED' : 'VICTORY', stats: RunUI.stats, drops: D.items, embers: D.embers, bottles };
+    RunUI.reward = { xp: Levels.lastXp, gold: g, boons: this.pick(big), title: kind === 'boss' ? 'ACT ' + actNo(s) + ' CLEARED' : kind === 'elite' ? 'ELITE DEFEATED' : amb ? 'AMBUSH BEATEN' : 'VICTORY', stats: RunUI.stats, drops: D.items, embers: D.embers, bottles };
     if (kind === 'boss' && (s.act || 1) === 1 && typeof Stranger !== 'undefined') Stranger.after(s, RunUI.reward);
     if (kind === 'boss' && typeof act2BossDown === 'function') act2BossDown(s);          // (v0.51.0) the stranger takes the cold sword, once          // (v0.50.0) the kind stranger, once
     if (kind === 'boss') actCleared(s);          // (v0.47.0) on to the camp between acts, then the next act
@@ -493,6 +558,9 @@ const Run = {
 
 const boonPrice = id => Math.round(PRICE[boonOf(id).tier] * (1 - Run.runMod('priceOff')));
 const PRICE = { 1: 35, 2: 60 }, MEND = { hp: 130, gold: 20 }, REST_HEAL = 0.35, PARTY_UP = 0.1;
+// (v0.84.0) the Ember Well's drink and embers (by the act in its area), and what the Smith asks for a temper
+const WELL_HEAL = 0.25, WELL_EMBERS = { 1: 25, 2: 35, 3: 45 };
+const smithCost = p => 30 + 15 * p.lv;
 // everyone on the run with their health: the hero first, then the party ({ name, hp, hpMax, ref })
 const runParty = s => [{ name: 'Hero', hp: s.hp, hpMax: s.hpMax, set: v => { s.hp = v; }, grow: n => { s.hpMax += n; s.hp = Math.min(s.hpMax, s.hp + n); } }].concat((s.party || []).map(p => ({ name: KITS[p.kind].name, hp: p.hp, hpMax: p.hpMax, set: v => { p.hp = v; }, grow: n => { p.hpMax += n; p.hp = Math.min(p.hpMax, p.hp + n); } })));
 
@@ -507,7 +575,7 @@ const RunUI = {
     this.mode = mode; this.sel = 0; this.msg = null; this.t0 = App.wall; this.n = (this.n || 0) + 1;
     if (mode === 'rest' && rs && rs.actCamp && typeof CampTalk !== 'undefined') CampTalk.arrive(rs);
     App.screen = 'run';
-    if (mode === 'map') { const nx = Run.next(); this.sel = Math.max(0, nx.findIndex(n => n.type === 'fight')); }
+    if (mode === 'map') { this.lookY = null; const nx = Run.next(); this.sel = Math.max(0, nx.findIndex(n => n.type === 'fight')); }
   },
 
   // the choices on the current screen: { label, sub, ok, act }
@@ -519,6 +587,25 @@ const RunUI = {
       act: () => { const p = boonPrice(id); if (s.gold < p) return this.no('Not enough gold'); s.gold -= p; Run.gain(id); this.shop = this.shop.filter(b => b !== id); this.sel = 0; } }))
       .concat([{ label: `Mend ${MEND.hp} health` + ((s.party || []).length ? ' each' : ''), price: MEND.gold, act: () => { const P = runParty(s); if (s.gold < MEND.gold) return this.no('Not enough gold'); if (P.every(p => p.hp >= p.hpMax)) return this.no('Already whole'); s.gold -= MEND.gold; for (const p of P) p.set(Math.min(p.hpMax, p.hp + MEND.hp)); Sfx.play('brace'); } },
         { label: 'Leave', act: () => this.open('map') }]);
+    // (v0.84.0) the Ember Well: one of its gifts, then on
+    if (this.mode === 'well') {
+      const out = [], P = runParty(s), em = WELL_EMBERS[actNo(s)] || 30, then = text => { this.open('map'); this.msg = { text, t0: App.wall }; Sfx.play('flare'); };
+      for (const k of Run.field()) {
+        const o = k === 'hero' ? s : s.party.find(p => p.kind === k);
+        if (o && KITS[k].ult && (o.od || 0) < OD_MAX) out.push({ label: `Fill ${KITS[k].name}'s ultimate ring`, sub: `Now at ${Math.floor(o.od || 0)}%. It starts the next fight full`, act: () => { o.od = OD_MAX; then(KITS[k].name + "'s ultimate is ready"); } });
+      }
+      out.push({ label: `Drink: everyone heals ${Math.round(WELL_HEAL * 100)}%`, sub: P.map(p => `${p.hp} / ${p.hpMax}`).join(', ') + ' now', act: () => { for (const p of P) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * WELL_HEAL))); then('Everyone heals'); } });
+      out.push({ label: `Draw embers: +${em}`, sub: 'Embers for the Forge, kept even if the run is lost', act: () => { s.embers += em; then('+' + em + ' embers'); } });
+      return out.concat([{ label: 'Leave', act: () => this.open('map') }]);
+    }
+    // (v0.84.0) the Smith: temper worn pieces for gold, for this run only; or a free edge for the next fight
+    if (this.mode === 'smith') {
+      const out = (this.smith || []).map(o => { const G = GEAR[o.p.id], cost = smithCost(o.p); return {
+        label: `Temper ${KITS[o.kind].name}'s ${G.name} to +${o.p.lv + 1}`, price: cost,
+        act: () => { if (s.gold < cost) return this.no('Not enough gold'); s.gold -= cost; Run.temper(o.kind, o.p); this.smith = this.smith.filter(q => q !== o); this.sel = 0; Sfx.play('coin'); this.msg = { text: G.name + ' is now +' + o.p.lv, t0: App.wall }; } }; });
+      if (!this.smithEdge) out.push({ label: "Sharpen everyone's weapons", sub: 'Free. Skills and ultimates deal 15% more in the next fight', act: () => { this.smithEdge = true; RE.next(s, 'all', { skillMul: 1.15 }); this.sel = 0; Sfx.play('brace'); this.msg = { text: 'Sharpened for the next fight', t0: App.wall }; } });
+      return out.concat([{ label: 'Leave', act: () => { this.smithEdge = false; this.open('map'); } }]);
+    }
     if (this.mode === 'rest' && s.actCamp) {
       // (v0.47.0) the camp between acts: a night's sleep heals everyone in full
       const talk = typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Hear what the others have to say', act: () => CampTalk.talk() }] : [];
@@ -545,14 +632,25 @@ const RunUI = {
   askHome() { Sfx.play('ui'); Confirm.ask('Go home now? The run ends, but you keep everything in the pack.', () => Run.goHome()); },
   no(text) { this.msg = { text, t0: App.wall }; this.denyT = UIA.now(); Sfx.play('deny'); },
 
+  // (v0.83.0) whose stats the side panel shows (and whose gear the pack shows): the hero, then the party in order.
+  // Q and E step through them, as do the mouse over a name
+  who: 0,
+  fighters() { return ['hero'].concat((Run.s.party || []).map(p => p.kind)); },
+  whoKind() { const F = this.fighters(); return F[clamp(this.who, 0, F.length - 1)]; },
+  stepWho(d) { const n = this.fighters().length; if (n < 2) return false; this.who = (clamp(this.who, 0, n - 1) + d + n) % n; Sfx.play('uiMove'); return true; },
   key(code) {
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) return CampTalk.key(code);          // (v0.45.0) talk at the fire
     if (this.mode === 'event' && this.event.road && RoadEv.busy()) return RoadEv.key(code);          // (v0.63.0) a road event's talk
+    if ((code === 'KeyQ' || code === 'KeyE') && !(this.mode === 'event' && this.event.road)) return this.stepWho(code === 'KeyE' ? 1 : -1);
     if (this.mode === 'map') {
+      if (this.travel) { if (ACT_KEYS.has(code)) this.arrive(); return true; }          // (v0.84.0) a press hurries the walk
+      if (code === 'PageUp' || code === 'PageDown') { this.scrollBy(code === 'PageUp' ? -110 : 110); return true; }
+      if (code === 'Home' || code === 'End') { if (this.canLook()) this.lookY = code === 'Home' ? 0 : mapH(Run.s.map) - MAPV.h; return true; }
+      this.lookY = null;
       const nx = Run.next();
       if (code === 'ArrowLeft' || code === 'KeyA' || code === 'ArrowUp' || code === 'KeyW') { this.sel = (this.sel + nx.length - 1) % nx.length; Sfx.play('uiMove'); }
       else if (code === 'ArrowRight' || code === 'KeyD' || code === 'ArrowDown' || code === 'KeyS') { this.sel = (this.sel + 1) % nx.length; Sfx.play('uiMove'); }
-      else if (ACT_KEYS.has(code) && nx[this.sel]) { Sfx.play('ui'); Run.enter(nx[this.sel]); }
+      else if (ACT_KEYS.has(code) && nx[this.sel]) this.go(nx[this.sel]);
       else if (code === 'KeyI' || code === 'Tab') { Sfx.play('ui'); this.open('pack'); }
       else if (code === 'KeyH') this.askHome();
       else return false;
@@ -571,13 +669,16 @@ const RunUI = {
   nodeAt(x, y) {
     const nx = Run.next();
     let best = -1, bd = 1e9;
-    nx.forEach((n, i) => { const p = this.nodeXY(n), d = Math.hypot(x - p.x, y - p.y); if (d < bd) { bd = d; best = i; } });
+    if (y < MAPV.y || y > MAPV.y + MAPV.h) return -1;
+    nx.forEach((n, i) => { const p = this.nodeXY(n), d = Math.hypot(x - p.x, y + this.camY - p.y); if (d < bd) { bd = d; best = i; } });
     return bd < 14 ? best : -1;
   },
   hover(x, y) {
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) { if (CampTalk.hover) CampTalk.hover(x, y); return; }          // (v0.67.0: a bond talk's choice)
     if (this.mode === 'event' && this.event.road && RoadEv.phase === 'scene') { Crossroads.hover(x, y); return; }          // (v0.65.0)
     const ic = (this.icons || []).find(q => x >= q.x && x < q.x + 22 && y >= q.y && y < q.y + 22); this.tipBoon = ic ? ic.id : null;          // (v0.58.0) a boon's note
+    const wr = (this.whoRows || []).find(r => x >= 8 && x < 150 && y >= r.y0 && y < r.y1);          // (v0.83.0) a name: their stats
+    if (wr && wr.i !== this.who) { this.who = wr.i; Sfx.play('uiMove'); }
     const i = this.mode === 'map' ? this.nodeAt(x, y) : this.rows().length ? this.layout().rowAt(x, y) : -1;
     if (i >= 0 && i !== this.sel) { this.sel = i; Sfx.play('uiMove'); }
   },
@@ -588,7 +689,8 @@ const RunUI = {
     if (button === 2) { if (this.mode === 'pack') this.key('Escape'); return; }
     if (this.mode === 'map') {
       const i = this.nodeAt(x, y);
-      if (i >= 0) { this.sel = i; Sfx.play('ui'); Run.enter(Run.next()[i]); }
+      if (this.travel) { this.arrive(); return; }
+      if (i >= 0) { this.sel = i; this.lookY = null; this.go(Run.next()[i]); }
       return;
     }
     const L = this.layout(), i = L.rowAt(x, y);
@@ -596,7 +698,22 @@ const RunUI = {
   },
 
   // ---- drawing
-  nodeXY(n) { return { x: Math.round(n.type === 'boss' ? 446 : 446 + (n.c - 1.5) * 58 + (n.row % 2 ? 7 : -7)), y: n.type === 'boss' ? 52 : 292 - n.row * 33 }; },
+  // where a stop sits on the sheet (v0.84.0: a taller sheet for a longer act, scrolled by camY; nodeXY is on the sheet)
+  nodeXY(n) { const H = mapH(Run.s.map); return { x: Math.round(n.type === 'boss' ? 446 : 446 + (n.c - 1.5) * 58 + (n.row % 2 ? 7 : -7)), y: n.type === 'boss' ? MAPV.y + 32 : MAPV.y + H - 52 - n.row * MAP_ROW_H }; },
+  camY: 0, camKey: null, lookY: null,
+  // (v0.84.0) The user: "add scrolling to view the whole map if the player wants": the wheel, Page Up and Page Down
+  // look over it, Home shows the boss and End the start; choosing (arrows, a stop) brings the view back
+  canLook() { return !!(Run.s && Run.s.map && mapH(Run.s.map) > MAPV.h && !this.travel); },
+  scrollBy(d) { if (!this.canLook()) return; this.lookY = clamp((this.lookY != null ? this.lookY : this.camY) + d, 0, mapH(Run.s.map) - MAPV.h); },
+  // (v0.84.0) choosing a stop: the pennant walks the road to it first (an Unknown turns over on the way), then in
+  go(n) {
+    if (this.travel) return;
+    const flip = n.type === 'unknown';
+    if (flip) Run.reveal(n);
+    this.travel = { n, from: Run.s.at, t0: App.wall, walk: 0.55, flip, end: 0.55 + (flip ? 0.75 : 0.12) };
+    Sfx.play(flip ? 'flare' : 'ui');
+  },
+  arrive() { const T = this.travel; if (!T) return; this.travel = null; Run.enter(T.n); },
 
   draw(t) {
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) { if (CampTalk.kind === 'talk') CampTalk.drawTalk(); return; }
@@ -622,13 +739,20 @@ const RunUI = {
     g.save(); g.translate(-Math.round((1 - k) * 60), 0);
     uiPanel(0, 14, 176, 332, 'THE RUN', { cut: 'right', fade: 6, lean: 26, big: false });
     const hp = UIA.tween('run.hp', s.hp, 0.35, 0.25), lo = Math.min(hp, s.hp), hi = Math.max(hp, s.hp);
-    uiText((s.party || []).length ? 'HERO' : 'HP', 16, 54, { color: HY.dim });
+    // (v0.83.0) the fighter whose stats are shown below has their name lit, with an ember beside it
+    const whoK = this.whoKind(), many = (s.party || []).length > 0;
+    this.whoRows = many ? [{ i: 0, y0: 44, y1: 63 }] : [];
+    const nameCol = kind => (many && kind === whoK ? HY.gold : HY.dim);
+    if (many && whoK === 'hero') uiEmber(9, 47, HY.hot[2]);
+    uiText(many ? 'HERO' : 'HP', 16, 54, { color: nameCol('hero') });
     uiText(`${Math.round(hp)} / ${s.hpMax}`, 140, 54, { color: s.hp / s.hpMax < 0.3 ? '#ff8a6e' : HY.cream, edge: 'line', align: 'right' });
     uiBar(16, 59, 128, 4, lo / s.hpMax, HY.hp, hi / s.hpMax);
     // the party under him, a line each, and the rest of the panel moved down to make room
     (s.party || []).forEach((p, i) => {
       const y = 74 + i * 14, ph = UIA.tween('run.hp.' + i, p.hp, 0.35, 0.25);
-      uiText(KITS[p.kind].name.toUpperCase(), 16, y, { color: HY.dim });
+      this.whoRows.push({ i: i + 1, y0: y - 9, y1: y + 5 });
+      if (p.kind === whoK) uiEmber(9, y - 7, HY.hot[2]);
+      uiText(KITS[p.kind].name.toUpperCase(), 16, y, { color: nameCol(p.kind) });
       uiText(`${Math.round(ph)} / ${p.hpMax}`, 140, y, { color: p.hp / p.hpMax < 0.3 ? '#ff8a6e' : HY.cream, edge: 'line', align: 'right' });
       uiBar(16, y + 4, 128, 2, Math.min(ph, p.hp) / p.hpMax, HY.hp, Math.max(ph, p.hp) / p.hpMax);
       // (v0.70.4) their bond with the hero: five pips after the name, lit to the rank (js/bonds.js)
@@ -649,7 +773,7 @@ const RunUI = {
     uiText(packN ? `${packN} item${packN > 1 ? 's' : ''}` : 'empty', 132, 94, { color: UIA.since('run.pack', packN) < 0.3 && Math.floor(w0 * 16) % 2 ? '#ffffff' : HY.cream, align: 'right' });
     uiBox(16, 102, 110, 1, HY.hot[4]);
     // the hero's stats, two to a line; one a boon has raised is gold, and flashes as it rises
-    const st = Run.stats(), base = KITS.hero.stats;
+    const st = whoK === 'hero' ? Run.stats() : Run.statsOf(whoK), base = KITS[whoK].stats;          // (v0.83.0) the lit fighter's
     [['STR', 'str'], ['MAG', 'mag'], ['DEF', 'def'], ['RES', 'res'], ['SPD', 'spd'], ['CRIT', 'crit', '%'], ['CRIT DMG', 'cdmg']].forEach(([name, k, unit], i) => {
       const x = 16 + (i % 2) * 64, y = 115 + Math.floor(i / 2) * 11, up = st[k] > (base[k] || 0), fresh = UIA.since('run.stat.' + k, st[k]);
       uiText(name, x, y, { color: HY.dim });
@@ -672,65 +796,107 @@ const RunUI = {
       this.icons.push({ id, x, y });
     });
     if (show.length < seen.length) uiText(`+${seen.length - show.length}`, 16 + 4 * 24 + 11, 173 + 2 * 25 + 15, { color: HY.dim, align: 'center' });
-    // the chosen stop on the map: what it is and what it gives (the legend is on the map itself)
-    const cur = this.mode === 'map' && Run.next()[this.sel];
-    if (cur) {
-      uiBox(16, 258, 110, 1, HY.hot[4]);
-      uiText('NEXT', 16, 272, { color: HY.hot[2] });
-      const ic = mapIcon(cur.type);
-      g.drawImage(ic, 16, 280);
-      uiText(NODE[cur.type].name.toUpperCase(), 40, 292, { color: HY.gold, track: 1 });
-      uiWrap(NODE[cur.type].text, 16, 312, 122, { color: HY.body });
-    }
+    // (v0.83.0) the chosen stop is no longer described here (with the whole party it ran off the bottom of the
+    // screen): its row in the map's legend lights instead
     g.restore();
   },
 
   drawMap(t) {
-    const s = Run.s, M = s.map, nx = Run.next(), cur = nx[this.sel], g = UI.g, w = UIA.now();
-    const k = uiEase(UIA.since('run.screen', this.n), 0.14);
+    const s = Run.s, M = s.map, nx = Run.next(), cur = this.travel ? this.travel.n : nx[this.sel], g = UI.g, w = UIA.now();
+    const k = uiEase(UIA.since('run.screen', this.n), 0.14), H = mapH(M), maxCam = H - MAPV.h, XY = n => this.nodeXY(n);
+    // (v0.84.0) the camera: it keeps the chosen stop a little below the middle, so more of the road ahead shows; on a
+    // new act's map it starts at the top, on the boss, and pans down the whole road to the start
+    const art = MapArt.get(s, XY), key = MapArt.key, dt = Math.min(0.05, Math.max(0, App.wall - (this.camT || App.wall))); this.camT = App.wall;
+    if (this.camKey !== key) { this.camKey = key; this.camY = s.at ? null : 0; this.camHold = App.wall + 0.6; }
+    const focus = this.travel ? lerp(XY(this.travel.n).y, this.travel.from ? XY(M.nodes[this.travel.from]).y : XY(this.travel.n).y + 30, 1 - this.walkK()) : cur ? XY(cur).y : s.at ? XY(M.nodes[s.at]).y : MAPV.y + H - 52;
+    const want = this.lookY != null ? clamp(this.lookY, 0, maxCam) : clamp(focus - MAPV.y - MAPV.h * 0.58, 0, maxCam);
+    if (this.camY == null) this.camY = want;
+    if (this.lookY != null) this.camHold = 0;
+    if (App.mapDrag && App.mapDrag.moved && this.lookY != null) this.camY = want;          // (v0.84.0) a drag: the map stays under the hand
+    else if (App.wall > (this.camHold || 0)) this.camY += (want - this.camY) * (1 - Math.exp(-dt * (this.lookY != null ? 12 : s.at || this.camY > want - 2 ? 7 : 2.2)));
+    const cy = Math.round(this.camY);
     g.save(); g.translate(Math.round((1 - k) * 80), 0);
     // the slab, cut down its left to meet the side panel in one thin slash; on it, the map (runmap.js)
     uiPanel(158, 14, 482, 336, null, { fade: 6, lean: 26 });
-    g.drawImage(MapArt.get(s, n => this.nodeXY(n)), MAPV.x, MAPV.y);
-    uiText('AREA 1', MAPV.x + 66, MAPV.y + 24, { color: '#fff0d0', align: 'center', track: 3 });
-    if (typeof actOf === 'function') uiText(actLabel(s) + ' · ' + actOf(s).name.toUpperCase(), MAPV.x + 66, MAPV.y + 38, { color: HY.dim, align: 'center', track: 1 });          // (v0.47.0)
+    g.save(); g.beginPath(); g.rect(MAPV.x, MAPV.y, MAPV.w, MAPV.h); g.clip();
+    g.drawImage(art, 0, cy, MAPV.w, MAPV.h, MAPV.x, MAPV.y, MAPV.w, MAPV.h);
+    g.translate(0, -cy);
     // everything still reachable through the chosen stop is lit, the rest dims (planning ahead, as in
     // Slay the Spire)
     const reach = new Set();
     if (cur) { const q = [cur.id]; while (q.length) { const id = q.pop(); if (reach.has(id)) continue; reach.add(id); for (const b of M.edges[id] || []) q.push(b); } }
     // over the sepia roads: the route walked in red ink, the open roads in ember, and the road to the
-    // chosen stop burning like a fuse toward it
+    // chosen stop burning like a fuse toward it (v0.84.0: on the walk, the red ink follows the pennant down it)
+    const T = this.travel, wk = T ? this.walkK() : 0;
     for (const a in M.edges) for (const b of M.edges[a]) {
       const pts = MapArt.roads[a + '>' + b], taken = s.path.includes(a) && s.path.includes(b) && s.path.indexOf(b) === s.path.indexOf(a) + 1;
-      const open = a === s.at && cur && b === cur.id, lit = reach.has(a) && reach.has(b);
-      if (!pts || !(taken || open || lit)) continue;
+      const walking = T && a === T.from && b === T.n.id, open = !T && a === s.at && cur && b === cur.id, lit = reach.has(a) && reach.has(b);
+      if (!pts || !(taken || open || lit || walking)) continue;
       pts.forEach((p, i) => {
-        if (taken) { uiBox(p.x, p.y, 1, 1, '#a8202a'); uiBox(p.x + 1, p.y + 1, 1, 1, '#5a1014'); }
-        else if (open) { const f = ((i - Math.floor(w * 24)) % 7 + 7) % 7; if (i % 5 < 3 || f === 0) uiBox(p.x, p.y, 1, 1, f === 0 ? '#fff2cc' : f < 2 ? HY.hot[1] : HY.hot[2]); }
+        if (taken || (walking && i <= wk * pts.length)) { uiBox(p.x, p.y, 1, 1, '#a8202a'); uiBox(p.x + 1, p.y + 1, 1, 1, '#5a1014'); }
+        else if (open || walking) { const f = ((i - Math.floor(w * 24)) % 7 + 7) % 7; if (i % 5 < 3 || f === 0) uiBox(p.x, p.y, 1, 1, f === 0 ? '#fff2cc' : f < 2 ? HY.hot[1] : HY.hot[2]); }
         else if (i % 5 < 3) uiBox(p.x, p.y, 1, 1, HY.hot[3]);
       });
     }
-    const row0 = s.at ? M.nodes[s.at].row : 0;
+    const row0 = s.at ? M.nodes[s.at].row : 0, kinds = new Set();
     for (const n of Object.values(M.nodes)) {
-      const p = this.nodeXY(n), can = nx.includes(n), done = s.path.includes(n.id), on = n === cur;
+      kinds.add(n.was && !n.shown && !s.path.includes(n.id) && !(T && T.n === n) ? n.was : n.type);
+      const p = XY(n);
+      if (p.y < cy + MAPV.y - 20 || p.y > cy + MAPV.y + MAPV.h + 20) continue;
+      const can = nx.includes(n), done = s.path.includes(n.id), on = n === cur;
       const state = done ? 'done' : can ? 'open' : n.row < row0 ? 'past' : reach.size && !reach.has(n.id) ? 'dim' : 'far';
-      mapStop(n.type, p.x, p.y, state, t);
+      const flip = T && T.flip && T.n === n ? clamp((App.wall - T.t0 - T.walk * 0.6) / 0.5, 0, 1) : null;
+      mapStop(flip != null || done || !n.was || n.shown ? n.type : n.was, p.x, p.y, state, t, flip);
+      if (flip != null && flip > 0.5 && flip < 1) { const a = 1 - flip; for (let i = 0; i < 10; i++) { const an = i / 10 * TAU + flip * 3, rr = 8 + (flip - 0.5) * 30; g.globalAlpha = a * 2; uiBox(Math.round(p.x + Math.cos(an) * rr), Math.round(p.y + Math.sin(an) * rr * 0.8), 1, 1, i % 2 ? HY.hot[1] : '#fff2cc'); } g.globalAlpha = 1; }
       if (on) {
-        // a diamond of fire round the chosen stop, snapping in with an overshoot
-        const r = Math.round((n.type === 'boss' ? 16 : 13) * uiBack(UIA.since('run.node', n.id), 0.1)) + Math.floor(t * 4) % 2;
+        // a diamond of fire round the chosen stop, snapping in with an overshoot (v0.84.0: breathing, not blinking)
+        const r = Math.round((n.type === 'boss' ? 16 : 13) * uiBack(UIA.since('run.node', n.id), 0.1)), b = 0.5 + 0.5 * Math.sin(t * 5);
         for (let i = 0; i <= r + 2; i++) for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) uiBox(p.x + sx * i, p.y + sy * (r + 2 - i), 1, 1, i % 3 ? HY.hot[1] : HY.hot[0]);
-      }
-      if (s.at === n.id) {
-        // where you stand: a red pennant on a pin
-        const fx = p.x + 8, fy = p.y - 22, wave = Math.floor(w * 4) % 2;
-        uiBox(fx, fy, 1, 15, '#2a1a10');
-        for (let j = 0; j < 6; j++) uiBox(fx + 1, fy + j, Math.round((6 - Math.abs(j - 2.5) * 1.6)) + (j > 2 ? wave : 0), 1, j === 0 ? '#e8503a' : '#a8202a');
-        uiText('YOU', fx - 12, fy + 5, { color: HY.gold, edge: 'line', align: 'center' });
+        g.globalAlpha = 0.25 + 0.35 * b;
+        for (let i = 0; i <= r + 4; i++) for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) uiBox(p.x + sx * i, p.y + sy * (r + 4 - i), 1, 1, HY.hot[2]);
+        g.globalAlpha = 1;
       }
     }
-    mapLegend(MAPV.x + 7, MAPV.y + MAPV.h - 176);
+    // where you stand: a red pennant on a pin (v0.84.0: it walks the road to the next stop, bobbing as it goes)
+    const pen = this.pennant(XY, wk);
+    if (pen) {
+      const fx = pen.x + 8, fy = pen.y - 22 - pen.bob, wave = Math.floor(w * 4) % 2;
+      uiBox(fx, fy, 1, 15, '#2a1a10');
+      for (let j = 0; j < 6; j++) uiBox(fx + 1, fy + j, Math.round((6 - Math.abs(j - 2.5) * 1.6)) + (j > 2 ? wave : 0), 1, j === 0 ? '#e8503a' : '#a8202a');
+      uiText('YOU', fx - 12, fy + 5, { color: HY.gold, edge: 'line', align: 'center' });
+    }
     g.restore();
-    uiKeys([['ARROWS', 'choose'], ['SPACE', 'go'], ['I', 'pack'], ['H', 'go home']], 414, 356);
+    // (v0.84.0) where there is more map past the window, its edge darkens like paper curling away, with a mark
+    const shade = (y0, up, a) => { if (a <= 0) return; const gr = g.createLinearGradient(0, y0, 0, y0 + (up ? 18 : -18)); gr.addColorStop(0, `rgba(58,34,16,${0.55 * a})`); gr.addColorStop(1, 'rgba(58,34,16,0)'); g.fillStyle = gr; g.fillRect(MAPV.x + 3, up ? y0 : y0 - 18, MAPV.w - 6, 18); };
+    const more = (x, y, d, a) => { if (a <= 0.05) return; g.globalAlpha = a; for (let i = 0; i < 4; i++) { uiBox(x - i, y + d * i, 1, 1, '#4a3020'); uiBox(x + i, y + d * i, 1, 1, '#4a3020'); } g.globalAlpha = 1; };
+    const aTop = clamp(cy / 20, 0, 1), aBot = clamp((maxCam - cy) / 20, 0, 1);
+    shade(MAPV.y, true, aTop); shade(MAPV.y + MAPV.h, false, aBot);
+    more(MAPV.x + MAPV.w / 2 + 10, MAPV.y + 5, -1, aTop * (0.6 + 0.4 * Math.sin(t * 3))); more(MAPV.x + MAPV.w / 2 + 10, MAPV.y + MAPV.h - 5, 1, aBot * (0.6 + 0.4 * Math.sin(t * 3)));
+    if (MapArt.deco) g.drawImage(MapArt.deco, MAPV.x, MAPV.y);
+    uiText('AREA ' + (typeof areaOf === 'function' ? areaOf(s) : 1), MAPV.x + 66, MAPV.y + 24, { color: '#fff0d0', align: 'center', track: 3 });
+    if (typeof actOf === 'function') {
+      // (v0.84.0) the act's name on a strip of clean paper as wide as it (long names ran off a fixed one)
+      const lab = actLabel(s).replace(/^AREA \d+ · /, '') + ' · ' + actOf(s).name.toUpperCase(), w = Math.max(104, uiTextW(lab) + 10), x0 = MAPV.x + 14, y0 = MAPV.y + 30;          // (grows to the right, off the ribbon's end)
+      uiBox(x0, y0, w, 13, '#e9d7b0'); uiBox(x0, y0 + 13, w, 1, '#7a5838'); uiBox(x0, y0, 1, 14, '#7a5838'); uiBox(x0 + w - 1, y0, 1, 14, '#7a5838');
+      uiText(lab, x0 + Math.round(w / 2), MAPV.y + 38, { color: '#4a3020', align: 'center', track: 0 });
+    }          // (v0.47.0)
+    const flipNow = T && T.flip ? clamp((App.wall - T.t0 - T.walk * 0.6) / 0.5, 0, 1) : 1;
+    mapLegend(MAPV.x + 7, MAPV.y + MAPV.h - 38, cur && (T && T.n === cur ? (flipNow < 0.5 ? 'unknown' : cur.type) : cur.type), kinds);
+    g.restore();
+    uiKeys([['ARROWS', 'choose'], ['SPACE', 'go'], ['I', 'pack'], ['H', 'home']].concat(this.fighters().length > 1 ? [['Q E', 'stats']] : [], maxCam > 0 ? [['WHEEL', 'look']] : []), 414, 356);          // (v0.83.0: Q E; v0.84.0: the wheel looks)
+    if (T && App.wall - T.t0 >= T.end) this.arrive();
+  },
+  // (v0.84.0) how far along the road the walk is, eased (0 to 1)
+  walkK() { const T = this.travel; if (!T) return 0; const x = clamp((App.wall - T.t0) / T.walk, 0, 1); return x * x * (3 - 2 * x); },
+  // the pennant: at the stop where you stand, or partway along the road being walked
+  pennant(XY, wk) {
+    const s = Run.s, T = this.travel;
+    if (!T) return s.at ? Object.assign({ bob: 0 }, XY(s.map.nodes[s.at])) : null;
+    const to = XY(T.n), pts = T.from && MapArt.roads[T.from + '>' + T.n.id];
+    let p;
+    if (pts && pts.length) p = pts[Math.min(pts.length - 1, Math.floor(wk * (pts.length - 1)))];
+    else p = { x: to.x, y: lerp(to.y + 34, to.y, wk) };
+    return { x: p.x, y: p.y, bob: wk < 1 ? Math.round(Math.abs(Math.sin(wk * Math.PI * 4)) * 2) : 0 };
   },
 
   // a node's mark: a small picture for each kind, in a dark disc
@@ -759,19 +925,23 @@ const RunUI = {
     const rows = this.rows(), X = 212, W = 404, h = rows.map(r => (r.boon ? 42 : r.info ? 36 : r.tall ? 34 : r.small ? 15 : 18));
     // (the rows start lower where a list of items is drawn above them)
     const drops = this.mode === 'reward' && this.reward.drops && this.reward.drops.length;
-    const top = this.mode === 'over' ? (rows[0] && rows[0].item ? 138 : 236) : this.mode === 'pack' ? 316 : this.mode === 'event' ? (this.event.road ? RoadEv.top() : 150) : this.mode === 'rest' ? 302 - 24 * Math.max(0, rows.length - 2) : drops ? 132 : 112;
+    const top = this.mode === 'over' ? (rows[0] && rows[0].item ? 138 : 236) : this.mode === 'pack' ? 316 : this.mode === 'event' ? (this.event.road ? RoadEv.top() : 150) : this.mode === 'rest' ? 302 - 24 * Math.max(0, rows.length - 2) : this.mode === 'smith' ? 124 : drops ? 132 : 112;
     const ys = []; let y = top; for (const hh of h) { ys.push(y); y += hh + (rows[0] && rows[0].small ? 2 : 4); }
     return { X, W, ys, h, rowAt: (x, yy) => ys.findIndex((y0, i) => x >= X && x <= X + W && yy >= y0 && yy < y0 + h[i]) };
   },
   drawChoices(t) {
     const s = Run.s, rows = this.rows(), L = this.layout(), g = UI.g, w = UIA.now();
-    const title = this.mode === 'event' ? this.event.title : this.mode === 'reward' ? this.reward.title : this.mode === 'shop' ? 'SHOP' : this.mode === 'rest' ? (s.actCamp ? 'CAMP' : 'REST') : this.mode === 'pack' ? 'THE PACK' : s.result === 'won' ? 'AREA CLEARED' : 'THE RUN ENDS';
+    const title = this.mode === 'event' ? this.event.title : this.mode === 'reward' ? this.reward.title : this.mode === 'shop' ? 'SHOP' : this.mode === 'well' ? 'EMBER WELL' : this.mode === 'smith' ? 'THE SMITH' : this.mode === 'rest' ? (s.actCamp ? 'CAMP' : 'REST') : this.mode === 'pack' ? 'THE PACK' : s.result === 'won' ? 'AREA CLEARED' : 'THE RUN ENDS';
     // each screen's entrance: the title slab slashes in from the right, then the choices are dealt in,
     // four frames apart; the chosen one pushes out with a small overshoot and the trail sweeps under it
     const open = UIA.since('run.screen', this.n), ps = UIA.since('run.sel', this.n + ':' + this.sel), deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
     g.save(); g.translate(Math.round((1 - uiEase(open, 0.13)) * 120), 0);
     uiCut(186, 26, 454, 48, { cut: 'left', lean: 18, fade: 30, embers: 6 });
     uiText(title, 418, 62, { font: 'M', n: 2, color: '#ffd08a', align: 'center', track: 4, cut: true });
+    // (v0.83.0) a soft slab behind the lines under the title, so they no longer sit straight on the busy land (not
+    // at the campfire, which is seen undimmed, nor a road event, which draws its own)
+    const bandTop = 80, bandBot = (rows.length ? L.ys[0] : 330) - 6;
+    if (this.mode !== 'rest' && !(this.mode === 'event' && this.event.road) && bandBot - bandTop > 12) uiCut(194, bandTop, 446, bandBot - bandTop, { cut: 'left', lean: 12, fade: 40, a: 0.62, hot: false });
     g.restore();
     if (this.mode === 'reward') {
       const R = this.reward, st = R.stats;
@@ -785,6 +955,8 @@ const RunUI = {
         uiText(parts.join('  ·  '), 418, 101, { color: st.taken ? HY.dim : '#fff2cc', edge: 'line', align: 'center' });
       } else uiText('Choose a boon', 418, 101, { color: HY.body, edge: 'line', align: 'center' });
     } else if (this.mode === 'shop') uiText(`You have ${s.gold} gold`, 418, 96, { color: HY.gold, edge: 'line', align: 'center' });
+    else if (this.mode === 'well') uiText('Embers rise from a stone well. Take one gift from it.', 418, 96, { color: HY.body, edge: 'line', align: 'center' });          // (v0.84.0)
+    else if (this.mode === 'smith') { uiText('A smith at a roadside forge. Tempers last for this run.', 418, 96, { color: HY.body, edge: 'line', align: 'center' }); uiText(`You have ${s.gold} gold`, 418, 110, { color: HY.gold, edge: 'line', align: 'center' }); }
     else if (this.mode === 'rest') uiText(s.actCamp ? 'The act is done. Sleep, and set out at first light.' : 'A quiet fire. Rest a while, or train.', 418, 96, { color: HY.body, edge: 'line', align: 'center' });
     else if (this.mode === 'event' && this.event.road) RoadEv.draw(open);
     else if (this.mode === 'event') {
@@ -797,7 +969,7 @@ const RunUI = {
       const won = s.result === 'won';
       const H = s.home || { items: [], embers: 0, pick: 0 };
       uiText(won ? 'Act 3 is done. Area ' + areaOf(s) + ' is cleared.' : H.home ? 'They head home with everything they found.' : 'He falls. The run is over.', 414, 90, { color: won || H.home ? '#ffe08c' : '#ff8a6e', edge: 'line', align: 'center' });
-      uiText(`Fights won: ${s.fights}  ·  reached row ${s.at ? Run.node(s.at).row + 1 : 0} of ${MAP_ROWS}  ·  boons: ${s.boons.length}`, 414, 104, { color: HY.body, edge: 'line', align: 'center' });
+      uiText(`Fights won: ${s.fights}  ·  reached row ${s.at ? Run.node(s.at).row + 1 : 0} of ${mapRows(s.map)}  ·  boons: ${s.boons.length}`, 414, 104, { color: HY.body, edge: 'line', align: 'center' });
       if (H.pick > 0) {
         // fallen, with a pack: the embers are safe; one item may be carried home
         uiText(`${H.embers} embers` + (H.items.length ? ` and every common part (${itemCount(Object.fromEntries(H.items))})` : '') + ' come home.', 414, 120, { color: HY.gold, edge: 'line', align: 'center' });
@@ -815,9 +987,11 @@ const RunUI = {
       uiText(`${s.embers} embers`, 606, 96, { color: HY.gold, align: 'right' });
       if (P.length) uiItems(P, 222, 110, { w: 390, cols: 2 }); else uiText('Nothing yet. Enemies drop parts when they fall.', 222, 112, { color: HY.faint });
       uiBox(222, 196, 384, 1, HY.hot[4]);
-      uiText('HE WEARS', 222, 209, { color: HY.hot[2], track: 2 });
-      if (!s.gear.length) uiText('Nothing. The Forge in town makes gear from what you bring home.', 222, 224, { color: HY.faint });
-      s.gear.forEach((p, i) => {
+      // (v0.83.0) what the lit fighter wears (Q and E: the next), not only the hero
+      const wk = this.whoKind(), wp = wk === 'hero' ? null : (s.party || []).find(p => p.kind === wk), gear = wp ? wp.gear || [] : s.gear;
+      uiText(KITS[wk].name.toUpperCase() + ' WEARS', 222, 209, { color: HY.hot[2], track: 2 });
+      if (!gear.length) uiText('Nothing. The Forge in town makes gear from what you bring home.', 222, 224, { color: HY.faint });
+      gear.forEach((p, i) => {
         const G = GEAR[p.id], y = 223 + i * 32, fx = gearText(G, p.lv);
         Town.pieceName(p.id, p.lv, 222, y, false);
         uiText(Object.entries(gearStat(G, p.lv)).map(e => statText(e[0], e[1])).join('  ·  '), 606, y, { color: HY.cream, align: 'right' });
@@ -881,7 +1055,7 @@ const RunUI = {
       uiText(ITEMS[r.item].name, L.X + 14, y + 11, { color: RARITY[ITEMS[r.item].rar].col, edge: 'line' });
       uiWrap(itemInfo(r.item), L.X + 14, y + 23, L.W - 28, { color: HY.body }, 10);
     }
-    uiKeys(this.mode === 'pack' ? [['SPACE', 'back']] : [['ARROWS', 'choose'], ['SPACE', this.mode === 'over' && !(rows[0] && rows[0].keep) ? 'go' : 'take']], 414, 352);
+    uiKeys((this.mode === 'pack' ? [['SPACE', 'back']] : [['ARROWS', 'choose'], ['SPACE', this.mode === 'over' && !(rows[0] && rows[0].keep) ? 'go' : 'take']]).concat(this.fighters().length > 1 ? [['Q E', this.mode === 'pack' ? 'fighter' : 'stats']] : []), 414, 352);          // (v0.83.0: Q E)
   },
 };
 

@@ -123,14 +123,15 @@ function scaleMask(p, n) {
 function lettersOf(s, F, track) {
   const out = [];
   let x = 0;
+  const gaps = [];          // (v0.83.0) where the spaces between words are, so a cut title's line can skip them
   for (let ch of s) {
-    if (ch === ' ') { x += F.space + track; continue; }
+    if (ch === ' ') { if (out.length) gaps.push([x - track, x + F.space + track]); x += F.space + track; continue; }
     if (!F.g[ch]) ch = F.g[ch.toUpperCase()] ? ch.toUpperCase() : '?';
     out.push([F.g[ch], x]);
     x += F.g[ch].w + 1 + track;
   }
   const last = out[out.length - 1];
-  return { out, w: last ? last[1] + last[0].w : 0 };
+  return { out, gaps, w: last ? last[1] + last[0].w : 0 };
 }
 
 // A text as a picture, kept for next time. edge: 'line' puts a dark line all the way round (large text
@@ -157,6 +158,10 @@ function textArt(s, F, n, track, color, edge, cut) {
 
   const pad = n > 1 ? 5 : 2, padX = pad + (cut ? 6 * n : 0), w = p.w + padX * 2, h = p.h + pad * 2, img = new ImageData(w, h), px = new Uint32Array(img.data.buffer);
   const on = (x, y) => { x -= padX; y -= pad; return x >= 0 && y >= 0 && x < p.w && y < p.h && p.m[y * p.w + x] === 1; };
+  // (v0.83.0) each space between words: from its middle out over every empty column of the finished letters
+  const S = n > 1 ? n : 1, empty = i => { for (let j = 0; j < p.h; j++) if (p.m[j * p.w + i]) return false; return true; };
+  const spans = L.gaps.map(([a, b]) => { let lo = Math.round((P0 + (a + b) / 2) * S), hi = lo; while (lo > 0 && empty(lo - 1)) lo--; while (hi < p.w - 1 && empty(hi + 1)) hi++; return [lo + S, hi - S + 1]; });
+  const inGap = i => spans.some(([a, b]) => i >= a && i < b);
   const near = (x, y, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + 1 && on(x + i, y + j)) return true; return false; };
   const [cr, cg, cb, ca] = cssRGB(color), dark = a => packRGB(20, 7, 8, a), halo = edge && edge !== 'line' ? cssRGB(edge) : null;
   const top = pad + P0 * n, tall = F.cap * n;
@@ -179,8 +184,9 @@ function textArt(s, F, n, track, color, edge, cut) {
       else if (halo && near(x, y, 4) && bayer(x, y) < 0.5) c = packRGB(halo[0], halo[1], halo[2], 110);
     } else if (edge) { if (near(x, y, 1) || on(x - 1, y - 2) || on(x, y - 2)) c = dark(235); }
     else if (on(x - 1, y - 1) || on(x, y - 1)) c = dark(Math.round(170 * Math.max(0.5, ca)));
-    if (!c && cutY && y - pad === cutY(x - padX) && !on(x, y)) {
-      // the cut: a hot hairline through the word, running out a little past both ends
+    if (!c && cutY && y - pad === cutY(x - padX) && !on(x, y) && !inGap(x - padX)) {
+      // the cut: a hot hairline through the word, running out a little past both ends (v0.83.0: not across the
+      // space between two words, where it read as an underscore: "THE_GATE")
       const i = x - padX, out = i < 0 ? -i : i - p.w;
       if (out < 6 * n * hash2(x, 3, 7)) c = out > 0 ? packRGB(255, 138, 58, 255) : packRGB(255, 208, 138, 255);
     }
@@ -417,8 +423,13 @@ const GEM_COL = [null, ['#c8b8a4', '#7a6a60', '#3a2e2a'], ['#fff2cc', '#ff9a4a',
 function uiGems(x, y, tier) {
   for (let i = 0; i < tier; i++) {
     const X = x - i * 5, c = GEM_COL[tier] || GEM_COL[1];
-    for (const [dx, dy] of [[1, -1], [-1, 1], [3, 1], [1, 3]]) uiPx(X + dx, y + dy, '#0a0607');
-    uiPx(X + 1, y, c[0]); uiPx(X, y + 1, c[1]); uiPx(X + 1, y + 1, c[0]); uiPx(X + 2, y + 1, c[1]); uiPx(X + 1, y + 2, c[2]);
+    // (v0.83.0) a cut gem: a 5 by 5 diamond, its upper left facet lit, the lower right in shade, a dark rim (the old
+    // plus of five pixels read as an asterisk beside a name). Centred where the old one was.
+    const rows = [[1, 1], [0, 3], [-1, 5], [0, 3], [1, 1]];
+    rows.forEach(([x0, n], j) => { uiPx(X + x0 - 1, y - 1 + j, '#0a0607'); uiPx(X + x0 + n, y - 1 + j, '#0a0607'); });
+    uiPx(X + 1, y - 2, '#0a0607'); uiPx(X + 1, y + 4, '#0a0607');
+    rows.forEach(([x0, n], j) => { for (let i = 0; i < n; i++) { const xx = x0 + i, f = xx + j; uiPx(X + xx, y - 1 + j, f <= 2 ? c[0] : f <= 3 ? c[1] : c[2]); } });
+    uiPx(X + 1, y, '#ffffff');
   }
 }
 

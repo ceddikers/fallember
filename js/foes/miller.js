@@ -336,3 +336,45 @@ if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
   mlKnock(S, t) { S.thump(t, { f0: 260, f1: 140, dur: 0.06, gain: 0.14 }); S.burst(t, { dur: 0.02, f: 1900, q: 3, gain: 0.06 }); },
 });
 if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.miller = { slant: 0, line: '#14100c', drop: '#6a6470', fill: ['#ffffff', '#ffffff', '#ece6ee', '#a8a2ac', '#3e4050'] };
+
+// ---------------------------------------------------------------- (plan 30) how he comes on, and how he falls
+// He comes on backwards: he shuffles in from off the right with his back to them, clog by clog, the stone leading,
+// stops, peers over his shoulder, says "hm", and turns round with a little hop that puffs flour off him. He falls onto
+// his back, stone and all, and lies on it like a turtle: his arms and clogs wave, he rocks side to side trying to roll
+// off it, rocks twice more, slower, and gives up, arms flopping out.
+Object.assign(ML_POSES, {
+  lfBk: mlT(-10, -20, 96, { fl: 0, go: 1, run: 1, lean: 3, tip: 6, lHx: 6, lHy: -22 }),
+  lfBkStop: mlT(-10, -20, 96, { fl: 0, lean: 2, tip: 4, lHx: 6, lHy: -22, drop: 2 }),
+  lfPeer: mlT(-10, -20, 96, { fl: 0, lean: 1, tip: -14, lHx: 6, lHy: -22, drop: 1 }),
+  lfHop: mlT(4, -22, 88, { fl: 0, air: 4, ff: 3, ffy: 2, fb: -3, fby: 2, lean: 0, tip: 0, lHx: -2, lHy: -22 }),
+  lfHopB: mlT(4, -22, 88, { fl: 1, air: 4, ff: 3, ffy: 2, fb: -3, fby: 2, lean: 0, tip: 0, lHx: -2, lHy: -22 }),
+  lfLand: mlT(10, -18, 80, { drop: 4, lean: 2, tip: 8, ff: 6, fb: -6 }),
+  lfTotter: mlT(16, -26, 30, { ff: 7, fb: -3, drop: 1, lean: -6, tip: -14, lHx: 8, lHy: -30 }),
+  lfFlat: mlT(14, -30, 10, { ff: 9, ffy: 6, fb: 4, fby: 8, drop: 4, lean: -2, tip: -10, lHx: 8, lHy: -32, ba: 84 }),
+  lfWave1: mlT(18, -34, 70, { ff: 11, ffy: 12, fb: 2, fby: 4, drop: 4, lean: -2, tip: -14, lHx: 2, lHy: -36 }),
+  lfWave2: mlT(12, -26, 98, { ff: 5, ffy: 4, fb: 7, fby: 12, drop: 4, lean: -2, tip: -6, lHx: 12, lHy: -28 }),
+  lfGiveUp: mlT(4, -14, 92, { ff: 9, ffy: 1, fb: 5, fby: 1, drop: 5, lean: -2, tip: 4, lHx: -8, lHy: -14 }),
+});
+ARRIVE.miller = {
+  len: 1.8,
+  keys: [[0, 'lfBk', 0], [0.9, 'lfBk', 0], [1.0, 'lfBkStop', 0.1], [1.18, 'lfPeer', 0.18], [1.32, 'lfPeer', 0], [1.4, 'lfHop', 0.08, 'out'], [1.44, 'lfHopB', 0.04, 'lin'], [1.54, 'lfLand', 0.1, 'in'], [1.8, 'idle', 0.26]],
+  at(v, s, p) {
+    p.go *= 1 - LIFE.k(s, 0.88, 0.1);
+    const E = LIFE.edge(v, 50);
+    return { dx: s < 0.94 ? lerp(E, 4, LIFE.k(s, 0, 0.94)) : 4 * (1 - LIFE.eo(s, 0.94, 0.12)), dy: -2 * LIFE.bump(s, 1.38, 0.16) };
+  },
+  cues: [[1.4, (V, v, t) => { Sfx.play('mlPoof'); Fx.kind('mlPuff', { x: v.u.x, y: v.u.y - 24, n: 6, r: 12, t0: t, life: 0.8, seed: 17 }); }],
+    [1.54, (V, v, t) => { Sfx.play('mlStep'); Fx.dust({ x: v.u.x, y: v.u.y, dir: 1, n: 3, t0: t }); Fx.dust({ x: v.u.x, y: v.u.y, dir: -1, n: 3, t0: t }); }]],
+};
+FALL.miller = {
+  len: 1.8, lie: 0.6,
+  keys: [[0, 'lfTotter', 0], [0.26, 'lfTotter', 0.26], [0.46, 'lfFlat', 0.2, 'in'], [0.62, 'lfWave1', 0.16], [0.78, 'lfWave2', 0.16], [0.94, 'lfWave1', 0.16], [1.1, 'lfWave2', 0.16], [1.28, 'lfWave1', 0.18], [1.5, 'lfGiveUp', 0.22, 'in']],
+  at(v, s, p) {
+    // over backwards onto the stone (a whole-body turn about his seat), then rocking on it, slower each time
+    const over = LIFE.ei(s, 0.22, 0.24), rk = s > 0.5 ? Math.sin((s - 0.5) * 9.4) * 9 * Math.max(0, 1 - (s - 0.5) / 1.1) : 0;
+    p.roll = -80 * over + rk; p.piv = 8;
+    return { dx: Math.round(10 * over), dy: Math.round(-12 * over + 3 * LIFE.bump(s, 0.46, 0.1)) };
+  },
+  cues: [[0.46, (V, v, t) => { Sfx.play('mlCrash'); Fx.kind('mlPuff', { x: v.u.x + 14, y: v.u.y - 4, n: 9, r: 18, t0: t, life: 1, seed: 33 }); Fx.dust({ x: v.u.x + 14, y: v.u.y, dir: 1, n: 5, t0: t }); Fx.dust({ x: v.u.x + 14, y: v.u.y, dir: -1, n: 5, t0: t }); LIFE.shake(V, t, 2.5, 0.22); }],
+    [0.84, () => Sfx.play('mlCreak')], [1.2, () => Sfx.play('mlCreak')]],
+};

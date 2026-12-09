@@ -726,3 +726,24 @@ Object.assign(SOUNDS, {
 ART.hunter = ART.hunterGC = ART.hunterHU;
 // (smoothing pass) the keys run on; her tail, neck and wings follow on their own springs (wyvFollow)
 smoothArt(ART.hunterHU, { hold: { hov: 1.5, lean: 1.5 } });
+
+// ---------------------------------------------------------------- (plan 30) how she falls
+// The Hunter does not crash. Beaten, she gives two slow, failing wingbeats that let her down instead of holding her
+// up, sets her feet on the floor, and stands a moment with her wings half open; then she folds one wing over herself
+// the way she would over the nest, lowers her neck and lays her head down on the floor, the gold eye closing last.
+// With her down the storm thins and goes (huStormK); one last far roll of thunder sees it off.
+Object.assign(HU_POSES, {
+  lfFail: huPose({ hov: 30, lean: -20, wing: 96, flap: 0, spread: 0.8, talon: 0.5, neck: -0.4, mouth: 0.5, tailA: 0.3, yaw: 18 }),
+  lfFailD: huPose({ hov: 14, lean: -6, wing: -10, flap: 0, spread: 0.9, talon: 0.6, neck: -0.1, mouth: 0.3, tailA: 0.4, yaw: 20 }),
+  lfSet: huPose({ hov: 2, lean: 4, wing: 50, flap: 0, spread: 0.6, talon: 0.3, neck: 0.3, look: 10, mouth: 0.2, tailA: -0.2, yaw: 20 }),
+  lfFold: huPose({ hov: 1, lean: 8, wing: 20, flap: 0, fold: 0.35, neck: 0.8, look: 24, mouth: 0.1, tailA: -0.4, tailCurl: 0.2, yaw: 20 }),
+  lfRest: huPose({ hov: 1, lean: 6, wing: -20, flap: 0, fold: 0.55, neck: 1.25, look: 40, mouth: 0, tailA: -0.5, tailCurl: 0.4, yaw: 20 }),
+});
+FALL.hunter = {
+  len: 1.8, lie: 0.6,
+  keys: [[0, 'lfFail', 0], [0.22, 'lfFailD', 0.22], [0.44, 'lfFail', 0.22], [0.7, 'lfSet', 0.26, 'in'], [0.92, 'lfSet', 0], [1.3, 'lfFold', 0.38], [1.8, 'lfRest', 0.5]],
+  cues: [[0.2, () => Sfx.play('huBeat')], [0.6, () => Sfx.play('huBeat')],
+    [0.7, (V, v, t) => { Sfx.play('huLand'); Fx.dust({ x: v.u.x - 20, y: v.u.y, dir: -1, n: 6, t0: t }); Fx.dust({ x: v.u.x + 20, y: v.u.y, dir: 1, n: 6, t0: t }); LIFE.shake(V, t, 2, 0.25); }],
+    [1.3, () => Sfx.play('huBeat')],
+    [1.7, (V, v, t) => { Sfx.play('huFarThunder'); Fx.dust({ x: v.u.x - 36, y: v.u.y, dir: -1, n: 3, t0: t }); }]],
+};

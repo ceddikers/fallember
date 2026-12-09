@@ -37,6 +37,8 @@ const ITEMS = {
   shellScale:  { name: 'Shell Scale', rar: 1, kind: 'part', from: 'shellbeast' },
   tidePlate:   { name: 'Tide Plate', rar: 2, kind: 'part', from: 'shellbeast' },
   brineHeart:  { name: 'Brine Heart', rar: 3, kind: 'part', from: 'shellbeast' },
+  // (plan 30) area 1's rare runaway: only a Quickscale that is caught gives one (js/foes/quickscale-moves.js)
+  quicksilverScale: { name: 'Quicksilver Scale', rar: 3, kind: 'part', from: 'quickscale' },
   emberShard:  { name: 'Ember Shard', rar: 2, kind: 'essence' },
   frostBloom:  { name: 'Frost Bloom', rar: 2, kind: 'essence' },
   stormGlass:  { name: 'Storm Glass', rar: 2, kind: 'essence' },
@@ -54,6 +56,7 @@ const DROPS_OF = {
   duskwing: ['duskFeather', 'hookedTalon', 'redCrest'],
   golem: ['runedStone', 'ironBand', 'runeCore'],
   shellbeast: ['shellScale', 'tidePlate', 'brineHeart'],
+  quickscale: ['quicksilverScale'],          // (plan 30: one, every time it is caught; never from the tables)
 };
 const ELITE_KIND = { golem: true };
 

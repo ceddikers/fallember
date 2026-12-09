@@ -677,3 +677,59 @@ if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.stalker = {
 
 // (smoothing pass, 2026-12-06) keys run on, holds settle, the plumes and wing sweep drag
 smoothArt(ART.stalker, { lag: { crest: 0.07, ws: 0.04 }, hold: { crouch: 1, head: 3, lean: 1 } });
+
+// ---------------------------------------------------------------- (plan 30) how it comes on, and how it falls
+// It comes on out of the reeds: a stand of reeds at the right of the field, and it steps out through them, slow and
+// high, one long leg at a time, the reeds swinging back behind it; it stops, draws one foot up under it, turns its
+// head to look at them down its beak and raises its crest, then sets the foot down. It falls into the water: its long
+// neck folds, the legs give, and it sinks down into the mere, the plumes last; rings spread on the water and settle.
+Object.assign(MS_POSES, {
+  lfStep: msPose({ run: 1, crouch: 2, lean: 4, neck: -0.2, head: 2, crest: 0.3, yaw: 18 }),
+  lfStop: msPose({ crouch: 3, lean: 2, neck: -0.5, head: 0, crest: 0.5, yaw: 20 }),
+  lfLook: msPose({ crouch: 1, lean: -2, neck: -0.8, head: -6, crest: 1, lift: 1, wo: 0.15, wu: -40, yaw: 16, hyaw: 0 }),
+  lfFold: msPose({ crouch: 8, lean: 8, neck: 0.4, neckA: 50, head: 10, wo: 0.35, wu: -20, ws: -10, crest: 0.4, mouth: 0.3, yaw: 16, gz: 1 }),
+  lfSunk: msPose({ crouch: 36, lean: 16, neck: 0.85, neckA: 60, head: -6, wo: 0.55, wu: -20, ws: -20, crest: 0, mouth: 0.1, yaw: 14, gz: 1 }),
+});
+// The reeds it steps out through: a stand of stalks rooted in the water, each a curve to its tip, swung aside as
+// it passes and swinging back after it, rocking to rest; they thin out of sight at the end. e: x, y, n, seed, push
+// (when it passes through, seconds after t0)
+FX_KINDS.msReeds = (q, e, u, dt) => {
+  const fade = 1 - smooth(clamp((u - 0.75) / 0.25, 0, 1)), cols = ['#0e1a16', '#1e3428', '#3a5a3c', '#6a8a5a'];
+  for (let i = 0; i < e.n; i++) {
+    const h = j => hash2(i, j, e.seed), x0 = e.x + (h(1) - 0.5) * 34, H = 34 + h(2) * 30, a0 = (h(3) - 0.5) * 0.25;
+    if (h(7) > fade * 1.4) continue;
+    const at = dt - e.push - (x0 - e.x) * 0.004, sw = at < 0 ? 0 : Math.sin(at * 7) * Math.exp(-at * 2.2) * (0.9 + 0.3 * h(4)) * (at < 0.12 ? at / 0.12 : 1);
+    const lean = a0 - sw * 0.9, col = cols[1 + Math.floor(h(5) * 2)];
+    let px = x0, py = e.y;
+    for (let k = 1; k <= 12; k++) {
+      const s = k / 12, x = x0 + Math.sin(lean * s * s * 1.4) * H * s, y = e.y - Math.cos(lean * s * 0.6) * H * s;
+      skLine(q, Math.round(px), Math.round(py), Math.round(x), Math.round(y), k > 9 ? cols[3] : k < 3 ? cols[0] : col);
+      px = x; py = y;
+    }
+    if (h(6) < 0.4) { fxPx(q, Math.round(px), Math.round(py), cols[3]); fxPx(q, Math.round(px), Math.round(py) + 1, cols[2]); fxPx(q, Math.round(px), Math.round(py) + 2, cols[2]); }
+  }
+};
+ARRIVE.stalker = {
+  len: 1.85,
+  keys: [[0, 'lfStep', 0], [0.96, 'lfStep', 0], [1.1, 'lfStop', 0.14], [1.32, 'lfLook', 0.22], [1.56, 'lfLook', 0], [1.85, 'idle', 0.29]],
+  at(v, s, p) {
+    p.run *= 1 - LIFE.k(s, 0.94, 0.14);
+    const E = LIFE.edge(v, 40), k = LIFE.k(s, 0, 1.06);
+    return { dx: Math.round(E * (1 - k) * (1 - 0.5 * k)) };
+  },
+  cues: [[0, (V, v, t) => Fx.kind('msReeds', { x: v.u.x + LIFE.edge(v, -70), y: v.u.y + 2, n: 11, seed: 9, push: 0.4, t0: t, life: 2.6 })],
+    [0.36, (V, v, t) => Fx.kind('msSplash', { x: v.x, y: v.u.y + 1, t0: t, life: 0.6, n: 7, s: 0.6, seed: 21 })],
+    [1.32, () => Sfx.play('msCroak')]],
+};
+FALL.stalker = {
+  len: 1.8, lie: 0.3,
+  keys: [[0, 'lfFold', 0], [0.3, 'lfFold', 0.3], [1.0, 'lfSunk', 0.7, 'in']],
+  at(v, s, p) {
+    // down into the water: the body sinks below its surface and the water closes over it
+    const k = LIFE.ei(s, 0.5, 0.9);
+    return { dy: Math.round(14 * k), alpha: 1 - LIFE.k(s, 0.9, 0.6) };
+  },
+  cues: [[0.05, () => Sfx.play('msCroak')], [0.62, (V, v, t) => { Sfx.play('msStep'); Fx.kind('msSplash', { x: v.u.x, y: v.u.y + 1, t0: t, life: 0.7, n: 10, s: 0.8, seed: 31 }); }],
+    [0.8, (V, v, t) => { for (let i = 0; i < 3; i++) Fx.ring({ x: v.u.x - 4, y: v.u.y + 1, r0: 4, r1: 30 + i * 10, ry: 0.22, t0: t + i * 0.35, life: 1.1, tones: MS_FXC.ring }); }],
+    [1.3, () => Sfx.play('msStep')]],
+};

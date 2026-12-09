@@ -98,7 +98,7 @@ function sqRig(p) {
   G.elL = bwElbow(G.sL, G.handL, SQ.arm[0], SQ.arm[1]);
   // the wheel: on the hook, or free; it never sinks into the floor
   const wm = clamp(p.wm || 0, 0, 1);
-  G.hub = { x: lerp(G.hook.x, p.wx, wm), y: Math.min(-SQ_R, lerp(G.hook.y, p.wy, wm)) };
+  G.hub = { x: lerp(G.hook.x, p.wx, wm), y: Math.min(-SQ_R * (1 - 0.72 * (p.wf || 0)), lerp(G.hook.y, p.wy, wm)) };          // (plan 30, wf: it lies flat on the floor)
   // its turn: what it's given, plus the roll its travel gives it (the walk's too)
   G.rot = (p.wr || 0) + (G.hub.x + (p.adv || 0) * 120) / SQ_R / D2R;
   return G;
@@ -107,12 +107,13 @@ function sqRig(p) {
 // ---------------------------------------------------------------- the wheel
 // face-on (slant 1) or seen more and more edge-on (slant to 0) as it spins like a coin; hoops: how many of its two
 // iron hoops are whole (the outer one breaks first)
-function sqWheel(c, rot, slant, R, hoops) {
-  const sl = clamp(slant, 0.12, 1), rx = SQ_R * sl, ry = SQ_R, P = (x, y) => ({ x: c.x + x, y: c.y + y });
-  const ring = (kx, ky, dx = 0) => { const pts = []; for (let i = 0; i < 24; i++) { const t = i / 24 * TAU; pts.push(P(Math.cos(t) * kx + dx, Math.sin(t) * ky)); } return pts; };
+// (plan 30) flat 0..1: tipped over, lying on the floor (seen from above at a slant, its edge below it)
+function sqWheel(c, rot, slant, R, hoops, flat = 0) {
+  const sl = clamp(slant, 0.12, 1), rx = SQ_R * lerp(sl, 1, flat), ry = SQ_R * (1 - 0.72 * flat), P = (x, y) => ({ x: c.x + x, y: c.y + y });
+  const ring = (kx, ky, dx = 0, dy = 0) => { const pts = []; for (let i = 0; i < 24; i++) { const t = i / 24 * TAU; pts.push(P(Math.cos(t) * kx + dx, Math.sin(t) * ky + dy)); } return pts; };
   // its thickness: the far rim showing to one side (the edge, lit less), then the face
   const th = lerp(3.2, 1.6, sl);
-  prPart(); prPoly(ring(rx, ry, -th), R.stoneF, 0.5);
+  prPart(); prPoly(ring(rx, ry, -th * (1 - flat), 3 * flat), R.stoneF, 0.5);
   prPart(); prPoly(ring(rx, ry), R.stone, 0.75);
   // the furrows dressed into the face, turning with it (squeezed as it turns edge-on)
   const r0 = rot * D2R;
@@ -155,7 +156,7 @@ function sqRope(G, col) {
 
 // ---------------------------------------------------------------- his poses
 // t(near hand x, y, pole angle, other channels)
-const SQ_BASE = Object.assign({}, CAST_BASE, { fl: 1, pa: 52, wm: 0, wx: 24, wy: -12, wr: 0, coin: 0, rope: 0, lf: 0, go: 0, gait: 0, run: 0, glow: 0 });
+const SQ_BASE = Object.assign({}, CAST_BASE, { fl: 1, pa: 52, wm: 0, wx: 24, wy: -12, wr: 0, coin: 0, rope: 0, lf: 0, go: 0, gait: 0, run: 0, glow: 0, wf: 0 });
 const sqT = (hx, hy, turn, o = {}) => Object.assign({}, SQ_BASE, { rHx: hx, rHy: hy, pa: turn }, o);
 const SQ_POSES = (function () {
   const P = {};
@@ -287,9 +288,12 @@ ART.sackhead = {
   draw(p, st, o = {}) {
     const ch = castRamps(SQ), R = SQ.R, G = sqRig(p);
     const far = Math.max(90, G.hub.x + SQ_R + 8), up = Math.min(-140, G.hub.y - SQ_R - 8, G.headY - 8);
-    prBegin(-90, up, far, 16);
+    prBegin(Math.min(-90, G.hub.x - SQ_R - 8), up, far, 16);
     const slant = p.coin > 0.01 ? lerp(1, Math.abs(Math.cos((p.cs || 0) * D2R)), clamp(p.coin, 0, 1)) : 1;
     const hoops = p.pl == null ? 2 : p.pl;
+    // (plan 30) the wheel behind him (he sits against it as he falls): drawn first
+    const wBack = G.hub.x < -4;
+    if (wBack) sqWheel(G.hub, G.rot, slant, R, hoops, clamp(p.wf || 0, 0, 1));
     // behind him: the far arm (on the pole, or out for balance)
     castArm(G.sL, G.elL, G.handL, R.shirtF, R.leather, 1.9);
     // his legs, his body, the sack
@@ -301,7 +305,7 @@ ART.sackhead = {
     prPart(); prEll(nk, 3.2, 1.1, R.sack, 0.4);
     prLine({ x: nk.x - 2, y: nk.y + 1 }, { x: nk.x - 4, y: nk.y + 5 }, R.sack.d, true);
     // the wheel, the pole, the rope, his near arm over them
-    sqWheel(G.hub, G.rot, slant, R, hoops);
+    if (!wBack) sqWheel(G.hub, G.rot, slant, R, hoops, clamp(p.wf || 0, 0, 1));
     sqPole(G, R);
     if (p.rope > 0.5) sqRope(G, R.sack.l);
     castArm(G.sR, G.elR, G.hand, R.shirt, R.leather, 2);
@@ -442,3 +446,52 @@ if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
 
 // his numbers: rust on burlap, a little crooked
 if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.sackhead = { slant: 0.08, line: '#1a0a04', drop: '#3a1a0c', fill: ['#ffffff', '#ffe0c0', '#f0a060', '#b04a22', '#4a1c0c'] };
+
+// ---------------------------------------------------------------- (plan 30) how he comes on, and how he falls
+// He comes on chasing his wheel: it bowls in on its own from off the right, slowing, and rocks to a stop; he hurries in
+// after it, pole out, and hooks its pin just as it settles, like catching a dog by the collar. He falls sitting down:
+// knocked back, the wheel swept round behind him on the pole, he sits down hard against it, head lolling; then the
+// wheel rolls away on its own, he tips over backwards with his feet in the air, and the wheel wobbles, falls over flat
+// and rattles still, without him.
+Object.assign(SQ_POSES, {
+  lfChase: sqT(15, -34, 6, { go: 1, run: 1, lean: 5, tip: 8, wm: 1, wy: -12, lf: 0 }),
+  lfReach: sqT(10, -26, 36, { ff: 11, fb: -8, drop: 4, lean: 6, tip: 12, wm: 1, wy: -12 }),
+  lfHooked: sqT(12, -30, 50, { ff: 8, fb: -6, drop: 1, lean: 3, tip: 2 }),
+  lfStag: sqT(4, -34, 96, { ff: 3, fb: -10, drop: 3, lean: -4, tip: -18 }),
+  lfSwing: sqT(-2, -30, 160, { ff: 6, fb: -9, drop: 8, lean: -3, tip: -8, wm: 0.4, wx: -14, wy: -12 }),
+  lfSit: sqT(8, -27, -66, { ff: 15, fb: 11, drop: 20, lean: -2, tip: 10, wm: 1, wx: -13, wy: -12, lf: 1, lHx: 10, lHy: -24 }),
+  lfLoll: sqT(8, -26, -60, { ff: 16, fb: 12, drop: 20, lean: -2, tip: 26, wm: 1, wx: -13, wy: -12, lf: 1, lHx: 10, lHy: -23 }),
+  lfBack: sqT(0, -32, -120, { ff: 17, ffy: 7, fb: 13, fby: 5, drop: 21, lean: -8, tip: -14, wm: 1, wx: -64, wy: -12, lf: 1, lHx: -4, lHy: -26 }),
+  lfOut: sqT(2, -28, -104, { ff: 17, ffy: 1, fb: 13, fby: 0, drop: 21, lean: -7, tip: -6, wm: 1, wx: -76, wy: -12, lf: 1, lHx: -2, lHy: -24 }),
+});
+// the wheel bowled in ahead of him: x from where it stops (pixels, + to the right), and his own
+const sqArrW = (v, s) => { const k = LIFE.k(s, 0, 0.86); return LIFE.edge(v, 30) * (1 - k) * (1 - k) + (s > 0.86 ? 2.5 * Math.sin((s - 0.86) * 26) * Math.max(0, 1 - (s - 0.86) / 0.3) : 0); };
+const sqArrB = (v, s) => { const E = LIFE.edge(v, 90); return s < 1.02 ? lerp(E, 7, LIFE.k(s, 0, 1.02)) : 7 * (1 - LIFE.eo(s, 1.02, 0.26)); };
+ARRIVE.sackhead = {
+  len: 1.7,
+  keys: [[0, 'lfChase', 0], [0.98, 'lfChase', 0], [1.14, 'lfReach', 0.16], [1.32, 'lfHooked', 0.18], [1.7, 'idle', 0.34]],
+  at(v, s, p) {
+    const b = sqArrB(v, s), w = sqArrW(v, s);
+    p.wx = 24 + b - w;                                         // the wheel where it rolled to, in his own space
+    p.wr -= b / SQ_R / D2R;                                   // (it turns by its own travel, not his)
+    p.go = clamp(p.go, 0, 1) * (s < 1.02 ? 1 : 1 - LIFE.k(s, 1.02, 0.2));
+    return { dx: b };
+  },
+  cues: [[0.02, () => Sfx.play('sqRoll')], [0.86, (V, v, t) => { Sfx.play('sqStone'); Fx.dust({ x: v.u.x - 26, y: v.u.y, dir: 1, n: 4, t0: t }); }],
+    [1.3, (V, v, t) => { Sfx.play('sqClank'); Fx.sparks({ x: v.u.x - 25, y: v.u.y - 13, dx: 1, dy: -0.6, n: 4, speed: 50, t0: t, tones: SQ_TONE.slice(0, 3) }); }]],
+};
+FALL.sackhead = {
+  len: 1.8, lie: 0.6,
+  keys: [[0, 'lfStag', 0], [0.2, 'lfStag', 0.2], [0.36, 'lfSwing', 0.16], [0.52, 'lfSit', 0.16, 'in'], [0.66, 'lfSit', 0], [0.86, 'lfLoll', 0.2], [0.94, 'lfLoll', 0], [1.14, 'lfBack', 0.2, 'in'], [1.36, 'lfOut', 0.22]],
+  at(v, s, p) {
+    // once he's off it, the wheel rolls away on its own, rocks, and falls over flat with a bounce and a rattle
+    if (s > 0.94) { const k = LIFE.k(s, 0.94, 0.5); p.wx = -13 - 66 * (1 - (1 - k) * (1 - k)); }
+    const r = LIFE.k(s, 1.44, 0.16);
+    p.wr += 12 * Math.sin((s - 1.44) * 30) * r * (1 - LIFE.k(s, 1.5, 0.1));
+    p.wf = s < 1.5 ? 0 : s < 1.62 ? LIFE.ei(s, 1.5, 0.12) : 1 - 0.12 * LIFE.bump(s, 1.62, 0.1) - 0.04 * LIFE.bump(s, 1.72, 0.06);
+  },
+  cues: [[0.52, (V, v, t) => { Sfx.play('thud'); Fx.dust({ x: v.u.x + 4, y: v.u.y, dir: -1, n: 5, t0: t }); }],
+    [0.94, () => Sfx.play('sqRoll')], [1.14, (V, v, t) => Fx.dust({ x: v.u.x - 6, y: v.u.y, dir: 1, n: 3, t0: t })],
+    [1.62, (V, v, t) => { Sfx.play('sqStone'); Fx.dust({ x: v.u.x + 80, y: v.u.y, dir: 1, n: 5, t0: t }); Fx.dust({ x: v.u.x + 80, y: v.u.y, dir: -1, n: 5, t0: t }); LIFE.shake(V, t, 1.2, 0.15); }],
+    [1.72, () => Sfx.play('sqClank')]],
+};

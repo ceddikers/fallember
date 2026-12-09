@@ -13,9 +13,11 @@
   const done = store();
   window.autorunReport = () => store();
   if (done.length >= N) { document.title = 'AUTORUN DONE ' + TAG + ' ' + done.length; return; }
-  const idx = done.length, SEED = 1000 * Math.round(SKILL * 100) + idx + 1;
+  const idx = Q.has('idx') ? +Q.get('idx') + done.length : done.length, SEED = 1000 * Math.round(SKILL * 100) + idx + 1;
 
   Store.canWrite = false;
+  // (v0.84.0) &oldmap=1: every act on act 1's map size and without the new stops, to compare against
+  if (Q.get('oldmap') === '1') { MAP_SIZE[2] = MAP_SIZE[3] = MAP_SIZE[1]; mapExtras = () => {}; }
   Settings.music = false; Settings.sound = false; if ('sfxVol' in Settings) Settings.sfxVol = 0;
   // fights are never drawn; the game's own clock never runs
   render = () => {};
@@ -81,9 +83,12 @@
     if (App.screen === 'run' && RunUI.mode === 'map' && Q.get('route') !== 'first' && Run.s) {
       const nx = Run.next(), s = Run.s;
       const fr = [s.hp / s.hpMax, ...(s.party || []).map(p => p.hp / p.hpMax)], frac = fr.reduce((a, b) => a + b, 0) / fr.length;
-      const score = n => ({ rest: frac < 0.75 ? 3 : 0.5, shop: frac < 0.6 ? 2.5 : 1, treasure: 1.5, event: 1, fight: 1.2, boss: 1, elite: frac > 0.75 ? 1.3 : frac > 0.5 ? 0.6 : 0.1 })[n.type] ?? 1;
+      const score = n => ({ rest: frac < 0.75 ? 3 : 0.5, shop: frac < 0.6 ? 2.5 : 1, treasure: 1.5, event: 1, fight: 1.2, boss: 1, elite: frac > 0.75 ? 1.3 : frac > 0.5 ? 0.6 : 0.1, well: frac < 0.6 ? 2.6 : 1.1, smith: 1.1, unknown: 1.15 })[n.type] ?? 1;          // (v0.84.0: wells, smiths, Unknowns)
       if (nx.length > 1) { let b = 0; nx.forEach((n, i) => { if (score(n) > score(nx[b])) b = i; }); RunUI.sel = b; }
     }
+    // (v0.84.0) at a Smith: temper the first piece if there's gold for it, else leave; at a Well, drink when hurt
+    if (App.screen === 'run' && RunUI.mode === 'smith' && Run.s) { const rows = RunUI.rows(); RunUI.sel = rows[0] && rows[0].price && Run.s.gold >= rows[0].price ? 0 : rows.length - 1; }
+    if (App.screen === 'run' && RunUI.mode === 'well' && Run.s) { const rows = RunUI.rows(), s = Run.s, fr = [s.hp / s.hpMax, ...(s.party || []).map(p => p.hp / p.hpMax)], frac = fr.reduce((a, b) => a + b, 0) / fr.length; RunUI.sel = frac < 0.7 ? rows.findIndex(r => /^Drink/.test(r.label)) : 0; }
     // Sable at the crossroads ("Best at level 9"): a careful player walks round unless the party is near her level
     // (&sable=1: always fight her, as the autopilot did before)
     // (v0.65.0: her choice is in the crossroads scene now)
@@ -102,7 +107,7 @@
   const ch = new MessageChannel();
   ch.port1.onmessage = () => {
     const t0 = performance.now();
-    try { while (!ended && performance.now() - t0 < 40) step(); } catch (e) { R.errs.push('driver: ' + e.message); finish('error'); }
+    try { while (!ended && performance.now() - t0 < 40) step(); } catch (e) { R.errs.push('driver: ' + e.message + ' | ' + String(e.stack || '').split(String.fromCharCode(10)).slice(1, 6).map(l => l.trim()).join(' < ')); finish('error'); }
     if (!ended) ch.port2.postMessage(0);
   };
   window.addEventListener('load', () => { App.last = now; setTimeout(() => ch.port2.postMessage(0), 0); });

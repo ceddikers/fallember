@@ -241,6 +241,8 @@ const FIGHT_MODS = {
   // (plan 21) Sable's boons
   foeLate: 0,         // each enemy's first turn comes this share of a turn later
   startWard: 0,       // each hero starts the fight with a ward worth this share of their health (it lasts until it breaks)
+  // (plan 30) the Quickscale's boots
+  sidestep: 0,        // the chance an enemy blow that wasn't blocked or dodged in time misses all the same
 };
 // How two sources of the same change combine (a run's boons and the pieces worn): multiplied, the
 // lower, the higher, or (anything not named here) added.
@@ -1011,6 +1013,12 @@ function fightResolve(F, a, b) {
   // a blow with hop k lands on the k-th enemy standing after the one the move was first aimed at, wrapping round (with
   // one enemy, that one again; hop 0, the first). A move with hops: true goes on while any enemy stands.
   if (attacking && b.def.hop != null) { const L = F.living('enemy'); a.hop0 = a.hop0 || a.target; if (L.length) a.target = L[(Math.max(0, L.indexOf(a.hop0)) + b.def.hop) % L.length]; }
+  // (v0.84.0) a fighter swapped off the field partway through an enemy's move is not hit on the bench: the blow goes to
+  // whoever took their place (or anyone standing). Found by tools/autorun.js: Sable's row moves aim every blow at the start
+  if (!attacking && a.target && a.target.side === 'hero' && !F.units.includes(a.target)) {
+    const was = a.target, inn = F.units.find(q => q.side === 'hero' && !q.down && Math.abs(q.x - was.x) < 1) || F.living('hero')[0];
+    if (inn) { for (const q of a.blows) if (q.tgt === was) q.tgt = inn; a.target = inn; }
+  }
   const spread = fightSpread(F);
   const cast = m.kind === 'cast', beat = !!b.def.beat, auto = b.input === 'auto', phys = (b.def.str || 0) > (b.def.mag || 0);
   const timing = (cast ? fightCastMul(a) * (auto && b.def.from != null ? fightChargeMul(a, b) / fightChargeMul(a) : 1) : auto ? fightChargeMul(a, b) : DMG_MULT[g])
@@ -1091,7 +1099,7 @@ function fightResolve(F, a, b) {
     const boost = (fightKin(a.actor) && fightKin(a.actor).mul || 1) * (M.streakMul ? 1 + M.streakMul * Math.min(M.streakCap, F.streak || 0) : 1) * M.glassMul * (M.firstMul && !a.actor.acted ? 1 + M.firstMul : 1)
       * (M.lowMul && a.actor.hp < a.actor.hpMax / 3 ? 1 + M.lowMul : 1) * (1 + a.primed)
       * (M.lowFoeMul && a.target.hp < a.target.hpMax / 4 ? 1 + M.lowFoeMul : 1) * (M.fallMul ? 1 + M.fallMul * (F.fallen || 0) : 1);
-    const sure = (a.veilShot && g !== 'miss') || clean && ((M.critBroken && a.target.broken) || (M.openCrit && !a.target.opened) || (a.actor.steadyMax && a.actor.steady >= a.actor.steadyMax) || (b.def.sureAt && a.target.marks >= b.def.sureAt) || b.def.sureCrit);          // (v0.82.0) a.veilShot: her shot out of the mist crits on any hit that lands          // (v0.62.1) sureCrit: Hawk Dive, from above
+    const sure = (a.veilShot && g !== 'miss') || (a.target.softBack && g !== 'miss' && (b.def.str || 0) > (b.def.mag || 0)) || clean && ((M.critBroken && a.target.broken) || (M.openCrit && !a.target.opened) || (a.actor.steadyMax && a.actor.steady >= a.actor.steadyMax) || (b.def.sureAt && a.target.marks >= b.def.sureAt) || b.def.sureCrit);          // (plan 30) softBack: a Rockjaw turned away, any blow in time crits          // (v0.82.0) a.veilShot: her shot out of the mist crits on any hit that lands          // (v0.62.1) sureCrit: Hawk Dive, from above
     // (v0.26.0) Marks: a finisher takes them all, and hits harder for each
     // (v0.27.2) a golden Mark counts as GOLD_MARK of them
     const worth = markWorth(F, a.target), gold0 = a.target.gold || 0;
@@ -1119,6 +1127,7 @@ function fightResolve(F, a, b) {
     const blindMiss = inTime && !clean && phys && fxHas(a.actor, 'blind');
     evaded = blindMiss || inTime && !a.actor.markMax && !b.def.noEvade && (b.def.str || 0) > (b.def.mag || 0) && (!!(F.script && F.script.evade && F.script.evade(F, a, b))
       || (!(perfectSoFar && (a.target.st.eva || 0) < EVA_HIGH) && fightEvade(F, a.target, clean)));
+    if (a.target.slips && typeof qsSlip === 'function') evaded = blindMiss || qsSlip(F, a, b, inTime, clean, phys);          // (plan 30, Quickscale) its own way of slipping blows, spells too
     crit = !evaded && inTime && (sure || fightCrit(F, a.actor, clean));
     if (clean && !evaded) a.target.opened = true;
     dmg = evaded ? 0 : fightDamage(b.def.partner && a.partner ? a.partner : a.actor, a.target, b.def, m, boost * (m.cost ? M.skillMul : 1) * timing * reap * (crit ? critMul(a.actor) : M.nonCritMul) * (a.target.broken ? M.breakMult : 1) * spread, F.K);
@@ -1149,6 +1158,7 @@ function fightResolve(F, a, b) {
       const rp = allB && b.def.reap && inTime && o.marks ? 1 + (b.def.reap + (M.reapMore || 0)) * markWorth(F, o) : 1;
       if (rp > 1) { o.marks = 0; o.gold = 0; }
       splash.push({ unit: o, arc, marked: mk > 0, dmg: fightDamage(by, o, b.def, m, rp * boost * (arc ? ECHO_ARC : pierce ? pierce : 1) * (m.cost ? M.skillMul : 1) * timing * (crit ? critMul(a.actor) : 1) * (o.broken ? M.breakMult : 1) * fightSpread(F), F.K) });
+      if (o.slips && typeof qsSplashSlip === 'function' && qsSplashSlip(F, a, b, o, inTime, clean)) Object.assign(splash[splash.length - 1], { dmg: 0, evaded: true });          // (plan 30, Quickscale)
     }
     // (healAll: the blow also mends every hero standing, MAG times it, by this press's timing)
     if (b.def.healAll) for (const h of F.living('hero')) {
@@ -1204,8 +1214,10 @@ function fightResolve(F, a, b) {
       if (inTime && M.thorn && !a.actor.down) thorn = Math.max(1, Math.round(full * M.thorn));          // (v0.27.1, Barbed Guard)
       if (g === 'clean' && M.blockHeal && !a.target.down) { heal = Math.min(a.target.hpMax - a.target.hp, Math.ceil(a.target.hpMax * M.blockHeal)); a.target.hp += heal; }
     }
+    // (plan 30, Quickstep Boots) a blow not blocked or dodged in time may miss them all the same
+    if (!inTime && dmg > 0 && M.sidestep && !a.target.down && F.critRng() < M.sidestep) { dmg = 0; b.sidestep = true; }
     // a blow taken in full can Slow the hero (the golem's ground pound knocks him off his feet)
-    if (b.def.slow && !inTime && !a.target.down) { a.target.slow = Math.max(a.target.slow, b.def.slow); a.target.haste = 0; tempo = { unit: a.target, kind: 'slow', n: b.def.slow }; }
+    if (b.def.slow && !inTime && !b.sidestep && !a.target.down) { a.target.slow = Math.max(a.target.slow, b.def.slow); a.target.haste = 0; tempo = { unit: a.target, kind: 'slow', n: b.def.slow }; }
   }
   // (v0.31.0) statuses: a blow that lands wakes a sleeper and shatters ice (for more); inflict lays one on the target
   // (a party member's in time, an enemy's taken in full), grant on the ally (or the whole party) a move aims at
@@ -1215,7 +1227,7 @@ function fightResolve(F, a, b) {
   // (plan 16, Thunder Ram) b.def.shock: an enemy blow whose inflict also goes off on a merely good block; only a
   // perfect block (or a dodge in time) is safe
   const shockGood = !attacking && b.def.shock && g === 'good' && b.key !== 'dodge';
-  if (inf && (attacking ? (b.def.cleanOnly ? g === 'clean' : inTime) && !evaded && !b.def.ally : !inTime || shockGood)) for (const t of [a.target, ...splash.map(s => s.unit)]) fightAfflict(F, t, inf.id, { n: inf.n, by: a.actor });
+  if (inf && (attacking ? (b.def.cleanOnly ? g === 'clean' : inTime) && !evaded && !b.def.ally : (!inTime && !b.sidestep) || shockGood)) for (const t of [a.target, ...splash.map(s => s.unit)]) fightAfflict(F, t, inf.id, { n: inf.n, by: a.actor });
   // (v0.82.0, plan 29) slows: a party blow that Slows (that many of its turns); ground: one that hangs out of reach is
   // pulled down to the floor for that many turns (one already down loses time instead). cleanOnly as for inflict.
   if (attacking && (b.def.slows || b.def.ground) && (b.def.cleanOnly ? g === 'clean' : inTime) && !evaded) for (const t of [a.target, ...splash.map(s => s.unit)]) {
@@ -1337,7 +1349,7 @@ function fightResolve(F, a, b) {
   if (crit) S.crits++;
   a.bi++; a.lastL = b.L;
   if ((m.spread || m.plan) && a.blows[a.bi]) { const nb = a.blows[a.bi];          // (m.plan: blows it aimed itself, v0.63.0)
-  if (nb.tgt.down) nb.tgt = F.living('hero')[0] || nb.tgt; a.target = nb.tgt; }
+  if (nb.tgt.down || (nb.tgt.side === 'hero' && !F.units.includes(nb.tgt))) nb.tgt = F.living('hero')[0] || nb.tgt; a.target = nb.tgt; }          // (v0.84.0: or swapped off)
   // her Echo: the spell's last blow, with every key in time
   if (attacking && a.bi >= a.blows.length && m.echo && a.actor.echoMax && fightPresses(a).every(q => q.grade === 'clean' || q.grade === 'good')) {
     const E = a.actor.echoes; E.push(m.echo); if (E.length > a.actor.echoMax) E.shift(); a.echoed = m.echo;

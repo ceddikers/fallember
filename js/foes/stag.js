@@ -841,3 +841,43 @@ NUM_STYLE.stag = {
 
 // (smoothing pass, 2026-12-06) keys run on, holds settle, ears and tail drag
 smoothArt(ART.stag, { lag: { ear: 0.05, tail: 0.07 }, hold: { crouch: 1, head: 2, lean: 1 } });
+
+// ---------------------------------------------------------------- (plan 30) how it comes on, and how it falls
+// It comes on out of its mist (an elite: a set piece, but short): a bank of mist stands at the right of the field and
+// it walks out of it slow and tall, the mist peeling off its hide; it stops, rears up with the frost light blooming
+// in its antlers, bellows, and comes down on both forehooves: frost cracks out across the floor both ways and it
+// stands, head low, antlers lit, then settles. It falls with dignity: it staggers a step, its forelegs fold and it
+// kneels, the head held up a moment; then the head bows to the floor, the frost light drains out of the antlers from
+// the tips in, and the mist takes it from the legs up until there is only mist, which thins away.
+Object.assign(SG_POSES, {
+  lfWalk: sgPose({ go: 1, yaw: 2, lean: 1, neck: 56, head: -14, tail: 10, ear: 0.2, blue: 0.2 }),
+  lfStop: sgPose({ yaw: 2, lean: 0, crouch: 1, neck: 62, head: -8, ear: 0.4, tail: 14, blue: 0.3 }),
+  lfStag: sgPose({ yaw: 6, lean: -4, crouch: 2, bx: -3, neck: 48, head: -24, ear: 1, tail: 0, hyaw: 14, fx: -3, blue: 0.2 }),
+  lfKneel: sgPose({ yaw: 6, crouch: 8, lean: 14, sit: 0.3, fold: 1, bx: 2, neck: 44, head: -18, ear: 0.6, tail: 0, blue: 0.3 }),
+  lfBow: sgPose({ yaw: 6, crouch: 13, lean: 8, sit: 1, fold: 1, neck: 8, head: -60, ear: 0.6, tail: -4, blue: 0 }),
+});
+ARRIVE.stag = {
+  len: 2.0,
+  keys: [[0, 'lfWalk', 0], [0.78, 'lfWalk', 0], [0.92, 'lfStop', 0.14], [1.14, 'stUp', 0.22], [1.28, 'stTop', 0.14], [1.46, 'stDown', 0.18, 'in'], [1.66, 'stStamp2F', 0.2], [2.0, 'idle', 0.34]],
+  at(v, s, p) {
+    p.go *= 1 - LIFE.k(s, 0.74, 0.18);
+    p.mist = Math.max(p.mist || 0, 1 - LIFE.k(s, 0.12, 0.5));
+    const E = LIFE.edge(v, 40), k = LIFE.k(s, 0, 0.92);
+    return { dx: Math.round(E * (1 - k) * (1 - 0.45 * k)) };
+  },
+  cues: [[0, (V, v, t) => { const x = v.u.x + LIFE.edge(v, 0) - 30, y = v.u.y; for (let i = 0; i < 4; i++) Fx.kind('sgMist', { x: x - i * 18, y: y - 6 - (i % 2) * 14, w: 26, h: 24, n: 6, life: 1.9 - i * 0.2, grow: 0.25, hold: 0.4, rise: 6, drift: -8, dens: 0.95, t0: t + i * 0.06, seed: 70 + i }); }],
+    [1.12, () => Sfx.play('sgBellow')],
+    [1.46, (V, v, t) => { const y = v.u.y + 2; Sfx.play('sgStamp2'); Fx.kind('sgFrost', { x0: v.u.x - 34, x1: v.u.x - 110, y, dur: 0.3, life: 1.8, fan: 4, t0: t, seed: 23 }); Fx.kind('sgFrost', { x0: v.u.x - 34, x1: v.u.x + 50, y, dur: 0.3, life: 1.8, fan: 4, t0: t, seed: 29 });
+      Fx.ring({ x: v.u.x - 34, y, r0: 6, r1: 60, ry: 0.25, t0: t, life: 0.45, tones: ['#ffffff', '#cfefff', '#7ab8e0'] }); LIFE.shake(V, t, 4, 0.3); if (V.lights) V.lights.push({ x: v.u.x - 34, y: y - 6, r: 60, col: [150, 210, 255], a: 0.35, t0: t, life: 0.4 }); }]],
+};
+FALL.stag = {
+  len: 2.2, lie: 0.3,
+  keys: [[0, 'lfStag', 0], [0.3, 'lfStag', 0.3], [0.62, 'lfKneel', 0.32, 'in'], [1.0, 'lfKneel', 0], [1.36, 'lfBow', 0.36]],
+  at(v, s, p) {
+    p.blue = Math.max(0, (p.blue || 0) - LIFE.k(s, 0.9, 0.5) * 0.4);
+    p.mist = Math.max(p.mist || 0, LIFE.ei(s, 1.3, 0.7));
+    return { alpha: 1 - LIFE.k(s, 1.85, 0.35) };
+  },
+  cues: [[0.3, () => Sfx.play('sgHoof')], [0.62, (V, v, t) => { Sfx.play('thud'); Fx.dust({ x: v.u.x - 26, y: v.u.y, dir: 1, n: 4, t0: t }); LIFE.shake(V, t, 2, 0.2); }],
+    [1.25, (V, v, t) => { Sfx.play('sgMist'); const y = v.u.y; for (let i = 0; i < 5; i++) Fx.kind('sgMist', { x: v.u.x + 30 - i * 16, y: y - 4, w: 22, h: 20, n: 6, life: 1.6, grow: 0.3, hold: 0.45, rise: 8, drift: -4, dens: 0.95, t0: t + i * 0.08, seed: 90 + i }); }]],
+};

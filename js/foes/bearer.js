@@ -509,7 +509,7 @@ if (typeof location !== 'undefined' && /\/tools\//.test(location.pathname)) {
 // the guard, licking up off the edge and blown back as it swings.
 FX_KINDS.fbBlade = function (q, e, u, dt, t) {
   const v = e.v, B = v.st && v.st.fbBlade;
-  if (!B || !B.lit || v.u.down) return;
+  if (!B || !B.lit || (v.u.down && !v.fbFallLit)) return;          // (plan 30: in its own fall it burns a moment more)
   const ax = v.x + B.a.x, ay = v.y + B.a.y, bx = v.x + B.b.x, by = v.y + B.b.y, k = B.lit;
   const x0 = Math.floor(Math.min(ax, bx) - 14), y0 = Math.floor(Math.min(ay, by) - 44), W = Math.ceil(Math.abs(bx - ax) + 36), H = Math.ceil(Math.abs(by - ay) + 54);
   const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;

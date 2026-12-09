@@ -42,6 +42,15 @@ const BOON_LETTER = {
 const BOON_MID = 'sgrbnvmaoI';
 
 const BOON_ICONS = {
+  // (v0.84.0) the keepsakes: boons only events give (js/roadevents.js)
+  kRoadStone: [
+    '.......b.......', '......b.b......', '......b.b......', '.......b.......', '.....ooooo.....', '...ooooooooo...', '..ooooooooooo..', '..oooo...oooo..', '.oooo.....oooo.', '.oooo.....oooo.', '..oooo...oooo..', '..ooooooooooo..', '...ooooooooO...', '.....OOOOO.....', '...............'],
+  kBottledEmber: [
+    '......bbb......', '.....cbbbB.....', '.....iJJJi.....', '....iJJJJJi....', '...iJJJfJJJi...', '...iJJfFfJJi...', '...iJfFeFfJi...', '...iJfFEFfJi...', '...iJJfFfJJi...', '...iJJJeJJJi...', '...iJJJJJJJi...', '....iIIIIIi....', '...............'],
+  kStormGlass: [
+    '.......i.......', '......iIi......', '.....iIIJi.....', '.....iIyJi.....', '....iIIyJJi....', '....iIyJJJi....', '...iIIyyJJJi...', '...iIIIyJJJi...', '....iIIyJJi....', '....iIIIJJi....', '.....iIJJi.....', '.....iIJi......', '......iJi......', '.......i.......'],
+  kWhelpScale: [
+    '...............', '....RRRRRRR....', '...RrrrrrrrR...', '..RrpprrrrrrR..', '..RrprrrrrrrR..', '..RrrrrfrrrrR..', '..RrrrfFfrrrR..', '...RrrrfrrrR...', '...RrrrrrrrR...', '....RrrrrrR....', '.....RrrrR.....', '......RrR......', '.......R.......'],
   // a blade drawn across a whetstone, sparks flying
   whetstone: [
     '...........ws..', '..........wss..', '.........wss...', '........wss....', '..y....wss.....', '...y..wss...y..', '.....wss..y....',

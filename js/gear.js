@@ -105,6 +105,10 @@ const GEAR = {
   emberLocket: { name: 'Ember Locket', slot: 'charm', rar: 3, stat: { mag: 10, hp: 40 },
     fx: { startFocus: 2 }, text: 'Start every fight with 2 more Focus.', fx5: { startFocus: 3 }, text5: 'Start every fight with 3 more Focus.',
     needs: [['emberShard', 2], ['redCrest', 1]], embers: 180 },
+  // (plan 30) made from the Quickscale's scale: known from the start, so catching one is all it takes
+  quickstep:   { name: 'Quickstep Boots', slot: 'charm', rar: 3, known: true, stat: { spd: 5, crit: 2 },
+    fx: { sidestep: 0.12 }, text: "An enemy blow you don't block or dodge in time misses you 12% of the time.", fx5: { sidestep: 0.18 }, text5: "An enemy blow you don't block or dodge in time misses you 18% of the time.",
+    needs: [['duskFeather', 3], ['quicksilverScale', 1], ['bristleHide', 2]], embers: 120 },
   // ---- relics: found whole (about 1 in 40 elite kills and treasure stops), never made
   dawnsplitter: { name: 'Dawnsplitter', slot: 'weapon', rar: 4, relic: true, stat: { str: 18, cdmg: 15 },
     fx: { openCrit: 1 }, text: 'Your first clean hit on each enemy is a critical hit.',

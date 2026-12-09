@@ -234,6 +234,14 @@ function autoValue(F, u, id, cmd, t, ctx) {
   if (typeof bw2Auto === 'function') v += bw2Auto(F, u, id, m, t);          // (plan 23, Bell Wardens) hit the one in tune; leave the sheltered one
   if (typeof sg2Auto === 'function') v += sg2Auto(F, u, id, m, t);          // (plan 23, White Stag) crits, finishers and fire hold its crown back
   if (typeof fb2Auto === 'function') v += fb2Auto(F, u, id, m, t);          // (plan 22, bearer) coffins to break with spells and fire          // (plan 22, stranger) kept lanterns to break, verses to sing back
+  if (typeof sb2Auto === 'function') v += sb2Auto(F, u, id, m, t);          // (plan 31, the Shell Beast) fire against a high tide; anything on its back
+  if (typeof rjAuto === 'function') v += rjAuto(F, u, id, m, t);          // (plan 30) save the big hit for its back
+  if (typeof swAuto === 'function') v += swAuto(F, u, id, m, t);          // (plan 30) don't hit the still Stalker up close
+  if (typeof otAuto === 'function') v += otAuto(F, u, id, m, t);          // (plan 30) break the Crawler's ore tail
+  if (typeof lrAuto === 'function') v += lrAuto(F, u, id, m, t);          // (plan 30) wake a sleeper before the moth's drop
+  if (typeof qsAuto === 'function') v += qsAuto(F, u, id, m, t);          // (plan 30) catch the Quickscale first, with the surest hits
+  if (typeof rmAuto === 'function') v += rmAuto(F, u, id, m, t);          // (plan 30) lock horns with the Thunder Ram only with a strong presser
+  if (typeof whAuto === 'function') v += whAuto(F, u, id, m, t);          // (plan 30) hit the Ember Whelp while its throat glows
   // Focus spent is worth something
   v -= cost * AUTO_FOCUS * autoBasic(F, u, ctx.foe);
   if (m.resCost) v -= m.resCost * 25;
@@ -302,7 +310,7 @@ function autoOptions(F) {
   if (P) for (const id of POUCH_ORDER) if (P[id] > 0) for (const t of F.units) {
     if (t.side !== 'hero' || !pouchFits(id, t) || (POUCH[id].raise && (t.vgKept != null || t.vgLost))) continue;          // (plan 22, stranger: no raising the kept)
     const I = POUCH[id], bad = Object.keys(t.fx || {}).filter(k => FX[k] && FX[k].bad).length + (t.slow ? 1 : 0);
-    const v = I.raise ? 260 : I.heal ? (t.hp < t.hpMax * 0.3 ? Math.ceil(t.hpMax * I.heal) * 1.2 : -1) : I.focus ? (t === u && u.focus === 0 ? 50 : -1) : bad ? 70 * bad : -1;
+    const v = I.raise ? 260 : I.heal ? (t.hp < t.hpMax * 0.3 ? Math.ceil(t.hpMax * I.heal) * 1.2 : -1) : I.focus ? (t === u && u.focus === 0 ? 50 : -1) : bad ? 70 * bad + (typeof lrAutoItem === 'function' ? lrAutoItem(F, t, id) : 0) : -1;          // (plan 30) Clearwater on a sleeper before the moth's drop
     if (v > 0) out.push({ cmd: 'item', item: id, target: t.id, v });
   }
   // (v0.77.0, plan 27) a pair move: saved for an elite, a boss, or a field with enough health left to use it all; it
@@ -333,7 +341,7 @@ function autoSwap(F) {
   const fit = F.bench.filter(b => !b.down && b.hp > b.hpMax * 0.6).sort((a, b) => b.hp / b.hpMax - a.hp / a.hpMax);
   if (!fit.length) return false;
   const burnt = h => h.fx && h.fx.burn && h.fx.burn.k >= (FX.burn.cap || 3);
-  const worst = F.living('hero').filter(h => h.kind !== 'hero' && !h.off && (burnt(h) || h.hp < h.hpMax * 0.22)).sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0];
+  const worst = F.living('hero').filter(h => h.kind !== 'hero' && !h.off && (burnt(h) || h.hp < h.hpMax * 0.22 || (typeof tkThreat === 'function' && tkThreat(F, h)) || (typeof kgThreat === 'function' && kgThreat(F, h)))).sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0];          // (plan 30: a Tusker about to rampage at them)
   return worst ? F.swap(worst, fit[0]) : false;
 }
 

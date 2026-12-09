@@ -1440,7 +1440,7 @@ Object.assign(SOUNDS, {
 let saWorldCv = null, saWorldCg = null;
 function saWorldOf(V) { const u = V.F && V.F.units.find(q => q.kind === 'sable'); return u && u.mem && u.mem.worldAt ? { u, W: u.mem.worldAt } : null; }
 // 0 while she stands; up to 1 as her world falls away after she's down
-function saWorldGone(V, u, t) { const v = V.of(u); return v && v.fallT != null ? clamp((t - v.fallT - 0.6) / 1.6, 0, 1) : 0; }
+function saWorldGone(V, u, t) { const v = V.of(u); if (v && v.fallT != null && FALL.sable) { const f0 = v.fallFromT === v.fallT ? Math.max(v.fallT, v.fallShownT) : t; return clamp((t - f0 - 2.5) / 1.6, 0, 1); } return v && v.fallT != null ? clamp((t - v.fallT - 0.6) / 1.6, 0, 1) : 0; }          // (plan 30: after her own fall has cut her away)
 // the floor of the void: a white line at the horizon, faint rows closing in towards it, faint lines to one far point
 function saWorldFloor(g, t) {
   const c = g.canvas, hy = LPAD + APX * (FIGHT_Y - 74), bot = c.height, vx = c.width / 2;
@@ -1526,3 +1526,210 @@ function saWorldFloor(g, t) {
     if (due('wLift', W.lift)) Sfx.play('saLift', W.lift - t);
   };
 }
+
+// ---------------------------------------------------------------- (plan 30) her entrance and her fall
+// The user, 2026-12-09: "make bosses each have a unique entrance and death/fall animation". Hers are time, gravity and
+// void, like everything of hers, and nothing borrowed from the rival (no bolts, no landings, no dash-ins).
+// HER ENTRANCE (ARRIVE.sable, 3.1 s, star: the boss's way in). A clock ticks in the dark, faster and faster. Thin white
+// rings close in on one point over the floor, and her six orbs come spiralling in out of nowhere, pulled by it. On the
+// last tick a white seam opens in the air, her height, and shuts: everything near it is drawn IN (a ring closing, motes
+// flying inward: a blast run backward; the WOW), and she is there, down on one knee, black to the edge, one white eye
+// lit. The colour comes into her from nothing as she rises, slowly, her void flame catching; she lays the two flats
+// together before her and draws the edges apart with a ring.
+// HER FALL (FALL.sable, 2.9 s, then gone). Struck back; down on one knee, both blades driven into the floor, head
+// bowed; her orbs drop out of the air one after another like stones (gravity lets go of them) and the flame gutters;
+// the colour drains out of her to black; her eye flares once; then one great white slash shears through her, the
+// slash her own void keeps making, and she comes apart into white ash, the orbs drawn into where she knelt.
+{
+  const P = SA_POSES, add = (n, o) => { P[n] = Object.assign({}, CAST_BASE, { fl: 1, face: 0, gls: 0, noFar: 0 }, o); };
+  add('arKneel', { ff: 10, fb: -10, drop: 10, lean: 7, tip: 18, rEx: 4, rEy: -16, rHx: 8, rHy: -12, wa: 140, lEx: -4, lEy: -16, lHx: -7, lHy: -12, wb: 160 });
+  add('arRise', Object.assign({}, P.idle, { tip: 14, drop: 5 }));
+  add('arLay', { ff: 10, fb: -9, drop: 4, lean: 3, tip: 6, rEx: 6, rEy: -21, rHx: 11, rHy: -23, wa: -8, lEx: 6, lEy: -20, lHx: 10, lHy: -22, wb: -8 });
+  add('arApart', Object.assign({}, P.arLay, { wa: -26, wb: 14, tip: 8 }));
+  add('sfStag', Object.assign({}, P.hurt, { drop: 2, lean: -6, tip: -14, face: 1 }));
+  add('sfKneel', { ff: 10, fb: -10, drop: 9, lean: 6, tip: 12, rEx: 5, rEy: -17, rHx: 10, rHy: -15, wa: 88, lEx: -2, lEy: -17, lHx: 4, lHy: -15, wb: 92, face: 1 });
+  add('sfKneelF', Object.assign({}, P.sfKneel, { drop: 10, tip: 16, face: 0 }));
+  add('sfBow', Object.assign({}, P.sfKneel, { drop: 10, tip: 22, lean: 8, face: 0 }));
+}
+// her stage position for a point of her own art (facing as drawn)
+const saAt = (v, pt) => ({ x: v.flip ? v.x - pt.x - 0.5 : v.x + pt.x, y: v.y + (v.lift || 0) + pt.y });
+// where an orb sits in the ring behind her back at time t (as sable.js draws them)
+function saRingPos(O, i, t) {
+  const an = t * 0.55 + i * TAU / SA_VOID.orbs, bob = Math.sin(t * 2.1 + i * 1.7) * 1.2, R = 15 + Math.sin(t * 0.9) * 0.6;
+  return { x: O.x + Math.cos(an) * R, y: O.y + Math.sin(an) * R * 0.92 + bob };
+}
+function saBackOf(v, p) { const G = saRig(p); return saAt(v, { x: (G.sR.x + G.sL.x) / 2 - 9, y: G.sR.y - 10 }); }
+// (sable.js state asks) her entrance or her fall now: { hidden, gone, k (the void's strength), orbs(back, t) }, or null
+function saLife(v, p, t) {
+  const F = View.F; if (!F) return null;
+  const t0 = F.arrive && F.arrive[v.u.id], A = ARRIVE.sable;
+  if (t0 != null && A && t < t0 + A.len && !v.u.down) {
+    const s = t - t0;
+    return { hidden: s < 0.95, k: smooth(clamp((s - 1.0) / 1.0, 0, 1)) };
+  }
+  const S = FALL.sable;
+  if (S && v.u.down && v.fallT !== null) {
+    if (v.fallFromT !== v.fallT) return { k: 1 };
+    const f0 = Math.max(v.fallT, v.fallShownT), s = t - f0;
+    if (v.saDropT !== v.fallT) { v.saDropT = v.fallT; v.saDrop = []; }
+    return {
+      gone: s > 2.62, k: s < 1 ? 1 : lerp(1, 0.35, clamp(s - 1, 0, 1)),
+      orbs: (back, tt) => {
+        const out = [], fl = v.y - 3, cx = v.x;
+        for (let i = 0; i < SA_VOID.orbs; i++) {
+          const td = 1.0 + i * 0.1;
+          if (s < td) { out.push(saRingPos(back, i, tt)); continue; }
+          if (!v.saDrop[i]) v.saDrop[i] = Object.assign(saRingPos(back, i, tt), { bx: back.x });
+          const o = v.saDrop[i], dt = s - td, tl = Math.sqrt(2 * Math.max(1, fl - o.y) / 500);
+          let y = dt < tl ? o.y + 250 * dt * dt : fl - 5 * bump(dt, tl, 0.22), x = o.x + (o.x - o.bx) * 1.6 * easeOut(Math.min(1, dt / (tl + 0.2)));          // (out to the sides as they drop, so they're seen)
+          if (s > 2.42) { const k = easeIn(clamp((s - 2.42) / 0.16, 0, 1)); if (k >= 1) { out.push(null); continue; } x = lerp(x, cx, k); y = lerp(y, v.y - 14, k); }
+          out.push({ x, y });
+        }
+        return out;
+      },
+    };
+  }
+  return null;
+}
+// thin white rings closing on a point (gravity drawing space in), one after another, flattened
+FX_KINDS.saArrWell = function (q, e, u, dt, t) {
+  for (let j = 0; j < 4; j++) {
+    const k = (dt - j * 0.22) / 0.5; if (k < 0 || k > 1) continue;
+    const r = 70 * (1 - easeIn(k)) + 2, n = Math.ceil(r * 5), a = Math.min(1, k * 3) * 0.75;
+    for (let i = 0; i < n; i++) { const th = i / n * TAU; if (hash2(i, j, 701) < 0.25) continue; saPx(q, e.x + Math.cos(th) * r, e.y + Math.sin(th) * r * 0.45, i % 3 ? '#a8a8bc' : '#ffffff', a); }
+  }
+  q.globalAlpha = 1;
+};
+// her six orbs, pulled in out of nowhere: each spirals in from far off to its place in the ring behind her back
+FX_KINDS.saArrOrbs = function (q, e, u, dt, t) {
+  const v = e.v, p = v.p; if (!p) return;
+  const O = saBackOf(v, p);
+  for (let i = 0; i < SA_VOID.orbs; i++) {
+    for (let g = 4; g >= 0; g--) {
+      const k = clamp((dt - g * 0.03) / e.life, 0, 1), tg = saRingPos(O, i, t - g * 0.03), m = Math.pow(1 - k, 1.7), an = i * TAU / SA_VOID.orbs + 0.6 + 3.2 * m;
+      const x = tg.x + Math.cos(an) * 130 * m, y = tg.y + Math.sin(an) * 70 * m - 10 * m;
+      if (g) saPx(q, x, y, g < 2 ? '#c8c8d6' : '#6a6a7c', 0.75 - g * 0.15); else saOrbFx(q, x, y, Math.min(1, dt / 0.12));
+    }
+  }
+  q.globalAlpha = 1;
+};
+// a seam in the air, her height: a white thread that splits open black for a moment and shuts with a white flash
+FX_KINDS.saArrSeam = function (q, e, u, dt, t) {
+  const o = dt < 0.08 ? easeOut(dt / 0.08) : 1 - smooth(clamp((dt - 0.08) / 0.16, 0, 1)), f = Math.floor(t * 30), H = e.h;
+  saGlow(q, e.x, e.y - H / 2, 40, 0.3 * (1 - u));
+  for (let y = 0; y <= H; y++) {
+    const z = Math.sin(Math.PI * y / H), w = Math.round(o * 5 * z), jx = Math.round((hash2(y >> 1, f, 702) - 0.5) * 2 * z);
+    const yy = e.y - y;
+    for (let x = -w; x <= w; x++) saPx(q, e.x + x + jx, yy, '#000000', 1);
+    saPx(q, e.x - w - 1 + jx, yy, '#ffffff', z > 0.2 || dt > 0.2 ? 1 : 0.5); saPx(q, e.x + w + 1 + jx, yy, '#ffffff', 1);
+  }
+  if (dt > 0.22 && dt < 0.3) for (let y = 0; y <= H; y++) saPx(q, e.x, e.y - y, '#ffffff', 1);
+  q.globalAlpha = 1;
+};
+// a blast run backward: a white ring closing to nothing, and motes flying IN from all round to the point
+FX_KINDS.saArrImplode = function (q, e, u, dt, t) {
+  const k = clamp(dt / 0.34, 0, 1), r = 84 * (1 - easeIn(k));
+  if (k < 1) { const n = Math.ceil(r * 6); for (let i = 0; i < n; i++) { const th = i / n * TAU, front = Math.sin(th) > 0; saPx(q, e.x + Math.cos(th) * r, e.y + Math.sin(th) * r * 0.36, front ? '#ffffff' : '#8a8a9c', front ? 1 : 0.6); if (front && i % 2) saPx(q, e.x + Math.cos(th) * (r + 2), e.y + Math.sin(th) * r * 0.36, '#a8a8bc', 0.5); } }
+  for (let i = 0; i < 34; i++) {
+    const d0 = 40 + 70 * hash2(i, 1, 703), an = hash2(i, 2, 703) * TAU, kk = clamp((dt - 0.15 * hash2(i, 3, 703)) / 0.32, 0, 1); if (kk <= 0 || kk >= 1) continue;
+    const d = d0 * (1 - easeIn(kk)), x = e.x + Math.cos(an) * d, y = e.y - 22 + Math.sin(an) * d * 0.6;
+    saPx(q, x, y, '#ffffff', 1); saPx(q, x + Math.cos(an) * 2, y + Math.sin(an) * 1.2, '#6a6a7c', 0.6);
+  }
+  q.globalAlpha = 1;
+};
+// the slash that takes her: a long white line through her, out from the middle both ways in a blink, a black core
+// line beside it, thinning to nothing
+FX_KINDS.saShear = function (q, e, u, dt, t) {
+  const c = Math.cos(e.ang * D2R), s = Math.sin(e.ang * D2R), L = e.len * easeOut(clamp(dt / 0.06, 0, 1)), th = Math.max(0, 1 - u * 1.3);
+  saGlow(q, e.x, e.y, 32, 0.25 * (1 - u));
+  for (let d = -L / 2; d <= L / 2; d += 0.5) {
+    const z = 1 - Math.abs(d) / (e.len / 2); if (z * th < 0.08) continue;
+    const x = e.x + c * d, y = e.y + s * d;
+    saPx(q, x, y, '#ffffff', 1);
+    if (z * th > 0.45) { saPx(q, x - s, y + c, '#ffffff', 0.75); saPx(q, x + s, y - c, '#000000', 0.75); }
+    if (z * th > 0.8 && dt < 0.12) saPx(q, x - s * 2, y + c * 2, '#c8c8d6', 0.5);
+  }
+  q.globalAlpha = 1;
+};
+// she comes apart: white ash off her shape, the top half carried along the slash, everything slowly falling, blinking out
+FX_KINDS.saAsh = function (q, e, u, dt, t) {
+  const c = Math.cos(e.ang * D2R), s = Math.sin(e.ang * D2R), f = Math.floor(t * 30);
+  for (let i = 0; i < 90; i++) {
+    const hx = (hash2(i, 1, 711) - 0.5) * 20, hy = -2 - hash2(i, 2, 711) * 44, top = hy < (e.y - e.fy) + (hx * s / c);
+    const life = 0.8 + 0.9 * hash2(i, 3, 711), a = dt / life; if (a >= 1) continue;
+    if (a > 0.6 && (f + i) % 2) continue;
+    const drift = (top ? 26 : 8) * easeOut(Math.min(1, dt / 0.6)) * e.dir, fall = 14 * dt * dt + (hash2(i, 4, 711) - 0.6) * 10 * dt;
+    const x = e.x + hx + c * drift + Math.sin(dt * 4 + i) * 1.5, y = e.fy + hy + s * drift + fall;
+    saPx(q, x, y, a < 0.3 ? '#ffffff' : a < 0.65 ? '#c8c8d6' : '#6a6a7c', 1);
+  }
+  q.globalAlpha = 1;
+};
+
+ARRIVE.sable = {
+  len: 3.1, star: true,
+  keys: [[0, 'arKneel'], [1.05, 'arKneel'], [1.95, 'arRise', 0.9, 'out'], [2.3, 'arLay', 0.35], [2.56, 'arApart', 0.2, 'out'], [3.1, 'idle', 0.5]],
+  at(v, s, p) {
+    if (s < 0.95) return { alpha: 0 };
+    // black to the edge, then the colour comes into her from nothing as she rises
+    p.sil = 1 - smooth(clamp((s - 1.3) / 0.8, 0, 1));
+    if (s >= 2.62 && s < 2.8) p.gls = s < 2.67 || s > 2.75 ? 1 : 2;
+    if (s > 1.2 && s < 2.2) p.eyeF = Math.max(p.eyeF || 0, bump(s, 1.2, 1.0) * 0.9);
+    return {};
+  },
+  cues: [
+    [0, (V, v, t) => {
+      const x = v.u.x, y = v.u.y;
+      Fx.kind('saArrWell', { x, y: y - 24, t0: t, life: 1.0 });
+      Fx.kind('saArrOrbs', { v, t0: t, life: 0.95 });
+      V.lights.push({ x, y: y - 24, r: 50, col: [230, 230, 250], a: 0.18, t0: t, life: 0.95, grow: true });
+    }],
+    // the clock, faster and faster
+    ...[0, 0.32, 0.56, 0.72, 0.83, 0.9].map(s => [s, () => Sfx.play('saTick')]),
+    [0.92, (V, v, t) => { Fx.kind('saArrSeam', { x: v.u.x, y: v.u.y, h: 56, t0: t, life: 0.32 }); Sfx.play('saTear'); }],
+    // the seam shuts: everything drawn in, and she is there
+    [1.0, (V, v, t) => {
+      const x = v.u.x, y = v.u.y;
+      Fx.kind('saArrImplode', { x, y: y - 2, t0: t, life: 0.5 });
+      Fx.kind('saFlare', { x, y: y - 26, t0: t, life: 0.3 });
+      Sfx.play('saStop');
+      V.lights.push({ x, y: y - 26, r: 80, col: [235, 235, 250], a: 0.35, t0: t, life: 0.2 });
+    }],
+    // the eye, lit in the black of her
+    [1.22, (V, v, t) => { const G = saRig(v.p || SA_POSES.arKneel), E = saAt(v, { x: G.headX + 10.5, y: G.headY + 10.5 }); Fx.kind('saGlintF', { x: E.x, y: E.y, r: 4, t0: t, life: 0.14 }); Sfx.play('saTick'); }],
+    [2.58, (V, v, t) => { Sfx.play('saBell'); }],
+  ],
+};
+
+FALL.sable = {
+  len: 2.9, lie: 0,
+  keys: [[0, 'hurt'], [0.38, 'sfStag', 0.38, 'out'], [0.78, 'sfKneel', 0.4, 'in'], [1.05, 'sfKneelF', 0.27, 'out'], [2.2, 'sfBow', 1.0]],
+  at(v, s, p) {
+    p.sil = smooth(clamp((s - 1.45) / 0.8, 0, 1));          // the colour drains out of her
+    if (s > 2.2 && s < 2.45) p.eyeF = bump(s, 2.2, 0.25);
+    // cut: gone into ash in a few steps
+    return { alpha: s < 2.47 ? 1 : 0 };
+  },
+  cues: [
+    // the blades into the floor
+    [0.78, (V, v, t) => {
+      Sfx.play('saSlam');
+      for (const sd of [1, -1]) { const x = v.x + V.dirOf(v.u) * sd * 10; Fx.kind('saCrack', { x, y: v.y, n: 5, r: 16, seed: 720 + sd, t0: t, life: 1.6, floor: true }); Fx.sparks({ x, y: v.y - 2, dx: 0, dy: -1, n: 6, speed: 90, t0: t, tones: ['#ffffff', '#c8c8d8', '#4a4a58'] }); }
+    }],
+    // the orbs land, one after another
+    ...[0, 1, 2, 3, 4, 5].map(i => [1.32 + i * 0.1, () => Sfx.play('saTick')]),
+    [1.5, () => Sfx.play('saDrain')],
+    [2.2, (V, v, t) => { const G = saRig(v.p || SA_POSES.sfBow), E = saAt(v, { x: G.headX + 10.5, y: G.headY + 10.5 }); Fx.kind('saGlintF', { x: E.x, y: E.y, r: 5, t0: t, life: 0.2 }); }],
+    // the slash, and the ash
+    [2.45, (V, v, t) => {
+      const dir = V.dirOf(v.u), ang = dir > 0 ? -24 : 204, y = v.y - 22;
+      Fx.kind('saShear', { x: v.x, y, ang: -24 * -dir, len: 120, t0: t, life: 0.45 });
+      Fx.kind('saAsh', { x: v.x, fy: v.y, y, ang: -24 * -dir, dir: -dir, t0: t, life: 1.8 });
+      Fx.kind('saArrImplode', { x: v.x, y: v.y - 2, t0: t + 0.1, life: 0.5 });
+      Sfx.play('saTear'); Sfx.play('saBell', 0.05);
+      V.lights.push({ x: v.x, y, r: 80, col: [240, 240, 255], a: 0.26, t0: t, life: 0.2 });
+      V.shake = { t0: t, amp: 2.5, len: 0.25 };
+      void ang;
+    }],
+    [2.8, (V, v, t) => Fx.kind('saGlintF', { x: v.x, y: v.y - 14, r: 3, t0: t, life: 0.12 })],
+  ],
+};

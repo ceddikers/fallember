@@ -45,6 +45,8 @@
 <script src="../js/weapons.js"></script>
 <script src="../js/run.js"></script>
 <script src="../js/runmap.js"></script>
+<script src="../js/acts.js"></script>
+<script src="../js/roadevents.js"></script>
 <script src="../js/boonicons.js"></script>
 <script src="../js/town.js"></script>
 <script src="../js/street.js"></script>
@@ -79,6 +81,7 @@
 <script src="../js/view.js"></script>
 <script src="../js/glossary.js"></script>
 <script src="../js/main.js"></script>
+<script src="../js/foes/quickscale-moves.js"></script>
 <script>
 'use strict';
 // Draws one of the run's screens, for checking (tools/mkgif.py OUT.png "..." reads the frame).
@@ -116,13 +119,17 @@ for (const e of (Q.get('pack') || '').split(',').filter(Boolean)) { const [id, n
 if (Q.has('embers')) s.embers = +Q.get('embers');
 for (const e of (Q.get('home') || '').split(',').filter(Boolean)) { const [id, n] = e.split(':'); Bank.items[id] = +(n || 1); Bank.embers = 240; }
 if (Q.has('bank')) Bank.embers = +Q.get('bank');
+// (v0.84.0) &act=n: that act's map (2 and 3 are longer)
+if (Q.has('act')) { s.act = +Q.get('act'); s.map = actMap(s); s.at = null; s.path = []; }
 for (let i = 0; i < +(Q.get('walk') || 0); i++) { const n = Run.next()[0]; s.at = n.id; s.path.push(n.id); }
-const sc = Q.get('screen') || 'map', fakeF = won => ({ over: won ? 'won' : 'lost', units: [{ side: 'hero', hp: won ? s.hp - 80 : 0 }].concat((Q.get('foes') || 'tusker,duskwing').split(',').map((kind, i) => ({ side: 'enemy', kind, fellBroken: i === 0, countered: 1 }))), stats: { clean: 14, good: 3, miss: 1, wrong: 0, perfect: 5, dodges: 1, counters: 1, crits: 2, best: 281, dealt: 1840, taken: 80 } });
+const sc = Q.get('screen') || 'map', fakeF = won => ({ over: won ? 'won' : 'lost', units: [{ side: 'hero', hp: won ? s.hp - 80 : 0 }].concat((Q.get('foes') || 'tusker,duskwing').split(',').map((kind, i) => ({ side: 'enemy', kind, fellBroken: i === 0, countered: 1, down: won }))), stats: { clean: 14, good: 3, miss: 1, wrong: 0, perfect: 5, dodges: 1, counters: 1, crits: 2, best: 281, dealt: 1840, taken: 80 } });
 if (sc === 'reward') Run.afterFight(fakeF(true), 'fight');
 else if (sc === 'elite') Run.afterFight(fakeF(true), 'elite');
 else if (sc === 'over') Run.afterFight(fakeF(false), 'fight');
 else if (sc === 'won') Run.afterFight(fakeF(true), 'boss');
-else if (sc === 'shop' || sc === 'rest' || sc === 'treasure') Run.enter({ id: 'x', row: 3, type: sc });
+else if (sc === 'shop' || sc === 'rest' || sc === 'treasure' || sc === 'well' || sc === 'smith') Run.enter({ id: 'x', row: 3, type: sc });          // (v0.84.0: well, smith)
+// (v0.84.0) &screen=road&ev=id: a road event by its id (&sel=n and &pick=n as for other screens)
+else if (sc === 'road') { s.map.nodes.x = { id: 'x', row: 2, type: 'event', road: true, event: Q.get('ev') }; Run.enter(s.map.nodes.x); }
 else if (sc === 'pack') RunUI.open('pack');
 // (v0.27.1) &offer=id,id,id: the boons a shop or a reward offers, in place of the random ones
 if (Q.has('offer')) { const o = Q.get('offer').split(','); if (sc === 'shop') RunUI.shop = o; else if (RunUI.reward) RunUI.reward.boons = o; }
@@ -164,6 +171,9 @@ if (Q.has('town')) {
   Street.cam = Street.camGoal(); Street.last = App.wall;
 }
 if (lessonT !== null) render(lessonT); else renderRun();
+// (v0.84.0) &settle=secs: let the map's camera (and any walk) run that long first; &go=1 then chooses the stop
+if (Q.has('settle') && lessonT === null) { for (let i = 0; i < Math.round(+Q.get('settle') * 30); i++) { App.wall += 1 / 30; App.uiT += 1 / 30; renderRun(); } }
+if (Q.has('go') && lessonT === null) { RunUI.key('Space'); for (let i = 0; i < Math.round(+(Q.get('gosecs') || 0.4) * 30); i++) { App.wall += 1 / 30; App.uiT += 1 / 30; if (RunUI.travel) renderRun(); } renderRun(); }
 let shot = c;
 // &strip=n:secs &sdir=1|0|-1: n pictures of him, secs apart, running that way (0: standing), side by side
 if (Q.has('strip')) {

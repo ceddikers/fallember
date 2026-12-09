@@ -1,7 +1,7 @@
 'use strict';
 // Shared constants and small helpers. Every other script relies on these.
 
-const VERSION = 'v0.82.0';
+const VERSION = 'v0.84.0';
 // The game's name, a draft (2026-12-05, the user: "maybe.. Fallember"). On the title it is a logo (js/logo-data.js,
 // made by tools/mklogo.py, which has its own copy of the name); this is for the name written as text.
 const GAME_NAME = 'FALLEMBER';
@@ -18,6 +18,21 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const easeOut = t => { t = 1 - clamp(t, 0, 1); return 1 - t * t * t; };
 const easeIn = t => { t = clamp(t, 0, 1); return t * t * t; };
+
+// (plan 30) EACH FOE'S OWN ENTRANCE AND FALL. A foe's art file fills these in; view.js and main.js play them.
+//   ARRIVE[kind] = { len, keys, at, cues, star }   how it comes on when the fight opens
+//   FALL[kind]   = { len, keys, at, cues, lie }    how it falls when it is beaten
+//  - len   seconds it takes.
+//  - keys  poses of its own art, timed from its start: [[s, pose, easeIn, ease], ...] (as a move's keys). The first key's
+//          pose is where it begins. Left out: it stands in its rest pose (an entrance) or its down/kneel pose (a fall).
+//  - at(v, s, p)  optional, every frame: s seconds in, p the pose (change it in place). Returns { dx, dy, alpha } (art
+//          pixels from where it stands; alpha 0..1) or nothing. Paths, slides, a body sinking out of sight.
+//  - cues  [[s, fn(V, v, t)], ...]: run once as s passes (sounds, Fx, shake). t is the fight time of the cue.
+//  - star  (an entrance) the fight opens the boss's way (the swirl, the camera close on it, its name), as the Rival's and
+//          Sable's do. Bosses (kit boss: true) always open that way.
+//  - lie   (a fall) seconds it stays down after len before it fades (default 0.5).
+// Nobody arrives in a fight opened with Reduced motion, or in the checking tools (unless film.html is given &arrive=1).
+const ARRIVE = {}, FALL = {};
 // a hump from 0 up to 1 and back to 0 while x runs from a to a + d (for idle moments that come and go)
 const bump = (x, a, d) => (x >= a && x <= a + d ? Math.sin(Math.PI * (x - a) / d) : 0);
 

@@ -293,3 +293,45 @@ if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
   qxJab(S, t) { S.swish(t, { dur: 0.14, f0: 300, fp: 900, f1: 600, q: 1, gain: 0.08, peak: 0.6 }); },
 });
 if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.quarryox = { slant: 0, line: '#140c08', drop: '#3a2416', fill: ['#ffffff', '#f4e4d0', '#d8b898', '#8a6a4a', '#3a2416'] };
+
+// ---------------------------------------------------------------- (plan 30) how he comes on, and how he falls
+// He comes on at work: he walks in from off the right with the maul on his shoulder, swings it down and sets it on its
+// head in front of him with a thunk, leans on it a breath with both hands like a man at the end of a shift, then
+// heaves it back up onto his shoulder. He falls the same way, only he doesn't get up: he plants the maul, leans on it,
+// his hands slide down the pole as his knees go, and he sits, head bowed; the maul stays standing where he set it.
+Object.assign(QX_POSES, {
+  lfWalk: qxT(8, -29, -136, { go: 1, run: 1, lean: 1 }),
+  lfSwing: qxT(10, -44, -30, { ff: 9, fb: -8, drop: 1, lean: -1, tip: -6, mz: 1, st: 0.2 }),
+  lfSet: qxT(13, -34, 82, { ff: 11, fb: -8, drop: 4, lean: 4, tip: 12, mz: 1, st: 0 }),
+  lfLean: qxT(15, -38, 86, { ff: 9, fb: -8, drop: 3, lean: 5, tip: 4, mz: 1, st: 0, lf: 1, lHx: 15, lHy: -41 }),
+  lfHeft: qxT(6, -50, -60, { ff: 9, fb: -8, drop: 1, lean: -2, tip: -8, mz: 1, st: 0.3 }),
+  lfHeft2: qxT(4, -48, -110, { ff: 8, fb: -7, drop: 2, lean: -1, tip: -4, mz: 0, st: 0.3 }),
+  lfPlantF: qxT(14, -38, 88, { ff: 6, fb: -10, drop: 3, lean: 5, tip: 18, mz: 1, st: 0, lf: 1, lHx: 13, lHy: -41 }),
+  lfSlide: qxT(14, -38, 88, { ff: 10, fb: -4, drop: 12, lean: 6, tip: 24, mz: 1, st: 0, lf: 1, lHx: 12, lHy: -36 }),
+  lfSat: qxT(14, -40, 88, { ff: 17, fb: 12, drop: 22, lean: 2, tip: 28, mz: 1, st: 0, lf: 1, lHx: 16, lHy: -24 }),
+  lfBowed: qxT(14, -39, 88, { ff: 17, fb: 12, drop: 22, lean: 3, tip: 34, mz: 1, st: 0, lf: 1, lHx: 17, lHy: -23 }),
+});
+ARRIVE.quarryox = {
+  len: 1.85,
+  keys: [[0, 'lfWalk', 0], [0.86, 'lfWalk', 0], [1.0, 'lfSwing', 0.16], [1.12, 'lfSet', 0.12, 'in'], [1.36, 'lfLean', 0.2], [1.5, 'lfLean', 0], [1.66, 'lfHeft', 0.16], [1.85, 'idle', 0.2, 'in']],
+  at(v, s, p) { p.go *= 1 - LIFE.k(s, 0.84, 0.14); return { dx: s < 0.88 ? lerp(LIFE.edge(v, 60), 6, LIFE.k(s, 0, 0.88)) : 6 * (1 - LIFE.eo(s, 0.88, 0.16)) }; },
+  cues: [[1.12, (V, v, t) => { Sfx.play('qxStamp'); Fx.dust({ x: v.u.x - 19, y: v.u.y, dir: 1, n: 5, t0: t }); Fx.dust({ x: v.u.x - 19, y: v.u.y, dir: -1, n: 4, t0: t }); LIFE.shake(V, t, 1.5, 0.2); }],
+    [1.66, () => Sfx.play('qxHeave')], [1.84, (V, v, t) => Sfx.play('qxStep')]],
+};
+// While he sinks, the maul stands where he set it: his hand slides down a pole that stays put (its angle, how much of
+// it shows below the hand and how much sticks up above it, worked out from where the pose puts the hand)
+function qxStanding(p, k) {
+  if (k <= 0) return;
+  // the pole stands straight up at x 18, its stone on the floor, its butt at y -43; his near hand rides on it
+  const X = 18, Sy = -QX_R * 0.4, topY = -43, lx = Math.round(p.lean) * 0.6, dr = Math.round(p.drop);
+  const hy = Math.min(Sy - 8, p.rHy + dr), hx = X;
+  p.rHx = lerp(p.rHx, hx - lx, k); p.rHy = lerp(p.rHy, hy - dr, k);
+  p.pa = lerp(p.pa, 90, k); p.pl = lerp(p.pl, (Sy - hy) / QX_POLE, k); p.bt = lerp(p.bt, hy - topY, k);
+}
+FALL.quarryox = {
+  len: 1.7, lie: 0.7,
+  keys: [[0, 'lfSwing', 0], [0.12, 'lfSwing', 0.12], [0.24, 'lfPlantF', 0.12, 'in'], [0.4, 'lfPlantF', 0], [0.78, 'lfSlide', 0.38, 'in'], [1.08, 'lfSat', 0.3, 'in'], [1.7, 'lfBowed', 0.5]],
+  at(v, s, p) { qxStanding(p, LIFE.k(s, 0.2, 0.06)); },
+  cues: [[0.2, (V, v, t) => { Sfx.play('qxStamp'); Fx.dust({ x: v.u.x - 18, y: v.u.y, dir: 1, n: 4, t0: t }); }],
+    [0.5, () => Sfx.play('qxHeave')], [1.08, (V, v, t) => { Sfx.play('thud'); Fx.dust({ x: v.u.x + 2, y: v.u.y, dir: -1, n: 5, t0: t }); Fx.dust({ x: v.u.x - 6, y: v.u.y, dir: 1, n: 4, t0: t }); LIFE.shake(V, t, 1.5, 0.2); }]],
+};

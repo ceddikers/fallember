@@ -693,3 +693,51 @@ if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
   ogNailBig(S, t) { S.burst(t, { dur: 0.04, f: 2900, q: 4, gain: 0.16 }); S.thump(t, { f0: 160, f1: 80, dur: 0.12, gain: 0.16 }); S.tone(t + 0.02, 0.4, { type: 'sine', f0: 1800, f1: 1750, gain: 0.03, attack: 0.005 }); },
 });
 if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.ogre = { slant: 0, line: '#10140c', drop: '#34442e', fill: ['#ffffff', '#f4f0d8', '#b4bc84', '#566a44', '#18201a'] };
+
+// ---------------------------------------------------------------- (plan 30) how he comes on, and how he falls
+// He comes on dragging the club: he walks in from off the right with it trailing behind him on the road, nails down,
+// sparks and grit kicking off them on every step, stops, and heaves it up onto his shoulder with a grunt that shakes
+// the floor a little. He falls in two drops: to his knees, the club head thumping down; a breath, swaying; then face
+// first, the club falling out of his hand and rolling once on the road, nails winking as it turns, and rocking still.
+Object.assign(OG_POSES, {
+  lfDrag: ogP({ go: 1, run: 1, lean: 9, rHx: -10, rHy: -22, ca: 166, lHx: 6, lHy: -22 }),
+  lfDragStop: ogP({ lean: 7, rHx: -10, rHy: -22, ca: 168, lHx: 6, lHy: -22, drop: 3, ff: 14, fb: -12 }),
+  lfHeave: ogP({ rHx: 10, rHy: -50, lHx: 8, lHy: -48, ca: -40, lean: 0, tip: -4, drop: 2, ff: 14, fb: -12 }),
+  lfHeave2: ogP({ rHx: 6, rHy: -52, ca: -100, lHx: 5, lHy: -30, lean: -2, tip: -8, drop: 1, ff: 13, fb: -11, grin: 1 }),
+  lfShrug: ogP({ rHx: 8, rHy: -34, ca: -118, lean: 6, tip: 4, drop: 3, ff: 12, fb: -10 }),
+  lfReel: ogP({ rHx: 14, rHy: -30, ca: 30, lHx: 2, lHy: -40, lean: -6, tip: -14, drop: 3, ff: 10, fb: -13 }),
+  lfKnees: ogP({ rHx: 20, rHy: -20, ca: 4, lHx: 6, lHy: -14, lean: 6, tip: 16, drop: 13, ff: 4, ffy: 2, fb: -18, fby: 2 }),
+  lfSway: ogP({ rHx: 21, rHy: -19, ca: 6, lHx: 4, lHy: -12, lean: 9, tip: 26, drop: 14, ff: 4, ffy: 2, fb: -18, fby: 2 }),
+  lfFace: ogP({ rHx: 24, rHy: -22, ca: 0, lHx: 20, lHy: -24, lo: 1, lean: 8, tip: 20, drop: 1, ff: 3, ffy: 2, fb: -4, fby: 4 }),
+});
+const ogDragFx = (V, v, t, snd) => {
+  const G = ogRig(v.p || OG_POSES.lfDrag), c = G.at(OG_CLUB - 2), x = v.x - c.x, y = v.u.y - 1;
+  if (snd) Sfx.play('ogScrape');
+  Fx.sparks({ x, y, dx: -1, dy: -0.7, n: 5, speed: 90, life: 0.3, t0: t, tones: ['#ffffff', '#ffd27a', '#e8823c'] });
+  if (V.lights) V.lights.push({ x, y: y - 1, r: 16, col: [255, 180, 110], a: 0.18, t0: t, life: 0.12 });
+  Fx.dust({ x, y: v.u.y, dir: -1, n: 2, t0: t });
+};
+ARRIVE.ogre = {
+  len: 1.85,
+  keys: [[0, 'lfDrag', 0], [0.92, 'lfDrag', 0], [1.04, 'lfDragStop', 0.12], [1.3, 'lfHeave', 0.26, 'in'], [1.46, 'lfHeave2', 0.16], [1.64, 'lfShrug', 0.18, 'in'], [1.85, 'idle', 0.21]],
+  at(v, s, p) { p.go *= 1 - LIFE.k(s, 0.9, 0.12); return { dx: s < 0.96 ? lerp(LIFE.edge(v, 80), 6, LIFE.k(s, 0, 0.96)) : 6 * (1 - LIFE.eo(s, 0.96, 0.14)) }; },
+  cues: [[0.2, (V, v, t) => ogDragFx(V, v, t, 1)], [0.42, (V, v, t) => ogDragFx(V, v, t, 0)], [0.62, (V, v, t) => ogDragFx(V, v, t, 1)],
+    [0.82, (V, v, t) => ogDragFx(V, v, t, 0)], [1.0, (V, v, t) => ogDragFx(V, v, t, 1)],
+    [1.3, () => Sfx.play('ogSwoosh')], [1.64, (V, v, t) => { Sfx.play('ogThud'); LIFE.shake(V, t, 1.5, 0.18); }]],
+};
+FALL.ogre = {
+  len: 1.8, lie: 0.6,
+  keys: [[0, 'lfReel', 0], [0.22, 'lfReel', 0.22], [0.44, 'lfKnees', 0.22, 'in'], [0.56, 'lfKnees', 0], [0.86, 'lfSway', 0.3], [1.04, 'lfFace', 0.18, 'in']],
+  at(v, s, p) {
+    // face first: the whole of him tipping over his knees
+    const k = LIFE.ei(s, 0.88, 0.26);
+    p.roll = 72 * k - 4 * LIFE.bump(s, 1.14, 0.12); p.piv = 6;
+    p.ca -= p.roll * 1.35;          // (the club stays lying along the road while he tips over onto it)
+    // the club, let go as he lands, rolls once along the road and rocks still: its nails turning past the light
+    if (s > 1.1) { const r = LIFE.eo(s, 1.1, 0.5); p.ca += 22 * r - 4 * Math.sin((s - 1.1) * 12) * Math.max(0, 1 - (s - 1.1) / 0.6); p.glint = 1 + Math.floor(r * 6) * (r < 1 ? 1 : 0); }
+    return { dx: Math.round(-10 * k), dy: Math.round(-6 * k) };
+  },
+  cues: [[0.44, (V, v, t) => { Sfx.play('ogThud'); Fx.dust({ x: v.u.x - 4, y: v.u.y, dir: -1, n: 4, t0: t }); Fx.dust({ x: v.u.x + 14, y: v.u.y, dir: 1, n: 4, t0: t }); LIFE.shake(V, t, 2.5, 0.2); }],
+    [1.14, (V, v, t) => { Sfx.play('ogSlam'); Fx.dust({ x: v.u.x - 40, y: v.u.y, dir: 1, n: 6, t0: t }); Fx.dust({ x: v.u.x - 40, y: v.u.y, dir: -1, n: 6, t0: t }); LIFE.shake(V, t, 4, 0.3); }],
+    [1.3, () => Sfx.play('ogNail')], [1.5, () => Sfx.play('ogNail')]],
+};

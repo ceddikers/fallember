@@ -8,7 +8,10 @@
 // only depend on its seed and its map) and kept; each frame draws over them only what changes: the
 // route walked in red ink, the roads still open lit in ember, the stops, and the legend.
 
-const MAPV = { x: 182, y: 20, w: 446, h: 324 };       // the parchment, in the sheet's pixels
+const MAPV = { x: 182, y: 20, w: 446, h: 324 };       // the parchment's window, in the sheet's pixels
+// (v0.84.0) a longer act's map is a taller sheet seen through that window, and scrolls (RunUI.drawMap)
+const MAP_ROW_H = 33;
+const mapH = M => Math.max(MAPV.h, 124 + (mapRows(M) - 2) * MAP_ROW_H);
 
 // value noise: smooth, from the hash, 0..1
 function mapNoise(x, y, s) {
@@ -48,6 +51,15 @@ const MAP_ICONS = {
   event: [
     '...............', '.NnnnnnnnnnnnN.', '.NnnnnnnnnnnnN.', '..nnnnnnnnnnn..', '..nNNNNNNNNNn..', '..nnnnnnnnnnn..', '..nNNNNNnnnnn..',
     '..nnnnnnrrrnn..', '..nNNNNrRRrnn..', '..nnnnnrRRrnn..', '..nNNNnnrrnnn..', '..nnnnnnnnnnn..', '.NnnnnnnnnnnnN.', '.NnnnnnnnnnnnN.', '...............'],
+  // (v0.84.0) an Unknown stop: a question mark in ember red
+  unknown: [
+    '.....eeeee.....', '...reeeeeeeR...', '..reeR...reeR..', '..ree.....eeR..', '...R......eeR..', '.........reeR..', '........reeR...', '.......reeR....', '......reeR.....', '......eeR......', '......RRR......', '...............', '......reR......', '......eeR......', '......RRR......'],
+  // (v0.84.0) an Ember Well: fire rising from a stone well
+  well: [
+    '.......f.......', '......fFf..f...', '.....fFFFf.F...', '....fFFeFFf....', '...ssFeeeFss...', '..sSkeeeeekSs..', '..ssskkkkksss..', '..SsSSsSSsSsS..', '..SSsSSSsSSSS..', '..SsSSsSSsSsS..', '..SSsSSSsSSSS..', '..SsSSsSSsSsS..', '..SSSSSSSSSSS..', '...............', '...............'],
+  // (v0.84.0) a Smith: a hammer over an anvil, sparks off it
+  smith: [
+    '........wwss...', '........sSSS...', '........SSSS...', '.......bB......', '......bB...f...', '.....bB..f.....', '....bB.....F...', '.sssssssssssw..', '..SSSSSSSSSSSSS', '...SSSSSSSSS...', '.....SSSSS.....', '.....SsssS.....', '....SSSSSSS....', '...SSSSSSSSS...', '...............'],
   // the boss: a crowned, horned skull, larger than the rest
   boss: [
     'N.................N', 'nN.......g.......Nn', '.nN..g..ggg..g..Nn.', '.nN..gg.gGg.gg..Nn.', '..nN.ggggggggg.Nn..', '..nnnGGGGGGGGGnnn..',
@@ -94,9 +106,9 @@ const MapArt = {
 
   // Builds (once per run) the parchment with everything that never changes on it.
   get(s, nodeXY) {
-    const key = s.seed + ':' + Object.keys(s.map.nodes).length;
+    const key = s.seed + ':' + (s.act || 1) + ':' + Object.keys(s.map.nodes).length;
     if (this.key === key) return this.c;
-    const { x: X0, y: Y0, w: W, h: H } = MAPV, seed = (s.seed * 7919) % 100000, M = s.map;
+    const { x: X0, y: Y0, w: W } = MAPV, H = mapH(s.map), seed = (s.seed * 7919 + (s.act || 1) * 131) % 100000, M = s.map, TALL = H / MAPV.h;
     // the roads first, so the land can keep clear of them
     this.roads = {};
     for (const a in M.edges) for (const b of M.edges[a]) this.roads[a + '>' + b] = this.road(nodeXY(M.nodes[a]), nodeXY(M.nodes[b]), seed);
@@ -106,9 +118,7 @@ const MapArt = {
     for (const k in this.roads) for (const p of this.roads[k]) keep(p.x - X0, p.y - Y0, 6);
     for (const n of Object.values(M.nodes)) { const p = nodeXY(n); keep(p.x - X0, p.y - Y0, n.type === 'boss' ? 17 : 13); }
     const free = (x, y, r = 0) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const X = x + i, Y = y + j; if (X < 4 || Y < 4 || X >= W - 4 || Y >= H - 4 || clear[Y * W + X]) return false; } return true; };
-    // the legend, the title and the compass keep their corners clear too
-    const boxes = [[5, H - 178, 150, 146], [6, 6, 122, 30], [W - 62, 6, 56, 56]];
-    for (const [bx, by, bw, bh] of boxes) for (let y = by; y < by + bh; y++) for (let x = bx; x < bx + bw; x++) if (x >= 0 && y >= 0 && x < W && y < H) clear[y * W + x] = 1;
+    // (v0.84.0) the legend, the title and the compass stay put over the sheet as it scrolls, so the land runs under them
 
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d'), img = g.createImageData(W, H), px = new Uint32Array(img.data.buffer), P = col => packRGB(...hexRGB(col));
@@ -162,7 +172,7 @@ const MapArt = {
       peak(x, y, Math.floor(hash2(gx, gy, seed + 11) * 3 + want * 2));
     }
     // forests: clusters of small trees through the middle
-    for (let k = 0; k < 34; k++) {
+    for (let k = 0; k < Math.round(34 * TALL); k++) {
       const cx = 10 + Math.floor(hash2(k, 3, seed) * (W - 20)), cy = Math.floor(H * (0.36 + hash2(k, 4, seed) * 0.42));
       for (let t = 0; t < 3 + Math.floor(hash2(k, 5, seed) * 5); t++) {
         const x = cx + Math.floor((hash2(k, t, seed + 12) - 0.5) * 18), y = cy + Math.floor((hash2(t, k, seed + 13) - 0.5) * 12);
@@ -171,11 +181,32 @@ const MapArt = {
       }
     }
     // hills: low arcs in the lower half
-    for (let k = 0; k < 26; k++) {
+    for (let k = 0; k < Math.round(26 * TALL); k++) {
       const x = 8 + Math.floor(hash2(k, 6, seed) * (W - 20)), y = Math.floor(H * (0.55 + hash2(k, 7, seed) * 0.3));
       if (!free(x + 3, y - 1, 4) || y > coast(x) - 6) continue;
       dot(x, y, INK2); dot(x + 1, y - 1, INK2); dot(x + 2, y - 2, INK); dot(x + 3, y - 2, INK); dot(x + 4, y - 2, INK); dot(x + 5, y - 1, INK2); dot(x + 6, y, INK2);
       dot(x + 4, y - 1, INK2); dot(x + 5, y, INK2);
+    }
+    // the roads, in dashed sepia ink
+    // (v0.84.0) first a worn track under them, a shade lighter and softer than the land, so each road reads as one
+    // smooth line and not only as dashes
+    for (const k in this.roads) for (const p of this.roads[k]) for (const [dx, dy, a] of [[0, 0, 0.5], [1, 0, 0.3], [-1, 0, 0.3], [0, 1, 0.3], [0, -1, 0.3]]) { g.globalAlpha = a; dot(p.x - X0 + dx, p.y - Y0 + dy, '#efe0bc'); }
+    g.globalAlpha = 1;
+    for (const k in this.roads) this.roads[k].forEach((p, i) => { if (i % 5 < 3) dot(p.x - X0, p.y - Y0, '#5a3a22'); else if (i % 5 === 3) { g.globalAlpha = 0.35; dot(p.x - X0, p.y - Y0, '#5a3a22'); g.globalAlpha = 1; } });
+    this.key = key; this.c = c; this.H = H;
+    this.deco = this.decoMake(W);
+    return c;
+  },
+
+  // (v0.84.0) what stays still over the scrolling sheet: the title's ribbon, top left, and the compass rose on its own
+  // small round of clean paper, top right
+  decoMake(W) {
+    const c = document.createElement('canvas'); c.width = W; c.height = 72;
+    const g = c.getContext('2d'), R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, dot = (x, y, col) => R(x, y, 1, 1, col);
+    const INK = '#4a3020', INK2 = '#7a5838';
+    { const ox = W - 34, oy = 34;
+      for (let j = -24; j <= 24; j++) { const w = Math.round(Math.sqrt(24 * 24 - j * j)); R(ox - w, oy + j, w * 2 + 1, 1, j * j + 1 > 23 * 23 ? INK2 : '#e9d7b0'); }
+      for (let j = -22; j <= 22; j += 2) for (let i = -22; i <= 22; i += 5) if (i * i + j * j < 21 * 21 && hash2(i + 40, j + 40, 9) < 0.3) dot(ox + i, oy + j, '#dcc59a');
     }
     // the compass rose, top right: eight points, north in red
     const ox = W - 34, oy = 34;
@@ -184,18 +215,16 @@ const MapArt = {
       for (let r = 0; r <= L; r++) { const w2 = Math.round((1 - r / L) * (i % 2 ? 1.5 : 2.5)); for (let s2 = -w2; s2 <= w2; s2++) dot(Math.round(ox + Math.cos(a) * r - Math.sin(a) * s2), Math.round(oy + Math.sin(a) * r + Math.cos(a) * s2), i === 0 ? (s2 < 0 ? '#a8202a' : '#d8483c') : s2 < 0 ? INK : '#b8986a'); }
     }
     for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; dot(Math.round(ox + Math.cos(a) * 12), Math.round(oy + Math.sin(a) * 12), INK2); }
+    // (v0.84.0) the strip of clean paper under the ribbon is drawn each frame by RunUI.drawMap, as wide as the act's name
     // the title's ribbon, top left (its words go on each frame)
     for (let y = 0; y < 18; y++) R(10 + (y < 9 ? 0 : 0), 10 + y, 112, 1, y === 0 || y === 17 ? INK : y < 3 ? '#c84a2a' : y > 14 ? '#7a1c14' : '#a8302a');
     for (let y = 0; y < 18; y++) { const k = Math.abs(y - 8.5); R(4 + Math.round(k * 0.6), 12 + y, 6, 1, y > 15 ? INK : '#7a1c14'); R(122 - Math.round(k * 0.6), 12 + y, 6, 1, y > 15 ? INK : '#7a1c14'); }
-    // the roads, in dashed sepia ink
-    for (const k in this.roads) this.roads[k].forEach((p, i) => { if (i % 5 < 3) dot(p.x - X0, p.y - Y0, '#5a3a22'); });
-    this.key = key; this.c = c;
     return c;
   },
 };
 
 // A stop on the map: a parchment disc ringed in ink with its icon; how it looks by state.
-function mapStop(type, x, y, state, t) {
+function mapStop(type, x, y, state, t, flip) {
   const g = UI.g, big = type === 'boss', r = big ? 13 : 10;
   g.globalAlpha = state === 'past' ? 0.38 : state === 'dim' ? 0.45 : state === 'far' ? 0.9 : 1;
   for (let j = -r; j <= r; j++) {
@@ -203,13 +232,18 @@ function mapStop(type, x, y, state, t) {
     uiBox(x - w, y + j, w * 2 + 1, 1, '#2a1a10');
     if (Math.abs(j) < r) { const w2 = Math.round(Math.sqrt((r - 1) * (r - 1) - j * j)); uiBox(x - w2, y + j, w2 * 2 + 1, 1, state === 'open' ? '#f6e6c4' : '#e4d0a8'); }
   }
-  // the stops you can go to now: an ember ring that breathes
+  // the stops you can go to now: an ember ring that breathes (v0.84.0: smoothly, a soft glow swelling past it)
   if (state === 'open') {
-    const k = Math.floor(t * 3) % 2;
-    for (let i = 0; i < 48; i++) { const a = i / 48 * TAU; uiBox(Math.round(x + Math.cos(a) * (r + 1)), Math.round(y + Math.sin(a) * (r + 1)), 1, 1, k ? HY.hot[1] : HY.hot[2]); }
+    const k = 0.5 + 0.5 * Math.sin(t * 4), a0 = g.globalAlpha;
+    for (let i = 0; i < 48; i++) { const a = i / 48 * TAU; uiBox(Math.round(x + Math.cos(a) * (r + 1)), Math.round(y + Math.sin(a) * (r + 1)), 1, 1, HY.hot[2]); }
+    g.globalAlpha = a0 * (0.15 + 0.4 * k);
+    for (let i = 0; i < 56; i++) { const a = i / 56 * TAU; uiBox(Math.round(x + Math.cos(a) * (r + 2)), Math.round(y + Math.sin(a) * (r + 2)), 1, 1, HY.hot[1]); }
+    g.globalAlpha = a0;
   }
-  const ic = mapIcon(type, state === 'done' || state === 'past');
-  g.drawImage(ic, Math.round(x - ic.width / 2), Math.round(y - ic.height / 2));
+  // (v0.84.0) flip: an Unknown stop turning over to show what it is (0 to 1; the question mark until halfway)
+  const ic = mapIcon(flip != null && flip < 0.5 ? 'unknown' : type, state === 'done' || state === 'past');
+  if (flip != null && flip < 1) { const sx = Math.max(0.06, Math.abs(Math.cos(flip * Math.PI))), w = Math.max(1, Math.round(ic.width * sx)); g.drawImage(ic, Math.round(x - w / 2), Math.round(y - ic.height / 2), w, ic.height); }
+  else g.drawImage(ic, Math.round(x - ic.width / 2), Math.round(y - ic.height / 2));
   // stops you have been through: struck out with a red ink cross
   if (state === 'done') for (let i = -5; i <= 5; i++) { uiBox(x + i, y + i, 2, 1, '#a8202a'); uiBox(x + i, y - i, 2, 1, '#a8202a'); }
   g.globalAlpha = 1;
@@ -217,8 +251,13 @@ function mapStop(type, x, y, state, t) {
 
 // The legend, on the parchment at the bottom left: each kind of stop, its name and what it gives.
 const MAP_LEGEND = [['fight', 'Fight', 'gold, a boon'], ['elite', 'Elite', 'more gold, rare'], ['event', 'Event', 'a choice'], ['rest', 'Rest', 'heal or train'], ['shop', 'Shop', 'spend gold'], ['treasure', 'Treasure', 'gold, rare'], ['boss', 'Boss', 'ends the area']];
-function mapLegend(x, y) {
-  const W = 146, H = 138;
+// (v0.84.0) the new kinds, after the old ones
+MAP_LEGEND.splice(MAP_LEGEND.length - 1, 0, ['unknown', 'Unknown', 'anything'], ['well', 'Ember Well', 'heal or ult'], ['smith', 'Smith', 'temper gear']);
+// (v0.83.0) on: the kind of the chosen stop, whose row is lit (a red ink band and a mark), in place of the side panel's NEXT
+// (v0.84.0) kinds: only the kinds on this map are listed (always the boss); y is now the legend's foot
+function mapLegend(x, foot, on, kinds) {
+  const rows = MAP_LEGEND.filter(([type]) => type === 'boss' || !kinds || kinds.has(type));
+  const RH = 14, W = 146, H = 28 + rows.length * RH, y = foot - H;
   // a cartouche: its own clean sheet laid over the land, with a shadow
   uiBox(x + 2, y + 2, W, H, 'rgba(60,36,18,0.35)');
   uiBox(x, y, W, H, '#e6d2aa');
@@ -227,11 +266,12 @@ function mapLegend(x, y) {
   uiBox(x + 2, y + 2, W - 4, 1, '#7a5838'); uiBox(x + 2, y + H - 3, W - 4, 1, '#7a5838'); uiBox(x + 2, y + 2, 1, H - 4, '#7a5838'); uiBox(x + W - 3, y + 2, 1, H - 4, '#7a5838');
   uiText('LEGEND', x + W / 2, y + 13, { color: '#3a2216', align: 'center', track: 2 });
   uiBox(x + 30, y + 16, W - 60, 1, '#7a5838');
-  MAP_LEGEND.forEach(([type, name, what], i) => {
-    const yy = y + 30 + i * 15.5 | 0, ic = mapIcon(type);
+  rows.forEach(([type, name, what], i) => {
+    const yy = y + 29 + i * RH | 0, ic = mapIcon(type), lit = type === on;
+    if (lit) { uiBox(x + 4, yy - 8, W - 8, 14, '#d9b98a'); uiBox(x + 4, yy + 5, W - 8, 1, '#a0402a'); uiBox(x + 4, yy - 8, 2, 14, '#a0402a'); }
     if (type === 'boss') UI.g.drawImage(ic, 0, 0, ic.width, ic.height, x + 6, yy - 8, 17, 16);
     else UI.g.drawImage(ic, x + 7, yy - 8);
-    uiText(name, x + 28, yy + 3, { color: '#2a1810' });
-    uiText(what, x + W - 6, yy + 3, { color: '#6a4a30', align: 'right' });
+    uiText(name, x + 28, yy + 3, { color: lit ? '#8a1e10' : '#2a1810' });
+    uiText(what, x + W - 6, yy + 3, { color: lit ? '#5a2010' : '#6a4a30', align: 'right' });
   });
 }

@@ -786,3 +786,45 @@ if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
 // (smoothing pass 2, 2026-12-07, the user: "they could have much smoother animations as whole") the head, jaw and
 // the head's turn trail the body too (a move that strikes with them turns that off: lagOff), the tail drags longer
 smoothArt(ART.rockjaw, { lag: { tail: 0.12, tailUp: 0.12, hyaw: 0.09, head: 0.06, neck: 0.05, jaw: 0.05 }, hold: { crouch: 1, head: 3, lean: 1, rear: 2 }, damp: 0.5 });
+
+// ---------------------------------------------------------------- (plan 30) how it comes on, and how it falls
+// It comes on from under the floor: the floor cracks where it will stand and heaves up into a mound, then it bursts out
+// jaws first in a spray of slabs, flops forward onto its hands, and shakes the dirt off like a wet dog, grit flying.
+// It falls trying to get away the only way it knows: it noses into the dirt to burrow, gets halfway, and stops, stuck
+// with its back end in the air; the tail gives one twitch and goes limp.
+Object.assign(RJ_POSES, {
+  lfUnder: rjP({ sink: 36, mound: 0 }),
+  lfHeave: rjP({ sink: 36, mound: 0.75 }),
+  lfBurst: rjP({ sink: 14, rear: 60, pv: 6, neck: 0.3, head: 10, jaw: 1.2, nfx: 4, nfy: -8, ffx: 3, ffy: -7, hot: 1, mound: 0.6, tail: 0 }),
+  lfHang: rjP({ sink: 6, rear: 44, pv: 6, neck: 0.6, head: -2, jaw: 0.3, nfx: 7, nfy: -6, ffx: 6, ffy: -5, hot: 0.7, mound: 0.5 }),
+  lfFlop: rjP({ sink: 0, rear: 0, pv: 6, crouch: 2.4, lean: 4, neck: 0.3, head: -6, jaw: 0.2, nfx: 2, nfy: 0, ffx: 1, ffy: 0, hot: 0.4, mound: 0.35, tail: 10, yaw: 6 }),
+  lfShake: rjP({ crouch: 1, lean: 0, neck: 0.2, head: 4, jaw: 0.3, hot: 0.2, mound: 0.25, yaw: 10, tail: 0 }),
+  lfDig0: rjP({ bx: 1, lean: 12, crouch: 1, neck: 0.3, head: -24, jaw: 0.4, nfx: -3, nfy: -3, ffx: 2, ffy: -1, tail: 10, tailUp: 2, hot: 0.3, yaw: 6 }),
+  lfDigA: rjP({ bx: 1, sink: 4, lean: 22, neck: 0.3, head: -30, nfx: -6, nfy: 0, ffx: 4, ffy: -4, mound: 0.4, tail: 16, tailUp: 5, hot: 0.25, yaw: 6 }),
+  lfDigB: rjP({ bx: 1, sink: 8, lean: 28, neck: 0.3, head: -30, nfx: 4, nfy: -4, ffx: -6, ffy: 0, mound: 0.6, tail: -12, tailUp: 8, hot: 0.15, yaw: 6 }),
+  lfStuck: rjP({ bx: 1, sink: 9, lean: 30, neck: 0.3, head: -30, nfx: -1, nfy: -1, ffx: 0, ffy: -1, mound: 0.65, tail: 4, tailUp: 10, hot: 0, yaw: 6 }),
+  lfLimp: rjP({ bx: 1, sink: 9, lean: 30, neck: 0.3, head: -30, nfx: 0, nfy: 0, ffx: 0, ffy: 0, mound: 0.65, tail: -6, tailUp: 2, hot: 0, yaw: 6 }),
+});
+ARRIVE.rockjaw = {
+  len: 1.75,
+  keys: [[0, 'lfUnder', 0], [0.42, 'lfHeave', 0.38], [0.56, 'lfBurst', 0.12, 'out'], [0.74, 'lfHang', 0.16], [0.92, 'lfFlop', 0.16, 'in'], [1.06, 'lfShake', 0.14], [1.48, 'lfShake', 0], [1.75, 'idle', 0.26]],
+  // the shake: the whole body wrung from head to tail and back, fast, and dying away
+  at(v, s, p) {
+    const k = LIFE.bump(s, 1.02, 0.5), w = Math.sin((s - 1.02) * 42);
+    if (k > 0) { p.hyaw += 34 * w * k; p.yaw += 10 * w * k; p.tail += -40 * w * k; p.head += 6 * k; p.jaw += 0.3 * k; }
+  },
+  cues: [[0.02, (V, v, t) => { Sfx.play('rjRumble'); Fx.kind('rjCrack', { x: v.u.x, y: v.u.y + 1, n: 7, r: 30, ry: 0.36, hole: 10, grow: 0.42, t0: t, life: 1.6, seed: 61, floor: true }); LIFE.shake(V, t, 1, 0.45); }],
+    [0.3, () => Sfx.play('rjCrackle')],
+    [0.52, (V, v, t) => { Sfx.play('rjBurst'); LIFE.shake(V, t, 3, 0.3); Fx.kind('rjRubble', { x: v.u.x - 8, y: v.u.y, dir: 1, spread: 70, up: 120, n: 6, floorY: v.u.y + 2, t0: t, life: 1.1, seed: 71 }); Fx.dust({ x: v.u.x - 18, y: v.u.y, dir: 1, n: 6, t0: t }); Fx.dust({ x: v.u.x + 10, y: v.u.y, dir: -1, n: 5, t0: t }); V.lights.push({ x: v.u.x, y: v.u.y - 8, r: 40, col: [255, 170, 80], a: 0.25, t0: t, life: 0.2 }); }],
+    [0.92, (V, v, t) => { Sfx.play('rjThud'); Fx.dust({ x: v.u.x - 20, y: v.u.y, dir: 1, n: 4, t0: t }); }],
+    [1.06, (V, v, t) => { Sfx.play('rjHuff'); Fx.kind('rjRubble', { x: v.u.x + 4, y: v.u.y - 14, dir: 1, spread: 40, up: 50, n: 4, floorY: v.u.y + 2, t0: t, life: 0.7, seed: 77, small: 1 }); Fx.kind('rjRubble', { x: v.u.x + 4, y: v.u.y - 14, dir: -1, spread: 40, up: 50, n: 4, floorY: v.u.y + 2, t0: t + 0.1, life: 0.7, seed: 78, small: 1 }); }]],
+};
+FALL.rockjaw = {
+  len: 1.6, lie: 0.6,
+  keys: [[0, 'lfDig0', 0], [0.2, 'lfDig0', 0.2], [0.42, 'lfDigA', 0.2], [0.62, 'lfDigB', 0.18], [0.84, 'lfDigA', 0.2], [1.0, 'lfStuck', 0.16, 'out'], [1.2, 'lfStuck', 0], [1.32, 'lfLimp', 0.12, 'in'], [1.6, 'lfLimp', 0]],
+  at(v, s, p) { const k = LIFE.bump(s, 1.14, 0.18); p.tail += 30 * k; p.tailUp += 4 * k; },          // the tail's one twitch
+  cues: [[0.4, (V, v, t) => { Sfx.play('rjDig'); Fx.kind('rjRubble', { x: v.x - 14, y: v.u.y - 2, dir: 1, spread: 50, up: 90, n: 5, floorY: v.u.y + 2, t0: t, life: 0.9, seed: 33 }); }],
+    [0.62, (V, v, t) => { Sfx.play('rjDig'); Fx.kind('rjRubble', { x: v.x - 14, y: v.u.y - 2, dir: 1, spread: 50, up: 90, n: 4, floorY: v.u.y + 2, t0: t, life: 0.9, seed: 34 }); Fx.dust({ x: v.x - 12, y: v.u.y, dir: -1, n: 4, t0: t }); }],
+    [0.84, (V, v, t) => { Sfx.play('rjDig'); Fx.dust({ x: v.x - 12, y: v.u.y, dir: -1, n: 3, t0: t }); }],
+    [1.0, () => Sfx.play('rjThud')]],
+};

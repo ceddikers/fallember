@@ -767,3 +767,46 @@ NUM_STYLE.fogfang = {
 
 // (smoothing pass, 2026-12-06) keys run on, holds settle, ears, ruff and tail drag
 smoothArt(ART.fogfang, { lag: { ear: 0.05, hackle: 0.07, tail: 0.08 }, hold: { crouch: 1, head: 3, lean: 1 } });
+
+// ---------------------------------------------------------------- (plan 30) how it comes on, and how it falls
+// It comes on out of the fog: a bank of its mist rolls in low from the right, and it lopes out of it, solid from the
+// nose back as it leaves the fog behind, pulls up with its forepaws planted and its hackles up, and settles into its
+// stance (a pack's wolves come one after another, as the view staggers them). It falls quietly: a high thin whine,
+// its legs fold and it lies down, its head sinking onto its paws; then the fog it is made of closes over it from the
+// tail to the nose, and when the fog thins there is nothing there.
+Object.assign(FF_POSES, {
+  lfLope: ffPose({ go: 1, run: 1, yaw: 0, lean: 3, crouch: 1, neck: 14, head: -20, ear: 0.6, hackle: 0.4, tail: 30 }),
+  lfPull: ffPose({ yaw: 0, lean: 1, crouch: 3.5, bx: -4, neck: 12, head: -14, ear: 1, hackle: 1, tail: 34, fx: 2, mouth: 0.15 }),
+  lfWhine: ffPose({ yaw: 6, lean: -6, crouch: 3, sit: 0.4, bx: -2, neck: 36, head: 18, ear: 1, hackle: 0, tail: -6, mouth: 0.35 }),
+  lfSink: ffPose({ yaw: 10, lean: 2, crouch: 8, sit: 0.9, bx: -1, neck: 8, head: -14, ear: 0.8, hackle: 0, tail: -8, mouth: 0.1 }),
+  lfLie: ffPose({ yaw: 10, crouch: 11, lean: 4, sit: 1, neck: -6, head: -32, ear: 0.6, hackle: 0, tail: -12, mouth: 0 }),
+});
+SOUNDS.ffWhine = function (S, t) {
+  S.tone(t, 0.5, { type: 'triangle', f0: 980, f1: 1180, gain: 0.05, attack: 0.05, air: 0.4 });
+  S.tone(t + 0.42, 0.45, { type: 'triangle', f0: 1180, f1: 640, gain: 0.04, air: 0.4 });
+  S.noise(t, 0.8, { filter: 'bandpass', f0: 1400, f1: 900, q: 8, gain: 0.015, attack: 0.1, air: 0.4 });
+};
+ARRIVE.fogfang = {
+  len: 1.5,
+  keys: [[0, 'lfLope', 0], [0.78, 'lfLope', 0], [0.94, 'lfPull', 0.16, 'out'], [1.5, 'idle', 0.4]],
+  at(v, s, p) {
+    // the run in: steady, then braked over the last few strides; out of the fog as it comes
+    const E = LIFE.edge(v, 40), k = LIFE.k(s, 0, 0.94), x = E * (1 - k) * (1 - 0.35 * k);
+    p.go *= 1 - LIFE.k(s, 0.76, 0.16);
+    p.mist = Math.max(p.mist || 0, 1 - LIFE.k(s, 0.1, 0.42));
+    return { dx: Math.round(Math.max(0, x)) };
+  },
+  cues: [[0, (V, v, t) => { const E = LIFE.edge(v, 40), y = v.u.y; for (let i = 0; i < 5; i++) Fx.kind('ffMist', { x: v.u.x + E - 10 - i * 16, y: y + 1, ground: y + 1, w: 22 + 6 * (i % 2), h: 12, n: 6, life: 1.8 - i * 0.15, grow: 0.3, hold: 0.4, rise: 2, drift: -10, dens: 0.95, t0: t + i * 0.05, seed: 40 + i }); }],
+    [0.94, (V, v, t) => { Sfx.play('ffPad'); Fx.dust({ x: v.u.x - 16, y: v.u.y, dir: 1, n: 3, t0: t }); }], [1.0, () => Sfx.play('ffGrowl')]],
+};
+FALL.fogfang = {
+  len: 1.8, lie: 0.2,
+  keys: [[0, 'lfWhine', 0], [0.3, 'lfWhine', 0.3], [0.7, 'lfSink', 0.4, 'in'], [0.92, 'lfLie', 0.22], [1.8, 'lfLie', 0]],
+  at(v, s, p) {
+    // the fog closing over it, then nothing
+    p.mist = Math.max(p.mist || 0, LIFE.ei(s, 1.1, 0.5));
+    return { alpha: 1 - LIFE.k(s, 1.5, 0.3) };
+  },
+  cues: [[0.05, () => Sfx.play('ffWhine')], [0.92, (V, v, t) => { Sfx.play('ffPad'); Fx.dust({ x: v.u.x, y: v.u.y, dir: 1, n: 2, t0: t }); }],
+    [1.0, (V, v, t) => { const y = v.u.y; for (let i = 0; i < 5; i++) Fx.kind('ffMist', { x: v.u.x + 26 - i * 13, y: y + 1, ground: y + 1, w: 18, h: 14, n: 6, life: 1.8, grow: 0.4, hold: 0.5, rise: 3, drift: -4, dens: 1, t0: t + i * 0.07, seed: 60 + i }); }]],
+};

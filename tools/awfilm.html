@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Film</title>
+<style>
+  html, body { margin: 0; background: #05040a; color: #dfe4f6; font: 13px system-ui, sans-serif; }
+  canvas { display: block; }
+  #game { display: none; }
+</style>
+<script>
+// a script that fails to load or throws is written into the page, so a film that comes back empty says why
+window.addEventListener('error', e => { const p = document.createElement('pre'); p.id = 'err'; p.textContent = 'ERROR ' + (e.message || '') + ' ' + (e.filename || (e.target && e.target.src) || '') + ':' + (e.lineno || ''); (document.body || document.documentElement).appendChild(p); }, true);
+</script>
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+<canvas id="sheet"></canvas>
+<script src="../js/core.js?v=0.63.0"></script>
+<script src="../js/pix.js?v=0.63.0"></script>
+<script src="../js/gc/hunter.js?v=0.63.0"></script>
+<script src="../js/lens.js?v=0.63.0"></script>
+<script src="../js/ui.js?v=0.63.0"></script>
+<script src="../js/portraits-data.js?v=0.63.0"></script>
+<script src="../js/logo-data.js?v=0.63.0"></script>
+<script src="../js/cutscenes-data.js?v=0.63.0"></script>
+<script src="../js/portraits.js?v=0.63.0"></script>
+<script src="../js/title.js?v=0.63.0"></script>
+<script src="../js/cutscene.js?v=0.63.0"></script>
+<script src="../js/sfx.js?v=0.63.0"></script>
+<script src="../js/score.js?v=0.63.0"></script>
+<script src="../js/songs/title.js?v=0.63.0"></script>
+<script src="../js/songs/street.js?v=0.63.0"></script>
+<script src="../js/songs/road.js?v=0.63.0"></script>
+<script src="../js/songs/fight.js?v=0.63.0"></script>
+<script src="../js/songs/boss.js?v=0.63.0"></script>
+<script src="../js/songs/won.js?v=0.63.0"></script>
+<script src="../js/songs/stops.js?v=0.63.0"></script>
+<script src="../js/music.js?v=0.63.0"></script>
+<script src="../js/chimes.js?v=0.63.0"></script>
+<script src="../js/stage.js?v=0.63.0"></script>
+<script src="../js/fieldlight.js?v=0.63.0"></script>
+<script src="../js/fields.js?v=0.63.0"></script>
+<script src="../js/fields2.js?v=0.63.0"></script>
+<script src="../js/fields-lit.js?v=0.63.0"></script>
+<script src="../js/fields-anim.js?v=0.63.0"></script>
+<script src="../js/fields-lit-a.js?v=0.63.0"></script>
+<script src="../js/fields-lit-b.js?v=0.63.0"></script>
+<script src="../js/fx.js?v=0.63.0"></script>
+<script src="../js/skillfx.js?v=0.63.0"></script>
+<script src="../js/engine.js?v=0.63.0"></script>
+<script src="../js/moves.js?v=0.63.0"></script>
+<script src="../js/items.js?v=0.63.0"></script>
+<script src="../js/lessons.js?v=0.63.0"></script>
+<script src="../js/gear.js?v=0.63.0"></script>
+<script src="../js/weapons.js?v=0.63.0"></script>
+<script src="../js/run.js?v=0.63.0"></script>
+<script src="../js/runmap.js?v=0.63.0"></script>
+<script src="../js/boonicons.js?v=0.63.0"></script>
+<script src="../js/town.js?v=0.63.0"></script>
+<script src="../js/street.js?v=0.63.0"></script>
+<script src="../js/street-lit.js?v=0.63.0"></script>
+<script src="../js/keepers.js?v=0.63.0"></script>
+<script src="../js/puppet.js?v=0.63.0"></script>
+<script src="../js/hero.js?v=0.63.0"></script>
+<script src="../js/hero-gc.js?v=0.63.0"></script>
+<script src="../js/mage.js?v=0.63.0"></script>
+<script src="../js/magefx.js?v=0.63.0"></script>
+<script src="../js/cast.js?v=0.63.0"></script>
+<script src="../js/duelist.js?v=0.63.0"></script>
+<script src="../js/archer.js?v=0.63.0"></script>
+<script src="../js/healer.js?v=0.63.0"></script>
+<script src="../js/partyfx.js?v=0.63.0"></script>
+<script src="../js/victory.js?v=0.63.0"></script>
+<script src="../js/golem.js?v=0.63.0"></script>
+<script src="../js/tusker.js?v=0.63.0"></script>
+<script src="../js/duskwing.js?v=0.63.0"></script>
+<script src="../js/monsters-gc.js?v=0.63.0"></script>
+<script src="../js/duskwing2.js?v=0.63.0"></script>
+<script src="../js/wyvern.js?v=0.63.0"></script>
+<script src="../js/nums.js?v=0.63.0"></script>
+<script src="../js/party-moves.js?v=0.63.0"></script>
+<script src="../js/auto.js?v=0.63.0"></script>
+<script src="../js/arts.js?v=0.63.0"></script>
+<script src="../js/levels.js?v=0.63.0"></script>
+<script src="../js/plus/hero.js?v=0.63.0"></script>
+<script src="../js/plus/mage.js?v=0.63.0"></script>
+<script src="../js/plus/duelist.js?v=0.63.0"></script>
+<script src="../js/plus/archer.js?v=0.63.0"></script>
+<script src="../js/plus/archer-lore.js?v=0.63.0"></script>
+<script src="../js/plus/healer.js?v=0.63.0"></script>
+<script src="../js/view.js?v=0.63.0"></script>
+<script src="../js/glossary.js?v=0.63.0"></script>
+<script src="../js/main.js?v=0.63.0"></script>
+<script src="../js/pairmoves.js?v=0.77.2"></script>
+<script src="../js/pairduel.js?v=0.77.2"></script>
+<script src="../js/pairarcher.js?v=0.77.2"></script>
+<script src="../js/pairhealer.js?v=0.77.2"></script>
+<script src="../js/pairstep.js?v=0.77.2"></script>
+<script src="../js/pairrime.js?v=0.77.2"></script>
+<script src="../js/pairnight.js?v=0.77.2"></script>
+<script src="../js/pairthunder.js?v=0.77.2"></script>
+<script src="../js/pairbell.js?v=0.77.2"></script>
+<script src="../js/pairtide.js?v=0.77.2"></script>
+<script src="../js/pairfields.js?v=0.77.2"></script>
+<script src="../js/pairfields2.js?v=0.77.2"></script>
+<script src="../js/pairscene.js?v=0.77.2"></script>
+<script src="../js/paircharge.js?v=0.77.2"></script>
+<script src="../js/shellbeast-moves.js?v=0.63.0"></script>
+<script src="../js/shellbeast.js?v=0.63.0"></script>
+<!-- (more moves, Rival and Hunter) act 2's stand-ins, before the foes as in index.html: fight=rival, fight=hunter -->
+<script src="../js/act2.js?v=0.63.0"></script>
+<script src="../js/foes/shellback-moves.js?v=0.63.0"></script>
+<script src="../js/foes/shellback.js?v=0.63.0"></script>
+<script src="../js/foes/rockjaw-moves.js?v=0.63.0"></script>
+<script src="../js/foes/rockjaw.js?v=0.63.0"></script>
+<script src="../js/foes/stag-moves.js?v=0.63.0"></script>
+<script src="../js/foes/stag.js?v=0.63.0"></script>
+<script src="../js/foes/stag2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/stag2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/fogfang-moves.js?v=0.63.0"></script>
+<script src="../js/foes/fogfang.js?v=0.63.0"></script>
+<script src="../js/foes/stalker-moves.js?v=0.63.0"></script>
+<script src="../js/foes/stalker.js?v=0.63.0"></script>
+<script src="../js/foes/moth-moves.js?v=0.63.0"></script>
+<script src="../js/foes/moth.js?v=0.63.0"></script>
+<script src="../js/foes/crawler-moves.js?v=0.63.0"></script>
+<script src="../js/foes/crawler.js?v=0.63.0"></script>
+<script src="../js/foes/jackal-moves.js?v=0.63.0"></script>
+<script src="../js/foes/jackal.js?v=0.63.0"></script>
+<script src="../js/foes/beetle-moves.js?v=0.63.0"></script>
+<script src="../js/foes/beetle.js?v=0.63.0"></script>
+<script src="../js/foes/kite-moves.js?v=0.63.0"></script>
+<script src="../js/foes/kite.js?v=0.63.0"></script>
+<script src="../js/foes/ram-moves.js?v=0.63.0"></script>
+<script src="../js/foes/ram.js?v=0.63.0"></script>
+<script src="../js/foes/whelp-moves.js?v=0.63.0"></script>
+<script src="../js/foes/whelp.js?v=0.63.0"></script>
+<script src="../js/foes/bearer-moves.js?v=0.63.0"></script>
+<script src="../js/foes/bearer.js?v=0.63.0"></script>
+<script src="../js/foes/roof-moves.js?v=0.63.0"></script>
+<script src="../js/foes/roof.js?v=0.63.0"></script>
+<script src="../js/foes/learn-moves.js?v=0.63.0"></script>
+<script src="../js/foes/learn.js?v=0.63.0"></script>
+<script src="../js/foes/warden-moves.js?v=0.63.0"></script>
+<script src="../js/foes/warden.js?v=0.63.0"></script>
+<script src="../js/foes/warden2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/warden2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/stranger-moves.js?v=0.63.0"></script>
+<script src="../js/foes/stranger.js?v=0.63.0"></script>
+<script src="../js/foes/stranger2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/stranger2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/more-moves.js?v=0.63.0"></script>
+<script src="../js/foes/more.js?v=0.63.0"></script>
+<script src="../js/foes/hunter-moves.js?v=0.63.0"></script>
+<script src="../js/foes/hunter.js?v=0.63.0"></script>
+<script src="../js/foes/rival-moves.js?v=0.63.0"></script>
+<script src="../js/foes/rival.js?v=0.63.0"></script>
+<script src="../js/foes/sable-moves.js?v=0.63.0"></script>
+<script src="../js/foes/sable.js?v=0.63.0"></script>
+<script src="../js/foes/sable-fx.js?v=0.63.0"></script>
+<script src="../js/foes/bearer2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/bearer2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/sackhead-moves.js?v=0.63.0"></script>
+<script src="../js/foes/sackhead.js?v=0.63.0"></script>
+<script src="../js/foes/quarryox-moves.js?v=0.63.0"></script>
+<script src="../js/foes/quarryox.js?v=0.63.0"></script>
+<script src="../js/foes/miller-moves.js?v=0.63.0"></script>
+<script src="../js/foes/miller.js?v=0.63.0"></script>
+<script src="../js/foes/ogre-moves.js?v=0.63.0"></script>
+<script src="../js/foes/ogre.js?v=0.63.0"></script>
+<script src="../js/foes/volley-moves.js?v=0.63.0"></script>
+<script src="../js/foes/volley.js?v=0.63.0"></script>
+<script src="../js/foes/tuskdirt-moves.js?v=0.63.0"></script>
+<script src="../js/foes/tuskdirt.js?v=0.63.0"></script>
+<script src="../js/foes/ashwalker-moves.js"></script>
+<script src="../js/foes/ashwalker.js"></script>
+<script>
+'use strict';
+// Films a real fight on the real stage: the press bot plays it, and frames are taken at set times of
+// the fight clock and laid out in a grid, each with its time.
+// ?seed=1&skill=0.9&from=0&to=6&every=0.1  (or &at=1.2,1.45,2) &cols=6 &scale=0.6
+// &crop=x,y,w,h (in the 1280x720 frame) &hud=0 (no HUD) &keys=1 (the buttons pressed, and how each was judged) &fight=golem|showTusker|showDusk &bot=0 &wait=1 &move=id &dump=1
+window.removeEventListener('load', boot);
+Store.canWrite = false;
+const Q = new URLSearchParams(location.search), num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
+if (Q.get('pc') === '0') window.PC_OFF = 1;          // (v0.74.0) &pc=0: a pair move without its charge string, so a scene's own times film as before
+const times = Q.has('at') ? Q.get('at').split(',').map(Number) : (() => { const L = []; for (let t = num('from', 0); t <= num('to', 6) + 1e-9; t += num('every', 0.1)) L.push(+t.toFixed(4)); return L; })();
+const [cx, cy, cw, ch] = (Q.get('crop') || '240,330,820,330').split(',').map(Number), S = num('scale', 0.6), COLS = num('cols', 5);
+const c = document.getElementById('game');
+App.canvas = c; App.ctx = c.getContext('2d'); view.s = 1; view.ox = 0; view.oy = 0;
+// fights for filming one monster at a time
+FIGHTS.showTusker = { name: 'A Tusker', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'tusker', x: 452, y: FIGHT_Y }] };
+FIGHTS.showDusk = { name: 'A Duskwing', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'duskwing', x: 452, y: FIGHT_Y - 6 }] };
+App.noHud = Q.get('hud') === '0';
+// (v0.21.0 draft) &dw=2: the Duskwing redrawn after the user's shrine pictures (js/duskwing2.js)
+if (Q.get('dw') === '2') ART.duskwingGC = ART.duskwingGC2;
+if (Q.get('dw') === '1') ART.duskwingGC = ART.duskwingGC1;      // (the feathered Duskwing it was before v0.21.0; the wyvern, js/wyvern.js, is the game's now)
+App.fight = Q.get('fight') || 'golem';      // the fight's own name in the corner
+// &party=1: the mage fights beside him (v0.13.0); &mfirst=1: she has the first turn; &mmove=id: she always
+// uses that move (Focus kept full), &blind=1 cast blind; &hp=0.4: everyone starts at that share of health
+const PARTY = Q.get('party') === '1' || Q.has('with'), COMP = Q.get('with') || 'mage';          // &with=duelist|archer|healer: that companion (then &mfirst, &mmove are theirs); &marks=n &down=1 (the hero starts down)
+// (v0.38.0) &bench=healer: who waits on the bench; &swap=1: the first companion whose turn comes swaps with the first on the bench
+const BENCH = Q.get('bench') ? Q.get('bench').split(',').map(kind => ({ kind })) : [];
+const F = App.F = makeFight(PARTY ? withParty(FIGHTS[Q.get('fight') || 'golem'], COMP.split(',').map(kind => ({ kind })), BENCH) : FIGHTS[Q.get('fight') || 'golem'], { seed: num('seed', 1), windows: 'normal', kindle: Q.has('kin') || Q.get('kindle') === '1' });
+// (v0.52.0) &kin=hero,mage: those start with a full Kindle gauge, so they kindle as their first turn comes
+if (Q.get("kin")) for (const k of Q.get("kin").split(",")) { const u = F.units.find(q => q.kind === k); if (u) { u.kin = KINDLE_MAX; u.next = 0.005; } }
+let swapped = false;
+// &field=cliff|tidecourt|yard: the field (v0.36.0); otherwise the one the fight would have
+Stage.use(Q.get('field') || fieldFor({ enemies: F.units.filter(u => u.side === 'enemy').map(u => ({ kind: u.kind })) }, null));
+// &gilt=1: every clean sweep lays a golden Mark (to film the gold colours)
+if (Q.get("gilt") === "1") F.mods.perfectMore = 9;
+// &eva=N: every enemy gets N% evasion (to film misses and the Marks wearing it down)
+if (Q.has("eva")) for (const u of F.units) if (u.side === "enemy") u.st.eva = num("eva", 0);
+if (Q.has('hp')) for (const u of F.units) if (u.side === 'hero') u.hp = Math.round(u.hpMax * num('hp', 1));
+if (Q.has('ehp')) for (const u of F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * num('ehp', 1)));          // &ehp=0.05: enemies start that low (to film the end of a fight)
+if (Q.has('estag')) for (const u of F.units) if (u.side === 'enemy' && u.stagMax) u.stag = u.stagMax * num('estag', 0);          // (plan 16, Thing on the Roof) &estag=0.95: enemies start that near a break (to film one being brought down)
+if (Q.get('mfirst')) { const m = F.units.find(u => u.kind === COMP.split(',')[0]); if (m) m.next = 0.01; }
+if (Q.has('marks')) for (const u of F.units) if (u.side === 'enemy') u.marks = +Q.get('marks');
+if (Q.has('gold')) for (const u of F.units) if (u.side === 'enemy') u.gold = Math.min(u.marks, +Q.get('gold'));          // (v0.28.0) &gold=n of those golden
+if (Q.get('down')) { const h = F.units[0]; h.down = true; h.hp = 0; }
+const MSEQ = Q.get('mseq') ? Q.get('mseq').split(',') : null;          // (v0.28.1) &mseq=remise,tierce,coup: the companion's moves in turn
+if (MSEQ) { let k = 0; const bc1 = botChoose; botChoose = Bb => { const u = Bb.F.turn; if (u.kind !== COMP.split(',')[0]) return bc1(Bb); u.focus = FOCUS_MAX; const id = MSEQ[Math.min(k++, MSEQ.length - 1)], tgt = Bb.F.living('enemy')[0]; return Bb.F.choose({ cmd: id === kitBasic(u) ? 'attack' : 'skill', move: id, target: tgt.id }); }; }
+const MMV = Q.get('mmove');
+if (MMV) { const bc0 = botChoose; botChoose = Bb => { const u = Bb.F.turn; if (u.kind !== COMP.split(',')[0]) return bc0(Bb); u.focus = FOCUS_MAX; const m = MOVES[MMV], tgt = m.ally ? Bb.F.living('hero').sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0] : Bb.F.living('enemy')[0]; if (MOVES[MMV].lore) KITS[u.kind].lore = [MMV]; else if (!MOVES[MMV].ult && MMV !== KITS[u.kind].basic && !KITS[u.kind].skills.includes(MMV)) KITS[u.kind].skills.push(MMV); if (MOVES[MMV].resCost) u.chime = Math.max(u.chime || 0, MOVES[MMV].resCost);          // (v0.53.0) a move not in the kit yet (plan 17's) is put in it; Resonance enough for it          // (v0.45.0) a lore move is used from her Lore row
+    return Bb.F.choose({ cmd: MMV === KITS[u.kind].basic ? 'attack' : MMV === KITS[u.kind].ult ? 'ult' : MOVES[MMV].lore ? 'lore' : 'skill', move: MMV, target: tgt.id, blind: Q.get('blind') === '1' }); }; }
+// (v0.48.0) &item=potion|draught|clear|ash: whoever of the party acts first throws it, to the most hurt (Rising Ash:
+// the fallen). The companion starts at 30% health (poisoned for Clearwater, down for Rising Ash).
+const ITM = Q.get('item');
+if (ITM) {
+  F.pouch = { potion: 9, draught: 9, clear: 9, ash: 9 };
+  const c = F.units.find(u => u.kind === COMP.split(',')[0]);
+  if (c) { if (ITM === 'ash') { c.down = true; c.hp = 0; } else c.hp = Math.round(c.hpMax * 0.3); if (ITM === 'clear') fightAfflict(F, c, 'poison'); if (ITM === 'draught') c.focus = 0; }
+  if (Q.get('by')) { const b = F.units.find(u => u.kind === Q.get('by')); if (b) b.next = 0.005; }
+  let used = false; const bc2 = botChoose;
+  botChoose = Bb => { if (used || Bb.F.turn.side !== 'hero' || (Q.get('by') && Bb.F.turn.kind !== Q.get('by'))) return bc2(Bb);          // (&by=hero: only that one throws)
+    used = true; const t = Bb.F.units.filter(u => u.side === 'hero' && pouchFits(ITM, u) && (ITM !== 'draught' || u.kind !== 'hero')).sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0]; return Bb.F.choose({ cmd: 'item', item: ITM, target: t.id }); };
+}
+View.reset(F); Fx.clear();
+// &emove=id: every enemy that has this attack always uses it (with &wait=1 the hero only defends)
+const EM = Q.get('emove');
+if (EM) for (const k in KITS) if ((KITS[k].moves && KITS[k].moves.includes(EM)) || (typeof learnAll === 'function' && learnAll(k).includes(EM))) KITS[k].ai = () => EM;          // (plan 16, monsters learn: a learned move too)
+if (EM && EM !== 'huEnter') for (const u of F.units) if (u.off) { u.off = false; u.stance = null; }          // (plan 18, hunter) one that drops in on its first turn stands in place for a forced move
+// &move=heroChain (or a skill's id): the hero always uses that move, with Focus kept full
+// (&spend=1: Focus is full at the start only, so the move is seen to spend it)
+// (an art from the Arts screen: put it in his kit first)
+// (v0.68.0) &bonds=1: every pair move learned (to see the PAIR MOVE READY badge in the menu)
+if (Q.get('bonds')) { Bank.story.bonds = Bank.story.bonds || {}; Bank.story.bonds.moves = Object.keys(PAIR_MOVES); }
+if (Q.get('move') && MOVES[Q.get('move')] && MOVES[Q.get('move')].who === 'hero') { const id = Q.get('move'); if (MOVES[id].ult) KITS.hero.ult = id; else if (id !== KITS.hero.basic && !KITS.hero.skills.includes(id)) KITS.hero.skills.push(id); }
+const MV = Q.get('move'), only = MV ? (MV === KITS.hero.basic ? { cmd: 'attack' } : MV === KITS.hero.ult ? { cmd: 'ult' } : { cmd: 'skill', move: MV }) : null;
+const B = botMake(F, { seed: num('seed', 1), skill: num('skill', 0.9), only });
+if (Q.get('auto')) { B.o.auto = true; App.auto = true; }
+if (Q.get('controls')) { Options.open = true; Controls.open = true; Controls.row = 2; Settings.keys = { act: 'KeyU', q: 'KeyI' }; }          // &controls=1: the Controls screen, with two keys moved (v0.33.0)          // &auto=1: the auto-battle AI chooses (v0.33.0)
+if (Q.get('intro')) { App.live = true; App.screen = Q.get('intro') === 'town' ? 'town' : 'title'; if (Q.get('intro') === 'cutscene') { Cutscene.play('intro'); Cutscene.pi = 2; Cutscene.li = 2; Cutscene.pt0 = Cutscene.lt0 = App.wall - 5; } try { renderRun(); } catch (e) { console.log('intro', e); } const snap = introSnap(); App.screen = 'fight'; introStart(F, snap); }          // &intro=1: the way into a fight (v0.34.0), from the title (or &intro=town, or &intro=cutscene: the intro's last panel)
+if (Q.has('cash')) B.o.cash = Q.get('cash') === '1';          // &cash=1: the duelist's string always takes the finish, 0 never
+// &bot=0: nobody presses (the hero waits on his turn); &wait=1: the hero never gets a turn (to film idles)
+const BOT = Q.get('bot') !== '0', SPEND = Q.get('spend') === '1';
+if (SPEND) for (const u of F.units) if (u.side === 'hero') u.focus = FOCUS_MAX;
+// &heat=N: the hero starts with that much Heat (v0.16.1)
+if (Q.has('heat')) for (const u of F.units) if (u.heatMax) u.heat = Math.min(u.heatMax, +Q.get('heat'));
+// &echoes=water,earth: the mage starts with those Echoes (v0.17.0)
+if (Q.get('echoes')) for (const u of F.units) if (u.echoMax) u.echoes = Q.get('echoes').split(',').slice(0, u.echoMax);
+// (v0.69.0) &first=hero: that one takes the first turn (a faster companion would go before him)
+if (Q.get('first') && !F.script) { const b = F.units.find(u => u.kind === Q.get('first')); if (b && F.turn !== b) { F.script = { next: G => (G.stats.turns === 0 ? b : null) }; F.stats.turns = 0; fightNextTurn(F); F.script = null; } }
+// (v0.69.0) &ehp=0.1: the enemies start at that share of their health (to see a move end early)
+if (Q.get('ehp')) for (const u of F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * num('ehp', 1)));
+if (Q.get('wait')) F.units[0].next = 1e9;
+if (Q.get('wait') === 'all') for (const u of F.units) if (u.side === 'hero') u.next = 1e9;          // (plan 23) &wait=all: no one in the party takes a turn (to film a foe's moves)
+// &late=1: the enemies act first and the hero right after them, so an enemy's attack opens the film
+// with the turn strip as it is in a fight
+if (Q.get('late')) for (const u of F.units) if (u.side === 'hero') u.next = Math.min(...F.units.filter(u => u.side === 'enemy').map(u => u.next)) + 0.001 + u.id * 0.001;
+// &think=1: the bot never chooses a command (the menu stays open when the hero's turn comes)
+// &gap=N: the first turn begins N seconds in, after the fight's opening wipe
+const HOLD = Q.has('think') || Q.has('play');
+if (Q.has('gap')) F.gapT = num('gap', 0);
+// &play=id: the command menu is worked as a player works it (down to the row, confirm, confirm the
+// target) to choose that move; the bot then makes the presses. Use with &live=1&spend=1.
+const PLAY = Q.get('play'), SCRIPT = [];
+let menuT0 = null;
+if (PLAY) {
+  const down = () => Menu.move(1), ok = () => Menu.confirm(), sk = KITS.hero.skills.indexOf(PLAY);
+  let t = 0.6;
+  if (PLAY === KITS.hero.brace) { for (let i = 0; i < 3; i++) { SCRIPT.push([t, down]); t += 0.24; } t += 0.3; SCRIPT.push([t, ok]); }
+  else if (PLAY === KITS.hero.ult) { SCRIPT.push([t, down], [t + 0.24, down]); t += 0.7; }
+  else if (sk >= 0) { SCRIPT.push([t, down], [t + 0.4, ok]); t += 0.85; for (let i = 0; i < sk; i++) { SCRIPT.push([t, down]); t += 0.26; } t += 0.3; }
+  if (PLAY !== KITS.hero.brace) SCRIPT.push([t, ok], [t + 0.8, ok]);
+}
+// &pad=N: the film ends N seconds after the first action is over
+const PAD = num('pad', -1);
+let acted = false, endAt = null;
+// &still=1: nobody gets a turn (to film everyone standing by)
+if (Q.get('still')) F.gapT = 1e9;
+// presses reach the view when their moment comes, as a player's would
+const pend = [], press0 = F.press, PRESSES = [];
+// &mfail=all (or 0,2: those presses of hers by number): the mage misses those presses (no key at all);
+// &hfail= the same for the hero (hfail=0,1: Last Ember's two charge keys)
+const fails = k => { const v = Q.get(k); return v ? (v === 'all' ? 'all' : v.split(',').map(Number)) : null; };
+const FAILS = { hero: fails('hfail') };
+for (const k of ['mage', 'duelist', 'archer', 'healer']) FAILS[k] = fails('mfail');          // (v0.53.0) &mfail= covers whichever companion is filmed
+F.press = (k, t) => {
+  const a = F.act, fl = a && !a.done && FAILS[a.actor.kind];
+  if (fl) { const n = a.blows.slice(0, a.bi + 1).filter(q => q.input !== 'auto').length - 1; if (fl === 'all' || fl.includes(n)) return; }
+  if (Q.get('dodge') === '1' && a && a.actor.side === 'enemy' && k !== 'release') k = 'dodge';          // (v0.56.0) &dodge=1: every defence is a dodge, to film the sidestep
+  press0(k, t); pend.push([k, t]); PRESSES.push([k, t]);
+};
+// &keys=1: the buttons drawn on the film as the bot presses them, with how each was judged
+const KEYS = Q.get('keys') === '1', JUDGED = [], on0 = View.on.bind(View);
+View.on = e => { if (e.type === 'land') JUDGED.push({ t: e.t, g: e.grade, input: e.blow.input, key: e.blow.key, counter: e.counter, hero: e.act.actor.side === 'hero' }); on0(e); };
+function drawKeys(g, t) {
+  const x0 = cx + 24, y0 = cy + ch - 64, s = 2;
+  const past = PRESSES.filter(p => p[1] <= t + 1e-9);
+  // Space: pressed for a moment, or held down while a charge builds (a press later let go)
+  let down = false, hold = null;
+  for (let i = 0; i < past.length; i++) {
+    const [k, pt] = past[i];
+    if (k !== 'act') continue;
+    const rel = PRESSES.find(p => p[0] === 'release' && p[1] > pt && !PRESSES.some(q => q[0] === 'act' && q[1] > pt && q[1] < p[1]));
+    if (rel && rel[1] > t) { down = true; hold = { from: pt, to: rel[1] }; }
+    else if (!rel && t - pt < 0.12) down = true;
+    else if (!rel && F.act && F.act.blows.some(q => q.def.notch != null && q.holdT === pt && (q.over == null || t < q.over + 0.4))) { down = true; hold = { from: pt, to: t }; }          // (plan 17: held on past the notch, overdrawn)
+  }
+  const relNow = past.find(p => p[0] === 'release' && t - p[1] < 0.3);
+  const dodge = past.some(p => p[0] === 'dodge' && t - p[1] < 0.12);
+  const cap = (x, w, label, on, col, yb = y0) => {
+    const y = yb + (on ? 4 : 0);
+    g.fillStyle = '#05040a'; g.fillRect(x - 3, yb - 3, w + 6, 40);
+    if (!on) { g.fillStyle = '#3a3448'; g.fillRect(x, yb + 28, w, 6); }
+    g.fillStyle = on ? col : '#cfd2e4'; g.fillRect(x, y, w, 28);
+    g.fillStyle = on ? '#ffffff' : '#f4f4fa'; g.fillRect(x + 3, y + 3, w - 6, 3);
+    g.font = 'bold 18px Consolas, monospace'; g.textAlign = 'center'; g.fillStyle = '#1a1424'; g.fillText(label, x + w / 2, y + 21);
+  };
+  // a keyed move (the ultimate): the four keys it wants, each going down as the bot presses it, up in the
+  // cutscene's empty top bar so the game's own row of keys along the bottom stays clear
+  const keyed = (F.act && F.act.move.keyed) || PRESSES.some(p => QWER.includes(p[0]) && t - p[1] < 1.5);
+  if (keyed) QWER.forEach((k, i) => cap(cx + 24 + i * 62, 50, k.toUpperCase(), past.some(p => p[0] === k && t - p[1] < 0.12), '#ffd27a', cy + 14));
+  else {
+    cap(x0, 150, 'SPACE', down, hold ? '#ff9a3a' : '#ffd27a');
+    cap(x0 + 166, 90, 'SHIFT', dodge, '#7ac8ff');
+  }
+  g.font = 'bold 22px Consolas, monospace'; g.textAlign = 'left';
+  const word = (txt, col, y) => { g.lineWidth = 5; g.strokeStyle = '#05040a'; g.strokeText(txt, x0, y); g.fillStyle = col; g.fillText(txt, x0, y); };
+  if (hold) {
+    // the charge: a bar filling until the release
+    const a = F.act, b = a && (a.blows.find(q => q.input === 'hold' && q.L >= hold.from - 0.05) || a.blows.find(q => q.input === 'hold')), L = b ? b.L : hold.to, k = clamp((t - hold.from) / Math.max(0.05, L - hold.from), 0, 1);
+    g.fillStyle = '#05040a'; g.fillRect(x0 - 3, y0 - 22, 156, 12);
+    if (b && b.def.notch != null) {
+      // (plan 17, round 3) the archer's charge to perfect: her tension bar, slow then fast, the bright notch to let go on
+      const n = b.def.notch, D = -b.def.wind, f = clamp(n * Math.pow(Math.max(0, t - (b.L - D)) / D, 2), 0, 1);
+      g.fillStyle = '#3a1014'; g.fillRect(x0 + Math.round(150 * n) + 4, y0 - 19, 150 - Math.round(150 * n) - 4, 6);
+      const ov = b.over != null && t >= b.over, fo = ov ? clamp(n * Math.pow((b.over - (b.L - D)) / D, 2), 0, 1) * (1 - clamp((t - b.over) / 0.35, 0, 1)) : f;
+      g.fillStyle = ov ? (Math.floor(t * 16) % 2 ? '#ff7a5a' : '#c02a30') : '#d8f8c0'; g.fillRect(x0, y0 - 19, Math.round(150 * fo), 6);
+      g.fillStyle = '#fff4dc'; g.fillRect(x0 + Math.round(150 * n) - 1, y0 - 26, 3, 20);
+    } else { g.fillStyle = k > 0.95 ? '#ffffff' : '#ff9a3a'; g.fillRect(x0, y0 - 19, Math.round(150 * k), 6); }
+    word(b && b.over != null && t >= b.over ? 'TOO LONG' : 'HOLD', b && b.over != null && t >= b.over ? '#ff8a7a' : '#ffb060', y0 - 30);
+  } else if (relNow) word('RELEASE!', '#ffffff', y0 - 30);
+  // how the last press was judged
+  const j = JUDGED.filter(q => q.t <= t && t - q.t < 0.45).pop();
+  if (j && !keyed) {
+    const col = { clean: '#ffe08c', good: '#f2f4ff', miss: '#9a98ae', wrong: '#9a98ae' }[j.g], lift = Math.round((t - j.t) * 40);
+    // an enemy's blow: PERFECT BLOCK, BLOCK, DODGE or HIT
+    const what = j.hero ? '' : null;
+    g.font = 'bold 26px Consolas, monospace';
+    const ok = j.g === 'clean' || j.g === 'good';
+    const said = !j.hero ? (!ok ? 'HIT' : j.key === 'dodge' ? 'DODGE' : j.g === 'clean' ? 'PERFECT BLOCK' : 'BLOCK')
+      : (j.g === 'wrong' ? (QWER.includes(j.input) ? 'WRONG KEY' : 'MISS') : j.g.toUpperCase()) + what;
+    g.lineWidth = 6; g.strokeStyle = '#05040a'; g.strokeText(said, x0 + 270, y0 + 24 - lift);
+    g.fillStyle = col; g.fillText(said, x0 + 270, y0 + 24 - lift);
+  }
+}
+// &dump=1: also write every frame as a PNG into the page (tools/mkgif.py reads them to make a GIF)
+const DUMP = Q.get('dump') ? [] : null;
+// (v0.57.1) &jumps=1: no pictures; every frame, each fighter's place and pose channels go into <pre id="jumps"> (tools/mkjumps.py
+// reads them and lists every part that snaps in one frame instead of moving); &jdbg=1 adds the acting move's tail delay, last
+// landing, end and display time to each frame's label
+const JUMPS = Q.get('jumps') ? {} : null, JSKIP = new Set(['beat', 'sway', 'gait', 'fly', 'drag']);
+// &real=1: frames a set step of real time apart, not of fight time, so a counter's slow motion is filmed
+// slowed (the list of times grows as the film runs, each step scaled by the fight clock's rate)
+const REAL = Q.get('real') === '1', EVERY = num('every', 0.1), TO = num('to', 6);
+if (REAL) times.length = 1;
+const sheet = document.getElementById('sheet'), W = Math.round(cw * S), H = Math.round(ch * S);
+const NMAX = REAL ? Math.ceil((TO - times[0]) / EVERY / SLOW.rate) + 2 : times.length;
+if (JUMPS) { sheet.width = 1; sheet.height = 1; } else { sheet.width = W * Math.min(COLS, NMAX); sheet.height = Math.ceil(NMAX / COLS) * (H + 16); }
+const g = sheet.getContext('2d');
+// (v0.31.0) &fx=poison,burn: lay those statuses on every enemy; &hfx=regen,protect: on every party member;
+// &inflict=sleep: every party blow carries it (to film one being laid)
+if (Q.get('fx')) for (const u of F.units) if (u.side === 'enemy') for (const id of Q.get('fx').split(',')) fightAfflict(F, u, id, { by: F.units[1] || F.units[0] });
+if (Q.get('hfx')) for (const u of F.units) if (u.side === 'hero') for (const id of Q.get('hfx').split(',')) fightAfflict(F, u, id, { by: F.units.find(q => q.side === 'enemy') });
+if (Q.get('inflict')) for (const k in MOVES) if (['hero', 'mage', 'duelist', 'archer', 'healer'].includes(MOVES[k].who)) for (const b of MOVES[k].blows || []) b.inflict = { id: Q.get('inflict') };
+// &numlog=1: every floating number and word, with the room made for it (window.NUMLOG), to check they don't collide
+if (Q.get('numlog')) { window.NUMLOG = []; const n0 = View.num.bind(View); View.num = (...A) => { const e = n0(...A); NUMLOG.push({ text: e.text, kind: e.kind, t0: +e.t0.toFixed(3), life: e.spec.life, h: e.h, at: +F.t.toFixed(3), others: View.nums.filter(q => q !== e && q.u === e.u).map(q => q.text + '@' + q.lift) }); return e; }; }
+let i = 0;
+const LOG = [];
+// &warm=1 (with &live=1): the interface is drawn once, two seconds "earlier", so the film opens on a HUD
+// that has already slid into place
+if (Q.get('warm')) { App.live = true; App.uiT = times[0] - 2; render(F.t); }
+for (const T of times) {
+  while (F.t + 1e-9 < T && F.t < 900) {
+    if (MV && !SPEND) for (const u of F.units) if (u.side === 'hero') u.focus = FOCUS_MAX;
+    if (HOLD && F.phase === 'menu') B.readyAt = 1e9;
+    if (Q.get('swap') && !swapped && F.phase === 'menu' && F.turn && F.turn.side === 'hero' && F.turn.kind !== 'hero' && F.bench.length) { swapped = F.swap(F.turn, F.bench[0]); window.SWAPT = F.t; }
+    if (BOT) botStep(B);
+    if (HOLD) Menu.update();
+    if (PLAY) { if (F.phase === 'menu') { if (menuT0 == null) menuT0 = F.t; while (SCRIPT.length && F.t - menuT0 >= SCRIPT[0][0]) SCRIPT.shift()[1](); } }
+    // a press reaches the view at its moment, before the engine settles the blow (as a key does in the game)
+    for (let j = pend.length - 1; j >= 0; j--) if (pend[j][1] <= F.t + STEP) { View.press(pend[j][0], pend[j][1]); pend.splice(j, 1); }
+    F.step(); App.wall = F.t;
+    View.update(F.t);
+    if (F.over && !App.overAt) App.overAt = App.wall;
+  }
+  // &live=1: the interface's animations run on the fight clock (menus sliding in), instead of settled
+  if (Q.get('live')) { App.live = true; App.uiT = F.t; if (F.t < 0.02 && !Q.get('warm')) { UIA.wipeT = 0; } }
+  // &menu=main|skills|options: the command menu (or the options) open, for checking how they look (&row=N: that
+  // row highlighted; &row2=M&rowAt=T: row M from fight time T on, to film the turn strip changing)
+  if (Q.get('menu')) { Menu.update(); if (Menu.mode && Q.get('menu') === 'skills') Menu.mode = 'skills'; if (Menu.mode === 'main' && Q.get('menu') === 'target') { Menu.row = 0; Menu.confirm(); } if (Q.has('row') && Menu.mode) { const rw = Q.has('row2') && F.t >= num('rowAt', 1e9) ? +Q.get('row2') : +Q.get('row'); if (Menu.mode === 'skills') Menu.skillRow = rw; else Menu.row = rw; } Options.open = Q.get('menu') === 'options'; }
+  // (v0.30.1) &statuses=1: some buffs and debuffs on the enemies (Marks, Bleed, Slow, Exposed), to look at their icons;
+  // &menu=analyze&aim=N: the Analyze panel on enemy N; &tip=Title: the mouse over that icon, its hover note showing
+  if (Q.get('statuses')) { const es = F.units.filter(u => u.side === 'enemy'); if (es[0]) { es[0].bleed = { n: 3, dmg: 40, by: 0 }; es[0].slow = 2; } if (es[1]) { es[1].marks = 3; es[1].gold = 1; } if (es[2]) es[2].exposed = 2; } if (Q.get('statuses')) { const hs = F.units.filter(u => u.side === 'hero'); if (hs[0]) { hs[0].bless = 2; hs[0].haste = 1; } if (hs[1]) hs[1].ward = { n: 50, max: 50, by: 1, ice: true }; const du = hs.find(u => u.markMax); if (du) { du.xp = { n: 2, crit: 16, cdmg: 15, fresh: false }; du.slow = 1; } }
+  if (Q.get('menu') === 'analyze') { Menu.update(); if (Menu.mode === 'main') { Menu.row = Menu.rows().findIndex(r => r.id === 'analyze'); Menu.confirm(); } if (Menu.mode === 'analyze') Menu.tIndex = num('aim', 0); }
+  // (v0.30.3) &gloss=id: the glossary open at that entry
+  if (Q.get('gloss')) { Glossary.open = true; Glossary.sel = Math.max(1, GLOSSARY.findIndex(e => e.id === Q.get('gloss'))); }
+  if (Q.get('tip')) { render(F.t); const tp = Tips.list.find(q => q.title.startsWith(Q.get('tip'))); App.mouse = tp ? [tp.x + 3, tp.y + 4] : null; }
+  // &broken=1: the first enemy shown broken (its gauge full, its Plate knocked loose)
+  if (Q.get('broken')) { const e = F.units.find(u => u.side === 'enemy'); e.broken = true; e.stag = e.stagMax; }
+  render(F.t);
+  if (JUMPS) {
+    for (const v of View.vis) {
+      if (!JUMPS[v.u.id]) { const R = {}, PS = Object.values(v.art.poses || {}); for (const k in PS[0] || {}) { const xs = PS.map(q => q[k]).filter(n => typeof n === 'number'); if (xs.length) R[k] = +(Math.max(...xs) - Math.min(...xs)).toFixed(2); } JUMPS[v.u.id] = { kind: v.u.kind, side: v.u.side, rng: R, s: [] }; }
+      const r = JUMPS[v.u.id], p = {}, aL = F.act && F.act.actor === v.u ? F.act.blows.some(b => b.L != null && F.t > b.L - 0.08 && F.t < b.L + 0.08) || (F.act.callKeys || []).some(k => k[2] <= 0.05 && F.t > k[0] - 0.08 && F.t < k[0] + 0.08) : false;          // (a song's call: each note struck)
+      for (const k in v.p || {}) if (typeof v.p[k] === 'number' && !JSKIP.has(k)) p[k] = +v.p[k].toFixed(2);
+      const a = F.act && F.act.actor === v.u ? F.act : null;
+      r.s.push([+F.t.toFixed(3), v.x, v.y - (v.lift || 0), p, (a ? a.id + ':' + a.bi : '') + (v.react && F.t >= v.react.t0 ? ' r:' + v.react.kind : '') + (v.fallT != null && F.t >= v.fallT ? ' fall' : '') + (v.hit && F.t >= v.hit.t0 && F.t < v.hit.t0 + (v.hit.hold || 0) + 0.12 ? ' hit' : '') + (v.u.off ? ' off' : '') + (F.over ? ' over' : '') + (Q.get('jdbg') && a ? ' d' + (a.tailLate || 0).toFixed(3) + '/' + a.lastL.toFixed(3) + '/' + a.endT.toFixed(3) + '/' + View.dispTime(a, F.t).toFixed(3) : ''), aL ? 1 : 0]);
+    }
+    i++; continue;
+  }
+  if (KEYS) drawKeys(App.ctx, F.t);
+  if (Q.get('hud') === '0') { /* the HUD is drawn by render; a clean frame redraws the scene only */ }
+  const x = (i % COLS) * W, y = Math.floor(i / COLS) * (H + 16);
+  g.drawImage(c, cx, cy, cw, ch, x, y, W, H);
+  if (DUMP) { const f = document.createElement('canvas'); f.width = W; f.height = H; const fg = f.getContext('2d'); fg.imageSmoothingEnabled = false; fg.drawImage(c, cx, cy, cw, ch, 0, 0, W, H); DUMP.push(f.toDataURL('image/png')); }
+  g.fillStyle = '#05040a'; g.fillRect(x, y + H, W, 16);
+  g.fillStyle = '#dfe4f6'; g.font = '12px system-ui';
+  const a = F.act;
+  g.fillText(`${T.toFixed(2)} s  ${a ? a.id + ' ' + a.bi : F.phase}  hero ${F.units[0].hp} enemy ${F.units[1].hp}`, x + 4, y + H + 12);
+  LOG.push(`${T.toFixed(2)} ${a ? a.id + ' ' + a.bi : F.phase}`);
+  i++;
+  if (F.phase === 'act') acted = true; else if (acted && endAt == null) endAt = T;
+  if (REAL) { const nx = +(T + EVERY * View.rate(F.t)).toFixed(5); if (nx <= TO + 1e-9 && !(PAD >= 0 && endAt != null && nx > endAt + PAD)) times.push(nx); }
+}
+if (REAL && !DUMP && i) {
+  // trim the sheet to the frames taken
+  const keep = document.createElement('canvas'); keep.width = sheet.width; keep.height = Math.ceil(i / COLS) * (H + 16);
+  keep.getContext('2d').drawImage(sheet, 0, 0); sheet.width = W * Math.min(COLS, i); sheet.height = keep.height; sheet.getContext('2d').drawImage(keep, 0, 0);
+}
+{ const pre = document.createElement('pre'); pre.id = 'log'; pre.textContent = LOG.join(' | '); document.body.appendChild(pre); }
+if (JUMPS) { const pre = document.createElement('pre'); pre.id = 'jumps'; pre.textContent = JSON.stringify(JUMPS); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
+if (DUMP) { const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = DUMP.join(' '); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
+document.title = 'Film done';
+</script>
+</body>
+</html>

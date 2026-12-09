@@ -614,3 +614,52 @@ if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.moth = {
 // (smoothing pass, 2026-12-06) keys run on, held hovers settle, antennae and abdomen drag
 // (smoothing, plan 19) the feeler's bend trails its swing (sb), and the bead's glow its light (lg)
 smoothArt(ART.moth, { lag: { ant: 0.06, curl: 0.06, sb: 0.06, lg: 0.05 }, hold: { hov: 1.5, lean: 1.5 } });
+
+// ---------------------------------------------------------------- (plan 30) how it comes on, and how it falls
+// It comes on from above, drawn down to the light of the field: it sinks out of the dark over the party's heads on
+// slow wide beats, drifting from side to side as a moth does, lantern dim, and as it reaches its height it hangs, the
+// lantern swelling bright for a breath. It falls like a leaf: the lantern gutters, the wings stop, and it spirals
+// down, rocking from side to side and slipping each way as it goes, to lie on the floor with its wings folded up;
+// the lantern is the last thing to go out.
+Object.assign(LM_POSES, {
+  lfSink: lmPose({ hov: 56, lean: -14, flap: 1, wing: 30, curl: -0.2, ant: 0.3, glow: -0.4, yaw: 18 }),
+  lfHang: lmPose({ hov: 58, lean: -8, flap: 0.6, wing: 50, curl: -0.4, ant: 0.6, glow: 1, yaw: 20 }),
+  lfStall: lmPose({ hov: 54, lean: -20, flap: 0, wing: 86, wbend: -0.4, curl: -0.6, ant: 1, glow: 0.6, yaw: 22 }),
+  lfLeafA: lmPose({ hov: 34, lean: 18, flap: 0, wing: 40, sweep: -6, curl: 0.4, legs: 0.5, ant: 1, glow: 0.3, yaw: 30 }),
+  lfLeafB: lmPose({ hov: 18, lean: -16, flap: 0, wing: 60, sweep: 6, curl: -0.3, legs: 0.5, ant: 1, glow: 0.2, yaw: 12 }),
+  lfLeafC: lmPose({ hov: 9, lean: 16, flap: 0, wing: 56, sweep: -6, curl: 0.3, legs: 0.5, ant: 1, glow: 0.15, yaw: 28 }),
+  lfFloor: lmPose({ hov: 4, lean: 12, wing: 96, wbend: -0.2, flap: 0, sweep: -8, curl: 0.2, legs: 0.3, ant: 1, glow: 0.1, yaw: 30 }),
+});
+ARRIVE.moth = {
+  len: 1.8,
+  keys: [[0, 'lfSink', 0], [1.1, 'lfSink', 0], [1.36, 'lfHang', 0.26], [1.8, 'idle', 0.44]],
+  at(v, s, p) {
+    // sinking from high over the field, drifting from side to side (a moth's wobble, not a straight line)
+    const k = LIFE.k(s, 0, 1.3), e = 1 - (1 - k) * (1 - k);
+    const dx = 46 * (1 - e) + 16 * Math.sin(s * 5.2) * (1 - e), dy = -190 * (1 - e) + 4 * LIFE.bump(s, 1.3, 0.3);
+    p.glow += 0.8 * LIFE.bump(s, 1.36, 0.3);
+    return { dx: Math.round(dx), dy: Math.round(dy) };
+  },
+  cues: [[0.2, () => Sfx.play('lmFlap')], [0.7, () => Sfx.play('lmFlap')], [1.3, () => Sfx.play('lmHum')]],
+};
+// the lantern's light while it falls, flickering with it (pushed every tenth of a second, each lasting just past the next)
+function lmGutter(V, v, t) {
+  if (!V.lights || !v.p) return;
+  const J = lmJoints(v.p), L = J.T(J.lamp), g = clamp(v.p.glow || 0, 0, 1), y = (v.p.yaw || 0) * D2R, fl = v.flip ? -1 : 1;
+  if (g <= 0.02) return;
+  V.lights.push({ x: v.x + L.x * Math.cos(y) * fl, y: v.y + L.y - L.x * Math.sin(y) * LM.tilt, r: 26 + 18 * g, col: [255, 168, 70], a: 0.1 + 0.18 * g, t0: t, life: 0.12 });
+}
+FALL.moth = {
+  len: 1.8, lie: 0.5,
+  keys: [[0, 'lfStall', 0], [0.22, 'lfStall', 0.22], [0.56, 'lfLeafA', 0.34], [0.92, 'lfLeafB', 0.36], [1.26, 'lfLeafC', 0.34], [1.5, 'lfFloor', 0.24, 'in']],
+  at(v, s, p) {
+    // like a leaf: slipping one way and the other as it rocks down
+    const sl = s < 1.5 ? Math.sin((s - 0.22) * Math.PI / 0.35) * 22 * clamp((s - 0.22) / 0.2, 0, 1) * (1 - (s - 0.22) / 1.6) : 0;
+    // the lantern guttering: flickers, catches, flickers lower, then goes out after it lands
+    const fl = s < 1.6 ? 0.35 * Math.sin(s * 37) * Math.sin(s * 13 + 1) : 0, out = LIFE.k(s, 1.6, 0.2);
+    p.glow = lerp(p.glow + fl, -1, out);
+    return { dx: Math.round(sl) };
+  },
+  cues: [[0.02, () => Sfx.play('lmFall')], ...Array.from({ length: 18 }, (_, i) => [i * 0.1, (V, v, t) => lmGutter(V, v, t)]), [1.5, (V, v, t) => { Sfx.play('lmDrop'); Fx.dust({ x: v.u.x, y: v.u.y, dir: 1, n: 3, t0: t }); Fx.dust({ x: v.u.x, y: v.u.y, dir: -1, n: 3, t0: t }); }]],
+};
+FALL.moth.cues.sort((a, b) => a[0] - b[0]);

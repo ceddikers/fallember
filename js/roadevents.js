@@ -39,7 +39,43 @@ const RE = {
   },
   // for the next fight only: k is a fighter's kind, or 'all'
   next(s, k, mods) { const N = s.nextFx = s.nextFx || {}; N[k] = Object.assign(N[k] || {}, mods); },
+  // (v0.84.0) the rarer things an event can give
+  // an ultimate's ring filled now, so it starts the next fight full (k: a kind, or 'all' on the field)
+  ring(s, k) { for (const q of k === 'all' ? Run.field() : [k]) { const o = q === 'hero' ? s : (s.party || []).find(p => p.kind === q); if (o) o.od = OD_MAX; } },
+  // a keepsake: a boon only events give, kept for the run
+  keep(s, id) { if (!Run.owns(id)) Run.gain(id); },
+  // a material for the Forge, into the pack
+  mat(s, id, n = 1) { Run.stow({ [id]: n }, 0); },
+  embers(s, n) { Run.stow({}, n); },
+  // something rare: a relic not yet found, or else a Heartstone (what it was: s.rareGot, for the gain line)
+  rare(s) {
+    const r = makeRng((s.seed * 5011 + s.n * 41) >>> 0), id = relicPick(r(), Run.have());
+    if (id) { Run.stow({ ['relic_' + id]: 1 }, 0); s.rareGot = GEAR[id].name + ', found whole'; }
+    else { Run.stow({ heartstone: 1 }, 0); s.rareGot = '+1 Heartstone'; }
+  },
+  // one worn piece, at random, tempered +1 for this run (what it was: s.temperGot)
+  temper(s) {
+    const r = makeRng((s.seed * 7307 + s.n * 59) >>> 0), all = [];
+    for (const k of Run.field()) { const o = k === 'hero' ? s : (s.party || []).find(p => p.kind === k); for (const p of (o && o.gear) || []) if (GEAR[p.id] && p.lv < TEMPER_MAX) all.push([k, p]); }
+    if (!all.length) { RE.gold(s, 30); s.temperGot = 'Nothing to temper: +30 gold'; return; }
+    const [k, p] = all[Math.floor(r() * all.length)]; Run.temper(k, p);
+    s.temperGot = KITS[k].name + "'s " + GEAR[p.id].name + ' +' + p.lv + ' for this run';
+  },
+  // the Unknown stops on this act's map turned over: they show what they are
+  reveal(s) { for (const n of Object.values(s.map.nodes)) if (n.type === 'unknown') { Run.reveal(n); n.shown = true; } },
+  unknowns: s => Object.values(s.map.nodes).some(n => n.type === 'unknown' && !s.path.includes(n.id)),
+  // bond points for a pair (from area 2's first campfire on)
+  bond(s, a, b, n) { if (typeof bondGain !== 'function' || !Bank.story.bonds) return; const ups = bondGain([a, b], n); if (ups.length && typeof bondTell === 'function') bondTell(ups); Bank.save(); },
+  all5: s => ['mage', 'duelist', 'archer', 'healer'].every(k => RE.has(s, k)),
 };
+
+// (v0.84.0) KEEPSAKES: boons only events give (the draw never offers them), each for the whole party
+Object.assign(BOONS, {
+  kRoadStone:    { party: true, keep: true, set: true, tier: 2, name: 'Road Stone',    text: "Everyone's first attack in each fight deals 25% more.", mod: { firstMul: 0.25 } },
+  kBottledEmber: { party: true, keep: true, set: true, tier: 2, name: 'Bottled Ember', text: "Everyone's ultimate fills 15% faster.", mod: { odRate: 0.15 } },
+  kStormGlass:   { party: true, keep: true, set: true, tier: 2, name: 'Storm Glass',   text: 'Hits fill the stagger bar 15% faster.', mod: { stagMul: 1.15 } },
+  kWhelpScale:   { party: true, keep: true, set: true, tier: 2, name: 'Whelp Scale',   text: 'A blow blocked in time sends 20% of it back into the one who struck.', mod: { thorn: 0.2 } },
+});
 
 // ---------------------------------------------------------------- act 1: the road
 const ROAD_EVENTS = {
@@ -914,6 +950,356 @@ const ROAD_EVENTS = {
   },
 };
 
+// ---------------------------------------------------------------- (v0.84.0) events for anywhere, each area, area 2's acts
+// The user (2026-12-09): "develop some more random events with more unique rewards, act specific, area specific,
+// general ones". any: on any act's road; area: either act of that area; act: that act only. Their rewards are the
+// rarer kinds: keepsakes (boons only events give), the map's ? stops shown, a piece tempered, an ultimate filled,
+// bond points, a relic.
+Object.assign(ROAD_EVENTS, {
+  // ---- anywhere
+  mapCase: {
+    title: 'THE MAP CASE', any: true, when: s => RE.has(s, 'mage') && RE.unknowns(s),
+    talk: [
+      { who: 'mage', mood: 'surprised', text: "There's a leather tube in the ditch. Is that a map case?" },
+      { who: 'hero', mood: 'neutral', text: "Somebody's map case." },
+      { who: 'mage', mood: 'happy', text: 'Okay, so they lost it. Which makes it ours. Sort of.' },
+      { who: 'hero', mood: 'half', text: 'Sort of.' },
+      { who: 'mage', mood: 'determined', text: "I'm opening it. If it's a snake, that's on you." },
+    ],
+    choices: [
+      { label: 'Read the map', sub: 'The ? stops on this map show what they are', fx: s => RE.reveal(s),
+        after: [
+          { who: 'mage', mood: 'surprised', text: 'Someone marked every stop on our road. In tiny writing.' },
+          { who: 'hero', mood: 'smirk', text: 'Every stop. One smudge.' },
+          { who: 'mage', mood: 'giggle', text: "The smudge is mine. Don't look at the smudge." },
+          { say: 'They hold the old map against their own. The marks line up.' },
+        ], gain: 'The ? stops on this map are shown' },
+      { label: 'Keep the case', sub: "+35 gold. It's good leather", fx: s => RE.gold(s, 35),
+        after: [
+          { who: 'hero', mood: 'neutral', text: 'Good leather. Thirty-five gold.' },
+          { who: 'mage', mood: 'pout', text: "You didn't even look at the map." },
+          { who: 'hero', mood: 'deadpan', text: "Maps are free. Leather isn't." },
+          { say: 'He leaves the map on a fence post for whoever comes back for it.' },
+        ], gain: '+35 gold' },
+    ],
+  },
+
+  roadStone: {
+    title: 'THE STONE WITH A HOLE', any: true, when: s => RE.has(s, 'mage') && !Run.owns('kRoadStone'),
+    talk: [
+      { who: 'mage', mood: 'happy', text: 'A stone with a hole right through it! Those are lucky.' },
+      { who: 'hero', mood: 'neutral', text: 'Says who?' },
+      { who: 'mage', mood: 'neutral', text: 'My aunt. She also said cats can see ghosts.' },
+      { who: 'hero', mood: 'half', text: 'Can they?' },
+      { who: 'mage', mood: 'worried', text: "...I don't want to talk about the cats." },
+    ],
+    choices: [
+      { label: 'Keep it', sub: "A keepsake: everyone's first attack in each fight deals 25% more", fx: s => RE.keep(s, 'kRoadStone'),
+        after: [
+          { who: 'hero', mood: 'smirk', text: 'One lucky stone. No ghosts.' },
+          { who: 'mage', mood: 'giggle', text: 'So far.' },
+          { say: 'He ties it to his belt with a bit of string. It knocks against his sword with every step.' },
+        ], gain: 'Keepsake: Road Stone' },
+      { label: 'Look through the hole', sub: 'Even odds: everyone heals 25% of max HP, or the hero loses 30 HP', odds: 0.5,
+        win: { fx: s => RE.all(s, 0.25),
+          after: [
+            { who: 'mage', mood: 'surprised', text: 'Well? What do you see?' },
+            { who: 'hero', mood: 'neutral', text: 'You. Smiling.' },
+            { who: 'mage', mood: 'happy', text: "That's lucky! I think that's lucky." },
+            { say: 'Nothing changes. Everyone walks a little lighter for a while anyway.' },
+          ], gain: 'Everyone heals 25% of max HP' },
+        lose: { fx: s => RE.hurt(s, 'hero', 30),
+          after: [
+            { who: 'hero', mood: 'hurt', text: 'A bug flew in my eye.' },
+            { who: 'mage', mood: 'flustered', text: "That's... probably also lucky? For the bug?" },
+          ], gain: 'Hero -30 HP' } },
+    ],
+  },
+
+  bundle: {
+    title: 'THE WRAPPED BUNDLE', any: true, when: s => RE.has(s, 'mage') && s.gold >= 25,
+    talk: [
+      { name: 'THE TRADER', text: "Fifty gold. Don't ask what's in it." },
+      { who: 'mage', mood: 'surprised', text: "What's in it?" },
+      { name: 'THE TRADER', text: "That's asking." },
+      { who: 'hero', mood: 'neutral', text: "It's heavy. Metal." },
+      { name: 'THE TRADER', text: 'Could be. Could be a very heavy sandwich.' },
+    ],
+    choices: [
+      { label: 'Buy it', sub: '-50 gold. Something rare for the Forge', need: s => s.gold >= 50, fx: s => { RE.gold(s, -50); RE.rare(s); },
+        after: [
+          { who: 'mage', mood: 'surprised', text: "It's not a sandwich!" },
+          { who: 'hero', mood: 'smirk', text: "Shame. I'm hungry." },
+          { say: 'Inside, rolled in an old shirt, is something worth far more than fifty gold. The trader is already gone.' },
+        ], gain: s => '-50 gold  ·  ' + s.rareGot },
+      { label: 'Haggle', sub: 'Even odds: it costs 25 gold, or the trader walks off', odds: 0.5,
+        win: { fx: s => { RE.gold(s, -25); RE.rare(s); },
+          after: [
+            { who: 'hero', mood: 'neutral', text: 'Twenty-five.' },
+            { name: 'THE TRADER', text: 'Forty.' },
+            { who: 'hero', mood: 'neutral', text: 'Twenty-five. And my spoon.' },
+            { name: 'THE TRADER', text: '...Show me the spoon.' },
+            { say: "It's a very good spoon. He doesn't say a word for the next hour." },
+          ], gain: s => '-25 gold  ·  ' + s.rareGot },
+        lose: {
+          after: [
+            { who: 'hero', mood: 'neutral', text: 'Twenty.' },
+            { name: 'THE TRADER', text: 'Goodbye.' },
+            { who: 'mage', mood: 'pout', text: 'It might have been a sandwich.' },
+          ], gain: 'Nothing gained' } },
+      { label: 'Walk on', sub: 'Nothing gained, nothing lost',
+        after: [
+          { name: 'THE TRADER', text: 'Your loss.' },
+          { who: 'mage', mood: 'neutral', text: 'It was probably a sandwich. Right?' },
+        ] },
+    ],
+  },
+
+  smithKids: {
+    title: "THE SMITH'S KIDS", any: true, when: s => RE.has(s, 'mage'),
+    talk: [
+      { name: 'A KID', text: "You've got a real sword. Can we see?" },
+      { who: 'hero', mood: 'surprised', text: "Sure. Don't touch the edge." },
+      { name: 'A KID', text: "It's all chipped. Our dad could fix that." },
+      { who: 'mage', mood: 'happy', text: "Your dad's a smith? Okay, so that's really lucky." },
+      { name: 'A KID', text: 'Only if you show us a real move first.' },
+    ],
+    choices: [
+      { label: 'Show them a move', sub: 'Hero loses 20 HP. One worn piece is tempered +1 for this run', fx: s => { RE.hurt(s, 'hero', 20); RE.temper(s); },
+        after: [
+          { who: 'hero', mood: 'hurt', text: "And that's how you fall over." },
+          { name: 'A KID', text: 'Do it again!' },
+          { say: 'He does it four more times. Their dad laughs the whole time he works, and does a good job anyway.' },
+        ], gain: s => 'Hero -20 HP  ·  ' + s.temperGot },
+      { label: 'Let the mage show a spell', sub: 'Even odds: one worn piece tempered +1, or the mage loses 40 HP', odds: 0.5,
+        win: { fx: s => RE.temper(s),
+          after: [
+            { who: 'mage', mood: 'casting', text: 'Okay, so. One little snowflake. Very gentle.' },
+            { name: 'A KID', text: 'Again! Bigger!' },
+            { say: 'Their dad comes out to see the snow, and fixes the sword while he watches.' },
+          ], gain: s => s.temperGot },
+        lose: { fx: s => RE.hurt(s, 'mage', 40),
+          after: [
+            { who: 'mage', mood: 'flustered', text: 'That was meant to be smaller. Is everyone okay?' },
+            { name: 'A KID', text: 'Our roof is frozen.' },
+            { who: 'mage', mood: 'hurt', text: "...I'll help thaw it." },
+            { say: 'It takes her the rest of the afternoon.' },
+          ], gain: 'Mage -40 HP' } },
+      { label: 'Not today', sub: 'Nothing gained, nothing lost',
+        after: [
+          { name: 'A KID', text: "You can't do any moves. I knew it." },
+          { who: 'hero', mood: 'embarrassed', text: 'I can do two.' },
+        ] },
+    ],
+  },
+
+  // ---- area 1
+  emberFall: {
+    title: 'EMBERS FROM THE SKY', area: 1, when: s => RE.has(s, 'mage') && !Run.owns('kBottledEmber'),
+    talk: [
+      { who: 'mage', mood: 'surprised', text: "It's snowing. No, wait. It's warm. Why is it warm?" },
+      { who: 'hero', mood: 'neutral', text: 'Embers. From the hole.' },
+      { who: 'mage', mood: 'worried', text: "Okay, so we're standing in it. Should we not stand in it?" },
+      { who: 'hero', mood: 'neutral', text: 'Probably not.' },
+      { who: 'mage', mood: 'determined', text: 'I could catch one. In a jar. A safe jar.' },
+    ],
+    choices: [
+      { label: 'Catch one in a jar', sub: "Mage loses 40 HP. A keepsake: everyone's ultimate fills 15% faster", fx: s => { RE.hurt(s, 'mage', 40); RE.keep(s, 'kBottledEmber'); },
+        after: [
+          { who: 'mage', mood: 'hurt', text: "Got it! Ow. Got it. It's in. Ow." },
+          { who: 'hero', mood: 'smirk', text: 'Two burns. One jar.' },
+          { say: 'The ember sits at the bottom of the jar and glows all night. She checks on it every hour.' },
+        ], gain: 'Mage -40 HP  ·  Keepsake: Bottled Ember' },
+      { label: 'Sweep them up', sub: '+30 embers for the Forge. Everyone loses 10% of max HP', fx: s => { RE.embers(s, 30); RE.all(s, -0.1); },
+        after: [
+          { who: 'hero', mood: 'hurt', text: 'Thirty. Thirty-one. Hot.' },
+          { who: 'mage', mood: 'giggle', text: "You're counting burns now?" },
+          { who: 'hero', mood: 'deadpan', text: 'Thirty-two.' },
+        ], gain: '+30 embers  ·  Everyone -10% HP' },
+      { label: 'Get under cover', sub: 'Nothing gained, nothing lost',
+        after: [{ say: 'They wait under a ledge until it stops. The road smokes for an hour after.' }] },
+    ],
+  },
+
+  castShell: {
+    title: 'THE EMPTY SHELL', area: 1, when: s => RE.has(s, 'mage') && !!Bank.story.beatShell,
+    talk: [
+      { who: 'mage', mood: 'surprised', text: "That's a Shell Beast. Don't move. Nobody move." },
+      { who: 'hero', mood: 'neutral', text: "It's empty." },
+      { who: 'mage', mood: 'neutral', text: "It's... oh. Just the shell. They grow out of them?" },
+      { who: 'hero', mood: 'half', text: 'Like boots.' },
+      { who: 'mage', mood: 'giggle', text: 'Huge, horrible boots.' },
+    ],
+    choices: [
+      { label: 'Break off a plate', sub: '+2 Tide Plates for the Forge. Hero loses 40 HP', fx: s => { RE.mat(s, 'tidePlate', 2); RE.hurt(s, 'hero', 40); },
+        after: [
+          { who: 'hero', mood: 'hurt', text: 'Still sharp.' },
+          { who: 'mage', mood: 'worried', text: "You're bleeding on the boot." },
+          { say: 'The plate comes away with a crack that runs all the way down the beach.' },
+        ], gain: '+2 Tide Plates  ·  Hero -40 HP' },
+      { label: 'Rest inside it', sub: 'Everyone heals 35% of max HP', fx: s => RE.all(s, 0.35),
+        after: [
+          { who: 'mage', mood: 'happy', text: "It's warm in here. It smells like the sea." },
+          { who: 'hero', mood: 'deadpan', text: 'It smells like the beast.' },
+          { say: 'They sleep an hour in the shell, out of the wind. Nobody admits how good it was.' },
+        ], gain: 'Everyone heals 35% of max HP' },
+    ],
+  },
+
+  // ---- area 2 (all five walk it)
+  buried: {
+    title: 'THE BURIED CARAVAN', area: 2, when: s => RE.all5(s),
+    talk: [
+      { who: 'archer', mood: 'neutral', text: 'Wagon wheel. Under the ash.' },
+      { who: 'duelist', mood: 'smirk', text: "I'll dig. I'm a great digger. Took me a week to learn." },
+      { who: 'healer', mood: 'stern', text: 'Nobody digs without gloves.' },
+      { who: 'mage', mood: 'worried', text: 'Okay, so... could there be people under there?' },
+      { who: 'archer', mood: 'neutral', text: 'Not for years. Three wagons.' },
+    ],
+    choices: [
+      { label: 'Dig them out', sub: 'Everyone loses 15% of max HP. +40 gold and +3 parts', fx: s => { RE.all(s, -0.15); RE.gold(s, 40); RE.parts(s, 3); },
+        after: [
+          { who: 'duelist', mood: 'hurt', text: "My back. Fencers aren't built for digging." },
+          { who: 'healer', mood: 'teasing', text: 'Then what was that noise?' },
+          { say: 'Under the ash are crates of old coin and tools, packed by someone careful.' },
+        ], gain: '+40 gold  ·  +3 parts  ·  Everyone -15% HP' },
+      { label: 'Read their tracks', sub: 'The ? stops on this map show what they are', need: s => RE.unknowns(s), needSay: 'No ? stops left on this map', fx: s => RE.reveal(s),
+        after: [
+          { who: 'archer', mood: 'neutral', text: 'They went that way. Then that way.' },
+          { who: 'mage', mood: 'surprised', text: 'How can you tell? It all looks grey.' },
+          { who: 'archer', mood: 'grin', text: 'Grew up here.' },
+          { say: 'She draws the road ahead in the ash with an arrow, every turn of it.' },
+        ], gain: 'The ? stops on this map are shown' },
+      { label: 'Let them rest', sub: 'Nothing gained, nothing lost',
+        after: [{ who: 'healer', mood: 'neutral', text: 'Leave them be. Come on, all of you.' }] },
+    ],
+  },
+
+  glassField: {
+    title: 'THE GLASS FIELD', area: 2, when: s => RE.all5(s),
+    talk: [
+      { who: 'mage', mood: 'surprised', text: "The ground's all glass. Did lightning do this?" },
+      { who: 'archer', mood: 'neutral', text: 'Every storm. Mind your feet.' },
+      { who: 'hero', mood: 'hurt', text: 'Six cuts.' },
+      { who: 'healer', mood: 'stern', text: 'Sit down. Show me.' },
+      { who: 'duelist', mood: 'sly', text: 'I could make a mirror out of this. For my face.' },
+    ],
+    choices: [
+      { label: 'Gather the best pieces', sub: '+3 Storm Glass for the Forge. Hero loses 30 HP', fx: s => { RE.mat(s, 'stormGlass', 3); RE.hurt(s, 'hero', 30); },
+        after: [
+          { who: 'hero', mood: 'hurt', text: 'Seven cuts.' },
+          { who: 'healer', mood: 'tired', text: 'Sit. Down.' },
+          { say: 'The pieces go into the pack wrapped in his spare shirt. He picks glass out of his gloves for a week.' },
+        ], gain: '+3 Storm Glass  ·  Hero -30 HP' },
+      { label: 'Have the mage polish a shard', sub: 'Mage loses 30 HP. A keepsake: hits fill the stagger bar 15% faster', need: s => !Run.owns('kStormGlass'), needSay: 'You already have one', fx: s => { RE.hurt(s, 'mage', 30); RE.keep(s, 'kStormGlass'); },
+        after: [
+          { who: 'mage', mood: 'casting', text: 'Okay, so a little water, a little wind... there.' },
+          { who: 'duelist', mood: 'surprised', text: 'I can see my whole face in it.' },
+          { who: 'archer', mood: 'grin', text: 'Shame.' },
+          { say: 'It hums when a storm is near. The mage ties it to her book.' },
+        ], gain: 'Mage -30 HP  ·  Keepsake: Storm Glass' },
+      { label: 'Walk around it', sub: 'Nothing gained, nothing lost',
+        after: [{ who: 'archer', mood: 'neutral', text: 'Long way round. Two hours.' }] },
+    ],
+  },
+
+  // ---- area 2, act 1: the Ash Flats
+  ashSpring: {
+    title: 'THE HOT SPRING', act: 4, when: s => RE.all5(s),
+    talk: [
+      { who: 'healer', mood: 'smile', text: "A hot spring. Everyone in. That's an order." },
+      { who: 'duelist', mood: 'flustered', text: "In front of everyone? I'm keeping the mask on." },
+      { who: 'archer', mood: 'neutral', text: "It's ash water. It's grey." },
+      { who: 'healer', mood: 'stern', text: "It's warm. Sit." },
+      { who: 'hero', mood: 'neutral', text: 'Four of us fit.' },
+    ],
+    choices: [
+      { label: 'Everyone in', sub: 'Everyone heals 40% of max HP', fx: s => RE.all(s, 0.4),
+        after: [
+          { who: 'mage', mood: 'happy', text: "Okay, so I'm never leaving. I live here now." },
+          { who: 'archer', mood: 'neutral', text: 'Still grey.' },
+          { say: 'Five of them fit after all, if the hero sits on the edge.' },
+        ], gain: 'Everyone heals 40% of max HP' },
+      { label: 'Race across it', sub: 'Hero and duelist: bond +3. Both lose 30 HP', fx: s => { RE.hurt(s, 'hero', 30); RE.hurt(s, 'duelist', 30); RE.bond(s, 'hero', 'duelist', 3); },
+        after: [
+          { who: 'duelist', mood: 'laughing', text: 'Won. Took me one breath.' },
+          { who: 'hero', mood: 'deadpan', text: 'You dived.' },
+          { who: 'duelist', mood: 'smirk', text: "Diving isn't cheating. Took me a year to learn." },
+          { say: 'They race four more times. Neither will say who won the most.' },
+        ], gain: 'Hero and duelist: bond +3  ·  Both -30 HP' },
+      { label: 'Fill bottles to take', sub: '+2 potions for the Item command', fx: s => RE.bottle('potion', 2),
+        after: [
+          { who: 'healer', mood: 'smile', text: 'Warm water mends. Even grey water.' },
+          { who: 'archer', mood: 'sulking', text: 'Still grey.' },
+        ], gain: '+2 potions' },
+    ],
+  },
+
+  // ---- area 2, act 2: the Storm Ridge
+  kite: {
+    title: 'THE KITE ON THE RIDGE', act: 5, when: s => RE.all5(s),
+    talk: [
+      { who: 'mage', mood: 'surprised', text: "There's a kite stuck on the rocks. A real one, with a tail." },
+      { who: 'archer', mood: 'neutral', text: 'In a lightning storm. No.' },
+      { who: 'duelist', mood: 'sly', text: "Somebody's kid is crying about it right now." },
+      { who: 'healer', mood: 'worried', text: 'Nobody climbs up there in this.' },
+      { who: 'hero', mood: 'neutral', text: 'Three strikes so far.' },
+    ],
+    choices: [
+      { label: 'Shoot the string free', sub: 'Archer and mage: bond +3. Archer loses 30 HP', fx: s => { RE.hurt(s, 'archer', 30); RE.bond(s, 'archer', 'mage', 3); },
+        after: [
+          { who: 'archer', mood: 'aiming', text: 'One arrow.' },
+          { who: 'mage', mood: 'determined', text: "I've got it! I've... I've got it!" },
+          { who: 'archer', mood: 'grin', text: 'One arrow.' },
+          { say: "The kite comes down into the mage's arms, singed along one side. They leave it by the path, weighted with a stone." },
+        ], gain: 'Archer and mage: bond +3  ·  Archer -30 HP' },
+      { label: 'Hold it up in the storm', sub: "Hero loses 60 HP. The hero's ultimate starts the next fight full", fx: s => { RE.hurt(s, 'hero', 60); RE.ring(s, 'hero'); },
+        after: [
+          { who: 'hero', mood: 'hurt', text: 'Ow.' },
+          { who: 'mage', mood: 'surprised', text: 'Your hair is standing straight up!' },
+          { who: 'duelist', mood: 'laughing', text: "Best it's ever looked." },
+          { who: 'healer', mood: 'stern', text: 'Sit. Now.' },
+        ], gain: "Hero -60 HP  ·  Hero's ultimate is ready" },
+      { label: 'Leave it', sub: 'Nothing gained, nothing lost',
+        after: [{ who: 'archer', mood: 'neutral', text: "It'll come down. In pieces." }] },
+    ],
+  },
+
+  // ---- area 2, act 3: the Ember Hills
+  warmEgg: {
+    title: 'THE WARM EGG', act: 6, when: s => RE.all5(s),
+    talk: [
+      { who: 'mage', mood: 'surprised', text: "An egg! It's huge. And warm. Really, really warm." },
+      { who: 'archer', mood: 'neutral', text: "Whelp egg. Mother's close." },
+      { who: 'duelist', mood: 'smirk', text: "I could fight a dragon's mother. Give me a day to stretch." },
+      { who: 'healer', mood: 'stern', text: "Nobody's fighting anybody's mother." },
+      { who: 'hero', mood: 'neutral', text: 'Four whelps on the hill.' },
+    ],
+    choices: [
+      { label: 'Put it back in the nest', sub: 'Fight two Ember Whelps. +40 gold after', fight: { name: 'The nest', kinds: ['whelp', 'whelp'] },
+        after: [
+          { who: 'hero', mood: 'determined', text: "I'll carry it. You lot watch the sky." },
+          { who: 'healer', mood: 'worried', text: "Slowly. Don't drop it." },
+        ],
+        won: { gold: 40,
+          after: [
+            { who: 'mage', mood: 'happy', text: "It's back! It's home! Nobody dropped it!" },
+            { who: 'archer', mood: 'neutral', text: 'Two whelps down. One egg back.' },
+            { say: 'Something knocks from inside the shell. They leave before anyone has to meet whatever it is.' },
+          ], gain: '+40 gold' } },
+      { label: 'Take a scale from the nest', sub: 'Duelist loses 40 HP. A keepsake: a blow blocked in time sends 20% back', need: s => !Run.owns('kWhelpScale'), needSay: 'You already have one', fx: s => { RE.hurt(s, 'duelist', 40); RE.keep(s, 'kWhelpScale'); },
+        after: [
+          { who: 'duelist', mood: 'hurt', text: 'It bit me. The egg bit me.' },
+          { who: 'archer', mood: 'laughing', text: "Eggs don't bite." },
+          { who: 'duelist', mood: 'flustered', text: 'Something in that nest bit me.' },
+          { say: "He holds up a scale the colour of a hot coal. He won't let anyone else hold it." },
+        ], gain: 'Duelist -40 HP  ·  Keepsake: Whelp Scale' },
+      { label: 'Walk away quietly', sub: 'Nothing gained, nothing lost',
+        after: [{ who: 'healer', mood: 'neutral', text: 'Quietly. All of you. Quietly.' }] },
+    ],
+  },
+});
+
 // ---------------------------------------------------------------- Sable's spoils (plan 21)
 // How often she's at the crossroads in a run's act 3 (her own dice, so the map stays as it was).
 const SABLE_CHANCE = 0.5;
@@ -938,27 +1324,42 @@ function sableGain(s) {
 }
 
 // ---------------------------------------------------------------- where they go on the map
-// (v0.63.0) Two or three of an act's plain fights (rows 1, 2, 4 and 5) become road stops; which event each one is,
+// (v0.63.0) Two or three of an act's plain fights (rows 1, 2, 4 and 5 then; v0.84.0: more on longer maps) become road stops; which event each one is,
 // is drawn when it's reached, from those of the act not yet met this run. Its own dice, so the map is as it was.
 function roadPlace(M, s) {
   const act = s.act || 1;
-  if (!Object.values(ROAD_EVENTS).some(E => E.act === act)) return;
+  if (!Object.keys(ROAD_EVENTS).some(id => { const E = ROAD_EVENTS[id]; return E.any || (E.area ? E.area === areaOf(s) : E.act === act); })) return;          // (v0.84.0: area and anywhere events too)
   const r = makeRng((s.seed * 7477 + act * 131) >>> 0);
-  const can = Object.values(M.nodes).filter(n => n.type === 'fight' && [1, 2, 4, 5].includes(n.row));
-  for (let k = 2 + (r() < 0.4 ? 1 : 0); k > 0 && can.length; k--) {
+  // (v0.84.0) any row but the first, the treasure's and the rest's; act 3's longest map gets one more
+  const last = mapRows(M) - 2, mid = Math.round(last / 2), more = mapRows(M) >= 12 ? 1 : 0;          // (Unknown stops may hold events too)
+  const can = Object.values(M.nodes).filter(n => n.type === 'fight' && n.row > 0 && n.row < last && n.row !== mid);
+  for (let k = 2 + more + (r() < 0.4 ? 1 : 0); k > 0 && can.length; k--) {
     const n = can.splice(Math.floor(r() * can.length), 1)[0];
     n.type = 'event'; n.road = true;
+    if (!M.unknownPut) { M.unknownPut = true; n.type = 'unknown'; n.road = false; }          // (v0.84.0) the first of them is an Unknown stop (it may be an event still)
     // never two side by side on one row
     for (let i = can.length - 1; i >= 0; i--) if (can[i].row === n.row) can.splice(i, 1);
   }
 }
+// (v0.84.0) an event fits an act when it is that act's (act: a number), its area's (area: 1 or 2), or anyone's
+// (any: true); once: met in one run at most, ever only once a save (Bank.story.ev_<id>)
+function roadFits(s, id) {
+  const E = ROAD_EVENTS[id], act = s.act || 1, met = s.roadMet || [];
+  const here = E.any || (E.area ? E.area === areaOf(s) : E.act === act) || (Array.isArray(E.acts) && E.acts.includes(act));
+  return here && !met.includes(id) && !(E.once && Bank.story['ev_' + id]) && (!E.when || E.when(s));
+}
+function roadLeft(s) { return Object.keys(ROAD_EVENTS).filter(id => roadFits(s, id)).length; }
 // the event a road stop holds: one of the act's not yet met this run that fits the party now
 function roadPick(s) {
   const met = s.roadMet = s.roadMet || [], act = s.act || 1;
-  const ids = Object.keys(ROAD_EVENTS).filter(id => ROAD_EVENTS[id].act === act && !met.includes(id) && (!ROAD_EVENTS[id].when || ROAD_EVENTS[id].when(s)));
+  const all = Object.keys(ROAD_EVENTS).filter(id => roadFits(s, id));
+  // (v0.84.0) the act's own come first, then its area's, then the ones that can happen anywhere
+  const own = all.filter(id => ROAD_EVENTS[id].act === act), area = all.filter(id => ROAD_EVENTS[id].area), any = all.filter(id => ROAD_EVENTS[id].any);
+  const ids = own.length && s.r() < 0.6 ? own : area.length && s.r() < 0.6 ? area : any.length ? any : all;
   if (!ids.length) return null;
-  const id = (ids.includes('sable') && !Bank.story.sableMet) ? 'sable' : ids[Math.floor(s.r() * ids.length)];          // (her first time is sure: the first act 3 road stop is hers)
+  const id = (all.includes('sable') && !Bank.story.sableMet) ? 'sable' : ids[Math.floor(s.r() * ids.length)];          // (her first time is sure: the first act 3 road stop is hers)
   if (id === 'sable') Bank.story.sableMet = true;
+  if (ROAD_EVENTS[id].once) Bank.story['ev_' + id] = true;
   met.push(id);
   return id;
 }
@@ -996,7 +1397,7 @@ const RoadEv = {
   // a choice taken: its cost now, then its after-talk
   choose(c) {
     const s = Run.s;
-    if (c.need && !c.need(s)) { RunUI.no('Not enough gold'); return; }
+    if (c.need && !c.need(s)) { RunUI.no(c.needSay || 'Not enough gold'); return; }          // (v0.84.0: needSay)
     if (c.game) { this.game = { c, seq: [], at: 0, t0: App.wall + 0.6, n: 0, miss: false }; const r = makeRng((s.seed * 211 + s.n * 7) >>> 0), q = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } this.game.seq = q; this.phase = 'game'; return; }
     if (c.fight) {
       // the lines before it, then the fight; what comes after it waits in s.roadAfter
@@ -1011,7 +1412,7 @@ const RoadEv = {
     const s = Run.s;
     if (res.fx) res.fx(s);
     Bank.save();
-    this.out = { gain: res.gain || '', boon: !!(boon || res.boon) };
+    this.out = { gain: (typeof res.gain === 'function' ? res.gain(s) : res.gain) || '', boon: !!(boon || res.boon) };          // (v0.84.0: a gain line can be worked out)
     Sfx.play(res.gain ? 'coin' : 'ui');
     this.play(res.after, 'done');
   },

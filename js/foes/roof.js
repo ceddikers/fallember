@@ -1034,3 +1034,45 @@ if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.roof = {
 // (smoothing pass) it moves as one heavy body: its hanging hair trails the swing, the arms (where they don't strike),
 // the head and jaw follow through a beat late, the tail and flung legs drag; in holds the swing and the weight drift on
 smoothArt(ART.roof, { lag: { hl: 0.14, ha: 0.05, jaw: 0.045, ts: 0.1, fa: 0.06, nhx: 0.05, nhy: 0.05, fhx: 0.06, fhy: 0.06, breath: 0.08 }, hold: { sw: 2, py: 1.5, bend: 1.5 } });
+
+// ---------------------------------------------------------------- (plan 30) how it comes on, and how it falls
+// It comes on from the dark of the roof: first only its six violet eyes open up there, one pair after another; then
+// it lets itself down out of the dark on its hind legs, uncurling, head first and jaw hanging, and the drop swings it
+// out toward the party and back, a weight on a rope, until it hangs in its place and the swing becomes its idle. It
+// falls (hanging when it dies): its feet tear out of the rock with a crack and a shower of grit, it drops, twisting
+// onto its back as it goes, and lands with a crash that shakes the floor; it lies there, legs curling, and the six
+// eyes gutter and go out last. (Killed on the floor, it slumps as it always has: see state.)
+Object.assign(RF_POSES, {
+  lfHid: RP({ py: 226, bend: -24, ha: 120, sa: -96, jaw: 0, glow: -1, fold: 1, nhx: 10, nhy: 30, fhx: -10, fhy: 34, ts: 0.1 }),
+  lfEyes: RP({ py: 224, bend: -22, ha: 116, sa: -96, jaw: 0.1, glow: 0.9, fold: 1, nhx: 10, nhy: 30, fhx: -10, fhy: 34, ts: 0.1 }),
+  lfLower: RP({ py: 140, bend: 4, ha: 80, jaw: 0.5, glow: 0.8, fold: 0.7, nhx: 22, nhy: 30, fhx: 0, fhy: 36, ts: 0.25 }),
+  lfTear: RP({ py: 150, bend: -14, ha: 96, jaw: 0.9, glow: 1, claw: 1, nhx: 30, nhy: 46, fhx: -24, fhy: 54, fold: 0, ts: 0.6 }),
+  lfLand: Object.assign({}, RF_POSES.crash, { sa: -180 }),
+  lfOut: Object.assign({}, RF_POSES.down, { sa: -180 }),
+});
+ARRIVE.roof = {
+  len: 1.8,
+  keys: [[0, 'lfHid', 0], [0.12, 'lfHid', 0], [0.36, 'lfEyes', 0.24], [0.5, 'lfEyes', 0], [0.98, 'lfLower', 0.48, 'in'], [1.8, 'idle', 0.82]],
+  at(v, s, p) {
+    // the eyes open a pair at a time (the glow runs up through them), and the drop swings it out and back
+    if (s < 0.5) p.glow = Math.min(p.glow, -1 + 2 * Math.floor(LIFE.k(s, 0.14, 0.3) * 3 + 1e-6) / 3 * 0.95);
+    if (s > 0.9) p.sw += 16 * Math.sin((s - 0.9) * 7.2) * Math.exp(-(s - 0.9) * 2.6) * (1 - LIFE.k(s, 1.5, 0.3));
+  },
+  cues: [[0.16, () => Sfx.play('rfEye')], [0.26, () => Sfx.play('rfEye')], [0.36, () => Sfx.play('rfEye')],
+    [0.5, (V, v, t) => { Sfx.play('rfGroan'); Fx.kind('rfGrit', { x: v.u.x - 4, t0: t, life: 1.4, n: 5, w: 30, seed: 51 }); }], [1.0, () => Sfx.play('rfSwish')]],
+};
+FALL.roof = {
+  len: 1.9, lie: 0.5,
+  keys: [[0, 'lfTear', 0], [0.3, 'lfTear', 0.3], [0.7, 'lfLand', 0.4, 'in'], [1.1, 'lfLand', 0], [1.6, 'lfOut', 0.5]],
+  at(v, s, p) {
+    // the six eyes gutter (flicker, catch) after it lands, and go out last
+    if (s > 0.7) p.glow = s < 1.55 ? 0.35 + 0.35 * Math.sin(s * 31) * Math.sin(s * 11 + 2) : lerp(0.3, -1, LIFE.k(s, 1.55, 0.25));
+  },
+  cues: [[0.28, (V, v, t) => { if (v.rfFloor) return; Sfx.play('rfSnap'); Fx.kind('rfGrit', { x: v.u.x - 4, t0: t, life: 1.6, n: 9, w: 46, seed: 61 }); }],
+    [0.32, (V, v, t) => { if (!v.rfFloor) Sfx.play('rfFallS'); }],
+    [0.7, (V, v, t) => { if (v.rfFloor) return; Sfx.play('thud'); Sfx.play('rfCrash');
+      for (const dd of [-1, 1]) Fx.dust({ x: v.u.x + dd * 14, y: v.u.y, dir: dd, n: 8, t0: t });
+      Fx.ring({ x: v.u.x, y: v.u.y + 1, r0: 6, r1: 44, ry: 0.3, t0: t, life: 0.4, tones: ['#cfc8d8', '#8a8296', '#4a4456'] });
+      Fx.kind('rfCrack', { x: v.u.x, y: v.u.y + 1, t0: t, life: 1.6, n: 5, len: 30, seed: 47 }); LIFE.shake(V, t, 5, 0.35); }],
+    [1.6, (V, v, t) => { if (!v.rfFloor) Sfx.play('rfEye'); }]],
+};

@@ -161,6 +161,8 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/sable-fx.js?v=0.63.0"></script>
 <script src="../js/foes/bearer2-moves.js?v=0.63.0"></script>
 <script src="../js/foes/bearer2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/sb2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/sb2-fx.js?v=0.63.0"></script>
 <script src="../js/foes/sackhead-moves.js?v=0.63.0"></script>
 <script src="../js/foes/sackhead.js?v=0.63.0"></script>
 <script src="../js/foes/quarryox-moves.js?v=0.63.0"></script>
@@ -173,6 +175,29 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/volley.js?v=0.63.0"></script>
 <script src="../js/foes/tuskdirt-moves.js?v=0.63.0"></script>
 <script src="../js/foes/tuskdirt.js?v=0.63.0"></script>
+<script src="../js/foes/tgrudge-moves.js?v=0.63.0"></script>
+<script src="../js/foes/tgrudge-fx.js?v=0.63.0"></script>
+<script src="../js/foes/rockjaw2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/rockjaw2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/quarryox2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/quarryox2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/stalker2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/stalker2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/crawler2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/crawler2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/moth2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/moth2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/foepair-moves.js?v=0.63.0"></script>
+<script src="../js/foes/foepair-fx.js?v=0.63.0"></script>
+<script src="../js/foes/quickscale-moves.js?v=0.63.0"></script>
+<script src="../js/foes/quickscale.js?v=0.63.0"></script>
+<script src="../js/foes/quickscale-fx.js?v=0.63.0"></script>
+<script src="../js/foes/whelp2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/whelp2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/ram2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/ram2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/kite2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/kite2-fx.js?v=0.63.0"></script>
 <script>
 'use strict';
 // Films a real fight on the real stage: the press bot plays it, and frames are taken at set times of
@@ -253,6 +278,9 @@ if (Q.get('controls')) { Options.open = true; Controls.open = true; Controls.row
 if (Q.get('intro')) { App.live = true; App.screen = Q.get('intro') === 'town' ? 'town' : 'title'; if (Q.get('intro') === 'cutscene') { Cutscene.play('intro'); Cutscene.pi = 2; Cutscene.li = 2; Cutscene.pt0 = Cutscene.lt0 = App.wall - 5; } try { renderRun(); } catch (e) { console.log('intro', e); } const snap = introSnap(); App.screen = 'fight'; introStart(F, snap); }          // &intro=1: the way into a fight (v0.34.0), from the title (or &intro=town, or &intro=cutscene: the intro's last panel)
 if (Q.has('cash')) B.o.cash = Q.get('cash') === '1';          // &cash=1: the duelist's string always takes the finish, 0 never
 // &bot=0: nobody presses (the hero waits on his turn); &wait=1: the hero never gets a turn (to film idles)
+// (plan 30) &arrive=1: the fight opens as in the game (its wipe, or a boss's swirl without the old screen), and each foe comes on
+// its own way (ARRIVE). Film from 0. (&gap=N after it still sets when the first turn comes.)
+if (Q.get('arrive')) { const L0 = App.live; App.live = true; introStart(F, null); App.live = L0; }
 const BOT = Q.get('bot') !== '0', SPEND = Q.get('spend') === '1';
 if (SPEND) for (const u of F.units) if (u.side === 'hero') u.focus = FOCUS_MAX;
 // &heat=N: the hero starts with that much Heat (v0.16.1)
@@ -260,7 +288,7 @@ if (Q.has('heat')) for (const u of F.units) if (u.heatMax) u.heat = Math.min(u.h
 // &echoes=water,earth: the mage starts with those Echoes (v0.17.0)
 if (Q.get('echoes')) for (const u of F.units) if (u.echoMax) u.echoes = Q.get('echoes').split(',').slice(0, u.echoMax);
 // (v0.69.0) &first=hero: that one takes the first turn (a faster companion would go before him)
-if (Q.get('first') && !F.script) { const b = F.units.find(u => u.kind === Q.get('first')); if (b && F.turn !== b) { F.script = { next: G => (G.stats.turns === 0 ? b : null) }; F.stats.turns = 0; fightNextTurn(F); F.script = null; } }
+if (Q.get('first') && !F.script) { const b = F.units.find(u => u.kind === Q.get('first')); if (b && F.turn !== b) { F.script = { next: G => (G.stats.turns === 0 ? b : null), move: () => null }; F.stats.turns = 0; fightNextTurn(F); F.script = null; } }
 // (v0.69.0) &ehp=0.1: the enemies start at that share of their health (to see a move end early)
 if (Q.get('ehp')) for (const u of F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * num('ehp', 1)));
 if (Q.get('wait')) F.units[0].next = 1e9;

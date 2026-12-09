@@ -459,7 +459,7 @@ let fb2SnapCv = null, fb2SnapCg = null;
     const u = fb2Bearer(this); if (!u) return sb0.call(this, g, t);
     const L = fb2Look(u, t), G = u.mem.under, v = this.of(u);
     // beaten: the light comes back down and the Mere with it
-    const gone = v && v.fallT != null && u.down ? clamp((t - v.fallT - 0.8) / 1.8, 0, 1) : 0;
+    const gone = fb2Gone(this, u, t);          // (plan 30: after its own fall)
     const dropping = G && t >= G.drop && t < G.under;
     if (!L.under && !(G && t < G.drop)) return sb0.call(this, g, t);
     const c = g.canvas;
@@ -493,7 +493,7 @@ let fb2SnapCv = null, fb2SnapCg = null;
   const df0 = Stage.drawFront;
   Stage.drawFront = function (g) {
     const V = View, u = typeof App !== 'undefined' && App.screen === 'fight' && V.F ? fb2Bearer(V) : null;
-    if (u) { const t = V.F.t, L = fb2Look(u, t), v = V.of(u), gone = v && v.fallT != null && u.down ? clamp((V.F.t - v.fallT - 0.8) / 1.8, 0, 1) : 0; if (L.under && gone < 0.5) return; }
+    if (u) { const t = V.F.t, L = fb2Look(u, t), v = V.of(u), gone = fb2Gone(V, u, V.F.t); if (L.under && gone < 0.5) return; }
     return df0.call(this, g);
   };
   // over everything under the ice: a cold tint and the light moving over them
@@ -501,7 +501,7 @@ let fb2SnapCv = null, fb2SnapCg = null;
   View.drawImpact = function (g, t) {
     im0.call(this, g, t);
     const u = fb2Bearer(this); if (!u) return;
-    const L = fb2Look(u, t), v = this.of(u), gone = v && v.fallT != null && u.down ? clamp((t - v.fallT - 0.8) / 1.8, 0, 1) : 0;
+    const L = fb2Look(u, t), v = this.of(u), gone = fb2Gone(this, u, t);
     if (!L.under || gone >= 1) return;
     g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.16 * (1 - gone); g.fillStyle = L.hot ? '#e8b888' : '#7ac8d0';
     g.fillRect(-LPAD, -LPAD, AW + LPAD * 2, AH + LPAD * 2); g.restore();
@@ -524,6 +524,10 @@ let fb2SnapCv = null, fb2SnapCg = null;
     p.gs = lerp(1, FB2.gs, L.giant); p.giant = L.giant; p.pl = L.giant > 0.5 ? 3 : 0;
     p.ember = Math.max(p.ember || 0, L.ember);
     if (L.lit > 0 && !u.down) { p.lit = Math.round(L.lit * 10) / 10; p.ft = Math.floor(t * 12); Fx.kind('fbBlade', { v, t0: t, life: 1 / 30 }); }
+    // (plan 30) its own fall: the blade burns a moment more, the ember goes out as the fall says
+    v.fbFallLit = !!(u.down && p.flLit > 0);
+    if (v.fbFallLit) { p.lit = 1; p.ft = Math.floor(t * 12); Fx.kind('fbBlade', { v, t0: t, life: 1 / 30 }); }
+    if (u.down && p.flEmber != null) p.ember = p.flEmber;
     // under the water he never quite settles: a slow rise and fall
     if (L.under && !u.down) p.up = (p.up || 0) + 1.5 * Math.sin(t * 1.4);
     // (2026-12-07, the user: "make the swimming look less stupid") swimming flat, he swims: the legs kick in turn, the
@@ -547,7 +551,7 @@ let fb2SnapCv = null, fb2SnapCg = null;
     if (!fb2Kit(v.u)) return;
     const Lk = fb2Look(v.u, t);
     if (Lk.under) { out.push({ x: AW / 2 - 60, y: FIGHT_Y - 120, r: 420, col: Lk.hot ? [255, 200, 140] : [140, 230, 245], a: Lk.hot ? 0.16 : 0.32 }); if (!Lk.hot) out.push({ x: v.x, y: v.y - 40, r: 90, col: [150, 230, 250], a: 0.2 }); }
-    if (v.u.down) return;
+    if (v.u.down && !(v.p && v.p.flEmber > 0)) return;          // (plan 30: its ember lights the water until it goes out)
     const e = v.p ? v.p.ember || 0 : 0;
     if (e > 0.05) out.push({ x: v.x - 5, y: v.y + (v.lift || 0) - 40, r: 24 + 36 * e, col: [255, 170, 80], a: 0.1 + 0.16 * e });
   };
@@ -1126,3 +1130,174 @@ Object.assign(SOUNDS, {
 
 // tells the moves file its new look is here (else the old fight is used)
 ART.bearerFB.fb2 = true;
+
+// ---------------------------------------------------------------- (plan 30) its entrance and its fall
+// The user, 2026-12-09: "make bosses each have a unique entrance and death/fall animation".
+// THE ENTRANCE (ARRIVE.bearer, 3.0 s, from the boss's light): the giant stands frozen solid inside a pillar of the
+// mere's ice, still as it has been for years; frost mist curls at its foot. The two slits of its visor light cold
+// blue, and the frost runs up its blade. The ice groans; cracks run up the pillar; then it bursts outward (the WOW):
+// slabs and chips thrown out across the mere, ice dust, the ground jolting, and the giant flings its arms wide in a
+// silent roar, then settles into its guard.
+// THE FALL (FALL.bearer, 4.2 s, in the last form: he only falls there). Struck back, the blade still burning, he goes
+// down on one knee and plants the sword point first, both hands on the grip, as the old fight's down pose. The fire
+// leaves the blade as one body, rising off it through the water and gone in steam. The ember in his chest flares one
+// last time (a gold pulse through the water, his heartbeat) and goes out slowly. Then the cold comes back: frost climbs
+// him from the floor, the frost light runs up the blade, and he kneels there frozen. The water's light comes back down
+// and the Mere returns (the existing return, now timed after the fall).
+{
+  const f = fbPose, P = FB_POSES;
+  P.arRoar = f({ lean: -14, tw: -4, head: -20, gx: 4, gy: 15, sw: -74, crouch: 0, sep: 1, cold: 1 });
+  P.arRoarH = f({ lean: -12, tw: -4, head: -16, gx: 4, gy: 14, sw: -72, crouch: 0.5, sep: 1, cold: 0.8 });
+  P.lfStag = f({ lean: -10, bx: -3, crouch: 2, head: -12, tw: -28, sw: 74, gx: 8, gy: 2, fN: -2 });
+  P.lfKneel = f({ kneel: 1, crouch: 9.5, bx: 1, lean: 14, head: 16, tw: -6, gx: 13, gy: -7, sw: -88, fF: 3 });
+  P.lfBow = f({ kneel: 1, crouch: 9.5, bx: 1, lean: 16, head: 30, tw: -6, gx: 13, gy: -7, sw: -88, fF: 3 });
+  for (const n of ['arRoar', 'arRoarH', 'lfStag', 'lfKneel', 'lfBow']) for (const k of ['crown']) if (P[n][k] == null) P[n][k] = 0;
+}
+// when its fall is shown (felled mid-move, the move plays out first), or null
+const fb2FallAt = v => (v && v.fallT != null && v.fallFromT === v.fallT ? Math.max(v.fallT, v.fallShownT) : null);
+// how far the water has gone after it is beaten (0 .. 1): after its own fall, the light comes back down
+function fb2Gone(V, u, t) {
+  const v = V.of(u); if (!v || v.fallT == null || !u.down) return 0;
+  const f0 = FALL.bearer ? fb2FallAt(v) : v.fallT;
+  return f0 == null ? 0 : clamp((t - f0 - (FALL.bearer ? 3.4 : 0.8)) / 1.8, 0, 1);
+}
+// the pillar of ice it stands frozen in: see-through, its edges bright, cracks running up it (from e.crack), then
+// burst (at e.burst) into slabs and chips thrown out and falling, and a cloud of ice dust
+FX_KINDS.fb2Pillar = function (q, e, u, dt, t) {
+  const x = e.x, fl = e.y, H = e.h, W = e.w;
+  if (dt < e.burst) {
+    const top = k => fl - H + Math.round(8 * hash2(Math.round(k * 9), 1, 971));
+    for (let xx = -W; xx <= W; xx++) {
+      const k = (xx + W) / (2 * W), ty = top(k) + Math.round(Math.abs(xx) / W * 10), edge = Math.abs(xx) >= W - 1;
+      for (let y = ty; y <= fl; y++) {
+        const hi = (xx + (fl - y) * 0.25) % 13 === 0;
+        q.globalAlpha = edge ? 0.9 : hi ? 0.55 : y === ty ? 0.9 : 0.34;
+        q.fillStyle = edge || y === ty ? FB2_ICE[1] : hi ? FB2_ICE[0] : FB2_ICE[2];
+        q.fillRect(x + xx, y, 1, 1);
+      }
+    }
+    // the cracks, running up from its foot and out from the middle
+    const ck = clamp((dt - e.crack) / (e.burst - e.crack), 0, 1);
+    if (ck > 0) for (let i = 0; i < 7; i++) {
+      let cx = x + (hash2(i, 2, 972) - 0.5) * W * 1.4, cy = fl - 2 - hash2(i, 3, 972) * 20, an = -Math.PI / 2 + (hash2(i, 4, 972) - 0.5) * 1.6;
+      const L = H * (0.4 + 0.6 * hash2(i, 5, 972)) * easeIn(ck);
+      for (let d = 0; d < L; d++) {
+        an += (hash2(i, d >> 2, 973) - 0.5) * 0.5; cx += Math.cos(an); cy += Math.sin(an);
+        if (Math.abs(cx - x) > W || cy < fl - H) break;
+        q.globalAlpha = 1; q.fillStyle = d > L - 3 ? FB2_ICE[1] : '#ffffff'; q.fillRect(Math.round(cx), Math.round(cy), 1, 1);
+      }
+    }
+    q.globalAlpha = 1;
+    return;
+  }
+  const a = dt - e.burst;
+  for (let i = 0; i < 18; i++) {
+    const h = j => hash2(i, j, 974), sd = h(1) < 0.5 ? -1 : 1, vx = sd * (40 + 110 * h(2)), vy = -(60 + 130 * h(3)), fy = fl + 2 + Math.round(h(4) * 10);
+    let px = x + sd * W * h(5) + vx * a, py = fl - H * h(6) + vy * a + 320 * a * a;
+    if (py > fy) { py = fy; px = x + sd * W * h(5) + vx * Math.min(a, 0.5); }
+    if (a > 1.1 && (i + Math.floor(a * 12)) % 2) continue;
+    if (a > 1.5) continue;
+    fbBlock(q, i < 6 ? FB_SLAB : FB_CHUNK, Math.round(px), Math.round(py), i + (py >= fy ? 0 : a * 5 * (i % 2 ? 1 : -1)), i < 6 ? 0.8 + h(7) * 0.4 : 1 + h(7), 999);
+  }
+  for (let i = 0; i < 70; i++) {
+    const h = j => hash2(i, j, 975), an = h(1) * TAU, sp = 30 + 90 * h(2), px = x + Math.cos(an) * sp * a, py = fl - 40 * h(3) + Math.sin(an) * sp * a * 0.5 - 10 * a;
+    if (a > 0.9 * h(4) + 0.3) continue;
+    q.globalAlpha = 0.6; q.fillStyle = FB2_STEAM[i % 3]; q.fillRect(Math.round(px), Math.round(py), 1, 1);
+  }
+  q.globalAlpha = 1;
+};
+// two cold blue points where the visor's slits are
+FX_KINDS.fb2Eyes = function (q, e, u, dt, t) {
+  const a = (dt < 0.1 ? dt / 0.1 : 1) * (1 - smooth(clamp((u - 0.7) / 0.3, 0, 1)));
+  q.globalAlpha = a; q.fillStyle = '#e8fbff';
+  q.fillRect(e.x, e.y, 2, 1); q.fillRect(e.x + 4, e.y, 2, 1);
+  q.globalAlpha = a * 0.5; q.fillStyle = '#7ad8f0'; q.fillRect(e.x - 1, e.y - 1, 8, 3);
+  q.globalAlpha = 1;
+};
+// the fire leaving the blade: one body of it, lifting off the blade's line, rising through the water, thinning to wisps
+FX_KINDS.fb2FireOff = function (q, e, u, dt, t) {
+  const k = clamp(dt / e.life, 0, 1), rise = 70 * easeIn(k), ax = e.ax, ay = e.ay - rise, bx = e.bx, by = e.by - rise * 1.15;
+  const x0 = Math.floor(Math.min(ax, bx) - 16), y0 = Math.floor(Math.min(ay, by) - 46), W = Math.ceil(Math.abs(bx - ax) + 40), H = Math.ceil(Math.abs(by - ay) + 60);
+  const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1, str = 1.4 * (1 - k * k);
+  skBlaze(q, x0, y0, W, H, (x, y) => {
+    const s = clamp(((x - ax) * dx + (y - ay) * dy) / L2, 0, 1), d = Math.hypot(ax + dx * s - x, ay + dy * s - y), w = (3.6 - 1.6 * s) * (1 + k);
+    return d < w ? str * (1.1 - 0.4 * s) * (1 - d / w * 0.6) : 0;
+  }, { len: 24, wind: -0.05, seed: 63, t });
+};
+// the frost coming back over him: pale needles climbing from the floor, higher as it goes, glinting
+FX_KINDS.fb2Frost = function (q, e, u, dt, t) {
+  const g = easeOut(clamp(dt / 1.2, 0, 1)), f = Math.floor(t * 30);
+  for (let i = 0; i < 120; i++) {
+    const h = j => hash2(i, j, 976), hy = h(1) * 50, wx = 22 * (1 - hy / 70);
+    if (hy > g * 50) continue;
+    const px = Math.round(e.x + (h(2) - 0.5) * 2 * wx), py = Math.round(e.y - hy);
+    q.fillStyle = h(3) < 0.2 ? '#ffffff' : h(3) < 0.6 ? FB2_ICE[1] : FB2_ICE[2];
+    q.globalAlpha = 0.85; q.fillRect(px, py, 1, 1);
+    if (hy < 8) { q.fillRect(px, py - 1, 1, 1); if (h(4) < 0.4) q.fillRect(px, py - 2, 1, 1); }
+    if (h(5) < 0.04 && (f + i) % 9 === 0) { q.globalAlpha = 1; q.fillStyle = '#ffffff'; q.fillRect(px - 1, py, 3, 1); q.fillRect(px, py - 1, 1, 3); }
+  }
+  q.globalAlpha = 1;
+};
+
+ARRIVE.bearer = {
+  len: 3.0,
+  keys: [[0, 'idle'], [1.5, 'idle'], [1.72, 'arRoar', 0.22, 'out'], [2.3, 'arRoarH', 0.5], [3.0, 'idle', 0.6]],
+  at(v, s, p) {
+    // frozen still until it breaks out; the frost light runs up the blade as it wakes
+    p.cold = s < 0.55 ? 0 : s < 1.5 ? smooth((s - 0.55) / 0.5) : Math.max(p.cold || 0, 1 - smooth((s - 2.3) / 0.7));
+    p.breath = 0;
+    // the ice straining: a pixel's shiver as the cracks run
+    const dx = s > 1.0 && s < 1.5 && Math.floor(s * 30) % 2 ? 1 : 0;
+    return { dx };
+  },
+  cues: [
+    [0, (V, v, t) => {
+      Fx.kind('fb2Pillar', { x: v.u.x - 2, y: v.u.y + 1, h: 150, w: 48, crack: 0.95, burst: 1.5, t0: t, life: 3.0 });
+      Fx.kind('fb2Breath', { x0: v.u.x + 30, x1: v.u.x - 50, y0: v.u.y - 2, y1: v.u.y, reach: 1.2, seed: 977, t0: t, life: 1.5 });
+    }],
+    [0.55, (V, v, t) => { Fx.kind('fb2Eyes', { x: v.u.x - 11, y: v.u.y - 82, t0: t, life: 1.0 }); Sfx.play('fgGlint'); V.lights.push({ x: v.u.x - 8, y: v.u.y - 82, r: 30, col: [150, 230, 250], a: 0.35, t0: t, life: 1.0 }); }],
+    [0.95, () => { Sfx.play('fgGroan'); Sfx.play('fgCrack', 0.2); Sfx.play('fgCrack', 0.38); }],
+    [1.5, (V, v, t) => {
+      Sfx.play('fgShatter'); Sfx.play('fgCrash'); Sfx.play('fgFreeze', 0.1);
+      V.shake = { t0: t, amp: 6, down: true, len: 0.5 };
+      V.lights.push({ x: v.u.x, y: v.u.y - 50, r: 120, col: [210, 245, 255], a: 0.45, t0: t, life: 0.3 });
+      Fx.ring({ x: v.u.x, y: v.u.y, t0: t, r0: 10, r1: 90, life: 0.5, tones: FB2_ICE.slice(0, 3) });
+      Fx.dust({ x: v.u.x - 20, y: v.u.y, dir: -1, n: 8, t0: t }); Fx.dust({ x: v.u.x + 20, y: v.u.y, dir: 1, n: 8, t0: t });
+    }],
+    [2.9, (V, v, t) => { Sfx.play('fbStep'); Fx.dust({ x: v.u.x - 10, y: v.u.y, dir: -1, n: 5, t0: t }); }],
+  ],
+};
+
+FALL.bearer = {
+  len: 4.2, lie: 1.4,
+  keys: [[0, 'lfStag'], [0.3, 'lfStag', 0.3, 'out'], [0.72, 'lfKneel', 0.42, 'in'], [1.0, 'lfKneel', 0.28, 'out'], [3.6, 'lfBow', 2.2]],
+  at(v, s, p) {
+    p.flLit = s < 1.4 ? 1 : 0;
+    // the ember: one last flare, then out, slowly, a flicker at the very end
+    p.flEmber = s < 1.85 ? 1 : s < 3.4 ? (1 - smooth((s - 1.85) / 1.55)) * (s > 3.0 && Math.floor(s * 15) % 3 === 0 ? 0.5 : 1) : 0;
+    p.cold = s < 3.0 ? 0 : smooth((s - 3.0) / 1.0);
+    return {};
+  },
+  cues: [
+    [0, (V, v, t) => Fx.kind('fb2Steam', { x: v.x, y: v.y - 30, n: 24, spread: 2.2, seed: 981, hot: true, t0: t, life: 0.6 })],
+    [0.72, (V, v, t) => { Sfx.play('fbStep'); Sfx.play('fgBoom', 0.02); V.shake = { t0: t, amp: 3, down: true, len: 0.3 }; Fx.dust({ x: v.x - 14, y: v.y, dir: -1, n: 6, t0: t }); Fx.dust({ x: v.x + 10, y: v.y, dir: 1, n: 6, t0: t }); Fx.kind('fb2Bubbles', { x: v.x, y: v.y - 6, n: 14, seed: 982, t0: t, life: 1.2 }); }],
+    // the fire lifts off the blade and goes
+    [1.4, (V, v, t) => {
+      const B = v.st && v.st.fbBlade; if (!B) return;
+      Fx.kind('fb2FireOff', { ax: v.x + B.a.x, ay: v.y + B.a.y, bx: v.x + B.b.x, by: v.y + B.b.y, t0: t, life: 1.5 });
+      Sfx.play('fgSteam'); Sfx.play('fbLit', 0.02);
+    }],
+    [2.2, (V, v, t) => Fx.kind('fb2Steam', { x: v.x - 6, y: v.y - 60, n: 40, spread: 1.4, seed: 983, t0: t, life: 1.4 })],
+    // its last heartbeat
+    [1.85, (V, v, t) => {
+      Sfx.play('fgHeart'); Sfx.play('fgEmber', 0.05);
+      const x = v.x - 5, y = v.y - 30;
+      Fx.ring({ x, y, t0: t, r0: 4, r1: 70, ry: 0.9, life: 0.7, tones: ['#fff0b0', '#ffb050', '#c8401a'] });
+      Fx.ring({ x, y, t0: t + 0.22, r0: 4, r1: 46, ry: 0.9, life: 0.5, tones: ['#ffe8a0', '#e8903a', '#8a3010'] });
+      V.lights.push({ x, y, r: 110, col: [255, 180, 90], a: 0.5, t0: t, life: 0.5 });
+    }],
+    [2.6, () => Sfx.play('fgHeart')],
+    [3.0, (V, v, t) => { Fx.kind('fb2Frost', { x: v.x - 2, y: v.y, t0: t, life: 2.8 }); Sfx.play('fgFreeze'); }],
+    [3.8, (V, v, t) => { Sfx.play('fgGlint'); }],
+  ],
+};

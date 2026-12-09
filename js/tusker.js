@@ -29,7 +29,7 @@
 //           stand, so it can sink back onto its haunches and drive off them
 //   gal     0..1: it gallops. The hind pair and the front pair then land together, the stride is twice as
 //           long and the body rocks from its haunches to its shoulders
-const TUSK_BASE = { adv: 0, lean: 0, crouch: 0, head: 0, rear: 0, kick: 0, paw: 0, blue: 0, tilt: 0, gait: 0, tail: 0, ear: 0, hackle: 0, ripple: 0, yaw: 0, hyaw: 0, breath: 0, bx: 0, gal: 0 };
+const TUSK_BASE = { adv: 0, lean: 0, crouch: 0, head: 0, rear: 0, kick: 0, paw: 0, blue: 0, tilt: 0, gait: 0, tail: 0, ear: 0, hackle: 0, ripple: 0, yaw: 0, hyaw: 0, breath: 0, bx: 0, gal: 0, hk: 0 };
 const tuskPose = o => Object.assign({}, TUSK_BASE, o);
 const TUSK_POSES = {
   idle: tuskPose({ yaw: 30 }),
@@ -236,6 +236,7 @@ ART.tusker = {
     const feet = { hind: g(0, -15), hindF: g(Math.PI * (1 - gl) + 0.5 * gl, -11), front: g(Math.PI, 13), frontF: g(Math.PI * gl + 0.5 * gl, 17) };
     // a raised front hoof to stamp (paw), or the front legs following the body up when it rears
     if (p.paw > 0) feet.front = { x: lerp(feet.front.x, 18, p.paw), y: lerp(feet.front.y, -7, p.paw) };
+    if (p.hk) feet.hind = { x: feet.hind.x - 19 * p.hk, y: feet.hind.y - 9 * p.hk };          // (plan 30) a hind leg kicked out behind, as it lies beaten
     const up = clamp(p.rear * 1.6 - 0.2, 0, 1);
     if (up > 0) {
       const fr = B(15 + p.kick * 5, -9 + p.kick * 2), ff = B(19 + p.kick * 6, -11 + p.kick * 1);
@@ -254,3 +255,65 @@ ART.tusker = {
 
 // (smoothing pass, 2026-12-06) keys run on through each other, holds settle; tail, ears and bristles drag after the body
 smoothArt(ART.tusker, { lag: { tail: 0.07, ear: 0.05, hackle: 0.08 }, hold: { crouch: 1, head: 3, lean: 1.5, bx: 1 } });
+
+// ---------------------------------------------------------------- (plan 30) the life pass: how each foe comes on and falls
+// Small tools the foes' own entrances and falls share (ARRIVE, FALL: core.js; played by view.js). Here because this file
+// loads before every other foe's. s: seconds into it; v: the foe as drawn (v.u its unit, v.x where it is drawn now).
+const LIFE = {
+  k: (s, a, d) => clamp((s - a) / d, 0, 1),                 // 0..1 from a over d seconds, even
+  sm: (s, a, d) => smooth((s - a) / d),                      // eased both ends
+  eo: (s, a, d) => easeOut(clamp((s - a) / d, 0, 1)),        // fast, then slowing (a body braking)
+  ei: (s, a, d) => easeIn(clamp((s - a) / d, 0, 1)),         // slow, then faster (a body falling)
+  bump,                                                       // a hump up and back (core.js)
+  // the dx that puts a foe just past the right edge of the stage (pad: half its width and some)
+  edge: (v, pad = 60) => AW + LPAD + pad - v.u.x,
+  // a fall with bounces: the height of a body dropped from h at s0 that lands after d and bounces n times, each lower
+  drop(s, s0, d, h, n = 2, keep = 0.3) {
+    const a = s - s0; if (a <= 0) return h;
+    if (a < d) return h * (1 - (a / d) * (a / d));
+    let t = a - d, bh = h * keep, bd = d * Math.sqrt(keep) * 2;
+    for (let i = 0; i < n; i++) { if (t < bd) { const u = t / bd; return bh * 4 * u * (1 - u); } t -= bd; bh *= keep; bd *= Math.sqrt(keep); }
+    return 0;
+  },
+  shake: (V, t, amp, len = 0.25) => { V.shake = { t0: t, amp, len }; },
+};
+
+// The Tusker comes on at a gallop from off the right of the stage, head down, digs its hooves in and skids to a stop
+// in a spray of dirt, snorts steam at the party with its bristles up, and turns to face them. It falls nose first: its
+// front legs go, it ploughs along on its chin, its rear flops down, and it lies there with one hind leg kicking twice.
+Object.assign(TUSK_POSES, {
+  lfRun: tuskPose({ lean: 9, crouch: 3, head: -26, hackle: 1, ear: 1, tail: 60, gal: 1, bx: 3 }),
+  lfSkid: tuskPose({ lean: -13, crouch: 7, head: 12, hackle: 1, ear: 0.6, tail: -50, bx: -12, rear: 0.12, kick: 0.3 }),
+  lfSnort: tuskPose({ lean: 3, crouch: 2, head: 26, hackle: 1, ear: 1, tail: 50, yaw: 10, bx: -2 }),
+  lfGlare: tuskPose({ lean: 5, crouch: 3, head: -14, hackle: 0.8, ear: 0.5, tail: 10, yaw: 24 }),
+  lfChin: tuskPose({ lean: 18, crouch: 5, head: -30, hackle: 1, ear: 1, tail: 70, bx: 6, tilt: 5, yaw: 6 }),
+  lfFlop: tuskPose({ lean: 2, crouch: 14, head: -8, hackle: 0.2, ear: 0.2, tail: -30, bx: 1, tilt: -9, yaw: 10, hk: 0.35 }),
+  lfKick: tuskPose({ lean: 2, crouch: 14, head: -6, hackle: 0.3, ear: 0.2, tail: -10, bx: 1, tilt: -10, yaw: 10, hk: 1 }),
+  lfStill: tuskPose({ lean: 2, crouch: 14, head: -9, hackle: 0, ear: 0.1, tail: -36, bx: 1, tilt: -9, yaw: 10, hk: 0.3 }),
+});
+ARRIVE.tusker = {
+  len: 1.5,
+  keys: [[0, 'lfRun'], [0.62, 'lfRun'], [0.7, 'lfSkid', 0.08, 'out'], [0.96, 'lfSkid'], [1.1, 'lfSnort', 0.14], [1.24, 'lfSnort'], [1.5, 'idle', 0.26]],
+  at(v, s) {
+    // full speed until 0.62, then braking over 30 pixels: the hooves dig in and it slides the rest of the way
+    const E = LIFE.edge(v, 70), run = 0.62, brake = 30;
+    return { dx: s < run ? lerp(E, brake, s / run) : brake * (1 - LIFE.eo(s, run, 0.36)) };
+  },
+  cues: [[0.02, () => Sfx.play('hoof')], [0.3, () => Sfx.play('hoof')], [0.62, (V, v, t) => { Sfx.play('tkScrape'); Fx.dust({ x: v.x - 20, y: v.u.y, dir: 1, n: 6, t0: t }); Fx.dust({ x: v.x + 16, y: v.u.y, dir: 1, n: 5, t0: t }); }],
+    [0.8, (V, v, t) => Fx.dust({ x: v.x + 14, y: v.u.y, dir: 1, n: 5, t0: t })],
+    [1.12, (V, v, t) => { Sfx.play('tSnort'); Fx.kind('steam', { x: v.x - 40, y: v.u.y - 34, dir: -1, n: 7, life: 0.7, t0: t }); }]],
+};
+FALL.tusker = {
+  len: 1.6, lie: 0.6,
+  keys: [[0, 'lfChin'], [0.22, 'lfChin', 0.2], [0.5, 'lfChin'], [0.72, 'lfFlop', 0.22, 'in'], [1.0, 'lfFlop'], [1.06, 'lfKick', 0.08, 'out'], [1.2, 'lfFlop', 0.12], [1.34, 'lfKick', 0.08, 'out'], [1.5, 'lfStill', 0.16]],
+  at(v, s) { return { dx: -16 * LIFE.eo(s, 0.12, 0.45) }; },          // ploughed along on its chin
+  cues: [[0.14, (V, v, t) => { Sfx.play('tkScrape'); Fx.dust({ x: v.x - 44, y: v.u.y, dir: -1, n: 6, t0: t }); }],
+    [0.72, (V, v, t) => { Sfx.play('thud'); Fx.dust({ x: v.x + 14, y: v.u.y, dir: 1, n: 6, t0: t }); LIFE.shake(V, t, 1.5, 0.2); }],
+    [1.06, (V, v, t) => { Sfx.play('hoof'); Fx.dust({ x: v.x + 34, y: v.u.y, dir: -1, n: 3, t0: t }); }], [1.34, (V, v, t) => { Sfx.play('hoof'); Fx.dust({ x: v.x + 34, y: v.u.y, dir: -1, n: 3, t0: t }); }]],
+};
+
+// (plan 30, the life pass) its own numbers: blunt and bold, bristly brown
+if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.tusker = {
+  slant: 0.02, bold: true, line: '#140a04', drop: '#4a2a12',
+  fill: ['#fff4e4', '#e8cca4', '#c0905a', '#8a5a2c', '#3c2410'],
+};

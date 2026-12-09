@@ -307,9 +307,10 @@ function rvRig(p) {
 }
 // (the point never goes into the floor: a blade angled down past it is lifted until its tip clears)
 function rvAng(G, p) {
+  // (except a blade he has driven into the floor on purpose: his kneel when he arrives)
   let ang = p.wa; const need = (-1.5 - G.hand.y) / RV_BLADE;
   if (Math.sin(ang * D2R) > need) { const lim = Math.asin(clamp(need, -1, 1)) / D2R; ang = Math.cos(ang * D2R) >= 0 ? lim : 180 - lim; }
-  return ang;
+  return p.plant ? lerp(ang, p.wa, clamp(p.plant, 0, 1)) : ang;          // (planted: eased back to the floor rule as he pulls it out)
 }
 
 // the broad blade: a wide flat with an ember core that runs white-hot from the guard, a gold crossguard and pommel
@@ -481,7 +482,10 @@ ART.rivalGC = {
 
 // what of his state shows on his body: the blade's fire, every frame (FX_KINDS.rvBlade draws it over him)
 ART.rivalGC.state = function (v, p, t, a) {
-  if (v.u.down && v.fallT !== null && t > v.fallT + 0.5) { v.rvBlade = null; return; }
+  // (plan 30) his own fall keeps the blade (its light low) until he fades; not drawn before his entrance shows him
+  const FS = FALL.rival;
+  if (v.u.down && v.fallT !== null && (!FS ? t > v.fallT + 0.5 : t > v.fallT + FS.len + FS.lie + 0.5)) { v.rvBlade = null; return; }
+  if (v.alpha != null && v.alpha <= 0.05) { v.rvBlade = null; return; }
   let E = this.edge(p);
   // (v0.57.4) his flips: the whole sprite turned about his middle (view.js draw), and the blade's line turned with him
   // about the same point. (v0.57.5) That point is 24 above his feet wherever they are: air lifts the body inside the
@@ -489,7 +493,7 @@ ART.rivalGC.state = function (v, p, t, a) {
   // body's pivot was moved (the user: "the sword animation is like freaking out a bit ... so off center")
   const pv = 24 + Math.round(p.air || 0);
   if (p.turn) { const A = p.turn * D2R, c = Math.cos(A), sn = Math.sin(A); E = E.map(q => { const Y = q.y + pv; return { x: c * q.x - sn * Y, y: sn * q.x + c * Y - pv }; }); }
-  v.rvBlade = { a: E[0], b: E[1], k: clamp(p.fire || 0, 0, 2.4) * (v.u.down ? 0.3 : 1) };
+  v.rvBlade = { a: E[0], b: E[1], k: clamp(p.fire || 0, 0, 2.4) * (v.u.down && !FS ? 0.3 : 1) };
   p.roll = p.turn || 0; p.piv = pv;
   if (v.rvBlade.k > 0.05) Fx.kind('rvBlade', { v, t0: t, life: 1 / 30 });
 };
@@ -514,6 +518,7 @@ function rvGlowLine(q, x0, y0, x1, y1, a, core = RV_EL[4], halo = RV_EL[2]) {
 FX_KINDS.rvBlade = function (q, e, u, dt, t) {
   const v = e.v, B = v.rvBlade;
   if (!B) return;
+  if (v.rvSunk != null && !e.inner) { q.save(); q.beginPath(); q.rect(-4000, -4000, 8000, v.rvSunk + 4000); q.clip(); FX_KINDS.rvBlade(q, Object.assign({}, e, { inner: 1 }), u, dt, t); q.restore(); return; }          // (his entrance: the blade sunk into the floor)
   const fx = pt => (v.flip ? v.x - pt.x - 0.5 : v.x + pt.x), Y = pt => v.y + v.lift + pt.y;
   const ax = fx(B.a), ay = Y(B.a), bx = fx(B.b), by = Y(B.b), k = B.k, tq = Math.floor(t * 30), step = tq >> 1;
   const at = s => [lerp(ax, bx, s), lerp(ay, by, s)];
@@ -1064,6 +1069,350 @@ if (typeof document !== 'undefined') {
   };
   if (typeof unitStatuses === 'function') rvIcons(); else document.addEventListener('DOMContentLoaded', rvIcons);
 }
+
+// ---------------------------------------------------------------- (plan 30) his entrance and his fall
+// The user, 2026-12-09: "I want the rival to have a really cool entrance where he kind of like comes in on a bolt of
+// lightning to show how hyped up he is for the fight."
+// THE ENTRANCE (ARRIVE.rival, 2.9 s, star: the boss's way in). The place where he'll stand crackles and a gold mark
+// gathers on the floor; the sky flickers. Then one great bolt of his gold lightning strikes, and he rides it down
+// (blade point-down under him, both hands on it), driving the blade into the floor as he lands in a crouch: a white
+// flash, the floor scorched in a star, lightning thrown out along it both ways, the ground shaking. He stays down a
+// beat with the lightning crawling all over him, head down; then his head comes up grinning, he wrenches the blade up
+// out of the floor, bounces on his toes twice, twirls it up over his head into his pose and shouts LET'S GO!
+// HIS FALL (FALL.rival, 3.4 s). He doesn't die: in duel 1 he loses by sitting down laughing (act2.js rivalWon). The
+// last blow knocks him back a stumbling step; he catches himself on one knee on the planted blade, breathing hard;
+// his shoulders start to shake; he stands, thrusts the blade straight up, and all the lightning left in him goes up
+// out of it into the sky in one crack (the WOW); then he drops down to sit, the blade back over his shoulder, the
+// free hand behind him, his head thrown back laughing. HA HA HA!
+{
+  const P = RV_POSES_ALL, I = P.idle, add = (n, o) => { P[n] = Object.assign({}, CAST_BASE, { fl: 1, fire: 0.35, face: 0, turn: 0 }, o); };
+  // the ride down: tucked over the blade, point down under him, both hands on the grip
+  add('arDive', Object.assign({}, P.stG, { air: 0, ffy: 7, fby: 4, drop: 1, lean: 3, tip: 6, fire: 2.4 }));
+  // the landing: down in a crouch, the blade driven into the floor before him, head down
+  add('arLand', Object.assign({}, P.st, { drop: 10, lean: 7, tip: 12, fire: 2.4 }));
+  add('arLandF', Object.assign({}, P.st, { drop: 11, lean: 7, tip: 16, rHy: -21, fire: 2.2 }));
+  // head up, grinning at them from the crouch
+  add('arLook', Object.assign({}, P.st, { drop: 10, lean: 5, tip: -6, rHy: -21, fire: 2 }));
+  // up, the blade wrenched up out of the floor and held high; the free hand on his hip
+  add('arRise', { ff: 6, fb: -5, drop: 1, lean: 0, tip: -6, rEx: 4, rEy: -24, rHx: 8, rHy: -30, wa: -70, lEx: 7, lEy: -18, lHx: 3, lHy: -15, fire: 1.8 });
+  // two hops on his toes, can't keep still
+  add('arDip', Object.assign({}, P.arRise, { drop: 3, rHy: -28, tip: -4 }));
+  add('arHop', Object.assign({}, P.arRise, { drop: 0, air: 4, ffy: 1, fby: 2, rHy: -31, tip: -8, fire: 2 }));
+  // the fall: knocked back a step; caught on one knee on the planted blade; head up, laughing
+  add('fbStag', Object.assign({}, P.hurt, { drop: 3, lean: -5, tip: -12, fire: 0.6 }));
+  add('fbCatch', { ff: 13, fb: -11, drop: 9, lean: 6, tip: 10, rEx: 6, rEy: -17, rHx: 11, rHy: -22, wa: 88, lEx: 5, lEy: -17, lHx: 10, lHy: -22, fire: 0.9, face: 3 });
+  add('fbCatchF', Object.assign({}, P.fbCatch, { drop: 10, tip: 14 }));
+  add('fbLaugh', Object.assign({}, P.fbCatch, { drop: 9, lean: 3, tip: -6, face: 0 }));
+  // up on his feet, the blade thrust straight up over his head (the lightning goes up out of it)
+  add('fbUp', { ff: 5, fb: -4, drop: 0, lean: -2, tip: -12, rEx: 4, rEy: -32, rHx: 7, rHy: -40, wa: -90, lEx: 7, lEy: -18, lHx: 3, lHy: -15, fire: 2.4 });
+  add('fbUpH', Object.assign({}, P.fbUp, { rHy: -41, tip: -14, fire: 0.3 }));
+  // sat down on the ground, knees up, the blade back over his shoulder, the free hand on the floor behind him
+  add('fbSit', { ff: 13, fb: 7, drop: 13, lean: -3, tip: -6, rEx: I.rEx, rEy: I.rEy, rHx: I.rHx, rHy: I.rHy, wa: -150, lEx: -2, lEy: -19, lHx: -5, lHy: -15, fire: 0.2 });
+  add('fbSitB', Object.assign({}, P.fbSit, { drop: 12, tip: -9 }));
+  add('fbSitL', Object.assign({}, P.fbSit, { tip: -14, lean: -4 }));
+}
+
+// a gold mark gathering on the floor where he'll come down: a flattened ring of light, pulsing, with sparks jumping in it
+FX_KINDS.rvArrMark = function (q, e, u, dt, t) {
+  const g = easeOut(clamp(dt / (e.life * 0.8), 0, 1)), r = 4 + 16 * g, ry = r * 0.28, tq = Math.floor(t * 30), a = (tq % 3 === 0 ? 0.7 : 1) * Math.min(1, dt / 0.15);
+  const n = Math.ceil(r * 5);
+  for (let i = 0; i < n; i++) {
+    const th = i / n * TAU, x = Math.round(e.x + Math.cos(th) * r), y = Math.round(e.y + Math.sin(th) * ry);
+    q.globalAlpha = a * (Math.sin(th) > 0 ? 0.9 : 0.5); q.fillStyle = hash2(i, tq >> 1, 61) < 0.25 ? RV_EL[4] : RV_EL[2]; q.fillRect(x, y, 1, 1);
+  }
+  q.globalAlpha = a * 0.35; q.fillStyle = RV_EL[3]; q.fillRect(Math.round(e.x - r * 0.5), Math.round(e.y), Math.round(r), 1);
+  q.globalAlpha = 1;
+  if (tq % 2 === 0) for (let i = 0; i < 2; i++) {
+    if (hash2(i, tq, 62) > 0.6) continue;
+    const x0 = e.x + (hash2(i, tq, 63) - 0.5) * r * 1.6;
+    trBoltDraw(q, x0, e.y, x0 + (hash2(i, tq, 64) - 0.5) * 10, e.y - 6 - 10 * hash2(i, tq, 65), 1100 + tq + i, 2, 1, { thin: true, forks: 0.2, pal: RV_EL });
+  }
+};
+// a beam of light the height of the sky (e.y0 to e.y1, e.w wide), white at its heart, thinning in steps
+FX_KINDS.rvSkyCol = function (q, e, u, dt, t) {
+  const k = 1 - smooth(u), tq = Math.floor(t * 30), fl = tq % 2 ? 1 : 0.8;
+  if (k <= 0.04) return;
+  const y1 = e.ride ? e.ride.y + (e.ride.lift || 0) - ((e.ride.p && e.ride.p.air) || 0) - 30 : e.y1;
+  const w = Math.max(1, Math.round(e.w * (0.3 + 0.7 * k))), top = Math.min(e.y0, y1), h = Math.abs(y1 - e.y0);
+  for (let x = -w - 2; x <= w + 2; x++) {
+    const z = Math.abs(x) / (w + 2);
+    q.globalAlpha = k * fl * (z > 0.8 ? 0.3 : z > 0.45 ? 0.6 : 0.95);
+    q.fillStyle = z < 0.25 ? RV_EL[4] : z < 0.55 ? RV_EL[3] : RV_EL[2];
+    q.fillRect(Math.round(e.x + x), Math.round(top), 1, Math.round(h));
+  }
+  q.globalAlpha = 1;
+};
+// where he struck the floor: a burn in a star, its cracks glowing white then gold then out, embers winking along them,
+// and for the first second arcs still running out over it
+FX_KINDS.rvScorch = function (q, e, u, dt, t) {
+  const tq = Math.floor(t * 30), fade = 1 - smooth(clamp((dt - e.life * 0.55) / (e.life * 0.45), 0, 1));
+  q.globalAlpha = 0.45 * fade; q.fillStyle = '#1a0e04';
+  for (let dy = -4; dy <= 4; dy++) { const hw = Math.round(22 * Math.sqrt(1 - (dy / 4.6) ** 2)); q.fillRect(Math.round(e.x - hw), Math.round(e.y + dy), hw * 2, 1); }
+  for (let i = 0; i < 7; i++) {
+    const an = (i / 7) * TAU + hash2(i, 3, 66) * 0.5, L = 14 + 14 * hash2(i, 4, 66), heat = clamp(1 - dt / (0.5 + 1.2 * hash2(i, 5, 66)), 0, 1);
+    let x = e.x, y = e.y;
+    for (let s = 0; s < L; s++) {
+      const wob = Math.round((hash2(i, s >> 2, 67) - 0.5) * 2);
+      x = e.x + Math.cos(an) * s; y = e.y + Math.sin(an) * s * 0.28 + wob * 0.5;
+      const h = heat * (1 - s / L * 0.6);
+      q.globalAlpha = fade * (h > 0.05 ? 1 : 0.6);
+      q.fillStyle = h > 0.66 ? RV_EL[4] : h > 0.33 ? RV_EL[3] : h > 0.05 ? RV_EL[2] : '#3a2208';
+      q.fillRect(Math.round(x), Math.round(y), 1, 1);
+      if (h > 0.05 && hash2(i * 31 + s, tq >> 2, 68) < 0.05) { q.fillStyle = RV_EL[4]; q.fillRect(Math.round(x), Math.round(y) - 1, 1, 1); }
+    }
+  }
+  q.globalAlpha = 1;
+  if (dt < 1.1 && tq % 2 === 0) for (let i = 0; i < 2; i++) {
+    if (hash2(i, tq, 69) > 0.5) continue;
+    const sd = hash2(i, tq, 70) < 0.5 ? -1 : 1;
+    trBoltDraw(q, e.x + sd * 4, e.y, e.x + sd * (14 + 18 * hash2(i, tq, 71)), e.y + (hash2(i, tq, 72) - 0.5) * 4, 1200 + tq + i, 2, 1, { thin: true, forks: 0.3, floorY: e.y + 3, pal: RV_EL });
+  }
+};
+// the lightning crawling all over him, buzzing (e.v his figure; stronger at the start, e.k)
+FX_KINDS.rvBuzz = function (q, e, u, dt, t) {
+  const v = e.v, tq = Math.floor(t * 30), k = (1 - u) * (e.k || 1), n = Math.round(1 + 3 * k), cy = v.y + (v.lift || 0);
+  if (v.alpha <= 0.05) return;
+  for (let i = 0; i < n; i++) {
+    if (hash2(i, tq, 73) > 0.75) continue;
+    const x0 = v.x + (hash2(i, tq, 74) - 0.5) * 22, y0 = cy - 3 - hash2(i, tq, 75) * 34;
+    const x1 = x0 + (hash2(i, tq, 76) - 0.5) * 18, y1 = y0 + (hash2(i, tq, 77) - 0.5) * 16;
+    trBoltDraw(q, x0, y0, x1, Math.min(y1, v.y), 1300 + tq * 3 + i, k > 0.5 && hash2(i, tq, 78) < 0.5 ? 3 : 2, 1, { thin: true, forks: 0.3, pal: RV_EL });
+  }
+};
+
+ARRIVE.rival = {
+  len: 2.9, star: true,
+  keys: [[0, 'arDive'], [0.52, 'arDive'], [0.7, 'arLand', 0.12, 'in'], [0.86, 'arLandF', 0.16, 'out'], [1.22, 'arLandF', 0.42],
+    [1.4, 'arLook', 0.18, 'out'], [1.66, 'arRise', 0.26, 'out'], [1.8, 'arDip', 0.14], [1.92, 'arHop', 0.12, 'out'], [2.04, 'arDip', 0.12, 'in'],
+    [2.34, 'poseB', 0.3, 'out'], [2.62, 'poseB'], [2.9, 'idle', 0.28]],
+  at(v, s, p) {
+    if (s < 0.52) return { alpha: 0 };
+    // the ride down the bolt: straight down it, the same distance every frame
+    if (s < 0.7) p.air = Math.round(140 * (1 - (s - 0.52) / 0.18));          // (as air, so his blade knows where the floor is)
+    const dy = 0;
+    // the lightning all over him at first, settling
+    p.fire = Math.max(p.fire, s < 1.3 ? 2.4 : lerp(2.4, 0.6, clamp((s - 1.3) / 1.4, 0, 1)));
+    // the blade twirled twice up over his head into the pose, then a glint off it
+    if (s > 2.04 && s < 2.4) p.wa += 720 * smooth((s - 2.04) / 0.34);
+    if (s >= 2.42 && s < 2.58) p.gls = s < 2.47 || s > 2.53 ? 1 : 2;
+    return { dy };
+  },
+  cues: [
+    [0, (V, v, t) => {
+      const x = v.u.x, y = v.u.y;
+      Sfx.play('rvIgnite'); Fx.kind('rvArrMark', { x, y: y + 1, t0: t, life: 0.62, floor: true });
+      V.lights.push({ x, y: y - 8, r: 44, col: [255, 226, 150], a: 0.3, t0: t, life: 0.55, grow: true });
+    }],
+    ...[0.12, 0.26, 0.38, 0.46].map((s, i) => [s, (V, v, t) => {
+      const x = v.u.x + (i % 2 ? 14 : -18) + i * 3, y = v.u.y;
+      Fx.kind('trBolt', { bolts: [[x - 10 + i * 6, y - 250, x + (i % 2 ? -6 : 8), y - 170 + i * 8]], seed: 160 + i, sp: 1.3, pal: RV_EL, thin: true, max: 2, forks: 0.4, t0: t, life: 0.2 });
+      Sfx.play('rvZap');
+    }]),
+    // the bolt, and him in it
+    [0.52, (V, v, t) => {
+      const x = v.u.x, y = v.u.y;
+      Sfx.play('rvBlink'); Sfx.play('rvThunder', 0.16);
+      Fx.kind('rvSkyCol', { x, y0: y - 340, y1: y, w: 3, ride: v, t0: t, life: 0.24 });
+      Fx.kind('trBolt', { bolts: [[x - 10, y - 340, x + 2, y - 230], [x + 14, y - 330, x + 4, y - 250]], seed: 169, sp: 0.8, pal: RV_EL, thin: true, forks: 0.5, t0: t, life: 0.3 });
+      V.lights.push({ follow: v, r: 60, col: [255, 240, 200], a: 0.3, t0: t, life: 0.2 });
+    }],
+    // down: the flash, the burst, the burn, the shake
+    [0.7, (V, v, t) => {
+      const x = v.u.x, y = v.u.y, dir = V.dirOf(v.u);
+      Fx.kind('trBolt', { bolts: [[x - 10, y - 340, x, y - 2], [x + 14, y - 330, x + 3, y - 30], [x - 4, y - 320, x - 2, y - 80]], seed: 170, sp: 0.55, pal: RV_EL, forks: 0.55, floorY: y + 2, t0: t, life: 0.8 });
+      Fx.kind('rvSkyCol', { x, y0: y - 340, y1: y - 46, w: 5, t0: t, life: 0.32 });
+      Sfx.play('rvBoom'); Sfx.play('rvLand'); Sfx.play('rvCrack', 0.03);
+      Fx.kind('rvBurst', { x: x + dir * 10, y: y + 1, t0: t, life: 0.9, seed: 21 });
+      Fx.kind('rvScorch', { x: x + dir * 6, y: y + 1, t0: t, life: 2.6, floor: true });
+      Fx.kind('trCrawl', { x0: x, x1: x - 70, y: y + 1, dur: 0.22, big: true, seed: 731, pal: RV_EL, t0: t, life: 0.5 });
+      Fx.kind('trCrawl', { x0: x, x1: x + 70, y: y + 1, dur: 0.22, big: true, seed: 737, pal: RV_EL, t0: t, life: 0.5 });
+      Fx.ring({ x, y, t0: t, r0: 6, r1: 84, life: 0.5, tones: RV_TONES.slice(0, 3) });
+      Fx.sparks({ x: x + dir * 8, y: y - 6, dx: 0, dy: -1, n: 30, speed: 190, t0: t, tones: RV_TONES });
+      Fx.dust({ x: x - 12, y, dir: -1, n: 8, t0: t }); Fx.dust({ x: x + 12, y, dir: 1, n: 8, t0: t });
+      Fx.star({ x: x + dir * 10, y: y - 4, t0: t, size: 9, life: 0.12 });
+      V.lights.push({ x, y: y - 30, r: 100, col: [255, 244, 214], a: 0.38, t0: t, life: 0.24 });
+      V.lights.push({ follow: v, r: 50, col: [255, 226, 150], a: 0.3, t0: t + 0.3, life: 1.4 });
+      V.shake = { t0: t, amp: 6, down: true, len: 0.45 };
+      Fx.kind('rvBuzz', { v, k: 1, t0: t + 0.06, life: 1.5 });
+    }],
+    // the blade wrenched up out of the floor
+    [1.5, (V, v, t) => { const x = v.u.x + V.dirOf(v.u) * 12, y = v.u.y; Sfx.play('rvCrack'); Sfx.play('rvSwish', 0.04); Fx.sparks({ x, y: y - 2, dx: 0, dy: -1, n: 10, speed: 130, t0: t, tones: RV_TONES }); Fx.dust({ x, y, dir: V.dirOf(v.u), n: 4, t0: t }); Fx.kind('trBolt', { bolts: [[x, y - 14, x - 6, y + 1], [x, y - 14, x + 8, y]], seed: 181, sp: 1.2, pal: RV_EL, thin: true, max: 2, floorY: y + 2, t0: t, life: 0.25 }); }],
+    // the hops
+    [1.92, (V, v, t) => { Sfx.play('rvStep'); Fx.dust({ x: v.u.x, y: v.u.y, dir: 1, n: 3, t0: t }); }],
+    [2.1, (V, v, t) => { Sfx.play('rvStep'); Sfx.play('rvSwish', 0.02); Sfx.play('rvSwish', 0.19); }],
+    // the pose, and his call
+    [2.36, (V, v, t) => {
+      V.num(v.u, null, 0, 'LET\'S GO!', 'taken', t, { by: v.u }); Sfx.play('rvCall');
+      V.lights.push({ follow: v, r: 60, col: [255, 236, 180], a: 0.32, t0: t, life: 0.4 });
+    }],
+    [2.44, (V, v, t) => Sfx.play('rvGlint')],
+  ],
+};
+
+// (plan 30, 2026-12-09, the user: "i was imaginging more like a small lighting storm in the area near him, and then him
+// coming in with an epic larger strike") A storm gathers over his spot first: a low dark cloud rolls in, lit from
+// inside, and bolts start hitting the ground round where he'll stand, a few at first, then faster and closer, the
+// thunder and the shaking building. Then the cloud lights up all at once and he comes down in one great bolt, many
+// times the others: a wide white column, forks all round it, the screen flashing white, a shockwave across the floor.
+// The landing and the rest are the entrance above.
+FX_KINDS.rvCloud = function (q, e, u, dt, t) {
+  const grow = smooth(clamp(dt / 0.5, 0, 1)), out = clamp((dt - (e.life - 0.6)) / 0.6, 0, 1), k = grow * (1 - out), tq = Math.floor(t * 30);
+  if (k <= 0) return;
+  const lit = e.lit ? e.lit(t) : 0;
+  for (let i = 0; i < 26; i++) {
+    const h1 = hash2(i, 1, 81), h2 = hash2(i, 2, 81), drift = Math.sin(t * 0.8 + i) * 4;
+    const cx = e.x + (h1 - 0.5) * e.w * k + drift, cy = e.y + (h2 - 0.5) * 18, rx = (12 + 16 * hash2(i, 3, 81)) * k, ry = rx * 0.45;
+    for (let dy = -ry; dy <= ry; dy++) {
+      const hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / ry) ** 2)));
+      const under = dy > ry * 0.3, fl = lit > 0 && hash2(i, tq, 82) < lit * 0.7 && (under || hash2(i, dy, 83) < 0.4);
+      q.globalAlpha = 0.75 * k; q.fillStyle = fl ? (under ? RV_EL[2] : '#6a5060') : under ? '#4a3a52' : dy < -ry * 0.4 ? '#2a2034' : '#1c1424';
+      q.fillRect(Math.round(cx - hw), Math.round(cy + dy), hw * 2, 1);
+    }
+  }
+  q.globalAlpha = 1;
+};
+{
+  // (the user: "he should land like in a kneel? position and then be a bit more dramatic, cause thats who he is")
+  // He lands on one knee, the blade driven point-down into the floor before him, his free fist on the stones, head
+  // bowed, and stays there while the lightning crawls over him. His head comes up slowly; his eyes flash. He rises,
+  // rips the blade out of the floor, cocks it back and whips it out wide, sending lightning racing over the floor at
+  // the hero, and ends with the blade pointed straight at him: LET'S GO!
+  {
+    const P = RV_POSES_ALL, add = (n, o) => { P[n] = Object.assign({}, CAST_BASE, { fl: 1, fire: 0.35, face: 0, turn: 0 }, o); };
+    add('arKneel', { plant: 1, ff: 13, fb: -12, drop: 12, lean: 7, tip: 16, rEx: 9, rEy: -18, rHx: 14, rHy: -23, wa: 88, lEx: 4, lEy: -11, lHx: 7, lHy: -3, fire: 2.4 });
+    add('arKneelF', Object.assign({}, P.arKneel, { drop: 13, tip: 20, lean: 8, rHy: -24 }));
+    add('arKneelUp', Object.assign({}, P.arKneel, { drop: 12, tip: -6, lean: 5 }));
+    add('arStand', { plant: 1, ff: 8, fb: -7, drop: 3, lean: 2, tip: -6, rEx: 8, rEy: -26, rHx: 13, rHy: -40, wa: 88, lEx: 6, lEy: -18, lHx: 4, lHy: -14, fire: 1.4 });
+    add('arCock', Object.assign({}, P.swG, { tip: -8, fire: 2 }));
+    add('arWhip', Object.assign({}, P.sp, { tip: -2, fire: 2.4 }));
+    add('arPoint', Object.assign({}, P.poseC, { tip: -8, lean: -1, fire: 1.2 }));
+  }
+  const A0 = ARRIVE.rival, D = 1.7;
+  // the storm's bolts: [time, x off his spot]; they come faster and nearer
+  const STORM = [[0.3, -70], [0.58, 62], [0.8, -34], [0.98, 88], [1.12, -82], [1.24, 30], [1.34, -50], [1.43, 52], [1.5, -16], [1.56, 20], [1.62, -6]];
+  const CLOUD = -126;          // the cloud's height over his spot
+  let flashAt = [];
+  ARRIVE.rival = Object.assign({}, A0, {
+    cam: { dx: -6, dy: -112, z: 0.8 },
+    len: D + 3.95,
+    keys: [[0, 'arDive'], [0.52, 'arDive'], [0.7, 'arKneel', 0.07, 'in'], [0.84, 'arKneelF', 0.14, 'out'], [1.6, 'arKneelF'], [1.95, 'arKneelUp', 0.4], [2.35, 'arKneelUp'],
+      [2.8, 'arStand', 0.5], [3.0, 'arCock', 0.2, 'in'], [3.12, 'arWhip', 0.12, 'in'], [3.4, 'arPoint', 0.28, 'out'], [3.65, 'arPoint'], [3.95, 'idle', 0.3]].map(k => [k[0] + D].concat(k.slice(1))),
+    at(v, s, p) {
+      s -= D;
+      if (s < 0.52) return { alpha: 0 };
+      if (s < 0.7) p.air = Math.round(140 * (1 - (s - 0.52) / 0.18));
+      // the blade sunk into the floor: nothing of it below the floor line until he pulls it out
+      v.rvSunk = s >= 0.66 && s < 3.0 ? v.u.y + 2 : null; if (v.rvSunk != null) v.clipY = v.rvSunk;
+      // knelt, breathing: his shoulders rise and fall
+      if (s > 0.9 && s < 2.8) { const env = smooth(clamp((s - 0.9) / 0.3, 0, 1)) * smooth(clamp((2.8 - s) / 0.4, 0, 1)), b = env * 1.3 * (0.5 - 0.5 * Math.cos((s - 0.9) * 4.2)); p.drop -= b; p.rEy -= b; p.lEy -= b; }
+      p.fire = s < 1.95 ? 2.4 : s < 2.8 ? lerp(2.4, 1.4, (s - 1.95) / 0.85) : s < 3.12 ? lerp(1.4, 2.6, (s - 2.8) / 0.32) : lerp(2.6, 0.6, clamp((s - 3.12) / 0.8, 0, 1));
+      if (s >= 3.5 && s < 3.66) p.gls = s < 3.55 || s > 3.61 ? 1 : 2;
+      return {};
+    },
+    cues: [
+      [0, (V, v, t) => {
+        flashAt = STORM.map(b => t + b[0]).concat([t + D + 0.52, t + D + 0.7]);
+        Fx.kind('rvCloud', { x: v.u.x, y: v.u.y + CLOUD, w: 210, t0: t, life: D + 1.6, lit: T => Math.max(0, ...flashAt.map(f => T >= f && T < f + 0.12 ? 0.6 : T >= f - 0.25 && T < f ? 0.12 : 0)) });
+        Sfx.play('rvThunder', 0.05); V.lights.push({ x: v.u.x, y: v.u.y + CLOUD + 20, r: 120, col: [120, 90, 140], a: 0.2, t0: t, life: D });
+      }],
+      ...STORM.map(([s, dx], i) => [s, (V, v, t) => {
+        const x = v.u.x + dx, y = v.u.y + (i % 3 - 1) * 6, big = i / STORM.length;
+        Fx.kind('trBolt', { bolts: [[x + (hash2(i, 1, 90) - 0.5) * 30, v.u.y + CLOUD + 10, x, y]], seed: 400 + i, sp: 0.9, pal: RV_EL, forks: 0.45, floorY: y + 2, max: i > 6 ? 3 : 2, t0: t, life: 0.3 });
+        if (i % 2 === 0) Fx.kind('rvScorch', { x, y: y + 1, t0: t, life: 0.9 + big, floor: true });
+        Fx.sparks({ x, y: y - 3, dx: 0, dy: -1, n: 6 + i, speed: 110, t0: t, tones: RV_TONES });
+        V.lights.push({ x, y: y - 20, r: 40 + 30 * big, col: [255, 236, 180], a: 0.25 + 0.15 * big, t0: t, life: 0.12 });
+        V.shake = { t0: t, amp: 1 + 3 * big, down: true, len: 0.2 };
+        Sfx.play(i % 3 === 0 ? 'rvThunder' : 'rvZap', 0); if (i % 2) Sfx.play('rvCrack', 0.02);
+      }]),
+      // the cloud lights up all at once; a breath of quiet before it
+      [D + 0.35, (V, v, t) => { Sfx.play('rvIgnite'); Fx.kind('rvArrMark', { x: v.u.x, y: v.u.y + 1, t0: t, life: 0.4, floor: true }); }],
+      [D + 0.52, (V, v, t) => {
+        const x = v.u.x, y = v.u.y;
+        Fx.kind('rvSkyCol', { x, y0: y + CLOUD, y1: y, w: 9, ride: v, t0: t, life: 0.3 });
+        V.lights.push({ x, y: y - 60, r: 160, col: [255, 244, 214], a: 0.4, t0: t, life: 0.2 });
+      }],
+      // the great bolt lands: everything bigger than the storm's
+      [D + 0.7, (V, v, t) => {
+        const x = v.u.x, y = v.u.y;
+        Fx.kind('rvSkyCol', { x, y0: y + CLOUD, y1: y, w: 16, t0: t, life: 0.45 });
+        Fx.kind('trBolt', { bolts: [[x - 40, y + CLOUD + 10, x - 4, y], [x + 36, y + CLOUD + 6, x + 4, y - 4], [x - 70, y + CLOUD + 20, x - 50, y + 2], [x + 76, y + CLOUD + 16, x + 58, y]], seed: 470, sp: 0.7, pal: RV_EL, forks: 0.6, floorY: y + 3, t0: t, life: 0.5 });
+        Fx.ring({ x, y, t0: t, r0: 10, r1: 190, life: 0.65, tones: RV_TONES.slice(0, 3) });
+        Fx.ring({ x, y, t0: t + 0.08, r0: 6, r1: 120, life: 0.5, tones: RV_TONES.slice(0, 3) });
+        Fx.kind('trCrawl', { x0: x, x1: x - 150, y: y + 2, dur: 0.3, big: true, seed: 751, pal: RV_EL, t0: t + 0.04, life: 0.6 });
+        Fx.kind('trCrawl', { x0: x, x1: x + 150, y: y + 2, dur: 0.3, big: true, seed: 757, pal: RV_EL, t0: t + 0.04, life: 0.6 });
+        Fx.sparks({ x, y: y - 10, dx: 0, dy: -1, n: 50, speed: 260, t0: t, tones: RV_TONES });
+        for (const d of [-1, 1]) Fx.dust({ x: x + d * 20, y, dir: d, n: 14, t0: t });
+        V.lights.push({ x, y: y - 40, r: 420, col: [255, 250, 235], a: 0.7, t0: t, life: 0.16 });
+        V.shake = { t0: t, amp: 9, down: true, len: 0.6 };
+        Sfx.play('rvThunder', 0.04); Sfx.play('rvBoom', 0.08);
+      }],
+    ].concat(A0.cues.filter(c => c[0] >= 0.52 && c[0] <= 0.7).map(c => [c[0] + D, c[1]]), [
+      // his head comes up: his eyes flash
+      [D + 2.2, (V, v, t) => { Sfx.play('rvGlint'); Sfx.play('rvZap', 0.05); V.lights.push({ follow: v, r: 40, col: [255, 240, 200], a: 0.4, t0: t, life: 0.25 });
+        Fx.star({ x: v.x - 4, y: v.y - 34, t0: t, size: 6, life: 0.14 }); }],
+      // up, the blade ripped out of the floor
+      [D + 2.85, (V, v, t) => { const x = v.u.x + V.dirOf(v.u) * 12, y = v.u.y; Sfx.play('rvCrack'); Sfx.play('rvSwish', 0.04);
+        Fx.sparks({ x, y: y - 2, dx: 0, dy: -1, n: 14, speed: 140, t0: t, tones: RV_TONES }); Fx.dust({ x, y, dir: V.dirOf(v.u), n: 5, t0: t });
+        Fx.kind('trBolt', { bolts: [[x, y - 14, x - 6, y + 1], [x, y - 14, x + 8, y]], seed: 181, sp: 1.2, pal: RV_EL, thin: true, max: 2, floorY: y + 2, t0: t, life: 0.25 }); }],
+      // the whip: lightning thrown out over the floor at the hero
+      [D + 3.12, (V, v, t) => { const x = v.u.x, y = v.u.y, d = V.dirOf(v.u);
+        Sfx.play('rvSwish'); Sfx.play('rvZap', 0.02); Sfx.play('rvThunder', 0.06);
+        Fx.kind('trCrawl', { x0: x + d * 14, x1: x + d * 150, y: y + 1, dur: 0.28, big: true, seed: 771, pal: RV_EL, t0: t, life: 0.55 });
+        Fx.sparks({ x: x + d * 16, y: y - 18, dx: d, dy: -0.3, n: 18, speed: 200, t0: t, tones: RV_TONES });
+        V.lights.push({ follow: v, r: 70, col: [255, 236, 180], a: 0.35, t0: t, life: 0.3 }); V.shake = { t0: t, amp: 3, len: 0.3 }; }],
+      // pointed at him, and his call
+      [D + 3.4, (V, v, t) => { V.num(v.u, null, 0, "LET'S GO!", 'taken', t, { by: v.u }); Sfx.play('rvCall'); Sfx.play('rvGlint', 0.12);
+        V.lights.push({ follow: v, r: 60, col: [255, 236, 180], a: 0.32, t0: t, life: 0.4 }); }],
+    ]),
+  });
+}
+
+FALL.rival = {
+  len: 3.4, lie: 1.6,
+  keys: [[0, 'hurt'], [0.34, 'fbStag', 0.34, 'out'], [0.62, 'fbCatch', 0.26, 'in'], [0.95, 'fbCatchF', 0.3, 'out'], [1.34, 'fbLaugh', 0.36],
+    [1.62, 'fbUp', 0.26, 'out'], [1.86, 'fbUpH', 0.2], [2.32, 'fbSit', 0.46, 'in'], [2.44, 'fbSitB', 0.12, 'out'], [2.62, 'fbSit', 0.18], [3.0, 'fbSitL', 0.36]],
+  at(v, s, p) {
+    // knocked back a step and a half, and stays there
+    const dx = Math.round(9 * easeOut(clamp(s / 0.55, 0, 1))) * (v.u.side === 'enemy' ? 1 : -1);
+    // breathing hard on his knee, then the shoulders shake: he's laughing
+    const q = Math.floor(s * 30);
+    if (s > 0.95 && s < 1.3) { const b = Math.round(Math.sin(s * 14)); p.rEy += b; p.lEy += b; p.drop += b > 0 ? 1 : 0; }
+    if (s > 1.3 && s < 1.6 && q % 4 < 2) { p.rEy -= 1; p.lEy -= 1; p.tip -= 2; }
+    // the lightning has left him: the blade's light low from here
+    if (s > 1.78) p.fire = Math.min(p.fire, 0.2);
+    // sat, head back, laughing: the head and shoulders shake
+    if (s > 2.7) { const k = q % 6 < 3; p.tip += k ? -3 : 1; p.drop += k ? 0 : 1; p.rEy += k ? 0 : 1; }
+    return { dx };
+  },
+  cues: [
+    [0.08, (V, v, t) => { Fx.dust({ x: v.x + 6, y: v.y, dir: 1, n: 5, t0: t }); Sfx.play('rvStep'); }],
+    [0.36, (V, v, t) => { Fx.dust({ x: v.x + 4, y: v.y, dir: 1, n: 4, t0: t }); Sfx.play('rvStep'); }],
+    // the blade into the floor, catching him
+    [0.62, (V, v, t) => {
+      const x = v.x + V.dirOf(v.u) * 12, y = v.y;
+      Sfx.play('rvStamp'); Sfx.play('rvCrack', 0.02);
+      Fx.sparks({ x, y: y - 2, dx: -V.dirOf(v.u), dy: -0.8, n: 12, speed: 140, t0: t, tones: RV_TONES });
+      Fx.kind('trBolt', { bolts: [[x, y - 10, x - 10, y + 1], [x, y - 10, x + 12, y]], seed: 191, sp: 1.1, pal: RV_EL, thin: true, max: 2, floorY: y + 2, t0: t, life: 0.3 });
+      V.shake = { t0: t, amp: 2, down: true, len: 0.18 };
+    }],
+    // all the lightning left in him goes up out of the blade, into the sky
+    [1.74, (V, v, t) => {
+      const B = v.rvBlade, dir = V.dirOf(v.u);
+      const tx = B ? (v.flip ? v.x - B.b.x - 0.5 : v.x + B.b.x) : v.x + dir * 4, ty = B ? v.y + (v.lift || 0) + B.b.y : v.y - 70;
+      Sfx.play('rvThunder'); Sfx.play('rvBoom', 0.03);
+      Fx.kind('trBolt', { bolts: [[tx, ty, tx + 6, ty - 300], [tx, ty, tx - 16, ty - 260], [tx, ty, tx + 22, ty - 230]], seed: 201, sp: 0.6, pal: RV_EL, forks: 0.5, t0: t, life: 0.75 });
+      Fx.kind('rvSkyCol', { x: tx, y0: ty, y1: ty - 320, w: 5, t0: t, life: 0.4 });
+      Fx.star({ x: tx, y: ty, t0: t, size: 9, life: 0.14 });
+      Fx.sparks({ x: tx, y: ty, dx: 0, dy: 1, n: 18, speed: 120, t0: t, tones: RV_TONES });
+      Fx.ring({ x: v.x, y: v.y, t0: t, r0: 6, r1: 60, life: 0.45, tones: RV_TONES.slice(0, 3) });
+      V.lights.push({ x: tx, y: ty - 40, r: 100, col: [255, 244, 214], a: 0.32, t0: t, life: 0.24 });
+      V.shake = { t0: t, amp: 4, len: 0.35 };
+    }],
+    // down on the ground
+    [2.34, (V, v, t) => { Sfx.play('rvLand'); Fx.dust({ x: v.x - 8, y: v.y, dir: -1, n: 6, t0: t }); Fx.dust({ x: v.x + 8, y: v.y, dir: 1, n: 6, t0: t }); }],
+    [2.62, (V, v, t) => { V.num(v.u, null, 0, 'HA HA HA!', 'taken', t, { by: v.u }); }],
+  ],
+};
 
 // ---------------------------------------------------------------- he is the rival now (act2.js drew the stand-in)
 ART.rival = ART.rivalGC;

@@ -222,13 +222,15 @@ const MOVES = {
     // (echo: v0.17.1, the motes linger like dew: three in time leave a water Echo, so her basic attack sets up
     // the freezing Lance and the arcing Lattice; in the bot fights a twist came up about once a fight)
     name: 'Wisp Bolts', who: 'mage', ranged: true, noCut: true, hint: 'Three bits of frost, thrown at the targeted enemy. Clean presses earn Focus.', echo: 'water',
+    // (v0.85.1) the user: "mage auto should be a Q Q Q instead of space": three Q keys over her book, like her spells
+    qKeys: true, seq: 'QQQ', qte: { groups: [[0, 1, 2]] },
     lead: [[0.12, 'ready', 0.1]],
     blows: [
-      { at: 0.46, input: 'press', beat: true, wt: 0, wind: -0.08, sfx: 'mote', mote: 1,
+      { at: 0.46, input: 'q', beat: true, wt: 0, wind: -0.08, sfx: 'mote', mote: 1,
         keys: [[-0.1, 'moteA', 0.08], [0, 'moteAh', 0.04, 'in']] },
-      { at: 0.8, input: 'press', beat: true, wt: 0, wind: -0.08, sfx: 'mote', mote: 2,
+      { at: 0.8, input: 'q', beat: true, wt: 0, wind: -0.08, sfx: 'mote', mote: 2,
         keys: [[-0.1, 'moteB', 0.08], [0, 'moteBh', 0.04, 'in']] },
-      { at: 1.14, input: 'press', beat: true, wt: 0, wind: -0.08, sfx: 'mote', mote: 3,
+      { at: 1.14, input: 'q', beat: true, wt: 0, wind: -0.08, sfx: 'mote', mote: 3,
         keys: [[-0.1, 'moteC', 0.08], [0, 'moteCh', 0.04, 'in']] },
       { at: 1.42, input: 'auto', from: 0, wt: 3, mag: 0.75, bolt: 1,
         keys: [[0, 'boltA', 0.05, 'in'], [0.08, 'boltAh', 0.05, 'out']] },

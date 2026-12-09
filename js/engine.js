@@ -1388,7 +1388,9 @@ function fightResolve(F, a, b) {
   let h = F.digest;
   for (const v of [F.n, GRADES.indexOf(g), dmg, counter, crit ? 1 : 0, ...F.units.map(u => u.focus), ...F.units.map(u => u.heat), ...F.units.map(u => u.echoes.length), ...F.units.map(u => u.hp)]) h = Math.imul(h ^ v, 16777619) >>> 0;
   F.digest = h;
-  fightEmit(F, 'land', { act: a, blow: b, grade: g, dmg, counter, party: partyCounter, crit, tempo, heal, d: b.d, broke: broke ? foe : null, splash, heals, ward, warded, shatter, thorn, sunder, marked, reaped, blessed, raised, gilded, reapedGold, bled, exposed, evaded, item });
+  // (v0.85.1) the blow that fells the last enemy: the view gives it a moment of its own
+  const finale = attacking && !F.finaleSent && !F.units.some(q => q.side === 'enemy' && !q.down); if (finale) F.finaleSent = true;
+  fightEmit(F, 'land', { finale, act: a, blow: b, grade: g, dmg, counter, party: partyCounter, crit, tempo, heal, d: b.d, broke: broke ? foe : null, splash, heals, ward, warded, shatter, thorn, sunder, marked, reaped, blessed, raised, gilded, reapedGold, bled, exposed, evaded, item });
 }
 
 // How far an action sets its fighter's next turn back: the move's delay, or for a hero what the

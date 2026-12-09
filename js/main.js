@@ -676,11 +676,13 @@ function drawHud(t) {
       uiText('HP', 12, AH - 43 - hh, { color: HY.dim });
       uiText(u.hp + ' / ' + u.hpMax, 142, AH - 43 - hh, { color: u.hp / u.hpMax < 0.3 ? '#ff8a6e' : HY.cream, edge: 'line', align: 'right' });
       uiBar(12, AH - 38 - hh, 134, 4, u.hp / u.hpMax, HY.hp, v.hpLag / u.hpMax);
+      lowHpPulse(u, 12, AH - 38 - hh, 134, 4, t);
       uiText('FOCUS', 12, AH - 22 - hh, { color: HY.dim });
       const cost = Menu.previewCost(), blink = Math.floor(t * 5) % 2;
       for (let i = 0; i < FOCUS_MAX; i++) {
         const have = i < u.focus, spend = have && i >= u.focus - cost;
         focusPip(50 + i * 10, AH - 29 - hh, have ? (spend ? (blink ? '#fff6dc' : '#ff9a4a') : '#ffd27a') : null);
+        focusPop(u, i, 50 + i * 10, AH - 29 - hh);
       }
       if (hh) { uiText('HEAT', 12, AH - 22, { color: HY.dim }); heatPips(u, 50, AH - 29, 10, t); }
       if (hh) Tips.add(10, AH - 31 + up, 100, 12, 'Heat ' + Math.floor((u.heat || 0) / 2) + '/' + u.heatMax / 2, GLOSS.heat.short, 'heat', burnChance(u) ? Math.round(burnChance(u) * 100) + '% Burn chance a hit' : '');          // (v0.31.2)
@@ -710,7 +712,9 @@ function drawHud(t) {
   // (plan 18, stranger) what an enemy says out loud: over it, in its colour, for a while (View.sayLines)
   for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const p = View.toUI(View.of(s.u).x, s.u.y - (ART[artOf(s.u.kind)].tall || 60) - 8), sy = p.y > 100 && p.y < 172 ? 174 : p.y; const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6; uiText(q, Math.max(hw, Math.min(AW - hw, p.x)), sy, { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
   if (ks && t >= ks.t0 && t < ks.t0 + 2.2) { const p = View.toUI(View.of(ks.u).x, ks.u.y - (KIN_WORD[ks.u.kind] && KIN_WORD[ks.u.kind].cut ? 37 : 40)), T = KINDLE[ks.u.kind].tones; uiText('"' + ks.text + '"', p.x, p.y, { color: T[1], edge: 'line', align: 'center' }); }
+  lowHpEdge(t);
   if (Menu.mode && !F.over) Menu.draw(t);
+  Menu.drawFlash();
   // (v0.33.0) Auto-battle is on
   if (App.auto && !F.over) { uiText('Tab: stop', AW - 10, 16, { color: HY.faint, align: 'right' }); uiText('AUTO', AW - 58, 16, { font: 'M', n: 1, color: Math.floor(App.wall * 2) % 2 ? '#ffe08c' : '#ffc062', edge: 'line', align: 'right' }); }
   // the prompt, or how the fight ended
@@ -745,6 +749,7 @@ function drawHud(t) {
     : kind === 'ult' ? ''
     : a && a.move.item ? ''          // (v0.48.0) a thrown bottle: nothing to press
     : kind === 'cast' ? 'Press each key as it comes up over her, as the frame closes'
+    : a && a.move.qKeys ? 'Press Q as each frame closes'
     : a && a.str ? (!a.blows[0].grade && !a.done ? 'Press the keys in order before the bar runs out' : '')
     : a && a.move.sweep ? (a.move.blows.some(q => q.zone) ? 'Q as the needle reaches each mark on the bar' : 'Q as the needle crosses the middle')
     : kind ? 'Press as each blow lands'
@@ -768,6 +773,18 @@ function drawHud(t) {
       const c0 = View.contactAt(a), c = View.toUI(c0.x, c0.y), left = b.L - t;
       uiRing(c.x, c.y, 6, '#ffffff');
       if (left > 0 && left < 0.6) uiRing(c.x, c.y, 6 + left * 80, b.input === 'dodge' ? '#ff6a5a' : b.input === 'hold' ? '#ff9a4a' : '#ffe08c');
+    }
+    // (v0.85.1) a press on the ring answers at once: a ring bursting out of it in the grade's colour (clean: wider, with
+    // eight sparks), or a grey shake of the ring for a press out of time
+    if (a && a.actor.side === 'hero' && a.target && !ownCue) for (const q of a.blows) {
+      const d = q.pressT != null ? t - q.pressT : 9; if (d < 0 || d > 0.22 || q.input === 'string') continue;
+      const c0 = View.contactAt(a), c = View.toUI(c0.x, c0.y), k = d / 0.22, cl = q.grade === 'clean', ok = cl || q.grade === 'good', G = UI.g;
+      G.save(); G.globalAlpha = 1 - k;
+      if (ok) {
+        uiRing(c.x, c.y, 6 + k * (cl ? 26 : 16), cl ? '#fff2c0' : '#f4ecdc');
+        if (cl) for (let j = 0; j < 8; j++) { const an = j * Math.PI / 4 + 0.39, r = 9 + k * 22; uiBox(Math.round(c.x + Math.cos(an) * r), Math.round(c.y + Math.sin(an) * r), 2, 2, j % 2 ? '#ffffff' : '#ffd27a'); }
+      } else uiRing(c.x + (Math.floor(d * 40) % 2 ? 2 : -2) * (1 - k), c.y, 7, '#8a8698');
+      G.restore();
     }
   }
   if (Settings.practice) {
@@ -808,6 +825,7 @@ function drawParty(t, offBot) {
     else statusRow(F, u, 56, y - 3, up, 44);          // (room up to their health numbers)
     uiText(u.hp + ' / ' + u.hpMax, 142, y, { color: u.down ? HY.faint : u.hp / u.hpMax < 0.3 ? '#ff8a6e' : HY.cream, edge: 'line', align: 'right' });
     uiBar(12, y + 4, 134, 3, u.hp / u.hpMax, HY.hp, v.hpLag / u.hpMax);
+    lowHpPulse(u, 12, y + 4, 134, 3, t);
     // (v0.52.0, plan 15) the Kindle gauge: a thin line under their health in their colour, pulsing once full or kindled
     if (F.kindle && !u.down && KINDLE[u.kind]) {
       const T = KINDLE[u.kind].tones, k = clamp((u.kin || 0) / KINDLE_MAX, 0, 1), hot = u.kindled || k >= 1;
@@ -818,6 +836,7 @@ function drawParty(t, offBot) {
     for (let k = 0; k < FOCUS_MAX; k++) {
       const have = k < u.focus, spend = mine && have && k >= u.focus - cost;
       focusPip(12 + k * 9, y + 9, have ? (spend ? (blink ? '#fff6dc' : '#ff9a4a') : '#ffd27a') : null);
+      focusPop(u, k, 12 + k * 9, y + 9);
     }
     if (u.heatMax) heatPips(u, 98, y + 9, 9, t);                     // (his Heat, after a gap)
     if (F.odOn && KITS[u.kind].ult && !u.down) { odRing(u, 160, y + 2, t); Tips.add(153, y - 5 + up, 15, 15, 'ULTIMATE ' + (u.od >= OD_MAX ? 'READY' : Math.floor(u.od) + '%'), OD_MODES[u.odMode].name + ': ' + OD_MODES[u.odMode].short, 'ultimate'); }          // (v0.62.0) the ultimate's gauge
@@ -1109,6 +1128,36 @@ const Tips = {
 const marksNote = (F, u) => GLOSS.marks.short;
 const marksTitle = u => `Marks ${u.marks}` + (u.gold ? ` (${u.gold} golden)` : '');
 // A Focus pip: one small ember, lit or cold.
+// (v0.85.1) a fighter under a quarter of their health: the bar's edge pulses red (a heartbeat: two beats, a rest)
+function lowHpPulse(u, x, y, w, h, t) {
+  if (u.down || u.hp / u.hpMax >= 0.25) return;
+  const ph = (t * 1.1) % 1, k = ph < 0.12 ? 1 - ph / 0.12 : ph > 0.22 && ph < 0.34 ? 1 - (ph - 0.22) / 0.12 : 0, G = UI.g;
+  if (k <= 0) return;
+  G.save(); G.globalAlpha = 0.85 * k;
+  uiBox(x - 1, y - 1, w + 2, 1, '#ff4a3a'); uiBox(x - 1, y + h, w + 2, 1, '#ff4a3a'); uiBox(x - 1, y - 1, 1, h + 2, '#ff4a3a'); uiBox(x + w, y - 1, 1, h + 2, '#ff4a3a');
+  G.restore();
+}
+// (v0.85.1) and the screen's edges glow red with the same beat while anyone in the party is that low
+function lowHpEdge(t) {
+  const F = App.F; if (!F || F.over || !F.units.some(u => u.side === 'hero' && !u.down && u.hp / u.hpMax < 0.25)) return;
+  const ph = (t * 1.1) % 1, k = 0.35 + 0.65 * (ph < 0.12 ? 1 - ph / 0.12 : ph > 0.22 && ph < 0.34 ? 1 - (ph - 0.22) / 0.12 : 0), G = UI.g;
+  const gr = G.createRadialGradient(AW / 2, AH / 2, AH * 0.45, AW / 2, AH / 2, AW * 0.62);
+  gr.addColorStop(0, 'rgba(200,30,40,0)'); gr.addColorStop(1, `rgba(200,30,40,${(0.22 * k).toFixed(3)})`);
+  G.save(); G.fillStyle = gr; G.fillRect(0, 0, AW, AH); G.restore();
+}
+// (v0.85.1) a Focus pip just earned: it pops white, a small ring bursting off it, with a soft chime
+const FocusSeen = {};
+function focusPop(u, k, x, y) {
+  let S = FocusSeen[u.id]; if (!S || S.F !== App.F) S = FocusSeen[u.id] = { F: App.F, n: u.focus, t: -9, from: u.focus };          // (a new fight starts afresh)
+  const now = UIA.now();
+  if (k === 0) { if (u.focus > S.n && App.live) { S.from = S.n; S.t = now; Sfx.play('focusUp'); } else if (u.focus < S.n) S.from = u.focus; S.n = u.focus; }
+  const d = now - S.t; if (k < S.from || k >= u.focus || d > 0.3) return;
+  const G = UI.g, e = d / 0.3, r = Math.round(3 + e * 6);
+  if (d < 0.08) uiEmber(x + 1, y, '#ffffff');
+  G.save(); G.globalAlpha = 1 - e;
+  uiBox(x + 1 - r, y - r + 2, r * 2 + 1, 1, '#ffe08c'); uiBox(x + 1 - r, y + r + 2, r * 2 + 1, 1, '#ffe08c'); uiBox(x + 1 - r, y - r + 2, 1, r * 2 + 1, '#ffe08c'); uiBox(x + 1 + r, y - r + 2, 1, r * 2 + 1, '#ffe08c');
+  G.restore();
+}
 function focusPip(x, y, col) {
   uiEmber(x + 1, y, col && col !== '#ffd27a' ? col : col && '#ff8a3a');
 }
@@ -1175,6 +1224,8 @@ function drawStrip(t) {
   const to = {}; keys.forEach((k, i) => { to[k] = xs[i]; });
   const turn = F.seed + ':' + F.stats.turns + ':' + (me ? me.id : -1), animate = App.live && uiMotion();
   const at = k => (R.from[k] === undefined ? R.to[k] : lerp(R.from[k], R.to[k], uiEase(now - R.t0, R.D)));
+  // (v0.85.1) a party member's turn begins: their card pops up and flashes, with two soft notes
+  if (turn !== R.turn && R.turn && me && me.side === 'hero' && App.live) { R.popT = now; Sfx.play('turnUp'); }
   if (turn !== R.turn || !animate) { R.turn = turn; R.to = to; R.from = {}; R.t0 = -9; R.nextI = -2; }
   else if (keys.some(k => R.to[k] !== to[k]) || Object.keys(R.to).length !== keys.length) {
     // the order changed: every card sets off from where it is now (a card new to the strip comes in from the right)
@@ -1191,7 +1242,8 @@ function drawStrip(t) {
     const s = i === 0 ? B : S, hero = u.side === 'hero', mine = i === nextI, lean = i === 0 ? 6 : 4, g = UI.g, k = keys[i];
     const x = Math.round(at(k)), travelled = R.from[k] !== undefined && R.from[k] !== R.to[k];
     // your next turn is raised, and hops over the others on its way
-    const yy = y + (i ? 3 : 0) - (mine ? 2 + (travelled ? Math.round(9 * Math.sin(Math.PI * moving)) : 0) : 0);
+    const pq = i === 0 && hero && R.popT != null ? now - R.popT : 9;
+    const yy = y + (i ? 3 : 0) - (mine ? 2 + (travelled ? Math.round(9 * Math.sin(Math.PI * moving)) : 0) : 0) - (pq < 0.26 ? Math.round(4 * Math.sin(Math.PI * pq / 0.26)) : 0);
     // a slanted card, cut like everything else
     for (let j = -1; j <= s; j++) uiBox(x + Math.round(lean * (1 - j / s)) - 1, yy + j, s + 2, 1, '#0a0607');
     g.save(); g.beginPath(); g.moveTo(x + lean, yy); g.lineTo(x + lean + s, yy); g.lineTo(x + s, yy + s); g.lineTo(x, yy + s); g.closePath(); g.clip();
@@ -1199,6 +1251,7 @@ function drawStrip(t) {
     Portraits.draw(u, x + Math.round(lean / 2), yy, s);
     // the flash on landing: the card goes white twice, then keeps a slow glow
     if (mine && fq >= 0 && fq < 0.34 && Math.floor(fq * 12) % 2 === 0) { g.globalAlpha = 0.8; uiBox(x, yy, s + lean, s, '#fff6dc'); g.globalAlpha = 1; }
+    if (pq < 0.12) { g.globalAlpha = 0.7 * (1 - pq / 0.12); uiBox(x, yy, s + lean, s, '#ffffff'); g.globalAlpha = 1; }
     g.restore();
     // the enemy turns a slow move gives away (they now come before your next turn) blink
     const given = later && !hero && i > 0 && baseI > 0 && i >= baseI && (far || i < nextI) && Math.floor(t * 5) % 2 === 0;
@@ -1379,8 +1432,19 @@ const Menu = {
     if (cost > u.focus) return `Needs ${cost} Focus (you have ${u.focus}). Clean presses and clean blocks earn it`;
     return null;
   },
+  // (v0.85.1) the row just chosen: a white flash over it, pushed a few pixels forward, its frame opening out, gone in 0.16 s
+  drawFlash() {
+    const f = this.flashR; if (!f) return;
+    const d = UIA.now() - f.t; if (d > 0.16 || (this.denyT !== undefined && this.denyT >= f.t)) { if (d > 0.16) this.flashR = null; return; }
+    const [x, y, w, h] = f.r, k = d / 0.16, push = Math.round(3 * Math.sin(Math.PI * Math.min(1, k * 1.6))), o = Math.round(1 + k * 4), G = UI.g;
+    G.save(); G.globalAlpha = 0.55 * (1 - k); uiBox(x + push, y, w, h, '#ffffff'); G.globalAlpha = 1 - k;
+    uiBox(x + push - o, y - o, w + o * 2, 1, '#ffe08c'); uiBox(x + push - o, y + h + o - 1, w + o * 2, 1, '#ffe08c');
+    uiBox(x + push - o, y - o, 1, h + o * 2, '#ffe08c'); uiBox(x + push + w + o - 1, y - o, 1, h + o * 2, '#ffe08c'); G.restore();
+  },
   confirm() {
     const F = App.F;
+    // (v0.85.1) the user: make it all feel better: the row chosen flashes and pushes forward (not on a refused one: drawFlash)
+    this.flashR = this.selRect && this.mode !== 'analyze' && this.mode !== 'target' ? { r: this.selRect.slice(), t: UIA.now() } : null;
     if (this.mode === 'analyze') { this.back(); return; }
     if (this.mode === 'target') {
       const ok = F.choose(Object.assign({}, this.pick.choice, { target: this.targetId() }));
@@ -1619,7 +1683,7 @@ const Menu = {
       if (k <= 0) return;
       const on = i === sel, ok = this.can(r), y = b.y + 6 + i * 14;
       const dx = -Math.round((1 - k) * 20) + (on ? -Math.round(4 * uiBack(ps, 0.09)) + deny : 0);
-      if (on) uiRow(b.x + 5 + dx, y, b.w - 10, 13, true, w, { sweep: uiEase(ps, 0.12) });
+      if (on) { uiRow(b.x + 5 + dx, y, b.w - 10, 13, true, w, { sweep: uiEase(ps, 0.12) }); this.selRect = [b.x + 5 + dx, y, b.w - 10, 13]; }
       // the ultimate, once it can be used, shimmers gold
       const lit = r.ult && ok, shine = lit && Math.floor(t * 6) % 6 === 0;
       if (r.move) { const sc = speedClass(r.move.delay); uiSpeed(b.x + 13 + dx, y + 4, sc.n); Tips.add(b.x + 10 + dx, y + 1, 18, 12, 'SPEED: ' + sc.name, GLOSS.speed.short, 'speed'); }          // (v0.57.8: hover notes on the menu's marks)
@@ -1659,6 +1723,7 @@ const Menu = {
       const [cx0, cy, cw, ch] = C[i], on = i === sel, ok = this.can(r);
       const cx = cx0 + px - Math.round((1 - k) * 16) + (on ? -Math.round(3 * uiBack(ps, 0.09)) + deny : 0);
       uiRow(cx, cy, cw, ch, on, w, { sweep: uiEase(ps, 0.12), dim: !ok });
+      if (on) this.selRect = [cx, cy, cw, ch];          // (v0.85.1: where the choice flashes)
       const lit = r.ult && ok, shine = lit && Math.floor(t * 6) % 6 === 0;
       uiText(r.label, cx + 10, cy + 12, { color: !ok ? HY.faint : lit ? (shine ? '#ffffff' : '#ffd27a') : on ? '#ffffff' : HY.body });
       if (r.note) uiText(r.note, cx + cw - 6, cy + 12, { color: !ok ? '#e8503a' : on ? HY.cream : HY.dim, align: 'right' });

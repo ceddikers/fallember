@@ -852,7 +852,7 @@ const Street = {
       uiText(name, Math.round(x - 3), y + 12, { color: P.open ? '#ffd08a' : HY.dim, align: 'center', track: 1 });
       if (P.open && P === this.near()) uiKeys([['SPACE', 'enter']], Math.round(x), y + 32);
       else if (P.open) uiText('click to go in', Math.round(x), y + 30, { color: HY.body, align: 'center', edge: 'line' });
-      else uiText('dark: no keeper yet', Math.round(x), y + 30, { color: HY.dim, align: 'center', edge: 'line' });
+      else uiText('closed: no one runs it yet', Math.round(x), y + 30, { color: HY.dim, align: 'center', edge: 'line' });
       UI.g.restore();
     } else UIA.since('street.at', '');
     if (Town.msg && App.wall - Town.msg.t0 < 1.8) uiText(Town.msg.text, AW / 2, AH - 22, { color: '#ffe08c', edge: 'line', align: 'center' });

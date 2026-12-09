@@ -673,6 +673,14 @@ const SOUNDS = {
 
   // ---------------------------------------------------------------- menus: a fine blade's tick, warm and short
   ui(S, t) { S.burst(t, { dur: 0.012, f: 3200, q: 2, gain: 0.12, air: 0 }); S.tone(t, 0.07, { type: 'triangle', f0: 1318 * S.vary(0.006), f1: 1300, gain: 0.05, attack: 0.002 }); S.tone(t, 0.05, { type: 'sine', f0: 2637, gain: 0.014, attack: 0.002 }); },
+  // (v0.85.1) raising the guard on a press: a light tick of steel, before the blow decides how it went
+  guardTap(S, t) { S.burst(t, { dur: 0.012, f: 5200, type: 'highpass', gain: 0.12, vary: 0.1 }); S.tone(t, 0.05, { type: 'triangle', f0: 1760 * S.vary(0.02), gain: 0.025, attack: 0.002 }); },
+  // (v0.85.1) an enemy winding up: a low swish rising toward the blow
+  foeTell(S, t) { S.burst(t, { dur: 0.22, f: 380, f1: 1400, type: 'bandpass', q: 1.2, gain: 0.07, vary: 0.1 }); },
+  // (v0.85.1) a party member's turn begins: two soft rising notes
+  turnUp(S, t) { S.tone(t, 0.08, { type: 'triangle', f0: 660 * S.vary(0.01), gain: 0.035, attack: 0.004 }); S.tone(t + 0.06, 0.12, { type: 'triangle', f0: 990 * S.vary(0.01), gain: 0.035, attack: 0.004 }); },
+  // (v0.85.1) a Focus pip lights
+  focusUp(S, t) { S.tone(t, 0.06, { type: 'sine', f0: 1320 * S.vary(0.02), gain: 0.03, attack: 0.002 }); },
   uiMove(S, t) { S.burst(t, { dur: 0.01, f: 2600, q: 2.5, gain: 0.07, air: 0, vary: 0.08 }); S.tone(t, 0.035, { type: 'triangle', f0: 988 * S.vary(0.015), gain: 0.03, attack: 0.002 }); },
   // back is lower and falls; a refusal is two dull knocks
   uiBack(S, t) { S.burst(t, { dur: 0.012, f: 1800, q: 2, gain: 0.09, air: 0 }); S.tone(t, 0.08, { type: 'triangle', f0: 784, f1: 587, gain: 0.045, attack: 0.002 }); },

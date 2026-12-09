@@ -505,7 +505,7 @@ const MageFx = {
   // Over the HUD: the rune of the next key over her head, the frame closing on it as its beat comes.
   drawUI(t) {
     const F = App.F, a = F.act;
-    if (!a || !this.caster(a.actor) || a.move.kind !== 'cast') return;
+    if (!a || !this.caster(a.actor) || (a.move.kind !== 'cast' && !a.move.qKeys)) return;          // (v0.85.1: qKeys, her Q Q Q basic attack)
     const V = View, v = V.of(a.actor), top = V.toUI(v.x, v.y - (v.art.tall || 46) - 14);
     const g = UI.g;
     // the spell's name

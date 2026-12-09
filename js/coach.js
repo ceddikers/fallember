@@ -249,7 +249,7 @@ const Coach = {
       uiText('PERFECT', gold[0] + 2, by - 6, { color: inGold ? '#ffffff' : '#ffd27a', align: 'center', edge: 'line' });
       // what each leaves: a Mark for clean, a golden one (worth 2) for perfect
       uiText('CLEAN = 1 Mark     PERFECT = golden Mark (counts as 2)', x + w / 2, by + bh + 23, { color: HY.body, align: 'center' });
-    } else uiText('MISS: half damage    GOOD: normal    CLEAN: most, + Focus', x + w / 2, by + bh + 23, { color: HY.body, align: 'center' });
+    } else uiText('MISS: half damage    GOOD: normal    CLEAN: x1.5 damage + Focus', x + w / 2, by + bh + 23, { color: HY.body, align: 'center' });
     // the needle
     uiBox(nx, by - 3, 1, bh + 6, '#ffffff'); uiBox(nx - 1, by - 3, 3, 1, '#ffffff');
   },

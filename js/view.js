@@ -221,7 +221,9 @@ const View = {
     // (v0.56.0) dodges go up the field, then down, turn and turn about
     if (key === 'dodge') v.dodgeN = (v.dodgeN || 0) + 1;
     v.react = { kind: key === 'dodge' ? 'dodge' : 'guard', t0: t, dir: key === 'dodge' && v.dodgeN % 2 === 0 ? -1 : 1 };
-    Sfx.play(key === 'dodge' ? 'hop' : 'uiMove');
+    Sfx.play(key === 'dodge' ? 'hop' : 'guardTap');
+    // (v0.85.1) the guard comes up with a glint along the blade (or the staff's crystal): the press is seen before the blow decides it
+    if (key !== 'dodge' && v.u.side === 'hero') { const bl = this.bladeAt(v); Fx.star({ x: bl.x, y: bl.y, t0: t + 0.04, size: 3, life: 0.09 }); }
   },
 
   // Called every frame with the fight clock's exact time, after the engine has stepped.
@@ -267,6 +269,9 @@ const View = {
         if (a.done && i >= a.bi) return;          // the chain ended before this blow
         const d = b.def;
         if (d.sfx && due(i + 'w', b.L + d.wind)) Sfx.wind(d.sfx, b.L + d.wind - t, d.mote);          // (v0.56.1: drawn out with the battle speed)
+        // (v0.85.1) an enemy blow with no sound of its own: a low swish as it winds up, so a block can be timed by ear
+        // (only the first blow of a string, or one well apart from the blow before)
+        else if (!hero && !d.sfx && a.actor.side === 'enemy' && (i === 0 || b.L - a.blows[i - 1].L > 0.5) && due(i + 'tell', b.L - 0.3)) Sfx.play('foeTell', Math.max(0, b.L - 0.3 - t));
         if (b.input === 'hold' && !d.pairHold) {
           // the charge: the blade's glow grows until the peak, where it flares (the moment to let go)
           const hv = this.of(a.actor);
@@ -330,7 +335,8 @@ const View = {
       }
     }
     for (const v of this.vis) {
-      if (v.u.hp < v.hpLag && t > v.lagT) v.hpLag = Math.max(v.u.hp, v.hpLag - (t - v.lagAt || 0) * 40);
+      if (v.u.hp < v.hpLag && t > v.lagT) v.hpLag = Math.max(v.u.hp, v.hpLag - Math.min(0.1, t - v.lagAt || 0) * Math.max(40, v.u.hpMax * 0.35, (v.hpLag - v.u.hp) * 3));          // (the white trail: a whole bar in about 3 s at most, so a boss's catches up too)
+      if (v.hpLag < v.u.hp) v.hpLag = v.u.hp;          // healed: no trail
       v.lagAt = t;
       if (v.react && t > v.react.t0 + this.reactOf(v, v.react.kind).life) v.react = null;
     }
@@ -750,7 +756,13 @@ const View = {
   // point of contact), or null to appear in its place. kind: see Nums.spec. o.by: who caused it, whose
   // lettering it is drawn in. Earlier ones over the same fighter make room above it.
   num(u, x, y, text, kind, t, o = {}) {
-    const spec = Nums.spec(kind, o.by ? KITS[o.by.kind].art : null);
+    let spec = Nums.spec(kind, o.by ? KITS[o.by.kind].art : null);
+    // (v0.85.1) a number's size by how big the hit was for whoever took it: a big share of their health one size up, a
+    // scratch one size down
+    if (typeof text === 'number' && u && u.hpMax && ['clean', 'good', 'taken', 'blocked', 'counter'].includes(kind)) {
+      const f = text / u.hpMax, n = clamp(spec.n + (f >= 0.15 ? 1 : f < 0.03 && spec.n > 1 ? -1 : 0), 1, 3);
+      if (n !== spec.n) spec = Object.assign({}, spec, { n, h: spec.h + (n - spec.n) * 11 });
+    }
     // BREAK! stands beside the number of the blow that did it, for as long as that number stays
     const with_ = kind === 'break' ? this.nums.filter(n => n.u === u && Math.abs(n.t0 - t) < 0.09 && n.spec.n > 1).pop() : null;
     if (!with_) for (const n of this.nums) if (n.u === u && t < n.t0 + n.life) { n.liftFrom = n.lift; n.liftT = t; n.lift += spec.h; }
@@ -902,8 +914,17 @@ const View = {
     const a = e.act, g = e.grade, dir = this.dirOf(a.actor), c = this.contactAt(a), tv = this.of(a.target), caster = !!this.artOf(a.actor).caster;
     const KT = KITS[a.actor.kind] || {}, own = !!KT.fx, P0 = this.artOf(a.actor);
     const tones = caster ? { tones: mfxTones(a.move.el).slice(2).reverse() } : own ? { tones: KT.tones } : {};
-    const dd = e.blow.def, W = blowWeight(dd), hold = freezeOf(g, W), landed = g === 'clean' || g === 'good';
-    this.warp = { act: a, at: e.blow.L, t0: e.t, hold, catch: 0.08 + 0.04 * W };
+    const dd = e.blow.def, W = blowWeight(dd), hold = freezeOf(g, W) + (g === 'clean' && a.actor.side === 'hero' ? 0.03 : 0), landed = g === 'clean' || g === 'good';          // (v0.85.1: a party member's clean hit holds a little longer)
+    this.warp = { act: a, at: e.blow.L, t0: e.t, hold: e.finale ? hold + 0.28 : hold, catch: 0.08 + 0.04 * W };
+    if (e.finale) {
+      // (v0.85.1) the blow that wins the fight: a longer freeze, a white flash, a wide ring, a hard shake and a crack
+      HeroFx.flashes.push({ t0: e.t, life: 0.09, col: '#ffffff', a: 0.45 });
+      Fx.ring({ x: c.x, y: c.y, t0: e.t, r0: 6, r1: 46, life: 0.4, tones: ['#ffffff', '#ffe6a0', '#ff9a4a'] });
+      Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.5, n: 22, speed: 190, t0: e.t, tones: ['#ffffff', '#fff0b0', '#ffc860'] });
+      this.lights.push({ x: c.x, y: c.y, r: 70, col: [255, 240, 210], a: 0.4, t0: e.t, life: 0.3 });
+      this.shake = { t0: e.t + 0.28, amp: 4, dir, len: 0.3 };
+      Sfx.play('crack'); Sfx.play('thud', 0.02);
+    }
     Sfx.play(g === 'clean' ? 'hitClean' : g === 'good' ? 'hitGood' : 'hitMiss');
     // the weight of it: a low thud under a heavy blow, the target thrown back harder (a rising cut lifts
     // it, a falling one drives it down), its feet skidding, and the striker rebounding off the impact
@@ -1016,6 +1037,8 @@ const View = {
       Fx.sparks({ x: c.x + 6, y: c.y - 2, dx: -dir, dy: -0.6, n: 16, speed: 150, t0: e.t, tones: ['#ffffff', '#fff0b0', '#ffc860'] });
       Fx.star({ x: c.x + 6, y: c.y - 2, t0: e.t, size: 7 });
       Fx.ring({ x: c.x + 6, y: c.y - 2, t0: e.t, r0: 4, r1: 22, life: 0.24, tones: ['#ffffff', '#ffe6a0', '#d8a050'] });
+      Fx.add({ type: 'guardPane', x: c.x + 3, y: c.y - 2, side: -dir, life: 0.5, t0: e.t, tones: GUARD_TONES[a.target.kind] || GUARD_TONES.hero });          // (v0.85.1) the pane of light that took it
+      hv.guardT = e.t;          // (and a gold flash on them)
       this.lights.push({ x: c.x, y: c.y, r: 40, col: [255, 236, 190], a: 0.32, t0: e.t, life: 0.14 });
       av.hit = { t0: e.t, amp: 2.2 + 1.2 * W, dir: -dir, hold: freezeOf('clean', W) };
       this.shake = { t0: e.t, amp: 1.5 + 1.2 * W, dir, len: 0.18 };
@@ -1032,6 +1055,8 @@ const View = {
       if (e.dmg) this.num(a.target, c.x, c.y, e.dmg, 'blocked', e.t, { by: a.actor });
     } else if (ok) {
       // a dodge: it passes him by
+      // (v0.85.1) clean: lines where they were, a puff off the floor and the word
+      if (g === 'clean') { Fx.add({ type: 'dodgeLines', x: a.target.x, y: a.target.y, life: 0.3, t0: e.t }); Fx.dust({ x: a.target.x, y: a.target.y, dir, n: 2, t0: e.t }); this.num(a.target, null, 0, 'DODGED', 'haste', e.t + 0.02); }
     } else if (e.warded && !e.dmg) {
       // the ward took all of it: a jolt, no more
       hv.react = { kind: 'braced', t0: e.t, w: W * 0.6 };
@@ -1502,16 +1527,17 @@ const View = {
       const w = this.warp;
       if (v.hit && w && (w.act.target === v.u || w.act.actor === v.u) && t >= v.hit.t0 && t < v.hit.t0 + 0.09) v.x += Math.floor(t * 30) % 2 ? 1 : -1;
       const flash = t - v.flashT < 0.05 && t >= v.flashT ? (v.u.side === 'enemy' ? 0.2 : 0.4) : 0;
+      const gflash = !flash && v.guardT != null && t >= v.guardT && t - v.guardT < 0.08 ? (t - v.guardT < 0.04 ? 0.5 : 0.25) : 0;          // (v0.85.1) a clean block's gold flash
       const cloth = this.clothOf(v, p, t);
       // a fighter with a rig of its own (the hero built the Gravecaller way) steps it every frame
       const live = v.art.live ? v.art.live(v, p, t, !!a) : null;
       const sk = smear ? `|${Math.round(smear.tail * 20)},${smear.seed},` + Object.values(smear.from).map(n => Math.round(n * 4)).join() : '';
       // (v0.52.0) kindled: lit in their colour, pulsing at 10 steps a second
       const kin = !flash && v.u.kindled && !v.u.down && KINDLE[v.u.kind] ? 0.1 + 0.08 * (0.5 + 0.5 * Math.sin(Math.floor(t * 10) / 10 * 7)) : 0;
-      const key = (live ? live.key : Object.values(p).map(n => Math.round(n * 4)).join()) + '|' + Looks.key(v.u.kind) + '|' + flash + (kin ? '|k' + kin.toFixed(2) : '') + sk + (cloth ? '|' + cloth.key : '') + (duelBare(v.u, t) ? '|bare' : '') + (duelMaskHand(v.u, t) ? '|mh' : '') + (this.bladeOff && this.bladeOff(v.u, t) ? '|nb' : '');
+      const key = (live ? live.key : Object.values(p).map(n => Math.round(n * 4)).join()) + '|' + Looks.key(v.u.kind) + '|' + flash + (gflash ? '|g' + gflash : '') + (kin ? '|k' + kin.toFixed(2) : '') + sk + (cloth ? '|' + cloth.key : '') + (duelBare(v.u, t) ? '|bare' : '') + (duelMaskHand(v.u, t) ? '|mh' : '') + (this.bladeOff && this.bladeOff(v.u, t) ? '|nb' : '');
       const hs = this.heldSword ? this.heldSword(v.u, t, p) : null;          // (v0.70.7) someone else's sword in the far hand (a pair move)
       const key2 = key + (hs ? '|hs' + Math.round(hs.ang == null ? 999 : hs.ang) : '');
-      if (key2 !== v.key) { v.key = key2; v.art.draw(p, v.st, { heroSword: hs, tint: flash ? { color: '#ffffff', a: flash } : kin ? { color: KINDLE[v.u.kind].tones[1], a: kin } : null, smear, cloth, live, bare: duelBare(v.u, t), maskHand: duelMaskHand(v.u, t), noBlade: !!(this.bladeOff && this.bladeOff(v.u, t)) }); }          // (u.bare: the duelist with his mask off, for the stance to come)
+      if (key2 !== v.key) { v.key = key2; v.art.draw(p, v.st, { heroSword: hs, tint: flash ? { color: '#ffffff', a: flash } : gflash ? { color: '#ffe8a8', a: gflash } : kin ? { color: KINDLE[v.u.kind].tones[1], a: kin } : null, smear, cloth, live, bare: duelBare(v.u, t), maskHand: duelMaskHand(v.u, t), noBlade: !!(this.bladeOff && this.bladeOff(v.u, t)) }); }          // (u.bare: the duelist with his mask off, for the stance to come)
       v.lit = Light.at(v.x);
       // afterimages, each kept like a sprite until its pose changes
       v.ghosts = this.ghostsOf(v, t);

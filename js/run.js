@@ -731,7 +731,7 @@ const RunUI = {
     if (this.msg && App.wall - this.msg.t0 < 1.6) uiText(this.msg.text, AW / 2, AH - 12, { color: '#ffe08c', edge: 'line', align: 'center' });
     if (this.tipBoon && Run.s.boons.includes(this.tipBoon)) {
       const B = boonOf(this.tipBoon), w = boonWho(this.tipBoon), ic = this.icons.find(q => q.id === this.tipBoon), X = 132, Y = Math.min(ic.y, AH - 64);
-      uiBox(X, Y, 190, 56, 'rgba(12,6,8,0.94)'); uiBox(X, Y, 1, 56, HY.hot[2]);
+      uiBox(X, Y, 190, 56, '#0c0608'); uiBox(X, Y, 1, 56, HY.hot[2]);
       uiText(B.name, X + 8, Y + 12, { color: B.tier === 2 ? '#ff9a4a' : HY.cream });
       uiText(w ? 'FOR ' + KITS[w].name.toUpperCase() : 'PARTY', X + 182, Y + 12, { color: w ? HY.gold : HY.dim, align: 'right' });
       uiWrap(B.text, X + 8, Y + 25, 176, { color: HY.body }, 10);
@@ -799,7 +799,7 @@ const RunUI = {
       boonIconDraw(boonId(id), x, y, { on: (fresh < 0.25 && Math.floor(fresh * 16) % 2) || this.tipBoon === id });
       if (n > 1) uiText('x' + n, x + 23, y + 23, { color: HY.gold, edge: 'line', align: 'right' });
       if (boonWho(id)) uiText(KITS[boonWho(id)].name.charAt(0), x + 1, y + 7, { color: '#ffffff', edge: 'line' });          // (v0.58.0) whose: their first letter
-      this.icons.push({ id, x, y });
+      this.icons.push({ id, x, y: y + (s.party || []).length * 16 });          // (where it is on screen: the panel is moved down a row per member)
     });
     if (show.length < seen.length) uiText(`+${seen.length - show.length}`, 16 + 4 * 24 + 11, 173 + 2 * 25 + 15, { color: HY.dim, align: 'center' });
     // (v0.83.0) the chosen stop is no longer described here (with the whole party it ran off the bottom of the

@@ -465,14 +465,30 @@ function qteDraw(t, a, P, o0) {
       // it pops in: a pixel high for the first moment
       const pop = t - appear < 0.05 ? -2 : 0;
       const face = graded ? (b.grade === 'clean' ? '#ffd27a' : b.grade === 'good' ? HY.cream : '#4a4652') : b.pressT !== null || now ? '#f4ecdc' : deck ? '#7c7688' : '#a8a2b4';
+      // (v0.85.1) the user: "there should be some sort of feedback when you press": the key is pushed down and
+      // flashes white, a frame bursts off it in the grade's colour, and a clean press throws sparks
+      const pd = b.pressT !== null && b.pressT !== undefined ? t - b.pressT : 9, col = b.grade === 'clean' ? '#ffe08c' : ok ? '#f4ecdc' : '#e0504a';
       keysOver.push(() => {
-      uiBox(x - S / 2 - 1, y - S / 2 - 1 + pop, S + 2, S + 2, '#0a0607');
-      uiBox(x - S / 2, y - S / 2 + pop, S, S, face);
-      uiBox(x - S / 2, y + S / 2 - 2 + pop, S, 2, graded ? (ok ? HY.hot[2] : '#2a2632') : now ? HY.hot[3] : '#5a5266');
-      if (style === 'stamp') uiBox(x - S / 2 + 2, y - S / 2 + 1 + pop, S - 4, 1, '#ffffff');
+      const dip = pd < 0.05 ? 2 : pd < 0.11 ? 1 : 0, pop2 = pop + dip;
+      // a wrong key, or one out of time: the square shakes side to side
+      const shk = graded && !ok && pd < 0.2 ? (Math.floor(pd * 40) % 2 ? 2 : -2) * (pd < 0.1 ? 1 : 0.5) : 0, G1 = UI.g;
+      G1.save(); G1.translate(Math.round(shk), 0);
+      if (pd < 0.24) {
+        const G = UI.g, e = pd / 0.24, f = Math.round(S + 4 + e * (b.grade === 'clean' ? 22 : 14));
+        G.save(); G.globalAlpha = 1 - e;
+        uiBox(x - f / 2, y - f / 2, f, 1, col); uiBox(x - f / 2, y + f / 2, f + 1, 1, col);
+        uiBox(x - f / 2, y - f / 2, 1, f, col); uiBox(x + f / 2, y - f / 2, 1, f, col);
+        if (b.grade === 'clean') for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4 + 0.39, r = S / 2 + 3 + e * 16; uiBox(Math.round(x + Math.cos(an) * r), Math.round(y + Math.sin(an) * r), 2 - (e > 0.5 ? 1 : 0), 2 - (e > 0.5 ? 1 : 0), k % 2 ? '#ffffff' : '#ffd27a'); }
+        G.restore();
+      }
+      uiBox(x - S / 2 - 1, y - S / 2 - 1 + pop2, S + 2, S + 2, '#0a0607');
+      uiBox(x - S / 2, y - S / 2 + pop2, S, S, pd < 0.06 ? '#ffffff' : face);
+      uiBox(x - S / 2, y + S / 2 - 2 + pop2, S, 2, graded ? (ok ? HY.hot[2] : '#2a2632') : now ? HY.hot[3] : '#5a5266');
+      if (style === 'stamp') uiBox(x - S / 2 + 2, y - S / 2 + 1 + pop2, S - 4, 1, '#ffffff');
       const letter = graded ? (b.key && SPELL_KEYS.includes(b.key) ? b.key : '·') : b.input;
-      if (letter) uiText(SPELL_KEYS.includes(letter) && typeof keyLabel === 'function' ? keyLabel(letter) : letter.toUpperCase(), x, y + 4 + pop, { font: 'M', n: 1, color: graded && !ok ? '#2a2632' : '#1a1018', align: 'center' });
+      if (letter) uiText(SPELL_KEYS.includes(letter) && typeof keyLabel === 'function' ? keyLabel(letter) : letter.toUpperCase(), x, y + 4 + pop2, { font: 'M', n: 1, color: graded && !ok ? '#2a2632' : '#1a1018', align: 'center' });
       if (graded && !ok) for (let k = 1; k < S - 1; k++) { uiBox(x - S / 2 + k, y - S / 2 + k, 1, 1, '#c02a30'); uiBox(x + S / 2 - 1 - k, y - S / 2 + k, 1, 1, '#c02a30'); }
+      G1.restore();
       });
       if (!graded && b.pressT === null) {
         // every key waiting has its own frame closing on it as its moment comes, all at the same rate, so
@@ -1026,4 +1042,52 @@ const HeroFx = {
       uiText(`${U.dmg} DMG`, AW - 14, y + 18, { color: '#ff9a6a', edge: 'line', align: 'right' });
     }
   },
+};
+
+// ---------------------------------------------------------------- (v0.85.1) a clean block's guard pane
+// The user: "maybe a small animation on successfully blocking with a clean?". A pane of light in the blocker's own
+// colours snaps open between them and the blow (a curved sliver, bowed toward the attacker), holds a moment with a
+// sheen running down it, then breaks into shards that fly back off the blow and fall. e: x y (the contact) side
+// (+1: the attacker is to the right) tones [white, light, mid, deep].
+const GUARD_TONES = {
+  hero: ['#ffffff', '#ffe6a0', '#ffb040', '#a04818'], mage: ['#ffffff', '#d8f0ff', '#7ac0ff', '#2a4c9a'],
+  duelist: ['#ffffff', '#e2ccff', '#a060ff', '#4a2090'], archer: ['#ffffff', '#d8f8c0', '#7ac84a', '#2e6a1c'],
+  healer: ['#ffffff', '#ffe9a8', '#f0a830', '#a8701c'],
+};
+const GUARD_OPEN = 0.05, GUARD_HOLD = 0.16;
+FX_KINDS.guardPane = (q, e, u, dt) => {
+  const T = e.tones || GUARD_TONES.hero, H = 13, sd = e.side || 1, bow = 4;
+  const at = k => ({ x: e.x + sd * bow * (1 - k * k), y: e.y + k * H });          // k from -1 (top) to 1 (bottom)
+  const px = (x, y, c) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); };
+  if (dt < GUARD_HOLD) {
+    const open = clamp(dt / GUARD_OPEN, 0, 1), half = Math.max(0.15, easeOut(open)), sheen = (dt - GUARD_OPEN) / (GUARD_HOLD - GUARD_OPEN) * 2.4 - 1.2;
+    q.globalAlpha = 0.5; q.fillStyle = T[2];
+    for (let k = -half; k <= half; k += 1 / H) { const p = at(k); q.fillRect(Math.round(p.x - sd), Math.round(p.y), 1, 1); }          // a soft inner edge
+    q.globalAlpha = 1;
+    for (let k = -half; k <= half; k += 1 / H) {
+      const p = at(k), c = dt < GUARD_OPEN * 1.2 ? T[0] : Math.abs(k - sheen) < 0.18 ? T[0] : Math.abs(k) > half - 0.12 ? T[2] : T[1];
+      px(p.x, p.y, c); px(p.x + sd, p.y, Math.abs(k - sheen) < 0.18 ? T[1] : T[3]);
+    }
+    return;
+  }
+  // the shards: eight bits of the pane, thrown back off the blow, tumbling and falling, dimming
+  const s = dt - GUARD_HOLD, L = e.life - GUARD_HOLD, f = clamp(s / L, 0, 1);
+  q.globalAlpha = f > 0.6 ? 0.5 : 1;
+  for (let i = 0; i < 8; i++) {
+    const k = -1 + (i + 0.5) / 4, p = at(k), h = hash2(i, 3, e.seed || 0);
+    const vx = sd * (30 + 50 * h), vy = -20 + k * 34 - 16 * hash2(i, 7, e.seed || 0);
+    const x = p.x + vx * s, y = p.y + vy * s + 160 * s * s, c = f < 0.3 ? T[0] : f < 0.6 ? T[1] : T[2];
+    const len = f < 0.5 ? 2 : 1, vert = (i + Math.floor(s * 30)) % 2;
+    q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), vert ? 1 : len, vert ? len : 1);
+  }
+  q.globalAlpha = 1;
+};
+// (v0.85.1) a clean dodge: two thin lines where they were, drawn out along the way they went, fading
+FX_KINDS.dodgeLines = (q, e, u) => {
+  q.globalAlpha = u < 0.5 ? 0.75 : 0.35; q.fillStyle = u < 0.3 ? '#ffffff' : '#c8d0e0';
+  for (let i = 0; i < 3; i++) {
+    const y = Math.round(e.y - 10 - i * 9), x0 = Math.round(e.x - 7 + i * 3), len = Math.round((10 + i * 3) * (1 - u));
+    q.fillRect(x0 - len, y, len * 2, 1);
+  }
+  q.globalAlpha = 1;
 };

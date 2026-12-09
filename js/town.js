@@ -116,9 +116,9 @@ const Town = {
       .concat(OD_KITS[Bank.who] ? [{ label: 'Ultimate charge', chargeRow: true, act: () => { Sfx.play('ui'); this.open('charge'); } }] : []);
     // (v0.62.0) the ways they know to fill it (only the ones learned show)
     if (m === 'charge') return (OD_KITS[Bank.who] || []).filter(id => odKnown(Bank.who, id)).map(id => ({ odMode: id, act: () => { odSaved().pick[Bank.who] = id; Bank.save(); Sfx.play('brace'); this.open('kit', true); } }));
-    if (m === 'party') return ROSTER.filter(rosterOpen).map(kind => ({ member: kind, act: () => { if (partyToggle(kind)) Sfx.play('brace'); else this.no('Two go with him. Send one home first.'); } }));
+    if (m === 'party') return ROSTER.filter(rosterOpen).map(kind => ({ member: kind, act: () => { if (partyToggle(kind)) Sfx.play('brace'); else this.no('Only two can come along. Send one home first.'); } }));
     if (m === 'arts') return ['hero'].concat(partyOf()).filter(k => ARTS[k]).map(kind => ({ artist: kind, act: () => { Sfx.play('ui'); this.who = kind; this.open('art'); } }));
-    if (m === 'art') { const who = ARTS[this.who] ? this.who : 'hero', A = ARTS[who]; return A.skills.concat(A.ults).filter(id => artsKnown(who, id)).map(id => ({ art: id, who, act: () => { if (!artsKnown(who, id)) return this.no('Not learned yet: ' + Levels.waits(who, id).toLowerCase() + '.'); if (artsToggle(who, id)) Sfx.play('brace'); else this.no(artsOf(who).skills.includes(id) ? 'He must carry one.' : 'No room: leave one behind first.'); } })); }
+    if (m === 'art') { const who = ARTS[this.who] ? this.who : 'hero', A = ARTS[who]; return A.skills.concat(A.ults).filter(id => artsKnown(who, id)).map(id => ({ art: id, who, act: () => { if (!artsKnown(who, id)) return this.no('Not learned yet: ' + Levels.waits(who, id).toLowerCase() + '.'); if (artsToggle(who, id)) Sfx.play('brace'); else this.no(artsOf(who).skills.includes(id) ? 'At least one must stay equipped.' : 'No room: unequip one first.'); } })); }
     if (m === 'pick') return this.owned(this.slot).filter(p => fitsWho(GEAR[p.id], Bank.who)).map(p => ({ piece: p, act: () => { Forge.wear(this.slot, p.uid); Sfx.play('brace'); this.open('kit', true); } }))
       .concat([{ label: 'Nothing', none: true, act: () => { Forge.wear(this.slot, null); Sfx.play('uiBack'); this.open('kit', true); } }]);
     if (m === 'forge') return [
@@ -402,7 +402,7 @@ const Town = {
       const tx = x + 14, col = on ? '#ffffff' : HY.body;
       if (r.place) {
         uiText(r.place.name.toUpperCase(), tx, y + 11, { color: r.shut ? HY.dim : on ? '#ffffff' : HY.cream, track: 1 });
-        uiText(r.shut ? 'dark: no keeper yet' : r.place.text, tx, y + 22, { color: r.shut ? HY.faint : on ? HY.body : HY.dim });
+        uiText(r.shut ? 'closed: no one runs it yet' : r.place.text, tx, y + 22, { color: r.shut ? HY.faint : on ? HY.body : HY.dim });
       } else if (r.trade) {
         // a part, how many are at home, and whether three can be traded
         const I = ITEMS[r.trade], have = Bank.items[r.trade] || 0;
@@ -442,7 +442,7 @@ const Town = {
         uiText('Space: next', x + L.W - 10, y + 11, { color: HY.dim, align: 'right' });
       } else if (r.artsRow) {
         uiText('ARTS', tx, y + 11, { color: HY.hot[2], track: 1 });
-        uiText('skills and ultimates carried', tx, y + 23, { color: on ? '#ffffff' : HY.cream });
+        uiText('skills and ultimates equipped', tx, y + 23, { color: on ? '#ffffff' : HY.cream });
       } else if (r.chargeRow) {
         uiText('ULTIMATE CHARGE', tx, y + 11, { color: HY.hot[2], track: 1 });
         uiText(OD_MODES[odModeOf(Bank.who)].name, x + this.LW - 10, y + 11, { color: on ? '#ffffff' : '#ffd08a', align: 'right' });
@@ -457,7 +457,7 @@ const Town = {
       } else if (r.art) {
         const L = artsOf(r.who), A = ARTS[r.who], isUlt = A.ults.includes(r.art), has = isUlt ? L.ult === r.art : L.skills.includes(r.art), locked = !artsKnown(r.who, r.art);
         uiText(locked ? '? ? ?' : MOVES[r.art].name, tx, y + 11, { color: locked ? HY.faint : has ? (isUlt ? '#ffd08a' : '#ffffff') : HY.dim });
-        uiText(locked ? Levels.waits(r.who, r.art) : has ? (isUlt ? 'ULTIMATE' : 'CARRIED') : isUlt ? 'ultimate' : 'in town', x + this.LW - 10, y + 11, { color: locked ? HY.dim : has ? HY.gold : HY.faint, align: 'right' });
+        uiText(locked ? Levels.waits(r.who, r.art) : has ? (isUlt ? 'ULT EQUIPPED' : 'EQUIPPED') : isUlt ? 'ult unequipped' : 'unequipped', x + this.LW - 10, y + 11, { color: locked ? HY.dim : has ? HY.gold : HY.faint, align: 'right' });
       } else if (r.go) {
         uiText('SET OUT', tx, y + 18, { font: 'M', color: on ? '#fff2cc' : '#ffd08a', track: 2 });
         uiText('begin a run', x + L.W - 10, y + 17, { color: HY.dim, align: 'right' });
@@ -604,7 +604,7 @@ const Town = {
       head('SPECIAL EFFECTS');
       const fx = [];
       for (const kind of ['hero'].concat(partyOf())) for (const q of wornNowOf(kind)) { const s = gearText(GEAR[q.id], q.lv); if (s) fx.push(KITS[kind].name + ': ' + s); }
-      if (!fx.length) uiWrap('None. Rare pieces and better each carry one.', x, y, tw, { color: HY.faint });
+      if (!fx.length) uiWrap('None. Only rare gear and better has one.', x, y, tw, { color: HY.faint });
       for (const s of fx) { if (y > 296) break; y = uiWrap(s, x, y, tw, { color: HY.gold }) + 2; }
       uiWrap('What everyone wears stays as it is for the whole run.', x, 318, tw, { color: HY.dim });
     } else if (m === 'kit' || m === 'pick') {
@@ -626,7 +626,7 @@ const Town = {
       }
       else if (r && r.artsRow) {
         const A = artsOf(Bank.who);
-        head('CARRIED');
+        head('EQUIPPED');
         for (const id of A.skills.concat([A.ult])) { uiText(MOVES[id].name, x, y, { color: id === A.ult ? '#ffd08a' : HY.body }); y += 11; }
       } else uiWrap(m === 'pick' ? 'Wear nothing in this slot.' : 'Nothing worn. Space: choose a piece.', x, y + 2, tw, { color: HY.faint });
     } else if (m === 'charge') {
@@ -652,8 +652,8 @@ const Town = {
         y = uiWrap(M.hint || '', x, y, tw, { color: HY.body }) + 4;
         if (M.note) y = uiWrap(M.note, x, y, tw, { color: HY.gold }) + 4;
         y += 4; line();
-        y = uiWrap(KITS[r.who].name + ' carries ' + L.skills.length + ' of ' + A.max + ' skills and one ultimate.', x, y, tw, { color: HY.dim });
-        uiWrap('Space: take it or leave it. It stays as chosen for the whole run.', x, 318, tw, { color: HY.dim });
+        y = uiWrap(KITS[r.who].name + ' has ' + L.skills.length + ' of ' + A.max + ' skills and one ultimate equipped.', x, y, tw, { color: HY.dim });
+        uiWrap('Space: equip or unequip. It stays that way for the whole run.', x, 318, tw, { color: HY.dim });
       } else if (r && r.artist) { head(KITS[r.artist].name.toUpperCase()); y = this.drawLevel(r.artist, x, y, tw) + 6; const L = artsOf(r.artist); for (const id of L.skills.concat([L.ult])) { uiText(MOVES[id].name, x, y, { color: id === L.ult ? '#ffd08a' : HY.body }); y += 11; } }
     } else if (m === 'party') {
       // one of the roster: who they are, their gauge, their moves
@@ -779,7 +779,7 @@ const Town = {
       line();
       if (R) {
         head(learned ? 'REWARD (GIVEN)' : 'REWARD, THE FIRST TIME');
-        y = uiWrap('Pass every lesson in it (not let go after three tries).', x, y, tw, { color: HY.dim }) + 4;
+        y = uiWrap('Pass every lesson in it. A lesson skipped after three misses does not count.', x, y, tw, { color: HY.dim }) + 4;
         uiText(R.embers + ' embers', x, y, { color: learned ? HY.dim : HY.hot[2] }); y += 12;
         uiItems(Object.entries(R.items || {}), x, y, { w: tw, cols: 1 });
       } else uiWrap(learned ? 'Learned.' : 'The first lesson.', x, y, tw, { color: HY.dim });

@@ -1274,7 +1274,7 @@ const Menu = {
     if (this.mode === 'analyze') return !u.down && this.targetId() === u.id;
     if (this.mode !== 'target' || !this.pick || (u.down && !(this.pick.item && POUCH[this.pick.item].raise))) return false;
     const m = this.pick.move;
-    return m.party ? u.side === 'hero' : m.all ? u.side === 'enemy' : this.targetId() === u.id;
+    return m.self ? u === this.hero() : m.party ? u.side === 'hero' : m.all ? u.side === 'enemy' : this.targetId() === u.id;
   },
 
   // opens when the hero's turn begins
@@ -1510,7 +1510,7 @@ const Menu = {
     else if (nb && !m.ult) groups.push({ s: nb + (m.kind === 'cast' ? ' keys' : ' presses') + ' to charge, then', n: 1 });
     for (const b of (m.blows || []).filter(b => !b.beat)) { const s = of(b), g = groups[groups.length - 1]; if (g && g.s === s) g.n++; else groups.push({ s, n: 1 }); }
     const scale = groups.map(g => g.s + (g.n > 1 ? ' x' + g.n : '')).join(', then ').replace('then, then', 'then');
-    const tags = [(m.blows || []).length ? '' : 'NO ATTACK', m.party ? 'WHOLE PARTY' : m.ally ? 'ALLY' : '', m.all ? 'EVERY ENEMY' : '', m.el ? m.el.toUpperCase() : '', speedClass(m.delay).name + ' SPEED'].filter(Boolean).join('  ·  ');
+    const tags = [(m.blows || []).length ? '' : 'NO ATTACK', m.self ? 'SELF' : m.party ? 'WHOLE PARTY' : m.ally ? 'ALLY' : '', m.all ? 'EVERY ENEMY' : '', m.el ? m.el.toUpperCase() : '', speedClass(m.delay).name + ' SPEED'].filter(Boolean).join('  ·  ');
     // (v0.17.0) her Echoes: what this spell leaves, and what an Echo would add to it (and whether she has one)
     const u = App.F && App.F.turn, E = u && u.echoes ? u.echoes : [];
     const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -1540,7 +1540,7 @@ const Menu = {
       const ly = AH - 80 - this.lift();
       uiSlab(this.X + dx, ly, 160, 20);
       uiText(m.name, this.X + 8 + dx, ly + 14, { color: HY.cream });
-      uiText(m.party ? 'The whole party' : m.all ? 'Every enemy' : m.ally ? 'Choose who' : 'Choose a target', this.X + 148 + dx, ly + 14, { color: HY.dim, align: 'right' });
+      uiText(m.self ? 'Herself' : m.party ? 'The whole party' : m.all ? 'Every enemy' : m.ally ? 'Choose who' : 'Choose a target', this.X + 148 + dx, ly + 14, { color: HY.dim, align: 'right' });
       if (u) this.drawTarget(u, m, t);
       return;
     }

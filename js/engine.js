@@ -509,6 +509,7 @@ function fightStart(F, actor, moveId, target) {
     first: actor.side === 'hero' && !!(F.firstTry && F.firstTry(actor.kind, moveId)),
   };
   actor.primed = 0;
+  if (actor.veiled && !(m.blows || []).some(b => b.veil)) { a.veilShot = !m.ally; actor.veiled = 0; }          // (v0.82.0, plan 29) out of the mist: this shot crits
   if (m.pair && typeof pairPartner === 'function') a.partner = pairPartner(F, actor, m);          // (plan 24) a pair move: the one who does it with them
   if (m.pair) (F.pairUsed = F.pairUsed || {})[Object.keys(MOVES).find(k => MOVES[k] === m)] = true;          // (v0.68.0) once a fight
   if (m.pair && F.odOn && actor.side === 'hero') for (const q of [actor, a.partner]) if (q && KITS[q.kind].ult) q.od = 0;          // (v0.78.0) a pair move empties both ultimate gauges
@@ -1090,7 +1091,7 @@ function fightResolve(F, a, b) {
     const boost = (fightKin(a.actor) && fightKin(a.actor).mul || 1) * (M.streakMul ? 1 + M.streakMul * Math.min(M.streakCap, F.streak || 0) : 1) * M.glassMul * (M.firstMul && !a.actor.acted ? 1 + M.firstMul : 1)
       * (M.lowMul && a.actor.hp < a.actor.hpMax / 3 ? 1 + M.lowMul : 1) * (1 + a.primed)
       * (M.lowFoeMul && a.target.hp < a.target.hpMax / 4 ? 1 + M.lowFoeMul : 1) * (M.fallMul ? 1 + M.fallMul * (F.fallen || 0) : 1);
-    const sure = clean && ((M.critBroken && a.target.broken) || (M.openCrit && !a.target.opened) || (a.actor.steadyMax && a.actor.steady >= a.actor.steadyMax) || (b.def.sureAt && a.target.marks >= b.def.sureAt) || b.def.sureCrit);          // (v0.62.1) sureCrit: Hawk Dive, from above
+    const sure = (a.veilShot && g !== 'miss') || clean && ((M.critBroken && a.target.broken) || (M.openCrit && !a.target.opened) || (a.actor.steadyMax && a.actor.steady >= a.actor.steadyMax) || (b.def.sureAt && a.target.marks >= b.def.sureAt) || b.def.sureCrit);          // (v0.82.0) a.veilShot: her shot out of the mist crits on any hit that lands          // (v0.62.1) sureCrit: Hawk Dive, from above
     // (v0.26.0) Marks: a finisher takes them all, and hits harder for each
     // (v0.27.2) a golden Mark counts as GOLD_MARK of them
     const worth = markWorth(F, a.target), gold0 = a.target.gold || 0;
@@ -1215,6 +1216,13 @@ function fightResolve(F, a, b) {
   // perfect block (or a dodge in time) is safe
   const shockGood = !attacking && b.def.shock && g === 'good' && b.key !== 'dodge';
   if (inf && (attacking ? (b.def.cleanOnly ? g === 'clean' : inTime) && !evaded && !b.def.ally : !inTime || shockGood)) for (const t of [a.target, ...splash.map(s => s.unit)]) fightAfflict(F, t, inf.id, { n: inf.n, by: a.actor });
+  // (v0.82.0, plan 29) slows: a party blow that Slows (that many of its turns); ground: one that hangs out of reach is
+  // pulled down to the floor for that many turns (one already down loses time instead). cleanOnly as for inflict.
+  if (attacking && (b.def.slows || b.def.ground) && (b.def.cleanOnly ? g === 'clean' : inTime) && !evaded) for (const t of [a.target, ...splash.map(s => s.unit)]) {
+    if (!t || t.down) continue;
+    if (b.def.slows) { t.slow = Math.max(t.slow || 0, b.def.slows); t.haste = 0; tempo = { unit: t, kind: 'slow', n: b.def.slows }; }
+    if (b.def.ground) { if (KITS[t.kind].aloft && !(t.grounded > 0)) t.grounded = b.def.ground; else t.next += (100 / t.spd) * 0.35; tempo = { unit: t, kind: 'push', n: 0.35 }; }
+  }
   // (v0.75.0, Great Bell) dispel: an enemy hit in time loses its good statuses
   if (attacking && b.def.dispel && inTime && !evaded) for (const t of [a.target, ...splash.map(s => s.unit)]) if (t && t.fx) for (const id of Object.keys(t.fx)) if (FX[id] && !FX[id].bad) delete t.fx[id];
   if (!attacking && b.def.callOut && (!inTime || shockGood) && !a.target.down) a.callOut = a.target;          // (plan 18, stranger) called off the stage, once the move is over
@@ -1226,6 +1234,7 @@ function fightResolve(F, a, b) {
   if (attacking && KITS[a.target.kind].hotShell && !a.target.shellCool && !m.ranged && m.kind !== 'cast' && phys && !evaded && dmg > 0 && !a.scorched && !a.actor.down) { a.scorched = true; a.target.scorched = F.t; fightAfflict(F, a.actor, 'burn', { by: a.target }); }
   if (!attacking && KITS[a.actor.kind].hotShell) { if (!m.vent) a.actor.shellCool = false; else if (b.i === a.blows.length - 1) a.actor.shellCool = true; }
   // (v0.44.0) Study: a clean release, and the archer knows what to watch it for, for the rest of the fight
+  if (attacking && b.def.veil && inTime) { a.actor.veiled = 1; fightEmit(F, 'veiled', { unit: a.actor }); }          // (v0.82.0, plan 29, Mist Veil)
   if (attacking && b.def.study && g === 'clean' && !a.target.down && !a.target.studied) { a.target.studied = true; fightEmit(F, 'studied', { unit: a.target }); }
   if (attacking && b.def.grant && inTime) for (const t of m.party ? F.living('hero') : [a.target]) fightAfflict(F, t, b.def.grant.id, { n: b.def.grant.n, by: a.actor });
   if (!attacking && dmg && a.target.brace) dmg = Math.max(1, Math.ceil(dmg * BRACE_TAKE));
@@ -1505,7 +1514,8 @@ function fightNextTurn(F) {
     }
     // (plan 16, monsters learn) a move with aimBack goes for whoever stands furthest back (the party's back row)
     const aimK = (MOVES[id].aimAt && MOVES[id].aimAt(F, u)) || (MOVES[id].aimKind && hs.find(q => q.kind === MOVES[id].aimKind));          // (plan 21, Sable: aimAt, the one whose spell he throws back)          // (plan 18, stranger) a move made for one of them (Banked Fire: the hero)
-    fightStart(F, u, id, aimK ? aimK : MOVES[id].aimBack && hs.length > 1 ? hs.reduce((b, q) => (q.x < b.x ? q : b)) : hs.length > 1 ? hs[Math.floor(F.aimRng() * hs.length)] : hs[0]);
+    const hsv = hs.filter(q => !q.veiled), pool = hsv.length ? hsv : hs;          // (v0.82.0, plan 29) one in the mist is passed over while anyone else stands
+    fightStart(F, u, id, aimK ? aimK : MOVES[id].aimBack && pool.length > 1 ? pool.reduce((b, q) => (q.x < b.x ? q : b)) : pool.length > 1 ? pool[Math.floor(F.aimRng() * pool.length)] : pool[0]);
   }
 }
 

@@ -46,3 +46,23 @@ This follows the order she meets them in a run: 1, 2, 3, then 4 to 11. Each one 
 - its MOVES data and notches, and its LORE entry (with what she says when she has it);
 - the auto-battle taught (js/auto.js);
 - Analyze and the Archive showing it.
+
+## Built (v0.82.0, 2026-12-09)
+
+The user on Tether Shot: "the animation looks great! keep up new ideas like that please and do the rest", and "the majority of the lore moves should be giving effects". So Tether Shot's haul now Slows, and all ten others were built in one go, each with its own poses and effects (js/plus/archer-lore.js):
+
+| Move | Effect besides damage | How it looks |
+|---|---|---|
+| Tether Shot | haul Slows 2 turns | knot, shot through, slack cord, winding haul, yank, catch |
+| Burrow Shot | never misses; clean Blinds | shot down at her toes, palm on the floor, a ridge runs under the stage, slabs burst up, dust cloud |
+| Pop Fly | big stagger, next turn later | skips off the floor twice, kicks it up, it hangs (slow motion), shot from one knee, crashes down |
+| Mist Veil | enemies aim at others; next shot crits | shot into the floor at her feet, mist rolls out and climbs round her, stays till she shoots |
+| Ghost Herd | every enemy; clean Slows all | the arrow breaks into a herd of spirit deer that gallop through them and leap away |
+| Rime Coffin | clean Freezes | breath on the head, crystals hang in its wake, frost lines, ice pillars close into a coffin |
+| Snare Line | pulls a hanging foe to the floor 2 turns, else delays | whirled weighted line, wraps it in coils, two drags with her heel set |
+| Knell | every enemy; clean Silences all | taps the head (ting), singing shot, the ring hums through each, then stops dead |
+| Kept Light | Revive on an ally | spark blown into the head, high arc, a paper lantern drifts down and hangs over them; burns up when used |
+| Still Second | four hits, next turn much later | the world goes grey and still, three more arrows hang beside the first, a snap, all land at once |
+| Thunderhead | clean Stuns | shot straight up, a storm cloud boils over the target, she brings her arm down, a branching bolt |
+
+Engine: party blows can Slow (slows), pull a foe down (ground), and Mist Veil's veil (enemies pass her over; her next shot crits). tools/loretest.js runs each in a real fight and prints what it did. Verdict pending.

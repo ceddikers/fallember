@@ -135,7 +135,10 @@ function autoValue(F, u, id, cmd, t, ctx) {
       if (b.quicken && !t.haste) v += autoBasic(F, t, ctx.foe) * 0.75;          // (Tailwind: Haste)
       // (v0.44.0) a status granted (Stoneskin's Protect): worth part of the blows it would soften, on whoever is in danger
       // (v0.53.0) on the whole party for a party move (Sanctuary); Regen is worth the health it would put back
-      if (b.grant) for (const h of m.party ? heroes : [t]) if (!fxHas(h, b.grant.id)) v += b.grant.id === 'protect' ? danger(h) * 0.35 + (h.hp < h.hpMax * 0.5 ? 40 : 0) : b.grant.id === 'regen' ? Math.min(h.hpMax - h.hp + danger(h) * 0.5, h.hpMax * 0.2) * 0.6 : 60;
+      if (b.grant) for (const h of m.party ? heroes : [t]) if (!fxHas(h, b.grant.id)) v += b.grant.id === 'protect' ? danger(h) * 0.35 + (h.hp < h.hpMax * 0.5 ? 40 : 0) : b.grant.id === 'regen' ? Math.min(h.hpMax - h.hp + danger(h) * 0.5, h.hpMax * 0.2) * 0.6 : b.grant.id === 'revive' ? (h.down ? 0 : 60 + h.hpMax * 0.25 * (danger(h) >= h.hp ? 1.2 : 0.35)) : 60;
+      // (v0.82.0, plan 29, Mist Veil) she slips out of the enemies' aim until her next turn, and her next shot crits: worth
+      // the blows she would have taken while others stand, and a share of a crit on her next shot
+      if (b.veil && !u.veiled && heroes.length > 1) v += danger(u) * 0.6 + autoBasic(F, u, ctx.foe) * 0.9 + (u.hp < u.hpMax * 0.4 ? 60 : 0);
     }
     if (m.ward && !v) v = 0;
   } else {
@@ -171,6 +174,9 @@ function autoValue(F, u, id, cmd, t, ctx) {
         if (push && dmg < e.hp) v += threat * push * (before.includes(e) ? 1.2 : 0.6);
         // Sunder: the plates go for the whole party's blows to come
         if (b.sunder && e.plates > 0) v += Math.min(b.sunder, e.plates) * e.plateEach * 3 * DMG_K * (e.boss ? 2 : 1);
+        // (v0.82.0, plan 29) slows: its turns come less often; ground: one out of reach is brought down for the swords
+        if (b.slows && !e.slow && dmg < e.hp) v += 40 + threat * 0.4 * (b.cleanOnly ? 0.7 : 1);
+        if (b.ground && dmg < e.hp) v += KITS[e.kind].aloft && !(e.grounded > 0) ? 160 + threat * 0.6 : threat * 0.35 * (before.includes(e) ? 1.2 : 0.6);
         if (b.inflict && !fxHas(e, b.inflict.id)) v += ['frozen', 'stun', 'sleep'].includes(b.inflict.id) && !(KITS[e.kind].immune || []).includes(b.inflict.id) ? 80 + threat * 0.8
           : b.inflict.id === 'weak' && dmg < e.hp ? 80 + threat * 0.5 : 80;          // (Weak: its next blows land softer)
         // (v0.53.0, plan 17) Lullaby: the one aimed at falls asleep on an in-time song, every enemy on an all-clean one

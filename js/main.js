@@ -419,6 +419,11 @@ function frame(now) {
   let dt = (now - App.last) / 1000;
   App.last = now;
   App.uiT += clamp(dt, 0, 0.1); App.live = true;
+  // (v0.85.0) a window (Options, the glossary, a yes/no) that just closed fades off what is under it, unless the close
+  // also changed the screen (that change brings its own transition)
+  const popNow = !!(Options.open || Glossary.open || Confirm.open || (typeof Coach !== 'undefined' && Coach.on));
+  if (App.popWas && !popNow && !UIA.setSnap && !(UIA.wipeSnap || (UIA.wipeT !== undefined && UIA.now() - UIA.wipeT < 0.8))) uiSettleStart(POP);
+  App.popWas = popNow;
   Music.update();          // (v0.22.0)
   // A hidden tab, an open window or a stall pauses the fight: a press is never judged against a clock
   // that jumped. Short slow frames are caught up in full, so the clock keeps real time.
@@ -710,8 +715,11 @@ function drawHud(t) {
   if (App.auto && !F.over) { uiText('Tab: stop', AW - 10, 16, { color: HY.faint, align: 'right' }); uiText('AUTO', AW - 58, 16, { font: 'M', n: 1, color: Math.floor(App.wall * 2) % 2 ? '#ffe08c' : '#ffc062', edge: 'line', align: 'right' }); }
   // the prompt, or how the fight ended
   LevelShow.update(); LevelShow.draw();          // (v0.41.0) a level being shown, over the stage
-  if (F.over && App.wall > App.overAt + overWait(F) && !LevelShow.on) {
+  // (v0.85.0) as a level-up starts, the banner and its lines fade and lift away while the camera moves in, not gone at once
+  const bnGo = LevelShow.on ? 1 - clamp((App.wall - LevelShow.t0) / 0.35, 0, 1) : 1;
+  if (F.over && App.wall > App.overAt + overWait(F) && bnGo > 0) {
     const won = F.over === 'won';
+    UI.g.save(); UI.g.globalAlpha *= smooth(bnGo); UI.g.translate(0, -Math.round((1 - bnGo) * 10));
     // (plan 30, Quickscale) a fight that ended with its flight
     uiText(F.qsAwayEnd ? 'IT GOT AWAY' : won ? 'VICTORY' : 'DEFEATED', AW / 2, 120, { font: 'M', n: 3, color: F.qsAwayEnd ? '#c8d4e4' : won ? '#ffc062' : '#e8503a', edge: 'line', align: 'center', track: 3, cut: true });
     uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won ? 'continue' : 'the run is over') : 'back to the map']], AW / 2, 144);
@@ -724,6 +732,7 @@ function drawHud(t) {
         uiText('Archer: "' + LORE[k].says + '"', AW / 2, y + 14, { color: HY.cream, edge: 'line', align: 'center' });
       });
     }
+    UI.g.restore();
   }
   const a = F.act, enemyTurn = a && a.actor.side === 'enemy', kind = a && !enemyTurn ? a.move.kind || (a.blows.length ? 'press' : '') : '';
   const party = F.units.filter(q => q.side === 'hero').length > 1;
@@ -1753,6 +1762,7 @@ const Options = {
     { label: 'Timing offset', tab: 'battle', get: () => (Settings.offset > 0 ? '+' : '') + Settings.offset + ' ms', step(d) { Settings.offset = clamp(Settings.offset + d * 5, -150, 150); }, hint: 'Raise it if well-timed presses are judged late.' },
     { label: 'Battle speed', tab: 'battle', get: () => ({ slow: 'Slow', calm: 'Calm', normal: 'Normal' })[Settings.pace] || 'Calm', step(d) { const L = ['slow', 'calm', 'normal'], i = L.indexOf(Settings.pace); Settings.pace = L[clamp((i < 0 ? 1 : i) + d, 0, 2)]; }, hint: 'How fast attacks play out. Slower gives you more time to press.' },          // (v0.56.0)
     { label: 'Text speed', tab: 'display', get: () => ({ slow: 'Slow', normal: 'Normal', fast: 'Fast', instant: 'Instant' })[Settings.textSpeed] || 'Normal', step(d) { const L = ['slow', 'normal', 'fast', 'instant'], i = L.indexOf(Settings.textSpeed); Settings.textSpeed = L[clamp((i < 0 ? 1 : i) + d, 0, 3)]; }, hint: 'How fast words appear in scenes and talk. Hold Space to skip ahead.' },          // (v0.56.0)
+    { label: 'In town', tab: 'display', get: () => (Settings.townRun === false ? 'Walk' : 'Run'), step() { Settings.townRun = Settings.townRun === false; }, hint: 'How he moves along the town street. Shift switches it there too.' },          // (v0.85.0)
     { label: 'Auto text', tab: 'display', get: () => (Settings.autoText ? 'On' : 'Off'), step() { Settings.autoText = !Settings.autoText; }, hint: 'Scenes and talk move on by themselves after each line.' },          // (v0.56.0)
     { label: 'Press timings', tab: 'battle', get: () => (Settings.practice ? 'On' : 'Off'), step() { Settings.practice = !Settings.practice; }, hint: 'Shows how early or late each press was (P).' },          // (v0.56.0: the ring itself is always shown)
     // (v0.32.0) volume in tenths: Off, 10% ... 100% (M and N still mute and unmute)
@@ -1816,8 +1826,8 @@ const Options = {
   draw() {
     if (Controls.open) { Controls.draw(); return; }          // (v0.33.0)
     const { X, Y, W, H } = this, L = this.list(), cur = this.cur();
-    uiBox(0, 0, AW, AH, 'rgba(10,5,5,0.6)');
     const w = UIA.now(), open = UIA.since('options', this.open, w), ps = UIA.since('options.row', this.tab + this.row, w), pt = UIA.since('options.tab', this.tab, w);
+    uiBox(0, 0, AW, AH, 'rgba(10,5,5,' + (0.6 * Math.min(1, uiEase(open, 0.12) * 1.4)).toFixed(3) + ')');          // (v0.85.0) the dim comes in with it
     uiPanel(X - Math.round((1 - uiEase(open, 0.12)) * 40), Y, W, H, 'OPTIONS', { big: false });
     // the tabs: the chosen one lit, with an ember line under it that sweeps out as it is chosen (as the glossary's)
     for (const T of this.tabs()) {
@@ -1846,7 +1856,7 @@ const Options = {
 // click is No.
 const Confirm = {
   open: false, text: '', yes: null, row: 1, X: 220, Y: 140, W: 200, H: 74,
-  ask(text, yes) { this.open = true; this.text = text; this.yes = yes; this.row = 1; Sfx.play('ui'); },
+  ask(text, yes) { this.open = true; this.text = text; this.yes = yes; this.row = 1; this.n = (this.n || 0) + 1; Sfx.play('ui'); },
   close(take) { const y = this.yes; this.open = false; this.yes = null; if (take && y) y(); else Sfx.play('uiBack'); },
   rowAt(x, y) { const ry = this.Y + 38; if (y < ry || y >= ry + 18) return -1; const mid = this.X + this.W / 2; return x >= this.X + 14 && x < mid ? 0 : x >= mid && x < this.X + this.W - 14 ? 1 : -1; },
   key(code) {
@@ -1857,8 +1867,10 @@ const Confirm = {
   hover(x, y) { const i = this.rowAt(x, y); if (i >= 0 && i !== this.row) { this.row = i; Sfx.play('uiMove'); } },
   click(x, y, button) { if (button === 2) { this.close(false); return; } const i = this.rowAt(x, y); if (i >= 0) this.close(i === 0); },
   draw() {
-    const { X, Y, W, H } = this, w = UIA.now();
-    uiBox(0, 0, AW, AH, 'rgba(10,5,5,0.55)');
+    // (v0.85.0) the box rises in as the screen dims, not there at once
+    const { X, W, H } = this, w = UIA.now(), k = uiEase(UIA.since('confirm', this.n, w), 0.12), Y = this.Y + Math.round((1 - k) * 12);
+    uiBox(0, 0, AW, AH, 'rgba(10,5,5,' + (0.55 * Math.min(1, k * 1.5)).toFixed(3) + ')');
+    UI.g.save(); UI.g.globalAlpha *= Math.min(1, k * 1.3);
     uiSlab(X, Y, W, H);
     uiText(this.text, X + W / 2, Y + 22, { color: '#fff3d6', align: 'center', edge: 'line' });
     ['Yes', 'No'].forEach((s, i) => {
@@ -1866,6 +1878,7 @@ const Confirm = {
       uiRow(bx, Y + 38, bw - 4, 18, on, w);
       uiText(s, bx + bw / 2, Y + 51, { color: on ? '#ffffff' : HY.body, align: 'center' });
     });
+    UI.g.restore();
   },
 };
 
@@ -2041,7 +2054,7 @@ const Glossary = {
   draw() {
     const { X, Y, W, H } = this, e = GLOSSARY[this.sel], w = UIA.now(), open = UIA.since('glossary', this.open, w), ps = UIA.since('glossary.sel', this.sel, w);
     const tab = this.tab(), pt = UIA.since('glossary.tab', tab, w);
-    uiBox(0, 0, AW, AH, 'rgba(10,5,5,0.6)');
+    uiBox(0, 0, AW, AH, 'rgba(10,5,5,' + (0.6 * Math.min(1, uiEase(open, 0.12) * 1.4)).toFixed(3) + ')');          // (v0.85.0)
     uiPanel(X - Math.round((1 - uiEase(open, 0.12)) * 40), Y, W, H, 'GLOSSARY', { big: false });
     // the tabs: the chosen one lit, with an ember line under it that sweeps out as it is chosen
     for (const T of this.tabs()) {

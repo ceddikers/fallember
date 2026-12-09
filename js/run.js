@@ -568,7 +568,13 @@ const RunUI = {
   mode: null, sel: 0, reward: null, shop: null, msg: null, t0: 0,
 
   open(mode) {
-    if (App.screen !== 'run') { this.visit = (this.visit || 0) + 1; uiWipeStart(); }
+    // (v0.85.0) out of a fight (or its level-up) the fight settles into this screen, whose entrance waits for it to show
+    // through; from anywhere else the doors close and open as before
+    if (App.screen !== 'run') {
+      this.visit = (this.visit || 0) + 1;
+      if (App.screen === 'fight' && uiSettleStart()) { const t = UIA.now() + SETTLE.dim + 0.08; UIA.v['run.screen'] = (this.n || 0) + 1; UIA.t['run.screen'] = t; UIA.v['run.side'] = this.visit; UIA.t['run.side'] = t; }
+      else uiWipeStart();
+    } else if (mode !== this.mode && !UIA.setSnap) uiSettleStart(FADE);          // (v0.85.0) one run screen to another: a quick fade
     // (v0.47.0) after an act's boss, the way on goes through the camp between acts
     const rs = typeof Run !== 'undefined' && Run.s;
     if (mode === 'map' && rs && rs.campNext) { rs.campNext = false; rs.actCamp = true; mode = 'rest'; }

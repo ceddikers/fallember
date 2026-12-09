@@ -741,7 +741,7 @@ const Street = {
     if (wx || wy || !on) W.goal = null;
     W.acc += dt;
     while (W.acc >= 1 / 60) { W.step(wx, wy); W.acc -= 1 / 60; }
-    this.cam += (this.camGoal() - this.cam) * (1 - Math.exp(-5 * dt));
+    this.cam += (this.camGoal() - this.cam) * (1 - Math.exp(-(Settings.townRun === false ? 5 : 8) * dt));          // (v0.85.0: keeps up when he runs)
   },
 
   // The whole scene, in place of the fight's stage, while the game is in town.
@@ -818,6 +818,8 @@ const Street = {
   key(code) {
     if (code === 'Escape') { Options.open = true; Sfx.play('ui'); return true; }
     if (code === 'Tab') { Sfx.play('ui'); Town.open('town'); return true; }
+    // (v0.85.0) the user: "add a run toggle/make movement in hub town faster". Shift: run or walk (kept in Settings)
+    if (DODGE_KEYS.has(code)) { Settings.townRun = Settings.townRun === false; Store.save(); Sfx.play('uiMove'); return true; }
     if (ACT_KEYS.has(code)) { const P = this.near(); if (P) this.enter(P); return true; }
     return false;
   },
@@ -855,7 +857,7 @@ const Street = {
     } else UIA.since('street.at', '');
     if (Town.msg && App.wall - Town.msg.t0 < 1.8) uiText(Town.msg.text, AW / 2, AH - 22, { color: '#ffe08c', edge: 'line', align: 'center' });
     uiText(VERSION, AW - 7, AH - 7, { color: HY.body, edge: 'line', align: 'right' });
-    uiKeys([['ARROWS', 'walk'], ['SPACE', 'enter'], ['TAB', 'list'], ['ESC', 'options']], 320, AH - 5);
+    uiKeys([['ARROWS', Settings.townRun === false ? 'walk' : 'run'], ['SHIFT', Settings.townRun === false ? 'run' : 'walk'], ['SPACE', 'enter'], ['TAB', 'list'], ['ESC', 'options']], 320, AH - 5);
   },
 };
 
@@ -868,7 +870,7 @@ const Street = {
 // He is only ever drawn from the five sides his own head and jacket are drawn for (E, SE and their
 // mirrors): turning round, he passes through the two that face the camera.
 const Walker = {
-  x: 760, d: 0, dir: 1, vx: 0, vd: 0, gy: 0, ang: Math.PI / 4, rig: null, st: {}, acc: 0, idle: 9, goal: null, key: '', SPEED: 128,
+  x: 760, d: 0, dir: 1, vx: 0, vd: 0, gy: 0, ang: Math.PI / 4, rig: null, st: {}, acc: 0, idle: 9, goal: null, key: '', SPEED: 128, RUN: 250,          // (v0.85.0: RUN, his pace with running on)
   // x: along the street. d: toward the camera (+) or the houses (-) from the middle of the street, in art
   // pixels on the screen. gy: the height of the ground under him, eased so a step is climbed, not jumped.
 
@@ -896,7 +898,7 @@ const Walker = {
       else { wx = Math.abs(dx) < 3 ? 0 : Math.sign(dx); wy = Math.abs(dd) < 3 ? 0 : Math.sign(dd); }
     }
     // (depth is squashed on the screen by the camera's tilt, so the same pace covers fewer pixels that way)
-    const n = Math.hypot(wx, wy) || 1, tvx = wx / n * this.SPEED, tvd = wy / n * this.SPEED * T;
+    const sp = Settings.townRun === false ? this.SPEED : this.RUN, n = Math.hypot(wx, wy) || 1, tvx = wx / n * sp, tvd = wy / n * sp * T;
     const ax = (tvx * this.vx < 0 ? 2200 : 900) * dt, ad = (tvd * this.vd < 0 ? 2200 : 900) * T * dt;
     this.vx += clamp(tvx - this.vx, -ax, ax); this.vd += clamp(tvd - this.vd, -ad, ad);
     this.x += this.vx * dt; this.d += this.vd * dt;

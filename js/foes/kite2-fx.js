@@ -11,7 +11,8 @@ Object.assign(FX_KINDS, {
   // The line: from (x0, y0) to (x1, y1) on the floor, drawn out from the end nearest the Kite over half a second
   kgLine(q, e, u, dt) {
     const K = e.u, F = View.F, L = e.L, T = e.t0 + dt;
-    if (!F || K.down || K.mem.kg !== L) {
+    const A = F && F.act && F.act.actor === K ? F.act : null, past = A && (A.blows.length ? T > A.blows[A.blows.length - 1].L + 0.12 : T > A.t0 + (A.move.kgPass || 1));
+    if (!F || K.down || K.mem.kg !== L || past) {
       // gone: when the Kite has gone through it, it fades out quickly
       if (e.goneT == null) e.goneT = T;
       if (T - e.goneT > 0.25) { e.life = 0; return; }

@@ -1,7 +1,7 @@
 'use strict';
 // Shared constants and small helpers. Every other script relies on these.
 
-const VERSION = 'v0.84.0';
+const VERSION = 'v0.85.0';
 // The game's name, a draft (2026-12-05, the user: "maybe.. Fallember"). On the title it is a logo (js/logo-data.js,
 // made by tools/mklogo.py, which has its own copy of the name); this is for the name written as text.
 const GAME_NAME = 'FALLEMBER';
@@ -78,7 +78,7 @@ function cssRGB(c) {
 const view = { s: 1, ox: 0, oy: 0 };
 
 // Player options. The first three are the timing options the plan asks for from the first build.
-const Settings = { windows: 'normal', offset: 0, practice: false, sound: true, music: true, blur: true, heroLook: 'gc', enemyLook: 'gc', motion: 'full', sfxVol: 10, musicVol: 10, bgMute: true, keys: {}, pace: 'calm', textSpeed: 'normal', autoText: false };          // (v0.56.0: pace, the fight's speed)          // (v0.33.0: keys: the player's own key for an action)          // (v0.32.0: volumes in tenths, mute while hidden)
+const Settings = { windows: 'normal', offset: 0, practice: false, sound: true, music: true, blur: true, heroLook: 'gc', enemyLook: 'gc', motion: 'full', sfxVol: 10, musicVol: 10, bgMute: true, keys: {}, pace: 'calm', textSpeed: 'normal', autoText: false, townRun: true };          // (v0.85.0: townRun, he runs in town)          // (v0.56.0: pace, the fight's speed)          // (v0.33.0: keys: the player's own key for an action)          // (v0.32.0: volumes in tenths, mute while hidden)
 // (v0.56.0) Battle speed (the user: "the attacks maybe go a bit too fast"). The whole fight clock runs at this share of
 // real time, so every swing, wind-up and landing comes slower, and each timing window lasts longer in real time with it.
 // Calm is the default; Normal is the speed every move was made at.

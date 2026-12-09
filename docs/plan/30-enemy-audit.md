@@ -437,6 +437,45 @@ hit; the stillness: don't hit it up close; the tail: break it).
   (caught at skill 0.4/0.7/0.9): hero alone 12/15/19, hero and mage 15/22/24, with the duelist 23/37/38; no losses.
   Test fights: qsAlone, qsPair (beside a Tusker). GIFs docs/look/foes/quickscale.gif, quickscale-caught.gif. No lore
   entry yet.
+- **Storm Kite's glide line** (js/foes/kite2-moves.js, kite2-fx.js): it picks its next move a turn ahead. When that is
+  Wind Glide or Gale it flicks a spark down to the floor and a faint, broken line of static creeps across the floor:
+  Glide's from it through one of the party and on past them (it dives along it), Gale's through two of them. The line
+  stays until its turn (it brightens as it goes) and is gone once it has passed. It always waits for at least one of the
+  party's turns after drawing a line. Whoever stands on the line is hit; nobody else is. Swap them out and the one coming
+  in stands 24 px beside the line ("OFF THE LINE"); with nobody on it, it flies (or blows) its line through empty air.
+  Glide lines pick another of the party over him about 70% of the time (he can't be swapped out). Statuses: Glide Line /
+  Gale Line on it, On the Line on the fighter. Auto-battle swaps out whoever is on a line, but never swaps a newcomer
+  straight back out before a Kite has moved (three kites' lines made it swap forever). Test fights: kgLine, kgGale
+  (tough kite, party of three and a bench). GIF docs/look/foes/kite-line.gif (it hits), still kite-line-swap.png.
+  Unsure: one swapped in stays at the side spot until they are swapped again (no walk back).
+- **Thunder Ram's head to head** (js/foes/ram2-moves.js, ram2-fx.js): about 3 turns in 10 (never its first move, never
+  twice running) it stamps twice, swings its head round, lowers its horns at one of the party and snorts (Head to Head:
+  a stance). It waits with its head low, horns buzzing violet, an arc between the tips; a violet ring crackles on the
+  floor under the one it faces (Faced Down icon), and that fighter always gets a turn first. Their Attack on it becomes
+  Lock Horns: they run in and meet the horns, each press is a shove (violet clash, the ram shoved back), in their own
+  style: hero 3 presses, mage Q W E keys first, duelist a key string, archer one held draw let go at the notch, healer a
+  call of three answered. Then the heave. 60% of the presses in time (clean 1, good 0.75) wins: THROWN ASIDE, it is
+  Stunned and loses its turn, and the heave hits (1.2 STR / 1.3 MAG). Lost: OVERPOWERED, it tosses them back and comes
+  straight after them with Point Blank (1.5 STR, a short run, its own turn keeps its place). Left alone: on its turn it
+  charges the place it faced (whoever stands there now) with a harder Thunder Charge (x1.35, a bellow first). Breaking
+  it calls the challenge off. Auto-battle takes it up only when this fight's presses have gone well. Test fights:
+  rmHorns (at the hero), rmHorns_mage/_duelist/_archer/_healer. GIF docs/look/foes/ram-horns.gif.
+- **Ember Whelp's hiccups** (js/foes/whelp2-moves.js, whelp2-fx.js): it picks its next move a turn ahead; when that is a
+  fire move (Ember Breath, Ember Fall) its throat glows coal-bright from then on (a slow pulse, light under its chin, a
+  curl of smoke from its nose). A clean hit on it while it glows (one a move) gives a hiccup: a beat after the flinch it
+  jumps, head jerked up, jaw clacked shut, a puff of smoke with a spark in it, HIC! n/3. Its fire going off as it should
+  clears the hiccups, so the three must come in one glow. At three its fire move is Backfire: it draws breath, cheeks
+  full, hiccups, fire comes out of its nose in two jets, "ah... CHOO": the sneeze throws its head down and the fire
+  bursts round its own face (9% of its health), and onto any whelp within 120 px (7% of theirs, licks of fire, soot).
+  It shakes its head, blinks, and puffs one smoke ring. The move is spent. Statuses: Hot Throat, Hiccups n.
+  Auto-battle favours clean hitters on a glowing whelp. Test fights: whHiccup (two hiccups already, glowing),
+  whHiccup0, whBrood (beside a second whelp). GIF docs/look/foes/whelp-hiccup.gif. Any hit (not only clean ones) was
+  first tried: every fire move backfired with three of the party acting between its turns.
+- Area 2 balance (tools/area2bal.js 20, before → after, wins at 40/60/80%): Three Storm Kites 19/20/20 → 20/20/20 (health
+  left at 40% 51% → 68%); Ram, Kite and Jackal 13/20/20 → 16/20/20; Hunter's Nest (two kites) 5/19/20 → 12/20/20; Two
+  Thunder Rams 20/20/20 both; Elite two Rams 14/20/20 → 13/20/20; Two Ember Whelps 15/19/20 → 12/19/20; Whelp, Ram and
+  Kite 8/19/20 → 12/19/20; Elite three Whelps 10/20/20 → 7/18/20; Dragon stand-in 1/14/20 → 2/14/20. The kites lose the
+  most: the auto-battle dodges every line with a free swap.
 
 ## 11. The rare runaway (the user, 2026-12-09: "rare run away i want" ... "rare forge material is good and decent exp")
 

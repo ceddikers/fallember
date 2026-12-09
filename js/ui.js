@@ -35,7 +35,7 @@ function uiEnd(ctx) {
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.imageSmoothingEnabled = src === UI.big;
   ctx.drawImage(src, view.ox, view.oy, Math.round(VW * view.s), Math.round(VH * view.s));
-  ctx.restore();  if (ctx === App.ctx) uiWipeCover(ctx);          // (v0.34.0)
+  ctx.restore();  if (ctx === App.ctx) { uiSettleCover(ctx); uiWipeCover(ctx); }          // (v0.34.0; v0.85.0 the settle)
 }
 
 // ---------------------------------------------------------------- fonts
@@ -493,6 +493,37 @@ function uiWipeCover(ctx) {
     for (const [col, w] of [[HY.hot[3], 5], [HY.hot[1], 2.5], [HY.hot[0], 1]]) { ctx.strokeStyle = col; ctx.lineWidth = w * u; ctx.beginPath(); ctx.moveTo(e0, 0); ctx.lineTo(e1, H); ctx.stroke(); }
   };
   door(1); door(-1);
+  ctx.restore();
+}
+// (v0.85.0) Leaving a fight: the user found the doors after a fight "jarring". The fight's last frame is held instead,
+// darkens and eases a little closer (SETTLE.dim seconds), then melts into the next screen (SETTLE.fade), whose own
+// entrance starts as it shows through. No black frame, no slam.
+// (v0.85.0) The user: "make sure everything has a transition when needed and doesnt just hop screens". A change of
+// screen inside a run or the town uses the same held frame, briefly: FADE (no push, little dark) while the new one deals in.
+const SETTLE = { dim: 0.42, fade: 0.45, push: 0.035, dark: 0.8 };
+const FADE = { dim: 0.06, fade: 0.26, push: 0.012, dark: 0.35 };
+const POP = { dim: 0.01, fade: 0.18, push: 0, dark: 0 };          // a window closing
+function uiSettleStart(o = SETTLE) {
+  if (!uiMotion() || !App.live) return false;
+  const c = App.canvas;
+  let snap = null;
+  try { if (c && c.width) { snap = document.createElement('canvas'); snap.width = c.width; snap.height = c.height; snap.getContext('2d').drawImage(c, 0, 0); } } catch (e) { snap = null; }
+  if (!snap) return false;
+  UIA.setT = UIA.now(); UIA.setSnap = snap; UIA.setO = o;
+  if (o === SETTLE) Sfx.play('whoosh');
+  return true;
+}
+// the held frame, over everything (from uiEnd)
+function uiSettleCover(ctx) {
+  const S = UIA.setSnap;
+  if (!S) return;
+  const o = UIA.setO || SETTLE, q = UIA.now() - UIA.setT, L = o.dim + o.fade;
+  if (q >= L || q < 0) { UIA.setSnap = null; return; }
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  const dk = smooth(clamp(q / o.dim, 0, 1)), z = 1 + o.push * easeOut(clamp(q / L, 0, 1)), a = 1 - smooth(clamp((q - o.dim) / o.fade, 0, 1));
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a;
+  ctx.drawImage(S, W / 2 - W * z / 2, H / 2 - H * z / 2, W * z, H * z);
+  ctx.fillStyle = 'rgba(11,8,9,' + (o.dark * dk).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
   ctx.restore();
 }
 function uiWipeDraw(at) {          // at: how far in, if the caller keeps its own clock (the fight's opening)

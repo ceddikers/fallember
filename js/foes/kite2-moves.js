@@ -36,13 +36,13 @@ function kgLineFor(F, u, id) {
   if (id === 'ktGlide') {
     for (const h of hs) {
       const dx = h.x - u.x, dy = h.y - u.y, l = Math.hypot(dx, dy) || 1;
-      const L = { x0: u.x - 6 * dx / l, y0: u.y - 6 * dy / l, x1: h.x + KG_PAST * dx / l, y1: h.y + KG_PAST * dy / l };
+      const L = { x0: u.x - 6 * dx / l, y0: u.y - 6 * dy / l, x1: h.x + KG_PAST * dx / l, y1: h.y + KG_PAST * dy / l, px: h.x, py: h.y };
       if (kgOnNow(F, L).length === 1) cands.push({ L, w: h.kind === 'hero' && hs.length > 1 ? 1 : 2.4 });
     }
   } else {
     for (let i = 0; i < hs.length; i++) for (let j = i + 1; j < hs.length; j++) {
       const a = hs[i], b = hs[j], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1;
-      const L = { x0: a.x - 40 * dx / l, y0: a.y - 40 * dy / l, x1: b.x + 40 * dx / l, y1: b.y + 40 * dy / l };
+      const L = { x0: a.x - 40 * dx / l, y0: a.y - 40 * dy / l, x1: b.x + 40 * dx / l, y1: b.y + 40 * dy / l, px: a.x, py: a.y };
       if (kgOnNow(F, L).length === 2) cands.push({ L, w: a.kind === 'hero' || b.kind === 'hero' ? 1 : 1.6 });
     }
     // only one standing (or no pair lines up): through one, like the glide
@@ -83,11 +83,11 @@ KITS.kite.ai = kgAi;
   const G = MOVES.ktGlide, b = G.blows[0];
   MOVES.kgGlideEmpty = { name: 'Wind Glide', who: 'kite', reach: G.reach, delay: G.delay, kgEmpty: true,
     lead: G.lead.concat(b.keys.map(k => [b.at + k[0], k[1], k[2], k[3]]), G.tail.map(k => [b.at + k[0], k[1], k[2], k[3]])),
-    blows: [], tail: [], end: b.at + G.end };
+    blows: [], tail: [], end: b.at + G.end, kgPass: b.at + 0.12 };
   const A = MOVES.ktGale;
   MOVES.kgGaleEmpty = { name: 'Gale', who: 'kite', ranged: true, delay: A.delay, kgEmpty: true,
     lead: A.lead.concat(...A.blows.map(q => q.keys.map(k => [q.at + k[0], k[1], k[2], k[3]])), A.tail.map(k => [A.blows[2].at + k[0], k[1], k[2], k[3]])),
-    blows: [], tail: [], end: A.blows[2].at + A.end };
+    blows: [], tail: [], end: A.blows[2].at + A.end, kgPass: A.blows[2].at + 0.12 };
 }
 {
   const mf0 = makeFight;
@@ -114,18 +114,17 @@ KITS.kite.ai = kgAi;
         on = kgOnNow(F, kg);
         if (!on.length) {
           // nobody on it: it flies its line through empty air (aimed at the place it was drawn through, for the look)
-          const near = F.living('hero').filter(h => !h.off).sort((p, q) => kgDist(kg, p.x, p.y).d - kgDist(kg, q.x, q.y).d)[0];
+          const near = F.living('hero').filter(h => !h.off).sort((p, q) => Math.hypot(p.x - kg.px, p.y - kg.py) - Math.hypot(q.x - kg.px, q.y - kg.py))[0];
           if (near) target = near;
           moveId = moveId === 'ktGlide' ? 'kgGlideEmpty' : 'kgGaleEmpty';
         } else target = on[0];
       }
     }
+    if (actor.kind === 'kite') actor.mem.kgOn = on && on.length && moveId === 'ktGale' ? on : null;
     const r = fs0(F, actor, moveId, target);
     const a = F.act;
     if (a && a.actor === actor && kg) {
       a.kg = kg;
-      // Gale: its gusts only at those on the line, in turn
-      if (on && on.length && moveId === 'ktGale') { a.blows.forEach((b, i) => { b.tgt = on[i % on.length]; }); a.target = a.blows[0].tgt; }
     }
     return r;
   };
@@ -136,6 +135,7 @@ KITS.kite.ai = kgAi;
     const a = F.act;
     fe0(F);
     if (!a || F.over) return;
+    if (a.actor.kind === 'kite') for (const h of F.units.concat(F.bench || [])) h.kgIn = false;
     if (a.actor.kind === 'kite') { a.actor.mem.kg = null; if (!a.actor.down) { kgPlan(F, a.actor); kgWait(F, a.actor); } }
   };
 }
@@ -148,13 +148,14 @@ KITS.kite.ai = kgAi;
     const ok = sw0(F, out, inn);
     if (ok) {
       inn.kgHome = out.kgHome || null; out.kgHome = null;
+      inn.kgIn = true;          // (the auto-battle won't swap them straight back out before a Kite has moved)
       if (onIt) {
         const home = { x: inn.x, y: inn.y }, dx = onIt.x1 - onIt.x0, dy = onIt.y1 - onIt.y0, l = Math.hypot(dx, dy) || 1;
         // the side away from the others
         let best = null;
         for (const s of [1, -1]) {
           const x = home.x + s * -dy / l * KG_ASIDE, y = home.y + s * dx / l * KG_ASIDE;
-          const room = Math.min(...F.units.filter(q => q !== inn && !q.down).map(q => Math.hypot(q.x - x, q.y - y)));
+          const room = Math.min(...F.units.filter(q => q !== inn && !q.down).map(q => Math.hypot(q.x - x, q.y - y))) - (lines.some(M => kgDist(M, x, y).d < KG_NEAR) ? 1000 : 0);          // (and off every other line, when it can be)
           if (!best || room > best.room) best = { x, y, room };
         }
         inn.kgHome = inn.kgHome || home;
@@ -165,6 +166,14 @@ KITS.kite.ai = kgAi;
     return ok;
   };
 }
+// Gale: its gusts only at those on the line, in turn (laid in as the move starts, before anyone hears of it)
+MOVES.ktGale.plan = (F, a) => {
+  const on = a.actor.mem && a.actor.mem.kgOn;
+  if (!on) return;
+  a.actor.mem.kgOn = null;
+  a.blows.forEach((b, i) => { b.tgt = on[i % on.length]; });
+  a.target = a.blows[0].tgt;
+};
 KITS.kite.glideLine = true;
 KITS.kite.moves.push('kgGlideEmpty', 'kgGaleEmpty');
 // test fights: the party of three with a bench; the Kite's first move is the glide (its line through one of them), or Gale
@@ -175,13 +184,13 @@ FIGHTS.kgGale = Object.assign({}, FIGHTS.kgLine, { name: 'The Glide Line (Gale)'
 // ---------------------------------------------------------------- the party's auto-battle (js/auto.js asks kgThreat)
 // one of the party on its line, with a fit one on the bench: swap them out of it
 function kgThreat(F, h) {
-  return F.units.some(k => k.kind === 'kite' && !k.down && k.mem.kg && kgOnLine(k.mem.kg, h));
+  return !h.kgIn && F.units.some(k => k.kind === 'kite' && !k.down && k.mem.kg && kgOnLine(k.mem.kg, h));
 }
 
 // ---------------------------------------------------------------- its status icons (main.js unitStatuses asks kgStatuses)
 function kgStatuses(F, u, add) {
   if (u.side === 'enemy') { if (u.kind === 'kite' && !u.down && u.mem.kg) add(u.mem.kg.move === 'ktGale' ? 'galeLine' : 'glideLine'); return; }
-  if (kgThreat(F, u)) add('onLine');
+  if (F.units.some(k => k.kind === 'kite' && !k.down && k.mem.kg && kgOnLine(k.mem.kg, u))) add('onLine');
 }
 if (typeof GLOSSARY !== 'undefined') {
   const es = [

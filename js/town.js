@@ -79,6 +79,7 @@ const Town = {
 
   open(mode, keep) {
     if (App.screen !== 'town') { this.visit++; uiWipeStart(); }
+    else if (mode !== this.mode && !UIA.setSnap) uiSettleStart(FADE);          // (v0.85.0) one place in town to another: a quick fade
     App.screen = 'town'; App.runKind = null;
     this.mode = mode; this.n++; this.arm = null; this.t0 = App.wall;
     if (!['gate', 'kit', 'pick', 'art', 'charge'].includes(mode)) Bank.who = 'hero';          // (outfitting someone else is the Gate's business only)

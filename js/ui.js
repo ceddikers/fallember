@@ -468,14 +468,39 @@ const uiKeyAt = (x, y) => (UI.keyHits || []).slice().reverse().find(h => x >= h.
 // (v0.34.0) A change of screen first closes on the old one: it is kept, and two dark doors with ember edges
 // slide in from the sides and meet along the slanted seam (WIPE_CLOSE seconds). Then they part on the new one.
 const WIPE_CLOSE = 0.3;
-function uiWipeStart() {
+function uiWipeStart(hold = 0, card = null) {
+  UIA.wipeHold = 0; UIA.wipeCard = null;
   if (!uiMotion() || !App.live) return;
   let snap = null;
   const c = App.canvas;
   try { if (c && c.width) { snap = document.createElement('canvas'); snap.width = c.width; snap.height = c.height; snap.getContext('2d').drawImage(c, 0, 0); } } catch (e) { snap = null; }
   UIA.wipeT = UIA.now(); UIA.wipeSnap = snap; UIA.wipeClose = snap ? WIPE_CLOSE : 0;
+  UIA.wipeHold = hold; UIA.wipeCard = card;
   if (snap) Sfx.play('whoosh');
-  Sfx.play('wipe', UIA.wipeClose);
+  if (card) Sfx.play('cardIn', UIA.wipeClose + 0.04);
+  Sfx.play('wipe', UIA.wipeClose + hold);
+}
+// (v0.86.1) The user: going from the map to a stop that isn't a fight (an event, a rest, a shop) should have "a screen
+// transition", smoother than the quick fade. The doors close on the map, the stop's name is struck onto a slab in the
+// dark for STOP_CARD.hold seconds, then the doors part on the stop, whose own entrance plays as they open.
+const STOP_CARD = { hold: 0.75 };
+function uiStopCard(title, sub) {
+  if (!uiMotion() || !App.live) return false;
+  uiWipeStart(STOP_CARD.hold, { title, sub });
+  return !!UIA.wipeCard;
+}
+// when a screen opened now should start its entrance (behind the doors, as they part)
+const uiWipeOpensAt = () => (UIA.wipeT || 0) + (UIA.wipeClose || 0) + (UIA.wipeHold || 0);
+// the card in the dark: a slab slashed in from the right, the name struck on it, a line under it; it fades as it ends
+function uiCardDraw(C, c, hold) {
+  const g = UI.g, cx = AW / 2, cy = AH / 2 - 8, k = uiEase(c, 0.16), out = clamp((c - (hold - 0.14)) / 0.14, 0, 1);
+  if (k <= 0) return;
+  g.save(); g.globalAlpha = 1 - out;
+  g.translate(Math.round((1 - k) * 90), 0);
+  uiCut(cx - 190, cy - 22, 380, 46, { cut: 'left', lean: 16, fade: 30, embers: 8 });
+  uiText(C.title, cx, cy + 8, { font: 'M', n: 2, color: c < 0.2 ? '#ffffff' : '#ffd08a', align: 'center', track: 4, cut: true });
+  g.restore();
+  if (C.sub && c > 0.2) { g.globalAlpha = Math.min(1, (c - 0.2) / 0.15) * (1 - out); uiText(C.sub, cx, cy + 40, { color: HY.body, edge: 'line', align: 'center' }); g.globalAlpha = 1; }
 }
 // The closing half, on the page's canvas at full size, over everything (from uiEnd).
 function uiWipeCover(ctx) {
@@ -528,8 +553,8 @@ function uiSettleCover(ctx) {
 }
 function uiWipeDraw(at) {          // at: how far in, if the caller keeps its own clock (the fight's opening)
   if (at === undefined && UIA.wipeT === undefined) return;
-  const q = at !== undefined ? at : UIA.now() - UIA.wipeT - (UIA.wipeClose || 0);
-  if (q < 0) { uiBox(0, 0, AW, AH, '#0b0809'); return; }
+  const q = at !== undefined ? at : UIA.now() - UIA.wipeT - (UIA.wipeClose || 0) - (UIA.wipeHold || 0);
+  if (q < 0) { uiBox(0, 0, AW, AH, '#0b0809'); if (at === undefined && UIA.wipeCard) uiCardDraw(UIA.wipeCard, UIA.now() - UIA.wipeT - (UIA.wipeClose || 0), UIA.wipeHold || 0); return; }
   if (q > 0.45 || q < 0) return;
   // (v0.40.0) no hot line drawn down the seam first: the user saw it as "a rogue slash appearing at the very end"
   const d = Math.round(uiEase(q, 0.4) * AW * 0.75);

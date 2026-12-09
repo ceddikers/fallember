@@ -129,6 +129,22 @@ const NEW_WEAPONS = {
 NEW_WEAPONS.seamcutter = { name: 'Seamcutter', slot: 'weapon', who: 'duelist', rar: 4, relic: true, sable: true, stat: { str: 28, spd: 3, crit: 6 },
   fx: { dodgeFocus: 1, dodgeHaste: 1 }, text: 'A dodge in time gives 1 Focus and 1 turn of Haste.',
   fx5: { dodgeFocus: 2, dodgeHaste: 1 }, text5: 'A dodge in time gives 2 Focus and 1 turn of Haste.', embers: 200 };
+// (plan 35) relic weapons that change how one of the party plays (the user: "some more unique selections of relics");
+// found whole, like the others (their rules: js/engine.js sigAfter; their moments on screen: js/sigfx.js)
+Object.assign(NEW_WEAPONS, {
+  stormLens:   { name: 'Stormglass Lens', slot: 'weapon', who: 'mage', rar: 4, relic: true, stat: { mag: 26, crit: 6 },
+    fx: { lensBreak: 0.33 }, text: 'When one of her spells breaks an enemy, lightning jumps to every other enemy and fills its break bar by a third.',
+    fx5: { lensBreak: 0.5 }, text5: 'When one of her spells breaks an enemy, lightning jumps to every other enemy and fills its break bar by half.', embers: 200 },
+  wyrmchain:   { name: 'Wyrmchain Foil', slot: 'weapon', who: 'duelist', rar: 4, relic: true, stat: { str: 26, crit: 8 },
+    fx: { chainThird: 0.6 }, text: 'Every third clean hit in one of his attacks also strikes another enemy, for 60% of its damage.',
+    fx5: { chainThird: 0.9 }, text5: 'Every third clean hit in one of his attacks also strikes another enemy, for 90% of its damage.', embers: 200 },
+  thornstring: { name: 'Thornstring', slot: 'weapon', who: 'archer', rar: 4, relic: true, stat: { str: 24, def: 6 },
+    fx: { thornShot: 0.6 }, text: "When an enemy's hit gets through to her, she shoots back at once, for 60% of her Loose's damage.",
+    fx5: { thornShot: 0.9 }, text5: "When an enemy's hit gets through to her, she shoots back at once, for 90% of her Loose's damage.", embers: 200 },
+  mothGlass:   { name: 'Moth-Glass Lantern', slot: 'weapon', who: 'healer', rar: 4, relic: true, stat: { mag: 24, res: 8 },
+    fx: { mothBlind: 2 }, text: 'When she blocks a hit cleanly, the attacker gets Blind for 2 turns.',
+    fx5: { mothBlind: 3 }, text5: 'When she blocks a hit cleanly, the attacker gets Blind for 3 turns.', embers: 200 },
+});
 Object.assign(GEAR, NEW_WEAPONS);
 for (const id in NEW_WEAPONS) {
   const G = GEAR[id];
@@ -180,6 +196,7 @@ const WEAPON_LOOKS = {
   stormFolio:  { cover: ['#16122a', '#2a2450', '#4a3e80', '#7a6ab8'], trim: ['#6a5a20', '#c8a840', '#f8e070', '#ffffd0'], corners: 'bands', emblem: 'rune', crystal: ['#4a3a9a', '#a890ff', '#f0e8ff', '#ffffff'], w: 0.92 },
   crestGrimoire: { cover: ['#3a0a10', '#7a1a20', '#b83030', '#f06048'], trim: ['#7a5a20', '#c8962e', '#f4d27a', '#fff4c8'], corners: 'caps', emblem: 'eye', crystal: ['#8a1a1a', '#ff5a3a', '#ffd0a0', '#ffffff'], feather: ['#5a0a10', '#c02030', '#ff7060', '#ffd8c8'] },
   tideTome:    { cover: ['#0a1a2a', '#16344e', '#2a5a7e', '#5a90b8'], trim: ['#2a5a5a', '#4aa098', '#9ae8d8', '#f0fffa'], corners: 'studs', emblem: 'moon', crystal: ['#1a5a8a', '#5ac8f0', '#d0f4ff', '#ffffff'], w: 1.08, h: 1.08 },
+  stormLens:   { cover: ['#0c0e1a', '#1c2236', '#323c5c', '#56648c'], trim: ['#3a4250', '#8a96aa', '#d4dcec', '#ffffff'], corners: 'bands', emblem: 'eye', crystal: ['#3a2a9a', '#8a7aff', '#d8f0ff', '#ffffff'], glow: '#a8b8ff', w: 0.96, h: 1.06 },          // (plan 35, a relic)
   heartGrimoire: { cover: ['#2a1a0a', '#5a3a14', '#9a6a24', '#d8a848'], trim: ['#8a7a5a', '#e8dcc0', '#fffaf0', '#ffffff'], corners: 'caps', emblem: 'star', crystal: ['#c08a2a', '#ffe08a', '#fffae0', '#ffffff'], glow: '#ffe8a0' },
   starCanticle: { cover: ['#0a0818', '#1a1638', '#2e2a60', '#5a52a0'], trim: ['#8a7aba', '#d8d0ff', '#ffffff', '#ffffff'], corners: 'caps', emblem: 'star', crystal: ['#5a6ae0', '#b8c8ff', '#ffffff', '#ffffff'], glow: '#c8d4ff', aura: 'stars', w: 1.1, h: 1.12 },
 
@@ -198,6 +215,7 @@ const WEAPON_LOOKS = {
   heartsting:  { len: 28, w: 1.0, steel: ['#2a0814', '#8a1a40', '#f07098', '#ffffff'], guard: 'swept', guardC: ['#2a0a12', '#6a1a2a', '#e0607a', '#ffc0d0'], core: ['#8a0a3a', '#ff3a7a', '#ffd0e4', '#ffffff'], glow: '#ff4a7a' },
   // (plan 21) Sable's blade, cut down to his length: a pale ash slab, black cracks, a dark spine and a square end
   seamcutter:  { len: 28, w: 1.8, blade: 'slab', steel: ['#3a3a48', '#8e8ea0', '#b8b8c6', '#ffffff'], guard: 'bar', guardC: ['#141218', '#3a3644', '#6a6a7c', '#b8b8c6'], ribbon: ['#05040a', '#141018', '#2a2434', '#4a4458'] },
+  wyrmchain:   { len: 28, w: 1.2, steel: ['#141020', '#3e3458', '#8a7ab8', '#ece4ff'], guard: 'ring', guardC: ['#1a1424', '#463a5a', '#8e7aa8', '#d8c8f0'], core: ['#3a1a7a', '#8a5aff', '#e0d0ff', '#ffffff'], ribbon: ['#100c18', '#2a2238', '#4e4266', '#7a6a98'], glow: '#9a7aff' },          // (plan 35, a relic)
   lastLight:   { len: 28, w: 1.0, steel: ['#7a5a1c', '#e0b040', '#fff0a0', '#ffffff'], guard: 'swept', guardC: ['#3a2a0c', '#9a7020', '#ffe080', '#ffffff'], core: ['#c08a20', '#fff0a0', '#ffffff', '#ffffff'], ribbon: ['#c8c0e0', '#f4f0ff', '#ffffff', '#ffffff'], glow: '#fff0a0', aura: 'motes' },
 
   // ---------------------------------------------------------------- bows
@@ -214,6 +232,7 @@ const WEAPON_LOOKS = {
   runeWarbow:  { wood: ['#0a0e12', '#2a3440', '#5a6a7a', '#9aaab8'], tips: ['#1a2228', '#3e4a56', '#8a9aa8', '#d8e8f0'], grip: ['#0e4a5a', '#2a8a98', '#7ae0e8', '#e0ffff'], len: 13.5, bend: 2.8, wraps: 2, rune: ['#0e4a5a', '#3ad0d8', '#c8fff8', '#ffffff'] },
   crestBow:    { wood: ['#2a0a0a', '#5a1414', '#8a2a24', '#c04a3a'], tips: ['#7a5a20', '#c8962e', '#f4d27a', '#fff4c8'], grip: ['#5a0a10', '#a01a24', '#e05040', '#ffc0a8'], bend: 2.4, flex: 1.4, charm: ['#5a0a10', '#c02030', '#ff7060', '#ffd8c8'] },
   heartstring: { wood: ['#0c0408', '#3a0c1a', '#7a2040', '#c05070'], tips: ['#2a0a12', '#6a1a2a', '#e0607a', '#ffc0d0'], grip: ['#5a0a2a', '#a0204a', '#ff5a8a', '#ffd0e0'], bend: 2.6, flex: 1.2, rune: ['#8a0a3a', '#ff3a7a', '#ffd0e4', '#ffffff'], glow: '#ff4a7a' },
+  thornstring: { wood: ['#10180c', '#26341a', '#44582c', '#6e8648'], tips: ['#3a0a10', '#8a1a24', '#e04a4a', '#ffb0a0'], grip: ['#2a1a10', '#5a3a20', '#8a6038', '#c09060'], len: 13, bend: 2.9, flex: 1.5, wraps: 2, charm: ['#3a0a10', '#8a1a24', '#e04a4a', '#ffb0a0'] },          // (plan 35, a relic)
   dawnpiercer: { wood: ['#2a1e08', '#7a5a1c', '#d8b050', '#fff0b0'], tips: ['#c8c0e0', '#f4f0ff', '#ffffff', '#ffffff'], grip: ['#3a2a0c', '#9a7020', '#ffe080', '#ffffff'], len: 14, bend: 3.0, flex: 1.6, rune: ['#c08a20', '#fff0a0', '#ffffff', '#ffffff'], glow: '#fff0a0', aura: 'motes' },
 
   // ---------------------------------------------------------------- lanterns
@@ -229,6 +248,7 @@ const WEAPON_LOOKS = {
   ivoryBell:   { wood: ['#7a6a52', '#b8a888', '#e8dcc0', '#fffaf0'], brass: ['#7a6a52', '#d8ccb0', '#fff8e8', '#ffffff'], lamp: ['#d08a30', '#ffc860', '#fff0c8', '#ffffff'], cage: 'bell', crook: 'spiral', bells: 4 },
   brineLantern: { wood: ['#14243a', '#2a4466', '#4a6e98', '#80a8d0'], brass: ['#2a5a5a', '#4aa098', '#9ae8d8', '#f0fffa'], lamp: ['#1a6aa0', '#5ac8f0', '#d0f4ff', '#ffffff'], cage: 'tall', crook: 'ring', bells: 2, charm: ['#0e3a4a', '#2a7a8a', '#6ad0d8', '#d0ffff'] },
   heartLantern: { wood: ['#2a0a12', '#5a1a2a', '#8a3048', '#c05a70'], brass: ['#5a3a10', '#9a6a1c', '#f0c050', '#fff0b0'], lamp: ['#c02a4a', '#ff6a7a', '#ffd0d8', '#ffffff'], cage: 'star', crook: 'spiral', bells: 2, glow: '#ff6a7a' },
+  mothGlass:   { wood: ['#4a4450', '#7a7486', '#b0aac0', '#e8e4f4'], brass: ['#3a3448', '#6a6080', '#a8a0c8', '#ece8ff'], lamp: ['#7a6ab0', '#c0b0f0', '#f4f0ff', '#ffffff'], cage: 'hex', crook: 'fork', bells: 1, charm: ['#4a3a2a', '#8a7a5a', '#d8c8a0', '#fff8e0'], glow: '#d0c8ff' },          // (plan 35, a relic)
   daystar:     { wood: ['#8a7a5a', '#d8c8a0', '#fff4d8', '#ffffff'], brass: ['#9a7020', '#e0b040', '#fff0a0', '#ffffff'], lamp: ['#e0a020', '#fff0a0', '#ffffff', '#ffffff'], cage: 'star', crook: 'ring', bells: 3, charm: ['#c8c0e0', '#f4f0ff', '#ffffff', '#ffffff'], glow: '#fff0a0', aura: 'motes' },
 };
 // what each fighter holds with nothing worn

@@ -23,6 +23,14 @@
 //   heat    how hot the shell glows 0..1 (its state shows here too: ART.beetle.state)
 //   fold    the legs drawn in (beaten)                         splay the legs thrown out (struck)
 //   gait    set by the view: the distance walked                flick the fire's own clock (idle)
+// (plan 27, its remake: js/foes/beetle2-*.js)
+//   yaw     turned about the upright (degrees: 0 faces the party, 90 faces the viewer, 180 its back to the party)
+//   swell   the shell swollen with a breath 0..1                vents the holes down its sides opened 0..1
+//   pvx     where the body pitches about (x: -14 the hind hips, 15 the front legs: a handstand)
+//   hl hk   the hind legs lifted onto the ball behind it 0..1, and pushed back (kicked) by hk
+//   hh      the horn's heat in steps (0 cold, 1-3 its thirds lit from the base, 4 white)
+//   sink    how far it is under the floor (what is under is cut away)     step  a stride of its own (the gait added)
+//   drain   the cold running from the horn back to the tail as it dies 0..1
 
 const CB = {
   tilt: 0.5,
@@ -38,7 +46,8 @@ const CB = {
   ember: ['#3a0a06', '#7a1a0a', '#c43a10', '#f07a22', '#ffc05a', '#fff0c0'].map(PK),
   ash: ['#0e0c0c', '#2a2422', '#4a403c', '#6e625a'].map(PK), lip: PK('#6a4434'),
 };
-const CB_BASE = { adv: 0, fwd: 0, lift: 10, pitch: 0, horn: 0, mand: 0.2, open: 0, curl: 0, heat: 0.75, fold: 0, splay: 0, gait: 0, flick: 0 };
+const CB_BASE = { adv: 0, fwd: 0, lift: 10, pitch: 0, horn: 0, mand: 0.2, open: 0, curl: 0, heat: 0.75, fold: 0, splay: 0, gait: 0, flick: 0,
+  yaw: 0, swell: 0, vents: 0, pvx: -14, hl: 0, hk: 0, hh: 0, sink: 0, step: 0, drain: 0 };
 const cbPose = o => Object.assign({}, CB_BASE, o);
 
 // ---------------------------------------------------------------- the skeleton
@@ -51,13 +60,15 @@ const cbMix = (a, b, k) => ({ x: lerp(a.x, b.x, k), h: lerp(a.h, b.h, k), d: ler
 const CB_PIV = { x: -14, h: 4 };          // the hind hips, in the body's own frame (h from the underside of the shell)
 // A point of the body (its own frame: x forward, h up from the underside, d toward the viewer) where it is now.
 function cbBody(p) {
-  const a = (p.pitch || 0) * D2R, c = Math.cos(a), s = Math.sin(a);
-  return (x, h, d) => { const dx = x - CB_PIV.x, dh = h - CB_PIV.h; return cbV(CB_PIV.x + dx * c - dh * s + (p.fwd || 0), CB_PIV.h + dx * s + dh * c + (p.lift || 0), d); };
+  const a = (p.pitch || 0) * D2R, c = Math.cos(a), s = Math.sin(a), px = p.pvx == null ? CB_PIV.x : p.pvx, sk = p.sink || 0;
+  return (x, h, d) => { const dx = x - px, dh = h - CB_PIV.h; return cbV(px + dx * c - dh * s + (p.fwd || 0), CB_PIV.h + dx * s + dh * c + (p.lift || 0) - sk, d); };
 }
 // a direction in the body's frame, turned with it
 function cbDir(p, x, h, d) { const a = (p.pitch || 0) * D2R; return cbNorm(cbV(x * Math.cos(a) - h * Math.sin(a), x * Math.sin(a) + h * Math.cos(a), d)); }
 // the shell's thickness along its length (x from -32 at the tail end to 8 at the front)
-const cbShellR = x => { const k = clamp((x + 32) / 40, 0, 1); return 7 + 9.5 * Math.sin(Math.PI * Math.min(1, k * 0.82 + 0.1)); };
+// (plan 27) CB_SW: how swollen it is now (set while it is drawn or measured: its breath in Bellows)
+let CB_SW = 1;
+const cbShellR = x => { const k = clamp((x + 32) / 40, 0, 1); return (7 + 9.5 * Math.sin(Math.PI * Math.min(1, k * 0.82 + 0.1))) * CB_SW; };
 // A point on one wing case (sg: -1 far, 1 near), opened: it swings up about the hinge at its front and out to its side
 function cbCase(p, sg) {
   const B = cbBody(p), o = clamp(p.open || 0, 0, 1.2), up = o * 22 * D2R, out = o * 62 * D2R;
@@ -77,17 +88,21 @@ const CB_LEGS = [
   { hx: 3, fx: 6, fd: 17, grp: 1 },            // middle
   { hx: -11, fx: -22, fd: 15, grp: 0 },        // hind
 ];
+// (plan 27, Slag Ball) the ball under its hind feet: on the floor behind its tail end, rolled back and forth by hk
+function cbBallC(p) { const B = cbBody(p), te = B(-32, 5, 0); return cbV(te.x - 12 - (p.hk || 0) * 7, 7 - (p.sink || 0), 0); }
 function cbLegs(p) {
   const B = cbBody(p), out = [], fold = clamp(p.fold || 0, 0, 1), spl = p.splay || 0;
   for (const sg of [-1, 1]) CB_LEGS.forEach((L, i) => {
     const grp = (L.grp + (sg > 0 ? 1 : 0)) % 2;
     // a tripod gait: half the feet planted while the other half swing through
-    const f = (((p.gait || 0) + grp * 0.5) % 1 + 1) % 1, S = 3.8;
+    const f = (((p.gait || 0) + (p.step || 0) + grp * 0.5) % 1 + 1) % 1, S = 3.8;
     const fx = f < 0.5 ? lerp(S, -S, f / 0.5) : lerp(-S, S, (f - 0.5) / 0.5), lf = f < 0.5 ? 0 : Math.sin(Math.PI * (f - 0.5) / 0.5) * 3;
     const hip = B(L.hx, 3, sg * 9);
-    let foot = cbV(L.fx + fx + spl * (i - 1) * 4, lf + spl * 4, sg * (L.fd + spl * 5));
+    let foot = cbV(L.fx + fx + spl * (i - 1) * 4, lf + spl * 4 - (p.sink || 0), sg * (L.fd + spl * 5));
     // beaten: the legs drawn in under the body
     foot = cbMix(foot, B(L.hx + (i - 1) * 3, -2, sg * 13), fold);
+    // (plan 27, Slag Ball) the hind feet up on the ball behind it, pushed back by hk
+    if (i === 2 && p.hl) { const bc = cbBallC(p); foot = cbMix(foot, cbV(bc.x + 3.5 - (p.hk || 0) * 5, bc.h + 5.5 + (p.hk || 0) * 1.5, sg * 4.5), clamp(p.hl, 0, 1)); }
     const D = cbLen(cbSub(foot, hip)), rest = Math.hypot(L.fx - L.hx, 13, L.fd - 9), Lg = Math.max(rest * 0.56, D / 2 + 0.6);
     const mid = cbMix(hip, foot, 0.5), ax = cbNorm(cbSub(foot, hip));
     // the knee bends up and out
@@ -99,11 +114,18 @@ function cbLegs(p) {
 }
 // Where things are, as offsets on the screen from its feet (for effects): the ridge of the shell, the spray's nozzle,
 // the horn's tip, the middle of its back (open)
-const cbScr = q => ({ x: -q.x, y: -q.h + q.d * CB.tilt });
+// (plan 27) yaw: turned about the upright, so the far side comes round (90: it faces the viewer)
+const cbYaw = (q, yaw) => { if (!yaw) return q; const a = yaw * D2R, c = Math.cos(a), s = Math.sin(a); return { x: q.x * c - q.d * s, h: q.h, d: q.x * s + q.d * c }; };
+const cbScr = (q, yaw = 0) => { const r = cbYaw(q, yaw); return { x: -r.x, y: -r.h + r.d * CB.tilt }; };
 function cbPts(p) {
-  const B = cbBody(p), ridge = [];
-  for (let x = -26; x <= 4; x += 6) { const C = cbCase(p, 1); ridge.push(cbScr(C(x, 4 + cbShellR(x) * 0.98 + 4, 0))); }
-  return { ridge, nozzle: cbScr(cbTail(p).tip), horn: cbScr(cbHorn(p).tip), back: cbScr(B(-10, 12, 0)), front: cbScr(B(24, 6, 0)) };
+  CB_SW = 1 + 0.16 * (p.swell || 0);
+  const B = cbBody(p), ridge = [], Y = p.yaw || 0, S = q => cbScr(q, Y);
+  for (let x = -26; x <= 4; x += 6) { const C = cbCase(p, 1); ridge.push(S(C(x, 4 + cbShellR(x) * 0.98 + 4, 0))); }
+  const H = cbHorn(p), out = { ridge, ridgeX: [-26, -20, -14, -8, -2, 4], nozzle: S(cbTail(p).tip), horn: S(H.tip), hornBase: S(H.base), back: S(B(-10, 12, 0)), front: S(B(24, 6, 0)),
+    mouth: S(B(30, 5, 0)), ball: S(cbBallC(p)), tailEnd: S(B(-32, 5, 0)),
+    vents: [-21, -12, -3].map(x => S(cbCase(p, 1)(x, 4 + cbShellR(x) * 0.3, cbShellR(x) * 0.95))) };
+  CB_SW = 1;
+  return out;
 }
 // the tail end: the last plates of the belly, and its tip, which curls forward under the body
 function cbTail(p) {
@@ -122,11 +144,26 @@ function cbHorn(p) {
   return { base, dir, to, tip: cbAdd(cbAdd(base, dir, 22), to, 8) };
 }
 
+// (plan 27, its arrival) cut away whatever is under the floor: each pixel of the depth buffer knows its own height
+// (from where it is on screen and how near it is), so the cut follows the body's real shape (as the Rockjaw's)
+function cbCut(cut) {
+  const S = GC.SC, T = GC.MO.T, Bx = S.b, SW = PR.SW, kk = 1 / T + T;
+  for (let y = Math.max(0, Bx[1]); y <= Bx[3]; y++) {
+    const ys = y + PR.oy + 0.5;
+    for (let x = Math.max(0, Bx[0]); x <= Bx[2]; x++) {
+      const i = y * SW + x;
+      if (!S.m[i]) continue;
+      if ((S.z[i] / 0.9 - ys / T) / kk < cut) { S.m[i] = 0; S.z[i] = -1e6; }
+    }
+  }
+}
+
 // ---------------------------------------------------------------- drawing
 function cbDraw(p, st, o = {}) {
-  const M = GC.M, R = CB, B = cbBody(p);
-  const W = q => ({ x: -q.x, y: q.d, u: q.h }), Wd = v => ({ x: -v.x, y: v.d, u: v.h });
-  const K = scStart(st, CB, [-62, -84, 50, 18], Math.floor((p.flick || 0) * 10), 0);
+  const M = GC.M, R = CB, B = cbBody(p), Y = p.yaw || 0;
+  CB_SW = 1 + 0.16 * (p.swell || 0);
+  const W = q => { const r = cbYaw(q, Y); return { x: -r.x, y: r.d, u: r.h }; }, Wd = v => { const r = cbYaw(v, Y); return { x: -r.x, y: r.d, u: r.h }; };
+  const K = scStart(st, CB, [-68, -104, 66, 30], Math.floor((p.flick || 0) * 10), 0);
   const heat = clamp(p.heat || 0, 0, 1), o1 = clamp(p.open || 0, 0, 1.2);
 
   // the legs: thigh and shin, the shin spined along its back edge, a hooked claw at the foot
@@ -171,10 +208,17 @@ function cbDraw(p, st, o = {}) {
   M.mass(W(cbAdd(H.base, H.dir, -4)), W(H.base), 5, 4.4, 'plate', 1.8);
   const tip = M.horn(W(H.base), Wd(H.dir), Wd(H.to), 30, 4.2, 'horn', 5, 1.5);
   legs.filter(q => q.sg > 0).forEach(leg);
+  // (plan 27, its arrival) under the floor: cut away what is below it
+  const sunk = (p.sink || 0) > 0.3;
+  if (sunk) cbCut(0.4);
   M.flush(1.05);
+  if (sunk) st.glow = st.glow.filter(g => g.y < 2);
+  if ((p.sink || 0) > 16) { CB_SW = 1; sprKeep(st, true, o.tint, '#ffd8b0'); return; }
 
   // ---- after the flush: the seam and the cracks glowing like coals, brighter the hotter it is
   const E = R.ember, lv = k => E[clamp(Math.round(k), 0, E.length - 1)];
+  // (plan 27, its fall) the cold runs from the horn back to the tail: the heat at a place along it
+  const dr = clamp(p.drain || 0, 0, 1), heatAt = x => (dr > 0 ? heat * clamp((44 - dr * 90 - x) / 10, 0, 1) : heat);
   // a point on a case's surface: along its length (x), round from the seam (th radians, 0 the top of its half)
   const surf = (sg, x, th, k = 0.97) => { const r = cbShellR(x); return cases[sg > 0 ? 1 : 0](x, 4 + r * 0.42 + r * k * Math.cos(th), sg * (r * 0.36 + r * k * Math.sin(th))); };
   // the grooves along each case: dark furrows from front to back, a lit edge beside each where the light falls
@@ -183,13 +227,12 @@ function cbDraw(p, st, o = {}) {
     if (sg > 0 && th < 1) M.line(W(surf(sg, x, th - 0.16)), W(surf(sg, x + 2, th - 0.16)), CB.lip, 1.6, true);
   }
   // the seam down the middle, glowing like a coal
-  const seam = heat * 4 + 0.6;
-  for (let x = -29; x < 5; x += 1) M.line(W(surf(1, x, -0.42)), W(surf(1, x + 1, -0.42)), lv(seam + (hash2(x, 2, 5) > 0.7 ? 0.7 : 0)), 2.2, true);
+  for (let x = -29; x < 5; x += 1) M.line(W(surf(1, x, -0.42)), W(surf(1, x + 1, -0.42)), lv(heatAt(x) * 4 + 0.6 + (hash2(x, 2, 5) > 0.7 ? 0.7 : 0)), 2.2, true);
   // cracks: broken lines running back and down across each case from the seam, glowing, the hotter the brighter
   const crack = (sg, x, th, dx, dth, len, seed, hot) => {
     for (let s = 0; s < len; s++) {
       const x2 = x + dx + (hash2(seed, s, 9) - 0.5) * 1.6, th2 = th + dth + (hash2(seed, s, 8) - 0.5) * 0.14;
-      M.line(W(surf(sg, x, th)), W(surf(sg, x2, th2)), lv(heat * hot + 0.3 - s * 0.3), 2, true);
+      M.line(W(surf(sg, x, th)), W(surf(sg, x2, th2)), lv(heatAt(x) * hot + 0.3 - s * 0.3), 2, true);
       if (s === 1 && hash2(seed, 5, 2) < 0.6) crack(sg, x2, th2, -dx * 0.8 + 0.6, dth * 0.8, len - 3, seed + 17, hot - 0.6);
       x = x2; th = th2;
     }
@@ -199,13 +242,39 @@ function cbDraw(p, st, o = {}) {
     crack(sg, -25 + i * (28 / n) + hash2(sd, 1, 3) * 4, 0.05 + hash2(sd, 2, 3) * 0.35, (hash2(sd, 3, 3) - 0.5) * 2.2, 0.2 + hash2(sd, 4, 3) * 0.1, 2 + Math.floor(hash2(sd, 5, 3) * 3), sd, 3);
   }
   // its eyes: two small ember points under the shield
-  M.eye(W(HD(2, 2, 3.8)), Wd(cbDir(p, 0.6, 0, 1)), 1, 2, 0.3 + 0.4 * heat);
+  M.eye(W(HD(2, 2, 3.8)), Wd(cbDir(p, 0.6, 0, 1)), 1, 2, 0.3 + 0.4 * heatAt(30));
   // the feelers: short, clubbed, from under the shield
   for (const sg of [1, -1]) M.hair(W(HD(3, 3, sg * 3)), Wd(cbDir(p, 1, 0.8, sg * 0.5)), 7, R.ash, 0.5, 1, 0.04, 2);
   // the horn's tip and the seam's front catch the heat
-  M.dot(tip, E[heat > 0.5 ? 3 : 2], 2.4);
-  if (heat > 0.3) { M.glow(W(cases[1](-8, 4 + cbShellR(-8), 0)), 6 + 6 * heat, 0.08 + 0.12 * heat, R.light.glow); }
+  M.dot(tip, E[heatAt(40) > 0.5 ? 3 : 2], 2.4);
+  if (heatAt(-8) > 0.3) { M.glow(W(cases[1](-8, 4 + cbShellR(-8), 0)), 6 + 6 * heatAt(-8), 0.08 + 0.12 * heatAt(-8), R.light.glow); }
   if (o1 > 0.2) M.glow(W(B(-10, 10, 0)), 10 + 6 * o1, 0.25 * o1, '#ffb050');
+  // (plan 27, Steam Whistle) the holes down its side, opened: dark mouths in the shell, their rims hot white
+  const vo = clamp(p.vents || 0, 0, 1);
+  if (vo > 0.05) {
+    const sg = Math.cos(Y * D2R) >= 0 ? 1 : -1;
+    for (const x of [-21, -12, -3]) {
+      const r = cbShellR(x), c = cases[sg > 0 ? 1 : 0](x, 4 + r * 0.3, sg * r * 0.95), ax = W(c), rr = 0.8 + 1.7 * vo;
+      for (let a = 0; a < 16; a++) { const an = a / 16 * TAU, e = { x: ax.x + Math.cos(an) * (rr + 0.9), y: ax.y + 0.4, u: ax.u + Math.sin(an) * (rr + 0.9) * 0.8 }; M.dot(e, a % 3 ? E[4] : E[5], 3); }
+      for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (i * i + j * j * 1.4 <= rr * rr) M.dot({ x: ax.x + i, y: ax.y + 0.6, u: ax.u + j * 0.8 }, Math.abs(i) + Math.abs(j) < rr - 0.6 ? '#120a08' : E[2], 3);
+      M.glow(ax, 3 + 3 * vo, 0.25 * vo, '#ffe8c0');
+    }
+  }
+  // (plan 27, Brand Toss) the horn heating, a third at a time from its base, then white from end to end
+  const hht = clamp(p.hh || 0, 0, 4);
+  if (hht > 0.05) {
+    const n = 14, P = s => cbAdd(cbAdd(H.base, H.dir, 23 * s), H.to, 8 * s * s);
+    for (let i = 0; i < n; i++) {
+      const s = i / n, lit = clamp(hht - s * 3, 0, 1), white = clamp(hht - 3, 0, 1);
+      if (lit <= 0.02 && white <= 0) continue;
+      const k = white > 0 ? 4 + white * 1.2 : 2 + lit * 2.3 - s * 0.6;
+      M.line(W(P(s)), W(P(s + 1 / n)), lv(k), 3, true);
+      if (s < 0.7) M.line(W(cbAdd(P(s), cbV(0, 1.2, 0))), W(cbAdd(P(s + 1 / n), cbV(0, 1.2, 0))), lv(k - 1), 3, true);
+    }
+    const tp = W(P(Math.min(1, hht / 3)));
+    M.glow(tp, 5 + 4 * clamp(hht - 2, 0, 2), 0.12 + 0.1 * hht, hht >= 3.5 ? '#fff4d0' : '#ff9a40');
+  }
+  CB_SW = 1;
   sprKeep(st, true, o.tint, '#ffd8b0');
 }
 
@@ -338,8 +407,11 @@ FX_KINDS.cbShellFire = (q, e, u, dt, t) => {
   if (!v || !v.p || v.alpha <= 0) return;
   const p = v.p, P = cbPts(p), heat = clamp(p.heat || 0, 0, 1), fl = v.flip ? -1 : 1;
   const L = P.ridge.map(s => [v.x + s.x * fl, v.y + v.lift + s.y]);
-  if (v.u.down && t - (v.fallT || t) > 0.6) return;
-  if (heat > 0.3) {
+  if (v.u.down && t - (v.fallT || t) > (typeof FALL !== 'undefined' && FALL.beetle ? FALL.beetle.len : 0.6)) return;
+  if ((p.sink || 0) > 4) return;          // (plan 27) still under the floor
+  // (plan 27, its fall) the cold running from the horn back: the fire goes out from the front of the ridge
+  const dr = clamp(p.drain || 0, 0, 1), segHot = s => (dr > 0 ? clamp((44 - dr * 90 - lerp(-26, 4, s)) / 10, 0, 1) : 1);
+  if (heat > 0.3 && segHot(0) > 0.05) {
     const xs = L.map(a => a[0]), ys = L.map(a => a[1]), x0 = Math.round(Math.min(...xs) - 8), x1 = Math.round(Math.max(...xs) + 14), y1 = Math.round(Math.max(...ys) + 3), y0 = y1 - 36;
     const I = clamp((heat - 0.3) / 0.6, 0, 1);
     skBlaze(q, x0, y0, x1 - x0, y1 - y0, (x, y) => {
@@ -349,7 +421,7 @@ FX_KINDS.cbShellFire = (q, e, u, dt, t) => {
         const d = Math.hypot(x - a[0] - dx * k, (y - a[1] - dy * k) * 1.4), s = (i + k) / (L.length - 1);
         // thickest over the middle of the dome, thin at the ends
         const w = 4 * Math.sin(Math.PI * clamp(s * 0.9 + 0.05, 0, 1));
-        if (d < w) best = Math.max(best, I * Math.min(1, 1.8 * (1 - d / w)) * (0.8 + 0.25 * Math.sin(s * 7 + 1)));
+        if (d < w) best = Math.max(best, I * segHot(s) * Math.min(1, 1.8 * (1 - d / w)) * (0.8 + 0.25 * Math.sin(s * 7 + 1)));
       }
       return best;
     }, { len: 6 + 10 * I, wind: 0.18, seed: 3 + (v.u.id || 0), t });

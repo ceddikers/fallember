@@ -694,7 +694,7 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
     { pic: 'abbey-hall', desc: 'The great hall of the Lantern Abbey at night: hundreds of small paper lamps hanging in the dark under a high roof, a huge green bronze bell up in the rafters. In the middle of the stone floor the tall man in grey stands with his crooked staff and its paper lantern; three big lamps hang above him. The swordsman, the mage, the masked fencer, the archer and the hooded healer come in through the doors.',
       lines: [
         { who: 'stranger', mood: 'smile', text: 'You came all the way up. Thank you. I hoped you would, and I hoped you wouldn\'t.' },
-        { who: 'mage', mood: 'surprised', text: 'The lantern man. Why is it always the lantern man?' },
+        { who: 'mage', mood: 'surprised', text: 'You? This is your Abbey?' },
         { who: 'healer', mood: 'worried', text: 'You never come down to the hall. Not for anyone.' },
         { who: 'hero', mood: 'neutral', text: 'We\'re going up.' },
         { who: 'stranger', mood: 'sad', text: 'I know. That is the trouble. Before you go any further, would you let me show you what you are climbing toward?' },

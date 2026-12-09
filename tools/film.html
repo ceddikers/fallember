@@ -225,6 +225,8 @@ App.noHud = Q.get('hud') === '0';
 // (v0.21.0 draft) &dw=2: the Duskwing redrawn after the user's shrine pictures (js/duskwing2.js)
 if (Q.get('dw') === '2') ART.duskwingGC = ART.duskwingGC2;
 if (Q.get('dw') === '1') ART.duskwingGC = ART.duskwingGC1;      // (the feathered Duskwing it was before v0.21.0; the wyvern, js/wyvern.js, is the game's now)
+// (v0.86.1) &foes=jackal or &foes=beetle,jackal: a plain fight with just those foes against the hero (tools/mkcontact.py)
+if (Q.get('foes')) { FIGHTS.probe = { name: 'Probe', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: placeEnemies(Q.get('foes').split(',')) }; Q.set('fight', 'probe'); }
 App.fight = Q.get('fight') || 'golem';      // the fight's own name in the corner
 // &party=1: the mage fights beside him (v0.13.0); &mfirst=1: she has the first turn; &mmove=id: she always
 // uses that move (Focus kept full), &blind=1 cast blind; &hp=0.4: everyone starts at that share of health
@@ -466,6 +468,8 @@ for (const T of times) {
       const a = F.act && F.act.actor === v.u ? F.act : null;
       r.s.push([+F.t.toFixed(3), v.x, v.y - (v.lift || 0), p, (a ? a.id + ':' + a.bi : '') + (v.react && F.t >= v.react.t0 ? ' r:' + v.react.kind : '') + (v.fallT != null && F.t >= v.fallT ? ' fall' : '') + (v.hit && F.t >= v.hit.t0 && F.t < v.hit.t0 + (v.hit.hold || 0) + 0.12 ? ' hit' : '') + (v.u.off ? ' off' : '') + (F.over ? ' over' : '') + (Q.get('jdbg') && a ? ' d' + (a.tailLate || 0).toFixed(3) + '/' + a.lastL.toFixed(3) + '/' + a.endT.toFixed(3) + '/' + View.dispTime(a, F.t).toFixed(3) : ''), aL ? 1 : 0]);
     }
+    // (v0.86.1) each blow's landing, once: who struck whom with what, and where both stood (tools/mkcontact.py)
+    const A = F.act; if (A && A.target) { JUMPS._lands = JUMPS._lands || {}; A.blows.forEach((b, j) => { const key = A.id + ':' + j; if (b.L != null && !JUMPS._lands[key]) JUMPS._lands[key] = { L: +b.L.toFixed(3), move: A.move && Object.keys(MOVES).find(k => MOVES[k] === A.move), bi: j, actor: A.actor.id, side: A.actor.side, target: (b.target || A.target).id, ranged: !!A.move.ranged, reach: A.move.reach || 0, strike: View.strikeAt(A).x, front: (View.artOf(A.target).front || 0) }; }); }
     i++; continue;
   }
   if (KEYS) drawKeys(App.ctx, F.t);

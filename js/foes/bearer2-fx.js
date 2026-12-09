@@ -607,16 +607,18 @@ FX_KINDS.fb2Spike = function (q, e, u, dt) {
     for (let i = 0; i < 10; i++) { const vx = (hash2(i, 1, e.seed) - 0.5) * 80, vy = -40 - 60 * hash2(i, 2, e.seed), x = e.x + vx * a, y = e.y - e.h * hash2(i, 3, e.seed) + vy * a + 260 * a * a; if (y < e.y) fxPx(q, Math.round(x), Math.round(y), FB2_ICE[i % 3]); }
   }
 };
-// the white breath along the floor: a stream of frost from his visor to them, curling
+// the white breath along the floor: a stream of frost from his visor to them, curling. One body: a dark-blue
+// underside, pale puffs over it and a bright head, drawn over the floor light so it reads on the lit stones
 FX_KINDS.fb2Breath = function (q, e, u, dt, t) {
   const r = clamp(dt / e.reach, 0, 1);
-  for (let i = 0; i < 90; i++) {
+  for (const pass of [0, 1, 2]) for (let i = 0; i < 140; i++) {
     const k = hash2(i, 1, e.seed), born = k * e.reach * 0.9; if (dt < born) continue;
     const s = clamp((dt - born) / 0.6, 0, 1) * Math.min(1, r * 1.2 + 0.2), x = lerp(e.x0, e.x1, s), y = lerp(e.y0, e.y1, s * s) + Math.sin(dt * 9 + i) * 3 * s - (hash2(i, 2, e.seed) - 0.3) * 10 * s;
     if (dt > e.life - 0.3 && hash2(i, 3, e.seed) < (dt - (e.life - 0.3)) / 0.3) continue;
-    q.globalAlpha = 0.5 + 0.5 * hash2(i, 4, e.seed);
-    const c = FB2_STEAM[Math.floor(hash2(i, 5, e.seed) * 3)];
-    fxPx(q, Math.round(x), Math.round(y), c); if (hash2(i, 6, e.seed) < 0.4) fxPx(q, Math.round(x) + 1, Math.round(y), c);
+    const sz = 1 + Math.round(hash2(i, 6, e.seed) * 2 + s * 1.5), X = Math.round(x), Y = Math.round(y);
+    if (pass === 0) { q.globalAlpha = 0.55; q.fillStyle = FB2_ICE[3]; q.fillRect(X - 1, Y, sz + 2, sz + 1); }
+    else if (pass === 1) { q.globalAlpha = 0.6 + 0.4 * hash2(i, 4, e.seed); q.fillStyle = FB2_ICE[1 + Math.floor(hash2(i, 5, e.seed) * 2)]; q.fillRect(X, Y - 1, sz, sz); }
+    else if (s > 0.85 || hash2(i, 7, e.seed) < 0.15) { q.globalAlpha = 0.9; fxPx(q, X, Y - 1, FB2_ICE[0]); }
   }
   q.globalAlpha = 1;
 };
@@ -696,7 +698,7 @@ FX_KINDS.fb2Shed = function (q, e, u, dt) {
     fbBlock(q, FB_CHUNK, Math.round(x), Math.round(y), i + dt * 5 * (i % 2 ? 1 : -1), 1.2 + h(5) * 1.2, 999);
   }
 };
-for (const k of ['fb2Breath']) if (typeof FX_FLOOR !== 'undefined') FX_FLOOR.add(k);
+// (the breath is drawn over the floor light, not under it: it vanished on the lit stones)
 
 // the per-move effects, each set off once at its moment (due)
 const fb2Tv = (V, u) => V.of(u) || u;

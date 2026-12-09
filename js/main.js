@@ -42,7 +42,9 @@ function beginFight(def, seed, mods) {
 // sweeps out from close on the foes to the whole field. The interface slides in last, and only then does the
 // first turn come. All on the fight clock, so Options pauses it like the rest of the fight.
 // Motion: Reduced: no cuts or sweep, only a short fade from black.
-const INTRO = { cut: 0.2, fall: 0.6, open: 0.55, sweep: 1.05, hud: 1.25, end: 1.6 };
+// (v0.86.1, the user: "the transition into combat goes a little bit too quickly. It's a bit jarring") the old screen
+// holds a beat first (lead), the three strokes come one at a time (gap), and the pieces get longer to fall: 2.3 s, from 1.6
+const INTRO = { lead: 0.28, gap: 0.13, cut: 0.62, fall: 1.12, open: 1.05, sweep: 1.6, hud: 1.9, end: 2.3 };
 const INTRO_CUTS = [[0.52, 0.42], [0.2, 0.1], [0.82, 0.74]];          // stroke order: each cut's x at the top and the bottom, as a share of the width
 function introSnap() {
   const c = App.canvas;
@@ -56,7 +58,7 @@ function introStart(F, snap) {
   if (boss) { bossIntroStart(F, snap, boss); return; }
   F.intro = Object.assign({ snap }, INTRO); F.gapT = INTRO.end + 0.35;          // (a breath once all is in place)
   F.gapT = Math.max(F.gapT, arriveStart(F, INTRO.open + 0.1) + 0.35);          // (plan 30) each foe comes on its own way
-  if (snap) { for (let i = 0; i < 3; i++) Sfx.play('whoosh', i * 0.06); Sfx.play('crack', 0.2); }
+  if (snap) { for (let i = 0; i < 3; i++) Sfx.play('whoosh', INTRO.lead + i * INTRO.gap); Sfx.play('crack', INTRO.cut); }
   Sfx.play('wipe', INTRO.open);
 }
 
@@ -299,7 +301,7 @@ function introDrawCuts(g, F, t) {
   if (I && I.boss) { bossIntroDraw(g, F, t); return; }
   if (!I || I.reduced || !I.snap || t >= I.fall + 0.05) return;
   const W = g.canvas.width, H = g.canvas.height, u = H / 720;
-  const cutAt = i => i * 0.06, cuts = INTRO_CUTS.map((c, i) => ({ c, i })).sort((a, b) => a.c[0] - b.c[0]);
+  const cutAt = i => (I.lead || 0) + i * (I.gap || 0.06), cuts = INTRO_CUTS.map((c, i) => ({ c, i })).sort((a, b) => a.c[0] - b.c[0]);
   const xs = [[0, 0], ...cuts.map(q => [q.c[0] * W, q.c[1] * W]), [W, W]];
   // each cut's ragged edge, run past the top and bottom; the screen's own sides stay straight, far outside
   const ext = (a, b, k) => a + (b - a) * k;
@@ -759,7 +761,7 @@ function drawHud(t) {
     : kind === 'toll' ? 'Press as each toll rings'
     : kind === 'ult' ? ''
     : a && a.move.item ? ''          // (v0.48.0) a thrown bottle: nothing to press
-    : kind === 'cast' ? 'Press each key as it comes up over her, as the frame closes'
+    : kind === 'cast' ? 'Press each key as its frame closes'
     : a && a.move.qKeys ? 'Press Q as each frame closes'
     : a && a.str ? (!a.blows[0].grade && !a.done ? 'Press the keys in order before the bar runs out' : '')
     : a && a.move.sweep ? (a.move.blows.some(q => q.zone) ? 'Q as the needle reaches each mark on the bar' : 'Q as the needle crosses the middle')
@@ -781,7 +783,9 @@ function drawHud(t) {
     const a = F.act, b = a && !a.done && a.actor.side === 'hero' ? a.blows[a.bi] : null;
     const ownCue = a && (a.move.kind === 'cast' || a.move.kind === 'song' || a.move.kind === 'ult' || a.move.keyed || a.call || a.str || a.move.sweep || KITS[a.actor.kind].steady || (b && b.input && b.input.length === 1));
     if (b && !b.grade && a.target && b.input !== 'string' && !ownCue) {
-      const c0 = View.contactAt(a), c = View.toUI(c0.x, c0.y), left = b.L - t;
+      // (v0.86.1, the user: press cues should stand still) the ring stays where it first showed, whatever the camera does
+      if (!a.ringAt || a.ringFor !== a.target) { const c0 = View.contactAt(a); a.ringAt = View.toUI(c0.x, c0.y); a.ringFor = a.target; }
+      const c = a.ringAt, left = b.L - t;
       uiRing(c.x, c.y, 6, '#ffffff');
       if (left > 0 && left < 0.6) uiRing(c.x, c.y, 6 + left * 80, b.input === 'dodge' ? '#ff6a5a' : b.input === 'hold' ? '#ff9a4a' : '#ffe08c');
     }
@@ -789,7 +793,7 @@ function drawHud(t) {
     // eight sparks), or a grey shake of the ring for a press out of time
     if (a && a.actor.side === 'hero' && a.target && !ownCue) for (const q of a.blows) {
       const d = q.pressT != null ? t - q.pressT : 9; if (d < 0 || d > 0.22 || q.input === 'string') continue;
-      const c0 = View.contactAt(a), c = View.toUI(c0.x, c0.y), k = d / 0.22, cl = q.grade === 'clean', ok = cl || q.grade === 'good', G = UI.g;
+      const c0 = View.contactAt(a), c = a.ringAt || View.toUI(c0.x, c0.y), k = d / 0.22, cl = q.grade === 'clean', ok = cl || q.grade === 'good', G = UI.g;
       G.save(); G.globalAlpha = 1 - k;
       if (ok) {
         uiRing(c.x, c.y, 6 + k * (cl ? 26 : 16), cl ? '#fff2c0' : '#f4ecdc');
@@ -2212,7 +2216,45 @@ const QWER_KEYS = { KeyQ: 'q', KeyW: 'w', KeyE: 'e', KeyR: 'r', KeyA: 'a', KeyS:
 // (the ultimate's keys are Q W E R; a spell's reach down to A S D F)
 // (plan 18, stranger) how long the end of a fight waits before VICTORY: longer when a boss yields, so he can bow and go
 const overWait = F => Math.max(F && F.units.some(u => u.yielded) ? (typeof VG_YIELD_LEN === 'number' ? VG_YIELD_LEN : 3.4) : 0.9, typeof View !== 'undefined' && View.fallsLeft ? View.fallsLeft() : 0);          // (plan 30: a foe's own fall plays out first)
-const keyedNow = () => { const F = App.F, a = F.act || F.lastAct; return !!a && (!!a.move.keyed || a.move.kind === 'cast' || !!a.move.sweep || !!a.move.string) && !F.over && (F.act === a || F.t < a.endT + 1); };
+// (v0.86.1: qKeys too, the mage's Q Q Q basic attack: without it every Q press of hers was dropped)
+const keyedNow = () => { const F = App.F, a = F.act || F.lastAct; return !!a && (!!a.move.keyed || a.move.kind === 'cast' || !!a.move.qKeys || !!a.move.sweep || !!a.move.string) && !F.over && (F.act === a || F.t < a.endT + 1); };
+
+// (v0.86.1) The user: "transition from map to fights should also just transition from that screen". The map itself
+// leads into the fight: when the pennant reaches a fight's stop, the map pushes in on it (MAP_PUSH seconds), the stop's
+// mark flares red, the edges darken, and then the fight's sword strokes cut that close-up (introSnap takes the screen
+// as it is). Wrapped here, over js/run.js, as RunUI.go and RunUI.drawMap.
+const MAP_PUSH = 0.42, MAP_PUSH_Z = 0.45;
+// (v0.86.1) while a stop's card (js/ui.js uiStopCard) still covers the screen, and a moment after it opens
+const stopCardBusy = () => !!UIA.wipeCard && UIA.now() < uiWipeOpensAt() + 0.2;
+if (typeof RunUI !== 'undefined') {
+  const go0 = RunUI.go, draw0 = RunUI.drawMap;
+  RunUI.go = function (n) {
+    const had = this.travel; go0.call(this, n); const T = this.travel;
+    if (!T || T === had || !uiMotion()) return;
+    if (n.type === 'fight' || n.type === 'elite' || n.type === 'boss') { T.push = MAP_PUSH; T.end += MAP_PUSH; Sfx.play('whoosh', T.end - MAP_PUSH); }
+  };
+  RunUI.drawMap = function (t) {
+    const T = this.travel;
+    if (!T || !T.push) return draw0.call(this, t);
+    const q = App.wall - T.t0 - (T.end - T.push), pk = clamp(q / T.push, 0, 1);
+    draw0.call(this, t);
+    if (q <= 0 || !this.travel) return;
+    // the stop on screen: where the map draws it (the sheet scrolled by camY)
+    const P = this.nodeXY(T.n), sx = P.x, sy = P.y - Math.round(this.camY || 0), g = UI.g, z = 1 + MAP_PUSH_Z * pk * pk;
+    if (!this.pushC) { this.pushC = document.createElement('canvas'); this.pushC.width = AW; this.pushC.height = AH; }
+    const c2 = this.pushC.getContext('2d'); c2.clearRect(0, 0, AW, AH); c2.drawImage(UI.c, 0, 0);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, AW, AH); g.fillStyle = '#0b0809'; g.fillRect(0, 0, AW, AH);
+    g.imageSmoothingEnabled = false;
+    g.drawImage(this.pushC, Math.round(sx - sx * z), Math.round(sy - sy * z), Math.round(AW * z), Math.round(AH * z));
+    // the edges darken in toward the stop, and its mark flares red
+    const vg = g.createRadialGradient(sx, sy, 20, sx, sy, 360);
+    vg.addColorStop(0, 'rgba(11,8,9,0)'); vg.addColorStop(1, 'rgba(11,8,9,' + (0.85 * pk).toFixed(3) + ')');
+    g.fillStyle = vg; g.fillRect(0, 0, AW, AH);
+    g.restore();
+    const r = Math.round(8 + 26 * pk);
+    g.globalAlpha = 1 - pk * 0.5; uiRing(sx, sy, r, pk < 0.5 ? '#ffd27a' : '#e8503a'); uiRing(sx, sy, Math.round(r * 0.6), '#ffffff'); g.globalAlpha = 1;
+  };
+}
 
 // A practice fight is left: back to the Yard, or to the run's map if it was started from there.
 function leavePractice() { if (App.backTo === 'town' || !Run.s || Run.s.result) Town.open('yard', true); else RunUI.open('map'); }
@@ -2278,6 +2320,7 @@ function boot() {
       else if (App.screen === 'town') Town.key(e.code);
       else if (e.code === 'Escape' && !(RunUI.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on)) { Options.open = true; Sfx.play('ui'); }          // (v0.45.0: at the fire, Escape skips the talk)
       else if (RunUI.mode === 'map' && (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3' || e.code === 'Digit4') && practiceOK(FIGHT_ORDER[+e.code.slice(5) - 1])) { App.fight = FIGHT_ORDER[+e.code.slice(5) - 1]; App.backTo = 'run'; newFight(); }
+      else if (stopCardBusy()) return;          // (v0.86.1) a stop's card still up: a press would choose on the screen behind it
       else RunUI.key(e.code);
       return;
     }
@@ -2325,7 +2368,7 @@ function boot() {
         App.mapDrag = { x, y, y0: y, look0: RunUI.lookY != null ? RunUI.lookY : RunUI.camY, moved: false }; return;
       }
     }
-    if (App.screen !== 'fight') { if (Coach.on && App.screen !== 'title' && App.screen !== 'cutscene') { if (e.button === 0) Coach.key('Space'); return; } RunUI.click(...artXY(e), e.button); return; }
+    if (App.screen !== 'fight') { if (Coach.on && App.screen !== 'title' && App.screen !== 'cutscene') { if (e.button === 0) Coach.key('Space'); return; } if (App.screen === 'run' && stopCardBusy()) return; RunUI.click(...artXY(e), e.button); return; }
     if (Coach.on) { if (e.button === 0) Coach.key('Space'); return; }
     if (e.button === 0 && Tutorial.key('Space')) return;
     if (LevelShow.on) { LevelShow.click(...artXY(e), e.button); return; }

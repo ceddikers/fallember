@@ -54,15 +54,15 @@ const CampScene = {
     { who: 'mage', mood: 'happy', text: 'Okay, so, question. When it\'s closed. What does everyone do after?', pre: 1.5 },
     { who: 'archer', mood: 'neutral', text: 'Sleep.' },
     { who: 'mage', mood: 'pout', text: 'After that.' },
-    { who: 'archer', mood: 'sulking', text: '...Sleep more.', cps: 14 },
-    { who: 'duelist', mood: 'smirk', text: 'I\'d like to do one show where nothing tries to eat the crowd.' },
+    { who: 'archer', mood: 'sulking', text: '...Go home. See who\'s still there.', cps: 14 },
+    { who: 'duelist', mood: 'smirk', text: 'A show again. A real one. Every seat full.' },
     { who: 'healer', mood: 'smile', text: 'I\'m cooking for the whole street. Three days. Nobody leaves hungry.' },
     { who: 'mage', mood: 'giggle', text: 'I finish the book. Obviously. What about you?' },
     { who: 'hero', mood: 'neutral', text: '...', pre: 1.1, cps: 2.2, hold: 1.0 },
     { who: 'hero', mood: 'half', text: 'Soup\'s ready.', pre: 0.9 },
     { who: 'duelist', mood: 'surprised', text: 'Huh.', hold: 0.4 },
     { who: 'archer', mood: 'neutral', text: 'It\'s bad.' },
-    { who: 'duelist', mood: 'laughing', text: 'It\'s very bad. I respect how sure he was.' },
+    { who: 'duelist', mood: 'laughing', text: 'I respect that you tried. Is there bread?' },
     { who: 'healer', mood: 'tired', text: 'Give me the spoon.', pre: 0.6, hold: 2.2 },
   ],
 
@@ -249,7 +249,7 @@ const CampScene = {
       p.lean -= 1.2 * ev(t, a - 0.45, a + 0.1, 0.3, 0.2); p.tip -= 6 * ev(t, a - 0.5, a + 0.05, 0.3, 0.2);      // (a look at the sky first)
       // "You too.": her head comes up; she holds the healer's eye through "I am sitting."
       p.tip -= 6 * ev(t, at(0, 'You too') + 0.1, E[1] + 0.1, 0.2, 0.3);
-      // "Sleep.": into the fire. "...Sleep more.": she leans back on it
+      // "Sleep.": into the fire. "...Go home.": she leans back on it
       p.tip += 5 * ev(t, S[4] - 0.1, E[4], 0.25, 0.4);
       const more = ev(t, S[6], E[6] + 0.3, 0.6, 0.5); p.lean -= 1.6 * more; p.tip -= 5 * more; p.rHx -= 2 * more; p.rHy += 1 * more;
       // she runs a thumb down the bowstring while the others talk

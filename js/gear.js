@@ -118,6 +118,21 @@ const GEAR = {
   gamblersDie:  { name: "Gambler's Die", slot: 'charm', rar: 4, relic: true, stat: { crit: 6 },
     fx: { cleanFocus: 1, missFocus: 1 }, text: 'A clean press of a skill gives 1 Focus. A missed press loses 1.',
     fx5: { cleanFocus: 1 }, text5: 'A clean press of a skill gives 1 Focus.', embers: 200 },
+  // (plan 35) relics that change how something plays, not a number: the user, 2026-12-09, "some more unique selections of
+  // relics". Their rules are in js/engine.js (sigAfter and the rest), their moments on screen in js/sigfx.js. Four more,
+  // each a weapon for one of the party, are in js/weapons.js.
+  oathbell:     { name: 'Oathbell', slot: 'charm', rar: 4, relic: true, stat: { def: 6, res: 6 },
+    fx: { oathBlock: 1 }, text: 'Your first block in each fight is always a clean block, if you press at all.',
+    fx5: { oathBlock: 2 }, text5: 'Your first two blocks in each fight are always clean blocks, if you press at all.', embers: 200 },
+  hourglass:    { name: "Hunter's Hourglass", slot: 'charm', rar: 4, relic: true, stat: { spd: 4, crit: 4 },
+    fx: { hourglass: 1 }, text: 'Once per fight, when you knock out an enemy, your next turn comes right away.',
+    fx5: { hourglass: 2 }, text5: 'Twice per fight, when you knock out an enemy, your next turn comes right away.', embers: 200 },
+  cinderReliquary: { name: 'Cinder Reliquary', slot: 'armor', rar: 4, relic: true, stat: { hp: 100, def: 10, res: 8 },
+    fx: { cinderBurst: 1 }, text: 'The first time you drop below half HP in a fight, you burst into flame: every enemy gets Burn.',
+    fx5: { cinderBurst: 2 }, text5: 'The first time you drop below half HP in a fight, you burst into flame: every enemy gets 2 Burn.', embers: 200 },
+  mirrorpane:   { name: 'Mirrorpane Mail', slot: 'armor', rar: 4, relic: true, stat: { hp: 90, def: 8, res: 16 },
+    fx: { mirrorSpell: 1 }, text: 'The first magic hit aimed at you in each fight is caught and thrown back at the enemy. You take none of it.',
+    fx5: { mirrorSpell: 2 }, text5: 'The first two magic hits aimed at you in each fight are caught and thrown back at the enemy. You take none of them.', embers: 200 },
 };
 
 // A blueprint and a relic are items while they are in the pack (items.js sorts and draws them).
@@ -136,7 +151,8 @@ function printPool(tier, have = {}) {
 }
 // A relic not yet owned (x: a number from 0 to 1), or null when all are.
 function relicPick(x, have = {}) {
-  const left = Object.keys(GEAR).filter(id => GEAR[id].relic && !GEAR[id].sable && !have[id]);
+  // (v0.86.1) only one someone in the party can wear: a member's own relic waits until they have joined
+  const left = Object.keys(GEAR).filter(id => GEAR[id].relic && !GEAR[id].sable && !have[id] && (!GEAR[id].who || GEAR[id].who === 'hero' || typeof rosterOpen !== 'function' || rosterOpen(GEAR[id].who)));
   return left.length ? left[Math.floor(x * left.length)] : null;
 }
 

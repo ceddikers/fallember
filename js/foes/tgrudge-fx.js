@@ -19,8 +19,10 @@ Object.assign(TUSK_POSES, {
   tkThrough: tuskPose({ adv: 1.85, lean: 8, crouch: 3, head: -22, hackle: 1, ear: 1, tail: 60, gal: 1, bx: 2 }),
   tkSkid: tuskPose({ adv: 2.05, lean: -6, crouch: 6, head: 8, tail: -30, bx: -8, hackle: 1 }),
   tkWheel: tuskPose({ adv: 2.0, yaw: 180, crouch: 4, head: -18, lean: 6, tail: 50, hackle: 1, ear: 1, gal: 0.6 }),
-  tkRunB: tuskPose({ adv: 1.24, yaw: 180, lean: 9, crouch: 3, head: -28, hackle: 1, ear: 1, tail: 60, gal: 1, bx: 3 }),
-  tkRamB: tuskPose({ adv: 1.2, yaw: 180, lean: 5, crouch: 2, head: -12, hackle: 1, tail: 30, gal: 0.6, bx: 4 }),
+  // (v0.86.1) the second pass, from behind: its tusks meet him as the blow lands (at 1.24 its middle was already over him,
+  // 0.37 s before the hit; the user: "their hit makes just no sense")
+  tkRunB: tuskPose({ adv: 1.7, yaw: 180, lean: 9, crouch: 3, head: -28, hackle: 1, ear: 1, tail: 60, gal: 1, bx: 3 }),
+  tkRamB: tuskPose({ adv: 1.66, yaw: 180, lean: 5, crouch: 2, head: -12, hackle: 1, tail: 30, gal: 0.6, bx: 4 }),
   tkPastB: tuskPose({ adv: 0.35, yaw: 180, lean: 8, crouch: 3, head: -20, hackle: 1, tail: 60, gal: 1 }),
   tkSkidB: tuskPose({ adv: 0.05, yaw: 180, lean: -6, crouch: 6, head: 6, tail: -30, bx: -7, hackle: 0.8 }),
   tkTurnBack: tuskPose({ adv: 0, yaw: 90, crouch: 2, head: 4, tail: 30, hackle: 0.6 }),

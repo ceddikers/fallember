@@ -15,27 +15,27 @@ const CUTSCENE_NAMES = { hero: 'HIM', mage: 'THE GIRL', master: 'THE SPARRING MA
 const CUTSCENES = {
   intro: [
     { pic: 'intro-wound', desc: 'Endless mountains at dusk; far above the highest peak, a burning tear in the sky. A lone swordsman looks up at it.',
-      lines: [{ text: 'Far above the cliff road, the sky is torn open.' },
-        { text: 'Embers fall from the wound, and fiends climb down the mountain after them.' },
-        { text: 'No one who has gone up that road has come back down.' }] },
+      lines: [{ text: 'There\'s a hole in the sky above our mountain. It was there before I was born.' },
+        { text: 'Embers fall out of it, and monsters climb down the mountain after them.' },
+        { text: 'People go up the road to close it. No one who has gone up has come back down.' }] },
     { pic: 'intro-ember', desc: 'Close on his hands on the blade; a living ember glows in its guard, fire running along the steel.',
-      lines: [{ text: 'But one blade holds a living ember. When its bearer falls, it carries him home.' },
-        { who: 'hero', mood: 'determined', text: 'Then I\'ll keep climbing. However long it takes, I\'ll reach it.' }] },
+      lines: [{ text: 'His sword has a live ember in it. When he falls, it carries him home.' },
+        { who: 'hero', mood: 'determined', text: 'Then I\'ll go again.' }] },
     { pic: 'intro-yard', desc: 'A walled training yard at dawn: an old sword master, arms folded; the young swordsman facing a stone training golem.',
-      lines: [{ who: 'master', mood: 'sigh', text: 'Reach it? You can barely hold that sword the right way up.' },
-        { who: 'master', mood: 'lesson', text: 'Before the road, the way of the blade. Into the yard. The golem will not go easy on you.' },
+      lines: [{ who: 'master', mood: 'sigh', text: 'Go again? You can barely hold that sword the right way up.' },
+        { who: 'master', mood: 'lesson', text: 'Yard. Now. The golem\'s been bored.' },
         { who: 'hero', mood: 'half', text: 'Yes, master.' }] },
   ],
   shrine: [
     { pic: 'shrine', desc: 'A stone shrine on the cliff road at sunset; Duskwings dive at it; inside, a girl mage holds up an open spell book, frost bursting from its pages.',
-      lines: [{ text: 'A cry from the shrine ahead. Duskwings, a whole flock of them, diving at the doorway.' },
+      lines: [{ text: 'Someone is shouting inside the shrine. Duskwings are diving at the door.' },
         { who: 'mage', mood: 'determined', text: 'Stay back! I have a book, and I know how to use it!' }] },
   ],
   shrineAfter: [
     { pic: 'shrine-together', desc: 'The swordsman and the girl mage back to back on the cliff road at sunset, his blade burning, her book open; the Duskwings scatter.',
-      lines: [{ who: 'mage', mood: 'happy', name: 'THE GIRL', text: 'You fight like someone with somewhere to be.' },
-        { who: 'hero', mood: 'neutral', text: 'Up there. The wound in the sky.' },
-        { who: 'mage', mood: 'giggle', name: 'THE GIRL', text: 'Then you\'ll want someone who can do magic. Lead on!' }] },
+      lines: [{ who: 'mage', mood: 'surprised', name: 'THE GIRL', text: 'You\'re in a hurry. Sorry. Thank you. Where are you going?' },
+        { who: 'hero', mood: 'neutral', text: 'The top of the road.' },
+        { who: 'mage', mood: 'determined', name: 'THE GIRL', text: 'The top? Where the hole is? Okay, so... okay. You\'ll want someone who can do magic, then.' }] },
   ],
 };
 

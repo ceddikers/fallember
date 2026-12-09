@@ -169,7 +169,7 @@ const GLOSSARY = [
   { id: 'kSweep', name: 'Sweep', tag: 'SWEEP', who: 'duelist', short: 'Press Q as the needle crosses the middle.',
     full: 'A needle sweeps across a bar. Press Q while it is inside the middle band: that is CLEAN, and leaves a Mark. Press while it is inside the tiny gold zone at the very center: that is PERFECT, and leaves a golden Mark, which counts as 2. Outside the band is GOOD or a MISS, and leaves no Mark.' },
   { id: 'kKeys', name: 'Key string', tag: 'KEYS', who: 'duelist', short: 'Press the keys in order before time runs out.',
-    full: 'A row of keys shows up over him. Press them in order before the bar runs out. Each right key adds to the move. A wrong key buzzes, but you can keep going.' },
+    full: 'A row of keys shows up at the top. Press them in order before the bar runs out. Each right key adds to the move. A wrong key buzzes, but you can keep going.' },
   { id: 'kSong', name: 'Song', tag: 'SONG', who: 'healer', short: 'Listen, then ring the rhythm back.',
     full: 'The bell plays a short rhythm. Then press Space in the same rhythm from memory. Clean answers build Resonance.' },
   { id: 'kSquares', name: 'Key squares', short: 'Press each key as its square closes on it.',

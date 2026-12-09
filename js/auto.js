@@ -97,6 +97,46 @@ function autoDamage(F, u, m, t) {
 }
 
 // How much a move is worth on this target, in health points
+// (plan 35) What the signature boons, pair boons and relics add to a choice (their rules: engine.js SIG). Worth about what
+// they do, times how likely the presses are to earn it (the fight's clean share so far).
+function sigAuto(F, u, id, m, t) {
+  const M = modsOf(F, u), S = F.stats, n = (S.clean || 0) + (S.good || 0) + (S.miss || 0), clean = n >= 3 ? (S.clean || 0) / n : 0.45, inTime = n >= 3 ? ((S.clean || 0) + (S.good || 0)) / n : 0.7;
+  const foes = F.living('enemy'), others = t && t.side === 'enemy' ? foes.filter(o => o !== t).length : 0, L = (arr, k) => (k ? sigLv(arr, k) : 0);
+  const str = k => fightDamage(u, t && t.side === 'enemy' ? t : foes[0] || u, { str: k }, null, 1, F.K), mag = k => fightDamage(u, t && t.side === 'enemy' ? t : foes[0] || u, { mag: k }, null, 1, F.K);
+  if (!foes.length) return 0;
+  const hurt = m.ally ? 0 : (m.blows || []).reduce((s, b) => s + (b.str || 0) + (b.mag || 0), 0), phys = (m.blows || []).some(b => (b.str || 0) > (b.mag || 0));
+  let v = 0;
+  if (t && t.side === 'enemy') {
+    // Brittle's Chill: a physical hit on a chilled enemy deals more
+    if (t.chill && phys && hurt > 0) v += str(1.6) * t.chill.k * inTime;
+    if (u.kind === 'hero' && id === 'heroChain') {
+      if (M.sigGround && !t.ground) v += 70 * L(SIG.ground, M.sigGround) * inTime;
+      if (M.sigFlare) v += others * str(1.6) * L(SIG.flare, M.sigFlare) * clean * clean;
+    }
+    if (u.kind === 'mage' && m.kind === 'cast' && hurt > 0) {
+      if (M.sigOverflow) v += mag(hurt) * L(SIG.overflow, M.sigOverflow) * clean * 0.6;
+      if (M.sigBrittle && m.el === 'frost' && !t.chill) v += 70 * L(SIG.brittle, M.sigBrittle) / 0.4;
+    }
+    if (u.kind === 'duelist' && M.sigEcho && id === 'duelString') v += str(1.2) * L(SIG.echo, M.sigEcho) * inTime;
+    if (u.kind === 'duelist' && M.sigEncore && m.blows && m.blows.some(b => b.reap || b.rend || b.expose) && t.marks && others && t.hp < str(3)) v += 40 * t.marks;
+    if (u.kind === 'archer') {
+      if (M.sigFireArrow && F.heroAct && t.heroHit === F.heroAct && !m.ally) v += 60 * L(SIG.fireArrow, M.sigFireArrow) * inTime;
+      if (M.sigPin && id === 'pinShot') v += 90 * L(SIG.pin, M.sigPin) / 0.3 * clean;
+      if (M.pairHunt && t.marks > 0 && hurt > 0) v += 30;
+    }
+  }
+  if (u.kind === 'mage' && m.kind === 'cast' && m.el === 'water') {
+    if (M.sigRain) { const low = F.living('hero').reduce((a, h) => Math.max(a, h.hpMax - h.hp), 0); v += Math.min(low, F.living('hero')[0].hpMax * L(SIG.rain, M.sigRain)) * 0.8; }
+    if (M.pairSteam && foes.some(o => fxHas(o, 'burn'))) v += foes.length * mag(SIG.steam);
+  }
+  if (u.kind === 'healer' && m.song) {
+    if (M.sigRing) v += mag(L(SIG.ring, M.sigRing)) * clean;
+    if (M.sigToll && ((u.songs || 0) === 2 || (L(SIG.toll, M.sigToll) && M.sigToll >= 3 && (u.songs || 0) % 3 === 2))) v += 60 * F.living('hero').length * L(SIG.toll, M.sigToll);
+  }
+  if (u.kind === 'healer' && M.pairLantern && m.ally && (m.blows || []).some(b => b.heal || b.healParty)) v += 25;
+  return v;
+}
+
 function autoValue(F, u, id, cmd, t, ctx) {
   const m = MOVES[id], K = KITS[u.kind], cost = F.costOf(m, u);
   let v = 0;
@@ -244,6 +284,7 @@ function autoValue(F, u, id, cmd, t, ctx) {
   if (typeof qsAuto === 'function') v += qsAuto(F, u, id, m, t);          // (plan 30) catch the Quickscale first, with the surest hits
   if (typeof rmAuto === 'function') v += rmAuto(F, u, id, m, t);          // (plan 30) lock horns with the Thunder Ram only with a strong presser
   if (typeof whAuto === 'function') v += whAuto(F, u, id, m, t);          // (plan 30) hit the Ember Whelp while its throat glows
+  if (typeof sigAuto === 'function') v += sigAuto(F, u, id, m, t);          // (plan 35) the signature boons, pair boons and relics
   // Focus spent is worth something
   v -= cost * AUTO_FOCUS * autoBasic(F, u, ctx.foe);
   if (m.resCost) v -= m.resCost * 25;

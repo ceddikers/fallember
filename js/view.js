@@ -496,6 +496,11 @@ const View = {
     return C;
   },
   // A point of the stage, on the interface's sheet (where the camera shows it).
+  // (v0.86.1) Where every press cue stands: one fixed place on the screen, over the middle of the field. The user: "I
+  // don't like how the QTE will move around with the character... maybe it's better if the QTE is stationary so that
+  // the player doesn't have to move their eyes to follow it". Each cue used to hang over its fighter's head, through the
+  // camera, so it slid with every dash, leap and zoom.
+  cueSpot() { return { x: Math.round(AW / 2), y: 108 }; },
   toUI(x, y) {
     const c = this.camNow;
     return c ? { x: Math.round(AW / 2 + (x - c.x) * c.z), y: Math.round(AH / 2 + (y - c.y) * c.z) } : { x: Math.round(x), y: Math.round(y) };
@@ -772,9 +777,9 @@ const View = {
   },
   // A perfect block: one word over the hero for the whole string, counting up ("PERFECT", "PERFECT x2"),
   // where v0.8.5 put a new word on top of the last one.
-  perfect(a, t, c) {
+  perfect(a, t, c, full) {
     a.perfN = (a.perfN || 0) + 1;
-    const text = a.perfN > 1 ? 'CLEAN BLOCK x' + a.perfN : 'CLEAN BLOCK', P = this.perf;          // (v0.61.0: was PERFECT; perfect is the duelist's gold zone only)
+    const text = full ? 'ALL BLOCKED' : a.perfN > 1 ? 'CLEAN BLOCK x' + a.perfN : 'CLEAN BLOCK', P = this.perf;          // (v0.86.1: ALL BLOCKED)          // (v0.61.0: was PERFECT; perfect is the duelist's gold zone only)
     if (P && P.act === a && t < P.e.t0 + P.e.life) { P.e.text = text; P.e.bumpT = t; P.e.life = t - P.e.t0 + 0.75; }
     else this.perf = { act: a, e: this.num(a.target, c.x + 6, c.y - 2, text, 'perfect', t) };
   },
@@ -1022,7 +1027,14 @@ const View = {
     const a = e.act, b = e.blow, g = e.grade, dir = this.dirOf(a.actor), hv = this.of(a.target), av = this.of(a.actor), c = this.contactAt(a);
     if (!hv || !av) return;          // (v0.84.0) its target went to the bench before this was drawn: nothing on the field to show it on
     const dodge = b.key === 'dodge', ok = g === 'clean' || g === 'good', W = blowWeight(b.def, av.art.mass || 1);
-    this.warp = { act: a, at: b.L, t0: e.t, hold: dodge && ok ? 0.04 : ok ? freezeOf(g, W) : 0.05 + 0.06 * W, catch: 0.08 + 0.04 * W };
+    // (v0.86.1) the user: "is there any way to make guards feel better?" Clean blocks in a row build: each one in the
+    // string rings a step higher, throws more sparks and holds a little longer (chain n). Blocking every blow of a move
+    // cleanly (two or more) ends it with a bigger finish: a longer freeze, a flash, the attacker knocked back, ALL BLOCKED
+    const mine = q => q.input === 'guard' && (q.tgt || a.target) === (b.tgt || a.target), cleanG = q => q.grade === 'clean' && q.key === 'act';
+    const ours = a.blows.filter(mine), at = ours.indexOf(b), cleanNow = ok && !dodge && g === 'clean';
+    let chain = 0; if (cleanNow) { chain = 1; for (let i = at - 1; i >= 0 && cleanG(ours[i]); i--) chain++; }
+    const full = cleanNow && ours.length >= 2 && at === ours.length - 1 && ours.every(cleanG);
+    this.warp = { act: a, at: b.L, t0: e.t, hold: dodge && ok ? 0.04 : ok ? freezeOf(g, W) + (cleanNow ? 0.012 * Math.min(4, chain - 1) + (full ? 0.11 : 0) : 0) : 0.05 + 0.06 * W, catch: 0.08 + 0.04 * W };
     // (v0.21.0) the time lost to the freeze used to be made up in a tenth of a second, which skipped the
     // follow-through: the enemy flashed from the blow to its next wind-up. Now it is made up over the whole
     // of what follows (to the next strike, or the flight home), fastest as it comes out of the freeze
@@ -1035,16 +1047,25 @@ const View = {
       // a perfect block: the blade turns the blow aside and throws the attacker back a little. Nothing
       // gets through; a bright ring of sparks, a star and a clear ring
       hv.react = { kind: 'braced', t0: e.t, w: W * 0.5 };
-      Sfx.play('guardClean');
-      Fx.sparks({ x: c.x + 6, y: c.y - 2, dx: -dir, dy: -0.6, n: 16, speed: 150, t0: e.t, tones: ['#ffffff', '#fff0b0', '#ffc860'] });
-      Fx.star({ x: c.x + 6, y: c.y - 2, t0: e.t, size: 7 });
-      Fx.ring({ x: c.x + 6, y: c.y - 2, t0: e.t, r0: 4, r1: 22, life: 0.24, tones: ['#ffffff', '#ffe6a0', '#d8a050'] });
+      const up = Math.min(4, chain - 1);          // (v0.86.1) how far into a string of clean blocks
+      Sfx.play('guardClean', 0, chain);
+      Fx.sparks({ x: c.x + 6, y: c.y - 2, dx: -dir, dy: -0.6, n: 16 + 5 * up, speed: 150 + 18 * up, t0: e.t, tones: ['#ffffff', '#fff0b0', '#ffc860'] });
+      Fx.star({ x: c.x + 6, y: c.y - 2, t0: e.t, size: 7 + up });
+      Fx.ring({ x: c.x + 6, y: c.y - 2, t0: e.t, r0: 4, r1: 22 + 5 * up, life: 0.24, tones: ['#ffffff', '#ffe6a0', '#d8a050'] });
+      if (full) {
+        // every blow of it turned aside: the last one rings out, a flash, a wide ring along the floor, the attacker thrown back
+        Sfx.play('guardFull', 0.02);
+        Fx.ring({ x: c.x + 6, y: c.y - 2, t0: e.t + 0.02, r0: 10, r1: 58, life: 0.4, tones: ['#ffffff', '#ffe6a0', '#d8a050'] });
+        Fx.ring({ x: a.target.x, y: a.target.y, t0: e.t + 0.04, r0: 6, r1: 70, ry: 0.3, life: 0.45, tones: ['#fff4c8', '#ffd27a', '#b8803a'] });
+        Fx.sparks({ x: c.x + 6, y: c.y - 2, dx: -dir, dy: -0.9, n: 24, speed: 220, t0: e.t + 0.02, tones: ['#ffffff', '#fff0b0', '#ffc860'] });
+        this.lights.push({ x: c.x, y: c.y, r: 90, col: [255, 236, 190], a: 0.45, t0: e.t, life: 0.3 });
+      }
       Fx.add({ type: 'guardPane', x: c.x + 3, y: c.y - 2, side: -dir, life: 0.5, t0: e.t, tones: GUARD_TONES[a.target.kind] || GUARD_TONES.hero });          // (v0.85.1) the pane of light that took it
       hv.guardT = e.t;          // (and a gold flash on them)
       this.lights.push({ x: c.x, y: c.y, r: 40, col: [255, 236, 190], a: 0.32, t0: e.t, life: 0.14 });
-      av.hit = { t0: e.t, amp: 2.2 + 1.2 * W, dir: -dir, hold: freezeOf('clean', W) };
-      this.shake = { t0: e.t, amp: 1.5 + 1.2 * W, dir, len: 0.18 };
-      this.perfect(a, e.t, c);
+      av.hit = { t0: e.t, amp: (2.2 + 1.2 * W) * (full ? 2 : 1 + 0.12 * up), dir: -dir, hold: this.warp.hold };
+      this.shake = { t0: e.t, amp: (1.5 + 1.2 * W) * (full ? 1.8 : 1 + 0.1 * up), dir, len: full ? 0.3 : 0.18 };
+      this.perfect(a, e.t, c, full);
     } else if (ok && !dodge) {
       // a good block: the blade takes it, and half gets through
       // a good block: the weight of it drives him back, his heels skidding

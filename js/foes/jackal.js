@@ -53,7 +53,7 @@ const AJ_TOOTH = PK('#e2d6c8');
 const AJ_EMBER = ['#5a1a08', '#c8501a', '#ff8a2e', '#ffc870', '#fff0c0'];
 
 const AJ_BASE = { adv: 0, bx: 0, crouch: 0, lean: 0, rise: 0, reach: 0, push: 0, neck: 0, head: 0, hyaw: 0, jaw: 0, ear: 0, earN: 0, earF: 0,
-  tail: 0, tailC: 0, gait: 0, gal: 0, run: 0, pace: 0, yaw: 0, hide: 0, fire: 0, breath: 0, q: 0, tilt: 0, tuck: 0, fl: 0 };
+  tail: 0, tailC: 0, gait: 0, gal: 0, run: 0, pace: 0, yaw: 0, hide: 0, fire: 0, breath: 0, q: 0, tilt: 0, tuck: 0, fl: 0, lame: 0 };
 const ajP = o => Object.assign({}, AJ_BASE, o);
 const AJ_POSES = {
   // standing turned toward the camera, like the game's other monsters; side-on to the hero when it attacks
@@ -184,6 +184,8 @@ function ajRig(p) {
   const airF = { front: B(16 + 10 * rc, -17 + 3 * rc), frontF: B(18 + 10 * rc, -18 + 3 * rc), hind: B(-19 - 8 * pu, -17 + 3 * pu), hindF: B(-16 - 8 * pu, -18 + 3 * pu) };
   const feet = {};
   for (const k in g) feet[k] = { x: lerp(g[k].x, airF[k].x, air), y: lerp(g[k].y, airF[k].y, air) };
+  // (plan 25) lame: the near forefoot held up off the floor, tucked back (hurt, it skips on three legs)
+  if (p.lame) { const lm = clamp(p.lame, 0, 1); feet.front = { x: feet.front.x - 3 * lm, y: Math.min(feet.front.y, -7 * lm) }; }
   // a foreleg: the point of the shoulder, the elbow (bent back), the wrist above the paw (swung back as the paw lifts)
   const fore = (foot, sx) => {
     const sh = B(13 + sx, -21.5), up = Math.max(0, -foot.y - (air ? 99 : 0)), fl = air * 0.6;

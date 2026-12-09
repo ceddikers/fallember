@@ -448,7 +448,7 @@ const PartyFx = {
     if (a && a.call && !(a.done && t > a.lastL + 0.6)) return this.drawSong(t, a);
     if (a && a.str) return this.drawString(t, a);
     if (!a || !a.move.sweep || a.done && t > a.lastL + 0.5) return;
-    const v = View.of(a.actor), top = View.toUI(v.x, v.y - (v.art.tall || 46) - 16), T = PFX.duelist;
+    const v = View.of(a.actor), top = View.cueSpot(), T = PFX.duelist;
     const cur = a.done ? null : a.blows[a.bi];
     const A = 30, bx = Math.round(top.x), byy = Math.round(top.y - 2), W = F.win, gk = F.mods.glassTight || 1;
     // (v0.28.0) each crossing is judged at its own place on the bar (zone, a share of the half-bar; Tierce moves it):
@@ -527,7 +527,7 @@ const PartyFx = {
     const S = a.str, b0 = a.blows[0], n = S.keys.length, done = S.i >= n, over = !!b0.grade;
     const endT = over ? (b0.pressT !== null ? b0.pressT : b0.L) : null;
     if (t < S.t0 - 0.1 || (over && t > endT + 0.7)) return;
-    const v = View.of(a.actor), top = View.toUI(v.x, v.y - (v.art.tall || 46) - 18), gap = 24, w = n * gap - 7;
+    const v = View.of(a.actor), top = View.cueSpot(), gap = 24, w = n * gap - 7;
     // (it follows him while the camera closes in, and stays where it was once the string is done: he dashes in under it)
     if (S.ux === undefined || !over) { S.ux = clamp(Math.round(top.x), Math.ceil(w / 2) + 16, AW - Math.ceil(w / 2) - 16); S.uy = Math.round(top.y); }
     const cx = S.ux, y = S.uy, x0 = cx - (w - 17) / 2;
@@ -574,7 +574,7 @@ const PartyFx = {
   // the rhythm is; then they go dark, and the answer is played from memory: each slot fills as it is pressed
   // (gold clean, cream good, struck through missed). Two ticks count the answer in.
   drawSong(t, a) {
-    const v = View.of(a.actor), top = View.toUI(v.x, v.y - (v.art.tall || 46) - 18), T = PFX.healer;
+    const v = View.of(a.actor), top = View.cueSpot(), T = PFX.healer;
     const n = a.call.length, span = a.call[n - 1].t - a.call[0].t, W = Math.max(40, span * 56), x0 = top.x - W / 2;
     const xOf = i => Math.round(x0 + (span ? (a.call[i].t - a.call[0].t) / span : 0.5) * W);
     const answering = t >= a.answer0 - 0.5, word = t < a.answer0 - 0.5 ? 'LISTEN' : t < a.answer0 ? (t < a.answer0 - 0.25 ? 'READY' : '· ·') : 'ANSWER';

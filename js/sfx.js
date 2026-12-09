@@ -338,11 +338,19 @@ const SOUNDS = {
 
   // ---------------------------------------------------------------- guarding the enemy's blows
   // clean: steel meets steel and rings, and the blade slides off
-  guardClean(S, t) {
+  // (v0.86.1) n: how many clean blocks in a row; each one rings a whole step higher (up to four steps)
+  guardClean(S, t, n = 1) {
+    const k = Math.pow(2, Math.min(4, Math.max(0, n - 1)) * 2 / 12);
     S.burst(t, { dur: 0.02, f: 7000, type: 'highpass', gain: 0.38 });
-    S.ring(t, { f: 1320, dur: 0.75, gain: 0.1, parts: [1, 2.41, 3.87, 5.95], vary: 0.01 });
+    S.ring(t, { f: 1320 * k, dur: 0.75, gain: 0.1, parts: [1, 2.41, 3.87, 5.95], vary: 0.01 });
     S.thump(t, { f0: 240, f1: 100, dur: 0.07, gain: 0.24 });
     S.scrape(t + 0.02, { dur: 0.14, f0: 5200, f1: 2600, gain: 0.05, flutter: 90, peak: 0.1 });
+  },
+  // (v0.86.1) every blow of a move blocked clean: a deep bell under the ring, and a bright shimmer over it
+  guardFull(S, t) {
+    S.ring(t, { f: 330, dur: 1.2, gain: 0.08, parts: [1, 2.0, 3.01, 4.2], vary: 0.005 });
+    S.ring(t + 0.05, { f: 1980, dur: 0.9, gain: 0.05, parts: [1, 1.5, 2.0], vary: 0.01 });
+    S.thump(t, { f0: 160, f1: 60, dur: 0.18, gain: 0.3 });
   },
   // good: stopped, but it jars: a dull clank and a shove
   guardGood(S, t) {
@@ -688,6 +696,8 @@ const SOUNDS = {
   // gold: two coins struck
   coin(S, t) { S.ring(t, { f: 2400, dur: 0.3, gain: 0.05, parts: [1, 2.76, 5.1], vary: 0.03 }); S.ring(t + 0.06, { f: 3100, dur: 0.26, gain: 0.04, parts: [1, 2.76], vary: 0.03 }); },
   // the cut between the map and a fight: a blade across the screen, an ember breath behind it
+  // (v0.86.1) a stop's name struck onto its card: a soft low bell and a short swish
+  cardIn(S, t) { S.swish(t, { dur: 0.16, f0: 600, fp: 2000, f1: 500, q: 1.2, gain: 0.1, peak: 0.4, pan: 0.2 }); S.ring(t + 0.04, { f: 520, dur: 0.7, gain: 0.05, parts: [1, 2.0, 3.01], vary: 0.01 }); },
   wipe(S, t) { S.swish(t, { dur: 0.24, f0: 800, fp: 4200, f1: 900, q: 1.1, gain: 0.17, peak: 0.35, pan: 0.85 }); S.fire(t + 0.03, { dur: 0.3, f0: 300, fp: 1400, f1: 400, gain: 0.05, attack: 0.05 }); },
   // won: a quick bright run up and a held chord; lost: a falling one
   win(S, t) { [0, 4, 7, 12].forEach((n, i) => S.pluck(t + i * 0.08, { f: sfxNote(523, n), gain: 0.07, dur: 0.6 })); [12, 16, 19].forEach(n => S.ring(t + 0.32, { f: sfxNote(523, n), dur: 0.9, gain: 0.025, parts: [1, 2.01], attack: 0.03 })); S.noise(t + 0.3, 0.6, { filter: 'highpass', f0: 6000, f1: 9000, gain: 0.02, attack: 0.05 }); },

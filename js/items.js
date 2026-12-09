@@ -63,7 +63,9 @@ const ELITE_KIND = { golem: true };
 // The chances, for each enemy defeated. common: [chance, how many]. embers: [least, most]. print: a
 // blueprint the smith doesn't have yet (plan 04, section 6: 1%, 15%, and always from a boss while any is
 // left to find). relic: about 1 in 40 elite kills and treasure stops.
-const RELIC_CHANCE = 0.025;
+// (plan 35) with more relics, and ones that change how a fight plays, they are easier to find: about 1 in 16 elite
+// kills (was 1 in 40), and about 1 in 7 treasure stops (RELIC_TREASURE, js/run.js; it was 1 in 40 too)
+const RELIC_CHANCE = 0.06, RELIC_TREASURE = 0.15;
 const DROP_TABLE = {
   normal: { common: [0.70, 1], rare: 0.15, epic: 0.02, print: 0.01, embers: [3, 5] },
   elite:  { common: [1, 2], rare: 0.60, epic: 0.20, legend: 0.03, print: 0.15, relic: RELIC_CHANCE, embers: [12, 16] },

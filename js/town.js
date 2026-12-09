@@ -30,11 +30,13 @@ const PLACES = [
   { id: 'hearth', name: 'The Hearth', text: 'The fire, and the tale so far.' },
   { id: 'archive', name: 'The Archive', text: 'Every monster met: what it does, what it drops.' },
 ];
-const TOWN_TITLE = { town: 'THE TOWN', gate: 'THE GATE', pick: 'THE GATE', forge: 'THE FORGE', craft: 'CRAFT', temper: 'TEMPER', break: 'BREAK DOWN', store: 'THE STOREHOUSE', yard: 'THE YARD',
+// (v0.86.1) a stat a piece would raise, and one it would lower
+const GEAR_UP = '#7ee06a', GEAR_DOWN = '#ff6a56';
+const TOWN_TITLE = { town: 'THE TOWN', gate: 'THE GATE', dest: 'DESTINATION', pick: 'THE GATE', forge: 'THE FORGE', craft: 'CRAFT', temper: 'TEMPER', break: 'BREAK DOWN', store: 'THE STOREHOUSE', yard: 'THE YARD',
   stall: 'THE STALL', trade: 'TRADE UP', archive: 'THE ARCHIVE', hearth: 'THE HEARTH', home: 'HOME', party: 'THE PARTY', arts: 'ARTS', art: 'ARTS', kit: 'THE GATE', charge: 'ULTIMATE CHARGE' };
 // (craft is reached from the Forge or from the stall: Town.from says which)
 const TOWN_UP = { town: 'street', gate: 'street', forge: 'street', store: 'street', yard: 'street', pick: 'kit', kit: 'gate', craft: 'forge', temper: 'forge', break: 'forge',
-  stall: 'street', trade: 'stall', archive: 'street', hearth: 'street', home: 'street', party: 'gate', arts: 'gate', art: 'kit', charge: 'kit' };
+  dest: 'gate', stall: 'street', trade: 'stall', archive: 'street', hearth: 'street', home: 'street', party: 'gate', arts: 'gate', art: 'kit', charge: 'kit' };
 // (v0.57.6) The Gate shows the party's faces; one picked opens their gear (mode 'kit': sword, armor, charm, arts).
 // The user: "can we make it so it shows the player's portraits instead and when you click on them, it shows the gear".
 // At home the duelist has his mask off.
@@ -51,14 +53,14 @@ const GATE_FACE = { hero: ['hero', 'smirk'], mage: ['mage', 'happy'], duelist: [
 // the right of the line, looking left at it; the party on the left, looking right.
 const HEARTH_LINES = [
   { id: 'first', who: 'hero', mood: 'neutral', when: c => c.runs >= 1, text: 'The town at the foot of the cliff road is nearly empty. Two fires are lit: the forge, and this one.' },
-  { id: 'mage', who: 'mage', mood: 'happy', opens: 'mage', when: c => c.met, text: 'The girl from the shrine sat by this fire tonight, her spell book in her lap, its pages stirring with frost and rain and wind. She is staying. From now on she walks the road at his side.' },
-  { id: 'fall', who: 'hero', mood: 'hurt', when: c => !c.won && !c.home, text: 'He fell on the road. The ember in his sword carried him home, as it will each time.' },
-  { id: 'elite', who: 'charm', mood: 'holdup', opens: 'stall', when: c => c.elites >= 1, text: 'A golem lies broken on the cliff road. Word of it came down ahead of him, and a charm-maker with it: the stall by the Gate is open.' },
-  { id: 'print', who: 'smith', mood: 'appraise', when: c => c.prints >= 1, text: 'A blueprint came home in the pack. The smith read it twice, and kept it.' },
-  { id: 'relic', who: 'hero', mood: 'surprised', when: c => c.relics >= 1, text: 'Something old came home whole. No one in town can say who made it.' },
-  { id: 'clear', who: 'scholar', mood: 'excited', opens: 'archive', when: c => c.wins >= 1, text: 'The road is open as far as the first rise. A scholar came down it to count what lives there: the Archive is lit.' },
-  { id: 'fall3', who: 'hero', mood: 'determined', when: c => c.falls >= 3, text: 'Three times the road has sent him back. Each time he knows its fiends a little better.' },
-  { id: 'clear3', who: 'hero', mood: 'smirk', when: c => c.wins >= 3, text: 'The first rise is his now. The road goes on above it.' },
+  { id: 'mage', who: 'mage', mood: 'happy', opens: 'mage', when: c => c.met, text: 'The girl from the shrine ate at this fire tonight. She is staying. From now on she goes up the road with him.' },
+  { id: 'fall', who: 'hero', mood: 'hurt', when: c => !c.won && !c.home, text: 'He fell on the road. The ember in his sword carried him home.' },
+  { id: 'elite', who: 'charm', mood: 'holdup', opens: 'stall', when: c => c.elites >= 1, text: 'Word came down that a golem lies broken on the road. A charm-maker came with it. The stall by the Gate is open.' },
+  { id: 'print', who: 'smith', mood: 'appraise', when: c => c.prints >= 1, text: 'A blueprint came home in the pack. The smith read it twice and kept it.' },
+  { id: 'relic', who: 'hero', mood: 'surprised', when: c => c.relics >= 1, text: 'Something old came home in one piece. Nobody in town knows who made it.' },
+  { id: 'clear', who: 'scholar', mood: 'excited', opens: 'archive', when: c => c.wins >= 1, text: 'The road is open as far as the first rise. A scholar came down it to write up what lives there. The Archive is open.' },
+  { id: 'fall3', who: 'hero', mood: 'determined', when: c => c.falls >= 3, text: 'He has fallen three times now. He knows where the monsters on the road wait.' },
+  { id: 'clear3', who: 'hero', mood: 'smirk', when: c => c.wins >= 3, text: 'He has cleared the first rise three times. The road goes on above it.' },
 ];
 // the elements the Archive lists on a page, with the colour each is marked in
 const ARCHIVE_ELS = [['fire', 'Fire', '#ff8a2e'], ['frost', 'Frost', '#8fd8ff'], ['storm', 'Storm', '#c9a0ff'], ['water', 'Water', '#4fa8e8'], ['earth', 'Earth', '#b08a58'], ['wind', 'Wind', '#9ee0b0']];
@@ -99,6 +101,22 @@ const Town = {
   isWorn(p) { return !!Bank.wearer(p.uid); },
 
   // the choices of the current screen
+  // (v0.86.1) every act that can be set out for: those reached in each area open; with the usual level there, and
+  // whether the hero's level still gets full XP (lvXpK in js/levels.js gives less once he is past it)
+  dests() {
+    if (typeof ACTS === 'undefined') return [];
+    const out = [], hero = Levels.level('hero');
+    const add = (area, n) => {
+      const id = area === 2 ? 3 + n : n, A = ACTS[id]; if (!A) return;
+      const par = lvPar(n, area), k = lvXpK(hero, par);
+      out.push({ area, id, label: 'Area ' + area + ' · Act ' + n + ': ' + A.name,
+        text: 'Usual level ' + par + '.  ' + (k >= 1 ? 'Full XP for your level.' : k > 0.5 ? 'Less XP: you are past this act.' : 'Little XP: you are well past this act.') });
+    };
+    const r1 = Bank.story.cleared1 ? 3 : clamp(+Bank.story.reach1 || 1, 1, 3);
+    for (let n = 1; n <= r1; n++) add(1, n);
+    if (Bank.story.cleared1 && ACTS[4]) { const r2 = Bank.story.cleared2 ? 3 : clamp(+Bank.story.reach2 || 1, 1, 3); for (let n = 1; n <= r2; n++) add(2, n); }
+    return out;
+  },
   rows() {
     const m = this.mode;
     if (m === 'town') return PLACES.map(P => ({ place: P, shut: !townOpen(P.id), act: () => { if (!townOpen(P.id)) return this.no(TOWN_WAITS[P.id]); Sfx.play('ui'); this.open(P.id); } }));
@@ -107,7 +125,10 @@ const Town = {
       // (v0.50.0: no Party row any more. Everyone who has joined goes, and the swap picks who fights.)
       // (v0.66.0) once area 1 is cleared, a Set out for each area
       .concat((Bank.story.cleared1 && typeof ACTS !== 'undefined' && ACTS[4] ? [1, 2] : [1]).map(area => ({ label: 'Set out', go: true, area,
-        act: () => { Sfx.play('ui'); Bank.who = 'hero'; App.area = area; App.seed = Bank.runs + 1; Run.start(App.seed); } })));
+        act: () => { Sfx.play('ui'); Bank.who = 'hero'; App.area = area; App.pickAct = null; App.seed = Bank.runs + 1; Run.start(App.seed); } })))
+      // (v0.86.1) the user: "some people may want to go through act 1 again for exp": any act already reached
+      .concat(this.dests().length > 1 ? [{ label: 'Choose destination', go: true, dest: true, act: () => { Sfx.play('ui'); this.open('dest'); this.sel = this.dests().length - 1; } }] : []);
+    if (m === 'dest') return this.dests().map(D => ({ label: D.label, text: D.text, act: () => { Sfx.play('ui'); Bank.who = 'hero'; App.area = D.area; App.pickAct = D.id; App.seed = Bank.runs + 1; Run.start(App.seed); } }));
     if (m === 'kit') return SLOTS.map(slot => ({ slot, piece: Bank.wornPiece(slot), act: () => { Sfx.play('ui'); this.slot = slot; this.open('pick'); } }))
       // (v0.26.0) the skills and ultimate they carry, where there is a choice (js/arts.js)
       .concat(ARTS[Bank.who] && artsChoice(Bank.who) ? [{ label: 'Arts', artsRow: true, act: () => { Sfx.play('ui'); this.who = Bank.who; this.open('art'); } }] : [])
@@ -244,7 +265,7 @@ const Town = {
   // where the rows are: a list scrolls so the chosen row stays in sight
   layout() {
     if (this.mode === 'gate') return this.gateLayout();
-    const rows = this.rows(), m = this.mode, h = m === 'forge' || m === 'stall' ? 36 : m === 'gate' ? (rows.length > 4 ? 25 : 28) : m === 'town' ? 28 : 16, gap = h > 20 ? (m === 'gate' && rows.length > 4 ? 2 : m === 'town' ? 3 : 5) : 2;
+    const rows = this.rows(), m = this.mode, h = m === 'forge' || m === 'stall' || m === 'dest' ? 36 : m === 'gate' ? (rows.length > 4 ? 25 : 28) : m === 'town' ? 28 : 16, gap = h > 20 ? (m === 'gate' && rows.length > 4 ? 2 : m === 'town' ? 3 : 5) : 2;
     // (v0.57.6) the scroll stays where it was until the chosen row would leave sight (it used to keep the chosen row
     // in the middle, so a row lit by the cursor slid away from under it)
     const fit = Math.floor((330 - this.TOP) / (h + gap)), n = rows.length, F = this.firsts = this.firsts || {};
@@ -279,8 +300,11 @@ const Town = {
         const x = x0 + Math.round((1 - k) * -50) + (on ? Math.round(5 * uiBack(ps, 0.09)) : 0);
         uiRow(x, y0, cw, ch, on, w, { sweep: uiEase(ps, 0.12) });
         const two = L.rows.some(q => q.area === 2);          // (v0.66.0) one for each area
+        if (r.dest) { uiText('DESTINATION', x + 10, y0 + 18, { font: 'M', color: on ? '#fff2cc' : '#ffd08a', track: 1 }); return; }          // (v0.86.1)
         uiText(two ? 'AREA ' + r.area : 'SET OUT', x + 14, y0 + 18, { font: 'M', color: on ? '#fff2cc' : '#ffd08a', track: 2 });
-        uiText(two ? (r.area === 2 ? 'the steppe' : 'the road') : 'begin a run', x + cw - 10, y0 + 17, { color: HY.dim, align: 'right' });
+        // (v0.86.1) where Set out goes: the furthest act reached in that area (Destination picks another)
+        const prevArea = App.area; App.area = r.area; const an = typeof actStart === 'function' ? (actStart() - 1) % 3 + 1 : 1; App.area = prevArea;
+        uiText(cw > 150 ? (two ? (r.area === 2 ? 'the steppe' : 'the road') + ', act ' + an : 'begin a run, act ' + an) : 'act ' + an, x + cw - 10, y0 + 17, { color: HY.dim, align: 'right' });
         return;
       }
       // the card: a dark slab, hot along its foot when chosen, the face lifting a little
@@ -510,13 +534,18 @@ const Town = {
     return y + (G ? 25 : 14);
   },
 
-  drawHero(x, y, cur, alt) {
+  drawHero(x, y, cur, alt) {          // (v0.86.1: GEAR_UP / GEAR_DOWN mark what a piece would change)
     const val = (H, k) => (k === 'hp' ? H.hp : H.st[k]), fmt = (k, v) => (k === 'cdmg' ? 'x' + (CRIT_BASE + v / 100).toFixed(2) : v + (k === 'crit' ? '%' : ''));
     const base = heroWith([]);
     ['hp', 'str', 'mag', 'def', 'res', 'spd', 'crit', 'cdmg'].forEach((k, i) => {
       const cx = x + (i % 2) * 150, cy = y + Math.floor(i / 2) * 11, a = val(cur, k), b = alt ? val(alt, k) : a;
       uiText(STAT_NAME[k], cx, cy, { color: HY.dim });
-      if (b !== a) uiText(fmt(k, a) + ' > ' + fmt(k, b), cx + 136, cy, { color: b > a ? HY.gold : HY.dim, align: 'right' });
+      // (v0.86.1) the user: a before/after when gear is put on or swapped, "green for + in a stat, red for -"
+      if (b !== a) {
+        const d = b - a, dt = (d > 0 ? '+' : '-') + (k === 'cdmg' ? (Math.abs(d) / 100).toFixed(2) : Math.abs(d) + (k === 'crit' ? '%' : '')), col = d > 0 ? GEAR_UP : GEAR_DOWN;
+        const dw = uiText(dt, cx + 136, cy, { color: col, align: 'right', edge: 'line' });
+        uiText(fmt(k, a) + ' > ' + fmt(k, b), cx + 136 - dw - 5, cy, { color: col, align: 'right' });
+      }
       else uiText(fmt(k, a), cx + 136, cy, { color: a > val(base, k) ? HY.gold : HY.cream, align: 'right' });
     });
     return y + 44;
@@ -576,7 +605,9 @@ const Town = {
       // the hero as he would set out; while choosing a piece, what wearing it would change
       let alt = null;
       if (m === 'pick' && r) { const set = SLOTS.map(s => (s === this.slot ? (r.piece || null) : Bank.wornPiece(s))).filter(Boolean).map(p => ({ id: p.id, lv: p.lv })); alt = fighterWith(Bank.who, set); }
-      head(alt ? 'WITH IT ON' : 'THE ' + KITS[Bank.who].name.toUpperCase());
+      head(alt ? 'BEFORE > AFTER' : 'THE ' + KITS[Bank.who].name.toUpperCase());
+      // (v0.86.1) what it takes the place of
+      if (alt) { const was = Bank.wornPiece(this.slot), same = was && r.piece && was.uid === r.piece.uid; uiText(same ? 'Worn now' : was ? 'Replaces ' + gearName(was) : 'Nothing worn here now', x, y, { color: HY.dim }); y += 12; }
       if (!alt) y = this.drawLevel(Bank.who, x, y, tw) + 2;
       y = this.drawHero(x, y, H, alt) + 6; line();
       const p = m === 'pick' ? r && r.piece : r && r.slot ? r.piece : null;

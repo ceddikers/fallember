@@ -60,6 +60,17 @@ const lvAvgGain = (kind, k, lv) => { const G = LV_GROWTH[kind] || LV_GROWTH.hero
 // the wheel for this fighter and stat now (E: the level being shown)
 const lvWheel = (kind, k) => { const R = Levels.rec(kind); return R.lv > 1 && (R.gain[k] || 0) >= lvAvgGain(kind, k, R.lv) ? LV_WHEEL_HIGH : LV_WHEEL; };
 const LV_SLOT = 0.11;          // seconds a slot is under the marker (wider with easier timing windows)
+// (v0.86.1) The user: the wheel is "a little predictable and easy to get what you want". It always held the same order,
+// started at the same slot and turned at one speed, so the +4 came round at the same moment every time. Now each spin
+// shuffles the order, starts at a random slot, and speeds up: it starts at 1.3x the slot time and reaches 0.7x after
+// LV_SPIN.ramp seconds, so waiting for a slow, sure look costs you.
+const LV_SPIN = { slow: 1.3, fast: 0.7, ramp: 2.4 };
+// a shuffled copy of a wheel, new for every spin
+function lvShuffle(W) {
+  const A = W.slice();
+  for (let i = A.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [A[i], A[j]] = [A[j], A[i]]; }
+  return A;
+}
 
 // When each move is learned: a level, or a story moment (a boss beaten). Moves not named here are known from the start.
 const LEARN = {
@@ -248,21 +259,28 @@ const LevelShow = {
   rowsEnd() { return this.ladEnd; },
   tierAt() { return this.ladEnd + LV_T.tier; },
   // the slot under the marker now (the wheel turns at a steady speed from when it starts)
-  slot() { const d = LV_SLOT * [0.9, 1, 1.25, 1.5][['strict', 'normal', 'generous', 'assist'].indexOf(Settings.windows)] || LV_SLOT; return { d, i: Math.floor((App.wall - this.wheelT) / d) }; },
+  // (v0.86.1) the wheel speeds up as it turns: pos counts slots passed (from a random start), d is the slot time now
+  slot() {
+    const d0 = LV_SLOT * ([0.9, 1, 1.25, 1.5][['strict', 'normal', 'generous', 'assist'].indexOf(Settings.windows)] || 1);
+    const v0 = 1 / (d0 * LV_SPIN.slow), v1 = 1 / (d0 * LV_SPIN.fast), T = LV_SPIN.ramp, t = Math.max(0, App.wall - this.wheelT);
+    const pos = (this.wheelOff || 0) + (t < T ? v0 * t + (v1 - v0) * t * t / (2 * T) : v0 * T + (v1 - v0) * T / 2 + v1 * (t - T));
+    const v = t < T ? v0 + (v1 - v0) * t / T : v1;
+    return { d: 1 / v, i: Math.floor(pos), pos };
+  },
   key(code) {
     const up = code === 'ArrowUp' || code === 'KeyW', dn = code === 'ArrowDown' || code === 'KeyS', go = ACT_KEYS.has(code);
     const q = App.wall - this.t0;
     if (this.phase === 'show') { if (go) { if (q < this.tierAt() + 0.6) { this.t0 = App.wall - this.tierAt() - 0.6; } else this.toPick(); } return; }
     if (this.phase === 'pick') {
       if (up || dn) { this.sel = (this.sel + (dn ? 1 : LV_STATS.length - 1)) % LV_STATS.length; Sfx.play('ui'); }
-      else if (go) { this.phase = 'wheel'; this.wheelT = App.wall; this.wheel = lvWheel(this.E.kind, LV_STATS[this.sel]); Sfx.play('ui'); }
+      else if (go) { this.phase = 'wheel'; this.wheelT = App.wall; this.wheel = lvShuffle(lvWheel(this.E.kind, LV_STATS[this.sel])); this.wheelOff = Math.floor(Math.random() * this.wheel.length); Sfx.play('ui'); }
       return;
     }
     if (this.phase === 'wheel' && go) {
       // the press stops it: the slot under the marker, or (easier timing windows) the bright one just gone by
       const W = this.wheel || LV_WHEEL, top = Math.max(...W), S = this.slot(), at = S.i % W.length, prev = (S.i - 1 + W.length) % W.length;
       let n = W[at];
-      const late = (App.wall - this.wheelT) - S.i * S.d;
+      const late = (S.pos - S.i) * S.d;
       if (W[prev] === top && late < S.d * (Settings.windows === 'assist' ? 0.7 : Settings.windows === 'generous' ? 0.4 : 0)) n = top;
       this.stopI = S.i; Levels.bonus(this.E, LV_STATS[this.sel], n);
       this.phase = 'land'; this.landT = App.wall;
@@ -479,7 +497,7 @@ const LevelShow = {
   // the strip of numbers going by under the marker (each "+n" in the picked stat's own amount)
   drawWheel(cx, y) {
     const k = LV_STATS[this.sel], W = this.wheel || lvWheel(this.E.kind, k), top = Math.max(...W), S = this.slot(), L = W.length, stopped = this.phase === 'land';
-    const pos = stopped ? this.stopI : (App.wall - this.wheelT) / S.d, base = Math.floor(pos), frac = stopped ? 0 : pos - base;
+    const pos = stopped ? this.stopI : S.pos, base = Math.floor(pos), frac = stopped ? 0 : pos - base;
     uiSlab(cx - 116, y - 13, 232, 20, { lean: 8 });
     for (let j = -3; j <= 3; j++) {
       const i = base + j, n = W[((i % L) + L) % L], px = Math.round(cx + (j - frac) * 30), bright = n === top, mid = j === 0;

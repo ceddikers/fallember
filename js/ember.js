@@ -51,9 +51,9 @@ const EMBER_LINES = {
     ],
     4: [
       { id: 'f-falls', text: c => inWords(c.falls).replace(/^./, m => m.toUpperCase()) + ' falls. I\'m counting too. Don\'t look so proud.' },
-      { id: 'f-heavy', text: 'You\'re heavier than last time. Is it the soup?' },
+      { id: 'f-heavy', text: 'You\'re heavier than last time. Good. Someone\'s feeding you.' },
       { id: 'f-nearly', text: 'Don\'t sulk. That was nearly good.' },
-      { id: 'f-cook', text: 'Is someone letting you cook? Stop them.' },
+      { id: 'f-cook', text: 'You never could cook. Let someone else do it.' },
     ],
   },
   start: {

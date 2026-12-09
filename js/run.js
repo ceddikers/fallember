@@ -176,7 +176,7 @@ const EVENTS = {
   // the mage, met on the road (plan 07 stop 3): either way she joins
   shrine: {
     title: 'A SHRINE ON THE ROAD', pic: 'full.mage.action', cut: 'shrine',      // (cut: a cutscene before the choice, js/cutscene.js)
-    lines: ['Duskwings wheel over a roadside shrine, diving at someone inside.', 'A girl holds them off with an open book of runes, frost cracking off its pages.', 'There are too many.'],
+    lines: ['Duskwings are diving at a shrine by the road. Someone is inside.', 'A girl is holding them off with an open book. Frost comes off the pages.', 'There are too many for her.'],
     choices: [
       { label: 'Step in beside her', sub: 'Fight them together. She joins you.', act: s => { Run.join('mage'); s.afterCut = 'shrineAfter'; Run.fight({ name: 'At the shrine', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
       { label: 'Draw them off her', sub: 'Fight them alone. She follows after.', act: s => { s.joinAfter = 'mage'; s.afterCut = 'shrineAfter'; Run.fight({ name: 'At the shrine', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
@@ -360,10 +360,16 @@ const Run = {
   // for elites and treasure, and not one of taken. An entry: 'id@kind', or 'id' for the party.
   draw(who, tier2, taken = []) {
     const s = this.s, ent = id => (who ? id + '@' + who : id);
-    const pool = Object.keys(BOONS).filter(id => !BOONS[id].gone && !BOONS[id].sable && !BOONS[id].keep && !!BOONS[id].party === !who && (!who || boonFor(id, who)))
-      .filter(id => (BOONS[id].set || BOONS[id].tier === 2 ? !this.owns(ent(id)) : this.owns(ent(id)) < 2) && !taken.some(t => t.split('@')[0] === id))          // (v0.86.0, plan 34) one boon never offered twice in a pick, for two fighters
+    const max = id => (typeof boonMax === 'function' ? boonMax(id) : BOONS[id].set || BOONS[id].tier === 2 ? 1 : 2);
+    const pool = Object.keys(BOONS).filter(id => !BOONS[id].gone && !BOONS[id].sable && !BOONS[id].keep && !BOONS[id].pair && !!BOONS[id].party === !who && (!who || boonFor(id, who)))
+      .filter(id => this.owns(ent(id)) < max(id) && !taken.some(t => t.split('@')[0] === id))          // (v0.86.0, plan 34) one boon never offered twice in a pick, for two fighters          // (plan 35) up to its last level
       .filter(id => !(BOONS[id].all || (who === null && /coverCall|grief/.test(id))) || (s.party || []).length);
-    const want = pool.filter(id => (tier2 ? BOONS[id].tier === 2 : BOONS[id].tier === 1)), from = want.length ? want : pool;
+    // (plan 35) a fighter's signature boons come up often (two times in five when one is left to take or to raise), and
+    // the party's pick is a pair boon most times one is ready
+    const sig = pool.filter(id => BOONS[id].sig), pairs = who ? [] : Object.keys(BOONS).filter(id => BOONS[id].pair && !this.owns(id) && !taken.includes(id) && typeof pairReady === 'function' && pairReady(s, id));
+    if (pairs.length && s.r() < 0.7) return pairs[Math.floor(s.r() * pairs.length)];
+    if (sig.length && s.r() < 0.4) return ent(sig[Math.floor(s.r() * sig.length)]);
+    const plain = pool.filter(id => !BOONS[id].sig), want = plain.filter(id => (tier2 ? BOONS[id].tier === 2 : BOONS[id].tier === 1)), from = want.length ? want : plain.length ? plain : pool;
     return from.length ? ent(from[Math.floor(s.r() * from.length)]) : null;
   },
   // The pick after a fight: one for each fighter on the field and one for the party (alone, the hero gets two).
@@ -466,6 +472,8 @@ const Run = {
     const s = this.s;
     this.reveal(n);
     s.at = n.id; s.path.push(n.id); s.n++;
+    // (v0.86.1) a stop that isn't a fight opens behind a card with its name (js/ui.js uiStopCard); a story scene has its own
+    const card = (title, sub) => uiStopCard(title, sub);
     if (n.type === 'fight' || n.type === 'elite' || n.type === 'boss') {
       const P = t => (typeof actPool === 'function' ? actPool(s, t) : ENCOUNTERS[t]);          // (v0.47.0) each act its own fights
       const pool = n.type === 'fight' ? (n.row <= Math.floor((mapRows(s.map) - 2) / 3) ? P('early') : P('late')) : P(n.type);
@@ -473,10 +481,13 @@ const Run = {
       return;
     }
     // (v0.63.0) a road stop: which event it is, drawn now (js/roadevents.js); none left that fit, a chest instead
-    if (n.type === 'event' && n.road && typeof RoadEv !== 'undefined') { if (!n.event) n.event = roadPick(s) || 'none'; if (ROAD_EVENTS[n.event]) { RoadEv.begin(n.event); return; } n.type = 'treasure'; }
-    if (n.type === 'event') { const E = EVENTS[n.event], go = () => { RunUI.event = E; RunUI.open('event'); }; if (E.cut) Cutscene.play(E.cut, go); else go(); return; }
-    if (n.type === 'well') { RunUI.open('well'); Sfx.play('flare'); return; }          // (v0.84.0)
-    if (n.type === 'smith') { RunUI.smith = this.smithOffer(); RunUI.open('smith'); return; }
+    if (n.type === 'event' && n.road && typeof RoadEv !== 'undefined') { if (!n.event) n.event = roadPick(s) || 'none'; if (ROAD_EVENTS[n.event]) { card(ROAD_EVENTS[n.event].title.toUpperCase(), 'Something on the road'); RoadEv.begin(n.event); return; } n.type = 'treasure'; }
+    if (n.type === 'event') { const E = EVENTS[n.event], go = () => { RunUI.event = E; RunUI.open('event'); }; if (E.cut) Cutscene.play(E.cut, go); else { card(String(E.title || 'EVENT').toUpperCase(), 'Something on the road'); go(); } return; }
+    if (n.type === 'well') { card('EMBER WELL', 'Embers rise from a stone well'); RunUI.open('well'); Sfx.play('flare', STOP_CARD.hold + 0.3); return; }          // (v0.84.0)
+    if (n.type === 'smith') { card('THE SMITH', 'A forge by the road'); RunUI.smith = this.smithOffer(); RunUI.open('smith'); return; }
+    if (n.type === 'rest') card('REST', 'A quiet fire for the night');
+    else if (n.type === 'shop') card('SHOP', 'A trader on the road');
+    else if (n.type === 'treasure') card('TREASURE', 'Something shines in the grass');
     if (n.type === 'rest') { RunUI.open('rest'); if (typeof CampTalk !== 'undefined') CampTalk.arrive(s); }          // (v0.45.0) a scene at the fire first, if one is due (js/camptalk.js)
     else if (n.type === 'shop') { RunUI.shop = this.offer(2, false).concat(this.offer(1, true)); RunUI.open('shop'); }
     else if (n.type === 'treasure') {
@@ -484,7 +495,7 @@ const Run = {
       const g = Math.round((22 + Math.floor(s.r() * 8)) * (1 + this.runMod('goldMore'))), dr = makeRng((s.seed * 977 + s.n * 31) >>> 0), got = {};
       for (let i = 0, k = 1 + Math.floor(dr() * 2); i < k; i++) { const E = typeof areaOf === 'function' && areaOf(s) === 2 ? ESSENCES.concat(['emberShard', 'stormGlass']) : ESSENCES, id = E[Math.floor(dr() * E.length)]; got[id] = (got[id] || 0) + 1; }          // (plan 27: the steppe leans to Ember Shards and Storm Glass)
       // now and then, a relic: a finished piece, found whole
-      if (dr() < RELIC_CHANCE) { const id = relicPick(dr(), this.have()); if (id) got['relic_' + id] = 1; }
+      if (dr() < (typeof RELIC_TREASURE !== 'undefined' ? RELIC_TREASURE : RELIC_CHANCE)) { const id = relicPick(dr(), this.have()); if (id) got['relic_' + id] = 1; }          // (plan 35: 1 in 7, was 1 in 40)
       s.gold += g; this.stow(got, 0);
       RunUI.reward = { gold: g, boons: this.pick(true), title: 'TREASURE', drops: itemList(got), embers: 0 };
       RunUI.open('reward'); Sfx.play('win');
@@ -548,6 +559,39 @@ const Run = {
 
 const boonPrice = id => Math.round(PRICE[boonOf(id).tier] * (1 - Run.runMod('priceOff')));
 const PRICE = { 1: 35, 2: 60 }, MEND = { hp: 130, gold: 20 }, REST_HEAL = 0.35, PARTY_UP = 0.1;
+// (plan 35) a boon's levels, name and words by entry ('id@kind'), from js/sigboons.js (one level without it)
+const boonMaxOf = e => (typeof boonMax === 'function' ? boonMax(boonId(e)) : 1);
+const boonNameOf = (e, n) => (typeof boonNameAt === 'function' ? boonNameAt(boonId(e), n) : boonOf(e).name);
+const boonTextOf = (e, n) => (typeof boonTextAt === 'function' ? boonTextAt(boonId(e), n) : boonOf(e).text);
+const BOON_ROMAN_OF = n => ['', 'I', 'II', 'III', 'IV'][n] || 'x' + n;
+// each fighter's own colour, for a pair boon's edge
+const boonTone = k => ({ hero: '#ff9a3a', mage: '#8ad0ff', duelist: '#b88aff', archer: '#9ae07a', healer: '#ffd060' })[k] || '#ffd27a';
+// a card's edge: a 1-pixel line round it in one colour (signature, gold) or two (a pair: the left half one, the right the
+// other), and a brighter one when it is chosen, with a glint running round
+function boonCardEdge(x, y, w, h, cols, on, t) {
+  const g = UI.g, half = Math.round(w / 2), a = on ? 1 : 0.7;
+  g.save(); g.globalAlpha *= a;
+  for (const [x0, ww, c] of [[x, half, cols[0]], [x + half, w - half, cols[1]]]) { uiBox(x0, y - 1, ww, 1, c); uiBox(x0, y + h, ww, 1, c); }
+  uiBox(x - 1, y - 1, 1, h + 2, cols[0]); uiBox(x + w, y - 1, 1, h + 2, cols[1]);
+  if (on) { const L = 2 * (w + h), p = Math.floor((t * 160) % L), at = p < w ? [x + p, y - 1] : p < w + h ? [x + w, y + p - w] : p < 2 * w + h ? [x + w - (p - w - h), y + h] : [x - 1, y + h - (p - 2 * w - h)]; uiBox(at[0] - 1, at[1], 3, 1, '#ffffff'); uiBox(at[0], at[1] - 1, 1, 3, '#ffffff'); }
+  g.restore();
+}
+// its levels as pips under its picture: the ones held full, the one it would add lit (blinking when chosen)
+function boonPips(x, y, n, own, on, t) {
+  for (let i = 0; i < n; i++) {
+    const px = x + 3 + i * 6, held = i < own, next = i === own;
+    uiBox(px, y, 4, 3, '#0a0605');
+    uiBox(px + 1, y + 1, 2, 1, held ? '#c8962c' : next ? (on && Math.floor(t * 4) % 2 ? '#ffffff' : '#ffd27a') : '#3a2a20');
+  }
+}
+// who it is for: their face, which hops and lights up while the card is chosen
+function boonFace(k, x, y, on, ps, t) {
+  const hop = on ? Math.round(-3 * Math.sin(Math.PI * clamp(ps / 0.22, 0, 1))) : 0, st = on ? 'ready' : 'normal';
+  const name = 'face.' + k + '.' + st + '.20', alt = 'face.' + k + '.normal.20';
+  uiBox(x - 1, y - 1 + hop, 22, 22, '#0a0605');
+  uiPic(typeof PicArt !== 'undefined' && PicArt.has(name) ? name : alt, x, y + hop);
+  if (on) uiBox(x - 1, y + 21 + hop, 22, 1, boonTone(k));
+}
 // (v0.84.0) the Ember Well's drink and embers (by the act in its area), and what the Smith asks for a temper
 const WELL_HEAL = 0.25, WELL_EMBERS = { 1: 25, 2: 35, 3: 45 };
 const smithCost = p => 30 + 15 * p.lv;
@@ -564,11 +608,12 @@ const RunUI = {
       this.visit = (this.visit || 0) + 1;
       if (App.screen === 'fight' && uiSettleStart()) { const t = UIA.now() + SETTLE.dim + 0.08; UIA.v['run.screen'] = (this.n || 0) + 1; UIA.t['run.screen'] = t; UIA.v['run.side'] = this.visit; UIA.t['run.side'] = t; }
       else uiWipeStart();
-    } else if (mode !== this.mode && !UIA.setSnap) uiSettleStart(FADE);          // (v0.85.0) one run screen to another: a quick fade
+    } else if (mode !== this.mode && !UIA.setSnap && !(UIA.wipeCard && UIA.now() < uiWipeOpensAt())) uiSettleStart(FADE);          // (v0.85.0) one run screen to another: a quick fade (v0.86.1: not behind a stop's card)
     // (v0.47.0) after an act's boss, the way on goes through the camp between acts
     const rs = typeof Run !== 'undefined' && Run.s;
     if (mode === 'map' && rs && rs.campNext) { rs.campNext = false; rs.actCamp = true; mode = 'rest'; }
     this.mode = mode; this.sel = 0; this.msg = null; this.t0 = App.wall; this.n = (this.n || 0) + 1;
+    if (UIA.wipeCard && UIA.now() < uiWipeOpensAt()) { UIA.v['run.screen'] = this.n; UIA.t['run.screen'] = uiWipeOpensAt() - 0.05; }          // (v0.86.1) dealt in as the doors part
     if (mode === 'rest' && rs && rs.actCamp && typeof CampTalk !== 'undefined') CampTalk.arrive(rs);
     App.screen = 'run';
     if (mode === 'map') { this.lookY = null; const nx = Run.next(); this.sel = Math.max(0, nx.findIndex(n => n.type === 'fight')); }
@@ -579,7 +624,7 @@ const RunUI = {
     const s = Run.s;
     if (this.mode === 'reward') return this.reward.boons.map(id => ({ boon: id, act: () => { Run.gain(id); this.open('map'); } }))
       .concat([{ label: 'Take nothing', act: () => this.open('map') }]);
-    if (this.mode === 'shop') return this.shop.map(id => ({ boon: id, price: boonPrice(id), ok: !Run.owns(id) || !boonOf(id).set,
+    if (this.mode === 'shop') return this.shop.map(id => ({ boon: id, price: boonPrice(id), ok: Run.owns(id) < boonMaxOf(id),
       act: () => { const p = boonPrice(id); if (s.gold < p) return this.no('Not enough gold'); s.gold -= p; Run.gain(id); this.shop = this.shop.filter(b => b !== id); this.sel = 0; } }))
       .concat([{ label: `Mend ${MEND.hp} health` + ((s.party || []).length ? ' each' : ''), price: MEND.gold, act: () => { const P = runParty(s); if (s.gold < MEND.gold) return this.no('Not enough gold'); if (P.every(p => p.hp >= p.hpMax)) return this.no('Already whole'); s.gold -= MEND.gold; for (const p of P) p.set(Math.min(p.hpMax, p.hp + MEND.hp)); Sfx.play('brace'); } }])
         // (plan 27) on the steppe the ash trader also sells bottles for the pouch, 15 gold each (they stay in the pouch, home too)
@@ -612,7 +657,7 @@ const RunUI = {
     if (this.mode === 'rest') {
       const heal = Math.round(s.hpMax * REST_HEAL), party = (s.party || []).length;
       return [{ label: party ? `Rest: everyone heals ${Math.round((REST_HEAL + (s.restMore || 0)) * 100)}%` : `Rest: heal ${heal} health`, sub: runParty(s).map(p => `${p.hp} / ${p.hpMax}`).join(', ') + ' now', act: () => { for (const p of runParty(s)) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * (REST_HEAL + (s.restMore || 0))))); Sfx.play('brace'); this.open('map'); } },
-        { label: 'Train: learn a boon', sub: 'One at random', act: () => { const o = Run.offer(1, false); if (o.length) { Run.gain(o[0]); this.msg = { text: 'Learned ' + boonOf(o[0]).name + (boonWho(o[0]) ? ' (' + KITS[boonWho(o[0])].name + ')' : ' (party)'), t0: App.wall }; } this.open('map'); } }]
+        { label: 'Train: learn a boon', sub: 'One at random', act: () => { const o = Run.offer(1, false); if (o.length) { Run.gain(o[0]); this.msg = { text: 'Learned ' + boonNameOf(o[0], Run.owns(o[0])) + (boonWho(o[0]) ? ' (' + KITS[boonWho(o[0])].name + ')' : ' (party)'), t0: App.wall }; } this.open('map'); } }]
         // (v0.45.0) a word from everyone at the fire: free, and the rest goes on after it
         .concat(typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Hear what the others have to say', act: () => CampTalk.talk() }] : [])
         .concat([{ label: 'Go home', sub: 'End the run here and keep everything in the pack', act: () => this.askHome() }]);          // (v0.60.0)
@@ -626,6 +671,19 @@ const RunUI = {
     if (this.mode === 'event' && this.event.road) return RoadEv.rows();
     if (this.mode === 'event') return this.event.choices.map(c => ({ label: c.label, sub: c.sub, tall: true, act: () => c.act(s) }));
     return [];
+  },
+  // (v0.86.1) the user: stops should say "choose and continue on", so it's clear how many you may pick. One short line
+  // over the choices on each screen with a limit
+  rule() {
+    const s = Run.s, m = this.mode;
+    if (m === 'reward') return 'Choose one boon, or take nothing. Then on to the map';
+    const talk = m === 'rest' && typeof CampTalk !== 'undefined' && s && CampTalk.canTalk(s);
+    if (m === 'rest' && s && s.actCamp) return talk ? 'Sleeping moves you on. Talk first if you like' : 'Sleeping moves you on';
+    if (m === 'rest') return 'Choose one: Rest or Train. Then you move on' + (talk ? '. Talking is free' : '');
+    if (m === 'well') return 'Choose one gift. Then you move on';
+    if (m === 'shop') return 'Buy as many as you can pay for. Leave when done';
+    if (m === 'smith') return 'Temper as many as you can pay for. Sharpening is free, once';
+    return null;
   },
   askHome() { Sfx.play('ui'); Confirm.ask('Go home now? The run ends, but you keep everything in the pack.', () => Run.goHome()); },
   no(text) { this.msg = { text, t0: App.wall }; this.denyT = UIA.now(); Sfx.play('deny'); },
@@ -724,9 +782,9 @@ const RunUI = {
     if (this.tipBoon && Run.s.boons.includes(this.tipBoon)) {
       const B = boonOf(this.tipBoon), w = boonWho(this.tipBoon), ic = this.icons.find(q => q.id === this.tipBoon), X = 132, Y = Math.min(ic.y, AH - 64);
       uiBox(X, Y, 190, 56, '#0c0608'); uiBox(X, Y, 1, 56, HY.hot[2]);
-      uiText(B.name, X + 8, Y + 12, { color: B.tier === 2 ? '#ff9a4a' : HY.cream });
-      uiText(w ? 'FOR ' + KITS[w].name.toUpperCase() : 'PARTY', X + 182, Y + 12, { color: w ? HY.gold : HY.dim, align: 'right' });
-      uiWrap(B.text, X + 8, Y + 25, 176, { color: HY.body }, 10);
+      uiText(boonNameOf(this.tipBoon, Run.owns(this.tipBoon)), X + 8, Y + 12, { color: B.sig || B.pair ? '#ffd27a' : B.tier === 2 ? '#ff9a4a' : HY.cream });
+      uiText(w ? 'FOR ' + KITS[w].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'PARTY', X + 182, Y + 12, { color: w ? HY.gold : HY.dim, align: 'right' });
+      uiWrap(boonTextOf(this.tipBoon, Run.owns(this.tipBoon)), X + 8, Y + 25, 176, { color: HY.body }, 10);          // (plan 35: what it does at the level held)
     }
   },
 
@@ -788,7 +846,7 @@ const RunUI = {
     show.forEach((id, i) => {
       const n = Run.owns(id), fresh = UIA.since('run.boon.' + id, n), x = 16 + (i % 5) * 24, y = 173 + Math.floor(i / 5) * 25;
       boonIconDraw(boonId(id), x, y, { on: (fresh < 0.25 && Math.floor(fresh * 16) % 2) || this.tipBoon === id });
-      if (n > 1) uiText('x' + n, x + 23, y + 23, { color: HY.gold, edge: 'line', align: 'right' });
+      if (n > 1) uiText(boonMaxOf(id) > 1 ? BOON_ROMAN_OF(n) : 'x' + n, x + 23, y + 23, { color: HY.gold, edge: 'line', align: 'right' });          // (plan 35) its level
       if (boonWho(id)) uiText(KITS[boonWho(id)].name.charAt(0), x + 1, y + 7, { color: '#ffffff', edge: 'line' });          // (v0.58.0) whose: their first letter
       this.icons.push({ id, x, y: y + (s.party || []).length * 16 });          // (where it is on screen: the panel is moved down a row per member)
     });
@@ -923,7 +981,7 @@ const RunUI = {
     // (the rows start lower where a list of items is drawn above them)
     const drops = this.mode === 'reward' && this.reward.drops && this.reward.drops.length;
     const top = this.mode === 'over' ? (rows[0] && rows[0].item ? 138 : 236) : this.mode === 'pack' ? 316 : this.mode === 'event' ? (this.event.road ? RoadEv.top() : 150) : this.mode === 'rest' ? 302 - 24 * Math.max(0, rows.length - 2) : this.mode === 'smith' ? 124 : drops ? 132 : 112;
-    const ys = []; let y = top; for (const hh of h) { ys.push(y); y += hh + (rows[0] && rows[0].small ? 2 : 4); }
+    const ys = []; let y = top + (this.rule() && this.mode !== 'rest' ? 10 : 0); for (const hh of h) { ys.push(y); y += hh + (rows[0] && rows[0].small ? 2 : 4); }
     return { X, W, ys, h, rowAt: (x, yy) => ys.findIndex((y0, i) => x >= X && x <= X + W && yy >= y0 && yy < y0 + h[i]) };
   },
   drawChoices(t) {
@@ -943,9 +1001,20 @@ const RunUI = {
     if (this.mode === 'reward') {
       const R = this.reward, st = R.stats;
       const xp = R.xp ? Object.keys(R.xp).filter(k => R.xp[k]).map(k => KITS[k].name + ' +' + R.xp[k]).join(', ') : '';          // (v0.59.0)
-      uiText((R.gold || !R.road ? `+${R.gold} gold` : 'A thank-you from the road') + (R.embers ? `  ·  +${R.embers} embers` : '') + (R.bottles || []).map(id => '  ·  ' + POUCH[id].name).join('') + (xp ? '  ·  XP: ' + xp : ''), 418, 88, { color: HY.gold, edge: 'line', align: 'center' });
-      // what dropped, each with its gems, dealt in one after another
-      if (R.drops && R.drops.length) uiItems(R.drops, 418, 116, { center: true, t: open - 0.25 });
+      // (v0.86.1) the user: what can't be turned down is simply added, "with a small animation". The gold, embers and XP
+      // count up from nothing with a coin tick, then the line pops (white, a small lift) as it lands in the pack; the
+      // drops are dealt in after it. Nothing here asks for a press: only the boons below are a choice.
+      const C0 = 0.2, CL = 0.6, ck = uiEase(open - C0, CL), cnt = v => Math.round(v * ck), landed = open - C0 - CL;
+      if (ck > 0 && ck < 1) { const tk = Math.floor((open - C0) / 0.09); if (tk !== R.tick) { R.tick = tk; Sfx.play('coin'); } }
+      const pop = landed >= 0 && landed < 0.22, lift = pop ? Math.round(Math.sin(landed / 0.22 * Math.PI) * 3) : 0;
+      const xpN = R.xp ? Object.keys(R.xp).filter(k => R.xp[k]).map(k => KITS[k].name + ' +' + cnt(R.xp[k])).join(', ') : '';
+      const gotLine = (R.gold || !R.road ? `+${cnt(R.gold)} gold` : 'A thank-you from the road') + (R.embers ? `  ·  +${cnt(R.embers)} embers` : '') + (R.bottles || []).map(id => '  ·  ' + POUCH[id].name).join('') + (xpN ? '  ·  XP: ' + xpN : '');
+      const lw = uiText(gotLine, 418, 88 - lift, { color: pop ? '#ffffff' : HY.gold, edge: 'line', align: 'center' });
+      // a small ADDED tag after the line as it lands, then it fades
+      if (landed >= 0 && landed < 0.9) { UI.g.globalAlpha = landed < 0.6 ? 1 : 1 - (landed - 0.6) / 0.3; uiText('ADDED', 418 + Math.round(lw / 2) + 8, 88, { color: HY.hot[2], edge: 'line', track: 1 }); UI.g.globalAlpha = 1; }
+      if (pop && !R.popped) { R.popped = true; Sfx.play('ui'); }
+      // what dropped, each with its gems, dealt in one after another (after the count)
+      if (R.drops && R.drops.length) uiItems(R.drops, 418, 116, { center: true, t: open - C0 - CL });
       // how the fight went: the presses and guards the run rewards you for mastering
       if (st) {
         const parts = [`${st.clean} clean`].concat(st.crits ? [`${st.crits} crit${st.crits > 1 ? 's' : ''}`] : [], [`${st.perfect} perfect blocks`], st.counters ? [`${st.counters} counter${st.counters > 1 ? 's' : ''}`] : [], [`best hit ${st.best}`, st.taken ? `took ${st.taken}` : 'untouched']);
@@ -995,6 +1064,12 @@ const RunUI = {
         uiWrap(fx || 'No special effect.', 232, y + 11, 374, { color: fx ? HY.gold : HY.faint }, 10);
       });
     }
+    // (v0.86.1) how many may be picked, over the choices
+    const rule = this.rule();
+    if (rule && rows.length && !(this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on)) {
+      const rk = uiEase(open - 0.05, 0.15);
+      if (rk > 0) { g.globalAlpha = rk; uiText(rule.toUpperCase(), L.X + 4, L.ys[0] - 9, { color: '#ffd27a', edge: 'line', track: 1 }); g.globalAlpha = 1; }
+    }
     rows.forEach((r, i) => {
       const q = open - 0.1 - i * 0.067, k = uiEase(q, 0.12);
       if (k <= 0) return;
@@ -1004,13 +1079,20 @@ const RunUI = {
       uiRow(L.X - i * 3, y, L.W, h, on, w, { sweep: uiEase(ps, 0.12), dim: poor });
       if (B) {
         // (v0.27.1) its picture on a slab, the name beside it, what it does under the name in up to two lines
+        // (plan 35) a signature boon has a gold edge, a pair boon both fighters' colours; who it is for shows their face
+        // (a short hop and their ready face when it is selected); the level it would be is in its name and its pips
+        const own = Run.owns(r.boon), mx = boonMaxOf(r.boon), faces = who ? [who] : B.pair || [];
+        if (B.sig || B.pair) boonCardEdge(L.X - i * 3, y, L.W, h, B.pair ? B.pair.map(k => boonTone(k)) : ['#ffd27a', '#ffd27a'], on, w);
         boonIconDraw(boonId(r.boon), L.X + 7, y + 9, { on });
-        uiText(B.name, L.X + 38, y + 13, { color: B.tier === 2 ? '#ff9a4a' : on ? '#ffffff' : HY.cream });
-        // (v0.58.0) whose it is: their name, or the party's; a rare one says so after it
-        const tag = (who ? 'FOR ' + KITS[who].name.toUpperCase() : 'WHOLE PARTY') + (B.sable ? ' · SABLE' : B.tier === 2 ? ' · RARE' : '');
-        uiText(tag, L.X + L.W - 10, y + 13, { color: who ? (on ? HY.gold : HY.cream) : (B.tier === 2 ? '#ff9a4a' : HY.body), align: 'right' });
-        uiWrap(B.text, L.X + 38, y + 25, L.W - 38 - (r.price ? 70 : 14), { color: on ? HY.body : HY.dim }, 10);
-        if (Run.owns(r.boon)) uiText('owned', L.X + L.W - 10, y + 37, { color: HY.dim, align: 'right' });
+        if (mx > 1) boonPips(L.X + 7, y + 34, mx, own, on, w);
+        uiText(boonNameOf(r.boon, own + 1), L.X + 38, y + 13, { color: B.sig || B.pair ? (on ? '#fff2c8' : '#ffd27a') : B.tier === 2 ? '#ff9a4a' : on ? '#ffffff' : HY.cream });
+        // (v0.58.0) whose it is: their name, or the party's; a rare one says so after it; (plan 35) the move it changes
+        const tag = (who ? 'FOR ' + KITS[who].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'WHOLE PARTY') + (B.move ? ' · ' + B.move.toUpperCase() : B.sable ? ' · SABLE' : B.tier === 2 ? ' · RARE' : '');
+        const fx0 = faces.length ? faces.length * 22 + 4 : 0, fX = L.X + L.W - (r.price ? 70 : 8) - fx0;
+        uiText(tag, L.X + L.W - 10 - (r.price ? 0 : fx0), y + 13, { color: who || B.pair ? (on ? HY.gold : HY.cream) : (B.tier === 2 ? '#ff9a4a' : HY.body), align: 'right' });
+        uiWrap(boonTextOf(r.boon, own + 1), L.X + 38, y + 25, L.W - 38 - (r.price ? 70 : 14) - fx0, { color: on ? HY.body : HY.dim }, 10);
+        faces.forEach((k, j) => boonFace(k, fX + j * 22, y + (r.price ? 14 : 19), on, ps, w));
+        if (own && mx <= 1) uiText('owned', L.X + L.W - 10, y + 37, { color: HY.dim, align: 'right' });
         // a rare one catches the light once as it lands: a glint runs along its top edge
         const gq = q - 0.12;
         if (B.tier === 2 && gq > 0 && gq < 0.25) { const gx = L.X + Math.round(gq / 0.25 * L.W); uiBox(gx, y, 6, 1, '#fff2cc'); uiBox(gx + 2, y, 3, 1, '#ffffff'); }

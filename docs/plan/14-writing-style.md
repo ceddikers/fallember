@@ -186,3 +186,29 @@ line is good. It can tell when the hero has started making speeches.
 1. Does the scene in section 8 sound like the game you want?
 2. Is the opening rewrite too much of a giveaway, with "I didn't either"?
 3. Any words you want added to the keep-out list, or taken off it?
+
+## 11. Second pass (2026-12-09, after "dialogue still feels super AI")
+
+You played to the second boss and said the dialogue still sounds AI. The lines kept the rules above and still failed,
+because of patterns the rules didn't name. The soup cart event (js/roadevents.js) was rewritten as the sample, and
+you said to run through the rest. These come first now:
+
+**What was making it sound AI**
+- **Setup, then a deadpan punchline,** in nearly every exchange. Real talk mostly isn't jokes.
+- **A wry last line.** The narrator's closer always had a twist ("...and spells 'onion' wrong"). Endings now just say
+  what happened.
+- **Echoes.** One line repeats the last one's words ("It likes it." / "It does like it!"). Cut them.
+- **One trait each, every line.** The hero only deadpans, the mage is only flustered, the archer only grunts. People
+  have moods. Habits ("Okay, so", counting, "Sit") at most once per scene, and most scenes have none.
+- **Nobody wants anything.** Strangers in events were props for the party's jokes. Now they have a reason, a price,
+  a worry, and they push back.
+- **Cute lists and quirky specifics** stacked for charm ("three coins, a marble and a very old egg"). One concrete
+  detail is enough, and it should be useful, not cute.
+- **Narrator stage directions that tell you how to feel** ("They walk on full and slow").
+
+**What to do instead**
+- Say what people would say to get what they want. Questions get answered, mostly.
+- At most one joke a scene, never as the last line.
+- Concrete details from the world: prices, distances, what's in the pot, who went up the road.
+- A stranger's line can carry the weight (the cook's brother went up). The party doesn't have to comment on it.
+- Short narrator lines: what happens, no flourish.

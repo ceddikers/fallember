@@ -34,9 +34,9 @@ CUTSCENES.stranger = [
     ] },
   { pic: 'stranger-gone', desc: 'Dusk on the Drowned Court. The lantern light moves away up a far path. The swordsman and the girl mage stand alone on the steps; she is holding her arm, which no longer hurts.',
     lines: [
-      { who: 'mage', mood: 'happy', text: 'He was nice. Wasn\'t he nice?' },
-      { who: 'hero', mood: 'neutral', text: '...' },
-      { who: 'mage', mood: 'pout', text: 'Oh no. I asked you three questions and I never asked his name.' },
+      { who: 'mage', mood: 'happy', text: 'He was kind, wasn\'t he?' },
+      { who: 'hero', mood: 'neutral', text: 'He knew about your arm.' },
+      { who: 'mage', mood: 'worried', text: '...He must have watched the fight. I never asked his name.' },
     ] },
 ];
 

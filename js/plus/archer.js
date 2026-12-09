@@ -575,7 +575,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
     // (beside her head on the side she shoots toward, not over it: at the back of the party, with the camera in, over
     // her head is off the top of the screen; and clear of the line her arrows fly along)
     const v = View.of(a.actor), dir = View.dirOf(a.actor), an = View.toUI(a.actor.x + dir * 16, a.actor.y - (v.art.tall || 46) + 2);
-    const top = { x: an.x + dir * (BAR_A + 3), y: Math.max(14, an.y) };
+    const top = View.cueSpot();          // (v0.86.1: it stands still, with every other press cue)
     const held = b.holdT !== null && t >= b.holdT, rel = b.pressT != null && t >= b.pressT ? b.pressT : null, over = b.over != null && t >= b.over ? b.over : null;
     const g = b.grade, ok = g === 'clean' || g === 'good';
     // (it fades in as the draw begins, and out after the judgement)

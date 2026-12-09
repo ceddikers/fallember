@@ -61,6 +61,8 @@ const actNo = s => (((s && s.act) || 1) - 1) % 3 + 1;
 const actLabel = s => 'AREA ' + areaOf(s) + ' · ACT ' + actNo(s);
 // where a new run starts (App.area: the area picked at the Gate)
 function actStart() {
+  // (v0.86.1) the Gate's Choose destination: an act picked by hand (one reached already), for this run only
+  if (typeof App !== 'undefined' && App.pickAct) { const a = App.pickAct; App.pickAct = null; return a; }
   if (typeof App !== 'undefined' && App.area === 2) return 3 + (!ACT_CHECKPOINT || Bank.story.cleared2 ? 1 : clamp(+Bank.story.reach2 || 1, 1, 3));
   if (!ACT_CHECKPOINT || Bank.story.cleared1) return 1;
   return clamp(+Bank.story.reach1 || 1, 1, 3);          // (v0.49.0: an older save may hold true here)

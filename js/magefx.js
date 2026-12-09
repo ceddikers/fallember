@@ -506,7 +506,7 @@ const MageFx = {
   drawUI(t) {
     const F = App.F, a = F.act;
     if (!a || !this.caster(a.actor) || (a.move.kind !== 'cast' && !a.move.qKeys)) return;          // (v0.85.1: qKeys, her Q Q Q basic attack)
-    const V = View, v = V.of(a.actor), top = V.toUI(v.x, v.y - (v.art.tall || 46) - 14);
+    const V = View, v = V.of(a.actor), top = V.cueSpot();          // (v0.86.1: it stands still)
     const g = UI.g;
     // the spell's name
     const q0 = t - a.t0;

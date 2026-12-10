@@ -72,6 +72,7 @@ const View = {
 
   reset(F) {
     this.F = F; this.wonT = undefined;
+    this.sayLines = [];          // (2026-12-10) the lines over heads were kept from fight to fight ("First try" showed twice)
     if (typeof Chimes !== "undefined" && F.units.some(u => u.kind === "healer")) Chimes.want();          // (v0.27.0) her bells, from the music library
     this.vis = F.units.map(u => this.mkVis(u));
     this.plateHit = null; this.warp = null; this.nums = []; this.lights = []; this.readout = []; this.shake = { t0: -9, amp: 0 }; this.flare = null; this.banner = null; this.slowmo = null; this.pcq = null;
@@ -229,7 +230,10 @@ const View = {
   // Called every frame with the fight clock's exact time, after the engine has stepped.
   update(t) {
     const F = this.F;
-    for (const e of F.events) { this.on(e); this.fellBy(e); }
+    // (2026-12-10, the balance runs: about 1 run in 8 an event about a benched fighter had no picture, View.of(u) was
+    // undefined, and the throw left F.events uncleared, so it threw again every frame and the fight froze.) Each event
+    // now fails on its own: its effect is lost, the fight goes on.
+    for (const e of F.events) { try { this.on(e); this.fellBy(e); } catch (err) { if (!this.evErr) { this.evErr = 1; console.error('view event ' + e.type, err); } } }
     F.events.length = 0;
     if (this.pcq) this.pcNext(F.t);          // (v0.62.1) the party's counter, the next of them
     this.lifeCues(t);          // (plan 30) each foe's own entrance and fall: their sounds and effects

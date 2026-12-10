@@ -200,11 +200,22 @@ function coachRect(at) {
   return null;
 }
 
+// (2026-12-10) the lessons that still open on the screen: the first fight's commands and timing, and the boss tricks
+// a fight can't be won without (each new member's lesson opens too)
+const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat']);
 const Coach = {
   on: null,          // { id, i, t0, f0, pages }
   // start a lesson now (if it has not been taught)
   start(id) {
     if (this.on || !COACH[id] || coachTaught(id)) return false;
+    // (2026-12-10) a playtest: "think the tutorials are excessive"; the user: "ill just toss them into the menus and only
+    // show them for important stuff like new chars". Only these still open on the screen; every other lesson is filed
+    // in the glossary's Lessons tab, with the small "added to the Glossary" note.
+    if (!COACH_SHOWN.has(id) && !(typeof ROSTER !== 'undefined' && ROSTER.includes(id))) {
+      Bank.story['taught.' + id] = true;
+      if (typeof glossMet === 'function') glossMet('lesson.' + id); else Bank.save();
+      return false;
+    }
     const pages = COACH[id].pages.map(p => (typeof p === 'string' ? { say: p } : p)).filter(p => !p.need || p.need());
     this.on = { id, i: 0, t0: App.wall, f0: App.wall, pages }; Sfx.play('uiMove'); return true;
   },

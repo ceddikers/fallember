@@ -517,6 +517,8 @@ const PartyFx = {
   // An enemy's Marks in a row centred on x: golden first, then violet, then the empty places of a full set
   markRow(tg, by, x, y, max = by.markMax || 5) {
     const gold = tg.gold || 0;
+    // (2026-12-10) on a dark slab, so the empty places read on a night sky as well as a bright one
+    UI.g.save(); UI.g.globalAlpha *= 0.75; uiBox(Math.round(x - (max - 1) * 4 - 5), y - 4, (max - 1) * 8 + 11, 9, '#0a0607'); UI.g.restore();
     for (let i = 0; i < max; i++) gaugeDiamond(x - (max - 1) * 4 + i * 8, y, i < gold ? GOLD_TONES : i < tg.marks ? PFX.duelist : null, false);
   },
   // (v0.28.0) Coup's key string over his head (the user: "the Auron idea of you have a string of buttons and you gotta
@@ -579,10 +581,15 @@ const PartyFx = {
     const xOf = i => Math.round(x0 + (span ? (a.call[i].t - a.call[0].t) / span : 0.5) * W);
     const answering = t >= a.answer0 - 0.5, word = t < a.answer0 - 0.5 ? 'LISTEN' : t < a.answer0 ? (t < a.answer0 - 0.25 ? 'READY' : '· ·') : 'ANSWER';
     uiText(word, Math.round(top.x), Math.round(top.y - 12), { color: answering ? '#ffd27a' : '#b9c0dc', edge: 'line', align: 'center', track: 1 });
+    // (2026-12-10, a playtest: cues hard to see on some fields) the bells sit on a dark slab, and an unrung bell is
+    // outlined light enough to read on a night sky
+    { const X0 = xOf(0) - 9, X1 = xOf(n - 1) + 9, y = Math.round(top.y);
+      UI.g.save(); UI.g.globalAlpha *= 0.82; uiBox(X0, y - 9, X1 - X0 + 1, 16, '#0a0607'); UI.g.restore();
+      uiBox(X0 + 1, y - 9, X1 - X0 - 1, 1, '#2e2242'); }
     for (let i = 0; i < n; i++) {
       const x = xOf(i), y = Math.round(top.y), b = a.blows[i], rung = t >= a.call[i].t, lit = rung && t - a.call[i].t < 0.25 && !answering;
-      let face = '#2a2232', edge = '#5a5060';
-      if (!answering) { face = lit ? '#fff4c8' : rung ? T[2] : '#2a2232'; edge = rung ? T[3] : '#5a5060'; }
+      let face = '#2a2232', edge = '#8a7e9a';
+      if (!answering) { face = lit ? '#fff4c8' : rung ? T[2] : '#2a2232'; edge = rung ? T[3] : '#8a7e9a'; }
       else if (b.grade) { const ok = b.grade === 'clean' || b.grade === 'good'; face = b.grade === 'clean' ? '#ffd27a' : ok ? HY.cream : '#4a4652'; edge = ok ? T[3] : '#c02a30'; }
       else if (b.pressT !== null) { face = '#f4ecdc'; edge = T[3]; }
       // a little bell: a dome and a lip

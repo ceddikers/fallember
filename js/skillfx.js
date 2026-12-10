@@ -502,6 +502,13 @@ function qteDraw(t, a, P, o0) {
         // touch that never came and pressed late. (Its starting size is the same as before.)
         const k = clamp((b.L - t) / lead, 0, 1), f = Math.round(S + 1 + ((style === 'arc' ? 8 : n > 1 ? 12 : 30) + 5) * k);
         const c = deck ? '#8a6a3c' : !now ? '#b08848' : b.L - t < 0.07 ? '#ffffff' : '#ffd27a';
+        // (2026-12-10, a playtest: cues hard to see on some fields) a dark line outside the frame, so it reads on a
+        // bright sky (none once it is on the key, whose own outline is there)
+        if (f > S + 2) { const o = f + 2, d = '#0a0607';
+          UI.g.save(); UI.g.globalAlpha *= 0.85;
+          uiBox(x - o / 2, y - o / 2, o, 1, d); uiBox(x - o / 2, y + o / 2, o + 1, 1, d);
+          uiBox(x - o / 2, y - o / 2, 1, o, d); uiBox(x + o / 2, y - o / 2, 1, o, d);
+          UI.g.restore(); }
         uiBox(x - f / 2, y - f / 2, f, 1, c); uiBox(x - f / 2, y + f / 2, f + 1, 1, c);
         uiBox(x - f / 2, y - f / 2, 1, f, c); uiBox(x + f / 2, y - f / 2, 1, f, c);
       }

@@ -430,7 +430,8 @@ function frame(now) {
   if (typeof GlossNote !== 'undefined' && App.screen !== 'title') GlossNote.scan(App.uiT);          // (v0.86.0) entries newly met
   // A hidden tab, an open window or a stall pauses the fight: a press is never judged against a clock
   // that jumped. Short slow frames are caught up in full, so the clock keeps real time.
-  if (document.hidden || Options.open || Glossary.open || Confirm.open || App.hold || dt > 0.25 || dt < 0) dt = 0;
+  // (2026-12-10) and a window that lost focus (a screenshot tool over it, another window clicked)
+  if (document.hidden || App.blurred || Options.open || Glossary.open || Confirm.open || App.hold || dt > 0.25 || dt < 0) dt = 0;
   clearBars();
   UI.keyHits = [];          // (v0.56.0) the key buttons are found again as this frame draws them
   talkTick();          // (v0.56.0)
@@ -536,6 +537,14 @@ function uiRing(x, y, r, color) {
 
 // Plate: a small steel plate with the amount it takes off each physical blow. on: false while its
 // owner is broken (the plate is knocked loose: dark, cracked, and 0).
+// (2026-12-10, a playtest: "the background makes things like the key-press timing hard in some areas, can't see")
+// a timing ring that reads on any floor: two pixels of its colour between dark edges
+function uiRingBold(x, y, r, color) {
+  const g = UI.g; g.save(); g.globalAlpha *= 0.8;
+  uiRing(x, y, Math.max(1, r - 1), '#0a0607'); uiRing(x, y, r + 2, '#0a0607');
+  g.restore();
+  uiRing(x, y, r, color); uiRing(x, y, r + 1, color);
+}
 function plateMark(x, y, n, on) {
   const hi = on ? '#eef2fa' : '#6a6470', mid = on ? '#aab4c8' : '#4a4450', lo = on ? '#6a7488' : '#34303a';
   uiBox(x - 1, y - 1, 7, 5, '#0a0607'); uiBox(x, y + 4, 5, 1, '#0a0607'); uiBox(x + 1, y + 5, 3, 1, '#0a0607'); uiBox(x + 2, y + 6, 1, 1, '#0a0607');
@@ -783,17 +792,19 @@ function drawHud(t) {
     const a = F.act, b = a && !a.done && a.actor.side === 'hero' ? a.blows[a.bi] : null;
     const ownCue = a && (a.move.kind === 'cast' || a.move.kind === 'song' || a.move.kind === 'ult' || a.move.keyed || a.call || a.str || a.move.sweep || KITS[a.actor.kind].steady || (b && b.input && b.input.length === 1));
     if (b && !b.grade && a.target && b.input !== 'string' && !ownCue) {
-      // (v0.86.1, the user: press cues should stand still) the ring stays where it first showed, whatever the camera does
-      if (!a.ringAt || a.ringFor !== a.target) { const c0 = View.contactAt(a); a.ringAt = View.toUI(c0.x, c0.y); a.ringFor = a.target; }
-      const c = a.ringAt, left = b.L - t;
-      uiRing(c.x, c.y, 6, '#ffffff');
-      if (left > 0 && left < 0.6) uiRing(c.x, c.y, 6 + left * 80, b.input === 'dodge' ? '#ff6a5a' : b.input === 'hold' ? '#ff9a4a' : '#ffe08c');
+      // (v0.86.1 kept it still on the screen; the key prompts stay still at View.cueSpot, but this ring marks the blow)
+      // (2026-12-10, a playtest: "circle's bugged in tutorial, fixed on right side of screen instead of on the golem")
+      // it was fixed on the screen, but the camera pans as the hero closes in (the golem moved ~190 px across the screen
+      // in the ring's last 0.6 s), so a still ring missed it. The ring rides on the point of contact again.
+      const left = b.L - t, c0 = View.contactAt(a), c = a.ringAt = View.toUI(c0.x, c0.y);
+      uiRingBold(c.x, c.y, 6, '#ffffff');
+      if (left > 0 && left < 0.6) uiRingBold(c.x, c.y, 6 + left * 80, b.input === 'dodge' ? '#ff6a5a' : b.input === 'hold' ? '#ff9a4a' : '#ffe08c');
     }
     // (v0.85.1) a press on the ring answers at once: a ring bursting out of it in the grade's colour (clean: wider, with
     // eight sparks), or a grey shake of the ring for a press out of time
     if (a && a.actor.side === 'hero' && a.target && !ownCue) for (const q of a.blows) {
       const d = q.pressT != null ? t - q.pressT : 9; if (d < 0 || d > 0.22 || q.input === 'string') continue;
-      const c0 = View.contactAt(a), c = a.ringAt || View.toUI(c0.x, c0.y), k = d / 0.22, cl = q.grade === 'clean', ok = cl || q.grade === 'good', G = UI.g;
+      const c0 = View.contactAt(a), c = View.toUI(c0.x, c0.y), k = d / 0.22, cl = q.grade === 'clean', ok = cl || q.grade === 'good', G = UI.g;
       G.save(); G.globalAlpha = 1 - k;
       if (ok) {
         uiRing(c.x, c.y, 6 + k * (cl ? 26 : 16), cl ? '#fff2c0' : '#f4ecdc');
@@ -2298,11 +2309,15 @@ function boot() {
   // Shift held down (a spell chosen with it is cast blind)
   window.addEventListener('keydown', e => { if (e.key === 'Shift') App.shift = true; }, true);
   window.addEventListener('keyup', e => { if (e.key === 'Shift') App.shift = false; }, true);
-  window.addEventListener('blur', () => { App.shift = false; App.actHeld = false; });
+  window.addEventListener('blur', () => { App.shift = false; App.actHeld = false; App.blurred = true; });
+  window.addEventListener('focus', () => { App.blurred = false; });          // (2026-12-10: the fight waits while the window is away)
   window.addEventListener('keydown', e0 => {
     // (v0.33.0) the Controls screen hears the raw key; everywhere else a bound key is read as its action's usual one
     if (!e0.pad) App.padUsed = false;          // (v0.56.0: a real key: the hints show keys again)
     if (Options.open && Controls.open) { e0.preventDefault(); if (!e0.repeat) { Sfx.start(); Controls.key(e0.code); } return; }
+    // (2026-12-10, a playtest: "using the [screenshot] shortcut just cancels the attack") a key pressed with Win, Ctrl or
+    // Alt held is the system's or the browser's (Win+Shift+S, Ctrl+R...), never a press in the game
+    if (!e0.pad && (e0.metaKey || e0.ctrlKey || e0.altKey) && e0.key !== 'Meta' && e0.key !== 'Control' && e0.key !== 'Alt') return;
     const e = { code: e0.pad ? e0.code : keyFrom(e0.code), repeat: e0.repeat, timeStamp: e0.timeStamp, key: e0.key, preventDefault: () => e0.preventDefault() };
     if (e.code !== e0.code) e0.preventDefault();
     App.keyAt = App.wall;          // (v0.57.1) when a key was last pressed (fields are painted ahead only on a quiet screen)

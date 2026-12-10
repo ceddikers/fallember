@@ -27,6 +27,7 @@ const Title = {
 
   // ---------------------------------------------------------------- the menu and the slots
   rows() {
+    if (typeof Slots === 'undefined') return [{ id: 'new', label: 'START' }, { id: 'options', label: 'OPTIONS' }];          // (a tool page without js/slots.js)
     const has = Slots.used(Slots.cur()), any = Slots.any();
     return (has ? [{ id: 'continue', label: 'CONTINUE' }] : []).concat([{ id: 'new', label: 'NEW GAME' }], any ? [{ id: 'load', label: 'LOAD GAME' }] : [], [{ id: 'options', label: 'OPTIONS' }]);
   },
@@ -34,7 +35,7 @@ const Title = {
   no(text) { this.msg = { text, t0: App.wall }; Sfx.play('uiBack'); },
   pick(id) {
     if (id === 'continue') return this.start();
-    if (id === 'new') { if (!Slots.any()) return this.start(); Sfx.play('ui'); this.mode = 'new'; this.slot = this.firstEmpty(); this.arm = null; return; }
+    if (id === 'new') { if (typeof Slots === 'undefined' || !Slots.any()) return this.start(); Sfx.play('ui'); this.mode = 'new'; this.slot = this.firstEmpty(); this.arm = null; return; }
     if (id === 'load') { Sfx.play('ui'); this.mode = 'load'; this.slot = Slots.cur(); this.arm = null; return; }
     if (id === 'options') { Options.open = true; Sfx.play('ui'); }
   },

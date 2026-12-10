@@ -319,7 +319,7 @@ function sbRig(p) {
 
 ART.shellbeast = {
   rest: 'idle', facing: 'left', stepSfx: 'step', stepShake: 1, poses: SB_POSES, mass: 3, stride: SB_STRIDE,
-  hitY: 30, hitX: 44, front: 64, face: { x: -62, y: -26 },
+  hitY: 30, hitX: 44, front: 64, face: { x: -74, y: -14 },
   shoulder: () => ({ x: -30, y: -40 }),
   // struck: the head flung up and back with the jaws open, the body rocked back on its haunches; from
   // above, the head driven down

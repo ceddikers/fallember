@@ -232,7 +232,8 @@ function fbAi(F, u) {
 const FB_STANDIN = KITS.bearer;
 // (v0.56.0) Tuned to the level check (the user: "tone the boss at the higher average stat base"): at the party a player
 // has after one loss (lv 4-5), the bot wins about 3 in 4 at 60% skill and almost never at 40%. Was hp 9000, str 34 (lv 1 balance).
-KITS.bearer = { name: 'The Frozen Bearer', art: 'bearer', boss: true, hp: 12600, stats: { str: 61, mag: 26, def: 28, res: 20, spd: 18, eva: 35 }, stagger: 60,
+KITS.bearer = { name: 'The Frozen Bearer', art: 'bearer', boss: true, immune: ['frozen'],          // (v0.87.4) ice: can't be Frozen
+  hp: 12600, stats: { str: 61, mag: 26, def: 28, res: 20, spd: 18, eva: 35 }, stagger: 60,
   weak: ['fire'], resist: ['frost'], plates: { n: 3, each: 25 }, darkBlade: { floor: 0.3, from: 0.5, melt: true },
   moves: ['fbThree', 'fbThreeF', 'fbCleave', 'fbRise', 'fbCharge', 'fbEmber', 'fbFall', 'fbFreeze', 'fbSkate', 'fbStorm', 'fbBerg'], ai: fbAi };
 // (in the game, its drawing must have loaded too: if js/foes/bearer.js didn't, the stand-in fights instead)

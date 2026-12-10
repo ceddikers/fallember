@@ -310,7 +310,7 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
       if (tile.id === 'leave') return [{ text: 'Back to the map. You can’t come back to this shop' }];
       if (tile.id === 'rest' || tile.id === 'sleep') {
         // everyone's health now, and after
-        const P = runParty(s), f = tile.id === 'sleep' ? 1 : REST_HEAL + (s.restMore || 0), names = ['hero'].concat((s.party || []).map(p => p.kind));
+        const P = runParty(s), f = typeof restShare === 'function' ? restShare(s, tile.id === 'sleep' ? 1 : REST_HEAL + (s.restMore || 0)) : tile.id === 'sleep' ? 1 : REST_HEAL + (s.restMore || 0), names = ['hero'].concat((s.party || []).map(p => p.kind));
         const parts = P.map((p, i) => `${KITS[names[i]] ? KITS[names[i]].name : ''} ${p.hp} to ${Math.min(p.hpMax, p.hp + Math.round(p.hpMax * f))}`);
         return [{ text: r.label }, { text: parts.join('   '), col: HY.gold }].concat(r.sub && tile.id === 'sleep' ? [{ text: r.sub, col: HY.dim }] : []);
       }

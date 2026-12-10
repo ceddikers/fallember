@@ -115,7 +115,7 @@ function ksLantern(c, u, R, lg, big = 1) {
   }
   prPart(); prCap(P(6.6, 0), P(8.6, 0), 0.7, 0.5, R.gold);          // a tassel under it
 }
-function ksDraw(p, st, o = {}) {
+function ksDrawA(p, st, o = {}) {
   const ch = castRamps(KSB), R = KSB.R, G = ksRig(p), CL = bwClothOf(ART.stranger, p, o);
   prBegin(-90, -136, 120, 14);
   const lg = clamp(p.lg == null ? 0.5 : p.lg, 0, 1);
@@ -170,6 +170,133 @@ function ksDraw(p, st, o = {}) {
   st.sgLamp = G.lamp;
   sprKeep(st, true, o.tint, '#fff0c8');
 }
+
+// ---------------------------------------------------------------- his look B (2026-12-10, the user: "i want his model to
+// look better too"). The same rig and poses; drawn in layers instead of one dark cone:
+//  - an inner robe of deep indigo, dotted with gold, showing in a V that widens from the belt to the floor
+//  - an over-robe of slate over it, its front edges turned back to a wine lining with gold piping, folds that swing
+//    with his steps, and a hem band of gold embroidery
+//  - the mantle with a hood laid back behind his neck, a gold clasp with a small lantern charm, gold stitching
+//  - a wider stole embroidered with gold rings and fringed ends; wide bell sleeves lined in wine
+//  - a long beard over the stole, hair in strands, a paper charm tied under the crook, a bigger lantern
+KSB.ramps.over = ['#100f18', '#222030', '#383548', '#55516c'];
+KSB.ramps.lining = ['#2a0e14', '#4a1a22', '#6e2a30', '#94443e'];
+KSB.ramps.indigo = ['#0e1020', '#1a1e36', '#2a3050', '#3e4670'];
+KSB.ramps.beard = ['#4a4a56', '#8a8a96', '#c4c4ce', '#eeeef4'];
+KSB.ramps.hood = ['#06060a', '#100f16', '#1c1b26', '#2c2a3a'];
+KSB.ramps.mantleB = ['#0a0910', '#17151f', '#262433', '#3a374c'];
+KSB.ch = null;          // (the ramps are made again with the new ones)
+function ksSleeveB(s, e, h, R, Rl, H, Rg, r0) {
+  prPart(); prCap(s, e, r0, r0 + 0.3, R);
+  const d = { x: h.x - e.x, y: h.y - e.y }, L = Math.hypot(d.x, d.y) || 1, u = { x: d.x / L, y: d.y / L }, n = { x: -u.y, y: u.x };
+  const cuff = { x: e.x + u.x * L * 0.78, y: e.y + u.y * L * 0.78 }, w0 = r0 + 0.3, w1 = r0 + 2.6, sag = 2.2;
+  // the bell of the sleeve: wider at the cuff, its lower edge hanging (sag) below the arm
+  const P = [{ x: e.x + n.x * w0, y: e.y + n.y * w0 }, { x: cuff.x + n.x * w1, y: cuff.y + n.y * w1 + sag }, { x: cuff.x - n.x * w1, y: cuff.y - n.y * w1 + sag * 0.4 }, { x: e.x - n.x * w0, y: e.y - n.y * w0 }];
+  prPart(); prPoly(P, R, 0.5);
+  // the opening: the wine lining inside, gold piping round it
+  prPart(); prEll({ x: cuff.x + u.x * 0.6, y: cuff.y + u.y * 0.6 + sag * 0.6 }, Math.max(1.2, Math.abs(n.x) * w1 * 0.55 + 1), Math.max(1.2, Math.abs(n.y) * w1 * 0.9 + 1), Rl, 0.3);
+  prLine(P[1], P[2], Rg.m, true);
+  prPart(); prEll(h, 1.5, 1.4, H);
+}
+function ksDrawB(p, st, o = {}) {
+  const ch = castRamps(KSB), R = KSB.R, G = ksRig(p), CL = bwClothOf(ART.stranger, p, o);
+  prBegin(-90, -140, 120, 14);
+  const lg = clamp(p.lg == null ? 0.5 : p.lg, 0, 1), L = G.lean, sy = G.sR.y;
+  // ---- behind him: his long hair in strands, the far arm in its sleeve (and its bell), the hood laid back
+  prPart(); prRibbon(CL.hair, 3.4, 1.6, R.hair, { phase: 0.7 });
+  prStrokes(R.hair, 1.5, { len: 7, wid: 1, seed: 11 });
+  ksSleeveB(G.sL, G.elL, G.handL, R.robeF, R.lining, R.skinF, R.gold, 3.4);
+  if ((p.hb || 0) > 0.5) {
+    const a = (p.hba == null ? 90 : p.hba) * D2R, u = { x: Math.cos(a), y: Math.sin(a) }, top = { x: G.handL.x + u.x * 3, y: G.handL.y + u.y * 3 };
+    prPart(); prCap(G.handL, top, 0.9, 0.9, R.wood);
+    bwBellShape(top, u, [[0, 1.8], [1.2, 2.8], [3, 3.4], [4.8, 4.2], [6, 4.6]], R.bronze, R.rim, R.dark, p.ring || 0);
+  }
+  // ---- the robes to the floor: the over-robe first, its hem left behind as he moves
+  const hy = G.hipY - 2, hem = -1 - G.air, tr = G.trail, hl = Math.min(G.p.fb, -6) - 14 - tr, hr = Math.max(G.p.ff, 6) + 13 - tr * 0.6;
+  prPart(); prPoly([{ x: -12, y: hy }, { x: 12, y: hy }, { x: hr, y: hem }, { x: hl, y: hem }], R.over, 0.55);
+  // folds: creases fanning from the belt, swinging with the hem
+  for (const [k, s] of [[0.12, 0.6], [0.3, 1], [0.5, 0.8], [0.7, 1]]) {
+    const top = { x: lerp(-10, 6, k), y: hy + 3 }, bot = { x: lerp(hl + 3, hr - 16, k) - tr * 0.4, y: hem - 2 };
+    prLine(top, bot, R.over.d, true); prLine({ x: top.x + 1, y: top.y + 2 }, { x: bot.x + 1, y: bot.y }, R.over.l, true);
+    if (s > 0.9) prLine({ x: lerp(top.x, bot.x, 0.5), y: lerp(top.y, bot.y, 0.5) }, { x: bot.x - 1, y: bot.y }, R.over.d, true);
+  }
+  // the hem band: a gold line, a dark band with a row of small gold stitches, a gold line
+  for (let x = Math.ceil(hl) + 1; x < hr; x++) { prDot({ x, y: hem }, R.gold.d); if (x % 2 === 0) prDot({ x, y: hem - 1 }, R.gold.m); if (x % 4 === 1) prDot({ x, y: hem - 3 }, R.gold.l); prDot({ x, y: hem - 4 }, x % 2 ? R.gold.d : R.over.d); }
+  // the inner robe in the front opening, widening to the floor: indigo dotted with gold, wine lining at the edges
+  const fx = 3 + L * 0.3, V = [{ x: fx - 1, y: hy + 2 }, { x: fx + 3, y: hy + 2 }, { x: hr - 2, y: hem - 1 }, { x: hr - 15, y: hem - 1 }];
+  prPart(); prPoly(V, R.indigo, 0.4);
+  for (let y = Math.ceil(hy + 5); y < hem - 2; y += 3) for (let x = -20; x < 40; x += 3) prLine({ x: x + (y % 2), y }, { x: x + (y % 2), y }, R.gold.d, true);
+  prLine({ x: V[0].x - 1, y: V[0].y }, { x: V[3].x - 1, y: V[3].y }, R.lining.l); prLine({ x: V[0].x - 2, y: V[0].y }, { x: V[3].x - 2, y: V[3].y }, R.gold.m);
+  prLine({ x: V[1].x + 1, y: V[1].y }, { x: V[2].x + 1, y: V[2].y }, R.lining.m); prLine({ x: V[1].x + 2, y: V[1].y }, { x: V[2].x + 2, y: V[2].y }, R.gold.d);
+  // ---- the body: a long chest, broad at the shoulders, in the over-robe; the indigo showing down the front
+  prPart(); prCap({ x: 0, y: G.hipY - 1 }, { x: L * 0.8, y: sy + 5 }, 11, 12, R.over);
+  prPart(); prCap({ x: L * 0.5 + 3, y: G.hipY - 6 }, { x: L * 0.8 + 4, y: sy + 6 }, 3.2, 3.8, R.indigo);
+  // the hood, laid back behind his neck in folds
+  prPart(); prEll({ x: G.headX - 1 + L * 0.2, y: sy - 1 }, 7, 4.5, R.hood, 0.7);
+  prPart(); prEll({ x: G.headX - 3 + L * 0.2, y: sy + 2 }, 5, 3.5, R.hood, 0.7);
+  // the mantle over both shoulders to mid-chest, gold at its edge, stitched every few pixels
+  const mt = [{ x: G.sR.x - 10, y: sy - 0.5 }, { x: G.sR.x - 4, y: sy - 4.5 }, { x: G.sL.x + 4, y: sy - 5 }, { x: G.sL.x + 11, y: sy - 1 }, { x: G.sL.x + 14 + L * 0.2, y: sy + 17 }, { x: L * 0.6 + 2, y: sy + 23 }, { x: G.sR.x - 14, y: sy + 18 }];
+  prPart(); prPoly(mt, R.mantleB, 0.7);
+  prLine({ x: mt[0].x + 1, y: mt[0].y }, { x: mt[1].x, y: mt[1].y + 1 }, R.over.h, true); prLine({ x: mt[1].x, y: mt[1].y + 1 }, { x: mt[2].x, y: mt[2].y + 1 }, R.over.l, true);
+  prLine(mt[4], mt[5], R.gold.m, true); prLine(mt[5], mt[6], R.gold.d, true);
+  for (let k = 0.1; k < 1; k += 0.2) { prDot({ x: lerp(mt[4].x, mt[5].x, k), y: lerp(mt[4].y, mt[5].y, k) - 2 }, R.gold.l); prDot({ x: lerp(mt[5].x, mt[6].x, k), y: lerp(mt[5].y, mt[6].y, k) - 2 }, R.gold.d); }
+  // the stole: two wide white bands down the front, gold rings stitched on them, fringed gold ends with small bells
+  for (const [dx, w, ph] of [[1, 2, 0], [6.5, 2, 1]]) {
+    const a = { x: L * 0.8 + dx - 1, y: sy - 1 }, b = { x: L * 0.4 + dx + 1.5, y: G.hipY + 11 };
+    prPart(); prCap(a, b, w, w + 0.3, R.white);
+    for (let k = 0.2 + ph * 0.08; k < 0.85; k += 0.16) { const c = { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) }; prDot(c, R.gold.m); prDot({ x: c.x, y: c.y - 1 }, R.gold.d); prDot({ x: c.x + 1, y: c.y }, R.gold.d); }
+    prLine({ x: b.x - w, y: b.y - 1 }, { x: b.x + w, y: b.y - 1 }, R.gold.m);
+    for (let i = -2; i <= 2; i += 2) prLine({ x: b.x + i, y: b.y }, { x: b.x + i, y: b.y + 2 + (i === 0 ? 1 : 0) }, R.gold.d);
+  }
+  // the rope belt, twisted, and the bell strips hanging from it
+  prPart(); prCap({ x: -11 + L * 0.1, y: G.hipY - 1 }, { x: 11 + L * 0.1, y: G.hipY - 1.5 }, 1.5, 1.5, R.lining);
+  for (let x = -10; x <= 10; x += 3) prDot({ x: x + L * 0.1, y: G.hipY - 1.5 - (x + 10) * 0.025 }, R.gold.m);
+  prPart(); prCap({ x: 9 + L * 0.1, y: G.hipY - 1 }, { x: 10 + L * 0.1, y: G.hipY + 6 }, 0.9, 0.7, R.lining);
+  for (const k of ['strip1', 'strip2']) {
+    const pts = CL[k];
+    prPart(); prRibbon(pts, 1.2, 1.2, R.white, { phase: k === 'strip1' ? 0.2 : 1.1 });
+    const e = pts[pts.length - 1];
+    bwBellShape({ x: e.x, y: e.y }, { x: 0, y: 1 }, [[0, 0.7], [0.8, 1.1], [1.8, 1.4]], R.gold, R.rim, R.dark, 0);
+  }
+  // the clasp at the mantle's front: gold, with a small paper lantern charm under it
+  const cl = { x: L * 0.7 + 3, y: sy + 13 };
+  prPart(); prEll(cl, 1.6, 1.4, R.gold, 0.4);
+  prDot({ x: cl.x, y: cl.y + 2 }, R.gold.d); prPart(); prEll({ x: cl.x, y: cl.y + 4 }, 1, 1.4, R.paper, 0.3);
+  // ---- the head, and the long beard over the stole
+  prPart(); prArtRot(KSB.head, ch, G.headX - 2, G.headY, Math.round((p.tip || 0) / 8) * 8, G.headX + 8, G.headY + 18);
+  const tipk = (p.tip || 0) * 0.06, bA = { x: G.headX + 9 + tipk, y: G.headY + 15 }, bB = { x: G.headX + 8 + L * 0.5 + tipk * 2, y: G.headY + 26 }, bC = { x: G.headX + 6 + L * 0.6 + tipk * 2.5, y: G.headY + 36 };
+  prPart(); prRibbon([bA, bB, bC], 4.2, 1.4, R.beard, { phase: 0.3 });
+  prStrokes(R.beard, 1.45, { len: 5, wid: 1, seed: 23 });
+  // ---- the staff: carved rings, a wrapped grip, its crook, a paper charm tied under it, the lantern
+  prPart(); prCap(G.butt, G.top, 1.4, 1.2, R.wood);
+  for (const k of [0.15, 0.55, 0.8]) { const c = { x: lerp(G.butt.x, G.top.x, k), y: lerp(G.butt.y, G.top.y, k) }; prLine({ x: c.x - G.sn.x * 1.5, y: c.y - G.sn.y * 1.5 }, { x: c.x + G.sn.x * 1.5, y: c.y + G.sn.y * 1.5 }, R.gold.d, true); }
+  for (let i = 0; i < G.crook.length - 1; i++) { prPart(); prCap(G.crook[i], G.crook[i + 1], 1.2, 1.05, R.wood); }
+  prPart(); prCap({ x: G.top.x - G.su.x * 2, y: G.top.y - G.su.y * 2 }, { x: G.top.x - G.su.x * 4.5, y: G.top.y - G.su.y * 4.5 }, 1.8, 1.8, R.gold);
+  const tag = { x: G.top.x - G.su.x * 5 + G.sn.x * -1, y: G.top.y - G.su.y * 5 + 1 };
+  prLine(tag, { x: tag.x + 1, y: tag.y + 3 }, R.white.m); prPart(); prCap({ x: tag.x + 1, y: tag.y + 3 }, { x: tag.x + 1.5, y: tag.y + 8 }, 0.9, 0.9, R.white, 0.2); prDot({ x: tag.x + 1, y: tag.y + 5 }, R.lining.m);
+  prLine(G.hook, { x: G.hook.x + G.lu.x * 3, y: G.hook.y + G.lu.y * 3 }, R.gold.d, true);
+  ksLantern({ x: G.hook.x + G.lu.x * 10.5, y: G.hook.y + G.lu.y * 10.5 }, G.lu, R, lg, 1.18);
+  // ---- the near arm in its wide sleeve, the hand round the staff
+  ksSleeveB(G.sR, G.elR, G.hand, R.over, R.lining, R.skin, R.gold, 3.6);
+  if ((p.open || 0) > 0.5) { prPart(); prEll({ x: G.handL.x + 1, y: G.handL.y - 0.5 }, 1.8, 1.4, R.skinF); }
+  // (All Souls, js/foes/stranger2-fx.js) his own ember lighting him from inside: his seams, hem and stole burn, and light
+  // cracks run out over his chest
+  const gw = p.vgGlow || 0;
+  if (gw > 0.05) {
+    const C1 = gw > 0.6 ? R.paper.h : R.paper.l, C2 = R.paper.l, fl = Math.floor((p.vgGlowT || 0) * 12) % 2;
+    prLine({ x: V[0].x - 1, y: V[0].y }, { x: V[3].x - 1, y: V[3].y }, C1, true); prLine({ x: V[1].x + 1, y: V[1].y }, { x: V[2].x + 1, y: V[2].y }, C2, true);
+    for (let x = Math.ceil(hl) + 1; x < hr; x++) if ((x + fl) % 2) prDot({ x, y: hem - 1 }, C2);
+    prLine(mt[4], mt[5], C1); prLine(mt[5], mt[6], C2);
+    const c0 = { x: L * 0.7 + 2, y: sy + 9 };
+    for (const [dx, dy] of [[-7, -4], [-6, 5], [5, 6], [-3, 10]]) { const m = { x: c0.x + dx * 0.5 + 1, y: c0.y + dy * 0.5 - 1 }; prLine(c0, m, C1); prLine(m, { x: c0.x + dx, y: c0.y + dy }, C2); }
+    prDot(c0, R.paper.h);
+  }
+  st.sgLamp = G.lamp;
+  sprKeep(st, true, o.tint, '#fff0c8');
+}
+// (which look he is drawn in: KS_LOOK 'A' the first, 'B' the 2026-12-10 one)
+var KS_LOOK = typeof KS_LOOK !== 'undefined' ? KS_LOOK : 'B';
+function ksDraw(p, st, o) { return KS_LOOK === 'B' ? ksDrawB(p, st, o) : ksDrawA(p, st, o); }
 
 // ---------------------------------------------------------------- his poses
 // ks(near hand, staff angle, other channels): the staff in his near hand; the far hand at rest by the belt
@@ -259,7 +386,7 @@ const KS_POSES = (function () {
     lfHigh2: ks(5, -68, -92, { tip: -14, lean: -2, lHx: 12, lHy: -72, lEx: 8, lEy: -61, open: 1, lg: 0.9 }),
     lfLet2: ks(5, -68, -92, { tip: -10, lean: 1, lHx: 20, lHy: -60, lEx: 11, lEy: -55, open: 1, lg: 1 }),
     lfLower: ks(9, -42, -88, { tip: 0, lg: 0.5 }),
-    // ---- Last Light: the staff held out forward and up in both hands, the light gathered and loosed
+    // ---- Gathered Light: the staff held out forward and up in both hands, the light gathered and loosed
     llLift: ks(13, -58, -62, { lean: 1, tip: -6, lHx: 9, lHy: -56, lEx: 4, lEy: -50, lg: 0.8 }),
     llHigh: ks(15, -68, -56, { lean: 0, tip: -10, lHx: 11, lHy: -64, lEx: 5, lEy: -56, lg: 1 }),
     llAim: ks(17, -62, -40, { lean: 3, tip: -4, lHx: 12, lHy: -60, lEx: 6, lEy: -54, lg: 1, sl: 70 }),
@@ -458,7 +585,7 @@ FX_KINDS.sgBellShadow = (q, e) => {
   for (let j = -ry; j <= ry; j++) { const w = Math.round(rx * Math.sqrt(1 - (j / (ry + 0.5)) ** 2)); q.fillRect(Math.round(B.x) - w, e.floor + j, w * 2 + 1, 1); }
   q.restore();
 };
-// Last Light: the light drawn into the lantern (motes spiralling in, a shrinking ring), then a beam to them
+// Gathered Light: the light drawn into the lantern (motes spiralling in, a shrinking ring), then a beam to them
 FX_KINDS.sgGather = (q, e, u, dt) => {
   const r = Math.round(40 * (1 - easeOut(u)) + 3);
   for (let a = 0; a < 360; a += 8) { const A = (a + dt * 90) * D2R; ksPx(q, e.x + Math.cos(A) * r, e.y + Math.sin(A) * r * 0.9, a % 24 ? KS_GLOW[2] : KS_GLOW[0]); }
@@ -665,7 +792,7 @@ if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
   // the lamps: a cord snapping, the fall, the burst of pale fire
   sgSnap(S, t) { S.burst(t, { dur: 0.02, f: 4000, type: 'highpass', gain: 0.1 }); S.swish(t + 0.05, { dur: 0.5, f0: 400, fp: 1600, f1: 600, q: 1.4, gain: 0.07, peak: 0.95, pan: 0.3 }); },
   sgDrop(S, t) { S.burst(t + 0.8, { dur: 0.4, f: 2400, f1: 300, type: 'lowpass', gain: 0.22 }); S.fire && S.fire(t + 0.8, { dur: 0.6, gain: 0.12 }); S.thump(t + 0.8, { f0: 140, f1: 60, dur: 0.25, gain: 0.2 }); },
-  // Last Light: the light drawn in (a rising chord), and loosed (a bright crack and a long ring)
+  // Gathered Light: the light drawn in (a rising chord), and loosed (a bright crack and a long ring)
   sgGather(S, t) {
     for (const [f, d] of [[392, 0], [494, 0.25], [587, 0.5], [784, 0.75]]) S.tone(t + d, 1.1 - d, { type: 'sine', f0: f, f1: f * 1.01, gain: 0.045, attack: 0.3 });
     S.burst(t + 1.1, { dur: 0.05, f: 5000, type: 'highpass', gain: 0.22 }); S.ring(t + 1.1, { f: 1568, dur: 1.6, gain: 0.08, parts: [1, 1.5, 2.76], vary: 0.004 }); S.thump(t + 1.1, { f0: 130, f1: 50, dur: 0.4, gain: 0.3 });
@@ -716,7 +843,30 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
   ],
 });
 // (2026-12-10) only who is on the run speaks in these two
-if (typeof CUTSCENES !== 'undefined') for (const id of ['strangerAbbey', 'strangerThanks']) if (CUTSCENES[id]) CUTSCENES[id].partyOnly = true;
+// (2026-12-10) area 1's ending, after his thanks: the looking-back voice, the walk down, then the five at the fire in town.
+// The user: "add more transition". Pictures not made yet show as stand-ins (prompts: docs/look/cutscenes/prompts.txt).
+if (typeof CUTSCENES !== 'undefined') CUTSCENES.area1End = [
+  { pic: 'abbey-dawn', desc: 'Dawn outside the Lantern Abbey: the party of five walking down the stone steps toward the cliff road, small against the mountain, the sky pale. Far above, the burning tear in the sky.',
+    lines: [{ text: 'He just let them go. Bowed, thanked them, and walked off into the back of the Abbey like they\'d come over for dinner.' },
+      { text: 'I don\'t think any of them knew what to say on the way down. I wouldn\'t have either.' }] },
+  { pic: 'intro-wound', desc: 'Endless mountains at dusk; far above the highest peak, a burning tear in the sky.',
+    lines: [{ text: 'The hole in the sky was still up there the next morning. Nobody really expected it to be gone.' },
+      { text: 'They\'d made it to the top of the first road, though. That had never happened before. Not once.' }] },
+  { pic: 'town-fire', desc: 'Night in the nearly empty town at the foot of the cliff road: the five of them around one small fire, bowls in their hands, the forge glowing behind them.',
+    lines: [{ text: 'When he first left, the town had two fires lit. When he came back, there were five people around the second one.' },
+      { who: 'mage', mood: 'happy', text: 'Okay, so... we\'re going back up tomorrow, right?' },
+      { who: 'hero', mood: 'neutral', text: 'Yeah.' },
+      { who: 'healer', mood: 'stern', alt: ['duelist', 'archer'], text: 'After breakfast. Everyone eats first.' },
+      { text: 'Later, when the others were asleep, his sword glowed on its own for a moment. Then it went dark again. He didn\'t tell anyone.' }] },
+  // (2026-12-10) the last look: back at the Abbey, after they\'ve gone (plan 12 section 7: he keeps one ember he won\'t give
+  // up, and he collects cold swords; the player saw him take the Bearer\'s). Who is in the lantern is not said.
+  { pic: 'abbey-vault', desc: 'A small stone room at the back of the Lantern Abbey, lit by one candle. Racks of cold, dark swords line every wall, dozens of them; the frozen knight\'s sword hangs among them. On a table in the middle sits one lantern under a grey cloth. The tall old man in grey stands over it, his hand on the cloth.',
+    lines: [{ who: 'stranger', mood: 'smile', text: 'They came all the way up tonight. All five of them. Nobody has done that in a very long time.' },
+      { who: 'stranger', mood: 'sad', text: 'The boy holds his sword the way you used to. I don\'t think he knows that.' },
+      { text: 'He lifted the cloth. The lantern under it burned a deep, steady red. It wasn\'t the colour of anyone who had been in the hall that night.' },
+      { who: 'stranger', mood: 'lantern', text: 'Not yet. They aren\'t ready, and I don\'t think I am either. Rest now. I\'ll keep the light on.' }] },
+];
+if (typeof CUTSCENES !== 'undefined') for (const id of ['strangerAbbey', 'strangerThanks', 'area1End']) if (CUTSCENES[id]) CUTSCENES[id].partyOnly = true;
 if (typeof Run !== 'undefined') {
   // the first time act 3's boss is reached: his scene, then the fight
   const ksBaseFight = Run.fight;
@@ -734,7 +884,8 @@ if (typeof Run !== 'undefined') {
     const s = this.s, him = F.units.find(u => u.kind === 'stranger');
     if (kind === 'boss' && F.over === 'won' && him && !Bank.story.abbeyThanked && CUTSCENES.strangerThanks) {
       Bank.story.abbeyThanked = true; Bank.save();
-      return Cutscene.play('strangerThanks', () => ksBaseAfter.call(this, F, kind));
+      // (2026-12-10) then the area's ending: the walk down, and the fire in town (area1End), before the reward
+      return Cutscene.play('strangerThanks', () => Cutscene.play('area1End', () => ksBaseAfter.call(this, F, kind)));
     }
     return ksBaseAfter.call(this, F, kind);
   };

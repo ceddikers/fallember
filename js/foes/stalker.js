@@ -235,7 +235,7 @@ const MS_POSES = {
 
 ART.stalker = {
   rest: 'idle', facing: 'left', poses: MS_POSES, stride: 15, stepSfx: 'msStep',
-  hitY: 50, hitX: 8, front: 14, wide: 44, face: { x: -16, y: -98 }, mass: 0.9,
+  hitY: 50, hitX: 8, front: 14, wide: 44, face: { x: -12, y: -96 }, mass: 0.9,
   shoulder: p => ({ x: -6, y: -Math.round((56 - (p.crouch || 0)) * MS.S) }),
   // struck: the neck snaps back into a coil, the crest flares, the wings jerk open and up; a blow from above
   // drives its head down and its wings up over its back

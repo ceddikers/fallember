@@ -243,7 +243,7 @@ function rivalGuard(F, a, b, dmg, inTime, phys) {
   }
   if (u.stance && RV_POSES.includes(u.stance) && dmg > 0) {
     b.opened = true;
-    if (u.stagMax && !u.broken) u.stag = Math.min(u.stagMax, u.stag + (b.def.wt || 0) * RV_OPEN_STAG * (b.grade === 'clean' ? 1 : STAG_GOOD) * F.mods.stagMul);
+    if (u.stagMax && !u.broken) u.stag = Math.min(u.stagMax, u.stag + (b.def.wt || 0) * RV_OPEN_STAG * (b.grade === 'clean' ? 1 : STAG_GOOD) * F.mods.stagMul * STAG_TAKE);
     return Math.round(dmg * RV_OPEN_MUL);
   }
   return dmg;
@@ -290,7 +290,8 @@ function rvAi(F, u) {
 }
 
 // Tuned with the hero alone at act 2's level (about level 4: tools/rival-balance in the notes, docs/look/foes/rival-notes.md)
-KITS.rival = { name: 'The Rival', art: 'rival', hp: 9000, stats: { str: 76, mag: 14, def: 22, res: 16, spd: 30, eva: 0 }, stagger: 40,          // (v0.57.3: 80% timing wins about 3 in 4)
+KITS.rival = { name: 'The Rival', art: 'rival', bossy: true, immune: ['stun'],          // (v0.87.4) a boss in all but the opening; lightning: can't be stunned
+  hp: 9000, stats: { str: 76, mag: 14, def: 22, res: 16, spd: 30, eva: 0 }, stagger: 40,          // (v0.57.3: 80% timing wins about 3 in 4)
   weak: [], resist: ['storm'], parry: true, counterSloppy: true,          // (v0.57.3: his power is lightning now)
   moves: ['rvFlash', 'rvWave', 'rvLeap', 'rvFeint', 'rvKiss', 'rvLine', 'rvCounter', 'rvUlt', 'rvWheel'], ai: rvAi };          // (rvStar, rvSun: a later duel)
 

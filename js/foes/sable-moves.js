@@ -58,7 +58,8 @@ function saAi(F, u) {
 
 // (plan 21 balance, 2026-12-07) whole party of five at level 9, auto-battle bot: 80% timing wins 31/60, 70% 6/40, 60% 0/40;
 // at level 7, 80% wins 15/40. Her biggest blows are shares of max HP and thrown-back spells, so timing matters more than level.
-KITS.sable = { name: 'Sable', art: 'sable', hp: 18000, stats: { str: 90, mag: 30, def: 26, res: 26, spd: 32, eva: 0 }, stagger: 60,
+KITS.sable = { name: 'Sable', art: 'sable', bossy: true, immune: ['slow'],          // (v0.87.4) a boss in all but the opening; time is hers: can't be Slowed
+  hp: 18000, stats: { str: 90, mag: 30, def: 26, res: 26, spd: 32, eva: 0 }, stagger: 60,
   weak: [], resist: [], moves: ['saFang', 'saFang2'], ai: saAi };
 
 FIGHTS.sable = { name: 'Sable', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'sable', x: 452, y: FIGHT_Y }] };
@@ -76,7 +77,7 @@ const SA_SWALLOW_KEEP = 0.15, SA_RETURN_K = 0.85;
 KITS.sable.swallow = SA_SWALLOW_KEEP;
 // (plan 21) Gloom: Focus doesn't come back on its own (no Focus from clean presses or Brace). Her heavy void blows lay
 // it, like any status: guarded in time, it doesn't land. The healer's cleanse takes it off.
-if (typeof FX !== 'undefined' && !FX.gloom) { FX.gloom = { bad: true, n: 2 }; FX_OWN.push('gloom'); }          // (the auto-battle AI reads it: js/auto.js autoDamage)
+if (typeof FX !== 'undefined' && !FX.gloom) { FX.gloom = { bad: true, n: 2, noCure: true }; FX_OWN.push('gloom'); }          // (the auto-battle AI reads it: js/auto.js autoDamage)
 function sableSwallow(F, a, b, m, dmg, phys) {
   if (phys || !(dmg > 0) || a.actor.side !== 'hero') return dmg;
   const u = a.target, S = u.mem.swallow && u.mem.swallow.t0 === a.t0 ? u.mem.swallow : (u.mem.swallow = { t0: a.t0, id: a.id, by: a.actor.id, el: b.def.el || m.el || null, hits: [] });

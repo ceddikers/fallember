@@ -30,6 +30,9 @@ const GLOSSARY = [
     full: 'Skips its next turn and can\'t block until then.' },
   { id: 'frozen', name: 'Frozen', icon: 'frozen', unit: 'turn', short: 'Skips turns. Takes extra damage.',
     full: 'Skips its turns and can\'t block. A physical hit breaks the ice and does extra damage. Spells don\'t break it.' },
+  // (v0.87.3) the push rules, once a push has been seen; the icon shows on one that has taken all it can before its turn
+  { id: 'pushFull', name: 'Pushed back all the way', icon: 'pushFull', short: 'Can\'t be pushed back more until its turn.',
+    full: 'Some hits push an enemy\'s next turn back. A clean hit pushes the most. Between two of its turns, an enemy can be pushed back one turn at most. Bosses can be pushed back too, but it takes more: each push moves them half as far, and half a turn at most. Highlight a move to see the turn order if every press is clean. If a missed press would change it, a second row shows that order too.' },
   { id: 'encased', name: 'Ice Coffin', icon: 'encased', short: 'Frozen in a coffin. Safe, but can\'t act.',
     full: 'Frozen solid inside an ice coffin. Can\'t act or block, and takes no damage. Any spell or any fire on the coffin melts it at once. A weapon breaks it in four hits. Under the ice, the cold starts to hurt after two of the boss\'s turns.' },
   { tab: 'Harmful', cat: 'Hindered' },
@@ -89,12 +92,17 @@ const GLOSSARY = [
   { id: 'secondWind', name: 'Second Wind', icon: 'secondWind', short: 'Survives one knockout hit with 1 HP.',
     full: 'Once per fight, a hit that would knock this fighter out leaves them at 1 HP instead. The gold halo over their head means it is still ready. It breaks when it saves them.' },
   { id: 'revive', name: 'Revive', icon: 'revive', short: 'Gets back up once.',
-    full: 'When it falls, it gets back up with 25% HP, and its bad effects are removed. Works once.' },
+    full: 'When it falls, it gets back up with 25% HP, and its curable effects are removed. Works once.' },
   { tab: 'Helpful', cat: 'Defences' },
   { id: 'eva', name: 'Evasion', icon: 'eva', short: 'Can dodge physical hits.',
     full: 'Can dodge physical attacks. Spells always hit. Clean presses make dodging harder, and a string of all-clean presses can\'t be dodged unless the enemy is very good at dodging. A broken enemy can\'t dodge.' },
   { id: 'plate', name: 'Plate', icon: 'plate', short: 'Blocks some physical damage.',
     full: 'Takes away the same amount of damage from every physical hit, so small hits are hurt the most. Magic goes right through. Breaking the enemy knocks its Plate off until it gets up.' },
+  // (v0.87.4) bosses and statuses
+  { id: 'bossRes', name: 'Boss', icon: 'bossRes', short: 'Shrugs off some effects.',
+    full: 'Bosses can\'t be put to Sleep, Confused or Doomed. Stun and Freeze make a boss lose one turn, and then it can\'t be stunned or frozen again for two of its turns. Blind, Silence, Weak and Slow last half as long. Poison hurts half as much. Each boss also can\'t be hit by one more effect of its own. Burn, Bleeding, Vulnerable and breaking it work as usual. Bosses can be pushed back too, but it takes more.' },
+  { id: 'lockGuard', name: 'On guard', icon: 'lockGuard', unit: 'turn', short: 'Can\'t be stunned or frozen for now.',
+    full: 'A boss that just lost a turn to Stun or Freeze can\'t be stunned or frozen again for two of its turns.' },
   // (v0.53.0, plan 16) the new monsters' tricks
   { id: 'inMist', name: 'In the mist', icon: 'inMist', short: 'Much harder to hit until it comes out.',
     full: 'It has stepped back into a bank of mist, so it dodges far more. It stays there until it attacks. Marks still wear its dodging down, and spells always hit.' },
@@ -154,7 +162,12 @@ const GLOSSARY = [
   { id: 'presses', name: 'Clean and good', short: 'How good your timing was.',
     full: 'Every attack and every block ends with a timed press, and each press gets one of three grades. CLEAN: right on time. Full damage, and it earns Focus. GOOD: a little early or late. Less damage, no Focus. MISS: too early, too late, or the wrong key. A clean block takes no damage. Block every hit of an attack clean to counter. (PERFECT only means one thing: the duelist hitting the tiny gold zone in the middle of his bar.)' },
   { id: 'effects', name: 'Effects from blows', short: 'Block in time to stop them.',
-    full: 'Some attacks carry an effect, like Poison or Sleep. An enemy\'s effect only lands if you don\'t block or dodge in time. A party member\'s effect lands on a press in time. Some heals remove all bad effects.' },
+    full: "Some attacks carry an effect, like Poison, Sleep, Haste or pushing a turn back. An enemy's effect only lands if you don't block or dodge in time. A party member's effects only happen if no press of the move is missed. One miss and the move only does its damage. Some moves need every press clean." },
+  // (v0.87.5, the user: "maybe some debuffs can have a 'curable' tag ... and we can glossary these terms")
+  { id: 'curable', name: 'Curable', short: 'A bad effect that cures take off.',
+    full: "Most bad effects on the party can be cured: Poison, Burn, Sleep, Stun, Frozen, Blind, Silence, Confused, Weakened, Vulnerable, Frost, Slow and Bleeding. Clearwater, Benediction and Daybreak cure all of them. Mending Light and Tide Hymn cure only the newest one. A few effects can't be cured." },
+  { id: 'noCure', name: "Can't be cured", short: 'No cure takes this off.',
+    full: "Doom, and the effects some bosses use (Ice Coffin, Gloom, Smother), can't be cured. On the party they show a gold corner on the icon. Wait them out, or end them the way the boss allows." },
   { id: 'crit', name: 'Critical hits', short: 'Extra damage sometimes.',
     full: 'Party members can land critical hits for extra damage. Clean presses make crits more likely. You won\'t go too long without one, or get too many in a row. CRIT is the chance. CRIT DMG is how hard a crit hits: x1.25 means 25% more damage.' },
   // (v0.57.9) A tester: "dunno what some of this text means, the glossary doesn't cover it". Every kind of press, the
@@ -275,7 +288,7 @@ const GlossNote = {
     for (const e of GLOSSARY) if (e.id && e.when && !e.lesson && !glossSeen(e.id) && e.when()) glossMet(e.id);
   },
   draw(now) {
-    if (typeof Coach !== 'undefined' && Coach.on) return;          // (waits until a lesson is closed)
+    if (typeof Coach !== 'undefined' && (Coach.on || Coach.tipLive())) return;          // (waits until a lesson, or the note offering one, is gone)
     // (three or more met at once, as in the first lesson, make one note: "4 pages added to the Glossary")
     if (!this.cur && this.q.length) { this.cur = this.q.length > 2 ? this.q.splice(0).length : this.q.shift(); this.t0 = now; }
     if (!this.cur) return;

@@ -375,7 +375,7 @@ const HU_DROP = 0.5;
 // ---------------------------------------------------------------- the art
 ART.hunterHU = Object.assign({}, ART.duskwingGC3, {
   rest: 'idle', facing: 'left', floats: true, poses: HU_POSES,
-  hitY: 54, hitX: 14, front: 10, wide: 80, tall: 110, tagUp: 70, face: { x: -40, y: -118 }, mass: 3,
+  hitY: 54, hitX: 14, front: 10, wide: 80, tall: 110, tagUp: 70, face: { x: -46, y: -106, size: 44 }, mass: 3,
   stepSfx: 'huBeat', wingStride: HU.stride,
   joints3: huJoints, draw: huDraw,
   edge: p => huEdge(p),

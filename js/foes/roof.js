@@ -355,7 +355,7 @@ const RF_SN_BLOCK = { snGrabF: 'snKnock', snHaul: 'snRecoil', snShake: 'snBalk',
 
 ART.roof = {
   rest: 'idle', facing: 'left', poses: RF_POSES, floats: true, mass: 2.4, stepSfx: 'rfTick',
-  get hitY() { return rfHitY; }, hitX: 6, front: 8, tagUp: 0, camTall: 250, face: { x: -12, y: -150 },
+  get hitY() { return rfHitY; }, hitX: 6, front: 8, tagUp: 0, camTall: 250, face: { x: -18, y: -104 },
   shoulder: p => { const J = rfJoints(p); return { x: -J.arms[0].hand.x * RF.k, y: -J.arms[0].hand.y * RF.k }; },
   // struck: on the roof, the whole hanging body knocked into a swing away, the arms flung up, the head jerked back;
   // on the floor, it rears back off its hands

@@ -225,31 +225,17 @@ function rv2Init(F) {
     u.mem.rv2 = { rem: rv2Remembered(), remN: 0, remSaid: false, ember: { on: !!F.def.emberOn, next: F.def.emberOn ? (F.def.emberNext || 1.2) : Infinity, acting: false, out: false }, lies: 0 };
   }
   // the ember's place in the turn order: the forecast (the turn strip, the auto-battle) gets its turns too, each a
-  // stand-in for him marked `ember` (its own card)
-  const f0 = F.forecast;
-  F.forecast = (n = 8, delay, free) => {
+  // stand-in for him marked `ember` (its own card). (v0.87.3: through the engine's F.extraClock, so it keeps every other
+  // rule of the forecast; it had its own copy, which put the one who had just acted first again in the beat after)
+  F.extraClock = () => {
     const r = F.units.find(u => rv2Of(u) && !u.down), E = r && r.mem.rv2.ember;
-    if (!E || !E.on || r.broken) return f0(n, delay, free);
-    const L = F.units.filter(u => !u.down && !u.passive), nx = new Map(L.map(u => [u, u.next])), out = [];
-    const tp = new Map(L.map(u => [u, { h: u.haste, s: u.slow }]));
-    const wait = (u, d, fr) => { const q = tp.get(u); let k = 1; if (!fr) { if (q.h > 0) { k = TEMPO.haste; q.h--; } else if (q.s > 0) { k = TEMPO.slow; q.s--; } } return (100 / u.spd) * d * k; };
-    const em = F.rv2Card || (F.rv2Card = Object.assign(Object.create(r), { ember: true, id: 100 + r.id, stance: null, name: 'His Ember' }));
-    let en = E.next;
-    if (F.turn && !F.turn.down) {
-      if (E.acting) { out.push(em); en = F.now + (100 / r.spd) * RV2.emberDelay; }
-      else {
-        out.push(F.turn);
-        const mine = F.act && F.act.actor === F.turn && !F.act.ember, d = delay !== undefined ? delay : mine ? fightDelay(F, F.act) : 1;
-        nx.set(F.turn, F.now + wait(F.turn, d, mine ? F.act.hasted : free));
-      }
-    }
-    while (out.length < n && L.length) {
-      let b = null;
-      for (const u of L) if (!b || nx.get(u) < nx.get(b) - 1e-9 || (Math.abs(nx.get(u) - nx.get(b)) < 1e-9 && u.id < b.id)) b = u;
-      if (en < nx.get(b) - 1e-9) { out.push(em); en += (100 / r.spd) * RV2.emberDelay; continue; }
-      out.push(b); nx.set(b, nx.get(b) + wait(b, 1));
-    }
-    return out;
+    if (!E || !E.on || r.broken || !F.living('hero').length) return null;
+    const card = F.rv2Card || (F.rv2Card = Object.assign(Object.create(r), { ember: true, id: 100 + r.id, stance: null, name: 'His Ember' }));
+    const w = (100 / r.spd) * RV2.emberDelay;
+    if (E.acting) return { card, acting: true, at: F.now + w, wait: w };
+    let at = E.next;
+    if (E.out) { let min = Infinity; for (const c of F.units) if (!c.down && !c.passive) min = Math.min(min, c.next); at = Math.max(E.next, min + (100 / r.spd) * 0.5); }
+    return { card, at, wait: w };
   };
 }
 

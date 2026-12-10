@@ -716,7 +716,7 @@ if (typeof GLOSSARY !== 'undefined' && typeof GLOSS !== 'undefined' && !GLOSS.ch
   add({ id: 'fireBelow', name: 'Fire below', icon: 'fireBelow', unit: 'turn', short: 'Gets Burn at the start of each of its turns.',
     full: "Left by the hero's Three cuts when he has Burning Ground. While it stands in the fire, it gets Burn when each of its turns starts. The fire lasts 1, 2 or 3 of its turns, by Burning Ground's level." });
   add({ id: 'pinnedDown', name: 'Pinned down', icon: 'pinnedDown', short: 'Its next turn comes later.',
-    full: "Left by the archer's clean Pinning Shot when she has Pinned. Its next turn comes later still. The arrow comes loose when that turn comes." });
+    full: "Left by the archer's clean Pinning Shot when she has Pinned. Its next turn is pushed back even further. The arrow comes loose when that turn arrives." });
 }
 if (typeof document !== 'undefined') {
   const sgIcons = () => {

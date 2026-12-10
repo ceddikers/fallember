@@ -215,12 +215,13 @@ function autoValue(F, u, id, cmd, t, ctx) {
         // Sunder: the plates go for the whole party's blows to come
         if (b.sunder && e.plates > 0) v += Math.min(b.sunder, e.plates) * e.plateEach * 3 * DMG_K * (e.boss ? 2 : 1);
         // (v0.82.0, plan 29) slows: its turns come less often; ground: one out of reach is brought down for the swords
-        if (b.slows && !e.slow && dmg < e.hp) v += 40 + threat * 0.4 * (b.cleanOnly ? 0.7 : 1);
+        if (b.slows && !e.slow && dmg < e.hp && !(KITS[e.kind].immune || []).includes('slow')) v += 40 + threat * 0.4 * (b.cleanOnly ? 0.7 : 1);
         if (b.ground && dmg < e.hp) v += KITS[e.kind].aloft && !(e.grounded > 0) ? 160 + threat * 0.6 : threat * 0.35 * (before.includes(e) ? 1.2 : 0.6);
-        if (b.inflict && !fxHas(e, b.inflict.id)) v += ['frozen', 'stun', 'sleep'].includes(b.inflict.id) && !(KITS[e.kind].immune || []).includes(b.inflict.id) ? 80 + threat * 0.8
+        // (v0.87.4) nothing for a status it can't take (immune, or a boss's guard after a Stun or Freeze)
+        if (b.inflict && !fxHas(e, b.inflict.id) && !fxBlocked(e, b.inflict.id)) v += ['frozen', 'stun', 'sleep'].includes(b.inflict.id) ? 80 + threat * 0.8
           : b.inflict.id === 'weak' && dmg < e.hp ? 80 + threat * 0.5 : 80;          // (Weak: its next blows land softer)
         // (v0.53.0, plan 17) Lullaby: the one aimed at falls asleep on an in-time song, every enemy on an all-clean one
-        if (b.lull && !fxHas(e, 'sleep') && !(KITS[e.kind].immune || []).includes('sleep')) v += threat * 0.9 * (e === t ? 0.85 : 0.4);          // (the party's next hits wake it)
+        if (b.lull && !fxHas(e, 'sleep') && !fxBlocked(e, 'sleep')) v += threat * 0.9 * (e === t ? 0.85 : 0.4);          // (the party's next hits wake it)
         // (v0.44.0) Study: worth it on an enemy that isn't studied, whose lore she hasn't learned, and that will live a while
         if (b.study && !e.studied && LORE[e.kind] && !(KITS.archer.lore || []).includes(LORE[e.kind].move) && !((Bank.lore || {}).archer || []).includes(LORE[e.kind].move) && e.hp > autoBasic(F, u, e) * 2) v += autoBasic(F, u, e) * 1.3 + 120 + (e.boss ? 120 : 0);
       }

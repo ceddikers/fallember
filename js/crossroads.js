@@ -56,7 +56,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     { who: 'mage', mood: 'happy', text: 'Okay, so, if the tunnels split up here, which one leads outside?' },
     { who: 'archer', or: 'duelist', mood: 'neutral', text: 'Get down.' },
     { who: 'mage', mood: 'worried', text: 'Who is that?' },
-    { who: 'archer', or: 'duelist', mood: 'neutral', text: 'Sable.' },
+    { who: 'archer', or: 'duelist', mood: 'neutral', text: 'That\'s Sable.' },
     { who: 'hero', mood: 'surprised', text: 'You know her?', need: 'archer' },
     { who: 'archer', mood: 'neutral', text: 'Everyone down here does.' },          // (she grew up under the mountain)
     { who: 'duelist', mood: 'surprised', text: 'Did you see her second sword? I lost it halfway.' },
@@ -68,7 +68,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     { who: 'duelist', mood: 'smirk', text: 'Two swords? It took me a year to get good with one.' },
   ],
   AROUND: [
-    { who: 'hero', mood: 'neutral', text: 'Back. Slowly.', pre: 0.4 },
+    { who: 'hero', mood: 'neutral', text: 'Okay, back up. Slowly.', pre: 0.4 },
     { who: 'healer', mood: 'worried', text: 'Stay low, everyone.' },
     { who: 'archer', or: 'duelist', mood: 'neutral', text: 'Good call.', pre: 2.4 },
   ],

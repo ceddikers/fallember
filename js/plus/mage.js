@@ -60,7 +60,8 @@ Object.assign(MOVES, {
       { at: 2.5, input: 'd', beat: true, wt: 0, wind: -0.36, sfx: 'rtSwell', keys: [[-0.3, 'rtWait', 0.14], [-0.1, 'rtCrouch', 0.2], [0, 'rtSend', 0.1, 'in'], [0.14, 'rtAir', 0.12, 'out']] },
       // the ride (RT_LAND before the crash she lands on the crest): knees taking it, arms out, carving low, rising,
       // leaning into it as it curls over; at the crash she springs off it, tucks, and lands home lightly
-      { at: 3.52, input: 'auto', wt: 11, mag: 2.7, rtCrash: true, sunder: 1, push: { clean: 0.4, good: 0.2 }, twist: { wind: { pushAll: 0.3 } },
+      { at: 3.52, input: 'auto', wt: 11, mag: 2.7, rtCrash: true, sunder: 1, push: { clean: 0.8, good: 0.4 }, twist: { wind: { pushAll: 0.5 } },          // (v0.87.3: was 0.4/0.2, wind 0.3)
+     
         keys: [[-0.78, 'rtLand', 0.08, 'in'], [-0.64, 'rtRideA', 0.12], [-0.46, 'rtRideB', 0.17], [-0.28, 'rtRideC', 0.17], [-0.1, 'rtLean', 0.17],
           [0, 'rtKick', 0.1, 'out'], [0.15, 'rtTuck', 0.13], [0.31, 'rtReach', 0.15], [0.4, 'rtLand2', 0.07, 'in'], [0.54, 'rtWatch', 0.13], [0.68, 'rtWatchF', 0.12, 'out']] },
     ],
@@ -79,10 +80,10 @@ Object.assign(MOVES, {
       { at: 1.46, input: 'e', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[0, 'csCh', 0.14, 'in']] },
       { at: 1.76, input: 'd', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[0, 'csDh', 0.14, 'in']] },
       // the bolt down the path, by itself: hop k lands on the k-th enemy after the first (engine.js, the per-blow target)
-      { at: 2.26, input: 'auto', from: 0, hop: 0, csHit: 0, wt: 3, mag: 0.85, twist: { frost: { push: { clean: 0.12, good: 0.06 } } }, keys: [[-0.2, 'csDraw', 0.1], [0, 'csFling', 0.05, 'in']] },
-      { at: 2.38, input: 'auto', from: 1, hop: 1, csHit: 1, wt: 3, mag: 0.85, twist: { frost: { push: { clean: 0.12, good: 0.06 } } }, keys: [[0, 'csFlingB', 0.06]] },
-      { at: 2.5, input: 'auto', from: 2, hop: 2, csHit: 2, wt: 3, mag: 0.85, twist: { frost: { push: { clean: 0.12, good: 0.06 } } }, keys: [[0, 'csFlingC', 0.06]] },
-      { at: 2.7, input: 'auto', from: 3, hop: 0, csHit: 3, wt: 8, mag: 1.4, sunder: 1, twist: { frost: { push: { clean: 0.12, good: 0.06 } } },
+      { at: 2.26, input: 'auto', from: 0, hop: 0, csHit: 0, wt: 3, mag: 0.85, twist: { frost: { push: { clean: 0.25, good: 0.12 } } }, keys: [[-0.2, 'csDraw', 0.1], [0, 'csFling', 0.05, 'in']] },
+      { at: 2.38, input: 'auto', from: 1, hop: 1, csHit: 1, wt: 3, mag: 0.85, twist: { frost: { push: { clean: 0.25, good: 0.12 } } }, keys: [[0, 'csFlingB', 0.06]] },
+      { at: 2.5, input: 'auto', from: 2, hop: 2, csHit: 2, wt: 3, mag: 0.85, twist: { frost: { push: { clean: 0.25, good: 0.12 } } }, keys: [[0, 'csFlingC', 0.06]] },
+      { at: 2.7, input: 'auto', from: 3, hop: 0, csHit: 3, wt: 8, mag: 1.4, sunder: 1, twist: { frost: { push: { clean: 0.25, good: 0.12 } } },
         keys: [[-0.1, 'csPush', 0.06], [0, 'csPushF', 0.04, 'in'], [0.16, 'csPushH', 0.12, 'out']] },
     ],
     tail: [[0.34, 'settle', 0.16], [0.7, 'idle', 0.26]], end: 0.74,
@@ -93,7 +94,7 @@ Object.assign(MOVES, {
     // one steady row of four, a piece of the bird each
     qte: { groups: [[0, 1, 2, 3]] },
     hint: 'A lark of fire grows on her book, circles the targeted enemy and bursts.',
-    note: 'Hit the keys in time to set the target on fire (Burn).',
+    note: 'If no key is missed, the target is set on fire (Burn).',
     lead: [[0.14, 'gather', 0.14], [0.5, 'flHold', 0.3]],
     blows: [
       { at: 0.82, input: 's', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[-0.1, 'flA', 0.09], [0, 'flAh', 0.04, 'in']] },

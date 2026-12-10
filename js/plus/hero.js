@@ -53,7 +53,7 @@ Object.assign(MOVES, {
         keys: [[-0.1, 'ps4G', 0.2, 'out'], [0, 'ps4C', 0.05, 'in'], [0.1, 'ps4F', 0.07, 'out'], [0.22, 'ps4X', 0.12, 'lin']] },
       { at: 2.22, input: 'press', wt: 4, str: 0.52, mag: 0.2, wind: -0.16, sfx: 'windB',
         keys: [[-0.06, 'ps5G', 0.08, 'out'], [0, 'ps5C', 0.045, 'in'], [0.16, 'ps5F', 0.14, 'out']] },
-      { at: 2.98, input: 'press', wt: 14, str: 2.21, mag: 0.91, push: { clean: 0.5 }, wind: -0.12, sfx: 'windC', body: true,
+      { at: 2.98, input: 'press', wt: 14, str: 2.21, mag: 0.91, push: { clean: 1 }, wind: -0.12, sfx: 'windC', body: true,          // (v0.87.3: was 0.5)
         keys: [[-0.594, 'ps5F0', 0.004, 'lin'], [-0.48, 'psHang', 0.11, 'out'], [-0.16, 'psCoil', 0.18], [0, 'psSlam', 0.1, 'in'], [0.24, 'psSlamF', 0.16, 'out']] },
     ],
     tail: [[0.44, 'settle', 0.2], [0.74, 'home', 0.26]], end: 0.78,

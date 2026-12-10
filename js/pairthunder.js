@@ -55,7 +55,8 @@ MOVES.thunderline = (function () {
   // the line: hers, drawn under all of them; the archer's shot onto it; the wall
   B.push({ at: TL.seam + TL.seamGo, input: 'auto', hop: 0, all: true, wt: 2, mag: 0.3, el: 'storm', tlSeam: true,
     keys: [[-0.5, 'boltPull', 0.1], [-0.35, 'boltC', 0.05, 'in'], [-0.1, 'boltB', 0.15, 'out'], [0.25, 'hold', 0.15]] });
-  B.push({ at: TL.pop, input: 'auto', partner: true, hop: 0, all: true, wt: 10, str: 0.9, mag: 1.0, el: 'storm', reap: 1, pushAll: 0.4, tlPop: true,
+  B.push({ at: TL.pop, input: 'auto', partner: true, hop: 0, all: true, wt: 10, str: 0.9, mag: 1.0, el: 'storm', reap: 1, pushAll: 0.7, tlPop: true,          // (v0.87.3: was 0.4)
+    
     keys: [[TL.aim - TL.pop, 'stormUp', 0.12], [-0.02, 'stormDown', 0.04, 'in'], [0.25, 'stormDownF', 0.12, 'out'], [TL.after - TL.pop + 0.5, 'settle', 0.35], [TL.home - TL.pop, 'ready', 0.2]] });
   return {
     name: 'Thunderline', who: 'mage', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, charged: true, el: 'storm', hops: true,

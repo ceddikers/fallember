@@ -18,7 +18,7 @@ CUTSCENES.stranger = [
   { pic: 'stranger-steps', desc: 'The Drowned Court after the Shell Beast: wet stone steps, broken shell plates. A tall, kind-faced man in long grey robes comes down the steps holding a paper lantern. The swordsman and the girl mage look up at him, tired.',
     lines: [
       { who: 'stranger', mood: 'thankful', text: 'Thank you. Truly. That creature has kept every pilgrim off this road since the spring.' },
-      { who: 'mage', mood: 'surprised', text: 'Pilgrims? Up here? Where are they even going? Sorry. Hello.' },
+      { who: 'mage', mood: 'surprised', text: 'Pilgrims? Up here? Where are they even going? Oh, sorry. Hi.' },
       { who: 'stranger', mood: 'smile', text: 'To the Abbey, higher up. We keep a light there for anyone who climbs. You would both be welcome.' },
       { who: 'hero', mood: 'neutral', text: 'We\'re going up.' },
     ] },

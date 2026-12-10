@@ -109,7 +109,7 @@ const MOVES = {
       { at: 0.62, input: 'press', wt: 7, str: 1.75, mag: 0.42, wind: -0.22, sfx: 'windB',
         keys: [[-0.2, 'reLow', 0.1], [0, 'reRise', 0.045, 'in'], [0.14, 'reUp', 0.12, 'out']],
         slash: { a0: -150, a1: 80, r: 44, w: 9 } },
-      { at: 1.12, input: 'press', wt: 12, str: 2.94, mag: 0.7, push: { clean: 0.5, good: 0.25 }, wind: -0.3, sfx: 'windC', burst: true,
+      { at: 1.12, input: 'press', wt: 12, str: 2.94, mag: 0.7, push: { clean: 1, good: 0.5 }, wind: -0.3, sfx: 'windC', burst: true,          // (v0.87.3: was 0.5/0.25, too little to change who went next)
         keys: [[-0.22, 'reApex', 0.12], [0, 'reSlam', 0.045, 'in'], [0.14, 'reSlamF', 0.08, 'out']],
         slash: { a0: 160, a1: -70, r: 46, w: 13 } },
     ],
@@ -308,7 +308,8 @@ const MOVES = {
       // the drop: E alone, a second after the net is built
       { at: 3.0, input: 'e', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
         keys: [[-0.1, 'trA', 0.09], [0, 'trAh', 0.04, 'in']] },
-      { at: 3.46, input: 'auto', wt: 16, mag: 4.2, storm: true, sunder: 1, push: { clean: 0.35, good: 0.15 },
+      { at: 3.46, input: 'auto', wt: 16, mag: 4.2, storm: true, sunder: 1,          // (v0.87.5, the user: "storm lattice doesn't need to do pushback": its push taken off)
+     
         keys: [[-0.22, 'stormUp', 0.08], [0, 'stormDown', 0.045, 'in'], [0.16, 'stormDownF', 0.1, 'out']] },          // (v0.57.1: her arms go up over 0.08 s, not in one frame)
     ],
     tail: [[0.36, 'settle', 0.16], [0.7, 'idle', 0.26]], end: 0.74,
@@ -346,7 +347,7 @@ const MOVES = {
     // (v0.15.3) a flick: Q and W come up at once and go as one fast roll
     qte: { groups: [[0, 1]], style: 'flick' },
     hint: 'Haste on one of the party.',
-    note: 'Gives Haste for 1 turn, or 2 turns if every key is clean.',
+    note: 'Gives Haste for 1 turn if no key is missed, or 2 turns if every key is clean.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.96, input: 'q', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
@@ -590,7 +591,7 @@ const MOVES = {
 const POUCH = {
   potion:  { name: 'Potion',        heal: 0.35,   hint: 'Heals 35% of max HP.',               tones: ['#ffffff', '#ff9aa8', '#c83a52'] },
   draught: { name: 'Focus Draught', focus: 3,     hint: 'Gives 3 Focus.',                     tones: ['#ffffff', '#ffe08a', '#c88a2a'] },
-  clear:   { name: 'Clearwater',    cleanse: true, hint: 'Clears Poison, Blind, Sleep and other bad effects.', tones: ['#ffffff', '#a8e8ff', '#3a8ac8'] },
+  clear:   { name: 'Clearwater',    cleanse: true, hint: 'Cures every curable effect, like Poison, Sleep, Blind and Slow.', tones: ['#ffffff', '#a8e8ff', '#3a8ac8'] },
   ash:     { name: 'Rising Ash',    raise: 0.3,   hint: 'Brings a fallen ally back with 30% of max HP.', tones: ['#ffffff', '#ffc070', '#e0503a'] },
   // (v0.63.0) only from the road (js/roadevents.js: the peddler's mule); listed once there is some
   honey:   { name: 'Honey',         heal: 0.2, focus: 2, rare: true, hint: 'Heals 20% of max HP and gives 2 Focus.', tones: ['#fff4c8', '#ffc850', '#c87a1a'] },

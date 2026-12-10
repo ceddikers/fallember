@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Stranger look</title>
+<style>html, body { margin: 0; background: #05040a; } canvas { display: block; image-rendering: pixelated; } #game { display: none; }</style></head>
+<body><canvas id="game" width="1280" height="720"></canvas><canvas id="sheet"></canvas>
+<script src="../js/core.js?v=0.88.0"></script>
+<script src="../js/pix.js?v=0.88.0"></script>
+<script src="../js/gc/hunter.js?v=0.88.0"></script>
+<script src="../js/lens.js?v=0.88.0"></script>
+<script src="../js/ui.js?v=0.88.0"></script>
+<script src="../js/portraits-data.js?v=0.88.0"></script>
+<script src="../js/logo-data.js?v=0.88.0"></script>
+<script src="../js/cutscenes-data.js?v=0.88.0"></script>
+<script src="../js/portraits.js?v=0.88.0"></script>
+<script src="../js/title.js?v=0.88.0"></script>
+<script src="../js/cutscene.js?v=0.88.0"></script>
+<script src="../js/sfx.js?v=0.88.0"></script>
+<script src="../js/score.js?v=0.88.0"></script>
+<script src="../js/songs/title.js?v=0.88.0"></script>
+<script src="../js/songs/street.js?v=0.88.0"></script>
+<script src="../js/songs/road.js?v=0.88.0"></script>
+<script src="../js/songs/fight.js?v=0.88.0"></script>
+<script src="../js/songs/boss.js?v=0.88.0"></script>
+<script src="../js/songs/boss-shell.js?v=0.88.0"></script>
+<script src="../js/songs/won.js?v=0.88.0"></script>
+<script src="../js/songs/stops.js?v=0.88.0"></script>
+<script src="../js/songs/boss-trio.js?v=0.88.0"></script>
+<script src="../js/songs/boss-rival.js?v=0.88.0"></script>
+<script src="../js/songs/boss-stranger.js?v=0.88.0"></script>
+<script src="../js/songs/boss-sable.js?v=0.88.0"></script>
+<script src="../js/songs/boss-bearer.js?v=0.88.0"></script>
+<script src="../js/songs/boss-duskwing.js?v=0.88.0"></script>
+<script src="../js/songs/elite.js?v=0.88.0"></script>
+<script src="../js/songs/elites.js?v=0.88.0"></script>
+<script src="../js/songs/places.js?v=0.88.0"></script>
+<script src="../js/songs/story.js?v=0.88.0"></script>
+<script src="../js/songs/area2.js?v=0.88.0"></script>
+<script src="../js/music.js?v=0.88.0"></script>
+<script src="../js/chimes.js?v=0.88.0"></script>
+<script src="../js/stage.js?v=0.88.0"></script>
+<script src="../js/fieldlight.js?v=0.88.0"></script>
+<script src="../js/fields.js?v=0.88.0"></script>
+<script src="../js/fields2.js?v=0.88.0"></script>
+<script src="../js/fields-lit.js?v=0.88.0"></script>
+<script src="../js/fields-anim.js?v=0.88.0"></script>
+<script src="../js/fields-lit-a.js?v=0.88.0"></script>
+<script src="../js/fields-lit-b.js?v=0.88.0"></script>
+<script src="../js/fields-ring.js?v=0.88.0"></script>
+<script src="../js/fx.js?v=0.88.0"></script>
+<script src="../js/skillfx.js?v=0.88.0"></script>
+<script src="../js/camp.js?v=0.88.0"></script>
+<script src="../js/camp-lit.js?v=0.88.0"></script>
+<script src="../js/engine.js?v=0.88.0"></script>
+<script src="../js/moves.js?v=0.88.0"></script>
+<script src="../js/items.js?v=0.88.0"></script>
+<script src="../js/slots.js?v=0.88.0"></script>
+<script src="../js/lessons.js?v=0.88.0"></script>
+<script src="../js/coach.js?v=0.88.0"></script>
+<script src="../js/gear.js?v=0.88.0"></script>
+<script src="../js/weapons.js?v=0.88.0"></script>
+<script src="../js/run.js?v=0.88.0"></script>
+<script src="../js/stophub.js?v=0.88.0"></script>
+<script src="../js/acts.js?v=0.88.0"></script>
+<script src="../js/roadevents.js?v=0.88.0"></script>
+<script src="../js/runmap.js?v=0.88.0"></script>
+<script src="../js/boonicons.js?v=0.88.0"></script>
+<script src="../js/sigboons.js?v=0.88.0"></script>
+<script src="../js/town.js?v=0.88.0"></script>
+<script src="../js/destfoes.js?v=0.88.0"></script>
+<script src="../js/street.js?v=0.88.0"></script>
+<script src="../js/street-lit.js?v=0.88.0"></script>
+<script src="../js/keepers.js?v=0.88.0"></script>
+<script src="../js/puppet.js?v=0.88.0"></script>
+<script src="../js/hero.js?v=0.88.0"></script>
+<script src="../js/hero-gc.js?v=0.88.0"></script>
+<script src="../js/mage.js?v=0.88.0"></script>
+<script src="../js/magefx.js?v=0.88.0"></script>
+<script src="../js/cast.js?v=0.88.0"></script>
+<script src="../js/duelist.js?v=0.88.0"></script>
+<script src="../js/archer.js?v=0.88.0"></script>
+<script src="../js/healer.js?v=0.88.0"></script>
+<script src="../js/partyfx.js?v=0.88.0"></script>
+<script src="../js/victory.js?v=0.88.0"></script>
+<script src="../js/golem.js?v=0.88.0"></script>
+<script src="../js/tusker.js?v=0.88.0"></script>
+<script src="../js/duskwing.js?v=0.88.0"></script>
+<script src="../js/monsters-gc.js?v=0.88.0"></script>
+<script src="../js/wyvern.js?v=0.88.0"></script>
+<script src="../js/nums.js?v=0.88.0"></script>
+<script src="../js/shellbeast-moves.js?v=0.88.0"></script>
+<script src="../js/shellbeast.js?v=0.88.0"></script>
+<script src="../js/party-moves.js?v=0.88.0"></script>
+<script src="../js/auto.js?v=0.88.0"></script>
+<script src="../js/arts.js?v=0.88.0"></script>
+<script src="../js/levels.js?v=0.88.0"></script>
+<script src="../js/plus/hero.js?v=0.88.0"></script>
+<script src="../js/plus/mage.js?v=0.88.0"></script>
+<script src="../js/plus/duelist.js?v=0.88.0"></script>
+<script src="../js/plus/archer.js?v=0.88.0"></script>
+<script src="../js/plus/archer-lore.js?v=0.88.0"></script>
+<script src="../js/plus/healer.js?v=0.88.0"></script>
+<script src="../js/view.js?v=0.88.0"></script>
+<script src="../js/glossary.js?v=0.88.0"></script>
+<script src="../js/sigfx.js?v=0.88.0"></script>
+<script src="../js/campscene.js?v=0.88.0"></script>
+<script src="../js/campnight.js?v=0.88.0"></script>
+<script src="../js/crossroads.js?v=0.88.0"></script>
+<script src="../js/camptalk.js?v=0.88.0"></script>
+<script src="../js/ember.js?v=0.88.0"></script>
+<script src="../js/stranger.js?v=0.88.0"></script>
+<script src="../js/act2.js?v=0.88.0"></script>
+<script src="../js/foes/shellback-moves.js?v=0.88.0"></script>
+<script src="../js/foes/shellback.js?v=0.88.0"></script>
+<script src="../js/foes/rockjaw-moves.js?v=0.88.0"></script>
+<script src="../js/foes/rockjaw.js?v=0.88.0"></script>
+<script src="../js/foes/stag-moves.js?v=0.88.0"></script>
+<script src="../js/foes/stag.js?v=0.88.0"></script>
+<script src="../js/foes/stag2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/stag2-fx.js?v=0.88.0"></script>
+<script src="../js/foes/fogfang-moves.js?v=0.88.0"></script>
+<script src="../js/foes/fogfang.js?v=0.88.0"></script>
+<script src="../js/foes/stalker-moves.js?v=0.88.0"></script>
+<script src="../js/foes/stalker.js?v=0.88.0"></script>
+<script src="../js/foes/moth-moves.js?v=0.88.0"></script>
+<script src="../js/foes/moth.js?v=0.88.0"></script>
+<script src="../js/foes/crawler-moves.js?v=0.88.0"></script>
+<script src="../js/foes/crawler.js?v=0.88.0"></script>
+<script src="../js/foes/jackal-moves.js?v=0.88.0"></script>
+<script src="../js/foes/jackal.js?v=0.88.0"></script>
+<script src="../js/foes/jackal2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/jackal2-fx.js?v=0.88.0"></script>
+<script src="../js/foes/beetle-moves.js?v=0.88.0"></script>
+<script src="../js/foes/beetle.js?v=0.88.0"></script>
+<script src="../js/foes/beetle2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/beetle2-fx.js?v=0.88.0"></script>
+<script src="../js/foes/ashwalker-moves.js?v=0.88.0"></script>
+<script src="../js/foes/ashwalker.js?v=0.88.0"></script>
+<script src="../js/foes/smith-moves.js?v=0.88.0"></script>
+<script src="../js/foes/smith.js?v=0.88.0"></script>
+<script src="../js/foes/smith-fx.js?v=0.88.0"></script>
+<script src="../js/foes/kite-moves.js?v=0.88.0"></script>
+<script src="../js/foes/kite.js?v=0.88.0"></script>
+<script src="../js/foes/ram-moves.js?v=0.88.0"></script>
+<script src="../js/foes/ram.js?v=0.88.0"></script>
+<script src="../js/foes/whelp-moves.js?v=0.88.0"></script>
+<script src="../js/foes/whelp.js?v=0.88.0"></script>
+<script src="../js/foes/bearer-moves.js?v=0.88.0"></script>
+<script src="../js/foes/bearer.js?v=0.88.0"></script>
+<script src="../js/foes/roof-moves.js?v=0.88.0"></script>
+<script src="../js/foes/roof.js?v=0.88.0"></script>
+<script src="../js/foes/learn-moves.js?v=0.88.0"></script>
+<script src="../js/foes/learn.js?v=0.88.0"></script>
+<script src="../js/foes/warden-moves.js?v=0.88.0"></script>
+<script src="../js/foes/warden.js?v=0.88.0"></script>
+<script src="../js/foes/warden2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/warden2-fx.js?v=0.88.0"></script>
+<script src="../js/foes/stranger-moves.js?v=0.88.0"></script>
+<script src="../js/foes/stranger.js?v=0.88.0"></script>
+<script src="../js/foes/stranger2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/stranger2-fx.js?v=0.88.0"></script>
+<script src="../js/foes/stranger2-epic.js?v=0.88.0"></script>
+<script src="../js/foes/more-moves.js?v=0.88.0"></script>
+<script src="../js/foes/more.js?v=0.88.0"></script>
+<script src="../js/foes/hunter-moves.js?v=0.88.0"></script>
+<script src="../js/foes/hunter.js?v=0.88.0"></script>
+<script src="../js/foes/rival-moves.js?v=0.88.0"></script>
+<script src="../js/foes/rival.js?v=0.88.0"></script>
+<script src="../js/foes/rival2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/rival2-fx.js?v=0.88.0"></script>
+<script src="../js/rival2-story.js?v=0.88.0"></script>
+<script src="../js/foes/sable-moves.js?v=0.88.0"></script>
+<script src="../js/foes/sable.js?v=0.88.0"></script>
+<script src="../js/foes/sable-fx.js?v=0.88.0"></script>
+<script src="../js/foes/bearer2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/bearer2-fx.js?v=0.88.0"></script>
+<script src="../js/foes/sb2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/sb2-fx.js?v=0.88.0"></script>
+<script src="../js/foes/sackhead-moves.js?v=0.88.0"></script>
+<script src="../js/foes/sackhead.js?v=0.88.0"></script>
+<script src="../js/foes/quarryox-moves.js?v=0.88.0"></script>
+<script src="../js/foes/quarryox.js?v=0.88.0"></script>
+<script src="../js/foes/miller-moves.js?v=0.88.0"></script>
+<script src="../js/foes/miller.js?v=0.88.0"></script>
+<script src="../js/foes/ogre-moves.js?v=0.88.0"></script>
+<script src="../js/foes/ogre.js?v=0.88.0"></script>
+<script src="../js/foes/volley-moves.js?v=0.88.0"></script>
+<script src="../js/foes/volley.js?v=0.88.0"></script>
+<script src="../js/foes/tuskdirt-moves.js?v=0.88.0"></script>
+<script src="../js/foes/tuskdirt.js?v=0.88.0"></script>
+<script src="../js/foes/tgrudge-moves.js?v=0.88.0"></script>
+<script src="../js/foes/tgrudge-fx.js?v=0.88.0"></script>
+<script src="../js/foes/rockjaw2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/rockjaw2-fx.js?v=0.88.0"></script>
+<script src="../js/foes/quarryox2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/quarryox2-fx.js?v=0.88.0"></script>
+<script src="../js/foes/stalker2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/stalker2-fx.js?v=0.88.0"></script>
+<script src="../js/foes/crawler2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/crawler2-fx.js?v=0.88.0"></script>
+<script src="../js/foes/moth2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/moth2-fx.js?v=0.88.0"></script>
+<script src="../js/foes/foepair-moves.js?v=0.88.0"></script>
+<script src="../js/foes/foepair-fx.js?v=0.88.0"></script>
+<script src="../js/foes/quickscale-moves.js?v=0.88.0"></script>
+<script src="../js/foes/quickscale.js?v=0.88.0"></script>
+<script src="../js/foes/quickscale-fx.js?v=0.88.0"></script>
+<script src="../js/foes/whelp2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/whelp2-fx.js?v=0.88.0"></script>
+<script src="../js/foes/ram2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/ram2-fx.js?v=0.88.0"></script>
+<script src="../js/foes/kite2-moves.js?v=0.88.0"></script>
+<script src="../js/foes/kite2-fx.js?v=0.88.0"></script>
+<script src="../js/foes/acts-foes.js?v=0.88.0"></script>
+<script src="../js/area2.js?v=0.88.0"></script>
+<script src="../js/area2-events.js?v=0.88.0"></script>
+<script src="../js/bonds.js?v=0.88.0"></script>
+<script src="../js/pairmoves.js?v=0.88.0"></script>
+<script src="../js/pairduel.js?v=0.88.0"></script>
+<script src="../js/pairarcher.js?v=0.88.0"></script>
+<script src="../js/pairhealer.js?v=0.88.0"></script>
+<script src="../js/pairstep.js?v=0.88.0"></script>
+<script src="../js/pairrime.js?v=0.88.0"></script>
+<script src="../js/pairnight.js?v=0.88.0"></script>
+<script src="../js/pairthunder.js?v=0.88.0"></script>
+<script src="../js/pairbell.js?v=0.88.0"></script>
+<script src="../js/pairtide.js?v=0.88.0"></script>
+<script src="../js/pairfields.js?v=0.88.0"></script>
+<script src="../js/pairfields2.js?v=0.88.0"></script>
+<script src="../js/pairscene.js?v=0.88.0"></script>
+<script src="../js/paircharge.js?v=0.88.0"></script>
+<script src="../js/boons37.js?v=0.88.0"></script>
+<script src="../js/boonpop.js?v=0.88.0"></script>
+<script>
+'use strict';
+// The Stranger's body next to the others, for judging his look (2026-12-10 redesign).
+// ?z=4  &look=A|B (KS_LOOK: which drawing of him)  &poses=idle,ulOpen  &dark=1 (a dark floor)  &others=0
+Store.canWrite = false;
+const Q = new URLSearchParams(location.search), Z = +Q.get('z') || 4;
+if (Q.get('look')) window.KS_LOOK = Q.get('look');
+const looks = (Q.get('looks') || 'A').split(','), poses = (Q.get('poses') || 'idle').split(',');
+const cells = [];
+for (const L of looks) for (const p of poses) cells.push({ art: 'stranger', look: L, pose: p });
+if (Q.get('others') !== '0') for (const k of ['rivalGC', 'sableGC', 'hero']) if (ART[k]) cells.push({ art: k, pose: 'idle' });
+const CW = 120, CH = 150, c = document.getElementById('sheet');
+c.width = CW * Z * cells.length; c.height = CH * Z + 24;
+const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+cells.forEach((C, i) => {
+  const x0 = i * CW * Z, A = ART[C.art];
+  g.fillStyle = Q.get('dark') ? (i % 2 ? '#1a1626' : '#201a2e') : (i % 2 ? '#7a7a80' : '#86868c'); g.fillRect(x0, 0, CW * Z, CH * Z);
+  g.fillStyle = Q.get('dark') ? '#2e2840' : '#5c5c62'; g.fillRect(x0, (CH - 8) * Z, CW * Z, 8 * Z);
+  if (C.look) window.KS_LOOK = C.look;
+  const st = {}, P = Object.assign({}, (A.poses && (A.poses[C.pose] || A.poses.idle)));
+  A.draw(P, st, {});
+  const fx = 0.5;
+  g.drawImage(st.c, 0, 0, st.w, st.h, x0 + (Math.round(CW * fx) + st.ox) * Z, (CH - 8 + st.oy) * Z, st.w * Z, st.h * Z);
+  g.fillStyle = '#dfe4f6'; g.font = '16px system-ui'; g.fillText(C.art + (C.look ? ' ' + C.look : '') + ' ' + C.pose, x0 + 6, CH * Z + 18);
+});
+window.__ready = 1;
+</script></body></html>

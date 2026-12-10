@@ -1,0 +1,150 @@
+'use strict';
+// (plan 37, 2026-12-10) Boons show when they fire: the Slay the Spire trick, a relic flashes when it works.
+//  - a boon that did something pops its icon over the fighter it helped (over the party for the party's own), with a
+//    soft chime; the first 3 times in a run its name shows under it, after that the icon only
+//  - counters (Tenth Blade, Stone Guard...) sit in the top left, the count on each, and flash as they fire
+//  - the Hatchling (a keepsake) walks beside the party and spits its sparks; Third Spell's second strike; Long Song and
+//    Not Yet getting fighters back up
+// The engine sends { type: 'boon', unit, key } (fightBoon, engine.js): key is the mod that fired, and the boon is the
+// run's own that holds it (a piece of gear with the same effect pops nothing).
+
+const BoonPop = {
+  pops: [],          // { id, u, t0, named }
+  flash: {},         // a counter that just fired: key -> fight time
+  // the run's boon holding this mod, for this fighter (or the party's)
+  find(key, u) {
+    if (typeof Run === 'undefined' || !Run.s || !Run.s.boons || App.runKind === 'lesson') return null;
+    for (const e of Run.s.boons) {
+      const id = boonId(e), B = BOONS[id], who = boonWho(e);
+      if (!B || !((B.mod && key in B.mod) || (B.run && key in B.run))) continue;
+      if (!u || !who || who === u.kind) return id;
+    }
+    return null;
+  },
+  on(V, e) {
+    const id = this.find(e.key, e.unit); if (!id) return;
+    const S = Run.s, C = S.boonFired = S.boonFired || {}; C[id] = (C[id] || 0) + 1;
+    // a boon that fires as the fight starts waits for the intro to end
+    const F = V.F, t0 = Math.max(e.t, F && F.intro ? F.intro.end + 0.2 : 0);
+    // the same boon on the same one, close together, makes one pop
+    if (this.pops.some(p => p.id === id && p.u === e.unit && Math.abs(p.t0 - t0) < 0.6)) return;
+    const stack = this.pops.filter(p => p.u === e.unit && p.t0 > t0 - 0.9).length;
+    this.pops.push({ id, u: e.unit, t0: t0 + stack * 0.22, named: C[id] <= 3 });
+    if (BOON_COUNTERS.some(c => c[0] === e.key)) this.flash[e.key + (e.unit ? '@' + e.unit.kind : '')] = e.t;
+    Sfx.play('uiMove', Math.max(0, t0 + stack * 0.22 - F.t));
+  },
+  // where a pop stands: over the one it helped, or over the middle of the party
+  spot(V, u) {
+    const hs = u ? [u] : (V.F ? V.F.living('hero') : []);
+    if (!hs.length) return { x: AW / 2, y: 140 };
+    const x = hs.reduce((n, q) => n + (V.of(q) ? V.of(q).x : q.x), 0) / hs.length, top = Math.min(...hs.map(q => q.y - ((ART[artOf(q.kind)] || {}).tall || 60)));
+    return View.toUI(x, top - 14);
+  },
+  draw(t) {
+    const V = View, F = V.F; if (!F) return;
+    this.pops = this.pops.filter(p => t < p.t0 + 1.4);
+    for (const p of this.pops) {
+      const k = t - p.t0; if (k < 0) continue;
+      const a = Math.min(uiEase(k, 0.12), 1 - clamp((k - 1.0) / 0.4, 0, 1)), at = this.spot(V, p.u), x = Math.round(at.x), y = Math.round(at.y - Math.min(k, 0.5) * 16);
+      const g = UI.g; g.save(); g.globalAlpha = a;
+      const pop = k < 0.1 ? 1 + (0.1 - k) * 4 : 1;
+      boonIconDraw(p.id, x - 11, y - 11 - Math.round((pop - 1) * 6), { on: k < 0.25 });
+      if (p.named) { const nm = BOONS[p.id].name.toUpperCase(); uiText(nm, x, y + 22, { color: BOONS[p.id].tier >= 3 ? '#ffd27a' : HY.cream, edge: 'line', align: 'center', track: 1 }); }
+      g.restore();
+    }
+    this.drawCounters(t);
+  },
+  // the counters: top left, each icon with its count, a ring of light as one fires
+  drawCounters(t) {
+    const F = View.F; if (!F || F.over || typeof fightCounters !== 'function') return;
+    const L = fightCounters(F); if (!L.length) return;
+    let x = 6; const y = 22;
+    for (const c of L) {
+      const id = this.find(c.key, c.unit); if (!id) continue;
+      const fk = this.flash[c.key + (c.unit ? '@' + c.unit.kind : '')], hot = fk != null && F.t - fk < 0.6;
+      boonIconDraw(id, x, y, { on: hot || c.n === c.max - 1 });
+      if (hot) { const r = 12 + (F.t - fk) * 30; UI.g.save(); UI.g.globalAlpha = 1 - (F.t - fk) / 0.6; uiRingBold(x + 11, y + 11, r, '#ffd27a'); UI.g.restore(); }
+      // the count, bottom right, as a relic's is; the last one before it fires in gold
+      const n = String(c.n), w = uiTextW(n) + 4;
+      uiBox(x + 23 - w, y + 15, w, 9, '#0a0607');
+      uiText(n, x + 21, y + 23, { color: c.n === c.max - 1 ? '#ffd27a' : HY.cream, align: 'right' });
+      x += 27;
+    }
+  },
+  // what the engine sends beside the pops: an extra hit, a fighter back up
+  event(V, e) {
+    const t = e.t, d = q => Math.max(0, t + q - V.F.t);
+    if (e.type === 'boonHit') {
+      const u = e.unit, c = SigFx.body(V, u);
+      if (e.kind === 'twice') {
+        // Third Spell: her spell strikes again, a violet ring closing on the enemy, then the blow
+        Fx.ring({ x: c.x, y: c.y, t0: t, r0: 34, r1: 4, life: 0.25, tones: SG_VIOLET.slice(2) });
+        Fx.ring({ x: c.x, y: c.y, t0: t + 0.25, r0: 4, r1: 30, life: 0.35, tones: ['#ffffff', SG_VIOLET[3], SG_VIOLET[2]] });
+        V.lights.push({ x: c.x, y: c.y, r: 50, col: [190, 150, 255], a: 0.35, t0: t + 0.25, life: 0.4 });
+        SigFx.struck(V, { unit: u, dmg: e.dmg, killed: u.down }, t + 0.25, e.from, 'good', -1);
+        Sfx.play('flare', d(0.25));
+      } else if (e.kind === 'whelp') {
+        // the Hatchling: a spark spat from beside the party at the enemy that attacks
+        const w = this.whelpAt(V), T = SG_FIRE;
+        Fx.kind('sgComet', { x0: w.x + 6, y0: w.y - 10, x1: c.x, y1: c.y, h: 30, tones: T.slice(1), size: 2.2, fly: 1, life: 0.3, t0: t, seed: Math.round(t * 97) & 1023, trail: 0.7 });
+        Fx.ring({ x: c.x, y: c.y, t0: t + 0.3, r0: 3, r1: 18, life: 0.3, tones: [T[4], T[3], T[2]] });
+        V.lights.push({ x: c.x, y: c.y, r: 36, col: [255, 160, 80], a: 0.4, t0: t + 0.3, life: 0.3 });
+        SigFx.struck(V, { unit: u, dmg: e.dmg, killed: u.down }, t + 0.3, null, 'tick', -1);
+        this.whelpT = t; Sfx.play('ignite', d(0.02));
+      } else if (e.kind === 'spread') {
+        // Ember Tongue: fire jumps from the one hit to the one beside it
+        const a = SigFx.body(V, e.from);
+        Fx.kind('sgComet', { x0: a.x, y0: a.y, x1: c.x, y1: c.y, h: 20, tones: SG_FIRE.slice(1), size: 2, fly: 1, life: 0.25, t0: t + 0.1, seed: Math.round(t * 89) & 1023, trail: 0.7 });
+        Fx.ring({ x: c.x, y: c.y, t0: t + 0.35, r0: 3, r1: 16, life: 0.3, tones: [SG_FIRE[4], SG_FIRE[3], SG_FIRE[2]] });
+      }
+      return;
+    }
+    if (e.type === 'boonRise') {
+      const u = e.unit, v = V.of(u); if (!v) return;
+      const T = ['#3a1a08', '#a8701c', '#f0a830', '#ffe9a8', '#ffffff'];
+      Fx.kind('pBeam', { x: u.x, y: u.y, h: 170, w: 8, T, t0: t + 0.1, life: 0.8 });
+      Fx.kind('motes', { x: u.x, y: u.y - 4, w: 12, n: 14, tones: T, t0: t + 0.1, life: 0.9 });
+      Fx.ring({ x: u.x, y: u.y, t0: t + 0.1, r0: 4, r1: 30, life: 0.5, tones: [T[4], T[3], T[2]] });
+      v.fallT = null; v.rise = { t0: t + 0.1 };
+      V.num(u, null, 0, 'RISES', 'word', t + 0.2); V.num(u, null, 0, '+' + e.heal, 'heal', t + 0.4);
+      Sfx.play('bellHit', d(0.1));
+    }
+  },
+  // ---- the Hatchling: a small whelp behind the party, from the warm egg's keepsake
+  whelpOn(V) { return !!(V.F && V.F.mods && V.F.mods.whelpSpark && this.find('whelpSpark', null)); },
+  whelpAt(V) {
+    const hs = V.F.units.filter(q => q.side === 'hero');
+    const back = hs.reduce((b, q) => (q.x < b.x ? q : b), hs[0] || { x: 200, y: FIGHT_Y });
+    return { x: back.x - 48, y: (back.y || FIGHT_Y) - 2 };
+  },
+  drawWhelp(V, g, t) {
+    if (!this.whelpOn(V)) return;
+    const A = ART[artOf('whelp')]; if (!A) return;
+    const st = this.wst = this.wst || {}, spit = this.whelpT != null && t - this.whelpT < 0.35;
+    try { A.draw(spit ? (A.poses.attack ? 'attack' : A.rest) : A.rest, st, {}); } catch (err) { return; }
+    if (!st.c) return;
+    // half size, turned to face the enemies (an enemy whelp faces left); ox/oy: the sprite's corner from its feet
+    const p = this.whelpAt(V), bob = Math.round(Math.sin(t * 3.2) * 1.5), s = 0.5;
+    g.save(); g.imageSmoothingEnabled = false;
+    g.translate(Math.round(p.x), Math.round(p.y + bob)); g.scale(-1, 1);
+    g.drawImage(st.c, 0, 0, st.w, st.h, Math.round(st.ox * s), Math.round(st.oy * s), Math.round(st.w * s), Math.round(st.h * s));          // (the sheet's first frame: its colours; the rest are its shade and rims)
+    g.restore();
+  },
+};
+
+// ---------------------------------------------------------------- hooked into the view and the screen
+(function () {
+  const on = View.on, draw = View.draw, reset = View.reset;
+  View.on = function (e) {
+    if (e.type === 'boon') { try { BoonPop.on(this, e); } catch (err) { console.error(err); } return; }
+    if (e.type === 'boonHit' || e.type === 'boonRise') { try { BoonPop.event(this, e); } catch (err) { console.error(err); } return; }
+    return on.call(this, e);
+  };
+  View.draw = function (g, t) { const r = draw.call(this, g, t); try { BoonPop.drawWhelp(this, g, t); } catch (err) {} return r; };
+  View.reset = function (F) { BoonPop.pops = []; BoonPop.flash = {}; BoonPop.whelpT = null; return reset.call(this, F); };
+  // (drawn with the damage numbers: the screen's own layer, over the stage)
+  const nd = Nums.draw;
+  Nums.draw = function (t, o) { const r = nd.call(this, t, o); if (App.screen === 'fight' && !(o && o.hidden)) { try { BoonPop.draw(t); } catch (err) { console.error(err); } } return r; };
+})();
+// (Gold Tooth) gold from the road's events doubled too
+if (typeof RE !== 'undefined') { const g0 = RE.gold; RE.gold = function (s, n) { return g0.call(this, s, n > 0 && Run.runMod('goldMore') >= 1 ? n * 2 : n); }; }

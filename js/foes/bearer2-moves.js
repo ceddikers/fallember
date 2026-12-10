@@ -47,7 +47,7 @@
 // from the start of the fight, three of them, dormant (down) until used, and never what wins or loses it.
 
 // ---------------------------------------------------------------- Encased (plan 22)
-if (typeof FX !== 'undefined' && !FX.encased) { FX.encased = { bad: true, n: 99, lose: true }; FX_BUSY.push('encased'); }
+if (typeof FX !== 'undefined' && !FX.encased) { FX.encased = { bad: true, n: 99, lose: true, noCure: true }; FX_BUSY.push('encased'); }
 
 // ---------------------------------------------------------------- the moves
 const FB2_HOME = [[0.5, 'settle', 0.3], [0.9, 'turn', 0.4], [1.9, 'walkHome', 1.0, 'lin'], [2.25, 'homeTurn', 0.35, 'out']];
@@ -373,7 +373,8 @@ function fb2Ai(F, u) {
 
 const FB2_OLD = KITS.bearer;
 KITS.bearerOld = FB2_OLD;
-KITS.bearer = { name: 'The Frozen Bearer', art: 'bearer', boss: true, hp: 12600, stats: { str: 58, mag: 43, def: 26, res: 22, spd: 18, eva: 0 }, stagger: 64,
+KITS.bearer = { name: 'The Frozen Bearer', art: 'bearer', boss: true, immune: ['frozen'],          // (v0.87.4) ice: can't be Frozen
+  hp: 12600, stats: { str: 58, mag: 43, def: 26, res: 22, spd: 18, eva: 0 }, stagger: 64,
   weak: ['fire'], resist: ['frost'], coffins: true, eva2: 40, eva3: 25,
   moves: ['fgFall', 'fgBreak', 'fgMirror', 'fgCrown', 'fgCoffin', 'fgGive', 'fgLunge', 'fgCalm', 'fgAnchor', 'fgWake', 'fgSteam', 'fgThaw', 'fgBoil', 'fgForm'], ai: fb2Ai };
 // (in the game, its new look must have loaded too: if js/foes/bearer2-fx.js didn't, the old fight is used)

@@ -212,3 +212,62 @@ you said to run through the rest. These come first now:
 - Concrete details from the world: prices, distances, what's in the pot, who went up the road.
 - A stranger's line can carry the weight (the cook's brother went up). The party doesn't have to comment on it.
 - Short narrator lines: what happens, no flourish.
+
+## 12. AI tells (2026-12-10, after "go look up the styles of AI writing")
+
+What readers and detection guides look for (Wikipedia's "Signs of AI writing" field guide, studies of AI fiction,
+and writers' lists). One tell alone proves nothing. Several together and the text reads as machine-made. These come
+first now, before sections 2 to 5. `node tools/aitells.js` finds most of them in every line of player text
+(`--all` lists every hit; give a pattern id to see just that one).
+
+**In this game the worst one is our own rule.** "Most lines are five to eight words" and "the hero says 4 words or
+fewer" turned into chains of clipped fragments: "Gold coat. On the rock. Eating." People don't talk in telegrams.
+They talk in run-on sentences with filler, and they start over halfway through. Line length is now a loose guide, not a rule.
+
+| Tell | Looks like | Do instead |
+|---|---|---|
+| **Fragment chains** | "Faces. In that hole. Four little gray ones." | One normal sentence: "There's little faces in that hole. Like four of them." |
+| **Not X, but Y** | "It's not a lantern. It's a moth." | Just say the surprise: "That's not a lantern, that's a moth!" is fine once. Never as a pattern. |
+| **Lists of three** | "warm, humming, alive" / "Earth down, storm down, everything down" | One thing. Two at most. |
+| **Fancy words** | hums, whispers, echoes, lingers, the weight of, a testament to | The plain verb. Embers don't hum. They're hot. |
+| **Feeling adverbs** | quietly, softly, slowly, somehow, for once | Cut them, or show what someone does. |
+| **The wry last line** | "Her hair never quite lies flat again." / "...though." | End when the thing ends. |
+| **Stating the lesson** | "Sometimes the ember goes out." | Nobody sums up. The player gets it. |
+| **Everyone too honest** | A character says exactly what they feel and why. | People dodge, change the subject, say "it's fine". |
+| **Tidy endings** | Every scene ends warm and resolved. | Some end on an argument nobody wins, or on someone being hungry. |
+| **Same rhythm everywhere** | Every line the same length and shape. | Mix one long rambly line with one short one. |
+| **Long dashes, semicolons** | | Full stops and commas. |
+| **Archetypes** | The cocky one is only cocky, every line. | People have off days. The cocky one gets embarrassed. |
+
+**What human dialogue has that AI dialogue doesn't**
+- Filler and restarts: "wait", "okay but", "I mean", "no, the other one".
+- Small mistakes: someone gets a name wrong, or forgets what they were saying.
+- People talk past each other and answer the wrong question.
+- Specific, slightly boring details: "we have like six potions", not "a handful of supplies".
+- Teen speech: "that's so dumb", "no way", "dude", "are you serious", used now and then, not in every line.
+
+**Descriptions (narrator lines)** say what you'd see, the way you'd tell a friend about a game you played: "There's
+a sword stuck in the ground. Someone tied a cloth on the handle." Never "The blade stands in silent vigil."
+
+**The user's own sample (2026-12-10): the hero and mage back at camp after a bad fight.** This is the target voice.
+> that was rough / what the heck, yeah im not sure what happened back there but we made it / yeah. somehow. /
+> wait, did you do that really cool move back there? / yeah what about it? / pretty cool man / thanks man
+
+What it shows: people say "yeah" and "man", repeat each other, and don't joke on every line. A compliment is just
+"pretty cool". Nobody explains a feeling, and "somehow." is as far as anyone goes. Lines run on with commas, and
+questions get plain answers.
+
+**The user's prose (2026-12-10, from their story "[New Game+]", chapter 1).** How they write a scene:
+- **The narrator talks to the reader** ("You know that feeling you get when you say a word too many times?"). They
+  have opinions and apologise for them ("Please forgive my mindless yammering").
+- **Humor comes from who the character is,** never from a punchline. Self-deprecating and meant: "I'm surprised the
+  Council allowed me to go on quests for as long as they did. I sure wouldn't have."
+- **Thinking happens on the page, with questions:** "But what did I have to lose? If this was real... If it wasn't..."
+- **Real, ordinary details:** "Food tasted blander, everything I drank tasted like water."
+- **Speech breaks off and stumbles:** "Only visitors were required to kno-", "C-come in?", "T-thank y-".
+- **Filler words:** I mean, really, sure, probably, just, kind of, pretty.
+- **Fragments only for one beat** ("There I was. In my deathbed. No one with me."), not as a habit.
+- **Voices differ by how formal they are:** the stranger is formal ("excruciatingly dreadful"); Krow is plain.
+- **A dark or odd ending just stops.** "Have a good death." No reflection after it.
+Use this for the looking-back narrator (first person), event descriptions and camp scenes. Use the camp sample above
+for back-and-forth between the party.

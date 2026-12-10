@@ -38,14 +38,14 @@
 //                            leaves them Vulnerable.
 //   sgFall   Lantern Fall    (set piece: opens phase 3) he lets every lamp fall: one comes down on each of them in turn
 //                            and bursts in pale fire (Burn). The lamps are spent: he is no longer warded.
-//   sgBeam   Last Light      (phase 3, every fourth turn) the lantern lifted at arm's length, its light gathered to a
+//   sgBeam   Gathered Light  (phase 3, every fourth turn) the lantern lifted at arm's length, its light gathered to a
 //                            point and loosed at one of them. 1 huge, very slow hit (3.7).
 //   (the lamps) slMend Mend: light poured down a thread to him (he heals); slLull Lull: a soft light on one of them, Sleep.
 
 // ---------------------------------------------------------------- Smother (plan 18, stranger)
 // A status of the party's: their ember banked. No fire moves (a move with el 'fire') until it wears off (it counts
 // their actions, FX_OWN). Defined here so the engine's FX table carries it wherever this file loads.
-if (typeof FX !== 'undefined' && !FX.smother) { FX.smother = { bad: true, n: 2 }; FX_OWN.push('smother'); }
+if (typeof FX !== 'undefined' && !FX.smother) { FX.smother = { bad: true, n: 2, noCure: true }; FX_OWN.push('smother'); }
 
 // the glide in and back: he hardly walks; the robe carries him a few steps
 const KS_GLIDE = [[0.4, 'glide1', 0.4, 'in'], [0.8, 'glide2', 0.4, 'out']];
@@ -155,7 +155,7 @@ Object.assign(MOVES, {
     tail: [[0.7, 'lfLower', 0.5], [1.3, 'home', 0.6, 'out']], end: 1.32,
   },
   sgBeam: {
-    name: 'Last Light', who: 'stranger', ranged: true, delay: 1.8, banner: true,
+    name: 'Gathered Light', who: 'stranger', ranged: true, delay: 1.8, banner: true,
     lead: [[0.6, 'llLift', 0.6], [1.6, 'llHigh', 1.0, 'out'], [2.2, 'llAim', 0.6]],
     blows: [
       { at: 3.7, input: 'guard', wt: 16, str: 0, mag: 1.45, wind: -1.1, sfx: 'sgGather', body: true,
@@ -185,7 +185,7 @@ Object.assign(MOVES, {
 //  - first (over 72%): he opens with A Question; then Lantern Arc, The Long Walk, Hand Bell, a question now and then.
 //  - second (72% and under): The Great Bell as it begins and every fifth turn after; Relight once two lamps are down;
 //    the cunning moves join (Banked Fire at the hero, Call by Name when the bench has someone, The Wrong Song).
-//  - third (42% and under): Lantern Fall as it begins (the lamps are spent); Last Light every fourth turn after.
+//  - third (42% and under): Lantern Fall as it begins (the lamps are spent); Gathered Light every fourth turn after.
 const KS_LAMP = 'slamp';
 function ksAi(F, u) {
   const m = u.mem, k = u.hp / u.hpMax, done = id => { m.prev = id; m.at = m.at || {}; m.at[id] = m.n; return id; };
@@ -225,7 +225,7 @@ KITS.stranger = { name: 'The Stranger', art: 'stranger', boss: true, hp: 15400, 
   weak: ['storm'], resist: ['fire'], songUndo: true, yields: 0.25, ward: { by: KS_LAMP, k: 0.5 },
   moves: ['sgArc', 'sgWalk', 'sgBell', 'sgAsk', 'sgBank', 'sgCall', 'sgSong', 'sgRelight', 'sgGreat', 'sgFall', 'sgBeam'], ai: ksAi };
 KITS.slamp = { name: 'High Lamp', art: 'slamp', hp: 900, stats: { str: 18, mag: 40, def: 8, res: 18, spd: 15 }, stagger: 18,
-  weak: ['wind'], resist: ['fire'], songUndo: true, aloft: 0.34, mends: 'stranger', immune: ['sleep', 'confused'],
+  weak: ['wind'], resist: ['fire'], songUndo: true, aloft: 0.34, mends: 'stranger', immune: ['burn']          /* (v0.87.4) his own fire: can't be Burned (Sleep and Confused: every boss) */,
   moves: ['slMend', 'slLull'], ai: klAi };
 
 // where they stand: he in the middle of the hall, the three lamps hung in a line over the floor between (their bodies

@@ -48,16 +48,16 @@ const CampScene = {
   // the scene (docs/plan/14-writing-style.md section 8). pre: a pause before the line, for what happens
   // without words; hold: longer on screen; cps: letters a second. Some lines also wait for the acting (plan).
   LINES: [
-    { who: 'healer', mood: 'stern', text: 'Sit. All of you. You too.' },
+    { who: 'healer', mood: 'stern', text: 'Okay, everyone sit. You too.' },
     { who: 'archer', mood: 'neutral', text: 'I am sitting.', pre: 0.3 },
     { who: 'healer', mood: 'teasing', text: 'Sit like you mean it.' },
-    { who: 'mage', mood: 'happy', text: 'Okay, so, question. When it\'s closed. What does everyone do after?', pre: 1.5 },
+    { who: 'mage', mood: 'happy', text: 'Okay, so, question. When it\'s closed, what\'s everyone gonna do after?', pre: 1.5 },
     { who: 'archer', mood: 'neutral', text: 'Sleep.' },
     { who: 'mage', mood: 'pout', text: 'After that.' },
     { who: 'archer', mood: 'sulking', text: '...Go home. See who\'s still there.', cps: 14 },
-    { who: 'duelist', mood: 'smirk', text: 'A show again. A real one. Every seat full.' },
-    { who: 'healer', mood: 'smile', text: 'I\'m cooking for the whole street. Three days. Nobody leaves hungry.' },
-    { who: 'mage', mood: 'giggle', text: 'I finish the book. Obviously. What about you?' },
+    { who: 'duelist', mood: 'smirk', text: 'Do shows again. Real ones, with every seat full.' },
+    { who: 'healer', mood: 'smile', text: 'I\'m gonna cook for the whole street for like three days. Nobody leaves hungry.' },
+    { who: 'mage', mood: 'giggle', text: 'I\'m finishing my book, obviously. What about you?' },
     { who: 'hero', mood: 'neutral', text: '...', pre: 1.1, cps: 2.2, hold: 1.0 },
     { who: 'hero', mood: 'half', text: 'Soup\'s ready.', pre: 0.9 },
     { who: 'duelist', mood: 'surprised', text: 'Huh.', hold: 0.4 },

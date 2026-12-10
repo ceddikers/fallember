@@ -52,15 +52,15 @@ const GATE_FACE = { hero: ['hero', 'smirk'], mage: ['mage', 'happy'], duelist: [
 // who, mood: the face drawn beside the line (js/portraits.js): the one the line is about. Keepers stand on
 // the right of the line, looking left at it; the party on the left, looking right.
 const HEARTH_LINES = [
-  { id: 'first', who: 'hero', mood: 'neutral', when: c => c.runs >= 1, text: 'The town at the foot of the cliff road is nearly empty. Two fires are lit: the forge, and this one.' },
-  { id: 'mage', who: 'mage', mood: 'happy', opens: 'mage', when: c => c.met, text: 'The girl from the shrine ate at this fire tonight. She is staying. From now on she goes up the road with him.' },
-  { id: 'fall', who: 'hero', mood: 'hurt', when: c => !c.won && !c.home, text: 'He fell on the road. The ember in his sword carried him home.' },
-  { id: 'elite', who: 'charm', mood: 'holdup', opens: 'stall', when: c => c.elites >= 1, text: 'Word came down that one of the big ones on the road is dead. A charm-maker came up from the valley to see for herself. Her stall by the Gate is open.' },
-  { id: 'print', who: 'smith', mood: 'appraise', when: c => c.prints >= 1, text: 'A blueprint came home in the pack. The smith read it twice and kept it.' },
+  { id: 'first', who: 'hero', mood: 'neutral', when: c => c.runs >= 1, text: 'The town at the bottom of the cliff road is pretty much empty now. Only two fires are still lit, the forge and this one.' },
+  { id: 'mage', who: 'mage', mood: 'happy', opens: 'mage', when: c => c.met, text: 'The girl from the shrine ate at this fire tonight. Looks like she\'s staying. From now on, she goes up the road with him.' },
+  { id: 'fall', who: 'hero', mood: 'hurt', when: c => !c.won && !c.home, text: 'He fell on the road, and the ember in his sword carried him home again.' },
+  { id: 'elite', who: 'charm', mood: 'holdup', opens: 'stall', when: c => c.elites >= 1, text: 'Word got around that one of the big ones on the road is dead. A charm-maker came up from the valley to see it for herself, and she opened a stall by the Gate.' },
+  { id: 'print', who: 'smith', mood: 'appraise', when: c => c.prints >= 1, text: 'A blueprint came home in the pack. The smith read it twice and didn\'t give it back.' },
   { id: 'relic', who: 'hero', mood: 'surprised', when: c => c.relics >= 1, text: 'Something old came home in one piece. Nobody in town knows who made it.' },
-  { id: 'clear', who: 'scholar', mood: 'excited', opens: 'archive', when: c => c.wins >= 1, text: 'The road is open as far as the first rise. A scholar came down it to write up what lives there. The Archive is open.' },
-  { id: 'fall3', who: 'hero', mood: 'determined', when: c => c.falls >= 3, text: 'He has fallen three times now. He knows where the monsters on the road wait.' },
-  { id: 'clear3', who: 'hero', mood: 'smirk', when: c => c.wins >= 3, text: 'He has cleared the first rise three times. The road goes on above it.' },
+  { id: 'clear', who: 'scholar', mood: 'excited', opens: 'archive', when: c => c.wins >= 1, text: 'The road is safe as far as the first rise now. A scholar came down it to write about everything that lives up there, and opened the Archive.' },
+  { id: 'fall3', who: 'hero', mood: 'determined', when: c => c.falls >= 3, text: 'He\'s fallen three times now. At least he knows where the monsters on the road are waiting.' },
+  { id: 'clear3', who: 'hero', mood: 'smirk', when: c => c.wins >= 3, text: 'He\'s cleared the first rise three times now, and the road keeps going up past it.' },
 ];
 // the elements the Archive lists on a page, with the colour each is marked in
 const ARCHIVE_ELS = [['fire', 'Fire', '#ff8a2e'], ['frost', 'Frost', '#8fd8ff'], ['storm', 'Storm', '#c9a0ff'], ['water', 'Water', '#4fa8e8'], ['earth', 'Earth', '#b08a58'], ['wind', 'Wind', '#9ee0b0']];

@@ -550,7 +550,7 @@ const Run = {
     const amb = !big && s.at && this.node(s.at) && this.node(s.at).ambush;          // (v0.84.0) an Unknown stop's ambush pays half again
     const g = Math.round((big ? 30 + Math.floor(s.r() * 9) : 10 + Math.floor(s.r() * 7)) * (1 + this.runMod('goldMore')) * (amb ? 1.5 : 1));
     s.gold += g;
-    RunUI.reward = { xp: Levels.lastXp, gold: g, boons: this.pick(big), title: kind === 'boss' ? 'ACT ' + actNo(s) + ' CLEARED' : kind === 'elite' ? 'ELITE DEFEATED' : amb ? 'AMBUSH BEATEN' : 'VICTORY', stats: RunUI.stats, drops: D.items, embers: D.embers, bottles };
+    RunUI.reward = { xp: Levels.lastXp, gold: g, boons: this.pick(big), title: kind === 'boss' ? (actNo(s) === 3 ? 'AREA ' + (typeof areaOf === 'function' ? areaOf(s) : 1) + ' CLEARED' : 'ACT ' + actNo(s) + ' CLEARED') : kind === 'elite' ? 'ELITE DEFEATED' : amb ? 'AMBUSH BEATEN' : 'VICTORY', stats: RunUI.stats, drops: D.items, embers: D.embers, bottles };
     // (2026-12-10) beating the Ember Smith gives his keepsake, Tempered, once a run
     if (kind === 'elite' && BOONS.kTempered && foes.some(u => u.kind === 'smith') && !this.owns('kTempered')) { this.gain('kTempered'); RunUI.reward.title = 'KEEPSAKE: TEMPERED'; }
     if (kind === 'boss' && (s.act || 1) === 1 && typeof Stranger !== 'undefined') Stranger.after(s, RunUI.reward);
@@ -636,7 +636,7 @@ const RunUI = {
       act: () => { const p = boonPrice(id); if (s.gold < p) return this.no('Not enough gold'); s.gold -= p; Run.gain(id); this.shop = this.shop.filter(b => b !== id); this.sel = 0; } }))
       .concat([{ label: `Heal ${MEND.hp} HP` + ((s.party || []).length ? ' each' : ''), price: MEND.gold, act: () => { const P = runParty(s); if (s.gold < MEND.gold) return this.no('Not enough gold'); if (P.every(p => p.hp >= p.hpMax)) return this.no('Already whole'); s.gold -= MEND.gold; for (const p of P) p.set(Math.min(p.hpMax, p.hp + MEND.hp)); Sfx.play('brace'); } }])
         // (plan 27) on the steppe the ash trader also sells bottles for the pouch, 15 gold each (they stay in the pouch, home too)
-        .concat(typeof areaOf === 'function' && areaOf(s) === 2 ? ['potion', 'clear'].map(id => ({ label: 'Bottle: ' + POUCH[id].name, sub: POUCH[id].hint, price: 15, act: () => { if (s.gold < 15) return this.no('Not enough gold'); if ((Bank.pouch[id] || 0) >= POUCH_MAX) return this.no('The pouch holds ' + POUCH_MAX); s.gold -= 15; Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; Bank.save(); Sfx.play('coin'); } })) : [])
+        .concat(typeof areaOf === 'function' && areaOf(s) === 2 ? ['potion', 'clear'].map(id => ({ label: 'Bottle: ' + POUCH[id].name, sub: POUCH[id].hint, price: (typeof shopPrice === 'function' ? shopPrice(15) : 15), act: () => { const pr = typeof shopPrice === 'function' ? shopPrice(15) : 15; if (s.gold < pr) return this.no('Not enough gold'); if ((Bank.pouch[id] || 0) >= POUCH_MAX) return this.no('The pouch holds ' + POUCH_MAX); s.gold -= pr; Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; Bank.save(); Sfx.play('coin'); } })) : [])
         .concat([{ label: 'Leave', act: () => this.open('map') }]);
     // (v0.84.0) the Ember Well: one of its gifts, then on
     if (this.mode === 'well') {
@@ -663,8 +663,9 @@ const RunUI = {
       return [{ label: 'Sleep: everyone heals in full', sub: 'Then on to Act ' + actNo(s) + ': ' + actOf(s).name, act: () => { for (const p of runParty(s)) p.set(p.hpMax); s.actCamp = false; Sfx.play('brace'); this.open('map'); } }].concat(talk);
     }
     if (this.mode === 'rest') {
-      const heal = Math.round(s.hpMax * REST_HEAL), party = (s.party || []).length;
-      return [{ label: party ? `Rest: everyone heals ${Math.round((REST_HEAL + (s.restMore || 0)) * 100)}% of max HP` : `Rest: heal ${heal} HP`, sub: runParty(s).map(p => `${p.hp} / ${p.hpMax}`).join(', ') + ' now', act: () => { for (const p of runParty(s)) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * (REST_HEAL + (s.restMore || 0))))); Sfx.play('brace'); this.open('map'); } },
+      const rk = typeof restShare === 'function' ? restShare(s, REST_HEAL + (s.restMore || 0)) : REST_HEAL + (s.restMore || 0);          // (plan 37: Burning Pact, nothing)
+      const heal = Math.round(s.hpMax * rk), party = (s.party || []).length;
+      return [{ label: party ? `Rest: everyone heals ${Math.round(rk * 100)}% of max HP` : `Rest: heal ${heal} HP`, sub: runParty(s).map(p => `${p.hp} / ${p.hpMax}`).join(', ') + ' now', act: () => { for (const p of runParty(s)) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * rk))); Sfx.play('brace'); this.open('map'); } },
         { label: 'Train: learn a boon', sub: 'One at random', act: () => { const o = Run.offer(1, false); if (o.length) { Run.gain(o[0]); this.msg = { text: 'Learned ' + boonNameOf(o[0], Run.owns(o[0])) + (boonWho(o[0]) ? ' (' + KITS[boonWho(o[0])].name + ')' : ' (party)'), t0: App.wall }; } this.open('map'); } }]
         // (v0.45.0) a word from everyone at the fire: free, and the rest goes on after it
         .concat(typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Hear what the others have to say', act: () => CampTalk.talk() }] : [])
@@ -1029,7 +1030,7 @@ const RunUI = {
       if (st) {
         const parts = [`${st.clean} clean`].concat(st.crits ? [`${st.crits} crit${st.crits > 1 ? 's' : ''}`] : [], [`${st.perfect} perfect blocks`], st.counters ? [`${st.counters} counter${st.counters > 1 ? 's' : ''}`] : [], [`best hit ${st.best}`, st.taken ? `took ${st.taken}` : 'untouched']);
         uiText(parts.join('  ·  '), 418, 101, { color: st.taken ? HY.dim : '#fff2cc', edge: 'line', align: 'center' });
-      } else uiText('Choose a boon', 418, 101, { color: HY.body, edge: 'line', align: 'center' });
+      } else uiText(this.reward.pact ? 'Pick a boss boon: big power, with a cost' : 'Choose a boon', 418, 101, { color: this.reward.pact ? '#ffd27a' : HY.body, edge: 'line', align: 'center' });          // (plan 37)
     } else if (this.mode === 'shop') uiText(`You have ${s.gold} gold`, 418, 96, { color: HY.gold, edge: 'line', align: 'center' });
     else if (this.mode === 'well') uiText('Embers rise from a stone well. Take one gift from it.', 418, 96, { color: HY.body, edge: 'line', align: 'center' });          // (v0.84.0)
     else if (this.mode === 'smith') { uiText('A smith at a roadside forge. Tempers last for this run.', 418, 96, { color: HY.body, edge: 'line', align: 'center' }); uiText(`You have ${s.gold} gold`, 418, 110, { color: HY.gold, edge: 'line', align: 'center' }); }
@@ -1093,12 +1094,12 @@ const RunUI = {
         // (plan 35) a signature boon has a gold edge, a pair boon both fighters' colours; who it is for shows their face
         // (a short hop and their ready face when it is selected); the level it would be is in its name and its pips
         const own = Run.owns(r.boon), mx = boonMaxOf(r.boon), faces = who ? [who] : B.pair || [];
-        if (B.sig || B.pair) boonCardEdge(L.X - i * 3, y, L.W, h, B.pair ? B.pair.map(k => boonTone(k)) : ['#ffd27a', '#ffd27a'], on, w);
+        if (B.sig || B.pair || B.pact) boonCardEdge(L.X - i * 3, y, L.W, h, B.pair ? B.pair.map(k => boonTone(k)) : B.pact ? ['#e8503a', '#ffd27a'] : ['#ffd27a', '#ffd27a'], on, w);          // (plan 37: boss boons ember and gold)
         boonIconDraw(boonId(r.boon), L.X + 7, y + 9, { on });
         if (mx > 1) boonPips(L.X + 7, y + 34, mx, own, on, w);
-        uiText(boonNameOf(r.boon, own + 1), L.X + 38, y + 13, { color: B.sig || B.pair ? (on ? '#fff2c8' : '#ffd27a') : B.tier === 2 ? '#ff9a4a' : on ? '#ffffff' : HY.cream });
+        uiText(boonNameOf(r.boon, own + 1), L.X + 38, y + 13, { color: B.sig || B.pair || B.pact ? (on ? '#fff2c8' : '#ffd27a') : B.tier === 2 ? '#ff9a4a' : on ? '#ffffff' : HY.cream });
         // (v0.58.0) whose it is: their name, or the party's; a rare one says so after it; (plan 35) the move it changes
-        const tag = (who ? 'FOR ' + KITS[who].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'WHOLE PARTY') + (B.move ? ' · ' + B.move.toUpperCase() : B.sable ? ' · SABLE' : B.tier === 2 ? ' · RARE' : '');
+        const tag = (who ? 'FOR ' + KITS[who].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'WHOLE PARTY') + (B.move ? ' · ' + B.move.toUpperCase() : B.sable ? ' · SABLE' : B.pact ? ' · WITH A COST' : B.tier === 2 ? ' · RARE' : '');
         const fx0 = faces.length ? faces.length * 22 + 4 : 0, fX = L.X + L.W - (r.price ? 70 : 8) - fx0;
         uiText(tag, L.X + L.W - 10 - (r.price ? 0 : fx0), y + 13, { color: who || B.pair ? (on ? HY.gold : HY.cream) : (B.tier === 2 ? '#ff9a4a' : HY.body), align: 'right' });
         uiWrap(boonTextOf(r.boon, own + 1), L.X + 38, y + 25, L.W - 38 - (r.price ? 70 : 14) - fx0, { color: on ? HY.body : HY.dim }, 10);

@@ -755,7 +755,10 @@ const View = {
       Fx.sparks({ x: u.x, y: u.y - (v.art.hitY || 25), dx: 0, dy: -0.6, n: 16, speed: 90, t0: t + 0.08, tones: [C[4], C[3], C[2]] });
       return;
     }
-    this.num(u, null, top, haste ? 'HASTE' : e.kind === 'slow' ? 'SLOWED' : 'TURN PUSHED BACK', haste ? 'haste' : 'slow', t + 0.12);
+    // (v0.87.3) a push the rules took some or all of (a boss resists; no one can be pushed more than a turn between its turns)
+    if (e.kind === 'push' && typeof glossMet === 'function' && GLOSS.pushFull) glossMet('pushFull');          // the push rules join the glossary
+    const pw = e.kind === 'push' && e.n != null && e.n <= 1e-9 ? "CAN'T PUSH IT FURTHER" : e.kind === 'push' && e.less ? 'PUSHED BACK A LITTLE' : 'TURN PUSHED BACK';
+    this.num(u, null, top, haste ? 'HASTE' : e.kind === 'slow' ? 'SLOWED' : pw, haste ? 'haste' : 'slow', t + 0.12);
     Sfx.play(haste ? 'haste' : 'slowed', 0.1);
     Fx.ring({ x: u.x, y: u.y, t0: t + 0.08, r0: haste ? 30 : 6, r1: haste ? 6 : 30, life: 0.36, tones: haste ? ['#ffffff', '#fff2cc', '#ffd27a'] : ['#c8b8d8', '#8a7aa0', '#4a3e5a'] });
     if (haste) Fx.sparks({ x: u.x, y: u.y - 4, dx: 0, dy: -1, n: 8, speed: 120, t0: t + 0.1, tones: ['#ffffff', '#fff2cc', '#ffd27a'] });
@@ -876,6 +879,8 @@ const View = {
       Sfx.play('hitGood');
     }
     // (v0.31.0) the genre's statuses: a word as one is laid, the tick of one, and how one ends
+    // (v0.87.4) a status it can't take: said once a fight for each (a burn tried on every hit would say it every hit)
+    else if (e.type === 'fxBlocked') { const k = e.unit.id + ':' + e.id + ':' + e.why, S = this.blockedSaid = this.blockedF === this.F && this.blockedSaid ? this.blockedSaid : new Set(); this.blockedF = this.F; if (!S.has(k)) { S.add(k); this.num(e.unit, null, 0, (e.why === 'guard' ? 'RESISTED ' : 'IMMUNE TO ') + GLOSS[e.id].name.toUpperCase(), 'slow', e.t + 0.08); } }
     else if (e.type === 'afflict') { this.num(e.unit, null, 0, GLOSS[e.id].name.toUpperCase() + (e.k > 1 ? ' x' + e.k : ''), FX[e.id].bad ? 'slow' : 'haste', e.t + 0.08); Sfx.play(FX[e.id].bad ? 'thud' : 'ui', 0.08); }
     else if (e.type === 'fxTick') {
       if (e.heal) this.num(e.unit, null, 0, '+' + e.heal, 'heal', e.t + 0.05);

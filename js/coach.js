@@ -200,22 +200,46 @@ function coachRect(at) {
   return null;
 }
 
-// (2026-12-10) the lessons that still open on the screen: the first fight's commands and timing, and the boss tricks
-// a fight can't be won without (each new member's lesson opens too)
-const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat']);
+// The user: "instead of straight up showing tutorials all the time, we can have it be like '_____ tutorial available in
+// glossary. Press ___ to view it now' so players can choose what they want to see, and also space them out. the tutorial
+// popup should disappear after a few seconds too". Every other lesson (new members and boss tricks too) is filed in the
+// glossary's Lessons tab with a short note that offers it (Coach.tip): G opens it there and then (in a fight, at the
+// next menu). The note goes after TIP_LIFE seconds. Notes come TIP_GAP seconds apart at least; one that has to wait is
+// offered later (it is not taught until offered). A new member's note never waits: it comes at their first turn.
+// (2026-12-10, later) the user: "i think important, new mechanics, still open". So these open on their own: the first
+// fight's commands and timing, each new member's way of fighting (ROSTER, below), the boss tricks a fight can't be won
+// without (plates, the lit blade, hot iron), the ultimate, and the bench. The rest are offered by the note.
+const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap']);
+const TIP_LIFE = 6, TIP_GAP = 45;
 const Coach = {
   on: null,          // { id, i, t0, f0, pages }
+  tip: null,         // { id, t0 }: the note offering a lesson just filed
+  want: null,        // a lesson asked for with G in a fight, opened at the next menu
+  tipAt: -1e9,
   // start a lesson now (if it has not been taught)
   start(id) {
     if (this.on || !COACH[id] || coachTaught(id)) return false;
-    // (2026-12-10) a playtest: "think the tutorials are excessive"; the user: "ill just toss them into the menus and only
-    // show them for important stuff like new chars". Only these still open on the screen; every other lesson is filed
-    // in the glossary's Lessons tab, with the small "added to the Glossary" note.
-    if (!COACH_SHOWN.has(id) && !(typeof ROSTER !== 'undefined' && ROSTER.includes(id))) {
-      Bank.story['taught.' + id] = true;
-      if (typeof glossMet === 'function') glossMet('lesson.' + id); else Bank.save();
-      return false;
-    }
+    if (!COACH_SHOWN.has(id) && !(typeof ROSTER !== 'undefined' && ROSTER.includes(id))) return this.offer(id);
+    return this.play(id);
+  },
+  // file it in the glossary and offer it with the note
+  offer(id) {
+    const member = typeof ROSTER !== 'undefined' && ROSTER.includes(id);
+    if (!member && (this.tip || App.wall - this.tipAt < TIP_GAP)) return false;
+    Bank.story['taught.' + id] = true;
+    Bank.save();
+    this.tip = { id, t0: App.wall }; this.tipAt = App.wall; Sfx.play('uiMove');
+    return true;
+  },
+  tipLive() { return !!this.tip && App.wall - this.tip.t0 < TIP_LIFE; },
+  // G while the note is up: the lesson now (in a fight, at the next menu, where it can point at things)
+  takeTip() {
+    if (!this.tipLive() || this.on) return false;
+    const id = this.tip.id; this.tip = null;
+    if (App.screen === 'fight' && App.F && !App.F.over && App.F.phase !== 'menu') { this.want = id; Sfx.play('ui'); return true; }
+    this.play(id); return true;
+  },
+  play(id) {
     const pages = COACH[id].pages.map(p => (typeof p === 'string' ? { say: p } : p)).filter(p => !p.need || p.need());
     this.on = { id, i: 0, t0: App.wall, f0: App.wall, pages }; Sfx.play('uiMove'); return true;
   },
@@ -241,6 +265,7 @@ const Coach = {
     if (this.on || !F || F.over || (F.intro && F.t < F.intro.end + 0.6)) return;
     const T = F.turn;
     if (this.quiet) { if (F.phase === 'menu') return; this.quiet = false; }          // (v0.83.0) after Esc, no next lesson until this menu closes
+    if (this.want && F.phase === 'menu' && Menu.mode === 'main') { const id = this.want; this.want = null; this.play(id); return; }
     if (!App.auto && F.phase === 'menu' && Menu.mode === 'main' && T && T.side === 'hero') {
       const go = id => this.tryF(F, id), run = !!App.runKind && App.runKind !== 'lesson', S = typeof Run !== 'undefined' ? Run.s : null, won = S ? S.fights || 0 : 0;
       const foes = F.units.filter(q => q.side === 'enemy' && !q.down);
@@ -293,8 +318,8 @@ const Coach = {
   key(code) {
     if (!this.on) return false;
     const go = ACT_KEYS.has(code) || code === 'Enter';
-    if (code === 'Escape') return false;          // (2026-12-10) Escape is Options; Shift skips
-    if (DODGE_KEYS.has(code)) { this.finish(); this.quiet = true; Sfx.play('uiBack'); return true; }
+    // (2026-12-10) the user: "add a skip button ... press esc to skip/shift to skip". Either skips the rest of the lesson.
+    if (code === 'Escape' || DODGE_KEYS.has(code)) { this.finish(); this.quiet = true; Sfx.play('uiBack'); return true; }
     if (!go) return true;
     if (this.typed() < this.page().say.length) { this.on.t0 = App.wall - 99; return true; }
     if (this.on.i < this.on.pages.length - 1) { this.on.i++; this.on.t0 = App.wall; Sfx.play('ui'); }
@@ -322,9 +347,31 @@ const Coach = {
     uiBox(x - 2, y + h, s, 2, hot); uiBox(x - 2, y + h - s + 2, 2, s, hot);
     uiBox(x + w - s + 2, y + h, s, 2, hot); uiBox(x + w, y + h - s + 2, 2, s, hot);
   },
+  // the note: who teaches it, the lesson's name, and G to open it; it slides in, a bar runs down, and it slides away
+  drawTip() {
+    if (!this.tip) return;
+    const k0 = App.wall - this.tip.t0;
+    if (k0 >= TIP_LIFE) { this.tip = null; return; }
+    if (typeof Glossary !== 'undefined' && Glossary.open) return;
+    const C = COACH[this.tip.id], g = UI.g, GE = typeof GLOSS !== 'undefined' && GLOSS['lesson.' + this.tip.id], name = (GE ? GE.name : C.title).toUpperCase(), top = 'NEW LESSON', rest = 'Saved in the Glossary.';
+    const k = Math.min(uiEase(k0, 0.25), uiEase(TIP_LIFE - k0, 0.3));
+    const w = Math.max(uiTextW(top, { track: 1 }) + 8 + uiTextW(name, { track: 1 }), uiTextW(rest) + 74) + 48, h = 36;
+    // (2026-12-10) the user: "maybe it can appear on the side": at the right edge, under the screen's top corner, sliding in from it
+    const x = Math.round(AW - w - 6 + (1 - k) * (w + 12)), y = App.screen === 'fight' ? 112 : 64;
+    g.save(); g.globalAlpha *= Math.min(1, k * 1.5);
+    uiBox(x, y, w, h, 'rgba(14,7,6,0.9)'); uiBox(x, y, w, 1, HY.hot[2]); uiBox(x, y + h - 1, w, 1, HY.coal[3]);
+    uiBox(x, y + h - 2, Math.round(w * (1 - k0 / TIP_LIFE)), 1, HY.gold);          // (the time left)
+    uiPortrait(COACH_FACE[C.who] || C.who, C.face, x + 2, y + 2, 32);
+    const tx = x + 40;
+    uiText(top, tx, y + 14, { color: HY.dim, track: 1 });
+    uiText(name, tx + uiTextW(top, { track: 1 }) + 8, y + 14, { color: HY.gold, track: 1 });
+    uiText(rest, tx, y + 27, { color: HY.cream });
+    g.restore();
+    if (k > 0.6) uiKeys([['G', 'see it now']], x + w - 6, y + 27, 'right');
+  },
   // the slab: their face, the title, the page typing out, a picture, the page count and the keys
   draw(t) {
-    if (!this.on) return;
+    if (!this.on) return this.drawTip();
     const g = UI.g, C = COACH[this.on.id], P = this.page(), lv = typeof LevelShow !== 'undefined' && LevelShow.on;
     const R = coachRect(P.at), w = 320, h = P.pic ? 136 : 92, fade = clamp((App.wall - this.on.f0) / 0.2, 0, 1);
     g.save(); g.globalAlpha *= fade;
@@ -350,7 +397,7 @@ const Coach = {
     let left = this.typed();
     rows.slice(0, 5).forEach((r, i) => { if (left <= 0) return; uiTextTint(r.slice(0, left), tx, y + 28 + i * 11, { color: HY.cream, edge: 'line' }, COACH_TINT); left -= r.length + 1; });
     if (P.pic) this.pic(P.pic, x + 24, y + 86, w - 48, t);
-    if (this.typed() >= P.say.length) uiKeys([['SPACE', this.on.i < this.on.pages.length - 1 ? 'next' : 'got it'], ['SHIFT', 'skip'], ['G', 'glossary']], x + w / 2 + 10, y + h + 12);
+    if (this.typed() >= P.say.length) uiKeys([['SPACE', this.on.i < this.on.pages.length - 1 ? 'next' : 'got it'], ['ESC', 'or'], ['SHIFT', 'skip']], x + w / 2 + 10, y + h + 12);
   },
   // (v0.61.0) the timing bars, drawn small: a needle sweeps across and the zone it is in lights up
   pic(kind, x, y, w, t) {

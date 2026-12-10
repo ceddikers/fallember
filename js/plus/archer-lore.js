@@ -58,7 +58,8 @@ Object.assign(MOVES, {
       { at: 0.95, input: 'hold', beat: true, wt: 0, shaft: true, pf: 1, wind: -0.7, sfx: 'draw', notch: 0.56,
         keys: [[-0.66, 'pfDraw', 0.18], [-0.05, 'pfFull', 0.5], [0, 'pfLoose', 0.04, 'in'], [0.1, 'pfLooseF', 0.1, 'out']] },
       { at: 1.22, input: 'auto', from: 0, wt: 6, str: 1.2, shaft: true, pf: 2, keys: [[0.04, 'pfKnee', 0.18]] },
-      { at: 2.15, input: 'hold', wt: 22, str: 2.8, shaft: true, pf: 3, push: { clean: 0.5, good: 0.25 }, wind: -0.6, sfx: 'draw', notch: 0.5,
+      { at: 2.15, input: 'hold', wt: 22, str: 2.8, shaft: true, pf: 3, push: { clean: 1, good: 0.5 },          // (v0.87.3: was 0.5/0.25)
+      wind: -0.6, sfx: 'draw', notch: 0.5,
         keys: [[-0.56, 'pfUpDraw', 0.16], [-0.05, 'pfUpFull', 0.42], [0, 'pfUpLoose', 0.04, 'in'], [0.12, 'pfUpLooseF', 0.1, 'out'], [0.34, 'pfWatch', 0.16]] },
     ],
     tail: [[0.56, 'pfStand', 0.16], [0.8, 'idle', 0.2]], end: 0.86,
@@ -169,7 +170,7 @@ Object.assign(MOVES, {
   stillSecond: {
     name: 'Still Second', who: 'archer', lore: 'sable', ranged: true, cost: 4, delay: 1.5, kind: 'hold', noCut: true, ss: true,
     hint: 'Time stops on her loose. She looses three more arrows, and all four land at once.',
-    note: "Four hits. The enemy's next turn comes much later.",
+    note: "Four hits. The enemy's next turn comes later.",
     lead: [[0.12, 'ssReady', 0.14]],
     blows: [
       { at: 1.0, input: 'hold', beat: true, wt: 0, ss: 1, wind: -0.7, sfx: 'draw', notch: 0.5,
@@ -180,7 +181,8 @@ Object.assign(MOVES, {
       { at: 2.06, input: 'auto', from: 0, wt: 6, str: 1.4, shaft: true, ss: 2, keys: [[0, 'ssSnap', 0.02]] },
       { at: 2.09, input: 'auto', from: 0, wt: 6, str: 1.4, shaft: true, ss: 3, keys: [[0, 'ssSnap', 0.02]] },
       { at: 2.12, input: 'auto', from: 0, wt: 6, str: 1.4, shaft: true, ss: 4, keys: [[0, 'ssSnap', 0.02]] },
-      { at: 2.15, input: 'auto', from: 0, wt: 12, str: 1.4, shaft: true, ss: 5, push: { clean: 0.7, good: 0.35 }, keys: [[0, 'ssSnap', 0.02], [0.3, 'ssDone', 0.2]] },
+      { at: 2.15, input: 'auto', from: 0, wt: 12, str: 1.4, shaft: true, ss: 5, push: { clean: 1, good: 0.5 },          // (v0.87.3: was 0.7/0.35)
+      keys: [[0, 'ssSnap', 0.02], [0.3, 'ssDone', 0.2]] },
     ],
     tail: [[0.56, 'idle', 0.22]], end: 0.62,
   },

@@ -64,7 +64,8 @@ Object.assign(MOVES, {
     note: "A clean press leaves 2 Marks and makes the target's next turn come later. A gold press leaves 3.",
     lead: [[0.12, 'ready', 0.12], [0.46, 'fcLoad', 0.3, 'out'], [0.66, 'fcArm', 0.18, 'out']],
     blows: [
-      { at: 1.12, input: 'q', wt: 7, str: 1.76, mark: 2, goldMore: 1, push: { clean: 0.4 }, wind: -0.14, sfx: 'windC', thrust: true, lunge: true, fleche: true,
+      { at: 1.12, input: 'q', wt: 7, str: 1.76, mark: 2, goldMore: 1, push: { clean: 0.8 },          // (v0.87.3: was 0.4)
+      wind: -0.14, sfx: 'windC', thrust: true, lunge: true, fleche: true,
         keys: [[-0.4, 'fcDrive', 0.06, 'in'], [-0.24, 'fcStride', 0.16, 'lin'], [-0.1, 'fcGlide', 0.14, 'lin'], [0, 'fcHit', 0.1, 'lin'],
           [0.16, 'fcThru', 0.16, 'lin'], [0.32, 'fcPast', 0.16, 'out'], [0.42, 'fcCarve', 0.1, 'out'],
           // (round 3) the turn is a real skater's turn, not a mirror flip: he carves, leaning back against the slide,

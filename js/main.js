@@ -997,6 +997,9 @@ const STATUS_ART = {
   eva:     { pal: { a: '#ffffff', b: '#c8c0f0', c: '#7a70b0' }, rows: ['....aab', '...abbc', '..abbbc', '.abbbc.', '.abbc..', '.bcc...', 'c......'] },
   pinned:  { pal: { a: '#8a8498', b: '#5a5468', c: '#3a3448', x: '#c890ff' }, rows: ['x....ax', '.x..ab.', '..xab..', '..xx...', '.ab.x..', '.b...x.', 'x.....x'] },
   exposed: { pal: { a: '#e2ccff', b: '#a060ff', c: '#14101a', d: '#5a2a8a' }, rows: ['aaaaaab', 'abbcbbd', 'abcbbbd', 'abbcbbd', '.abcbd.', '..bbd..', '...d...'] },
+  bossRes: { pal: { a: '#ffd86a', b: '#e8e0f0', c: '#8a7ab0', d: '#3a3050', e: '#ffffff' }, rows: ['.a.a.a.', '.aaaaa.', 'bcccccd', 'bceccdd', '.bcccd.', '..bcd..', '...d...'] },          // (v0.87.4) a crowned shield
+  lockGuard: { pal: { a: '#e0e8ff', b: '#8a98c8', c: '#6a7ab8', d: '#2a3050', e: '#ffffff' }, rows: ['..aab..', '.a...b.', '.a...b.', 'acccccd', 'acceccd', 'acccccd', '.ddddd.'] },          // (v0.87.4) a padlock
+  pushFull: { pal: { a: '#ffd08a', d: '#c87a3a', b: '#f0e8d8', c: '#6a5a48' }, rows: ['.....bc', '..a..bc', '..aa.bc', 'adddabc', '..dd.bc', '..d..bc', '.....bc'] },          // (v0.87.3) a turn driven back against a wall
   slow:    { pal: { a: '#9ac8ff', b: '#e0f0ff', c: '#4a78c8' }, rows: ['aaaaaac', '.abbbc.', '..abc..', '...c...', '..abc..', '.abbbc.', 'aaaaaac'] },
   haste:   { pal: { a: '#fff4c8', b: '#ffc062', c: '#c87a24' }, rows: ['a..a...', 'bb.bb..', '.cb.cb.', '..cc.cc', '.cb.cb.', 'bb.bb..', 'a..a...'] },
   // (v0.30.2) the party's: Brace (a steel shield), a ward (a stone shell; ice blue for an ice ward), Bless (a gold
@@ -1082,6 +1085,10 @@ function unitStatuses(F, u) {
     if (typeof swStatuses === 'function') swStatuses(F, u, add);          // (plan 30, Mire Stalker) still water
     if (typeof otStatuses === 'function') otStatuses(F, u, add);          // (plan 30, Mine Crawler) its ore tail
     if (typeof qsStatuses === 'function') qsStatuses(F, u, add);          // (plan 30, Quickscale) its turns before it runs
+    // (v0.87.4) a boss: what it shrugs off, its own immunities named on the hover note; its guard after a Stun or Freeze
+    if (fightBossy(u)) { add('bossRes'); const im = (K.immune || []).filter(id => GLOSS[id]).map(id => GLOSS[id].name); if (im.length) L[L.length - 1].desc += ' Immune to ' + im.join(', ') + '.'; }
+    if (u.lockGuard > 0) add('lockGuard', u.lockGuard);
+    if ((u.pushed || 0) > 0 && pushShare(u, 1) <= 1e-9) add('pushFull');          // (v0.87.3) pushed back all it can be before its turn
     if (u.exposed > 0) add('exposed', u.exposed);
     else if (base > 0 && fightEva(F, u) > 0) add('eva');
     else if (base > 0 && !u.broken) add('pinned');
@@ -1101,6 +1108,8 @@ function unitStatuses(F, u) {
   if (u.fx) for (const id of FX_ORDER) { const S = u.fx[id]; if (S) add(id, id === 'revive' || id === 'encased' ? 0 : S.n, S.dmg || (S.heal ? '+' + S.heal : undefined)); }
   if (u.slow > 0) add('slow', u.slow);
   if (u.haste > 0) add('haste', u.haste);
+  // (v0.87.5, the user: "the uncurable ones have that tag") on the party, a harm no cure takes off is marked so, and says it
+  if (u.side === 'hero') for (const S of L) if (FX[S.id] && FX[S.id].noCure) { S.noCure = true; S.desc += " Can't be cured."; glossMet('noCure'); }
   return L;
 }
 // How many are left, in words: "3 turns left"
@@ -1117,6 +1126,7 @@ function statusRow(F, u, x, y, dy = 0, maxW = 96) {          // (dy: how far the
   x = Math.min(x, AW - 6 - rowW);
   for (const S of shown) {
     if (S.icon === 'bleed') bleedMark(x + 3, y, S.n); else { statusIcon(S.icon, x + 3, y); if (S.n) uiText(String(S.n), x + 7, y + 3, { color: S.id === 'doom' ? '#ff9a9a' : '#e2ccff', edge: 'line' }); }
+    if (S.noCure) { uiBox(x - 1, y - 5, 4, 1, '#0a0607'); uiBox(x - 1, y - 5, 1, 4, '#0a0607'); uiBox(x, y - 4, 3, 1, '#c8a040'); uiBox(x, y - 4, 1, 3, '#c8a040'); }          // (v0.87.5) a gold corner: can't be cured
     const w = wOf(S) - 2;
     Tips.add(x - 1, y - 4 + dy, w, 9, S.name, S.desc, S.id, leftOf(S));
     x += w + 2;
@@ -1205,9 +1215,11 @@ const Portraits = {
     // are in: hurt, low, down, or ready for their ultimate. Enemies keep their own sprite's face.
     const face = 'face.' + u.kind + '.' + faceState(u) + '.' + s;
     if (u.side === 'hero' && PicArt.has(face) && uiPic(face, x, y)) return;
-    const st = this.of(u), A = ART[KITS[u.kind].art], f = A.face || { x: 0, y: -30 };
-    const sx = clamp(Math.round(f.x - st.ox - s / 2), 0, Math.max(0, st.w - s)), sy = clamp(Math.round(f.y - st.oy - s / 2), 0, Math.max(0, st.h - s));
-    UI.g.drawImage(st.c, sx, sy, Math.min(s, st.w), Math.min(s, st.h), x, y, Math.min(s, st.w), Math.min(s, st.h));
+    // (v0.87.3) face.size: a big creature's face is cropped wider (that many sprite pixels on the big card) and drawn smaller
+    const st = this.of(u), A = ART[KITS[u.kind].art], f = A.face || { x: 0, y: -30 }, c = f.size ? Math.round(f.size * s / 26) : s;
+    const sx = clamp(Math.round(f.x - st.ox - c / 2), 0, Math.max(0, st.w - c)), sy = clamp(Math.round(f.y - st.oy - c / 2), 0, Math.max(0, st.h - c));
+    const cw = Math.min(c, st.w), chh = Math.min(c, st.h);
+    UI.g.drawImage(st.c, sx, sy, cw, chh, x, y, Math.round(cw * s / c), Math.round(chh * s / c));
   },
 };
 
@@ -1238,11 +1250,19 @@ function drawStrip(t) {
   // new place, an arrow under the strip runs from where a normal move would put it, the enemy turns you
   // would give away blink, and a line says it in words.
   const pv = Menu.previewDelay(), me = F.turn, choosing = pv !== undefined && !!Menu.mode && me && me.side === 'hero';
-  const list = F.forecast(8, pv, Menu.previewFree()), S = 20, B = 26, gap = 4, W = B + 7 * (S + gap) + gap;
+  const list = F.forecast(8, pv, Menu.previewFree(), Menu.previewPush(), Menu.previewTempo()), S = 20, B = 26, gap = 4, W = B + 7 * (S + gap) + gap;
   const x0 = Math.round(AW / 2 - W / 2), xs = list.map((u, i) => x0 + (i ? B + gap + 4 + (i - 1) * (S + gap) : 0));
   let nextI = -1, baseI = -1;
-  if (choosing) { const base = F.forecast(8, 1, Menu.previewFree()); nextI = list.findIndex((u, i) => i > 0 && u === me); baseI = base.findIndex((u, i) => i > 0 && u === me); }
-  const far = choosing && nextI < 0, later = choosing && (far || (baseI >= 0 && nextI > baseI)), sooner = choosing && nextI >= 0 && (baseI < 0 || nextI < baseI);
+  // (v0.87.3) own: the order from the move's speed alone, without the turns it pushes back, so the words can tell the two
+  // apart (Rising Ember is Heavy: your own turn comes later, and the slam pushes the enemy's behind it)
+  let ownI = -1, pushedN = 0, own = null;
+  if (choosing) {
+    const base = F.forecast(8, 1, Menu.previewFree()); own = F.forecast(8, pv, Menu.previewFree());
+    nextI = list.findIndex((u, i) => i > 0 && u === me); baseI = base.findIndex((u, i) => i > 0 && u === me); ownI = own.findIndex((u, i) => i > 0 && u === me);
+    // the enemy turns that came before your next turn and now come after it
+    if (ownI > 0) pushedN = own.slice(1, ownI).filter(u => u.side !== 'hero').length - (nextI > 0 ? list.slice(1, nextI) : list.slice(1)).filter(u => u.side !== 'hero').length;
+  }
+  const far = choosing && nextI < 0, later = choosing && (ownI < 0 || (baseI >= 0 && ownI > baseI)), sooner = choosing && ownI >= 0 && (baseI < 0 || ownI < baseI);
   // it drops in from the top as the fight opens
   const y = 6 - Math.round((1 - uiEase(UIA.since('fight', F) - 0.36, 0.15)) * 40);
   uiText('TURNS', x0 - 6, y + 12, { color: HY.dim, edge: 'line', align: 'right' });
@@ -1266,12 +1286,23 @@ function drawStrip(t) {
   if (spot !== R.nextI) { R.nextI = spot; if (choosing) R.flashT = now + (animate && R.t0 === now ? R.D * 0.75 : 0); }
   const moving = animate ? clamp((now - R.t0) / R.D, 0, 1) : 1, fq = App.live ? now - R.flashT : 9;
 
+  // (v0.87.3, the FFX way: no arrows; the order itself shows it) the enemy you aim at has every one of its cards framed
+  // red; a card this move pushes back is knocked along to its place, a streak behind it and a jolt as it lands; where it
+  // stays if the press is missed, a ghost of it hangs under the strip
+  const pm = choosing && Menu.mode === 'target' ? Menu.previewMove() : null, aimU = pm && !pm.ally && !pm.all ? F.units[Menu.targetId()] : null;
+  const pushSet = new Set((choosing ? Menu.previewPush() || [] : []).map(q => q[0]));
   const card = (u, i) => {
     const s = i === 0 ? B : S, hero = u.side === 'hero', mine = i === nextI, lean = i === 0 ? 6 : 4, g = UI.g, k = keys[i];
-    const x = Math.round(at(k)), travelled = R.from[k] !== undefined && R.from[k] !== R.to[k];
+    const travelled = R.from[k] !== undefined && R.from[k] !== R.to[k], knocked = travelled && pushSet.has(u) && R.to[k] > R.from[k];
+    const landQ = now - R.t0 - R.D, jolt = knocked && landQ >= 0 && landQ < 0.2 ? Math.round(2.5 * Math.sin(landQ * 60) * (1 - landQ / 0.2)) : 0;
+    const x = Math.round(at(k)) + jolt;
     // your next turn is raised, and hops over the others on its way
     const pq = i === 0 && hero && R.popT != null ? now - R.popT : 9;
     const yy = y + (i ? 3 : 0) - (mine ? 2 + (travelled ? Math.round(9 * Math.sin(Math.PI * moving)) : 0) : 0) - (pq < 0.26 ? Math.round(4 * Math.sin(Math.PI * pq / 0.26)) : 0);
+    // knocked back: a streak from where it was, fading, while it slides
+    if (knocked && moving < 1) for (let q = R.from[k]; q < x - 2; q += 2) { g.globalAlpha = 0.5 * (1 - moving) * (q - R.from[k]) / Math.max(1, x - R.from[k]); uiBox(q + lean, yy + 3, 2, s - 6, '#ff5a4a'); g.globalAlpha = 1; }
+    // aimed at: a red rim round each of its cards
+    if (aimU && u === aimU && i > 0) for (let j = -2; j <= s + 1; j++) uiBox(x + Math.round(lean * (1 - j / s)) - 2, yy + j, s + 4, 1, landQ < 0 && knocked ? '#ff8a6e' : '#e8402e');
     // a slanted card, cut like everything else
     for (let j = -1; j <= s; j++) uiBox(x + Math.round(lean * (1 - j / s)) - 1, yy + j, s + 2, 1, '#0a0607');
     g.save(); g.beginPath(); g.moveTo(x + lean, yy); g.lineTo(x + lean + s, yy); g.lineTo(x + s, yy + s); g.lineTo(x, yy + s); g.closePath(); g.clip();
@@ -1307,24 +1338,28 @@ function drawStrip(t) {
   list.forEach((u, i) => { if (i !== nextI) card(u, i); });
   if (nextI > 0) card(list[nextI], nextI);
   if (!choosing) return;
-  // the arrow under the strip: from where a normal move would put your next turn, to where this one does
-  const ay = y + 30, cx = i => xs[i] + (i ? S : B) / 2 + 2, col = later ? HY.hot[2] : sooner ? '#fff2cc' : HY.dim;
-  const from = baseI > 0 ? cx(baseI) : x0 + W + 4, end = far ? x0 + W + 8 : cx(nextI);
-  if (from !== end) {
-    uiBox(Math.min(from, end), ay, Math.abs(end - from) + 1, 1, col); uiBox(from, ay - 2, 1, 3, col);
-    const d = end > from ? 1 : -1;
-    for (let k = 0; k < 4; k++) uiBox(end - d * k, ay - k, 1, k * 2 + 1, col);
-  } else uiBox(end - 2, ay, 5, 1, col);
+  // the ghosts: each pushed enemy, small and faint, under the place it keeps if the press is missed
+  const ay = y + 30, cx = i => xs[i] + (i ? S : B) / 2 + 2;
+  for (const e of pushSet) {
+    const i0 = own.findIndex((u, i) => i > 0 && u === e), i1 = list.findIndex((u, i) => i > 0 && u === e);
+    if (i0 <= 0 || i0 === i1) continue;
+    const gx = cx(i0) - 6, gy = y + 25, g = UI.g;
+    uiBox(gx - 1, gy - 1, 14, 14, '#0a0607');
+    g.save(); g.globalAlpha = 0.55; g.beginPath(); g.rect(gx, gy, 12, 12); g.clip(); uiBox(gx, gy, 12, 12, '#181213'); Portraits.draw(e, gx - 4, gy - 4, 20); g.restore();
+    uiBox(gx - 1, gy - 1, 14, 1, '#8a3a32'); uiBox(gx - 1, gy + 12, 14, 1, '#8a3a32');
+  }
   // (2026-12-10) not while the master's lesson box is up: it crowded the box and the target card (speed is taught later)
   if (typeof Tutorial !== 'undefined' && Tutorial.on && Tutorial.on()) return;
   const sc = speedClass(pv), gave = later ? list.filter((u, i) => u.side !== 'hero' && i > 0 && i >= baseI && (far || i < nextI)).length : 0;
   // (v0.57.10) plain sentences (a tester: "it's just talking in code")
-  const words = later ? (gave ? `Enemies get ${gave} more turn${gave === 1 ? '' : 's'} before yours` : 'Your next turn comes later') : sooner ? 'Your next turn comes sooner' : sc.n < 3 ? 'Next turn stays put. The one after comes sooner' : sc.n > 3 ? 'Next turn stays put. The one after comes later' : 'Your next turn stays where it is';
+  const pushedW = pushedN > 0 ? (pushedN === 1 && pushSet.size === 1 ? `${[...pushSet][0].name}'s turn moves behind yours` : `${pushedN === 1 ? 'An enemy turn moves' : pushedN + ' enemy turns move'} behind yours`) : '';
+  const words = pushedW || (later ? (gave ? `Enemies get ${gave} more turn${gave === 1 ? '' : 's'} before yours` : 'Your next turn comes later') : sooner ? 'Your next turn comes sooner' : sc.n < 3 ? 'Next turn stays put. The one after comes sooner' : sc.n > 3 ? 'Next turn stays put. The one after comes later' : 'Your next turn stays where it is');
   // (v0.83.0) on a small slab of its own, like every other line of the interface (it floated on the sky, outlined)
-  const nw = uiTextW(sc.name, { track: 1 }), ww = uiTextW(words), sw = nw + ww + 30, sx = Math.round(AW / 2 - 4 - nw - 13);
-  uiSlab(sx, ay + 4, sw, 14, { lean: 6, hot: 'dull' });
-  uiText(sc.name, AW / 2 - 4, ay + 14, { color: col, align: 'right', track: 1 });
-  uiText(words, AW / 2 + 4, ay + 14, { color: HY.cream });
+  // (v0.87.3, the user: "we dont need that HEAVY thing - its obvious from just seeing it") just the sentence, centred under the strip
+  const ww = uiTextW(words), sw = ww + 22, sx = Math.round(AW / 2 - sw / 2), wy = ay + (pushSet.size ? 10 : 4);
+  uiSlab(sx, wy, sw, 14, { lean: 6, hot: 'dull' });
+  uiText(words, AW / 2, wy + 10, { color: HY.cream, align: 'center' });
+  if (pushSet.size) uiText('a miss leaves it here', x0 + B + gap - 2, y + 35, { color: HY.dim, edge: 'line', align: 'right' });
 }
 
 // ---------------------------------------------------------------- the command menu
@@ -1378,15 +1413,51 @@ const Menu = {
     if (I.raise) return 'back up with ' + Math.max(1, Math.round(u.hpMax * I.raise)) + ' HP';
     if (I.heal) { const n = Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * I.heal)); return n ? 'heals ' + n : 'already whole'; }
     if (I.focus) { const n = Math.min(FOCUS_MAX - u.focus, I.focus); return n ? '+' + n + ' Focus' : 'Focus already full'; }
-    return Object.keys(u.fx || {}).some(id => FX[id] && FX[id].bad) || u.slow || u.bleed ? 'clears bad effects' : 'nothing to clear';
+    return Object.keys(u.fx || {}).some(fxCurable) || u.slow || u.bleed ? 'cures their curable effects' : 'nothing to cure';
   },
   sel() { return this.mode === 'more' ? this.moreRow : this.mode === 'items' ? this.itemRow : this.mode === 'lore' ? this.loreRow : this.mode === 'skills' ? this.skillRow : this.mode === 'swap' || this.mode === 'swapOut' ? this.subRow : this.row; },
   cur() { const r = this.rows(); return r[this.sel()]; },
   // what the highlighted choice would cost, for the Focus pips and the turn strip
   previewMove() { if (!this.mode || this.mode === 'analyze') return null; if (this.mode === 'target') return this.pick.move; const c = this.cur(); return c && c.move; },
   previewCost() { const m = this.previewMove(), u = App.F.turn; return m && m.cost && u ? Math.min(App.F.costOf(m), u.focus) : 0; },
-  previewDelay() { const m = this.previewMove(); return m ? App.F.delayOf(m) : undefined; },
-  previewFree() { const m = this.previewMove(); return !!m && (m.blows || []).some(b => b.haste); },
+  // (v0.87.4, the user: "the bar to be completely still until the action is chosen and targeting starts ... even for
+  // spells like haste") nothing is previewed in the menus; from picking who it goes to, the move's speed, push and tempo
+  previewDelay() { const m = this.mode === 'target' && this.previewMove(); return m ? App.F.delayOf(m) : undefined; },
+  previewFree() { const m = this.mode === 'target' && this.previewMove(), t = m && App.F.units[this.targetId()]; return !!m && (m.blows || []).some(b => b.haste || (b.quicken && t === App.F.turn)); },
+  // Haste or Slow the move gives with clean presses: Haste on the striker (haste), on the one aimed at (quicken), Slow on the enemy (slows)
+  previewTempo() {
+    const m = this.mode === 'target' && this.previewMove(), F = App.F, u = F.turn, t = m && F.units[this.targetId()]; if (!m || !m.blows || !u || !t) return undefined;
+    const out = [], I = m.pouch && POUCH[m.pouch];
+    if (I && I.raise && t.down) out.push([t, { raise: true }]);          // the pouch: Rising Ash, Clearwater
+    if (I && I.cleanse) out.push([t, { clear: true }]);
+    for (const b of m.blows) {
+      if (b.raise) for (const h of F.units) if (h.side === 'hero' && h.down) out.push([h, { raise: true }]);          // (Vigil: every fallen one, whoever it is sung to)
+      if (b.cleanse) for (const h of b.healParty ? F.living('hero') : [t]) out.push([h, b.cleanse === 'last' ? { clearLast: true } : { clear: true }]);
+      if (b.haste && b.haste.clean) out.push([u, { h: b.haste.clean + (modsOf(F, u).hasteMore || 0) }]);
+      if (b.quicken && t.side === 'hero') out.push([t, { h: 2 + (modsOf(F, t).hasteMore || 0) }]);
+      if (b.slows && t.side === 'enemy' && !(KITS[t.kind].immune || []).includes('slow')) out.push([t, { s: fightBossy(t) ? Math.max(1, Math.ceil(b.slows / 2)) : b.slows }]);
+    }
+    return out.length ? out : undefined;
+  },
+  // (v0.87.3) the enemy turns the highlighted move would push back with clean presses: the aimed one, or all of them.
+  // With the Echo it would take (the mage's), its twists count too, and the water Echo chills Frost Lance's target.
+  // (v0.87.3, the user: "the turn order isn't changed until you actually hover/start selecting the enemy") in the move
+  // list the strip shows only the move's speed; the push it gives shows once you pick who to hit, for whoever is aimed at
+  previewPush() {
+    const m = this.previewMove(), F = App.F, u = F.turn; if (!m || m.ally || !m.blows || !u || this.mode !== 'target') return undefined;
+    const echo = m.uses && m.uses !== 'all' && (u.echoes || []).includes(m.uses) ? m.uses : null;
+    let one = 0, all = 0;
+    for (const b0 of m.blows) {
+      const b = echo && b0.twist && b0.twist[echo] ? Object.assign({}, b0, b0.twist[echo]) : b0;
+      if (b.push) one += b.push.clean || 0;
+      if (b.pushAll) all += b.pushAll;
+      if (echo === 'water' && b.lance && b.input === 'auto') one += ECHO_FREEZE;
+    }
+    if (!one && !all) return undefined;
+    const t = F.units[this.targetId()], out = F.living('enemy').map(e => [e, all]);
+    if (one && t && t.side === 'enemy') { const q = out.find(r => r[0] === t); if (q) q[1] += one; }
+    return out.filter(r => r[1] > 0);
+  },
   // what can be aimed at: the enemies, or the party for a move that aims at allies (a mend)
   foes() { if (this.pick && this.pick.item && this.mode === 'target') return App.F.units.filter(u => u.side === 'hero' && pouchFits(this.pick.item, u)).sort((a, b) => a.x - b.x || a.y - b.y); return App.F.living(this.pick && this.pick.move && this.pick.move.ally && this.mode === 'target' ? 'hero' : 'enemy').slice().sort((a, b) => a.x - b.x || a.y - b.y); },
   // how far the menu stands above the party's panel
@@ -1816,7 +1887,7 @@ const Menu = {
     const X = AW - 196 + dx, R = AW - 10 + dx, Y = 54, [dmg, most] = this.predict(m, u), plate = u.st.plate || 0, elRow = m.el && u.side === 'enemy' ? 12 : 0;
     uiCut(X, Y, 196, (plate ? 58 : 46) + elRow, { cut: 'left', lean: 12, fade: 4, embers: 2 });
     uiText(u.name.toUpperCase(), X + 20, Y + 14, { color: HY.cream, track: 1 });
-    const order = F.forecast(8, Menu.previewDelay(), Menu.previewFree()), next = order.findIndex((q, i) => i > 0 && q === u);
+    const order = F.forecast(8, Menu.previewDelay(), Menu.previewFree(), Menu.previewPush(), Menu.previewTempo()), next = order.findIndex((q, i) => i > 0 && q === u);
     uiText(next < 0 ? 'acts later' : next === 1 ? 'acts next' : `acts in ${next} turns`, R, Y + 14, { color: next === 1 ? '#e8503a' : HY.dim, align: 'right' });
     uiText(`${u.hp} / ${u.hpMax}`, R, Y + 27, { color: HY.cream, align: 'right' });
     uiBar(X + 18, Y + 22, 110, 4, u.hp / u.hpMax, HY.scarf);
@@ -2330,10 +2401,10 @@ function boot() {
     // (v0.30.3) the glossary: G, anywhere but the title and the cutscenes (not while a keyed move wants its keys)
     if (Glossary.open) { Glossary.key(e.code); return; }
     if ((e.code === 'FullscreenKey' || (e.code === 'KeyF' && !(Settings.keys || {}).fullscreen)) && !(App.screen === 'fight' && keyedNow())) { toggleFullscreen(); return; }          // (v0.32.0)
-    if (e.code === 'KeyG' && App.screen !== 'title' && App.screen !== 'cutscene' && !(App.screen === 'fight' && keyedNow())) { Glossary.show(Tips.hovered); return; }
+    if (e.code === 'KeyG' && App.screen !== 'title' && App.screen !== 'cutscene' && !(App.screen === 'fight' && keyedNow())) { if (!Coach.takeTip()) Glossary.show(Tips.hovered); return; }          // (2026-12-10) G on a lesson's note opens that lesson
     if (App.screen !== 'fight') {
+      if (Coach.on && App.screen !== 'title' && App.screen !== 'cutscene') { Coach.key(e.code); return; }          // (v0.86.0, plan 34) a lesson on a run screen or in town (2026-12-10: Escape skips it)
       if (e.code === 'Escape') { Options.open = true; Sfx.play('ui'); return; }          // (2026-12-10) Escape is always Options; Shift skips a scene or goes back
-      if (Coach.on && App.screen !== 'title' && App.screen !== 'cutscene') { Coach.key(e.code); return; }          // (v0.86.0, plan 34) a lesson on a run screen or in town
       // between a run's fights, or in town (where Escape first steps back out of a place)
       if (e.code === 'KeyO') { Options.open = true; Sfx.play('ui'); }
       else if (e.code === 'KeyM') { Settings.sound = !Settings.sound; Store.save(); Sfx.play('ui'); }

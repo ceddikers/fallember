@@ -56,9 +56,9 @@ const SIG_BOONS = {
     "A clean release bounces to another enemy for 60% of the shot's damage (back into the same one, if it's alone).",
     "A clean release bounces to another enemy for 80% of the shot's damage (back into the same one, if it's alone)."] },
   pinned: { for: 'archer', move: 'Pinning Shot', kind: 'arrow', name: 'Pinned', mod: { sigPin: 1 }, lv: [
-    "A clean Pinning Shot pins the enemy down: its next turn comes 30% of a turn later still.",
-    "A clean Pinning Shot pins the enemy down: its next turn comes 50% of a turn later still.",
-    "A clean Pinning Shot pins the enemy down: its next turn comes 70% of a turn later still."] },
+    "A clean Pinning Shot pins the enemy down, which pushes its next turn back by another 30% of a turn.",
+    "A clean Pinning Shot pins the enemy down, which pushes its next turn back by another 50% of a turn.",
+    "A clean Pinning Shot pins the enemy down, which pushes its next turn back by another 70% of a turn."] },
   fireArrows: { for: 'archer', move: 'Shots', kind: 'arrow', name: 'Fire Arrows', mod: { sigFireArrow: 1 }, lv: [
     'Her shots set Burn on an enemy the hero hit on his last turn.',
     'Her shots set 2 Burn on an enemy the hero hit on his last turn.',

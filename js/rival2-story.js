@@ -50,7 +50,7 @@ function rv2ScoreScene(s) {
     { who: 'rival', mood: 'posing', text: rv2ScoreLine() },
     { who: 'rival', mood: 'generous', text: 'Rest of you, sit outside the stones. This one\'s just us.' },
   ];
-  if (rv2Has(s, 'healer')) L.push({ who: 'healer', mood: 'neutral', text: 'You heard him. Sit. Everyone sit.' });
+  if (rv2Has(s, 'healer')) L.push({ who: 'healer', mood: 'neutral', text: 'You heard him. Everyone sit down.' });
   if (rv2Has(s, 'archer')) L.push({ who: 'archer', mood: 'grin', text: 'Aim for the hair!' });
   if (rv2Has(s, 'duelist')) L.push({ who: 'duelist', mood: 'smirk', text: 'He poses before every swing. I counted nine before he hit me.' });
   if (rv2Has(s, 'mage')) L.push({ who: 'mage', mood: 'happy', text: 'We\'re right here! Okay, so we\'re sitting. But right here.' });
@@ -63,10 +63,10 @@ function rv2ScoreScene(s) {
 function rv2BowlScene(s, won, caught, give) {
   const { him, you } = rv2Score(), host = rv2Has(s, 'healer') ? 'healer' : rv2Has(s, 'mage') ? 'mage' : null;
   const L = [];
-  if (host === 'healer') L.push({ who: 'healer', mood: 'surprised', text: 'Someone\'s at the edge of the light. Oh. It\'s him.' });
-  else if (host === 'mage') L.push({ who: 'mage', mood: 'surprised', text: 'Someone\'s out there. Oh. Okay, so it\'s him.' });
+  if (host === 'healer') L.push({ who: 'healer', mood: 'surprised', text: 'There\'s someone out there. Oh, it\'s just him.' });
+  else if (host === 'mage') L.push({ who: 'mage', mood: 'surprised', text: 'Someone\'s out there. Oh! Okay, it\'s just him.' });
   L.push({ who: 'rival', mood: 'generous', text: 'I brought my own bowl. Don\'t make it weird.' });
-  if (host === 'healer') L.push({ who: 'healer', mood: 'smile', text: 'There\'s plenty. Sit.' });
+  if (host === 'healer') L.push({ who: 'healer', mood: 'smile', text: 'There\'s plenty. Go ahead and sit.' });
   else if (host === 'mage') L.push({ who: 'mage', mood: 'happy', text: 'There\'s lots! Sit anywhere. Not there, that\'s hot.' });
   if (won) {
     L.push({ who: 'rival', mood: 'grin', text: `So it's ${rv2Num(Math.max(him, you))} to ${rv2Num(Math.min(him, you))}. ${you > him ? 'You. ' : you === him ? 'Even. ' : ''}Which is fine. Scores go up and down. Mine mostly goes up.` });
@@ -75,8 +75,8 @@ function rv2BowlScene(s, won, caught, give) {
     L.push({ who: 'rival', mood: 'serious', text: `That was close. Closer than ${rv2Num(him)} to ${rv2Num(you)} makes it sound.` });
   }
   L.push({ who: 'rival', mood: 'grin', text: 'Where are you all going anyway? Up? Everyone goes up. I went up once. There was a bird the size of a house. I came back down. Not scared. The bird just had a lot going on.' });
-  L.push({ text: 'He stops. The fire pops. Nobody fills the quiet.' });
-  L.push({ text: 'He looks at the hero\'s sword. Then at his own.' });
+  L.push({ text: 'He stops talking for a bit. Nobody says anything.' });
+  L.push({ text: 'He looks at the hero\'s sword, and then at his own.' });
   L.push({ who: 'rival', mood: 'quiet', text: 'Does yours ever say anything?' });
   L.push({ who: 'hero', mood: 'neutral', text: 'No.' });
   L.push({ who: 'rival', mood: 'serious', text: 'Right. Mine neither. I just think sometimes, the way they run warm, that the embers might be...' });
@@ -97,7 +97,7 @@ function rv2AgainScene(s) {
   else if (who === 'mage') L.push({ who, mood: 'surprised', text: 'Is that him again?' });
   L.push(last === 'won'
     ? { who: 'rival', mood: 'grin', text: 'Matchstick! Back for more? Last time went great. For me.' }
-    : { who: 'rival', mood: 'serious', text: "There you are. I've been practising. Every day since. Ask anyone." });
+    : { who: 'rival', mood: 'serious', text: "There you are. I've been practicing every day since. Ask anyone." });
   L.push({ who: 'rival', mood: 'posing', text: rv2ScoreLine() });
   L.push({ who: 'hero', mood: last === 'won' ? 'determined' : 'deadpan', text: last === 'won' ? 'Not this time.' : 'Show me.' });
   return [{ pic: 'rival-ring', desc: 'The ring of standing stones in late afternoon. The rival is already waiting in the middle of the swept circle, sword on his shoulder, his crimson coat hung on a stone.', lines: L }];

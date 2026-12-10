@@ -20,8 +20,8 @@
 //  - WINDOW LIGHT. His lantern's light through one of the Abbey's windows: blue for Sleep, red for Burn, green for
 //    Poison, violet for Silence. Her cleanse takes them off.
 // His phases: Vespers (100 to 60%), the Vigil (from 60%: the set piece, then the phase 2 moves), and at 30% his
-// ultimate, What the Light Keeps; then he stops the fight himself (kit yields 0.3: the engine's fightStrangerEnd, held
-// here until the ultimate is done).
+// ultimate, What the Light Keeps. (2026-12-10) He can't go below 1 health: there he casts All Souls at once, and if any of
+// them still stand he stops the fight himself (the engine's fightStrangerEnd, held here until All Souls is done).
 //
 //   vgCenser   Censer        he walks out into the hall, lets the lantern out on its chain and whirls it round him in a
 //                            growing circle, turning with it; it sweeps through each of them in turn. 1 each (physical).
@@ -158,12 +158,45 @@ function vgDarkPlan(F, a) {
 function vgUltPlan(F, a) {
   vgAfterVigil(F, a);
   const n = vgRow(F).length;
-  vgRowPlan(F, a, { 1: 3.2, 2: 3.2 + n * 0.55, 3: 0 }, { 1: 0.55, 2: 0.55, 3: 0.48 });
+  // (2026-12-10 remake, the user: "pair-skill animation level"): the hush and the close-up (slowed), the lantern thrown
+  // open, the kept let out into the rafters, the small lanterns down on each of them, then three great lanterns lit high
+  // over them and called down one by one (the last in slow motion), and the light taken back in and shut away
+  const S0 = 4.7;
+  vgRowPlan(F, a, { 1: S0, 2: S0 + n * 0.55, 3: 0 }, { 1: 0.55, 2: 0.55, 3: 0.62 });
   const smalls = a.blows.filter(b => b.def.vgEach !== 3), bigs = a.blows.filter(b => b.def.vgEach === 3), t0 = vgT0(a);
-  smalls.forEach((b, j) => { b.L = t0 + 3.2 + j * 0.55; });
-  const s1 = smalls.length ? smalls[smalls.length - 1].L : t0 + 3.2;
-  bigs.forEach((b, j) => { b.L = s1 + 1.05 + j * 0.48; });
-  a.vgU = { close: t0 + 0.5, open: t0 + 2.1, wide: t0 + 2.6, s0: t0 + 3.2, big: s1 + 1.05, out: (bigs.length ? bigs[bigs.length - 1].L : s1) + 0.55 };
+  smalls.forEach((b, j) => { b.L = t0 + S0 + j * 0.55; });
+  const s1 = smalls.length ? smalls[smalls.length - 1].L : t0 + S0;
+  bigs.forEach((b, j) => { b.L = s1 + 2.9 + j * 0.62; });
+  const last = bigs.length ? bigs[bigs.length - 1].L : s1;
+  a.vgU = { plant: t0 + 0.35, close: t0 + 1.0, glint: t0 + 2.05, open: t0 + 2.6, wide: t0 + 3.2, s0: t0 + S0, s1, raise: s1 + 0.7, lit: s1 + 1.0,
+    big: s1 + 2.9, last, out: last + 0.9, black: last + 1.15, relight: last + 2.3 };
+}
+// ALL SOULS (2026-12-10, the user: "a desperation move he casts before he dies at 1 hp that the party could lose to ...
+// design a super cool move!"). At 1 health he acts at once: he crushes his own lantern and his own ember lights him from
+// inside; he rises, and every lantern in the hall gathers behind him into a great turning wheel; the wheel throws its
+// lanterns down at them, two each (the comets); every light goes out but their own embers, and he steps out of the dark
+// beside each of them in turn, a palm of light (the blinks); then the whole wheel is drawn into one sun in his hands, and
+// he brings it down on all of them (the sun). If any of them are still standing, he sinks to his knees and yields; if
+// none are, the fight is lost.
+function vgDespPlan(F, a) {
+  vgAfterVigil(F, a);
+  const n = vgRow(F).length;
+  vgRowPlan(F, a, { 1: 5.0, 2: 5.0 + n * 0.5, 3: 9.6, 4: 15.0 }, { 1: 0.5, 2: 0.5, 3: 0.8, 4: 0.45 });
+  const t0 = vgT0(a), G = g => a.blows.filter(b => b.def.vgEach === g);
+  const c = G(1).concat(G(2)), bl = G(3), sn = a.blows.filter(b => b.def.vgOrb);
+  c.forEach((b, j) => { b.L = t0 + 5.0 + j * 0.5; });
+  const c1 = c.length ? c[c.length - 1].L : t0 + 5;
+  const dark = c1 + 0.8;
+  bl.forEach((b, j) => { b.L = dark + 2.4 + j * 2.5; });   // (2026-12-10: slower; he flies to each of them as a light)
+  const b1 = bl.length ? bl[bl.length - 1].L : dark + 2.4;
+  const gather = b1 + 1.1, held = gather + 1.9, fall = held + 0.7;
+  // (2026-12-10, the user's sketch) the sun is brought down on himself and bursts into orbs that hang over the hall; they
+  // fire one at a time, each at one of them picked at random, every shot cued on its own
+  const hs = F.living('hero');
+  sn.forEach((b, j) => { b.L = fall + 0.55 + 1.6 + j * 0.75; if (hs.length) b.tgt = hs[Math.floor(vgDie(F, 50 + j) * hs.length) % hs.length]; });
+  const s1 = sn.length ? sn[sn.length - 1].L : fall + 2.15;
+  a.vgD = { stag: t0 + 0.1, lift: t0 + 0.7, crush: t0 + 1.7, rise: t0 + 2.1, wheel: t0 + 2.4, full: t0 + 4.0, c0: t0 + 5.0, c1, dark, b0: dark + 2.4, b1, gather, held, fall,
+    land: fall + 0.55, s1, sink: s1 + 1.0, kneel: s1 + 1.9, end: s1 + 2.6 };
 }
 function vgKeepPlan(F, a) { vgAfterVigil(F, a); vgAim(a); }
 function vgWickPlan(F, a) { vgAfterVigil(F, a); vgAim(a); }
@@ -264,14 +297,27 @@ Object.assign(MOVES, {
   },
   vgUlt: {
     name: 'What the Light Keeps', who: 'stranger', ranged: true, delay: 1.0, plan: vgUltPlan, banner: true, vgNoVerse: true, vgUlt: true,
-    lead: [[0.6, 'ulStill', 0.6], [1.6, 'ulLift', 1.0, 'out'], [2.3, 'ulOpen', 0.7, 'out']],
+    lead: [[0.35, 'ulPlant', 0.3, 'in'], [1.0, 'ulStill', 0.6], [2.2, 'ulLift', 1.1, 'out'], [2.6, 'ulOpen', 0.12, 'out']],
     blows: [
-      ...[0, 1, 2].map(i => VG_EACH(3.2 + i * 0.55, { vgEach: 1, wt: 4, str: 0, mag: 0.65, sfx: 'vgBloom', wind: -1.6, keys: [[0, i % 2 ? 'ulHold2' : 'ulHold', 0.2]] })),
-      ...[0, 1, 2].map(i => VG_EACH(4.85 + i * 0.55, { vgEach: 2, wt: 4, str: 0, mag: 0.65, sfx: 'vgBloom', wind: -1.6, keys: [[0, i % 2 ? 'ulHold' : 'ulHold2', 0.2]] })),
-      ...[0, 1, 2].map(i => VG_EACH(7.25 + i * 0.48, { vgEach: 3, wt: 9, str: 0, mag: 1.15, sfx: 'vgBigBloom', wind: -2.0, shock: false,
-        keys: i ? [[0, 'ulCall2', 0.1]] : [[-0.5, 'ulRaise', 0.3], [0, 'ulCall', 0.08, 'in']] })),
+      ...[0, 1, 2].map(i => VG_EACH(4.7 + i * 0.55, { vgEach: 1, wt: 4, str: 0, mag: 0.65, sfx: 'vgBloom', wind: -1.6, keys: [[0, i % 2 ? 'ulHold2' : 'ulHold', 0.2]] })),
+      ...[0, 1, 2].map(i => VG_EACH(6.35 + i * 0.55, { vgEach: 2, wt: 4, str: 0, mag: 0.65, sfx: 'vgBloom', wind: -1.6, keys: [[0, i % 2 ? 'ulHold' : 'ulHold2', 0.2]] })),
+      ...[0, 1, 2].map(i => VG_EACH(10.55 + i * 0.62, { vgEach: 3, wt: 9, str: 0, mag: 1.15, sfx: 'vgBigBloom', wind: -2.0, shock: false,
+        keys: i ? [[-0.25, 'ulCall2', 0.15], [0, 'ulCall', 0.08, 'in']] : [[-2.2, 'ulRaise', 0.5], [-0.9, 'ulRaise2', 0.4], [-0.25, 'ulCall2', 0.15], [0, 'ulCall', 0.08, 'in']] })),
     ],
-    tail: [[0.6, 'ulDark', 0.4], [1.7, 'ulLower', 1.1], [2.5, 'bowLow', 0.8, 'out']], end: 2.55,
+    tail: [[0.55, 'ulGather', 0.35], [0.85, 'ulShut', 0.12, 'in'], [2.2, 'ulDark', 0.6], [3.0, 'ulLower', 0.8], [3.8, 'bowLow', 0.8, 'out']], end: 3.85,
+  },
+  // (his poses through it are set by the view from a.vgD: js/foes/stranger2-fx.js vgDespPose)
+  vgDesp: {
+    name: 'All Souls', who: 'stranger', ranged: true, delay: 0.6, plan: vgDespPlan, banner: true, vgNoVerse: true, vgDesp: true,
+    lead: [[0.5, 'dsStagger', 0.4], [1.3, 'dsLift', 0.6, 'out'], [1.7, 'dsCrush', 0.1, 'in'], [2.9, 'dsRise', 0.9, 'out']],
+    blows: [
+      ...[0, 1, 2].map(i => VG_EACH(5.0 + i * 0.5, { vgEach: 1, wt: 4, str: 0, mag: 0.75, sfx: 'vgBloom', wind: -1.2, keys: [[0, i % 2 ? 'dsCall2' : 'dsCall', 0.15]] })),
+      ...[0, 1, 2].map(i => VG_EACH(6.5 + i * 0.5, { vgEach: 2, wt: 4, str: 0, mag: 0.75, sfx: 'vgBloom', wind: -1.2, keys: [[0, i % 2 ? 'dsCall' : 'dsCall2', 0.15]] })),
+      ...[0, 1, 2].map(i => VG_EACH(11.0 + i * 2.5, { vgEach: 3, wt: 6, str: 1.2, mag: 0, sfx: 'vgBlinkHit', wind: -1.4, keys: [[-1.4, 'dsHold', 0.1, 'out'], [-0.15, 'dsCharge', 0.85, 'io'], [0, 'dsPush', 0.07, 'in']] })),
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => VG_EACH(21.9 + i * 0.75, { vgEach: false, vgOrb: true, wt: 5, str: 0, mag: 0.9, sfx: 'vgBlinkHit', wind: -0.8, shock: false,
+        keys: i ? [[0, i % 2 ? 'dsCall2' : 'dsCall', 0.15]] : [[-3.95, 'dsSunUp', 0.8, 'out'], [-2.85, 'dsSun', 0.3], [-1.6, 'dsRise', 0.12, 'in'], [0, 'dsCall', 0.15]] })),
+    ],
+    tail: [[0.7, 'dsKneel', 0.7, 'out'], [1.5, 'dsKneel2', 0.6, 'io'], [2.2, 'dsKneel', 0.6, 'io'], [2.9, 'dsKneel2', 0.6, 'io']], end: 3.1,
   },
 });
 
@@ -283,7 +329,8 @@ function vgAi(F, u) {
   const m = u.mem; m.n = (m.n || 0) + 1;
   const pick = id => { m.prev2 = m.prev; m.prev = id; (m.at = m.at || {})[id] = m.n; return id; };
   const since = id => m.n - ((m.at && m.at[id]) || -99);
-  if (u.minHp && u.hp <= u.minHp && !m.vgUltUsed) { m.vgUltUsed = true; return pick('vgUlt'); }
+  if (u.hp <= 1 && !m.vgDespUsed) { m.vgDespUsed = true; return pick('vgDesp'); }          // (2026-12-10) at 1 health: All Souls
+  if (u.hp <= u.hpMax * 0.3 && !m.vgUltUsed) { m.vgUltUsed = true; return pick('vgUlt'); }
   if (u.hp <= u.hpMax * 0.6 && !m.vgVigil) { m.vgVigil = true; return pick('vgVigil'); }
   if ((u.vgVerse || 0) >= VG_VERSES) return pick('vgHymn');
   if (m.n === 1) return pick('vgCenser');
@@ -298,9 +345,12 @@ function vgAi(F, u) {
   return pick(L[Math.floor(F.rng() * L.length)] || pool[0]);
 }
 
-KITS.stranger = { name: 'The Stranger', art: 'stranger', boss: true, vgNew: true, hp: 24000, stats: { str: 116, mag: 128, def: 24, res: 30, spd: 31 }, stagger: 70,
-  weak: ['storm'], resist: ['fire'], yields: 0.3,
-  moves: ['vgCenser', 'vgVault', 'vgWindow', 'vgKind', 'vgVerse', 'vgVigil', 'vgKeep', 'vgProcess', 'vgDark', 'vgWick', 'vgHymn', 'vgUlt'], ai: vgAi };
+KITS.stranger = { name: 'The Stranger', art: 'stranger', boss: true, vgNew: true, hp: 24000,          // (2026-12-10: the user wants the area boss long: he now goes all the way to 1)
+  stats: { str: 93, mag: 102,          // (2026-12-10: hits x0.8 for the longer fight; 60% timing clears about 1 in 10: "you should have to be able to parry to win")
+  def: 24, res: 30, spd: 31 }, stagger: 70,
+  weak: ['storm'], resist: ['fire'], yields: 1e-9, immune: ['burn'],          // (2026-12-10: he can't go below 1 health; there, All Souls, then he yields)
+           // (v0.87.4) his own fire: can't be Burned
+  moves: ['vgCenser', 'vgVault', 'vgWindow', 'vgKind', 'vgVerse', 'vgVigil', 'vgKeep', 'vgProcess', 'vgDark', 'vgWick', 'vgHymn', 'vgUlt', 'vgDesp'], ai: vgAi };
 // a kept lantern: hung out of reach (aloft: swords do little; arrows and spells full), no turns of its own (passive)
 KITS.keptlamp = { name: 'Kept Lantern', art: 'keptlamp', hp: 150, stats: { str: 0, mag: 0, def: 10, res: 10, spd: 10 }, stagger: 0,
   passive: true, aloft: 0.12, immune: ['sleep', 'confused', 'stun', 'frozen', 'burn', 'poison', 'blind', 'silence', 'weak', 'vuln'], moves: [], ai: () => null };
@@ -397,6 +447,7 @@ function vgBreak(F, L) {
         if (!m.vgNoVerse && (m.vgVerse || B.mem.vgVigilAt)) { const n0 = B.vgVerse || 0; B.vgVerse = Math.min(VG_VERSES, n0 + 1 + (m.vgVerse || 0)); if (B.vgVerse !== n0) fightEmit(F, 'vgVerse', { unit: B, n: B.vgVerse }); }
         if (m === MOVES.vgHymn) { B.vgVerse = 0; fightEmit(F, 'vgVerse', { unit: B, n: 0, sung: true }); }
         if (m.vgUlt) B.mem.vgUltDone = true;
+        if (m.vgDesp) B.mem.vgDespDone = true;
         for (const L of vgLamps(F)) if (!L.down && L.keeps && --L.vgDim <= 0) {
           const h = L.keeps; h.vgLost = true; h.vgKept = null; vgDormant(L);
           fightEmit(F, 'vgLost', { unit: h, lamp: L });
@@ -405,9 +456,13 @@ function vgBreak(F, L) {
     }
     // (one raised some other way, or gone to the bench: the lantern lets them go)
     for (const L of vgLamps(F)) if (!L.down && L.keeps && !L.keeps.down) { L.keeps.vgKept = null; vgDormant(L); }
-    const hold = B && !(B.mem && B.mem.vgUltDone) && B.minHp;
+    // (2026-12-10) his yield is held until All Souls is done, and then only if one of them is still standing: with none,
+    // the fight is lost (the engine's check after this)
+    const hold = B && B.minHp && (!(B.mem && B.mem.vgDespDone) || !F.living('hero').length);
     if (hold) { const mh = B.minHp; B.minHp = 0; try { se0(F, a); } finally { B.minHp = mh; } }
     else se0(F, a);
+    // (2026-12-10) brought to 1 health: he acts next, whatever the turn order says
+    if (B && !B.down && B.hp <= 1 && !(B.mem && B.mem.vgDespUsed) && F.living('hero').length) { B.next = Math.min(B.next, F.now); B.stun = 0; if (B.fx) { delete B.fx.sleep; delete B.fx.stun; delete B.fx.frozen; } }
     // he yields: whoever is kept comes back to them, and the lanterns go up
     if (B && B.yielded && !B.vgFreedAll) {
       B.vgFreedAll = true;

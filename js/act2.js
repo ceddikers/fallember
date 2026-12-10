@@ -154,19 +154,19 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
     { pic: 'duelist-mist', desc: 'Mist between tall dark pines. A masked young fencer in a dark coat glides and spins on frozen ground between two Duskwings, his thin blade flashing. The swordsman and the girl mage arrive at the edge of the trees.',
       lines: [
         { who: 'duelist', mood: 'smirk', text: 'Stay back! I\'ve got these two.' },
-        { who: 'mage', mood: 'worried', text: 'There\'s one behind him. Does he know?' },
-        { who: 'hero', mood: 'determined', text: 'No.' },
+        { who: 'mage', mood: 'worried', text: 'Um, there\'s one behind him. Does he know that?' },
+        { who: 'hero', mood: 'determined', text: 'Nope.' },
       ] },
   ],
   // after: he walks with them
   duelistJoin: [
     { pic: 'duelist-join', desc: 'The mist thinning on a pine road. The masked fencer gives a small, showy half bow to the swordsman and the girl mage, his blade resting on his shoulder.',
       lines: [
-        { who: 'duelist', mood: 'bow', text: 'Thanks. I didn\'t see that one. That\'s on me.' },
-        { who: 'duelist', mood: 'neutral', text: 'You\'re going up? So am I. Mind if I walk with you?' },
-        { who: 'mage', mood: 'happy', text: 'Yes! How far up have you been?' },
-        { who: 'duelist', mood: 'smirk', text: 'Past the trees, once. I came back down faster than I went.' },
-        { who: 'hero', mood: 'neutral', text: 'Keep up.' },
+        { who: 'duelist', mood: 'bow', text: 'Thanks, man. I totally didn\'t see that one. That\'s on me.' },
+        { who: 'duelist', mood: 'neutral', text: 'You guys are going up? Me too. Mind if I tag along?' },
+        { who: 'mage', mood: 'happy', text: 'Yes! Wait, how far up have you been?' },
+        { who: 'duelist', mood: 'smirk', text: 'Past the trees, once. I came back down a lot faster than I went up.' },
+        { who: 'hero', mood: 'neutral', text: 'Sure. Just keep up.' },
       ] },
   ],
   // the rival, on the road
@@ -174,20 +174,20 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
     { pic: 'rival-road', desc: 'A misty mountain road. A tall, grinning young swordsman in a long gold-trimmed coat stands in the middle of it, striking a pose, his blade raised and crackling with gold-white lightning. The swordsman, the mage and the masked fencer stop in front of him.',
       lines: [
         { who: 'rival', mood: 'grin', text: 'Hold it! Is that an ember blade? You\'ve got one too?' },
-        { who: 'hero', mood: 'deadpan', text: 'Move.' },
-        { who: 'rival', mood: 'posing', text: 'Best sword on the mountain, right here. Here\'s the deal, Matchstick. You and me. Last as long as you can.' },
-        { who: 'duelist', mood: 'neutral', text: 'He\'s good. Look how light he stands.' },
+        { who: 'hero', mood: 'deadpan', text: 'Can you move?' },
+        { who: 'rival', mood: 'posing', text: 'Best sword on the mountain, right here. So here\'s the deal, Matchstick. You and me, and you just have to last as long as you can.' },
+        { who: 'duelist', mood: 'neutral', text: 'Careful, he\'s actually good. Look how light he is on his feet.' },
         { who: 'mage', mood: 'worried', text: 'You don\'t have to fight him. Do you have to fight him?' },
-        { who: 'hero', mood: 'determined', text: 'Yes.' },
+        { who: 'hero', mood: 'determined', text: 'Yeah, kind of.' },
       ] },
   ],
   rivalWon: [
     { pic: 'rival-after', desc: 'The rival sits on a rock on the misty road, laughing, his gold-fire blade across his knees. The white-haired swordsman stands breathing hard, still on guard.',
       lines: [
         { who: 'rival', mood: 'laughing', text: 'Ha! Okay! That\'s enough. I\'m calling it.' },
-        { who: 'rival', mood: 'grin', text: 'One to nothing, me. Don\'t argue. I was going easy. Mostly.' },
-        { who: 'rival', mood: 'generous', text: 'Take this. Nobody lasts that long. You\'re my rival now, Matchstick.' },
-        { who: 'hero', mood: 'deadpan', text: 'I didn\'t ask.' },
+        { who: 'rival', mood: 'grin', text: 'That\'s one to nothing, me. Don\'t argue. I was going easy on you. Mostly.' },
+        { who: 'rival', mood: 'generous', text: 'Here, take this. Nobody\'s lasted that long before. You\'re my rival now, Matchstick.' },
+        { who: 'hero', mood: 'deadpan', text: 'I didn\'t ask for a rival.' },
         { who: 'rival', mood: 'posing', text: 'You didn\'t have to! See you up the road!' },
       ] },
   ],
@@ -195,18 +195,18 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
     { pic: 'rival-after', desc: 'The rival sits on a rock on the misty road, laughing, his gold-fire blade across his knees. The white-haired swordsman is down on one knee.',
       lines: [
         { who: 'rival', mood: 'laughing', text: 'Ha! Not bad! You held on longer than most.' },
-        { who: 'rival', mood: 'generous', text: 'Drink that. I don\'t beat hungry people twice. It looks bad. One to nothing, Matchstick.' },
+        { who: 'rival', mood: 'generous', text: 'Here, drink that. Beating the same guy twice in one day looks bad. One to nothing, Matchstick.' },
         { who: 'hero', mood: 'hurt', text: '...' },
-        { who: 'duelist', mood: 'neutral', text: 'He beat me once too. I lasted less than you.' },
+        { who: 'duelist', mood: 'neutral', text: 'If it helps, he beat me too. I didn\'t last as long as you did.' },
       ] },
   ],
   // after the frozen bearer: the stranger takes the cold sword
   bearerAfter: [
     { pic: 'bearer-sword', desc: 'The frozen mere at night. The ice is cracked open where a frozen armoured knight has fallen. A dark, cold sword lies on the ice. The man in grey kneels beside it with his paper lantern, wrapping it in cloth. The swordsman, the mage and the masked fencer watch.',
       lines: [
-        { who: 'mage', mood: 'surprised', text: 'It\'s him. The lantern man.' },
+        { who: 'mage', mood: 'surprised', text: 'Wait, it\'s him. The guy with the lantern.' },
         { who: 'stranger', mood: 'thankful', text: 'You found him. Thank you. He has been standing in that ice for a very long time.' },
-        { who: 'hero', mood: 'neutral', text: 'The sword\'s cold.' },
+        { who: 'hero', mood: 'neutral', text: 'His sword\'s cold.' },
         { who: 'stranger', mood: 'sad', text: 'It is. When a bearer doesn\'t come home, sometimes the ember goes out. May I take it somewhere safe?' },
         { who: 'duelist', mood: 'cold', text: 'Safe where?' },
         { who: 'stranger', mood: 'smile', text: 'The Abbey. We look after them. Someone ought to. Would you like to see it one day?' },

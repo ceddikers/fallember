@@ -76,7 +76,8 @@ Object.assign(MOVES, {
     note: "Time it right for 2 Marks. The target's next turn also comes later.",
     lead: [[0.08, 'ready', 0.07], [0.24, 'dash', 0.15, 'out']],
     blows: [
-      { at: 0.98, input: 'press', wt: 5, str: 1.3, mark: 2, push: { clean: 0.35, good: 0.15 }, wind: -0.5, sfx: 'windA', thrust: true,
+      { at: 0.98, input: 'press', wt: 5, str: 1.3, mark: 2, push: { clean: 0.7, good: 0.35 }, wind: -0.5,          // (v0.87.3: was 0.35/0.15)
+      sfx: 'windA', thrust: true,
         keys: [[-0.56, 'feint', 0.1], [-0.36, 'settle', 0.14], [-0.14, 'thG', 0.1], [0, 'th', 0.045, 'in'], [0.1, 'thF', 0.05, 'out']] },
     ],
     tail: [[0.22, 'settle', 0.1], [0.42, 'home', 0.18]], end: 0.44,
@@ -298,7 +299,8 @@ Object.assign(MOVES, {
     note: "Time it right and the target's next turn comes later.",
     lead: [[0.12, 'nock', 0.1]],
     blows: [
-      { at: 0.8, input: 'hold', wt: 6, str: 1.69, push: { clean: 0.45, good: 0.2 }, wind: -0.56, sfx: 'draw', arrow: 1, low: true,
+      { at: 0.8, input: 'hold', wt: 6, str: 1.69, push: { clean: 0.9, good: 0.45 },          // (v0.87.3: was 0.45/0.2)
+      wind: -0.56, sfx: 'draw', arrow: 1, low: true,
         keys: [[-0.5, 'drawLo', 0.14], [-0.05, 'fullLo', 0.4], [0, 'looseLo', 0.045, 'in'], [0.1, 'looseLoF', 0.06, 'out']] },
     ],
     tail: [[0.26, 'settle', 0.12], [0.46, 'idle', 0.18]], end: 0.5,
@@ -448,14 +450,14 @@ Object.assign(MOVES, {
   mendLight: {
     name: 'Mending Light', who: 'healer', ranged: true, cost: 0, resCost: 2, delay: 0.8, kind: 'song', noCut: true, ally: true,
     hint: 'Heals one of the party. Spends 2 Resonance. A song of three notes.',
-    note: 'A strong heal. Better timing heals more. Also removes Slow.',
+    note: 'A strong heal. Better timing heals more. If no note is missed, it also cures the newest curable effect on them.',
     song: { start: 0.4, rest: 0.5, pats: [[0, 0.25, 0.5], [0, 0.5, 0.75], [0, 0.25, 0.75]], notes: [[78, 81, 86], [86, 81, 78], [74, 78, 81]] },
     lead: [[0.14, 'ready', 0.12]],
     blows: [
       { at: 1.4, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[-0.04, 'tollUp', 0.04], [0, 'toll', 0.03, 'in']] },
       { at: 1.65, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[-0.04, 'tollUp', 0.04], [0, 'toll', 0.03, 'in']] },
       { at: 1.9, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[-0.04, 'tollUp', 0.04], [0, 'toll', 0.03, 'in']] },
-      { at: 2.35, input: 'auto', wt: 0, heal: 2.2, cleanse: true, glowOn: true, body: true, keys: [[-0.14, 'raiseUp', 0.1], [0, 'raise', 0.05, 'in'], [0.2, 'raiseF', 0.12, 'out']] },
+      { at: 2.35, input: 'auto', wt: 0, heal: 2.2, cleanse: 'last', glowOn: true, body: true, keys: [[-0.14, 'raiseUp', 0.1], [0, 'raise', 0.05, 'in'], [0.2, 'raiseF', 0.12, 'out']] },
     ],
     tail: [[0.36, 'settle', 0.14], [0.6, 'idle', 0.2]], end: 0.64,
   },
@@ -463,7 +465,7 @@ Object.assign(MOVES, {
   benediction: {
     name: 'Benediction', who: 'healer', ranged: true, cost: 0, resCost: 4, delay: 1, kind: 'song', noCut: true, ally: true, party: true,
     hint: 'Heals the whole party. Spends 4 Resonance. A song of four notes.',
-    note: 'Heals the whole party. Better timing heals more. Also removes Slow.',
+    note: 'Heals the whole party. Better timing heals more. If no note is missed, it also cures every curable effect on the party.',
     song: { start: 0.4, rest: 0.5, pats: [[0, 0.25, 0.5, 1.0], [0, 0.5, 0.75, 1.0], [0, 0.25, 0.75, 1.25]], notes: [[74, 78, 81, 86], [86, 81, 78, 81], [78, 81, 86, 90]] },
     lead: [[0.14, 'ready', 0.12]],
     blows: [
@@ -480,7 +482,7 @@ Object.assign(MOVES, {
   blessing: {
     name: "Lantern's Blessing", who: 'healer', ranged: true, cost: 2, delay: 0.8, kind: 'song', noCut: true, ally: true,
     hint: 'One of the party hits harder. A song of three quick notes.',
-    note: 'They hit harder for 2 attacks, or 3 if every press is clean.',
+    note: 'If no press is missed, they hit harder for 2 attacks, or 3 if every press is clean.',
     song: { start: 0.4, rest: 0.4, pats: [[0, 0.25, 0.5], [0, 0.25, 0.75]], notes: [[81, 83, 86], [86, 83, 81]] },
     lead: [[0.14, 'ready', 0.12]],
     blows: [
@@ -530,7 +532,7 @@ Object.assign(MOVES, {
   daybreak: {
     name: 'Daybreak', who: 'healer', ranged: true, cost: 6, delay: 1.4, kind: 'ult', ult: true, noCut: true, keyed: true, all: true, ultWord: 'TOLL',
     hint: 'Press each of the five keys as its square closes. The rest plays out by itself.',
-    note: 'Brings back fallen allies, heals the party, and hits every enemy.',
+    note: 'Brings back fallen allies, heals the party, and hits every enemy. If no key is missed, it also cures every curable effect on the party.',
     qte: { groups: [[0, 1, 2, 3, 4]], style: 'arc' },
     lead: [[0.14, 'ready', 0.12]],
     blows: [

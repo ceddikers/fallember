@@ -1843,6 +1843,7 @@ const OPT_TABS = [['battle', 'Battle'], ['display', 'Display'], ['sound', 'Sound
 const Options = {
   open: false, row: 0, tab: 'battle',
   rows: [
+    { label: 'Back to title', tab: null, only: () => App.screen === 'town', get: () => '', step() { Options.open = false; Bank.save(); Title.open(); }, hint: 'Go back to the title screen to change save slot. Everything is saved.' },          // (2026-12-10: save slots)
     { label: 'Stop the lesson', tab: null, only: () => App.screen === 'fight' && App.runKind === 'lesson' && typeof Tutorial !== 'undefined' && Tutorial.course && Tutorial.leavable(), get: () => '', step() { Options.open = false; Sfx.play('uiBack'); Tutorial.done(); }, hint: 'Leave this lesson and go back to the Yard.' },          // (2026-12-10: Escape no longer stops it)
     { label: 'Timing windows', tab: 'battle', get: () => Settings.windows[0].toUpperCase() + Settings.windows.slice(1), step(d) { const L = ['strict', 'normal', 'generous', 'assist']; Settings.windows = L[clamp(L.indexOf(Settings.windows) + d, 0, 3)]; }, hint: () => Settings.windows === 'assist' ? 'Assist: presses count as in time much further from the landing. The clean window stays as tight as Generous.' : 'How close to the landing a press must be.' },
     { label: 'Timing offset', tab: 'battle', get: () => (Settings.offset > 0 ? '+' : '') + Settings.offset + ' ms', step(d) { Settings.offset = clamp(Settings.offset + d * 5, -150, 150); }, hint: 'Raise it if well-timed presses are judged late.' },
@@ -2316,7 +2317,7 @@ function boot() {
     if ((e.code === 'FullscreenKey' || (e.code === 'KeyF' && !(Settings.keys || {}).fullscreen)) && !(App.screen === 'fight' && keyedNow())) { toggleFullscreen(); return; }          // (v0.32.0)
     if (e.code === 'KeyG' && App.screen !== 'title' && App.screen !== 'cutscene' && !(App.screen === 'fight' && keyedNow())) { Glossary.show(Tips.hovered); return; }
     if (App.screen !== 'fight') {
-      if (e.code === 'Escape' && App.screen !== 'title') { Options.open = true; Sfx.play('ui'); return; }          // (2026-12-10) Escape is always Options; Shift skips a scene or goes back
+      if (e.code === 'Escape') { Options.open = true; Sfx.play('ui'); return; }          // (2026-12-10) Escape is always Options; Shift skips a scene or goes back
       if (Coach.on && App.screen !== 'title' && App.screen !== 'cutscene') { Coach.key(e.code); return; }          // (v0.86.0, plan 34) a lesson on a run screen or in town
       // between a run's fights, or in town (where Escape first steps back out of a place)
       if (e.code === 'KeyO') { Options.open = true; Sfx.play('ui'); }
@@ -2365,7 +2366,7 @@ function boot() {
     }
     if (Options.open) { Options.click(...artXY(e), e.button); return; }
     if (Glossary.open) { if (e.button === 2) Glossary.close(); else Glossary.click(...artXY(e)); return; }
-    if (App.screen === 'title') { Title.go(); return; }
+    if (App.screen === 'title') { Title.click(...artXY(e), e.button); return; }
     if (App.screen === 'cutscene') { Cutscene.key('Space'); return; }
     if (App.screen === 'town') { Town.click(...artXY(e), e.button); return; }
     // (v0.84.0) on a run's map taller than its window, a press on the map may be a drag that looks over it: the click

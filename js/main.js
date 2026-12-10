@@ -604,16 +604,19 @@ function drawHud(t) {
   // (Clair Obscur's "Attacks slowly"): held a little longer, long enough to read.
   {
     const a = F.act, q = a ? F.t - a.t0 : 9;
-    const tell = a && a.actor.side === 'enemy' && Settings.foeTells !== false && typeof foeTell === 'function' ? foeTell(a) : null, hold = tell ? 2.3 : 1.5;
-    if (a && a.actor.side === 'enemy' && !a.move.banner && a.move.name && q < hold && !F.over && cutK <= 0) {
+    // (2026-12-10) a fighter who shouts his moves (the rival: move.call) already says the name, so the plate keeps only the
+    // line; when he lies (duel 2: a.rv2call.lie), the line is the move he called, so the plate lies with him
+    const lie = a && a.rv2call && a.rv2call.lie, called = a && typeof a.move.call === 'string';
+    const tell = a && a.actor.side === 'enemy' && Settings.foeTells !== false && typeof foeTell === 'function' ? foeTell(a, lie || a.id) : null, hold = tell ? 2.3 : 1.5;
+    if (a && a.actor.side === 'enemy' && !a.move.banner && a.move.name && (tell || !called) && q < hold && !F.over && cutK <= 0) {
       const boss = KITS[a.actor.kind].boss, y = (boss ? 84 : 60) + offTop, al = Math.min(1, Math.floor(q / 0.12 * 3) / 3, q > hold - 0.2 ? Math.ceil((hold - q) / 0.2 * 3) / 3 : 1);
-      const txt = a.move.name.toUpperCase(), lines = tell ? uiWrapLines(tell, 330) : [];
-      const w = Math.max(uiTextW(txt, { track: 1 }), ...lines.map(l => uiTextW(l))) + 18, h = 13 + lines.length * 11;
+      const txt = called && tell ? '' : a.move.name.toUpperCase(), lines = tell ? uiWrapLines(tell, 330) : [];
+      const w = Math.max(txt ? uiTextW(txt, { track: 1 }) : 0, ...lines.map(l => uiTextW(l))) + 18, h = (txt ? 13 : 2) + lines.length * 11, ly = txt ? y + 11 : y;
       G.save(); G.globalAlpha = al;
       uiBox(Math.round(AW / 2 - w / 2), y - 9, w, h, 'rgba(10,6,7,0.78)');
       uiBox(Math.round(AW / 2 - w / 2), y - 10, w, 1, '#e8503a');
-      uiText(txt, AW / 2, y, { color: '#ffd8c8', edge: 'line', align: 'center', track: 1 });
-      lines.forEach((l, i) => uiText(l, AW / 2, y + 11 + i * 11, { color: '#f4e6cc', edge: 'line', align: 'center' }));
+      if (txt) uiText(txt, AW / 2, y, { color: '#ffd8c8', edge: 'line', align: 'center', track: 1 });
+      lines.forEach((l, i) => uiText(l, AW / 2, ly + i * 11, { color: '#f4e6cc', edge: 'line', align: 'center' }));
       G.restore();
     }
   }

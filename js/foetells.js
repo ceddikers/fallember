@@ -284,9 +284,10 @@ function foeTellName(kind, start) {
   const the = /^The /.test(n) ? n.slice(4) : n;
   return (start ? 'The ' : 'the ') + the;
 }
-// The line for an enemy's action (a: F.act), with its name put in; null when the move has none.
-function foeTell(a) {
-  const s = a && FOE_TELLS[a.id];
+// The line for an enemy's action (a: F.act), with its name put in; null when the move has none. id: another move's line
+// (the rival's lies: the move he called, not the one he does)
+function foeTell(a, id) {
+  const s = a && FOE_TELLS[id || a.id];
   if (!s) return null;
   return s.replace(/\{N\}/g, () => foeTellName(a.actor.kind, true)).replace(/\{n\}/g, () => foeTellName(a.actor.kind, false));
 }

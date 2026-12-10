@@ -30,7 +30,9 @@ const Music = {
     if (fb && KITS.bearer && KITS.bearer.coffins) { const G = fb.mem && fb.mem.under; return fb.down || (G ? F.t >= G.drive : fb.mem && fb.mem.phase >= 2) ? 'boss-bearer-2' : 'boss-bearer'; }
     if (fb) return fb.down || (KITS.bearer && KITS.bearer.darkBlade && !fb.dark) ? 'boss-trio-2' : 'boss-trio';
     // (v0.53.x) the rival's duel, one on one: "Crossed Blades", then "Steel Unbound" from his half health
-    if (has('rival') || (Run.s && Run.s.duel)) return this.turned(F) ? 'boss-rival-2' : 'boss-rival';
+    // (plan 25) duel 2, in area 2: "Encore", then "Heaven's Applause" from his half health (js/songs/boss-rival.js)
+    const area2 = typeof areaOf === 'function' && Run.s && areaOf(Run.s) === 2;
+    if (has('rival') || (Run.s && Run.s.duel)) return area2 ? (this.turned(F) ? 'boss-rival-b-2' : 'boss-rival-b') : this.turned(F) ? 'boss-rival-2' : 'boss-rival';
     // (plan 18, stranger) his lamps going out doesn't turn it: his second phase does (72% of his health)
     const sg = has('stranger');
     const vg = sg && sg.mem && sg.mem.vgVigilAt;          // (plan 22, stranger) rebuilt: "The Vigil" from the moment the Vigil's lanterns rise, to the end
@@ -44,6 +46,7 @@ const Music = {
     const hu = has('hunter');
     if (hu) return hu.down || hu.hp <= hu.hpMax / 2 ? 'boss-duskwing-2' : 'boss-duskwing';
     // (v0.64.1) each elite has its own theme (js/songs/elites.js); before the Abbey's bells, so the Wardens play theirs
+    if (has('smith')) return 'elite-smith';          // (plan 25) the Ember Smith, "Hammer Song" (js/songs/area2.js)
     if (has('ogre')) return 'elite-ogre';
     if (has('stag')) return 'elite-stag';
     if (has('roof')) return 'elite-roof';
@@ -53,6 +56,7 @@ const Music = {
     const field = typeof Stage !== 'undefined' ? Stage.field : null;
     if (field === 'abbey') return 'bells';
     if (App.runKind === 'elite') return 'elite';
+    if (area2 && Run.s.act === 4 && App.runKind !== 'boss') return 'fight-ash';          // (plan 25) the Ash Flats' fights, "Ash on the Wind"
     if (field === 'mine') return 'fight-deep';
     if (field === 'mistpine' || field === 'mere') return 'fight-mist';
     return 'fight';
@@ -80,10 +84,11 @@ const Music = {
     return foes.some(u => u.down) || hp <= max / 2;
   },
   // What may come next from each song, loaded ahead so a fight never starts in silence
-  NEXT: { title: ['street', 'yard', 'story'], street: ['road', 'fight', 'yard'], road: ['fight', 'won', 'fallen', 'elite', 'elite-ogre', 'elite-stag', 'elite-roof', 'elite-wardens', 'boss', 'boss-shell', 'shop', 'rest', 'event', 'treasure', 'fight-mist', 'fight-deep', 'boss-trio', 'boss-duskwing', 'boss-stranger', 'boss-sable', 'boss-bearer', 'bells', 'camp', 'story', 'ember'],
+  NEXT: { title: ['street', 'yard', 'story'], street: ['road', 'fight', 'yard'], road: ['fight', 'won', 'fallen', 'elite', 'elite-ogre', 'elite-stag', 'elite-roof', 'elite-wardens', 'elite-smith', 'fight-ash', 'boss-rival-b', 'boss', 'boss-shell', 'shop', 'rest', 'event', 'treasure', 'fight-mist', 'fight-deep', 'boss-trio', 'boss-duskwing', 'boss-stranger', 'boss-sable', 'boss-bearer', 'bells', 'camp', 'story', 'ember'],
     fight: ['won', 'fallen', 'road'], elite: ['won', 'fallen'], 'elite-ogre': ['won', 'fallen'], 'elite-stag': ['won', 'fallen'], 'elite-roof': ['won', 'fallen'], 'elite-wardens': ['won', 'fallen'], 'fight-mist': ['won', 'fallen'], 'fight-deep': ['won', 'fallen'], bells: ['won', 'fallen'], yard: ['won', 'story', 'street'],
     boss: ['boss-2', 'won', 'fallen'], 'boss-2': ['won', 'fallen'], 'boss-shell': ['boss-shell-2', 'won', 'fallen'], 'boss-shell-2': ['won', 'fallen', 'lantern'],
     'boss-trio': ['boss-trio-2', 'won', 'fallen'], 'boss-trio-2': ['won', 'fallen', 'lantern'], 'boss-rival': ['boss-rival-2', 'won', 'fallen', 'story'], 'boss-rival-2': ['won', 'fallen', 'story'],
+    'boss-rival-b': ['boss-rival-b-2', 'won', 'fallen', 'story'], 'boss-rival-b-2': ['won', 'fallen', 'story'], 'elite-smith': ['won', 'fallen'], 'fight-ash': ['won', 'fallen', 'road'],          // (plan 25)
     'boss-sable': ['boss-sable-2', 'won', 'fallen', 'road'], 'boss-bearer': ['boss-bearer-2', 'won', 'fallen', 'lantern'], 'boss-bearer-2': ['won', 'fallen', 'lantern'], 'boss-sable-2': ['won', 'fallen', 'road'],
     'boss-stranger': ['boss-stranger-2', 'boss-stranger-vigil', 'won', 'fallen', 'lantern'], 'boss-stranger-2': ['won', 'fallen', 'lantern'], 'boss-stranger-vigil': ['won', 'fallen', 'lantern'],          // (plan 22, stranger: the Vigil)
     'boss-duskwing': ['boss-duskwing-2', 'won', 'fallen'], 'boss-duskwing-2': ['won', 'fallen'],

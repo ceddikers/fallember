@@ -590,7 +590,7 @@ const MOVES = {
 const POUCH = {
   potion:  { name: 'Potion',        heal: 0.35,   hint: 'Heals 35% of max HP.',               tones: ['#ffffff', '#ff9aa8', '#c83a52'] },
   draught: { name: 'Focus Draught', focus: 3,     hint: 'Gives 3 Focus.',                     tones: ['#ffffff', '#ffe08a', '#c88a2a'] },
-  clear:   { name: 'Clearwater',    cleanse: true, hint: 'Clears poison, blind, sleep and other bad statuses.', tones: ['#ffffff', '#a8e8ff', '#3a8ac8'] },
+  clear:   { name: 'Clearwater',    cleanse: true, hint: 'Clears Poison, Blind, Sleep and other bad effects.', tones: ['#ffffff', '#a8e8ff', '#3a8ac8'] },
   ash:     { name: 'Rising Ash',    raise: 0.3,   hint: 'Brings a fallen ally back with 30% of max HP.', tones: ['#ffffff', '#ffc070', '#e0503a'] },
   // (v0.63.0) only from the road (js/roadevents.js: the peddler's mule); listed once there is some
   honey:   { name: 'Honey',         heal: 0.2, focus: 2, rare: true, hint: 'Heals 20% of max HP and gives 2 Focus.', tones: ['#fff4c8', '#ffc850', '#c87a1a'] },
@@ -651,7 +651,7 @@ const PARTY_HP = 1.6, PARTY_STR = 1.9, PARTY_SPD = 1.0;
 const PARTY3_HP = 2.5, PARTY3_STR = 2.9;
 // (v0.38.0) Where the party stands: he is at the front in the middle, the other two behind him, one up and one down
 // (the user's sketch). Whoever else has joined waits off the stage (bench) and can be swapped in.
-const PARTY_SLOTS = [{ dx: -10, dy: -40 }, { dx: 12, dy: 42 }], HERO_SLOT = { dx: 32, dy: 1 };          // (v0.38.0: clear of the command menu above and the party panel below)
+const PARTY_SLOTS = [{ dx: -10, dy: -40 }, { dx: 22, dy: 42 }], HERO_SLOT = { dx: 32, dy: 1 };          // (v0.38.0: clear of the command menu above and the party panel below; 2026-12-10: the front one 10 px right, it stood on the panel's edge)
 function withParty(def, party, bench) {
   if (!party || !party.length) return def;
   const h = def.heroes[0], out = Object.assign({}, def, { party: true });

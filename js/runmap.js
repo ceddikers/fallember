@@ -252,12 +252,16 @@ function mapStop(type, x, y, state, t, flip) {
 // The legend, on the parchment at the bottom left: each kind of stop, its name and what it gives.
 const MAP_LEGEND = [['fight', 'Fight', 'gold, a boon'], ['elite', 'Elite', 'more gold, rare'], ['event', 'Event', 'a choice'], ['rest', 'Rest', 'heal or train'], ['shop', 'Shop', 'spend gold'], ['treasure', 'Treasure', 'gold, rare'], ['boss', 'Boss', 'ends the area']];
 // (v0.84.0) the new kinds, after the old ones
-MAP_LEGEND.splice(MAP_LEGEND.length - 1, 0, ['unknown', 'Unknown', 'anything'], ['well', 'Ember Well', 'heal or ult'], ['smith', 'Smith', 'temper gear']);
+MAP_LEGEND.splice(MAP_LEGEND.length - 1, 0, ['unknown', 'Unknown', 'anything'], ['well', 'Ember Well', 'heal or ultimate'], ['smith', 'Smith', 'temper gear']);
 // (v0.83.0) on: the kind of the chosen stop, whose row is lit (a red ink band and a mark), in place of the side panel's NEXT
 // (v0.84.0) kinds: only the kinds on this map are listed (always the boss); y is now the legend's foot
-function mapLegend(x, foot, on, kinds) {
+// (2026-12-10) under: (x, y, w, h) => true when a stop sits under the legend; then it fades back so the stop shows
+function mapLegend(x, foot, on, kinds, under) {
   const rows = MAP_LEGEND.filter(([type]) => type === 'boss' || !kinds || kinds.has(type));
   const RH = 14, W = 146, H = 28 + rows.length * RH, y = foot - H;
+  const dim = under && under(x - 8, y - 8, W + 16, H + 16);
+  const a0 = UIA.tween('map.legend', dim ? 0.22 : 1, 0.25, 0.01);
+  UI.g.save(); UI.g.globalAlpha *= a0;
   // a cartouche: its own clean sheet laid over the land, with a shadow
   uiBox(x + 2, y + 2, W, H, 'rgba(60,36,18,0.35)');
   uiBox(x, y, W, H, '#e6d2aa');
@@ -274,4 +278,5 @@ function mapLegend(x, foot, on, kinds) {
     uiText(name, x + 28, yy + 3, { color: lit ? '#8a1e10' : '#2a1810' });
     uiText(what, x + W - 6, yy + 3, { color: lit ? '#5a2010' : '#6a4a30', align: 'right' });
   });
+  UI.g.restore();
 }

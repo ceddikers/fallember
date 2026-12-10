@@ -298,7 +298,7 @@ function vgAi(F, u) {
   return pick(L[Math.floor(F.rng() * L.length)] || pool[0]);
 }
 
-KITS.stranger = { name: 'The Stranger', art: 'stranger', boss: true, vgNew: true, hp: 20000, stats: { str: 100, mag: 110, def: 24, res: 30, spd: 31 }, stagger: 70,
+KITS.stranger = { name: 'The Stranger', art: 'stranger', boss: true, vgNew: true, hp: 24000, stats: { str: 116, mag: 128, def: 24, res: 30, spd: 31 }, stagger: 70,
   weak: ['storm'], resist: ['fire'], yields: 0.3,
   moves: ['vgCenser', 'vgVault', 'vgWindow', 'vgKind', 'vgVerse', 'vgVigil', 'vgKeep', 'vgProcess', 'vgDark', 'vgWick', 'vgHymn', 'vgUlt'], ai: vgAi };
 // a kept lantern: hung out of reach (aloft: swords do little; arrows and spells full), no turns of its own (passive)

@@ -96,7 +96,7 @@ for (const id in GEAR) {
   const line = lv => Object.entries(gearStat(G, lv)).map(e => statText(e[0], e[1])).join(', ');
   let mats = 0, emb = 0;
   for (let lv = 0; lv < TEMPER_MAX; lv++) { const C = temperCost(G, lv); emb += C.embers; for (const e of C.needs) mats += e[1]; }
-  out.push('  ' + RARITY[G.rar].name + ' ' + SLOT_NAME[G.slot].toLowerCase() + '  ' + G.name + ':  ' + line(0) + '  |  +5: ' + line(5) + '  |  ' + (G.relic ? 'relic' : G.needs.map(e => e[1] + ' ' + ITEMS[e[0]].name).join(', ') + ', ' + G.embers + ' embers') + '  |  to +5: ' + (mats ? mats + ' more, ' : '') + emb + ' embers');
+  out.push('  ' + RARITY[G.rar].name + ' ' + SLOT_NAME[G.slot].toLowerCase() + '  ' + G.name + ':  ' + line(0) + '  |  +5: ' + line(5) + '  |  ' + (G.relic ? 'relic' : G.base ? 'base gear' : G.needs.map(e => e[1] + ' ' + ITEMS[e[0]].name).join(', ') + ', ' + G.embers + ' embers') + '  |  to +5: ' + (mats ? mats + ' more, ' : '') + emb + ' embers');
 }
 out.push('  recipes and effects that name something missing: ' + gearBad);
 // (v0.41.0) every weapon has a look, ten or more for each fighter; every move learned exists and is in its fighter's arts

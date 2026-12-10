@@ -421,7 +421,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
       g.restore();
     }
     if (this.phase === 'choose') this.drawChoice();
-    else uiText('Space: next   Esc: skip', AW - 10, AH - 8, { color: HY.dim, align: 'right' });
+    else uiText('Space: next  ·  Shift: skip', AW - 10, AH - 8, { color: HY.dim, align: 'right' });
     // up out of black at the start, down into it at the end
     const dark = Math.max(1 - smooth((t - 0.2) / 1.4), smooth((t - this.out) / 0.9));
     if (dark > 0.004) { g.save(); g.globalAlpha = dark; uiBox(0, 0, AW, AH, '#05040a'); g.restore(); }
@@ -451,7 +451,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
       else if (ACT_KEYS.has(code)) this.pick(this.sel);
       return true;
     }
-    if (code === 'Escape' || DODGE_KEYS.has(code)) {
+    if (DODGE_KEYS.has(code)) {
       // skip to the choice, or to the end of what follows it
       Sfx.play('uiBack');
       this.t0 = App.wall - (this.phase === 'intro' ? this.T.choice : this.out);
@@ -477,7 +477,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
   hover(x, y) { if (this.phase !== 'choose') return; const i = this.rowAt(x, y); if (i >= 0 && i !== this.sel) { this.sel = i; Sfx.play('uiMove'); } },
   click(x, y, button) {
     if (this.phase === 'choose') { const i = this.rowAt(x, y); if (i >= 0) { this.sel = i; this.pick(i); } return; }
-    this.key(button === 2 ? 'Escape' : 'Space');
+    this.key(button === 2 ? 'ShiftLeft' : 'Space');
   },
   end() {
     const go = this.go, then = this.then;

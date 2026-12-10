@@ -33,7 +33,7 @@ const PLACES = [
 // (v0.86.1) a stat a piece would raise, and one it would lower
 const GEAR_UP = '#7ee06a', GEAR_DOWN = '#ff6a56';
 const TOWN_TITLE = { town: 'THE TOWN', gate: 'THE GATE', dest: 'DESTINATION', pick: 'THE GATE', forge: 'THE FORGE', craft: 'CRAFT', temper: 'TEMPER', break: 'BREAK DOWN', store: 'THE STOREHOUSE', yard: 'THE YARD',
-  stall: 'THE STALL', trade: 'TRADE UP', archive: 'THE ARCHIVE', hearth: 'THE HEARTH', home: 'HOME', party: 'THE PARTY', arts: 'ARTS', art: 'ARTS', kit: 'THE GATE', charge: 'ULTIMATE CHARGE' };
+  stall: 'THE STALL', trade: 'TRADE UP', archive: 'THE ARCHIVE', hearth: 'THE HEARTH', home: 'HOME', party: 'THE PARTY', arts: 'SKILLS', art: 'SKILLS', kit: 'THE GATE', charge: 'ULTIMATE CHARGE' };
 // (craft is reached from the Forge or from the stall: Town.from says which)
 const TOWN_UP = { town: 'street', gate: 'street', forge: 'street', store: 'street', yard: 'street', pick: 'kit', kit: 'gate', craft: 'forge', temper: 'forge', break: 'forge',
   dest: 'gate', stall: 'street', trade: 'stall', archive: 'street', hearth: 'street', home: 'street', party: 'gate', arts: 'gate', art: 'kit', charge: 'kit' };
@@ -55,7 +55,7 @@ const HEARTH_LINES = [
   { id: 'first', who: 'hero', mood: 'neutral', when: c => c.runs >= 1, text: 'The town at the foot of the cliff road is nearly empty. Two fires are lit: the forge, and this one.' },
   { id: 'mage', who: 'mage', mood: 'happy', opens: 'mage', when: c => c.met, text: 'The girl from the shrine ate at this fire tonight. She is staying. From now on she goes up the road with him.' },
   { id: 'fall', who: 'hero', mood: 'hurt', when: c => !c.won && !c.home, text: 'He fell on the road. The ember in his sword carried him home.' },
-  { id: 'elite', who: 'charm', mood: 'holdup', opens: 'stall', when: c => c.elites >= 1, text: 'Word came down that a golem lies broken on the road. A charm-maker came with it. The stall by the Gate is open.' },
+  { id: 'elite', who: 'charm', mood: 'holdup', opens: 'stall', when: c => c.elites >= 1, text: 'Word came down that one of the big ones on the road is dead. A charm-maker came up from the valley to see for herself. Her stall by the Gate is open.' },
   { id: 'print', who: 'smith', mood: 'appraise', when: c => c.prints >= 1, text: 'A blueprint came home in the pack. The smith read it twice and kept it.' },
   { id: 'relic', who: 'hero', mood: 'surprised', when: c => c.relics >= 1, text: 'Something old came home in one piece. Nobody in town knows who made it.' },
   { id: 'clear', who: 'scholar', mood: 'excited', opens: 'archive', when: c => c.wins >= 1, text: 'The road is open as far as the first rise. A scholar came down it to write up what lives there. The Archive is open.' },
@@ -91,6 +91,15 @@ const Town = {
     Street.put(mode);          // a place opened from the list: he is standing at its door
   },
   say(text) { this.msg = { text, t0: App.wall }; },
+  // (2026-12-10) the line said (on the street too): it rises in and fades out instead of blinking on and off
+  drawMsg() {
+    const a = this.msg ? App.wall - this.msg.t0 : 9;
+    if (a >= 1.8) return;
+    const k = Math.min(1, a / 0.08, (1.8 - a) / 0.3), g = UI.g;
+    g.save(); g.globalAlpha *= clamp(k, 0, 1);
+    uiText(this.msg.text, AW / 2, AH - 22 + Math.round((1 - Math.min(1, a / 0.08)) * 3), { color: '#ffe08c', edge: 'line', align: 'center' });
+    g.restore();
+  },
   no(text) { this.say(text); this.denyT = UIA.now(); Sfx.play('deny'); },
 
   // the pieces owned, the best first
@@ -119,7 +128,8 @@ const Town = {
   },
   rows() {
     const m = this.mode;
-    if (m === 'town') return PLACES.map(P => ({ place: P, shut: !townOpen(P.id), act: () => { if (!townOpen(P.id)) return this.no(TOWN_WAITS[P.id]); Sfx.play('ui'); this.open(P.id); } }));
+    if (m === 'town') return PLACES.filter(P => townOpen(P.id)).map(P => ({          // (2026-12-10) only the open ones (show only unlocked)
+ place: P, shut: !townOpen(P.id), act: () => { if (!townOpen(P.id)) return this.no(TOWN_WAITS[P.id]); Sfx.play('ui'); this.open(P.id); } }));
     // (v0.57.6) everyone who has joined, by their face; then Set out
     if (m === 'gate') return ['hero'].concat(partyOf()).map(kind => ({ face: kind, act: () => { Sfx.play('ui'); Bank.who = kind; this.open('kit'); } }))
       // (v0.50.0: no Party row any more. Everyone who has joined goes, and the swap picks who fights.)
@@ -128,7 +138,7 @@ const Town = {
         act: () => { Sfx.play('ui'); Bank.who = 'hero'; App.area = area; App.pickAct = null; App.seed = Bank.runs + 1; Run.start(App.seed); } })))
       // (v0.86.1) the user: "some people may want to go through act 1 again for exp": any act already reached
       .concat(this.dests().length > 1 ? [{ label: 'Choose destination', go: true, dest: true, act: () => { Sfx.play('ui'); this.open('dest'); this.sel = this.dests().length - 1; } }] : []);
-    if (m === 'dest') return this.dests().map(D => ({ label: D.label, text: D.text, act: () => { Sfx.play('ui'); Bank.who = 'hero'; App.area = D.area; App.pickAct = D.id; App.seed = Bank.runs + 1; Run.start(App.seed); } }));
+    if (m === 'dest') return this.dests().map(D => ({ label: D.label, text: D.text, dest: D.id, act: () => { Sfx.play('ui'); Bank.who = 'hero'; App.area = D.area; App.pickAct = D.id; App.seed = Bank.runs + 1; Run.start(App.seed); } }));
     if (m === 'kit') return SLOTS.map(slot => ({ slot, piece: Bank.wornPiece(slot), act: () => { Sfx.play('ui'); this.slot = slot; this.open('pick'); } }))
       // (v0.26.0) the skills and ultimate they carry, where there is a choice (js/arts.js)
       .concat(ARTS[Bank.who] && artsChoice(Bank.who) ? [{ label: 'Arts', artsRow: true, act: () => { Sfx.play('ui'); this.who = Bank.who; this.open('art'); } }] : [])
@@ -146,7 +156,7 @@ const Town = {
     ];
     if (m === 'stall') return [
       { label: 'Craft', text: 'Make a charm from a blueprint, materials and embers.', act: () => { Sfx.play('ui'); this.from = 'stall'; this.open('craft'); } },
-      { label: 'Trade up', text: TRADE_N + ' parts of one monster make one of its next grade.', act: () => { Sfx.play('ui'); this.open('trade'); } },
+      { label: 'Trade up', text: TRADE_N + ' materials of one monster make one of its next grade.', act: () => { Sfx.play('ui'); this.open('trade'); } },
     ];
     if (m === 'trade') return Object.keys(ITEMS).filter(id => tradeOf(id) && itemHad(id)).map(          // (v0.56.0: only parts come across)
       id => ({ trade: id, to: tradeOf(id), act: () => this.trade(id) }));
@@ -159,7 +169,7 @@ const Town = {
       .sort((a, b) => SLOTS.indexOf(GEAR[a].slot) - SLOTS.indexOf(GEAR[b].slot) || GEAR[a].rar - GEAR[b].rar)
       .map(id => ({ gear: id, known: Bank.knows(id), act: () => this.craft(id) }));
     if (m === 'temper') return this.owned().map(p => ({ piece: p, act: () => this.temper(p) }));
-    if (m === 'break') return this.owned().filter(p => !GEAR[p.id].relic).map(p => ({ piece: p, act: () => this.breakDown(p) }));
+    if (m === 'break') return this.owned().filter(p => !GEAR[p.id].relic && !GEAR[p.id].base).map(p => ({ piece: p, act: () => this.breakDown(p) }));
     if (m === 'yard') return LESSON_COURSES.map(c => ({ label: 'Lesson: ' + c.name, course: c, tag: courseLearned(c) || (c.required && Bank.story.tutorial) ? 'learned' : c.reward ? 'reward' : '', act: () => { Sfx.play('ui'); Tutorial.start(c.id, 'yard'); } }))          // (v0.56.0) only monsters met, and spars only with those who have joined
           .concat(FIGHT_ORDER.filter(practiceOK).concat(typeof SPAR_ORDER !== 'undefined' ? SPAR_ORDER.filter(id => !FIGHTS[id].with || rosterOpen(FIGHTS[id].with)) : []).map(id => ({ label: FIGHTS[id].name, fight: id, act: () => { Sfx.play('ui'); App.fight = id; App.backTo = 'town'; newFight(); } })));
     return [];
@@ -198,11 +208,13 @@ const Town = {
       const kinds = Object.keys(Bank.seen).filter(k => Bank.seen[k].met && !B.kinds.includes(k));
       for (const id of ['stall', 'archive']) if (!B.open[id] && townOpen(id)) news.push({ open: id, text: PLACES.find(P => P.id === id).name + ' has opened' });
       if (!Bank.told.mage && partyOf().includes('mage')) news.push({ open: 'mage', text: 'The mage joins the party' });
+      // (2026-12-10) the others who joined on this run, once each
+      for (const k of ['duelist', 'archer', 'healer']) if (!Bank.told['join_' + k] && rosterOpen(k) && Bank.story['met' + k.charAt(0).toUpperCase() + k.slice(1)]) { Bank.told['join_' + k] = true; news.push({ open: k, text: 'The ' + k + ' joins the party' }); }
       for (const id of prints) news.push({ gear: id, text: 'Blueprint learned' });
-      for (const id of relics) news.push({ gear: id, text: 'A relic, yours to wear' });
+      for (const id of relics) news.push({ gear: id, text: 'A relic, ready to equip' });
       if (kinds.length && townOpen('archive')) news.push({ text: 'Written into the Archive: ' + kinds.map(k => KITS[k].name).join(', ') });
       const c = { won: s.result === 'won', home: s.result === 'home', met: !!Bank.story.metMage, runs: Bank.runs, wins: Bank.wins, falls: Bank.runs - Bank.wins, elites: Bank.elites, prints: Object.keys(Bank.prints).length, relics: Bank.gear.filter(p => GEAR[p.id].relic).length };
-      const due = HEARTH_LINES.filter(L => !Bank.told[L.id] && L.when(c)), now = L => (L.opens && news.some(n => n.open === L.opens) ? 0 : 1);
+      const due = HEARTH_LINES.filter(L => !Bank.told[L.id] && L.when(c)), now = L => (L.opens && news.some(n => n.open === L.opens) ? (PLACES.some(P => P.id === L.opens) ? 0 : 1) : 2);          // (2026-12-10) a place that just opened is explained first; the rest wait for the next homecoming
       for (const L of due.sort((a, b) => now(a) - now(b)).slice(0, 2).sort((a, b) => HEARTH_LINES.indexOf(a) - HEARTH_LINES.indexOf(b))) { Bank.told[L.id] = true; lines.push(L); }
       if (lines.length) Bank.save();
     }
@@ -213,7 +225,7 @@ const Town = {
   },
   // (asked twice: the first press arms it)
   breakDown(p) {
-    if (this.isWorn(p)) return this.no('He is wearing it. Take it off at the Gate first');
+    if (this.isWorn(p)) return this.no('It is equipped. Unequip it at the Gate first');
     if (this.arm !== p.uid) { this.arm = p.uid; Sfx.play('uiMove'); return; }
     const name = gearName(p), no = Forge.breakDown(p.uid);
     if (no) return this.no(no);
@@ -233,7 +245,8 @@ const Town = {
     if (this.mode === 'street') return Street.key(code);
     if (code === 'Tab' && this.mode === 'town') return this.back();
     const rows = this.rows(), n = rows.length;
-    if (DODGE_KEYS.has(code) || code === 'Backspace' || code === 'Escape') { if (!this.back() && code === 'Escape') { Options.open = true; Sfx.play('ui'); } return true; }
+    if (code === 'Escape') { Options.open = true; Sfx.play('ui'); return true; }          // (2026-12-10) Escape is always Options; Shift or Backspace goes back
+    if (DODGE_KEYS.has(code) || code === 'Backspace') { this.back(); return true; }
     if (!n) { if (ACT_KEYS.has(code)) this.back(); return true; }
     if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowLeft' || code === 'KeyA') { this.sel = (this.sel + n - 1) % n; this.arm = null; Sfx.play('uiMove'); }
     else if (code === 'ArrowDown' || code === 'KeyS' || code === 'ArrowRight' || code === 'KeyD') { this.sel = (this.sel + 1) % n; this.arm = null; Sfx.play('uiMove'); }
@@ -265,7 +278,7 @@ const Town = {
   // where the rows are: a list scrolls so the chosen row stays in sight
   layout() {
     if (this.mode === 'gate') return this.gateLayout();
-    const rows = this.rows(), m = this.mode, h = m === 'forge' || m === 'stall' || m === 'dest' ? 36 : m === 'gate' ? (rows.length > 4 ? 25 : 28) : m === 'town' ? 28 : 16, gap = h > 20 ? (m === 'gate' && rows.length > 4 ? 2 : m === 'town' ? 3 : 5) : 2;
+    const rows = this.rows(), m = this.mode, h = m === 'forge' || m === 'stall' || m === 'dest' ? 36 : m === 'gate' ? (rows.length > 4 ? 25 : 28) : m === 'town' || m === 'kit' ? 28 : 16, gap = h > 20 ? (m === 'gate' && rows.length > 4 ? 2 : m === 'town' ? 3 : 5) : 2;
     // (v0.57.6) the scroll stays where it was until the chosen row would leave sight (it used to keep the chosen row
     // in the middle, so a row lit by the cursor slid away from under it)
     const fit = Math.floor((330 - this.TOP) / (h + gap)), n = rows.length, F = this.firsts = this.firsts || {};
@@ -313,8 +326,8 @@ const Town = {
       uiBox(x0, y, cw, ch, on ? 'rgba(60,24,14,0.85)' : 'rgba(14,8,10,0.72)');
       if (on) { uiBox(x0, y + ch - 2, cw, 2, HY.hot[1]); uiBox(x0, y, 1, ch, HY.hot[2]); uiBox(x0 + cw - 1, y, 1, ch, HY.hot[3]); }
       uiPortrait(pw, on ? pm : 'neutral', x0 + (cw - 64) / 2, y + 5, 64, { alpha: on ? 1 : 0.82 });
-      uiText(KITS[r.face].name.toUpperCase(), x0 + cw / 2, y + 80, { color: on ? '#ffffff' : HY.cream, align: 'center', track: 1 });
-      uiText('LV ' + Levels.level(r.face), x0 + cw / 2, y + 90, { color: on ? HY.gold : HY.dim, align: 'center' });
+      uiText(KITS[r.face].name.toUpperCase(), x0 + cw / 2, y + 79, { color: on ? '#ffffff' : HY.cream, align: 'center', track: 1 });
+      uiText('LV ' + Levels.level(r.face), x0 + cw / 2, y + 88, { color: on ? HY.gold : HY.dim, align: 'center' });          // (2026-12-10: clear of the hot foot)
       g.restore();
     });
   },
@@ -343,10 +356,13 @@ const Town = {
     if (m === 'store') this.drawStore(open);
     else if (m === 'hearth' || m === 'home') this.drawHearth(open);
     else { /* (with the Gate's longer list the rows would stand over their heads) */ if (m === 'gate') this.drawGate(t, w, open); else this.drawRows(t, w, open); this.drawDetail(t, w, open); }
-    if (this.msg && App.wall - this.msg.t0 < 1.8) uiText(this.msg.text, AW / 2, AH - 22, { color: '#ffe08c', edge: 'line', align: 'center' });
+    this.drawMsg();
     uiText(VERSION, AW - 7, AH - 7, { color: HY.body, edge: 'line', align: 'right' });
-    const verb = { town: 'enter', gate: (this.rows()[this.sel] || {}).go ? 'set out' : 'gear', kit: 'choose', pick: 'wear', charge: 'use it', arts: 'open', art: 'take or leave', party: partyOf().includes((this.rows()[this.sel] || {}).member) ? 'send home' : 'take along', forge: 'open', stall: 'open', craft: 'craft', trade: 'trade', temper: 'temper', break: this.arm ? 'break it' : 'break down', yard: 'fight' }[m];
-    uiKeys(m === 'home' ? [['SPACE', 'go on']] : m === 'store' || m === 'hearth' ? [['SHIFT', 'back']] : [['ARROWS', 'choose']].concat(verb ? [['SPACE', verb]] : [], this.up() ? [['SHIFT', 'back']] : [['ESC', 'options']]), 320, AH - 5);
+    // (2026-12-10) the key bar names what Space does on the row chosen: a lesson starts, a destination sets out; with
+    // nothing in the list there is nothing to choose
+    const cur = this.rows()[this.sel] || {}, none = !this.rows().length;
+    const verb = none ? null : { town: 'enter', gate: cur.dest ? 'choose' : cur.go ? 'set out' : 'gear', dest: 'set out', kit: 'change', pick: 'equip', charge: 'use it', arts: 'open', art: 'take or leave', party: partyOf().includes(cur.member) ? 'send home' : 'take along', forge: 'open', stall: 'open', craft: 'craft', trade: 'trade', temper: 'temper', break: this.arm ? 'break it' : 'break down', yard: cur.course ? 'start' : 'fight' }[m];
+    uiKeys(m === 'home' ? [['SPACE', 'go on']] : m === 'store' || m === 'hearth' ? [['SHIFT', 'back'], ['ESC', 'options']] : (none ? [] : [['ARROWS', 'choose']]).concat(verb ? [['SPACE', verb]] : [], this.up() ? [['SHIFT', 'back']] : [['ESC', 'options']]), 320, AH - 5);
   },
 
   // (v0.41.0) A weapon in its owner's hands (plan 13): they do their victory with it each time a new piece is
@@ -392,7 +408,7 @@ const Town = {
   drawRows(t, w, open) {
     const L = this.layout(), g = UI.g, m = this.mode;
     const ps = UIA.since('town.sel', this.n + ':' + this.sel), deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
-    if (!L.rows.length) uiWrap(m === 'pick' ? 'Nothing to wear here yet.' : m === 'craft' ? 'No blueprints yet. They drop from monsters on the road.' : m === 'trade' ? 'No parts to trade yet.' : m === 'archive' ? 'No monsters met yet.' : 'You own no gear yet. Craft a piece first.', L.X + 10, this.TOP + 12, L.W - 20, { color: HY.faint, edge: 'line' });
+    if (!L.rows.length) uiWrap(m === 'pick' ? 'Nothing to equip here yet.' : m === 'craft' ? 'No blueprints yet. They drop from monsters on the road.' : m === 'trade' ? 'No materials to trade yet.' : m === 'archive' ? 'No monsters met yet.' : 'You own no gear yet. Craft a piece first.', L.X + 10, this.TOP + 12, L.W - 20, { color: HY.faint, edge: 'line' });
     for (let i = L.first; i < L.last; i++) {
       const r = L.rows[i], k = uiEase(open - 0.06 - (i - L.first) * 0.04, 0.12);
       if (k <= 0) continue;
@@ -428,7 +444,7 @@ const Town = {
         const have = this.owned(r.slot).filter(p => fitsWho(GEAR[p.id], Bank.who)).length;
         uiText(have ? have + ' owned' : 'none owned', x + L.W - 10, y + 11, { color: HY.dim, align: 'right' });
       } else if (r.artsRow) {
-        uiText('ARTS', tx, y + 11, { color: HY.hot[2], track: 1 });
+        uiText('SKILLS', tx, y + 11, { color: HY.hot[2], track: 1 });
         uiText('skills and ultimates equipped', tx, y + 23, { color: on ? '#ffffff' : HY.cream });
         if (Fresh.any('art.')) Fresh.draw(x + L.W - 10, y + 11);          // (v0.86.0) a skill learned since the last look
       } else if (r.chargeRow) {
@@ -441,7 +457,7 @@ const Town = {
       } else if (r.art) {
         const L = artsOf(r.who), A = ARTS[r.who], isUlt = A.ults.includes(r.art), has = isUlt ? L.ult === r.art : L.skills.includes(r.art), locked = !artsKnown(r.who, r.art);
         uiText(locked ? '? ? ?' : MOVES[r.art].name, tx, y + 11, { color: locked ? HY.faint : has ? (isUlt ? '#ffd08a' : '#ffffff') : HY.dim });
-        const st = locked ? Levels.waits(r.who, r.art) : has ? (isUlt ? 'ULT EQUIPPED' : 'EQUIPPED') : isUlt ? 'ult unequipped' : 'unequipped';
+        const st = locked ? Levels.waits(r.who, r.art) : has ? (isUlt ? 'ULTIMATE EQUIPPED' : 'EQUIPPED') : isUlt ? 'ultimate unequipped' : 'unequipped';
         uiText(st, x + this.LW - 10, y + 11, { color: locked ? HY.dim : has ? HY.gold : HY.faint, align: 'right' });
         // (v0.86.0) learned since the last look: NEW until the list is left
         if (!locked) { const fk = 'art.' + r.who + '.' + r.art; if (Fresh.is(fk)) Fresh.draw(x + this.LW - 18 - uiTextW(st), y + 11); if (on) Fresh.look(fk); }
@@ -463,7 +479,7 @@ const Town = {
       } else if (r.piece) {
         const p = r.piece, worn = this.isWorn(p);
         this.pieceName(p.id, p.lv, tx, y + 11, on);
-        const tag = m === 'break' && this.arm === p.uid ? 'press again' : worn ? 'worn' : m === 'temper' && p.lv >= TEMPER_MAX ? 'finished' : '';
+        const tag = m === 'break' && this.arm === p.uid ? 'press again' : worn ? 'equipped' : m === 'temper' && p.lv >= TEMPER_MAX ? 'finished' : '';
         if (tag) uiText(tag, x + L.W - 10, y + 11, { color: tag === 'press again' ? '#fff2cc' : HY.dim, align: 'right' });
       } else {
         uiText(r.label, tx, y + 11, { color: col });
@@ -566,11 +582,11 @@ const Town = {
       const P = r && r.place;
       if (P && r.shut) { head(P.name.toUpperCase()); y = uiWrap(TOWN_WAITS[P.id] + '.', x, y, tw, { color: HY.body }) + 8; line(); }
       head('AT HOME');
-      const mats = itemCount(Bank.items), prints = Object.keys(GEAR).filter(id => !GEAR[id].relic), known = prints.filter(id => Bank.knows(id)).length;
+      const mats = itemCount(Bank.items), prints = Object.keys(GEAR).filter(id => !GEAR[id].relic && !GEAR[id].base), known = prints.filter(id => Bank.knows(id)).length;
       [['Embers', Bank.embers], ['Materials', mats], ['Gear', Bank.gear.length], ['Blueprints', known + ' of ' + prints.length], ['Runs', Bank.runs], ['Areas cleared', Bank.wins]].forEach(([a, b]) => {
         uiText(a, x, y, { color: HY.body }); uiText(String(b), x + 150, y, { color: HY.cream, align: 'right' }); y += 11;
       });
-      y += 6; line(); head('HE WEARS');
+      y += 6; line(); head('EQUIPPED');
       for (const s of SLOTS) {
         const p = Bank.wornPiece(s);
         uiText(SLOT_NAME[s], x, y, { color: HY.dim });
@@ -600,14 +616,16 @@ const Town = {
       for (const kind of ['hero'].concat(partyOf())) for (const q of wornNowOf(kind)) { const s = gearText(GEAR[q.id], q.lv); if (s) fx.push(KITS[kind].name + ': ' + s); }
       if (!fx.length) uiWrap('None. Only rare gear and better has one.', x, y, tw, { color: HY.faint });
       for (const s of fx) { if (y > 296) break; y = uiWrap(s, x, y, tw, { color: HY.gold }) + 2; }
-      uiWrap('What everyone wears stays as it is for the whole run.', x, 318, tw, { color: HY.dim });
+      uiWrap('Equipped gear stays as it is for the whole run.', x, 318, tw, { color: HY.dim });
+    } else if (m === 'dest' && r && r.dest && this.drawDest) {
+      this.drawDest(r.dest, x, y, tw, open);          // (2026-12-10) the act's foes and their drops (js/destfoes.js)
     } else if (m === 'kit' || m === 'pick') {
       // the hero as he would set out; while choosing a piece, what wearing it would change
       let alt = null;
       if (m === 'pick' && r) { const set = SLOTS.map(s => (s === this.slot ? (r.piece || null) : Bank.wornPiece(s))).filter(Boolean).map(p => ({ id: p.id, lv: p.lv })); alt = fighterWith(Bank.who, set); }
       head(alt ? 'BEFORE > AFTER' : 'THE ' + KITS[Bank.who].name.toUpperCase());
       // (v0.86.1) what it takes the place of
-      if (alt) { const was = Bank.wornPiece(this.slot), same = was && r.piece && was.uid === r.piece.uid; uiText(same ? 'Worn now' : was ? 'Replaces ' + gearName(was) : 'Nothing worn here now', x, y, { color: HY.dim }); y += 12; }
+      if (alt) { const was = Bank.wornPiece(this.slot), same = was && r.piece && was.uid === r.piece.uid; uiText(same ? 'Equipped now' : was ? 'Replaces ' + gearName(was) : 'Nothing equipped here now', x, y, { color: HY.dim }); y += 12; }
       if (!alt) y = this.drawLevel(Bank.who, x, y, tw) + 2;
       y = this.drawHero(x, y, H, alt) + 6; line();
       const p = m === 'pick' ? r && r.piece : r && r.slot ? r.piece : null;
@@ -615,7 +633,7 @@ const Town = {
       else if (r && r.chargeRow) {
         const md = odModeOf(Bank.who);
         head('ULTIMATE CHARGE');
-        y = uiWrap('Their ultimate costs no Focus. It has its own gauge, the ring by their health, and it is ready when the ring is full. The gauge keeps its charge from fight to fight on a run.', x, y, tw, { color: HY.body }) + 6;
+        y = uiWrap('Their ultimate costs no Focus. It has its own ring by their HP bar, and it is ready when the ring is full. The ring keeps its charge from fight to fight on a run.', x, y, tw, { color: HY.body }) + 6;
         uiText(OD_MODES[md].name.toUpperCase(), x, y, { color: '#ffd08a', track: 1 }); y += 12;
         y = uiWrap(OD_MODES[md].short, x, y, tw, { color: HY.gold }) + 6;
         uiWrap('More ways to fill it are learned by fighting.', x, y, tw, { color: HY.dim });
@@ -624,7 +642,7 @@ const Town = {
         const A = artsOf(Bank.who);
         head('EQUIPPED');
         for (const id of A.skills.concat([A.ult])) { uiText(MOVES[id].name, x, y, { color: id === A.ult ? '#ffd08a' : HY.body }); y += 11; }
-      } else uiWrap(m === 'pick' ? 'Wear nothing in this slot.' : 'Nothing worn. Space: choose a piece.', x, y + 2, tw, { color: HY.faint });
+      } else uiWrap(m === 'pick' ? 'Equip nothing in this slot.' : 'Nothing equipped. Space: choose a piece.', x, y + 2, tw, { color: HY.faint });
     } else if (m === 'charge') {
       // (v0.62.0) a way to fill the ultimate's gauge: what fills it
       if (r && r.odMode) {
@@ -658,11 +676,11 @@ const Town = {
       y = uiWrap(townOpen('stall') ? 'Swords and armor are made here. Charms are made at the stall by the Gate.' : 'Until the charm-maker comes, he makes charms too.', x, y, tw, { color: HY.dim }) + 8;
       line(); head('AT HOME');
       const B = itemList(Bank.items);
-      if (B.length) uiItems(B.slice(0, 16), x, y, { w: tw, cols: 2 }); else uiWrap('No materials yet. Enemies drop parts when they fall; clear the area or go home (H on the map) to bring the whole pack back. A fall keeps the common parts and one more item.', x, y, tw, { color: HY.faint });
+      if (B.length) uiItems(B.slice(0, 16), x, y, { w: tw, cols: 2 }); else uiWrap('No materials yet. Monsters drop them. Clear the area, or go home with H on the map, to bring them all back. If you fall, you keep the common materials and one more item.', x, y, tw, { color: HY.faint });
     } else if (m === 'stall') {
       head('THE CHARM-MAKER');
       y = uiWrap('Charms fit anyone. They are made here from a blueprint, materials and embers, as at the Forge. Tempering and breaking down are still the smith\'s work.', x, y, tw, { color: HY.body }) + 6;
-      y = uiWrap(TRADE_N + ' parts of one monster can be traded for one of its next grade: common for rare, rare for epic. Nothing trades into the rarest materials.', x, y, tw, { color: HY.dim }) + 8;
+      y = uiWrap(TRADE_N + ' materials of one monster can be traded for one of its next grade: common for rare, rare for epic. Nothing trades into the rarest materials.', x, y, tw, { color: HY.dim }) + 8;
       line(); head('AT HOME');
       const B = itemList(Bank.items);
       if (B.length) uiItems(B.slice(0, 16), x, y, { w: tw, cols: 2 }); else uiWrap('No materials yet.', x, y, tw, { color: HY.faint });
@@ -686,7 +704,7 @@ const Town = {
         // (v0.25.0) the tally sits beside the name: a boss's page needs the foot of the panel for its drops
         uiText('met ' + r.met.met + '  ·  felled ' + r.met.felled, x + tw, y, { color: HY.dim, align: 'right' });
         head(K.name.toUpperCase() + (ELITE_KIND[r.kind] ? '  ·  ELITE' : ''));
-        [['Health', K.hp], ['STR', S.str], ['DEF', S.def], ['RES', S.res], ['SPD', S.spd], ['Stagger', K.stagger]].forEach(([a, b], i) => {
+        [['HP', K.hp], ['STR', S.str], ['DEF', S.def], ['RES', S.res], ['SPD', S.spd], ['Stagger', K.stagger]].forEach(([a, b], i) => {
           const cx = x + (i % 2) * 150, cy = y + Math.floor(i / 2) * 11;
           uiText(a, cx, cy, { color: HY.dim }); uiText(String(b), cx + 136, cy, { color: HY.cream, align: 'right' });
         });
@@ -752,7 +770,7 @@ const Town = {
       y = Math.max(this.drawPiece(p.id, p.lv, x, y, on ? tw - 104 : tw) + 8, on ? y + 104 : 0); line();
       head('RETURNS');
       uiItems(breakYield(G), x, y, { w: tw, cols: 1 });
-      uiWrap(this.isWorn(p) ? 'He is wearing it. Take it off at the Gate first.' : p.lv ? 'The tempering is lost with it.' : 'Half its materials. The embers are spent.', x, 318, tw, { color: HY.dim });
+      uiWrap(this.isWorn(p) ? 'It is equipped. Unequip it at the Gate first.' : p.lv ? 'The tempering is lost with it.' : 'Half its materials. The embers are spent.', x, 318, tw, { color: HY.dim });
     } else if (m === 'yard' && r && r.course) {
       // (v0.20.0) the master's lessons; (v0.20.1) in courses, each but the first with a reward the first time
       const c = r.course, R = c.reward, learned = courseLearned(c) || (c.required && Bank.story.tutorial);
@@ -764,14 +782,14 @@ const Town = {
         y = uiWrap('Pass every lesson in it. A lesson skipped after three misses does not count.', x, y, tw, { color: HY.dim }) + 4;
         uiText(R.embers + ' embers', x, y, { color: learned ? HY.dim : HY.hot[2] }); y += 12;
         uiItems(Object.entries(R.items || {}), x, y, { w: tw, cols: 1 });
-      } else uiWrap(learned ? 'Learned.' : 'The first lesson.', x, y, tw, { color: HY.dim });
+      } else uiWrap(learned ? 'Learned.' : 'No reward: this is the first lesson.', x, y, tw, { color: HY.dim });
     } else if (m === 'yard' && r) {
       const def = FIGHTS[r.fight], kinds = [];
       for (const e of def.enemies) if (!kinds.includes(e.kind)) kinds.push(e.kind);
       head(def.name.toUpperCase());
       for (const k of kinds) {
         const K = KITS[k];
-        uiText(K.name, x, y, { color: HY.cream }); uiText(K.hp + ' health', x + tw, y, { color: HY.dim, align: 'right' }); y += 11;
+        uiText(K.name, x, y, { color: HY.cream }); uiText(K.hp + ' HP', x + tw, y, { color: HY.dim, align: 'right' }); y += 11;
         y = uiWrap(K.moves.map(id => MOVES[id].name).join('  ·  '), x + 8, y, tw - 8, { color: HY.dim }) + 4;
       }
       y += 4; line();
@@ -789,7 +807,7 @@ const Town = {
     let y = 98;
     let lines = home ? this.news.lines : HEARTH_LINES.filter(L => Bank.told[L.id]);
     uiText('BY THE FIRE', x, y, { color: HY.hot[2], track: 2 }); y += 16;
-    if (!lines.length) y = uiWrap(home ? 'The fire is burning. Nothing is said tonight.' : 'The fire is lit, and no one is here yet. It will have something to say when he comes home from the road.', x, y, tw, { color: HY.faint }) + 6;
+    if (!lines.length) y = uiWrap(home ? 'The fire is burning. Nothing is said tonight.' : 'The fire is lit. No one is here yet. Come back after a run: news from town is told here.', x, y, tw, { color: HY.faint }) + 6;
     // (2026-12-05) each line has the face of the one it is about beside it (js/portraits.js): 64 pixels
     // coming home, 32 in the Hearth's list. The party stands left of the line, keepers right of it.
     const P = home ? 64 : 32, gap = P + 10;
@@ -874,10 +892,10 @@ const Town = {
     y = 96;
     uiText('GEAR', x1, y, { color: HY.hot[2], track: 2 }); y += 14;
     if (!own.length) y = uiWrap('None yet. The Forge makes it.', x1, y, colW - 20, { color: HY.faint });
-    own.slice(0, 19).forEach(p => { this.pieceName(p.id, p.lv, x1, y, false); if (this.isWorn(p)) uiText('worn', x1 + colW - 14, y, { color: HY.dim, align: 'right' }); y += 11; });
+    own.slice(0, 19).forEach(p => { this.pieceName(p.id, p.lv, x1, y, false); if (this.isWorn(p)) uiText('equipped', x1 + colW - 14, y, { color: HY.dim, align: 'right' }); y += 11; });
     if (own.length > 19) uiText('and ' + (own.length - 19) + ' more', x1, y, { color: HY.dim });
     // blueprints: the ones found, and how many are still out there
-    const x2 = x1 + colW, all = Object.keys(GEAR).filter(id => !GEAR[id].relic), found = all.filter(id => Bank.knows(id) && !GEAR[id].known);
+    const x2 = x1 + colW, all = Object.keys(GEAR).filter(id => !GEAR[id].relic && !GEAR[id].base), found = all.filter(id => Bank.knows(id) && !GEAR[id].known);
     y = 96;
     uiText('BLUEPRINTS', x2, y, { color: HY.hot[2], track: 2 }); y += 14;
     uiText('The smith knows ' + all.filter(id => GEAR[id].known).length + '.', x2, y, { color: HY.dim }); y += 11;

@@ -5,7 +5,7 @@
 // first campfire.
 //
 //  - A set scene plays once, the first time its moment comes: the first rest with the mage at the fire is
-//    "the first night" (js/campnight.js). Space goes to the next line, Escape skips it.
+//    "the first night" (js/campnight.js). Space goes to the next line, Shift skips it.
 //  - After that the rest has a Talk choice: everyone at the fire says one thing about the run so far (who they
 //    fought, how hurt they are, gold, falls). It costs nothing and doesn't end the rest.
 //
@@ -177,7 +177,7 @@ const CampTalk = {
 
   // ---- keys
   key(code) {
-    if (code === 'Escape' || DODGE_KEYS.has(code)) { Sfx.play('uiBack'); this.end(); return true; }
+    if (DODGE_KEYS.has(code)) { Sfx.play('uiBack'); this.end(); return true; }
     if (!ACT_KEYS.has(code)) return true;
     if (this.kind === 'scene') {
       // finish the line typing out; or on to the next line; past the last, done
@@ -215,7 +215,7 @@ const CampTalk = {
     if (t >= this.sc.len) { this.end(); Camp.draw(ctx, App.wall); return; }
     this.sc.draw(ctx, t);
     uiBegin();
-    uiText('Space: next   Esc: skip', AW - 10, AH - 8, { color: HY.dim, align: 'right' });
+    uiText('Space: next  ·  Shift: skip', AW - 10, AH - 8, { color: HY.dim, align: 'right' });
     uiEnd(ctx);
   },
   // a remark: the slab with the talk face, on the side of the fire they sit on
@@ -229,7 +229,7 @@ const CampTalk = {
     const rows = uiWrapLines(L.text, w, { color: HY.cream });
     let left = n;
     rows.forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), x, top + 30 + i * 12, { color: HY.cream, edge: 'line' }); left -= r.length + 1; });
-    uiText(this.script ? 'Space: next   Esc: skip' : 'Space: next   Esc: done', AW - 10, AH - 8, { color: HY.dim, align: 'right' });
+    uiText(this.script ? 'Space: next  ·  Shift: skip' : 'Space: next  ·  Shift: done', AW - 10, AH - 8, { color: HY.dim, align: 'right' });
     g.globalAlpha = 1;
   },
   // who is talking now (the camp has them look up)

@@ -29,6 +29,7 @@ const ACTS = {
   },
   2: {
     name: 'Mistpine Hollow', field: 'mistpine', elite: 'mistpine', bossField: 'mere',
+    foeScale: { hp: 1.1, str: 1.1 },          // (plan 36) its common fights: they had become free wins (run.js applies it to 'fight' stops only)
     enc: {
       early: [{ name: 'Two Duskwings', kinds: ['duskwing', 'duskwing'] }, { name: 'Duskwing and Tusker', kinds: ['duskwing', 'tusker'] }],
       late: [{ name: 'Three Duskwings', kinds: ['duskwing', 'duskwing', 'duskwing'] }, { name: 'Two Tuskers and a Duskwing', kinds: ['tusker', 'tusker', 'duskwing'] }],
@@ -39,6 +40,7 @@ const ACTS = {
   },
   3: {
     name: 'Hollowdeep', field: 'mine', elite: 'mine', bossField: 'abbey',
+    foeScale: { hp: 1.1, str: 1.1 },          // (plan 36) as act 2's
     enc: {
       early: [{ name: 'Two Tuskers', kinds: ['tusker', 'tusker'] }, { name: 'Tusker and two Duskwings', kinds: ['tusker', 'duskwing', 'duskwing'] }],
       late: [{ name: 'Three Tuskers', kinds: ['tusker', 'tusker', 'tusker'] }, { name: 'Two Tuskers and two Duskwings', kinds: ['tusker', 'tusker', 'duskwing', 'duskwing'] }],
@@ -75,8 +77,8 @@ EVENTS.duelistMeet = {
   title: 'A FENCER IN THE MIST',
   lines: ['Steel rings out in the fog. Someone is holding off three Duskwings at once.', 'A masked fencer. He glides and spins between them.', 'One of them drops in behind him.'],
   choices: [
-    { label: 'Take the one behind him', sub: 'Fight them together. He joins you.', act: s => { Run.join('duelist'); Run.fight({ name: 'In the mist', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
-    { label: 'Shout a warning', sub: 'He wins alone, with a cut to show for it. He joins you.', act: s => { Run.join('duelist'); const p = s.party.find(q => q.kind === 'duelist'); if (p) p.hp = Math.round(p.hpMax * 0.7); RunUI.open('map'); } },
+    { label: 'Take the one behind him', sub: 'Fight them together. He joins you', act: s => { Run.join('duelist'); Run.fight({ name: 'In the mist', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
+    { label: 'Shout a warning', sub: 'He wins alone, with a cut to show for it. He joins you', act: s => { Run.join('duelist'); const p = s.party.find(q => q.kind === 'duelist'); if (p) p.hp = Math.round(p.hpMax * 0.7); RunUI.open('map'); } },
   ],
 };
 // (v0.49.0) met before, in an earlier run: they are waiting in their act, and come along
@@ -84,23 +86,23 @@ EVENTS.duelistBack = {
   title: 'THE FENCER AGAIN',
   lines: ['The masked fencer is leaning on a tree where the fog starts.', "He has been waiting a while. He pretends he hasn't.", '"Oh. You again. Good. I was getting bored."'],
   choices: [
-    { label: 'Wave him over', sub: 'He joins you.', act: s => { Run.join('duelist'); RunUI.open('map'); } },
-    { label: 'Race him to the next stop', sub: 'He joins you. He says he let you win.', act: s => { Run.join('duelist'); RunUI.open('map'); } },
+    { label: 'Wave him over', sub: 'He joins you', act: s => { Run.join('duelist'); RunUI.open('map'); } },
+    { label: 'Race him to the next stop', sub: 'He joins you. He says he let you win', act: s => { Run.join('duelist'); RunUI.open('map'); } },
   ],
 };
 EVENTS.pairBack = {
   title: 'THE MINE DOOR AGAIN',
   lines: ['The archer and the singer are at the mouth of the mine again.', 'The archer counts you as you come up the path. The singer waves both arms.', '"There you are. Sit. ...No, don\'t sit, we\'re going."'],
   choices: [
-    { label: 'Fall in together', sub: 'Both join you.', act: s => { Run.join('archer'); Run.join('healer'); RunUI.open('map'); } },
+    { label: 'Fall in together', sub: 'Both join you', act: s => { Run.join('archer'); Run.join('healer'); RunUI.open('map'); } },
   ],
 };
 EVENTS.pairMeet = {
   title: 'TWO AT THE MINE DOOR',
   lines: ['Lanterns move at the mouth of the mine. A girl with a bow and a hooded singer stand back to back.', 'Tuskers have them pinned against the rock.', 'The singer rings her bell. The archer doesn\'t miss. There are still too many.'],
   choices: [
-    { label: 'Charge in', sub: 'Fight them together. Both join you.', act: s => { Run.join('archer'); Run.join('healer'); Run.fight({ name: 'At the mine door', kinds: ['tusker', 'tusker'] }, 'fight'); } },
-    { label: 'Hold the path behind them', sub: 'Keep more from coming. You take some blows. Both join you.', act: s => { s.hp = Math.max(1, Math.round(s.hp - s.hpMax * 0.15)); Run.join('archer'); Run.join('healer'); RunUI.open('map'); } },
+    { label: 'Charge in', sub: 'Fight them together. Both join you', act: s => { Run.join('archer'); Run.join('healer'); Run.fight({ name: 'At the mine door', kinds: ['tusker', 'tusker'] }, 'fight'); } },
+    { label: 'Hold the path behind them', sub: 'Keep more from coming. You take some blows. Both join you', act: s => { s.hp = Math.max(1, Math.round(s.hp - s.hpMax * 0.15)); Run.join('archer'); Run.join('healer'); RunUI.open('map'); } },
   ],
 };
 
@@ -115,7 +117,7 @@ function actMap(s) {
   const kinds = A.meet === 'duelist' ? ['duelist'] : ['archer', 'healer'];
   const here = kinds.every(k => (s.party || []).some(p => p.kind === k));
   const met = kinds.every(k => Bank.story['met' + k.charAt(0).toUpperCase() + k.slice(1)]);
-  if (!here) for (const n of Object.values(M.nodes)) if (n.row === 1) { n.type = 'event'; n.event = A.meet === 'duelist' ? (met ? 'duelistBack' : 'duelistMeet') : (met ? 'pairBack' : 'pairMeet'); }
+  if (!here) for (const n of Object.values(M.nodes)) if (n.row === 1) { n.type = 'event'; n.road = false; n.event = A.meet === 'duelist' ? (met ? 'duelistBack' : 'duelistMeet') : (met ? 'pairBack' : 'pairMeet'); }
   return M;
 }
 

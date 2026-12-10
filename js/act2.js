@@ -151,9 +151,9 @@ if (typeof CUTSCENE_NAMES !== 'undefined') { CUTSCENE_NAMES.duelist = 'THE DUELI
 if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
   // the duelist, met in the mist (before the stop's choice)
   duelistMeet: [
-    { pic: 'duelist-mist', desc: 'Mist between tall dark pines. A masked young fencer in a dark coat glides and spins on frozen ground between three Duskwings, his thin blade flashing. The swordsman and the girl mage arrive at the edge of the trees.',
+    { pic: 'duelist-mist', desc: 'Mist between tall dark pines. A masked young fencer in a dark coat glides and spins on frozen ground between two Duskwings, his thin blade flashing. The swordsman and the girl mage arrive at the edge of the trees.',
       lines: [
-        { who: 'duelist', mood: 'smirk', text: 'Stay back! I\'ve got these three.' },
+        { who: 'duelist', mood: 'smirk', text: 'Stay back! I\'ve got these two.' },
         { who: 'mage', mood: 'worried', text: 'There\'s one behind him. Does he know?' },
         { who: 'hero', mood: 'determined', text: 'No.' },
       ] },
@@ -219,10 +219,10 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
 // the meeting in the mist plays its scene first, and the fight there ends with him walking with them
 if (EVENTS.duelistMeet) {
 EVENTS.duelistMeet.cut = 'duelistMeet';
-EVENTS.duelistMeet.lines = ['The fencer is holding off three Duskwings at once.', 'One of them drops in behind him.'];
+EVENTS.duelistMeet.lines = ['The fencer is holding off two Duskwings at once.', 'One of them circles round and drops in behind him.'];
 EVENTS.duelistMeet.choices = [
-  { label: 'Take the one behind him', sub: 'Fight them together. He joins you.', act: s => { Run.join('duelist'); s.afterCut = 'duelistJoin'; Run.fight({ name: 'In the mist', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
-  { label: 'Shout a warning', sub: 'He wins alone, with a cut to show for it. He joins you.', act: s => { Run.join('duelist'); const p = s.party.find(q => q.kind === 'duelist'); if (p) p.hp = Math.round(p.hpMax * 0.7); Cutscene.play('duelistJoin', () => RunUI.open('map')); } },
+  { label: 'Take the one behind him', sub: 'Fight them together. He joins you', act: s => { Run.join('duelist'); s.afterCut = 'duelistJoin'; Run.fight({ name: 'In the mist', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
+  { label: 'Shout a warning', sub: 'He wins alone, with a cut to show for it. He joins you', act: s => { Run.join('duelist'); const p = s.party.find(q => q.kind === 'duelist'); if (p) p.hp = Math.round(p.hpMax * 0.7); Cutscene.play('duelistJoin', () => RunUI.open('map')); } },
 ];
 }
 
@@ -234,7 +234,24 @@ EVENTS.rivalDuel = {
   cut: 'rivalMeet',
   lines: ['He wants a duel. Just the two of you.', 'The others will have to watch.'],
   choices: [
-    { label: 'Fight him alone', sub: 'One on one. Losing won\'t end the run.', act: s => Run.duel({ name: 'The Rival', kinds: ['rival'] }) },
+    { label: 'Fight him alone', sub: 'One on one. Losing won\'t end the run', act: s => Run.duel({ name: 'The Rival', kinds: ['rival'] }) },
+  ],
+};
+// (2026-12-10, the user: "in new runs you should add a 'him again..?' sort of event for rematches") after the first
+// duel, win or lose, a later run's act 2 may meet him on the road again. Same rules as the first: the hero alone,
+// losing doesn't end the run. The score goes on either way.
+const rivalTally = () => { const S = Bank.story.rivalScore || {}; return { him: S.him || 0, you: S.you || 0 }; };
+EVENTS.rivalAgain = {
+  title: 'HIM AGAIN?',
+  get lines() {
+    const T = rivalTally();
+    const score = T.you > T.him ? 'You lead ' + T.you + ' to ' + T.him + '. He says it’s ' + T.him + ' to ' + T.you + '.'
+      : T.you < T.him ? 'He leads ' + T.him + ' to ' + T.you + ', and he says so twice.' : 'It’s ' + T.you + ' to ' + T.him + '. He says that’s close enough to winning.';
+    return ['The gold coat again, sitting on a milestone like he owns it.', '"Matchstick! I was getting bored. Again?"', score];
+  },
+  choices: [
+    { label: 'Fight him again', sub: 'One on one. Losing won’t end the run. Win: gold and a boon', act: s => { s.rematch = true; s.rivalAgain = 'fought'; Run.duel({ name: 'The Rival, again', kinds: ['rival'] }); } },
+    { label: '"Not today."', sub: 'He leaves a potion anyway', act: s => { s.rivalAgain = 'no'; if ((Bank.pouch.potion || 0) < POUCH_MAX) Bank.pouch.potion = (Bank.pouch.potion || 0) + 1; Bank.save(); RunUI.msg = null; RunUI.open('map'); } },
   ],
 };
 Run.duel = function (enc) {
@@ -253,6 +270,20 @@ function duelOver(F) {
   Bank.story.rivalScore = { him: (Bank.story.rivalScore && Bank.story.rivalScore.him) || 0, you: (Bank.story.rivalScore && Bank.story.rivalScore.you) || 0 };
   if (won) Bank.story.rivalScore.you++; else Bank.story.rivalScore.him++;
   RunUI.stats = F.stats ? Object.assign({}, F.stats) : null;
+  // a rematch on the road: no story scenes, just the result
+  if (s.rematch) {
+    s.rematch = false;
+    if (won) {
+      s.hp = hero ? Math.max(1, hero.hp) : 1;
+      const g = 30 + Math.floor(s.r() * 9); s.gold += g;
+      RunUI.reward = { gold: g, boons: Run.pick(true), title: 'ONE MORE FOR YOU', stats: RunUI.stats, drops: [], embers: 0, bottles: [] };
+      Bank.save(); RunUI.open('reward');
+    } else {
+      s.hp = Math.max(1, Math.round(s.hpMax * 0.35));
+      Bank.save(); RunUI.msg = null; RunUI.open('map');
+    }
+    return;
+  }
   if (won) {
     s.hp = hero ? Math.max(1, hero.hp) : 1;
     const g = 30 + Math.floor(s.r() * 9);
@@ -274,7 +305,12 @@ if (typeof actMap === 'function') {
   const act2BaseMap = actMap;
   actMap = function (s) {
     const M = act2BaseMap(s);
-    if (s.act === 2 && !Bank.story.rival1) for (const n of Object.values(M.nodes)) if (n.row === 2) { n.type = 'event'; n.event = 'rivalDuel'; }
+    if (s.act === 2 && !Bank.story.rival1) for (const n of Object.values(M.nodes)) if (n.row === 2) { n.type = 'event'; n.road = false; n.event = 'rivalDuel'; }
+    // (2026-12-10) after the first duel: about one run in two he waits on the road again, on a fight or unknown stop of rows four to eight
+    if (s.act === 2 && Bank.story.rival1 && (!App.area || App.area === 1)) {
+      const rr = makeRng((s.seed * 4111 + 17) >>> 0), row = Object.values(M.nodes).filter(n => n.row >= 3 && n.row <= 7 && (n.type === 'fight' || n.type === 'unknown'));
+      if (row.length && rr() < 0.7) { const n = row[Math.floor(rr() * row.length)]; n.type = 'event'; n.road = false; n.event = 'rivalAgain'; }
+    }
     return M;
   };
 }

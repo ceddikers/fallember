@@ -703,7 +703,7 @@ const OD_MODES = {
   tactician: { name: 'Tactician', short: 'Fills when they put a bad effect on an enemy, or push its turn back.' },
   dancer:    { name: 'Dancer',    short: 'Fills when they dodge an attack in time (Shift).' },
   finisher:  { name: 'Finisher',  short: 'Fills for every Mark a finisher uses up. Golden Marks fill it twice as much.' },
-  daredevil: { name: 'Daredevil', short: 'Fills a lot on each turn they start under half health.' },
+  daredevil: { name: 'Daredevil', short: 'Fills a lot on each turn they start under half HP.' },
   marksman:  { name: 'Marksman',  short: 'Fills on critical hits, and when they finish off an enemy.' },
   healer:    { name: 'Healer',    short: 'Fills by how much they heal the party.' },
   comrade:   { name: 'Comrade',   short: 'Fills when the others in the party take damage.' },

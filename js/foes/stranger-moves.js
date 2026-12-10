@@ -165,7 +165,7 @@ Object.assign(MOVES, {
   },
   // ---- the lamps (ranged: they never leave their place up there)
   slMend: {
-    name: 'Mend', who: 'slamp', ranged: true, delay: 1.0, mend: 0.035,
+    name: 'Heal', who: 'slamp', ranged: true, delay: 1.0, mend: 0.035,
     lead: [[0.4, 'mBright', 0.4], [1.4, 'mPour', 1.0], [1.9, 'idle', 0.5]],
     blows: [], tail: [], end: 1.95,
   },

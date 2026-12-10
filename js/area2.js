@@ -32,10 +32,11 @@
         { name: 'Beetle and two Jackals', kinds: ['beetle', 'jackal', 'jackal'] },
         { name: 'Jackal pack', kinds: ['jackal', 'jackal', 'jackal'] },
       ]),
-      elite: [{ name: 'Elite: two Cinder Beetles', kinds: ['beetle', 'beetle'], scale: { hp: 1.4, str: 1.15 } }],
+      // (plan 27 step 2) the act's elite: the Ember Smith (plan 25 2.1, js/foes/smith*.js); the two beetles if he isn't drawn
+      elite: ok([{ name: 'The Ember Smith', kinds: ['smith'] }]).length ? [{ name: 'The Ember Smith', kinds: ['smith'] }] : [{ name: 'Elite: two Cinder Beetles', kinds: ['beetle', 'beetle'], scale: { hp: 1.4, str: 1.15 } }],
       // (plan 24: "an even duel". The hero alone, like the first one; as an act's boss, losing ends the run.
       // His own new moves are step 4. Until then he is the first duel's rival, made tougher.)
-      boss: [{ name: 'The Rival, round two (stand-in)', kinds: ['rival'], solo: true, scale: { hp: 1.5, str: 1.25 } }],
+      boss: [{ name: 'The Rival, round two', kinds: ['rival'], solo: true }],          // (plan 25 3.1: his own numbers and rules, js/foes/rival2-moves.js)
     },
   };
   ACTS[5] = {
@@ -109,7 +110,7 @@ const STEPPE_STOPS = [
   [3, 'fight', { name: 'Jackal and Beetle', kinds: ['beetle', 'jackal'] }],
   [4, 'fight', { name: 'An Ashwalker', kinds: ['ashwalker'] }],
   [5, 'shop'],
-  [6, 'elite'],
+  [6, 'elite', { name: 'The Ember Smith', kinds: ['smith'] }],          // (plan 27 step 2; the act's pool if he isn't drawn)
   [7, 'rest'],
 ];
 function steppeFirstMap() {

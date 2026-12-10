@@ -730,7 +730,7 @@ const Street = {
 
   // ---------------------------------------------------------------- each frame
 
-  camGoal() { return clamp(Walker.x - AW / 2 + Walker.dir * 36, 0, STREET.W - AW); },
+  camGoal() { return clamp((Walker.rx === undefined ? Walker.x : Walker.rx) - AW / 2 + Walker.dir * 36, 0, STREET.W - AW); },
   walking() { return App.screen === 'town' && Town.mode === 'street' && !Options.open; },
 
   update() {
@@ -741,6 +741,7 @@ const Street = {
     if (wx || wy || !on) W.goal = null;
     W.acc += dt;
     while (W.acc >= 1 / 60) { W.step(wx, wy); W.acc -= 1 / 60; }
+    W.blend(W.acc * 60);
     this.cam += (this.camGoal() - this.cam) * (1 - Math.exp(-(Settings.townRun === false ? 5 : 8) * dt));          // (v0.85.0: keeps up when he runs)
   },
 
@@ -839,25 +840,38 @@ const Street = {
   // over the street: the name of the place he stands at, the embers, the keys
   drawHud(t) {
     // (v0.57.6) the cursor over a building shows its name too, as standing at its door does
-    const cam = Math.round(this.cam), P = (App.mouse && this.placeAt(...App.mouse)) || this.near();
+    const cam = Math.round(this.cam);
+    let P = (App.mouse && this.placeAt(...App.mouse)) || this.near();
     const emb = Math.round(UIA.tween('town.embers', Bank.embers, 0.4, 0.05));
     uiEmber(AW - 22, 34, HY.hot[2]);
     uiText(String(emb), AW - 28, 41, { color: HY.gold, align: 'right', edge: 'line' });
     uiText('EMBERS', AW - 28, 52, { color: HY.dim, align: 'right', edge: 'line' });
+    // (2026-12-10) walking away, the name fades out as it faded in, instead of blinking off
+    if (P) { this.hudLast = P; this.hudGone = null; this.hudAt = P === this.near(); } else if (this.hudLast && this.hudGone == null) this.hudGone = UIA.now();
+    const out = P ? 0 : this.hudLast && App.live ? (UIA.now() - this.hudGone) / 0.15 : 1;
+    if (!P && out < 1) P = this.hudLast; else if (!P) this.hudLast = null;
     if (P) {
-      const k = uiEase(UIA.since('street.at', P.id), 0.12), name = P.name.toUpperCase(), tw = uiTextW(name, { track: 1 });
+      const k = out > 0 ? 1 - out : uiEase(UIA.since('street.at', P.id), 0.12), name = P.name.toUpperCase(), tw = uiTextW(name, { track: 1 });
+      if (out > 0) UIA.since('street.at', '');
       const w = Math.max(tw + 34, 96), x = clamp(P.x - cam, w / 2 + 6, AW - w / 2 - 6), y = P.label - streetG(P.x) + Math.round(streetF(P.x)) + STREET.DY + Math.round((1 - k) * 5);
       UI.g.save(); UI.g.globalAlpha = clamp(k * 1.2, 0, 1);
       uiCut(Math.round(x - w / 2), y, w, 18, { cut: 'right', lean: 6, fade: 6, embers: P.open ? 2 : 0, hot: P.open ? true : 'dull' });
       uiText(name, Math.round(x - 3), y + 12, { color: P.open ? '#ffd08a' : HY.dim, align: 'center', track: 1 });
-      if (P.open && P === this.near()) uiKeys([['SPACE', 'enter']], Math.round(x), y + 32);
+      if (P.open && (out > 0 ? this.hudAt : P === this.near())) uiKeys([['SPACE', 'enter']], Math.round(x), y + 32);
       else if (P.open) uiText('click to go in', Math.round(x), y + 30, { color: HY.body, align: 'center', edge: 'line' });
-      else uiText('closed: no one runs it yet', Math.round(x), y + 30, { color: HY.dim, align: 'center', edge: 'line' });
+      else uiText(TOWN_WAITS[P.id] || 'Closed for now', Math.round(x), y + 30, { color: HY.dim, align: 'center', edge: 'line' });          // (2026-12-10: says when it opens)
       UI.g.restore();
     } else UIA.since('street.at', '');
-    if (Town.msg && App.wall - Town.msg.t0 < 1.8) uiText(Town.msg.text, AW / 2, AH - 22, { color: '#ffe08c', edge: 'line', align: 'center' });
+    Town.drawMsg();
+    // (2026-12-10) before the first run: where to go. A new player was left on the street with no idea where the road starts.
+    if (!Bank.runs && !(P && P.id === 'gate')) {
+      const G = STREET_PLACES.find(q => q.id === 'gate'), right = G && G.x > Walker.x, k = 0.75 + 0.25 * Math.sin(App.wall * 3);
+      const text = right ? 'The road starts at the Gate  >' : '<  The road starts at the Gate', w = uiTextW(text) + 20, x = right ? AW - w - 10 : 10;
+      UI.g.save(); UI.g.globalAlpha = k; uiCut(x, 70, w, 18, { cut: right ? 'right' : 'left', lean: 6, fade: 6, hot: true }); UI.g.restore();
+      uiText(text, x + w / 2, 82, { color: '#ffd08a', align: 'center' });
+    }
     uiText(VERSION, AW - 7, AH - 7, { color: HY.body, edge: 'line', align: 'right' });
-    uiKeys([['ARROWS', Settings.townRun === false ? 'walk' : 'run'], ['SHIFT', Settings.townRun === false ? 'run' : 'walk'], ['SPACE', 'enter'], ['TAB', 'list'], ['ESC', 'options']], 320, AH - 5);
+    uiKeys([['ARROWS', Settings.townRun === false ? 'walk' : 'run'], ['SHIFT', Settings.townRun === false ? 'run' : 'walk'], ].concat(this.near() && this.near().open ? [['SPACE', 'enter']] : [], [['TAB', 'list'], ['ESC', 'options']]), 320, AH - 5);          // (2026-12-10) SPACE only at an open door
   },
 };
 
@@ -874,7 +888,14 @@ const Walker = {
   // x: along the street. d: toward the camera (+) or the houses (-) from the middle of the street, in art
   // pixels on the screen. gy: the height of the ground under him, eased so a step is climbed, not jumped.
 
-  place(x, dir = this.dir, d = 0) { this.x = x; this.d = d; this.dir = dir; this.vx = this.vd = 0; this.gy = streetG(x); this.ang = dir > 0 ? Math.PI / 4 : Math.PI * 0.75; this.rig = null; this.idle = 9; this.goal = null; },
+  place(x, dir = this.dir, d = 0) { this.x = x; this.d = d; this.dir = dir; this.vx = this.vd = 0; this.gy = streetG(x); this.ang = dir > 0 ? Math.PI / 4 : Math.PI * 0.75; this.rig = null; this.idle = 9; this.goal = null; this.blend(1, true); },
+  // (2026-12-10) where he is drawn: between his last two steps (they come 60 times a second; the screen may draw
+  // more often). Drawn at the step itself, he jerked against the camera, which moves every frame, and looked blurry.
+  blend(k, jump) {
+    if (jump || this.px === undefined) { this.px = this.x; this.pd = this.d; this.pgy = this.gy; }
+    k = clamp(k, 0, 1);
+    this.rx = this.px + (this.x - this.px) * k; this.rd = this.pd + (this.d - this.pd) * k; this.rgy = this.pgy + (this.gy - this.pgy) * k;
+  },
   wake() {
     const r = this.rig = new GC.Biped(this.x / GC.ART_S, this.d / (GC.ART_S * GC.TILT), this.ang);
     r.snap = true; r.t = GC.basePose(); r.update(1 / 60); r.snap = false;
@@ -891,6 +912,7 @@ const Walker = {
   // wx, wy: the way he is told to go (-1, 0, 1 each): along the street, and toward the camera
   step(wx, wy = 0) {
     const dt = 1 / 60, S = STREET, D = STREET_DEPTH, r = this.rig, T = GC.TILT;
+    this.px = this.x; this.pd = this.d; this.pgy = this.gy;
     if (this.goal) {
       const G = this.goal, dx = G.x - this.x, dd = G.d === undefined ? 0 : G.d - this.d;
       G.t = (G.t || 0) + dt;
@@ -939,7 +961,9 @@ const Walker = {
   },
   draw(g, cam, t) {
     this.frame(t);
-    const W = Street.well, sx = Math.round(this.x) - cam, sy = Math.round(STREET.Y + this.d - this.gy), L = Street.litAt(this.x, cam);
+    // (2026-12-10) placed on the screen from where the camera really is, so he holds still on it while it follows him
+    if (this.rx === undefined) this.blend(1, true);
+    const W = Street.well, sx = Math.round(this.rx - Street.cam), sy = Math.round(STREET.Y + this.rd - this.rgy), L = Street.litAt(this.rx, cam);
     // behind the well, the well hides him
     const behind = W && this.d < STREET_WELL.d && Math.abs(this.x - W.x) < 44;
     if (behind) {

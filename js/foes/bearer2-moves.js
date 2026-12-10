@@ -373,7 +373,7 @@ function fb2Ai(F, u) {
 
 const FB2_OLD = KITS.bearer;
 KITS.bearerOld = FB2_OLD;
-KITS.bearer = { name: 'The Frozen Bearer', art: 'bearer', boss: true, hp: 11800, stats: { str: 54, mag: 40, def: 26, res: 22, spd: 18, eva: 0 }, stagger: 64,
+KITS.bearer = { name: 'The Frozen Bearer', art: 'bearer', boss: true, hp: 13400, stats: { str: 61, mag: 45, def: 26, res: 22, spd: 18, eva: 0 }, stagger: 64,
   weak: ['fire'], resist: ['frost'], coffins: true, eva2: 40, eva3: 25,
   moves: ['fgFall', 'fgBreak', 'fgMirror', 'fgCrown', 'fgCoffin', 'fgGive', 'fgLunge', 'fgCalm', 'fgAnchor', 'fgWake', 'fgSteam', 'fgThaw', 'fgBoil', 'fgForm'], ai: fb2Ai };
 // (in the game, its new look must have loaded too: if js/foes/bearer2-fx.js didn't, the old fight is used)

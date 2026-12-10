@@ -54,7 +54,7 @@ const GLOSSARY = [
   { id: 'hymn', name: 'Hymn', icon: 'hymn', unit: 'verse', short: 'At 3 verses he sings the Last Hymn.',
     full: 'Each of his turns adds a verse to his hymn. At three verses, his next turn is the Last Hymn: one note at each of you, and anyone who does not block it falls asleep. Every song the healer sings takes one verse away.' },
   { id: 'kept', name: 'Kept', icon: 'kept', unit: 'turn', short: 'Someone is inside. Break it to free them.',
-    full: 'When one of you falls, the Stranger keeps them in a lantern over where they stood. Break the lantern and they come back with some of their health. It hangs high, so swords do little to it. Arrows and spells do full damage. Raising cannot reach them. If it is left for three of his turns, it goes dark and they are out for the rest of the fight.' },
+    full: 'When one of you falls, the Stranger keeps them in a lantern over where they stood. Break the lantern and they come back with some of their HP. It hangs high, so swords do little to it. Arrows and spells do full damage. Raising cannot reach them. If it is left for three of his turns, it goes dark and they are out for the rest of the fight.' },
   { id: 'weak', name: 'Weakened', icon: 'weak', unit: 'action', short: 'Deals less damage.',
     full: 'Deals less damage with every attack.' },
   { id: 'vuln', name: 'Vulnerable', icon: 'vuln', unit: 'turn', short: 'Takes more damage.',
@@ -103,8 +103,8 @@ const GLOSSARY = [
   { id: 'shock', name: 'Shock', icon: 'stun', short: 'Only a clean block stops its Stun.',
     full: 'Some charges hit with so much force that a good block isn\'t enough. You still take less damage, but you are Stunned anyway. Only a clean block stops the Stun. The Thunder Ram\'s Thunder Charge does this.' },
   // (plan 23, Bell Wardens)
-  { id: 'inTune', name: 'In tune', icon: 'inTune', short: 'Its next attack is 25% stronger and lays a harm. Hit it to stop that.',
-    full: 'When one Warden rings, the other is in tune. If it attacks while in tune, the attack is 25% stronger and leaves one of you with a harm. Any hit that lands on it knocks it out of tune. Her songs undo their harms.' },
+  { id: 'inTune', name: 'In tune', icon: 'inTune', short: 'Its next attack is 25% stronger and lays a bad effect. Hit it to stop that.',
+    full: 'When one Warden rings, the other is in tune. If it attacks while in tune, the attack is 25% stronger and leaves one of you with a bad effect. Any hit that lands on it knocks it out of tune. Her songs undo their bad effects.' },
   { id: 'sheltered', name: 'Sheltered', icon: 'sheltered', short: 'The next hit on her strikes the bell and hurts the attacker.',
     full: 'The Tall Warden holds his bell over her. The next blow on her hits the bell instead: she takes nothing, and its ring hurts whoever struck. Then the shelter is gone.' },
   // (plan 23, White Stag)
@@ -125,7 +125,7 @@ const GLOSSARY = [
   // ------------------------------------------------------------ Characters
   { tab: 'Characters', cat: 'Hero' },
   { id: 'heat', name: 'Heat', icon: 'heat', short: 'More damage and more Burn the hotter he gets.',
-    full: 'Every clean press in his attacks and every clean block adds Heat, up to 5 embers. More Heat means more damage. His hits can also Burn the enemy: a 10% chance, plus 3% for each point of Heat (up to 40% at full). Stronger moves have a bigger chance, up to 3 times as much. Getting hit takes away 2 embers. Heat is never used up.' },
+    full: 'Every clean press in his attacks and every clean block adds Heat, up to 5 pips. More Heat means more damage. His hits can also Burn the enemy: a 10% chance, plus 3% for each point of Heat (up to 40% at full). Stronger moves have a bigger chance, up to 3 times as much. Getting hit takes away 2 embers. Heat is never used up.' },
   { tab: 'Characters', cat: 'Mage' },
   { id: 'echoes', name: 'Echoes', icon: 'echoes', short: 'Leftover magic for her next spells.',
     full: 'When she casts a spell with every key in time, it leaves an Echo of that element. She can hold 4. Some spells use an Echo to get stronger: Frost Lance pushes the enemy\'s turn back, Storm Lattice hits every enemy, Stone Ward turns to ice. Spiral Weave uses all of them.' },
@@ -137,7 +137,7 @@ const GLOSSARY = [
   { id: 'pinned', name: 'Evasion pinned', icon: 'pinned', short: 'Can\'t dodge. Every hit lands.',
     full: 'His Marks took away all of its dodging. Every hit lands until the Marks are used.' },
   { id: 'finishers', name: 'Finishers', icon: 'marks', short: 'Use up every Mark at once.',
-    full: 'Coup does more damage for each Mark. Rend makes the enemy Bleed, more for each Mark and 1 turn longer for each golden Mark. Expose makes the enemy Exposed and makes him Keen. Golden Marks make those crits hit harder.' },
+    full: 'Coup does more damage for each Mark. Rend gives the enemy Bleeding, more for each Mark and 1 turn longer for each golden Mark. Expose makes the enemy Exposed and makes him Keen. Golden Marks make those crits hit harder.' },
   { id: 'unmasked', name: 'Unmasked', icon: 'unmasked', unit: 'turn', short: 'Bigger crits. Can\'t make Marks.',
     full: 'When an enemy has all 5 Marks, he takes off his mask. His crits hit much harder and his basic attack changes, but he can\'t make new Marks. The mask goes back on when no enemy has Marks, or after a few turns.' },
   { tab: 'Characters', cat: 'Archer' },
@@ -176,9 +176,9 @@ const GLOSSARY = [
     full: 'Ultimates show keys inside squares that shrink. Press each key when its square closes onto it. Some ultimates first ask for a key or two to charge up.' },
   { tab: 'How to play', cat: 'Your turn' },
   { id: 'ultimate', name: 'Ultimate', tag: 'ULT', short: 'A fighter\'s strongest move.',
-    full: 'Each fighter carries one ultimate, their strongest move. It costs no Focus. It has its own gauge: the ring by their health. When the ring is full, the ultimate glows gold in the menu and says READY. Once the hero knows more than one ultimate, choose which he carries at the Gate, under Arts.' },
-  { id: 'ultCharge', name: 'Ultimate charge', short: 'How the ring by their health fills.',
-    full: 'Each fighter fills their ultimate\'s gauge in their own way, like landing hits or dodging in time. The gauge keeps its charge from fight to fight on a run. Each fighter starts with one way and learns more by fighting. Choose which one they use at the Gate, under Ultimate charge.' },
+    full: 'Each fighter carries one ultimate, their strongest move. It costs no Focus. It has its own ring by their HP bar. When the ring is full, the ultimate glows gold in the menu and says READY. Once the hero knows more than one ultimate, choose which he carries at the Gate, under Skills.' },
+  { id: 'ultCharge', name: 'Ultimate charge', short: 'How the ultimate ring by their HP bar fills.',
+    full: 'Each fighter fills their ultimate ring in their own way, like landing hits or dodging in time. The ring keeps its charge from fight to fight on a run. Each fighter starts with one way and learns more by fighting. Choose which one they use at the Gate, under Ultimate charge.' },
   { id: 'block', name: 'Block and dodge', short: 'Space blocks. Shift dodges.',
     full: 'When an enemy attacks, press Space as each hit lands to block. A clean block takes no damage. A good block takes half. Or press Shift to dodge: a dodge in time takes no damage, but it never earns a counter.' },
   { id: 'counter', name: 'Counter', short: 'Block every hit clean to strike back.',
@@ -191,8 +191,8 @@ const GLOSSARY = [
     full: 'Look over one enemy: its HP, stats, when it acts next, the elements you have found it weak to, and every effect on it. It doesn\'t use your turn.' },
   { id: 'autoCmd', name: 'Auto', when: () => typeof autoOpen === 'function' && autoOpen(), short: 'The party fights by itself.',
     full: 'The party picks moves and presses for you. Press Tab to take control back. Bosses still count: a loss ends the run.' },
-  { id: 'kindle', name: 'Kindle', when: () => typeof Bank !== 'undefined' && Bank.story && Bank.story.kindle, short: 'A full gauge powers a fighter up.',
-    full: 'Each fighter\'s Kindle gauge fills when they take damage, make clean blocks, or see a friend fall. When it is full, they kindle as their next turn starts. For 3 of their turns, each gets a power-up of their own.' },
+  { id: 'kindle', name: 'Kindle', when: () => typeof Bank !== 'undefined' && Bank.story && Bank.story.kindle, short: 'A full Kindle bar powers a fighter up.',
+    full: 'Each fighter\'s Kindle bar fills when they take damage, make clean blocks, or see a friend fall. When it is full, they kindle as their next turn starts. For 3 of their turns, each gets a power-up of their own.' },
   { tab: 'How to play', cat: 'The run' },
   { id: 'bonds', name: 'Bonds', when: () => typeof Bank !== 'undefined' && Bank.story && Bank.story.bonds, short: 'Fight together, grow closer, unlock pair moves.',
     full: 'Every pair in the party has a bond. A won fight with both on the field gives 1 point (an elite 2, a boss 3), and every event gives 1 to each pair in the party. Points raise the rank from 1 to 5. While both are on the field: rank 1, both start fights with 1 more Focus; rank 2, their ultimate rings fill 10% faster; rank 3, 2 more Focus; rank 4, 20% faster. A fighter uses their best bond on the field. Ranks 1, 3 and 5 open a bond talk at a rest, and the rank 5 talk teaches a pair move. A pair move needs the ultimate rings of both fighters full, and empties both. The pips by each name on the map show their bond with the hero.' },
@@ -207,7 +207,7 @@ const GLOSSARY = [
   { id: 'money', name: 'Gold and embers', short: 'Gold for shops. Embers for town.',
     full: 'Gold is for shops on the road. Embers come home with you, and you spend them in town to craft gear.' },
   { id: 'pack', name: 'The pack', short: 'What you find on a run.',
-    full: 'Enemies drop parts into your pack. Clear the area, or press H on the map (or pick Go home at a rest) to end the run, and the whole pack comes home. If you fall, every common part still comes home, and you pick one more item to keep.' },
+    full: 'Enemies drop materials into your pack. Clear the area, or press H on the map (or pick Go home at a rest) to end the run, and the whole pack comes home. If you fall, every common material still comes home, and you pick one more item to keep.' },
   { tab: 'Battle', cat: 'Fighting' },
   { id: 'speed', name: 'Speed', short: 'More bars: a longer wait for your next turn.',
     full: 'Each move has a speed: Swift, Quick, Normal, Heavy or Crushing. The bars beside a move show it. Swift moves bring your next turn sooner. Heavy and Crushing moves push it back. Highlight a move and the turn order at the top shows where your next turn would land.' },
@@ -218,8 +218,8 @@ const GLOSSARY = [
   { id: 'elements', name: 'Elements', short: 'Weak: takes more. Resists: takes less.',
     full: 'Spells have an element: fire, frost, storm, water, earth or wind. An enemy weak to it takes 50% more damage. One that resists it takes half. Analyze shows what you\'ve found out.' },
   // (plan 16, Bell Wardens)
-  { id: 'songUndo', name: 'Bell harms', when: () => typeof Bank !== 'undefined' && Object.keys(Bank.seen || {}).some(k => /^bw/.test(k) && Bank.seen[k].met), short: 'Any song of the healer\'s takes them off.',
-    full: 'The Bell Wardens ring harms onto you with their bells, like Sleep, Silence and Weak. Any song the healer sings takes off every harm they rang, on the whole party. They never ring a harm onto her.' },
+  { id: 'songUndo', name: 'Bell effects', when: () => typeof Bank !== 'undefined' && Object.keys(Bank.seen || {}).some(k => /^bw/.test(k) && Bank.seen[k].met), short: 'Any song of the healer\'s takes them off.',
+    full: 'The Bell Wardens ring bad effects onto you with their bells, like Sleep, Silence and Weakened. Any song the healer sings takes off every bad effect they rang, on the whole party. They never ring a bad effect onto her.' },
 ];
 // (v0.86.0) The user: "there should be a place in the menu to review tutorials and their contents". Every lesson
 // (coach.js COACH) once it has been seen, read again page by page in the glossary (main.js Glossary draws them).
@@ -227,7 +227,7 @@ const GLOSSARY = [
   const kin = k => (typeof KITS !== 'undefined' && KITS[k] ? KITS[k].name : k.charAt(0).toUpperCase() + k.slice(1));
   const LESSONS = [
     ['First fights', [['menu', 'The commands'], ['grades', 'Timing'], ['skills', 'Skills'], ['counter', 'Counter'], ['heat', 'Heat'], ['stagger', 'Stagger'], ['items', 'Items'], ['speed', 'Speed'], ['dodge', 'Dodge'], ['evasion', 'Evasion'], ['analyze', 'Analyze'], ['ultReady', 'Ultimate ready'], ['plates', 'Plates'], ['swap', 'The bench']]],
-    ['The run', [['map', 'The road'], ['boons', 'Boons'], ['embers', 'Embers'], ['arts', 'Arts']]],
+    ['The run', [['map', 'The road'], ['boons', 'Boons'], ['embers', 'Embers'], ['arts', 'Skills']]],
     ['The party', [['mage', kin('mage') + ': how she fights'], ['elements', 'Elements'], ['duelist', kin('duelist') + ': how he fights'], ['unmask', 'Mask off'], ['archer', kin('archer') + ': how she fights'], ['study', 'Study'], ['healer', kin('healer') + ': how she fights']]],
     ['Levels', [['lvRoll', 'Levels'], ['lvBonus', 'The bonus'], ['lvSkill', 'New skills']]],
     ['Later on', [['bonds', 'Bonds'], ['burn', 'Burn'], ['litBlade', 'The lit blade']]],
@@ -283,7 +283,7 @@ const GlossNote = {
     if (t > life) { this.cur = null; return; }
     const many = typeof this.cur === 'number', e = many ? { name: this.cur + ' pages' } : GLOSS[this.cur]; if (!e) { this.cur = null; return; }
     const k = Math.min(uiEase(t, 0.2), uiEase(life - t, 0.25)), name = many ? e.name : e.name.toUpperCase(), rest = ' added to the Glossary';
-    const w = (e.icon ? 14 : 0) + uiTextW(name, { track: 1 }) + uiTextW(rest) + 16, x = Math.round(AW / 2 - w / 2), y = (App.screen === 'fight' ? 96 : 38) - Math.round((1 - k) * 8);          // (in a fight, under the turn line)
+    const w = (e.icon ? 14 : 0) + uiTextW(name, { track: 1 }) + uiTextW(rest) + 16, x = Math.round(AW / 2 - w / 2), y = (App.screen === 'fight' ? 96 : 4) - Math.round((1 - k) * 8);          // (in a fight, under the turn line; elsewhere above the screen's title, 2026-12-10: it covered AREA CLEARED)
     UI.g.save(); UI.g.globalAlpha = k;
     uiBox(x, y, w, 15, 'rgba(14,7,6,0.88)'); uiBox(x, y, w, 1, HY.hot[2]); uiBox(x, y + 14, w, 1, HY.coal[3]);
     let tx = x + 8; if (e.icon) { glossIcon(e.icon, tx + 4, y + 7); tx += 14; }

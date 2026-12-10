@@ -24,7 +24,7 @@ const COACH = {
   // the fight where it first matters (the triggers in Coach.update), one lesson a fight, three pages at most.
   // the command menu, at the first menu of all
   menu: { who: 'master', face: 'lesson', title: 'THE COMMANDS', pages: [
-    { say: 'On your turn, this menu opens. Arrow keys move, Space picks, Esc goes back. You can click it too.', at: 'menuBox' },
+    { say: 'On your turn, this menu opens. Arrows move, Space picks, Shift goes back. You can click it too.', at: 'menuBox' },
     { say: 'ATTACK costs nothing. You can always use it.', at: 'menu:attack' },
   ] },
   // the timing grades, right after (the one fight allowed two lessons)
@@ -35,7 +35,7 @@ const COACH = {
   ] },
   // (v0.86.0, plan 34) each of these at the first fight where it matters
   skills: { who: 'master', face: 'lesson', title: 'SKILLS', pages: [
-    { say: 'SKILLS are special moves. Most cost Focus: the small embers under health.', at: 'menu:skills' },
+    { say: 'SKILLS are special moves. Most cost Focus: the small pips under the HP bar.', at: 'menu:skills' },
     { say: 'CLEAN presses in Attack and CLEAN blocks earn Focus. It is there to be spent.', at: 'party:turn' },
   ] },
   counter: { who: 'master', face: 'impressed', title: 'COUNTER', pages: [
@@ -47,7 +47,7 @@ const COACH = {
     'More Heat, more damage. His hits can also set the enemy on fire. That is Burn.',
   ] },
   stagger: { who: 'master', face: 'eyeopen', title: 'STAGGER', pages: [
-    'The bar under an enemy\'s health is its stagger bar. CLEAN presses, CLEAN blocks and counters fill it.',
+    'The bar under an enemy\'s HP is its stagger bar. CLEAN presses, CLEAN blocks and counters fill it.',
     'Fill it and the enemy is BROKEN. It loses its next turn, takes more damage and can\'t dodge.',
   ] },
   items: { who: 'master', face: 'lesson', title: 'ITEMS', pages: [
@@ -58,7 +58,7 @@ const COACH = {
     'But a dodge never earns a counter.',
   ] },
   analyze: { who: 'master', face: 'eyeopen', title: 'ANALYZE', pages: [
-    { say: 'A strong one. MORE, then ANALYZE, shows its health, its stats and every effect on it. It does not use your turn.', at: 'menu:more' },
+    { say: 'A strong one. MORE, then ANALYZE, shows its HP, its stats and every effect on it. It does not use your turn.', at: 'menu:more' },
   ] },
   speed: { who: 'master', face: 'lesson', title: 'SPEED', pages: [
     'Every move has a speed. The bars beside a move in the menu show it.',
@@ -72,8 +72,8 @@ const COACH = {
     { say: 'Someone is on the bench now. MORE, then SWAP, brings them in.', at: 'menu:more' },
     'Swap out the one whose turn it is, and the one coming in takes that turn.',
   ] },
-  arts: { who: 'master', face: 'impressed', title: 'ARTS', pages: [
-    'There are more moves now than can be carried. At the Gate in town, ARTS chooses which ones come along.',
+  arts: { who: 'master', face: 'impressed', title: 'SKILLS', pages: [
+    'There are more moves now than can be carried. At the Gate in town, SKILLS chooses which ones come along.',
   ] },
   elements: { who: 'mage', face: 'happy', title: 'ELEMENTS', pages: [
     'My spells each have an element. Frost, storm, water, earth, wind, and one fire!',
@@ -98,12 +98,12 @@ const COACH = {
   ] },
   embers: { who: 'master', face: 'lesson', title: 'EMBERS', run: true, pages: [
     'Gold stays on the road. Embers come home with you.',
-    'Spend embers at the Forge to make gear. Wear it at the Gate.',
+    'Spend embers at the Forge to make gear. Equip it at the Gate.',
   ] },
   // (v0.62.0) the first time an ultimate is ready
   ultReady: { who: 'master', face: 'eyeopen', title: 'ULTIMATE', pages: [
-    { say: 'The ULTIMATE is READY. It costs no Focus. It has its own gauge instead.', at: 'menu:ult' },
-    { say: 'This ring is the gauge. Full means ready. Using it empties the ring, and the charge carries from fight to fight.', at: 'ring:turn' },
+    { say: 'The ULTIMATE is READY. It costs no Focus. It has its own ring instead.', at: 'menu:ult' },
+    { say: 'This is the ultimate ring. Full means ready. Using it empties the ring, and the charge carries from fight to fight.', at: 'ring:turn' },
   ] },
   mage: { who: 'mage', face: 'happy', title: 'HOW SHE FIGHTS', pages: [
     { say: 'My spells say CAST. Keys like Q, W, E and R pop up around my book. Press each one when its rune flares!', at: 'menu:skills' },
@@ -117,12 +117,12 @@ const COACH = {
   ] },
   archer: { who: 'archer', face: 'grin', title: 'HOW SHE FIGHTS', pages: [
     { say: 'My shots say HOLD. Hold Space while I draw. Let go when the arrowhead flares. A bright notch means let go right on it.', at: 'menu:skills' },
-    { say: 'CLEAN shots build Steady: the diamonds under my health. More Steady, more damage.', at: 'gauge:archer' },
+    { say: 'CLEAN shots build Steady: the diamonds under my HP bar. More Steady, more damage.', at: 'gauge:archer' },
     { say: 'At full Steady the shot always crits. Then it starts over. A MISS loses all of it.', at: 'gauge:archer' },
   ] },
   healer: { who: 'healer', face: 'smile', title: 'HOW SHE FIGHTS', pages: [
     { say: 'Her skills say SONG. Her bell plays a short rhythm first. Then press Space in the same rhythm, from memory.', at: 'menu:skills' },
-    { say: 'CLEAN answers build Resonance: the diamonds under her health. More Resonance means bigger heals.', at: 'gauge:healer' },
+    { say: 'CLEAN answers build Resonance: the diamonds under her HP bar. More Resonance means bigger heals.', at: 'gauge:healer' },
     { say: 'Keep her on the field when the party is hurt. You can bring her in from the bench with Swap, under More.', at: 'menu:more' },
   ] },
   // (v0.86.0) the user: a tutorial at the area 1 act 1 boss, explaining plating, with the mage going "oh!! let me hit
@@ -130,7 +130,7 @@ const COACH = {
   // fist hit lands on plates (View.plateHit). A page can have its own face.
   plates: { who: 'mage', face: 'surprised', title: 'PLATES', urgent: true, pages: [
     { say: 'Oh! That barely scratched it! Okay, so, look at its back.', face: 'surprised' },
-    { say: 'See the grey squares by its health? Those are its plates. The number says how much they stop.', at: 'boss', face: 'neutral' },
+    { say: 'See the gray squares by its HP bar? Those are its plates. The number says how much they stop.', at: 'boss', face: 'neutral' },
     { say: 'Plates take the same amount off every weapon hit. Magic goes right through them, though.', at: 'boss', face: 'determined' },
     { say: 'And my Frost Lance can crack plates right off! Clean keys crack more. Let me hit it!', face: 'casting' },
     { say: 'Fewer plates, bigger hits for you. Filling its stagger bar knocks them off for a while too.', at: 'boss', face: 'happy' },
@@ -146,6 +146,12 @@ const COACH = {
   litBlade: { who: 'archer', face: 'grin', title: 'THE LIT BLADE', urgent: true, pages: [
     { say: 'It dragged that blade on the ground and lit it. Every cut from it burns now.', at: 'foe:ashwalker' },
     'Water or frost puts it out. Then it has to light it again, and that costs it a turn.',
+  ] },
+  // (plan 27 step 2) the Ember Smith's hot iron: the first time his hammer glows. His own rule, like the lit blade.
+  esHeat: { who: 'mage', face: 'worried', title: 'HOT IRON', urgent: true, pages: [
+    { say: 'Look at his hammer. Every attack makes it hotter: gray, then red, then white.', at: 'foe:smith' },
+    'White iron hits harder and burns, even through a good block. Then he pulls a huge sword out of that forge.',
+    'So I wait for white, then hit it with frost or water. It cracks, and he loses a turn. On red it only cools.',
   ] },
   bonds: { who: 'mage', face: 'happy', title: 'BONDS', pages: [
     'Every pair in the party has a bond. It grows when those two fight together and go through events together.',
@@ -235,17 +241,18 @@ const Coach = {
       if (App.runKind !== 'lesson' && View.plateHit && F.units.concat(F.bench || []).some(q => q.kind === 'mage') && go('plates')) return;
       if (!run) return;
       if (F.units.some(q => q.side === 'enemy' && !q.down && q.lit === true && KITS[q.kind] && KITS[q.kind].art === 'ashwalker') && F.units.concat(F.bench || []).some(q => q.kind === 'archer') && go('litBlade')) return;          // (plan 27)
+      if (F.units.some(q => q.side === 'enemy' && !q.down && (q.heat || 0) >= 1 && KITS[q.kind] && KITS[q.kind].art === 'smith') && F.units.concat(F.bench || []).some(q => q.kind === 'mage') && go('esHeat')) return;          // (plan 27 step 2)
       if (F.odOn && KITS[T.kind].ult && T.od >= OD_MAX && go('ultReady')) return;          // (v0.62.0)
       if (App.runKind === 'boss') return;          // (v0.86.0, plan 34) a boss fight keeps its one lesson for the boss's own trick
       if (Bank.story.bonds && S && (S.act || 1) > 3 && go('bonds')) return;          // (v0.70.4)
       if (S && (S.act || 1) > 3 && (F.bench || []).length && F.units.some(q => q.side === 'hero' && q.fx && q.fx.burn && q.fx.burn.k >= 2) && go('burn')) return;          // (v0.77.0)
       if (T.kind === 'hero' && go('skills')) return;
+      if (T.kind === 'hero' && (T.heat || 0) >= 1 && go('heat')) return;          // (2026-12-10) early: the HEAT row shows from the first fight, and a new run never got to this lesson
       if ((F.bench || []).length && go('swap')) return;
       if (App.runKind === 'elite' && go('analyze')) return;
       if (F.stats && F.stats.counters > 0 && go('counter')) return;
       if (T.hp < T.hpMax / 2 && Menu.pouchLeft() > 0 && go('items')) return;
       if (foes.some(q => q.stagMax && q.stag >= q.stagMax / 2) && go('stagger')) return;
-      if (T.kind === 'hero' && (T.heat || 0) >= 2 && go('heat')) return;
       if (foes.some(q => fightEva(F, q) > 0) && go('evasion')) return;
       if (T.kind === 'mage' && coachTaught('mage') && go('elements')) return;
       if (T.kind === 'duelist' && T.bare && go('unmask')) return;
@@ -271,11 +278,12 @@ const Coach = {
   },
   page() { return this.on.pages[this.on.i]; },
   typed() { return Math.min(this.page().say.length, Math.floor((App.wall - this.on.t0) * 60 * textK())); },
-  // Space (or a click) reads on; Escape skips the rest. Every other key waits.
+  // Space (or a click) reads on; Shift skips the rest. Every other key waits.
   key(code) {
     if (!this.on) return false;
     const go = ACT_KEYS.has(code) || code === 'Enter';
-    if (code === 'Escape') { this.finish(); this.quiet = true; Sfx.play('uiBack'); return true; }
+    if (code === 'Escape') return false;          // (2026-12-10) Escape is Options; Shift skips
+    if (DODGE_KEYS.has(code)) { this.finish(); this.quiet = true; Sfx.play('uiBack'); return true; }
     if (!go) return true;
     if (this.typed() < this.page().say.length) { this.on.t0 = App.wall - 99; return true; }
     if (this.on.i < this.on.pages.length - 1) { this.on.i++; this.on.t0 = App.wall; Sfx.play('ui'); }
@@ -331,7 +339,7 @@ const Coach = {
     let left = this.typed();
     rows.slice(0, 5).forEach((r, i) => { if (left <= 0) return; uiTextTint(r.slice(0, left), tx, y + 28 + i * 11, { color: HY.cream, edge: 'line' }, COACH_TINT); left -= r.length + 1; });
     if (P.pic) this.pic(P.pic, x + 24, y + 86, w - 48, t);
-    if (this.typed() >= P.say.length) uiKeys([['SPACE', this.on.i < this.on.pages.length - 1 ? 'next' : 'got it'], ['ESC', 'skip'], ['G', 'glossary']], x + w / 2 + 10, y + h + 12);
+    if (this.typed() >= P.say.length) uiKeys([['SPACE', this.on.i < this.on.pages.length - 1 ? 'next' : 'got it'], ['SHIFT', 'skip'], ['G', 'glossary']], x + w / 2 + 10, y + h + 12);
   },
   // (v0.61.0) the timing bars, drawn small: a needle sweeps across and the zone it is in lights up
   pic(kind, x, y, w, t) {

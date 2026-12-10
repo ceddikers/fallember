@@ -43,8 +43,15 @@ const Cutscene = {
   id: null, P: null, pi: 0, li: 0, pt0: 0, lt0: 0, then: null,
   get CPS() { return 42 * textK(); },          // letters a second as a line types out (v0.56.0: times the Text speed option)
   play(id, then) {
-    const P = CUTSCENES[id];
+    let P = CUTSCENES[id];
     if (!P) { if (then) then(); return; }
+    // (2026-12-10) a scene marked partyOnly drops the lines of party members who aren't on this run
+    if (P.partyOnly && typeof Run !== 'undefined' && Run.s && typeof ROSTER !== 'undefined') {
+      const here = new Set(['hero'].concat((Run.s.party || []).map(p => p.kind), (Run.s.bench || []).map(p => p.kind || p)));
+      // (alt: who else can say it, in order, when the speaker isn't here)
+      const say = l => !ROSTER.includes(l.who) || here.has(l.who) ? l : (l.alt || []).filter(k => here.has(k)).map(k => Object.assign({}, l, { who: k }))[0] || null;
+      P = P.map(pn => Object.assign({}, pn, { lines: (pn.lines || []).map(say).filter(Boolean) }));
+    }
     this.id = id; this.P = P; this.pi = 0; this.li = 0; this.then = then || null;
     this.pt0 = this.lt0 = App.wall;
     if (App.screen !== 'cutscene') uiWipeStart();
@@ -60,7 +67,7 @@ const Cutscene = {
   },
   key(code) {
     if (!this.P) return;
-    if (code === 'Escape') { this.end(); return; }
+    if (DODGE_KEYS.has(code)) { this.end(); return; }          // (2026-12-10: Shift skips; Escape is Options)
     if (!(ACT_KEYS.has(code) || code === 'Enter' || code === 'ArrowRight')) return;
     if (App.wall - this.lt0 < 0.15) return;
     const L = this.line();
@@ -116,6 +123,6 @@ const Cutscene = {
       // done: a small ember at the slab's corner, pulsing, to go on
       if (this.typed() >= L.text.length && Math.floor(t * 3) % 2) { uiBox(AW - 46, top + 58, 5, 3, HY.hot[2]); uiBox(AW - 45, top + 61, 3, 1, HY.hot[3]); }
     }
-    uiKeys([['SPACE', 'next'], ['ESC', 'skip']], AW - 90, 14);
+    uiKeys([['SPACE', 'next'], ['SHIFT', 'skip']], AW - 96, 14);
   },
 };

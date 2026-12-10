@@ -602,6 +602,20 @@ dragon because the area can be finished without them, and until they're in, an e
   sells Potions and Clearwater. Rain Water and the Copper Pin wait for act 2 and 3, where Clearwater alone isn't
   enough (Clearwater already clears Burn).
 - I decided the Herder verdict, the story questions and the event options myself.
+- **2026-12-10 ("continue with area 2"):** step 2 started: three Ember Smith looks are being drawn for you to pick
+  (docs/look/foes/smith-looks.png). Elite stops now pick an elite not met yet on the run. Step 4 started: the
+  rival's eight new duel 2 moves and his duel 2 rules (GIFs in docs/look/foes/rival2/). Music (step 15, as needed):
+  `fight-ash`, `elite-smith`, `boss-rival-b` and `boss-rival-b-2` in js/songs/area2.js and boss-rival.js, picked in
+  js/music.js.
+- **Act 2's road events:** seven in js/area2-events.js beside "The kite on the ridge" (rods, tangled kite, ash camp,
+  ram in the glass, which way, feather, shelter). Left out until the engine has them: "Out of the rain" (needs duel 2
+  won), the rod's bolt twist, the Hunter coming for the feather, skipped stops, the Gleaner (the camp fight is two
+  Ashwalkers), the archer's hold-and-release game (the kite rope is even odds for now).
+- **Act 3's road events:** seven more in js/area2-events.js beside "The warm egg" (helmet, loose gold, a camp gone
+  grey, the procession, the ember river, warm, the eggshell). Left out for now: the whelp as a guest fighter, the
+  Brazier Bearer (procession guarded by Ashwalkers; loose gold burns instead of waking one), the mage's key game at the
+  river (even odds), "He wants to see it too" (needs duel 2 won), a lore page (copying the drawings gives Focus), the
+  duelist's drawing staying on later runs.
 
 ### What I needed from you, in the order it blocks things (the user left these to me, 2026-12-09)
 1. **The Herder's GIFs** (docs/look/foes/ashwalker). Step 1 waits on this.
@@ -612,3 +626,9 @@ dragon because the area can be finished without them, and until they're in, an e
    twenty-four is one you don't want.
 5. **The nine pair moves:** any whose idea you'd change before it's drawn.
 6. **Names.** Everything here is a stand-in: the acts, the places, the foes, the moves, the gear, Kindle.
+
+- 2026-12-10, rematches (the user: "in new runs you should add a 'him again..?' sort of event"): duel 1 now
+  comes back as a HIM AGAIN? road stop in later area 1 act 2 runs (js/act2.js EVENTS.rivalAgain, s.rematch;
+  losing doesn't end the run, win = gold + boon). Duel 2 plays Score only the first time, then a short
+  "Him again?" opener by score and last result; A Sixth Bowl only after the first duel 2, then one line.
+  Duel 2 rematch, loss and win paths played in the game; the whetstone drops on the first win.

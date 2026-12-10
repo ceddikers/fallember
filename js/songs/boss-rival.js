@@ -74,4 +74,57 @@ SONGS['boss-rival-2'] = {
     { name: 'NO QUARTER', bars: 8, build: () => sectionB(1, true) },
   ],
 };
+// ------------------------------------------------------------------ duel 2 (area 2, act 1; plan 25 section 12)
+// "Encore", E minor, 152: Crossed Blades again, but he starts on the horn tune he ended duel 1 on, and the piano
+// ostinato is his now, played with a flourish (a run up at the end of every other bar).
+// "Heaven's Applause", G minor, 172, from his half health: harpsichord and full strings, claps on the off-beats; the
+// hero's motif (B-flat A G, down to D) answers his tune phrase for phrase, and by the end they play the same line.
+const flourish = (hs, bar, tr = 0) => hs.flatMap((h, b) => {
+  if (b % 2 === 0) return [];
+  const ns = CH[h][1].split(' ').slice(1, 5);
+  return seq('mf r.14 ' + ns.map(n => n + '.0.5').join(' '), 'piano', bar + b, { oct: 1, tr });
+});
+const claps = (bar, bars, v = 1) => [
+  ...drums('..9...9...9...9.', 'wood', bar, bars, { v: 0.42 * v }), ...drums('..5...5...5...6.', 'snare', bar, bars, { v: 0.18 * v }),
+];
+// the hero's answer: the motif in the gaps of his tune (bars 1, 4, 5 and 8 of each eight)
+const HERO = 'r.8 Bb4.2 A4.2 G4.4 | r.16 | r.16 | r.8 A4.2 G4.2 F#4.4 | r.8 D5.2 C5.2 Bb4.4 | r.16 | r.16 | r.8 Bb4.2 A4.2 G4.4';
+
+SONGS['boss-rival-b'] = {
+  title: 'BOSS · THE RIVAL · DUEL 2', name: 'Encore', info: 'E minor · 4/4 · 152 bpm · horns, piano ostinato with flourishes, cello, violins · phase 2: Heaven\'s Applause',
+  bpm: 152, barLen: 16, loop: 1, hard: true, cut: true, p2: 'boss-rival-b-2', mix: MIX, gain: 1.3,
+  sections: [
+    // where duel 1 left off: the horns, alone, on the tune they ended it on
+    { name: 'WHERE WE LEFT OFF', bars: 2, build: () => [...seq('f B3.6 G3.2 E3.8 | E3.4 G3.4 C4.8', 'horn', 0, BRASS), hit('timproll', 0, 1, 0, 'mf')] },
+    { name: 'ENCORE', bars: 8, build: () => [...sectionA(0, false), ...flourish(A, 0)] },
+    { name: 'TRADING BLOWS', bars: 8, build: () => [...sectionB(0, false), ...flourish(BB, 0)] },
+  ],
+};
+
+SONGS['boss-rival-b-2'] = {
+  title: 'BOSS · THE RIVAL · DUEL 2 · PHASE 2', name: "Heaven's Applause", info: 'G minor · 4/4 · 172 bpm · harpsichord, full strings, claps, horns, choir',
+  bpm: 172, barLen: 16, loop: 1, hard: true,
+  mix: { ...MIX, gmharpsi: 0.32, vla: 0.3, wood: 0.3, snare: 0.18, vctrem: 0.28, vlaspic: 0.28, odaiko: 0.38 },
+  rise: { bars: 2, build: () => rise('G2', 2) },
+  sections: [
+    { name: 'IMPACT', bars: 1, build: () => [...impact('G2', 0), ...seq('ff G3+Bb3+D4.16>', 'gmchoir', 0, { attack: 0.1, release: 1 })] },
+    // his tune on the violins over the harpsichord; the hero's motif answers on the horns
+    { name: 'APPLAUSE', bars: 8, build: () => [
+      ...ost(A, 0, 'gmharpsi', 3, 'mf'), ...claps(0, 8), ...kit(0, 8, 1.1),
+      ...seq('f ' + CELLO, 'vln', 0, { attack: 0.03, release: 0.4, vib: 12, tr: 3, oct: 1 }), ...seq('mf ' + CELLO, 'vla', 0, { attack: 0.05, release: 0.4, tr: 3 }),
+      ...seq('f ' + HERO, 'horn', 0, BRASS),
+      ...pads(lows(A), 'cb', 0, { dyn: 'mf', swell: 0, attack: 0.1, oct: 1, tr: 3 }),
+      hit('crash', 0, 0, 0, 'f'), hit('timp', 1, 4, 0, 'f'),
+    ] },
+    // the same line: his tune and the hero's horns together, the choir under them
+    { name: 'THE SAME LINE', bars: 8, build: () => [
+      ...ost(A, 0, 'gmharpsi', 3, 'f'), ...ost(A, 0, 'piano', 3, 'mp'), ...claps(0, 8, 1.2), ...kit(0, 8, 1.25),
+      ...seq('ff ' + CELLO, 'vln', 0, { attack: 0.03, release: 0.4, vib: 12, tr: 3, oct: 1 }),
+      ...seq('ff ' + CELLO, 'horn', 0, { ...BRASS, tr: 3 }), ...seq('f ' + CELLO, 'tbn', 0, { ...BRASS, tr: 3, oct: -1 }),
+      ...pads(tri(A), 'gmchoir', 0, { dyn: 'mf', swell: 1, attack: 0.3, release: 0.9, tr: 3 }),
+      ...pads(lows(A), 'tuba', 0, { dyn: 'mf', swell: 0, attack: 0.05, oct: 1, tr: 3 }),
+      hit('crash', 1, 0, 0, 'ff'), hit('timproll', 0, 6, 0, 'f'), hit('timp', 3, 7, 0, 'ff'),
+    ] },
+  ],
+};
 })();

@@ -13,9 +13,9 @@
 const SIG_BOONS = {
   // ---- the hero
   burningGround: { for: 'hero', move: 'Three cuts', kind: 'fire', name: 'Burning Ground', mod: { sigGround: 1 }, lv: [
-    'The last of his Three cuts leaves fire on the ground under the enemy. When its turn starts there, it gets Burn. The fire lasts 1 turn.',
-    'The last of his Three cuts leaves fire on the ground under the enemy. When its turn starts there, it gets Burn. The fire lasts 2 turns.',
-    'The last of his Three cuts leaves fire on the ground under the enemy. When its turn starts there, it gets Burn. The fire lasts 3 turns.'] },
+    'The last of his Three cuts sets fire under the enemy. It gets Burn at the start of its turn. The fire lasts 1 turn.',
+    'The last of his Three cuts sets fire under the enemy. It gets Burn at the start of its turn. The fire lasts 2 turns.',
+    'The last of his Three cuts sets fire under the enemy. It gets Burn at the start of its turn. The fire lasts 3 turns.'] },
   returnCut: { for: 'hero', move: 'Counter', kind: 'blade', name: 'Return Cut', mod: { sigReturn: 1 }, lv: [
     "After his counter he cuts once more, free, for half of the counter's damage.",
     "After his counter he cuts once more, free, for 75% of the counter's damage.",

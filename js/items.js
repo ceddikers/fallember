@@ -58,7 +58,7 @@ const DROPS_OF = {
   shellbeast: ['shellScale', 'tidePlate', 'brineHeart'],
   quickscale: ['quicksilverScale'],          // (plan 30: one, every time it is caught; never from the tables)
 };
-const ELITE_KIND = { golem: true };
+const ELITE_KIND = { golem: true, smith: true };          // (plan 27: the Ember Smith, area 2 act 1's elite)
 
 // The chances, for each enemy defeated. common: [chance, how many]. embers: [least, most]. print: a
 // blueprint the smith doesn't have yet (plan 04, section 6: 1%, 15%, and always from a boss while any is
@@ -85,8 +85,8 @@ function itemInfo(id) {
   const I = ITEMS[id]; if (!I) return '';
   const G = I.gear && typeof GEAR !== 'undefined' ? GEAR[I.gear] : null;
   if (I.kind === 'print' && G) return 'Teaches the smith to make ' + G.name + ' (' + G.slot + '). It needs ' + (G.needs || []).map(n => n[1] + ' ' + ITEMS[n[0]].name).join(', ') + '.';
-  if (I.kind === 'relic' && G) return 'A finished ' + G.name + ' (' + G.slot + '), ready to wear.';
-  const what = I.kind === 'part' && I.from ? RARITY[I.rar].name + ' part from the ' + KITS[I.from].name + '.' : I.kind === 'essence' ? 'An essence, found in treasure.' : I.kind === 'trophy' ? 'A boss trophy.' : RARITY[I.rar].name + ' material, very hard to find.';
+  if (I.kind === 'relic' && G) return 'A finished ' + G.name + ' (' + G.slot + '), ready to equip.';
+  const what = I.kind === 'part' && I.from ? RARITY[I.rar].name + ' material from the ' + KITS[I.from].name + '.' : I.kind === 'essence' ? 'An essence, found in treasure.' : I.kind === 'trophy' ? 'A boss trophy.' : RARITY[I.rar].name + ' material, very hard to find.';
   const known = id2 => typeof Bank === 'undefined' || !Bank.knows || Bank.knows(id2) || (typeof Run !== 'undefined' && Run.s && Run.s.pack && Run.s.pack['bp_' + id2]);
   const uses = typeof GEAR === 'undefined' ? [] : Object.keys(GEAR).filter(g => known(g) && (GEAR[g].needs || []).some(n => n[0] === id));
   return what + ' ' + (uses.length ? 'Used in: ' + uses.slice(0, 4).map(g => GEAR[g].name).join(', ') + (uses.length > 4 ? ', and more' : '') + '.' : 'No piece you know uses it yet.');
@@ -281,7 +281,7 @@ function townOpen(id) {
 const TOWN_WAITS = {
   stall: 'The charm-maker comes when an elite has fallen',
   archive: 'The scholar comes when the area is cleared',
-  tannery: 'The armourer is still out on the road',
+  tannery: 'The armorer is still out on the road',
 };
 
 // Trading up (section 7): "three materials of one rarity make one of the next, within the same monster's

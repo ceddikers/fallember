@@ -230,6 +230,7 @@ function autoValue(F, u, id, cmd, t, ctx) {
       if (KITS[e.kind].hotShell && !e.shellCool && !m.ranged && m.kind !== 'cast' && (m.blows || []).some(b => b.str) && !fxHas(u, 'burn')) v -= u.hpMax * 0.1 + 40;
       // (plan 27) a lit Ashwalker: water or frost on it puts its blade out, and its next move is spent lighting it again
       if (typeof awIsLit === 'function' && KITS[e.kind].art === 'ashwalker' && awIsLit(e) && (m.el === 'water' || m.el === 'frost' || (m.blows || []).some(b => b.el === 'water' || b.el === 'frost'))) v += 90 + threat * 0.6;
+      if (typeof esAutoValue === 'function') v += esAutoValue(F, u, e, m, threat);          // (plan 27 step 2) the Ember Smith's hot iron: water or frost held for white (js/foes/smith-moves.js)
       // (plan 16, Thing on the Roof) while it hangs out of reach, only arrows (and spells) fill its break bar well;
       // a break brings it down to the floor where swords hit in full, so arrows at it are worth more than their damage
       if (KITS[e.kind].aloftStag && e.stagMax && !e.broken && fightAloft(e, {}) < 1) {
@@ -394,4 +395,16 @@ function autoChoose(F) {
   if (autoSwap(F) && F.turn !== u) return { cmd: 'swap' };          // the one whose turn it was went to the bench
   for (const c of autoOptions(F)) { const o = { cmd: c.cmd, target: c.target }; if (c.move && (c.cmd === 'skill' || c.cmd === 'lore')) o.move = c.move; if (c.item) o.item = c.item; if (F.choose(o)) return c; }
   return F.choose({ cmd: 'attack', target: F.living('enemy')[0].id }) ? { cmd: 'attack' } : null;
+}
+
+// (plan 25 section 3.1, the rival's duel 2) He remembers the hero's most-used skill and parries it, in time or not, the
+// first three times: the AI leaves it alone until he has parried it three times. (His ember's turns are in the forecast,
+// so its threat is counted like his; his calls are never read: only what he does.)
+if (!autoValue.rv2) {
+  const av0 = autoValue;
+  autoValue = function (F, u, id, cmd, t, ctx) {
+    const v = av0(F, u, id, cmd, t, ctx), R = t && t.kind === 'rival' && t.mem && t.mem.rv2;
+    return R && u.kind === 'hero' && id === R.rem && R.remN < 3 && !t.broken ? v - 1e5 : v;
+  };
+  autoValue.rv2 = true;
 }

@@ -135,17 +135,45 @@ const GEAR = {
     fx5: { mirrorSpell: 2 }, text5: 'The first two magic hits aimed at you in each fight are caught and thrown back at the enemy. You take none of them.', embers: 200 },
 };
 
+// (2026-12-10) BASE GEAR: everyone starts with something on (the user: "very basic but to make it look like they
+// have something on"). One plain weapon, armor and charm each, given when they first join, put on any empty slot.
+// Never dropped, never made, never broken down; a Smith on the road can temper them (embers only).
+const BASE_GEAR = {
+  hero:    { weapon: ['Practice Sword', { str: 3 }], armor: ['Patched Coat', { hp: 15, def: 1 }], charm: ['Lucky Button', { crit: 1 }] },
+  mage:    { weapon: ['Old Spellbook', { mag: 3 }], armor: ['Travel Dress', { hp: 10, res: 2 }], charm: ['Spare Ribbon', { spd: 1 }] },
+  duelist: { weapon: ['Practice Foil', { str: 2, spd: 1 }], armor: ['Fencing Jacket', { hp: 10, def: 1 }], charm: ['Worn Glove', { crit: 1 }] },
+  archer:  { weapon: ['Hunting Bow', { str: 3 }], armor: ['Leather Jerkin', { hp: 10, def: 1 }], charm: ['Lucky Arrowhead', { crit: 1 }] },
+  healer:  { weapon: ['Tin Lantern', { mag: 3 }], armor: ['Wool Hood', { hp: 10, res: 2 }], charm: ['Small Bell', { res: 1 }] },
+};
+for (const who in BASE_GEAR) for (const slot of SLOTS) {
+  const [name, stat] = BASE_GEAR[who][slot];
+  GEAR['base_' + who + '_' + slot] = Object.assign({ name, slot, rar: 1, base: true, stat, embers: 20 }, slot === 'weapon' || who !== 'hero' ? { who } : { who: 'hero' });
+}
+// Give everyone who has joined their base pieces (once ever), and put each on if that slot is empty.
+function baseGearGive() {
+  if (typeof Bank === 'undefined') return;
+  for (const who of ['hero'].concat(typeof ROSTER !== 'undefined' ? ROSTER : [])) {
+    if (who !== 'hero' && !(typeof rosterOpen === 'function' && rosterOpen(who))) continue;
+    for (const slot of SLOTS) {
+      const id = 'base_' + who + '_' + slot;
+      if (!GEAR[id]) continue;
+      let p = Bank.gear.find(q => q.id === id);
+      if (!p) { p = { uid: Bank.uid++, id, lv: 0 }; Bank.gear.push(p); const W = Bank.wornOf(who); if (!Bank.piece(W[slot])) W[slot] = p.uid; }
+    }
+  }
+}
+
 // A blueprint and a relic are items while they are in the pack (items.js sorts and draws them).
 for (const id in GEAR) {
   const G = GEAR[id];
   if (G.relic) ITEMS['relic_' + id] = { name: 'Relic: ' + G.name, rar: G.rar, kind: 'relic', gear: id };
-  else if (!G.known) ITEMS['bp_' + id] = { name: 'Blueprint: ' + G.name, rar: G.rar, kind: 'print', gear: id };
+  else if (!G.known && !G.base) ITEMS['bp_' + id] = { name: 'Blueprint: ' + G.name, rar: G.rar, kind: 'print', gear: id };
 }
 
 // The blueprints an enemy of this tier can still drop: Rare ones from normal enemies, Rare and Epic from
 // elites, and from a boss the rarest kinds first (Epic and up; anything left when those are all found).
 function printPool(tier, have = {}) {
-  const left = Object.keys(GEAR).filter(id => !GEAR[id].known && !GEAR[id].relic && !have[id]);
+  const left = Object.keys(GEAR).filter(id => !GEAR[id].known && !GEAR[id].relic && !GEAR[id].base && !have[id]);
   if (tier === 'boss') { const top = left.filter(id => GEAR[id].rar >= 3); return top.length ? top : left; }
   return left.filter(id => GEAR[id].rar === 2 || (tier === 'elite' && GEAR[id].rar === 3));
 }
@@ -232,6 +260,7 @@ const Forge = {
     const p = Bank.piece(uid);
     if (!p) return 'Nothing there';
     if (GEAR[p.id].relic) return 'A relic cannot be broken down';
+    if (GEAR[p.id].base) return 'Base gear stays with its owner';
     if (Bank.wearer(uid)) return 'Take it off first';
     for (const [id, n] of breakYield(GEAR[p.id])) Bank.add(id, n);
     Bank.gear = Bank.gear.filter(q => q !== p);

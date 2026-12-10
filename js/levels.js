@@ -445,7 +445,7 @@ const LevelShow = {
     if (!show) {
       uiSlab(X + 12, Y + 274, W - 24, 46, { lean: 8 });
       uiText('BONUS', X + 24, Y + 286, { color: HY.hot[2], track: 2 });
-      if (this.phase === 'pick') uiText('Pick a stat with UP and DOWN, then press SPACE to spin.', X + 70, Y + 286, { color: HY.body });
+      if (this.phase === 'pick') uiText('Pick a stat with Up and Down, then press Space to spin.', X + 70, Y + 286, { color: HY.body });
       if (this.phase === 'wheel' || this.phase === 'land') this.drawWheel(X + W / 2 + 6, Y + 304);
     }
     if (this.phase === 'land') {
@@ -507,7 +507,7 @@ const LevelShow = {
       uiText('+' + lvBonusPts(k, n), px, y, { color: lit, align: 'center', edge: bright ? 'line' : undefined });
     }
     uiBox(cx - 1, y - 15, 3, 2, '#ffffff'); uiBox(cx, y - 13, 1, 2, '#ffffff'); uiBox(cx - 1, y + 5, 3, 2, '#ffffff');
-    if (!stopped) uiText(STAT_NAME[k] + ': press SPACE as the bright number passes the marker', cx, y + 13, { color: HY.dim, align: 'center' });
+    if (!stopped) uiText(STAT_NAME[k] + ': press Space as the bright number passes the marker', cx, y + 13, { color: HY.dim, align: 'center' });
   },
 };
 // a number in a fighter's own lettering (js/nums.js), its foot at y

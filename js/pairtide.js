@@ -27,7 +27,7 @@
 //                  crest up; the healer sings a stream of gold light into it and it turns gold from the top down. It
 //                  curls over and breaks on the enemies as they fall out of the geyser. Black flash.
 //   the wash       the water floods out across the field, and where it reaches the party it's light, not water: it
-//                  heals, and takes one bad status off each. It settles back into the shallows.
+//                  heals, and takes one bad effect off each. It settles back into the shallows.
 //   after          drops falling from the broken pillars. She lowers her lantern; the mage shuts her book.
 
 const TH = {
@@ -84,7 +84,7 @@ MOVES.tideHymn = (function () {
   return {
     name: 'Tide Hymn', who: 'mage', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, charged: true, el: 'water', hops: true, ranged: true,
     hint: "With the healer. Press the keys while you both charge up. A cathedral of water rises round the enemies, pours into a whirlpool, and shoots them up in a geyser. Then the mage rides a huge wave down onto them.",
-    note: "Needs both ultimate rings full, and empties them. Once a fight. Heals the party and takes one bad status off each. Takes the healer's turn too. Both must be in the front three.",
+    note: "Needs both ultimate rings full, and empties them. Once a fight. Heals the party and takes one bad effect off each. Takes the healer's turn too. Both must be in the front three.",
     lead: [[0.14, 'gather', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [TH.pose - 0.25, 'gather', 0.1], [TH.pose, 'hold', 0.08, 'in'], [TH.pose + 0.3, 'ready', 0.15]],
     blows: B,
     tail: [[TH.finish - TH.heal - 0.6, 'idle', 0.3]], end: 0.9,

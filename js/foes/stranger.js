@@ -708,13 +708,15 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
         { who: 'stranger', mood: 'thankful', text: 'Thank you. That is enough. You have shown me what I needed to see.' },
         { who: 'mage', mood: 'surprised', text: 'Wait. That\'s it? You\'re just leaving?' },
         { who: 'stranger', mood: 'smile', text: 'For tonight. The road up is open to you. I won\'t stand in it again until you reach the top.' },
-        { who: 'healer', mood: 'sad', text: 'Why didn\'t you ever tell us?' },
+        { who: 'healer', mood: 'sad', alt: ['mage', 'duelist', 'archer'], text: 'Why didn\'t you ever tell us?' },
         { who: 'stranger', mood: 'sad', text: 'Because you would have asked me to stop, and I would have had to say no to you. I didn\'t want that to be the last thing I said.' },
         { who: 'hero', mood: 'half', text: '...Next time.' },
         { who: 'stranger', mood: 'smile', text: 'Yes. Next time. Do get some sleep, all of you.' },
       ] },
   ],
 });
+// (2026-12-10) only who is on the run speaks in these two
+if (typeof CUTSCENES !== 'undefined') for (const id of ['strangerAbbey', 'strangerThanks']) if (CUTSCENES[id]) CUTSCENES[id].partyOnly = true;
 if (typeof Run !== 'undefined') {
   // the first time act 3's boss is reached: his scene, then the fight
   const ksBaseFight = Run.fight;

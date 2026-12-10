@@ -44,7 +44,7 @@ const LESSONS = [
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'enemy'
       ? (e.act.blows.every(b => b.key === 'dodge' && (b.grade === 'clean' || b.grade === 'good')) ? 'done' : 'fail') : null },
   { id: 'focus', mood: 'lesson', turn: 'hero',
-    say: 'Clean cuts and clean blocks feed your Focus: the embers under your health. Spend it. Skills, then Quick Slash.',
+    say: 'Clean cuts and clean blocks feed your Focus: the pips under your HP bar. Spend it. Skills, then Quick Slash.',
     goal: 'Use a skill: Skills, then Quick Slash.',
     again: 'A skill. Skills, then Quick Slash.',
     setup: F => { const h = lessonHero(F); h.focus = Math.max(h.focus, F.costOf(MOVES.quickSlash)); },
@@ -54,8 +54,8 @@ const LESSONS = [
     goal: 'Build Heat to two embers.', turns: 8,
     judge: F => (lessonHero(F).heat >= 4 ? 'done' : null) },
   { id: 'break', mood: 'lesson', turn: null,
-    say: 'Clean cuts shake it. Fill the gauge under its health and it breaks: it loses a turn, and every blow hits harder.',
-    goal: 'Break it: fill its stagger gauge.', turns: 10,
+    say: 'Clean cuts shake it. Fill the stagger bar under its HP and it breaks: it loses a turn, and every blow hits harder.',
+    goal: 'Break it: fill its stagger bar.', turns: 10,
     judge: F => (lessonFoe(F).broken ? 'done' : null) },
   { id: 'finish', mood: 'eyeopen', turn: null,
     say: 'Now finish it.',
@@ -87,7 +87,7 @@ const LESSON_COURSES = [
     teaches: 'Spending Focus on a skill, and building Heat.',
     reward: { embers: 15, items: { emberShard: 1 } }, end: 'Feel the blade? Keep it that warm.' },
   { id: 'break', name: 'Breaking', lessons: ['break', 'finish'], hp: 900,
-    teaches: 'Filling the stagger gauge to break it, then finishing it.',
+    teaches: 'Filling the stagger bar to break it, then finishing it.',
     reward: { embers: 25, items: { ironBand: 1 } }, end: 'Broken, then finished. That\'s the whole of it.' },
 ];
 const lessonCourse = id => LESSON_COURSES.find(c => c.id === id);
@@ -177,8 +177,7 @@ const Tutorial = {
   // leaves. Escape leaves an optional course.
   key(code) {
     if (!this.on()) return false;
-    if (code === 'Escape' && Menu.mode && Menu.mode !== 'main') return false;          // (v0.56.0: Esc in a submenu steps back first)
-    if (code === 'Escape') { if (!this.leavable()) return false; Sfx.play('uiBack'); this.done(); return true; }          // (v0.56.0: the first course can be left when it is replayed in the Yard)
+    if (code === 'Escape') return false;          // (2026-12-10) Escape is always Options: a course is stopped there (Stop the lesson)          // (v0.56.0: the first course can be left when it is replayed in the Yard)
     const L = this.L, F = App.F, go = ACT_KEYS.has(code) || code === 'Enter';
     if (go && F.t < this.speakAt(F)) return true;          // (v0.34.0) a key held over from the cutscene skips nothing
     if (!go || F.phase !== 'gap' && !F.over) return false;

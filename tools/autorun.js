@@ -26,6 +26,8 @@
   const R = { tag: TAG, skill: SKILL, i: idx, seed: SEED, fights: [], errs: [], stuck: [], t0: Date.now() };
   window.addEventListener('error', e => R.errs.push(String(e.message) + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
   const key = code => { padSend('keydown', code); padSend('keyup', code); };
+  // (plan 36) a view error must not end a run that is never drawn: note it once and go on
+  const vOn = View.on; View.on = function (e) { try { return vOn.call(this, e); } catch (err) { const m = 'view: ' + err.message + ' on ' + e.type + (e.unit ? ' ' + e.unit.kind + '#' + e.unit.id + '/' + (App.F ? App.F.units.length : '?') + ' ' + (App.F && App.F.def ? App.F.def.name : '') : ''); if (!R.errs.includes(m)) R.errs.push(m); } };
   let state = '', since = 0, lastKey = 0, BF = null, B = null, fightAt = 0, ended = false;
 
   function finish(why) {
@@ -41,7 +43,7 @@
 
   function step() {
     const st = App.screen + '|' + (App.screen === 'run' ? RunUI.mode : '') + (App.screen === 'fight' && App.F ? (App.F.over || '') : '');
-    if (st !== state) { state = st; since = now; }
+    if (st !== state) { state = st; since = now; if (st === 'run|shop' && Run.s) (R.shops = R.shops || []).push(Run.s.act + ':' + Run.s.gold); }          // (plan 36) the gold each shop is reached with
     const stuck = now - since;
     if (App.screen === 'fight' && App.F) {
       const F = App.F;

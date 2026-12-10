@@ -12,7 +12,7 @@ Object.assign(MOVES, {
   searBrand: {
     name: 'Searing Brand', who: 'hero', reach: 58, cost: 2, delay: 1, kind: 'press',
     hint: 'Two cuts at the targeted enemy, close together. Press as each lands.',
-    note: 'Time the second cut right to make the target Weak for 2 turns.',
+    note: 'Time the second cut right to make the target Weakened for 2 turns.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.56, input: 'press', wt: 5, str: 1.22, mag: 0.41, wind: -0.24, sfx: 'windA',

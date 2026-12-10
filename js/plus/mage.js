@@ -25,7 +25,7 @@
 
 Object.assign(MOVES, {
   hailbloom: {
-    name: 'Hailbloom', who: 'mage', ranged: true, cost: 3, delay: 1.2, kind: 'cast', el: 'frost', noCut: true, all: true, seq: 'QWER', echo: 'frost', uses: 'water',
+    name: 'Hailbloom', who: 'mage', ranged: true, cost: 3, delay: 1.6, kind: 'cast', el: 'frost', noCut: true, all: true, seq: 'QWER', echo: 'frost', uses: 'water',
     // one steady row, evenly spaced (as Frost Lance's)
     qte: { groups: [[0, 1, 2, 3]] },
     hint: 'Ice flowers open over every enemy, then burst into hail.',

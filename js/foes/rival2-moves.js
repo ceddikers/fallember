@@ -42,6 +42,7 @@
 
 const RV2 = {
   hp: 14000, stats: { str: 96, mag: 40, def: 26, res: 20, spd: 32, eva: 0 }, stagger: 48,
+  partyHp: 2,             // (2026-12-10) the party may fight him together (js/rival2-story.js): then twice the health
   remN: 3,                // the remembered skill: parried the first this many times
   emberDelay: 1.45,       // the ember's turns: a little less often than his own
   lieK: 0.3,              // from the first lie on, about one move in three is called as another
@@ -219,7 +220,7 @@ function rv2Init(F) {
   for (const u of F.units) {
     if (u.kind !== 'rival' || u.mem.rv2) continue;
     u.st = Object.assign({}, u.st, RV2.stats); u.spd = RV2.stats.spd;
-    if (u.hp === u.hpMax) { u.hpMax = RV2.hp; u.hp = RV2.hp; }
+    if (u.hp === u.hpMax) { const hp = Math.round(RV2.hp * (F.units.filter(q => q.side === 'hero').length > 1 ? RV2.partyHp : 1)); u.hpMax = hp; u.hp = hp; }
     u.stagMax = RV2.stagger;
     if (!F.stats.turns) u.next = (100 / u.spd) * 0.8;
     u.mem.rv2 = { rem: rv2Remembered(), remN: 0, remSaid: false, ember: { on: !!F.def.emberOn, next: F.def.emberOn ? (F.def.emberNext || 1.2) : Infinity, acting: false, out: false }, lies: 0 };

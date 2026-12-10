@@ -1,0 +1,132 @@
+'use strict';
+// The whole game played start to end by tools/humanbot.js (a bot that presses like a person: only from what shows on
+// screen, with human timing, learning each move as it sees it). tools/humanrun.html?who=average&runs=40&seed=1
+// From an empty save it plays run after run in one page (levels, unlocks and the bot's memory of every move carry over),
+// moves on to area 2 once area 1 is cleared, and stops when area 2 is cleared or after `runs` runs. Nothing is saved.
+// The menu, boons, map and shops are the autopilot's (tools/autorun.js), as before. Progress: window.HR (JSON-able);
+// node tools/humanrun-drive.js drives it in headless Chrome and writes the results.
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const WHO = Q.get('who') || 'average', SKILL = HUMAN[WHO].skill, MAXR = +(Q.get('runs') || 40), TAG = WHO;
+  const HR = window.HR = { who: WHO, runs: [], tally: {}, done: false, t0: Date.now() }, MEM = {};
+  humanWatch();
+  let SEED = 1000 * (+(Q.get('seed') || 1));
+
+  Store.canWrite = false;
+  // (v0.84.0) &oldmap=1: every act on act 1's map size and without the new stops, to compare against
+  if (Q.get('oldmap') === '1') { MAP_SIZE[2] = MAP_SIZE[3] = MAP_SIZE[1]; mapExtras = () => {}; }
+  Settings.music = false; Settings.sound = false; if ('sfxVol' in Settings) Settings.sfxVol = 0;
+  // fights are never drawn; the game's own clock never runs
+  render = () => {};
+  fastForward = () => false;
+  let now = 1000;
+  let R = { tag: TAG, i: 0, seed: SEED, fights: [], errs: [], stuck: [], t0: Date.now() };
+  window.addEventListener('error', e => R.errs.length < 20 && R.errs.push(String(e.message) + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
+  const key = code => { padSend('keydown', code); padSend('keyup', code); };
+  // (plan 36) a view error must not end a run that is never drawn: note it once and go on
+  const vOn = View.on; View.on = function (e) { try { return vOn.call(this, e); } catch (err) { const m = 'view: ' + err.message + ' on ' + e.type + (e.unit ? ' ' + e.unit.kind + '#' + e.unit.id + '/' + (App.F ? App.F.units.length : '?') + ' ' + (App.F && App.F.def ? App.F.def.name : '') : ''); if (!R.errs.includes(m)) R.errs.push(m); } };
+  let lastS = null, state = '', since = 0, lastKey = 0, BF = null, B = null, fightAt = 0, ended = false;
+
+  function finish(why) {
+    if (ended || (Run.s && Run.s === lastS && why !== 'stuck')) return; ended = true; lastS = Run.s;
+    const s = Run.s || {};
+    R.result = why || s.result || '?'; R.act = s.act || 1; R.wall = Math.round((Date.now() - R.t0) / 1000);
+    R.lv = Object.fromEntries(Object.entries(Bank.lv || {}).map(([k, v]) => [k, v.lv]));
+    R.party = (s.party || []).map(p => p.kind); R.boons = (s.boons || []).length; R.gold = s.gold;
+    R.cleared = Object.assign({}, Bank.story); delete R.cleared.seen;
+    HR.runs.push(R);
+    document.title = 'humanrun ' + WHO + ' run ' + HR.runs.length + ' act ' + R.act + ' ' + R.result;
+    if ((Bank.story.cleared1 && Bank.story.cleared2) || HR.runs.length >= MAXR || why === 'stuck') { HR.done = true; HR.end = why === 'stuck' ? 'stuck' : Bank.story.cleared2 ? 'game cleared' : 'out of runs'; return; }
+    // the next run: back in town, then set out again
+    setTimeout(() => { SEED++; R = { tag: TAG, i: HR.runs.length, seed: SEED, fights: [], errs: [], stuck: [], t0: Date.now() }; ended = false; state = ''; since = now; BF = null; }, 0);
+  }
+
+  function step() {
+    const st = App.screen + '|' + (App.screen === 'run' ? RunUI.mode : '') + (App.screen === 'fight' && App.F ? (App.F.over || '') : '');
+    if (st !== state) { state = st; since = now; if (st === 'run|shop' && Run.s) (R.shops = R.shops || []).push(Run.s.act + ':' + Run.s.gold); }          // (plan 36) the gold each shop is reached with
+    const stuck = now - since;
+    if (App.screen === 'fight' && App.F) {
+      const F = App.F;
+      if (BF !== F) { BF = F; B = humanMake(F, WHO, MEM, SEED * 31 + R.fights.length); App.auto = true; fightAt = F.t; }
+      if ((typeof Coach !== 'undefined' && Coach.on) || (typeof LevelShow !== 'undefined' && LevelShow.on) || (Tutorial.course && Tutorial.on && Tutorial.on())) {
+        if (now - lastKey > 300) { key('Space'); lastKey = now; }
+      }
+      if (!F.over) {
+        // a lesson, a scripted fight or a panel waiting: the game's own frame (it holds the clock where it should)
+        const held = F.script || App.runKind === 'lesson' || (Tutorial.on && Tutorial.on()) || Tutorial.course || App.hold || (typeof Coach !== 'undefined' && Coach.on) || (typeof LevelShow !== 'undefined' && LevelShow.on);
+        if (held) {
+          if (F.phase !== 'menu' || !F.script) humanStep(B);
+          now += 17; frame(now);
+          if (now - lastKey > 900 && F.phase !== 'act') { key('Space'); lastKey = now; }
+          if (now - since > 900000) { R.stuck.push('held fight: ' + (F.def && F.def.name)); finish('stuck'); }
+          return;
+        }
+        for (let i = 0; i < 240 && !F.over; i++) {
+          humanStep(B); F.step();
+          // the view keeps each fighter's pose (v.p) as it draws; nothing is drawn here, so give it one (a monster's effects read it)
+          if (!(F.n % 6)) for (const v of View.vis) if (v) try { v.p = View.poseOf(v, F.t).p; } catch (e) {}
+          View.update(F.t);
+        }
+        if (F.t > 1800 && !F.over) { R.stuck.push('fight too long: ' + (F.def && F.def.name)); finish('stuck'); return; }
+        now += 1; frame(now);
+        return;
+      }
+      if (!F.logged) {
+        F.logged = 1;
+        const T0 = {}; humanTally(B, T0);
+        for (const k in T0) { const T = HR.tally[k] = HR.tally[k] || { side: T0[k].side, n: 0, clean: 0, good: 0, miss: 0, reacted: 0, lapse: 0, off: 0, offN: 0, lead: 0, cues: {} }; for (const f of ['n', 'clean', 'good', 'miss', 'reacted', 'lapse', 'off', 'offN', 'lead']) T[f] += T0[k][f]; for (const c in T0[k].cues) T.cues[c] = (T.cues[c] || 0) + T0[k].cues[c]; }
+        R.fights.push({ name: F.def && F.def.name, over: F.over, t: Math.round(F.t - fightAt), act: (Run.s && Run.s.act) || 1,
+          hp: F.units.filter(u => u.side === 'hero').map(u => Math.max(0, u.hp) + '/' + u.hpMax).join(' '),
+          foe: F.units.filter(u => u.side === 'enemy').map(u => Math.round(100 * Math.max(0, u.hp) / u.hpMax)).join(' '), kinds: F.units.filter(u => u.side === 'enemy').map(u => u.kind).join(' '),
+          presses: F.stats.clean + '/' + F.stats.good + '/' + (F.stats.miss + F.stats.wrong) });
+      }
+      now += 240; frame(now);
+      if (now - lastKey > 900) { key('Space'); lastKey = now; }
+      return;
+    }
+    now += 240; frame(now);
+    if (App.screen === 'run' && RunUI.mode === 'over' && Run.s !== lastS) { finish(); return; }
+    if (App.screen === 'town' && Run.s && Run.s.result && Run.s !== lastS) { finish(); return; }
+    if (App.screen === 'town' && (!Run.s || Run.s.result) && stuck > 1500 && !R.started && !ended) { R.started = 1; Bank.who = 'hero'; App.seed = SEED; App.area = Bank.story.cleared1 ? 2 : 1; Run.start(SEED); return; }
+    if (stuck > 600000) { R.stuck.push(state); finish('stuck'); return; }
+    // the map: choose a stop as a careful player would (&route=first: always the first, as the autopilot did before)
+    if (App.screen === 'run' && RunUI.mode === 'map' && Q.get('route') !== 'first' && Run.s) {
+      const nx = Run.next(), s = Run.s;
+      const fr = [s.hp / s.hpMax, ...(s.party || []).map(p => p.hp / p.hpMax)], frac = fr.reduce((a, b) => a + b, 0) / fr.length;
+      const score = n => ({ rest: frac < 0.75 ? 3 : 0.5, shop: frac < 0.6 ? 2.5 : 1, treasure: 1.5, event: 1, fight: 1.2, boss: 1, elite: frac > 0.75 ? 1.3 : frac > 0.5 ? 0.6 : 0.1, well: frac < 0.6 ? 2.6 : 1.1, smith: 1.1, unknown: 1.15 })[n.type] ?? 1;          // (v0.84.0: wells, smiths, Unknowns)
+      if (nx.length > 1) { let b = 0; nx.forEach((n, i) => { if (score(n) > score(nx[b])) b = i; }); RunUI.sel = b; }
+    }
+    // a stop with tiles (js/stophub.js): after a look round, leave (Back from a list, then the Leave tile); the old
+    // ArrowDown/Space nudging went back into the same list for ever once nothing there could be bought
+    if (App.screen === 'run' && RunUI.mode === 'shop' && RunUI.hubOn && RunUI.hubOn() && stuck > 4000) {
+      if (RunUI.sub) { if (now - lastKey > 900) { RunUI.subBack(); lastKey = now; } return; }
+      const T = RunUI.tiles(), li = T.findIndex(q => q.id === 'leave'); if (li >= 0) RunUI.sel = li;
+    }
+    // the rival's second duel: alone (the default, the first choice) or &rv2=together
+    if (App.screen === 'run' && RunUI.mode === 'event' && RunUI.event && RunUI.event.title === 'THE DUELLING GROUND') { RunUI.sel = Q.get('rv2') === 'together' ? 1 : 0; if (!R.rv2) R.rv2 = RunUI.sel ? 'together' : 'alone'; }
+    // (v0.84.0) at a Smith: temper the first piece if there's gold for it, else leave; at a Well, drink when hurt
+    if (App.screen === 'run' && RunUI.mode === 'smith' && Run.s) { const rows = RunUI.rows(); RunUI.sel = rows[0] && rows[0].price && Run.s.gold >= rows[0].price ? 0 : rows.length - 1; }
+    if (App.screen === 'run' && RunUI.mode === 'well' && Run.s) { const rows = RunUI.rows(), s = Run.s, fr = [s.hp / s.hpMax, ...(s.party || []).map(p => p.hp / p.hpMax)], frac = fr.reduce((a, b) => a + b, 0) / fr.length; RunUI.sel = frac < 0.7 ? rows.findIndex(r => /^Drink/.test(r.label)) : 0; }
+    // Sable at the crossroads ("Best at level 9"): a careful player walks round unless the party is near her level
+    // (&sable=1: always fight her, as the autopilot did before)
+    // (v0.65.0: her choice is in the crossroads scene now)
+    if (App.screen === 'run' && RunUI.mode === 'event' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'scene' && Crossroads.phase === 'choose') {
+      const lvs = Object.values(Bank.lv || {}).map(v => v.lv), avg = lvs.length ? lvs.reduce((a, b) => a + b, 0) / lvs.length : 1;
+      Crossroads.sel = Q.get('sable') === '1' || avg >= 8 ? 0 : 1;
+      if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
+    }
+    if (now - lastKey > 900) {
+      if (stuck > 20000 && stuck < 21000) R.stuck.push('slow: ' + state);
+      key(stuck > 15000 && ((stuck / 900) | 0) % 3 === 0 ? 'ArrowDown' : 'Space'); lastKey = now;
+    }
+  }
+
+  // run in slices, scheduled through a message channel (a hidden tab throttles timers, not messages)
+  const ch = new MessageChannel();
+  ch.port1.onmessage = () => {
+    const t0 = performance.now();
+    try { while (!HR.done && performance.now() - t0 < 40) step(); } catch (e) { R.errs.push('driver: ' + e.message + ' | ' + String(e.stack || '').split(String.fromCharCode(10)).slice(1, 6).map(l => l.trim()).join(' < ')); finish('error'); }
+    if (!HR.done) ch.port2.postMessage(0);
+  };
+  window.addEventListener('load', () => { App.last = now; setTimeout(() => ch.port2.postMessage(0), 0); });
+})();

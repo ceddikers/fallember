@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VFX generator</title>
+<style>
+  html, body { margin: 0; background: #05040a; color: #dfe4f6; font: 13px system-ui, sans-serif; }
+  canvas { display: block; }
+  #game { display: none; width: 960px; height: 540px; image-rendering: pixelated; float: left; }
+  #ui { float: left; width: 420px; padding: 8px 12px; }
+  #ui .row { margin: 6px 0; }
+  #ui textarea { width: 400px; height: 220px; background: #0c0a14; color: #dfe4f6; font: 11px Consolas, monospace; }
+  #ui pre { white-space: pre-wrap; font: 11px Consolas, monospace; color: #b8bcd0; max-height: 220px; overflow: auto; background: #0c0a14; padding: 4px; }
+</style>
+<script>
+// a script that fails to load or throws is written into the page, so a film that comes back empty says why
+window.addEventListener('error', e => { const p = document.createElement('pre'); p.id = 'err'; p.textContent = 'ERROR ' + (e.message || '') + ' ' + (e.filename || (e.target && e.target.src) || '') + ':' + (e.lineno || ''); (document.body || document.documentElement).appendChild(p); }, true);
+</script>
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+<canvas id="sheet"></canvas>
+<script src="../js/core.js?v=0.63.0"></script>
+<script src="../js/pix.js?v=0.63.0"></script>
+<script src="../js/gc/hunter.js?v=0.63.0"></script>
+<script src="../js/lens.js?v=0.63.0"></script>
+<script src="../js/ui.js?v=0.63.0"></script>
+<script src="../js/portraits-data.js?v=0.63.0"></script>
+<script src="../js/logo-data.js?v=0.63.0"></script>
+<script src="../js/cutscenes-data.js?v=0.63.0"></script>
+<script src="../js/portraits.js?v=0.63.0"></script>
+<script src="../js/title.js?v=0.63.0"></script>
+<script src="../js/cutscene.js?v=0.63.0"></script>
+<script src="../js/sfx.js?v=0.63.0"></script>
+<script src="../js/score.js?v=0.63.0"></script>
+<script src="../js/songs/title.js?v=0.63.0"></script>
+<script src="../js/songs/street.js?v=0.63.0"></script>
+<script src="../js/songs/road.js?v=0.63.0"></script>
+<script src="../js/songs/fight.js?v=0.63.0"></script>
+<script src="../js/songs/boss.js?v=0.63.0"></script>
+<script src="../js/songs/won.js?v=0.63.0"></script>
+<script src="../js/songs/stops.js?v=0.63.0"></script>
+<script src="../js/music.js?v=0.63.0"></script>
+<script src="../js/chimes.js?v=0.63.0"></script>
+<script src="../js/stage.js?v=0.63.0"></script>
+<script src="../js/fieldlight.js?v=0.63.0"></script>
+<script src="../js/fields.js?v=0.63.0"></script>
+<script src="../js/fields2.js?v=0.63.0"></script>
+<script src="../js/fields-lit.js?v=0.63.0"></script>
+<script src="../js/fields-anim.js?v=0.63.0"></script>
+<script src="../js/fields-lit-a.js?v=0.63.0"></script>
+<script src="../js/fields-lit-b.js?v=0.63.0"></script>
+<script src="../js/fx.js?v=0.63.0"></script>
+<script src="../js/skillfx.js?v=0.63.0"></script>
+<script src="../js/engine.js?v=0.63.0"></script>
+<script src="../js/moves.js?v=0.63.0"></script>
+<script src="../js/items.js?v=0.63.0"></script>
+<script src="../js/lessons.js?v=0.63.0"></script>
+<script src="../js/gear.js?v=0.63.0"></script>
+<script src="../js/weapons.js?v=0.63.0"></script>
+<script src="../js/run.js?v=0.63.0"></script>
+<script src="../js/runmap.js?v=0.63.0"></script>
+<script src="../js/boonicons.js?v=0.63.0"></script>
+<script src="../js/town.js?v=0.63.0"></script>
+<script src="../js/street.js?v=0.63.0"></script>
+<script src="../js/street-lit.js?v=0.63.0"></script>
+<script src="../js/keepers.js?v=0.63.0"></script>
+<script src="../js/puppet.js?v=0.63.0"></script>
+<script src="../js/hero.js?v=0.63.0"></script>
+<script src="../js/hero-gc.js?v=0.63.0"></script>
+<script src="../js/mage.js?v=0.63.0"></script>
+<script src="../js/magefx.js?v=0.63.0"></script>
+<script src="../js/cast.js?v=0.63.0"></script>
+<script src="../js/duelist.js?v=0.63.0"></script>
+<script src="../js/archer.js?v=0.63.0"></script>
+<script src="../js/healer.js?v=0.63.0"></script>
+<script src="../js/partyfx.js?v=0.63.0"></script>
+<script src="../js/victory.js?v=0.63.0"></script>
+<script src="../js/golem.js?v=0.63.0"></script>
+<script src="../js/tusker.js?v=0.63.0"></script>
+<script src="../js/duskwing.js?v=0.63.0"></script>
+<script src="../js/monsters-gc.js?v=0.63.0"></script>
+<script src="../js/duskwing2.js?v=0.63.0"></script>
+<script src="../js/wyvern.js?v=0.63.0"></script>
+<script src="../js/nums.js?v=0.63.0"></script>
+<script src="../js/party-moves.js?v=0.63.0"></script>
+<script src="../js/auto.js?v=0.63.0"></script>
+<script src="../js/arts.js?v=0.63.0"></script>
+<script src="../js/levels.js?v=0.63.0"></script>
+<script src="../js/plus/hero.js?v=0.63.0"></script>
+<script src="../js/plus/mage.js?v=0.63.0"></script>
+<script src="../js/plus/duelist.js?v=0.63.0"></script>
+<script src="../js/plus/archer.js?v=0.63.0"></script>
+<script src="../js/plus/archer-lore.js?v=0.63.0"></script>
+<script src="../js/plus/healer.js?v=0.63.0"></script>
+<script src="../js/view.js?v=0.63.0"></script>
+<script src="../js/glossary.js?v=0.63.0"></script>
+<script src="../js/main.js?v=0.63.0"></script>
+<script src="../js/pairmoves.js?v=0.77.2"></script>
+<script src="../js/pairduel.js?v=0.77.2"></script>
+<script src="../js/pairarcher.js?v=0.77.2"></script>
+<script src="../js/pairhealer.js?v=0.77.2"></script>
+<script src="../js/pairstep.js?v=0.77.2"></script>
+<script src="../js/pairrime.js?v=0.77.2"></script>
+<script src="../js/pairnight.js?v=0.77.2"></script>
+<script src="../js/pairthunder.js?v=0.77.2"></script>
+<script src="../js/pairbell.js?v=0.77.2"></script>
+<script src="../js/pairtide.js?v=0.77.2"></script>
+<script src="../js/pairfields.js?v=0.77.2"></script>
+<script src="../js/pairfields2.js?v=0.77.2"></script>
+<script src="../js/pairscene.js?v=0.77.2"></script>
+<script src="../js/paircharge.js?v=0.77.2"></script>
+<script src="../js/shellbeast-moves.js?v=0.63.0"></script>
+<script src="../js/shellbeast.js?v=0.63.0"></script>
+<!-- (more moves, Rival and Hunter) act 2's stand-ins, before the foes as in index.html: fight=rival, fight=hunter -->
+<script src="../js/act2.js?v=0.63.0"></script>
+<script src="../js/foes/shellback-moves.js?v=0.63.0"></script>
+<script src="../js/foes/shellback.js?v=0.63.0"></script>
+<script src="../js/foes/rockjaw-moves.js?v=0.63.0"></script>
+<script src="../js/foes/rockjaw.js?v=0.63.0"></script>
+<script src="../js/foes/stag-moves.js?v=0.63.0"></script>
+<script src="../js/foes/stag.js?v=0.63.0"></script>
+<script src="../js/foes/stag2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/stag2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/fogfang-moves.js?v=0.63.0"></script>
+<script src="../js/foes/fogfang.js?v=0.63.0"></script>
+<script src="../js/foes/stalker-moves.js?v=0.63.0"></script>
+<script src="../js/foes/stalker.js?v=0.63.0"></script>
+<script src="../js/foes/moth-moves.js?v=0.63.0"></script>
+<script src="../js/foes/moth.js?v=0.63.0"></script>
+<script src="../js/foes/crawler-moves.js?v=0.63.0"></script>
+<script src="../js/foes/crawler.js?v=0.63.0"></script>
+<script src="../js/foes/jackal-moves.js?v=0.63.0"></script>
+<script src="../js/foes/jackal.js?v=0.63.0"></script>
+<script src="../js/foes/beetle-moves.js?v=0.63.0"></script>
+<script src="../js/foes/beetle.js?v=0.63.0"></script>
+<script src="../js/foes/kite-moves.js?v=0.63.0"></script>
+<script src="../js/foes/kite.js?v=0.63.0"></script>
+<script src="../js/foes/ram-moves.js?v=0.63.0"></script>
+<script src="../js/foes/ram.js?v=0.63.0"></script>
+<script src="../js/foes/whelp-moves.js?v=0.63.0"></script>
+<script src="../js/foes/whelp.js?v=0.63.0"></script>
+<script src="../js/foes/bearer-moves.js?v=0.63.0"></script>
+<script src="../js/foes/bearer.js?v=0.63.0"></script>
+<script src="../js/foes/roof-moves.js?v=0.63.0"></script>
+<script src="../js/foes/roof.js?v=0.63.0"></script>
+<script src="../js/foes/learn-moves.js?v=0.63.0"></script>
+<script src="../js/foes/learn.js?v=0.63.0"></script>
+<script src="../js/foes/warden-moves.js?v=0.63.0"></script>
+<script src="../js/foes/warden.js?v=0.63.0"></script>
+<script src="../js/foes/warden2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/warden2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/stranger-moves.js?v=0.63.0"></script>
+<script src="../js/foes/stranger.js?v=0.63.0"></script>
+<script src="../js/foes/stranger2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/stranger2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/more-moves.js?v=0.63.0"></script>
+<script src="../js/foes/more.js?v=0.63.0"></script>
+<script src="../js/foes/hunter-moves.js?v=0.63.0"></script>
+<script src="../js/foes/hunter.js?v=0.63.0"></script>
+<script src="../js/foes/rival-moves.js?v=0.63.0"></script>
+<script src="../js/foes/rival.js?v=0.63.0"></script>
+<script src="../js/foes/sable-moves.js?v=0.63.0"></script>
+<script src="../js/foes/sable.js?v=0.63.0"></script>
+<script src="../js/foes/sable-fx.js?v=0.63.0"></script>
+<script src="../js/foes/bearer2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/bearer2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/sb2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/sb2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/sackhead-moves.js?v=0.63.0"></script>
+<script src="../js/foes/sackhead.js?v=0.63.0"></script>
+<script src="../js/foes/quarryox-moves.js?v=0.63.0"></script>
+<script src="../js/foes/quarryox.js?v=0.63.0"></script>
+<script src="../js/foes/miller-moves.js?v=0.63.0"></script>
+<script src="../js/foes/miller.js?v=0.63.0"></script>
+<script src="../js/foes/ogre-moves.js?v=0.63.0"></script>
+<script src="../js/foes/ogre.js?v=0.63.0"></script>
+<script src="../js/foes/volley-moves.js?v=0.63.0"></script>
+<script src="../js/foes/volley.js?v=0.63.0"></script>
+<script src="../js/foes/tuskdirt-moves.js?v=0.63.0"></script>
+<script src="../js/foes/tuskdirt.js?v=0.63.0"></script>
+<script src="../js/foes/tgrudge-moves.js?v=0.63.0"></script>
+<script src="../js/foes/tgrudge-fx.js?v=0.63.0"></script>
+<script src="../js/foes/rockjaw2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/rockjaw2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/quarryox2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/quarryox2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/stalker2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/stalker2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/crawler2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/crawler2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/moth2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/moth2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/foepair-moves.js?v=0.63.0"></script>
+<script src="../js/foes/foepair-fx.js?v=0.63.0"></script>
+<script src="../js/foes/quickscale-moves.js?v=0.63.0"></script>
+<script src="../js/foes/quickscale.js?v=0.63.0"></script>
+<script src="../js/foes/quickscale-fx.js?v=0.63.0"></script>
+<script src="../js/foes/whelp2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/whelp2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/ram2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/ram2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/kite2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/kite2-fx.js?v=0.63.0"></script>
+<script src="../js/vfxgen-refs.js"></script>
+<script src="../js/vfxgen.js"></script>
+<script src="../js/vfxgen-moves.js"></script>
+<script src="../js/animgen.js"></script>
+<script src="../js/plus/hero2.js"></script>
+<div id="ui" style="display:none">
+  <div class="row"><b>VFX generator</b> <span id="who"></span></div>
+  <div class="row">Move <select id="mv"></select></div>
+  <div class="row">Take <input id="seed" type="number" min="1" value="1" style="width:70px"> <button id="fresh">New take</button> <button id="play">Play</button></div>
+  <div class="row">Speed <select id="spd"><option>1</option><option>0.5</option><option>0.25</option><option>0.1</option></select> <label><input id="loop" type="checkbox" checked> loop</label></div>
+  <div class="row">The move, in words (edit and press Apply):</div>
+  <textarea id="spec" spellcheck="false"></textarea>
+  <div class="row"><button id="apply">Apply</button> <span id="err" style="color:#ff8a7a"></span></div>
+  <div class="row">What it made:</div>
+  <pre id="lines"></pre>
+  <div class="row">References it draws on:</div>
+  <pre id="refs"></pre>
+</div>
+<script>
+'use strict';
+// The VFX generator's page (plan 33). Live: tools/vfxgen.html?move=hero.backdraft (pick a move, roll new takes, edit the
+// spec, watch it on the real stage). Film (for tools/mkgif.py, page=vfxgen): ...&dump=1&from=0&to=3&every=0.0333&crop=x,y,w,h
+// &seed=N: the take. &spec=<url-encoded JSON>: a move not in js/vfxgen-moves.js. &foes=1|2|3: how many enemies stand there.
+window.removeEventListener('load', boot);
+Store.canWrite = false;
+const Q = new URLSearchParams(location.search), num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
+const c = document.getElementById('game');
+App.canvas = c; App.ctx = c.getContext('2d'); view.s = 1; view.ox = 0; view.oy = 0;
+App.noHud = true;
+const FILM = Q.has('dump') || Q.has('sheet');
+let spec = Q.get('spec') ? JSON.parse(Q.get('spec')) : (VG_MOVES[Q.get('move')] || VG_MOVES[Object.keys(VG_MOVES)[0]]);
+let seed = num('seed', spec.seed || 1);
+// the stage: the fighter, two of the party beside them, and one to three enemies
+function stage(sp) {
+  const nf = num('foes', sp.foes || (sp.beats.some(b => b.on === 'all') ? 3 : 1));
+  const ens = [{ kind: 'tusker', x: 452, y: FIGHT_Y }, { kind: 'tusker', name: 'Tusker B', x: 520, y: FIGHT_Y - 16 }, { kind: 'tusker', name: 'Tusker C', x: 560, y: FIGHT_Y + 12 }].slice(0, nf);
+  const comps = [sp.who, 'mage', 'healer', 'archer'].filter((k, i, A) => k !== 'hero' && A.indexOf(k) === i).slice(0, 2).map(kind => ({ kind }));
+  const F = App.F = makeFight(withParty({ name: 'VFX', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: ens }, comps, []), { seed: 1, windows: 'normal' });
+  Stage.use(Q.get('field') || 'yard');
+  F.gapT = 1e9;
+  View.reset(F); Fx.clear();
+  return F;
+}
+let F = stage(spec);
+const unitsOf = side => F.units.filter(u => u.side === side && !u.bench);
+const actor = () => F.units.find(u => u.kind === spec.who) || F.units[0];
+const at = (on, i = 0) => {
+  const v = u => { const s = View.of(u); return s ? { x: s.x, y: s.y } : { x: u.x, y: u.y }; };
+  if (on === 'self') return v(actor());
+  if (on === 'all') return v(unitsOf('enemy')[i % unitsOf('enemy').length]);
+  if (on === 'party') return v(unitsOf('hero')[i % unitsOf('hero').length]);
+  if (on === 'ally') return v(unitsOf('hero').find(u => u !== actor()) || actor());
+  if (on === 'foes') { const E = unitsOf('enemy').map(v); return { x: E.reduce((n, p) => n + p.x, 0) / E.length, y: E.reduce((n, p) => n + p.y, 0) / E.length }; }
+  return v(unitsOf('enemy')[0]);
+};
+const count = on => (on === 'party' ? unitsOf('hero').length : unitsOf('enemy').length);
+const T0 = 0.4;
+let R = null, base = 0;
+const length = r => Math.max(1.2, ...r.cues.map(q => q.t + (q.o.life || 0.6))) + 0.6;
+function start() {
+  Fx.clear(); View.lights = []; HeroFx.flashes = [];
+  R = VfxGen.make(spec, seed);
+  base = F.t;
+  VfxGen.queue = []; VfxGen.play(R, at, count, base + T0, 1);
+  if (!FILM) show();
+}
+// steps the fight clock to display time d (seconds since start), with the recipe's hit-stops holding it
+function goTo(d) {
+  const target = base + (d < T0 ? d : T0 + VfxGen.clock(R, d - T0));
+  while (F.t + 1e-9 < target) { F.step(); View.update(F.t); VfxGen.update(F.t); }
+}
+// ---------------------------------------------------------------- film
+if (FILM) {
+  const times = []; for (let t = num('from', 0); t <= num('to', 3) + 1e-9; t += num('every', 0.0333)) times.push(+t.toFixed(4));
+  const [cx, cy, cw, ch] = (Q.get('crop') || '200,250,900,420').split(',').map(Number), S = num('scale', 0.6), COLS = num('cols', 6);
+  const W = Math.round(cw * S), H = Math.round(ch * S), sheet = document.getElementById('sheet');
+  // settle the stage first (the camera comes in on the fighters)
+  for (let k = 0; k < 240; k++) { F.step(); View.update(F.t); }
+  start();
+  const DUMP = Q.has('dump') ? [] : null;
+  sheet.width = DUMP ? 1 : W * Math.min(COLS, times.length); sheet.height = DUMP ? 1 : Math.ceil(times.length / COLS) * (H + 16);
+  const g = sheet.getContext('2d');
+  times.forEach((T, i) => {
+    goTo(T); render(F.t);
+    if (DUMP) { const f = document.createElement('canvas'); f.width = W; f.height = H; const fg = f.getContext('2d'); fg.imageSmoothingEnabled = false; fg.drawImage(c, cx, cy, cw, ch, 0, 0, W, H); DUMP.push(f.toDataURL('image/png')); return; }
+    const x = (i % COLS) * W, y = Math.floor(i / COLS) * (H + 16);
+    g.drawImage(c, cx, cy, cw, ch, x, y, W, H); g.fillStyle = '#05040a'; g.fillRect(x, y + H, W, 16); g.fillStyle = '#dfe4f6'; g.font = '12px system-ui'; g.fillText(`${T.toFixed(2)} s`, x + 4, y + H + 12);
+  });
+  if (DUMP) { const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = DUMP.join(' '); document.body.appendChild(pre); }
+  { const pre = document.createElement('pre'); pre.id = 'log'; pre.textContent = R.lines.join('\n'); document.body.appendChild(pre); }
+  document.title = 'Film done';
+}
+// ---------------------------------------------------------------- live
+else {
+  document.getElementById('ui').style.display = ''; c.style.display = 'block';
+  const $ = id => document.getElementById(id), mv = $('mv');
+  for (const id of Object.keys(VG_MOVES)) { const o = document.createElement('option'); o.value = id; o.textContent = `${VG_MOVES[id].who}: ${VG_MOVES[id].name}`; mv.appendChild(o); }
+  if (Q.get('move')) mv.value = Q.get('move');
+  window.show = () => {
+    $('who').textContent = `${spec.who}, ${R.el}, take ${seed}`; $('seed').value = seed;
+    $('lines').textContent = R.lines.join('\n') + `\n\nparts: ${R.parts.join(', ')}\nhit-stops: ${R.stops.map(s => s.dur).join(', ')} s\nshakes: ${R.shakes.map(s => s.amp).join(', ')}`;
+    $('refs').textContent = R.refs.map(r => `${r.kind.padEnd(8)} ${r.id}  (${r.file}${r.line ? ':' + r.line : ''})${r.note ? '\n         ' + r.note.slice(0, 110) : ''}`).join('\n');
+  };
+  const reload = () => { $('spec').value = JSON.stringify(spec, null, 1); F = stage(spec); for (let k = 0; k < 240; k++) { F.step(); View.update(F.t); } t0 = performance.now(); start(); };
+  mv.onchange = () => { spec = VG_MOVES[mv.value]; seed = spec.seed || 1; reload(); };
+  $('fresh').onclick = () => { seed = 1 + Math.floor(Math.random() * 9999); t0 = performance.now(); start(); };          // (the page only: a new take; the effects themselves never use Math.random)
+  $('play').onclick = () => { seed = +$('seed').value || 1; t0 = performance.now(); start(); };
+  $('apply').onclick = () => { try { spec = JSON.parse($('spec').value); $('err').textContent = ''; reload(); } catch (e) { $('err').textContent = e.message; } };
+  let t0 = performance.now();
+  reload();
+  const frame = () => {
+    const d = (performance.now() - t0) / 1000 * +$('spd').value;
+    if (d > length(R)) { if ($('loop').checked) { t0 = performance.now(); start(); } }
+    else goTo(d);
+    render(F.t);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

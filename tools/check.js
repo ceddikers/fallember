@@ -14,12 +14,18 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 const root = path.join(__dirname, '..'), N = +process.argv[2] || 60;
 const ctx = { console, Math };
 vm.createContext(ctx);
-for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', ...fs.readdirSync(path.join(root, 'js', 'foes')).filter(n => n.endsWith('-moves.js')).map(n => 'foes/' + n.slice(0, -3)), 'party-moves', 'arts', 'items', 'gear', 'weapons', 'levels', 'plus/hero', 'plus/mage', 'plus/duelist', 'plus/archer', 'plus/archer-lore', 'plus/healer', 'lessons', 'glossary', 'auto']) vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8').replace(/^const /gm, 'var ').replace(/^let /gm, 'var '), ctx);
+for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', ...fs.readdirSync(path.join(root, 'js', 'foes')).filter(n => n.endsWith('-moves.js')).map(n => 'foes/' + n.slice(0, -3)), 'party-moves', 'arts', 'items', 'gear', 'weapons', 'levels', 'plus/hero', 'plus/mage', 'plus/duelist', 'plus/archer', 'plus/archer-lore', 'plus/healer', 'lessons', 'glossary', 'auto', 'foetells']) vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8').replace(/^const /gm, 'var ').replace(/^let /gm, 'var '), ctx);
 ctx.N = N;
 vm.runInContext(`
 var out = [];
 for (const id in MOVES) { const b = checkMove(id); if (b.length) out.push('MOVE ' + id + ': ' + b.join('; ')); }
 out.push('moves checked: ' + Object.keys(MOVES).length);
+// (2026-12-10) every move an enemy uses has its line of words (js/foetells.js); old kits (...Old) are left out
+{ const PARTY = ['hero', 'mage', 'duelist', 'archer', 'healer'], miss = new Set(), extra = [];
+  for (const k in KITS) if (!PARTY.includes(k) && !/Old$/.test(k) && k !== 'puppet') for (const id of [].concat(KITS[k].moves || [])) if (typeof id === 'string' && MOVES[id] && !FOE_TELLS[id]) miss.add(id);
+  for (const id in FOE_TELLS) if (!MOVES[id]) extra.push(id);
+  if (miss.size) out.push('FOE TELLS missing: ' + [...miss].join(', '));
+  if (extra.length) out.push('FOE TELLS for no move: ' + extra.join(', ')); }
 
 // ---- the numbers
 const unit = kind => ({ kind, st: Object.assign({}, STATS0, KITS[kind].stats), hp: KITS[kind].hp });

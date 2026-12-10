@@ -56,7 +56,6 @@ function rv2ScoreScene(s) {
   if (rv2Has(s, 'mage')) L.push({ who: 'mage', mood: 'happy', text: 'We\'re right here! Okay, so we\'re sitting. But right here.' });
   if (L.length > 4) L.push({ who: 'rival', mood: 'annoyed', text: 'I can hear all of you.' });
   L.push({ who: 'rival', mood: 'serious', text: 'No going easy this time. Even fight. Ready, Matchstick?' });
-  L.push({ who: 'hero', mood: 'determined', text: 'Ready.' });
   return [{ pic: 'rival-ring', desc: 'A ring of old standing stones on the burnt steppe in late afternoon, the sky clear and violet, the sun low and gold. A long crimson coat with gold trim hangs from one stone. The tall rival with wild amber-gold hair hops down from another, grinning. The ash inside the ring is swept flat, with a circle scraped round it.', lines: L }];
 }
 // A SIXTH BOWL: that night he turns up at their fire with a bowl. He talks too much, then stops. Win or lose.
@@ -99,7 +98,7 @@ function rv2AgainScene(s) {
     ? { who: 'rival', mood: 'grin', text: 'Matchstick! Back for more? Last time went great. For me.' }
     : { who: 'rival', mood: 'serious', text: "There you are. I've been practicing every day since. Ask anyone." });
   L.push({ who: 'rival', mood: 'posing', text: rv2ScoreLine() });
-  L.push({ who: 'hero', mood: last === 'won' ? 'determined' : 'deadpan', text: last === 'won' ? 'Not this time.' : 'Show me.' });
+  L.push({ who: 'rival', mood: 'grin', text: 'Same rules. Just us. Unless you want help.' });
   return [{ pic: 'rival-ring', desc: 'The ring of standing stones in late afternoon. The rival is already waiting in the middle of the swept circle, sword on his shoulder, his crimson coat hung on a stone.', lines: L }];
 }
 // after a later duel 2: one line from him, no bowl
@@ -107,6 +106,41 @@ function rv2AfterScene(won) {
   return [{ pic: 'rival-ring', desc: 'The ring of standing stones at sunset. The rival, sword lowered, out of breath.', lines: [won
     ? { who: 'rival', mood: 'laughing', text: "Fine! That one counts. Don't get used to it, Matchstick." }
     : { who: 'rival', mood: 'generous', text: "Get up, Matchstick. Same ring, next time. I'll sweep." }] }];
+}
+
+// ---------------------------------------------------------------- alone or together (2026-12-10)
+// The user: "the player should have a cutscene first and then an option to choose to fight solo or with the party -
+// fighting solo grants an extra, strong reward if you complete it solo". Together, he has twice the health
+// (RV2.partyHp); alone and won, a relic on top of the usual spoils (rv2SoloPrize).
+function rv2Choose(s, e, kind, f0) {
+  const go = solo => { s.rv2Solo = solo; f0.call(Run, Object.assign({}, e, { solo }), kind); };
+  RunUI.event = {
+    title: 'THE DUELLING GROUND',
+    lines: ['He wants a duel, just the two of you.', 'The others are sitting outside the stones. They could still step in.'],
+    choices: [
+      { label: 'Fight him alone', sub: 'One on one. Win: a relic, on top of the usual spoils', act: () => go(true) },
+      { label: 'Fight him together', sub: 'The whole party. He has twice the health', act: () => {
+        CUTSCENES.rivalTogether = rv2TogetherScene(s);
+        Cutscene.play('rivalTogether', () => go(false));
+      } },
+    ],
+  };
+  RunUI.open('event');
+}
+// the party steps into the ring
+function rv2TogetherScene(s) {
+  const L = [{ who: 'rival', mood: 'annoyed', text: 'All of you? I swept this for two people.' }];
+  if (rv2Has(s, 'mage')) L.push({ who: 'mage', mood: 'happy', text: "We'll stand on the swept bits!" });
+  else if (rv2Has(s, 'duelist')) L.push({ who: 'duelist', mood: 'smirk', text: 'Count the poses for me.' });
+  L.push({ who: 'rival', mood: 'grin', text: 'Fine. More people to watch me win.' });
+  return [{ pic: 'rival-ring', desc: 'The ring of standing stones in late afternoon. The party steps over the stones into the swept circle. The rival, sword on his shoulder, watches them come.', lines: L }];
+}
+// a win alone: a relic (or gold, if none is left to find)
+function rv2SoloPrize(run, s) {
+  const r = makeRng((s.seed * 7717 + 31) >>> 0), id = typeof relicPick === 'function' ? relicPick(r(), run.have()) : null;
+  if (id) { const got = { ['relic_' + id]: 1 }; run.stow(got, 0); return itemList(got); }
+  s.gold = (s.gold || 0) + 150;
+  return [];
 }
 
 // ---------------------------------------------------------------- around the fight (js/run.js, wrapped)
@@ -119,13 +153,14 @@ if (typeof Run !== 'undefined' && !Run.fight.rv2) {
     if (!rv2IsDuel2(s, enc, kind)) return f0.call(this, enc, kind);
     const e = Object.assign({}, enc, { field: enc.field || 'duelring' });
     s.rv2Duel = true;
-    if (s.rv2Met || typeof Cutscene === 'undefined') return f0.call(this, e, kind);
+    if (typeof Cutscene === 'undefined' || typeof RunUI === 'undefined') return f0.call(this, e, kind);
+    if (s.rv2Met) return rv2Choose(s, e, kind, f0);
     s.rv2Met = true;
     // Score in full the first time ever; after that, Him again?
     const first = !Bank.story.rival2Met;
     Bank.story.rival2Met = true; Bank.save();
     CUTSCENES.rivalScore = first ? rv2ScoreScene(s) : rv2AgainScene(s);
-    Cutscene.play('rivalScore', () => f0.call(this, e, kind));
+    Cutscene.play('rivalScore', () => rv2Choose(s, e, kind, f0));
   };
   Run.fight.rv2 = true;
   // after: the score changes; A sixth bowl plays, then the spoils (won) or the end of the run (lost); won, he leaves
@@ -146,6 +181,10 @@ if (typeof Run !== 'undefined' && !Run.fight.rv2) {
     if (!won) { Cutscene.play('rivalBowl', () => af0.call(this, F, kind)); return; }
     s.afterCut = 'rivalBowl';
     af0.call(this, F, kind);
+    if (s.rv2Solo) {
+      const extra = rv2SoloPrize(this, s);
+      if (RunUI.reward) { RunUI.reward.drops = (RunUI.reward.drops || []).concat(extra); RunUI.reward.title = 'YOU BEAT HIM ALONE'; }
+    }
     if (give) {
       const got = { relic_spareWhetstone: 1 };
       this.stow(got, 0);

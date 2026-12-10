@@ -187,7 +187,7 @@ function sbAi(F, u) {
 }
 // (v0.64.2, area 1 balance: hp 9000 to 10000, str 30 to 40; a 40% timing player won 17 of 20, more than the act's elite)
 KITS.shellbeast = { name: 'Shell Beast', art: 'shellbeast', boss: true, immune: ['poison'],          // (v0.87.4) the shell keeps poison out
-  hp: 10000, stats: { str: 40, def: 30, res: 15, spd: 16 }, stagger: 60, weak: ['storm'], plates: { n: 4, each: 30 },
+  hp: 8500, stats: { str: 40, def: 30, res: 15, spd: 16 }, stagger: 60, weak: ['storm'], plates: { n: 4, each: 30 },
   moves: ['sbShear', 'sbSnap', 'sbWheel', 'sbWheelR', 'sbBrine', 'sbSpin', 'sbPlate', 'sbTideUp', 'sbTideFall', 'sbDeep', 'sbPounce', 'sbPound'], ai: sbAi };
 FIGHTS.showShell = { name: 'The Shell Beast', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'shellbeast', x: 430, y: FIGHT_Y }] };
 

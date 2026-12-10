@@ -42,7 +42,7 @@ Object.assign(MOVES, {
     tail: [[0.96, 'hdRise', 0.26], [1.3, 'idle', 0.3]], end: 1.34,
   },
   quickdraw: {
-    name: 'Quickdraw', who: 'archer', ranged: true, cost: 3, delay: 1.2, kind: 'hold', noCut: true, qd: true,
+    name: 'Quickdraw', who: 'archer', ranged: true, cost: 3, delay: 1.4, kind: 'hold', noCut: true, qd: true,
     hint: 'Five arrows at the targeted enemy, each drawn faster than the last.',
     note: 'Each clean arrow builds Steady.',
     lead: [[0.12, 'nock', 0.1]],

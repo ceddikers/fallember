@@ -345,8 +345,8 @@ function vgAi(F, u) {
   return pick(L[Math.floor(F.rng() * L.length)] || pool[0]);
 }
 
-KITS.stranger = { name: 'The Stranger', art: 'stranger', boss: true, vgNew: true, hp: 24000,          // (2026-12-10: the user wants the area boss long: he now goes all the way to 1)
-  stats: { str: 93, mag: 102,          // (2026-12-10: hits x0.8 for the longer fight; 60% timing clears about 1 in 10: "you should have to be able to parry to win")
+KITS.stranger = { name: 'The Stranger', art: 'stranger', boss: true, vgNew: true, hp: 20000,          // (2026-12-10: the user wants the area boss long: he now goes all the way to 1)
+  stats: { str: 78, mag: 86,          // (v0.87.5: hp 24000, str 93, mag 102 before dazes got rarer and effects needed no misses) (2026-12-10: hits x0.8 for the longer fight; 60% timing clears about 1 in 10: "you should have to be able to parry to win")
   def: 24, res: 30, spd: 31 }, stagger: 70,
   weak: ['storm'], resist: ['fire'], yields: 1e-9, immune: ['burn'],          // (2026-12-10: he can't go below 1 health; there, All Souls, then he yields)
            // (v0.87.4) his own fire: can't be Burned

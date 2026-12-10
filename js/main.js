@@ -584,28 +584,36 @@ function drawHud(t) {
     let text = null, k = 0, sub = null, hot = false;
     const bt = F.t - (F.intro ? F.intro.end - 0.2 : 0);          // (v0.34.0) after the opening
     if (boss && bt >= 0 && bt < 2.6) { text = boss.name.toUpperCase(); k = bt / 2.6; sub = 'AREA 1 · THE DROWNED COURT'; }
-    else if (a && a.move.banner && F.t - a.t0 < 2.4 && F.t - a.t0 > 0.5) { text = a.move.name.toUpperCase(); k = (F.t - a.t0 - 0.5) / 1.9; hot = true; }
+    else if (a && a.move.banner && F.t - a.t0 < 2.4 && F.t - a.t0 > 0.5) {
+      text = a.move.name.toUpperCase(); k = (F.t - a.t0 - 0.5) / 1.9; hot = true;
+      if (a.actor.side === 'enemy' && Settings.foeTells !== false && typeof foeTell === 'function') sub = foeTell(a);          // (2026-12-10) its line of words
+    }
     if (text && !F.over) {
       const inK = Math.min(1, Math.floor(k / 0.12 * 4) / 4), outK = k > 0.85 ? Math.ceil((1 - k) / 0.15 * 4) / 4 : 1, al = Math.min(inK, outK), y0 = 132;
       G.save(); G.globalAlpha = 0.62 * al; uiBox(0, y0 - 22, AW, sub ? 50 : 40, '#0a0607'); G.globalAlpha = al;
       uiBox(0, y0 - 23, AW, 1, hot ? '#3ee0b8' : HY.hot[2]); uiBox(0, y0 + (sub ? 28 : 18), AW, 1, hot ? '#1f8a72' : HY.hot[3]);
       uiText(text, AW / 2 + Math.round((1 - inK) * 24), y0 + 6, { font: 'M', n: 2, color: hot ? '#b8ffe8' : '#fff3d6', edge: 'line', align: 'center', track: 4, cut: true });
-      if (sub) uiText(sub, AW / 2, y0 + 22, { color: HY.dim, edge: 'line', align: 'center', track: 1 });
+      if (sub) uiText(sub, AW / 2, y0 + 22, { color: hot ? '#d8f4ea' : HY.dim, edge: 'line', align: 'center', track: hot ? 0 : 1 });
       G.restore();
     }
   }
   // (v0.33.0) the enemy's move, named as it winds up (FF's "enemy uses X"), so the player knows what is coming and
   // can learn each one. A small plate under the turn strip, held for the wind-up, then gone. Great moves keep
   // their own banner.
+  // (2026-12-10, js/foetells.js) under the name, a line of plain words for what it's doing and what to watch for
+  // (Clair Obscur's "Attacks slowly"): held a little longer, long enough to read.
   {
     const a = F.act, q = a ? F.t - a.t0 : 9;
-    if (a && a.actor.side === 'enemy' && !a.move.banner && a.move.name && q < 1.5 && !F.over && cutK <= 0) {
-      const boss = KITS[a.actor.kind].boss, y = (boss ? 84 : 60) + offTop, al = Math.min(1, Math.floor(q / 0.12 * 3) / 3, q > 1.3 ? Math.ceil((1.5 - q) / 0.2 * 3) / 3 : 1);
-      const txt = a.move.name.toUpperCase(), w = uiTextW(txt, { track: 1 }) + 18;
+    const tell = a && a.actor.side === 'enemy' && Settings.foeTells !== false && typeof foeTell === 'function' ? foeTell(a) : null, hold = tell ? 2.3 : 1.5;
+    if (a && a.actor.side === 'enemy' && !a.move.banner && a.move.name && q < hold && !F.over && cutK <= 0) {
+      const boss = KITS[a.actor.kind].boss, y = (boss ? 84 : 60) + offTop, al = Math.min(1, Math.floor(q / 0.12 * 3) / 3, q > hold - 0.2 ? Math.ceil((hold - q) / 0.2 * 3) / 3 : 1);
+      const txt = a.move.name.toUpperCase(), lines = tell ? uiWrapLines(tell, 330) : [];
+      const w = Math.max(uiTextW(txt, { track: 1 }), ...lines.map(l => uiTextW(l))) + 18, h = 13 + lines.length * 11;
       G.save(); G.globalAlpha = al;
-      uiBox(Math.round(AW / 2 - w / 2), y - 9, w, 13, 'rgba(10,6,7,0.78)');
+      uiBox(Math.round(AW / 2 - w / 2), y - 9, w, h, 'rgba(10,6,7,0.78)');
       uiBox(Math.round(AW / 2 - w / 2), y - 10, w, 1, '#e8503a');
       uiText(txt, AW / 2, y, { color: '#ffd8c8', edge: 'line', align: 'center', track: 1 });
+      lines.forEach((l, i) => uiText(l, AW / 2, y + 11 + i * 11, { color: '#f4e6cc', edge: 'line', align: 'center' }));
       G.restore();
     }
   }
@@ -1931,6 +1939,7 @@ const Options = {
     { label: 'Timing offset', tab: 'battle', get: () => (Settings.offset > 0 ? '+' : '') + Settings.offset + ' ms', step(d) { Settings.offset = clamp(Settings.offset + d * 5, -150, 150); }, hint: 'Raise it if well-timed presses are judged late.' },
     { label: 'Battle speed', tab: 'battle', get: () => ({ slow: 'Slow', calm: 'Calm', normal: 'Normal' })[Settings.pace] || 'Calm', step(d) { const L = ['slow', 'calm', 'normal'], i = L.indexOf(Settings.pace); Settings.pace = L[clamp((i < 0 ? 1 : i) + d, 0, 2)]; }, hint: 'How fast attacks play out. Slower gives you more time to press.' },          // (v0.56.0)
     { label: 'Enemy HP', tab: 'battle', get: () => (Settings.foeHp ? 'Numbers' : 'Bar only'), step() { Settings.foeHp = !Settings.foeHp; }, hint: 'Show the exact HP of each enemy next to its bar.' },          // (v0.86.0)
+    { label: 'Enemy moves', tab: 'battle', get: () => (Settings.foeTells === false ? 'Name only' : 'Name and words'), step() { Settings.foeTells = Settings.foeTells === false; }, hint: 'When an enemy starts a move, a line says what it is doing and what to watch for.' },          // (2026-12-10, js/foetells.js)
     { label: 'Text speed', tab: 'display', get: () => ({ slow: 'Slow', normal: 'Normal', fast: 'Fast', instant: 'Instant' })[Settings.textSpeed] || 'Normal', step(d) { const L = ['slow', 'normal', 'fast', 'instant'], i = L.indexOf(Settings.textSpeed); Settings.textSpeed = L[clamp((i < 0 ? 1 : i) + d, 0, 3)]; }, hint: 'How fast words appear in scenes and talk. Hold Space to skip ahead.' },          // (v0.56.0)
     { label: 'In town', tab: 'display', get: () => (Settings.townRun === false ? 'Walk' : 'Run'), step() { Settings.townRun = Settings.townRun === false; }, hint: 'How he moves along the town street. Shift switches it there too.' },          // (v0.85.0)
     { label: 'Auto text', tab: 'display', get: () => (Settings.autoText ? 'On' : 'Off'), step() { Settings.autoText = !Settings.autoText; }, hint: 'Scenes and talk move on by themselves after each line.' },          // (v0.56.0)

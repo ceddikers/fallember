@@ -89,7 +89,7 @@ const ELEMENT = { weak: 1.5, resist: 0.5 };
 // never crits. A crit multiplies the blow by CRIT_BASE plus CDMG. A counter always crits.
 const CRIT_BASE = 1.25, CRIT_CLEAN = 10, CRIT_CAP = 75;
 // Tempo: Haste and Slow change how long a fighter waits after each of its next few actions.
-const TEMPO = { haste: 0.7, slow: 1.4 };
+const TEMPO = { haste: 0.6, slow: 1.5 };          // (v0.87.5: was 0.7, 1.4; FFX halves and doubles, but ours last 1-2 turns)
 // The counter (v0.6.0): every blow of an enemy's attack blocked perfectly earns a riposte. Its STR scaling
 // is the hero's counter value plus COUNTER_PER_BLOW for each blow after the first; it fills the stagger
 // gauge by COUNTER_STAG, plus COUNTER_STAG_BLOW for each blow after the first.
@@ -1948,8 +1948,8 @@ function sigAfter(F, a, b, c) {
         if (o) send(Object.assign({ id: 'ricochet', unit: o, from: u, at0: t }, sigHit(F, o, c.dmg * sigLv(SIG.ricochet, M.sigRicochet))));
       }
       if (M.sigPin && a.id === 'pinShot' && c.g === 'clean' && !t.down) { const p = fightPush(F, t, sigLv(SIG.pin, M.sigPin)).n; t.pinned = { by: u.id }; send({ id: 'pin', unit: t, from: u, n: p }); }
-      if (M.sigFireArrow && hit && c.dmg > 0 && !t.down && F.heroAct && t.heroHit === F.heroAct && !(a.fired || []).includes(t)) {
-        (a.fired = a.fired || []).push(t);
+      if (M.sigFireArrow && hit && c.dmg > 0 && !t.down && F.heroAct && t.heroHit === F.heroAct && !(a.sigFired || []).includes(t)) {
+        (a.sigFired = a.sigFired || []).push(t);
         for (let k = 0; k < sigLv(SIG.fireArrow, M.sigFireArrow); k++) fightAfflict(F, t, 'burn', { by: u });
         send({ id: 'fireArrow', unit: t, from: u });
       }

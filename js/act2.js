@@ -306,10 +306,14 @@ if (typeof actMap === 'function') {
   actMap = function (s) {
     const M = act2BaseMap(s);
     if (s.act === 2 && !Bank.story.rival1) for (const n of Object.values(M.nodes)) if (n.row === 2) { n.type = 'event'; n.road = false; n.event = 'rivalDuel'; }
-    // (2026-12-10) after the first duel: about one run in two he waits on the road again, on a fight or unknown stop of rows four to eight
+    // (2026-12-10) after the first duel he is on the road every run (the user: "guaranteed but randomly placed but by the
+    // time you make it to the boss you 100% have it"): a whole row of rows four to eight, picked at random, is him, so every
+    // way up passes him. A row of plain fights and unknowns is picked over one with a rest, a shop or an elite on it.
     if (s.act === 2 && Bank.story.rival1 && (!App.area || App.area === 1)) {
-      const rr = makeRng((s.seed * 4111 + 17) >>> 0), row = Object.values(M.nodes).filter(n => n.row >= 3 && n.row <= 7 && (n.type === 'fight' || n.type === 'unknown'));
-      if (row.length && rr() < 0.7) { const n = row[Math.floor(rr() * row.length)]; n.type = 'event'; n.road = false; n.event = 'rivalAgain'; }
+      const rr = makeRng((s.seed * 4111 + 17) >>> 0), nodes = Object.values(M.nodes), rows = [3, 4, 5, 6, 7].filter(r => nodes.some(n => n.row === r));
+      const plain = rows.filter(r => nodes.every(n => n.row !== r || n.type === 'fight' || n.type === 'unknown' || n.type === 'event'));
+      const pool = plain.length ? plain : rows, row = pool[Math.floor(rr() * pool.length)];
+      if (row != null) for (const n of nodes) if (n.row === row) { n.type = 'event'; n.road = false; n.event = 'rivalAgain'; }
     }
     return M;
   };

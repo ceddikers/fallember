@@ -235,6 +235,29 @@ const Sfx = {
 const sfxNote = (root, n) => root * Math.pow(2, n / 12);
 // the pentatonic steps the presses climb (a string of right keys reads as a tune)
 const SFX_PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+// (plan 41 step 5) each fighter's colour in the menus: one short note in their own material, laid over the shared
+// menu sounds (equip, tab, fighter, pickup). The same family: all small, all under a quarter of a second.
+//   hero: struck iron with an ember breath; mage: a glass bell; duelist: a thin steel ting; archer: a plucked string
+//   on wood; healer: a soft chime that swells in. Anything else (no fighter given) takes the hero's.
+const MENU_TINT = {
+  hero:    { f: 1319, parts: [1, 2.41, 3.87] },          // E6, iron
+  mage:    { f: 2093, parts: [1, 2.76, 5.4] },           // C7, glass
+  duelist: { f: 2637, parts: [1, 2.41] },                // E7, thin steel
+  archer:  { f: 659 },                                    // E5, a string
+  healer:  { f: 1568, parts: [1, 2.01, 3] },             // G6, a chime
+};
+function sfxTint(S, t, who, gain, dur, step = 0) {
+  const k = MENU_TINT[who] ? who : 'hero', T = MENU_TINT[k], f = sfxNote(T.f, step) * S.vary(0.006);
+  if (k === 'archer') {
+    S.pluck(t, { f, gain: gain * 1.5, dur, air: 0.3 });
+    S.burst(t, { dur: 0.012, f: 900, q: 4, gain: gain * 1.4, air: 0 });          // the bow's wood
+    return;
+  }
+  S.ring(t, { f, dur, gain, parts: T.parts, vary: 0.004, attack: k === 'healer' ? 0.014 : 0.002, air: k === 'mage' || k === 'healer' ? 0.7 : 0.45 });
+  if (k === 'hero') S.fire(t, { dur: Math.min(0.2, dur), f0: 300, fp: 1300, f1: 450, gain: gain * 0.7, attack: 0.02, peak: 0.3, hold: 0.1, lick: 9, air: 0.2 });
+  else if (k === 'mage') S.noise(t, Math.min(0.14, dur), { filter: 'highpass', f0: 7000, f1: 9500, gain: gain * 0.35, attack: 0.01, air: 0.6 });          // frost on the glass
+  else if (k === 'duelist') S.burst(t, { dur: 0.008, f: 7500, type: 'highpass', gain: gain * 1.6, air: 0 });          // the edge's tick
+}
 
 const SOUNDS = {
   // ---------------------------------------------------------------- wind-ups: each cut of the chain has its own
@@ -351,6 +374,32 @@ const SOUNDS = {
     S.ring(t, { f: 330, dur: 1.2, gain: 0.08, parts: [1, 2.0, 3.01, 4.2], vary: 0.005 });
     S.ring(t + 0.05, { f: 1980, dur: 0.9, gain: 0.05, parts: [1, 1.5, 2.0], vary: 0.01 });
     S.thump(t, { f0: 160, f1: 60, dur: 0.18, gain: 0.3 });
+  },
+  // (plan 42) each fighter's own note on a clean block, laid over guardClean and climbing with it (n: blocks in a row).
+  // The same materials as their counters and menu notes: the mage's book turns it with a glassy ice ring, the
+  // duelist's rapier with a thin high ting, the archer's bow with a wooden knock and a string's hum, the healer's
+  // lantern with a small bell. The hero's is guardClean itself (struck iron), with an ember breath.
+  guardVoiceHero(S, t, n = 1) {
+    S.fire(t + 0.01, { dur: 0.3, f0: 600, fp: 2200, f1: 400, gain: 0.06, peak: 0.1, attack: 0.01 });
+  },
+  guardVoiceMage(S, t, n = 1) {
+    const k = Math.pow(2, Math.min(4, Math.max(0, n - 1)) * 2 / 12);
+    S.ring(t + 0.005, { f: 2637 * k, dur: 0.6, gain: 0.06, parts: [1, 1.5, 2.76], vary: 0.004 });
+    S.debris(t + 0.02, 3, 0.12, 4000, 8000, 0.02);
+  },
+  guardVoiceDuelist(S, t, n = 1) {
+    const k = Math.pow(2, Math.min(4, Math.max(0, n - 1)) * 2 / 12);
+    S.ring(t, { f: 3520 * k, dur: 0.45, gain: 0.05, parts: [1, 2.76, 5.4], vary: 0.003 });
+    S.swish(t + 0.01, { dur: 0.12, f0: 3000, fp: 7000, f1: 4000, q: 2, gain: 0.05, peak: 0.2, pan: 0.5 });
+  },
+  guardVoiceArcher(S, t, n = 1) {
+    const k = Math.pow(2, Math.min(4, Math.max(0, n - 1)) * 2 / 12);
+    S.burst(t, { dur: 0.05, f: 900, q: 2.5, gain: 0.16 });
+    S.pluck(t + 0.01, { f: 196 * k, gain: 0.08, dur: 0.6 });
+  },
+  guardVoiceHealer(S, t, n = 1) {
+    const k = Math.pow(2, Math.min(4, Math.max(0, n - 1)) * 2 / 12);
+    S.ring(t + 0.01, { f: 1568 * k, dur: 0.9, gain: 0.06, parts: [1, 2.01, 2.76, 4.07], vary: 0.002 });
   },
   // good: stopped, but it jars: a dull clank and a shove
   guardGood(S, t) {
@@ -680,7 +729,9 @@ const SOUNDS = {
   blessed(S, t) { S.ring(t, { f: 1175, dur: 0.35, gain: 0.04, parts: [1, 2.01, 3] }); S.ring(t + 0.05, { f: 1568, dur: 0.35, gain: 0.03, parts: [1, 2.01] }); },
 
   // ---------------------------------------------------------------- menus: a fine blade's tick, warm and short
-  ui(S, t) { S.burst(t, { dur: 0.012, f: 3200, q: 2, gain: 0.12, air: 0 }); S.tone(t, 0.07, { type: 'triangle', f0: 1318 * S.vary(0.006), f1: 1300, gain: 0.05, attack: 0.002 }); S.tone(t, 0.05, { type: 'sine', f0: 2637, gain: 0.014, attack: 0.002 }); },
+  // (plan 40) the menu's voice is a blade: choosing draws it (a bright steel slide and a small ring), moving ticks it,
+  // back sheathes it (the slide falling), no is a dull clank of iron on iron
+  ui(S, t) { S.swish(t, { dur: 0.09, f0: 2400, fp: 6200, f1: 3000, q: 2.2, gain: 0.09, peak: 0.25, pan: 0.2 }); S.ring(t + 0.03, { f: 1760 * S.vary(0.01), dur: 0.35, gain: 0.035, parts: [1, 2.76, 5.4], vary: 0.01 }); },
   // (v0.85.1) raising the guard on a press: a light tick of steel, before the blow decides how it went
   guardTap(S, t) { S.burst(t, { dur: 0.012, f: 5200, type: 'highpass', gain: 0.12, vary: 0.1 }); S.tone(t, 0.05, { type: 'triangle', f0: 1760 * S.vary(0.02), gain: 0.025, attack: 0.002 }); },
   // (v0.85.1) an enemy winding up: a low swish rising toward the blow
@@ -689,10 +740,10 @@ const SOUNDS = {
   turnUp(S, t) { S.tone(t, 0.08, { type: 'triangle', f0: 660 * S.vary(0.01), gain: 0.035, attack: 0.004 }); S.tone(t + 0.06, 0.12, { type: 'triangle', f0: 990 * S.vary(0.01), gain: 0.035, attack: 0.004 }); },
   // (v0.85.1) a Focus pip lights
   focusUp(S, t) { S.tone(t, 0.06, { type: 'sine', f0: 1320 * S.vary(0.02), gain: 0.03, attack: 0.002 }); },
-  uiMove(S, t) { S.burst(t, { dur: 0.01, f: 2600, q: 2.5, gain: 0.07, air: 0, vary: 0.08 }); S.tone(t, 0.035, { type: 'triangle', f0: 988 * S.vary(0.015), gain: 0.03, attack: 0.002 }); },
+  uiMove(S, t) { S.burst(t, { dur: 0.008, f: 4200, q: 3, gain: 0.07, air: 0, vary: 0.08 }); S.ring(t, { f: 2637 * S.vary(0.02), dur: 0.09, gain: 0.018, parts: [1, 2.76], vary: 0.02 }); },
   // back is lower and falls; a refusal is two dull knocks
-  uiBack(S, t) { S.burst(t, { dur: 0.012, f: 1800, q: 2, gain: 0.09, air: 0 }); S.tone(t, 0.08, { type: 'triangle', f0: 784, f1: 587, gain: 0.045, attack: 0.002 }); },
-  deny(S, t) { S.burst(t, { dur: 0.05, f: 520, q: 2, gain: 0.16, air: 0 }); S.tone(t, 0.08, { type: 'triangle', f0: 220, f1: 200, gain: 0.07 }); S.burst(t + 0.08, { dur: 0.05, f: 420, q: 2, gain: 0.14, air: 0 }); S.tone(t + 0.08, 0.1, { type: 'triangle', f0: 165, f1: 150, gain: 0.07 }); },
+  uiBack(S, t) { S.swish(t, { dur: 0.12, f0: 3600, fp: 2600, f1: 1100, q: 2, gain: 0.08, peak: 0.2, pan: -0.2 }); S.burst(t + 0.1, { dur: 0.015, f: 1400, q: 2, gain: 0.07, air: 0 }); },
+  deny(S, t) { S.burst(t, { dur: 0.04, f: 700, q: 3, gain: 0.15, air: 0 }); S.ring(t, { f: 330, dur: 0.18, gain: 0.05, parts: [1, 2.3, 3.9], vary: 0.01 }); S.burst(t + 0.09, { dur: 0.04, f: 560, q: 3, gain: 0.12, air: 0 }); S.ring(t + 0.09, { f: 262, dur: 0.2, gain: 0.04, parts: [1, 2.3], vary: 0.01 }); },
   // gold: two coins struck
   coin(S, t) { S.ring(t, { f: 2400, dur: 0.3, gain: 0.05, parts: [1, 2.76, 5.1], vary: 0.03 }); S.ring(t + 0.06, { f: 3100, dur: 0.26, gain: 0.04, parts: [1, 2.76], vary: 0.03 }); },
   // the cut between the map and a fight: a blade across the screen, an ember breath behind it
@@ -740,8 +791,58 @@ const SOUNDS = {
   boon(S, t) { S.fire(t, { dur: 0.45, f0: 300, fp: 1600, f1: 1000, gain: 0.06, attack: 0.15, peak: 0.5 }); [0, 7, 12].forEach((n, i) => S.ring(t + 0.06 + i * 0.05, { f: sfxNote(988, n), dur: 0.6, gain: 0.035, parts: [1, 2.01, 3] })); },
   // the reward slab opening after a fight
   reward(S, t) { S.swish(t, { dur: 0.22, f0: 600, fp: 2600, f1: 1500, q: 1.2, gain: 0.07, peak: 0.6 }); [0, 4, 7].forEach((n, i) => S.ring(t + 0.1 + i * 0.05, { f: sfxNote(1175, n), dur: 0.5, gain: 0.03, parts: [1, 2.01] })); },
-  // gear or an art put on: leather and a buckle, and a small settling note
-  equip(S, t) { S.scrape(t, { dur: 0.1, f0: 600, f1: 1000, q: 3, gain: 0.06, flutter: 40 }); S.ring(t + 0.05, { f: 1800, dur: 0.14, gain: 0.035, parts: [1, 2.41, 3.87] }); S.pluck(t + 0.07, { f: 659, gain: 0.05, dur: 0.4 }); },
+  // ---------------------------------------------------------------- (plan 41 step 5) the gear and skills menus
+  // The third argument is whose page it is ('hero', 'mage', 'duelist', 'archer', 'healer'): equip, tab, fighter and
+  // pickup carry that fighter's colour (sfxTint, above). All short and quiet: the menu music sits under them.
+  // equip: a piece or a skill goes on. A metal click, a small body settling, a second lighter click as it seats, and
+  // the fighter's note with its fifth above (a small "done").
+  equip(S, t, who) {
+    S.burst(t, { dur: 0.012, f: 5200, type: 'highpass', gain: 0.055, air: 0 });
+    S.thump(t, { f0: 230, f1: 120, dur: 0.06, gain: 0.07, air: 0 });
+    S.burst(t + 0.045, { dur: 0.018, f: 2600, q: 3, gain: 0.045, air: 0 });
+    sfxTint(S, t + 0.008, who, 0.032, 0.22);
+    sfxTint(S, t + 0.06, who, 0.018, 0.18, 7);
+  },
+  // unequip: it comes off. Lighter and falling: a short slide down and a soft knock as it lands, the ring bending flat
+  unequip(S, t) {
+    S.swish(t, { dur: 0.12, f0: 3000, fp: 2300, f1: 900, q: 2, gain: 0.045, peak: 0.15, pan: -0.2, air: 0.3 });
+    S.ring(t + 0.02, { f: 1568, dur: 0.16, gain: 0.018, parts: [1, 2.41], bend: 0.94, vary: 0.01 });
+    S.burst(t + 0.1, { dur: 0.014, f: 1700, q: 2, gain: 0.045, air: 0 });
+  },
+  // tab: a crisp page turned. A dry tick, a breath of paper, and the fighter's note very quietly. Under ui.
+  tab(S, t, who) {
+    S.burst(t, { dur: 0.006, f: 6000, type: 'highpass', gain: 0.05, air: 0, vary: 0.1 });
+    S.noise(t, 0.05, { filter: 'bandpass', f0: 3800, f1: 2200, q: 1.5, gain: 0.022, attack: 0.004, air: 0.1 });
+    sfxTint(S, t + 0.004, who, 0.013, 0.1);
+  },
+  // fighter: another fighter's page comes up. A short sweep across, then their note and its fifth
+  fighter(S, t, who) {
+    S.swish(t, { dur: 0.14, f0: 900, fp: 3600, f1: 1800, q: 1.6, gain: 0.045, peak: 0.4, pan: 0.4, air: 0.3 });
+    sfxTint(S, t + 0.04, who, 0.028, 0.2);
+    sfxTint(S, t + 0.09, who, 0.02, 0.16, 7);
+  },
+  // pickup: a skill lifted to drag. A small rising lift and the fighter's note a fourth up, lightly
+  pickup(S, t, who) {
+    S.swish(t, { dur: 0.08, f0: 1200, fp: 3000, f1: 3400, q: 2, gain: 0.032, peak: 0.7, pan: 0.1, air: 0.2 });
+    sfxTint(S, t + 0.02, who, 0.016, 0.12, 5);
+  },
+  // ---------------------------------------------------------------- (plan 41 step 5) shops and the forge
+  // buy: coins paid out and the thing tucked away: two coins (a third apart, quieter than coin) and a soft pouch
+  buy(S, t) {
+    S.ring(t, { f: 2349, dur: 0.22, gain: 0.04, parts: [1, 2.76, 5.1], vary: 0.03 });
+    S.ring(t + 0.045, { f: 2960, dur: 0.2, gain: 0.032, parts: [1, 2.76], vary: 0.03 });
+    S.thump(t + 0.08, { f0: 190, f1: 95, dur: 0.07, gain: 0.08, air: 0 });
+    S.burst(t + 0.08, { dur: 0.05, f: 900, q: 1, gain: 0.045, air: 0.1 });
+  },
+  // temper: one blow of the hammer, the piece glowing, and a brighter ring as it takes the step (forge is the two blows
+  // of making something new)
+  temper(S, t) {
+    S.burst(t, { dur: 0.03, f: 5000, type: 'highpass', gain: 0.14 });
+    S.ring(t, { f: 1568, dur: 0.45, gain: 0.045, parts: [1, 2.41, 3.9] });
+    S.thump(t, { f0: 180, f1: 90, dur: 0.06, gain: 0.12 });
+    S.fire(t + 0.06, { dur: 0.35, f0: 400, fp: 1600, f1: 800, gain: 0.045, attack: 0.08 });
+    S.ring(t + 0.14, { f: 2093, dur: 0.4, gain: 0.025, parts: [1, 1.5, 2.01] });
+  },
   // the forge: the hammer on the anvil twice, and the piece glowing
   forge(S, t) {
     for (const [d, f] of [[0, 1480], [0.16, 1520]]) { S.burst(t + d, { dur: 0.03, f: 5000, type: 'highpass', gain: 0.16 }); S.ring(t + d, { f, dur: 0.5, gain: 0.05, parts: [1, 2.41, 3.9] }); S.thump(t + d, { f0: 180, f1: 90, dur: 0.06, gain: 0.14 }); }

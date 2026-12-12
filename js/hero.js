@@ -420,4 +420,5 @@ function heroElbow(S, H, pole, l = 6.5) {
 // (v0.57.4) turn: a whole-body turn in degrees (the rival's flips), blended the short way round, so a flip can end at 360
 // and the next pose at 0 without it spinning back. Every other channel straight.
 const turnD = d => ((d % 360) + 540) % 360 - 180;
-function poseMix(a, b, s) { const o = {}; for (const c in b) o[c] = a[c] === undefined ? b[c] : c === 'turn' ? a[c] + turnD(b[c] - a[c]) * s : a[c] + (b[c] - a[c]) * s; return o; }
+// (a pole's angle, pa, goes the short way round too, as in poseAt: a lance planted at -86 and at 274 is the same lance)
+function poseMix(a, b, s) { const o = {}; for (const c in b) o[c] = a[c] === undefined ? b[c] : c === 'turn' || c === 'pa' ? a[c] + turnD(b[c] - a[c]) * s : a[c] + (b[c] - a[c]) * s; return o; }

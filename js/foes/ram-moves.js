@@ -1,5 +1,5 @@
 'use strict';
-// Thunder Ram (area 2 act 2): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/16-monsters.md
+// Thunder Ram (area 2 act 2): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/done/16-monsters.md
 //
 // A heavy storm ram of the Ashfall Steppe. Its great curled horns hold a charge: on its big charge the charge goes off
 // into whoever it hits, unless the block is perfect (shock: a merely good block still takes the Stun; engine.js,
@@ -69,7 +69,7 @@ Object.assign(MOVES, {
 });
 
 Object.assign(KITS, {
-  ram: { name: 'Thunder Ram', art: 'ram', hp: 1750, stats: { str: 44, def: 20, res: 12, spd: 19 }, stagger: 36,
+  ram: { name: 'Thunder Ram', art: 'ram', storm: true, hp: 1750, stats: { str: 44, def: 20, res: 12, spd: 19 }, stagger: 36,
     weak: ['earth'], resist: ['storm'], moves: ['trButt', 'trHooks', 'trStamp', 'trCharge'],
     ai: (F, u) => aiMix(F, u, ['trButt', 'trStamp', 'trHooks', 'trCharge']) },
 });

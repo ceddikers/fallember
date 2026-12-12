@@ -85,19 +85,33 @@
     if (App.screen === 'run' && RunUI.mode === 'map' && Q.get('route') !== 'first' && Run.s) {
       const nx = Run.next(), s = Run.s;
       const fr = [s.hp / s.hpMax, ...(s.party || []).map(p => p.hp / p.hpMax)], frac = fr.reduce((a, b) => a + b, 0) / fr.length;
-      const score = n => ({ rest: frac < 0.75 ? 3 : 0.5, shop: frac < 0.6 ? 2.5 : 1, treasure: 1.5, event: 1, fight: 1.2, boss: 1, elite: frac > 0.75 ? 1.3 : frac > 0.5 ? 0.6 : 0.1, well: frac < 0.6 ? 2.6 : 1.1, smith: 1.1, unknown: 1.15 })[n.type] ?? 1;          // (v0.84.0: wells, smiths, Unknowns)
+      // (2026-12-12) &roads=9: road events before anything else
+      const score = n => ({ rest: frac < 0.75 ? 3 : 0.5, shop: frac < 0.6 ? 2.5 : 1, treasure: 1.5, event: +(Q.get('roads') || 1), fight: 1.2, boss: 1, elite: frac > 0.75 ? 1.3 : frac > 0.5 ? 0.6 : 0.1, well: frac < 0.6 ? 2.6 : 1.1, smith: 1.1, unknown: 1.15 })[n.type] ?? 1;          // (v0.84.0: wells, smiths, Unknowns)
       if (nx.length > 1) { let b = 0; nx.forEach((n, i) => { if (score(n) > score(nx[b])) b = i; }); RunUI.sel = b; }
     }
     // (v0.84.0) at a Smith: temper the first piece if there's gold for it, else leave; at a Well, drink when hurt
     if (App.screen === 'run' && RunUI.mode === 'smith' && Run.s) { const rows = RunUI.rows(); RunUI.sel = rows[0] && rows[0].price && Run.s.gold >= rows[0].price ? 0 : rows.length - 1; }
     if (App.screen === 'run' && RunUI.mode === 'well' && Run.s) { const rows = RunUI.rows(), s = Run.s, fr = [s.hp / s.hpMax, ...(s.party || []).map(p => p.hp / p.hpMax)], frac = fr.reduce((a, b) => a + b, 0) / fr.length; RunUI.sel = frac < 0.7 ? rows.findIndex(r => /^Drink/.test(r.label)) : 0; }
+    // (plan 44) Six-Shot's five cups: hold, and let go about at the mark, as far off it as this player's presses are
+    if (App.screen === 'run' && RunUI.mode === 'event' && typeof Fence !== 'undefined' && RoadEv.phase === 'scene' && RoadEv.scene() === Fence && Fence.phase === 'cups') {
+      for (let k = 0; k < 7200 && Fence.phase === 'cups' && Fence.game.st !== 'over'; k++) {          // (its own small steps: nothing is drawn here, and the scene is played by its drawing)
+        App.wall += 1 / 60; Fence.step();
+        const G = Fence.game, q = G.shots[G.n], t = Fence.clock();
+        if (G.st === 'wait' && t > G.at + 0.5) padSend('keydown', 'Space');
+        else if (G.st === 'draw') { if (q.bot == null) q.bot = (Math.random() + Math.random() + Math.random() - 1.5) * 0.27 * (1 - SKILL); if (t >= q.a + q.D + q.bot) padSend('keyup', 'Space'); }
+        R.cups = G.hits;
+      }
+    }
     // Sable at the crossroads ("Best at level 9"): a careful player walks round unless the party is near her level
     // (&sable=1: always fight her, as the autopilot did before)
     // (v0.65.0: her choice is in the crossroads scene now)
-    if (App.screen === 'run' && RunUI.mode === 'event' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'scene' && Crossroads.phase === 'choose') {
+    if (App.screen === 'run' && RunUI.mode === 'event' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'scene' && RoadEv.scene() && RoadEv.scene().phase === 'choose') {
+      const SC = RoadEv.scene(), her = RoadEv.id === 'painter';          // (plan 44: or the Painter, built for level 6; &painter=fight|stand)
       const lvs = Object.values(Bank.lv || {}).map(v => v.lv), avg = lvs.length ? lvs.reduce((a, b) => a + b, 0) / lvs.length : 1;
-      Crossroads.sel = Q.get('sable') === '1' || avg >= 8 ? 0 : 1;
-      if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
+      const him = RoadEv.id === 'gunman';          // (plan 44: or Six-Shot, built for level 10; &gunman=fight|cups|walk)
+      if (him) { const w = Q.get('gunman') || (avg >= 9 ? 'fight' : Run.s.gold >= CUP.bet ? 'cups' : 'walk'); SC.sel = ['fight', 'cups', 'walk'].indexOf(w); if (SC.CHOICES[SC.sel].dim) SC.sel = 2; R.gunman = SC.CHOICES[SC.sel].go; }
+      else if (her) SC.sel = Q.get('painter') ? (Q.get('painter') === 'fight' ? 1 : 0) : avg >= 6 ? 1 : 0; else SC.sel = Q.get('sable') === '1' || avg >= 8 ? 0 : 1;
+      if (him) { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
     }
     if (now - lastKey > 900) {
       if (stuck > 20000 && stuck < 21000) R.stuck.push('slow: ' + state);

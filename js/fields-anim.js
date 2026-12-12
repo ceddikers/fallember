@@ -49,6 +49,72 @@ function faBird(q, x, y, t, s, col) {
   faPx(q, x - 2, y - (flap ? 2 : 0), col); faPx(q, x + 2, y - (flap ? 2 : 0), col);
 }
 
+// (v0.89.1, plan 43, sheet C13) Ash and embers in the air, after the user's sheet. Ash is a flake, not a speck: a pale
+// face with a dark edge, tumbling as it drifts (flat, face on, edge on, turning), the near ones bigger and brighter.
+// An ember is a short streak along the way it is going, a hot head and a darker tail; it cools as it goes (gold, orange,
+// red), and at the end of its life it turns into a flake of ash. Fire itself stays one body (skBlaze); these are only
+// what drifts off it.
+const FA_ASH = { warm: ['#e8dcd0', '#a8988e', '#5e5052'], cool: ['#d8d4dc', '#96909e', '#4e4a58'], dark: ['#8a7e7a', '#5a5052', '#2e2628'] };
+function faFlake(q, x, y, t, s, near, pal = FA_ASH.warm, a = 1) {
+  const X = Math.round(x), Y = Math.round(y), ph = Math.floor((t * (1.1 + hash2(s, 7, 1711) * 1.6) + hash2(s, 8, 1711) * 4) % 4);
+  q.globalAlpha = a;
+  q.fillStyle = pal[near ? 0 : 1]; q.fillRect(X, Y, 1, 1);
+  if (near === 2) {          // (v0.89.1: a big flake, 4 or 5 pixels across, so the ash can be seen while playing; it tumbles the same four ways)
+    const R = [[[-2, 0, 5, 1, 1], [-1, 1, 4, 1, 2], [-1, 0, 2, 1, 0]], [[-1, -1, 3, 3, 1], [-1, -1, 3, 1, 0], [-2, 0, 1, 1, 1], [0, 1, 2, 1, 2]], [[0, -2, 1, 4, 1], [1, -1, 1, 3, 2], [0, -2, 1, 2, 0]], [[-2, 1, 2, 1, 2], [-1, 0, 2, 1, 1], [0, -1, 3, 1, 0], [1, 0, 1, 1, 2]]][ph];
+    for (const [a0, b0, w, h, c] of R) { q.fillStyle = pal[c]; q.fillRect(X + a0, Y + b0, w, h); }
+    q.globalAlpha = 1; return;
+  }
+  q.fillStyle = pal[2];
+  if (!near) { if (ph === 1) q.fillRect(X + 1, Y, 1, 1); q.globalAlpha = 1; return; }
+  // (a near flake is two or three pixels whichever way it turns, so it still reads where the lens softens the air)
+  if (ph === 0) { q.fillRect(X + 2, Y, 1, 1); q.fillStyle = pal[1]; q.fillRect(X + 1, Y, 1, 1); }          // flat, side on: a sliver
+  else if (ph === 1) { q.fillRect(X + 1, Y + 1, 1, 1); q.fillRect(X, Y + 1, 1, 1); q.fillStyle = pal[0]; q.fillRect(X + 1, Y, 1, 1); }          // face on: a little plate
+  else if (ph === 2) { q.fillRect(X, Y + 1, 1, 1); q.fillStyle = pal[1]; q.fillRect(X + 1, Y - 1, 1, 1); }          // edge on, tipped
+  else { q.fillRect(X - 1, Y + 1, 1, 1); q.fillStyle = pal[1]; q.fillRect(X + 1, Y, 1, 1); }          // turning over
+  q.globalAlpha = 1;
+}
+function faEmber(q, x, y, vx, vy, heat, a = 1, big = false) {
+  if (a <= 0) return;
+  const H = ['#a8301a', '#e0501c', '#ff9a2a', '#ffd070', '#fff0b8'], n = Math.hypot(vx, vy) || 1, ux = -vx / n, uy = -vy / n;
+  const hi = clamp(Math.round(heat * 4), 0, 4), len = (heat > 0.55 ? 2 : heat > 0.2 ? 1 : 0) * (big ? 2 : 1);
+  q.globalAlpha = Math.min(1, a);
+  for (let i = len; i >= 0; i--) { q.fillStyle = H[Math.max(0, hi - (big ? i : i * 2))]; q.fillRect(Math.round(x + ux * i), Math.round(y + uy * i), big && i < 2 ? 2 : 1, big && i < 2 ? 2 : 1); }
+  q.globalAlpha = 1;
+}
+// A drift of ash over a band of the screen (y0..y1), with embers among it. o: n flakes, near (share of big ones), wind
+// and fall (pixels a second), sway, big (how many of them are big flakes), bigE (how many embers are big), pal, dark; embers (how many), rise (their way up or down, pixels a second), life (s).
+function faAsh(q, t, o) {
+  const s = o.seed || 1, x0 = o.x0 != null ? o.x0 : -20, W = (o.x1 != null ? o.x1 : AW + 20) - x0, y0 = o.y0 || 0, H = (o.y1 || AH) - y0;
+  const wind = o.wind || 0, fall = o.fall || 0, sway = o.sway || 4, pal = FA_ASH[o.pal || 'warm'] || o.pal;
+  for (let i = 0; i < (o.n || 0); i++) {
+    const v = 0.6 + 0.8 * hash2(i, 1, s), near = i < (o.big || 0) ? 2 : hash2(i, 2, s) < (o.near != null ? o.near : 0.3);
+    const x = x0 + (((hash2(i, 3, s) * W + t * wind * v + Math.sin(t * 0.9 + i) * sway) % W) + W) % W;
+    const y = y0 + (((hash2(i, 4, s) * H + t * fall * v + Math.sin(t * 1.7 + i * 2) * 1.5) % H) + H) % H;
+    faFlake(q, x, y, t, i + s, near, hash2(i, 9, s) < (o.dark || 0) ? FA_ASH.dark : pal);          // (o.dark: the share of charred flakes, which read on a bright ground)
+  }
+  for (let i = 0; i < (o.embers || 0); i++) {
+    const P = (o.life || 4) * (0.7 + 0.6 * hash2(i, 5, s)), z = t / P + hash2(i, 6, s), cyc = Math.floor(z), ph = z - cyc;
+    const sx = x0 + hash2(i, cyc, s + 1) * W, sy = y0 + hash2(i, cyc, s + 2) * H, wob = Math.sin(t * 2.3 + i * 1.7);
+    const vx = wind * 1.3 + wob * 6, vy = (o.rise || 0) + Math.cos(t * 1.9 + i) * 3;
+    const x = sx + wind * 1.3 * ph * P + Math.sin(ph * 5 + i) * 4, y = sy + (o.rise || 0) * ph * P;
+    const a = ph < 0.08 ? ph / 0.08 : 1;
+    if (ph < 0.8) faEmber(q, x, y, vx, vy, 1 - ph * 1.1, a, i < (o.bigE || 0));
+    else faFlake(q, x, y, t, i + s + 50, false, pal, (1 - ph) / 0.2);          // cooled to ash
+  }
+}
+// A stream of ash smoke drifting across (the sheet's second row): a curling ribbon, its crest pale, its belly dark, a
+// fleck of ember caught in it now and then. len: pixels; drawn from x, y, sliding with the wind and wrapping.
+function faWisp(q, t, x, y, len, s, wind, pal = ['#b8aca6', '#6e6264', '#3a3034']) {
+  const W = AW + len + 40, x0 = ((((x + t * wind) % W) + W) % W) - len - 20;
+  for (let j = 0; j < len; j++) {
+    const k = j / len, env = Math.sin(Math.PI * k), yy = y + Math.sin(j * 0.11 + t * 0.7 + s) * 3 * env + Math.sin(j * 0.29 - t * 1.3 + s * 2) * 1.2 * env;
+    const th = Math.round(0.6 + 1.6 * env * (0.6 + 0.4 * Math.sin(j * 0.17 + s))), X = Math.round(x0 + j);
+    if (bayer(X, Math.round(yy)) > env * 1.6) continue;          // thin and broken at its ends
+    for (let i = -th; i <= th; i++) { q.fillStyle = i === -th ? pal[0] : i === th ? pal[2] : pal[1]; q.fillRect(X, Math.round(yy) + i, 1, 1); }
+    if (hash2(j, Math.floor(t * 4 + s), 1721) < 0.025 * env) faEmber(q, X, yy, wind, 0, 0.7);
+  }
+}
+
 const FIELD_ANIM = {
   // ---- the Cliff Road: mist creeping between the ridges, the lanterns burning, grass on the lip in the wind,
   // birds far out over the valley, the wound breathing

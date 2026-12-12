@@ -100,6 +100,13 @@ PATCHES = [
     ('pixel/hunter.js',
      "  if (f.stance !== 'run') return { rows: HUNTER_LEGS[f.stance][v], flip, chars: ch.open, up: 0 };",
      "  if (f.stance !== 'run') return { rows: (f.legs || HUNTER_LEGS)[f.stance][v], flip, chars: ch.open, up: 0 };"),
+    # (plan 42) the run's legs from P.maps.legs too (the hero's strapped boots)
+    ('pixel/hunter.js',
+     "  const g = f.back ? 7 - f.gait : f.gait, side = v === 'S' || v === 'N';\n  if (side) return { rows: HUNTER_LEGS.run[v][g % 4],",
+     "  const g = f.back ? 7 - f.gait : f.gait, side = v === 'S' || v === 'N', RUN = (f.legs || HUNTER_LEGS).run;\n  if (side) return { rows: RUN[v][g % 4],"),
+    ('pixel/hunter.js',
+     "  return { rows: HUNTER_LEGS.run[v][q % 4], flip, chars: q >= 4 ? ch.swap : ch.open,",
+     "  return { rows: RUN[v][q % 4], flip, chars: q >= 4 ? ch.swap : ch.open,"),
     ('pixel/hunter.js',
      "  for (let i = 1; i <= 5; i++) prDot(",
      "  if (!P.noChain) for (let i = 1; i <= 5; i++) prDot("),

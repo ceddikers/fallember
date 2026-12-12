@@ -251,13 +251,13 @@ picks an ember off the ground with the tongs, blows on it and drops it over its 
 | **Hiccup** (magic, one) | Tries to breathe fire and hiccups. A fireball pops out and bounces off across the floor. The whelp watches it go | A round fireball with a short tail. Two bounces with a puff each, then it bursts on them in a flash | Bounces at 1.10, 1.50. Lands at 1.90. Always two bounces | 0.8 (240) |
 | **Ember Fall** (physical, one; kept) | Climbs out of the top of the screen, folds its wings and drops on them wrapped in its own fire | A shadow, then a falling body of fire. A crater ring, scorched earth, a wave of heat shimmer | 2.44 | 1.75 (530). Meant to bring Kindle into the fight |
 | **Tail Brand** (magic, one) | Its tail tip glows. It spins once, sweeping the tail round their feet, and hops back | The tail draws a burning circle on the ground round them. The circle brightens and a column of fire goes up in it | 1.30 (the sweep), 2.00 (the column) | 0.5 (150), 0.7 (210). Burn 2. Leaves a burning place |
-| **Wing Fan** (magic, the row) | Spreads both wings and fans them hard, leaning back on its tail | A rolling wave of sparks and heat off the ground through each fighter. Its own chest glows brighter after | 1.50, 1.95, 2.40 | 0.35 each (105). The whelp is Stoked: its next fire move does 30% more |
+| **Wing Fan** (magic, the row) | Spreads both wings and fans them hard, leaning back on its tail | A rolling wave of sparks and heat off the ground through each fighter. Its own chest glows brighter after | 1.50, 2.05, 2.60 | 0.35 each (105). The whelp is Stoked: its next fire move does 30% more. (Built 2026-12-12) |
 
 **Mind:** Ember Fall at a Kindled fighter first (the act's rule), otherwise at whoever has the most health.
 
 #### Brazier Bearer (new)
 **Stats:** HP 1,600 [4,000] · STR 40 [116] · MAG 84 · DEF 18 · RES 16 · SPD 20 · stagger 30. Weak: water. Resists: fire.
-**Look (three options to draw):** one of the ash people, who now feeds the dragon. A broad figure with a
+**Look: B, the Hearth (the user's pick, 2026-12-12). Built the same day in js/foes/brazier*.js, approved and put in act 3's fights the same day. As built: it hugs a round iron firepot and leans back from the weight; no yoke. HP 2,000, STR 48, MAG 135 (act 3 doesn't scale magic). Alone, Feed is a move of its own, Hot Coal. Blows land at: Pour 1.80, Coal Shovel 1.75 / 2.45 / 3.15, Hot Coal 1.60, Fire Walk 2.80, Offering 2.30 / 2.95 / 3.45.** The first idea: one of the ash people, who now feeds the dragon. A broad figure with a
 scale-stitched hood over the Herders' clay mask and burnt coat, carrying an iron brazier on a yoke across the
 shoulders, with a long coal shovel. Dark body, one accent: the brazier's
 fire, the same colour as the hero's ember.
@@ -388,6 +388,9 @@ turn, never twice running. Leaf on the Wind when two or more melee fighters are 
 **Auto-battle:** reads the wind for its guard timing; uses spells and arrows into Leaf on the Wind.
 
 ### 2.3 The Brood Tamer and her drake (act 3)
+Built 2026-12-12 with look B, the Bone Hood and the Hound. The numbers below are the first draft; the real ones are in
+js/foes/tamer-moves.js.
+
 **Tamer:** HP 2,800 [7,000] · STR 46 [133] · DEF 14 · RES 18 · SPD 28 · EVA 15 · stagger 30. Weak: frost.
 **Drake:** HP 5,200 [13,000] · STR 64 [186] · DEF 26 · RES 16 · SPD 20 · stagger 50. Weak: frost, water. Resists: fire.
 **Look (three options to draw):** a wiry woman in scale leathers with a long whip and a hooked goad. Beside her, on a
@@ -461,6 +464,8 @@ standing ash that never settles. Dark body, one accent: ember eyes.
 **Auto-battle:** aims only at the lit eyes; uses row attacks to burst copies.
 
 ### 2.5 The Ash Painter (act 1)
+
+**Built and approved 2026-12-13.** Look B, The Banner Back. Left out, because the Ink Master got there first: the seal, the painted beast and the scroll. His pictures are on three cloths he tears off his back. Ultimate: Crossed Out. The numbers are the ones in js/foes/ashpainter-moves.js.
 **Stats:** HP 5,200 [13,000] · STR 50 [145] · MAG 85 · DEF 16 · RES 24 · SPD 24 · stagger 38. Weak: water, wind. Resists: fire.
 **Look (three options to draw):** a tall figure in a paint-stained robe with the sleeves tied back, carrying a brush
 as long as a spear, its head a smouldering bundle. A pot of embers at the hip, a carved seal on a cord. Dark body, one
@@ -495,6 +500,8 @@ arm's length and squints past it at one of them, measuring.
 **Auto-battle:** puts its best blocker's guard on the joined pair; swaps one out if neither is blocking well.
 
 ### 2.6 The Cloud Eel (act 2)
+
+**Built and approved 2026-12-13.** Triple Spit was dropped. Live Wire comes at half health. The ultimate, The Long Way Round, takes the signature's place. The numbers are the ones in js/foes/eel-moves.js.
 **Stats:** HP 6,600 [16,500] · STR 56 [162] · MAG 88 · DEF 14 · RES 26 · SPD 24 · EVA 15 · stagger 46. Weak: frost. Resists: storm, water.
 **Look (three options to draw):** a ribbon of a beast, far longer than the screen, that swims through the low cloud
 at the top of the stage. Only its head and a loop or two of body hang down. Long whiskers, a frilled back. Dark body,
@@ -530,6 +537,8 @@ Charged moves give three times: for one, two and three loops.
 **Auto-battle:** times guards from the loop count; saves stagger damage for three loops.
 
 ### 2.7 The Thunder Knight (act 2)
+
+**Built and approved 2026-12-13.** The rule is built as planned. Ultimate: The Storm Is Here. The numbers are the ones in js/foes/thknight-moves.js.
 **Stats:** HP 7,200 [18,000] · STR 68 [197] · MAG 70 · DEF 34 · RES 12 · SPD 16 · stagger 56. Weak: earth. Resists: storm.
 **Look (three options to draw):** a climber who never came down, still in full plate gone to rust, a two-handed sword,
 a broken banner pole on the back. Scorch marks branch all over the armour like ferns. Dark body, one accent: the
@@ -565,6 +574,8 @@ melee fighters are on the stage.
 **Auto-battle:** guards on the storm's distance, not on his arm.
 
 ### 2.8 The Hoard Keeper (act 3)
+
+**Built and approved 2026-12-13.** Dropped: the pearls, the chest, the shield wall, the throne and the coin counting. Added: Called Back (its thrown swords come home through you), Molten Gold and Shell Roll. Ultimate: The Dragon's Share. The numbers are the ones in js/foes/hoard-moves.js.
 **Stats:** HP 8,000 [20,000] · STR 66 [191] · DEF 36 · RES 20 · SPD 16 · stagger 60. Weak: storm. Resists: fire.
 **Look (three options to draw):** a big, low, clawed cousin of the dragon that lives in a shell made of its hoard:
 coins, cups, a crown or two, and the swords and shields of climbers who didn't come back, sticking out like spines.
@@ -600,6 +611,8 @@ from one claw to the other and loses count.
 **Auto-battle:** nothing special; it blocks as well as its timing allows and takes the gold.
 
 ### 2.9 The Scaled Lancer (act 3)
+
+**Built and approved 2026-12-13.** Dragon's Roar was dropped, because two fights already end in a dragon's shape. Added: the rule of three breaths, Pin, and the ultimate, Sky of Lances. The numbers are the ones in js/foes/lancer-moves.js.
 **Stats:** HP 6,400 [16,000] · STR 62 [180] · MAG 90 · DEF 22 · RES 22 · SPD 28 · EVA 10 · stagger 44. Weak: frost. Resists: fire.
 **Look (three options to draw):** the best of the ash people who serve the dragon. Armour of shed scales over the
 burnt coat, a horned helm with the clay mask under it,
@@ -754,7 +767,23 @@ Sky more often against a full row. Snatch only while her Duskwings are there. La
 
 ### 3.3 The dragon (act 3, the story boss): all five
 **Stats:** HP 30,000 [75,000] over three stages · STR 60 [174] · MAG 90 · DEF 30 · RES 26 · SPD 22 · stagger 80. Weak: frost, water. Fire does half.
-**Look:** drawn first and shown as three looks (plan 24). A true dragon: long neck, real wings, a chest that shows
+**The fight as built (2026-12-12, js/foes/blacksun*.js), in place of the winged stages below.** Stage 1, on the ground: Black Fangs, Dead Men's
+Swords, Cinder Breath, Black Coil, Devour (eats Kindle). A clean block breaks the sword that hit; all seven broken puts his ring out and breaks him, then it relights.
+Stage 2 from 65%: he takes to the sky (half damage until broken, then two turns on the ground): Black Comet, Burning Wheel. At 35% he falls and plays dead: hit him
+and he bites whoever did it; leave him and the party gets its turns to heal. Stage 3: Hundred-Year Flame, Molten Heart (frost and water do half as much again while his chest is open), Ember Clash at 20%
+(eight timed pushes, 11 points of 16 wins it), The Sun Comes Down at 10%. Balance at level 13, auto-battle, 40 fights each: 0% / 43% / 98% won at 40 / 60 / 80% timing (with the rebuilt ultimate).
+
+**Look now: the Black Sun (the user's pick, 2026-12-12).** A near-black serpent reared over the party, a ring of fire behind his head with the swords of
+everyone he has killed for its rays. No wings: he swims, on the ground and in the air. js/foes/blacksun.js (a spine of joints, drawn in code in the party's
+pixels, about 10 ms a drawing), blacksun-moves.js, blacksun-fx.js; pose viewer tools/blacksun.html. Built so far: moves 4 and 15 below (the flame goes through
+the ring), Black Fangs in place of Ember Claws, and a new one, Dead Men's Swords. **The other moves below were written for a winged, four-legged dragon:
+rework the ones with wings and feet (Earthshaker, Wing Gale, Hammerfall, Ember Wings) for this body before building them.** His heart shows in his chest: move 16.
+
+**An earlier look, turned down the same day ("a bit out of place"): the tall one, from the user's sheet.** tools/mkdragon.py redraws him over that picture as
+clean paint plus traced lines (js/foes/dragon-tex.js); js/foes/dragon.js bends both over a skeleton and inks the lines last. He is drawn in
+pixels half the party's size (`st.sc` in js/pix.js; DR.fine = 0 for the party's own). About 13 ms a frame: bring it down with his fight; the fire in his neck and chest is heated and cooled in code.
+tools/dragon.html draws any pose. Not loaded by index.html until his kit exists.
+**Look (the first brief):** drawn first and shown as three looks (plan 24). A true dragon: long neck, real wings, a chest that shows
 its fire through the scales. Dark body, one accent: the fire, which is the hero's own ember colour, because it has
 eaten embers for a hundred years.
 **The idea:** it's the hero's fire, grown huge and gone wrong.
@@ -801,8 +830,8 @@ eaten embers for a hundred years.
 | 16 | **Molten Heart** (magic, one) | Its chest plates open. The heart shows, beating | Each beat sends a ring of heat at one fighter, in a heartbeat's rhythm | 2.00, 2.35, then 3.20, 3.55 (two heartbeats) | mag 0.4 each (90). Burn 1 on the last |
 | 17 | **White Claw** (physical, one) | Its claws go white hot. Two crossing rakes and a downward slam | White lines that hang in the air; the slam leaves a burning place | 1.40, 1.80, 2.60 | 0.5, 0.5, 0.9 (200, 200, 355). Burn 2 (shock) |
 | 18 | **Ember Wings** (magic, each of them) | It beats its wings three times with fire running along their front edges | Each beat throws a sheet of flame at one fighter | 1.60, 2.30, 3.00 (three slow wingbeats) | mag 0.5 each (115). A burning place under the last |
-| 19 | **Set piece: Ember Clash** (once, at 20%) | It breathes at whoever stands in the middle. If that is the hero, his sword lights and he cuts into the breath. **If it is anyone else, they hold it alone for a beat, and the hero runs out from the bench to stand beside them** (he goes back after). If the hero is down, the fighter's own Kindle colour meets the fire instead. The two fires meet in the middle and push | The camera comes in on the meeting point, a white seam between two fires of the same colour. Each press in time shoves it toward the dragon | Eight presses in that fighter's own press style (the hero's slash rhythm when he is the one) | Five or more in time: its stagger breaks and it takes a heavy hit. Fewer: the breath gets through, mag 0.8 on each fighter (185), blocked as usual |
-| 20 | **The Sun Comes Down** (ultimate, once, at 10%) | It climbs toward the wound. Every burning place on the stage lifts off the floor and flies up to it. It curls into a ball of fire, a second sun, and falls. Rings of heat arrive ahead of it. Then it lands on everyone | The stage goes dark except for it. Each fighter's rings close on them. The landing is white, then a slow bloom of fire to the edges of the screen, in slow motion | Rings: two beats on each fighter, 0.40 s apart, fighters 0.9 s apart. The landing: one beat each, 0.45 s apart | Rings mag 0.4 each (90). The landing 1.2 each (475). It clears every burning place |
+| 19 | **Set piece: Ember Clash** (once, at 20%) | **Built as a scene 2026-12-12 (the user's plan).** He breathes black fire and it bears down on the hero. Only then does the hero swing, and his own fire comes off the blade and stops it. **If the hero is down, it is aimed at one of the others: he gets up (a fifth of his health, "Not yet."), runs in front of them and answers it there**, then goes home. **From the bench** he runs in, covers them and takes their place; they run off while he holds it. (The hero can't be swapped out yet, so this waits on that rule.) He can't fall during the pushes, only to the last blow of a lost one. **Won (2026-12-12, made bigger):** he drops low, cuts upward through the black fire, it goes down the dragon's throat; he leaps over him with the fire grown into a giant sword and brings it down; a column of gold fire goes up and spreads across the sky. The interface is away for the whole scene | The camera goes to the hero as it comes, then to where the fires meet: his black, the hero's gold, a white edge between | Eight presses, 0.44 s apart (clean 2, good 1) | 11 of 16 or more: it goes back down his throat, 5% of his health and his stagger breaks. Fewer: it breaks over the hero for 90% of his max HP; the last press in time halves it, nothing stops it |
+| 20 | **The Sun Comes Down** (ultimate, once, at 10%) | Built 2026-12-12 (js/foes/blacksun-sun.js). He swims up to the wound and circles it until it is a black sun; fire rises to him from the braziers and every burning place. Flares whip down off its edge. It goes dark but for one bead of light, he roars, and the whole sun falls | The stage darkens with the sun. Where he lands a dome of fire stands up, the ground splits toward each fighter and a pillar of fire goes up under their feet. He stays in the crater until the party's counter has landed, then flies home | Flares: two on each fighter, 0.44 s apart, fighters 0.95 s apart, random order. The landing: one each, 0.52 s apart, in a new order | Flares mag 0.4 each. The landing 1.2 each. **Each flare blocked perfectly takes a twelfth off the landing (SUN WEAKER).** It clears every burning place |
 
 **Its order:** it never uses the same move twice running. Devour whenever two or more fighters have Kindle over half.
 Wing Gale after the party lands a big turn. Hammerfall at the Kindled fighter.
@@ -873,7 +902,7 @@ The full order for all of area 2, with events, bonds and rewards in it, is plan 
 1. **The elites:** fine, and a few per act, any of which can be at an elite stop. Done: three per act (section 2).
 2. **The rival's lies:** kept; after the first one the party says "wait, that wasn't!". Done (section 3.1, rule 3).
 3. **Plays Dead:** "sure for now". Kept, to be looked at again once it can be played.
-4. **The Ember Clash:** anyone; if it isn't the hero, he comes out to help. Done (move 19).
+4. **The Ember Clash:** always the hero's; if he is down he gets up to answer it for someone else. Built 2026-12-12 (move 19).
 5. **Draw first:** the Ashwalker, three looks.
 
 Still open: the six new elites (2.4 to 2.9) are unseen by you. The Hoard Keeper's gold was checked in plan 27

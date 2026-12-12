@@ -45,7 +45,7 @@ const ACTS = {
       early: [{ name: 'Two Tuskers', kinds: ['tusker', 'tusker'] }, { name: 'Tusker and two Duskwings', kinds: ['tusker', 'duskwing', 'duskwing'] }],
       late: [{ name: 'Three Tuskers', kinds: ['tusker', 'tusker', 'tusker'] }, { name: 'Two Tuskers and two Duskwings', kinds: ['tusker', 'tusker', 'duskwing', 'duskwing'] }],
       elite: [{ name: 'Elite: two Golems', kinds: ['golem', 'golem'] }],
-      // (v0.56.0) scaled to the party's levels at this point (the level check: hero about level 6, docs/playtest/v0.56.0.md)
+      // (v0.56.0) scaled to the party's levels at this point (the level check: hero about level 6, docs/changelog.md#v0.56.0)
       boss: [{ name: 'Act 3 boss (stand-in)', kinds: ['golem', 'golem', 'tusker'], standIn: true, scale: { hp: 2.2, str: 1.8 } }],
     },
     meet: 'pair',
@@ -75,6 +75,7 @@ function actStart() {
 // These put each of them in the party at the right act until then.
 EVENTS.duelistMeet = {
   title: 'A FENCER IN THE MIST',
+  scene: 'duelistMeet',          // (plan 41) played as an animated scene (js/scene-duelist.js), the choice taken in it
   lines: ['Steel rings out in the fog. Someone is holding off three Duskwings at once.', 'A masked fencer. He glides and spins between them.', 'One of them drops in behind him.'],
   choices: [
     { label: 'Take the one behind him', sub: 'Fight them together. He joins you', act: s => { Run.join('duelist'); Run.fight({ name: 'In the mist', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
@@ -99,6 +100,7 @@ EVENTS.pairBack = {
 };
 EVENTS.pairMeet = {
   title: 'TWO AT THE MINE DOOR',
+  scene: 'pairMeet',          // (plan 41) played as an animated scene (js/scenes-c.js), the choice taken in it
   lines: ['Lanterns move at the mouth of the mine. A girl with a bow and a hooded singer stand back to back.', 'Tuskers have them pinned against the rock.', 'The singer rings her bell. The archer doesn\'t miss. There are still too many.'],
   choices: [
     { label: 'Charge in', sub: 'Fight them together. Both join you', act: s => { Run.join('archer'); Run.join('healer'); Run.fight({ name: 'At the mine door', kinds: ['tusker', 'tusker'] }, 'fight'); } },

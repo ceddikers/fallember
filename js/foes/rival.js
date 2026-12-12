@@ -17,12 +17,21 @@
 // stage shows him mirrored, facing the hero. A spin turns fl to 0 for a moment. Extra channels: fire (how high the
 // blade's fire burns, 0 .. 2.4) and face (0 grin, 1 wink, 2 serious, 3 hurt).
 
+// (plan 42 B4, 2026-12-11) matched to the user's turnaround (docs/look/art-round2/turnarounds/rival.png): the hair
+// golden orange with violet in its shadows; a crimson coat to his calves with gold edges and gold embroidery, open over
+// a cream shirt and his bare chest; two brown belts with gold buckles; crimson sleeves turned back over cream cuffs at
+// the elbow, dark leather bracers banded in gold; cream puffy trousers into tall dark boots with gold straps; the cream
+// mantle bigger, gold-patterned, a gold tassel at its end. The sword all gold (docs/look/art-round2/weapons-and-props/
+// rival.png): a golden blade with a white heart, a cross guard with curled ends round a gold boss, a red-brown wrapped
+// grip. Same rig, sizes and blade line, so the lightning on it (FX_KINDS.rvBlade) sits where it did.
+//   (new letters) k K the cream shirt
 const RV = { hip: 15.8, sh: 11.0, thigh: 6.8, shin: 7.0, headUp: 28.8, pal: {
-  1: '#2a120c', 2: '#5e2a12', 3: '#94501c', 4: '#c47a28', 5: '#e4a03c', v: '#3a1a2a',
-  y: '#e8a838', Y: '#f8cc68', H: '#fff0c0',
-  a: '#7a4028', s: '#b8724a', S: '#dc9e6c', e: '#1a0a06', i: '#f0a028', m: '#5a1410', t: '#fff4e8',
-  c: '#2a080e', C: '#4c121c', d: '#74202a', D: '#9a3036',
-  g: '#7a5418', G: '#d0a040', w: '#a8987e', W: '#e2d6bc', b: '#2a160c', B: '#4e2e1a',
+  1: '#401628', 2: '#863c2a', 3: '#b0602a', 4: '#dc8e34', 5: '#f4b84c', v: '#3e1a4a',
+  y: '#f0ae3c', Y: '#ffd470', H: '#fff2c4',
+  a: '#7a4028', s: '#bc7a50', S: '#e2a874', e: '#1a0a06', i: '#f0a028', m: '#5a1410', t: '#fff4e8',
+  c: '#2c0810', C: '#58121e', d: '#861e2c', D: '#b0323a',
+  g: '#8a5c14', G: '#e8b440', w: '#a8987e', W: '#e8dcc2', b: '#3a1c0e', B: '#6e3e1c',
+  k: '#b4a08a', K: '#ece2cc',
 } };
 
 // the head, facing the enemy (to the right): a mane thrown back off the brow, one light lock falling forward over it,
@@ -61,37 +70,39 @@ const RV_FACES = ['grin', 'wink', 'serious', 'hurt'];
 // the coat from the high collar to below the hips: wine, open to the chest (a gold pendant on it), gold-edged, the
 // cream mantle over the far shoulder, a dark belt with a gold buckle
 RV.torso = [
-  '...wWgGcCGg.....',
-  '..wWWWgCcsSdGg..',
-  '.wWWWwcgasSSDCc.',
-  '.wWWWwCdgsSSgCc.',
-  '..wWWwCdgsGsgCc.',
-  '..wWwcCdDgYgdCc.',
-  '..wwcCdDDgsgdCc.',
-  '...wcCdDDgDdCc..',
-  '...cCdDDgDDdCc..',
-  '...cCdDDgDDdCc..',
-  '....cCdDgdCc....',
-  '....bBbGYbBb....',
-  '....bBbYGbBb....',
-  '...cCdDgDDdCc...',
-  '..cCdDDgDDDdCc..',
-  '..cCdDc.gDDdCc..',
+  '...wWgGCcsgG....',
+  '..wWWWgCdKsSGg..',
+  '.wWWWwcgDKsSKGc.',
+  '.wWWWwCdgKsSKgc.',
+  '..wWWwCdgKsGsKg.',
+  '..wWwcGdDgKYsKg.',
+  '..wwcCdDDgKsKgc.',
+  '...wcCGdDgKkKgc.',
+  '...cCdDGgKkKgc..',
+  '...cCdDDgKkKgc..',
+  '....cCdDgKkgc...',
+  '....bBbBGYbBb...',
+  '...cCbBbbBbGYb..',
+  '...cCdGgKkKkgc..',
+  '..cCdDDgKkKkgc..',
+  '..cCdDc.gkKkgc..',
 ];
 
 RV.ramps = {
-  coat: ['#2a080e', '#4c121c', '#74202a', '#9a3036'],
-  coatF: ['#1c050a', '#340c14', '#52161e', '#6e2228'],
+  coat: ['#2c0810', '#58121e', '#861e2c', '#b0323a'],
+  coatF: ['#1e050a', '#3a0c16', '#5c1620', '#7a222a'],
   gold: ['#6a4610', '#b8862a', '#f0c860', '#fff0b8'],
   goldF: ['#4a3008', '#86601c', '#b8902e', '#e0c070'],
-  leg: ['#1c0a10', '#38121c', '#561c26', '#742a32'],
-  legF: ['#12060a', '#260c14', '#3c141c', '#541e26'],
-  boot: ['#160806', '#36140e', '#5e2416', '#8a3c24'],
+  leg: ['#4e3c38', '#9e8a7a', '#cdbca6', '#ebe0cc'],
+  legF: ['#382a28', '#74645a', '#9e8e7e', '#bcae9c'],
+  boot: ['#120810', '#2a161e', '#46282e', '#6a423e'],
+  leather: ['#26140c', '#4c2c1a', '#704428', '#925c36'],
+  cuff: ['#6e5e50', '#b4a08a', '#dccfb8', '#f4ecdc'],
   glove: ['#4a2416', '#7a4028', '#b8724a', '#dc9e6c'],
-  hair: ['#2a120c', '#5e2a12', '#a8601e', '#e4a03c'],
-  mantle: ['#5e5040', '#a8987e', '#d0c4aa', '#e8dec6'],
-  steel: ['#4a3c30', '#9a8c7c', '#e6dccb', '#fffaf0'],
-  grip: ['#140a06', '#2e1a10', '#4a2e1a', '#6a4a2a'],
+  hair: ['#401628', '#863c2a', '#b8662c', '#eea846'],
+  mantle: ['#6a5a48', '#b0a088', '#d8ccb2', '#f0e6d0'],
+  steel: ['#6a4010', '#c48a2c', '#f2c862', '#fff4d4'],
+  grip: ['#240a08', '#561a14', '#863224', '#aa5038'],
 };
 // the blade's ember core, guard to point, and the smear its cuts leave
 const RV_CORE = ['#ffffff', '#fff6d6', '#ffe08a', '#f0b848'].map(PK);
@@ -316,7 +327,9 @@ function rvAng(G, p) {
 // the broad blade: a wide flat with an ember core that runs white-hot from the guard, a gold crossguard and pommel
 function rvSword(H, ang, R) {
   const a = ang * D2R, ux = Math.cos(a), uy = Math.sin(a), at = castAt(H, ang);
-  prPart(); prCap(at(-4.5), at(1.2), 0.9, 0.9, R.grip, 0); prPart(); prEll(at(-5.2), 1.1, 1.1, R.gold);
+  // (plan 42) a red-brown wrapped grip, darker turns across it, a gold collar and a gold pommel
+  prPart(); prCap(at(-4.5), at(1.2), 0.9, 0.9, R.grip, 0); prDot(at(-3.2), R.grip.d); prDot(at(-1.2), R.grip.d);
+  prPart(); prEll(at(-5.2), 1.1, 1.1, R.gold); prDot(at(-5.6), R.gold.h);
   const g0 = 2.2, B = RV_BLADE - g0, half = [[0, 1.6], [0.05, 2.7], [0.8, 2.3], [0.93, 1.4], [1, 0.2]];
   const hwAt = k => { for (let j = 1; j < half.length; j++) if (k <= half[j][0]) return lerp(half[j - 1][1], half[j][1], (k - half[j - 1][0]) / (half[j][0] - half[j - 1][0])); return 0; };
   const T = at(RV_BLADE), [x0, y0, x1, y1] = prBox(Math.min(H.x, T.x) - 4, Math.min(H.y, T.y) - 4, Math.max(H.x, T.x) + 4, Math.max(H.y, T.y) + 4);
@@ -335,14 +348,24 @@ function rvSword(H, ang, R) {
       else prPut(i, R.steel, 2);
     }
   }
-  // the crossguard: wide, gold, flared at its ends
-  prPart(); prCap(at(g0 - 0.4, -3.6), at(g0 - 0.4, 3.6), 1, 1, R.gold);
+  // the crossguard: wide, gold, its arms curling both ways at the ends (plan 42: the cross of his sword sheet)
+  prPart(); prCap(at(g0 - 0.4, -3.4), at(g0 - 0.4, 3.4), 0.9, 0.9, R.gold);
   prDot(at(g0 + 0.6, -4.2), R.gold.h); prDot(at(g0 + 0.6, 4.2), R.gold.m);
-  // (v0.57.2) curled ends, and the red stone set in the middle of it
   prDot(at(g0 + 1.4, -4.6), R.gold.m); prDot(at(g0 + 1.4, 4.6), R.gold.l);
-  prPart(); prDot(at(g0 - 0.4, 0), RV_STONE[0]); prDot(at(g0 - 0.4, -0.9), RV_STONE[1]);
+  prDot(at(g0 - 1.4, -4.2), R.gold.l); prDot(at(g0 - 1.4, 4.2), R.gold.d);
+  // (plan 42) a round gold boss in the middle of it, bright at its heart
+  prPart(); prEll(at(g0 - 0.4, 0), 1.5, 1.5, R.gold); prDot(at(g0 - 0.4, 0), RV_STONE[0]); prDot(at(g0 - 0.9, -0.5), RV_STONE[1]);
 }
-const RV_STONE = ['#c02a24', '#ff8a70'].map(PK);
+const RV_STONE = ['#f8d870', '#fff8e0'].map(PK);          // (plan 42: his sword's round gold boss, was a red stone)
+
+// (plan 42) the forearm: the crimson sleeve turned back over a cream cuff at the elbow, then a dark leather bracer with
+// a gold band; the coat's embroidery, gold marks down a tail or the mantle
+const rvL = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) });
+function rvForearm(e, h, R, far) {
+  prPart(); prCap(rvL(e, h, 0.04), rvL(e, h, 0.3), 1.8, 1.7, far ? R.legF : R.cuff);
+  prPart(); prCap(rvL(e, h, 0.52), rvL(e, h, 0.8), 1.3, 1.3, R.leather); prDot(rvL(e, h, 0.64), far ? R.goldF.l : R.gold.l);
+}
+function rvMarks(pts, at, col) { for (const j of at) if (pts[j]) prDot(pts[j], col); }
 
 ART.rivalGC = {
   rest: 'idle', mirror: true, wonPose: 'poseB',          // (v0.57.2) he wins: the blade thrown up over his head, hand on his hip
@@ -363,21 +386,24 @@ ART.rivalGC = {
     // (v0.57.2) behind him: his hair, long down his back in a few heavy locks, and the cream mantle's fall off the far
     // shoulder, gold-fringed
     for (const i of [2, 1, 0]) { prPart(); prChain(CL['mane' + i], [2.4 - i * 0.3, 2.2 - i * 0.3, 1.9 - i * 0.2, 1.5 - i * 0.2, 1.0, 0.6], R.hair, 0.7); }
-    prPart(); prRibbon(CL.mantle, 3.2, 4.2, R.gold, { phase: 1.3 }); prPart(); prRibbon(CL.mantle, 2.6, 3.6, R.mantle, { phase: 1.3 });
-    // behind him: the far coat tail, gold-edged
-    prPart(); prRibbon(CL.tail2, 2.0, 3.4, R.goldF, { phase: 2.1 }); prPart(); prRibbon(CL.tail2, 1.4, 2.7, R.coatF, { phase: 2.1 });
-    // the far arm, a gold cuff at the wrist
-    castArm(G.sL, G.elL, G.handL, R.coatF, R.glove);
-    prPart(); prCap({ x: lerp(G.elL.x, G.handL.x, 0.7), y: lerp(G.elL.y, G.handL.y, 0.7) }, { x: lerp(G.elL.x, G.handL.x, 0.82), y: lerp(G.elL.y, G.handL.y, 0.82) }, 1.5, 1.5, R.goldF);
-    // the legs: dark trousers into tall boots with a gold band at the top, the back leg first
+    // (plan 42) the mantle bigger and gold-patterned, a gold tassel hanging off its end
+    const M = CL.mantle, Me = M[M.length - 1];
+    prPart(); prCap(Me, { x: Me.x, y: Me.y + 3 }, 0.8, 0.6, R.gold); prDot({ x: Me.x, y: Me.y + 3.5 }, R.gold.h);
+    prPart(); prRibbon(M, 3.6, 4.6, R.gold, { phase: 1.3 }); prPart(); prRibbon(M, 3.0, 4.0, R.mantle, { phase: 1.3 }); rvMarks(M, [2, 4], R.gold.m);
+    // behind him: the far coat tail, gold-edged, down to his calves
+    prPart(); prRibbon(CL.tail2, 2.4, 4.2, R.goldF, { phase: 2.1 }); prPart(); prRibbon(CL.tail2, 1.8, 3.5, R.coatF, { phase: 2.1 });
+    // the far arm: the sleeve turned back at the elbow, a bracer
+    castArm(G.sL, G.elL, G.handL, R.coatF, R.glove); rvForearm(G.elL, G.handL, R, true);
+    // the legs: cream puffy trousers into tall dark boots from the knee, gold straps round them, the back leg first
     const leg = (L, W) => {
-      castLeg(L, W, R.boot);
-      const m = { x: lerp(L.K.x, L.F.x, 0.4), y: lerp(L.K.y, L.F.y, 0.4) };
-      prPart(); prCap({ x: m.x - 0.2, y: m.y - 0.4 }, { x: m.x + 0.2, y: m.y + 0.2 }, 1.2, 1.2, W === R.leg ? R.gold : R.goldF);
+      const far = W !== R.leg, gd = far ? R.goldF : R.gold;
+      castLeg(L, W, R.boot, { boot: 0.1, r: 2.2 });
+      prPart(); prCap(rvL(L.K, L.F, 0.08), rvL(L.K, L.F, 0.2), 1.8, 1.7, R.boot);
+      for (const k of [0.2, 0.62]) { const m = rvL(L.K, L.F, k); prPart(); prCap({ x: m.x - 1.4, y: m.y }, { x: m.x + 1.4, y: m.y }, 0.5, 0.5, gd); prDot({ x: m.x + 1, y: m.y }, gd.h); }
     };
     leg(G.back, R.legF); leg(G.front, R.leg);
-    // the near coat tail, over the legs
-    prPart(); prRibbon(CL.tail, 2.2, 3.8, R.gold, { phase: 0.4 }); prPart(); prRibbon(CL.tail, 1.6, 3.1, R.coat, { phase: 0.4 });
+    // the near coat tail, over the legs, gold-edged and embroidered
+    prPart(); prRibbon(CL.tail, 2.6, 4.6, R.gold, { phase: 0.4 }); prPart(); prRibbon(CL.tail, 2.0, 3.9, R.coat, { phase: 0.4 });
     // a blade carried back behind him (on his shoulder, wound up behind his head) goes behind his body and head
     const ang = rvAng(G, p), back = Math.cos(ang * D2R) < -0.45;
     if (back) rvSword(G.hand, ang, R);
@@ -387,8 +413,7 @@ ART.rivalGC = {
     castHead(RV, G, RV.head[RV_FACES[clamp(Math.round(p.face || 0), 0, 3)]], ch, p.tip);
     // the blade, then the near arm over its grip: a gold cuff, and the coat's shoulder, gold-seamed (v0.57.2: no pauldron)
     if (!back) rvSword(G.hand, ang, R);
-    castArm(G.sR, G.elR, G.hand, R.coat, R.glove, 1.7);
-    prPart(); prCap({ x: lerp(G.elR.x, G.hand.x, 0.7), y: lerp(G.elR.y, G.hand.y, 0.7) }, { x: lerp(G.elR.x, G.hand.x, 0.82), y: lerp(G.elR.y, G.hand.y, 0.82) }, 1.6, 1.6, R.gold);
+    castArm(G.sR, G.elR, G.hand, R.coat, R.glove, 1.7); rvForearm(G.elR, G.hand, R, false);
     prPart(); prEll({ x: G.sR.x, y: G.sR.y + 0.6 }, 2.8, 2.2, R.coat); prPart(); prCap({ x: G.sR.x - 2, y: G.sR.y - 0.6 }, { x: G.sR.x + 2, y: G.sR.y - 0.6 }, 0.5, 0.5, R.gold);
     // (a glint off the point, for the pose that points at him: gls 1 or 2)
     if (p.gls > 0) {
@@ -524,7 +549,16 @@ FX_KINDS.rvBlade = function (q, e, u, dt, t) {
   const at = s => [lerp(ax, bx, s), lerp(ay, by, s)];
   const sheath = Math.min(0.85, 0.2 + 0.32 * k) * (tq % 3 === 0 ? 0.8 : 1);
   const A = at(0.1), Bp = at(0.97);
+  // (v0.89.1, plan 43, sheet C10 row 1) charged, a gold glow stands round the whole blade, wider the more it holds, and
+  // the edge runs white-hot from the guard out
+  if (k > 0.4) {
+    const g = Math.min(1, (k - 0.4) / 1.4), R = Math.round(2 + 4 * g);
+    q.save(); q.globalCompositeOperation = 'lighter'; q.globalAlpha = Math.round((0.06 + 0.1 * g) * 16) / 16; q.fillStyle = RV_EL[2];
+    for (let s = 0.06; s <= 1.001; s += 0.07) { const P = at(s); q.fillRect(Math.round(P[0]) - R, Math.round(P[1]) - R, R * 2 + 1, R * 2 + 1); }
+    q.restore();
+  }
   rvGlowLine(q, A[0], A[1], Bp[0], Bp[1], sheath, RV_EL[3], RV_EL[2]);
+  if (k > 1.2) { const W = at(0.1 + 0.85 * Math.min(1, (k - 1.2) / 0.8)); rvGlowLine(q, A[0], A[1], W[0], W[1], 0.9, '#ffffff', RV_EL[3]); }
   const len = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / len, ny = (bx - ax) / len;
   const n = k < 0.5 ? 1 : Math.round(1 + 1.6 * Math.min(2.4, k));
   for (let i = 0; i < n; i++) {
@@ -645,6 +679,100 @@ FX_KINDS.rvRing = function (q, e, u, dt, t) {
   q.globalAlpha = 1;
 };
 
+// ---------------------------------------------------------------- (v0.89.1, plan 43, sheet C10) the user's lightning sheet
+// His effects redrawn in the sheet's four steps. Gather: the blade itself (rvBlade above) wears a gold glow that grows with
+// the charge. Travel: rvArc, a cut's arc in gold with lightning laced along it, a dark-amber smear behind it and a white
+// flare at its head. Impact: rvX, a cross of two beams flashing white, a star of rays round it and bolts thrown off its
+// ends. After: rvScar, the cross burned into the floor as cracks that cool from white to gold to brown, a spark still
+// jumping off them now and then.
+const RV_HOT = ['#ffffff', '#fff6d0', '#ffd860', '#e8a020', '#8a5410', '#3a2208'];
+function rvPx(q, x, y, c, a = 1) { const A = Math.round(clamp(a, 0, 1) * 4) / 4; if (A <= 0) return; q.globalAlpha = A; q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); q.globalAlpha = 1; }
+// a soft warm glow in stepped rings, added onto what's under it
+function rvBloom(q, x, y, r, a, ry = 1) {
+  q.save(); q.globalCompositeOperation = 'lighter';
+  for (const [k, al, c] of [[1, 0.16, RV_HOT[3]], [0.66, 0.26, RV_HOT[2]], [0.33, 0.42, RV_HOT[1]]]) {
+    const R = Math.max(1, Math.round(r * k)), A = Math.round(clamp(al * a, 0, 1) * 8) / 8; if (A <= 0) continue;
+    q.globalAlpha = A; q.fillStyle = c;
+    const Ry = Math.max(1, Math.round(R * ry));
+    for (let j = -Ry; j <= Ry; j++) { const w = Math.round(R * Math.sqrt(Math.max(0, 1 - (j / (Ry + 0.5)) ** 2))); q.fillRect(Math.round(x) - w, Math.round(y) + j, w * 2 + 1, 1); }
+  }
+  q.restore();
+}
+// a cut's arc (the sheet's second row): Fx.slash's crescent in his gold, a wider dark-amber smear behind it, lightning laced
+// along the part that's been swept, and a white flare riding its head. Same fields as Fx.slash.
+FX_KINDS.rvArc = function (q, e, u, dt, t) {
+  const tq = Math.floor(t * 30), ry = e.ry || 0.92;
+  drawSlash(q, Object.assign({}, e, { r: e.r + 3, w: e.w + 4, tones: [RV_HOT[3], RV_HOT[4], RV_HOT[5]] }), clamp(u * 1.1 + 0.06, 0, 0.99));
+  drawSlash(q, e, u);
+  const span = e.a1 - e.a0, head = easeOut(clamp(u / 0.3, 0, 1)), tail = smooth(clamp((u - 0.22) / 0.78, 0, 1));
+  if (head <= tail) return;
+  const P = s => { const A = (e.a0 + span * s) * D2R, rr = e.r - e.w * 0.35; return [e.x + Math.cos(A) * rr * e.dir, e.y - Math.sin(A) * rr * ry]; };
+  const lv = u < 0.35 ? 3 : u < 0.7 ? 2 : 1;
+  for (let i = 0; i < 3; i++) {
+    if (hash2(i, tq >> 1, 1101 + (e.seed || 0)) > 0.8) continue;
+    const s0 = lerp(tail, head, hash2(i, tq, 1102)), s1 = clamp(s0 + 0.12 + 0.12 * hash2(i, tq, 1105), tail, head), A = P(s0), B = P(s1), off = (hash2(i, tq, 1103) - 0.5) * 10;
+    trBoltDraw(q, A[0], A[1], B[0] + off * 0.3, B[1] + off, 1110 + i * 7 + tq + (e.seed || 0), lv, 1, { thin: true, forks: 0.4, pal: RV_EL });
+  }
+  if (u < 0.5) {
+    const H = P(head), r = Math.round(4 * (1 - u * 2)) + 1;
+    for (let d = -r; d <= r; d++) { const a = 1 - Math.abs(d) / (r + 1); rvPx(q, H[0] + d, H[1], '#ffffff', a); rvPx(q, H[0], H[1] + d, '#ffffff', a); }
+    rvBloom(q, H[0], H[1], 6 + r * 2, 1 - u * 2);
+  }
+};
+// (his cuts thrown through Fx.slash before: the same fields, his own arc)
+function rvSlash(o) { return Fx.kind('rvArc', Object.assign({ life: 0.3, ry: 0.92, dir: 1, tones: ['#ffffff', '#fff2c0', '#e8b848'] }, o)); }
+// the strike (the sheet's third row): e: x, y, s (size: 1 = a man's height), ang (the beams' tilt, degrees), floorY
+FX_KINDS.rvX = function (q, e, u, dt, t) {
+  const s = e.s || 1, L = (14 + 24 * easeOut(Math.min(1, dt / 0.09))) * s, k = 1 - smooth(clamp((dt - 0.06) / Math.max(0.05, e.life - 0.06), 0, 1));
+  if (k <= 0.02) return;
+  // the flash: a white-gold bloom in the first frames
+  if (dt < 0.12) rvBloom(q, e.x, e.y, (18 * (1 - dt / 0.12) + 6) * s, 0.9 * (1 - dt / 0.12));
+  // the star of rays round it, long and short, thrown out and pulled back as it cools
+  for (let i = 0; i < 16; i++) {
+    const A = (i / 16) * TAU + (hash2(i, e.seed, 1121) - 0.5) * 0.25, l0 = (6 + 4 * hash2(i, e.seed, 1122)) * s, l1 = l0 + (i % 2 ? 9 : 20 + 8 * hash2(i, e.seed, 1126)) * s * easeOut(Math.min(1, dt / 0.1)) * (0.5 + 0.5 * k);
+    rvGlowLine(q, e.x + Math.cos(A) * l0, e.y + Math.sin(A) * l0 * 0.8, e.x + Math.cos(A) * l1, e.y + Math.sin(A) * l1 * 0.8, k * (i % 2 ? 0.4 : 0.7), RV_HOT[1], RV_HOT[3]);
+  }
+  // the two beams, crossed: thick and white at first, thinning to gold lines
+  const a0 = (e.ang == null ? 38 : e.ang) * D2R, th = Math.max(0, Math.round(2.2 * k * s));
+  for (const A of [a0, Math.PI - a0]) {
+    const dx = Math.cos(A) * L, dy = Math.sin(A) * L;
+    for (let j = -th - 1; j <= th + 1; j++) {
+      const nx = -Math.sin(A) * j, ny = Math.cos(A) * j, edge = Math.abs(j) > th, hot = Math.abs(j) <= th * 0.5 && dt < 0.22;
+      rvGlowLine(q, e.x - dx + nx, e.y - dy + ny, e.x + dx + nx, e.y + dy + ny, k * (edge ? 0.45 : 1), edge ? RV_HOT[2] : hot ? '#ffffff' : RV_HOT[1], RV_HOT[3]);
+    }
+  }
+  // bolts off the beams' four ends, restriking
+  const lv = trLvl(dt, 0.8), re = Math.floor(dt * 24) >= 3 ? 1 : 0;
+  for (let i = 0; i < 4; i++) {
+    const A = (i < 2 ? a0 : Math.PI - a0) + (i % 2 ? Math.PI : 0), ex = e.x + Math.cos(A) * L, ey = e.y + Math.sin(A) * L;
+    trBoltDraw(q, ex, ey, ex + Math.cos(A) * 14 * s + (hash2(i, re, 1123) - 0.5) * 12, ey + Math.sin(A) * 14 * s + (hash2(i, re, 1124) - 0.5) * 12, 1130 + i * 5 + re + (e.seed || 0), lv, 1, { thin: true, forks: 0.4, pal: RV_EL, floorY: e.floorY });
+  }
+};
+// after (the sheet's last row): e: x, y (the floor), w (half its width), seed. Cracks crossing on the floor, hottest where
+// they cross, cooling white to gold to brown, breaking up as they go out
+FX_FLOOR.add('rvScar');
+FX_KINDS.rvScar = function (q, e, u, dt, t) {
+  const tq = Math.floor(t * 30), heat = 1 - u, grow = easeOut(Math.min(1, dt / 0.08)), w = e.w * grow;
+  rvBloom(q, e.x, e.y, w * 0.9, 0.9 * heat * heat, 0.25);
+  for (const sg of [1, -1]) {
+    const L = trPath(e.x - w, e.y - sg * w * 0.3, e.x + w, e.y + sg * w * 0.3, 1140 + (e.seed || 0) * 3 + sg, 0.9).map(([x, y]) => [x, e.y + (y - e.y) * 0.5]);
+    for (let i = 0; i < L.length - 1; i++) {
+      if (u > 0.6 && hash2(i, sg + 5, 1148 + (e.seed || 0)) < (u - 0.6) * 2.6) continue;
+      const a = L[i], b = L[i + 1], mid = 1 - Math.abs(i / Math.max(1, L.length - 2) - 0.5) * 2, h = heat * (0.5 + 0.5 * mid);
+      const c = h > 0.78 ? '#ffffff' : h > 0.55 ? RV_HOT[1] : h > 0.36 ? RV_HOT[2] : h > 0.2 ? RV_HOT[3] : RV_HOT[4];
+      trSeg(q, a, b, c, h > 0.45 ? RV_HOT[3] : null);
+      if (hash2(i, sg, 1141 + (e.seed || 0)) < 0.4) {
+        const f = [b[0] + (hash2(i, 2, 1142) - 0.5) * 12, b[1] + (hash2(i, 3, 1143) - 0.5) * 5];
+        trSeg(q, b, f, h > 0.5 ? RV_HOT[2] : RV_HOT[4], null);
+      }
+    }
+  }
+  if (heat > 0.25 && hash2(tq >> 1, e.seed || 0, 1144) < 0.45) {
+    const sx = e.x + (hash2(tq, e.seed || 0, 1145) - 0.5) * w * 1.6;
+    trBoltDraw(q, sx, e.y, sx + (hash2(tq, 1, 1146) - 0.5) * 8, e.y - 6 - 9 * hash2(tq, 2, 1147), 1150 + tq, heat > 0.6 ? 2 : 1, 1, { thin: true, forks: 0.2, pal: RV_EL });
+  }
+  q.globalAlpha = 1;
+};
 // struck: a few gold sparks off his coat; struck in one of his poses, the word OPENING! (once a move)
 ART.rivalGC.hitFx = function (v, t, dir, k, c) {
   Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.6, n: Math.round(3 + 3 * k), speed: 90, t0: t, tones: RV_TONES.slice(1) });
@@ -760,8 +888,10 @@ ART.rivalGC.actFx = function (V, a, t, due, dir) {
       const c = V.contactAt(a), x = a.target.x;
       Sfx.play('rvThunder', b.L - t);
       Fx.kind('trBolt', { bolts: [[x, c.y, x - 30, c.y - 24], [x, c.y, x + 28, c.y - 26], [x, c.y, x - 26, c.y + 18], [x, c.y, x + 30, c.y + 16], [x, c.y, x + 4, a.target.y + 1]], seed: 110, sp: 0.8, pal: RV_EL, floorY: a.target.y + 2, forks: 0.5, t0: b.L, life: 0.5 });
-      Fx.star({ x, y: c.y, t0: b.L, size: 10, life: 0.16 });
-      Fx.ring({ x, y: c.y, t0: b.L, r0: 4, r1: 40, life: 0.32, tones: RV_TONES.slice(0, 3) });
+      // (v0.89.1, plan 43, sheet C10) the cross goes off as the sheet's X: two beams flashing white, rays, bolts off their
+      // ends; and it's left burned into the floor under them
+      Fx.kind('rvX', { x, y: c.y, s: 1.2, ang: 32, floorY: a.target.y + 2, t0: b.L, life: 0.5, seed: 5 });
+      Fx.kind('rvScar', { x, y: a.target.y + 1, w: 26, t0: b.L, life: 1.6, seed: 5 });
       Fx.sparks({ x, y: c.y, dx: 0, dy: -0.6, n: 20, speed: 170, t0: b.L, tones: RV_TONES });
       V.lights.push({ x, y: c.y, r: 84, col: [255, 236, 180], a: 0.5, t0: b.L, life: 0.26 });
       V.shake = { t0: b.L, amp: 4, len: 0.28 };
@@ -769,10 +899,13 @@ ART.rivalGC.actFx = function (V, a, t, due, dir) {
     // (v0.57.4) his slashes' own takes: the flip's wheel of light, the moonsault's arc, the plunge's lightning out of
     // the floor, the knee slide's spray of dust
     const SM = ['#ffffff', '#fff2c0', '#e8b848'];
-    if (d.wheel && due('wl' + i, b.L - 0.3)) { const wx = d.appear === 'behind' ? behindX : strike.x; Fx.slash({ x: wx, y: y - (d.appear ? 70 : 62), dir, t0: b.L - 0.32, a0: 40, a1: -320, r: 34, w: 7, life: 0.4, tones: SM }); }          // (round his middle at the top of the flip, out at the blade's point)
-    if (d.moon && due('mn' + i, b.L - 0.05)) Fx.slash({ x: strike.x + dir * 22, y: y - 28, dir, t0: b.L - 0.05, a0: -40, a1: 112, r: 40, w: 8, life: 0.34, tones: SM })          // (v0.57.5: the rising cut only, about his shoulder at the hit: a whole ring left over the spot looked off centre once he flipped away);
+    // (v0.89.1, plan 43, sheet C10 row 2) his arcs are the sheet's: gold, lightning laced along them, a white head (rvArc)
+    if (d.wheel && due('wl' + i, b.L - 0.3)) { const wx = d.appear === 'behind' ? behindX : strike.x; rvSlash({ x: wx, y: y - (d.appear ? 70 : 62), dir, t0: b.L - 0.32, a0: 40, a1: -320, r: 34, w: 7, life: 0.4, tones: SM }); }          // (round his middle at the top of the flip, out at the blade's point)
+    if (d.moon && due('mn' + i, b.L - 0.05)) rvSlash({ x: strike.x + dir * 22, y: y - 28, dir, t0: b.L - 0.05, a0: -40, a1: 112, r: 40, w: 8, life: 0.34, tones: SM })          // (v0.57.5: the rising cut only, about his shoulder at the hit: a whole ring left over the spot looked off centre once he flipped away);
     if (d.plunge && due('pg' + i, b.L)) {
       Fx.kind('rvBurst', { x: a.target.x + dir * 6, y: a.target.y + 1, t0: b.L, life: 0.7, seed: 3 });
+      Fx.kind('rvX', { x: a.target.x + dir * 6, y: a.target.y - 6, s: 0.7, ang: 62, floorY: a.target.y + 2, t0: b.L, life: 0.36, seed: 3 });          // (v0.89.1, plan 43)
+      Fx.kind('rvScar', { x: a.target.x + dir * 6, y: a.target.y + 1, w: 18, t0: b.L, life: 1.2, seed: 3 });
       Sfx.play('rvShock', b.L - t); V.lights.push({ x: a.target.x, y: a.target.y - 10, r: 60, col: [255, 236, 180], a: 0.4, t0: b.L, life: 0.2 });
     }
     if (d.slide && due('sl' + i, b.L - 0.05)) { const sx = d.appear === 'behind' ? behindX : strike.x; for (let n = 0; n < 3; n++) Fx.dust({ x: sx - dir * (d.appear === 'behind' ? -1 : 1) * n * 6, y, dir: d.appear === 'behind' ? dir : -dir, n: 4, t0: b.L - 0.05 + n * 0.04 }); Sfx.play('rvDash', b.L - 0.05 - t); }
@@ -785,6 +918,7 @@ ART.rivalGC.actFx = function (V, a, t, due, dir) {
       Fx.kind('trBolt', { bolts: [[x + 14, ty - 220, x, ty - 30], [x + 6, ty - 160, x - 4, ty + 1]], seed: 120, sp: 0.8, pal: RV_EL, floorY: ty + 2, t0: b.L, life: 0.45 });
       Fx.star({ x: a.actor.x + dir * 10, y: y - 32, t0: b.L - 0.03, size: 4, life: 0.1 });
       Fx.ring({ x, y: ty, t0: b.L, r0: 3, r1: 26, life: 0.3, tones: RV_TONES.slice(0, 3) });
+      Fx.kind('rvScar', { x, y: ty + 1, w: 16, t0: b.L, life: 1.1, seed: 4 });          // (v0.89.1, plan 43: where it struck, burned in)
       V.lights.push({ x, y: ty - 40, r: 70, col: [255, 236, 180], a: 0.42, t0: b.L, life: 0.2 });
       V.shake = { t0: b.L, amp: 3, down: true, len: 0.2 };
     }
@@ -814,6 +948,8 @@ ART.rivalGC.actFx = function (V, a, t, due, dir) {
         Fx.kind('trBolt', { bolts: [[x - 8, ty - 260, x - 2, ty], [x + 10, ty - 240, x + 4, ty], [x, ty - 250, x, ty]], seed: 150, sp: 0.6, pal: RV_EL, floorY: ty + 2, forks: 0.5, t0: b.L, life: 0.7 });
         Fx.kind('rvPillar', { x, y: ty + 1, w: 16, t0: b.L, life: 1.1, seed: 9 });
         Fx.kind('rvBurst', { x, y: ty + 1, t0: b.L, life: 0.9, seed: 9 });
+        Fx.kind('rvX', { x, y: ty - 26, s: 1.6, ang: 30, floorY: ty + 2, t0: b.L, life: 0.6, seed: 9 });          // (v0.89.1, plan 43)
+        Fx.kind('rvScar', { x, y: ty + 1, w: 40, t0: b.L, life: 2.0, seed: 9 });
         Fx.ring({ x, y: ty, t0: b.L, r0: 6, r1: 70, life: 0.5, tones: RV_TONES.slice(0, 3) });
         Fx.sparks({ x, y: ty - 10, dx: 0, dy: -1, n: 30, speed: 200, t0: b.L, tones: RV_TONES });
         Fx.dust({ x: x - 10, y: ty, dir: -1, n: 8, t0: b.L }); Fx.dust({ x: x + 10, y: ty, dir: 1, n: 8, t0: b.L });
@@ -845,8 +981,9 @@ ART.rivalGC.actFx = function (V, a, t, due, dir) {
       const c = V.contactAt(a), ty = a.target.y, two = d.jolt === 2;
       Fx.kind('trBolt', { bolts: [[c.x - dir * 6, c.y, c.x + dir * (two ? 76 : 60), c.y + 4], [c.x, c.y, c.x + dir * 46, c.y - 20], [c.x, c.y, c.x + dir * 30, ty + 1]].concat(two ? [[c.x, c.y, c.x + dir * 54, c.y + 14]] : []),
         seed: 70 + i * 3, sp: two ? 0.7 : 0.85, pal: RV_EL, floorY: ty + 2, forks: 0.5, t0: b.L, life: 0.5 });
-      Fx.star({ x: c.x, y: c.y, t0: b.L, size: two ? 9 : 7, life: 0.14 });
-      Fx.ring({ x: c.x, y: c.y, t0: b.L, r0: 3, r1: two ? 34 : 24, life: 0.28, tones: RV_TONES.slice(0, 3) });
+      // (v0.89.1, plan 43, sheet C10 row 3) the light let go through them: the sheet's X on them, bigger the second time
+      Fx.kind('rvX', { x: c.x, y: c.y, s: two ? 1.0 : 0.65, ang: two ? 28 : 50, floorY: ty + 2, t0: b.L, life: two ? 0.46 : 0.3, seed: 7 + i });
+      if (two) Fx.kind('rvScar', { x: c.x, y: ty + 1, w: 20, t0: b.L, life: 1.3, seed: 7 });
       Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.3, n: two ? 18 : 10, speed: 160, t0: b.L, tones: RV_TONES });
       V.lights.push({ x: c.x, y: c.y, r: two ? 80 : 56, col: [255, 236, 180], a: two ? 0.5 : 0.36, t0: b.L, life: 0.24 });
       V.shake = { t0: b.L, amp: two ? 4 : 2.5, dir, len: 0.24 };
@@ -869,7 +1006,7 @@ ART.rivalGC.actFx = function (V, a, t, due, dir) {
         V.lights.push({ x: c.x, y: c.y, r: big ? 60 : 38, col: [255, 226, 150], a: big ? 0.42 : 0.26, t0: b.L, life: 0.2 });
         Fx.kind('trBolt', { bolts: [[c.x, c.y, c.x + dir * 22, c.y - 12], [c.x, c.y, c.x + dir * 18, c.y + 10]].concat(big ? [[c.x, c.y, c.x + dir * 36, c.y], [c.x, c.y, c.x + dir * 8, a.target.y + 1]] : []), seed: 80 + i, sp: 1, pal: RV_EL, thin: !big, floorY: a.target.y + 2, t0: b.L, life: 0.4 });
         Sfx.play('rvZap', b.L - t);
-        if (big) { Sfx.play('rvBoom', b.L - t); Fx.ring({ x: c.x, y: c.y, t0: b.L, r0: 4, r1: 34, life: 0.3, tones: RV_TONES.slice(0, 3) }); }
+        if (big) { Sfx.play('rvBoom', b.L - t); Fx.kind('rvX', { x: c.x, y: c.y, s: 0.95, ang: 44, floorY: a.target.y + 2, t0: b.L, life: 0.42, seed: 11 }); Fx.kind('rvScar', { x: c.x, y: a.target.y + 1, w: 18, t0: b.L, life: 1.2, seed: 11 }); }          // (v0.89.1, plan 43: was a ring)
       }
     }
     // the blade into the floor: the line of fire running out to them, and the pillar where it erupts
@@ -887,6 +1024,7 @@ ART.rivalGC.actFx = function (V, a, t, due, dir) {
       Sfx.play('rvBoom', b.L - t);
       Fx.sparks({ x, y: ty - 4, dx: 0, dy: -1, n: two ? 18 : 12, speed: 170, t0: b.L, tones: RV_TONES });
       Fx.ring({ x, y: ty, t0: b.L, r0: 4, r1: two ? 40 : 30, life: 0.36, tones: RV_TONES.slice(0, 3) });
+      Fx.kind('rvScar', { x, y: ty, w: two ? 26 : 18, t0: b.L, life: two ? 1.6 : 1.0, seed: 13 + i });          // (v0.89.1, plan 43: the floor scorched where it stood up)
       V.shake = { t0: b.L, amp: two ? 5 : 4, dir, down: true, len: 0.3 };
       V.lights.push({ x, y: ty - 20, r: two ? 76 : 60, col: [255, 226, 150], a: 0.45, t0: b.L, life: 0.3 });
     }
@@ -895,6 +1033,8 @@ ART.rivalGC.actFx = function (V, a, t, due, dir) {
       const x = strike.x + dir * 22;
       Sfx.play('rvBoom', b.L - t);
       Fx.kind('rvBurst', { x, y: y + 1, t0: b.L, life: 0.9, seed: i });
+      Fx.kind('rvX', { x, y: y - 18, s: 1.1, ang: 40, floorY: y + 2, t0: b.L, life: 0.45, seed: 15 + i });          // (v0.89.1, plan 43)
+      Fx.kind('rvScar', { x, y: y + 1, w: 30, t0: b.L, life: 1.6, seed: 15 + i });
       Fx.ring({ x, y, t0: b.L, r0: 4, r1: 44, life: 0.4, tones: RV_TONES.slice(0, 3) });
       Fx.sparks({ x, y: y - 3, dx: 0, dy: -1, n: 16, speed: 150, t0: b.L, tones: RV_TONES });
       Fx.dust({ x: x - dir * 6, y, dir: -dir, n: 7, t0: b.L }); Fx.dust({ x: x + dir * 6, y, dir, n: 7, t0: b.L });

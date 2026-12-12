@@ -58,6 +58,8 @@ def main():
     for seed in range(1, seeds + 1):
         data = film(q, secs, seed)
         for uid, r in data.items():
+            if uid == "_lands":          # where each blow landed (tools/mkcontact.py), not a fighter
+                continue
             S = r["s"]
             if len(S) < 4:
                 continue

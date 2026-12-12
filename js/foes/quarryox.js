@@ -133,30 +133,40 @@ const QX_POSES = (function () {
 
   // ---- Splitter (44 off: the stone lands at 37, on their toes)
   P.spSet = qxT(8, -28, -136, { adv: 1, ff: 9, fb: -8 });
+  // (v0.89.1, plan 43) the weight goes through his legs: down under the maul with his knees bent, up off them, the stone
+  // carrying him back till his front foot leaves the floor, and planted and sunk again before it comes down
+  P.spCrouch = qxT(3, -20, -150, { adv: 1, ff: 10, fb: -11, drop: 10, lean: 6, tip: 14, st: 0.2 });
+  P.spSway = qxT(-7, -55, -132, { adv: 1, ff: 11, ffy: 6, fb: -10, drop: 3, lean: -7, tip: -20, mz: 1, st: 0.45 });
+  P.spCoil = qxT(-6, -56, -124, { adv: 1, ff: 15, fb: -10, drop: 6, lean: -6, tip: -16, mz: 1, st: 0.4 });
   P.spLift = qxT(-2, -56, -100, { adv: 1, ff: 11, fb: -9, drop: 1, lean: -3, tip: -10, mz: 1, st: 0.3 });
   P.spTop = qxT(-4, -58, -114, { adv: 1, ff: 11, fb: -9, drop: 0, lean: -4, tip: -14, mz: 1, st: 0.35 });
   P.spSlam = qxT(14, -30, 40, { adv: 1, ff: 14, fb: -9, drop: 7, lean: 8, tip: 16, mz: 1, st: 0 });
+  P.spSlamB = qxT(13, -36, 30, { adv: 1, ff: 14, fb: -7, fby: 3, drop: 2, lean: 5, tip: 4, mz: 1, st: 0 });          // (the stone jumps off the floor and he with it)
   P.spSlamF = qxT(14, -29, 41, { adv: 1, ff: 14, fb: -9, drop: 8, lean: 8, tip: 18, mz: 1, st: 0 });
   // the wedge: the maul left in the floor, his front foot drawn up and stamped down on the pole
-  P.spFoot = qxT(10, -30, 44, { adv: 1, ff: 4, fb: -9, drop: 4, lean: 4, tip: 6, mz: 1, st: 0 });
-  P.spFootUp = qxT(9, -32, 46, { adv: 1, ff: 12, ffy: 14, fb: -9, drop: 2, lean: 0, tip: -6, mz: 1, st: 0 });
+  P.spTug = qxT(10, -26, 29, { adv: 1, ff: 13, fb: -12, drop: 8, lean: -7, tip: -16, mz: 1, st: 0 });          // (it is stuck: he hauls back on it, and gives it his foot instead)
+  P.spFoot = qxT(10, -30, 44, { adv: 1, ff: 4, fb: -9, drop: 6, lean: 5, tip: 10, mz: 1, st: 0 });
+  P.spFootUp = qxT(8, -32, 42, { adv: 1, ff: 10, ffy: 18, fb: -9, drop: 0, lean: -6, tip: -14, mz: 1, st: 0 });
   P.spStamp = qxT(11, -28, 42, { adv: 1, ff: 19, ffy: 9, fb: -9, drop: 5, lean: 5, tip: 12, mz: 1, st: 0 });
+  P.spStampB = qxT(11, -31, 40, { adv: 1, ff: 19, ffy: 10, fb: -8, fby: 2, drop: 1, lean: 2, tip: 0, mz: 1, st: 0 });
   P.spStampF = qxT(11, -28, 42, { adv: 1, ff: 18, ffy: 8, fb: -9, drop: 6, lean: 5, tip: 14, mz: 1, st: 0 });
   P.spPull = qxT(6, -38, 70, { adv: 1, ff: 9, fb: -9, drop: 4, lean: -2, tip: -4, mz: 1, st: 0.1 });
+  P.spHeft = qxT(4, -26, -128, { adv: 1, ff: 10, fb: -9, drop: 7, lean: 4, tip: 12, st: 0.2 });          // (it drops onto his shoulder and his knees give)
   P.spShoulder = qxT(8, -28, -138, { adv: 1, ff: 8, fb: -8 });
 
   // ---- Hammer Throw (40 off): round him at arm's length; front (on them), toward you, behind, away from you
   P.snSet = qxT(8, -28, -138, { adv: 1, ff: 10, fb: -9 });
-  P.snWind = qxT(-6, -26, 168, { adv: 1, ff: 10, fb: -10, drop: 3, lean: -3, tip: -6, mz: 0, st: 0.1 });
-  P.snAway = qxT(-2, -31, 110, { adv: 1, ff: 10, fb: -10, drop: 2, lean: 0, tip: -2, mz: 0, pl: 0.4, st: 0.9 });
-  P.snFront = qxT(12, -32, 8, { adv: 1, ff: 11, fb: -10, drop: 3, lean: 5, tip: 8, mz: 1, st: 0.1 });
-  P.snCam = qxT(6, -27, 62, { adv: 1, ff: 11, fb: -10, drop: 3, lean: 2, tip: 4, mz: 1, pl: 0.4, st: 1 });
-  P.snBack = qxT(-8, -30, 172, { adv: 1, ff: 11, fb: -10, drop: 3, lean: -4, tip: -8, mz: 0, st: 0.1 });
-  P.snAway2 = qxT(-2, -31, 110, { adv: 1, ff: 11, fb: -10, drop: 3, lean: 0, tip: -4, mz: 0, pl: 0.4, st: 0.9 });
-  P.snFront2 = qxT(13, -32, 6, { adv: 1, ff: 12, fb: -10, drop: 4, lean: 6, tip: 10, mz: 1, st: 0.1 });
-  P.snCam2 = qxT(6, -27, 62, { adv: 1, ff: 12, fb: -10, drop: 4, lean: 3, tip: 6, mz: 1, pl: 0.4, st: 1 });
-  P.snBack2 = qxT(-8, -30, 174, { adv: 1, ff: 12, fb: -10, drop: 4, lean: -5, tip: -10, mz: 0, st: 0.1 });
-  P.snLast = qxT(14, -31, 10, { adv: 1, ff: 15, fb: -10, drop: 6, lean: 8, tip: 14, mz: 1, st: 0.1 });
+  P.snWind = qxT(-7, -26, 168, { adv: 1, ff: 9, ffy: 2, fb: -13, drop: 6, lean: -6, tip: -12, mz: 0, st: 0.1 });
+  P.snAway = qxT(-2, -31, 110, { adv: 1, ff: 5, ffy: 4, fb: -8, drop: 4, lean: 1, tip: -2, mz: 0, pl: 0.4, st: 0.9 });
+  P.snFront = qxT(12, -32, 8, { adv: 1, ff: 14, fb: -10, drop: 5, lean: 7, tip: 12, mz: 1, st: 0.1 });
+  P.snCam = qxT(6, -27, 62, { adv: 1, ff: 9, fb: -4, fby: 4, drop: 2, lean: 0, tip: 2, mz: 1, pl: 0.4, st: 1 });
+  P.snBack = qxT(-8, -30, 172, { adv: 1, ff: 9, ffy: 2, fb: -13, drop: 5, lean: -7, tip: -12, mz: 0, st: 0.1 });
+  P.snAway2 = qxT(-2, -31, 110, { adv: 1, ff: 5, ffy: 4, fb: -9, drop: 3, lean: 0, tip: -4, mz: 0, pl: 0.4, st: 0.9 });
+  P.snFront2 = qxT(13, -32, 6, { adv: 1, ff: 15, fb: -10, drop: 6, lean: 8, tip: 14, mz: 1, st: 0.1 });
+  P.snCam2 = qxT(6, -27, 62, { adv: 1, ff: 10, fb: -4, fby: 4, drop: 2, lean: 1, tip: 4, mz: 1, pl: 0.4, st: 1 });
+  P.snBack2 = qxT(-9, -29, 174, { adv: 1, ff: 8, ffy: 4, fb: -14, drop: 8, lean: -9, tip: -16, mz: 0, st: 0.1 });
+  P.snLast = qxT(14, -31, 10, { adv: 1, ff: 18, fb: -11, drop: 8, lean: 10, tip: 16, mz: 1, st: 0.1 });
+  P.snOver = qxT(16, -26, 36, { adv: 1, ff: 18, fb: -4, fby: 6, drop: 4, lean: 13, tip: 22, mz: 1, st: 0.1 });          // (the maul goes on and takes him with it, his back foot off the floor)
   P.snLastF = qxT(14, -28, 30, { adv: 1, ff: 15, fb: -10, drop: 7, lean: 8, tip: 16, mz: 1, st: 0.1 });
   // dizzy after: the maul let down, the head lolling
   P.snStagger = qxT(10, -30, 84, { adv: 1, ff: 5, fb: -11, drop: 3, lean: -2, tip: 22, mz: 1, st: 0 });
@@ -164,13 +174,19 @@ const QX_POSES = (function () {
   // ---- Quarry Drive (at home): the rock set down at his feet (30 in front), addressed, waggled at, driven
   P.dDown = qxT(0, -30, -80, { ff: 9, fb: -8, drop: 8, lean: 8, tip: 18, lf: 1, lHx: 24, lHy: -6, mz: 1 });
   P.dSet = qxT(8, -30, 45, { ff: 9, fb: -9, drop: 4, lean: 4, tip: 12, mz: 1, pl: 0.76, st: 0, rock: 1 });
-  P.dWag1 = qxT(7, -31, 40, { ff: 9, fb: -9, drop: 4, lean: 4, tip: 12, mz: 1, pl: 0.74, st: 0, rock: 1 });
-  P.dWag2 = qxT(9, -29, 52, { ff: 9, fb: -9, drop: 4, lean: 5, tip: 14, mz: 1, pl: 0.74, st: 0, rock: 1 });
+  P.dWag1 = qxT(7, -32, 38, { ff: 8, ffy: 3, fb: -9, drop: 3, lean: 2, tip: 8, mz: 1, pl: 0.74, st: 0, rock: 1 });
+  // (v0.89.1, plan 43) the maul lifted to point down the line at the one it is for, his weight back
+  P.dAim = qxT(6, -46, -6, { ff: 10, ffy: 2, fb: -11, drop: 1, lean: -6, tip: 2, mz: 1, pl: 0.8, st: 0.1, rock: 1 });
+  P.dWag2 = qxT(9, -28, 53, { ff: 10, fb: -8, fby: 3, drop: 6, lean: 6, tip: 18, mz: 1, pl: 0.74, st: 0, rock: 1 });
   P.dBack = qxT(-4, -54, -118, { ff: 10, fb: -9, drop: 2, lean: -2, tip: 6, mz: 1, st: 0.3, rock: 1 });
+  P.dPress = qxT(11, -28, 44, { ff: 12, fb: -8, drop: 6, lean: 7, tip: 16, mz: 1, pl: 0.76, st: 0, rock: 1 });          // (his hips go at the rock first)
+  P.dWind = qxT(-7, -54, -136, { ff: 8, ffy: 4, fb: -11, drop: 6, lean: -7, tip: 2, mz: 1, st: 0.4, rock: 1 });          // (wound right round over his back leg)
   P.dHit = qxT(10, -28, 48, { ff: 11, fb: -9, drop: 4, lean: 4, tip: 12, mz: 1, pl: 0.8, st: 0 });
   P.dThru = qxT(12, -52, -60, { ff: 11, fb: -8, drop: 1, lean: -2, tip: -10, mz: 1, st: 0.3 });
+  P.dThruF = qxT(8, -54, -96, { ff: 12, fb: -3, fby: 6, drop: 0, lean: 3, tip: -14, mz: 1, st: 0.3 });
   // watching it land, a hand over his eyes
   P.dWatch = qxT(8, -28, -138, { ff: 8, fb: -8, lean: -1, tip: -6, lf: 1, lHx: 6, lHy: -44 });
+  P.dWatchS = qxT(8, -29, -136, { ff: 9, fb: -5, fby: 3, drop: -1, lean: 4, tip: -12, lf: 1, lHx: 9, lHy: -46 });          // (up on his toes to see it land)
   P.dWatch2 = qxT(8, -28, -138, { ff: 8, fb: -8, lean: 0, tip: -2, lf: 1, lHx: 6, lHy: -43 });
 
   // ---- Butt End (22 off): the stone behind him, the butt jabbed forward
@@ -335,3 +351,84 @@ FALL.quarryox = {
   cues: [[0.2, (V, v, t) => { Sfx.play('qxStamp'); Fx.dust({ x: v.u.x - 18, y: v.u.y, dir: 1, n: 4, t0: t }); }],
     [0.5, () => Sfx.play('qxHeave')], [1.08, (V, v, t) => { Sfx.play('thud'); Fx.dust({ x: v.u.x + 2, y: v.u.y, dir: -1, n: 5, t0: t }); Fx.dust({ x: v.u.x - 6, y: v.u.y, dir: 1, n: 4, t0: t }); LIFE.shake(V, t, 1.5, 0.2); }]],
 };
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) the Quarry Ox's renewal
+// He splits stone for a living: his effects are clean breaks and weight. The maul leaves the ribbon of its real swing;
+// what it hits comes apart in big square-cut blocks along a straight line; the Splitter runs one straight seam across
+// the floor and stands a spire of it up under them; the drive is a struck rock that bursts; the butt end goes through
+// in three hard lines. Chalk white and oak, no fire in it. His old effects stay under these.
+{
+  const X = A1FX, CH = ['#ffffff', '#ffe8c8', '#d8c8a8', '#8a8070', '#3a3630'], BL = ['#16161a', '#46464a', '#85827a', '#e6dcc6'], DUST = ['#e4dac6', '#b4aa96', '#7a7264'];
+  // the weight going up: chalk sifting down off the maul, and a glint walking round its rim at the top
+  FX_KINDS.a1qxSift = (q, e, u, dt) => {
+    for (let i = 0; i < e.n; i++) { const h = j => hash2(i, j, e.seed), a = dt - h(1) * e.life * 0.6; if (a < 0) continue; const y = e.y + 5 + 150 * a * a * (0.4 + h(2)) + 14 * a; if (y > e.fy) continue; const x = e.x + (h(3) - 0.5) * e.r * 1.6; q.globalAlpha = 0.8 * (1 - a / e.life * 0.6); q.fillStyle = i % 3 ? DUST[1] : DUST[0]; q.fillRect(Math.round(x + Math.sin(a * 9 + i) * 1.5), Math.round(y), 1, i % 4 ? 1 : 2); q.globalAlpha = 1; }          // (grains, not streaks)
+    const g = clamp((u - 0.45) / 0.4, 0, 1); if (g > 0 && g < 1) { const an = (-200 + 170 * g) * D2R, x = e.x + Math.cos(an) * e.r, y = e.y + Math.sin(an) * e.r, s = 9 * Math.sin(Math.PI * g); for (const k of [0, 90, 180, 270]) X.shard(q, x, y, k, s, 3, [null, CH[1], CH[0], CH[0]]); }
+  };
+  // a clean break: four big wedges of light from the point, then square blocks carried off the way the maul was going
+  FX_KINDS.a1qxBreak = (q, e, u, dt) => {
+    const k = clamp((u - 0.08) / 0.24, 0, 1);
+    if (k < 1) for (const [an, L] of [[0, 1.5], [180, 0.8], [-58, 1], [58, 1], [-122, 0.6], [122, 0.6]]) X.shard(q, e.x, e.y, e.dir > 0 ? an : 180 - an, e.r * L * (1 - k) * Math.min(1, u * 9), e.r * 0.42, [null, u < 0.15 ? CH[1] : CH[3], u < 0.15 ? CH[0] : CH[2], CH[0]]);
+    X.debris(q, { x: e.x, y: e.y, n: e.big ? 13 : 7, sp: e.big ? 170 : 120, up: 100, dir: e.dir, fy: e.fy, size: e.big ? 7 : 5.5, seed: e.seed, lie: 0.7 }, dt, BL);
+    for (let i = 0; i < (e.big ? 9 : 5); i++) { const h = j => hash2(i, j, e.seed + 9); X.puff(q, e.x + e.dir * easeOut(u) * (8 + 34 * h(1)), e.y + (h(2) - 0.5) * 22, 4 + 5 * h(3), clamp((u - 0.06) / 0.34, 0, 1), DUST, e.seed + i); }
+  };
+  // the seam: one straight split run from x0 to x1, opened and white for a moment, square edges lifted along it
+  FX_KINDS.a1qxSeam = (q, e, u, dt) => {
+    const n = Math.abs(e.x1 - e.x0), d = Math.sign(e.x1 - e.x0) || 1, go = clamp(dt / e.run, 0, 1), gone = clamp((u - 0.7) / 0.3, 0, 1);
+    for (let i = 0; i < n * go; i++) { if (hash2(i >> 1, 1, e.seed) < gone) continue; const y = e.y + ((hash2(i >> 3, 2, e.seed) * 3) | 0) - 1, w = 1 + 3 * Math.sin(Math.PI * Math.min(1, (i + 4) / n)), hot = dt - i / n * e.run;
+      q.fillStyle = '#08080a'; q.fillRect(Math.round(e.x0 + d * i), y - (w >> 1), 1, Math.ceil(w) + 1); q.fillStyle = hot < 0.12 ? CH[0] : hot < 0.3 ? CH[2] : BL[2]; q.fillRect(Math.round(e.x0 + d * i), y - (w >> 1) - 1, 1, 1); }
+    X.cracks(q, { x: e.x0, y: e.y, n: 6, r: e.r, seed: e.seed, straight: 0.8, hot: 0.4 }, u, dt, [CH[0], CH[2], BL[2]]);
+  };
+  FX_FLOOR.add('a1qxSeam');
+  // blocks of floor stood up: the maul's (low and wide) or the spire from below (tall, one great block and its shoulders)
+  FX_KINDS.a1qxBlocks = (q, e, u, dt) => {
+    const rise = dt < 0.07 ? easeOut(dt / 0.07) : dt < 0.34 ? 1 : 1 - easeIn((dt - 0.34) / 0.36);
+    if (!e.back) X.bank(q, { x: e.x, y: e.y, n: 18, w: e.r * 2.3, r: 7, rise: 8, seed: e.seed + 4 }, u, DUST);
+    const B = (x, w, h, tip, z) => { if (h < 2) return; const y = e.y + z; X.poly(q, [[x - w - 1, y + 1], [x - w + tip - 1, y - h - 1], [x + w * 0.4 + tip, y - h - w * 0.5 - 1], [x + w + tip + 1, y - h * 0.82 - 1], [x + w + 1, y + 1]], BL[0]);
+      X.poly(q, [[x - w, y], [x - w + tip, y - h], [x + w * 0.3 + tip, y - h * 0.95], [x + w * 0.3, y]], BL[2]); X.poly(q, [[x + w * 0.3, y], [x + w * 0.3 + tip, y - h * 0.95], [x + w + tip, y - h * 0.82], [x + w, y]], BL[1]);
+      X.poly(q, [[x - w + tip, y - h], [x + w * 0.4 + tip, y - h - w * 0.5], [x + w + tip, y - h * 0.82], [x + w * 0.3 + tip, y - h * 0.94]], dt < 0.12 ? CH[0] : BL[3]); };
+    if (e.back) { B(e.x - e.r * 0.8, 5, e.r * 0.7 * rise, -6 * rise, -2); B(e.x + e.r * 0.8, 6, e.r * 0.85 * rise, 7 * rise, -2); B(e.x, 10, e.r * 1.6 * rise, e.dir * 5 * rise, 0); return; }
+    if (e.tall) { B(e.x - e.r * 0.45, 5, e.r * 0.5 * rise, -5 * rise, 2); B(e.x + e.r * 0.45, 5, e.r * 0.45 * rise, 4 * rise, 2); }
+    else for (let i = 0; i < 6; i++) { const f = i / 5 - 0.5, h = hash2(i, 1, e.seed); B(e.x + f * e.r * 2.2, 5 + 2 * h, e.r * (0.45 + 0.4 * h) * (1.1 - Math.abs(f)) * rise, f * 26 * rise, (i % 2) * 2); }
+    X.debris(q, { x: e.x, y: e.y - 8, n: 14, sp: 120, up: e.tall ? 220 : 150, w: e.r, fy: e.y + 2, size: 6, seed: e.seed + 1, lie: 0.9 }, dt, BL);
+  };
+  FX_KINDS.a1qxSpire = (q, e, u, dt) => FX_KINDS.a1qxBlocks(q, e, u, dt);          // (its tall blocks stand behind him, 2026-12-12: they hid him)
+  FX_FLOOR.add('a1qxSpire');
+  // the struck rock's flight: a cone of air behind it, white at the rock, left hanging along the arc
+  FX_KINDS.a1qxFlight = (q, e, u) => {
+    const at = s => [lerp(e.x0, e.x1, s), lerp(e.y0, e.y1, s) - Math.sin(s * Math.PI) * e.h], h = Math.min(1, u / 0.6), t0 = clamp((u - 0.1) * 1.2, 0, 1);
+    const n = Math.ceil(Math.abs(e.x1 - e.x0)); for (let i = 0; i < n; i++) { const s = i / n; if (s > h || s < t0) continue; const p = at(s), w = 9 * (s - t0) / Math.max(0.1, h - t0); const k = h - s; for (const o of [-1, -0.45, 0, 0.5, 1]) if (hash2(i >> 3, o * 9, e.seed) < 0.95 - k * 1.1) X.px(q, p[0], p[1] + o * w / 2, o === 0 || k < 0.06 ? CH[0] : Math.abs(o) < 1 ? CH[2] : DUST[2], 0.75); }
+  };
+  // the butt end: three hard lines driven through the point, and flat rings of shoved air strung along them
+  FX_KINDS.a1qxDrive = (q, e, u) => {
+    const go = easeOut(Math.min(1, u * 3)), k = clamp((u - 0.35) / 0.65, 0, 1), f = e.dir > 0 ? 0 : 180;
+    for (const [o, L, w] of [[0, 62, 7], [-7, 38, 4], [7, 38, 4]]) X.shard(q, e.x - e.dir * (26 - 30 * go) + e.dir * k * 20, e.y + o, f, L * go * (1 - k), w * (1 - k * 0.6), [null, CH[2], CH[1], CH[0]]);
+    for (let i = 0; i < 2; i++) { const s = clamp(u * 1.5 - i * 0.2, 0, 1); if (s > 0) X.band(q, e.x + e.dir * (4 + i * 14 + s * 10), e.y, 8 + 10 * easeOut(s), 3.5, 0, 360, 1, 1, [CH[0], CH[2], CH[3]], clamp((s - 0.3) / 0.7, 0, 1), e.seed + i, 0.75); }
+  };
+
+  const ax0 = ART.quarryox.actFx;
+  ART.quarryox.actFx = function (V, a, t, due, dir) {
+    ax0.call(this, V, a, t, due, dir);
+    const av = V.of(a.actor), id = a.id; if (!X.on || !av) return;
+    const st = a.move.ranged ? a.actor : V.strikeAt(a), G = [255, 236, 200], sd = 400 + ((a.t0 * 10) | 0);
+    const put = (k, T, kind, o, glow) => { if (due('43' + k, T)) { Fx.kind(kind, Object.assign({ dir, t0: T, seed: sd + k.length * 3 + k.charCodeAt(k.length - 1) }, o)); if (glow) X.glow(V, { x: o.x, y: o.y, r: glow, col: G, a: 0.32, t0: T }); } };
+    const head = p => { const R = qxRig(p); return { x: dir * R.head.x, y: R.head.y }; };
+    if (id === 'qxSpin' || id === 'qxSplit' || id === 'qxDrive') X.trail(V, a, t, { pt: p => (p.mz >= 0.5 || p.mz == null ? head(p) : null), len: id === 'qxSpin' ? 0.16 : 0.14, pre: id === 'qxDrive' ? 0.6 : 0.2, w: 17, T: [CH[0], CH[2], '#7a7264'], min: 34 });
+    const sift = (k, T, life) => { if (due('43' + k, T)) { const h = head(av.p || ART.quarryox.poses.idle); Fx.kind('a1qxSift', { x: av.x + h.x, y: av.y + h.y, r: 13, n: 22, fy: a.actor.y, t0: T, life, seed: sd }); X.glow(V, { x: av.x + h.x, y: av.y + h.y, r: 44, col: G, a: 0.2, t0: T, life, grow: true }); } };
+    a.blows.forEach((b, i) => {
+      if (a.done && i >= a.bi) return;
+      const c = X.hit(V, a, b, dir), L = b.L; if (!c) return;
+      if (id === 'qxSplit' && !i) {
+        sift('s', L - 0.46, 0.36); const x = qxStageAt(av, 'spSlam', R => R.head, st.x, st.y).x;
+        put('k', L, 'a1qxBlocks', { x, y: c.fy + 1, r: 22, life: 1.1 }, 80); put('m', L, 'a1qxSeam', { x: x, x0: x - dir * 6, x1: c.fx + dir * 34, y: c.fy + 2, r: 34, run: 0.16, life: 2.8 });
+      }
+      if (id === 'qxSplit' && i) { put('u', L - 0.05, 'a1qxBlocks', { x: c.fx, y: c.fy + 3, r: 27, tall: true, life: 1.2 }, 76); put('v', L - 0.05, 'a1qxSpire', { x: c.fx, y: c.fy + 1, r: 29, back: true, life: 1.2 }); }
+      if (id === 'qxSpin') { put('h' + i, L, 'a1qxBreak', { x: c.x, y: c.y, r: b.def.big ? 30 : 21, big: !!b.def.big, fy: c.fy + 2, life: b.def.big ? 1.1 : 0.9 }, b.def.big ? 70 : 46); }
+      if (id === 'qxDrive') {
+        const T0 = L - 0.44, p = qxStageAt(av, 'dHit', () => ({ x: 30, y: -3 }), a.actor.x, a.actor.y);
+        put('t', T0, 'a1qxBreak', { x: p.x, y: p.y - 3, r: 17, fy: a.actor.y + 2, life: 0.7 }, 44); put('f', T0, 'a1qxFlight', { x0: p.x, y0: p.y, x1: c.fx + dir * 2, y1: c.y, h: 26, x: p.x, y: p.y, life: 0.73 });
+        put('l', L, 'a1qxBreak', { x: c.x, y: c.y, r: 28, big: true, fy: c.fy + 2, life: 1.1 }, 64);
+      }
+      if (id === 'qxButt') { put('j', L - 0.04, 'a1qxDrive', { x: c.x, y: c.y - 2, life: 0.36 }, 46); put('d', L, 'a1qxBreak', { x: c.x + dir * 6, y: c.y, r: 13, fy: c.fy + 2, life: 0.6 }); }
+    });
+  };
+}

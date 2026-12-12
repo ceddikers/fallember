@@ -1,5 +1,5 @@
 'use strict';
-// Storm Kite (area 2 act 2): how it is drawn, how it moves, and its effects. docs/plan/16-monsters.md
+// Storm Kite (area 2 act 2): how it is drawn, how it moves, and its effects. docs/plan/done/16-monsters.md
 //
 // The design. A ray that rides the storm wind: one broad flat diamond of a body, all wing. Seen from the stage's
 // camera (above and in front) the diamond lies squashed on the air like a kite, its near fin low and toward you, its

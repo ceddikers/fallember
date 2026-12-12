@@ -1,5 +1,5 @@
 'use strict';
-// White Stag (area 1 act 2 elite): how it is drawn, how it moves, and its effects. docs/plan/16-monsters.md
+// White Stag (area 1 act 2 elite): how it is drawn, how it moves, and its effects. docs/plan/done/16-monsters.md
 //
 // "A huge pale stag in the mist. Every cut meets mist until the duelist's Marks wear its Evasion down." (plan 12)
 // The look is the concept's look A (tools/stag-concept.js, docs/look/foes/stag-options.png): a white hide in cold

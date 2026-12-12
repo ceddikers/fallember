@@ -1,5 +1,5 @@
 'use strict';
-// Rockjaw (area 1 act 1): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/16-monsters.md
+// Rockjaw (area 1 act 1): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/done/16-monsters.md
 //
 // A lizard-mole with a stone-plated head and a soft, furred back. It burrows: it goes under the floor and comes up
 // under someone, and the player watches the floor crack and guards in time.

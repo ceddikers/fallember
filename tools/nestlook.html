@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nest boss looks</title>
+<style>html, body { margin: 0; background: #05040a; } canvas { display: block; } #game { display: none; }</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+<script src="../js/core.js"></script>
+<script>Store.canWrite = false;          // (a look page: never touches the save)</script>
+<script src="../js/pix.js"></script>
+<script src="../js/gc/hunter.js"></script>
+<script src="../js/lens.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/uikit.js"></script>
+<script src="../js/portraits-data.js"></script>
+<script src="../js/portraits-bust.js"></script><script src="../js/art2-data.js"></script>
+<script src="../js/logo-data.js"></script>
+<script src="../js/portraits.js"></script>
+<script src="../js/sfx.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/songs/title.js"></script>
+<script src="../js/songs/street.js"></script>
+<script src="../js/songs/road.js"></script>
+<script src="../js/songs/fight.js"></script>
+<script src="../js/songs/boss.js"></script>
+<script src="../js/songs/won.js"></script>
+<script src="../js/songs/stops.js"></script>
+<script src="../js/music.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/fieldlight.js?v=0.63.0"></script>
+<script src="../js/fields.js?v=0.63.0"></script>
+<script src="../js/fields2.js?v=0.63.0"></script>
+<script src="../js/fields-lit.js?v=0.63.0"></script>
+<script src="../js/fields-anim.js?v=0.63.0"></script>
+<script src="../js/fields-lit-a.js?v=0.63.0"></script>
+<script src="../js/fields-lit-b.js?v=0.63.0"></script>
+<script src="../js/fields-nest.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/skillfx.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/moves.js"></script>
+<script src="../js/items.js"></script>
+<script src="../js/gear.js"></script>
+<script src="../js/weapons.js"></script>
+<script src="../js/weapons-ash.js"></script>
+<script src="../js/run.js"></script>
+<script src="../js/runmap.js"></script>
+<script src="../js/boonicons.js"></script>
+<script src="../js/town.js"></script>
+<script src="../js/street.js"></script>
+<script src="../js/keepers.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/hero-gc.js"></script>
+<script src="../js/mage.js"></script>
+<script src="../js/magefx.js"></script>
+<script src="../js/cast.js"></script>
+<script src="../js/duelist.js"></script>
+<script src="../js/archer.js"></script>
+<script src="../js/healer.js"></script>
+<script src="../js/partyfx.js"></script>
+<script src="../js/victory.js"></script>
+<script src="../js/golem.js"></script>
+<script src="../js/tusker.js"></script>
+<script src="../js/duskwing.js"></script>
+<script src="../js/monsters-gc.js"></script>
+<script src="../js/wyvern.js"></script>
+<script src="../js/party-moves.js"></script>
+<script src="../js/arts.js"></script>
+<script src="../js/levels.js"></script>
+<script src="../js/plus/hero.js"></script>
+<script src="../js/plus/mage.js"></script>
+<script src="../js/plus/duelist.js"></script>
+<script src="../js/plus/archer.js"></script>
+<script src="../js/plus/archer-lore.js"></script>
+<script src="../js/plus/healer.js"></script>
+<script src="../js/view.js"></script>
+<script src="../js/echofx.js"></script>
+<script src="../js/glossary.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/ui2-town.js"></script>
+<script src="../js/ui2-gear.js"></script>
+<script src="../js/ui2-run.js"></script>
+<script src="../js/ui2-fight.js"></script>
+<script src="../js/ui2-words.js"></script>
+<script src="../js/shellbeast-moves.js"></script>
+<script src="../js/shellbeast.js"></script>
+<!-- (more moves, Rival and Hunter) act 2's stand-ins, before the foes as in index.html: kinds=rival, kinds=hunter -->
+<script src="../js/act2.js"></script>
+<script src="../js/foes/shellback-moves.js"></script>
+<script src="../js/foes/shellback.js"></script>
+<script src="../js/foes/rockjaw-moves.js"></script>
+<script src="../js/foes/rockjaw.js"></script>
+<script src="../js/foes/stag-moves.js"></script>
+<script src="../js/foes/stag.js"></script>
+<script src="../js/foes/stag2-moves.js"></script>
+<script src="../js/foes/stag2-fx.js"></script>
+<script src="../js/foes/fogfang-moves.js"></script>
+<script src="../js/foes/fogfang.js"></script>
+<script src="../js/foes/stalker-moves.js"></script>
+<script src="../js/foes/stalker.js"></script>
+<script src="../js/foes/moth-moves.js"></script>
+<script src="../js/foes/moth.js"></script>
+<script src="../js/foes/crawler-moves.js"></script>
+<script src="../js/foes/crawler.js"></script>
+<script src="../js/foes/jackal-moves.js"></script>
+<script src="../js/foes/jackal.js"></script>
+<script src="../js/foes/beetle-moves.js"></script>
+<script src="../js/foes/beetle.js"></script>
+<script src="../js/foes/kite-moves.js"></script>
+<script src="../js/foes/kite.js"></script>
+<script src="../js/foes/ram-moves.js"></script>
+<script src="../js/foes/ram.js"></script>
+<script src="../js/foes/whelp-moves.js"></script>
+<script src="../js/foes/whelp.js"></script>
+<script src="../js/foes/bearer-moves.js"></script>
+<script src="../js/foes/bearer.js"></script>
+<script src="../js/foes/roof-moves.js"></script>
+<script src="../js/foes/roof.js"></script>
+<script src="../js/foes/learn-moves.js"></script>
+<script src="../js/foes/learn.js"></script>
+<script src="../js/foes/warden-moves.js"></script>
+<script src="../js/foes/warden.js"></script>
+<script src="../js/foes/warden2-moves.js"></script>
+<script src="../js/foes/warden2-fx.js"></script>
+<script src="../js/foes/stranger-moves.js"></script>
+<script src="../js/foes/stranger.js"></script>
+<script src="../js/foes/stranger2-moves.js"></script>
+<script src="../js/foes/stranger2-fx.js"></script>
+<script src="../js/foes/more-moves.js"></script>
+<script src="../js/foes/more.js"></script>
+<script src="../js/foes/hunter-moves.js"></script>
+<script src="../js/foes/hunter.js"></script>
+<script src="../js/foes/rival-moves.js"></script>
+<script src="../js/foes/rival.js"></script>
+<script src="../js/foes/sable-moves.js"></script>
+<script src="../js/foes/sable.js"></script>
+<script src="../js/foes/sable-fx.js"></script>
+<script src="../js/foes/bearer2-moves.js"></script>
+<script src="../js/foes/bearer2-fx.js"></script>
+<script src="../js/foes/sackhead-moves.js"></script>
+<script src="../js/foes/sackhead.js"></script>
+<script src="../js/foes/quarryox-moves.js"></script>
+<script src="../js/foes/quarryox.js"></script>
+<script src="../js/foes/miller-moves.js"></script>
+<script src="../js/foes/miller.js"></script>
+<script src="../js/foes/ogre-moves.js"></script>
+<script src="../js/foes/ogre.js"></script>
+<script src="../js/foes/volley-moves.js"></script>
+<script src="../js/foes/volley.js"></script>
+<script src="../js/foes/tuskdirt-moves.js"></script>
+<script src="../js/foes/tuskdirt.js"></script>
+<script src="../js/foes/ashwalker-moves.js"></script>
+<script src="../js/foes/ashwalker.js"></script>
+<script src="nest-concept.js"></script>
+<script>
+'use strict';
+// The nest boss's two looks (tools/nest-concept.js), four key poses each, on the nest's stage beside the hero, as one
+// sheet. python tools/mkgif.py docs/look/foes/nest-looks.png "page=nestlook" writes it (or open this page: &show=1).
+window.removeEventListener('load', boot);
+Store.canWrite = false;
+window.onerror = (m, f, l) => { const e = document.createElement('pre'); e.id = 'err'; e.textContent = m + ' @' + l; document.body.appendChild(e); };
+const c = document.getElementById('game');
+App.canvas = c; App.ctx = c.getContext('2d'); view.s = 1; view.ox = 0; view.oy = 0;
+App.noHud = true;
+const F = App.F = makeFight({ name: 'Nest', heroes: [{ kind: 'hero', x: 300, y: FIGHT_Y }], enemies: [{ kind: 'golem', x: 2400, y: FIGHT_Y }] }, { seed: 1, windows: 'normal' });
+F.units.forEach(u => { u.next = 1e9; });
+Stage.use('nest');
+View.reset(F); Fx.clear(); View.camera = () => null;
+while (F.t < 1.2) { F.step(); App.wall = F.t; View.update(F.t); }
+render(F.t);
+// the sheet: the picture (and its head, closer) on the left, the four poses in a 2 x 2 grid on the right; each pose the
+// stage from x 220 to 640, y 30 to 290, at 2x
+const CX = 220, CY = 24, CW = 420, CH = 272, Z = 2, G = 16, TOP = 70, ROWH = CH * Z + 44, RW = 780;
+const S = document.createElement('canvas'); S.width = G + RW + G + 2 * (CW * Z + G); S.height = TOP + 2 * ROWH + G;
+const g = S.getContext('2d'); g.imageSmoothingEnabled = false;
+g.fillStyle = '#07060c'; g.fillRect(0, 0, S.width, S.height);
+g.fillStyle = '#ffc860'; g.font = 'bold 28px monospace'; g.fillText(NEST_LOOK.name + '  ·  hero for scale', G, 34);
+g.fillStyle = '#b8b0c0'; g.font = '17px monospace'; g.fillText(NEST_LOOK.sub, G, 58);
+const POSES = ['idle', 'windup', 'strike', 'air'];
+POSES.forEach((pose, k) => {
+  const x0 = G + RW + G + (k % 2) * (CW * Z + G), yc = TOP + Math.floor(k / 2) * ROWH + 34;
+  g.drawImage(c, CX * 2, CY * 2, CW * 2, CH * 2, x0, yc, CW * Z, CH * Z);
+  const { img, B, P } = nkSprite(pose), tc = document.createElement('canvas'); tc.width = img.width; tc.height = img.height; tc.getContext('2d').putImageData(img, 0, 0);
+  g.save(); g.beginPath(); g.rect(x0, yc, CW * Z, CH * Z); g.clip();
+  g.globalAlpha = P.air ? 0.3 : 0.55; g.fillStyle = '#020206'; g.beginPath();
+  g.ellipse(x0 + (P.x + 30 - CX) * Z, yc + (FIGHT_Y + 2 - CY) * Z, (P.air ? 80 : 120) * Z, 9 * Z, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+  g.drawImage(tc, x0 + (P.x - B.ox - CX) * Z, yc + (FIGHT_Y - B.oy - CY) * Z, tc.width * Z, tc.height * Z);
+  g.globalCompositeOperation = 'lighter';
+  for (const q of B.glows) {
+    const gx = x0 + (P.x + q.x - CX) * Z, gy = yc + (FIGHT_Y + q.y - CY) * Z, R = q.r * Z * 1.6, gr = g.createRadialGradient(gx, gy, 0, gx, gy, R);
+    gr.addColorStop(0, `rgba(${q.col.join(',')},${q.a})`); gr.addColorStop(1, `rgba(${q.col.join(',')},0)`); g.fillStyle = gr; g.fillRect(gx - R, gy - R, R * 2, R * 2);
+  }
+  g.restore();
+  g.fillStyle = '#e8e0d0'; g.font = 'bold 20px monospace'; g.fillText(P.label, x0 + 4, yc - 10);
+});
+const ref = new Image();
+ref.onload = () => {
+  const y0 = TOP + 34, h = CH * Z, w = Math.round(ref.width * h / ref.height);
+  g.imageSmoothingEnabled = true;
+  g.drawImage(ref, 0, 0, ref.width, ref.height, G, y0, RW, Math.round(RW * ref.height / ref.width));
+  g.fillStyle = '#e8e0d0'; g.font = 'bold 20px monospace'; g.fillText('THE PICTURE (docs/look/foes/nest-ref.webp)', G, y0 - 10);
+  // and her head closer, beside the sprite's own head at the same size
+  const y1 = TOP + ROWH + 34;
+  g.drawImage(ref, 150, 20, 550, 540, G, y1, 360, 354);
+  const { img, B, P } = nkSprite('idle'), tc = document.createElement('canvas'); tc.width = img.width; tc.height = img.height; tc.getContext('2d').putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = false;
+  const hx = P.head[0] + B.ox - 40, hy = P.head[1] + B.oy - 40;          // the sprite's head and neck, 4x
+  g.drawImage(tc, hx, hy, 100, 98, G + 380, y1, 400, 392);
+  g.fillStyle = '#e8e0d0'; g.fillText('HEAD: PICTURE  ·  SPRITE AT 4x', G, y1 - 10);
+  if (new URLSearchParams(location.search).get('show')) { c.replaceWith(S); S.style.width = '100%'; }
+  const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = S.toDataURL('image/png'); document.body.appendChild(pre);
+  document.title = 'Film done';
+};
+ref.src = '../docs/look/foes/nest-ref.webp';
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 'use strict';
 // The VFX generator (plan 33, 2026-12-09). The user: "Id like if could get a vfx generator made so that you feed info into
 // it (it also feeds from the tons of references we have) so we always have fresh vfx for new things (we can reuse when it
-// makes sense)". The study behind it is docs/plan/32-move-study.md.
+// makes sense)". The study behind it is docs/plan/done/32-move-study.md.
 //
 // Three parts:
 //   1. PARTS: effect pieces drawn the sprite-library way (whole pixels, short ramps, dark outlines, see-through in quarter

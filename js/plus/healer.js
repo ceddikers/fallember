@@ -1,7 +1,7 @@
 'use strict';
 // (v0.53 plan 17) The healer's three new moves: their data (MOVES, ARTS, LEARN), then their poses and effects (page only).
 // The user, 2026-12-06: "create 3 new moves for every character for now and make the animations super cool and fun,
-// and give the QTEs". The design is in docs/plan/17-new-moves.md. Round 2 (the user: "support is cool, i think its a
+// and give the QTEs". The design is in docs/plan/done/17-new-moves.md. Round 2 (the user: "support is cool, i think its a
 // nice idea, make the animations more lively!"): every one is a plain call and answer, like her older songs, each with
 // a rhythm and a body language of its own, and she moves with the music.
 //
@@ -485,7 +485,7 @@ if (typeof document !== 'undefined' && typeof HEAL_POSES !== 'undefined') (funct
             V.lights.push({ x: D.x, y: D.y - 40, r: 110, col: [255, 220, 160], a: 0.14, t0: doneT, life: 0.9 });
             HeroFx.flashes.push({ t0: doneT + 0.02, life: 0.14, col: '#fff0c8', a: 0.1 });
             // and as it melts, its light comes down over each of them
-            for (const u of V.F.living('hero')) { const hv = V.of(u); Fx.kind('motes', { x: hv.x, y: u.y - 52, w: 10, n: 8, fall: true, tones: T, t0: doneT + 0.35, life: 0.8 }); }
+            for (const u of V.F.living('hero')) { const hv = V.of(u); Fx.kind('hPetals', { x: hv.x, y: u.y - 52, w: 10, n: 8, fl: 1, T, seed: u.id, t0: doneT + 0.35, life: 0.9 }); }          // (v0.89.0: petals, C09)
           }
         }
       }

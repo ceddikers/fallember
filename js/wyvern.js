@@ -80,6 +80,32 @@ function wyvFollow(p, mem) {
   return { neck: f.na, tail: f.ta, flex: f.fx, lag: f.lg };
 }
 
+// (v0.89.1, plan 43, sheet D12) Its own wingbeat, after the user's sheet (it shared the bird's, wingBeat in
+// js/duskwing.js, with the hunter and the whelp). The sheet: the wings start high, fingers spread; they are hauled
+// down past level until they hang deep under the body, and the body rises on that stroke; then the wrists lead them
+// back up half shut while the body sinks, and they open again at the top. So, for a creature this size:
+//  - a bigger sweep (about 160 degrees, from past upright to deep under the belly), the downstroke fast and heavy,
+//    overshooting a little at the bottom; the upstroke slow, the wrist folded and the fingers closed;
+//  - the body heaved up by the downstroke (it tops out just after the wings bottom out) and sinking all through the
+//    upstroke: rising fast, falling slow, about twice as far as before;
+//  - no two beats the same: each one a little bigger or smaller and quicker or slower than the last (eased from one
+//    into the next, so nothing jumps).
+// c: wingbeats (the whole number is which beat). a: the arm (about 1 up, -1 down), flex, lag as wingBeat; bob: the
+// body's lift; dang: how far behind the body the hanging legs are.
+function wyvBeat(c) {
+  const n = Math.floor(c), A = i => 0.86 + 0.28 * hash2(i, 1, 1801);
+  c -= n;
+  const amp = A(n), next = A(n + 1), D = 0.26 + 0.08 * hash2(n, 2, 1801), B = D + 0.07, U = 0.86, P = D + 0.12;
+  const lift = c => (c < P ? -Math.cos(Math.PI * c / P) * amp : Math.cos(Math.PI * (c - P) / (1 - P)) * lerp(amp, next, (c - P) / (1 - P)));
+  let a, flex, lag;
+  if (c < D) { const k = c / D, e = k * k * (3 - 2 * k); a = (1 - 2.18 * e) * amp; flex = 0; lag = Math.sin(Math.PI * k) * 1.1; }
+  else if (c < B) { const k = (c - D) / (B - D); a = (-1.18 + 0.18 * smooth(k)) * amp; flex = 0.12 * k; lag = -0.3 * k; }          // (held spread a moment at the bottom, as the sheet's fifth drawing)
+  else if (c < U) { const k = (c - B) / (U - B); a = (-1 + 2 * smooth(k)) * amp; flex = lerp(0.12, 0.2, k) + 0.8 * Math.sin(Math.PI * Math.min(1, k * 1.15)); lag = -0.3 * (1 - k); }
+  else { const k = (c - U) / (1 - U); a = lerp(amp, next, smooth(k)) * (1 + 0.06 * Math.sin(Math.PI * k)); flex = 0.2 * (1 - k); lag = 0; }
+  const b = lift(c), dang = b - (c >= 0.08 ? lift(c - 0.08) : -amp);
+  return { a, flex, lag, bob: b, dang };
+}
+
 const WYV_POSES = {
   // (it hangs lower than the bird did, so the hero's cuts meet its chest)
   idle: wyvPose({ yaw: 28, hov: 16 }),
@@ -139,10 +165,11 @@ ART.duskwingGC3 = Object.assign({}, ART.duskwingGC, {
   joints3(p, mem) {
     const tl = p.tilt * D2R, ct = Math.cos(tl), sn = Math.sin(tl);
     const T = q => ({ x: -(q.x * ct - q.y * sn) * DUSK5.k, y: (q.x * sn + q.y * ct) * DUSK5.k });
-    const amt = p.flap * (1 - p.fold), ph = p.beat * WYV.beat + (p.fly || 0), bt = wingBeat(ph);
-    const cy = -Math.round(p.hov + 14 + bt.bob * 5 * amt), la = p.lean * D2R;
+    const amt = p.flap * (1 - p.fold), ph = p.beat * WYV.beat + (p.fly || 0), bt = wyvBeat(ph);          // (v0.89.1, plan 43: its own beat)
+    // (v0.89.1, plan 43, sheet D12) heaved up by each downstroke, about twice as far as before, nose lifting a little with it
+    const cy = -Math.round(p.hov + 14 + bt.bob * 10 * amt), la = (p.lean - bt.bob * 3 * amt) * D2R;
     // bx: the whole body carried forward (+) or back (-) of where it stands, in build pixels (each strike is
-    // posed so the part that strikes is on the hero as the blow lands: tools in docs/playtest/v0.21.0.md)
+    // posed so the part that strikes is on the hero as the blow lands: tools in docs/changelog.md#v0.21.0)
     const bx = p.bx || 0, B = (x, y) => ({ x: bx + x * Math.cos(la) - y * Math.sin(la), y: cy + x * Math.sin(la) + y * Math.cos(la) });
     const go = (o, a, L) => ({ x: o.x + Math.cos(a) * L, y: o.y + Math.sin(a) * L });
     const ft = wyvFollow(p, mem);
@@ -174,12 +201,12 @@ ART.duskwingGC3 = Object.assign({}, ART.duskwingGC, {
     const mkWing = (sx, dA, far) => {
       const S = B(sx, -7), fo = p.fold, dir = (o, a, L) => ({ x: o.x - Math.cos(a) * L, y: o.y - Math.sin(a) * L });
       // (flex, lag: from its own beat, and from however a pose is moving it: wyvFollow)
-      const b = far ? wingBeat(ph - 0.05) : bt, flex = clamp(b.flex * amt + ft.flex, 0, 1), lag = b.lag * amt + ft.lag;
-      const wa = (lerp(p.wing + (b.a > 0 ? 54 : 40) * b.a * amt, -100 + p.lean, fo) + dA) * D2R;
+      const b = far ? wyvBeat(ph - 0.05) : bt, flex = clamp(b.flex * amt + ft.flex, 0, 1), lag = b.lag * amt + ft.lag;
+      const wa = (lerp(p.wing + (b.a > 0 ? 60 : 55) * b.a * amt, -100 + p.lean, fo) + dA) * D2R;          // (v0.89.1, plan 43: was 54 up, 40 down)
       const E = dir(S, wa, 15 * (1 - fo * 0.35));
       const fa = wa + lerp(-0.25 + 0.4 * lag - 1.15 * flex, -0.12, fo);
       const W = dir(E, fa, 17 * (1 - fo * 0.45) * (1 - 0.12 * flex));
-      const spread = lerp((1 + 0.25 * Math.max(0, lag) - 0.55 * flex) * sp0, 0.1, fo);
+      const spread = lerp((1 + 0.25 * Math.max(0, lag) - 0.55 * flex + 0.35 * Math.max(0, -b.a) * amt) * sp0, 0.1, fo);          // (v0.89.1, plan 43: the hand fanned wide at the bottom of the stroke)
       // four fingers: the first runs on along the leading edge, the others fan back toward the body
       const fl = [33, 31, 26, 19].map(L => L * (1 - fo * 0.5)), f = [0.05, 0.6, 1.15, 1.7].map((d, i) => dir(W, fa - d * spread, fl[i]));
       // the knuckle of each finger, a third of the way out, bent a little (a finger is not a stick)
@@ -193,7 +220,9 @@ ART.duskwingGC3 = Object.assign({}, ART.duskwingGC, {
     // (a raking foot is kicked out at full stretch, a raptor's kick: further than the bird's talons went)
     // (trail: flying fast, the legs are swept back and up along the tail; a thrown foot comes out of it)
     const tr = clamp((p.trail || 0) + clamp((p.drag || 0) * 0.03, 0, 0.4), 0, 1);
-    const hangN = { x: lerp(1, -15, tr), y: cy + lerp(18, 9, tr) }, hangF = { x: lerp(-2, -17, tr), y: cy + lerp(17, 8, tr) };
+    // (v0.89.1, plan 43) hanging legs are carried by the body, so they lag its heave a little (left behind as it rises)
+    const dg = bt.dang * 4 * amt * (1 - tr);
+    const hangN = { x: lerp(1, -15, tr) - dg * 0.4, y: cy + lerp(18, 9, tr) + dg }, hangF = { x: lerp(-2, -17, tr) - dg * 0.4, y: cy + lerp(17, 8, tr) + dg * 0.8 };
     const foot = { x: bx + lerp(hangN.x, 25, tN), y: lerp(hangN.y, cy + 10, tN) }, footF = { x: bx + lerp(hangF.x, 22, tF), y: lerp(hangF.y, cy + 11, tF) };
     return { T, B, H, neck, tail, wingN, wingF, foot, footF, hipN: B(-3, 5), hipF: B(-5, 4), cy, tA };
   },

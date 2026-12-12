@@ -1,5 +1,5 @@
 'use strict';
-// Cutscenes (v0.19.0, docs/plan/08). The user: "maybe a cutscene? with a pixel art piece i can generate,
+// Cutscenes (v0.19.0, docs/plan/done/08). The user: "maybe a cutscene? with a pixel art piece i can generate,
 // can be displayed when meeting her?" A cutscene is a few panels, each one of the user's generated
 // pictures (scene.cs.NAME, from docs/look/cutscenes/ by tools/mkcutscenes.py into js/cutscenes-data.js)
 // shown full screen between black bars, with one to three lines each under it, each line with the talk face
@@ -11,7 +11,7 @@
 // CUTSCENE_NAMES[who]). A panel: { pic, desc, lines }.
 
 const CUTSCENE_NAMES = { hero: 'HIM', mage: 'THE GIRL', master: 'THE SPARRING MASTER' };
-// (the lines are a first draft: the story is the user's, docs/plan/08 section 1)
+// (the lines are a first draft: the story is the user's, docs/plan/done/08 section 1)
 const CUTSCENES = {
   intro: [
     { pic: 'intro-wound', desc: 'Endless mountains at dusk; far above the highest peak, a burning tear in the sky. A lone swordsman looks up at it.',
@@ -39,10 +39,15 @@ const CUTSCENES = {
   ],
 };
 
+// (plan 41) the animated scenes, by id; each js/scene-*.js adds its own with Object.assign(ANIM_SCENES, {...})
+var ANIM_SCENES = globalThis.ANIM_SCENES || {};
+
 const Cutscene = {
   id: null, P: null, pi: 0, li: 0, pt0: 0, lt0: 0, then: null,
   get CPS() { return 42 * textK(); },          // letters a second as a line types out (v0.56.0: times the Text speed option)
   play(id, then) {
+    // (plan 41, 2026-12-11) an animated scene with the same id plays instead of the pictures (ANIM_SCENES: js/scene-*.js)
+    if (ANIM_SCENES[id] && !this.pictures) return void this.playAnim(id, null, () => { if (then) then(); });
     let P = CUTSCENES[id];
     if (!P) { if (then) then(); return; }
     // (2026-12-10) a scene marked partyOnly drops the lines of party members who aren't on this run
@@ -57,7 +62,19 @@ const Cutscene = {
     if (App.screen !== 'cutscene') uiWipeStart();
     App.screen = 'cutscene';
   },
-  line() { const p = this.P[this.pi]; return p && p.lines[this.li]; },
+  // (plan 41) an animated scene (ANIM_SCENES, e.g. js/scene-duelist.js) played on the cutscene screen: it draws the
+  // field and the people itself, and may end with the choice of the event it plays (then(i): the choice taken)
+  anim: null,
+  playAnim(id, E, then) {
+    const A = typeof ANIM_SCENES !== 'undefined' && ANIM_SCENES[id];
+    if (!A) { if (then) then(null); return false; }
+    this.id = id; this.P = null; this.anim = A; this.then = null;
+    A.start(typeof Run !== 'undefined' ? Run.s : null, E, i => { this.anim = null; if (then) then(i); });
+    if (App.screen !== 'cutscene') uiWipeStart();
+    App.screen = 'cutscene';
+    return true;
+  },
+  line() { const p = this.P && this.P[this.pi]; return p && p.lines[this.li]; },
   typed() { const L = this.line(); return L ? Math.min(L.text.length, Math.floor((App.wall - this.lt0) * this.CPS)) : 0; },
   end() {
     const then = this.then;
@@ -66,6 +83,7 @@ const Cutscene = {
     if (then) then(); else Town.open('street');
   },
   key(code) {
+    if (this.anim) { this.anim.key(code); return; }
     if (!this.P) return;
     if (DODGE_KEYS.has(code)) { this.end(); return; }          // (2026-12-10: Shift skips; Escape is Options)
     if (!(ACT_KEYS.has(code) || code === 'Enter' || code === 'ArrowRight')) return;
@@ -111,10 +129,10 @@ const Cutscene = {
       uiText(L.text.slice(0, n), AW / 2, AH - BAR - 48, { font: 'M', track: 1, color: '#ffc890', edge: 'line', align: 'center' });
     }
     else if (L && q > 0.35) {
-      const face = L.who && TalkFaces.has(L.who), x = face ? 112 : 40, w = AW - x - 40, top = AH - BAR - 78;
+      const face = L.who && TalkFaces.has(L.who), x = 48, w = AW - x - 48, top = AH - BAR - 78;
+      if (face) uiTalkBust(L.who, L.mood, false, top);          // (2026-12-11: the cut-out stands on the box)
       uiSlab(24, top, AW - 48, 70, { lean: 12 });
-      if (face) uiPortrait(L.who, L.mood, 36, top + 3, 64);
-      if (L.who) uiText(L.name || CUTSCENE_NAMES[L.who] || L.who.toUpperCase(), x, top + 14, { color: HY.hot[2], track: 1 });
+      if (L.who) uiNameTag(L.name || CUTSCENE_NAMES[L.who] || L.who.toUpperCase(), x, top + 14);
       const ink = L.voice === 'ember' ? '#ffc890' : L.who ? HY.cream : '#e8dcc4';          // (v0.49.0) the ember: no name, warm
       // typed so far, wrapped as the whole line will be (so words never jump from one row to the next)
       const rows = uiWrapLines(L.text, w, { color: HY.cream });

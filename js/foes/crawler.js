@@ -1,5 +1,5 @@
 'use strict';
-// Mine Crawler (area 1 act 3): how it is drawn, how it moves, and its effects. docs/plan/16-monsters.md
+// Mine Crawler (area 1 act 3): how it is drawn, how it moves, and its effects. docs/plan/done/16-monsters.md
 //
 // A giant centipede from Hollowdeep Mine. It comes along the ceiling, drops, bites with poison and climbs back up.
 //  - a long chain of armoured plates, near-black chitin with an oxblood sheen, the soft skin between the plates
@@ -346,12 +346,17 @@ const MC_POSES = {
   // back up through him; winds higher; and brings the whole length down
   lsCoil1: mcPose({ adv: 1, hx: 0, hy: 54, na: 60, nl: 22, bx: -26, ba: 115, bl: 26, fang: 0.8, glow: 0.5, ripple: 6.2, head: -20, tail: 0.5, feel: 0.6 }),
   lsCoil2: mcPose({ adv: 1, hx: -10, hy: 66, na: 70, nl: 24, bx: -26, ba: 125, bl: 34, fang: 1, glow: 0.9, ripple: 6.8, head: -10, tail: 0.85, feel: 1 }),
+  // (v0.89.1, plan 43) the head goes up and over before it comes down: it used to fly at him in a straight line
+  lsOver1: mcPose({ adv: 1, hx: 22, hy: 80, na: 26, nl: 32, bx: -24, ba: 104, bl: 38, fang: 1.1, glow: 1, ripple: 7, head: 4, tail: 1.1, feel: 0.8 }),
+  lsDive1: mcPose({ adv: 1, hx: 60, hy: 60, na: -20, nl: 38, bx: -22, ba: 70, bl: 40, fang: 1, glow: 1, ripple: 7.2, head: -4, tail: 0.8, feel: 0.2 }),
   ls1: mcPose({ adv: 1, hx: 76, hy: 9, na: -45, nl: 40, bx: -20, ba: 35, bl: 40, fang: 0.6, glow: 0.9, ripple: 7.4, head: -10, tail: 0.3, feel: -0.5 }),
   ls1F: mcPose({ adv: 1, hx: 80, hy: 7, na: -30, nl: 40, bx: -18, ba: 28, bl: 36, fang: 0.5, glow: 0.8, ripple: 7.7, head: -4, tail: 0.2 }),
   ls2A: mcPose({ adv: 1, hx: 64, hy: 4, na: -4, nl: 30, bx: -22, ba: 30, bl: 40, fang: 0.9, glow: 0.8, ripple: 8, head: 0, tail: 0.3 }),
   ls2: mcPose({ adv: 1, hx: 46, hy: 22, na: 70, nl: 30, bx: -24, ba: 40, bl: 34, fang: 1, glow: 0.8, ripple: 8.3, head: -10, tail: 0.4 }),
   ls2F: mcPose({ adv: 1, hx: 30, hy: 58, na: 85, nl: 26, bx: -26, ba: 100, bl: 30, fang: 0.9, glow: 0.8, ripple: 8.6, head: -20, tail: 0.5 }),
   lsCoil3: mcPose({ adv: 1, hx: -16, hy: 76, na: 80, nl: 26, bx: -26, ba: 130, bl: 40, fang: 1.1, glow: 1, ripple: 9.4, head: 0, tail: 1, feel: 1 }),
+  lsOver3: mcPose({ adv: 1, hx: 20, hy: 92, na: 30, nl: 34, bx: -23, ba: 108, bl: 42, fang: 1.2, glow: 1, ripple: 9.6, head: 6, tail: 1.2, feel: 0.8 }),
+  lsDive3: mcPose({ adv: 1, hx: 64, hy: 68, na: -20, nl: 40, bx: -18, ba: 70, bl: 42, fang: 1.1, glow: 1, ripple: 9.8, head: -4, tail: 0.9, feel: 0.2 }),
   ls3: mcPose({ adv: 1, hx: 82, hy: 8, na: -48, nl: 40, bx: -14, ba: 32, bl: 40, fang: 0.6, glow: 1, ripple: 10, head: -12, tail: 0.3, feel: -0.6 }),
   ls3F: mcPose({ adv: 1, hx: 86, hy: 6, na: -26, nl: 40, bx: -12, ba: 26, bl: 36, fang: 0.4, glow: 0.7, ripple: 10.3, head: -2, tail: 0.1 }),
   lsGather: mcPose({ adv: 1, hx: 30, hy: 20, na: 10, nl: 26, bx: -30, ba: 10, bl: 30, fang: 0.5, glow: 0.4, ripple: 11, head: 0 }),
@@ -385,7 +390,13 @@ const MC_POSES = {
   spRear: mcPose({ hx: 10, hy: 54, na: 10, nl: 24, bx: -40, fang: 0.9, glow: 0.4, ripple: 0.6, head: 8, feel: 0.5 }),
   spDraw: mcPose({ hx: 0, hy: 58, na: 50, nl: 24, bx: -44, bl: 24, fang: 1.1, glow: 0.8, ripple: 1, head: 20, feel: 0.8 }),
   spCoil: mcPose({ hx: -6, hy: 60, na: 74, nl: 22, bx: -46, bl: 18, fang: 1.15, glow: 1, ripple: 1.3, head: 30, feel: 1, tail: 0.4 }),
+  // (v0.89.1, plan 43) two gulps bring it up, the neck bunching and stretching; the throw carries its head low past the
+  // spit, and it is thrown back up by its own weight
+  spGulp: mcPose({ hx: 8, hy: 40, na: 36, nl: 18, bx: -42, bl: 22, fang: 0.8, glow: 0.9, ripple: 1.1, head: 2, feel: 0.2, tail: 0.1 }),
+  spGulp2: mcPose({ hx: -2, hy: 70, na: 62, nl: 26, bx: -45, bl: 20, fang: 1, glow: 1, ripple: 1.2, head: 26, feel: 0.9, tail: 0.5 }),
   spThrow: mcPose({ hx: 24, hy: 40, na: -22, nl: 26, bx: -34, bl: 34, fang: 1.25, glow: 0.7, ripple: 1.6, head: -6, feel: -0.4, tail: 0.2 }),
+  spWhip: mcPose({ hx: 30, hy: 24, na: -34, nl: 26, bx: -32, bl: 34, fang: 0.9, glow: 0.5, ripple: 1.8, head: -14, feel: -0.6, tail: 0.6 }),
+  spBack: mcPose({ hx: 12, hy: 50, na: 6, nl: 24, bx: -40, bl: 28, fang: 0.7, glow: 0.3, ripple: 2.1, head: 6, feel: 0.4, tail: 0.2 }),
   spFollow: mcPose({ hx: 20, hy: 42, na: -12, nl: 24, bx: -38, bl: 30, fang: 0.6, glow: 0.3, ripple: 1.9, head: -2 }),
   // ---- beaten: rolled half over, curled, legs drawn in
   down: mcPose({ hx: 8, hy: 3, na: -4, nl: 10, bx: -12, ba: 0, bl: 8, coil: 0.012, wave: 0.4, veer: 3, fang: 0.8, head: 8, feel: -1, rolled: 120, flail: 0.5, tail: 0.2 }),
@@ -662,14 +673,17 @@ if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.crawler = {
 // (smoothing pass, 2026-12-06) keys run on, holds settle, feelers and hind end drag (not in the lash)
 // (smoothing, plan 19) its own state: Ore Whip's wave down the plates, then the smoothing the three animals share
 // (animalTail, animalSoften: js/foes/fogfang.js)
+function mcWhipWave(p, K, td) {          // (the trail off the club reads the same wave: v0.89.1, plan 43)
+  const P = ART.crawler.poses, q0 = poseAt(K, P, 'idle', td);
+  for (let i = 0; i < 5; i++) {
+    const q = i < 4 ? poseAt(K, P, 'idle', td + 0.09 * (1 - i / 4)) : q0;
+    p['wv' + i] = p.whip + q.whip - q0.whip; p['wq' + i] = p.wl + q.wl - q0.wl;
+  }
+}
 ART.crawler.state = function (v, p, t, a) {
   animalTail(v, p, t, a);
   if (a && a.id === 'mcWhip' && (p.whip || p.wl)) {
-    const K = actionKeys(a), td = animalClock(a, t), P = ART.crawler.poses, q0 = poseAt(K, P, 'idle', td);
-    for (let i = 0; i < 5; i++) {
-      const q = i < 4 ? poseAt(K, P, 'idle', td + 0.09 * (1 - i / 4)) : q0;
-      p['wv' + i] = p.whip + q.whip - q0.whip; p['wq' + i] = p.wl + q.wl - q0.wl;
-    }
+    mcWhipWave(p, actionKeys(a), animalClock(a, t));
   }
   animalSoften(v, p, t);
 };
@@ -708,3 +722,87 @@ FALL.crawler = {
   },
   cues: [[0.05, () => Sfx.play('mcRattle')], [1.3, (V, v, t) => { Sfx.play('thud'); Fx.dust({ x: v.u.x, y: v.u.y, dir: 1, n: 3, t0: t }); }]],
 };
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) the Mine Crawler's renewal
+// Venom and weight. Venom beads at the jaws before any bite and strings down off them; the bite is two hooked mandibles
+// shutting from the sides, and it splashes: lobes flung out, drops off their ends, a pool left on the floor that bubbles
+// and shrinks. Its length comes down as a long furrow with the stones along it jumping, and the ore club leaves the path
+// it swung, then a crater of dark rock with ore shining in the breaks. Its old effects stay under these.
+{
+  const X = A1FX, VN = ['#f8ffd0', '#c8f050', '#7fb422', '#3c6410', '#16260a'], CH = ['#1a0e0a', '#5c3020', '#9c5c34', '#f0c078'], RK = ['#14100e', '#4a4038', '#7c6c5c', '#d8bc88'], OR = ['#fff0c0', '#f0b850', '#a8701c', '#5a3408'], DU = ['#b09a80', '#7c6a58', '#4c4038'];
+  // venom gathering at the jaws: beads that swell, string and drop, the last one the biggest
+  FX_KINDS.a1mcDrool = (q, e, u, dt) => {
+    const m = e.v && e.v.p ? mcHeadPts(e.v.p).mouth : null, c = m ? { x: e.v.x + m.x, y: e.v.y + (e.v.lift || 0) + m.y } : e, fy = e.v ? e.v.u.y : e.fy;
+    for (let i = 0; i < e.n; i++) { const h = j => hash2(i, j, e.seed), T = i / e.n * e.life * 0.8, a = dt - T, x = c.x + (h(1) - 0.5) * 10; if (a < 0) continue; const hang = 0.12; if (a < hang) { const s = a / hang; X.ln(q, x, c.y, x, c.y + 5 * s, VN[2]); X.poly(q, [[x - 1.5, c.y + 4 * s], [x + 1.5, c.y + 4 * s], [x + 1.5, c.y + 4 * s + 2.5], [x - 1.5, c.y + 4 * s + 2.5]], VN[1]); } else { const b = a - hang, y = c.y + 5 + 300 * b * b; if (y < fy) { X.ln(q, x, y - 4 - b * 20, x, y, VN[2], 1); X.px(q, x, y, VN[0]); X.px(q, x, y + 1, VN[1]); } else { const k = (b - Math.sqrt((fy - c.y - 5) / 300)) / 0.3; if (k < 1) X.band(q, x, fy, 1 + 5 * k, 1.5, 0, 360, 0.3, 1, [VN[1], VN[2], VN[3]], k, e.seed + i); } } }
+    if (!e.v) return; const s = Math.sin(Math.PI * u) * 3; for (const g of [0, 90, 180, 270]) X.shard(q, c.x, c.y, g, 2 + s * 2, 2.5, [null, VN[2], VN[1], VN[0]]);
+  };
+  // the mandibles: two hooked jaws of dark horn swinging shut from either side, a bright line where they meet
+  FX_KINDS.a1mcPinch = (q, e, u, dt) => {
+    const shut = easeIn(clamp(dt / 0.05, 0, 1)), k = clamp((dt - 0.13) / (e.life - 0.13), 0, 1), R = e.r, open = (1 - shut) * 46 + k * 14, hot = dt < 0.09;
+    for (const s of [-1, 1]) { const N = 9, L = [], I = []; for (let i = 0; i <= N; i++) { const f = i / N, an = (s > 0 ? 0 : 180) + (s > 0 ? -1 : 1) * (-74 + f * 150 + open * (1 - f * 0.4)), w = (1 - f) * R * 0.42 + 0.8, cs = Math.cos(an * D2R), sn = -Math.sin(an * D2R), g = 1.1 - f * f * 0.62, px = e.x + cs * R * g + s * 1.5, py = e.y - R * 0.15 + sn * R * g * 1.1; L.push([px + cs * w, py + sn * w]); I.unshift([px - cs * w * 0.6, py - sn * w * 0.6]); }
+      X.poly(q, L.map(p => [p[0] + Math.sign(p[0] - e.x), p[1] + Math.sign(p[1] - e.y)]).concat(I), hot ? VN[2] : CH[0], 1 - k); X.poly(q, L.concat(I), hot ? VN[0] : CH[1], 1 - k); X.poly(q, L.concat(L.map((p, i) => [lerp(p[0], I[N - i][0], 0.45), lerp(p[1], I[N - i][1], 0.45)]).reverse()), hot ? '#ffffff' : CH[2], 1 - k); for (let i = 1; i < N; i += 2) X.px(q, L[i][0], L[i][1], hot ? '#ffffff' : CH[3], 1 - k); }
+    for (const s of [-1, 1]) for (const o of [-0.35, 0.25]) X.shard(q, e.x + s * R * (0.8 + (1 - shut) * 0.5 + k * 0.2), e.y + o * R, s > 0 ? 180 - o * 30 : o * 30, R * 0.45, 4, hot ? [null, VN[1], VN[0], '#ffffff'] : CH, 1 - k);
+    if (dt > 0.04 && dt < 0.12) X.shard(q, e.x, e.y - R * 0.8, 90, R * 1.6, 5, [null, VN[1], VN[0], '#ffffff']);
+  };
+  // the splash: fat lobes flung out from the middle, each ending in a drop that flies on and falls
+  FX_KINDS.a1mcSplash = (q, e, u, dt) => {
+    const go = easeOut(Math.min(1, u * 3.2)), k = clamp((u - 0.1) / 0.32, 0, 1);
+    if (k < 1) for (let i = 0; i < 10; i++) { const h = j => hash2(i, j, e.seed), a = i * 36 + h(1) * 22, L = e.r * (0.7 + 0.8 * h(2)) * go * (1 - k * 0.8); X.shard(q, e.x, e.y, a, L, e.r * 0.42 * (1 - k), [VN[3], VN[2], VN[1], u < 0.2 ? VN[0] : VN[1]]); const tx = e.x + Math.cos(a * D2R) * L, ty = e.y + Math.sin(a * D2R) * L, s = (1.5 + 2.5 * h(3)) * (1 - k * 0.6); X.poly(q, Array.from({ length: 8 }, (_, j) => [tx + Math.cos(j * 0.785) * (s + 1), ty + Math.sin(j * 0.785) * (s + 1)]), VN[3]); X.poly(q, Array.from({ length: 8 }, (_, j) => [tx + Math.cos(j * 0.785) * s, ty + Math.sin(j * 0.785) * s]), VN[1]); X.px(q, tx - 1, ty - 1, VN[0]); }
+    for (let i = 0; i < 13; i++) { const h = j => hash2(i, j, e.seed + 3), a = (i * 28 + h(1) * 20) * D2R, sp = 50 + 90 * h(2) * e.r / 14, x = e.x + Math.cos(a) * sp * dt, vy = Math.sin(a) * sp - 50, y = e.y + vy * dt + 190 * dt * dt; if (y > e.fy + h(3) * 3) continue; const s = 1 + 1.6 * h(4), v = vy + 380 * dt; X.ln(q, x - Math.cos(a) * 3, y - clamp(v / 30, -4, 4), x, y, VN[2], 1, s > 1.8 ? 2 : 1); X.px(q, x, y, VN[0]); }
+  };
+  // the pool of it left on the floor: spread, lit along one edge, bubbles rising and popping, drying from the rim in
+  FX_KINDS.a1mcPool = (q, e, u, dt) => {
+    const go = easeOut(Math.min(1, dt / 0.25)), dry = clamp((u - 0.5) / 0.5, 0, 1), R = e.r * go * (1 - dry * 0.6), rr = a => R * (0.8 + 0.2 * Math.sin(a * 3 + e.seed) + 0.12 * Math.sin(a * 5 + e.seed * 2)), P = (g, o) => Array.from({ length: 22 }, (_, i) => { const a = i / 22 * TAU; return [e.x + Math.cos(a) * rr(a) * g, e.y + Math.sin(a) * rr(a) * 0.3 * g + o]; }), al = dry > 0.7 ? 0.5 : 1; if (R < 2) return;
+    X.poly(q, P(1.06, 0.6), VN[4], al); X.poly(q, P(1, 0), VN[3], al); X.poly(q, P(0.78, 0.4), VN[2], al); X.poly(q, P(0.3, -R * 0.06), VN[1], al);
+    for (let i = 0; i < 5; i++) { const b = (dt * 1.6 + hash2(i, 1, e.seed)) % 1, a = hash2(i, 2 + Math.floor(dt * 1.6 + hash2(i, 1, e.seed)), e.seed) * TAU, d = R * 0.6; if (dry > 0.6) continue; const x = e.x + Math.cos(a) * d, y = e.y + Math.sin(a) * d * 0.3; if (b < 0.7) { X.px(q, x, y - 1, VN[1]); X.px(q, x + 1, y - 1, VN[0]); if (b > 0.35) { X.px(q, x, y - 2, VN[0]); X.px(q, x + 1, y, VN[1]); } } else X.band(q, x, y, 2 + (b - 0.7) * 8, 1, 0, 360, 0.4, 1, [VN[1], VN[1], VN[2]], (b - 0.7) * 3, i); }
+  };
+  // its length slammed down: a long trench in the floor, and the stones and dust either side of it jumping
+  FX_KINDS.a1mcTrench = (q, e, u) => { const gone = clamp((u - 0.6) / 0.4, 0, 1), L = e.len; for (let i = 0; i < L; i++) { const f = i / L, w = e.w * Math.sin(Math.PI * clamp(f + 0.08, 0, 1)) * (1 - gone), x = Math.round(e.x + e.dir * (L * 0.3 - i)), y = Math.round(e.y + Math.sin(f * 5) * 1.5); if (w < 0.7) continue; q.fillStyle = RK[0]; q.fillRect(x, Math.round(y - w / 2), 1, Math.ceil(w)); q.fillStyle = RK[2]; q.fillRect(x, Math.round(y + w / 2), 1, 1); if (hash2(i >> 2, 1, e.seed) > 0.6) { q.fillStyle = RK[3]; q.fillRect(x, Math.round(y + w / 2), 1, 1); } } };
+  FX_KINDS.a1mcJump = (q, e, u, dt) => {
+    for (let i = 0; i < 12; i++) { const h = j => hash2(i, j, e.seed), f = i / 11, T = 0.28 + 0.2 * h(1), a = dt / T, H = (10 + 18 * h(2)) * e.k; if (a > 1 && u > 0.8) continue; X.chunk(q, e.x + e.dir * e.len * (0.3 - f) + (h(5) - 0.5) * 10 * Math.min(1, a), e.y + (i % 2 ? 4 : -3) - (a < 1 ? 4 * H * a * (1 - a) : 0), 2 + 3 * h(3), i + (a < 1 ? Math.floor(dt * 24) : 0), RK); }
+    for (let i = 0; i < 20; i++) { const h = j => hash2(i, j, e.seed + 4), f = i / 19; X.puff(q, e.x + e.dir * e.len * (0.32 - f), e.y + (i % 2 ? 5 : -4) * (0.5 + easeOut(u) * 1.6) - u * 8 * h(1), (3 + 3.5 * h(2)) * (0.6 + 0.5 * easeOut(u)), clamp((u - 0.05) / (0.45 + 0.35 * h(3)), 0, 1), DU, e.seed + i, 0.75); }
+  };
+  FX_FLOOR.add('a1mcPool'); FX_FLOOR.add('a1mcTrench');
+  // the run in: its legs' prints pricked along the floor both sides, each with a flick of grit, one after another
+  FX_KINDS.a1mcPrints = (q, e, u, dt) => { const n = Math.round(Math.abs(e.x1 - e.x0) / 6); for (let i = 0; i < n; i++) { const a = dt - i / n * e.run; if (a < 0) continue; const x = lerp(e.x0, e.x1, i / n), s = i % 2 ? 1 : -1, y = e.y + s * 6 - 2, k = clamp((a - 0.2) / (e.life - e.run - 0.2), 0, 1); if (hash2(i, 1, e.seed) > k) { X.px(q, x, y, RK[0]); X.px(q, x + 1, y, RK[0]); } if (a < 0.24) { const g = a / 0.24; X.puff(q, x - e.dir * g * 8, y - 2 - g * 5, 2 + 3 * hash2(i, 2, e.seed), g, DU, e.seed + i, 0.75); } } };
+  // the ore club landing: dark rock broken up round it in wedges, ore shining in the breaks, lumps of it thrown
+  FX_KINDS.a1mcOre = (q, e, u, dt) => {
+    const rise = dt < 0.05 ? easeOut(dt / 0.05) : dt < 0.3 ? 1 : 1 - easeIn((dt - 0.3) / 0.35);
+    if (e.big) X.bank(q, { x: e.x, y: e.y, n: 18, w: e.r * 2.2, r: 7, rise: 9, seed: e.seed + 8 }, u, DU);
+    if (dt < 0.12) for (let i = 0; i < 8; i++) X.shard(q, e.x, e.y - (e.big ? 6 : 0), i * 45 + 22, e.r * (0.9 + 0.5 * hash2(i, 5, e.seed)), e.r * 0.3, [null, OR[1], OR[0], '#ffffff']);
+    if (e.big && rise > 0) for (let i = 0; i < 9; i++) { const f = i / 8 - 0.5, h = hash2(i, 1, e.seed), L = e.r * (0.55 + 0.6 * h) * rise, x = e.x + f * e.r * 2, a = -90 + f * 84; X.shard(q, x, e.y + (i % 2) * 3 - 1, a, L, 10, RK); X.shard(q, x + 1, e.y + (i % 2) * 3 - 1, a, L * 0.6, 3, [null, OR[2], OR[1], OR[0]]); }
+    X.debris(q, { x: e.x, y: e.y - 6, n: e.big ? 12 : 7, sp: e.big ? 130 : 100, up: e.big ? 170 : 90, dir: e.big ? 0 : e.dir, fy: e.fy, size: e.big ? 6 : 4, seed: e.seed + 1, lie: 0.8 }, dt, RK); X.debris(q, { x: e.x, y: e.y - 6, n: e.big ? 6 : 3, sp: 110, up: e.big ? 190 : 110, dir: e.big ? 0 : e.dir, fy: e.fy, size: 3.5, seed: e.seed + 6, lie: 0.8 }, dt, [OR[3], OR[2], OR[1], OR[0]]);
+  };
+  FX_KINDS.a1mcBreak = (q, e, u, dt) => X.cracks(q, e, u, dt, OR); FX_FLOOR.add('a1mcBreak');
+  X.ghosts(ART.crawler, '#9c5c34', { mcRush: [-0.3, 0.02], mcFlurry: [-0.06, 0.02], mcDrop: [-0.12, 0.02] });
+
+  const ax0 = ART.crawler.actFx;
+  ART.crawler.actFx = function (V, a, t, due, dir) {
+    ax0.call(this, V, a, t, due, dir);
+    const av = V.of(a.actor), id = a.id; if (!X.on || !av) return;
+    const st = a.move.ranged ? a.actor : V.strikeAt(a), G = [190, 250, 90], sd = 900 + ((a.t0 * 10) | 0);
+    const put = (k, T, kind, o, glow, col) => { if (due('43' + k, T)) { Fx.kind(kind, Object.assign({ dir, t0: T, seed: sd + k.length * 3 + k.charCodeAt(k.length - 1) }, o)); if (glow) X.glow(V, { x: o.x, y: o.y, r: glow, col: col || G, a: 0.32, t0: T }); } };
+    const drool = (k, T, life, n) => { if (due('43d' + k, T)) { const m = mcHeadPts(av.p || MC_POSES.idle).mouth; Fx.kind('a1mcDrool', { v: av, ox: m.x, oy: m.y, n, t0: T, life, seed: sd + n }); X.glow(V, { follow: av, r: 44, col: G, a: 0.22, t0: T, life, grow: true }); } };
+    const bite = (k, L, c, r, wet) => { put('p' + k, L - 0.05, 'a1mcPinch', { x: c.x, y: c.y, r, life: 0.34 }, r * 3); if (wet) { put('s' + k, L, 'a1mcSplash', { x: c.x, y: c.y, r: wet, fy: c.fy + 2, life: 0.8 }); put('o' + k, L + 0.12, 'a1mcPool', { x: c.fx, y: c.fy + 2, r: wet * 1.5, life: 2.6 }); } };
+    const g = av.p && av.p.gait || 0;          // (its walk leaves it bent a little aside; the view keeps that apart from the pose)
+    if (id === 'mcWhip') X.trail(V, a, t, { pt: (p, K, at) => { p = Object.assign({}, p, { gait: g }); if (p.whip || p.wl) mcWhipWave(p, K, at); const S = mcJoints(p).segs, e = S[MC_SEG - 1].c, c = mcAdd(e, mcSub(e, S[MC_SEG - 2].c), 2); return { x: -c.x, y: -c.h + c.d * MC.tilt }; }, len: 0.12, w: 11, T: [OR[0], '#b89870', '#6a5440'], min: 30 });
+    if (id === 'mcLash') X.trail(V, a, t, { pt: p => mcHeadPts(Object.assign({}, p, { gait: g })).head, len: 0.1, w: 13, T: ['#e0cfa0', '#9c7a50', '#5c4030'], min: 30 });
+    a.blows.forEach((b, i) => {
+      if (a.done && i >= a.bi) return;
+      const c = X.hit(V, a, b, dir), L = b.L; if (!c) return;
+      if (id === 'mcDrop') { put('d', L - 1.1, 'a1mcDrool', { x: c.fx, y: -6, fy: c.fy + 2, n: 5, life: 1.1 }); bite('a', L, { x: c.fx, y: c.y - 4, fx: c.fx, fy: c.fy }, 17, 20); }
+      if (id === 'mcLash') {
+        const k = i === 2 ? 1.5 : i ? 0 : 1;
+        if (k) { put('t' + i, L, 'a1mcTrench', { x: c.fx, y: c.fy + 2, len: 90 * (k > 1 ? 1.2 : 1), w: 5 * k, life: 2 }); put('j' + i, L, 'a1mcJump', { x: c.fx, y: c.fy + 2, len: 90 * (k > 1 ? 1.2 : 1), k, life: 1.1 }, 46 + k * 14, [255, 214, 150]); if (k > 1) put('b', L, 'a1mcBreak', { x: c.fx, y: c.fy + 2, n: 7, r: 36, hot: 0.5, life: 2.2 }); }
+        else put('n', L, 'a1mcOre', { x: c.x, y: c.y, r: 13, fy: c.fy + 2, life: 0.8 }, 34, [255, 214, 150]);
+      }
+      if (id === 'mcFlurry') { if (!i) drool('f', L - 0.5, 0.4, 3); if (i === 4) drool('g', L - 0.4, 0.3, 3); bite('f' + i, L, { x: c.x, y: c.y + (i % 2 ? 5 : -3), fx: c.fx, fy: c.fy }, i === 4 ? 16 : 11, i === 4 ? 16 : 0); }
+      if (id === 'mcRush') {
+        if (!i) { put('r', a.t0 + 0.08, 'a1mcPrints', { x0: a.actor.x, x1: st.x, y: st.y + 2, run: 0.42, life: 1.8 }); bite('r', L, c, 14, 11); }
+        else { put('w', L, 'a1mcPinch', { x: c.x, y: c.y, r: 17, life: 0.36 }, 50); put('ws', L, 'a1mcSplash', { x: c.x, y: c.y, r: 15, fy: c.fy + 2, life: 0.8 }); put('wj', L, 'a1mcJump', { x: c.fx, y: c.fy + 2, len: 50, k: 0.7, life: 0.9 }); }
+      }
+      if (id === 'mcWhip') { const big = b.def.club === 2; put('k' + i, L, 'a1mcOre', { x: big ? c.fx : c.x, y: big ? c.fy + 1 : c.y, big, r: big ? 28 : 16, fy: c.fy + 2, life: big ? 1.5 : 0.9 }, big ? 84 : 46, [255, 206, 120]); if (big) put('b', L, 'a1mcBreak', { x: c.fx, y: c.fy + 2, n: 9, r: 48, hot: 1, life: 2.6 }); }
+      if (id === 'mcSpit') { drool('s', L - 1.15, 0.8, 6); put('s', L, 'a1mcSplash', { x: c.fx, y: c.y, r: 22, fy: c.fy + 2, life: 0.9 }, 60); put('o', L + 0.12, 'a1mcPool', { x: c.fx, y: c.fy + 2, r: 30, life: 2.8 }); }
+    });
+  };
+}

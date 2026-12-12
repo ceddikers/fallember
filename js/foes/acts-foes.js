@@ -1,5 +1,5 @@
 'use strict';
-// PLAN 16'S MONSTERS IN THE ACTS (v0.53.0): docs/plan/16-monsters.md. The user: "each act should have more monsters
+// PLAN 16'S MONSTERS IN THE ACTS (v0.53.0): docs/plan/done/16-monsters.md. The user: "each act should have more monsters
 // added / areas change monsters entirely".
 //
 //  - Act 1, plates: the Tusker and the Duskwing, now with Shellbacks and Rockjaws, and (v0.61.0, plan 19) the
@@ -45,10 +45,13 @@
     { name: 'Fogfang pack', kinds: ['fogfang', 'fogfang', 'fogfang'] },
     { name: 'Mire Stalker and Duskwing', kinds: ['stalker', 'duskwing'] },
     { name: 'Two Fogfangs and a Shellback', kinds: ['fogfang', 'fogfang', 'shellback'] },
+    { name: 'Hush Owl and Fogfang', kinds: ['fogfang', 'hushowl'] }, // (plan 46)
     { name: 'A Mire Stalker', kinds: ['stalker'] },
   ]);
   A2.late = ok([
     { name: 'Mire Stalker and two Fogfangs', kinds: ['stalker', 'fogfang', 'fogfang'] },
+    { name: 'Hush Owl and two Fogfangs', kinds: ['hushowl', 'fogfang', 'fogfang'] },
+    { name: 'Two Hush Owls', kinds: ['hushowl', 'hushowl'] },
     { name: 'Two Mire Stalkers', kinds: ['stalker', 'stalker'] },
     { name: 'Tusker and two Fogfangs', kinds: ['tusker', 'fogfang', 'fogfang'] },
     { name: 'Mire Stalker, Fogfang and Duskwing', kinds: ['stalker', 'fogfang', 'duskwing'] },
@@ -80,6 +83,7 @@
     moth: DROPS_OF.duskwing, crawler: DROPS_OF.shellbeast, jackal: DROPS_OF.tusker, beetle: DROPS_OF.golem,
     kite: DROPS_OF.duskwing, ram: DROPS_OF.tusker, whelp: DROPS_OF.shellbeast, roof: DROPS_OF.duskwing,
     bwtall: DROPS_OF.golem, bwquick: DROPS_OF.tusker, // (plan 16, Bell Wardens)
+    hushowl: DROPS_OF.duskwing, // (plan 46)
     sackhead: DROPS_OF.golem, quarryox: DROPS_OF.golem, miller: DROPS_OF.golem, ogre: DROPS_OF.golem, // (plan 19)
   });
   for (const k in DROPS_OF) if (!DROPS_OF[k]) delete DROPS_OF[k];

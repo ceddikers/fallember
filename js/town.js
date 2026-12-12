@@ -1,5 +1,5 @@
 'use strict';
-// The town (v0.9.0, docs/plan/04 section 8), as a menu. The user asked for "the main hub town", where
+// The town (v0.9.0, docs/plan/done/04 section 8), as a menu. The user asked for "the main hub town", where
 // what a run brings home is turned into gear. The plan's street comes later ("A list can stand in for
 // the street until it is drawn"); these are its first four places:
 //
@@ -65,23 +65,34 @@ const HEARTH_LINES = [
 // the elements the Archive lists on a page, with the colour each is marked in
 const ARCHIVE_ELS = [['fire', 'Fire', '#ff8a2e'], ['frost', 'Frost', '#8fd8ff'], ['storm', 'Storm', '#c9a0ff'], ['water', 'Water', '#4fa8e8'], ['earth', 'Earth', '#b08a58'], ['wind', 'Wind', '#9ee0b0']];
 // the kinds of monster the Archive has a page for
-const BOOK_KINDS = Object.keys(DROPS_OF);
+// (2026-12-12) asked when it is needed, not once as this file loads: most foes are added by files loaded after it, so the
+// Archive only ever listed the first five. Every foe met, a boss's later forms (same name) on one page.
+// Foes with no materials of their own still get a page (an empty list: nothing to drop).
+for (const k of ['sable', 'hunterNest', 'gleaner', 'pilgrim', 'ashmother', 'ashpainter']) if (!DROPS_OF[k]) DROPS_OF[k] = [];
+function bookKinds() {
+  const names = {}, nest = Bank.seen.hunterNest && Bank.seen.hunterNest.met;          // (the Hunter at the nest is the fuller page)
+  return Object.keys(DROPS_OF).concat(Object.keys(Bank.seen)).filter((k, i, L) => L.indexOf(k) === i && KITS[k] && Bank.seen[k] && Bank.seen[k].met && !(k === 'hunter' && nest))
+    .filter(k => { const n = KITS[k].name; if (names[n]) return false; return (names[n] = true); });
+}
 // where the blueprint of a piece is found, by its rarity
 const PRINT_FROM = { 2: 'Its blueprint drops from any enemy, now and then, and from elites.', 3: 'Its blueprint drops from elites and bosses.', 4: 'Its blueprint drops from bosses.', 5: 'Its blueprint drops from bosses.' };
 
 const Town = {
   mode: 'street', sels: {}, slot: 'weapon', arm: null, msg: null, n: 0, visit: 0, flash: null,
   from: 'forge', news: null,       // from: where the craft list was opened; news: what the homecoming shows
-  LX: 18, LW: 276, DX: 308, DW: 322, TOP: 82,
+  LX: 18, LW: 272, DX: 300, DW: 332, TOP: 70,
 
   get sel() { return this.sels[this.mode] || 0; },
   set sel(v) { this.sels[this.mode] = v; },
 
   open(mode, keep) {
     if (App.screen !== 'town') { this.visit++; uiWipeStart(); }
-    else if (mode !== this.mode && !UIA.setSnap) uiSettleStart(FADE);          // (v0.85.0) one place in town to another: a quick fade
+    else if (mode !== this.mode && !UIA.setSnap && (mode === 'street' || this.mode === 'street')) uiSettleStart(FADE);          // (v0.85.0) to and from the street: a quick fade
+    // (plan 40) one screen to another opens behind a hot cut (coverOpen): forward going deeper, the other way going back
+    this.backDir = !!this.backing; this.backing = false;
     App.screen = 'town'; App.runKind = null;
     if (mode !== this.mode) Fresh.clear();          // (v0.86.0) NEW tags looked at in the list just left come down
+    if (mode === 'gate' && !['kit', 'dest', 'pick', 'art', 'charge'].includes(this.mode)) this.goDest = null;          // (a new visit: Set out goes to the newest act again)
     this.mode = mode; this.n++; this.arm = null; this.t0 = App.wall;
     if (!['gate', 'kit', 'pick', 'art', 'charge'].includes(mode)) Bank.who = 'hero';          // (outfitting someone else is the Gate's business only)
     if (!['hero'].concat(partyOf()).includes(Bank.who)) Bank.who = 'hero';
@@ -92,13 +103,10 @@ const Town = {
   },
   say(text) { this.msg = { text, t0: App.wall }; },
   // (2026-12-10) the line said (on the street too): it rises in and fades out instead of blinking on and off
+  // (plan 40) on a short steel blade above the footer (js/ui2-town.js)
   drawMsg() {
     const a = this.msg ? App.wall - this.msg.t0 : 9;
-    if (a >= 1.8) return;
-    const k = Math.min(1, a / 0.08, (1.8 - a) / 0.3), g = UI.g;
-    g.save(); g.globalAlpha *= clamp(k, 0, 1);
-    uiText(this.msg.text, AW / 2, AH - 22 + Math.round((1 - Math.min(1, a / 0.08)) * 3), { color: '#ffe08c', edge: 'line', align: 'center' });
-    g.restore();
+    if (a < 1.8) TK.msg(this.msg.text, a, this.mode === 'kit' ? 34 : 300);
   },
   no(text) { this.say(text); this.denyT = UIA.now(); Sfx.play('deny'); },
 
@@ -112,6 +120,12 @@ const Town = {
   // the choices of the current screen
   // (v0.86.1) every act that can be set out for: those reached in each area open; with the usual level there, and
   // whether the hero's level still gets full XP (lvXpK in js/levels.js gives less once he is past it)
+  // (2026-12-11) where Set out goes: the act chosen under Destination, else the newest area at its furthest act
+  goDest: null,
+  goArea() { return Bank.story.cleared1 && typeof ACTS !== 'undefined' && ACTS[4] ? 2 : 1; },
+  // the Gate's figures (gateParty records them as it draws): the one under the cursor, if any
+  figs: [],
+  figAt() { const M = App.mouse || [-1, -1], f = this.figs.find(([x, y, w, h]) => M[0] >= x && M[0] < x + w && M[1] >= y && M[1] < y + h); return f ? f[4] : null; },
   dests() {
     if (typeof ACTS === 'undefined') return [];
     const out = [], hero = Levels.level('hero');
@@ -131,24 +145,23 @@ const Town = {
     if (m === 'town') return PLACES.filter(P => townOpen(P.id)).map(P => ({          // (2026-12-10) only the open ones (show only unlocked)
  place: P, shut: !townOpen(P.id), act: () => { if (!townOpen(P.id)) return this.no(TOWN_WAITS[P.id]); Sfx.play('ui'); this.open(P.id); } }));
     // (v0.57.6) everyone who has joined, by their face; then Set out
-    if (m === 'gate') return ['hero'].concat(partyOf()).map(kind => ({ face: kind, act: () => { Sfx.play('ui'); Bank.who = kind; this.open('kit'); } }))
-      // (v0.50.0: no Party row any more. Everyone who has joined goes, and the swap picks who fights.)
-      // (v0.66.0) once area 1 is cleared, a Set out for each area
-      .concat((Bank.story.cleared1 && typeof ACTS !== 'undefined' && ACTS[4] ? [1, 2] : [1]).map(area => ({ label: 'Set out', go: true, area,
-        act: () => { Sfx.play('ui'); Bank.who = 'hero'; App.area = area; App.pickAct = null; App.seed = Bank.runs + 1; Run.start(App.seed); } })))
-      // (v0.86.1) the user: "some people may want to go through act 1 again for exp": any act already reached
-      .concat(this.dests().length > 1 ? [{ label: 'Choose destination', go: true, dest: true, act: () => { Sfx.play('ui'); this.open('dest'); this.sel = this.dests().length - 1; } }] : []);
-    if (m === 'dest') return this.dests().map(D => ({ label: D.label, text: D.text, dest: D.id, act: () => { Sfx.play('ui'); Bank.who = 'hero'; App.area = D.area; App.pickAct = D.id; App.seed = Bank.runs + 1; Run.start(App.seed); } }));
+    // (2026-12-11) the user: "the gate menu should be party, destination, set out ... its a bit crowded with everyone
+    // written". Party opens the fighter page (Tab there goes through everyone; a figure clicked opens that one),
+    // Destination chooses where Set out goes and comes back here, Set out leaves.
+    if (m === 'gate') return [{ label: 'Party', party: true, act: () => { Sfx.play('ui'); Bank.who = this.figAt() || 'hero'; this.open('kit'); } }]
+      .concat(this.dests().length > 1 ? [{ label: 'Destination', go: true, dest: true, act: () => { Sfx.play('ui'); this.open('dest'); const D = this.goDest; this.sel = D ? Math.max(0, this.dests().findIndex(q => q.id === D.id)) : this.dests().length - 1; } }] : [])
+      .concat([{ label: 'Set out', go: true, area: this.goArea(), act: () => { const D = this.goDest; Sfx.play('ui'); Bank.who = 'hero'; App.area = D ? D.area : this.goArea(); App.pickAct = D ? D.id : null; App.seed = Bank.runs + 1; areaViewThen(App.area, () => Run.start(App.seed)); } }]);
+    if (m === 'dest') return this.dests().map(D => ({ label: D.label, text: D.text, dest: D.id, act: () => { Sfx.play('ui'); this.goDest = D; this.backing = true; this.open('gate'); this.sel = this.rows().length - 1; } }));
     if (m === 'kit') return SLOTS.map(slot => ({ slot, piece: Bank.wornPiece(slot), act: () => { Sfx.play('ui'); this.slot = slot; this.open('pick'); } }))
       // (v0.26.0) the skills and ultimate they carry, where there is a choice (js/arts.js)
       .concat(ARTS[Bank.who] && artsChoice(Bank.who) ? [{ label: 'Arts', artsRow: true, act: () => { Sfx.play('ui'); this.who = Bank.who; this.open('art'); } }] : [])
       // (v0.62.0) how their ultimate's gauge fills (engine.js OD_MODES)
       .concat(OD_KITS[Bank.who] && OD_KITS[Bank.who].filter(id => odKnown(Bank.who, id)).length > 1 ? [{ label: 'Ultimate charge', chargeRow: true, act: () => { Sfx.play('ui'); this.open('charge'); } }] : []);
     // (v0.62.0) the ways they know to fill it (only the ones learned show)
-    if (m === 'charge') return (OD_KITS[Bank.who] || []).filter(id => odKnown(Bank.who, id)).map(id => ({ odMode: id, act: () => { odSaved().pick[Bank.who] = id; Bank.save(); Sfx.play('brace'); this.open('kit', true); } }));
+    if (m === 'charge') return (OD_KITS[Bank.who] || []).filter(id => odKnown(Bank.who, id)).map(id => ({ odMode: id, act: () => { odSaved().pick[Bank.who] = id; Bank.save(); Sfx.play('equip'); this.open('kit', true); } }));
     if (m === 'art') { const who = ARTS[this.who] ? this.who : 'hero', A = ARTS[who]; return A.skills.concat(A.ults).filter(id => artsKnown(who, id)).map(id => ({ art: id, who, act: () => { if (!artsKnown(who, id)) return this.no('Not learned yet: ' + Levels.waits(who, id).toLowerCase() + '.'); if (artsToggle(who, id)) Sfx.play('brace'); else this.no(artsOf(who).skills.includes(id) ? 'At least one must stay equipped.' : 'No room: unequip one first.'); } })); }
-    if (m === 'pick') return this.owned(this.slot).filter(p => fitsWho(GEAR[p.id], Bank.who)).map(p => ({ piece: p, act: () => { Forge.wear(this.slot, p.uid); Sfx.play('brace'); this.open('kit', true); } }))
-      .concat([{ label: 'Nothing', none: true, act: () => { Forge.wear(this.slot, null); Sfx.play('uiBack'); this.open('kit', true); } }]);
+    if (m === 'pick') return this.owned(this.slot).filter(p => fitsWho(GEAR[p.id], Bank.who)).map(p => ({ piece: p, act: () => { Forge.wear(this.slot, p.uid); Sfx.play('equip'); this.open('kit', true); } }))
+      .concat([{ label: 'Nothing', none: true, act: () => { Forge.wear(this.slot, null); Sfx.play('unequip'); this.open('kit', true); } }]);
     if (m === 'forge') return [
       { label: 'Craft', text: 'Make a new piece from a blueprint, materials and embers.', act: () => { Sfx.play('ui'); this.from = 'forge'; this.open('craft'); } },
       { label: 'Temper', text: 'Raise a piece from +1 to +5. More of its stats each step.', act: () => { Sfx.play('ui'); this.open('temper'); } },
@@ -161,7 +174,7 @@ const Town = {
     if (m === 'trade') return Object.keys(ITEMS).filter(id => tradeOf(id) && itemHad(id)).map(          // (v0.56.0: only parts come across)
       id => ({ trade: id, to: tradeOf(id), act: () => this.trade(id) }));
     // (v0.57.6) only the monsters met: nothing shown before it is found
-    if (m === 'archive') return BOOK_KINDS.filter(kind => Bank.seen[kind] && Bank.seen[kind].met).map(kind => ({ kind, met: Bank.seen[kind] && Bank.seen[kind].met ? Bank.seen[kind] : null, act: () => {} }));
+    if (m === 'archive') return bookKinds().map(kind => ({ kind, met: Bank.seen[kind], act: () => {} }));
     // (charms are the charm-maker's once the stall is open; until then the smith makes them too)
     // (v0.56.0) not another fighter's gear before they have joined
     // (v0.57.6) only what there is a blueprint for (the user: "this menu should not show what we cant craft yet")
@@ -179,14 +192,14 @@ const Town = {
     if (!Bank.knows(id)) return this.no('No blueprint for it yet');
     const no = Forge.craft(id);
     if (no) return this.no(no);
-    Sfx.play('thud'); Sfx.play('flare', 0.12);
+    Sfx.play('forge');
     this.flash = { t0: UIA.now() };
     this.say('Forged: ' + GEAR[id].name);
   },
   temper(p) {
     const no = Forge.temper(p.uid);
     if (no) return this.no(no);
-    Sfx.play('thud'); Sfx.play('flare', 0.12);
+    Sfx.play('temper');
     this.flash = { t0: UIA.now() };
     this.say(gearName(p) + (p.lv >= TEMPER_MAX && GEAR[p.id].fx5 ? ': its effect grows' : ''));
   },
@@ -229,7 +242,7 @@ const Town = {
     if (this.arm !== p.uid) { this.arm = p.uid; Sfx.play('uiMove'); return; }
     const name = gearName(p), no = Forge.breakDown(p.uid);
     if (no) return this.no(no);
-    this.arm = null; Sfx.play('crack');
+    this.arm = null; Sfx.play('salvage');
     this.sel = clamp(this.sel, 0, Math.max(0, this.rows().length - 1));
     this.say('Broken down: ' + name);
   },
@@ -238,7 +251,7 @@ const Town = {
   back() {
     const up = this.up();
     if (!up) return false;
-    Sfx.play('uiBack'); this.open(up, true);
+    Sfx.play('uiBack'); this.backing = true; this.open(up, true);
     return true;
   },
   key(code) {
@@ -275,96 +288,106 @@ const Town = {
 
   // ---------------------------------------------------------------- drawing
 
-  // where the rows are: a list scrolls so the chosen row stays in sight
+  // where the rows are: a list scrolls so the chosen row stays in sight. (plan 40) The rows are drawn tilted, so where
+  // each one is on screen is recorded as it is drawn (TK.rects, js/ui2-town.js) and the mouse asks that.
   layout() {
-    if (this.mode === 'gate') return this.gateLayout();
-    const rows = this.rows(), m = this.mode, h = m === 'forge' || m === 'stall' || m === 'dest' ? 36 : m === 'gate' ? (rows.length > 4 ? 25 : 28) : m === 'town' || m === 'kit' ? 28 : 16, gap = h > 20 ? (m === 'gate' && rows.length > 4 ? 2 : m === 'town' ? 3 : 5) : 2;
+    const rows = this.rows(), m = this.mode, n = rows.length, rowAt = (x, y) => TK.rowAt(x, y);
+    if (TK_CMD[m]) return { rows, first: 0, last: n, fit: n, rowAt };
+    const two = m === 'town' || m === 'dest', h = two ? 28 : 16, gap = two ? 4 : 3, top = TK.LIST_TOP;
     // (v0.57.6) the scroll stays where it was until the chosen row would leave sight (it used to keep the chosen row
     // in the middle, so a row lit by the cursor slid away from under it)
-    const fit = Math.floor((330 - this.TOP) / (h + gap)), n = rows.length, F = this.firsts = this.firsts || {};
+    const fit = Math.floor((TK.LIST_BOT - top + gap) / (h + gap)), F = this.firsts = this.firsts || {};
     let first = n > fit ? clamp(F[m] || 0, 0, n - fit) : 0;
     if (this.sel < first) first = this.sel; else if (this.sel >= first + fit) first = this.sel - fit + 1;
     first = n > fit ? clamp(first, 0, n - fit) : 0; F[m] = first;
-    const yOf = i => this.TOP + (i - first) * (h + gap), X = this.LX, W = this.LW;
-    return { rows, h, gap, fit, first, last: Math.min(n, first + fit), yOf, X, W,
-      rowAt: (x, y) => { if (x < X || x > X + W) return -1; for (let i = first; i < Math.min(n, first + fit); i++) if (y >= yOf(i) && y < yOf(i) + h) return i; return -1; } };
+    return { rows, h, gap, fit, first, last: Math.min(n, first + fit), yOf: i => top + (i - first) * (h + gap), X: this.LX, W: this.LW, rowAt };
   },
 
-  // (v0.57.6) the Gate: a card per face, three to a row, centred under the title; Set out across the bottom
-  gateLayout() {
-    const rows = this.rows(), X = this.LX, W = this.LW, CW = 80, CH = 92, per = 3, rects = [];
-    const faces = rows.filter(r => r.face).length;
-    rows.forEach((r, i) => {
-      if (r.go) { const gs = rows.filter(q => q.go), k = gs.indexOf(r), gw = Math.floor((W - 8 * (gs.length - 1)) / gs.length); rects.push([X + k * (gw + 8), 296, gw, 28]); return; }
-      const row = Math.floor(i / per), inRow = Math.min(per, faces - row * per), col = i % per, step = CW + 8;
-      rects.push([Math.round(X + W / 2 - (inRow * step - 8) / 2 + col * step), this.TOP + 2 + row * (CH + 8), CW, CH]);
+  // (v0.57.6) The Gate shows the party; one picked opens their gear. (plan 40) Everyone and Set out as one command list;
+  // the party standing in a leaning line at the right (pointing at one chooses them); the card above them shows the one
+  // chosen (level, stats, what they wear) or where the run goes.
+  drawGate(open, selT) {
+    const rows = this.rows(), r = rows[this.sel] || {}, two = rows.some(q => q.area === 2);
+    const items = rows.map(q => {
+      if (q.party) return { k: 'PARTY', tag: (1 + partyOf().length) + (partyOf().length ? ' FIGHTERS' : ' FIGHTER') };
+      if (q.dest) return { k: 'DESTINATION', tag: this.goDest ? 'CHOSEN' : this.dests().length + ' ACTS' };
+      if (this.goDest) return { k: 'SET OUT', tag: 'AREA ' + this.goDest.area + ' · ACT ' + (this.goDest.area === 2 ? this.goDest.id - 3 : this.goDest.id) };
+      // (v0.86.1) where Set out goes: the furthest act reached in that area (Destination picks another)
+      const prevArea = App.area; App.area = q.area; const an = typeof actStart === 'function' ? (actStart() - 1) % 3 + 1 : 1; App.area = prevArea;
+      return { k: 'SET OUT', tag: (two ? 'AREA ' + q.area + ' · ' : '') + 'ACT ' + an };
     });
-    const at = (x, y) => rects.findIndex(([rx, ry, rw, rh]) => x >= rx && x < rx + rw && y >= ry && y < ry + rh);
-    return { rows, rects, first: 0, last: rows.length, X, W, h: 28, yOf: i => rects[i][1], rowAt: at };
-  },
-
-  drawGate(t, w, open) {
-    const L = this.layout(), g = UI.g, ps = UIA.since('town.sel', this.n + ':' + this.sel);
-    L.rows.forEach((r, i) => {
-      const k = uiEase(open - 0.06 - i * 0.05, 0.14);
-      if (k <= 0) return;
-      const [x0, y0, cw, ch] = L.rects[i], on = i === this.sel;
-      if (r.go) {
-        const x = x0 + Math.round((1 - k) * -50) + (on ? Math.round(5 * uiBack(ps, 0.09)) : 0);
-        uiRow(x, y0, cw, ch, on, w, { sweep: uiEase(ps, 0.12) });
-        const two = L.rows.some(q => q.area === 2);          // (v0.66.0) one for each area
-        if (r.dest) { uiText('DESTINATION', x + 10, y0 + 18, { font: 'M', color: on ? '#fff2cc' : '#ffd08a', track: 1 }); return; }          // (v0.86.1)
-        uiText(two ? 'AREA ' + r.area : 'SET OUT', x + 14, y0 + 18, { font: 'M', color: on ? '#fff2cc' : '#ffd08a', track: 2 });
-        // (v0.86.1) where Set out goes: the furthest act reached in that area (Destination picks another)
-        const prevArea = App.area; App.area = r.area; const an = typeof actStart === 'function' ? (actStart() - 1) % 3 + 1 : 1; App.area = prevArea;
-        uiText(cw > 150 ? (two ? (r.area === 2 ? 'the steppe' : 'the road') + ', act ' + an : 'begin a run, act ' + an) : 'act ' + an, x + cw - 10, y0 + 17, { color: HY.dim, align: 'right' });
-        return;
+    const big = rows.length > 6;
+    TK.cmd(items, { x: 22, y: 64, step: big ? 31 : 34, stag: big ? 4 : 7, slope: -0.06, side: 1, n: 2, n2: 2, minW: 176 }, this.sel, selT, open);          // (n2 2: DESTINATION fits when chosen)
+    gateParty(this, rows, open);
+    const X = 292, Y = 54, W = 340, H = 152, k = ease(open - 0.1, 0.25), cx = X + Math.round((1 - k) * 60), x = cx + 26, tw = W - 46;
+    TK.card(cx, Y, W, H);
+    let y = Y + 18;
+    if (r.party) {
+      // (2026-12-11) Party: everyone, their level and weapon; the one pointed at is lit
+      TK.head('THE PARTY', x, y); y += 16;
+      const hov = this.figAt();
+      for (const kind of ['hero'].concat(partyOf())) {
+        const w = Bank.piece(Bank.wornOf(kind).weapon), on = hov === kind;
+        uiText(KITS[kind].name.toUpperCase(), x, y, { color: on ? '#ffffff' : HOT[2], track: 1 });
+        uiText('LV ' + Levels.level(kind), x + 64, y, { color: on ? HY.cream : HY.dim });
+        if (w) this.pieceName(w.id, w.lv, x + 100, y, on); else uiText('no weapon', x + 100, y, { color: HY.faint });
+        y += 15;
       }
-      // the card: a dark slab, hot along its foot when chosen, the face lifting a little
-      const y = y0 + Math.round((1 - k) * 24) - (on ? Math.round(3 * uiBack(ps, 0.12)) : 0), [pw, pm] = GATE_FACE[r.face] || [r.face, 'neutral'];
-      g.save(); g.globalAlpha *= k;
-      uiBox(x0, y, cw, ch, on ? 'rgba(60,24,14,0.85)' : 'rgba(14,8,10,0.72)');
-      if (on) { uiBox(x0, y + ch - 2, cw, 2, HY.hot[1]); uiBox(x0, y, 1, ch, HY.hot[2]); uiBox(x0 + cw - 1, y, 1, ch, HY.hot[3]); }
-      uiPortrait(pw, on ? pm : 'neutral', x0 + (cw - 64) / 2, y + 5, 64, { alpha: on ? 1 : 0.82 });
-      uiText(KITS[r.face].name.toUpperCase(), x0 + cw / 2, y + 79, { color: on ? '#ffffff' : HY.cream, align: 'center', track: 1 });
-      uiText('LV ' + Levels.level(r.face), x0 + cw / 2, y + 88, { color: on ? HY.gold : HY.dim, align: 'center' });          // (2026-12-10: clear of the hot foot)
-      g.restore();
-    });
+      uiWrap('Space opens their gear and skills. Tab there goes to the next one.', x, Math.max(y + 4, 176), tw, { color: HY.dim });
+    } else if (r.face) {
+      const kind = r.face;
+      TK.head(KITS[kind].name.toUpperCase(), x, y); y += 13;
+      y = this.drawLevel(kind, x, y, tw) + 2;
+      y = this.drawHero(x, y, fighterWith(kind, wornNowOf(kind))) + 4;
+      for (const s of SLOTS) {
+        const p = Bank.piece(Bank.wornOf(kind)[s]);
+        uiText((s === 'weapon' ? WEAPON_NAME[kind] : SLOT_NAME[s]).toUpperCase(), x, y, { color: HOT[2], track: 1 });
+        if (p) this.pieceName(p.id, p.lv, x + 70, y, false); else uiText('nothing', x + 70, y, { color: HY.faint });
+        y += 12;
+      }
+    } else if (r.dest) {
+      TK.head('DESTINATION', x, y); y += 13;
+      y = uiWrap('Choose any act you have reached. Set out goes there. An act you are past gives less XP.', x, y, tw, { color: HY.body }) + 5;
+      for (const D of this.dests()) { if (y > 196) break; const ch = this.goDest && this.goDest.id === D.id; uiText(D.label, x, y, { color: ch ? HY.gold : HY.cream }); if (ch) uiText('chosen', x + tw, y, { color: HY.gold, align: 'right' }); y += 11; }
+    } else if (r.go) gateGoCard(this, r, x, y, tw);
+    gateTag(this);
   },
 
   draw(t) {
     if (this.mode === 'street') return Street.drawHud(t);
-    const g = UI.g, w = UIA.now(), m = this.mode, open = UIA.since('town.screen', this.n);
-    uiBox(0, 0, AW, AH, 'rgba(10,5,5,0.58)');
-    // (2026-12-05) inside the inn: the user's picture of the Hearth fills the screen, under the title and the
-    // slab (which lets it glow through)
-    // (v0.56.0) the picture shows the whole party: only once all of them have joined (the user: "the tavern shouldnt show
-    // the full party until everyone has joined")
-    if ((m === 'hearth' || m === 'home') && PicArt.has('scene.hearth') && autoOpen()) {
-      g.save(); g.globalAlpha = clamp(open / 0.3, 0, 1); uiPic('scene.hearth', 0, 0);
-      g.globalAlpha *= 0.3; uiBox(0, 0, AW, AH, '#0b0809'); g.restore();
-    }
-    // the title, slashed in from the left; embers at the top right
-    g.save(); g.translate(-Math.round((1 - uiEase(open, 0.13)) * 90), 0);
-    uiCut(0, 20, 348, 46, { cut: 'right', lean: 18, fade: 4, embers: 6 });
-    uiText(m === 'kit' || m === 'pick' ? KITS[Bank.who].name.toUpperCase() : TOWN_TITLE[m], 20, 54, { font: 'M', n: 2, color: '#ffd08a', track: 3, cut: true });
-    g.restore();
-    const emb = Math.round(UIA.tween('town.embers', Bank.embers, 0.4, 0.05));
-    uiEmber(AW - 22, 34, HY.hot[2]);
-    uiText(String(emb), AW - 28, 41, { color: emb !== Bank.embers ? '#fff2cc' : HY.gold, align: 'right', edge: 'line' });
-    uiText('EMBERS', AW - 28, 52, { color: HY.dim, align: 'right', edge: 'line' });
+    TK.start();
+    const g = UI.g, w = UIA.now(), m = this.mode, open = UIA.since('town.screen', this.n), selT = TK.selT('town.sel', this.n + ':' + this.sel);
+    this.selTime = selT;
+    const title = m === 'kit' || m === 'pick' ? KITS[Bank.who].name.toUpperCase() : TOWN_TITLE[m];
+    // (2026-12-05) inside the inn: the user's picture of the Hearth fills the screen. (v0.56.0) It shows the whole party:
+    // only once all of them have joined (the user: "the tavern shouldnt show the full party until everyone has joined")
+    const hearth = (m === 'hearth' || m === 'home') && PicArt.has('scene.hearth') && autoOpen();
+    if (hearth) { g.save(); g.globalAlpha = clamp(open / 0.3, 0, 1); uiPic('scene.hearth', 0, 0); g.restore(); }
+    // (plan 40) choosing a destination: the act's own field behind, once it has been painted (never painted here: that
+    // would stall the screen and change the stage's lights)
+    const DA = m === 'dest' && typeof ACTS !== 'undefined' ? ACTS[(this.rows()[this.sel] || {}).dest] : null, DF = DA && Stage.cache[DA.field];
+    // (plan 42) the user's painting of the area, when there is one (area.road, area.steppe: js/art2-data.js), over the field
+    const AV = DA && AREA_VIEW[DA.area || 1], AVon = AV && PicArt.has(AV);
+    if (AVon) uiPic(AV, 0, 0); else if (DF) g.drawImage(DF.bg, -Stage.M, -Stage.M);
+    TK.back(title.replace(/^THE /, ''), open, { dark: hearth ? 0.45 : AVon ? 0.5 : DF ? 0.62 : 0.78, band: !hearth });
     if (m === 'store') this.drawStore(open);
     else if (m === 'hearth' || m === 'home') this.drawHearth(open);
-    else { /* (with the Gate's longer list the rows would stand over their heads) */ if (m === 'gate') this.drawGate(t, w, open); else this.drawRows(t, w, open); this.drawDetail(t, w, open); }
+    else if (m === 'gate') this.drawGate(open, selT);
+    else { this.drawRows(t, w, open, selT); this.drawDetail(t, w, open); }
+    titleSlab(title, open, { n: 3 });
+    TK.embers();
+    TK.sparks();
     this.drawMsg();
-    uiText(VERSION, AW - 7, AH - 7, { color: HY.body, edge: 'line', align: 'right' });
     // (2026-12-10) the key bar names what Space does on the row chosen: a lesson starts, a destination sets out; with
-    // nothing in the list there is nothing to choose
-    const cur = this.rows()[this.sel] || {}, none = !this.rows().length;
-    const verb = none ? null : { town: 'enter', gate: cur.dest ? 'choose' : cur.go ? 'set out' : 'gear', dest: 'set out', kit: 'change', pick: 'equip', charge: 'use it', arts: 'open', art: 'take or leave', party: partyOf().includes(cur.member) ? 'send home' : 'take along', forge: 'open', stall: 'open', craft: 'craft', trade: 'trade', temper: 'temper', break: this.arm ? 'break it' : 'break down', yard: cur.course ? 'start' : 'fight' }[m];
-    uiKeys(m === 'home' ? [['SPACE', 'go on']] : m === 'store' || m === 'hearth' ? [['SHIFT', 'back'], ['ESC', 'options']] : (none ? [] : [['ARROWS', 'choose']]).concat(verb ? [['SPACE', verb]] : [], this.up() ? [['SHIFT', 'back']] : [['ESC', 'options']]), 320, AH - 5);
+    // nothing in the list there is nothing to choose. (plan 40) The footer also says what the row does, in plain words.
+    const rows = this.rows(), cur = rows[this.sel] || {}, none = !rows.length;
+    const verb = none ? null : { town: 'enter', gate: cur.dest ? 'choose' : cur.go ? 'set out' : 'gear', dest: 'choose', kit: 'change', pick: 'equip', charge: 'use it', arts: 'open', art: 'take or leave', party: partyOf().includes(cur.member) ? 'send home' : 'take along', forge: 'open', stall: 'open', craft: 'craft', trade: 'trade', temper: 'temper', break: this.arm ? 'break it' : 'break down', yard: cur.course ? 'start' : 'fight' }[m];
+    const pairs = m === 'home' ? [['SPACE', 'go on']] : m === 'store' || m === 'hearth' ? [['SHIFT', 'back'], ['ESC', 'options']] : (none ? [] : [['ARROWS', 'choose']]).concat(verb ? [['SPACE', verb]] : [], this.up() ? [['SHIFT', 'back']] : [['ESC', 'options']]);
+    const say = m === 'home' ? 'Home again. Space goes out to the street.' : m === 'store' ? 'Everything you have brought home.' : m === 'hearth' ? 'The fire, and the tale so far.' : townSay(this, m, none ? null : cur);
+    TK.foot(say, pairs, this.denyT);
+    TK.version();
+    coverOpen(open, this.backDir ? -1 : 1);
   },
-
   // (v0.41.0) A weapon in its owner's hands (plan 13): they do their victory with it each time a new piece is
   // picked, then hold the pose, in a light of its rarity. Looks.over only lasts for this drawing.
   drawWeaponOn(id, cx, floor, open) {
@@ -405,91 +428,36 @@ const Town = {
     g.save(); g.scale(2, 2); sprDraw(g, st, Math.round(cx / 2), Math.round(floor / 2), { alpha: k }); g.restore();
   },
 
-  drawRows(t, w, open) {
-    const L = this.layout(), g = UI.g, m = this.mode;
-    const ps = UIA.since('town.sel', this.n + ':' + this.sel), deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
-    if (!L.rows.length) uiWrap(m === 'pick' ? 'Nothing to equip here yet.' : m === 'craft' ? 'No blueprints yet. They drop from monsters on the road.' : m === 'trade' ? 'No materials to trade yet.' : m === 'archive' ? 'No monsters met yet.' : 'You own no gear yet. Craft a piece first.', L.X + 10, this.TOP + 12, L.W - 20, { color: HY.faint, edge: 'line' });
-    for (let i = L.first; i < L.last; i++) {
-      const r = L.rows[i], k = uiEase(open - 0.06 - (i - L.first) * 0.04, 0.12);
-      if (k <= 0) continue;
-      const y = L.yOf(i), h = L.h, on = i === this.sel, x = L.X + Math.round((1 - k) * -50) + (on ? Math.round(5 * uiBack(ps, 0.09)) + deny : 0);
-      const dim = (r.gear && !r.known) || (m === 'break' && r.piece && this.isWorn(r.piece)) || r.shut || (r.kind && !r.met) || (r.art && !artsKnown(r.who, r.art)) || (r.trade && (Bank.items[r.trade] || 0) < TRADE_N);
-      uiRow(x, y, L.W, h, on, w, { sweep: uiEase(ps, 0.12), dim });
-      const tx = x + 14, col = on ? '#ffffff' : HY.body;
-      if (r.place) {
-        uiText(r.place.name.toUpperCase(), tx, y + 11, { color: r.shut ? HY.dim : on ? '#ffffff' : HY.cream, track: 1 });
-        uiText(r.shut ? 'closed: no one runs it yet' : r.place.text, tx, y + 22, { color: r.shut ? HY.faint : on ? HY.body : HY.dim });
-      } else if (r.trade) {
-        // a part, how many are at home, and whether three can be traded
-        const I = ITEMS[r.trade], have = Bank.items[r.trade] || 0;
-        uiGems(tx + (I.rar - 1) * 5, y + 5, I.rar);
-        uiText(I.name, tx + I.rar * 5 + 4, y + 11, { color: on ? '#ffffff' : RARITY[I.rar].col });
-        uiText(have + ' / ' + TRADE_N, x + L.W - 10, y + 11, { color: have >= TRADE_N ? HY.gold : HY.faint, align: 'right' });
-      } else if (r.course) {
-        // (v0.20.1) a lesson: learned, or its reward still to be had
-        uiText(r.label, tx, y + 11, { color: on ? '#ffffff' : HY.body });
-        if (r.tag) uiText(r.tag === 'learned' ? 'learned' : 'reward', x + L.W - 10, y + 11, { color: r.tag === 'learned' ? HY.faint : HY.gold, align: 'right' });
-      } else if (r.kind) {
-        uiText(r.met ? KITS[r.kind].name : '? ? ?', tx, y + 11, { color: !r.met ? HY.faint : on ? '#ffffff' : HY.cream });
-        uiText(r.met ? (ELITE_KIND[r.kind] ? 'elite  ·  ' : '') + 'felled ' + r.met.felled : 'not met', x + L.W - 10, y + 11, { color: r.met ? HY.dim : HY.faint, align: 'right' });
-      } else if (r.text) {
-        uiText(r.label.toUpperCase(), tx, y + 14, { color: on ? '#ffffff' : HY.cream, track: 1 });
-        if (r.label === 'Craft' && Fresh.keys().some(k => k.startsWith('print.') && Fresh.is(k) && (GEAR[k.slice(6)].slot === 'charm') === (m === 'stall'))) Fresh.draw(x + L.W - 10, y + 14);          // (v0.86.0)
-        uiText(r.text, tx, y + 28, { color: on ? HY.body : HY.dim });
-      } else if (r.slot) {
-        // a slot at the Gate: what it is, and what is in it
-        uiText((r.slot === 'weapon' ? WEAPON_NAME[Bank.who] : SLOT_NAME[r.slot]).toUpperCase(), tx, y + 11, { color: HY.hot[2], track: 1 });
-        if (r.piece) this.pieceName(r.piece.id, r.piece.lv, tx, y + 23, on);
-        else uiText('nothing', tx, y + 23, { color: HY.faint });
-        const have = this.owned(r.slot).filter(p => fitsWho(GEAR[p.id], Bank.who)).length;
-        uiText(have ? have + ' owned' : 'none owned', x + L.W - 10, y + 11, { color: HY.dim, align: 'right' });
-      } else if (r.artsRow) {
-        uiText('SKILLS', tx, y + 11, { color: HY.hot[2], track: 1 });
-        uiText('skills and ultimates equipped', tx, y + 23, { color: on ? '#ffffff' : HY.cream });
-        if (Fresh.any('art.')) Fresh.draw(x + L.W - 10, y + 11);          // (v0.86.0) a skill learned since the last look
-      } else if (r.chargeRow) {
-        uiText('ULTIMATE CHARGE', tx, y + 11, { color: HY.hot[2], track: 1 });
-        uiText(OD_MODES[odModeOf(Bank.who)].name, x + this.LW - 10, y + 11, { color: on ? '#ffffff' : '#ffd08a', align: 'right' });
-      } else if (r.odMode) {
-        const use = odModeOf(Bank.who) === r.odMode;
-        uiText(OD_MODES[r.odMode].name, tx, y + 11, { color: use ? '#ffd08a' : on ? '#ffffff' : HY.body });
-        uiText(use ? 'IN USE' : '', x + this.LW - 10, y + 11, { color: HY.gold, align: 'right' });
-      } else if (r.art) {
-        const L = artsOf(r.who), A = ARTS[r.who], isUlt = A.ults.includes(r.art), has = isUlt ? L.ult === r.art : L.skills.includes(r.art), locked = !artsKnown(r.who, r.art);
-        uiText(locked ? '? ? ?' : MOVES[r.art].name, tx, y + 11, { color: locked ? HY.faint : has ? (isUlt ? '#ffd08a' : '#ffffff') : HY.dim });
-        const st = locked ? Levels.waits(r.who, r.art) : has ? (isUlt ? 'ULTIMATE EQUIPPED' : 'EQUIPPED') : isUlt ? 'ultimate unequipped' : 'unequipped';
-        uiText(st, x + this.LW - 10, y + 11, { color: locked ? HY.dim : has ? HY.gold : HY.faint, align: 'right' });
-        // (v0.86.0) learned since the last look: NEW until the list is left
-        if (!locked) { const fk = 'art.' + r.who + '.' + r.art; if (Fresh.is(fk)) Fresh.draw(x + this.LW - 18 - uiTextW(st), y + 11); if (on) Fresh.look(fk); }
-      } else if (r.go) {
-        uiText('SET OUT', tx, y + 18, { font: 'M', color: on ? '#fff2cc' : '#ffd08a', track: 2 });
-        uiText('begin a run', x + L.W - 10, y + 17, { color: HY.dim, align: 'right' });
-      } else if (r.gear) {
-        const G = GEAR[r.gear], own = Bank.gear.filter(p => p.id === r.gear).length;
-        if (r.known) {
-          this.pieceName(r.gear, 0, tx, y + 11, on);
-          const can = !Forge.short(G.needs, G.embers);
-          // (v0.83.0) who it is for, a weapon's wielder (anyone can wear armor and charms), before what is owned
-          const tag = own ? 'own ' + own : can ? 'can make' : '', fw = G.slot === 'weapon' ? KITS[G.who || 'hero'].name : '';
-          uiText(tag, x + L.W - 10, y + 11, { color: own ? HY.dim : HY.gold, align: 'right' });
-          if (fw) uiText(fw, x + L.W - 10 - (tag ? uiTextW(tag) + 10 : 0), y + 11, { color: HY.faint, align: 'right' });
-          // (v0.86.0) a blueprint brought home since the last look
-          if (!G.known) { const fk = 'print.' + r.gear; if (Fresh.is(fk)) Fresh.draw(x + L.W - 10 - (tag ? uiTextW(tag) + 10 : 0) - (fw ? uiTextW(fw) + 10 : 0), y + 11); if (on) Fresh.look(fk); }
-        }
-      } else if (r.piece) {
-        const p = r.piece, worn = this.isWorn(p);
-        this.pieceName(p.id, p.lv, tx, y + 11, on);
-        const tag = m === 'break' && this.arm === p.uid ? 'press again' : worn ? 'equipped' : m === 'temper' && p.lv >= TEMPER_MAX ? 'finished' : '';
-        if (tag) uiText(tag, x + L.W - 10, y + 11, { color: tag === 'press again' ? '#fff2cc' : HY.dim, align: 'right' });
-      } else {
-        uiText(r.label, tx, y + 11, { color: col });
-      }
+  // (plan 40) a long list: tilted rows, the chosen one a steel blade (TK.list); a short menu: the big command list
+  drawRows(t, w, open, selT) {
+    const L = this.layout(), m = this.mode, deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
+    if (TK_CMD[m]) return this.drawCmd(open, selT);
+    if (!L.rows.length) {
+      const k = ease(open, 0.2), x = this.LX + Math.round((1 - k) * -40);
+      TK.card(x, TK.LIST_TOP, this.LW, 44, { lean: 8 });
+      uiWrap(townSay(this, m, null), x + 18, TK.LIST_TOP + 18, this.LW - 34, { color: HY.dim });
+      return;
     }
+    TK.list({ rows: L.rows, x: this.LX, y: L.yOf(L.first), w: this.LW, h: L.h, gap: L.gap, first: L.first, last: L.last, sel: this.sel, selT, open, deny,
+      dim: r => (r.gear && !r.known) || (m === 'break' && r.piece && this.isWorn(r.piece)) || r.shut || (r.kind && !r.met) || (r.art && !artsKnown(r.who, r.art)) || (r.trade && (Bank.items[r.trade] || 0) < TRADE_N),
+      draw: (r, i, x, y, rw, h, on) => townRow(this, m, r, x, y, rw, h, on) });
     // more above or below
-    if (L.first > 0) uiText('more', L.X + L.W - 10, this.TOP - 4, { color: HY.dim, align: 'right', edge: 'line' });
-    if (L.last < L.rows.length) uiText('more', L.X + L.W - 10, L.yOf(L.last) + 7, { color: HY.dim, align: 'right', edge: 'line' });
+    const R = this.LX + this.LW - 2;
+    if (L.first > 0) uiText('more above', R, TK.LIST_TOP - 4, { color: HY.dim, align: 'right' });
+    if (L.last < L.rows.length) uiText('more below', R, L.yOf(L.last) - 1, { color: HY.dim, align: 'right' });
   },
-
+  // the short menus: a fighter's three slots, skills and ultimate charge (kit); the Forge's and the stall's work
+  drawCmd(open, selT) {
+    const m = this.mode, rows = this.rows();
+    let items;
+    if (m === 'kit') items = rows.map(r => r.slot ? { k: (r.slot === 'weapon' ? WEAPON_NAME[Bank.who] : SLOT_NAME[r.slot]).toUpperCase(), tag: r.piece ? gearName(r.piece) : 'nothing equipped' }
+      : r.artsRow ? { k: 'SKILLS', tag: Fresh.any('art.') ? 'NEW' : artsOf(Bank.who).skills.length + ' equipped' }
+      : { k: 'ULTIMATE CHARGE', tag: OD_MODES[odModeOf(Bank.who)].name });
+    else items = rows.map(r => ({ k: r.label.toUpperCase(), tag: r.label === 'Craft' && Fresh.keys().some(k => k.startsWith('print.') && Fresh.is(k) && (GEAR[k.slice(6)].slot === 'charm') === (m === 'stall')) ? 'NEW' : '' }));          // (v0.86.0)
+    // the fighter being outfitted, standing under their list
+    if (m === 'kit') { const nm = `full.${Bank.who}.stand`, im = pic(nm, 1); if (im) { const k = back(open - 0.2, 0.3); posed(UI.g, nm, 1, Math.round(206 - im.width / 2 - (1 - k) * 60), 320 - im.height, {}); } }
+    TK.cmd(items, { x: 22, y: 70, step: 38, stag: 8, slope: -0.05, side: 1, n: 2, n2: m === 'kit' ? 2 : 3, minW: 190, maxW: 286 }, this.sel, selT, open);
+  },
   // a piece's name with its rarity's gems, at a baseline
   pieceName(id, lv, x, y, on) {
     const G = GEAR[id];
@@ -568,13 +536,16 @@ const Town = {
   },
 
   drawDetail(t, w, open) {
-    const g = UI.g, m = this.mode, rows = this.rows(), r = rows[clamp(this.sel, 0, rows.length - 1)], X = this.DX, W = this.DW, x = X + 26, tw = W - 44;
-    g.save(); g.translate(Math.round((1 - uiEase(open, 0.14)) * 70), 0);
-    uiCut(X, 76, W, 258, { cut: 'left', lean: 16, fade: 4, embers: 3 });
-    // a piece just forged or tempered: the slab's edge flares for a moment
+    const g = UI.g, m = this.mode, rows = this.rows(), r = rows[clamp(this.sel, 0, rows.length - 1)], X = this.DX, W = this.DW, x = X + 28, tw = W - 48;
+    // (plan 40) the card slides in from the right with the screen
+    g.save(); g.translate(Math.round((1 - ease(open - 0.06, 0.24)) * 70), 0);
+    // (an Archive page is the longest: its card starts higher, under the embers)
+    const CY = m === 'archive' ? 46 : 62, CH = 318 - CY;
+    TK.card(X, CY, W, CH);
+    // a piece just forged or tempered: the card's edge flares for a moment
     const fl = this.flash ? w - this.flash.t0 : 9;
-    if (fl >= 0 && fl < 0.3 && uiMotion()) for (let j = 0; j < 258; j += 2) uiBox(X + Math.round(16 * (1 - j / 258)) - 2 - Math.round(fl * 30), 76 + j, 3 + Math.round(fl * 30), 1, fl < 0.1 ? '#ffffff' : HY.hot[1]);
-    let y = 96;
+    if (fl >= 0 && fl < 0.3 && uiMotion()) for (let j = 0; j < CH; j += 2) uiBox(X + Math.round(14 * (1 - j / CH)) - 2 - Math.round(fl * 30), CY + j, 3 + Math.round(fl * 30), 1, fl < 0.1 ? '#ffffff' : HY.hot[1]);
+    let y = CY + (m === 'archive' ? 18 : 20);
     const worn = wornNow(), H = fighterWith(Bank.who, worn);
     const head = s => { uiText(s, x, y, { color: HY.hot[2], track: 2 }); y += 13; };
     const line = () => { uiBox(x, y - 4, tw, 1, HY.hot[4]); y += 9; };
@@ -607,8 +578,16 @@ const Town = {
         if (p) this.pieceName(p.id, p.lv, x + 70, y, false); else uiText('nothing', x + 70, y, { color: HY.faint });
         y += 13;
       }
-      this.drawFighterOn(kind, x + tw - 56, 312, open);
-      uiWrap('Space or click: change gear and arts.', x, 318, tw - 110, { color: HY.dim });
+    } else if (m === 'gate' && r && r.party) {
+      // (2026-12-11) Party: everyone in a short list, their level and weapon
+      head('THE PARTY');
+      for (const kind of ['hero'].concat(partyOf())) {
+        const w = Bank.piece(Bank.wornOf(kind).weapon), on = this.figAt() === kind;
+        uiText(KITS[kind].name.toUpperCase(), x, y, { color: on ? '#ffffff' : HY.hot[2], track: 1 });
+        uiText('LV ' + Levels.level(kind), x + 70, y, { color: on ? HY.cream : HY.dim });
+        if (w) this.pieceName(w.id, w.lv, x + 110, y, on); else uiText('no weapon', x + 110, y, { color: HY.faint });
+        y += 14;
+      }
     } else if (m === 'gate') {
       // Set out: what everyone's gear does on the run
       head('SPECIAL EFFECTS');
@@ -616,8 +595,15 @@ const Town = {
       for (const kind of ['hero'].concat(partyOf())) for (const q of wornNowOf(kind)) { const s = gearText(GEAR[q.id], q.lv); if (s) fx.push(KITS[kind].name + ': ' + s); }
       if (!fx.length) uiWrap('None. Only rare gear and better has one.', x, y, tw, { color: HY.faint });
       for (const s of fx) { if (y > 296) break; y = uiWrap(s, x, y, tw, { color: HY.gold }) + 2; }
-      uiWrap('Equipped gear stays as it is for the whole run.', x, 318, tw, { color: HY.dim });
     } else if (m === 'dest' && r && r.dest && this.drawDest) {
+      // (plan 40) the act's name across the top of the card
+      const D = this.dests().find(q => q.id === r.dest), many = typeof destKinds === 'function' && destKinds(r.dest).length > 10;
+      if (D) {
+        const [aa, nm] = [D.label.split(': ')[0], D.label.split(': ').slice(1).join(': ')], k = back(UIA.since('town.destcard', r.dest), 0.28);
+        uiText(aa.toUpperCase(), x, y, { color: HOT[1], track: 1 });
+        if (!many) { txt(g, nm.toUpperCase(), x + Math.round((1 - k) * 30), y + 5, 2, CREAM, { outline: INK }); y += 30; } else { uiText(nm.toUpperCase(), x + tw, y, { color: CREAM, align: 'right' }); }
+        y += 18;
+      }
       this.drawDest(r.dest, x, y, tw, open);          // (2026-12-10) the act's foes and their drops (js/destfoes.js)
     } else if (m === 'kit' || m === 'pick') {
       // the hero as he would set out; while choosing a piece, what wearing it would change
@@ -650,7 +636,6 @@ const Town = {
         y = uiWrap(OD_MODES[r.odMode].short, x, y, tw, { color: HY.body }) + 8;
         uiWrap(odModeOf(Bank.who) === r.odMode ? 'This is the one in use.' : 'Space: fill the ultimate this way instead.', x, y, tw, { color: HY.dim });
       }
-      uiWrap('More ways to fill it are learned by fighting.', x, 318, tw, { color: HY.dim });
     } else if (m === 'art') {
       // a move: what it is, what it costs, what it does
       const M = r && r.art ? MOVES[r.art] : null;
@@ -665,9 +650,9 @@ const Town = {
         uiText(M.ult ? 'ultimate' : M.cost + ' focus', x + tw, y - 13, { color: HY.dim, align: 'right' });
         y = uiWrap(M.hint || '', x, y, tw, { color: HY.body }) + 4;
         if (M.note) y = uiWrap(M.note, x, y, tw, { color: HY.gold }) + 4;
+        for (const e of echoLines(M)) for (const l of uiWrapLines(e.s, tw)) { uiTextTint(l, x, y, { color: HY.cream }); y += 11; }
         y += 4; line();
         y = uiWrap(KITS[r.who].name + ' has ' + L.skills.length + ' of ' + A.max + ' skills and one ultimate equipped.', x, y, tw, { color: HY.dim });
-        uiWrap('Space: equip or unequip. It stays that way for the whole run.', x, 318, tw, { color: HY.dim });
       }
     } else if (m === 'forge') {
       head('THE SMITH');
@@ -696,7 +681,7 @@ const Town = {
       const uses = Object.keys(GEAR).filter(id => Bank.knows(id) && (GEAR[id].needs || []).some(n => n[0] === r.to));
       if (uses.length) { head('USED IN'); for (const id of uses.slice(0, 8)) { this.pieceName(id, 0, x, y, false); y += 11; } }
     } else if (m === 'archive' && r) {
-      const K = KITS[r.kind], S = Object.assign({}, STATS0, K.stats), D = DROPS_OF[r.kind];
+      const K = KITS[r.kind], S = Object.assign({}, STATS0, K.stats), D = dropsOfFoe(r.kind);
       if (!r.met) {
         head('? ? ?');
         uiWrap('Not met yet. A page is written the first time he fights it.', x, y, tw, { color: HY.faint });
@@ -704,11 +689,13 @@ const Town = {
         // (v0.25.0) the tally sits beside the name: a boss's page needs the foot of the panel for its drops
         uiText('met ' + r.met.met + '  ·  felled ' + r.met.felled, x + tw, y, { color: HY.dim, align: 'right' });
         head(K.name.toUpperCase() + (ELITE_KIND[r.kind] ? '  ·  ELITE' : ''));
+        // (plan 40: three to a row, so a boss's page fits its card)
+        const c3 = Math.floor(tw / 3);
         [['HP', K.hp], ['STR', S.str], ['DEF', S.def], ['RES', S.res], ['SPD', S.spd], ['Stagger', K.stagger]].forEach(([a, b], i) => {
-          const cx = x + (i % 2) * 150, cy = y + Math.floor(i / 2) * 11;
-          uiText(a, cx, cy, { color: HY.dim }); uiText(String(b), cx + 136, cy, { color: HY.cream, align: 'right' });
+          const cx = x + (i % 3) * c3, cy = y + Math.floor(i / 3) * 11;
+          uiText(a, cx, cy, { color: HY.dim }); uiText(String(b), cx + c3 - 12, cy, { color: HY.cream, align: 'right' });
         });
-        y += 39;
+        y += 28;
         // (v0.25.0) plates: how many, what each takes off a blow, and what breaks them
         if (K.plates) { uiText('Plates', x, y, { color: HY.dim }); uiText(K.plates.n + ', ' + K.plates.each + ' Plate each', x + 136, y, { color: HY.cream, align: 'right' }); uiText('broken by Sunder', x + tw, y, { color: HY.dim, align: 'right' }); y += 11; }
         // (v0.25.0, plan 04 section 8) its elements: what the party has found by trying them (Bank.aff, from
@@ -722,12 +709,13 @@ const Town = {
         });
         y += 25; line(); head('ITS MOVES');
         // (two columns once it has more than five: a boss has many)
-        const two = K.moves.length > 5, half = Math.ceil(K.moves.length / 2), cw = two ? Math.floor(tw / 2) - 6 : tw;
-        K.moves.forEach((id, i) => {
-          const n = MOVES[id].blows.length, cx = x + (two && i >= half ? cw + 12 : 0), cy = y + (two ? (i >= half ? i - half : i) : i) * 11;
+        const mv = K.moves.filter((id, i, L) => L.findIndex(q => MOVES[q].name === MOVES[id].name) === i);          // (a move with two versions is one line)
+        const two = mv.length > 5, half = Math.ceil(mv.length / 2), cw = two ? Math.floor(tw / 2) - 6 : tw, lh = two ? 10 : 11;
+        mv.forEach((id, i) => {
+          const n = MOVES[id].blows.length, cx = x + (two && i >= half ? cw + 12 : 0), cy = y + (two ? (i >= half ? i - half : i) : i) * lh;
           uiText(MOVES[id].name, cx, cy, { color: HY.cream }); uiText(n ? n + (n > 1 ? ' blows' : ' blow') : 'no blow', cx + cw, cy, { color: HY.dim, align: 'right' });
         });
-        y += (two ? half : K.moves.length) * 11 + 3;
+        y += (two ? half : mv.length) * lh + 3;
         // (v0.44.0) the lore the archer can learn from it: its name once she has it, "? ? ?" until then
         const LO = typeof LORE !== 'undefined' && LORE[r.kind];
         if (LO && ((Bank.lore || {}).archer || []).includes(LO.move)) {
@@ -736,13 +724,14 @@ const Town = {
           uiText(has ? MOVES[LO.move].name + '  (watched: ' + MOVES[LO.from].name + ')' : '? ? ?', x + tw, y, { color: has ? '#b8f08a' : HY.faint, align: 'right' });
           y += 12;
         }
-        line(); head('IT DROPS');
-        if (!D.some(id => r.met.drops[id])) { uiText('Nothing yet.', x, y, { color: HY.faint }); y += 11; }
+        if (D.length) { line(); head('IT DROPS'); }          // (the Rival drops nothing)
+        if (D.length && !D.some(id => r.met.drops[id])) { uiText('Nothing yet.', x, y, { color: HY.faint }); y += 11; }
         for (const id of D.filter(id => r.met.drops[id])) {
           const I = ITEMS[id], seen = r.met.drops[id];
           uiGems(x + (I.rar - 1) * 5, y - 6, I.rar);
           uiText(seen ? I.name : '? ? ?', x + I.rar * 5 + 4, y, { color: seen ? RARITY[I.rar].col : HY.faint });
-          uiText(seen ? 'have ' + (Bank.items[id] || 0) : 'not seen', x + tw, y, { color: seen ? HY.dim : HY.faint, align: 'right' });
+          uiText('have ' + (Bank.items[id] || 0), x + tw, y, { color: HY.dim, align: 'right' });
+          uiText(Math.round(dropChance(r.kind, id) * 100) + '% chance', x + tw - 62, y, { color: HY.cream, align: 'right' });          // (2026-12-12, the user: once it has dropped)
           y += 11;
         }
       }
@@ -770,7 +759,6 @@ const Town = {
       y = Math.max(this.drawPiece(p.id, p.lv, x, y, on ? tw - 104 : tw) + 8, on ? y + 104 : 0); line();
       head('RETURNS');
       uiItems(breakYield(G), x, y, { w: tw, cols: 1 });
-      uiWrap(this.isWorn(p) ? 'It is equipped. Unequip it at the Gate first.' : p.lv ? 'The tempering is lost with it.' : 'Half its materials. The embers are spent.', x, 318, tw, { color: HY.dim });
     } else if (m === 'yard' && r && r.course) {
       // (v0.20.0) the master's lessons; (v0.20.1) in courses, each but the first with a reward the first time
       const c = r.course, R = c.reward, learned = courseLearned(c) || (c.required && Bank.story.tutorial);
@@ -802,9 +790,9 @@ const Town = {
   // and the road's tally; coming home, the new lines and what is new in town, dealt in one at a time.
   drawHearth(open) {
     const g = UI.g, X = 18, W = 604, home = this.mode === 'home', x = X + 30, tw = W - 64;
-    g.save(); g.translate(0, Math.round((1 - uiEase(open, 0.14)) * 30));
-    uiCut(X, 76, W, 258, { cut: 'left', lean: 16, fade: 4, embers: 5, a: 0.82 });
-    let y = 98;
+    g.save(); g.translate(0, Math.round((1 - ease(open - 0.04, 0.24)) * 30));
+    TK.card(X, 60, W, 258, { color: 'rgba(20,14,15,0.86)' });
+    let y = 80;
     let lines = home ? this.news.lines : HEARTH_LINES.filter(L => Bank.told[L.id]);
     uiText('BY THE FIRE', x, y, { color: HY.hot[2], track: 2 }); y += 16;
     if (!lines.length) y = uiWrap(home ? 'The fire is burning. Nothing is said tonight.' : 'The fire is lit. No one is here yet. Come back after a run: news from town is told here.', x, y, tw, { color: HY.faint }) + 6;
@@ -816,7 +804,7 @@ const Town = {
       return L.who ? Math.max(P, n + (home ? 12 : 2)) + (home ? 8 : 3) : n + 6;
     };
     if (!home) {   // the newest lines that fit above the tally; the oldest drop off the top
-      let room = 292 - y, k = lines.length;
+      let room = 280 - y, k = lines.length;
       while (k > 0 && room - rowH(lines[k - 1]) >= 0) room -= rowH(lines[--k]);
       lines = lines.slice(k);
     }
@@ -843,7 +831,7 @@ const Town = {
         uiText('NEW IN TOWN', x, y, { color: HY.hot[2], track: 2 }); y += 15;
         N.forEach((n, i) => {
           const q = open - t0 - i * 0.14;
-          if (q <= 0 || y > 318) return;
+          if (q <= 0 || y > 312) return;
           const fresh = q < 0.12;
           if (n.gear) { const tx = this.pieceName(n.gear, 0, x, y, fresh); uiText(n.text, x + tw, y, { color: HY.dim, align: 'right' }); }
           else uiText(n.text, x, y, { color: fresh ? '#ffffff' : n.open ? '#ffd08a' : HY.cream });
@@ -851,10 +839,10 @@ const Town = {
         });
       }
     } else {
-      const met = BOOK_KINDS.filter(k => Bank.seen[k] && Bank.seen[k].met).length, open8 = PLACES.filter(P => townOpen(P.id)).length;
-      uiBox(x, 300, tw, 1, HY.hot[4]);
-      uiText('THE ROAD SO FAR', x, 314, { color: HY.hot[2], track: 2 });
-      uiText(`Runs ${Bank.runs}  ·  areas cleared ${Bank.wins}  ·  falls ${Bank.runs - Bank.wins}  ·  elites felled ${Bank.elites}  ·  monsters met ${met} of ${BOOK_KINDS.length}  ·  doors open ${open8} of ${PLACES.length}`, x, 326, { color: HY.body });
+      const met = bookKinds().length, open8 = PLACES.filter(P => townOpen(P.id)).length;
+      uiBox(x, 288, tw, 1, HY.hot[4]);
+      uiText('THE ROAD SO FAR', x, 300, { color: HY.hot[2], track: 2 });
+      uiText(`Runs ${Bank.runs}  ·  areas cleared ${Bank.wins}  ·  falls ${Bank.runs - Bank.wins}  ·  elites felled ${Bank.elites}  ·  monsters met ${met}  ·  doors open ${open8} of ${PLACES.length}`, x, 312, { color: HY.body });
     }
     g.restore();
   },
@@ -862,12 +850,12 @@ const Town = {
   // The Storehouse: everything that has come home, on one slab.
   drawStore(open) {
     const g = UI.g, X = 18, W = 604;
-    g.save(); g.translate(0, Math.round((1 - uiEase(open, 0.14)) * 30));
-    uiCut(X, 76, W, 258, { cut: 'left', lean: 16, fade: 4, embers: 3 });
-    const x0 = X + 28, colW = 190;
+    g.save(); g.translate(0, Math.round((1 - ease(open - 0.04, 0.24)) * 30));
+    TK.card(X, 60, W, 258);
+    const x0 = X + 30, colW = 190;
     // materials, by where they come from
     const groups = [['TUSKER', id => ITEMS[id].from === 'tusker'], ['DUSKWING', id => ITEMS[id].from === 'duskwing'], ['GOLEM', id => ITEMS[id].from === 'golem'], ['ESSENCES', id => ITEMS[id].kind === 'essence'], ['RAREST', id => ITEMS[id].kind === 'trophy' || ITEMS[id].kind === 'core']];
-    let y = 96;
+    let y = 80;
     uiText('MATERIALS', x0, y, { color: HY.hot[2], track: 2 }); y += 14;
     // (v0.57.6) only what has come home at least once, and a group only once something in it has (the user: "this
     // should also not show stuff we dont have like even ??? just show as we unlock")
@@ -889,14 +877,14 @@ const Town = {
     if (!any) uiWrap('None yet. Monsters on the road drop them.', x0, y, colW - 20, { color: HY.faint });
     // gear owned
     const x1 = x0 + colW, own = this.owned();
-    y = 96;
+    y = 80;
     uiText('GEAR', x1, y, { color: HY.hot[2], track: 2 }); y += 14;
     if (!own.length) y = uiWrap('None yet. The Forge makes it.', x1, y, colW - 20, { color: HY.faint });
     own.slice(0, 19).forEach(p => { this.pieceName(p.id, p.lv, x1, y, false); if (this.isWorn(p)) uiText('equipped', x1 + colW - 14, y, { color: HY.dim, align: 'right' }); y += 11; });
     if (own.length > 19) uiText('and ' + (own.length - 19) + ' more', x1, y, { color: HY.dim });
     // blueprints: the ones found, and how many are still out there
     const x2 = x1 + colW, all = Object.keys(GEAR).filter(id => !GEAR[id].relic && !GEAR[id].base), found = all.filter(id => Bank.knows(id) && !GEAR[id].known);
-    y = 96;
+    y = 80;
     uiText('BLUEPRINTS', x2, y, { color: HY.hot[2], track: 2 }); y += 14;
     uiText('The smith knows ' + all.filter(id => GEAR[id].known).length + '.', x2, y, { color: HY.dim }); y += 11;
     uiText(found.length ? 'Found: ' + found.length : 'None found yet.', x2, y, { color: found.length ? HY.cream : HY.faint }); y += 12;
@@ -904,3 +892,21 @@ const Town = {
     g.restore();
   },
 };
+
+// (plan 42) each area's painting (docs/look/art-round2/area-views): the Destination screen and the first time out
+const AREA_VIEW = { 1: 'area.road', 2: 'area.steppe', 3: 'area.top' };
+// the first time the party sets out for an area, its painting with a few lines before the map (once per save)
+const AREA_VIEW_LINES = {
+  1: [{ text: 'The road starts at the town gate and climbs the mountain. Shrines, a frozen lake, an old abbey up on the ridge.' },
+    { text: 'Nobody who went past the top of it ever came back down. That\'s where he\'s going.' }],
+  2: [{ text: 'Past the mountain, everything is burnt flat. The ash is still warm under your boots.' },
+    { text: 'The hole in the sky looks bigger from out here. And something on this plain has been eating the embers that fall from it.' }],
+};
+function areaViewThen(area, go) {
+  const key = 'areaView' + area, pic = AREA_VIEW[area];
+  if (Bank.story[key] || !AREA_VIEW_LINES[area] || !pic || !PicArt.has(pic) || typeof Cutscene === 'undefined') return go();
+  Bank.story[key] = true; Bank.save();
+  PORTRAIT_ART['scene.cs.' + pic] = PORTRAIT_ART[pic];
+  CUTSCENES[key] = [{ pic, desc: '', lines: AREA_VIEW_LINES[area] }];
+  Cutscene.play(key, go);
+}

@@ -20,7 +20,9 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/gc/hunter.js"></script>
 <script src="../js/lens.js"></script>
 <script src="../js/ui.js"></script>
+<script src="../js/uikit.js"></script>
 <script src="../js/portraits-data.js"></script>
+<script src="../js/portraits-bust.js"></script><script src="../js/art2-data.js"></script>
 <script src="../js/logo-data.js"></script>
 <script src="../js/portraits.js"></script>
 <script src="../js/sfx.js"></script>
@@ -41,6 +43,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/items.js"></script>
 <script src="../js/gear.js"></script>
 <script src="../js/weapons.js"></script>
+<script src="../js/weapons-ash.js"></script>
 <script src="../js/run.js"></script>
 <script src="../js/runmap.js"></script>
 <script src="../js/boonicons.js"></script>
@@ -74,10 +77,47 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/plus/archer-lore.js"></script>
 <script src="../js/plus/healer.js"></script>
 <script src="../js/view.js"></script>
+<script src="../js/echofx.js"></script>
 <script src="../js/glossary.js"></script>
 <script src="../js/main.js"></script>
+<script src="../js/ui2-town.js"></script>
+<script src="../js/ui2-gear.js"></script>
+<script src="../js/ui2-run.js"></script>
+<script src="../js/ui2-fight.js"></script>
+<script src="../js/ui2-words.js"></script>
 <script src="../js/shellbeast-moves.js"></script>
 <script src="../js/shellbeast.js"></script>
+<script src="../js/act2.js"></script>
+<script src="../js/foes/hunter-moves.js"></script>
+<script src="../js/foes/hunter.js"></script>
+<script src="../js/foes/nest-body.js"></script>
+<script src="../js/foes/nest-moves.js"></script>
+<script src="../js/foes/nest.js"></script>
+<script src="../js/foes/sixshot-moves.js"></script>
+<script src="../js/foes/sixshot2-moves.js"></script>
+<script src="../js/foes/sixshot.js"></script>
+<script src="../js/foes/sixshot-fx.js"></script>
+<script src="../js/foes/sixshot2-fx.js"></script>
+<script src="../js/foes/collector-rack.js"></script>
+<script src="../js/foes/collector-moves.js"></script>
+<script src="../js/foes/collector2-moves.js"></script>
+<script src="../js/foes/collector.js"></script>
+<script src="../js/foes/collector-life.js"></script>
+<script src="../js/foes/collector-halberd.js"></script>
+<script src="../js/foes/collector-halberd-fx.js"></script>
+<script src="../js/foes/collector-hammer.js"></script>
+<script src="../js/foes/collector-hammer-poses.js"></script>
+<script src="../js/foes/collector-hammer-fx.js"></script>
+<script src="../js/foes/collector-kit.js"></script>
+<script src="../js/foes/collector-shield.js"></script>
+<script src="../js/foes/collector-hooks.js"></script>
+<script src="../js/foes/collector-fork.js"></script>
+<script src="../js/foes/collector-staff.js"></script>
+<script src="../js/foes/collector-axe.js"></script>
+<script src="../js/foes/collector-whip.js"></script>
+<script src="../js/foes/collector-wood.js"></script>
+<script src="../js/foes/collector-nine.js"></script>
+<script src="../js/foes/collector-nine-fx.js"></script>
 <script>
 'use strict';
 // Motion strips (v0.21.0): a real fight, stepped by the engine and posed by the view, with the fighters
@@ -98,6 +138,13 @@ FIGHTS.showDusk = { name: 'A Duskwing', heroes: [{ kind: 'hero', x: 232, y: FIGH
 // &party=duelist,mage,archer: those three standing by, nobody acting (to film idles)
 if (Q.get('party')) FIGHTS.showParty = { name: 'Idle', heroes: Q.get('party').split(',').map((k, i) => ({ kind: k, x: 150 + i * 110, y: FIGHT_Y })), enemies: [{ kind: 'golem', x: 700, y: FIGHT_Y }] };
 const F = App.F = makeFight(FIGHTS[Q.get('party') ? 'showParty' : Q.get('fight') || 'golem'], { seed: num('seed', 1), windows: 'normal' });
+for (const k in ART) ART[k].drawBack = null;          // (2026-12-12) the fighters alone: no fence, easel or aura behind them
+// &aimat=1,3 the player aims at the enemy between those seconds; &missat=1 it has just missed; &arrive=1 its entrance from 0; &ehp=0.02 it starts nearly beaten
+{ const [a0, a1] = (Q.get('aimat') || '9e9,9e9').split(',').map(Number), m0 = num('missat', 9e9), up0 = View.update; let done = false; View.update = function (t) { for (const v of this.vis) if (v && v.u.side === 'enemy') { v.sxAimTest = t >= a0 && t < a1; if (!done && t >= m0) { done = true; v.sxMiss = t; } } return up0.apply(this, arguments); }; }
+if (Q.get('arrive')) { F.arrive = {}; for (const u of F.units) if (u.side === 'enemy' && ARRIVE[u.kind]) F.arrive[u.id] = 0; F.gapT = 1e9; }
+if (Q.has('cyl')) for (const u of F.units) if (u.cyl) u.cyl.r = Q.get('cyl').split(',');          // (plan 44) &cyl=big,lead,...: the six rounds in his pistol
+if (Q.get('ehp')) for (const u of F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * num('ehp', 1)));
+if (Q.get('still')) F.gapT = 1e9;
 View.reset(F); Fx.clear();
 const EM = Q.get('emove');
 if (EM) for (const k in KITS) if (KITS[k].moves && (KITS[k].moves.includes(EM) || MOVES[EM].who === KITS[k].art)) KITS[k].ai = () => EM;
@@ -106,6 +153,7 @@ const B = botMake(F, { seed: num('seed', 1), skill: num('skill', 0.9), only });
 const BOT = Q.get('bot') !== '0';
 if (!MV) F.units[0].next = 1e9;
 if (Q.get('party')) for (const u of F.units) u.next = 1e9;
+if (Q.get('wait') === 'all') for (const u of F.units) if (u.side === 'hero') u.next = 1e9;          // (&wait=all: no one in the party acts, to check a foe's move)
 const FOE = F.units.find(u => u.side !== 'hero');
 const pend = [], press0 = F.press;
 F.press = (k, t) => { press0(k, t); pend.push([k, t]); };

@@ -421,8 +421,7 @@ const CrossFx = {
     if (slam && live(slam) && due('cf-slam', slam.L - 0.02)) {
       const T = slam.L - 0.02, k = 0.45 + 0.55 * HeroFx.heat(a), cx = mid[0], fy = mid[1];
       Sfx.play('ultBoom', T - t + 0.02); Sfx.play('ignite', T - t); Sfx.play('csBolt', T - t + 0.04);
-      Fx.kind('fsBlast', { x: cx, y: fy, R: 116, t0: T + 0.02, life: 1.4, seed: 7 });
-      if (FX_KINDS.cbPyre) for (let i = 0; i < 4; i++) Fx.kind('cbPyre', { x: cx + (i - 1.5) * 34, y: fy + (i % 2) * 3, t0: T + 0.06 + i * 0.07, life: 0.9, dir: i % 2 ? 1 : -1, seed: 9 + i * 4 });
+      Fx.kind('cfGreatX', { x: cx, y: fy - 36, L: 168, a0: 27, dir: 1, t0: T + 0.01, life: 1.45, seed: 7 });          // (plan 43: his half of the great X; it was Firestorm's fire dome)
       Fx.kind('crack', { x: cx, y: fy + 1, r: 70 * k, n: 10, life: 2.5, t0: T, cols: ['#1c0a4c', '#44209c', '#7a48e4', '#ff7a2a', '#ffd890', '#ffffff'] });
       Fx.ring({ x: cx, y: fy, t0: T + 0.02, r0: 8, r1: 150, life: 0.7, tones: CF_FIRE });
       Fx.ring({ x: cx, y: fy, t0: T + 0.1, r0: 6, r1: 120, life: 0.6, tones: CF_SPARK });
@@ -438,11 +437,10 @@ const CrossFx = {
     if (proc && live(proc) && due('cf-proc', proc.L - 0.02)) {
       const T = proc.L - 0.02;
       Sfx.play('rvGlint', T - t); Sfx.play('csLock', T - t + 0.02);
+      Fx.kind('cfGreatX', { x: mid[0], y: mid[1] - 36, L: 168, a0: -27, dir: 1, cold: true, t0: T + 0.05, life: 1.35, seed: 19 });          // the duelist's half, violet, back up across it
       es.forEach((u, i) => {
         const AU = V.artOf(u), cy = u.y - (AU.hitY || 25), n = Math.max(1, a.cfM.get(u) || 1);
-        Fx.kind('cfBurst', { x: u.x, y: cy, R: 26 + 4 * Math.min(6, n), t0: T + i * 0.04, life: 0.8, seed: 800 + u.id });
-        Fx.kind('cfCross', { x: u.x, y: cy, len: 46 + 4 * Math.min(6, n), t0: T + i * 0.04, life: 0.5 });
-        Fx.ring({ x: u.x, y: cy, t0: T + i * 0.04, r0: 4, r1: 40 + 4 * n, ry: 1, life: 0.4, tones: CF_SPARK });
+        Fx.kind('cfCross', { x: u.x, y: cy, len: 30 + 3 * Math.min(6, n), t0: T + i * 0.04, life: 0.4 });
         Fx.sparks({ x: u.x, y: cy, dx: 0, dy: -1, n: 12 + 2 * n, speed: 200, t0: T + i * 0.04, tones: CF_SPARK });
       });
       V.lights.push({ x: mid[0], y: mid[1] - 30, r: 180, col: [180, 130, 255], a: 0.5, t0: T, life: 0.8 });
@@ -652,6 +650,29 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
       if (s > 0.85 && (f + i) % 2) continue;
       q.fillStyle = end ? '#ffffff' : CF_DUEL[2]; q.fillRect(x, y - 1, 1, 1); q.fillRect(x, y + 1, 1, 1);
       q.fillStyle = dt < 0.1 || end || (f + Math.round(i / 6)) % 5 === 0 ? '#ffffff' : CF_DUEL[3]; q.fillRect(x, y, 1, 1);
+    }
+  },
+  // CROSSFIRE (plan 43): one half of the great X that the two of them cut through the whole group: his comes down in
+  // fire, the duelist's goes back up in violet, and they cross on the enemies. Each half is one long cut: drawn fast
+  // from end to end, thick in the middle and pointed at both ends, white along its edge at first; then it opens and
+  // burns, the flames standing up off it, and goes out from the points inward.
+  cfGreatX(q, e, u, dt, t) {
+    if (e.cold && !PF_VIOLET) return;
+    const an = e.a0 * D2R, cx = Math.cos(an), cy = Math.sin(an), L = e.L, go = easeOut(clamp(dt / 0.11, 0, 1)), out = clamp((dt - 0.5) / (e.life - 0.5), 0, 1);
+    const open = 0.35 + 0.65 * easeOut(clamp((dt - 0.06) / 0.2, 0, 1)), reach = 1 - 0.75 * easeIn(out), W = Math.round(cx * L * 2 + 40), HB = Math.round(Math.abs(cy) * L * 2 + 30), up = 56;
+    const x0 = Math.round(e.x - W / 2), y0 = Math.round(e.y - HB / 2 - up);
+    skBlaze(q, x0, y0, W, HB + up, (x, y) => {
+      const dx = x - e.x, dy = y - e.y, s = (dx * cx + dy * cy) / L;
+      if (s < -reach || s > reach || (s + 1) / 2 > go) return 0;
+      const n = -dx * cy + dy * cx, r = s / reach, th = 15 * open * (1 - r * r) * (1 - 0.45 * out) + 1, d = Math.abs(n + 5 * (1 - r * r)) / th;
+      return d < 1 ? (e.cold ? 0.8 : 1) * (1 - 0.55 * d * d) * (1 - 0.72 * out) * (0.86 + 0.24 * hash2(Math.floor((s + 2) * 16 - dt * 9), 2, e.seed)) : 0;
+    }, { len: 12 + 26 * clamp((dt - 0.08) / 0.25, 0, 1) * (1 - 0.5 * out), seed: e.seed, t, wind: 0, wisp: 0.75, pal: e.cold ? PF_VIOLET : undefined });
+    // the edge itself, white while it is new
+    const wk = 1 - clamp((dt - 0.1) / 0.3, 0, 1);
+    if (wk > 0) for (let i = -L; i <= L; i++) {
+      const s = i / L; if ((s + 1) / 2 > go || Math.abs(s) > 0.55 + 0.45 * wk) continue;
+      const h = Math.max(1, Math.round(4 * (1 - s * s) * wk)), X = Math.round(e.x + cx * i), Y = Math.round(e.y + cy * i);
+      q.fillStyle = e.cold ? CF_DUEL[3] : EMB[4]; q.fillRect(X, Y - h, 1, h * 2 + 1); q.fillStyle = '#ffffff'; q.fillRect(X, Y - (h >> 1), 1, (h >> 1) * 2 + 1);
     }
   },
   // a Mark going off: a ragged ring of violet flame torn outward from the enemy's middle, hollowing as it goes, its

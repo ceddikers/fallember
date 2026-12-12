@@ -706,3 +706,277 @@ Object.assign(SOUNDS, {
 
 // its numbers: small and quick, ash grey with an orange edge
 NUM_STYLE.jackal = { slant: -0.22, line: '#b84a14', drop: '#1e100c', fill: ['#f4f0ec', '#d4ccc4', '#a8a098', '#7a706a', '#3a3432'] };
+
+// ================================================================ AREA 2's RENEWAL: THE ASH PENS
+// (v0.89.1, plan 43) What area 2's common foes share, beside A1FX (js/foes/shellback.js): clouds that billow, streams
+// with a hot heart, burnt floor. They follow the user's ash and ember sheet (docs/look/art-round2/effects, C13). Each
+// foe keeps its own colours and its own shapes, in a block at the end of its own last file. Here because this file
+// loads before the others'. Nothing in it touches a blow.
+const A2FX = {
+  // [lit, light, mid, shade, rim]
+  ASH: ['#f4eadb', '#cdbcab', '#988680', '#5e4f56', '#2a222c'], SOOT: ['#8d8087', '#5d5159', '#3c333c', '#251f28', '#120e15'],
+  STEAM: ['#e9f2f5', '#bfd0da', '#93a9b8', '#677d8f', '#435363'], STORM: ['#a79ad8', '#6c60a8', '#453c78', '#2a2450', '#15112c'],
+  HOT: ['#fff8dc', '#ffd878', '#ff9a34', '#e0541a', '#8c2410'],
+  // noise that runs smoothly, 0..1
+  vn(x, y, s) {
+    const X = Math.floor(x), Y = Math.floor(y), u = smooth(x - X), v = smooth(y - Y);
+    return lerp(lerp(hash2(X, Y, s), hash2(X + 1, Y, s), u), lerp(hash2(X, Y + 1, s), hash2(X + 1, Y + 1, s), u), v);
+  },
+  // a picture painted once and kept: each frame of a cloud is worked out the first time it is needed
+  kept: new Map(),
+  keep(key, x0, y0, w, h, paint) {
+    let c = A2FX.kept.get(key); if (c) return c;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const g = cv.getContext('2d'), im = g.createImageData(w, h), d = im.data;
+    paint((x, y, col, a) => { const i = ((y - y0) * w + x - x0) * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = a == null ? 255 : a; });
+    g.putImageData(im, 0, 0); c = { cv, x0, y0 };
+    if (A2FX.kept.size > 400) A2FX.kept.delete(A2FX.kept.keys().next().value);
+    A2FX.kept.set(key, c); return c;
+  },
+  rgb: {}, RGB(c) { return A2FX.rgb[c] || (A2FX.rgb[c] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))); },
+  // A cloud of billows that run into one another: every lobe [x, y, r] is a dome, the domes melt together where they
+  // overlap, and the whole is lit from the upper left, dark in its folds and along its lower edge. cut 0..1 how far it
+  // has torn open; hot: [x, y, r] the ember heart; T the ramp. o: melt (lower melts the domes together more), rise (the
+  // tears drift up by this), rag (x, y) => how torn it is there.
+  paintCloud(put, x0, y0, w, h, L, T, cut, hot, seed, o = {}) {
+    const C = T.map(A2FX.RGB), H = A2FX.HOT.map(A2FX.RGB), F = new Float32Array(w * h), K = o.melt || 0.9, rise = o.rise || 0;
+    for (const [lx, ly, r] of L) for (let y = Math.max(y0, Math.floor(ly - r)); y <= Math.min(y0 + h - 1, ly + r); y++) for (let x = Math.max(x0, Math.floor(lx - r)); x <= Math.min(x0 + w - 1, lx + r); x++) {
+      const d = r * r - (x - lx) * (x - lx) - (y - ly) * (y - ly); if (d > 0) F[(y - y0) * w + x - x0] += Math.exp(K * Math.min(24, Math.sqrt(d))) - 1;
+    }
+    for (let i = 0; i < F.length; i++) F[i] = F[i] > 0 ? Math.log(1 + F[i]) / K : 0;
+    let top = 1e9, bot = -1e9; for (const l of L) { top = Math.min(top, l[1] - l[2]); bot = Math.max(bot, l[1] + l[2]); }
+    const mid = lerp(top, bot, 0.45), span = Math.max(6, bot - top) * 0.5, low = 0.42;
+    const at = (i, j) => i < 0 || j < 0 || i >= w || j >= h ? 0 : F[j * w + i];
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const f = F[j * w + i]; if (f <= 0.6) continue;
+      const x = i + x0, y = j + y0, n = A2FX.vn(x * 0.17, (y + rise) * 0.17, seed + 3) * 0.6 + A2FX.vn(x * 0.42, (y + rise) * 0.42, seed + 5) * 0.4;
+      if (cut > 0 && n < cut * 1.2 - 0.14) continue;
+      if (o.rag && n < o.rag(x, y)) continue;
+      if (f < 2.4 && A2FX.vn(x * 0.5, y * 0.5, seed) > f * 0.5) continue;
+      if (hot) { const hd = Math.hypot(x - hot[0], (y - hot[1]) * 1.15) / hot[2] + (n - 0.5) * 0.8; if (hd < 1) { put(x, y, H[clamp(Math.floor(hd * 5), 0, 4)]); continue; } }
+      const gx = at(i + 1, j) - at(i - 1, j), gy = at(i, j + 1) - at(i, j - 1), m = Math.sqrt(gx * gx + gy * gy + 1.6), fold = (at(i + 2, j) + at(i - 2, j) + at(i, j + 2) + at(i, j - 2)) / 4 - f;
+      const s = (gx * 0.5 + gy * 0.85) / m + (n - 0.5) * (o.grain || 0.34) - clamp(fold, 0, 1.2) * 0.9 - low * clamp((y - mid) / span, -0.6, 1);
+      put(x, y, C[s > 0.7 ? 0 : s > 0.3 ? 1 : s > -0.12 ? 2 : s > -0.58 ? 3 : 4]);
+    }
+  },
+  // A blast, as on the sheet: jets shoot out of one point, their ends curl over into billows, the heart cools from
+  // white to ash, then it tears open and lifts away. e: x, y, R (its reach), a0 and a1 (the fan, degrees; -90 up), n
+  // jets, T, seed (1 to 3 is plenty: the frames are kept), hot (0 none), rise, sq (flattened), t0, life. 15 a second.
+  blast(q, e, u) {
+    const N = 11, f = Math.min(N - 1, Math.floor(u * N)), R = e.R, a0 = e.a0 == null ? -175 : e.a0, a1 = e.a1 == null ? -5 : e.a1, n = e.n || 9, sd = e.seed || 1, T = e.T || A2FX.ASH, hot = e.hot == null ? 1 : e.hot, sq = e.sq || 1, rise = e.rise == null ? 1 : e.rise;
+    const m = Math.ceil(R * 1.55) + 4, x0 = -m, y0 = -m - Math.ceil(R * 0.4 * rise), w = m * 2, h = -y0 + Math.ceil(a1 > 8 || a0 < -188 ? m : R * 0.35) + 3;
+    const c = A2FX.keep(['b', R, a0, a1, n, sd, T[0], T[2], hot, sq, rise, f].join(), x0, y0, w, h, put => {
+      const k = (f + 0.6) / N, go = easeOut(clamp(k / 0.42, 0, 1)), old = clamp((k - 0.3) / 0.7, 0, 1), L = [], J = [];
+      for (let i = 0; i < n; i++) {
+        const r = j => hash2(i, j, sd * 13), an = (n > 1 ? lerp(a0, a1, (i + 0.15 + 0.7 * r(1)) / n) : (a0 + a1) / 2) * D2R, len = R * (0.62 + 0.5 * r(2)) * (0.3 + 0.7 * go), cv = (r(3) < 0.5 ? -1 : 1) * old * 1.1;
+        J.push([an, len, cv, r(4)]);
+      }
+      for (let s = 11; s >= 0; s--) for (const [an, len, cv, h4] of J) {
+        const p = s / 11, aa = an + cv * p * p * 0.7, head = lerp(0.04, 0.22 + 0.13 * h4, clamp(old * 2.2, 0, 1)), rr = R * (lerp(0.24, 0.07, p) * (1 - old * 0.4) + (head - 0.07) * smooth((p - 0.55) / 0.45));
+        const hx = Math.cos(aa) * len * p * (1 + old * 0.12), hy = Math.sin(aa) * len * p * sq - R * 0.34 * rise * old * (0.35 + p); L.push([hx, hy, Math.max(1.4, rr)]);
+        // (the curled heads are knobbed, and the gaps between the jets fill with smoke)
+        if (old > 0.06 && s > 5) { const z = hash2(s, Math.floor(h4 * 99), sd), z2 = hash2(s, Math.floor(h4 * 99), sd + 7), g = clamp(old * 4, 0, 1); L.push([hx + (z - 0.5) * R * 0.42, hy + (z2 - 0.6) * R * 0.34, R * (0.07 + 0.11 * z2) * g * (1 - old * 0.3)]); }
+      }
+      // (as it opens, the heart of it swells up between the jets, so it is a cloud and not a hand)
+      const fill = clamp((k - 0.2) / 0.25, 0, 1); if (fill > 0) for (let i = 0; i < 7; i++) { const z = j => hash2(i, j, sd * 5 + 2), an = lerp(a0, a1, (i + 0.5) / 7) * D2R, l = R * (0.42 + 0.2 * z(1)) * go; L.push([Math.cos(an) * l, Math.sin(an) * l * sq - R * 0.34 * rise * old * 0.8, R * (0.17 + 0.12 * z(2)) * fill * (1 - old * 0.2)]); }
+      A2FX.paintCloud(put, x0, y0, w, h, L.filter(l => l[1] - l[2] > y0 && l[1] + l[2] < y0 + h + 8), T, clamp((k - 0.5) / 0.5, 0, 1) * 0.95, hot && k < 0.46 ? [0, -R * 0.06, R * (0.62 * go + 0.1) * (1 - k / 0.5) * hot + 1] : null, sd + 20);
+    });
+    q.globalAlpha = u > 0.85 ? 0.5 : 1; q.drawImage(c.cv, Math.round(e.x) + x0, Math.round(e.y) + y0); q.globalAlpha = 1;
+  },
+  // A low bank of cloud left on the ground, thinning as it drifts: e: x, y, w (half its width), r, T, seed, dir
+  bank(q, e, u) {
+    const N = 10, f = Math.min(N - 1, Math.floor(u * N)), W = e.w, r = e.r || 6, sd = e.seed || 1, T = e.T || A2FX.ASH, m = Math.ceil(W * 1.3 + r * 2), x0 = -m, y0 = -Math.ceil(r * 4), w = m * 2, h = -y0 + 4;
+    const c = A2FX.keep(['k', W, r, sd, T[0], T[2], e.dir || 0, f].join(), x0, y0, w, h, put => {
+      const k = (f + 0.5) / N, L = [];
+      const M = Math.ceil(W / r * 2.4) + 3; for (let i = 0; i < M; i++) { const z = j => hash2(i, j, sd * 17), g = easeOut(k) * 0.5 + 0.5, f = (i + z(3)) / M * 2 - 1, x = f * W * g + (e.dir || 0) * k * r * 2, rr = r * (0.4 + 0.75 * z(1) * z(1) + 0.3 * (1 - f * f)) * (0.75 + 0.4 * easeOut(k)); L.push([x, -rr * 0.35 - r * 0.7 * z(2) * (1 - Math.abs(f)) - k * r * 0.8 * z(2), rr]); }
+      L.sort((p, q2) => p[1] - q2[1]); A2FX.paintCloud(put, x0, y0, w, h, L, T, clamp((k - 0.2) / 0.8, 0, 1), null, sd + 40);
+    });
+    q.globalAlpha = u > 0.8 ? 0.5 : 1; q.drawImage(c.cv, Math.round(e.x) + x0, Math.round(e.y) + y0); q.globalAlpha = 1;
+  },
+  // A stream running off something that flies (the sheet's comet): P its path, the head first. Widest just behind the
+  // head, waving and splitting toward the end, a hot heart in its front part. o: w, T, hot (0..1 of its length), t, seed
+  stream(q, P, o) {
+    const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    const len = S[S.length - 1]; if (len < 3) return;
+    const T = o.T || A2FX.ASH, H = A2FX.HOT, n = Math.ceil(len * 1.3), hot = o.hot == null ? 0.5 : o.hot; let j = 0;
+    for (let i = n; i >= 0; i--) {
+      const s = i / n * len; j = 0; while (j < S.length - 2 && S[j + 1] < s) j++;
+      const d = S[j + 1] - S[j] || 1, f = (s - S[j]) / d, A = P[j], B = P[j + 1], nx = -(B[1] - A[1]) / d, ny = (B[0] - A[0]) / d, k = i / n;
+      const W = o.w * Math.min(1, 0.45 + k * 5) * Math.pow(1 - k, 0.62) + 0.5, wave = Math.sin(k * 8 - o.t * 16 + o.seed) * o.w * 0.45 * k, cx = lerp(A[0], B[0], f) + nx * wave, cy = lerp(A[1], B[1], f) + ny * wave, up = ny > 0 ? -1 : 1;
+      for (let z = -W; z <= W; z += 0.8) {
+        const v = z / (W + 0.01), m = A2FX.vn(k * len * 0.16 + o.t * 14, v * 2.2 + 9, o.seed); if (m < k * 0.85 - 0.12 + Math.abs(v) * 0.16 * k * 2) continue;
+        const l = v * up, hh = k / Math.max(0.01, hot) + Math.abs(v) * 0.9 + (m - 0.5) * 0.5;
+        q.fillStyle = hot > 0 && hh < 1 ? H[clamp(Math.floor(hh * 5), 0, 4)] : l > 0.55 ? T[0] : l > 0.1 ? T[1] : l > -0.5 ? T[2] : T[3];
+        q.fillRect(Math.round(cx + nx * z), Math.round(cy + ny * z), 1, 1);
+      }
+    }
+  },
+  // Flakes coming down after: they rock as they fall, dark ones with a pale edge, a few still glowing. e: x, y, w, h, n, fy
+  flakes(q, e, u, dt, T) {
+    for (let i = 0; i < e.n; i++) {
+      const z = j => hash2(i, j, e.seed), st = z(1) * 0.25, a = dt - st, life = (e.life - 0.3) * (0.6 + 0.4 * z(2)); if (a < 0 || a > life) continue;
+      const y = e.y - z(3) * e.h + a * (14 + 16 * z(4)) - 14 * (1 - Math.exp(-a * 4)), x = e.x + (z(5) - 0.5) * 2 * e.w + Math.sin(a * 4 + i * 2) * 4 + (e.dir || 0) * a * 10, X = Math.round(x), Y = Math.round(Math.min(y, e.fy || 1e9)), r = Math.floor(a * 6 + i) % 4, hot = i % 4 === 0 && a < life * 0.6;
+      if (a > life * 0.8 && i & 1) continue;
+      q.fillStyle = hot ? A2FX.HOT[a < 0.25 ? 1 : a < 0.5 ? 2 : 3] : T[i % 3 ? 2 : 1]; q.fillRect(X, Y, r === 1 ? 1 : 2, r === 3 ? 2 : 1); q.fillStyle = hot ? A2FX.HOT[3] : T[3]; q.fillRect(X + (r === 2 ? -1 : 1), Y + 1, 1, 1);
+    }
+  },
+  // Burnt floor: ragged, black, its rim still glowing, then cold, then worn away. e: x, y, r, ry, seed, hot (seconds)
+  burn(q, e, u, dt, H = A2FX.HOT) {
+    const R = e.r, K = e.ry || 0.32, Y = Math.ceil(R * K * 1.3), X = Math.ceil(R * 1.3), g = easeOut(clamp(dt / 0.08, 0, 1)), heat = clamp(1 - dt / (e.hot || 0.8), 0, 1), out = clamp((u - 0.6) / 0.4, 0, 1), cx = Math.round(e.x), cy = Math.round(e.y);
+    for (let y = -Y; y <= Y; y++) for (let x = -X; x <= X; x++) {
+      const d = Math.hypot(x, y / K) / (R * g) + (A2FX.vn(x * 0.3 + 9, y * 0.8, e.seed) - 0.5) * 0.6 + (A2FX.vn(x * 0.11, y * 0.3 + 5, e.seed) - 0.5) * 0.5; if (d > 1) continue;
+      if (out > 0 && A2FX.vn(x * 0.3, y * 0.6, e.seed + 2) < out * 1.1) continue;
+      const v = Math.abs(A2FX.vn(x * 0.22 + 40, y * 0.5, e.seed + 4) - 0.5), lit = heat - (1 - d) * 0.9; q.fillStyle = d > 0.72 && lit > 0.12 ? H[lit > 0.75 ? 1 : lit > 0.5 ? 2 : lit > 0.28 ? 3 : 4] : v < 0.035 && heat > 0.3 ? H[3] : d > 0.8 ? '#241a1c' : '#120c10';
+      q.globalAlpha = d > 0.86 && lit <= 0.12 ? 0.5 : 0.75 + 0.25 * heat; q.fillRect(cx + x, cy + y, 1, 1);
+    }
+    q.globalAlpha = 1;
+  },
+};
+FX_KINDS.a2Blast = (q, e, u) => A2FX.blast(q, e, u);
+FX_KINDS.a2Bank = (q, e, u) => A2FX.bank(q, e, u);
+FX_KINDS.a2Flakes = (q, e, u, dt) => A2FX.flakes(q, e, u, dt, e.T || A2FX.ASH);
+FX_KINDS.a2Burn = (q, e, u, dt) => A2FX.burn(q, e, u, dt, e.H);
+FX_FLOOR.add('a2Burn'); FX_FLOOR.add('a2Bank');
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) THE JACKAL'S RENEWAL
+// Its signature: pale ash with a live coal in the heart of it, and a bite of ember fangs.
+if (A1FX.on) {
+  const H5 = A2FX.HOT;
+  // a jaw of ember fangs snapping shut on them: long ones at the corners, short ones between, the lower set between the
+  // upper; they bite through one another and are gone
+  FX_KINDS.ajFangs = (q, e, u, dt) => {
+    const k = clamp(dt / 0.05, 0, 1), s = e.s || 1, gap = lerp(13, -2, easeIn(k)) * s, old = clamp((dt - 0.1) / 0.1, 0, 1), T = [H5[4], H5[3], H5[1], H5[0]]; if (old >= 1) return;
+    [[-11, 15, 6], [-3.5, 8, 4.6], [3.5, 8, 4.6], [11, 15, 6]].forEach(([ox, L, w], i) => {
+      const x = e.x + ox * s, arc = -Math.abs(ox) * 0.16 * s; L *= s * (1 - old * 0.6);
+      A1FX.tooth(q, x, e.y - gap - L * 0.5 - arc - 3 * s, 1, L, w * s, T, 1 - old * 0.7, -ox * 0.16); A1FX.tooth(q, x * 1 + (i < 2 ? 3.6 : -3.6) * s, e.y + gap + L * 0.4 + arc + 3 * s, -1, L * 0.8, w * 0.9 * s, T, 1 - old * 0.7, -ox * 0.12);
+    });
+  };
+  const blast = o => Fx.kind('a2Blast', Object.assign({ floor: true, life: 0.75, seed: 1 }, o)), flakes = (x, y, t0, n = 12, o) => Fx.kind('a2Flakes', Object.assign({ x, y, w: 22, h: 26, n, t0, life: 1.5, seed: Math.floor(t0 * 37) & 255 }, o)), burn = (x, y, r, t0, o) => Fx.kind('a2Burn', Object.assign({ x, y: y + 1, r, t0, life: 2.2, seed: Math.floor(t0 * 53) & 255 }, o));
+
+  // Cinder Trail: the ash its tail throws up as it laps them, the far half behind them, the near half in front
+  FX_KINDS.ajLapAsh = (q, e, u, dt, t) => {
+    const a = e.a, s = ajS(e.V, a, t), L1 = ajLt(a, 0), P = [], now = Math.min(s, L1 + AJT.skid * 0.8);
+    if (s > now + 0.12) return;
+    for (let i = 0; i <= 12; i++) { const ss = now - i * 0.024; if (ss < AJT.tB - 0.1) break; const o = ajTrailAt(a, ss); P.push([o.x, o.y - 5 - i * 0.5, o.y]); }
+    const cut = P.filter(p => (p[2] > a.target.y) === (e.half === 'f')); if (cut.length > 2) A2FX.stream(q, cut, { w: 6.5, t, seed: 4, hot: 0.4 });
+  };
+  // the ring going up: taller, one unbroken body of fire, then it sinks to a smoking burnt ring
+  FX_KINDS.ajRing = (q, e, u, dt, t) => {
+    const R = AJT.R, ry = AJT.ry, cx = e.x, cy = e.y, chase = clamp(dt / 0.14, 0, 1) * Math.PI, len = 30 - 12 * clamp(dt / 0.8, 0, 1), I = Math.min(1, dt / 0.05) * (1 - smooth((dt - 0.45) / (e.life - 0.45))); if (I <= 0) return;
+    const x0 = Math.round(cx - R - 12), y0 = Math.round(cy - ry - len - 14), back = e.half === 'b';
+    skBlaze(q, x0, y0, 2 * R + 24, 2 * ry + len + 24, (x, y) => {
+      if (back ? y > cy + 0.5 : y <= cy + 0.5) return 0;
+      const dx = (x - cx) / R, dy = (cy - y) / ry, r = Math.hypot(dx, dy), d = Math.abs(r - 1) * R * (0.5 + 0.5 * Math.abs(dx)); if (d > 4.6) return 0;
+      const th = Math.atan2(dy, dx), dd = ((th - AJT.th0) % TAU + TAU) % TAU, g = Math.min(dd, TAU - dd); if (g > chase) return 0;
+      return I * (1 - d / 4.6) * (1.05 + 0.2 * ajNoise(th * 3, dt * 3, 7) + (g > chase - 0.5 ? 0.3 : 0));
+    }, { len, wind: 0.04, seed: 23 + e.sd, t, wisp: 0.75 });
+  };
+  FX_KINDS.ajRingBurn = (q, e, u, dt) => {
+    const heat = clamp(1 - dt / 1.3, 0, 1), out = clamp((u - 0.55) / 0.45, 0, 1);
+    for (let i = 0; i < 340; i++) {
+      const th = i / 340 * TAU, w = 1 + 2.4 * A2FX.vn(th * 5, 2, 8), j = (hash2(i, 1, 8) - 0.5) * 2; if (out > 0 && A2FX.vn(th * 6, 5, 9) < out * 1.1) continue;
+      const x = Math.round(e.x + Math.cos(th) * (AJT.R + j)), y = Math.round(e.y - Math.sin(th) * AJT.ry + 1), n = A2FX.vn(th * 9, dt * 2, 6); q.fillStyle = '#130c10'; q.fillRect(x - 1, y - Math.round(w / 2), 3, Math.round(w)); if (n < heat) { q.fillStyle = H5[n < heat - 0.55 ? 1 : n < heat - 0.3 ? 2 : n < heat - 0.12 ? 3 : 4]; q.fillRect(x, y, 2, 1); }
+    }
+  };
+  FX_FLOOR.add('ajRingBurn');
+  // the leap's arch: a wide sheet of it, dragged up off the ring and over them
+  FX_KINDS.ajArch = (q, e, u, dt, t) => {
+    const a = e.a, s = ajS(e.V, a, t), lA = ajLt(a, 1) - 0.14, lB = ajLt(a, 1) + 0.16, pts = [];
+    for (let i = 0; i <= 12; i++) { const ss = lA + (lB - lA) * i / 12; if (ss > s) break; const o = ajTrailAt(a, ss); pts.push([o.x, o.y - (o.up || 0) - 12, ss]); } if (pts.length < 2) return;
+    const fade = 1 - smooth((dt - 0.22) / (e.life - 0.4)), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.round(Math.min(...xs) - 12), x1 = Math.round(Math.max(...xs) + 12), y1 = Math.round(Math.max(...ys) + 14), y0 = Math.round(Math.min(...ys) - 34); if (fade <= 0.02) return;
+    skBlaze(q, x0, y0, x1 - x0, y1 - y0, (x, y) => {
+      let best = 0;
+      for (let i = 0; i < pts.length - 1; i++) { const A = pts[i], B = pts[i + 1], dx = B[0] - A[0], dy = B[1] - A[1], k = clamp(((x - A[0]) * dx + (y - A[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1), d = Math.hypot(x - A[0] - dx * k, y - A[1] - dy * k), age = s - lerp(A[2], B[2], k); if (d < 5) best = Math.max(best, (1.1 - d / 5) * fade * (1 - clamp(age / 0.45, 0, 0.75))); }
+      return best;
+    }, { len: 24, wind: -0.12, seed: 31 + e.sd, t, wisp: 0.8 });
+  };
+  // Ash Double: the ash the copy is made of, streaming off it as it runs
+  FX_KINDS.ajCopyAsh = (q, e, u, dt, t) => {
+    const a = e.a, s = ajS(e.V, a, t), fake = ajLt(a, 0) - AJ_FAKE, H = a.actor, S = e.V.strikeAt(a), dir = e.V.dirOf(H), P = []; if (s > fake + 0.1) return;
+    for (let i = 0; i <= 10; i++) { const ss = Math.min(s, fake) - i * 0.02; if (ss < 0.42) break; const ad = ajLin(AJC_ADV, ss); P.push([lerp(H.x, S.x, ad) + dir * 2, lerp(H.y, S.y, ad) - 11 - i * 0.6]); }
+    if (P.length > 3) A2FX.stream(q, P, { w: 8, t, seed: 9, hot: 0 });
+  };
+  // Coal Kick: the coal itself, bigger, with the sheet's comet tail; and the earth dug out with it
+  FX_KINDS.ajCoal = (q, e, u, dt, t) => {
+    const P = []; for (let j = 0; j <= 12; j++) { const tt = t - j * 0.018; if (tt < e.tA) break; const c = ajCoalAt(e, tt); P.push([c.x, c.gy - c.h]); }
+    if (P.length > 2) A2FX.stream(q, P, { w: 5.5 + e.sd * 0.7, t, seed: 5 + e.sd, hot: 0.45 });
+    const c = ajCoalAt(e, t), x = c.x, y = c.gy - c.h, f = Math.floor(t * 14); A1FX.chunk(q, x, y, 6.5 + e.sd, f, [H5[4], H5[3], H5[2], H5[0]]); A1FX.px(q, x - 1, y - 1, H5[0]); A1FX.px(q, x + (f % 3) - 1, y + 1, '#3a1210');
+  };
+  // Ash Devil: the wall of it closing round the one it has reached, three turns of ash, the far side behind them
+  FX_KINDS.ajWrap = (q, e, u, dt) => {
+    const back = e.half === 'b', g = 1 - easeOut(clamp(dt / 0.16, 0, 1)), eat = clamp((u - 0.45) / 0.55, 0, 1);
+    for (let i = 0; i < 4; i++) { const f = i / 3, R = 14 + 7 * f + 14 * g, rot = (dt * 900 + i * 115) % 360, y = e.y - 3 - f * 34 - u * 8; for (const z of [0, 170]) { const a0 = rot + z, mid = ((a0 + 65) % 360 + 360) % 360, front = mid < 180; if (front === back) continue; A1FX.band(q, e.x, y, R, 7, a0, a0 + 130, 0.34, 1, back ? ['#988680', '#5e4f56', '#3a3038'] : ['#f4eadb', '#cdbcab', '#7d6c6c'], eat, i + 3); } }
+  };
+  // Fire Wheel: the jackal curled up in the middle of its hoop (it used to hang below it), the hoop thicker, and a
+  // ragged burnt track under it
+  FX_KINDS.ajWheel = (q, e, u, dt, t) => {
+    const a = e.a, V = e.V, s = ajS(V, a, t), K = ajWheelKeys(a), end = K[K.length - 1][0], on = smooth((s - 0.7) / 0.1) * (1 - smooth((s - end) / 0.12)); if (on <= 0) return;
+    const w = s < AJW.start ? { x: a.actor.x, y: a.actor.y, d: 0, vx: -1, vy: 0 } : ajWheelAt(a, Math.min(s, end - 1e-3)), R = AJW.R + 2, L1 = ajLt(a, 0), turn = bump(s, L1 + 0.2, 0.52), wob = Math.sin((s - L1 - 0.2) * 26) * 5 * turn;
+    const sq = clamp(Math.abs(w.vx) / (Math.hypot(w.vx, w.vy * 2.6) || 1), 0.28, 1), cx = w.x, cy = w.y - R - 1, dirx = w.vx >= 0 ? 1 : -1, roll = -dirx * w.d / R;
+    // what it leaves in the air behind it
+    if (s > AJW.start + 0.06 && s < end) { const P = []; for (let i = 0; i <= 10; i++) { const ss = s - i * 0.022; if (ss < AJW.start) break; const o = ajWheelAt(a, ss); P.push([o.x, o.y - 6 - i * 0.7]); } if (P.length > 3) A2FX.stream(q, P, { w: 8, t, seed: 6, hot: 0.55 }); }
+    e.st = e.st || {};
+    if (!e.drawn) {
+      e.drawn = true; ART.jackal.draw(Object.assign({}, AJ_P.ajWhBall), e.st, {}); ajAshen(e.st, 'wheel');
+      // (the middle of what is drawn, so it turns about itself)
+      const im = e.st.g.getImageData(0, 0, e.st.w, e.st.h).data; let lo = 1e9, hi = -1, l = 1e9, r = -1; for (let i = 3; i < im.length; i += 4) if (im[i]) { const x = (i >> 2) % e.st.w, y = Math.floor((i >> 2) / e.st.w); lo = Math.min(lo, y); hi = Math.max(hi, y); l = Math.min(l, x); r = Math.max(r, x); }
+      e.mid = [(l + r) / 2 + e.st.ox, (lo + hi) / 2 + e.st.oy]; e.fit = Math.min(1, (R - 1) * 2 / Math.max(r - l, hi - lo));
+    }
+    if (sq > 0.3) { const c = Math.cos(roll), z = Math.sin(roll); q.save(); q.translate(Math.round(cx), Math.round(cy)); q.scale((dirx > 0 ? -1 : 1) * sq * e.fit, e.fit); q.rotate((dirx > 0 ? -1 : 1) * roll); q.globalAlpha = on * clamp((sq - 0.3) / 0.2, 0, 1); q.drawImage(e.st.c, 0, 0, e.st.w, e.st.h, Math.round(e.st.ox - e.mid[0]), Math.round(e.st.oy - e.mid[1]), e.st.w, e.st.h); q.restore(); }
+    const rx = R * sq, len = 18, x0 = Math.round(cx - R - 16), y0 = Math.round(cy - R - len - 10);
+    skBlaze(q, x0, y0, 2 * R + 32, 2 * R + len + 18, (x, y) => {
+      const ly = (cy - y) / R, dx = (x - cx - wob * ly) / Math.max(2, rx), r = Math.hypot(dx, ly), d = Math.abs(r - 1) * Math.min(R, rx * 1.2 + 4); if (d > 4.6) return 0;
+      const ang = Math.atan2(ly, dx); return on * (1.15 - d / 4.6) * (0.85 + 0.2 * Math.cos(ang - (dirx > 0 ? Math.PI : 0)) + 0.25 * ajNoise(ang * 2 + w.d * 0.1, s * 4, 3));
+    }, { len, wind: -dirx * 0.28, seed: 61 + e.sd, t, wisp: 0.8 });
+  };
+  FX_KINDS.ajScorch = (q, e, u, dt, t) => {
+    const a = e.a, now = ajS(e.V, a, t), s = Math.min(now, e.sEnd), K = ajWheelKeys(a), out = clamp((dt - (e.life - 1)) / 1, 0, 1); if (s < AJW.start) return;
+    const n = Math.floor((s - AJW.start) * 90); let d0 = -9;
+    for (let i = 0; i <= n; i++) {
+      const ss = AJW.start + i / 90; if (ss > K[K.length - 1][0] - 0.2) break;
+      const w = ajWheelAt(a, ss); if (w.d - d0 < 1) continue; const step = Math.ceil(w.d - Math.max(d0, w.d - 9)) + 1; d0 = w.d;
+      const b = A2FX.vn(w.d * 0.13, 1, 11), g = now - ss, wd = Math.round(2 + 3.6 * b); if ((out > 0 && A2FX.vn(w.d * 0.1, 7, 12) < out * 1.1)) continue;
+      const x = Math.round(w.x), y = Math.round(w.y + 1 + (A2FX.vn(w.d * 0.2, 4, 13) - 0.5) * 3); q.fillStyle = '#140d11'; q.fillRect(x - 1, y - (wd >> 1), step + 1, wd); if (g < 0.9 * b + 0.15) { q.fillStyle = H5[g < 0.06 ? 0 : g < 0.16 ? 1 : g < 0.34 ? 2 : g < 0.6 ? 3 : 4]; q.fillRect(x, y, step, g < 0.2 ? 2 : 1); }
+    }
+  };
+  const ax43 = ART.jackal.actFx;
+  ART.jackal.actFx = function (V, a, t, due, dir) {
+    ax43.call(this, V, a, t, due, dir);
+    const id = a.id, T0 = a.t0, tg = a.target, H = a.actor;
+    if (id === 'ajTrail') {
+      const L1 = a.blows[0].L, L2 = a.blows[1].L;
+      if (due('43lap', T0 + AJT.tB)) for (const half of ['b', 'f']) Fx.kind('ajLapAsh', { a, V, half, floor: half === 'b', t0: T0 + AJT.tB, life: L1 - T0 - AJT.tB + 0.5 });
+      if (due('43ring', L1)) { Fx.kind('ajRingBurn', { x: tg.x, y: tg.y, t0: L1 + 0.05, life: 3 }); flakes(tg.x, tg.y - 30, L1 + 0.3, 14, { w: 50, fy: tg.y }); }
+      if (due('43over', L2)) { Fx.kind('ajFangs', { x: tg.x - dir * 3, y: tg.y - 24, dir, t0: L2 - 0.02, life: 0.24 }); blast({ x: tg.x - dir * 4, y: tg.y - 14, R: 24, t0: L2, a0: -200, a1: 20, n: 11, seed: 2 }); }
+      if (due('43land', L2 + 0.16)) { const o = ajTrailAt(a, L2 + 0.16 - T0); blast({ x: o.x, y: o.y, R: 17, sq: 0.6, t0: L2 + 0.16, hot: 0.6, life: 0.6 }); }
+    }
+    if (id === 'ajDouble') {
+      const L = a.blows[0].L, fake = L - AJ_FAKE, S = V.strikeAt(a), hd = !(a.done && a.bi === 0);
+      if (due('43stamp', T0 + 0.24)) { blast({ x: H.x + dir * 6, y: H.y, R: 25, sq: 0.7, t0: T0 + 0.24, seed: 3, hot: 0.8 }); burn(H.x + dir * 6, H.y, 11, T0 + 0.24); }
+      if (due('43ash', T0 + 0.44)) Fx.kind('ajCopyAsh', { a, V, floor: true, t0: T0 + 0.44, life: fake - T0 - 0.3 });
+      if (due('43burst', fake)) { blast({ x: S.x + dir * 10, y: S.y - 15, R: 33, a0: -200, a1: 20, n: 13, t0: fake, seed: 1, floor: false, life: 0.5, hot: 0.55 }); Fx.kind('a2Bank', { x: S.x + dir * 4, y: S.y, w: 24, r: 7, t0: fake + 0.22, life: 1.1, seed: 2 }); flakes(S.x + dir * 8, S.y - 22, fake + 0.1, 14, { fy: S.y }); }
+      if (hd && due('43bite', L)) { const c = A1FX.hit(V, a, a.blows[0], dir, 21, 2); if (c) { Fx.kind('ajFangs', { x: c.x, y: c.y, dir, s: 1.25, t0: L - 0.03, life: 0.26 }); blast({ x: c.x + dir * 4, y: c.y + 2, R: 27, a0: -215, a1: 35, n: 12, t0: L, seed: 2 }); V.lights.push({ x: c.x, y: c.y, r: 46, col: [255, 150, 60], a: 0.35, t0: L, life: 0.22 }); flakes(c.fx, c.fy - 26, L + 0.15, 9, { fy: c.fy }); } }
+    }
+    if (id === 'ajKick') {
+      const S = V.strikeAt(a), hx = lerp(H.x, S.x, 0.45) - 20, c = V.contactAt(a);
+      a.blows.forEach((b, i) => {
+        const k0 = T0 + b.def.kickAt;
+        if (due('43dig' + i, k0)) { blast({ x: hx + 8, y: H.y, R: 20 + i * 4, a0: dir < 0 ? -172 : -70, a1: dir < 0 ? -110 : -8, n: 6, t0: k0, seed: 1 + i, hot: 0.5, life: 0.55 }); if (!i) burn(hx + 10, H.y, 10, k0, { life: 2.8, hot: 1.6 }); }
+        if (a.done && i >= a.bi) return;
+        if (due('43pop' + i, b.L)) { blast({ x: c.x + 3, y: c.y + 4, R: 21 + i * 5, a0: -205, a1: 25, n: 10 + i, t0: b.L, seed: 1 + i, hot: 1.1 }); burn(tg.x - dir * 7 + i * 4, tg.y, 8 + i * 2, b.L + 0.08, { life: 1.9 }); if (i === 2) flakes(c.x, c.y - 10, b.L + 0.1, 12, { fy: tg.y }); }
+      });
+    }
+    if (id === 'ajDevil') a.blows.forEach((b, i) => {
+      if (a.done && i >= a.bi) return; const w = b.tgt || tg;
+      if (due('43wrap' + i, b.L - 0.06)) for (const half of ['b', 'f']) Fx.kind('ajWrap', { x: w.x, y: w.y, half, floor: half === 'b', t0: b.L - 0.06, life: 0.36 });
+      if (due('43dv' + i, b.L)) { blast({ x: w.x, y: w.y - 4, R: 26, t0: b.L, n: 9, seed: 1 + i, hot: 0.7 }); if (b === a.blows[a.blows.length - 1]) { flakes(w.x, w.y - 40, b.L + 0.25, 18, { w: 34, h: 40, life: 2, fy: w.y }); Fx.kind('a2Bank', { x: w.x, y: w.y, w: 30, r: 8, t0: b.L + 0.5, life: 1.2, seed: 3, dir }); } }
+    });
+    if (id === 'ajWheel') {
+      a.blows.forEach((b, i) => {
+        if (a.done && i >= a.bi) return;
+        if (due('43roll' + i, b.L)) { const c = A1FX.hit(V, a, b, dir, 18, i ? -4 : 4); if (c) { blast({ x: c.x, y: c.y + 6, R: 25 + i * 8, a0: -210, a1: 30, n: 12, t0: b.L, seed: 2 + i, hot: 1.2 }); burn(c.fx, c.fy, 13 + i * 4, b.L + 0.04); flakes(c.fx, c.fy - 24, b.L + 0.15, 9, { fy: c.fy }); } }
+      });
+      if (due('43lit', T0 + 0.72)) blast({ x: H.x, y: H.y, R: 26, sq: 0.6, t0: T0 + 0.72, seed: 1, hot: 1.1 });
+    }
+  };
+}

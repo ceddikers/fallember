@@ -1,5 +1,5 @@
 'use strict';
-// Storm Kite (area 2 act 2): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/16-monsters.md
+// Storm Kite (area 2 act 2): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/done/16-monsters.md
 //
 // A ray that rides the storm wind over the Ashfall Steppe. It never lands: it rows itself through the air on the
 // ripple of its wing-fins, and its one weapon besides its body is the lightning that crackles along their edges.
@@ -64,7 +64,7 @@ Object.assign(MOVES, {
   // before its blow lands: the gust it throws has the floor to cross. spread: each gust at one of the party, picked
   // at random (engine.js).
   ktGale: {
-    name: 'Gale', who: 'kite', ranged: true, spread: true, delay: 1.2,
+    name: 'Gale', who: 'kite', ranged: true, spread: true, delay: 1.2, noStatic: true,
     lead: [[0.2, 'gaRise', 0.2]],
     blows: [
       { at: 1.46, input: 'guard', wt: 5, str: 0.46, slow: 1, wind: -0.8, sfx: 'ktRear', body: true, gust: 1,
@@ -79,7 +79,7 @@ Object.assign(MOVES, {
 });
 
 KITS.kite = {
-  name: 'Storm Kite', art: 'kite', hp: 820, stats: { str: 38, def: 8, res: 22, spd: 30, eva: 25 }, stagger: 22,
+  name: 'Storm Kite', art: 'kite', storm: true, hp: 820, stats: { str: 38, def: 8, res: 22, spd: 30, eva: 25 }, stagger: 22,
   weak: ['frost'], resist: ['storm', 'wind'],
   moves: ['ktGlide', 'ktLash', 'ktBolt', 'ktGale'], ai: (F, u) => aiMix(F, u, ['ktGlide', 'ktLash', 'ktGale', 'ktBolt']),
 };

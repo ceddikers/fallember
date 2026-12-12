@@ -6,7 +6,7 @@
 // The shop and the campfire open on a row of big tiles, each with its own picture. A tile with a list behind it
 // (the shop's boons, its supplies) opens that list as its own small menu, with Back (Shift, Backspace, a right click) to the
 // tiles. A tile that is one thing (rest, train, talk, go home, sleep) does it at once, and while it is lit the
-// panel under the tiles says what it will do (at a rest: everyone's health now and after).
+// panel under the tiles says what it will do (a rest's healing shows on the party's HP bars: RunUI.healShown).
 // RunUI.noHub (tests and the autorun bot): the old lists, as before.
 
 // ---------------------------------------------------------------- the pictures
@@ -222,7 +222,7 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
     hover(x, y) {
       if (this.hubOn() && !this.sub) {
         const ic = (this.icons || []).find(q => x >= q.x && x < q.x + 22 && y >= q.y && y < q.y + 22); this.tipBoon = ic ? ic.id : null;
-        const wr = (this.whoRows || []).find(r => x >= 8 && x < 150 && y >= r.y0 && y < r.y1);
+        const wr = (this.whoRows || []).find(r => x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1);
         if (wr && wr.i !== this.who) { this.who = wr.i; Sfx.play('uiMove'); }
         const i = this.tileAt(x, y);
         if (i >= 0 && i !== this.sel) { this.sel = i; Sfx.play('uiMove'); }
@@ -241,10 +241,11 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
       return base.click.call(this, x, y, button);
     },
     // where the tiles sit: the shop's high under its gold line, the fire's low, clear of the fire itself
+    // (plan 40) in the new interface's content column, right of the party panel
     tileLayout() {
       const n = Math.max(1, this.tiles().length), rest = this.mode === 'rest';
-      const X = 212, W = 404, gap = 8, w = Math.min(rest ? 96 : 120, Math.floor((W - gap * (n - 1)) / n)), h = rest ? 76 : 100;
-      const x0 = Math.round(X + (W - (n * w + gap * (n - 1))) / 2), y = rest ? 122 : 124;          // (the fire's tiles sit over the trees, clear of the fire and the party)
+      const X = 196, W = 414, gap = 10, w = Math.min(rest ? 96 : 124, Math.floor((W - gap * (n - 1)) / n)), h = rest ? 80 : 104;
+      const x0 = Math.round(X + (W - (n * w + gap * (n - 1))) / 2), y = rest ? 118 : 112;          // (the fire's tiles sit over the trees, clear of the fire and the party)
       return { y, h, w, boxes: Array.from({ length: n }, (_, i) => ({ x: x0 + i * (w + gap), y, w, h })) };
     },
     drawChoices(t) {
@@ -252,47 +253,46 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
       if (this.hubOn() && this.sub) this.drawSubHead();
       if (this.hubOn() && !this.sub) this.drawTiles(t);
     },
-    // over a tile's list: its picture and name, so it's clear where you are
+    // over a tile's list: its picture and name on a small blade, so it's clear where you are
     drawSubHead() {
-      const L = this.layout(), y = (L.ys[0] || 130) - 30, open = UIA.since('run.screen', this.n), k = uiEase(open, 0.15);
+      const L = this.layout(), y = (L.ys[0] || 130) - 26, open = UIA.since('run.screen', this.n), k = r2In(open, 0.25), g = UI.g;
       if (k <= 0) return;
-      UI.g.globalAlpha = k;
-      UI.g.drawImage(hubIcon(this.sub), 0, 0, 48, 48, 213, y - 9, 18, 18);
-      uiText(HUB_NAMES[this.sub].toUpperCase(), 234, y + 4, { color: '#ffd08a', edge: 'line', track: 2 });
-      uiText('SHIFT back', 612, y + 4, { color: HY.dim, edge: 'line', align: 'right' });
-      UI.g.globalAlpha = 1;
+      const nm = HUB_NAMES[this.sub].toUpperCase(), w = uiTextW(nm) + 52, x = L.X - (1 - k) * 120;
+      slab(g, x + 3, y - 9, w, 20, 6, '#05040a'); blade(g, x, y - 12, w, 20, 6, 6, steel);
+      g.drawImage(hubIcon(this.sub), 0, 0, 48, 48, x + 10, y - 11, 18, 18);
+      uiText(nm, x + 32, y + 2, { color: CREAM, track: 2 });
     },
     drawTiles(t) {
-      const s = Run.s, T = this.tiles(), TL = this.tileLayout(), g = UI.g, w = UIA.now(), open = UIA.since('run.screen', this.n);
+      const s = Run.s, T = this.tiles(), TL = this.tileLayout(), g = UI.g, open = UIA.since('run.screen', this.n);
       const ps = UIA.since('run.sel', this.n + ':' + this.sel), sel = clamp(this.sel, 0, T.length - 1);
-      // what may be chosen, over the tiles
-      const rule = this.rule(), rk = uiEase(open - 0.05, 0.15);
-      if (rule && rk > 0) { g.globalAlpha = rk; uiText(rule.toUpperCase(), TL.boxes[0].x + 2, TL.y - 8, { color: '#ffd27a', edge: 'line', track: 1 }); g.globalAlpha = 1; }
-      T.forEach((tile, i) => {
-        const b = TL.boxes[i], q = open - 0.1 - i * 0.07, k = uiEase(q, 0.14);
-        if (k <= 0) return;
-        const on = i === sel, hop = on ? -Math.round(3 * uiBack(ps, 0.12)) : 0, yy = b.y + Math.round((1 - k) * 24);
-        g.globalAlpha = k;
-        uiCut(b.x, yy, b.w, b.h, { cut: 'left', lean: 8, fade: 10, hot: on ? true : 'dull', lift: on ? 0.6 : 0, embers: on ? 3 : 0, a: on ? 0.96 : 0.82 });
+      // (plan 40) what may be chosen is said along the foot; the tiles are coal slabs, the lit one heated steel
+      const order = T.map((_, i) => i).filter(i => i !== sel).concat([sel]);
+      for (const i of order) {
+        const tile = T[i], b = TL.boxes[i], k = r2In(open - 0.1 - i * 0.06, 0.3);
+        if (k <= 0) continue;
+        const on = i === sel, lift = on ? Math.round(4 * r2In(ps, 0.22)) : 0, yy = b.y + Math.round((1 - k) * 40) - lift;
+        g.save(); g.globalAlpha = clamp(k, 0, 1);
+        if (on) r2Blade(g, b.x - 2, yy - 2, b.w + 4, b.h + 4, ps, { lean: 10, tip: 0, mark: false });
+        else { r2Slab(g, b.x, yy, b.w, b.h, { lean: 10, tick: false, col: this.mode === 'rest' ? 'rgba(20,14,15,0.9)' : '#191213' }); }
+        const cx = b.x + Math.round(b.w / 2) + 3, iy = yy + (this.mode === 'rest' ? 6 : 10);
         // a soft light behind the picture when lit
-        const cx = b.x + Math.round(b.w / 2) + 3, iy = yy + (this.mode === 'rest' ? 6 : 12) + hop;
-        if (on) { for (let r = 30; r > 0; r -= 3) { g.globalAlpha = k * 0.05; g.fillStyle = HY.hot[1]; g.beginPath(); g.arc(cx, iy + 24, r, 0, Math.PI * 2); g.fill(); } g.globalAlpha = k; }
+        if (on) { for (let r = 30; r > 0; r -= 3) { g.globalAlpha = 0.06; g.fillStyle = HOT[1]; g.beginPath(); g.arc(cx, iy + 24, r, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1; }
         g.drawImage(hubIcon(tile.id), cx - 24, iy);
-        const name = HUB_NAMES[tile.id] || tile.id, ny = iy + 48 + 10 - hop;
-        uiText(name, cx, ny, { color: on ? '#ffffff' : HY.cream, align: 'center', edge: 'line' });
+        const name = (HUB_NAMES[tile.id] || tile.id).toUpperCase(), ny = iy + 48 + 11;
+        uiText(name, cx, ny, { color: on ? HOT[0] : CREAM, align: 'center', track: 1 });
         // a short line under the name: how many there are, or what it costs
         const tag = this.tileTag(tile);
         if (tag && b.h > 90) uiText(tag.text, cx, ny + 13, { color: tag.col || (on ? HY.gold : HY.dim), align: 'center' });
-        if (on) uiTrail(b.x + 4, yy + b.h + 2, Math.round(b.w * 0.8), uiEase(ps, 0.12));
-        g.globalAlpha = 1;
-      });
-      // what the lit tile does, under the tiles
+        g.restore();
+      }
+      // what the lit tile does, on a panel under the tiles (at the fire: above them, under the title)
       const tile = T[sel], dk = uiEase(open - 0.3, 0.2);
       if (!tile || dk <= 0) return;
       g.globalAlpha = dk;
-      const rest = this.mode === 'rest', lines = this.tileWords(tile).slice(0, rest ? 2 : 3), dy = rest ? 88 : TL.y + TL.h + 14;          // (at the fire: above the tiles, under the title)
-      if (rest) { const bw = Math.max(...lines.map(l => uiTextW(l.text))) + 24; uiBox(Math.round(414 - bw / 2), dy - 10, bw, lines.length * 12 + 4, 'rgba(14,7,6,0.72)'); }
-      lines.forEach((l, j) => uiText(l.text, 414, dy + j * 12, { color: l.col || HY.body, align: 'center', edge: 'line' }));
+      const rest = this.mode === 'rest', lines = this.tileWords(tile).slice(0, rest ? 2 : 3), dy = rest ? 86 : TL.y + TL.h + 24;
+      const bw = Math.min(424, Math.max(...lines.map(l => uiTextW(l.text))) + 40);
+      r2Panel(g, Math.round(403 - bw / 2), dy - 13, bw, lines.length * 12 + 8, { lean: 8 });
+      lines.forEach((l, j) => uiText(l.text, 406, dy + j * 12, { color: l.col || HY.body, align: 'center' }));
       g.globalAlpha = 1;
     },
     tileTag(tile) {
@@ -309,10 +309,9 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
       if (tile.id === 'supplies') return [{ text: tile.rows.map(q => q.label).join('  ·  ') }];
       if (tile.id === 'leave') return [{ text: 'Back to the map. You can’t come back to this shop' }];
       if (tile.id === 'rest' || tile.id === 'sleep') {
-        // everyone's health now, and after
-        const P = runParty(s), f = typeof restShare === 'function' ? restShare(s, tile.id === 'sleep' ? 1 : REST_HEAL + (s.restMore || 0)) : tile.id === 'sleep' ? 1 : REST_HEAL + (s.restMore || 0), names = ['hero'].concat((s.party || []).map(p => p.kind));
-        const parts = P.map((p, i) => `${KITS[names[i]] ? KITS[names[i]].name : ''} ${p.hp} to ${Math.min(p.hpMax, p.hp + Math.round(p.hpMax * f))}`);
-        return [{ text: r.label }, { text: parts.join('   '), col: HY.gold }].concat(r.sub && tile.id === 'sleep' ? [{ text: r.sub, col: HY.dim }] : []);
+        // (2026-12-13) how much is shown on the HP bars at the left (RunUI.healShown), so the words only say what happens
+        const full = runParty(s).every(p => p.hp >= p.hpMax), then = tile.id === 'sleep' ? r.sub : 'Then you move on';
+        return [{ text: full ? 'Everyone is already at full HP' : !r.heal ? 'Resting heals nothing while you hold Burning Pact' : tile.id === 'sleep' ? 'Everyone heals in full' : 'Everyone heals' }, { text: then, col: HY.dim }];
       }
       if (tile.id === 'train') return [{ text: 'Learn one boon at random. Then you move on' }];
       if (tile.id === 'talk') return [{ text: 'Hear what the others have to say. Free' }];

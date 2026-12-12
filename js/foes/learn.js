@@ -370,14 +370,15 @@ lnChain(ART.fogfang, (V, a, t, due, dir) => {
     const tg = b.tgt || a.target, m = mouth(i ? 'llHowl' : 'llCroon'), T = b.L - 0.62, big = i === 1;
     // the howl leaves the jaws as a soft body of pale green fog that rolls low over the floor and swells as it goes,
     // breaking over the one it falls on as the blow lands
+    // (v0.89.1, plan 43: the puffs that reach them, and the burst on them, clear quickly, so nobody is lost in it)
     // (one body: each puff overlaps the last and lives on until the wave has broken, so it never reads as dots)
     for (let k = 0; k < 9; k++) {
       const f = k / 8, at = T + f * 0.56;
-      if (due('w' + i + k, at)) lnMist({ x: lerp(m.x - 4, tg.x + 6, f), y: lerp(m.y + 6, tg.y - 8, f), ground: lerp(a.actor.y, tg.y, f) + 1, w: 14 + f * (big ? 18 : 12), h: 10 + f * (big ? 12 : 8), n: 6, life: 1.5 - f * 0.3 + (big ? 0.4 : 0), grow: 0.3, hold: 0.5, rise: 2, drift: -18 + f * 10, dens: 0.8 + (big ? 0.15 : 0), pal: LN_SLEEP, t0: at, seed: 170 + i * 10 + k });
+      if (due('w' + i + k, at)) lnMist({ x: lerp(m.x - 4, tg.x + 6, f), y: lerp(m.y + 6, tg.y - 8, f), ground: lerp(a.actor.y, tg.y, f) + 1, w: 14 + f * (big ? 18 : 12), h: 10 + f * (big ? 12 : 8), n: 6, life: f > 0.7 ? 0.7 : 1.5 - f * 0.3 + (big ? 0.4 : 0), grow: 0.3, hold: 0.5, rise: 2, drift: -18 + f * 10, dens: 0.8 + (big ? 0.15 : 0), pal: LN_SLEEP, t0: at, seed: 170 + i * 10 + k });
     }
     if (due('l' + i, b.L)) {
       const tv = V.of(tg);
-      lnMist({ x: tv.x, y: tv.y - 12, ground: tv.y + 1, w: big ? 22 : 14, h: big ? 20 : 14, n: 6, life: big ? 1.8 : 1.1, grow: 0.2, hold: 0.5, rise: 5, drift: 2, dens: 1, pal: LN_SLEEP, t0: b.L, seed: 190 + i });
+      lnMist({ x: tv.x, y: tv.y - 12, ground: tv.y + 1, w: big ? 22 : 14, h: big ? 20 : 14, n: 6, life: big ? 0.6 : 0.45, grow: 0.2, hold: 0.2, rise: 5, drift: 2, dens: 0.85, pal: LN_SLEEP, t0: b.L, seed: 190 + i });
       V.lights.push({ x: tv.x, y: tv.y - 20, r: big ? 44 : 30, col: [150, 230, 200], a: big ? 0.24 : 0.16, t0: b.L, life: big ? 0.5 : 0.25 });
     }
   });

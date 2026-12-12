@@ -1,6 +1,6 @@
 'use strict';
 // The Hunter (the mother Duskwing): her moves, her kit, the carry and her test fights (data only: tools/check.js loads
-// this in Node). docs/plan/18-finish-area-1.md section 3, docs/plan/12-story.md section 8 ("The hunter"). Drawn in
+// this in Node). docs/plan/done/18-finish-area-1.md section 3, docs/plan/12-story.md section 8 ("The hunter"). Drawn in
 // js/foes/hunter.js. It replaces act2.js's stand-in (the Duskwing recoloured at 1.3x: huRake, huFlurry, huStorm, huSky).
 //
 // Far bigger than her flock, a scar over one eye. From act 2 she drops into one fight a run (act2.js hunterJoins),
@@ -116,12 +116,12 @@ Object.assign(MOVES, {
     tail: [[0.45, 'huLsTurnBack', 0.3], [0.95, 'huBack', 0.5], [1.35, 'home', 0.4, 'out']], end: 1.4,
   },
   huBuffet: {
-    name: 'Wing Buffet', who: 'hunter', ranged: true, spread: 'row', delay: 1.2,
+    name: 'Wing Buffet', who: 'hunter', ranged: true, spread: 'row', mix: true, delay: 1.2,
     lead: [[0.4, 'huBfRise', 0.4], [0.9, 'huBfHigh', 0.5, 'out']],
     blows: [
       { at: 1.6, input: 'guard', wt: 9, str: 0.42, wind: -0.5, sfx: 'huBuffet', body: true, slow: 1, gust: true,
-        keys: [[-0.5, 'huBfHigh2', 0.2], [0, 'huBfDown', 0.14, 'in'], [0.12, 'huBfDownF', 0.12, 'out']] },
-      { at: 1.8, input: 'guard', wt: 9, str: 0.42, body: true, slow: 1, gust: true, keys: [[0, 'huBfDownF2', 0.04]] },
+        keys: [[-0.5, 'huBfHigh2', 0.2], [-0.15, 'huBfCoil', 0.35], [0, 'huBfDown', 0.14, 'in'], [0.12, 'huBfDownF', 0.12, 'out']] },
+      { at: 1.8, input: 'guard', wt: 9, str: 0.42, body: true, slow: 1, gust: true, keys: [[0, 'huBfDownF2', 0.04, 'out']] },
       { at: 2.0, input: 'guard', wt: 9, str: 0.42, body: true, slow: 1, gust: true, keys: [[0, 'huBfHold', 0.04]] },
     ],
     tail: [[0.5, 'huBfSettle', 0.4], [1.0, 'home', 0.5, 'out']], end: 1.05,

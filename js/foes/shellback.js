@@ -1,5 +1,5 @@
 'use strict';
-// Shellback (area 1 act 1): how it is drawn, how it moves, and its effects. docs/plan/16-monsters.md
+// Shellback (area 1 act 1): how it is drawn, how it moves, and its effects. docs/plan/done/16-monsters.md
 //
 // A young one of the Shell Beast's kind, the size of a big dog. Low and wide: a back of six overlapping
 // stone-shell bands (a pill bug's, or an armadillo's), each one's rear edge lifted over the next and lit along
@@ -788,3 +788,294 @@ FALL.shellback = {
   cues: [[0.62, (V, v, t) => { Sfx.play('shThud'); Fx.dust({ x: v.x - 14, y: v.u.y, dir: 1, n: 5, t0: t }); Fx.dust({ x: v.x + 14, y: v.u.y, dir: -1, n: 5, t0: t }); LIFE.shake(V, t, 1.5, 0.2); }],
     [0.8, () => Sfx.play('shClack')]],
 };
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) area 1's foes: the shared pen
+// The effects renewal for act 1-3's common foes (the Shellback, Rockjaw, Sackhead, Quarry Ox, Millstone Man, Fogfang,
+// Mire Stalker, Lantern Moth and Mine Crawler), measured against Sable's (js/foes/sable-fx.js): each move gets a
+// wind-up that gathers, a trail as it travels, an impact that flashes, and an after that stays a moment (a mark on the
+// floor, debris settling). Each foe draws its own shapes in its own colours, in a block at the end of its own file,
+// chained after its actFx; these are only the pen they share. Here because this file loads before the others' (as LIFE
+// is in js/tusker.js). Nothing in it touches a blow: hits land when they did, for what they did.
+// ?vfx=old in the address leaves the renewal out, to film old against new.
+const A1FX = {
+  on: !(typeof location !== 'undefined' && /[?&]vfx=old\b/.test(location.search)),
+  // see-through only in quarter steps, whole pixels, as every foe's effects are
+  al(q, a) { q.globalAlpha = Math.round(clamp(a, 0, 1) * 4) / 4; },
+  px(q, x, y, c, a = 1) { if (a <= 0.12) return; A1FX.al(q, a); q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); q.globalAlpha = 1; },
+  ln(q, x0, y0, x1, y1, c, a = 1, w = 1) {
+    if (a <= 0.12) return;
+    A1FX.al(q, a); q.fillStyle = c;
+    const n = Math.max(1, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))), o = (w - 1) >> 1;
+    for (let i = 0; i <= n; i++) q.fillRect(Math.round(lerp(x0, x1, i / n)) - o, Math.round(lerp(y0, y1, i / n)) - o, w, w);
+    q.globalAlpha = 1;
+  },
+  // a filled shape, a row at a time
+  poly(q, P, c, a = 1) {
+    if (a <= 0.12) return;
+    let y0 = 1e9, y1 = -1e9; for (const p of P) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+    A1FX.al(q, a); q.fillStyle = c;
+    for (let y = Math.round(y0); y <= Math.round(y1); y++) {
+      const X = [];
+      for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length]; if ((A[1] <= y) !== (B[1] <= y)) X.push(A[0] + (y - A[1]) / (B[1] - A[1]) * (B[0] - A[0])); }
+      X.sort((m, n) => m - n);
+      for (let i = 0; i + 1 < X.length; i += 2) { const l = Math.round(X[i]), r = Math.round(X[i + 1]); q.fillRect(l, y, Math.max(1, r - l), 1); }
+    }
+    q.globalAlpha = 1;
+  },
+  // a pointed splinter from x, y along ang (degrees, 90 = down), len long and w wide at its thickest (a third of the way
+  // along), lit down one side: T = [outline, shade, face, lit edge]
+  shard(q, x, y, ang, len, w, T, a = 1) {
+    const c = Math.cos(ang * D2R), s = Math.sin(ang * D2R), m = len * 0.34, at = (d, o) => [x + c * d - s * o, y + s * d + c * o], h = w / 2;
+    if (T[0]) A1FX.poly(q, [at(-1, 0), at(m, -h - 1), at(len + 1, 0), at(m, h + 1)], T[0], a);
+    A1FX.poly(q, [at(0, 0), at(m, -h), at(len, 0), at(m, h)], T[1], a);
+    const up = c >= 0 ? -1 : 1;          // (the lit side is the upper one)
+    A1FX.poly(q, [at(0, 0), at(m, h * up), at(len, 0)], T[2], a);
+    const p0 = at(m, h * up), p1 = at(len * 0.9, 0); A1FX.ln(q, p0[0], p0[1], p1[0], p1[1], T[3], a);
+  },
+  // a thick arc of a circle (flattened by ry) from a0 to a1 degrees (0 = the way it faces, 90 = down), pointed at both
+  // ends, R its outer edge and w its thickness: T = [outer edge, light, deep]. eat 0..1: how far it has broken up
+  band(q, x, y, R, w, a0, a1, ry, dir, T, eat = 0, seed = 1, a = 1) {
+    const Y = Math.ceil(R * ry) + 1, lo = Math.min(a0, a1), sp = Math.abs(a1 - a0);
+    A1FX.al(q, a); if (a <= 0.12) { q.globalAlpha = 1; return; }
+    for (let yy = -Y; yy <= Y; yy++) for (let xx = -Math.ceil(R); xx <= Math.ceil(R); xx++) {
+      const dy = yy / ry, rad = Math.hypot(xx, dy); if (rad > R || rad < R - w - 1) continue;
+      let an = Math.atan2(dy, xx * dir) / D2R - lo; an = ((an % 360) + 360) % 360; if (an > sp) continue;
+      const th = sp >= 359 ? w : w * Math.pow(Math.sin(Math.PI * an / sp), 0.6), d = R - rad; if (d > th) continue;
+      const hx = Math.round(x) + xx, hy = Math.round(y) + yy;
+      if (eat > 0 && hash2(hx >> 1, hy >> 1, seed) < eat * 1.25 - 0.2 + (d / Math.max(1, th)) * 0.25 * eat) continue;
+      q.fillStyle = d < 1.2 ? T[0] : d < th * 0.55 ? T[1] : T[2]; q.fillRect(hx, hy, 1, 1);
+    }
+    q.globalAlpha = 1;
+  },
+  // where it is drawn now: a view it follows (e.v, with ox, oy) or a fixed point
+  at: e => (e.v ? { x: e.v.x + (e.ox || 0), y: e.v.y + (e.oy || 0) } : { x: e.x, y: e.y }),
+  // where a blow meets its fighter: on the side it came from, about 20 px up (the party are all one height)
+  hit(V, a, b, dir, up = 20, side = 6) { const v = V.of(b.tgt || a.target); return v ? { x: v.x - dir * side, y: v.u.y - up, fx: v.x, fy: v.u.y, v } : null; },
+  // a thrown point: from x0, y0 at vx and up (both a second) under g, stopped on the floor at fy (landed: how long it has lain)
+  fly(x0, y0, vx, up, g, dt, fy) {
+    const tl = (up + Math.sqrt(up * up + 2 * g * Math.max(0, fy - y0))) / g, T = Math.min(dt, tl);
+    return { x: x0 + vx * T, y: Math.min(fy, y0 - up * T + 0.5 * g * T * T), landed: dt > tl ? dt - tl : 0 };
+  },
+  // a faceted chunk of stone (sheet C05), about s across, turned by k (any whole number): T as shard's
+  chunk(q, x, y, s, k, T, a = 1) {
+    const r = s / 2 + 0.5, t0 = k * 0.7, P = []; for (let i = 0; i < 5; i++) { const an = t0 + i / 5 * TAU; P.push([x + Math.cos(an) * r * (i % 2 ? 0.8 : 1.1), y + Math.sin(an) * r * (i % 2 ? 1 : 0.75)]); }
+    A1FX.poly(q, P.map(p => [x + (p[0] - x) * (1 + 1.2 / r), y + (p[1] - y) * (1 + 1.2 / r)]), T[0], a); A1FX.poly(q, P, T[1], a);
+    A1FX.poly(q, P.map(p => [x - 0.4 + (p[0] - x) * 0.75, y - 0.6 + (p[1] - y) * 0.6]), T[2], a);
+    if (s >= 3) A1FX.ln(q, x - s * 0.3, y - s * 0.35, x + s * 0.15, y - s * 0.4, T[3], a);
+  },
+  // chunks thrown out of x, y: dt since; e: n, sp (how hard), up, dir (0 both ways), g, fy, size, seed; they lie a while, then go
+  debris(q, e, dt, T) {
+    for (let i = 0; i < e.n; i++) {
+      const h = j => hash2(i, j, e.seed), side = e.dir ? e.dir * (h(1) < 0.8 ? 1 : -0.5) : (i % 2 ? 1 : -1), fy = e.fy + Math.round((h(6) - 0.4) * 8);
+      const p = A1FX.fly(e.x + (h(5) - 0.5) * (e.w || 10), e.y, side * e.sp * (0.25 + h(2)), e.up * (0.5 + 0.7 * h(3)), e.g || 420, dt, fy), lie = (e.lie || 0.5) * (0.6 + 0.8 * h(7));
+      if (p.landed > lie) continue;
+      A1FX.chunk(q, p.x, p.y - 1, (e.size || 4) * (0.5 + 0.8 * h(4)), p.landed ? i : i + Math.floor(dt * 12), T, p.landed > lie * 0.7 ? 0.5 : 1);
+    }
+  },
+  // a round puff of dust or cloud, eaten away from its rim as k goes 0..1, lit from the upper left: T = [lit, mid, shade]
+  puff(q, x, y, r, k, T, seed, a = 1) {
+    const R = Math.ceil(r); A1FX.al(q, a); if (a <= 0.12) { q.globalAlpha = 1; return; }
+    for (let yy = -R; yy <= R; yy++) for (let xx = -R; xx <= R; xx++) {
+      const d = Math.hypot(xx, yy * 1.1) / r, hx = Math.round(x + xx), hy = Math.round(y + yy);
+      if (d > 1 || hash2(hx >> 1, hy >> 1, seed) < k * 1.25 - 0.25 + d * 0.25 * k) continue;
+      q.fillStyle = xx + yy < -r * 0.5 ? T[0] : xx + yy < r * 0.45 ? T[1] : T[2]; q.fillRect(hx, hy, 1, 1);
+    }
+    q.globalAlpha = 1;
+  },
+  // a bank of puffs rolling out along the floor from x, y (dir 0: both ways), w far, thinning as it goes (u 0..1)
+  bank(q, e, u, T) {
+    for (let i = 0; i < e.n; i++) {
+      const h = j => hash2(i, j, e.seed), side = e.dir || (i % 2 ? 1 : -1), go = easeOut(u) * (0.35 + 0.65 * h(1)), r = (e.r || 6) * (0.55 + 0.6 * h(2)) * (0.6 + 0.6 * easeOut(Math.min(1, u * 2)));
+      A1FX.puff(q, e.x + side * (4 + e.w * go), e.y - r * 0.7 - u * (e.rise || 5) * h(3), r, clamp((u - 0.08) / (0.55 + 0.35 * h(4)), 0, 1), T, e.seed + i * 7, u < 0.45 ? 1 : 0.75);
+    }
+  },
+  // cracks run out over the floor from x, y (a floor effect): n of them, r long, forking; lit in SEAM while they are hot
+  // (SEAM hot to cold), black under. hot: seconds they take to cool. straight 0..1: how little they wander
+  cracks(q, e, u, dt, SEAM) {
+    const grow = easeOut(clamp(dt / (e.grow || 0.12), 0, 1)), gone = clamp((u - 0.65) / 0.35, 0, 1), heat = clamp(dt / (e.hot || 0.9), 0, 1), seam = SEAM[Math.min(SEAM.length - 1, Math.floor(heat * SEAM.length))], wob = 1 - (e.straight || 0);
+    const run = (x, y, an, L, w, s) => {
+      for (let d = 0; d < L; d++) {
+        if (hash2(d, s, e.seed) < 0.25) an += (hash2(d, s + 1, e.seed) - 0.5) * 1.5 * wob;
+        x += Math.cos(an); y += Math.sin(an) * 0.34;
+        if (hash2(d, s + 5, e.seed) < gone * 1.3 - (1 - d / L) * 0.3) continue;
+        const ww = d < L * 0.45 ? w : 1;
+        q.fillStyle = '#060508'; q.fillRect(Math.round(x) - (ww >> 1), Math.round(y), ww, ww > 1 ? 2 : 1);
+        if (d < L * (1 - heat * 0.5) && heat < 1) { q.fillStyle = seam; q.fillRect(Math.round(x), Math.round(y), 1, 1); }
+        if (w > 1 && d === Math.round(L * 0.4)) run(x, y, an + (hash2(s, 8, e.seed) < 0.5 ? 0.8 : -0.8), L * 0.45, 1, s + 20);
+      }
+    };
+    for (let j = 0; j < e.n; j++) run(e.x, e.y, (e.a0 || 0) + (j / e.n) * TAU + (hash2(j, 1, e.seed) - 0.5) * 0.8 * wob, e.r * (0.6 + 0.5 * hash2(j, 2, e.seed)) * grow, 3, j * 31 + 3);
+  },
+  // a tooth: wide at the root (x, y), hooked over to a point len away, up or down (dn -1 or 1); T as a shard's
+  tooth(q, x, y, dn, len, w, T, a = 1, lean = 0) {
+    const tx = x + lean, ty = y + dn * len, mx = x + lean * 0.25, my = y + dn * len * 0.55;
+    A1FX.poly(q, [[x - w / 2 - 1, y - dn], [x + w / 2 + 1, y - dn], [mx + w * 0.36 + 1, my], [tx, ty + dn * 1.5], [mx - w * 0.36 - 1, my]], T[0], a);
+    A1FX.poly(q, [[x - w / 2, y], [x + w / 2, y], [mx + w * 0.34, my], [tx, ty], [mx - w * 0.34, my]], T[1], a);
+    A1FX.poly(q, [[x - w / 2, y], [x + w * 0.15, y], [mx + w * 0.05, my], [tx, ty], [mx - w * 0.34, my]], T[2], a);
+    A1FX.ln(q, x - w / 2 + 1, y, mx - w * 0.34 + 1, my, T[3], a);
+  },
+  // the path a point of its body really took over the last len seconds, from the move's own poses (as the Lantern Moth's
+  // lure does it), drawn as one ribbon, thin at the old end: o.pt(pose) is that point from its feet on the screen, facing
+  // the party. Call it every frame. (2026-12-12, the user: "no stray trail lines") It draws only in a strike: from o.pre
+  // seconds before a blow lands to just after it, and only while the point moves fast on the body itself; what the body
+  // travels does not count, so walking in and home leave nothing.
+  trail(V, a, t, o) {
+    if (a.done) return;
+    const b = a.blows.find(q => t > q.L - (o.pre || 0.2) && t < q.L + 0.05); if (!b) return;
+    const art = V.artOf(a.actor), K = art.keysOf ? art.keysOf(a, actionKeys(a)) : actionKeys(a), st = a.move.ranged ? a.actor : V.strikeAt(a), td = V.dispTime(a, t), from = Math.max(td - o.len, b.L - (o.pre || 0.2)); let P = [], L = 0, s0 = null;
+    for (let j = Math.ceil((td - from) * 90); j >= 0; j--) {
+      const p = poseAt(K, art.poses, art.rest, td - j / 90), s = o.pt(p, K, td - j / 90); if (!s) { P = []; L = 0; s0 = null; continue; }
+      if (s0) L += Math.hypot(s.x - s0.x, s.y - s0.y); s0 = s; P.push([lerp(a.actor.x, st.x, p.adv || 0) + s.x, lerp(a.actor.y, st.y, p.adv || 0) + s.y]);
+    }
+    if (P.length < 3 || L / ((P.length - 1) / 90) <= (o.min || 16) / o.len) return;
+    // the corners between two keys rounded off, the ends kept where the part really is
+    for (let k = 0; k < 4; k++) P = P.map((p, i) => !i || i === P.length - 1 ? p : [(P[i - 1][0] + p[0] * 2 + P[i + 1][0]) / 4, (P[i - 1][1] + p[1] * 2 + P[i + 1][1]) / 4]);
+    for (let k = 0; k < 2; k++) P = P.flatMap((p, i) => i ? [[P[i - 1][0] * 0.25 + p[0] * 0.75, P[i - 1][1] * 0.25 + p[1] * 0.75]].concat(i < P.length - 1 ? [[p[0] * 0.75 + P[i + 1][0] * 0.25, p[1] * 0.75 + P[i + 1][1] * 0.25]] : [p]) : [p]);
+    Fx.kind('a1Ribbon', { P, w: o.w, T: o.T, t0: t, life: 1 / 45, seed: Math.floor(t * 30) });
+  },
+  // afterimages of its own poses (view.js ghostsOf) while one of these moves drives it: M = { move: [from, to], seconds
+  // round its first blow }. Only then, so a walk home leaves none.
+  ghosts(art, tint, M) {
+    art.ghostTint = tint;
+    Object.defineProperty(art, 'ghosts', { configurable: true, get() {
+      const F = typeof View !== 'undefined' && View.F, A = F && F.act, w = A1FX.on && A && M[A.id]; if (!w || !A.blows[0]) return false;
+      const s = F.t - A.blows[0].L; return s > w[0] && s < w[1];
+    } });
+  },
+  // a light on the stage that swells through a wind-up, or flashes at a hit
+  glow(V, o) { V.lights.push(Object.assign({ a: 0.25, life: 0.16 }, o)); },
+};
+
+// the ribbon of a trail: T = [edge (the outer side), light, deep], broken up toward the old end
+FX_KINDS.a1Ribbon = (q, e) => {
+  // five strands side by side along the path, the outer one brightest, each worn away at its own place, over a thin veil
+  const P = e.P, n = P.length, W = e.w;
+  for (let s = 5; s >= 0; s--) for (let i = 1; i < n; i++) {
+    const k = i / (n - 1), A = P[i - 1], B = P[i], dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy); if (d < 0.5) continue;
+    const nx = -dy / d, ny = dx / d, veil = s === 5, off = veil ? 0 : (s / 4 - 0.5) * W * Math.pow(k, 0.6), r = veil ? Math.max(1, Math.round(W * Math.pow(k, 0.8))) : s === 0 && k > 0.5 ? 2 : 1;
+    if (!veil && hash2(i >> 2, s, e.seed) > 0.25 + k * 0.9) continue;
+    A1FX.al(q, veil ? 0.25 * k : 0.5 + 0.5 * k); q.fillStyle = e.T[veil ? 2 : s === 0 || (s === 2 && k > 0.8) ? 0 : s < 3 ? 1 : 2];
+    for (let j = 0; j < d; j++) { const x = Math.round(lerp(A[0], B[0], j / d) + nx * off), y = Math.round(lerp(A[1], B[1], j / d) + ny * off); if (veil && ((x + (y >> 1)) & 1 || y & 1)) continue; q.fillRect(x - (r >> 1), y - (r >> 1), r, r); }
+  }
+  q.globalAlpha = 1;
+};
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) the Shellback's renewal
+// Its one accent is the sea green in its seams, so every move gathers that light and spends it: motes run into the
+// seams on the wind-up; the bite is a hooked beak of light snapping shut; the claws leave three gouges; a crash throws
+// up the floor in plates like its own shell, over cracks that stay lit green a while; the ball leaves curved bands of
+// speed behind it; the spin is a toothed disc; and Shell Up locks with six plates snapping home. The old effects stay
+// under these.
+{
+  const V4 = ['#0b3a31', '#1f8a72', '#3ee0b8', '#b8ffe8'], ST = SH_STONE, X = A1FX, PLATE = [ST[0], ST[2], ST[3], ST[5]], DUST = ['#b8ad9c', '#8a8072', '#5e564c'], HOT = ['#f0fff8', V4[3], V4[2], V4[1], V4[0]];
+  // motes drawn in along curling paths, each a short comet, and a core that swells where they meet
+  FX_KINDS.a1sbGather = (q, e, u) => {
+    const c = X.at(e);
+    for (let i = 0; i < e.n; i++) {
+      const h = j => hash2(i, j, e.seed), late = h(1) * 0.45, k = (u - late) / (1 - late); if (k <= 0 || k >= 1) continue;
+      const tw = h(3) < 0.5 ? 1 : -1, P = kk => { const r = e.r * (1 - easeIn(kk)), an = h(2) * TAU + kk * 2.4 * tw; return [c.x + Math.cos(an) * r, c.y + Math.sin(an) * r * 0.75]; };
+      const p = P(k), b = P(Math.max(0, k - 0.1)), d = P(Math.max(0, k - 0.2));
+      X.ln(q, d[0], d[1], b[0], b[1], V4[1], 0.75); X.ln(q, b[0], b[1], p[0], p[1], V4[2], 1); X.ln(q, p[0], p[1], p[0], p[1], V4[3], 1, 2);
+    }
+    if (u > 0.4) { const s = 1 + 3 * smooth((u - 0.4) / 0.6); X.shard(q, c.x - s * 2, c.y, 0, s * 4, s, [null, V4[2], V4[2], V4[3]]); X.shard(q, c.x, c.y - s * 1.6, 90, s * 3.2, s, [null, V4[2], V4[3], '#ffffff']); }
+  };
+  // the bite: the beak in light, a long hook above and a short one below, shut in the first tenth; a white snap between them
+  FX_KINDS.a1sbBite = (q, e, u, dt) => {
+    const shut = easeIn(clamp(dt / 0.05, 0, 1)), k = clamp((u - 0.3) / 0.7, 0, 1), d = e.dir, gap = 9 * (1 - shut);
+    const hook = (s, L, H) => {
+      const y = e.y + s * (gap + 1), B = e.x - d * L * 0.6;
+      X.poly(q, [[B - d * 2, y + s * H], [B + d * L * 0.5, y + s * (H + 2)], [B + d * L, y + s * H * 0.5], [B + d * (L + 1), y - s * 3], [B + d * (L - 5), y + s * 2], [B + d * L * 0.4, y + s * H * 0.45]], ST[1], 1 - k);
+      X.poly(q, [[B, y + s * H], [B + d * L * 0.5, y + s * (H + 1)], [B + d * (L - 1), y + s * H * 0.5], [B + d * L, y - s * 2], [B + d * (L - 4), y + s * 3], [B + d * L * 0.4, y + s * H * 0.6]], u < 0.22 ? V4[3] : V4[2], 1 - k);
+    };
+    hook(-1, 20, 9); hook(1, 15, 6);
+    if (dt > 0.04 && dt < 0.16) { const L = 18 * (1 - (dt - 0.04) / 0.14); for (const an of [0, 180, 62, 242, -58, 122]) X.shard(q, e.x, e.y, an, an % 180 ? L * 0.7 : L, 4, [null, V4[3], '#ffffff', '#ffffff']); }
+    if (dt > 0.04) X.debris(q, { x: e.x, y: e.y, n: 6, sp: 90, up: 90, dir: d, fy: e.fy, size: 3, seed: e.seed, lie: 0.15 }, dt - 0.04, PLATE);
+  };
+  // the claws: three curved gouges torn down through him, thick in the middle, white then green then slate
+  FX_KINDS.a1sbRake = (q, e, u) => {
+    const head = easeOut(u / 0.22), eat = clamp((u - 0.35) / 0.65, 0, 1), T = u < 0.2 ? ['#ffffff', '#ffffff', V4[3]] : u < 0.5 ? ['#ffffff', V4[3], V4[2]] : [V4[3], V4[2], V4[1]];
+    for (let c = 0; c < 3; c++) X.band(q, e.x - e.dir * (26 - c * 6), e.y + (e.fl ? 6 : -6) + c * 3, 30, e.w - (c === 1 ? 0 : 1), e.fl ? 52 - 104 * head : -52, e.fl ? 52 : -52 + 104 * head, 0.85, e.dir, T, eat, e.seed + c);
+  };
+  // a crash: the floor thrown up in plates round it, each a splinter of slate lit green at its foot, then rubble and dust
+  FX_KINDS.a1sbBreak = (q, e, u, dt) => {
+    const rise = dt < 0.07 ? easeOut(dt / 0.07) : dt < 0.22 ? 1 : 1 - easeIn((dt - 0.22) / 0.26);
+    X.bank(q, { x: e.x, y: e.y, n: e.n * 2 + 4, w: e.r * 2.1, r: 4 + e.r * 0.07, seed: e.seed + 9 }, u, DUST);
+    if (rise > 0) for (let i = 0; i < e.n; i++) {
+      const f = e.n > 1 ? i / (e.n - 1) - 0.5 : 0, h = hash2(i, 1, e.seed), L = e.r * (0.65 + 0.6 * h) * (1.2 - Math.abs(f)) * rise; if (L < 2) continue;
+      const x = e.x + f * e.r * 1.3; X.shard(q, x, e.y + 1 + Math.abs(f) * -3, -90 + f * 95 + (h - 0.5) * 14, L, 5 + e.r * 0.14, PLATE);
+      if (dt < 0.2) X.shard(q, x, e.y - 1, -90 + f * 95, L * 0.4, 3, [null, V4[2], V4[2], dt < 0.08 ? '#ffffff' : V4[3]]);
+    }
+    X.debris(q, { x: e.x, y: e.y - 4, n: e.n, sp: 60 + e.r * 2, up: 110 + e.r * 1.6, fy: e.fy || e.y + 2, size: 4.5, seed: e.seed + 3, lie: 0.5 }, dt, PLATE);
+  };
+  // the shove of it: two bands of light bowed the way it was going, opening fast and breaking up
+  FX_KINDS.a1sbShock = (q, e, u) => {
+    for (let r = 0; r < 2; r++) { const k = clamp(u * 1.25 - r * 0.2, 0, 1); if (k <= 0) continue;
+      X.band(q, e.x - (e.flat ? 0 : e.dir * e.r * 0.5), e.y, e.r * (0.5 + 0.8 * easeOut(k)), (7 - r * 2) * (1 - k * 0.6), e.flat ? 0 : -62, e.flat ? 360 : 62, e.flat ? 0.34 : 1.05, e.dir, k < 0.2 ? ['#ffffff', V4[3], V4[3]] : k < 0.55 ? [V4[3], V4[2], V4[1]] : [V4[2], V4[1], V4[0]], clamp((k - 0.4) / 0.6, 0, 1), e.seed + r); }
+  };
+  FX_KINDS.a1sbCrack = (q, e, u, dt) => X.cracks(q, e, u, dt, HOT);          // what it leaves in the floor
+  FX_FLOOR.add('a1sbCrack');
+  // the ball's speed: curved bands left standing where its back edge was, thinning behind it
+  FX_KINDS.a1sbRoll = (q, e, u) => X.band(q, e.x, e.y, 19, 5 * (1 - u), 122, 238, 0.95, e.dir, u < 0.3 ? [V4[3], V4[2], V4[1]] : [V4[2], V4[1], V4[0]], clamp((u - 0.25) / 0.75, 0, 1), e.seed);
+  // the spin: a disc of teeth turning at shin height round it, faster and brighter as it winds up
+  FX_KINDS.a1sbSaw = (q, e, u, dt) => {
+    const c = X.at(e), on = Math.min(1, u * 3, (1 - u) * 8), n = 9, turn = dt * (6 + 10 * Math.min(1, u * 1.6));
+    X.band(q, c.x, c.y, 27, 3, 0, 360, 0.3, 1, [V4[2], V4[1], V4[1]], 1 - on * 0.75, Math.floor(dt * 20));
+    for (let i = 0; i < n; i++) { const an = turn * e.dir + i / n * TAU, cs = Math.cos(an), sn = Math.sin(an), x = c.x + cs * 26, y = c.y + sn * 8; X.shard(q, x, y, Math.atan2(cs * 0.3 * e.dir, -sn * e.dir) / D2R + 180, 11 * on, 4, [ST[0], V4[1], sn > 0 ? V4[3] : V4[2], '#ffffff'], sn > 0 ? 1 : 0.5); }
+  };
+  // Shell Up's lock: six plates of light stood off from it, then snapped home
+  FX_KINDS.a1sbPlates = (q, e, u) => {
+    const c = X.at(e), out = u < 0.5 ? easeOut(u / 0.5) : 1 - easeIn((u - 0.5) / 0.12), k = clamp((u - 0.6) / 0.4, 0, 1);
+    for (let p = 0; p < 6; p++) { const a0 = -170 + p * 27; X.band(q, c.x, c.y + 14, 34 + 14 * out, 5, a0, a0 + 23, 0.9, 1, u > 0.58 && u < 0.72 ? ['#ffffff', '#ffffff', V4[3]] : ['#ffffff', V4[2], V4[1]], k, e.seed + p); }
+  };
+  X.ghosts(ART.shellback, '#1f8a72', { shRoll: [-0.42, 0.02], shSnap: [-0.12, 0.02], shBounce: [-0.2, 1.6] });
+
+  const ax0 = ART.shellback.actFx;
+  ART.shellback.actFx = function (V, a, t, due, dir) {
+    ax0.call(this, V, a, t, due, dir);
+    const av = V.of(a.actor), id = a.id; if (!X.on || !av) return;
+    const G = [60, 240, 190], sd = 100 + ((a.t0 * 10) | 0);
+    const gather = (k, T, life, ox, oy, r, n) => { if (due('43g' + k, T)) { Fx.kind('a1sbGather', { v: av, ox: dir * ox, oy, r, n, t0: T, life, seed: sd + n }); X.glow(V, { follow: av, r: r + 20, col: G, a: 0.26, t0: T, life, grow: true }); } };
+    const crash = (k, T, x, y, r, n, life) => { if (due('43c' + k, T)) {
+      Fx.kind('a1sbCrack', { x, y: y + 1, r: r * 1.5, n: n + 2, t0: T, life, hot: 1.1, seed: sd + r }); Fx.kind('a1sbBreak', { x, y: y + 2, r, n, t0: T, life: 0.95, seed: sd + r + 1 });
+      X.glow(V, { x, y: y - 10, r: r * 2 + 24, col: [150, 255, 220], a: 0.36, t0: T }); } };
+    const shock = (k, T, x, y, r, flat) => { if (due('43w' + k, T)) Fx.kind('a1sbShock', { x, y, r, flat, dir, t0: T, life: flat ? 0.4 : 0.32, seed: sd + 5 }); };
+    const back = (k, T) => { if (due('43b' + k, T)) Fx.kind('a1sbRoll', { x: av.x - dir * 2, y: av.y - 15, dir, t0: T, life: 0.24, seed: sd + k }); };
+    a.blows.forEach((b, i) => {
+      if (a.done && i >= a.bi) return;
+      const c = X.hit(V, a, b, dir), L = b.L; if (!c) return;
+      if (id === 'shSnap') {
+        gather('s', L - 0.36, 0.34, 26, -15, 15, 9);
+        if (due('43b', L - 0.03)) { Fx.kind('a1sbBite', { x: c.x + dir * 2, y: c.y, dir, fy: c.fy + 2, t0: L - 0.03, life: 0.3, seed: sd }); X.glow(V, { x: c.x, y: c.y, r: 36, col: G, a: 0.34, t0: L }); }
+      }
+      if (id === 'shClaw') {
+        if (i === 0) gather('c', L - 0.44, 0.4, 20, -28, 16, 9);
+        if (i === 2) gather('d', L - 0.42, 0.38, 20, -32, 16, 9);
+        if (due('43r' + i, L - 0.03)) { Fx.kind('a1sbRake', { x: c.x + dir * 4, y: c.y, w: i === 4 ? 6 : 4, fl: i % 2, dir, t0: L - 0.03, life: i === 4 ? 0.42 : 0.3, seed: sd + i * 5 }); X.glow(V, { x: c.x, y: c.y, r: i === 4 ? 40 : 26, col: G, a: i === 4 ? 0.34 : 0.2, t0: L, life: 0.1 }); }
+        if (i === 4) crash('l', L + 0.02, c.fx - dir * 8, c.fy, 9, 3, 1.5);
+      }
+      if (id === 'shRoll') {
+        gather('t', a.t0 + 0.2, 0.75, 0, -15, 28, 16);
+        for (let k = 0; k < 9; k++) back(k, L - 0.36 + k * 0.04);
+        shock('r', L, c.x, c.y, 24); crash('r', L, c.fx - dir * 6, c.fy, 15, 5, 1.8);
+      }
+      if (id === 'shSlam') {
+        gather('u', L - 1.3, 1.24, 14, -44, 32, 20);
+        crash('m', L, c.fx - dir * 10, c.fy, 26, 8, 2.3); shock('m', L, c.fx - dir * 10, c.fy + 1, 46, true);
+      }
+      if (id === 'shSpin') {
+        if (i === 0 && due('43sw', a.t0 + 1.0)) { Fx.kind('a1sbSaw', { v: av, oy: -6, dir, t0: a.t0 + 1.0, life: (a.blows[2] || b).L - a.t0 - 0.9, seed: sd }); X.glow(V, { follow: av, r: 48, col: G, a: 0.22, t0: a.t0 + 1.0, life: 0.9, grow: true }); }
+        if (i === 2) { shock('s', L, c.x, c.fy - 10, 22); crash('s', L, c.fx - dir * 6, c.fy, 12, 4, 1.4); } else if (due('43q' + i, L)) Fx.kind('a1sbRake', { x: c.x + dir * 4, y: c.fy - 8, w: 4, fl: i, dir, t0: L, life: 0.24, seed: sd + i });
+      }
+      if (id === 'shBounce') {
+        if (i === 0) gather('o', a.t0 + 0.2, 0.75, 0, -15, 28, 16);
+        if (i === 2) gather('p', L - 0.62, 0.5, 0, -16, 24, 12);
+        crash('o' + i, L, c.fx - dir * 6, c.fy, i === 2 ? 24 : 9, i === 2 ? 8 : 3, i === 2 ? 2.2 : 1.1);
+        if (i === 2) shock('o', L, c.fx, c.fy + 1, 42, true);
+      }
+    });
+    if (id === 'shShell') {
+      gather('h', a.t0 + 0.68, 0.84, 0, -20, 38, 24);
+      if (due('43k', a.t0 + 1.2)) Fx.kind('a1sbPlates', { v: av, oy: -22, t0: a.t0 + 1.2, life: 0.6, seed: sd });
+    }
+  };
+}

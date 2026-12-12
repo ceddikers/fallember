@@ -14,7 +14,9 @@ const Music = {
     const s = App.screen;
     if (s === 'title') return 'title';
     if (s === 'cutscene') return this.scene();          // (v0.53.x) each story scene has its music; the opening rides on the main theme
-    if (s === 'town') return 'street';
+    // (plan 41 step 5) the street keeps its song; every town menu (Gate, gear, Forge, Stall, Archive, Storehouse...) has
+    // the quiet menu piece. Score.want keeps a song that is already playing, so moving between menus never restarts it.
+    if (s === 'town') return typeof Town !== 'undefined' && Town.mode && Town.mode !== 'street' && Town.mode !== 'home' ? 'menu' : 'street';
     if (s === 'run') return this.stop();
     if (s !== 'fight' || !App.F) return null;
     const F = App.F, has = k => F.units.find(u => u.kind === k);
@@ -41,6 +43,21 @@ const Music = {
     // (plan 21) Sable: "The Slow Hour", then "The Other Side" as her world opens (js/foes/sable-moves.js, saWorld)
     const sa = has('sable');
     if (sa) return sa.down || (sa.mem && sa.mem.worldAt && F.t >= sa.mem.worldAt.lift) ? 'boss-sable-2' : 'boss-sable';
+    // (plan 44) the Ink Master: "Hold Still", then "The Long Scroll". The turn is asked for as she drops the scroll, so that the
+    // two-bar rise ends about where the line she painted gets up and gallops (js/foes/inkscroll.js, ikHerdT)
+    const ik = has('inkmaster');
+    if (ik) return ik.down || (ik.mem && ik.mem.scrolled && !(F.act && F.act.id === 'ikScroll' && F.t < F.act.t0 + 0.7)) ? 'boss-inkmaster-2' : 'boss-inkmaster';
+    // (plan 44) Six-Shot: "Six Left", then "High Noon" from the turn he fans the hammer
+    const six = has('sixshot');
+    if (six) return six.down || (six.mem && (six.mem.fanned || six.mem.nooned)) ? 'boss-sixshot-2' : 'boss-sixshot';
+    // (plan 25) the Black Sun: "Seven Swords" on the ground, "Over the Hills" from the take-off, "Not a Sound" while he lies
+    // there, and "The Hundred-Year Flame" from the moment he moves (js/songs/boss-blacksun.js)
+    const bs = has('blackSun');
+    if (bs) {
+      const m = bs.mem || {}, on = F.act && F.act.actor === bs ? F.act.id : '';
+      if (bs.down || m.st === 3 || on === 'blkWake' || on === 'blkAnswer') return 'boss-blacksun-2';
+      return m.dead ? 'boss-blacksun-dead' : m.st === 2 || on === 'blkSky' ? 'boss-blacksun-sky' : 'boss-blacksun';
+    }
     if (App.runKind === 'boss' && !has('hunter')) return this.turned(F) ? 'boss-2' : 'boss';          // (v0.66.0: the hunter's nest plays her theme)
     // (v0.53.x) the Hunter dropping into a fight takes it over: "Wings at Dusk", "Into the Storm" from her half health
     const hu = has('hunter');
@@ -72,7 +89,7 @@ const Music = {
     if (m === 'over') return rs && (rs.result === 'won' || rs.result === 'home') ? 'title' : 'fallen';
     // (v0.53.x) the camp between acts, and the scenes played at a fire, have the campfire's own lullaby
     if (m === 'rest' && ((rs && rs.actCamp) || (typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.kind === 'scene'))) return 'camp';
-    if (m === 'event' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'scene') return Crossroads.song();          // (v0.65.0) quiet once she looks up
+    if (m === 'event' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'scene') return RoadEv.scene().song();          // (v0.65.0) quiet once she looks up
     if (m === 'shop' || m === 'rest' || m === 'event') return m;
     if (m === 'reward' && RunUI.reward && RunUI.reward.title === 'TREASURE') return 'treasure';
     return 'road';
@@ -84,23 +101,31 @@ const Music = {
     return foes.some(u => u.down) || hp <= max / 2;
   },
   // What may come next from each song, loaded ahead so a fight never starts in silence
-  NEXT: { title: ['street', 'yard', 'story'], street: ['road', 'fight', 'yard'], road: ['fight', 'won', 'fallen', 'elite', 'elite-ogre', 'elite-stag', 'elite-roof', 'elite-wardens', 'elite-smith', 'fight-ash', 'boss-rival-b', 'boss', 'boss-shell', 'shop', 'rest', 'event', 'treasure', 'fight-mist', 'fight-deep', 'boss-trio', 'boss-duskwing', 'boss-stranger', 'boss-sable', 'boss-bearer', 'bells', 'camp', 'story', 'ember'],
+  NEXT: { title: ['street', 'menu', 'yard', 'story'], street: ['menu', 'road', 'fight', 'yard'], menu: ['street', 'road', 'fight', 'yard'], road: ['fight', 'won', 'fallen', 'elite', 'elite-ogre', 'elite-stag', 'elite-roof', 'elite-wardens', 'elite-smith', 'fight-ash', 'boss-rival-b', 'boss', 'boss-shell', 'shop', 'rest', 'event', 'treasure', 'fight-mist', 'fight-deep', 'boss-trio', 'boss-duskwing', 'boss-stranger', 'boss-sable', 'boss-inkmaster', 'boss-blacksun', 'boss-bearer', 'bells', 'camp', 'story', 'ember'],
     fight: ['won', 'fallen', 'road'], elite: ['won', 'fallen'], 'elite-ogre': ['won', 'fallen'], 'elite-stag': ['won', 'fallen'], 'elite-roof': ['won', 'fallen'], 'elite-wardens': ['won', 'fallen'], 'fight-mist': ['won', 'fallen'], 'fight-deep': ['won', 'fallen'], bells: ['won', 'fallen'], yard: ['won', 'story', 'street'],
     boss: ['boss-2', 'won', 'fallen'], 'boss-2': ['won', 'fallen'], 'boss-shell': ['boss-shell-2', 'won', 'fallen'], 'boss-shell-2': ['won', 'fallen', 'lantern'],
     'boss-trio': ['boss-trio-2', 'won', 'fallen'], 'boss-trio-2': ['won', 'fallen', 'lantern'], 'boss-rival': ['boss-rival-2', 'won', 'fallen', 'story'], 'boss-rival-2': ['won', 'fallen', 'story'],
     'boss-rival-b': ['boss-rival-b-2', 'won', 'fallen', 'story'], 'boss-rival-b-2': ['won', 'fallen', 'story'], 'elite-smith': ['won', 'fallen'], 'fight-ash': ['won', 'fallen', 'road'],          // (plan 25)
+    'boss-inkmaster': ['boss-inkmaster-2', 'won', 'fallen', 'road'], 'boss-inkmaster-2': ['won', 'fallen', 'road'],          // (plan 44)
+    'boss-sixshot': ['boss-sixshot-2', 'won', 'fallen', 'road'], 'boss-sixshot-2': ['won', 'fallen', 'road'],
+    'boss-blacksun': ['won', 'fallen'], 'boss-blacksun-sky': ['boss-blacksun-dead', 'won', 'fallen'], 'boss-blacksun-dead': ['won', 'fallen'], 'boss-blacksun-2': ['won', 'fallen', 'story'],
     'boss-sable': ['boss-sable-2', 'won', 'fallen', 'road'], 'boss-bearer': ['boss-bearer-2', 'won', 'fallen', 'lantern'], 'boss-bearer-2': ['won', 'fallen', 'lantern'], 'boss-sable-2': ['won', 'fallen', 'road'],
     'boss-stranger': ['boss-stranger-2', 'boss-stranger-vigil', 'won', 'fallen', 'lantern'], 'boss-stranger-2': ['won', 'fallen', 'lantern'], 'boss-stranger-vigil': ['won', 'fallen', 'lantern'],          // (plan 22, stranger: the Vigil)
     'boss-duskwing': ['boss-duskwing-2', 'won', 'fallen'], 'boss-duskwing-2': ['won', 'fallen'],
     won: ['road', 'story', 'camp'], fallen: ['ember', 'story', 'road'],
-    shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'story'], treasure: ['road'],
-    story: ['road', 'street'], lantern: ['road', 'camp'], ember: ['road', 'fallen'] },
+    shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'boss-inkmaster', 'boss-sixshot', 'story'], treasure: ['road'],
+    story: ['road', 'street', 'menu'], lantern: ['road', 'camp'], ember: ['road', 'fallen'] },
+
+  // (plan 41 step 5) how loud the music is under a menu that keeps the song playing: the run's menu (Tab or I) lowers
+  // the field's song to half rather than changing it, and it comes back up on closing (the 0.15 s glide below)
+  DUCK: 0.5,
+  duck() { return App.screen === 'run' && typeof RunUI !== 'undefined' && RunUI.mode === 'pack' ? this.DUCK : 1; },
 
   // Each frame: what should play, then lay the next notes
   update() {
     const ac = Sfx.ac; if (!ac) return;
     if (this.ac !== ac) { this.ac = ac; this.out = ac.createGain(); this.out.connect(ac.destination); }
-    this.out.gain.setTargetAtTime(Settings.music ? Settings.musicVol / 10 : 0, ac.currentTime, 0.15);          // (v0.32.0: volume)
+    this.out.gain.setTargetAtTime(Settings.music ? Settings.musicVol / 10 * this.duck() : 0, ac.currentTime, 0.15);          // (v0.32.0: volume)
     if (Sfx.out) Sfx.out.gain.setTargetAtTime(0.55 * Settings.sfxVol / 10, ac.currentTime, 0.05);
     const id = Settings.music && !Score.failed ? this.pick() : null;
     Score.want(SONGS[id] ? id : null, ac, this.out);

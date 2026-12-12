@@ -1,5 +1,5 @@
 'use strict';
-// The mage (v0.13.0, docs/plan/04 step 6): the party's second member, a caster. Drawn the way the hero
+// The mage (v0.13.0, docs/plan/done/04 step 6): the party's second member, a caster. Drawn the way the hero
 // and the keepers are (the sprite library's rules): a hand-drawn head and body in pixel letters, a
 // skirt map over her boots, arms and staff drawn in code round them, her hair ribbons and sash tails as
 // cloth that trails every move (see clothStep), kept as a sprite with a coloured outline.
@@ -13,6 +13,10 @@
 // skirt with a gold hem over little brown boots. She casts from a grimoire (rose-plum cover, gold
 // corners and clasp): hugged to her chest standing by, floating open before her as she casts, a page
 // turning on each key. (v0.13.0's first draft was a dark slate caster with a teal sash and a staff.)
+// (plan 42, 2026-12-11) Redrawn from the user's turnaround (docs/look/art-round2/turnarounds/mage.png): auburn
+// wavy hair with a lock either side of the face; a cream dress with a gold-edged capelet and a red gem at the
+// collar; a knee-length rose-wine overskirt open over a cream front panel, gold hem, a cream frill; tall brown
+// boots with cream cuffs; a wine-red grimoire. White ribbon tails, small dusty-rose flower and slim ponytail kept.
 //
 //   1-5 hair   a s S skin   e i eye and iris   b blush   f F the flower   p q r t v robe (shade to white)
 //   g G gold trim   k K J X rose sash   c C d D skirt   o O Q boots
@@ -24,17 +28,19 @@
 // 1 E, 2 S), glow (the pages' light, 0..1), palm (light in her free hand, 0..1), sb (1: the book behind her).
 
 const MAGE = { pal: {
-  1: '#3a2018', 2: '#5e3622', 3: '#8a5634', 4: '#b8834e', 5: '#e8be82',
+  1: '#3a1812', 2: '#6a2e1c', 3: '#9a4a2a', 4: '#c27244', 5: '#e4a46c',
   a: '#b07060', s: '#ebb498', S: '#fde0c8', e: '#2a1420', i: '#6a8ae0', b: '#f4a0a4',
   f: '#e8608e', F: '#fff2f6',
-  p: '#5a5068', q: '#9890a8', r: '#cdc8da', t: '#eeecf4', v: '#ffffff',
+  p: '#6a5448', q: '#a89480', r: '#d8c8b0', t: '#f2e8d6', v: '#fffaf0',
   g: '#b8882e', G: '#f8d878',
-  k: '#8a2a50', K: '#d0507e', J: '#f582ac', X: '#ffd0e2',
-  c: '#3e3c70', C: '#6a6aa8', d: '#9c9cd2', D: '#cacaf0',
-  o: '#3e2416', O: '#6e4426', Q: '#a8744a',
+  k: '#7a2440', K: '#c04a6a', J: '#ec7a98', X: '#ffcad8',
+  c: '#4a1430', C: '#7a2448', d: '#a8385e', D: '#cc5a80',
+  o: '#3a1a16', O: '#62301e', Q: '#8e5232',
 } };
 
 MAGE.head = {
+// (plan 42, 2026-12-11) her hair redone from the turnaround: auburn, long and wavy, a lock either side of the face
+// falling past her chin onto the shoulders, the ponytail high at the back
   SE: [
     '......2...3.....',
     '..fF2232342.....',
@@ -44,16 +50,16 @@ MAGE.head = {
     '.234455555554432',
     '1233445554455432',
     '1233444343544332',
-    '123344S3SS34432.',
-    '.2334SSSSSS3432.',
-    '.123sSSSSSSSS32.',
-    '..12sSSeSSSeS2..',
-    '..12sSSiSSSiS2..',
-    '..1.asbSSSSbs1..',
-    '..1..asSSSSs.2..',
-    '......asSSa.....',
-    '.......aaa......',
-    '................',
+    '123344S3SS344332',
+    '12334SSSSSS34432',
+    '1123sSSSSSSSS342',
+    '.12asSSeSSSeS342',
+    '.123sSSiSSSiS242',
+    '.12.asbSSSSbs232',
+    '.123.asSSSSs.32.',
+    '..12..asSSa.232.',
+    '..121..aaa..12..',
+    '...1........2...',
   ],
   E: [
     '.....2...3......',
@@ -65,15 +71,15 @@ MAGE.head = {
     '1234455445544...',
     '12334443435443..',
     '1233443SS34S43..',
-    '.2334SSSSSSSS3..',
-    '.1233SSSSSSSSS..',
-    '..12sSSSSSeSSS..',
-    '..12sSSSSSiSSSS.',
-    '..1.asSSSSbSSs..',
-    '..1..asSSSSSs...',
-    '......asSSSa....',
-    '........aa......',
-    '................',
+    '12334SSSSSSSS3..',
+    '11233SSSSSSSSS..',
+    '.123sSSSSSeSSS..',
+    '.1232SSSSSiSSSS.',
+    '.123asSSSSbSSs..',
+    '.1232asSSSSSs...',
+    '..123.asSSSa....',
+    '..1232..aa......',
+    '...12...........',
   ],
   S: [
     '......2..3......',
@@ -85,72 +91,74 @@ MAGE.head = {
     '1234455445544321',
     '1234434334434321',
     '12343SSSSSS34321',
-    '.233SSSSSSSS332.',
-    '.232SSSSSSSS232.',
-    '.232SeSSSSeS232.',
-    '..22SiSSSSiS22..',
-    '..2.sbSSSSbs.2..',
-    '..1..sSSSSs..1..',
-    '......sSSs......',
-    '.......aa.......',
-    '................',
+    '1233SSSSSSSS3321',
+    '1232SSSSSSSS2321',
+    '1232SeSSSSeS2321',
+    '.232SiSSSSiS232.',
+    '.23.sbSSSSbs.32.',
+    '.32..sSSSSs..23.',
+    '.232..sSSs..232.',
+    '..23...aa...32..',
+    '..2..........2..',
   ],
 };
 // (v0.43.0) her startled face, front on: brows up, eyes wide, a small open mouth
-MAGE.head.Sfear = MAGE.head.S.map((row, j) => j === 10 ? '.232SeSSSSeS232.' : j === 11 ? '.232SvSSSSvS232.' : j === 14 ? '..1..sSaaSs..1..' : row);
+MAGE.head.Sfear = MAGE.head.S.map((row, j) => j === 10 ? '1232SeSSSSeS2321' : j === 11 ? '1232SvSSSSvS2321' : j === 14 ? '.32..sSaaSs..23.' : row);
 // (the ponytail's tie at the back of the head, in the head map, under the flower)
 MAGE.tie = { SE: [3, 3], E: [2, 3], S: [3, 3] };
 
 MAGE.torso = [
   '.....gtvtg......',
-  '...rtvgSgvtr....',
+  '...rtvgKgvtr....',
   '..rtvvtgGtvvtr..',
   '.qrtvvvtgtvvtrq.',
-  '.qrtvvttgttvtrq.',
-  '..qrtvttgtvtrq..',
+  '.gGrvvttgttvrGg.',
+  '..gGGtttgttGGg..',
   '..qrtvtrgtvtrq..',
   '..qrtvttgttrq...',
   '..kKJJXJJJKKk...',
   '..kKJJJJJKKkk...',
-  '..cCDDCdDDCCc...',
-  '.cCDDCddDDdCCc..',
-  '.cCDDCddDDdCCc..',
-  'cCDDCdddDDddCCc.',
-  'cCDDCdddDDddCCc.',
-  'cCDDCdddDDddCCCc',
+  '..cCDDgvgDCCc...',
+  '.cCDDdgtvgdCCc..',
+  '.cCDDdgtvgddCc..',
+  'cCDDddgtvgdCCc..',
+  'cCGDddgtvgdGCc..',
+  'cCDDddgrtvgddCCc',
 ];
-// her skirt to the ankles, standing and in a wide stance, with her boots under the gold hem
+// (plan 42) her skirt to the knee, as in the turnaround: a rose-wine overskirt open at the front on a cream panel,
+// gold at its edges and hem, a cream frill under it, and tall brown boots with cream cuffs. The torso's skirt rows
+// stop at the hips (row 12) so this map's hem and frill always show, however low she crouches.
 MAGE.legs = {
   stand: [
-    'cCDDCdddDDddCCc.',
-    'cCDDCdddDDddCCc.',
-    'cCDDCdddDDdddCCc',
-    'cCDDCdddDDdddCCc',
-    'cCDDCddddDDddCCc',
-    'cCDDCddddDDddCCc',
-    'cCDDCddddDDdddCc',
-    'cCDDCddddDDdddCc',
-    'cCDDCddddDDdddCc',
-    'cCDDCddddDDdddCc',
-    'cCDDCddddDDdddCc',
-    'gGGGGgGGGGgGGGGg',
+    'cCDDddgtvgddCCc.',
+    'cCDDddgtvgddCCc.',
+    'cCDDddgtvgdddCCc',
+    'cCDDddgrtvgddCCc',
+    'cCDDddgrtvgddCCc',
+    'cCDDddgrtvgddCCc',
+    'cCGDddgrtvgdGdCc',
+    'cCDDddgrtvgddCCc',
+    'cCDDddgrtvgddCCc',
+    'gGGGGGgrtvgGGGGg',
+    'qrtvtrtvvtrtvtrq',
+    '..qtvq...qtvq...',
     '..oOQo...oOQo...',
-    '..oOOo...oOOo...',
-    '...oo.....oo....',
+    '..oGOo...oGOo...',
+    '..oOOoo..oOOoo..',
   ],
   lunge: [
-    '.cCDDCdddDDddCCc..',
-    '.cCDDCdddDDdddCCc.',
-    'cCDDCddddDDdddCCc.',
-    'cCDDCddddDDddddCCc',
-    'cCDDCddddDDddddCCc',
-    'cCDDCdddddDDdddCCc',
-    'cCDDCdddddDDdddCCc',
-    'cCDDCdddddDDddddCc',
-    'gGGGGgGGGGGgGGGGGg',
+    '...cDdgtvgddCc....',
+    '..cCDdgtvgddCCc...',
+    '.cCDDdgtvgdddCCc..',
+    'cCDDddgrtvgdddCCc.',
+    'cCDDddgrtvgddddCCc',
+    'cCGDddgrtvgdddGdCc',
+    'cCDDddgrtvgdddddCc',
+    'gGGGGGgrtvgGGGGGGg',
+    'qrtvtrtvtvvtrtvtrq',
+    'qtvq..........qtvq',
     'oOQo..........oOQo',
-    'oOOo..........oOOo',
-    '.oo............oo.',
+    'oGOoo........oGOoo',
   ],
 };
 
@@ -168,20 +176,20 @@ MAGE.legs.sit = [
 ];
 
 MAGE.ramps = {
-  sleeve: ['#9890a8', '#cdc8da', '#eeecf4', '#ffffff'],
-  far: ['#6a6280', '#9a94ae', '#c0bcd0', '#dcdae6'],
+  sleeve: ['#a08a78', '#d8c8b0', '#f2e8d6', '#fffaf0'],
+  far: ['#7a6a60', '#a89888', '#c8baa6', '#ddd2c0'],
   cuff: ['#8a6420', '#c8962e', '#f8d878', '#fff4c8'],
   hand: ['#b07060', '#ebb498', '#fde0c8', '#fff0e2'],
   handF: ['#8a5448', '#c89480', '#e4bca4', '#f4d4c0'],
-  cover: ['#3a1430', '#6a2450', '#9a3a6e', '#c8608e'],
+  cover: ['#3a1018', '#6a2028', '#943644', '#bc5c62'],
   gold: ['#7a5a20', '#c8962e', '#f4d27a', '#fff4c8'],
   page: ['#b8a888', '#e4d8bc', '#fff6e4', '#ffffff'],
   crystal: ['#1a5a6a', '#3ab8c0', '#a0f4f0', '#f4ffff'],
-  hair: ['#3a2018', '#6a4026', '#a06a3c', '#e0b47c'],
+  hair: ['#3a1812', '#6a2e1c', '#9e4c2a', '#d4844e'],
   rose: ['#8e4a5e', '#bc7488', '#dea2b0', '#f6e2e6'],          // (a dusty rose: "too pink, something a bit calmer and smaller")
-  tail: ['#5e3622', '#8a5634', '#b8834e', '#e8be82'],          // (the ponytail: the head's own hair tones, lighter than 'hair')
+  tail: ['#6a2e1c', '#9a4a2a', '#c27244', '#e4a46c'],          // (the ponytail: the head's own hair tones, lighter than 'hair')
   ribbon: ['#7e7496', '#d8d2e6', '#f8f6ff', '#ffffff'],
-  sash: ['#8a2a50', '#d0507e', '#f582ac', '#ffd0e2'],
+  sash: ['#7a2440', '#c04a6a', '#ec7a98', '#ffcad8'],
 };
 
 function mageChars() {
@@ -276,6 +284,51 @@ const MAGE_POSES = {};
   P.wishPull = mp({ rEx: -9, rEy: -25, rHx: -8, rHy: -34, lEx: 11, lEy: -26, lHx: 14, lHy: -35, bx: 4, by: -54, bo: 1, br: 0, drop: 0, lean: -3, glow: 1, palm: 1, tip: -12, look: 1 });
   P.wishDown = mp({ rEx: 2, rEy: -17, rHx: 8, rHy: -19, lEx: 10, lEy: -19, lHx: 18, lHy: -19, bx: 19, by: -21, bo: 1, br: 20, drop: 5, lean: 5, glow: 1, palm: 1, look: 1 });
   P.wishDownF = mp(P.wishDown, P.wishDown); Object.assign(P.wishDownF, { bx: 19, by: -20, lean: 5, glow: 0.6, palm: 0.6 });
+  // (v0.89.1, plan 43) Wisp Bolts danced: a scoop down at the book and up on her toes with the first bit of frost on her
+  // fingers, the second drawn out to the side, the third pulled back over her shoulder; then an overhand throw, a backhand
+  // one that carries her up, and the last with both hands and the book, her whole weight going after it.
+  const wb = c => Object.assign({}, P.moteA, c);
+  P.wbA = wb({ drop: 4, lean: 3, tip: 6, lEx: 8, lEy: -15, lHx: 10, lHy: -12, look: 0 });
+  P.wbAh = wb({ drop: 0, lean: 0, tip: -7, lEx: 10, lEy: -24, lHx: 13, lHy: -32, air: 2, glow: 1, palm: 1, look: 1 });
+  P.wbB = wb({ drop: 4, lean: -1, tip: 5, lEx: 6, lEy: -15, lHx: 4, lHy: -14 });
+  P.wbBh = wb({ drop: 1, lean: 3, tip: -3, lEx: 12, lEy: -22, lHx: 19, lHy: -27, glow: 1, palm: 1, look: 1 });
+  P.wbC = wb({ drop: 5, lean: 3, tip: 6, lEx: 9, lEy: -15, lHx: 13, lHy: -13 });
+  P.wbCh = wb({ drop: 3, lean: -4, tip: -8, lEx: 3, lEy: -23, lHx: -3, lHy: -29, glow: 1, palm: 1 });
+  P.wbW1 = wb({ drop: 5, lean: -5, tip: -9, lEx: 2, lEy: -24, lHx: -5, lHy: -30, glow: 1, palm: 1 });
+  P.wbT1 = wb({ drop: 4, lean: 5, tip: 5, lEx: 11, lEy: -18, lHx: 18, lHy: -16, glow: 1, palm: 1, look: 1 });
+  P.wbW2 = wb({ drop: 6, lean: 3, tip: 7, lEx: 7, lEy: -14, lHx: 6, lHy: -11, glow: 1, palm: 1 });
+  P.wbT2 = wb({ drop: 0, lean: 1, tip: -8, lEx: 11, lEy: -23, lHx: 18, lHy: -31, air: 2, glow: 1, palm: 1, look: 1 });
+  P.wbW3 = wb({ drop: 5, lean: -5, tip: -10, rEx: -2, rEy: -20, rHx: 1, rHy: -27, bx: 4, by: -30, br: -22, lEx: 4, lEy: -24, lHx: 4, lHy: -33, glow: 1, palm: 1 });
+  P.wbT3 = wb({ drop: 6, lean: 7, tip: 6, rEx: 5, rEy: -17, rHx: 13, rHy: -17, bx: 17, by: -19, br: 22, lEx: 11, lEy: -18, lHx: 19, lHy: -20, glow: 1, palm: 1, look: 1 });
+  P.wbT3F = wb({ drop: 4, lean: 4, tip: 0, rEx: 4, rEy: -16, rHx: 12, rHy: -16, bx: 16, by: -18, br: 12, lEx: 11, lEy: -19, lHx: 18, lHy: -23, glow: 0.6, palm: 0.5, look: 1 });
+  // Tidemend: water scooped up from her knees in both arms (mnA, mnAh), lifted (mnBh); down once more for the rest of it
+  // (mnG) and heaved up over her head (mnUp), her arms coming down wide as it falls (mnOpen).
+  const hd = c => Object.assign({}, P.hold, c);
+  P.mnA = hd({ drop: 6, lean: 3, tip: 8, rEx: -4, rEy: -14, rHx: -2, rHy: -11, lEx: 9, lEy: -14, lHx: 14, lHy: -11, by: -22, bx: 13 });
+  P.mnAh = hd({ drop: 3, lean: 1, tip: 2, rEx: -7, rEy: -16, rHx: -7, rHy: -20, lEx: 11, lEy: -18, lHx: 17, lHy: -22, by: -27, bf: 1, glow: 1 });
+  P.mnBh = hd({ drop: 0, lean: 0, tip: -8, rEx: -10, rEy: -21, rHx: -11, rHy: -29, lEx: 11, lEy: -24, lHx: 15, lHy: -33, by: -37, bx: 11, glow: 1, look: 1 });
+  P.mnG = hd({ drop: 7, lean: 2, tip: 11, rEx: -5, rEy: -14, rHx: -3, rHy: -11, lEx: 8, lEy: -14, lHx: 10, lHy: -11, by: -19, bx: 11, glow: 1 });
+  P.mnUp = Object.assign({}, P.mendUp, { drop: 0, tip: -13, air: 3, rHy: -33, lHy: -34, by: -45 });
+  P.mnOpen = Object.assign({}, P.mendUp, { drop: 2, lean: 0, tip: -9, rEx: -11, rEy: -19, rHx: -17, rHy: -23, lEx: 12, lEy: -19, lHx: 19, lHy: -24, by: -40, glow: 0.8 });
+  // Spiral Weave: five ways of winding her hands round the book, one a key, each wider than the last; all of it pulled in
+  // close (swPull) and let go (swGo), each strand kicking her back a little (swK); then both hands twisted shut on it
+  // (swTw) and thrown open (swOpen).
+  P.swA = hd({ drop: 5, lean: 2, tip: 5, lEx: 8, lEy: -16, lHx: 9, lHy: -14 });
+  P.swAh = hd({ drop: 3, lean: 3, tip: 0, lEx: 11, lEy: -19, lHx: 19, lHy: -21, bf: 1, glow: 1 });
+  P.swB = hd({ drop: 4, lean: 2, tip: 3, lEx: 11, lEy: -17, lHx: 18, lHy: -15, bf: 1 });
+  P.swBh = hd({ drop: 1, lean: 0, tip: -9, lEx: 10, lEy: -26, lHx: 13, lHy: -37, by: -33, air: 1, glow: 1, look: 1 });
+  P.swC = hd({ drop: 4, lean: 0, tip: 5, rEx: -6, rEy: -18, rHx: 0, rHy: -22, lEx: 8, lEy: -18, lHx: 7, lHy: -23 });
+  P.swCh = hd({ drop: 2, lean: 0, tip: -3, rEx: -11, rEy: -20, rHx: -18, rHy: -25, lEx: 12, lEy: -20, lHx: 21, lHy: -26, bf: 1, glow: 1 });
+  P.swD = hd({ drop: 6, lean: 2, tip: 8, rEx: -8, rEy: -14, rHx: -10, rHy: -11, lEx: 9, lEy: -14, lHx: 14, lHy: -11, by: -26 });
+  P.swDh = hd({ drop: 1, lean: -1, tip: -10, rEx: -10, rEy: -23, rHx: -13, rHy: -32, lEx: 12, lEy: -24, lHx: 18, lHy: -33, by: -36, air: 1, glow: 1, look: 1 });
+  P.swE = hd({ drop: 6, lean: -1, tip: 8, rEx: -6, rEy: -17, rHx: 1, rHy: -19, lEx: 8, lEy: -17, lHx: 8, lHy: -20, by: -27, bx: 13, bf: 1 });
+  P.swEh = hd({ drop: 0, lean: -2, tip: -13, rEx: -9, rEy: -27, rHx: -8, rHy: -37, lEx: 10, lEy: -29, lHx: 12, lHy: -41, by: -42, bx: 11, air: 3, glow: 1, look: 1 });
+  P.swPull = Object.assign({}, P.relDraw, { drop: 6, lean: -5, tip: -8, rHx: -12, rHy: -21, lHx: -1, lHy: -24, bx: 7, by: -31, br: -20 });
+  P.swGo = Object.assign({}, P.release, { drop: 5, lean: 6, tip: 4 });
+  P.swK = Object.assign({}, P.release, { drop: 5, lean: 3, tip: -3, bx: 16, by: -29, lHx: 15, lHy: -23, br: 3 });
+  P.swTw = Object.assign({}, P.release, { drop: 7, lean: -1, tip: 9, rEx: -4, rEy: -17, rHx: 6, rHy: -18, lEx: 8, lEy: -17, lHx: 8, lHy: -23, bx: 15, by: -25, br: 18 });
+  P.swOpen = Object.assign({}, P.release, { drop: 1, lean: 1, tip: -12, air: 2, rEx: -11, rEy: -22, rHx: -18, rHy: -28, lEx: 12, lEy: -22, lHx: 21, lHy: -29, bx: 14, by: -38, br: -6 });
+  P.swOpenF = Object.assign({}, P.swOpen, { drop: 3, air: 0, tip: -6, rHy: -24, lHy: -25, by: -35, glow: 0.7, palm: 0.6 });
   for (const n in P) P[n] = Object.assign({}, MAGE_BASE, P[n]);
 })();
 
@@ -342,10 +395,10 @@ ART.mage = {
     prPart();
     const legs = MAGE.legs[G.sit ? 'sit' : G.lunge ? 'lunge' : 'stand'];
     prArt(legs, ch, G.sit ? -8 : -Math.floor(legs[0].length / 2) + (G.lunge ? 1 : 0), -G.Lh);
-    MAGE.torso.forEach((row, j) => { if (G.sit && j > 9) return; prPart(); prArt([row], ch, -8 + (j < 8 ? Math.round(G.lean * (1 - j / 9)) : 0), -23 + G.body + j); });
+    MAGE.torso.forEach((row, j) => { if (G.sit ? j > 9 : j > 12) return; prPart(); prArt([row], ch, -8 + (j < 8 ? Math.round(G.lean * (1 - j / 9)) : 0), -23 + G.body + j); });
     // the bow at the back of the sash, standing out past her back: two loops and the knot
     const bw = { x: G.sashAt.x - 2, y: G.sashAt.y - 1 };
-    prPart(); prEll({ x: bw.x - 2.2, y: bw.y - 2 }, 2.8, 2, R.sash); prPart(); prEll({ x: bw.x - 1.8, y: bw.y + 1.8 }, 2.4, 1.8, R.sash);
+    prPart(); prEll({ x: bw.x - 2.6, y: bw.y - 2.2 }, 3.3, 2.3, R.sash); prPart(); prEll({ x: bw.x - 2.2, y: bw.y + 2 }, 2.8, 2.1, R.sash);          // (plan 42: a bigger bow, as in the turnaround)
     prPart(); prEll({ x: bw.x + 0.4, y: bw.y }, 1.3, 1.3, R.sash);
     prPart();
     const scared = p.fear > 0.5 && G.view === 'S';

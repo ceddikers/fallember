@@ -1,7 +1,7 @@
 'use strict';
 // (v0.53 plan 17) The hero's three new moves: their data (MOVES, ARTS, LEARN), then their poses and effects (page only).
 // The user, 2026-12-06: "create 3 new moves for every character for now and make the animations super cool and fun,
-// and give the QTEs". The design is in docs/plan/17-new-moves.md.
+// and give the QTEs". The design is in docs/plan/done/17-new-moves.md.
 //
 // His way of pressing (v0.54, the user: "hero is press per slash/few slashes"): a press as each cut lands.
 //   - Blazing Rush: three presses as he blinks through the enemy and back, then flicks the blade;
@@ -533,7 +533,7 @@ if (typeof document !== 'undefined') (function heroPlus() {
         for (const u of struck) {
           const tu = Math.max(T, W.at(u)), yy = u.y + 1;
           if (hit) {
-            Fx.kind('tongues', { x: u.x, y: yy, w: 14, n: 7, h: g === 'clean' ? 22 : 15, life: 0.7, t0: tu, spread: 0.35, ry: 3 });
+            Fx.kind('tongues', { c01: 1, x: u.x, y: yy, w: 14, n: 7, h: g === 'clean' ? 22 : 15, life: 0.7, t0: tu, spread: 0.35, ry: 3 });
             Fx.sparks({ x: u.x, y: hy(V, u), dx: W.dir, dy: -0.8, n: g === 'clean' ? 12 : 7, speed: 150, t0: tu, tones: [EMB[5], EMB[4], EMB[3]] });
             V.lights.push({ x: u.x, y: u.y - 18, r: 54, col: [255, 140, 70], a: 0.35, t0: tu, life: 0.3 });
             if (tu > T + 0.01) Sfx.play('hitClean', tu - T);

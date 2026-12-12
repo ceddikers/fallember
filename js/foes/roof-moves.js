@@ -1,7 +1,7 @@
 'use strict';
 // The Thing on the Roof (area 1 act 3's elite, in Hollowdeep Mine): its moves, its kit and test fights (data only:
 // tools/check.js loads this file). docs/plan/12-story.md section 8 ("it hangs out of reach of swords. Only the archer's
-// arrows reach it until it is brought down") and docs/plan/16-monsters.md (act 3: out of reach and harms).
+// arrows reach it until it is brought down") and docs/plan/done/16-monsters.md (act 3: out of reach and harms).
 // Drawn in js/foes/roof.js. (Redone 2026-12-06: more moves, weight in every move, a fuller body.)
 //
 // A heavy cave thing far bigger than a man that hangs head down from the mine roof by its two hind legs, its front
@@ -130,9 +130,9 @@ Object.assign(MOVES, {
       { at: 1.3, input: 'guard', wt: 2, str: 0.1, mag: 0.16, wind: -0.35, sfx: 'rfShriek', body: true, scream: 1, inflict: { id: 'silence', n: 2 },
         keys: [[0, 'sh1', 0.35, 'in'], [0.14, 'sh1F', 0.14, 'out']] },
       { at: 1.62, input: 'guard', wt: 2, str: 0.1, mag: 0.16, body: true, scream: 2, inflict: { id: 'silence', n: 2 },
-        keys: [[0, 'sh2', 0.16]] },
+        keys: [[0, 'sh2', 0.16, 'in'], [0.18, 'shGulp', 0.17, 'out']] },
       { at: 2.0, input: 'guard', wt: 3, str: 0.12, mag: 0.2, body: true, scream: 3, inflict: { id: 'silence', n: 2 },
-        keys: [[0, 'sh3', 0.22], [0.3, 'sh3F', 0.3, 'out']] },
+        keys: [[0, 'sh3', 0.2, 'in'], [0.1, 'sh3J', 0.1, 'out'], [0.34, 'sh3F', 0.24]] },
     ],
     tail: [[0.6, 'shShake', 0.3], [1.0, 'idle', 0.4, 'out']], end: 1.02,
   },

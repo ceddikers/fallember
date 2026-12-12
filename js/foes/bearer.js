@@ -388,7 +388,8 @@ function fbDraw(p, st, o = {}) {
   }
 
   // ---- the sword: a wide black blade, a heavy guard, a long grip wound in leather, a pommel like a fist
-  {
+  // (p.bare: drawn without it, for the scene where the stranger takes it away: js/scenes-b.js)
+  if (!p.bare) {
     const { G, u } = sword, n = { x: -u.y, y: u.x }, d = G.d + 0.5;
     const at = (k, w) => fb3(G.x + u.x * k + n.x * w, G.y + u.y * k + n.y * w, d);
     const g0 = FB_HILT.guard, L = FB_BLADE;
@@ -418,7 +419,7 @@ function fbDraw(p, st, o = {}) {
   for (const L of [J.legs.N, J.legs.F]) for (const k of [0.33, 0.66]) { const a = M.mix(P(L.hip), P(L.knee), k); M.line(M.add(a, { x: 3, y: 0, u: 0.4 }), M.add(a, { x: -3, y: 0, u: -0.4 }), PK('#020306'), 1.8, true); }
   for (const A of [J.aN, J.aF]) { const a = M.mix(P(A.k), P(A.e), 0.5); M.line(M.add(a, { x: 0, y: 0, u: 2.4 }), M.add(a, { x: 0.6, y: 0, u: -2.4 }), PK('#020306'), 1.8, true); }
   // the blade's core: a dead ember line down the fuller; frost runs along it with the cold ember, fire when lit
-  {
+  if (!p.bare) {
     const { G, u } = sword, d = G.d + 1.2, g0 = FB_HILT.guard + 1.5, L = FB_BLADE * 0.86, cold = clamp(p.cold || 0, 0, 1), lit = clamp(p.lit || 0, 0, 1);
     const pts = [];
     for (let k = 0; k <= L; k += 1) pts.push(fb3(G.x + u.x * (g0 + k), G.y + u.y * (g0 + k), d));

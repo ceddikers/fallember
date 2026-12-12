@@ -171,6 +171,7 @@ MOVES.ktGale.plan = (F, a) => {
   const on = a.actor.mem && a.actor.mem.kgOn;
   if (!on) return;
   a.actor.mem.kgOn = null;
+  if (a.want && on.includes(a.want) && on[0] !== a.want) on.unshift(on.splice(on.indexOf(a.want), 1)[0]);          // (2026-12-10) the one it chose first
   a.blows.forEach((b, i) => { b.tgt = on[i % on.length]; });
   a.target = a.blows[0].tgt;
 };

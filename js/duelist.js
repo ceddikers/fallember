@@ -12,13 +12,19 @@
 // His poses use the shared channels (js/cast.js): wa the rapier's angle, wb the dagger's, wk 0 puts the
 // dagger away.
 
+// (plan 42, B1, 2026-12-11) after the user's turnaround (docs/look/art-round2/turnarounds/duelist.png): the coat a dark
+// plum violet (was blue-black) with silver-edged lapels and two rows of silver buttons over a black vest, a violet
+// cravat at a high collar, a belt over the violet sash, coat tails lined in bright violet, silver cuffs and boot studs;
+// black hair with a violet sheen, violet beads down the braid; the mask's violet line now through the near eye (as in
+// his portraits) and running down to the mask's longer cheek point; a silver rapier with a violet edge and a swept
+// hilt (js/weapons.js duelNone), a violet grip and a silver pommel behind his glove. Letters as before, and b B the vest.
 const DUEL = { look: 'A', hip: 14.6, pal: {
-  1: '#06050b', 2: '#12101c', 3: '#232034', 4: '#403a62', 5: '#8882bc',
+  1: '#07040b', 2: '#140c1e', 3: '#261a36', 4: '#40305e', 5: '#7e66b4',
   a: '#8e5e56', s: '#d2a088', S: '#f0cab0', e: '#140a1c', i: '#a08ad8',
-  m: '#a8a4c0', M: '#f6f4ff', Z: '#9a3cf0',
-  c: '#0a0816', C: '#1c1838', d: '#342c62', D: '#5e52aa',
+  m: '#aca6c4', M: '#f6f4ff', Z: '#9a3cf0',
+  c: '#0c0612', C: '#21122e', d: '#3c2456', D: '#62408a',
   v: '#3a1470', V: '#6a2ac8', W: '#a060ff', X: '#e2ccff',
-  n: '#6e6e88', N: '#eeeefc',
+  n: '#76728e', N: '#eeeefc', b: '#0a0710', B: '#241a30',
 } };
 
 DUEL.head = {
@@ -31,11 +37,11 @@ DUEL.head = {
     '1223344544332221',
     '.122334434333221',
     '1122343323432321',
-    '.12233M23MM32m21',
-    '.1223MMZMMMMMm2.',
+    '.12233M2MMMZ2m21',
+    '.1223MMMMMMZMm2.',
     '..122meeMMeemm1.',
-    '..12smmZmmmmms..',
-    '..1.assSSSSSs...',
+    '..12smmmmmmZms..',
+    '..1.assSSSSZm...',
     '.....asSSSSs....',
     '......asSSa.....',
     '.......aa.......',
@@ -62,33 +68,35 @@ DUEL.head = {
 
 // the coat from the collar to the hips: A has a violet sash at the waist, B a black belt with a silver buckle
 DUEL.torso = [
-  '......CdDC......',
-  '.....CdVWdC.....',
-  '...cCdDVWDdCc...',
-  '..cCdDDdVDDdCc..',
-  '..cCdDdCNCdDCc..',
-  '..cCdDdCCCdDCc..',
-  '...cCdDCNCdCc...',
-  '...cCdDCCCdCc...',
-  '...cCdDCNCdCc...',
-  '....cCdCCdCc....',
+  '......cnnc......',
+  '.....cCWXCc.....',
+  '...cCdnVWVnCc...',
+  '..cCdDdbWbNDCc..',
+  '..cCdDnbVbdDCc..',
+  '..cCdDdbBbNDCc..',
+  '...cCdnbbbdCc...',
+  '...cCddbBbNCc...',
+  '...cCdnbbbndc...',
+  '....ccbBNbcc....',
   '....vVWWXWVv....',
   '....vVVWWVVv....',
-  '...cCdDCcCdCc...',
-  '...cCdDc.cdCc...',
+  '...cCdVbbVdCc...',
+  '...cCdV..VdCc...',
 ];
 DUEL.belt = ['....ccCCNNCcc...', '....cccCnnccc...'];
 
 DUEL.ramps = {
-  coat: ['#0a0816', '#1c1838', '#342c62', '#5e52aa'],
-  coatF: ['#05040b', '#0e0c1e', '#1b1736', '#322a60'],
+  coat: ['#0c0612', '#21122e', '#3c2456', '#62408a'],
+  coatF: ['#07040b', '#12091a', '#221534', '#3a2658'],
   violet: ['#3a1470', '#6a2ac8', '#a060ff', '#e2ccff'],
+  sash: ['#3a1470', '#6a2ac8', '#9050f0', '#b484ff'],
+  lining: ['#240c46', '#4e1e96', '#7a40d0', '#9a68e8'],
   violetF: ['#280e50', '#4a1c92', '#7440c8', '#b090f0'],
   leg: ['#06060c', '#12121e', '#22223a', '#3c3c5c'],
   legF: ['#040408', '#0c0c16', '#18182a', '#2a2a44'],
   boot: ['#030306', '#0c0b14', '#1c1a2a', '#44425e'],
   glove: ['#050508', '#100f1a', '#201e30', '#4a4868'],
-  hair: ['#06050b', '#12101c', '#232034', '#403a62'],
+  hair: ['#07040b', '#140c1e', '#261a36', '#40305e'],
   steel: ['#5a3ab0', '#a890f0', '#eee8ff', '#ffffff'],
   silver: ['#4e4e68', '#9a9ab4', '#e0e0f2', '#ffffff'],
 };
@@ -282,6 +290,56 @@ const DUEL_POSES = (function () {
   P.ulTurn = castPose(Object.assign({}, at, { ff: 5, fb: -4, drop: 1, lean: -2, tip: -8, rEx: -6, rEy: -22, rHx: -8, rHy: -27, wa: -110, lEx: 5, lEy: -17, lHx: 9, lHy: -17, wb: 20 }));
   P.ulFin = castPose(Object.assign({}, at, { ff: 13, fb: -10, drop: 5, lean: 6, tip: 10, rEx: 6, rEy: -18, rHx: 12, rHy: -14, wa: 40, lEx: -7, lEy: -19, lHx: -13, lHy: -22, wb: 190 }));
   P.ulFinF = castPose(Object.assign({}, P.ulFin, { rHx: 9, rHy: -11, wa: 70 }));
+  // (v0.89.1, plan 43) whole-body poses for the moves that still stood and poked (the bare Passata, Feint, Estoc, Blade
+  // Waltz, Crescent Veil and Last Curtain).
+  //   the passata sotto: dropped right under their guard, the free hand down on the floor, the blade run up into them
+  P.psG = castPose(Object.assign({}, at, { ff: 9, fb: -8, drop: 7, lean: 2, tip: 4, rEx: -6, rEy: -16, rHx: -1, rHy: -15, wa: 2, lEx: 4, lEy: -17, lHx: 8, lHy: -14, wb: -20 }));
+  P.ps = castPose(Object.assign({}, at, { ff: 18, fb: -17, drop: 9, lean: 9, tip: 4, rEx: 7, rEy: -21, rHx: 15, rHy: -24, wa: -24, lEx: 3, lEy: -16, lHx: 4, lHy: -10.5, wk: 0 }));
+  P.psF = castPose(Object.assign({}, P.ps, { rHx: 14, rHy: -23, drop: 8, lean: 8 }));
+  //   the diving thrust: up off both feet with the knees tucked and the arm cocked (dvA), down along the blade (dv)
+  P.dvA = castPose(Object.assign({}, at, { air: 21, ff: 5, ffy: 7, fb: -6, fby: 5, drop: 4, lean: -2, tip: 4, rEx: -6, rEy: -23, rHx: -1, rHy: -27, wa: 14, lEx: 5, lEy: -22, lHx: 11, lHy: -22, wb: -20 }));
+  P.dv = castPose(Object.assign({}, at, { ff: 17, fb: -14, fby: 6, drop: 8, lean: 9, tip: 10, rEx: 8, rEy: -21, rHx: 16, rHy: -19, wa: 11, lEx: -9, lEy: -22, lHx: -15, lHy: -28, wb: 210 }));
+  P.dvF = castPose(Object.assign({}, P.dv, { fby: 1, rHx: 15, drop: 7, lean: 8, lHy: -26 }));
+  //   the feint: the whole body goes, knee up and arm out, the blade stopped short (fnA); he rocks back off it onto his
+  //   back foot with the blade carried up and round (fnB), turns right round on it (fnC), and the true one goes in low
+  P.fnG = castPose(Object.assign({}, at, { ff: 7, fb: -9, drop: 5, lean: -3, tip: -4, rEx: -7, rEy: -20, rHx: -2, rHy: -22, wa: -6, lEx: 5, lEy: -20, lHx: 9, lHy: -25, wb: -60 }));
+  P.fnA = castPose(Object.assign({}, at, { ff: 13, ffy: 5, fb: -10, drop: 2, lean: 6, tip: 8, rEx: 6, rEy: -22, rHx: 13, rHy: -23, wa: -8, lEx: -8, lEy: -20, lHx: -14, lHy: -19, wb: 190 }));
+  P.fnB = castPose(Object.assign({}, at, { ff: 10, ffy: 3, fb: -8, drop: 4, lean: -6, tip: -8, rEx: -4, rEy: -26, rHx: 0, rHy: -33, wa: -78, lEx: 5, lEy: -18, lHx: 11, lHy: -17, wb: 10 }));
+  P.fnC = castPose(Object.assign({}, at, { fl: 1, ff: 4, fb: -5, drop: 5, lean: 1, tip: 2, rEx: 5, rEy: -19, rHx: 10, rHy: -17, wa: 14, lEx: -5, lEy: -20, lHx: -10, lHy: -20, wb: 180 }));
+  //   Estoc: everything drawn back onto the rear leg with the front knee up, both hands at the hilt (esG, trembling
+  //   tighter in esH), then the whole body behind the point (es), the hip carried past it (esF)
+  P.esG = castPose(Object.assign({}, at, { ff: 7, ffy: 4, fb: -10, drop: 5, lean: -6, tip: -4, rEx: -9, rEy: -21, rHx: -6, rHy: -24, wa: -3, lEx: 3, lEy: -19, lHx: -3, lHy: -23, wk: 0 }));
+  P.esH = castPose(Object.assign({}, P.esG, { ffy: 8, ff: 6, drop: 6, lean: -7, rHx: -8 }));
+  P.es = castPose(Object.assign({}, at, { ff: 20, fb: -16, drop: 8, lean: 11, tip: 8, rEx: 9, rEy: -20, rHx: 18, rHy: -20, wa: 0, lEx: -9, lEy: -20, lHx: -17, lHy: -20, wb: 190 }));
+  P.esF = castPose(Object.assign({}, P.es, { fb: -13, fby: 5, drop: 6, lean: 9, rHx: 17, lHy: -25 }));
+  //   Blade Waltz, danced round them: over their head (wzUp), down behind (wzDn), and the first figure again from there
+  P.wzUp = castPose(Object.assign({}, at, { bk: 0.5, air: 38, ff: 4, ffy: 5, fb: -5, fby: 8, drop: 3, lean: 3, tip: 8, rEx: 5, rEy: -25, rHx: 9, rHy: -31, wa: -40, lEx: -7, lEy: -24, lHx: -13, lHy: -28, wb: 200 }));
+  P.wzDn = castPose(Object.assign({}, P.glG, { adv: 1, bk: 1.12, fl: 1 }));
+  P.wzGl = castPose(Object.assign({}, P.gl, { bk: 1, fl: 1 }));
+  P.wzGlF = castPose(Object.assign({}, P.glF, { bk: 1, fl: 1 }));
+  P.wzA = castPose(Object.assign({}, P.spA, { bk: 1, fl: 1 }));
+  P.wzB = castPose(Object.assign({}, P.spB, { bk: 1, fl: 0 }));
+  P.wzTk = castPose(Object.assign({}, P.spTk, { bk: 1, fl: 1 }));
+  P.wzCut = castPose(Object.assign({}, P.spCut, { bk: 1, fl: 1 }));
+  P.wzCutF = castPose(Object.assign({}, P.spCutF, { bk: 1, fl: 1 }));
+  P.wzX1 = castPose(Object.assign({}, P.axA, { bk: 0.72, fl: 1, air: 26 }));
+  P.wzX2 = castPose(Object.assign({}, P.axA2, { bk: 0.4, air: 36 }));
+  P.wzX3 = castPose(Object.assign({}, P.axA3, { bk: 0.12, fl: 1 }));
+  //   Last Curtain: the bow to the house before it (lcOp), then the four thrusts, each from a new side (before them, under
+  //   their guard from behind, straight down, and the deepest lunge); he walks off through them, turns his back, bows
+  //   (lcBow), draws the blade forward (lcG) and cuts over his shoulder without looking (lcFin); and the salute (lcEnd)
+  P.lcOp = castPose({ ff: 8, fb: -6, fby: 0, drop: 4, lean: 5, tip: 14, rEx: -6, rEy: -20, rHx: -13, rHy: -20, wa: 196, lEx: 5, lEy: -17, lHx: 2, lHy: -19, wk: 0 });
+  P.lcPs = castPose(Object.assign({}, P.ps, { bk: 0.96, fl: 1 }));
+  P.lcPsG = castPose(Object.assign({}, P.psG, { bk: 1.04, fl: 1 }));
+  P.lcPsF = castPose(Object.assign({}, P.psF, { bk: 0.96, fl: 1 }));
+  P.lcDvG = castPose(Object.assign({}, P.fxPtUp, { air: 46, rHy: -20, rHx: 1, lean: 1, drop: 2 }));
+  P.lcGo = castPose(Object.assign({}, P.coupRun, { bk: 1.1 }));
+  P.lcBow = castPose(Object.assign({}, at, { bk: 1.16, ff: 5, fb: -4, drop: 2, lean: 7, tip: 18, rEx: 6, rEy: -15, rHx: 12, rHy: -12, wa: 24, lEx: 4, lEy: -16, lHx: 0, lHy: -18, wk: 0 }));
+  P.lcBowB = castPose(Object.assign({}, P.lcBow, { drop: 3, lean: 8, tip: 22, rHx: 13, rHy: -11 }));
+  P.lcG = castPose(Object.assign({}, at, { bk: 1.16, ff: 6, fb: -5, drop: 3, lean: 2, tip: 4, rEx: 6, rEy: -20, rHx: 11, rHy: -25, wa: -32, lEx: -3, lEy: -17, lHx: 2, lHy: -16, wk: 0 }));
+  P.lcFin = castPose(Object.assign({}, at, { bk: 1.1, ff: 10, fb: -12, drop: 5, lean: -5, tip: -8, rEx: -9, rEy: -22, rHx: -16, rHy: -19, wa: -188, lEx: 6, lEy: -20, lHx: 13, lHy: -24, wk: 0 }));
+  P.lcFinF = castPose(Object.assign({}, P.lcFin, { rHx: -15, rHy: -14, wa: -222, lean: -4, drop: 6 }));
+  P.lcEnd = castPose(Object.assign({}, P.salute, at, { bk: 1.12, tip: -8, lean: -1, wk: 0 }));
   return castPoses(P);
 })();
 
@@ -297,6 +355,16 @@ const duelAng = (G, p) => {
   if (Math.sin(ang * D2R) > need) { const lim = Math.asin(clamp(need, -1, 1)) / D2R; ang = Math.cos(ang * D2R) >= 0 ? lim : 180 - lim; }
   return ang;
 };
+// (plan 42) his deep turned-back cuffs, a silver edge; and the silver studs up the front of his boots
+const dLerp = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) });
+function duelCuff(e, h, W, R) {
+  const a = dLerp(e, h, 0.5), b = dLerp(e, h, 0.74);
+  prPart(); prCap(a, b, 1.8, 1.7, W); prPart(); prDot(dLerp(e, h, 0.78), R.silver.l);
+}
+function duelStuds(L, R) {
+  prPart(); prDot({ x: lerp(L.K.x, L.F.x, 0.42) + 0.9, y: lerp(L.K.y, L.F.y, 0.42) }, R.silver.l);
+  prDot({ x: lerp(L.K.x, L.F.x, 0.72) + 0.9, y: lerp(L.K.y, L.F.y, 0.72) }, R.silver.m);
+}
 // (v0.70.7) the hero's sword when he holds it (Crossfire): its length and tones
 const DUEL_HSWL = 21, DUEL_HSW = { steel: ramp('#a8a4b8'), gold: ramp('#c08a3a'), grip: solid('#3a2418') };
 const duelBlade = (G, p) => { const at = castAt(G.hand, duelAng(G, p)); return [at(1.5), at(DUEL_BLADE)]; };
@@ -323,7 +391,7 @@ ART.duelist = {
     if (o.smear) prSweep(s => ART.duelist.edge(poseMix(o.smear.from, p, s)), o.smear.tail, o.smear.tones || DUEL_SMEAR, o.smear.seed);
     // behind him: the cape (B), the far coat tail
     if (CL.cape) { prPart(); prRibbon(CL.cape, 3, 6.2, R.violet, { phase: 0.9 }); }
-    prPart(); prRibbon(CL.tail2, 1.5, 2.4, look === 'A' ? R.violetF : R.coatF, { phase: 2.1 });
+    prPart(); prRibbon(CL.tail2, 1.6, 2.5, R.lining, { phase: 2.1 }); prPart(); prRibbon(CL.tail2, 1.3, 2.0, R.coatF, { phase: 2.1 });
     // the far arm and the dagger, held reversed (the blade out of the heel of his fist)
     if (o.heroSword) {          // (v0.70.7) the hero's sword in his far hand (Crossfire): broad steel, a gold guard
       const at = castAt(G.handL, o.heroSword.ang == null ? p.wb : o.heroSword.ang);
@@ -335,27 +403,30 @@ ART.duelist = {
       prPart(); prCap(at(1.5), at(8), 0.8, 0.5, R.steel, 0.6); prLine(at(2.5), at(7), R.steel.h, true);
       prPart(); prLine(at(0.6, -1.6), at(0.6, 1.6), R.silver.l);
     }
-    castArm(G.sL, G.elL, G.handL, R.coatF, R.glove);
+    castArm(G.sL, G.elL, G.handL, R.coatF, R.glove); duelCuff(G.elL, G.handL, R.coatF, R);
     // (v0.28.1) the mask in his far hand, while he takes it off or puts it on: white, a violet line across it
     if (o.maskHand) { const h = G.handL; prPart(); prEll({ x: h.x + 0.5, y: h.y - 1.5 }, 2.6, 1.6, R.silver, 0.6); prLine({ x: h.x - 1.6, y: h.y - 1.8 }, { x: h.x + 2.6, y: h.y - 1.8 }, R.violet.m); }
     // the legs: slim trousers into tall soft boots, the back leg first
-    castLeg(G.back, R.legF, R.boot); castLeg(G.front, R.leg, R.boot);
-    // the near coat tail, over the legs
-    prPart(); prRibbon(CL.tail, 1.6, 2.6, R.coat, { phase: 0.4 });
+    castLeg(G.back, R.legF, R.boot); duelStuds(G.back, R); castLeg(G.front, R.leg, R.boot); duelStuds(G.front, R);
+    // the near coat tail, over the legs, its bright violet lining showing at the edges
+    prPart(); prRibbon(CL.tail, 1.8, 2.8, R.lining, { phase: 0.4 }); prPart(); prRibbon(CL.tail, 1.5, 2.4, R.coat, { phase: 0.4 });
     castTorso(DUEL, G, DUEL.torso.map((r, j) => (look === 'B' && (j === 10 || j === 11) ? DUEL.belt[j - 10] : r)), ch);
     // (A) the sash's knot at his near hip and its two long ends
-    if (CL.sash) { prPart(); prRibbon(CL.sash2, 1.1, 1.7, R.violetF, { phase: 2.4 }); prPart(); prRibbon(CL.sash, 1.2, 2, R.violet, { phase: 1.1 }); prPart(); prEll(G.sashAt, 1.4, 1.3, R.violet); }
+    if (CL.sash) { prPart(); prRibbon(CL.sash2, 1.1, 1.7, R.violetF, { phase: 2.4 }); prPart(); prRibbon(CL.sash, 1.2, 2, R.sash, { phase: 1.1 }); prPart(); prEll(G.sashAt, 1.4, 1.3, R.violet); }
     // (v0.29.0) a back leg raised high behind him (an arabesque) shows over the coat tails
-    if (p.fby > 6) castLeg(G.back, R.legF, R.boot);
-    // the braid behind his ear, a violet bead at its end; then the head
+    if (p.fby > 6) { castLeg(G.back, R.legF, R.boot); duelStuds(G.back, R); }
+    // the braid behind his ear, violet beads down it and at its end; then the head
     const B = CL.braid; prPart(); prChain(B, B.map((q, i) => 0.9 - i * 0.06), R.hair, 0.5);
-    for (let i = 1; i < B.length - 1; i += 2) prDot(B[i], R.hair.h);
+    for (let i = 1; i < B.length - 1; i += 2) prDot(B[i], i === 3 || i === 5 ? R.violet.l : R.hair.h);
     prDot(B[B.length - 1], R.violet.l); prDot({ x: B[B.length - 1].x, y: B[B.length - 1].y + 1 }, R.violet.m);
     castHead(DUEL, G, DUEL.head[o.bare ? 'bare' : 'masked'], ch, p.tip);
     // the rapier: a long thin blade with a violet edge and a pale core, a silver cup and a bar across it
     const at = castAt(G.hand, duelAng(G, p));
-    lookRapier(at, Looks.of('duelist') || WEAPON_LOOKS.duelNone);          // (v0.41.0) the rapier he wears (js/weapons.js)
-    castArm(G.sR, G.elR, G.hand, R.coat, R.glove);
+    const RL = Looks.of('duelist') || WEAPON_LOOKS.duelNone;
+    lookRapier(at, RL);          // (v0.41.0) the rapier he wears (js/weapons.js)
+    // (plan 42) the grip out the back of his fist, violet-wound, and the pommel in the hilt's metal
+    { const Gc = Looks.ramp(RL.guardC); prPart(); prLine(at(-0.8), at(-1.6), R.violet.m); prDot(at(-2.6), Gc.l); prDot(at(-2.6, 0.9), Gc.d); }
+    castArm(G.sR, G.elR, G.hand, R.coat, R.glove); duelCuff(G.elR, G.hand, R.coat, R);
     // (v0.43.0) a glint: a little four-point star, white at its heart. gls runs it along the blade from guard to point,
     // eys pops one beside his eye. Their sizes (0..2) step, never scale.
     const star = (c, r) => {

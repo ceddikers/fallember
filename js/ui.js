@@ -336,6 +336,8 @@ function uiPanel(x, y, W, H, title, o = {}) {
   if (!big) { uiBox(c - 40, y + 27, 80, 1, HY.hot[3]); uiBox(c - 20, y + 28, 40, 1, HY.hot[4]); }
 }
 // A plain slab, for things that sit over the stage.
+// (plan 40) who is talking, over a talk box: the ember name (js/ui2-fight.js puts it on a steel blade)
+function uiNameTag(s, x, y) { return uiText(s, x, y, { color: HY.hot[2], track: 1 }); }
 function uiSlab(x, y, W, H, o = {}) { uiCut(x, y, W, H, Object.assign({ fade: 8, embers: 2 }, o)); }
 
 // A row of a list. On: brighter, its cut hot, and the sword trail sweeping under it.

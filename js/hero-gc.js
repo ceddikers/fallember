@@ -13,6 +13,11 @@
 // trim and buttons, the red scarf at his throat, a brown belt, boots with red cuffs), his colours, a
 // long torn scarf for his cape in place of the hunter's coat tails, no pauldron, two bare hands, and his
 // own straight blade with an ember core.
+// (plan 42, B1, 2026-12-11) Brought toward the user's turnaround (docs/look/art-round2/turnarounds/hero.png) without
+// changing his build or any pose: lavender-silver hair with a lock over his near eye (one grey eye shows, as in the
+// portraits), a plum-black coat with old-gold trim, a brown strap across the chest with a buckle and a second belt
+// on the coat skirt, two buckled straps on each boot (in place of the red cuffs, the run's legs too), and a slim
+// single-edged dark blade with a red ember core.
 //
 // Our moves still name their key poses (gatherA, cutA, ...). Here each name is a pose of the rig (most
 // begin as one of Gravecaller's attacks), flattened into plain numbers so the view can blend them like
@@ -57,9 +62,9 @@ const HERO_GC_MAPS = {
       '.12333444334542.',
       '1.1233333244431.',
       '.1122332aS3432S.',
-      '..11222as1S11SS.',
-      '...1121aseSSeS..',
-      '....11.asiSSiS..',
+      '..11222as3S11SS.',
+      '...1121as3SSeS..',
+      '....11.as2SSiS..',
       '.......asSSSSa..',
       '.......aasSSSa..',
       '........asSSa...',
@@ -77,9 +82,9 @@ const HERO_GC_MAPS = {
       '.12334433344321.',
       '1.122333233221.1',
       '.1122aS343Sa221.',
-      '..112aS13S1a21..',
-      '...11aseSSesa1..',
-      '....1asiSSiSa...',
+      '..112aS33S1a21..',
+      '...11as3SSesa1..',
+      '....1as2SSiSa...',
       '.....asSSSSa....',
       '......asSSa.....',
       '.......asSa.....',
@@ -90,17 +95,17 @@ const HERO_GC_MAPS = {
     SE: [
       '...kKJJJKk....',
       '..kKJJJJKKk...',
-      '..qkKKJJKkvq..',
-      '.qrtvtkKkgGq..',
-      '.qrtvrtrrGyq..',
-      '..qrtrrrrgGq..',
-      '..pqrtrrrGyq..',
-      '...pqrrrrgGq..',
+      '..qkKKJJKkGq..',
+      '.qrLlvkKkgGq..',
+      '.qrtvlrrrGyq..',
+      '..qrtryrrgGq..',
+      '..pqrtrlrGyq..',
+      '...pqrrrlgGq..',
       '...lLLLLLyyL..',
       '..qrrtrrrrGq..',
-      '.qrtvtrrrgGq..',
+      '.qrlLLyLLlGq..',
       '.qrtvrrrrrGtq.',
-      'qrtvrrrq.gGrq.',
+      'qrtvrrrg.gGrq.',
       '.gGGGgg...gGg.',
       '..............',
       '..............',
@@ -109,14 +114,14 @@ const HERO_GC_MAPS = {
       '....kKJJKk....',
       '...kKJJJJKk...',
       '...qkKKJKkG...',
-      '...qrtvtrGy...',
-      '..qrtvtrrgG...',
-      '...qrtvrrGy...',
-      '...pqrtrrgG...',
+      '...qrLvtrGy...',
+      '..qrtvlrrgG...',
+      '...qrtvyrGy...',
+      '...pqrtrlgG...',
       '....pqrrrGy...',
       '....lLLLLy....',
       '...qrtrrrGq...',
-      '..qrtvtrrgG...',
+      '..qlLLyLLgG...',
       '..qrtvrrrGq...',
       '..gGGgg.gGg...',
       '..............',
@@ -125,21 +130,24 @@ const HERO_GC_MAPS = {
     ],
   },
 };
-// his boots: the hunter's legs with a red cuff at the top of each boot (the far one in shadow)
+// his boots: the hunter's legs with two brown straps round each boot, a gold buckle on the near ones
+// (plan 42, B1: the turnaround's strapped boots in place of the red cuffs), the far boot's straps in shadow
 HERO_GC_MAPS.legs = (() => {
   const L = {};
+  const cuff = rows => {
+    let near = -1, far = -1;
+    return rows.map((r, j) => {
+      let o = r;
+      if (near < 0 && /[oOQ]/.test(r)) near = j;
+      if (far < 0 && /[89]/.test(r)) far = j;
+      if (j === near || j === near + 3) { let b = false; o = o.replace(/[oOQ]/g, c => c === 'Q' && !b ? (b = true, 'y') : c === 'o' ? 'l' : 'L'); }
+      if (j === far || j === far + 3) o = o.replace(/[89]/g, 'l');
+      return o;
+    });
+  };
   for (const st in GC.HUNTER_LEGS) {
     L[st] = {};
     for (const v in GC.HUNTER_LEGS[st]) {
-      const cuff = rows => {
-        let near = false, far = false;
-        return rows.map(r => {
-          let o = r;
-          if (!near && /[oOQ]/.test(r)) { near = true; o = o.replace(/[oOQ]/g, c => ({ o: 'k', O: 'K', Q: 'J' })[c]); }
-          if (!far && /[89]/.test(r)) { far = true; o = o.replace(/[89]/g, 'k'); }
-          return o;
-        });
-      };
       const m = GC.HUNTER_LEGS[st][v];
       L[st][v] = Array.isArray(m[0]) ? m.map(cuff) : cuff(m);
     }
@@ -152,18 +160,21 @@ HERO_GC_MAPS.torso = Object.assign({}, GC.HUNTER_TORSO, HERO_GC_MAPS.torso);
 const GCH = {
   // the hero's colours on the hunter's parts
   pal: Object.assign({}, GC.HUNTER_PAL.A, {
-    hair: ['#2e2c44', '#4c4a66', '#7c7a98', '#b4b4c8', '#ecedf4'], streak: ['#d2d3df', '#ffffff'],
-    skin: ['#9a5c48', '#d89c78', '#f8d2a8'], eye: '#1c1824', iris: '#c0303a',
-    coat: ['#060608', '#121216', '#1e1e26', '#363644', '#6c6c80'], lining: ['#5a0e1a', '#b4202a'],
-    trim: ['#9c6c28', '#f4cc64'], shirt: ['#2a2228', '#5c4a50'], leather: ['#4a2c1c', '#8a5a34'], belt: '#2a1810', buckle: '#f4cc64',
-    legs: ['#0e0e14', '#20202a', '#3a3a4a'], boots: ['#0a0a0e', '#1c1c24', '#5a5a6c'],
-    scarf: ['#5a0e1a', '#b01e28', '#e8443a'], steel: ['#0a0a10', '#1e1e28', '#80788c', '#fff0e4'], grip: '#3c2428',
-    guard: ['#2a2a36', '#6a6e84', '#c8ccdc'], plate: ['#121218', '#2e2e3a', '#6e6e84', '#d8d8e8'],
-    soul: ['#a8281a', '#ff6a2a', '#ffd8a0'], edgeGlow: '#ff7a3a', ghost: '#ff5a3a',
+    // (plan 42, B1) the turnaround's colours: lavender-silver hair, grey eyes, a plum-black coat with old-gold trim,
+    // crimson scarf, brown leather straps, dark plum trousers and boots; a dark steel blade with a red ember core
+    hair: ['#2e2638', '#4e4462', '#7e7298', '#b6aecc', '#eee8f6'], streak: ['#d8d2e4', '#ffffff'],
+    skin: ['#9a5c48', '#d89c78', '#f8d2a8'], eye: '#1c1824', iris: '#6c6890',
+    coat: ['#060408', '#140e18', '#221a28', '#3a2c40', '#6a5672'], lining: ['#5a0e1a', '#b4202a'],
+    trim: ['#8e6226', '#e0b256'], shirt: ['#2a2228', '#5c4a50'], leather: ['#3e2418', '#86522e'], belt: '#2a1810', buckle: '#f0c862',
+    legs: ['#0a0810', '#1a1622', '#302a3a'], boots: ['#080608', '#1a1216', '#40323a'],
+    scarf: ['#560c1a', '#a81c2c', '#dc3c3c'], steel: ['#0a080e', '#26222e', '#6a6276', '#cfc6d8'], grip: '#4e2622',
+    guard: ['#24222c', '#5e5e70', '#b4b6c6'], plate: ['#121218', '#2e2e3a', '#6e6e84', '#d8d8e8'],
+    soul: ['#901a16', '#e0322a', '#ff9a72'], edgeGlow: '#ff5236', ghost: '#ff5a3a',
     // what is his own (see the switches in tools/gcbundle.py)
     maps: HERO_GC_MAPS, noPad: true, noSkirt: true, bareHands: true, noChain: true,
     scarfEnds: [[1.7, 1.0, 1.15], [-1.1, 1.4, 1.55]],
-    blade: { half: [[0, 0.9], [0.05, 1.8], [0.12, 1.5], [0.84, 1.5], [1, 0.2]], core: [0.1, 0.86] },
+    // (plan 42) slim and single-edged: a straight back, the edge sweeping up to the point
+    blade: { half: [[0, 0.9, 0.9], [0.05, 1.5, 1.3], [0.7, 1.5, 1.1], [0.9, 1.1, 0.5], [1, 0.1, -0.3]], core: [0.1, 0.84] },
   }),
   // the channels of a flattened pose
   ch: ['crouch', 'leanF', 'leanS', 'twist', 'spin', 'headYaw', 'hRf', 'hRs', 'hRu', 'hLf', 'hLs', 'hLu', 'bYaw', 'bPitch', 'k',

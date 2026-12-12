@@ -1,5 +1,5 @@
 'use strict';
-// Mire Stalker (area 1 act 2): how it is drawn, how it moves, and its effects. docs/plan/16-monsters.md
+// Mire Stalker (area 1 act 2): how it is drawn, how it moves, and its effects. docs/plan/done/16-monsters.md
 //
 // A tall heron-like thing from the reeds of the Frozen Mere. Thin and very tall (its crest stands near three
 // times the hero's height): stilt legs that bend backwards at the heel, a long S of a neck that coils and

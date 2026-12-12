@@ -31,15 +31,25 @@
   add('kpTurn', { adv: 1, bk: 1, yaw: 180, lean: -2, crouch: 1, neck: 56, head: -12, tail: 30, ear: 0.3 });
   add('kpWalkHome', { adv: 0.15, bk: 0.15, yaw: 180, go: 1, lean: 1, neck: 50, head: -20, tail: 12, ear: 0.2 });
   // Frost Breath: up tall, the chest filling, the crown lit; then the head brought down and swung across them
+  // (v0.89.1, plan 43) the head goes down to the ground first, then up and back with the air it draws
+  add('brDip', { yaw: 4, lean: 7, crouch: 4, bx: 2, neck: 18, head: -56, ear: 0.4, tail: 20, blue: 0.3 });
   add('brIn', { yaw: 4, lean: -10, crouch: 1, sit: 0.3, neck: 82, head: 24, ear: 0.6, tail: 30, breath: 1, blue: 1 });
-  add('brInH', { yaw: 4, lean: -12, crouch: 1.5, sit: 0.35, neck: 86, head: 28, ear: 0.7, tail: 34, breath: 1, blue: 1 });
+  add('brInH', { yaw: 4, lean: -18, crouch: 3, bx: -4, sit: 0.55, neck: 94, head: 40, ear: 1, tail: 48, breath: 1, blue: 1 });
   add('brOut', { yaw: 4, lean: 6, crouch: 3, neck: 26, head: -40, ear: 1, tail: 50, mouth: 1, blue: 1 });
   add('brSwing1', { yaw: 10, hyaw: 14, lean: 7, crouch: 3, neck: 20, head: -46, ear: 1, tail: 50, mouth: 1, blue: 0.9 });
   add('brSwing2', { yaw: -2, hyaw: -12, lean: 8, crouch: 3.5, neck: 16, head: -50, ear: 1, tail: 52, mouth: 1, blue: 0.9 });
+  // (v0.89.1, plan 43: its head hardly moved) each breath is thrown: the neck drives out and down with it, the front legs
+  // braced, then it gathers back up for the next
+  add('brPush1', { yaw: 12, hyaw: 20, lean: 12, crouch: 5, bx: 5, neck: 10, head: -52, ear: 1, tail: 62, mouth: 1, blue: 1 });
+  add('brBack1', { yaw: 4, hyaw: -4, lean: 0, crouch: 2.5, bx: -3, sit: 0.15, neck: 36, head: -32, ear: 0.8, tail: 44, mouth: 0.6, blue: 0.85 });
+  add('brPush2', { yaw: -6, hyaw: -20, lean: 13, crouch: 5.5, bx: 5, neck: 8, head: -56, ear: 1, tail: 64, mouth: 1, blue: 1 });
+  add('brDraw', { yaw: 4, hyaw: 6, lean: -5, crouch: 2, bx: -4, sit: 0.25, neck: 54, head: -14, ear: 0.6, tail: 36, mouth: 0.4, blue: 0.8 });
+  add('brBack2', { yaw: 4, hyaw: 6, lean: 0, crouch: 2.5, bx: -3, sit: 0.15, neck: 34, head: -34, ear: 0.8, tail: 44, mouth: 0.6, blue: 0.85 });
   add('brEnd', { yaw: 4, lean: 2, crouch: 1, neck: 46, head: -22, ear: 0.4, tail: 20, mouth: 0.2, blue: 0.2 });
   // Antler Sweep: the crown lowered to the floor, cocked to one side, swung through, the other side
   add('swLow', { adv: 1, yaw: 0, lean: 8, crouch: 4, bx: 2, neck: 6, head: -70, ear: 1, tail: 40, blue: 0.4 });
   add('swCock1', { adv: 1, yaw: 12, hyaw: 34, lean: 6, crouch: 5, bx: -3, sit: 0.2, neck: 10, head: -66, ear: 1, tail: 50, blue: 0.6 });
+  add('swWind', { adv: 1, yaw: 24, hyaw: 50, lean: -3, crouch: 8, bx: -9, sit: 0.5, neck: 4, head: -74, ear: 1, tail: 66, blue: 0.8 });          // (v0.89.1: right back on its haunches before the first)
   add('swCut1', { adv: 1, yaw: -14, hyaw: -40, lean: 10, crouch: 3, bx: 5, neck: 14, head: -60, ear: 1, tail: 56, blue: 1 });
   add('swCut1F', { adv: 1, yaw: -16, hyaw: -46, lean: 8, crouch: 3, bx: 5, neck: 20, head: -54, ear: 1, tail: 52, blue: 0.7 });
   add('swCock2', { adv: 1, yaw: -12, hyaw: -34, lean: 6, crouch: 5, bx: -3, sit: 0.2, neck: 10, head: -66, ear: 1, tail: 50, blue: 0.6 });
@@ -101,24 +111,17 @@ FX_KINDS.sg2Burst = function (q, e, u, dt) {
 };
 // Frost Breath: a river of cold from the mouth to one of them, swung across with the head. Three bands (a white core,
 // pale blue, a deep blue edge) under a moving noise, crystals tumbling inside it, thinning at the end
+// (v0.89.1, plan 43: it was a straight bar with dots in it.) Now it rolls out as it goes: the edges billow and curl back,
+// cold streaks race down the middle, and the front blooms open on whoever it reaches.
 FX_KINDS.sg2Breath = function (q, e, u, dt, t) {
   const on = smooth(clamp(dt / 0.25, 0, 1)), off = 1 - smooth(clamp((dt - e.hold) / 0.4, 0, 1)), k = on * off;
   if (k <= 0) return;
   const x0 = e.x0, y0 = e.y0, x1 = e.x1, y1 = e.y1, L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L;
-  const reach = L * smooth(clamp(dt / 0.35, 0, 1));
-  for (let d = 0; d < reach; d += 1) {
-    const f = d / L, w = (2 + f * 13) * k, cx = x0 + ux * d, cy = y0 + uy * d + Math.sin(d * 0.12 - t * 9) * f * 3;
-    for (let j = -Math.ceil(w); j <= Math.ceil(w); j++) {
-      const r = Math.abs(j) / Math.max(1, w), n = hash2(Math.floor(d / 3 - t * 30), j + 40, e.seed) * 0.35;
-      if (r + n > 1.05) continue;
-      const c = r < 0.28 ? '#ffffff' : r < 0.6 ? SG2_ICE[1] : r < 0.85 ? SG2_ICE[2] : SG2_ICE[3];
-      sg2Px(q, cx - uy * j, cy + ux * j, c, (r < 0.6 ? 0.9 : 0.6) * k * (1 - f * 0.35));
-    }
-  }
-  // crystals tumbling along it
-  for (let i = 0; i < 18; i++) {
-    const f = ((hash2(i, e.seed, 7) + dt * 1.6) % 1), d = f * reach, sp = (hash2(i, e.seed, 8) - 0.5) * (2 + f * 18);
-    sg2Star(q, x0 + ux * d - uy * sp, y0 + uy * d + ux * sp, i % 3 ? 1 : 2, k);
+  const reach = (L + 12) * smooth(clamp(dt / 0.35, 0, 1));
+  efRiver(q, e, x0, y0, x1, y1, reach, 2 * (0.4 + 0.6 * k), 17 * (0.4 + 0.6 * k), t, [SG2_ICE[0], SG2_ICE[2], SG2_ICE[3], SG2_ICE[4]], e.seed, (1 - off) * 0.55);
+  for (let i = 0; i < 5; i++) {
+    const d = ((hash2(i, e.seed, 7) + dt * 2.2) % 1) * reach, sp = (hash2(i, e.seed, 8) - 0.5) * (4 + d / L * 34), at = Math.max(0, d - 18);
+    efStreak(q, [{ x: x0 + ux * at - uy * sp * at / Math.max(1, d), y: y0 + uy * at + ux * sp * at / Math.max(1, d) }, { x: x0 + ux * d - uy * sp, y: y0 + uy * d + ux * sp }], z => 1.5 * z * k, [SG2_ICE[3], SG2_ICE[0]]);
   }
 };
 FX_FLOOR.add('sg2Climb');
@@ -163,24 +166,22 @@ FX_KINDS.sg2Ring = function (q, e, u, dt) {
   }
 };
 // A swept arc of frost: the crown's tines leave a fan of ice streaks along the swing, shards flung off its end
+// (v0.89.1, plan 43: the streaks were one pixel thin.) One fat crescent, white along its cutting edge, with two lesser
+// tines inside it, opening with the swing and thinning from the tail
 FX_KINDS.sg2Arc = function (q, e, u, dt) {
-  const k = 1 - smooth(u), a0 = e.a0, a1 = e.a1;
-  for (let s = 0; s < 4; s++) {
-    const r = e.r - s * 5, sw = clamp(dt / 0.09, 0, 1);
-    for (let i = 0; i <= 40; i++) {
-      const f = i / 40; if (f > sw) break;
-      const th = (lerp(a0, a1, f)) * D2R, x = e.x + Math.cos(th) * r * e.dir, y = e.y - Math.sin(th) * r * 0.8;
-      sg2Px(q, x, y, s === 0 ? '#ffffff' : SG2_ICE[1 + s], k * (1 - f * 0.4) * (s === 0 ? 1 : 0.8));
-      if (s === 0 && i % 6 === 0 && f < sw) sg2Shard(q, x, y, th + Math.PI / 2 * e.dir + dt * 6, 3 + (i % 3), 0, k);
-    }
+  const sw = clamp(dt / 0.09, 0, 1), tail = smooth(clamp((dt - 0.07) / (e.life - 0.07), 0, 1));
+  for (let s = 2; s >= 0; s--) {
+    const r = e.r - s * 8, pts = [], f0 = Math.min(0.96, tail * 0.95 + s * 0.06), f1 = Math.max(f0 + 0.02, sw * (1 - s * 0.05));
+    for (let i = 0; i <= 18; i++) { const th = lerp(e.a0, e.a1, lerp(f0, f1, i / 18)) * D2R; pts.push({ x: e.x + Math.cos(th) * r * e.dir, y: e.y - Math.sin(th) * r * 0.8 }); }
+    efStreak(q, pts, k => [5, 2.6, 1.8][s] * Math.pow(Math.sin(clamp(k * 0.85 + 0.03, 0, 1) * Math.PI), 0.8) * (1 - 0.6 * tail), s ? [SG2_ICE[4], SG2_ICE[2]] : [SG2_ICE[4], SG2_ICE[3], SG2_ICE[1], SG2_ICE[0]]);
   }
 };
 // Antler-strike lines: a burst of thin cold lines out from a point of contact (the hit's shape), fading from the middle
 FX_KINDS.sg2Lines = function (q, e, u, dt) {
-  const n = e.n || 10, k = 1 - u;
+  const n = Math.round((e.n || 10) * 0.8), k = 1 - u;
   for (let i = 0; i < n; i++) {
-    const a = hash2(i, e.seed, 1) * TAU, r0 = 6 + 30 * easeOut(u), r1 = r0 + 8 + 16 * hash2(i, e.seed, 2) * k;
-    for (let d = r0; d < r1; d++) sg2Px(q, e.x + Math.cos(a) * d, e.y + Math.sin(a) * d * 0.8, d < r0 + 2 ? '#ffffff' : SG2_ICE[2], k);
+    const a = (i + 0.8 * hash2(i, e.seed, 1)) / n * TAU, r0 = 5 + 34 * easeOut(u), r1 = r0 + (10 + 20 * hash2(i, e.seed, 2)) * k + 2, c = Math.cos(a), s2 = Math.sin(a) * 0.85;
+    efStreak(q, [{ x: e.x + c * r0, y: e.y + s2 * r0 }, { x: e.x + c * r1, y: e.y + s2 * r1 }], z => 2.4 * k * (1 - z) + 0.3, [SG2_ICE[3], SG2_ICE[0]]);
   }
 };
 // A cue: a thin ring of frost closing on one of them before their beat (0.9 s), brightening as it nears
@@ -247,7 +248,7 @@ function sg2CrownAt(v) { const e = sgPoints(v.p || SG_POSES.idle), fl = v.flip ?
       v.sg2Grew = u.mem.grewAt;
       const at = sg2CrownAt(v);
       Fx.kind('sg2Burst', { x: at.x, y: at.y, n: 5, spread: 1.2, floorY: v.y + 2, life: 0.8, t0: t, seed: Math.floor(t * 31) });
-      Fx.star({ x: at.x, y: at.y - 6, t0: t, size: 7, life: 0.2 });
+      Fx.kind('sg2Star', { x: at.x, y: at.y - 6, t0: t, size: 7, life: 0.24, seed: 3 });
       Sfx.play('sg2Grow');
     }
     // snapped or melted: each one from where it is
@@ -281,18 +282,36 @@ function sg2CrownAt(v) { const e = sgPoints(v.p || SG_POSES.idle), fl = v.flip ?
   };
 }
 
+// (v0.89.1, plan 43) Its own star for a blow landing: a six-armed frost crystal (white core, ice blue arms with side
+// barbs), snapping open, then its arms breaking off from the tips and a ring of rime flecks thrown out
+FX_KINDS.sg2Star = function (q, e, u, dt) {
+  const S = e.size || 8, open = easeOut(clamp(dt / 0.05, 0, 1)), R = S * 1.6 * open * (1 - 0.25 * u), cut = u > 0.4 ? (u - 0.4) / 0.6 : 0;
+  const px = (x, y, c, a) => { q.globalAlpha = Math.round(clamp(a, 0, 1) * 4) / 4; q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); };
+  if (dt < 0.08) { q.save(); q.globalCompositeOperation = 'lighter'; const g = q.createRadialGradient(e.x, e.y, 1, e.x, e.y, R * 1.8); g.addColorStop(0, `rgba(200,235,255,${0.5 * (1 - dt / 0.08)})`); g.addColorStop(1, 'rgba(200,235,255,0)'); q.fillStyle = g; q.fillRect(e.x - R * 2, e.y - R * 2, R * 4, R * 4); q.restore(); }
+  for (let k = 0; k < 6; k++) {
+    const an = k / 6 * TAU + 0.26, c = Math.cos(an), s = Math.sin(an), L = R * (k % 2 ? 0.8 : 1) * (1 - cut);
+    for (let d = 0; d <= L; d += 0.5) {
+      const w = d / Math.max(1, L);
+      px(e.x + c * d, e.y + s * d, w < 0.35 && u < 0.5 ? SG2_ICE[0] : w < 0.7 ? SG2_ICE[1] : SG2_ICE[3], 1);
+      if (Math.abs(d - L * 0.6) < 0.3 && L > 6) for (const sg of [-1, 1]) { const bn = an + sg * 0.9; for (let j = 1; j <= Math.round(L * 0.25); j++) px(e.x + c * d + Math.cos(bn) * j, e.y + s * d + Math.sin(bn) * j, SG2_ICE[2], 1); }
+    }
+  }
+  for (let i = 0; i < 10; i++) { const an = hash2(i, 1, e.seed) * TAU, d = R * (0.6 + 1.4 * u) + 3 * hash2(i, 2, e.seed); if (u > 0.15) px(e.x + Math.cos(an) * d, e.y + Math.sin(an) * d + 10 * u * u, i % 3 ? SG2_ICE[2] : SG2_ICE[0], 1 - u); }
+  q.globalAlpha = 1;
+};
+
 // ---------------------------------------------------------------- effects timed to its moves
 const SG2_FX = {};
 // the shared parts of a blow landing with the stag's whole weight: a white flash, cold light, the burst of thin lines,
 // ice off the crown, a ring of frost along the floor, dust, the shake
 function sg2Impact(V, a, b, x, y, o = {}) {
   const k = o.k || 1;
-  Fx.star({ x, y, t0: b.L, size: Math.round(7 + 5 * k), life: 0.12 });
+  Fx.kind('sg2Star', { x, y, t0: b.L, size: Math.round(8 + 6 * k), life: 0.3, seed: Math.floor(b.L * 29) });          // (v0.89.1, plan 43: its own frost star, not the shared gold one, which means a clean hit)
   Fx.kind('sg2Lines', { x, y, n: Math.round(8 + 6 * k), t0: b.L, life: 0.3, seed: Math.floor(b.L * 37) });
   Fx.sparks({ x, y, dx: o.dx || -1, dy: -0.5, n: Math.round(10 * k), speed: 170, t0: b.L, tones: [SG2_ICE[0], SG2_ICE[1], SG2_ICE[3]] });
   Fx.kind('sg2Burst', { x, y, n: Math.round(4 + 4 * k), floorY: (o.floor || y + 26), life: 1.1, dx: o.dx || -1, t0: b.L, seed: Math.floor(b.L * 43) });
   Fx.kind('sg2Ring', { x, y: o.floor || y + 26, r1: 26 + 18 * k, ry: 0.3, t0: b.L, life: 0.5, seed: Math.floor(b.L * 47) });
-  V.lights.push({ x, y, r: 50 + 30 * k, col: SG2_WHITE, a: 0.4 + 0.15 * k, t0: b.L, life: 0.2 });
+  V.lights.push({ x, y, r: 50 + 30 * k, col: SG2_COLD, a: 0.16 + 0.08 * k, t0: b.L, life: 0.2 });     // (a low cold light: the full white one hid the whole hit)
   Fx.dust({ x, y: o.floor || y + 26, dir: o.dx || -1, n: Math.round(4 + 4 * k), t0: b.L });
   V.shake = { t0: b.L, amp: 2 + 3 * k, dir: o.dx || -1 };
 }
@@ -323,13 +342,13 @@ SG2_FX.sg2Kick = function (V, a, t, due) {
   const av = sg2Tv(V, a.actor), t0 = a.t0, b = a.blows[0], tv = sg2Tv(V, b.tgt), hy = tv.art.hitY || 22;
   for (const [i, at] of [[0, 0.3], [1, 0.6], [2, 0.95], [3, 1.3]]) if (due('w' + i, t0 + at)) { Sfx.play('sgHoof', t0 + at - t); Fx.kind('sg2Print', { x: lerp(a.actor.x - 30, tv.x - 40, i / 3), y: a.actor.y + 2, life: 2.0, t0: t0 + at }); }
   // the look back over its shoulder: its eye glints (the first warning)
-  if (due('eye', t0 + 1.75)) { const e = sgPoints(SG_POSES.kpLook); Fx.star({ x: av.x - (e.nose ? e.nose.x : -40) + 4, y: av.y + (e.nose ? e.nose.y : -60) - 4, t0: t0 + 1.75, size: 4, life: 0.25 }); }
+  if (due('eye', t0 + 1.75)) { const e = sgPoints(SG_POSES.kpLook); Fx.kind('sg2Star', { x: av.x - (e.nose ? e.nose.x : -40) + 4, y: av.y + (e.nose ? e.nose.y : -60) - 4, t0: t0 + 1.75, size: 4, life: 0.25, seed: 5 }); }
   // the hips swing: frost bursts off its haunches, its tail flag goes up, and a snort (the tell)
   if (due('hips', b.L - 0.5)) { Sfx.play('sgSnort', b.L - 0.5 - t); Fx.kind('sg2Burst', { x: av.x + 18, y: a.actor.y - 40, n: 6, spread: 1.4, dx: 1, floorY: a.actor.y + 2, life: 0.8, t0: b.L - 0.5, seed: 13 }); V.lights.push({ x: av.x + 20, y: a.actor.y - 40, r: 40, col: SG2_COLD, a: 0.35, t0: b.L - 0.5, life: 0.4 }); }
   // the plant: the forehooves crack the floor
   if (due('pl', b.L - 0.16)) { Sfx.play('sgStamp2', b.L - 0.16 - t); Fx.kind('sgFrost', { x0: av.x - 18, x1: av.x - 50, y: a.actor.y + 2, dur: 0.12, life: 1.8, fan: 5, t0: b.L - 0.16, seed: 19 }); Fx.dust({ x: av.x - 18, y: a.actor.y, dir: -1, n: 6, t0: b.L - 0.16 }); }
   // the kick: two hooves at once, two stars, the lines thrown back toward the party
-  if (due('k', b.L)) { sg2Impact(V, a, b, tv.x + 2, tv.y - hy + 8, { k: 1.2, dx: -1, floor: tv.y + 1 }); Fx.star({ x: tv.x + 6, y: tv.y - hy - 2, t0: b.L + 0.03, size: 8, life: 0.12 }); Sfx.play('sgHoofCrack', b.L - t, 1); }
+  if (due('k', b.L)) { sg2Impact(V, a, b, tv.x + 2, tv.y - hy + 8, { k: 1.2, dx: -1, floor: tv.y + 1 }); Fx.kind('sg2Star', { x: tv.x + 6, y: tv.y - hy - 2, t0: b.L + 0.03, size: 9, life: 0.26, seed: 7 }); Sfx.play('sgHoofCrack', b.L - t, 1); }
   sg2Mist(due, 'kM', b.L + 0.05, { x: tv.x + 8, y: tv.y + 1, w: 20, h: 9, n: 5, life: 1.1, grow: 0.15, hold: 0.3, rise: 6, drift: -12, dens: 0.6 });
 };
 SG2_FX.sg2Breath = function (V, a, t, due) {
@@ -356,7 +375,7 @@ SG2_FX.sg2Sweep = function (V, a, t, due) {
     if (b.def.sg2Arc == null) return;
     const tv = sg2Tv(V, b.tgt), hy = tv.art.hitY || 22, sd = i % 2 ? 1 : -1;
     // the swing's arc, from the crown to them
-    if (due('arc' + i, b.L - 0.06)) { Fx.kind('sg2Arc', { x: av.x - 46, y: a.actor.y - 22, r: Math.max(34, av.x - tv.x - 20), a0: sd > 0 ? 160 : 200, a1: sd > 0 ? 200 : 160, dir: 1, t0: b.L - 0.06, life: 0.36 }); Sfx.play('fbWhoosh', b.L - 0.06 - t); }
+    if (due('arc' + i, b.L - 0.06)) { Fx.kind('sg2Arc', { x: tv.x + 30, y: tv.y - 20, r: 42, a0: sd > 0 ? 100 : 250, a1: sd > 0 ? 250 : 100, dir: 1, t0: b.L - 0.06, life: 0.36 }); Sfx.play('fbWhoosh', b.L - 0.06 - t); }
     if (due('h' + i, b.L)) { sg2Impact(V, a, b, tv.x + 2, tv.y - hy, { k: 0.8, floor: b.tgt.y + 1 }); Sfx.play('sgClack', b.L - t, i % 2); }
   });
   // the tines scrape the floor at the bottom of each swing

@@ -56,7 +56,7 @@ function rv2ScoreScene(s) {
   if (rv2Has(s, 'mage')) L.push({ who: 'mage', mood: 'happy', text: 'We\'re right here! Okay, so we\'re sitting. But right here.' });
   if (L.length > 4) L.push({ who: 'rival', mood: 'annoyed', text: 'I can hear all of you.' });
   L.push({ who: 'rival', mood: 'serious', text: 'No going easy this time. Even fight. Ready, Matchstick?' });
-  return [{ pic: 'rival-ring', desc: 'A ring of old standing stones on the burnt steppe in late afternoon, the sky clear and violet, the sun low and gold. A long crimson coat with gold trim hangs from one stone. The tall rival with wild amber-gold hair hops down from another, grinning. The ash inside the ring is swept flat, with a circle scraped round it.', lines: L }];
+  return [{ pic: 'rival-ring', rv2: { scene: 'score' }, desc: 'A ring of old standing stones on the burnt steppe in late afternoon, the sky clear and violet, the sun low and gold. A long crimson coat with gold trim hangs from one stone. The tall rival with wild amber-gold hair hops down from another, grinning. The ash inside the ring is swept flat, with a circle scraped round it.', lines: L }];
 }
 // A SIXTH BOWL: that night he turns up at their fire with a bowl. He talks too much, then stops. Win or lose.
 function rv2BowlScene(s, won, caught, give) {
@@ -82,7 +82,7 @@ function rv2BowlScene(s, won, caught, give) {
   L.push({ who: 'rival', mood: 'quiet', text: 'Never mind. Is there more of this?' });
   L.push({ text: won && give ? 'He eats two more bowls. In the morning he\'s gone. The bowl is washed and left by the fire, with a whetstone in it.'
     : 'In the morning he\'s gone. The bowl is washed and left by the fire.' });
-  return [{ pic: 'rival-bowl', desc: won
+  return [{ pic: 'rival-bowl', rv2: { scene: 'bowl', won, caught, give }, desc: won
     ? 'Night on the steppe. The party sits round their campfire. At the edge of the light the tall rival with wild amber-gold hair stands holding out an empty bowl, his crimson coat over one shoulder, his sword quiet at his hip.'
     : 'Night on the steppe. The party sits round their campfire, the white-haired swordsman bandaged. At the edge of the light the tall rival with wild amber-gold hair stands holding out an empty bowl, his crimson coat over one shoulder.', lines: L }];
 }
@@ -99,11 +99,11 @@ function rv2AgainScene(s) {
     : { who: 'rival', mood: 'serious', text: "There you are. I've been practicing every day since. Ask anyone." });
   L.push({ who: 'rival', mood: 'posing', text: rv2ScoreLine() });
   L.push({ who: 'rival', mood: 'grin', text: 'Same rules. Just us. Unless you want help.' });
-  return [{ pic: 'rival-ring', desc: 'The ring of standing stones in late afternoon. The rival is already waiting in the middle of the swept circle, sword on his shoulder, his crimson coat hung on a stone.', lines: L }];
+  return [{ pic: 'rival-ring', rv2: { scene: 'again' }, desc: 'The ring of standing stones in late afternoon. The rival is already waiting in the middle of the swept circle, sword on his shoulder, his crimson coat hung on a stone.', lines: L }];
 }
 // after a later duel 2: one line from him, no bowl
 function rv2AfterScene(won) {
-  return [{ pic: 'rival-ring', desc: 'The ring of standing stones at sunset. The rival, sword lowered, out of breath.', lines: [won
+  return [{ pic: 'rival-ring', rv2: { scene: 'after', won }, desc: 'The ring of standing stones at sunset. The rival, sword lowered, out of breath.', lines: [won
     ? { who: 'rival', mood: 'laughing', text: "Fine! That one counts. Don't get used to it, Matchstick." }
     : { who: 'rival', mood: 'generous', text: "Get up, Matchstick. Same ring, next time. I'll sweep." }] }];
 }

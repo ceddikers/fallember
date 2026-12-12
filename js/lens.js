@@ -96,7 +96,7 @@ const LENS_FS = {
     gl_FragColor = vec4(c,1.); }`,
   final: LENS_HEAD + `uniform sampler2D tSoft, tB1, tB2;
     uniform vec2 res, size, ctr, q0; uniform float f, focus, tilt, scale, dim, sat;
-    uniform float rot, strobe, flash, under, uA, uHy, utime, split, fb, sOff; uniform vec2 q0b, sN;
+    uniform float rot, strobe, flash, under, uA, uHy, utime, split, fb, sOff, vig; uniform vec2 q0b, sN;
     void main(){
       vec2 q = vec2(uv.x, 1.-uv.y)*res;                       // the logical view, y down
       vec2 qv = q;
@@ -146,7 +146,7 @@ const LENS_FS = {
       c = c*(1.0+c*0.12)/(1.0+c*0.2)*1.1;
       c = mix(c, c*c*(3.-2.*c), 0.22*step(max(c.r,max(c.g,c.b)),1.));
       vec2 v = (q/res-0.5)*vec2(1.05,1.15);
-      c *= 1.-smoothstep(0.16,0.72,dot(v,v)*1.5)*0.8;
+      c *= 1.-smoothstep(0.16,0.72,dot(v,v)*1.5)*vig;
       gl_FragColor = vec4(c*dim,1.);
     }`,
 };
@@ -237,12 +237,13 @@ function drawLensGL(L, S, tw, th, o) {
     gl.uniform2f(u.ctr, S.cx, S.cy); gl.uniform2f(u.q0, S.qx, S.qy);
     gl.uniform1f(u.f, S.f); gl.uniform1f(u.scale, tw / VW);
     gl.uniform1f(u.focus, S.focus);
-    gl.uniform1f(u.tilt, Settings.blur === false ? 0 : o.tilt === undefined ? 0.85 : o.tilt);
+    gl.uniform1f(u.tilt, Settings.blur === false ? 0 : (o.tilt === undefined ? 0.85 : o.tilt) * (1 - Math.max(typeof sixClearK === 'function' ? sixClearK() : 0, typeof fnClearK === 'function' ? fnClearK() : 0, typeof cqClearK === 'function' ? cqClearK() : 0)));          // (plan 44) clear to the top while Six-Shot's coins or his sun are up there
     gl.uniform1f(u.dim, o.dim === undefined ? 1 : o.dim);
     gl.uniform1f(u.sat, o.sat === undefined ? 1.12 : o.sat);
     // (v0.70.6) a scene's camera tricks (Lens.fx): the camera turned, a split screen, under the ice, strobe dark
     const X = o.fx || {}, sp = X.split, un = X.under;
     gl.uniform1f(u.rot, X.rot || 0); gl.uniform1f(u.strobe, X.strobe || 0); gl.uniform1f(u.flash, X.flash || 0); gl.uniform1f(u.utime, X.t || 0);
+    gl.uniform1f(u.vig, 0.8 * (1 - 0.65 * Math.max(typeof ikPaperK === 'function' ? ikPaperK() : 0, typeof sixNoonK === 'function' ? sixNoonK() : 0)));          // (plan 44) the dark corners, lighter while the fight is on paper, or at High Noon
     gl.uniform1f(u.split, sp ? 1 : 0);
     if (sp) {
       const zb = sp.z, n = Math.hypot(sp.nx, sp.ny) || 1;

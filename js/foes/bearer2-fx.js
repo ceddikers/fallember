@@ -33,7 +33,8 @@ const FB2_REST2 = fbPose({ lean: 3, tw: -22, head: 6, gx: 3, gy: -15, sw: -14, c
     gfStep1: g({ adv: 0.4, go: 1, lean: 10, crouch: 2 }),
     gfStep2: g({ adv: 1, go: 1, lean: 8, crouch: 2 }),
     gfRear: f({ adv: 1, lean: -16, crouch: 1.5, bx: -3, tw: -16, head: -10, gx: 2, gy: -20, sw: 112, fF: 3, tilt: -7, cold: 0.6 }),
-    gfRearH: f({ adv: 1, lean: -19, crouch: 1, bx: -3.5, tw: -18, head: -12, gx: 1, gy: -22, sw: 118, fF: 3, tilt: -10, cold: 0.9 }),
+    gfRearH: f({ adv: 1, lean: -25, crouch: 2.5, bx: -5, tw: -26, head: -18, gx: -1, gy: -22, sw: 134, fF: 5, fN: -2, tilt: -13, cold: 0.9 }),
+    gfHaul: f({ adv: 1, lean: 15, crouch: 6.5, bx: 1, tw: 6, head: 12, gx: 12, gy: 15, sw: 24, fF: 4, tilt: 3, cold: 0.3 }),
     gfTip: f({ adv: 1, lean: 2, crouch: 1, bx: -1, tw: -10, head: 0, gx: 3, gy: -21, sw: 104, fF: 4, tilt: 8, cold: 1 }),
     gfTopple: f({ adv: 1, lean: 14, crouch: 2, bx: 1, tw: 4, head: 8, gx: 12, gy: -6, sw: 46, fF: 6, tilt: 26, cold: 1 }),
     gfDown: f({ adv: 1, lean: 24, crouch: 7, bx: 3, tw: 14, head: 14, gx: 16, gy: 20, sw: -18, fF: 7, kneel: 1, tilt: 40, cold: 1 }),
@@ -51,6 +52,7 @@ const FB2_REST2 = fbPose({ lean: 3, tw: -22, head: 6, gx: 3, gy: -15, sw: -14, c
     bkWatch2: g({ lean: 8, crouch: 3, head: 14, hyaw: 8 }),
     // ---- Reflection Cut: it looks down at the ice; the sword lifted high; the chop (the feint) into the ice
     mrLook: g({ head: 16, lean: 8 }),
+    mrDip: g({ head: 18, lean: 15, crouch: 6.5, bx: 1, tw: 8, gx: 12, gy: 15, sw: 26 }),
     mrRaise: Object.assign({}, P.clLift),
     mrHigh: Object.assign({}, P.clHigh),
     mrChop: Object.assign({}, P.clDown),
@@ -59,15 +61,16 @@ const FB2_REST2 = fbPose({ lean: 3, tw: -22, head: 6, gx: 3, gy: -15, sw: -14, c
     // ---- Frost Crown: the icicles grow out of its shoulders as it spreads its arms and roars; thrown one at a time
     crSet: g({ crouch: 2.5, lean: 2, crown: 0.15 }),
     crSpread: f({ lean: -8, tw: -6, head: -8, gx: 4, gy: 14, sw: -70, crouch: 1, crown: 1, sep: 0.7 }),
-    crRoar: f({ lean: -14, tw: -4, head: -20, gx: 4, gy: 15, sw: -74, crouch: 0, crown: 1, sep: 1 }),
-    crWind1: f({ lean: -6, tw: -34, head: -4, gx: 2, gy: 12, sw: -90, crouch: 1.5, crown: 1, sep: 1 }),
-    crFling1: f({ lean: 10, tw: 30, head: 6, gx: 10, gy: 12, sw: -40, crouch: 2.5, crown: 1, sep: 1, fF: 2 }),
-    crWind2: f({ lean: -4, tw: 22, head: -2, gx: 8, gy: 13, sw: -50, crouch: 1.5, crown: 1, sep: 1 }),
-    crFling2: f({ lean: 12, tw: -26, head: 8, gx: 4, gy: 11, sw: -100, crouch: 2.5, crown: 1, sep: 1, fF: 2 }),
+    crRoar: f({ lean: -21, tw: -6, head: -32, bx: -2, gx: 4, gy: 14, sw: -74, crouch: -1, up: 1, crown: 1, sep: 1 }),
+    crWind1: f({ lean: -13, tw: -38, head: -10, bx: -3, gx: 2, gy: 10, sw: -90, crouch: 3.5, crown: 1, sep: 1 }),
+    crFling1: f({ lean: 16, tw: 30, head: 6, bx: 3, gx: 10, gy: 12, sw: -40, crouch: 3, crown: 1, sep: 1, fF: 2 }),
+    crWind2: f({ lean: -11, tw: 28, head: -8, bx: -2.5, gx: 8, gy: 12, sw: -50, crouch: 3.5, crown: 1, sep: 1 }),
+    crFling2: f({ lean: 17, tw: -27, head: 7, bx: 3, gx: 4, gy: 11, sw: -100, crouch: 3, crown: 1, sep: 1, fF: 2 }),
     // ---- Coffin: a long breath in, the chest up; the frost breathed out along the floor
     cfLook: g({ head: 4 }),
     cfInhale: f({ lean: -12, tw: -10, head: -16, gx: 6, gy: 6, sw: 50, crouch: 0, breath: 2, cold: 0.6 }),
-    cfInhaleH: f({ lean: -13, tw: -10, head: -18, gx: 6, gy: 6, sw: 50, crouch: -0.5, breath: 2.4, cold: 0.8 }),
+    cfBow: f({ lean: 16, tw: 4, head: 20, bx: 1.5, gx: 9, gy: 13, sw: 34, crouch: 6, breath: -1 }),
+    cfInhaleH: f({ lean: -20, tw: -14, head: -30, bx: -3, gx: 5, gy: 4, sw: 56, crouch: -1, up: 1.5, breath: 2.4, cold: 0.8 }),
     cfBreathe: f({ lean: 16, tw: 2, head: 16, gx: 9, gy: 12, sw: 28, crouch: 4, breath: -1, cold: 0.8 }),
     cfBreatheF: f({ lean: 18, tw: 4, head: 18, gx: 9, gy: 13, sw: 26, crouch: 4.5, breath: -1.4, cold: 0.6 }),
     // ---- The Mere Gives Way: the sword raised point down in both hands, held high, driven into the ice; on one knee
@@ -91,7 +94,7 @@ const FB2_REST2 = fbPose({ lean: 3, tw: -22, head: 6, gx: 3, gy: -15, sw: -14, c
     // spear, both hands driving the point ahead of him; drifting to a stop past them
     luSet: W({ crouch: 4, lean: 10 }),
     luCrouch: f({ lean: 30, crouch: 10, tw: -14, head: -6, gx: -2, gy: 12, sw: 172, fF: 6, fN: -4, up: 0 }),
-    luCrouchH: f({ lean: 33, crouch: 11, tw: -16, head: -8, gx: -3, gy: 13, sw: 174, fF: 6, fN: -4, up: 0 }),
+    luCrouchH: f({ lean: 41, crouch: 14, bx: -4, tw: -27, head: -14, gx: -5, gy: 13, sw: 174, fF: 6, fN: -4, up: 0 }),
     luKick: f({ lean: 10, crouch: 2, tw: -6, head: -6, gx: 4, gy: -16, sw: 92, fN: -8, fF: 2, up: 4, tilt: 40 }),
     luFly: f({ lean: 0, crouch: -1, tw: 0, head: -10, gx: 6, gy: -24, sw: 90, fN: -6, fF: -4, lN: 2, up: 4, tilt: 82 }),
     luThrust: f({ lean: 0, crouch: -1, tw: 6, head: -10, gx: 7, gy: -27, sw: 90, fN: -7, fF: -5, lN: 2, up: 4, tilt: 84 }),
@@ -123,8 +126,8 @@ const FB2_REST2 = fbPose({ lean: 3, tw: -22, head: 6, gx: 3, gy: -15, sw: -14, c
     wkStill: W({ head: 10, gx: 8, gy: 6, sw: -60 }),
     wkHand: W({ head: 18, lean: 8, gx: 8, gy: 10, sw: -74, sep: 0.75, tw: -4 }),
     wkHandH: W({ head: 20, lean: 10, gx: 8, gy: 11, sw: -76, sep: 0.75, tw: -4 }),
-    wkFlare: W({ head: -18, lean: -14, gx: 6, gy: 12, sw: -80, sep: 1, tw: -10, breath: 2, crouch: -1 }),
-    wkFlareH: W({ head: -12, lean: -10, gx: 6, gy: 12, sw: -80, sep: 1, tw: -8, breath: 1.5 }),
+    wkFlare: W({ head: -32, lean: -24, gx: 6, gy: 11, sw: -80, sep: 1, tw: -12, breath: 2, crouch: -1, up: 11, bx: -2 }),
+    wkFlareH: W({ head: -22, lean: -17, up: 9, gx: 6, gy: 12, sw: -80, sep: 1, tw: -8, breath: 1.5 }),
     wkPush: W({ head: 6, lean: 12, gx: 16, gy: 4, sw: 10, sep: 0.4, tw: 26, crouch: 3 }),
     wkPush2: W({ head: 6, lean: 10, gx: 2, gy: 12, sw: -150, sep: 0.4, tw: -26, crouch: 3 }),
     // ---- Steam Cut: the point dragged along the floor and ripped up (the steam rises off it); hidden in the steam
@@ -142,7 +145,8 @@ const FB2_REST2 = fbPose({ lean: 3, tw: -22, head: 6, gx: 3, gy: -15, sw: -14, c
     stBackF: f({ adv: 1, lean: -9, crouch: 1.5, tw: -28, head: -4, gx: 9, gy: -12, sw: 70, fF: 6, up: 2 }),
     // ---- Thaw: the ember held; the flare; looking up at the shards as they come; low, and across them all
     thHold: W({ head: 18, lean: 8, gx: 8, gy: 10, sw: -74, sep: 0.75 }),
-    thFlare: W({ head: -20, lean: -16, gx: 6, gy: 12, sw: -82, sep: 1, tw: -10, breath: 2.5, crouch: -1.5 }),
+    thFlare: W({ head: -34, lean: -25, bx: -2, gx: 6, gy: 11, sw: -82, sep: 1, tw: -12, breath: 2.5, crouch: -1.5, up: 12 }),
+    thGather: W({ head: 6, lean: 12, crouch: 6, bx: 1, tw: 12, gx: 8, gy: 10, sw: -24, fF: 5, up: 3 }),
     thLook: W({ head: -10, lean: -4, gx: 4, gy: -14, sw: -10 }),
     thLook2: W({ head: -12, lean: -6, gx: 4, gy: -15, sw: -6, hyaw: 10 }),
     thCoil: f({ lean: 28, crouch: 9, tw: -24, head: -4, gx: -2, gy: 12, sw: 170, fF: 6, fN: -4, up: 1 }),
@@ -154,6 +158,59 @@ const FB2_REST2 = fbPose({ lean: 3, tw: -22, head: 6, gx: 3, gy: -15, sw: -14, c
     rfGlide: f({ lean: 26, crouch: 2, tw: -16, head: -4, gx: 2, gy: 10, sw: 170, fN: -4, fF: 4 }),
     rfCoil: f({ lean: -4, crouch: 4, tw: -8, head: 6, gx: 6, gy: -16, sw: -90 }),
     rfThrust: f({ lean: 10, crouch: 6, tw: 0, head: 12, gx: 12, gy: 18, sw: -90 }),
+    // ---- (v0.89.1, plan 43: nothing held dead still) the beats between the beats. Glacier Fall: the floor throws him back
+    // up a little before his weight settles on the knee
+    gfJolt: f({ adv: 1, lean: 15, crouch: 4.5, bx: 1, tw: 6, head: 2, gx: 15, gy: 15, sw: -8, fF: 7, kneel: 1, tilt: 33, cold: 0.9 }),
+    // Mere Breaker: thrown back up off the stamp; then each time the ice goes up he heaves it on with both arms and his back
+    bkJolt: f({ lean: 10, crouch: 4, bx: -1.5, tw: 2, head: 2, gx: 12, gy: 7, sw: 34, lN: 3, fN: 6, cold: 0.8 }),
+    bkDraw: f({ lean: -2, crouch: 4.5, bx: -3, tw: -24, head: 2, gx: 3, gy: 7, sw: 62, fF: 4, cold: 0.5 }),
+    bkPush: f({ lean: 24, crouch: 7, bx: 3.5, tw: 20, head: 12, gx: 17, gy: 9, sw: 8, fF: 6, cold: 1 }),
+    bkPushF: f({ lean: 20, crouch: 6, bx: 3, tw: 15, head: 9, gx: 15, gy: 12, sw: 2, fF: 6, cold: 0.7 }),
+    bkDraw2: f({ lean: 8, crouch: 6.5, bx: -2, tw: 26, head: 12, gx: 8, gy: 17, sw: -32, fF: 4, cold: 0.5 }),
+    bkPush2: f({ lean: 6, crouch: 2, bx: 3, tw: -16, head: -2, gx: 15, gy: -7, sw: 66, fF: 5, cold: 1 }),
+    bkPush2F: f({ lean: 4, crouch: 2.5, bx: 2, tw: -20, head: 0, gx: 12, gy: -10, sw: 78, fF: 5, cold: 0.7 }),
+    // Reflection Cut: the sword stuck fast in the ice; he wrenches at it
+    mrStrain: Object.assign({}, P.clHigh, { lean: -11, crouch: 1.5, bx: -3, tw: -24, head: -9, gx: 1, gy: -17, sw: 106 }),
+    mrJolt: Object.assign({}, P.clDownF, { lean: 21, crouch: 5.5, bx: 0.5, tw: 10, head: 4, gx: 15, gy: 16, sw: -4 }),
+    mrTug2: Object.assign({}, P.clDownF, { lean: 8, crouch: 4.5, bx: -4, tw: -6, head: -4, gx: 13, gy: 13, sw: -26, fF: 8 }),
+    mrTug: Object.assign({}, P.clDownF, { lean: 14, crouch: 6, bx: -2.5, tw: 2, head: 2, gx: 14, gy: 17, sw: -24 }),
+    // Frost Crown: he folds down over it and bursts up into the roar; each icicle torn off a shoulder and thrown with the whole back
+    crGather: f({ lean: 13, tw: 8, head: 20, bx: 1, gx: 7, gy: 16, sw: -66, crouch: 6, crown: 1, sep: 0.5 }),
+    crFling1F: f({ lean: 20, tw: 36, head: 12, bx: 3.5, gx: 8, gy: 16, sw: -46, crouch: 5, crown: 1, sep: 0.9, fF: 4 }),
+    crFling2F: f({ lean: 21, tw: -32, head: 13, bx: 3, gx: 2, gy: 14, sw: -110, crouch: 5, crown: 1, sep: 0.9, fF: 4 }),
+    // Coffin: the breath swept slowly across, then squeezed out to the last
+    cfBreatheL: f({ lean: 21, tw: -9, head: 20, hyaw: 12, bx: 2, gx: 8, gy: 13, sw: 30, crouch: 5, breath: -1.2, cold: 0.8 }),
+    cfBreatheE: f({ lean: 27, tw: 8, head: 25, hyaw: -10, bx: 3.5, gx: 8, gy: 16, sw: 20, crouch: 7.5, breath: -2.2, cold: 0.5 }),
+    // on one knee over the driven sword: he wrenches it one way and the other, and the ice cracks; looks up for what is
+    // coming down, and ducks under it. Boiling Point: hauls it half out, and rams it home for each of them
+    gvTwist1: f({ lean: 30, crouch: 11.5, tw: -24, head: 18, bx: 2, gx: 15, gy: 17, sw: -98, kneel: 1, cold: 0.9 }),
+    gvTwist2: f({ lean: 9, crouch: 7.5, tw: 24, head: 2, bx: -1.5, gx: 15, gy: 14, sw: -82, kneel: 1, cold: 0.9 }),
+    gvLook: f({ lean: 11, crouch: 8, tw: -8, head: -16, bx: -1, gx: 14, gy: 13, sw: -88, kneel: 1, cold: 0.3 }),
+    gvBrace: f({ lean: 28, crouch: 12, tw: 8, head: 22, bx: 2, gx: 15, gy: 17, sw: -92, kneel: 1, cold: 0.6 }),
+    gvHaul: f({ lean: 6, crouch: 6.5, tw: -12, head: -8, bx: -2, gx: 12, gy: 4, sw: -88, kneel: 1, cold: 0.4 }),
+    gvPress: f({ lean: 30, crouch: 12, tw: 8, head: 20, bx: 3, gx: 15, gy: 19, sw: -90, kneel: 1, cold: 1 }),
+    // Anchor: the jolt of it up through his arms
+    anJolt: f({ lean: -4, tw: -6, head: 8, gx: 8, gy: -18, sw: 92, fN: 2, fF: -3, lN: 3, crouch: -1, up: 12, tilt: 186 }),
+    // The Ember Wakes: it beats under his hand, and each beat folds him over it; then the steam thrown off each arm
+    wkBeat: W({ head: 26, lean: 18, crouch: 5, bx: 1, gx: 7, gy: 13, sw: -82, sep: 0.8, tw: 6 }),
+    wkBeat2: W({ head: 32, lean: 25, crouch: 8, bx: 2, gx: 6, gy: 15, sw: -88, sep: 0.85, tw: 10 }),
+    wkSway: W({ head: -6, lean: -8, gx: 4, gy: 14, sw: -96, sep: 0.8, tw: -24, breath: 2, crouch: 3, bx: -3, up: 5 }),
+    wkCoil: W({ head: 2, lean: -8, gx: 0, gy: 2, sw: 60, sep: 0.5, tw: -30, crouch: 4, bx: -3 }),
+    wkPushF: W({ head: 10, lean: 18, gx: 15, gy: 10, sw: -6, sep: 0.4, tw: 32, crouch: 5, bx: 3 }),
+    wkCoil2: W({ head: 6, lean: 14, gx: 10, gy: 12, sw: -40, sep: 0.5, tw: 34, crouch: 5, bx: 1 }),
+    wkPush2F: W({ head: 2, lean: 4, gx: 0, gy: 8, sw: -166, sep: 0.4, tw: -33, crouch: 4, bx: -2 }),
+    // The Last Form: the heat of it hits his back; he leans into it and does not look round
+    // (he used to turn upside down over them and unwind the same way: now a dive over, knees up, and a high leap, arched back)
+    fmVault: f({ lean: 18, crouch: 4, tw: -30, head: -8, gx: 2, gy: 6, sw: 168, fN: 5, fF: 2, lN: 13, lF: 10, up: 7, tilt: 46 }),
+    fmOver: f({ lean: -18, crouch: 3, tw: -20, head: -12, bx: -2, gx: 1, gy: -20, sw: 126, fN: -4, fF: -2, lN: 9, lF: 12, up: 8, tilt: -14 }),
+    fmBlast: W({ yaw: 180, lean: 13, crouch: 5, tw: 12, head: 16, bx: 3, gx: 9, gy: 17, sw: -164, fF: 4 }),
+    // Thaw: he brings the ceiling down on them himself: the blade thrown up for each shard, and hauled down with it
+    thCall: W({ head: -20, lean: -13, crouch: -1, bx: -2, tw: -20, gx: 3, gy: -22, sw: 76 }),
+    thBring: W({ head: 8, lean: 14, crouch: 4.5, bx: 2.5, tw: 16, gx: 15, gy: 4, sw: 2, fF: 6 }),
+    thCall2: W({ head: -18, lean: -9, crouch: -0.5, bx: -1, tw: 16, gx: 10, gy: -20, sw: 112, sep: 0.5 }),
+    thBring2: W({ head: 10, lean: 10, crouch: 5, bx: 1.5, tw: -20, gx: 5, gy: 10, sw: -128, sep: 0.6, fF: 5 }),
+    thCall3: W({ head: -26, lean: -19, crouch: -1.5, bx: -3, tw: -8, gx: 4, gy: -26, sw: 92, up: 11 }),
+    thBring3: W({ head: 16, lean: 22, crouch: 8, bx: 4, tw: 10, gx: 16, gy: 14, sw: -30, fF: 7, up: 3 }),
   });
 }
 
@@ -204,8 +261,8 @@ FB.more = function ({ M, P, PH, J, p, spike }) {
     for (const A of [J.aN, J.aF]) { M.mass(P(A.k), P(A.e), 2.8, 2.8, 'ice', 1.2); sh(A.e, { x: -0.7, y: 0, u: -0.3 }, 7, 1.6); }
     // the helm: thin icicles swept back off it, like a crown blown flat by the wind
     for (const [x, y, l, r] of [[-4, -10, 16, 1.4], [-1, -11, 20, 1.5], [2, -11, 15, 1.3], [-6, -8, 11, 1.2], [5, -10, 9, 1.1]]) M.horn(PH(H(x, y, 0)), { x: -1, y: 0, u: 0.45 }, { x: -1, y: 0, u: 0.55 }, l, r, 'ice', 2, 2.6);
-    // the sword grown over with ice: a longer, broader blade of it
-    {
+    // the sword grown over with ice: a longer, broader blade of it (p.bare: the scene that takes it away, js/scenes-b.js)
+    if (!p.bare) {
       const { G, u } = sword, n = { x: -u.y, y: u.x }, d = G.d + 1.2;
       const at = (k, w) => fb3(G.x + u.x * k + n.x * w, G.y + u.y * k + n.y * w, d);
       const g0 = FB_HILT.guard, L = FB_BLADE + 14;
@@ -293,7 +350,12 @@ FB2_PLACE.fgLunge.swim = true;
 // them, and one glide home (his back to them for the blast)
 FB2_PLACE.fgForm = function (V, a, t, v, p) {
   const P = a.fbForm, B = a.blows; if (!P || B.length < 5) return;
-  const tv = fb2Tv(V, a.target), tx = tv.x, ty = a.target.y, L = B.map(b => b.L), x0 = P.x0, y0 = P.y0;
+  const tv = fb2Tv(V, a.target), L = B.map(b => b.L), x0 = P.x0, y0 = P.y0;
+  // (v0.89.1, plan 43: if the one he is round falls, he swings over to the next in a third of a second; he was there at once)
+  const N = P.on || (P.on = { u: a.target, x: tv.x, y: a.target.y, t: -9 });
+  if (N.u !== a.target) { const k = smooth(clamp((t - N.t) / 0.34, 0, 1)); P.on = { u: a.target, t, x: 0, y: 0, fx: N.fx == null ? N.x : lerp(N.fx, N.x, k), fy: N.fy == null ? N.y : lerp(N.fy, N.y, k) }; }
+  const M = P.on, mk = smooth(clamp((t - M.t) / 0.34, 0, 1)); M.x = tv.x; M.y = a.target.y;
+  const tx = M.fx == null ? M.x : lerp(M.fx, M.x, mk), ty = M.fy == null ? M.y : lerp(M.fy, M.y, mk);
   const K = [[L[0] - 0.5, x0, y0, 0], [L[0] - 0.06, tx + 30, ty, 4], [L[0] + 0.2, tx + 33, ty, 4],
     [L[1] - 0.33, tx + 2, ty, 46], [L[1] - 0.08, tx - 32, ty, 6], [L[1] + 0.2, tx - 35, ty, 6],
     [L[2] - 0.3, tx - 8, ty, 50], [L[2], tx + 2, ty, 20], [L[2] + 0.12, tx + 4, ty, 16],
@@ -321,8 +383,8 @@ function fb2ReflectionOf(V, u, v, t) {
     if (t >= s0) {
       const r = clamp((t - s0) / Math.max(0.1, s1 - s0), 0, 1);
       x = lerp(from, tv.x + 6, smooth(r)); y = lerp(i ? B[i - 1].tgt.y : u.y, b.tgt.y, smooth(r));
-      p = Object.assign({}, r < 1 ? FB_POSES.rfGlide : t < b.L - 0.06 ? FB_POSES.rfCoil : FB_POSES.rfThrust);
-      if (t > b.L + 0.2) p = Object.assign({}, FB_POSES.rfCoil);
+      // (v0.89.1, plan 43: eased from each to the next, not swapped; the thrust still reaches them as it lands)
+      p = Object.assign({}, poseAt([{ t: b.L - 0.16, pose: 'rfCoil', in: 0.28, ease: 'out' }, { t: b.L, pose: 'rfThrust', in: 0.09, ease: 'in' }, { t: b.L + 0.42, pose: 'rfCoil', in: 0.28 }], FB_POSES, 'rfGlide', t));
     }
   }
   p.gs = 1; p.giant = 0; p.crown = 0; p.pl = 0; p.lit = 0; p.ember = 0; p.tilt = 0;
@@ -558,13 +620,20 @@ let fb2SnapCv = null, fb2SnapCg = null;
 }
 function fb2Mix(p, P, w) { for (const k in P) if (typeof P[k] === 'number') p[k] = lerp(p[k] == null ? 0 : p[k], P[k], w); }
 function fb2Feint(a, t, p) {
-  const f = a.fbFeint, last = a.blows[a.blows.length - 1].L, P = FB_POSES;
-  if (t < f - 0.35 || t > last + 1.0) return;
-  let w = 1;
-  if (t > last + 0.3) w = 1 - smooth((t - last - 0.3) / 0.7);
-  const pose = t < f - 0.12 ? P.mrHigh : t < f ? P.clCoil : t < f + 0.3 ? P.mrChop : P.mrChopF;
-  const tmp = Object.assign({}, p); fb2Mix(tmp, pose, t < f && t >= f - 0.12 ? smooth((t - (f - 0.12)) / 0.12) : 1);
-  fb2Mix(p, tmp, w);
+  const f = a.fbFeint, last = a.blows[a.blows.length - 1].L;
+  // (v0.89.1, plan 43) played as keys of its own from the moment the sword is up: it used to change from the wind-up to the
+  // chop within one frame, and to drop and lift again when the one below struck first. He strains under the raised sword,
+  // coils, chops (f, as before), is jolted back off the ice, and then the sword is stuck: he sinks back and wrenches at
+  // it, again and again, while the one below moves
+  const s0 = a.t0 + 1.5, end = last + 0.3; if (t < s0 || t > last + 1.0) return;
+  if (!a.fbFeintK) {
+    const K = a.fbFeintK = [], add = (k, pose, dur, ease) => K.push({ t: k, pose, in: dur, ease });
+    for (let k = s0 + 0.36, n = 0; k < f - 0.4; k += 0.36) add(k, n++ % 2 ? 'mrHigh' : 'mrStrain', 0.36);
+    add(f - 0.14, 'clCoil', 0.24, 'out'); add(f, 'mrChop', 0.12, 'in'); add(f + 0.12, 'mrJolt', 0.12, 'out'); add(f + 0.34, 'mrChopF', 0.22);
+    for (let k = f + 0.36, n = 0; k + 0.36 < end; k += 0.62, n++) { add(k + 0.32, n ? 'mrTug2' : 'mrTug', 0.32); add(k + 0.58, 'mrChopF', 0.22, 'in'); }
+  }
+  const q = poseAt(a.fbFeintK, FB_POSES, 'mrHigh', t);
+  fb2Mix(p, q, t > end ? 1 - smooth((t - end) / 0.7) : 1);
 }
 
 // ---------------------------------------------------------------- effects
@@ -610,17 +679,9 @@ FX_KINDS.fb2Spike = function (q, e, u, dt) {
 // the white breath along the floor: a stream of frost from his visor to them, curling. One body: a dark-blue
 // underside, pale puffs over it and a bright head, drawn over the floor light so it reads on the lit stones
 FX_KINDS.fb2Breath = function (q, e, u, dt, t) {
-  const r = clamp(dt / e.reach, 0, 1);
-  for (const pass of [0, 1, 2]) for (let i = 0; i < 140; i++) {
-    const k = hash2(i, 1, e.seed), born = k * e.reach * 0.9; if (dt < born) continue;
-    const s = clamp((dt - born) / 0.6, 0, 1) * Math.min(1, r * 1.2 + 0.2), x = lerp(e.x0, e.x1, s), y = lerp(e.y0, e.y1, s * s) + Math.sin(dt * 9 + i) * 3 * s - (hash2(i, 2, e.seed) - 0.3) * 10 * s;
-    if (dt > e.life - 0.3 && hash2(i, 3, e.seed) < (dt - (e.life - 0.3)) / 0.3) continue;
-    const sz = 1 + Math.round(hash2(i, 6, e.seed) * 2 + s * 1.5), X = Math.round(x), Y = Math.round(y);
-    if (pass === 0) { q.globalAlpha = 0.55; q.fillStyle = FB2_ICE[3]; q.fillRect(X - 1, Y, sz + 2, sz + 1); }
-    else if (pass === 1) { q.globalAlpha = 0.6 + 0.4 * hash2(i, 4, e.seed); q.fillStyle = FB2_ICE[1 + Math.floor(hash2(i, 5, e.seed) * 2)]; q.fillRect(X, Y - 1, sz, sz); }
-    else if (s > 0.85 || hash2(i, 7, e.seed) < 0.15) { q.globalAlpha = 0.9; fxPx(q, X, Y - 1, FB2_ICE[0]); }
-  }
-  q.globalAlpha = 1;
+  // (v0.89.1, plan 43: it was a line of loose dots.) A rolling river of cold from his visor, opening round them
+  const L = Math.hypot(e.x1 - e.x0, e.y1 - e.y0), off = smooth(clamp((dt - e.life + 0.4) / 0.4, 0, 1));
+  efRiver(q, e, e.x0, e.y0, e.x1, e.y1, (L + 12) * smooth(clamp(dt / e.reach, 0, 1)), 2.5, 15, t, [FB2_ICE[0], FB2_ICE[1], FB2_ICE[2], FB2_ICE[3]], e.seed, off);
 };
 // a great slab of the ice ceiling coming down on one of them
 FX_KINDS.fb2Fall = function (q, e, u, dt) {
@@ -633,32 +694,24 @@ FX_KINDS.fb2Fall = function (q, e, u, dt) {
     fbBlock(q, FB_CHUNK, Math.round(x), Math.round(y), i + a * (y >= fy ? 0 : 6), 1 + h(4) * 0.6, 999);
   }
 };
+// ice breaking on someone: long splinters thrown up and over
+FX_KINDS.fb2Smash = (q, e, u, dt) => efJets(q, e.x, e.y, dt, ['#1c4a78', '#6cc0ee', '#f4fcff'], e.seed, { n: e.n, v: e.v, g: e.g, wide: 0.95, w: e.w, r0: 8, fall: 4 });
 // a burst of steam: one body, rising and spreading
 FX_KINDS.fb2Steam = function (q, e, u, dt) {
-  const n = e.n || 60;
-  for (let i = 0; i < n; i++) {
-    const h = j => hash2(i, j, e.seed), late = h(1) * 0.15; if (dt < late) continue;
-    const a = dt - late, ang = -Math.PI / 2 + (h(2) - 0.5) * (e.spread || 2.2), sp = 30 + 60 * h(3), x = e.x + Math.cos(ang) * sp * a * 1.4, y = e.y + Math.sin(ang) * sp * a - 14 * a;
-    if (u > 0.6 && h(4) < (u - 0.6) * 2.5) continue;
-    q.globalAlpha = 0.35 + 0.5 * h(5);
-    const c = (e.hot && h(6) < 0.25) ? FB2_FIRE[1] : FB2_STEAM[Math.floor(h(6) * 3)], s = 1 + Math.floor(h(7) * 2 + a * 3);
-    q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), s, s);
-  }
-  q.globalAlpha = 1;
+  // (v0.89.1, plan 43: it was a cloud of loose squares.) e.n sets its size, e.spread how far it throws out sideways
+  const n = e.n || 60, all = (e.spread || 0) > 4, w = Math.min(76, 9 + n * 0.3) * (all ? 1.3 : 1), h = Math.min(62, 14 + n * 0.34);
+  efSmoke(q, e, e.x, e.y + 14, w, h, u, dt, e.hot ? ['#fff4dc', '#f0c08a', '#b08468', '#6a5450'] : ['#ffffff', '#dcecf2', '#a4bccc', '#64809a'], e.seed, { n: all ? 12 : 6, low: all });
 };
 // a wall of steam standing up off the floor (Steam Cut): he goes into it
 FX_KINDS.fb2Wall = function (q, e, u, dt) {
-  const up = clamp(dt / 0.4, 0, 1), fade = u > 0.75 ? 1 - (u - 0.75) / 0.25 : 1;
-  for (let i = 0; i < 140; i++) {
-    const h = j => hash2(i, j, e.seed), x = e.x + (h(1) - 0.5) * 30 + Math.sin(dt * 2 + i) * 3, y = e.y - h(2) * 70 * up - dt * 6 * h(3);
-    if (h(4) > fade) continue;
-    q.globalAlpha = 0.4 + 0.4 * h(5); q.fillStyle = FB2_STEAM[Math.floor(h(6) * 3)];
-    const s = 1 + Math.floor(h(7) * 3); q.fillRect(Math.round(x), Math.round(y), s, s);
-  }
-  q.globalAlpha = 1;
+  // (v0.89.1, plan 43: one standing body of steam, rolling as it climbs; it was loose squares)
+  const k = dt < 0.5 ? dt / 0.5 * 0.4 : u > 0.75 ? 0.4 + (u - 0.75) / 0.25 * 0.6 : 0.4;
+  efSmoke(q, e, e.x, e.y, 25, 66, k, dt, ['#ffffff', '#e4e2de', '#b4b0b0', '#7c7c88'], e.seed, { n: 6 });
 };
 // a shard of the ceiling lit gold, falling (Thaw): it glints a moment before it lands
 FX_KINDS.fb2Gold = function (q, e, u, dt) {
+  // (2026-12-10) aimed at whoever its blow strikes now: if the one it fell toward went down first, it turns to the next
+  if (e.b && e.b.tgt && dt <= e.hit - e.t0 + 0.02) { const tv = fb2Tv(View, e.b.tgt); e.x1 = tv.x + (e.jx || 0); e.y1 = tv.y - 26; }
   const fall = e.hit - e.t0;
   if (dt < fall) {
     const r = dt / fall, x = lerp(e.x0, e.x1, r), y = lerp(e.y0, e.y1, r * r), L = 20;
@@ -708,7 +761,7 @@ const fb2Hit = (V, b, o = {}) => {
   const tv = fb2Tv(V, b.tgt), cx = tv.x, cy = tv.y - 24;
   Fx.sparks({ x: cx, y: cy, dx: -1, dy: -0.4, n: o.n || 12, speed: 150, t0: b.L, tones: o.tones || [FB2_ICE[0], FB2_ICE[1], FB2_ICE[2]] });
   Fx.kind('fbChips', { x: cx, y: cy, dir: -1, n: o.chips || 10, floorY: tv.y + 2, seed: (b.i || 0) * 13 + 5, t0: b.L, life: 1.2 });
-  if (o.light !== false) View.lights.push({ x: cx, y: cy, r: o.r || 50, col: o.col || [190, 230, 255], a: 0.35, t0: b.L, life: 0.25 });
+  if (o.light !== false) View.lights.push({ x: cx, y: cy, r: o.r || 50, col: o.col || [150, 205, 255], a: 0.15, t0: b.L, life: 0.25 });
 };
 // the giant's shadow running out across the floor toward where he'll land (the cue, as he tips)
 FX_KINDS.fb2Shadow = function (q, e, u) {
@@ -733,16 +786,50 @@ FX_KINDS.fb2Spires = function (q, e, u, dt) {
   }
 };
 // the cold arc the ice sword's tip leaves through the air as he falls into the swing (follows the drawn tip)
-FX_KINDS.fb2Arc = function (q, e, u, dt) {
-  const v = e.v, B = v && v.st && v.st.fbBlade; e.pts = e.pts || [];
-  if (B && dt < e.rec) { const x = v.x + B.b.x, y = v.y + B.b.y, L = e.pts[e.pts.length - 1]; if (!L || Math.hypot(L.x - x, L.y - y) > 1.5) e.pts.push({ x, y, d: dt }); }
-  const P = e.pts;
-  for (let i = 1; i < P.length; i++) {
-    const age = dt - P[i].d, k = 1 - age / 0.4; if (k <= 0) continue;
-    const A = P[i - 1], Bp = P[i], n = Math.max(1, Math.ceil(Math.hypot(Bp.x - A.x, Bp.y - A.y))), w = Math.round(1 + 5 * k * (i / P.length));
-    for (let j = 0; j <= n; j++) { const x = Math.round(lerp(A.x, Bp.x, j / n)), y = Math.round(lerp(A.y, Bp.y, j / n));
-      for (let o = -w; o <= w; o++) fxPx(q, x, y + o, Math.abs(o) < w * 0.35 ? '#ffffff' : k > 0.5 ? FB2_ICE[1] : FB2_ICE[2]); }
+// (v0.89.1, plan 43) Now every swing has it, worked out from his own sword as he swings: the long edge of the blade leaves a
+// crescent of cold (or of fire, once the ember wakes), white along the outside, thinning behind it. a: the action;
+// t0..t1: the part of the swing it follows
+function fb2BladeAt(v, p, f) {
+  const P = Object.assign({}, p, { gs: (v.p && v.p.gs) || 1 }), s = fbJoints(P).sword, S = FB.S * P.gs, tl = (P.tilt || 0) * D2R, x = lerp(s.guard.x, s.tip.x, f), y = lerp(s.guard.y, s.tip.y, f);
+  return { x: -(x * Math.cos(tl) - y * Math.sin(tl)) * S, y: (x * Math.sin(tl) + y * Math.cos(tl)) * S };
+}
+FX_KINDS.fb2Arc = function (q, e, u, dt, t) {
+  const v = View.of(e.act.actor), K = actionKeys(e.act); if (!v || !v.p || (v.alpha != null && v.alpha < 0.3 && t < e.t1)) return;
+  const at = View.dispTime ? View.dispTime(e.act, t) : t, out = clamp((t - e.t1) / Math.max(0.01, e.t0 + e.life - e.t1), 0, 1), from = lerp(e.t0, e.t1, out * 0.94), to = Math.max(from, Math.min(at, e.t1));
+  // (where it is really drawn, against where its keys put it: the weight of the swing carries it a little behind)
+  const B = v.st && v.st.fbBlade, now = fb2BladeAt(v, poseAt(K, FB_POSES, 'idle', at), 1), mir = B && Math.abs(B.b.x + now.x) < Math.abs(B.b.x - now.x) ? -1 : 1;
+  if (t < e.t1 || !e.o) e.o = { x: v.x, y: v.y - (v.lift || 0) * 0, dx: B ? clamp(B.b.x - now.x * mir, -24, 24) : 0, dy: B ? clamp(B.b.y - now.y, -24, 24) : 0 };
+  const o = e.o, T = e.hot ? ['#8a2410', '#f0702a', '#ffc860', '#fff6d8'] : ['#2c5c8c', '#6ab4e0', '#c4ecff', '#ffffff'];
+  // (one broad blade, one broad crescent: the sheet of air between its point and its middle, torn on the inside)
+  const O = [], I = [];
+  for (let i = 0; i <= 64; i++) { const p = poseAt(K, FB_POSES, 'idle', lerp(from, to, i / 64)), off = { x: o.x + o.dx * i / 64, y: o.y + o.dy * i / 64 }; for (const [l, f] of [[O, 1], [I, 0.5]]) { const P = fb2BladeAt(v, p, f); l.push({ x: off.x + P.x * mir, y: off.y + P.y }); } }
+  if (O.some(P => Math.hypot(O[0].x - P.x, O[0].y - P.y) > 8)) efBlade(q, O, I, T, 51, { out, w: 0.85 });
+};
+// A cut where it landed: a fat crescent of cold water (or of fire), hanging there for e.life, wearing thin from both ends
+FX_KINDS.fb2Slash = function (q, e, u, dt) {
+  const op = clamp(dt / 0.06, 0, 1), pts = [], thin = u < 0.5 ? 1 : 1 - smooth((u - 0.5) / 0.5) * 0.85, T = e.hot ? ['#a83214', '#f0702a', '#ffd070', '#ffffff'] : ['#2a6a98', '#62bce4', '#cdf2ff', '#ffffff'];
+  for (let i = 0; i <= 16; i++) { const a = lerp(e.a0, e.a1, op * i / 16) * D2R; pts.push({ x: e.x + Math.cos(a) * e.r * -(e.dir || -1), y: e.y - Math.sin(a) * e.r * 0.92 }); }
+  efStreak(q, pts, k => (e.w || 6) * 0.95 * thin * Math.pow(Math.sin(clamp(k, 0.02, 0.98) * Math.PI), 1.2) * (1 + 0.15 * Math.sin(dt * 18 + k * 9)), T);
+};
+// The black water under the ice thrown up through the hole his reflection's sword comes out of
+FX_KINDS.fb2Splash = function (q, e, u, dt) { efSplash(q, e, e.x, e.y, dt, ['#1e4a70', '#4a9cc8', '#b4e8ff', '#ffffff'], e.seed, { r: 20, h: 34, n: 22 }); };
+// Torn water streaming back off him while he flies through it: from (x0, y0), where he kicked off, to where he is
+FX_KINDS.fb2Wake = function (q, e, u, dt, t) {
+  const v = View.of(e.u); if (!v) return;
+  if (t < e.t1 || !e.p) e.p = { x: v.x, y: v.y - 22 - (v.lift ? -v.lift : 0) };
+  const x1 = e.p.x, y1 = e.p.y, L = Math.hypot(x1 - e.x0, y1 - e.y0); if (L < 12) return;
+  const ux = (x1 - e.x0) / L, uy = (y1 - e.y0) / L, gone = smooth(clamp((t - e.t1) / (e.t0 + e.life - e.t1), 0, 1));
+  for (let i = 0; i < 7; i++) {
+    const h = j => hash2(i, j, e.seed), o = ((i + 0.5) / 7 * 2 - 1) * 22, a = Math.max(L * (0.15 + 0.4 * h(1)), L * gone), b = L * (0.75 + 0.2 * h(2)), pts = [];
+    if (b - a < 6) continue;
+    for (let k = 0; k <= 8; k++) { const d = lerp(a, b, k / 8), w = o + Math.sin(d * 0.06 + i * 2 - dt * 10) * 2.5; pts.push({ x: e.x0 + ux * d - uy * w, y: e.y0 + uy * d + ux * w }); }
+    efStreak(q, pts, k => (1.4 + 1.6 * h(3)) * Math.sin(clamp(Math.pow(k, 1.6), 0.02, 0.97) * Math.PI) * (1 - gone), ['#2a6a98', '#7ad8f0', '#f0fdff']);
   }
+};
+// A low roll of steam along the floor from him to one of them, there as it lands
+FX_KINDS.fb2Roll = function (q, e, u, dt, t) {
+  const L = Math.hypot(e.x1 - e.x0, e.y1 - e.y0);
+  efRiver(q, e, e.x0, e.y0, e.x1, e.y1, (L + 8) * easeIn(clamp(dt / e.reach, 0, 1)), 4, 14, t, ['#fff8ec', '#f4d2a8', '#c09a84', '#7c6868'], e.seed, smooth(clamp((dt - e.reach) / (e.life - e.reach), 0, 1)));
 };
 // the mere cracking open under the blow: jagged white cracks running out from where the blade went in, then glowing
 // cold and fading
@@ -777,7 +864,7 @@ FX_FLOOR.add('fb2Crack');
 FB2_FX.fgFall = function (V, a, t, due, dir) {
   const b = a.blows[0]; if (!b) return;
   if (due('creak', a.t0 + 1.3)) Sfx.play('fgGroan', a.t0 + 1.3 - t);
-  if (due('tip', b.L - 0.62)) { Sfx.play('fgCrack', b.L - 0.62 - t); Fx.kind('fb2Arc', { v: V.of(a.actor), rec: 0.75, t0: b.L - 0.62, life: 1.1 }); }
+  if (due('tip', b.L - 0.62)) { Sfx.play('fgCrack', b.L - 0.62 - t); Fx.kind('fb2Arc', { act: a, t0: b.L - 0.5, t1: b.L + 0.04, life: 0.95 }); }
   if (due('slow', b.L - 0.4)) Sfx.play('slowmo', b.L - 0.4 - t);
   // (made grander, 2026-12-07): his shadow falls across them before he does, the ice sheds off his back as he goes
   // over, and where he lands a crown of ice spires bursts up out of the mere and shatters
@@ -787,7 +874,7 @@ FB2_FX.fgFall = function (V, a, t, due, dir) {
     const tv = fb2Tv(V, b.tgt);
     Fx.kind('fb2Spires', { x: tv.x, y: b.tgt.y + 2, t0: b.L, life: 1.1, seed: 311 });
     Fx.kind('fb2Crack', { x: tv.x + 8, y: b.tgt.y + 2, t0: b.L, life: 1.6, seed: 317, k: 1.2 });
-    V.lights.push({ x: tv.x, y: tv.y - 20, r: 150, col: [200, 240, 255], a: 0.6, t0: b.L, life: 0.4 });
+    V.lights.push({ x: tv.x, y: tv.y - 20, r: 150, col: [150, 205, 255], a: 0.2, t0: b.L, life: 0.4 });     // (low: the full light hid the spires)
     fb2Hit(V, b, { n: 24, chips: 18, r: 90 });
     Fx.ring({ x: tv.x, y: tv.y, t0: b.L, r0: 8, r1: 90, ry: 0.3, life: 0.5, tones: FB2_ICE });
     Fx.kind('fb2Heave', { x0: tv.x + 30, x1: tv.x - 60, y: tv.y + 4, dur: 0.2, t0: b.L, life: 0.8, big: 0.8 });
@@ -820,7 +907,7 @@ FB2_FX.fgMirror = function (V, a, t, due, dir) {
     // the ripple on the ice where it'll come up: the tell
     if (due('rip' + i, b.L - 0.9)) { Fx.ring({ x: tv.x, y: b.tgt.y + 1, t0: b.L - 0.9, r0: 4, r1: 34, ry: 0.28, life: 0.45, tones: FB2_WATER }); Fx.ring({ x: tv.x, y: b.tgt.y + 1, t0: b.L - 0.55, r0: 4, r1: 30, ry: 0.28, life: 0.45, tones: FB2_WATER }); Sfx.play('fgUnder', b.L - 0.9 - t); }
     if (due('up' + i, b.L - 0.04)) Fx.kind('fb2Spike', { x: tv.x + 4, y: b.tgt.y + 1, h: 46, t0: b.L - 0.04, life: 0.9, seed: 50 + i });
-    if (due('h' + i, b.L)) { fb2Hit(V, b, { n: 16 }); Fx.slash({ x: tv.x, y: tv.y - 22, dir: -1, t0: b.L - 0.02, a0: -100, a1: 80, r: 26, w: 5, life: 0.2, tones: FB2_ICE }); }
+    if (due('h' + i, b.L)) { fb2Hit(V, b, { n: 16 }); Fx.kind('fb2Slash', { x: tv.x, y: tv.y - 22, dir: -1, t0: b.L - 0.02, a0: -110, a1: 90, r: 34, w: 8, life: 0.36 }); Fx.kind('fb2Splash', { x: tv.x + 2, y: b.tgt.y + 1, t0: b.L - 0.03, life: 0.6, seed: 54 + i }); }
   });
 };
 FB2_FX.fgCrown = function (V, a, t, due, dir) {
@@ -864,7 +951,7 @@ FB2_FX.fgGive = function (V, a, t, due, dir) {
 const fb2Rings = (V, a, t, due) => a.blows.forEach((b, i) => { const tv = fb2Tv(V, b.tgt); if (due('ring' + i, b.L - 0.9)) { fb2Ring(tv.x, b.tgt.y - 2, b.L); Sfx.play('fgPulse', b.L - 0.9 - t); } });
 const fb2Cut = (V, a, b, o = {}) => {
   const tv = fb2Tv(V, b.tgt), hot = fb2Look(a.actor, b.L).hot;
-  Fx.slash(Object.assign({ x: tv.x, y: tv.y - 24, dir: -1, t0: b.L - 0.03, a0: 130, a1: -40, r: 30, w: 6, life: 0.22, tones: hot ? FB2_FIRE : FB2_WATER }, o));
+  Fx.kind('fb2Slash', Object.assign({ x: tv.x, y: tv.y - 24, dir: -1, t0: b.L - 0.03, a0: 130, a1: -40, r: 30, w: 6, life: 0.3, hot: hot || o.burn }, o));     // (v0.89.1, plan 43: a fat crescent; it was a thin ring)
   fb2Hit(V, b, { n: 14, tones: hot ? FB2_FIRE : [FB2_WATER[0], FB2_WATER[1], FB2_ICE[2]], col: hot ? [255, 180, 90] : [160, 230, 255] });
   Fx.kind('fb2Steam', { x: tv.x, y: tv.y - 16, n: hot ? 40 : 18, hot, t0: b.L, life: 0.6, seed: 90 + (b.i || 0) });
 };
@@ -872,7 +959,8 @@ FB2_FX.fgLunge = function (V, a, t, due, dir) {
   const b = a.blows[0], Lu = a.fbLunge; if (!b || !Lu) return;
   fb2Rings(V, a, t, due);
   if (due('kick', Lu.t0)) { Sfx.play('fgRush', Lu.t0 - t); Fx.kind('fb2Steam', { x: Lu.x0, y: Lu.y0, n: 50, spread: 3, t0: Lu.t0, life: 0.9, seed: 101 }); Fx.dust({ x: Lu.x0, y: Lu.y0, dir: 1, n: 8, t0: Lu.t0 }); }
-  if (due('h', b.L)) { fb2Cut(V, a, b, { a0: 170, a1: 190, r: 40, w: 4 }); V.shake = { t0: b.L, amp: 4, len: 0.25 }; }
+  if (due('wake', Lu.t0 + 0.04)) Fx.kind('fb2Wake', { u: a.actor, x0: Lu.x0, y0: Lu.y0 - 22, t0: Lu.t0 + 0.04, t1: b.L + 0.2, life: b.L - Lu.t0 + 0.7, seed: 103 });
+  if (due('h', b.L)) { fb2Cut(V, a, b, { a0: 60, a1: -60, r: 34, w: 7 }); V.shake = { t0: b.L, amp: 4, len: 0.25 }; }
 };
 FB2_FX.fgCalm = function (V, a, t, due, dir) {
   const C = a.fbCalm; if (!C) return;
@@ -907,6 +995,8 @@ FB2_FX.fgWake = function (V, a, t, due, dir) {
   a.blows.forEach((b, i) => {
     const tv = fb2Tv(V, b.tgt);
     if (due('r' + i, b.L - 0.9)) fb2Ring(tv.x, b.tgt.y - 2, b.L);
+    // (v0.89.1, plan 43: nothing used to cross the floor between his push and their hit)
+    if (due('roll' + i, b.L - 0.34)) Fx.kind('fb2Roll', { x0: av.x - 26, y0: a.actor.y - 34, x1: tv.x, y1: tv.y - 16, reach: 0.34, t0: b.L - 0.34, life: 0.7, seed: 125 + i });
     if (due('h' + i, b.L)) { Fx.kind('fb2Steam', { x: tv.x, y: tv.y - 8, n: 70, hot: true, t0: b.L, life: 0.9, seed: 130 + i }); fb2Hit(V, b, { n: 10, tones: FB2_STEAM, col: [255, 220, 180] }); Sfx.play('fgSteam', b.L - t); }
   });
 };
@@ -935,7 +1025,7 @@ FB2_FX.fgBoil = function (V, a, t, due, dir) {
       Fx.kind('fb2Geyser', { x: tv.x, y: b.tgt.y, t0: b.L, life: 0.9, seed: 200 + i });
       Fx.kind('fb2Steam', { x: tv.x, y: tv.y - 20, n: 60, hot: true, t0: b.L, life: 1.0, seed: 210 + i });
       fb2Hit(V, b, { n: 12, tones: FB2_FIRE, col: [255, 190, 110] });
-      V.lights.push({ x: tv.x, y: tv.y - 30, r: 70, col: [255, 180, 90], a: 0.5, t0: b.L, life: 0.4 });
+      V.lights.push({ x: tv.x, y: tv.y - 30, r: 70, col: [255, 160, 70], a: 0.22, t0: b.L, life: 0.4 });
     }
   });
 };
@@ -949,13 +1039,12 @@ FX_KINDS.fb2Bubbles = function (q, e, u, dt) {
   }
 };
 // the column of boiling water and fire bursting up through them
-FX_KINDS.fb2Geyser = function (q, e, u, dt) {
-  const H = 110 * Math.min(1, dt / 0.12) * (1 - Math.max(0, (u - 0.6) / 0.4)), w0 = 7 + 5 * u;
-  for (let r = 0; r < H; r++) {
-    const k = r / Math.max(1, H), w = Math.round(w0 * (1 - k * 0.5) + Math.sin(r * 0.4 + dt * 30) * 1.5);
-    for (let c = -w; c <= w; c++) { const ed = Math.abs(c) / (w + 1); fxPx(q, e.x + c, e.y - r, ed > 0.8 ? '#c8401a' : ed > 0.5 ? '#ffa03a' : k > 0.85 ? '#ffffff' : '#ffe0a0'); }
-  }
-  for (let i = 0; i < 16; i++) { const h = j => hash2(i, j, e.seed), x = e.x + (h(1) - 0.5) * 60 * dt * 2, y = e.y - H - h(2) * 20 + dt * dt * 200 - dt * 60; if (dt > 0.1) fxPx(q, Math.round(x), Math.round(y), i % 2 ? '#ffd080' : '#ffffff'); }
+FX_KINDS.fb2Geyser = function (q, e, u, dt, t) {
+  // (v0.89.1, plan 43: it was a straight post.) It tears up through them, rolling, opening out at the top, and boiling
+  // water is thrown off its foot in jets that fall back
+  const H = 118 * easeOut(Math.min(1, dt / 0.14)), off = smooth(clamp((u - 0.45) / 0.55, 0, 1));
+  efRiver(q, e, e.x, e.y, e.x, e.y - 118, H, 7, 13, t, ['#fffbe8', '#ffd468', '#f08a2c', '#a83818'], e.seed, off);
+  efJets(q, e.x, e.y, dt, ['#8a2c14', '#f08a2c', '#ffe9a0'], e.seed + 3, { n: 8, v: 210, g: 800, wide: 0.9, w: 2.8, r0: 7 });
 };
 // The Last Form: each cut hangs burning in the water where it was made; when he steps back they all go up at once
 FB2_FX.fgForm = function (V, a, t, due, dir) {
@@ -968,11 +1057,11 @@ FB2_FX.fgForm = function (V, a, t, due, dir) {
       Fx.ring({ x: tv.x, y: tv.y - 20, t0: b.L, r0: 6, r1: 70, ry: 0.9, life: 0.5, tones: FB2_FIRE });
       Fx.kind('fb2Steam', { x: tv.x, y: tv.y - 20, n: 120, spread: 6.2, hot: true, t0: b.L, life: 1.2, seed: 231 });
       fb2Hit(V, b, { n: 24, tones: FB2_FIRE, col: [255, 200, 120] }); V.shake = { t0: b.L, amp: 7, len: 0.45 };
-      V.lights.push({ x: tv.x, y: tv.y - 20, r: 160, col: [255, 180, 90], a: 0.8, t0: b.L, life: 0.5 }); Sfx.play('fgBoom', b.L - t);
+      V.lights.push({ x: tv.x, y: tv.y - 20, r: 160, col: [255, 160, 70], a: 0.3, t0: b.L, life: 0.5 }); Sfx.play('fgBoom', b.L - t);
       return;
     }
     const k = b.def.fbArc, arcs = [{ a0: 130, a1: -40 }, { a0: -140, a1: 60 }, { a0: 170, a1: 10 }, { a0: -100, a1: 100 }][k];
-    fb2Cut(V, a, b, Object.assign({ r: 30 + k * 3, w: 6, life: Math.max(0.3, D - b.L + 0.05) }, arcs));
+    fb2Cut(V, a, b, Object.assign({ r: 30 + k * 3, w: 6, burn: true, life: Math.max(0.3, D - b.L + 0.05) }, arcs));
     if (k === 3) { V.shake = { t0: b.L, amp: 4, len: 0.25 }; V.flare = { v: V.of(a.actor), t0: b.L }; }
   });
 };
@@ -986,7 +1075,7 @@ FB2_FX.fgThaw = function (V, a, t, due, dir) {
     const tv = fb2Tv(V, b.tgt);
     if (b.def.fbShard != null) {
       const st = b.L - 0.8, sx = tv.x + (hash2(i, 1, 951) - 0.5) * 60;
-      if (due('s' + i, st)) Fx.kind('fb2Gold', { x0: sx, y0: FB2_W.ceil + 4, x1: tv.x + (hash2(i, 2, 951) - 0.5) * 6, y1: tv.y - 26, hit: b.L, t0: st, life: 1.3, seed: 160 + i });
+      if (due('s' + i, st)) Fx.kind('fb2Gold', { x0: sx, y0: FB2_W.ceil + 4, x1: tv.x + (hash2(i, 2, 951) - 0.5) * 6, y1: tv.y - 26, jx: (hash2(i, 2, 951) - 0.5) * 6, b, hit: b.L, t0: st, life: 1.3, seed: 160 + i });
       if (due('g' + i, b.L - 0.3)) Sfx.play('fgGlint', b.L - 0.3 - t);
       if (due('h' + i, b.L)) { fb2Hit(V, b, { n: 8, tones: FB2_FIRE, col: [255, 190, 100], chips: 4 }); Sfx.play('fgShard', b.L - t); }
     } else {
@@ -999,7 +1088,21 @@ FB2_FX.fgThaw = function (V, a, t, due, dir) {
 {
   const af0 = ART.bearerFB.actFx;
   ART.bearerFB.actFx = function (V, a, t, due, dir) {
-    if (FB2_FX[a.id]) { fb2Tgts(a); return FB2_FX[a.id](V, a, t, due, dir); }
+    if (FB2_FX[a.id]) {
+      fb2Tgts(a);
+      // (v0.89.1, plan 43) every cut he makes with the sword in his hands leaves its edge in the air
+      // the ice he sends breaks on them: the ridge, the crown's spikes and the slabs all burst into long splinters
+      if (['fgBreak', 'fgCrown', 'fgGive', 'fgAnchor'].includes(a.id)) a.blows.forEach((b, i) => {
+        const g = V.of(b.tgt || a.target);
+        if (!g || (a.done && i >= a.bi) || !due('n43i' + i, b.L)) return;
+        const sunk = a.id === 'fgGive', last = i === a.blows.length - 1;
+        Fx.kind('fb2Smash', { x: g.x, y: g.y - (sunk ? 24 : 4), v: last ? 250 : 200, g: sunk ? 160 : 420, n: last ? 11 : 8, w: last ? 4.4 : 3.4, t0: b.L, life: sunk ? 0.8 : 0.6, seed: 420 + i });
+        Fx.burst({ x: g.x, y: g.y - 22, r: last ? 16 : 12, t0: b.L, tones: ['#ffffff', '#dcf2ff', '#8ccaf2', '#3f88c4', '#1e4e84', '#0c2444'] });
+        if (last) V.shake = { t0: b.L, amp: 4, len: 0.3 };
+      });
+      if (['fgCalm', 'fgSteam', 'fgForm', 'fgThaw'].includes(a.id)) a.blows.forEach((b, i) => { if (b.def.fbShard == null && !b.def.fbDet && !(a.done && i >= a.bi) && due('n43a' + i, b.L - 0.16)) Fx.kind('fb2Arc', { act: a, t0: b.L - 0.16, t1: b.L + 0.1, life: 0.5, hot: !!fb2Look(a.actor, t).hot || a.id === 'fgForm' }); });
+      return FB2_FX[a.id](V, a, t, due, dir);
+    }
     return af0 ? af0.call(this, V, a, t, due, dir) : undefined;
   };
   // set pieces: in close on him as he holds the ember (The Ember Wakes, Thaw); the dark round the Thaw

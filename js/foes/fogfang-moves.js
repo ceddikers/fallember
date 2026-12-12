@@ -1,5 +1,5 @@
 'use strict';
-// Fogfang (area 1 act 2): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/16-monsters.md
+// Fogfang (area 1 act 2): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/done/16-monsters.md
 // Grey wolves that come in threes and fade into the mist. Evasion 40, so clean strings can miss until the duelist's
 // Marks pin them (engine.js fightEva). One howls and the others go first (rally, engine.js, plan 16 Fogfang).
 // Drawn in js/foes/fogfang.js. Its numbers are one pack member's: three come at once.
@@ -35,7 +35,7 @@ Object.assign(MOVES, {
   // darts in for one nip. The rally is the howl's, so a guard doesn't stop it.
   ffHowl: {
     name: 'Howl', who: 'fogfang', reach: 30, delay: 0.8,
-    lead: [[0.3, 'howlSit', 0.3], [0.62, 'howlUp', 0.32, 'out'], [1.5, 'howlHold', 0.88], [1.78, 'howlDown', 0.28]],
+    lead: [[0.3, 'howlSit', 0.3], [0.62, 'howlUp', 0.32, 'out'], [0.9, 'howlSwell', 0.28], [1.2, 'howlRoll', 0.3], [1.5, 'howlHold', 0.3], [1.78, 'howlDown', 0.28]],
     blows: [
       { at: 2.36, input: 'guard', wt: 2, str: 0.3, rally: 0.6,
         keys: [[-0.4, 'dart0', 0.18, 'in'], [-0.06, 'dartRun', 0.34, 'lin'], [0, 'nip', 0.06, 'in'], [0.14, 'nipF', 0.14, 'out']] },
@@ -56,7 +56,7 @@ Object.assign(MOVES, {
       { at: 2.62, input: 'guard', wt: 3, str: 0.34,
         keys: [[-0.19, 'fBehind', 0.02], [-0.06, 'fBite0B', 0.1], [0, 'fBiteB', 0.06, 'in'], [0.14, 'fBiteBF', 0.14, 'out'], [0.32, 'fGoneB', 0.18]] },
       { at: 3.9, input: 'guard', wt: 7, str: 0.8, body: true,
-        keys: [[-0.9, 'fFar', 0.02], [-0.5, 'fCoil', 0.4], [-0.34, 'fCoil', 0.16], [-0.1, 'fLeap', 0.24, 'out'], [0, 'fLast', 0.1, 'in'], [0.2, 'fLand', 0.2, 'out']] },
+        keys: [[-0.9, 'fFar', 0.02], [-0.54, 'fCoil', 0.36], [-0.34, 'fCoil2', 0.2], [-0.1, 'fLeap', 0.24, 'out'], [0, 'fLast', 0.1, 'in'], [0.2, 'fLand', 0.2, 'out']] },
     ],
     tail: [[0.6, 'fSinkEnd', 0.4], [0.75, 'fHome', 0.1], [1.35, 'fRise', 0.6]], end: 1.4,
   },

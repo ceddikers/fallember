@@ -1,4 +1,4 @@
-"""Brings the user's cutscene pictures into the game (v0.19.0, docs/plan/08).
+"""Brings the user's cutscene pictures into the game (v0.19.0, docs/plan/done/08).
 
     python tools/mkcutscenes.py
 

@@ -8,10 +8,15 @@
 // only depend on its seed and its map) and kept; each frame draws over them only what changes: the
 // route walked in red ink, the roads still open lit in ember, the stops, and the legend.
 
-const MAPV = { x: 182, y: 20, w: 446, h: 324 };       // the parchment's window, in the sheet's pixels
-// (v0.84.0) a longer act's map is a taller sheet seen through that window, and scrolls (RunUI.drawMap)
-const MAP_ROW_H = 33;
-const mapH = M => Math.max(MAPV.h, 124 + (mapRows(M) - 2) * MAP_ROW_H);
+// (plan 40, 2026-12-11) The map in the new interface: the road reads left to right, the start on the left and the boss on
+// the right, over the act's own field. MAPV is the map's window on the screen; a longer act's road is wider than it and
+// scrolls sideways (the wheel, a drag, Page Up / Page Down). mapH keeps the name main.js's drag reads: the window's
+// height plus how far the road scrolls, so its clamp is the sideways range.
+const MAPV = { x: 0, y: 112, w: 404, h: 206 };
+const MAP_COL_W = 44, MAP_X0 = 26, MAP_CY = 214, MAP_GAP = 44;
+const mapW = M => MAP_X0 * 2 + mapRows(M) * MAP_COL_W;          // (the start, where the hero stands before the first stop, is the first column)
+const mapScroll = M => Math.max(0, mapW(M) - MAPV.w);
+const mapH = M => MAPV.h + mapScroll(M);
 
 // value noise: smooth, from the hash, 0..1
 function mapNoise(x, y, s) {
@@ -279,4 +284,61 @@ function mapLegend(x, foot, on, kinds, under) {
     uiText(what, x + W - 6, yy + 3, { color: lit ? '#5a2010' : '#6a4a30', align: 'right' });
   });
   UI.g.restore();
+}
+
+// ---------------------------------------------------------------- the stops in the new interface (plan 40)
+// Each kind: its word, what it gives in plain words, its colour and a big mark (9 x 7, drawn at twice size).
+const RUN_STOP = {
+  fight:    { k: 'FIGHT',      say: 'Gold, and a boon.', col: '#f4e6cc', icon: '.#.....#./..#...#../...#.#.../....#..../...#.#.../..#...#../.#.....#.' },
+  elite:    { k: 'ELITE',      say: 'A strong foe. More gold, and a rare boon.', col: '#e8503a', icon: '#.......#/##.....##/.#######./.#.###.#./.#######./..#####../..#.#.#..' },
+  event:    { k: 'EVENT',      say: 'Something happens. You choose what to do.', col: '#ffc062', icon: '..####.../.##..##../.....##../....##.../...##..../........./...##....' },
+  rest:     { k: 'REST',       say: 'Heal, or train a new boon.', col: '#ff7a2a', icon: '....#..../...##..../..####.../..#####../.#######./..#####../#########' },
+  shop:     { k: 'SHOP',       say: 'Spend gold on boons and healing.', col: '#ffd27a', icon: '..#####../.#.....#./#..###..#/#.#...#.#/#..###..#/.#.....#./..#####..' },
+  treasure: { k: 'TREASURE',   say: 'Gold, and a choice of rare boons.', col: '#ffd27a', icon: '.#######./#.......#/#########/#...#...#/#..###..#/#.......#/#########' },
+  unknown:  { k: 'UNKNOWN',    say: 'Anything. You find out when you get there.', col: '#a8988a', icon: '..####.../.#....#../.....#.../....#..../...#...../........./...#.....' },
+  well:     { k: 'EMBER WELL', say: 'Heal everyone, fill an ultimate ring, or take embers.', col: '#ff9a4a', icon: '....#..../...###.../..#####../.#.###.#./#########/#.#.#.#.#/#########' },
+  smith:    { k: 'SMITH',      say: 'Make the gear you wear stronger, for this run.', col: '#d8c8b4', icon: '.....###./.....###./......#../#######../.#######./...###.../.#######.' },
+  boss:     { k: 'BOSS',       say: 'The act’s last fight.', col: '#e8503a', icon: '#..#.#..#/#########/#.#####.#/.#######./..#.#.#../..#####../...###...' },
+};
+const RUN_LEGEND = ['fight', 'elite', 'event', 'unknown', 'rest', 'shop', 'treasure', 'well', 'smith', 'boss'];
+function runStopIcon(g, type, x, y, col, k = 2, sx = 1) {
+  const S = RUN_STOP[type] || RUN_STOP.fight, rows = S.icon.split('/'), w = rows[0].length * k, h = rows.length * k;
+  g.fillStyle = col;
+  rows.forEach((q, j) => { for (let c = 0; c < q.length; c++) if (q[c] === '#') { const px = (c * k - w / 2) * sx; g.fillRect(Math.round(x + Math.min(px, px + k * sx)), Math.round(y - h / 2 + j * k), Math.max(1, Math.round(k * Math.abs(sx))), k); } });
+}
+// A stop: a leaning tile with its mark at twice size. state: 'here' (the hero's face, YOU), 'done' (dark, a tick),
+// 'next' (edged in its colour), 'chosen' (a heated blade), 'far' (ahead), 'dim' (not on the chosen road), 'past'.
+// o: { flip (0..1, an Unknown turning over), age (since chosen), label }
+function runStopTile(g, type, x, y, state, o = {}) {
+  const S = RUN_STOP[type] || RUN_STOP.fight, big = type === 'boss' ? 1.35 : 1, chosen = state === 'chosen';
+  const kk = chosen ? r2In(o.age || 9, 0.22) : 0, sz = Math.round((28 + kk * 4) * big), x0 = Math.round(x - sz / 2), y0 = Math.round(y - sz / 2);
+  g.save();
+  if (state === 'dim') g.globalAlpha = 0.45; else if (state === 'past') g.globalAlpha = 0.35;
+  slab(g, x0 + 2, y0 + 3, sz, sz, 5, '#05040a');
+  if (chosen) blade(g, x0 - 2, y0 - 2, sz + 4, sz + 4, 5, 0, steel);
+  else if (state === 'here') { slab(g, x0 - 2, y0 - 2, sz + 4, sz + 4, 5, HOT[2]); slab(g, x0, y0, sz, sz, 5, '#120d0e'); }
+  else { slab(g, x0 - 1, y0 - 1, sz + 2, sz + 2, 5, state === 'done' ? '#3a2c2c' : state === 'next' ? S.col : '#3a2e30'); slab(g, x0, y0, sz, sz, 5, state === 'done' ? '#1c1517' : '#120d0e'); }
+  if (state === 'here') {
+    if (typeof uiPic === 'function') uiPic(r2Face('hero'), Math.round(x - 10), Math.round(y - 10));
+  } else {
+    const flip = o.flip, showType = flip != null && flip < 0.5 ? 'unknown' : type, sx = flip != null && flip < 1 ? Math.max(0.08, Math.abs(Math.cos(flip * Math.PI))) : 1;
+    runStopIcon(g, showType, x, y - (chosen ? 2 : 0), chosen ? HOT[0] : state === 'done' ? '#4a3c3a' : state === 'next' ? (RUN_STOP[showType] || S).col : '#6a5a56', 2, sx);
+  }
+  if (state === 'done') { g.fillStyle = HOT[2]; for (let j = 0; j < 4; j++) g.fillRect(x + sz / 2 - 9 + j, y + sz / 2 - 6 + j, 2, 2); for (let j = 0; j < 7; j++) g.fillRect(x + sz / 2 - 5 + j, y + sz / 2 - 3 - j, 2, 2); }
+  if (o.label) uiText(o.label, x, y + sz / 2 + 10, { color: o.labelCol || CREAM, align: 'center', edge: 'line' });
+  g.restore();
+  return sz;
+}
+// The legend: every kind of stop on this map, its mark and its name; the chosen stop's kind lit
+function runLegend(g, x, y, kinds, on) {
+  const list = RUN_LEGEND.filter(k => k === 'boss' || kinds.has(k)), cols = 3, cw = 74, rows = Math.ceil(list.length / cols);
+  r2Panel(g, x - 6, y - 12, cols * cw + 10, rows * 16 + 18, { lean: 8 });
+  uiText('LEGEND', x + 2, y - 1, { color: HOT[2], track: 2 });
+  list.forEach((ty, i) => {
+    const S = RUN_STOP[ty], lx = x + (i % cols) * cw, ly = y + 13 + Math.floor(i / cols) * 16, lit = ty === on;
+    if (lit) { blade(g, lx - 4, ly - 9, cw - 2, 14, 4, 4, steel); }
+    runStopIcon(g, ty, lx + 6, ly - 2, lit ? HOT[0] : S.col, 1);
+    uiText(ty === 'well' ? 'WELL' : S.k, lx + 16, ly + 2, { color: lit ? HOT[0] : HY.body });
+  });
+  return rows * 16 + 18;
 }

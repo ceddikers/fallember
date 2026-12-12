@@ -55,7 +55,7 @@ const solid = c => { const v = packRGB(...hexRGB(c)); return { d: v, m: v, l: v,
 
 // One sprite at a time: colour and part-id buffers with a fixed stride, in art pixels from (ox, oy).
 const PR = {
-  SW: 360, SH: 360, w: 0, h: 0, ox: 0, oy: 0, cur: 0,
+  SW: 440, SH: 440, w: 0, h: 0, ox: 0, oy: 0, cur: 0,
   col: null, id: null, edge: null, sheet: null, s32: null,
 };
 // light from the upper left and toward the viewer
@@ -415,7 +415,7 @@ function sprDraw(g, st, x, y, o = {}) {
   const a = o.alpha === undefined ? 1 : o.alpha;
   if (a <= 0 || !st.w) return;
   const M = g.getTransform(), k = M.a;
-  let X = M.e + (Math.round(x) + st.ox) * k, Y = M.f + (Math.round(y) + st.oy) * k; const { w, h } = st;
+  let X = M.e + (Math.round(x) + st.ox) * k, Y = M.f + (Math.round(y) + st.oy) * k; const { w, h } = st, kp = k * (st.sc || 1);          // (st.sc: a sprite kept in finer pixels than the party's, as the dragon is)
   g.save();
   // (v0.29.0) flip: mirrored about the anchor (a fighter turned away, or mid-spin); its rims swap sides
   if (o.flip) { g.setTransform(-1, 0, 0, 1, M.e + (Math.round(x) - st.ox) * k, 0); X = 0; } else g.setTransform(1, 0, 0, 1, 0, 0);
@@ -429,11 +429,11 @@ function sprDraw(g, st, x, y, o = {}) {
   const rL = o.flip ? o.rimR : o.rimL, rR = o.flip ? o.rimL : o.rimR;
   g.imageSmoothingEnabled = false;
   g.globalAlpha = a;
-  g.drawImage(st.c, 0, 0, w, h, X, Y, w * k, h * k);
-  if (o.shade > 0.01) { g.globalAlpha = a * o.shade; g.drawImage(st.c, w, 0, w, h, X, Y, w * k, h * k); }
+  g.drawImage(st.c, 0, 0, w, h, X, Y, w * kp, h * kp);
+  if (o.shade > 0.01) { g.globalAlpha = a * o.shade; g.drawImage(st.c, w, 0, w, h, X, Y, w * kp, h * kp); }
   g.globalCompositeOperation = 'lighter';
-  if (rL > 0.02) { g.globalAlpha = a * rL; g.drawImage(st.c, w * 2, 0, w, h, X, Y, w * k, h * k); }
-  if (rR > 0.02) { g.globalAlpha = a * rR; g.drawImage(st.c, w * 3, 0, w, h, X, Y, w * k, h * k); }
+  if (rL > 0.02) { g.globalAlpha = a * rL; g.drawImage(st.c, w * 2, 0, w, h, X, Y, w * kp, h * kp); }
+  if (rR > 0.02) { g.globalAlpha = a * rR; g.drawImage(st.c, w * 3, 0, w, h, X, Y, w * kp, h * kp); }
   g.restore();
 }
 
@@ -442,8 +442,8 @@ function sprDraw(g, st, x, y, o = {}) {
 function sprShadow(g, st, x, y, sx, sy, alpha) {
   if (!st || !st.w || alpha <= 0.01) return;
   sx = Math.round(sx * 48) / 48; sy = Math.round(sy * 48) / 48;
-  const M = g.getTransform(), k = M.a, top = st.oy, low = st.oy + st.h;
-  const x0 = Math.floor(st.ox - Math.max(sx * top, sx * low)) - 1, x1 = Math.ceil(st.ox + st.w - Math.min(sx * top, sx * low)) + 1;
+  const M = g.getTransform(), k = M.a, sc = st.sc || 1, sw = st.w * sc, sh = st.h * sc, top = st.oy, low = st.oy + sh;
+  const x0 = Math.floor(st.ox - Math.max(sx * top, sx * low)) - 1, x1 = Math.ceil(st.ox + sw - Math.min(sx * top, sx * low)) + 1;
   const y0 = Math.floor(Math.min(-sy * top, -sy * low)) - 1, y1 = Math.ceil(Math.max(-sy * top, -sy * low)) + 1, w = x1 - x0, h = y1 - y0;
   const key = `${st.drawn},${sx},${sy}`, c = st.cast = st.cast || document.createElement('canvas');
   if (st.castKey !== key) {
@@ -453,7 +453,7 @@ function sprShadow(g, st, x, y, sx, sy, alpha) {
     q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, c.width, c.height);
     q.imageSmoothingEnabled = false;
     q.setTransform(1, 0, -sx, -sy, -x0, -y0);
-    q.drawImage(st.c, st.w, 0, st.w, st.h, st.ox, st.oy, st.w, st.h);
+    q.drawImage(st.c, st.w, 0, st.w, st.h, st.ox, st.oy, sw, sh);
   }
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);

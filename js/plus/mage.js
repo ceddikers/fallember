@@ -1,7 +1,7 @@
 'use strict';
 // (v0.53 plan 17) The mage's new spells: their data (MOVES, ARTS, LEARN), then their poses and effects (page only).
 // The user, 2026-12-06: "create 3 new moves for every character for now and make the animations super cool and fun,
-// and give the QTEs". The design is in docs/plan/17-new-moves.md.
+// and give the QTEs". The design is in docs/plan/done/17-new-moves.md.
 //
 // (v0.54 plan 17, round 2) The user: "mage is charge at start with timing". So every spell here presses the way her
 // older ones do (Frost Lance, Storm Lattice): her keys come first, in one of her own layouts and rhythms, and then the
@@ -72,7 +72,7 @@ Object.assign(MOVES, {
     // a quick burst of four (Storm Lattice's layout); each key sends the spark ahead to the next place it will strike
     qte: { groups: [[0, 1, 2, 3]], style: 'burst' },
     hint: 'Lightning hits the targeted enemy, jumps to 2 other enemies, then comes back to the target.',
-    note: '4 hits in all. With fewer enemies, the extra jumps hit the target again.',
+    note: '4 hits. With fewer enemies, extra jumps hit the target again.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'csHold', 0.3]],
     blows: [
       { at: 0.86, input: 'r', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[-0.1, 'csA', 0.08], [0, 'csAh', 0.05, 'in']] },
@@ -111,6 +111,24 @@ Object.assign(MOVES, {
     tail: [[0.42, 'settle', 0.16], [0.74, 'idle', 0.26]], end: 0.78,
   },
 });
+// (v0.89.1, plan 43) the poses of her first spells (js/moves.js), danced; poses only, every press and landing is where it was
+{
+  const put = (id, rows) => rows.forEach((k, i) => { if (k) MOVES[id].blows[i].keys = k; });
+  put('wispBolts', [
+    [[-0.2, 'wbA', 0.14], [0, 'wbAh', 0.07, 'in']], [[-0.09, 'wbB', 0.09], [0, 'wbBh', 0.07, 'in']], [[-0.09, 'wbC', 0.09], [0, 'wbCh', 0.08, 'in']],
+    [[-0.06, 'wbW1', 0.06], [0, 'wbT1', 0.06, 'in']], [[-0.05, 'wbW2', 0.08], [0, 'wbT2', 0.05, 'in']], [[-0.08, 'wbW3', 0.11], [0, 'wbT3', 0.06, 'in'], [0.18, 'wbT3F', 0.14, 'out']],
+  ]);
+  put('mend', [
+    [[-0.24, 'mnA', 0.18], [0, 'mnAh', 0.09, 'in']], [[0, 'mnBh', 0.04, 'in']], [[-0.1, 'mnG', 0.14], [0, 'mnUp', 0.09, 'in'], [0.22, 'mnOpen', 0.18, 'out']],
+  ]);
+  put('spiralWeave', [
+    ['swA', 'swAh'], ['swB', 'swBh'], ['swC', 'swCh'], ['swD', 'swDh'], ['swE', 'swEh'],
+  ].map(([x, y]) => [[-0.07, x, 0.07], [0, y, 0.07, 'in']]).concat([
+    [[-0.14, 'swPull', 0.12], [0, 'swGo', 0.06, 'in'], [0.05, 'swK', 0.05]],
+    [[0, 'swGo', 0.04, 'in'], [0.06, 'swK', 0.06]], [[0, 'swGo', 0.04, 'in'], [0.06, 'swK', 0.06]], [[0, 'swGo', 0.04, 'in'], [0.06, 'swK', 0.06]], [[0, 'swGo', 0.04, 'in']],
+    [[-0.07, 'swTw', 0.14], [0, 'swOpen', 0.07, 'in'], [0.24, 'swOpenF', 0.18, 'out']],
+  ]));
+}
 ARTS.mage.skills.push('hailbloom', 'riptide', 'chainSpark', 'fireLark');
 Object.assign(LEARN.mage, { hailbloom: { lv: 8 }, riptide: { lv: 10 }, chainSpark: { lv: 12 }, fireLark: { lv: 14 } });
 
@@ -234,10 +252,10 @@ if (typeof document !== 'undefined' && typeof MageFx !== 'undefined' && typeof A
   MFX.fire = ['#5c1440', '#d23c78', '#ff7894', '#ffd8a0', '#ffffff'];
   MFX_LIT.fire = [255, 170, 150];
   Object.assign(ECHO_TWIST, {
-    hailbloom: 'they freeze even if not every key is clean',
-    riptide: "every enemy's next turn also comes later",
-    chainSpark: 'every enemy it hits has its next turn come later',
-    fireLark: 'it sets two Burns at once',
+    hailbloom: "freezes even if a key isn't clean",
+    riptide: "every enemy's next turn comes later",
+    chainSpark: 'every enemy hit acts later',
+    fireLark: 'sets two Burns at once',
   });
   const MS = MFX.storm, MW = MFX.water, MF = MFX.frost, ASH = MFX.ash, MR = MFX.fire;
   // the petals behind the flower's heart: a cooler, darker frost
@@ -269,9 +287,9 @@ if (typeof document !== 'undefined' && typeof MageFx !== 'undefined' && typeof A
   // swells out of frost gathering there; each key opens a ring of petals round it, wider each ring (a missed key's ring
   // never opens: a grey puff). On the burst the petals break off outward and drop as hail: chunks of ice that fall
   // with weight, hit, bounce once and break on the floor.
-  const HB_RINGS = [{ n: 5, r: 2.5, L: 7, W: 3, up: 1.7 }, { n: 6, r: 5, L: 10, W: 4, up: 1.15 }, { n: 7, r: 8, L: 12, W: 4, up: 0.8 }, { n: 8, r: 11, L: 13, W: 5, up: 0.55 }];
+  const HB_RINGS = [{ n: 5, r: 3, L: 10, W: 4, up: 1.7 }, { n: 6, r: 6, L: 14, W: 5, up: 1.15 }, { n: 7, r: 10, L: 17, W: 6, up: 0.8 }, { n: 8, r: 14, L: 19, W: 6, up: 0.55 }]          // (v0.89.1, plan 43: half as big again);
   const HB_BUD = 0.62;          // when the buds begin, from the start of the move
-  function hbCenter(V, u) { const A = V.artOf(u); return { x: Math.round(u.x), y: Math.round(u.y - (A.tall || (A.hitY || 25) * 2) - 12) }; }
+  function hbCenter(V, u) { const A = V.artOf(u); const h = (A.tall || (A.hitY || 25) * 2) + 12, over = Math.max(0, h - 62); return { x: Math.round(u.x - Math.min(26, over * 1.5)), y: Math.round(u.y - h + over) }; }          // (v0.89.1, plan 43: over a tall one it was off the top of the screen: there it opens before its face)
   // the petals of one flower at its time: ring k opened K[k] (0..1); bud: how grown the bud is (0..1)
   function hbPetals(c, K, bud) {
     const out = [];
@@ -412,7 +430,9 @@ if (typeof document !== 'undefined' && typeof MageFx !== 'undefined' && typeof A
         Sfx.play(fz ? 'runeBad' : 'frost');
         for (const u of us) {
           // frost thrown up where the hail strikes: crystals pushing up round its feet, a ring on the floor, mist
-          Fx.kind('frostBloom', { x: u.x, y: u.y, n: Math.round(3 + 6 * k), r: 16 + 8 * k, t0: T + 0.04, life: 1.1, seed: 5 + u.id });
+          // (v0.89.1, plan 43: crystals breaking up out of the floor in clusters, and the hail's splinters off its body)
+          Fx.kind('iceField', { x: u.x + 2, y: u.y + 1, n: fz ? 2 : Math.round(4 + 6 * k), w: fz ? 8 : 12 + 16 * k, h: fz ? 7 : 12 + 14 * k, t0: T + 0.03, life: fz ? 0.8 : 1.25, seed: 5 + u.id });
+          if (!fz) Fx.kind('wispFrost', { x: u.x - 3, y: u.y - (V.of(u).art.hitY || 25) - 4, a: Math.PI / 2, r: 16 + 16 * k, n: 10, t0: T, life: 0.6, seed: 9 + u.id });
           Fx.ring({ x: u.x, y: u.y, t0: T + 0.02, r0: 6, r1: 16 + 26 * k, life: 0.45, tones: [MF[4], MF[3], MF[1]] });
           if (!fz) Fx.kind('frostMist', { x: u.x, y: u.y, w: 18 + 30 * k, t0: T + 0.06, life: 1.2, seed: 7 + u.id });
           V.lights.push({ x: u.x, y: u.y - 20, r: 30 + 30 * k, col: MFX_LIT.frost, a: 0.08 + 0.2 * k, t0: T, life: 0.3 });
@@ -735,7 +755,8 @@ if (typeof document !== 'undefined' && typeof MageFx !== 'undefined' && typeof A
         const n = fightPresses(a).indexOf(b);
         if (n < 4) {
           // a key: the swell rises a step behind her, water thrown up off it
-          if (hit) { Sfx.play('rtRise', 0.02, n); const W = rtWave(V, a, T + 0.2); if (W) Fx.kind('rtSpray', { x: W.x, y: W.y, base: W.base, n: 3 + n, dir, seed: n * 7 + 1, t0: T + 0.04, life: 0.45 }); }
+          // (v0.89.0, plan 42: the water sheet's gather) and a column of water rises up off the floor beside the swell, taller each key
+          if (hit) { Sfx.play('rtRise', 0.02, n); const W = rtWave(V, a, T + 0.2); if (W) { Fx.kind('rtSpray', { x: W.x, y: W.y, base: W.base, n: 3 + n, dir, seed: n * 7 + 1, t0: T + 0.04, life: 0.45 }); Fx.kind('waterSpout', { x: W.x - dir * (10 + 4 * n), y: W.base, h: 18 + 7 * n, w: 3 + (n >> 1), t0: T, life: 0.5, seed: 31 + n }); } }
         } else if (hit) Fx.ring({ x: a.actor.x - dir * 20, y: a.actor.y, t0: T, r0: 6, r1: 26, life: 0.35, tones: [MW[4], MW[3], MW[1]] });
         return;
       }
@@ -746,6 +767,8 @@ if (typeof document !== 'undefined' && typeof MageFx !== 'undefined' && typeof A
       const sz = rides ? 1 : 0.4, push = W ? Math.max(4, (en.x - W.x) * dir * 0.7) : 0;
       Fx.kind('rtCrash', { x: en.x, y: en.y, W, push, k: rides ? k : 0.2, sz, dir, seed: 5, t0: T, life: 1.0 });
       Fx.kind('rtRunoff', { x: en.x + dir * 14, y: en.y + 1, k: rides ? k : 0.2, sz, seed: 9, t0: T, life: 1.3 });
+      // (v0.89.0, plan 42: the water sheet's last row) what is left: a puddle with ripples running out across it
+      Fx.kind('waterPuddle', { x: en.x + dir * 8, y: en.y + 1, rx: (18 + 26 * (rides ? k : 0.2)) * sz + 6, t0: T + 0.6, life: 1.6, seed: 11 });
       Fx.ring({ x: en.x, y: en.y, t0: T + 0.08, r0: 8, r1: 20 + 34 * k * sz, life: 0.45, tones: [MW[4], MW[3], MW[1]] });
       V.lights.push({ x: en.x, y: en.y - 24, r: (40 + 40 * k) * sz, col: MFX_LIT.water, a: (0.1 + 0.22 * k) * sz, t0: T, life: 0.5 });
       V.shake = { t0: T + 0.06, amp: (1.5 + 4.5 * k) * sz, dir, down: true, len: 0.36 };
@@ -861,7 +884,9 @@ if (typeof document !== 'undefined' && typeof MageFx !== 'undefined' && typeof A
       V.lights.push({ x: c.x, y: c.y, r: last ? 50 : 30, col: MFX_LIT.storm, a: ok ? (last ? 0.32 : 0.2) : 0.06, t0: T, life: 0.14 });
       if (last) {
         const u = a.target;
-        Fx.kind('crack', { x: u.x, y: u.y, r: 12 + 30 * k, n: k > 0.5 ? 6 : 3, life: 1.0, t0: T, cols: ['#140a30', '#2c1a5a', '#5a3ab0', '#9a7cf4', '#e4dcff', '#ffffff'] });
+        // (v0.89.0, plan 42: the storm sheet) the last strike bursts out of the floor in violet and leaves sparks crawling on it
+        if (k > 0) Fx.kind('stormBurst', { x: u.x, y: u.y, k: 0.6 * k, t0: T, life: 0.45, seed: 29 });
+        Fx.kind('stormCrawl', { x: u.x, y: u.y + 1, r: 16 + 32 * k, k, t0: T + 0.05, life: 1.2, seed: 31 });
         Fx.ring({ x: u.x, y: u.y, t0: T, r0: 6, r1: 16 + 30 * k, life: 0.42, tones: [MS[4], MS[3], MS[1]] });
         if (k > 0.5) HeroFx.flashes.push({ t0: T, life: 0.05, col: '#f0eaff', a: 0.15 * k });
         V.shake = { t0: T, amp: 1.5 + 4 * k, down: true, len: 0.32 };
@@ -1031,8 +1056,10 @@ if (typeof document !== 'undefined' && typeof MageFx !== 'undefined' && typeof A
     const L = flLark(V, a, t), tr = flTrail(V, a, t).filter(p => p.front === front), lark = L && L.front === front ? L : null;
     // the flaring ring and the blossom, after the burst
     const age = t - T.burst, E = { x: en.x, y: en.y - hY * 0.75 }, k = B.all;
-    const ring = age >= 0 && age < 0.3, bloom = !front && age >= 0 && age < 0.85;
-    if (!lark && !tr.length && !ring && !bloom) return;
+    // (v0.89.0, plan 42: the fire sheet's last row) after the blossom, the fire left burning low on the floor round its
+    // feet, one body of heat dying down, wispy at the top (behind it, so it burns round its feet)
+    const ring = age >= 0 && age < 0.3, bloom = !front && age >= 0 && age < 0.85, after = !front && age >= 0.3 && age < 1.5;
+    if (!lark && !tr.length && !ring && !bloom && !after) return;
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     const grow = (x, y, r) => { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r); };
     if (lark) grow(lark.x, lark.y, 26 * lark.sc);
@@ -1040,7 +1067,9 @@ if (typeof document !== 'undefined' && typeof MageFx !== 'undefined' && typeof A
     const rx = Math.max(22, hX * 2 + 16), R = (14 + 36 * k) * easeOut(clamp(age / 0.22, 0, 1));
     if (ring) grow(E.x, E.y, rx * 1.9 + 6);
     if (bloom) grow(E.x, E.y, R + 6);
-    const len = bloom ? 6 + 26 * k * (1 - clamp(age / 0.85, 0, 1)) : lark ? 3 : 6;
+    const gw = rx * 0.9 + 10 * k, Ia = after ? 0.95 * Math.pow(1 - (age - 0.3) / 1.2, 0.8) : 0;
+    if (after) grow(en.x, en.y, gw + 4);
+    const len = Math.max(bloom ? 6 + 26 * k * (1 - clamp(age / 0.85, 0, 1)) : lark ? 3 : 6, after ? 6 + 26 * Ia * k : 0);
     y0 -= len * 2.2 + 6; x0 -= 4; x1 += 4; y1 += 4;
     if (!(x1 > x0) || (x1 - x0) * (y1 - y0) > 70000) return;
     const I = bloom ? (age < 0.08 ? 1.15 : Math.max(0, 1.15 - (age - 0.08) / 0.55)) : 0, spin = t * 1.5, ru = ring ? easeOut(age / 0.3) : 0;
@@ -1056,6 +1085,7 @@ if (typeof document !== 'undefined' && typeof MageFx !== 'undefined' && typeof A
         const dx = x - E.x, dy = (y - E.y) / 0.8, d = Math.hypot(dx, dy), th = Math.atan2(dy, dx), rp = R * (0.55 + 0.45 * Math.abs(Math.cos(2.5 * th + spin)));
         if (d < rp) { let v = I * Math.min(1, (1 - d / rp) * 1.6); const hole = age > 0.18 ? R * 0.55 * clamp((age - 0.18) / 0.35, 0, 1) : 0; if (d < hole) v *= d / hole; h = Math.max(h, v); }
       }
+      if (Ia > 0) { const dx = (x - en.x) / gw, dy = y - en.y; if (Math.abs(dx) < 1 && dy <= 1 && dy > -7) h = Math.max(h, Ia * (1 - dx * dx * dx * dx) * (dy > -3 ? 1.05 : 0.8)); }
       if (ring) {
         // the ring flaring outward (only its near or far side, by layer)
         const rr = rx * (1 + 0.8 * ru), dx = (x - E.x) / rr, dy = (y - E.y - hY * 0.1) / (rr * 0.32), d = Math.abs(Math.hypot(dx, dy) - 1) * rr, near = y > E.y + hY * 0.1;
@@ -1072,7 +1102,7 @@ if (typeof document !== 'undefined' && typeof MageFx !== 'undefined' && typeof A
   }
   FX_FLOOR.add('flBack');
   Object.assign(FX_KINDS, {
-    flBack(q, e, u, dt, t) { const td = e.V.dispTime(e.act, t); if (td < flTimes(e.act).burst + 0.9) flDraw(q, e.V, e.act, td, false); },
+    flBack(q, e, u, dt, t) { const td = e.V.dispTime(e.act, t); if (td < flTimes(e.act).burst + 1.55) flDraw(q, e.V, e.act, td, false); },
     flFront(q, e, u, dt, t) { const td = e.V.dispTime(e.act, t); if (td < flTimes(e.act).burst + 0.9) flDraw(q, e.V, e.act, td, true); },
   });
   const FL = {

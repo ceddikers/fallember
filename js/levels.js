@@ -1,5 +1,5 @@
 'use strict';
-// Levels (v0.41.0, docs/plan/13 section 2). The user, 2026-12-06: "I want moves to be earned, maybe after leveling up?
+// Levels (v0.41.0, docs/plan/done/13 section 2). The user, 2026-12-06: "I want moves to be earned, maybe after leveling up?
 // And you can choose where stats go? or maybe fire emblem style leveling where you get a random assortment of stats
 // leveled? so you can have great levels and mediocre levels? they'd obviously have some sort of special level up
 // animation and zoom in and special text depending on how well their level rolled - or even do it superstar saga
@@ -91,7 +91,7 @@ const Levels = {
     const L = kind === 'hero' || !B || !B.lv || !B.lv.hero ? 1 : Math.max(1, B.lv.hero.lv - 1), G = LV_GROWTH[kind] || LV_GROWTH.hero, gain = {};
     for (const k of LV_STATS) gain[k] = Math.round(G[k] / 100 * (L - 1)) * LV_RISE[k];
     // (v0.56.0) and what the bonus wheel would usually have given them, in their main stat: without it the archer
-    // joined with half the hero's STR and the healer with half the mage's MAG (the level check, docs/playtest/v0.56.0.md)
+    // joined with half the hero's STR and the healer with half the mage's MAG (the level check, docs/changelog.md#v0.56.0)
     const main = LV_MAIN[kind];
     if (main) gain[main] += lvBonusPts(main, Math.round(LV_WHEEL_AVG * (L - 1)));
     return { lv: L, xp: 0, gain };
@@ -378,11 +378,11 @@ const LevelShow = {
     // (v0.61.0) the slab, in parts: who and their level, their experience; the stats; the word; the bonus. It slashes in
     // from the right: fast, its left edge white-hot for a moment, the sword trail running under it.
     const G0 = this.geo(), X = G0.X + Math.round((1 - open) * 150), Y = G0.Y, W = G0.W, x0 = G0.x0 + (X - G0.X);
-    g.save(); g.globalAlpha *= clamp(qs / 0.12, 0, 1); uiCut(X, Y, W, G0.H, { cut: 'left', lean: 16, fade: 4, embers: 3 }); g.restore();
+    g.save(); g.globalAlpha *= clamp(qs / 0.12, 0, 1); r2Panel(g, X, Y, W, G0.H, { lean: 16, col: 'rgba(18,13,14,0.96)' }); g.restore();          // (plan 40: the kit's coal slab)
     if (show && qs < 0.45) { const hk = 1 - clamp(qs / 0.45, 0, 1); g.save(); g.globalAlpha *= hk; uiBox(X - 1, Y, 2, G0.H, '#fff6dc'); g.restore(); uiTrail(X - 8, Y + G0.H + 3, Math.round(W * 0.8), clamp(qs / 0.3, 0, 1)); }
     // who: their face, their name, the level (the new number pops in a beat after the slab is up)
     if (typeof TalkFaces !== 'undefined' && TalkFaces.has(E.kind)) uiPortrait(E.kind, LV_FACE[E.kind] || 'neutral', X + 16, Y + 8, 64);
-    uiText(K.name.toUpperCase(), X + 92, Y + 20, { color: HY.hot[2], track: 2 });
+    { const nw = uiTextW(K.name.toUpperCase(), { track: 2 }) + 30; blade(g, X + 82, Y + 9, nw, 15, 5, 5, steel); uiText(K.name.toUpperCase(), X + 94, Y + 20, { color: CREAM, track: 2 }); }
     uiText('LEVEL', X + 92, Y + 44, { color: HY.dim, track: 1 });
     // (v0.61.1) the new number drops from high up, speeding as it falls, slams down squashed, bounces once and settles;
     // the old one is knocked back and dims; sparks, two rings and rays go off where it lands
@@ -418,9 +418,9 @@ const LevelShow = {
       const here = show && q >= R1.t && q < R1.t + R1.d, past = !show || q >= R1.t;
       const s = !show ? 1 : clamp((q - R1.t) / 0.24, 0, 1), landed = up && s >= 1;
       const pick = (this.phase === 'pick' || this.phase === 'wheel') && this.sel === i;
-      if (pick) { uiBox(x0 - 8, ry - 8, W - 46, 13, '#3a2418'); uiBox(x0 - 8, ry - 8, 2, 13, HY.hot[1]); }
-      if (here) { uiBox(x0 - 8, ry - 8, W - 46, 13, '#24160f'); uiText('>', x0 - 16, ry, { color: HY.hot[1] }); }
-      uiText(STAT_NAME[k], x0, ry, { color: past && !up && show ? HY.faint : up && past ? HY.cream : HY.body });
+      if (pick) r2Blade(g, x0 - 10, ry - 9, W - 42, 14, App.wall - (this.selT || 0), { lean: 4, tip: 4, mark: false });
+      if (here) { slab(g, x0 - 10, ry - 9, W - 42, 14, 4, '#2a1c1a'); uiText('>', x0 - 17, ry, { color: HOT[1] }); }
+      uiText(STAT_NAME[k], x0, ry, { color: pick ? HOT[0] : past && !up && show ? HY.faint : up && past ? HY.cream : HY.body });
       // the +N: out of the name, to the right, fading in
       if (up && past) { g.save(); g.globalAlpha *= s; uiText('+' + up, x0 + Math.round(easeOut(s) * 40), ry, { color: HY.gold, edge: 'line' }); g.restore(); }
       // the number: what it was, then (as the +N lands) what it is now, with a flash
@@ -451,10 +451,10 @@ const LevelShow = {
     if (this.phase === 'land') {
       const lq = App.wall - this.landT;
       E.learned.forEach((id, j) => { if (lq > 0.25 + j * 0.2) { uiSlab(X - 6, Y - 16 - j * 18, W, 16, { lean: 8 }); uiText('NEW SKILL: ' + MOVES[id].name.toUpperCase(), X + W / 2, Y - 5 - j * 18, { color: '#ffe08c', align: 'center', track: 1, edge: 'line' }); } });
-      if (lq > 0.35) uiKeys([['SPACE', this.i < this.q.length - 1 ? 'next' : 'go on']], X + W / 2 + 6, Y + G0.H + 10);
+      if (lq > 0.35) r2Keys([['SPACE', this.i < this.q.length - 1 ? 'next' : 'go on']], X + W - 14, Y + G0.H + 13);
     }
-    if (this.phase === 'pick') uiKeys([['UP/DOWN', 'pick a stat'], ['SPACE', 'spin']], X + W / 2 + 6, Y + G0.H + 10);
-    if (show) uiKeys([['SPACE', 'skip']], X + W / 2 + 6, Y + G0.H + 10);
+    if (this.phase === 'pick') r2Keys([['UP DOWN', 'pick a stat'], ['SPACE', 'spin']], X + W - 14, Y + G0.H + 13);
+    if (show) r2Keys([['SPACE', 'skip']], X + W - 14, Y + G0.H + 13);
   },
   // (v0.61.0) the close-up: over their head a thin XP bar fills to the brim, then LEVEL UP! bursts out of it with a
   // column of light up through them; the word holds until the slab comes in, then lifts away and fades

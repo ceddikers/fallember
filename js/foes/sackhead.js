@@ -171,23 +171,29 @@ const SQ_POSES = (function () {
   // ---- Yo-Yo Roll (he stands 120 px off: wx 108 is the wheel on them, 132 behind them)
   P.rSet = sqT(12, -30, 52, { adv: 1, ff: 8, fb: -6, lean: 2, tip: 4 });
   // unhooking: the pole lifted off the pin, the wheel left standing free, the rope tied on
-  P.rUnhook = sqT(8, -34, 20, { adv: 1, ff: 8, fb: -6, lean: 1, tip: -4, wm: 1, wx: 24, rope: 1 });
+  // (v0.89.1, plan 43) his whole body is in it now: a hop back off the pin, down over his back leg with the wheel drawn
+  // behind him, the bowl off the front foot with the back one flying, hauled up short as the rope runs out; he stands on
+  // his toes to watch it over, sits back against it, and the yank throws him off his own feet
+  P.rUnhook = sqT(6, -35, 16, { adv: 1, ff: 6, ffy: 4, fb: -9, drop: 1, lean: -4, tip: -10, wm: 1, wx: 24, rope: 1 });
   // down low, the wheel pulled back to his feet with his far hand on its rim
-  P.rCrouch = sqT(2, -24, -40, { adv: 1, ff: 9, fb: -9, drop: 7, lean: -2, tip: 8, wm: 1, wx: 6, wr: -30, rope: 1, lf: 1, lHx: 8, lHy: -16 });
+  P.rCrouch = sqT(-2, -22, -46, { adv: 1, ff: 10, fb: -13, drop: 11, lean: -5, tip: 12, wm: 1, wx: 0, wr: -50, rope: 1, lf: 1, lHx: 5, lHy: -15 });
   // the bowl: a long lunge, his far hand flung through, the wheel away
-  P.rBowl = sqT(18, -22, 0, { adv: 1, ff: 17, fb: -11, drop: 8, lean: 9, tip: 16, wm: 1, wx: 44, rope: 1, lf: 1, lHx: 26, lHy: -14 });
+  P.rBowl = sqT(19, -20, 2, { adv: 1, ff: 19, fb: -10, drop: 11, lean: 11, tip: 18, wm: 1, wx: 44, rope: 1, lf: 1, lHx: 27, lHy: -12 });
+  P.rBowlF = sqT(17, -30, -22, { adv: 1, ff: 16, fb: -2, fby: 9, drop: 2, lean: 8, tip: 2, wm: 1, wx: 73, rope: 1, lf: 1, lHx: 24, lHy: -30 });
   // it hits: the rope runs out, his pole held up and out
-  P.rHit = sqT(16, -28, -16, { adv: 1, ff: 15, fb: -10, drop: 5, lean: 6, tip: 10, wm: 1, wx: 108, rope: 1, lf: 1, lHx: 12, lHy: -20 });
-  P.rHitF = sqT(15, -29, -24, { adv: 1, ff: 15, fb: -10, drop: 5, lean: 5, tip: 8, wm: 1, wx: 116, wy: -24, rope: 1, lf: 1, lHx: 12, lHy: -21 });
+  P.rHit = sqT(19, -29, -10, { adv: 1, ff: 17, fb: -8, fby: 2, drop: 5, lean: 10, tip: 14, wm: 1, wx: 108, rope: 1, lf: 1, lHx: 15, lHy: -22 });
+  P.rHitF = sqT(13, -31, -28, { adv: 1, ff: 13, fb: -11, drop: 6, lean: 1, tip: -4, wm: 1, wx: 116, wy: -24, rope: 1, lf: 1, lHx: 10, lHy: -23 });
   // it bounces up over them and lands behind
-  P.rOver = sqT(14, -32, -34, { adv: 1, ff: 13, fb: -10, drop: 3, lean: 3, tip: 2, wm: 1, wx: 126, wy: -46, rope: 1, lf: 1, lHx: 10, lHy: -24 });
-  P.rBehind = sqT(13, -31, -30, { adv: 1, ff: 12, fb: -10, drop: 3, lean: 2, tip: 0, wm: 1, wx: 140, wy: -12, rope: 1, lf: 1, lHx: 10, lHy: -24 });
+  P.rOver = sqT(13, -37, -42, { adv: 1, ff: 10, fb: -8, fby: 2, drop: -1, lean: -1, tip: -12, wm: 1, wx: 126, wy: -46, rope: 1, lf: 1, lHx: 9, lHy: -29 });
+  P.rBehind = sqT(14, -30, -22, { adv: 1, ff: 14, fb: -11, drop: 6, lean: 5, tip: 10, wm: 1, wx: 140, wy: -12, rope: 1, lf: 1, lHx: 11, lHy: -24 });
   // the yank: braced back, then the pole hauled over his shoulder, the wheel rolling back into them
-  P.rYankA = sqT(16, -27, -10, { adv: 1, ff: 14, fb: -9, drop: 5, lean: 2, tip: 6, wm: 1, wx: 142, rope: 1, lf: 1, lHx: 13, lHy: -22 });
-  P.rYank = sqT(-2, -40, -128, { adv: 1, ff: 12, fb: -11, drop: 4, lean: -6, tip: -12, wm: 1, wx: 128, rope: 1, lf: 1, lHx: 2, lHy: -34 });
-  P.rYankF = sqT(-3, -41, -134, { adv: 1, ff: 12, fb: -11, drop: 4, lean: -6, tip: -12, wm: 1, wx: 104, wy: -26, rope: 1, lf: 1, lHx: 1, lHy: -35 });
+  P.rYankA = sqT(19, -23, -4, { adv: 1, ff: 17, fb: -8, drop: 11, lean: 8, tip: 16, wm: 1, wx: 142, rope: 1, lf: 1, lHx: 16, lHy: -18 });
+  P.rYank = sqT(-5, -41, -134, { adv: 1, ff: 13, ffy: 5, fb: -13, drop: 5, lean: -10, tip: -18, wm: 1, wx: 128, rope: 1, lf: 1, lHx: -1, lHy: -35 });
+  P.rYankF = sqT(-8, -38, -146, { adv: 1, ff: 8, ffy: 8, fb: -15, drop: 9, lean: -12, tip: -22, wm: 1, wx: 104, wy: -26, rope: 1, lf: 1, lHx: -4, lHy: -32 });
+  P.rYankR = sqT(6, -38, -50, { adv: 1, ff: 12, fb: -9, drop: 3, lean: -1, tip: -6, wm: 1, wx: 66, wy: -36, rope: 1, lf: 1, lHx: 10, lHy: -30 });          // (his foot down again, a hand out for it)
   // it comes home over them and into his hand
-  P.rCatch = sqT(14, -32, 30, { adv: 1, ff: 9, fb: -7, drop: 2, lean: 2, tip: 4, wm: 1, wx: 34, wy: -14, rope: 1 });
+  P.rCatch = sqT(13, -32, 30, { adv: 1, ff: 11, fb: -8, drop: 2, lean: 2, tip: 4, wm: 1, wx: 34, wy: -14, rope: 1 });
+  P.rCatchF = sqT(7, -31, 44, { adv: 1, ff: 7, ffy: 2, fb: -13, drop: 7, lean: -5, tip: -10, wm: 1, wx: 26, wy: -12, rope: 1 });          // (it lands on him: he gives a step)
   P.rHook = sqT(12, -30, 52, { adv: 1, ff: 8, fb: -6, lean: 2, tip: 6 });
 
   // ---- Wheel Ride (he stands 30 px off at adv 1; the wheel on them at wx 22)
@@ -212,43 +218,46 @@ const SQ_POSES = (function () {
 
   // ---- Millstone Fling (40 px off; the wheel on them at 34): hands up, the wheel whirled on the pole round them
   P.fSet = sqT(12, -30, 52, { adv: 1, ff: 9, fb: -7, lean: 2, tip: 4 });
-  P.fLift = sqT(5, -52, -60, { adv: 1, ff: 9, fb: -8, drop: 1, lean: -1, tip: -10 });
-  P.fL1 = sqT(6, -54, 30, { adv: 1, ff: 9, fb: -8, drop: 2, lean: 1, tip: -6 });
-  P.fL2 = sqT(3, -53, 120, { adv: 1, ff: 9, fb: -8, drop: 3, lean: -1, tip: -4 });
-  P.fL3 = sqT(1, -55, -150, { adv: 1, ff: 9, fb: -8, drop: 2, lean: -2, tip: -10 });
-  P.fL4 = sqT(4, -57, -60, { adv: 1, ff: 9, fb: -8, drop: 1, lean: 0, tip: -12 });
+  P.fLift = sqT(5, -52, -60, { adv: 1, ff: 11, fb: -10, drop: 5, lean: -3, tip: -10 });
+  P.fL1 = sqT(6, -54, 30, { adv: 1, ff: 8, ffy: 3, fb: -9, drop: 2, lean: -4, tip: -2 });          // (his hips go against the wheel as it goes round: back when it is before him)
+  P.fL2 = sqT(3, -53, 120, { adv: 1, ff: 11, fb: -8, drop: 6, lean: -1, tip: 4 });
+  P.fL3 = sqT(1, -55, -150, { adv: 1, ff: 12, fb: -6, fby: 3, drop: 3, lean: 4, tip: -4 });
+  P.fL4 = sqT(4, -57, -60, { adv: 1, ff: 10, fb: -9, drop: -1, lean: 0, tip: -14 });
   // over the top he hangs it a beat, leaning back, then brings it down
   P.fTop = sqT(1, -58, -82, { adv: 1, ff: 10, fb: -9, drop: 0, lean: -3, tip: -14 });
-  P.fHang = sqT(-1, -59, -98, { adv: 1, ff: 10, fb: -9, drop: 0, lean: -4, tip: -16 });
+  P.fHang = sqT(-4, -57, -110, { adv: 1, ff: 11, ffy: 9, fb: -10, drop: 3, lean: -8, tip: -22 });
   P.fSlam = sqT(18, -26, 45, { adv: 1, ff: 15, fb: -9, drop: 7, lean: 8, tip: 16 });
+  P.fSlamB = sqT(16, -33, 30, { adv: 1, ff: 15, fb: -6, fby: 5, drop: 2, lean: 7, tip: 4 });          // (it kicks back off the floor and lifts him)
   P.fSlamF = sqT(18, -24, 47, { adv: 1, ff: 15, fb: -9, drop: 8, lean: 8, tip: 18 });
   P.fHaul = sqT(13, -30, 52, { adv: 1, ff: 9, fb: -7, drop: 3, lean: 3, tip: 6 });
 
   // ---- Grindstone (44 px off; the wheel stood on its edge against them at wx 30, spun like a coin)
   P.gSet = sqT(12, -30, 30, { adv: 1, ff: 9, fb: -7, lean: 3, tip: 6, wm: 1, wx: 30 });
-  P.gFlick = sqT(14, -24, 8, { adv: 1, ff: 10, fb: -7, drop: 2, lean: 4, tip: 10, wm: 1, wx: 30, coin: 1 });
+  P.gFlick = sqT(14, -24, 8, { adv: 1, ff: 13, fb: -6, fby: 2, drop: 5, lean: 7, tip: 16, wm: 1, wx: 30, coin: 1 });
   // the whips: the pole flicked down on its rim, high then low
-  P.gWindA = sqT(6, -40, -50, { adv: 1, ff: 10, fb: -7, drop: 1, lean: 1, tip: -4, wm: 1, wx: 30, coin: 1 });
-  P.gWhipA = sqT(14, -28, 10, { adv: 1, ff: 10, fb: -7, drop: 3, lean: 4, tip: 10, wm: 1, wx: 30, coin: 1 });
-  P.gWhipAF = sqT(13, -26, 20, { adv: 1, ff: 10, fb: -7, drop: 3, lean: 4, tip: 10, wm: 1, wx: 30, coin: 1 });
-  P.gWindB = sqT(4, -22, 60, { adv: 1, ff: 10, fb: -8, drop: 4, lean: 0, tip: 4, wm: 1, wx: 30, coin: 1 });
-  P.gWhipB = sqT(16, -30, -14, { adv: 1, ff: 10, fb: -8, drop: 2, lean: 5, tip: 6, wm: 1, wx: 30, coin: 1 });
-  P.gWhipBF = sqT(15, -31, -22, { adv: 1, ff: 10, fb: -8, drop: 2, lean: 4, tip: 4, wm: 1, wx: 30, coin: 1 });
+  P.gWindA = sqT(3, -42, -62, { adv: 1, ff: 8, ffy: 3, fb: -10, drop: 0, lean: -4, tip: -14, wm: 1, wx: 30, coin: 1 });          // (the high one from up on his back foot, the low one up out of a crouch)
+  P.gWhipA = sqT(15, -26, 14, { adv: 1, ff: 14, fb: -8, drop: 6, lean: 8, tip: 16, wm: 1, wx: 30, coin: 1 });
+  P.gWhipAF = sqT(13, -23, 26, { adv: 1, ff: 14, fb: -7, fby: 2, drop: 8, lean: 8, tip: 20, wm: 1, wx: 30, coin: 1 });
+  P.gWindB = sqT(1, -18, 70, { adv: 1, ff: 11, fb: -11, drop: 10, lean: 2, tip: 14, wm: 1, wx: 30, coin: 1 });
+  P.gWhipB = sqT(16, -32, -18, { adv: 1, ff: 13, fb: -7, drop: 1, lean: 4, tip: -2, wm: 1, wx: 30, coin: 1 });
+  P.gWhipBF = sqT(14, -36, -34, { adv: 1, ff: 13, fb: -6, fby: 3, drop: -1, lean: 1, tip: -10, wm: 1, wx: 30, coin: 1 });
   // the kick: he steadies it face-on, draws his foot back, and boots it into them
-  P.gStop = sqT(10, -34, -30, { adv: 1, ff: 8, fb: -7, drop: 2, lean: 0, tip: -2, wm: 1, wx: 28 });
-  P.gKickA = sqT(6, -38, -60, { adv: 1, ff: -4, ffy: 6, fb: -6, drop: 1, lean: -3, tip: -8, wm: 1, wx: 28 });
+  P.gStop = sqT(12, -33, -24, { adv: 1, ff: 10, fb: -8, drop: 5, lean: 3, tip: 10, wm: 1, wx: 28 });
+  P.gKickA = sqT(3, -37, -72, { adv: 1, ff: -6, ffy: 9, fb: -5, drop: 3, lean: -7, tip: -14, wm: 1, wx: 28 });
   P.gKick = sqT(10, -36, -40, { adv: 1, ff: 22, ffy: 10, fb: -6, drop: 1, lean: -2, tip: 4, wm: 1, wx: 40, wr: 40 });
-  P.gKickF = sqT(10, -35, -36, { adv: 1, ff: 18, ffy: 6, fb: -6, drop: 2, lean: -1, tip: 6, wm: 1, wx: 30, wy: -16, wr: 40 });
+  P.gKickF = sqT(9, -35, -36, { adv: 1, ff: 19, ffy: 3, fb: -5, fby: 2, drop: 2, lean: 3, tip: 10, wm: 1, wx: 30, wy: -16, wr: 40 });
   P.gFetch = sqT(16, -24, 20, { adv: 1, ff: 10, fb: -7, drop: 4, lean: 5, tip: 12, wm: 1, wx: 32 });
 
   // ---- Re-hoop (at home): the wheel stood up, a hoop off his belt, the pole's butt brought down on it twice
   P.bStand = sqT(10, -32, 40, { ff: 7, fb: -6, lean: 2, tip: 6, wm: 1, wx: 24, coin: 0 });
   P.bHoop = sqT(10, -32, 40, { ff: 7, fb: -6, drop: 2, lean: 4, tip: 12, wm: 1, wx: 24, lf: 1, lHx: 18, lHy: -20 });
-  P.bLift = sqT(4, -52, 120, { ff: 8, fb: -6, drop: 0, lean: -1, tip: -6, wm: 1, wx: 24, lf: 1, lHx: 0, lHy: -50 });
-  P.bHit = sqT(12, -30, 112, { ff: 8, fb: -6, drop: 4, lean: 4, tip: 10, wm: 1, wx: 24, lf: 1, lHx: 9, lHy: -36 });
-  P.bHit2 = sqT(13, -29, 108, { ff: 8, fb: -6, drop: 5, lean: 5, tip: 12, wm: 1, wx: 24, lf: 1, lHx: 10, lHy: -35 });
+  P.bLift = sqT(3, -53, 120, { ff: 8, ffy: 3, fb: -7, drop: -1, lean: -5, tip: -12, wm: 1, wx: 24, lf: 1, lHx: -1, lHy: -50 });
+  P.bHit = sqT(12, -27, 112, { ff: 10, fb: -5, fby: 3, drop: 8, lean: 6, tip: 16, wm: 1, wx: 24, lf: 1, lHx: 9, lHy: -33 });
+  P.bHit2 = sqT(13, -25, 108, { ff: 10, fb: -5, fby: 4, drop: 10, lean: 7, tip: 20, wm: 1, wx: 24, lf: 1, lHx: 10, lHy: -31 });
+  P.bHitB = sqT(8, -38, 116, { ff: 9, fb: -6, drop: 2, lean: 1, tip: 0, wm: 1, wx: 24, lf: 1, lHx: 4, lHy: -42 });          // (the pole bounces off the hoop)
   // he looks it over, head tipped right down to it
-  P.bLook = sqT(10, -30, 60, { ff: 7, fb: -6, drop: 4, lean: 5, tip: 24, wm: 1, wx: 24 });
+  P.bLook = sqT(10, -28, 60, { ff: 8, fb: -7, drop: 8, lean: 7, tip: 30, wm: 1, wx: 24 });
+  P.bLook2 = sqT(11, -30, 56, { ff: 7, fb: -6, drop: 3, lean: 3, tip: 10, wm: 1, wx: 24 });          // (that will do)
 
   // down: on one knee, leaning on the wheel
   P.down = sqT(10, -26, 60, { ff: 7, fb: -5, drop: 10, lean: 4, tip: 20, fby: 0 });
@@ -495,3 +504,101 @@ FALL.sackhead = {
     [1.62, (V, v, t) => { Sfx.play('sqStone'); Fx.dust({ x: v.u.x + 80, y: v.u.y, dir: 1, n: 5, t0: t }); Fx.dust({ x: v.u.x + 80, y: v.u.y, dir: -1, n: 5, t0: t }); LIFE.shake(V, t, 1.2, 0.15); }],
     [1.72, () => Sfx.play('sqClank')]],
 };
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) the Sackhead's renewal
+// Everything he does is the wheel, so everything it throws is round: rust sparks that fly off its rim the way it is
+// turning, like a firework wheel; a wake of grit behind it as it rolls; a ribbon of its real path as he whirls it; the
+// ring of its iron hoop stamped on what it hits, and left pressed in the floor. Its old effects stay under these.
+{
+  const X = A1FX, RU = ['#ffffff', '#ffd8a8', '#f08a4a', '#b04a22', '#4a1c0c'], SN = ['#1c1a18', '#56524a', '#86806e', '#e8e0d0'], DUST = ['#d0c6b4', '#a0967f', '#6a6252'];
+  // the spark wheel: long rust streaks thrown off a rim, all turning one way, each bright at its head
+  FX_KINDS.a1sqWheel = (q, e, u) => {
+    const c = X.at(e);
+    for (let i = 0; i < e.n; i++) {
+      const h = j => hash2(i, j, e.seed), k = clamp((u - h(1) * (e.spread || 0.2)) / (1 - (e.spread || 0.2)) / (0.5 + 0.5 * h(5)), 0, 1); if (k <= 0 || k >= 1) continue;
+      const a0 = i / e.n * TAU + h(2) * 0.5 + (e.turn || 0) * u, sp = e.r * (1 + 1.3 * h(3)), P = kk => { const d = sp * easeOut(kk), an = a0 + e.dir * (0.9 + d / e.r * 0.45); return [c.x + Math.cos(a0) * e.r * 0.8 + Math.cos(an) * d, c.y + Math.sin(a0) * e.r * 0.8 + Math.sin(an) * d + 14 * kk * kk]; };
+      const p = P(k), b = P(Math.max(0, k - 0.16 * (1 - k) - 0.04)), m = [(p[0] + b[0]) / 2, (p[1] + b[1]) / 2];
+      X.ln(q, b[0], b[1], m[0], m[1], k < 0.5 ? RU[2] : RU[3], 1); X.ln(q, m[0], m[1], p[0], p[1], k < 0.4 ? RU[1] : RU[2], 1, k < 0.5 && i % 2 ? 2 : 1); if (k < 0.6) X.px(q, p[0], p[1], RU[0]);
+    }
+  };
+  // the hit: the hoop's ring stamped in light on him, its spokes through it, breaking up as chips fly
+  FX_KINDS.a1sqStamp = (q, e, u, dt) => {
+    const k = clamp((u - 0.3) / 0.7, 0, 1), R = e.r * (0.75 + 0.35 * easeOut(Math.min(1, u * 2)));
+    if (u < 0.14) X.band(q, e.x, e.y, R * 0.8, R, 0, 360, 1, 1, [RU[1], RU[0], RU[0]], 0, e.seed);
+    X.band(q, e.x, e.y, R, 5 * (1 - k * 0.5), 0, 360, 1, 1, u < 0.2 ? [RU[0], RU[0], RU[1]] : u < 0.5 ? [RU[0], RU[2], RU[3]] : [RU[2], RU[3], RU[4]], k, e.seed);
+    for (let i = 0; i < 6; i++) { const an = i * 60 + 20 + e.dir * u * 70, c = Math.cos(an * D2R), s = Math.sin(an * D2R); X.shard(q, e.x + c * R * 0.35, e.y + s * R * 0.35, an, R * 0.55 * (1 - k), 3, [null, RU[3], RU[2], RU[1]], 1 - k); }
+    X.debris(q, { x: e.x, y: e.y, n: e.big ? 10 : 6, sp: 100, up: 110, dir: e.dir, fy: e.fy, size: e.big ? 5 : 4, seed: e.seed + 3 }, dt, SN);
+  };
+  // the wake the wheel leaves: puffs of grit standing up along the way it rolled, the nearest the tallest
+  FX_KINDS.a1sqWake = (q, e, u, dt) => {
+    const n = Math.max(10, Math.round(Math.abs(e.x1 - e.x0) / 7)); for (let i = 0; i < n; i++) { const f = i / (n - 1), a = dt - f * e.run; if (a < 0) continue; const k = a / (e.life - e.run), h = hash2(i, 1, e.seed); if (k >= 1) continue;
+      X.puff(q, lerp(e.x0, e.x1, f) - e.dir * a * 14, e.y - 2 - h * 5 - k * 8, (3 + 4 * h) * (0.6 + 0.8 * Math.min(1, a * 6)), k, DUST, e.seed + i); }
+  };
+  // the wheel brought down: broad slabs tipped up in a ring round it, sparks off the hoop between them, rubble, dust
+  FX_KINDS.a1sqCrash = (q, e, u, dt) => {
+    const rise = dt < 0.06 ? easeOut(dt / 0.06) : dt < 0.25 ? 1 : 1 - easeIn((dt - 0.25) / 0.3);
+    X.bank(q, { x: e.x, y: e.y, n: 22, w: e.r * 2.4, r: 8, rise: 9, seed: e.seed + 8 }, u, DUST);
+    if (rise > 0) for (let i = 0; i < 10; i++) { const an = i / 10 * TAU + 0.2, cs = Math.cos(an), sn = Math.sin(an), h = hash2(i, 1, e.seed), L = e.r * (0.5 + 0.35 * h) * rise;
+      X.shard(q, e.x + cs * e.r, e.y + sn * e.r * 0.3, -90 + cs * 48, L, 10, SN); if (dt < 0.2) X.shard(q, e.x + cs * e.r * 0.9, e.y + sn * e.r * 0.28, -90 + cs * 48, L * 0.5, 4, [null, RU[3], RU[2], RU[1]]); }
+    X.debris(q, { x: e.x, y: e.y - 6, n: 16, sp: 120, up: 170, w: e.r, fy: e.y + 2, size: 6, seed: e.seed + 1, lie: 0.8 }, dt, SN);
+  };
+  // left in the floor: the round print of the wheel, its hoop still red for a moment, and cracks out of it
+  FX_KINDS.a1sqPrint = (q, e, u, dt) => {
+    X.cracks(q, e, u, dt, RU);
+    const gone = clamp((u - 0.65) / 0.35, 0, 1), hot = dt < 0.25 ? [RU[0], RU[2], RU[3]] : dt < 0.7 ? [RU[2], RU[3], RU[4]] : ['#4a443c', '#26231f', '#141210'];
+    X.band(q, e.x, e.y, e.ring, 4, 0, 360, 0.32, 1, hot, gone, e.seed);
+  };
+  FX_FLOOR.add('a1sqPrint');
+  // the grind: one fan of sparks poured off the face where it bites, steady, curling over as they fall
+  FX_KINDS.a1sqPour = (q, e, u, dt) => {
+    for (let i = 0; i < e.n; i++) { const h = j => hash2(i, j, e.seed), a = dt - h(1) * e.pour, life = 0.16 + 0.16 * h(2); if (a < 0 || a > life) continue;
+      const an = (e.ang + (h(3) - 0.5) * 46) * D2R, sp = 130 + 130 * h(4), P = s => [e.x + Math.cos(an) * sp * s * e.dir, e.y + Math.sin(an) * sp * s + 260 * s * s], k = a / life, p = P(a), b = P(Math.max(0, a - 0.035));
+      X.ln(q, b[0], b[1], p[0], p[1], k < 0.35 ? RU[1] : k < 0.7 ? RU[2] : RU[3], 1, k < 0.3 ? 2 : 1); }
+    if (u < 0.5) { X.shard(q, e.x, e.y, e.dir > 0 ? e.ang : 180 - e.ang, 14, 6, [null, RU[2], RU[1], RU[0]]); X.shard(q, e.x, e.y, 90, 7, 4, [null, RU[2], RU[0], RU[0]]); X.shard(q, e.x, e.y, -90, 7, 4, [null, RU[2], RU[0], RU[0]]); }
+  };
+  // grit in the eyes: a heavy burst of stone dust thrown over his head and shoulders, and carried on past him, so he shows
+  // again at once (2026-12-12: it hid him for half a second)
+  FX_KINDS.a1sqCloud = (q, e, u) => { for (let i = 0; i < 16; i++) { const h = j => hash2(i, j, e.seed), go = easeOut(Math.min(1, u * 2)); X.puff(q, e.x + e.dir * e.r * ((h(1) - 0.3) * 0.9 * Math.min(1, u * 6) + 1.5 * easeOut(u)), e.y + (h(2) - 0.5) * e.r * 1.2 * go + u * u * 16, (4 + 5 * h(3)) * (1 - 0.35 * u), clamp((u - 0.1) / (0.35 + 0.5 * h(4)), 0, 1), DUST, e.seed + i); } };
+  // his heel coming down: three straight streaks of it above him, closing on the point
+  FX_KINDS.a1sqHeel = (q, e, u) => { for (let i = -1; i <= 1; i++) X.shard(q, e.x - e.dir * (16 + 8 * Math.abs(i)) + i * 5, e.y - 40 + Math.abs(i) * 8 + u * 18, e.dir > 0 ? 64 : 116, (40 - Math.abs(i) * 12) * (1 - u), i ? 4 : 7, [null, i ? DUST[1] : RU[2], i ? DUST[0] : RU[1], RU[0]], 1 - u * 0.5); };
+
+  const ax0 = ART.sackhead.actFx;
+  ART.sackhead.actFx = function (V, a, t, due, dir) {
+    ax0.call(this, V, a, t, due, dir);
+    const av = V.of(a.actor), id = a.id; if (!X.on || !av) return;
+    const st = a.move.ranged ? a.actor : V.strikeAt(a), G = [255, 150, 70], sd = 300 + ((a.t0 * 10) | 0);
+    const put = (k, T, kind, o, glow) => { if (due('43' + k, T)) { Fx.kind(kind, Object.assign({ dir, t0: T, seed: sd + k.length * 3 + k.charCodeAt(k.length - 1) }, o)); if (glow) X.glow(V, { x: o.x, y: o.y, r: glow, col: G, a: 0.36, t0: T }); } };
+    const hub = p => { const G1 = sqRig(p); return { x: dir * G1.hub.x, y: G1.hub.y }; };
+    if (id === 'sqFling') X.trail(V, a, t, { pt: hub, len: 0.16, pre: 1.5, w: 15, T: [RU[1], '#b8ae9a', '#6a6252'], min: 40 });
+    a.blows.forEach((b, i) => {
+      if (a.done && i >= a.bi) return;
+      const c = X.hit(V, a, b, dir), L = b.L; if (!c) return;
+      if (id === 'sqRoll') {
+        const side = i ? -1 : 1, x = c.fx - dir * 6 * side;
+        if (!i) { put('r', L - 0.36, 'a1sqWake', { x0: st.x + dir * 20, x1: x, y: c.fy, run: 0.34, life: 1.0 }); put('rs', L - 0.4, 'a1sqWheel', { x: st.x + dir * 20, y: c.fy - 12, r: 10, n: 12, life: 0.35 }, 34); }
+        else put('y', L - 0.18, 'a1sqWake', { x0: c.fx + dir * 30, x1: x, y: c.fy, run: 0.16, life: 0.8, dir: -dir });
+        put('h' + i, L, 'a1sqStamp', { x, y: c.y + 2, r: 16, fy: c.fy + 2, dir: dir * side, life: 0.5 }, 50); put('w' + i, L, 'a1sqWheel', { x, y: c.y + 2, r: 15, n: 18, dir: dir * side, spread: 0.1, life: 0.5 });
+      }
+      if (id === 'sqRide') {
+        if (!i) { put('r', L - 0.6, 'a1sqWake', { x0: a.actor.x, x1: c.fx - dir * 18, y: c.fy, run: 0.56, life: 1.3 }); for (let k = 0; k < 5; k++) if (due('43v' + k, L - 0.6 + k * 0.11)) Fx.kind('a1sqWheel', { x: av.x + dir * 4, y: av.u.y - 4, r: 8, n: 7, dir, t0: L - 0.6 + k * 0.11, life: 0.3, seed: sd + k }); }
+        if (!i) { put('h', L, 'a1sqStamp', { x: c.x, y: c.y + 4, r: 16, fy: c.fy + 2, life: 0.5 }, 50); put('w', L, 'a1sqWheel', { x: c.x, y: c.y + 4, r: 15, n: 18, spread: 0.1, life: 0.5 }); }
+        else { put('d', L - 0.08, 'a1sqHeel', { x: c.fx, y: c.fy - 14, life: 0.24 }); put('k', L, 'a1sqCrash', { x: c.fx, y: c.fy + 1, r: 15, life: 0.9 }, 54); put('p', L, 'a1sqPrint', { x: c.fx, y: c.fy + 1, r: 22, n: 5, ring: 12, hot: 0.6, life: 1.6 }); }
+      }
+      if (id === 'sqFling') {
+        for (const [k, T] of [['a', -1.42], ['b', -0.86], ['c', -0.5]]) if (due('43l' + k, L + T)) X.glow(V, { follow: av, r: 50, col: G, a: 0.14, t0: L + T, life: 0.3 });
+        const x = sqStageAt(av, 'fSlam', R => R.hub, st.x, st.y).x;
+        put('k', L, 'a1sqCrash', { x, y: c.fy + 1, r: 27, life: 1.3 }, 96); put('w', L, 'a1sqWheel', { x, y: c.fy - 14, r: 22, n: 34, spread: 0.12, life: 0.7 }); put('p', L, 'a1sqPrint', { x, y: c.fy + 1, r: 52, n: 8, ring: 24, hot: 1, life: 2.4 });
+      }
+      if (id === 'sqGrind') {
+        const k = b.def.grind;
+        if (k === 1 && due('43g', L - 0.4)) X.glow(V, { x: c.x, y: c.fy - 14, r: 46, col: G, a: 0.2, t0: L - 0.4, life: 2.2, grow: true });
+        if (k < 5) put('s' + k, L - 0.02, 'a1sqPour', { x: c.x + dir * 2, y: c.y + 6, ang: k % 2 ? -118 : -70, n: 16 + k * 6, pour: 0.16, life: 0.42 }, 32 + k * 3);
+        else { put('h', L, 'a1sqStamp', { x: c.x, y: c.y, r: 17, big: true, fy: c.fy + 2, life: 0.55 }, 54); put('c', L, 'a1sqCloud', { x: c.fx, y: c.y - 6, r: 24, life: 0.8 }); put('w', L, 'a1sqWheel', { x: c.x, y: c.y, r: 15, n: 16, spread: 0.1, life: 0.5 }); }
+      }
+    });
+    // Re-hoop: each clang rings the rim red and throws its sparks round; the second locks with a brighter one
+    if (id === 'sqBrace') for (const [k, T, r] of [['a', 1.02, 13], ['b', 1.42, 16]]) { const h = sqStageAt(av, 'bHit', R => R.hub, a.actor.x, a.actor.y); put('b' + k, a.t0 + T, 'a1sqWheel', { x: h.x, y: h.y, r, n: 18, spread: 0.08, life: 0.5 }, 44); put('h' + k, a.t0 + T, 'a1sqHoop', { x: h.x, y: h.y, r: SQ_R + 1, life: 0.5 }); }
+  };
+  // a new hoop going on: the ring of it red hot round the rim, cooling
+  FX_KINDS.a1sqHoop = (q, e, u) => X.band(q, e.x, e.y, e.r + 3 * (1 - easeOut(Math.min(1, u * 4))), 4, 0, 360, 1, 1, u < 0.25 ? [RU[0], RU[1], RU[2]] : u < 0.6 ? [RU[1], RU[2], RU[3]] : [RU[2], RU[3], RU[4]], clamp((u - 0.5) / 0.5, 0, 1), e.seed);
+}

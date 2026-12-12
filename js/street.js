@@ -1,5 +1,5 @@
 'use strict';
-// The street (v0.10.0, laid out on levels in v0.10.1; docs/plan/04 section 8): "one side-view street at sunset, in the fight stage's
+// The street (v0.10.0, laid out on levels in v0.10.1; docs/plan/done/04 section 8): "one side-view street at sunset, in the fight stage's
 // style. The hero walks left and right between the buildings, using the fight's own sprites, and Space
 // enters one."
 //
@@ -837,41 +837,52 @@ const Street = {
     Walker.goal = { x: gx, d: clamp(P ? -99 : dy - S.Y, streetF(gx) + D.back, D.front), enter: P || null, t: 0 };
   },
 
-  // over the street: the name of the place he stands at, the embers, the keys
+  // over the street: the name of the place he stands at, the embers, the keys. (plan 40) In the new interface's look
+  // (js/uikit.js, js/ui2-town.js): the name on a coal tag, a steel blade when he stands at its door; the footer says
+  // what the door is and gives the keys.
   drawHud(t) {
     // (v0.57.6) the cursor over a building shows its name too, as standing at its door does
-    const cam = Math.round(this.cam);
-    let P = (App.mouse && this.placeAt(...App.mouse)) || this.near();
-    const emb = Math.round(UIA.tween('town.embers', Bank.embers, 0.4, 0.05));
-    uiEmber(AW - 22, 34, HY.hot[2]);
-    uiText(String(emb), AW - 28, 41, { color: HY.gold, align: 'right', edge: 'line' });
-    uiText('EMBERS', AW - 28, 52, { color: HY.dim, align: 'right', edge: 'line' });
+    const cam = Math.round(this.cam), g = UI.g, near = this.near();
+    let P = (App.mouse && this.placeAt(...App.mouse)) || near;
+    TK.embers();
     // (2026-12-10) walking away, the name fades out as it faded in, instead of blinking off
-    if (P) { this.hudLast = P; this.hudGone = null; this.hudAt = P === this.near(); } else if (this.hudLast && this.hudGone == null) this.hudGone = UIA.now();
+    if (P) { this.hudLast = P; this.hudGone = null; this.hudAt = P === near; } else if (this.hudLast && this.hudGone == null) this.hudGone = UIA.now();
     const out = P ? 0 : this.hudLast && App.live ? (UIA.now() - this.hudGone) / 0.15 : 1;
     if (!P && out < 1) P = this.hudLast; else if (!P) this.hudLast = null;
     if (P) {
-      const k = out > 0 ? 1 - out : uiEase(UIA.since('street.at', P.id), 0.12), name = P.name.toUpperCase(), tw = uiTextW(name, { track: 1 });
+      const age = UIA.since('street.at', P.id), k = out > 0 ? 1 - out : ease(age, 0.14), name = P.name.toUpperCase(), at = out > 0 ? this.hudAt : P === near;
       if (out > 0) UIA.since('street.at', '');
-      const w = Math.max(tw + 34, 96), x = clamp(P.x - cam, w / 2 + 6, AW - w / 2 - 6), y = P.label - streetG(P.x) + Math.round(streetF(P.x)) + STREET.DY + Math.round((1 - k) * 5);
-      UI.g.save(); UI.g.globalAlpha = clamp(k * 1.2, 0, 1);
-      uiCut(Math.round(x - w / 2), y, w, 18, { cut: 'right', lean: 6, fade: 6, embers: P.open ? 2 : 0, hot: P.open ? true : 'dull' });
-      uiText(name, Math.round(x - 3), y + 12, { color: P.open ? '#ffd08a' : HY.dim, align: 'center', track: 1 });
-      if (P.open && (out > 0 ? this.hudAt : P === this.near())) uiKeys([['SPACE', 'enter']], Math.round(x), y + 32);
-      else if (P.open) uiText('click to go in', Math.round(x), y + 30, { color: HY.body, align: 'center', edge: 'line' });
-      else uiText(TOWN_WAITS[P.id] || 'Closed for now', Math.round(x), y + 30, { color: HY.dim, align: 'center', edge: 'line' });          // (2026-12-10: says when it opens)
-      UI.g.restore();
+      const T = bigText(name, 1, at ? HOT[0] : P.open ? HOT[1] : HY.dim, at ? { outline: HOT[4] } : { outline: INK }), w = Math.max(T.tw + 40, 96), h = 20;
+      const x = Math.round(clamp(P.x - cam, w / 2 + 6, AW - w / 2 - 6) - w / 2 + (at ? 4 * back(age, 0.22) : 0));
+      let y = P.label - streetG(P.x) + Math.round(streetF(P.x)) + STREET.DY + Math.round((1 - k) * 6);
+      if (x + w > AW - 150 && y < 46) y = 46;          // (clear of the embers, top right)
+      g.save(); g.globalAlpha = clamp(k * 1.2, 0, 1);
+      if (at && P.open) { slab(g, x + 4, y + 4, w, h, 8, '#05040a', 8); blade(g, x, y, w, h, 8, 8, steel); }
+      else { slab(g, x + 3, y + 3, w, h, 8, '#05040a'); slab(g, x, y, w, h, 8, '#191213'); g.fillStyle = P.open ? HOT[3] : '#3a2a26'; g.fillRect(x + 7, y + 4, 2, h - 8); g.fillStyle = '#3a1a16'; g.fillRect(x, y + h, w - 8, 1); }
+      drawT(g, T, Math.round(x + w / 2 - T.tw / 2 + 3), y + Math.round((h - T.th) / 2));
+      if (P.open && at) uiKeys([['SPACE', 'enter']], Math.round(x + w / 2), y + h + 14);
+      else if (P.open) uiText('click to go in', Math.round(x + w / 2), y + h + 12, { color: HY.body, align: 'center', edge: 'line' });
+      else uiText(TOWN_WAITS[P.id] || 'Closed for now', Math.round(x + w / 2), y + h + 12, { color: HY.dim, align: 'center', edge: 'line' });          // (2026-12-10: says when it opens)
+      g.restore();
     } else UIA.since('street.at', '');
     Town.drawMsg();
     // (2026-12-10) before the first run: where to go. A new player was left on the street with no idea where the road starts.
     if (!Bank.runs && !(P && P.id === 'gate')) {
-      const G = STREET_PLACES.find(q => q.id === 'gate'), right = G && G.x > Walker.x, k = 0.75 + 0.25 * Math.sin(App.wall * 3);
-      const text = right ? 'The road starts at the Gate  >' : '<  The road starts at the Gate', w = uiTextW(text) + 20, x = right ? AW - w - 10 : 10;
-      UI.g.save(); UI.g.globalAlpha = k; uiCut(x, 70, w, 18, { cut: right ? 'right' : 'left', lean: 6, fade: 6, hot: true }); UI.g.restore();
-      uiText(text, x + w / 2, 82, { color: '#ffd08a', align: 'center' });
+      const G = STREET_PLACES.find(q => q.id === 'gate'), right = G && G.x > Walker.x, k = Math.sin(App.wall * 3);
+      const T = bigText('THE ROAD STARTS AT THE GATE', 1, HOT[0], { outline: HOT[4] }), w = T.tw + 50, x = (right ? AW - w - 10 : 10) + Math.round(k * 2) * (right ? 1 : -1);
+      slab(g, x + 4, 72, w, 20, 8, '#05040a', 8); blade(g, x, 68, w, 20, 8, 8, steel);
+      drawT(g, T, x + (right ? 16 : 30), 68 + Math.round((20 - T.th) / 2));
+      // an arrow pointing the way
+      const ax = right ? x + w - 16 : x + 14, d = right ? 1 : -1;
+      g.fillStyle = HOT[0];
+      for (let j = 0; j < 4; j++) g.fillRect(ax + d * j, 74 + j, 1, 8 - j * 2);
+      g.fillRect(right ? ax - 6 : ax + 1, 77, 6, 2);
     }
-    uiText(VERSION, AW - 7, AH - 7, { color: HY.body, edge: 'line', align: 'right' });
-    uiKeys([['ARROWS', Settings.townRun === false ? 'walk' : 'run'], ['SHIFT', Settings.townRun === false ? 'run' : 'walk'], ].concat(this.near() && this.near().open ? [['SPACE', 'enter']] : [], [['TAB', 'list'], ['ESC', 'options']]), 320, AH - 5);          // (2026-12-10) SPACE only at an open door
+    // the footer: the door he stands at in plain words, and the keys
+    const PL = near && typeof PLACES !== 'undefined' ? PLACES.find(q => q.id === near.id) : null;
+    const say = near ? (near.open ? (PL ? near.name + ': ' + PL.text : near.name) : near.name + ': ' + (TOWN_WAITS[near.id] || 'closed for now') + '.') : 'Walk to a door, or click a building to go there.';
+    TK.foot(say, [['ARROWS', Settings.townRun === false ? 'walk' : 'run'], ['SHIFT', Settings.townRun === false ? 'run' : 'walk']].concat(near && near.open ? [['SPACE', 'enter']] : [], [['TAB', 'list'], ['ESC', 'options']]));          // (2026-12-10) SPACE only at an open door
+    TK.version();
   },
 };
 

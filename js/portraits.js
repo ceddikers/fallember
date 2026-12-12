@@ -44,6 +44,59 @@ function uiPortrait(who, mood, x, y, size, o = {}) {
   if (s >= 64) for (let k = 0; k < 3; k++) uiPx(x + 6 + Math.floor(hash2(k, x, 7) * (s - 12)), y + s - 1 - k, k % 2 ? HY.hot[1] : HY.hot[2]);
 }
 
+// (2026-12-11) The talk boxes' cut-outs. The user drew a talk box with the speaker's picture cut out and standing
+// on the box's top edge above the words, no square behind it. PORTRAIT_BUST (js/portraits-bust.js, from
+// tools/mkportraits.py --bust) holds each face as the whole cell, background clear, 120 art pixels; each is
+// kept once with a dark outline so it reads against any scene. uiTalkBust(who, mood, right, slabTop) stands it
+// on the box at the left (or the right), looking in toward the middle of the screen.
+const TalkBust = {
+  im: null, cache: {}, W: 138, H: 184,
+  // (round two) PORTRAIT_BUST_LAYOUT names everyone with a cut-out, the new people (Sable, the sibling, ...) too
+  layout() { return typeof PORTRAIT_BUST_LAYOUT !== 'undefined' ? PORTRAIT_BUST_LAYOUT : PORTRAIT_LAYOUT; },
+  has(who) { return !!this.layout()[who]; },
+  sheet() {
+    if (typeof PORTRAIT_BUST === 'undefined') return null;
+    if (!this.im) { this.im = new Image(); this.im.src = PORTRAIT_BUST; }
+    return this.im.complete && this.im.naturalWidth ? this.im : null;
+  },
+  get(who, mood) {
+    const key = who + '.' + mood;
+    if (this.cache[key]) return this.cache[key];
+    const L = this.layout()[who], im = this.sheet();
+    if (!L || !im) return null;
+    const W = this.W, H = this.H, col = Math.max(0, L.moods.indexOf(mood)), c = document.createElement('canvas');
+    c.width = W + 2; c.height = H + 1;
+    const q = c.getContext('2d');
+    // the outline: the cut-out in near-black, one pixel out each way, then the picture over it
+    const sil = document.createElement('canvas'); sil.width = W; sil.height = H;
+    const sq = sil.getContext('2d');
+    sq.drawImage(im, col * W, L.row * H, W, H, 0, 0, W, H);
+    sq.globalCompositeOperation = 'source-in'; sq.fillStyle = '#0b0809'; sq.fillRect(0, 0, W, H);
+    for (const [dx, dy] of [[0, 1], [2, 1], [1, 0]]) q.drawImage(sil, dx, dy);
+    q.drawImage(im, col * W, L.row * H, W, H, 1, 1, W, H);
+    return (this.cache[key] = c);
+  },
+};
+TalkBust.sheet();
+
+function uiTalkBust(who, mood, right, slabTop, o = {}) {
+  const L = TalkBust.layout()[who];
+  if (!L) return false;
+  const c = TalkBust.get(who, mood);
+  if (!c) return true;
+  const g = UI.g, W = TalkBust.W, H = TalkBust.H, flip = right ? L.face === 1 : L.face === -1;
+  // (the user: "behind it slightly, a bit bigger", then "raise them a bit so it shows some body": drawn before the box,
+  // the waist sunk behind it; clipped at its top edge, since the box is a little see-through)
+  const x = Math.round(right ? AW - 28 - W : 28), y = Math.round(slabTop - H + 30 + (o.dy || 0));
+  g.save();
+  if (o.alpha !== undefined) g.globalAlpha *= o.alpha;
+  g.beginPath(); g.rect(0, 0, AW, Math.round(slabTop) + 2); g.clip();
+  if (flip) { g.translate(x + W + 2, y); g.scale(-1, 1); g.drawImage(c, 0, 0); }
+  else g.drawImage(c, x - 1, y);
+  g.restore();
+  return true;
+}
+
 // ---------------------------------------------------------------- the rest of the generated art (2026-12-05)
 // The user, after the talk faces: "can we start working on getting them all in, with natural integration?"
 // PORTRAIT_ART (js/portraits-data.js, from tools/mkportraits.py) holds, by name: face.WHO.STATE.SIZE (the
@@ -64,7 +117,7 @@ const PicArt = {
   // load what a screen will need before it is shown (so it is never one frame late)
   warm(prefix) { for (const n in PORTRAIT_ART) if (n.startsWith(prefix)) this.get(n); },
 };
-PicArt.warm('face.'); PicArt.warm('scene.'); PicArt.warm('cutin.'); PicArt.warm('full.');
+PicArt.warm('face.'); PicArt.warm('scene.'); PicArt.warm('cutin.'); PicArt.warm('full.'); PicArt.warm('pair.'); PicArt.warm('area.'); PicArt.warm('fullbig.'); PicArt.warm('bond.');          // (plan 42, js/art2-data.js)
 
 // Draw a named picture with its top left at x, y (whole pixels). o.alpha, o.flip (mirrored), o.clip
 // ([x, y, w, h] of the picture to draw, for a slide or a wipe).

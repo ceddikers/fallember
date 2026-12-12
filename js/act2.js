@@ -220,9 +220,12 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
 if (EVENTS.duelistMeet) {
 EVENTS.duelistMeet.cut = 'duelistMeet';
 EVENTS.duelistMeet.lines = ['The fencer is holding off two Duskwings at once.', 'One of them circles round and drops in behind him.'];
+// (plan 41) the animated meeting (js/scene-duelist.js) already has the joining talk and handshake, so the old
+// joining pictures only play when that scene isn't there
+const duelistJoinCut = () => (EVENTS.duelistMeet.scene && typeof ANIM_SCENES !== 'undefined' && ANIM_SCENES[EVENTS.duelistMeet.scene]) ? null : 'duelistJoin';
 EVENTS.duelistMeet.choices = [
-  { label: 'Take the one behind him', sub: 'Fight them together. He joins you', act: s => { Run.join('duelist'); s.afterCut = 'duelistJoin'; Run.fight({ name: 'In the mist', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
-  { label: 'Shout a warning', sub: 'He wins alone, with a cut to show for it. He joins you', act: s => { Run.join('duelist'); const p = s.party.find(q => q.kind === 'duelist'); if (p) p.hp = Math.round(p.hpMax * 0.7); Cutscene.play('duelistJoin', () => RunUI.open('map')); } },
+  { label: 'Take the one behind him', sub: 'Fight them together. He joins you', act: s => { Run.join('duelist'); s.afterCut = duelistJoinCut(); Run.fight({ name: 'In the mist', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
+  { label: 'Shout a warning', sub: 'He wins alone, with a cut to show for it. He joins you', act: s => { Run.join('duelist'); const p = s.party.find(q => q.kind === 'duelist'); if (p) p.hp = Math.round(p.hpMax * 0.7); if (duelistJoinCut()) Cutscene.play('duelistJoin', () => RunUI.open('map')); else RunUI.open('map'); } },
 ];
 }
 

@@ -1,5 +1,5 @@
 'use strict';
-// OLD MONSTERS LEARN (plan 16, monsters learn): docs/plan/16-monsters.md and docs/plan/12-story.md, "Old monsters learn.
+// OLD MONSTERS LEARN (plan 16, monsters learn): docs/plan/done/16-monsters.md and docs/plan/12-story.md, "Old monsters learn.
 // A Tusker met in act 3 has a move it didn't have in act 1." Data only (tools/check.js loads this file); drawn in
 // js/foes/learn.js.
 //

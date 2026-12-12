@@ -1,5 +1,5 @@
 'use strict';
-// Thunder Ram (area 2 act 2): how it is drawn, how it moves, and its effects. docs/plan/16-monsters.md
+// Thunder Ram (area 2 act 2): how it is drawn, how it moves, and its effects. docs/plan/done/16-monsters.md
 //
 // The design: a storm-fed wild ram of the steppe, bigger than the hero and built like a battering ram:
 //  - a deep heavy barrel and a high hump of wool over the shoulders, on short thick legs with pale stockings;

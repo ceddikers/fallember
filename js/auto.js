@@ -275,6 +275,9 @@ function autoValue(F, u, id, cmd, t, ctx) {
     if (by && FX[s] && FX[s].bad && KITS[by.kind].songUndo) v += FX_BUSY.includes(s) ? 240 : 110;
   }
   if (typeof vgAuto === 'function') v += vgAuto(F, u, id, m, t);
+  if (typeof pgAuto === 'function') v += pgAuto(F, u, id, m, t);          // (plan 38, Ash Pilgrim) clear his ash cloud; no fire on him
+  if (typeof rbAuto === 'function') v += rbAuto(F, u, id, m, t);          // (plan 25, Rod Bearer) its planted rods; the white-hot rod set off
+  if (typeof dcAuto === 'function') v += dcAuto(F, u, id, m, t);          // (plan 25, Storm Dancer) spells and arrows into Leaf on the Wind
   if (typeof bw2Auto === 'function') v += bw2Auto(F, u, id, m, t);          // (plan 23, Bell Wardens) hit the one in tune; leave the sheltered one
   if (typeof sg2Auto === 'function') v += sg2Auto(F, u, id, m, t);          // (plan 23, White Stag) crits, finishers and fire hold its crown back
   if (typeof fb2Auto === 'function') v += fb2Auto(F, u, id, m, t);          // (plan 22, bearer) coffins to break with spells and fire          // (plan 22, stranger) kept lanterns to break, verses to sing back
@@ -285,6 +288,14 @@ function autoValue(F, u, id, cmd, t, ctx) {
   if (typeof lrAuto === 'function') v += lrAuto(F, u, id, m, t);          // (plan 30) wake a sleeper before the moth's drop
   if (typeof qsAuto === 'function') v += qsAuto(F, u, id, m, t);          // (plan 30) catch the Quickscale first, with the surest hits
   if (typeof rmAuto === 'function') v += rmAuto(F, u, id, m, t);          // (plan 30) lock horns with the Thunder Ram only with a strong presser
+  if (typeof amAuto === 'function') v += amAuto(F, u, id, m, t);          // (plan 25, the Ash Mother) the lit eyes, not a copy
+  if (typeof apAuto === 'function') v += apAuto(F, u, id, m, t);          // (plan 25, the Ash Painter) the two he has joined
+  if (typeof ceAuto === 'function') v += ceAuto(F, u, id, m, t);          // (plan 25, the Cloud Eel) stagger it while its loops are down
+  if (typeof tnAuto === 'function') v += tnAuto(F, u, id, m, t);          // (plan 25, the Thunder Knight) no swords on the rod
+  if (typeof lcAuto === 'function') v += lcAuto(F, u, id, m, t);          // (plan 25, the Scaled Lancer) the big hits while he is on one knee
+  if (typeof tmAuto === 'function') v += tmAuto(F, u, id, m, t);          // (plan 25, the Brood Tamer) her first, until the chain snaps; stop her and he loses his turn
+  if (typeof hoAuto === 'function') v += hoAuto(F, u, id, m, t);          // (plan 46, the Hush Owl) not the one it is watching
+  if (typeof bzAuto === 'function') v += bzAuto(F, u, id, m, t);          // (plan 25) fell the Brazier Bearer before the whelps it feeds
   if (typeof whAuto === 'function') v += whAuto(F, u, id, m, t);          // (plan 30) hit the Ember Whelp while its throat glows
   if (typeof sigAuto === 'function') v += sigAuto(F, u, id, m, t);          // (plan 35) the signature boons, pair boons and relics
   // Focus spent is worth something
@@ -325,6 +336,7 @@ function autoOptions(F) {
     const m = MOVES[id];
     if (!m || t.down) return false;
     if (u.bare && m.markBuild) return false;
+    if ((cmd === 'skill' || cmd === 'lore') && typeof cqLocked === 'function' && cqLocked(u, id)) return false;          // (plan 45, the Collector has taken it)
     if (cmd !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return false;
     if (cmd !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return false;          // (plan 18, stranger)
     if (m.ally ? t.side !== u.side : t.side === u.side) return false;
@@ -385,8 +397,8 @@ function autoSwap(F) {
   if (typeof fightSwap !== 'function' || !(F.bench || []).length) return false;
   const fit = F.bench.filter(b => !b.down && b.hp > b.hpMax * 0.6).sort((a, b) => b.hp / b.hpMax - a.hp / a.hpMax);
   if (!fit.length) return false;
-  const burnt = h => h.fx && h.fx.burn && h.fx.burn.k >= (FX.burn.cap || 3);
-  const worst = F.living('hero').filter(h => h.kind !== 'hero' && !h.off && (burnt(h) || h.hp < h.hpMax * 0.22 || (typeof tkThreat === 'function' && tkThreat(F, h)) || (typeof kgThreat === 'function' && kgThreat(F, h)))).sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0];          // (plan 30: a Tusker about to rampage at them)
+  const burnt = h => (h.fx && h.fx.burn && h.fx.burn.k >= (FX.burn.cap || 3)) || (h.static || 0) >= STATIC_MAX || (h.place && h.place.n >= 2);          // (plan 27 step 9: a burning place, stamped out)          // (plan 27 step 6: full Static too)
+  const worst = F.living('hero').filter(h => h.kind !== 'hero' && !h.off && (burnt(h) || h.hp < h.hpMax * 0.22 || (typeof tkThreat === 'function' && tkThreat(F, h)) || (typeof kgThreat === 'function' && kgThreat(F, h)) || (typeof cqThreat === 'function' && cqThreat(F, h)))).sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0];          // (plan 30: a Tusker about to rampage at them)
   return worst ? F.swap(worst, fit[0]) : false;
 }
 
@@ -408,4 +420,80 @@ if (!autoValue.rv2) {
     return R && u.kind === 'hero' && id === R.rem && R.remN < 3 && !t.broken ? v - 1e5 : v;
   };
   autoValue.rv2 = true;
+}
+
+// (plan 27 step 8) The nest: the one the Hunter has marked goes to the bench if someone fit can take their place (her
+// Reckoning then crashes into the empty spot), and every move is worth more while she lies grounded, Vulnerable or panting.
+if (!autoSwap.nest) {
+  const sw0 = autoSwap;
+  autoSwap = function (F) {
+    const N = F.nest, mk = N && N.stage === 2 && N.marked;
+    if (mk && !mk.down && mk.kind !== 'hero' && F.units.includes(mk) && !mk.off && typeof fightSwap === 'function') {
+      const fit = (F.bench || []).filter(b => !b.down && b.hp > b.hpMax * 0.5).sort((a, b) => b.hp / b.hpMax - a.hp / a.hpMax);
+      if (fit.length) return F.swap(mk, fit[0]);
+    }
+    return sw0(F);
+  };
+  autoSwap.nest = true;
+}
+if (!autoValue.nest) {
+  const av1 = autoValue;
+  autoValue = function (F, u, id, cmd, t, ctx) {
+    const v = av1(F, u, id, cmd, t, ctx), N = F.nest;
+    if (!N || !t || t !== N.u || v <= 0) return v;
+    // (plan 39) and while she pants after a big move (hits then do 30% more): the moment to spend Focus on her
+    return (t.nsDown || (t.fx && t.fx.vuln)) ? v * 1.3 : t.nsOpen ? v * 1.25 : v;
+  };
+  autoValue.nest = true;
+}
+
+// (plan 25 3.3) The Black Sun. Lying there he is not dead, and whoever hits him is bitten for it: nobody does, the turn goes on
+// the party instead. His heart open, frost and water do half as much again; on the ground in his second stage he is in reach.
+if (!autoValue.blk) {
+  const av2 = autoValue;
+  autoValue = function (F, u, id, cmd, t, ctx) {
+    const v = av2(F, u, id, cmd, t, ctx); if (!t || t.kind !== 'blackSun' || !t.mem) return v;
+    if (t.mem.dead && !t.mem.answer) return v - 1e5;
+    if (v <= 0) return v;
+    const m = MOVES[id], el = m && (m.el || (m.blows || []).map(b => b.el).find(Boolean));
+    return t.mem.open && (el === 'frost' || el === 'water') ? v * 1.4 : t.mem.st === 2 && (t.grounded > 0 || t.broken) ? v * 1.2 : v;
+  };
+  autoValue.blk = true;
+}
+
+// (plan 44) WET INK, the Ink Master's rule. With her block out, her next turn is the Seal: what it does to a hero is what
+// their own strokes do, so healing, wards and Brace go to whoever carries the most. A water spell of the mage's is worth the
+// strokes it would wash off (red ones don't wash): most with the block out, and then it costs her the turn as well.
+if (!autoValue.ink) {
+  const inkBlow = () => MOVES.ikSign && MOVES.ikSign.blows[0], hit0 = autoHit, av2 = autoValue;
+  const boom = (F, e, h) => h.ink.reduce((n, s) => n + fightDamage(e, h, inkBlow(), MOVES.ikSign, inkTimes(s), F.K), 0);
+  autoHit = function (F, e, h) { return e && h && h.ink && KITS[e.kind].ink && e.stance === 'ikSealUp' && !e.broken && inkBlow() ? Math.max(0, boom(F, e, h) * (h.brace ? 0.5 : 1) - (h.ward ? h.ward.n : 0)) : hit0(F, e, h); };
+  autoValue = function (F, u, id, cmd, t, ctx) {
+    const v = av2(F, u, id, cmd, t, ctx), m = MOVES[id], e = m && u.kind === 'mage' ? F.units.find(q => q.side === 'enemy' && !q.down && !q.broken && KITS[q.kind].ink) : null;
+    if (!e || !inkBlow() || !(m.el === 'water' || (m.blows || []).some(b => b.el === 'water'))) return v;
+    let n = 0, k = 0;
+    for (const [L, w] of [[F.living('hero'), 0.55], [F.bench || [], INK_BENCH]]) for (const h of L) if (!h.down) for (const s of h.ink) if (!s.red) { n++; k += w * fightDamage(e, h, inkBlow(), MOVES.ikSign, 1, F.K); }
+    if (n && e.mem && !e.mem.scrolled && e.stance !== 'ikSealUp' && e.hp < e.hpMax * 0.62) k *= 2;          // (at half health the Long Scroll ends in a stamp, with no turn to clean up in between)
+    if (n && e.stance === 'ikSealUp' && n === inkCount(F)) k += hit0(F, e, F.living('hero')[0]) * 0.7;          // (nothing left to stamp: she loses the turn)
+    return n ? Math.max(v, 0) + k * (e.stance === 'ikSealUp' ? 1.2 : n >= 3 ? 0.6 : 0.25) : v;
+  };
+  autoValue.ink = true;
+}
+
+// (plan 44) SIX-SHOT's cylinder. He takes 50% more while he reloads (fightDamage knows) and his stagger bar fills twice as
+// fast, so an ultimate waits for it unless it would finish him. While it is open: every blow counts toward
+// the health he has to lose or he starts his next turn with a free cut, and filling his bar costs him half the rounds.
+const AUTO_CYL = { ult: 0.2, near: 3 };          // (an ultimate waits when he has this few rounds left, and counts for this much meanwhile. Holding longer, or holding dear skills too, lost it fights)
+if (!autoValue.cyl) {
+  const av3 = autoValue;
+  autoValue = function (F, u, id, cmd, t, ctx) {
+    const v = av3(F, u, id, cmd, t, ctx), m = MOVES[id], C = t && t.side === 'enemy' && t.cyl;
+    if (!C || t.broken || !m || !m.blows || v <= 0) return v;
+    const dmg = m.blows.reduce((n, b) => n + (b.str || b.mag ? fightDamage(u, t, b, m, 1, F.K) : 0), 0); if (!dmg || dmg >= t.hp) return v;
+    if (!C.open) return m.ult && sxLeft(C) <= AUTO_CYL.near ? v * AUTO_CYL.ult : v;
+    const free = C.hurt < C.need ? autoHit(F, t, F.living('hero')[0]) * 1.6 * Math.min(1, dmg / Math.max(1, C.need - C.hurt)) : 0;
+    const fill = m.blows.reduce((n, b) => n + (b.wt || 0), 0) * CYL_STAG, left = KITS[t.kind].stagger - (t.stag || 0);
+    return v + free + (fill >= left ? autoHit(F, t, F.living('hero')[0]) * 3 : 0);
+  };
+  autoValue.cyl = true;
 }

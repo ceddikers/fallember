@@ -1,7 +1,7 @@
 'use strict';
 // (v0.53 plan 17; round 2, v0.54) The archer: her charge to perfect, and her three new moves. Data first (MOVES, ARTS,
 // LEARN, the notch on each of her shots), then poses, effects, sounds and her tension bar (page only).
-// The design is in docs/plan/17-new-moves.md, "Round 2". The user, 2026-12-06: "the archer needs a different charge up
+// The design is in docs/plan/done/17-new-moves.md, "Round 2". The user, 2026-12-06: "the archer needs a different charge up
 // method, like charge until a perfect point maybe? instead of just filling a gauge, cause its a bit easy"; "ricochet too
 // similar to electric train"; "hawk dive is a bit like.. why would an archer run up to an enemy?"
 //
@@ -69,19 +69,22 @@ Object.assign(LEARN.archer, { piercingShot: { lv: 7 }, hawkDive: { lv: 9 }, quic
 // (round 2) Falling Star, her first ultimate, pressed her way: two charges to perfect. The first draw looses a run of
 // four arrows (the release is the first; three more follow by themselves, as good as it); the second, drawn long at the
 // sky, brings the star down on it a moment after she lets go.
+// (v0.89.1, plan 43) The four shots each from a stance of its own (standing, off a hop, from a slide on her knee, and one
+// that kicks her off her feet), and each that lands leaves a star over them (pin, partyfx.js aPins); the arrow she sends up
+// joins the four into one, and that is what falls. No time, key or number is changed.
 Object.assign(MOVES.fallingStar, {
   hint: 'Two long draws. The first looses four arrows, the second brings a star down. Let go on each bright notch.',
   note: 'Hits the targeted enemy. Time both draws right for full power.',
   keyed: false, qte: undefined, ultWord: 'DRAW',
   blows: [
-    { at: 1.2, input: 'hold', wt: 4, str: 0.8, wind: -0.9, sfx: 'draw', ult: 'cut', arrow: 1, body: true, notch: 0.56,
-      keys: [[-0.86, 'draw', 0.2], [-0.05, 'full', 0.76], [0, 'loose', 0.045, 'in'], [0.1, 'looseF', 0.06, 'out']] },
-    { at: 1.62, input: 'auto', from: 0, wt: 4, str: 0.8, ult: 'cut', arrow: 1, body: true, keys: [[-0.14, 'full', 0.1], [0, 'loose', 0.045, 'in'], [0.08, 'looseF', 0.04, 'out']] },
-    { at: 1.9, input: 'auto', from: 0, wt: 4, str: 0.8, ult: 'cut', arrow: 1, body: true, keys: [[-0.12, 'fullLo', 0.08], [0, 'looseLo', 0.045, 'in'], [0.08, 'looseLoF', 0.04, 'out']] },
-    { at: 2.18, input: 'auto', from: 0, wt: 4, str: 0.8, ult: 'cut', arrow: 1, body: true, keys: [[-0.12, 'full', 0.08], [0, 'loose', 0.045, 'in'], [0.08, 'looseF', 0.04, 'out']] },
+    { at: 1.2, input: 'hold', wt: 4, str: 0.8, wind: -0.9, sfx: 'draw', ult: 'cut', arrow: 1, pin: 1, body: true, notch: 0.56,
+      keys: [[-0.86, 'draw', 0.2], [-0.45, 'full', 0.36], [-0.05, 'fullB', 0.38], [0, 'loose', 0.045, 'in'], [0.1, 'looseF', 0.06, 'out']] },
+    { at: 1.62, input: 'auto', from: 0, wt: 4, str: 0.8, ult: 'cut', arrow: 1, pin: 2, body: true, keys: [[-0.2, 'fullLo', 0.06], [-0.08, 'fsHop', 0.12, 'out'], [0, 'fsHopL', 0.045, 'in'], [0.06, 'fsHopL', 0.04]] },
+    { at: 1.9, input: 'auto', from: 0, wt: 4, str: 0.8, ult: 'cut', arrow: 1, pin: 3, body: true, keys: [[-0.1, 'fsSlide', 0.11, 'in'], [0, 'fsSlideL', 0.045, 'in'], [0.07, 'fsSlideL', 0.04]] },
+    { at: 2.18, input: 'auto', from: 0, wt: 4, str: 0.8, ult: 'cut', arrow: 1, pin: 4, body: true, keys: [[-0.08, 'galeFull', 0.12, 'out'], [0, 'galeLoose', 0.045, 'in'], [0.17, 'galeLand', 0.1, 'in'], [0.34, 'settle', 0.14]] },
     { at: 3.5, input: 'hold', beat: true, wt: 0, wind: -0.95, sfx: 'charge', sky: true, notch: 0.84,
       keys: [[-0.9, 'drawUp', 0.22], [-0.05, 'fullUp', 0.75], [0, 'looseUp', 0.045, 'in'], [0.14, 'looseUpF', 0.08, 'out']] },
-    { at: 3.96, input: 'auto', from: 4, wt: 14, str: 2.6, mag: 1.0, ult: 'fall', star: true, arrow: 1, rain: 1, body: true, keys: [[0, 'looseUpF', 0.3, 'out']] },
+    { at: 3.96, input: 'auto', from: 4, wt: 14, str: 2.6, mag: 1.0, ult: 'fall', star: true, arrow: 1, rain: 1, body: true, keys: [[-0.14, 'rnUp', 0.16, 'out'], [0, 'rnDn', 0.07, 'in'], [0.14, 'rnDn2', 0.1, 'out']] },
   ],
 });
 
@@ -263,7 +266,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
       if (b.grade !== 'clean' && b.grade !== 'good') return;
       const s0 = Math.max(t, b.pressT || t), from = PartyFx.at(V, a.actor), all = a.move.all ? V.F.living('enemy') : [a.target];
       Sfx.play('twang', 0);
-      for (const u of all) { const tv = V.of(u), y1 = u.y - (tv.art.hitY || 25) + (b.def.low ? 12 : 0); Fx.kind('pArrow', { x0: from.x, y0: from.y, x1: u.x - dir * 5, y1, fly: ARROW_FLY, t0: s0, life: ARROW_FLY + 0.03, T, big: !!(b.def.gale || b.def.star), seed: i }); }
+      for (const u of all) { const tv = V.of(u), y1 = u.y - (tv.art.hitY || 25) + (b.def.low ? 12 : 0); Fx.kind('pArrow', { x0: from.x, y0: from.y, x1: u.x - dir * 5, y1, fly: ARROW_FLY, t0: s0 - ARROW_FLY * 0.6, life: ARROW_FLY + 0.03, T, big: !!(b.def.gale || b.def.star), seed: i }); }
     });
   }
 
@@ -273,7 +276,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
   // into the floor in front of the first.
   const PC_FLY = 0.035, PC_SPEED = 5200;
   function pcLine(V, a, dir) {
-    const R = a.pc;
+    const R = a.prc;
     const E = V.F.units.filter(u => u.side === 'enemy' && (!u.down || (R.hitSet && R.hitSet.includes(u)))).sort((p, q) => dir * (p.x - q.x));
     const c = E.map(u => ({ u, x: u.x, y: u.y - (V.artOf(u).hitY || 25) }));
     let sxy = 0, sxx = 0;
@@ -282,7 +285,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
     return { k, hits: c.map(p => ({ u: p.u, x: p.x, y: Math.round(R.from.y + k * (p.x - R.from.x)), d: Math.abs(p.x - R.from.x) })) };
   }
   function pcAct(V, a, t, due, dir) {
-    const b = a.blows[0], L = b.L, R = a.pc = a.pc || { from: null };
+    const b = a.blows[0], L = b.L, R = a.prc = a.prc || { from: null };
     // (round 3) still drawing when it would go: it waits for her to let go (or to overdraw: then it goes wide)
     if (stillDrawn(b)) return;
     if (b.over != null) { if (due('pcGo', b.over)) wideShot(V, a, b, dir, arrowFrom(V, a, Math.min(t, b.over))); return; }
@@ -319,7 +322,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
   }
   const PC_SLOW = { rate: 0.5, inT: 0.08, prep: 0.16, hit: 0.22, stop: 0.08, stopT: 0.05, outT: 0.35, zoom: 1.45, punch: 1.7, dark: 0.22 };
   function pcLand(V, e) {
-    const a = e.act, g = e.grade, hit = g === 'clean' || g === 'good', t = e.t, R = a.pc, Pp = R && R.path;
+    const a = e.act, g = e.grade, hit = g === 'clean' || g === 'good', t = e.t, R = a.prc, Pp = R && R.path;
     if (!Pp) return;
     if (!hit) {
       // fallen short: it dips and skids into the floor before the first
@@ -332,7 +335,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
       const th = Pp.t0 + h.d / Pp.v;
       // out of its back: a needle of light along the line, and chips thrown the way it flew
       Fx.kind('pNeedle', { x: h.x + Pp.dir * 2, y: h.y, dir: Pp.dir, len: g === 'clean' ? 34 : 24, w: 2, T, t0: th, life: 0.2 });
-      Fx.kind('wispBurst', { x: h.x, y: h.y, n: g === 'clean' ? 8 : 5, r: g === 'clean' ? 13 : 9, tones: T, t0: th, life: 0.26 });
+      Fx.kind('aStar', { x: h.x, y: h.y, r: g === 'clean' ? 13 : 9, n: g === 'clean' ? 12 : 8, T, seed: 3, t0: th, life: 0.26 });          // (v0.89.0: her star of blades, C08)
       Fx.sparks({ x: h.x + Pp.dir * 4, y: h.y, dx: Pp.dir, dy: Pp.k, n: 6, speed: 150, t0: th, tones: ['#ffffff', T[3], T[2]] });
       V.lights.push({ x: h.x, y: h.y, r: 30, col: KITS[a.actor.kind].glow, a: 0.28, t0: th, life: 0.14 });
       if (i) Sfx.play('pcHit', th - t, i);
@@ -344,7 +347,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
   // the arrow and the line it cuts through the air: a white-hot core, green either side, left hanging straight and
   // thinning from its old end; then the arrow stuck in the ground at a slant, its tail quivering, and gone
   FX_KINDS.pcArrow = (q, e, u, dt, t) => {
-    const a = e.a, Pp = a.pc && a.pc.path;
+    const a = e.a, Pp = a.prc && a.prc.path;
     if (!Pp) return;
     const g = a.blows[0].grade, miss = g === 'miss' || g === 'wrong', C = miss ? ASH : T;
     const yAt = x => Pp.y0 + Pp.k * (x - Pp.x0);
@@ -427,7 +430,8 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
   function hdLand(V, e) {
     const a = e.act, g = e.grade, hit = g === 'clean' || g === 'good', t = e.t, dir = V.dirOf(a.actor), c = contactOf(V, a.target, dir), tg = a.target;
     if (!hit) return;
-    Fx.kind('wispBurst', { x: c.x, y: c.y, n: g === 'clean' ? 12 : 8, r: g === 'clean' ? 20 : 13, tones: T, t0: t, life: 0.32 });
+    Fx.kind('aStar', { x: c.x, y: c.y, r: g === 'clean' ? 20 : 13, n: g === 'clean' ? 14 : 10, T, seed: 5, t0: t, life: 0.32 });          // (v0.89.0: her star of blades and leaves after, C08)
+    Fx.kind('aLeaves', { x: c.x, y: c.y, n: g === 'clean' ? 4 : 2, m: 4, T, seed: 7, t0: t + 0.06, life: 0.9 });
     Fx.ring({ x: tg.x, y: tg.y, t0: t + 0.02, r0: 6, r1: g === 'clean' ? 38 : 26, life: 0.4, ry: 0.3, tones: ring3(T) });
     Fx.dust({ x: tg.x, y: tg.y, dir: 1, n: 6, t0: t }); Fx.dust({ x: tg.x, y: tg.y, dir: -1, n: 6, t0: t });
     V.shake = { t0: t, amp: g === 'clean' ? 4.5 : 3, dir: 0, down: true, len: 0.3 };

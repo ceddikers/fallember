@@ -1,5 +1,5 @@
 'use strict';
-// Cinder Beetle (area 2 act 1): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/16-monsters.md
+// Cinder Beetle (area 2 act 1): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/done/16-monsters.md
 // A heavy beetle of the Ashfall Steppe whose shell burns (js/foes/beetle.js draws it). Its trick: hit its shell up
 // close while it glows and you catch fire (the kit's hotShell, an engine hook marked "plan 16, Cinder Beetle"). It
 // cools for a while after Cinder Burst, when it has let its fire out. Arrows and spells are safe at any time.

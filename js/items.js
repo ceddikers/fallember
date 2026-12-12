@@ -1,5 +1,5 @@
 'use strict';
-// Items (v0.8.1, docs/plan/04 sections 5 and 6). The user: "enemies have chances to drop items that are
+// Items (v0.8.1, docs/plan/done/04 sections 5 and 6). The user: "enemies have chances to drop items that are
 // used for crafting etc. Then the player, if they complete a run, can use those items in the main hub
 // town ... Maybe there can be a small chance to get a really rare items during a run that you can bring
 // back?" and "Common -> Rare - Epic -> Legendary -> Mythic (these are probably gonna have to be super
@@ -91,6 +91,28 @@ function itemInfo(id) {
   const uses = typeof GEAR === 'undefined' ? [] : Object.keys(GEAR).filter(g => known(g) && (GEAR[g].needs || []).some(n => n[0] === id));
   return what + ' ' + (uses.length ? 'Used in: ' + uses.slice(0, 4).map(g => GEAR[g].name).join(', ') + (uses.length > 4 ? ', and more' : '') + '.' : 'No piece you know uses it yet.');
 }
+
+// (2026-12-12) The chance of one of a foe's own materials on one roll, from the table above (0: it never drops that one:
+// a boss skips its common material). What the Archive shows beside a drop once it has been found.
+function dropTier(kind) {
+  if (typeof ACTS !== 'undefined') {
+    let boss = false, plain = false;
+    for (const id in ACTS) {
+      const E = ACTS[id].enc || (typeof ENCOUNTERS !== 'undefined' ? ENCOUNTERS : {});
+      if ((E.boss || []).some(f => f.kinds && f.kinds[0] === kind)) boss = true;
+      if (['early', 'late'].some(t => (E[t] || []).some(f => (f.kinds || []).includes(kind)))) plain = true;
+    }
+    if (boss && !plain) return 'boss';
+  }
+  return ELITE_KIND[kind] ? 'elite' : 'normal';
+}
+function dropChance(kind, id) {
+  if (kind === 'quickscale') return id === 'quicksilverScale' ? 1 : 0;          // (one each time it is caught)
+  const T = DROP_TABLE[dropTier(kind)], i = (DROPS_OF[kind] || []).indexOf(id);
+  return i === 0 ? (T.common ? T.common[0] : 0) : i === 1 ? T.rare || 0 : i === 2 ? T.epic || 0 : 0;
+}
+// a foe's materials, without any it can never drop
+const dropsOfFoe = kind => (DROPS_OF[kind] || []).filter(id => dropChance(kind, id) > 0);
 
 // One roll of an enemy's drops. r: a seeded source. o: { broken, counters, again, have } (again: a further
 // roll, which never gives a second trophy; have: the pieces whose blueprint or relic is already owned or

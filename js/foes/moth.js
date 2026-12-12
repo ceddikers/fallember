@@ -1,5 +1,5 @@
 'use strict';
-// Lantern Moth (area 1 act 3): how it is drawn, how it moves, and its effects. docs/plan/16-monsters.md
+// Lantern Moth (area 1 act 3): how it is drawn, how it moves, and its effects. docs/plan/done/16-monsters.md
 //
 // A moth bigger than a man, hanging high over the field on great dusty wings. Near black all over: the wings a
 // dusky violet-brown, crossed by a pale wavy band, their edges a ragged fringe of scales; a thick velvet ruff round
@@ -164,12 +164,18 @@ const LM_POSES = {
   dt1F: lmPose({ adv: 1, hov: 34, lean: -12, flap: 0, wing: 100, wbend: -0.6, fold: 0, curl: 0.4, legs: 0.8, bx: 5, ant: 0.7, glow: 0.3, yaw: 14 }),
   dt2: lmPose({ adv: 1, hov: 42, lean: 12, flap: 0, wing: -64, wbend: 0.8, curl: 0.3, legs: 1, bx: 8, ant: 0.7, glow: 0.3, yaw: 14 }),
   dt2F: lmPose({ adv: 1, hov: 52, lean: -16, flap: 0, wing: 50, wbend: -0.5, curl: 0.1, legs: 0.6, bx: 2, glow: 0.2, yaw: 16 }),
-  dpClimb: lmPose({ adv: 0.85, hov: 82, lean: -14, flap: 1, wing: 30, curl: -0.3, glow: 0.3, yaw: 18 }),
-  dpHang: lmPose({ adv: 1, hov: 85, lean: -20, flap: 1, wing: 40, curl: -0.4, glow: 0.5, yaw: 16 }),
-  dpGlow: lmPose({ adv: 1, hov: 88, lean: -28, flap: 0.7, wing: 60, curl: -0.85, glow: 1, ant: 0.6, yaw: 14 }),
-  dpFold: lmPose({ adv: 1, hov: 82, lean: 30, flap: 0, wing: 96, fold: 0.5, curl: -0.6, glow: 1, ant: 1, yaw: 12 }),
+  dpClimb: lmPose({ adv: 0.85, hov: 62, lean: -14, flap: 1, wing: 30, curl: -0.3, glow: 0.3, yaw: 18 }),
+  // (v0.89.1, plan 43) it builds before it falls: two great strokes that each throw it up and let it sink again, the lantern
+  // swelling on each; then it rears right back with its wings spread wide, hangs, and shuts them
+  dpHang: lmPose({ adv: 1, hov: 57, lean: -16, flap: 0, wing: 88, wbend: -0.5, curl: -0.3, glow: 0.35, ant: 0.3, yaw: 18 }),
+  dpBeat: lmPose({ adv: 1, hov: 67, lean: 4, flap: 0, wing: -58, wbend: 0.9, curl: -0.1, legs: 0.5, glow: 0.55, bx: 2, yaw: 18 }),
+  dpSink: lmPose({ adv: 1, hov: 61, lean: -20, flap: 0, wing: 98, wbend: -0.6, curl: -0.5, legs: 0.2, glow: 0.6, ant: 0.5, bx: -1, yaw: 16 }),
+  dpBeat2: lmPose({ adv: 1, hov: 76, lean: 0, flap: 0, wing: -64, wbend: 1, curl: -0.3, legs: 0.6, glow: 0.85, ant: 0.3, bx: 1, yaw: 16 }),
+  dpGlow: lmPose({ adv: 1, hov: 78, lean: -36, flap: 0, wing: 72, wbend: -0.3, sweep: 10, curl: -0.95, legs: 0.7, glow: 1, ant: 0.8, bx: -5, yaw: 14 }),
+  dpFold: lmPose({ adv: 1, hov: 79, lean: 22, flap: 0, wing: 100, fold: 0.6, curl: -0.8, glow: 1, ant: 1, bx: -1, yaw: 12 }),
   dpFall: lmPose({ adv: 1, hov: 44, lean: 40, flap: 0, wing: 84, fold: 0.7, curl: 0.3, glow: 1, ant: 1, bx: 4, yaw: 12 }),
   dpHit: lmPose({ adv: 1, hov: 34, lean: 18, flap: 0, wing: -42, wbend: 0.9, fold: 0, curl: 1, glow: 1, legs: 1, ant: 1, bx: 6, yaw: 12 }),
+  dpHitB: lmPose({ adv: 1, hov: 43, lean: 4, flap: 0, wing: -66, wbend: 0.5, fold: 0, curl: 0.9, glow: 0.8, legs: 1, ant: 0.8, bx: 3, yaw: 12 }),
   dpHitF: lmPose({ adv: 1, hov: 38, lean: 8, flap: 0, wing: -60, wbend: 0.2, curl: 0.7, glow: 0.6, legs: 0.7, ant: 0.6, bx: 5, yaw: 12 }),
   // ---- Lamp Swing (plan 19): it unrolls its proboscis into a long feeler, the bead at its end lighting; draws back and
   // whirls it overhand, back, up and over, down onto him (a light clip); climbs as the bead swings on round, hangs a
@@ -663,3 +669,70 @@ FALL.moth = {
   cues: [[0.02, () => Sfx.play('lmFall')], ...Array.from({ length: 18 }, (_, i) => [i * 0.1, (V, v, t) => lmGutter(V, v, t)]), [1.5, (V, v, t) => { Sfx.play('lmDrop'); Fx.dust({ x: v.u.x, y: v.u.y, dir: 1, n: 3, t0: t }); Fx.dust({ x: v.u.x, y: v.u.y, dir: -1, n: 3, t0: t }); }]],
 };
 FALL.moth.cues.sort((a, b) => a[0] - b[0]);
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) the Lantern Moth's renewal
+// Soft things that hit hard: wings the size of doors, gold scales, one lantern. Every beat shakes scales loose that turn
+// over as they fall and catch the light; the draught rolls the floor's dust out in two curls; the lantern throws real
+// beams as it swells; and where it lands there is one body of fire that opens out along the floor, and a scorch after.
+{
+  const X = A1FX, LG = ['#fff8d8', '#ffd870', '#f09a2a', '#a8480c', '#4a1c06'], DU = ['#b8a08c', '#86705f', '#54443c'];
+  // scales off its wings: flat gold flakes turning over as they sink, bright when they face you, edge-on a moment later
+  FX_KINDS.a1lmScales = (q, e, u, dt) => {
+    for (let i = 0; i < e.n; i++) { const h = j => hash2(i, j, e.seed), a = dt - h(1) * (e.over || 0.1); if (a < 0) continue; const d = (1 - Math.exp(-a * 5)) / 5, x = e.x + (h(2) - 0.5) * e.w + ((e.dir || 0) * e.sp * (0.3 + h(3)) + (h(7) - 0.5) * e.sp) * d + Math.sin(a * 3 + i) * 3, y = e.y + (h(4) - 0.5) * e.h + (h(8) - 0.6) * e.sp * 0.8 * d + a * (12 + 16 * h(5)); if (y > e.fy || (u > 0.6 && h(6) < (u - 0.6) * 2.5)) continue;
+      const w = Math.cos(a * (5 + 5 * h(3)) + i), s = 1.5 + 1.5 * h(9); if (Math.abs(w) < 0.3) { X.px(q, x, y, LG[3]); X.px(q, x, y + 1, LG[3]); continue; } X.poly(q, [[x, y - s - 0.5], [x + s * Math.abs(w) + 0.5, y], [x, y + s + 0.5], [x - s * Math.abs(w) - 0.5, y]], w > 0.75 ? LG[0] : w > 0 ? LG[1] : LG[2]); }
+  };
+  // a beat landing: the draught comes down on him, splits, and rolls the dust out both ways in two curls
+  FX_KINDS.a1lmDraft = (q, e, u) => {
+    const go = easeOut(Math.min(1, u * 1.5)), k = clamp((u - 0.15) / 0.75, 0, 1);
+    for (const s of [-1, 1]) for (let i = 0; i < 15; i++) { const f = i / 14, an = f * 4.4 + u * 1.4, r = e.r * 0.5 * (1 - f * 0.75) * (0.5 + 0.6 * go), cx = e.x + s * e.r * (0.35 + 0.75 * go); X.puff(q, cx + s * Math.sin(an) * r, e.y - e.r * 0.3 * go - 2 + Math.cos(an) * r * 0.75, (2 + e.r * 0.1 * (1 - f)), clamp(k * 1.15 - (1 - f) * 0.15, 0, 1), DU, e.seed + i, 0.75); }
+    if (u < 0.35) for (let i = 0; i < 6; i++) { const f = i / 5 - 0.5, g = u / 0.35; X.ln(q, e.x + f * e.r * 1.3, e.y - 46 + g * 26, e.x + f * e.r * (1.5 + g * 0.5), e.y - 26 + g * 24, i % 2 ? DU[0] : DU[1], 0.75); }
+  };
+  // light where it strikes: a lantern's flare, eight soft petals, the long ones up and down, with a glass-round heart
+  FX_KINDS.a1lmFlare = (q, e, u) => {
+    const go = easeOut(Math.min(1, u * 5)), k = clamp((u - 0.18) / 0.82, 0, 1), R = e.r;
+    for (let i = 0; i < 8; i++) { const L = R * (i % 2 ? 0.75 : i % 4 ? 1 : 1.35) * go * (1 - k); X.shard(q, e.x, e.y, i * 45 + u * 20, L, R * 0.3 * (1 - k), [null, LG[2], LG[1], LG[0]]); }
+    X.band(q, e.x, e.y, R * (0.5 + 0.6 * easeOut(u)), 3 * (1 - k * 0.6), 0, 360, 1, 1, [LG[0], LG[1], LG[2]], k, e.seed, 0.75); if (u < 0.3) X.poly(q, Array.from({ length: 10 }, (_, i) => [e.x + Math.cos(i * 0.628) * R * 0.34, e.y + Math.sin(i * 0.628) * R * 0.34]), LG[0]);
+  };
+  // its lantern throwing beams: long soft bars of light swept round from the glass, growing as it swells, on the live lamp
+  FX_KINDS.a1lmBeams = (q, e, u) => {
+    const v = e.v, J = v.p && lmJoints(v.p), s0 = J && J.T(J.lamp), y0 = v.p ? (v.p.yaw || 0) * D2R : 0, c = J ? { x: v.x + s0.x * Math.cos(y0) * (v.flip ? -1 : 1), y: v.y + (v.lift || 0) + s0.y - s0.x * Math.sin(y0) * LM.tilt } : X.at(e), k = u < 0.85 ? easeIn(u / 0.85) : 1 - (u - 0.85) / 0.15; if (k <= 0) return;
+    for (let i = 0; i < 9; i++) { const a = i * 40 + u * 70 + hash2(i, 1, e.seed) * 20, L = e.r * (0.6 + 0.6 * hash2(i, 2, e.seed)) * k, cs = Math.cos(a * D2R), sn = Math.sin(a * D2R); for (let d = 7; d < L; d++) { const w = d * 0.09 + 0.6; X.al(q, 0.5); q.fillStyle = d < L * 0.4 ? LG[1] : LG[2]; for (let s = -w; s <= w; s++) { const x = Math.round(c.x + cs * d - sn * s), y = Math.round(c.y + sn * d + cs * s); if (bayer(x, y) < d / L) continue; q.fillRect(x, y, 1, 1); } } }
+    q.globalAlpha = 1;
+  };
+  // where the lantern breaks: one ring of fire opening out along the floor, high behind and low in front, closing in smoke
+  FX_KINDS.a1lmPyre = (q, e, u, dt, t) => {
+    const R = e.r * (0.35 + 0.75 * easeOut(Math.min(1, u * 1.8))), I = Math.min(1, dt / 0.03) * Math.pow(1 - u, 0.7), w = 0.5 - 0.2 * u, W = Math.round(e.r * 2.7), H = Math.round(e.r * 2);
+    skBlaze(q, Math.round(e.x - W / 2), Math.round(e.y - H + e.r * 0.5), W, H, (x, y) => { const dx = (x - e.x) / R, dy = (y - e.y) / (R * 0.36), d = Math.hypot(dx, dy), ring = 1 - Math.abs(d - 0.85) / w, core = u < 0.4 ? (1 - d) * (1 - u / 0.4) * 1.5 : 0; return I * Math.max(0, ring * (0.8 + 0.25 * Math.sin(x * 0.35 + e.seed)), core); }, { len: 20 * (1 - 0.6 * u), wind: 0, seed: e.seed, t });
+  };
+  // the scorch: a burnt round of floor, its rim still lit and dying back
+  FX_KINDS.a1lmScorch = (q, e, u) => {
+    const gone = clamp((u - 0.6) / 0.4, 0, 1), R = e.r;
+    for (let y = -Math.ceil(R * 0.34); y <= R * 0.34; y++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x / R, y / (R * 0.34)) + (hash2((e.x + x) >> 1, (e.y + y) >> 1, e.seed) - 0.5) * 0.3; if (d > 1 || hash2(x, y, e.seed + 1) < gone + Math.max(0, d - 0.6)) continue; X.px(q, e.x + x, e.y + y, d > 0.72 && u < 0.5 && hash2(x, y, 3) > u * 1.6 ? (u < 0.15 ? LG[1] : u < 0.3 ? LG[2] : LG[3]) : '#1a100e', 0.75); }
+  };
+  FX_FLOOR.add('a1lmScorch');
+  // sleep dust settling over a head: two slow loops of gold drawn round it, tightening
+  FX_KINDS.a1lmHalo = (q, e, u) => { for (const s of [0, 1]) for (let i = 0; i < 64; i++) { const f = i / 64, an = f * 3.4 + u * 5 + s * Math.PI, R = e.r * (1.3 - 0.5 * easeOut(u)), y = e.y + Math.sin(an) * R * 0.32 + u * 14 + s * 3; if (hash2(i, s, e.seed) < clamp((u - 0.45) / 0.55, 0, 1) + (1 - f) * 0.35) continue; const x = e.x + Math.cos(an) * R; X.px(q, x, y, f > 0.8 ? LG[0] : f > 0.45 ? LG[1] : LG[2]); if (f > 0.6) X.px(q, x, y + 1, LG[2]); } };
+  X.ghosts(ART.moth, '#f09a2a', { lmDart: [-0.22, 0.1], lmDrop: [-0.34, 0.02], lmBuffet: [-0.08, 0.02] });
+
+  const ax0 = ART.moth.actFx;
+  ART.moth.actFx = function (V, a, t, due, dir) {
+    ax0.call(this, V, a, t, due, dir);
+    const av = V.of(a.actor), id = a.id; if (!X.on || !av) return;
+    const G = [255, 190, 90], sd = 800 + ((a.t0 * 10) | 0);
+    const put = (k, T, kind, o, glow) => { if (due('43' + k, T)) { Fx.kind(kind, Object.assign({ dir, t0: T, seed: sd + k.length * 3 + k.charCodeAt(k.length - 1) }, o)); if (glow) X.glow(V, { x: o.x, y: o.y, r: glow, col: G, a: 0.36, t0: T }); } };
+    const shed = (k, T, n, sp) => { if (due('43s' + k, T)) Fx.kind('a1lmScales', { x: av.x, y: av.y + (av.lift || 0) - 48, w: 60, h: 26, n, sp, dir, fy: a.actor.y, over: 0.15, t0: T, life: 1.5, seed: sd + n + k }); };
+    a.blows.forEach((b, i) => {
+      if (a.done && i >= a.bi) return;
+      const c = X.hit(V, a, b, dir), L = b.L; if (!c) return;
+      if (id === 'lmBuffet') { const big = i === 4; put('d' + i, L, 'a1lmDraft', { x: c.fx, y: c.fy + 1, r: big ? 40 : 24, life: big ? 1 : 0.7 }, big ? 64 : 32); put('p' + i, L, 'a1lmScales', { x: c.x, y: c.y - 8, w: 22, h: 24, n: big ? 22 : 9, sp: big ? 150 : 90, fy: c.fy + 2, life: big ? 1.5 : 1 }); if (big) { put('f', L, 'a1lmFlare', { x: c.x, y: c.y, r: 24, life: 0.4 }); shed(9, L - 0.5, 20, 60); } }
+      if (id === 'lmDust') { shed(i, L - 0.62, 16, 80); put('h' + i, L - 0.06, 'a1lmHalo', { x: c.fx, y: c.y - 15, r: 16, life: 1.3 }, 34); put('p' + i, L, 'a1lmScales', { x: c.fx, y: c.y - 16, w: 34, h: 18, n: 14, sp: 20, dir: 0, fy: c.fy + 2, over: 0.3, life: 1.5 }); }
+      if (id === 'lmDart') { if (!i) { shed(0, L - 0.16, 12, 120); put('f', L, 'a1lmFlare', { x: c.x, y: c.y, r: 15, life: 0.3 }, 38); } else put('d', L, 'a1lmDraft', { x: c.fx, y: c.fy + 1, r: 30, life: 0.8 }, 40); put('p' + i, L, 'a1lmScales', { x: c.x, y: c.y - 6, w: 18, h: 22, n: 13, sp: 130, fy: c.fy + 2, life: 1.2 }); }
+      if (id === 'lmSwing') { put('f' + i, L, 'a1lmFlare', { x: c.x, y: c.y, r: i ? 30 : 19, life: i ? 0.5 : 0.36 }, i ? 78 : 50); put('p' + i, L, 'a1lmScales', { x: c.x, y: c.y, w: 10, h: 10, n: i ? 20 : 10, sp: i ? 190 : 130, fy: c.fy + 2, life: 1.2 }); if (i) put('d', L, 'a1lmDraft', { x: c.fx, y: c.fy + 1, r: 30, life: 0.8 }); }
+      if (id === 'lmDrop') {
+        if (due('43b', L - 1.0)) { const J = lmJoints(Object.assign({}, LM_POSES.dpGlow, { beat: 0 })), s = J.T(J.lamp); Fx.kind('a1lmBeams', { v: av, ox: s.x * (av.flip ? -1 : 1), oy: s.y, r: 74, t0: L - 1.0, life: 0.72, seed: sd }); }
+        shed(0, L - 0.36, 18, 60);
+        put('y', L - 0.01, 'a1lmPyre', { x: c.fx, y: c.fy + 1, r: 42, life: 0.95 }, 110); put('f', L - 0.01, 'a1lmFlare', { x: c.fx, y: c.fy - 12, r: 34, life: 0.32 }); put('o', L, 'a1lmScorch', { x: c.fx, y: c.fy + 1, r: 34, life: 2.8 }); put('p', L, 'a1lmScales', { x: c.fx, y: c.fy - 20, w: 40, h: 20, n: 20, sp: 170, dir: 0, fy: c.fy + 2, life: 1.6 });
+      }
+    });
+  };
+}

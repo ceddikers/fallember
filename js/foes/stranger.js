@@ -101,7 +101,8 @@ function ksHandAt(v) { const G = ksRig(v.p || KS_POSES.idle); return { x: v.x - 
 
 // ---------------------------------------------------------------- drawing
 // the paper lantern at c, hanging along u: a wooden cap and foot, ribbed paper lit from inside by lg
-function ksLantern(c, u, R, lg, big = 1) {
+function ksLantern(c, u, R, lg, big = 1, look) {
+  if (look === 'B') return ksLanternB(c, u, R, lg, big);          // (plan 42 B4: his own round lantern)
   const n = { x: -u.y, y: u.x }, P = (k, s) => ({ x: c.x + u.x * k * big + n.x * s * big, y: c.y + u.y * k * big + n.y * s * big });
   prPart(); prCap(P(-6.4, 0), P(-5, 0), 2.6 * big, 2.8 * big, R.wood);
   prPart(); prEll(P(0, 0), 4.4 * big, 5.6 * big, lg > 0.3 ? R.paper : R.inner, 0.8);
@@ -172,114 +173,201 @@ function ksDrawA(p, st, o = {}) {
 }
 
 // ---------------------------------------------------------------- his look B (2026-12-10, the user: "i want his model to
-// look better too"). The same rig and poses; drawn in layers instead of one dark cone:
-//  - an inner robe of deep indigo, dotted with gold, showing in a V that widens from the belt to the floor
-//  - an over-robe of slate over it, its front edges turned back to a wine lining with gold piping, folds that swing
-//    with his steps, and a hem band of gold embroidery
-//  - the mantle with a hood laid back behind his neck, a gold clasp with a small lantern charm, gold stitching
-//  - a wider stole embroidered with gold rings and fringed ends; wide bell sleeves lined in wine
-//  - a long beard over the stole, hair in strands, a paper charm tied under the crook, a bigger lantern
-KSB.ramps.over = ['#100f18', '#222030', '#383548', '#55516c'];
-KSB.ramps.lining = ['#2a0e14', '#4a1a22', '#6e2a30', '#94443e'];
-KSB.ramps.indigo = ['#0e1020', '#1a1e36', '#2a3050', '#3e4670'];
-KSB.ramps.beard = ['#4a4a56', '#8a8a96', '#c4c4ce', '#eeeef4'];
-KSB.ramps.hood = ['#06060a', '#100f16', '#1c1b26', '#2c2a3a'];
-KSB.ramps.mantleB = ['#0a0910', '#17151f', '#262433', '#3a374c'];
+// look better too"; plan 42 B4, 2026-12-11, matched to the user's turnaround docs/look/art-round2/turnarounds/stranger.png,
+// weapons-and-props/stranger.png and his talk sheet). The same rig, poses and size, robes still to the floor:
+//  - lavender-grey hair swept back and tied up in a loose bun, strands at the nape; a kind, smiling face with short grey
+//    stubble round the jaw (the long beard is gone), warm skin, dark eyes with a warm glint
+//  - a grey-mauve robe in layers to his ankles, brown buckled boots showing under it; a darker plum inner robe in the
+//    front opening with a cream collar crossed at the chest
+//  - a cream shawl over the shoulders, bunched at the neck like a laid-back hood and hanging long behind, its edge a
+//    band of gold embroidery; two cream panels with gold embroidery down the front; wide cream sleeves with gold-banded
+//    cuffs, lined in mauve
+//  - a dark plum sash with a knot and two tan ties hanging; a brass bracelet with a small bell on the far wrist
+//  - a straight red-wood pole with a brass foot and a crossbar at the top; the lantern hangs from its end on a short
+//    chain: a round amber paper lantern with red ribs, brass rings top and bottom, a red tassel under it. The hand bell
+//    is brass on a red cord. The lantern's centre is where it always was (G.hook along G.lu), so his light sits on it.
+KSB.ramps.over = ['#2e2636', '#4c4056', '#6c5e76', '#8e7e98'];
+KSB.ramps.overF = ['#1e1826', '#322a3c', '#483e54', '#605470'];
+KSB.ramps.plum = ['#18101c', '#2a1e30', '#3e3046', '#56465e'];
+KSB.ramps.lining = ['#241a2c', '#3a2c44', '#54445e', '#6e5c7a'];
+KSB.ramps.cream = ['#6a5a50', '#a49280', '#cfc0a6', '#ece0c6'];
+KSB.ramps.creamF = ['#4a3e3a', '#76665c', '#9c8c7a', '#bcae98'];
+KSB.ramps.emb = ['#5a3a10', '#a06a1c', '#d49a38', '#f4cc6c'];
+KSB.ramps.sash = ['#1a1016', '#2e1c24', '#4a2e36', '#664450'];
+KSB.ramps.tie = ['#5a4024', '#8e6a3e', '#c09a62', '#e4c48c'];
+KSB.ramps.boot = ['#1a100c', '#34201a', '#54362a', '#76523c'];
+KSB.ramps.hairB = ['#4c3e60', '#7e6c98', '#a492c2', '#d2c4ea'];
+KSB.ramps.pole = ['#260e0c', '#4a1c16', '#6e2e22', '#934634'];
+KSB.ramps.brass = ['#4a3410', '#8a6420', '#d0a448', '#fbe6a0'];
+KSB.ramps.paperB = ['#a85a22', '#eea044', '#ffd27e', '#fff2c8'];
+KSB.ramps.paperOff = ['#3a2418', '#5e3a24', '#84562e', '#a8763e'];
+KSB.ramps.tassel = ['#4a0e14', '#7e1a22', '#b82e36', '#e2605e'];
 KSB.ch = null;          // (the ramps are made again with the new ones)
-function ksSleeveB(s, e, h, R, Rl, H, Rg, r0) {
+// the head, facing the party (x+): hair swept back to the bun (drawn in code behind it), the ear,
+// two dark eyes under soft brows, a smile, grey stubble along the jaw and chin
+KSB.headB = [
+  '.......2334432......',
+  '.....23455554432....',
+  '....2345445544532...',
+  '...234334455445542..',
+  '...2443445543sSSSS..',
+  '..234434443sSSSSSS..',
+  '..24433443asSSSSSSs.',
+  '..23433433asSbbbSSbb',
+  '..2443443asSSSeiSSei',
+  '..234343asskSSSSSSSs',
+  '..24343aakkSSSSSkSSs',
+  '..2343aaksSSSSSSSkSs',
+  '...243aSgSSSSSkSSk..',
+  '...234agSgSSmmmSg...',
+  '....23agGgSGgGgs....',
+  '.....2agGgGgGg......',
+  '......2aksSk........',
+  '.......aksk.........',
+];
+KSB.palB = { 1: '#1e1828', 2: '#3a2e4c', 3: '#62507a', 4: '#9482b2', 5: '#c8b8e0',
+  a: '#74463a', s: '#be8a6c', S: '#e6b894', k: '#9a6450', g: '#8e8494', G: '#c4bcc8', b: '#6a5a76', e: '#24161a', i: '#9a7048', m: '#8a463e' };
+let KSB_CHB = null;
+const ksRot = (P, c, a) => { if (!a) return P; const r = a * D2R, C = Math.cos(r), S = Math.sin(r), dx = P.x - c.x, dy = P.y - c.y; return { x: c.x + dx * C - dy * S, y: c.y + dx * S + dy * C }; };
+// a wide sleeve: R the cloth, Rl its lining, band (a ramp) a cream band with gold stitches round the cuff
+function ksSleeveB(s, e, h, R, Rl, H, Rg, r0, band) {
   prPart(); prCap(s, e, r0, r0 + 0.3, R);
   const d = { x: h.x - e.x, y: h.y - e.y }, L = Math.hypot(d.x, d.y) || 1, u = { x: d.x / L, y: d.y / L }, n = { x: -u.y, y: u.x };
   const cuff = { x: e.x + u.x * L * 0.78, y: e.y + u.y * L * 0.78 }, w0 = r0 + 0.3, w1 = r0 + 2.6, sag = 2.2;
   // the bell of the sleeve: wider at the cuff, its lower edge hanging (sag) below the arm
   const P = [{ x: e.x + n.x * w0, y: e.y + n.y * w0 }, { x: cuff.x + n.x * w1, y: cuff.y + n.y * w1 + sag }, { x: cuff.x - n.x * w1, y: cuff.y - n.y * w1 + sag * 0.4 }, { x: e.x - n.x * w0, y: e.y - n.y * w0 }];
   prPart(); prPoly(P, R, 0.5);
-  // the opening: the wine lining inside, gold piping round it
+  // the band round the cuff: two lines of gold, stitches between them
+  if (band) {
+    const Lb = (o, c) => prLine({ x: P[1].x - u.x * o, y: P[1].y - u.y * o }, { x: P[2].x - u.x * o, y: P[2].y - u.y * o }, c, true);
+    Lb(0.5, band.l); Lb(1.4, band.m); Lb(2.3, band.l); Lb(3.1, Rg.d);
+    for (let k = 0.15; k < 1; k += 0.3) prDot({ x: lerp(P[1].x, P[2].x, k) - u.x * 1.4, y: lerp(P[1].y, P[2].y, k) - u.y * 1.4 }, Rg.m);
+  }
+  // the opening: the lining inside, a gold edge round it
   prPart(); prEll({ x: cuff.x + u.x * 0.6, y: cuff.y + u.y * 0.6 + sag * 0.6 }, Math.max(1.2, Math.abs(n.x) * w1 * 0.55 + 1), Math.max(1.2, Math.abs(n.y) * w1 * 0.9 + 1), Rl, 0.3);
   prLine(P[1], P[2], Rg.m, true);
   prPart(); prEll(h, 1.5, 1.4, H);
 }
+// the round paper lantern of look B (called through ksLantern, so the moves that take it off his pole still hide it)
+function ksLanternB(c, u, R, lg, big = 1) {
+  const n = { x: -u.y, y: u.x }, P = (k, s) => ({ x: c.x + u.x * k * big + n.x * s * big, y: c.y + u.y * k * big + n.y * s * big });
+  prLine(P(-9.5, 0), P(-6.6, 0), R.brass.m);          // the chain from the pole's end
+  prPart(); prCap(P(-6.3, 0), P(-5.2, 0), 2.1 * big, 2.5 * big, R.brass);
+  prPart(); prEll(P(0, 0), 4.8 * big, 5 * big, lg > 0.3 ? R.paperB : R.paperOff, 0.8);
+  // red ribs round the paper, and the light inside (brightest low in the middle)
+  const rib = lg > 0.3 ? R.tassel.m : R.tassel.d;
+  for (const k of [-2.4, 2.6]) { const w = Math.sqrt(Math.max(0, 1 - (k / 5) * (k / 5))) * 4.6; prLine(P(k, -w + 0.6), P(k, w - 0.6), rib, true); }
+  if (lg > 0.05) {
+    const G = KS_GLOW.map(PK);
+    prDot(P(0.5, 0), G[lg > 0.6 ? 0 : 1]); prDot(P(0.5, -1), G[1]); prDot(P(0.5, 1), G[lg > 0.6 ? 1 : 2]); prDot(P(-0.5, 0), G[2]);
+    if (lg > 0.5) { prDot(P(1.5, 0), G[1]); prDot(P(-0.5, 1), G[2]); prDot(P(-0.5, -1), G[2]); }
+  }
+  prPart(); prCap(P(5.1, 0), P(5.9, 0), 2.3 * big, 2 * big, R.brass);
+  // a brass bead and the red tassel under it
+  prPart(); prEll(P(7, 0), 0.9, 0.9, R.brass, 0.4);
+  prPart(); prCap(P(7.6, 0), P(12, 0), 0.8, 1.5, R.tassel);
+  prLine(P(8.5, 0), P(11.5, 0), R.tassel.d, true);
+}
 function ksDrawB(p, st, o = {}) {
-  const ch = castRamps(KSB), R = KSB.R, G = ksRig(p), CL = bwClothOf(ART.stranger, p, o);
-  prBegin(-90, -140, 120, 14);
-  const lg = clamp(p.lg == null ? 0.5 : p.lg, 0, 1), L = G.lean, sy = G.sR.y;
-  // ---- behind him: his long hair in strands, the far arm in its sleeve (and its bell), the hood laid back
-  prPart(); prRibbon(CL.hair, 3.4, 1.6, R.hair, { phase: 0.7 });
-  prStrokes(R.hair, 1.5, { len: 7, wid: 1, seed: 11 });
-  ksSleeveB(G.sL, G.elL, G.handL, R.robeF, R.lining, R.skinF, R.gold, 3.4);
+  castRamps(KSB);
+  const R = KSB.R, G = ksRig(p), CL = bwClothOf(ART.stranger, p, o);
+  if (!KSB_CHB) { KSB_CHB = {}; for (const k in KSB.palB) KSB_CHB[k] = PK(KSB.palB[k]); }
+  // (tall enough for the pole held high in the ultimate: its lantern was cut off at -140)
+  prBegin(-90, -176, 120, 14);
+  const lg = clamp(p.lg == null ? 0.5 : p.lg, 0, 1), L = G.lean, sy = G.sR.y, tip = Math.round((p.tip || 0) / 8) * 8;
+  const piv = { x: G.headX + 8, y: G.headY + 18 }, HP = (x, y) => ksRot({ x: G.headX - 2 + x, y: G.headY + y }, piv, tip);
+  // ---- behind him: loose strands at the nape, the far arm in its sleeve (bracelet, bell), the hood of the shawl
+  prPart(); prRibbon(CL.hair.slice(0, 3), 2.2, 1, R.hairB, { phase: 0.7 });
+  ksSleeveB(G.sL, G.elL, G.handL, R.overF, R.lining, R.skinF, R.emb, 3.4, R.creamF);
+  { const w = { x: lerp(G.elL.x, G.handL.x, 0.86), y: lerp(G.elL.y, G.handL.y, 0.86) };
+    prPart(); prEll(w, 1.4, 1.1, R.brass, 0.4);
+    if ((p.hb || 0) <= 0.5) bwBellShape({ x: w.x, y: w.y + 1.6 }, { x: 0, y: 1 }, [[0, 0.7], [0.9, 1.1], [1.9, 1.5]], R.brass, R.brass, R.dark, 0); }
   if ((p.hb || 0) > 0.5) {
     const a = (p.hba == null ? 90 : p.hba) * D2R, u = { x: Math.cos(a), y: Math.sin(a) }, top = { x: G.handL.x + u.x * 3, y: G.handL.y + u.y * 3 };
-    prPart(); prCap(G.handL, top, 0.9, 0.9, R.wood);
-    bwBellShape(top, u, [[0, 1.8], [1.2, 2.8], [3, 3.4], [4.8, 4.2], [6, 4.6]], R.bronze, R.rim, R.dark, p.ring || 0);
+    prPart(); prCap(G.handL, top, 0.8, 0.8, R.tassel);
+    bwBellShape(top, u, [[0, 1.8], [1.2, 2.8], [3, 3.4], [4.8, 4.2], [6, 4.6]], R.brass, R.rim, R.dark, p.ring || 0);
   }
-  // ---- the robes to the floor: the over-robe first, its hem left behind as he moves
-  const hy = G.hipY - 2, hem = -1 - G.air, tr = G.trail, hl = Math.min(G.p.fb, -6) - 14 - tr, hr = Math.max(G.p.ff, 6) + 13 - tr * 0.6;
+  // ---- his boots, under the robe's hem (the back one in shadow)
+  const hem = -4 - G.air;
+  for (const [Lg, dk] of [[G.back, 1], [G.front, 0]]) {
+    const F = Lg.F, B = R.boot;
+    prPart(); prCap({ x: F.x - 0.3, y: F.y - 6 }, { x: F.x, y: F.y - 0.5 }, 1.8, 1.7, B);
+    prPart(); prCap({ x: F.x - 0.6, y: F.y + 0.6 }, { x: F.x + 2.6, y: F.y + 0.8 }, 1.3, 1.1, B);
+    prLine({ x: F.x - 1, y: F.y - 2 }, { x: F.x + 1, y: F.y - 2 }, dk ? R.brass.d : R.brass.m);
+  }
+  // ---- the robes: the grey-mauve over-robe to his ankles, its hem left behind as he moves
+  const hy = G.hipY - 2, tr = G.trail, hl = Math.min(G.p.fb, -6) - 14 - tr, hr = Math.max(G.p.ff, 6) + 13 - tr * 0.6;
   prPart(); prPoly([{ x: -12, y: hy }, { x: 12, y: hy }, { x: hr, y: hem }, { x: hl, y: hem }], R.over, 0.55);
-  // folds: creases fanning from the belt, swinging with the hem
+  // folds: creases fanning from the sash, swinging with the hem
   for (const [k, s] of [[0.12, 0.6], [0.3, 1], [0.5, 0.8], [0.7, 1]]) {
     const top = { x: lerp(-10, 6, k), y: hy + 3 }, bot = { x: lerp(hl + 3, hr - 16, k) - tr * 0.4, y: hem - 2 };
     prLine(top, bot, R.over.d, true); prLine({ x: top.x + 1, y: top.y + 2 }, { x: bot.x + 1, y: bot.y }, R.over.l, true);
     if (s > 0.9) prLine({ x: lerp(top.x, bot.x, 0.5), y: lerp(top.y, bot.y, 0.5) }, { x: bot.x - 1, y: bot.y }, R.over.d, true);
   }
-  // the hem band: a gold line, a dark band with a row of small gold stitches, a gold line
-  for (let x = Math.ceil(hl) + 1; x < hr; x++) { prDot({ x, y: hem }, R.gold.d); if (x % 2 === 0) prDot({ x, y: hem - 1 }, R.gold.m); if (x % 4 === 1) prDot({ x, y: hem - 3 }, R.gold.l); prDot({ x, y: hem - 4 }, x % 2 ? R.gold.d : R.over.d); }
-  // the inner robe in the front opening, widening to the floor: indigo dotted with gold, wine lining at the edges
-  const fx = 3 + L * 0.3, V = [{ x: fx - 1, y: hy + 2 }, { x: fx + 3, y: hy + 2 }, { x: hr - 2, y: hem - 1 }, { x: hr - 15, y: hem - 1 }];
-  prPart(); prPoly(V, R.indigo, 0.4);
-  for (let y = Math.ceil(hy + 5); y < hem - 2; y += 3) for (let x = -20; x < 40; x += 3) prLine({ x: x + (y % 2), y }, { x: x + (y % 2), y }, R.gold.d, true);
-  prLine({ x: V[0].x - 1, y: V[0].y }, { x: V[3].x - 1, y: V[3].y }, R.lining.l); prLine({ x: V[0].x - 2, y: V[0].y }, { x: V[3].x - 2, y: V[3].y }, R.gold.m);
-  prLine({ x: V[1].x + 1, y: V[1].y }, { x: V[2].x + 1, y: V[2].y }, R.lining.m); prLine({ x: V[1].x + 2, y: V[1].y }, { x: V[2].x + 2, y: V[2].y }, R.gold.d);
-  // ---- the body: a long chest, broad at the shoulders, in the over-robe; the indigo showing down the front
+  // the hem band: cream with gold stitches, a dark line above it
+  for (let x = Math.ceil(hl) + 1; x < hr; x++) { prDot({ x, y: hem }, R.cream.m); prDot({ x, y: hem - 1 }, x % 3 ? R.cream.l : R.emb.m); prDot({ x, y: hem - 2 }, x % 3 === 1 ? R.emb.d : R.cream.m); prDot({ x, y: hem - 3 }, R.over.d); }
+  // the darker inner robe in the front opening, widening to the floor, a cream edge on it
+  const fx = 3 + L * 0.3, V = [{ x: fx - 1, y: hy + 2 }, { x: fx + 3, y: hy + 2 }, { x: hr - 2, y: hem - 4 }, { x: hr - 15, y: hem - 4 }];
+  prPart(); prPoly(V, R.plum, 0.4);
+  prLine({ x: lerp(V[0].x, V[3].x, 0.3) + 3, y: lerp(V[0].y, V[3].y, 0.3) }, { x: lerp(V[0].x, V[3].x, 0.95) + 5, y: V[3].y }, R.plum.l, true);
+  prLine({ x: V[0].x - 1, y: V[0].y }, { x: V[3].x - 1, y: V[3].y }, R.cream.m); prLine({ x: V[0].x - 2, y: V[0].y }, { x: V[3].x - 2, y: V[3].y }, R.emb.d);
+  prLine({ x: V[1].x + 1, y: V[1].y }, { x: V[2].x + 1, y: V[2].y }, R.cream.d);
+  // ---- the shawl's long back, hanging over the robe behind him to his thighs, swinging behind as he moves
+  const bk = [{ x: G.sR.x - 9, y: sy + 1 }, { x: G.sR.x + 4, y: sy - 1 }, { x: L * 0.3 - 2, y: G.hipY + 3 }, { x: -8 - tr * 0.8, y: G.hipY + 10 }, { x: -16 - tr, y: G.hipY + 7 }];
+  prPart(); prPoly(bk, R.cream, 0.6);
+  prLine(bk[2], bk[3], R.emb.m, true); prLine(bk[3], bk[4], R.emb.m, true);
+  for (let k = 0.15; k < 1; k += 0.25) { const q = { x: lerp(bk[3].x, bk[4].x, k), y: lerp(bk[3].y, bk[4].y, k) - 2 }; prDot(q, R.emb.m); prDot({ x: q.x + 1, y: q.y - 1 }, R.emb.d); }
+  prLine({ x: lerp(bk[0].x, bk[4].x, 0.5) + 3, y: lerp(bk[0].y, bk[4].y, 0.5) + 1 }, { x: lerp(bk[0].x, bk[4].x, 0.5) + 5, y: lerp(bk[0].y, bk[4].y, 0.5) + 8 }, R.cream.d, true);
+  // ---- the body: a long chest, broad at the shoulders, in the over-robe; the inner robe and its crossed collar
   prPart(); prCap({ x: 0, y: G.hipY - 1 }, { x: L * 0.8, y: sy + 5 }, 11, 12, R.over);
-  prPart(); prCap({ x: L * 0.5 + 3, y: G.hipY - 6 }, { x: L * 0.8 + 4, y: sy + 6 }, 3.2, 3.8, R.indigo);
-  // the hood, laid back behind his neck in folds
-  prPart(); prEll({ x: G.headX - 1 + L * 0.2, y: sy - 1 }, 7, 4.5, R.hood, 0.7);
-  prPart(); prEll({ x: G.headX - 3 + L * 0.2, y: sy + 2 }, 5, 3.5, R.hood, 0.7);
-  // the mantle over both shoulders to mid-chest, gold at its edge, stitched every few pixels
+  prPart(); prCap({ x: L * 0.5 + 3, y: G.hipY - 6 }, { x: L * 0.8 + 4, y: sy + 6 }, 3.2, 3.8, R.plum);
+  prLine({ x: L * 0.8 + 1, y: sy + 1 }, { x: L * 0.6 + 5, y: sy + 11 }, R.cream.l); prLine({ x: L * 0.8 + 7, y: sy + 1 }, { x: L * 0.6 + 4, y: sy + 9 }, R.cream.m);
+  // the shawl's hood, bunched behind his neck
+  prPart(); prEll({ x: G.headX + L * 0.2, y: sy - 1 }, 5.5, 3.6, R.creamF, 0.7);
+  prPart(); prEll({ x: G.headX - 2 + L * 0.2, y: sy + 1.5 }, 4.2, 3, R.cream, 0.7);
+  prLine({ x: G.headX - 6 + L * 0.2, y: sy + 1 }, { x: G.headX + L * 0.2, y: sy + 3 }, R.cream.d, true);
+  // the shawl over both shoulders to mid-chest, a band of gold embroidery along its edge
   const mt = [{ x: G.sR.x - 10, y: sy - 0.5 }, { x: G.sR.x - 4, y: sy - 4.5 }, { x: G.sL.x + 4, y: sy - 5 }, { x: G.sL.x + 11, y: sy - 1 }, { x: G.sL.x + 14 + L * 0.2, y: sy + 17 }, { x: L * 0.6 + 2, y: sy + 23 }, { x: G.sR.x - 14, y: sy + 18 }];
-  prPart(); prPoly(mt, R.mantleB, 0.7);
-  prLine({ x: mt[0].x + 1, y: mt[0].y }, { x: mt[1].x, y: mt[1].y + 1 }, R.over.h, true); prLine({ x: mt[1].x, y: mt[1].y + 1 }, { x: mt[2].x, y: mt[2].y + 1 }, R.over.l, true);
-  prLine(mt[4], mt[5], R.gold.m, true); prLine(mt[5], mt[6], R.gold.d, true);
-  for (let k = 0.1; k < 1; k += 0.2) { prDot({ x: lerp(mt[4].x, mt[5].x, k), y: lerp(mt[4].y, mt[5].y, k) - 2 }, R.gold.l); prDot({ x: lerp(mt[5].x, mt[6].x, k), y: lerp(mt[5].y, mt[6].y, k) - 2 }, R.gold.d); }
-  // the stole: two wide white bands down the front, gold rings stitched on them, fringed gold ends with small bells
-  for (const [dx, w, ph] of [[1, 2, 0], [6.5, 2, 1]]) {
-    const a = { x: L * 0.8 + dx - 1, y: sy - 1 }, b = { x: L * 0.4 + dx + 1.5, y: G.hipY + 11 };
-    prPart(); prCap(a, b, w, w + 0.3, R.white);
-    for (let k = 0.2 + ph * 0.08; k < 0.85; k += 0.16) { const c = { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) }; prDot(c, R.gold.m); prDot({ x: c.x, y: c.y - 1 }, R.gold.d); prDot({ x: c.x + 1, y: c.y }, R.gold.d); }
-    prLine({ x: b.x - w, y: b.y - 1 }, { x: b.x + w, y: b.y - 1 }, R.gold.m);
-    for (let i = -2; i <= 2; i += 2) prLine({ x: b.x + i, y: b.y }, { x: b.x + i, y: b.y + 2 + (i === 0 ? 1 : 0) }, R.gold.d);
+  prPart(); prPoly(mt, R.cream, 0.7);
+  prLine({ x: mt[0].x + 1, y: mt[0].y }, { x: mt[1].x, y: mt[1].y + 1 }, R.cream.h, true); prLine({ x: mt[1].x, y: mt[1].y + 1 }, { x: mt[2].x, y: mt[2].y + 1 }, R.cream.h, true);
+  const up = (a, b, k, d) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) - d });
+  prLine(mt[4], mt[5], R.emb.d, true); prLine(mt[5], mt[6], R.emb.d, true);
+  prLine(up(mt[4], mt[5], 0, 3), up(mt[4], mt[5], 1, 3), R.emb.m, true); prLine(up(mt[5], mt[6], 0, 3), up(mt[5], mt[6], 1, 3), R.emb.m, true);
+  for (let k = 0.08; k < 1; k += 0.14) { prDot(up(mt[4], mt[5], k, 1.5), R.emb.l); prDot(up(mt[5], mt[6], k, 1.5), k * 7 % 2 < 1 ? R.emb.m : R.emb.l); }
+  // folds in the shawl, from the shoulder down
+  for (const k of [0.35, 0.65]) prLine({ x: lerp(mt[1].x, mt[2].x, k), y: sy - 2 }, up(mt[5], mt[6], k, 4), R.cream.d, true);
+  // the front panel: a cream band from the neck down the front edge, a row of gold embroidery down it
+  for (const [dx, w, ph] of [[6, 2.2, 1]]) {
+    const a = { x: L * 0.8 + dx - 1, y: sy - 1 }, b = { x: L * 0.4 + dx + 1.5, y: G.hipY + 18 };
+    prPart(); prCap(a, b, w, w + 0.4, ph ? R.cream : R.creamF);
+    for (let k = 0.12 + ph * 0.05; k < 0.96; k += 0.09) { const c = { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) }; prDot(c, Math.round(k * 22) % 2 ? R.emb.m : R.emb.l); }
+    prLine({ x: b.x - w, y: b.y + 1 }, { x: b.x + w, y: b.y + 1 }, R.emb.d, true);
   }
-  // the rope belt, twisted, and the bell strips hanging from it
-  prPart(); prCap({ x: -11 + L * 0.1, y: G.hipY - 1 }, { x: 11 + L * 0.1, y: G.hipY - 1.5 }, 1.5, 1.5, R.lining);
-  for (let x = -10; x <= 10; x += 3) prDot({ x: x + L * 0.1, y: G.hipY - 1.5 - (x + 10) * 0.025 }, R.gold.m);
-  prPart(); prCap({ x: 9 + L * 0.1, y: G.hipY - 1 }, { x: 10 + L * 0.1, y: G.hipY + 6 }, 0.9, 0.7, R.lining);
-  for (const k of ['strip1', 'strip2']) {
-    const pts = CL[k];
-    prPart(); prRibbon(pts, 1.2, 1.2, R.white, { phase: k === 'strip1' ? 0.2 : 1.1 });
-    const e = pts[pts.length - 1];
-    bwBellShape({ x: e.x, y: e.y }, { x: 0, y: 1 }, [[0, 0.7], [0.8, 1.1], [1.8, 1.4]], R.gold, R.rim, R.dark, 0);
-  }
-  // the clasp at the mantle's front: gold, with a small paper lantern charm under it
-  const cl = { x: L * 0.7 + 3, y: sy + 13 };
-  prPart(); prEll(cl, 1.6, 1.4, R.gold, 0.4);
-  prDot({ x: cl.x, y: cl.y + 2 }, R.gold.d); prPart(); prEll({ x: cl.x, y: cl.y + 4 }, 1, 1.4, R.paper, 0.3);
-  // ---- the head, and the long beard over the stole
-  prPart(); prArtRot(KSB.head, ch, G.headX - 2, G.headY, Math.round((p.tip || 0) / 8) * 8, G.headX + 8, G.headY + 18);
-  const tipk = (p.tip || 0) * 0.06, bA = { x: G.headX + 9 + tipk, y: G.headY + 15 }, bB = { x: G.headX + 8 + L * 0.5 + tipk * 2, y: G.headY + 26 }, bC = { x: G.headX + 6 + L * 0.6 + tipk * 2.5, y: G.headY + 36 };
-  prPart(); prRibbon([bA, bB, bC], 4.2, 1.4, R.beard, { phase: 0.3 });
-  prStrokes(R.beard, 1.45, { len: 5, wid: 1, seed: 23 });
-  // ---- the staff: carved rings, a wrapped grip, its crook, a paper charm tied under it, the lantern
-  prPart(); prCap(G.butt, G.top, 1.4, 1.2, R.wood);
-  for (const k of [0.15, 0.55, 0.8]) { const c = { x: lerp(G.butt.x, G.top.x, k), y: lerp(G.butt.y, G.top.y, k) }; prLine({ x: c.x - G.sn.x * 1.5, y: c.y - G.sn.y * 1.5 }, { x: c.x + G.sn.x * 1.5, y: c.y + G.sn.y * 1.5 }, R.gold.d, true); }
-  for (let i = 0; i < G.crook.length - 1; i++) { prPart(); prCap(G.crook[i], G.crook[i + 1], 1.2, 1.05, R.wood); }
-  prPart(); prCap({ x: G.top.x - G.su.x * 2, y: G.top.y - G.su.y * 2 }, { x: G.top.x - G.su.x * 4.5, y: G.top.y - G.su.y * 4.5 }, 1.8, 1.8, R.gold);
-  const tag = { x: G.top.x - G.su.x * 5 + G.sn.x * -1, y: G.top.y - G.su.y * 5 + 1 };
-  prLine(tag, { x: tag.x + 1, y: tag.y + 3 }, R.white.m); prPart(); prCap({ x: tag.x + 1, y: tag.y + 3 }, { x: tag.x + 1.5, y: tag.y + 8 }, 0.9, 0.9, R.white, 0.2); prDot({ x: tag.x + 1, y: tag.y + 5 }, R.lining.m);
-  prLine(G.hook, { x: G.hook.x + G.lu.x * 3, y: G.hook.y + G.lu.y * 3 }, R.gold.d, true);
-  ksLantern({ x: G.hook.x + G.lu.x * 10.5, y: G.hook.y + G.lu.y * 10.5 }, G.lu, R, lg, 1.18);
-  // ---- the near arm in its wide sleeve, the hand round the staff
-  ksSleeveB(G.sR, G.elR, G.hand, R.over, R.lining, R.skin, R.gold, 3.6);
+  // the sash: dark plum, knotted at the front, two tan ties hanging from the knot
+  prPart(); prCap({ x: -11 + L * 0.1, y: G.hipY - 1 }, { x: 11 + L * 0.1, y: G.hipY - 1.5 }, 2.3, 2.3, R.sash);
+  prLine({ x: -10 + L * 0.1, y: G.hipY - 2.5 }, { x: 10 + L * 0.1, y: G.hipY - 3 }, R.sash.l, true);
+  for (const k of ['strip1', 'strip2']) { const pts = CL[k]; prPart(); prRibbon(pts, 1.4, 1.2, R.tie, { phase: k === 'strip1' ? 0.2 : 1.1 }); }
+  prPart(); prEll({ x: 6 + L * 0.1, y: G.hipY - 1 }, 1.8, 1.8, R.tie, 0.4);
+  // ---- the head: the face, then the bun tied on top at the back
+  prPart(); prArtRot(KSB.headB, KSB_CHB, G.headX - 2, G.headY, tip, piv.x, piv.y);
+  prPart(); prEll(HP(5, 0), 4.2, 3.2, R.hairB, 0.25);
+  prPart(); prEll(HP(3, -2.5), 2.6, 2, R.hairB, 0.25);
+  prLine(HP(2, -1), HP(7, -1), R.hairB.d, true); prLine(HP(3, -3), HP(5, -4), R.hairB.h, true); prDot(HP(6, 1), R.hairB.h);
+  prLine(HP(4, 2), HP(6, 2), R.sash.m);          // (the tie)
+  prLine(HP(0, -2), HP(-2, -1), R.hairB.l); prLine(HP(7, -3), HP(9, -4), R.hairB.m); prLine(HP(1, 1), HP(-1, 3), R.hairB.m);
+  // ---- the pole: red wood, a brass foot, the crossbar at the top and its brass band; the lantern on its chain
+  prPart(); prCap(G.butt, { x: G.top.x + G.su.x * 3.5, y: G.top.y + G.su.y * 3.5 }, 1.4, 1.3, R.pole);
+  prLine({ x: G.butt.x + G.sn.x, y: G.butt.y + G.sn.y }, { x: G.top.x + G.sn.x, y: G.top.y + G.sn.y }, R.pole.l, true);
+  prPart(); prCap(G.butt, { x: G.butt.x + G.su.x * 3.5, y: G.butt.y + G.su.y * 3.5 }, 1.6, 1.6, R.brass);
+  const Cb = (k, s) => ({ x: G.top.x + G.su.x * k + G.sn.x * s, y: G.top.y + G.su.y * k + G.sn.y * s });
+  prPart(); prCap(Cb(1.8, 0.6), Cb(1.8, -9.6), 1.2, 1.2, R.pole);
+  prLine(Cb(2.6, 0), Cb(2.6, -9.4), R.pole.l, true);
+  prPart(); prCap(Cb(0.8, 0), Cb(2.8, 0), 1.7, 1.7, R.brass);
+  ksLantern({ x: G.hook.x + G.lu.x * 10.5, y: G.hook.y + G.lu.y * 10.5 }, G.lu, R, lg, 1.18, 'B');
+  // ---- the near arm in its wide sleeve, the hand round the pole
+  ksSleeveB(G.sR, G.elR, G.hand, R.over, R.lining, R.skin, R.emb, 3.6, R.cream);
   if ((p.open || 0) > 0.5) { prPart(); prEll({ x: G.handL.x + 1, y: G.handL.y - 0.5 }, 1.8, 1.4, R.skinF); }
-  // (All Souls, js/foes/stranger2-fx.js) his own ember lighting him from inside: his seams, hem and stole burn, and light
+  // (All Souls, js/foes/stranger2-fx.js) his own ember lighting him from inside: his seams, hem and shawl burn, and light
   // cracks run out over his chest
   const gw = p.vgGlow || 0;
   if (gw > 0.05) {

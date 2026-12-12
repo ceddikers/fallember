@@ -1646,11 +1646,11 @@ function hunterLegs(f, ch) {
   const [v, flip] = VIEW8[f.dL];
   if (f.stance !== 'run') return { rows: (f.legs || HUNTER_LEGS)[f.stance][v], flip, chars: ch.open, up: 0 };
   // walking backwards plays the run the other way round
-  const g = f.back ? 7 - f.gait : f.gait, side = v === 'S' || v === 'N';
-  if (side) return { rows: HUNTER_LEGS.run[v][g % 4], flip: g >= 4, chars: ch.open, up: g % 4 === 3 ? 1 : 0 };
+  const g = f.back ? 7 - f.gait : f.gait, side = v === 'S' || v === 'N', RUN = (f.legs || HUNTER_LEGS).run;
+  if (side) return { rows: RUN[v][g % 4], flip: g >= 4, chars: ch.open, up: g % 4 === 3 ? 1 : 0 };
   // seen from the right, the right leg is the near one; from the left, the left leg is
   const q = (g + (flip ? 0 : 4)) % 8;
-  return { rows: HUNTER_LEGS.run[v][q % 4], flip, chars: q >= 4 ? ch.swap : ch.open, up: q % 4 === 3 ? 1 : 0 };
+  return { rows: RUN[v][q % 4], flip, chars: q >= 4 ? ch.swap : ch.open, up: q % 4 === 3 ? 1 : 0 };
 }
 
 // The grave-caller's sword, from the hand H toward the tip T: a black greatsword with bright edges,

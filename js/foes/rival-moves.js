@@ -3,7 +3,7 @@
 // tools/check.js loads this in Node). Drawn in js/foes/rival.js. It replaces act2.js's stand-in (the hero's body
 // washed gold, with the hero's cuts as his), which act2.js no longer builds.
 //
-// docs/plan/12-story.md §6 and docs/plan/18-finish-area-1.md §2: the first duel is the hero alone, at act 2. A loud,
+// docs/plan/12-story.md §6 and docs/plan/done/18-finish-area-1.md §2: the first duel is the hero alone, at act 2. A loud,
 // proud swordsman who names his moves out loud, keeps score and is never cruel. A broad ember blade with white-gold
 // fire. He fights like a showman: fast flashy strings, a heavy charged leap, a leaping pair, a feint, and after every
 // string a pose that leaves him wide open.

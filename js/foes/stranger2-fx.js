@@ -360,6 +360,79 @@ FX_KINDS.vgShutF = function (q, e, u) {
   for (let i = 0; i < n; i++) { const an = i / n * TAU; vgPx(q, e.x + Math.cos(an) * r, e.y + Math.sin(an) * r * 0.9, i % 4 ? KS_GLOW[2] : KS_GLOW[0], 0.9); }
 };
 
+// ---------------------------------------------------------------- (v0.89.1, plan 43, sheet C12) the user's lantern sheet
+// His light in the sheet's four steps, and it always starts on the lantern. Gather: vgHaloF, the lantern swelling bright,
+// rings of its light stepping out round it and a white heart as it peaks. Travel: what he sends flies with a soft smoky
+// trail of light behind it (vgTrailF, used by the rising and falling lanterns). Impact: vgRingF, a bloom on them with rings
+// of light in chunky steps going out one after another (white, gold, then brown), and short arcs either side of each, like
+// a bell's sound. After: vgAfterF, a pool of light on the floor, shrinking, and embers rising out of it and drifting off.
+const VG_RING = ['#ffffff', '#fff4cc', '#ffd98a', '#d8a040', '#8a5a20', '#3e2810'];
+// a shorter set of tones (a harm's three) stretched to six: white first, its own colours, then its darkest twice
+const vgTones = T => !T ? VG_RING : T.length >= 6 ? T : T[0] === '#ffffff' ? T.concat(Array(6 - T.length).fill(T[T.length - 1])) : ['#ffffff'].concat(T, Array(Math.max(0, 5 - T.length)).fill(T[T.length - 1])).slice(0, 6);
+// the lantern swelling while he gathers, from 'from' to its peak, gone by 'end' (call each frame from a move's effects)
+function vgHalo(V, a, t, from, peak, end, T) {
+  if (t < from || t > end) return;
+  const v = vgTv(V, a.actor), L = ksLampAt(v), k = t < peak ? smooth((t - from) / Math.max(0.05, peak - from)) : 1 - smooth((t - peak) / Math.max(0.05, end - peak));
+  Fx.kind('vgHaloF', { x: L.x, y: L.y, k, t: t, T, t0: t - 0.001, life: 0.034 });
+}
+// the lantern swelling (drawn each frame on the lantern): e: x, y, k (0..1)
+FX_KINDS.vgHaloF = function (q, e) {
+  const k = clamp(e.k, 0, 1), T = vgTones(e.T);
+  if (k <= 0.03) return;
+  vgBloom(q, e.x, e.y, 8 + 14 * k, 0.35 + 0.4 * k, T[1]);
+  // the rings stepping out from it: three at once, each moving out and dimming, chunky (two pixels, broken)
+  for (let i = 0; i < 3; i++) {
+    const ph = ((e.t || 0) * 0.9 + i / 3) % 1, r = 7 + (10 + 14 * k) * ph, n = Math.round(r * 5), a = k * (1 - ph) * 0.9;
+    for (let j = 0; j < n; j++) { if (j % 7 === 6) continue; const an = j / n * TAU; vgRect(q, e.x + Math.cos(an) * r, e.y + Math.sin(an) * r, 2, 1, ph < 0.4 ? T[1] : ph < 0.7 ? T[2] : T[3], a); }
+  }
+  if (k > 0.6) { const c = Math.round(1 + 2 * (k - 0.6) / 0.4); vgRect(q, e.x - c, e.y - c, 2 * c + 1, 2 * c + 1, '#ffffff', 0.75); }
+};
+// a struck one: e: x, y (their middle), s (how big), T (tones, the window's colour or his gold), seed
+FX_KINDS.vgRingF = function (q, e, u, dt) {
+  const s = e.s || 1, T = vgTones(e.T), tq = Math.floor(dt * 30);
+  if (dt < 0.14) { vgBloom(q, e.x, e.y, (16 + 10 * s) * (1 - dt / 0.14) + 4, 1, T[0] === '#ffffff' ? T[1] : T[0]); vgRect(q, e.x - 2, e.y - 2, 5, 5, '#ffffff', 1 - dt / 0.14); }
+  else if (u < 0.6) vgBloom(q, e.x, e.y, 10 * s, 0.6 * (1 - u / 0.6), T[1]);
+  for (let i = 0; i < 3; i++) {
+    const st = i * 0.07, k = clamp((dt - st) / Math.max(0.05, e.life - st), 0, 1); if (dt < st || k >= 1) continue;
+    const r = (6 + (18 + 8 * i) * s * easeOut(k)), n = Math.max(8, Math.round(r * 4)), a = 1 - k * k, c = k < 0.3 ? T[0] : k < 0.6 ? T[1] || T[0] : T[2] || T[1];
+    for (let j = 0; j < n; j++) {
+      const an = j / n * TAU; if ((j + i * 3) % 9 === 8) continue;
+      const X = e.x + Math.cos(an) * r, Y = e.y + Math.sin(an) * r * 0.9;
+      vgRect(q, X, Y, 2, 2, c, a); if (i === 0 && k < 0.5) vgPx(q, X, Y + 2, T[3] || T[2], a * 0.5);
+    }
+    // the bell's arcs either side, a step ahead of the ring
+    for (const sd of [-1, 1]) for (let j = -4; j <= 4; j++) { const an = j * 0.09, rr = r + 6 + 3 * i; vgRect(q, e.x + sd * Math.cos(an) * rr, e.y + Math.sin(an) * rr, 1, 2, i ? (T[2] || T[1]) : T[1], a * 0.75); }
+  }
+  void tq;
+};
+// after: e: x, y (the floor), w (half its width), seed. A pool of light shrinking; embers rising out of it, drifting, going out
+FX_KINDS.vgAfterF = function (q, e, u, dt) {
+  const w = Math.round(e.w * (1 - u * 0.7)), T = vgTones(e.T);
+  for (let j = -2; j <= 2; j++) { const ww = Math.round(w * Math.sqrt(1 - (j / 2.5) ** 2)); vgRect(q, e.x - ww, e.y + j, ww * 2 + 1, 1, Math.abs(j) < 1 ? T[1] : T[2], (1 - u) * (Math.abs(j) < 1 ? 0.6 : 0.35)); }
+  for (let i = 0; i < 16; i++) {
+    const st = hash2(i, e.seed, 1301) * 0.4, s2 = dt - st; if (s2 < 0) continue;
+    const lf = 0.7 + 0.8 * hash2(i, e.seed, 1302), k = s2 / lf; if (k >= 1) continue;
+    const x = e.x + (hash2(i, e.seed, 1303) - 0.5) * e.w * 1.6 + Math.sin(s2 * 4 + i) * 3 * k, y = e.y - 2 - s2 * (24 + 30 * hash2(i, e.seed, 1304));
+    const big = hash2(i, e.seed, 1305) < 0.35 && k < 0.5, c = k < 0.3 ? T[0] : k < 0.65 ? T[2] : T[3];
+    if (Math.floor(dt * 15 + i) % 5 === 0 && k > 0.5) continue;          // (flickering out)
+    vgRect(q, x, y, big ? 2 : 1, big ? 2 : 1, c, 1 - k * 0.6);
+  }
+};
+// a smoky trail of light behind something flying: e: pts (newest first), T
+FX_KINDS.vgTrailF = function (q, e) {
+  const P = e.pts, T = vgTones(e.T);
+  for (let i = 0; i < P.length - 1; i++) {
+    const k = i / (P.length - 1), a = P[i], b = P[i + 1], wob = Math.sin(i * 0.9 + (e.ph || 0)) * 1.5 * k;
+    vgLn(q, a.x + wob, a.y, b.x + wob, b.y, k < 0.3 ? T[2] : k < 0.65 ? T[3] : T[4], 0.75 * (1 - k));
+    if (i % 2 === 0) vgLn(q, a.x - wob, a.y + 2, b.x - wob, b.y + 2, T[4], 0.5 * (1 - k));
+  }
+};
+// a hit, in the sheet's shape: the rings on them, and the light pooled on the floor under them with embers rising
+function vgStrike(V, u, T, o = {}) {
+  const P = vgMid(V, u), tv = vgTv(V, u);
+  Fx.kind('vgRingF', { x: P.x, y: P.y, s: o.s || 1, T: o.T, t0: T, life: o.life || 0.45 });
+  Fx.kind('vgAfterF', { x: P.x, y: tv.y + 1, w: Math.round(12 * (o.s || 1)), T: o.T, seed: Math.round(T * 30) % 97 + (u.id || 0), t0: T + 0.05, life: 1.3 });
+}
 // ---------------------------------------------------------------- his voice: a hum, paper, chain, glass and light
 Object.assign(SOUNDS, {
   // the staff through the air
@@ -448,7 +521,7 @@ VG_FX.vgCenser = function (V, a, t, due, dir) {
   a.blows.forEach((b, i) => {
     if (!due('h' + i, b.L)) return;
     const P = vgMid(V, b.tgt);
-    Fx.ring({ x: P.x, y: P.y, r0: 4, r1: 26, ry: 0.9, life: 0.3, t0: b.L, tones: KS_GLOW });
+    vgStrike(V, b.tgt, b.L, { s: 0.8 });          // (v0.89.1, plan 43, sheet C12: his light lands as rings stepping out, and pools on the floor)
     Fx.sparks({ x: P.x, y: P.y, dx: Math.sign(-Math.sin(vgCsTh(C, b.L))) || dir, dy: -0.4, n: 10, speed: 110, t0: b.L, tones: KS_GLOW });
     V.lights.push({ x: P.x, y: P.y, r: 54, col: KS_LIGHT, a: 0.45, t0: b.L, life: 0.25 });
     V.shake = { t0: b.L, amp: 2, len: 0.2 };
@@ -483,7 +556,7 @@ VG_FX.vgVault = function (V, a, t, due, dir) {
   const b = a.blows[0];
   if (due('hit', b.L)) {
     const P = vgMid(V, a.target);
-    Fx.ring({ x: P.x, y: a.target.y, r0: 6, r1: 40, life: 0.45, t0: b.L, tones: KS_GLOW });
+    vgStrike(V, a.target, b.L, { s: 1.4, life: 0.55 });          // (v0.89.1, plan 43, sheet C12: his light lands as rings stepping out, and pools on the floor)
     Fx.sparks({ x: P.x, y: P.y, dx: dir, dy: -0.6, n: 14, speed: 150, t0: b.L, tones: ['#ffffff', '#fff4cc', '#3a3a46'] });
     Fx.star({ x: P.x, y: P.y - 4, t0: b.L, size: 7 });
     V.lights.push({ x: P.x, y: P.y, r: 70, col: KS_LIGHT, a: 0.5, t0: b.L, life: 0.3 });
@@ -503,11 +576,12 @@ FX_KINDS.vgArcF = function (q, e) { const P = e.pts; for (let i = 0; i < P.lengt
 VG_FX.vgWindow = function (V, a, t, due, dir) {
   const W = a.vgWin, b = a.blows[0]; if (!W || !b) return;
   const av = vgTv(V, a.actor), tgt = b.tgt || a.target, go = a.t0 + 1.35;
+  vgHalo(V, a, t, a.t0 + 0.4, go, go + 0.4);          // (v0.89.1, plan 43, sheet C12: the light gathers on the lantern first)
   if (due('thread', go)) { const L = ksLampAt(av); Fx.kind('vgThreadF', { x0: L.x, y0: L.y, x1: W.wx, y1: 150, t0: go, life: 0.9, wob: 0.6 }); V.lights.push({ x: W.wx, y: 140, r: 60, col: KS_LIGHT, a: 0.3, t0: go + 0.3, life: 0.8 }); }
   if (due('shaft', b.L - 0.95)) Fx.kind('vgShaftF', { wx: W.wx, x: tgt.x, y: tgt.y, harm: W.harm, L: b.L, t0: b.L - 0.95, life: 1.5 });
   if (due('hit', b.L)) {
     const C = VG_HARM_COL[W.harm] || VG_HARM_COL.sleep, P = vgMid(V, tgt), rgb = hexRGB(C[1]);
-    Fx.ring({ x: P.x, y: tgt.y, r0: 6, r1: 34, life: 0.4, t0: b.L, tones: C });
+    vgStrike(V, tgt, b.L, { s: 1.2, T: C });          // (v0.89.1, plan 43, sheet C12: his light lands as rings stepping out, and pools on the floor)
     Fx.sparks({ x: P.x, y: P.y - 10, dx: 0, dy: 1, n: 12, speed: 90, t0: b.L, tones: C });
     V.lights.push({ x: P.x, y: P.y, r: 70, col: rgb, a: 0.5, t0: b.L, life: 0.35 });
   }
@@ -517,7 +591,8 @@ VG_FX.vgKind = function (V, a, t, due, dir) {
   const b0 = a.blows[0], b1 = a.blows[1], av = vgTv(V, a.actor), tg = a.target;
   if (due('say', a.t0 + 1.4)) ksSay(V, a.actor, 'Here. Let me see to that.', a.t0 + 1.4, 1.6);
   if (b0 && due('pour', b0.L - 0.3)) { const L = ksLampAt(av); Fx.kind('vgPourF', { x0: L.x, y0: L.y + 6, x1: tg.x, y1: tg.y, w: 13, seed: a.actor.id + 3, t0: b0.L - 0.3, life: 1.3 }); Sfx.play('vgPour', b0.L - 0.3 - t); V.lights.push({ x: tg.x, y: tg.y - 24, r: 60, col: KS_LIGHT, a: 0.4, t0: b0.L - 0.3, life: 1.2 }); }
-  if (b1 && due('touch', b1.L)) { const P = vgMid(V, tg); Fx.ring({ x: P.x, y: P.y - 8, r0: 3, r1: 18, ry: 0.9, life: 0.4, t0: b1.L, tones: ['#ffffff', '#c8c8f0', '#6a6ab0'] }); V.lights.push({ x: P.x, y: P.y, r: 40, col: [200, 200, 255], a: 0.3, t0: b1.L, life: 0.4 }); }
+  if (b0) vgHalo(V, a, t, a.t0 + 0.5, b0.L - 0.3, b0.L + 0.1);
+  if (b1 && due('touch', b1.L)) { const P = vgMid(V, tg); vgStrike(V, tg, b1.L, { s: 0.7, T: ['#ffffff', '#c8c8f0', '#6a6ab0'] }); V.lights.push({ x: P.x, y: P.y, r: 40, col: [200, 200, 255], a: 0.3, t0: b1.L, life: 0.4 }); }
 };
 // ---- Verse
 VG_AFTER.vgVerse = function (V, a, t) { vgCue(a, t); };
@@ -527,7 +602,7 @@ VG_FX.vgVerse = function (V, a, t, due, dir) {
   a.blows.forEach((b, i) => {
     const go = b.L - 0.9;
     if (due('n' + i, go)) { const G = ksRig(KS_POSES.vsSing), H = vgAt(av, { x: G.headX + 12, y: G.headY + 10 }), P = vgMid(V, b.tgt); Fx.kind('vgNoteF', { x0: H.x, y0: H.y, x1: P.x, y1: P.y, arc: 20 + i * 6, t0: go, life: 0.9 }); }
-    if (due('h' + i, b.L)) { const P = vgMid(V, b.tgt); Fx.ring({ x: P.x, y: P.y, r0: 3, r1: 20, ry: 0.9, life: 0.3, t0: b.L, tones: KS_GLOW }); V.lights.push({ x: P.x, y: P.y, r: 40, col: KS_LIGHT, a: 0.35, t0: b.L, life: 0.2 }); }
+    if (due('h' + i, b.L)) { const P = vgMid(V, b.tgt); vgStrike(V, b.tgt, b.L, { s: 0.7 }); V.lights.push({ x: P.x, y: P.y, r: 40, col: KS_LIGHT, a: 0.35, t0: b.L, life: 0.2 }); }
   });
 };
 // ---- The Vigil
@@ -544,7 +619,7 @@ VG_FX.vgVigil = function (V, a, t, due, dir) {
   a.blows.forEach((b, i) => {
     const go = b.L - 0.6;
     if (due('l' + i, go)) { const u = b.tgt; Fx.kind('vgRiseLampF', { x: u.x, y0: u.y - 6, y1: -40, s: 1, ph: i * 2, t0: go, life: 3.2 }); }
-    if (due('h' + i, b.L)) { const P = vgMid(V, b.tgt); Fx.ring({ x: P.x, y: b.tgt.y, r0: 4, r1: 28, life: 0.4, t0: b.L, tones: KS_GLOW }); V.lights.push({ x: P.x, y: P.y, r: 50, col: KS_LIGHT, a: 0.4, t0: b.L, life: 0.3 }); }
+    if (due('h' + i, b.L)) { const P = vgMid(V, b.tgt); vgStrike(V, b.tgt, b.L, { s: 1 }); V.lights.push({ x: P.x, y: P.y, r: 50, col: KS_LIGHT, a: 0.4, t0: b.L, life: 0.3 }); }
   });
 };
 // ---- Keeping
@@ -563,7 +638,8 @@ const VG_EMBER = { hero: '#ff8a2e', mage: '#ff9ad0', duelist: '#c8a8ff', archer:
 VG_FX.vgKeep = function (V, a, t, due, dir) {
   const b = a.blows[0]; if (!b) return;
   if (due('say', a.t0 + 0.5)) ksSay(V, a.actor, 'Hold on to it, if you can.', a.t0 + 0.5, 1.8);
-  if (due('hit', b.L)) { const P = vgMid(V, b.tgt || a.target); Fx.ring({ x: P.x, y: P.y, r0: 3, r1: 22, ry: 0.9, life: 0.35, t0: b.L, tones: KS_GLOW }); V.lights.push({ x: P.x, y: P.y, r: 50, col: KS_LIGHT, a: 0.45, t0: b.L, life: 0.3 }); }
+  vgHalo(V, a, t, a.t0 + 0.9, b.L - 0.35, b.L + 0.15);
+  if (due('hit', b.L)) { const P = vgMid(V, b.tgt || a.target); vgStrike(V, b.tgt || a.target, b.L, { s: 0.9 }); V.lights.push({ x: P.x, y: P.y, r: 50, col: KS_LIGHT, a: 0.45, t0: b.L, life: 0.3 }); }
 };
 // ---- Procession
 VG_AFTER.vgProcess = function (V, a, t) { vgCue(a, t); };
@@ -578,8 +654,7 @@ VG_FX.vgProcess = function (V, a, t, due, dir) {
 // a lantern landing in a bloom on one of them
 function vgBurst(V, u, T, big) {
   const P = vgMid(V, u);
-  Fx.ring({ x: P.x, y: u.y, r0: 6, r1: 30 + 14 * big, life: 0.45, t0: T, tones: KS_GLOW });
-  Fx.ring({ x: P.x, y: P.y, r0: 4, r1: 20 + 10 * big, ry: 0.9, life: 0.3, t0: T, tones: KS_GLOW });
+  vgStrike(V, u, T, { s: 1 + 0.4 * big, life: 0.5 });          // (v0.89.1, plan 43, sheet C12: his light lands as rings stepping out, and pools on the floor)
   Fx.kind('vgShredF', { x: P.x, y: P.y, seed: Math.round(T * 30) % 97, t0: T, life: 0.6 });
   Fx.sparks({ x: P.x, y: P.y, dx: 0, dy: -1, n: 10 + 6 * big, speed: 120, t0: T, tones: KS_GLOW });
   V.lights.push({ x: P.x, y: P.y, r: 60 + 30 * big, col: KS_LIGHT, a: 0.5, t0: T, life: 0.35 });
@@ -616,7 +691,7 @@ VG_FX.vgDark = function (V, a, t, due, dir) {
     if (due('h' + i, b.L)) {
       const P = vgMid(V, T);
       Fx.sparks({ x: P.x, y: P.y, dx: dir, dy: -0.4, n: 10, speed: 130, t0: b.L, tones: ['#ffffff', '#fff4cc', '#3a3a46'] });
-      Fx.ring({ x: P.x, y: P.y, r0: 3, r1: 22, ry: 0.9, life: 0.25, t0: b.L, tones: KS_GLOW });
+      vgStrike(V, b.tgt || a.target, b.L, { s: 0.8 });          // (v0.89.1, plan 43, sheet C12: his light lands as rings stepping out, and pools on the floor)
       V.shake = { t0: b.L, amp: 3, len: 0.2 };
     }
   });
@@ -647,11 +722,13 @@ VG_AFTER.vgWick = function (V, a, t, v, p) {
   V.lights.push({ x: tip.x, y: tip.y, r: 30, col: KS_LIGHT, a: 0.25, t0: t, life: 1 / 30 });
 };
 VG_FX.vgWick = function (V, a, t, due, dir) {
+  vgHalo(V, a, t, a.t0 + 0.6, a.t0 + 1.3, a.t0 + 1.6);
   if (due('draw', a.t0 + 1.3)) Sfx.play('vgDrawFlame', a.t0 + 1.3 - t);
   a.blows.forEach((b, i) => {
     if (!due('h' + i, b.L)) return;
     const P = vgMid(V, b.tgt || a.target);
     Fx.slash({ x: P.x, y: P.y - (i ? -4 : 6), dir, t0: b.L - 0.02, a0: i ? -60 : 130, a1: i ? 120 : -50, r: 30, w: 4, life: 0.22, tones: ['#ffffff', '#fff4cc', '#d8a040'] });
+    vgStrike(V, b.tgt || a.target, b.L, { s: i ? 1 : 0.7 });          // (v0.89.1, plan 43, sheet C12: his light lands as rings stepping out, and pools on the floor)
     Fx.sparks({ x: P.x, y: P.y, dx: dir, dy: i ? -0.8 : 0.2, n: 12, speed: 140, t0: b.L, tones: KS_GLOW });
     V.lights.push({ x: P.x, y: P.y, r: 60, col: KS_LIGHT, a: 0.5, t0: b.L, life: 0.25 });
     V.shake = { t0: b.L, amp: 3, len: 0.2 };
@@ -666,11 +743,12 @@ VG_PLACE.vgHymn = function (V, a, t, v, p) { const W = vgHymnPath(a); vgWalkTo(v
 VG_AFTER.vgHymn = function (V, a, t) { vgCue(a, t); };
 VG_FX.vgHymn = function (V, a, t, due, dir) {
   const av = vgTv(V, a.actor);
+  vgHalo(V, a, t, a.t0 + 0.5, a.t0 + 1.2, a.t0 + 1.8, ['#ffffff', '#c8c8f0', '#6a6ab0']);
   if (due('sing', a.t0 + 1.2)) { Sfx.play('vgSing', a.t0 + 1.2 - t); for (let k = 0; k < 3; k++) Fx.ring({ x: av.x, y: av.y - 60, r0: 8, r1: 70 + k * 20, ry: 0.8, life: 1.0, t0: a.t0 + 1.2 + k * 0.3, tones: KS_GLOW }); }
   a.blows.forEach((b, i) => {
     const go = b.L - 0.9;
     if (due('n' + i, go)) { const L = ksLampAt(av), P = vgMid(V, b.tgt); Fx.kind('vgNoteF', { x0: L.x, y0: L.y, x1: P.x, y1: P.y, arc: 34, s: 2, T: ['#ffffff', '#e8e0ff', '#a8a0e0'], t0: go, life: 0.9 }); }
-    if (due('h' + i, b.L)) { const P = vgMid(V, b.tgt); Fx.ring({ x: P.x, y: P.y, r0: 3, r1: 24, ry: 0.9, life: 0.4, t0: b.L, tones: ['#ffffff', '#c8c8f0', '#6a6ab0'] }); V.lights.push({ x: P.x, y: P.y, r: 46, col: [210, 210, 255], a: 0.35, t0: b.L, life: 0.3 }); }
+    if (due('h' + i, b.L)) { const P = vgMid(V, b.tgt); vgStrike(V, b.tgt, b.L, { s: 0.8, T: ['#ffffff', '#c8c8f0', '#6a6ab0'] }); V.lights.push({ x: P.x, y: P.y, r: 46, col: [210, 210, 255], a: 0.35, t0: b.L, life: 0.3 }); }
   });
   const e = a.blows.length ? a.blows[a.blows.length - 1].L : a.t0 + 3;
   if (due('look', e + 2.9)) ksSay(V, a.actor, 'Rest. I\'ll keep watch.', e + 2.9, 1.6);

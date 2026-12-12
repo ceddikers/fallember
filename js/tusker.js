@@ -219,18 +219,25 @@ ART.tusker = {
     const T = q => ({ x: (q.x * ct - q.y * sn) * fx, y: (q.x * sn + q.y * ct) * 1.35 });       // drawn 1.35 times its build size       // mirrored, rocked about the feet
     // (turned round, it is going the other way: its legs stride the way it faces)
     const gl = p.gal || 0, ph = (away ? -p.gait : p.gait) * Math.PI * (1 - 0.5 * gl), bx = p.bx || 0;
-    const cr = Math.round(p.crouch), bob = Math.round(Math.abs(Math.sin(ph)) * (1.2 + 2.6 * gl));
+    // (v0.89.1, plan 43, sheet D13) the gallop as the user's sheet runs it: each pair of hooves is on the floor for less
+    // of the stride (lift: a foot leaves the floor sooner), so between the hind pair's push and the front pair's landing
+    // the whole boar is in the air, body stretched out; it rises in that flight and sinks onto the legs that catch it,
+    // the back gathering over its hind legs as they come through and reaching out as the front ones reach.
+    const th = ph * (1 + gl), lift = 0.35 * gl;
+    const sup = Math.max(0, -(Math.cos(th) + lift)) + Math.max(0, Math.cos(th) - lift), S0 = 1 - lift;          // how much of it is on its legs (0: in the air)
+    const fly = gl * clamp(1 - sup / (0.55 * S0), 0, 1), reach = gl * Math.sin(th - 0.4);
+    const cr = Math.round(p.crouch), bob = Math.round(Math.abs(Math.sin(ph)) * 1.2 * (1 - gl) + gl * (sup / S0 * 3 - fly * 7));
     const rot = (p.rear * 46 - p.lean + Math.sin(ph * 2 + 0.6) * 5 * gl) * D2R, piv = { x: -13, y: -16 };
     // a point of the body, rotated about the hips (up on its hind legs when rearing)
     const B = (x, y) => {
       const dx = x - piv.x, dy = y - piv.y, c = Math.cos(rot), s = Math.sin(rot);
-      return { x: bx + piv.x + dx * c + dy * s, y: piv.y - dx * s + dy * c + cr + bob };
+      return { x: bx + reach * 3.5 + piv.x + dx * c + dy * s, y: piv.y - dx * s + dy * c + cr + bob };
     };
     const neck = B(17, -28), ha = rot + p.head * D2R;
     const H = (x, y) => { const c = Math.cos(ha), s = Math.sin(ha); return { x: neck.x + x * c + y * s, y: neck.y - x * s + y * c }; };
     // the stride: diagonal pairs move together, by distance travelled
     // (galloping: each pair together, the near foot of a pair a moment ahead of the far one, a longer reach)
-    const step = (o, base) => ({ x: base + (4 + 6 * gl) * Math.sin(ph * (1 + gl) + o), y: -Math.max(0, Math.cos(ph * (1 + gl) + o)) * (2.5 + 4 * gl) });
+    const step = (o, base) => ({ x: base + (4 + 8 * gl) * Math.sin(th + o), y: -Math.max(0, Math.cos(th + o) + lift) / (1 + lift) * (2.5 + 4.5 * gl) });          // (v0.89.1: a longer reach, off the floor sooner)
     const hip = B(-14, -20), hipF = B(-11, -21), sh = B(12, -22), shF = B(15, -23);
     const g = (o, base) => { const s = step(o, base); return { x: s.x, y: s.y }; };
     const feet = { hind: g(0, -15), hindF: g(Math.PI * (1 - gl) + 0.5 * gl, -11), front: g(Math.PI, 13), frontF: g(Math.PI * gl + 0.5 * gl, 17) };
@@ -255,6 +262,25 @@ ART.tusker = {
 
 // (smoothing pass, 2026-12-06) keys run on through each other, holds settle; tail, ears and bristles drag after the body
 smoothArt(ART.tusker, { lag: { tail: 0.07, ear: 0.05, hackle: 0.08 }, hold: { crouch: 1, head: 3, lean: 1.5, bx: 1 } });
+
+// (v0.89.1, plan 43, sheet D13) What its charge and its gore throw up off the floor (the blows land when they did):
+//  - charge: grit kicked back off the hind hooves as it springs, a spurt of dust behind it at each stride of the gallop,
+//    the floor bursting out both ways under it as it rams, and a furrow of dust as it skids to a stop;
+//  - gore: dirt flicked back by the scraping hoof, and a shove of dust off the hind legs as it drives in.
+ART.tusker.actFx = function (V, a, t, due, dir) {
+  const v = V.of(a.actor), b = a.blows[0]; if (!v || !b) return;
+  const L = b.L, back = () => ({ x: v.x - dir * 22, y: a.actor.y });
+  if (a.id === 'charge') {
+    if (due('tkSpring', L - 0.43)) { const p = back(); Fx.dust({ x: p.x, y: p.y, dir: -dir, n: 7, t0: L - 0.43 }); if (typeof FX_KINDS !== 'undefined' && FX_KINDS.grit) Fx.kind('grit', { x: p.x, y: p.y - 6, n: 6, w: 10, floor0: p.y, life: 0.6, t0: L - 0.43 }); }
+    for (let k = 0; k < 4; k++) { const T = L - 0.33 + k * 0.085; if (due('tkGal' + k, T)) { const p = back(); Fx.dust({ x: p.x, y: p.y, dir: -dir, n: 3 + k, t0: T }); } }
+    if (due('tkRam', L)) { Fx.dust({ x: v.x + dir * 26, y: a.actor.y, dir, n: 8, t0: L }); Fx.dust({ x: v.x - dir * 4, y: a.actor.y, dir: -dir, n: 6, t0: L }); if (typeof FX_KINDS !== 'undefined' && FX_KINDS.grit) Fx.kind('grit', { x: v.x + dir * 24, y: a.actor.y - 4, n: 8, w: 16, floor0: a.actor.y, life: 0.8, t0: L }); }
+    for (let k = 0; k < 3; k++) { const T = L + 0.38 + k * 0.07; if (due('tkSkid' + k, T)) Fx.dust({ x: v.x + dir * 14, y: a.actor.y, dir, n: 4, t0: T }); }
+  }
+  if (a.id === 'gore') {
+    if (due('tkScrape', L - 0.32)) Fx.dust({ x: v.x + dir * 12, y: a.actor.y, dir: -dir, n: 5, t0: L - 0.32 });
+    if (due('tkDrive', L - 0.05)) { const p = back(); Fx.dust({ x: p.x, y: p.y, dir: -dir, n: 6, t0: L - 0.05 }); }
+  }
+};
 
 // ---------------------------------------------------------------- (plan 30) the life pass: how each foe comes on and falls
 // Small tools the foes' own entrances and falls share (ARRIVE, FALL: core.js; played by view.js). Here because this file

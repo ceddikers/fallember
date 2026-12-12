@@ -249,7 +249,11 @@ const RF_POSES = {
   shDraw2: RP({ py: 174, sw: -10, bend: 18, ha: 112, jaw: 0.05, nhx: 2, nhy: 84, fhx: -12, fhy: 86, glow: 1, breath: 1, claw: 1 }),
   sh1: RP({ py: 140, sw: 6, bend: -12, ha: 40, jaw: 1, nhx: -34, nhy: 64, fhx: -44, fhy: 52, glow: 1, breath: 0.2, claw: 1 }),
   sh1F: RP({ py: 142, sw: 10, bend: -14, ha: 36, jaw: 1, nhx: -38, nhy: 60, fhx: -48, fhy: 48, glow: 1, breath: 0.1, claw: 1 }),
-  sh2: RP({ py: 144, sw: 2, bend: -8, ha: 50, jaw: 0.85, nhx: -30, nhy: 66, fhx: -42, fhy: 56, glow: 1, claw: 1 }),
+  // (v0.89.1, plan 43: the second and third screams came out of a body that hardly moved) it swings back with the second,
+  // gulps air and bunches up, then throws itself into the last
+  sh2: RP({ py: 151, sw: -8, bend: -3, ha: 60, jaw: 0.95, nhx: -22, nhy: 72, fhx: -48, fhy: 62, glow: 1, claw: 1 }),
+  shGulp: RP({ py: 164, sw: -9, bend: 10, ha: 88, jaw: 0.25, nhx: -6, nhy: 78, fhx: -20, fhy: 80, glow: 0.9, breath: 0.8, claw: 0.7 }),
+  sh3J: RP({ py: 130, sw: 13, bend: -21, ha: 27, jaw: 1, nhx: -44, nhy: 50, fhx: -54, fhy: 38, glow: 1, claw: 1 }),
   sh3: RP({ py: 136, sw: 9, bend: -16, ha: 34, jaw: 1, nhx: -40, nhy: 58, fhx: -50, fhy: 46, glow: 1, claw: 1 }),
   sh3F: RP({ py: 140, sw: 4, bend: -10, ha: 46, jaw: 0.8, nhx: -30, nhy: 54, fhx: -40, fhy: 46, glow: 0.9, claw: 0.8 }),
   shShake: RP({ sw: -5, ha: 76, jaw: 0.3, glow: 0.7, claw: 0.4 }),
@@ -664,25 +668,20 @@ function rfBlob(q, cx, cy, r, ry, T, seed) {
     rfPx(q, cx + x, cy + y, d > 0.86 ? T[0] : T[1 + Math.floor(l * (T.length - 1))] || T[T.length - 1]);
   }
 }
-// A gob of venom thrown from its jaws (x0, y0) at t0, arcing down onto (x1, y1) at tB: one round body drawn out along
-// its flight into a teardrop, then a splash when it lands.
+// A gob of venom thrown from its jaws (x0, y0) at t0, arcing down onto (x1, y1) at tB. (v0.89.1, plan 43: it was a small ball
+// and a few beads.) In the air one long drop, its heart pale, stretched out along its own arc; where it lands it bursts up
+// in thick ropes of venom that fall back, and a little of it steams.
 FX_KINDS.rfGob = (q, e, u, dt, t) => {
-  const fly = e.tB - e.t0, k = clamp(dt / fly, 0, 1);
+  const fly = e.tB - e.t0, k = dt / fly, at = f => ({ x: lerp(e.x0, e.x1, f), y: lerp(e.y0, e.y1, f) - Math.sin(Math.PI * f) * e.arc }), T = [RF_VEN[0], RF_VEN[2], RF_VEN[3], RF_VEN[5]];
   if (k < 1) {
-    const x = lerp(e.x0, e.x1, k), y = lerp(e.y0, e.y1, k) - Math.sin(Math.PI * k) * e.arc;
-    const k2 = Math.max(0, k - 0.06), x2 = lerp(e.x0, e.x1, k2), y2 = lerp(e.y0, e.y1, k2) - Math.sin(Math.PI * k2) * e.arc;
-    const dx = x - x2, dy = y - y2, L = Math.hypot(dx, dy) || 1, r = e.r;
-    for (let i = 7; i >= 0; i--) rfBlob(q, x - dx / L * i * r * 0.4, y - dy / L * i * r * 0.4, r * (1 - i * 0.11), 1, RF_VEN, e.seed + i);          // (one drawn-out gob with a tail, not specks)
+    const pts = [];
+    for (let i = 0; i <= 10; i++) pts.push(at(Math.max(0, k - 0.34 * (1 - i / 10))));
+    efStreak(q, pts, w => e.r * (w < 0.75 ? Math.pow(w / 0.75, 1.4) : Math.sqrt(Math.max(0.1, 1 - ((w - 0.75) / 0.32) ** 2))), T);
     return;
   }
-  // the splash: a flat burst over him, its edge thrown out in a ring of thick drops that fall, then a pool that thins
-  const s = dt - fly, a = clamp(s / 0.12, 0, 1), fade = clamp((s - 0.35) / 0.4, 0, 1);
-  for (let i = 0; i < 6; i++) {
-    const h = j => hash2(i, j, e.seed), ang = Math.PI * (1.05 + h(1) * 0.9), sp = (10 + h(2) * 10) * e.r / 3;
-    const x = e.x1 + Math.cos(ang) * sp * easeOut(a) * 1.1, y = e.y1 + Math.sin(ang) * sp * 0.7 * easeOut(a) + 60 * s * s;
-    if (fade < 1 && y < e.floor) rfBlob(q, x, y, Math.max(1.5, (e.r * 0.5 + h(3) * 1.4) * (1 - fade)), 1.1, RF_VEN, e.seed + 9 + i);
-  }
-  if (fade < 1) rfBlob(q, e.x1, e.y1, e.r * (1.3 + 0.8 * a) * (1 - 0.5 * fade), 0.55, RF_VEN, e.seed + 30);
+  const s = dt - fly, big = e.r > 6;
+  if (s < 0.5) efJets(q, e.x1, e.y1 + 8, s + 0.03, T, e.seed, { n: big ? 13 : 9, v: big ? 300 : 230, g: 900, wide: 0.7, w: big ? 4.6 : 3.4, r0: 8, fall: Math.max(0, e.floor - e.y1 - 8) });
+  if (s > 0.12) efSmoke(q, e, e.x1, e.floor, big ? 22 : 14, big ? 30 : 20, clamp((s - 0.12) / 0.7, 0, 1), s, [RF_VEN[4], RF_VEN[3], RF_VEN[2], RF_VEN[1]], e.seed, { n: 4 });
 };
 // Three claw rakes across the target as the claws go through: clean pale cuts, gone in a fifth of a second
 FX_KINDS.rfClaw = (q, e, u) => {
@@ -749,23 +748,17 @@ FX_KINDS.rfCrack = (q, e, u, dt) => {
     }
   }
 };
-// Its shriek: rings of sound thrown out from its jaws toward them, each a broken arc (a few long pieces, not dots),
-// pale at its leading edge, widening and thinning as it goes
+// Its shriek: fronts of sound thrown out from its jaws at the one it screams at, one behind the other, each a thick bowed
+// edge, pale in front, shaking as it goes. (v0.89.1, plan 43: they were thin broken arcs that never got to anyone.) reach: how
+// far that one is; the first front is there as the blow lands (hit: that long after t0), and they blow on past.
 FX_KINDS.rfWave = (q, e, u, dt) => {
-  const T = ['#ffffff', '#e2ccff', '#a070e0', '#4a2080'];
-  for (let w = 0; w < (e.n || 3); w++) {
-    const s = dt - w * 0.07;
-    if (s < 0 || s > 0.5) continue;
-    const r = 6 + 260 * s, a = 1 - s / 0.5, half = 0.55;
-    for (let piece = 0; piece < 4; piece++) {
-      const a0 = e.ang - half + piece * (2 * half / 4) + 0.04, a1 = a0 + (2 * half / 4) * (0.55 + 0.35 * hash2(w, piece, e.seed)), n = Math.ceil(r * (a1 - a0));
-      for (let j = 0; j <= n; j++) {
-        const an = lerp(a0, a1, j / n), x = e.x + Math.cos(an) * r, y = e.y + Math.sin(an) * r * 0.7;
-        if (y > e.floor) continue;
-        rfPx(q, x, y, T[a > 0.7 ? 0 : a > 0.45 ? 1 : a > 0.2 ? 2 : 3]);
-        if (a > 0.45) rfPx(q, x - Math.cos(an), y - Math.sin(an) * 0.7, T[2]);
-      }
-    }
+  const T = ['#2a1048', '#6a30a8', '#c89cff', '#ffffff'];
+  for (let w = (e.n || 3) - 1; w >= 0; w--) {
+    const s = dt - w * 0.06;
+    if (s < 0 || s > 0.36) continue;
+    const r = 8 + (e.reach || 120) * s / (e.hit || 0.12), a = 1 - s / 0.36, half = 0.5 * (1 - 0.35 * clamp(s / 0.2, 0, 1)), pts = [];
+    for (let j = 0; j <= 22; j++) { const v = j / 22 * 2 - 1, an = e.ang + v * half, rr = r - v * v * r * 0.1 + Math.sin(j * 2.1 + dt * 60 + w) * 2.2 * a; pts.push({ x: e.x + Math.cos(an) * rr, y: e.y + Math.sin(an) * rr }); }
+    efStreak(q, pts, k => (4.6 - w) * a * Math.sin(clamp(k, 0.03, 0.97) * Math.PI), T);
   }
 };
 
@@ -859,7 +852,7 @@ ART.roof.actFx = function (V, a, t, due, dir) {
       const tv = tgtOf(b);
       if (!tv || !due('scr' + i, b.L - 0.12)) return;
       const T0 = b.L - 0.12, m = rfStagePt(av, poseNow(V.dispTime ? V.dispTime(a, b.L) : b.L), mouth, a.actor.x);
-      Fx.kind('rfWave', { x: m.x, y: m.y, ang: Math.atan2(tv.y - 22 - m.y, tv.x - m.x), floor: av.y + 30, n: i === 2 ? 4 : 3, t0: T0, life: 0.7, seed: 71 + i });
+      Fx.kind('rfWave', { x: m.x, y: m.y, ang: Math.atan2(tv.y - 22 - m.y, tv.x - m.x), reach: Math.hypot(tv.x - m.x, tv.y - 22 - m.y), hit: 0.12, floor: av.y + 30, n: i === 2 ? 4 : 3, t0: T0, life: 0.55, seed: 71 + i });
       V.lights.push({ x: m.x, y: m.y, r: 34, col: [200, 150, 255], a: 0.25, t0: T0, life: 0.2 });
       V.shake = { t0: b.L, amp: i === 2 ? 3 : 2 };
     });
@@ -919,6 +912,115 @@ ART.roof.actFx = function (V, a, t, due, dir) {
     if (due('hook', b.L + 1.34)) { Fx.kind('rfGrit', { x: strike.x + 6, t0: b.L + 1.34, life: 1.0, n: 5, w: 40, floor: av.y, seed: 93 }); Sfx.play('rfTick', b.L + 1.34 - t); }
   }
 };
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) its effects renewed
+// Up to the Sable bar, in its own stuff: violet venom, grey mine rock, the lamp-light of its six eyes. The mine goes dark
+// while it is up in the roof over them (only its eyes are lit) and the lamps gutter while it screams; each claw blow
+// bursts in its violet; the crash of Roof Fall is a set piece of its own (a white-violet flash, a ragged burst of rock
+// and venom, a pall of rock dust rolling out low along the floor); venom leaves a pool that bubbles and dries.
+const RF_HIT = ['#ffffff', '#f4e4ff', '#d2a2ff', '#9e4ee0', '#6a1e9e', '#14041e'];          // Fx.burst in its venom
+const rfQ = (q, a) => { q.globalAlpha = Math.round(clamp(a, 0, 1) * 4) / 4; };
+if (typeof FX_FLOOR !== 'undefined') { FX_FLOOR.add('rfDark'); FX_FLOOR.add('rfPool'); }
+Object.assign(FX_KINDS, {
+  // the mine darkening (k at the peak); flick: the lamps guttering, every few frames a darker one
+  rfDark(q, e, u, dt) {
+    let k = (e.k || 0.35) * smooth(clamp(dt / 0.3, 0, 1)) * (1 - smooth(clamp((u - 0.8) / 0.2, 0, 1)));
+    if (e.flick && hash2(Math.floor(dt * 20), 1, e.seed || 3) < 0.35) k *= 1.8;
+    if (k <= 0.01) return;
+    q.save(); q.globalAlpha = Math.min(0.8, k); q.fillStyle = '#06030c'; q.fillRect(-40, -40, AW + 80, AH + 80); q.restore();
+  },
+  // a pool of venom on the floor where a gob burst: flat, its rim lit, bubbles that swell and pop, drying from the edge
+  rfPool(q, e, u, dt) {
+    const rx = e.r * (0.6 + 0.4 * easeOut(clamp(dt / 0.15, 0, 1))) * (1 - 0.5 * clamp((u - 0.5) / 0.5, 0, 1)), ry = rx * 0.3;
+    rfQ(q, u < 0.6 ? 0.75 : 0.5);
+    for (let y = -Math.ceil(ry); y <= Math.ceil(ry); y++) for (let x = -Math.ceil(rx); x <= Math.ceil(rx); x++) {
+      const d = Math.hypot(x / rx, y / ry) + (hash2(x, y, e.seed) - 0.5) * 0.15;
+      if (d > 1) continue;
+      rfPx(q, e.x + x, e.y + y, d > 0.82 ? (y < 0 ? RF_VEN[3] : RF_VEN[1]) : d > 0.5 ? RF_VEN[2] : RF_VEN[1]);
+    }
+    rfQ(q, 1);
+    for (let i = 0; i < 4; i++) {
+      const ph = (dt * (1.4 + hash2(i, 2, e.seed)) + hash2(i, 3, e.seed)) % 1, bx = e.x + (hash2(i, 4, e.seed) - 0.5) * rx * 1.2, by = e.y + (hash2(i, 5, e.seed) - 0.5) * ry;
+      if (u > 0.8) break;
+      if (ph < 0.8) { const r = Math.round(ph * 2); rfPx(q, bx, by - r, RF_VEN[4]); if (r) rfPx(q, bx + 1, by - r, RF_VEN[3]); }
+      else if (ph < 0.9) { rfPx(q, bx - 1, by - 3, RF_VEN[5]); rfPx(q, bx + 2, by - 3, RF_VEN[4]); }
+    }
+  },
+  // the crash: a ragged burst of grey rock light shot through with venom, its points long and uneven, flung chunks
+  rfBurst(q, e, u, dt) {
+    const grow = easeOut(clamp(dt / 0.07, 0, 1)), R = e.r * grow * (1 - 0.3 * u), N = 9, hole = u > 0.3 ? (u - 0.3) / 0.7 : 0;
+    const T = ['#ffffff', '#e8dcf6', '#b4aebc', '#9e4ee0', '#3a3442'];
+    const sp = an => { const f = (an / TAU + 1) * N, i = Math.floor(f) % N, w = f % 1; return lerp(0.4 + 0.6 * hash2(i, 1, e.seed), 0.4 + 0.6 * hash2((i + 1) % N, 1, e.seed), w) * (0.6 + 0.4 * Math.abs(Math.cos(w * Math.PI))); };
+    const ri = Math.ceil(R) + 1;
+    rfQ(q, 1 - Math.max(0, u - 0.5) * 1.6);
+    for (let y = -ri; y <= Math.ceil(ri * 0.7); y++) for (let x = -ri; x <= ri; x++) {
+      const s = sp(Math.atan2(y, x) + Math.PI), d = Math.hypot(x, y) / Math.max(1, R);
+      if (d > s || d < hole * s) continue;
+      const k = d / s, vein = hash2(Math.round(Math.atan2(y, x) * 6), 2, e.seed) < 0.3 && k > 0.4;
+      rfPx(q, e.x + x, e.y + y, k < 0.3 && u < 0.35 ? T[0] : vein ? T[3] : k < 0.6 ? T[1] : k < 0.88 ? T[2] : T[4]);
+    }
+    for (let i = 0; i < 8; i++) {
+      const h = j => hash2(i, j, e.seed + 5), an = Math.PI * (1.1 + 0.8 * h(1)), v = e.r * (3 + 3 * h(2)), x = e.x + Math.cos(an) * v * dt, y = e.y + Math.sin(an) * v * dt + 260 * dt * dt;
+      if (y > e.floor) continue;
+      rfPx(q, x, y, T[2]); rfPx(q, x + 1, y, T[4]); rfPx(q, x, y + 1, T[4]);
+    }
+    rfQ(q, 1);
+  },
+  // the paths of the claws that strike, as they are drawn: three long cuts of pale violet side by side, following the limb
+  // through the swing, thinning away behind it. pick: which limb (the one that gets to them)
+  rfSlash(q, e, u, dt, t) {
+    const a = e.act, av = a && View.of(a.actor);
+    if (!av) return;
+    const K = actionKeys(a), now = Math.min(View.dispTime ? View.dispTime(a, t) : t, e.t1), out = clamp((t - e.t1) / Math.max(0.01, e.t0 + e.life - e.t1), 0, 1), from = lerp(e.t0, e.t1, out * 0.9), pts = [];
+    for (let i = 0; i <= 14; i++) pts.push(rfStagePt(av, poseAt(K, RF_POSES, 'idle', lerp(from, Math.max(from, now), i / 14)), e.pick, av.x));
+    const A = pts[pts.length - 4], B = pts[pts.length - 1], L = Math.hypot(B.x - A.x, B.y - A.y) || 1, nx = -(B.y - A.y) / L, ny = (B.x - A.x) / L;
+    if (Math.hypot(pts[0].x - B.x, pts[0].y - B.y) < 4) return;
+    // (the middle claw leads; the outer two start later and bow out from it, so it reads as a hand and not a beam)
+    const len = Math.hypot(pts[0].x - B.x, pts[0].y - B.y), bow = Math.min(26, len * 0.24) * (nx < 0 ? -1 : 1);
+    for (const c of [-1, 1, 0]) efStreak(q, pts.slice(c ? (c > 0 ? 5 : 3) : 0).map((P, i, Q) => { const f = i / (Q.length - 1), o = c * 6 * (0.5 + 0.5 * f) + bow * Math.sin(f * Math.PI); return { x: P.x + nx * o, y: P.y + ny * o }; }), k => (c ? 1.1 : 1.9) * Math.sin(Math.min(1, k * 1.04) * Math.PI * 0.8) * (1 - 0.8 * out), [RF_VEN[2], RF_VEN[4], RF_VEN[5]]);
+  },
+  // a pall of rock dust rolling out low along the floor both ways from the crash, grey-violet, settling
+  rfPall(q, e, u, dt) { efSmoke(q, e, e.x, e.y, e.w, 17, u, dt, ['#b4aebc', '#7c7488', '#4c4558', '#2a2434'], e.seed, { n: 11, low: true }); },
+});
+{
+  const old = ART.roof.actFx;
+  ART.roof.actFx = function (V, a, t, due, dir) {
+    old.call(this, V, a, t, due, dir);
+    const av = V.of(a.actor);
+    if (!av) return;
+    const live = i => !(a.done && i >= a.bi), tgtOf = b => V.of(b.tgt || a.target), id = a.id;
+    const hit = (tv, b, r, k) => { if (tv && live(k) && due('n43h' + k, b.L)) { Fx.burst({ x: tv.x, y: tv.y - 20, r, t0: b.L, tones: RF_HIT }); V.lights.push({ x: tv.x, y: tv.y - 20, r: r * 3, col: [180, 110, 255], a: 0.22, t0: b.L, life: 0.14 }); } };
+    // its claws and jaws: each blow bursts in its violet (the rocks and the gobs have their own)
+    if (['rfRake', 'rfSweep', 'rfThrash', 'rfFrenzy'].includes(id)) a.blows.forEach((b, i) => hit(tgtOf(b), b, b.def.smash || (id === 'rfRake' && i === 2) ? 14 : 9, i));
+    // the claws' own paths through every rake, sweep and stab: whichever limb is drawn reaching them
+    if (['rfRake', 'rfSweep', 'rfThrash', 'rfFrenzy'].includes(id)) a.blows.forEach((b, i) => {
+      const tv = tgtOf(b);
+      // (the Long Sweep is one swing through all three of them: one trail, with its first hit)
+      if (b.def.bite || (id === 'rfSweep' && i) || !tv || !live(i) || !due('n43c' + i, b.L - 0.16)) return;
+      const J0 = poseAt(actionKeys(a), RF_POSES, 'idle', b.L), from = id === 'rfSweep' ? 0.18 : 0.11, picks = [0, 1].map(n => J => J.arms[n].hand);
+      if (b.def.limb === 'leg') for (const n of rfJoints(J0).legs.map((l, n2) => (l.front ? n2 : -1)).filter(n2 => n2 >= 0)) picks.push(J => J.legs[n].foot);
+      const use = b.def.smash ? picks.slice(0, 2) : [picks.map(f => [f, (p => Math.hypot(p.x - tv.x, p.y - tv.y + 20))(rfStagePt(av, J0, f, av.x))]).sort((m, n) => m[1] - n[1])[0][0]];
+      for (const pick of use) Fx.kind('rfSlash', { act: a, pick, t0: b.L - from, t1: b.L + 0.06, life: from + (id === 'rfSweep' ? 0.16 : 0.3) });
+    });
+    // everything that comes down with its weight throws the mine's dust up
+    const heavy = (key, T, tv, w) => { if (tv && due('n43d' + key, T)) { Fx.kind('rfPall', { x: tv.x, y: tv.y + 2, w, t0: T + 0.03, life: 1.2, seed: 130 + w }); Fx.kind('rfBurst', { x: tv.x, y: tv.y - 10, r: w * 0.38, floor: tv.y + 2, t0: T, life: 0.36, seed: 140 + w }); } };
+    a.blows.forEach((b, i) => { if (live(i) && (b.def.smash || (id === 'rfRake' && i === 2) || b.def.kick || (b.def.drop && !(typeof fightEscaped === 'function' && fightEscaped(a))))) heavy(i, b.L, tgtOf(b), b.def.smash ? 52 : 42); });
+    // venom: a pool where each gob bursts, bubbling and drying
+    if (id === 'rfRain' || id === 'rfLob') a.blows.forEach((b, i) => { const tv = tgtOf(b); if (tv && live(i) && due('n43pool' + i, b.L + 0.1)) Fx.kind('rfPool', { x: tv.x + (i % 2 ? 4 : -4), y: tv.y + 2, r: b.def.big ? 16 : 10, t0: b.L + 0.1, life: 2.4, seed: 110 + i }); });
+    // Shriek: the lamps gutter while it screams
+    if (id === 'rfShriek' && a.blows[0] && due('n43dark', a.blows[0].L - 0.3)) { const bl = a.blows[a.blows.length - 1]; Fx.kind('rfDark', { t0: a.blows[0].L - 0.3, life: bl.L - a.blows[0].L + 0.8, k: 0.22, flick: true, seed: 7 }); }
+    // Roof Fall: the mine goes dark as it goes up into the roof (its eyes the only light); the crash a set piece
+    if (id === 'rfFall' && live(0)) {
+      const b0 = a.blows[0], tv = tgtOf(b0);
+      if (due('n43dark', a.t0 + 0.6)) Fx.kind('rfDark', { t0: a.t0 + 0.6, life: b0.L - a.t0 - 0.6 + 0.25, k: 0.5, seed: 9 });
+      if (tv && due('n43crash', b0.L)) {
+        Fx.kind('rfBurst', { x: tv.x, y: tv.y - 14, r: 30, floor: tv.y + 2, t0: b0.L, life: 0.55, seed: 121 });
+        Fx.kind('rfPall', { x: tv.x, y: tv.y + 1, w: 70, t0: b0.L + 0.05, life: 1.8, seed: 123 });
+        if (typeof HeroFx !== 'undefined') HeroFx.flashes.push({ t0: b0.L, life: 0.08, col: '#efe0ff', a: 0.4 });
+      }
+    }
+  };
+}
 
 // ---------------------------------------------------------------- its voice
 if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {

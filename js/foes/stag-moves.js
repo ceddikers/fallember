@@ -1,5 +1,5 @@
 'use strict';
-// White Stag: its moves, its kit and a test fight (data only: tools/check.js loads this in Node). docs/plan/16-monsters.md
+// White Stag: its moves, its kit and a test fight (data only: tools/check.js loads this in Node). docs/plan/done/16-monsters.md
 // Act 2's elite. Its trick is the act's: Evasion 55, so clean strings can miss until the duelist's Marks wear it
 // down (engine.js fightEva). Drawn in js/foes/stag.js; this replaces act2.js's stand-in (stGore, stCharge, stFrenzy).
 

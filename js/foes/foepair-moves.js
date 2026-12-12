@@ -58,7 +58,7 @@ Object.assign(MOVES, {
   // the wheel come from the plan (fpWedgePlan).
   fpWedge: {
     name: 'Wedge and Wheel', who: 'quarryox', ranged: true, delay: 1.3, banner: true, pair: { foe: true, who: 'sackhead', keys: [] }, fp: 'ww',
-    lead: [[0.4, 'spSet', 0.35], [0.95, 'spLift', 0.45, 'out'], [1.25, 'spTop', 0.3], [1.45, 'fpQxDrive', 0.16, 'in'], [1.68, 'fpQxDriveF', 0.22, 'out'], [1.9, 'fpQxLean', 0.2]],
+    lead: [[0.34, 'spSet', 0.3], [0.64, 'spCrouch', 0.28], [0.95, 'spLift', 0.31, 'out'], [1.16, 'spSway', 0.21], [1.32, 'spCoil', 0.16], [1.45, 'fpQxDrive', 0.13, 'in'], [1.56, 'spSlamB', 0.11, 'out'], [1.71, 'fpQxDriveF', 0.15], [1.9, 'fpQxLean', 0.19]],
     blows: [
       { at: 2.4, input: 'guard', wt: 9, str: 0.8, wind: -0.6, sfx: 'qxHeave', body: true, fpSlab: true,
         keys: [[-0.28, 'fpQxPry0', 0.2, 'out'], [0, 'fpQxPry', 0.1, 'in'], [0.25, 'fpQxPryF', 0.25, 'out']] },

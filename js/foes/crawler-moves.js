@@ -1,5 +1,5 @@
 'use strict';
-// Mine Crawler (area 1 act 3): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/16-monsters.md
+// Mine Crawler (area 1 act 3): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/done/16-monsters.md
 // A giant centipede of Hollowdeep Mine (js/foes/crawler.js draws it). Act 3's trick is "out of reach and harms": it climbs
 // out of sight and drops on you from the ceiling, and its bites and spit poison.
 //   Drop Bite     one heavy bite from above, poison. It climbs off the top of the screen, grit falls as it crosses the
@@ -26,11 +26,11 @@ Object.assign(MOVES, {
     lead: [[0.14, 'run0', 0.14], [0.42, 'run1', 0.28, 'lin'], [0.62, 'run2', 0.2, 'out']],
     blows: [
       { at: 1.86, input: 'guard', wt: 7, str: 0.6, body: true, wind: -0.95, sfx: 'mcRattle', slam: true,
-        keys: [[-0.74, 'lsCoil1', 0.48], [-0.16, 'lsCoil2', 0.58], [0, 'ls1', 0.16, 'in'], [0.14, 'ls1F', 0.14, 'out']] },
+        keys: [[-0.74, 'lsCoil1', 0.48], [-0.2, 'lsCoil2', 0.54], [-0.1, 'lsOver1', 0.1, 'in'], [-0.045, 'lsDive1', 0.055, 'lin'], [0, 'ls1', 0.045, 'lin'], [0.14, 'ls1F', 0.14, 'out']] },
       { at: 2.2, input: 'guard', wt: 4, str: 0.35, body: true, wind: -0.16, sfx: 'mcClick',
         keys: [[-0.1, 'ls2A', 0.08], [0, 'ls2', 0.1, 'in'], [0.14, 'ls2F', 0.14, 'out']] },
       { at: 3.06, input: 'guard', wt: 9, str: 0.8, body: true, wind: -0.6, sfx: 'mcRattle', slam: true,
-        keys: [[-0.18, 'lsCoil3', 0.52], [0, 'ls3', 0.18, 'in'], [0.16, 'ls3F', 0.16, 'out']] },
+        keys: [[-0.22, 'lsCoil3', 0.48], [-0.11, 'lsOver3', 0.11, 'in'], [-0.05, 'lsDive3', 0.06, 'lin'], [0, 'ls3', 0.05, 'lin'], [0.16, 'ls3F', 0.16, 'out']] },
     ],
     tail: [[0.4, 'lsGather', 0.24], [0.62, 'backA', 0.2], [1.02, 'backB', 0.4, 'lin'], [1.2, 'idle', 0.18, 'out']], end: 1.22,
   },
@@ -84,9 +84,9 @@ Object.assign(MOVES, {
     lead: [[0.24, 'spRear', 0.24]],
     blows: [
       { at: 1.5, input: 'guard', wt: 6, str: 0.7, body: true, inflict: { id: 'poison', n: 3 }, wind: -0.95, sfx: 'mcGurgle', spit: -0.3,
-        keys: [[-0.92, 'spDraw', 0.34], [-0.36, 'spCoil', 0.56], [-0.3, 'spThrow', 0.06, 'in'], [0, 'spFollow', 0.3, 'out']] },
+        keys: [[-0.98, 'spDraw', 0.28], [-0.8, 'spGulp', 0.18], [-0.62, 'spGulp2', 0.18], [-0.36, 'spCoil', 0.26], [-0.3, 'spThrow', 0.06, 'in'], [-0.18, 'spWhip', 0.12, 'out'], [0, 'spBack', 0.18], [0.2, 'spFollow', 0.2]] },
     ],
-    tail: [[0.44, 'idle', 0.4]], end: 0.46,
+    tail: [[0.44, 'idle', 0.24]], end: 0.46,
   },
 });
 Object.assign(KITS, {

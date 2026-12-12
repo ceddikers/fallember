@@ -1,5 +1,5 @@
 'use strict';
-// Ash Jackal (area 2 act 1): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/16-monsters.md
+// Ash Jackal (area 2 act 1): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/done/16-monsters.md
 //
 // A pack hunter of the Ashfall Steppe that hides in ash clouds. Lean and fast: each move has its own rhythm.
 //   ajNip   Dart Nip      a coil on its haunches, then one very fast dash and a snap. 1 hit, lands 0.5 s in.

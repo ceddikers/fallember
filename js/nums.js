@@ -298,7 +298,7 @@ const Nums = {
   // Draws every number and word. o.hidden: the names and health over the enemies are put away (a counter
   // or an ultimate has the camera), so the numbers sit lower. o.minY: nothing goes above this line.
   draw(t, o = {}) {
-    const g = UI.g, minY = o.minY || 36, live = View.nums.filter(e => t >= e.t0 && t < e.t0 + e.life);
+    const g = UI.g, minY = o.minY || 36, live = View.nums.filter(e => t >= e.t0 && t < e.t0 + e.life && View.of(e.u));          // (2026-12-12: not over someone who swapped out on the same frame: Burn at a turn's start, then auto-battle's swap, stopped the drawing)
     // where each one belongs: over its fighter, stacked; a stack that would run off the top is let down
     const slot = e => {
       const v = View.of(e.u), tg = v.tag ? View.toUI(v.tag.x, v.tag.y) : { x: e.u.x, y: e.u.y - 60 };

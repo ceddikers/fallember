@@ -30,7 +30,12 @@ const Stage = {
     const F = typeof FIELDS !== 'undefined' ? FIELDS[id] : null;
     this.field = id;
     let c = this.cache[id];
-    if (!c) { if (F && F.paint) F.paint(this); else this.build(); c = this.cache[id] = { bg: this.bg, front: this.front }; }
+    if (!c) {
+      if (typeof fieldWound === 'function') fieldWound.rec = [];          // (v0.89.1, plan 43) the wounds it paints, to bring to life (WoundLive, js/fields.js)
+      if (F && F.paint) F.paint(this); else this.build();
+      c = this.cache[id] = { bg: this.bg, front: this.front, wounds: typeof fieldWound === 'function' ? fieldWound.rec : null };
+      if (typeof fieldWound === 'function') fieldWound.rec = null;
+    }
     // (v0.56.0) after painting: the light-engine fields declare their lanterns and pools as they paint
     if (F) { this.lanterns = F.lanterns || []; this.sun = F.sun; Light.amb = F.amb; Light.sunCol = F.sunCol || null; Light.extra = F.lights || null; }
     this.bg = c.bg; this.front = c.front;
@@ -204,10 +209,12 @@ const SW = 32, SD = 20;
     // (v0.40.0) the field's moving parts behind the fighters (js/fields-anim.js)
     const A = typeof FIELD_ANIM !== 'undefined' && FIELD_ANIM[this.field], t = App.wall || 0;
     if (A) { if (A.tick) A.tick(t); if (A.under) A.under(g, t); if (A.back) Lens.chunky(q => A.back(q, t)); }
+    if (typeof WoundLive !== 'undefined' && WoundLive.of()) Lens.chunky(q => WoundLive.back(q, t));          // (v0.89.1, plan 43) embers dripping off the wound
   },
   drawFront(g) {
     const A = typeof FIELD_ANIM !== 'undefined' && FIELD_ANIM[this.field], t = App.wall || 0;
     if (A && A.glow) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; A.glow(g, t); g.restore(); }
+    if (typeof WoundLive !== 'undefined' && WoundLive.of()) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; WoundLive.glow(g, t); g.restore(); }          // (v0.89.1, plan 43) the wound breathing
     if (A && A.front) Lens.chunky(q => A.front(q, t));
     g.imageSmoothingEnabled = false; g.drawImage(this.front, -this.M, -this.M);
   },

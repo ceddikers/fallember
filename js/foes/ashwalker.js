@@ -57,6 +57,25 @@ AWK.head = [
   '...cCCccmmccCc..',
   '...cCCCCCCCCCCc.',
 ];
+// (2026-12-13, plan 27 scene 4) the head once its mask has come off: the hood, and a smaller mask in the dark of it
+AWK.head2 = [
+  '................',
+  '......cccc......',
+  '.....cCCCCc.....',
+  '....cCCCCCCc....',
+  '....cCCCCCCCc...',
+  '...cCCccccccCc..',
+  '...cCceeeeeeCc..',
+  '...cCeemNNNmec..',
+  '...cCeNNWWNMec..',
+  '...cCeNeNNeMec..',
+  '...cCeMNNNNmec..',
+  '...cceemMMmeec..',
+  '...cccceeeeecc..',
+  '....cccccccccc..',
+  '...cCCccmmccCc..',
+  '...cCCCCCCCCCCc.',
+];
 AWK.torso = [
   '.....tTTTTt.....',
   '...rtTTTTTTtr...',
@@ -296,9 +315,9 @@ ART.ashwalker = {
     // a pouch and a string of clay tokens on the rope belt
     prPart(); prEll({ x: hx - 4, y: G.hipY + 1 }, 2, 2.2, R.rope);
     for (const k of [2, 4]) prDot({ x: hx + k, y: G.hipY + 1 + (k >> 1) }, R.clay.m);
-    castHead(AWK, G, AWK.head, ch, p.tip);
+    castHead(AWK, G, p.mask2 ? AWK.head2 : AWK.head, ch, p.tip);          // (mask2, noHat: the scene in js/area2-story.js)
     // the hat: a low flat crown and a brim wider than the shoulders, sagging at its ends, tipping with the head
-    { const k = Math.round(p.tip / 8), cx = G.headX + 8 + k, by = G.headY + 3 + Math.abs(k), H = R.hat;
+    if (!p.noHat) { const k = Math.round(p.tip / 8), cx = G.headX + 8 + k, by = G.headY + 3 + Math.abs(k), H = R.hat;
       prPart(); prPoly([{ x: cx - 6, y: by }, { x: cx - 5, y: by - 5 }, { x: cx + 5, y: by - 5 }, { x: cx + 6, y: by }], H, 0.6);
       prLine({ x: cx - 5, y: by - 1 }, { x: cx + 5, y: by - 1 }, R.clay.d, true);          // (the band)
       prPart(); prPoly([{ x: cx - 17, y: by + 3 + k }, { x: cx - 13, y: by + 0.5 + k * 0.6 }, { x: cx - 6, y: by - 0.6 }, { x: cx + 6, y: by - 0.6 }, { x: cx + 13, y: by + 0.5 - k * 0.6 }, { x: cx + 17, y: by + 3 - k },
@@ -646,4 +665,84 @@ if (typeof View !== 'undefined') {
     }
     return r;
   };
+}
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) THE ASHWALKER'S RENEWAL
+// Its signature: the glaive drags ash after it in a solid crescent, cream at the edge and soot within; lit, the same
+// crescent burns. Its ash hangs in real billows. Uses A2FX (js/foes/jackal2-fx.js).
+if (A1FX.on) {
+  const FLAKE = ['#f6efe0', '#d6cab6', '#a2958a', '#625761', '#2e2830'];
+  const blast = o => Fx.kind('a2Blast', Object.assign({ floor: true, life: 0.85, seed: 1, T: FLAKE, hot: 0 }, o)), flakes = (x, y, t0, n, fy, o) => Fx.kind('a2Flakes', Object.assign({ x, y, w: 24, h: 30, n, t0, life: 1.9, fy, T: FLAKE, seed: Math.floor(t0 * 43) & 255 }, o));
+  // the crescent of ash behind the blade: widest just behind it, drawn in to the tip's path as it ages, its tail torn
+  FX_KINDS.awSmear = (q, e, u, dt) => {
+    const a = e.act, T = e.t0 + dt; if (!a || !View.of(a.actor)) return;
+    const now = Math.min(View.dispTime(a, T), e.t1 == null ? 1e9 : e.t1), done = clamp((View.dispTime(a, T) - now) / 0.14, 0, 1), N = 30, W = e.w * 1.25; if (done >= 1) return;
+    let pr = null;
+    for (let j = 0; j <= N; j++) {
+      const age = j / N, tj = now - W * age; if (tj < e.t0 - 0.02) break;
+      const h = awAt(a, tj, AW_TIP + 1, 2, true), m = awAt(a, tj, AW_POLE + 1, 2, true);
+      if (pr) {
+        const st = Math.max(1, Math.ceil(Math.hypot(h.x - pr.h.x, h.y - pr.h.y) * 1.15));
+        for (let s = 0; s < st; s++) {
+          const f = s / st, g = (j - 1 + f) / N, hx = lerp(pr.h.x, h.x, f), hy = lerp(pr.h.y, h.y, f), mx = lerp(pr.m.x, m.x, f), my = lerp(pr.m.y, m.y, f), L = Math.max(1, Math.hypot(hx - mx, hy - my)), w0 = 0.05 + 0.92 * Math.pow(g, 0.8);
+          for (let r = Math.floor(L * w0); r <= L; r++) {
+            const w = r / L, z = (w - w0) / (1 - w0 + 0.01), n = A2FX.vn(g * 13 + e.seed, w * 5, e.seed); if (n < g * 0.75 - 0.16 + done * 1.1 - z * 0.15) continue;
+            q.fillStyle = w > 0.93 && g < 0.75 ? FLAKE[0] : w > 0.8 ? FLAKE[g < 0.4 ? 1 : 2] : z > 0.4 ? FLAKE[n > 0.62 ? 2 : 3] : FLAKE[n > 0.7 ? 3 : 4]; q.fillRect(Math.round(lerp(mx, hx, w)), Math.round(lerp(my, hy, w)), 1, 1);
+          }
+        }
+      }
+      pr = { h, m };
+    }
+  };
+  // The Ash Curtain, drawn again: a wall of billows boiling up out of the kick, its foot and top uneven. It hangs and
+  // rolls; the cut blows it open from the middle and it drifts apart. The frames are kept, 12 a second.
+  FX_KINDS.awCurtain = (q, e, u, dt) => {
+    const f = Math.floor(dt * 12), W = Math.abs(e.x1 - e.x0) / 2, d = Math.sign(e.x1 - e.x0), mx = Math.round((e.x0 + e.x1) / 2), tc = e.tc - e.t0, ox = Math.round(e.cx - mx), x0 = Math.round(-W - 30), y0 = -Math.round(e.h + 26), w = Math.round(W * 2 + 60), h = -y0 + 8;
+    const c = A2FX.keep(['aw', Math.round(W), d, ox, tc.toFixed(2), f].join(), x0, y0, w, h, put => {
+      const s = (f + 0.5) / 12, go = clamp((s - tc) / (e.life - tc), 0, 1), L = [];
+      for (let i = 0; i < 130; i++) {
+        const z = j => hash2(i, j, 41), col = (i % 13 + 0.5 + (z(1) - 0.5) * 1.6) / 13 * 2 - 1, top = e.h * (0.72 + 0.28 * Math.cos(col * 1.5)) * (0.8 + 0.3 * A2FX.vn(col * 3 + 8, 2, 4)), near = clamp(s * 5 - Math.abs(col * W - d * -W * 0.4) / W * 0.8, 0, 1); if (near <= 0) continue;
+        const ph = ((Math.floor(i / 13) + z(3)) / 10 + s * 0.1) % 1, y = -top * ph * easeOut(near), r = (6 + 8 * z(4) * z(4)) * (0.45 + 0.55 * easeOut(near)) * (1 - 0.35 * ph); let X = col * W * (0.75 + 0.25 * near) + Math.sin(s * 2.4 + i) * 2, Y = y - r * 0.2;
+        if (go > 0) { const ex = X - ox, ey = Y + 28, l = Math.hypot(ex, ey) || 1, p = easeOut(go) * (34 / (1 + l * 0.04)); X += ex / l * p * 1.5; Y += ey / l * p * 0.8 - go * 8; }
+        L.push([X, Y, r * (1 - go * 0.25)]);
+      }
+      L.sort((a, b) => a[1] - b[1]); if (L.length) A2FX.paintCloud(put, x0, y0, w, h, L, ['#b5a999', '#8f8378', '#6e6366', '#51474f', '#352d37'], clamp(go * 1.25, 0, 1), null, 44, { melt: 0.28, grain: 0.95, rise: s * 34, rag: (x, y) => clamp((-y / e.h - 0.5) / 0.5, 0, 1) * 0.72 + clamp(Math.abs(x) / W - 0.82, 0, 1) * 1.2 });
+    });
+    q.globalAlpha = 1; q.drawImage(c.cv, mx + x0, Math.round(e.y) + y0);
+    // its shape in the ash: the hat's brim gives it away, darker as it comes
+    const T = e.t0 + dt; if (T < e.ts || T >= e.tc || !e.act) return; const v = View.of(e.act.actor); if (!v) return;
+    const k = clamp((T - e.ts) / 0.14, 0, 1), X = Math.round(v.x), Y = Math.round(v.y); q.globalAlpha = 0.25 + 0.55 * k; q.fillStyle = '#17131a';
+    for (let y = -58; y <= -4; y++) { const hw = y < -52 ? 4 : y < -49 ? 6 : y < -46 ? 15 : y < -40 ? 5 : y < -22 ? 7 + (y + 40) * 0.1 : 9 + (y + 22) * 0.2, sh = Math.round((A2FX.vn(y * 0.4, T * 6, 3) - 0.5) * 3); q.fillRect(X - Math.round(hw) + sh, Y + y + 4, Math.round(hw) * 2, 1); }
+    q.globalAlpha = 1;
+  };
+  // ash pushed along the floor by the pole: a low tongue of it running out ahead, with a torn front
+  FX_KINDS.awPush = (q, e, u, dt) => {
+    const k = easeOut(u), n = 34 * k; for (let i = 0; i < n; i++) { const f = i / 34, h = (2 + 5 * f) * (1 - u * 0.7) * (0.5 + A2FX.vn(i * 0.3, u * 3, e.seed)), x = Math.round(e.x + e.dir * i); if (A2FX.vn(i * 0.25, 4 + u, e.seed) < u * 1.2 - 0.35) continue; q.fillStyle = FLAKE[2]; q.fillRect(x, Math.round(e.y - h), 1, Math.round(h)); q.fillStyle = FLAKE[0]; q.fillRect(x, Math.round(e.y - h), 1, 1 + (i & 1)); q.fillStyle = FLAKE[4]; q.fillRect(x, Math.round(e.y), 1, 1); }
+  };
+  FX_FLOOR.add('awPush');
+  const ax43 = ART.ashwalker.actFx;
+  ART.ashwalker.actFx = function (V, a, t, due, dir) {
+    ax43.call(this, V, a, t, due, dir);
+    const av = V.of(a.actor), id = a.id, T0 = a.t0, U = a.actor, hot = awLit(U) ? 1 : 0; if (!av) return;
+    const tip = (T, k = AW_TIP) => awAt(a, T, k, 0);
+    if (id === 'awMatch' && due('43set', T0 + AW_FLARE)) { const p = tip(T0 + AW_FLARE, AW_POLE + 12); blast({ x: p.x, y: U.y, R: 24, sq: 0.7, hot: 0.9, t0: T0 + AW_FLARE, seed: 2, T: A2FX.ASH }); }
+    if (id === 'awMill') for (const [i, s] of [[0, 0.62], [1, 1.0]]) if (due('43wh' + i, T0 + s)) Fx.kind('a2Bank', { x: av.x, y: U.y + 1, w: 26, r: 5, T: FLAKE, t0: T0 + s, life: 0.8, seed: 2 + i });
+    if (id === 'awVault' && due('43pl', T0 + 0.95)) { const p = tip(T0 + 0.95); blast({ x: p.x, y: U.y, R: 19, sq: 0.7, t0: T0 + 0.95, hot: hot * 0.8, life: 0.6, seed: 3 }); Fx.kind('awCrack', { x: p.x, y: U.y + 1, r: 16, n: 5, hot, t0: T0 + 0.95, life: 1.5 }); }
+    if (id === 'awVault' && due('43ju', T0 + 1.08)) blast({ x: av.x, y: U.y, R: 15, sq: 0.6, a0: dir < 0 ? -80 : -175, a1: dir < 0 ? -5 : -100, n: 5, t0: T0 + 1.08, life: 0.55 });
+    if (id === 'awCurtain') { if (due('43scr', T0 + 0.8)) blast({ x: av.x + dir * 20, y: U.y, R: 12, sq: 0.6, n: 6, t0: T0 + 0.8, life: 0.5 }); if (due('43kk', T0 + 1.06)) for (let i = 0; i < 2; i++) blast({ x: av.x + dir * (12 + 16 * i), y: U.y, R: 24 + i * 6, a0: dir < 0 ? -175 : -80, a1: dir < 0 ? -100 : -5, n: 6, t0: T0 + 1.06 + i * 0.05, life: 0.65, seed: 1 + i }); }
+    a.blows.forEach((b, i) => {
+      if (a.done && i >= a.bi) return; const d = b.def, L = b.L, c = A1FX.hit(V, a, b, dir, 22, 2); if (!c) return;
+      const on = (R, o = {}) => { if (due('43hit' + i, L)) { blast(Object.assign({ x: c.x, y: c.y, R, a0: -205, a1: 25, n: 11, t0: L, hot: hot * 1.1, seed: 1 + i % 3 }, o)); flakes(c.fx, c.fy - 26, L + 0.12, 9, c.fy); if (hot || o.hot) Fx.kind('a2Burn', { x: c.fx, y: c.fy + 1, r: 11, t0: L + 0.06, life: 2, seed: 9 + i }); } };
+      if (d.match) on(31, { hot: 1.2, T: A2FX.ASH });
+      if (d.mill) on(d.mill === 1 ? 25 : 28, d.mill === 1 ? {} : { y: c.y + 8 });
+      if (d.vault === 1) { on(27, { y: c.y - 8, a0: dir < 0 ? -240 : -60, a1: dir < 0 ? -120 : 60 }); if (due('43vl', L + 0.3)) blast({ x: V.of(U).x, y: U.y, R: 20, sq: 0.55, t0: L + 0.3, n: 9, life: 0.6 }); }
+      if (d.vault === 2) { const g = a.vaultAt || { x: c.fx - dir * 6, y: U.y }; if (due('43rip', L - 0.04)) { blast({ x: g.x, y: g.y, R: 42, a0: dir < 0 ? -165 : -100, a1: dir < 0 ? -80 : -15, n: 10, t0: L - 0.04, hot: hot * 1.1, seed: 3, life: 1 }); Fx.kind('awCrack', { x: g.x, y: g.y + 1, r: 28, n: 8, hot, t0: L - 0.04, life: 2 }); Fx.kind('awDirt', { x: g.x, y: g.y - 2, fy: g.y, dir, t0: L - 0.04, life: 1.1 }); } on(26); }
+      if (d.curtain) on(33, { a0: dir < 0 ? -230 : -70, a1: dir < 0 ? -110 : 50, n: 12 });
+      if (d.hook === 1) { if (due('43drag', L)) { Fx.kind('awPush', { x: c.fx, y: c.fy + 1, dir: -dir, seed: 4, t0: L, life: 0.55 }); blast({ x: c.fx, y: c.fy, R: 21, sq: 0.6, a0: dir < 0 ? -80 : -175, a1: dir < 0 ? -3 : -100, n: 7, t0: L, life: 0.6, seed: 2 }); } const tr = 0.08; if (due('43ht', L - tr)) Fx.kind('awSmear', { act: a, t0: L - tr, w: 0.1, t1: L + 0.08, life: 0.4, seed: 66 }); }
+      if (d.hook === 2) { on(30, { y: c.y + 6 }); if (due('43slam', L + 0.03)) { blast({ x: c.fx, y: c.fy, R: 44, sq: 0.55, n: 13, t0: L + 0.03, hot: hot * 0.9, seed: 2, life: 1 }); Fx.kind('awCrack', { x: c.fx, y: c.fy + 1, r: 34, n: 9, hot, t0: L + 0.03, life: 2.2 }); Fx.kind('awDirt', { x: c.fx, y: c.fy - 2, fy: c.fy, dir: 0, t0: L + 0.03, life: 1.1 }); } }
+    });
+  };
+  FX_KINDS.awCrack = (q, e, u, dt) => A1FX.cracks(q, { x: e.x, y: e.y, n: e.n, r: e.r, a0: 10, grow: 0.1, hot: 1, seed: 7 }, u, dt, e.hot ? ['#ffd878', '#ff9a34', '#8c2410'] : ['#8d8087', '#5d5159', '#3c333c']);
+  FX_KINDS.awDirt = (q, e, u, dt) => A1FX.debris(q, { x: e.x, y: e.y, fy: e.fy, n: 9, sp: 120, up: 150, dir: e.dir, size: 4, w: 14, lie: 0.45, seed: 12 }, dt, ['#120e15', '#3c333c', '#6e6068', '#a2958a']);
+  FX_FLOOR.add('awCrack');
 }

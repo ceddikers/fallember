@@ -1,5 +1,5 @@
 'use strict';
-// The master's lessons (v0.20.0, docs/plan/08 section 3). The user: "Need a tutorial ... him learning the
+// The master's lessons (v0.20.0, docs/plan/done/08 section 3). The user: "Need a tutorial ... him learning the
 // way of the blade. A tutorial fight explaining the hero's systems for combat". A sparring fight in the
 // Yard against the Sparring Golem, the hero alone. The master teaches one thing at a time: the fight is held
 // between turns while he speaks (a slab at the top, with his face), goes on once you've read it, and the
@@ -210,7 +210,7 @@ const Tutorial = {
   drawSlab(t, L, F, x, y, w, h, tx, held, c, end) {
     uiSlab(x, y, w, h, { lean: 10 });
     uiPortrait('master', L.mood, x + 8, y + 6, 64);
-    uiText('THE MASTER', tx, y + 13, { color: HY.hot[2], track: 1 });
+    uiNameTag('THE MASTER', tx, y + 13);
     uiText(c.name.toUpperCase() + '  ' + Math.min(L.i + 1, L.n) + '/' + L.n, x + w - 18, y + 13, { color: HY.dim, align: 'right' });
     const rows = uiWrapLines(L.line, w - 100, { color: HY.cream });
     let left = this.typed();

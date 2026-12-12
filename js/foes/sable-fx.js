@@ -82,12 +82,13 @@ const SA_SL = ['#ffffff', '#a8a8bc', '#1a1a24'];          // a crescent of her: 
 const SA_RT = ['#ffffff', '#8a8a9c', '#0c0c12'];          // her rings
 const saQ = a => Math.round(clamp(a, 0, 1) * 4) / 4;
 function saPx(q, x, y, c, a = 1) { q.globalAlpha = saQ(a); q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); }
-// a black blade with a white cutting edge, from (x, y) along ang (degrees, 0 = +x, 90 = down), len long
+// a black blade with a white cutting edge and a grey back line (plan 42: as her held ones), from (x, y) along ang
+// (degrees, 0 = +x, 90 = down), len long
 function saBladeFx(q, x, y, ang, len, a = 1) {
   const c = Math.cos(ang * D2R), s = Math.sin(ang * D2R);
   for (let d = 0; d <= len; d += 0.5) {
     const px = x + c * d, py = y + s * d, w = d > len - 4 ? 0 : 1;
-    saPx(q, px, py, '#0c0c12', a); if (w) saPx(q, px - s, py + c, '#1e1e28', a);
+    saPx(q, px, py, '#0c0c12', a); if (w) saPx(q, px - s, py + c, '#6a6a7c', a);
     saPx(q, px + s, py - c, d > len - 2 ? '#c8c8d8' : '#ffffff', a);
   }
   saPx(q, x - c * 2, y - s * 2, '#8a8a9a', a); saPx(q, x - c * 3 - s * 2, y - s * 3 + c * 2, '#c8c8d6', a); saPx(q, x - c * 3 + s * 2, y - s * 3 - c * 2, '#c8c8d6', a);
@@ -342,6 +343,90 @@ FX_KINDS.saRay = function (q, e, u, dt, t) {
   q.globalAlpha = 1;
 };
 
+// ---------------------------------------------------------------- (v0.89.1, plan 43, sheet C11) the user's void sheet
+// Her effects in the sheet's four steps, black, white and grey only. Gather: saGather, dark flame standing up round her in
+// a bowl, white-hot along its edges, growing. Travel: saTear, a cut is a rip in the air (a white slit with torn dark smoke
+// licking off both lips), never a crescent. Impact: saFlare (js/foes/sable.js), the white star, then a black hole opening
+// out of it with a ring of white spikes, smoke torn round it and stones thrown out. After: saFallout, stones hanging a
+// moment over the spot, then dropping to the floor and lying there as rubble while grit trickles down and the smoke thins.
+// a rip along a cut: e: x0, y0, x1, y1 (its ends), w (half its widest), seed. Drawn in from x0 in 0.06 s, wide, then shut.
+FX_KINDS.saTear = function (q, e, u, dt, t) {
+  const f = Math.floor(t * 30), L = Math.hypot(e.x1 - e.x0, e.y1 - e.y0) || 1, c = (e.x1 - e.x0) / L, s = (e.y1 - e.y0) / L, run = easeOut(clamp(dt / 0.06, 0, 1));
+  const open = smooth(clamp(dt / 0.05, 0, 1)) * (1 - smooth(clamp((u - 0.35) / 0.65, 0, 1)));
+  if (open <= 0.02 && u > 0.5) return;
+  // torn smoke off both lips: tongues leaning back along the cut, swaying, dark grey with a grey tip
+  for (let i = 0; i < 14; i++) {
+    const a = (hash2(i, e.seed, 1201) - 0.5) * L * 0.9; if ((a / L + 0.5) > run) continue;
+    const sd = i % 2 ? 1 : -1, len = (4 + 7 * hash2(i, e.seed, 1202)) * (0.4 + 0.8 * open) * (1 - Math.abs(2 * a / L) * 0.5);
+    for (let j = 0; j <= len; j++) {
+      const k = j / Math.max(1, len), back = -(k * k) * 6 - u * 4, sway = Math.sin(t * 9 + i + k * 3) * 1.2 * k;
+      const n = sd * (1.5 + j), x = e.x0 + c * (a + L / 2 + back) - s * (n + sway * sd), y = e.y0 + s * (a + L / 2 + back) + c * (n + sway * sd);
+      saPx(q, x, y, k > 0.7 ? '#6a6a7c' : k > 0.35 ? '#2a2a34' : '#14141c', (1 - k * 0.5) * (0.4 + 0.6 * (1 - u)));
+    }
+  }
+  // the slit: white at its heart, grey at its lips, jagged
+  const hw0 = (e.w || 3) * open;
+  for (let a = 0; a <= L * run; a += 0.5) {
+    const k = 2 * a / L - 1, hw = hw0 * Math.pow(Math.max(0, 1 - k * k), 0.6) + (hash2(Math.round(a * 2), f >> 1, 1203) - 0.5) * 0.8 * open;
+    const x = e.x0 + c * a, y = e.y0 + s * a;
+    saPx(q, x, y, '#ffffff', 1);
+    for (let n = 0.5; n <= hw; n += 0.5) { const z = n / Math.max(0.5, hw); saPx(q, x - s * n, y + c * n, z > 0.75 ? '#a8a8bc' : '#ffffff', 1 - z * 0.3); saPx(q, x + s * n, y - c * n, z > 0.75 ? '#a8a8bc' : '#ffffff', 1 - z * 0.3); }
+  }
+  if (dt < 0.1) saGlow(q, (e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2, L * 0.6, 0.35 * (1 - dt / 0.1));
+  // its two ends: a white fleck flicked on past them
+  for (const [ex, ey, sd] of [[e.x0, e.y0, -1], [e.x1, e.y1, 1]]) if (open > 0.4) saPx(q, ex + c * sd * (2 + (f % 3)), ey + s * sd * (2 + (f % 3)), '#ffffff', open);
+  q.globalAlpha = 1;
+};
+// gathering (the sheet's first row): e: x, y (the floor under her), w (half the bowl's width), h (its tallest), peak (when
+// it is full), seed. Dark flame tongues stand up round the spot, tallest at the sides, white along their inner edges,
+// growing to the peak, then falling away over what's left of its life.
+FX_KINDS.saGather = function (q, e, u, dt, t) {
+  const T = e.t0 + dt, up = smooth(clamp((T - e.t0) / Math.max(0.05, e.peak - e.t0), 0, 1)), down = T > e.peak ? smooth(clamp((T - e.peak) / Math.max(0.05, e.life - (e.peak - e.t0)), 0, 1)) : 0, k = up * (1 - down);
+  if (k <= 0.02) return;
+  // (plan 43) the floor lit under it: a broken ring round her feet, turning, never a straight line
+  const ry = e.w * 0.24;
+  for (let a = 0; a < 360; a += 2) {
+    const r = a * Math.PI / 180, g = Math.sin(r * 3 + t * 3 + e.seed) + 0.5 * Math.sin(r * 7 - t * 2); if (g < 0.1) continue;
+    saPx(q, e.x + Math.cos(r) * e.w, e.y + Math.sin(r) * ry, g > 0.7 ? '#ffffff' : '#8a8a9c', k * (Math.sin(r) < 0 ? 0.5 : 0.9));
+  }
+  // the flames stand on that ring, the far ones drawn first: full-bellied, narrow at the foot, their tips licking in over her
+  const L = [];
+  for (let i = 0; i < 11; i++) { const r = (i + 0.7 * hash2(i, e.seed, 1211)) / 11 * Math.PI * 2; L.push([Math.sin(r), Math.cos(r), i]); }
+  L.sort((a, b) => a[0] - b[0]);
+  for (const [sn, cs, i] of L) {
+    const side = cs < 0 ? -1 : 1, x0 = e.x + cs * e.w, y0 = e.y + sn * ry, fk = 0.75 + 0.25 * Math.sin(t * 9 + i * 1.9);
+    const h = e.h * k * (0.35 + 0.5 * Math.abs(cs) + 0.25 * hash2(i, e.seed, 1212)) * fk, bw = 2.2 + 1.6 * hash2(i, e.seed, 1213);
+    for (let j = 0; j <= h; j++) {
+      const z = j / Math.max(1, h), belly = Math.pow(Math.sin(Math.PI * Math.pow(Math.max(0.02, z), 0.55)), 0.8) * (1 - z * 0.35);
+      const x = x0 + side * 4 * Math.sin(z * Math.PI * 0.8) - side * 7 * z * z + Math.sin(t * 8 + i * 2 - z * 5) * 1.8 * z, wd = Math.max(0, Math.round(bw * belly * Math.min(1, 0.4 + k * 0.7)));
+      for (let n = -wd; n <= wd; n++) saPx(q, x + n, y0 - j, wd > 0 && n === -side * wd && z < 0.85 ? '#ffffff' : z > 0.7 ? '#4a4a58' : '#1a1a22', (1 - z * 0.5) * k);
+    }
+  }
+  saGlow(q, e.x, e.y - e.h * 0.4, e.w * 1.2, 0.08 * k);
+  q.globalAlpha = 1;
+};
+// after (the sheet's last row): e: x, y (the floor), w (how wide it falls), h (how high the stones hang), hold (how long
+// they hang), seed
+FX_KINDS.saFallout = function (q, e, u, dt, t) {
+  const o = 1 - smooth(clamp((u - 0.75) / 0.25, 0, 1));
+  for (let i = 0; i < (e.n || 8); i++) {
+    const hx = e.x + (hash2(i, e.seed, 1221) - 0.5) * e.w, top = e.y - e.h * (0.4 + 0.6 * hash2(i, e.seed, 1222)), sz = 1 + Math.floor(hash2(i, e.seed, 1223) * 2.4);
+    const drop = Math.max(0, dt - e.hold * (0.6 + 0.4 * hash2(i, e.seed, 1224))), y = Math.min(e.y - sz, top + 140 * drop * drop + Math.sin(t * 3 + i) * (drop ? 0 : 1));
+    const lying = y >= e.y - sz;
+    for (let a = 0; a < sz + (lying ? 1 : 0); a++) for (let b = 0; b < sz; b++) saPx(q, hx + a, y + b, b === 0 ? '#9a9aac' : '#3a3a46', o);
+    if (!lying && drop > 0) for (let j = 1; j < 4; j++) saPx(q, hx + (sz >> 1), y - j * 2, '#6a6a7c', o * (0.6 - j * 0.15));
+  }
+  // grit trickling down in thin lines, and the smoke over it thinning
+  for (let i = 0; i < 7; i++) {
+    const x = e.x + (hash2(i, e.seed, 1225) - 0.5) * e.w * 0.9, ph = (dt * 1.3 + hash2(i, e.seed, 1226)) % 1, y = e.y - e.h * 0.9 + ph * e.h * 0.9;
+    saPx(q, x, y, '#a8a8bc', o * (1 - ph) * 0.75); saPx(q, x, y - 2, '#4a4a58', o * (1 - ph) * 0.5);
+  }
+  for (let i = 0; i < 4; i++) {
+    const cx = e.x + (i - 1.5) * e.w * 0.32, cy = e.y - e.h - 4 - 6 * dt;
+    for (let j = 0; j < 10; j++) { const an = j / 10 * Math.PI, r = 5 + 2 * hash2(i, j, 1227); saPx(q, cx + Math.cos(an) * r, cy - Math.sin(an) * r * 0.6, '#3a3a46', o * 0.5 * (1 - u)); }
+  }
+  q.globalAlpha = 1;
+};
 // ---------------------------------------------------------------- the world's clock while she holds it
 // Stopped Second stops everyone but her (their poses held), and starts them again with a short rush to catch up; Second
 // Hand runs them back to the moment before the first cut and holds them there for the second; Event Horizon makes them
@@ -375,6 +460,22 @@ SA_AFTER.saPull = function (V, a, t, v, p) {
     const G = saRig(p), dir = v.flip ? -1 : 1, h = { x: v.flip ? v.x - G.handL.x - 0.5 : v.x + G.handL.x, y: v.y + G.handL.y };
     Fx.kind('saPalmF', { x: Math.round(h.x + dir * 3), y: Math.round(h.y - 1), r: Math.round(clamp((t - a.t0 - 0.25) / 0.5, 0, 1) * 3), t0: t, life: 1 / 30 });
   }
+};
+// (v0.89.1, plan 43) Rift Fang and Void Spear were cast standing still: now her whole body goes into them. Each cut of
+// the air at home is a step into it, sunk low, and back up out of it (the great one deeper); the spear's throw is a
+// lunge after it. Only where she is drawn moves: when each hit lands doesn't change.
+SA_PLACE.saRift = function (V, a, t, v, p) {
+  const dir = v.flip ? -1 : 1;
+  for (const b of a.blows) {
+    const k1 = b.def.keys[1]; if (!k1) continue;
+    const sw = b.L + k1[0] - k1[2], big = b.def.saRift === 'big', k = castBump(t, sw - 0.16, sw + (big ? 0.5 : 0.32), 0.12, big ? 0.3 : 0.2);
+    if (k) { v.x += Math.round(dir * (big ? 12 : 7) * k); v.lift = (v.lift || 0) + Math.round((big ? 4 : 2) * k); }
+  }
+};
+SA_PLACE.saSpear = function (V, a, t, v, p) {
+  const b0 = a.blows[0]; if (!b0) return;
+  const dir = v.flip ? -1 : 1, th = b0.L - 0.2, back = castBump(t, th - 0.5, th + 0.02, 0.4, 0.02), k = castBump(t, th - 0.02, th + 0.6, 0.06, 0.4);
+  v.x += Math.round(dir * (12 * k - 4 * back)); v.lift = (v.lift || 0) + Math.round(3 * k);
 };
 // Void Spear: the orbs fly from her back up over her raised hand, wheel and melt into the spear; it's thrown, goes
 // through, and at its far end bursts back into orbs that rake back through the target and home to her back
@@ -471,8 +572,16 @@ SA_AFTER.saHorizon = function (V, a, t, v, p) {
 
 // ---------------------------------------------------------------- one-off effects, set off on their moment
 const SA_FX = {};
-// a white crescent of her on a fighter: a0 to a1 round their middle
-const saCres = (V, a, b, o = {}) => { const tv = saTv(V, b.tgt || a.target); Fx.slash(Object.assign({ x: tv.x, y: tv.y - 26, dir: V.dirOf(a.actor), t0: b.L - 0.03, a0: 120, a1: -40, r: 34, w: 7, life: 0.24, tones: SA_SL }, o)); };
+// her cut on a fighter, from angle a0 to a1 round their middle. (v0.89.1, plan 43, sheet C11) Never a crescent (the rule
+// for her): a rip in the air along the cut's line, the sheet's white slit with torn smoke off its lips (saTear)
+function saTearAt(S) {
+  const P = an => ({ x: S.x + Math.cos(an * D2R) * S.r * 0.85 * S.dir, y: S.y - Math.sin(an * D2R) * S.r * 0.85 * 0.92 }), A = P(S.a0), B = P(S.a1);
+  return Fx.kind('saTear', { x0: Math.round(A.x), y0: Math.round(A.y), x1: Math.round(B.x), y1: Math.round(B.y), w: Math.max(2, S.w * 0.45), t0: S.t0, life: (S.life || 0.24) + 0.18 });
+}
+const saCres = (V, a, b, o = {}) => { const tv = saTv(V, b.tgt || a.target); saTearAt(Object.assign({ x: tv.x, y: tv.y - 26, dir: V.dirOf(a.actor), t0: b.L - 0.03, a0: 120, a1: -40, r: 34, w: 7, life: 0.24 }, o)); };
+// (v0.89.1, plan 43, sheet C11) the gather round her before a big one, and what's left after a heavy strike
+const saGatherAt = (V, a, at, peak, end, o = {}) => { const v = saTv(V, a.actor); Fx.kind('saGather', Object.assign({ x: v.x, y: a.actor.y + 1, w: 26, h: 40, peak, seed: Math.round(at * 30) % 89, t0: at, life: end - at }, o)); };
+const saFall = (x, y, at, s = 1) => Fx.kind('saFallout', { x, y: y + 1, w: Math.round(44 * s), h: Math.round(46 * s), n: Math.round(7 * s) + 2, hold: 0.22, seed: Math.round(x + at * 30) % 97, t0: at + 0.06, life: 1.5 });
 const saHitSpark = (V, a, b, x, y, n = 10) => Fx.sparks({ x, y, dx: V.dirOf(a.actor), dy: -0.4, n, speed: 150, t0: b.L, tones: ['#ffffff', '#c8c8d8', '#4a4a58'] });
 // a skip: torn air where she was and where she is now, and the two clicks
 function saSkipFx(V, a, t, due, key, at, out) {
@@ -494,6 +603,7 @@ SA_FX.saRift = function (V, a, t, due, dir) {
     const d = b.def, tv = saTv(V, b.tgt || a.target), cx = tv.x, cy = tv.y - 26, big = d.saRift === 'big';
     const swing = b.L + d.keys[1][0] - d.keys[1][2];
     // her own rift, where her blade goes into the air in front of her
+    if (big && due('gat' + i, swing - 0.5)) saGatherAt(V, a, swing - 0.5, swing - 0.05, b.L + 0.2, { w: 22, h: 34 });
     if (due('own' + i, swing)) {
       Fx.kind('saRift', { x: av.x + dir * 24, y: av.y - (big ? 30 : 32), ang: big ? 90 : d.saRift === 'high' ? 60 : 120, len: big ? 30 : 18, wid: big ? 6 : 4, t0: swing, life: big ? 0.7 : 0.42 });
       Sfx.play('rvSnap', swing - t);
@@ -505,7 +615,7 @@ SA_FX.saRift = function (V, a, t, due, dir) {
     if (due('hit' + i, b.L)) {
       if (big) {
         saCres(V, a, b, { a0: 150, a1: -60, r: 40, w: 9, t0: b.L - 0.02 }); saCres(V, a, b, { a0: 30, a1: 240, r: 40, w: 9, t0: b.L });
-        Fx.kind('saFlare', { x: cx, y: cy, t0: b.L, life: 0.6 }); Fx.ring({ x: cx, y: tv.y, t0: b.L, r0: 6, r1: 56, life: 0.45, tones: SA_RT });
+        Fx.kind('saFlare', { x: cx, y: cy, t0: b.L, life: 0.6, s: 1.4 }); Fx.ring({ x: cx, y: tv.y, t0: b.L, r0: 6, r1: 56, life: 0.45, tones: SA_RT }); saFall(cx, tv.y, b.L, 1.1);
         V.lights.push({ x: cx, y: cy, r: 90, col: [240, 240, 255], a: 0.5, t0: b.L, life: 0.3 }); V.shake = { t0: b.L, amp: 5, down: true, len: 0.35 }; Sfx.play('rvBoom', b.L - t);
       } else saCres(V, a, b, d.saRift === 'low' ? { a0: -150, a1: 60 } : { a0: 130, a1: -50 });
       saHitSpark(V, a, b, cx, cy, big ? 22 : 10);
@@ -514,13 +624,13 @@ SA_FX.saRift = function (V, a, t, due, dir) {
 };
 SA_FX.saPull = function (V, a, t, due, dir) {
   const av = saTv(V, a.actor), tx = a.target.x, ty = a.target.y, b1 = a.blows[0], b2 = a.blows[1], front = saPullFront(V, a);
-  if (due('hum', a.t0 + 0.3)) Sfx.play('rvIgnite', a.t0 + 0.3 - t);
+  if (due('hum', a.t0 + 0.3)) { Sfx.play('rvIgnite', a.t0 + 0.3 - t); saGatherAt(V, a, a.t0 + 0.3, a.t0 + 0.95, b1 ? b1.L : a.t0 + 1.3, { w: 22, h: 30 }); }
   for (const k of [0.42, 0.66, 0.9]) if (due('rg' + k, a.t0 + k)) Fx.ring({ x: tx, y: ty - 24, t0: a.t0 + k, r0: 34, r1: 3, ry: 0.85, life: 0.4, tones: SA_RT });
   if (due('warp', a.t0 + 0.45)) Fx.kind('saWarp', { x0: av.x + dir * 18, y0: av.y - 26, x1: tx, y1: ty - 24, t0: a.t0 + 0.45, life: b1.L - a.t0 - 0.45 });
   if (due('yank', a.t0 + 0.95)) { Sfx.play('rvDash', a.t0 + 0.95 - t); Fx.dust({ x: tx, y: ty, dir: -dir, n: 6, t0: a.t0 + 0.95 }); V.shake = { t0: a.t0 + 0.95, amp: 2, len: 0.2 }; }
-  if (b1 && due('h1', b1.L)) { Fx.slash({ x: front, y: ty - 26, dir, t0: b1.L - 0.03, a0: 120, a1: -40, r: 34, w: 7, life: 0.24, tones: SA_SL }); saHitSpark(V, a, b1, front, ty - 26); Fx.dust({ x: front, y: ty, dir, n: 5, t0: b1.L }); }
+  if (b1 && due('h1', b1.L)) { saTearAt({ x: front, y: ty - 26, dir, t0: b1.L - 0.03, a0: 120, a1: -40, r: 34, w: 7, life: 0.24 }); saHitSpark(V, a, b1, front, ty - 26); Fx.dust({ x: front, y: ty, dir, n: 5, t0: b1.L }); }
   if (b2 && due('h2', b2.L)) {
-    Fx.kind('saFlare', { x: front, y: ty - 24, t0: b2.L, life: 0.6 });
+    Fx.kind('saFlare', { x: front, y: ty - 24, t0: b2.L, life: 0.6, s: 1.3 }); saFall(front, ty, b2.L);
     Fx.ring({ x: front, y: ty - 24, t0: b2.L, r0: 4, r1: 60, ry: 0.85, life: 0.45, tones: SA_RT }); Fx.ring({ x: front, y: ty, t0: b2.L, r0: 6, r1: 70, life: 0.5, tones: SA_RT });
     Fx.kind('saWarp', { x0: front, y0: ty - 24, x1: tx - dir * 30, y1: ty - 24, out: true, t0: b2.L, life: 0.4 });
     Fx.dust({ x: front, y: ty, dir: -1, n: 7, t0: b2.L }); Fx.dust({ x: front, y: ty, dir: 1, n: 7, t0: b2.L });
@@ -530,10 +640,10 @@ SA_FX.saPull = function (V, a, t, due, dir) {
 SA_FX.saSpear = function (V, a, t, due, dir) {
   const B = a.blows, b0 = B[0]; if (!b0) return;
   const tv = saTv(V, b0.tgt || a.target), cx = tv.x, cy = tv.y - 26;
-  if (due('gather', a.t0 + 0.6)) Sfx.play('rvIgnite', a.t0 + 0.6 - t);
+  if (due('gather', a.t0 + 0.6)) { Sfx.play('rvIgnite', a.t0 + 0.6 - t); saGatherAt(V, a, a.t0 + 0.6, a.t0 + 1.1, b0.L - 0.1); }
   if (due('melt', a.t0 + 1.0)) { Sfx.play('rvSnap', a.t0 + 1.0 - t); V.lights.push({ follow: V.of(a.actor), r: 50, col: [235, 235, 250], a: 0.3, t0: a.t0 + 1.0, life: 0.5, grow: true }); }
   if (due('throw', b0.L - 0.2)) Sfx.play('rvThrust', b0.L - 0.2 - t);
-  if (due('h0', b0.L)) { Fx.kind('saFlare', { x: cx, y: cy, t0: b0.L, life: 0.6 }); Fx.ring({ x: cx, y: cy, t0: b0.L, r0: 4, r1: 44, ry: 0.85, life: 0.4, tones: SA_RT }); saHitSpark(V, a, b0, cx, cy, 18); V.shake = { t0: b0.L, amp: 5, len: 0.3 }; Sfx.play('rvHeavy', b0.L - t); V.lights.push({ x: cx, y: cy, r: 70, col: [240, 240, 255], a: 0.45, t0: b0.L, life: 0.25 }); }
+  if (due('h0', b0.L)) { Fx.kind('saFlare', { x: cx, y: cy, t0: b0.L, life: 0.6, s: 1.3 }); saFall(cx, tv.y, b0.L); Fx.ring({ x: cx, y: cy, t0: b0.L, r0: 4, r1: 44, ry: 0.85, life: 0.4, tones: SA_RT }); saHitSpark(V, a, b0, cx, cy, 18); V.shake = { t0: b0.L, amp: 5, len: 0.3 }; Sfx.play('rvHeavy', b0.L - t); V.lights.push({ x: cx, y: cy, r: 70, col: [240, 240, 255], a: 0.45, t0: b0.L, life: 0.25 }); }
   if (due('burst', b0.L + 0.14)) { const px = cx + dir * 44; Fx.ring({ x: px, y: cy - 4, t0: b0.L + 0.14, r0: 3, r1: 26, ry: 0.85, life: 0.3, tones: SA_RT }); Fx.sparks({ x: px, y: cy - 4, dx: 0, dy: -0.3, n: 14, speed: 120, t0: b0.L + 0.14, tones: ['#ffffff', '#8a8a9c', '#14141c'] }); Sfx.play('rvSnap', b0.L + 0.14 - t); }
   B.slice(1).forEach((b, i) => { if (due('r' + i, b.L)) { saCres(V, a, b, { a0: 170 + i * 40, a1: -10 + i * 40, r: 22, w: 5, life: 0.18 }); saHitSpark(V, a, b, cx, cy, 6); Sfx.play('rvSwish', b.L - t); } });
 };
@@ -547,6 +657,7 @@ const SA_HANG = [
 SA_FX.saStop = function (V, a, t, due, dir) {
   const B = a.blows, W = saStopWin(a); if (!W) return;
   const av = saTv(V, a.actor), tx = a.target.x, ty = a.target.y, cx = tx, cy = ty - 26, mid = { x: Math.round((a.actor.x + tx) / 2), y: FIGHT_Y - 112 };
+  if (due('gat', a.t0 + 0.15)) saGatherAt(V, a, a.t0 + 0.15, a.t0 + 0.55, a.t0 + 0.9, { w: 20, h: 30 });
   if (due('click', a.t0 + 0.55)) { Sfx.play('rvSnap', a.t0 + 0.55 - t); Fx.star({ x: av.x - dir * 2, y: av.y - 36, t0: a.t0 + 0.55, size: 7, life: 0.14 }); }
   if (due('stop', W.S0)) {
     Sfx.play('saStop', W.S0 - t);
@@ -566,7 +677,7 @@ SA_FX.saStop = function (V, a, t, due, dir) {
     if (due('land' + i, b.L)) {
       Fx.kind('saFlare', { x: cx, y: cy, t0: b.L, life: 0.5 }); saHitSpark(V, a, b, cx, cy, i === 2 ? 20 : 10);
       V.lights.push({ x: cx, y: cy, r: i === 2 ? 80 : 46, col: [240, 240, 255], a: 0.4, t0: b.L, life: 0.2 });
-      if (i === 2) { Fx.ring({ x: cx, y: cy, t0: b.L, r0: 4, r1: 50, ry: 0.85, life: 0.4, tones: SA_RT }); V.shake = { t0: b.L, amp: 5, len: 0.3 }; Sfx.play('rvHeavy', b.L - t); }
+      if (i === 2) { saFall(cx, ty, b.L); Fx.ring({ x: cx, y: cy, t0: b.L, r0: 4, r1: 50, ry: 0.85, life: 0.4, tones: SA_RT }); V.shake = { t0: b.L, amp: 5, len: 0.3 }; Sfx.play('rvHeavy', b.L - t); }
       else V.shake = { t0: b.L, amp: 2, len: 0.12 };
     }
   });
@@ -585,7 +696,7 @@ SA_FX.saRewind = function (V, a, t, due, dir) {
   }
   if (due('held', W.R1)) Sfx.play('saTick', W.R1 - t);
   if (B[1] && due('again', B[1].L)) { Fx.kind('saFlare', { x: tx, y: cy, t0: B[1].L, life: 0.45 }); saHitSpark(V, a, B[1], tx, cy, 10); Sfx.play('rvSnap', B[1].L - t); }
-  if (B[3] && due('last', B[3].L)) { Fx.kind('saFlare', { x: tx, y: cy, t0: B[3].L, life: 0.6 }); Fx.ring({ x: tx, y: cy, t0: B[3].L, r0: 4, r1: 46, ry: 0.85, life: 0.4, tones: SA_RT }); saHitSpark(V, a, B[3], tx, cy, 16); V.shake = { t0: B[3].L, amp: 4, len: 0.25 }; }
+  if (B[3] && due('last', B[3].L)) { Fx.kind('saFlare', { x: tx, y: cy, t0: B[3].L, life: 0.6 }); saFall(tx, ty, B[3].L, 0.8); Fx.ring({ x: tx, y: cy, t0: B[3].L, r0: 4, r1: 46, ry: 0.85, life: 0.4, tones: SA_RT }); saHitSpark(V, a, B[3], tx, cy, 16); V.shake = { t0: B[3].L, amp: 4, len: 0.25 }; }
 };
 // Inversion: streaks and stones rising round them as they fall upward; a rift in the floor under them, her blade up
 // out of it; then the slam: cracks, a ring, dust, the stones thrown down with them
@@ -607,14 +718,14 @@ SA_FX.saInvert = function (V, a, t, due, dir) {
   if (due('slam', b1.L)) {
     Sfx.play('rvBoom', b1.L - t); Sfx.play('saWeight', b1.L - t);
     Fx.kind('saCrack', { x: tx, y: ty, r: 44, n: 9, t0: b1.L, life: 1.0, seed: 7 });
-    Fx.ring({ x: tx, y: ty, t0: b1.L, r0: 6, r1: 70, life: 0.45, tones: SA_RT }); Fx.kind('saFlare', { x: tx, y: ty - 20, t0: b1.L, life: 0.5 });
+    Fx.ring({ x: tx, y: ty, t0: b1.L, r0: 6, r1: 70, life: 0.45, tones: SA_RT }); Fx.kind('saFlare', { x: tx, y: ty - 20, t0: b1.L, life: 0.5, s: 1.3 }); saFall(tx, ty, b1.L + 0.1, 1.2);
     Fx.dust({ x: tx, y: ty, dir: -1, n: 9, t0: b1.L }); Fx.dust({ x: tx, y: ty, dir: 1, n: 9, t0: b1.L });
     V.lights.push({ x: tx, y: ty - 10, r: 80, col: [240, 240, 255], a: 0.45, t0: b1.L, life: 0.25 }); V.shake = { t0: b1.L, amp: 6, down: true, len: 0.4 };
   }
 };
 // Crushing Weight: the stones round each of them rise; the weight pours down on each in a column; then slams, in turn
 SA_FX.saCrush = function (V, a, t, due, dir) {
-  if (due('lift', a.t0 + 0.45)) { Sfx.play('rvIgnite', a.t0 + 0.45 - t); Sfx.play('saWeight', a.t0 + 1.5 - t); }
+  if (due('lift', a.t0 + 0.45)) { saGatherAt(V, a, a.t0 + 0.3, a.t0 + 1.4, a.blows.length ? a.blows[a.blows.length - 1].L : a.t0 + 2, { w: 28, h: 44 }); Sfx.play('rvIgnite', a.t0 + 0.45 - t); Sfx.play('saWeight', a.t0 + 1.5 - t); }
   a.blows.forEach((b, i) => {
     const u = b.tgt; if (!u) return;
     const tx = u.x, ty = u.y;
@@ -624,6 +735,7 @@ SA_FX.saCrush = function (V, a, t, due, dir) {
     }
     if (due('hit' + i, b.L)) {
       Fx.kind('saCrack', { x: tx, y: ty, r: 26, n: 6, t0: b.L, life: 0.8, seed: 17 + i });
+      Fx.kind('saFlare', { x: tx, y: ty - 8, t0: b.L, life: 0.45, s: 0.9 });          // (v0.89.1, plan 43: the weight lands as her void strike)
       Fx.ring({ x: tx, y: ty, t0: b.L, r0: 4, r1: 40, life: 0.35, tones: SA_RT });
       Fx.dust({ x: tx, y: ty, dir: -1, n: 5, t0: b.L }); Fx.dust({ x: tx, y: ty, dir: 1, n: 5, t0: b.L });
       V.shake = { t0: b.L, amp: i === a.blows.length - 1 ? 5 : 3, down: true, len: 0.2 };
@@ -635,7 +747,7 @@ SA_FX.saCrush = function (V, a, t, due, dir) {
 SA_FX.saHorizon = function (V, a, t, due, dir) {
   const W = saHorWin(a); if (!W) return;
   const H = saHoleAt(a), last = a.blows[a.blows.length - 1].L, f0 = W.f, cut = f0.L - 0.4;
-  if (due('dim', a.t0 + 0.4)) Sfx.play('rvIgnite', a.t0 + 0.4 - t);
+  if (due('dim', a.t0 + 0.4)) { Sfx.play('rvIgnite', a.t0 + 0.4 - t); saGatherAt(V, a, a.t0 + 0.2, a.t0 + 1.1, a.t0 + 1.6, { w: 30, h: 56 }); }
   if (due('hole', a.t0 + 1.2)) { Fx.kind('saHole', { x: H.x, y: H.y, r: 19, cut, col: W.col, t0: a.t0 + 1.2, life: W.col - a.t0 - 1.2 + 0.6 }); Sfx.play('saHole', a.t0 + 1.2 - t); Sfx.play('saHole', a.t0 + 3.4 - t); }
   if (due('slow', W.H0)) Sfx.play('saStop', W.H0 - t);
   a.blows.forEach((b, i) => {
@@ -643,7 +755,7 @@ SA_FX.saHorizon = function (V, a, t, due, dir) {
     if (b.def.saFall && due('fall' + i, b.L)) {
       const tv = saTv(V, b.tgt);
       Fx.kind('saRay', { x0: H.x, y0: H.y, x1: tv.x, y1: tv.y - 24, t0: b.L - 0.04, life: 0.22 });
-      Fx.kind('saFlare', { x: tv.x, y: tv.y - 24, t0: b.L, life: 0.6 }); saHitSpark(V, a, b, tv.x, tv.y - 24, 14);
+      Fx.kind('saFlare', { x: tv.x, y: tv.y - 24, t0: b.L, life: 0.6 }); saHitSpark(V, a, b, tv.x, tv.y - 24, 14); saFall(tv.x, tv.y, b.L, 0.8);
       Fx.dust({ x: tv.x, y: tv.y, dir: -1, n: 5, t0: b.L }); Fx.dust({ x: tv.x, y: tv.y, dir: 1, n: 5, t0: b.L });
       Sfx.play('rvSnap', b.L - t);
     }
@@ -932,7 +1044,7 @@ SA_FX.saOrbit = function (V, a, t, due, dir) {
   const B = a.blows; if (B.length < 4) return;
   const tx = a.target.x, ty = a.target.y, front = { x: a.actor.x - 48, y: ty - 26 - 28 };
   if (due('grab', a.t0 + 0.6)) { Sfx.play('rvIgnite', a.t0 + 0.6 - t); Fx.ring({ x: tx, y: ty - 24, t0: a.t0 + 0.6, r0: 30, r1: 3, ry: 0.85, life: 0.3, tones: SA_RT }); Fx.dust({ x: tx, y: ty, dir: -1, n: 5, t0: a.t0 + 0.6 }); Fx.dust({ x: tx, y: ty, dir: 1, n: 5, t0: a.t0 + 0.6 }); Sfx.play('rvDash', a.t0 + 0.6 - t); }
-  B.slice(0, 3).forEach((b, i) => { if (due('c' + i, b.L)) { Fx.slash({ x: front.x, y: front.y, dir, t0: b.L - 0.03, a0: i === 1 ? -40 : 120, a1: i === 1 ? 160 : -40, r: 30, w: 6, life: 0.2, tones: SA_SL }); saHitSpark(V, a, b, front.x, front.y, 10); Fx.kind('saFlare', { x: front.x, y: front.y, t0: b.L, life: 0.3 }); V.shake = { t0: b.L, amp: 2, len: 0.1 }; } });
+  B.slice(0, 3).forEach((b, i) => { if (due('c' + i, b.L)) { saTearAt({ x: front.x, y: front.y, dir, t0: b.L - 0.03, a0: i === 1 ? -40 : 120, a1: i === 1 ? 160 : -40, r: 30, w: 6, life: 0.2 }); saHitSpark(V, a, b, front.x, front.y, 10); Fx.kind('saFlare', { x: front.x, y: front.y, t0: b.L, life: 0.3 }); V.shake = { t0: b.L, amp: 2, len: 0.1 }; } });
   const f = B[3];
   if (due('fling', f.L)) {
     Fx.kind('saFlare', { x: front.x, y: front.y, t0: f.L, life: 0.6 }); Fx.ring({ x: front.x, y: front.y, t0: f.L, r0: 4, r1: 60, ry: 0.85, life: 0.45, tones: SA_RT });

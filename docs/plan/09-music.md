@@ -107,7 +107,7 @@ The user: "each boss will get its own theme too in this game", then "start desig
 potential bosses of the future, just for placeholders or even potential use for now". Each has a phase 2 with
 a rise, as Gravecaller's bosses do. **None is in the game yet**; `tools/music.html` plays them (BOSSES). Only the
 shell beast and the Duskwing are real creatures. The other two are written to a role, because boss designs are
-the user's to choose (00-README, section 2).
+the user's to choose (done/01-first-plan.md, section 2).
 
 | id | For | Phase 1 | Phase 2 (when) |
 |---|---|---|---|
@@ -154,6 +154,8 @@ The hooks (`Music.pick`, js/music.js):
 | the rival's duel | `boss-rival` | `boss-rival-2` from his half health |
 | the stranger (v0.57.5) | `boss-stranger`: **A Waltz by Lamplight**, F minor, 3/4, 168: his Lantern Man waltz as a weapon (harpsichord on two and three, the half-step slide in the viola, his tune on cello, the music box echoing; the motif held by choir and organ) | `boss-stranger-2` **Lanterns Out**, F-sharp minor, 180, from his second phase (72%): horns and trombones, choir shouting the motif |
 | Sable (plan 21, 2026-12-07) | `boss-sable`: **The Slow Hour**, E-flat minor, 4/4, 54: First Light bent into minor, two octaves down on solo cello and bassoon, under a clock (wood tick on each beat, a piano tick-tock a fifth apart, a temple bell every other bar); violins take it up with a horn answering and wordless choir. `boss-sable-2`: **The Other Side**, E minor, 132, from her world opening (The Other Side): horns and trombones on the tune, strings in sixteenths, taiko, the clock twice as fast; then the choir shouts it over organ |
+| the Ink Master (plan 44, 2026-12-12), from the end of her event's scene | `boss-inkmaster`: **Hold Still**, C minor, 4/4, 138: clappers speeding up like a curtain opening, then a shamisen over plucked basses and a small drum. The band stops dead every fourth bar and a clarinet says "no, no"; the shakuhachi sings First Light's opening over the koto; then one stroke, two, three, and the stamp | `boss-inkmaster-2` **The Long Scroll**, C-sharp minor, 156, with the Long Scroll's horses: galloping drums, her tune on violins and trumpets with no stops, the choir on First Light |
+| the Black Sun (plan 25, 2026-12-13), act 3's dragon. Four songs that follow his fight. His tune is First Light upside down (hers falls 3 2 1 to the 5; his climbs 1 2 3 and leaps), and he counts in seven, for his seven swords | `boss-blacksun`: **Seven Swords**, B-flat minor, 7/8, 152: seven notes, one per sword; horns and trombones on his tune over running cellos; winding sixteenths for his body; a solo cello and oboe with First Light for the seven he killed; then everything, with organ and choir | `boss-blacksun-sky` **Over the Hills**, E-flat minor, 7/8, 160, from Takes the Sky: violins, harp, falling runs that land. `boss-blacksun-dead` **Not a Sound**, while he plays dead: a slow heart, and his tune on a harp without its last note. `boss-blacksun-2` **The Hundred-Year Flame**, B minor, 4/4, 160, from the moment he moves: his tune and First Light trade blows, then play at once; a dark pause; then First Light alone in D major |
 | any other boss (act 3's stand-in) | `boss` | `boss-2` when it turns |
 | a fight the Hunter drops into | `boss-duskwing` while she is in it | `boss-duskwing-2` from her half health (and after she falls) |
 | the master's lessons | `yard` | |
@@ -169,6 +171,35 @@ The hooks (`Music.pick`, js/music.js):
 
 Every boss and rival has a theme of their own (the user, 2026-12-07: "make sure rivals, bosses, etc. all have their own
 music"). Only the act 2 and act 3 stand-ins still use `boss`. Each real boss gets a theme of its own when it is designed. The Abbey's boss arena (act 3's boss field) uses the boss song, not `bells`.
+
+## 3d. Menu music (plan 41 step 5, 2026-12-11)
+
+The user: "Sounds are important too! Menu music? good idea?" Yes, quietly (plan 41, "Answer to 5"). Written unheard:
+it needs the user's ear.
+
+| id | Where | Title | Key, metre, tempo | Colour | The ember motif |
+|---|---|---|---|---|---|
+| `menu` | every town menu (any `Town.mode` but `street`) | First Light, Quietly | E-flat, 4/4, 56 | piano, cello, violas, basses | First Light's tune itself, slowed, on the piano |
+
+`js/songs/menu.js`. Two bars to open, then a sixteen-bar loop (about 69 s at 56 bpm; the opening adds 9 s once):
+
+| Section | Bars | What plays |
+|---|---|---|
+| OPENING | 2 (once) | the piano's left hand rolling E-flat then A-flat, very soft; violas and basses breathe in under it |
+| A · PIANO | 8 | First Light's flute tune note for note on the piano's right hand (p), the left hand rolling each chord in eighths (Eb Bb/D Cm Ab Fm Bb Eb/G Bb); violas and basses hold the chords at pp |
+| B · CELLO | 8 | the title's violin swell two octaves down on the cello (Ab Bb Gm Cm Fm Bb Eb); the piano breaks the chords high in slow quarters; the cello settles on E-flat a bar early, and the last bar rests on B-flat with E-flat on top (sus4), which leans back into A's first E-flat chord for the loop |
+
+Level: `gain` 0.8 with soft dynamics, so it sits under the menu sounds (SCORE.level already keeps all music under the
+sound effects). It swells in and leaves over 2.5 s (`in`, `out`).
+
+How it is hooked (`Music.pick`, js/music.js):
+
+| Moment | Music |
+|---|---|
+| the town's street | `street`, as before |
+| any town menu (Gate, a fighter's gear and skills, Forge, Stall, Archive, Storehouse, the Yard's list, the Hearth, the homecoming) | `menu`, crossfading from the street over about 2.5 s. `Score.want` keeps a song that is already playing, so moving between menus never restarts it |
+| back to the street | `street` fades back in (it starts again from its opening) |
+| the run's menu (Tab or I, `RunUI.mode === 'pack'`) | the map's song keeps playing at half volume (`Music.DUCK`, applied on `Music.out` in `Music.update` with the same 0.15 s glide as the volume setting) and comes back up on closing |
 
 ## 4. Writing more
 

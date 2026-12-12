@@ -357,6 +357,8 @@ const StepFx = {
       const ux = gx - h.x, uy = gy - h.y, L = Math.hypot(ux, uy) || 1, X1 = AW + 40, k1 = (X1 - h.x) / (ux / L);
       Sfx.play('windC', T - t); Sfx.play('csBolt', T - t + 0.06); Sfx.play('ultBoom', T - t + 0.1);
       Fx.kind('asDrill', { x0: h.x, y0: h.y, wx, wy, x1: X1, y1: h.y + uy / L * k1, t0: T, life: 0.85, seed: 95 });
+      a.asU = [ux / L, uy / L];
+      for (const u of es) { Fx.dust({ x: u.x, y: u.y, dir: 1, n: 9, t0: T + 0.1 }); Fx.dust({ x: u.x + 8, y: u.y + 2, dir: 1, n: 6, t0: T + 0.16 }); }
       Fx.ring({ x: wx, y: wy, t0: T + 0.04, r0: 6, r1: 60, ry: 1, life: 0.4, tones: AS_GSPARK });
       Fx.ring({ x: wx, y: wy, t0: T + 0.08, r0: 4, r1: 44, ry: 1, life: 0.35, tones: AS_VSPARK });
       HeroFx.flashes.push({ t0: T + 0.08, life: 0.05, col: '#ffffff', a: 0.12 }, { t0: T + 0.14, life: 0.45, col: '#3fae3a', a: 0.06 });
@@ -369,9 +371,7 @@ const StepFx = {
       Sfx.play('rvGlint', T - t); Sfx.play('csLock', T - t + 0.02);
       this.foes(V, S).forEach((u, i) => {
         const c = this.hitOf(V, u), n = Math.max(1, Math.min(6, u.marks || a.asM && a.asM.get(u) || 1));
-        if (FX_KINDS.cfBurst) Fx.kind('cfBurst', { x: u.x, y: c.y, R: 26 + 4 * n, t0: T + i * 0.04, life: 0.8, seed: 800 + u.id });
-        if (FX_KINDS.cfCross) Fx.kind('cfCross', { x: u.x, y: c.y, len: 46 + 4 * n, t0: T + i * 0.04, life: 0.5 });
-        Fx.ring({ x: u.x, y: c.y, t0: T + i * 0.04, r0: 4, r1: 40 + 4 * n, ry: 1, life: 0.4, tones: AS_VSPARK });
+        Fx.kind('asPierce', { x: c.x, y: c.y, ux: a.asU ? a.asU[0] : 1, uy: a.asU ? a.asU[1] : 0, n, t0: T + i * 0.05, life: 0.75, seed: 800 + u.id });          // (plan 43: was Crossfire's violet rings)
         Fx.sparks({ x: u.x, y: c.y, dx: 0, dy: -1, n: 12 + 2 * n, speed: 200, t0: T + i * 0.04, tones: AS_GSPARK });
       });
       Fx.kind('fsSmoke', { x: mid[0], y: mid[1], w: 150, t0: T + 0.3, life: 1.4, seed: 12 });
@@ -563,6 +563,31 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
   },
   // the drill: her arrow from the bow to his wheel, then out of it as two strands (his violet, her green) wound round a
   // white core, wider past the wheel, running through to the far edge; it spins a moment, then unwinds from the back
+  asPierce(q, e, u, dt) {
+    const ux = e.ux, uy = e.uy, nx = -uy, ny = ux, k = easeOut(clamp(dt / 0.4, 0, 1)), fade = 1 - clamp((u - 0.55) / 0.45, 0, 1);
+    // where the shot went out: a ring torn open round the line, seen nearly edge on, blown back the way it went
+    const R = 5 + 25 * easeOut(clamp(dt / 0.22, 0, 1)), rk = 1 - clamp((dt - 0.08) / 0.3, 0, 1), th = Math.max(1, Math.round(4 * rk));
+    if (rk > 0) for (let i = 0; i < 96; i++) {
+      const an = i / 96 * TAU, a0 = Math.cos(an) * R * 0.3 + k * 16 + Math.abs(Math.sin(an)) * -6 * k, b0 = Math.sin(an) * R * (0.9 + 0.2 * hash2(i >> 2, 1, e.seed));
+      const X = Math.round(e.x + ux * a0 + nx * b0), Y = Math.round(e.y + uy * a0 + ny * b0);
+      mfxQuarter(q, rk * 1.2); q.fillStyle = AS_DUEL[2]; q.fillRect(X - 1, Y - 1, th + 1, th + 1); q.fillStyle = rk > 0.5 ? '#ffffff' : AS_DUEL[3]; q.fillRect(X, Y, Math.max(1, th - 2), Math.max(1, th - 2));
+    }
+    // the Marks driven out the far side: long blades, violet with a few of her green among them, all down the line of the shot
+    const n = 12 + 2 * e.n;
+    for (let i = 0; i < n; i++) {
+      const sp = (hash2(i, 2, e.seed) - 0.5) * 1.3, far = 26 + 74 * hash2(i, 3, e.seed) * (1 - Math.abs(sp) * 0.7), c = Math.cos(sp), s = Math.sin(sp), vx = ux * c + nx * s, vy = uy * c + ny * s;
+      const L = (9 + 15 * hash2(i, 4, e.seed)) * Math.min(1, dt / 0.07) * (0.35 + 0.65 * fade), W = 1.2 + 1.5 * hash2(i, 5, e.seed), d = 4 + far * k, P = i % 4 === 3 ? AS_GREEN : AS_DUEL;
+      for (const [g, col] of [[1, P[0]], [0, P[2]], [-0.9, P[3]], [-1.7, '#ffffff']]) {
+        mfxQuarter(q, g === 1 ? fade * 0.75 : fade); q.fillStyle = col;
+        for (let m = 0; m <= L; m += 0.7) {
+          const f = m / L, w = W * (f < 0.65 ? f / 0.65 : (1 - f) / 0.35) + g; if (w < 0) continue;          // thin at the back, widest near the point
+          const X = e.x + vx * (d + m), Y = e.y + vy * (d + m);
+          for (let j = -w; j <= w; j++) q.fillRect(Math.round(X - vy * j), Math.round(Y + vx * j), 1, 1);
+        }
+      }
+    }
+    q.globalAlpha = 1;
+  },
   asDrill(q, e, u, dt) {
     const grow = clamp(dt / 0.12, 0, 1), gone = clamp((dt - 0.35) / 0.5, 0, 1);
     const dx = e.x1 - e.x0, dy = e.y1 - e.y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;

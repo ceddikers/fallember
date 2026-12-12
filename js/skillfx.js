@@ -33,7 +33,7 @@ const FX_KINDS = {
   // after the last (spread); h: how tall the flames lick. One body of fire (skBlaze), not separate flames.
   tongues(q, e, u, dt, t) {
     if (e.follow) { e.x = e.follow.x; e.y = e.follow.y + 1; }
-    const H = Math.round((e.h || 18) * 2.2), W = Math.round(e.w * 2 + 24), x0 = Math.round(e.x - W / 2), y1 = Math.round(e.y + (e.ry || 4) + 3);
+    const H = Math.round((e.h || 18) * (e.c01 && FIRE_C01 ? 3.6 : 2.2)), W = Math.round(e.w * 2 + 24 + (e.c01 && FIRE_C01 ? H * 1.2 : 0)), x0 = Math.round(e.x - W / 2), y1 = Math.round(e.y + (e.ry || 4) + 3);
     const src = [];
     for (let i = 0; i < e.n; i++) {
       const late = hash2(i, e.seed, 3) * (e.spread || 0.15) * e.life, L = (e.life - late) * (0.6 + 0.4 * hash2(i, e.seed, 5)), a = dt - late;
@@ -42,12 +42,39 @@ const FX_KINDS = {
       src.push([e.x + (hash2(i, e.seed, 1) - 0.5) * 2 * e.w, e.y + (hash2(i, e.seed, 2) - 0.5) * 2 * (e.ry || 4), (3 + (e.h || 18) * 0.16) * (0.7 + 0.5 * hash2(i, e.seed, 4)), I]);
     }
     if (!src.length) return;
-    const k = clamp(dt / e.life, 0, 1);
+    const k = clamp(dt / e.life, 0, 1), c01 = e.c01 && FIRE_C01;
+    // (sheet C01, row 4) as it dies down it leaves a smoulder: dark red wisps, embers rising, a glow on the floor
+    if (c01 && !e.afterSet && k > 0.6) { e.afterSet = 1; Fx.kind('fireAfter', { x: e.x, y: e.y, w: e.w, ry: e.ry, n: e.n, h: e.h, dir: e.dir, seed: (e.seed || 1) + 3, t0: t, life: 1.5 }); }
     skBlaze(q, x0, y1 - H - 8, W, H + 8, (x, y) => {
       let h = 0;
       for (const [sx, sy, r, I] of src) { const d = Math.hypot((x - sx) / r, (y - sy) / (r * 0.45)); if (d < 1) h = Math.max(h, I * (1 - d * d) * 1.25); }
       return h;
-    }, { len: (e.h || 18) * 1.45 * (1 - 0.4 * k), seed: e.seed, t });
+    }, { len: (e.h || 18) * 1.45 * (1 - 0.4 * k) * (c01 ? 1.75 : 1), seed: e.seed, t, c01, wisp: c01 ? 0.75 : 1, wind: c01 && e.dir ? -e.dir * 0.12 : 0 });
+  },
+  // (v0.89.1, sheet C01 row 4) what a fire of his leaves: low dark-red flames curling up and thinning, embers
+  // rising and going out, and a glow along the floor cooling in steps
+  fireAfter(q, e, u, dt, t) {
+    const fade = 1 - u, hh = e.h || 18, ry = e.ry || 4, H = Math.round(hh * 3.4), W = Math.round(e.w * 2 + 28 + H), x0 = Math.round(e.x - W / 2), y1 = Math.round(e.y + ry + 3);
+    skBlaze(q, x0, y1 - H - 8, W, H + 8, (x, y) => {
+      let h = 0;
+      for (let i = 0; i < e.n; i++) {
+        const sx = e.x + (hash2(i, e.seed, 1) - 0.5) * 2 * e.w, sy = e.y + (hash2(i, e.seed, 2) - 0.5) * 2 * ry, r = (2 + hh * 0.1) * (0.6 + 0.5 * hash2(i, e.seed, 4)) * (1 - 0.5 * u);
+        const d = Math.hypot((x - sx) / r, (y - sy) / (r * 0.45));
+        if (d < 1) h = Math.max(h, (1 - d * d) * 0.62 * Math.pow(fade, 1.4));
+      }
+      return h;
+    }, { len: hh * 2.4 * (1 - 0.3 * u), seed: e.seed + 5, t, wisp: 1, pal: EMBER_RGBA, c01: 1, wind: e.dir ? -e.dir * 0.15 : 0 });
+    for (let i = 0; i < 12; i++) {
+      const st = hash2(i, e.seed, 8) * 0.35, a = dt - st, k = a / (e.life - st);
+      if (a < 0 || k >= 1 || hash2(i, e.seed, 9) < u * 0.7) continue;
+      const x = Math.round(e.x + (hash2(i, e.seed, 3) - 0.5) * 2 * e.w + Math.sin(a * 5 + i) * 3), y = Math.round(e.y - 6 - a * (26 + 30 * hash2(i, e.seed, 6)));
+      fxPx(q, x, y, k < 0.35 ? '#ffd27a' : k < 0.7 ? '#ff7a1a' : '#a01c14');
+    }
+    for (let x = -e.w - 6; x <= e.w + 6; x++) {
+      const d = Math.abs(x) / (e.w + 6);
+      if (bayer(Math.round(e.x + x), Math.round(e.y)) > (1 - d) * fade) continue;
+      fxPx(q, Math.round(e.x + x), Math.round(e.y + 1), d < 0.4 && u < 0.4 ? '#ff8a2e' : '#9a2018');
+    }
   },
   // A burning wall along a slash (v0.5.6). The user: "its back to those weird pips of ember where i want a
   // coherent flame, think yamamoto from bleach" (whose sword leaves a solid wall of fire in the shape of
@@ -63,7 +90,7 @@ const FX_KINDS = {
   // draw the whole cut (seconds).
   flameArc(q, e, u, dt, t) {
     const span = e.a1 - e.a0, R = e.r - (e.w || 8) * 0.45, T = ((e.w || 8) * 0.75 + 2) * 0.8, ry = e.ry || 0.92, life = e.life * 0.75;
-    const H = Math.round(e.h || 30), pad = Math.round(H * 1.8) + T + 6, x0 = Math.round(e.x - e.r - T - 8), y0 = Math.round(e.y - e.r * ry - pad), W = Math.round(e.r * 2 + T * 2 + 16), Hh = Math.round(e.r * ry * 2 + pad + T + 6);
+    const H = Math.round(e.h || 30), pad = Math.round(H * 1.8) + T + 6, Hx = FIRE_C01 ? Math.round(H * 0.8) : 0, x0 = Math.round(e.x - e.r - T - 8 - Hx), y0 = Math.round(e.y - e.r * ry - pad * (FIRE_C01 ? 1.4 : 1)), W = Math.round(e.r * 2 + T * 2 + 16 + Hx * 2), Hh = Math.round(e.r * ry * 2 + pad * (FIRE_C01 ? 1.4 : 1) + T + 6);
     const sweep = e.sweep || 0.07, kAll = clamp(dt / life, 0, 1), tick = Math.floor(t * 12);
     if (kAll >= 1) return;
     skBlaze(q, x0, y0, W, Hh, (x, y) => {
@@ -79,8 +106,11 @@ const FX_KINDS = {
       const head = 0.2 + 0.8 * Math.pow(s, 0.9), I = Math.min(1, a / 0.03) * Math.pow(1 - a / L, 0.7);
       const band = 1 - off / (T * head * (1 - 0.5 * a / L));
       // hotter toward the sword: more heat there rises into taller flames
-      return band <= 0 ? 0 : Math.min(1, band * 1.2) * I * (0.45 + 0.75 * s) * (0.9 + 0.2 * hash2(x >> 1, y >> 1, tick));
-    }, { len: H * (1 - 0.55 * kAll), wind: -e.dir * 0.5, seed: e.seed, t });
+      if (band <= 0) return 0;
+      const v = Math.min(1, band * 1.2) * I * (0.45 + 0.75 * s) * (0.9 + 0.2 * hash2(x >> 1, y >> 1, tick));
+      // (sheet C01 row 2) a white-hot rim along the outside of the crescent, red feathering in behind it
+      return FIRE_C01 ? v + 0.65 * Math.exp(-Math.pow(((rad - R) / T - 0.3) / 0.4, 2)) * I * (0.4 + 0.6 * s) : v;
+    }, { len: H * (1 - 0.55 * kAll) * (FIRE_C01 ? 1.25 : 1), wind: -e.dir * (FIRE_C01 ? 0.22 : 0.5), seed: e.seed, t, c01: FIRE_C01 });
   },
   // Fire in the exact shape the blade sweeps (v0.15.0, the user: "actual flame curved with the sword and
   // not a weird line", with three pictures of a sword trailing fire). What those pictures do:
@@ -97,7 +127,7 @@ const FX_KINDS = {
     if (N < 1 || dt > T1 + T2 + life) return;
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (const p of P) { x0 = Math.min(x0, p[0], p[2]); x1 = Math.max(x1, p[0], p[2]); y0 = Math.min(y0, p[1], p[3]); y1 = Math.max(y1, p[1], p[3]); }
-    const H = Math.round(e.h || 10), pad = H * 2 + 10;
+    const H = Math.round(e.h || 10), pad = H * (FIRE_C01 ? 3.2 : 2) + 10;
     x0 = Math.floor(x0 - pad); x1 = Math.ceil(x1 + pad); y0 = Math.floor(y0 - pad - H); y1 = Math.ceil(y1 + pad * 0.5);
     const tri = (x, y, ax, ay, bx, by, cx, cy) => {
       const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
@@ -135,9 +165,11 @@ const FX_KINDS = {
       const fresh = Math.exp(-a / 0.05), edge = Math.min(1, (v - 0.04) / 0.12) * Math.min(1, (lick - v) / 0.08 + 0.3);
       let h = (0.55 * Math.pow(1 - k, 0.9) + 0.5 * fresh) * streak * edge;
       // the old end chars: holes open in it as it dies
+      // (sheet C01 row 2) the crescent: a cream-white band along the leading edge that holds as it cools
+      if (FIRE_C01) h += 0.6 * Math.exp(-Math.pow((v - 0.66) / 0.15, 2)) * Math.pow(1 - k, 0.6) * edge;
       if (k > 0.5 && hash2(x >> 1, y >> 1, e.seed + (tick >> 2)) < (k - 0.5) * 1.6) h *= 0.25;
       return Math.min(1.05, h);
-    }, { len: H * (1 - 0.5 * clamp(dt / (T1 + T2 + life), 0, 1)), wind: -e.dir * 0.7, wisp: 0.7, seed: e.seed, t });
+    }, { len: H * (1 - 0.5 * clamp(dt / (T1 + T2 + life), 0, 1)) * (FIRE_C01 ? 1.25 : 1), wind: -e.dir * (FIRE_C01 ? 0.35 : 0.7), wisp: 0.7, seed: e.seed, t, c01: FIRE_C01 });
   },
   // bits thrown up from (x, y) that trail and fall back
   shards(q, e, u, dt) {
@@ -316,14 +348,14 @@ function skBlaze(q, x0, y0, W, H, src, o) {
   const curl = 1.5 * wisp, ph = o.t * 6 + seed, sC = new Float32Array(w), cC = new Float32Array(w);
   for (let i = 0; i < w; i++) { sC[i] = Math.sin(i * 0.13) * curl; cC[i] = Math.cos(i * 0.13) * curl; }
   for (let j = h - 1; j >= 0; j--) {
-    const top = j === h - 1, ay = y0 + 2 * j, wy = Math.round(wind * (H - 2 * j)), ny = Math.imul((ay + tick * 3) >> 1, 0x165667b1), pj = j * 0.3 + ph, sj = Math.sin(pj), cj = Math.cos(pj);
+    const hk = o.c01 ? 1 + 0.7 * (1 - j / h) : 1, top = j === h - 1, ay = y0 + 2 * j, wy = Math.round(wind * (H - 2 * j)), ny = Math.imul((ay + tick * 3) >> 1, 0x165667b1), pj = j * 0.3 + ph, sj = Math.sin(pj), cj = Math.cos(pj);
     for (let i = 0; i < w; i++) {
       const ax = x0 + 2 * i;
       let v = src(ax + 1, ay + 1);
       if (!top) {
         // the heat from below, a step to one side or the other: it flickers, sways, and leans with the wind
         let n = Math.imul(Math.imul(ax >> 1, 0x9e3779b1) ^ ny ^ fs, 0x85ebca6b); n ^= n >>> 13; n = Math.imul(n, 0xc2b2ae35); n ^= n >>> 16;
-        const r = (n >>> 0) / 4294967296, sway = sj * cC[i] + cj * sC[i];
+        const r = (n >>> 0) / 4294967296, sway = (sj * cC[i] + cj * sC[i]) * hk;
         const sx = clamp(i + Math.round((r - 0.5) * 1.5 + lean + sway), 1, w - 2), b = (j + 1) * w + sx;
         const below = (F[b - 1] * side + F[b] * mid + F[b + 1] * side) * kn;
         if (below > 0) v = Math.max(v, below - inv * Math.max(minCool, c2[i] + cA[((ax + wy) >> 2) - kMin]));
@@ -350,7 +382,7 @@ function skBlaze(q, x0, y0, W, H, src, o) {
   // heat falls in; the pixels go into a scratch canvas and down in a single call
   const S = skBlaze.scratch || (skBlaze.scratch = { cv: document.createElement('canvas'), w: 0, h: 0 });
   if (S.w < W || S.h < H) { S.w = Math.max(S.w, W); S.h = Math.max(S.h, H); S.cv.width = S.w; S.cv.height = S.h; S.cx = S.cv.getContext('2d'); }
-  const PAL = o.pal || BLAZE_RGBA;          // (v0.52.1: o.pal, fire in other colours: blazePal)
+  const PAL = o.pal || (o.c01 ? BLAZE_C01_RGBA : BLAZE_RGBA);          // (v0.52.1: o.pal, fire in other colours: blazePal)
   const img = S.cx.createImageData(W, H), px = new Uint32Array(img.data.buffer), lo = PAL[PAL.length - 1][0];
   for (let y = 0; y < H; y++) {
     const fy = Math.max(0, (y - 0.5) * 0.5), j0 = Math.min(h - 1, fy | 0), j1 = Math.min(h - 1, j0 + 1), ty = fy - j0;
@@ -369,6 +401,11 @@ function skBlaze(q, x0, y0, W, H, src, o) {
 // the BLAZE colours as packed pixels (little-endian: alpha, blue, green, red from the top byte down)
 function blazePal(B) { return B.map(([lim, col, op]) => { const n = parseInt(col.slice(1), 16); return [lim, ((Math.round(op * 255) << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0]; }); }
 const BLAZE_RGBA = blazePal(BLAZE);
+// (v0.89.1, plan 42 B3) The hero's fire after the user's sheet C01: a creamier core, deeper crimson rim, and tips that
+// hook over as they rise (o.c01 in skBlaze). ?fire=old in the address shows his fire as it was, to compare.
+const FIRE_C01 = !(typeof location !== 'undefined' && /[?&]fire=old\b/.test(location.search));
+const BLAZE_C01_RGBA = blazePal([[0.9, '#fffbe8', 1], [0.76, '#ffe27a', 1], [0.6, '#ffb52e', 1], [0.44, '#ff7a1a', 1], [0.3, '#e8401a', 0.95], [0.18, '#b01c14', 0.82], [0.1, '#5a0a0c', 0.5]]);
+const EMBER_RGBA = blazePal([[0.5, '#e0501c', 0.9], [0.32, '#9a2018', 0.75], [0.18, '#4a0c10', 0.5]]);
 // a needle of light: a long thin diamond along angle a through (x, y)
 function skNeedle(q, x, y, a, l, h, col) {
   const c = Math.cos(a), s = Math.sin(a), R = Math.ceil(l) + 1;
@@ -434,7 +471,7 @@ const qteDone = q => (q.pressT !== null ? q.pressT : q.grade && q.at !== null ? 
 const qteWord = g => (g === 'clean' ? 'CLEAN' : g === 'good' ? 'GOOD' : g === 'wrong' ? 'WRONG' : 'MISS');
 function qteDraw(t, a, P, o0) {
   const Q = a.move.qte || {}, style = Q.style || 'row', groups = Q.groups || P.map((_, i) => [i]), lead = Q.lead || 0.6;
-  const S = style === 'stamp' ? 19 : 15, POP = QTE_POP[style] === undefined ? 0.08 : QTE_POP[style];
+  const S = style === 'stamp' ? 24 : 19, POP = QTE_POP[style] === undefined ? 0.08 : QTE_POP[style];
   const cur = a.done ? null : P.find(q => qteDone(q) === null);
   let prevDone = a.t0, word = null, right = -1e9;
   for (let gi = 0; gi < groups.length; gi++) {
@@ -473,21 +510,10 @@ function qteDraw(t, a, P, o0) {
       // a wrong key, or one out of time: the square shakes side to side
       const shk = graded && !ok && pd < 0.2 ? (Math.floor(pd * 40) % 2 ? 2 : -2) * (pd < 0.1 ? 1 : 0.5) : 0, G1 = UI.g;
       G1.save(); G1.translate(Math.round(shk), 0);
-      if (pd < 0.24) {
-        const G = UI.g, e = pd / 0.24, f = Math.round(S + 4 + e * (b.grade === 'clean' ? 22 : 14));
-        G.save(); G.globalAlpha = 1 - e;
-        uiBox(x - f / 2, y - f / 2, f, 1, col); uiBox(x - f / 2, y + f / 2, f + 1, 1, col);
-        uiBox(x - f / 2, y - f / 2, 1, f, col); uiBox(x + f / 2, y - f / 2, 1, f, col);
-        if (b.grade === 'clean') for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4 + 0.39, r = S / 2 + 3 + e * 16; uiBox(Math.round(x + Math.cos(an) * r), Math.round(y + Math.sin(an) * r), 2 - (e > 0.5 ? 1 : 0), 2 - (e > 0.5 ? 1 : 0), k % 2 ? '#ffffff' : '#ffd27a'); }
-        G.restore();
-      }
-      uiBox(x - S / 2 - 1, y - S / 2 - 1 + pop2, S + 2, S + 2, '#0a0607');
-      uiBox(x - S / 2, y - S / 2 + pop2, S, S, pd < 0.06 ? '#ffffff' : face);
-      uiBox(x - S / 2, y + S / 2 - 2 + pop2, S, 2, graded ? (ok ? HY.hot[2] : '#2a2632') : now ? HY.hot[3] : '#5a5266');
-      if (style === 'stamp') uiBox(x - S / 2 + 2, y - S / 2 + 1 + pop2, S - 4, 1, '#ffffff');
-      const letter = graded ? (b.key && SPELL_KEYS.includes(b.key) ? b.key : '·') : b.input;
-      if (letter) uiText(SPELL_KEYS.includes(letter) && typeof keyLabel === 'function' ? keyLabel(letter) : letter.toUpperCase(), x, y + 4 + pop2, { font: 'M', n: 1, color: graded && !ok ? '#2a2632' : '#1a1018', align: 'center' });
-      if (graded && !ok) for (let k = 1; k < S - 1; k++) { uiBox(x - S / 2 + k, y - S / 2 + k, 1, 1, '#c02a30'); uiBox(x + S / 2 - 1 - k, y - S / 2 + k, 1, 1, '#c02a30'); }
+      if (pd < 0.24) cueBurst(x, y, S, pd, b.grade);
+      // (plan 40) the key is a tilted coal slab with its letter large; cream in the judge's clean window; gold, cream or
+      // grey once judged, with a white cut across it
+      cueKey(x, y + pop2, S, { letter: graded ? (b.key && SPELL_KEYS.includes(b.key) ? b.key : '') : b.input, grade: graded ? b.grade : null, now: cueNow(a, b, t), next: now, pd, deck });
       G1.restore();
       });
       if (!graded && b.pressT === null) {
@@ -500,17 +526,10 @@ function qteDraw(t, a, P, o0) {
         // key at the landing: S + 1 lands on the key's own dark outline (its rows and columns exactly), drawn over it, so the frame meets the key and is gone
         // on the moment to press. It used to stop at S + 6, two pixels outside the outline, and never touched: players waited for a
         // touch that never came and pressed late. (Its starting size is the same as before.)
-        const k = clamp((b.L - t) / lead, 0, 1), f = Math.round(S + 1 + ((style === 'arc' ? 8 : n > 1 ? 12 : 30) + 5) * k);
-        const c = deck ? '#8a6a3c' : !now ? '#b08848' : b.L - t < 0.07 ? '#ffffff' : '#ffd27a';
-        // (2026-12-10, a playtest: cues hard to see on some fields) a dark line outside the frame, so it reads on a
-        // bright sky (none once it is on the key, whose own outline is there)
-        if (f > S + 2) { const o = f + 2, d = '#0a0607';
-          UI.g.save(); UI.g.globalAlpha *= 0.85;
-          uiBox(x - o / 2, y - o / 2, o, 1, d); uiBox(x - o / 2, y + o / 2, o + 1, 1, d);
-          uiBox(x - o / 2, y - o / 2, 1, o, d); uiBox(x + o / 2, y - o / 2, 1, o, d);
-          UI.g.restore(); }
-        uiBox(x - f / 2, y - f / 2, f, 1, c); uiBox(x - f / 2, y + f / 2, f + 1, 1, c);
-        uiBox(x - f / 2, y - f / 2, 1, f, c); uiBox(x + f / 2, y - f / 2, 1, f, c);
+        // (plan 40) two ember blades close in from the sides at the frame's old rate (linear in the time left) and touch
+        // the key's edges at its moment, exactly as the frame did
+        const k = clamp((b.L - t) / lead, 0, 1);
+        cueBlades(x, y, S, Math.ceil((style === 'arc' ? 10 : n > 1 ? 10 : 38) * k - 1e-9), { now: cueNow(a, b, t), next: now, deck });
       }
     });
     keysOver.forEach(d => d());
@@ -521,7 +540,7 @@ function qteDraw(t, a, P, o0) {
   }
   if (word) word.x = right;
   // how the last key was judged, out to the side, clear of the closing frame
-  if (word) uiText(qteWord(word.b.grade), Math.round(word.x + 30), Math.round(word.y + 3), { color: word.b.grade === 'clean' ? '#ffe08c' : word.ok ? HY.cream : '#9a98ae', edge: 'line' });
+  if (word) cueWord(qteWord(word.b.grade), Math.round(word.x + 22), Math.round(word.y - 5), word.b.grade, t - word.b.at);
 }
 
 // the cutscene's colours for the later party members' ultimates (v0.26.0)
@@ -551,7 +570,7 @@ const HeroFx = {
       if (due('h-gather' + i, T)) {
         // (where he is by now: up at the enemy for a blow, not back where he started; the user, v0.15.0)
         const at = strike || { x: hv.x, y: floorY };
-        Fx.kind('tongues', { x: at.x, y: at.y + 1, w: 12, n: 6, h: 12, life: -b.def.wind + 0.1, t0: T, spread: 0.5, follow: hv });
+        Fx.kind('tongues', { c01: 1, x: at.x, y: at.y + 1, w: 12, n: 6, h: 12, life: -b.def.wind + 0.1, t0: T, spread: 0.5, follow: hv });
         Fx.ring({ x: at.x, y: at.y, t0: T + 0.2, r0: 34, r1: 6, life: -b.def.wind - 0.2, tones: [EMB[4], EMB[3], EMB[1]] });
       }
     });
@@ -578,7 +597,7 @@ const HeroFx = {
       if (due('u-call', a.t0 + 0.14)) {
         const T = a.t0 + 0.14, b = V.bladeAt(hv);
         Sfx.play('ignite', T - t);
-        Fx.kind('tongues', { x: a.actor.x, y: floorY + 1, w: 16, n: 9, h: 16, life: 1.0, t0: T, spread: 0.4 });
+        Fx.kind('tongues', { c01: 1, x: a.actor.x, y: floorY + 1, w: 16, n: 9, h: 16, life: 1.0, t0: T, spread: 0.4 });
         Fx.kind('flare', { x: b.x, y: b.y - 14, r: 18, ang: 90, life: 0.26, t0: T + 0.02 });
         Fx.kind('embers', { x: -LPAD, y: floorY + 10, w: AW + LPAD * 2, h: 200, n: 70, life: (fall ? fall.L - T : 2) + 1.4, t0: T });
         V.lights.push({ follow: hv, r: 60, col: [255, 120, 60], a: 0.25, t0: T, life: this.fullAt(a) - T, grow: true });
@@ -675,8 +694,8 @@ const HeroFx = {
         const p = clamp(((x - ax) * dx + (y - ay) * dy) / L2, 0, 1);
         if (p < 0.12 || p > reach) return 0;
         const d = Math.hypot(x - (ax + dx * p), y - (ay + dy * p));
-        return d < r ? (1 - d / r) * (0.6 + 0.5 * k) * Math.min(1, (reach - p) * 8) : 0;
-      }, { len, seed: 40 + u.id, t, wisp: 0.8 });
+        return d < r ? (1 - d / r) * (0.6 + 0.5 * k) * (FIRE_C01 ? 1.12 : 1) * Math.min(1, (reach - p) * 8) : 0;
+      }, { len: FIRE_C01 ? len * 1.4 : len, seed: 40 + u.id, t, wisp: 0.8, c01: FIRE_C01, wind: FIRE_C01 ? -V.dirOf(u) * 0.3 : 0 });
     }
   },
   heatChange(V, u, v, n, t) {
@@ -711,7 +730,7 @@ const HeroFx = {
     if (hit) {
       Sfx.play(g === 'clean' ? 'hitClean' : 'hitGood');
       Fx.kind('flare', { x: b.x, y: b.y - 10, r: g === 'clean' ? 22 : 15, ang: 90, life: 0.22, t0: T });
-      Fx.kind('tongues', { x: at.x, y: at.y + 1, w: 12, n: g === 'clean' ? 7 : 4, h: g === 'clean' ? 16 : 10, life: 0.45, t0: T, spread: 0.3, follow: hv });
+      Fx.kind('tongues', { c01: 1, x: at.x, y: at.y + 1, w: 12, n: g === 'clean' ? 7 : 4, h: g === 'clean' ? 16 : 10, life: 0.45, t0: T, spread: 0.3, follow: hv });
       Fx.ring({ x: at.x, y: at.y, t0: T, r0: 4, r1: g === 'clean' ? 36 : 24, life: 0.3, tones: [EMB[5], EMB[4], EMB[2]] });
       V.lights.push({ follow: hv, r: g === 'clean' ? 60 : 40, col: [255, 170, 100], a: g === 'clean' ? 0.4 : 0.25, t0: T, life: 0.2 });
     } else {
@@ -739,7 +758,7 @@ const HeroFx = {
       if (d.burst) {
         Fx.kind('crack', { x: a.target.x - dir * 20, y: fy, r: hit ? 48 : 22, n: hit ? 6 : 4, life: 1.1, t0: T });
         if (hit) {
-          Fx.kind('tongues', { x: a.target.x - dir * 20, y: fy + 1, w: 14, n: 7, h: 18, life: 0.8, t0: T, spread: 0.3 });
+          Fx.kind('tongues', { c01: 1, x: a.target.x - dir * 20, y: fy + 1, w: 14, n: 7, h: 18, life: 0.8, t0: T, spread: 0.3 });
           Fx.kind('shards', { x: a.target.x - dir * 20, y: fy - 2, n: 14, life: 0.6, t0: T });
           Sfx.play('crack');
         }
@@ -799,7 +818,11 @@ const HeroFx = {
         Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.3, n: 3, speed: 60, t0: T, tones: ['#b8b0b8', '#7c7480', '#4a4450'] });
       }
     }
-    if (d.ult === 'fall') {
+    if (d.ult === 'fall' && a.move.pair && hit) {          // (plan 43: a pair move draws its own ending; only the jolt of the blow is his)
+      this.flashes.push({ t0: T, life: 0.05, col: '#ffe2b8', a: 0.2 * w });
+      const tv = V.of(a.target); if (tv.hit) tv.hit.amp = 8;
+      this.scars = [];
+    } else if (d.ult === 'fall') {
       const x = a.target.x - dir * 10;
       Fx.kind('crack', { x, y: fy, r: hit ? 40 + 44 * H : 26, n: hit ? 5 + Math.round(3 * H) : 4, life: 1.4, t0: T });
       if (hit) {
@@ -814,8 +837,8 @@ const HeroFx = {
         Fx.kind('flare', { x: a.target.x, y: c.y, r: 46 * w, ang: 90 - 8 * dir, life: 0.32, t0: T });
         // fire where the blade went in, then catching along the seams as they open, out on both sides
         // (after a fumbled charge: low flames that barely spread)
-        Fx.kind('tongues', { x, y: fy + 1, w: 12, n: Math.round(5 + 6 * H), h: 30 * w, life: 1.2 * (0.6 + 0.4 * H), t0: T + 0.03, spread: 0.25, ry: 3, rise: 18 * w });
-        for (const sd of [-1, 1]) Fx.kind('tongues', { x: x + sd * 38 * w, y: fy + 1 + sd * 3, w: 14, n: Math.round(2 + 3 * H), h: 19 * w, life: 0.85, t0: T + 0.12, spread: 0.4, ry: 3, rise: 12 * w });
+        Fx.kind('tongues', { c01: 1, dir, x, y: fy + 1, w: 12, n: Math.round(5 + 6 * H), h: 30 * w, life: 1.2 * (0.6 + 0.4 * H), t0: T + 0.03, spread: 0.25, ry: 3, rise: 18 * w });
+        for (const sd of [-1, 1]) Fx.kind('tongues', { c01: 1, dir, x: x + sd * 38 * w, y: fy + 1 + sd * 3, w: 14, n: Math.round(2 + 3 * H), h: 19 * w, life: 0.85, t0: T + 0.12, spread: 0.4, ry: 3, rise: 12 * w });
         Fx.kind('shards', { x, y: fy - 2, n: Math.round(28 * w), life: 0.8, t0: T, speed: 260, spread: 1.4 });
         Fx.ring({ x, y: fy, t0: T, r0: 10, r1: 90 * w, life: 0.55, tones: [EMB[5], EMB[3], EMB[1]] });
         Fx.ring({ x, y: fy, t0: T + 0.08, r0: 6, r1: 56 * w, life: 0.45, tones: [EMB[4], EMB[2], EMB[1]] });
@@ -850,11 +873,11 @@ const HeroFx = {
       const t0 = T + Math.abs(u.x - from) / 520, y = u.y + 1;
       if (!hit) { Fx.dust({ x: u.x, y: u.y, dir, n: 3, t0 }); return; }
       if (d.wheel === 1) {
-        Fx.kind('tongues', { x: u.x, y, w: 16, n: 7, h: e.grade === 'clean' ? 18 : 12, life: 0.7, t0, spread: 0.45, ry: 3, rise: 8 });
+        Fx.kind('tongues', { c01: 1, x: u.x, y, w: 16, n: 7, h: e.grade === 'clean' ? 18 : 12, life: 0.7, t0, spread: 0.45, ry: 3, rise: 8 });
         Fx.ring({ x: u.x, y: u.y, t0, r0: 6, r1: 26, life: 0.3, tones: [EMB[5], EMB[3], EMB[1]] });
       } else {
         Fx.kind('pillar', { x: u.x, y: u.y, h: e.grade === 'clean' ? 74 : 50, w: 4, life: 0.45, t0 });
-        Fx.kind('tongues', { x: u.x, y, w: 10, n: 5, h: 14, life: 0.6, t0: t0 + 0.04, spread: 0.3, ry: 3, rise: 12 });
+        Fx.kind('tongues', { c01: 1, x: u.x, y, w: 10, n: 5, h: 14, life: 0.6, t0: t0 + 0.04, spread: 0.3, ry: 3, rise: 12 });
         Fx.sparks({ x: u.x, y: u.y - 10, dx: 0, dy: -1, n: e.grade === 'clean' ? 12 : 6, speed: 160, t0, tones: [EMB[5], EMB[4], EMB[3]] });
       }
       V.lights.push({ x: u.x, y: u.y - 14, r: 40, col: [255, 140, 70], a: e.grade === 'clean' ? 0.3 : 0.18, t0, life: 0.24 });
@@ -972,9 +995,10 @@ const HeroFx = {
     // shut to a line that shoots off the other side. Low on the stage, just above the bottom bar: the key
     // prompts come up by the hero's head.
     // (plan 24) a pair move: both cut-ins, the partner's opening a moment after, just above
-    const pics = [U.a.actor.kind].concat(U.a.partner ? [U.a.partner.kind] : []);
-    pics.forEach((who, pi) => {
-    const pic = 'cutin.' + who;
+    // (plan 42) the user's pair strip, both of them in one picture, opens in place of the two
+    const pairPic = U.a.partner ? 'pair.' + U.a.move.name.toLowerCase().replace(/ /g, '-') : null;
+    const pics = pairPic && PicArt.has(pairPic) ? [pairPic] : ['cutin.' + U.a.actor.kind].concat(U.a.partner ? ['cutin.' + U.a.partner.kind] : []);
+    pics.forEach((pic, pi) => {
     if (!PicArt.has(pic)) return;
     const S = PicArt.size(pic), c = t - U.t0 - 0.1 - pi * 0.12, cy = AH - 42 - S.h - 6 - pi * (S.h + 8), mid = cy + Math.floor(S.h / 2);
     const SHOOT = 0.07, OPEN = 0.07, HOLD = Math.max(0.78, this.exitAt(U.a) - U.t0 - 0.14 - SHOOT - OPEN), SHUT = 0.06, END = SHOOT + OPEN + HOLD + SHUT;          // (v0.56.3: shuts with the banner, exitAt)

@@ -22,7 +22,7 @@
 // One blow on each of them, nearest first, for each group (b.def.esEach: the group's name). A group with more blows
 // than there are of them loses its extras.
 function esRow(F, a) {
-  const row = F.living('hero').slice().sort((p, q) => q.x - p.x), groups = {};
+  const row = foeRow(F, F.living('hero'), a), groups = {};
   for (const b of a.blows) if (b.def.esEach) (groups[b.def.esEach] = groups[b.def.esEach] || []).push(b);
   a.blows = a.blows.filter(b => !b.def.esEach || groups[b.def.esEach].indexOf(b) < row.length);
   // (a group marked esDeep goes from the farthest back to the nearest the camera: Masterwork's cut sweeps across the row)
@@ -38,10 +38,10 @@ Object.assign(MOVES, {
   // ---- Smith's Rhythm (70 off, the anvil at 50): strikes at 1.30, 2.30, 3.30; the taps 0.50 and 0.25 before each
   esRhythm: {
     name: "Smith's Rhythm", who: 'smith', reach: 70, delay: 1.2,
-    lead: [[0.2, 'walk1', 0.2], [0.42, 'walk2', 0.22, 'lin'], [0.68, 'rhSet', 0.26, 'in']],
+    lead: [[0.2, 'walk1', 0.2], [0.42, 'walk2', 0.22, 'lin'], [0.52, 'rhSwB', 0.12, 'out'], [0.68, 'rhSet', 0.16, 'in']],
     blows: [0, 1, 2].map(i => esG(1.3 + i, { wt: i === 2 ? 8 : 6, str: 0.45, rhythm: i, big: i === 2 },
-      [[-0.5, 'rhTap', 0.08, 'in'], [-0.38, 'rhLift', 0.1, 'out'], [-0.25, 'rhTap', 0.1, 'in'], [-0.1, 'rhUp', 0.15, 'out'], [0, 'rhHit', 0.1, 'in'], [0.16, 'rhHitF', 0.16, 'out']])),
-    tail: [[0.35, 'rhHitF', 0.2], [0.75, 'rhPick', 0.4], [1.15, 'shoulder', 0.4], [1.55, 'back1', 0.4], [1.95, 'back2', 0.4, 'lin'], [2.3, 'idle', 0.35, 'out']], end: 2.32,
+      [[-0.5, 'rhTap', 0.08, 'in'], [-0.38, 'rhLift', 0.1, 'out'], [-0.25, 'rhTap', 0.1, 'in'], [-0.1, i === 2 ? 'rhUp3' : 'rhUp', 0.15, 'out'], [0, 'rhHit', 0.1, 'in'], [0.16, 'rhReb', 0.1, 'out'], [0.34, 'rhHitF', 0.18, 'out']])),
+    tail: [[0.4, 'rhHitF', 0.1], [0.75, 'rhPick', 0.4], [1.15, 'shoulder', 0.4], [1.55, 'back1', 0.4], [1.95, 'back2', 0.4, 'lin'], [2.3, 'idle', 0.35, 'out']], end: 2.32,
   },
   // ---- Anvil Kick (66 off): the anvil reaches their shins at 1.60; three steps after it; the hammer on it at 2.50
   esKick: {
@@ -50,7 +50,7 @@ Object.assign(MOVES, {
     blows: [
       esG(1.6, { wt: 5, str: 0.4, skid: true }, [[-0.45, 'kkShove', 0.1, 'in'], [0, 'kkSkid', 0.45, 'out']]),
       esG(2.5, { wt: 9, str: 1.0, anvilHit: true, big: true },
-        [[-0.56, 'kkW1', 0.18, 'lin'], [-0.3, 'kkW2', 0.26, 'lin'], [-0.12, 'kkUp', 0.18, 'out'], [0, 'kkDown', 0.12, 'in'], [0.16, 'kkDownF', 0.16, 'out']]),
+        [[-0.56, 'kkW1', 0.18, 'lin'], [-0.3, 'kkW2', 0.26, 'lin'], [-0.12, 'kkUp', 0.18, 'out'], [0, 'kkDown', 0.12, 'in'], [0.16, 'kkReb', 0.1, 'out'], [0.32, 'kkDownF', 0.16, 'out']]),
     ],
     tail: [[0.4, 'kkYank', 0.4], [0.8, 'shoulder', 0.4]].concat(ES_TAIL.slice(1).map(k => [k[0] + 0.25, k[1], k[2], k[3]])), end: 2.32,
   },
@@ -63,7 +63,7 @@ Object.assign(MOVES, {
       esG(1.55, { wt: 4, str: 0.3, shoe: 2 }, [[0, 'hsTossF2', 0.17, 'out']]),
       esG(2.45, { wt: 7, str: 0.6, shoe: 3, big: true }, [[-0.55, 'hsFlip', 0.14, 'out'], [-0.3, 'hsCock', 0.25, 'out'], [-0.2, 'hsBat', 0.1, 'in'], [0, 'hsBatF', 0.2, 'out']]),
     ],
-    tail: [[0.5, 'hsRest', 0.45], [1.0, 'idle', 0.5, 'out']], end: 1.02,
+    tail: [[0.2, 'hsBatW', 0.2, 'out'], [0.6, 'hsRest', 0.4], [1.0, 'idle', 0.5, 'out']], end: 1.02,
   },
   // ---- Rivet Shot (from where he stands): 1.00, 1.28, 1.56, 1.84, an even beat
   esRivet: {
@@ -76,16 +76,16 @@ Object.assign(MOVES, {
   // ---- Spark Shower (magic, the row): the strike on the billet at 1.08; falling on each at 1.70, 2.15, 2.60
   esSparks: {
     name: 'Spark Shower', who: 'smith', ranged: true, stay: true, reach: 0, delay: 1.0, plan: esRow, spread: false,
-    lead: [[0.34, 'spSet', 0.34, 'in'], [0.78, 'spUp', 0.4, 'out']],
+    lead: [[0.34, 'spSet', 0.34, 'in'], [0.56, 'spUp0', 0.2, 'out'], [0.92, 'spUp', 0.36, 'out']],
     blows: [0, 1, 2].map(i => esG(1.7 + i * 0.45, { wt: 4, str: 0, mag: 0.4, esEach: 'sp', spark: i, inflict: { id: 'blind', n: 1 } },
-      i ? [[0, i === 1 ? 'spLook' : 'spLook2', 0.25]] : [[-0.62, 'spStrike', 0.1, 'in'], [-0.4, 'spHold', 0.22, 'out'], [0, 'spLook', 0.4]])),
+      i ? [[0, i === 1 ? 'spLook' : 'spLook2', 0.25]] : [[-0.64, 'spStrike', 0.1, 'in'], [-0.4, 'spReb', 0.12, 'out'], [-0.24, 'spHold', 0.14, 'out'], [0, 'spLook', 0.23]])),
     tail: [[0.4, 'spLook2', 0.3], [0.8, 'spPick', 0.4], [1.3, 'idle', 0.5, 'out']], end: 1.32,
   },
   // ---- Bellows Kick (magic, the row): stamps at 0.45, 0.75, 1.05; the turn; the flame reaching each at 1.90, 2.35, 2.80
   esBellows: {
     name: 'Bellows Kick', who: 'smith', ranged: true, stay: true, reach: 0, delay: 1.0, plan: esRow, spread: false, heats: 2,
     lead: [[0.28, 'blSet', 0.28, 'in'], [0.38, 'blUp', 0.1, 'out'], [0.45, 'blStamp', 0.07, 'in'], [0.62, 'blUp', 0.17, 'out'], [0.75, 'blStamp', 0.08, 'in'],
-      [0.92, 'blUp', 0.17, 'out'], [1.05, 'blStamp', 0.08, 'in'], [1.25, 'blTurn0', 0.2, 'out'], [1.45, 'blTurn', 0.2, 'in']],
+      [0.95, 'blUp3', 0.18, 'out'], [1.05, 'blStamp3', 0.08, 'in'], [1.25, 'blTurn0', 0.2, 'out'], [1.45, 'blTurn', 0.2, 'in']],
     blows: [0, 1, 2].map(i => esG(1.9 + i * 0.45, { wt: 4, str: 0, mag: 0.5, esEach: 'bl', flame: i, inflict: { id: 'burn', n: 1 } },
       [[0, i % 2 ? 'blBrace2' : 'blBrace', i ? 0.28 : 0.3]])),
     tail: [[0.4, 'blTurn', 0.3], [0.7, 'blTurn0', 0.3], [1.0, 'blPick', 0.3], [1.5, 'idle', 0.5, 'out']], end: 1.52,
@@ -96,7 +96,7 @@ Object.assign(MOVES, {
     lead: [[0.25, 'walk1', 0.25], [0.5, 'walk2', 0.25, 'lin'], [0.8, 'ctDip', 0.3, 'out'], [1.0, 'ctDip2', 0.2]],
     blows: [
       esG(1.6, { wt: 4, str: 0.3, pour: true, slow: 2 }, [[-0.3, 'ctLift', 0.25, 'out'], [0, 'ctPour', 0.3, 'out']]),
-      esG(2.6, { wt: 9, str: 0.9, smash: true, big: true }, [[-0.6, 'ctDrop', 0.24, 'out'], [-0.14, 'ctUp', 0.36, 'out'], [0, 'ctSmash', 0.1, 'in'], [0.18, 'ctSmashF', 0.18, 'out']]),
+      esG(2.6, { wt: 9, str: 0.9, smash: true, big: true }, [[-0.6, 'ctDrop', 0.24, 'out'], [-0.14, 'ctUp', 0.36, 'out'], [0, 'ctSmash', 0.1, 'in'], [0.16, 'ctReb', 0.1, 'out'], [0.34, 'ctSmashF', 0.18, 'out']]),
     ],
     tail: ES_TAIL, end: 2.07,
   },
@@ -110,15 +110,15 @@ Object.assign(MOVES, {
   // ---- Temper (no blow): the hammer into the water skin at 0.7 (steam), then on his own chest plate at 1.35. Protect 3
   esTemper: {
     name: 'Temper', who: 'smith', ranged: true, stay: true, reach: 0, delay: 0.8, selfFx: { id: 'protect', n: 3 }, temper: true,
-    lead: [[0.35, 'tmLift', 0.35], [0.7, 'tmDip', 0.3, 'in'], [1.0, 'tmDip2', 0.3], [1.2, 'tmBack', 0.2, 'out'], [1.35, 'tmStrike', 0.12, 'in'], [1.6, 'tmStrikeF', 0.25, 'out'], [2.0, 'idle', 0.4, 'out']],
+    lead: [[0.35, 'tmLift', 0.35], [0.7, 'tmDip', 0.3, 'in'], [1.0, 'tmDip2', 0.3], [1.2, 'tmBack', 0.2, 'out'], [1.35, 'tmStrike', 0.12, 'in'], [1.5, 'tmStrikeF', 0.15, 'out'], [1.72, 'tmOut', 0.22, 'out'], [2.05, 'idle', 0.4, 'out']],
     blows: [], tail: [], end: 2.05,
   },
   // ---- Draw the Blade (only at white; 72 off): the cut at 2.80, the seam bursting at 3.50
   esBlade: {
     name: 'Draw the Blade', who: 'smith', reach: 72, delay: 1.2, cools: true,
-    lead: [[0.3, 'walk1', 0.3], [0.6, 'walk2', 0.3, 'lin'], [1.05, 'bdReach', 0.4, 'out'], [1.35, 'bdGrip', 0.3], [1.9, 'bdDraw', 0.55, 'out'], [2.1, 'bdHold', 0.2]],
+    lead: [[0.3, 'walk1', 0.3], [0.6, 'walk2', 0.3, 'lin'], [1.05, 'bdReach', 0.4, 'out'], [1.35, 'bdGrip', 0.3], [1.55, 'bdHeave', 0.2, 'in'], [1.9, 'bdDraw', 0.35, 'out'], [2.1, 'bdHold', 0.2]],
     blows: [
-      esG(2.8, { wt: 10, str: 1.3, blade: true, big: true }, [[-0.42, 'bdRaise', 0.28, 'out'], [-0.1, 'bdTop', 0.32, 'out'], [0, 'bdCut', 0.1, 'in'], [0.16, 'bdCutF', 0.16, 'out']]),
+      esG(2.8, { wt: 10, str: 1.3, blade: true, big: true }, [[-0.42, 'bdRaise', 0.28, 'out'], [-0.1, 'bdTop', 0.32, 'out'], [0, 'bdCut', 0.1, 'in'], [0.1, 'bdCutF', 0.1, 'out'], [0.34, 'bdOver', 0.2, 'out']]),
       esG(3.5, { wt: 7, str: 0.6, seam: true }, [[-0.3, 'bdBend', 0.24, 'out'], [0, 'bdLook', 0.3]]),
     ],
     tail: [[0.3, 'bdThrow', 0.3, 'in'], [0.6, 'bdThrowF', 0.3, 'out']].concat(ES_TAIL.map(k => [k[0] + 0.4, k[1], k[2], k[3]])), end: 2.47,
@@ -128,7 +128,7 @@ Object.assign(MOVES, {
     name: 'Slag Wave', who: 'smith', ranged: true, stay: true, reach: 0, delay: 1.0, plan: esRow, spread: false,
     lead: [[0.4, 'sgUnstrap', 0.4], [0.8, 'sgSwing', 0.4, 'out'], [1.1, 'sgSet', 0.3, 'in'], [1.38, 'sgFoot', 0.28, 'out']],
     blows: [0, 1, 2].map(i => esG(2.0 + i * 0.7, { wt: 6, str: 0, mag: 0.6, esEach: 'sg', slag: i, inflict: { id: 'burn', n: 2 } },
-      i ? [[0, i === 1 ? 'sgWatch2' : 'sgWatch', 0.4]] : [[-0.45, 'sgKick', 0.07, 'in'], [-0.25, 'sgKickF', 0.2, 'out'], [0, 'sgWatch', 0.25]])),
+      i ? [[-0.2, i === 1 ? 'sgWatch2' : 'sgRoar', 0.3], [0, i === 1 ? 'sgWatch2' : 'sgRoar', 0.18], [0.26, i === 1 ? 'sgWatch' : 'sgRoar', 0.26]] : [[-0.45, 'sgKick', 0.07, 'in'], [-0.25, 'sgKickF', 0.2, 'out'], [0, 'sgWatch', 0.25]])),
     tail: [[0.45, 'sgSet', 0.4], [0.95, 'sgSwing', 0.5, 'out'], [1.3, 'sgOn', 0.35, 'in'], [1.8, 'idle', 0.5, 'out']], end: 1.82,
   },
   // ---- Masterwork (signature, the row): rings at 2.00, 3.00, 4.00 (tap, tap, strike before each); lifted; turned once
@@ -138,9 +138,9 @@ Object.assign(MOVES, {
     selfFx: { id: 'vuln', n: 1 },
     lead: [[0.45, 'mwWalk', 0.45], [0.9, 'mwSet', 0.4, 'in'], [1.15, 'mwReady', 0.25, 'out']],
     blows: [0, 1, 2].map(i => esG(2.0 + i, { wt: 5, str: 0, mag: 0.5, esEach: 'mr', ring: i },
-      [[-0.65, 'mwTap' + i, 0.1, 'in'], [-0.52, 'mwLift' + i, 0.12, 'out'], [-0.4, 'mwTap' + i, 0.11, 'in'], [-0.27, 'mwHigh' + i, 0.13, 'out'], [-0.15, 'mwStrike' + i, 0.12, 'in'], [0, 'mwStrikeF' + i, 0.15, 'out']]))
+      [[-0.65, 'mwTap' + i, 0.1, 'in'], [-0.52, 'mwLift' + i, 0.12, 'out'], [-0.4, 'mwTap' + i, 0.11, 'in'], [-0.27, 'mwHigh' + i, 0.13, 'out'], [-0.17, 'mwStrike' + i, 0.1, 'in'], [0, 'mwStrikeF' + i, 0.13, 'out']]))
       .concat([0, 1, 2].map(i => esG(6.0 + i * 0.5, { wt: i === 2 ? 10 : 8, str: 0.9, esEach: 'mc', esDeep: true, cut: i, big: true },
-        i ? [[0, 'mwHold', 0.32]] : [[-1.4, 'mwLiftB', 0.44, 'out'], [-1.2, 'mwRaise', 0.2], [-0.8, 'mwTurn1', 0.4], [-0.5, 'mwTurn1', 0.3], [-0.25, 'mwTurn2', 0.25], [-0.08, 'mwCoil', 0.17, 'out'], [0, 'mwCut', 0.08, 'in']]))),
+        i ? [[-0.12, 'mwGive' + i, 0.2, 'out'], [0, i === 1 ? 'mwSweep' : 'mwHold', 0.11, 'in']] : [[-1.4, 'mwLiftB', 0.44, 'out'], [-1.2, 'mwRaise', 0.2], [-0.8, 'mwTurn1', 0.4], [-0.5, 'mwTurn1', 0.3], [-0.25, 'mwTurn2', 0.25], [-0.08, 'mwCoil', 0.17, 'out'], [0, 'mwCut', 0.08, 'in'], [0.14, 'mwCutF', 0.14, 'out']]))),
     tail: [[0.45, 'mwHold', 0.3], [0.95, 'mwRed', 0.45], [1.45, 'mwCool', 0.45], [1.9, 'mwCrumble', 0.4], [2.4, 'mwPick', 0.45], [2.9, 'idle', 0.45, 'out']], end: 2.92,
   },
 });

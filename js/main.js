@@ -418,6 +418,9 @@ function fastForward(F) {
 }
 function frame(now) {
   requestAnimationFrame(frame);
+  try { frameBody(now); } finally { uikitFrameEnd(); }
+}
+function frameBody(now) {
   let dt = (now - App.last) / 1000;
   App.last = now;
   App.uiT += clamp(dt, 0, 0.1); App.live = true;
@@ -434,6 +437,7 @@ function frame(now) {
   if (document.hidden || App.blurred || Options.open || Glossary.open || Confirm.open || App.hold || dt > 0.25 || dt < 0) dt = 0;
   clearBars();
   UI.keyHits = [];          // (v0.56.0) the key buttons are found again as this frame draws them
+  uikitFrameStart();          // (plan 40) and the new interface's pointing areas
   talkTick();          // (v0.56.0)
   if (App.screen !== 'fight') {
     App.wall += dt; renderRun();
@@ -468,8 +472,9 @@ function renderRun() {
   Cam.ox = Cam.oy = 0; Cam.zoom = 1;          // (a fight leaves its camera behind)
   if (App.screen === 'town') Street.render();          // in town the street is the scene, under its screens too
   else if (App.screen === 'title') { uiBegin(); Title.draw(App.wall); if (Options.open) Options.draw(); uiWipeDraw(); uiEnd(App.ctx); return; }
+  else if (App.screen === 'cutscene' && Cutscene.anim) { Cutscene.anim.draw(App.ctx); uiBegin(); if (Options.open) Options.draw(); uiWipeDraw(); uiEnd(App.ctx); return; }      // (plan 41) an animated scene (js/scene-duelist.js)
   else if (App.screen === 'cutscene') { uiBegin(); Cutscene.draw(App.wall); if (Options.open) Options.draw(); uiWipeDraw(); uiEnd(App.ctx); return; }      // (v0.19.0)
-  else if (App.screen === 'run' && RunUI.mode === 'event' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'scene') Crossroads.draw(App.ctx);          // (v0.65.0) Sable's crossroads, played as a scene
+  else if (App.screen === 'run' && RunUI.mode === 'event' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'scene') RoadEv.scene().draw(App.ctx);          // (v0.65.0) Sable's crossroads, played as a scene
   else if (App.screen === 'run' && RunUI.mode === 'rest') { if (typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.kind === 'scene') CampTalk.drawScene(App.ctx); else Camp.draw(App.ctx, App.wall); }      // (v0.24.1) the campfire (js/camp.js); (v0.45.0) its scenes (js/camptalk.js)
   else {
     if (App.screen === 'run') Stage.use(typeof actField === 'function' && Run.s ? actField(Run.s, 'fight') : 'cliff');          // (v0.36.0) the run's screens sit over the road
@@ -562,7 +567,7 @@ function drawHud(t) {
   // (v0.61.0) the user: "when a fight is won, the bottom left menu goes away like character status, action bar, etc. like clear
   // the screen basically": a won fight puts it all away (VICTORY and the level-ups have the screen to themselves)
   const endK = F.over === 'won' && App.overAt ? clamp((App.wall - App.overAt - 0.3) / 0.35, 0, 1) : 0;
-  const cam = View.camNow || View.camera(t), cutK = Math.max(HeroFx.cut(t), View.slowK(t), introHide(F, t), endK), hide = uiMotion() ? cutK : cutK > 0 ? 1 : 0;
+  const cam = View.camNow || View.camera(t), cutK = Math.max(HeroFx.cut(t), View.slowK(t), introHide(F, t), endK, View.sceneHide ? View.sceneHide(F, t) : 0), hide = uiMotion() ? cutK : cutK > 0 ? 1 : 0;
   const offTop = -Math.round(hide * 54), offBot = Math.round(hide * 76);
   G.save(); G.translate(0, offBot);
   uiText(VERSION, AW - 7, AH - 7, { color: HY.body, edge: 'line', align: 'right' });
@@ -597,6 +602,11 @@ function drawHud(t) {
       G.restore();
     }
   }
+  // (plan 42) the three great foes' ultimates open with the user's strip across their eyes, cut open like the party's
+  {
+    const a = F.act, pic = a && a.actor.side === 'enemy' && FOE_ULT_STRIP[a.move.name];
+    if (pic && PicArt.has(pic) && !F.over) uiFoeStrip(pic, F.t - a.t0 - 0.1, 2.2);
+  }
   // (v0.33.0) the enemy's move, named as it winds up (FF's "enemy uses X"), so the player knows what is coming and
   // can learn each one. A small plate under the turn strip, held for the wind-up, then gone. Great moves keep
   // their own banner.
@@ -613,8 +623,9 @@ function drawHud(t) {
       const txt = called && tell ? '' : a.move.name.toUpperCase(), lines = tell ? uiWrapLines(tell, 330) : [];
       const w = Math.max(txt ? uiTextW(txt, { track: 1 }) : 0, ...lines.map(l => uiTextW(l))) + 18, h = (txt ? 13 : 2) + lines.length * 11, ly = txt ? y + 11 : y;
       G.save(); G.globalAlpha = al;
-      uiBox(Math.round(AW / 2 - w / 2), y - 9, w, h, 'rgba(10,6,7,0.78)');
-      uiBox(Math.round(AW / 2 - w / 2), y - 10, w, 1, '#e8503a');
+      if (typeof UI2 !== 'undefined') { const sx = Math.round(AW / 2 - w / 2) - 10; slab(G, sx + 4, y - 7, w + 20, h + 2, 8, HY.hot[4]); slab(G, sx, y - 11, w + 20, h + 2, 8, 'rgba(18,13,14,0.94)'); uiBox(sx + 8, y - 11, w + 10, 1, '#e8503a'); }          // (plan 40) a struck slab, red-hot under it
+      else { uiBox(Math.round(AW / 2 - w / 2), y - 9, w, h, 'rgba(10,6,7,0.78)');
+      uiBox(Math.round(AW / 2 - w / 2), y - 10, w, 1, '#e8503a'); }
       if (txt) uiText(txt, AW / 2, y, { color: '#ffd8c8', edge: 'line', align: 'center', track: 1 });
       lines.forEach((l, i) => uiText(l, AW / 2, ly + i * 11, { color: '#f4e6cc', edge: 'line', align: 'center' }));
       G.restore();
@@ -625,15 +636,16 @@ function drawHud(t) {
   for (const v of View.vis) {
     const u = v.u;
     if (u.side === 'enemy') {
-      if (v.alpha <= 0 || cutK > 0 || !v.tag || (v.qsGone && t >= v.qsGone)) continue;          // (qsGone: the Quickscale has run off the stage)
+      if (v.alpha <= 0 || cutK > 0 || !v.tag || (v.qsGone && t >= v.qsGone) || (v.art.noTag && v.art.noTag(v, t))) continue;          // (qsGone: the Quickscale has run off the stage)
       // name and health over each enemy's head: they follow it when it walks or flies over (v0.8.5 left
       // them at home), and stay on the screen
       const tg = View.toUI(v.tag.x, v.tag.y), cx = clamp(tg.x, 36, AW - 36), top = Math.max(58, tg.y), x = cx - 28, aimed = Menu.aims(u);
       if (KITS[u.kind].boss) {
         // (v0.25.0) a boss: its name, health, stagger and plates in one long bar under the turn strip, where
         // they can be read at a glance (it slides away with the strip when a cutscene takes the camera)
-        const BW = 240, bx = Math.round(AW / 2 - BW / 2), by = 44 + offTop, blink = Math.floor(t * 8) % 2;
-        uiBox(bx - 3, by - 2, BW + 6, 13, 'rgba(10,6,7,0.72)');
+        const BW = 240, bx = Math.round(AW / 2 - BW / 2) - (typeof UI2 !== 'undefined' ? 84 : 0), by = 44 + offTop, blink = Math.floor(t * 8) % 2;
+        if (typeof UI2 !== 'undefined') { slab(UI.g, bx - 14, by - 14, BW + 28, 26 + (u.platesMax ? 4 : 0), 8, 'rgba(14,10,11,0.88)'); uiBox(bx - 6, by - 14, BW + 18, 1, aimed ? HY.hot[0] : HY.hot[3]); }          // (plan 40) a leaning coal slab, hot along its top
+        else uiBox(bx - 3, by - 2, BW + 6, 13, 'rgba(10,6,7,0.72)');
         uiText(u.name.toUpperCase(), bx, by - 4, { color: aimed ? '#ffe08c' : HY.cream, edge: 'line', track: 1 });
         uiBar(bx, by, BW, 5, u.hp / u.hpMax, HY.scarf, v.hpLag / u.hpMax);
         if (Settings.foeHp) uiText(Math.ceil(v.hpLag) + ' / ' + u.hpMax, bx + BW / 2, by - 4, { color: '#e8d8c4', edge: 'line', align: 'center' });          // (v0.86.0) the numbers, if asked for
@@ -661,7 +673,8 @@ function drawHud(t) {
           uiText(String(fightPlate(u)), bx + BW, by + 13, { color: fightPlate(u) ? '#dfe6f4' : '#3ee0b8', edge: 'line', align: 'right' });
         }
       } else {
-        uiText(u.name, cx, top - 5, { color: aimed ? '#ffe08c' : HY.cream, edge: 'line', align: 'center' });
+        if (typeof UI2 !== 'undefined') { const pw = Math.max(74, uiTextW(u.name.toUpperCase()) + 18), px = cx - Math.round(pw / 2) - 2; slab(UI.g, px, top - 13, pw, 19 + (u.stagMax ? 4 : 0), 5, aimed ? 'rgba(40,22,18,0.92)' : 'rgba(14,10,11,0.82)'); uiBox(px + 5, top - 13, pw - 6, 1, aimed ? HY.hot[0] : HY.hot[3]); }          // (plan 40)
+        uiText(typeof UI2 !== 'undefined' ? u.name.toUpperCase() : u.name, cx, top - 5, { color: aimed ? '#ffe08c' : HY.cream, edge: 'line', align: 'center' });
         uiBar(x, top, 56, 3, u.hp / u.hpMax, HY.scarf, v.hpLag / u.hpMax);
         // (v0.86.0) its health as a number, if asked for: right of the bar, or left of it at the screen's edge
         if (Settings.foeHp && !u.down) { const s = String(Math.ceil(v.hpLag)), past = x + 59 + uiTextW(s) > AW - 2; uiText(s, past ? x - 3 : x + 59, top - 2, { color: '#e8d8c4', edge: 'line', align: past ? 'right' : 'left' }); }
@@ -691,13 +704,14 @@ function drawHud(t) {
         if (u.marks > 0) Tips.add(x - 1, ry - 3, u.marks * 7 + 1, 7, marksTitle(u), marksNote(F, u), 'marks');
         statusRow(F, u, x + (u.marks > 0 ? u.marks * 7 + 3 : 0) - 1, ry);
       }
+      if (u.cyl && !u.down && typeof sixCylDraw === 'function') sixCylDraw(F, u, v, cx + 58, top + 2, t);          // (plan 44, Six-Shot) the six rounds in his pistol
       if (aimed) {
         // the target cursor: a gold arrow bobbing over it
         const bob = Math.floor(t * 4) % 2, ax = cx, ay = top - 22 + bob;
         for (let i = 0; i < 5; i++) uiBox(ax - 4 + i, ay + i, 9 - i * 2, 1, i < 2 ? '#fff6dc' : '#f2c860');
         uiBox(ax - 5, ay - 1, 11, 1, '#5a4020');
       }
-    } else if (hide < 1 && F.units.filter(q => q.side === 'hero').length > 1) {
+    } else if (hide < 1 && ((typeof UI2 !== 'undefined' && UI2) || F.units.filter(q => q.side === 'hero').length > 1)) {
       if (u === F.units.find(q => q.side === 'hero')) drawParty(t, offBot);
     } else if (hide < 1) {
       // the hero's health and Focus, in a slab at the bottom left; it rises in as the fight
@@ -743,7 +757,8 @@ function drawHud(t) {
   // (v0.52.0) Kindle's line, under the word KINDLED, in their colour
   const ks = View.kinSay;
   // (plan 18, stranger) what an enemy says out loud: over it, in its colour, for a while (View.sayLines)
-  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const p = View.toUI(View.of(s.u).x, s.u.y - (ART[artOf(s.u.kind)].tall || 60) - 8), sy = p.y > 100 && p.y < 172 ? 174 : p.y; const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6; uiText(q, Math.max(hw, Math.min(AW - hw, p.x)), sy, { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
+  if (typeof inkBenchDraw === 'function') inkBenchDraw(View, t);          // (plan 44) the Seal's blow to the bench
+  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const p = View.toUI(View.of(s.u).x, s.u.y - (ART[artOf(s.u.kind)].tall || 60) - 8), sy = p.y > 100 && p.y < 172 ? (s.plain ? Math.min(AH - 46, View.toUI(View.of(s.u).x, s.u.y + 12).y) : 174) : p.y;          /* (2026-12-12: her Echo's line goes under her feet; at 174 it ran across her face) */ const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6; uiText(q, Math.max(hw, Math.min(AW - hw, p.x)), sy, { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
   if (ks && t >= ks.t0 && t < ks.t0 + 2.2) { const p = View.toUI(View.of(ks.u).x, ks.u.y - (KIN_WORD[ks.u.kind] && KIN_WORD[ks.u.kind].cut ? 37 : 40)), T = KINDLE[ks.u.kind].tones; uiText('"' + ks.text + '"', p.x, p.y, { color: T[1], edge: 'line', align: 'center' }); }
   lowHpEdge(t);
   if (Menu.mode && !F.over) Menu.draw(t);
@@ -758,8 +773,13 @@ function drawHud(t) {
     const won = F.over === 'won';
     UI.g.save(); UI.g.globalAlpha *= smooth(bnGo); UI.g.translate(0, -Math.round((1 - bnGo) * 10));
     // (plan 30, Quickscale) a fight that ended with its flight
+    if (typeof UI2 !== 'undefined') {          // (plan 40) the word struck big on a leaning coal band, a hot line under it
+      const word = F.qsAwayEnd ? 'IT GOT AWAY' : won ? 'VICTORY' : 'DEFEATED', age = App.wall - App.overAt - overWait(F), T = bigText(word, 4, CREAM, { outline: INK });
+      slab(UI.g, -30, 92, AW + 60, 46, 16, 'rgba(10,6,7,0.88)'); UI.g.fillStyle = won ? HY.hot[1] : '#8a3a32'; UI.g.fillRect(0, 138, Math.round(AW * clamp(age / 0.3, 0, 1)), 1);
+      popWord(UI.g, word, AW / 2 - T.tw / 2, 99, 4, age, won ? CREAM : '#9a98ae', null, { outline: INK });
+    } else
     uiText(F.qsAwayEnd ? 'IT GOT AWAY' : won ? 'VICTORY' : 'DEFEATED', AW / 2, 120, { font: 'M', n: 3, color: F.qsAwayEnd ? '#c8d4e4' : won ? '#ffc062' : '#e8503a', edge: 'line', align: 'center', track: 3, cut: true });
-    uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won ? 'continue' : 'the run is over') : 'back to the map']], AW / 2, 144);
+    uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won || (Run.s && (Run.s.duel || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : 'back to the map']], AW / 2, typeof UI2 !== 'undefined' ? 156 : 144);
     // (v0.44.0) lore the archer learned in this fight: its name in her green, and what she makes of it
     if (won && F.loreNew && F.loreNew.length && App.wall > App.overAt + 1.4) {
       if (!F.loreSaid) { F.loreSaid = true; Sfx.play('ui'); }
@@ -787,7 +807,7 @@ function drawHud(t) {
     : a && a.move.sweep ? (a.move.blows.some(q => q.zone) ? 'Q as the needle reaches each mark on the bar' : 'Q as the needle crosses the middle')
     : kind ? 'Press as each blow lands'
     : enemyTurn && a.move.calm ? ''          // (plan 30, Quickscale) a turn with no blow in it
-    : enemyTurn && party ? `It goes for ${a.target.kind === 'hero' ? 'the hero' : 'the ' + a.target.name.toLowerCase()}  ·  Space: block  ·  Shift: dodge`
+    : enemyTurn && party ? `${(typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind]) || 'It'} goes for ${a.blows[a.bi] && a.blows[a.bi].def.crash ? 'all of you at once' : a.target.kind === 'hero' ? 'the hero' : 'the ' + a.target.name.toLowerCase()}  ·  Space: block  ·  Shift: dodge`
     : enemyTurn ? 'Space: block  ·  block every blow clean to counter  ·  Shift: dodge' : '';
   // (v0.30.2: centred in the room right of the party's panel, so a long hint no longer runs over its gauges)
   // (a long move hint wraps, its last line on the usual row and the rest above it)
@@ -808,8 +828,8 @@ function drawHud(t) {
       // it was fixed on the screen, but the camera pans as the hero closes in (the golem moved ~190 px across the screen
       // in the ring's last 0.6 s), so a still ring missed it. The ring rides on the point of contact again.
       const left = b.L - t, c0 = View.contactAt(a), c = a.ringAt = View.toUI(c0.x, c0.y);
-      uiRingBold(c.x, c.y, 6, '#ffffff');
-      if (left > 0 && left < 0.6) uiRingBold(c.x, c.y, 6 + left * 80, b.input === 'dodge' ? '#ff6a5a' : b.input === 'hold' ? '#ff9a4a' : '#ffe08c');
+      // (plan 40) the ring is four hot corners closing on an ember mark, at the ring's old size and rate (6 + left * 80)
+      cueRing(c.x, c.y, left > 0 && left < 0.6 ? 6 + left * 80 : null, b.input, cueNow(a, b, t));
     }
     // (v0.85.1) a press on the ring answers at once: a ring bursting out of it in the grade's colour (clean: wider, with
     // eight sparks), or a grey shake of the ring for a press out of time
@@ -817,10 +837,7 @@ function drawHud(t) {
       const d = q.pressT != null ? t - q.pressT : 9; if (d < 0 || d > 0.22 || q.input === 'string') continue;
       const c0 = View.contactAt(a), c = View.toUI(c0.x, c0.y), k = d / 0.22, cl = q.grade === 'clean', ok = cl || q.grade === 'good', G = UI.g;
       G.save(); G.globalAlpha = 1 - k;
-      if (ok) {
-        uiRing(c.x, c.y, 6 + k * (cl ? 26 : 16), cl ? '#fff2c0' : '#f4ecdc');
-        if (cl) for (let j = 0; j < 8; j++) { const an = j * Math.PI / 4 + 0.39, r = 9 + k * 22; uiBox(Math.round(c.x + Math.cos(an) * r), Math.round(c.y + Math.sin(an) * r), 2, 2, j % 2 ? '#ffffff' : '#ffd27a'); }
-      } else uiRing(c.x + (Math.floor(d * 40) % 2 ? 2 : -2) * (1 - k), c.y, 7, '#8a8698');
+      cueRingHit(c.x, c.y, d, q.grade);          // (plan 40)
       G.restore();
     }
   }
@@ -914,7 +931,16 @@ function drawAimMarks(t) {
       continue;
     }
     // (v0.62.0) an enemy's aim: a bold red arrow over each one it goes for, the next blow's bouncing and brightest
-    const now = AIM.now === u, hop = now ? [0, -2, -3, -2][Math.floor(t * 8) % 4] : bob, ay2 = Math.max(40, tg.y) - 4 + hop, hot = Math.floor(t * 6) % 2;
+    // (2026-12-11) the ones after the next: a small dark arrow with their turn in the order (2, 3...), so who is hit
+    // next, and who after, reads at a glance
+    if (AIM.now !== u && !AIM.all) {
+      const n = AIM.order ? AIM.order.indexOf(u) : -1, ay3 = Math.max(40, tg.y) - 4;
+      for (let i = 0; i < 5; i++) uiBox(ax - 5 + i, ay3 - 3 + i, 11 - i * 2, 1, '#2a0608');
+      for (let i = 0; i < 4; i++) uiBox(ax - 4 + i, ay3 - 3 + i, 9 - i * 2, 1, '#8a1a24');
+      if (n > 0 && AIM.order.length > 1) uiText(String(n + 1), ax, ay3 - 6, { color: '#ffb0a0', edge: 'line', align: 'center' });
+      continue;
+    }
+    const now = AIM.now === u || AIM.all, hop = now ? [0, -2, -3, -2][Math.floor(t * 8) % 4] : bob, ay2 = Math.max(40, tg.y) - 4 + hop, hot = Math.floor(t * 6) % 2;
     // a stem and a head, outlined dark: a down arrow you can't miss
     uiBox(ax - 4, ay2 - 10, 9, 7, '#2a0608'); uiBox(ax - 3, ay2 - 9, 7, 6, now ? (hot ? '#ff6a4a' : '#ffb0a0') : '#c8283a'); uiBox(ax - 3, ay2 - 9, 7, 1, now ? '#ffffff' : '#ff9a8a');
     for (let i = 0; i < 9; i++) uiBox(ax - 9 + i, ay2 - 3 + i, 19 - i * 2, 1, '#2a0608');
@@ -957,17 +983,8 @@ function heatPips(u, x, y, step, t) {
     }
   }
 }
-// (v0.17.0) Her Echoes: a small diamond for each, in its element's colours, oldest first; the empty slots
-// dark. One a spell has taken blinks white at the front until the spell goes off.
-function echoPips(u, x, y, step, t) {
-  const { have, used } = echoesShown(View, u), all = used.map(el => [el, true]).concat(have.map(el => [el, false]));
-  for (let k = 0; k < u.echoMax; k++) {
-    const cx = x + k * step, [el, inUse] = all[k] || [];
-    const C = el ? MFX[el] : null, blink = inUse && Math.floor(t * 8) % 2;
-    const D = [[0, -2], [-1, -1], [0, -1], [1, -1], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]];
-    for (const [i, j] of D) uiPx(cx + i, y + j, !C ? (Math.abs(i) + Math.abs(j) === 2 ? '#3a3040' : '#14101a') : blink ? '#ffffff' : i === 0 && j === 0 ? C[3] : Math.abs(i) + Math.abs(j) === 2 ? C[1] : C[2]);
-  }
-}
+// Her Echoes on her plate, oldest first; the empty slots dark (js/echofx.js)
+function echoPips(u, x, y, step, t) { EchoFx.pips(u, x, y, step, t); }
 // A small diamond of a gauge, in a ramp C (outline .. white), or dark when C is null; hot: flashing white.
 // (v0.62.0) The ultimate's gauge: a ring by their health that fills clockwise from the top, and flashes once full.
 function odRing(u, cx, cy, t) {
@@ -1011,6 +1028,7 @@ const STATUS_ART = {
   bossRes: { pal: { a: '#ffd86a', b: '#e8e0f0', c: '#8a7ab0', d: '#3a3050', e: '#ffffff' }, rows: ['.a.a.a.', '.aaaaa.', 'bcccccd', 'bceccdd', '.bcccd.', '..bcd..', '...d...'] },          // (v0.87.4) a crowned shield
   lockGuard: { pal: { a: '#e0e8ff', b: '#8a98c8', c: '#6a7ab8', d: '#2a3050', e: '#ffffff' }, rows: ['..aab..', '.a...b.', '.a...b.', 'acccccd', 'acceccd', 'acccccd', '.ddddd.'] },          // (v0.87.4) a padlock
   pushFull: { pal: { a: '#ffd08a', d: '#c87a3a', b: '#f0e8d8', c: '#6a5a48' }, rows: ['.....bc', '..a..bc', '..aa.bc', 'adddabc', '..dd.bc', '..d..bc', '.....bc'] },          // (v0.87.3) a turn driven back against a wall
+  stoked:  { pal: { a: '#fff0b0', b: '#ffa030', c: '#d8480c', d: '#2c2c34' }, rows: ['...c...', '..cbc..', '.cbabc.', '.bacab.', 'dcbabcd', 'ddbbbdd', '.ddddd.'] },          // (plan 25) a coal burning in its bed
   slow:    { pal: { a: '#9ac8ff', b: '#e0f0ff', c: '#4a78c8' }, rows: ['aaaaaac', '.abbbc.', '..abc..', '...c...', '..abc..', '.abbbc.', 'aaaaaac'] },
   haste:   { pal: { a: '#fff4c8', b: '#ffc062', c: '#c87a24' }, rows: ['a..a...', 'bb.bb..', '.cb.cb.', '..cc.cc', '.cb.cb.', 'bb.bb..', 'a..a...'] },
   // (v0.30.2) the party's: Brace (a steel shield), a ward (a stone shell; ice blue for an ice ward), Bless (a gold
@@ -1030,6 +1048,13 @@ const STATUS_ART = {
   frozen:  { pal: { a: '#ffffff', b: '#8fd8ff', c: '#3a78b8' }, rows: ['.aaaab.', 'aabbbbc', 'abbbabc', 'abbabbc', 'ababbbc', 'abbbbcc', '.bcccc.'] },
   blind:   { pal: { a: '#ffffff', b: '#c8c0b0', c: '#3a2a20', x: '#ff5a3a' }, rows: ['x......', '.xaaab.', 'abxccbc', 'abcxcbc', 'abccxbc', '.bbbbx.', '......x'] },
   silence: { pal: { a: '#f4eeff', b: '#b0a8c8', c: '#6a6080', x: '#ff5a3a' }, rows: ['aaaaab.', 'abbbbbc', 'abxbxbc', 'abbxbbc', 'abxbxbc', '.bbbbc.', '.bc....'] },
+  static:  { pal: { a: '#ffffff', b: '#a8c8ff', c: '#4a6aa8' }, rows: ['...ab..', '..abc..', '.abbbb.', '...abc.', '..abc..', '.abc...', '.c.....'] },
+  // (plan 44, the Ink Master) a drip of wet ink; her seal's block
+  ink:     { pal: { a: '#d4e0f8', b: '#7e94c4', c: '#2c3858', d: '#141a2c' }, rows: ['....bbb', '..bbccd', '.accdd.', '.acd...', '.cd.b..', '..d.cd.', '.b..d..'] },
+  inkRed:  { pal: { a: '#ffd0b8', b: '#ff8058', c: '#d8341c', d: '#7a140c' }, rows: ['....bbb', '..bbccd', '.accdd.', '.acd...', '.cd.b..', '..d.cd.', '.b..d..'] },
+  sxOpen:  { pal: { a: '#fff0c0', b: '#e0ac40', c: '#7a5010', d: '#14100c' }, rows: ['..abb..', '.adbdb.', 'abbbbbc', 'adbcbdc', 'bbbbbcc', '.bdbdc.', '..bcc..'] },          // (Six-Shot) an empty cylinder
+  ikSeal:  { pal: { a: '#ff8058', b: '#e03c20', c: '#7a140c', d: '#f0e8d2' }, rows: ['aaaaaab', 'abbbbbc', 'abdddbc', 'abbdbbc', 'abdddbc', 'abbbbbc', 'bcccccc'] },
+  paralyze:{ pal: { a: '#ffffff', b: '#f4e860', c: '#9a8a20' }, rows: ['..ab...', '.abbc..', 'abc.ab.', 'bc..abc', '....bc.', '...bc..', '..c....'] },
   confused:{ pal: { a: '#ffffff', b: '#ff9ad8', c: '#b04a90' }, rows: ['.aaab..', 'ab..bc.', '....bc.', '..abc..', '..bc...', '.......', '..bc...'] },
   weak:    { pal: { a: '#ffd0c0', b: '#ff6a4a', c: '#a8301a' }, rows: ['..abc..', '..abc..', '..abc..', 'aabbbcc', '.abbbc.', '..abc..', '...c...'] },
   vuln:    { pal: { a: '#eef2fa', b: '#aab4c8', c: '#6a7488', x: '#ff5a3a' }, rows: ['aaaaxab', 'abbbxbc', 'abbxbbc', 'abbxbbc', '.abbxc.', '..bxc..', '...c...'] },
@@ -1048,6 +1073,9 @@ const STATUS_ART = {
   frostCrown: { pal: { a: '#ffffff', b: '#a6d8fa', c: '#3a6ea4', d: '#1e3c64' }, rows: ['a..a..a', 'b..b..b', 'b.bab.b', '.bcbcb.', '..ccc..', '...c...', '..ddd..'] },
   nailed:  { pal: { a: '#f0f0f8', b: '#8a8a96', c: '#b04a22', d: '#4a3020' }, rows: ['a......', '.ab....', '..bb...', '...bb..', '....bd.', '....dcd', '.....dd'] },
   awLit:   { pal: { a: '#fff4c0', b: '#ffa030', c: '#c8401a', d: '#5a5058' }, rows: ['....a..', '...aba.', '..abcb.', '..bcb..', '.d.c...', 'd......', '.......'] },          // (plan 27) a burning glaive blade
+  rbRod:   { pal: { a: '#ffffff', b: '#d88a4a', c: '#93491e', d: '#55260e' }, rows: ['...a...', '..aba..', '...b...', '...c...', '...c...', '..dcd..', '.ddddd.'] },          // (plan 25) a planted copper rod
+  rbNear:  { pal: { a: '#ffffff', b: '#a8c8ff', c: '#4a6aa8', d: '#93491e' }, rows: ['d...ab.', 'd..abc.', 'd.abbbb', 'd...abc', 'd..abc.', 'd.abc..', 'd.c....'] },          // (plan 25) a rod beside you: a bolt next to it
+  rbHot:   { pal: { a: '#ffffff', b: '#ffe2a0', c: '#ffa848', d: '#c85a16' }, rows: ['.....ab', '....abc', '...abc.', '..abc..', '.bcd...', 'bcd....', 'dd.....'] },          // (plan 25) the white-hot rod
   hotShell:{ pal: { a: '#fff0b0', b: '#ff8a2e', c: '#a8301a', d: '#3a2a20' }, rows: ['..a.b..', '.abab..', '..dddd.', '.dbcbdd', 'ddcbcdd', 'dddddd.', '.d...d.'] },
   // (v0.44.0) studied by the archer: an eye with her green in it
   studied: { pal: { a: '#ffffff', b: '#d8f8c0', c: '#4a8a2a', e: '#1a3a10' }, rows: ['.......', '..aab..', '.abeec.', 'abeaebc', '.beecc.', '..bcc..', '.......'] },
@@ -1089,7 +1117,8 @@ function unitStatuses(F, u) {
     if (typeof awIsLit === 'function' && KITS[u.kind] && KITS[u.kind].art === 'ashwalker' && awIsLit(u)) add('awLit');          // (plan 27) the Ashwalker's blade is burning          // (v0.63.0, the Road Ogre) nails hammered into his club this fight
     if (u.dark) add('darkBlade');          // (plan 16, Frozen Bearer)
     if (u.lampWard && u.lampWard < 1) add('lampWard');          // (plan 18, stranger) warded by his lamps
-    if (typeof vgStatuses === 'function') vgStatuses(F, u, add);          // (plan 22, stranger) his hymn's verses, a kept ember's turns
+    if (typeof vgStatuses === 'function') vgStatuses(F, u, add);
+    if (typeof rbStatuses === 'function') rbStatuses(F, u, add);          // (plan 25, Rod Bearer) a planted rod, beside a rod, the white-hot rod          // (plan 22, stranger) his hymn's verses, a kept ember's turns
     if (typeof sb2Statuses === 'function') sb2Statuses(F, u, add);          // (plan 31, the Shell Beast) the tide, and on its back
     if (typeof tkStatuses === 'function') tkStatuses(F, u, add);          // (plan 30, Tusker) its grudge, and its rage
     if (typeof rjStatuses === 'function') rjStatuses(F, u, add);          // (plan 30, Rockjaw) its back turned
@@ -1113,8 +1142,21 @@ function unitStatuses(F, u) {
   }
   if (typeof kgStatuses === 'function') kgStatuses(F, u, add);          // (plan 30, Storm Kite) its glide line, on it and on those under it
   if (typeof rmStatuses === 'function') rmStatuses(F, u, add);          // (plan 30, Thunder Ram) head to head, on it and on the one it faces
+  if (typeof amStatuses === 'function') amStatuses(F, u, add);          // (plan 25, the Ash Mother) her copies are out
+  if (typeof apStatuses === 'function') apStatuses(F, u, add);          // (plan 25, the Ash Painter) joined by his line
+  if (typeof ceStatuses === 'function') ceStatuses(F, u, add);          // (plan 25, the Cloud Eel) how many loops are down
+  if (typeof tnStatuses === 'function') tnStatuses(F, u, add);          // (plan 25, the Thunder Knight) how near the storm is
+  if (typeof lcStatuses === 'function') lcStatuses(F, u, add);          // (plan 25, the Scaled Lancer) his breaths, and whose cloak is pinned
+  if (typeof hkStatuses === 'function') hkStatuses(F, u, add);          // (plan 25, the Hoard Keeper) what has been caught, its swords, its shell
+  if (typeof tmStatuses === 'function') tmStatuses(F, u, add);          // (plan 25, the Brood Tamer and her drake) the chain, whole or snapped; who she has hooked
+  if (typeof hoStatuses === 'function') hoStatuses(F, u, add);          // (plan 46, the Hush Owl) watching, watched, or it has lost them
+  if (typeof bzStatuses === 'function') bzStatuses(F, u, add);          // (plan 25, Brazier Bearer) Stoked
   if (typeof whStatuses === 'function') whStatuses(F, u, add);          // (plan 30, Ember Whelp) its hot throat, its hiccups
   if (u.bleed && u.bleed.n > 0) add('bleed', u.bleed.n, u.bleed.dmg);          // (v0.30.4: on either side)
+  if (typeof ikStatuses === 'function') ikStatuses(F, u, add);          // (plan 44, the Ink Master) strokes of wet ink by a fighter; her seal's block out
+  if (u.cyl && u.cyl.open && !u.broken) add('sxOpen');          // (plan 44, Six-Shot) reloading
+  if (typeof cqStatuses === 'function') cqStatuses(F, u, add);          // (plan 45, the Collector) what he holds; who has his iron ball behind them
+  if (u.static > 0) add('static', u.static);          // (plan 27 step 6) the Storm Ridge's Static: how many
   // (v0.31.0) the genre's statuses (FX), harmful first, in the glossary's order
   if (u.fx) for (const id of FX_ORDER) { const S = u.fx[id]; if (S) add(id, id === 'revive' || id === 'encased' ? 0 : S.n, S.dmg || (S.heal ? '+' + S.heal : undefined)); }
   if (u.slow > 0) add('slow', u.slow);
@@ -1125,7 +1167,7 @@ function unitStatuses(F, u) {
 }
 // How many are left, in words: "3 turns left"
 const leftOf = S => { const u = S.unit === 'action' ? 'turn' : S.unit; return [S.n && u ? `${S.n} ${u}${S.n > 1 ? 's' : ''} left` : '', S.per ? `${S.per} a turn` : ''].filter(Boolean).join(' · '); };
-const FX_ORDER = ['doom', 'poison', 'burn', 'sleep', 'frozen', 'encased', 'stun', 'confused', 'blind', 'silence', 'smother', 'gloom', 'weak', 'frost', 'vuln', 'regen', 'protect', 'shell', 'revive'];
+const FX_ORDER = ['doom', 'poison', 'burn', 'sleep', 'frozen', 'encased', 'stun', 'paralyze', 'confused', 'blind', 'silence', 'smother', 'gloom', 'weak', 'frost', 'vuln', 'regen', 'protect', 'shell', 'revive'];
 // A row of status icons from (x, y), each with its turns; each one notes itself for hovering. Returns where it ended.
 // (v0.31.0) maxW: the room it has. What doesn't fit becomes "+N", whose hover note names the rest (Analyze shows all).
 // A row that would run off the right of the screen starts further left.
@@ -1166,7 +1208,8 @@ const Tips = {
     // (v0.30.3) a few words: its name, how long it has left, what it does; G for the whole entry
     const L = [T.body], W = Math.max(96, 16 + Math.max(uiTextW(T.title) + (T.left ? uiTextW(T.left) + 10 : 0), uiTextW(T.body), T.gid ? uiTextW('G: more') : 0)), H = 31 + (T.gid ? 10 : 0);
     const X = clamp(Math.round(m[0]) + 8, 4, AW - W - 4), Y = clamp(Math.round(m[1]) + 10, 4, AH - H - 4);
-    uiBox(X - 1, Y - 1, W + 2, H + 2, '#0a0607'); uiBox(X, Y, W, H, 'rgba(24,18,19,0.94)'); uiBox(X, Y, W, 1, HY.hot[2]);
+    if (typeof UI2 !== 'undefined') uiSlab(X - 4, Y, W + 8, H, { lean: 5 });          // (plan 40)
+    else { uiBox(X - 1, Y - 1, W + 2, H + 2, '#0a0607'); uiBox(X, Y, W, H, 'rgba(24,18,19,0.94)'); uiBox(X, Y, W, 1, HY.hot[2]); }
     uiText(T.title, X + 8, Y + 12, { color: HY.gold, track: 1 });
     if (T.left) uiText(T.left, X + W - 8, Y + 12, { color: HY.dim, align: 'right' });
     L.forEach((l, i) => uiText(l, X + 8, Y + 23 + i * 11, { color: HY.cream }));
@@ -1516,7 +1559,7 @@ const Menu = {
     if (c.locked) return false;          // (v0.45.0) lore not learned yet
     if (c.id === 'item') return this.itemOk(c.item);          // (v0.48.0)
     if (c.id === 'items') return POUCH_ORDER.some(id => this.itemOk(id));
-    if (c.id === 'swap') return !!(App.F.bench && App.F.bench.length);
+    if (c.id === 'swap') return !!(App.F.bench && App.F.bench.length) && (!App.F.canSwap || App.F.canSwap());          // (one swap a turn)
     if (c.id === 'in') return !c.u.down;          // (v0.38.0) the fallen can't come in
     const u = App.F.turn, m = c.move; if (!m) return true;
     if (u && u.bare && m.markBuild) return false;                            // (v0.27.0) unmasked: no Marks
@@ -1530,7 +1573,7 @@ const Menu = {
   whyNot(c) {
     const u = App.F.turn, m = c && c.move;
     if (c && !this.can(c)) {          // (v0.48.0) the rows that aren't moves
-      if (c.id === 'swap') return 'Swap: no one is on the bench';
+      if (c.id === 'swap') return App.F.bench && App.F.bench.length ? 'Swap: one swap a turn. You already swapped this turn' : 'Swap: no one is on the bench';
       if (c.id === 'items') return this.pouchLeft() ? 'Item: none of them would help anyone right now' : 'Item: the pouch is empty. Fights drop more';
       if (c.id === 'item') return c.n ? (POUCH[c.item].raise ? 'No one has fallen' : 'No one it can help right now') : 'None left. Fights drop more';
     }
@@ -1702,7 +1745,7 @@ const Menu = {
     if (this.mode === 'more' && c.id === 'back') return 'Back to the commands';
     if (this.mode === 'swap') return c.id === 'back' ? 'Back to the commands' : c.u.down ? 'Down: they can\'t fight right now' : 'Swap: ' + c.u.name + ' comes in from the bench';
     if (this.mode === 'swapOut') return c.id === 'back' ? 'Back' : c.u === App.F.turn ? 'Swap them out. ' + this.swapIn.name + ' takes this turn' : 'Swap them out. It costs no turn';
-    if (c.id === 'swap') return 'Swap: bring someone in from the bench. Swapping the one whose turn it is hands them the turn';
+    if (c.id === 'swap') return 'Swap: bring someone in from the bench, once a turn. Swapping the one whose turn it is hands them the turn';
     if (this.mode === 'skills' && c.id === 'lore') return 'Lore: moves she learned by watching monsters. Study one, then watch what it does';
     if (this.mode === 'skills' || this.mode === 'lore') return c.move ? c.move.hint : c.id === 'back' && this.mode === 'lore' ? 'Back to her skills' : 'Back to the commands';
     if (c.id === 'lore') return 'Lore: moves she learned by watching monsters. Study one, then watch what it does';
@@ -1736,13 +1779,9 @@ const Menu = {
     for (const b of (m.blows || []).filter(b => !b.beat)) { const s = of(b), g = groups[groups.length - 1]; if (g && g.s === s) g.n++; else groups.push({ s, n: 1 }); }
     const scale = groups.map(g => g.s + (g.n > 1 ? ' x' + g.n : '')).join(', then ').replace('then, then', 'then');
     const tags = [(m.blows || []).length ? '' : 'NO ATTACK', m.self ? 'SELF' : m.party ? 'WHOLE PARTY' : m.ally ? 'ALLY' : '', m.all ? 'EVERY ENEMY' : '', m.el ? m.el.toUpperCase() : '', speedClass(m.delay).name + ' SPEED'].filter(Boolean).join('  ·  ');
-    // (v0.17.0) her Echoes: what this spell leaves, and what an Echo would add to it (and whether she has one)
-    const u = App.F && App.F.turn, E = u && u.echoes ? u.echoes : [];
-    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-    // (v0.57.10) whole sentences: "With a frost Echo, the enemy's next turn also comes later. You have one."
-    const echo = (m.echo ? ` Leaves a ${m.echo} Echo.` : '') + (m.uses === 'all' ? ` Uses every Echo: ${ECHO_TWIST.spiralWeave}.${E.length ? ` You have ${E.length}.` : ''}`
-      : m.uses ? ` With a ${m.uses} Echo, ${ECHO_TWIST[Object.keys(MOVES).find(k => MOVES[k] === m)]}.${E.includes(m.uses) ? ' You have one.' : ''}` : '');
-    return { scale, tags, note: ((m === MOVES.brace ? `Half damage until your next turn. +${BRACE_FOCUS} Focus.` : m.note || '') + echo).trim() };
+    // (2026-12-12) her Echoes get a line each under the note (magefx.js echoLines), lit when she holds the one it consumes
+    const u = App.F && App.F.turn;
+    return { scale, tags, note: m === MOVES.brace ? `Half damage until your next turn. +${BRACE_FOCUS} Focus.` : m.note || '', echo: echoLines(m, (u && u.echoes) || []) };
   },
   // (v0.83.0) the card also carries the chosen row's description (hint), which used to sit bottom-centre, far from
   // the menu being read; a row with no move (Items, More, Back) gets a card with its description alone
@@ -1750,7 +1789,8 @@ const Menu = {
     const c = m ? this.card(m) : null, o = { color: HY.cream }, on = { color: HY.gold };
     // (v0.28.1) the user: "I don't want it to say the damage formula": the card keeps its tags and what it does
     const A = hint ? uiWrapLines(hint, w - 20, o) : [], B = c && c.note ? uiWrapLines(c.note, w - 20, on) : [];
-    const n = (c ? 1 : 0) + A.length + B.length;
+    const E = (c ? c.echo : []).flatMap(e => { const L = uiWrapLines(e.s, w - 20 - (e.tag ? uiTextW(e.tag) + 10 : 0), o); return L.map((s, i) => ({ s, on: e.on, in: i ? 8 : 0, tag: i === L.length - 1 ? e.tag : '' })); });
+    const n = (c ? 1 : 0) + A.length + B.length + E.length;
     if (!n) return;
     const h = 8 + n * 11;
     uiSlab(x, y - h - 3, w, h, { lean: 8, hot: 'dull' });
@@ -1758,6 +1798,11 @@ const Menu = {
     if (c) { uiText(c.tags, x + 12, yy, { color: HY.hot[2], track: 1 }); yy += 11; }
     for (const l of A) { uiTextTint(l, x + 12, yy, o); yy += 11; }
     for (const l of B) { uiTextTint(l, x + 12, yy, on); yy += 11; }          // (v0.59.0) Echo words in their element's colour
+    for (const e of E) {
+      uiTextTint(e.s, x + 12 + e.in, yy, e.on ? o : { color: HY.dim });
+      if (e.tag) uiText(e.tag, x + 12 + e.in + uiTextW(e.s) + 10, yy, { color: HY.gold });
+      yy += 11;
+    }
   },
   // the card's width: the menu's, but never so narrow that a description runs to many lines
   cardW(b) { return Math.max(b.w, 212); },
@@ -2438,7 +2483,7 @@ function boot() {
     if (e.code === 'Tab' && App.screen === 'fight' && App.auto) { App.auto = false; App.autoAt = null; Sfx.play('uiBack'); return; }          // (v0.33.0)
     if (Menu.mode && Menu.key(e.code)) return;
     if (e.code === 'Escape' || e.code === 'KeyO') { Options.open = true; Sfx.play('ui'); }
-    else if (!App.runKind && (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3' || e.code === 'Digit4') && practiceOK(FIGHT_ORDER[+e.code.slice(5) - 1])) { App.fight = FIGHT_ORDER[+e.code.slice(5) - 1]; App.overAt = 0; newFight(); }
+    else if (!App.runKind && App.F.over && (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3' || e.code === 'Digit4') && practiceOK(FIGHT_ORDER[+e.code.slice(5) - 1])) { App.fight = FIGHT_ORDER[+e.code.slice(5) - 1]; App.overAt = 0; newFight(); }
     else if (e.code === 'KeyP') { Settings.practice = !Settings.practice; Store.save(); Sfx.play('ui'); }
     else if (e.code === 'KeyM') { Settings.sound = !Settings.sound; Store.save(); Sfx.play('ui'); }
     else if (e.code === 'KeyN') { Settings.music = !Settings.music; Store.save(); Sfx.play('ui'); }
@@ -2457,6 +2502,7 @@ function boot() {
     Sfx.start(); App.padUsed = false; App.keyAt = App.wall;
     e.preventDefault();
     if (Confirm.open) { Confirm.click(...artXY(e), e.button); return; }          // (v0.56.0)
+    if (uikitMouse(e.button === 2 ? 'right' : 'click', ...artXY(e))) return;          // (plan 40) the new interface's buttons
     // (v0.56.0) a key shown on screen is a button: the click presses that key (not mid-fight, where a click is a press)
     if (e.button === 0 && !Options.open && !Glossary.open && !(App.screen === 'fight' && !Menu.mode && !App.F.over && !LevelShow.on)) {
       const h = uiKeyAt(...artXY(e));
@@ -2465,7 +2511,7 @@ function boot() {
     if (Options.open) { Options.click(...artXY(e), e.button); return; }
     if (Glossary.open) { if (e.button === 2) Glossary.close(); else Glossary.click(...artXY(e)); return; }
     if (App.screen === 'title') { Title.click(...artXY(e), e.button); return; }
-    if (App.screen === 'cutscene') { Cutscene.key('Space'); return; }
+    if (App.screen === 'cutscene') { if (Cutscene.anim && Cutscene.anim.click) Cutscene.anim.click(...artXY(e), e.button); else Cutscene.key('Space'); return; }          // (plan 41: an animated scene's choice can be clicked)
     if (App.screen === 'town') { Town.click(...artXY(e), e.button); return; }
     // (v0.84.0) on a run's map taller than its window, a press on the map may be a drag that looks over it: the click
     // waits for the button to come up, and is a click only if the mouse hardly moved
@@ -2484,6 +2530,8 @@ function boot() {
     if (e.button === 0) gamePress('act', e.timeStamp);
     else if (e.button === 2) gamePress('dodge', e.timeStamp);
   });
+  // (plan 41) a skill dragged on the fighter's page lands where the button comes up
+  window.addEventListener('mouseup', e => { if (e.button === 0 && typeof G2 !== 'undefined' && G2.drag && App.screen === 'town') G2.up(Town, ...artXY(e)); });
   window.addEventListener('mouseup', e => {
     if (e.button === 0 && App.mapDrag) { const D = App.mapDrag; App.mapDrag = null; App.canvas.style.cursor = ''; if (!D.moved && App.screen === 'run' && RunUI.mode === 'map') RunUI.click(D.x, D.y, 0); }
   });
@@ -2491,6 +2539,7 @@ function boot() {
   App.canvas.addEventListener('contextmenu', e => e.preventDefault());
   App.canvas.addEventListener('mousemove', e => {
     App.mouse = artXY(e);          // (v0.30.1) for the hover notes
+    if (typeof G2 !== 'undefined' && G2.drag) { G2.move(...App.mouse); return; }          // (plan 41) a skill being dragged
     if (App.mapDrag) {
       const D = App.mapDrag, y = App.mouse[1];
       if (!D.moved && Math.abs(y - D.y0) > 3) { D.moved = true; App.canvas.style.cursor = 'grabbing'; }
@@ -2500,10 +2549,12 @@ function boot() {
     // (v0.56.0) the cursor lights what it is over, as the arrows would (only when it moves, so the arrows still lead)
     if (!(e.movementX || e.movementY)) return;
     const [x, y] = App.mouse;
+    if (uikitMouse('move', x, y)) return;          // (plan 40)
     if (Confirm.open) { Confirm.hover(x, y); return; }
     if (Options.open) { if (Controls.open) Controls.hover(x, y); else Options.hover(x, y); return; }
     if (Glossary.open) { Glossary.hover(x, y); return; }          // (v0.57.6: the user, "please make sure mouse over works for litrally anything")
-    if (App.screen === 'town') Town.hover(x, y);
+    if (App.screen === 'cutscene' && Cutscene.anim && Cutscene.anim.hover) Cutscene.anim.hover(x, y);          // (plan 41)
+    else if (App.screen === 'town') Town.hover(x, y);
     else if (App.screen === 'run') RunUI.hover(x, y);
     else if (App.screen === 'fight' && LevelShow.on) LevelShow.hover(x, y);
     else if (App.screen === 'fight' && Menu.mode) Menu.hover(x, y);
@@ -2558,4 +2609,40 @@ function padPoll() {
   for (const k in now) if (!GAMEPAD.down[k]) { App.padUsed = true; padSend('keydown', k); }          // (v0.56.0: the key hints show pad buttons)
   for (const k in GAMEPAD.down) if (!now[k]) padSend('keyup', k);
   GAMEPAD.down = now;
+}
+
+// (plan 42) which great moves open with a foe's strip (js/art2-data.js), and the strip itself: a line shoots across,
+// the strip splits open from it (white, then the foe's colour), a glint crosses it, and it snaps shut. High on the stage,
+// above the move's banner, so the two read together.
+const FOE_ULT_STRIP = { 'Starfall Waltz': 'cutin.rival', "World's Seam": 'cutin.sable', 'All Souls': 'cutin.stranger', 'What the Light Keeps': 'cutin.stranger' };
+const FOE_STRIP_TONE = { 'cutin.rival': ['#fff4c0', '#ffd04a'], 'cutin.sable': ['#ffffff', '#b8b8c8'], 'cutin.stranger': ['#ffe6b0', '#e8a040'] };
+function uiFoeStrip(pic, c, len) {
+  const g = UI.g, S = PicArt.size(pic), mid = 34 + Math.floor(S.h / 2), [hotC, rim] = FOE_STRIP_TONE[pic] || ['#ffffff', '#ffd27a'];
+  const SHOOT = 0.08, OPEN = 0.08, SHUT = 0.07, HOLD = Math.max(0.6, len - SHOOT - OPEN - SHUT);
+  if (c < 0 || c > len + 0.1) return;
+  if (c < SHOOT) {
+    const x = Math.round(AW - easeOut(c / SHOOT) * (AW + 40));          // (from the right: the foes' side)
+    uiBox(Math.max(0, x), mid - 1, AW - Math.max(0, x), 2, rim); uiBox(Math.max(0, x), mid - 2, 18, 4, '#ffffff');
+    return;
+  }
+  if (c > SHOOT + OPEN + HOLD + SHUT) {
+    const k = clamp((c - SHOOT - OPEN - HOLD - SHUT) / 0.1, 0, 1), x1 = Math.round(AW - easeIn(k) * AW);
+    uiBox(0, mid - 1, x1, 2, rim); uiBox(Math.max(0, x1 - 40), mid - 1, 40, 2, '#ffffff');
+    return;
+  }
+  const q = c - SHOOT, open = q < OPEN ? easeOut(q / OPEN) : q > OPEN + HOLD ? 1 - easeIn((q - OPEN - HOLD) / SHUT) : 1;
+  const hh = Math.max(2, Math.round(S.h * open)), top = mid - Math.floor(hh / 2), sy = Math.floor((S.h - hh) / 2);
+  uiBox(0, top - 2, AW, hh + 4, '#030206');
+  uiPic(pic, Math.round((AW - S.w) / 2), top, { clip: [0, sy, S.w, hh] });
+  if (q < OPEN * 0.5) { g.save(); g.globalAlpha = 0.85; uiBox(0, top, AW, hh, '#ffffff'); g.restore(); }
+  else if (q < OPEN * 1.3) { g.save(); g.globalAlpha = 0.3; uiBox(0, top, AW, hh, rim); g.restore(); }
+  const gq = (q - OPEN - 0.15) / 0.36;
+  if (gq > 0 && gq < 1) {
+    g.save(); g.globalAlpha = 0.22;
+    const gx = Math.round(AW + 60 - gq * (AW + 120));
+    for (let r = 0; r < hh; r++) uiBox(gx - Math.round((hh - r) * 0.6), top + r, 14, 1, '#ffffff');
+    g.restore();
+  }
+  const edge = q < OPEN * 1.3 ? hotC : rim;
+  uiBox(0, top - 1, AW, 1, edge); uiBox(0, top + hh, AW, 1, edge);
 }

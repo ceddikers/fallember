@@ -67,7 +67,9 @@ const Title = {
     const act = ACT_KEYS.has(code) || code === 'Enter', up = code === 'ArrowUp' || code === 'KeyW', down = code === 'ArrowDown' || code === 'KeyS';
     if (this.mode === 'menu') {
       const R = this.rows();
-      if (up || down) { this.sel = (this.sel + (up ? -1 : 1) + R.length) % R.length; Sfx.play('uiMove'); }
+      // (2026-12-12) the menu is a row now: Left and Right walk it, Up and Down still do
+      const prev = up || code === 'ArrowLeft' || code === 'KeyA', next = down || code === 'ArrowRight' || code === 'KeyD';
+      if (prev || next) { this.sel = (this.sel + (prev ? -1 : 1) + R.length) % R.length; Sfx.play('uiMove'); }
       else if (act) this.pick(R[clamp(this.sel, 0, R.length - 1)].id);
       return;
     }
@@ -78,20 +80,21 @@ const Title = {
     else if (DODGE_KEYS.has(code) || code === 'Backspace') this.back();
   },
   // where things are on the screen
-  rowBox(i) { return { x: AW - 182, y: AH - 46 - (this.rows().length - 1 - i) * 30, w: 190, h: 24 }; },
-  cardBox(n) { const w = 176, gap = 14, x0 = Math.round((AW - (w * SLOT_N + gap * (SLOT_N - 1))) / 2); return { x: x0 + (n - 1) * (w + gap), y: 96, w, h: 170 }; },
-  delBox(n) { const C = this.cardBox(n); return { x: C.x + C.w - 52, y: C.y + C.h - 20, w: 44, h: 14 }; },
+  // (plan 40) the menu's rows are tilted blades: where each is on screen is recorded as it is drawn (TK.rects)
+  rowAt(x, y) { return TK.rowAt(x, y); },
+  cardBox(n) { const w = 180, gap = 16, x0 = Math.round((AW - (w * SLOT_N + gap * (SLOT_N - 1))) / 2); return { x: x0 + (n - 1) * (w + gap), y: 84, w, h: 186 }; },
+  delBox(n) { const C = this.cardBox(n); return { x: C.x + C.w - 62, y: C.y + C.h - 22, w: 52, h: 16 }; },
   inBox: (B, x, y) => x >= B.x && x < B.x + B.w && y >= B.y && y < B.y + B.h,
   hover(x, y) {
     if (!this.shown() || this.leaving) return;
-    if (this.mode === 'menu') { this.rows().forEach((r, i) => { if (this.inBox(this.rowBox(i), x, y) && this.sel !== i) { this.sel = i; Sfx.play('uiMove'); } }); return; }
+    if (this.mode === 'menu') { const i = this.rowAt(x, y); if (i >= 0 && this.sel !== i) { this.sel = i; Sfx.play('uiMove'); } return; }
     for (let n = 1; n <= SLOT_N; n++) if (this.inBox(this.cardBox(n), x, y) && this.slot !== n) { this.slot = n; this.arm = null; Sfx.play('uiMove'); }
   },
   click(x, y, button) {
     if (this.leaving) return;
     if (!this.shown()) return this.key('Space');
     if (button === 2) { if (this.mode !== 'menu') this.back(); return; }
-    if (this.mode === 'menu') { this.rows().forEach((r, i) => { if (this.inBox(this.rowBox(i), x, y)) { this.sel = i; this.pick(r.id); } }); return; }
+    if (this.mode === 'menu') { const i = this.rowAt(x, y), r = this.rows()[i]; if (r) { this.sel = i; this.pick(r.id); } return; }
     for (let n = 1; n <= SLOT_N; n++) {
       if (Slots.used(n) && this.inBox(this.delBox(n), x, y)) { this.slot = n; return this.del(n); }
       if (this.inBox(this.cardBox(n), x, y)) { if (this.slot !== n) this.arm = null; this.slot = n; return this.take(n); }
@@ -132,59 +135,69 @@ const Title = {
       else uiText(GAME_NAME, 268, 55 - drop, { font: 'M', n: 4, color: '#ffd890', edge: 'line', align: 'center', track: 4, cut: true });
       g.restore();
     }
-    // (2026-12-10) the menu: slabs cut in from the right after the fade, one after another
+    // (2026-12-10) the menu; (plan 40) a command list of tilted blades cutting in from the right after the fade
+    TK.start();
     if (this.mode === 'menu') {
-      if (this.shown()) this.track();
-      this.rows().forEach((r, i) => {
-        const s = clamp((q - 1.3 - i * 0.07) / 0.25, 0, 1); if (s <= 0) return;
-        const B = this.rowBox(i), on = i === this.sel, x = B.x + Math.round((1 - uiEase(s, 1)) * B.w) + (on ? -8 : 0);
-        uiCut(x, B.y, B.w + 30, B.h, { cut: 'left', lean: 10, fade: 4, embers: on ? 3 : 0 });
-        if (on) uiBox(x + 13, B.y + 5, 2, B.h - 10, HY.hot[1]);
-        g.save(); g.globalAlpha = on ? 0.85 + 0.15 * Math.sin(q * 3) : 0.7;
-        uiText(r.label, x + 24, B.y + 16, { color: on ? '#ffffff' : HY.cream, track: 2 });
-        g.restore();
-      });
-      // what Continue goes on to
-      const I = this.rows()[this.sel] && this.rows()[this.sel].id === 'continue' && this.shown() ? Slots.info(Slots.cur()) : null;
-      if (I) uiText(I.where + '  ·  Hero level ' + I.hero, AW - 12, this.rowBox(0).y - 8, { color: HY.gold, edge: 'line', align: 'right' });
+      if (this.shown()) {
+        this.track();
+        const R = this.rows(), sel = clamp(this.sel, 0, R.length - 1), id = R[sel].id, at = TitleKit.row(R, sel, UIK.t - TK.selT('title.sel', sel), q - 1.3);
+        // what Continue goes on to
+        const I = id === 'continue' ? Slots.info(Slots.cur()) : null;
+        if (I) {
+          const s = I.where + '  ·  Hero level ' + I.hero, w = uiTextW(s) + 30, x = at.x + 4, y = at.y - 20, k = ease(q - 1.5, 0.25);
+          g.save(); g.globalAlpha = k; slab(g, x + 3, y + 3, w, 16, 6, '#05040a'); slab(g, x, y, w, 16, 6, '#191213'); g.fillStyle = HY.hot[3]; g.fillRect(x + 6, y + 4, 2, 8);
+          uiText(s, x + 16, y + 11, { color: HY.gold }); g.restore();
+        }
+        const say = { continue: 'Go on from where you stopped.', new: 'Start a new game.', load: 'Play from another save slot.', options: 'Sound, timing, keys and how the game looks.', start: 'Start the game.' }[id];
+        if (q - 1.3 > 0.2) TK.foot(say, [['ARROWS', 'choose'], ['SPACE', id === 'options' ? 'open' : 'go'], ['ESC', 'options']]);
+        TK.sparks();
+      }
     } else this.drawSlots();
-    if (this.msg && App.wall - this.msg.t0 < 1.6) uiText(this.msg.text, AW / 2, AH - 24, { color: '#ff9a6a', edge: 'line', align: 'center' });
-    uiText(VERSION, 6, AH - 6, { color: HY.faint, edge: 'line' });
+    if (this.msg && App.wall - this.msg.t0 < 1.6) TK.msg(this.msg.text, App.wall - this.msg.t0);
+    TK.version();
     // leaving for another slot: down to black before the page reloads
     if (this.leaving) { g.save(); g.globalAlpha = clamp((App.wall - this.leaving) / 0.3, 0, 1); uiBox(0, 0, AW, AH, '#05040a'); g.restore(); }
   },
   // (2026-12-10) the slot screen: three cards over the darkened picture
   drawSlots() {
-    const g = UI.g, m = App.mouse;
+    const g = UI.g, m = App.mouse, open = UIA.since('title.mode', this.mode), selT = TK.selT('title.slot', this.slot + ':' + this.mode);
     this.track();
-    g.save(); g.globalAlpha = 0.66; uiBox(0, 0, AW, AH, '#05040a'); g.restore();
-    uiText(this.mode === 'new' ? 'NEW GAME' : 'LOAD GAME', AW / 2, 62, { font: 'M', n: 2, color: '#ffd890', edge: 'line', align: 'center', track: 2 });
-    uiText(this.mode === 'new' ? 'Choose a slot for the new game' : 'Choose a save', AW / 2, 80, { color: HY.dim, edge: 'line', align: 'center' });
+    g.save(); g.globalAlpha = 0.72; uiBox(0, 0, AW, AH, '#05040a'); g.restore();
+    backdrop(1, this.mode === 'new' ? 'NEW GAME' : 'LOAD GAME', open, 240, { clear: true, foot: false, wordN: 7 });
     for (let n = 1; n <= SLOT_N; n++) {
-      const C = this.cardBox(n), on = n === this.slot, I = Slots.info(n), lift = on ? -4 : 0, y = C.y + lift;
-      uiBox(C.x - 1, y - 1, C.w + 2, C.h + 2, on ? HY.hot[2] : '#0a0607');
-      uiBox(C.x, y, C.w, C.h, on ? '#2a1d1c' : '#17110f');
-      uiBox(C.x, y, C.w, 1, on ? HY.hot[1] : HY.hot[4]);
-      uiText('SLOT ' + n, C.x + 10, y + 16, { color: on ? HY.hot[2] : HY.dim, track: 2 });
-      if (n === Slots.cur() && I) uiText('last played', C.x + C.w - 10, y + 16, { color: HY.faint, align: 'right' });
+      const C = this.cardBox(n), on = n === this.slot, I = Slots.info(n), inK = back(open - 0.05 - n * 0.06, 0.3), lift = on ? Math.round(6 * back(UIK.t - selT, 0.22)) : 0;
+      const x = C.x + Math.round((1 - inK) * 300), y = C.y - lift, hh = 26;
+      if (inK <= 0) continue;
+      // the card: a leaning coal slab; the chosen one steel along its top, a hot line under it
+      slab(g, x + 6, y + 6, C.w, C.h, 12, on ? HY.hot[4] : '#05040a');
+      slab(g, x, y, C.w, C.h, 12, on ? '#221819' : '#151011');
+      const hl = 12 * hh / C.h, hx = x + 12 - hl;          // (the header leans with the card)
+      if (on) blade(g, hx, y, C.w, hh, hl, 0, steel); else { slab(g, hx, y, C.w, hh, hl, '#1e1617'); g.fillStyle = HY.hot[3]; g.fillRect(x + 18, y + 6, 2, hh - 12); }
+      txt(g, 'SLOT ' + n, x + 26, y + 7, 1, on ? HY.hot[0] : HY.dim, { outline: on ? HY.hot[4] : INK });
+      if (n === Slots.cur() && I) uiText('last played', x + C.w - 12, y + 17, { color: on ? HY.cream : HY.faint, align: 'right' });
       if (!I) {
-        uiText('Empty', C.x + C.w / 2, y + 88, { font: 'M', color: on ? HY.cream : HY.faint, align: 'center' });
-        if (this.mode === 'new' && on) uiText('Space: start here', C.x + C.w / 2, y + 106, { color: HY.dim, align: 'center' });
+        txt(g, 'EMPTY', x + C.w / 2 + 6, y + 82, 2, on ? CREAM : HY.faint, { align: 'center', outline: INK });
+        if (this.mode === 'new' && on) uiText('Space: start here', x + C.w / 2 + 4, y + 118, { color: HY.dim, align: 'center' });
         continue;
       }
       // the faces of everyone who has joined
-      const k = Math.min(I.party.length, 5), fw = Math.min(33, Math.floor((C.w - 20) / k));
-      I.party.slice(0, 5).forEach((who, i) => uiPortrait(who, 'neutral', C.x + 10 + i * fw, y + 26, 32, { alpha: on ? 1 : 0.75 }));
-      let ty = y + 76;
-      uiText(I.where, C.x + 10, ty, { color: on ? '#ffffff' : HY.cream }); ty += 13;
-      uiText('Hero level ' + I.hero, C.x + 10, ty, { color: HY.body }); ty += 12;
-      uiText(I.runs + (I.runs === 1 ? ' run' : ' runs') + '  ·  ' + I.embers + ' embers', C.x + 10, ty, { color: HY.body }); ty += 12;
-      uiText(Slots.ago(I.at), C.x + 10, ty, { color: HY.dim });
+      const k = Math.min(I.party.length, 5), fw = Math.min(33, Math.floor((C.w - 30) / k));
+      I.party.slice(0, 5).forEach((who, i) => uiPortrait(who, 'neutral', x + 18 + i * fw, y + 34, 32, { alpha: on ? 1 : 0.7 }));
+      let ty = y + 84;
+      uiText(I.where, x + 14, ty, { color: on ? '#ffffff' : HY.cream }); ty += 13;
+      uiText('Hero level ' + I.hero, x + 14, ty, { color: HY.body }); ty += 12;
+      uiText(I.runs + (I.runs === 1 ? ' run' : ' runs') + '  ·  ' + I.embers + ' embers', x + 14, ty, { color: HY.body }); ty += 12;
+      uiText(Slots.ago(I.at), x + 14, ty, { color: HY.dim });
       const armed = this.arm === 'new' + n ? 'Press again to erase it and start over' : this.arm === 'del' + n ? 'Press again to erase it' : null;
-      if (armed) uiWrap(armed, C.x + 10, y + C.h - 22, C.w - 64, { color: '#ff9a6a' });
-      const D = this.delBox(n), dOn = m && this.inBox(D, m[0], m[1] - lift);
-      uiText('Delete', D.x + D.w, D.y + 10 + lift, { color: dOn || this.arm === 'del' + n ? '#ff9a6a' : HY.faint, align: 'right' });
+      if (armed) uiWrap(armed, x + 12, y + C.h - 34, C.w - 80, { color: '#ff9a6a' });
+      // Delete, a small button at the card's foot
+      const D = this.delBox(n), dOn = (m && this.inBox(D, m[0], m[1] + lift)) || this.arm === 'del' + n, dx = D.x + (x - C.x), dy = D.y - lift;
+      slab(g, dx, dy, D.w, D.h, 4, dOn ? '#5a1a12' : '#241a1c');
+      if (dOn) { g.fillStyle = '#ff9a6a'; g.fillRect(dx + 2, dy + D.h - 1, D.w - 6, 1); }
+      uiText('DELETE', dx + D.w / 2 + 2, dy + 11, { color: dOn ? '#ffd0b0' : HY.dim, align: 'center' });
     }
-    uiKeys([['ARROWS', 'choose'], ['SPACE', this.mode === 'new' ? 'start' : 'load'], ['DEL', 'delete'], ['SHIFT', 'back'], ['ESC', 'options']], AW / 2, AH - 6);
+    titleSlab(this.mode === 'new' ? 'NEW GAME' : 'LOAD GAME', open, { n: 3 });
+    TK.foot(this.mode === 'new' ? 'Choose a slot for the new game.' : 'Choose a save to play.', [['ARROWS', 'choose'], ['SPACE', this.mode === 'new' ? 'start' : 'load'], ['DEL', 'delete'], ['SHIFT', 'back'], ['ESC', 'options']]);
+    coverOpen(open, 1);
   },
 };

@@ -7,7 +7,7 @@
 //
 //  - Act 1, the Ash Flats: Ash Jackals and Cinder Beetles. Boss: the rival's second duel (the hero alone).
 //  - Act 2, the Storm Ridge: Storm Kites and Thunder Rams. Boss: the hunter's nest (stand-in: her and two kites).
-//  - Act 3, the Ember Hills: Ember Whelps. Boss: the dragon (stand-in: three whelps until it is drawn).
+//  - Act 3, the Ember Hills: Ember Whelps and the Brazier Bearers who feed them. Boss: the dragon (stand-in: three whelps until it is drawn).
 // The first campfire with all five plays the campfire scene (js/campscene.js), and bonds begin (step 2 builds the
 // bond talks; for now fights won together are counted, per pair).
 
@@ -33,45 +33,60 @@
         { name: 'Jackal pack', kinds: ['jackal', 'jackal', 'jackal'] },
       ]),
       // (plan 27 step 2) the act's elite: the Ember Smith (plan 25 2.1, js/foes/smith*.js); the two beetles if he isn't drawn
-      elite: ok([{ name: 'The Ember Smith', kinds: ['smith'] }]).length ? [{ name: 'The Ember Smith', kinds: ['smith'] }] : [{ name: 'Elite: two Cinder Beetles', kinds: ['beetle', 'beetle'], scale: { hp: 1.4, str: 1.15 } }],
+      // (2026-12-13) the Ash Mother (plan 25 2.4, js/foes/ashmother*.js) and the Ash Painter (2.5, js/foes/ashpainter*.js). The first trip's own elite stays the Smith
+      elite: ok([{ name: 'The Ember Smith', kinds: ['smith'] }, { name: 'The Ash Mother', kinds: ['ashmother'] }, { name: 'The Ash Painter', kinds: ['ashpainter'] }]).length ? ok([{ name: 'The Ember Smith', kinds: ['smith'] }, { name: 'The Ash Mother', kinds: ['ashmother'] }, { name: 'The Ash Painter', kinds: ['ashpainter'] }]) : [{ name: 'Elite: two Cinder Beetles', kinds: ['beetle', 'beetle'], scale: { hp: 1.4, str: 1.15 } }],
       // (plan 24: "an even duel". The hero alone, like the first one; as an act's boss, losing ends the run.
       // His own new moves are step 4. Until then he is the first duel's rival, made tougher.)
       boss: [{ name: 'The Rival, round two', kinds: ['rival'], solo: true }],          // (plan 25 3.1: his own numbers and rules, js/foes/rival2-moves.js)
     },
   };
   ACTS[5] = {
-    name: 'The Storm Ridge', field: 'steppe', elite: 'steppe', bossField: 'steppe', area: 2, foeScale: { hp: 1.3, str: 1.3 },          // (v0.77.1) its common fights: the party is 2 levels higher here
+    name: 'The Storm Ridge', field: 'ridge', elite: 'ridge', bossField: 'nest', area: 2, rule: 'static', foeScale: { hp: 1.3, str: 1.3 },          // (v0.77.1) its common fights: the party is 2 levels higher here
     enc: {
       early: ok([
         { name: 'Two Storm Kites', kinds: ['kite', 'kite'] },
         { name: 'A Thunder Ram', kinds: ['ram'] },
         { name: 'Kite and Ram', kinds: ['kite', 'ram'] },
         { name: 'Ram and Jackal', kinds: ['ram', 'jackal'] },
+        { name: 'A Rod Bearer', kinds: ['rodbearer'] },          // (plan 25) the Rod Bearer, beside the storm's animals
+        { name: 'Rod Bearer and Kite', kinds: ['rodbearer', 'kite'] },
+        { name: 'Gleaner and Kite', kinds: ['gleaner', 'kite'] },
       ]),
       late: ok([
         { name: 'Three Storm Kites', kinds: ['kite', 'kite', 'kite'] },
         { name: 'Two Thunder Rams', kinds: ['ram', 'ram'] },
         { name: 'Ram, Kite and Jackal', kinds: ['ram', 'kite', 'jackal'] },
+        { name: 'Rod Bearer and Ram', kinds: ['rodbearer', 'ram'] },
+        { name: 'Rod Bearer and two Kites', kinds: ['rodbearer', 'kite', 'kite'] },
+        { name: 'Ashwalker and Gleaner', kinds: ['ashwalker', 'gleaner'] },
+        { name: 'Gleaner, Ram and Kite', kinds: ['gleaner', 'ram', 'kite'] },
       ]),
-      elite: [{ name: 'Elite: two Thunder Rams', kinds: ['ram', 'ram'], scale: { hp: 2.6, str: 1.85 } }],          // (v0.77.1: tools/area2bal.js, 11/20 at 40%)
-      boss: [{ name: 'The Hunter\'s Nest (stand-in)', kinds: ['kite', 'hunter', 'kite'], scale: { hp: 2.4, str: 1.7 }, standIn: true }],
+      // (plan 25 2.2) the act's elite: the Storm Dancer (js/foes/dancer*.js); the two rams if she isn't drawn (v0.77.1: tools/area2bal.js, 11/20 at 40%)
+      elite: ok([{ name: 'The Storm Dancer', kinds: ['stormdancer'] }, { name: 'The Cloud Eel', kinds: ['cloudeel'] }, { name: 'The Thunder Knight', kinds: ['thknight'] }]).length ? ok([{ name: 'The Storm Dancer', kinds: ['stormdancer'] }, { name: 'The Cloud Eel', kinds: ['cloudeel'] }, { name: 'The Thunder Knight', kinds: ['thknight'] }]) : [{ name: 'Elite: two Thunder Rams', kinds: ['ram', 'ram'], scale: { hp: 2.6, str: 1.85 } }],
+      boss: [{ name: 'The Hunter\'s Nest', kinds: ['hunterNest'] }],          // (plan 27 step 8: her two stages, js/foes/nest-moves.js; the stand-in was her and two kites)
     },
   };
   ACTS[6] = {
-    name: 'The Ember Hills', field: 'steppe', elite: 'steppe', bossField: 'steppe', area: 2, foeScale: { hp: 1.55, str: 1.5 },          // (v0.77.1) its common fights: the party is 4 levels higher here
+    name: 'The Ember Hills', field: 'hills', elite: 'hills', bossField: typeof FIELDS !== 'undefined' && FIELDS.hollow ? 'hollow' : 'hills', area: 2, foeScale: { hp: 1.55, str: 1.5 },          // (v0.77.1) its common fights: the party is 4 levels higher here
     enc: {
       early: ok([
         { name: 'An Ember Whelp', kinds: ['whelp'] },
         { name: 'Whelp and Kite', kinds: ['whelp', 'kite'] },
         { name: 'Whelp and Jackal', kinds: ['whelp', 'jackal'] },
+        { name: 'Brazier Bearer and Whelp', kinds: ['whelp', 'brazier'] },          // (plan 25; approved 2026-12-12) it feeds the whelp
       ]),
       late: ok([
         { name: 'Two Ember Whelps', kinds: ['whelp', 'whelp'] },
         { name: 'Whelp, Ram and Kite', kinds: ['whelp', 'ram', 'kite'] },
         { name: 'Whelp and two Jackals', kinds: ['whelp', 'jackal', 'jackal'] },
+        { name: 'Brazier Bearer and Whelp', kinds: ['whelp', 'brazier'] },
+        { name: 'Brazier Bearer and Ram', kinds: ['ram', 'brazier'] },
+        { name: 'Two Brazier Bearers', kinds: ['brazier', 'brazier'] },
       ]),
-      elite: [{ name: 'Elite: three Ember Whelps', kinds: ['whelp', 'whelp', 'whelp'], scale: { hp: 1.35, str: 1.25 } }],          // (v0.77.1: 10/20 at 40%)
-      boss: [{ name: 'The Dragon (stand-in)', kinds: ['whelp', 'whelp', 'whelp'], scale: { hp: 2.2, str: 1.4 }, standIn: true }],
+      // (plan 38) an elite of the act: the Ash Pilgrim (js/foes/pilgrim*.js); (plan 25 2.3) another: the Brood Tamer and her
+      // drake (js/foes/tamer*.js, drake.js); the three whelps if neither is drawn
+      elite: ok([{ name: 'The Ash Pilgrim', kinds: ['pilgrim'] }, { name: 'The Brood Tamer', kinds: ['drake', 'tamer'] }, { name: 'The Hoard Keeper', kinds: ['hoard'] }, { name: 'The Scaled Lancer', kinds: ['lancer'] }]).length ? ok([{ name: 'The Ash Pilgrim', kinds: ['pilgrim'] }, { name: 'The Brood Tamer', kinds: ['drake', 'tamer'] }, { name: 'The Hoard Keeper', kinds: ['hoard'] }, { name: 'The Scaled Lancer', kinds: ['lancer'] }]) : [{ name: 'Elite: three Ember Whelps', kinds: ['whelp', 'whelp', 'whelp'], scale: { hp: 1.35, str: 1.25 } }],          // (v0.77.1: 10/20 at 40%)
+      boss: typeof KITS !== 'undefined' && KITS.blackSun ? [{ name: 'The Black Sun', kinds: ['blackSun'], beforeCut: 'hollow', afterCut: 'hand' }] : [{ name: 'The Dragon (stand-in)', kinds: ['whelp', 'whelp', 'whelp'], scale: { hp: 2.2, str: 1.4 }, standIn: true, beforeCut: 'hollow', afterCut: 'hand' }],          // (2026-12-12: js/foes/blacksun*.js)          // (plan 42: the user's two paintings, plan 27 rows 16 and 18)
     },
   };
   // (a kind that failed to load leaves a pool empty: fall back to the act before)
@@ -88,7 +103,7 @@ if (typeof CampScene !== 'undefined') {
 }
 if (typeof CampNight !== 'undefined') CampNight.flag = 'campNight';
 
-// Bonds: each pair of the party (docs/plan/13-growth.md section 3). Nothing about them shows before this night.
+// Bonds: each pair of the party (docs/plan/done/13-weapon-looks-levels-moves.md section 3). Nothing about them shows before this night.
 const BOND_PAIRS = (() => { const K = ['hero', 'mage', 'duelist', 'archer', 'healer'], out = []; for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) out.push(K[i] + '+' + K[j]); return out; })();
 const bondKey = (a, b) => BOND_PAIRS.includes(a + '+' + b) ? a + '+' + b : b + '+' + a;
 function bondsBegin() {
@@ -113,9 +128,37 @@ const STEPPE_STOPS = [
   [6, 'elite', { name: 'The Ember Smith', kinds: ['smith'] }],          // (plan 27 step 2; the act's pool if he isn't drawn)
   [7, 'rest'],
 ];
-function steppeFirstMap() {
-  const nodes = {}, edges = {}, rows = STEPPE_STOPS.length + 1;
-  for (const [row, type, enc] of STEPPE_STOPS) {
+// (2026-12-10, plan 27 step 6) the Storm Ridge the first time: two kites (Static, lightly), Rods on the Hill, a ram,
+// a rest for bond talks, a Rod Bearer and a kite (the first planted rods), the Gleaners' ash camp, the act's elite (the
+// Storm Dancer, js/foes/dancer*.js), then shop and rest before the Hunter's nest.
+const RIDGE_STOPS = [
+  [0, 'fight', { name: 'Two Storm Kites', kinds: ['kite', 'kite'] }],
+  [1, 'event', 'rods'],
+  [2, 'fight', { name: 'A Thunder Ram', kinds: ['ram'] }],
+  [3, 'rest'],
+  [4, 'fight', { name: 'Rod Bearer and Kite', kinds: ['rodbearer', 'kite'] }],
+  [5, 'event', 'ashCamp'],
+  [6, 'elite', { name: 'The Storm Dancer', kinds: ['stormdancer'] }],          // (plan 25 2.2, js/foes/dancer*.js; the act's pool if she isn't drawn)
+  [7, 'shop'],
+  [8, 'rest'],
+];
+// (2026-12-12, plan 27 step 9) the Ember Hills the first time: a whelp and a kite, the whelp in the helmet, the first
+// Brazier Bearer (feeding a whelp), a rest for bond talks, the procession, a Bearer and a ram, the Brood Tamer and her
+// drake, then shop and rest: the night before the dragon.
+const HILLS_STOPS = [
+  [0, 'fight', { name: 'Whelp and Kite', kinds: ['whelp', 'kite'] }],
+  [1, 'event', 'helmet'],
+  [2, 'fight', { name: 'Brazier Bearer and Whelp', kinds: ['whelp', 'brazier'] }],
+  [3, 'rest'],
+  [4, 'event', 'procession'],
+  [5, 'fight', { name: 'Brazier Bearer and Ram', kinds: ['ram', 'brazier'] }],          // (the plan had two Bearers: the procession may just have been that fight)
+  [6, 'elite', { name: 'The Brood Tamer', kinds: ['drake', 'tamer'] }],          // (plan 25 2.3; the act's pool if they aren't drawn)
+  [7, 'shop'],
+  [8, 'rest'],
+];
+function steppeFirstMap(STOPS = STEPPE_STOPS) {
+  const nodes = {}, edges = {}, rows = STOPS.length + 1;
+  for (const [row, type, enc] of STOPS) {
     const n = { id: row + ',1.5', row, c: 1.5, type };
     if (type === 'event') { n.road = true; n.event = enc; }
     else if (enc && enc.kinds.every(k => KITS[k] && ART[KITS[k].art])) n.enc = enc;
@@ -129,6 +172,8 @@ if (typeof actMap === 'function') {
   const am0 = actMap;
   actMap = function (s) {
     if (s.act === 4 && !Bank.story.cleared2 && !((+Bank.story.reach2 || 1) >= 2)) { const M = steppeFirstMap(); s.steppeFirst = true; return M; }
+    if (s.act === 5 && !Bank.story.cleared2 && !((+Bank.story.reach2 || 1) >= 3)) { const M = steppeFirstMap(RIDGE_STOPS); s.ridgeFirst = true; return M; }
+    if (s.act === 6 && !Bank.story.cleared2) { const M = steppeFirstMap(HILLS_STOPS); s.hillsFirst = true; return M; }
     return am0(s);
   };
 }
@@ -143,10 +188,30 @@ if (typeof ITEMS !== 'undefined') {
   P('wireTail', 'Wire Tail', 1, 'kite'); P('kiteSkin', 'Kite Skin', 2, 'kite'); P('stormBarb', 'Storm Barb', 3, 'kite');
   P('chargedWool', 'Charged Wool', 1, 'ram'); P('splitHorn', 'Split Horn', 2, 'ram'); P('thunderCore', 'Thunder Core', 3, 'ram');
   P('softScale', 'Soft Scale', 1, 'whelp'); P('milkFang', 'Milk Fang', 2, 'whelp'); P('firstSpark', 'First Spark', 3, 'whelp');
+  P('copperWire', 'Copper Wire', 1, 'rodbearer'); P('glassEye', 'Glass Eye', 2, 'rodbearer'); P('caughtBolt', 'Caught Bolt', 3, 'rodbearer');
   P('burntCloth', 'Burnt Cloth', 1, 'ashwalker'); P('maskShard', 'Clay Mask Shard', 2, 'ashwalker'); P('herdersCord', "Herder's Cord", 3, 'ashwalker');
   Object.assign(DROPS_OF, {
     jackal: ['singedPelt', 'coalTooth', 'emberEye'], beetle: ['stovePlate', 'furnaceHorn', 'slagPearl'],
     kite: ['wireTail', 'kiteSkin', 'stormBarb'], ram: ['chargedWool', 'splitHorn', 'thunderCore'],
-    whelp: ['softScale', 'milkFang', 'firstSpark'], ashwalker: ['burntCloth', 'maskShard', 'herdersCord'],
+    whelp: ['softScale', 'milkFang', 'firstSpark'], ashwalker: ['burntCloth', 'maskShard', 'herdersCord'], brazier: ['burntCloth', 'maskShard', 'herdersCord'], rodbearer: ['copperWire', 'glassEye', 'caughtBolt'],
   });
 }
+
+// (plan 42) the two paintings for the end of area 2 (docs/look/cutscenes/hollow, hand; plan 27 rows 16 and 18)
+if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
+  hollow: Object.assign([
+    { pic: 'hollow', desc: 'A bowl of black rock heaped with cold swords and baskets of offerings; a dragon asleep in the dark, one eye opening.',
+      lines: [{ text: 'The swords go on as far as the light does. Hundreds of them, gone cold, left where the people holding them fell.' },
+        { who: 'mage', mood: 'worried', alt: ['healer', 'archer'], text: 'Every one of these had an ember in it. Every single one.' },
+        { text: 'Baskets sit along the edge, full of food and coins. Somebody still brings them. Something huge is asleep in the middle of it all.' },
+        { text: 'One eye opens. His sword starts burning the same colour as it.' },
+        { who: 'hero', mood: 'deadpan', text: 'That\'s my fire. There\'s just a lot more of it.' }] },
+  ], { partyOnly: true }),
+  hand: Object.assign([
+    { pic: 'hand', desc: 'The embers of a hundred years rising toward the wound; at its torn edge, a giant hand takes hold and pulls.',
+      lines: [{ text: 'Its fire goes out from the tail up. A hundred years of embers lift out of it and drift up toward the hole in the sky.' },
+        { who: 'healer', mood: 'worried', alt: ['mage', 'archer'], text: 'Where are they all going?' },
+        { text: 'Then they see it. Fingers, at the torn edge of the sky. Something far too big takes hold of it and pulls.' },
+        { who: 'hero', mood: 'surprised', text: '...Somebody\'s holding it open.' }] },
+  ], { partyOnly: true }),
+});

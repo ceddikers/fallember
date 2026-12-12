@@ -52,6 +52,40 @@ Object.assign(SB_POSES, {
   recover0: sbP({ yaw: 6, crouch: 2, head: 2, jaw: 0.4 }),
   // Deepwake: plates flared, watching the sea stand up
   dwWatch: sbP({ yaw: 4, rear: 10, bx: -4, head: 20, jaw: 1, hot: 1.1, flare: 0.6, claw: 0.3 }),
+  // ---- (v0.89.1, plan 43: nothing held dead still) the beats between the beats.
+  // the waves of Call the Tide and Deepwake: it rocks back and throws its whole front into each one, driving it on
+  ctLift: sbP({ yaw: 5, rear: 17, bx: -7, head: 24, hyaw: 5, crouch: 2, jaw: 1.1, hot: 0.9, claw: 0.6, tail: 0.2, tsw: -6 }),
+  ctShove: sbP({ yaw: 2, rear: -2, bx: 14, head: 2, hyaw: -8, neck: 0.4, crouch: 7, lean: 7, jaw: 1.3, hot: 1, fdx: 14, tsw: 9 }),
+  dwGather: sbP({ yaw: 6, bx: -10, rear: 2, crouch: 9, lean: 4, head: -4, neck: -0.5, jaw: 0.5, hot: 0.9, flare: 0.3, tail: 0.3, tsw: 8 }),
+  dwLift: sbP({ yaw: 5, rear: 36, bx: -12, head: 32, hyaw: 8, jaw: 1.3, hot: 1.2, flare: 0.8, claw: 1, neck: 0.1, tail: 0.3, tsw: -10 }),
+  dwDrop: sbP({ yaw: 2, rear: -3, bx: 17, head: 0, hyaw: -8, neck: 0.5, crouch: 8, lean: 9, jaw: 1.35, hot: 1.25, flare: 1, fdx: 20, tsw: 12 }),
+  dwDropF: sbP({ yaw: 3, rear: 2, bx: 12, head: 10, hyaw: -4, neck: 0.2, crouch: 6, lean: 6, jaw: 1, hot: 1.1, flare: 0.8, fdx: 14, tsw: 5 }),
+  // Tidebreak: the floor throws it up off its belly; then it heaves and thrashes to get its claws under it while the sea
+  // it threw up comes down
+  tbReel: sbP({ rear: 65, bx: -20, head: 38, hyaw: 10, jaw: 1.25, hot: 1.1, claw: 1, neck: 0.1, tail: 0.5, tsw: -12, roll: -6, lean: -2 }),
+  tbReel2: sbP({ rear: 49, bx: -7, head: 12, hyaw: -10, jaw: 0.9, hot: 1, claw: 0.6, neck: 0.3, tail: 0.1, tsw: 12, roll: 5, crouch: 3 }),
+  tbBounce: sbP({ adv: 1, rear: 5, lean: 4, crouch: 3, bx: 22, head: 8, jaw: 0.9, hot: 0.7, fdx: 24, claw: 0.3, tail: 0.5, tsw: -8 }),
+  tbGasp: sbP({ adv: 1, rear: 1, lean: 5, crouch: 6, bx: 18, head: 14, hyaw: 12, jaw: 1.2, hot: 0.6, fdx: 22, tail: 0.25, tsw: 14 }),
+  tbSlump: sbP({ adv: 1, rear: -4, lean: 11, crouch: 10, bx: 23, head: -20, hyaw: -12, jaw: 0.4, hot: 0.5, fdx: 26, tail: 0, tsw: -12 }),
+  tbGasp2: sbP({ adv: 1, rear: 4, lean: 3, crouch: 5, bx: 15, head: 18, hyaw: -14, jaw: 1.25, hot: 0.6, fdx: 20, tail: 0.3, tsw: -16, claw: 0.2 }),
+  tbSlump2: sbP({ adv: 1, rear: -3, lean: 10, crouch: 9, bx: 22, head: -16, hyaw: 14, jaw: 0.4, hot: 0.5, fdx: 24, tail: 0, tsw: 12 }),
+  // The Sea Goes Out: the bellow shaken from side to side; then each time the water drags at them it is dragged too, a
+  // stagger on its hind legs one way and the other
+  ebRoarL: sbP({ rear: 62, bx: -18, head: 48, hyaw: 20, neck: -0.1, jaw: 1.4, hot: 1.3, claw: 0.8, flare: 0.5, tail: 0.35, tsw: -14, roll: -4 }),
+  ebRoarR: sbP({ rear: 58, bx: -13, head: 42, hyaw: -22, neck: 0.1, jaw: 1.3, hot: 1.2, claw: 1, flare: 0.4, tail: 0.3, tsw: 14, roll: 4 }),
+  ebLurch: sbP({ rear: 57, bx: -18, head: 26, hyaw: 10, jaw: 1.1, hot: 0.9, claw: 1, tail: 0.5, tsw: -16, roll: -7 }),
+  ebCatch: sbP({ rear: 43, bx: -6, head: 2, hyaw: -18, jaw: 0.7, hot: 0.9, claw: 0.5, crouch: 4, tail: 0.1, tsw: 12, roll: 4 }),
+  ebLurch2: sbP({ rear: 60, bx: -18, head: 30, hyaw: -12, jaw: 1.2, hot: 0.9, claw: 1, tail: 0.5, tsw: 16, roll: 8 }),
+  ebCatch2: sbP({ rear: 45, bx: -7, head: 4, hyaw: 16, jaw: 0.8, hot: 0.9, claw: 0.5, crouch: 4, tail: 0.1, tsw: -12, roll: -5 }),
+  // Snapjaw: drawn right back into the shell before the first bite. The tail wheels: the club lifted and weighed as it looks
+  snBack1b: sbP({ adv: 1, bx: -14, neck: -0.85, head: 30, jaw: 1.3, crouch: 9, lean: 0, hyaw: 18, hot: 0.8, tsw: 18, tail: 0.3, rear: 2 }),
+  wheelLook: sbP({ adv: 1, crouch: 6, bx: -5, lean: 3, head: -10, hyaw: -34, jaw: 0.8, hot: 0.4, tail: 0.45, tsw: -22, yaw: -6 }),
+  wrLook: sbP({ adv: 1, crouch: 6, bx: -5, lean: 3, head: -10, hyaw: 34, jaw: 0.8, hot: 0.4, tail: 0.45, tsw: -22, yaw: 6 }),
+  // Brine shot: the sea sucked up in three gulps, the neck pumping; and the kick of the shot
+  bsGulp: sbP({ yaw: 6, rear: 5, head: 20, neck: -0.2, jaw: 0.7, hot: 0.8, tail: 0.15, lean: 1, crouch: 5, bx: 2, tsw: 5 }),
+  bsGulp2: sbP({ yaw: 6, rear: 10, head: 32, neck: -0.35, jaw: 0.9, hot: 1, tail: 0.25, lean: -2, crouch: 4, bx: 0, tsw: -6 }),
+  bsHold2: sbP({ yaw: 6, rear: 17, head: 44, neck: -0.75, jaw: 1.35, hot: 1.2, tail: 0.5, lean: -7, claw: 0.4, crouch: 0, bx: -5, tsw: 6 }),
+  bsKick: sbP({ yaw: 5, rear: 11, head: 26, neck: 0.1, jaw: 1.2, hot: 0.7, lean: -2, bx: -9, crouch: 3, tail: 0.4, tsw: 10, claw: 0.3 }),
   // surfacing (its entrance) and going under (its fall)
   sfUnder: sbP({ yaw: 10, crouch: 12, lean: 4, head: -14, neck: -0.6, jaw: 0.3, hot: 0.3, tail: 0.1 }),
   sfRise: sbP({ yaw: 8, rear: 22, bx: -6, head: 30, neck: 0.2, jaw: 1.2, hot: 1, claw: 0.6, flare: 0.4, tail: 0.3 }),
@@ -108,18 +142,18 @@ function sb2DrawTide(q, V, u, t) {
     if (px > X - 10) continue;
     for (let dy = -ry; dy <= ry; dy++) for (let dx = -rx; dx <= rx; dx++) {
       const d = (dx / rx) ** 2 + (dy / ry) ** 2 + 0.25 * hash2(px + dx, py + dy, 7); if (d > 1) continue;
-      sbQ(q, d > 0.75 ? 0.5 : 0.75); sbPx(q, px + dx, py + dy, d > 0.75 ? SBW[2] : dy < 0 && d > 0.4 ? SBW[3] : SBW[1]);
+      sb2Q(q, d > 0.75 ? 0.5 : 0.75); sb2Px(q, px + dx, py + dy, d > 0.75 ? SBW[2] : dy < 0 && d > 0.4 ? SBW[3] : SBW[1]);
     }
-    sbQ(q, 0.5); sbPx(q, px - Math.round(rx * 0.4), py - 1, SBW[5]);
+    sb2Q(q, 0.5); sb2Px(q, px - Math.round(rx * 0.4), py - 1, SBW[5]);
   }
-  if (X >= AW + 20) { sbQ(q, 1); return; }
+  if (X >= AW + 20) { sb2Q(q, 1); return; }
   // the water: a shallow sheet of dark sea over the stones, rippled, catching the light; its edge lapping in slow bulges
   const X0 = -60, X1 = AW + 60;
   for (let y = SB2_TOP; y < Y1; y++) {
     const depth = (y - SB2_TOP) / (Y1 - SB2_TOP);
     const lap = 14 * Math.sin(y * 0.035 + tk * 0.8) + 6 * Math.sin(y * 0.11 - tk * 1.7) + 3 * Math.sin(y * 0.31 + tk * 3), ex = Math.max(X0, Math.round(X + lap * (0.5 + depth)));
     if (ex > X1) continue;
-    sbQ(q, 0.25); q.fillStyle = depth < 0.25 ? SBW[2] : SBW[3]; q.fillRect(ex, y, X1 - ex, 1);          // (light: darker hides the court's light pool)
+    sb2Q(q, 0.25); q.fillStyle = depth < 0.25 ? SBW[2] : SBW[3]; q.fillRect(ex, y, X1 - ex, 1);          // (light: darker hides the court's light pool)
     // ripples: rows of moving crests, thin and close far off, wider apart near
     const gap = Math.round(3 + depth * 6), row = Math.floor((y - SB2_TOP) / gap);
     if ((y - SB2_TOP) % gap === 0) {
@@ -127,7 +161,7 @@ function sb2DrawTide(q, V, u, t) {
       for (let x = ex + 4 + Math.floor((tk * sp + row * 13) % per + per) % per - per; x < X1; x += per) {
         if (x + len < ex + 3) continue;
         const lit = hash2(row, Math.floor((x - tk * sp) / per), 19);
-        sbQ(q, lit > 0.8 ? 0.5 : 0.25); q.fillStyle = lit > 0.9 ? SBW[5] : lit > 0.5 ? SBW[4] : SBW[3];
+        sb2Q(q, lit > 0.8 ? 0.5 : 0.25); q.fillStyle = lit > 0.9 ? SBW[5] : lit > 0.5 ? SBW[4] : SBW[3];
         const xa = Math.max(x, ex + 3); q.fillRect(xa, y, x + len - xa, 1);
       }
     }
@@ -136,7 +170,7 @@ function sb2DrawTide(q, V, u, t) {
     const bw = Math.round(3 + 7 * depth);
     for (let i = 0; i < bw; i++) {
       const fo = hash2(Math.floor((ex + i) / 2), Math.floor(y / 2) + Math.floor(tk * 5) * 7, 31 + i); if (fo < 0.35 + 0.5 * i / bw) continue;
-      sbQ(q, i < 2 ? 0.75 : 0.5); q.fillStyle = fo > 0.85 ? SBW[6] : fo > 0.6 ? SBW[5] : SBW[4]; q.fillRect(ex + i, y, 1, 1);
+      sb2Q(q, i < 2 ? 0.75 : 0.5); q.fillStyle = fo > 0.85 ? SBW[6] : fo > 0.6 ? SBW[5] : SBW[4]; q.fillRect(ex + i, y, 1, 1);
     }
   }
   // the court's lamps on the water: a broken shimmer under each light
@@ -145,7 +179,7 @@ function sb2DrawTide(q, V, u, t) {
     for (let i = 0; i < 14; i++) {
       const y = ly + i * 3 + Math.round(4 * Math.sin(tk * 2 + i)), w = Math.round(10 - Math.abs(i - 5) * 1.2 + 4 * Math.sin(tk * 3 + i * 1.7)); if (w < 2 || y >= Y1) continue;
       const x = lx - (w >> 1) + Math.round(3 * Math.sin(tk * 4 + i * 2.1));
-      sbQ(q, i < 3 ? 0.75 : 0.5); q.fillStyle = i < 4 ? '#ffd8a8' : '#c88a7a'; q.fillRect(x, y, w, 1);
+      sb2Q(q, i < 3 ? 0.75 : 0.5); q.fillStyle = i < 4 ? '#ffd8a8' : '#c88a7a'; q.fillRect(x, y, w, 1);
     }
   }
   // round each fighter standing in it: a ring of ripples at their feet
@@ -156,10 +190,10 @@ function sb2DrawTide(q, V, u, t) {
       const a = i / n * TAU, w = 1 + 0.12 * Math.sin(a * 3 + tk * 4);
       if (Math.sin(a) < -0.2) continue;          // the half behind them is hidden by them
       if (hash2(i, Math.floor(tk * 6), 77) < 0.25) continue;
-      sbQ(q, 0.75); sbPx(q, v.x + Math.cos(a) * r * w, v.y + 1 + Math.sin(a) * ry * w, i % 3 ? SBW[4] : SBW[5]);
+      sb2Q(q, 0.75); sb2Px(q, v.x + Math.cos(a) * r * w, v.y + 1 + Math.sin(a) * ry * w, i % 3 ? SBW[4] : SBW[5]);
     }
   }
-  sbQ(q, 1);
+  sb2Q(q, 1);
 }
 {
   const df0 = Fx.drawFloor;
@@ -178,9 +212,9 @@ Object.assign(FX_KINDS, {
     const k = easeIn(clamp(u, 0, 1)), r = lerp(e.r0 || 34, 5, k), ry = r * 0.3, n = Math.ceil(r * 6);
     for (let i = 0; i < n; i++) {
       const a = i / n * TAU + dt * 3, br = 0.5 + 0.5 * Math.sin(a * 4 - dt * 14);
-      sbQ(q, 0.5 + 0.5 * k); sbPx(q, e.x + Math.cos(a) * r, e.y + Math.sin(a) * ry, br > 0.6 ? SBW[6] : br > 0.3 ? SBW[5] : SBW[4]);
+      sb2Q(q, 0.5 + 0.5 * k); sb2Px(q, e.x + Math.cos(a) * r, e.y + Math.sin(a) * ry, br > 0.6 ? SBW[6] : br > 0.3 ? SBW[5] : SBW[4]);
     }
-    sbQ(q, 1);
+    sb2Q(q, 1);
   },
   // the swell (Call the Tide): a body of water rolling across the court. Each floor row (far to near) is a slice of
   // it: a steep lit front with a breaking crest of foam, a long back sloping down into the sea that follows it in,
@@ -198,67 +232,45 @@ Object.assign(FX_KINDS, {
         const k = i / Lb, prof = k < 0.12 ? Math.pow(k / 0.12, 0.55) : Math.pow(1 - (k - 0.12) / 0.88, 1.5), h = Math.round(H * prof);
         if (h < 1) continue;
         const x = xf + i, face = k < 0.12;
-        sbQ(q, face ? 0.5 : k > 0.45 ? 0.25 : 0.5); q.fillStyle = face ? SBW[2] : k < 0.3 ? SBW[3] : SBW[2]; q.fillRect(x, y - h, 2, h);
-        if (face && h > 4) { sbQ(q, 0.25); q.fillStyle = SBW[1]; q.fillRect(x, y - (h >> 1), 2, h >> 1); }          // its foot in shadow
+        sb2Q(q, face ? 0.5 : k > 0.45 ? 0.25 : 0.5); q.fillStyle = face ? SBW[2] : k < 0.3 ? SBW[3] : SBW[2]; q.fillRect(x, y - h, 2, h);
+        if (face && h > 4) { sb2Q(q, 0.25); q.fillStyle = SBW[1]; q.fillRect(x, y - (h >> 1), 2, h >> 1); }          // its foot in shadow
         // its top: foam along the crest, streaks of light running down the back
         const lit = hash2(Math.floor((x + tk * 30) / 3), y >> 1, 43);
-        if (k < 0.16) { sbQ(q, 1); q.fillStyle = lit > 0.4 ? SBW[6] : SBW[5]; q.fillRect(x, y - h - 1, 2, 1 + (lit > 0.6 ? 1 : 0)); }
-        else if (k < 0.3 && lit > 0.45) { sbQ(q, 0.75); q.fillStyle = SBW[5]; q.fillRect(x, y - h, 2, 1); }
-        else if (lit > 0.7) { sbQ(q, 0.5); q.fillStyle = lit > 0.9 ? SBW[5] : SBW[4]; q.fillRect(x, y - h, 2, 1); }
+        if (k < 0.16) { sb2Q(q, 1); q.fillStyle = lit > 0.4 ? SBW[6] : SBW[5]; q.fillRect(x, y - h - 1, 2, 1 + (lit > 0.6 ? 1 : 0)); }
+        else if (k < 0.3 && lit > 0.45) { sb2Q(q, 0.75); q.fillStyle = SBW[5]; q.fillRect(x, y - h, 2, 1); }
+        else if (lit > 0.7) { sb2Q(q, 0.5); q.fillStyle = lit > 0.9 ? SBW[5] : SBW[4]; q.fillRect(x, y - h, 2, 1); }
         // foam running down its face
-        if (face && hash2(x >> 1, Math.floor(tk * 10) + y, 44) > 0.75) { sbQ(q, 0.75); q.fillStyle = SBW[5]; q.fillRect(x, y - h + 2 + Math.floor(hash2(x, y, 45) * Math.max(1, h - 3)), 1, 2); }
+        if (face && hash2(x >> 1, Math.floor(tk * 10) + y, 44) > 0.75) { sb2Q(q, 0.75); q.fillStyle = SBW[5]; q.fillRect(x, y - h + 2 + Math.floor(hash2(x, y, 45) * Math.max(1, h - 3)), 1, 2); }
       }
       // the lip curling over in front of it
-      if (H > 6) for (let c = 0; c < curl; c++) { const yy = y - Math.round(H) - 1 + Math.round(c * c / Math.max(1, curl) * 0.8); sbQ(q, 1); sbPx(q, xf - c, yy, c < curl - 1 ? SBW[6] : SBW[5]); }
+      if (H > 6) for (let c = 0; c < curl; c++) { const yy = y - Math.round(H) - 1 + Math.round(c * c / Math.max(1, curl) * 0.8); sb2Q(q, 1); sb2Px(q, xf - c, yy, c < curl - 1 ? SBW[6] : SBW[5]); }
       // white water at its foot, spilling ahead over the stones
       const sp = hash2(y, Math.floor(tk * 9), 46);
-      if (sp > 0.35) { sbQ(q, sp > 0.75 ? 1 : 0.75); q.fillStyle = sp > 0.6 ? SBW[6] : SBW[5]; q.fillRect(xf - 2 - Math.round(sp * 6 * (0.5 + depth)), y, 1 + Math.round(sp * 3), 1); }
+      if (sp > 0.35) { sb2Q(q, sp > 0.75 ? 1 : 0.75); q.fillStyle = sp > 0.6 ? SBW[6] : SBW[5]; q.fillRect(xf - 2 - Math.round(sp * 6 * (0.5 + depth)), y, 1 + Math.round(sp * 3), 1); }
       // spray thrown ahead of the crest
       if (H > 8 && hash2(y, Math.floor(tk * 12), 47) > 0.82) for (let d = 0; d < 3; d++) {
         const r = hash2(y, d, 48), ag = clamp(dt * 3, 0, 1);
-        sbQ(q, d ? 0.75 : 1); sbPx(q, xf - curl - 3 - d * 4 - r * 8 * ag, y - H - 2 - r * 10 + d * 2, d ? SBW[5] : SBW[6]);
+        sb2Q(q, d ? 0.75 : 1); sb2Px(q, xf - curl - 3 - d * 4 - r * 8 * ag, y - H - 2 - r * 10 + d * 2, d ? SBW[5] : SBW[6]);
       }
     }
-    sbQ(q, 1);
+    sb2Q(q, 1);
   },
   // a crown of water thrown up where something strikes it: a column that rises and breaks, droplets flung up and out
   // and falling back with gravity, and foam on the water where it fell. e.r size (1 a claw, 2+ a body breaking out)
-  sb2Crown(q, e, u, dt) {
-    const r = e.r || 1, n = Math.round(48 * r), G = 560, fade = 1 - clamp((u - 0.6) / 0.4, 0, 1), dir = e.dir || 0;
-    // the burst: a puff of white water where it struck, opening and thinning
-    const ps = clamp(dt / 0.35, 0, 1);
-    if (ps < 1) for (let k = 0; k < 26 * r; k++) {
-      const ag = hash2(k, 7, e.seed) * Math.PI, rr = (4 + 14 * Math.sqrt(r) * hash2(k, 8, e.seed)) * (0.4 + ps);
-      sbQ(q, (1 - ps) * (k % 2 ? 0.75 : 1)); sbPx(q, e.x - Math.cos(ag) * rr * 1.2 + dir * 6 * ps, e.y - Math.sin(ag) * rr * 0.9, k % 3 ? SBW[6] : SBW[5]);
-    }
-    // the droplets
-    for (let i = 0; i < n; i++) {
-      const h1 = hash2(i, 1, e.seed), h2 = hash2(i, 2, e.seed), h3 = hash2(i, 3, e.seed), d0 = h3 * 0.12, s = dt - d0; if (s < 0) continue;
-      const a = (h1 * 2 - 1) + dir * 0.7, up = (150 + 170 * h2 * (1 - Math.abs(h1 * 2 - 1) * 0.5)) * Math.sqrt(r), vx = a * (50 + 90 * h2) * Math.sqrt(r), zy = (hash2(i, 4, e.seed) - 0.5) * 10 * r;
-      const y = e.y + zy - (up * s - 0.5 * G * s * s); if (s > 0.1 && y > e.y + zy) continue;
-      const x = e.x + vx * s, py = e.y + zy - (up * (s - 0.03) - 0.5 * G * (s - 0.03) ** 2);
-      sbQ(q, fade * (i % 3 ? 0.75 : 1)); q.fillStyle = i % 4 === 0 ? SBW[6] : i % 3 ? SBW[5] : SBW[4];
-      q.fillRect(Math.round(x), Math.round(Math.min(y, py)), i % 5 ? 1 : 2, Math.max(1, Math.round(Math.abs(y - py))));
-    }
-    // foam where it fell
-    const fr = Math.round(10 * r + 18 * r * clamp(dt / 0.8, 0, 1)), fo = fade * (1 - clamp(dt / 1.2, 0, 1));
-    if (fo > 0) for (let k = 0; k < fr * 3; k++) {
-      const ag = hash2(k, 5, e.seed) * TAU, rr = Math.sqrt(hash2(k, 6, e.seed)) * fr;
-      sbQ(q, fo * 0.75); sbPx(q, e.x + Math.cos(ag) * rr, e.y + Math.sin(ag) * rr * 0.28, k % 3 ? SBW[5] : SBW[6]);
-    }
-    sbQ(q, 1);
-  },
+  sb2Crown(q, e, u, dt) { const r = e.r || 1; efSplash(q, e, e.x, e.y, dt, SB2_SEA, e.seed, { r: 13 + 12 * r, h: 14 + 18 * r, dir: (e.dir || 0) * 0.8, n: Math.round(14 + 14 * r) }); },
   // rings spreading over the water from where it was struck, broken, fading as they widen
+  // water slapped up off the floor: a rounded sheet that breaks into drops
+  sb2Slap(q, e, u, dt) { efSplash(q, e, e.x, e.y, dt, SB2_SEA, e.seed, { r: e.r, h: e.h, dir: e.dir || 0, n: e.n }); },
   sb2Ripple(q, e, u, dt) {
     for (let k = 0; k < (e.n || 3); k++) {
       const s = dt - k * 0.16; if (s < 0) continue;
       const R = (e.r0 || 8) + (e.sp || 120) * s, ry = R * 0.28, a = (1 - u) * (1 - k * 0.2); if (a <= 0) continue;
       for (let i = 0, m = Math.ceil(R * 3); i < m; i++) {
         const ag = i / m * TAU; if (hash2(i >> 1, k, e.seed) < 0.3) continue;
-        sbQ(q, a * 0.75); sbPx(q, e.x + Math.cos(ag) * R, e.y + Math.sin(ag) * ry, Math.sin(ag) > 0 ? SBW[5] : SBW[4]);
+        sb2Q(q, a * 0.75); sb2Px(q, e.x + Math.cos(ag) * R, e.y + Math.sin(ag) * ry, Math.sin(ag) > 0 ? SBW[5] : SBW[4]);
       }
     }
-    sbQ(q, 1);
+    sb2Q(q, 1);
   },
   // the sea going out (The Sea Goes Out): water streaming off the court under them, to the right, in long lit streaks
   sb2Rush(q, e, u, dt) {
@@ -267,36 +279,53 @@ Object.assign(FX_KINDS, {
       const y = Math.round(e.y - 10 + hash2(i, 1, e.seed) * 20), sp = 160 + 120 * hash2(i, 2, e.seed), d0 = hash2(i, 3, e.seed) * 0.3;
       const s = dt - d0; if (s < 0) continue;
       const x = e.x - 40 + s * sp, w = 6 + 14 * hash2(i, 4, e.seed);
-      sbQ(q, fade * (i % 3 ? 0.5 : 0.75)); q.fillStyle = i % 4 ? SBW[4] : SBW[5]; q.fillRect(Math.round(x), y, Math.round(w), 1);
+      sb2Q(q, fade * (i % 3 ? 0.5 : 0.75)); q.fillStyle = i % 4 ? SBW[4] : SBW[5]; q.fillRect(Math.round(x), y, Math.round(w), 1);
     }
-    sbQ(q, 1);
+    sb2Q(q, 1);
   },
-  // Deepwake's sea wall: far off it stands up, then comes in over the court from the right; e.front(t) is its foot
+  // Deepwake's sea wall: far off it stands up, then comes in over the court from the right; e.front(t) is its foot.
+  // (v0.89.1, plan 43: it was one flat green slab.) One standing body of water: white foam tearing along its leading
+  // edge, the dark hollow under the curl behind that, then its back in ribs of light and dark running up to the crest
+  // as it is sucked upright, thinning into broken water and foam streaks behind.
   sb2Wall(q, e, u, dt, t) {
-    const X = e.front(t), H0 = e.h, Y1 = AH + 8, tk = Math.floor(t * 12) / 12;
+    const X = e.front(t), Y1 = AH + 8, tk = t;
     if (X > AW + 120) return;
-    const grow = smooth(clamp(dt / 0.7, 0, 1)), end = e.endT != null ? clamp((t - e.endT) / 0.5, 0, 1) : 0, H = H0 * grow * (1 - end);
-    // drawn far rows first, so the near part of the wave is in front
-    for (let y = SB2_TOP; y < Y1; y += 1) {
-      const depth = (y - SB2_TOP) / (Y1 - SB2_TOP), hh = Math.round(H * (0.5 + 0.5 * depth)), xf = Math.round(X + 9 * Math.sin(y * 0.045 + tk * 3) * (1 - depth * 0.4));
-      if (hh < 3) continue;
-      const curl = Math.round(hh * 0.22), back = Math.round(24 + 30 * depth);
-      // the face: see-through sea, dark at its foot, lighter going up; streaks of water running up it
-      for (let j = 0; j < hh; j++) {
-        const fr = j / hh, lean = Math.round(curl * Math.pow(fr, 3)), x = xf - lean, yy = y - j;
-        const streak = hash2(y >> 1, Math.floor(j / 3 - tk * 6), 63) > 0.82;
-        sbQ(q, fr < 0.15 ? 0.75 : 0.5); sbPx(q, x, yy, streak ? SBW[4] : fr < 0.3 ? SBW[1] : fr < 0.7 ? SBW[2] : SBW[3]);
-        if (j % 2 === 0) { sbQ(q, 0.25); q.fillStyle = SBW[2]; q.fillRect(x + 1, yy, back, 1); }
-      }
-      // the crest: a lip of foam curling over forward, lit
-      const cx = xf - curl, cy = y - hh;
-      for (let k = 0; k < 4; k++) { sbQ(q, k < 2 ? 1 : 0.75); sbPx(q, cx - k + 1, cy + k * 0.6, k ? SBW[5] : SBW[6]); sbPx(q, cx + 1 + k, cy - 1, k < 2 ? SBW[6] : SBW[5]); }
-      // its foot: froth where it meets the stones
-      if (hash2(y, Math.floor(tk * 6), 64) > 0.4) { sbQ(q, 0.75); sbPx(q, xf - 1 - Math.round(hash2(y, 2, 64) * 4), y, SBW[5]); }
-      // spray off the crest, thrown forward and falling
-      if (hash2(y, Math.floor(tk * 8), 61) > 0.86) for (let k = 0; k < 3; k++) { sbQ(q, 0.75); sbPx(q, cx - 4 - k * 3 - hash2(y, k, 62) * 6, cy + k * 2 + hash2(y, k, 65) * 3, k ? SBW[5] : SBW[6]); }
+    const grow = smooth(clamp(dt / 0.7, 0, 1)), end = e.endT != null ? clamp((t - e.endT) / 0.5, 0, 1) : 0, H = e.h * grow * (1 - end);
+    if (H < 3) return;
+    const top = Math.floor(SB2_TOP - H * 0.5), n = Y1 - top, left = new Float32Array(n).fill(1e9);
+    for (let y = SB2_TOP; y < Y1; y += 2) {
+      const depth = (y - SB2_TOP) / (Y1 - SB2_TOP), hh = H * (0.5 + 0.5 * depth), xf = X + 9 * Math.sin(y * 0.045 + tk * 3) * (1 - depth * 0.4) + 10 * depth;
+      for (let j = 0; j < hh; j += 2) { const x = xf - hh * 0.26 * Math.pow(j / hh, 3), k = Math.round(y - j - top); for (const m of [k, k + 1]) if (m >= 0 && m < n && x < left[m]) left[m] = x; }
     }
-    sbQ(q, 1);
+    let lo = 1e9, hi = -1e9; for (const x of left) if (x < 1e8) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+    const ix = Math.floor(lo) - 6; if (lo > 1e8) return;
+    efImg(q, e, Math.floor(t * 30), ix, top, Math.min(AW + 80, Math.ceil(hi) + 136) - ix > 0 ? Math.ceil(hi) + 136 - ix : 1, n, (px, S) => {
+    const put = (x, y, w, c, a) => { const x0 = Math.max(0, Math.round(x) - ix), o = (y - top) * S; px.fill(efRGBA(c, a), o + x0, o + Math.min(S, x0 + w)); };
+    for (let k = 0; k < n; k++) {
+      const y = top + k, f = k / n; if (left[k] > 1e8) continue;
+      const x0 = left[k] + (efNoise(y * 0.16, tk * 5, 5) - 0.5) * 9, wd = (46 + 78 * f) * grow;
+      let pc = '', pa = 0, run = 0, xs = 0;
+      for (let d = 0; d <= wd; d += 2) {
+        // the ribs: long noise drawn out up the wave, leaning back off the crest, climbing as it stands
+        const g = efNoise(d * 0.13 - k * 0.035, k * 0.045 + tk * 3.2, 7), b = efNoise(d * 0.3, k * 0.1 + tk * 5, 9), back = d / wd;
+        let c, a = 1;
+        if (d < 3 + 5 * b) c = SBW[6];
+        else if (d < 8 + 9 * b) c = b > 0.5 ? SBW[5] : SBW[6];
+        else if (d < 20 + 8 * g) { c = b > 0.72 ? SBW[4] : SBW[1]; a = 0.75; }
+        else { c = g > 0.74 ? SBW[5] : g > 0.6 ? SBW[4] : g > 0.4 ? SBW[3] : g > 0.24 ? SBW[2] : SBW[1]; a = back + (b - 0.5) * 0.5 > 0.92 ? 0 : back + (b - 0.5) * 0.4 > 0.72 ? 0.5 : 0.75; if (a < 0.75 && g > 0.6) { c = SBW[5]; a = 0.5; } }
+        if (c !== pc || a !== pa) { if (run && pa) put(xs, y, run, pc, pa); pc = c; pa = a; xs = x0 + d; run = 0; }
+        run += 2;
+      }
+      if (run && pa) put(xs, y, run, pc, pa);
+    }
+    });
+    // solid tongues of spray torn forward off the crest, and the foot of it spilling ahead over the stones
+    for (let i = 0; i < 12; i++) {
+      const per = 0.5, T = ((t + hash2(i, 3, 61) * per) % per) / per, n0 = Math.floor((t + hash2(i, 3, 61) * per) / per), k = Math.floor(hash2(i, n0, 62) * n * 0.6), x = left[k]; if (x > 1e8 || T > 0.85) continue;
+      const a = T * 0.3, b2 = T, pt = z => ({ x: x - z * (26 + 22 * hash2(i, n0, 63)), y: top + k - 14 * z + 44 * z * z });
+      efStreak(q, [pt(a), pt((a + b2) / 2), pt(b2)], z => (2.6 - 1.8 * T) * Math.sin(clamp(z, 0.05, 0.95) * Math.PI), [SBW[4], SBW[5], SBW[6]]);
+    }
+    sb2Q(q, 1);
   },
   // wet sand and shell grit thrown off its shell as it slams back onto its feet, flying at one of them (x1, y1)
   sb2Grit(q, e, u, dt) {
@@ -306,9 +335,9 @@ Object.assign(FX_KINDS, {
       const x = lerp(e.x0, e.x1 + (hash2(i, 3, e.seed) - 0.5) * 30, k * sp), y = lerp(e.y0, e.y1 + (hash2(i, 4, e.seed) - 0.5) * 18, k * sp) - Math.sin(Math.PI * k) * (20 + 20 * hash2(i, 5, e.seed));
       if (k >= 1 && s > e.fly + 0.25) continue;
       const c = i % 5 === 0 ? '#d8cfae' : i % 3 ? '#4a4434' : SBW[3];
-      sbQ(q, 1); q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), i % 4 ? 1 : 2, i % 4 ? 1 : 2);
+      sb2Q(q, 1); q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), i % 4 ? 1 : 2, i % 4 ? 1 : 2);
     }
-    sbQ(q, 1);
+    sb2Q(q, 1);
   },
   // the water closing over it (its entrance and its fall): a pool round it, the near half drawn over its body so the
   // part under water is hidden; e.sink(t) 0..1 how deep
@@ -318,9 +347,9 @@ Object.assign(FX_KINDS, {
     for (let dy = 0; dy <= ry + 2; dy++) for (let dx = -rx; dx <= rx; dx++) {
       const yy = y + dy - 2, el = (dx / rx) ** 2 + (dy / (ry + 2)) ** 2; if (el > 1) continue;
       const lip = dy < 2 || el > 0.85;
-      sbQ(q, lip ? 1 : 0.75 + 0.25 * k); sbPx(q, x + dx, yy, lip ? (hash2(dx >> 1, Math.floor(tk * 6), 3) > 0.5 ? SBW[5] : SBW[4]) : dy < ry * 0.4 ? SBW[2] : SBW[1]);
+      sb2Q(q, lip ? 1 : 0.75 + 0.25 * k); sb2Px(q, x + dx, yy, lip ? (hash2(dx >> 1, Math.floor(tk * 6), 3) > 0.5 ? SBW[5] : SBW[4]) : dy < ry * 0.4 ? SBW[2] : SBW[1]);
     }
-    sbQ(q, 1);
+    sb2Q(q, 1);
   },
 });
 {
@@ -331,9 +360,9 @@ Object.assign(FX_KINDS, {
     for (let dy = -ry; dy <= 0; dy++) for (let dx = -rx; dx <= rx; dx++) {
       const el = (dx / rx) ** 2 + (dy / ry) ** 2; if (el > 1) continue;
       const lip = el > 0.82;
-      sbQ(q, lip ? 1 : 0.75); sbPx(q, x + dx, y + dy - 2, lip ? (hash2(dx >> 1, Math.floor(tk * 6), 5) > 0.5 ? SBW[5] : SBW[4]) : SBW[1]);
+      sb2Q(q, lip ? 1 : 0.75); sb2Px(q, x + dx, y + dy - 2, lip ? (hash2(dx >> 1, Math.floor(tk * 6), 5) > 0.5 ? SBW[5] : SBW[4]) : SBW[1]);
     }
-    sbQ(q, 1);
+    sb2Q(q, 1);
   };
 }
 
@@ -426,6 +455,128 @@ const sb2RingAt = (V, b, tv, i, due, t) => { if (due(i + 'ring', b.L - 0.9)) Fx.
   };
 }
 
+// ---------------------------------------------------------------- (v0.89.1, plan 43) its effects renewed
+// The bites used to be only a sound: now the clap of its jaws on them squeezes brine out between its teeth in jets; Pounce, Shell Pound and Right Itself burst in its sea colours;
+// the court darkens to sea-green while Deepwake stands up out there, and goes white as it lands.
+const SB2_SEA = ['#0d4d42', '#1d8a74', '#7fe8cc', '#f0fffa'];          // water: its dark, its body, its light, its lip
+const SB_HIT = ['#ffffff', '#e8fff8', '#9cf0d8', '#46c8b0', '#1e7a78', '#0a2a30'];          // Fx.burst in its brine
+const sb2Q = (q, a) => { q.globalAlpha = Math.round(clamp(a, 0, 1) * 4) / 4; };
+const sb2Px = (q, x, y, c) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); };
+// where its club is for a pose, on the stage (its tail is worked out the way js/shellbeast.js draws it)
+function sb2ClubAt(av, p0) {
+  const p = Object.assign({}, SB_BASE, p0), R = sbRig(p), tl = p.tail || 0, ts = ((p.tsw || 0) + (p.drag || 0) * 1.2) * D2R, TP = [[-56, 0, 27], [-68, 3, 22 + tl * 4], [-79, 6, 16 + tl * 10], [-89, 8, 11 + tl * 17], [-98, 9, 10 + tl * 24], [-106, 9, 13 + tl * 30]], TR = [12, 10, 8, 6.4, 5.4, 5];
+  const at = i => { const Q = TP[i], a = ts * (0.4 + 0.6 * i / 5), df = Q[0] + 56, b = R.body(-56 + df * Math.cos(a) - Q[1] * Math.sin(a), df * Math.sin(a) + Q[1] * Math.cos(a), Q[2]); b[2] = Math.max(b[2], 4); return R.rot(b, R.Y); };
+  const A = at(4), B = at(5), d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], l = Math.hypot(...d) || 1, c = R.scr([B[0] + d[0] / l * 7, B[1] + d[1] / l * 7, Math.max(9, B[2] + 2 + d[2] / l * 7)]);
+  return { x: av.x + c.x * (av.flip ? -1 : 1), y: av.y + c.y * SB.tilt - c.u };
+}
+FX_FLOOR.add('sb2Dim');
+Object.assign(FX_KINDS, {
+  sb2Dim(q, e, u, dt) {
+    const k = (e.k || 0.3) * smooth(clamp(dt / 0.4, 0, 1)) * (1 - smooth(clamp((u - 0.82) / 0.18, 0, 1)));
+    if (k <= 0.01) return;
+    q.save(); q.globalAlpha = k; q.fillStyle = '#021418'; q.fillRect(-40, -40, AW + 80, AH + 80); q.restore();
+  },
+  // the path of its club as its body drags it round: a heavy crescent of brine thrown off it, dark under, white along the
+  // outside, thinning behind the swing
+  // the brine ball bursting on someone (shellbeast.js threw leaf-shaped arcs): the same water, broken open on them
+  sbBurst(q, e, u, dt) {
+    const r = (e.r || 34) * 0.85, s = clamp(dt / 0.09, 0, 1);
+    if (s < 0.6) { const R = r * (0.22 + 0.3 * s); for (let j = -Math.ceil(R); j <= R; j++) { const w = Math.floor(Math.sqrt(R * R - j * j)); q.fillStyle = SB2_SEA[3]; q.fillRect(Math.round(e.x - w), Math.round(e.y + j), w * 2 + 1, 1); } }
+    e.m = e.m || [{}, {}];
+    efSplash(q, e.m[0], e.x, e.y + r * 0.45, dt, SB2_SEA, e.seed, { r, h: r * 0.95, n: 26, dir: -0.15, floor: Math.max(0, e.fy - e.y - r * 0.45) });
+    if (dt > 0.16) efSplash(q, e.m[1], e.x - 3, e.fy + 1, dt - 0.16, SB2_SEA, e.seed + 4, { r: r * 0.8, h: 11, n: 10 });          // (what falls off them hits the floor)
+  },
+  sb2Club(q, e, u, dt, t) {
+    const a = e.act, av = View.of(a.actor); if (!av) return;
+    const K = actionKeys(a), now = Math.min(View.dispTime ? View.dispTime(a, t) : t, e.t1), out = clamp((t - e.t1) / Math.max(0.01, e.t0 + e.life - e.t1), 0, 1), from = lerp(e.t0, e.t1, out * 0.92), pts = [], to = Math.max(from, now);
+    for (let i = 0; i <= 18; i++) pts.push(sb2ClubAt(av, poseAt(K, SB_POSES, 'idle', lerp(from, to, i / 18))));
+    // (one sheet of water dragged round behind the club, its inner side torn; drops fly off the outside and fall)
+    const C = pts.reduce((m, P) => ({ x: m.x + P.x / 19, y: m.y + P.y / 19 }), { x: 0, y: 0 }), I = pts.map((P, j) => { const d = Math.hypot(P.x - C.x, P.y - C.y) || 1, w = 15 + 4 * Math.sin(j * 0.9 + dt * 12); return { x: P.x + (C.x - P.x) / d * w, y: P.y + (C.y - P.y) / d * w }; });
+    if (Math.hypot(pts[0].x - pts[18].x, pts[0].y - pts[18].y) > 5) efBlade(q, pts, I, [SBW[2], SBW[3], SBW[4], SBW[6]], 61, { out });
+    for (let i = 0; i < 26; i++) {
+      const h = j => hash2(i, j, 63), T0 = lerp(e.t0, e.t1, h(1)), s = now + Math.max(0, t - e.t1) - T0; if (s < 0 || s > 0.6) continue;
+      if (!e.d) e.d = []; if (!e.d[i]) { const P = sb2ClubAt(av, poseAt(K, SB_POSES, 'idle', T0)), N = sb2ClubAt(av, poseAt(K, SB_POSES, 'idle', T0 + 0.01)), vx = (N.x - P.x) * 100, vy = (N.y - P.y) * 100, sp = Math.hypot(vx, vy) || 1, k = Math.min(170, sp) / sp * (0.5 + 0.5 * h(2)); e.d[i] = [P.x, P.y, vx * k + (P.x - C.x) * 0.5, vy * k * 0.5 - 40 - 60 * h(3)]; }
+      const [x0, y0, vx, vy] = e.d[i], x = x0 + vx * s, y = y0 + vy * s + 380 * s * s; if (y > av.y + 14) continue;
+      const R = h(4) < 0.4 ? 2 : 1; sb2Q(q, 1); q.fillStyle = SBW[3]; q.fillRect(Math.round(x) - R, Math.round(y) - R + 1, R * 2 + 1, R * 2 - 1); q.fillRect(Math.round(x) - R + 1, Math.round(y) - R, R * 2 - 1, R * 2 + 1); q.fillStyle = SBW[5]; q.fillRect(Math.round(x) - R + 1, Math.round(y) - R + 1, R, R);
+    }
+  },
+  // plates grinding shut or standing up: light running out along the joints between them, one after the other
+  sb2Joint(q, e, u, dt) {
+    for (let i = 0; i < 4; i++) {
+      const T = dt - i * 0.1; if (T < 0 || T > 0.5) continue;
+      const k = T / 0.5, x = e.x + [-34, -10, 14, 36][i], h = e.h * [0.8, 1, 0.95, 0.75][i], run = easeOut(clamp(k * 1.8, 0, 1)), tail = smooth(clamp((k - 0.3) / 0.7, 0, 1)), pts = [];
+      for (let j = 0; j <= 8; j++) { const z = lerp(tail, run, j / 8) * 2 - 1; pts.push({ x: x + 9 * (1 - z * z) + (j % 2 ? 1.5 : -1.5), y: e.y - h * (1 - 0.45 * (z + 1)) }); }
+      efStreak(q, pts, z => 2.2 * Math.sin(clamp(z, 0.05, 0.95) * Math.PI) * (1 - k * 0.5), [SBW[3], SBW[4], SBW[6]]);
+    }
+  },
+  // the clap of its jaws shutting on them (its drawn head does the biting): brine squeezed out from between its teeth in
+  // long tapering jets, up and out on both sides, white at the root; each jet lets go of the mouth and falls apart
+  sb2Jaws(q, e, u, dt) {
+    const s = dt - 0.07; if (s < 0) return;
+    // (water squeezed out of both sides of the jaws as they shut: a sheet each way, and its drops fall to the floor)
+    e.m = e.m || [{}, {}];
+    for (const d of [-1, 1]) efSplash(q, e.m[(d + 1) / 2], e.x + d * e.w * 0.36, e.y + 8, s, SB2_SEA, e.seed + d, { r: e.w * 0.4, h: 17, dir: d * 0.9, n: 12, floor: 20 });
+  },
+});
+{
+  const ax1 = ART.shellbeast.actFx;
+  ART.shellbeast.actFx = function (V, a, t, due, dir) {
+    ax1.call(this, V, a, t, due, dir);
+    const av = V.of(a.actor), id = a.id;
+    if (!av) return;
+    a.blows.forEach((b, i) => {
+      if (a.done && i >= a.bi) return;
+      const tv = V.of(b.tgt || a.target);
+      if (!tv) return;
+      const hy = (tv.art && tv.art.hitY) || 22, d = b.def;
+      const bite = id === 'sbSnap' || id === 'sbShear' || (id === 'sbDeep' && i < 2) || (id === 'sbPounce' && i === 1) || (d.pound && d.smash);
+      if (bite && due('n43j' + i, b.L - 0.08)) { Fx.kind('sb2Jaws', { x: tv.x + 4, y: tv.y - hy, w: 34, t0: b.L - 0.08, life: 0.5, seed: 200 + i }); V.lights.push({ x: tv.x, y: tv.y - hy, r: 34, col: [140, 250, 225], a: 0.25, t0: b.L, life: 0.12 }); }
+      if ((d.pounce || d.pound || id === 'sbRight') && due('n43b' + i, b.L)) Fx.burst({ x: tv.x + 6, y: tv.y - hy, r: d.pound === undefined ? 16 : 9 + (i === 2 ? 5 : 0), t0: b.L, tones: SB_HIT });
+    });
+    // Tail Wheel: the club drags a crescent of brine round with it and bursts on them
+    if (id === 'sbWheel' || id === 'sbWheelR') a.blows.forEach((b, i) => {
+      const tv = V.of(b.tgt || a.target); if (!tv || (a.done && i >= a.bi)) return;
+      if (due('n43w' + i, b.L - 0.2)) Fx.kind('sb2Club', { act: a, t0: b.L - 0.2, t1: b.L + 0.12, life: 0.62 });
+      if (due('n43wh' + i, b.L)) {
+        Fx.burst({ x: tv.x + 6, y: tv.y - 22, r: 17, t0: b.L, tones: SB_HIT });
+        Fx.kind('sb2Crown', { x: tv.x + 6, y: tv.y + 2, r: 1.5, dir: -0.5, t0: b.L, life: 1.1, seed: 240 });
+        Fx.kind('sb2Ripple', { x: tv.x + 4, y: tv.y + 2, r0: 10, sp: 130, n: 2, t0: b.L, life: 0.8, seed: 241 });
+        V.shake = { t0: b.L, amp: 5, dir: -1 };
+      }
+    });
+    // Plate Up: light runs along the joints as the plates grow, and again, with a ripple, as they slam shut
+    // Pound: every stomp drives the water out from under its forefeet, the last one highest (and so does every gout that lands, and the shell going round); Ebb: the water that takes
+    // their feet kicks up as it runs back to it (v0.89.1, plan 43)
+    if (['sbPound', 'sbEbb', 'sbBrine', 'sbSpin', 'sbTideFall'].includes(id)) a.blows.forEach((b, i) => {
+      const tv = V.of(b.tgt || a.target), big = (id === 'sbPound' || id === 'sbTideFall') && i === a.blows.length - 1;
+      if (!tv || (a.done && i >= a.bi) || !due('n43s' + i, b.L)) return;
+      const ebb = id === 'sbEbb', x = tv.x + (id === 'sbPound' ? -dir * 14 : 0), y = tv.y + 3;
+      Fx.kind('sb2Slap', { x, y, r: big ? 38 : 24, h: big ? 44 : 26, n: big ? 36 : 20, dir: ebb ? -dir * 0.7 : 0, t0: b.L, life: big ? 1.1 : 0.85, seed: 280 + i });
+      if (!ebb) Fx.kind('sb2Ripple', { x, y, r0: 12, sp: big ? 190 : 120, n: big ? 3 : 2, t0: b.L, life: big ? 1.1 : 0.7, seed: 290 + i });
+      V.lights.push({ x, y: y - 14, r: big ? 70 : 40, col: [110, 245, 215], a: big ? 0.3 : 0.18, t0: b.L, life: 0.18 });
+      if (big) V.shake = { t0: b.L, amp: 5, len: 0.35, down: true };
+    });
+    if (id === 'sbPlate') [0.8, 1.72].forEach((s, i) => { if (due('n43p' + i, a.t0 + s)) { Fx.kind('sb2Joint', { x: av.x + 4, y: av.y - 4, h: 52, t0: a.t0 + s, life: 0.9 }); V.lights.push({ x: av.x, y: av.y - 36, r: 70, col: [70, 240, 195], a: 0.16 + 0.1 * i, t0: a.t0 + s, life: 0.6 }); if (i) { Fx.kind('sb2Ripple', { x: av.x, y: av.y + 2, r0: 60, sp: 150, n: 2, t0: a.t0 + s, life: 0.8, seed: 251 }); for (const d of [-1, 1]) Fx.kind('sb2Crown', { x: av.x + d * 62, y: av.y + 2, r: 0.8, dir: d * 0.6, t0: a.t0 + s, life: 0.8, seed: 252 + d }); } } });
+    // Tidebreak, rising: the sea comes up with it, pouring off its plates, and the court darkens under it
+    if (id === 'sbTideUp' && due('n43up', a.t0 + 0.5)) {
+      const T = a.t0 + 0.5;
+      Fx.kind('sb2Dim', { t0: T, life: 1.9, k: 0.26 }); Fx.kind('sb2Pour', { x: av.x + 4, y: av.y, w: 110, h: 110, t0: T, life: 1.9, seed: 260 });
+      for (const [dx, d] of [[-44, -0.5], [40, 0.5]]) Fx.kind('sb2Crown', { x: av.x + dx, y: av.y + 3, r: 1.4, dir: d, t0: T + 0.1, life: 1.2, seed: 262 + dx });
+      Fx.kind('sb2Ripple', { x: av.x, y: av.y + 2, r0: 50, sp: 130, n: 3, t0: T + 0.1, life: 1.3, seed: 264 });
+    }
+    // Right Itself: the sea it lay in thrown up as it slams down onto its feet
+    if (id === 'sbRight' && due('n43r', a.t0 + 2.14)) for (const [dx, d, rr] of [[-58, -0.7, 1.7], [54, 0.7, 1.4], [-10, 0, 1]]) Fx.kind('sb2Crown', { x: av.x + dx, y: av.y + 3, r: rr, dir: d, t0: a.t0 + 2.14, life: 1.2, seed: 270 + dx });
+    // Deepwake: the court goes dark sea-green while the wave stands up out there; white as it lands on them
+    if (id === 'sbDeep2') {
+      const ride = a.blows.find(b => b.def.sbRide);
+      if (due('n43dim', a.t0 + 0.9)) Fx.kind('sb2Dim', { t0: a.t0 + 0.9, life: (ride ? ride.L : a.t0 + 5) - a.t0 - 0.9 + 0.6, k: 0.34 });
+      if (ride && due('n43fl', ride.L) && typeof HeroFx !== 'undefined') HeroFx.flashes.push({ t0: ride.L, life: 0.08, col: '#e8fff8', a: 0.35 });
+    }
+    // The Sea Goes Out: the court darkens as it bellows, and the light comes back as the water leaves
+    if (id === 'sbEbb' && due('n43dim', a.t0 + 1.9)) { const L = a.blows[a.blows.length - 1]; Fx.kind('sb2Dim', { t0: a.t0 + 1.9, life: (L ? L.L : a.t0 + 4.9) - a.t0 - 1.9 + 0.4, k: 0.26 }); }
+  };
+}
+
 // ---------------------------------------------------------------- what the engine says: the tide changing, dry plates, a plate grown back
 {
   const on0 = View.on;
@@ -480,16 +631,16 @@ Object.assign(FX_KINDS, {
     for (let dy = -ry; dy <= ry; dy++) for (let dx = -rx; dx <= rx; dx += 2) {
       const d = (dx / rx) ** 2 + (dy / ry) ** 2 + 0.35 * hash2((e.x + dx) >> 2, (e.y + dy) >> 1, 9); if (d > 1) continue;
       const glow = d < 0.35 * k && hash2(dx >> 1, dy + Math.floor(tk * 4), 11) > 0.4;
-      sbQ(q, (glow ? 0.5 : d < 0.6 ? 0.75 : 0.5) * (1 - out)); q.fillStyle = glow ? SBW[3] : SBW[0]; q.fillRect(e.x + dx, e.y + dy, 2, 1);
+      sb2Q(q, (glow ? 0.5 : d < 0.6 ? 0.75 : 0.5) * (1 - out)); q.fillStyle = glow ? SBW[3] : SBW[0]; q.fillRect(e.x + dx, e.y + dy, 2, 1);
     }
     // bubbles breaking: little rings opening and gone
     for (let i = 0; i < 18; i++) {
       const T = (dt * 2.2 + hash2(i, 1, 13)) % 1, n = Math.floor(dt * 2.2 + hash2(i, 1, 13));
       const bx = e.x + (hash2(i, n, 14) - 0.5) * rx * 1.6, by = e.y + (hash2(i, n, 15) - 0.5) * ry * 1.6, br = 1 + T * 4;
       if (k < 0.2 || T > 0.8) continue;
-      for (let j = 0; j < 8; j++) { const ag = j / 8 * TAU; sbQ(q, (1 - T) * (1 - out)); sbPx(q, bx + Math.cos(ag) * br, by + Math.sin(ag) * br * 0.4, T < 0.3 ? SBW[6] : SBW[5]); }
+      for (let j = 0; j < 8; j++) { const ag = j / 8 * TAU; sb2Q(q, (1 - T) * (1 - out)); sb2Px(q, bx + Math.cos(ag) * br, by + Math.sin(ag) * br * 0.4, T < 0.3 ? SBW[6] : SBW[5]); }
     }
-    sbQ(q, 1);
+    sb2Q(q, 1);
   },
   // the waterline round it as it rises: a ring of churned foam where its body meets the sea (in front of it)
   sb2Line(q, e, u, dt) {
@@ -498,9 +649,9 @@ Object.assign(FX_KINDS, {
       const ag = i / n * TAU, sn = Math.sin(ag); if (sn < 0) continue;          // the near half: in front of its body
       const wob = 1 + 0.08 * Math.sin(ag * 5 + tk * 7), h = hash2(i >> 1, Math.floor(tk * 8), 17); if (h < 0.25) continue;
       const x = e.x + Math.cos(ag) * rx * wob, y = e.y + sn * ry * wob;
-      sbQ(q, fade * (h > 0.7 ? 1 : 0.75)); q.fillStyle = h > 0.6 ? SBW[6] : SBW[5]; q.fillRect(Math.round(x), Math.round(y - (h > 0.85 ? 1 : 0)), h > 0.5 ? 2 : 1, 1);
+      sb2Q(q, fade * (h > 0.7 ? 1 : 0.75)); q.fillStyle = h > 0.6 ? SBW[6] : SBW[5]; q.fillRect(Math.round(x), Math.round(y - (h > 0.85 ? 1 : 0)), h > 0.5 ? 2 : 1, 1);
     }
-    sbQ(q, 1);
+    sb2Q(q, 1);
   },
   // the sea pouring off it: streams sliding off its plates and falling to the water
   sb2Pour(q, e, u, dt) {
@@ -510,9 +661,9 @@ Object.assign(FX_KINDS, {
       const x = e.x + (hash2(i, 3, e.seed) - 0.5) * e.w + (h1 - 0.5) * 6 * T, top = e.y - e.h * (0.45 + 0.55 * hash2(i, 4, e.seed));
       const y = top + (e.y - top) * T * T, len = 2 + Math.round(6 * T);
       if (y > e.y) continue;
-      sbQ(q, (1 - u) * (T < 0.2 ? 0.5 : 0.75)); q.fillStyle = i % 4 ? SBW[5] : SBW[6]; q.fillRect(Math.round(x), Math.round(y - len), 1, len);
+      sb2Q(q, (1 - u) * (T < 0.2 ? 0.5 : 0.75)); q.fillStyle = i % 4 ? SBW[5] : SBW[6]; q.fillRect(Math.round(x), Math.round(y - len), 1, len);
     }
-    sbQ(q, 1);
+    sb2Q(q, 1);
   },
 });
 ARRIVE.shellbeast = {

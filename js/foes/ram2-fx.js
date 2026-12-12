@@ -236,3 +236,74 @@ Object.assign(SOUNDS, {
     return ax0.call(this, V, a, t, due, dir);
   };
 }
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) THE THUNDER RAM'S RENEWAL
+// Its signature: every blow of the horns bursts in two curls, the shape of the horns themselves, and the thunder
+// walks on the floor after it. Its dust is storm cloud.
+if (A1FX.on) {
+  const EL = TR_EL, CLOUD = ['#9d8ec2', '#6e5f99', '#4b3f74', '#30284f', '#161026'], SOIL = ['#140c22', '#3a3048', '#6a5c74', '#a294a8'];
+  const blast = o => Fx.kind('a2Blast', Object.assign({ floor: true, life: 0.8, seed: 1, T: CLOUD, hot: 0 }, o)), bank = o => Fx.kind('a2Bank', Object.assign({ w: 22, r: 7, T: CLOUD, life: 0.9, seed: 2 }, o));
+  const soil = (x, y, fy, dir, t0, n = 8) => Fx.kind('trSoil', { x, y, fy, dir, n, t0, life: 1.1, seed: Math.floor(t0 * 31) & 255 });
+  FX_KINDS.trSoil = (q, e, u, dt) => A1FX.debris(q, { x: e.x, y: e.y, fy: e.fy, n: e.n, sp: 130, up: 150, dir: e.dir, size: 4.5, w: 12, lie: 0.45, seed: e.seed }, dt, SOIL);
+  // the two curls: each unwinds outward from the blow, thick at the root, its ridges cut across it like a horn's
+  FX_KINDS.trCurls = (q, e, u, dt) => {
+    const go = easeOut(clamp(dt / 0.13, 0, 1)), old = clamp((dt - 0.14) / (e.life - 0.14), 0, 1), S = e.s || 1; if (old >= 1) return;
+    for (const m of [-1, 1]) {
+      const cx = e.x + e.dir * 12 * S, cy = e.y + m * 15 * S, R0 = Math.hypot(12, 15) * S, p0 = Math.atan2(e.y - cy, e.x - cx), P = [], N = 30, sw = -m * e.dir;
+      for (let i = 0; i <= N; i++) { const k = i / N * go, r = lerp(R0, 2.5 * S, Math.pow(k, 0.85)) * (1 + old * 0.25), th = p0 + sw * k * 8.4; P.push([cx + Math.cos(th) * r, cy + Math.sin(th) * r * 0.92]); }
+      const n = Math.max(4, Math.ceil(N * (1 - old * 0.75))), A = P.slice(N - n + 1), W = A.map((p, i) => { const k = (i + N - n) / N; return S * 8 * Math.min(1, 0.25 + k * 6) * Math.pow(1 - k, 0.6) * (1 - old * 0.7) / 2 + 0.4; });
+      const nrm = A.map((p, i) => { const a = A[Math.max(0, i - 1)], b = A[Math.min(A.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
+      for (const [f, c] of [[1.4, EL[0]], [1.05, EL[1]], [0.8, EL[2]], [0.5, EL[3]], [0.2, EL[4]]]) A1FX.poly(q, A.map((p, i) => [p[0] + nrm[i][0] * W[i] * f, p[1] + nrm[i][1] * W[i] * f]).concat(A.map((p, i) => [p[0] - nrm[i][0] * W[i] * f, p[1] - nrm[i][1] * W[i] * f]).reverse()), c);
+      for (let i = 2; i < A.length - 6; i += 3) if (W[i] > 1.4) A1FX.ln(q, A[i][0] - nrm[i][0] * W[i], A[i][1] - nrm[i][1] * W[i], A[i][0] + nrm[i][0] * W[i] * 0.6, A[i][1] + nrm[i][1] * W[i] * 0.6, EL[1], 1, 1);
+    }
+  };
+  // thunder walking: thin bolts strike down one after another along the way to them, each in two flickers
+  FX_KINDS.trWalk = (q, e, u, dt) => {
+    const n = e.n || 6;
+    for (let i = 0; i < n; i++) {
+      const k = (i + 0.6) / n, s = dt - k * e.dur; if (s < 0 || s > 0.13 || (s > 0.05 && s < 0.07)) continue; const x = lerp(e.x0, e.x1, k), H = (e.big ? 74 : 46) * (0.8 + 0.4 * hash2(i, 1, e.seed)), fr = s < 0.06 ? 0 : 1, z = j => hash2(i * 11 + j, fr, e.seed), P = [[x + (z(40) - 0.5) * 16, e.y - H]], m = e.big ? 7 : 5;
+      for (let j = 1; j < m; j++) P.push([lerp(P[0][0], x, j / m) + (j % 2 ? 1 : -1) * (3 + 4.5 * z(j)), e.y - H * (1 - (j + (z(j + 9) - 0.5) * 0.7) / m)]); P.push([x, e.y]);
+      for (const [w, c] of [[fr ? 2.6 : 4, EL[1]], [fr ? 1.6 : 2.6, EL[2]], [1, EL[4]]]) for (let j = 0; j < P.length - 1; j++) A1FX.ln(q, P[j][0], P[j][1], P[j + 1][0], P[j + 1][1], c, 1, w);
+      const f = P[2]; A1FX.ln(q, f[0], f[1], f[0] + (z(20) < 0.5 ? -9 : 9), f[1] + 10, EL[2], 1, 1.4);
+      if (!fr) { A1FX.ln(q, x - 4, e.y, x + 4, e.y, EL[3], 1, 2); A1FX.ln(q, x - 9, e.y - 3, x - 3, e.y, EL[2], 1, 1); A1FX.ln(q, x + 9, e.y - 3, x + 3, e.y, EL[2], 1, 1); }
+    }
+  };
+  FX_KINDS.trCracks = (q, e, u, dt) => A1FX.cracks(q, { x: e.x, y: e.y, n: e.n || 7, r: e.r || 24, a0: 15, grow: 0.1, hot: 1, seed: e.seed || 3 }, u, dt, [EL[4], EL[3], EL[2], EL[1]]);
+  FX_FLOOR.add('trCracks');
+  // the storm it gathers round its horns: arcs from one to the other, wider and oftener as the charge fills
+  FX_KINDS.trCrown = (q, e, u, dt) => {
+    const v = e.v, p = v.p; if (!p) return; const fl = v.flip ? -1 : 1, A = trHornFront(p), C = trHornTop(p), fr = Math.floor(dt / 0.06), n = 1 + Math.floor(u * 3.2), ax = v.x + A.x * fl, ay = v.y + (v.lift || 0) + A.y, cx = v.x + C.x * fl, cy = v.y + (v.lift || 0) + C.y;
+    for (let i = 0; i < n; i++) { if (hash2(i, fr, 4) > 0.35 + u * 0.5) continue; const z = j => hash2(i, fr, j), R = 7 + 11 * u; let x = lerp(ax, cx, z(5)) , y = lerp(ay, cy, z(5)), an = z(6) * TAU; for (let j = 0; j < 4; j++) { const nx = x + Math.cos(an) * R * 0.45, ny = y + Math.sin(an) * R * 0.45; A1FX.ln(q, x, y, nx, ny, EL[1], 1, 3 - j * 0.4); A1FX.ln(q, x, y, nx, ny, j < 2 ? EL[4] : EL[3], 1, 1); an += (z(7 + j) - 0.5) * 2.4; x = nx; y = ny; } }
+  };
+  // what its gallop throws up behind it: storm cloud, low, in one rolling body
+  FX_KINDS.trWake = (q, e, u, dt, t) => {
+    const P = [], T = e.t0 + dt, H = e.H, v = e.v; if (H[H.length - 1] == null || T - H[H.length - 1][2] > 0.02) H.push([v.x - e.dir * 14, v.y - 8, T]);
+    for (let i = H.length - 1; i >= 0 && T - H[i][2] < 0.26; i--) P.push([H[i][0], H[i][1] - (T - H[i][2]) * 26 + (A2FX.vn(H[i][0] / 9, 2, 5) - 0.5) * 12]); if (P.length > 2 && T < e.tEnd + 0.22) A2FX.stream(q, P, { w: 12 * clamp(1 - (T - e.tEnd) / 0.22, 0, 1), T: CLOUD, hot: 0, t, seed: 3 });
+  };
+  const ax43 = ART.ram.actFx;
+  ART.ram.actFx = function (V, a, t, due, dir) {
+    ax43.call(this, V, a, t, due, dir);
+    const av = V.of(a.actor), T0 = a.t0, U = a.actor, id = a.id; if (!av) return;
+    const curls = (c, s, t0, life = 0.36) => Fx.kind('trCurls', { x: c.x, y: c.y, dir, s, t0, life, floor: true });
+    if (id === 'trButt') { const b = a.blows[0]; if (due('43rear', b.L - 0.2)) bank({ x: av.x - dir * 6, y: U.y, w: 16, r: 5, t0: b.L - 0.2, life: 0.6 }); if (due('43hit', b.L)) { const c = A1FX.hit(V, a, b, dir, 24, 0); if (c) { curls(c, 1.25, b.L - 0.01, 0.42); blast({ x: c.x + dir * 4, y: c.y + 4, R: 29, a0: dir < 0 ? -240 : -70, a1: dir < 0 ? -110 : 60, n: 10, t0: b.L, seed: 2 }); soil(c.fx, c.fy - 3, c.fy, dir, b.L, 6); V.lights.push({ x: c.x, y: c.y, r: 40, col: [150, 110, 255], a: 0.3, t0: b.L, life: 0.2 }); } } }
+    if (id === 'trHooks') a.blows.forEach((b, i) => {
+      if (a.done && i >= a.bi) return; const big = i === 4; if (big && due('43hs', b.L - 0.14)) bank({ x: av.x, y: U.y, w: 18, r: 6, t0: b.L - 0.14, life: 0.7 });
+      if (due('43hk' + i, b.L)) { const c = A1FX.hit(V, a, b, dir, i === 1 || i === 3 ? 27 : 18, 2); if (!c) return; curls(c, big ? 1.35 : 0.66, b.L, big ? 0.42 : 0.24); blast({ x: c.x, y: c.y + 2, R: big ? 33 : 16, n: big ? 12 : 7, a0: -205, a1: 25, t0: b.L, seed: 1 + i % 3, life: big ? 0.85 : 0.5 }); if (big) { soil(c.fx, c.fy - 4, c.fy, dir, b.L, 8); Fx.kind('trCracks', { x: c.fx, y: c.fy + 1, r: 24, t0: b.L, life: 1.6 }); } }
+    });
+    if (id === 'trStamp') a.blows.forEach((b, i) => {
+      if (a.done && i >= a.bi) return; const big = i === 2, tr = big ? 0.16 : 0.14, T = b.L - tr, st = V.strikeAt(a), fx = trFore(ART.ram.poses[a.move.blows[i].keys.find(k => k[0] < 0 && k[0] > -0.2)[1]]).x * (av.flip ? -1 : 1), x0 = av.x + fx;
+      if (big && due('43up', b.L - 0.5)) { Fx.kind('trCrown', { v: av, t0: b.L - 0.5, life: 0.36 }); bank({ x: av.x - dir * 12, y: U.y, w: 26, r: 8, t0: b.L - 0.5, life: 1 }); }
+      if (due('43st' + i, T)) { blast({ x: x0, y: U.y, R: big ? 36 : 22, sq: 0.7, n: big ? 12 : 8, t0: T, seed: 1 + i, life: big ? 0.95 : 0.6 }); Fx.kind('trCracks', { x: x0, y: U.y + 1, r: big ? 36 : 20, n: big ? 9 : 6, t0: T, life: big ? 2 : 1.3, seed: 3 + i }); soil(x0, U.y - 2, U.y, 0, T, big ? 10 : 5); Fx.kind('trWalk', { x0: x0 + dir * 8, x1: a.target.x - dir * 6, y: U.y + 1, dur: tr, n: big ? 8 : 6, big, t0: T, life: tr + 0.2, seed: 4 + i * 5 }); }
+      if (due('43sh' + i, b.L)) { const c = A1FX.hit(V, a, b, dir, 8, 0); if (c) { blast({ x: c.x, y: c.fy, R: big ? 36 : 23, n: big ? 12 : 9, t0: b.L, seed: 2 + i % 2, life: big ? 0.95 : 0.65 }); if (big) { curls({ x: c.x, y: c.fy - 24 }, 1.2, b.L, 0.4); Fx.kind('trCracks', { x: c.fx, y: c.fy + 1, r: 26, t0: b.L, life: 1.8, seed: 9 }); } } }
+    });
+    const run = id === 'trCharge' || id === 'rmCharge' ? 0.5 : id === 'rmPoint' ? 0.34 : 0;
+    if (run && a.blows[0]) {
+      const b = a.blows[0], L = b.L, g0 = L - run;
+      if (id !== 'rmPoint') { [0.38, 0.78, 1.18].forEach((w, i) => { if (due('43pw' + i, T0 + w)) { blast({ x: av.x + dir * 12, y: U.y, R: 14 + i * 4, sq: 0.7, a0: dir < 0 ? -75 : -178, a1: dir < 0 ? -2 : -105, n: 6, t0: T0 + w, seed: 1 + i, life: 0.6 }); bank({ x: av.x - dir * (4 + i * 5), y: U.y + 1, w: 16 + i * 7, r: 5 + i * 1.5, t0: T0 + w, life: 1.1, seed: 1 + i, dir: -dir * 0.5 }); Fx.kind('trCracks', { x: av.x + dir * 10, y: U.y + 1, r: 10 + i * 5, n: 4 + i, t0: T0 + w, life: 1.2, seed: 5 + i }); } }); }
+      if (due('43cr', id === 'rmPoint' ? T0 + 0.02 : T0 + 0.5)) Fx.kind('trCrown', { v: av, t0: id === 'rmPoint' ? T0 + 0.02 : T0 + 0.5, life: L - T0 - (id === 'rmPoint' ? 0.02 : 0.5) });
+      if (due('43go', g0)) { Fx.kind('trWake', { v: av, dir, H: [], tEnd: L + 0.25, floor: true, t0: g0, life: run + 0.5 }); blast({ x: av.x - dir * 8, y: U.y, R: 30, sq: 0.7, a0: dir < 0 ? -80 : -178, a1: dir < 0 ? -2 : -100, n: 8, t0: g0, seed: 3 }); soil(av.x, U.y - 2, U.y, -dir, g0, 7); Fx.kind('trCracks', { x: av.x, y: U.y + 1, r: 22, t0: g0, life: 1.6, seed: 12 }); }
+      if (due('43ch', L)) { const c = A1FX.hit(V, a, b, dir, 24, 0); if (c) { curls(c, 1.75, L - 0.01, 0.5); blast({ x: c.x, y: c.y + 8, R: 44, a0: -200, a1: 20, n: 13, t0: L, seed: 2, life: 1 }); soil(c.fx, c.fy - 4, c.fy, dir, L, 12); Fx.kind('trCracks', { x: c.fx, y: c.fy + 1, r: 38, n: 9, t0: L, life: 2.2, seed: 14 }); bank({ x: c.fx + dir * 10, y: c.fy + 1, w: 34, r: 8, t0: L + 0.45, life: 1.3, dir, seed: 4 }); } }
+    }
+    if (id === 'rmChallenge') { [0.36, 0.8].forEach((w, i) => { if (due('43rc' + i, T0 + w)) { blast({ x: av.x + dir * 10, y: U.y, R: 19 + i * 6, sq: 0.7, n: 8, t0: T0 + w, seed: 1 + i, life: 0.7 }); Fx.kind('trCracks', { x: av.x + dir * 10, y: U.y + 1, r: 18 + i * 8, t0: T0 + w, life: 1.6, seed: 7 + i }); } }); if (due('43rk', T0 + 0.9)) Fx.kind('trCrown', { v: av, t0: T0 + 0.9, life: 0.9 }); }
+  };
+}

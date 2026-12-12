@@ -22,7 +22,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const ev = expr => new Promise(r => { const k = ++id; wait[k] = d => r(d.result && d.result.result && d.result.result.value); S.send(JSON.stringify({ id: k, method: 'Runtime.evaluate', params: { expression: expr, returnByValue: true } })); });
   const t0 = Date.now();
   for (;;) {
-    await sleep(30000);
+    await sleep(+(process.env.HR_EVERY || 30000));
     const txt = await ev('window.HR ? JSON.stringify(window.HR) : ""');
     if (txt) {
       fs.writeFileSync(out, txt);

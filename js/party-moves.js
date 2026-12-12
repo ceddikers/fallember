@@ -1,7 +1,7 @@
 'use strict';
 // The later party members' moves and kits (v0.26.0), as data: the duelist, the archer and the healer. The
 // user, 2026-12-05: "can go ahead and develop all three planned characters and give moves". Each has a way of
-// pressing no one else has and a gauge of their own (docs/plan/06):
+// pressing no one else has and a gauge of their own (docs/plan/done/06):
 //
 //   The duelist: quick uneven strings, a press a blow. His cuts in time leave MARKS on an enemy (up to 5, shown
 //   over it); his finishers take them all and hit harder for each.
@@ -25,15 +25,15 @@ Object.assign(MOVES, {
     name: 'Passata', who: 'duelist', reach: 44, hint: 'Two thrusts, a breath, a cut and a thrust at the targeted enemy. Clean cuts leave Marks on it.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
-      { at: 0.5, input: 'press', wt: 3, str: 0.55, mark: 1, wind: -0.16, sfx: 'windA', thrust: true,
-        keys: [[-0.14, 'thG', 0.08], [0, 'th', 0.045, 'in'], [0.1, 'thF', 0.05, 'out']] },
-      { at: 0.86, input: 'press', wt: 3, str: 0.55, mark: 1, wind: -0.14, sfx: 'windA', thrust: true,
-        keys: [[-0.12, 'thLoG', 0.07], [0, 'thLo', 0.045, 'in'], [0.1, 'thLoF', 0.05, 'out']] },
-      { at: 1.36, input: 'press', wt: 5, str: 0.8, mark: 1, wind: -0.24, sfx: 'windB',
-        keys: [[-0.2, 'cutG', 0.1], [0, 'cut', 0.045, 'in'], [0.11, 'cutF', 0.06, 'out']],
+      { at: 0.5, input: 'press', wt: 3, str: 0.55, mark: 1, wind: -0.16, sfx: 'windA', thrust: true, lunge: true,
+        keys: [[-0.16, 'flG', 0.08], [0, 'fl', 0.045, 'in'], [0.1, 'flF', 0.05, 'out']] },          // (v0.89.1, plan 43: whole-body moves, not pokes: a flèche, a drop under their guard, a turning cut, a dive)
+      { at: 0.86, input: 'press', wt: 3, str: 0.55, mark: 1, wind: -0.14, sfx: 'windA', thrust: true, lunge: true,
+        keys: [[-0.13, 'psG', 0.07], [0, 'ps', 0.045, 'in'], [0.12, 'psF', 0.06, 'out']] },
+      { at: 1.36, input: 'press', wt: 5, str: 0.8, mark: 1, wind: -0.24, sfx: 'windB', spin: true, turn: 0.24,
+        keys: [[-0.26, 'spG', 0.08, 'out'], [-0.16, 'spB', 0.04], [-0.09, 'spMid', 0.04], [0, 'sp', 0.045, 'in'], [0.11, 'spF', 0.06, 'out']],
         slash: { a0: 120, a1: -50, r: 40, w: 6 } },
-      { at: 1.72, input: 'press', wt: 5, str: 0.9, mark: 1, wind: -0.14, sfx: 'windA', thrust: true,
-        keys: [[-0.12, 'thHiG', 0.07], [0, 'thHi', 0.045, 'in'], [0.1, 'thHiF', 0.05, 'out']] },
+      { at: 1.72, input: 'press', wt: 5, str: 0.9, mark: 1, wind: -0.14, sfx: 'windA', thrust: true, lunge: true,
+        keys: [[-0.15, 'axCr', 0.05], [-0.06, 'dvA', 0.08, 'out'], [0, 'dv', 0.05, 'in'], [0.12, 'dvF', 0.07, 'out']] },
     ],
     tail: [[0.24, 'settle', 0.1], [0.46, 'home', 0.2]], end: 0.5,
     cutTail: [[0.3, 'slip', 0.1], [0.48, 'settle', 0.12], [0.72, 'home', 0.2]], cutEnd: 0.74,          // (v0.57.2: after the follow-through)
@@ -78,7 +78,8 @@ Object.assign(MOVES, {
     blows: [
       { at: 0.98, input: 'press', wt: 5, str: 1.3, mark: 2, push: { clean: 0.7, good: 0.35 }, wind: -0.5,          // (v0.87.3: was 0.35/0.15)
       sfx: 'windA', thrust: true,
-        keys: [[-0.56, 'feint', 0.1], [-0.36, 'settle', 0.14], [-0.14, 'thG', 0.1], [0, 'th', 0.045, 'in'], [0.1, 'thF', 0.05, 'out']] },
+        lunge: true, sham: 0.52, turn: 0.2,          // (v0.89.1, plan 43: sham, when the false thrust is thrown)
+        keys: [[-0.6, 'fnG', 0.1], [-0.52, 'fnA', 0.06, 'in'], [-0.44, 'fnA', 0.05], [-0.28, 'fnB', 0.14, 'out'], [-0.17, 'fnC', 0.07], [-0.08, 'psG', 0.05], [0, 'ps', 0.045, 'in'], [0.12, 'psF', 0.07, 'out']] },
     ],
     tail: [[0.22, 'settle', 0.1], [0.42, 'home', 0.18]], end: 0.44,
   },
@@ -215,19 +216,19 @@ Object.assign(MOVES, {
     note: 'Each clean hit leaves a Mark.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
-      { at: 0.5, input: 'press', wt: 3, str: 0.6, mark: 1, wind: -0.16, sfx: 'windA', thrust: true,
-        keys: [[-0.14, 'thLoG', 0.08], [0, 'thLo', 0.045, 'in'], [0.09, 'thLoF', 0.04, 'out']] },
-      { at: 0.82, input: 'press', wt: 3, str: 0.6, mark: 1, wind: -0.12, sfx: 'windA', thrust: true,
-        keys: [[-0.11, 'thG', 0.05], [0, 'th', 0.045, 'in'], [0.09, 'thF', 0.04, 'out']] },
-      { at: 1.14, input: 'press', wt: 5, str: 0.96, mark: 1, wind: -0.12, sfx: 'windB',
-        keys: [[-0.11, 'upG', 0.05], [0, 'up', 0.045, 'in'], [0.1, 'upF', 0.05, 'out']],
+      { at: 0.5, input: 'press', wt: 3, str: 0.6, mark: 1, wind: -0.16, sfx: 'windA', thrust: true, lunge: true, glide: true,          // (v0.89.1, plan 43: danced round them: a glide, a turn, a rising cut that carries him over their head; the same from behind, and back over)
+        keys: [[-0.16, 'glG', 0.08], [0, 'gl', 0.045, 'in'], [0.09, 'glF', 0.05, 'out']] },
+      { at: 0.82, input: 'press', wt: 3, str: 0.6, mark: 1, wind: -0.12, sfx: 'windB', spin: true, turn: 0.2,
+        keys: [[-0.12, 'spA', 0.04], [-0.08, 'spB', 0.04], [-0.04, 'spTk', 0.04], [0, 'spCut', 0.04, 'in'], [0.1, 'spCutF', 0.06, 'out']] },
+      { at: 1.14, input: 'press', wt: 5, str: 0.96, mark: 1, wind: -0.12, sfx: 'windB', rise: true,
+        keys: [[-0.08, 'riG', 0.08], [0, 'ri', 0.045, 'in'], [0.07, 'riF', 0.05, 'out'], [0.2, 'wzUp', 0.12, 'out'], [0.36, 'wzDn', 0.13, 'in']],
         slash: { a0: -150, a1: 60, r: 40, w: 6 } },
-      { at: 1.7, input: 'press', wt: 3, str: 0.6, mark: 1, wind: -0.2, sfx: 'windA', thrust: true,
-        keys: [[-0.16, 'thHiG', 0.1], [0, 'thHi', 0.045, 'in'], [0.09, 'thHiF', 0.04, 'out']] },
-      { at: 2.02, input: 'press', wt: 3, str: 0.6, mark: 1, wind: -0.12, sfx: 'windA', thrust: true,
-        keys: [[-0.11, 'thG', 0.05], [0, 'th', 0.045, 'in'], [0.09, 'thF', 0.04, 'out']] },
-      { at: 2.34, input: 'press', wt: 6, str: 1.08, mark: 1, wind: -0.12, sfx: 'windC',
-        keys: [[-0.11, 'cutG', 0.05], [0, 'cut', 0.045, 'in'], [0.11, 'cutF', 0.06, 'out']],
+      { at: 1.7, input: 'press', wt: 3, str: 0.6, mark: 1, wind: -0.2, sfx: 'windA', thrust: true, lunge: true, glide: true,
+        keys: [[0, 'wzGl', 0.06, 'in'], [0.09, 'wzGlF', 0.05, 'out']] },
+      { at: 2.02, input: 'press', wt: 3, str: 0.6, mark: 1, wind: -0.12, sfx: 'windB', spin: true, turn: 0.2,
+        keys: [[-0.12, 'wzA', 0.04], [-0.08, 'wzB', 0.04], [-0.04, 'wzTk', 0.04], [0, 'wzCut', 0.04, 'in'], [0.09, 'wzCutF', 0.05, 'out']] },
+      { at: 2.34, input: 'press', wt: 6, str: 1.08, mark: 1, wind: -0.12, sfx: 'windC', leap: true, axel: true,
+        keys: [[-0.11, 'wzX1', 0.05, 'out'], [-0.07, 'wzX2', 0.04], [-0.04, 'wzX3', 0.03], [0, 'axL', 0.04, 'in'], [0.18, 'axF', 0.1, 'out']],
         slash: { a0: 120, a1: -50, r: 40, w: 7 } },
     ],
     tail: [[0.26, 'settle', 0.12], [0.5, 'home', 0.2]], end: 0.54,
@@ -242,10 +243,12 @@ Object.assign(MOVES, {
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.62, input: 'press', wt: 5, str: 0.7, mark: 1, wind: -0.24, sfx: 'windB', veil: 1,
-        keys: [[-0.22, 'swG', 0.12], [0, 'sw', 0.045, 'in'], [0.12, 'swF', 0.07, 'out']],
+        spin: true, turn: 0.24,
+        keys: [[-0.26, 'spG', 0.1, 'out'], [-0.16, 'spB', 0.04], [-0.09, 'spTk', 0.04], [0, 'spCut', 0.045, 'in'], [0.12, 'spCutF', 0.08, 'out']],          // (v0.89.1, plan 43: turned into it)
         slash: { a0: 175, a1: -20, r: 44, w: 7 } },
       { at: 1.12, input: 'press', wt: 7, str: 1.0, mark: 1, wind: -0.24, sfx: 'windC', veil: 2,
-        keys: [[-0.2, 'upG', 0.1], [0, 'up', 0.045, 'in'], [0.12, 'upF', 0.07, 'out']],
+        rise: true,
+        keys: [[-0.2, 'riG', 0.12], [0, 'ri', 0.045, 'in'], [0.12, 'riF', 0.08, 'out']],
         slash: { a0: -150, a1: 60, r: 42, w: 8 } },
     ],
     tail: [[0.28, 'settle', 0.12], [0.52, 'home', 0.2]], end: 0.56,
@@ -253,6 +256,9 @@ Object.assign(MOVES, {
   },
   // Last Curtain: his first ultimate, kept modest. The salute (one key), four thrusts in a run, then he turns
   // his back, bows, and cuts without looking: that last one takes the Marks the thrusts left.
+  // (v0.89.1, plan 43) Staged: a bow to the house; four thrusts from four sides, each that lands dropping one fold of a
+  // violet curtain behind them (fold, partyfx.js dCurtain); he walks off through them, bows with his back turned, and the
+  // cut over his shoulder opens the whole curtain from end to end. No time, key or number is changed.
   lastCurtain: {
     name: 'Last Curtain', who: 'duelist', reach: 44, cost: 6, delay: 1.6, kind: 'ult', ult: true, noCut: true, keyed: true, ultWord: 'THRUST',
     hint: 'Press one key to start. Then press each of the four keys as its square closes.',
@@ -262,20 +268,19 @@ Object.assign(MOVES, {
     lead: [[0.14, 'ulCall', 0.12]],
     blows: [
       { at: 0.62, input: 'press', beat: true, wt: 0, wind: -0.06, sfx: 'flare', ult: 'charge',
-        keys: [[-0.05, 'ulCall', 0.04], [0, 'ulCall', 0.02, 'in']] },
-      { at: 1.98, input: 'press', wt: 4, str: 0.7, mark: 1, wind: -0.16, sfx: 'windA', ult: 'cut', thrust: true,
-        keys: [[-0.5, 'ready', 0.1], [-0.28, 'dash', 0.16, 'out'], [-0.12, 'thG', 0.07], [0, 'th', 0.045, 'in'], [0.08, 'thF', 0.04, 'out']] },
-      { at: 2.26, input: 'press', wt: 4, str: 0.7, mark: 1, wind: -0.1, sfx: 'windA', ult: 'cut', thrust: true,
-        keys: [[-0.1, 'thLoG', 0.02], [0, 'thLo', 0.045, 'in'], [0.08, 'thLoF', 0.04, 'out']] },
-      { at: 2.54, input: 'press', wt: 4, str: 0.7, mark: 1, wind: -0.1, sfx: 'windA', ult: 'cut', thrust: true,
-        keys: [[-0.1, 'thHiG', 0.02], [0, 'thHi', 0.045, 'in'], [0.08, 'thHiF', 0.04, 'out']] },
-      { at: 2.82, input: 'press', wt: 4, str: 0.7, mark: 1, wind: -0.1, sfx: 'windA', ult: 'cut', thrust: true,
-        keys: [[-0.1, 'thG', 0.02], [0, 'th', 0.045, 'in'], [0.08, 'thF', 0.04, 'out']] },
+        keys: [[-0.05, 'ulCall', 0.04], [0, 'ulCall', 0.02, 'in'], [0.36, 'lcOp', 0.24], [0.62, 'lcOp', 0.1], [0.82, 'hfCoil', 0.16]] },
+      { at: 1.98, input: 'press', wt: 4, str: 0.7, mark: 1, wind: -0.16, sfx: 'windA', ult: 'cut', thrust: true, lunge: true, glide: true, fold: 1,
+        keys: [[-0.3, 'dash', 0.18, 'in'], [-0.12, 'flG', 0.08], [0, 'gl', 0.045, 'in'], [0.09, 'glF', 0.05, 'out']] },
+      { at: 2.26, input: 'press', wt: 4, str: 0.7, mark: 1, wind: -0.1, sfx: 'windA', ult: 'cut', thrust: true, lunge: true, blink: true, fold: 2,
+        keys: [[-0.1, 'lcPsG', 0.02], [0, 'lcPs', 0.045, 'in'], [0.1, 'lcPsF', 0.05, 'out']] },
+      { at: 2.54, input: 'press', wt: 4, str: 0.7, mark: 1, wind: -0.1, sfx: 'windA', ult: 'cut', tap: true, blink: true, fold: 3,
+        keys: [[-0.1, 'lcDvG', 0.02], [0, 'fxPtUp', 0.06, 'in'], [0.08, 'fxPtUp', 0.04, 'out']] },
+      { at: 2.82, input: 'press', wt: 4, str: 0.7, mark: 1, wind: -0.1, sfx: 'windA', ult: 'cut', thrust: true, lunge: true, blink: true, fold: 4,
+        keys: [[-0.1, 'xBaHop', 0.02], [0, 'ba', 0.045, 'in'], [0.12, 'baF', 0.06, 'out'], [0.22, 'lcGo', 0.06, 'in'], [0.42, 'coupSk', 0.18, 'out']] },
       { at: 4.0, input: 'press', wt: 14, str: 2.2, reap: 0.3, wind: -0.3, sfx: 'windC', ult: 'fall',
-        keys: [[-0.74, 'ulBowAt', 0.24], [-0.16, 'ulTurn', 0.16], [0, 'ulFin', 0.045, 'in'], [0.14, 'ulFinF', 0.1, 'out']],
-        slash: { a0: 120, a1: -40, r: 44, w: 9 } },
+        keys: [[-0.5, 'lcBow', 0.24], [-0.22, 'lcBowB', 0.2], [-0.06, 'lcG', 0.14, 'out'], [0, 'lcFin', 0.05, 'in'], [0.14, 'lcFinF', 0.11, 'out']] },
     ],
-    tail: [[0.5, 'settle', 0.18], [0.82, 'home', 0.24]], end: 0.86,
+    tail: [[0.5, 'lcEnd', 0.22], [0.84, 'home', 0.24]], end: 0.86,
   },
 
   // ================================================================ the archer
@@ -313,7 +318,7 @@ Object.assign(MOVES, {
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 1.2, input: 'hold', wt: 8, str: 2.08, mag: 1.56, haste: { clean: 2, good: 1 }, wind: -0.9, sfx: 'draw', arrow: 2, gale: true,
-        keys: [[-0.86, 'draw', 0.18], [-0.05, 'full', 0.75], [0, 'loose', 0.045, 'in'], [0.12, 'looseF', 0.07, 'out']] },
+        keys: [[-0.86, 'draw', 0.18], [-0.45, 'full', 0.34], [-0.05, 'galeFull', 0.38], [0, 'galeLoose', 0.045, 'in'], [0.16, 'galeLand', 0.1, 'in']] },          // (v0.89.1, plan 43: sinking further into the draw; the shot lifts her off her feet)
     ],
     tail: [[0.3, 'settle', 0.14], [0.52, 'idle', 0.2]], end: 0.56,
   },
@@ -325,7 +330,7 @@ Object.assign(MOVES, {
     lead: [[0.14, 'nock', 0.12], [0.36, 'knDraw', 0.2]],
     blows: [
       { at: 1.8, input: 'hold', wt: 18, str: 4.76, mag: 0.84, plateCut: 0.5, wind: -1.3, sfx: 'draw', arrow: 3,
-        keys: [[-1.2, 'knDraw', 0.1], [-0.05, 'knFull', 1.1], [0, 'knLoose', 0.045, 'in'], [0.16, 'knLooseF', 0.1, 'out']] },
+        keys: [[-1.2, 'knDraw', 0.1], [-0.6, 'knFull', 0.55], [-0.05, 'knFullB', 0.5], [0, 'knLoose', 0.045, 'in'], [0.1, 'knKick', 0.07, 'out'], [0.36, 'knLooseF', 0.18]] },
     ],
     tail: [[0.4, 'settle', 0.2], [0.64, 'idle', 0.2]], end: 0.68,
   },
@@ -339,9 +344,9 @@ Object.assign(MOVES, {
     blows: [
       { at: 1.1, input: 'hold', beat: true, wt: 0, wind: -0.8, sfx: 'draw', arrow: 0, sky: true,
         keys: [[-0.76, 'drawUp', 0.18], [-0.05, 'fullUp', 0.65], [0, 'looseUp', 0.045, 'in'], [0.14, 'looseUpF', 0.08, 'out']] },
-      { at: 1.9, input: 'auto', from: 0, wt: 4, str: 0.72, rain: 1, body: true, keys: [[0, 'settle', 0.3]] },
-      { at: 2.08, input: 'auto', from: 0, wt: 4, str: 0.72, rain: 2, body: true, keys: [[0, 'settle', 0.02]] },
-      { at: 2.26, input: 'auto', from: 0, wt: 5, str: 0.84, rain: 3, body: true, keys: [[0, 'settle', 0.02]] },
+      { at: 1.9, input: 'auto', from: 0, wt: 4, str: 0.72, rain: 1, body: true, keys: [[-0.3, 'rnUp', 0.2, 'out'], [0, 'rnDn', 0.07, 'in']] },          // (v0.89.1, plan 43: she calls them down)
+      { at: 2.08, input: 'auto', from: 0, wt: 4, str: 0.72, rain: 2, body: true, keys: [[-0.08, 'rnDn', 0.06], [0, 'rnDn2', 0.04, 'in']] },
+      { at: 2.26, input: 'auto', from: 0, wt: 5, str: 0.84, rain: 3, body: true, keys: [[-0.08, 'rnDn', 0.08], [0, 'rnDn2', 0.04, 'in'], [0.16, 'settle', 0.12]] },
     ],
     tail: [[0.3, 'idle', 0.2]], end: 0.4,
   },
@@ -442,7 +447,7 @@ Object.assign(MOVES, {
       { at: 2.45, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[-0.04, 'tollUp', 0.04], [0, 'toll', 0.03, 'in']] },
       { at: 2.7, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[-0.04, 'tollUp', 0.04], [0, 'toll', 0.03, 'in']] },
       { at: 2.95, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[-0.04, 'tollUp', 0.04], [0, 'toll', 0.03, 'in']] },
-      { at: 3.35, input: 'auto', wt: 4, mag: 0.9, light: 2, body: true, keys: [[-0.1, 'raiseUp', 0.08], [0, 'point', 0.05, 'in'], [0.18, 'pointF', 0.1, 'out']] },
+      { at: 3.35, input: 'auto', wt: 4, mag: 0.9, light: 2, body: true, keys: [[-0.12, 'sendG', 0.12, 'out'], [0, 'send', 0.08, 'in'], [0.18, 'sendF', 0.12, 'out']] },
     ],
     tail: [[0.3, 'settle', 0.14], [0.54, 'idle', 0.2]], end: 0.58,
   },
@@ -489,7 +494,7 @@ Object.assign(MOVES, {
       { at: 1.3, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[-0.04, 'tollUp', 0.04], [0, 'toll', 0.03, 'in']] },
       { at: 1.55, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[-0.04, 'tollUp', 0.04], [0, 'toll', 0.03, 'in']] },
       { at: 1.8, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[-0.04, 'tollUp', 0.04], [0, 'toll', 0.03, 'in']] },
-      { at: 2.25, input: 'auto', wt: 0, bless: 2, body: true, keys: [[-0.14, 'raiseUp', 0.1], [0, 'point', 0.05, 'in'], [0.18, 'pointF', 0.1, 'out']] },
+      { at: 2.25, input: 'auto', wt: 0, bless: 2, body: true, keys: [[-0.22, 'sendG', 0.07, 'out'], [0, 'send', 0.09, 'in'], [0.2, 'sendF', 0.14, 'out']] },
     ],
     tail: [[0.32, 'settle', 0.14], [0.56, 'idle', 0.2]], end: 0.6,
   },
@@ -505,7 +510,7 @@ Object.assign(MOVES, {
       { at: 1.65, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[-0.04, 'tollUp', 0.04], [0, 'toll', 0.03, 'in']] },
       { at: 2.15, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[-0.04, 'tollUp', 0.04], [0, 'toll', 0.03, 'in']] },
       { at: 2.4, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[-0.04, 'tollUp', 0.04], [0, 'toll', 0.03, 'in']] },
-      { at: 2.9, input: 'auto', wt: 8, mag: 1.7, pushAll: 0.2, dazzle: true, body: true, keys: [[-0.2, 'raiseUp', 0.1], [0, 'flareOut', 0.05, 'in'], [0.2, 'flareOutF', 0.12, 'out']] },
+      { at: 2.9, input: 'auto', wt: 8, mag: 1.7, pushAll: 0.2, dazzle: true, body: true, keys: [[-0.24, 'dzG', 0.1, 'out'], [-0.07, 'dzG', 0.06], [0, 'dz', 0.06, 'in'], [0.22, 'dzF', 0.16, 'out']] },
     ],
     tail: [[0.36, 'settle', 0.14], [0.6, 'idle', 0.2]], end: 0.64,
   },
@@ -541,9 +546,9 @@ Object.assign(MOVES, {
       { at: 1.7, input: 'press', beat: true, wt: 0, wind: -0.04, sfx: 'bell', ult: 'charge', toll: 2, keys: [[-0.12, 'tollUp', 0.1], [0, 'toll', 0.04, 'in']] },
       { at: 2.1, input: 'press', beat: true, wt: 0, wind: -0.04, sfx: 'bell', ult: 'charge', toll: 2, keys: [[-0.12, 'tollUp', 0.1], [0, 'toll', 0.04, 'in']] },
       { at: 2.5, input: 'press', beat: true, wt: 0, wind: -0.04, sfx: 'bell', ult: 'charge', toll: 3, keys: [[-0.12, 'tollUp', 0.1], [0, 'toll', 0.04, 'in']] },
-      { at: 3.1, input: 'auto', wt: 0, raise: 0.3, body: true, ult: 'star', keys: [[-0.3, 'raiseUp', 0.14], [0, 'raise', 0.06, 'in']] },
-      { at: 3.2, input: 'auto', wt: 0, healParty: 1.4, cleanse: true, body: true, ult: 'star', glowOn: true, keys: [[0, 'raise', 0.02]] },
-      { at: 3.5, input: 'auto', wt: 12, mag: 2.2, dawn: true, body: true, ult: 'fall', spendChime: true, keys: [[0, 'raise', 0.02], [0.3, 'raiseF', 0.2, 'out']] },
+      { at: 3.1, input: 'auto', wt: 0, raise: 0.3, body: true, ult: 'star', keys: [[-0.34, 'dkG', 0.1], [-0.12, 'dkG', 0.1], [0, 'dkU', 0.1, 'in']] },
+      { at: 3.2, input: 'auto', wt: 0, healParty: 1.4, cleanse: true, body: true, ult: 'star', glowOn: true, keys: [[0, 'dkU', 0.02]] },
+      { at: 3.5, input: 'auto', wt: 12, mag: 2.2, dawn: true, body: true, ult: 'fall', spendChime: true, keys: [[-0.06, 'raise', 0.16], [0, 'dkO', 0.05, 'in'], [0.34, 'raiseF', 0.24]] },
     ],
     tail: [[0.5, 'settle', 0.18], [0.8, 'idle', 0.24]], end: 0.84,
   },
@@ -586,3 +591,14 @@ const SPAR_ORDER = ['duel', 'bow', 'heal'];
 // (v0.27.0) the unmasked string: the old Passata, with no Marks
 MOVES.duelChainBare = Object.assign({}, MOVES.duelChain, { name: 'Passata (unmasked)', hint: 'Unmasked: two thrusts, a breath, a cut and a thrust at the targeted enemy. No Marks.', blows: MOVES.duelChain.blows.map(b => Object.assign({}, b, { mark: 0 })) });
 MOVES.feint.markBuild = true; MOVES.waltz.markBuild = true;
+// (v0.89.1, plan 43) her songs' poses: she sways while the bell calls, and answers it on one side and then the other, riding
+// up off each toll. Only poses: every note is where it was.
+for (const id of ['lanternToll', 'mendLight', 'benediction', 'blessing', 'dazzle', 'vigil', 'daybreak']) {
+  const m = MOVES[id], N = m.blows.filter(b => b.answer || b.toll), t0 = N[0].at - (m.song ? 0.75 : 0.5), lead = m.lead.slice();
+  for (let t = 0.5, k = 0; t < t0; t += 0.34, k++) lead.push([t, k % 2 ? 'swB' : 'swA', 0.3]);
+  m.lead = lead;
+  N.forEach((b, i) => {
+    const up = -b.keys[0][0], last = i === N.length - 1, K = last ? ['tollUp', 'tollL'] : i % 2 ? ['tollRU', 'tollR'] : ['tollUp', 'toll'];
+    b.keys = [[-up, K[0], b.keys[0][2]], [0, K[1], b.keys[1][2], 'in'], [0.14, 'tollO', 0.12, 'out']];
+  });
+}

@@ -4,7 +4,7 @@ Asked 2026-12-09: "take this study and design a plan for 3 new moves for each ch
 apply buffs or debuffs. and then after that, i want 1 more ultimate designed. so 20 new moves. 15 new skills and 5
 ultimates. use that vfx generator youre gonna build first".
 
-Built from the study in `docs/plan/32-move-study.md`. Status: **the generator is built; the moves are designed and their
+Built from the study in `docs/plan/done/32-move-study.md`. Status: **the generator is built; the moves are designed and their
 effects drafted with it. Nothing is in the game yet.** Verdicts wanted are at the end.
 
 ---

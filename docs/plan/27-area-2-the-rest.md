@@ -37,7 +37,7 @@ on the stage and two on the bench.
 | 3 | **Rest: the first campfire** (all five, the soup; bonds begin) | Fight: a ram | Fight: a Brazier Bearer and a whelp (first burning place) |
 | 4 | Fight: a beetle and a jackal | Rest (bond talks) | Rest (bond talks) |
 | 5 | Fight: an Ashwalker, alone (the first of the ash people) | Fight: a Rod Bearer and a kite | Event: The procession |
-| 6 | Shop: the ash trader | Event: The ash camp | Fight: two Brazier Bearers |
+| 6 | Shop: the ash trader | Event: The ash camp | Fight: a Brazier Bearer and a ram (was two Bearers) |
 | 7 | **Elite: the Ember Smith** | **Elite: the Storm Dancer** | **Elite: the Brood Tamer and her drake** |
 | 8 | Rest (bond talks) | Shop, then rest | Shop, then rest: the night before |
 | Boss | The rival, duel 2 | The Hunter's nest | The dragon |
@@ -290,7 +290,7 @@ for those levels:
 | 13 | | | | **(nothing yet)** | Lantern Comet |
 | 14 | | Fire Lark | Fleche | | |
 
-Every member learns something in each act except the archer in act 3. Her growth in area 2 comes from the nine new
+Every member learns something in each act except the archer in act 3. Her growth in area 2 comes from the three new
 lore shots (section 8), so I'd leave level 13 empty for her instead of adding a tenth thing. Say if you want a
 level 13 move for her.
 
@@ -434,25 +434,24 @@ those.
 The glossary gains an entry for each: Burn (updated), Static, Marked, Stoked, burning place, Kindle (shown after the
 nest), pair move, bond.
 
-### The archer's lore: nine new shots
+### The archer's lore: three new shots
 
 She studies a foe, sees the move, wins the fight, and keeps a shot of her own (built). She carries four. All of
 them are hers to shoot: hold, and let go in the mark.
 
-| Foe | She has to see | Her shot | Does |
-|---|---|---|---|
-| Ash Jackal | Ash Double | **Decoy Arrow** | Two arrows, the first made of ash. The real one can't be dodged |
-| Cinder Beetle | Blowout | **Vent Shot** | Hits harder for each Burn on the target, and uses them up |
-| Ashwalker | Strike the Match | **Struck Arrow** | She drags the arrowhead along the ground to light it. Burn 2 |
-| Storm Kite | Dropline | **Dropline Shot** | Straight up, trailing a wire. A bolt follows it down. May Stun |
-| Thunder Ram | Thunder Charge | **Ram's Head** | A heavy blunt arrow. Little damage, a lot of stagger |
-| Rod Bearer | Plant | **Rod Arrow** | A copper arrow stuck in beside an enemy. The mage's storm spells hit it 30% harder for three turns |
-| Gleaner | Snatch the Stray | **Snatch** | An arrow on a cord. Pulls one helpful status off the enemy, and she gains 1 Focus |
-| Ember Whelp | Hiccup | **Hiccup Shot** | Bursts twice. The second burst catches the two beside |
-| Brazier Bearer | Pour | **Coal Arrow** | Burn 3 at once |
+(2026-12-10, the user: "9 new lore shots might be a bit much, maybe just if it can be argued its worth making one/
+gives something new to her kit".) Nine were drafted; six repeated what she has (Decoy Arrow = Burrow Shot's sure hit,
+Dropline Shot = Thunderhead's Stun, Ram's Head = Pop Fly's stagger, Hiccup Shot = Piercing Shot and Ghost Herd's
+spread, Struck Arrow and Coal Arrow = only Burn, which the hero and mage lay already). Three are kept, each a thing
+nobody in the party does yet:
 
-None for elites or bosses, as in area 1 (the Shell Beast aside). Rod Arrow is the first lore shot made for a
-friend's use, which suits where their bond is by then.
+| Foe | She has to see | Her shot | Does | What's new in her kit |
+|---|---|---|---|---|
+| Cinder Beetle | Blowout | **Vent Shot** | Hits harder for each Burn on the target, and uses them up | The only move that cashes Burn in: the party's fire becomes her damage |
+| Rod Bearer | Plant | **Rod Arrow** | A copper arrow stuck in beside an enemy. The mage's storm spells hit it 30% harder for three turns | Her first shot for a friend's use: a setup, not a hit. Suits where their bond is by then |
+| Gleaner | Snatch the Stray | **Snatch** | An arrow on a cord. Pulls one helpful status off the enemy (Haste, Stoked, a ward; one Ash off the Ash Pilgrim), and she gains 1 Focus | The party's only way to take a buff off an enemy |
+
+None for elites or bosses, as in area 1 (the Shell Beast aside).
 
 ### Lore pages
 
@@ -554,11 +553,11 @@ fight goes in (your rule). Bold marks where I stop for your verdict.
 | 7 | **The Storm Dancer** | As step 2 | **Looks, then moves** |
 | 8 | **The nest** | The Hunter's stage 1 and 2, the ember speaks, Kindle on, What's in the nest, You all heard that | **Her new moves. The answers to questions 1 and 4** |
 | 9 | **The Ember Hills** | Burning places, the brightest. Whelp kit, the Brazier Bearer. The backdrop. The hand-set act 3. Its eight events with the guest whelp | **Brazier Bearer looks** |
-| 10 | **The Brood Tamer and her drake** | As step 2 | **Looks, then moves** |
-| 11 | **The dragon** | Three looks first. The hollow, three stages, the clash, The hand, Five back | **Looks, then each stage filmed** |
+| 10 | **The Brood Tamer and her drake** (built 2026-12-12, look B; moves approved after a last polish; their finishing move, Grand Finale, approved too) | As step 2 | **Looks, then moves** |
+| 11 | **The dragon** | Three looks first. The hollow, three stages, the clash, The hand, Five back. Built 2026-12-12 and 13: the fight, the hollow, and scenes 1, 4, 8, 15, 16, 18 and 19 (js/area2-story.js). **Not written yet: scene 2 (Ash) and scene 10 (Her ground)** | **Looks, then each stage filmed** |
 | 12 | **The other six elites,** two a build | Ash Mother and Ash Painter; Cloud Eel and Thunder Knight; Hoard Keeper and Scaled Lancer | **Each one's looks and moves** |
 | 13 | **Bond talks and pair moves, round two** | The six pairs without the hero | **Each pair scene filmed** |
-| 14 | **Gear, boons, lore** | The ten weapons drawn, armours, charms, boons, the nine lore shots, the lore pages | **Weapon shapes on a sheet** |
+| 14 | **Gear, boons, lore** | The ten weapons drawn, armours, charms, boons, the three lore shots, the lore pages | **Weapon shapes on a sheet** (drawn 2026-12-10: js/weapons-ash.js, docs/look/weapons/steppe-weapons.png; effects written, not yet in the fight) |
 | 15 | **Music** | Each song as it's needed above; this step is whatever is left | You hear each one |
 | 16 | **Balance** | Below | The table |
 
@@ -584,7 +583,7 @@ dragon because the area can be finished without them, and until they're in, an e
 ### Choices (change any)
 - **Losing duel 2 ends the run,** like every boss (plan 24). "A sixth bowl" plays once, win or lose. After a loss
   it is the last scene before the run ends, and he doesn't gloat.
-- **The archer gets no level 13 move.** Her nine lore shots are her growth here.
+- **The archer gets no level 13 move.** Her three lore shots are her growth here.
 - **Each elite leaves a keepsake boon** instead of a piece of gear. Nine more weapons would be nine more shapes to
   draw for a one-in-three meeting.
 - **The shop starts selling bottles** in area 2.
@@ -613,7 +612,7 @@ dragon because the area can be finished without them, and until they're in, an e
   Ashwalkers), the archer's hold-and-release game (the kite rope is even odds for now).
 - **Act 3's road events:** seven more in js/area2-events.js beside "The warm egg" (helmet, loose gold, a camp gone
   grey, the procession, the ember river, warm, the eggshell). Left out for now: the whelp as a guest fighter, the
-  Brazier Bearer (procession guarded by Ashwalkers; loose gold burns instead of waking one), the mage's key game at the
+  mage's key game at the
   river (even odds), "He wants to see it too" (needs duel 2 won), a lore page (copying the drawings gives Focus), the
   duelist's drawing staying on later runs.
 

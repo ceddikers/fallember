@@ -209,7 +209,7 @@ const MOVES = {
     tail: [[0.3, 'idle', 0.2]], end: 0.62,
   },
 
-  // ---- the mage's moves (v0.13.0, docs/plan/04 section 4). She fights from where she stands (ranged).
+  // ---- the mage's moves (v0.13.0, docs/plan/done/04 section 4). She fights from where she stands (ranged).
   // (v0.14.2) She presses while a spell charges, never as it hits: the user, "for mages, maybe its better
   // to press the buttons for the charge up itself? ... it feels weird to press the qtes for individual hits
   // unless its like a battlemage". Every press of hers is a beat (beat: true: nothing lands); what hits is
@@ -840,7 +840,7 @@ function checkMove(id) {
     return bad;
   }
   m.blows.forEach((b, i) => {
-    const first = b.at + b.keys[0][0] - b.keys[0][2];
+    const first = b.keys[0] ? b.at + b.keys[0][0] - b.keys[0][2] : b.at;
     if (i === 0 && first < prevEnd - 1e-9) bad.push(`blow 1 gathers at ${first.toFixed(3)} before the lead ends at ${prevEnd.toFixed(3)}`);
     // (a blow that takes no press, after another, needs no room for a late press)
     if (i > 0 && !(b.input === 'auto' && m.blows[i - 1].input === 'auto') && first < m.blows[i - 1].at + 0.16 - 1e-9) bad.push(`blow ${i + 1} gathers ${(first - m.blows[i - 1].at).toFixed(3)} s after the last landing (needs 0.16)`);

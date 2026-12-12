@@ -1,5 +1,5 @@
 'use strict';
-// SABLE (plan 21, docs/plan/21-the-shade.md): her moves, kit and test fight (data and engine logic only). Drawn in
+// SABLE (plan 21, docs/plan/done/21-the-shade.md): her moves, kit and test fight (data and engine logic only). Drawn in
 // js/foes/sable.js. Built in plan 21's order; this is step 1 (her body, stance, steps, hurt and idle) with her first
 // move, Twin Fang, to show her moving. The three mechanics (read the blade, her shadow, moonless) come in step 2, so
 // for now every cut is guarded the usual way.
@@ -129,7 +129,7 @@ MOVES.saFang2.lead = SA_SKIPIN; MOVES.saFang2.blows = [SA_FAR(1.05), SA_NEAR(1.5
 // a plan for the moves at the whole party: saEach blows, one for each fighter standing, nearest her first (the rest
 // dropped); saCycle blows round the row again and again
 function saRowPlan(F, a) {
-  const row = F.living('hero').slice().sort((p, q) => q.x - p.x);
+  const row = foeRow(F, F.living('hero'), a);
   // (saEach may be a group number: one blow per fighter in each group, e.g. a pull-in and then a blast)
   const grp = b => (b.def.saEach === true ? 0 : b.def.saEach), J = {}, E = {};
   a.blows = a.blows.filter(b => !b.def.saEach || (J[grp(b)] = (J[grp(b)] || 0) + 1) <= row.length);
@@ -348,7 +348,7 @@ function saWellPlan(F, a) {
 // Each swing passes at its own fighter's depth, so it misses the rest. The swing is planned once, the hits timed from it.
 const SA_PEND_D = 1.1, SA_PEND_PY = -320, SA_PEND_RISE = 150;
 function saPendPath(F, a) {
-  const row = F.living('hero').slice().sort((p, q) => q.x - p.x); if (!row.length) return null;
+  const row = foeRow(F, F.living('hero'), a); if (!row.length) return null;
   const xs = row.map(u => u.x), px = Math.round((Math.min(...xs) + Math.max(...xs)) / 2);
   const W = Math.max(px - (Math.min(...xs) - 280), (a.actor.x + 220) - px);
   const S0 = saT0(a) + 1.8 - SA_PEND_D / 2;

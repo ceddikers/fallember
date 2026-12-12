@@ -508,8 +508,7 @@
     },
     // ================================================================ AREA 2, ACT 3: THE EMBER HILLS (plan 27 section 4)
     // Seven beside "The warm egg" (js/roadevents.js). Kept to what the engine does now: no guest fighters yet (the
-    // whelp in the helmet doesn't join a fight), the Brazier Bearer isn't built (loose gold wakes whelps, the
-    // procession is guarded by Ashwalkers), the ember river is even odds instead of the mage's keys, and "He wants to
+    // whelp in the helmet doesn't join a fight), the ember river is even odds instead of the mage's keys, and "He wants to
     // see it too" waits for duel 2.
 
     // ---- someone in trouble: a whelp with a helmet stuck on its head
@@ -557,18 +556,23 @@
             { say: "He fills one pocket and tiptoes back." },
             { who: 'duelist', mood: 'laughing', text: "See? Nothing happened." },
           ], gain: "+40 gold" },
-        { label: "Take all of it", sub: "50/50: +70 gold, or +70 gold and everyone loses 20% of max HP", odds: 0.5,
+        { label: "Take all of it", sub: "50/50: +70 gold, or fight a Brazier Bearer first. +70 gold after", odds: 0.5,
           win: { fx: s => RE.gold(s, 70),
             after: [
               { say: "The heap snores. They fill every pocket and both bags." },
               { who: 'healer', mood: 'stern', text: "Now walk away. Don't run." },
             ], gain: "+70 gold" },
-          lose: { fx: s => { RE.gold(s, 70); RE.all(s, -0.2); },
+          lose: { fight: { name: 'Loose gold', kinds: ['brazier'] },
             after: [
-              { say: "A coin rolls down and clinks off the heap. The heap opens two eyes, and then two more." },
-              { say: "It doesn't get up. It just breathes out once, and hot air rolls down the whole slope." },
-              { who: 'archer', mood: 'hurt', text: "Run! And don't drop any of it, we paid for it now." },
-            ], gain: "+70 gold  ·  Everyone -20% HP" } },
+              { say: "A coin rolls down the slope and stops against somebody's foot." },
+              { say: "One of the ash people is standing there, hugging an iron pot full of fire." },
+              { who: 'duelist', mood: 'surprised', text: "Is this yours? We were just... counting it." },
+            ],
+            won: { gold: 70,
+              after: [
+                { who: 'healer', mood: 'stern', text: "I said nobody touch anything." },
+                { who: 'duelist', mood: 'smirk', text: "And now nobody has to. It's all in the bag." },
+              ], gain: "+70 gold" } } },
         { label: "Put one of your own coins on the heap", sub: "-10 gold. Everyone heals 15% of max HP", need: s => s.gold >= 10, fx: s => { RE.gold(s, -10); RE.all(s, 0.15); },
           after: [
             { who: 'mage', mood: 'neutral', text: "This one's for whoever's sleeping there. So they don't feel robbed." },
@@ -627,10 +631,10 @@
             { say: "They take a path nobody would ever find on their own. Bits of slag fall off the braziers as they go." },
             { who: 'archer', mood: 'neutral', text: "That's a shortcut up. Good to know." },
           ], gain: "+2 materials" },
-        { label: "Stand in the road", sub: "Fight two Ashwalkers. +60 gold and +2 materials after", fight: { name: 'The procession', kinds: ['ashwalker', 'ashwalker'] },
+        { label: "Stand in the road", sub: "Fight two Brazier Bearers. +60 gold and +2 materials after", fight: { name: 'The procession', kinds: ['brazier', 'brazier'] },
           after: [
             { who: 'hero', mood: 'determined', text: "Stop. Where are you taking them?" },
-            { say: "Two of them set their braziers down. The rest keep walking." },
+            { say: "Two of them turn around, hugging their braziers. The rest keep walking." },
           ],
           won: { gold: 60, fx: s => RE.parts(s, 2),
             after: [

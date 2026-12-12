@@ -505,3 +505,91 @@ for (const kind of ['tusker', 'sackhead', 'quarryox']) {
     return r;
   };
 }
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) the pairs' own effects
+// Bank Shot is a billiard shot. The wheel goes off with a comet of grit behind it; the millstone rings like a gong, its
+// furrowed face standing in the air as it is struck, and the flour off it is blown away in a ring with the wheel's own
+// round hole through it; from there the wheel burns rust hot all the way to the one at the back, and goes into them like
+// a break shot, chips and sparks opening in a fan ahead of it.
+// Wedge and Wheel is a split. The floor stands up in square teeth along both sides of the crack as it runs, red light
+// between them; the wheel comes down the middle and the teeth fall behind it under a rooster's tail of sparks; the slab
+// throws up blocks behind them as it heaves; and off the top of it the wheel leaves a hoop of fire and goes through it.
+{
+  const X = A1FX, RU = ['#ffffff', '#ffd8a8', '#f08a4a', '#b04a22', '#4a1c0c'], FL = ['#ddd5cc', '#aea4a4', '#766d78'], GR = ['#d0c6b4', '#a0967f', '#6a6252'], BL = ['#16161a', '#46464a', '#85827a', '#e6dcc6'], SN = ['#1c1a18', '#56524a', '#86806e', '#e8e0d0'];
+  const mid = (a, t) => { const o = fpWheelAt(a, t); return o ? [o.x, o.y - o.h, o.y] : null; };
+  // the comet behind the wheel, along the way it really went (fpWheelAt): a hot core and its edges frayed, or only grit
+  FX_KINDS.a1fpComet = (q, e, u, dt, t) => {
+    if (t > e.end + 0.12) return; const T = Math.min(t, e.end), n = e.hot ? 26 : 18, late = Math.max(0, t - e.end) / 0.12;
+    for (let i = n; i >= 1; i--) { const tt = T - i / n * e.len * (1 - late), p = tt > e.t0 ? mid(e.act, tt) : null; if (!p) continue; const k = 1 - i / n, h = hash2(i, Math.floor(t * 30), e.seed), r = 2 + 9 * k;
+      if (e.hot) { if (h > 0.25 + 0.7 * k) continue; X.puff(q, p[0] + (h - 0.5) * 3, p[1] + (hash2(i, Math.floor(t * 30) + 3, e.seed) - 0.5) * 6 * (1 - k), r, 0.55 - 0.5 * k, k > 0.75 ? [RU[1], RU[2], RU[3]] : k > 0.4 ? [RU[2], RU[3], RU[4]] : [RU[3], RU[4], RU[4]], e.seed + i, 0.75); }
+      else if (i % 2) X.puff(q, p[0], p[2] - 2 - 5 * (1 - k) * h - r * 0.4, r * 0.7, 0.7 - 0.6 * k, GR, e.seed + i, 0.75); }
+  };
+  // the gong: the stone's face in light, seen edge on (it faces along the floor), ringing outward twice; the flour off
+  // it blown out round a clean hole
+  FX_KINDS.a1fpGong = (q, e, u, dt) => {
+    const k = clamp((u - 0.35) / 0.65, 0, 1);
+    for (let i = 0; i < 14; i++) { const an = i / 14 * TAU + 0.2, h = hash2(i, 1, e.seed), R = 15 + 26 * easeOut(Math.min(1, u * 1.6)) * (0.8 + 0.4 * h); X.puff(q, e.x + e.side * (8 + 16 * u) + Math.cos(an) * R * 0.5, e.y + Math.sin(an) * R + 8 * u * u, 5 + 4 * h, clamp((u - 0.12) / 0.6, 0, 1), FL, e.seed + i); }
+    for (let r = 0; r < 3; r++) { const s = clamp(u * 1.9 - r * 0.28, 0, 1); if (s <= 0 || s >= 1) continue; const R = 14 + 30 * easeOut(s), n = 40; for (let i = 0; i < n; i++) { const a0 = i / n * TAU, a1 = (i + 0.8) / n * TAU; if (hash2(i, r, e.seed) < s * 1.1 - 0.35) continue; X.ln(q, e.x + Math.cos(a0) * R * 0.42, e.y + Math.sin(a0) * R, e.x + Math.cos(a1) * R * 0.42, e.y + Math.sin(a1) * R, s < 0.3 ? RU[0] : s < 0.65 ? RU[1] : RU[2], 1, s < 0.5 ? 2 : 1); } }
+    if (k < 1) for (let i = 0; i < 8; i++) { const an = (i / 8 + 0.06) * TAU, c = Math.cos(an) * 0.42, s = Math.sin(an); X.ln(q, e.x + c * 7, e.y + s * 7, e.x + c * 20 * (1 - k * 0.4), e.y + s * 20 * (1 - k * 0.4), u < 0.2 ? RU[0] : RU[2], 1 - k, 2); }
+    if (u < 0.2) for (const an of [0, 34, -34, 68, -68]) X.shard(q, e.x, e.y, e.side > 0 ? 180 - an : an, (50 - Math.abs(an) * 0.4) * (1 - u * 3), 6, [null, RU[2], RU[1], RU[0]]);
+  };
+  // the break: what it hits opens ahead of it in a fan, five hard lines and the chips between them
+  FX_KINDS.a1fpFan = (q, e, u, dt) => {
+    const k = clamp((u - 0.15) / 0.4, 0, 1), go = Math.min(1, u * 10);
+    if (k < 1) for (let i = -2; i <= 2; i++) { const an = (e.dir > 0 ? 0 : 180) - e.dir * -i * 24 - e.dir * 10, L = (58 - Math.abs(i) * 9) * go; X.shard(q, e.x + Math.cos(an * D2R) * 34 * k, e.y + Math.sin(an * D2R) * 34 * k, an, L * (1 - k), (8 - Math.abs(i)) * (1 - k * 0.5), [null, i ? RU[3] : RU[2], i ? RU[2] : RU[1], RU[0]]); }
+    if (u < 0.35) X.band(q, e.x, e.y, 17 + 5 * easeOut(u * 2.8), 5, 0, 360, 1, 1, u < 0.1 ? [RU[0], RU[0], RU[1]] : [RU[1], RU[2], RU[3]], clamp((u - 0.12) / 0.23, 0, 1), e.seed);
+    X.debris(q, { x: e.x, y: e.y, n: 12, sp: 190, up: 120, dir: e.dir, fy: e.fy, size: 5, seed: e.seed, lie: 0.6 }, dt, SN);
+  };
+  // the split: square teeth of floor stood up both sides of the crack, one pair after another as it runs, hot between;
+  // each pair drops as the wheel goes by it
+  FX_KINDS.a1fpTeeth = (q, e, u, dt, t) => {
+    const n = Math.max(6, Math.round(Math.hypot(e.x1 - e.x0, e.y1 - e.y0) / 11)), d = Math.sign(e.x1 - e.x0) || 1;
+    for (const back of [1, 0]) for (let i = 0; i < n; i++) { const s = (i + 0.5) / n, a = t - e.t0 - e.run * s, h = hash2(i, 1 + back, e.seed); if (a < 0) continue;
+      const off = t - (s < e.k ? e.t0 + e.run + 0.25 + s * 0.2 : lerp(e.in0, e.in1, (s - e.k) / (1 - e.k))), up = (a < 0.07 ? easeOut(a / 0.07) * 1.15 : 1) * (1 - easeIn(clamp(off / 0.16, 0, 1))), H = (7 + 9 * h) * up; if (H < 1.5) continue;
+      const x = lerp(e.x0, e.x1, s) + (h - 0.5) * 4, y = lerp(e.y0, e.y1, s) + (back ? -3 : 5), w = 4 + 2 * h, tip = d * 3 + (h - 0.5) * 6;
+      X.poly(q, [[x - w - 1, y + 1], [x - w + tip - 1, y - H - 1], [x + w + tip + 1, y - H * 0.75 - 1], [x + w + 1, y + 1]], BL[0]); X.poly(q, [[x - w, y], [x - w + tip, y - H], [x + tip, y - H * 0.9], [x, y]], BL[2]); X.poly(q, [[x, y], [x + tip, y - H * 0.9], [x + w + tip, y - H * 0.75], [x + w, y]], BL[1]);
+      X.ln(q, x - w + tip, y - H, x + w + tip, y - H * 0.78, a < 0.12 ? '#ffffff' : BL[3]); if (a < 0.5) X.ln(q, x - w, y + (back ? 1 : -1), x + w, y + (back ? 1 : -1), a < 0.12 ? RU[1] : a < 0.28 ? RU[2] : RU[3]); }
+  };
+  FX_FLOOR.add('a1fpTeeth');
+  // the rooster's tail: sparks thrown up and back off the rim, in one curling sheet, for as long as it grinds
+  FX_KINDS.a1fpTail = (q, e, u, dt, t) => {
+    for (let i = 0; i < 46; i++) { const h = j => hash2(i, j, e.seed), born = e.t0 + h(1) * (e.end - e.t0), a = t - born, L = 0.16 + 0.16 * h(2); if (a < 0 || a > L) continue; const p = mid(e.act, born); if (!p) continue;
+      const an = (-100 - 52 * h(3)) * D2R, sp = 120 + 130 * h(4), P = s => [p[0] - e.dir * (6 - Math.cos(an) * sp * s), p[2] - 2 + Math.sin(an) * sp * s + 300 * s * s], b = P(Math.max(0, a - 0.045)), c = P(a), k = a / L; X.ln(q, b[0], b[1], c[0], c[1], k < 0.3 ? RU[1] : k < 0.65 ? RU[2] : RU[3], 1, k < 0.45 ? 2 : 1); }
+  };
+  // the heave: blocks of floor thrown up behind them by the slab, square cut, with the dust driven out low
+  FX_KINDS.a1fpHeave = (q, e, u, dt) => {
+    const rise = dt < 0.07 ? easeOut(dt / 0.07) : dt < 0.28 ? 1 : 1 - easeIn(clamp((dt - 0.28) / 0.3, 0, 1));
+    if (rise > 0) for (let i = 0; i < 7; i++) { const f = i / 6 - 0.5, h = hash2(i, 1, e.seed); X.shard(q, e.x + f * 54, e.y - 3 - (1 - Math.abs(f) * 2) * 4, -90 + f * 62, (20 + 18 * h) * (1.25 - Math.abs(f)) * rise, 12, BL); }
+    X.debris(q, { x: e.x, y: e.y - 10, n: 16, sp: 130, up: 230, w: 34, fy: e.y + 2, size: 6, seed: e.seed, lie: 0.7 }, dt, BL);
+  };
+  FX_FLOOR.add('a1fpHeave');
+  FX_KINDS.a1fpLow = (q, e, u) => X.bank(q, { x: e.x, y: e.y, n: 18, w: 58, r: 6, rise: 5, seed: e.seed }, u, GR);
+  // the hoop: off the top of the ramp it goes through a ring of fire its own size, which opens and frays behind it
+  FX_KINDS.a1fpHoop = (q, e, u) => {
+    for (let r = 0; r < 2; r++) { const s = clamp(u * 1.4 - r * 0.25, 0, 1); if (s <= 0 || s >= 1) continue; const R = 15 + (20 - r * 5) * easeOut(s); X.band(q, e.x, e.y, R, (7 - r * 2) * (1 - s * 0.6), 0, 360, 1, 1, s < 0.15 ? [RU[0], RU[0], RU[1]] : s < 0.5 ? [RU[1], RU[2], RU[3]] : [RU[2], RU[3], RU[4]], clamp((s - 0.2) / 0.8, 0, 1), e.seed + r); }
+    if (u < 0.5) for (let i = 0; i < 10; i++) { const an = i * 36 + u * 110, c = Math.cos(an * D2R), s = Math.sin(an * D2R), R = 20 + 26 * easeOut(u * 2); X.shard(q, e.x + c * R, e.y + s * R, an + 70, 13 * (1 - u * 2), 3.5, [null, RU[3], RU[2], RU[1]]); }
+  };
+
+  const pair = (V, a, t, due) => {
+    const f = a.fp, G = [255, 170, 90], W = [255, 240, 220], sd = 1200 + ((a.t0 * 10) | 0), tv = V.of(a.target); if (!X.on || !f || !tv) return;
+    const live = i => !(a.done && i >= a.bi), put = (k, T, kind, o, r, col) => { if (due('43' + k, T)) { Fx.kind(kind, Object.assign({ t0: T, seed: sd + k.charCodeAt(0) * 3 }, o)); if (r) X.glow(V, { x: o.x, y: o.y, r, col: col || G, a: 0.34, t0: T }); } };
+    if (a.id === 'fpBankShot') {
+      put('c', f.Tr, 'a1fpComet', { act: a, end: f.Tc, len: 0.2, life: f.Tc - f.Tr + 0.12 });
+      put('g', f.Tc, 'a1fpGong', { x: f.C.x + f.side * 12, y: f.C.y - 22, side: f.side, life: 0.7 }, 84, W); put('j', f.Tc, 'a1qxBreak', { x: f.C.x + f.side * 8, y: f.C.y - 16, dir: -f.side, r: 16, fy: f.C.y + 2, life: 0.6 });
+      if (due('43l', f.Tc + 0.02)) for (let i = 0; i < 5; i++) { const T = lerp(f.Tc, f.L, (i + 0.5) / 5), p = mid(a, T); if (p) X.glow(V, { x: p[0], y: p[1], r: 40, col: G, a: 0.2, t0: T, life: 0.2 }); }
+      put('h', f.Tc, 'a1fpComet', { act: a, end: f.L, len: 0.26, hot: true, life: f.L - f.Tc + 0.12 });
+      if (live(0)) { const d = Math.sign(f.E.x - f.C.x) || -1; put('k', f.L, 'a1fpFan', { x: f.E.x, y: f.E.y - 16, dir: d, fy: f.E.y + 2, life: 0.9 }, 70); put('w', f.L, 'a1sqWheel', { x: f.E.x, y: f.E.y - 16, r: 15, n: 22, dir: d, spread: 0.1, life: 0.55 }); put('p', f.L, 'a1sqPrint', { x: f.E.x, y: f.E.y + 1, r: 26, n: 5, ring: 13, hot: 0.6, life: 1.5 }); }
+    }
+    if (a.id === 'fpWedge') {
+      const k = fpDist(f.S, f.K) / Math.max(1, fpDist(f.S, f.Z));
+      put('a', f.Ts, 'a1qxBlocks', { x: f.S.x, y: f.S.y + 1, r: 20, dir: f.dir, life: 1.1 }, 84, W);
+      put('t', f.Ts + 0.02, 'a1fpTeeth', { x0: f.S.x + f.dir * 16, y0: f.S.y, x1: f.Z.x - f.dir * 12, y1: f.Z.y, run: f.crack, k, in0: f.Tk, in1: f.Te, life: f.Te - f.Ts + 0.3 });
+      for (let i = 0; i < 4; i++) if (due('43r' + i, f.Ts + f.crack * (i + 0.5) / 4)) X.glow(V, { x: lerp(f.S.x, f.Z.x, (i + 0.5) / 4), y: lerp(f.S.y, f.Z.y, (i + 0.5) / 4) - 4, r: 34, col: G, a: 0.24, t0: f.Ts + f.crack * (i + 0.5) / 4, life: 0.3 });
+      put('s', f.Tk, 'a1fpTail', { act: a, end: f.Te, dir: f.dir, life: f.Te - f.Tk + 0.34 }); put('q', f.Tk, 'a1sqWheel', { x: f.K.x, y: f.K.y - 8, r: 11, n: 14, dir: f.dir, life: 0.4 }, 40);
+      if (live(0)) { put('v', f.L1 - 0.04, 'a1fpHeave', { x: f.Z.x + f.dir * 8, y: f.Z.y - 2, life: 1.2 }, 80, W); put('d', f.L1, 'a1fpLow', { x: f.Z.x, y: f.Z.y + 3, life: 0.8 }); }
+      put('o', f.Te, 'a1fpComet', { act: a, end: f.L2 + 0.1, len: 0.2, hot: true, life: f.L2 - f.Te + 0.22 });
+      if (live(1)) { put('h', f.L2, 'a1fpHoop', { x: f.H.x, y: f.H.y - 29, life: 0.5 }, 74); put('i', f.L2, 'a1fpFan', { x: f.H.x, y: f.H.y - 27, dir: f.dir, fy: f.Z.y + 2, life: 0.8 }); }
+    }
+  };
+  for (const kind of ['sackhead', 'quarryox']) { const A = ART[kind], ax1 = A && A.actFx; if (A) A.actFx = function (V, a, t, due, dir) { const r = ax1.call(this, V, a, t, due, dir); if (a.move.fp) pair(V, a, t, due); return r; }; }
+}

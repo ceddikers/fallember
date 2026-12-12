@@ -173,7 +173,8 @@ const rv2Hero = F => F.living('hero').find(q => q.kind === 'hero') || F.living('
 // ---------------------------------------------------------------- a blade drawn straight onto the stage
 // (the thrown sword, in steel; the ember, in light). x, y: its guard; ang: where its point goes (degrees); k: 0..1 along
 // it lit by a pulse (or -1)
-const RV2_STEEL = ['#4a3c30', '#9a8c7c', '#e6dccb', '#fffaf0'], RV2_GOLD = ['#6a4610', '#b8862a', '#f0c860', '#fff0b8'];
+const RV2_STEEL = ['#6a4010', '#c48a2c', '#f2c862', '#fff4d4'],          // (plan 42) gold like his blade in hand
+      RV2_GOLD = ['#6a4610', '#b8862a', '#f0c860', '#fff0b8'];
 function rv2Blade(q, x, y, ang, o = {}) {
   const a = ang * D2R, ux = Math.cos(a), uy = Math.sin(a), L = o.len || 28, light = !!o.light, al = o.a == null ? 1 : o.a;
   const half = [[0, 1.6], [0.05, 2.7], [0.8, 2.3], [0.93, 1.4], [1, 0.2]];
@@ -183,7 +184,7 @@ function rv2Blade(q, x, y, ang, o = {}) {
   for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
     const dx = px + 0.5 - x, dy = py + 0.5 - y, s = dx * ux + dy * uy, w = -uy * dx + ux * dy;
     // the grip and pommel behind the guard, the guard across
-    if (s < -0.5 && s > -6 && Math.abs(w) < 1) { put(px, py, light ? RV_EL[2] : '#2e1a10', light ? 0.7 : 1); continue; }
+    if (s < -0.5 && s > -6 && Math.abs(w) < 1) { put(px, py, light ? RV_EL[2] : '#561a14', light ? 0.7 : 1); continue; }
     if (s >= -1 && s < 1.2 && Math.abs(w) < 4) { put(px, py, light ? RV_EL[3] : Math.abs(w) > 3 ? RV2_GOLD[1] : RV2_GOLD[2], 1); continue; }
     const k = (s - 1.2) / (L - 1.2);
     if (k < 0 || k > 1 || Math.abs(w) > hw(k)) continue;
@@ -319,6 +320,8 @@ if (typeof View !== 'undefined' && !View.rate0.rv2) {
 }
 
 // ---------------------------------------------------------------- effects of the new moves
+// (v0.89.1, plan 43, sheet C10) his gold cuts here are rvArc now (rvSlash: the sheet's arc, lightning laced along it), and
+// the big strikes leave rvScar burned into the floor and the sheet's X (rival.js)
 // Comet Tail's trail: his ground path (the run out, the curve, the run back, the slide) planned once from his keys,
 // drawn as a ribbon of light that follows him and keeps coming after he stops: its head reaches the hero, along the
 // floor, at the third blow. e.path: [[x, y]], e.hT: path index of the head at each moment (from e.t0)
@@ -602,10 +605,10 @@ function rv2Fx(V, a, t, due, dir) {
     }
     if (due('cmt', t0 + 0.72)) { const w = rv2At(V, a, t0 + 0.72); Fx.dust({ x: w.x, y: w.y, dir: 1, n: 6, t0: t0 + 0.72 }); Fx.star({ x: w.x, y: w.y - 22, t0: t0 + 0.72, size: 5, life: 0.08 }); Sfx.play('rvStep', t0 + 0.72 - t); }
     if (due('cms', t0 + 1.42)) { Sfx.play('rvDash', t0 + 1.42 - t); for (let n = 0; n < 3; n++) Fx.dust({ x: strike.x - dir * 10 + n * 6, y, dir: -dir, n: 4, t0: t0 + 1.42 + n * 0.04 }); }
-    if (due('cmr', B[0].L)) { const c = V.contactAt(a); Fx.slash({ x: c.x + 4, y: c.y + 2, dir, t0: B[0].L - 0.04, a0: 170, a1: 30, r: 34, w: 8, life: 0.3, tones: ['#ffffff', '#fff2c0', '#e8b848'] }); Fx.kind('trBolt', { bolts: [[c.x, c.y, c.x + dir * 10, c.y - 30]], seed: 30, sp: 1, pal: RV_EL, thin: true, t0: B[0].L, life: 0.3 }); }
+    if (due('cmr', B[0].L)) { const c = V.contactAt(a); rvSlash({ x: c.x + 4, y: c.y + 2, dir, t0: B[0].L - 0.04, a0: 170, a1: 30, r: 34, w: 8, life: 0.3, tones: ['#ffffff', '#fff2c0', '#e8b848'] }); Fx.kind('trBolt', { bolts: [[c.x, c.y, c.x + dir * 10, c.y - 30]], seed: 30, sp: 1, pal: RV_EL, thin: true, t0: B[0].L, life: 0.3 }); }
     if (due('cmh', B[1].L)) {
       const c = V.contactAt(a);
-      Fx.slash({ x: c.x - dir * 6, y: c.y - 18, dir, t0: B[1].L - 0.06, a0: 100, a1: -60, r: 40, w: 10, life: 0.34, tones: ['#ffffff', '#fff2c0', '#e8b848'] });
+      rvSlash({ x: c.x - dir * 6, y: c.y - 18, dir, t0: B[1].L - 0.06, a0: 100, a1: -60, r: 40, w: 10, life: 0.34, tones: ['#ffffff', '#fff2c0', '#e8b848'] });
       Fx.kind('rvBurst', { x: tg.x - dir * 8, y: tg.y + 1, t0: B[1].L + 0.12, life: 0.6, seed: 21 }); V.shake = { t0: B[1].L, amp: 3.5, down: true, len: 0.24 };
       Sfx.play('rvLand', B[1].L + 0.12 - t);
     }
@@ -613,6 +616,7 @@ function rv2Fx(V, a, t, due, dir) {
     if (due('cmx', B[2].L)) {
       Fx.kind('rv2CometHit', { x: tg.x, y: tg.y, dir: -dir, t0: B[2].L, life: 0.5 });
       Fx.kind('rvPillar', { x: tg.x, y: tg.y + 1, w: 8, t0: B[2].L, life: 0.7, seed: 23 });
+      Fx.kind('rvScar', { x: tg.x, y: tg.y + 1, w: 22, t0: B[2].L, life: 1.4, seed: 23 });          // (v0.89.1, plan 43, sheet C10: burned into the floor)
       Fx.sparks({ x: tg.x, y: tg.y - 6, dx: 0, dy: -1, n: 18, speed: 170, t0: B[2].L, tones: RV_TONES });
       Fx.ring({ x: tg.x, y: tg.y, t0: B[2].L, r0: 4, r1: 40, life: 0.34, tones: RV_TONES.slice(0, 3) });
       light(tg.x, tg.y - 20, 80, 0.5, B[2].L, 0.28); V.shake = { t0: B[2].L, amp: 5, dir, down: true, len: 0.3 };
@@ -638,7 +642,7 @@ function rv2Fx(V, a, t, due, dir) {
     if (due('kfc', t0 + B[2].at - 0.18)) { const c = rv2At(V, a, t0 + B[2].at - 0.18), at = t0 + B[2].at - 0.18; Fx.star({ x: c.hand.x, y: c.hand.y, t0: at, size: 8, life: 0.14 }); Fx.sparks({ x: c.hand.x, y: c.hand.y, dx: 0, dy: -1, n: 10, speed: 140, t0: at, tones: RV_TONES }); light(c.hand.x, c.hand.y, 50, 0.4, at, 0.16); Sfx.play('rv2Catch', at - t); }
     if (due('kfx', B[2].L)) {
       const c = V.contactAt(a);
-      Fx.slash({ x: strike.x + dir * 10, y: y - 26, dir, t0: B[2].L - 0.05, a0: 130, a1: -70, r: 54, w: 13, life: 0.4, tones: ['#ffffff', '#fff2c0', '#e8b848', '#8a5a14'] });
+      rvSlash({ x: strike.x + dir * 10, y: y - 26, dir, t0: B[2].L - 0.05, a0: 130, a1: -70, r: 54, w: 13, life: 0.4, tones: ['#ffffff', '#fff2c0', '#e8b848', '#8a5a14'] });
       Fx.kind('trBolt', { bolts: [[c.x, c.y - 10, c.x + dir * 20, tg.y + 1], [c.x, c.y, c.x + dir * 30, c.y + 6]], seed: 35, sp: 0.9, pal: RV_EL, floorY: tg.y + 2, t0: B[2].L, life: 0.4 });
       Fx.ring({ x: c.x, y: tg.y, t0: B[2].L, r0: 4, r1: 36, life: 0.3, tones: RV_TONES.slice(0, 3) }); V.shake = { t0: B[2].L, amp: 4, dir, down: true, len: 0.26 };
       Sfx.play('rvThunder', B[2].L - t);
@@ -668,6 +672,7 @@ function rv2Fx(V, a, t, due, dir) {
       Fx.kind('rv2Step', { x: tg.x, y: tg.y + 1, w: 7, seed: 5, t0: B[0].L, life: 0.55 });
       Fx.kind('trBolt', { bolts: [[tg.x + 8, tg.y - 240, tg.x, tg.y - 30], [tg.x, tg.y - 30, tg.x - 2, tg.y + 1]], seed: 45, sp: 0.7, pal: RV_EL, floorY: tg.y + 2, t0: B[0].L, life: 0.45 });
       Fx.ring({ x: tg.x, y: tg.y, t0: B[0].L, r0: 4, r1: 34, life: 0.3, tones: RV_TONES.slice(0, 3) }); light(tg.x, tg.y - 30, 80, 0.5, B[0].L, 0.24);
+      Fx.kind('rvScar', { x: tg.x, y: tg.y + 1, w: 18, t0: B[0].L, life: 1.2, seed: 45 });          // (v0.89.1, plan 43)
       V.shake = { t0: B[0].L, amp: 5, down: true, len: 0.28 }; Sfx.play('rvThunder', B[0].L - t);
     }
     if (due('trr', B[1].L - 0.06)) {
@@ -676,7 +681,7 @@ function rv2Fx(V, a, t, due, dir) {
       for (let n = 0; n < 4; n++) Fx.dust({ x: lerp(u.x, tg.x, n / 4), y, dir, n: 3, t0: at + n * 0.015 });
       Sfx.play('rvBlink', at - t);
     }
-    if (due('trd', B[1].L)) { const c = V.contactAt(a); Fx.slash({ x: c.x, y: c.y + 4, dir, t0: B[1].L - 0.03, a0: 160, a1: -20, r: 40, w: 9, life: 0.3, tones: ['#ffffff', '#fff2c0', '#e8b848'] }); Fx.star({ x: c.x, y: c.y, t0: B[1].L, size: 9, life: 0.14 }); light(c.x, c.y, 70, 0.45, B[1].L, 0.2); V.shake = { t0: B[1].L, amp: 4, dir, len: 0.24 }; }
+    if (due('trd', B[1].L)) { const c = V.contactAt(a); rvSlash({ x: c.x, y: c.y + 4, dir, t0: B[1].L - 0.03, a0: 160, a1: -20, r: 40, w: 9, life: 0.3, tones: ['#ffffff', '#fff2c0', '#e8b848'] }); Fx.star({ x: c.x, y: c.y, t0: B[1].L, size: 9, life: 0.14 }); light(c.x, c.y, 70, 0.45, B[1].L, 0.2); V.shake = { t0: B[1].L, amp: 4, dir, len: 0.24 }; }
     if (a.done && due('trk', a.lastL + 0.96 + (a.tailLate || 0))) { const at = a.lastL + 0.96 + (a.tailLate || 0), w = rv2At(V, a, at); Sfx.play('rv2Sheath', at - t); Fx.star({ x: w.x + 2, y: w.y - 14, t0: at, size: 4, life: 0.1 }); Fx.kind('trBolt', { bolts: [[tg.x, tg.y - 24, tg.x + 6, tg.y - 6]], seed: 47, sp: 1.2, pal: RV_EL, thin: true, t0: at + 0.04, life: 0.25 }); }
     if (a.done && due('trhome', a.lastL + 1.29 + (a.tailLate || 0))) { const at = a.lastL + 1.29 + (a.tailLate || 0), w = rv2At(V, a, at); Sfx.play('rvBlink', at - t); Fx.kind('rvStreak', { x0: w.x, x1: u.x, y: y - 20, t0: at, life: 0.26 }); }
   }
@@ -698,6 +703,8 @@ function rv2Fx(V, a, t, due, dir) {
     if (due('bch', B[3].L - 0.5)) { const w = rv2At(V, a, B[3].L - 0.36); Fx.star({ x: w.hand.x, y: w.hand.y, t0: B[3].L - 0.42, size: 4, life: 0.1 }); Sfx.play('rvGlint', B[3].L - 0.42 - t); }
     if (due('bcx', B[3].L)) {
       Fx.kind('rv2Shut', { x: tg.x, y: tg.y, t0: B[3].L, life: 0.4 });
+      Fx.kind('rvX', { x: tg.x, y: tg.y - 24, s: 1.2, ang: 36, floorY: tg.y + 2, t0: B[3].L, life: 0.5, seed: 55 });          // (v0.89.1, plan 43, sheet C10)
+      Fx.kind('rvScar', { x: tg.x, y: tg.y + 1, w: 28, t0: B[3].L, life: 1.6, seed: 55 });
       Fx.kind('trBolt', { bolts: [[tg.x - 30, tg.y, tg.x, tg.y - 26], [tg.x + 30, tg.y, tg.x, tg.y - 26], [tg.x, tg.y - 60, tg.x, tg.y - 26]], seed: 55, sp: 0.6, pal: RV_EL, forks: 0.5, t0: B[3].L, life: 0.5 });
       Fx.sparks({ x: tg.x, y: tg.y - 24, dx: 0, dy: -1, n: 26, speed: 190, t0: B[3].L, tones: RV_TONES });
       Fx.ring({ x: tg.x, y: tg.y, t0: B[3].L, r0: 6, r1: 56, life: 0.42, tones: RV_TONES.slice(0, 3) });
@@ -723,7 +730,7 @@ function rv2Fx(V, a, t, due, dir) {
     if (m.twin) {
       if (due('tsi', t0 + 0.38)) { Sfx.play('rvBlink', t0 + 0.38 - t); Fx.kind('rvStreak', { x0: u.x, x1: strike.x, y: y - 20, t0: t0 + 0.38, life: 0.24 }); }
       for (const i of [1, 3]) { if (due('tsp' + i, B[i].L - 0.5)) Sfx.play('rv2Pulse', B[i].L - 0.5 - t); if (due('tse' + i, B[i].L)) hit(B[i].L, false); }
-      for (const i of [0, 2]) if (due('tsa' + i, B[i].L)) { const c = V.contactAt(a); Fx.slash({ x: c.x + dir * 4, y: c.y, dir, t0: B[i].L - 0.04, a0: i ? -150 : 120, a1: i ? 60 : -40, r: 34, w: 8, life: 0.28, tones: ['#ffffff', '#fff2c0', '#e8b848'] }); }
+      for (const i of [0, 2]) if (due('tsa' + i, B[i].L)) { const c = V.contactAt(a); rvSlash({ x: c.x + dir * 4, y: c.y, dir, t0: B[i].L - 0.04, a0: i ? -150 : 120, a1: i ? 60 : -40, r: 34, w: 8, life: 0.28, tones: ['#ffffff', '#fff2c0', '#e8b848'] }); }
       if (due('tsp4', B[4].L - 0.5)) Sfx.play('rv2Pulse', B[4].L - 0.5 - t);
       if (due('tsx', B[4].L)) {
         const c = V.contactAt(a);
@@ -778,6 +785,7 @@ function rv2Fx(V, a, t, due, dir) {
       const x = tg.x, ty = tg.y;
       Fx.kind('rv2Wide', { x, y: ty + 1, w: 9, act: a, t0: bolt.L, life: 0.9 });
       Fx.kind('rvBurst', { x, y: ty + 1, t0: bolt.L, life: 0.9, seed: 41 });
+      Fx.kind('rvScar', { x, y: ty + 1, w: 44, t0: bolt.L, life: 2.2, seed: 41 });          // (v0.89.1, plan 43, sheet C10)
       Fx.ring({ x, y: ty, t0: bolt.L, r0: 8, r1: 80, life: 0.55, tones: RV_TONES.slice(0, 3) });
       Fx.sparks({ x, y: ty - 10, dx: 0, dy: -1, n: 34, speed: 220, t0: bolt.L, tones: RV_TONES });
       Fx.dust({ x: x - 12, y: ty, dir: -1, n: 9, t0: bolt.L }); Fx.dust({ x: x + 12, y: ty, dir: 1, n: 9, t0: bolt.L });

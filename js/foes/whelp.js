@@ -1,5 +1,5 @@
 'use strict';
-// Ember Whelp (area 2 act 3): how it is drawn, how it moves, and its effects. docs/plan/16-monsters.md
+// Ember Whelp (area 2 act 3): how it is drawn, how it moves, and its effects. docs/plan/done/16-monsters.md
 //
 // The design: a young dragon of the dragon's brood, fed on embers. Not the Duskwing (js/wyvern.js), whose standard
 // for a winged body it keeps (real, big, uneven wingbeats; strikes that land with the body), but its own animal:

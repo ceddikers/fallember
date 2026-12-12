@@ -1,5 +1,5 @@
 'use strict';
-// The keepers (v0.12.0, docs/plan/04 section 8): the people who keep the town's places. The user: "draw
+// The keepers (v0.12.0, docs/plan/done/04 section 8): the people who keep the town's places. The user: "draw
 // them and i'll approve". They are drawn the way the hero is (the sprite library's rule: "Side
 // characters too ... build them with the same rasteriser, ramps and outline as the hero"):
 //  - a hand-drawn head (16 x 18) and torso (16 wide, the belt on row 8) in palette letters, for the

@@ -1,5 +1,5 @@
 'use strict';
-// PAIR SCENES (v0.68.0, docs/plan/26-pair-scenes.md). The user: "i want the pair skill to pop and it creates a sort of
+// PAIR SCENES (v0.68.0, docs/plan/done/26-pair-scenes.md). The user: "i want the pair skill to pop and it creates a sort of
 // cutscene (this is for every character) i want the third character to disappear and then the two of them and the
 // targeted enemies are like ported to a new area and then the two pair skill users do a sort of pose, and then start a
 // sort of cutscene move ... each char to get their moment and then together do an all out attack ... like persona 5
@@ -456,6 +456,28 @@ const PairScene = {
     const inK = easeOut(Math.min(1, c / 0.16)), outK = c > PS_CARD - 0.14 ? easeIn((c - PS_CARD + 0.14) / 0.14) : 0;
     g.save(); g.globalAlpha = 0.5 * Math.min(1, c / 0.1) * (1 - outK); uiBox(0, 0, AW, AH, '#05030a'); g.restore();
     const kinds = [a.actor.kind, (a.partner || a.actor).kind], cols = kinds.map(k => PS_SAY[k] || PS_SAY.hero);
+    // (plan 42) the user's pair strip: both of them in one picture, their colours crossing in the middle. It cuts in
+    // once, in place of their two strips, and the name sits under it
+    const pairPic = a.partner && 'pair.' + a.move.name.toLowerCase().replace(/ /g, '-');
+    if (pairPic && PicArt.has(pairPic)) {
+      const S2 = PicArt.size(pairPic), h = S2.h + 8, y = 96, dx = Math.round((1 - inK) * (AW + 80) + outK * (AW + 80) * -1);
+      for (let j = 0; j < h; j++) {
+        const rim = j < 2 ? cols[0].rim : j >= h - 2 ? cols[1].rim : '#06040a';
+        uiBox(dx - 30 + Math.round((h - j) * 0.5), y + j, AW + 60, 1, rim);
+      }
+      g.save(); g.beginPath(); g.rect(0, y + 4, AW, S2.h); g.clip();
+      uiPic(pairPic, dx + Math.round((AW - S2.w) / 2), y + 4);
+      g.restore();
+      if (c < 0.1) { g.save(); g.globalAlpha = 0.6 * (1 - c / 0.1); uiBox(0, y, AW, h, '#ffffff'); g.restore(); }
+      const nk = clamp((c - 0.12) / 0.12, 0, 1) * (1 - outK);
+      if (nk > 0) {
+        g.save(); g.globalAlpha = nk;
+        if (!S.P.stay) uiText(a.move.name.toUpperCase(), AW / 2, y + h + 22, { font: 'M', n: 2, color: '#fff0b8', edge: 'line', align: 'center', track: 3 });
+        if (dmg > 0) uiText(dmg.toLocaleString('en-US') + ' DAMAGE', AW / 2, y + h + 44, { font: 'M', n: 1, color: '#ffc062', edge: 'line', align: 'center', track: 2 });
+        g.restore();
+      }
+      return;
+    }
     (a.partner ? [[96, -1], [214, 1]] : [[112, -1]]).forEach(([y, side], i) => {
       const pic = 'cutin.' + kinds[i], S2 = PicArt.has(pic) ? PicArt.size(pic) : { w: AW, h: 44 }, h = S2.h + 8;
       const dx = Math.round(side * (1 - inK) * (AW + 80) - side * outK * (AW + 80));          // in from one side, out the other

@@ -1,5 +1,5 @@
 'use strict';
-// THE ARCHER'S LORE, ROUND TWO (plan 29, docs/plan/29-archer-lore.md). The user, 2026-12-09: lore from "elites bosses
+// THE ARCHER'S LORE, ROUND TWO (plan 29, docs/plan/done/29-archer-lore.md). The user, 2026-12-09: lore from "elites bosses
 // and normal enemies that have something unique they do", each with new animations ("dont reuse old animations and
 // create new ones since you have a better idea of what i like"). Each move: her own take on the enemy's trick, drawn
 // and let go on the notch like all her shots, with poses and effects of its own.

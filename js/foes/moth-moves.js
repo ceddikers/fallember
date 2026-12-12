@@ -1,5 +1,5 @@
 'use strict';
-// Lantern Moth (area 1 act 3): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/16-monsters.md
+// Lantern Moth (area 1 act 3): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/done/16-monsters.md
 //
 // A big moth hanging high over the field (js/foes/moth.js draws it), its swollen tail a lantern. Act 3's trick is "out
 // of reach and harms": it hangs over the sword (aloft: blows that aren't arrows do half their physical damage until
@@ -85,7 +85,7 @@ Object.assign(MOVES, {
     lead: [[0.16, 'lmLift', 0.16], [0.7, 'dpClimb', 0.54, 'out']],
     blows: [
       { at: 2.5, input: 'guard', wt: 11, str: 1.15, mag: 0.35, wind: -0.9, sfx: 'lmHum', body: true, drop: true, inflict: { id: 'burn', n: 2 },
-        keys: [[-1.6, 'dpHang', 0.2], [-1.0, 'dpGlow', 0.6], [-0.36, 'dpFold', 0.4, 'in'], [-0.08, 'dpFall', 0.28, 'in'], [0, 'dpHit', 0.08, 'lin'], [0.26, 'dpHitF', 0.26, 'out']] },
+        keys: [[-1.58, 'dpHang', 0.22], [-1.36, 'dpBeat', 0.22, 'in'], [-1.12, 'dpSink', 0.24], [-0.88, 'dpBeat2', 0.24, 'in'], [-0.54, 'dpGlow', 0.34, 'out'], [-0.32, 'dpFold', 0.22, 'in'], [-0.08, 'dpFall', 0.24, 'in'], [0, 'dpHit', 0.08, 'lin'], [0.12, 'dpHitB', 0.12, 'out'], [0.3, 'dpHitF', 0.18]] },
     ],
     tail: [[0.56, 'dpRise', 0.3], [1.0, 'lmOut', 0.44], [1.4, 'home', 0.4]], end: 1.42,
   },

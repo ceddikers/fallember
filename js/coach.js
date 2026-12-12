@@ -24,7 +24,7 @@ const COACH = {
   // the fight where it first matters (the triggers in Coach.update), one lesson a fight, three pages at most.
   // the command menu, at the first menu of all
   menu: { who: 'master', face: 'lesson', title: 'THE COMMANDS', pages: [
-    { say: 'On your turn, this menu opens. Arrows move, Space picks, Shift goes back. You can click it too.', at: 'menuBox' },
+    { say: 'On your turn, this menu opens. Press a number to pick, or use the arrows and Space. Shift goes back. You can click it too.', at: 'menuBox' },
     { say: 'ATTACK costs nothing. You can always use it.', at: 'menu:attack' },
   ] },
   // the timing grades, right after (the one fight allowed two lessons)
@@ -108,7 +108,7 @@ const COACH = {
   mage: { who: 'mage', face: 'happy', title: 'HOW SHE FIGHTS', pages: [
     { say: 'My spells say CAST. Keys like Q, W, E and R pop up around my book. Press each one when its rune flares!', at: 'menu:skills' },
     { say: 'Each key gets a grade, like a cut. A wrong key makes the spell weaker, but it still goes off. So keep pressing!', pic: 'grades' },
-    { say: 'Every key in time, and I keep an Echo of that element. Some spells use Echoes to get stronger. Their cards say which.', at: 'gauge:mage' },
+    { say: 'Every key in time, and I keep an Echo of that element. Some spells consume an Echo to get stronger. Their cards say which.', at: 'gauge:mage' },
   ] },
   duelist: { who: 'duelist', face: 'smirk', title: 'HOW HE FIGHTS', pages: [
     'Simple plan. I put Marks on an enemy, up to 5. Then I spend them all at once with a finisher.',
@@ -140,6 +140,26 @@ const COACH = {
   burn: { who: 'mage', face: 'worried', title: 'BURN', pages: [
     'Burn stacks up to 3. Each one hurts more at the start of their turn.',
     'Swap them out to the bench. They come back with no Burn.',
+  ] },
+  // (plan 27 step 6) the Storm Ridge's Static: the first time one of the party has it; the first throw-back after
+  static: { who: 'archer', face: 'worried', title: 'STATIC', pages: [
+    "That's Static. Storm hits hurt more for each one. At 3, they stun you.",
+    'Block one perfectly and it all goes back at them. Or swap out, and it goes away.',
+  ] },
+  staticBack: { who: 'duelist', face: 'grin', title: 'THROWN BACK', pages: [
+    "See? Now it's their problem.",
+  ] },
+  // (plan 44, the Ink Master) the first stroke of wet ink she leaves on one of the party, with the mage along
+  wetInk: { who: 'mage', face: 'worried', title: 'WET INK', urgent: true, pages: [
+    { say: "Um, that ink is still wet. When she stamps her seal, all of it goes off!", face: 'worried' },
+    { say: 'My water spells wash it off everyone. No misses, though!', face: 'determined' },
+    { say: 'Or block one of her hits CLEAN, and you cut one of yours. Watch for the red seal in her hand. She stamps it on her next turn!', at: 'foe:inkmaster', face: 'neutral' },
+  ] },
+  // (plan 44, Six-Shot) the first time he has to load, with the archer along
+  cylinder: { who: 'archer', face: 'grin', title: 'SIX ROUNDS', urgent: true, pages: [
+    { say: "He's out, so he has to load. He takes a lot more damage until his next turn. Hit him with everything!", at: 'foe:sixshot' },
+    { say: "The circle by his name shows his six rounds. He fires them in order from the top, so you can see what's next.", at: 'cyl:sixshot' },
+    'If you fill his stagger bar while he loads, he drops half of them.',
   ] },
   // (plan 27 step 1) the first Ashwalker to light its blade. It is the foe's own rule, so it can come in a fight
   // that has had its lesson already.
@@ -185,7 +205,8 @@ function coachRect(at) {
   if (k === 'menuBox') { if (Menu.mode !== 'main') return null; const b = Menu.box(); return [b.x, b.y, b.w, b.h]; }
   if (k === 'menu') return Menu.cellOf(p);
   if (k === 'lv') return typeof LevelShow !== 'undefined' && LevelShow.on ? LevelShow.rect(p) : null;
-  if (k === 'boss') { const F = App.F; if (!F || !F.units.some(u => u.side === 'enemy' && !u.down && KITS[u.kind].boss)) return null; const BW = 240, bx = Math.round(AW / 2 - BW / 2); return [bx - 3, 30, BW + 6, 32]; }          // (v0.86.0) the boss's bar: health, stagger, plates
+  if (k === 'boss') { const F = App.F; if (!F || !F.units.some(u => u.side === 'enemy' && !u.down && KITS[u.kind].boss)) return null; const BW = 240, bx = Math.round(AW / 2 - BW / 2) - (typeof UI2 !== 'undefined' ? 84 : 0); return [bx - 3, 30, BW + 6, 32]; }          // (v0.86.0) the boss's bar: health, stagger, plates
+  if (k === 'cyl') { const u = App.F && App.F.units.find(q => q.kind === p && !q.down && q.cyl), v = u && View.of(u); return (v && v.sxCyl && v.sxCyl.box) || null; }          // (plan 44) Six-Shot's six rounds
   // (plan 27) foe:KIND, the first one of that kind standing: a box round its body
   if (k === 'foe') { const F = App.F, u = F && F.units.find(q => q.side === 'enemy' && !q.down && (KITS[q.kind].art === p || q.kind === p)); if (!u) return null; const a = View.toUI(u.x, u.y - 52), b = View.toUI(u.x, u.y + 2); const h = Math.max(30, b.y - a.y), w = Math.round(h * 0.8); return [Math.round(a.x - w / 2), Math.round(a.y), w, Math.round(h)]; }
   if (k === 'party' || k === 'gauge' || k === 'ring') {
@@ -193,7 +214,8 @@ function coachRect(at) {
     const want = p === 'turn' && F.turn ? F.turn.kind : p;
     const hs = F.units.filter(q => q.side === 'hero'), i = hs.findIndex(u => u.kind === want); if (i < 0) return null;
     const y = AH - 36 - PARTY_ROW * (hs.length - 1 - i);
-    const u = hs[i], n = u.echoMax || u.steadyMax || u.chimeMax || 4;          // (the diamonds: centred on y + 12, 9 apart from x 100)
+    const u = hs[i], n = u.echoMax || u.steadyMax || u.chimeMax || 4;
+    if (typeof plateAt === 'function') { const P = plateAt(i), gx = plateGaugeX(P); return k === 'ring' ? [P.x + 6, P.y - 2, 28, 28] : k === 'party' ? [P.x - 2, P.y - 2, P.w + 4, P.h + 4] : [gx - 4, P.y + 15, (n - 1) * 9 + 9, 10]; }          // (plan 40) the plates, top right          // (the diamonds: centred on y + 12, 9 apart from x 100)
     if (k === 'ring') return [153, y - 5, 15, 15];          // (v0.62.0) the ultimate's gauge (main.js odRing)
     return k === 'party' ? [4, y - 9, 150, 24] : [96, y + 8, (n - 1) * 9 + 9, 9];
   }
@@ -208,8 +230,8 @@ function coachRect(at) {
 // offered later (it is not taught until offered). A new member's note never waits: it comes at their first turn.
 // (2026-12-10, later) the user: "i think important, new mechanics, still open". So these open on their own: the first
 // fight's commands and timing, each new member's way of fighting (ROSTER, below), the boss tricks a fight can't be won
-// without (plates, the lit blade, hot iron), the ultimate, and the bench. The rest are offered by the note.
-const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap']);
+// without (plates, the lit blade, hot iron), a road boss's own rule (wet ink, the six rounds), the ultimate, and the bench. The rest are offered by the note.
+const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder']);
 const TIP_LIFE = 6, TIP_GAP = 45;
 const Coach = {
   on: null,          // { id, i, t0, f0, pages }
@@ -279,6 +301,11 @@ const Coach = {
       if (F.units.some(q => q.side === 'enemy' && !q.down && q.lit === true && KITS[q.kind] && KITS[q.kind].art === 'ashwalker') && F.units.concat(F.bench || []).some(q => q.kind === 'archer') && go('litBlade')) return;          // (plan 27)
       if (F.units.some(q => q.side === 'enemy' && !q.down && (q.heat || 0) >= 1 && KITS[q.kind] && KITS[q.kind].art === 'smith') && F.units.concat(F.bench || []).some(q => q.kind === 'mage') && go('esHeat')) return;          // (plan 27 step 2)
       if (F.odOn && KITS[T.kind].ult && T.od >= OD_MAX && go('ultReady')) return;          // (v0.62.0)
+      { const has = k => F.units.concat(F.bench || []).some(q => q.kind === k);          // (plan 27 step 6) Static, then its throw-back
+        if (F.def && F.def.rule === 'static' && F.units.some(q => q.side === 'hero' && q.static > 0) && has('archer') && go('static')) return;
+        if (F.units.some(q => q.side === 'hero' && q.ink && q.ink.length) && F.units.some(q => q.side === 'enemy' && !q.down && KITS[q.kind].ink) && has('mage') && go('wetInk')) return;          // (plan 44)
+        if (F.units.some(q => q.side === 'enemy' && !q.down && q.cyl && q.cyl.open) && has('archer') && go('cylinder')) return;          // (plan 44)
+        if (F.staticBacked && has('duelist') && go('staticBack')) return; }
       if (App.runKind === 'boss') return;          // (v0.86.0, plan 34) a boss fight keeps its one lesson for the boss's own trick
       if (Bank.story.bonds && S && (S.act || 1) > 3 && go('bonds')) return;          // (v0.70.4)
       if (S && (S.act || 1) > 3 && (F.bench || []).length && F.units.some(q => q.side === 'hero' && q.fx && q.fx.burn && q.fx.burn.k >= 2) && go('burn')) return;          // (v0.77.0)
@@ -357,9 +384,13 @@ const Coach = {
     const k = Math.min(uiEase(k0, 0.25), uiEase(TIP_LIFE - k0, 0.3));
     const w = Math.max(uiTextW(top, { track: 1 }) + 8 + uiTextW(name, { track: 1 }), uiTextW(rest) + 74) + 48, h = 36;
     // (2026-12-10) the user: "maybe it can appear on the side": at the right edge, under the screen's top corner, sliding in from it
-    const x = Math.round(AW - w - 6 + (1 - k) * (w + 12)), y = App.screen === 'fight' ? 112 : 64;
+    // (2026-12-11, polish) on the run's Party page the right side is the fighter's gear list: there it comes in on the left, over the picture
+    const left = App.screen === 'run' && typeof RunUI !== 'undefined' && RunUI.page === 'party';
+    const x = left ? Math.round(8 - (1 - k) * (w + 12)) : Math.round(AW - w - 6 + (1 - k) * (w + 12)), nh = App.F && App.screen === 'fight' ? App.F.units.filter(u => u.side === 'hero').length : 0;
+    // (plan 40) clear of the party's plates in a fight (top right), and of the cards elsewhere: just over the footer
+    const y = typeof PLATE !== 'undefined' ? (App.screen === 'fight' ? PLATE.y + nh * PLATE.step + 8 : AH - 34 - h - 10) : App.screen === 'fight' ? 112 : 64;
     g.save(); g.globalAlpha *= Math.min(1, k * 1.5);
-    uiBox(x, y, w, h, 'rgba(14,7,6,0.9)'); uiBox(x, y, w, 1, HY.hot[2]); uiBox(x, y + h - 1, w, 1, HY.coal[3]);
+    if (typeof PLATE !== 'undefined') uiSlab(x - 8, y, w + 14, h, { lean: 8 }); else { uiBox(x, y, w, h, 'rgba(14,7,6,0.9)'); uiBox(x, y, w, 1, HY.hot[2]); uiBox(x, y + h - 1, w, 1, HY.coal[3]); }
     uiBox(x, y + h - 2, Math.round(w * (1 - k0 / TIP_LIFE)), 1, HY.gold);          // (the time left)
     uiPortrait(COACH_FACE[C.who] || C.who, C.face, x + 2, y + 2, 32);
     const tx = x + 40;
@@ -391,7 +422,7 @@ const Coach = {
     uiSlab(x, y, w, h, { lean: 10 });
     uiPortrait(COACH_FACE[C.who] || C.who, P.face || C.face, x + 8, y + 8, 64);          // (v0.86.0: a page can have its own face)
     const name = C.who === 'master' ? 'THE MASTER' : KITS[C.who].name.toUpperCase();
-    uiText(C.title, tx, y + 14, { color: HY.hot[2], track: 1 });
+    uiNameTag(C.title, tx, y + 14);
     uiText(name + '  ' + (this.on.i + 1) + '/' + this.on.pages.length, x + w - 16, y + 14, { color: HY.dim, align: 'right' });
     const rows = uiWrapLines(P.say, w - 96, { color: HY.cream });
     let left = this.typed();

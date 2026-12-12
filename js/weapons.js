@@ -1,5 +1,5 @@
 'use strict';
-// Weapons (v0.41.0, docs/plan/13 section 1). The user, 2026-12-06: "how hard would it be to give each weapon their
+// Weapons (v0.41.0, docs/plan/done/13 section 1). The user, 2026-12-06: "how hard would it be to give each weapon their
 // own design so the player can see a different weapon when they craft it? without ruining animations", then "lets get
 // the whole leveling system built and swords and items for all chars, at least 10 designs".
 //
@@ -187,7 +187,7 @@ const WEAPON_LOOKS = {
   // ---------------------------------------------------------------- grimoires
   // cover, trim (corners, clasp), page glow (crystal); corners: caps | studs | bands | none; emblem: gem | eye |
   // star | rune | moon | none; w, h: the cover's size (1 is hers); strap: a strap across the shut cover
-  mageNone:    { cover: ['#3a1430', '#6a2450', '#9a3a6e', '#c8608e'], trim: ['#7a5a20', '#c8962e', '#f4d27a', '#fff4c8'], corners: 'caps', emblem: 'gem' },
+  mageNone:    { cover: ['#3a1018', '#6a2028', '#943644', '#bc5c62'], trim: ['#7a5a20', '#c8962e', '#f4d27a', '#fff4c8'], corners: 'caps', emblem: 'gem' },
   mageTome:    { cover: ['#2a1a2a', '#4a3048', '#6e4a6a', '#9a6e8e'], trim: ['#4a3a2a', '#7a6248', '#a88a68', '#d8bca0'], corners: 'none', emblem: 'none', feather: ['#2a1a40', '#5a3a8a', '#9a7ad0', '#e0d0ff'] },
   hideAlmanac: { cover: ['#2a160c', '#5a3220', '#8a5a38', '#b88a5a'], trim: ['#3a2a1a', '#6a5034', '#9a7a52', '#c8a87a'], corners: 'none', emblem: 'none', strap: true, w: 1.05, h: 1.05 },
   runeGrimoire: { cover: ['#141c24', '#2a3a48', '#4a6070', '#7a94a8'], trim: ['#2a3a40', '#5a7480', '#9ab8c4', '#e0f4fc'], corners: 'bands', emblem: 'rune', crystal: ['#0e4a5a', '#3ad0d8', '#a8f4f0', '#f4ffff'] },
@@ -203,7 +203,7 @@ const WEAPON_LOOKS = {
   // ---------------------------------------------------------------- rapiers
   // len: the blade's length (27 is his own); w: its width at the guard; steel ramp (dark .. highlight), its core line;
   // guard: cup | swept | bar | shell | ring; guardC: its colours; ribbon: a ribbon at the pommel (or none)
-  duelNone:    { len: 27, w: 1.0, steel: ['#3a1470', '#7a4ad8', '#c8b0ff', '#ffffff'], guard: 'cup', guardC: ['#4e4e68', '#9a9ab4', '#e0e0f2', '#ffffff'] },
+  duelNone:    { len: 27, w: 1.0, steel: ['#4a4662', '#a6a2c0', '#e6e4f6', '#ffffff'], core: ['#4a1e8a', '#9a70e0', '#c8b0ff', '#ffffff'], guard: 'swept', guardC: ['#4e4e68', '#9a9ab4', '#e0e0f2', '#ffffff'] },          // (plan 42: silver steel, a violet edge, a swept hilt)
   boarFoil:    { len: 26, w: 1.0, steel: ['#2a2420', '#7a6e64', '#c8bcb0', '#ffffff'], guard: 'bar', guardC: ['#3a2416', '#7a5232', '#c8945a', '#f0c890'] },
   featherEpee: { len: 27, w: 0.8, steel: ['#2a2440', '#6a62a0', '#b8b0e8', '#ffffff'], guard: 'ring', guardC: ['#2a2240', '#5a4a80', '#a898d8', '#f0e8ff'], ribbon: ['#2a1a40', '#5a3a8a', '#9a7ad0', '#e0d0ff'] },
   talonEstoc:  { len: 28, w: 1.1, steel: ['#24102c', '#8a3a6a', '#e090b8', '#ffffff'], guard: 'swept', guardC: ['#2a0a18', '#6a1a34', '#d04a6a', '#ffb0c0'] },
@@ -222,7 +222,7 @@ const WEAPON_LOOKS = {
   // wood, tips (the nocks), grip; bend: how far the limbs sweep back (2.4 is hers), flex: how far the tips curl
   // forward (1 is hers); len: half the bow's length (13 is hers); wraps: bands of the grip colour up the limbs;
   // charm: a feather or token hanging from the grip
-  archNone:    { wood: ['#2a160c', '#5a3018', '#8e5428', '#c48a4a'], tips: ['#8a8470', '#c8c0a8', '#f0ead8', '#ffffff'], grip: ['#3a6a22', '#6aa83c', '#d8f0b8', '#ffffff'] },
+  archNone:    { wood: ['#2a160c', '#6a3c1c', '#a8703a', '#dca468'], tips: ['#8a7e66', '#cfc2a2', '#f2e8cc', '#ffffff'], grip: ['#1e2a10', '#3e5422', '#66803a', '#a8c070'], wraps: 2 },          // (plan 42: the user's tan recurve, green wraps, bone tips)
   hideBow:     { wood: ['#2a160c', '#5a3220', '#8a5a38', '#b88a5a'], tips: ['#3a2a1a', '#6a5034', '#9a7a52', '#c8a87a'], grip: ['#3a2a1a', '#6a5034', '#9a7a52', '#c8a87a'], wraps: 1, len: 12.5 },
   quillBow:    { wood: ['#1e1428', '#3a2a4a', '#5e4a72', '#8a7aa0'], tips: ['#5a4a80', '#a898d8', '#e8e0ff', '#ffffff'], grip: ['#2a1a40', '#5a3a8a', '#9a7ad0', '#e0d0ff'], len: 12, bend: 2.0, charm: ['#2a1a40', '#5a3a8a', '#9a7ad0', '#e0d0ff'] },
   tuskRecurve: { wood: ['#2a160c', '#5a3018', '#8e5428', '#c48a4a'], tips: ['#7a6a52', '#d8ccb0', '#fff8e8', '#ffffff'], grip: ['#4a2a18', '#7a4a2a', '#b07a4a', '#e0b080'], bend: 3.2, flex: 1.8 },
@@ -236,9 +236,9 @@ const WEAPON_LOOKS = {
   dawnpiercer: { wood: ['#2a1e08', '#7a5a1c', '#d8b050', '#fff0b0'], tips: ['#c8c0e0', '#f4f0ff', '#ffffff', '#ffffff'], grip: ['#3a2a0c', '#9a7020', '#ffe080', '#ffffff'], len: 14, bend: 3.0, flex: 1.6, rune: ['#c08a20', '#fff0a0', '#ffffff', '#ffffff'], glow: '#fff0a0', aura: 'motes' },
 
   // ---------------------------------------------------------------- lanterns
-  // wood (the staff), brass (fittings), lamp (the glass and its light), cage: round | tall | star | bell | hex;
-  // crook: hook | ring | spiral | fork; bells: how many under the crook; charm: ribbons tied at the crook
-  healNone:    { wood: ['#5a4a34', '#9a8460', '#d2c098', '#f4ead0'], brass: ['#4a3410', '#8a661c', '#d8a838', '#fff0a8'], lamp: ['#c06a10', '#f0a830', '#ffe9a8', '#ffffff'], cage: 'round', crook: 'hook', bells: 2 },
+  // wood (the staff), brass (fittings), lamp (the glass and its light), cage: round | tall | star | bell | hex | house;
+  // crook: hook | ring | spiral | fork | gnarl; bells: how many under the crook; charm: ribbons tied at the crook
+  healNone:    { wood: ['#4a3422', '#86643e', '#bc9464', '#e4c898'], brass: ['#4a3410', '#8a661c', '#d8a838', '#fff0a8'], lamp: ['#c06a10', '#f0a830', '#ffe9a8', '#ffffff'], cage: 'house', crook: 'gnarl', bells: 2 },          // (plan 42: the user's gnarled crook and brass lantern)
   duskLantern: { wood: ['#2a2030', '#4a3a52', '#6e5a7a', '#9a86a8'], brass: ['#3a2e3a', '#6a5468', '#a088a0', '#d8c8d8'], lamp: ['#7a3aa0', '#b070e0', '#ecd0ff', '#ffffff'], cage: 'round', crook: 'hook', bells: 1 },
   hideLantern: { wood: ['#3a2618', '#6a4a30', '#9a7450', '#c8a47a'], brass: ['#3a2a1a', '#6a5034', '#9a7a52', '#c8a87a'], lamp: ['#c06a10', '#f0a830', '#ffe9a8', '#ffffff'], cage: 'bell', crook: 'hook', bells: 0, wrap: true },
   runeLantern: { wood: ['#1a2228', '#3e4a56', '#6a7a88', '#a8b8c8'], brass: ['#2a3a40', '#5a7480', '#9ab8c4', '#e0f4fc'], lamp: ['#0e6a7a', '#3ad0d8', '#c8fff8', '#ffffff'], cage: 'hex', crook: 'ring', bells: 2 },
@@ -626,10 +626,26 @@ function lookLantern(G, R, p) {
   else if (cr === 'anchor') { prCap(top, { x: top.x, y: top.y - 4 }, 0.9, 0.8, W); prEll({ x: top.x, y: top.y - 5 }, 1.1, 1.1, B, 0.5); prCap({ x: top.x - 2.4, y: top.y - 2.6 }, { x: top.x + 2.4, y: top.y - 2.6 }, 0.6, 0.6, B, 0.6); for (const sd of [-1, 1]) { prCap({ x: top.x, y: top.y + 0.6 }, { x: top.x + sd * 2.6, y: top.y - 0.6 }, 0.7, 0.6, B, 0.6); prCap({ x: top.x + sd * 2.6, y: top.y - 0.6 }, { x: top.x + sd * 3.0, y: top.y - 2.0 }, 0.6, 0.2, B, 0.6); } prCap({ x: top.x + 2.6, y: top.y - 0.4 }, hk, 0.5, 0.5, B); }
   else if (cr === 'sunring') { prCap(top, { x: top.x + 0.6, y: top.y - 1.2 }, 0.9, 0.8, W); const c = { x: top.x + 1.4, y: top.y - 3.2 }; for (let i = 0; i < 12; i++) { const a = i * TAU / 12, r = i % 2 ? 2.4 : 3.6; prLine({ x: c.x + Math.cos(a) * 1.6, y: c.y + Math.sin(a) * 1.6 }, { x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r }, i % 2 ? B.m : B.h); } prPart(); prEll(c, 1.5, 1.5, lit, 0.5); prDot(c, lit.h); prPart(); prCap({ x: top.x + 2.4, y: top.y - 1 }, hk, 0.5, 0.5, B); }
   else if (cr === 'fork') { prCap(top, { x: top.x - 1, y: top.y - 2.4 }, 0.8, 0.6, W); prCap(top, { x: top.x + 1.6, y: top.y - 1.6 }, 0.9, 0.7, W); prCap({ x: top.x + 1.6, y: top.y - 1.6 }, hk, 0.7, 0.6, W); }
-  for (let i = 0; i < (L.bells === undefined ? 2 : L.bells); i++) prDot({ x: top.x - 1 + (i % 2) * 0.4, y: top.y + 3 + i * 2 }, i % 2 ? B.m : B.l);
+  // (plan 42) gnarl: knots along the shaft, a curl of wood over the top ending in a knob, a twine binding a third of the
+  // way down with a sprig of lavender and the bells hanging from it
+  let bAt = top;
+  if (cr === 'gnarl') {
+    { const bt = G.butt, dx = top.x - bt.x, dy = top.y - bt.y, ln = Math.hypot(dx, dy) || 1;          // (knots along the staff as it is drawn, so none pokes past a shortened foot)
+      for (const [f, sd, c] of [[0.14, 1, W.d], [0.32, -1, W.l], [0.52, 1, W.d], [0.7, -1, W.l], [0.88, 1, W.m]]) prDot({ x: bt.x + dx * f - dy / ln * sd, y: bt.y + dy * f + dx / ln * sd }, c); }
+    const c1 = { x: top.x + 0.4, y: top.y - 2.8 }, c2 = { x: top.x + 2.0, y: top.y - 3.8 }, c3 = { x: top.x + 3.6, y: top.y - 3.2 }, c4 = { x: top.x + 4.0, y: top.y - 1.6 };
+    prPart(); prCap(top, c1, 0.9, 0.9, W); prCap(c1, c2, 0.9, 0.9, W); prCap(c2, c3, 0.9, 0.8, W); prCap(c3, c4, 0.8, 0.9, W);
+    prDot({ x: c2.x, y: c2.y - 0.6 }, W.h); prDot(c4, W.l);
+    prLine({ x: c4.x - 0.6, y: c4.y + 0.8 }, hk, B.d);
+    const w1 = G.at(14, -1), w2 = G.at(14, 1), w3 = G.at(15.4, -1), w4 = G.at(15.4, 1);
+    prPart(); prLine(w1, w2, B.m); prLine(w3, w4, B.d);
+    const s0 = G.at(14.6, 1.4), lav = ['#3a2860', '#6a4aa0', '#9a7ad0', '#c8b0f0'];
+    prDot({ x: s0.x + 0.6, y: s0.y + 1 }, '#3a5a2a'); prDot({ x: s0.x + 1, y: s0.y + 2 }, lav[2]); prDot({ x: s0.x + 1.4, y: s0.y + 3 }, lav[1]); prDot({ x: s0.x + 0.2, y: s0.y + 2.6 }, lav[3]); prDot({ x: s0.x + 1.8, y: s0.y + 1.6 }, '#e6d6b8');
+    bAt = { x: s0.x - 0.4, y: s0.y + 0.6 };
+  }
+  for (let i = 0; i < (L.bells === undefined ? 2 : L.bells); i++) { const q = { x: bAt.x - 1 + (i % 2) * (cr === 'gnarl' ? 1.6 : 0.4), y: bAt.y + 3 + i * (cr === 'gnarl' ? 1 : 2) }; if (cr === 'gnarl') prDot({ x: q.x, y: q.y - 1 }, B.d); prDot(q, i % 2 ? B.m : B.l); }
   if (L.charm) { const C = Looks.ramp(L.charm); prPart(); prLine({ x: top.x - 0.4, y: top.y + 0.4 }, { x: top.x - 1.6, y: top.y + 4 }, C.m); prDot({ x: top.x - 1.8, y: top.y + 4.6 }, C.l); }
   const g = clamp(p.glow, 0, 1), LR = g > 0.25 ? lit : R.dim, Lp = G.lamp, cg = L.cage || 'round';
-  prLine(hk, { x: Lp.x, y: Lp.y - (cg === 'tall' ? 4 : cg === 'censer' ? 3.6 : 3) }, B.m);
+  prLine(hk, { x: Lp.x, y: Lp.y - (cg === 'tall' ? 4 : cg === 'censer' ? 3.6 : cg === 'house' ? 4.4 : 3) }, B.m);
   prPart();
   if (cg === 'round') { prEll({ x: Lp.x, y: Lp.y - 2.4 }, 1.8, 0.9, B); prEll({ x: Lp.x, y: Lp.y + 2.6 }, 1.8, 0.8, B); prPart(); prEll(Lp, 1.9, 2.2, LR, 0.4); }
   else if (cg === 'tall') { prEll({ x: Lp.x, y: Lp.y - 3.4 }, 1.6, 0.9, B); prEll({ x: Lp.x, y: Lp.y + 3.2 }, 1.8, 0.8, B); prPart(); prEll(Lp, 1.5, 2.9, LR, 0.4); prLine({ x: Lp.x - 1.6, y: Lp.y - 2.6 }, { x: Lp.x - 1.6, y: Lp.y + 2.6 }, B.d); prLine({ x: Lp.x + 1.6, y: Lp.y - 2.6 }, { x: Lp.x + 1.6, y: Lp.y + 2.6 }, B.d); }
@@ -637,6 +653,8 @@ function lookLantern(G, R, p) {
   else if (cg === 'star') { prEll({ x: Lp.x, y: Lp.y - 2.6 }, 1.2, 0.8, B); prPart(); prEll(Lp, 2.0, 2.0, LR, 0.4); for (const [a, b] of [[0, -3.4], [3, 0], [0, 3.2], [-3, 0], [2.1, -2.1], [-2.1, -2.1], [2.1, 2.1], [-2.1, 2.1]]) prDot({ x: Lp.x + a, y: Lp.y + b }, Math.abs(a) + Math.abs(b) > 3.5 ? B.m : B.l); }
   else if (cg === 'censer') { prEll({ x: Lp.x, y: Lp.y - 2.6 }, 1.2, 1.2, B); prPoly([{ x: Lp.x - 2.6, y: Lp.y - 1 }, { x: Lp.x + 2.6, y: Lp.y - 1 }, { x: Lp.x + 1.6, y: Lp.y + 2.4 }, { x: Lp.x - 1.6, y: Lp.y + 2.4 }], B, 0.5); prPart(); prEll({ x: Lp.x, y: Lp.y - 0.4 }, 1.6, 0.8, LR, 0.4); for (const dx of [-1.2, 0, 1.2]) prDot({ x: Lp.x + dx, y: Lp.y + 1 }, B.d); prLine({ x: Lp.x - 3, y: Lp.y - 1.2 }, { x: Lp.x + 3, y: Lp.y - 1.2 }, B.l); }
   else if (cg === 'heart') { for (const sd of [-1, 1]) prEll({ x: Lp.x + sd * 1.3, y: Lp.y - 1.0 }, 1.6, 1.5, B, 0.5); prPoly([{ x: Lp.x - 2.8, y: Lp.y - 0.6 }, { x: Lp.x + 2.8, y: Lp.y - 0.6 }, { x: Lp.x, y: Lp.y + 3.4 }], B, 0.4); prPart(); for (const sd of [-1, 1]) prEll({ x: Lp.x + sd * 1.0, y: Lp.y - 0.8 }, 1.0, 1.0, LR, 0.4); prPoly([{ x: Lp.x - 1.8, y: Lp.y - 0.4 }, { x: Lp.x + 1.8, y: Lp.y - 0.4 }, { x: Lp.x, y: Lp.y + 2.2 }], LR, 0.3); }
+  // (plan 42) house: a brass lantern with a pointed roof and a ring on top, panes of light between its bars, a wide foot
+  else if (cg === 'house') { prPoly([{ x: Lp.x - 2.4, y: Lp.y - 2.2 }, { x: Lp.x + 2.4, y: Lp.y - 2.2 }, { x: Lp.x + 0.6, y: Lp.y - 4.0 }, { x: Lp.x - 0.6, y: Lp.y - 4.0 }], B, 0.4); prDot({ x: Lp.x, y: Lp.y - 4.4 }, B.l); prEll({ x: Lp.x, y: Lp.y + 2.6 }, 2.2, 0.8, B); prPart(); prPoly([{ x: Lp.x - 2.2, y: Lp.y - 2 }, { x: Lp.x + 2.2, y: Lp.y - 2 }, { x: Lp.x + 2.2, y: Lp.y + 2.2 }, { x: Lp.x - 2.2, y: Lp.y + 2.2 }], B, 0.4); prPart(); prPoly([{ x: Lp.x - 1.2, y: Lp.y - 1.4 }, { x: Lp.x + 1.4, y: Lp.y - 1.4 }, { x: Lp.x + 1.4, y: Lp.y + 1.8 }, { x: Lp.x - 1.2, y: Lp.y + 1.8 }], LR, 0.5); }
   else if (cg === 'hex') { prPoly([{ x: Lp.x - 1.2, y: Lp.y - 2.8 }, { x: Lp.x + 1.2, y: Lp.y - 2.8 }, { x: Lp.x + 2.2, y: Lp.y }, { x: Lp.x + 1.2, y: Lp.y + 2.8 }, { x: Lp.x - 1.2, y: Lp.y + 2.8 }, { x: Lp.x - 2.2, y: Lp.y }], B, 0.3); prPart(); prEll(Lp, 1.4, 2.0, LR, 0.4); }
   prDot(Lp, g > 0.7 ? LR.h : g > 0.25 ? LR.l : LR.m); if (g > 0.7) prDot({ x: Lp.x - 1, y: Lp.y }, LR.l);
 }

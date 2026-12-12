@@ -21,7 +21,10 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/gc/hunter.js?v=0.63.0"></script>
 <script src="../js/lens.js?v=0.63.0"></script>
 <script src="../js/ui.js?v=0.63.0"></script>
+<script src="../js/uikit.js?v=0.63.0"></script>
 <script src="../js/portraits-data.js?v=0.63.0"></script>
+<script src="../js/portraits-bust.js?v=0.63.0"></script>
+<script src="../js/art2-data.js?v=0.63.0"></script>
 <script src="../js/logo-data.js?v=0.63.0"></script>
 <script src="../js/cutscenes-data.js?v=0.63.0"></script>
 <script src="../js/portraits.js?v=0.63.0"></script>
@@ -47,6 +50,10 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/fields-lit-a.js?v=0.63.0"></script>
 <script src="../js/fields-lit-b.js?v=0.63.0"></script>
 <script src="../js/fields-ring.js?v=0.88.2"></script>
+<script src="../js/fields-ridge.js?v=0.88.2"></script>
+<script src="../js/fields-nest.js?v=0.63.0"></script>
+<script src="../js/fields-hills.js?v=0.88.2"></script>
+<script src="../js/fields-hollow.js?v=0.88.2"></script>
 <script src="../js/fx.js?v=0.63.0"></script>
 <script src="../js/skillfx.js?v=0.63.0"></script>
 <script src="../js/engine.js?v=0.63.0"></script>
@@ -94,8 +101,14 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/animgen.js?v=0.63.0"></script>
 <script src="../js/plus/hero2.js?v=0.63.0"></script>
 <script src="../js/view.js?v=0.63.0"></script>
+<script src="../js/echofx.js?v=0.63.0"></script>
 <script src="../js/glossary.js?v=0.63.0"></script>
 <script src="../js/main.js?v=0.63.0"></script>
+<script src="../js/ui2-town.js?v=0.63.0"></script>
+<script src="../js/ui2-gear.js?v=0.63.0"></script>
+<script src="../js/ui2-run.js?v=0.63.0"></script>
+<script src="../js/ui2-fight.js?v=0.63.0"></script>
+<script src="../js/ui2-words.js?v=0.63.0"></script>
 <script src="../js/pairmoves.js?v=0.77.2"></script>
 <script src="../js/pairduel.js?v=0.77.2"></script>
 <script src="../js/pairarcher.js?v=0.77.2"></script>
@@ -143,6 +156,13 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/smith-moves.js?v=0.88.2"></script>
 <script src="../js/foes/smith.js?v=0.88.2"></script>
 <script src="../js/foes/smith-fx.js?v=0.88.2"></script>
+<script src="../js/foes/rodbearer-moves.js?v=0.88.2"></script>
+<script src="../js/foes/rodbearer.js?v=0.88.2"></script>
+<script src="../js/foes/pilgrim-moves.js"></script>
+<script src="../js/foes/gleaner-moves.js?v=0.88.2"></script>
+<script src="../js/foes/gleaner.js?v=0.88.2"></script>
+<script src="../js/foes/dancer-moves.js?v=0.88.2"></script>
+<script src="../js/foes/dancer.js?v=0.88.2"></script>
 <script src="../js/foes/kite-moves.js?v=0.63.0"></script>
 <script src="../js/foes/kite.js?v=0.63.0"></script>
 <script src="../js/foes/ram-moves.js?v=0.63.0"></script>
@@ -176,6 +196,36 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/sable-moves.js?v=0.63.0"></script>
 <script src="../js/foes/sable.js?v=0.63.0"></script>
 <script src="../js/foes/sable-fx.js?v=0.63.0"></script>
+<script src="../js/foes/inkmaster-moves.js?v=0.63.0"></script>
+<script src="../js/foes/inkmaster.js?v=0.63.0"></script>
+<script src="../js/foes/inkmaster-fx.js?v=0.63.0"></script>
+<script src="../js/foes/inkbeasts.js?v=0.63.0"></script>
+<script src="../js/foes/inkscroll.js?v=0.63.0"></script>
+<script src="../js/foes/sixshot-moves.js?v=0.63.0"></script>
+<script src="../js/foes/sixshot2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/sixshot.js?v=0.63.0"></script>
+<script src="../js/foes/sixshot-fx.js?v=0.63.0"></script>
+<script src="../js/foes/sixshot2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/collector-rack.js?v=0.63.0"></script>
+<script src="../js/foes/collector-moves.js?v=0.63.0"></script>
+<script src="../js/foes/collector2-moves.js?v=0.63.0"></script>
+<script src="../js/foes/collector.js?v=0.63.0"></script>
+<script src="../js/foes/collector-life.js?v=0.63.0"></script>
+<script src="../js/foes/collector-halberd.js?v=0.63.0"></script>
+<script src="../js/foes/collector-halberd-fx.js?v=0.63.0"></script>
+<script src="../js/foes/collector-hammer.js?v=0.63.0"></script>
+<script src="../js/foes/collector-hammer-poses.js?v=0.63.0"></script>
+<script src="../js/foes/collector-hammer-fx.js?v=0.63.0"></script>
+<script src="../js/foes/collector-kit.js?v=0.63.0"></script>
+<script src="../js/foes/collector-shield.js?v=0.63.0"></script>
+<script src="../js/foes/collector-hooks.js?v=0.63.0"></script>
+<script src="../js/foes/collector-fork.js?v=0.63.0"></script>
+<script src="../js/foes/collector-staff.js?v=0.63.0"></script>
+<script src="../js/foes/collector-axe.js?v=0.63.0"></script>
+<script src="../js/foes/collector-whip.js?v=0.63.0"></script>
+<script src="../js/foes/collector-wood.js?v=0.63.0"></script>
+<script src="../js/foes/collector-nine.js?v=0.63.0"></script>
+<script src="../js/foes/collector-nine-fx.js?v=0.63.0"></script>
 <script src="../js/foes/bearer2-moves.js?v=0.63.0"></script>
 <script src="../js/foes/bearer2-fx.js?v=0.63.0"></script>
 <script src="../js/foes/sb2-moves.js?v=0.63.0"></script>
@@ -190,6 +240,10 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/ogre.js?v=0.63.0"></script>
 <script src="../js/foes/volley-moves.js?v=0.63.0"></script>
 <script src="../js/foes/volley.js?v=0.63.0"></script>
+<script src="../js/foes/nest-body.js?v=0.63.0"></script>
+<script src="../js/foes/nest-moves.js?v=0.63.0"></script>
+<script src="../js/foes/nest.js?v=0.63.0"></script>
+<script src="../js/nest-story.js?v=0.63.0"></script>
 <script src="../js/foes/tuskdirt-moves.js?v=0.63.0"></script>
 <script src="../js/foes/tuskdirt.js?v=0.63.0"></script>
 <script src="../js/foes/tgrudge-moves.js?v=0.63.0"></script>
@@ -200,6 +254,9 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/quarryox2-fx.js?v=0.63.0"></script>
 <script src="../js/foes/stalker2-moves.js?v=0.63.0"></script>
 <script src="../js/foes/stalker2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/hushowl-moves.js"></script>
+<script src="../js/foes/hushowl.js"></script>
+<script src="../js/foes/hushowl-fx.js"></script>
 <script src="../js/foes/crawler2-moves.js?v=0.63.0"></script>
 <script src="../js/foes/crawler2-fx.js?v=0.63.0"></script>
 <script src="../js/foes/moth2-moves.js?v=0.63.0"></script>
@@ -211,10 +268,47 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/quickscale-fx.js?v=0.63.0"></script>
 <script src="../js/foes/whelp2-moves.js?v=0.63.0"></script>
 <script src="../js/foes/whelp2-fx.js?v=0.63.0"></script>
+<script src="../js/foes/whelp-brand.js"></script>
+<script src="../js/foes/brazier-moves.js"></script>
+<script src="../js/foes/brazier.js"></script>
+<script src="../js/foes/brazier-fx.js"></script>
+<script src="../js/foes/pilgrim.js"></script>
+<script src="../js/foes/pilgrim-fx.js"></script>
+<script src="../js/foes/tamer-moves.js"></script>
+<script src="../js/foes/drake.js"></script>
+<script src="../js/foes/tamer.js"></script>
+<script src="../js/foes/tamer-fx.js"></script>
+<script src="../js/foes/ashmother-moves.js"></script>
+<script src="../js/foes/ashmother.js"></script>
+<script src="../js/foes/ashmother-fx.js"></script>
+<script src="../js/foes/ashmother-dark.js"></script>
+<script>var ROAD_SCENES = {}, ROAD_EVENTS = {}, RoadEv = {};</script><script src="../js/painter.js"></script>
+<script src="../js/foes/ashpainter-moves.js"></script>
+<script src="../js/foes/ashpainter.js"></script>
+<script src="../js/foes/ashpainter-fx.js"></script>
+<script src="../js/foes/eel-moves.js"></script>
+<script src="../js/foes/eel.js"></script>
+<script src="../js/foes/eel-fx.js"></script>
+<script src="../js/foes/thknight-moves.js"></script>
+<script src="../js/foes/thknight.js"></script>
+<script src="../js/foes/thknight-fx.js"></script>
+<script src="../js/foes/hoard-moves.js"></script>
+<script src="../js/foes/hoard.js"></script>
+<script src="../js/foes/hoard-fx.js"></script>
+<script src="../js/foes/lancer-moves.js"></script>
+<script src="../js/foes/lancer.js"></script>
+<script src="../js/foes/lancer-fx.js"></script>
 <script src="../js/foes/ram2-moves.js?v=0.63.0"></script>
 <script src="../js/foes/ram2-fx.js?v=0.63.0"></script>
 <script src="../js/foes/kite2-moves.js?v=0.63.0"></script>
 <script src="../js/foes/kite2-fx.js?v=0.63.0"></script>
+<script src="../js/burnplace.js"></script>
+<script src="../js/foes/blacksun-moves.js"></script>
+<script src="../js/foes/blacksun.js"></script>
+<script src="../js/foes/blacksun-fx.js"></script>
+<script src="../js/foes/blacksun2.js"></script>
+<script src="../js/foes/blacksun-sun.js"></script>
+<script src="../js/foes/blacksun-clash.js"></script>
 <script>
 'use strict';
 // Films a real fight on the real stage: the press bot plays it, and frames are taken at set times of
@@ -233,6 +327,7 @@ App.canvas = c; App.ctx = c.getContext('2d'); view.s = 1; view.ox = 0; view.oy =
 FIGHTS.showTusker = { name: 'A Tusker', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'tusker', x: 452, y: FIGHT_Y }] };
 FIGHTS.showDusk = { name: 'A Duskwing', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'duskwing', x: 452, y: FIGHT_Y - 6 }] };
 App.noHud = Q.get('hud') === '0';
+if (Q.get('wide') === '1') View.camera = () => null;          // (v0.89.1, plan 43) &wide=1: the camera stays out on the whole field (to film the sky)
 // (v0.21.0 draft) &dw=2: the Duskwing redrawn after the user's shrine pictures (js/duskwing2.js)
 if (Q.get('dw') === '2') ART.duskwingGC = ART.duskwingGC2;
 if (Q.get('dw') === '1') ART.duskwingGC = ART.duskwingGC1;      // (the feathered Duskwing it was before v0.21.0; the wyvern, js/wyvern.js, is the game's now)
@@ -257,12 +352,16 @@ if (Q.get("gilt") === "1") F.mods.perfectMore = 9;
 // &eva=N: every enemy gets N% evasion (to film misses and the Marks wearing it down)
 if (Q.has("eva")) for (const u of F.units) if (u.side === "enemy") u.st.eva = num("eva", 0);
 if (Q.has('hp')) for (const u of F.units) if (u.side === 'hero') u.hp = Math.round(u.hpMax * num('hp', 1));
+if (Q.has('coins')) for (const u of F.units) if (u.cyl) u.coins = Array.from({ length: +Q.get('coins') }, (_, i) => ({ x: 214 + 34 * i, y: FIGHT_Y + [6, 13, 3, 10][i % 4], at: 0 }));          // (plan 44) &coins=3: coins of his lying on the floor
+if (Q.has('took')) for (const u of F.units) if (u.cyl) u.took = { id: Q.get('took'), from: F.units[0] };          // &took=potion: a thing he has stolen
+if (Q.has('cyl')) for (const u of F.units) if (u.cyl) u.cyl.r = Q.get('cyl').split(',');          // (plan 44) &cyl=big,lead,...: the six rounds in his pistol
 if (Q.has('ehp')) for (const u of F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * num('ehp', 1)));          // &ehp=0.05: enemies start that low (to film the end of a fight)
 if (Q.has('estag')) for (const u of F.units) if (u.side === 'enemy' && u.stagMax) u.stag = u.stagMax * num('estag', 0);          // (plan 16, Thing on the Roof) &estag=0.95: enemies start that near a break (to film one being brought down)
 if (Q.get('mfirst')) { const m = F.units.find(u => u.kind === COMP.split(',')[0]); if (m) m.next = 0.01; }
 if (Q.has('marks')) for (const u of F.units) if (u.side === 'enemy') u.marks = +Q.get('marks');
 if (Q.has('gold')) for (const u of F.units) if (u.side === 'enemy') u.gold = Math.min(u.marks, +Q.get('gold'));          // (v0.28.0) &gold=n of those golden
 if (Q.get('down')) { const h = F.units[0]; h.down = true; h.hp = 0; }
+if (Q.get('herobench') && F.bench.length) { const h = F.units[0], b = F.bench[0]; b.id = h.id; b.x = h.x; b.y = h.y; F.units[0] = b; F.bench[0] = h; h.id = -1; }          // &herobench=1 (with &bench=): the hero starts on the bench
 const MSEQ = Q.get('mseq') ? Q.get('mseq').split(',') : null;          // (v0.28.1) &mseq=remise,tierce,coup: the companion's moves in turn
 if (MSEQ) { let k = 0; const bc1 = botChoose; botChoose = Bb => { const u = Bb.F.turn; if (u.kind !== COMP.split(',')[0]) return bc1(Bb); u.focus = FOCUS_MAX; const id = MSEQ[Math.min(k++, MSEQ.length - 1)], tgt = Bb.F.living('enemy')[0]; return Bb.F.choose({ cmd: id === kitBasic(u) ? 'attack' : 'skill', move: id, target: tgt.id }); }; }
 const MMV = Q.get('mmove');
@@ -281,10 +380,22 @@ if (ITM) {
   botChoose = Bb => { if (used || Bb.F.turn.side !== 'hero' || (Q.get('by') && Bb.F.turn.kind !== Q.get('by'))) return bc2(Bb);          // (&by=hero: only that one throws)
     used = true; const t = Bb.F.units.filter(u => u.side === 'hero' && pouchFits(ITM, u) && (ITM !== 'draught' || u.kind !== 'hero')).sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0]; return Bb.F.choose({ cmd: 'item', item: ITM, target: t.id }); };
 }
+// (2026-12-10) &aim=mage: every enemy move goes for that one
+if (Q.get('aim')) { const i = F.living('hero').findIndex(u => u.kind === Q.get('aim')); if (i >= 0) F.aimRng = () => (i + 0.5) / F.living('hero').length; }
 View.reset(F); Fx.clear();
 // &emove=id: every enemy that has this attack always uses it (with &wait=1 the hero only defends)
 const EM = Q.get('emove');
 if (EM) for (const k in KITS) if ((KITS[k].moves && KITS[k].moves.includes(EM)) || (typeof learnAll === 'function' && learnAll(k).includes(EM))) KITS[k].ai = () => EM;          // (plan 16, monsters learn: a learned move too)
+// (plan 25) &estance=id: every enemy starts in that stance (to film a move made from it, e.g. the Rod Bearer's swing from rbHot)
+// (plan 44) &ink=2,1,3: the party starts with that many strokes of wet ink on each, in order (the bench after them); &inkred=1: red ones
+if (Q.get('ink')) { Q.get('ink').split(',').forEach((n, i) => { const u = F.units.filter(q => q.side === 'hero').concat(F.bench || [])[i]; for (let k = 0; u && k < +n; k++) inkAdd(F, u, Q.get('inkred') === '1'); }); F.events.length = 0; }
+// (plan 44) &inkhalf=1: the Ink Master past half health (red ink); =2: and on the paper already; &redmove=1: her next moves are painted red
+if (Q.get('inkhalf')) for (const u of F.units) if (u.kind === 'inkmaster') { u.mem.red = u.mem.scrolled = true; u.mem.redNow = Q.get('redmove') === '1'; if (Q.get('inkhalf') === '2') u.mem.paperAt = -9; }
+// (plan 44) &aimat=1.2,3.4: the player aims at the enemy between those seconds; &missat=1: the enemy has just missed (Six-Shot looks at his pistol)
+if (Q.get('aimat') || Q.get('missat')) { const [a0, a1] = (Q.get('aimat') || '9e9,9e9').split(',').map(Number), m0 = num('missat', 9e9), up0 = View.update; let done = false; View.update = function (t) { for (const v of this.vis) if (v && v.u.side === 'enemy') { v.ikAimTest = v.sxAimTest = t >= a0 && t < a1; if (!done && t >= m0) { done = true; v.sxMiss = t; } } return up0.apply(this, arguments); }; }
+if (Q.get('estance')) for (const u of F.units) if (u.side === 'enemy' && !u.passive) u.stance = Q.get('estance');
+// (plan 25) &rbrods=N: the Rod Bearer starts with N rods planted, one beside each of the party from the front
+if (Q.get('rbrods') && typeof rbPlantAt === 'function') { const Bu = F.units.find(u => u.kind === 'rodbearer'); if (Bu) { for (const h of F.living('hero').slice().sort((p, q) => q.x - p.x).slice(0, num('rbrods', 1))) rbPlantAt(F, Bu, h); Bu.mem.planted = true; F.events.length = 0; } }
 if (EM && EM !== 'huEnter') for (const u of F.units) if (u.off) { u.off = false; u.stance = null; }          // (plan 18, hunter) one that drops in on its first turn stands in place for a forced move
 // &move=heroChain (or a skill's id): the hero always uses that move, with Focus kept full
 // (&spend=1: Focus is full at the start only, so the move is seen to spend it)
@@ -309,10 +420,13 @@ if (SPEND) for (const u of F.units) if (u.side === 'hero') u.focus = FOCUS_MAX;
 if (Q.has('heat')) for (const u of F.units) if (u.heatMax) u.heat = Math.min(u.heatMax, +Q.get('heat'));
 // &echoes=water,earth: the mage starts with those Echoes (v0.17.0)
 if (Q.get('echoes')) for (const u of F.units) if (u.echoMax) u.echoes = Q.get('echoes').split(',').slice(0, u.echoMax);
+if (Q.has('ash')) for (const u of F.units) if (u.kind === 'pilgrim') u.ash = +Q.get('ash');          // (plan 38) &ash=0..3: how thick the Ash Pilgrim's cloud is
 // (v0.69.0) &first=hero: that one takes the first turn (a faster companion would go before him)
 if (Q.get('first') && !F.script) { const b = F.units.find(u => u.kind === Q.get('first')); if (b && F.turn !== b) { F.script = { next: G => (G.stats.turns === 0 ? b : null), move: () => null }; F.stats.turns = 0; fightNextTurn(F); F.script = null; } }
 // (v0.69.0) &ehp=0.1: the enemies start at that share of their health (to see a move end early)
 if (Q.get('ehp')) for (const u of F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * num('ehp', 1)));
+// (2026-12-11) &slot4=1: a fourth of the party (withParty puts them on the mage's spot) stands behind, to film four together
+if (Q.get('slot4')) { const H = F.units.filter(u => u.side === 'hero'); if (H[3]) { H[3].x = H[0].x - 72; H[3].y = H[0].y + 2; if (H[3].hx !== undefined) H[3].hx = H[3].x; View.reset(F); } }
 if (Q.get('wait')) F.units[0].next = 1e9;
 if (Q.get('wait') === 'all') for (const u of F.units) if (u.side === 'hero') u.next = 1e9;          // (plan 23) &wait=all: no one in the party takes a turn (to film a foe's moves)
 // &late=1: the enemies act first and the hero right after them, so an enemy's attack opens the film
@@ -443,7 +557,7 @@ const LOG = [];
 // that has already slid into place
 if (Q.get('warm')) { App.live = true; App.uiT = times[0] - 2; render(F.t); }
 for (const T of times) {
-  while (F.t + 1e-9 < T && F.t < 900) {
+  while ((REAL ? F.t + STEP <= T + 1e-9 : F.t + 1e-9 < T) && F.t < 900) {          // (2026-12-12: &real=1 draws between two steps of the fight, as the game does; slow motion used to film every picture twice)
     if (MV && !SPEND) for (const u of F.units) if (u.side === 'hero') u.focus = FOCUS_MAX;
     if (HOLD && F.phase === 'menu') B.readyAt = 1e9;
     if (Q.get('swap') && !swapped && F.phase === 'menu' && F.turn && F.turn.side === 'hero' && F.turn.kind !== 'hero' && F.bench.length) { swapped = F.swap(F.turn, F.bench[0]); window.SWAPT = F.t; }
@@ -453,6 +567,7 @@ for (const T of times) {
     // a press reaches the view at its moment, before the engine settles the blow (as a key does in the game)
     for (let j = pend.length - 1; j >= 0; j--) if (pend[j][1] <= F.t + STEP) { View.press(pend[j][0], pend[j][1]); pend.splice(j, 1); }
     F.step(); App.wall = F.t;
+    if (Q.get('do') && !window.DID && F.t >= num('doAt', 1)) { window.DID = 1; new Function('F', Q.get('do'))(F); }          // (2026-12-12) &do=js&doAt=T: that, once, at fight time T (a fall, a broken chain)
     View.update(F.t);
     if (F.over && !App.overAt) App.overAt = App.wall;
   }
@@ -464,13 +579,18 @@ for (const T of times) {
   // (v0.30.1) &statuses=1: some buffs and debuffs on the enemies (Marks, Bleed, Slow, Exposed), to look at their icons;
   // &menu=analyze&aim=N: the Analyze panel on enemy N; &tip=Title: the mouse over that icon, its hover note showing
   if (Q.get('statuses')) { const es = F.units.filter(u => u.side === 'enemy'); if (es[0]) { es[0].bleed = { n: 3, dmg: 40, by: 0 }; es[0].slow = 2; } if (es[1]) { es[1].marks = 3; es[1].gold = 1; } if (es[2]) es[2].exposed = 2; } if (Q.get('statuses')) { const hs = F.units.filter(u => u.side === 'hero'); if (hs[0]) { hs[0].bless = 2; hs[0].haste = 1; } if (hs[1]) hs[1].ward = { n: 50, max: 50, by: 1, ice: true }; const du = hs.find(u => u.markMax); if (du) { du.xp = { n: 2, crit: 16, cdmg: 15, fresh: false }; du.slow = 1; } }
+  // (plan 40) &mode=more|items|swap|swapOut|lore|skills: the command menu open on that list (&row=N chooses in it)
+  if (Q.get('mode') && F.phase === 'menu') { Menu.update(); if (Menu.mode && Menu.mode !== Q.get('mode')) { Menu.mode = Q.get('mode'); if (Q.get('mode') === 'swapOut') Menu.swapIn = F.bench[0]; if (Q.has('row')) Menu.setRow(+Q.get('row')); } }
   if (Q.get('menu') === 'analyze') { Menu.update(); if (Menu.mode === 'main') { Menu.row = Menu.rows().findIndex(r => r.id === 'analyze'); Menu.confirm(); } if (Menu.mode === 'analyze') Menu.tIndex = num('aim', 0); }
   // (v0.30.3) &gloss=id: the glossary open at that entry
   if (Q.get('gloss')) { Glossary.open = true; Glossary.sel = Math.max(1, GLOSSARY.findIndex(e => e.id === Q.get('gloss'))); }
   if (Q.get('tip')) { render(F.t); const tp = Tips.list.find(q => q.title.startsWith(Q.get('tip'))); App.mouse = tp ? [tp.x + 3, tp.y + 4] : null; }
   // &broken=1: the first enemy shown broken (its gauge full, its Plate knocked loose)
   if (Q.get('broken')) { const e = F.units.find(u => u.side === 'enemy'); e.broken = true; e.stag = e.stagMax; }
-  render(F.t);
+  // (plan 43) &perf=1: how long each frame takes to draw, in ms (window.PERF: [fight time, ms])
+  if (Q.get('perf')) { const p0 = performance.now(); render(F.t); App.ctx.getImageData(0, 0, 1, 1); (window.PERF = window.PERF || []).push([+F.t.toFixed(3), +(performance.now() - p0).toFixed(1)]); } else { if (REAL && T > F.t) View.update(T); render(REAL ? Math.max(F.t, T) : F.t); }
+  // (2026-12-11) &camlog=kind: each frame, that fighter's drawn place and pose, the camera, the shake, the clock's rate and the move's shown time (window.CAMLOG)
+  if (Q.get('camlog')) { const v = View.vis.find(q => q.u.kind === Q.get('camlog')), A = F.act, w = View.warp; (window.CAMLOG = window.CAMLOG || []).push([+F.t.toFixed(4), +View.rate(F.t).toFixed(3), A && A.actor === (v && v.u) ? +View.dispTime(A, F.t).toFixed(4) : null, v && v.x, v && Math.round(v.y + (v.lift || 0)), v && v.p && +(v.p.lean || 0).toFixed(1), v && v.p && +(v.p.roll || 0).toFixed(1), Cam.ox, Cam.oy, +Cam.zoom.toFixed(3), View.camNow ? [+View.camNow.x.toFixed(1), +View.camNow.y.toFixed(1), +View.camNow.z.toFixed(3)] : null, w && w.act === A ? [+w.t0.toFixed(3), +w.hold.toFixed(3)] : null, A ? A.id + ':' + A.bi : '', (() => { const M = View.aimOf(F); return M && M.now ? M.now.kind : null; })(), A && A.blows ? A.blows.map(b => b.tgt ? b.tgt.kind : '-').join('/') : '', A && A.nsPick ? A.nsPick.kind : null]); }
   if (JUMPS) {
     for (const v of View.vis) {
       if (!JUMPS[v.u.id]) { const R = {}, PS = Object.values(v.art.poses || {}); for (const k in PS[0] || {}) { const xs = PS.map(q => q[k]).filter(n => typeof n === 'number'); if (xs.length) R[k] = +(Math.max(...xs) - Math.min(...xs)).toFixed(2); } JUMPS[v.u.id] = { kind: v.u.kind, side: v.u.side, rng: R, s: [] }; }
@@ -503,6 +623,7 @@ if (REAL && !DUMP && i) {
   keep.getContext('2d').drawImage(sheet, 0, 0); sheet.width = W * Math.min(COLS, i); sheet.height = keep.height; sheet.getContext('2d').drawImage(keep, 0, 0);
 }
 { const pre = document.createElement('pre'); pre.id = 'log'; pre.textContent = LOG.join(' | '); document.body.appendChild(pre); }
+if (window.CAMLOG) { const pre = document.createElement('pre'); pre.id = 'camlog'; pre.textContent = JSON.stringify(CAMLOG); document.body.appendChild(pre); }
 if (JUMPS) { const pre = document.createElement('pre'); pre.id = 'jumps'; pre.textContent = JSON.stringify(JUMPS); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
 if (DUMP) { const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = DUMP.join(' '); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
 document.title = 'Film done';

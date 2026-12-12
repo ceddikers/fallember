@@ -287,6 +287,9 @@ const BWT_POSES = (function () {
   P.plPump3 = bwT(14, -36, -30, 11, { ff: 9, fb: -7, drop: 1, lean: 2, tip: -10, lw: 0 });
   P.plHigh = bwT(12, -44, -64, 11, { ff: 9, fb: -7, drop: 0, lean: 1, tip: -14, lw: 0, ring: 1 });
   P.plHigh2 = bwT(11, -45, -70, 11, { ff: 9, fb: -7, drop: 0, lean: 0, tip: -14, lw: 0, ring: 1 });
+  // (v0.89.1, plan 43) each of her strikes knocks the bell back over him, and he has to catch its weight
+  P.plJolt = bwT(6, -42, -92, 11, { ff: 9, fb: -8, drop: 2, lean: -4, tip: -4, lw: 0, ring: 1 });
+  P.plJolt2 = bwT(3, -41, -98, 11, { ff: 9, fb: -9, drop: 4, lean: -6, tip: -2, lw: 0, ring: 1 });
   P.plLift = bwT(1, -50, -112, 10, { ff: 9, fb: -7, drop: -1, lean: -2, tip: -10, bz: 0, lw: 0, ring: 0.6 });
   P.plTop = bwT(-2, -49, -138, 10, { ff: 9, fb: -7, drop: 0, lean: -3, tip: -12, bz: 0, lw: 0, ring: 0.4 });
   P.plSlam = bwT(14, -24, 52, 15, { ff: 11, fb: -7, drop: 5, lean: 5, tip: 14, lw: 0, ring: 1 });
@@ -530,21 +533,15 @@ if (typeof smoothArt === 'function') {
 const bwPx = (q, x, y, c) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); };
 // A wave of tone rolling out from a bell toward dir: three arcs of a circle round it, a bright leading edge and a
 // deep trailing one, breaking into pieces as it travels; sour ones wobble.
-FX_KINDS.bwWave = (q, e, u) => {
+// (v0.89.1, plan 43: they were thin broken arcs.) Each front is a thick bowed edge now, fat in the middle, pale in front.
+FX_KINDS.bwWave = (q, e, u, dt) => {
   const T = e.sour ? BW_SOUR : BW_TONE, n = e.n || 3;
-  for (let j = 0; j < n; j++) {
-    const uj = u - j * 0.1;
-    if (uj <= 0) continue;
-    const r = lerp(e.r0, e.r1, easeOut(uj)), half = (e.half || 0.7) * (1 - 0.25 * uj), steps = Math.ceil(r * half * 2.6), w = uj < 0.3 ? 3 : uj < 0.6 ? 2 : 1;
-    for (let i = 0; i <= steps; i++) {
-      const a = (i / steps * 2 - 1) * half, sx = Math.cos(a) * e.dir, sy = Math.sin(a);
-      if (uj > 0.35 && hash2(Math.floor(i / 3), j, e.seed) < (uj - 0.35) * 1.6) continue;
-      const wob = e.sour ? Math.sin(a * 9 + uj * 20 + j) * 1.6 : 0;
-      for (let d = 0; d < w + 1; d++) {
-        const rr = r - d + wob;
-        bwPx(q, e.x + sx * rr, e.y + sy * rr * (e.ry || 1), T[Math.min(4, d + (uj > 0.55 ? 1 : 0) + j)]);
-      }
-    }
+  for (let j = n - 1; j >= 0; j--) {
+    const uj = u * (1 + 0.1 * (n - 1)) - j * 0.1;
+    if (uj <= 0 || uj >= 1) continue;
+    const r = lerp(e.r0, e.r1, easeOut(uj)), half = (e.half || 0.7) * (1 - 0.25 * uj), pts = [];
+    for (let i = 0; i <= 24; i++) { const a = (i / 24 * 2 - 1) * half, w = e.sour ? Math.sin(i * 1.7 + dt * 40 + j * 2) * 2.4 : 0; pts.push({ x: e.x + Math.cos(a) * e.dir * (r + w), y: e.y + Math.sin(a) * (r + w) * (e.ry || 1) }); }
+    efStreak(q, pts, k => (4.6 - j * 1.1) * Math.pow(1 - uj, 0.6) * Math.sin(clamp(k, 0.04, 0.96) * Math.PI), [T[4], T[3], T[2], T[0]]);
   }
 };
 // The shimmer of a ringing bell: short curved strokes on either side of it, flickering between two strengths
@@ -603,7 +600,7 @@ function bwActFx(V, a, t, due, dir) {
     // ---- the tall one's blows: the bell's body on them, its ring rolling out from where it struck
     if (id === 'bwToll' && due('toll' + i, L)) {
       const c = bellAt(b);
-      ring(c, L, 0.6, 70, false, 3, 0.9); shim(c, L, 9); light(c, L, 80, 0.5, 0.4);
+      ring(c, L, 0.6, 70, false, 3, 0.9); shim(c, L, 9); light(c, L, 60, 0.16, 0.3);          // (v0.89.1, plan 43: 0.5 whited out the stage)
       Fx.ring({ x: tv.x, y: tv.y + 1, r0: 6, r1: 48, ry: 0.3, t0: L, life: 0.45, tones: ['#ffffff', BW_TONE[2], BW_TONE[3]] });
       thud(tv.x, L + 0.3, 8, 6); Sfx.play('bwToll', L - t); Sfx.play('thud', L + 0.3 - t);
     }

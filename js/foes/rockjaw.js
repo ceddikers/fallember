@@ -1,5 +1,5 @@
 'use strict';
-// Rockjaw (area 1 act 1): how it is drawn, how it moves, and its effects. docs/plan/16-monsters.md
+// Rockjaw (area 1 act 1): how it is drawn, how it moves, and its effects. docs/plan/done/16-monsters.md
 //
 // A lizard-mole: long and low, sprawled on short legs like a monitor lizard, with a mole's huge spade hands
 // (five long claws each) and a mole's soft back of dark velvet fur. Its head is the one hard thing on it: a
@@ -828,3 +828,120 @@ FALL.rockjaw = {
     [0.84, (V, v, t) => { Sfx.play('rjDig'); Fx.dust({ x: v.x - 12, y: v.u.y, dir: -1, n: 3, t0: t }); }],
     [1.0, () => Sfx.play('rjThud')]],
 };
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) the Rockjaw's renewal
+// Earth and the amber in its plate's seams. Grit lifts off the floor and shakes while it winds up; the butts drive a
+// blunt fan of slate off his guard; the spade claws throw real clods in an arc of dirt; the bite is two rows of stone
+// teeth; the wrench tears sideways; the burrow leaves a furrow across the floor and comes up through a crown of earth;
+// the hammer splits the floor in a row of slabs that runs on past him. Its old effects stay under these.
+{
+  const X = A1FX, AM = ['#fff2d0', '#ffb040', '#e07018', '#8a3a0a', '#3a1604'], SL = [RJ_SLATE[0], RJ_SLATE[2], RJ_SLATE[3], RJ_SLATE[5]], ER = [RJ_STONE[0], RJ_STONE[2], RJ_STONE[4], '#b89a70'], DUST = ['#c0a888', '#8f7a60', '#5c4c3c'];
+  // the wind-up: grit and small stones lifted off the floor round it, shivering, then drawn to the head as the seams glow
+  FX_KINDS.a1rjLift = (q, e, u) => {
+    const c = X.at(e), fy = e.v ? e.v.u.y : e.fy;
+    for (let i = 0; i < e.n; i++) {
+      const h = j => hash2(i, j, e.seed), k = clamp((u - h(1) * 0.3) / 0.7, 0, 1); if (k <= 0 || k >= 1) continue;
+      const x0 = c.x + (h(2) - 0.5) * e.r * 2.4, up = smooth(Math.min(1, k * 1.7)) * (6 + h(3) * e.r * 0.9), pull = easeIn(clamp((k - 0.55) / 0.45, 0, 1));
+      const x = lerp(x0 + (hash2(Math.floor(u * 40), i, 3) < 0.5 ? 1 : 0), c.x, pull), y = lerp(fy - up, c.y, pull);
+      if (pull > 0.1) X.ln(q, lerp(x0, c.x, pull - 0.1), lerp(fy - up, c.y, pull - 0.1), x, y, AM[2], 0.75);
+      X.chunk(q, x, y, 2 + 2 * h(4), i + Math.floor(u * 9), ER);
+    }
+    if (u > 0.45) { const s = (u - 0.45) / 0.55; X.shard(q, c.x - 5 * s, c.y, 0, 10 * s, 3, [null, AM[2], AM[1], AM[0]]); X.shard(q, c.x, c.y - 5 * s, 90, 10 * s, 3, [null, AM[2], AM[1], AM[0]]); }
+  };
+  // a butt: a blunt fan of slate driven out the way the head came, round a hot amber heart
+  FX_KINDS.a1rjKnock = (q, e, u, dt) => {
+    const go = easeOut(Math.min(1, u * 2.2)), k = clamp((u - 0.4) / 0.6, 0, 1);
+    if (u < 0.2) for (let i = 0; i < 5; i++) X.shard(q, e.x, e.y, i * 72 + e.seed * 40, e.r * (0.7 + 0.5 * hash2(i, 7, e.seed)), e.r * 0.6, [null, AM[1], AM[0], '#ffffff'], 1);
+    for (let i = 0; i < 6; i++) { const f = i / 5 - 0.5, an = f * 150 + (hash2(i, 1, e.seed) - 0.5) * 16, L = e.r * (1.1 - Math.abs(f) * 0.5) * (1 - k * 0.8), d = e.r * (0.3 + 0.8 * go), c = Math.cos(an * D2R) * e.dir, s = Math.sin(an * D2R);
+      X.shard(q, e.x + c * d, e.y + s * d, Math.atan2(s, c) / D2R, L, e.r * 0.4, u < 0.12 ? [AM[2], AM[1], AM[0], '#ffffff'] : SL, 1 - k); }
+    X.debris(q, { x: e.x, y: e.y, n: e.big ? 9 : 4, sp: e.big ? 120 : 80, up: 100, dir: e.dir, fy: e.fy, size: 4, seed: e.seed + 2 }, dt, SL);
+  };
+  // a throw of the claws: the floor torn out in an arc of dirt, heavy clods at its front, breaking over his face
+  FX_KINDS.a1rjThrow = (q, e, u, dt) => {
+    const k = clamp(dt / e.fly, 0, 1), cx = (e.x + e.tx) / 2, top = Math.min(e.y, e.ty) - 10, B = s => { const i = 1 - s; return [i * i * e.x + 2 * i * s * cx + s * s * e.tx, i * i * e.y + 2 * i * s * top + s * s * e.ty]; };
+    const tail = clamp((dt - e.fly * 0.6) / 0.28, 0, 1), N = 26;
+    for (let i = 0; i < N; i++) { const s = i / (N - 1); if (s > k || s < tail) continue; const p = B(s), w = 2 + 5 * Math.sin(Math.PI * Math.min(1, (s - tail) / Math.max(0.05, k - tail))); X.puff(q, p[0], p[1], w, tail * 0.5, DUST, e.seed + i); }
+    for (let i = 0; i < e.n; i++) { const h = j => hash2(i, j, e.seed), s = k * (0.55 + 0.45 * h(1)); if (k >= 1) break; const p = B(s); X.chunk(q, p[0] + (h(2) - 0.5) * 9, p[1] + (h(3) - 0.5) * 11, 2 + 3 * h(4), i + Math.floor(dt * 30), ER); }
+    if (dt > e.fly) { const b = dt - e.fly; X.debris(q, { x: e.tx, y: e.ty, n: e.n, sp: 70, up: 60, dir: e.dir, fy: e.fy, size: 4, seed: e.seed + 4, lie: 0.5 }, b, ER); if (b < 0.35) for (let i = 0; i < 5; i++) X.puff(q, e.tx + e.dir * b * 40 * hash2(i, 2, e.seed) + (hash2(i, 5, e.seed) - 0.5) * 14, e.ty + (hash2(i, 6, e.seed) - 0.5) * 16, 5 + 12 * b, b / 0.35, DUST, e.seed + i); }
+  };
+  // the jaws: two rows of stone teeth, five above and four below, shut through him; torn: the rows dragged off aside
+  FX_KINDS.a1rjJaws = (q, e, u, dt) => {
+    const shut = easeIn(clamp(dt / 0.05, 0, 1)), k = clamp((u - 0.35) / 0.65, 0, 1), slide = e.torn ? -e.dir * 22 * easeOut(u) : 0;
+    if (e.torn) for (let r = 0; r < 3; r++) X.band(q, e.x, e.y + (r - 1) * 7, 24, 4, e.dir > 0 ? 150 : 150, 260, 0.5, e.dir, [AM[0], '#c0a888', '#8f7a60'], u, e.seed + r);
+    for (const s of [-1, 1]) for (let i = 0; i < (s < 0 ? 4 : 3); i++) {
+      const n = s < 0 ? 4 : 3, f = i / (n - 1) - 0.5, x = e.x + f * e.r * 1.9 + slide * (1 + hash2(i, s + 2, e.seed) * 0.5), root = e.y + s * (e.r * (0.85 - Math.abs(f) * 0.3) + 10 * (1 - shut) + k * 5);
+      X.tooth(q, x, root, -s, e.r * (1.15 - Math.abs(f) * 0.5), 8 - Math.abs(f) * 3, [RJ_SLATE[0], dt < 0.1 ? AM[2] : RJ_SLATE[2], dt < 0.1 ? AM[0] : RJ_SLATE[4], dt < 0.1 ? '#ffffff' : AM[1]], 1 - k, -f * 4 + (e.torn ? -e.dir * 7 * u : 0));
+    }
+    if (dt > 0.04 && dt < 0.14) X.ln(q, e.x - e.r, e.y, e.x + e.r, e.y, '#ffffff', 1, 3);
+  };
+  // a crown of earth: splinters of the floor thrown up round the hole, amber at their feet, clods and a long roll of dust
+  FX_KINDS.a1rjCrown = (q, e, u, dt) => {
+    const rise = dt < 0.06 ? easeOut(dt / 0.06) : dt < 0.3 ? 1 : 1 - easeIn((dt - 0.3) / 0.35);
+    X.bank(q, { x: e.x, y: e.y, n: 8 + (e.r >> 1), w: e.r * 2, r: 4 + e.r * 0.09, rise: 10, seed: e.seed + 8 }, u, DUST);
+    if (rise > 0) for (const back of [1, 0]) for (let i = 0; i < 7; i++) { const f = i / 6 - 0.5, h = hash2(i, back, e.seed), L = e.r * (0.5 + 0.6 * h) * (back ? 1.15 : 0.7) * rise; if (L < 2) continue;
+      const x = e.x + f * e.r * 1.7; X.shard(q, x, e.y + (back ? -3 : 2) * (1 - Math.abs(f)), -90 + f * 70 + (h - 0.5) * 12, L, 5 + e.r * 0.12, ER); if (dt < 0.2) X.shard(q, x, e.y, -90 + f * 70, L * 0.4, 3, [null, AM[2], AM[1], AM[0]]); }
+    X.debris(q, { x: e.x, y: e.y - 6, n: 6 + (e.r >> 2), sp: 50 + e.r * 2.4, up: 130 + e.r * 2, fy: e.y + 2, size: 5.5, w: e.r, seed: e.seed + 1, lie: 0.7 }, dt, ER);
+  };
+  // slabs heaved up one after another, running on from where the hammer struck
+  FX_KINDS.a1rjRow = (q, e, u, dt) => {
+    for (let i = 0; i < e.n; i++) { const a = dt - i * 0.045; if (a < 0) continue; const h = hash2(i, 1, e.seed), up = a < 0.06 ? easeOut(a / 0.06) : a < 0.28 ? 1 : 1 - easeIn((a - 0.28) / 0.3); if (up <= 0) continue;
+      const x = e.x + e.dir * i * 12, L = (26 - i * 2.6) * (0.8 + 0.4 * h) * up; X.shard(q, x, e.y + (h - 0.5) * 5, -90 + e.dir * (24 + h * 14), L, 9, i % 2 ? ER : SL); X.shard(q, x - e.dir * 4, e.y + 1, -90 - e.dir * 14, L * 0.5, 6, ER); if (a < 0.16) X.shard(q, x, e.y, -90 + e.dir * 24, L * 0.45, 4, [null, AM[2], AM[1], AM[0]]); }
+    X.debris(q, { x: e.x + e.dir * 12, y: e.y - 6, n: 10, sp: 130, up: 150, dir: e.dir, fy: e.y + 2, size: 5, seed: e.seed + 5, lie: 0.7 }, dt, SL);
+  };
+  FX_KINDS.a1rjCracks = (q, e, u, dt) => X.cracks(q, e, u, dt, AM);
+  // the furrow its tunnel leaves: the floor humped and split along the way it went, sinking back
+  FX_KINDS.a1rjFurrow = (q, e, u, dt) => {
+    const n = Math.abs(e.x1 - e.x0), d = Math.sign(e.x1 - e.x0) || 1, gone = clamp((u - 0.55) / 0.45, 0, 1);
+    for (let i = 0, w = 0; i < n; i += 4 + w) {
+      const h = hash2(i, 1, e.seed), g = hash2(i, 2, e.seed), a = dt - (i / n) * e.run, x = e.x0 + d * i, y = lerp(e.y0, e.y1, i / n) + (hash2(i, 3, e.seed) - 0.5) * 5; w = Math.floor(h * 6); if (a < 0) continue;
+      if (gone < 0.3 + 0.7 * g) { X.ln(q, x - 3, y + 2, x + 4, y + 1 + g * 2, RJ_STONE[0], 1, g > 0.6 ? 2 : 1); if (g < 0.35) X.ln(q, x, y + 1, x + (h - 0.5) * 12, y + (g < 0.18 ? -5 : 6), RJ_STONE[0]); }
+      const up = (a < 0.1 ? a / 0.1 : 1 - clamp(a / 0.9, 0, 1) * 0.5 - gone * 0.5) * (2 + 9 * h * g); if (up > 2.2 && h > 0.25) X.shard(q, x, y + 1, -90 - d * (50 * g - 10), up + 2, 4 + 4 * g, ER);
+      X.shard(q, e.x0 + d * i, y + 1, -90 - d * (20 + 30 * h), up + 2, 5, ER); X.ln(q, e.x0 + d * i, y + 2, e.x0 + d * (i + 4), y + 2, RJ_STONE[0]); }
+  };
+  FX_FLOOR.add('a1rjCracks'); FX_FLOOR.add('a1rjFurrow');
+  X.ghosts(ART.rockjaw, '#b06a2a', { rjLunge: [-0.6, 0.02], rjButt: [-0.1, 0.02], rjHammer: [-0.1, 0.02] });
+
+  const ax0 = ART.rockjaw.actFx;
+  ART.rockjaw.actFx = function (V, a, t, due, dir) {
+    ax0.call(this, V, a, t, due, dir);
+    const av = V.of(a.actor), id = a.id; if (!X.on || !av) return;
+    const G = [255, 160, 60], sd = 200 + ((a.t0 * 10) | 0), T0 = a.t0;
+    const lift = (k, T, life, ox, oy, r, n) => { if (due('43g' + k, T)) { Fx.kind('a1rjLift', { v: av, ox: dir * ox, oy, r, n, t0: T, life, seed: sd + n }); X.glow(V, { follow: av, r: r + 24, col: G, a: 0.22, t0: T, life, grow: true }); } };
+    const put = (k, T, kind, o, glow) => { if (due('43' + k, T)) { Fx.kind(kind, Object.assign({ dir, t0: T, seed: sd + k.length * 3 + k.charCodeAt(k.length - 1) }, o)); if (glow) X.glow(V, { x: o.tx || o.x, y: (o.ty || o.y) - 4, r: glow, col: G, a: 0.34, t0: T }); } };
+    const furrow = (k, T, x0, x1, y0, y1, run, life) => put(k, T, 'a1rjFurrow', { x0, x1, y0, y1, run, life, x: x0, y: y0 });
+    const hole = (k, T, x, y, r, life) => { put('h' + k, T, 'a1rjCrown', { x, y, r, life: 1.1 }, r * 2 + 20); put('i' + k, T, 'a1rjCracks', { x, y: y + 1, r: r * 1.6, n: 8, hot: 1.2, life }); };
+    if (id === 'rjHammer') X.trail(V, a, t, { pt: rjTip, len: 0.1, w: 9, T: [AM[0], '#c0a070', '#6e5f4b'], min: 26 });
+    a.blows.forEach((b, i) => {
+      if (a.done && i >= a.bi) return;
+      const c = X.hit(V, a, b, dir), L = b.L; if (!c) return;
+      if (id === 'rjButt') {
+        if (i < 2) lift('b' + i, L - 0.36, 0.34, 22, -18, 18, 9);
+        put('k' + i, L, 'a1rjKnock', { x: c.x, y: c.y, r: i === 2 ? 20 : 13, big: i === 2, fy: c.fy + 2, life: i === 2 ? 0.8 : 0.6 }, i === 2 ? 52 : 34);
+        if (i === 2) put('kc', L, 'a1rjCracks', { x: c.fx - dir * 14, y: c.fy + 1, r: 22, n: 5, hot: 0.7, life: 1.5 });
+      }
+      if (id === 'rjGrit') {
+        if (i === 0 || i === 3) lift('g' + i, L - 0.3, 0.24, 18, -4, 16, 8);
+        const near = i % 2 === 0 || i === 4;
+        put('t' + i, L - 0.1, 'a1rjThrow', { x: V.strikeAt(a).x + dir * (near ? 18 : 15), y: a.actor.y - 2, tx: c.x + dir * 2, ty: c.y - 3, fy: c.fy + 2, fly: 0.1, n: i === 4 ? 14 : 7, life: i === 4 ? 1.1 : 0.85 });
+      }
+      if (id === 'rjLunge') {
+        if (i === 0) lift('l', T0 + 0.02, 0.3, 18, -12, 18, 8);
+        put('j' + i, L - 0.04, 'a1rjJaws', { x: c.x + dir * 3, y: c.y, r: i ? 12 : 13, torn: i === 1, life: i ? 0.42 : 0.34 }, 40);
+      }
+      if (id === 'rjBurrow') {
+        const x = c.fx - dir * 30; lift('d', T0 + 0.3, 0.6, 14, -6, 24, 14);
+        furrow('f', T0 + 1.1, a.actor.x + dir * 8, x, a.actor.y, c.fy, 0.75, 2.6); hole('b', L - 0.1, x, c.fy + 1, 30, 2.4);
+        put('j', L - 0.03, 'a1rjJaws', { x: c.x + dir * 3, y: c.y, r: 14, life: 0.34 }); furrow('h', L + 0.9, x, a.actor.x, c.fy, a.actor.y, 0.5, 1.8); put('u', L + 1.4, 'a1rjCrown', { x: a.actor.x + dir * 8, y: a.actor.y + 1, r: 16, life: 0.9 });
+      }
+      if (id === 'rjDeep') {
+        const st = V.strikeAt(a), x = i ? st.x + 2 * (a.target.x - st.x) - dir * 6 : c.fx - dir * 30;
+        if (!i) { lift('d', T0 + 0.25, 0.6, 14, -6, 24, 14); furrow('f', T0 + 1.0, a.actor.x + dir * 8, x, a.actor.y, c.fy, 0.6, 2.4); }
+        hole('b' + i, L - 0.1, x, c.fy + 1, i ? 34 : 15, i ? 2.4 : 1.4); put('j' + i, L - 0.03, 'a1rjJaws', { x: c.fx + (i ? dir * 6 : -dir * 4), y: c.y, r: i ? 15 : 11, dir: i ? -dir : dir, life: 0.34 });
+      }
+      if (id === 'rjHammer') {
+        lift('m', L - 0.8, 0.72, 2, -44, 30, 18);
+        put('mk', L, 'a1rjKnock', { x: c.x, y: c.y, r: 18, big: true, fy: c.fy + 2, life: 0.7 }, 60); put('mr', L, 'a1rjRow', { x: c.fx - dir * 14, y: c.fy + 2, n: 7, life: 1.4 }); put('mc', L, 'a1rjCracks', { x: c.fx - dir * 14, y: c.fy + 1, r: 46, n: 7, hot: 1.2, life: 2.2 });
+      }
+    });
+  };
+}

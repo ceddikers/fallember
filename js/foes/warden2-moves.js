@@ -34,8 +34,8 @@ const bw2Beat = (at, keys, o = {}) => Object.assign({ at, input: 'guard', wt: 6,
 Object.assign(MOVES, {
   bw2Pend: {
     name: 'Pendulum', who: 'bwtall', reach: 34, delay: 1.3, plan: bw2Row,
-    lead: [[0.42, 'tWalk1', 0.42], [0.86, 'tWalk2', 0.44, 'lin'], [1.26, 'pdSet', 0.4, 'out'], [1.8, 'pdLet', 0.54, 'out']],
-    blows: [0, 1, 2, 3].map(i => bw2Beat(2.5 + i * 0.8, [[-0.18, i % 2 ? 'pdFwd' : 'pdBack', 0.16], [0, i % 2 ? 'pdBack2' : 'pdFwd2', 0.08, 'in']], { wt: 8, str: 0.62, sfx: 'bwToll', pend: i })),
+    lead: [[0.42, 'tWalk1', 0.42], [0.86, 'tWalk2', 0.44, 'lin'], [1.2, 'pdSet', 0.34, 'out'], [1.5, 'pdPump1', 0.28], [1.82, 'pdLet', 0.32], [2.12, 'pdPump2', 0.3]],
+    blows: [0, 1, 2, 3].map(i => bw2Beat(2.5 + i * 0.8, [[-0.18, i % 2 ? 'pdFwd' : 'pdBack', 0.2], [0, i % 2 ? 'pdBack2' : 'pdFwd2', 0.12, 'in'], [0.22, i % 2 ? 'pdHangB' : 'pdHangF', 0.22, 'out']], { wt: 8, str: 0.62, sfx: 'bwToll', pend: i })),
     tail: [[0.6, 'pdReel', 0.5, 'out'], [1.2, 'tBackA', 0.6], [1.7, 'idle', 0.5, 'out']], end: 1.72,
   },
   bw2Ring: {
@@ -68,14 +68,14 @@ Object.assign(MOVES, {
   },
   bw2Last: {
     name: 'Last Peal', who: 'bwquick', ranged: true, stay: true, delay: 1.2, plan: bw2Row,
-    lead: [[0.4, 'lpBreath', 0.4], [1.0, 'p5A', 0.6, 'out'], [1.4, 'p5B', 0.4]],
-    blows: [0, 1, 2, 3, 4].map(i => bw2Beat(2.1 + i * 0.8, [[-0.14, i % 2 ? 'p5B' : 'p5A', 0.1], [0, i % 2 ? 'lpRing2' : 'lpRing1', 0.06, 'in']], { wt: 8, str: 0.25, mag: 0.55, sfx: 'bwPeal', last: i })),
-    tail: [[0.5, 'lpSpent', 0.5, 'out'], [1.4, 'lpSpent', 0.9], [1.9, 'qidle', 0.5, 'out']], end: 1.9,
+    lead: [[0.4, 'lpBreath', 0.4], [1.0, 'p5A', 0.6, 'out'], [1.36, 'p5B', 0.36], [1.74, 'lpSink', 0.36]],
+    blows: [0, 1, 2, 3, 4].map(i => bw2Beat(2.1 + i * 0.8, [[-0.14, i % 2 ? 'p5B' : 'p5A', 0.2, 'out'], [0, i % 2 ? 'lpRing2' : 'lpRing1', 0.1, 'in'], [0.26, 'lpSag', 0.24, 'out']], { wt: 8, str: 0.25, mag: 0.55, sfx: 'bwPeal', last: i })),
+    tail: [[0.46, 'lpPant2', 0.46, 'out'], [0.68, 'lpPant', 0.22], [0.92, 'lpPant2', 0.24], [1.14, 'lpPant', 0.22], [1.4, 'lpSpent', 0.26], [1.9, 'qidle', 0.5, 'out']], end: 1.9,
   },
 });
 // one blow for each of them standing, the nearest first; the rest dropped
 function bw2Row(F, a) {
-  const row = F.living('hero').slice().sort((p, q) => q.x - p.x), each = a.blows.filter(b => b.def.bw2Each);
+  const row = foeRow(F, F.living('hero'), a), each = a.blows.filter(b => b.def.bw2Each);
   a.blows = a.blows.filter(b => !b.def.bw2Each || each.indexOf(b) < row.length);
   let i = 0; for (const b of a.blows) if (b.def.bw2Each) b.tgt = row[i++];
   a.target = (a.blows.find(b => b.tgt) || {}).tgt || a.target;

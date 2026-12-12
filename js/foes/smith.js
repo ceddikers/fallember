@@ -302,8 +302,8 @@ function esRig(p0) {
   G.belt = { x: G.pel.x - 9, y: y + 1 };
   G.anvilBelt = { x: G.pel.x - 20, y: y + 26 };
   const an = clamp(p.an, 0, 1), lift = Math.sin(an * Math.PI) * 16;
-  G.fs = p.fl > 0.5 ? 1 : -1;          // (ax, blx, fgx: toward the party, whichever way he faces)
-  G.anvil = { x: lerp(G.anvilBelt.x, G.fs * p.ax + sx, an), y: Math.min(0, lerp(G.anvilBelt.y, p.ay, an) - lift) };
+  G.fs = p.fl > 0.5 ? 1 : -1;          // (ax, blx, fgx: toward the party, whichever way he faces; v0.89.1: set down, they stay put when his hips shift, sx)
+  G.anvil = { x: lerp(G.anvilBelt.x, G.fs * p.ax, an), y: Math.min(0, lerp(G.anvilBelt.y, p.ay, an) - lift) };
   G.anvilFace = { x: G.anvil.x + 2.4, y: G.anvil.y - 12.4 };
   G.tongs = p.tg >= 0.5 ? castAt(G.handL, p.ta)(p.tl + 1.5) : null;
   G.ladle = p.ld >= 0.5 ? castAt(G.handL, p.la)(19) : null;
@@ -311,7 +311,7 @@ function esRig(p0) {
   // the forge: on his back, or set on the floor in front (between, carried round low in both hands). Tipped (ft), it
   // turns on its front bottom corner, so that corner stays on the floor
   const fg = clamp(p.fg, 0, 1);
-  G.forgeAt = { x: lerp(G.forgeO.x, sx + G.fs * p.fgx, fg), y: lerp(G.forgeO.y, 0, fg) - Math.sin(fg * Math.PI) * 10 };
+  G.forgeAt = { x: lerp(G.forgeO.x, G.fs * p.fgx, fg), y: lerp(G.forgeO.y, 0, fg) - Math.sin(fg * Math.PI) * 10 };
   G.forgeA = lerp(0, p.ft, fg);
   if (G.forgeA > 0.5) { const a = G.forgeA * D2R; G.forgeAt.x += 12 * (1 - Math.cos(a)); G.forgeAt.y -= 12 * Math.sin(a); }
   const h = 38; G.door = { x: G.forgeAt.x - 0.5, y: G.forgeAt.y - h + 16.5 };
@@ -412,7 +412,7 @@ ART.smith = {
     if (lit > 0.5) castHead(ESK, G, ESK.head, ch, p.tip); else castHead(ESK, G, ESK.headDark, ch, p.tip);
     // the pack's straps over the shoulders; the bellows tucked under the near arm (or set on the floor)
     if (onBack) { prPart(); prCap({ x: G.forgeAt.x + 12, y: G.forgeAt.y - 34 }, { x: G.sF.x + 2, y: G.sF.y - 1 }, 1.2, 1.2, R.boot); prPart(); prCap({ x: G.sF.x + 2, y: G.sF.y - 1 }, { x: ux + 10, y: y - 14 }, 1.2, 1.2, R.boot); }
-    { const bl = clamp(p.bl, 0, 1), n = { x: lerp(ux + 23, G.fs * p.blx + G.sx, bl), y: lerp(y - 21, -5, bl) - Math.sin(bl * Math.PI) * 6 }; esBellows(n, lerp(200, 180, bl), 17, 5.5, p.bp, R); }
+    { const bl = clamp(p.bl, 0, 1), n = { x: lerp(ux + 23, G.fs * p.blx, bl), y: lerp(y - 21, -5, bl) - Math.sin(bl * Math.PI) * 6 }; esBellows(n, lerp(200, 180, bl), 17, 5.5, p.bp, R); }
     if (anOn && front) drawAnvil();
     if (!onBack) FG = esForge(G.forgeAt, G.forgeA, 1, lit, R, p.fk, G.forgeA > 30 ? 0 : 1);
     if (hamOn && !hamBehind) esHammer(G.hand, p.ha, ES_HAM - p.gsl, p.hb + p.gsl, R, H);
@@ -629,6 +629,180 @@ ART.smith.poses = ES_POSES;
     P['mwStrikeF' + i] = A(Object.assign({}, MW, { mwb: i + 1, rHx: 0, rHy: -52, ha: 32, l2: 16, lean: 5, drop: 4, tip: 12, ff: 14, fb: -12 }));
   }
 })();
+// (v0.89.1, plan 43) His weight in every blow. The poses above set the arms; this sets the rest of him, so that no
+// swing is an arm moving alone: the hips go back over the rear foot and the front heel comes up before a blow, then the
+// hips drive through onto the front foot and he sinks with it. Each row: a pose, then what changes. F, B: where the feet
+// stand on the floor (the hips move over them, they don't slide). The hands stay where the pose put them, so hammer,
+// tongs and ladle still meet what they met; hx, hy move them as well, and rel lets them go with the body.
+function esBody(list) {
+  const P = ES_POSES;
+  for (const [names, o] of list) for (const n of names.split(' ')) {
+    const p = P[n], q = Object.assign({}, p, o), k = o.rel ? 0 : 1, dx = k * ((p.sx - q.sx) + (p.lean - q.lean) * 0.5) + (o.hx || 0), dy = k * (p.drop - q.drop) + (o.hy || 0);
+    q.rHx += dx; q.lHx += dx; q.rHy += dy; q.lHy += dy;
+    if (o.F != null) q.ff = o.F - q.sx;
+    if (o.B != null) q.fb = o.B - q.sx;
+    for (const x of ['rel', 'hx', 'hy', 'F', 'B']) delete q[x];
+    P[n] = q;
+  }
+}
+{
+  const P = ES_POSES, as = (to, from, o) => { P[to] = Object.assign({}, P[from], o); };
+  // (poses only these moves use, made from the ones above)
+  as('rhUp3', 'rhUp'); as('rhReb', 'rhHitF', { rHy: -60, ha: 6 }); as('rhSwB', 'rhSet', { an: 0.35 });
+  as('kkReb', 'kkDownF', { ha: 12 }); as('kkCrouch', 'kkSet', { an: 1 });
+  as('hsBatW', 'hsBatF', { ha: -120, rHx: 4, rHy: -72 });
+  as('spReb', 'spHold', { ha: 14 }); as('spUp0', 'spSet', { rHx: 10, rHy: -70, ha: -60, l2: 14 });
+  as('blUp3', 'blUp'); as('blStamp3', 'blStamp');
+  as('ctReb', 'ctSmashF', { ha: 40 });
+  as('tmOut', 'tmStrikeF');
+  as('bdHeave', 'bdGrip', { rHx: -6, rHy: -72 }); as('bdOver', 'bdCutF', { ha: 34 });
+  as('sgHeave', 'sgUnstrap'); as('sgRoar', 'sgWatch');
+  // (the cut goes from the one farthest back to the nearest: the blade is hauled on round, lower each time)
+  P.mwCut.ha = -5; as('mwCutF', 'mwHold', { ha: -2 }); as('mwGive1', 'mwHold', { ha: -10 }); as('mwSweep', 'mwHold', { ha: 10 }); as('mwGive2', 'mwHold', { ha: 2 }); P.mwHold.ha = 25;
+  esBody([
+    // Smith's Rhythm: the taps bob him; each strike is a bigger heave, and for the third both feet leave the floor
+    ['rhSwB', { sx: -4, lean: -6, drop: 3, lHx: -6, lHy: -44, rel: 1, B: -12 }],
+    ['rhSet', { sx: 5, lean: 9, drop: 9, tip: 12, F: 17, B: -12 }],
+    ['rhTap0 rhTap1 rhTap2 rhTap'.split(' ').filter(n => P[n]).join(' '), { sx: 3, lean: 5, drop: 5, tip: 12, F: 15, B: -12 }],
+    ['rhLift', { sx: 0, lean: 1, drop: 2, tip: 6, F: 15, B: -12 }],
+    ['rhUp', { sx: -6, lean: -8, drop: 4, tip: -12, F: 15, ffy: 5, B: -13, rel: 1, hx: 3 }],
+    ['rhUp3', { sx: -3, lean: -9, drop: -1, tip: -16, air: 7, F: 17, ffy: 3, B: -11, rel: 1, hx: 2 }],
+    ['rhHit', { sx: 8, lean: 12, drop: 9, tip: 16, F: 22, B: -13, fby: 2, aps: 5 }],
+    ['rhReb', { sx: 6, lean: 8, drop: 6, tip: 10, F: 22, B: -13, aps: -2 }],
+    ['rhHitF', { sx: 6, lean: 9, drop: 8, tip: 14, F: 22, B: -13 }],
+    ['rhPick', { sx: -4, lean: -6, drop: 5, F: 12, B: -13, rel: 1 }],
+    // Anvil Kick: a knee to the chest, the whole leg behind the shove; then up off the floor and down on it
+    ['kkSwing', { sx: -4, lean: -6, drop: 4, F: 11, B: -12, rel: 1 }],
+    ['kkSet', { sx: 4, lean: 9, drop: 9, tip: 12, F: 13, B: -12 }],
+    ['kkFoot', { sx: -8, lean: -9, drop: 3, tip: 4, F: 5, ffy: 21, B: -11, rel: 1, hx: -2 }],
+    ['kkShove', { sx: 5, lean: 1, drop: 4, tip: 10, F: 29, ffy: 8, B: -12, fby: 3, rel: 1, aps: 4 }],
+    ['kkSkid', { sx: 8, lean: 8, drop: 6, tip: 8, F: 22, B: -12, fby: 4, rel: 1 }],
+    ['kkW1 kkW2', { lean: 7, drop: 2, tip: 4, rel: 1 }],
+    ['kkUp', { sx: -3, lean: -10, drop: -1, tip: -16, air: 8, F: 14, ffy: 5, B: -11, rel: 1, hx: 2 }],
+    ['kkDown', { sx: 5, lean: 12, drop: 12, tip: 18, F: 20, B: -16, aps: 5 }],
+    ['kkReb', { sx: 2, lean: 7, drop: 8, tip: 10, F: 20, B: -16, aps: -2 }],
+    ['kkDownF', { sx: 3, lean: 10, drop: 11, tip: 16, F: 20, B: -16 }],
+    ['kkYank', { sx: -6, lean: -8, drop: 6, F: 11, B: -14, rel: 1 }],
+    // Horseshoes: thrown from the hips, underarm; the bat with a step into it
+    ['hsDraw', { sx: -3, lean: -6, drop: 2, F: 11, B: -12 }],
+    ['hsReady', { sx: -1, lean: 2, drop: 2 }],
+    ['hsSwB hsSwB2', { sx: -6, lean: -5, drop: 7, tip: 4, F: 14, ffy: 3, B: -12, rel: 1 }],
+    ['hsToss hsToss2', { sx: 6, lean: 9, drop: 3, F: 17, B: -11, fby: 5, rel: 1, hx: -6 }],
+    ['hsTossF hsTossF2', { sx: 5, lean: 5, drop: 1, tip: -6, F: 17, B: -10, fby: 6, rel: 1, hx: -5, hy: -3 }],
+    ['hsFlip', { sx: -1, lean: -5, drop: -1, tip: -18, F: 13, B: -10, rel: 1, hy: -4 }],
+    ['hsCock', { sx: -9, lean: -9, drop: 5, tip: -8, F: 7, ffy: 9, B: -14, rel: 1 }],
+    ['hsBat', { sx: 8, lean: 8, drop: 6, tip: 4, F: 23, B: -13, fby: 3, aps: 5 }],
+    ['hsBatF', { sx: 10, lean: 8, drop: 5, tip: 6, F: 23, B: -11, fby: 7, rel: 1, hx: -4 }],
+    ['hsBatW', { sx: 8, lean: 3, drop: 5, tip: 4, F: 23, B: -11, fby: 5, rel: 1 }],
+    ['hsRest', { sx: 2, lean: 2, drop: 3, F: 14, B: -11 }],
+    // Rivet Shot: a blow with the shoulder in it each time, the last with a step
+    ['rvDraw', { sx: -3, lean: -5, drop: 2, B: -12 }],
+    ['rvHold', { sx: 0, lean: 3, drop: 3, F: 14, B: -12 }],
+    ['rvCock rvCock1 rvCock2', { sx: -3, lean: -5, drop: 3, F: 14, B: -12 }],
+    ['rvCock3', { sx: -6, lean: -8, drop: 4, tip: -2, F: 14, ffy: 6, B: -13, rHx: 2, rHy: -78, ha: -90 }],
+    ['rvHit0 rvHit1 rvHit2', { sx: 3, lean: 6, drop: 5, tip: 12, F: 14, B: -12, aps: 3 }],
+    ['rvHitF0 rvHitF1 rvHitF2', { sx: 3, lean: 6, drop: 6, tip: 12, F: 14, B: -12 }],
+    ['rvHit3', { sx: 6, lean: 10, drop: 8, tip: 14, F: 20, B: -13, aps: 5 }],
+    ['rvHitF3', { sx: 7, lean: 11, drop: 9, tip: 16, F: 20, B: -13, fby: 2 }],
+    ['rvDone', { sx: 2, lean: 2, drop: 3, tip: -4, F: 14, B: -12 }],
+    // Spark Shower: hauled up over him, on his toes, and down with all of him; then he leans back to watch it fall
+    ['spSet', { sx: 3, lean: 8, drop: 8, tip: 12, F: 13, B: -12 }],
+    ['spUp0', { sx: -3, lean: -2, drop: 7, F: 13, B: -13, rel: 1 }],
+    ['spUp', { sx: -5, lean: -11, drop: -2, tip: -20, air: 5, F: 14, ffy: 5, B: -11, rel: 1, hx: 2 }],
+    ['spStrike', { sx: 2, lean: 12, drop: 13, tip: 18, F: 20, B: -17, aps: 6 }],
+    ['spReb', { sx: -2, lean: 5, drop: 8, tip: 4, F: 20, B: -17, aps: -3 }],
+    ['spHold', { sx: -3, lean: 2, drop: 6, tip: -4, F: 19, B: -16 }],
+    ['spLook', { sx: -7, lean: -9, drop: 4, tip: -20, F: 12, B: -14, lHx: 20, lHy: -86, rel: 1 }],
+    ['spLook2', { sx: -4, lean: -5, drop: 4, tip: -12, F: 12, B: -14, rel: 1 }],
+    ['spPick', { sx: -4, lean: -6, drop: 4, F: 11, B: -12, rel: 1 }],
+    // Bellows Kick: all his weight on each stamp, the third from a jump; he digs in against the flame's push
+    ['blSet', { sx: 3, lean: 9, drop: 8, tip: 12, B: -12 }],
+    ['blUp', { sx: -4, lean: -6, drop: 1, F: 18, ffy: 22, B: -10, rel: 1 }],
+    ['blStamp', { sx: 8, lean: 7, drop: 8, tip: 12, F: 27, ffy: 4, B: -10, fby: 5, rel: 1, aps: 4 }],
+    ['blUp3', { sx: 2, lean: -7, drop: -2, air: 8, tip: -2, F: 22, ffy: 18, B: -5, fby: 2, rel: 1 }],
+    ['blStamp3', { sx: 12, lean: 8, drop: 13, tip: 16, F: 27, ffy: 4, B: -8, fby: 8, rel: 1, aps: 6 }],
+    ['blTurn0', { sx: 2, lean: -4, drop: 7, tip: -4, F: 12, B: -12, rel: 1 }],
+    ['blTurn', { sx: 4, lean: 10, drop: 8, tip: 14, F: 17, B: -13, rel: 1 }],
+    ['blBrace', { sx: 8, lean: 13, drop: 10, tip: 16, F: 21, B: -14, rel: 1, aps: 4 }],
+    ['blBrace2', { sx: 5, lean: 10, drop: 8, tip: 18, F: 21, B: -14, rel: 1, aps: 1 }],
+    ['blPick', { sx: -2, lean: 5, drop: 5 }],
+    // Casting: the ladle is heavy; he carries it through his hips, backs off a step, and comes down on the casting
+    ['ctDip', { sx: -4, lean: -6, drop: 3, F: 12, B: -12 }],
+    ['ctDip2', { sx: -4, lean: -7, drop: 5, F: 12, B: -12 }],
+    ['ctLift', { sx: 1, lean: 0, drop: 5, tip: 8, F: 15, B: -13 }],
+    ['ctPour', { sx: 7, lean: 11, drop: 8, tip: 16, F: 20, B: -13, fby: 2 }],
+    ['ctDrop', { sx: -5, lean: -4, drop: 4, tip: 8, F: 14, B: -14, rel: 1 }],
+    ['ctUp', { sx: -3, lean: -11, drop: -2, tip: -18, air: 8, F: 14, ffy: 5, B: -11, rel: 1, hx: 2 }],
+    ['ctSmash', { sx: 9, lean: 13, drop: 13, tip: 20, F: 24, B: -14, aps: 6 }],
+    ['ctReb', { sx: 6, lean: 8, drop: 9, tip: 12, F: 24, B: -14, aps: -2 }],
+    ['ctSmashF', { sx: 7, lean: 11, drop: 12, tip: 18, F: 24, B: -14 }],
+    // Tongs: a lunge, then he hauls on them with his whole back, hips against it
+    ['tgSet', { sx: -4, lean: -3, drop: 5, F: 14, B: -13 }],
+    ['tgOut tgCatch', { sx: 9, lean: 11, drop: 9, tip: 12, F: 25, B: -14, fby: 3 }],
+    ['tgPull', { sx: -8, lean: -11, drop: 8, tip: -6, F: 18, ffy: 2, B: -17, rel: 1 }],
+    ['tgDoor', { sx: -5, lean: -6, drop: 6, tip: -12, F: 14, B: -16, rel: 1 }],
+    ['tgLet', { sx: 3, lean: 4, drop: 3, F: 14, B: -13, rel: 1 }],
+    // Temper: bent over the water skin; then the blow on his own chest rocks him, and he squares up behind it
+    ['tmLift', { sx: -2, lean: -3, drop: 0 }],
+    ['tmDip', { sx: 1, lean: 6, drop: 6, tip: 18, F: 13, B: -12 }],
+    ['tmDip2', { sx: 1, lean: 7, drop: 8, tip: 20, F: 13, B: -12 }],
+    ['tmBack', { sx: -2, lean: -7, drop: 3, tip: -10, F: 14, B: -14, rel: 1 }],
+    ['tmStrike', { sx: -1, lean: 1, drop: 7, tip: 6, F: 15, B: -15, aps: 3 }],
+    ['tmStrikeF', { sx: -5, lean: -5, drop: 6, tip: -8, F: 15, B: -15 }],
+    ['tmOut', { sx: 0, lean: -3, drop: 5, tip: -16, F: 16, B: -16, rHx: 28, rHy: -52, ha: 120, lHx: -14, lHy: -44, gsl: 8, rel: 1 }],
+    // Draw the Blade: it comes hard out of the forge; he leans back under it; one step and all of him behind the cut
+    ['bdReach', { sx: 2, lean: 6, drop: 5, F: 14, B: -12 }],
+    ['bdGrip', { sx: 3, lean: 8, drop: 8, tip: 2, F: 15, B: -12 }],
+    ['bdHeave', { sx: 0, lean: 2, drop: 6, tip: 8, F: 15, B: -13, rel: 1 }],
+    ['bdDraw', { sx: -4, lean: -8, drop: 1, tip: -18, F: 13, B: -12, rel: 1, hx: 2 }],
+    ['bdHold', { sx: -1, lean: -3, drop: 3, tip: -10, F: 14, B: -13, rel: 1 }],
+    ['bdRaise', { sx: -5, lean: -6, drop: 4, tip: -10, F: 14, B: -14, rel: 1 }],
+    ['bdTop', { sx: -8, lean: -12, drop: 3, tip: -18, F: 10, ffy: 10, B: -14, rel: 1, hx: 4 }],
+    ['bdCut', { sx: 12, lean: 14, drop: 13, tip: 18, F: 30, B: -14, fby: 3, aps: 7, hx: 3 }],
+    ['bdCutF', { sx: 13, lean: 15, drop: 15, tip: 20, F: 30, B: -14, fby: 4, hx: 3 }],
+    ['bdOver', { sx: 12, lean: 12, drop: 13, tip: 16, F: 30, B: -14, fby: 2, hx: 3 }],
+    ['bdBend', { sx: 5, lean: 3, drop: 9, tip: 6, F: 26, B: -14 }],
+    ['bdLook', { sx: 2, lean: -2, drop: 6, tip: 8, F: 24, B: -14 }],
+    ['bdThrow', { sx: 9, lean: 6, drop: 7, F: 22, B: -13, fby: 3, rel: 1, hx: 4 }],
+    ['bdThrowF', { sx: -2, lean: -7, drop: 3, F: 14, B: -14, rel: 1 }],
+    // Slag Wave: the forge is as heavy as he is: hips under it, then a knee up and a boot through it
+    ['sgUnstrap', { sx: -2, lean: 4, drop: 7, F: 13, B: -13 }],
+    ['sgSwing', { sx: -4, lean: -6, drop: 7, tip: 2, F: 13, B: -14, rel: 1, hx: 2 }],
+    ['sgSet', { sx: 4, lean: 12, drop: 12, tip: 14, F: 14, B: -14 }],
+    ['sgFoot', { sx: -9, lean: -11, drop: 3, tip: -4, F: 6, ffy: 26, B: -11, rel: 1, hx: -2 }],
+    ['sgKick', { sx: 7, lean: 1, drop: 4, tip: 10, F: 32, ffy: 18, B: -11, fby: 4, rel: 1, aps: 6 }],
+    ['sgKickF', { sx: 8, lean: 8, drop: 8, F: 22, B: -12, fby: 4, rel: 1 }],
+    ['sgWatch', { sx: 1, lean: -4, drop: 4, tip: -8, F: 15, B: -15, rel: 1 }],
+    ['sgWatch2', { sx: 3, lean: -1, drop: 6, tip: 0, F: 15, B: -15, rel: 1 }],
+    ['sgRoar', { sx: 1, lean: -8, drop: 5, tip: -20, F: 16, B: -16, rHx: 24, rHy: -62, lHx: -16, lHy: -60, rel: 1 }],
+    // Masterwork
+    ['mwWalk', { sx: -2, lean: -3, drop: 2, tip: -8, rel: 1 }],
+    ['mwSet', { sx: 5, lean: 11, drop: 11, tip: 14, F: 16, B: -13 }],
+    ['mwReady', { sx: 1, lean: 4, drop: 5, F: 15, B: -13 }],
+    ['mwTap0 mwTap1 mwTap2', { sx: 3, lean: 6, drop: 6, tip: 14, F: 15, B: -13 }],
+    ['mwLift0 mwLift1 mwLift2', { sx: 0, lean: 1, drop: 3, tip: 8, F: 15, B: -13 }],
+    ['mwHigh0', { sx: -5, lean: -7, drop: 3, tip: -4, F: 15, ffy: 4, B: -14, rel: 1, hx: 2 }],
+    ['mwHigh1', { sx: -6, lean: -9, drop: 2, tip: -10, F: 15, ffy: 6, B: -14, rel: 1, hx: 2, hy: -6, ha: -80 }],
+    ['mwHigh2', { sx: -3, lean: -10, drop: -2, tip: -16, air: 9, F: 15, ffy: 4, B: -12, rel: 1, hx: 2, hy: -10, ha: -100 }],
+    ['mwStrike0 mwStrike1 mwStrike2', { sx: 4, lean: 11, drop: 11, tip: 18, F: 19, B: -15, aps: 6 }],
+    ['mwStrikeF0 mwStrikeF1 mwStrikeF2', { sx: 3, lean: 9, drop: 9, tip: 14, F: 19, B: -15 }],
+    ['mwLiftB', { sx: 2, lean: 5, drop: 8, tip: 10, F: 16, B: -14 }],
+    ['mwRaise', { sx: -3, lean: -7, drop: 0, tip: -18, F: 13, B: -12, rel: 1 }],
+    ['mwTurn1', { sx: 1, lean: -2, drop: 4, tip: -4, F: 11, B: -11, rel: 1 }],
+    ['mwTurn2', { sx: -6, lean: -9, drop: 6, tip: -4, F: 12, ffy: 6, B: -14, rel: 1 }],
+    ['mwCoil', { sx: -10, lean: -12, drop: 10, tip: -4, F: 12, ffy: 3, B: -16, rel: 1 }],
+    ['mwCut', { sx: 13, lean: 15, drop: 14, tip: 14, F: 30, B: -15, fby: 4, aps: 8 }],
+    ['mwCutF', { sx: 14, lean: 16, drop: 16, tip: 16, F: 30, B: -15, fby: 5, aps: 3 }],
+    ['mwGive1', { sx: 8, lean: 9, drop: 12, tip: 10, F: 30, B: -15 }],
+    ['mwSweep', { sx: 13, lean: 15, drop: 16, tip: 18, F: 30, B: -15, fby: 4, aps: 5 }],
+    ['mwGive2', { sx: 8, lean: 8, drop: 12, tip: 12, F: 30, B: -15 }],
+    ['mwHold', { sx: 14, lean: 18, drop: 18, tip: 22, F: 30, B: -15, fby: 6, aps: 7 }],
+    ['mwRed', { sx: 7, lean: 8, drop: 12, tip: 18, F: 28, B: -15 }],
+    ['mwCool', { sx: 5, lean: 6, drop: 10, tip: 22, F: 26, B: -15 }],
+    ['mwCrumble', { sx: 1, lean: 3, drop: 7, tip: 20, F: 18, B: -14 }],
+    ['mwPick', { sx: -4, lean: -6, drop: 4, F: 12, B: -13, rel: 1 }],
+  ]);
+}
 
 // ---------------------------------------------------------------- standing by
 // Every so often he turns the iron over and looks along its edge, then spits on it to hear it hiss. Aimed at, he takes

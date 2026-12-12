@@ -1,5 +1,5 @@
 ﻿'use strict';
-// Fogfang (area 1 act 2): how it is drawn, how it moves, and its effects. docs/plan/16-monsters.md
+// Fogfang (area 1 act 2): how it is drawn, how it moves, and its effects. docs/plan/done/16-monsters.md
 //
 // "Grey wolves that come in threes and fade into the mist. High Evasion; the duelist's Marks pin them. One howls and
 // the others go first." A big lean wolf, near-black grey, its hackles a ragged ruff, its long tail fraying into
@@ -83,6 +83,9 @@ const FF_POSES = {
   // then it drops and darts in for one nip
   howlSit: ffPose({ yaw: 4, lean: -12, crouch: 6, sit: 0.8, bx: -3, neck: 40, head: 0, ear: 0.3, tail: 4, mouth: 0.1 }),
   howlUp: ffPose({ yaw: 4, lean: -24, crouch: 8, sit: 1, bx: -4, neck: 64, head: 44, ear: 0.5, tail: 0, mouth: 0.5 }),
+  // (v0.89.1, plan 43) the howl rolls through it: the chest fills and lifts it, the muzzle swings across the sky and back
+  howlSwell: ffPose({ yaw: 4, lean: -31, crouch: 4, sit: 1, bx: -6, neck: 76, head: 58, ear: 0.8, tail: 10, mouth: 0.85, hackle: 0.4 }),
+  howlRoll: ffPose({ yaw: 7, lean: -23, crouch: 10, sit: 1, bx: -2, neck: 60, head: 46, hyaw: -9, ear: 0.4, tail: -10, mouth: 0.5, hackle: 0.2 }),
   howlHold: ffPose({ yaw: 4, lean: -26, crouch: 8, sit: 1, bx: -4, neck: 70, head: 52, ear: 0.6, tail: -4, mouth: 0.65 }),
   howlDown: ffPose({ yaw: 2, lean: 4, crouch: 4, sit: 0.3, bx: -3, neck: 18, head: -12, ear: 1, hackle: 1, tail: 26, mouth: 0.3 }),
   dart0: ffPose({ adv: 0.12, yaw: 0, go: 1, run: 1, lean: 5, crouch: 2, neck: 8, head: -20, ear: 1, hackle: 1, tail: 40, mouth: 0.4 }),
@@ -107,6 +110,7 @@ const FF_POSES = {
   // the last: it comes up out of the fog further off, coiled, and leaps
   fFar: ffPose({ adv: 0.55, yaw: 0, lean: -2, crouch: 8, sit: 0.5, bx: -5, neck: 10, head: -4, ear: 1, hackle: 1, tail: 10, mouth: 0.4, mist: 1 }),
   fCoil: ffPose({ adv: 0.55, yaw: 0, lean: -3, crouch: 8, sit: 0.6, bx: -6, neck: 12, head: -2, ear: 1, hackle: 1, tail: 12, mouth: 0.6, hx: -1 }),
+  fCoil2: ffPose({ adv: 0.53, yaw: 0, lean: 2, crouch: 11, sit: 0.8, bx: -10, neck: 6, head: 2, ear: 1, hackle: 1, tail: 26, mouth: 0.8, hx: -2 }),
   fLeap: ffPose({ adv: 0.8, yaw: 0, lean: -4, lift: 9, air: 1, bx: 6, neck: 22, head: 6, ear: 1, hackle: 1, tail: 36, mouth: 1 }),
   fLast: ffPose({ adv: 1, yaw: 0, lean: 12, lift: 3, air: 1, bx: 6, neck: -6, head: -30, ear: 1, hackle: 1, tail: 46, mouth: 0.05 }),
   fLand: ffPose({ adv: 1, yaw: 0, lean: 6, crouch: 5, bx: 0, fx: 3, neck: 8, head: -20, ear: 1, hackle: 1, tail: 30, mouth: 0.1 }),
@@ -810,3 +814,70 @@ FALL.fogfang = {
   cues: [[0.05, () => Sfx.play('ffWhine')], [0.92, (V, v, t) => { Sfx.play('ffPad'); Fx.dust({ x: v.u.x, y: v.u.y, dir: 1, n: 2, t0: t }); }],
     [1.0, (V, v, t) => { const y = v.u.y; for (let i = 0; i < 5; i++) Fx.kind('ffMist', { x: v.u.x + 26 - i * 13, y: y + 1, ground: y + 1, w: 18, h: 14, n: 6, life: 1.8, grow: 0.4, hold: 0.5, rise: 3, drift: -4, dens: 1, t0: t + i * 0.07, seed: 60 + i }); }]],
 };
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) the Fogfang's renewal
+// Teeth out of fog. Its bites are a row of long pale fangs above and below that meet through him; the tear drags them
+// sideways in three ripping strands; fog is pulled off the floor to its muzzle before it goes and is dragged along behind
+// it when it does; a bite from out of the fog first shows as a pair of sea-green eyes. Its old effects stay under these.
+{
+  const X = A1FX, FG = ['#f2fffa', '#a8e8d4', '#4fa890', '#1f5548', '#0c2622'], TH = ['#16302c', '#8fb8ac', '#dcece4', '#ffffff'], MI = ['#93a9ac', '#667f84', '#42585e'];
+  // fog drawn along the floor to its muzzle: long low wisps, closing
+  FX_KINDS.a1ffDraw = (q, e, u) => {
+    const c = X.at(e), fy = e.v ? e.v.u.y : c.y + 20;
+    for (let i = 0; i < 9; i++) { const h = j => hash2(i, j, e.seed), k = clamp((u - h(1) * 0.35) / 0.65, 0, 1); if (k <= 0 || k >= 1) continue;
+      const a = h(2) * TAU, R = e.r * (1 + 0.4 * h(3)), P = s => { const m = easeIn(s); return [lerp(c.x + Math.cos(a) * R, c.x, m), lerp(fy + Math.sin(a) * R * 0.24, c.y, m * m)]; };
+      for (let s = 0; s < 6; s++) { const kk = k - s * 0.05; if (kk <= 0) break; const p = P(kk); X.puff(q, p[0], p[1], (4.5 - s * 0.5) * (1 - kk * 0.6), 0.1 + s * 0.12, MI, e.seed + i * 7 + s, 0.5); } }
+  };
+  // the fangs: two long ones each side with the small teeth between, above and below; they meet, hold, and let go. With
+  // tear set they are dragged off aside, leaving the strands they ripped
+  FX_KINDS.a1ffBite = (q, e, u, dt) => {
+    const shut = easeIn(clamp(dt / 0.05, 0, 1)), k = clamp((dt - 0.12) / ((e.tear ? 0.2 : 0.22)), 0, 1), R = e.r, drag = e.tear ? -e.dir * 8 * easeOut(clamp((dt - 0.05) / 0.2, 0, 1)) : 0, hot = dt < 0.1;
+    if (e.tear && dt > 0.05) for (let s = 0; s < 4; s++) { const y = e.y + (s - 1.5) * 5; for (let i = 0; i < 30; i++) { const f = i / 30; if (hash2(i >> 1, s, e.seed) < k * 1.1) continue; X.px(q, e.x + e.dir * R * 0.8 - e.dir * i, y + Math.sin(f * 3) * (s - 1.5) * 2.5, f < 0.2 ? FG[2] : f > 0.7 ? FG[0] : FG[1]); X.px(q, e.x + e.dir * R * 0.8 - e.dir * i, y + 1 + Math.sin(f * 3) * (s - 1.5) * 2.5, FG[3]); } }
+    for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const f = i / 4 - 0.5, big = i === 1 || i === 3, L = R * (big ? 1.25 : 0.62) * (s < 0 ? 1 : 0.85);
+      X.tooth(q, e.x + f * R * 1.7 + drag + (s > 0 ? e.dir * 3 : 0), e.y + s * (R * 0.85 - Math.abs(f) * 4 + 12 * (1 - shut) + k * 4), -s, L, big ? 6.5 : 4.5, hot ? [FG[3], FG[1], '#ffffff', '#ffffff'] : TH, 1 - k * 1.2, -f * 5 - (e.tear ? e.dir * 8 * Math.min(1, dt * 8) : 0)); }
+    if (dt > 0.035 && dt < 0.11) { X.shard(q, e.x, e.y, 0, R * 1.3, 4, [null, FG[1], FG[0], '#ffffff']); X.shard(q, e.x, e.y, 180, R * 1.3, 4, [null, FG[1], FG[0], '#ffffff']); }
+  };
+  // what it leaves: fog knocked out of the air round the bite, rolling off low the way it went
+  FX_KINDS.a1ffRoll = (q, e, u) => { for (let i = 0; i < e.n; i++) { const h = j => hash2(i, j, e.seed), go = easeOut(Math.min(1, u * 1.6)), f = h(1) - 0.35; X.puff(q, e.x + e.dir * f * e.r * 2 * go + (h(3) - 0.5) * 8, e.y - h(2) * 7 * (1 + go), (3 + 4 * h(4)) * (0.6 + 0.6 * go), clamp((u - 0.1 - 0.2 * h(5)) / 0.65, 0, 1), MI, e.seed + i, 0.5); } };
+  // dragged behind its run: one long scarf of fog low over the floor, torn at the back
+  FX_KINDS.a1ffWake = (q, e, u, dt) => { const n = Math.max(6, Math.round(Math.abs(e.x1 - e.x0) / 6)); for (let i = 0; i < n; i++) { const f = i / (n - 1), a = dt - f * e.run; if (a < 0) continue; const k = a / Math.max(0.1, e.life - e.run), h = hash2(i, 1, e.seed); if (k >= 1) continue; X.puff(q, lerp(e.x0, e.x1, f) + e.dir * a * 22, lerp(e.y0, e.y1, f) - 6 - h * 7 - k * 4, (4 + 4 * h) * (1 - k * 0.3), k * 0.9, MI, e.seed + i, 0.5); } };
+  // a pair of eyes lit in the fog, narrowing as it makes up its mind
+  FX_KINDS.a1ffEyes = (q, e, u) => { const o = Math.min(1, u * 5) * (1 - clamp((u - 0.8) / 0.2, 0, 1)), w = 5 * o; if (o <= 0) return; for (const s of [-1, 1]) { const x = e.x + s * 5, y = e.y + Math.abs(s) ; X.shard(q, x - s * 3, y + 1.5, s > 0 ? -16 : 196, w + 3, 3.5 * o, [FG[4], FG[2], FG[1], '#ffffff']); } X.ln(q, e.x - 14, e.y + 1, e.x - 9, e.y, FG[2], 0.5 * o); X.ln(q, e.x + 9, e.y, e.x + 14, e.y + 1, FG[2], 0.5 * o); };
+  // the howl: its breath standing out of its mouth in three curved fronts, the fog bent round each
+  FX_KINDS.a1ffHowl = (q, e, u) => { const c = X.at(e); for (let i = 0; i < 4; i++) { const k = clamp(u * 1.8 - i * 0.24, 0, 1); if (k <= 0 || k >= 1) continue; X.band(q, c.x + e.dir * k * 10, c.y - k * 6, 8 + 44 * easeOut(k), 5 * (1 - k * 0.6), e.dir > 0 ? -70 : -70, 20, 0.9, e.dir, [FG[0], FG[1], FG[2]], clamp((k - 0.35) / 0.65, 0, 1), e.seed + i, 0.9); } };
+  // the big bite out of the fog: the whole jaw of fog round it, shut, then blown away
+  FX_KINDS.a1ffMaw = (q, e, u) => { const shut = easeIn(Math.min(1, u * 5)), k = clamp((u - 0.22) / 0.78, 0, 1); for (const s of [-1, 1]) for (let i = 0; i < 13; i++) { const f = i / 12 - 0.5, h = hash2(i, s + 2, e.seed); X.puff(q, e.x + f * e.r * 2.4 * (1 + k * 0.5), e.y + s * (e.r * (0.95 - f * f * 2) * (1 - shut * 0.35) + k * 12) , (5 + 3 * h) * (1 - k * 0.2), clamp(k * 1.2 - h * 0.15, 0, 1), MI, e.seed + i * 3 + s, 0.5); } };
+  // the lulling fog at their heads: two slow turns of it, sea-green on the near side, sinking as it thins
+  const lull = front => (q, e, u) => { const k = clamp((u - 0.45) / 0.55, 0, 1), R = e.r * (1.5 - 0.5 * smooth(Math.min(1, u * 3))); for (let i = 0; i < 26; i++) { const f = i / 26, an = (f * 1.7 + u * 1.1) * TAU, y = e.y + Math.sin(an) * R * 0.34 + (f - 0.5) * 12 + u * 10; if (Math.sin(an) > 0 !== front) continue; X.puff(q, e.x + Math.cos(an) * R, y, 2 + 3 * Math.sin(f * Math.PI), clamp(k + (1 - Math.min(1, u * 6)) * 0.8, 0, 1), Math.sin(an) > 0.3 ? [FG[1], FG[2], MI[2]] : MI, e.seed + i, 0.5); } };  // (the far half of the ring goes behind them, so a face is never lost in it)
+  FX_KINDS.a1ffLull = lull(true); FX_KINDS.a1ffLullB = lull(false); FX_FLOOR.add('a1ffLullB');
+  X.ghosts(ART.fogfang, '#4fa890', { ffLunge: [-0.34, 0.04], ffSnap: [-0.1, 0.02], ffFade: [-0.1, 2.4], ffRelay: [-0.2, 0.05], ffRelay1: [-0.2, 0.9] });
+
+  const ax0 = ART.fogfang.actFx;
+  ART.fogfang.actFx = function (V, a, t, due, dir) {
+    ax0.call(this, V, a, t, due, dir);
+    const av = V.of(a.actor), id = a.id; if (!X.on || !av) return;
+    const st = a.move.ranged ? a.actor : V.strikeAt(a), G = [140, 240, 210], sd = 600 + ((a.t0 * 10) | 0);
+    const put = (k, T, kind, o, glow) => { if (due('43' + k, T)) { Fx.kind(kind, Object.assign({ dir, t0: T, seed: sd + k.length * 3 + k.charCodeAt(k.length - 1) }, o)); if (glow) X.glow(V, { x: o.x, y: o.y, r: glow, col: G, a: 0.3, t0: T }); } };
+    const nose = () => { const n = ffPoints(av.p || ART.fogfang.poses.idle).nose; return { ox: dir * Math.abs(n.x), oy: n.y }; };
+    const draw = (k, T, life, r) => { if (due('43' + k, T)) Fx.kind('a1ffDraw', Object.assign({ v: av, r, t0: T, life, seed: sd }, nose())); };
+    const bite = (k, L, c, d, r, tear, glow) => { put(k, L - 0.05, 'a1ffBite', { x: c.x, y: c.y, r, tear, dir: d, life: tear ? 0.38 : 0.34 }, glow || 40); put('r' + k, L, 'a1ffRoll', { x: c.fx, y: c.fy + 1, r: r * 1.7, n: tear ? 13 : 8, dir: d, life: 0.9 }); };
+    if (id === 'ffHowl' && due('43hw', a.t0 + 0.55)) { Fx.kind('a1ffHowl', { v: av, ox: nose().ox, oy: nose().oy, dir, t0: a.t0 + 0.55, life: 1.15, seed: sd }); X.glow(V, { follow: av, r: 60, col: G, a: 0.24, t0: a.t0 + 0.5, life: 1.1, grow: true }); put('hr', a.t0 + 0.6, 'a1ffRoll', { x: a.actor.x, y: a.actor.y + 2, r: 46, n: 18, life: 1.6 }); }
+    a.blows.forEach((b, i) => {
+      if (a.done && i >= a.bi) return;
+      const c = X.hit(V, a, b, dir), L = b.L; if (!c) return;
+      if (id === 'ffSnap') { if (!i) draw('d', L - 0.4, 0.34, 26); bite('b' + i, L, c, dir, i === 2 ? 15 : 11, i === 2, i === 2 ? 54 : 36); }
+      if (id === 'ffLunge') { draw('d', L - 1.0, 0.66, 42); put('w', L - 0.3, 'a1ffWake', { x0: a.actor.x, x1: c.fx - dir * 14, y0: a.actor.y, y1: c.fy, run: 0.28, life: 1.1 }); bite('b', L, c, dir, 18, false, 64); put('m', L - 0.06, 'a1ffMaw', { x: c.x, y: c.y, r: 20, life: 0.8 }); }
+      if (id === 'ffHowl') bite('b', L, c, dir, 13, true, 44);
+      if (id === 'ffFade') {
+        const back = i === 0 || i === 2, d = back ? -dir : dir, x = back ? c.fx + dir * 10 : c.x;
+        put('e' + i, L - 0.36, 'a1ffEyes', { x: c.fx - d * 34, y: c.y - 4, life: 0.26 }); bite('b' + i, L, { x, y: c.y, fx: c.fx, fy: c.fy }, d, i === 3 ? 19 : 12, false, i === 3 ? 70 : 38);
+        if (i === 3) put('m', L - 0.06, 'a1ffMaw', { x: c.fx, y: c.y, r: 26, life: 1 });
+      }
+      if (id === 'ffRelay') { const d = b.def.behind ? -dir : dir; bite('b' + i, L, c, d, i === a.blows.length - 1 ? 16 : 11, i === a.blows.length - 1, i === a.blows.length - 1 ? 56 : 36); }
+      if (id === 'ffRelay1') { const d = i ? -dir : dir; bite('b' + i, L, i ? { x: c.fx + dir * 6, y: c.y, fx: c.fx, fy: c.fy } : c, d, i ? 16 : 12, !!i, 48); }
+      if (id === 'ffLull') {          // no teeth in this one: the fog itself closes over them, round their heads, and turns there
+        for (const h of ['', 'B']) put('l' + h + i, L - 0.12, 'a1ffLull' + h, { x: c.fx, y: c.y - 4, r: i ? 22 : 18, life: 1.1 }, h ? 0 : i ? 46 : 34); put('lr' + i, L, 'a1ffRoll', { x: c.fx, y: c.fy + 1, r: 24, n: 10, life: 1.1 });
+      }
+    });
+  };
+}

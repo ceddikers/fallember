@@ -1,5 +1,5 @@
 'use strict';
-// SABLE's body (plan 21, docs/plan/21-the-shade.md): the optional boss of act 3's road, a swordsman of darkness with two
+// SABLE's body (plan 21, docs/plan/done/21-the-shade.md): the optional boss of act 3's road, a swordsman of darkness with two
 // blades. Look A, "the Ashen Twin", picked by the user 2026-12-07 from tools/shade-concept.js. Her moves and rules are
 // in js/foes/sable-moves.js. Drawn the way the rival is (js/foes/rival.js, js/cast.js): head and coat in pixel letters,
 // limbs, hair, coat tails and both blades in code so she poses freely.
@@ -13,10 +13,17 @@
 //
 // Facing the enemy side like the party (+x toward who she fights), every pose fl 1: the stage shows her mirrored.
 // Extra channels: wb (the far blade's angle), gls (a glint off the near point, 1 or 2), face (0 calm, 1 hurt).
+//
+// (plan 42 B4, 2026-12-11) matched to the user's turnaround (docs/look/art-round2/turnarounds/sable.png): her hair tied
+// back loose and long in four locks (the user chose loose hair over the turnaround's braid; saBraid kept, unused); paler, cooler
+// grey skin; the coat's front as in the pictures: a high collar edged in white, a white band across the chest, a belt
+// with a white buckle and one white line down the coat from the waist (the two straps are gone); white cuffs on her
+// black gloves; both blades outlined, the cutting edge white and the back a grey line, with a white guard. Same rig,
+// sizes, poses and blade line, so every effect drawn from her blades, hands, eye and back sits where it did.
 
 const SA = { hip: 15.8, sh: 11.0, thigh: 6.8, shin: 7.0, headUp: 28.8, pal: {
   1: '#1a1a22', 2: '#4a4a58', 3: '#8a8a9a', 4: '#cacad8', 5: '#fafaff',
-  a: '#5a5060', s: '#a0949e', S: '#d4c8d0', e: '#06060a', i: '#ffffff',
+  a: '#5c5a66', s: '#a8a6b2', S: '#dedce6', e: '#06060a', i: '#ffffff',
   c: '#050508', C: '#101016', d: '#1e1e28', D: '#32323e', w: '#7e7e8e', W: '#e6e6f2', b: '#0a0a0e', B: '#24242c',
 } };
 const SA_PAD = rows => rows.map(r => (r + '................').slice(0, 16));
@@ -33,26 +40,26 @@ SA.head = { calm: SA_PAD([
   '134543sSeeSS4...',
   '234543sSSiiS4...',
   '13454.sSSSSS....',
-  '2445..asSSSS....',
-  '1345...asSa.....',
-  '.244....aa......',
-  '..21............']) };
+  '.245..asSSSS....',
+  '..24...asSa.....',
+  '...1....aa......',
+  '................']) };
 // hurt: the eye screwed shut
 SA.head.hurt = SA.head.calm.map((r, j) => (j === 10 ? '234543sSSeeS4...' : r));
 const SA_FACES = ['calm', 'hurt'];
 SA.torso = SA_PAD([
-  '.....cWdDWc.....',
+  '.....cWDDWc.....',
   '....cCWddWDc....',
-  '...cCdDWWDDdc...',
-  '..cCdDDdWDDdCc..',
-  '..cCdDDdWDDdCc..',
-  '..cCdbDdWdDdCc..',
-  '..cCdDbWWbDdCc..',
-  '...cCdDbWdbDc...',
-  '...cCdDdbbDdc...',
-  '...cCdDdWDDdc...',
+  '...cCdDDDDDdc...',
+  '..cCdDDDDDDdCc..',
+  '..cwWWWWWWWWwc..',
+  '..cCdDDdDDDdCc..',
+  '..cCdDDdDDDdCc..',
+  '...cCdDdDDdDc...',
+  '...cCdDdDDDdc...',
+  '...cCdDdwDDdc...',
   '....cCdDWdCc....',
-  '....bBbWWbBb....',
+  '....bBbwWwBb....',
   '....bBbBWbBb....',
   '...cCdDdWDdCc...',
   '..cCdDDdWDDdCc..',
@@ -64,7 +71,7 @@ SA.ramps = {
   hair: ['#3a3a48', '#7a7a8a', '#bcbcca', '#f4f4fc'], blade: ['#020203', '#0c0c10', '#1a1a22', '#2a2a34'],
 };
 const SA_BLADE = 27;
-const SA_EDGE = ['#ffffff', '#c8c8d8'].map(PK);
+const SA_EDGE = ['#ffffff', '#c8c8d8', '#8a8a9c', '#6a6a7c'].map(PK);
 const SA_SMEAR = ['#ffffff', '#6a6a7c', '#2a2a36', '#0c0c12'];          // (a trail of shadow with a white edge, not a sheet of light)
 
 // ---------------------------------------------------------------- poses
@@ -122,14 +129,32 @@ function saBlade(H, ang, R, far) {
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const dx = x + 0.5 + PR.ox - H.x, dy = y + 0.5 + PR.oy - H.y, k = (dx * ux + dy * uy - g0) / B, w = -uy * dx + ux * dy;
     if (k < 0 || k > 1) continue;
-    const hw = k < 0.86 ? 1.8 : 1.8 * (1 - (k - 0.86) / 0.14) + 0.2;
+    const hw = k < 0.86 ? 2.0 : 2.0 * (1 - (k - 0.86) / 0.14) + 0.2;
     if (Math.abs(w) > hw) continue;
     const i = y * PR.SW + x;
-    // the white edge on the cutting side (the side away from her body), the spine dark
+    // the white edge on the cutting side (the side away from her body), the back a grey line (plan 42: outlined both sides)
     if (w > hw - 0.9) { PR.col[i] = SA_EDGE[far ? 1 : 0]; PR.id[i] = PR.cur; }
+    else if (w < -hw + 0.9 && k > 0.04) { PR.col[i] = SA_EDGE[far ? 3 : 2]; PR.id[i] = PR.cur; }
     else prPut(i, R.blade, w < -hw + 0.9 ? 0 : k < 0.5 ? 2 : 1);
   }
-  prPart(); prCap(at(g0 - 0.2, -2.8), at(g0 - 0.2, 2.8), 0.8, 0.8, R.trim);
+  prPart(); prCap(at(g0 - 0.2, -3.0), at(g0 - 0.2, 3.0), 0.8, 0.8, R.trim);
+}
+// (plan 42) a white cuff round a black glove, just up the forearm from the hand
+function saCuff(e, h, R) {
+  const L = Math.hypot(h.x - e.x, h.y - e.y) || 1, ux = (e.x - h.x) / L, uy = (e.y - h.y) / L, c = { x: h.x + ux * 1.6, y: h.y + uy * 1.6 };
+  prPart(); prCap({ x: c.x - uy * 1.3, y: c.y + ux * 1.3 }, { x: c.x + uy * 1.3, y: c.y - ux * 1.3 }, 0.6, 0.6, R.trim);
+}
+// (plan 42) her braid: a chain from the nape, woven (light and dark stitches down it), tied in white, a short tuft
+function saBraid(B, R) {
+  prPart(); prChain(B, B.map((q, i) => Math.max(1.0, 1.9 - i * 0.12)), R.hair, 0.5);
+  for (let i = 1; i < B.length - 2; i++) {
+    const a = B[i], b = B[i + 1], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, s = i % 2 ? 1 : -1;
+    prDot({ x: a.x - dy / L * 0.7 * s, y: a.y + dx / L * 0.7 * s }, R.hair.h);
+    prDot({ x: (a.x + b.x) / 2 + dy / L * 0.6 * s, y: (a.y + b.y) / 2 - dx / L * 0.6 * s }, R.hair.d);
+  }
+  const n = B.length, T = B[n - 2], E = B[n - 1];
+  prDot(T, PK('#ffffff')); prDot({ x: T.x + 1, y: T.y }, R.trim.l);
+  prPart(); prCap(T, { x: E.x + (E.x - T.x) * 0.6, y: E.y + (E.y - T.y) * 0.6 }, 1.1, 0.5, R.hair);
 }
 
 ART.sableGC = {
@@ -151,13 +176,13 @@ ART.sableGC = {
     const CL = o.cloth || clothRest(A.cloth(p, 0));
     prBegin(-80, -190, 90, 16);
     if (o.smear) prSweep(s => A.edge(poseMix(o.smear.from, p, s), o.smear.part), o.smear.tail, SA_SMEAR, o.smear.seed);
-    // behind her: her hair, down past her shoulders in three locks
-    for (const i of [2, 1, 0]) { prPart(); prChain(CL['hair' + i], [2.3 - i * 0.3, 2.1 - i * 0.3, 1.8 - i * 0.2, 1.4 - i * 0.2, 1.0, 0.6], R.hair, 0.7); }
+    // behind her: her hair, long and loose down her back in four locks (plan 42; the user: "loose hair", over the braid)
+    for (const i of [3, 2, 1, 0]) { prPart(); prChain(CL['hair' + i], [2.5 - i * 0.25, 2.4 - i * 0.25, 2.2 - i * 0.2, 2.0 - i * 0.2, 1.7 - i * 0.15, 1.4 - i * 0.1, 1.0, 0.6], R.hair, 0.7); }
     // the far coat tail
     prPart(); prRibbon(CL.tail2, 2.0, 3.4, R.trim, { phase: 2.1 }); prPart(); prRibbon(CL.tail2, 1.5, 2.8, R.coatF, { phase: 2.1 });
     // the far arm and its blade, behind the body (unless it's swung up across in front of her)
     const wa = saAng(G.hand, p.wa), wb = saAng(G.handL, p.wb), farFront = G.handL.x > 4 && Math.cos(wb * D2R) > 0.2;
-    if (!farFront) { if (!(p.noFar > 0.5)) saBlade(G.handL, wb, R, true); castArm(G.sL, G.elL, G.handL, R.coatF, R.glove); }          // (noFar: the far blade thrown, Night Pin)
+    if (!farFront) { if (!(p.noFar > 0.5)) saBlade(G.handL, wb, R, true); castArm(G.sL, G.elL, G.handL, R.coatF, R.glove); saCuff(G.elL, G.handL, R); }          // (noFar: the far blade thrown, Night Pin)
     castLeg(G.back, R.legF, R.boot); castLeg(G.front, R.leg, R.boot);
     // the near coat tail, white-seamed, over the legs
     prPart(); prRibbon(CL.tail, 2.2, 3.8, R.trim, { phase: 0.4 }); prPart(); prRibbon(CL.tail, 1.7, 3.2, R.coat, { phase: 0.4 });
@@ -167,9 +192,9 @@ ART.sableGC = {
     castTorso(SA, G, SA.torso, ch);
     if (p.fby > 6) castLeg(G.back, R.legF, R.boot);
     castHead(SA, G, SA.head[SA_FACES[clamp(Math.round(p.face || 0), 0, 1)]], ch, p.tip);
-    if (farFront) { if (!(p.noFar > 0.5)) saBlade(G.handL, wb, R, true); castArm(G.sL, G.elL, G.handL, R.coatF, R.glove); }
+    if (farFront) { if (!(p.noFar > 0.5)) saBlade(G.handL, wb, R, true); castArm(G.sL, G.elL, G.handL, R.coatF, R.glove); saCuff(G.elL, G.handL, R); }
     if (!back) saBlade(G.hand, wa, R, false);
-    castArm(G.sR, G.elR, G.hand, R.coat, R.glove, 1.7);
+    castArm(G.sR, G.elR, G.hand, R.coat, R.glove, 1.7); saCuff(G.elR, G.hand, R);
     prPart(); prEll({ x: G.sR.x, y: G.sR.y + 0.6 }, 2.8, 2.2, R.coat); prPart(); prCap({ x: G.sR.x - 2, y: G.sR.y - 0.6 }, { x: G.sR.x + 2, y: G.sR.y - 0.6 }, 0.5, 0.5, R.trim);
     // a glint off the near point (gls 1 or 2)
     if (p.gls > 0) {
@@ -212,9 +237,10 @@ ART.sableGC = {
     const G = saRig(p), fwd = clamp(p.lean / 5, 0, 1), deep = clamp(p.drop / 5, 0, 1);
     const nk = { x: G.headX + 4, y: G.headY + 12 };
     return {
-      hair0: { at: { x: nk.x, y: nk.y }, dir: 100 + 14 * fwd, n: 6, seg: 2.2, droop: 0.55, K: 9, Z: 0.5, wave: 1.2 + 2 * fwd, wf: 2.2 },
-      hair1: { at: { x: nk.x - 1.2, y: nk.y + 0.6 }, dir: 110 + 14 * fwd, n: 6, seg: 2.1, droop: 0.55, K: 9, Z: 0.5, wave: 1.2 + 2 * fwd, wf: 2.9 },
-      hair2: { at: { x: nk.x - 2.4, y: nk.y + 1.2 }, dir: 120 + 14 * fwd, n: 6, seg: 1.9, droop: 0.55, K: 9, Z: 0.5, wave: 1.2 + 2 * fwd, wf: 3.6 },
+      hair0: { at: { x: nk.x, y: nk.y }, dir: 98 + 14 * fwd, n: 8, seg: 2.3, droop: 0.55, K: 9, Z: 0.5, wave: 1.2 + 2 * fwd, wf: 2.2 },
+      hair1: { at: { x: nk.x - 1.2, y: nk.y + 0.4 }, dir: 106 + 16 * fwd, n: 8, seg: 2.3, droop: 0.55, K: 9, Z: 0.5, wave: 1.4 + 2 * fwd, wf: 2.8 },
+      hair2: { at: { x: nk.x - 2.4, y: nk.y + 0.8 }, dir: 114 + 18 * fwd, n: 8, seg: 2.2, droop: 0.55, K: 9, Z: 0.5, wave: 1.6 + 2 * fwd, wf: 3.4 },
+      hair3: { at: { x: nk.x - 3.4, y: nk.y + 1.2 }, dir: 122 + 20 * fwd, n: 7, seg: 2.1, droop: 0.55, K: 9, Z: 0.5, wave: 1.8 + 2 * fwd, wf: 3.9 },
       fringe: { at: { x: G.headX + 9, y: G.headY + 5 }, dir: 80, n: 4, seg: 1.6, droop: 0.6, K: 10, Z: 0.5, wave: 0.6 + fwd, wf: 2.6 },
       tail: { at: G.tailAt, dir: 100 + 40 * deep, n: 7, seg: 2.7, droop: 0.5, K: 7, Z: 0.4, wave: 2 + 4 * fwd, wf: 3 + 3 * fwd },
       tail2: { at: { x: G.tailAt.x - 1, y: G.tailAt.y - 1 }, dir: 116 + 44 * deep, n: 7, seg: 2.7, droop: 0.45, K: 7, Z: 0.4, wave: 2 + 4 * fwd, wf: 3.6 + 3 * fwd },
@@ -483,29 +509,47 @@ const saSpellOn = (F, A) => A && A.actor && A.actor.side === 'hero' && A.target 
     }
   };
 }
-// a white four-point flare with a black ring opening round it and black cracks running out (pixels; light stays soft)
+// (v0.89.1, plan 43, sheet C11 row 3) her strike, after the user's void sheet: a white star bursts; a black hole opens out
+// of it with a ring of white spikes round its lip (flickering), dark smoke torn round it in curls, and grey stones thrown
+// out of it, tumbling and dragged down; then the hole shuts and its rim breaks into flecks. e.s: how big (1 as before).
+// (Was a white cross with a thin black ring and cracks.)
 FX_KINDS.saFlare = function (q, e, u, dt, t) {
-  const A = SA_VOID, x = Math.round(e.x), y = Math.round(e.y), qa = a => Math.round(clamp(a, 0, 1) * 4) / 4;
-  if (u < 0.5) { q.save(); q.globalCompositeOperation = 'lighter'; const g = q.createRadialGradient(x, y, 1, x, y, 26); g.addColorStop(0, `rgba(255,255,255,${0.5 * (1 - u * 2)})`); g.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = g; q.fillRect(x - 26, y - 26, 52, 52); q.restore(); }
-  // the cross: long and thin across, shorter up and down, shrinking
-  const L = Math.round(30 * (1 - u) + 4), Lv = Math.round(L * 0.55);
-  q.globalAlpha = qa(1 - u * 1.2); q.fillStyle = A.edge[3]; q.fillRect(x - L, y, L * 2 + 1, 1); q.fillRect(x, y - Lv, 1, Lv * 2 + 1);
-  q.fillStyle = A.edge[2]; q.fillRect(x - Math.round(L * 0.6), y - 1, Math.round(L * 1.2) + 1, 1); q.fillRect(x - Math.round(L * 0.6), y + 1, Math.round(L * 1.2) + 1, 1);
-  // the black ring, white-rimmed outside, opening out
-  const r = 3 + 16 * easeOut(u), n = Math.ceil(r * 7);
-  for (let i = 0; i < n; i++) {
-    const an = i / n * TAU; if (u > 0.5 && hash2(i, e.seed, 451) < (u - 0.5) * 1.8) continue;
-    const px = Math.round(x + Math.cos(an) * r), py = Math.round(y + Math.sin(an) * r * 0.8);
-    q.globalAlpha = qa(1 - u); q.fillStyle = A.core[0]; q.fillRect(px, py, 2, 2); q.fillStyle = A.edge[3]; q.fillRect(Math.round(x + Math.cos(an) * (r + 2)), Math.round(y + Math.sin(an) * (r + 2) * 0.8), 1, 1);
+  const A = SA_VOID, s = e.s || (e.life >= 0.55 ? 1.15 : e.life <= 0.35 ? 0.7 : 0.9), x = Math.round(e.x), y = Math.round(e.y), f = Math.floor(t * 30), sd = e.seed || 0, qa = a => Math.round(clamp(a, 0, 1) * 4) / 4;
+  const px = (X, Y, c, a) => { const al = qa(a); if (al <= 0) return; q.globalAlpha = al; q.fillStyle = c; q.fillRect(Math.round(X), Math.round(Y), 1, 1); };
+  if (u < 0.5) { q.save(); q.globalCompositeOperation = 'lighter'; const r = 28 * s, g = q.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, `rgba(255,255,255,${0.55 * (1 - u * 2)})`); g.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = g; q.fillRect(x - r, y - r, r * 2, r * 2); q.restore(); }
+  // the star: long across, shorter up and down, two short diagonals, gone in its first fifth
+  if (u < 0.22) {
+    const k = 1 - u / 0.22, L = Math.round((12 + 22 * k) * s), Lv = Math.round(L * 0.5), Ld = Math.round(L * 0.3);
+    for (let d = -L; d <= L; d++) px(x + d, y, A.edge[3], 1 - Math.abs(d) / (L + 1) * 0.6);
+    for (let d = -Lv; d <= Lv; d++) px(x, y + d, A.edge[3], 1 - Math.abs(d) / (Lv + 1) * 0.6);
+    for (let d = -Ld; d <= Ld; d++) { px(x + d, y + d, A.edge[2], k); px(x + d, y - d, A.edge[2], k); }
   }
-  // black cracks with white cores, jagged, out from the middle, in steps
-  for (let k = 0; k < 6; k++) {
-    let cx = x, cy = y; const an0 = (k / 6) * TAU + hash2(k, e.seed, 452), len = 10 + 12 * hash2(k, e.seed, 453), steps = Math.floor(clamp(u * 3, 0, 1) * 6);
-    for (let j = 0; j < steps; j++) {
-      const an = an0 + (hash2(k, j, e.seed) - 0.5) * 1.2, nx = cx + Math.cos(an) * len / 6, ny = cy + Math.sin(an) * len / 6 * 0.8, m = Math.max(1, Math.round(Math.hypot(nx - cx, ny - cy)));
-      for (let s = 0; s <= m; s++) { const px = Math.round(lerp(cx, nx, s / m)), py = Math.round(lerp(cy, ny, s / m)); q.globalAlpha = qa(1 - u * 1.1); q.fillStyle = A.core[0]; q.fillRect(px, py, 2, 1); if (u < 0.4) { q.fillStyle = A.edge[3]; q.fillRect(px, py, 1, 1); } }
-      cx = nx; cy = ny;
+  const open = easeOut(clamp((u - 0.04) / 0.22, 0, 1)) * (1 - smooth(clamp((u - 0.5) / 0.4, 0, 1))), R = (2 + 9 * open) * s;
+  // smoke torn round it: curls swept out round the hole, dark at their roots, grey at their ends
+  for (let i = 0; i < 12; i++) {
+    const a0 = i / 12 * TAU + hash2(i, sd, 471) * 0.5, sw = 0.8 + 0.7 * hash2(i, sd, 472), r0 = R + 1, r1 = r0 + (7 + 11 * hash2(i, sd, 473)) * s * easeOut(clamp(u / 0.45, 0, 1));
+    for (let j = 0; j <= 9; j++) { const k = j / 9, rr = lerp(r0, r1, k), an = a0 + sw * k + u * 0.9; px(x + Math.cos(an) * rr, y + Math.sin(an) * rr * 0.8, k > 0.6 ? '#4a4a58' : '#1a1a22', (1 - u) * (1 - k * 0.5)); px(x + Math.cos(an) * rr, y + Math.sin(an) * rr * 0.8 + 1, '#0c0c12', (1 - u) * (1 - k) * 0.5); }
+  }
+  // the hole and its lip of white spikes
+  if (R >= 1.5 && open > 0.05) {
+    for (let dy = -Math.ceil(R); dy <= Math.ceil(R); dy++) for (let dx = -Math.ceil(R); dx <= Math.ceil(R); dx++) if (Math.hypot(dx, dy / 0.85) < R - 0.4) px(x + dx, y + dy, A.core[0], 1);
+    const n = Math.round(16 + 6 * s);
+    for (let i = 0; i < n; i++) {
+      if (u > 0.5 && hash2(i, sd, 474) < (u - 0.5) * 2.4) continue;
+      const an = i / n * TAU + hash2(i, sd, 476) * 0.2, sp = ((i % 2 ? 1.5 : 3) + 4 * hash2(i, f >> 1, 475)) * s * open + 1, c = Math.cos(an), sn = Math.sin(an) * 0.85;
+      for (let r = R - 1; r <= R + sp; r += 0.5) px(x + c * r, y + sn * r, r > R + sp * 0.65 ? '#a8a8bc' : '#ffffff', 1 - u * 0.5);
     }
+  } else if (u > 0.5) {
+    // the rim gone to flecks, drifting out
+    for (let i = 0; i < 10; i++) { const an = i / 10 * TAU + hash2(i, sd, 477), r = (8 + 14 * (u - 0.5)) * s; px(x + Math.cos(an) * r, y + Math.sin(an) * r * 0.8, '#ffffff', (1 - u) * 1.6); }
+  }
+  // stones thrown out of it, tumbling and dragged down
+  const ns = Math.round(5 * s);
+  for (let i = 0; i < ns; i++) {
+    const an = -Math.PI * (0.1 + 0.8 * hash2(i, sd, 478)) + (i % 2 ? 0 : Math.PI * 0.15), sp = (70 + 70 * hash2(i, sd, 479)) * s, d = sp * (1 - Math.exp(-dt * 5)) / 5;
+    const sx = x + Math.cos(an) * (d + R), sy = y + Math.sin(an) * (d + R) * 0.8 + 110 * dt * dt, sz = 1 + Math.floor(hash2(i, sd, 480) * 2.2 * s), fl = (f + i) % 4 < 2;
+    if (u < 0.06) continue;
+    for (let a = 0; a < sz + 1; a++) for (let b = 0; b < sz; b++) px(sx + (fl ? a : b), sy + (fl ? b : a), (fl ? b : a) === 0 ? '#c8c8d8' : '#4a4a58', 1 - u * 0.8);
   }
   q.globalAlpha = 1;
 };

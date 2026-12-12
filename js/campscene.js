@@ -622,10 +622,10 @@ const CampScene = {
     if (N) {
       const L = N.L, C = this.P[L.who], right = C.x > CAMP.fire.x, top = AH - BAR - 74, face = TalkFaces.has(L.who);
       g.save(); g.globalAlpha = N.a;
+      if (face) uiTalkBust(L.who, L.mood, right, top);          // (2026-12-11: the cut-out stands on the box)
       uiSlab(24, top, AW - 48, 66, { lean: 12 });
       // the face on the side of the fire they are on, looking in
-      if (face) uiPortrait(L.who, L.mood, right ? AW - 36 - 64 : 36, top + 1, 64, { flip: right });
-      const x = right ? 56 : 112, w = AW - 112 - 56 - 8;
+      const x = 56, w = AW - 56 - 64;
       uiText(this.NAMES[L.who], x, top + 14, { color: HY.hot[2], track: 1 });
       const rows = uiWrapLines(L.text, w, { color: HY.cream });
       let left = N.n;

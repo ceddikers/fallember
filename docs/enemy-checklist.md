@@ -1,0 +1,107 @@
+# Enemy checklist
+
+Run every new enemy, and every new or changed enemy move, through this list before showing it to the user.
+It collects what the user has asked for, in their words where we have them. Each item says how to check it.
+
+## The five questions (from plan 30)
+
+Every enemy needs a clear answer to all five. Questions 1, 3 and 5 are about design; 2 and 4 are about animation.
+
+- [ ] **Its hook.** What does it do that no other enemy does? It needs a rule of its own, not just its act's rule.
+- [ ] **Its shapes.** Can you tell its moves apart from a still frame, and from other enemies' moves? Each move needs its
+      own wind-up pose, rhythm and effect.
+- [ ] **Its question.** What does it ask of the player beyond "block in time"? Who to hit, when to hit, who to swap in,
+      or which fighter to use.
+- [ ] **Its life.** How does it arrive, stand idle, take a hit and fall? Give each its own version, with one moment of
+      character.
+- [ ] **Its company.** Does it change when it fights beside others? At least its common pairings should do something
+      together.
+
+## Design: before any drawing
+
+- [ ] **Its own body.** It doesn't reuse another foe's model or moves, and bosses never do. ("shoudl have a new model
+      that isnt a repeat")
+- [ ] **No repeated moves.** No two moves in its kit share a shape, and none copies another foe's mechanic. Rhythm
+      volleys are only the Duskwing's.
+- [ ] **Its own take, with flair.** Every move has its own idea, a signature element and real contact, at the rival's
+      level. ("use the rival as a baseline for vfx and fun")
+- [ ] **A rule to play against** (elites and bosses): something the player learns and beats, like the rival's parry and
+      pose or the Nest's Storm Charge.
+- [ ] **Boss moves are set pieces.** A boss has one big move at half health and a modest first ultimate.
+- [ ] **Studied.** For a creature type (dragon, beast, knight), look at how the best games do it first.
+
+## Body motion
+
+- [ ] **A reason for every motion.** Every movement has a reason and looks like real body movement. ("make sure when
+      the enemy does stuff, there's a reason for it and it looks natural")
+- [ ] **Anticipation, then follow-through.** A wind-up the player can read, a fast strike, then overshoot and settle.
+      No linear slides between poses and no pose flashes.
+- [ ] **Overlapping motion.** The head, tail, wings, hair and cloth trail the body and settle late.
+- [ ] **Weight.** Landings compress, feet stay planted, and wingbeats are uneven (the downstroke lifts the body).
+- [ ] **Turns and spins read as turns.** A three-quarter view if needed, never a half turn.
+- [ ] **Every contact is an attack animation.** Nothing touches a fighter without a strike. ("make sure any time it
+      comes in contact with people theres an actual animation for attacking")
+- [ ] **No teleporting.** Nothing jumps from one spot to another; every change of place is the body travelling.
+      ("I don't really like it when it teleports")
+- [ ] **No cutaways.** It stays on the stage and the camera follows it. ("the cut to whatever that is also isnt very cool")
+- [ ] **Entrance and fall.** It has its own entrance and its own fall.
+
+How to check: run `python tools/mkstrip.py` and look at the frames one by one.
+
+## Targets: who gets hit
+
+- [ ] **It hits who it's next to.** It never comes up to one fighter and hits another, unless that's the point of the
+      move. ("it's weird when the boss flies up to one of the characters and then attacks a different one")
+- [ ] **Projectiles hit their target.** Every shot leaves the enemy and lands on the fighter being hit, and follows them
+      if they move. ("make sure the enemy actually shoots their tareget")
+- [ ] **The order is random.** A row move with its own shot for each fighter has `mix: true`, so the order changes every
+      time. Bosses that walk to each fighter do the same, with the last extra blow on any of them ("make sure the full team
+      targets are randomly chosen"). Only one sweep that passes along the row goes nearest first. ("make sure targeting is random")
+- [ ] **It walks to the right fighter first.** It goes to the fighter it picked, not always the hero. Row moves start
+      with the one it picked (`foeRow`).
+- [ ] **Moves that hit the whole party stay in one place.** Unless the body itself hits each fighter, it stays in one spot
+      and turns toward each one (`a.multi`). Moves that do walk the row are marked `walks: true`, and a single blow that
+      goes to its fighter is marked `goes: true`.
+- [ ] **Who is hit always reads.** The player can tell who's next from the body and the head, as well as the marks.
+- [ ] **Few team attacks, and each one doable.** Bosses use few whole-party moves. In any that stay, blows on
+      different fighters are at least 0.45 s apart, and the next target reads before the hit. Check with the human-like
+      test bot.
+- [ ] **Marks show who, never when.** No rings or effects that count down to the hit. Timing is the player's job.
+      ("i dont want the red circle under the character to tell you when the enemy hits, thats the player's job")
+- [ ] **Aim lines are right.** Blows aim about 20 px up the target; the party are all one height.
+
+How to check: run `python tools/aimcheck.py`, then again with each of `ko=1`, `aim=mage` with `goes=1`, and `walk=1`.
+
+## Effects
+
+- [ ] **Effects at Sable's level.** Every move has its own trails, impacts and sparks. ("those simple vfx add so much
+      more")
+- [ ] **A new effect for each climax.** No borrowed bursts at a move's big moment.
+- [ ] **Effects come from the body.** Each effect leaves from the enemy's body or weapon and lands where the hit lands.
+      No stray trail lines.
+- [ ] **Lightning is jagged.** Bolts are erratic and branching, with kinks and flicker, never clean straight lines.
+- [ ] **Fire looks like one body of heat.** Draw it as a single heat field, never specks or separate tongues.
+- [ ] **It stands out.** Its outline reads against the stage it fights on; add a rim light if it's dark on dark.
+
+## Readability and words
+
+- [ ] **A foe tell line for every move,** in the foetells style ("The Tusker throws an angry combo").
+- [ ] **Statuses are icons.** Statuses show as icons with a hover, never as text.
+- [ ] **Plain words.** Move names and lines use plain words a middle schooler can read: no AI tells, no stand-ins for
+      plain words.
+- [ ] **No text collisions.** Numbers and words don't overlap.
+
+## Engine and balance
+
+- [ ] **check.js is clean.** `node tools/check.js` shows no warnings for its moves (gathers, poses on landings,
+      key order), and the replay digests match.
+- [ ] **The auto-battle AI knows its moves.** Teach the AI every new move.
+- [ ] **Balance hits the area's targets.** For area 1 use the 40/60/80% timing targets; for area 2 use
+      `tools/area2bal.js`.
+- [ ] **It works against any party.** Test it with one enemy and with a full party, with swaps, and with a fighter
+      falling partway through a move.
+
+## Showing it
+
+- [ ] **Film every move.** Make a GIF of each move (one mkgif at a time) and send them to the user.
+- [ ] **Clean up after.** Close your headless Chromes, and delete the films once the user has seen them.

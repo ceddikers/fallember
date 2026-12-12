@@ -92,7 +92,7 @@ for (const id in GEAR) {
   if (!SLOTS.includes(G.slot)) bad.push('slot');
   if (!RARITY[G.rar]) bad.push('rarity');
   for (const [m] of G.needs || []) if (!ITEMS[m]) bad.push('needs ' + m);
-  if (!G.relic && !(G.needs && G.needs.length)) bad.push('no recipe');
+  if (!G.relic && !G.base && !(G.needs && G.needs.length)) bad.push('no recipe');
   for (const fx of [G.fx, G.fx5]) for (const k in fx || {}) if (!(k in FIGHT_MODS)) bad.push('effect ' + k);
   if (!!G.fx !== !!G.text || !!G.fx5 !== !!G.text5) bad.push('effect without words');
   if (G.rar > 1 && !G.fx) bad.push('no effect');

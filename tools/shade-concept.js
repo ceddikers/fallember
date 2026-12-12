@@ -1,6 +1,6 @@
 'use strict';
 // THE SHADE (stand-in name; the user names him): an optional boss, a humanoid of darkness with two swords, met through
-// a road event if the party chooses to fight. Plan 21 (docs/plan/21-the-shade.md). FIRST LOOK DRAFTS for approval:
+// a road event if the party chooses to fight. Plan 21 (docs/plan/done/21-the-shade.md). FIRST LOOK DRAFTS for approval:
 // three looks on the real stage beside the hero, not loaded by the game. tools/shade.html stands them up.
 // Drawn like the rival (js/foes/rival.js, js/cast.js): head and coat in pixel letters, limbs, cloth and both blades in
 // code so he poses freely. Dark body, one accent each (the duelist owns violet, so none of these use it):

@@ -1,5 +1,5 @@
 'use strict';
-// THE WHITE STAG, a concept (2026-12-06): act 2's elite (docs/plan/12-story.md section 8, docs/plan/16-monsters.md).
+// THE WHITE STAG, a concept (2026-12-06): act 2's elite (docs/plan/12-story.md section 8, docs/plan/done/16-monsters.md).
 // "A huge pale stag in the mist. Every cut meets mist until the duelist's Marks wear its Evasion down."
 // Shown in tools/stag.html beside the hero, three looks side by side, for the user to pick before anything is
 // animated or put in the game.

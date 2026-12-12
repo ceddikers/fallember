@@ -13,7 +13,7 @@
 // FIRESTORM, the hero and the mage. v0.67.1 (the user): "an enhanced looking static move while hero is charging and
 // then after the last enemy it jumps to the sword and hero completes his charge and then goes ham". v0.68.0 (the user):
 // a scene of its own, like Persona 5 Royal's Showtimes: the pop, the Stormfield, a pose, her moment, his moment, then
-// both of them all out (js/pairscene.js, docs/plan/26-pair-scenes.md). Once a fight, no Focus.
+// both of them all out (js/pairscene.js, docs/plan/done/26-pair-scenes.md). Once a fight, no Focus.
 //   the pose      "Again?" "Again." He raises his blade, she raises her book; an arc jumps between them; FIRE STORM
 //   her moment    her keys Q A W set a knot of static on each enemy; her chain runs from her book through them all and
 //                 off the last onto his blade, which completes his charge (he has stood charging all along)
@@ -477,10 +477,8 @@ const PairFx = {
       const T = slam.L - 0.02, k = 0.45 + 0.55 * HeroFx.heat(a), mid = A ? A.mid() : [a.target.x, a.target.y], cx = mid[0], fy = mid[1];
       Sfx.play('storm', T - t); Sfx.play('ultBoom', T - t + 0.02);
       Fx.kind('fsMega', { x0: cx - 50, y0: -LPAD - 40, x1: cx, y1: fy, t0: T + 0.02, life: 0.85, w: 8, forks: 5, seed: 233 });
-      Fx.kind('stormPillar', { x: cx, fy, t0: T, life: 1.0, k, seed: 13 });
-      Fx.kind('fsBlast', { x: cx, y: fy, R: 120, t0: T + 0.03, life: 1.4, seed: 5 });
+      Fx.kind('fsTwister', { x: cx, y: fy, H: fy + LPAD + 30, t0: T + 0.02, life: 1.5, seed: 5 });          // (plan 43: was a fire dome, cut flat along the floor, that Crossfire used too)
       for (let i = 0; i < 6; i++) Fx.kind('fsBolt', { x0: cx + (i - 2.5) * 60, y0: fy - FS_CLOUD - 20, x1: cx + (i - 2.5) * 20, y1: fy, t0: T + 0.04 + i * 0.05, life: 0.35, w: 2, strands: 2, seed: 90 + i * 7 });
-      if (FX_KINDS.cbPyre) for (let i = 0; i < 4; i++) Fx.kind('cbPyre', { x: cx + (i - 1.5) * 34, y: fy + (i % 2) * 3, t0: T + 0.06 + i * 0.07, life: 0.9, dir: i % 2 ? 1 : -1, seed: 5 + i * 4 });
       Fx.kind('crack', { x: cx, y: fy + 1, r: 70 * k, n: 10, life: 2.5, t0: T, cols: ['#140a30', '#2c1a5a', '#5a3ab0', '#9a7cf4', '#ffd890', '#ffffff'] });
       Fx.ring({ x: cx, y: fy, t0: T + 0.02, r0: 8, r1: 160, life: 0.7, tones: [FS_STORM[4], FS_STORM[2], FS_STORM[1]] });
       Fx.ring({ x: cx, y: fy, t0: T + 0.1, r0: 6, r1: 120, life: 0.6, tones: [EMB[5], EMB[3], EMB[1]] });
@@ -490,11 +488,10 @@ const PairFx = {
       Fx.sparks({ x: cx, y: fy - 2, dx: 0, dy: -1, n: 24, speed: 240, t0: T + 0.04, tones: ['#6a5a70', '#3a2e40', '#1a141e'] });
       Fx.kind('fsSmoke', { x: cx, y: fy, w: 150, t0: T + 0.35, life: 1.6, seed: 8 });
       Fx.kind('embers', { x: cx - 160, y: fy + 6, w: 320, h: 160, n: 40, life: 2.2, t0: T + 0.3 });
-      Fx.kind('tongues', { x: cx, y: fy, w: 70, ry: 6, h: 14, n: 9, spread: 0.4, t0: T + 0.3, life: 1.6, seed: 13 });
       HeroFx.flashes.push({ t0: T + 0.02, life: 0.07, col: '#ffffff', a: 0.3 * k }, { t0: T + 0.1, life: 0.45, col: '#8a5cf0', a: 0.16 * k }, { t0: T + 0.16, life: 0.5, col: '#ff7a3a', a: 0.1 * k });
       V.shake = { t0: T, amp: 6 + 4 * k };
-      V.lights.push({ x: cx, y: fy - 50, r: 200, col: [210, 170, 255], a: 0.55 * k, t0: T, life: 0.7 });
-      V.lights.push({ x: cx, y: fy - 20, r: 120, col: [255, 140, 70], a: 0.45 * k, t0: T + 0.1, life: 1.4 });
+      V.lights.push({ x: cx, y: fy - 50, r: 200, col: [210, 170, 255], a: 0.3 * k, t0: T, life: 0.7 });
+      V.lights.push({ x: cx, y: fy - 20, r: 170, col: [255, 140, 70], a: 0.4 * k, t0: T + 0.1, life: 1.4 });
       // (v0.69.2) her lightning, bigger: the cloud base lit from under, a bolt down onto each enemy, two more either
       // side, arcs racing out across the floor, the main bolt striking again, and static rising off the ground after
       const cy = fy - FS_CLOUD - 26;
@@ -506,9 +503,9 @@ const PairFx = {
       Fx.kind('fsSpider', { x: cx, y: fy, R: 200, n: 14, t0: T + 0.03, life: 1.0, seed: 61 });
       Fx.kind('fsMega', { x0: cx - 50, y0: -LPAD - 40, x1: cx, y1: fy, t0: T + 0.34, life: 0.3, w: 5, forks: 4, seed: 233 });
       Fx.kind('fsIons', { x: cx, y: fy, w: 230, n: 46, t0: T + 0.25, life: 2.0, seed: 71 });
-      HeroFx.flashes.push({ t0: T + 0.34, life: 0.05, col: '#e4dcff', a: 0.22 * k });
+      HeroFx.flashes.push({ t0: T + 0.34, life: 0.05, col: '#e4dcff', a: 0.08 * k });
       for (let i = 0; i < 4; i++) V.lights.push({ x: cx + (i - 1.5) * 70, y: cy + 20, r: 110, col: [200, 180, 255], a: 0.4 * k, t0: T + i * 0.09, life: 0.12 });
-      V.lights.push({ x: cx, y: fy - 30, r: 160, col: [220, 200, 255], a: 0.5 * k, t0: T + 0.34, life: 0.2 });
+      V.lights.push({ x: cx, y: fy - 30, r: 160, col: [220, 200, 255], a: 0.2 * k, t0: T + 0.34, life: 0.2 });
       Sfx.play('csBolt', T - t + 0.06); Sfx.play('csBolt', T - t + 0.34);
     }
   },
@@ -929,6 +926,52 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
     const x = v.x, y = v.y + (v.lift || 0), k = 1 - u;
     skBlaze(q, x - 14, y - 30, 28, 60, (px, py) => { const d = Math.hypot((px - x) / 6, (py - y + 14) / 14); return d < 1 ? k * (1 - d) * 1.2 : 0; }, { len: 22 * k + 6, seed: e.seed, t, wind: 0, wisp: 0.7 });
     for (let i = 0; i < 8; i++) { const ph = (dt * 2 + hash2(i, 1, e.seed)) % 1; q.fillStyle = ph < 0.3 ? EMB[4] : EMB[2]; q.fillRect(Math.round(x + (hash2(i, 2, e.seed) - 0.5) * 16), Math.round(y + ph * 40), 1, 1); }
+  },
+  // FIRESTORM (plan 43): his fire and her storm made into one thing. The fire climbs out of the floor into a spinning
+  // column, wide at the foot, narrow at the waist, spreading again under her clouds; bright bands wind up round it,
+  // and her lightning is wound round the outside, passing behind it and in front. At the end it comes away from the
+  // floor and is drawn up into the cloud. One body of flame (skBlaze).
+  fsTwister(q, e, u, dt, t) {
+    const up = easeOut(clamp(dt / 0.24, 0, 1)), lift = easeIn(clamp((dt - 0.85) / 0.8, 0, 1)), thin = 1 - 0.45 * lift, H = e.H;
+    const wAt = h => (27 + 58 * Math.pow(1 - h, 3) * (1 - 0.5 * clamp(dt / 0.7, 0, 1)) + 58 * h * h) * thin, cAt = h => e.x + Math.sin(h * 4.2 - dt * 7) * 15 * h * (1 + lift);
+    const foot = 118 * easeOut(clamp(dt / 0.3, 0, 1)), fk = 1 - clamp((dt - 0.35) / 0.55, 0, 1), fh = foot * 0.2;
+    // her lightning, wound round it: the half behind, then (after the fire) the half in front
+    const wind = side => {
+      if (dt < 0.1 || lift > 0.9) return;
+      const f = Math.floor(dt * 24);
+      for (let n = 0; n < 2; n++) {
+        let px = null, py = 0;
+        for (let h = lift; h <= up; h += 0.022) {
+          const ph = h * 15 + n * Math.PI - dt * 13, front = Math.cos(ph) > -0.12, i = Math.round(h * 46);
+          const x = cAt(h) + Math.sin(ph) * (wAt(h) * 1.12 + 5) + (hash2(i, f + n, e.seed) - 0.5) * 7, y = e.y - h * H + Math.cos(ph) * 4 + (hash2(i, f + n, e.seed + 3) - 0.5) * 5;
+          if (px != null && front === side) {
+            const L = Math.max(1, Math.ceil(Math.max(Math.abs(x - px), Math.abs(y - py))));
+            for (let s = 0; s <= L; s++) {
+              const X = Math.round(lerp(px, x, s / L)), Y = Math.round(lerp(py, y, s / L));
+              if (side) { q.fillStyle = FS_STORM[1]; q.fillRect(X - 1, Y - 1, 3, 3); q.fillStyle = '#ffffff'; q.fillRect(X, Y, 2, 1); }
+              else { q.fillStyle = FS_STORM[1]; q.fillRect(X, Y, 2, 2); q.fillStyle = FS_STORM[2]; q.fillRect(X, Y, 1, 1); }
+            }
+          }
+          px = x; py = y;
+        }
+      }
+    };
+    wind(false);
+    const W = 260, x0 = Math.round(e.x - W / 2), y0 = Math.round(e.y - H - 26), HH = H + 26 + 30;
+    skBlaze(q, x0, y0, W, HH, (x, y) => {
+      let v = 0;
+      // the foot: fire racing out over the floor, round like the floor is
+      const fd = fk > 0 ? Math.hypot((x - e.x) / (foot + 1), (y - e.y) / (fh + 1)) : 2;
+      if (fd < 1 && fd > 0.3) { const sw = Math.floor((Math.atan2((y - e.y) * 5, x - e.x) + fd * 2.4 - dt * 5) * 3.2); v = fk * fd * (0.3 + 0.62 * hash2(sw, 3, e.seed)) * (1 - clamp((fd - 0.8) / 0.2, 0, 1) * 0.7); }          // arms of fire swept round, not a plate
+      const h = (e.y - y) / H;
+      if (h > up || h < lift * 1.02 || h < -0.03) return v;
+      const rq = h * 15 + (x < cAt(h) ? 0 : 40) - dt * 12, ri = Math.floor(rq), rg = lerp(hash2(ri, 1, e.seed), hash2(ri + 1, 1, e.seed), smooth(rq - ri)), w = wAt(clamp(h, 0, 1)) * (0.74 + 0.5 * rg), d = (x - cAt(h)) / w;          // ragged down both sides
+      if (d < -1 || d > 1) return v;
+      // bands winding up round it, leaning across its face the way a thread does on a screw
+      const b = clamp(0.5 + 0.34 * Math.sin(h * 19 - dt * 17 + Math.asin(d) * 1.5) + 0.3 * Math.sin(h * 43 - dt * 25 + Math.asin(d) * 2.6 + 1), 0, 1), end = Math.min(1, (up - h) * 9 + 0.35) * Math.min(1, (h - lift) * 8 + (lift > 0 ? 0.2 : 1));
+      return Math.max(v, (0.34 + (dt < 0.4 ? 0.36 : 0.5) * b * b) * (1 - 0.5 * d * d * d * d) * end * (1 - 0.25 * lift));
+    }, { len: 19, seed: e.seed, t, wind: 0, wisp: 0.7 });
+    wind(true);
   },
   // his strike from the sky going off: a dome of fire thrown up from the spot, roaring out to R and up, then burning
   // down from the edges in; lightning crawling over it while it lasts

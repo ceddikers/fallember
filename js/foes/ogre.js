@@ -160,7 +160,10 @@ const OG_POSES = (function () {
   // whoever is under it into the floor like a stake. Each lands on them about 20 up.
   const nd = (o) => ogP(Object.assign({ adv: 1 }, o));
   P.ndRaise = nd({ rHx: 4, rHy: -58, lHx: 6, lHy: -56, ca: -96, lean: -3, tip: -10, drop: 1, ff: 13, fb: -12 });
-  P.ndHigh = nd({ rHx: 2, rHy: -62, lHx: 4, lHy: -60, ca: -100, lean: -5, tip: -14, drop: 0, ff: 13, fb: -12, glint: 1 });
+  P.ndHigh = nd({ rHx: 1, rHy: -64, lHx: 3, lHy: -62, ca: -112, lean: -9, tip: -18, drop: -1, ff: 13, fb: -12, glint: 1 });
+  // (v0.89.1, plan 43: he stood under the raised club for most of a second) he sinks under its weight first, knees bent, then
+  // heaves it the rest of the way up with his whole back
+  P.ndHeft = nd({ rHx: 7, rHy: -49, lHx: 9, lHy: -48, ca: -78, lean: 5, tip: 6, drop: 9, ff: 15, fb: -13, glint: 1 });
   P.ndHigh2 = nd({ rHx: 1, rHy: -63, lHx: 3, lHy: -61, ca: -106, lean: -6, tip: -14, drop: 0, ff: 13, fb: -12, glint: 2 });
   P.ndCock = nd({ rHx: -2, rHy: -60, lHx: 0, lHy: -58, ca: -136, lean: -7, tip: -16, drop: 1, ff: 13, fb: -12, glint: 3 });
   // the blow: both hands down to his chest, the club's head on them; his whole weight dropped behind it
@@ -185,8 +188,11 @@ const OG_POSES = (function () {
   P.wsDrag2 = ogP({ adv: 0.9, go: 1, run: 1, lean: 9, rHx: -10, rHy: -22, ca: 168, lHx: 6, lHy: -22 });
   P.wsSet = ws({ rHx: -12, rHy: -22, ca: 170, lHx: 2, lHy: -22, lean: 8, drop: 3, ff: 16, fb: -14 });
   // the coil: shoulders wound away from them, the club up and back at hip height, his head still on them
-  P.wsCoil = ws({ rHx: -18, rHy: -30, ca: 186, lHx: -14, lHy: -30, lean: -2, tip: -4, drop: 5, ff: 18, fb: -16 });
-  P.wsCoil2 = ws({ rHx: -20, rHy: -32, ca: 192, lHx: -16, lHy: -32, lean: -4, tip: -6, drop: 6, ff: 18, fb: -16 });
+  // (v0.89.1, plan 43: the coil crept back a few pixels in a second) he rocks forward onto his front foot first, the club
+  // left dragging; then everything goes back at once, that foot off the floor, the club right round behind him
+  P.wsRock = ws({ rHx: -6, rHy: -20, ca: 158, lHx: 8, lHy: -24, lean: 15, tip: 12, drop: 8, ff: 17, fb: -15 });
+  P.wsCoil = ws({ rHx: -19, rHy: -36, ca: 198, lHx: -15, lHy: -35, lean: -8, tip: -8, drop: 5, ff: 19, ffy: 5, fb: -16 });
+  P.wsCoil2 = ws({ rHx: -21, rHy: -38, ca: 206, lHx: -17, lHy: -37, lean: -10, tip: -9, drop: 7, ff: 19, ffy: 3, fb: -16 });
   // round it comes, flat, about 20 up: in front of him, then out past him, then wrapped round his far shoulder
   P.wsGo = ws({ rHx: 2, rHy: -26, ca: 150, lHx: 0, lHy: -27, lean: 4, tip: 2, drop: 6, ff: 18, fb: -16 });
   P.ws1 = ws({ rHx: 20, rHy: -26, ca: 6, lHx: 18, lHy: -27, lean: 10, tip: 6, drop: 6, ff: 19, fb: -16 });
@@ -348,33 +354,10 @@ function ogClubAt(a, T, k, s, raw) {
 FX_KINDS.ogSmear = (q, e, u, dt, t) => {
   const a = e.act, T = e.t0 + dt;
   if (!a || !View.of(a.actor)) return;
-  const tones = e.tones || ['#fff6e2', '#e8c89a', '#9a7444', '#4a3220'], k0 = e.k0 || OG_CLUB * 0.6, k1 = e.k1 || OG_CLUB + 6;
-  let prev = null;
-  const N = 40;
-  // (sampled from the drawn moment back, unquantized: attacks are drawn 30 times a second, and the trail fills the gaps)
-  const now = View.dispTime ? View.dispTime(a, T) : T;
-  for (let j = N; j >= 0; j--) {
-    const tj = now - e.w * j / N, age = j / N;
-    if (tj < e.t0 - e.w) continue;
-    const h = ogClubAt(a, tj, k1, 0, true), m = ogClubAt(a, tj, k0, 0, true);
-    if (prev) {
-      // filled between this sample and the last, in steps of a pixel
-      const steps = Math.max(1, Math.ceil(Math.max(Math.hypot(h.x - prev.h.x, h.y - prev.h.y), Math.hypot(m.x - prev.m.x, m.y - prev.m.y))));
-      for (let si = 0; si < steps; si++) {
-        const f = si / steps, hx = lerp(prev.h.x, h.x, f), hy = lerp(prev.h.y, h.y, f), mx = lerp(prev.m.x, m.x, f), my = lerp(prev.m.y, m.y, f);
-        const L = Math.ceil(Math.hypot(hx - mx, hy - my)), rag = 0.2 + 0.7 * age + 0.2 * hash2(j, si, e.seed);
-        for (let r = 0; r <= L; r++) {
-          const w = r / Math.max(1, L);
-          if (w < rag) continue;          // (the inside edge, ragged, eaten away toward the tail: the tail is only the tip's path)
-          const edge = w > 0.84, c = age < 0.1 && edge ? tones[0] : age < 0.35 ? (edge ? tones[0] : tones[1]) : age < 0.7 ? (edge ? tones[1] : tones[2]) : tones[3];
-          ogQ(q, (age < 0.35 ? 0.75 : age < 0.7 ? 0.5 : 0.25) * (1 - clamp((u - 0.6) / 0.4, 0, 1)));
-          ogPx(q, lerp(mx, hx, w), lerp(my, hy, w), c);
-        }
-      }
-    }
-    prev = { h, m };
-  }
-  ogQ(q, 1);
+  // (v0.89.1, plan 43: one heavy sweep of dusty air, hard on the outside and torn within; it was a fan of faint bands)
+  const k1 = e.k1 || OG_CLUB + 6, k0 = e.k0 || OG_CLUB * 0.45, hit = e.hit || e.t0 + 0.12, now = Math.min(View.dispTime ? View.dispTime(a, T) : T, hit + 0.05), out = clamp((T - hit - 0.05) / Math.max(0.05, e.t0 + e.life - hit - 0.05), 0, 1), from = lerp(Math.max(e.t0, now - e.w), now, out * 0.8), O = [], I = [];
+  for (let j = 0; j <= 50; j++) { const tj = lerp(from, now, j / 50); O.push(ogClubAt(a, tj, k1, 0, true)); I.push(ogClubAt(a, tj, k0, 0, true)); }
+  if (O.some(P => Math.hypot(O[0].x - P.x, O[0].y - P.y) > 8)) efBlade(q, O, I, e.tones || ['#4a3220', '#8e6a42', '#d2ac78', '#fff0d2'], e.seed, { out });
 };
 // A glint run along the raised nails: one star hopping from the grip end to the head, each nail lit as it passes
 FX_KINDS.ogGlint = (q, e, u, dt, t) => {
@@ -513,21 +496,11 @@ FX_KINDS.ogRang = (q, e, u, dt, t) => {
   const R = ogRangPath(a), td = View.dispTime ? View.dispTime(a, t) : t;
   if (td < R.rel || td >= R.tc) return;
   const c = ogRangAt(R, td), spin = -R.dir * Math.PI * 2 * 3, th = (td - R.rel) * spin;
-  // the whoosh along the path
-  for (let j = 1; j <= 14; j++) {
-    const T = td - j * 0.012;
-    if (T < R.rel) break;
-    const p = ogRangAt(R, T);
-    ogQ(q, j < 6 ? 0.5 : 0.25); ogPx(q, p.x, p.y, '#e8dccb');
-  }
-  // the spinning smear: the head's circle over the last third of a turn, bright at the front
-  for (let j = 0; j < 30; j++) {
-    const f = j / 29, ang = th - Math.sign(spin) * f * 2.1, r = 17 - f * 1.5;
-    ogQ(q, f < 0.3 ? 1 : f < 0.65 ? 0.75 : 0.5);
-    const x = c.x + Math.cos(ang) * r, y = c.y + Math.sin(ang) * r;
-    ogPx(q, x, y, f < 0.15 ? '#ffffff' : f < 0.5 ? '#e8c89a' : '#9a7444');
-    if (f < 0.5) ogPx(q, x - Math.cos(ang), y - Math.sin(ang), f < 0.2 ? '#e8c89a' : '#9a7444');
-  }
+  // the whoosh along the path, and the circle its head cuts as it whirls (v0.89.1, plan 43: solid tapered strokes; they were
+  // a line of single dots)
+  const way = []; for (let j = 12; j >= 0; j--) way.push(ogRangAt(R, Math.max(R.rel, td - j * 0.016)));
+  efStreak(q, way, k => 4.2 * k * k, ['#7a5c3c', '#d8b88c', '#fff4dc']);
+  for (const [back, r0, w] of [[0, 17, 3], [Math.PI, 20, 1.6]]) { const arc = []; for (let j = 0; j <= 14; j++) { const f = 1 - j / 14, ang = th + back - Math.sign(spin) * f * 2.3; arc.push({ x: c.x + Math.cos(ang) * (r0 - f * 2), y: c.y + Math.sin(ang) * (r0 - f * 2) }); } efStreak(q, arc, k => w * k, ['#9a7444', '#f0d2a0', '#ffffff']); }
   ogQ(q, 1);
   // the club: grip at -22, the head's bulb round +16; each pixel by its place along it and across it
   const ux = Math.cos(th), uy = Math.sin(th), rOf = s => s < -13 ? 1.6 : s < 9 ? lerp(2, 4.2, (s + 13) / 22) : s < 23.5 ? 6.6 * Math.sqrt(Math.max(0, 1 - ((s - 16) / 7.6) ** 2)) : -1;
@@ -548,7 +521,95 @@ FX_KINDS.ogRang = (q, e, u, dt, t) => {
   });
 };
 
+// ---------------------------------------------------------------- (v0.89.1, plan 43) his effects renewed
+// Up to the Sable bar in his own stuff: oak, road stone and nail iron. A burst of his own for each heavy blow (a ragged
+// star of stone light with oak splinters and nail-glints thrown out of it, never the shared gold star, which means a
+// clean hit), road dust that billows up and hangs after his blows, the field dimming while the club is up, and grit
+// dragged in along the floor to his feet as he sets for the last of the Nail Driver.
+const OG_HIT = ['#ffffff', '#fff6e2', '#e8c89a', '#b8a888', '#7a6a54', '#3a3028'];          // Fx.burst in road stone
+const OG_OAK = ['#e8c89a', '#9a7444', '#4a3220'];
+FX_FLOOR.add('ogDim'); FX_FLOOR.add('ogRangShadow');
+Object.assign(FX_KINDS, {
+  // his burst: a ragged star of light (white core, bone, tan, a dark oak rim), its points uneven; oak splinters and nail
+  // glints flung out of it. iron: the nail's own (white, steel, hot), small. chips: fewer splinters (a lesser blow).
+  ogBurst(q, e, u, dt) {
+    const tones = e.iron ? ['#ffffff', '#fff0c0', '#c8c8d0', '#6a6a76'] : ['#ffffff', '#f4ead2', '#e8c89a', '#4a3220'];
+    const grow = easeOut(clamp(dt / 0.06, 0, 1)), R = e.r * grow * (1 - 0.35 * u), N = 11, hole = u > 0.35 ? (u - 0.35) / 0.65 : 0;
+    const spike = an => { const i = Math.floor((an / TAU + 1) * N) % N, f = ((an / TAU + 1) * N) % 1, h = j => 0.45 + 0.55 * hash2(j % N, 1, e.seed); return lerp(h(i), h(i + 1), f < 0.5 ? 0 : (f - 0.5) * 2) * (0.55 + 0.45 * Math.abs(Math.cos(f * Math.PI))); };
+    const ri = Math.ceil(R) + 1;
+    for (let y = -ri; y <= ri; y++) for (let x = -ri; x <= ri; x++) {
+      const d = Math.hypot(x, y) / Math.max(1, R), s = spike(Math.atan2(y, x) + Math.PI);
+      if (d > s || d < hole * s) continue;
+      const k = d / s;
+      ogQ(q, 1 - Math.max(0, u - 0.5) * 1.6);
+      ogPx(q, e.x + x, e.y + y, k < 0.3 && u < 0.4 ? tones[0] : k < 0.55 ? tones[1] : k < 0.85 ? tones[2] : tones[3]);
+    }
+    // splinters and glints
+    const n = e.iron ? 6 : e.chips ? 5 : 12;
+    for (let i = 0; i < n; i++) {
+      const h = j => hash2(i, j, e.seed + 9), an = h(1) * TAU, sp = e.r * (3 + 4 * h(2)), T = dt;
+      const x = e.x + Math.cos(an) * sp * T, y = e.y + Math.sin(an) * sp * T + 120 * T * T, c = e.iron || h(3) < 0.3 ? '#ffffff' : OG_OAK[i % 3];
+      ogQ(q, 1 - u);
+      ogPx(q, x, y, c); ogPx(q, x - Math.cos(an) * 1.5, y - Math.sin(an) * 1.5, e.iron ? '#ffd27a' : OG_OAK[Math.min(2, i % 3 + 1)]);
+    }
+    ogQ(q, 1);
+  },
+  // road dust billowing up off a blow: one curling body, lit along its tops, worn through into wisps as it hangs
+  ogPlume(q, e, u, dt) { efSmoke(q, e, e.x, e.y, e.w * 1.1, e.h * 1.6, u, dt, ['#dccbaa', '#b59f80', '#8a745c', '#62503f'], e.seed, { n: 7 }); },
+  // the field dims behind him while the club is up (k: how dark at the peak, in and out at the ends of its life)
+  ogDim(q, e, u, dt) {
+    const k = (e.k || 0.3) * smooth(clamp(dt / 0.25, 0, 1)) * (1 - smooth(clamp((u - 0.75) / 0.25, 0, 1)));
+    if (k <= 0.01) return;
+    q.save(); q.globalAlpha = k; q.fillStyle = '#0a0806'; q.fillRect(-40, -40, AW + 80, AH + 80); q.restore();
+  },
+  // grit dragged in along the floor to his feet as he sets himself (the gathering)
+  ogDraw(q, e, u, dt) {
+    for (let i = 0; i < 26; i++) {
+      const h = j => hash2(i, j, e.seed), ph = (u * 1.6 + h(1)) % 1, side = h(2) < 0.5 ? -1 : 1, r = (1 - easeIn(ph)) * (40 + 30 * h(3));
+      const x = e.x + side * r, y = e.y + (h(4) - 0.5) * 10 * (1 - ph) - (ph > 0.8 ? (ph - 0.8) * 20 : 0);
+      ogQ(q, ph < 0.2 ? 0.5 : 1); ogPx(q, x, y, ph > 0.75 ? OG_STONE[0] : OG_STONE[1 + (i % 2)]);
+      if (ph > 0.5) ogPx(q, x + side, y, OG_STONE[2]);
+    }
+    ogQ(q, 1);
+  },
+  // the club's shadow on the floor under it as it flies (so its height reads)
+  ogRangShadow(q, e, u, dt, t) {
+    const a = e.act;
+    if (!a || !View.of(a.actor)) return;
+    const R = ogRangPath(a), td = View.dispTime ? View.dispTime(a, t) : t;
+    if (td < R.rel || td >= R.tc) return;
+    const c = ogRangAt(R, td), fy = Math.max(a.actor.y, c.y + 10), hgt = fy - c.y, w = Math.max(4, 12 - hgt * 0.06);
+    ogQ(q, hgt > 80 ? 0.25 : 0.5); q.fillStyle = '#140e0a';
+    for (let j = -2; j <= 2; j++) { const ww = Math.round(w * Math.sqrt(1 - (j / 2.5) ** 2)); q.fillRect(Math.round(c.x - ww), Math.round(fy + j), ww * 2 + 1, 1); }
+    ogQ(q, 1);
+  },
+});
+// laid over his effects below: the dimming, the gathering, the dust left hanging, the club's shadow
+ART.ogre.actFx43 = function (V, a, t, due, dir) {
+  const av = V.of(a.actor), id = a.id, light = o => { if (V.lights) V.lights.push(o); };
+  if (!av) return;
+  const tv = V.of(a.target);
+  if (id === 'ogDrive') {
+    const b3 = a.blows[2];
+    if (due('n43dim', a.t0 + 1.25)) Fx.kind('ogDim', { t0: a.t0 + 1.25, life: (b3 ? b3.L : a.t0 + 3.8) - a.t0 - 1.25 + 0.5, k: 0.22 });
+    if (b3 && due('n43draw', b3.L - 0.62)) { Fx.kind('ogDraw', { x: av.x + dir * 20, y: a.actor.y, t0: b3.L - 0.62, life: 0.62, seed: 7 }); light({ follow: av, r: 60, col: [255, 220, 170], a: 0.16, t0: b3.L - 0.5, life: 0.5 }); }
+    a.blows.forEach((b, i) => { if (!(a.done && i >= a.bi) && tv && due('n43pl' + i, b.L)) Fx.kind('ogPlume', { x: lerp(tv.x, av.x, 0.3), y: tv.y + 1, w: 15 + 5 * i, h: 10 + 4 * i, t0: b.L + 0.03, life: 0.9 + 0.4 * i, seed: 20 + i }); });
+  }
+  if (id === 'ogSweep') {
+    const b0 = a.blows[0];
+    if (b0 && due('n43dim', a.t0 + 1.3)) Fx.kind('ogDim', { t0: a.t0 + 1.3, life: b0.L - a.t0 - 1.3 + 0.9, k: 0.18 });
+    a.blows.forEach((b, i) => { const g = V.of(b.tgt || a.target); if (g && !(a.done && i >= a.bi) && due('n43pl' + i, b.L)) Fx.kind('ogPlume', { x: g.x - dir * 4, y: g.y + 1, w: 18, h: 12, t0: b.L + 0.02, life: 0.8, seed: 30 + i }); });
+  }
+  if (id === 'ogBat') {
+    const b1 = a.blows[1];
+    if (b1 && due('n43dim', b1.L - 0.4)) Fx.kind('ogDim', { t0: b1.L - 0.4, life: 0.75, k: 0.26 });
+    if (b1 && tv && !(typeof fightEscaped === 'function' && fightEscaped(a)) && due('n43pl', b1.L + 0.36)) Fx.kind('ogPlume', { x: tv.x, y: tv.y + 1, w: 24, h: 18, t0: b1.L + 0.36, life: 1.1, seed: 40 });
+  }
+  if (id === 'ogRang') { const R = ogRangPath(a); if (R && due('n43sh', R.rel)) Fx.kind('ogRangShadow', { act: a, t0: R.rel, life: R.tc - R.rel + 0.1 }); }
+  if (id === 'ogNail' && due('n43dim', a.t0 + 1.2)) Fx.kind('ogDim', { t0: a.t0 + 1.2, life: 1.6, k: 0.2 });
+};
 ART.ogre.actFx = function (V, a, t, due, dir) {
+  ART.ogre.actFx43(V, a, t, due, dir);
   const av = V.of(a.actor);
   if (!av) return;
   const live = i => !(a.done && i >= a.bi), id = a.id, light = o => { if (V.lights) V.lights.push(o); };
@@ -575,7 +636,8 @@ ART.ogre.actFx = function (V, a, t, due, dir) {
     if (td >= R.tc && once('catch')) {
       const c = ogRangAt(R, R.tc);
       Fx.sparks({ x: c.x, y: c.y, dx: -dir, dy: -0.6, n: 7, speed: 90, t0: t, tones: ['#ffffff', '#ffe6c0', '#c8905a'] });
-      Fx.star({ x: c.x, y: c.y, t0: t, size: 4 });
+      Fx.kind('ogBurst', { x: c.x, y: c.y, r: 10, t0: t, life: 0.26, seed: 95, chips: 1 });          // (v0.89.1, plan 43)
+      Fx.kind('ogPlume', { x: av.x + dir * 4, y: a.actor.y, w: 26, h: 16, t0: t + 0.04, life: 1.1, seed: 96 });
       for (const k of [-6, 10]) Fx.dust({ x: av.x + dir * k, y: a.actor.y, dir: -dir, n: 4, t0: t + 0.04 });
       Fx.ring({ x: av.x, y: a.actor.y + 1, r0: 6, r1: 26, ry: 0.3, t0: t + 0.04, life: 0.3, tones: ['#f4ead2', '#b8a888', '#4a3e32'] });
       V.shake = { t0: t, amp: 4, dir: -dir, len: 0.2 };
@@ -590,7 +652,7 @@ ART.ogre.actFx = function (V, a, t, due, dir) {
       const G = ogRig(poseAt(actionKeys(a), OG_POSES, 'idle', a.t0 + T)), x = av.x + dir * G.handL.x, y = av.y + G.handL.y + 2, big = k === 'h3';
       Sfx.play(big ? 'ogNailBig' : 'ogNail', a.t0 + T - t);
       Fx.sparks({ x, y, dx: dir * 0.3, dy: -1, n: big ? 12 : 6, speed: big ? 120 : 90, t0: a.t0 + T, tones: ['#ffffff', '#ffe0a0', '#e8823c'] });
-      Fx.star({ x, y, t0: a.t0 + T, size: big ? 6 : 3 });
+      Fx.kind('ogBurst', { x, y, r: big ? 12 : 6, t0: a.t0 + T, life: big ? 0.3 : 0.18, seed: 100 + T * 10, iron: 1 });          // (v0.89.1, plan 43: was the gold star)
       light({ x, y, r: big ? 30 : 18, col: [255, 200, 140], a: big ? 0.35 : 0.2, t0: a.t0 + T, life: big ? 0.2 : 0.1 });
       if (big) { Fx.kind('ogHotNail', { act: a, t0: a.t0 + T, life: 1.2 }); V.shake = { t0: a.t0 + T, amp: 2, len: 0.16 }; }
     }
@@ -608,7 +670,7 @@ ART.ogre.actFx = function (V, a, t, due, dir) {
       // each blow's trail down onto them, then an impact that grows over the three: dust ring, chips, a shockwave on the
       // floor, the floor split under them, the shake; the third a flash and a crater
       const n = b.def.drive, big = n === 3, W = [0, 0.55, 0.75, 1][n];
-      if (due('dsm' + i, L - 0.1)) Fx.kind('ogSmear', { act: a, t0: L - 0.1, w: 0.07, life: 0.2, seed: 40 + n });
+      if (due('dsm' + i, L - 0.1)) Fx.kind('ogSmear', { act: a, t0: L - 0.12, hit: L, w: 0.16, life: 0.32, seed: 40 + n });
       if (due('drive' + i, L)) {
         const hG = ogRig(poseAt(actionKeys(a), OG_POSES, 'idle', L + 0.2)), hx = av.x + dir * hG.at(OG_CLUB).x, fx = Math.round(lerp(tv.x, hx, 0.6)), fy = tv.y + 1;          // (where the head meets the floor, just short of them)
         Fx.kind('ogCrack', { x: fx, y: fy, n: [0, 3, 5, 8][n], r: [0, 10, 16, 28][n], hole: big ? 7 : 0, t0: L, life: big ? 1.8 : 1.1, seed: 11 + n });
@@ -620,7 +682,7 @@ ART.ogre.actFx = function (V, a, t, due, dir) {
         light({ x: fx, y: fy - 10, r: 20 + 10 * n, col: [255, 236, 200], a: 0.12 + 0.08 * n, t0: L, life: 0.1 + 0.04 * n });
         if (big) {
           if (typeof HeroFx !== 'undefined') HeroFx.flashes.push({ t0: L, life: 0.06, col: '#fff4e0', a: 0.3 });
-          Fx.kind('flare', { x: fx, y: fy - 16, r: 22, ang: 0, life: 0.16, t0: L });
+          Fx.kind('ogBurst', { x: fx, y: fy - 12, r: 26, t0: L, life: 0.5, seed: 13 });          // (v0.89.1, plan 43: his own, not the borrowed flare)
           Fx.wave({ x0: fx, x1: fx - dir * 46, y: fy, t0: L, dur: 0.3 });
         }
         Sfx.play(big ? 'ogSlamBig' : 'ogSlam', L - t);
@@ -628,10 +690,11 @@ ART.ogre.actFx = function (V, a, t, due, dir) {
     }
     if (b.def.sweep) {
       // one long crescent trail behind the club all the way round; each of them hit as it passes; wind off the end
-      if (i === 0 && due('ssm' + i, L - 0.2)) { Fx.kind('ogSmear', { act: a, t0: L - 0.2, w: 0.12, life: 0.2 + 0.2 * a.blows.length + 0.12, k0: OG_CLUB * 0.55, k1: OG_CLUB + 8, seed: 70 }); Sfx.play('ogSwoosh', L - 0.12 - t); }
+      if (i === 0 && due('ssm' + i, L - 0.2)) { Fx.kind('ogSmear', { act: a, t0: L - 0.2, hit: a.blows[a.blows.length - 1].L, w: 0.24, life: 0.2 + 0.2 * a.blows.length + 0.2, k0: OG_CLUB * 0.4, k1: OG_CLUB + 8, seed: 70 }); Sfx.play('ogSwoosh', L - 0.12 - t); }
       if (due('sweep' + i, L)) {
         const c = { x: tv.x, y: tv.y - 20 };
-        Fx.star({ x: c.x, y: c.y, t0: L, size: 5 });
+        Fx.burst({ x: c.x, y: c.y, r: 11, t0: L, tones: OG_HIT });          // (v0.89.1, plan 43: was the gold star, which means a clean hit)
+        Fx.kind('ogBurst', { x: c.x, y: c.y, r: 12, t0: L, life: 0.3, seed: 71 + i, chips: 1 });
         Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.3, n: 6, speed: 110, t0: L, tones: ['#ffffff', '#ffe6c0', '#c8905a'] });
         Fx.dust({ x: tv.x, y: tv.y, dir, n: 3, t0: L });
         V.shake = { t0: L, amp: 3, dir, len: 0.14 };
@@ -642,19 +705,19 @@ ART.ogre.actFx = function (V, a, t, due, dir) {
       // the club whirling through them: a burst of sparks off the nails and a thunk, the way it's going
       const R = ogRangPath(a), c = ogRangAt(R, L), p0 = ogRangAt(R, L - 0.03), p1 = ogRangAt(R, L + 0.03), mx = Math.sign(p1.x - p0.x) || -dir;
       Fx.sparks({ x: c.x, y: c.y, dx: mx, dy: -0.3, n: 9, speed: 130, t0: L, tones: ['#ffffff', '#ffe6c0', '#c8905a'] });
-      Fx.star({ x: c.x, y: c.y, t0: L, size: 5 });
+      Fx.burst({ x: c.x, y: c.y, r: 11, t0: L, tones: OG_HIT });          // (v0.89.1, plan 43: was the gold star)
+      Fx.kind('ogBurst', { x: c.x, y: c.y, r: 13, t0: L, life: 0.3, seed: 81 + i, chips: 1 });
       V.shake = { t0: L, amp: 2, dir: mx, len: 0.12 };
       Sfx.play('ogThunk', L - t, { pan: clamp((c.x - 320) / 300, -1, 1) });
     }
     if (b.def.grab && due('grab' + i, L)) Sfx.play('ogGrab', L - t);
     if (b.def.swat) {
       const esc = typeof fightEscaped === 'function' && fightEscaped(a);
-      if (due('bsm' + i, L - 0.14)) Fx.kind('ogSmear', { act: a, t0: L - 0.14, w: 0.12, life: 0.3, seed: 90 });
+      if (due('bsm' + i, L - 0.14)) Fx.kind('ogSmear', { act: a, t0: L - 0.14, hit: L, w: 0.2, life: 0.4, seed: 90 });
       if (due('swat' + i, L)) {
         if (!esc) {
           const c = { x: tv.x, y: tv.y - 28 };
-          Fx.star({ x: c.x, y: c.y, t0: L, size: 8 });
-          Fx.kind('flare', { x: c.x, y: c.y, r: 16, ang: -20, life: 0.12, t0: L });
+          Fx.kind('ogBurst', { x: c.x, y: c.y, r: 24, t0: L, life: 0.45, seed: 93 });          // (v0.89.1, plan 43: his own burst, not the star and flare)
           Fx.ring({ x: c.x, y: c.y, r0: 4, r1: 26, ry: 0.9, t0: L, life: 0.28, tones: ['#ffffff', '#ffe6c0', '#c8905a'] });
           Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.2, n: 14, speed: 160, t0: L, tones: ['#ffffff', '#ffe0c0', '#9a7444'] });
           Fx.kind('ogStreak', { u: tv.u, dir, t0: L + 0.02, life: 0.4, seed: 91 });

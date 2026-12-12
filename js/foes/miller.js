@@ -159,33 +159,39 @@ const ML_POSES = (function () {
   P.lvHigh = on(19, 16, { drop: 0, rHx: 14, rHy: -34, lHx: -4, lHy: -34, ffy: 2, fby: 2, tip: -6 });
   // the whole of him dropped on it, stone and all: his end down, the tip up under them
   P.lvPop = on(-10, 0, { drop: 7, lean: 3, tip: 10, rHx: 12, rHy: -14, lHx: -2, lHy: -14 });
+  P.lvPopB = on(-4, 5, { drop: 1, lean: 0, tip: -8, rHx: 13, rHy: -27, lHx: -4, lHy: -27, ffy: 2 });          // (the bar throws him up again off it)
   P.lvPopF = on(-10, 0, { drop: 8, lean: 3, tip: 12, rHx: 12, rHy: -13, lHx: -2, lHy: -13 });
   P.lvOff = mlT(12, -18, 24, { adv: 1, bw: 1, la: 8, lHx: 4, lHy: -20, ff: 1, fb: -7, drop: 2, lean: -1 });
   P.lvGrab = mlT(16, -10, 26, { adv: 1, bw: 0.3, la: 8, lHx: 10, lHy: -12, ff: 6, fb: -6, drop: 6, lean: 6, tip: 12 });
   P.lvCane = mlT(10, -20, 80, { adv: 1, drop: 1 });
 
   // ---- Flour Sack (at home): the sack pulled from behind the stone, whirled overhead by its neck, lobbed
-  P.flReach = mlT(10, -20, 80, { lHx: -12, lHy: -26, lean: -2, tip: -6, drop: 1 });
-  P.flPull = mlT(10, -20, 80, { lHx: -4, lHy: -22, sk: 1, sa: 100, lean: 0, tip: 2, drop: 1 });
-  P.flHeft = mlT(10, -20, 80, { lHx: 2, lHy: -20, sk: 1, sa: 80, lean: 1, tip: 4, drop: 2 });
-  P.flW1 = mlT(10, -20, 80, { lHx: -2, lHy: -36, sk: 1, sa: -100, lean: -1, tip: -6, drop: 1 });
-  P.flW2 = mlT(10, -20, 80, { lHx: -6, lHy: -34, sk: 1, sa: 180, lean: -2, tip: -8, drop: 1 });
-  P.flW3 = mlT(10, -20, 80, { lHx: -2, lHy: -36, sk: 1, sa: 100, lean: -1, tip: -6, drop: 1 });
-  P.flW4 = mlT(10, -20, 80, { lHx: 2, lHy: -36, sk: 1, sa: 10, lean: 0, tip: -4, drop: 1 });
-  P.flThrow = mlT(10, -20, 80, { lHx: 12, lHy: -30, sk: 0, lean: 4, tip: -8, ff: 8, fb: -5, drop: 2 });
-  P.flThrowF = mlT(10, -20, 80, { lHx: 14, lHy: -26, sk: 0, lean: 4, tip: -6, ff: 8, fb: -5, drop: 2 });
-  P.flWatch = mlT(10, -20, 80, { lHx: 2, lHy: -32, lean: -1, tip: -8, drop: 1 });
+  // (v0.89.1, plan 43) the sack is heavy and he is small: it drags him round with it
+  P.flReach = mlT(10, -20, 80, { lHx: -13, lHy: -27, lean: -5, tip: -12, drop: 2, ff: 6, ffy: 2, fb: -7 });
+  P.flPull = mlT(10, -20, 80, { lHx: -2, lHy: -21, sk: 1, sa: 100, lean: 4, tip: 10, drop: 3, ff: 8, fb: -4 });
+  P.flHeft = mlT(10, -18, 80, { lHx: 4, lHy: -15, sk: 1, sa: 84, lean: 5, tip: 14, drop: 6, ff: 8, fb: -6 });
+  P.flW1 = mlT(10, -21, 80, { lHx: -2, lHy: -37, sk: 1, sa: -100, lean: 2, tip: -8, drop: -1, ff: 5, fb: -5, fby: 2 });
+  P.flW2 = mlT(10, -20, 80, { lHx: -8, lHy: -33, sk: 1, sa: 180, lean: -5, tip: -14, drop: 2, ff: 4, ffy: 4, fb: -8 });
+  P.flW3 = mlT(10, -19, 80, { lHx: -2, lHy: -34, sk: 1, sa: 100, lean: -3, tip: -6, drop: 4, ff: 8, fb: -7 });
+  P.flW4 = mlT(10, -20, 80, { lHx: 2, lHy: -37, sk: 1, sa: 10, lean: -2, tip: -10, drop: 0, ff: 7, ffy: 4, fb: -7 });
+  P.flThrow = mlT(10, -19, 80, { lHx: 13, lHy: -30, sk: 0, lean: 7, tip: -4, ff: 12, fb: -6, drop: 4 });
+  P.flGive = mlT(13, -18, 70, { lHx: 17, lHy: -21, sk: 0, lean: 11, tip: 12, ff: 12, fb: -2, fby: 7, drop: 3 });          // (he goes after it, the stone on his back tipping him up)
+  P.flThrowF = mlT(10, -20, 80, { lHx: 10, lHy: -24, sk: 0, lean: -2, tip: -6, ff: 11, fb: -7, drop: 4 });
+  P.flWatch = mlT(10, -21, 80, { lHx: 4, lHy: -33, lean: 2, tip: -14, drop: -1, ff: 7, fb: -5, fby: 2 });
+  P.flWatch2 = mlT(10, -20, 80, { lHx: 1, lHy: -29, lean: -3, tip: 2, drop: 3, ff: 7, fb: -6 });          // (it landed: he rocks back on his heels)
   P.flDust1 = mlT(10, -20, 80, { lHx: 3, lHy: -16, lean: 1, tip: 6, drop: 1 });
   P.flDust2 = mlT(10, -20, 80, { lHx: 0, lHy: -22, lean: 1, tip: 6, drop: 1 });
 
   // ---- Turn the Stone (at home): his back to them, two knocks on it, a peek over his shoulder
   P.tsSet = mlT(10, -20, 80, { drop: 2, ff: 6, fb: -6 });
   const ts = o => mlT(10, -20, 80, Object.assign({ fl: 0, ff: 7, fb: -7, drop: 3, lean: 2, tip: 6, lHx: -4, lHy: -22 }, o));
-  P.tsTurn = ts({});
-  P.tsKnockA = ts({ lHx: -6, lHy: -36, tip: 4 });
-  P.tsKnock = ts({ lHx: -9, lHy: -30, tip: 6, drop: 3 });
-  P.tsPeek = ts({ lHx: -2, lHy: -22, tip: -14, lean: 1 });
-  P.tsPeek2 = ts({ lHx: -2, lHy: -22, tip: -18, lean: 0 });
+  P.tsTurn = ts({ drop: 6, lean: 6, tip: 12, ff: 9, fb: -8 });          // (the stone swings round after him and sits him down)
+  P.tsUp = ts({});
+  P.tsKnockA = ts({ lHx: -6, lHy: -37, tip: 0, drop: 1, lean: 0, ffy: 2 });
+  P.tsKnock = ts({ lHx: -9, lHy: -29, tip: 10, drop: 5, lean: 4 });
+  P.tsPeek = ts({ lHx: -2, lHy: -22, tip: -14, lean: 1, drop: 6 });
+  P.tsPeekU = ts({ lHx: -3, lHy: -24, tip: -20, lean: -2, drop: 0, fby: 2 });          // (up on his toes to see over it, and down behind it again)
+  P.tsPeek2 = ts({ lHx: -2, lHy: -21, tip: -8, lean: 3, drop: 6 });
 
   // down: sat down hard on the stone
   P.down = mlT(14, -10, 30, { ff: 10, ffy: 1, fb: 6, drop: 9, lean: -5, tip: 16 });
@@ -310,7 +316,8 @@ ART.miller.actFx = function (V, a, t, due, dir) {
       if (due('poof', L)) {
         // it bursts: a big cloud of flour that hangs over them a while
         const c = { x: tv.x + dir * 2, y: tv.y - 20 };
-        puff(c.x, c.y, L, 12, 20, 81); Fx.kind('mlPuff', { x: c.x, y: c.y + 6, n: 10, r: 26, t0: L + 0.1, life: 1.6, seed: 83 });
+        // (v0.89.1, plan 43: gone off them quickly, and what hangs about hangs round their feet)
+        Fx.kind('mlPuff', { x: c.x, y: c.y, n: 8, r: 20, t0: L, life: 0.3, seed: 81 }); Fx.kind('mlPuff', { x: c.x, y: a.target.y - 2, n: 10, r: 24, t0: L + 0.1, life: 1.2, seed: 83 });
         Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.3, n: 8, speed: 70, t0: L, tones: ML.ramps.sack.slice().reverse() });
         Sfx.play('mlPoof', L - t);
       }
@@ -378,3 +385,75 @@ FALL.miller = {
   cues: [[0.46, (V, v, t) => { Sfx.play('mlCrash'); Fx.kind('mlPuff', { x: v.u.x + 14, y: v.u.y - 4, n: 9, r: 18, t0: t, life: 1, seed: 33 }); Fx.dust({ x: v.u.x + 14, y: v.u.y, dir: 1, n: 5, t0: t }); Fx.dust({ x: v.u.x + 14, y: v.u.y, dir: -1, n: 5, t0: t }); LIFE.shake(V, t, 2.5, 0.22); }],
     [0.84, () => Sfx.play('mlCreak')], [1.2, () => Sfx.play('mlCreak')]],
 };
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) the Millstone Man's renewal
+// Flour. It hangs, it rolls, it shows where everything hit: each clog stamps a ring of it, the stone on his back comes
+// down through a white column and leaves its dressed face printed in flour on the floor, the bar's tip throws a fountain
+// of it up with the stones, the sack bursts into rags and a cloud that snows down, and turning the stone lights its
+// furrows one after another. His cap's rust is the only colour. His old effects stay under these.
+{
+  const X = A1FX, FL = ['#cfc6bf', '#a1989a', '#6b636e'], SH = ['#ddd5cc', '#aea4a4', '#766d78'], RS = ['#ffe0c0', '#f08a4a', '#b04a22', '#6a2412'], SN = ['#1a1a1e', '#55535a', '#8e8a90', '#f4f0f4'], SACK = ['#2a1e14', '#6e5638', '#a88a5c', '#e0c898'];
+  // a ring of flour stamped out along the floor, low, all the way round
+  FX_KINDS.a1mlStamp = (q, e, u) => { const n = e.n || 12; for (let i = 0; i < n; i++) { const an = i / n * TAU + e.seed, R = e.r * easeOut(u), h = hash2(i, 1, e.seed); X.puff(q, e.x + Math.cos(an) * R, e.y + Math.sin(an) * R * 0.32 - 2 - u * 4, (2 + e.r * 0.12 * (0.6 + h)) * (0.7 + 0.5 * u), clamp((u - 0.15) / 0.75, 0, 1), FL, e.seed + i); } };
+  // flour thrown straight up in a column that mushrooms, rolls over and falls back; behind whoever it stands round, so
+  // they are never lost in it (2026-12-12)
+  FX_FLOOR.add('a1mlColumn');
+  FX_KINDS.a1mlColumn = (q, e, u) => {
+    for (let i = 0; i < e.n; i++) { const h = j => hash2(i, j, e.seed), f = i / e.n, go = easeOut(Math.min(1, u * 1.8)), up = e.h * f * go - 26 * u * u, out = (f * f * e.r + 4) * (h(1) - 0.5) * 2 * go;
+      X.puff(q, e.x + out, e.y - 3 - up, (4 + 6 * h(2)) * (0.6 + 0.5 * go), clamp((u - 0.2 - 0.15 * h(3)) / 0.7, 0, 1), SH, e.seed + i); }
+  };
+  // the stone's face in flour: ring, hub and furrows, pressed on the floor (or, up: shown standing, lit round as it turns)
+  const face = (q, x, y, R, ry, a0, T, eat, seed, lit) => {
+    X.band(q, x, y, R, 3, 0, 360, ry, 1, T, eat, seed); X.band(q, x, y, R * 0.3, 2.5, 0, 360, ry, 1, T, eat, seed + 1);
+    for (let i = 0; i < 8; i++) { if (lit != null && i > lit) continue; const an = a0 + i / 8 * TAU; for (let d = R * 0.36; d < R - 3; d++) { const b = an + (d / R) * 0.5, px = x + Math.cos(b) * d, py = y + Math.sin(b) * d * ry; if (hash2(Math.round(px) >> 1, Math.round(py) >> 1, seed) < eat) continue; q.fillStyle = lit != null && i >= lit - 1 ? T[0] : T[1]; q.fillRect(Math.round(px), Math.round(py), 2, 1); } }
+  };
+  FX_KINDS.a1mlPrint = (q, e, u, dt) => { X.cracks(q, e, u, dt, ['#ffffff', SN[2]]); face(q, e.x, e.y, e.ring, 0.34, 0.3, [FL[0], FL[1], FL[2]], clamp((u - 0.5) / 0.5, 0, 1), e.seed); };
+  FX_FLOOR.add('a1mlPrint');
+  FX_KINDS.a1mlFace = (q, e, u) => { const n = u < 0.7 ? u / 0.7 * 9 : 9, flash = u > 0.66 && u < 0.8; face(q, e.x, e.y, e.r + (flash ? 3 : 0), 1, e.dir * u * 0.9, flash ? ['#ffffff', '#ffffff', RS[0]] : [RS[0], RS[1], RS[2]], clamp((u - 0.78) / 0.22, 0, 1), e.seed, n); };
+  // the fall: the weight of the stone seen coming, broad streaks of flour drawn down behind it
+  FX_KINDS.a1mlFall = (q, e, u) => { for (let i = 0; i < 7; i++) { const f = i / 6 - 0.5, h = hash2(i, 1, e.seed); const x = e.x + f * e.r * 2, y = e.y - 4 - e.h * (1 - u) * (0.3 + 0.5 * h); X.ln(q, x, y - e.h * (0.5 + 0.5 * h), x, y - 8, FL[2], 0.75); X.ln(q, x, y - 12 - 10 * h, x, y, i % 2 ? FL[0] : FL[1], 0.75, i % 3 ? 1 : 2); } };
+  // the crash and the pop: blocks of floor knocked up out of the flour
+  FX_KINDS.a1mlChunks = (q, e, u, dt) => X.debris(q, e, dt, e.rust ? ['#2a120a', RS[3], RS[2], RS[0]] : SN);
+  // the bar's tip: a jab of rust light in under his feet, or (up) whipped through him from below, with the arc it took
+  FX_KINDS.a1mlTip = (q, e, u) => {
+    const k = clamp((u - 0.3) / 0.7, 0, 1), go = Math.min(1, u * 6);
+    if (e.up) { X.band(q, e.x - e.dir * 34, e.y - 4, 40, 8 * (1 - k * 0.5), lerp(20, -78, go), 20, 1, e.dir, u < 0.25 ? ['#ffffff', RS[0], RS[1]] : [RS[0], RS[1], RS[2]], k, e.seed); for (let i = -2; i <= 2; i++) X.shard(q, e.x + i * 5, e.y - 4 - 22 * u, -90 + i * 17, (44 - Math.abs(i) * 10) * go * (1 - k), 6, [null, RS[1], RS[0], '#ffffff']); }
+    else for (let i = 0; i < 4; i++) X.shard(q, e.x, e.y, e.dir > 0 ? -12 - i * 26 : 192 + i * 26, (26 - i * 4) * go * (1 - k), 4, [null, RS[2], RS[1], RS[0]]);
+  };
+  // the sack bursting: rags of it thrown wide and fluttering down
+  FX_KINDS.a1mlRags = (q, e, u, dt) => { for (let i = 0; i < 9; i++) { const h = j => hash2(i, j, e.seed), d = (1 - Math.exp(-dt * 5)) / 5, x = e.x + (h(1) - 0.5) * 300 * d, y = Math.min(e.fy, e.y - 150 * h(2) * d + 34 * dt * dt + Math.sin(dt * 6 + i) * 2), s = 3 + 3 * h(3), w = Math.cos(dt * (5 + 4 * h(4)) + i); if (u > 0.7 && h(5) < (u - 0.7) * 3.4) continue;
+      X.poly(q, [[x - s * Math.abs(w) - 1, y - 2], [x + s * Math.abs(w) + 1, y - 3], [x + s * w, y + 3], [x - s * 0.5, y + 2]], SACK[0]); X.poly(q, [[x - s * Math.abs(w), y - 1], [x + s * Math.abs(w), y - 2], [x + s * w * 0.8, y + 2], [x - s * 0.4, y + 1]], w > 0 ? SACK[2] : SACK[1]); } };
+  // and the flour snowing out of the cloud after it: soft flakes, each swaying down to the floor
+  FX_KINDS.a1mlSnow = (q, e, u, dt) => { for (let i = 0; i < e.n; i++) { const h = j => hash2(i, j, e.seed), a = dt - h(1) * 0.5; if (a < 0) continue; const y = e.y + a * (16 + 22 * h(2)), x = e.x + (h(3) - 0.5) * e.r * 2 + Math.sin(a * 2.4 + i) * 3; if (y > e.fy + h(4) * 3 || (u > 0.75 && h(5) < (u - 0.75) * 4)) continue; X.al(q, 0.75); q.fillStyle = i % 3 ? FL[1] : FL[0]; q.fillRect(Math.round(x), Math.round(y), 1 + (i % 2), 1); } q.globalAlpha = 1; };
+
+  const ax0 = ART.miller.actFx;
+  ART.miller.actFx = function (V, a, t, due, dir) {
+    ax0.call(this, V, a, t, due, dir);
+    const av = V.of(a.actor), id = a.id; if (!X.on || !av) return;
+    const st = a.move.ranged ? a.actor : V.strikeAt(a), G = [255, 244, 232], sd = 500 + ((a.t0 * 10) | 0);
+    const put = (k, T, kind, o, glow) => { if (due('43' + k, T)) { Fx.kind(kind, Object.assign({ dir, t0: T, seed: sd + k.length * 3 + k.charCodeAt(k.length - 1) }, o)); if (glow) X.glow(V, { x: o.x, y: o.y, r: glow, col: G, a: 0.34, t0: T }); } };
+    if (id === 'mlDrop') [1.5, 1.9, 2.3].forEach((T, k) => { const x = lerp(a.actor.x, st.x, ML_POSES.bdClack1.adv); put('c' + k, a.t0 + T, 'a1mlStamp', { x, y: st.y, r: 14 + k * 7, n: 9 + k * 2, life: 0.55 }); });
+    if (id === 'mlTurn') { put('f', a.t0 + 0.94, 'a1mlFace', { x: a.actor.x + dir * 4, y: a.actor.y - 27, r: 22, life: 1.1 }, 54); [0.96, 1.26].forEach((T, k) => put('k' + k, a.t0 + T, 'a1mlStamp', { x: a.actor.x, y: a.actor.y, r: 18 + k * 8, n: 12, life: 0.6 })); put('g', a.t0 + 1.7, 'a1mlColumn', { x: a.actor.x, y: a.actor.y, r: 12, h: 30, n: 8, life: 0.8 }, 60); }
+    a.blows.forEach((b, i) => {
+      if (a.done && i >= a.bi) return;
+      const c = X.hit(V, a, b, dir), L = b.L; if (!c) return;
+      if (b.def.drop) {
+        const x = lerp(st.x, c.fx, 0.6); put('f', L - 0.16, 'a1mlFall', { x, y: c.fy - 8, r: 18, h: 46, life: 0.18 });
+        put('s', L, 'a1mlStamp', { x, y: c.fy, r: 58, n: 20, life: 0.9 }, 96); put('u', L, 'a1mlColumn', { x: c.fx - dir * 4, y: c.fy, r: 26, h: 56, n: 18, life: 1.1 }); put('d', L, 'a1mlChunks', { x, y: c.fy - 6, n: 14, sp: 120, up: 170, w: 26, size: 6, fy: c.fy + 2, lie: 0.8, life: 1.8, dir: 0 }); put('p', L, 'a1mlPrint', { x, y: c.fy + 2, ring: 25, r: 46, n: 7, hot: 0.4, life: 2.6 });
+      }
+      if (b.def.lever === 1) { put('j', L, 'a1mlTip', { x: c.x, y: c.fy - 3, life: 0.3 }, 34); put('js', L, 'a1mlStamp', { x: c.fx, y: c.fy, r: 13, n: 8, life: 0.5 }); }
+      if (b.def.lever === 2) {
+        [-0.5, -0.28].forEach((T, k) => put('b' + k, L + T, 'a1mlStamp', { x: st.x - dir * 4, y: st.y, r: 12 + k * 6, n: 8, life: 0.4 }));
+        put('s', L - 0.03, 'a1mlStamp', { x: st.x, y: st.y, r: 30, n: 14, life: 0.7 }); put('t', L, 'a1mlTip', { x: c.fx, y: c.fy, up: true, life: 0.42 }, 62); put('u', L, 'a1mlColumn', { x: c.fx, y: c.fy, r: 13, h: 50, n: 12, life: 0.9 }); put('d', L, 'a1mlChunks', { x: c.fx, y: c.fy - 4, n: 11, sp: 60, up: 230, w: 12, size: 5, fy: c.fy + 2, lie: 0.6, life: 1.8, dir: 0 });
+      }
+      if (b.def.flour) {
+        put('r', L, 'a1mlRags', { x: c.fx, y: c.y - 4, fy: c.fy + 1, life: 1.5 }, 60); for (const h of ['', 'B']) put('o' + h, L, 'a1mlBurst' + h, { x: c.fx, y: c.y - 2, r: 24, life: 0.8, seed: sd + 9 }); put('n', L + 0.15, 'a1mlSnow', { x: c.fx, y: c.y - 22, r: 30, n: 46, fy: c.fy + 2, life: 2.2 }); put('s', L + 0.1, 'a1mlStamp', { x: c.fx, y: c.fy, r: 30, n: 14, life: 1.1 });
+      }
+    });
+  };
+  // the burst itself: the cloud blown out from the middle in lobes, white at the heart; the middle opens as they roll away,
+  // so he shows again within a fifth of a second (2026-12-12: it hid him for half a second)
+  const burst = front => (q, e, u) => { for (let i = 0; i < 18; i++) { const h = j => hash2(i, j, e.seed), an = i * 2.4, go = easeOut(Math.min(1, u * 3)), open = easeOut(clamp((u - 0.1) / 0.5, 0, 1)), d = e.r * (Math.sqrt(i / 18) * go * (1 - open) + (0.95 + 0.35 * h(3)) * open); if ((u < 0.16 || Math.sin(an) > 0.5) !== front) continue; X.puff(q, e.x + Math.cos(an) * d * 1.25, e.y + Math.sin(an) * d * 0.85 + u * 6, (6 + 5 * h(1)) * (0.5 + 0.6 * go) * (1 - 0.3 * u), clamp((u - 0.1 - 0.1 * h(2) - 0.25 * (i / 18)) / 0.45, 0, 1), SH, e.seed + i); } if (front && u < 0.07) for (let i = 0; i < 7; i++) X.shard(q, e.x, e.y, i * 51 + 10, e.r * (0.9 + 0.5 * hash2(i, 4, e.seed)), 6, [null, SH[1], '#ffffff', '#ffffff']); };
+  // (from there on only the near side of the ring is in front of him, low; the rest rolls away behind)
+  FX_KINDS.a1mlBurst = burst(true); FX_KINDS.a1mlBurstB = burst(false); FX_FLOOR.add('a1mlBurstB');
+}

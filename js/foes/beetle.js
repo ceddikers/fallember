@@ -1,5 +1,5 @@
 'use strict';
-// Cinder Beetle (area 2 act 1): how it is drawn, how it moves, and its effects. docs/plan/16-monsters.md
+// Cinder Beetle (area 2 act 1): how it is drawn, how it moves, and its effects. docs/plan/done/16-monsters.md
 //
 // A heavy beetle of the Ashfall Steppe, bigger than the hero and low, built like a rhinoceros beetle:
 //  - a great domed shell (the two wing cases), near-black and charred, split down the middle by a seam that glows

@@ -10,11 +10,17 @@
   const T = BWT_POSES, Q = BWQ_POSES;
   // Pendulum: the bell let out on the whole chain, swung low across the floor, forward and back
   T.pdSet = bwT(6, -25, 96, 7, { adv: 1, ff: 8, fb: -7, drop: 3, lean: 1 });
-  T.pdLet = bwT(2, -22, 140, 20, { adv: 1, ff: 9, fb: -7, drop: 4, lean: -1, tip: 4, lw: 0 });
+  T.pdLet = bwT(-2, -22, 148, 18, { adv: 1, ff: 9, fb: -9, drop: 5, lean: -4, tip: 5, lw: 0 });
+  // (v0.89.1, plan 43) the bell set going in two short pumps, his weight rocking with it, before it is let right out
+  T.pdPump1 = bwT(12, -27, 46, 9, { adv: 1, ff: 9, fb: -7, drop: 1, lean: 4, tip: -2, lw: 0 });
+  T.pdPump2 = bwT(13, -29, 34, 12, { adv: 1, ff: 10, fb: -7, drop: 1, lean: 5, tip: -4, lw: 0 });
   T.pdFwd = bwT(12, -26, 40, 22, { adv: 1, ff: 9, fb: -7, drop: 3, lean: 3, tip: -2, lw: 0 });
   T.pdFwd2 = bwT(15, -27, 16, 24, { adv: 1, ff: 10, fb: -7, drop: 3, lean: 5, tip: -4, lw: 0, ring: 1 });
   T.pdBack = bwT(1, -23, 130, 22, { adv: 1, ff: 9, fb: -8, drop: 4, lean: -2, tip: 4, lw: 0 });
   T.pdBack2 = bwT(-3, -22, 164, 24, { adv: 1, ff: 8, fb: -8, drop: 4, lean: -3, tip: 6, lw: 0, ring: 1 });
+  // (the bell carries on up to the end of its chain and drags him after it, then he hauls it round again)
+  T.pdHangF = bwT(17, -31, -6, 24, { adv: 1, ff: 12, fb: -6, drop: 1, lean: 8, tip: -9, lw: 0, ring: 0.6 });
+  T.pdHangB = bwT(-6, -25, 184, 24, { adv: 1, ff: 8, fb: -11, drop: 5, lean: -8, tip: 8, lw: 0, ring: 0.6 });
   T.pdReel = bwT(7, -28, 84, 9, { adv: 1, ff: 7, fb: -6, drop: 2, lean: 1, ring: 0.4 });
   // Shelter: he turns to her and lifts the bell up and over her like a roof
   T.shTurn = bwT(5, -26, 96, 7, { ff: 6, fb: -5, drop: 2, fl: 0 });
@@ -33,7 +39,13 @@
   Q.lpBreath = bwQ(3, -16, 100, -2, -16, 96, { ff: 4, fb: -4, drop: 2, tip: 10, lean: 2 });
   Q.lpRing1 = bwQ(14, -34, -20, 12, -35, -30, { ff: 8, fb: -6, drop: 1, lean: 2, tip: -14, ring: 1 });
   Q.lpRing2 = bwQ(10, -36, -60, 14, -33, -10, { ff: 8, fb: -6, drop: 1, lean: 3, tip: -12, ring: 1 });
+  // (before the first, right down with both bells behind her; after each, her arms dropped with the weight of it)
+  Q.lpSink = bwQ(-8, -29, -134, -9, -30, -116, { ff: 6, fb: -7, drop: 6, lean: -4, tip: -2 });
+  Q.lpSag = bwQ(11, -18, 52, 6, -19, 60, { ff: 8, fb: -6, drop: 5, lean: 5, tip: 8, ring: 0.5 });
   Q.lpSpent = bwQ(6, -8, 100, -2, -9, 96, { ff: 5, fb: -4, drop: 6, lean: 4, tip: 22 });
+  // (v0.89.1, plan 43: she froze bent over for a second) getting her breath back, shoulders going
+  Q.lpPant = bwQ(5, -10, 96, -1, -11, 92, { ff: 5, fb: -4, drop: 4, lean: 2, tip: 8 });
+  Q.lpPant2 = bwQ(6, -7, 104, -3, -8, 99, { ff: 5, fb: -4, drop: 7, lean: 5, tip: 27 });
 }
 ART.bwtall.bw2 = true;
 
@@ -58,24 +70,40 @@ FX_KINDS.bw2Floor = function (q, e, u) {
   }
 };
 // Sound in the air: thin rings of the ringing, rippling out from a bell, each a broken circle (the bell's voice)
+// (v0.89.1, plan 43: broken dots before.) Each ring is three long strokes, fat in the middle, turning as they open
 FX_KINDS.bw2Air = function (q, e, u) {
+  const T = e.T || BW2_TONE;
   for (let j = 0; j < (e.n || 3); j++) {
-    const uj = clamp(u * 1.3 - j * 0.14, 0, 1); if (uj <= 0 || uj >= 1) continue;
-    const r = lerp(4, e.r1, easeOut(uj)), n = Math.ceil(r * 5);
-    for (let i = 0; i < n; i++) {
-      const a = i / n * TAU; if (hash2(i >> 1, j, e.seed) < 0.18 + uj * 0.5) continue;
-      bw2Px(q, e.x + Math.cos(a) * r, e.y + Math.sin(a) * r * 0.9, (e.T || BW2_TONE)[Math.min(4, 1 + j + Math.floor(uj * 2))], 1 - uj);
+    const uj = clamp(u * 1.3 - j * 0.14, 0, 1); if (uj <= 0 || uj >= 0.98) continue;
+    const r = lerp(Math.min(12, e.r1 * 0.5), e.r1, easeOut(uj));
+    for (let s = 0; s < 3; s++) {
+      const a0 = s / 3 * TAU + hash2(s, j, e.seed) * 0.8 + uj * (j % 2 ? -0.9 : 0.9), len = 1.7 * (1 - 0.5 * uj), pts = [];
+      for (let i = 0; i <= 12; i++) { const a = a0 + len * i / 12; pts.push({ x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r * 0.9 }); }
+      efStreak(q, pts, k => Math.min(2.8 - j * 0.6, r * 0.09) * (1 - uj * 0.8) * Math.sin(clamp(k, 0.05, 0.95) * Math.PI) + 0.2, [T[3], T[2], T[0]]);
     }
   }
 };
 // A bell's flash at the moment it's struck: a starburst of long thin rays in the bell's colour, quick
+// (v0.89.1, plan 43: tapered rays, long and short by turns, letting go of the middle as they fly)
 FX_KINDS.bw2Flash = function (q, e, u) {
-  const n = e.n || 12, k = 1 - u;
+  const n = Math.round((e.n || 12) * 0.6), k = 1 - u, T = e.T || BW2_TONE;
   for (let i = 0; i < n; i++) {
-    const a = i / n * TAU + e.seed, L = (e.r || 26) * (0.6 + 0.4 * hash2(i, e.seed, 1)) * (0.5 + 0.5 * easeOut(u));
-    for (let d = 3; d < L; d++) bw2Px(q, e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, d < L * 0.4 ? '#ffffff' : (e.T || BW2_TONE)[2], k * (1 - d / L * 0.5));
+    const a = i / n * TAU + e.seed, L = (e.r || 26) * (i % 2 ? 0.65 : 1.15) * (0.6 + 0.4 * hash2(i, e.seed, 1)), r1 = L * easeOut(clamp(u * 2.5, 0.2, 1)), r0 = r1 * smooth(clamp((u - 0.1) / 0.9, 0, 1)), c = Math.cos(a), s = Math.sin(a);
+    efStreak(q, [{ x: e.x + c * r0, y: e.y + s * r0 }, { x: e.x + c * r1, y: e.y + s * r1 }], z => (i % 2 ? 1 : 1.9) * k * (1 - z) + 0.2, [T[3], T[2], T[0]]);
   }
-  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x * x + y * y <= 4) bw2Px(q, e.x + x, e.y + y, '#ffffff', k);
+};
+// (v0.89.1, plan 43) A bell on the swing: the crescent its mouth leaves through the air, worked out from the bell itself as
+// she swings it; bronze-green, white along the leading edge. which: the near or far hand bell of the quick one
+const bw2BellAt = (tall, p, which) => { const G = tall ? bwTallRig(p) : bwQuickRig(p); return tall ? G.bell : which === 'far' ? G.bF.mid : G.bN.mid; };
+FX_KINDS.bw2Swing = function (q, e, u, dt, t) {
+  const v = View.of(e.act.actor); if (!v || !v.p) return;
+  const tall = v.art === ART.bwtall, K = actionKeys(e.act), P = tall ? BWT_POSES : BWQ_POSES, at = View.dispTime ? View.dispTime(e.act, t) : t, out = clamp((t - e.t1) / Math.max(0.01, e.t0 + e.life - e.t1), 0, 1), from = lerp(e.t0, e.t1, out * 0.94), to = Math.max(from, Math.min(at, e.t1));
+  const full = p => Object.assign({}, P.idle, p), now = bw2BellAt(tall, full(poseAt(K, P, 'idle', at)), e.which), real = bw2BellAt(tall, full(v.p), e.which);
+  if (t < e.t1 || !e.o) e.o = { x: v.x, y: v.y, dx: clamp(real.x - now.x, -14, 14), dy: clamp(real.y - now.y, -14, 14), m: v.flip ? -1 : 1 };
+  const o = e.o, w = tall ? 6 : 3.4, pts = [];
+  for (let i = 0; i <= 18; i++) { const b = bw2BellAt(tall, full(poseAt(K, P, 'idle', lerp(from, to, i / 18))), e.which), f = i / 18; pts.push({ x: o.x + (b.x + o.dx * f) * o.m, y: o.y + b.y + o.dy * f + (tall ? 5 : 2) }); }
+  if (Math.hypot(pts[0].x - pts[18].x, pts[0].y - pts[18].y) < 5) return;
+  efStreak(q, pts, k => w * Math.sin(clamp(Math.pow(k, 1.3) * 0.95 + 0.02, 0, 1) * Math.PI) * (1 - 0.7 * out), [BW2_TONE[4], BW2_TONE[3], BW2_TONE[2], BW2_TONE[0]]);
 };
 // The long chain's arc: where the bell went on its swing, a fading band of bronze light with sparks off its edge
 FX_KINDS.bw2Arc = function (q, e, u, dt) {
@@ -165,7 +193,7 @@ function bw2Land(V, L, x, y, fy, k = 1, T = BW2_TONE) {
   Fx.kind('bw2Flash', { x, y, r: 18 + 12 * k, n: Math.round(8 + 6 * k), t0: L, life: 0.22, seed: Math.floor(L * 31) % 7, T });
   Fx.kind('bw2Air', { x, y, r1: 26 + 20 * k, n: 3, t0: L, life: 0.6, seed: Math.floor(L * 37), T });
   Fx.kind('bw2Floor', { x, y: fy, r1: 30 + 30 * k, t0: L, life: 0.55, seed: Math.floor(L * 41), T });
-  V.lights.push({ x, y, r: 50 + 40 * k, col: T === BW2_GOLD ? BW2_WARM : BW2_LIGHT, a: 0.35 + 0.15 * k, t0: L, life: 0.25 });
+  V.lights.push({ x, y, r: 50 + 40 * k, col: T === BW2_GOLD ? BW2_WARM : BW2_LIGHT, a: 0.12 + 0.05 * k, t0: L, life: 0.25 });     // (low: the full light hid the bell and the blow)
   for (const dd of [-1, 1]) Fx.dust({ x: x + dd * 8, y: fy, dir: dd, n: Math.round(3 + 3 * k), t0: L });
   Fx.sparks({ x, y, dx: -1, dy: -0.5, n: Math.round(6 + 6 * k), speed: 140, t0: L, tones: [T[0], T[2], T[3]] });
   V.shake = { t0: L, amp: 1.5 + 3 * k };
@@ -177,7 +205,7 @@ BW2_FX.bw2Pend = function (V, a, t, due) {
   for (const b of a.blows) {
     const tv = bw2Tv(V, b.tgt), i = b.def.pend, L = b.L, fwd = i % 2 === 0;
     if (due('cue' + i, L - 0.9)) Fx.kind('bwClose', { x: tv.x, y: b.tgt.y + 1, r0: 26, t0: L - 0.9, life: 0.9, seed: 50 + i });
-    if (due('arc' + i, L - 0.14)) { Fx.kind('bw2Arc', { x: strike.x - 6, y: a.actor.y - 26, r: Math.max(30, Math.abs(strike.x - tv.x)), a0: fwd ? 150 : 30, a1: fwd ? 30 : 150, dir: -1, t0: L - 0.14, life: 0.4 }); Sfx.play('bwSwish', L - 0.14 - t); }
+    if (due('arc' + i, L - 0.14)) { Sfx.play('bwSwish', L - 0.14 - t); }
     if (due('h' + i, L)) bw2Land(V, L, tv.x + 2, tv.y - 22, b.tgt.y + 1, 0.8);
   }
 };
@@ -257,7 +285,7 @@ BW2_FX.bwPeal = function (V, a, t, due) {
     Fx.kind('bw2Flash', { x, y: a.actor.y - 10, r: 60, n: 20, t0: p0.L, life: 0.4, seed: 3 });
     Fx.kind('bw2Floor', { x, y: a.actor.y + 1, r1: 130, t0: p0.L, life: 0.8, seed: 131 });
     Fx.kind('bw2Air', { x, y: a.actor.y - 20, r1: 100, n: 2, t0: p0.L, life: 0.8, seed: 132 });
-    V.lights.push({ x, y: a.actor.y - 20, r: 160, col: BW2_LIGHT, a: 0.4, t0: p0.L, life: 0.5 });
+    V.lights.push({ x, y: a.actor.y - 20, r: 160, col: BW2_LIGHT, a: 0.16, t0: p0.L, life: 0.5 });
     V.shake = { t0: p0.L, amp: 7, len: 0.7 };
     Sfx.play('bw2Peal', p0.L - t);
     for (let i = 0; i < 8; i++) Fx.dust({ x: 60 + i * 70, y: FIGHT_Y + (i % 2 ? 8 : -12), dir: i % 2 ? 1 : -1, n: 6, t0: p0.L + 0.1 + i * 0.04 });
@@ -271,6 +299,8 @@ BW2_FX.bwPeal = function (V, a, t, due) {
       for (const b of a.blows) if (!b.tgt) b.tgt = a.target;
       const r = af0 ? af0.call(this, V, a, t, due, dir) : undefined;          // (the old effects of the moves kept from before)
       if (BW2_FX[a.id]) BW2_FX[a.id](V, a, t, (k, at) => due('2' + k, at), dir);
+      // (v0.89.1, plan 43) the bells' own swings, on every blow of every move
+      a.blows.forEach((b, i) => { if ((a.done && i >= a.bi) || !due('n43s' + i, b.L - 0.18)) return; for (const which of a.actor.kind === 'bwtall' ? ['near'] : ['near', 'far']) Fx.kind('bw2Swing', { act: a, which, t0: b.L - 0.18, t1: b.L + 0.1, life: 0.5 }); });
       return r;
     };
   }

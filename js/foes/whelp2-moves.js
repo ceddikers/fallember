@@ -95,10 +95,12 @@ KITS.whelp.ai = whAi;
   };
 }
 // the sneeze: the burn lands on it and on the brood beside it
+// (Stoked, it burns them all that much more, and the stoking is gone)
 function whSneeze(F, u) {
-  const hits = [];
+  const hits = [], hot = u.stoked ? BZ_STOKE : 1;
+  u.stoked = false;
   for (const q of [u].concat(whBrood(F, u))) {
-    const n = Math.min(q.hp - (q.minHp || 0), Math.max(1, Math.round(q.hpMax * (q === u ? WH_SELF : WH_BROOD))));
+    const n = Math.min(q.hp - (q.minHp || 0), Math.max(1, Math.round(q.hpMax * (q === u ? WH_SELF : WH_BROOD) * hot)));
     if (n <= 0) continue;
     fightHurt(F, q, n); F.stats.dealt += n;
     hits.push({ unit: q, dmg: n });
@@ -110,6 +112,8 @@ function whSneeze(F, u) {
   fightUpdate = function (F) {
     const a = F.act;
     if (a && F.phase === 'act' && a.move.whBack && !a.whDone && F.t >= a.t0 + WH_SNEEZE) { a.whDone = true; if (!a.actor.down) whSneeze(F, a.actor); }
+    // (Wing Fan) sat on its tail with its chest glowing: it has fanned its own fire up
+    if (a && F.phase === 'act' && a.move.fan && !a.fanned && F.t >= a.blows[a.blows.length - 1].L + 0.6) { a.fanned = true; if (!a.actor.down && !a.actor.broken && !a.actor.stoked) { a.actor.stoked = true; fightEmit(F, 'bzStoke', { unit: a.actor, self: true }); } }
     return fu0(F);
   };
 }

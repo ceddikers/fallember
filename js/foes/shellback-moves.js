@@ -1,5 +1,5 @@
 'use strict';
-// Shellback (area 1 act 1): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/16-monsters.md
+// Shellback (area 1 act 1): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/done/16-monsters.md
 //
 // A young Shell Beast. It teaches its parent's rule early: three of its shell bands are plates (hits glance
 // off until the mage's spells crack them), and when two are broken it grows them back.

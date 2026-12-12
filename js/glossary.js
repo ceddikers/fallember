@@ -42,6 +42,33 @@ const GLOSSARY = [
     full: 'Can\'t use spells or songs. Its basic attack still works.' },
   { id: 'confused', name: 'Confused', icon: 'confused', unit: 'action', short: 'Sometimes hurts itself.',
     full: 'About half of its turns, it hits itself instead and loses the turn.' },
+  // (plan 27 step 6) the Storm Ridge's rule
+  { id: 'static', name: 'Static', icon: 'static', short: 'Storm hits hurt more. At 3, they stun.',
+    full: "Storm hits that get through leave Static, up to 3. Each one makes storm hits hurt 15% more. At 3, a storm hit that isn't blocked perfectly stuns. Block one perfectly and all of it jumps back at the attacker as a bolt. Swapping out clears it." },
+  // (plan 25, the Brazier Bearer)
+  { id: 'stoked', name: 'Stoked', icon: 'stoked', short: 'Its next fire move does 30% more damage.',
+    full: 'Its next fire move does 30% more damage. Brazier Bearers feed hot coals to the whelps to Stoke them, and an Ember Whelp can Stoke itself with Wing Fan. If its fire backfires while it is Stoked, the backfire burns 30% more too.' },
+  // (plan 44, the Ink Master)
+  { id: 'ink', name: 'Wet ink', icon: 'ink', short: 'It goes off when she stamps her seal. Water washes it away.',
+    full: "The Ink Master's painted hits leave a stroke of ink in the air next to you unless you block them CLEAN. Miss the block and she leaves two. Each fighter can have up to 3. When she stamps her seal, every stroke goes off, one after another. Block each one like a normal hit. A water spell with no misses washes it off the whole party. Block one of her hits CLEAN and you cut one of your own strokes. Fill her stagger bar and all of it drops. Ink stays on you on the bench: there it does half damage, but you can't block it." },
+  { id: 'inkRed', name: 'Red ink', icon: 'inkRed', short: "It hits harder than black ink. Water can't wash it away.",
+    full: "Under half health, the Ink Master paints some of her hits in red. A red stroke does 40% more damage than a black one when she stamps her seal, and water spells can't wash it off. Second Coat paints over a black stroke: it turns red and does twice the damage. Block Second Coat CLEAN to cut that stroke, or dodge it to keep it black. Block any of her hits CLEAN to cut one of your strokes, red ones too." },
+  { id: 'ikSeal', name: 'Seal ready', icon: 'ikSeal', short: 'On her next turn, all the wet ink goes off.',
+    full: "The Ink Master took the seal off her hip. On her next turn she stamps it, and every stroke of wet ink on your party goes off. Clean the ink off before then and she has nothing to stamp, so she wastes the turn. If you fill her stagger bar, she drops the seal." },
+  // (plan 44, Six-Shot)
+  { id: 'cylinder', name: 'Cylinder', icon: 'sxOpen', short: 'The rounds in his pistol. He fires them in order, starting from the top.',
+    full: "Six-Shot's pistol holds six rounds, and you can see all of them. He fires them in order, starting from the top, one to three each turn. Grey: one fast shot. Brass: he shoots a coin, and the shot drops on you from above a moment later. White: smoke. It does no damage, but his sabre comes out of it next. Red: one heavy shot. Block it CLEAN or dodge it, or you get Vulnerable. Empty ring: a blank. The pistol only clicks, and then he cuts you with the sabre. When the rounds run out, he has to reload. The coins he shoots stay on the ground, up to four of them, and he can kick them up and shoot them all again. Block a coin shot CLEAN and its coin rolls away." },
+  { id: 'sxOpen', name: 'Reloading', icon: 'sxOpen', short: 'He takes 50% more damage, and his stagger bar fills twice as fast.',
+    full: "Six-Shot spends a whole turn reloading, and you see every round go in. Until his next turn he takes 50% more damage and his stagger bar fills twice as fast, so save your big moves for it. The gold ring around the cylinder fills as you hurt him. If it isn't full by his next turn, he gets a free sabre attack first. If you fill his stagger bar, he drops three of the rounds." },
+  { id: 'paralyze', name: 'Paralyzed', icon: 'paralyze', unit: 'turn', short: "Sometimes can't move on its turn.",
+    full: "About one turn in three, its body locks up and it loses the turn. It can still block. Lost turns are spread out, so it won't lose many in a row. Bosses shake it off in half the time." },
+  // (plan 25, the Rod Bearer)
+  { id: 'rbRod', name: 'Planted rod', icon: 'rbRod', short: "Its lightning jumps from here to whoever is closest. Two hits knock it down.",
+    full: "The Rod Bearer threw it in the ground. When it calls lightning down, the lightning also jumps from each rod along the ground to the fighter closest to it. Any two hits knock a rod down. One arrow is enough." },
+  { id: 'rbNear', name: 'Beside a rod', icon: 'rbNear', short: "Lightning will jump to you from the rod next to you.",
+    full: "A planted rod stands next to you. When the Rod Bearer calls lightning down, it jumps from the rod to you too. Knock the rod down, or swap out." },
+  { id: 'rbHot', name: 'White-hot rod', icon: 'rbHot', short: "It will swing it next. Break it or hit it with water first.",
+    full: "It filled its rod with lightning and will swing it on its next turn, which stuns. Break its guard or hit it with water before then, and the rod goes off in its hands: 400 damage and it is stunned." },
   // (plan 16, Frozen Bearer)
   { id: 'frost', name: 'Frost', icon: 'frost', unit: 'action', short: 'Its attack timing is harder.',
     full: 'Ice on the weapon makes attack presses harder to time: the clean and good windows get smaller. Blocking is not changed. It wears off after a couple of turns. The Frozen Bearer\'s attacks cause it.' },
@@ -136,7 +163,7 @@ const GLOSSARY = [
     full: 'Every clean press in his attacks and every clean block adds Heat, up to 5 pips. More Heat means more damage. His hits can also Burn the enemy: a 10% chance, plus 3% for each point of Heat (up to 40% at full). Stronger moves have a bigger chance, up to 3 times as much. Getting hit takes away 2 embers. Heat is never used up.' },
   { tab: 'Characters', cat: 'Mage' },
   { id: 'echoes', name: 'Echoes', icon: 'echoes', short: 'Leftover magic for her next spells.',
-    full: 'When she casts a spell with every key in time, it leaves an Echo of that element. She can hold 4. Some spells use an Echo to get stronger: Frost Lance pushes the enemy\'s turn back, Storm Lattice hits every enemy, Stone Ward turns to ice. Spiral Weave uses all of them.' },
+    full: 'When she casts a spell with every key in time, it leaves an Echo of that element. She can hold 4. Some spells consume an Echo to get stronger: Frost Lance consumes a Water Echo to make the enemy\'s next turn come later. Each spell\'s card says which Echo it leaves and which it consumes. Spiral Weave consumes all of them.' },
   { id: 'sunder', name: 'Sunder', icon: 'plate', short: 'Her spells break plates.',
     full: 'Some of her spells break plates off a shelled enemy. Clean presses break more. With fewer plates, the enemy takes more damage from the party.' },
   { tab: 'Characters', cat: 'Duelist' },
@@ -298,7 +325,8 @@ const GlossNote = {
     const k = Math.min(uiEase(t, 0.2), uiEase(life - t, 0.25)), name = many ? e.name : e.name.toUpperCase(), rest = ' added to the Glossary';
     const w = (e.icon ? 14 : 0) + uiTextW(name, { track: 1 }) + uiTextW(rest) + 16, x = Math.round(AW / 2 - w / 2), y = (App.screen === 'fight' ? 96 : 4) - Math.round((1 - k) * 8);          // (in a fight, under the turn line; elsewhere above the screen's title, 2026-12-10: it covered AREA CLEARED)
     UI.g.save(); UI.g.globalAlpha = k;
-    uiBox(x, y, w, 15, 'rgba(14,7,6,0.88)'); uiBox(x, y, w, 1, HY.hot[2]); uiBox(x, y + 14, w, 1, HY.coal[3]);
+    if (typeof UI2 !== 'undefined') uiSlab(x - 4, y, w + 8, 15, { lean: 5 });          // (plan 40)
+    else { uiBox(x, y, w, 15, 'rgba(14,7,6,0.88)'); uiBox(x, y, w, 1, HY.hot[2]); uiBox(x, y + 14, w, 1, HY.coal[3]); }
     let tx = x + 8; if (e.icon) { glossIcon(e.icon, tx + 4, y + 7); tx += 14; }
     uiText(name, tx, y + 11, { color: HY.gold, track: 1 }); uiText(rest, tx + uiTextW(name, { track: 1 }), y + 11, { color: HY.cream });
     UI.g.restore();

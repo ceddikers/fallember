@@ -1,7 +1,7 @@
 'use strict';
 // (v0.53 plan 17) The duelist's three new moves: their data (MOVES, ARTS, LEARN), then their poses and effects (page only).
 // The user, 2026-12-06: "create 3 new moves for every character for now and make the animations super cool and fun,
-// and give the QTEs". The design is in docs/plan/17-new-moves.md.
+// and give the QTEs". The design is in docs/plan/done/17-new-moves.md.
 // (v0.54 plan 17, round 2) The user: "the duelist should be tidus style for marks, auron style for proc moves". So the
 // two that build Marks use his plain sweep (a needle crossing the middle, Q on each crossing, as Remise and Tierce),
 // and the one that spends them a key string typed in time (as Coup, Rend and Expose). No other kinds of press.
@@ -182,6 +182,10 @@ if (typeof DUEL_POSES !== 'undefined') {
   P.dsSal = pose({ adv: 1, bk: 1.34, tip: -8 }, P.salute);
   P.dsSal2 = pose({ tip: -6, drop: 1 }, P.dsSal);
 }
+
+// (v0.89.1, plan 43) Estoc (js/arts.js has its numbers): drawn right back onto the rear leg, held tighter, then the whole
+// body behind the point. Only his poses; the thrust lands when it did.
+MOVES.estoc.blows[0].keys = [[-0.34, 'esG', 0.12, 'out'], [-0.1, 'esH', 0.22], [0, 'es', 0.045, 'in'], [0.16, 'esF', 0.12, 'out']];
 
 // ---------------------------------------------------------------- effects and sounds (page only)
 if (typeof PartyFx !== 'undefined' && typeof FX_KINDS !== 'undefined') {

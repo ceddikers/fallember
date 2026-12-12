@@ -411,17 +411,17 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     if (N) {
       const L = N.L, top = BAR + 6, face = TalkFaces.has(L.who);
       g.save(); g.globalAlpha = N.a;
-      uiSlab(24, top, AW - 48, 66, { lean: 12 });
+      r2Panel(g, 24, top + 6, AW - 48, 62, { lean: 12 });          // (plan 40: the new interface's coal panel)
       if (face) uiPortrait(L.who, L.mood, 36, top + 1, 64, {});
       const x = face ? 112 : 56, w = AW - 112 - 56 - 8;
-      uiText(this.NAMES[L.who], x, top + 14, { color: HY.hot[2], track: 1 });
+      { const nw = uiTextW(this.NAMES[L.who], { track: 1 }) + 22; blade(g, x - 10, top, nw, 14, 4, 4, steel); uiText(this.NAMES[L.who], x, top + 11, { color: CREAM, track: 1 }); }
       const rows = uiWrapLines(L.text, w, { color: HY.cream });
       let left = N.n;
       rows.forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), x, top + 30 + i * 12, { color: HY.cream, edge: 'line' }); left -= r.length + 1; });
       g.restore();
     }
     if (this.phase === 'choose') this.drawChoice();
-    else uiText('Space: next  ·  Shift: skip', AW - 10, AH - 8, { color: HY.dim, align: 'right' });
+    r2Keys(this.keysNow && this.keysNow() ? this.keysNow() : this.phase === 'choose' ? [['ARROWS', 'choose'], ['SPACE', 'pick']] : [['SPACE', 'next'], ['SHIFT', 'skip']], AW - 10, AH - Math.max(6, Math.round(BAR / 2) - 4));
     // up out of black at the start, down into it at the end
     const dark = Math.max(1 - smooth((t - 0.2) / 1.4), smooth((t - this.out) / 0.9));
     if (dark > 0.004) { g.save(); g.globalAlpha = dark; uiBox(0, 0, AW, AH, '#05040a'); g.restore(); }
@@ -433,10 +433,11 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     this.rowsXY().forEach((r, i) => {
       const c = this.CHOICES[i], on = i === this.sel, dx = Math.round((1 - uiEase(App.wall - this.chooseT - i * 0.07, 0.25)) * 80);
       g.save(); g.globalAlpha = k;
-      uiCut(r.x + dx, r.y, r.w, r.h, { lean: 10, fade: on ? 26 : 10, embers: on ? 4 : 0 });
-      uiText(c.label, r.x + dx + 22, r.y + (c.sub ? 14 : 20), { color: on ? '#ffe08c' : HY.cream, font: 'M', edge: 'line' });
-      if (c.sub) uiText(c.sub, r.x + dx + 22, r.y + 27, { color: on ? HY.body : HY.dim, edge: 'line' });
-      if (on) { const bx = r.x + dx + 10, by = r.y + (c.sub ? 12 : 17); uiBox(bx, by, 3, 5, HY.hot[2]); uiBox(bx + 3, by + 1, 1, 3, HY.hot[1]); }
+      // (plan 40) a coal slab, the chosen one heated steel
+      if (on) r2Blade(g, r.x + dx - 2, r.y - 1, r.w + 4, r.h + 2, App.wall - this.chooseT, { lean: 10, tip: 10 });
+      else r2Slab(g, r.x + dx, r.y, r.w, r.h, { lean: 10 });
+      uiText(c.label, r.x + dx + 22, r.y + (c.sub ? 14 : 20), { color: on ? HOT[0] : CREAM, font: 'M' });
+      if (c.sub) uiText(c.sub, r.x + dx + 22, r.y + 27, { color: on ? HY.gold : HY.dim });
       g.restore();
     });
   },

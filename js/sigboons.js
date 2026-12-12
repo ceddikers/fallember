@@ -1,6 +1,6 @@
 'use strict';
 // (plan 35) Boons that change how you play: the cards. The user, after playing to the second boss: "I think the boons
-// could be a little bit better adjusted, just more fun overall", then approved docs/plan/35-boons.md (2026-12-09).
+// could be a little bit better adjusted, just more fun overall", then approved docs/plan/done/35-boons.md (2026-12-09).
 //  - Signature boons (sig): three for each fighter, each changing one of their moves, with its own effect on screen
 //    (rules in js/engine.js, SIG; looks in js/sigfx.js). move: the move it changes, said on the card.
 //  - Levels: a boon you own can come again; taking it again raises it (I, II, III). lv: what each level says, the

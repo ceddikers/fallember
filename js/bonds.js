@@ -251,7 +251,7 @@ const BOND_TALKS = {
     ],
   ],
   // (v0.70.5) the six pairs without the hero, from plan 27 section 5 and plan 12's running things. Each third talk is
-  // where their pair move comes from (docs/plan/28-pair-moves-round-two.md).
+  // where their pair move comes from (docs/plan/done/28-pair-moves-round-two.md).
   // The mage and the duelist: "She wants to know what's under the mask. He gives her a new, sillier answer every time."
   'mage+duelist': [
     // 1: the scar
@@ -622,8 +622,20 @@ if (typeof RunUI !== 'undefined') {
 }
 function bondTalk(s, due) {
   s.bondAt = s.actCamp ? 'camp' + s.act : s.at;
-  CampTalk.say(BOND_TALKS[due.pair][due.n].map(L => Object.assign({}, L)));
+  let L = BOND_TALKS[due.pair][due.n].map(L => Object.assign({}, L));
+  // (plan 42) the last talk's last three lines are said over the user's painting of that moment (bond.MOVE,
+  // js/art2-data.js), played as a one-picture cutscene once the talk at the fire ends
+  const pic = bondPic(due.pair);
+  CampTalk.bondTail = null;
+  if (pic && due.n === BOND_TALKS[due.pair].length - 1 && L.length > 4) { CampTalk.bondTail = L.slice(-3); L = L.slice(0, -3); }
+  CampTalk.say(L);
   CampTalk.bond = due.pair; CampTalk.askSel = 0;
+}
+// the painting of a pair's bond moment, by their pair move's name (bond.firestorm, ...)
+function bondPic(pair) {
+  const id = typeof PAIR_MOVES !== 'undefined' && PAIR_MOVES[pair], m = id && MOVES[id];
+  const name = m && 'bond.' + m.name.toLowerCase().replace(/ /g, '-');
+  return name && typeof PORTRAIT_ART !== 'undefined' && PORTRAIT_ART[name] ? name : null;
 }
 
 // ---------------------------------------------------------------- CampTalk: choices, flashes, and the end of a bond talk
@@ -662,10 +674,21 @@ if (typeof CampTalk !== 'undefined') {
     return true;          // (a click elsewhere waits for a choice)
   };
   CampTalk.end = function () {
-    const pair = this.bond;
-    this.bond = null;
+    const pair = this.bond, tail = this.bondTail;
+    this.bond = null; this.bondTail = null;
     cEnd.call(this);
-    if (pair) {
+    if (pair && tail && typeof Cutscene !== 'undefined') {
+      const pic = bondPic(pair), cs = 'bond-' + pic.slice(5);
+      PORTRAIT_ART['scene.cs.' + cs] = PORTRAIT_ART[pic];
+      CUTSCENES['bond:' + pair] = [{ pic: cs, desc: '', lines: tail.map(L => ({ who: L.who, mood: L.mood, text: L.text, name: CampTalk.NAMES && CampTalk.NAMES[L.who] })) }];
+      const mode = RunUI.mode;
+      Cutscene.play('bond:' + pair, () => { App.screen = 'run'; RunUI.mode = mode; this.endBond(pair); });
+      return;
+    }
+    if (pair) this.endBond(pair);
+  };
+  CampTalk.endBond = function (pair) {
+    {
       const id = bondDone(pair);
       RunUI.msg = { text: id ? bondNames(pair) + ' learned a pair move: ' + MOVES[id].name + '. Find it in Skills. Both their ultimate rings must be full to use it.' : bondNames(pair) + ': bond talk ' + bondSeen(pair) + ' of ' + BOND_TALKS[pair].length, t0: App.wall };
       if (id) Sfx.play('lvBright');
@@ -737,7 +760,7 @@ if (typeof RunUI !== 'undefined') {
     const u = Q[0]; if (u.t0 == null) { u.t0 = App.wall; Sfx.play('lvBright'); }
     const age = App.wall - u.t0, a = clamp(age / 0.2, 0, 1) * clamp((3.4 - age) / 0.3, 0, 1);
     if (age > 3.4) { Q.shift(); return; }
-    const g = UI.g, w = Math.min(AW - 200, uiTextW(u.text) + 36), x = Math.round(188 + (AW - 188 - w) / 2), y = AH - 46;
+    const g = UI.g, w = Math.min(AW - 200, uiTextW(u.text) + 36), x = Math.round(188 + (AW - 188 - w) / 2), y = AH - (typeof UI2 !== 'undefined' ? 58 : 46);          // (plan 40: clear of the footer bar)
     g.save(); g.globalAlpha *= a;
     uiSlab(x, y, w, 20, { lean: 8 });
     uiText(u.text, x + w / 2, y + 13, { color: '#ffe08c', edge: 'line', align: 'center' });

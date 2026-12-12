@@ -1,5 +1,5 @@
 'use strict';
-// Gear (v0.9.0, docs/plan/04 sections 7 and 8, and 03 section 6). The user: "Gear is only crafted, maybe
+// Gear (v0.9.0, docs/plan/done/04 sections 7 and 8, and 03 section 6). The user: "Gear is only crafted, maybe
 // based on some items you find during a run? ... the player, if they complete a run, can use those items
 // in the main hub town ... to craft for their characters. Characters will each have their own unique item
 // type for weapons, but armor can be universally worn, same as charms. Maybe there can be a small chance
@@ -180,7 +180,7 @@ function printPool(tier, have = {}) {
 // A relic not yet owned (x: a number from 0 to 1), or null when all are.
 function relicPick(x, have = {}) {
   // (v0.86.1) only one someone in the party can wear: a member's own relic waits until they have joined
-  const left = Object.keys(GEAR).filter(id => GEAR[id].relic && !GEAR[id].sable && !have[id] && (!GEAR[id].who || GEAR[id].who === 'hero' || typeof rosterOpen !== 'function' || rosterOpen(GEAR[id].who)));
+  const left = Object.keys(GEAR).filter(id => GEAR[id].relic && !GEAR[id].sable && !GEAR[id].own && !have[id] && (!GEAR[id].who || GEAR[id].who === 'hero' || typeof rosterOpen !== 'function' || rosterOpen(GEAR[id].who)));
   return left.length ? left[Math.floor(x * left.length)] : null;
 }
 

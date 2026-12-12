@@ -64,7 +64,7 @@ const artOf = kind => {
 };
 
 // (v0.31.0) the words a status puts over a fighter: why it lost its turn, how one ended; and the sparks of each tick
-const FX_LOST_WORD = { sleep: 'ASLEEP', frozen: 'FROZEN', stun: 'STUNNED', silence: 'SILENCED', confused: 'LOST TURN' };
+const FX_LOST_WORD = { sleep: 'ASLEEP', frozen: 'FROZEN', stun: 'STUNNED', silence: 'SILENCED', confused: 'LOST TURN', paralyze: 'PARALYZED' };
 const FX_END_WORD = { shatter: 'SHATTER', wake: 'AWAKE', fall: 'DOOM', rise: 'REVIVED' };
 const FX_TICK_TONES = { poison: ['#e8ffc0', '#7ac83a', '#2e5a14'], burn: ['#fff0b0', '#ff8a2e', '#a8301a'], confused: ['#ffffff', '#ff9ad8', '#b04a90'] };
 const View = {
@@ -75,7 +75,7 @@ const View = {
     this.sayLines = [];          // (2026-12-10) the lines over heads were kept from fight to fight ("First try" showed twice)
     if (typeof Chimes !== "undefined" && F.units.some(u => u.kind === "healer")) Chimes.want();          // (v0.27.0) her bells, from the music library
     this.vis = F.units.map(u => this.mkVis(u));
-    this.plateHit = null; this.warp = null; this.nums = []; this.lights = []; this.readout = []; this.shake = { t0: -9, amp: 0 }; this.flare = null; this.banner = null; this.slowmo = null; this.pcq = null;
+    this.plateHit = null; this.warp = null; this.nums = []; this.lights = []; this.readout = []; this.shake = { t0: -9, amp: 0 }; this.flare = null; this.banner = null; this.slowmo = null; this.pcq = null; this.pcCine = null;
     this.cam0 = null; this.camNow = null; this.punch = null; this.impact = null;
     if (typeof HeroFx !== 'undefined') HeroFx.clear();
   },
@@ -140,7 +140,23 @@ const View = {
     return p;
   },
   // how a fighter answers a blow (a fighter's art may have its own, like the mage's counter)
-  reactOf(v, kind) { return (v.art.react && v.art.react[kind]) || REACT[kind]; },
+  reactOf(v, kind) {
+    if (kind === 'pc') return this.pcReact(v);
+    return (v.art.react && v.art.react[kind]) || REACT[kind];
+  },
+  // (2026-12-11) the party's counter: their own counter's poses; the lunge (r.dist) for those who go in, with a leap
+  // (r.up) and a step up or down the field (r.z) so they come at it from different places and don't overlap
+  pcReact(v) {
+    const A = v.art, c = A.pcReact = A.pcReact || {};
+    if (c.R) return c.R;
+    const base = (A.react && A.react.riposte) || REACT.riposte, life = base.life || 0.9;
+    const arc = (q, k) => q < 0.31 ? 0 : q < 0.345 ? k * easeOut((q - 0.31) / 0.035) : q < 0.5 ? k : q < 0.7 ? k * (1 - smooth((q - 0.5) / 0.2)) : 0;
+    const walk = (q, k) => q < 0.07 ? 0 : q < 0.345 ? k * smooth((q - 0.07) / 0.275) : q < 0.56 ? k : k * (1 - smooth(clamp((q - 0.56) / 0.34, 0, 1)));
+    return (c.R = { life, keys: base.keys,
+      dx: (u, r) => r.dist ? REACT.riposte.dx(u * life / 0.9, r) : 0,
+      dy: (u, r) => arc(u * life, r.up || 0),
+      dz: (u, r) => walk(u * life, r.z || 0) });
+  },
   dirOf(u) { return u.side === 'hero' ? 1 : -1; },
   artOf(u) { return ART[KITS[u.kind].art]; },
 
@@ -201,7 +217,34 @@ const View = {
   },
   strikeAt(a) {
     if (a.move.planted && !a.move.ranged) return a._plant || (a._plant = this.plantAt(a));
-    return a.move.ranged ? { x: a.actor.x, y: a.actor.y } : { x: a.target.x - this.dirOf(a.actor) * (a.move.reach + (this.artOf(a.target).front || 0)), y: a.target.y };
+    if (a.move.ranged) return { x: a.actor.x, y: a.actor.y };
+    const dir = this.dirOf(a.actor), T = this.goingFor(a), at = u => ({ x: u.x - dir * (a.move.reach + (this.artOf(u).front || 0)), y: u.y });
+    if (!a.multi) return at(T);
+    // (2026-12-11) a move on more than one of them: struck from one place (the first one's spot when the move says so, m.noPlant,
+    // else reach off the nearest at their middle depth), the body only leaning a third of the way toward the one it hits now;
+    // a blow whose body flies to its one (b.def.goes) or a move that walks the row (m.walks) goes to them. It never jumps: a new
+    // spot is glided to over a quarter second
+    let goal;
+    const bi = this.goingBlow(a), b = a.blows[bi], base = a._plant || (a._plant = a.move.noPlant ? at(a.blows[0].tgt || a.target) : this.plantAt(a));
+    if (a.move.walks || (b && b.def && b.def.goes)) goal = at(T);
+    else goal = { x: base.x, y: Math.round(base.y + (T.y - base.y) * 0.33) };
+    const now = this.F ? this.F.t : 0, G = a._glide;
+    if (!G) { a._glide = { fx: goal.x, fy: goal.y, x: goal.x, y: goal.y, t: now }; return goal; }
+    if (G.x !== goal.x || G.y !== goal.y) {
+      const k = smooth(clamp((now - G.t) / 0.25, 0, 1));
+      G.fx = lerp(G.fx, G.x, k); G.fy = lerp(G.fy, G.y, k); G.x = goal.x; G.y = goal.y; G.t = now;
+    }
+    const k = smooth(clamp((now - G.t) / 0.25, 0, 1));
+    return { x: lerp(G.fx, G.x, k), y: lerp(G.fy, G.y, k) };
+  },
+  goingBlow(a) { let i = a.bi; while (a.blows[i] && a.blows[i + 1] && this.F && a.blows[i].L <= this.F.t) i++; return i; },
+  // (2026-12-11) who an enemy's body (and the aim marks) go for now: the next blow's one as soon as the blow before it has
+  // landed, not a beat later when it has been judged (the engine moves a.target on then), so it never comes up to one
+  // fighter and strikes another
+  goingFor(a) {
+    if (a.actor.side !== 'enemy' || !this.F) return a.target;
+    const i = this.goingBlow(a), u = a.blows[i] && a.blows[i].tgt;
+    return u && !u.down && this.F.units.includes(u) ? u : a.target;
   },
   // (v0.63.0, the Road Ogre's Wide Swing) m.planted: one place for the whole move, worked out once: reach off the nearest of
   // the ones its blows strike, at the middle of their depths, so a sweep through them all is swung from where he stands
@@ -233,9 +276,13 @@ const View = {
     // (2026-12-10, the balance runs: about 1 run in 8 an event about a benched fighter had no picture, View.of(u) was
     // undefined, and the throw left F.events uncleared, so it threw again every frame and the fight froze.) Each event
     // now fails on its own: its effect is lost, the fight goes on.
-    for (const e of F.events) { try { this.on(e); this.fellBy(e); } catch (err) { if (!this.evErr) { this.evErr = 1; console.error('view event ' + e.type, err); } } }
+    for (const e of F.events) { const a = e.type === 'land' && e.act.actor.side === 'enemy' ? e.act : null, now = a && a.target;
+      // (2026-12-12, plan 44) an enemy blow is shown on the one it hit. The engine has already turned a.target to the next
+      // blow's one, so in moves that go from fighter to fighter the flinch and the number came up on the next fighter
+      if (a && e.blow.struckU) a.target = e.blow.struckU;
+      try { this.on(e); this.fellBy(e); } catch (err) { if (!this.evErr) { this.evErr = 1; console.error('view event ' + e.type, err); } }
+      if (a) a.target = now; }
     F.events.length = 0;
-    if (this.pcq) this.pcNext(F.t);          // (v0.62.1) the party's counter, the next of them
     this.lifeCues(t);          // (plan 30) each foe's own entrance and fall: their sounds and effects
     // (v0.57.7) and anyone down whom no blow felled (a reflected blow, a move's cost...) falls a moment later, so every
     // death plays (the stranger's yield and lamp-out keep their own timing)
@@ -412,7 +459,7 @@ const View = {
     const b = this.baseCam(t);
     let c = { x: b.x, y: b.y, z: b.z };
     // (v0.52.0) Kindle starting: in on them for a moment, and back out
-    const kc = this.kinCam;
+    const kc = this.kinCam && (this.of(this.kinCam.u) || {}).u === this.kinCam.u ? this.kinCam : null;          // (2026-12-12: not one left over from the last fight)
     if (kc && t >= kc.t0 && t < kc.t0 + 1.2 && Settings.motion !== 'reduced') {
       const q = t - kc.t0, k = q < 0.25 ? smooth(q / 0.25) : q > 0.85 ? 1 - smooth((q - 0.85) / 0.35) : 1, v = this.of(kc.u);
       c = { z: lerp(c.z, Math.max(c.z, 1.8), k), x: lerp(c.x, v.x, k), y: lerp(c.y, kc.u.y - 26, k) };
@@ -439,6 +486,7 @@ const View = {
         // enemy together (hx) and creeps slowly in
         if (s.hold && q > SLOW.hit) { const h = smooth(Math.min(1, (q - SLOW.hit) / 0.5)), cr = Math.min(1, (q - SLOW.hit) / s.hold); sx = lerp(sx, s.hx, h); sz += 0.3 * smooth(cr) * h; }
         let sy = s.y;
+        if (s.path) { const r = s.path(q); sx = r.x; sy = r.y; sz = r.z; }          // (2026-12-11) the party's counter: its own move (partyCounter)
         // (v0.62.1) one counter after another: the camera slides over from the last one's
         if (s.from && q < 0.12) { const f = smooth(q / 0.12); sx = lerp(s.from.x, sx, f); sy = lerp(s.from.y, sy, f); }
         c = { z: lerp(c.z, Math.max(c.z, sz), k), x: lerp(c.x, sx, k), y: lerp(c.y, sy, k) };
@@ -471,7 +519,7 @@ const View = {
       // a move in play: the camera goes most of the way to the two fighters it is between, so an enemy that
       // walks over to the hero does not leave the fight at the edge of the screen
       const a = F.act;
-      if (a && a.target && !a.move.ranged) x = lerp(x, (this.of(a.actor).x + this.of(a.target).x) / 2, 0.75);
+      if (a && a.target && !a.move.ranged) x = lerp(x, (this.of(a.actor).x + this.of(this.goingFor(a)).x) / 2, 0.75);
       // (but never so far that the hero or the hindmost enemy, wings and all, leaves the screen)
       // (v0.38.0) and an ally standing low stays right of the party panel (its right edge is about 190 across):
       // out a little if that and the hindmost enemy can't both be on the screen
@@ -481,16 +529,40 @@ const View = {
       let hi = hx - 34 + hw;
       if (lx !== null) hi = Math.max(lo, Math.min(hi, lx + (AW / 2 - PANEL_R) / z));
       if (lo <= hi) x = clamp(x, lo, hi);
+      // (2026-12-11) the user: "every move, while the character is doing something other than going back to their spot,
+      // the camera gives them their spotlight as long as it should ... and then make it naturally pan out as they go back.
+      // i want the game to feel slick". A party member's move: in on them and the ones they strike, from the start until
+      // they turn for home (or, a move from where they stand, until its effects have settled); the spring eases it back
+      const S = this.spotOf(a);
+      // (2026-12-12: no closer than a giant allows, art.camSpot, or the spotlight is on its knees and its head is off the screen)
+      if (S) { z = Math.max(z, Math.min(S.z, ...es.map(v => v.art.camSpot || 9))); x = S.x; }
     }
-    const feet = lerp(FIGHT_Y, CAM.feet, (z - 1) / (CAM.z - 1));
+    const feet = lerp(FIGHT_Y, CAM.feet, Math.min(1, (z - 1) / (CAM.z - 1)));          // (closer than CAM.z, a spotlight: feet stay where they are)
     return { x, y: FIGHT_Y - (feet - AH / 2) / z, z };
+  },
+  // (2026-12-11) a party member's spotlight: { x, z } while their move is still theirs, null once they head home
+  spotOf(a) {
+    const F = this.F;
+    if (!a || a.done || !a.actor || a.actor.side !== 'hero' || !a.blows || !a.blows.length || Settings.motion === 'reduced') return null;
+    const av = this.of(a.actor);
+    if (!av) return null;
+    const away = Math.abs(av.x - av.u.x), lastL = Math.max(...a.blows.map(b => b.L));
+    a._far = Math.max(a._far || 0, away);
+    // they've gone out and are on their way back: the spotlight ends here (a little way into the walk home)
+    if (F.t > lastL && a._far > 24 && away < a._far * 0.8) return null;
+    // a move from where they stand: until its last blow has landed and its burst has had its moment
+    if (a._far <= 24 && F.t > lastL + 0.75) return null;
+    const ts = [...new Set(a.blows.map(b => b.tgt || a.target).filter(u => u && !u.down))].map(u => this.of(u)).filter(Boolean);
+    const xs = [av.x].concat(ts.map(v => v.x)), x0 = Math.min(...xs) - 44, x1 = Math.max(...xs) + 54, span = Math.max(120, x1 - x0);
+    return { x: (x0 + x1) / 2, z: clamp((AW - 30) / span, 1, CAM.z + 0.45) };
   },
   // The camera's own place: it follows camTarget on a spring with no overshoot, stepped 60 times a second.
   baseCam(t) {
     const T = this.camTarget(t);
     let C = this.cam0;
     if (!C || t < C.t - 1e-6 || t - C.t > 0.5) C = this.cam0 = { t, x: T.x, y: T.y, z: T.z, vx: 0, vy: 0, vz: 0 };
-    const n = Math.min(30, Math.floor((t - C.t) * 60 + 1e-6)), w = CAM.w;
+    // (2026-12-11) in briskly, out gently: pulling back (a spotlight ending, a move over) glides out on a softer spring
+    const n = Math.min(30, Math.floor((t - C.t) * 60 + 1e-6)), w = T.z < C.z - 0.03 ? CAM.w * 0.6 : CAM.w;
     for (let i = 0; i < n; i++) {
       C.vx += ((T.x - C.x) * w * w - C.vx * 2 * w) / 60; C.x += C.vx / 60;
       C.vy += ((T.y - C.y) * w * w - C.vy * 2 * w) / 60; C.y += C.vy / 60;
@@ -521,50 +593,136 @@ const View = {
     g.x += (to.x - g.x) * k; g.y += (to.y - g.y) * k; g.t = t;
     return g;
   },
-  // (v0.62.0) The party's counter (the user: "if its full party then they should do a full party counter (new
-  // animation)"): every shot of a move at the whole party blocked clean. (v0.62.1, the user: "they dont need to shoot
-  // beams they can just all jump to the enemy and do their normal counter but make it even more epic and dont stack
-  // them") Each does their own counter, the one they'd do alone, one after another, nearest first, PARTY_COUNTER_STEP
-  // apart: the slow motion stays in between them and the camera slides from one to the next. Each lands with its own
-  // impact frame and its own number; the last one is the biggest, with a ring in each of their colours.
-  partyCounter(e, av, dir) {
-    const a = e.act, t0 = e.t;
-    const L = e.party.filter(p => !p.unit.down).map(p => ({ p, v: this.of(p.unit) })).sort((x, y) => Math.abs(av.x - x.v.x) - Math.abs(av.x - y.v.x));
-    if (!L.length) return;
-    const n = L.length, tEnd = t0 + PARTY_COUNTER_STEP * (n - 1) + SLOW.hit;
-    const W = { act: a, at: e.blow.L, t0, hold: tEnd - t0 + 0.12, catch: 0.14, slow: true };
-    const B = { text: 'PARTY COUNTER!', t0: t0 + 0.04, hit: tEnd };
-    // they all brace at once as it starts: a ring closing in round each of them, in their own colour
-    for (const { p, v } of L) { const T = this.toneOf(p.unit); Fx.ring({ x: v.x, y: v.y, t0: t0 + 0.04, r0: 30, r1: 5, life: SLOW.prep - 0.04, tones: [T[4], T[3], T[1]] }); }
-    this.pcq = { e, av, dir, W, B, L, i: 0, fall: a.actor.down ? tEnd + 0.1 : null, from: null };
-    this.pcNext(t0);
+  // (2026-12-11) The party's counter, all at once (the user: "instead of each character attacking once at a time, i want
+  // them all to attack at the exact same time in a sort of slow mo build up and then hit, with an epic animation").
+  // Every shot of a move at the whole party blocked clean. The clock slows and the stage darkens; each of them crouches
+  // into their own counter, light in their own colour drawn into them, the camera easing in on all of them and the
+  // enemy; then they all go at once and land on the same frame (SLOW.hit): the hero's fire cut low, the duelist's thrust
+  // from high, the healer's blow from up the field, the mage's lance and the archer's arrow timed to arrive with them.
+  // One impact with every colour in it, one number, a hold, and they come home. (The old one-after-another is gone.)
+  pcRoles: {
+    // melee: a spot of their own by the enemy (sx: further off it, sy: down the field +, up it -, up: off the floor)
+    hero: { melee: true, sx: 0, sy: 8, up: 0, h: 1 },          // h: where it lands, 1 low .. -1 high
+    duelist: { melee: true, sx: -12, sy: -2, up: -30, h: -1 },
+    healer: { melee: true, sx: 10, sy: -16, up: 0, h: 0 },
+    mage: { melee: false, h: -0.5 },
+    archer: { melee: false, h: 0.4 },
   },
-  // the party's counter: the next of them, once their moment comes (View.update)
-  pcNext(t) {
-    const Q = this.pcq;
-    if (!Q) return;
-    while (Q.i < Q.L.length && t >= Q.e.t + PARTY_COUNTER_STEP * Q.i - 0.001) {
-      const i = Q.i++, { p, v } = Q.L[i], last = i === Q.L.length - 1, at = Q.e.t + PARTY_COUNTER_STEP * i, a = Q.e.act;
-      // the one moment as if it were theirs alone: their block, their counter
-      const act = Object.assign(Object.create(a), { target: p.unit });
-      const e2 = Object.assign({}, Q.e, { t: at, act, counter: p.dmg, party: null,
-        slowP: last ? Object.assign({}, SLOW, { punch: SLOW.punch + 0.25 }) : SLOW, slowCont: i > 0, slowKeep: !last, slowFrom: Q.from });
-      const c = { x: v.x - Q.dir * 10, y: v.y - 26 };
-      this.counterOf(e2, v, Q.av, c, Q.dir);
-      this.counterImpact(e2, v, Q.av, Q.dir);
-      // the whole of it is one counter: the enemy's move held all through, one word, the fall after the last
-      this.warp = Q.W; this.banner = Q.B; Q.av.fallT = Q.fall;
-      Q.from = this.slowmo ? { x: this.slowmo.x, y: this.slowmo.y } : null;
-      if (last) {
-        // the last: a ring in each of their colours, a harder jolt, a stronger stagger
-        const t1 = at + SLOW.hit, I = this.impact, cx = I ? I.x : Q.av.x, cy = I ? I.y : Q.av.y - 40;
-        Q.L.forEach(({ p: pp }, j) => { const T = this.toneOf(pp.unit); Fx.ring({ x: cx, y: cy, t0: t1 + 0.04 * j, r0: 4, r1: 50 + j * 18, ry: 0.92, life: 0.4, tones: [T[4], T[3], T[1]] }); });
-        Q.av.hit = Object.assign({}, Q.av.hit, { amp: 10 });
-        this.shake = { t0: t1, amp: 12, dir: -Q.dir };
-        Sfx.real('crack', this.realAfter(SLOW.hit + 0.02)); Sfx.real('ignite', this.realAfter(SLOW.hit + 0.04));
-        this.pcq = null;
+  partyCounter(e, av, dir) {
+    const a = e.act, t0 = e.t, t1 = t0 + SLOW.hit, adir = -dir, b = e.blow;
+    const L = e.party.filter(p => !p.unit.down).map(p => ({ u: p.unit, v: this.of(p.unit) })).filter(q => q.v);
+    if (!L.length) return;
+    // (where the enemy is drawn now, worked out as draw() does: it may have stepped in to swing)
+    const AX = (() => { try { const P0 = this.poseOf(av, t0), st = this.strikeAt(a); return Math.round(lerp(av.u.x, st.x, P0.p.adv || 0) + this.pastOf(a, P0.p)) + (P0.dx || 0); } catch (er) { return AX; } })();
+    const tall = av.art.tall || 60, base = this.hitY(av, Math.min(48, (av.art.hitY || 30) + 10)), off = clamp(tall * 0.16, 8, 26);
+    const stop = 34 + Math.max(0, tall - 60) * 0.35;
+    const R = q => this.realAfter(q);
+    // the camera (the user: "make sure the camera shows them charging up and then zoom out/strafe over to enemy as they
+    // get hit"): close on the party while they gather; as they coil it pulls back and slides over, arriving on the enemy
+    // as the hit lands, punches in, and eases home with the slow motion's end (slowK). One eased move, no cuts.
+    const fit = (x0, x1, y0, y1, zmax) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: clamp(Math.min(AW / (x1 - x0), AH / (y1 - y0)), 1, zmax) });
+    const CA = fit(Math.min(...L.map(q => q.v.x - 34)), Math.max(...L.map(q => q.v.x + 34)), Math.min(...L.map(q => q.v.y - 64)), Math.max(...L.map(q => q.v.y + 14)), 2.3);
+    const ex0 = Math.min(AX + dir * (stop + 46), AX - 60 - tall * 0.3), ex1 = Math.max(AX + dir * (stop + 46), AX + 50 + tall * 0.3);
+    const CB = fit(ex0, ex1, Math.min(base - off - 60, av.y - 90), av.y + 28, 1.9);          // (the impact and the spots they strike from)
+    // (2026-12-11, the user: "more slow mo and feel epic ... flash to each char as they do their counter in slow mo but
+    // they all hit at once") the build-up as a film: deep slow motion (P.rate); the party together, then a hard cut to
+    // each of them in turn, close, as they wind up (drawPcCine: slanted bars, speed lines and a flash in their colour);
+    // a cut wide on everyone and the enemy; as they launch it slides over onto the enemy for the hit
+    const n = L.length, Qe = 0.27, seg = Math.min(0.07, 0.22 / n), Qs = Qe - n * seg, Q0 = 0.285, Q1 = SLOW.hit;
+    const CW = fit(Math.min(ex0, ...L.map(q => q.v.x - 34)), Math.max(ex1, ...L.map(q => q.v.x + 34)), Math.min(base - off - 60, av.y - 90, ...L.map(q => q.v.y - 66)), Math.max(av.y + 28, ...L.map(q => q.v.y + 16)), 1.9);
+    const CU = L.map(({ v }) => v), cuAt = v => ({ x: v.x, y: v.y + Math.min(0, v.lift || 0) - 24 });          // (live: they step about as they coil)
+    const path = q => {
+      if (q < Qs) return CA;
+      if (q < Qe) { const i = Math.min(n - 1, Math.floor((q - Qs) / seg)), k = (q - Qs - i * seg) / seg; const c = cuAt(CU[i]); return { x: c.x, y: c.y, z: 3.4 + 0.35 * k }; }
+      if (q <= Q0) return CW;
+      if (q < Q1) { const k = smooth((q - Q0) / (Q1 - Q0)); return { x: lerp(CW.x, CB.x, k), y: lerp(CW.y, CB.y, k), z: lerp(CW.z, CB.z, k) - 0.25 * Math.sin(Math.PI * k) }; }
+      return { x: CB.x, y: CB.y, z: CB.z + 0.18 * Math.exp(-(q - Q1) * 9) };
+    };
+    const P = Object.assign({}, SLOW, { rate: 0.14, stopT: 0.024, dark: 0.7 });
+    this.slowmo = { t0, x: CB.x, y: CB.y, ex: CB.x, P, hold: 0.12, path };
+    this.pcCine = { t0, Qs, seg, Qe, L: L.map(({ u }) => this.toneOf(u)), at: L.map(({ v }) => v), flashed: {} };
+    this.warp = { act: a, at: b.L, t0, hold: SLOW.hit + 0.24, catch: 0.14, slow: true };
+    av.stagger = { t0, hitAt: SLOW.hit, dir: adir }; av.hit = null;
+    if (this.perf && this.perf.act === a) this.perf.e.life = Math.min(this.perf.e.life, t0 - this.perf.e.t0 + 0.3);
+    Sfx.play('slowmo'); Sfx.real('charge', R(0.06)); Sfx.real('flare', R(SLOW.prep - 0.03));
+    const pts = [];
+    L.forEach(({ u, v }, i) => {
+      const r0 = this.pcRoles[u.kind] || { melee: true, sx: 6, sy: i % 2 ? 14 : -10, up: 0, h: 0 }, T = this.toneOf(u), C = T.map(hexRGB);
+      const melee = r0.melee && !v.art.caster, spx = AX + dir * (stop + (r0.sx || 0)), spy = av.y + (r0.sy || 0);
+      v.react = { kind: 'pc', t0, dist: melee ? spx - v.x : 0, up: melee ? r0.up || 0 : 0, z: melee ? v.y - spy : 0 };
+      const dist = v.react.dist;
+      const cc = { x: AX + adir * (12 - (r0.h || 0) * 3), y: base + (r0.h || 0) * off };
+      pts.push({ u, v, T, cc });
+      // the build-up: a ring closing in on each, and light in their own colour drawn into them from round about
+      // (the duelist is dark on a dark stage: his light gathers over his back shoulder, clear of him, not on him)
+      const dk = u.kind === 'duelist', mid = dk ? { x: v.x + dir * 18, y: v.y - 44 } : { x: v.x, y: v.y - 22 };
+      Fx.ring({ x: v.x, y: v.y, t0: t0 + 0.04, r0: 34, r1: 5, life: SLOW.prep - 0.04, tones: [T[4], T[3], T[1]] });
+      for (let k = 0; k < 6; k++) {
+        const ang = (k / 6) * TAU + i * 0.7, rr = (dk ? 22 : 30) + (k % 2) * 10;
+        Fx.kind('pOrb', { x0: mid.x + Math.cos(ang) * rr, y0: mid.y + Math.sin(ang) * rr * 0.8, x1: mid.x, y1: mid.y, fly: SLOW.prep - 0.1 - k * 0.012, T, t0: t0 + 0.05 + k * 0.012, life: SLOW.prep - 0.04 });
       }
-    }
+      this.lights.push({ follow: v, r: 30, col: C[2], a: 0.3, t0: t0 + 0.05, life: SLOW.prep - 0.02, grow: true });
+      Sfx.counterVoice(Sfx.COUNTER_VOICE[u.kind] ? u.kind : 'hero', R);
+      // their close-up: the cut in (a whoosh), speed lines round them, a glint where it gathers
+      const tc = t0 + Qs + i * seg, gl = u.kind === 'mage' && v.art.crystal && v.art.poses.release ? (() => { const cr = v.art.crystal(v.art.poses.release); return { x: u.x + cr.x, y: u.y + cr.y }; })() : this.bladeAt(v);
+      if (!dk) Fx.kind('ctrLines', { x: v.x, y: v.y - 24, t0: tc, life: seg, n: 20, col: T[2], seed: 31 + i * 7 });
+      Fx.star({ x: gl.x, y: gl.y, t0: tc + seg * 0.2, size: 7, life: seg * 0.7 });
+      this.lights.push({ x: gl.x, y: gl.y, r: 26, col: C[3], a: 0.35, t0: tc, life: seg });
+      this.lights.push({ follow: v, r: 44, col: C[3], a: 0.4, t0: tc, life: seg });          // (lit in their own colour while it's their moment)
+      this.lights.push({ follow: v, dx: dir * 14, r: 26, col: C[dk ? 2 : 3], a: dk ? 0.6 : 0.45, t0: tc, life: seg });          // (and from behind: a rim in their colour)
+      Sfx.real('whoosh', R(Qs + i * seg)); Sfx.real('flare', R(Qs + i * seg + 0.01));
+      // each one's own strike, all landing at t1
+      const hx = v.x + dist, up = v.react.up, zy = -v.react.z;
+      if (u.kind === 'hero') {
+        Fx.kind('tongues', { c01: 1, x: v.x, y: v.y + 1, w: 10, n: 5, h: 10, life: SLOW.prep - 0.02, t0: t0 + 0.04, spread: 0.4, follow: v });
+        const sh = this.artOf(u).shoulder(HERO_POSES.cutC), sx = hx + sh.x, sy = u.y + sh.y + zy;
+        Fx.slash({ x: sx, y: sy, dir: adir, t0: t1 - SWING, a0: 150, a1: -60, r: 50, w: 12, life: 0.3, tones: [EMB[5], EMB[4], EMB[2]] });
+        Fx.kind('flameArc', { x: sx, y: sy, r: 56, w: 15, a0: 150, a1: -60, dir: adir, ry: 0.92, sweep: 0.05, h: 46, t0: t1 - SWING, life: 0.55, seed: 77 });
+        Fx.cut({ x: cc.x, y: cc.y, dir: adir, t0: t1, ang: -40, len: 40 });
+        Sfx.real('whoosh', R(SLOW.hit - 0.03)); Sfx.real('ignite', R(SLOW.hit + 0.03));
+      } else if (u.kind === 'mage' && v.art.crystal) {
+        const cr = v.art.crystal(v.art.poses.release), from = { x: u.x + cr.x, y: u.y + cr.y };
+        Fx.kind('iceForm', { fixed: from, t0: t0 + 0.12, life: SLOW.hit - 0.2, seed: 21 });
+        Fx.kind('iceLance', { x0: from.x, y0: from.y, x1: cc.x, y1: cc.y, t0: t1 - 0.06, fly: 0.06, life: 0.09 });
+        Fx.kind('shards', { x: cc.x, y: cc.y, n: 18, life: 0.6, t0: t1, speed: 220, spread: 1.6, ang: -30, cols: MFX.frost.concat([MFX.frost[4]]) });
+        Sfx.real('lance', R(SLOW.hit - 0.06)); Sfx.real('frost', R(SLOW.hit + 0.01));
+      } else if (u.kind === 'archer') {
+        const from = { x: v.x - dir * 8, y: v.y - 26 };
+        Fx.kind('pArrow', { x0: from.x, y0: from.y, x1: cc.x, y1: cc.y, fly: 0.06, t0: t1 - 0.06, life: 0.09, T, big: true, seed: 3 });
+        Fx.kind('wispBurst', { x: cc.x, y: cc.y, n: 10, r: 22, tones: T, t0: t1, life: 0.4 });
+        Sfx.real('twang', R(SLOW.hit - 0.06));
+      } else if (u.kind === 'duelist') {
+        Fx.kind('pNeedle', { x: cc.x + dir * 30, y: cc.y, dir: adir, len: 110, w: 4, T, t0: t1, life: 0.45 });
+        Fx.slash({ x: hx - dir * 6, y: u.y - 24 + up + zy, dir: adir, t0: t1 - SWING, a0: 120, a1: -20, r: 30, w: 6, life: 0.22, tones: [T[4], T[3], T[2]] });
+        Fx.kind('dShards', { x: cc.x, y: cc.y, n: 10, r: 30, r0: 6, T, seed: 7, t0: t1, life: 0.4 });
+      } else {
+        Fx.slash({ x: hx - dir * 6, y: u.y - 26 + up + zy, dir: adir, t0: t1 - SWING, a0: 160, a1: -40, r: 34, w: 8, life: 0.26, tones: [T[4], T[3], T[2]] });
+        Fx.kind('wispBurst', { x: cc.x, y: cc.y, n: 12, r: 24, tones: T, t0: t1, life: 0.4 });
+        if (!melee) Fx.kind('pOrb', { x0: v.x - dir * 8, y0: v.y - 30, x1: cc.x, y1: cc.y, fly: 0.08, T, t0: t1 - 0.08, life: 0.1 });          // (from where she stands: her light thrown in to land with the rest)
+        if (u.kind === 'healer') Fx.kind('pBeam', { x: AX, y: av.y, h: 110 + Math.max(0, tall - 60), w: 5, T, t0: t1 + 0.02, life: 0.22 });
+      }
+      Fx.star({ x: cc.x, y: cc.y, t0: t1, size: 5 });
+    });
+    // the one impact: every colour in it
+    const cx = pts.reduce((n, q) => n + q.cc.x, 0) / pts.length, cy = pts.reduce((n, q) => n + q.cc.y, 0) / pts.length;
+    this.impact = { t0: t1, x: cx, y: cy, pc: true };
+    Fx.kind('ctrLines', { x: cx, y: cy, t0: t1, life: 0.5, n: 24, col: '#d8d0f0', seed: Math.round(t1 * 97) & 255 });
+    pts.forEach(({ T }, j) => {
+      Fx.ring({ x: cx, y: cy, t0: t1 + 0.03 * j, r0: 4, r1: 56 + j * 20, ry: 0.92, life: 0.42, tones: [T[4], T[3], T[1]] });
+      Fx.sparks({ x: cx, y: cy, dx: adir, dy: -0.7 + j * 0.4, n: 12, speed: 300, t0: t1, life: 0.42, tones: [T[4], T[3], T[2]] });
+    });
+    Fx.ring({ x: AX, y: av.y + 1, t0: t1 + 0.02, r0: 8, r1: 110, ry: 0.28, life: 0.5, tones: ['#ffffff', '#c8c8d8', '#2a2030'] });
+    Fx.sparks({ x: cx, y: cy, dx: -adir, dy: -0.3, n: 10, speed: 160, t0: t1, life: 0.3, tones: ['#ffffff', '#e8e8f0', '#9090a0'] });
+    Fx.dust({ x: AX - 14, y: av.y, dir: -1, n: 8, t0: t1 }); Fx.dust({ x: AX + 14, y: av.y, dir: 1, n: 8, t0: t1 });
+    av.hit = { t0: t1, amp: 12, dir: adir, hold: SLOW.stopT, fl: 1.2 }; av.flashT = t1; av.lagT = t1 + 0.5;
+    if (av.art.hitFx) av.art.hitFx(av, t1 + 0.02, adir, 1.8, { x: cx, y: cy });
+    this.shake = { t0: t1, amp: 14, dir: adir };
+    this.lights.push({ x: cx, y: cy, r: 90, col: [255, 240, 220], a: 0.22, t0: t1, life: 0.25 });
+    Sfx.real('hitClean', R(SLOW.hit)); Sfx.real('counter', R(SLOW.hit)); Sfx.real('crack', R(SLOW.hit + 0.01)); Sfx.real('crit', R(SLOW.hit + 0.02));
+    const by = (L.find(q => q.u.kind === 'hero') || L[0]).u;
+    this.num(a.actor, cx, cy, e.counter, 'counter', t1, { by });
+    this.banner = { text: 'PARTY COUNTER!', t0: t0 + 0.04, hit: t1 };
+    if (a.actor.down) av.fallT = t1 + 0.15;
   },
   // (v0.62.1) where a blow meets an enemy's body: up off the floor by up, and up on a flier where it hovers
   hitY(av, up) { return av.y + Math.min(0, av.lift || 0) - (av.art.floats && av.p ? Math.round(((av.p.hov || 0) + (av.art.hitY || 30)) * 1.1) : up); },
@@ -592,7 +750,7 @@ const View = {
     // the prep: embers gather at his feet and a ring closes in on him; a glint runs up the blade
     if (a.target.kind === 'hero') Sfx.real('charge', R(0.06));          // (v0.57.3: his fire's charge; the others have their own draw)
     Fx.ring({ x: hv.x, y: hv.y, t0: t0 + 0.06, r0: 36, r1: 6, life: SLOW.prep - 0.06, tones: [EMB[4], EMB[3], EMB[1]] });
-    Fx.kind('tongues', { x: hv.x, y: hv.y + 1, w: 10, n: 5, h: 10, life: SLOW.prep - 0.02, t0: t0 + 0.04, spread: 0.4, follow: hv });
+    Fx.kind('tongues', { c01: 1, x: hv.x, y: hv.y + 1, w: 10, n: 5, h: 10, life: SLOW.prep - 0.02, t0: t0 + 0.04, spread: 0.4, follow: hv });
     this.lights.push({ follow: hv, r: 34, col: [255, 140, 70], a: 0.3, t0: t0 + 0.05, life: SLOW.prep - 0.04, grow: true });
     if (a.target.kind === 'hero') Sfx.real('flare', R(SLOW.prep - 0.03));
     Fx.kind('flare', { x: hv.x - 9, y: hv.y - 14, r: 16, ang: -20, life: 0.06, t0: t0 + SLOW.prep - 0.03 });
@@ -642,9 +800,16 @@ const View = {
   },
   // over the whole stage (main.js render, after the fighters): the impact frame and its white flash
   drawImpact(g, t) {
+    this.drawPcCine(g, t);
     const I = this.impact;
     if (!I || t < I.t0) return;
     const q = t - I.t0;
+    // (2026-12-11) the party's counter: one sharp frame, no negative and no white wash, so the strikes are seen landing
+    if (I.pc) {
+      if (!I.drawn) { I.drawn = true; g.save(); g.globalAlpha = 0.28; g.fillStyle = '#fff4e0'; g.fillRect(-LPAD, -LPAD, AW + LPAD * 2, AH + LPAD * 2); g.restore(); }
+      if (q > 0.05) this.impact = null;
+      return;
+    }
     if (q > 0.13) { this.impact = null; return; }
     g.save();
     if (q < 0.03) {
@@ -663,6 +828,33 @@ const View = {
     }
     g.restore();
   },
+  // (2026-12-11) the party's counter's close-ups: slanted bars top and bottom with an edge in the fighter's colour,
+  // streaks in their colour running across, and one frame of their colour as each cut lands (drawn over the stage, in
+  // the part of it the camera shows)
+  drawPcCine(g, t) {
+    const C = this.pcCine;
+    if (!C) return;
+    const q = t - C.t0;
+    if (q < C.Qs || q >= C.Qe) { if (q >= C.Qe + 0.02 || q < -0.01) { if (q >= C.Qe + 0.02) this.pcCine = null; } return; }
+    const i = Math.min(C.L.length - 1, Math.floor((q - C.Qs) / C.seg)), k = (q - C.Qs - i * C.seg) / C.seg, T = C.L[i];
+    const cam = this.camera(t), w = AW / cam.z, h = AH / cam.z, x0 = cam.x - w / 2, y0 = cam.y - h / 2, bh = h * 0.13, sl = h * 0.05;
+    g.save();
+    const bar = (top) => {
+      const yA = top ? y0 - 2 : y0 + h + 2, yB = top ? y0 + bh : y0 + h - bh, d = top ? sl : -sl;
+      g.fillStyle = '#05040a'; g.beginPath(); g.moveTo(x0 - 4, yA); g.lineTo(x0 + w + 4, yA); g.lineTo(x0 + w + 4, yB - d); g.lineTo(x0 - 4, yB + d); g.closePath(); g.fill();
+      g.strokeStyle = T[3]; g.lineWidth = Math.max(1, 1.4 / cam.z * 1.5); g.beginPath(); g.moveTo(x0 + w + 4, yB - d); g.lineTo(x0 - 4, yB + d); g.stroke();
+    };
+    bar(true); bar(false);
+    // streaks across, in their colour, along the bars and at the edges of the picture
+    for (let j = 0; j < 12; j++) {
+      const yy = y0 + (j % 2 ? h - bh * 0.6 : bh * 0.4) + (hash2(j, 1, 9 + i) - 0.5) * bh * 0.8 + (j > 7 ? (j % 2 ? -bh * 1.3 : bh * 1.3) : 0);
+      const len = w * (0.12 + hash2(j, 2, 9 + i) * 0.25), xx = x0 + ((hash2(j, 3, 9 + i) + k * 1.6) % 1.2) * w - len * 0.5;
+      g.globalAlpha = j > 7 ? 0.35 : 0.8; g.fillStyle = j % 3 ? T[2] : '#ffffff'; g.fillRect(xx, yy, len, Math.max(0.5, 1 / cam.z));
+    }
+    // the cut: one frame of their colour
+    if (!C.flashed[i]) { C.flashed[i] = true; g.globalAlpha = 0.3; g.fillStyle = T[3]; g.fillRect(x0 - 4, y0 - 4, w + 8, h + 8); }
+    g.restore();
+  },
   // (v0.62.0) Who an enemy's move is going for (the user: "the character being targeted should always have some sort of
   // indicator so that we know, if its full party then that should be obvious too"): { units, now, whole }. units: every one
   // of the party a blow still to come is aimed at; now: the next blow's; whole: a move that goes along the whole party.
@@ -670,10 +862,14 @@ const View = {
     const a = F && F.act;
     if (!a || a.done || a.actor.side !== 'enemy' || !a.blows.length || F.over) return null;
     const hs = F.living('hero'), m = a.move;
-    if (m.spread && hs.length >= 2) return { units: hs, now: (a.blows[a.bi] && a.blows[a.bi].tgt) || a.target, whole: true };
-    const set = [];
-    for (let i = a.bi; i < a.blows.length; i++) { const u = a.blows[i].tgt || a.target; if (u && u.side === 'hero' && !u.down && !set.includes(u)) set.push(u); }
-    return set.length ? { units: set, now: (a.blows[a.bi] && a.blows[a.bi].tgt) || a.target, whole: false } : null;
+    // (2026-12-11) the user: "it's still not obvious who's getting hit most of the time". order: who the blows still to
+    // come land on, in turn (the next one first); nextL: when the next one lands, so its ring can close on them in time
+    const order = [];
+    let ni = a.bi; while (a.blows[ni] && a.blows[ni + 1] && a.blows[ni].L <= F.t) ni++;
+    for (let i = ni; i < a.blows.length; i++) { const u = a.blows[i].tgt || a.target; if (u && u.side === 'hero' && !u.down && !order.includes(u)) order.push(u); }
+    const nb = a.blows[ni], now = (nb && nb.tgt && !nb.tgt.down ? nb.tgt : null) || a.target, nextL = nb ? nb.L : null;
+    if (m.spread && hs.length >= 2) return { units: hs, now, whole: true, order, nextL, all: !!(nb && nb.def.crash) };          // (all: the next blow is for every one of them at once)
+    return order.length ? { units: order, now, whole: false, order, nextL } : null;
   },
   // On the floor under them, under the fighters: a red ring that turns round each one aimed at, the next one's brightest;
   // a move at the whole party draws one great ring round all of them as well.
@@ -692,8 +888,11 @@ const View = {
     const pulse = Math.floor(t * 6) % 2;
     for (const u of A.units) {
       const v = this.of(u), now = u === A.now;
-      ring(v.x, v.y + 1, now ? 17 : 15, now ? 5 : 4.5, 56, now, now ? (pulse ? '#ff6a4a' : '#ffb0a0') : '#c8283a', now ? '#a01a24' : '#6a1018');
+      if (!v) continue;
+      ring(v.x, v.y + 1, now ? 17 : 13, now ? 5 : 4, now ? 56 : 40, now, now ? (pulse ? '#ff6a4a' : '#ffb0a0') : '#7a1820', now ? '#a01a24' : '#4a0c12');
     }
+    // (2026-12-11) no ring closing in on the next one: the user, "i dont want the red circle under the character to tell you
+    // when the enemy hits, thats the player's job". The marks say who, never when
     if (A.whole) {
       const vs = A.units.map(u => this.of(u)), x0 = Math.min(...vs.map(v => v.x)), x1 = Math.max(...vs.map(v => v.x)), y0 = Math.min(...vs.map(v => v.y)), y1 = Math.max(...vs.map(v => v.y));
       ring((x0 + x1) / 2, (y0 + y1) / 2 + 2, (x1 - x0) / 2 + 26, (y1 - y0) / 2 + 9, 120, true, pulse ? '#ff5a3a' : '#e8402e', '#8a1420');
@@ -709,6 +908,14 @@ const View = {
     for (let i = 0; i < 4; i++) {
       const w = 24 + i * 22; g.globalAlpha = k * 0.35;
       g.fillRect(-LPAD, -LPAD, w, AH + LPAD * 2); g.fillRect(AW + LPAD - w, -LPAD, w, AH + LPAD * 2);
+    }
+    // (2026-12-11) the party's counter: a lighter glow behind the one in close-up, in their colour, so they stand out
+    const C = this.pcCine, q = C && t - C.t0;
+    if (C && q >= C.Qs && q < C.Qe) {
+      const i = Math.min(C.L.length - 1, Math.floor((q - C.Qs) / C.seg)), V = C.at[i], P = { x: V.x, y: V.y + Math.min(0, V.lift || 0) - 26 }, T = C.L[i];
+      g.globalAlpha = 1; const gr = g.createRadialGradient(P.x, P.y, 2, P.x, P.y, 46);
+      gr.addColorStop(0, T[2] + 'a0'); gr.addColorStop(0.45, T[1] + '70'); gr.addColorStop(1, T[0] + '00');
+      g.fillStyle = gr; g.fillRect(P.x - 50, P.y - 50, 100, 100);
     }
     g.restore();
   },
@@ -803,8 +1010,8 @@ const View = {
     if ((e.type === 'act' || e.type === 'actEnd') && e.act && e.act.actor.echoMax) {
       const a = e.act, u = a.actor, say = (text, el, t0) => { this.sayLines = (this.sayLines || []).filter(s => s.t0 + s.life > e.t - 1); this.sayLines.push({ u, text, t0, life: 1.8, color: el && MFX[el] ? MFX[el][3] : '#d8d0c8', plain: true }); };
       const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-      if (e.type === 'act' && a.echo) { const id = Object.keys(MOVES).find(k => MOVES[k] === a.move); say(cap(a.echo) + ' Echo used: ' + (ECHO_TWIST[id] || 'stronger'), a.echo, e.t + 0.1); }
-      if (e.type === 'act' && a.echoes && a.echoes.length) say(a.echoes.length + ' Echo' + (a.echoes.length > 1 ? 'es' : '') + ' used: each doubles its element', a.echoes[0], e.t + 0.1);
+      if (e.type === 'act' && a.echo) { const id = Object.keys(MOVES).find(k => MOVES[k] === a.move); say(cap(a.echo) + ' Echo consumed: ' + (ECHO_TWIST[id] || 'stronger'), a.echo, e.t + 0.1); }
+      if (e.type === 'act' && a.echoes && a.echoes.length) say(a.echoes.length + ' Echo' + (a.echoes.length > 1 ? 'es' : '') + ' consumed: each doubles its element', a.echoes[0], e.t + 0.1);
       if (e.type === 'actEnd' && a.echoed) say('+ ' + cap(a.echoed) + ' Echo', a.echoed, e.t);
       else if (e.type === 'actEnd' && a.move.echo && !a.cut) say('No Echo: a key was missed', null, e.t);
     }
@@ -852,10 +1059,33 @@ const View = {
       Sfx.play('crack', 0.02);
     }
     if (e.type === 'land' && e.thorn) this.num(e.act.actor, null, 0, e.thorn, 'tick', e.t + 0.14, { by: e.act.target });      // (v0.27.1, Barbed Guard)
+    if (typeof inkOn === 'function') inkOn(this, e);          // (plan 44) wet ink left, washed, cut, dropped
+    if (typeof sixOn === 'function') sixOn(this, e);          // (plan 44) Six-Shot's cylinder: shut, or its rounds on the floor
+    // (plan 27 step 6) Static: a crackle on the one it lands on; thrown back, a bolt from them into the attacker
+    if (e.type === 'static') {
+      const v = this.of(e.unit), hy = e.unit.y - (v.art.hitY || 25);
+      Fx.sparks({ x: e.unit.x, y: hy, dx: 0, dy: -0.5, n: 4 + e.n * 2, speed: 50, t0: e.t + 0.1, tones: ['#ffffff', '#a8c8ff', '#4a6aa8'] });
+      this.num(e.unit, null, 0, 'STATIC ' + e.n, 'slow', e.t + 0.12);
+    }
+    else if (e.type === 'staticBack') {
+      const a = this.of(e.unit), b = this.of(e.to), ay = e.unit.y - (a.art.hitY || 25), by = e.to.y - (b.art.hitY || 25);
+      const bolts = []; for (let i = 0; i < e.n; i++) bolts.push([e.unit.x, ay - i * 4, e.to.x, by + (i - 1) * 6]);
+      Fx.kind('trBolt', { bolts, seed: 61 + e.n, t0: e.t + 0.04, life: 0.34, sp: 1.2, max: 3, forks: 0.35 });
+      Fx.sparks({ x: e.to.x, y: by, dx: -this.dirOf(e.unit), dy: -0.3, n: 8 + e.n * 4, speed: 150, t0: e.t + 0.08, tones: ['#ffffff', '#a8c8ff', '#4a6aa8'] });
+      this.num(e.to, null, 0, e.dmg, 'tick', e.t + 0.12, { by: e.unit });
+      this.num(e.unit, null, 0, 'THROWN BACK', 'haste', e.t + 0.5);          // (after the block's own word, never over it)
+      Sfx.play('trCrack', 0.04);
+    }
     if (e.type === 'lost') {
       // its turn comes and goes while it lies dazed
       const v = this.of(e.unit), A = v.art;
       this.num(e.unit, null, 0, FX_LOST_WORD[e.why] || 'DAZED', e.why ? 'slow' : 'word', e.t);          // (statuses sit with the tempo words, v0.31.0)
+      // (paralyze) the body locks: yellow-white sparks crawling over it, twice
+      if (e.why === 'paralyze') {
+        const hy = e.unit.y - (A.hitY || 25);
+        for (const k of [0, 0.22]) Fx.sparks({ x: e.unit.x, y: hy, dx: 0, dy: -0.2, n: 7, speed: 46, t0: e.t + k, tones: ['#ffffff', '#f4e860', '#9a8a20'] });
+        Sfx.play('thud');
+      }
     }
     else if (e.type === 'recover') {
       // the lost turn is over: it shakes itself and stands up
@@ -964,6 +1194,7 @@ const View = {
       else if (s) { const sh = P.shoulder(P.poses[e.blow.def.keys.find(k => k[0] === 0)[1]]); Fx.slash(Object.assign({ x: strike.x + dir * sh.x, y: strike.y + sh.y, dir, t0: e.t - 0.03 }, s, { r: s.r + 2, w: s.w + 1, life: 0.24, tones: ['#ffffff', '#ffd0a0', '#e0503a'] })); }
       if (!caster && !P0.noSwing) Fx.cut({ x: c.x, y: c.y, dir, t0: e.t, ang: s && s.a1 > s.a0 ? 40 : -40, len: heavy ? 30 : 22 });
       Fx.star({ x: c.x, y: c.y, t0: e.t, size: heavy ? 7 : 5 });
+      if (HITS_C16 && heavy && !caster) Fx.burst(Object.assign({ x: c.x, y: c.y, t0: e.t, r: 10 + 3 * Math.min(1.3, W) }, own && KT.tones ? { tones: ['#ffffff'].concat(KT.tones, [KT.tones[KT.tones.length - 1], '#5a1420', '#2a0c14']).slice(0, 6) } : {}));          // (plan 43, C16 row 2)
       Fx.sparks(Object.assign({ x: c.x, y: c.y, dx: dir, dy: -0.5, n: heavy ? 14 : 10, t0: e.t }, tones));
       this.shake = { t0: e.t, amp: 2 + 2.6 * W, dir, down: !rising, len: 0.2 + 0.12 * W };
       this.lights.push({ x: c.x, y: c.y, r: heavy ? 46 : 36, col: [255, 200, 140], a: 0.26, t0: e.t, life: 0.14 });
@@ -995,7 +1226,7 @@ const View = {
       // sharper sound over the hit, a longer hold on contact, and a white-hot number a size larger
       Sfx.play('crit');
       if (!caster && !P0.noSwing) { Fx.cut({ x: c.x, y: c.y, dir, t0: e.t, ang: 48, len: 38, life: 0.2 }); Fx.cut({ x: c.x, y: c.y, dir, t0: e.t + 0.02, ang: -48, len: 38, life: 0.2 }); }
-      Fx.star({ x: c.x, y: c.y, t0: e.t, size: 10, life: 0.14 });
+      Fx.star({ x: c.x, y: c.y, t0: e.t, size: 10, life: HITS_C16 ? 0.34 : 0.14 });
       Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.6, n: 12, speed: 210, t0: e.t, tones: ['#ffffff', '#fff2cc', '#ffd27a'] });
       this.lights.push({ x: c.x, y: c.y, r: 58, col: [255, 244, 220], a: 0.42, t0: e.t, life: 0.16 });
       this.warp.hold += 0.035;
@@ -1058,7 +1289,9 @@ const View = {
       hv.react = { kind: 'braced', t0: e.t, w: W * 0.5 };
       const up = Math.min(4, chain - 1);          // (v0.86.1) how far into a string of clean blocks
       Sfx.play('guardClean', 0, chain);
+      { const gv = 'guardVoice' + a.target.kind.charAt(0).toUpperCase() + a.target.kind.slice(1); Sfx.play(SOUNDS[gv] ? gv : 'guardVoiceHero', 0, chain); }          // (plan 42) their own note on top
       Fx.sparks({ x: c.x + 6, y: c.y - 2, dx: -dir, dy: -0.6, n: 16 + 5 * up, speed: 150 + 18 * up, t0: e.t, tones: ['#ffffff', '#fff0b0', '#ffc860'] });
+      if (HITS_C16) Fx.spray({ x: c.x + 6, y: c.y - 2, ang: dir > 0 ? 145 : 35, n: 20 + 4 * up, speed: 230 + 20 * up, life: 0.45, t0: e.t });          // (plan 43, C16 row 4)
       Fx.star({ x: c.x + 6, y: c.y - 2, t0: e.t, size: 7 + up });
       Fx.ring({ x: c.x + 6, y: c.y - 2, t0: e.t, r0: 4, r1: 22 + 5 * up, life: 0.24, tones: ['#ffffff', '#ffe6a0', '#d8a050'] });
       if (full) {
@@ -1081,8 +1314,9 @@ const View = {
       hv.react = { kind: 'braced', t0: e.t, w: W };
       Sfx.play('guardGood');
       if (W > 0.5) { Sfx.play('thud'); Fx.dust({ x: a.target.x - 4, y: a.target.y, dir, n: Math.round(2 + 4 * W), t0: e.t }); }
-      Fx.sparks({ x: c.x + 6, y: c.y - 2, dx: -dir, dy: -0.6, n: 6, t0: e.t, tones: ['#ffffff', '#fff0b0', '#ffc860'] });
-      this.lights.push({ x: c.x, y: c.y, r: 30, col: [255, 236, 190], a: 0.12, t0: e.t, life: 0.12 });
+      if (HITS_C16) Fx.spray({ x: c.x + 6, y: c.y - 2, ang: dir > 0 ? 145 : 35, n: 8, speed: 150, t0: e.t });          // (plan 43, C16 row 4)
+      else Fx.sparks({ x: c.x + 6, y: c.y - 2, dx: -dir, dy: -0.6, n: 6, t0: e.t, tones: ['#ffffff', '#fff0b0', '#ffc860'] });
+      this.lights.push({ x: c.x, y: c.y, r: 30, col: [HITS_C16 ? 200 : 255, 236, HITS_C16 ? 255 : 190], a: 0.12, t0: e.t, life: 0.12 });
       this.shake = { t0: e.t, amp: 2 + 2 * W, dir, len: 0.2 + 0.08 * W };
       if (e.dmg) this.num(a.target, c.x, c.y, e.dmg, 'blocked', e.t, { by: a.actor });
     } else if (ok) {
@@ -1100,6 +1334,7 @@ const View = {
       Sfx.play('hurt'); if (W > 0.4) Sfx.play('thud');
       if (W > 0.5) Fx.dust({ x: a.target.x - 4, y: a.target.y, dir, n: Math.round(3 + 4 * W), t0: e.t + 0.08 });
       Fx.sparks({ x: c.x, y: c.y, dx: -dir, dy: -0.5, n: 8, speed: 110, t0: e.t, tones: ['#ffe0d0', '#ff7a5a', '#b8283a'] });
+      if (HITS_C16 && W > 0.55) Fx.burst({ x: c.x, y: c.y, t0: e.t, r: 8 + 4 * Math.min(1.2, W), life: 0.36, tones: ['#ffffff', '#ffe0d0', '#ff9a7a', '#ff5a4a', '#c8283a', '#6a1424'] });          // (plan 43, C16 row 2)
       this.shake = { t0: e.t, amp: 3 + 2.6 * W, dir, down: true, len: 0.22 + 0.12 * W };
       this.lights.push({ x: c.x, y: c.y, r: 34, col: [255, 120, 100], a: 0.18, t0: e.t, life: 0.14 });
       this.num(a.target, c.x, c.y, e.dmg, 'taken', e.t, { by: b.def.partner && a.partner ? a.partner : a.actor });          // (plan 30) a foe pair move: the partner's blow in its numbers
@@ -1131,12 +1366,14 @@ const View = {
     if (w && w.act === a) {
       // (v0.57.1) after the last blow nothing waits on the pose, so the catching up is slower: no more than about twice
       // the clock's speed (crammed into 0.1 s, the follow-through and the settle after it used to jump a frame)
-      const cat = a.done && !w.slow ? Math.max(w.catch, Math.min(0.4, (w.t0 + w.hold - w.at) * 1.6)) : w.catch;
+      // (2026-12-12) and between two blows, after a counter, as slowly as the next one leaves room for: caught up 0.3 s before it lands
+      const cat = a.done && !w.slow ? Math.max(w.catch, Math.min(0.4, (w.t0 + w.hold - w.at) * 1.6)) : w.slow && b && !a.done && b.L > w.at ? clamp(b.L - 0.3 - w.t0 - w.hold, w.catch, 0.45) : w.catch;
       if (t < w.t0 + w.hold) td = Math.min(td, w.at);
       // (v0.63.0) after the last blow nothing waits on the pose, so the time the freeze took is spread evenly over the
       // rest of the move (the follow-through and the trip home used to go by in a few frames after a counter). From the
       // animals of plan 19 (js/foes/fogfang.js animalClock), for every fighter now.
-      else if (a.done && !w.slow && isFinite(a.endT)) {
+      // (2026-12-12: after a party counter too: frozen a third of a second, it then ran six times as fast)
+      else if (a.done && isFinite(a.endT)) {
         const fe = w.t0 + w.hold, end = Math.max(a.endT, fe + 0.35), r = Math.max(1, (end - w.at) / (end - fe));
         td = Math.min(td, w.at + (t - fe) * r);
       }
@@ -1150,7 +1387,10 @@ const View = {
     // attacks are drawn 30 times a second, counted from the nearest landing so contact is never late
     let L = a.t0, best = 1e9;
     for (const q of a.blows) if (Math.abs(td - q.L) < best) { best = Math.abs(td - q.L); L = q.L; }
-    return L + Math.floor((td - L) * 30 + 1e-6) / 30;
+    // (2026-12-12) while an enemy's move plays in slow motion, four times as often: thirty a second of a clock at a third of
+    // its speed is ten a second to the eye, and it stuttered
+    const hz = a.actor.side === 'enemy' && this.rate0 && this.rate0(t) < 0.75 ? 120 : this.artOf(a.actor).hz || 30;          // (hz: an art may ask to be drawn oftener: the Brood Tamer and her drake)
+    return L + Math.floor((td - L) * hz + 1e-6) / hz;
   },
 
   // A reaction's pose and how far it carries the body, at time t.
@@ -1283,7 +1523,7 @@ const View = {
       // the counter cut smears in the counter's blue
       const q = Math.floor((t - v.react.t0) * 30) / 30;
       // the counter's cut smears in his embers, from the coil
-      if (v.react.kind === 'riposte' && A.edge && q > 0.31 && q < 0.345 + SMEAR_CLEAR)
+      if ((v.react.kind === 'riposte' || v.react.kind === 'pc') && A.edge && q > 0.31 && q < 0.345 + SMEAR_CLEAR)
         smear = { from: A.poses.hfCoil, tail: easeOut(clamp((q - 0.345) / SMEAR_CLEAR, 0, 1)), seed: 13, tones: ['#ffffff', '#ffe08a', '#ff8a2e', '#5a1410'] };
       else if (v.react.kind === 'counter' && A.edge && q > 0.02 && q < 0.06 + SMEAR_CLEAR)
         smear = { from: A.poses.guard, tail: easeOut(clamp((q - 0.06) / SMEAR_CLEAR, 0, 1)), seed: 11, tones: ['#ffffff', '#bfe6ff', '#4f9cff', '#1c2c6e'] };
@@ -1367,7 +1607,7 @@ const View = {
     // (plan 16, Thing on the Roof) carried off its spot by someone else's move (snatched up to the roof): the
     // attacker's art.carryOf(v, t, act) -> { x, y }
     const ca = F.act;
-    if (ca && ca.target === v.u && ca.actor !== v.u) { const CA = this.artOf(ca.actor); if (CA && CA.carryOf) { const L = CA.carryOf(v, t, ca); if (L) { dx += L.x; dy += L.y; } } }
+    if (ca && ca.actor !== v.u && (ca.target === v.u || (ca.move.carryAll && v.u.side === 'hero'))) { const CA = this.artOf(ca.actor); if (CA && CA.carryOf) { const L = CA.carryOf(v, t, ca); if (L) { dx += L.x; dy += L.y; } } }
     // (plan 18, hunter) carried off by the hunter: off the top of the stage until she brings them back
     else if (v.u.off && v.u.side === 'hero') dy -= 900;
     return { p, dx, dy, dz, smear };
@@ -1600,7 +1840,7 @@ const View = {
     // (v0.29.0) in his slow motion the lights of a contact stack up and the freeze holds them: dimmed, or they wash the screen white
     const dim = this.slowmo && this.slowmo.P === DUEL_SLOW ? 1 - 0.8 * this.slowK(t) : 1;
     const out = this.lights.filter(l => t >= l.t0).map(l => {
-      const k = (t - l.t0) / l.life, at = l.follow ? this.bladeAt(l.follow) : l;
+      const k = (t - l.t0) / l.life, at = l.follow ? (l.dx != null ? { x: l.follow.x + l.dx, y: l.follow.y + Math.min(0, l.follow.lift || 0) - 28 } : this.bladeAt(l.follow)) : l;          // (dx: on their body, to one side: a rim from behind)
       return { x: at.x, y: at.y, r: l.r * (l.grow ? 0.4 + k * 0.6 : 1), col: l.col, a: l.a * (l.grow ? k : 1 - k) * dim };
     });
     // a braced hero glows faintly gold until his next turn
@@ -1666,6 +1906,7 @@ const View = {
     if (typeof HeroFx !== 'undefined') { HeroFx.drawCharge(q, t, this); HeroFx.drawHeat(q, t, this); }
     if (typeof MageFx !== 'undefined') { MageFx.drawFx(q, t, this); MageFx.drawEchoes(q, t, this); }
     this.drawHalos(q, t);          // (v0.61.0) Second Wind
+    if (typeof inkDraw === 'function') inkDraw(q, t, this);          // (plan 44) the Ink Master's strokes, hanging by whoever she hit
     if (typeof Volley !== 'undefined') Volley.draw(q, t, this);          // (v0.62.0) a volley's shots
     // the flare: a bright star on the blade at the peak
     const f = this.flare;

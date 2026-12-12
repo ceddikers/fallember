@@ -1,5 +1,5 @@
 'use strict';
-// PAIR AREAS (v0.68.0, docs/plan/26-pair-scenes.md). Each pair move takes the two of them and the enemies they strike
+// PAIR AREAS (v0.68.0, docs/plan/done/26-pair-scenes.md). Each pair move takes the two of them and the enemies they strike
 // to a place of their own (js/pairscene.js). An area is a field like any other (FIELDS, FIELD_ANIM): painted once,
 // with moving parts drawn every frame.
 

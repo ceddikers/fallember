@@ -32,11 +32,11 @@ Object.assign(MOVES, {
     lead: [[0.3, 'walk1', 0.3], [0.62, 'walk2', 0.32, 'lin'], [0.86, 'rSet', 0.24, 'out']],
     blows: [
       { at: 1.96, input: 'guard', wt: 7, str: 0.62, wind: -0.5, sfx: 'sqBowl', body: true, roll: 1,
-        keys: [[-0.78, 'rUnhook', 0.26], [-0.5, 'rCrouch', 0.24, 'out'], [-0.36, 'rBowl', 0.14, 'in'], [0, 'rHit', 0.36, 'lin'], [0.14, 'rHitF', 0.14, 'out']] },
+        keys: [[-0.82, 'rUnhook', 0.26], [-0.5, 'rCrouch', 0.28], [-0.36, 'rBowl', 0.14, 'in'], [-0.2, 'rBowlF', 0.16, 'lin'], [0, 'rHit', 0.2, 'lin'], [0.14, 'rHitF', 0.14, 'out']] },
       { at: 3.02, input: 'guard', wt: 7, str: 0.62, wind: -0.3, sfx: 'sqYank', body: true, roll: 2,
-        keys: [[-0.56, 'rOver', 0.3, 'out'], [-0.4, 'rBehind', 0.16, 'in'], [-0.18, 'rYankA', 0.2, 'out'], [0, 'rYank', 0.18, 'in'], [0.16, 'rYankF', 0.16, 'out']] },
+        keys: [[-0.56, 'rOver', 0.3, 'out'], [-0.4, 'rBehind', 0.16, 'in'], [-0.18, 'rYankA', 0.2, 'out'], [0, 'rYank', 0.18, 'in'], [0.14, 'rYankF', 0.14, 'out']] },
     ],
-    tail: [[0.46, 'rCatch', 0.3, 'lin'], [0.64, 'rHook', 0.18, 'out'], [1.24, 'back1', 0.6], [1.7, 'idle', 0.46, 'out']], end: 1.72,
+    tail: [[0.3, 'rYankR', 0.16, 'lin'], [0.46, 'rCatch', 0.16, 'lin'], [0.56, 'rCatchF', 0.1, 'out'], [0.74, 'rHook', 0.18], [1.24, 'back1', 0.5], [1.7, 'idle', 0.46, 'out']], end: 1.72,
   },
   // ---- Wheel Ride
   sqRide: {
@@ -58,7 +58,7 @@ Object.assign(MOVES, {
       { at: 2.96, input: 'guard', wt: 13, str: 1.3, wind: -0.6, sfx: 'sqSlam', body: true, fling: true,
         keys: [[-1.8, 'fLift', 0.3, 'out'], [-1.5, 'fL1', 0.18, 'in'], [-1.32, 'fL2', 0.18, 'lin'], [-1.14, 'fL3', 0.18, 'lin'], [-0.96, 'fL4', 0.18, 'lin'],
           [-0.8, 'fL1', 0.16, 'lin'], [-0.68, 'fL2', 0.12, 'lin'], [-0.56, 'fL3', 0.12, 'lin'], [-0.44, 'fL4', 0.12, 'lin'],
-          [-0.3, 'fTop', 0.14, 'lin'], [-0.12, 'fHang', 0.18, 'out'], [0, 'fSlam', 0.12, 'in'], [0.3, 'fSlamF', 0.3, 'out']] },
+          [-0.3, 'fTop', 0.14, 'lin'], [-0.12, 'fHang', 0.18, 'out'], [0, 'fSlam', 0.12, 'in'], [0.11, 'fSlamB', 0.11, 'out'], [0.3, 'fSlamF', 0.19]] },
     ],
     tail: [[0.6, 'fHaul', 0.3], [1.2, 'back1', 0.6], [1.66, 'idle', 0.46, 'out']], end: 1.68,
   },
@@ -83,8 +83,8 @@ Object.assign(MOVES, {
   // ---- Re-hoop: at home, two hoops hammered on with the pole's butt
   sqBrace: {
     name: 'Re-hoop', who: 'sackhead', ranged: true, plateUp: true, delay: 0.8,
-    lead: [[0.3, 'bStand', 0.3], [0.62, 'bHoop', 0.32], [0.9, 'bLift', 0.28, 'out'], [1.02, 'bHit', 0.12, 'in'], [1.3, 'bLift', 0.28, 'out'], [1.42, 'bHit2', 0.12, 'in'],
-      [1.8, 'bLook', 0.38], [2.2, 'rHook', 0.4, 'out'], [2.5, 'idle', 0.3]],
+    lead: [[0.3, 'bStand', 0.3], [0.62, 'bHoop', 0.32], [0.9, 'bLift', 0.28, 'out'], [1.02, 'bHit', 0.12, 'in'], [1.12, 'bHitB', 0.1, 'out'], [1.3, 'bLift', 0.18, 'out'], [1.42, 'bHit2', 0.12, 'in'], [1.53, 'bHitB', 0.11, 'out'],
+      [1.8, 'bLook', 0.27], [2.0, 'bLook2', 0.2], [2.2, 'rHook', 0.2, 'out'], [2.5, 'idle', 0.3]],
     blows: [], tail: [], end: 2.52,
   },
 });

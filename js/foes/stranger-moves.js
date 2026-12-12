@@ -1,6 +1,6 @@
 'use strict';
 // THE STRANGER, FIGHT 1 (area 1 act 3's boss, at the Lantern Abbey): his moves, his lamps, his kit, his fight rules and
-// test fights (data only: tools/check.js loads this file in Node). docs/plan/18-finish-area-1.md section 1 and
+// test fights (data only: tools/check.js loads this file in Node). docs/plan/done/18-finish-area-1.md section 1 and
 // docs/plan/12-story.md section 7. Drawn in js/foes/stranger.js.
 //
 // The kind man with the lantern (js/stranger.js), met again at the head of the Abbey. He wants the wound kept open, he

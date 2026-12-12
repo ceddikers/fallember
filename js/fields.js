@@ -1,5 +1,5 @@
 'use strict';
-// (v0.36.0) The fields a fight can be in (docs/plan/11-fields.md). The user: "can we also get various backgrounds
+// (v0.36.0) The fields a fight can be in (docs/plan/done/11-fields.md). The user: "can we also get various backgrounds
 // suited for various fields? the shell monster being in town is a bit weird no?"
 //
 // Every field keeps the same floor plane (FLOOR_TOP, FIGHT_Y), so fighters, shadows and effects sit the same way in
@@ -49,21 +49,106 @@ function fieldMist(c, y0, y1, hex, dens = 0.5) {
   }
 }
 // The wound in the sky: a burning tear, white at its heart, with a dim red glow round it. size 1 is area 1's.
+// (v0.89.1, plan 43, sheet C15) Redrawn after the user's sheet: a long tear lying across the sky (no longer a slash
+// standing up), pinched to points at both ends that trail off in thin red lines; a pale gold heart in knots along its
+// middle; round it a ragged crimson rim of flame licks, each lick swept out toward the nearer end, a few of them long.
+// The same place and about the same reach as before (80 long at size 1). Each one is noted (fieldWound.rec, kept by
+// Stage.use with its field) so it can be made to breathe each frame (WoundLive, below).
 function fieldWound(c, cx, cy, size, glowCol = '#8a3448') {
-  const L = 34 * size, R = 70 * size;
+  const R = 70 * size, Lh = 40 * size, Hc = 2.6 * size + 0.6, Hr = 7.5 * size + 1.5, tilt = -0.07, ct = Math.cos(tilt), st = Math.sin(tilt);
+  // the dim glow round it, wider than tall like the tear
   for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
-    const d = Math.hypot(x, y * 1.3);
-    if (d < R && bayer(cx + x, cy + y) < Math.pow(1 - d / R, 2.2) * 0.7) c.put(cx + x, cy + y, PK(glowCol));
+    const d = Math.hypot(x / 1.25, y * 1.35);
+    if (d < R && bayer(cx + x, cy + y) < Math.pow(1 - d / R, 2.2) * 0.3) c.put(cx + x, cy + y, PK(glowCol));
   }
-  for (let y = -L; y <= L; y++) {
-    const u = y / L, w = 7 * size * (1 - u * u) * (0.75 + 0.25 * Math.sin(y * 0.9)), xo = cx + y * 0.32 + Math.sin(y * 0.4) * 1.5;
-    for (let x = Math.floor(-w - 3); x <= Math.ceil(w + 3); x++) {
-      const a = Math.abs(x) / Math.max(0.5, w);
-      const col = a < 0.3 ? '#fff6e2' : a < 0.6 ? HY.hot[0] : a < 0.85 ? HY.hot[1] : a < 1 ? HY.hot[2] : Math.abs(x) < w + 2 ? HY.hot[3] : null;
-      if (col && !(a >= 1 && bayer(xo + x, cy + y) > 0.6)) c.put(xo + x, cy + y, PK(col));
-    }
+  const sp = Math.max(2.5, 5 * size);          // how far apart the licks of the rim stand
+  const HEART = ['#fff8e4', '#ffeaa4', '#ffc062'], RIM = ['#ffa040', '#f04a20', '#c81a1c', '#82101a'];
+  const X = Math.ceil(Lh * 1.25 + 2), Y = Math.ceil(Hc + Hr * 2.4 + 3), on = new Uint8Array((X * 2 + 1) * (Y * 2 + 1));          // (on: which pixels are the tear's own)
+  for (let y = -Y; y <= Y; y++) for (let x = -X; x <= X; x++) {
+    const s = x * ct + y * st, v = -x * st + y * ct, k = s / Lh, side = v < 0 ? 0 : 1, av = Math.abs(v);
+    let col = null;
+    if (Math.abs(k) < 1) {
+      const e = 1 - k * k;
+      const hc = Hc * Math.pow(e, 1.3) * (0.72 + 0.28 * Math.sin(s * 0.33 / Math.max(0.5, size) + 1.3));          // the heart, in knots
+      // the licks: a sawtooth whose points sweep out toward the nearer end; now and then a long one
+      const idx = Math.floor((s + Lh * 2) / sp), f = (s + Lh * 2) / sp - idx, tri = k > 0 ? 1 - f : f;
+      const long = hash2(idx, side, 709) < 0.22 ? 2.4 : 1, hh = (0.35 + hash2(idx, side, 707) * 1.1) * long;
+      const ho = hc + Hr * Math.pow(e, 0.8) * (0.4 + 0.7 * hh * Math.pow(tri, 1.4));
+      if (av < hc) { const a = av / Math.max(0.4, hc); col = a < 0.38 ? HEART[0] : a < 0.72 ? HEART[1] : HEART[2]; }
+      else if (av < ho) {
+        const b = (av - hc) / Math.max(0.5, ho - hc);
+        if (!(b > 0.86 && bayer(cx + x, cy + y) > 0.55)) col = b < 0.14 ? RIM[0] : b < 0.36 ? RIM[1] : b < 0.66 ? RIM[2] : RIM[3];
+      }
+    } else if (Math.abs(k) < 1.22 && av < 0.9 - (Math.abs(k) - 1) * 2.5 && bayer(cx + x, cy + y) < 1.3 - Math.abs(k)) col = (Math.abs(k) < 1.1 ? RIM[2] : RIM[3]);          // the thin red lines it trails
+    if (col) { c.put(cx + x, cy + y, PK(col)); on[(y + Y) * (X * 2 + 1) + x + X] = 1; }
   }
+  if (fieldWound.rec) fieldWound.rec.push({ cx, cy, size, X, Y, on });
 }
+fieldWound.rec = null;
+
+// (v0.89.1, plan 43, sheet C15) The wound alive: it breathes slowly, its light bleeding off it into the sky, its rim
+// flickering like the flame it is, and now and then a few embers drip from its lower lip, cooling as they fall. It
+// works from the field's finished picture, so only what shows of the tear moves (a cloud, a lid or a storm laid over
+// it keeps it hidden). The very big one at the Torn Sky has its own (FLB_ANIM.tornsky) and is left alone.
+const WoundLive = {
+  // the visible tear of each wound in this field, read once off the painted picture
+  of() {
+    const c = typeof Stage !== 'undefined' && Stage.field && Stage.cache[Stage.field];
+    if (!c || !c.wounds || !Stage.bg) return null;
+    if (c.wl) return c.wl;
+    const M = Stage.M, out = [];
+    for (const w of c.wounds) {
+      if (w.size >= 3) continue;
+      const x0 = Math.round(w.cx - w.X), y0 = Math.round(w.cy - w.Y), W = w.X * 2 + 1, H = w.Y * 2 + 1;
+      let D;
+      try { D = Stage.bg.getContext('2d').getImageData(x0 + M, y0 + M, W, H).data; } catch (e) { continue; }
+      const heart = document.createElement('canvas'), rim = document.createElement('canvas');
+      heart.width = rim.width = W; heart.height = rim.height = H;
+      const hi = heart.getContext('2d').createImageData(W, H), ri = rim.getContext('2d').createImageData(W, H), lip = [];
+      const kind = i => { if (w.on && !w.on[i >> 2]) return 0; const r = D[i], g = D[i + 1], b = D[i + 2]; return r > 225 && g > 140 ? 2 : r > 70 && r > g * 1.6 && r > b * 1.3 ? 1 : 0; };
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4, k = kind(i); if (!k) continue;
+        const T = k === 2 ? hi : ri; T.data[i] = D[i]; T.data[i + 1] = D[i + 1]; T.data[i + 2] = D[i + 2]; T.data[i + 3] = 255;
+        if (y > H / 2 && (y === H - 1 || !kind(i + W * 4))) lip.push([x0 + x, y0 + y]);          // the lower lip, where embers drip from
+      }
+      heart.getContext('2d').putImageData(hi, 0, 0); rim.getContext('2d').putImageData(ri, 0, 0);
+      out.push({ w, x0, y0, heart, rim, lip, s: w.cx * 0.013 + w.cy * 0.07 });
+    }
+    return (c.wl = out);
+  },
+  // its breath: a slow swell (about five seconds), and every so often a deeper one
+  breath(t, s) { const b = 0.5 + 0.5 * Math.sin(t * 1.21 + s); return b * b * (3 - 2 * b) * 0.8 + 0.6 * bump(((t + s * 3) % 13) / 13, 0.5, 0.1); },
+  // embers dripping off the lower lip, behind the fighters (lit with the field)
+  back(q, t) {
+    const L = this.of(); if (!L) return;
+    for (const o of L) {
+      if (!o.lip.length) continue;
+      const S = o.w.size, n = Math.round(2 + 3 * S), fall = 10 + 18 * S, deep = this.breath(t, o.s) > 0.9 ? 1 : 0;
+      for (let i = 0; i < n + deep * 2; i++) {
+        const P = 2.4 + hash2(i, 1, 1701) * 2.2, z = t / P + hash2(i, 2, 1701), cyc = Math.floor(z), ph = z - cyc;
+        const src = o.lip[Math.floor(hash2(i, cyc, 1703) * o.lip.length)];
+        const y = src[1] + 1 + Math.pow(ph, 1.5) * fall * (0.6 + 0.6 * hash2(i, cyc, 1705)), x = src[0] + Math.sin(ph * 3 + i) * 1.2 + ph * 3;
+        const heat = 1 - ph, a = ph < 0.06 ? ph / 0.06 : ph > 0.8 ? (1 - ph) / 0.2 : 1;
+        if (typeof faEmber === 'function') faEmber(q, x, y, 0.3, 1, heat * 0.9, a);
+      }
+    }
+  },
+  // the light: the heart swelling brighter, the rim flickering, light bleeding off into the sky round it
+  glow(g, t) {
+    const L = this.of(); if (!L) return;
+    for (const o of L) {
+      const S = o.w.size, b = this.breath(t, o.s), fl = 0.85 + 0.15 * Math.sin(t * 7.3 + o.s) * Math.sin(t * 4.1 + o.s * 2);
+      g.save(); g.imageSmoothingEnabled = false;
+      g.globalAlpha = 0.04 + 0.13 * b; g.drawImage(o.heart, o.x0, o.y0);
+      g.globalAlpha = (0.05 + 0.12 * b) * fl; g.drawImage(o.rim, o.x0 + (Math.sin(t * 5.3 + o.s) > 0.6 ? 1 : 0), o.y0 - (Math.sin(t * 3.7 + o.s) > 0.7 ? 1 : 0));
+      g.restore();
+      const rx = 64 * S + 10, ry = 22 * S + 6;
+      g.globalAlpha = Math.min(1, 0.015 + 0.03 * b); g.drawImage(Light.grad([255, 110, 80]), o.w.cx - rx, o.w.cy - ry, rx * 2, ry * 2);
+      g.globalAlpha = Math.min(1, 0.015 + 0.035 * b); g.drawImage(Light.grad([255, 220, 160]), o.w.cx - rx * 0.4, o.w.cy - ry * 0.3, rx * 0.8, ry * 0.6);
+      g.globalAlpha = 1;
+    }
+  },
+};
 // Long flat clouds, lit from below in the given colours.
 function fieldClouds(c, list, lit, mid, dark) {
   for (const [cx, cy, w, h, s] of list) for (let x = -w / 2; x < w / 2; x++) {

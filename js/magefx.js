@@ -5,7 +5,7 @@
 // of the floor from where it struck, the storm's net is built a node a key, and the mend's light is drawn
 // up into the crystal before it falls on the one it heals.
 //
-// The runes (docs/plan/04 section 4, the rolling reveal): only the next key of a spell is shown, a
+// The runes (docs/plan/done/04 section 4, the rolling reveal): only the next key of a spell is shown, a
 // moment before its beat, as a key over her head with a frame closing on it as the beat comes. Cast
 // blind, the frame comes with no letter in it. Every key she presses throws its rune into the air at the
 // crystal, bright when clean, dim when good, grey and broken when missed or wrong.
@@ -81,10 +81,20 @@ function mageCrystalAt(V, a, t) {
 // (v0.17.0) Her Echoes (engine.js): what each spell's Echo does, for the menu, and their lights round her
 // crystal. An Echo a spell has taken stays up, drawn in close and bright, until that spell has gone off
 // (as the hero's Heat stays on his blade through the move: the user, "go away AFTER the character attacks").
-// (v0.57.10) each finishes the sentence "With a <element> Echo, ..."
-const ECHO_TWIST = { frostLance: "the enemy's next turn also comes later", stormLattice: 'it also hits every other enemy for half damage',
-  mend: 'they also get a small stone ward', stoneWard: 'the stones turn to ice and hit back when they break', tailwind: 'they also get 1 Focus',
-  spiralWeave: 'each Echo doubles the damage of its own element' };
+// (2026-12-12, the user: "Leaves Frost Echo", then "Consumes Water Echo: ...") each finishes the line "Consumes Water Echo: "
+const ECHO_TWIST = { frostLance: "the enemy's next turn comes later", stormLattice: 'hits other enemies for half damage',
+  mend: 'also gives a small stone ward', stoneWard: 'wards hit back when they break', tailwind: 'also gives 1 Focus',
+  spiralWeave: "each doubles its element's damage" };
+const echoName = el => el.charAt(0).toUpperCase() + el.slice(1) + ' Echo';
+// a spell's Echo lines for its card, one thing each. have: the Echoes she holds now (a fight's card), which light up
+// the line they would feed
+function echoLines(m, have = null) {
+  const L = [], id = Object.keys(MOVES).find(k => MOVES[k] === m);
+  if (m.echo) L.push({ s: 'Leaves ' + echoName(m.echo), on: true });
+  if (m.uses === 'all') L.push({ s: 'Consumes all Echoes: ' + ECHO_TWIST[id], on: !have || have.length > 0, tag: have && have.length ? 'YOU HAVE ' + have.length : '' });
+  else if (m.uses) { const got = have && have.includes(m.uses); L.push({ s: 'Consumes ' + echoName(m.uses) + ': ' + (ECHO_TWIST[id] || 'stronger'), on: !have || got, tag: got ? 'READY' : '' }); }
+  return L;
+}
 function echoesShown(V, u) {
   const a = V.F.act;
   let used = [];
@@ -108,7 +118,7 @@ const MageFx = {
       // Wisp Bolts: each wisp leaves as a comet a moment before it lands
       if (d.bolt && due('m-bolt' + i, b.L - 0.12)) {
         const T = b.L - 0.12, from = this.moteAt(V, a, T, d.from), c = V.contactAt(a), src = a.blows[d.from], ok = !!src && (src.grade === 'clean' || src.grade === 'good');
-        Fx.kind('wispComet', { x0: from.x, y0: from.y, x1: c.x, y1: c.y, t0: T, fly: 0.12, life: 0.12, big: ok && d.bolt === 2, ok, seed: i * 13 + 5 });
+        Fx.kind('wispComet', { x0: from.x, y0: from.y, x1: c.x, y1: c.y, t0: T, fly: 0.12, life: 0.24, bow: [-15, 13, -24][d.from] || 0, big: ok && d.bolt === 2, ok, seed: i * 13 + 5 });
       }
       // Frost Lance: frost swirls round the book through the whole charge; then the spear crosses the stage
       // (v0.14.6: the lance grows a step with each key and is held at its full size before she throws it,
@@ -117,6 +127,8 @@ const MageFx = {
       if (d.lance) {
         const T0 = a.t0 + 0.4, T1 = b.L - MFX_LANCE_FLY;
         if (due('m-swirl' + i, T0)) Fx.kind('iceSwirl', { act: a, V, t0: T0, life: T1 - T0, seed: 7 });
+        // (v0.89.0, plan 42: the frost sheet's gather) frost creeping in a ring round her feet, shards up along it a key at a time
+        if (due('m-creep' + i, T0 - 0.1)) for (const k of ['frostCreep', 'frostCreepF']) Fx.kind(k, { act: a, x: a.actor.x, y: a.actor.y, r: 22, n: 13, end: T1, t0: T0 - 0.1, life: T1 - T0 + 0.4, seed: 5 });
         if (due('m-lance' + i, T1)) {
           // (nothing built: every key missed, and she throws only a little sliver of ice)
           const H = mfxLanceHeld(V, a, T1), c = V.contactAt(a), none = H.g <= 0;
@@ -129,7 +141,10 @@ const MageFx = {
       // Tidemend, Stone Ward, Tailwind: their element drawn onto the book through the whole charge
       if (d.mend || d.shell || d.flick) {
         const T0 = a.t0 + 0.5;
-        if (due('m-gather' + i, T0)) Fx.kind('lightGather', { act: a, V, t0: T0, life: b.L - T0, seed: 3, tones: d.mend ? MFX.water : d.flick ? MFX.wind : MFX.earth });
+        // (v0.89.0, plan 42: the sheets' gathers) Tailwind: leaves pulled into a green spiral on the book; Stone Ward: the
+        // ground cracking open under her as she charges it (and its light drawn onto the book, as Tidemend's)
+        if (due('m-gather' + i, T0)) Fx.kind(d.flick ? 'windSpiral' : 'lightGather', { act: a, V, t0: T0, life: b.L - T0, seed: 3, tones: d.mend ? MFX.water : d.flick ? MFX.wind : MFX.earth });
+        if (d.shell && due('m-crack' + i, T0)) Fx.kind('earthCracks', { x: a.actor.x + 2, y: a.actor.y + 1, r: 30, n: 6, slow: true, t0: T0, life: b.L - T0 + 0.5, seed: 4 });
       }
       // (v0.15.2) Tidemend, Stone Ward, Tailwind are built a piece a key where they will land (drawFx,
       // this.build): Tidemend a pool round their feet, then a rain cloud over them; Stone Ward stones out
@@ -156,40 +171,8 @@ const MageFx = {
     return { x: a.actor.x + h.x, y: a.actor.y + h.y - 1 };
   },
 
+  // (her Echoes, the lights that circle her: js/echofx.js)
   // A blow of hers has landed (View.on): a press of the charge, or what the charge set off.
-  // Her Echoes: small lights circling her crystal, each in its element's colours, the far ones dim. One a
-  // spell has taken circles close in and bright until the spell goes off, then bursts. A new one flares in.
-  echoSeen: {},
-  drawEchoes(q, t, V) {
-    for (const u of V.F.units) {
-      if (!u.echoMax) continue;
-      const v = V.of(u);
-      if (!v || u.down) continue;
-      const { have, used } = echoesShown(V, u), c = V.bladeAt(v), s = this.echoSeen[u.id] || (this.echoSeen[u.id] = { n: have.length, used: [] });
-      if (s.used.length && !used.length) for (const el of s.used) { const C = MFX[el]; Fx.kind('flare', { x: c.x, y: c.y, r: 14, ang: 90, life: 0.2, t0: t }); Fx.sparks({ x: c.x, y: c.y, dx: V.dirOf(u), dy: -0.3, n: 8, speed: 140, t0: t, tones: [C[4], C[3], C[2]] }); }
-      if (have.length > s.n || (have.length === s.n && have.length && s.last !== have[have.length - 1])) {
-        const C = MFX[have[have.length - 1]];
-        Fx.ring({ x: c.x, y: c.y, t0: t, r0: 3, r1: 16, life: 0.3, tones: [C[4], C[3], C[2]] });
-      }
-      s.n = have.length; s.used = used.slice(); s.last = have[have.length - 1];
-      const all = used.map(el => ({ el, used: true })).concat(have.map(el => ({ el, used: false }))), n = all.length;
-      const orbs = all.map((o, i) => {
-        const a = t * (o.used ? 4 : 2.2) + i * TAU / Math.max(1, n), r = o.used ? 7 : 15;
-        return { o, x: Math.round(c.x + Math.cos(a) * r), y: Math.round(c.y - 4 + Math.sin(a) * r * 0.45 + Math.sin(t * 3 + i) * 1.2), s: Math.sin(a) };
-      }).sort((p, r) => p.s - r.s);
-      // each a small gem of light with a dark edge, so it reads against any wall: bigger and brighter in
-      // front, smaller and dimmer behind her
-      for (const { o, x, y, s: depth } of orbs) {
-        const C = MFX[o.el], far = depth < -0.2 && !o.used, hot = o.used && Math.floor(t * 12) % 2, R = far ? 2 : 3;
-        for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
-          const d = Math.abs(dx) + Math.abs(dy);
-          if (d > R) continue;
-          fxPx(q, x + dx, y + dy, d === R ? C[0] : d === R - 1 ? (far ? C[1] : C[2]) : d === 0 ? (hot ? '#ffffff' : far ? C[2] : C[4]) : far ? C[2] : C[3]);
-        }
-      }
-    }
-  },
-
   land(V, e) {
     const a = e.act, b = e.blow, d = b.def, g = e.grade, hit = g === 'clean' || g === 'good', T = e.t, m = a.move;
     // (v0.17.0) the twist an Echo gave the spell, as it goes off: the storm Echo's Focus
@@ -224,7 +207,10 @@ const MageFx = {
     if (cast && el !== 1) V.num(a.target, null, 0, el > 1 ? 'WEAK!' : 'RESISTED', el > 1 ? 'weak' : 'resist', T + 0.05);
     if (d.bolt) {
       // a burst of cold light where the comet strikes
-      Fx.kind('wispBurst', { x: c.x, y: c.y, t0: T, life: hit ? 0.24 : 0.16, n: hit ? (d.bolt === 2 ? 11 : 8) : 4, r: hit ? (d.bolt === 2 ? 16 : 11) : 5, tones: hit ? MFX.wisp : MFX.ash, seed: b.i * 7 });
+      // (v0.89.1, plan 43: the frost breaks on it; it was a round burst of rays)
+      if (!hit) Fx.kind('wispBurst', { x: c.x, y: c.y, t0: T, life: 0.16, n: 4, r: 5, tones: MFX.ash, seed: b.i * 7 });
+      else Fx.kind('wispFrost', { x: c.x + 2, y: c.y + [-5, 6, 0][d.from], a: [0.35, -0.4, 0][d.from], r: d.bolt === 2 ? 30 : 18, n: d.bolt === 2 ? 11 : 7, t0: T, life: d.bolt === 2 ? 0.75 : 0.5, seed: b.i * 7 });
+      if (hit && d.bolt === 2) Fx.kind('frostMist', { x: tx, y: ty, w: 26, t0: T + 0.05, life: 0.8, seed: 3 });
       if (hit) V.lights.push({ x: c.x, y: c.y, r: d.bolt === 2 ? 44 : 30, col: MFX_LIT.wisp, a: 0.28, t0: T, life: 0.14 });
       Sfx.play(d.bolt === 2 ? 'wispBig' : 'wisp');
     }
@@ -253,7 +239,10 @@ const MageFx = {
       Sfx.play(fz ? 'zap' : 'storm');
       const S = MFX.storm;
       Fx.kind('stormPillar', { x: tx, fy: ty, t0: T - 0.04, life: fz ? 0.4 : 0.7, k, fizzle: fz, seed: 11 });
-      Fx.kind('crack', { x: tx, y: ty, r: fz ? 12 : 16 + 48 * k, n: fz ? 3 : 7, life: fz ? 0.7 : 1.2, t0: T, cols: ['#140a30', '#2c1a5a', '#5a3ab0', '#9a7cf4', '#e4dcff', '#ffffff'] });
+      // (v0.89.0, plan 42: the storm sheet) the burst of violet out of the floor where it strikes, and the sparks left
+      // crawling on the floor after it (in place of the floor's crack)
+      if (!fz) Fx.kind('stormBurst', { x: tx, y: ty, k, t0: T, life: 0.5, seed: 13 });
+      Fx.kind('stormCrawl', { x: tx, y: ty + 1, r: fz ? 14 : 22 + 40 * k, k: fz ? 0 : k, t0: T + 0.05, life: fz ? 0.7 : 1.5, seed: 17 });
       if (!fz) Fx.kind('shards', { x: tx, y: ty - 4, n: Math.round(6 + 20 * k), life: 0.7, t0: T, speed: 220, spread: 2.4, ang: -90, cols: [S[0], S[1], S[2], S[3], S[4], S[4]] });
       Fx.sparks({ x: tx, y: ty - 10, dx: 0, dy: -1, n: fz ? 5 : Math.round(6 + 20 * k), speed: fz ? 110 : 220, t0: T, tones: [S[4], S[3], S[2]] });
       Fx.ring({ x: tx, y: ty, t0: T, r0: 6, r1: fz ? 14 : 18 + 46 * k, life: 0.45, tones: [S[4], S[3], S[1]] });
@@ -311,10 +300,13 @@ const MageFx = {
     } else if (B.kind === 'ward') {
       for (const p of V.F.units.filter(q => q.side === 'hero' && !q.down)) {
         if (n === 0) {
-          Fx.kind('rockBurst', { x: p.x, y: p.y, n: 4, t0: T, life: 0.6, seed: 21 + p.id });
-          Fx.kind('crack', { x: p.x, y: p.y, r: 20, n: 5, life: 1, t0: T, cols: [E[0], E[1], E[1], E[2], E[3], E[4]] });
-          Fx.dust({ x: p.x - 10, y: p.y, dir: -1, n: 4, t0: T }); Fx.dust({ x: p.x + 10, y: p.y, dir: 1, n: 4, t0: T });
-        } else if (n === 1) { Fx.dust({ x: p.x - 14, y: p.y, dir: -1, n: 3, t0: T }); Fx.dust({ x: p.x + 14, y: p.y, dir: 1, n: 3, t0: T }); }
+          // (v0.89.0, plan 42: the earth sheet) the floor cracks open under them, spikes of rock burst up in front of them
+          // and crumble to rubble, and dust rolls out low (the stones that will circle them come up out of it)
+          Fx.kind('earthCracks', { x: p.x, y: p.y + 1, r: 26, n: 6, t0: T, life: 1.1, seed: 21 + p.id });
+          Fx.kind('earthSpikes', { x: p.x, y: p.y + 2, r: 16, h: 24, n: 5, front: true, t0: T, life: 0.8, seed: 23 + p.id });
+          Fx.kind('earthDust', { x: p.x, y: p.y + 3, n: 9, w: 24, s: 1.4, t0: T + 0.05, life: 0.85, seed: 25 + p.id });
+          void E;
+        } else if (n === 1) Fx.kind('earthDust', { x: p.x, y: p.y + 2, n: 6, w: 16, s: 0.8, t0: T, life: 0.6, seed: 27 + p.id });
         else Fx.ring({ x: p.x, y: p.y - 10, t0: T, r0: 8, r1: 26, ry: 0.24, life: 0.3, tones: [MFX.light[4], MFX.light[3], MFX.light[1]] });
       }
       if (n === 0) { Sfx.play('rock'); V.shake = { t0: T, amp: 2, down: true, len: 0.2 }; }
@@ -334,7 +326,9 @@ const MageFx = {
     if (cloud) Fx.kind('rainColumn', { x: u.x, y: u.y, w: pool ? 20 : 15, n: pool ? 40 : 26, t0: T, life: 0.95, seed: 5, top: u.y - MFX_CLOUD + 10 });
     else if (pool) Fx.kind('waterSwirl', { x: u.x, y: u.y, t0: T, life: 0.6, seed: 5 });
     else Fx.kind('rainColumn', { x: u.x, y: u.y, w: 9, n: 7, t0: T, life: 0.6, seed: 5, top: u.y - 64, thin: true });
-    for (let j = 0; j < (pool ? 3 : 1); j++) Fx.ring({ x: u.x, y: u.y, t0: T + 0.1 + j * 0.16, r0: 4, r1: (pool ? 20 : 12) + j * 6, life: 0.45, tones: [W[4], W[3], W[1]] });
+    // (v0.89.1, plan 43: the pool rises in a crown round them as the water reaches it, and one ripple runs out)
+    if (pool) for (const back of [true, false]) Fx.kind('tideCrown', { x: u.x, y: u.y + 1, r: 17, back, floor: back, t0: T + 0.24, life: 0.62, seed: 6 });
+    Fx.ring({ x: u.x, y: u.y, t0: T + 0.3, r0: 6, r1: pool ? 34 : 14, life: 0.5, tones: [W[4], W[3], W[1]] });
     Fx.kind('plusMotes', { x: u.x, y: u.y, w: 14, n: fz ? 3 : Math.round(4 + 8 * k), t0: T + 0.35, life: 0.8, seed: 9 });
     V.lights.push({ x: u.x, y: u.y - 30, r: 24 + 26 * k, col: MFX_LIT.water, a: 0.06 + 0.18 * k, t0: T, life: 0.7 });
     V.num(u, null, 0, '+' + e.heal, 'mend', T + 0.12, { by: a.actor });
@@ -362,7 +356,7 @@ const MageFx = {
   shellHit(V, e, hv, c) {
     const u = e.act.target, gone = !u.ward, E = MFX.earth;
     Fx.kind('shards', { x: c.x, y: c.y, n: gone ? 12 : 6, life: 0.5, t0: e.t, speed: 150, spread: 1.4, ang: 160, cols: [E[0], E[1], E[2], E[2], E[3], E[4]] });
-    if (gone) { Fx.kind('rockBurst', { x: u.x, y: u.y, n: 4, t0: e.t, life: 0.6, seed: 33 + u.id, fall: true }); Fx.dust({ x: u.x, y: u.y, dir: -1, n: 5, t0: e.t + 0.2 }); Fx.dust({ x: u.x, y: u.y, dir: 1, n: 5, t0: e.t + 0.2 }); }
+    if (gone) { Fx.kind('rockBurst', { x: u.x, y: u.y, n: 4, t0: e.t, life: 0.6, seed: 33 + u.id, fall: true }); Fx.kind('earthDust', { x: u.x, y: u.y + 2, n: 8, w: 22, s: 1, t0: e.t + 0.18, life: 0.8, seed: 35 + u.id }); }          // (v0.89.0: the sheet's dust)
     Sfx.play('ward');
     V.lights.push({ x: c.x, y: c.y, r: 24, col: MFX_LIT.earth, a: 0.16, t0: e.t, life: 0.12 });
     V.num(u, c.x, c.y, e.warded, 'warded', e.t + 0.02, { by: e.act.actor });
@@ -377,6 +371,8 @@ const MageFx = {
   flickLands(V, e) {
     const a = e.act, T = e.t, u = a.target, tv = V.of(u), B = mfxBuilt(a, T), ring = (B[0] || 0) >= 1, curl = (B[1] || 0) >= 1, k = mfxShare(a, T);
     if (curl) Fx.kind('tornado', { x: u.x, y: u.y, h: ((tv.art.tall || 40) + 18) * (ring ? 1 : 0.8), n: ring ? 10 : 6, s: ring ? 1 : 0.75, t0: T, life: ring ? 0.85 : 0.7, seed: 17 });
+    // (v0.89.0, plan 42: the wind sheet's last row) its bands loosening and torn leaves drifting down after it
+    if (curl || ring) Fx.kind('leafDrift', { x: u.x, y: u.y, h: (tv.art.tall || 40) + 10, n: curl ? 7 : 4, s: ring ? 1 : 0.75, t0: T + (curl ? 0.6 : 0.3), life: 1.1, seed: 19 });
     if (ring) Fx.kind('windRing', { x: u.x, y: u.y, t0: T, life: 0.4, seed: 13, s: curl ? 1.2 : 1.4 });
     if (!curl) Fx.dust({ x: u.x, y: u.y, dir: -1, n: ring ? 4 : 2, t0: T + 0.1 });
     if (!ring && !curl) Fx.kind('windRing', { x: u.x, y: u.y, t0: T, life: 0.4, seed: 13, s: 0.6 });
@@ -402,13 +398,18 @@ const MageFx = {
         Fx.kind('frostBloom', { x: u.x, y: u.y, n: Math.round(3 + 3 * k), r: 14, t0: t0 + 0.03, life: 0.9, seed: 3 + u.id });
       } else if (el === 'storm') {
         Fx.sparks({ x: u.x, y, dx: 0, dy: -1, n: Math.round(6 + 8 * k), speed: 190, t0, tones: [Tn[4], Tn[3], Tn[2]] });
-        Fx.kind('crack', { x: u.x, y: u.y, r: 16, n: 4, life: 0.7, t0, cols: ['#140a30', '#2c1a5a', '#5a3ab0', '#9a7cf4', '#e4dcff', '#ffffff'] });
+        // (v0.89.0, plan 42: small takes of the storm sheet's impact and after)
+        Fx.kind('stormBurst', { x: u.x, y: u.y, k: 0.3 * k, t0, life: 0.4, seed: 7 + u.id });
+        Fx.kind('stormCrawl', { x: u.x, y: u.y + 1, r: 18, k: 0.3, t0: t0 + 0.05, life: 0.9, seed: 9 + u.id });
       } else if (el === 'water') {
         Fx.kind('shards', { x: u.x, y, n: Math.round(8 + 8 * k), life: 0.55, t0, speed: 150, spread: 2.4, ang: -90, cols });
         Fx.ring({ x: u.x, y: u.y, t0, r0: 6, r1: 26, life: 0.4, tones: [Tn[4], Tn[3], Tn[1]] });
+        Fx.kind('waterSpout', { x: u.x + 4, y: u.y + 1, h: 26 + 10 * k, w: 4, t0, life: 0.5, seed: 3 + u.id });          // (v0.89.0)
       } else if (el === 'earth') {
         Fx.kind('shards', { x: u.x, y, n: Math.round(8 + 8 * k), life: 0.6, t0, speed: 160, spread: 2, ang: -90, cols });
-        Fx.dust({ x: u.x, y: u.y, dir: -1, n: 4, t0 }); Fx.dust({ x: u.x, y: u.y, dir: 1, n: 4, t0 });
+        // (v0.89.0, plan 42: the earth sheet) a spike of rock bursting up under it, dust rolling out
+        Fx.kind('earthSpikes', { x: u.x + 2, y: u.y + 2, r: 9, h: 22 + 10 * k, n: 4, t0, life: 0.7, seed: 5 + u.id });
+        Fx.kind('earthDust', { x: u.x, y: u.y + 3, n: 8, w: 22, s: 1.2, t0: t0 + 0.03, life: 0.8, seed: 7 + u.id });
       } else if (el === 'wind') {
         Fx.slash({ x: u.x, y, dir: -1, t0: t0 - 0.02, a0: 150, a1: -40, r: 18, w: 5, life: 0.2, tones: [Tn[4], Tn[3], Tn[2]] });
         Fx.slash({ x: u.x, y: y + 4, dir: 1, t0: t0 + 0.03, a0: 140, a1: -30, r: 14, w: 4, life: 0.18, tones: [Tn[4], Tn[3], Tn[2]] });
@@ -421,10 +422,11 @@ const MageFx = {
   knotLands(V, e) {
     const a = e.act, g = e.grade, hit = g === 'clean' || g === 'good', T = e.t, c = V.contactAt(a);
     Sfx.play('wispBig'); if (hit) Sfx.play('storm', 0.02);
-    Fx.kind('wispBurst', { x: c.x, y: c.y, t0: T, life: 0.36, n: 15, r: hit ? 30 : 16, multi: true, seed: 41 });
-    MFX_ELS.forEach((el, i) => Fx.ring({ x: c.x, y: c.y, t0: T + i * 0.04, r0: 4, r1: (hit ? 40 : 22) - i * 4, life: 0.4, tones: [MFX[el][4], MFX[el][3], MFX[el][1]] }));
-    Fx.star({ x: c.x, y: c.y, t0: T, size: hit ? 10 : 6 });
-    HeroFx.flashes.push({ t0: T, life: 0.06, col: '#ffffff', a: hit ? 0.3 : 0.12 });
+    // (v0.89.1, plan 43: it comes undone as a pinwheel, an arm for each element whose key was in time; it was a burst of rays
+    // and five dotted rings, and a white flash)
+    Fx.kind('weaveWheel', { x: a.target.x, y: c.y - 2, floorY: a.target.y, r: hit ? 56 : 26, els: a.blows.filter(b => b.def.el && b.def.beat && (b.grade === 'clean' || b.grade === 'good')).map(b => b.def.el), t0: T, life: 1.05 });
+    Fx.ring({ x: a.target.x, y: a.target.y, t0: T + 0.04, r0: 8, r1: hit ? 62 : 24, life: 0.5, tones: [MFX.light[4], MFX.light[3], MFX.light[1]] });
+    HeroFx.flashes.push({ t0: T, life: 0.1, col: '#b8c8ff', a: hit ? 0.12 : 0.05 });
     V.lights.push({ x: c.x, y: c.y, r: 80, col: [230, 236, 255], a: hit ? 0.4 : 0.18, t0: T, life: 0.4 });
     V.shake = { t0: T, amp: hit ? 5 : 2, len: 0.3 };
     if (V.warp) V.warp.hold = Math.max(V.warp.hold, hit ? 0.14 : 0.06);
@@ -448,7 +450,7 @@ const MageFx = {
     const cc = { x: av.x + adir * 12, y: V.hitY ? V.hitY(av, (av.art.hitY || 25) + 8) : av.y - (av.art.hitY || 25) - 8 };
     Fx.kind('iceLance', { x0: from.x, y0: from.y, x1: cc.x, y1: cc.y, t0: t1 - 0.06, fly: 0.06, life: 0.09 });
     Fx.kind('shards', { x: cc.x, y: cc.y, n: 22, life: 0.6, t0: t1, speed: 220, spread: 1.6, ang: -30, cols: [MFX.frost[0], MFX.frost[1], MFX.frost[2], MFX.frost[3], MFX.frost[4], MFX.frost[4]] });
-    Fx.kind('frostBloom', { x: av.u.x, y: av.u.y, n: 8, r: 24, t0: t1 + 0.03, life: 1.2, seed: 31 });
+    Fx.kind('frostBloom', { x: Math.round(av.x), y: Math.round(av.y), n: 8, r: 24, t0: t1 + 0.03, life: 1.2, seed: 31 });
     Fx.star({ x: cc.x, y: cc.y, t0: t1, size: 9 });
     av.hit = { t0: t1, amp: 7, dir: adir, hold: SLOW.stopT, fl: 1.15 }; av.flashT = t1; av.lagT = t1 + 0.45;
     if (av.art.hitFx) av.art.hitFx(av, t1 + 0.02, adir, 1.4, cc);
@@ -478,7 +480,7 @@ const MageFx = {
       const up = H.motes.filter(mo => { const bolt = H.a.blows.find(q2 => q2.def.from === mo.i); return !bolt || t < bolt.L - 0.12; });
       const P = up.map(mo => this.moteAt(V, H.a, t, mo.i));
       if (P.length > 1) { mfxQuarter(q, 0.5); for (let j = 0; j < P.length; j++) { const p0 = P[j], p1 = P[(j + 1) % P.length]; for (let s = 1; s < 6; s++) if ((s + Math.floor(t * 20)) % 2) fxPx(q, Math.round(lerp(p0.x, p1.x, s / 6)), Math.round(lerp(p0.y, p1.y, s / 6)), MFX.wisp[2]); } q.globalAlpha = 1; }
-      up.forEach((mo, j) => mfxWisp(q, P[j].x, P[j].y, mo.g === 'clean' ? 1 : 0, Math.floor(t * 12) + j * 3, MFX.wisp));
+      up.forEach((mo, j) => mfxBud(q, P[j].x, P[j].y, mo.g === 'clean' ? 1 : 0, Math.floor(t * 12) + j * 3));
     }
     // (v0.15.2) Tidemend, Stone Ward, Tailwind while she builds them, a piece a key
     const Bd = this.build;
@@ -500,6 +502,8 @@ const MageFx = {
     if (!N || !N.a || (N.a.done && t > N.a.lastL + 0.1)) { if (N && N.a && N.a.done) this.net = null; return; }
     if (t < N.t0 || (N.drop && t > N.drop + 0.1)) return;
     drawNet(q, N, t);
+    // (v0.89.0, plan 42) and an orb of static gathering on her open book as the net is built, gone as it drops
+    if (!N.drop || t < N.drop) { const at = mageCrystalAt(V, N.a, t), k = mfxShare(N.a, t); if (k > 0) mfxStormOrb(q, at.x + 3, at.y - 7, 1.5 + 3 * k * easeOut(clamp((t - N.t0) / 0.3, 0, 1)), Math.floor(t * 15), 3); }
   },
 
   // Over the HUD: the rune of the next key over her head, the frame closing on it as its beat comes.
@@ -686,46 +690,6 @@ function drawTablets(q, v, k, t, R) {
   for (const o of items) if (o.s >= 0) one(o, true);
 }
 
-// Spiral Weave (W: MageFx.weave). Each key spins a ring of its element round the open book, tilted its
-// own way; when the beam starts the rings close in on the book and the strands leave it one by one, five
-// twisted round one another down to the enemy, each lit until its strike; at the knot they are gone.
-function drawWeave(q, W, t, V) {
-  const a = W.a, at = mageCrystalAt(V, a, t), f = Math.floor(t * 30);
-  const close = W.beam === undefined ? 0 : clamp((t - W.beam) / 0.12, 0, 1);
-  for (const r of W.rings) {
-    if (close >= 1) break;
-    const ok = r.g === 'clean' || r.g === 'good', T = ok ? mfxTones(r.el) : MFX.ash, born = easeOut(clamp((t - r.t0) / 0.12, 0, 1));
-    const rx = (10 + r.n * 2.6) * born * (1 - close), ry = (3 + r.n * 0.7) * born * (1 - close), tilt = -0.5 + r.n * 0.28, sp = (ok ? 5 : 1.5) * (r.n % 2 ? -1 : 1);
-    for (let i = 0; i < 22; i++) {
-      const ang = i / 22 * TAU + t * sp, ex = Math.cos(ang) * rx, ey = Math.sin(ang) * ry, front = Math.sin(ang) > 0;
-      if (i % 4 === 3) continue;
-      mfxQuarter(q, front ? 1 : 0.5);
-      fxPx(q, Math.round(at.x + ex * Math.cos(tilt) - ey * Math.sin(tilt)), Math.round(at.y - 4 + ex * Math.sin(tilt) + ey * Math.cos(tilt)), front ? (i % 4 === 0 ? T[4] : T[3]) : T[2]);
-    }
-    q.globalAlpha = 1;
-  }
-  if (W.beam === undefined || t < W.beam) return;
-  const strikes = a.blows.filter(b => b.def.ult === 'star'), knot = a.blows.find(b => b.def.ult === 'fall');
-  const c = V.contactAt(a), end = knot ? knot.L + 0.12 : W.beam + 1, fade = t > end ? 1 - (t - end) / 0.16 : 1;
-  if (fade <= 0) return;
-  const dx = c.x - at.x, dy = c.y - at.y, Lh = Math.hypot(dx, dy) || 1, nx = -dy / Lh, ny = dx / Lh;
-  strikes.forEach((b, i) => {
-    const src = a.blows[b.def.from], ok = !!src && (src.grade === 'clean' || src.grade === 'good'), T = ok ? mfxTones(b.def.el) : MFX.ash;
-    const h = clamp((t - (b.L - 0.1)) / 0.1, 0, 1);
-    if (h <= 0) return;
-    mfxQuarter(q, fade);
-    const N = Math.round(Lh * h), amp = ok ? 7 : 4;
-    for (let s = 0; s <= N; s++) {
-      const u = s / Lh, w = Math.sin(u * TAU * 2.2 - t * 16 + i * TAU / 5) * amp * Math.pow(Math.sin(Math.PI * u), 0.7);
-      const x = Math.round(at.x + dx * u + nx * w), y = Math.round(at.y + dy * u + ny * w), front = Math.cos(u * TAU * 2.2 - t * 16 + i * TAU / 5) > 0;
-      fxPx(q, x, y + 1, T[1]); fxPx(q, x, y, front ? T[3] : T[2]);
-      if (front && (s + f) % 7 === 0) fxPx(q, x, y - 1, T[4]);
-    }
-    if (h < 1) { const x = Math.round(at.x + dx * h), y = Math.round(at.y + dy * h); q.fillStyle = T[3]; q.fillRect(x - 1, y - 1, 3, 3); fxPx(q, x, y, T[4]); }
-    q.globalAlpha = 1;
-  });
-}
-
 // Storm Lattice's net (N: MageFx.net): five orbs of violet light in a ring round the enemy, one for each
 // key, joined edge to edge and point to point into a star by crackling lightning (2 px, jittering 15
 // times a second, a pale core); a missed key's orb is never made (a grey puff, v0.15.2), and nothing
@@ -759,13 +723,9 @@ function drawNet(q, N, t) {
       if (u < 1) for (let s = 0; s < 8; s++) { if (hash2(s, j, 7) < u) continue; const ang = s / 8 * TAU, r = 2 + u * 7; fxPx(q, Math.round(p.x + Math.cos(ang) * r), Math.round(p.y + Math.sin(ang) * r), A[3]); }
       return;
     }
-    mfxQuarter(q, 0.5); q.fillStyle = T[1]; q.fillRect(p.x - 5, p.y - 3, 11, 7); q.fillRect(p.x - 3, p.y - 5, 7, 11); q.globalAlpha = 1;
-    q.fillStyle = T[2]; q.fillRect(p.x - 3, p.y - 2, 7, 5); q.fillRect(p.x - 2, p.y - 3, 5, 7);
-    q.fillStyle = T[3]; q.fillRect(p.x - 2, p.y - 1, 5, 3); q.fillRect(p.x - 1, p.y - 2, 3, 5);
-    fxPx(q, p.x, p.y, T[4]);
-    if (ok) { const L = big || (f + j) % 5 === 0 ? 9 : 6; for (let s = 4; s <= L; s++) { fxPx(q, p.x + s, p.y, T[3]); fxPx(q, p.x - s, p.y, T[3]); fxPx(q, p.x, p.y + s, T[3]); fxPx(q, p.x, p.y - s, T[3]); } }
-    // a little crackle off each lit orb
-    if (ok && (f + j) % 3 === 0) { const ang = hash2(j, f, 5) * TAU; skLine(q, p.x, p.y, Math.round(p.x + Math.cos(ang) * 8), Math.round(p.y + Math.sin(ang) * 8), S[2]); }
+    // (v0.89.0, plan 42: the storm sheet's gather) each node an orb of violet static with curling threads off it,
+    // swelling as it is made
+    mfxStormOrb(q, p.x, p.y, big ? 4 + (t - nd.t0) * 20 : 3 + ((f + j) % 4 === 0 ? 1 : 0), f, 7 + j * 5);
   });
 }
 
@@ -953,27 +913,6 @@ Object.assign(FX_KINDS, {
       fxPx(q, x, y, e.tones[k < 0.3 ? 4 : k < 0.6 ? 3 : 2]);
     }
   },
-  // (v0.14.3) a wisp thrown as a comet: a bright head and a long tail of cold flame that flickers and
-  // thins; a wisp that fizzled flies grey
-  wispComet(q, e, u, dt) {
-    const k = clamp(dt / e.fly, 0, 1), T = e.ok ? MFX.wisp : MFX.ash;
-    if (k >= 1) return;
-    const x = lerp(e.x0, e.x1, easeIn(k)), y = lerp(e.y0, e.y1, easeIn(k)) - Math.sin(Math.PI * k) * 6;
-    // (v0.15.2: a wisp that was never made flies as a short grey sliver, no head)
-    const ang = Math.atan2(e.y1 - e.y0, e.x1 - e.x0), cx = Math.cos(ang), cy = Math.sin(ang), L = Math.min(e.big ? 46 : e.ok ? 34 : 12, Math.hypot(x - e.x0, y - e.y0)), fr = Math.floor(dt * 60);
-    if (!e.ok) { for (let s = 0; s < L; s++) if (s < 4 || hash2(s, fr, e.seed) > s / L) fxPx(q, Math.round(x - cx * s), Math.round(y - cy * s), s < 3 ? T[3] : T[2]); return; }
-    for (let s = 0; s < L; s++) {
-      const px = Math.round(x - cx * s), py = Math.round(y - cy * s + Math.sin(s * 0.5 + fr) * (s / L) * 1.5);
-      if (s > 8 && hash2(s, fr, e.seed) < s / L * 0.6) continue;
-      const c = s < 3 ? T[4] : s < 12 ? T[3] : T[2];
-      fxPx(q, px, py, c);
-      if (s < (e.big ? 16 : 10)) { fxPx(q, px, py - 1, s < 5 ? T[3] : T[2]); fxPx(q, px, py + 1, T[1]); }
-    }
-    const X = Math.round(x), Y = Math.round(y), r = e.big ? 2 : 1;
-    q.fillStyle = T[1]; q.fillRect(X - r - 1, Y - r - 1, r * 2 + 3, r * 2 + 3);
-    q.fillStyle = T[3]; q.fillRect(X - r, Y - r, r * 2 + 1, r * 2 + 1);
-    fxPx(q, X, Y, T[4]); if (e.big) { fxPx(q, X + 1, Y, T[4]); fxPx(q, X, Y - 1, T[4]); }
-  },
   // a burst of light: rays shooting out from a hot middle and burning back from their inner ends, a ring
   // breaking up behind them (multi: each ray in one of her five elements)
   wispBurst(q, e, u, dt) {
@@ -1051,15 +990,43 @@ Object.assign(FX_KINDS, {
     }
     S.sort((p, r) => p.y - r.y);
     // the frost patch under them
-    mfxQuarter(q, u < 0.8 ? 0.5 : 0.5 * (1 - (u - 0.8) / 0.2));
+    const pf = u < 0.86 ? 1 : 1 - (u - 0.86) / 0.14;
+    mfxQuarter(q, 0.5 * pf);
     for (let y = -4; y <= 4; y++) { const w = e.w * 1.2 * Math.sqrt(1 - (y / 5) * (y / 5)); for (let x = -w; x <= w; x += 2) if ((Math.round(x) + y) % 2 === 0) fxPx(q, Math.round(e.x + x), e.y + y, y < 0 ? T[2] : T[1]); }
     q.globalAlpha = 1;
-    const sink = u > 0.78 ? Math.ceil((1 - (u - 0.78) / 0.22) * 4) / 4 : 1;
-    // each crystal bursts up on its own moment (narrow as it starts), and at the end they sink in quarters
+    // (v0.89.0, plan 42: the frost sheet) frost cracking out across the floor from its root, pale lines that stay
+    // till the end, and a white heat at the root as it bursts
+    mfxQuarter(q, pf);
+    for (let j = 0; j < 4 + Math.round(e.n / 3); j++) {
+      const sd = j % 2 ? 1 : -1, P = mfxPath(e.x + sd * 2, e.y + 1, (sd > 0 ? 0 : Math.PI) + (hash2(j, e.seed, 51) - 0.5) * 1.4, (8 + e.w * 0.9) * (0.5 + 0.6 * hash2(j, e.seed, 52)) * easeOut(clamp(dt / 0.14, 0, 1)), 3, 1.2, e.seed * 3 + j, 0.35);
+      mfxStroke(q, P, T[1], 1); mfxStroke(q, P, u < 0.5 ? T[4] : T[3]);
+    }
+    q.globalAlpha = 1;
+    if (dt < 0.22) { const r = (5 + e.w * 0.25) * (1 - dt / 0.22); for (let y = -2; y <= 1; y++) mfxRow(q, e.x - r * (1 - Math.abs(y) / 3), e.x + r * (1 - Math.abs(y) / 3), e.y + y - 1, Math.abs(y + 0.5) < 1 ? T[4] : T[3]); }
+    // (v0.89.0) the crystals no longer sink away: cracks run up them, then they break into blocks of ice that drop, lie
+    // on the frost and melt away (the sheet's last row)
+    const crackAt = e.life * 0.5, shatter = e.life * 0.64, ts = dt - shatter;
+    // each crystal bursts up on its own moment (narrow as it starts)
     for (const s of S) {
-      const g = easeOut(clamp((dt - s.t0) / 0.1, 0, 1)), L = s.len * g * sink;
+      const g = easeOut(clamp((dt - s.t0) / 0.1, 0, 1)), L = s.len * g;
       if (L < 2) continue;
-      mfxCrystal(q, s.x, s.y, s.a, L, s.w * (0.55 + 0.45 * g), s.seed);
+      if (ts < 0) {
+        mfxCrystal(q, s.x, s.y, s.a, L, s.w * (0.55 + 0.45 * g), s.seed);
+        if (dt > crackAt && L > 6) {
+          const ck = clamp((dt - crackAt) / (shatter - crackAt), 0, 1), cx = Math.cos(s.a), cy = Math.sin(s.a);
+          const P = mfxPath(s.x + cx * L * 0.12, s.y + cy * L * 0.12, s.a + (hash2(s.seed, 1, 61) - 0.5) * 0.5, L * 0.75 * easeOut(ck), 2.5, 1.4, s.seed + 61);
+          mfxStroke(q, P, T[0]);
+          if (P.length > 3) mfxStroke(q, mfxPath(P[2].x, P[2].y, s.a + 0.9, L * 0.25 * ck, 2, 1, s.seed + 62), T[0]);
+        }
+        continue;
+      }
+      // the blocks: two or three off each crystal from along its length, dropping (the outer ones thrown out a little)
+      const m = L > 14 ? 3 : L > 7 ? 2 : 1, melt = u > 0.84 ? (u - 0.84) / 0.16 : 0;
+      for (let j = 0; j < m; j++) {
+        const fr = (j + 0.4) / m * 0.85, x0 = s.x + Math.cos(s.a) * L * fr, y0 = s.y + Math.sin(s.a) * L * fr, floor = s.y + Math.round((hash2(s.seed, j, 63) - 0.5) * 4);
+        const vx = Math.cos(s.a) * 40 + (hash2(s.seed, j, 64) - 0.5) * 30, tl = Math.sqrt(Math.max(0, (floor - y0) / 170)), tt = Math.min(ts, tl);
+        mfxPiece(q, x0 + vx * tt, Math.min(floor, y0 + 170 * tt * tt), (s.len * 0.3 + 3) * (1 - 0.2 * j) * (1 - melt), Math.max(3, s.w * 0.75), s.seed * 5 + j, tt / Math.max(0.01, tl), T);
+      }
     }
     // diamonds of ice thrown up out of it, tumbling and falling back
     const nChip = Math.round(e.n * 0.8);
@@ -1105,18 +1072,27 @@ Object.assign(FX_KINDS, {
     }
     q.globalAlpha = 1;
     if (u > 0.55 && f % 2) return;
-    const W = 2 + 5 * k, w = u < 0.3 ? W : Math.max(1, W * (1 - (u - 0.3) / 0.7)), grow = easeIn(clamp(dt / 0.05, 0, 1)), bottom = top + (e.fy - top) * grow;
-    for (let y = top + 20; y <= bottom; y++) {
-      const off = Math.round((hash2(Math.floor(y / 5), f >> 1, e.seed) - 0.5) * 4);
-      mfxRow(q, e.x + off - w - 1, e.x + off + w + 1, y, S[1]);
-      mfxRow(q, e.x + off - w, e.x + off + w, y, S[2]);
-      if (w > 2) mfxRow(q, e.x + off - w + 2, e.x + off + w - 2, y, S[3]);
-      mfxRow(q, e.x + off - 1, e.x + off + 1, y, S[4]);
+    // (v0.89.0, plan 42: the storm sheet's travel) not a straight pillar any more: one forked bolt, a jagged channel
+    // wandering down from the clouds to it (a new path every other frame), a white core in a lavender body with deep
+    // violet edges, branches forking off it down and out, each forking again; thinner as it goes
+    const ph = f >> 1, grow = easeIn(clamp(dt / 0.06, 0, 1)), y0 = top + 18, bottom = y0 + (e.fy - y0) * grow, n = Math.max(6, Math.round((e.fy - y0) / 8));
+    const P = [];
+    let wx = e.x + (hash2(ph, 1, e.seed) - 0.5) * 30;
+    for (let i = 0; i <= n; i++) {
+      const fr = i / n;
+      if (i) wx += (hash2(ph * 31 + i, 2, e.seed) - 0.5) * 16;
+      P.push({ x: i === n ? e.x : lerp(wx, e.x, Math.pow(fr, 3)), y: lerp(y0, e.fy, fr) });
     }
-    if (u < 0.6) for (let j = 0; j < Math.round(1 + 5 * k); j++) {
-      const y0 = lerp(top + 30, e.fy - 10, hash2(j, f >> 1, e.seed + 5)), sd = j % 2 ? 1 : -1;
-      mfxBolt(q, e.x, y0, e.x + sd * (18 + hash2(j, 3, e.seed) * 26), y0 + 14 + hash2(j, 4, e.seed) * 18, S, e.seed + j * 7 + (f >> 1), 1);
+    const vis = P.filter(p => p.y <= bottom + 0.5), w = u < 0.3 ? (k > 0.6 ? 3 : 2) : u < 0.5 ? 2 : 1;
+    for (let j = 0; j < Math.round(2 + 4 * k); j++) {
+      const i = 1 + Math.floor(hash2(j, ph, e.seed + 5) * (n - 2)), sd = hash2(j, ph, e.seed + 6) < 0.5 ? -1 : 1, p = P[i];
+      if (!p || p.y > bottom || u > 0.65) continue;
+      const B = mfxPath(p.x, p.y, Math.PI / 2 + sd * (0.7 + 0.6 * hash2(j, 3, e.seed)), (14 + 30 * hash2(j, 4, e.seed)) * (0.5 + 0.5 * k), 5, 1.1, e.seed + j * 7 + ph);
+      mfxVBolt(q, B, 1, S);
+      const m = B[Math.floor(B.length / 2)];
+      if (m) mfxStroke(q, mfxPath(m.x, m.y, Math.PI / 2 - sd * 0.5, 8 + 8 * hash2(j, 5, ph), 3, 1.2, j + ph), S[2]);
     }
+    mfxVBolt(q, vis, w, S);
   },
   // Tidemend's first stage: water swirling up round their feet, crests catching the light, drops flung off
   waterSwirl(q, e, u, dt) {
@@ -1129,28 +1105,6 @@ Object.assign(FX_KINDS, {
     }
     q.globalAlpha = 1;
     for (let i = 0; i < 8; i++) { const a = hash2(i, e.seed, 1) * TAU, s = dt * 50; fxPx(q, Math.round(e.x + Math.cos(a) * (18 + s)), Math.round(e.y - 6 - s * 0.6 + dt * dt * 120), T[3]); }
-  },
-  // Tidemend's rain: a column coming down on them from the top of the screen, faint and see-through, with
-  // hard edges and streaks of falling water and glints in it, fading in quarters
-  // (e.top: where it starts, else the top of the screen; e.thin: a drizzle, drops only, no column)
-  rainColumn(q, e, u, dt) {
-    const T = MFX.water, top = e.top === undefined ? -LPAD : e.top, H = e.y - top, grow = easeIn(clamp(dt / 0.12, 0, 1)), fade = u < 0.7 ? 1 : Math.ceil((1 - (u - 0.7) / 0.3) * 4) / 4;
-    const bottom = top + H * grow;
-    if (!e.thin) {
-      mfxQuarter(q, 0.25 * fade);
-      for (let y = top; y <= bottom; y++) if (y % 2 === 0) mfxRow(q, e.x - e.w, e.x + e.w, y, T[2]);
-      mfxQuarter(q, 0.5 * fade);
-      for (let y = top; y <= bottom; y++) { fxPx(q, Math.round(e.x - e.w), y, T[3]); fxPx(q, Math.round(e.x + e.w), y, T[3]); }
-    }
-    mfxQuarter(q, fade);
-    for (let i = 0; i < e.n; i++) {
-      const x = Math.round(e.x + (hash2(i, e.seed, 1) - 0.5) * 2 * (e.w - 2)), len = 6 + Math.round(hash2(i, e.seed, 2) * 8);
-      const y = Math.round(top + ((dt * 300 + hash2(i, e.seed, 3) * H) % H));
-      if (y > bottom) continue;
-      for (let s = 0; s < len; s++) fxPx(q, x, y - s, s === 0 ? T[4] : s < 4 ? T[3] : T[2]);
-    }
-    if (!e.thin) for (let i = 0; i < 6; i++) { if ((Math.floor(dt * 10) + i) % 3) continue; const x = Math.round(e.x + (hash2(i, e.seed, 7) - 0.5) * 2 * e.w), y = Math.round(top + hash2(i, Math.floor(dt * 10), e.seed) * H * 0.9); fxPx(q, x, y, T[4]); fxPx(q, x - 1, y, T[3]); fxPx(q, x + 1, y, T[3]); fxPx(q, x, y - 1, T[3]); fxPx(q, x, y + 1, T[3]); }
-    q.globalAlpha = 1;
   },
   // green sparks of healing, little crosses rising off them and going out
   plusMotes(q, e, u, dt) {
@@ -1194,29 +1148,35 @@ Object.assign(FX_KINDS, {
   // half behind them dim), leaves flying round in it; at the end it unwinds upward
   tornado(q, e, u, dt) {
     // (e.s: how wide, from how well the charge went)
-    const T = MFX.wind, grow = easeOut(clamp(dt / 0.2, 0, 1)), out = u > 0.75 ? (u - 0.75) / 0.25 : 0, N = 5, sz = e.s || 1;
-    for (let j = 0; j < N; j++) {
-      const h = j / (N - 1), y = e.y - 2 - h * e.h * grow - out * 20, r = (8 + h * 14) * sz, a0 = dt * 18 + j * 0.6;
-      if (h < out) continue;
-      for (let i = 0; i < 9; i++) {
-        const a = a0 + i * 0.36, front = Math.sin(a) > 0;
-        mfxQuarter(q, (front ? 1 : 0.5) * (1 - out));
-        fxPx(q, Math.round(e.x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r * 0.22), front ? (i > 11 ? T[4] : T[3]) : T[2]);
+    // (v0.89.0, plan 42: the wind sheet's impact) a whirl of thick bands of wind, not dotted rings: each band a curved
+    // stroke round the funnel, thick in its middle and tapering to points, white on its leading edge; the halves behind
+    // drawn first and dim; blades of wind flaring up round its foot, leaves flung out of it. At the end the bands loosen,
+    // lift and spread out (leafDrift carries them on).
+    const T = MFX.wind, grow = easeOut(clamp(dt / 0.2, 0, 1)), out = u > 0.7 ? (u - 0.7) / 0.3 : 0, NB = 8, sz = e.s || 1;
+    for (const pass of [false, true]) for (let j = 0; j < NB; j++) {
+      const h = j / (NB - 1);
+      if (h > grow + 0.01) continue;
+      const y = e.y - 3 - h * e.h - out * (6 + h * 12), r = (6 + h * 17) * sz * (1 + out * 0.5), a0 = dt * 15 * (1 - h * 0.3) + j * 1.15, span = 4.2;
+      const n = Math.round(r * span * 1.1), thick = (2.6 + h * 2.6) * (1 - out * 0.7);
+      for (let i = 0; i <= n; i++) {
+        const s = i / n, a = a0 + s * span, front = Math.sin(a) > 0;
+        if (front !== pass) continue;
+        if (out && hash2(j * 80 + i, Math.floor(dt * 15), e.seed) < out * 0.9) continue;
+        const th = Math.sin(Math.PI * Math.pow(s, 0.8)) * thick, x = Math.round(e.x + Math.cos(a) * r), yy = Math.round(y + Math.sin(a) * r * 0.27);
+        if (!front) { mfxQuarter(q, 0.5); fxPx(q, x, yy, T[2]); if (th > 1.5) fxPx(q, x, yy - 1, T[1]); q.globalAlpha = 1; continue; }
+        fxPx(q, x, yy + 1, T[1]);
+        for (let d = 0; d <= th; d += 1) fxPx(q, x, yy - d, d === 0 ? (s > 0.55 ? T[4] : T[3]) : d >= th - 1 ? T[2] : s > 0.62 && d < th * 0.6 ? T[4] : T[3]);
+        if (th > 1) fxPx(q, x, Math.round(yy - th - 1), T[1]);
       }
     }
-    // three broad ribbons of wind spiralling up through it, 2 px, bright in front and dim behind
-    for (let rb = 0; rb < 3; rb++) for (let s = 0; s <= 90; s++) {
-      const h = s / 90, a = h * 4 * Math.PI + dt * 14 + rb * TAU / 3, r = (8 + h * 14) * sz, front = Math.sin(a) > 0;
-      if (h < out || h > grow) continue;
-      const x = Math.round(e.x + Math.cos(a) * r), y = Math.round(e.y - 2 - h * e.h - out * 20 + Math.sin(a) * r * 0.22);
-      mfxQuarter(q, (front ? 1 : 0.5) * (1 - out));
-      fxPx(q, x, y, front ? (s % 9 === 0 ? T[4] : T[3]) : T[2]); fxPx(q, x, y + 1, front ? T[2] : T[1]);
+    // blades of wind flaring up out of the floor round its foot
+    if (u < 0.7) for (let i = 0; i < 11; i++) {
+      const fr = i / 10 - 0.5, bx = e.x + fr * 2 * 15 * sz, H = (3 + 6 * hash2(i, e.seed, 7)) * grow * (1 - u / 0.7) * (1 - Math.abs(fr)), lean = fr * 1.4;
+      for (let s = 0; s < H; s++) fxPx(q, Math.round(bx + lean * s), Math.round(e.y + 1 - s), s > H - 2 ? T[4] : s > H * 0.4 ? T[3] : T[2]);
     }
-    q.globalAlpha = 1;
     for (let i = 0; i < e.n; i++) {
-      const h = hash2(i, e.seed, 1), r = (8 + h * 14) * sz + 3, a = dt * 10 + i * 1.7, y = e.y - 4 - h * e.h * grow - out * 20;
-      if (h < out) continue;
-      mfxLeaf(q, e.x + Math.cos(a) * r, y + Math.sin(a) * r * 0.22, i + Math.floor(dt * 12));
+      const h = hash2(i, e.seed, 1), r = (6 + h * 17) * sz + 4 + dt * 18, a = dt * 10 + i * 1.7, y = e.y - 4 - h * e.h * grow - out * 16;
+      mfxLeaf2(q, e.x + Math.cos(a) * r, y + Math.sin(a) * r * 0.27, i + Math.floor(dt * 12));
     }
   },
   // wind streaming off behind them as the whirlwind goes: long streaks blowing back, and leaves
@@ -1234,11 +1194,23 @@ Object.assign(FX_KINDS, {
   flick(q, e, u, dt) {
     const k = clamp(dt / e.fly, 0, 1), T = MFX.wind;
     if (k >= 1) return;
-    const P = s => ({ x: Math.round(lerp(e.x0, e.x1, s)), y: Math.round(lerp(e.y0, e.y1, s) - Math.sin(Math.PI * s) * 14) });
-    for (let s = 1; s <= 8; s++) { const p = P(Math.max(0, k - s * 0.04)); if (hash2(e.seed, s, Math.floor(dt * 60)) > 0.3) fxPx(q, p.x, p.y, T[s < 3 ? 3 : 2]); }
-    const p = P(k);
-    for (let j = 0; j < 7; j++) { const a = dt * 40 + j * 0.8, d = 1.5 + j * 0.4; fxPx(q, Math.round(p.x + Math.cos(a) * d), Math.round(p.y + Math.sin(a) * d * 0.8), j > 4 ? T[2] : T[3]); }
-    fxPx(q, p.x, p.y, T[4]);
+    // (v0.89.0, plan 42: the wind sheet's travel) a cutting crescent of air, its bright edge forward, a long tail
+    // tapering out behind it along its path
+    const P = s => ({ x: lerp(e.x0, e.x1, s), y: lerp(e.y0, e.y1, s) - Math.sin(Math.PI * s) * 14 });
+    const back = Math.max(0, k - 0.7);
+    for (let s = back; s <= k; s += 0.01) {
+      const p = P(s), th = (s - back) / Math.max(0.01, k - back) * 2;
+      fxPx(q, Math.round(p.x), Math.round(p.y), th > 1.6 ? T[4] : th > 0.8 ? T[3] : T[2]);
+      if (th > 0.9) fxPx(q, Math.round(p.x), Math.round(p.y) + 1, T[1]);
+      if (th > 1.5) fxPx(q, Math.round(p.x), Math.round(p.y) - 1, T[3]);
+    }
+    const p = P(k), pp = P(Math.max(0, k - 0.04)), ang = Math.atan2(p.y - pp.y, p.x - pp.x) || 0, R = 9;
+    const cx = p.x - Math.cos(ang) * R, cy = p.y - Math.sin(ang) * R;
+    for (let s = -1; s <= 1; s += 0.04) {
+      const a = ang + s * 1.2, th = 3 * Math.cos(s * Math.PI / 2);
+      for (let d = 0; d <= th; d += 0.5) fxPx(q, Math.round(cx + Math.cos(a) * (R - d)), Math.round(cy + Math.sin(a) * (R - d) * 0.9), d < 1 ? T[4] : d < th * 0.6 ? T[3] : T[2]);
+      fxPx(q, Math.round(cx + Math.cos(a) * (R - th - 1)), Math.round(cy + Math.sin(a) * (R - th - 1) * 0.9), T[1]);
+    }
   },
   // her ward: an arc of cold light before her that takes the blow and breaks
   ward(q, e, u, dt) {
@@ -1250,3 +1222,520 @@ Object.assign(FX_KINDS, {
     }
   },
 });
+
+// ---------------------------------------------------------------- (v0.89.0, plan 42 B3) the effect sheets
+// Her elements remade after the user's effect sheets (docs/look/art-round2/effects/C02-C06), each in the four stages
+// the sheets show: the gather, the travel, the impact, what it leaves behind.
+//   frost: frost creeping in a ring of ice shards, the lance, a burst of crystals out of the floor, the crystals
+//     cracking and breaking into blocks that melt into frost;
+//   storm (violet: a lavender-white core, deep violet edges): an orb with curling static, a forked bolt, a burst of
+//     violet light out of the floor with branches, sparks crawling on the floor;
+//   water: a column rising off the floor, the curling wave, the crash, a puddle with ripples;
+//   earth: the ground cracking, rock spikes bursting up, a dust cloud, rubble settling;
+//   wind: leaves pulled into a green spiral, a cutting crescent, a whirl of thick bands, torn leaves drifting.
+// Same rules as the rest of this file: whole pixels, short ramps, see-through in quarters, hashed noise only.
+
+const MFX_DUST = ['#3a2c20', '#6a5440', '#94795c', '#bca07c', '#e0cca8'];
+// rock (darker than the ward's lit stone, so spikes and rubble read as stone, not gold), and small ice a step lighter
+const MFX_ROCK = ['#1a1008', '#3e2814', '#6e4a26', '#a0703a', '#d0a070'];
+const MFX_ICE_LIT = ['#14606e', '#3cb8c0', '#a8f4ee', '#e8fffc', '#ffffff'];
+
+// a block of ice or stone (s across) standing on (x, y): a lit top, a front, a shaded side, a dark rim
+function mfxCube(q, x, y, s, T) {
+  if (s < 1) return;
+  const X = Math.round(x), Y = Math.round(y), d = Math.max(1, Math.round(s * 0.45));
+  q.fillStyle = T[0]; q.fillRect(X - 1, Y - s - d - 1, s + d + 2, s + d + 2);
+  q.fillStyle = T[2]; q.fillRect(X, Y - s, s, s);
+  q.fillStyle = T[1]; q.fillRect(X + s, Y - s - d + 1, d, s);
+  q.fillStyle = T[3]; q.fillRect(X + 1, Y - s - d, s, d);
+  fxPx(q, X + 1, Y - s - d, T[4]); if (s > 2) fxPx(q, X, Y - s, T[3]);
+}
+// a broken piece of a crystal (or of a rock, in earth's tones), L long and W wide, lying at (x, y) on the floor; while
+// it falls (fall: 0 as it breaks off .. 1 as it lands) it tumbles, and it lies where it lands at its own angle
+function mfxPiece(q, x, y, L, W, seed, fall, T) {
+  if (L < 1.5) return;
+  const a0 = (hash2(seed, 1, 91) - 0.5) * 0.9 + (hash2(seed, 2, 91) < 0.5 ? 0 : Math.PI), spin = (hash2(seed, 3, 91) - 0.5) * 7;
+  const a = a0 + spin * (1 - Math.min(1, fall)), cx = Math.cos(a), cy = Math.sin(a);
+  mfxCrystal(q, x - cx * L * 0.5, y - W * 0.45 - cy * L * 0.5, a, L, W, seed, T, 0.85);
+}
+// a jagged path from (x, y) heading a, L long, in steps of st, wandering by jit each step (sy: squashed onto the floor)
+function mfxPath(x, y, a, L, st, jit, seed, sy = 1) {
+  const P = [{ x, y }];
+  let d = 0, k = 0;
+  while (d < L - 0.01) {
+    a += (hash2(seed, k++, 77) - 0.5) * jit;
+    const l = Math.min(st, L - d);
+    x += Math.cos(a) * l; y += Math.sin(a) * l * sy; d += l;
+    P.push({ x, y });
+  }
+  return P;
+}
+function mfxStroke(q, P, col, dy = 0, from = 1, to = P.length) {
+  for (let i = Math.max(1, from); i < Math.min(to, P.length); i++) skLine(q, Math.round(P[i - 1].x), Math.round(P[i - 1].y) + dy, Math.round(P[i].x), Math.round(P[i].y) + dy, col);
+}
+// violet lightning along a path: a deep rim, a lavender body and a white core (w: 1 thin, 2 or 3 a strike)
+function mfxVBolt(q, P, w, S = MFX.storm) {
+  if (w >= 3) { mfxQuarter(q, 0.5); for (const o of [-3, 3]) for (let i = 1; i < P.length; i++) skLine(q, Math.round(P[i - 1].x) + o, Math.round(P[i - 1].y), Math.round(P[i].x) + o, Math.round(P[i].y), S[1]); q.globalAlpha = 1; }
+  const rim = w >= 2 ? 2 : 1;
+  for (const o of [-rim, rim]) { mfxStroke(q, P.map(p => ({ x: p.x + o, y: p.y })), S[1]); }
+  mfxStroke(q, P, S[1], 1);
+  if (w >= 2) for (const o of [-1, 1]) mfxStroke(q, P.map(p => ({ x: p.x + o, y: p.y })), S[2]);
+  mfxStroke(q, P, w >= 2 ? S[4] : S[3]);
+}
+// an orb of violet static (r: its radius): a deep halo, a lavender ball with a white heart, and curling threads of
+// static jumping off it, a new shape every other frame (f: a frame count)
+function mfxStormOrb(q, x, y, r, f, seed) {
+  const S = MFX.storm, X = Math.round(x), Y = Math.round(y), R = Math.max(1.5, r);
+  mfxQuarter(q, 0.5);
+  for (let j = -R - 3; j <= R + 3; j++) for (let i = -R - 3; i <= R + 3; i++) if (i * i + j * j <= (R + 3) * (R + 3) && (i + j) % 2 === 0) fxPx(q, X + i, Y + j, S[1]);
+  q.globalAlpha = 1;
+  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+    const d = Math.sqrt(i * i + j * j) / R;
+    if (d > 1) continue;
+    fxPx(q, X + i, Y + j, d > 0.8 ? S[2] : d > 0.45 ? S[3] : S[4]);
+  }
+  fxPx(q, X, Y, '#ffffff');
+  // the threads: curling out from its edge, bright at the root
+  const n = R > 3 ? 6 : 4, ph = f >> 1;
+  for (let s = 0; s < n; s++) {
+    let a = s / n * TAU + hash2(seed, s, ph) * 0.8, px = X + Math.cos(a) * R, py = Y + Math.sin(a) * R;
+    const segs = 3 + Math.floor(hash2(seed, s + 9, ph) * (2 + R * 0.6)), turn = hash2(seed, s + 5, ph) < 0.5 ? -1 : 1;
+    for (let m = 0; m < segs; m++) {
+      a += turn * (0.3 + 0.5 * hash2(s, m, seed + ph)) - (hash2(m, s, ph) - 0.5) * 0.6;
+      const nx = px + Math.cos(a) * 2.6, ny = py + Math.sin(a) * 2.6;
+      skLine(q, Math.round(px), Math.round(py), Math.round(nx), Math.round(ny), m < 1 ? S[3] : m < segs - 1 ? S[2] : S[1]);
+      px = nx; py = ny;
+    }
+  }
+}
+// a leaf blown in the wind, turning over (f: a frame count): a pointed blade with a lit half and a dark rim
+const MFX_LEAVES = [['.##.', '####', '.##.'], ['..#', '.##', '###', '##.', '#..'], ['##..', '####', '..##'], ['#..', '##.', '###', '.##', '..#']];
+function mfxLeaf2(q, x, y, f) {
+  const T = MFX.wind, L = MFX_LEAVES[((f % 4) + 4) % 4], X = Math.round(x) - 1, Y = Math.round(y) - 1;
+  L.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') fxPx(q, X + i, Y + j, j === 0 || i === 0 ? T[3] : j === L.length - 1 ? T[1] : T[2]); });
+}
+
+FX_FLOOR.add('frostCreep'); FX_FLOOR.add('stormCrawl'); FX_FLOOR.add('waterPuddle'); FX_FLOOR.add('earthCracks');
+Object.assign(FX_KINDS, {
+  // FROST, the gather: frost creeping in a ring round her feet, and ice shards pushing up along it, a third of them
+  // for each key as it is built (a missed key's never come); the ones in front taller. It goes as she throws.
+  // (frostCreepF: the shards in front of her, drawn over her; frostCreep the ring and the shards behind, under her)
+  frostCreepF(q, e, u, dt, t) { FX_KINDS.frostCreep(q, e, u, dt, t, true); },
+  frostCreep(q, e, u, dt, t, fore) {
+    const T = MFX.frost, K = mfxBuilt(e.act, t), fade = t > e.end ? clamp(1 - (t - e.end) / 0.25, 0, 1) : 1;
+    if (fade <= 0) return;
+    const R = e.r * (1.3 - 0.3 * easeOut(clamp(dt / 0.5, 0, 1))), ry = R * 0.27, show = easeOut(clamp(dt / 0.3, 0, 1));
+    mfxQuarter(q, fore ? 0 : fade * show);
+    const n = Math.round(R * 6);
+    for (let i = 0; i < n; i++) {
+      if (hash2(i, e.seed, 1) < 0.16) continue;
+      const a = i / n * TAU, x = Math.round(e.x + Math.cos(a) * R), y = Math.round(e.y + Math.sin(a) * ry);
+      fxPx(q, x, y, hash2(i, e.seed, 2) < 0.25 ? T[3] : T[1]);
+      if (hash2(i, e.seed, 3) < 0.14) { const o = hash2(i, e.seed, 4) < 0.5 ? -1 : 1; fxPx(q, x + o, y + (Math.sin(a) > 0 ? 1 : -1), T[2]); fxPx(q, x + 2 * o, y + (Math.sin(a) > 0 ? 1 : -1), T[1]); }
+    }
+    q.globalAlpha = 1;
+    const S = [];
+    for (let i = 0; i < e.n; i++) {
+      const a = (i + hash2(i, e.seed, 5) * 0.6) / e.n * TAU, k = K.length ? K[i % K.length] || 0 : 1;
+      if (k > 0 && (Math.sin(a) > 0.15) === !!fore) S.push({ a, k, s: Math.sin(a), i });
+    }
+    S.sort((p, r) => p.s - r.s);
+    for (const s of S) {
+      const x = e.x + Math.cos(s.a) * R, y = e.y + Math.sin(s.a) * ry, H = (5 + 9 * hash2(s.i, e.seed, 6)) * (0.6 + 0.5 * (s.s + 1) / 2) * easeOut(s.k) * fade;
+      if (H < 2) continue;
+      mfxCrystal(q, x, y + 1, -Math.PI / 2 + Math.cos(s.a) * 0.55, H, Math.max(3.5, H * 0.48), e.seed * 3 + s.i, MFX_ICE_LIT, 0.5);
+    }
+    q.globalAlpha = 1;
+  },
+
+  // STORM, the impact: a burst of violet light out of the floor, a fan of jagged spikes, tallest in the middle, a
+  // white heat at their root, thinning to threads as it dies; branches of lightning thrown up out of it
+  stormBurst(q, e, u, dt) {
+    const S = MFX.storm, k = e.k, ph = Math.floor(dt * 15), g = easeOut(clamp(dt / 0.07, 0, 1)), die = clamp((u - 0.3) / 0.7, 0, 1);
+    if (u > 0.7 && Math.floor(dt * 30) % 2) return;
+    const N = 6 + Math.round(4 * k), Hm = (16 + 34 * k) * g;
+    // a deep violet glow behind it
+    if (u < 0.6) { mfxQuarter(q, 0.5); const gr = Hm * 0.55; for (let y = -gr; y <= 0; y++) { const w = gr * 1.3 * Math.sqrt(1 - (y / gr) * (y / gr)); for (let x = -w; x <= w; x++) if ((Math.round(x) + Math.round(y)) % 2 === 0) fxPx(q, Math.round(e.x + x), Math.round(e.y + y), S[1]); } q.globalAlpha = 1; }
+    // the glow on the floor at its root
+    const rx = (8 + 18 * k) * (1 - die * 0.6);
+    for (let y = -3; y <= 2; y++) { const w = rx * Math.sqrt(1 - (y / 3.5) * (y / 3.5)); mfxRow(q, e.x - w, e.x + w, e.y + y, Math.abs(y) < 1 ? S[4] : Math.abs(y) < 2 ? S[3] : S[2]); }
+    const sp = [];
+    for (let i = 0; i < N; i++) {
+      const fr = (i + 0.5) / N, c = Math.abs(fr - 0.5) * 2;
+      sp.push({ i, fr, c, ang: -Math.PI / 2 + (fr - 0.5) * 2.7 + (hash2(i, e.seed, 1) - 0.5) * 0.22, H: Hm * (1 - c * 0.6) * (0.65 + 0.5 * hash2(i, e.seed, 2)) * (1 - 0.5 * die), w: (3 + 5 * k) * (1 - c * 0.45) * (1 - die * 0.8) });
+    }
+    sp.sort((p, r) => r.c - p.c);          // (the outer ones first, the tall middle ones over them)
+    for (const s of sp) {
+      const cx = Math.cos(s.ang), cy = Math.sin(s.ang), nx = -cy, ny = cx;
+      for (let d = 0; d <= s.H; d += 0.5) {
+        const f = d / s.H, jag = (hash2(s.i * 64 + Math.round(d / 2), ph, e.seed) - 0.5) * 2.2 * f, hw = Math.max(0.3, s.w * Math.pow(1 - f, 0.85));
+        for (let t = -hw; t <= hw; t += 0.5) {
+          const a = Math.abs(t) / hw;
+          fxPx(q, Math.round(e.x + cx * d + nx * (t + jag)), Math.round(e.y + cy * d + ny * (t + jag)), a > 0.8 ? S[1] : a > 0.42 ? S[2] : (a > 0.16 || f > 0.55 + 0.3 * (1 - s.c)) ? S[3] : S[4]);
+        }
+      }
+    }
+    // the branches: lightning thrown up and out of it, forking
+    if (u < 0.8) for (let j = 0; j < 2 + Math.round(3 * k); j++) {
+      const sd = j % 2 ? 1 : -1, a = -Math.PI / 2 + sd * (0.35 + 0.75 * hash2(j, e.seed, 4)), L = (14 + 30 * k) * (0.6 + 0.5 * hash2(j, e.seed, 5)) * g;
+      const P = mfxPath(e.x + sd * 2, e.y - 3, a, L, 4, 1.3, e.seed * 11 + j * 7 + ph);
+      mfxVBolt(q, P, 1, S);
+      const m = P[Math.floor(P.length / 2)];
+      if (m && hash2(j, ph, 6) < 0.7) mfxStroke(q, mfxPath(m.x, m.y, a + sd * 0.8, L * 0.35, 3, 1.4, j * 5 + ph), S[2]);
+    }
+  },
+  // STORM, what it leaves: sparks crawling along the floor out from where it struck, jumping to new shapes, breaking up
+  // and dimming in steps
+  stormCrawl(q, e, u, dt) {
+    const S = MFX.storm, ph = Math.floor(dt * 12), n = 4 + Math.round(3 * e.k), grow = easeOut(clamp(dt / 0.3, 0, 1));
+    for (let j = 0; j < n; j++) {
+      const sd = j % 2 ? 1 : -1, a = (sd > 0 ? 0 : Math.PI) + (hash2(j, e.seed, 1) - 0.5) * 0.7, L = e.r * (0.45 + 0.6 * hash2(j, e.seed, 2)) * grow;
+      const P = mfxPath(e.x + sd * 3, e.y + Math.round((hash2(j, e.seed, 3) - 0.5) * 6), a, L, 3, 1.5, e.seed * 13 + j * 5 + ph, 0.4);
+      for (let i = 1; i < P.length; i++) {
+        if (hash2(j * 40 + i, ph, 9) < u * 1.2 - 0.15) continue;
+        const c = u < 0.5 ? (i % 3 === 0 ? S[4] : S[3]) : u < 0.75 ? S[3] : S[2];
+        if (u < 0.75) skLine(q, Math.round(P[i - 1].x), Math.round(P[i - 1].y) + 1, Math.round(P[i].x), Math.round(P[i].y) + 1, S[1]);
+        skLine(q, Math.round(P[i - 1].x), Math.round(P[i - 1].y), Math.round(P[i].x), Math.round(P[i].y), c);
+        if (u < 0.8 && hash2(j * 40 + i, ph, 11) < 0.16) { const h = 2 + Math.round(4 * hash2(j, i, ph)); skLine(q, Math.round(P[i].x), Math.round(P[i].y), Math.round(P[i].x) + sd * 2, Math.round(P[i].y) - h, S[2]); fxPx(q, Math.round(P[i].x) + sd * 2, Math.round(P[i].y) - h, S[3]); }
+      }
+    }
+  },
+
+  // WATER, the gather: a column of water rising up off the floor, light running up it and a ragged crown of foam on
+  // top, drops thrown off; then it falls back into itself
+  waterSpout(q, e, u, dt) {
+    const T = MFX.water, f = Math.floor(dt * 20), rise = easeOut(clamp(dt / 0.16, 0, 1)), fall = clamp((u - 0.45) / 0.55, 0, 1), H = Math.round(e.h * rise * (1 - fall * fall)), w = e.w;
+    // a ring of foam where it leaves the floor
+    for (let i = -w - 4; i <= w + 4; i++) if (hash2(i, f >> 1, e.seed) < 0.7) { fxPx(q, Math.round(e.x + i), e.y, Math.abs(i) > w ? T[3] : T[4]); fxPx(q, Math.round(e.x + i), e.y + 1, T[1]); }
+    let top = e.x;
+    for (let j = 0; j < H; j++) {
+      const fr = j / Math.max(1, H), y = e.y - j, sway = Math.sin(j * 0.3 + dt * 14) * 1.3 * fr, hw = w * (1 - 0.25 * fr) + (j < 3 ? 2 - j * 0.6 : 0);
+      const x0 = Math.round(e.x - hw + sway), x1 = Math.round(e.x + hw + sway);
+      mfxRow(q, x0, x1, y, T[1]);
+      mfxRow(q, x0 + 1, x1 - 1, y, T[2]);
+      for (let x = x0 + 2; x < x1 - 1; x++) if (hash2(x - Math.round(e.x), Math.floor((j + dt * 70) / 3), e.seed) < 0.2) fxPx(q, x, y, T[3]);
+      fxPx(q, x0 + 1, y, T[3]);
+      if (hash2(j, f, e.seed + 3) < 0.15) fxPx(q, x0 + 2, y, T[4]);
+      top = (x0 + x1) / 2;
+    }
+    if (H > 2) for (let i = -w - 2; i <= w + 2; i++) {
+      const hh = Math.round(2 + 4 * hash2(i, f >> 1, e.seed + 1) * (1 - Math.abs(i) / (w + 3)));
+      for (let s = 0; s < hh; s++) if (hash2(i, s + f, e.seed + 2) < 0.75) fxPx(q, Math.round(top + i), Math.round(e.y - H - s + Math.abs(i) * 0.5), s === hh - 1 ? T[3] : T[4]);
+    }
+    // drops thrown off its top, falling back
+    for (let i = 0; i < 7; i++) {
+      const t0 = 0.06 + hash2(i, e.seed, 7) * 0.2, s = dt - t0;
+      if (s < 0) continue;
+      const vx = (hash2(i, e.seed, 8) - 0.5) * 70, vy = -(30 + 50 * hash2(i, e.seed, 9)), x = Math.round(e.x + vx * s), y = Math.round(e.y - e.h * rise * 0.9 + vy * s + 260 * s * s);
+      if (y > e.y) continue;
+      fxPx(q, x, y, T[4]); fxPx(q, x, y + 1, T[2]);
+    }
+  },
+  // WATER, what it leaves: a puddle spreading out on the floor, deep blue with a ragged rim of foam, ripples running
+  // out from its middle; the foam goes first, then the ripples, and it shrinks and dims in quarters
+  waterPuddle(q, e, u, dt) {
+    const T = MFX.water, spread = easeOut(clamp(dt / 0.3, 0, 1)), shrink = u > 0.5 ? Math.ceil((1 - (u - 0.5) / 0.5) * 4) / 4 : 1;
+    const rx = e.rx * (0.55 + 0.45 * spread) * (0.55 + 0.45 * shrink), ry = rx * 0.24, foam = u < 0.45, f = Math.floor(dt * 8);
+    if (shrink <= 0) return;
+    mfxQuarter(q, 0.75 * Math.min(1, shrink + 0.25));
+    for (let y = -Math.ceil(ry); y <= Math.ceil(ry); y++) {
+      const w = rx * Math.sqrt(Math.max(0, 1 - (y / ry) * (y / ry)));
+      for (let x = Math.round(-w); x <= Math.round(w); x++) {
+        const X = Math.round(e.x + x), Y = Math.round(e.y + y), edge = Math.abs(x) > w - 2.2 || Math.abs(y) > ry - 1.1;
+        if (edge && hash2(X, Y, e.seed) < 0.35) continue;
+        fxPx(q, X, Y, edge ? (foam ? (hash2(X, Y, f) < 0.5 ? T[4] : T[3]) : T[2]) : hash2(X >> 2, Y, e.seed + 1) < 0.25 ? T[2] : T[1]);
+      }
+    }
+    q.globalAlpha = 1;
+    // the ripples
+    if (u < 0.85) for (let r = 0; r < 3; r++) {
+      const p = (dt * 0.8 + r / 3) % 1, rr = rx * 0.85 * p, a = (1 - p) * (u < 0.6 ? 1 : 1 - (u - 0.6) / 0.25);
+      if (rr < 2 || a <= 0) continue;
+      mfxQuarter(q, a);
+      const n = Math.round(rr * 5);
+      for (let i = 0; i < n; i++) { if (i % 6 === 5) continue; const th = i / n * TAU; fxPx(q, Math.round(e.x + Math.cos(th) * rr), Math.round(e.y + Math.sin(th) * rr * 0.24), p < 0.5 ? T[3] : T[2]); }
+      q.globalAlpha = 1;
+    }
+  },
+
+  // EARTH, the gather and the ground under the impact: the floor cracking open from a point, seams running out and
+  // forking, lit warm inside while it is fresh, then dark, and gone in quarters (slow: it creeps open over the charge)
+  earthCracks(q, e, u, dt) {
+    const E = MFX.earth, grow = easeOut(clamp(dt / (e.slow ? 0.7 : 0.22), 0, 1)), glow = clamp(1 - dt / (e.slow ? e.life : 0.7), 0, 1), fade = u < 0.7 ? 1 : Math.ceil((1 - (u - 0.7) / 0.3) * 4) / 4;
+    if (fade <= 0) return;
+    mfxQuarter(q, fade);
+    for (let j = 0; j < e.n; j++) {
+      const a = j / e.n * TAU + (hash2(j, e.seed, 1) - 0.5) * 0.8, L = e.r * (0.55 + 0.5 * hash2(j, e.seed, 2)) * grow;
+      const P = mfxPath(e.x, e.y, a, L, 3, 0.9, e.seed * 7 + j, 0.32);
+      mfxStroke(q, P, E[0], 1);
+      for (let i = 1; i < P.length; i++) skLine(q, Math.round(P[i - 1].x), Math.round(P[i - 1].y), Math.round(P[i].x), Math.round(P[i].y), glow > 0.35 ? (i < P.length * 0.45 ? E[4] : E[3]) : glow > 0 ? E[2] : E[1]);
+      // a fork or two off it
+      for (let k = 0; k < 2; k++) {
+        const m = P[Math.floor(P.length * (0.35 + 0.3 * k))];
+        if (!m || hash2(j, k, e.seed + 3) < 0.35) continue;
+        const F = mfxPath(m.x, m.y, a + (k ? 1 : -1) * (0.5 + 0.4 * hash2(j, k, 5)), L * 0.35, 3, 1, e.seed + j * 3 + k, 0.32);
+        mfxStroke(q, F, E[0], 1); mfxStroke(q, F, glow > 0.35 ? E[3] : E[1]);
+      }
+    }
+    // chips knocked loose at its middle
+    for (let i = 0; i < 5; i++) { const x = Math.round(e.x + (hash2(i, e.seed, 8) - 0.5) * e.r * 0.8), y = Math.round(e.y + (hash2(i, e.seed, 9) - 0.5) * e.r * 0.25); fxPx(q, x, y, E[2]); fxPx(q, x + 1, y, E[1]); fxPx(q, x, y - 1, E[3]); }
+    q.globalAlpha = 1;
+  },
+  // EARTH, the impact: spikes of rock bursting up out of the floor (e.front: only in front of and beside the one they
+  // guard; else in a cluster over the point), each on its own moment, leaning out; they hold, then crumble: shorter in
+  // steps, blocks breaking off and dropping to lie as rubble
+  earthSpikes(q, e, u, dt) {
+    const E = MFX_ROCK, crumble = clamp((u - 0.5) / 0.3, 0, 1), sink = Math.ceil((1 - crumble) * 4) / 4, S = [];
+    for (let i = 0; i < e.n; i++) {
+      const h = hash2(i, e.seed, 1);
+      let x, y, lean;
+      if (e.front) { const a = -0.25 + (Math.PI + 0.5) * (i + 0.5) / e.n; x = e.x + Math.cos(a) * e.r; y = e.y + Math.sin(a) * e.r * 0.3; lean = Math.cos(a) * 0.45; }
+      else { const off = (i / Math.max(1, e.n - 1) - 0.5) * 2 * e.r * (i ? 1 : 0); x = e.x + off + (h - 0.5) * 4; y = e.y + Math.round((hash2(i, e.seed, 2) - 0.5) * 4); lean = off / Math.max(1, e.r) * 0.5; }
+      const mid = e.front ? 1 : 1 - Math.abs(x - e.x) / (e.r + 6) * 0.6;
+      S.push({ i, x, y, a: -Math.PI / 2 + lean + (h - 0.5) * 0.2, len: e.h * mid * (0.6 + 0.4 * hash2(i, e.seed, 3)) * (e.front ? 0.55 + 0.45 * Math.abs(Math.cos(-0.25 + (Math.PI + 0.5) * (i + 0.5) / e.n)) : 1), w: Math.max(5, e.h * mid * 0.36), t0: hash2(i, e.seed, 4) * 0.07 });
+    }
+    S.sort((p, r) => p.y - r.y);
+    for (const s of S) {
+      const g = easeOut(clamp((dt - s.t0) / 0.08, 0, 1)), L = s.len * g * sink;
+      if (L >= 2) mfxCrystal(q, s.x, s.y, s.a, L, s.w * (0.6 + 0.4 * g), s.seed || s.i * 7 + e.seed, E, 0.8);
+      // blocks breaking off it as it crumbles: they drop from where they were and lie in a heap
+      if (crumble > 0) for (let j = 0; j < 2; j++) {
+        const fr = 0.35 + 0.4 * j, x0 = s.x + Math.cos(s.a) * s.len * fr, y0 = s.y + Math.sin(s.a) * s.len * fr, ts = (u - 0.5 - j * 0.06) * e.life;
+        if (ts < 0) continue;
+        const vx = (hash2(s.i, j, e.seed + 5) - 0.5) * 40, floor = s.y + 1 + j, tl = Math.sqrt(Math.max(0, (floor - y0) / 160)), tt = Math.min(ts, tl);
+        const sz = (3 + 3 * hash2(s.i, j, e.seed + 6)) * (u > 0.85 ? 1 - (u - 0.85) / 0.15 : 1);
+        mfxPiece(q, x0 + vx * tt, Math.min(floor, y0 + 160 * tt * tt), sz, Math.max(3, sz * 0.9), s.i * 5 + j + e.seed, tt / Math.max(0.01, tl), E);
+      }
+    }
+  },
+  // EARTH, the dust: billows of dust rolling out low along the floor to both sides, swelling and lifting, lit on top,
+  // gone in quarters
+  earthDust(q, e, u, dt) {
+    const D = MFX_DUST, P = [];
+    for (let i = 0; i < e.n; i++) {
+      const sd = i % 2 ? 1 : -1, sp = e.w * (0.4 + 0.8 * hash2(i, e.seed, 1)), r0 = e.s * (2.5 + 3 * hash2(i, e.seed, 2));
+      const x = e.x + sd * (3 + hash2(i, e.seed, 3) * 6 + sp * (1 - Math.exp(-4 * dt)) / 1.2), r = r0 * (0.5 + 0.7 * easeOut(clamp(dt / 0.45, 0, 1)));
+      P.push({ x, y: e.y - r * 0.75 - (i % 3) * r * 0.5 - dt * (4 + 8 * hash2(i, e.seed, 4)), r, i });
+    }
+    P.sort((p, r) => p.y - r.y);
+    mfxQuarter(q, u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55);
+    for (const p of P) {
+      const R = p.r;
+      for (let y = -R; y <= R; y++) {
+        const w = Math.sqrt(Math.max(0, R * R - y * y));
+        for (let x = Math.round(p.x - w); x <= Math.round(p.x + w); x++) {
+          const Y = Math.round(p.y + y * 0.85), dx = (x - p.x) / R, dy = y / R, rim = w - Math.abs(x - p.x) < 1.2 || y < -R + 1.2;
+          if (rim && hash2(x, Y, e.seed + p.i) < 0.4) continue;
+          const l = -(dx * 0.5 + dy * 0.85);
+          fxPx(q, x, Y, rim ? (y < 0 ? D[2] : D[1]) : l > 0.6 ? D[4] : l > 0.15 ? D[3] : l > -0.4 ? D[2] : D[1]);
+        }
+      }
+    }
+    q.globalAlpha = 1;
+  },
+
+  // WIND, the gather: leaves pulled into a green spiral at her book, three arms curling into a white heart, wider and
+  // brighter as it builds
+  windSpiral(q, e, u, dt, t) {
+    const T = MFX.wind, at = mageCrystalAt(e.V, e.act, t), k = 0.4 + 0.6 * mfxShare(e.act, t), R = (8 + 12 * easeOut(clamp(dt / 0.45, 0, 1))) * k, cx = at.x + 8, cy = at.y - 10, spin = t * 9;
+    for (let arm = 0; arm < 3; arm++) for (let s = 0.12; s <= 1; s += 0.6 / Math.max(6, R * 3)) {
+      const r = R * s, a = arm * TAU / 3 + s * 2.8 - spin, th = Math.max(0, (1 - s) * 2.2 + 0.4 - (s < 0.25 ? (0.25 - s) * 6 : 0));
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.78, nx = Math.cos(a), ny = Math.sin(a) * 0.78;
+      for (let d = 0; d <= th; d += 0.5) fxPx(q, Math.round(x - nx * d), Math.round(y - ny * d), s < 0.35 ? T[4] : s < 0.62 ? (d < th * 0.5 ? T[4] : T[3]) : s < 0.85 ? T[3] : T[2]);
+      if (s > 0.6) fxPx(q, Math.round(x + nx), Math.round(y + ny), T[1]);
+    }
+    if (u > 0.2) { q.fillStyle = T[3]; q.fillRect(Math.round(cx) - 1, Math.round(cy) - 1, 3, 3); fxPx(q, Math.round(cx), Math.round(cy), '#ffffff'); }
+    // leaves drawn in along the arms
+    for (let i = 0; i < 4; i++) {
+      const s = 1.25 - ((dt * 0.9 + i / 4) % 1), a = (i % 3) * TAU / 3 + s * 2.8 - spin, r = R * s;
+      if (s < 0.3) continue;
+      mfxLeaf2(q, cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.78, i + Math.floor(t * 10));
+    }
+  },
+  // WIND, what it leaves: the whirl's last loose bands spreading out and lifting, breaking up, and torn leaves
+  // drifting down
+  leafDrift(q, e, u, dt) {
+    const T = MFX.wind;
+    for (let j = 0; j < 4; j++) {
+      const h = j / 3, r = (10 + h * 14) * (e.s || 1) * (1 + 0.5 * dt), y = e.y - 6 - h * e.h * 0.7 - dt * 8, a0 = dt * 5 + j * 1.9, span = 2.2 - u * 1.2;
+      mfxQuarter(q, u < 0.4 ? 1 : 1 - (u - 0.4) / 0.6);
+      const n = Math.round(r * span * 1.2);
+      for (let i = 0; i <= n; i++) {
+        if (hash2(j * 50 + i, Math.floor(dt * 10), e.seed) < u * 0.9) continue;
+        const s = i / n, a = a0 + s * span, front = Math.sin(a) > 0, th = Math.sin(Math.PI * s) * (1.5 - u);
+        const x = Math.round(e.x + Math.cos(a) * r), yy = Math.round(y + Math.sin(a) * r * 0.28);
+        fxPx(q, x, yy, front ? (s > 0.7 ? T[3] : T[2]) : T[1]);
+        if (th > 0.8) fxPx(q, x, yy - 1, front ? T[3] : T[2]);
+      }
+    }
+    q.globalAlpha = 1;
+    for (let i = 0; i < e.n; i++) {
+      const sd = i % 2 ? 1 : -1, x = e.x + sd * (8 + hash2(i, e.seed, 1) * 16 + dt * (10 + 20 * hash2(i, e.seed, 2))) + Math.sin(dt * 5 + i) * 4;
+      const y = Math.min(e.y, e.y - 10 - hash2(i, e.seed, 3) * e.h * 0.8 + dt * dt * 18 + dt * 10);
+      if (u > 0.75 && (i + Math.floor(dt * 15)) % 2) continue;
+      mfxLeaf2(q, x, y, i + Math.floor(dt * 8));
+    }
+  },
+});
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) Wisp Bolts, Tidemend, Spiral Weave
+// A held bit of frost: a small bud of three ice crystals floating over her book, rocking, a glint running over it.
+// s: 0 a good press, 1 a clean one. f: a frame count (12 a second).
+function mfxBud(q, x, y, s, f) {
+  const sway = Math.sin(f * 0.55) * 0.16, up = -Math.PI / 2 + sway, L = 11 + 4 * s;
+  for (const [d, k, w] of [[-0.75, 0.62, 3], [0.75, 0.62, 3], [0, 1, 5]]) mfxCrystal(q, x + d * 1.5, y, up + d, L * k, w, 40 + Math.round(d * 4), MFX.frost, 0.3);
+  fxPx(q, x - 1, y + 1, MFX.frost[2]); fxPx(q, x + 1, y + 1, MFX.frost[2]); fxPx(q, x, y + 2, MFX.frost[1]);
+  if (f % 9 < 2) pfSpark(q, x + Math.round(Math.cos(up) * L), y + Math.round(Math.sin(up) * L), 3, 4, MFX.frost);
+}
+// One bit of an element, going along at angle a (s: its size; i: which; f: a frame count): a splinter of ice, a fork of
+// static, a drop, a stone, a leaf.
+function mfxBit(q, el, x, y, a, s, i, f) {
+  const T = mfxTones(el), ca = Math.cos(a), sa = Math.sin(a);
+  if (el === 'frost') mfxCrystal(q, x - ca * 4.5 * s, y - sa * 4.5 * s, a, 9 * s, 4 * s, i, T, 0.2);
+  else if (el === 'storm') {
+    const n = Math.round(6 * s);
+    for (let j = -n; j <= n; j++) { const o = (Math.abs(((j + f * 3 + i) % 6 + 6) % 6 - 3) - 1.5) * 1.5 * s, X = Math.round(x + ca * j - sa * o), Y = Math.round(y + sa * j + ca * o); fxPx(q, X, Y + 1, T[1]); fxPx(q, X, Y, Math.abs(j) < n * 0.6 ? T[4] : T[2]); }
+  } else if (el === 'water') {
+    const r = Math.max(1, Math.round(2.4 * s)), X = Math.round(x), Y = Math.round(y);
+    for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r - j * j)); mfxRow(q, X - w, X + w, Y + j, T[1]); if (w > 0) mfxRow(q, X - w + 1, X + w - 1, Y + j, j < 0 ? T[3] : T[2]); }
+    fxPx(q, X - 1, Y - 1, T[4]);
+  } else if (el === 'earth') mfxCube(q, x - 1.5 * s, y + 2 * s, Math.max(2, Math.round((2.6 + 1.2 * hash2(i, 4, 8)) * s)), T);
+  else pfLeaf(q, x - ca * 3 * s, y - sa * 3 * s, a + Math.sin(f * 0.6 + i) * 0.7, 7 * s, 1.7 * s, [T[1], T[2], T[3]]);
+}
+// Spiral Weave (W: MageFx.weave). Each key sets bits of its element circling the open book on a ring of their own, tilted
+// its own way; as the beam starts the rings close in on the book and the strands leave it one by one, twisted round one
+// another, the near turns broad and the far ones thin, bits of each element carried along it. Each strand that gets there
+// goes on round the enemy and winds it in; just before the knot all five are drawn tight.
+function drawWeave(q, W, t, V) {
+  const a = W.a, at = mageCrystalAt(V, a, t), f = Math.floor(t * 15);
+  const close = W.beam === undefined ? 0 : clamp((t - W.beam) / 0.14, 0, 1);
+  if (close < 1) for (const r of W.rings) {
+    const ok = r.g === 'clean' || r.g === 'good', T = ok ? mfxTones(r.el) : MFX.ash, born = easeOut(clamp((t - r.t0) / 0.2, 0, 1));
+    const k = born * (1 - close), rx = (12 + r.n * 3) * k, ry = (4 + r.n * 1.1) * k, tilt = -0.55 + r.n * 0.3, sp = (ok ? 4.6 : 1.5) * (r.n % 2 ? -1 : 1) * (1 + close * 2), ct = Math.cos(tilt), st = Math.sin(tilt);
+    const pt = g => ({ x: at.x + Math.cos(g) * rx * ct - Math.sin(g) * ry * st, y: at.y - 9 + Math.cos(g) * rx * st + Math.sin(g) * ry * ct });
+    for (let i = 0; i < 40; i++) { const g = i / 40 * TAU + t * sp, front = Math.sin(g) > 0; if (i % 10 > 6 || (!front && i % 2)) continue; const p = pt(g); fxPx(q, Math.round(p.x), Math.round(p.y), front ? (i % 10 === 6 ? T[4] : T[2]) : T[1]); }
+    if (ok) for (let i = 0; i < 4; i++) { const g = (i * 10 + (sp > 0 ? 7 : -1)) / 40 * TAU + t * sp, p = pt(g), p2 = pt(g + (sp > 0 ? 0.15 : -0.15)); mfxBit(q, r.el, p.x, p.y, Math.atan2(p2.y - p.y, p2.x - p.x), Math.sin(g) > 0 ? 0.8 : 0.55, i + r.n * 7, f); }
+  }
+  if (W.beam === undefined || t < W.beam) return;
+  const strikes = a.blows.filter(b => b.def.ult === 'star'), knot = a.blows.find(b => b.def.ult === 'fall');
+  const c = V.contactAt(a), end = knot ? knot.L : W.beam + 1, gone = clamp((t - end) / 0.14, 0, 1), pull = knot ? smooth(clamp((t - knot.L + 0.2) / 0.2, 0, 1)) : 0;
+  if (gone >= 1) return;
+  const dx = c.x - at.x, dy = c.y - at.y, Lh = Math.hypot(dx, dy) || 1, nx = -dy / Lh, ny = dx / Lh, dir = Math.sign(dx) || 1, A = V.artOf(a.target), bx = a.target.x;
+  const S = strikes.map((b, i) => {
+    const src = a.blows[b.def.from], ok = !!src && (src.grade === 'clean' || src.grade === 'good');
+    return { b, i, ok, T: ok ? mfxTones(b.def.el) : MFX.ash, h: clamp((t - (b.L - 0.1)) / 0.1, 0, 1) };
+  }).filter(s => s.h > 0);
+  const phase = (u, i) => u * TAU * 1.7 - t * 11 + i * TAU / 5, pos = (u, i, ok) => { const w = Math.sin(phase(u, i)) * (ok ? 11 : 5) * (1 - 0.3 * pull) * Math.pow(Math.sin(Math.PI * clamp(u, 0, 1)), 0.6); return [at.x + dx * u + nx * w, at.y + dy * u + ny * w]; };
+  for (const near of [false, true]) for (const s of S) {          // the far turns first, then the near ones over them
+    const N = Math.round(Lh * s.h), T = s.T;
+    for (let j = Math.round(Lh * gone); j <= N; j++) {
+      const u = j / Lh, cs = Math.cos(phase(u, s.i)); if (cs > 0 !== near) continue;
+      const [x, y] = pos(u, s.i, s.ok), X = Math.round(x), Y = Math.round(y), w = s.ok && near ? Math.round(1.2 + 1.6 * cs) : 0;
+      if (!near) { fxPx(q, X, Y + 1, T[0]); fxPx(q, X, Y, T[1]); if (s.ok && cs > -0.7) fxPx(q, X, Y - 1, T[2]); continue; }
+      fxPx(q, X, Y + w + 1, T[0]); for (let m = -w; m <= w; m++) fxPx(q, X, Y + m, m === w ? T[1] : m === -w ? T[3] : T[2]);
+      if (w && (j + f * 4) % 11 < 3) fxPx(q, X, Y - w + 1, T[4]);
+    }
+    if (s.ok && near) for (let j = 0; j < 7; j++) { const u = ((j + 0.5 * (s.i % 2)) / 7 + t * 1.6) % 1; if (u > s.h || u < gone || Math.cos(phase(u, s.i)) < 0.2) continue; const [x, y] = pos(u, s.i, true), [x2, y2] = pos(u + 0.02, s.i, true); mfxBit(q, s.b.def.el, x, y, Math.atan2(y2 - y, x2 - x), 0.95, j, f); }
+    if (s.h < 1 && near) { const [x, y] = pos(s.h, s.i, s.ok); if (s.ok) mfxBit(q, s.b.def.el, x, y, Math.atan2(dy, dx), 1.5, s.i, f); else fxPx(q, Math.round(x), Math.round(y), T[3]); }
+  }
+  // round the enemy: the near half of each winding (the far half is behind it)
+  for (const s of S) {
+    const r = clamp((t - s.b.L) / 0.16, 0, 1); if (r <= 0 || !s.ok) continue;
+    const rx = lerp((A.hitX || 5) + 17, 8, pull), yc = c.y + lerp((s.i - 2) * 8, (s.i - 2) * 1.5, pull), n = Math.round(54 * r);
+    for (let j = 0; j < n; j++) {
+      if (gone > 0 && hash2(j >> 2, s.i, 4) < gone) continue;
+      const g = Math.PI * (1 - j / 54), x = bx + (c.x - bx) * pull - dir * -Math.cos(g) * rx, y = yc + Math.sin(g) * rx * 0.36 + (s.i % 2 ? 1 : -1) * Math.cos(g) * 4, w = Math.round(2.4 * Math.sin(g));
+      fxPx(q, Math.round(x), Math.round(y) + w + 1, s.T[0]); for (let m = -w; m <= w; m++) fxPx(q, Math.round(x), Math.round(y) + m, m === w ? s.T[1] : m === -w ? s.T[3] : s.T[2]);
+    }
+    for (let j = 0; j < 2; j++) { const g = ((t * 5 + j * 1.6 + s.i) % Math.PI); if (g > Math.PI * r) continue; mfxBit(q, s.b.def.el, bx + (c.x - bx) * pull + Math.cos(Math.PI - g) * dir * rx, yc + Math.sin(g) * rx * 0.36, 0, 0.9, j + s.i, f); }
+  }
+}
+Object.assign(FX_KINDS, {
+  // The knot comes undone: a great pinwheel of her five elements, one arm of each, curling open out of the middle as it
+  // turns and then torn off from its root outward; what each arm was made of flies on out and falls. r: how wide;
+  // els: the elements whose keys were in time.
+  weaveWheel(q, e, u, dt) {
+    const g = easeOut(clamp(dt / 0.2, 0, 1)), out = clamp((dt - 0.17) / 0.3, 0, 1), spin = -2.6 * easeOut(clamp(dt / e.life, 0, 1)), f = Math.floor(dt * 15), n = 5;
+    const pt = (i, k) => { const a = i / n * TAU - 0.6 + spin - k * 2, r = e.r * g * k; return [e.x + Math.cos(a) * r, e.y + Math.sin(a) * r * 0.8]; };
+    if (out < 1) for (let i = 0; i < n; i++) {
+      const ok = e.els.includes(MFX_ELS[i]), T = ok ? MFX[MFX_ELS[i]] : MFX.ash, N = Math.round(e.r * 2.1);
+      for (let j = 0; j < N; j++) {
+        const k = j / N; if (k < out * 1.1 || (out > 0 && hash2(j >> 2, i, 5) < out * 0.8)) continue;
+        const [x, y] = pt(i, k), [x2, y2] = pt(i, k + 0.02), d = Math.hypot(x2 - x, y2 - y) || 1, nx = -(y2 - y) / d, ny = (x2 - x) / d, w = (ok ? 8 : 3) * e.r / 54 * Math.pow(Math.sin(Math.PI * Math.min(1, k * 0.9 + 0.1)), 0.8) * (1 - out * 0.5);
+        for (let m = -w; m <= w; m += 0.8) { const v = m / Math.max(1, w); fxPx(q, Math.round(x + nx * m), Math.round(y + ny * m), v > 0.75 ? T[0] : v > 0.35 ? T[1] : v > -0.35 ? ((j + (i * 5)) % 13 < 2 ? T[3] : T[2]) : v > -0.8 ? T[3] : T[4]); }
+      }
+    }
+    for (let i = 0; i < n; i++) if (e.els.includes(MFX_ELS[i])) for (let j = 0; j < 5; j++) {
+      const k = 0.45 + 0.14 * j, s = Math.max(0, dt - 0.16 - 0.03 * (4 - j)), [x, y] = pt(i, k), [x2, y2] = pt(i, k - 0.04), a = Math.atan2(y2 - y, x2 - x) + Math.PI, dd = Math.atan2(y - e.y, x - e.x);
+      if (u > 0.7 && (j + f) % 2) continue;
+      const fy = e.floorY === undefined ? 1e9 : e.floorY; mfxBit(q, MFX_ELS[i], x + Math.cos(dd) * s * 46, Math.min(fy + j - 2, y + Math.sin(dd) * s * 34 + s * s * 120), a + s * 5, (1.3 - 0.1 * j) * (1 - u * 0.45), i * 9 + j, f);
+    }
+    if (dt < 0.13) { const r = Math.round(9 * (1 - dt / 0.13) + 2); for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); mfxRow(q, e.x - w, e.x + w, e.y + y, MFX.light[3]); } pfSpark(q, e.x, e.y, r + 9, r + 7, MFX.light); }
+  },
+  // A bit of frost thrown: a dart of ice with a ribbon of cold air behind it that tapers away, on a bowed path (bow: how far
+  // it swings out, up or down), the ribbon gone a tenth of a second after it gets there.
+  wispComet(q, e, u, dt) {
+    const h = easeIn(clamp(dt / e.fly, 0, 1)), T = e.ok ? MFX.wisp : MFX.ash, tl = clamp((dt - 0.05) / (e.life - 0.05), 0, 1), fr = Math.floor(dt * 30), D = Math.hypot(e.x1 - e.x0, e.y1 - e.y0) || 1, nx = -(e.y1 - e.y0) / D, ny = (e.x1 - e.x0) / D;
+    const pt = k => { const o = Math.sin(Math.PI * k) * (e.bow || 0) * (e.ok ? 1 : 0.4); return [lerp(e.x0, e.x1, k) + nx * o, lerp(e.y0, e.y1, k) + ny * o]; };
+    const i0 = Math.floor(D * Math.max(tl, e.ok ? 0 : h - 0.08)), i1 = Math.floor(D * h);
+    for (let i = i0; i < i1; i++) {
+      const v = (i - i0) / Math.max(1, i1 - i0), w = e.ok ? (e.big ? 4.5 : 3.2) * v * v : 0, [x, y] = pt(i / D), o = Math.sin(i * 0.16 - dt * 30) * 2.2 * (1 - v);
+      if (v < 0.75 && hash2(i >> 2, fr, e.seed) > 0.3 + v) continue;
+      for (let m = -w; m <= w; m++) fxPx(q, Math.round(x + nx * (m + o)), Math.round(y + ny * (m + o)), Math.abs(m) > w - 1 && w > 1 ? T[1] : v > 0.7 && Math.abs(m) < 1 ? T[4] : v > 0.4 ? T[3] : T[2]);
+    }
+    if (h < 1 && e.ok) { const [x, y] = pt(h), [x2, y2] = pt(Math.min(1, h + 0.03)), a = Math.atan2(y2 - y, x2 - x), L = e.big ? 20 : 14; mfxCrystal(q, x - Math.cos(a) * L * 0.4, y - Math.sin(a) * L * 0.4, a, L, e.big ? 9 : 6, e.seed, MFX.frost, 0.3); }
+  },
+  // ...and striking: the dart breaks into a flower of ice on it, its splinters unequal and longest the way it was going,
+  // sliding out and wasting from their roots; powder curling off; flakes rocking down after. r: how wide; a: which way.
+  wispFrost(q, e, u, dt) {
+    const T = MFX.frost, g = easeOut(clamp(dt / 0.07, 0, 1)), out = clamp((u - 0.25) / 0.45, 0, 1), n = e.n;
+    if (out < 1) {
+      for (let i = 0; i < n; i++) {
+        const a = e.a + (i / n - 0.5) * TAU + (hash2(i, e.seed, 1) - 0.5) * 0.5, fw = 0.55 + 0.45 * Math.cos(a - e.a), L = e.r * (0.4 + 0.6 * fw) * (0.65 + 0.5 * hash2(i, e.seed, 2)) * g * (1 - out * 0.8), d = 2 + e.r * 0.65 * out;
+        mfxCrystal(q, e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, a, L, Math.max(2.5, L * 0.32), e.seed + i, T, 0.4);
+      }
+      const c = Math.round(e.r * 0.2 * (1 - out)); for (let y = -c; y <= c; y++) { const w = Math.round(Math.sqrt(c * c - y * y)); mfxRow(q, e.x - w, e.x + w, e.y + y, T[4]); }
+    }
+    for (let i = 0; i < 5; i++) {          // the powder: short curls
+      const a0 = e.a + (i - 2) * 0.75 + 0.2, r = e.r * (0.5 + 0.75 * easeOut(u)); if (u > 0.75) break;
+      for (let j = 0; j < 12; j++) { if (hash2(j, i, e.seed) < u * 0.9) continue; const a = a0 + j * 0.09, rr = r + j * 0.5; fxPx(q, Math.round(e.x + Math.cos(a) * rr), Math.round(e.y + Math.sin(a) * rr * 0.85), j > 8 ? T[4] : j > 4 ? T[3] : T[2]); }
+    }
+    for (let i = 0; i < Math.round(n * 0.7); i++) {
+      const s = dt - 0.1 - 0.1 * hash2(i, e.seed, 5); if (s < 0 || (u > 0.8 && (i + Math.floor(dt * 15)) % 2)) continue;
+      const a = e.a + (hash2(i, e.seed, 6) - 0.5) * 4, x = Math.round(e.x + Math.cos(a) * e.r * 0.8 + Math.sin(s * 6 + i) * 3), y = Math.round(e.y + Math.sin(a) * e.r * 0.6 + s * 40);
+      fxPx(q, x, y, T[4]); if (i % 2) { fxPx(q, x - 1, y, T[3]); fxPx(q, x + 1, y, T[3]); fxPx(q, x, y - 1, T[3]); fxPx(q, x, y + 1, T[3]); }
+    }
+  },
+  // Tidemend's rain: fat drops out of the cloud, near ones big and quick and far ones small, each breaking in a little
+  // crown on the floor; and two ropes of water let down out of it that wind round them to the pool at their feet, the
+  // near turns in front. No edge to it. (top: where it starts; thin: a drizzle, drops only)
+  rainColumn(q, e, u, dt) {
+    const T = MFX.water, top = e.top === undefined ? -LPAD : e.top, H = e.y - top, n = Math.round(e.n * 0.8);
+    if (!e.thin) for (let r = 0; r < 2; r++) {
+      const hd = easeIn(clamp((dt - r * 0.05) / 0.26, 0, 1)), tl = clamp((dt - 0.34 - r * 0.05) / 0.4, 0, 1), N = 150;
+      for (let i = Math.floor(N * tl); i < N * hd; i++) {
+        const k = i / N, a = k * 9 + r * Math.PI - dt * 7, front = Math.sin(a) > 0, R = (3 + (e.w + 2) * Math.pow(k, 1.3)), x = Math.round(e.x + Math.cos(a) * R), y = Math.round(top + H * k + Math.sin(a) * R * 0.26), w = front ? Math.round(1 + 1.6 * Math.sin(a) * Math.min(1, (k - tl) * 5)) : 0;
+        if (!front) { fxPx(q, x, y, T[1]); fxPx(q, x + 1, y, T[2]); continue; }
+        for (let m = -w; m <= w; m++) fxPx(q, x + m, y, m === w ? T[1] : m === -w ? T[4] : m < 0 ? T[3] : T[2]); fxPx(q, x, y + 1, T[2]);
+      }
+      if (hd < 1 && hd > 0) pfSpark(q, e.x, top + H * hd, 4, 5, T);
+    }
+    for (let i = 0; i < n; i++) {
+      const z = hash2(i, e.seed, 4), t0 = hash2(i, e.seed, 3) * e.life * 0.62, s = dt - t0; if (s < 0) continue;
+      const v = 270 + 190 * z, x = Math.round(e.x + (hash2(i, e.seed, 1) - 0.5) * 2.5 * e.w - s * 14), fl = e.y + Math.round((hash2(i, e.seed, 2) - 0.4) * 9), y = Math.round(top + s * v + s * s * 150);
+      if (y < fl) { const L = z > 0.55 ? 7 : 4; for (let j = 0; j < L; j++) fxPx(q, x + (j >> 2), y - j, j === 0 ? T[4] : j < 3 ? T[3] : T[2]); if (z > 0.55) { fxPx(q, x + 1, y, T[2]); fxPx(q, x - 1, y, T[3]); fxPx(q, x + 1, y - 1, T[2]); } continue; }
+      const sp = s - (fl - top) / (v + 60); if (sp > 0.2) continue;
+      const r = 1 + sp * 26; for (const sd of [-1, 1]) { fxPx(q, Math.round(x + sd * r), Math.round(fl - Math.sin(Math.PI * Math.min(1, sp / 0.18)) * 4), T[4]); if (z > 0.5) fxPx(q, Math.round(x + sd * (r + 2)), fl, T[3]); }
+    }
+  },
+  // the pool drawn up round them as the rain lands: a crown of water, its tongues rising unequal and folding over outward
+  tideCrown(q, e, u, dt) {
+    const T = MFX.water, n = 7, g = easeOut(clamp(dt / 0.22, 0, 1)), dn = clamp((u - 0.45) / 0.55, 0, 1);
+    for (let i = 0; i < n; i++) {
+      const a = (i + 0.3) / n * TAU, front = Math.sin(a) > -0.1; if (front === !!e.back) continue;
+      const H = (13 + 12 * hash2(i, e.seed, 1)) * g * (1 - dn * dn), R = e.r * (0.75 + 0.25 * g + 0.25 * dn), lean = 0.5 + 0.9 * u;
+      for (let s = 0; s < H; s++) { const f = s / H, w = Math.round(4.4 * Math.sqrt(1 - f * f * 0.92)), x = e.x + Math.cos(a) * (R + f * f * 8 * lean), y = e.y + Math.sin(a) * R * 0.28 - s + f * f * f * 7 * lean; mfxRow(q, x - w - 1, x + w, y, front ? T[1] : T[0]); if (w > 0) mfxRow(q, x - w, x + w - 1, y, front ? T[2] : T[1]); fxPx(q, Math.round(x - w), Math.round(y), front ? T[3] : T[2]); if (f > 0.75 && front) fxPx(q, Math.round(x), Math.round(y), T[4]); }
+    }
+  },
+});
+

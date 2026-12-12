@@ -26,11 +26,11 @@ Object.assign(MOVES, {
     lead: [[0.42, 'walk1', 0.42], [0.86, 'walk2', 0.44, 'lin'], [1.2, 'spSet', 0.34, 'out']],
     blows: [
       { at: 2.3, input: 'guard', wt: 10, str: 0.9, wind: -0.5, sfx: 'qxHeave', body: true, split: 1,
-        keys: [[-0.7, 'spLift', 0.4, 'out'], [-0.2, 'spTop', 0.3], [0, 'spSlam', 0.2, 'in'], [0.24, 'spSlamF', 0.24, 'out']] },
+        keys: [[-0.82, 'spCrouch', 0.28], [-0.5, 'spLift', 0.32, 'out'], [-0.3, 'spSway', 0.2], [-0.13, 'spCoil', 0.17], [0, 'spSlam', 0.13, 'in'], [0.11, 'spSlamB', 0.11, 'out'], [0.28, 'spSlamF', 0.17]] },
       { at: 3.3, input: 'guard', wt: 8, str: 0.7, wind: -0.3, sfx: 'qxStamp', body: true, split: 2,
-        keys: [[-0.5, 'spFoot', 0.26, 'out'], [-0.24, 'spFootUp', 0.26], [0, 'spStamp', 0.1, 'in'], [0.26, 'spStampF', 0.26, 'out']] },
+        keys: [[-0.52, 'spTug', 0.2, 'out'], [-0.34, 'spFoot', 0.18], [-0.13, 'spFootUp', 0.21, 'out'], [0, 'spStamp', 0.1, 'in'], [0.11, 'spStampB', 0.11, 'out'], [0.28, 'spStampF', 0.17]] },
     ],
-    tail: [[0.56, 'spPull', 0.3], [1.0, 'spShoulder', 0.44, 'out'], [1.6, 'back1', 0.6], [2.06, 'idle', 0.46, 'out']], end: 2.08,
+    tail: [[0.56, 'spPull', 0.28], [0.78, 'spHeft', 0.2, 'in'], [1.0, 'spShoulder', 0.22, 'out'], [1.6, 'back1', 0.6], [2.06, 'idle', 0.46, 'out']], end: 2.08,
   },
   // ---- Hammer Throw (40 px off): the maul swung round him, each turn quicker; it lands on each pass in front
   qxSpin: {
@@ -42,19 +42,19 @@ Object.assign(MOVES, {
       { at: 2.52, input: 'guard', wt: 5, str: 0.42, wind: -0.3, sfx: 'qxSwing', body: true, spin: 2,
         keys: [[-0.2, 'snBack', 0.14, 'lin'], [-0.1, 'snAway2', 0.1, 'lin'], [0, 'snFront2', 0.1, 'lin'], [0.16, 'snCam2', 0.16, 'lin']] },
       { at: 3.04, input: 'guard', wt: 9, str: 0.8, wind: -0.3, sfx: 'qxSwing', body: true, spin: 3, big: true,
-        keys: [[-0.2, 'snBack2', 0.16, 'lin'], [-0.1, 'snAway2', 0.1, 'lin'], [0, 'snLast', 0.1, 'lin'], [0.3, 'snLastF', 0.3, 'out']] },
+        keys: [[-0.2, 'snBack2', 0.16, 'lin'], [-0.1, 'snAway2', 0.1, 'lin'], [0, 'snLast', 0.1, 'lin'], [0.14, 'snOver', 0.14, 'out'], [0.34, 'snLastF', 0.2]] },
     ],
     tail: [[0.5, 'snStagger', 0.2], [0.9, 'spShoulder', 0.4, 'out'], [1.5, 'back1', 0.6], [1.96, 'idle', 0.46, 'out']], end: 1.98,
   },
   // ---- Quarry Drive (from where he stands): the rock leaves the maul 0.44 s before it lands
   qxDrive: {
     name: 'Quarry Drive', who: 'quarryox', ranged: true, delay: 1.2,
-    lead: [[0.36, 'dDown', 0.36], [0.7, 'dSet', 0.34, 'out'], [0.96, 'dWag1', 0.26], [1.2, 'dWag2', 0.24], [1.44, 'dWag1', 0.24]],
+    lead: [[0.36, 'dDown', 0.36], [0.62, 'dSet', 0.26, 'out'], [0.92, 'dAim', 0.3, 'out'], [1.1, 'dAim', 0.18], [1.3, 'dWag2', 0.2], [1.44, 'dWag1', 0.14]],
     blows: [
       { at: 2.8, input: 'guard', wt: 7, str: 0.66, wind: -0.6, sfx: 'qxDrive', body: true, drive: true,
-        keys: [[-0.92, 'dBack', 0.44, 'out'], [-0.44, 'dHit', 0.12, 'in'], [-0.2, 'dThru', 0.24, 'out'], [0, 'dWatch', 0.2]] },
+        keys: [[-1.12, 'dPress', 0.24], [-0.78, 'dBack', 0.34, 'out'], [-0.56, 'dWind', 0.22], [-0.44, 'dHit', 0.12, 'in'], [-0.28, 'dThru', 0.16, 'out'], [-0.16, 'dThruF', 0.12], [0, 'dWatch', 0.16]] },
     ],
-    tail: [[0.6, 'dWatch2', 0.6], [1.0, 'idle', 0.4, 'out']], end: 1.02,
+    tail: [[0.3, 'dWatchS', 0.28, 'out'], [0.64, 'dWatch2', 0.3], [1.0, 'idle', 0.36, 'out']], end: 1.02,
   },
   // ---- Butt End (22 px off): quick
   qxButt: {

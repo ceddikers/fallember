@@ -19,7 +19,13 @@ const Fx = {
   // A thin bright line through the target on a clean hit.
   cut(o) { return this.add(Object.assign({ type: 'cut', life: 0.14, len: 22, ang: 30 }, o)); },
   // A small four-point star at the point of contact.
-  star(o) { return this.add(Object.assign({ type: 'star', life: 0.1, size: 5 }, o)); },
+  star(o) { return this.add(Object.assign({ type: 'star', life: HITS_C16 ? 0.24 : 0.1, size: 5 }, o)); },
+  // (v0.89.1, plan 43, sheet C16 row 2) A heavy blow's burst: a ragged star of fire, white at its heart, that swells,
+  // then tears into dark red curls that drift off. r: how far it reaches; tones as the fire's (hot to cool).
+  burst(o) { return this.add(Object.assign({ type: 'burst', life: 0.42, r: 14, tones: ['#ffffff', '#fff0b8', '#ffc24a', '#ff7a1e', '#d8401a', '#8a1c14'] }, o)); },
+  // (sheet C16 row 4) Sparks struck off steel: blue-white streaks fanning out of one point, and the edge that took it
+  // glinting. ang: where they fan toward (degrees); tones: [white, light, mid, deep].
+  spray(o) { return this.add(Object.assign({ type: 'spray', life: 0.36, n: 12, speed: 240, ang: 150, spread: 0.7, tones: ['#ffffff', '#cfe8ff', '#6aa8ff', '#2a5ad8'] }, o)); },
 
   // A ring: bright leading edge, ragged deep back edge, flattened onto the floor by ry, breaking into
   // arcs as it fades. r0 to r1 over its life.
@@ -57,6 +63,8 @@ const Fx = {
       else if (e.type === 'dust') drawDust(q, e, t - e.t0, u);
       else if (e.type === 'cut') drawCut(q, e, u);
       else if (e.type === 'star') drawStar(q, e, u);
+      else if (e.type === 'burst') drawBurst(q, e, u, t - e.t0, t);
+      else if (e.type === 'spray') drawSpray(q, e, t - e.t0, u);
       else if (e.type === 'wave') drawWave(q, e, t - e.t0);
       else if (e.type === 'ring') drawRing(q, e, u);
       else if (e.type === 'streak') drawStreak(q, e, u);
@@ -141,6 +149,14 @@ function drawSparks(q, e, dt, u) {
     const d = sp * (1 - Math.exp(-dt * 7)) / 7;
     const x = Math.round(e.x + Math.cos(a) * d), y = Math.round(e.y + Math.sin(a) * d + 120 * dt * dt);
     const c = k < 0.3 ? e.tones[0] : k < 0.65 ? e.tones[1] : e.tones[2], big = k < 0.45 && hash2(i, e.seed, 4) < 0.6;
+    if (HITS_C16) {
+      // (v0.89.1, sheet C16) a streak along its flight: from where it was a moment ago to where it is, longest while fast
+      const db = sp * (1 - Math.exp(-Math.max(0, dt - 0.035) * 7)) / 7, dtb = Math.max(0, dt - 0.035);
+      const bx = Math.round(e.x + Math.cos(a) * db), by = Math.round(e.y + Math.sin(a) * db + 120 * dtb * dtb);
+      fxLine(q, bx, by, x, y, k < 0.5 ? e.tones[1] : e.tones[2]); fxPx(q, x, y, c);
+      if (big) fxPx(q, x + Math.sign(x - bx), y, c);
+      continue;
+    }
     if (big) { q.fillStyle = c; q.fillRect(x - 1, y, 3, 1); q.fillRect(x, y - 1, 1, 3); } else fxPx(q, x, y, c);
   }
 }
@@ -161,6 +177,7 @@ function drawDust(q, e, dt, u) {
 }
 
 function drawCut(q, e, u) {
+  if (HITS_C16) return drawCutC16(q, e, u);
   const a = e.ang * Math.PI / 180, n = Math.round(e.len * (u < 0.3 ? u / 0.3 : 1)), c = u < 0.45 ? '#ffffff' : u < 0.75 ? '#ffe2b0' : '#e8823c';
   for (let i = -n; i <= n; i++) {
     if (u > 0.6 && hash2(i, e.seed, 9) < (u - 0.6) * 2) continue;
@@ -169,10 +186,130 @@ function drawCut(q, e, u) {
 }
 
 function drawStar(q, e, u) {
+  if (HITS_C16) return drawStarC16(q, e, u);
   const s = Math.max(1, Math.round(e.size * (u < 0.4 ? 0.6 + u : 1.2 - u * 0.8))), x = Math.round(e.x), y = Math.round(e.y);
   q.fillStyle = u < 0.6 ? '#ffffff' : '#ffe2b0';
   q.fillRect(x - s, y, s * 2 + 1, 1); q.fillRect(x, y - s, 1, s * 2 + 1);
   q.fillRect(x - 1, y - 1, 3, 3);
+}
+
+// ---- (v0.89.1, plan 43) hits after the user's sheet C16. ?hits=old in the address shows the hits as they were.
+const HITS_C16 = !(typeof location !== 'undefined' && /[?&]hits=old\b/.test(location.search));
+function fxLine(q, x0, y0, x1, y1, col) {
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+  for (let i = 0; i <= n; i++) fxPx(q, Math.round(x0 + (x1 - x0) * (n ? i / n : 0)), Math.round(y0 + (y1 - y0) * (n ? i / n : 0)), col);
+}
+// a long thin diamond along angle a (radians, art y down) through (x, y): half-length l, half-width h
+function fxDiamond(q, x, y, a, l, h, col) {
+  const c = Math.cos(a), s = Math.sin(a), R = Math.ceil(l) + 1;
+  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+    const al = i * c + j * s, ac = -i * s + j * c;
+    if (Math.abs(al) / l + Math.abs(ac) / Math.max(0.5, h) <= 1) fxPx(q, Math.round(x) + i, Math.round(y) + j, col);
+  }
+}
+// Row 1: the cut. A blade of light through the target, an arrowhead of streaks: the long middle one white with a
+// cream edge, shorter ones beside it set back along the line, like the strokes of a brush; quick in, then it thins
+// and breaks into dashes that slide on the way it was cut.
+function drawCutC16(q, e, u) {
+  const a = -e.ang * Math.PI / 180, ca = Math.cos(a) * e.dir, sa = Math.sin(a), A = Math.atan2(sa, ca), px = -sa, py = ca;
+  const grow = u < 0.25 ? easeOut(u / 0.25) : 1, thin = u < 0.4 ? 1 : 1 - (u - 0.4) / 0.6, slide = u * e.len * 0.5;
+  const L = e.len * 1.25, S = [[0, 0, 1, 2.2], [-5, -0.42, 0.62, 1.3], [4, -0.3, 0.7, 1.4], [-9, -0.7, 0.4, 0.9], [8, -0.62, 0.45, 0.9]];
+  for (let k = 0; k < S.length; k++) {
+    const [off, back, len, wid] = S[k];
+    if (k > 2 && e.len < 26) continue;
+    const l = L * len * grow * (0.75 + 0.25 * thin), w = wid * thin, cx = e.x + ca * (back * L * 0.5 + slide) + px * off, cy = e.y + sa * (back * L * 0.5 + slide) + py * off;
+    if (w < 0.35) continue;
+    if (u > 0.55) {
+      // broken into dashes
+      for (let d = -l; d < l; d += 6) { if (hash2(Math.round(d), k, e.seed) < (u - 0.55) * 1.8) continue; fxLine(q, Math.round(cx + ca * d), Math.round(cy + sa * d), Math.round(cx + ca * (d + 3)), Math.round(cy + sa * (d + 3)), k ? '#e8c890' : '#fff0d0'); }
+      continue;
+    }
+    fxDiamond(q, cx, cy, A, l, w + 1, k ? '#d8b070' : '#ffe2b0');
+    fxDiamond(q, cx, cy, A, l * 0.9, w, k ? '#fff0d0' : '#ffffff');
+  }
+}
+// Row 3: the gold star of a clean or critical hit. A cross of long rays on the diagonals with short ones between,
+// white in the middle and gold out along them; from size 7 a broken ring opens round it with small sparkles on it;
+// then the rays thin to gold lines and the ring breaks up.
+function drawStarC16(q, e, u) {
+  const S = e.size, x = Math.round(e.x), y = Math.round(e.y), grow = u < 0.18 ? easeOut(u / 0.18) : 1, fade = u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55;
+  const L = S * 2.4 * grow * (1 + 0.15 * u), W = Math.max(0.5, (S / 5) * 1.3 * fade);
+  const gold = ['#fff4c8', '#ffd860', '#e0a020', '#9a6810'];
+  for (const [ang, f] of [[Math.PI / 4, 1], [-Math.PI / 4, 1], [0, 0.55], [Math.PI / 2, 0.55]]) {
+    fxDiamond(q, x, y, ang, L * f, W + (u < 0.5 ? 1 : 0.3), u < 0.5 ? gold[1] : gold[2]);
+    if (u < 0.6) fxDiamond(q, x, y, ang, L * f * 0.85, W * 0.6, u < 0.3 ? '#ffffff' : gold[0]);
+  }
+  if (u < 0.35) { q.fillStyle = '#ffffff'; q.fillRect(x - 1, y - 1, 3, 3); }
+  if (S >= 7) {
+    const R = S * (1.4 + 1.2 * easeOut(u)), n = Math.ceil(R * 6);
+    for (let i = 0; i < n; i++) {
+      const t = i / n * Math.PI * 2;
+      if ((i >> 1) % 3 === 2 || hash2(i, e.seed, 3) < u * 0.9) continue;
+      fxPx(q, Math.round(x + Math.cos(t) * R), Math.round(y + Math.sin(t) * R), u < 0.5 ? gold[1] : gold[2]);
+    }
+    for (let i = 0; i < 4; i++) {
+      if (hash2(i, e.seed, 5) < u) continue;
+      const t = (i + 0.5) / 4 * Math.PI * 2 + hash2(i, e.seed, 6), sx = Math.round(x + Math.cos(t) * R * 1.05), sy = Math.round(y + Math.sin(t) * R * 1.05), s = 2;
+      q.fillStyle = gold[0]; q.fillRect(sx - s, sy, s * 2 + 1, 1); q.fillRect(sx, sy - s, 1, s * 2 + 1);
+    }
+  }
+}
+// Row 2: the burst. A ragged star of fire, its spikes uneven and changing, white-hot in the middle through gold,
+// orange and red to a crimson rim, with flecks thrown off; at its height it tears: the middle goes out first and what
+// is left curls up as dark red wisps that drift and thin away.
+function drawBurst(q, e, u, dt, t) {
+  const T = e.tones, R = e.r, x0 = Math.round(e.x), y0 = Math.round(e.y), tick = Math.floor(t * 20);
+  const swell = u < 0.3 ? easeOut(u / 0.3) : 1, tear = u < 0.4 ? 0 : (u - 0.4) / 0.6, RR = Math.ceil(R * 1.6);
+  for (let j = -RR; j <= RR; j++) for (let i = -RR; i <= RR; i++) {
+    const d = Math.hypot(i, j * 1.15), th = Math.atan2(j, i), sp = Math.floor((th + Math.PI) / (Math.PI * 2) * 11);
+    const spike = 0.62 + 0.55 * hash2(sp, e.seed, tick >> 1) * (0.5 + 0.5 * Math.abs(Math.cos(th * 5.5 + e.seed)));
+    const edge = R * swell * spike * (1 + 0.25 * tear);
+    if (d > edge) continue;
+    let k = d / edge;          // 0 the middle, 1 the rim
+    if (tear > 0) {
+      // the middle burns out first; holes open through the rest
+      if (k < tear * 0.9) continue;
+      if (hash2(i >> 1, j >> 1, e.seed + (tick >> 1)) < tear * 0.8) continue;
+      k = Math.min(1, k + tear * 0.6);
+    }
+    const c = k < 0.25 ? T[0] : k < 0.42 ? T[1] : k < 0.58 ? T[2] : k < 0.74 ? T[3] : k < 0.9 ? T[4] : T[5];
+    fxPx(q, x0 + i, y0 + j, c);
+  }
+  // flecks thrown off it, and then the curls rising
+  for (let i = 0; i < 8; i++) {
+    const a = hash2(i, e.seed, 1) * Math.PI * 2, v = R * (1.3 + hash2(i, e.seed, 2) * 1.2) * easeOut(Math.min(1, u * 1.6));
+    if (u > 0.7 && hash2(i, e.seed, 4) < (u - 0.7) * 3) continue;
+    fxPx(q, Math.round(x0 + Math.cos(a) * v), Math.round(y0 + Math.sin(a) * v * 0.85 - dt * 10), u < 0.4 ? T[2] : T[4]);
+  }
+  if (tear > 0) for (let i = 0; i < 4; i++) {
+    const a = (i / 4 + hash2(i, e.seed, 7) * 0.2) * Math.PI * 2, r0 = R * 0.6, up = tear * R * 0.9;
+    const bx = x0 + Math.cos(a) * r0, by = y0 + Math.sin(a) * r0 * 0.7 - up;
+    for (let s = 0; s < 7; s++) {
+      if (hash2(i * 9 + s, e.seed, 8) < tear * 0.7) continue;
+      const cx = Math.round(bx + Math.sin(s * 0.9 + i + tear * 4) * 3), cy = Math.round(by - s * 1.6);
+      fxPx(q, cx, cy, tear < 0.5 ? T[4] : T[5]); if (s < 3) fxPx(q, cx + 1, cy, T[5]);
+    }
+  }
+}
+// Row 4: sparks off steel. The edge that took it glints (a short bright bar across the line of the sparks), and from
+// it streaks fan out, long and blue-white at first, shorter and deeper blue as they slow and fall.
+function drawSpray(q, e, dt, u) {
+  const T = e.tones, A = e.ang * Math.PI / 180, x0 = Math.round(e.x), y0 = Math.round(e.y);
+  if (u < 0.5) {
+    const ga = A + Math.PI / 2, gl = 5 * (1 - u);
+    fxLine(q, Math.round(x0 - Math.cos(ga) * gl), Math.round(y0 + Math.sin(ga) * gl), Math.round(x0 + Math.cos(ga) * gl), Math.round(y0 - Math.sin(ga) * gl), u < 0.2 ? T[0] : '#a8b4c8');
+  }
+  for (let i = 0; i < e.n; i++) {
+    const a = A + (hash2(i, e.seed, 1) - 0.5) * 2 * e.spread, sp = e.speed * (0.45 + hash2(i, e.seed, 2) * 0.8), life = 0.55 + hash2(i, e.seed, 3) * 0.45, k = u / life;
+    if (k >= 1) continue;
+    const go = s => sp * (1 - Math.exp(-s * 8)) / 8;
+    const d = go(dt), db = go(Math.max(0, dt - 0.08 * (1 - k * 0.7)));
+    const x = Math.round(x0 + Math.cos(a) * d), y = Math.round(y0 - Math.sin(a) * d + 90 * dt * dt);
+    const bx = Math.round(x0 + Math.cos(a) * db), by = Math.round(y0 - Math.sin(a) * db + 90 * Math.max(0, dt - 0.08 * (1 - k * 0.7)) ** 2);
+    fxLine(q, bx, by, x, y, k < 0.35 ? T[1] : k < 0.7 ? T[2] : T[3]);
+    if (k < 0.45) fxLine(q, bx, by + 1, x, y + 1, T[2]);          // thick while fast
+    fxPx(q, x, y, k < 0.5 ? T[0] : T[2]);
+  }
 }
 
 // The floor mark: a ring of red pixels that fills in toward its middle as the attack comes, and pulses.

@@ -1,5 +1,5 @@
 'use strict';
-// Mire Stalker (area 1 act 2): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/16-monsters.md
+// Mire Stalker (area 1 act 2): its moves, its kit and a test fight (data only: tools/check.js loads this file). docs/plan/done/16-monsters.md
 //
 // A tall heron-like thing from the reeds of the Frozen Mere (js/foes/stalker.js draws it). Act 2's trick is "mist and
 // dodging": it stands back out of the line (Evasion 30), and when it sinks into its own mist it is harder still to

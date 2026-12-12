@@ -1,4 +1,4 @@
-// Damage formulas compared on hyuugame's own numbers (docs/plan/05-damage-formulas.md).
+// Damage formulas compared on hyuugame's own numbers (docs/plan/done/05-damage-formulas.md).
 //   node tools/formulas.js
 // Each formula is a function of the attacker's stat A and the defender's defence D that gives the damage
 // of a blow of 100% scaling, before timing and crits. Each is scaled by one constant so that area 1 comes

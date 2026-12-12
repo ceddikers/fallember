@@ -1,5 +1,5 @@
 'use strict';
-// THE SHELL BEAST, REMADE (plan 31, docs/plan/31-shell-beast-remake.md; 2026-12-09, the user: "Go ahead and make the
+// THE SHELL BEAST, REMADE (plan 31, docs/plan/done/31-shell-beast-remake.md; 2026-12-09, the user: "Go ahead and make the
 // shell beast remake"). Its new rule, its new moves, its mind and the engine hooks (data and engine only: tools/check.js
 // loads this file in Node). How it looks is js/foes/sb2-fx.js. The old fight's kit stays as KITS.shellbeastOld.
 //
@@ -36,7 +36,7 @@ const SB2_FIRE = new Set(['risingEmber', 'heartfire', 'cinderWheel', 'lastEmber'
 const sb2Each = (at, keys, o = {}) => Object.assign({ at, input: 'guard', wt: 6, str: 0.45, body: true, sb2Each: true, sfx: 'sbWave', wind: -0.1, keys }, o);
 // a row move's beats: one for each of the party standing (nearest first); the rest are dropped
 function sb2Row(F, a) {
-  const row = F.living('hero').filter(q => !q.off).sort((p, q) => q.x - p.x), each = a.blows.filter(b => b.def.sb2Each);
+  const row = foeRow(F, F.living('hero').filter(q => !q.off), a), each = a.blows.filter(b => b.def.sb2Each);
   a.blows = a.blows.filter(b => !b.def.sb2Each || each.indexOf(b) < row.length);
   let i = 0; for (const b of a.blows) if (b.def.sb2Each) b.tgt = row[i++];
   // (Deepwake's last blow, the shell, comes down on one of them by the dice)
@@ -51,13 +51,13 @@ Object.assign(MOVES, {
     lead: [[0.35, 'ctBrace', 0.35], [0.82, 'ctUp', 0.47, 'out'], [1.0, 'ctTop', 0.18], [1.12, 'ctFall', 0.12, 'in'], [1.2, 'ctHit', 0.08, 'lin'], [1.45, 'ctHitF', 0.25, 'out'],
       [1.74, 'ctUp2', 0.29, 'out'], [1.85, 'ctFall2', 0.11, 'in'], [1.91, 'ctHit2', 0.06, 'lin'], [2.14, 'ctHitF', 0.23, 'out'],
       [2.78, 'ctUp3', 0.64, 'out'], [3.08, 'ctTop3', 0.3], [3.22, 'ctFall3', 0.14, 'in'], [3.3, 'ctHit3', 0.08, 'lin'], [3.62, 'ctHit3F', 0.32, 'out']],
-    blows: [0, 1, 2].map(i => sb2Each(4.3 + i * 0.5, [[0, 'ctWatch', 0.2]])),
+    blows: [0, 1, 2].map(i => sb2Each(4.3 + i * 0.5, [[-0.14, 'ctLift', i ? 0.18 : 0.4, 'out'], [0, 'ctShove', 0.12, 'in'], [0.15, 'ctWatch', 0.15]])),
     tail: [[0.5, 'ctWatch', 0.3], [1.0, 'home', 0.5, 'out']], end: 1.0,
   },
   sbEbb: {
     name: 'The Sea Goes Out', who: 'shellbeast', ranged: true, stay: true, delay: 1.3, banner: true, plan: sb2Row, sbEbb: true, stance: 'capsized',
-    lead: [[0.4, 'tbBraceH', 0.4], [1.0, 'tbHeaveH', 0.6, 'out'], [1.6, 'tbTowerH', 0.6], [2.1, 'ebRoar', 0.5, 'out'], [3.0, 'ebRoarF', 0.9]],
-    blows: [0, 1, 2].map(i => sb2Each(3.9 + i * 0.5, [[0, 'ebWatch', 0.3]], { str: 0.4, sfx: 'sbDrain' })),
+    lead: [[0.4, 'tbBraceH', 0.4], [1.0, 'tbHeaveH', 0.6, 'out'], [1.6, 'tbTowerH', 0.6], [2.1, 'ebRoar', 0.5, 'out'], [2.4, 'ebRoarL', 0.28], [2.72, 'ebRoarR', 0.3], [3.0, 'ebRoarF', 0.28], [3.4, 'ebWatch', 0.36]],
+    blows: [0, 1, 2].map(i => sb2Each(3.9 + i * 0.5, i % 2 ? [[-0.06, 'ebLurch2', 0.27, 'out'], [0, 'ebLurch2', 0.04], [0.16, 'ebCatch2', 0.16, 'in']] : [[-0.06, 'ebLurch', 0.27, 'out'], [0, 'ebLurch', 0.04], [0.16, 'ebCatch', 0.16, 'in']], { str: 0.4, sfx: 'sbDrain' })),
     tail: [[0.5, 'ebStrand', 0.5, 'out'], [1.0, 'ebSway', 0.5], [1.4, 'ebSway2', 0.4], [1.75, 'cpTip', 0.35, 'in'], [2.0, 'cpOver', 0.25, 'lin'], [2.35, 'capsized', 0.35, 'out']], end: 2.4,
   },
   sbRight: {
@@ -71,14 +71,27 @@ Object.assign(MOVES, {
   },
   sbDeep2: {
     name: 'Deepwake', who: 'shellbeast', reach: 122, ult: true, delay: 1.3, banner: true, plan: sb2Row, sbDeep: true,
-    lead: [[0.4, 'Uroar1', 0.4], [1.1, 'Uroar', 0.7, 'out'], [1.9, 'UroarF', 0.8], [2.6, 'Uroar', 0.6], [3.6, 'dwWatch', 0.8]],
-    blows: [0, 1, 2].map(i => sb2Each(4.6 + i * 0.55, [[0, 'dwWatch', 0.2]], { wt: 8, str: 0.7, sfx: 'sbWave' })).concat([
-      { at: 7.2, input: 'guard', wt: 24, str: 2.0, wind: -0.6, sfx: 'sbLeap', body: true, slam: true, sbRide: true,
+    lead: [[0.4, 'Uroar1', 0.4], [1.1, 'Uroar', 0.7, 'out'], [1.9, 'UroarF', 0.8], [2.6, 'Uroar', 0.6], [3.12, 'dwGather', 0.46], [3.6, 'dwWatch', 0.46, 'out']],
+    blows: [0, 1, 2].map(i => sb2Each(4.6 + i * 0.55, [[-0.12, 'dwLift', i ? 0.24 : 0.4, 'out'], [0, 'dwDrop', 0.11, 'in'], [0.17, 'dwDropF', 0.16, 'out']], { wt: 8, str: 0.7, sfx: 'sbWave' })).concat([
+      { at: 7.2, input: 'guard', wt: 24, str: 2.0, wind: -0.6, sfx: 'sbLeap', body: true, slam: true, sbRide: true, goes: true,
         keys: [[-1.0, 'poSink', 0.3, 'out'], [-0.7, 'poCoil', 0.3, 'out'], [-0.4, 'poLeap', 0.3, 'in'], [-0.12, 'poFly', 0.28, 'lin'], [0, 'poHit', 0.12, 'in'], [0.32, 'poHitF', 0.32, 'out']] },
     ]),
     tail: [[0.6, 'recover', 0.5], [1.4, 'turnAway', 0.8], [2.5, 'walkHome', 1.1], [3.3, 'homeTurn', 0.8, 'out']], end: 3.35,
   },
 });
+// (v0.89.1, plan 43) the body kept moving in two of its older moves (their times, hits and tells are js/shellbeast-moves.js's):
+// Tidebreak lay flat for a second and a half while the brine came down, and Brine Shot stood with its head up as long
+{
+  const tb = MOVES.sbTideFall, bs = MOVES.sbBrine, sn = MOVES.sbSnap;
+  // (rising, it totters on its hind legs, back and then forward, before it has its balance)
+  if (MOVES.sbTideUp) MOVES.sbTideUp.lead = MOVES.sbTideUp.lead.filter(k => k[1] !== 'tbHoldH').concat([[1.7, 'tbReel', 0.3, 'out'], [1.98, 'tbReel2', 0.28], [2.3, 'tbHoldH', 0.32, 'out']]);
+  if (sn) sn.blows[0].keys = [[-0.8, 'snEye', 0.15], [-0.48, 'snBack1', 0.32, 'out'], [-0.16, 'snBack1b', 0.32], [0, 'snap1', 0.13, 'in'], [0.12, 'snRe1', 0.12, 'out']];
+  if (tb) {
+    tb.lead = tb.lead.filter(k => k[1] !== 'tbF').concat([[1.93, 'tbBounce', 0.13, 'out'], [2.14, 'tbSlump', 0.21, 'in']]);
+    tb.blows.forEach((b, i) => { b.keys = (i ? [] : [[-0.3, 'tbF', 0.25]]).concat(i % 2 ? [[-0.08, 'tbGasp2', 0.2, 'out'], [0.12, 'tbSlump2', 0.2, 'in']] : [[-0.08, 'tbGasp', 0.2, 'out'], [0.12, 'tbSlump', 0.2, 'in']]); b.keys.splice(-1, 0, [0, i % 2 ? 'tbGasp2' : 'tbGasp', 0.06]); b.keys[b.keys.length - 1][2] = 0.12; });
+  }
+  if (bs) bs.blows[0].keys = [[-2.7, 'bsDraw', 0.5, 'out'], [-2.42, 'bsGulp', 0.26], [-2.08, 'bsDraw', 0.34, 'out'], [-1.82, 'bsGulp2', 0.24], [-1.46, 'bsHold', 0.36, 'out'], [-1.22, 'bsGulp2', 0.22], [-0.86, 'bsHold2', 0.36, 'out'], [-0.62, 'bsSqueeze', 0.24], [-0.42, 'bsThrow', 0.12, 'in'], [-0.24, 'bsKick', 0.17, 'out'], [0, 'bsAfter', 0.24], [0.4, 'bsAfter2', 0.4, 'out']];
+}
 
 // ---------------------------------------------------------------- the engine: the tide, the capsize, the phases
 const sb2On = u => !!(u && u.kind === 'shellbeast' && KITS.shellbeast && KITS.shellbeast.tide);

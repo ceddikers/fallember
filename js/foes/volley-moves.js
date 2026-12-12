@@ -55,7 +55,7 @@ Object.assign(MOVES, {
   },
   // ---- the Duskwing: Feather Storm (the whole party)
   dwStorm: {
-    name: 'Feather Storm', who: 'duskwing', ranged: true, spread: 'row', delay: 1.2,
+    name: 'Feather Storm', who: 'duskwing', ranged: true, spread: 'row', mix: true, delay: 1.2,
     lead: [[0.24, 'gaLift', 0.24], [0.66, 'gaCock', 0.42, 'out']],
     volley: { start: 0.9, rest: 1.0, fly: 0.26,
       pats: [[0, 0.25, 0.5, 0.75], [0, 0.25, 0.5, 1.0], [0, 0.5, 0.75, 1.0], [0, 0.25, 0.75, 1.0]],

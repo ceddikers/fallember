@@ -12,7 +12,9 @@
 <script src="../js/gc/hunter.js"></script>
 <script src="../js/lens.js"></script>
 <script src="../js/ui.js"></script>
+<script src="../js/uikit.js"></script>
 <script src="../js/portraits-data.js"></script>
+<script src="../js/portraits-bust.js"></script><script src="../js/art2-data.js"></script>
 <script src="../js/logo-data.js"></script>
 <script src="../js/portraits.js"></script>
 <script src="../js/sfx.js"></script>
@@ -34,6 +36,7 @@
 <script src="../js/items.js"></script>
 <script src="../js/gear.js"></script>
 <script src="../js/weapons.js"></script>
+<script src="../js/weapons-ash.js"></script>
 <script src="../js/run.js"></script>
 <script src="../js/runmap.js"></script>
 <script src="../js/boonicons.js"></script>
@@ -66,8 +69,14 @@
 <script src="../js/plus/archer-lore.js"></script>
 <script src="../js/plus/healer.js"></script>
 <script src="../js/view.js"></script>
+<script src="../js/echofx.js"></script>
 <script src="../js/glossary.js"></script>
 <script src="../js/main.js"></script>
+<script src="../js/ui2-town.js"></script>
+<script src="../js/ui2-gear.js"></script>
+<script src="../js/ui2-run.js"></script>
+<script src="../js/ui2-fight.js"></script>
+<script src="../js/ui2-words.js"></script>
 <script>
 'use strict';
 // (v0.41.0) Every weapon on its owner (js/weapons.js): ?who=hero|mage|duelist|archer|healer (default all) &z=3
@@ -79,7 +88,7 @@ const KINDS = Q.get('who') ? Q.get('who').split(',') : ['hero', 'mage', 'duelist
 const cells = [];
 for (const k of KINDS) {
   const ids = (k === 'hero' ? [null] : [LOOK_NONE[k]]).concat(Object.keys(GEAR).filter(id => GEAR[id].slot === 'weapon' && (GEAR[id].who || 'hero') === k));
-  for (const id of ids) cells.push([k, id]);
+  for (const id of ids) if (!Q.get('ids') || Q.get('ids').split(',').includes(id)) cells.push([k, id]);
 }
 const COLS = +(Q.get('cols') || 6), cellW = 76, cellH = 80, ox = 34, rows = Math.ceil(cells.length / COLS);
 const sheet = document.createElement('canvas'); sheet.width = COLS * cellW * Z + 40; sheet.height = rows * (cellH * Z + 30) + 40;

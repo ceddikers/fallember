@@ -1,5 +1,5 @@
 'use strict';
-// PAIR AREAS, round two (v0.70.0, docs/plan/26-pair-scenes.md): the Cloud Sea (hero + archer: Sunfall) and the
+// PAIR AREAS, round two (v0.70.0, docs/plan/done/26-pair-scenes.md): the Cloud Sea (hero + archer: Sunfall) and the
 // Flower Field (hero + healer: Dawnbreak). Fields like any other (FIELDS, FIELD_ANIM): painted once, moving parts
 // drawn every frame.
 

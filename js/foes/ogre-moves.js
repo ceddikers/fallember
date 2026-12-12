@@ -25,7 +25,7 @@ Object.assign(MOVES, {
   // ---- Nail Driver (54 off: the club's head lands on them): the blows at 2.3, 3.2 and 3.78
   ogDrive: {
     name: 'Nail Driver', who: 'ogre', reach: 54, delay: 1.4,
-    lead: [[0.45, 'walk1', 0.45], [0.9, 'walk2', 0.45, 'lin'], [1.25, 'ndRaise', 0.35, 'out'], [1.6, 'ndHigh', 0.35], [1.9, 'ndHigh2', 0.3]],
+    lead: [[0.45, 'walk1', 0.45], [0.9, 'walk2', 0.45, 'lin'], [1.22, 'ndRaise', 0.32, 'out'], [1.5, 'ndHeft', 0.28], [1.76, 'ndHigh', 0.24, 'out'], [1.9, 'ndHigh2', 0.14]],
     blows: [
       { at: 2.3, input: 'guard', wt: 6, str: 1.1, wind: -0.4, sfx: 'ogSwoosh', body: true, drive: 1,
         keys: [[-0.24, 'ndCock', 0.16, 'out'], [0, 'ndHit', 0.12, 'in'], [0.2, 'ndHitF', 0.2, 'out']] },
@@ -42,7 +42,7 @@ Object.assign(MOVES, {
   // it follows through round his far shoulder (ws3F, in the tail)
   ogSweep: {
     name: 'Wide Swing', who: 'ogre', reach: 36, spread: 'sweep', planted: true, delay: 1.4,
-    lead: [[0.5, 'wsDrag1', 0.5], [1.0, 'wsDrag2', 0.5, 'lin'], [1.3, 'wsSet', 0.3, 'out'], [1.7, 'wsCoil', 0.4, 'out'], [2.0, 'wsCoil2', 0.3]],
+    lead: [[0.5, 'wsDrag1', 0.5], [1.0, 'wsDrag2', 0.5, 'lin'], [1.24, 'wsSet', 0.24, 'out'], [1.52, 'wsRock', 0.28], [1.8, 'wsCoil', 0.28, 'out'], [2.0, 'wsCoil2', 0.2]],
     blows: [
       { at: 2.36, input: 'guard', wt: 7, str: 1.35, wind: -0.3, body: true, sweep: 1, pass: 0, slot: 0,
         keys: [[-0.18, 'wsGo', 0.18, 'in'], [0, 'ws1', 0.18, 'lin'], [0.16, 'ws12', 0.16, 'lin']] },

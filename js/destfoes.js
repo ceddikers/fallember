@@ -9,6 +9,12 @@
 
 // foes an act has beyond its pools: the rare runaway, the event fights and the ambusher
 const DEST_EXTRA = { 1: ['quickscale'], 2: ['hunter', 'rival', 'quickscale'], 3: ['hunter', 'sable', 'quickscale'] };
+// (plan 44) what a road boss hands over when beaten, instead of materials: all of it is found with the first win
+const ROAD_GIVES = { inkmaster: ['relic_longBrush', 'heartstone'], sixshot: ['relic_sixer', 'heartstone'] };
+const ROAD_BOSS = { inkmaster: true, sixshot: true };
+const destDrops = k => dropsOfFoe(k).concat(ROAD_GIVES[k] || []);
+const destGot = (k, i) => { const s = Bank.seen[k]; return !!(s && ((s.drops && s.drops[i]) || ((ROAD_GIVES[k] || []).includes(i) && s.felled))); };
+const destItem = i => (ITEMS[i].gear ? GEAR[ITEMS[i].gear].name : ITEMS[i].name);
 const DEST_SKIP = { slamp: true };          // (the Stranger's lamps: part of his fight)
 
 function destKinds(id) {
@@ -22,6 +28,8 @@ function destKinds(id) {
 }
 
 // a foe's head and shoulders: its standing pose drawn once, cropped to the top of the body round its head
+// (a foe holding something long out to one side: the part of its picture to fit the card to, [left, right, top])
+const DEST_BUST = { inkmaster: [4, 29, 14] };
 const destBusts = {};
 function destBust(kind, W, H) {
   const key = kind + ',' + W + ',' + H;
@@ -33,6 +41,7 @@ function destBust(kind, W, H) {
     const w = st.w, h = st.h, d = st.c.getContext('2d').getImageData(0, 0, w, h).data, on = (x, y) => d[(y * w + x) * 4 + 3] > 40;
     let top = h, bot = -1, l = w, r = -1;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y)) { if (y < top) top = y; if (y > bot) bot = y; if (x < l) l = x; if (x > r) r = x; }
+    const B = DEST_BUST[kind]; if (B) { l = B[0]; r = B[1]; top = B[2]; }
     if (bot >= 0) {
       // fit to the card's width (never more than twice size), and show the top of the body: at least its upper
       // half, its head near the card's top edge
@@ -53,12 +62,13 @@ function destBust(kind, W, H) {
 Object.assign(Town, {
   drawDest(id, x, y, tw, open) {
     const kinds = destKinds(id), g = UI.g, m = App.mouse;
-    const met = kinds.filter(k => metKind(k)), drops = kinds.flatMap(k => (DROPS_OF[k] || []).map(i => [k, i]));
-    const found = drops.filter(([k, i]) => Bank.seen[k] && Bank.seen[k].drops && Bank.seen[k].drops[i]).length;
+    const met = kinds.filter(k => metKind(k)), drops = kinds.flatMap(k => destDrops(k).map(i => [k, i]));
+    const found = drops.filter(([k, i]) => destGot(k, i)).length;
     uiText('FOES HERE', x, y, { color: HY.hot[2], track: 2 });
     uiText('met ' + met.length + ' of ' + kinds.length + '  ·  drops found ' + found + ' of ' + drops.length, x + tw, y, { color: HY.dim, align: 'right' });
     y += 8;
-    const cols = 5, gap = 5, cw = Math.floor((tw - gap * (cols - 1)) / cols), bh = 38, ch = bh + 11;
+    const cols = kinds.length > 10 ? 6 : 5, gap = 5,          // (a third row would push what it drops off the panel)
+       cw = Math.floor((tw - gap * (cols - 1)) / cols), bh = 38, ch = bh + 11;
     let lit = null;
     kinds.forEach((k, i) => {
       const cx = x + (i % cols) * (cw + gap), cy = y + Math.floor(i / cols) * (ch + 4), seen = metKind(k);
@@ -76,13 +86,14 @@ Object.assign(Town, {
         const b = destBust(k, cw, bh);
         if (b) g.drawImage(b, cx, cy);
       } else uiText('?', cx + cw / 2, cy + bh / 2 + 4, { font: 'M', color: over ? HY.cream : HY.faint, align: 'center' });
-      if (seen && (ELITE_KIND[k] || KITS[k].boss)) uiText(KITS[k].boss ? 'BOSS' : 'ELITE', cx + 3, cy + 8, { color: KITS[k].boss ? '#ff9a6a' : HY.gold, edge: 'line' });
+      const boss = KITS[k].boss || ROAD_BOSS[k];
+      if (seen && (ELITE_KIND[k] || boss)) uiText(boss ? 'BOSS' : 'ELITE', cx + 3, cy + 8, { color: boss ? '#ff9a6a' : HY.gold, edge: 'line' });
       // one pip per drop: its colour once found
-      const D = seen ? DROPS_OF[k] || [] : [], got = (Bank.seen[k] && Bank.seen[k].drops) || {};
+      const D = seen ? destDrops(k) : [];
       D.forEach((id2, j) => {
         const px = cx + cw / 2 - (D.length * 8 - 2) / 2 + j * 8, py = cy + bh + 4;
         uiBox(px - 1, py - 1, 8, 8, '#0a0607');
-        uiBox(px, py, 6, 6, got[id2] ? RARITY[ITEMS[id2].rar].col : '#2a2226');
+        uiBox(px, py, 6, 6, destGot(k, id2) ? RARITY[ITEMS[id2].rar].col : '#2a2226');
       });
       if (!seen) uiText('?', cx + cw / 2, cy + bh + 10, { color: HY.faint, align: 'center' });
       g.restore();
@@ -93,14 +104,15 @@ Object.assign(Town, {
     if (!lit) { uiWrap(met.length < kinds.length ? 'Point at a foe to see what it drops. A ? is a foe not met yet.' : 'Point at a foe to see what it drops.', x, fy, tw, { color: HY.dim }); return; }
     if (!metKind(lit)) { uiText('? ? ?', x, fy, { color: HY.faint }); uiWrap('Not met yet. Its drops show once you fight it.', x, fy + 13, tw, { color: HY.faint }); return; }
     uiText(KITS[lit].name.toUpperCase(), x, fy, { color: HY.hot[2], track: 1 });
-    const D = DROPS_OF[lit] || [], got = (Bank.seen[lit] && Bank.seen[lit].drops) || {};
+    const D = destDrops(lit);
     fy += 13;
+    if (ROAD_GIVES[lit]) fy = uiWrap(lit === 'sixshot' ? 'Met at a road event. He gives these when you beat him.' : 'Met at a road event. She gives these when you beat her.', x, fy, tw, { color: HY.dim }) + 2;
     if (!D.length) { uiText('Drops no materials.', x, fy, { color: HY.dim }); return; }
     for (const id2 of D) {
-      const I = ITEMS[id2], s = got[id2];
+      const I = ITEMS[id2], s = destGot(lit, id2);
       uiGems(x + (I.rar - 1) * 5, fy - 6, I.rar);
-      uiText(s ? I.name : '? ? ?', x + I.rar * 5 + 4, fy, { color: s ? RARITY[I.rar].col : HY.faint });
-      uiText(s ? 'have ' + (Bank.items[id2] || 0) : 'not found yet', x + tw, fy, { color: s ? HY.dim : HY.faint, align: 'right' });
+      uiText(s ? destItem(id2) : '? ? ?', x + I.rar * 5 + 4, fy, { color: s ? RARITY[I.rar].col : HY.faint });
+      uiText(s ? (I.gear ? 'yours' : 'have ' + (Bank.items[id2] || 0)) : 'not found yet', x + tw, fy, { color: s ? HY.dim : HY.faint, align: 'right' });
       fy += 11;
     }
   },

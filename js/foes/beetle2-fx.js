@@ -731,3 +731,131 @@ Object.assign(SOUNDS, {
   cbShake(S, t) { S.debris(t, 7, 0.35, 800, 2400, 0.03); S.scrape(t, { dur: 0.35, f0: 700, f1: 500, q: 2, gain: 0.05, flutter: 26, peak: 0.3 }); },
   cbDie(S, t) { S.noise(t, 1.5, { filter: 'highpass', f0: 3200, f1: 900, gain: 0.07, attack: 0.05 }); S.tone(t, 1.3, { type: 'sawtooth', f0: 90, f1: 45, gain: 0.05, attack: 0.1 }); S.fire(t, { dur: 0.9, f0: 900, fp: 1200, f1: 150, gain: 0.08, attack: 0.02, peak: 0.05, lick: 3 }); },
 });
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) THE BEETLE'S RENEWAL
+// Its signature: molten slag under a black crust, coal smoke, and steam that billows. Uses A2FX (jackal2-fx.js).
+if (A1FX.on) {
+  const H5 = A2FX.HOT, COAL = ['#c4aa98', '#86706a', '#54434a', '#30242c', '#150e13'], sd = t => Math.floor(t * 41) & 255;
+  const blast = o => Fx.kind('a2Blast', Object.assign({ floor: true, life: 0.8, seed: 1, T: COAL }, o)), burn = (x, y, r, t0, o) => Fx.kind('a2Burn', Object.assign({ x, y: y + 1, r, t0, life: 2.6, hot: 1.2, seed: sd(t0) }, o));
+
+  // whoever is struck next: one steady ring of embers under them. It used to close in as the blow came, and a mark
+  // says who, never when.
+  FX_KINDS.cb2CueF = (q, e) => { for (let i = 0; i < 26; i++) { if (i % 13 > 9) continue; const an = i / 26 * TAU, x = e.x + Math.cos(an) * 16, y = e.y + Math.sin(an) * 5.6; A1FX.px(q, x, y + 1, '#1a0604', 0.6); A1FX.ln(q, x, y, x + 1, y, i % 3 ? H5[2] : H5[1], 0.8, 1); } };
+
+  // ---- Slag Ball: a gob of slag half as big again. Plates of black crust ride on it, and the melt shows between them.
+
+  const CELL = [[-0.5, -0.55], [0.35, -0.75], [0.75, 0.05], [0.1, -0.05], [-0.75, 0.2], [-0.2, 0.75], [0.55, 0.65]];
+  cb2DrawBall = function (q, x, y, R, ang, glow, cool = 0) {
+    R *= 1.55; y -= R * 0.34; const X = Math.round(x), Y = Math.round(y), r = Math.ceil(R * 1.2), c = Math.cos(ang), s = Math.sin(ang), SL = CB2_SLAG;
+    for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+      const a = (i * c + j * s) / R, b = (-i * s + j * c) / R, d = Math.hypot(a, b), edge = 0.95 + 0.09 * Math.sin(Math.atan2(b, a) * 2 + 1) + 0.04 * Math.sin(Math.atan2(b, a) * 5); if (d > edge) continue;
+      let n1 = 9, n2 = 9, id = 0; for (let k = 0; k < CELL.length; k++) { const z = Math.hypot(a - CELL[k][0], b - CELL[k][1]); if (z < n1) { n2 = n1; n1 = z; id = k; } else if (z < n2) n2 = z; }
+      const seam = n2 - n1 + (A2FX.vn(a * 2.2 + 5, b * 2.2 + 5, 4) < 0.42 ? 0.13 : 0), lit = (-i * 0.5 - j * 0.8) / R, w = 0.15 - 0.07 * cool;
+      q.fillStyle = d > edge - 0.1 ? SL[0] : seam < w * 0.45 ? SL[cool > 0.6 ? 4 : cool > 0.3 ? 5 : 7] : seam < w ? SL[cool > 0.6 ? 3 : 5] : seam < w * 1.5 ? SL[4 - (cool > 0.5 ? 2 : 0)] : lit > 0.42 ? '#6a4636' : lit > 0.05 ? SL[3] : hash2(id, 3, 1) < 0.4 ? SL[1] : SL[2]; q.fillRect(X + i, Y + j, 1, 1);
+    }
+  };
+  // the coal smoke and fire it drags behind it
+  FX_KINDS.cbSlagTail = (q, e, u, dt, t) => {
+    const P = []; for (let i = 0; i <= 12; i++) { const T = t - i * 0.018; if (T < e.pl.kick) break; const b = cb2BallAt(e.pl, T); if (!b || b.rolled) break; P.push([b.x, b.y - 2 * b.size]); }
+    if (P.length > 3) A2FX.stream(q, P, { w: 9 * (cb2BallAt(e.pl, t) || { size: 1 }).size, t, seed: 7, T: COAL, hot: 0.6 });
+  };
+  // gobs of slag thrown off: they fall, splash flat and go out
+  FX_KINDS.cbGobs = (q, e, u, dt) => {
+    for (let i = 0; i < e.n; i++) {
+      const h = k => hash2(i, k, e.seed), vx = (h(1) - 0.5) * (e.sp || 130) + (e.dir || 0) * 30, vy = -60 - h(2) * 90, f = e.fy - 2 + h(3) * 6, tl = (-vy + Math.sqrt(vy * vy + 2 * 420 * Math.max(0, f - e.y))) / 420, s = 2 + h(4) * 1.8;
+      if (dt < tl) { const x = e.x + vx * dt, y = e.y + vy * dt + 210 * dt * dt, b = Math.max(0, dt - 0.04), x1 = e.x + vx * b, y1 = e.y + vy * b + 210 * b * b; A1FX.ln(q, x1, y1, x, y, H5[3], 1, 2); A1FX.chunk(q, x, y, s, i, [SLG[0], H5[3], H5[2], H5[0]]); }
+      else { const g = dt - tl, out = clamp((g - 0.5) / 0.5, 0, 1), x = Math.round(e.x + vx * tl), w = Math.round(s * 0.75 * (1 - out)), Y = Math.round(f); if (w < 1) continue; q.fillStyle = SLG[0]; q.fillRect(x - w - 1, Y, w * 2 + 2, 1); q.fillRect(x - w, Y - 1, w * 2, 3); q.fillStyle = H5[g < 0.1 ? 1 : g < 0.22 ? 2 : g < 0.45 ? 3 : 4]; q.fillRect(x - w, Y, w * 2 - 1, 1); }
+    }
+  };
+  const SLG = CB2_SLAG;
+  FX_FLOOR.add('cbSlagTail');
+
+  // ---- Bellows: the jet with swells running down it, its heart sagging a little as it pours
+  FX_KINDS.cb2Jet = (q, e, u, dt, t) => {
+    const dx = e.x1 - e.x0, dy = e.y1 - e.y0, L2 = dx * dx + dy * dy || 1, kr = clamp((t - e.tA) / (e.tR - e.tA), 0, 1), head = 0.9 * cb2EIn(kr) + 0.1 * kr, tail = t < e.tOff ? 0 : cb2EIn(clamp((t - e.tOff) / 0.26, 0, 1)); if (tail >= 1) return;
+    const kb = t >= e.tP2 && t < e.tL2 + 0.1 ? (t - e.tP2) / (e.tL2 - e.tP2) : -9, fl = Math.max(t >= e.tR ? Math.max(0, 1 - (t - e.tR) / 0.25) : 0, t >= e.tL2 ? Math.max(0, 1 - (t - e.tL2) / 0.3) : 0);
+    const xa = Math.round(Math.min(e.x0, e.x1) - 22), xb = Math.max(e.x0, e.x1) + 20, ya = Math.round(Math.min(e.y0, e.y1) - 50), yb = Math.max(e.y0, e.y1) + 22;
+    skBlaze(q, xa, ya, Math.round(xb - xa), Math.round(yb - ya), (x, y) => {
+      const k = ((x - e.x0) * dx + (y - e.y0) * dy) / L2; if (k < tail - 0.02 || k > head + 0.03) return 0;
+      const sag = Math.sin(k * 11 - t * 24) * 3 * k * (1 - k * 0.5) + Math.sin(k * 4.5 - t * 9) * 3 * k, d = Math.abs(y - e.y0 - dy * k - sag), puff = 0.5 + 0.5 * Math.sin(k * 15 - t * 30);
+      const w = 2.5 + 6 * k + 3.4 * puff * Math.sqrt(k) + 7 * Math.exp(-(((k - kb) / 0.1) ** 2)) + (k > 0.84 ? (k - 0.84) * (40 + 70 * fl) : 0); return d < w ? (0.78 + 0.25 * k) * Math.min(1, 1.7 * (1 - d / w)) : 0;
+    }, { len: 13 + 12 * fl, wind: -0.14 * e.dir, seed: e.seed, t, wisp: 0.6 });
+  };
+  // the floor under the jet, scorched in a long ragged lick
+  FX_KINDS.cbLick = (q, e, u, dt) => {
+    const L = Math.abs(e.x1 - e.x0), d = Math.sign(e.x1 - e.x0), out = clamp((u - 0.6) / 0.4, 0, 1), far = clamp(dt / 0.3, 0, 1) * L;
+    for (let i = 0; i < far; i++) {
+      const k = i / L, w = (1 + 5 * Math.sin(Math.min(1, k * 1.1) * Math.PI * 0.62)) * (0.4 + 1.1 * A2FX.vn(i * 0.16, 1, 3)), heat = clamp(1 - (dt - k * 0.3 - 0.75) / 0.8, 0, 1), y0 = lerp(e.y0, e.y1, k) + (A2FX.vn(i * 0.08, 6, 3) - 0.5) * 4;
+      for (let j = -Math.ceil(w * 0.6); j <= w * 0.6; j++) { const n = A2FX.vn(i * 0.13, j * 0.55 + 30, 8), v = Math.abs(j) / (w * 0.6 + 0.1); if (n < 0.1 + out * 0.95 + v * 0.22) continue; const ht = heat * 1.15 - v * 0.5 - (1 - n) * 0.55; q.globalAlpha = 0.78; q.fillStyle = ht > 0.12 ? H5[ht > 0.6 ? 2 : ht > 0.36 ? 3 : 4] : '#150d10'; q.fillRect(Math.round(e.x0 + d * i), Math.round(y0 + j), 1, 1); }
+    }
+    q.globalAlpha = 1;
+  };
+  FX_FLOOR.add('cbLick');
+
+  // ---- Steam Whistle: three needles out of the holes in its side, running together into one cloud that rolls over them
+  FX_KINDS.cb2Steam = (q, e, u, dt) => {
+    if (dt > e.reach + 0.12) return; const h = clamp(dt / (e.reach * 0.7), 0, 1), b = clamp((dt - e.reach) / 0.12, 0, 1), dx = e.x1 - e.x0, dy = e.y1 - e.y0, a = 0.34 * b, z = 0.42 * h; if (z <= a) return;
+    A1FX.poly(q, [[e.x0 + dx * a, e.y0 + dy * a], [e.x0 + dx * z, e.y0 + dy * z - 3.2 * h], [e.x0 + dx * z, e.y0 + dy * z + 3.2 * h]], '#b4c8d4', 0.9); A1FX.ln(q, e.x0 + dx * a, e.y0 + dy * a, e.x0 + dx * z * 0.8, e.y0 + dy * z * 0.8, '#ffffff', 1, 1.6);
+  };
+  FX_KINDS.cbSteamRoll = (q, e, u, dt) => {
+    const N = 13, f = Math.min(N - 1, Math.floor(u * N)), dx = Math.round(e.x1 - e.x0), dy = Math.round(e.y1 - e.y0), x0 = Math.min(0, dx) - 34, y0 = Math.min(0, dy) - 46, w = Math.abs(dx) + 68, h = Math.abs(dy) + 72;
+    const c = A2FX.keep(['st', dx, dy, e.sd, f].join(), x0, y0, w, h, put => {
+      const s = (f + 0.6) / N * e.life, head = clamp(s / e.reach, 0, 1), go = clamp((s - e.reach) / (e.life - e.reach), 0, 1), L = [];
+      for (let i = 0; i < 64; i++) { const r = j => hash2(i, j, e.sd * 7), k = (i + r(6)) / 64; if (k > head || k < go * 1.05 - 0.12) continue; const W = 3 + 15 * Math.pow(k, 0.8) * (1 + 0.5 * go), o = (r(3) - 0.5) * 2, R = W * (0.3 + 0.5 * r(1) * (1 - Math.abs(o) * 0.5)) + 1; L.push([dx * k - (dx < 0 ? 1 : -1) * go * 14 * r(5), dy * k + o * W * 0.75 + Math.sin(k * 9 + e.sd) * 3 * k - go * 20 * r(4) * (0.4 + k), R]); }
+      if (head >= 1) for (let i = 0; i < 7; i++) { const an = (i / 7 * 260 - 220) * D2R, g = easeOut(clamp(go * 2.4, 0, 1)); L.push([dx + Math.cos(an) * 15 * g, dy + Math.sin(an) * 14 * g - go * 10, (5 + 4.5 * hash2(i, 9, e.sd)) * (0.5 + 0.5 * g)]); }
+      if (L.length) A2FX.paintCloud(put, x0, y0, w, h, L, A2FX.STEAM, clamp((go - 0.35) / 0.65, 0, 1), null, e.sd + 60);
+    });
+    q.globalAlpha = u > 0.8 ? 0.55 : 0.92; q.drawImage(c.cv, Math.round(e.x0) + x0, Math.round(e.y0) + y0); q.globalAlpha = 1;
+  };
+  FX_FLOOR.add('cbSteamRoll');
+
+  // ---- Brand Toss: the horn drips as it heats, and the burst where it hooks them
+  FX_KINDS.cbHornDrip = (q, e, u, dt, t) => {
+    const a = e.a, T = Math.min(t, e.tEnd), n = Math.floor((T - e.t0) / 0.075);
+    for (let i = Math.max(0, n - 9); i <= n; i++) { const tb = e.t0 + i * 0.075, g = t - tb; if (g < 0 || g > 0.6 || hash2(i, 4, 8) > (tb - a.t0) * 0.24) continue; const K = cb2At(View, a, tb), x = K.x + K.pts.horn.x + (hash2(i, 1, 8) - 0.3) * 10, y0 = K.y + K.pts.horn.y, y = y0 + 190 * g * g, fy = a.actor.y + 3; if (y < fy) { A1FX.ln(q, x, y - 1 - g * 5, x, y, H5[3], 1, 1); q.fillStyle = H5[g < 0.2 ? 0 : 1]; q.fillRect(Math.round(x), Math.round(y), 2, 2); } else A1FX.ln(q, x - 2, fy, x + 2, fy, H5[g < 0.4 ? 2 : 4], 1, 1); }
+  };
+
+  // ---- its body: in Slag Ball it only stood on its head. Now it heaves the ball back and forth with its whole
+  // weight, sinks onto it, and the kick lifts it off its front feet.
+  const P = { sbRoll1: { pitch: -25, lift: 10, fwd: 2, horn: -16, hk: 0.45 }, sbRoll2: { pitch: -38, lift: 6, fwd: -3, horn: -28, hk: -0.3 }, sbCoil: { pitch: -43, lift: 4, fwd: -4, horn: -32, hk: -0.7 }, sbKick: { pitch: -15, lift: 15, fwd: 6, horn: -4, hk: 1.45 }, sbKickF: { pitch: -24, lift: 8, fwd: 3, horn: -20, hk: 1.1 }, sbWatch: { pitch: -30, lift: 9, fwd: 0, horn: -14, hk: 0.5 } };
+  for (const k in P) CB_POSES[k] = cbPose(Object.assign({}, CB2_POSES[k], P[k]));
+
+  const ax43 = ART.beetle.actFx;
+  ART.beetle.actFx = function (V, a, t, due, dir) {
+    ax43.call(this, V, a, t, due, dir);
+    const id = a.id, T0 = a.t0, tg = a.target, H = a.actor, av = V.of(H), live = i => !(a.done && i >= a.bi); if (!av) return;
+    if (id === 'cbBellows') {
+      const K0 = a.move.cbJet;
+      if (due('43lick', T0 + K0.t0 + 0.06)) Fx.kind('cbLick', { x0: H.x + dir * 34, y0: H.y + 1, x1: tg.x - dir * 4, y1: tg.y + 2, t0: T0 + K0.t0 + 0.06, life: 3.4 });
+      if (due('43drop', T0 + 1.2)) { for (const z of [-1, 1]) Fx.kind('a2Bank', { x: H.x + z * 20, y: H.y + 2, w: 14, r: 5, dir: z, T: COAL, t0: T0 + 1.2, life: 0.8, seed: 2 + z }); }
+      a.blows.forEach((b, i) => { if (!live(i)) return; if (due('43jh' + i, b.L)) { const c = A1FX.hit(V, a, b, dir, 18, -6); if (!c) return; blast({ x: c.x, y: c.y, R: 27 + 8 * i, a0: -215, a1: 35, n: 12, t0: b.L, seed: 2 + i, hot: 1.25 }); Fx.kind('cbGobs', { x: c.x, y: c.y, fy: c.fy, n: 7 + i * 3, dir, seed: 14 + i, t0: b.L, life: 1.5 }); burn(c.fx, c.fy, 15 + i * 4, b.L + 0.06); } });
+      const l = a.blows[1]; if (l && due('43js', T0 + K0.off + 0.15)) { const m = cb2At(V, a, T0 + K0.off + 0.2); blast({ x: m.x + m.pts.mouth.x, y: m.y + m.pts.mouth.y, R: 13, a0: dir < 0 ? -200 : -50, a1: dir < 0 ? -130 : 20, n: 5, hot: 0.4, t0: T0 + K0.off + 0.15, life: 0.8, seed: 2 }); }
+    }
+    if (id === 'cbSlag' && a.cbPl) {
+      const pl = a.cbPl;
+      if (due('43well', T0 + 0.6)) { burn(pl.P0.x, H.y, 13, T0 + 0.6, { life: 3.4, hot: 2 }); Fx.kind('cbGobs', { x: pl.P0.x, y: H.y - 6, fy: H.y, n: 6, sp: 70, seed: 3, t0: T0 + 0.64, life: 1.5 }); }
+      if (due('43kick', pl.kick)) { Fx.kind('cbSlagTail', { pl, t0: pl.kick, life: pl.end - pl.kick }); blast({ x: pl.P0.x, y: H.y, R: 26, a0: -165, a1: -15, n: 9, t0: pl.kick, seed: 3, hot: 0.9 }); Fx.kind('cbGobs', { x: pl.P0.x, y: H.y - 8, fy: H.y, n: 8, dir: -dir, seed: 8, t0: pl.kick, life: 1.5 }); }
+      pl.hits.forEach((h, i) => { const b = a.blows[i]; if (!b || !live(i)) return; if (due('43sh' + i, h.t)) { blast({ x: h.x, y: h.y, R: 29 - i * 3, a0: -210, a1: 30, n: 11, t0: h.t, seed: 1 + i, hot: 1.2 }); Fx.kind('cbGobs', { x: h.x, y: h.y, fy: (b.tgt || tg).y, n: 9, dir, seed: 30 + i, t0: h.t, life: 1.5 }); } });
+      pl.dents.forEach((d, i) => { if (due('43sd' + i, d.t)) { burn(d.x, d.y, 12 * d.size, d.t, { life: 3, hot: 1.5 }); blast({ x: d.x, y: d.y, R: 15 * d.size, sq: 0.75, n: 7, t0: d.t, seed: 2, hot: 0.8, life: 0.6 }); } });
+    }
+    if (id === 'cbBrand') {
+      const b = a.blows[0], L = b ? b.L : T0 + 2.4, ok = b && b.grade && !cb2Blocked(b);
+      if (due('43drip', T0 + 1.05)) Fx.kind('cbHornDrip', { a, tEnd: L, t0: T0 + 1.05, life: L - T0 - 0.5 });
+      if (b && live(0) && due('43hook', L)) { const c = A1FX.hit(V, a, b, dir, 14, 4); if (c) { blast({ x: c.x, y: c.y, R: 34, a0: -200, a1: 20, n: 12, t0: L, seed: 3, hot: 1.3 }); Fx.kind('cbGobs', { x: c.x, y: c.y, fy: c.fy, n: 10, dir: -dir, seed: 44, t0: L, life: 1.5 }); burn(c.fx, c.fy, 13, L + 0.05); } }
+      if (ok && due('43down', L + CB2_LAND)) { const x = V.strikeAt(a).x + 54; blast({ x, y: tg.y, R: 34, sq: 0.6, n: 13, t0: L + CB2_LAND, seed: 2, hot: 0.8 }); Fx.kind('cbMelt', { x, y: tg.y + 1, t0: L + CB2_LAND, life: 2 }); }
+    }
+    if (id === 'cbWhistle') a.blows.forEach((b, i) => {
+      if (!live(i)) return; const T = b.L - a.move.cbSteam.lead;
+      if (due('43st' + i, T)) { const K = cb2At(V, a, T), v = K.pts.vents[1] || K.pts.vents[0]; Fx.kind('cbSteamRoll', { x0: K.x + v.x, y0: K.y + v.y, x1: tg.x + 4, y1: tg.y - 17, reach: a.move.cbSteam.lead, sd: i + 1, t0: T, life: i === 2 ? 1 : 0.75 }); }
+      if (i === 2 && due('43sb', b.L + 0.3)) Fx.kind('a2Bank', { x: tg.x + 4, y: tg.y + 1, w: 30, r: 7, T: A2FX.STEAM, dir, t0: b.L + 0.3, life: 1.4, seed: 4 });
+    });
+    if (id === 'cbBlowout') a.blows.forEach((b, i) => {
+      if (!live(i)) return; const T = b.L - a.move.cbRing.lead, g = b.tgt || tg;
+      if (due('43slam' + i, T)) { Fx.kind('cbMelt', { x: H.x - 4, y: H.y + 1, s: 1.2 + i * 0.25, t0: T, life: 1.6 }); for (const z of [-1, 1]) blast({ x: H.x + z * 24, y: H.y, R: 18 + i * 3, a0: z < 0 ? -175 : -75, a1: z < 0 ? -105 : -5, n: 5, t0: T, seed: 2 + z, hot: 0.7, life: 0.65 }); Fx.kind('cbGobs', { x: H.x, y: H.y - 26, fy: H.y + 2, n: 8, sp: 200, seed: 61 + i, t0: T, life: 1.5 }); }
+      if (due('43bh' + i, b.L)) { const c = A1FX.hit(V, a, b, dir, 12, 0); if (c) { blast({ x: c.x, y: c.y + 4, R: 28 + i * 2, n: 11, a0: -205, a1: 25, t0: b.L, seed: 1 + i, hot: 1.3 }); burn(c.fx, c.fy, 16, b.L + 0.05); } }
+    });
+  };
+  // cracks split out of a blow, with the melt showing in them
+  FX_KINDS.cbMelt = (q, e, u, dt) => A1FX.cracks(q, { x: e.x, y: e.y, n: 8, r: 30 * (e.s || 1), a0: 20, grow: 0.12, hot: 0.9, seed: 5 }, u, dt, [H5[1], H5[2], H5[4]]);
+  FX_FLOOR.add('cbMelt');
+}

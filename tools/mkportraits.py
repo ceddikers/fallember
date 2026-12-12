@@ -46,12 +46,13 @@ CAST = [
 ]
 
 
-def clear_bg(im):
+def clear_bg(im, bg=None, tol=22):
     """RGBA: pixels near the background colour, joined to the cell's top or sides, become clear."""
     im = im.convert("RGBA")
     w, h = im.size
     px = im.load()
-    near = lambda c: sum((c[i] - BG[i]) ** 2 for i in range(3)) < 22 ** 2
+    bg = bg or BG
+    near = lambda c: sum((c[i] - bg[i]) ** 2 for i in range(3)) < tol ** 2
     seen, stack = set(), [(x, 0) for x in range(w)] + [(0, y) for y in range(h)] + [(w - 1, y) for y in range(h)]
     while stack:
         x, y = stack.pop()
@@ -113,13 +114,13 @@ def to_palette(tile, pal):
     return q
 
 
-def build(s):
+def build(s, bust=False):
     cols = max(len(c[5].split()) for c in CAST)
     atlas = Image.new("RGBA", (cols * s, len(CAST) * s), (0, 0, 0, 0))
     layout = {}
     for row, (who, sheet, nc, nr, first, moods, facing) in enumerate(CAST):
         moods = moods.split()
-        tiles = [shrink(c, s) for c in cells(sheet, nc, nr, first, len(moods), FRAME.get(who))]
+        tiles = [shrink(c, s) for c in cells(sheet, nc, nr, first, len(moods), None if bust else FRAME.get(who))]
         pal = palette_of(tiles)
         for i, t in enumerate(tiles):
             atlas.paste(to_palette(t, pal), (i * s, row * s))
@@ -225,6 +226,8 @@ def build_art():
 
 def main():
     import json
+    if "--bust" in os.sys.argv:
+        bust_only(); return
     a64, layout = build(64)
     a32, _ = build(32)
     art = build_art()
@@ -248,6 +251,93 @@ def main():
     with open(os.path.join(ROOT, "js", "portraits-data.js"), "w", encoding="utf-8") as f:
         f.write(js)
     print("atlas", a64.size, a32.size, "js", len(js) // 1024, "KB")
+
+
+# (2026-12-11) The talk boxes' cut-outs: each face as a figure standing behind the box, BUST_W x BUST_H art pixels.
+# From the user's round-two sheets (docs/look/portraits/WHO-talk2.webp: head to waist, 4 x 3 or 3 x 2 cells, made from
+# docs/look/talk-art/prompts.md) where there is one; otherwise the old square cell, standing at the foot of the frame.
+BUST_W, BUST_H = 138, 184
+# extra people with a round-two sheet and no old one: (who, sheet, cols, rows, moods, facing)
+BUST_EXTRA = [
+    ("sable", "sable-talk2", 4, 3, "neutral faint laugh contempt intrigued angry surprised bored hurt quiet respect void", 1),
+    ("ashtrader", "ashtrader-talk2", 3, 2, "neutral holdup haggle laugh offended wave", 1),
+    ("siblingB", "sibling-brother-talk2", 4, 3, "neutral smile teasing laugh proud correcting puzzled remembering sad tearful determined peace", 1),
+    ("siblingS", "sibling-sister-talk2", 4, 3, "neutral smile teasing laugh proud correcting puzzled remembering sad tearful determined peace", 1),
+    ("stranger3", "stranger-area3-talk2", 3, 2, "calm sorrowful firm cold draw lantern", 1),
+]
+
+
+def talk2_cells(sheet, cols, rows, n):
+    """The round-two cells, each cleared against its own sheet's background and fitted into BUST_W x BUST_H, feet
+    (the cut at the waist) on the bottom edge."""
+    im = Image.open(os.path.join(SRC, sheet + ".webp")).convert("RGB")
+    cw, ch = im.width / cols, im.height / rows
+    px = im.load()
+    bg = tuple(sorted(px[x, y][i] for x, y in [(4, 4), (im.width - 5, 4), (4, im.height // 2), (im.width - 5, im.height // 2)])[1] for i in range(3))
+    cut = []
+    for k in range(n):
+        c, r = k % cols, k // cols
+        cell = im.crop((round(c * cw + 3), round(r * ch + 3), round((c + 1) * cw - 3), round((r + 1) * ch)))
+        cut.append(clear_bg(cell, bg, 30))
+    # one box round the figure in every cell (so the sheets' own margins don't make one person smaller than another,
+    # and the twelve stay lined up with each other), widened to BUST_W : BUST_H about its middle
+    bx = [c.getchannel("A").getbbox() or (0, 0, c.width, c.height) for c in cut]
+    x0, y0, x1 = min(b[0] for b in bx), min(b[1] for b in bx), max(b[2] for b in bx)
+    y1 = cut[0].height
+    y0 = max(0, y0 - 4)
+    w0, h0 = x1 - x0, y1 - y0
+    if w0 * BUST_H < h0 * BUST_W:
+        need = h0 * BUST_W / BUST_H; mid = (x0 + x1) / 2; x0, x1 = round(mid - need / 2), round(mid + need / 2)
+    out = []
+    for rgba in cut:
+        rgba = rgba.crop((x0, y0, x1, y1))
+        sc = min(BUST_W / rgba.width, BUST_H / rgba.height)
+        w, h = max(1, round(rgba.width * sc)), max(1, round(rgba.height * sc))
+        a = rgba.getchannel("A").resize((w, h), Image.BOX).point(lambda v: 255 if v >= 128 else 0)
+        rgb = Image.new("RGB", rgba.size, bg); rgb.paste(rgba, mask=rgba.getchannel("A"))
+        t = rgb.resize((w, h), Image.BOX).convert("RGBA"); t.putalpha(a)
+        tile = Image.new("RGBA", (BUST_W, BUST_H), (0, 0, 0, 0)); tile.paste(t, ((BUST_W - w) // 2, BUST_H - h))
+        out.append(tile)
+    return out
+
+
+def bust_only():
+    """js/portraits-bust.js: the talk boxes' cut-outs, one row per person, one cell per feeling, in the moods' order."""
+    import json
+    rows = []
+    for (who, sheet, nc, nr, first, moods, facing) in CAST:
+        moods = moods.split()
+        t2 = who + "-talk2"
+        if os.path.exists(os.path.join(SRC, t2 + ".webp")):
+            g = (4, 3) if len(moods) > 6 else (3, 2)
+            tiles = talk2_cells(t2, g[0], g[1], len(moods))
+        else:
+            tiles = []
+            for c in cells(sheet, nc, nr, first, len(moods), None):
+                sq = shrink(c, BUST_W)
+                tile = Image.new("RGBA", (BUST_W, BUST_H), (0, 0, 0, 0)); tile.paste(sq, (0, BUST_H - BUST_W)); tiles.append(tile)
+        rows.append((who, tiles, moods, facing))
+    for (who, sheet, nc, nr, moods, facing) in BUST_EXTRA:
+        moods = moods.split()
+        rows.append((who, talk2_cells(sheet, nc, nr, len(moods)), moods, facing))
+    cols = max(len(r[1]) for r in rows)
+    atlas = Image.new("RGBA", (cols * BUST_W, len(rows) * BUST_H), (0, 0, 0, 0))
+    layout = {}
+    for row, (who, tiles, moods, facing) in enumerate(rows):
+        pal = palette_of(tiles)
+        for i, t in enumerate(tiles):
+            atlas.paste(to_palette(t, pal), (i * BUST_W, row * BUST_H))
+        layout[who] = {"row": row, "face": facing, "moods": moods}
+    big = atlas.resize((atlas.width * 2, atlas.height * 2), Image.NEAREST)
+    bg = Image.new("RGBA", big.size, (24, 18, 22, 255)); bg.alpha_composite(big)
+    bg.save(os.path.join(SRC, "atlas-bust-x2.png"))
+    js = ("// Made by tools/mkportraits.py --bust from docs/look/portraits/*.webp. Do not edit by hand: run it again.\n"
+          "// The talk boxes' cut-outs, %d x %d art pixels a cell, one row per person (PORTRAIT_BUST_LAYOUT).\n" % (BUST_W, BUST_H) +
+          "const PORTRAIT_BUST_LAYOUT = " + json.dumps(layout, separators=(",", ":")) + ";\n"
+          "const PORTRAIT_BUST = '" + data_url(atlas) + "';\n")
+    with open(os.path.join(ROOT, "js", "portraits-bust.js"), "w", encoding="utf-8") as f:
+        f.write(js)
+    print("bust", atlas.size, len(js) // 1024, "KB")
 
 
 if __name__ == "__main__":

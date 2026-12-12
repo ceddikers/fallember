@@ -1,7 +1,7 @@
 'use strict';
 // (plan 37, 2026-12-10) Boons you can feel. The user, after a look at every boon: "are all the boons unique, written in
 // plain english, and do things like change gameplay a bit/make players feel even incrementally stronger?", "compare
-// them to relics from games like slay the spire", then "go ahead and carry out the boon plan" (docs/plan/37).
+// them to relics from games like slay the spire", then "go ahead and carry out the boon plan" (docs/plan/done/37).
 // Here: the boons nobody felt, changed (their rules: engine.js, the plan 37 mods); four cut; counters; run-changers
 // (after an elite or a boss, gold cards); boss boons (after an act's boss: a big gain with a real cost); keepsakes, each
 // its own. Their icons pop over whoever they helped when they fire (js/boonpop.js).
@@ -145,6 +145,7 @@ const b37Left = (s, f) => Object.keys(BOONS).filter(id => f(BOONS[id]) && !BOONS
       const s = Run.s, H = (def.heroes || []).concat(def.bench || []);
       if (s.weary > 0) { s.weary--; for (const h of H) if (s.wearyWho === 'all' || !s.wearyWho || s.wearyWho === h.kind) { h.mods = h.mods || {}; modAdd(h.mods, 'startFocus', -Math.ceil(FOCUS_START / 2)); } }
       if (s.chipped) for (const h of H) if (h.kind === 'hero') { h.mods = h.mods || {}; modAdd(h.mods, 'glassMul', 0.85); }
+      if (s.foesFirst) { s.foesFirst = false; mods = Object.assign({}, mods || {}, { foesFirst: 1 }); }          // (plan 44: time lost standing for the painter)
       if (s.cold) { s.cold = false; mods = Object.assign({}, mods || {}); mods.glassTight = (mods.glassTight || 1) * 0.85; }
     }
     return start0(def, seed, mods, kind);

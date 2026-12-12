@@ -60,14 +60,14 @@ Object.assign(MOVES, {
   // floor, the head swinging across them
   sg2Breath: {
     name: 'Frost Breath', who: 'stag', ranged: true, stay: true, delay: 1.2, el: 'frost', plan: sg2Row, sg2: true,
-    lead: [[0.35, 'stLook', 0.35], [1.2, 'brIn', 0.85, 'out'], [1.6, 'brInH', 0.4], [1.85, 'brOut', 0.25, 'in']],
-    blows: [0, 1, 2, 3].map(i => sg2Beat(2.55 + i * 0.5, [[-0.12, i % 2 ? 'brSwing2' : 'brSwing1', 0.16, 'lin'], [0, i % 2 ? 'brSwing2' : 'brSwing1', 0.05]], { wt: 5, str: 0.15, mag: 0.55, slow: 1, sfx: 'frost', sg2Frost: i })),
+    lead: [[0.35, 'stLook', 0.35], [0.66, 'brDip', 0.31], [1.16, 'brIn', 0.46, 'out'], [1.6, 'brInH', 0.44], [1.85, 'brOut', 0.25, 'in']],
+    blows: [0, 1, 2, 3].map(i => sg2Beat(2.55 + i * 0.5, (i ? [] : [[-0.36, 'brDraw', 0.32]]).concat([[-0.2, i % 2 ? 'brSwing2' : 'brSwing1', 0.14], [0, i % 2 ? 'brPush2' : 'brPush1', 0.2, 'out'], [0.15, i % 2 ? 'brBack2' : 'brBack1', 0.15]]), { wt: 5, str: 0.15, mag: 0.55, slow: 1, sfx: 'frost', sg2Frost: i })),
     tail: [[0.55, 'brEnd', 0.4, 'out'], [1.1, 'idle', 0.55, 'out']], end: 1.1,
   },
   // ---- Antler Sweep: it walks in, lowers the whole crown and swings it through them, side to side
   sg2Sweep: {
-    name: 'Antler Sweep', who: 'stag', reach: 46, delay: 1.1, plan: sg2Row, sg2: true,
-    lead: [[0.3, 'walk1', 0.3, 'in'], [0.7, 'walk2', 0.4, 'lin'], [1.05, 'swLow', 0.35, 'out'], [1.45, 'swCock1', 0.4, 'out']],
+    name: 'Antler Sweep', who: 'stag', walks: true, reach: 46, delay: 1.1, plan: sg2Row, sg2: true,
+    lead: [[0.3, 'walk1', 0.3, 'in'], [0.7, 'walk2', 0.4, 'lin'], [1.05, 'swLow', 0.35, 'out'], [1.36, 'swCock1', 0.31, 'out'], [1.7, 'swWind', 0.34]],
     blows: [0, 1, 2, 3].map(i => sg2Beat(1.95 + i * 0.46, [[-0.12, i % 2 ? 'swCock1' : 'swCock2', 0.12, 'out'], [0, i % 2 ? 'swCut2' : 'swCut1', 0.08, 'in'], [0.14, i % 2 ? 'swCut2F' : 'swCut1F', 0.14, 'out']], { wt: 6, str: 0.55, sg2Arc: i })),
     tail: [[0.5, 'swUp', 0.35, 'out'], [0.84, 'turn', 0.3, 'in'], [1.2, 'walkHome', 0.36, 'lin'], [1.4, 'home', 0.2, 'out']], end: 1.45,
   },
@@ -99,7 +99,7 @@ Object.assign(MOVES, {
 const sg2T0 = a => { const b = a.blows[0]; return b.L - b.def.at; };
 // one blow for each of them standing, the nearest first; the rest dropped
 function sg2Row(F, a) {
-  const row = F.living('hero').slice().sort((p, q) => q.x - p.x), each = a.blows.filter(b => b.def.sg2Each);
+  const row = foeRow(F, F.living('hero'), a), each = a.blows.filter(b => b.def.sg2Each);
   a.blows = a.blows.filter(b => !b.def.sg2Each || each.indexOf(b) < row.length);
   let i = 0; for (const b of a.blows) if (b.def.sg2Each) b.tgt = row[i++];
   a.target = (a.blows.find(b => b.tgt) || {}).tgt || a.target;

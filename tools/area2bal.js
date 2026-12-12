@@ -18,8 +18,9 @@ const a2act = n => n.startsWith(ACTS[4].name) ? 1 : n.startsWith(ACTS[5].name) ?
 const ROWS = [];
 for (const a of [4, 5, 6]) { const E = ACTS[a].enc, LV = lvPar(a - 3, 2);
   E.late.forEach((e, i) => ROWS.push([ACTS[a].name + ': ' + e.name, LV, e, 'fight']));
-  ROWS.push([ACTS[a].name + ': ' + E.elite[0].name, LV, E.elite[0], 'elite']);
+  for (const e of E.elite) ROWS.push([ACTS[a].name + ': ' + e.name, LV, e, 'elite']);
   ROWS.push([ACTS[a].name + ': ' + E.boss[0].name, LV, E.boss[0], 'boss']); }
+ROWS.push(['The Ash Flats: road boss, Six-Shot', lvPar(1, 2) + 1, { name: 'Six-Shot', kinds: ['sixshot'] }, 'elite']);          // (plan 44) built for a level over the act's usual
 const ON = ['mage', 'duelist'], BENCH = ['archer', 'healer'];
 for (const [name, LV, enc, kind] of ROWS) {
   if (ONLY && !name.toLowerCase().includes(ONLY.toLowerCase())) continue;

@@ -18,6 +18,7 @@ const ROWS = [
   ['Rival (duel, act 2)', 'rival', 4, [], []],
   ['White Stag (elite 2)', 'stag', 5, ['mage', 'duelist'], []],
   ['Frozen Bearer (boss 2)', 'bearer', 5, ['mage', 'duelist'], []],
+  ['Ink Master (road, act 2)', 'inkmaster', 6, ['mage', 'duelist'], []],          // (plan 44: met from row 4 of act 2; built for level 6)
   ['Thing on the Roof (elite 3)', 'roof', 7, ['mage', 'duelist'], []],
   ['Bell Wardens (elite 3)', 'warden', 7, ['mage', 'duelist'], []],
   ['Stranger (boss 3)', 'stranger2', 7, ['mage', 'duelist'], []],

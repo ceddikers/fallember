@@ -1,5 +1,5 @@
 'use strict';
-// (v0.39.0) The seven fields still to build from docs/plan/11-fields.md. The user: "go ahead and build all the
+// (v0.39.0) The seven fields still to build from docs/plan/done/11-fields.md. The user: "go ahead and build all the
 // designs!" Same rules as js/fields.js: one floor plane, a quiet mid-light fight band, haze in the back, a dark
 // blurred front, one or two warm lights, and the wound in every outdoor sky.
 

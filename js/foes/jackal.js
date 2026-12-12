@@ -1,5 +1,5 @@
 'use strict';
-// Ash Jackal (area 2 act 1): how it is drawn, how it moves, and its effects. docs/plan/16-monsters.md
+// Ash Jackal (area 2 act 1): how it is drawn, how it moves, and its effects. docs/plan/done/16-monsters.md
 //
 // The design: a pack hunter of the burnt steppe that hides in its own ash. Lean and rangy, not a wolf:
 //  - a narrow deep chest, a waist tucked right up, long thin legs (a jackal's, half a wolf's thickness);

@@ -59,7 +59,7 @@ const vgLamps = F => F.units.filter(u => u.kind === 'keptlamp');
 // a die for this moment of the fight, from the seed (not F.rng: what he picks stays the same whatever the party presses)
 const vgDie = (F, k) => makeRng((Math.imul(F.seed, 2654435761) ^ Math.imul(F.n + 31 + k, 40503)) >>> 0)();
 // the party standing, nearest him first
-const vgRow = F => F.living('hero').slice().sort((p, q) => q.x - p.x || p.id - q.id);
+const vgRow = F => foeRow(F, F.living('hero'));          // (2026-12-10: the one it chose first)
 const vgT0 = a => a.t0;
 // a lantern with nobody in it: dark, down, its turns never come
 function vgDormant(L) { L.down = true; L.hp = 0; L.vgDormant = true; L.keeps = null; L.vgDim = 0; L.fx = {}; L.stag = 0; L.broken = false; L.next = 1e9; }

@@ -427,7 +427,8 @@ FIELDS.tornsky = {
     }
     fieldWound(c, WX, WY, 3.2, '#ffe6b8');
     // a heart of white over the tear, the brightest thing in the picture
-    for (let y = -60; y <= 60; y++) for (let x = -30; x <= 30; x++) { const d = Math.hypot(x / 30, y / 60); if (d < 1 && bayer(WX + x + y * 0.32, WY + y) < (1 - d) * 1.3) put(WX + x + y * 0.32, WY + y, PK(d < 0.4 ? '#ffffff' : '#fff6e2')); }
+    // (v0.89.1, plan 43, sheet C15: lying across, as the tear now does)
+    for (let y = -30; y <= 30; y++) for (let x = -60; x <= 60; x++) { const d = Math.hypot(x / 60, y / 30), yy = WY + y - Math.round(x * 0.07); if (d < 1 && bayer(WX + x, yy) < (1 - d) * 1.3) put(WX + x, yy, PK(d < 0.4 ? '#ffffff' : '#fff6e2')); }
 
     // ---- the islands: far ones small and pale in the light, near ones big and dark against it
     flbIsland(214, 50, 16, 20, { R: ROCK, grass: GRASS, seed: 3, depth: 0.6, roots: 0.15 });
@@ -626,6 +627,15 @@ FLB_ANIM.steppe = {
         faPx(q, x + xx, y + yy, yy > r * 0.2 ? '#6a2416' : '#2a1418');
       }
     }
+    // (v0.89.1, plan 43, sheet C13) streams of ash smoke drifting low across the burnt land
+    faWisp(q, t, 100, 178, 110, 4, 6, ['#8a6a62', '#4a3236', '#24181c']); faWisp(q, t, 470, 168, 80, 5, 4, ['#8a6a62', '#4a3236', '#24181c']);
+    // (the thick of the ash is behind the fighters, so it never hides them; only a little comes down in front)
+    faAsh(q, t, { seed: 1665, n: 130, big: 42, near: 0.6, dark: 0.35, wind: 9, fall: 13, sway: 8, y0: -10, y1: AH, embers: 18, bigE: 9, rise: 14, life: 5 });
+  },
+  // (v0.89.1, plan 43, sheet C13) grey ash coming down like slow snow, tumbling, and a few embers falling with it
+  // from the wound, cooling to ash on the way (the soft heat haze below stays)
+  front(q, t) {
+    faAsh(q, t, { seed: 1661, n: 32, near: 0.35, dark: 0.45, wind: 7, fall: 9, sway: 6, y0: -10, y1: AH, embers: 5, rise: 12, life: 5 });
   },
   // the embers falling from the wound like slow snow: one soft drifting haze of heat, never specks
   glow(g, t) {
@@ -633,8 +643,8 @@ FLB_ANIM.steppe = {
     for (const [i, p] of [[60, 322], [80, 244], [560, 336], [600, 240], [220, 354], [440, 354]].entries()) faBlob(g, p[0], p[1], 40, [255, 110, 40], 0.14 * pulse(i));
     faBlob(g, 500, 188, 16, [255, 170, 80], 0.32 * faFlick(t, 3)); faBlob(g, 500, 182, 40, [255, 110, 50], 0.14 * pulse(9, 1.3));
     faBlob(g, 492, 120, 10, [255, 120, 50], 0.12 * pulse(4, 1.1)); faBlob(g, 509, 153, 10, [255, 120, 50], 0.14 * pulse(5, 1.1));
-    faBlob(g, 380, 62, 110, [255, 90, 60], 0.12 + 0.04 * Math.sin(t * 0.9));
-    faBlob(g, 380, 62, 40, [255, 190, 140], 0.14 + 0.05 * Math.sin(t * 1.7));
+    faBlob(g, 380, 62, 110, [255, 90, 60], 0.07 + 0.02 * Math.sin(t * 0.9));          // (v0.89.1, plan 43: less, so the tear's rim reads; WoundLive breathes the rest)
+    faBlob(g, 380, 62, 40, [255, 190, 140], 0.07 + 0.03 * Math.sin(t * 1.7));
     // big soft warmth drifting down from the wound: the ember fall's heat
     flbSoftDrift(g, flbSoft('stEmbers', 40, 30, [255, 120, 50], 31), 16, t * 5, -t * 8, 0.13);
     flbSoftDrift(g, flbSoft('stEmbers2', 32, 24, [255, 170, 90], 33), 22, -t * 3, -t * 12, 0.08);

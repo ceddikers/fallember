@@ -96,6 +96,7 @@ const boonFor = (id, who) => { const B = BOONS[id]; return !B.for || [].concat(B
 // Where enemies stand, by how many there are (the fight layouts used so far).
 function placeEnemies(kinds) {
   const at = kinds.length === 1 ? [[452, 0]] : kinds.length === 2 ? [[440, 14], [522, -14]] : kinds[2] === 'hunter' ? [[418, 14], [468, -24], [522, 2]] : [[430, 12], [490, -22], [556, 2]];          // (plan 18, hunter: she is big; she comes in nearer, so her tail stays on the screen)
+  if (kinds[0] === 'drake' && kinds[1] === 'tamer') { at[0] = [424, 10]; at[1] = [544, -12]; }          // (plan 25 2.3) she stands well behind him, the chain between them
   return kinds.map((k, i) => ({ kind: k, x: at[i][0], y: FIGHT_Y + at[i][1] + (k === 'duskwing' ? -6 : 0) })).map(e => (e.kind === 'shellbeast' ? Object.assign(e, { x: 430 }) : e));   // (the shell beast is long: it stands further in)
 }
 const ENCOUNTERS = {
@@ -175,7 +176,7 @@ const STORY_STOPS = [
 const EVENTS = {
   // the mage, met on the road (plan 07 stop 3): either way she joins
   shrine: {
-    title: 'A SHRINE ON THE ROAD', pic: 'full.mage.action', cut: 'shrine',      // (cut: a cutscene before the choice, js/cutscene.js)
+    title: 'A SHRINE ON THE ROAD', pic: 'full.mage.action', cut: 'shrine', scene: 'shrineMeet',     // (cut: a cutscene before the choice, js/cutscene.js)
     lines: ['Duskwings are diving at a shrine by the road. Someone is inside.', 'A girl is holding them off with an open book. Frost comes off the pages.', 'There are too many for her.'],
     choices: [
       { label: 'Step in beside her', sub: 'Fight them together. She joins you', act: s => { Run.join('mage'); s.afterCut = 'shrineAfter'; Run.fight({ name: 'At the shrine', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
@@ -303,6 +304,8 @@ const Run = {
       all.slice(0, PARTY_MAX), all.slice(PARTY_MAX));          // (v0.38.0) the first two on the stage, the rest on the bench
     if ((s.act || 1) > 1 && typeof actField === 'function') def.field = actField(s, kind);          // (v0.47.0) acts 2 and 3 have their own places
     if (enc.field && typeof FIELDS !== 'undefined' && FIELDS[enc.field]) def.field = enc.field;          // an encounter can name its own place (the Bell Wardens: the Abbey)
+    if (enc.cqPicks) def.cqPicks = enc.cqPicks.slice();          // (plan 45) the three of his weapons they asked the Collector for
+    if (typeof ACTS !== 'undefined' && ACTS[s.act] && ACTS[s.act].rule) def.rule = ACTS[s.act].rule;          // (plan 27 step 6) the act's rule: Static on the Storm Ridge
     def.act = typeof actNo === 'function' ? actNo(s) : s.act || 1; def.area = typeof areaOf === 'function' ? areaOf(s) : 1;          // (v0.66.0: area 2's acts count 1 to 3 again, with def.area)
     // (plan 16, monsters learn) old monsters have learned moves in later acts (js/foes/learn-moves.js)
     startRunFight(this.dress(def), (s.seed * 131 + s.n * 7919) >>> 0, this.mods(), kind);
@@ -336,7 +339,7 @@ const Run = {
   dress(def) {
     // (v0.63.0) what a road event left for the next fight only (s.nextFx: by kind, or 'all'), used up here
     const N = this.s.nextFx || {}; this.s.nextFx = null;
-    for (const h of (def.heroes || []).concat(def.bench || [])) { h.mods = this.modsFor(h.kind); for (const M of [N.all, N[h.kind]]) for (const k in M || {}) modAdd(h.mods, k, M[k]); }
+    for (const h of (def.heroes || []).concat(def.bench || [])) { h.mods = this.modsFor(h.kind); for (const M of [N.all, N[h.kind]]) for (const k in M || {}) modAdd(h.mods, k, M[k]); if (this.owns('kPainting') && (this.s.paintWho || []).includes(h.kind)) modAdd(h.mods, 'startFocus', 1); }
     return def;
   },
   runMod(k) { return this.s.boons.reduce((a, e) => a + ((boonOf(e).run || {})[k] || 0), 0); },
@@ -361,7 +364,7 @@ const Run = {
   draw(who, tier2, taken = []) {
     const s = this.s, ent = id => (who ? id + '@' + who : id);
     const max = id => (typeof boonMax === 'function' ? boonMax(id) : BOONS[id].set || BOONS[id].tier === 2 ? 1 : 2);
-    const pool = Object.keys(BOONS).filter(id => !BOONS[id].gone && !BOONS[id].sable && !BOONS[id].keep && !BOONS[id].pair && !!BOONS[id].party === !who && (!who || boonFor(id, who)))
+    const pool = Object.keys(BOONS).filter(id => !BOONS[id].gone && !BOONS[id].sable && !BOONS[id].own && !BOONS[id].keep && !BOONS[id].pair && !!BOONS[id].party === !who && (!who || boonFor(id, who)))
       .filter(id => this.owns(ent(id)) < max(id) && !taken.some(t => t.split('@')[0] === id))          // (v0.86.0, plan 34) one boon never offered twice in a pick, for two fighters          // (plan 35) up to its last level
       .filter(id => !(BOONS[id].all || (who === null && /coverCall|grief/.test(id))) || (s.party || []).length);
     // (plan 35) a fighter's signature boons come up often (two times in five when one is left to take or to raise), and
@@ -406,7 +409,7 @@ const Run = {
     for (const id in pile) s.pack[id] = (s.pack[id] || 0) + pile[id];
     s.embers += embers;
   },
-  // The run is over: what comes home (docs/plan/04, section 6). Won: the whole pack and the embers.
+  // The run is over: what comes home (docs/plan/done/04, section 6). Won: the whole pack and the embers.
   // Fallen: the embers, and FALL_KEEPS items of the player's choice, picked on the last screen.
   endRun() {
     const s = this.s, won = s.result === 'won', home = s.result === 'home', all = won || home;
@@ -483,11 +486,24 @@ const Run = {
       if (n.type === 'elite' && !n.enc) { const fresh = pool.filter(e => !s.elitesMet.includes(e.name)); if (fresh.length) from = fresh; }
       const E = n.enc || from[Math.floor(s.r() * from.length)];
       if (n.type === 'elite' && E && E.name && !s.elitesMet.includes(E.name)) s.elitesMet.push(E.name);
+      // (plan 42) a boss with its own painting before and after (area 2's last: the hollow, the hand), each once a save
+      if (n.type === 'boss' && E && E.afterCut && !Bank.story['cut.' + E.afterCut]) s.bossAfterCut = E.afterCut;
+      if (n.type === 'boss' && E && E.beforeCut && !Bank.story['cut.' + E.beforeCut] && typeof Cutscene !== 'undefined') {
+        Bank.story['cut.' + E.beforeCut] = true; Bank.save();
+        Cutscene.play(E.beforeCut, () => { App.screen = 'run'; this.fight(E, n.type); });
+        return;
+      }
       this.fight(E, n.type);
       return;
     }
     // (v0.63.0) a road stop: which event it is, drawn now (js/roadevents.js); none left that fit, a chest instead
     if (n.type === 'event' && n.road && typeof RoadEv !== 'undefined') { if (!n.event) n.event = roadPick(s) || 'none'; if (ROAD_EVENTS[n.event]) { card(ROAD_EVENTS[n.event].title.toUpperCase(), 'Something on the road'); RoadEv.begin(n.event); return; } n.type = 'treasure'; }
+    // (plan 41) an event played as an animated scene, its choice taken inside it (js/scene-duelist.js): the choice's own act then
+    if (n.type === 'event' && EVENTS[n.event] && EVENTS[n.event].scene && typeof ANIM_SCENES !== 'undefined' && ANIM_SCENES[EVENTS[n.event].scene]) {
+      const E = EVENTS[n.event]; RunUI.event = E;
+      Cutscene.playAnim(E.scene, E, i => { const c = E.choices[i == null ? E.choices.length - 1 : i]; App.screen = 'run'; RunUI.mode = 'event'; c.act(s); });
+      return;
+    }
     if (n.type === 'event') { const E = EVENTS[n.event], go = () => { RunUI.event = E; RunUI.open('event'); }; if (E.cut) Cutscene.play(E.cut, go); else { card(String(E.title || 'EVENT').toUpperCase(), 'Something on the road'); go(); } return; }
     if (n.type === 'well') { card('EMBER WELL', 'Embers rise from a stone well'); RunUI.open('well'); Sfx.play('flare', STOP_CARD.hold + 0.3); return; }          // (v0.84.0)
     if (n.type === 'smith') { card('THE SMITH', 'A forge by the road'); RunUI.smith = this.smithOffer(); RunUI.open('smith'); return; }
@@ -540,17 +556,27 @@ const Run = {
     // fight went
     const dr = makeRng((s.seed * 977 + s.n * 31) >>> 0);
     const D = foes.length && foes[0].kind ? dropsFor(dr, foes, kind, !(F.stats && F.stats.taken), this.have()) : { items: [], embers: 0 };
+    if (typeof hkExtra === 'function' && hkExtra(F)) hkExtraDrop(D, dr);          // (2026-12-13) the Hoard Keeper: three pieces caught, one more item (js/foes/hoard-moves.js)
     this.stow(Object.fromEntries(D.items), D.embers);
     for (const [id] of D.items) if (ITEMS[id].from) know(ITEMS[id].from).drops[id] = true;
+    // (2026-12-12) and under each foe of this fight that can drop it: many share another's material (a Lantern Moth drops
+    // Dusk Feathers), and their own Archive pages said "Nothing yet" for ever
+    for (const [id] of D.items) for (const u of foes) if (u.kind && dropChance(u.kind, id) > 0) know(u.kind).drops[id] = true;
     const bottles = pouchDrops(makeRng((s.seed * 613 + s.n * 17) >>> 0), kind); Bank.save();          // (v0.48.0) for the Item command
-    if (kind === 'boss' && (s.act || 1) % 3 === 0) { s.result = 'won'; this.endRun(); RunUI.open('over'); return; }          // (v0.47.0) only act 3's boss clears the area
+    if (kind === 'boss' && (s.act || 1) % 3 === 0) {
+      s.result = 'won'; this.endRun();
+      const cut = s.bossAfterCut; s.bossAfterCut = null;
+      if (cut && typeof Cutscene !== 'undefined') { Bank.story['cut.' + cut] = true; Bank.save(); Cutscene.play(cut, () => { App.screen = 'run'; RunUI.open('over'); }); return; }
+      RunUI.open('over'); return;
+    }          // (v0.47.0) only act 3's boss clears the area
     s.hp = Math.min(s.hpMax, s.hp + this.runMod('healAfter'));
     for (const p of s.party || []) p.hp = Math.min(p.hpMax, p.hp + this.runMod('healAfter'));
     const big = kind === 'elite' || kind === 'boss';
     const amb = !big && s.at && this.node(s.at) && this.node(s.at).ambush;          // (v0.84.0) an Unknown stop's ambush pays half again
-    const g = Math.round((big ? 30 + Math.floor(s.r() * 9) : 10 + Math.floor(s.r() * 7)) * (1 + this.runMod('goldMore')) * (amb ? 1.5 : 1));
-    s.gold += g;
+    const g = Math.round((big ? 30 + Math.floor(s.r() * 9) : 10 + Math.floor(s.r() * 7)) * (1 + this.runMod('goldMore')) * (amb ? 1.5 : 1)) + (typeof hkPurse === 'function' ? hkPurse(F) : 0);          // (2026-12-13) the treasure they caught from the Hoard Keeper, less what it took
+    s.gold = Math.max(0, s.gold + g);
     RunUI.reward = { xp: Levels.lastXp, gold: g, boons: this.pick(big), title: kind === 'boss' ? (actNo(s) === 3 ? 'AREA ' + (typeof areaOf === 'function' ? areaOf(s) : 1) + ' CLEARED' : 'ACT ' + actNo(s) + ' CLEARED') : kind === 'elite' ? 'ELITE DEFEATED' : amb ? 'AMBUSH BEATEN' : 'VICTORY', stats: RunUI.stats, drops: D.items, embers: D.embers, bottles };
+    { const fp = foes.find(u => FOE_FULL_PIC[u.kind]); if (fp) RunUI.reward.foePic = FOE_FULL_PIC[fp.kind]; }          // (plan 42)
     // (2026-12-10) beating the Ember Smith gives his keepsake, Tempered, once a run
     if (kind === 'elite' && BOONS.kTempered && foes.some(u => u.kind === 'smith') && !this.owns('kTempered')) { this.gain('kTempered'); RunUI.reward.title = 'KEEPSAKE: TEMPERED'; }
     if (kind === 'boss' && (s.act || 1) === 1 && typeof Stranger !== 'undefined') Stranger.after(s, RunUI.reward);
@@ -624,6 +650,7 @@ const RunUI = {
     if (UIA.wipeCard && UIA.now() < uiWipeOpensAt()) { UIA.v['run.screen'] = this.n; UIA.t['run.screen'] = uiWipeOpensAt() - 0.05; }          // (v0.86.1) dealt in as the doors part
     if (mode === 'rest' && rs && rs.actCamp && typeof CampTalk !== 'undefined') CampTalk.arrive(rs);
     App.screen = 'run';
+    if (mode === 'pack') { this.page = null; this.mPrev = -1; this.mSelT = undefined; }
     if (mode === 'map') { this.lookY = null; const nx = Run.next(); this.sel = Math.max(0, nx.findIndex(n => n.type === 'fight')); }
   },
 
@@ -634,9 +661,9 @@ const RunUI = {
       .concat([{ label: 'Take nothing', act: () => this.open('map') }]);
     if (this.mode === 'shop') return this.shop.map(id => ({ boon: id, price: boonPrice(id), ok: Run.owns(id) < boonMaxOf(id),
       act: () => { const p = boonPrice(id); if (s.gold < p) return this.no('Not enough gold'); s.gold -= p; Run.gain(id); this.shop = this.shop.filter(b => b !== id); this.sel = 0; } }))
-      .concat([{ label: `Heal ${MEND.hp} HP` + ((s.party || []).length ? ' each' : ''), price: MEND.gold, act: () => { const P = runParty(s); if (s.gold < MEND.gold) return this.no('Not enough gold'); if (P.every(p => p.hp >= p.hpMax)) return this.no('Already whole'); s.gold -= MEND.gold; for (const p of P) p.set(Math.min(p.hpMax, p.hp + MEND.hp)); Sfx.play('brace'); } }])
+      .concat([{ label: `Heal ${MEND.hp} HP` + ((s.party || []).length ? ' each' : ''), price: MEND.gold, act: () => { const P = runParty(s); if (s.gold < MEND.gold) return this.no('Not enough gold'); if (P.every(p => p.hp >= p.hpMax)) return this.no('Already whole'); s.gold -= MEND.gold; for (const p of P) p.set(Math.min(p.hpMax, p.hp + MEND.hp)); Sfx.play('buy'); } }])
         // (plan 27) on the steppe the ash trader also sells bottles for the pouch, 15 gold each (they stay in the pouch, home too)
-        .concat(typeof areaOf === 'function' && areaOf(s) === 2 ? ['potion', 'clear'].map(id => ({ label: 'Bottle: ' + POUCH[id].name, sub: POUCH[id].hint, price: (typeof shopPrice === 'function' ? shopPrice(15) : 15), act: () => { const pr = typeof shopPrice === 'function' ? shopPrice(15) : 15; if (s.gold < pr) return this.no('Not enough gold'); if ((Bank.pouch[id] || 0) >= POUCH_MAX) return this.no('The pouch holds ' + POUCH_MAX); s.gold -= pr; Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; Bank.save(); Sfx.play('coin'); } })) : [])
+        .concat(typeof areaOf === 'function' && areaOf(s) === 2 ? ['potion', 'clear'].map(id => ({ label: 'Bottle: ' + POUCH[id].name, sub: POUCH[id].hint, price: (typeof shopPrice === 'function' ? shopPrice(15) : 15), act: () => { const pr = typeof shopPrice === 'function' ? shopPrice(15) : 15; if (s.gold < pr) return this.no('Not enough gold'); if ((Bank.pouch[id] || 0) >= POUCH_MAX) return this.no('The pouch holds ' + POUCH_MAX); s.gold -= pr; Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; Bank.save(); Sfx.play('buy'); } })) : [])
         .concat([{ label: 'Leave', act: () => this.open('map') }]);
     // (v0.84.0) the Ember Well: one of its gifts, then on
     if (this.mode === 'well') {
@@ -645,7 +672,7 @@ const RunUI = {
         const o = k === 'hero' ? s : s.party.find(p => p.kind === k);
         if (o && KITS[k].ult && (o.od || 0) < OD_MAX) out.push({ label: `Fill ${KITS[k].name}'s ultimate ring`, sub: `Now at ${Math.floor(o.od || 0)}%. It starts the next fight full`, act: () => { o.od = OD_MAX; then(KITS[k].name + "'s ultimate is ready"); } });
       }
-      out.push({ label: `Drink: everyone heals ${Math.round(WELL_HEAL * 100)}% of max HP`, sub: P.map(p => `${p.hp} / ${p.hpMax}`).join(', ') + ' now', act: () => { for (const p of P) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * WELL_HEAL))); then('Everyone heals'); } });
+      out.push({ label: `Drink: everyone heals ${Math.round(WELL_HEAL * 100)}% of max HP`, heal: WELL_HEAL, act: () => { for (const p of P) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * WELL_HEAL))); then('Everyone heals'); } });
       out.push({ label: `Draw embers: +${em}`, sub: 'Embers for the Forge, kept even if the run is lost', act: () => { s.embers += em; then('+' + em + ' embers'); } });
       return out.concat([{ label: 'Leave', act: () => this.open('map') }]);
     }
@@ -653,19 +680,19 @@ const RunUI = {
     if (this.mode === 'smith') {
       const out = (this.smith || []).map(o => { const G = GEAR[o.p.id], cost = smithCost(o.p); return {
         label: `Temper ${KITS[o.kind].name}'s ${G.name} to +${o.p.lv + 1}`, price: cost,
-        act: () => { if (s.gold < cost) return this.no('Not enough gold'); s.gold -= cost; Run.temper(o.kind, o.p); this.smith = this.smith.filter(q => q !== o); this.sel = 0; Sfx.play('coin'); this.msg = { text: G.name + ' is now +' + o.p.lv, t0: App.wall }; } }; });
+        act: () => { if (s.gold < cost) return this.no('Not enough gold'); s.gold -= cost; Run.temper(o.kind, o.p); this.smith = this.smith.filter(q => q !== o); this.sel = 0; Sfx.play('temper'); this.msg = { text: G.name + ' is now +' + o.p.lv, t0: App.wall }; } }; });
       if (!this.smithEdge) out.push({ label: "Sharpen everyone's weapons", sub: 'Free. Skills and ultimates deal 15% more in the next fight', act: () => { this.smithEdge = true; RE.next(s, 'all', { skillMul: 1.15 }); this.sel = 0; Sfx.play('brace'); this.msg = { text: 'Sharpened for the next fight', t0: App.wall }; } });
       return out.concat([{ label: 'Leave', act: () => { this.smithEdge = false; this.open('map'); } }]);
     }
     if (this.mode === 'rest' && s.actCamp) {
       // (v0.47.0) the camp between acts: a night's sleep heals everyone in full
       const talk = typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Hear what the others have to say', act: () => CampTalk.talk() }] : [];
-      return [{ label: 'Sleep: everyone heals in full', sub: 'Then on to Act ' + actNo(s) + ': ' + actOf(s).name, act: () => { for (const p of runParty(s)) p.set(p.hpMax); s.actCamp = false; Sfx.play('brace'); this.open('map'); } }].concat(talk);
+      return [{ label: 'Sleep: everyone heals in full', heal: 1, sub: 'Then on to Act ' + actNo(s) + ': ' + actOf(s).name, act: () => { for (const p of runParty(s)) p.set(p.hpMax); s.actCamp = false; Sfx.play('brace'); this.open('map'); } }].concat(talk);
     }
     if (this.mode === 'rest') {
       const rk = typeof restShare === 'function' ? restShare(s, REST_HEAL + (s.restMore || 0)) : REST_HEAL + (s.restMore || 0);          // (plan 37: Burning Pact, nothing)
       const heal = Math.round(s.hpMax * rk), party = (s.party || []).length;
-      return [{ label: party ? `Rest: everyone heals ${Math.round(rk * 100)}% of max HP` : `Rest: heal ${heal} HP`, sub: runParty(s).map(p => `${p.hp} / ${p.hpMax}`).join(', ') + ' now', act: () => { for (const p of runParty(s)) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * rk))); Sfx.play('brace'); this.open('map'); } },
+      return [{ label: party ? `Rest: everyone heals ${Math.round(rk * 100)}% of max HP` : `Rest: heal ${heal} HP`, heal: rk, act: () => { for (const p of runParty(s)) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * rk))); Sfx.play('brace'); this.open('map'); } },
         { label: 'Train: learn a boon', sub: 'One at random', act: () => { const o = Run.offer(1, false); if (o.length) { Run.gain(o[0]); this.msg = { text: 'Learned ' + boonNameOf(o[0], Run.owns(o[0])) + (boonWho(o[0]) ? ' (' + KITS[boonWho(o[0])].name + ')' : ' (party)'), t0: App.wall }; } this.open('map'); } }]
         // (v0.45.0) a word from everyone at the fire: free, and the rest goes on after it
         .concat(typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Hear what the others have to say', act: () => CampTalk.talk() }] : [])
@@ -706,11 +733,12 @@ const RunUI = {
   key(code) {
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) return CampTalk.key(code);          // (v0.45.0) talk at the fire
     if (this.mode === 'event' && this.event.road && RoadEv.busy()) return RoadEv.key(code);          // (v0.63.0) a road event's talk
-    if ((code === 'KeyQ' || code === 'KeyE') && !(this.mode === 'event' && this.event.road)) return this.stepWho(code === 'KeyE' ? 1 : -1);
+    if ((code === 'KeyQ' || code === 'KeyE') && !(this.mode === 'event' && this.event.road)) { this.whoT = UIA.now(); return this.stepWho(code === 'KeyE' ? 1 : -1); }
+    if (this.mode === 'pack') return this.menuKey(code);          // (plan 40) the run's menu
     if (this.mode === 'map') {
       if (this.travel) { if (ACT_KEYS.has(code)) this.arrive(); return true; }          // (v0.84.0) a press hurries the walk
       if (code === 'PageUp' || code === 'PageDown') { this.scrollBy(code === 'PageUp' ? -110 : 110); return true; }
-      if (code === 'Home' || code === 'End') { if (this.canLook()) this.lookY = code === 'Home' ? 0 : mapH(Run.s.map) - MAPV.h; return true; }
+      if (code === 'Home' || code === 'End') { if (this.canLook()) this.lookY = code === 'Home' ? 0 : mapScroll(Run.s.map); return true; }
       this.lookY = null;
       const nx = Run.next();
       if (code === 'ArrowLeft' || code === 'KeyA' || code === 'ArrowUp' || code === 'KeyW') { this.sel = (this.sel + nx.length - 1) % nx.length; Sfx.play('uiMove'); }
@@ -721,7 +749,6 @@ const RunUI = {
       else return false;
       return true;
     }
-    if (this.mode === 'pack' && (code === 'KeyI' || code === 'Tab' || code === 'Escape' || DODGE_KEYS.has(code))) { Sfx.play('uiBack'); this.open('map'); return true; }
     const rows = this.rows();
     if (!rows.length) return false;
     if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowLeft' || code === 'KeyA') { this.sel = (this.sel + rows.length - 1) % rows.length; Sfx.play('uiMove'); }
@@ -731,30 +758,37 @@ const RunUI = {
     return true;
   },
   // (v0.56.0) the mouse: the cursor lights a stop or a row, a click takes it at once; a right click steps back
+  // (plan 40) the stops are found where they are drawn: the road runs left to right and scrolls sideways
+  stopScreen(n) { const p = this.nodeXY(n); return { x: MAPV.x + p.x - Math.round(this.camY || 0), y: p.y }; },
   nodeAt(x, y) {
+    if (x < MAPV.x || x > MAPV.x + MAPV.w || y < MAPV.y || y > MAPV.y + MAPV.h) return -1;
     const nx = Run.next();
     let best = -1, bd = 1e9;
-    if (y < MAPV.y || y > MAPV.y + MAPV.h) return -1;
-    nx.forEach((n, i) => { const p = this.nodeXY(n), d = Math.hypot(x - p.x, y + this.camY - p.y); if (d < bd) { bd = d; best = i; } });
-    return bd < 14 ? best : -1;
+    nx.forEach((n, i) => { const p = this.stopScreen(n), d = Math.hypot(x - p.x, y - p.y); if (d < bd) { bd = d; best = i; } });
+    return bd < 20 ? best : -1;
   },
   hover(x, y) {
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) { if (CampTalk.hover) CampTalk.hover(x, y); return; }          // (v0.67.0: a bond talk's choice)
-    if (this.mode === 'event' && this.event.road && RoadEv.phase === 'scene') { Crossroads.hover(x, y); return; }          // (v0.65.0)
+    if (this.mode === 'event' && this.event.road && RoadEv.phase === 'scene') { RoadEv.scene().hover(x, y); return; }          // (v0.65.0)
     const ic = (this.icons || []).find(q => x >= q.x && x < q.x + 22 && y >= q.y && y < q.y + 22); this.tipBoon = ic ? ic.id : null;          // (v0.58.0) a boon's note
-    const wr = (this.whoRows || []).find(r => x >= 8 && x < 150 && y >= r.y0 && y < r.y1);          // (v0.83.0) a name: their stats
+    const wr = (this.whoRows || []).find(r => x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1);          // (v0.83.0) a name: their stats
     if (wr && wr.i !== this.who) { this.who = wr.i; Sfx.play('uiMove'); }
+    this.whoHover = !!wr;
+    if (this.mode === 'pack') return;          // (plan 40: the menu marks its own rows)
     const i = this.mode === 'map' ? this.nodeAt(x, y) : this.rows().length ? this.layout().rowAt(x, y) : -1;
     if (i >= 0 && i !== this.sel) { this.sel = i; Sfx.play('uiMove'); }
   },
   click(x, y, button) {
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) { if (CampTalk.click && CampTalk.click(x, y, button)) return; CampTalk.key(button === 2 ? 'ShiftLeft' : 'Space'); return; }
-    if (this.mode === 'event' && this.event.road && RoadEv.phase === 'scene') { Crossroads.click(x, y, button); return; }          // (v0.65.0) the crossroads
+    if (this.mode === 'event' && this.event.road && RoadEv.phase === 'scene') { RoadEv.scene().click(x, y, button); return; }          // (v0.65.0) the crossroads
     if (this.mode === 'event' && this.event.road && RoadEv.busy()) { RoadEv.key(button === 2 ? 'ShiftLeft' : 'Space'); return; }
-    if (button === 2) { if (this.mode === 'pack') this.key('Escape'); return; }
+    if (button === 2) { if (this.mode === 'pack') this.key('ShiftLeft'); return; }          // (a right click goes back)
+    if (this.mode === 'pack') return;
     if (this.mode === 'map') {
-      const i = this.nodeAt(x, y);
       if (this.travel) { this.arrive(); return; }
+      // (a drag that ended: main.js asks for a click where it began; one that went sideways looked over the map instead)
+      if (App.mouse && Math.abs(App.mouse[0] - x) > 4) return;
+      const i = this.nodeAt(x, y);
       if (i >= 0) { this.sel = i; this.lookY = null; this.go(Run.next()[i]); }
       return;
     }
@@ -762,15 +796,20 @@ const RunUI = {
     if (i >= 0) { this.sel = i; this.key('Space'); }
   },
 
-  // ---- drawing
-  // where a stop sits on the sheet (v0.84.0: a taller sheet for a longer act, scrolled by camY; nodeXY is on the sheet)
-  nodeXY(n) { const H = mapH(Run.s.map); return { x: Math.round(n.type === 'boss' ? 446 : 446 + (n.c - 1.5) * 58 + (n.row % 2 ? 7 : -7)), y: n.type === 'boss' ? MAPV.y + 32 : MAPV.y + H - 52 - n.row * MAP_ROW_H }; },
+  // ---- drawing (plan 40: the new interface, docs/ui-kit.md; the shared pieces are in js/ui2-run.js)
+  // where a stop sits on the road's sheet: by its row from the left, by its column up and down (v0.84.0: a longer act's
+  // sheet is wider than the window, and scrolls by camY, which now runs sideways)
+  nodeXY(n) { if (!n) return { x: MAP_X0, y: MAP_CY }; return { x: MAP_X0 + (n.type === 'boss' ? mapRows(Run.s.map) : n.row + 1) * MAP_COL_W, y: Math.round(n.type === 'boss' ? MAP_CY : MAP_CY + (n.c - this.mapMid()) * this.mapGap()) }; },
+  // the columns' spread up and down, fitted to the window (a wide act's roads have more of them)
+  mapSpan() { const M = Run.s.map; if (this.spanM === M) return this.span; let lo = 1e9, hi = -1e9; for (const n of Object.values(M.nodes)) if (n.type !== 'boss' && n.c != null) { lo = Math.min(lo, n.c); hi = Math.max(hi, n.c); } this.spanM = M; return (this.span = lo > hi ? [1.5, 1.5] : [lo, hi]); },
+  mapMid() { const S = this.mapSpan(); return (S[0] + S[1]) / 2; },
+  mapGap() { const S = this.mapSpan(); return Math.min(MAP_GAP, 150 / Math.max(1, S[1] - S[0])); },
   camY: 0, camKey: null, lookY: null,
   // (v0.84.0) The user: "add scrolling to view the whole map if the player wants": the wheel, Page Up and Page Down
-  // look over it, Home shows the boss and End the start; choosing (arrows, a stop) brings the view back
-  canLook() { return !!(Run.s && Run.s.map && mapH(Run.s.map) > MAPV.h && !this.travel); },
-  scrollBy(d) { if (!this.canLook()) return; this.lookY = clamp((this.lookY != null ? this.lookY : this.camY) + d, 0, mapH(Run.s.map) - MAPV.h); },
-  // (v0.84.0) choosing a stop: the pennant walks the road to it first (an Unknown turns over on the way), then in
+  // look over it, Home shows the start and End the boss; choosing (arrows, a stop) brings the view back
+  canLook() { return !!(Run.s && Run.s.map && mapScroll(Run.s.map) > 0 && !this.travel); },
+  scrollBy(d) { if (!this.canLook()) return; this.lookY = clamp((this.lookY != null ? this.lookY : this.camY) + d, 0, mapScroll(Run.s.map)); },
+  // (v0.84.0) choosing a stop: the hero walks the road to it first (an Unknown turns over on the way), then in
   go(n) {
     if (this.travel) return;
     const flip = n.type === 'unknown';
@@ -779,239 +818,444 @@ const RunUI = {
     Sfx.play(flip ? 'flare' : 'ui');
   },
   arrive() { const T = this.travel; if (!T) return; this.travel = null; Run.enter(T.n); },
+  // (v0.84.0) how far along the road the walk is, eased (0 to 1)
+  walkK() { const T = this.travel; if (!T) return 0; const x = clamp((App.wall - T.t0) / T.walk, 0, 1); return x * x * (3 - 2 * x); },
+  // what a stop shows itself as: an Unknown keeps its mark until it is turned over on the way to it
+  shownType(n) { const s = Run.s, T = this.travel; return n.was && !n.shown && !s.path.includes(n.id) && !(T && T.n === n) ? n.was : n.type; },
+  // who may be met at a stop (the act's foes for its kind; an elite not met yet on this run; a set fight exactly)
+  mayMeet(n) {
+    const s = Run.s, P = t => (typeof actPool === 'function' ? actPool(s, t) : ENCOUNTERS[t]);
+    let pool = n.enc ? [n.enc] : n.type === 'fight' ? (n.row <= Math.floor((mapRows(s.map) - 2) / 3) ? P('early') : P('late')) : P(n.type);
+    if (!n.enc && n.type === 'elite') { const fresh = (pool || []).filter(e => !(s.elitesMet || []).includes(e.name)); if (fresh.length) pool = fresh; }
+    const out = [];
+    for (const e of pool || []) for (const k of e.kinds || []) if (!out.includes(k) && KITS[k]) out.push(k);
+    return out;
+  },
 
   draw(t) {
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) { if (CampTalk.kind === 'talk') CampTalk.drawTalk(); return; }
     if (this.mode === 'event' && this.event && this.event.road && RoadEv.phase === 'scene') return;          // (v0.65.0) the crossroads draws its own          // (v0.45.0) only the talk, over the fire
-    if (this.mode !== 'rest') uiBox(0, 0, AW, AH, 'rgba(10,5,5,0.5)');          // (v0.24.1: the campfire is seen undimmed)
-    this.drawSide(t);
+    this.icons = []; this.whoRows = [];
     if (this.mode === 'map') this.drawMap(t);
+    else if (this.mode === 'pack') this.drawMenu(t);
     else this.drawChoices(t);
-    // (2026-12-10) on its own dark strip above the key hints (it was drawn on top of them)
-    if (this.msg && App.wall - this.msg.t0 < 1.6) { const w = uiTextW(this.msg.text) + 20; uiBox(Math.round(AW / 2 - w / 2), AH - 38, w, 15, 'rgba(14,7,6,0.9)'); uiBox(Math.round(AW / 2 - w / 2), AH - 38, w, 1, HY.hot[2]); uiText(this.msg.text, AW / 2, AH - 27, { color: '#ffe08c', align: 'center' }); }
-    if (this.tipBoon && Run.s.boons.includes(this.tipBoon)) {
-      const B = boonOf(this.tipBoon), w = boonWho(this.tipBoon), ic = this.icons.find(q => q.id === this.tipBoon), X = 132, Y = Math.min(ic.y, AH - 64);
-      uiBox(X, Y, 190, 56, '#0c0608'); uiBox(X, Y, 1, 56, HY.hot[2]);
-      uiText(boonNameOf(this.tipBoon, Run.owns(this.tipBoon)), X + 8, Y + 12, { color: B.sig || B.pair ? '#ffd27a' : B.tier === 2 ? '#ff9a4a' : HY.cream });
-      uiText(w ? 'FOR ' + KITS[w].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'PARTY', X + 182, Y + 12, { color: w ? HY.gold : HY.dim, align: 'right' });
-      uiWrap(boonTextOf(this.tipBoon, Run.owns(this.tipBoon)), X + 8, Y + 25, 176, { color: HY.body }, 10);          // (plan 35: what it does at the level held)
-    }
+    if (this.tipBoon && Run.s.boons.includes(this.tipBoon)) { const ic = this.icons.find(q => q.id === this.tipBoon); if (ic) r2BoonTip(this.tipBoon, ic.x + 26, ic.y); }
+  },
+  // the words along the foot: a message just given (red when it refuses), or what the screen asks
+  footSay(say) {
+    const m = this.msg && App.wall - this.msg.t0 < 1.6 ? this.msg : null;
+    if (!m) return { say };
+    const no = this.denyT !== undefined && UIA.now() - this.denyT < 1.7;
+    return { say: m.text, col: no ? '#ff8a7a' : '#ffe08c', deny: no ? this.denyT : undefined };
   },
 
-  // the hero's state, on the left: health, gold, boons. It slides in when the run screens come back
-  // from a fight; gold counts up and health drains or fills, as in the JRPG study.
+  // (2026-12-13) the user: show what a rest heals on the HP bars, not as numbers. The share of max HP the lit choice gives
+  // back (a row's `heal`), 0 when it gives none: drawSide lights that much more of each bar
+  healShown() {
+    const hub = this.hubOn && this.hubOn() && !this.sub, L = hub ? this.tiles() : this.rows(), q = L[clamp(this.sel, 0, Math.max(0, L.length - 1))], r = hub ? q && q.one : q;
+    return (r && r.heal) || 0;
+  },
+
+  // the party's panel on the left of the choice screens: everyone's health, gold, the lit fighter's stats, the boons
   drawSide(t) {
-    const s = Run.s, g = UI.g, k = uiEase(UIA.since('run.side', this.visit), 0.13), w0 = UIA.now();
-    g.save(); g.translate(-Math.round((1 - k) * 60), 0);
-    uiPanel(0, 14, 176, 332, 'THE RUN', { cut: 'right', fade: 6, lean: 26, big: false });
-    const hp = UIA.tween('run.hp', s.hp, 0.35, 0.25), lo = Math.min(hp, s.hp), hi = Math.max(hp, s.hp);
-    // (v0.83.0) the fighter whose stats are shown below has their name lit, with an ember beside it
-    const whoK = this.whoKind(), many = (s.party || []).length > 0;
-    this.whoRows = many ? [{ i: 0, y0: 44, y1: 63 }] : [];
-    const nameCol = kind => (many && kind === whoK ? HY.gold : HY.dim);
-    if (many && whoK === 'hero') uiEmber(9, 47, HY.hot[2]);
-    uiText(many ? 'HERO' : 'HP', 16, 54, { color: nameCol('hero') });
-    uiText(`${Math.round(hp)} / ${s.hpMax}`, 140, 54, { color: s.hp / s.hpMax < 0.3 ? '#ff8a6e' : HY.cream, edge: 'line', align: 'right' });
-    uiBar(16, 59, 128, 4, lo / s.hpMax, HY.hp, hi / s.hpMax);
-    // the party under him, a line each, and the rest of the panel moved down to make room
-    (s.party || []).forEach((p, i) => {
-      const y = 74 + i * 14, ph = UIA.tween('run.hp.' + i, p.hp, 0.35, 0.25);
-      this.whoRows.push({ i: i + 1, y0: y - 9, y1: y + 5 });
-      if (p.kind === whoK) uiEmber(9, y - 7, HY.hot[2]);
-      uiText(KITS[p.kind].name.toUpperCase(), 16, y, { color: nameCol(p.kind) });
-      uiText(`${Math.round(ph)} / ${p.hpMax}`, 140, y, { color: p.hp / p.hpMax < 0.3 ? '#ff8a6e' : HY.cream, edge: 'line', align: 'right' });
-      uiBar(16, y + 4, 128, 2, Math.min(ph, p.hp) / p.hpMax, HY.hp, Math.max(ph, p.hp) / p.hpMax);
+    const s = Run.s, g = UI.g, F = this.fighters(), P = runParty(s), whoK = this.whoKind(), many = F.length > 1, k = r2In(UIA.since('run.side', this.visit), 0.3);
+    g.save(); g.translate(-Math.round((1 - k) * 190), 0);
+    r2Panel(g, 2, 72, 170, 250, { lean: 10 });
+    const heal = this.healShown(), hq = uiEase(UIA.since('run.heal', heal), 0.35), glow = uiMotion() ? 0.5 + 0.5 * Math.sin(UIA.now() * 5) : 1;
+    F.forEach((kind, i) => {
+      const y = 79 + i * 24, p = P[i], hp = UIA.tween('run.hp.' + kind, p.hp, 0.35, 0.25), lit = many && kind === whoK;
+      this.whoRows.push({ i, x0: 2, x1: 172, y0: y - 2, y1: y + 22 });
+      if (lit) r2Blade(g, 8, y - 1, 160, 22, UIA.since('run.who', kind), { lean: 6, tip: 6, mark: false });
+      slab(g, 12, y, 22, 20, 0, '#0a0607'); uiPic(r2Face(kind), 13, y);
+      const nm = KITS[kind].name.toUpperCase();
+      uiText(nm, 39, y + 8, { color: lit ? HOT[0] : CREAM });
       // (v0.70.4) their bond with the hero: five pips after the name, lit to the rank (js/bonds.js)
-      if (typeof bondRank === 'function' && Bank.story.bonds) {
-        const r = bondRank(bondKey('hero', p.kind)), bx = 16 + uiTextW(KITS[p.kind].name.toUpperCase()) + 6;
-        for (let j = 0; j < 5; j++) { uiBox(bx + j * 5, y - 5, 3, 3, j < r ? HY.gold : '#3a2a26'); if (j < r) uiBox(bx + j * 5 + 1, y - 5, 1, 1, '#fff4c8'); }
+      if (kind !== 'hero' && typeof bondRank === 'function' && Bank.story.bonds) {
+        const r = bondRank(bondKey('hero', kind)), bx = 39 + uiTextW(nm) + 5;
+        for (let j = 0; j < 5; j++) { uiBox(bx + j * 5, y + 3, 3, 3, j < r ? HY.gold : '#3a2a26'); if (j < r) uiBox(bx + j * 5 + 1, y + 3, 1, 1, '#fff4c8'); }
+      }
+      uiText(`${Math.round(hp)} / ${p.hpMax}`, 164, y + 8, { color: p.hp / p.hpMax < 0.3 ? '#ff8a7a' : lit ? HOT[0] : CREAM, align: 'right' });
+      bar(g, 39, y + 13, 125, 3, Math.min(hp, p.hp) / p.hpMax, HY.hp, Math.max(hp, p.hp) / p.hpMax);
+      // the health the lit choice would give back: it grows out of the end of the bar, then glows softly (120: uiBar's length before its tip)
+      const x0 = 39 + Math.round(120 * p.hp / p.hpMax), x1 = 39 + Math.round(120 * Math.min(p.hpMax, p.hp + Math.round(p.hpMax * heal)) / p.hpMax), w = Math.round((x1 - x0) * hq);
+      if (w > 0) {
+        uiBox(x0, y + 12, w, 5, '#0a0607'); uiBox(x0, y + 13, w, 3, '#3f9a4a');
+        g.save(); g.globalAlpha *= 0.35 + 0.65 * glow; uiBox(x0, y + 13, w, 3, '#9af08a'); uiBox(x0, y + 13, w, 1, '#e4ffd0'); g.restore();
+        uiBox(x0 + w - 1, y + 11, 1, 7, '#f4ffe8');
       }
     });
-    g.translate(0, (s.party || []).length * 16);
-    uiText('GOLD', 16, 80, { color: HY.dim });
-    const gold = Math.round(UIA.tween('run.gold', s.gold, 0.4, 0.15));
-    uiText(String(gold), 70, 80, { color: gold !== s.gold ? '#fff2cc' : HY.gold, align: 'right' });
-    // embers (kept between runs) and how much is in the pack
-    const emb = Math.round(UIA.tween('run.embers', s.embers, 0.4, 0.15)), packN = itemCount(s.pack);
-    uiText('EMBERS', 80, 80, { color: HY.dim });
-    uiText(String(emb), 134, 80, { color: emb !== s.embers ? '#fff2cc' : HY.hot[2], align: 'right' });
-    if (packN) uiText('PACK', 16, 94, { color: HY.dim });          // (v0.86.0, plan 34) the pack and boon lines wait until there is something in them
-    if (packN) uiText(`${packN} item${packN > 1 ? 's' : ''}`, 132, 94, { color: UIA.since('run.pack', packN) < 0.3 && Math.floor(w0 * 16) % 2 ? '#ffffff' : HY.cream, align: 'right' });
-    uiBox(16, 102, 110, 1, HY.hot[4]);
-    // the hero's stats, two to a line; one a boon has raised is gold, and flashes as it rises
-    const st = whoK === 'hero' ? Run.stats() : Run.statsOf(whoK), base = KITS[whoK].stats;          // (v0.83.0) the lit fighter's
-    [['STR', 'str'], ['MAG', 'mag'], ['DEF', 'def'], ['RES', 'res'], ['SPD', 'spd'], ['CRIT', 'crit', '%'], ['CRIT DMG', 'cdmg']].forEach(([name, k, unit], i) => {
-      const x = 16 + (i % 2) * 64, y = 115 + Math.floor(i / 2) * 11, up = st[k] > (base[k] || 0), fresh = UIA.since('run.stat.' + k, st[k]);
-      uiText(name, x, y, { color: HY.dim });
-      uiText(k === 'cdmg' ? 'x' + (CRIT_BASE + st[k] / 100).toFixed(2) : st[k] + (unit || ''), k === 'cdmg' ? 124 : x + 54, y, { color: up && fresh < 0.3 && Math.floor(fresh * 16) % 2 ? '#ffffff' : up ? HY.gold : HY.cream, align: 'right' });
-    });
-    uiBox(16, 154, 110, 1, HY.hot[4]);
-    const seen = [];
-    for (const id of s.boons) if (!seen.includes(id)) seen.push(id);
-    if (seen.length) uiText('BOONS', 16, 167, { color: HY.hot[2] });
-    // (v0.27.1) their pictures, five to a row, three rows (with more, the newest fourteen and a count of the rest);
-    // one held twice shows x2; one just gained flashes once
-    const show = seen.length > 15 ? seen.slice(-14) : seen;
-    this.icons = [];
-    show.forEach((id, i) => {
-      const n = Run.owns(id), fresh = UIA.since('run.boon.' + id, n), x = 16 + (i % 5) * 24, y = 173 + Math.floor(i / 5) * 25;
-      boonIconDraw(boonId(id), x, y, { on: (fresh < 0.25 && Math.floor(fresh * 16) % 2) || this.tipBoon === id });
-      if (n > 1) uiText(boonMaxOf(id) > 1 ? BOON_ROMAN_OF(n) : 'x' + n, x + 23, y + 23, { color: HY.gold, edge: 'line', align: 'right' });          // (plan 35) its level
-      if (boonWho(id)) uiText(KITS[boonWho(id)].name.charAt(0), x + 1, y + 7, { color: '#ffffff', edge: 'line' });          // (v0.58.0) whose: their first letter
-      this.icons.push({ id, x, y: y + (s.party || []).length * 16 });          // (where it is on screen: the panel is moved down a row per member)
-    });
-    if (show.length < seen.length) uiText(`+${seen.length - show.length}`, 16 + 4 * 24 + 11, 173 + 2 * 25 + 15, { color: HY.dim, align: 'center' });
-    // (v0.83.0) the chosen stop is no longer described here (with the whole party it ran off the bottom of the
-    // screen): its row in the map's legend lights instead
+    let y = 79 + F.length * 24 + 8;
+    g.fillStyle = HOT[4]; g.fillRect(12, y - 6, 150, 1);
+    const gold = Math.round(UIA.tween('run.gold', s.gold, 0.4, 0.15)), emb = Math.round(UIA.tween('run.embers', s.embers, 0.4, 0.15)), packN = itemCount(s.pack);
+    uiText('GOLD', 12, y + 4, { color: HY.dim }); uiText(String(gold), 76, y + 4, { color: gold !== s.gold ? '#fff2cc' : HY.gold, align: 'right' });
+    uiText('EMBERS', 88, y + 4, { color: HY.dim }); uiText(String(emb), 162, y + 4, { color: emb !== s.embers ? '#fff2cc' : HOT[2], align: 'right' });
+    if (packN) { y += 12; uiText('PACK', 12, y + 4, { color: HY.dim }); uiText(`${packN} item${packN > 1 ? 's' : ''}`, 162, y + 4, { color: UIA.since('run.pack', packN) < 0.3 && Math.floor(UIA.now() * 16) % 2 ? '#ffffff' : CREAM, align: 'right' }); }
+    y += 14;
+    g.fillStyle = HOT[4]; g.fillRect(12, y - 4, 150, 1);
+    uiText((many ? KITS[whoK].name.toUpperCase() + ': ' : '') + 'STATS', 12, y + 6, { color: HOT[2], track: 1 });
+    r2Stats(whoK, 12, y + 18, 76);
+    y += 18 + 44;
+    const rowsLeft = Math.floor((322 - y) / 25);
+    if (rowsLeft > 0 && s.boons.length) r2Boons(12, y, 6, rowsLeft);
     g.restore();
   },
 
-  drawMap(t) {
-    const s = Run.s, M = s.map, nx = Run.next(), cur = this.travel ? this.travel.n : nx[this.sel], g = UI.g, w = UIA.now();
-    const k = uiEase(UIA.since('run.screen', this.n), 0.14), H = mapH(M), maxCam = H - MAPV.h, XY = n => this.nodeXY(n);
-    // (v0.84.0) the camera: it keeps the chosen stop a little below the middle, so more of the road ahead shows; on a
-    // new act's map it starts at the top, on the boss, and pans down the whole road to the start
-    const art = MapArt.get(s, XY), key = MapArt.key, dt = Math.min(0.05, Math.max(0, App.wall - (this.camT || App.wall))); this.camT = App.wall;
-    if (this.camKey !== key) { this.camKey = key; this.camY = s.at ? null : 0; this.camHold = App.wall + 0.6; }
-    const focus = this.travel ? lerp(XY(this.travel.n).y, this.travel.from ? XY(M.nodes[this.travel.from]).y : XY(this.travel.n).y + 30, 1 - this.walkK()) : cur ? XY(cur).y : s.at ? XY(M.nodes[s.at]).y : MAPV.y + H - 52;
-    const want = this.lookY != null ? clamp(this.lookY, 0, maxCam) : clamp(focus - MAPV.y - MAPV.h * 0.58, 0, maxCam);
+  drawMap(t) { this.drawMapNew(t); },          // (js/ui2-run.js puts the push into a fight over this)
+  drawMapNew(t) {
+    const s = Run.s, M = s.map, nx = Run.next(), T = this.travel, cur = T ? T.n : nx[this.sel], g = UI.g, w = UIA.now();
+    const open = UIA.since('run.screen', this.n), XY = n => this.nodeXY(n), maxCam = mapScroll(M);
+    // (v0.84.0) the camera: it keeps the chosen stop a little left of the middle, so more of the road ahead shows; on a
+    // new act's map it starts at the boss's end and pans back along the whole road to the start
+    const key = s.seed + ':' + (s.act || 1) + ':' + Object.keys(M.nodes).length, dt = Math.min(0.05, Math.max(0, App.wall - (this.camT || App.wall))); this.camT = App.wall;
+    if (this.camKey !== key) { this.camKey = key; this.camY = s.at ? null : maxCam; this.camHold = App.wall + 0.6; }
+    // a drag looks over it sideways (main.js starts and ends the drag; it moves the map with the hand here)
+    const D = App.mapDrag;
+    if (D && App.mouse && maxCam > 0) {
+      const dx = App.mouse[0] - D.x;
+      if (!D.side && Math.abs(dx) > 3 && Math.abs(dx) >= Math.abs(App.mouse[1] - D.y0)) { D.side = true; D.moved = true; App.canvas.style.cursor = 'grabbing'; }
+      if (D.side) this.lookY = clamp(D.look0 - dx, 0, maxCam);
+    }
+    const wk = T ? this.walkK() : 0, fromX = T ? XY(T.from && M.nodes[T.from]).x : 0;
+    const focus = T ? lerp(fromX, XY(T.n).x, wk) : cur ? XY(cur).x : s.at ? XY(M.nodes[s.at]).x : MAP_X0;
+    const want = this.lookY != null ? clamp(this.lookY, 0, maxCam) : clamp(focus - MAPV.w * 0.45, 0, maxCam);
     if (this.camY == null) this.camY = want;
     if (this.lookY != null) this.camHold = 0;
-    if (App.mapDrag && App.mapDrag.moved && this.lookY != null) this.camY = want;          // (v0.84.0) a drag: the map stays under the hand
-    else if (App.wall > (this.camHold || 0)) this.camY += (want - this.camY) * (1 - Math.exp(-dt * (this.lookY != null ? 12 : s.at || this.camY > want - 2 ? 7 : 2.2)));
-    const cy = Math.round(this.camY);
-    g.save(); g.translate(Math.round((1 - k) * 80), 0);
-    // the slab, cut down its left to meet the side panel in one thin slash; on it, the map (runmap.js)
-    uiPanel(158, 14, 482, 336, null, { fade: 6, lean: 26 });
-    g.save(); g.beginPath(); g.rect(MAPV.x, MAPV.y, MAPV.w, MAPV.h); g.clip();
-    g.drawImage(art, 0, cy, MAPV.w, MAPV.h, MAPV.x, MAPV.y, MAPV.w, MAPV.h);
-    g.translate(0, -cy);
-    // everything still reachable through the chosen stop is lit, the rest dims (planning ahead, as in
-    // Slay the Spire)
+    if (D && D.moved && this.lookY != null) this.camY = want;
+    else if (App.wall > (this.camHold || 0)) this.camY += (want - this.camY) * (1 - Math.exp(-dt * (this.lookY != null ? 12 : s.at || this.camY < want + 2 ? 7 : 2.2)));
+    const cx = Math.round(this.camY), SX = p => MAPV.x + p.x - cx;
+    r2Ground(actOf(s).name.toUpperCase().replace(/^THE /, ''), open, { wordX: 250, wordY: 34, veil: 'rgba(11,8,9,0.45)' });
+    // everything still reachable through the chosen stop stays lit, the rest dims (planning ahead, as in Slay the Spire)
     const reach = new Set();
     if (cur) { const q = [cur.id]; while (q.length) { const id = q.pop(); if (reach.has(id)) continue; reach.add(id); for (const b of M.edges[id] || []) q.push(b); } }
-    // over the sepia roads: the route walked in red ink, the open roads in ember, and the road to the
-    // chosen stop burning like a fuse toward it (v0.84.0: on the walk, the red ink follows the pennant down it)
-    const T = this.travel, wk = T ? this.walkK() : 0;
+    g.save(); g.beginPath(); g.rect(MAPV.x, MAPV.y - 14, MAPV.w, MAPV.h + 14); g.clip();
+    // the roads: the route walked in ember, the road to the chosen stop burning like a fuse toward it, the other open
+    // roads warm, the ones ahead dotted (v0.84.0: on the walk, the ember follows the hero down it)
     for (const a in M.edges) for (const b of M.edges[a]) {
-      const pts = MapArt.roads[a + '>' + b], taken = s.path.includes(a) && s.path.includes(b) && s.path.indexOf(b) === s.path.indexOf(a) + 1;
-      const walking = T && a === T.from && b === T.n.id, open = !T && a === s.at && cur && b === cur.id, lit = reach.has(a) && reach.has(b);
-      if (!pts || !(taken || open || lit || walking)) continue;
-      pts.forEach((p, i) => {
-        if (taken || (walking && i <= wk * pts.length)) { uiBox(p.x, p.y, 1, 1, '#a8202a'); uiBox(p.x + 1, p.y + 1, 1, 1, '#5a1014'); }
-        else if (open || walking) { const f = ((i - Math.floor(w * 24)) % 7 + 7) % 7; if (i % 5 < 3 || f === 0) uiBox(p.x, p.y, 1, 1, f === 0 ? '#fff2cc' : f < 2 ? HY.hot[1] : HY.hot[2]); }
-        else if (i % 5 < 3) uiBox(p.x, p.y, 1, 1, HY.hot[3]);
-      });
-    }
-    const row0 = s.at ? M.nodes[s.at].row : 0, kinds = new Set();
-    for (const n of Object.values(M.nodes)) {
-      kinds.add(n.was && !n.shown && !s.path.includes(n.id) && !(T && T.n === n) ? n.was : n.type);
-      const p = XY(n);
-      if (p.y < cy + MAPV.y - 20 || p.y > cy + MAPV.y + MAPV.h + 20) continue;
-      const can = nx.includes(n), done = s.path.includes(n.id), on = n === cur;
-      const state = done ? 'done' : can ? 'open' : n.row < row0 ? 'past' : reach.size && !reach.has(n.id) ? 'dim' : 'far';
-      const flip = T && T.flip && T.n === n ? clamp((App.wall - T.t0 - T.walk * 0.6) / 0.5, 0, 1) : null;
-      mapStop(flip != null || done || !n.was || n.shown ? n.type : n.was, p.x, p.y, state, t, flip);
-      if (flip != null && flip > 0.5 && flip < 1) { const a = 1 - flip; for (let i = 0; i < 10; i++) { const an = i / 10 * TAU + flip * 3, rr = 8 + (flip - 0.5) * 30; g.globalAlpha = a * 2; uiBox(Math.round(p.x + Math.cos(an) * rr), Math.round(p.y + Math.sin(an) * rr * 0.8), 1, 1, i % 2 ? HY.hot[1] : '#fff2cc'); } g.globalAlpha = 1; }
-      if (on) {
-        // a diamond of fire round the chosen stop, snapping in with an overshoot (v0.84.0: breathing, not blinking)
-        const r = Math.round((n.type === 'boss' ? 16 : 13) * uiBack(UIA.since('run.node', n.id), 0.1)), b = 0.5 + 0.5 * Math.sin(t * 5);
-        for (let i = 0; i <= r + 2; i++) for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) uiBox(p.x + sx * i, p.y + sy * (r + 2 - i), 1, 1, i % 3 ? HY.hot[1] : HY.hot[0]);
-        g.globalAlpha = 0.25 + 0.35 * b;
-        for (let i = 0; i <= r + 4; i++) for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) uiBox(p.x + sx * i, p.y + sy * (r + 4 - i), 1, 1, HY.hot[2]);
-        g.globalAlpha = 1;
+      const A = XY(M.nodes[a]), B = XY(M.nodes[b]), x0 = SX(A), x1 = SX(B);
+      if (Math.max(x0, x1) < -10 || Math.min(x0, x1) > MAPV.x + MAPV.w + 10) continue;
+      const taken = s.path.includes(a) && s.path.includes(b) && s.path.indexOf(b) === s.path.indexOf(a) + 1;
+      const walking = T && a === T.from && b === T.n.id, lit = !T && a === s.at && cur && b === cur.id, openR = !T && a === s.at, ahead = reach.has(a) && reach.has(b);
+      const L = Math.hypot(x1 - x0, B.y - A.y);
+      for (let q = 0; q < L; q++) {
+        const x = Math.round(x0 + (x1 - x0) * q / L), y = Math.round(A.y + (B.y - A.y) * q / L);
+        if (taken || (walking && q <= wk * L)) { g.fillStyle = HOT[3]; g.fillRect(x, y, 2, 2); }
+        else if (lit || walking) { g.fillStyle = (((q - w * 40) % 12) + 12) % 12 < 6 ? HOT[0] : HOT[2]; g.fillRect(x, y, 2, 2); }
+        else if (q % 4 < 2) { g.fillStyle = openR ? '#a85a38' : ahead ? '#8a7068' : reach.size ? '#3a2c2c' : '#6a5450'; g.fillRect(x, y, 1, 1); }
       }
     }
-    // where you stand: a red pennant on a pin (v0.84.0: it walks the road to the next stop, bobbing as it goes)
-    const pen = this.pennant(XY, wk);
-    if (pen) {
-      const fx = pen.x + 8, fy = pen.y - 22 - pen.bob, wave = Math.floor(w * 4) % 2;
-      uiBox(fx, fy, 1, 15, '#2a1a10');
-      for (let j = 0; j < 6; j++) uiBox(fx + 1, fy + j, Math.round((6 - Math.abs(j - 2.5) * 1.6)) + (j > 2 ? wave : 0), 1, j === 0 ? '#e8503a' : '#a8202a');
-      uiText('YOU', fx - 12, fy + 5, { color: HY.gold, edge: 'line', align: 'center' });
+    // the start: where the hero stands before the first stop, and the roads from it to the first stops
+    { const S0 = XY(null), x0 = SX(S0);
+      for (const n of Object.values(M.nodes)) if (n.row === 0 && n.type !== 'boss') {
+        const B = XY(n), x1 = SX(B), L = Math.hypot(x1 - x0, B.y - S0.y), taken = s.path[0] === n.id, walking = T && !T.from && T.n === n, lit = !T && !s.at && cur === n;
+        for (let q = 14; q < L; q++) {
+          const x = Math.round(x0 + (x1 - x0) * q / L), y = Math.round(S0.y + (B.y - S0.y) * q / L);
+          if (taken || (walking && q <= wk * L)) { g.fillStyle = HOT[3]; g.fillRect(x, y, 2, 2); }
+          else if (lit || walking) { g.fillStyle = (((q - w * 40) % 12) + 12) % 12 < 6 ? HOT[0] : HOT[2]; g.fillRect(x, y, 2, 2); }
+          else if (q % 4 < 2 && !s.at) { g.fillStyle = '#a85a38'; g.fillRect(x, y, 1, 1); }
+        }
+      }
+      if (!s.at && !T) runStopTile(g, 'fight', x0, S0.y, 'here', { label: 'YOU', labelCol: HOT[1] });
+      else { g.fillStyle = s.at ? '#4a3c3a' : HOT[3]; g.fillRect(x0 - 3, S0.y - 3, 6, 6); uiText('START', x0, S0.y + 14, { color: HY.faint, align: 'center', edge: 'line' }); }
+    }
+    // the stops: tiles with their mark at twice size; passed ones dark with a tick; the ones you can go to next edged in
+    // their colour with their word under them; the chosen one a heated blade; where you stand, the hero's face
+    const row0 = s.at && M.nodes[s.at] ? M.nodes[s.at].row : -1, kinds = new Set();
+    for (const n of Object.values(M.nodes)) {
+      const p = XY(n), x = SX(p), y = p.y, flip = T && T.flip && T.n === n ? clamp((App.wall - T.t0 - T.walk * 0.6) / 0.5, 0, 1) : null;
+      const type = flip != null || s.path.includes(n.id) || !n.was || n.shown ? n.type : n.was;
+      kinds.add(this.shownType(n));
+      if (x < -24 || x > MAPV.x + MAPV.w + 24) continue;
+      const can = nx.includes(n), done = s.path.includes(n.id), here = !T && n.id === s.at, chosen = n === cur && (T ? T.n === n : can);
+      const state = here ? 'here' : done ? 'done' : chosen ? 'chosen' : can && !T ? 'next' : n.row <= row0 ? 'past' : reach.size && !reach.has(n.id) ? 'dim' : 'far';
+      const S = RUN_STOP[type] || RUN_STOP.fight;
+      const label = here ? 'YOU' : state === 'chosen' || state === 'next' ? S.k : type === 'boss' ? 'BOSS' : null;
+      const labelCol = here ? HOT[1] : state === 'chosen' ? HOT[0] : state === 'next' ? (S.col === CREAM ? HY.body : S.col) : '#ff8a6a';
+      runStopTile(g, type, x, y, state, { flip, age: UIA.since('run.node', n.id), label, labelCol });
+      if (flip != null && flip > 0.5 && flip < 1) { const a = 1 - flip; for (let i = 0; i < 10; i++) { const an = i / 10 * TAU + flip * 3, rr = 8 + (flip - 0.5) * 30; g.globalAlpha = a * 2; uiBox(Math.round(x + Math.cos(an) * rr), Math.round(y + Math.sin(an) * rr * 0.8), 1, 1, i % 2 ? HOT[1] : '#fff2cc'); } g.globalAlpha = 1; }
+    }
+    // the hero walking the road to the next stop, hopping as he goes
+    if (T) {
+      const to = XY(T.n), from = XY(T.from && M.nodes[T.from]);
+      const x = SX({ x: lerp(from.x, to.x, wk) }), y = lerp(from.y, to.y, wk) - Math.abs(Math.sin(wk * Math.PI * 3)) * 6;
+      slab(g, x - 13, y - 13, 26, 26, 4, HOT[2]); slab(g, x - 12, y - 12, 24, 24, 4, '#120d0e'); uiPic(r2Face('hero'), Math.round(x - 10), Math.round(y - 10));
+    }
+    // (v0.84.0) where there is more road past the window, its edge darkens, with a mark that says it goes on
+    const aL = clamp(cx / 20, 0, 1), aR = clamp((maxCam - cx) / 20, 0, 1), pulse = 0.6 + 0.4 * Math.sin(t * 3);
+    for (const [a, left] of [[aL, true], [aR, false]]) {
+      if (a <= 0.02) continue;
+      for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(11,8,9,' + (a * 0.7 * (1 - i / 26)).toFixed(3) + ')'; g.fillRect(left ? MAPV.x + i : MAPV.x + MAPV.w - 1 - i, MAPV.y - 14, 1, MAPV.h + 14); }
+      g.globalAlpha = a * pulse; const ax = left ? MAPV.x + 6 : MAPV.x + MAPV.w - 7, ay = MAP_CY;
+      for (let i = 0; i < 5; i++) { g.fillStyle = HOT[1]; g.fillRect(ax + (left ? i : -i), ay - 4 + i, 1, 9 - i * 2); }
+      g.globalAlpha = 1;
     }
     g.restore();
-    // (v0.84.0) where there is more map past the window, its edge darkens like paper curling away, with a mark
-    const shade = (y0, up, a) => { if (a <= 0) return; const gr = g.createLinearGradient(0, y0, 0, y0 + (up ? 18 : -18)); gr.addColorStop(0, `rgba(58,34,16,${0.55 * a})`); gr.addColorStop(1, 'rgba(58,34,16,0)'); g.fillStyle = gr; g.fillRect(MAPV.x + 3, up ? y0 : y0 - 18, MAPV.w - 6, 18); };
-    const more = (x, y, d, a) => { if (a <= 0.05) return; g.globalAlpha = a; for (let i = 0; i < 4; i++) { uiBox(x - i, y + d * i, 1, 1, '#4a3020'); uiBox(x + i, y + d * i, 1, 1, '#4a3020'); } g.globalAlpha = 1; };
-    const aTop = clamp(cy / 20, 0, 1), aBot = clamp((maxCam - cy) / 20, 0, 1);
-    shade(MAPV.y, true, aTop); shade(MAPV.y + MAPV.h, false, aBot);
-    more(MAPV.x + MAPV.w / 2 + 10, MAPV.y + 5, -1, aTop * (0.6 + 0.4 * Math.sin(t * 3))); more(MAPV.x + MAPV.w / 2 + 10, MAPV.y + MAPV.h - 5, 1, aBot * (0.6 + 0.4 * Math.sin(t * 3)));
-    if (MapArt.deco) g.drawImage(MapArt.deco, MAPV.x, MAPV.y);
-    uiText('AREA ' + (typeof areaOf === 'function' ? areaOf(s) : 1), MAPV.x + 66, MAPV.y + 24, { color: '#fff0d0', align: 'center', track: 3 });
-    if (typeof actOf === 'function') {
-      // (v0.84.0) the act's name on a strip of clean paper as wide as it (long names ran off a fixed one)
-      const lab = actLabel(s).replace(/^AREA \d+ · /, '') + ' · ' + actOf(s).name.toUpperCase(), w = Math.max(104, uiTextW(lab) + 10), x0 = MAPV.x + 14, y0 = MAPV.y + 30;          // (grows to the right, off the ribbon's end)
-      uiBox(x0, y0, w, 13, '#e9d7b0'); uiBox(x0, y0 + 13, w, 1, '#7a5838'); uiBox(x0, y0, 1, 14, '#7a5838'); uiBox(x0 + w - 1, y0, 1, 14, '#7a5838');
-      uiText(lab, x0 + Math.round(w / 2), MAPV.y + 38, { color: '#4a3020', align: 'center', track: 0 });
-    }          // (v0.47.0)
-    const flipNow = T && T.flip ? clamp((App.wall - T.t0 - T.walk * 0.6) / 0.5, 0, 1) : 1;
-    mapLegend(MAPV.x + 7, MAPV.y + MAPV.h - 38, cur && (T && T.n === cur ? (flipNow < 0.5 ? 'unknown' : cur.type) : cur.type), kinds,
-      (lx, ly, lw, lh) => Object.values(M.nodes).some(n => { const p = XY(n), py = p.y - cy; return p.x > lx && p.x < lx + lw && py > ly && py < ly + lh; }));          // (2026-12-10) fades when a stop is under it
-    g.restore();
-    uiKeys([['ARROWS', 'choose'], ['SPACE', 'go'], ['I', 'pack'], ['H', 'home']].concat(this.fighters().length > 1 ? [['Q E', 'stats']] : [], maxCam > 0 ? [['WHEEL', 'look']] : []), 414, 356);          // (v0.83.0: Q E; v0.84.0: the wheel looks)
+    this.drawMapHud(t, cur, kinds, open);
     if (T && App.wall - T.t0 >= T.end) this.arrive();
   },
-  // (v0.84.0) how far along the road the walk is, eased (0 to 1)
-  walkK() { const T = this.travel; if (!T) return 0; const x = clamp((App.wall - T.t0) / T.walk, 0, 1); return x * x * (3 - 2 * x); },
-  // the pennant: at the stop where you stand, or partway along the road being walked
-  pennant(XY, wk) {
-    const s = Run.s, T = this.travel;
-    if (!T) return s.at ? Object.assign({ bob: 0 }, XY(s.map.nodes[s.at])) : null;
-    const to = XY(T.n), pts = T.from && MapArt.roads[T.from + '>' + T.n.id];
-    let p;
-    if (pts && pts.length) p = pts[Math.min(pts.length - 1, Math.floor(wk * (pts.length - 1)))];
-    else p = { x: to.x, y: lerp(to.y + 34, to.y, wk) };
-    return { x: p.x, y: p.y, bob: wk < 1 ? Math.round(Math.abs(Math.sin(wk * Math.PI * 4)) * 2) : 0 };
+  // the map's words and numbers: the act, the party, gold, boons; the chosen stop's card; the legend; the foot
+  drawMapHud(t, cur, kinds, open) {
+    const s = Run.s, M = s.map, g = UI.g, T = this.travel, k0 = r2In(open, 0.3), F = this.fighters(), P = runParty(s), whoK = this.whoKind();
+    // the act, top left, on a steel blade
+    { const x = -10 - (1 - k0) * 270;
+      slab(g, x + 5, 12, 262, 30, 12, '#05040a', 10); blade(g, x, 8, 262, 30, 12, 10, steel);
+      const tw = txt(g, 'ACT ' + actNo(s), x + 24, 12, 2, CREAM, { outline: INK });
+      uiText(actOf(s).name.toUpperCase(), x + 34 + tw, 21, { color: CREAM }); uiText('AREA ' + areaOf(s) + (s.story ? '  ·  THE FIRST ROAD' : ''), x + 34 + tw, 32, { color: HY.dim }); }
+    // the party: a tile each, their face, their health
+    F.forEach((kind, i) => {
+      const x = 8 + i * 47, y = 44, p = P[i], hp = UIA.tween('run.hp.' + kind, p.hp, 0.35, 0.25), lit = F.length > 1 && kind === whoK && (this.whoHover || UIA.now() - (this.whoT || -9) < 2.5), ki = r2In(open - 0.05 - i * 0.04, 0.3), yy = y + (1 - ki) * -60;
+      this.whoRows.push({ i, x0: x, x1: x + 46, y0: y, y1: y + 42 });
+      slab(g, x + 3, yy + 3, 44, 40, 6, '#05040a');
+      if (lit) blade(g, x, yy, 44, 40, 6, 0, steel); else slab(g, x, yy, 44, 40, 6, '#141011');
+      uiPic(r2Face(kind), x + 13, yy + 2);
+      bar(g, x + 7, yy + 24, 33, 3, Math.min(hp, p.hp) / p.hpMax, HY.hp, Math.max(hp, p.hp) / p.hpMax);
+      uiText(`${Math.round(hp)}/${p.hpMax}`, x + 24, yy + 36, { color: p.hp / p.hpMax < 0.3 ? '#ff8a7a' : lit ? HOT[0] : HY.body, align: 'center' });
+    });
+    // gold, embers and the pack, under them
+    { const gold = Math.round(UIA.tween('run.gold', s.gold, 0.4, 0.15)), emb = Math.round(UIA.tween('run.embers', s.embers, 0.4, 0.15)), packN = itemCount(s.pack);
+      let x = 10;
+      x += txt(g, String(gold), x, 90, 2, gold !== s.gold ? '#fff2cc' : HY.gold, { outline: INK }); uiText('GOLD', x + 5, 104, { color: HY.dim }); x += 36;
+      x += txt(g, String(emb), x, 90, 2, emb !== s.embers ? '#fff2cc' : HOT[2], { outline: INK }); uiText('EMBERS', x + 5, 104, { color: HY.dim }); x += 50;
+      if (packN) { x += txt(g, String(packN), x, 90, 2, CREAM, { outline: INK }); uiText(packN > 1 ? 'ITEMS' : 'ITEM', x + 5, 104, { color: HY.dim }); } }
+    // the boons held, top right (pointing at one says what it does)
+    if (s.boons.length) { uiText('BOONS', 404, 26, { color: HOT[2], track: 1 }); r2Boons(442, 12, 8, 1); }
+    // the chosen stop's card: what it is, what it gives, who may be there, and where it leads
+    if (cur) {
+      const type = T && T.n === cur && T.flip && clamp((App.wall - T.t0 - T.walk * 0.6) / 0.5, 0, 1) < 0.5 ? 'unknown' : this.shownType(cur), S = RUN_STOP[type] || RUN_STOP.fight;
+      const age = UIA.since('run.card', cur.id + type), kc = r2In(age, 0.26), x = 410 + (1 - kc) * 80, y = 46, cw = 218, ch = 160;
+      slab(g, x + 6, y + 6, cw, ch, 14, HOT[4]); slab(g, x, y, cw, ch, 14, '#120d0e');
+      g.fillStyle = HOT[3]; g.fillRect(Math.round(x + 14), y, cw - 14, 1);
+      const nN = uiTextW(S.k) > 40 ? 2 : 3;
+      popWord(g, S.k, x + 22, y + 12, nN, age, CREAM, S.col === CREAM ? null : S.col, { outline: INK });
+      uiText(type === 'boss' ? 'LAST STOP' : `STOP ${cur.row + 1} OF ${mapRows(M) - 1}`, x + cw - 12, y + 16, { color: HY.faint, align: 'right' });
+      uiWrap(S.say, x + 24, y + 52, cw - 40, { color: HY.body }, 10);
+      if (type === 'fight' || type === 'elite' || type === 'boss') {
+        const kinds2 = this.mayMeet(cur).slice(0, 3);
+        uiText(cur.enc ? 'YOU WILL MEET' : 'YOU MAY MEET', x + 24, y + 78, { color: HY.faint, track: 1 });
+        kinds2.forEach((kd, i) => {
+          const bust = typeof destBust === 'function' ? destBust(kd, 56, 46) : null, bx = x + 22 + i * 62, by = y + 84, kk2 = r2In(age - 0.08 - i * 0.05, 0.24), oy = (1 - kk2) * 24;
+          slab(g, bx, by + oy, 58, 50, 6, '#1e1516'); if (bust) g.drawImage(bust, bx + 3, by + 2 + oy);
+          slab(g, bx - 2, by + 40 + oy, 58, 11, 3, CREAM);
+          const nm = ((KITS[kd] && KITS[kd].name) || kd).toUpperCase().replace(/^THE /, '');
+          uiText(uiTextW(nm) > 50 ? nm.split(' ').pop() : nm, bx + 4, by + 49 + oy, { color: INK });
+        });
+      } else uiText(type === 'unknown' ? 'IT TURNS OVER WHEN YOU GO' : 'NO FIGHT HERE', x + 24, y + 96, { color: HY.faint, track: 1 });
+      const after = [...new Set((M.edges[cur.id] || []).map(id => (RUN_STOP[this.shownType(M.nodes[id])] || RUN_STOP.fight).k))];
+      uiText(after.length ? 'THEN  ' + after.join('  OR  ') : 'THE END OF THE ACT', x + 24, y + 150, { color: HY.dim });
+      hit(x, y, cw, ch, () => {}, { id: 'mapcard', click: () => { if (!T && Run.next().includes(cur)) this.go(cur); } });
+    }
+    // the legend: every kind of stop on this map, the chosen one's lit
+    runLegend(g, 412, 226, kinds, cur && this.shownType(cur));
+    // a fighter's stats, while their tile is pointed at (or Q / E has just lit them)
+    if (F.length && (this.whoHover || UIA.now() - (this.whoT || -9) < 2.5)) {
+      const i = clamp(this.who, 0, F.length - 1), kind = F[i], p = P[i], x = Math.min(8 + i * 47, 230), y = 90;
+      r2Panel(g, x, y, 176, 66, { lean: 6, col: '#120d0e' });
+      uiText(KITS[kind].name.toUpperCase(), x + 12, y + 12, { color: HOT[1], track: 1 });
+      uiText(`HP ${p.hp} / ${p.hpMax}`, x + 168, y + 12, { color: CREAM, align: 'right' });
+      r2Stats(kind, x + 12, y + 25, 80);
+    }
+    const nx = Run.next(), say = this.footSay(T ? 'On the road.' : nx.length ? 'Choose the next stop.' : '');
+    r2Foot(say.say, [['ARROWS', 'choose'], ['SPACE', 'go'], ['TAB', 'menu'], ['H', 'go home']].concat(mapScroll(M) > 0 ? [['WHEEL', 'look']] : [], [['ESC', 'options']]), say);
   },
 
-  // a node's mark: a small picture for each kind, in a dark disc
-  icon(type, x, y, state, t) {
-    // (nodes further up keep their colours, faded, so the route can be read ahead; ones left behind go grey)
-    const col = state === 'done' ? '#8e7a50' : state === 'past' ? '#4a3e3a' : null;
-    const R = (dx, dy, w, h, c) => uiBox(x + dx, y + dy, w, h, col || c);
-    UI.g.globalAlpha = state === 'far' ? 0.6 : state === 'dim' ? 0.32 : 1;
-    uiBox(x - 7, y - 6, 15, 13, '#0a0607'); uiBox(x - 6, y - 7, 13, 15, '#0a0607');
-    uiBox(x - 6, y - 6, 13, 13, state === 'open' ? (Math.floor(t * 3) % 2 ? '#3a2018' : '#2a1812') : '#161011');
-    if (state === 'open') uiBox(x - 6, y - 7, 13, 1, HY.hot[2]);
-    if (type === 'fight') { for (let i = -4; i <= 4; i++) { R(i, i, 1, 1, '#e6e4f0'); R(i, -i, 1, 1, '#e6e4f0'); } R(-4, 3, 2, 2, '#c9a868'); R(3, 3, 2, 2, '#c9a868'); }
-    else if (type === 'elite') { R(-3, -2, 7, 6, '#d8483c'); R(-4, -4, 1, 3, '#f2deb0'); R(4, -4, 1, 3, '#f2deb0'); R(-2, 0, 2, 1, '#05040c'); R(1, 0, 2, 1, '#05040c'); R(-1, 3, 3, 1, '#7a1a1a'); }
-    else if (type === 'rest') { R(-1, -4, 2, 2, '#ffe08a'); R(-2, -2, 4, 2, '#ff9a3a'); R(-3, 0, 6, 2, '#e0481c'); R(-4, 3, 9, 1, '#8a5a2a'); }
-    else if (type === 'shop') { R(-2, -4, 5, 1, '#ffd27a'); R(-3, -3, 7, 7, '#e0a830'); R(-2, -2, 5, 5, '#ffd27a'); R(0, -2, 1, 5, '#a8781a'); R(-2, 4, 5, 1, '#a8781a'); }
-    else if (type === 'treasure') { R(-4, -3, 9, 3, '#a8682a'); R(-4, 0, 9, 4, '#7a4a1a'); R(-4, -1, 9, 1, '#ffd27a'); R(0, -1, 1, 2, '#fff6dc'); }
-    else if (type === 'boss') {
-      uiBox(x - 10, y - 9, 21, 19, '#05040c'); uiBox(x - 9, y - 8, 19, 17, state === 'open' ? '#3a1220' : '#1a0c14');
-      R(-6, -5, 13, 10, '#c8202a'); R(-6, -7, 2, 3, '#f2deb0'); R(5, -7, 2, 3, '#f2deb0'); R(-4, -2, 3, 2, '#05040c'); R(2, -2, 3, 2, '#05040c'); R(-3, 2, 7, 1, '#5a0a10'); R(-2, 3, 1, 1, '#f2deb0'); R(2, 3, 1, 1, '#f2deb0');
+  // ---- the run's menu (Tab, or I): the party, the boons, the pack, options, going home (plan 40: the concept's MENU)
+  menuItems() {
+    const F = this.fighters(), who = i => F[i % F.length];
+    return [
+      { k: 'PARTY', who: this.whoKind(), pose: 2, say: F.length > 1 ? 'Everyone’s health, level and gear.' : 'Your health, level and gear.', page: 'party' },
+      { k: 'BOONS', who: who(1), pose: 0, say: 'The boons picked up on this run, and what each one does.', page: 'boons' },
+      { k: 'PACK', who: who(2), pose: 0, say: 'What you have found on this run.', page: 'pack' },
+      { k: 'OPTIONS', who: who(3), pose: 1, say: 'Sound, timing and how the game looks.', act: () => { Options.open = true; Sfx.play('ui'); } },
+      { k: 'GO HOME', who: who(4), pose: 1, say: 'End the run here and keep everything in the pack.', act: () => this.askHome() },
+      { k: 'MAP', who: who(5), pose: 3, say: 'Back to the road.', act: () => { Sfx.play('uiBack'); this.open('map'); } },
+    ];
+  },
+  // (2026-12-12) a page's own title, and the way into it: the word chosen in the list slides up and becomes the title
+  pageWord() { return { word: this.page === 'pack' ? 'PACK' : this.page === 'boons' ? 'BOONS' : 'PARTY', n: this.page === 'party' ? 3 : 4 }; },
+  openPage(page) {
+    this.page = page; this.pageT = UIA.now(); this.bSel = 0; Sfx.play('ui');
+    this.flow = this.mBox ? Object.assign({ t: UIA.now(), dir: 1, box: this.mBox }, this.pageWord()) : null;
+  },
+  menuKey(code) {
+    const up = code === 'ArrowUp' || code === 'KeyW', dn = code === 'ArrowDown' || code === 'KeyS', back = DODGE_KEYS.has(code) || code === 'Backspace' || code === 'Tab' || code === 'KeyI';
+    if (this.page) {
+      if (back) {
+        const W = this.pageWord(), box = this.flow && this.flow.box;
+        this.page = null; this.pageT = UIA.now(); Sfx.play('uiBack'); this.flow = box ? Object.assign({ t: UIA.now(), dir: -1, box }, W) : null;
+        return true;
+      }
+      if (this.page === 'party' && (code === 'ArrowLeft' || code === 'KeyA' || code === 'ArrowRight' || code === 'KeyD')) return this.stepWho(code === 'ArrowRight' || code === 'KeyD' ? 1 : -1);
+      if (this.page === 'boons' && (up || dn)) { const n = this.boonList().length; if (n) { this.bSel = ((this.bSel || 0) + (dn ? 1 : n - 1)) % n; Sfx.play('uiMove'); } return true; }
+      return true;
     }
-    UI.g.globalAlpha = 1;
+    const M = this.menuItems(), n = M.length;
+    // (2026-12-12) with PARTY chosen, Left and Right point at the next fighter (as Q and E do)
+    const lf = code === 'ArrowLeft' || code === 'KeyA', rt = code === 'ArrowRight' || code === 'KeyD';
+    if ((lf || rt) && M[clamp(this.sel, 0, n - 1)].page === 'party') { this.whoT = UIA.now(); this.stepWho(rt ? 1 : -1); return true; }
+    if (up || dn) { this.mPrev = this.sel; this.sel = (this.sel + (dn ? 1 : n - 1)) % n; this.mSelT = UIA.now(); Sfx.play('uiMove'); return true; }
+    if (back) { Sfx.play('uiBack'); this.open('map'); return true; }
+    if (ACT_KEYS.has(code)) {
+      if (App.wall - this.t0 < 0.3) return true;
+      const it = M[clamp(this.sel, 0, n - 1)];
+      if (it.page) this.openPage(it.page); else it.act();
+      return true;
+    }
+    return false;
+  },
+  boonList() { const out = []; for (const id of Run.s.boons) if (!out.includes(id)) out.push(id); return out; },
+  drawMenu(t) {
+    const s = Run.s, g = UI.g, open = UIA.since('run.screen', this.n);
+    if (this.page) return this.drawPage(t);
+    const M = this.menuItems(), sel = clamp(this.sel, 0, M.length - 1), it = M[sel], selT = this.mSelT === undefined || this.mSelAt !== this.n ? (this.mSelAt = this.n, this.mSelT = UIA.now() - Math.min(open, 9)) : this.mSelT, age = UIA.now() - selT;
+    backdrop(1, it.k, age, 250);
+    // the chosen command's fighter, posing beside the list, cut in on every change
+    const pose = (m, k, out) => {
+      const name = `half.${m.who}.${m.pose}`, im = pic(name, 2);
+      if (!im) return;
+      const bob = Math.round(Math.sin(UIK.t * 2.1) * 1.4), x = 478 - im.width / 2 + (out ? -80 * k : (1 - k) * 90), y = UH - im.height + 16 + bob;
+      posed(g, name, 2, x, y, { side: 1, sway: Math.sin(UIK.t * 1.4) * 2, alpha: out ? 1 - k : clamp(k, 0, 1) });
+    };
+    if (this.mPrev >= 0 && M[this.mPrev] && age < 0.18) pose(M[this.mPrev], ease(age, 0.18), true);
+    const fa = it.page === 'party' ? UIA.since('run.glance', it.who) : 9;          // (the fighter pointed at cuts in too)
+    pose(it, Math.min(uiMotion() ? ease(Math.min(age, fa), 0.26) : 1, uiMotion() ? ease(open - 0.12, 0.3) : 1), false);
+    if (it.page === 'party') this.partyGlance(age, open);
+    const down = r2FlowOn() && this.flow.dir < 0, tip = cmdList(M.map(m => ({ k: m.k })), { x: 30, y: 62, step: 37, stag: 10, slope: -0.07, side: 1, get: () => this.sel, key: 'ArrowDown', hideSel: down }, sel, selT, uiMotion() ? open : 9);
+    if (tip) this.mBox = tip.box;
+    if (down) r2Flow(false);
+    const TL = bigText(actOf(s).name.toUpperCase(), 2, CREAM, { outline: RED, shear: -0.05 });
+    drawT(g, TL, 18, 10);
+    uiText(actLabel(s) + `  ·  ${s.at && Run.node(s.at) ? 'STOP ' + (Run.node(s.at).row + 1) + ' OF ' + (mapRows(s.map) - 1) : 'AT THE START'}`, 20, 51, { color: HY.body, edge: 'line' });
+    const say = this.footSay(it.say);
+    r2Foot(say.say, (it.page === 'party' && this.fighters().length > 1 ? [['Q E', 'fighter']] : []).concat([['ARROWS', 'choose'], ['SPACE', 'open'], ['SHIFT', 'map'], ['ESC', 'options']]), say);
+    if (uiMotion()) coverOpen(open, 1);
+  },
+  // (2026-12-12) with PARTY chosen: everyone at a glance, above the portrait. A click on a row opens that fighter's page.
+  partyGlance(age, open) {
+    const s = Run.s, g = UI.g, F = this.fighters(), P = runParty(s);          // (only those who have joined: no gaps, no hints of who comes later)
+    F.forEach((kind, i) => withTheme(kind, () => {
+      const on = this.whoKind() === kind;
+      const k = uiMotion() ? ease(Math.min(age, open - 0.12) - i * 0.03, 0.2) : 1; if (k <= 0) return;
+      const x = 276 - i * 3 + Math.round((1 - k) * 60), y = 46 + i * 27, w = 354, p = P[i], low = p.hp / p.hpMax < 0.3;
+      const wp = kind === 'hero' ? null : (s.party || []).find(q => q.kind === kind), gear = (wp ? wp.gear : s.gear) || [], W = gear.find(q => GEAR[q.id] && GEAR[q.id].slot === 'weapon');
+      g.save(); g.globalAlpha *= clamp(k, 0, 1);
+      slab(g, x, y, w, 24, 6, on ? 'rgba(44,32,34,0.96)' : 'rgba(18,13,14,0.92)'); g.fillStyle = on ? HOT[2] : HOT[3]; g.fillRect(x + 6, y, w - 6, 1);
+      if (on) { g.fillStyle = HOT[1]; g.fillRect(x, y + 23, w - 6, 1); g.fillRect(x + 4, y + 6, 2, 12); }
+      uiPic(r2Face(kind), x + 10, y + 2);
+      uiText(KITS[kind].name.toUpperCase(), x + 40, y + 15, { color: on ? HOT[1] : CREAM });
+      uiText('LV ' + Levels.level(kind), x + 92, y + 15, { color: HY.gold });
+      uiText(`${p.hp} / ${p.hpMax}`, x + 212, y + 11, { color: low ? '#ff8a7a' : CREAM, align: 'right' });
+      bar(g, x + 132, y + 15, 80, 3, p.hp / p.hpMax, HY.hp);
+      if (W) Town.pieceName(W.id, W.lv, x + 226, y + 15, false); else uiText('No weapon', x + 226, y + 15, { color: HY.faint });
+      g.restore();
+      hit(x, y, w, 25, () => { if (this.who !== i) { this.who = i; this.whoT = UIA.now(); Sfx.play('uiMove'); } }, { id: 'pglance' + i, click: () => { this.who = i; this.whoT = UIA.now(); this.openPage('party'); } });
+    }));
+  },
+  // a page of the menu: one fighter (Q / E the next), the boons, or the pack
+  drawPage(t) {
+    const s = Run.s, g = UI.g, age = UIA.since('run.page', this.page + this.n), F = this.fighters(), wk = this.whoKind();
+    if (this.page === 'party') {
+      const P = runParty(s)[clamp(this.who, 0, F.length - 1)], fa = UIA.since('run.who', wk), K = KITS[wk];
+      backdrop(-1, K.name.toUpperCase(), fa, -40, { bandX: 120 });
+      const nm = `half.${wk}.1`, im = pic(nm, 2);
+      if (im) posed(g, nm, 2, 150 - im.width / 2 - (1 - (uiMotion() ? ease(fa, 0.25) : 1)) * 70, UH - im.height + 16 + Math.round(Math.sin(UIK.t * 2) * 1.2), { side: -1, sway: Math.sin(UIK.t * 1.4) * 2 });
+      // the faces along the top right: pointing at one shows them
+      r2Title('PARTY', age, { flow: true, n: 3 });
+      if (F.length > 1) F.forEach((k, i) => {
+        const on = k === wk, x = 380 + i * 44 - (F.length - 1) * 22 + 88, y = 10 - (on ? 4 * r2In(fa, 0.22) : 0);
+        slab(g, x - 2, y - 2, 42, 32, 8, on ? HOT[2] : '#2a1e20');
+        if (on) blade(g, x, y, 38, 28, 8, 0, steel); else slab(g, x, y, 38, 28, 8, '#151011');
+        g.save(); if (!on) g.globalAlpha = 0.5; uiPic(r2Face(k), x + 10, y + 4); g.restore();
+        hit(x - 2, y - 2, 42, 32, () => { if (this.who !== i) { this.who = i; this.whoT = UIA.now(); Sfx.play('uiMove'); } }, { id: 'ptab' + i });
+      });
+      const k1 = uiMotion() ? ease(fa, 0.2) : 1;
+      txt(g, K.name.toUpperCase(), 286 + (1 - k1) * 40, 58, 3, CREAM, { outline: RED, ow: 2, shear: -0.06 });
+      const lv = typeof Levels !== 'undefined' ? Levels.level(wk) : 1;
+      txt(g, 'LV', 290, 112, 1, HOT[1]); txt(g, String(lv), 308, 104, 2, CREAM, { outline: INK });
+      uiText(`HP ${P.hp} / ${P.hpMax}`, 350, 112, { color: P.hp / P.hpMax < 0.3 ? '#ff8a7a' : CREAM }); bar(g, 350, 116, 130, 4, P.hp / P.hpMax, HY.hp);
+      if (wk !== 'hero' && typeof bondRank === 'function' && Bank.story.bonds) { const r = bondRank(bondKey('hero', wk)); uiText('BOND', 500, 112, { color: HY.dim }); for (let j = 0; j < 5; j++) uiBox(530 + j * 7, 106, 5, 5, j < r ? HY.gold : '#3a2a26'); }
+      r2Panel(g, 284, 126, 344, 58, { lean: 8 });
+      r2Stats(wk, 300, 142, 82, { lh: 12 });
+      uiText('BOONS RAISE THE GOLD ONES', 620, 178, { color: HY.faint, align: 'right' });
+      // what they have equipped
+      const wp = wk === 'hero' ? null : (s.party || []).find(p => p.kind === wk), gear = wp ? wp.gear || [] : s.gear;
+      uiText('EQUIPPED', 290, 202, { color: HOT[2], track: 2 });
+      if (!gear.length) uiWrap('Nothing. The Forge in town makes gear from what you bring home.', 290, 216, 330, { color: HY.faint });
+      gear.slice(0, 3).forEach((p, i) => {
+        const G = GEAR[p.id], y = 214 + i * 37, fx = gearText(G, p.lv);
+        r2Slab(g, 284, y - 4, 344, 34, { lean: 6 });
+        Town.pieceName(p.id, p.lv, 296, y + 6, false);
+        uiText(Object.entries(gearStat(G, p.lv)).map(e => statText(e[0], e[1])).join('  ·  '), 616, y + 6, { color: CREAM, align: 'right' });
+        uiWrap(fx || 'No special effect.', 302, y + 18, 314, { color: fx ? HY.gold : HY.faint }, 10);
+      });
+      r2Foot('Everything about ' + K.name + ' on this run.', (F.length > 1 ? [['Q E', 'fighter']] : []).concat([['SHIFT', 'back'], ['ESC', 'options']]));
+    } else if (this.page === 'boons') {
+      const B = this.boonList(), sel = clamp(this.bSel || 0, 0, Math.max(0, B.length - 1));
+      backdrop(1, 'BOONS', age, 250);
+      r2Title('BOONS', age, { flow: true });
+      uiText(B.length ? `${B.length} ON THIS RUN` : '', 620, 30, { color: HY.dim, align: 'right' });
+      if (!B.length) uiWrap('No boons yet. After each won fight you choose one.', 40, 100, 400, { color: HY.body });
+      const per = 6, top = clamp(sel - 2, 0, Math.max(0, B.length - per)), rows = B.slice(top, top + per);
+      const L = { X: 40, W: 560, ys: rows.map((_, i) => 82 + i * 40), h: rows.map(() => 37), slope: R2_LEVEL_TILT, level: true };
+      r2List(L, rows, sel - top, age, UIA.since('run.bsel', sel), (id, i, x, y, w, h, on, p, at) => {
+        const Bn = boonOf(id), who = boonWho(id), n = Run.owns(id), bt = boonTextOf(id, n), ty = y + at(x + 44 + boonWordsW(bt, w - 60) / 2);
+        boonIconDraw(boonId(id), x + 14, y + at(x + 26) + 7, { on });
+        uiText(boonNameOf(id, n), x + 44, ty + 12, { color: on ? HOT[0] : Bn.sig || Bn.pair ? '#ffd27a' : Bn.tier === 2 ? '#ff9a4a' : CREAM });
+        uiText((who ? 'FOR ' + KITS[who].name.toUpperCase() : Bn.pair ? Bn.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'WHOLE PARTY') + (boonMaxOf(id) > 1 ? '  ·  LEVEL ' + n + ' OF ' + boonMaxOf(id) : n > 1 ? '  ·  x' + n : ''), x + w - 12, y + at(x + w - 60) + 12, { color: who ? HY.gold : HY.dim, align: 'right' });
+        boonWords(bt, x + 44, ty + 23, w - 60, on);
+      });
+      rows.forEach((_, i) => hit(40, L.ys[i] - 4, 560, 38, () => { if (this.bSel !== top + i) { this.bSel = top + i; Sfx.play('uiMove'); } }, { id: 'boonrow' + (top + i), click: () => {} }));
+      if (B.length > per) uiText(`${top + 1}-${top + rows.length} OF ${B.length}`, 600, 330 - 8, { color: HY.faint, align: 'right' });
+      r2Foot('What each boon does, at the level you hold.', [['ARROWS', 'look'], ['SHIFT', 'back'], ['ESC', 'options']]);
+    } else {
+      const P = itemList(s.pack);
+      backdrop(1, 'PACK', age, 250);
+      r2Title('PACK', age, { flow: true });
+      r2Panel(g, 30, 80, 580, 200, { lean: 12 });
+      uiText('IN THE PACK', 52, 98, { color: HOT[2], track: 2 });
+      uiText(`${s.embers} embers`, 596, 98, { color: HY.gold, align: 'right' });
+      if (P.length) uiItems(P, 52, 116, { w: 540, cols: 2 }); else uiText('Nothing yet. Enemies drop materials when they fall.', 52, 118, { color: HY.faint });
+      uiWrap('Clear the area or go home and the whole pack comes with you. If you fall, the embers and common materials come home, and you choose a few more things to carry.', 52, 252, 540, { color: HY.dim }, 10);
+      r2Foot('What you have found on this run.', [['SHIFT', 'back'], ['ESC', 'options']]);
+    }
+    if (r2FlowOn()) r2Flow(true); else if (uiMotion() && !(this.flow && this.flow.dir > 0)) coverOpen(age, 1);
   },
 
   // the screens with a list of choices: reward, shop, rest, the end of a run
   layout() {
-    const rows = this.rows(), X = 212, W = 404, h = rows.map(r => (r.boon ? 42 : r.info ? 36 : r.tall ? 34 : r.small ? 15 : 18));
-    // (the rows start lower where a list of items is drawn above them)
-    const drops = this.mode === 'reward' && this.reward.drops && this.reward.drops.length;
-    const top = this.mode === 'over' ? (rows[0] && rows[0].item ? 138 : 236) : this.mode === 'pack' ? 316 : this.mode === 'event' ? (this.event.road ? RoadEv.top() : 150) : this.mode === 'rest' ? 302 - 24 * Math.max(0, rows.length - 2) : this.mode === 'smith' ? 124 : drops ? 132 : 112;
-    const ys = []; let y = top + (this.rule() && this.mode !== 'rest' ? 10 : 0); for (const hh of h) { ys.push(y); y += hh + (rows[0] && rows[0].small ? 2 : 4); }
-    return { X, W, ys, h, rowAt: (x, yy) => ys.findIndex((y0, i) => x >= X && x <= X + W && yy >= y0 && yy < y0 + h[i]) };
+    const rows = this.rows(), X = 192, W = 418, m = this.mode;
+    const bH = r => { const B = boonOf(r.boon), who = boonWho(r.boon), nf = who ? 1 : B.pair ? B.pair.length : 0, n = uiWrapLines(boonTextOf(r.boon, Run.owns(r.boon) + 1), W - 46 - (r.price ? 76 : 16) - (nf ? nf * 22 + 4 : 0), {}).length; return Math.max(38, 28 + n * 10); };          // (2026-12-11, polish: a two-line text gets room under it, not 0 px)
+    const h = rows.map(r => (r.boon ? bH(r) : r.item ? 15 : r.tall ? 22 + 10 * Math.max(1, uiWrapLines(r.sub || '', W - 42).length) : r.sub && uiTextW(r.label) + uiTextW(r.sub) + 48 > W ? 30 : 22));
+    const gap = rows[0] && rows[0].small ? 2 : 4, total = h.reduce((a, b) => a + b + gap, 0) - gap;
+    if (m === 'event' && this.event.road) RoadEv.rowsH = total;          // (so what was said leaves room for the choices)
+    const dropRows = m === 'reward' && this.reward.drops && this.reward.drops.length ? Math.ceil(this.reward.drops.length / 4) : 0;
+    const top = m === 'over' ? (rows[0] && rows[0].item ? 130 : 228) : m === 'event' ? (this.event.road ? RoadEv.top() : 150) : m === 'rest' ? 318 - total : m === 'smith' ? 116 : m === 'shop' ? 106 : m === 'well' ? 104 : dropRows ? 116 + dropRows * 12 : 108;
+    // (2026-12-12) a treasure or reward with long boons ran on under the footer and hid Take nothing: its rows close up to fit
+    let gp = gap; const over = m === 'reward' ? top + total - 316 : 0;
+    if (over > 0) {
+      gp = Math.max(1, gap - Math.ceil(over / Math.max(1, h.length - 1)));
+      const left = over - (gap - gp) * (h.length - 1), room = h.map((v, i) => (rows[i].boon ? Math.max(0, Math.min(10, v - 34)) : Math.max(0, v - 18))), all = room.reduce((a, b) => a + b, 0);
+      if (left > 0 && all) h.forEach((v, i) => { h[i] = v - Math.min(room[i], Math.ceil(room[i] * left / all)); });
+    }
+    const ys = []; let y = top; for (const hh of h) { ys.push(y); y += hh + gp; }
+    const slope = R2_LEVEL_TILT;          // (the slabs lean a little; their words are drawn level)
+    return { X, W, ys, h, slope, level: true, edge: (r, i, x, y, w, hh, on) => this.drawRowEdge(r, x, y, w, hh, UIA.since('run.screen', this.n) - 0.1 - i * 0.067), rowAt: (x, yy) => ys.findIndex((y0, i) => { const sy = y0 + Math.round((x - X) * slope); return x >= X && x <= X + W + 10 && yy >= sy - 2 && yy < sy + h[i] + 2; }) };
   },
   drawChoices(t) {
-    const s = Run.s, rows = this.rows(), L = this.layout(), g = UI.g, w = UIA.now();
-    const title = this.mode === 'event' ? this.event.title : this.mode === 'reward' ? this.reward.title : this.mode === 'shop' ? 'SHOP' : this.mode === 'well' ? 'EMBER WELL' : this.mode === 'smith' ? 'THE SMITH' : this.mode === 'rest' ? (s.actCamp ? 'CAMP' : 'REST') : this.mode === 'pack' ? 'THE PACK' : s.result === 'won' ? 'AREA CLEARED' : 'THE RUN ENDS';
-    // each screen's entrance: the title slab slashes in from the right, then the choices are dealt in,
-    // four frames apart; the chosen one pushes out with a small overshoot and the trail sweeps under it
+    const s = Run.s, rows = this.rows(), L = this.layout(), g = UI.g, w = UIA.now(), m = this.mode, CX = L.X + L.W / 2;
+    const title = m === 'event' ? this.event.title : m === 'reward' ? this.reward.title : m === 'shop' ? 'SHOP' : m === 'well' ? 'EMBER WELL' : m === 'smith' ? 'THE SMITH' : m === 'rest' ? (s.actCamp ? 'CAMP' : 'REST') : s.result === 'won' ? 'AREA CLEARED' : s.result === 'home' ? 'HOME AGAIN' : 'THE RUN ENDS';
     const open = UIA.since('run.screen', this.n), ps = UIA.since('run.sel', this.n + ':' + this.sel), deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
-    g.save(); g.translate(Math.round((1 - uiEase(open, 0.13)) * 120), 0);
-    uiCut(186, 26, 454, 48, { cut: 'left', lean: 18, fade: 30, embers: 6 });
-    uiText(title, 418, 62, { font: 'M', n: 2, color: '#ffd08a', align: 'center', track: 4, cut: true });
-    // (v0.83.0) a soft slab behind the lines under the title, so they no longer sit straight on the busy land (not
-    // at the campfire, which is seen undimmed, nor a road event, which draws its own)
-    const bandTop = 80, bandBot = (rows.length ? L.ys[0] : 330) - 6;
-    if (this.mode !== 'rest' && !(this.mode === 'event' && this.event.road) && bandBot - bandTop > 12) uiCut(194, bandTop, 446, bandBot - bandTop, { cut: 'left', lean: 12, fade: 40, a: 0.62, hot: false });
-    g.restore();
-    if (this.mode === 'reward') {
+    // the campfire is seen as it is; everywhere else the road darkens under the kit's ground
+    if (m !== 'rest') r2Ground(String(title).toUpperCase().replace(/^THE /, ''), open, { wordX: 230, wordY: 70 });
+    else { g.fillStyle = 'rgba(11,8,9,0.35)'; g.fillRect(0, 0, 180, UH); }
+    // (plan 42) after the rival's or Sable's fight, the user's full-body picture of them stands behind the spoils
+    if (m === 'reward' && this.reward.foePic && PicArt.has(this.reward.foePic)) {
+      const P = this.reward.foePic, S2 = PicArt.size(P), k = uiEase(open - 0.1, 0.5);
+      g.save(); g.globalAlpha = 0.55 * k; uiPic(P, Math.round(AW - S2.w - 6 + (1 - k) * 30), UH - S2.h - 30); g.restore();
+    }
+    r2Title(String(title).toUpperCase(), open);
+    this.drawSide(t);
+    const line = (text, y, col, o = {}) => { const k = uiEase(open - (o.d || 0.1), 0.2); if (k <= 0) return 0; g.globalAlpha = k; const r = uiText(text, CX + (o.x || 0), y, Object.assign({ color: col || HY.body, edge: 'line', align: 'center' }, o.t || {})); g.globalAlpha = 1; return r; };
+    if (m === 'reward') {
       const R = this.reward, st = R.stats;
-      const xp = R.xp ? Object.keys(R.xp).filter(k => R.xp[k]).map(k => KITS[k].name + ' +' + R.xp[k]).join(', ') : '';          // (v0.59.0)
       // (v0.86.1) the user: what can't be turned down is simply added, "with a small animation". The gold, embers and XP
       // count up from nothing with a coin tick, then the line pops (white, a small lift) as it lands in the pack; the
       // drops are dealt in after it. Nothing here asks for a press: only the boons below are a choice.
@@ -1020,133 +1264,115 @@ const RunUI = {
       const pop = landed >= 0 && landed < 0.22, lift = pop ? Math.round(Math.sin(landed / 0.22 * Math.PI) * 3) : 0;
       const xpN = R.xp ? Object.keys(R.xp).filter(k => R.xp[k]).map(k => KITS[k].name + ' +' + cnt(R.xp[k])).join(', ') : '';
       const gotLine = (R.gold || !R.road ? `+${cnt(R.gold)} gold` : 'A thank-you from the road') + (R.embers ? `  ·  +${cnt(R.embers)} embers` : '') + (R.bottles || []).map(id => '  ·  ' + POUCH[id].name).join('') + (xpN ? '  ·  XP: ' + xpN : '');
-      const lw = uiText(gotLine, 418, 88 - lift, { color: pop ? '#ffffff' : HY.gold, edge: 'line', align: 'center' });
-      // a small ADDED tag after the line as it lands, then it fades
-      if (landed >= 0 && landed < 0.9) { UI.g.globalAlpha = landed < 0.6 ? 1 : 1 - (landed - 0.6) / 0.3; uiText('ADDED', 418 + Math.round(lw / 2) + 8, 88, { color: HY.hot[2], edge: 'line', track: 1 }); UI.g.globalAlpha = 1; }
+      const lw = uiText(gotLine, CX, 84 - lift, { color: pop ? '#ffffff' : HY.gold, edge: 'line', align: 'center' });
+      if (landed >= 0 && landed < 0.9) { g.globalAlpha = landed < 0.6 ? 1 : 1 - (landed - 0.6) / 0.3; uiText('ADDED', CX + Math.round(lw / 2) + 8, 84, { color: HOT[2], edge: 'line', track: 1 }); g.globalAlpha = 1; }
       if (pop && !R.popped) { R.popped = true; Sfx.play('ui'); }
-      // what dropped, each with its gems, dealt in one after another (after the count)
-      if (R.drops && R.drops.length) uiItems(R.drops, 418, 116, { center: true, t: open - C0 - CL });
       // how the fight went: the presses and guards the run rewards you for mastering
       if (st) {
         const parts = [`${st.clean} clean`].concat(st.crits ? [`${st.crits} crit${st.crits > 1 ? 's' : ''}`] : [], [`${st.perfect} perfect blocks`], st.counters ? [`${st.counters} counter${st.counters > 1 ? 's' : ''}`] : [], [`best hit ${st.best}`, st.taken ? `took ${st.taken}` : 'untouched']);
-        uiText(parts.join('  ·  '), 418, 101, { color: st.taken ? HY.dim : '#fff2cc', edge: 'line', align: 'center' });
-      } else uiText(this.reward.pact ? 'Pick a boss boon: big power, with a cost' : 'Choose a boon', 418, 101, { color: this.reward.pact ? '#ffd27a' : HY.body, edge: 'line', align: 'center' });          // (plan 37)
-    } else if (this.mode === 'shop') uiText(`You have ${s.gold} gold`, 418, 96, { color: HY.gold, edge: 'line', align: 'center' });
-    else if (this.mode === 'well') uiText('Embers rise from a stone well. Take one gift from it.', 418, 96, { color: HY.body, edge: 'line', align: 'center' });          // (v0.84.0)
-    else if (this.mode === 'smith') { uiText('A smith at a roadside forge. Tempers last for this run.', 418, 96, { color: HY.body, edge: 'line', align: 'center' }); uiText(`You have ${s.gold} gold`, 418, 110, { color: HY.gold, edge: 'line', align: 'center' }); }
-    else if (this.mode === 'rest' && !(this.hubOn && this.hubOn())) uiText(s.actCamp ? 'The act is done. Sleep, and set out at first light.' : 'A quiet fire. Rest a while, or train.', 418, 96, { color: HY.body, edge: 'line', align: 'center' });
-    else if (this.mode === 'event' && this.event.road) RoadEv.draw(open);
-    else if (this.mode === 'event') {
+        uiText(parts.join('  ·  '), CX, 96, { color: st.taken ? HY.dim : '#fff2cc', edge: 'line', align: 'center' });
+      } else uiText(R.pact ? 'Pick a boss boon: big power, with a cost' : 'Choose a boon', CX, 96, { color: R.pact ? '#ffd27a' : HY.body, edge: 'line', align: 'center' });          // (plan 37)
+      // what dropped, each with its gems, dealt in one after another (after the count)
+      if (R.drops && R.drops.length) uiItems(R.drops, CX, 108, { center: true, w: L.W, t: open - C0 - CL });
+    } else if (m === 'shop') { if (!(this.hubOn && this.hubOn() && this.sub)) line(`You have ${s.gold} gold`, 88, HY.gold); }
+    else if (m === 'well') line('Embers rise from a stone well. Take one gift from it.', 88);          // (v0.84.0)
+    else if (m === 'smith') { line('A smith at a roadside forge. Tempers last for this run.', 88); line(`You have ${s.gold} gold`, 100, HY.gold); }
+    else if (m === 'rest' && !(this.hubOn && this.hubOn())) line(s.actCamp ? 'The act is done. Sleep, and set out at first light.' : 'A quiet fire. Rest a while, or train.', 88, CREAM);
+    else if (m === 'event' && this.event.road) RoadEv.draw(open);
+    else if (m === 'event') {
       // (v0.18.0) the scene in a few lines, and its picture to the right where there is one
       const E = this.event;
-      E.lines.forEach((line, i) => { if (open > 0.15 + i * 0.25) uiText(line, 222, 92 + i * 14, { color: i === E.lines.length - 1 ? '#fff2cc' : HY.body, edge: 'line' }); });
-      if (E.pic && PicArt.has(E.pic)) { const S = PicArt.size(E.pic), k = uiEase(open - 0.3, 0.3); uiPic(E.pic, Math.round(AW - 8 - S.w), Math.round(AH - 12 - S.h + (1 - k) * 6), { alpha: k }); }
-    }
-    else if (this.mode === 'over') {
-      const won = s.result === 'won';
-      const H = s.home || { items: [], embers: 0, pick: 0 };
-      uiText(won ? 'Act 3 is done. Area ' + areaOf(s) + ' is cleared.' : H.home ? 'They head home with everything they found.' : 'He falls. The run is over.', 414, 90, { color: won || H.home ? '#ffe08c' : '#ff8a6e', edge: 'line', align: 'center' });
-      uiText(`Fights won: ${s.fights}  ·  reached row ${s.at ? Run.node(s.at).row + 1 : 0} of ${mapRows(s.map)}  ·  boons: ${s.boons.length}`, 414, 104, { color: HY.body, edge: 'line', align: 'center' });
+      E.lines.forEach((ln, i) => { if (open > 0.15 + i * 0.25 || !App.live) uiText(ln, L.X + 6, 88 + i * 14, { color: i === E.lines.length - 1 ? '#fff2cc' : HY.body, edge: 'line' }); });
+      if (E.pic && PicArt.has(E.pic)) { const S = PicArt.size(E.pic), k = uiEase(open - 0.3, 0.3); uiPic(E.pic, Math.round(UW - 8 - S.w), Math.round(318 - S.h + (1 - k) * 6), { alpha: k }); }
+    } else if (m === 'over') {
+      const won = s.result === 'won', H = s.home || { items: [], embers: 0, pick: 0 }, up = H.pick > 0 ? 6 : 0;          // (a little higher over the list to pick from)
+      uiText(won ? 'Act 3 is done. Area ' + areaOf(s) + ' is cleared.' : H.home ? 'They head home with everything they found.' : 'He falls. The run is over.', CX, 86 - up, { color: won || H.home ? '#ffe08c' : '#ff8a7a', edge: 'line', align: 'center' });
+      uiText(`Fights won: ${s.fights}  ·  reached stop ${s.at ? Run.node(s.at).row + 1 : 0} of ${mapRows(s.map)}  ·  boons: ${s.boons.length}`, CX, 100 - up, { color: HY.body, edge: 'line', align: 'center' });
       if (H.pick > 0) {
         // fallen, with a pack: the embers are safe; one item may be carried home
-        uiText(`${H.embers} embers` + (H.items.length ? ` and every common material (${itemCount(Object.fromEntries(H.items))})` : '') + ' come home.', 414, 120, { color: HY.gold, edge: 'line', align: 'center' });
-        uiText(`Choose ${H.pick === 1 ? 'one more item' : H.pick + ' more items'} to carry back. The rest is lost.`, 414, 132, { color: HY.gold, edge: 'line', align: 'center' });
+        uiText(`${H.embers} embers` + (H.items.length ? ` and every common material (${itemCount(Object.fromEntries(H.items))})` : '') + ' come home.', CX, 112 - up, { color: HY.gold, edge: 'line', align: 'center' });
+        uiText(`Choose ${H.pick === 1 ? 'one more item' : H.pick + ' more items'} to carry back. The rest is lost.`, CX, 124 - up, { color: HY.gold, edge: 'line', align: 'center' });
       } else {
-        uiText('COMES HOME', 414, 130, { color: HY.hot[2], edge: 'line', align: 'center', track: 2 });
-        uiText(`${H.embers} embers` + (won || H.home ? '  ·  the whole pack' : H.items.length ? '' : '  ·  no items'), 414, 144, { color: HY.gold, edge: 'line', align: 'center' });
-        // (2026-12-10) at most four rows of it, so it never runs into the line below or the party's poses
-        const rowsN = H.items.length ? uiItems(H.items, 414, 160, { center: true, w: 400, t: open - 0.2, maxRows: 4 }) : 0;
-        uiText(`At home now: ${Bank.embers} embers, ${itemCount(Bank.items)} items  ·  runs ${Bank.runs}, cleared ${Bank.wins}`, 414, 162 + rowsN * 12, { color: HY.dim, edge: 'line', align: 'center' });
+        txt(g, 'COMES HOME', CX, 116, 2, HOT[1], { outline: INK, align: 'center' });
+        uiText(`${H.embers} embers` + (won || H.home ? '  ·  the whole pack' : H.items.length ? '' : '  ·  no items'), CX, 148, { color: HY.gold, edge: 'line', align: 'center' });
+        // (2026-12-10) at most four rows of it, so it never runs into the line below
+        const rowsN = H.items.length ? uiItems(H.items, CX, 162, { center: true, w: L.W - 20, t: open - 0.2, maxRows: 4 }) : 0;
+        uiText(`At home now: ${Bank.embers} embers, ${itemCount(Bank.items)} items  ·  runs ${Bank.runs}, cleared ${Bank.wins}`, CX, 164 + rowsN * 12, { color: HY.dim, edge: 'line', align: 'center' });
       }
-    } else if (this.mode === 'pack') {
-      // the pack (this run), and what he set out in (what is at home is in the town's Storehouse)
-      const P = itemList(s.pack);
-      uiText('IN THE PACK', 222, 96, { color: HY.hot[2], track: 2 });
-      uiText(`${s.embers} embers`, 606, 96, { color: HY.gold, align: 'right' });
-      if (P.length) uiItems(P, 222, 110, { w: 390, cols: 2 }); else uiText('Nothing yet. Enemies drop materials when they fall.', 222, 112, { color: HY.faint });
-      uiBox(222, 196, 384, 1, HY.hot[4]);
-      // (v0.83.0) what the lit fighter wears (Q and E: the next), not only the hero
-      const wk = this.whoKind(), wp = wk === 'hero' ? null : (s.party || []).find(p => p.kind === wk), gear = wp ? wp.gear || [] : s.gear;
-      uiText(KITS[wk].name.toUpperCase() + ' WEARS', 222, 209, { color: HY.hot[2], track: 2 });
-      if (!gear.length) uiText('Nothing. The Forge in town makes gear from what you bring home.', 222, 224, { color: HY.faint });
-      gear.forEach((p, i) => {
-        const G = GEAR[p.id], y = 223 + i * 32, fx = gearText(G, p.lv);
-        Town.pieceName(p.id, p.lv, 222, y, false);
-        uiText(Object.entries(gearStat(G, p.lv)).map(e => statText(e[0], e[1])).join('  ·  '), 606, y, { color: HY.cream, align: 'right' });
-        uiWrap(fx || 'No special effect.', 232, y + 11, 374, { color: fx ? HY.gold : HY.faint }, 10);
-      });
-    }
-    // (v0.86.1) how many may be picked, over the choices
-    const rule = this.rule();
-    if (rule && rows.length && !(this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on)) {
-      const rk = uiEase(open - 0.05, 0.15);
-      if (rk > 0) { g.globalAlpha = rk; uiText(rule.toUpperCase(), L.X + 4, L.ys[0] - 9, { color: '#ffd27a', edge: 'line', track: 1 }); g.globalAlpha = 1; }
-    }
-    rows.forEach((r, i) => {
-      const q = open - 0.1 - i * 0.067, k = uiEase(q, 0.12);
-      if (k <= 0) return;
-      const y = L.ys[i], h = L.h[i], on = i === this.sel, B = r.boon && boonOf(r.boon), who = r.boon && boonWho(r.boon), poor = r.price && s.gold < r.price;
-      const dx = Math.round((1 - k) * 60) - i * 3 + (on ? -Math.round(5 * uiBack(ps, 0.09)) + deny : 0);
-      g.save(); g.translate(dx + i * 3, 0);
-      uiRow(L.X - i * 3, y, L.W, h, on, w, { sweep: uiEase(ps, 0.12), dim: poor });
-      if (B) {
-        // (v0.27.1) its picture on a slab, the name beside it, what it does under the name in up to two lines
-        // (plan 35) a signature boon has a gold edge, a pair boon both fighters' colours; who it is for shows their face
-        // (a short hop and their ready face when it is selected); the level it would be is in its name and its pips
-        const own = Run.owns(r.boon), mx = boonMaxOf(r.boon), faces = who ? [who] : B.pair || [];
-        if (B.sig || B.pair || B.pact) boonCardEdge(L.X - i * 3, y, L.W, h, B.pair ? B.pair.map(k => boonTone(k)) : B.pact ? ['#e8503a', '#ffd27a'] : ['#ffd27a', '#ffd27a'], on, w);          // (plan 37: boss boons ember and gold)
-        boonIconDraw(boonId(r.boon), L.X + 7, y + 9, { on });
-        if (mx > 1) boonPips(L.X + 7, y + 34, mx, own, on, w);
-        uiText(boonNameOf(r.boon, own + 1), L.X + 38, y + 13, { color: B.sig || B.pair || B.pact ? (on ? '#fff2c8' : '#ffd27a') : B.tier === 2 ? '#ff9a4a' : on ? '#ffffff' : HY.cream });
-        // (v0.58.0) whose it is: their name, or the party's; a rare one says so after it; (plan 35) the move it changes
-        const tag = (who ? 'FOR ' + KITS[who].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'WHOLE PARTY') + (B.move ? ' · ' + B.move.toUpperCase() : B.sable ? ' · SABLE' : B.pact ? ' · WITH A COST' : B.tier === 2 ? ' · RARE' : '');
-        const fx0 = faces.length ? faces.length * 22 + 4 : 0, fX = L.X + L.W - (r.price ? 70 : 8) - fx0;
-        uiText(tag, L.X + L.W - 10 - (r.price ? 0 : fx0), y + 13, { color: who || B.pair ? (on ? HY.gold : HY.cream) : (B.tier === 2 ? '#ff9a4a' : HY.body), align: 'right' });
-        uiWrap(boonTextOf(r.boon, own + 1), L.X + 38, y + 25, L.W - 38 - (r.price ? 70 : 14) - fx0, { color: on ? HY.body : HY.dim }, 10);
-        faces.forEach((k, j) => boonFace(k, fX + j * 22, y + (r.price ? 14 : 19), on, ps, w));
-        if (own && mx <= 1) uiText('owned', L.X + L.W - 10, y + 37, { color: HY.dim, align: 'right' });
-        // a rare one catches the light once as it lands: a glint runs along its top edge
-        const gq = q - 0.12;
-        if (B.tier === 2 && gq > 0 && gq < 0.25) { const gx = L.X + Math.round(gq / 0.25 * L.W); uiBox(gx, y, 6, 1, '#fff2cc'); uiBox(gx + 2, y, 3, 1, '#ffffff'); }
-      } else if (r.item) {
-        // an item of the pack, to carry home
-        const I = ITEMS[r.item];
-        uiGems(L.X + 12 + (I.rar - 1) * 5, y + 5, I.rar);
-        uiText(I.name + (r.n > 1 ? '  x' + r.n : ''), L.X + 18 + I.rar * 5, y + 11, { color: on ? '#ffffff' : RARITY[I.rar].col });
-        uiText(RARITY[I.rar].name.toUpperCase(), L.X + L.W - 10, y + 11, { color: RARITY[I.rar].col, align: 'right' });
-      } else if (r.tall) {
-        // an event's choice: what you do, and under it what it does (plan 02: the effect on the button)
-        uiText(r.label, L.X + 14, y + 13, { color: on ? '#ffffff' : HY.cream });
-        uiText(r.sub, L.X + 20, y + 27, { color: on ? HY.gold : HY.dim });
-      } else {
-        uiText(r.label, L.X + 14, y + 13, { color: on ? '#ffffff' : HY.body });
-        if (r.sub) uiText(r.sub, L.X + L.W - 10, y + 13, { color: HY.dim, align: 'right' });
+      // (2026-12-05) the party at the end of a run, from the user's pictures: fallen, each in their own way, when the run
+      // ends; their victory poses when the area is cleared. To the right, clear of the words (not while items are picked)
+      if (!(H.pick > 0 || H.home)) {
+        const pose = won ? 'victory' : 'fallen', who = ['hero'].concat((s.party || []).slice(0, PARTY_MAX).map(p => p.kind)).filter(k => pic('full.' + k + '.' + pose, 1));
+        const k = uiEase(open - 0.35, 0.3);
+        who.forEach((id, i) => { const n = 'full.' + id + '.' + pose, im = pic(n, 1); posed(g, n, 1, Math.round(600 - i * 84 - im.width / 2), Math.round(322 - im.height + (1 - k) * 8), { alpha: k, side: 1 }); });
       }
-      // a price you can't pay is red: red only ever means "can't"
-      if (r.price) uiText(`${r.price} gold`, L.X + L.W - 10, y + (B ? 27 : 13), { color: poor ? '#e8503a' : HY.gold, align: 'right' });
-      g.restore();
-    });
-    // (2026-12-05) the party at the end of a run, from the user's pictures (js/portraits.js): fallen, each
-    // in their own way, when the run ends; their victory poses when the area is cleared. They stand on the
-    // stage's floor to the right, in front of the choices (whose words are on the left), and fade up.
-    if (this.mode === 'over' && !(s.home && (s.home.pick > 0 || s.home.home))) {          // (v0.60.0: not over the items while one is picked)
-      const pose = s.result === 'won' ? 'victory' : 'fallen', who = ['hero'].concat((s.party || []).slice(0, PARTY_MAX).map(p => p.kind)).filter(k => PicArt.has('full.' + k + '.' + pose));
-      const k = uiEase(open - 0.35, 0.3), floor = AH - 18;          // (v0.60.2: clear of the key bar and the row above)
-      who.forEach((id, i) => {
-        const n = 'full.' + id + '.' + pose, S = PicArt.size(n), x = Math.round(592 - i * 92 - S.w / 2), y = floor - S.h - (i ? 4 : 0);
-        g.save(); g.globalAlpha = k * 0.5; uiBox(x + 6, floor - 2 - (i ? 4 : 0), S.w - 12, 3, '#05030a'); g.restore();
-        uiPic(n, x, y + Math.round((1 - k) * 6), { alpha: k });
-      });
     }
-    // (v0.60.2) the keep pick: a short list, and one box under it that says what the highlighted item is and makes
-    // (each row used to carry its own two lines, and the list ran off the screen)
+    if (rows.length) r2List(L, rows, clamp(this.sel, 0, rows.length - 1), open, ps, (r, i, x, y, ww, h, on, p, at) => this.drawRow(r, x, y, ww, h, on, ps, at), deny);
+    // (v0.60.2) the keep pick: a short list, and one box under it that says what the lit item is
     if (rows[0] && rows[0].keep) {
-      const r = rows[clamp(this.sel, 0, rows.length - 1)], n = rows.length - 1, y = L.ys[n] + L.h[n] + 8;
-      uiSlab(L.X, y, L.W, 40, { lean: 6 });
-      uiText(ITEMS[r.item].name, L.X + 14, y + 11, { color: RARITY[ITEMS[r.item].rar].col, edge: 'line' });
-      uiWrap(itemInfo(r.item), L.X + 14, y + 23, L.W - 28, { color: HY.body }, 10);
+      const r = rows[clamp(this.sel, 0, rows.length - 1)], n = rows.length - 1, y = L.ys[n] + L.h[n] + 10;
+      r2Panel(g, L.X, y, L.W, 40, { lean: 8 });
+      uiText(ITEMS[r.item].name, L.X + 16, y + 12, { color: RARITY[ITEMS[r.item].rar].col, edge: 'line' });
+      uiWrap(itemInfo(r.item), L.X + 16, y + 24, L.W - 30, { color: HY.body }, 10);
     }
-    uiKeys((this.mode === 'pack' ? [['SPACE', 'back']] : [['ARROWS', 'choose'], ['SPACE', this.mode === 'over' && !(rows[0] && rows[0].keep) ? 'go' : 'take']]).concat(this.fighters().length > 1 ? [['Q E', this.mode === 'pack' ? 'fighter' : 'stats']] : []), 414, 352);          // (v0.83.0: Q E)
+    const road = m === 'event' && this.event.road && RoadEv.busy();
+    const rule = this.rule(), say = this.footSay(rule ? rule + '.' : m === 'event' ? 'Choose what to do.' : m === 'over' && rows[0] && rows[0].keep ? 'Choose what to carry home.' : '');
+    const game = road && RoadEv.phase === 'game';
+    const keys = game ? [[RoadEv.KEYS.map(q => keyName(keyOf(q))).join(' '), 'light a candle']] : road ? [['SPACE', 'next'], ['SHIFT', 'skip']] : [['ARROWS', 'choose'], ['SPACE', m === 'over' && !(rows[0] && rows[0].keep) ? 'go' : 'take']].concat(this.hubOn && this.hubOn() && this.sub ? [['SHIFT', 'back']] : [], this.fighters().length > 1 ? [['Q E', 'stats']] : [], [['ESC', 'options']]);
+    r2Foot(game ? 'Light the candles in the order they lit.' : road ? '' : say.say, keys, say);
+  },
+  // one choice's words, over its slab (or blade, when chosen). q: how long it has been showing (a rare one's glint)
+  // a boon row's bright edges, which lean with its slab: a signature's gold, a pair's two colours, a rare one's glint
+  drawRowEdge(r, x, y, w, h, q) {
+    const B = r.boon && boonOf(r.boon); if (!B) return;
+    if (B.sig || B.pair || B.pact) { const cols = B.pair ? B.pair.map(k => boonTone(k)) : B.pact ? ['#e8503a', '#ffd27a'] : ['#ffd27a', '#ffd27a'], hw = Math.round((w - 20) / 2); uiBox(x + 12, y + h, hw, 1, cols[0]); uiBox(x + 12 + hw, y + h, w - 20 - hw, 1, cols[1]); uiBox(x + 12, y - 1, hw, 1, cols[0]); uiBox(x + 12 + hw, y - 1, w - 20 - hw, 1, cols[1]); }
+    // a rare one catches the light once as it lands: a glint runs along its top edge
+    const gq = q - 0.12;
+    if (B.tier === 2 && gq > 0 && gq < 0.25) { const gx = x + Math.round(gq / 0.25 * w); uiBox(gx, y, 6, 1, '#fff2cc'); uiBox(gx + 2, y, 3, 1, '#ffffff'); }
+  },
+  // at(x): how far the slab has leaned up or down at x, for a list whose words are drawn level (0 in a list that leans whole)
+  drawRow(r, x, y, w, h, on, ps, at = () => 0) {
+    const s = Run.s, B = r.boon && boonOf(r.boon), who = r.boon && boonWho(r.boon), poor = r.price && s.gold < r.price;
+    const fg = on ? HOT[0] : r.dim || poor ? HY.dim : CREAM;
+    if (B) {
+      // (v0.27.1) its picture, the name beside it, what it does under the name in up to two lines
+      // (plan 35) a signature boon has a gold edge, a pair boon both fighters' colours; who it is for shows their face
+      // (a short hop and their ready face when it is selected); the level it would be is in its name and its pips
+      const own = Run.owns(r.boon), mx = boonMaxOf(r.boon), faces = who ? [who] : B.pair || [];
+      const iy = y + at(x + 28), ry = y + at(x + w - 60);
+      boonIconDraw(boonId(r.boon), x + 16, iy + 5, { on });
+      if (mx > 1) boonPips(x + 16, iy + 30, mx, own, on, UIA.now());
+      const nameAt = ty => uiText(boonNameOf(r.boon, own + 1), x + 46, ty + 11, { color: on ? HOT[0] : B.sig || B.pair || B.pact ? '#ffd27a' : B.tier === 2 ? '#ff9a4a' : CREAM });
+      // (v0.58.0) whose it is: their name, or the party's; a rare one says so after it; (plan 35) the move it changes
+      const tag = (who ? 'FOR ' + KITS[who].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'WHOLE PARTY') + (B.move ? ' · ' + B.move.toUpperCase() : B.sable ? ' · SABLE' : B.own ? ' · ' + B.own : B.pact ? ' · WITH A COST' : B.tier === 2 ? ' · RARE' : '');
+      // (2026-12-11, polish) a long text that would run past two lines beside the faces takes their room instead (the
+      // tag already says whose it is), so it never spills out of its row
+      const bt = boonTextOf(r.boon, own + 1), fit = n => uiWrapLines(bt, w - 46 - (r.price ? 76 : 16) - n).length <= 2;
+      if (faces.length && !fit(faces.length * 22 + 4)) faces.length = 0;
+      const fx0 = faces.length ? faces.length * 22 + 4 : 0, fX = x + w - (r.price ? 74 : 12) - fx0;
+      uiText(tag, x + w - 14 - (r.price ? 0 : fx0), ry + 11, { color: who || B.pair ? (on ? HY.gold : CREAM) : B.tier === 2 ? '#ff9a4a' : HY.body, align: 'right' });
+      const bw = w - 46 - (r.price ? 76 : 16) - fx0, ty = y + at(x + 46 + boonWordsW(bt, bw) / 2);
+      nameAt(ty);
+      boonWords(bt, x + 46, ty + 22, bw, on);
+      faces.forEach((k, j) => boonFace(k, fX + j * 22, ry + (r.price ? 14 : 15), on, ps, UIA.now()));
+      if (own && mx <= 1) uiText('owned', x + w - 14, ry + 33, { color: HY.dim, align: 'right' });
+    } else if (r.item) {
+      // an item of the pack, to carry home
+      const I = ITEMS[r.item], iy = y + at(x + 60);
+      uiGems(x + 16 + (I.rar - 1) * 5, iy + 4, I.rar);
+      uiText(I.name + (r.n > 1 ? '  x' + r.n : ''), x + 22 + I.rar * 5, iy + 10, { color: on ? HOT[0] : RARITY[I.rar].col });
+      uiText(RARITY[I.rar].name.toUpperCase(), x + w - 14, y + at(x + w - 40) + 10, { color: RARITY[I.rar].col, align: 'right' });
+    } else if (r.tall || h > 24) {
+      // an event's choice: what you do, and under it what it does (plan 02: the effect on the button)
+      const sub = uiWrapLines(r.sub || '', w - 42), ty = y + at(x + 20 + Math.max(uiTextW(r.label), ...sub.map(q => uiTextW(q))) / 2);
+      uiText(r.label, x + 20, ty + 12, { color: fg });
+      sub.forEach((q, j) => uiText(q, x + 26, ty + 25 + j * 10, { color: on ? HY.gold : r.dim || poor ? HY.dim : HY.body }));
+    } else {
+      uiText(r.label, x + 20, y + at(x + w / 2) + (h < 20 ? 12 : 14), { color: fg });
+      if (r.sub) uiText(r.sub, x + w - (r.price ? 70 : 14), y + at(x + w / 2) + (h < 20 ? 12 : 14), { color: on ? CREAM : r.dim || poor ? HY.dim : HY.body, align: 'right' });
+    }
+    // a price you can't pay is red: red only ever means "can't"
+    if (r.price) uiText(`${r.price} gold`, x + w - 14, y + at(B ? x + w - 60 : x + w / 2) + (B ? 27 : h > 24 || h < 20 ? 12 : 14), { color: poor ? '#ff6a4a' : HY.gold, align: 'right' });
   },
 };
 
@@ -1176,3 +1402,6 @@ function uiItems(list, x, y, o = {}) {
   rows.forEach((r, j) => { let px = Math.round(x - (r.reduce((a, q) => a + q.w + 14, 0) - 14) / 2); for (const p of r) { drawAny(p, px, y + j * 12, i++); px += p.w + 14; } });
   return rows.length;
 }
+
+// (plan 42) the user's full-body pictures (js/art2-data.js), shown behind the spoils after their fights
+const FOE_FULL_PIC = { rival: 'fullbig.rival', sable: 'fullbig.sable' };

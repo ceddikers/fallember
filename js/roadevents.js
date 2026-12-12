@@ -1,5 +1,5 @@
 'use strict';
-// ROAD EVENTS (v0.63.0, docs/plan/20-act-events.md): the small stops on an act's map where something happens on
+// ROAD EVENTS (v0.63.0, docs/plan/done/20-act-events.md): the small stops on an act's map where something happens on
 // the road. The user (2026-12-07): "yeah more act events please! NO AI WRITING", then picked the style from options:
 //  - Characters set the scene. No narrator before the choice: the party (and whoever they meet) say what they see.
 //  - A short back-and-forth before the choice, 4-6 lines; one or two an act run to about 12.
@@ -1334,7 +1334,7 @@ function roadPick(s) {
   const own = all.filter(id => ROAD_EVENTS[id].act === act), area = all.filter(id => ROAD_EVENTS[id].area), any = all.filter(id => ROAD_EVENTS[id].any);
   const ids = own.length && s.r() < 0.6 ? own : area.length && s.r() < 0.6 ? area : any.length ? any : all;
   if (!ids.length) return null;
-  const id = (all.includes('sable') && !Bank.story.sableMet) ? 'sable' : ids[Math.floor(s.r() * ids.length)];          // (her first time is sure: the first act 3 road stop is hers)
+  const id = (all.includes('sable') && !Bank.story.sableMet) ? 'sable' : all.includes('painter') ? 'painter' : all.includes('gunman') ? 'gunman' : ids[Math.floor(s.r() * ids.length)];          // (her first time is sure: the first act 3 road stop is hers)
   if (id === 'sable') Bank.story.sableMet = true;
   if (ROAD_EVENTS[id].once) Bank.story['ev_' + id] = true;
   met.push(id);
@@ -1342,6 +1342,8 @@ function roadPick(s) {
 }
 
 // ---------------------------------------------------------------- playing one
+// the scenes an event can be played as (E.scene)
+const ROAD_SCENES = { crossroads: () => Crossroads };
 const RoadEv = {
   E: null, phase: null, lines: [], i: 0, lt0: 0, CPS: 42, log: [], out: null, game: null,
   NAMES() { return (typeof CampTalk !== 'undefined' && CampTalk.NAMES) || {}; },
@@ -1352,7 +1354,7 @@ const RoadEv = {
     this.E = E; this.id = id; this.log = []; this.out = null; this.game = null;
     RunUI.event = { title: E.title, choices: [], road: true };
     // (v0.65.0) an event played as a scene: it has its own talk and choice, and calls back with the choice taken
-    if (E.scene === 'crossroads' && typeof Crossroads !== 'undefined') { this.phase = 'scene'; Crossroads.start(Run.s, go => this.sceneDone(go)); RunUI.open('event'); return; }
+    if (E.scene && ROAD_SCENES[E.scene]) { this.phase = 'scene'; this.scene().start(Run.s, go => this.sceneDone(go)); RunUI.open('event'); return; }
     this.play(E.talk, 'choose');
     RunUI.open('event');
   },
@@ -1362,11 +1364,13 @@ const RoadEv = {
     this.phase = ph; RunUI.sel = 0; RunUI.t0 = App.wall; RunUI.n = (RunUI.n || 0) + 1;
     if (ph === 'done' && this.out && this.out.onDone) { const f = this.out.onDone; this.out.onDone = null; f(); }
   },
+  scene() { return ROAD_SCENES[this.E.scene](); },          // (plan 44: the Painter's too)
   busy() { return this.phase === 'talk' || this.phase === 'game' || this.phase === 'scene'; },
   // (v0.65.0) the scene is over: its fight, or on down the road
   sceneDone(go) {
     const s = Run.s, c = this.E.choices.find(q => q.go === go);
     this.phase = null;
+    if (c && !c.fight && (c.fx || c.gain)) { this.settle(c); return; }          // (plan 44) no fight, but something gained or paid: what it was, on the event's own screen
     if (c && c.fight) { s.roadAfter = { id: this.id, won: c.won, lost: c.lost }; this.E = null; Run.fight(c.fight, c.fight.kind || 'fight'); return; }
     this.E = null; Bank.save(); RunUI.open('map');
   },
@@ -1383,6 +1387,7 @@ const RoadEv = {
       this.play(c.after, 'done'); return;
     }
     const res = c.odds ? (s.r() < c.odds ? c.win : c.lose) : c;
+    if (res.fight) { s.roadAfter = { id: this.id, won: res.won, lost: res.lost }; this.out = { onDone: () => Run.fight(res.fight, res.fight.kind || 'fight') }; this.play(res.after, 'done'); return; }          // (2026-12-12) a gamble can end in a fight (Loose gold)
     this.settle(res, c.boon);
   },
   settle(res, boon) {
@@ -1442,11 +1447,21 @@ const RoadEv = {
     if (this.phase === 'done') return [{ label: this.out && this.out.boon ? 'Choose a boon' : this.out && this.out.toReward ? 'On to the spoils' : 'On down the road', act: () => this.finish() }];
     return [];
   },
-  top() { return this.phase === 'done' ? 172 : 92 + Math.min(5, this.log.length) * 13 + 10; },
+  top() { return this.phase === 'done' ? 172 : Math.min(200, 92 + this.logLines().length * 12 + 8, 316 - (this.rowsH || 0)); },
+  // (plan 40) what has been said, wrapped to the content column: the last lines that fit (at most nine)
+  logLines() {
+    const N = this.NAMES(), out = [];
+    this.log.slice(-5).forEach((l, i, A) => {
+      const name = l.say ? '' : l.name || N[l.who] || (l.who || '').toUpperCase(), nw = name ? uiTextW(name) + 6 : 0;
+      uiWrapLines(this.text(l), 412 - nw, {}).forEach((r, j) => out.push({ name: j ? '' : name, nw, text: r, last: i === A.length - 1 }));
+    });
+    // (2026-12-12) fewer when the choices need the room: a choice's effect can take two lines
+    return out.slice(-clamp(Math.floor((216 - (this.phase === 'choose' ? this.rowsH || 0 : 0)) / 12), 1, 9));
+  },
 
   key(code) {
     if (this.phase === 'game') return this.gameKey(code);
-    if (this.phase === 'scene') return Crossroads.key(code);          // (v0.65.0) the crossroads
+    if (this.phase === 'scene') return this.scene().key(code);          // (v0.65.0) the crossroads
     if (this.phase !== 'talk') return false;
     if (!ACT_KEYS.has(code) && !DODGE_KEYS.has(code)) return true;
     const L = this.lines[this.i], typed = Math.floor((App.wall - this.lt0) * this.CPS);
@@ -1490,11 +1505,13 @@ const RoadEv = {
         uiBox(x - 3, y - 13 - f, 7, 9, '#ff9a3a'); uiBox(x - 2, y - 16 - f, 5, 6, '#ffd070'); uiBox(x - 1, y - 18 - f, 3, 4, '#fff4c8');
       }
       if (bad) uiBox(x - 4, y - 8, 9, 3, '#8a8a9a');
-      uiText(keyName(keyOf(this.KEYS[k])), x, y + 46, { color: lit ? '#ffe08c' : HY.cream, edge: 'line', align: 'center', font: 'M' });
+      // (plan 40) its key on a small slab under it, heated steel while it burns
+      if (lit) blade(UI.g, x - 13, y + 38, 26, 16, 4, 0, steel); else slab(UI.g, x - 13, y + 38, 26, 16, 4, '#191213');
+      uiText(keyName(keyOf(this.KEYS[k])), x + 1, y + 50, { color: lit ? HOT[0] : CREAM, align: 'center', font: 'M' });
     }
     const say = t < show ? 'Watch the candles.' : G.end ? '' : 'Now light them in the same order.';
-    if (say) uiText(say, cx, 160, { color: HY.body, edge: 'line', align: 'center' });
-    uiText(`${G.at} / ${G.seq.length}`, cx, 290, { color: HY.dim, edge: 'line', align: 'center' });
+    if (say) { r2Panel(UI.g, cx - 110, 146, 220, 20, { lean: 8 }); uiText(say, cx + 4, 160, { color: CREAM, align: 'center' }); }
+    txt(UI.g, `${G.at} / ${G.seq.length}`, cx, 276, 2, G.at ? HOT[1] : HY.dim, { outline: INK, align: 'center' });
   },
 
   // ---- drawing (inside the run's choice screen, under its title)
@@ -1504,32 +1521,32 @@ const RoadEv = {
     if (this.phase === 'game') { this.drawGame(); return; }
     // what has been said, above the choices (the last five lines)
     if (this.phase === 'choose') {
-      const L = this.log.slice(-5);
-      L.forEach((l, i) => {
-        if (open < 0.1 + i * 0.05) return;
-        const name = nm(l), y = 92 + i * 13;
-        let x = 222;
-        if (name) x += uiText(name, x, y, { color: HY.hot[2] }) + 6;
-        uiText(this.text(l), x, y, { color: i === L.length - 1 ? '#fff2cc' : HY.body, edge: 'line' });
+      this.logLines().forEach((l, i) => {
+        if (open < 0.1 + i * 0.04) return;
+        const y = 92 + i * 12;
+        if (l.name) uiText(l.name, 198, y, { color: HOT[2] });
+        uiText(l.text, 198 + l.nw, y, { color: l.last ? '#fff2cc' : HY.body, edge: 'line' });
       });
     }
     if (this.phase === 'done' && this.out) {
-      if (this.out.gain) uiText(this.out.gain, 418, 140, { color: HY.gold, edge: 'line', align: 'center', font: 'M' });
-      else uiText('Nothing gained.', 418, 140, { color: HY.dim, edge: 'line', align: 'center' });
+      const gw = Math.min(410, uiTextW(this.out.gain || 'Nothing gained.', { font: 'M' }) + 50);
+      r2Panel(UI.g, Math.round(403 - gw / 2), 124, gw, 26, { lean: 8 });
+      if (this.out.gain) uiText(this.out.gain, 406, 141, { color: HY.gold, align: 'center', font: 'M' });
+      else uiText('Nothing gained.', 406, 141, { color: HY.dim, align: 'center' });
     }
     if (this.phase !== 'talk') return;
     // a line in the slab: the face on the speaker's side (the hero left, everyone else right); the narrator has none
     const L = this.lines[this.i]; if (!L) return;
     // (beside the run's panel on the left, not over it)
-    const X0 = 190, X1 = AW - 20, top = AH - 92, right = L.who !== 'hero', n = Math.max(0, Math.floor((App.wall - this.lt0) * this.CPS));
-    uiSlab(X0, top, X1 - X0, 66, { lean: 12 });
+    // (plan 40) a coal panel over the foot bar, which shows the keys
+    const X0 = 190, X1 = AW - 16, top = 248, right = L.who !== 'hero', n = Math.max(0, Math.floor((App.wall - this.lt0) * this.CPS));
+    r2Panel(UI.g, X0, top, X1 - X0, 68, { lean: 12 });
     const face = L.who && TalkFaces.has(L.who);
     if (face) uiPortrait(L.who, L.mood || 'neutral', right ? X1 - 12 - 64 : X0 + 12, top + 1, 64, { flip: right });
     const x = face && !right ? X0 + 88 : X0 + 22, w = X1 - X0 - 88 - 22 - 8, name = nm(L);
-    if (name) uiText(name, x, top + 14, { color: HY.hot[2], track: 1 });
+    if (name) { const nw = uiTextW(name, { track: 1 }) + 22; blade(UI.g, x - 10, top - 8, nw, 14, 4, 4, steel); uiText(name, x, top + 3, { color: CREAM, track: 1 }); }
     const rows = uiWrapLines(this.text(L), w, { color: HY.cream });
     let left = n;
-    rows.forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), x, top + (name ? 30 : 22) + i * 12, { color: L.say ? HY.body : HY.cream, edge: 'line' }); left -= r.length + 1; });
-    uiText('Space: next  ·  Shift: skip', AW - 10, AH - 8, { color: HY.dim, align: 'right' });
+    rows.forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), x, top + (name ? 22 : 18) + i * 12, { color: L.say ? HY.body : HY.cream, edge: 'line' }); left -= r.length + 1; });
   },
 };

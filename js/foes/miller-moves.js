@@ -44,7 +44,7 @@ Object.assign(MOVES, {
       { at: 2.94, input: 'guard', wt: 9, str: 0.8, wind: -0.3, sfx: 'mlPop', body: true, lever: 2, big: true,
         keys: [[-1.1, 'lvLet', 0.14, 'out'], [-0.96, 'lvHop', 0.14, 'out'], [-0.8, 'lvOn', 0.16, 'in'],
           [-0.62, 'lvUp', 0.18, 'out'], [-0.5, 'lvB1', 0.12, 'in'], [-0.4, 'lvUp', 0.1, 'out'], [-0.28, 'lvB2', 0.12, 'in'],
-          [-0.12, 'lvHigh', 0.16, 'out'], [0, 'lvPop', 0.12, 'in'], [0.24, 'lvPopF', 0.24, 'out']] },
+          [-0.12, 'lvHigh', 0.16, 'out'], [0, 'lvPop', 0.12, 'in'], [0.11, 'lvPopB', 0.11, 'out'], [0.25, 'lvPopF', 0.14, 'in']] },
     ],
     tail: [[0.5, 'lvOff', 0.26, 'out'], [0.86, 'lvGrab', 0.36], [1.1, 'lvCane', 0.24, 'out'], [1.7, 'back1', 0.6], [2.16, 'idle', 0.46, 'out']], end: 2.18,
   },
@@ -55,15 +55,15 @@ Object.assign(MOVES, {
     blows: [
       { at: 2.5, input: 'guard', wt: 4, str: 0.4, wind: -0.56, sfx: 'mlThrow', body: true, flour: true, inflict: { id: 'silence', n: 2 },
         keys: [[-1.1, 'flW1', 0.26, 'out'], [-0.9, 'flW2', 0.2, 'lin'], [-0.74, 'flW3', 0.16, 'lin'], [-0.62, 'flW4', 0.12, 'lin'],
-          [-0.56, 'flThrow', 0.06, 'in'], [-0.3, 'flThrowF', 0.26, 'out'], [0, 'flWatch', 0.3]] },
+          [-0.56, 'flThrow', 0.06, 'in'], [-0.42, 'flGive', 0.14, 'out'], [-0.22, 'flThrowF', 0.2], [0, 'flWatch', 0.22], [0.2, 'flWatch2', 0.2, 'out']] },
     ],
     tail: [[0.4, 'flDust1', 0.2], [0.6, 'flDust2', 0.2], [0.8, 'flDust1', 0.2], [1.2, 'idle', 0.4, 'out']], end: 1.22,
   },
   // ---- Turn the Stone: at home, his back to them, two knocks on the stone, a peek over his shoulder
   mlTurn: {
     name: 'Turn the Stone', who: 'miller', ranged: true, selfFx: { id: 'protect', n: 2 }, delay: 0.8,
-    lead: [[0.3, 'tsSet', 0.3], [0.5, 'tsTurn', 0.2, 'out'], [0.84, 'tsKnockA', 0.2], [0.96, 'tsKnock', 0.12, 'in'], [1.14, 'tsKnockA', 0.18], [1.26, 'tsKnock', 0.12, 'in'],
-      [1.7, 'tsPeek', 0.4, 'out'], [2.2, 'tsPeek2', 0.4], [2.44, 'tsSet', 0.24], [2.7, 'idle', 0.26, 'out']],
+    lead: [[0.3, 'tsSet', 0.3], [0.5, 'tsTurn', 0.2, 'in'], [0.66, 'tsUp', 0.16, 'out'], [0.84, 'tsKnockA', 0.18], [0.96, 'tsKnock', 0.12, 'in'], [1.14, 'tsKnockA', 0.18], [1.26, 'tsKnock', 0.12, 'in'],
+      [1.56, 'tsPeek', 0.3, 'out'], [1.82, 'tsPeekU', 0.24, 'out'], [2.12, 'tsPeek2', 0.26], [2.44, 'tsSet', 0.3], [2.7, 'idle', 0.26, 'out']],
     blows: [], tail: [], end: 2.72,
   },
 });

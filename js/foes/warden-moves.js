@@ -154,9 +154,9 @@ Object.assign(MOVES, {
     lead: [[0.4, 'plPlant', 0.4], [1.0, 'plPump1', 0.6], [1.62, 'plPump2', 0.62], [2.12, 'plPump3', 0.5]],
     blows: [
       { at: 2.62, input: 'guard', wt: 3, str: 0.16, mag: 0.3, wind: -0.3, sfx: 'bwChime', body: true, ring: 1,
-        keys: [[0, 'plHigh', 0.5]] },
+        keys: [[0, 'plHigh', 0.5], [0.14, 'plJolt', 0.13, 'out']] },
       { at: 3.02, input: 'guard', wt: 3, str: 0.16, mag: 0.3, wind: -0.2, sfx: 'bwChime', body: true, ring: 2,
-        keys: [[0, 'plHigh2', 0.24]] },
+        keys: [[0, 'plHigh2', 0.24], [0.15, 'plJolt2', 0.14, 'out']] },
       { at: 3.9, input: 'guard', wt: 10, str: 0.55, mag: 0.7, wind: -0.6, sfx: 'bwPeal', body: true, peal: true, inflict: { id: 'vuln', n: 4 },
         keys: [[-0.5, 'plLift', 0.22], [-0.16, 'plTop', 0.34], [0, 'plSlam', 0.16, 'in'], [0.4, 'plSlamF', 0.4, 'out']] },
     ],

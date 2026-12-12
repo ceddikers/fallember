@@ -22,7 +22,7 @@ const BoonPop = {
     return null;
   },
   on(V, e) {
-    const id = this.find(e.key, e.unit); if (!id) return;
+    const id = this.find(e.key, e.unit); if (!id || e.key === 'coinFlip') return;          // (Six-Shot's coin says its own name as it lands: js/gunman.js)
     const S = Run.s, C = S.boonFired = S.boonFired || {}; C[id] = (C[id] || 0) + 1;
     // a boon that fires as the fight starts waits for the intro to end
     const F = V.F, t0 = Math.max(e.t, F && F.intro ? F.intro.end + 0.2 : 0);
@@ -49,7 +49,7 @@ const BoonPop = {
       const g = UI.g; g.save(); g.globalAlpha = a;
       const pop = k < 0.1 ? 1 + (0.1 - k) * 4 : 1;
       boonIconDraw(p.id, x - 11, y - 11 - Math.round((pop - 1) * 6), { on: k < 0.25 });
-      if (p.named) { const nm = BOONS[p.id].name.toUpperCase(); uiText(nm, x, y + 22, { color: BOONS[p.id].tier >= 3 ? '#ffd27a' : HY.cream, edge: 'line', align: 'center', track: 1 }); }
+      if (p.named) { const nm = BOONS[p.id].name.toUpperCase(), nw = uiTextW(nm, { track: 1 }) + 14; slab(UI.g, Math.round(x - nw / 2), y + 13, nw, 12, 4, 'rgba(18,13,14,0.88)'); UI.g.fillStyle = HOT[3]; UI.g.fillRect(Math.round(x - nw / 2 + 4), y + 13, nw - 4, 1); uiText(nm, x, y + 22, { color: BOONS[p.id].tier >= 3 ? '#ffd27a' : HY.cream, edge: 'line', align: 'center', track: 1 }); }
       g.restore();
     }
     this.drawCounters(t);
@@ -66,7 +66,7 @@ const BoonPop = {
       if (hot) { const r = 12 + (F.t - fk) * 30; UI.g.save(); UI.g.globalAlpha = 1 - (F.t - fk) / 0.6; uiRingBold(x + 11, y + 11, r, '#ffd27a'); UI.g.restore(); }
       // the count, bottom right, as a relic's is; the last one before it fires in gold
       const n = String(c.n), w = uiTextW(n) + 4;
-      uiBox(x + 23 - w, y + 15, w, 9, '#0a0607');
+      slab(UI.g, x + 22 - w, y + 15, w + 2, 9, 2, '#120d0e');
       uiText(n, x + 21, y + 23, { color: c.n === c.max - 1 ? '#ffd27a' : HY.cream, align: 'right' });
       x += 27;
     }

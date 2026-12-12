@@ -89,6 +89,7 @@ const Ember = {
   // ---- when it speaks
   // he has fallen: it carries him home, and wakes a little
   fall(then) {
+    this.kind = 'fall';          // (plan 41: the animated scene, js/scenes-c.js, plays where he fell)
     Bank.story.emberWoke = this.woke() + 1; Bank.save();
     const line = this.pick('fall');
     if (line) this.play(line, then); else then();
@@ -97,6 +98,7 @@ const Ember = {
   clear() { Bank.story.emberWoke = this.woke() + 1; Bank.save(); },
   // a run starts: one line, once it has spoken before
   start(then) {
+    this.kind = 'start';          // (plan 41: on the road, js/scenes-c.js)
     const line = this.woke() > 0 && this.pick('start');
     if (line) this.play(line, then); else then();
   },

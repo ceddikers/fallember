@@ -1,6 +1,6 @@
 'use strict';
 // The Hunter, the mother of the Duskwings: her body, how she moves, her storm, her effects and sounds.
-// docs/plan/18-finish-area-1.md section 3, docs/plan/12-story.md section 8. Her moves and kit: js/foes/hunter-moves.js.
+// docs/plan/done/18-finish-area-1.md section 3, docs/plan/12-story.md section 8. Her moves and kit: js/foes/hunter-moves.js.
 //
 // The Duskwing's skeleton (js/wyvern.js, approved), with her own build on it, so she reads as the same kind of animal
 // and not as a recolour:
@@ -93,6 +93,7 @@ function huJoints(p, mem) {
 // ---------------------------------------------------------------- her body
 function huDraw(p, st, o = {}) {
   const S = 2.07, J = huJoints(p, st), { T, B, H } = J, k = HU.k;
+  if (st) st.huTip = T(J.tail[J.tail.length - 1]);          // (where the tail's tip is really drawn: the swing carries it a little behind its keys)
   const top = Math.round(J.cy * k);
   const K = scStart(st, HU, [-178, top - 178, 178, Math.min(24, top + 176)], Math.floor((p.beat || 0) * 24), p.yaw || 0);
   const M = scM(), P = scPoint(T, HU.tilt), PH = scHead(T, HU.tilt, H(0, 0), p.hyaw || 0), dir = (a, b) => M.norm(M.sub(b, a));
@@ -319,10 +320,12 @@ const HU_POSES = {
   huBfRise: huPose({ hov: 27, lean: -26, wing: 86, flap: 0, spread: 0.7, neck: -0.6, look: -12, tailA: -0.2, talon: 0.2, yaw: 12, crest: 0.6 }),
   huBfHigh: huPose({ hov: 34, lean: -40, wing: 128, flap: 0, spread: 1, neck: -1.0, look: -20, mouth: 0.9, roar: 0.6, tailA: -0.45, tailCurl: 0.3, talon: 0.3, yaw: 6, crest: 1, bx: -3 }),
   huBfHigh2: huPose({ hov: 35, lean: -42, wing: 132, flap: 0, spread: 1, neck: -1.05, look: -22, mouth: 1, roar: 0.8, tailA: -0.5, tailCurl: 0.35, talon: 0.3, yaw: 4, crest: 1, bx: -4 }),
+  // (v0.89.1, plan 43) she hung with her wings up for half a second: she sinks under them first, drawn back like a bow
+  huBfCoil: huPose({ hov: 27, lean: -49, wing: 141, flap: 0, spread: 1, neck: -1.35, look: -30, mouth: 0.6, roar: 0.3, tailA: -0.75, tailCurl: 0.6, talon: 0.1, yaw: 2, crest: 1, bx: -9 }),
   huBfDown: huPose({ hov: 40, lean: 6, wing: -52, flap: 0, spread: 1, neck: 0.3, look: -6, mouth: 1, roar: 1, tailA: 0.6, talon: 0.6, yaw: 4, crest: 1, bx: 4 }),
   huBfDownF: huPose({ hov: 43, lean: 10, wing: -60, flap: 0, spread: 0.9, neck: 0.35, look: -4, mouth: 0.9, roar: 0.8, tailA: 0.75, talon: 0.5, yaw: 4, crest: 0.9, bx: 5 }),
-  huBfDownF2: huPose({ hov: 44, lean: 10, wing: -62, flap: 0, spread: 0.85, neck: 0.32, look: -6, mouth: 0.8, roar: 0.6, tailA: 0.8, talon: 0.5, yaw: 5, crest: 0.85, bx: 5 }),
-  huBfHold: huPose({ hov: 43, lean: 8, wing: -58, flap: 0, spread: 0.8, neck: 0.25, look: -8, mouth: 0.7, roar: 0.4, tailA: 0.8, talon: 0.45, yaw: 6, crest: 0.8, bx: 4 }),
+  huBfDownF2: huPose({ hov: 48, lean: 17, wing: -74, flap: 0, spread: 0.85, neck: 0.5, look: -2, mouth: 0.9, roar: 0.6, tailA: 1.0, talon: 0.5, yaw: 5, crest: 0.85, bx: 5 }),
+  huBfHold: huPose({ hov: 41, lean: 3, wing: -40, flap: 0, spread: 0.75, neck: 0.05, look: -12, mouth: 0.6, roar: 0.4, tailA: 0.55, talon: 0.45, yaw: 6, crest: 0.8, bx: 4 }),
   huBfSettle: huPose({ hov: 26, lean: -10, wing: 50, flap: 0.6, spread: 0.4, neck: -0.2, look: -10, tailA: 0.3, yaw: 18 }),
   // ---- Snatch: up over the party, hanging over the one at the back with her feet open (the shape that takes
   // them), dropping onto their shoulders with the wings thrown up; and away, hauling them up on heavy beats
@@ -661,6 +664,413 @@ FX_KINDS.huGust = function (q, e, u, dt) {
     skLine(q, x, yy, x - d * L, yy - 1, i % 4 ? '#5a6488' : '#a0aad0');
   }
 };
+
+// ---------------------------------------------------------------- (v0.89.1, plan 43) her effects renewed
+// Up to the Sable bar, in her own colours (storm violet, rain, the gold of her eye) and her own shapes: torn air in
+// threes where her talons pass, static that crawls over her before the storm answers, rain thrown up in a crown when
+// she lands, the tail's barb cracking like a whip. Hashed and on the fight clock; quarter-step see-through only.
+const HU_ST = ['#ffffff', '#e2deff', '#a89cff', '#6a58c8', '#2a1e58', '#120a1e'];          // white, lilac, violet, deep, indigo, night
+const HU_WET = ['#eef2ff', '#a0aad0', '#5a6488', '#2a3050'];          // rain water, light to dark
+const huQ = a => Math.round(clamp(a, 0, 1) * 4) / 4;
+function huPx(q, x, y, c, a = 1) { if (a <= 0.12) return; q.globalAlpha = huQ(a); q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); }
+function huGlow(q, x, y, r, rgb, a) {
+  if (a <= 0.01 || r < 1) return;
+  q.save(); q.globalCompositeOperation = 'lighter';
+  const g = q.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+  q.fillStyle = g; q.fillRect(x - r, y - r, r * 2, r * 2); q.restore();
+}
+// a jagged pixel line (static): kinks every few pixels, hashed per frame so it crawls
+function huZag(q, x0, y0, x1, y1, c, a, seed, f) {
+  const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(L / 4)), nx = -(y1 - y0) / (L || 1), ny = (x1 - x0) / (L || 1);
+  let px = x0, py = y0;
+  for (let i = 1; i <= n; i++) {
+    const k = i / n, j = i < n ? (hash2(i, f, seed) - 0.5) * 5 : 0, x = lerp(x0, x1, k) + nx * j, y = lerp(y0, y1, k) + ny * j;
+    const m = Math.max(1, Math.ceil(Math.hypot(x - px, y - py)));
+    for (let s = 0; s <= m; s++) huPx(q, lerp(px, x, s / m), lerp(py, y, s / m), c, a);
+    px = x; py = y;
+  }
+}
+// a point of her body (pick: from huJoints, before its transform) on the stage, at time T of her action, as drawn
+function huPartAt(a, T, pick, raw) {
+  const av = View.of(a.actor);
+  if (!av) return null;
+  const P = poseAt(actionKeys(a), HU_POSES, 'idle', View.dispTime && !raw ? View.dispTime(a, T) : T), J = huJoints(P), f = J.T(pick(J)), c = Math.cos((P.yaw || 0) * D2R);
+  const x0 = lerp(a.actor.x, View.strikeAt(a).x, P.adv || 0) + View.pastOf(a, P);
+  return { x: x0 + f.x * c * ((P.fl || 0) > 0.5 ? -1 : 1), y: av.y + f.y };
+}
+// Her talons through the air: three thin scratches, one behind each claw tip, along the way the foot went. Each bows out
+// from the straight line as a raking hand does, starts a little later than the last, and is gone as the foot stops.
+function huClaws(q, e, a, from, end, out) {
+  const pts = []; for (let i = 0; i <= 14; i++) { const P = huPartAt(a, lerp(from, end, i / 14), e.pick, true); if (P) pts.push(P); }
+  if (pts.length < 3) return;
+  const A = pts[0], B = pts[pts.length - 1], L = Math.hypot(B.x - A.x, B.y - A.y); if (L < 8) return;
+  const nx = -(B.y - A.y) / L, ny = (B.x - A.x) / L, side = ny > 0 ? -1 : 1;
+  [-1, 0, 1].forEach((c, j) => {
+    const Q = pts.slice(Math.floor(pts.length * (0.12 + 0.13 * j))).map((P, i, K) => { const f = i / (K.length - 1), b = side * Math.sin(f * Math.PI) * Math.min(20, L * 0.2) + c * 7 * (0.35 + 0.65 * f); return { x: P.x + nx * b, y: P.y + ny * b }; });
+    if (Q.length > 2) efStreak(q, Q, k => (c ? 1.1 : 1.5) * Math.sin(clamp(k * 0.9 + 0.06, 0, 1) * Math.PI) * (1 - out), [HU_ST[4], HU_ST[3], HU_ST[0]]);
+  });
+}
+// ---- drawing tools for area 1's elites and bosses (the Hunter, the Road Ogre, the Thing on the Roof, the Shell Beast),
+// after the user's effect sheets: solid shapes in hard bands of colour, never loose dots.
+// A tapered streak along pts ([{ x, y }]), wide at w(k) (k 0..1 along it), in bands from T[0] (the rim) to the last (the core)
+function efStreak(q, pts, w, T) {
+  const P = [];
+  for (let i = 1; i < pts.length; i++) { const A = pts[i - 1], B = pts[i], n = Math.max(1, Math.ceil(Math.hypot(B.x - A.x, B.y - A.y))); for (let j = 0; j < n; j++) P.push([lerp(A.x, B.x, j / n), lerp(A.y, B.y, j / n)]); }
+  T.forEach((col, b) => {
+    q.fillStyle = col;
+    const f = 1 - b / T.length;
+    for (let i = 0; i < P.length; i++) {
+      const r = w(i / Math.max(1, P.length - 1)) * f - b * 0.2;
+      if (r < 0.2) continue;
+      const x = Math.round(P[i][0]), y = Math.round(P[i][1]), R = Math.round(r), h = Math.round(r * 0.6);
+      q.fillRect(x - h, y - R, h * 2 + 1, R * 2 + 1); if (R > h) q.fillRect(x - R, y - h, R * 2 + 1, h * 2 + 1);
+    }
+  });
+}
+// A fan of jets thrown up off the floor at (x, y) and falling back (water, grit): each one solid tapered throw along its
+// own arc, white at the front. o: n, v (speed), g, wide (how far out they lean, 0..1), dir (leaning one way, -1..1), w
+function efJets(q, x, y, dt, T, seed, o) {
+  for (let i = 0; i < o.n; i++) {
+    const h = j => hash2(i, j, seed), side = o.n > 1 ? (i + 0.3 + 0.4 * h(1)) / o.n * 2 - 1 : 0, vx = (side * (o.wide || 0.7) + (o.dir || 0)) * o.v, vy = -o.v * (1 - 0.45 * side * side) * (0.6 + 0.4 * h(2)), g = o.g || 420;
+    const t1 = dt, t0 = Math.max(0, dt - 0.12 - 0.08 * h(3)), pts = [];
+    for (let k = 0; k <= 8; k++) { const t = lerp(t0, t1, k / 8), py = y + vy * t + g * t * t / 2; if (py <= y + 1 + (o.fall || 0)) pts.push({ x: x + side * (o.r0 || 4) + vx * t, y: py }); }
+    if (pts.length > 1) efStreak(q, pts, k => (o.w || 2.4) * (0.5 + 0.5 * h(4)) * Math.sin(Math.min(1, k * 1.15 + 0.08) * Math.PI) * (1 - 0.5 * clamp(dt / 0.6, 0, 1)), T);
+  }
+}
+// One broad sweep of a blade or a club: the whole sheet of air between the way its end went (O) and a line further in (I),
+// both [{ x, y }] from the tail of the swing to its front, the same length. Hard and bright on the outer edge, darker inward,
+// and torn into long shreds on the inner side. T: rim to core. o: w (0..1 how much of the width is filled), out (0..1 gone)
+function efBlade(q, O, I, T, seed, o = {}) {
+  const n = O.length - 1, out = o.out || 0; let L = 0, all = 0; if (n < 2) return;
+  for (let i = 0; i < n; i++) all += Math.hypot(O[i + 1].x - O[i].x, O[i + 1].y - O[i].y);
+  for (let i = 0; i < n; i++) {
+    const a = O[i], b = O[i + 1], c = I[i], d = I[i + 1], m = Math.max(1, Math.ceil(Math.max(Math.hypot(b.x - a.x, b.y - a.y), Math.hypot(d.x - c.x, d.y - c.y)) * 1.3)), l = Math.hypot(b.x - a.x, b.y - a.y);
+    for (let j = 0; j < m; j++) {
+      const f = j / m, k = (L + l * f) / Math.max(1, all), ox = lerp(a.x, b.x, f), oy = lerp(a.y, b.y, f), dx = lerp(c.x, d.x, f) - ox, dy = lerp(c.y, d.y, f) - oy, W = Math.hypot(dx, dy), at = L + l * f;
+      const full = (o.w || 1) * Math.sin(clamp(Math.pow(k, 1.2) * 0.96 + 0.02, 0, 1) * Math.PI) * (1 - 0.75 * out); if (full * W < 0.7) continue;
+      for (let r = 0; r <= W * full; r += 0.8) {
+        const v = r / (W * full), shred = efNoise(at * 0.035, r * 0.42, seed);
+        if (v > 0.3 && shred < (v - 0.3) * 0.95 + out * 0.4) continue;
+        q.fillStyle = r < 1.7 && v < 0.6 ? T[3] : v < 0.26 ? T[2] : v < 0.58 ? (shred > 0.62 ? T[2] : T[1]) : T[0];
+        q.fillRect(Math.round(ox + dx * r / W), Math.round(oy + dy * r / W), 1, 1);
+      }
+    }
+    L += l;
+  }
+}
+// A splash: a rounded sheet of water thrown up and out of (x, y), its lip ragged; it thins from the top and breaks into
+// drops, which arc over and fall to the floor. T: dark, body, light, white. o: r (half its width), h (how high the lip gets),
+// dir (-1..1, thrown one way), floor (how far below y the drops land), n (how many drops)
+function efSplash(q, mem, x, y, dt, T, seed, o) {
+  const G = 900, r = o.r, h = o.h, dir = o.dir || 0, v0 = Math.sqrt(2 * G * h), air = 2 * v0 / G, s = dt / air, fl = o.floor || 0;
+  // (the lip: a row of round lobes side by side, each its own height, the whole of it lower toward its ends)
+  const lobes = Math.max(3, Math.round(r / 6)), lip = c => {
+    const z = (c + 1) / 2 * lobes + efNoise(c * 3, dt * 2, seed) * 0.8, i = Math.floor(z), f = z - i, ht = k => 0.5 + 0.62 * hash2(k, 3, seed), m = Math.sqrt(Math.max(0, 1 - (f * 2 - 1) * (f * 2 - 1)));
+    return lerp(lerp(ht(i - 1), ht(i), clamp(f * 2, 0, 1)), ht(i + 1), clamp(f * 2 - 1, 0, 1) * 0.5) * (0.7 + 0.3 * m) * Math.sqrt(Math.max(0, 1 - c * c * 0.92));
+  };
+  const rise = Math.max(0, v0 * dt - G * dt * dt / 2), wide = r * (0.42 + 0.58 * easeOut(clamp(s * 1.7, 0, 1)));
+  if (s < 1) {
+    const w = Math.ceil(r * 1.5 + Math.abs(dir) * r + 6), top = Math.ceil(h * 1.35 + 4), by = Math.ceil(r * 0.3) + 3;
+    efImg(q, mem, Math.floor(dt * 30), Math.round(x) - w, Math.round(y) - top, w * 2, top + by, (px, S, H) => {
+      const C = T.map(c => efRGBA(c, 1)), C2 = T.map(c => efRGBA(c, 0.75)), tear = smooth(clamp((s - 0.32) / 0.6, 0, 1));
+      for (const back of [1, 0]) for (let i = -w; i < w; i++) {
+        // (the lip leans out further than the foot: each row of the sheet is a little wider than the one below it)
+        for (let j = -top; j < by; j++) {
+          const up = -j / Math.max(6, rise), lean = dir * r * 0.75 * clamp(up, 0, 1.3) * clamp(s * 2, 0, 1), c = (i - lean) / (wide * (0.84 + 0.2 * Math.sin(clamp(up, 0, 1.2) * 1.5)));
+          if (c <= -1 || c >= 1) continue;
+          const bow = Math.sqrt(1 - c * c) * r * 0.2 * (back ? -1 : 1), hi = rise * lip(c * (back ? -1 : 1) + back * 5) * (back ? 1.06 : 0.86), z = -(j - bow);          // (height above the foot of the sheet here)
+          if (z < 0 || z > hi) continue;
+          const e = hi - z, hole = efNoise(c * 5 + back * 20, z * 0.11 - dt * 5, seed + 3);
+          if (tear > 0 && hole < tear * (0.55 + 0.6 * z / hi)) continue;
+          const rib = efNoise(c * 4.5 + back * 11, z * 0.1 - dt * 6, seed + 4), o2 = (j + top) * S + i + w;
+          px[o2] = e < 1.5 ? C[3] : e < 2.4 + 2 * rib ? C[2] : back ? C2[0] : rib > 0.74 ? C2[2] : rib > 0.36 ? C2[1] : C2[0];
+        }
+      }
+    });
+  }
+  // the drops off the lip: round, a bright spot on each, drawn out a little only while they are fast
+  for (let i = 0, n = o.n || 22; i < n; i++) {
+    const a = j => hash2(i, j, seed + 5), c = (i + a(1)) / n * 2 - 1, born = air * (0.1 + 0.42 * a(2)), t = dt - born; if (t < 0) continue;
+    const hb = (v0 * born - G * born * born / 2) * (0.75 + 0.4 * a(3)), vx = (c * 0.9 + dir * 1.1) * (60 + 70 * a(4)) * Math.sqrt(r / 24), vy = (v0 - G * born) * 0.7 + 60 * a(5), yy = y - hb - vy * t + G * t * t / 2;
+    const bx = x + c * r * (0.42 + 0.58 * easeOut(clamp(born / air * 1.7, 0, 1))) + dir * r * 0.5 + vx * t, R = a(6) < 0.3 ? 2 : a(6) < 0.7 ? 1 : 0;
+    if (yy > y + fl + 2 * a(7)) { const ld = (yy - y - fl) / Math.max(60, G * t - vy); if (ld < 0.1 && R) { q.fillStyle = T[2]; const k = 1 + Math.round(ld * 40); q.fillRect(Math.round(bx) - k, Math.round(y + fl), 1, 1); q.fillRect(Math.round(bx) + k, Math.round(y + fl), 1, 1); } continue; }
+    const fast = Math.abs(G * t - vy) > 190 ? 1 : 0, X = Math.round(bx), Y = Math.round(yy);
+    q.fillStyle = T[R ? 0 : 2]; q.fillRect(X - R, Y - Math.max(0, R - 1) - fast, R * 2 + 1, Math.max(1, R * 2 - 1) + fast); if (R) q.fillRect(X - R + 1, Y - R - fast, R * 2 - 1, R * 2 + 1 + fast);
+    if (R) { q.fillStyle = T[1]; q.fillRect(X - R + 1, Y - R + 1, R * 2 - 1, R * 2 - 1); q.fillStyle = T[3]; q.fillRect(X - R + 1, Y - R + 1, 1, 1); }
+  }
+}
+// A river of breath, steam or boiling water from (x0, y0) to (x1, y1), reach px of it out so far: its edges roll and curl as
+// it goes and it opens from w0 to w1. T: four tones, light to dark. off (0..1): wearing away
+function efRiver(q, mem, x0, y0, x1, y1, reach, w0, w1, t, T, seed, off = 0) {
+  if (reach < 1) return;
+  const L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L, R = Math.ceil(Math.max(w0, w1) * 1.5) + 2;
+  const ex = x0 + ux * reach, ey = y0 + uy * reach, bx = Math.floor(Math.min(x0, ex)) - R, by = Math.floor(Math.min(y0, ey)) - R, W = Math.ceil(Math.abs(ex - x0)) + R * 2 + 2, H = Math.ceil(Math.abs(ey - y0)) + R * 2 + 2;
+  efImg(q, mem, Math.floor(t * 24), bx, by, W, H, (px, S) => {
+    const C = [0.5, 0.75, 1].map(a => T.map(c => efRGBA(c, a)));
+    for (let d = 0; d < reach; d++) {
+      const f = Math.min(1, d / L), w = lerp(w0, w1, f), end = Math.sqrt(clamp((reach - d) / (w + 1), 0, 1)), N = Math.ceil(w * 1.5);
+      for (let j = -N; j <= N; j++) {
+        const v0 = (1 - Math.abs(j) / (w * 1.5)) * end - off * 0.9, amp = 0.35 + 0.5 * f; if (v0 + amp * 0.5 < 0.12) continue;
+        const v = v0 + (efNoise(d * 0.075 - t * 11, j * 0.13 + (j > 0 ? 50 : 0), seed) - 0.5) * amp; if (v < 0.12) continue;
+        const g = efNoise(d * 0.05 - t * 16, j * 0.35, seed + 3);
+        px[(Math.round(y0 + uy * d + ux * j) - by) * S + Math.round(x0 + ux * d - uy * j) - bx] = C[v < 0.25 ? 0 : v < 0.4 ? 1 : 2][v > 0.6 && g > 0.66 ? 0 : v > 0.45 && g > 0.54 ? 1 : v > 0.3 && g > 0.36 ? 2 : 3];
+      }
+    }
+  });
+}
+// Smoke, dust: one billowing body thrown up at (x, y), w wide each way and h high, curling, lit along its tops, then worn
+// through into wisps and gone by the end of its life (u 0..1). T: four tones, light to dark. low: it keeps to the floor
+// (from a table of 64 x 64 numbers, wrapping: it is read many thousands of times a frame)
+const EF_RND = new Float32Array(4096); for (let i = 0; i < 4096; i++) EF_RND[i] = hash2(i & 63, i >> 6, 4711);
+function efNoise(x, y, s) {
+  x += s * 7.31; y += s * 3.77;
+  const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), r0 = (yi & 63) << 6, r1 = ((yi + 1) & 63) << 6, c0 = xi & 63, c1 = (xi + 1) & 63;
+  const p = EF_RND[r0 + c0], q = EF_RND[r1 + c0], m = p + (EF_RND[r0 + c1] - p) * a;
+  return m + (q + (EF_RND[r1 + c1] - q) * a - m) * b;
+}
+// a colour as the number an image's pixel holds, at one of four strengths
+const EF_COL = new Map();
+function efRGBA(hex, a) { const k = hex + a; let v = EF_COL.get(k); if (v === undefined) { const n = parseInt(hex.length === 4 ? hex.replace(/[0-9a-f]/gi, '$&$&').slice(1) : hex.slice(1), 16); v = ((Math.round(a * 255) << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; EF_COL.set(k, v); } return v; }
+// A body of smoke or water is worked out pixel by pixel into one picture, 24 times a second, and that picture is drawn:
+// mem: what keeps it between frames (the effect itself), key: its step; make(px, W): fills the pixels
+function efImg(q, mem, key, x, y, W, H, make) {
+  const m = mem.efm || (mem.efm = { cv: document.createElement('canvas') });
+  if (m.key !== key) {
+    m.key = key; m.x = x; m.y = y;
+    if (m.cv.width < W || m.cv.height < H) { m.cv.width = Math.max(W, m.cv.width); m.cv.height = Math.max(H, m.cv.height); m.cx = null; }
+    if (!m.cx) m.cx = m.cv.getContext('2d');
+    const img = m.cx.createImageData(m.cv.width, m.cv.height); make(new Uint32Array(img.data.buffer), m.cv.width, H); m.cx.putImageData(img, 0, 0);
+  }
+  q.globalAlpha = 1; q.drawImage(m.cv, m.x, m.y);
+}
+function efSmoke(q, mem, x, y, w, h, u, dt, T, seed, o = {}) {
+  efImg(q, mem, Math.floor(dt * (w > 80 ? 15 : 24)), Math.round(x - w * 1.35 - 14), Math.round(y - h * 1.5 - 10), Math.round(w * 2.7 + 28), Math.round(y) + 7 - Math.round(y - h * 1.5 - 10), (pix, S) => {
+  // a few soft heaps that swell and lean apart as they rise; the noise bends their edges into curls
+  const L = [], n = o.n || 7, up = easeOut(clamp(u * 2.2, 0, 1));
+  for (let i = 0; i < n; i++) {
+    const f = (i + 0.5) / n * 2 - 1, r = j => hash2(i, j, seed), tall = o.low ? 0.5 + 0.3 * r(1) : (1 - Math.abs(f) * 0.7) * (0.6 + 0.4 * r(1));
+    L.push([f * w * (0.3 + 0.7 * up), -h * tall * (0.2 + 0.8 * up), (o.low ? h * 0.6 : h * 0.3) * (0.75 + 0.4 * r(2)) * (0.5 + 0.5 * up), 0.5 + 0.5 * r(3)]);
+  }
+  const x0 = Math.round(x - w * 1.35 - 14), y0 = Math.round(y - h * 1.5 - 10), W = Math.round(w * 2.7 + 28), H = Math.round(y - y0) + 7, wear = smooth(clamp((u - 0.15) / 0.85, 0, 1));
+  // which 4 x 4 blocks could hold any of it (a heap, or the stem under it, plus as far as the noise can push)
+  const NW = (W >> 2) + 2, near = new Uint8Array(NW * ((H >> 2) + 2)), cols = Array.from({ length: NW }, () => []);
+  for (const heap of L) {
+    const [lx, ly, lr] = heap;
+    const i0 = Math.max(0, Math.floor((x + Math.min(lx, lx * 0.4) - lr - 12 - x0) / 4)), i1 = Math.min(NW - 1, Math.ceil((x + Math.max(lx, lx * 0.4) + lr + 12 - x0) / 4)), j0 = Math.max(0, Math.floor((y + ly - lr - 9 - y0) / 4));
+    for (let k = i0; k <= i1; k++) cols[k].push(heap);
+    for (let b = j0; b <= H >> 2; b++) near.fill(1, b * NW + i0, b * NW + i1 + 1);
+  }
+  const C = [0.25, 0.5, 0.75].map(a => T.map(c => efRGBA(c, a)));
+  let wx = 0, wy = 0, last = -2;
+  const footH = new Float32Array(W), footY = new Float32Array(W); for (let i = 0; i < W; i++) { const z = efNoise((x0 + i) * 0.055, dt * 1.2, seed + 9) * 0.7 + efNoise((x0 + i) * 0.19, dt * 2, seed + 2) * 0.3; footH[i] = 4 + Math.min(h, 60) * (0.06 + 2.1 * z * z); footY[i] = 13 * (efNoise((x0 + i) * 0.035, dt * 0.8, seed + 14) - 0.35) + 5 * efNoise((x0 + i) * 0.14, dt * 1.6, seed + 17); }
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const px = x0 + i, py = y0 + j, hi = (y - py) / h;
+    // (well clear of every heap: nothing to work out)
+    if (!near[((j >> 2) * NW) + (i >> 2)]) continue;
+    if (!(i & 1) || i !== last + 1) { wx = (efNoise(px * 0.07, py * 0.07 + dt * 1.1, seed) - 0.5) * 20; wy = (efNoise(px * 0.07 + 40, py * 0.07 + dt * 1.1, seed) - 0.5) * 14; }
+    last = i;
+    // (its foot: nothing solid meets the floor in a line. It frays over the lowest third of a heap, more here, less there)
+    const fh = footH[i], fz = (y + 6 - Math.max(0, footY[i]) - py) / fh, foot = fz < 1 ? (1 - fz) * (1 - fz) * 1.15 : 0;
+    let b = 0, s = 0;
+    const C4 = cols[i >> 2];
+    for (let n2 = 0; n2 < C4.length; n2++) {
+      const M = C4[n2], lx = M[0], ly = M[1], lr = M[2], k = M[3];
+      const dx = px + wx - x - lx, dy = py + wy - y - ly, d = 1 - Math.sqrt(dx * dx + dy * dy) / lr, stem = dy > 0 ? 0.55 * (1 - Math.abs(dx + dy * lx / (w * 2)) / (lr * 0.8)) : 0, v = Math.max(d, stem);
+      if (v > 0) { const a = b; b = Math.min(1, b + v * (1 - b * 0.5)); if (v > a) s = -dy / lr * 0.9 - dx / lr * 0.3 + (k - 0.75) * 0.3; }
+    }
+    if (b <= 0) continue;
+    // worn through from below and outside by long rising threads of clear air
+    const g = efNoise(px * 0.17, py * 0.08 + dt * 2.2, seed + 5), v = b + (g - 0.5) * 0.35 - wear * (0.75 + 0.5 * g + 0.25 * (1 - hi)) - foot;
+    if (v < 0.07) continue;
+    const l = s + (g - 0.5) * 0.45 - wear * 0.25;
+    pix[j * S + i] = C[v < 0.2 ? 0 : v < 0.34 || u > 0.6 ? 1 : 2][l > 0.5 ? 0 : l > 0.12 ? 1 : l > -0.35 ? 2 : 3];
+  }
+  });
+}
+FX_FLOOR.add('huScorch');
+Object.assign(FX_KINDS, {
+  // Torn air where her talons went through: three gashes side by side along ang, opening white and wide, then thin
+  // violet lines that split into flecks and drift down. cross: a second three across them (the clutch, both feet).
+  huGash(q, e, u, dt) {
+    const sets = e.cross ? [e.ang - 34, e.ang + 30] : [e.ang], L = e.len || 26;
+    sets.forEach((ang, si) => {
+      const c = Math.cos(ang * D2R), s = Math.sin(ang * D2R), open = smooth(clamp(dt / 0.05, 0, 1));
+      for (let k = -1; k <= 1; k++) {
+        const off = k * (e.gap || 5), ox = e.x - s * off, oy = e.y + c * off, len = L * (k ? 0.82 : 1) * open;
+        for (let d = -len / 2; d <= len / 2; d += 0.5) {
+          const w = 2 * d / Math.max(1, len), body = 1 - w * w;
+          if (u > 0.45 && hash2(Math.round(d * 2), k + si * 3, e.seed) < (u - 0.45) * 2.2) continue;          // (splitting into flecks)
+          const drop = u > 0.45 ? (u - 0.45) * 22 * hash2(Math.round(d), k, e.seed + 1) : 0, x = ox + c * d, y = oy + s * d + drop;
+          const col = dt < 0.06 ? HU_ST[0] : u < 0.3 ? (body > 0.5 ? HU_ST[1] : HU_ST[2]) : u < 0.6 ? HU_ST[2] : HU_ST[3];
+          huPx(q, x, y, col, 1 - u * 0.5);
+          if (u < 0.3 && body > 0.35) { huPx(q, x - s, y + c, HU_ST[u < 0.12 ? 1 : 3], 0.75); huPx(q, x + s, y - c, HU_ST[4], 0.5); }
+        }
+      }
+    });
+    if (dt < 0.1) huGlow(q, e.x, e.y, (e.len || 26) * (e.cross ? 1.2 : 0.8), e.gold ? '255,210,120' : '200,190,255', 0.45 * (1 - dt / 0.1));
+    q.globalAlpha = 1;
+  },
+  // Static crawling over her (the gathering before Storm Call): small jagged arcs that jump between points round
+  // her head and wings, more and brighter as the call comes; a violet glow building on her crown.
+  huStatic(q, e, u, dt, t) {
+    const a = e.act;
+    if (!a) return;
+    const H = huPartAt(a, t, J => J.H(0, -2)), W = huPartAt(a, t, J => J.wingN.W);
+    if (!H || !W) return;
+    const f = Math.floor(t * 30), n = 1 + Math.floor(u * 4), k = easeIn(u);
+    huGlow(q, H.x, H.y, 10 + 22 * k, '170,150,255', 0.12 + 0.3 * k);
+    for (let i = 0; i < n; i++) {
+      if (hash2(i, f, e.seed) < 0.35) continue;
+      const P = i % 2 ? W : H, an = hash2(i, f, e.seed + 1) * TAU, r = 6 + 10 * hash2(i, f, e.seed + 2);
+      huZag(q, P.x + Math.cos(an) * r, P.y + Math.sin(an) * r, P.x + Math.cos(an + 2) * r * 0.6, P.y + Math.sin(an + 2) * r * 0.6, i ? HU_ST[2] : HU_ST[1], 0.75 + 0.25 * k, e.seed + 3, f);
+    }
+    q.globalAlpha = 1;
+  },
+  // She lands: rain off the wet floor thrown up in a crown of solid jets, static forking out along the floor under it.
+  // big: the crown higher and wider.
+  huCrown(q, e, u, dt) {
+    const R = e.big ? 46 : 30, f = Math.floor(dt * 30), n = e.big ? 8 : 5;
+    if (dt < 0.1) huGlow(q, e.x, e.y - 4, R * 0.7, '150,130,255', 0.3 * (1 - dt / 0.1));
+    if (dt < 0.4 && (dt < 0.2 || f % 2)) for (let i = 0; i < n; i++) {
+      const h = j => hash2(i, j, e.seed), an = (i + 0.5 * h(1)) / n * TAU, reach = R * (0.75 + 0.6 * h(2)) * easeOut(clamp(dt / 0.1, 0, 1)), pts = [];
+      for (let k = 0; k <= 7; k++) { const r = reach * k / 7, j = k % 7 ? (hash2(k, i * 3 + (f >> 1), e.seed) - 0.5) * 9 : 0; pts.push({ x: e.x + Math.cos(an) * r + j, y: e.y + Math.sin(an) * r * 0.3 + j * 0.35 }); }
+      efStreak(q, pts, k => (dt < 0.16 ? 2 : 1.2) * (1 - k * 0.7), dt < 0.16 ? [HU_ST[3], HU_ST[0]] : [HU_ST[3], HU_ST[2]]);
+    }
+    efSplash(q, e, e.x, e.y, dt, [HU_WET[3], HU_WET[2], HU_WET[1], HU_WET[0]], e.seed + 7, { r: R * 0.72, h: e.big ? 40 : 24, n: e.big ? 34 : 20 });
+  },
+  // The mark she leaves on the floor: a dark wet ring, still crawling with a little static, drying out
+  huScorch(q, e, u, dt) {
+    const rx = e.r || 22, ry = rx * 0.28, f = Math.floor(dt * 15), a = 0.75 * (1 - smooth(clamp((u - 0.3) / 0.7, 0, 1)));
+    for (let i = 0; i < 90; i++) {
+      const an = i / 90 * TAU, rr = 1 - 0.25 * hash2(i, 1, e.seed), x = e.x + Math.cos(an) * rx * rr, y = e.y + Math.sin(an) * ry * rr;
+      huPx(q, x, y, HU_ST[5], a);
+      if (hash2(i, 2, e.seed) < 0.4) huPx(q, x * 0.9 + e.x * 0.1, y * 0.9 + e.y * 0.1, HU_ST[4], a * 0.75);
+      if (hash2(i, f, e.seed + 3) < 0.04 && u < 0.6) huPx(q, x, y - 1, HU_ST[2], 1);
+    }
+    q.globalAlpha = 1;
+  },
+  // Water off the floor where the tail sweeps along it: solid jets, each thrown up as the tail reaches it, leaning its way
+  huSpray(q, e, u, dt) {
+    for (let i = 0; i < 6; i++) { const k = i / 5, T = dt - k * (e.sweep || 0.1); if (T > 0) efJets(q, lerp(e.x0, e.x1, k), e.y, T, [HU_WET[3], HU_WET[2], HU_WET[1], HU_WET[0]], e.seed + i * 5, { n: 3, v: 190 + 80 * k, w: 2.2, g: 900, wide: 0.25, dir: e.dir * 0.5 }); }
+  },
+  // The path of her tail's barb through the air: a crescent from where it is drawn now back along the way it came, a dark
+  // rim, violet, and white along the cutting side; it thins away behind the swing
+  huBarb(q, e, u, dt, t) {
+    const a = e.act;
+    if (!a || !View.of(a.actor)) return;
+    const now = View.dispTime ? View.dispTime(a, t) : t, end = Math.min(now, e.t1), from = Math.max(e.t0, lerp(e.t0, e.t1, clamp((t - e.t1) / Math.max(0.01, e.t0 + e.life - e.t1), 0, 1))), pts = [];
+    if (e.claw) return huClaws(q, e, a, from, end, clamp((t - e.t1) / Math.max(0.01, e.t0 + e.life - e.t1), 0, 1));
+    const tip = J => J.tail[J.tail.length - 1], v = View.of(a.actor), at = huPartAt(a, end, tip, true), dr = v.st && v.st.huTip, fc = Math.cos(((v.p && v.p.yaw) || 0) * D2R) * (((v.p && v.p.fl) || 0) > 0.5 ? -1 : 1);
+    if (dr && at && (t <= e.t1 || !e.o)) e.o = { x: clamp(v.x + dr.x * fc - at.x, -40, 40), y: clamp(v.y + dr.y - at.y, -40, 40) };
+    const ox = e.o ? e.o.x : 0, oy = e.o ? e.o.y : 0;
+    for (let i = 0; i <= 30; i++) { const f = i / 30, P = huPartAt(a, lerp(from, end, f), tip, true); if (P) pts.push({ x: P.x + ox * f, y: P.y + oy * f }); }
+    // (no corners: a whip's path is round)
+    for (let g = 0; g < 5; g++) for (let i = 1; i < pts.length - 1; i++) pts[i] = { x: (pts[i - 1].x + pts[i].x * 2 + pts[i + 1].x) / 4, y: (pts[i - 1].y + pts[i].y * 2 + pts[i + 1].y) / 4 };
+    if (pts.length > 2) efStreak(q, pts, k => (e.w || 5) * Math.sin(Math.min(1, k * 1.05) * Math.PI * 0.62) * (1 - 0.6 * u), [HU_ST[4], HU_ST[3], HU_ST[2], HU_ST[0]]);
+  },
+  // The barb cracks like a whip: a small hard star of her violet, four long points and four short, and a ring of
+  // static ticks thrown off it
+  huSnap(q, e, u, dt) {
+    const k = 1 - easeOut(u), r = (e.r || 12) * (0.5 + 0.5 * easeOut(clamp(dt / 0.05, 0, 1)));
+    huGlow(q, e.x, e.y, r * 1.6, '200,180,255', 0.5 * k);
+    for (let i = 0; i < 8; i++) {
+      const an = i / 8 * TAU + 0.2, L = (i % 2 ? 0.45 : 1) * r * k;
+      for (let d = 0; d <= L; d += 0.5) huPx(q, e.x + Math.cos(an) * d, e.y + Math.sin(an) * d, d < L * 0.35 ? HU_ST[0] : d < L * 0.7 ? HU_ST[1] : HU_ST[3], 1);
+    }
+    for (let i = 0; i < 10; i++) { const an = hash2(i, 1, e.seed) * TAU, d = r * (1.1 + u * 1.4); huPx(q, e.x + Math.cos(an) * d, e.y + Math.sin(an) * d, HU_ST[2], 1 - u); }
+    q.globalAlpha = 1;
+  },
+  // The stoop: the air she tears down with her, long streaks closing in round the one she falls on
+  huStoop(q, e, u, dt) {
+    for (let i = 0; i < 9; i++) {
+      const h = j => hash2(i, j, e.seed), x = e.x + ((i + 0.5) / 9 * 2 - 1) * lerp(62, 22, u), y1 = e.y - 190 + (190 + 40 * h(1)) * easeIn(clamp(u * 1.2 - 0.25 * h(2), 0, 1)), L = 34 + 60 * u;
+      if (y1 > e.y - 2) continue;
+      efStreak(q, [{ x: x + (x - e.x) * 0.5, y: y1 - L }, { x, y: y1 }], k => 1.6 * k, [HU_WET[2], HU_WET[0]]);
+    }
+  },
+  // Wing Buffet's wind: crescents of torn air off her downstroke, bowed the way they go, long tails streaming back from
+  // both ends. path: the front's place in time (it meets each of them as their blow lands)
+  huBand(q, e, u, dt, t) {
+    for (let b = 0; b < 4; b++) {
+      const h = j => hash2(b, j, e.seed), T = t - b * 0.055, x = e.path(T), r = [38, 27, 33, 20][b], cy = e.y + [2, -24, 24, -2][b], fade = 1 - smooth(clamp((dt - e.life * 0.6) / (e.life * 0.4), 0, 1));
+      if (dt < b * 0.055 || fade < 0.1) continue;
+      const pts = [];
+      for (let k = 0; k <= 20; k++) { const v = k / 20 * 2 - 1, back = Math.pow(Math.abs(v), 2.2); pts.push({ x: x - e.dir * back * r * (v > 0 ? 2.3 : 1.5), y: cy + v * r * (0.62 + 0.1 * h(1)) + Math.sin(v * 3 + T * 9) * 1.5 }); }
+      efStreak(q, pts, k => (b ? 3.6 : 5.6) * Math.pow(Math.sin(clamp(k, 0.02, 0.98) * Math.PI), 1.5) * fade, ['#2a3050', '#5a6488', '#a0aad0', '#eef2ff']);
+    }
+  },
+});
+// Laid over her old effects (the shadows, cloud, bolts, rain and dust stay): what each move adds
+{
+  const old = ART.hunterHU.actFx;
+  ART.hunterHU.actFx = function (V, a, t, due, dir) {
+    old.call(this, V, a, t, due, dir);
+    const tv = V.of(a.target), t0 = a.t0, STORM = [150, 130, 255], GOLD = [255, 200, 90], id = a.id;
+    if (!tv) return;
+    const L1 = (V.lights || []), light = o => L1.push(o);
+    // her landings (Out of the Storm, Skyfall, Let Fall): the stoop's streaks, then the crown of rain and a wet mark
+    const land = (key, T, x, big) => {
+      if (due('n43st' + key, T - 0.36)) Fx.kind('huStoop', { x, y: tv.y, t0: T - 0.36, life: 0.38, seed: 3 });
+      if (!due('n43' + key, T)) return;
+      Fx.kind('huCrown', { x, y: tv.y + 1, big, t0: T, life: 0.7, seed: 5 + (big ? 1 : 0) });
+      Fx.kind('huScorch', { x, y: tv.y + 1, r: big ? 26 : 18, t0: T, life: 2.6, seed: 9 });
+      if (typeof HeroFx !== 'undefined' && big) HeroFx.flashes.push({ t0: T, life: 0.06, col: '#e2deff', a: 0.22 });
+      light({ x, y: tv.y - 4, r: big ? 70 : 50, col: STORM, a: 0.3, t0: T, life: 0.3 });
+    };
+    if (id === 'huEnter' || id === 'huSky') { const b = a.blows[0]; if (b) land('land', b.L, tv.x, true); }
+    if (id === 'huLet') { const b = a.blows[0]; if (b) land('land', b.L, tv.x, false); }
+    // Talon Rake: her gold eye flares as she rears; each rake leaves torn air on them; the clutch tears it both ways
+    if (id === 'huRake') {
+      const b0 = a.blows[0];
+      if (b0 && due('n43eye', b0.L - 0.44)) { const H = huPartAt(a, b0.L - 0.3, J => J.H(4, -1)); if (H) light({ x: H.x, y: H.y, r: 26, col: GOLD, a: 0.4, t0: b0.L - 0.44, life: 0.3 }); }
+      a.blows.forEach((b, i) => {
+        if ((a.done && i >= a.bi) || !due('n43g' + i, b.L)) return;
+        const last = i === 2, ang = i === 1 ? 62 : 118;          // (down and through, one way then the other: the feet swap)
+        Fx.kind('huGash', { x: tv.x, y: tv.y - 22, ang: dir < 0 ? 180 - ang : ang, len: last ? 34 : 26, cross: last, gold: last, t0: b.L, life: last ? 0.6 : 0.42, seed: 20 + i });
+        Fx.burst({ x: tv.x, y: tv.y - 22, r: last ? 14 : 9, t0: b.L, tones: [HU_ST[0], HU_ST[1], HU_ST[2], HU_ST[3], HU_ST[4], HU_ST[5]] });
+        light({ x: tv.x, y: tv.y - 22, r: last ? 46 : 30, col: last ? GOLD : STORM, a: last ? 0.34 : 0.22, t0: b.L, life: 0.14 });
+        if (last) V.shake = { t0: b.L, amp: 4, dir, len: 0.22 };
+      });
+    }
+    // False Dive: the rake from behind them tears the air the other way
+    // her talons' own paths, through every rake and the snatch: whichever foot is drawn reaching them
+    if (id === 'huRake' || id === 'huFeint' || id === 'huSnatch') a.blows.forEach((b, i) => {
+      const v = V.of(b.tgt || a.target); if (!v || b.def.let || (a.done && i >= a.bi) || !due('n43ta' + i, b.L - 0.14)) return;
+      const off = pk => { const P = huPartAt(a, b.L, pk, true); return P ? Math.hypot(P.x - v.x, P.y - v.y + 22) : 1e9; }, pk = off(J => J.foot) <= off(J => J.footF) ? J => J.foot : J => J.footF;
+      Fx.kind('huBarb', { act: a, claw: true, pick: pk, t0: b.L - 0.12, t1: b.L + 0.03, life: 0.27 });
+    });
+    if (id === 'huFeint') { const b = a.blows[0]; if (b && !(a.done && a.bi < 1) && due('n43g', b.L)) { Fx.kind('huGash', { x: tv.x, y: tv.y - 22, ang: dir < 0 ? 62 : 118, len: 30, t0: b.L, life: 0.5, seed: 27 }); Fx.burst({ x: tv.x, y: tv.y - 22, r: 11, t0: b.L, tones: HU_ST }); light({ x: tv.x, y: tv.y - 22, r: 36, col: STORM, a: 0.26, t0: b.L, life: 0.14 }); } }
+    // Tail Lash: water thrown off the floor under the sweep; the barb cracks at the end of the sweep and of the whip
+    if (id === 'huLash') {
+      const b0 = a.blows[0], b1 = a.blows[1];
+      if (b0 && due('n43sp', b0.L - 0.06)) Fx.kind('huSpray', { x0: V.strikeAt(a).x - dir * 6, x1: tv.x + dir * 20, y: tv.y, dir, sweep: 0.12, t0: b0.L - 0.06, life: 0.6, seed: 31 });
+      // (the barb's own path, through each swing and a little past it)
+      [b0, b1].forEach((b, i) => { if (b && due('n43ba' + i, b.L - 0.14)) Fx.kind('huBarb', { act: a, t0: b.L - (i ? 0.07 : 0.12), t1: b.L + 0.05, life: 0.34 }); });
+      [b0, b1].forEach((b, i) => {
+        if (!b || (a.done && i >= a.bi) || !due('n43sn' + i, b.L)) return;
+        const tip = huPartAt(a, b.L, J => J.tail[J.tail.length - 1]) || { x: tv.x, y: tv.y - 20 };
+        const x = lerp(tip.x, tv.x, 0.5), y = lerp(tip.y, tv.y - (i ? 26 : 10), 0.5);
+        Fx.kind('huSnap', { x, y, r: i ? 14 : 10, t0: b.L, life: 0.22, seed: 33 + i });
+        light({ x, y, r: 34, col: STORM, a: 0.28, t0: b.L, life: 0.12 });
+        if (i) V.shake = { t0: b.L, amp: 3, dir: 0, len: 0.16 };
+      });
+    }
+    // Wing Buffet: the downstroke's wind seen as bands of air rolling out over the party
+    if (id === 'huBuffet') { const b = a.blows[0]; if (b && due('n43band', b.L - 0.16)) { const at = [[b.L - 0.16, V.of(a.actor).x + dir * 36]].concat(a.blows.map(q2 => [q2.L, (V.of(q2.tgt || a.target) || tv).x])); Fx.kind('huBand', { path: T => { let i = 1; while (i < at.length - 1 && T > at[i][0]) i++; const A = at[i - 1], B = at[i], x = lerp(A[1], B[1], (T - A[0]) / Math.max(0.01, B[0] - A[0])); return T > at[at.length - 1][0] ? at[at.length - 1][1] + dir * 300 * (T - at[at.length - 1][0]) : x; }, y: a.actor.y - 22, dir, t0: b.L - 0.16, life: 0.95, seed: 41 }); light({ x: V.of(a.actor).x, y: a.actor.y - 60, r: 120, col: [120, 130, 180], a: 0.14, t0: b.L - 0.1, life: 0.3 }); } }
+    // Storm Call: static crawls over her as she rears and calls (the gathering); each bolt leaves a crown and a mark
+    if (id === 'huStorm') {
+      const b0 = a.blows[0];
+      if (b0 && due('n43stat', t0)) Fx.kind('huStatic', { act: a, t0, life: b0.L - t0 + 0.05, seed: 51 });
+      a.blows.forEach((b, i) => {
+        if ((a.done && i >= a.bi) || !due('n43bolt' + i, b.L - 0.04)) return;
+        Fx.kind('huCrown', { x: tv.x, y: tv.y + 1, big: i === 2, t0: b.L - 0.04, life: 0.5, seed: 60 + i });
+        if (i === 0 || i === 2) Fx.kind('huScorch', { x: tv.x, y: tv.y + 1, r: 14 + i * 3, t0: b.L - 0.04, life: 2, seed: 64 + i });
+      });
+    }
+    // Snatch: her talons glint gold over them as she hangs, the moment before she drops
+    if (id === 'huSnatch') { const b = a.blows[0]; if (b && due('n43tg', b.L - 0.3)) { const f = huPartAt(a, b.L - 0.3, J => J.foot); if (f) { light({ x: f.x, y: f.y, r: 22, col: GOLD, a: 0.4, t0: b.L - 0.3, life: 0.2 }); Fx.kind('huSnap', { x: f.x, y: f.y, r: 7, t0: b.L - 0.3, life: 0.16, seed: 71 }); } } }
+  };
+}
 
 // ---------------------------------------------------------------- her sounds
 Object.assign(SOUNDS, {

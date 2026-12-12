@@ -170,4 +170,8 @@ if (typeof FIELD_ANIM !== 'undefined') FIELD_ANIM.duelring = {
     faBlob(g, RING_SUN[0], RING_SUN[1], 24, [255, 240, 200], 0.2 + 0.04 * Math.sin(t * 1.3));
     faBlob(g, 470, 262, 90, [255, 190, 110], 0.05 + 0.02 * Math.sin(t * 0.6));
   },
+  // (v0.89.1, plan 43, sheet C13) cool grey ash lifted off the floor, drifting through slowly and tumbling
+  front(q, t) {
+    if (typeof faAsh === 'function') faAsh(q, t, { seed: 1671, n: 30, near: 0.3, wind: 6, fall: 2, sway: 8, y0: 60, y1: AH, pal: 'cool' });
+  },
 };

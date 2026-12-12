@@ -222,10 +222,10 @@ const CampTalk = {
   drawTalk() {
     const L = this.lines[this.i]; if (!L) return;
     const seat = Camp.SEATS[L.who], g = UI.g, top = AH - 92, right = seat ? seat.x > 320 : L.who !== 'hero', n = Math.floor((App.wall - this.lt0) * this.CPS);
+    if (TalkFaces.has(L.who)) uiTalkBust(L.who, L.mood, right, top);          // (2026-12-11: the cut-out stands on the box)
     uiSlab(24, top, AW - 48, 66, { lean: 12 });
-    if (TalkFaces.has(L.who)) uiPortrait(L.who, L.mood, right ? AW - 36 - 64 : 36, top + 1, 64, { flip: right });
-    const x = right ? 56 : 112, w = AW - 112 - 56 - 8;
-    uiText(this.NAMES[L.who] || L.who.toUpperCase(), x, top + 14, { color: HY.hot[2], track: 1 });
+    const x = 56, w = AW - 56 - 64;
+    uiNameTag(this.NAMES[L.who] || L.who.toUpperCase(), x, top + 14);
     const rows = uiWrapLines(L.text, w, { color: HY.cream });
     let left = n;
     rows.forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), x, top + 30 + i * 12, { color: HY.cream, edge: 'line' }); left -= r.length + 1; });

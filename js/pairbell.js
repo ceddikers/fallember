@@ -39,6 +39,40 @@ const GB_ICE = ['#1a2a44', '#3c5a80', '#7aa0c8', '#c8e0f4', '#ffffff'];
 const GB_BELL = { w: 118, h: 112 };          // the great bell's size (at least; wider for a wide pack)
 // the bell's outline at height f (0 the crown .. 1 the lip): its half width as a share of the lip's
 const gbProfile = f => f < 0.24 ? 0.12 + 0.46 * Math.sqrt(Math.max(0, 1 - Math.pow(1 - f / 0.24, 2))) : f < 0.7 ? 0.58 + 0.05 * ((f - 0.24) / 0.46) - 0.03 * Math.sin((f - 0.24) / 0.46 * Math.PI) : 0.63 + 0.37 * Math.pow((f - 0.7) / 0.3, 1.6);
+// the bell's wall in plates (gbShatter): rows down it, columns round it (and a few faint ones from the back)
+function gbPlates(P, seed) {
+  const out = [], F = [0.03, 0.15, 0.29, 0.44, 0.59, 0.74, 0.88, 1], R = F.length - 1;
+  for (const back of [true, false]) {
+    const N = back ? 5 : 9, at = (r, c) => {
+      const f = clamp(F[r] + (r && r < R ? (hash2(r, c, seed + back) - 0.5) * 0.1 : 0), 0, 1), th = Math.PI * clamp((c + (c && c < N ? (hash2(c, r, seed + 5) - 0.5) * 0.6 : 0)) / N, 0, 1);
+      return [P.cx - Math.cos(th) * gbProfile(f) * P.w / 2, P.G - P.h + f * P.h];
+    };
+    for (let r = 0; r < R; r += back ? 2 : 1) for (let c = 0; c < N; c++) {
+      const K = [at(r, c), at(r, c + 1), at(r + 1, c + 1), at(r + 1, c)], x = K.reduce((n, k) => n + k[0], 0) / 4, y = K.reduce((n, k) => n + k[1], 0) / 4, h = i => hash2(r * 9 + c, i, seed + (back ? 50 : 0));
+      out.push({ x, y, back, r: h(1), q: K.map(k => [k[0] - x, k[1] - y]), vx: (x - P.cx) * (1.7 + 1.9 * h(2)) + (h(3) - 0.5) * 50, vy: -(30 + 95 * h(4)) - (R - r) * 11, gy: P.G + (back ? -14 + 12 * h(5) : 26 * h(5) - 2), tw: 5 + 9 * h(6), ro: (h(7) - 0.5) * 9 });
+    }
+  }
+  return out;
+}
+// one plate in whole pixels, see-through like the bell was: its body, a dark lower edge, a lit upper edge, a glint across (P: edge, body, light); gone: coming apart
+function gbPlate(q, K, P, gone, seed) {
+  const ys = K.map(k => k[1]), y0 = Math.round(Math.min(...ys)), y1 = Math.round(Math.max(...ys));
+  for (let y = y0; y <= y1; y++) {
+    let a = 1e9, b = -1e9;
+    for (let i = 0; i < K.length; i++) {
+      const A = K[i], B = K[(i + 1) % K.length], lo = Math.min(A[1], B[1]), hi = Math.max(A[1], B[1]), yy = clamp(y, Math.min(...ys), Math.max(...ys));
+      if (yy < lo || yy > hi) continue;
+      const x = hi - lo < 0.01 ? A[0] : A[0] + (B[0] - A[0]) * (yy - A[1]) / (B[1] - A[1]); a = Math.min(a, x); b = Math.max(b, x); if (hi - lo < 0.01) { a = Math.min(a, B[0]); b = Math.max(b, B[0]); }
+    }
+    if (b < a) continue;
+    a = Math.round(a); b = Math.round(b);
+    if (gone > 0) { for (let x = a; x <= b; x++) if (hash2(x - a, y - y0, seed) > gone) { const ed = x === a || y === y0; q.globalAlpha = ed ? 1 : 0.5; q.fillStyle = ed ? P[2] : x === b || y === y1 ? P[0] : P[1]; q.fillRect(x, y, 1, 1); } q.globalAlpha = 1; continue; }
+    const rim = y === y0 || y === y1, g0 = a + ((y1 - y) * 0.7 + seed % 9) % Math.max(9, b - a + 4);
+    q.globalAlpha = rim ? 1 : 0.5; q.fillStyle = y === y0 ? P[2] : y === y1 ? P[0] : P[1]; q.fillRect(a, y, b - a + 1, 1);
+    q.globalAlpha = 0.75; q.fillStyle = P[2]; if (!rim && g0 < b - 2) q.fillRect(Math.round(g0), y, 2, 1);
+    q.globalAlpha = 1; q.fillRect(a, y, 1, 1); q.fillStyle = P[0]; q.fillRect(b, y, 1, 1);
+  }
+}
 // where it comes down: over the middle of them, wide enough for all of them
 function gbBellAt(A) {
   const xs = [0, 1, 2].map(k => A.foe(k)[0]), [, my] = A.mid();
@@ -249,7 +283,7 @@ const BellFx = {
     if (due('gb-shatter', at('shatter'))) {
       const T = at('shatter');
       Sfx.play('crack', T - t); Sfx.play('ting', T - t + 0.03); Sfx.play('lance', T - t + 0.05);
-      Fx.kind('gbShatter', { P, t0: T, life: 1.1, seed: 362 });
+      Fx.kind('gbShatter', { P, t0: T, life: 2.0, seed: 362 });
       Fx.kind('gbSnow', { t0: T + 0.1, life: GB.finish - GB.shatter, seed: 363 });
     }
     GB.echo.forEach((e, k) => {
@@ -383,6 +417,13 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
     // the crown: its loop on top
     const cr = Math.max(2, W * 0.045);
     for (let i = 0; i <= 20; i++) { const an = Math.PI + i / 20 * Math.PI; q.globalAlpha = A; q.fillStyle = GB_GOLD[3]; q.fillRect(Math.round(cx + Math.cos(an) * cr), Math.round(topY + Math.sin(an) * cr * 1.2), 1, 1); }
+    // his blade in its crown (plan 43): cracks run down the wall from there, forking, until it lets go
+    const ck = clamp((T - (T0 + GB.drive)) / (GB.shatter - GB.drive), 0, 1);
+    if (ck > 0) for (let i = 0; i < 9; i++) {
+      let th = (i + 0.5) / 9 * Math.PI + (hash2(i, 31, e.seed) - 0.5) * 0.3;
+      const end = H * ck * (0.75 + 0.25 * hash2(i, 32, e.seed));
+      for (let j = 0; j < end; j++) { if (j % 7 === 0) th += (hash2(i, j, e.seed + 9) - 0.5) * 0.3; const x = Math.round(cx + Math.cos(th) * hwOf(j / H)); q.globalAlpha = 1; q.fillStyle = GB_GOLD[0]; q.fillRect(x - 1, Math.round(topY + j), 3, 1); q.fillStyle = '#ffffff'; q.fillRect(x, Math.round(topY + j), j < end * 0.6 ? 2 : 1, 1); }
+    }
     // rung: a gold shiver off its edges
     if (ring > 0) for (let i = 0; i < 34; i++) { const f = hash2(i, fr, e.seed), sd = i % 2 ? 1 : -1, y = topY + f * H, x = cx + sd * (hwOf(f) + 3 + 7 * hash2(i, fr + 1, e.seed)); q.globalAlpha = ring; q.fillStyle = '#ffffff'; q.fillRect(Math.round(x), Math.round(y), 2, 1); }
     // white: light pouring off it
@@ -439,22 +480,35 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
       if (big && r === 0) for (let i = 0; i < 40; i++) { const an = hash2(i, 1, e.seed) * TAU, x = e.x + Math.cos(an) * R, y = e.y + Math.sin(an) * R * 0.22, h = 6 + 10 * hash2(i, 2, e.seed); q.globalAlpha = al; q.fillStyle = GB_ICE[3]; q.fillRect(Math.round(x), Math.round(y - h), 1, Math.round(h)); q.fillStyle = '#ffffff'; q.fillRect(Math.round(x), Math.round(y - h), 1, 1); }
     }
     if (big && dt < 0.5) {
-      const k = dt / 0.5, w = 30 * (1 - k);
+      const k = dt / 0.5, w = 13 * (1 - k);
       q.save(); q.globalCompositeOperation = 'lighter';
       for (let s = 0; s < 3; s++) { q.globalAlpha = 0.18 * (1 - k); q.fillStyle = s === 2 ? '#ffffff' : GB_GOLD[3]; const ww = w * (1 - s * 0.3); q.fillRect(Math.round(e.x - ww), -40, Math.round(ww * 2), Math.round(e.y - e.P.h * 0.5 + 40)); }
       q.restore();
     }
     q.globalAlpha = 1;
   },
-  // the bell breaking into light: its outline in pieces flung out and up, turning, each trailing gold, fading
+  // THE BELL BREAKING (plan 43): its wall comes apart in plates, cracked from the crown where his blade went in. For a
+  // moment they hang in the bell's shape, lit white along the breaks; then they are thrown outward, turning over, each
+  // catching the light as it comes flat; they come down, ring off the ice once, and go up as motes of light.
   gbShatter(q, e, u, dt, t) {
-    const P = e.P, n = 36;
-    for (let i = 0; i < n; i++) {
-      const f = hash2(i, 1, e.seed), sd = i % 2 ? 1 : -1, x0 = P.cx + sd * gbProfile(f) * P.w, y0 = P.G - P.h + f * P.h;
-      const vx = sd * (60 + 140 * hash2(i, 2, e.seed)), vy = -(80 + 120 * hash2(i, 3, e.seed)), x = x0 + vx * dt, y = y0 + vy * dt + 160 * dt * dt, an = dt * (6 + 8 * hash2(i, 4, e.seed)), L = 4 + 6 * hash2(i, 5, e.seed);
-      for (let s = -L; s <= L; s++) { q.globalAlpha = 1 - easeIn(u); q.fillStyle = Math.abs(s) < 2 ? '#ffffff' : GB_GOLD[3]; q.fillRect(Math.round(x + Math.cos(an) * s), Math.round(y + Math.sin(an) * s), 1, 1); }
+    if (!e.pcs) e.pcs = gbPlates(e.P, e.seed);
+    const hang = 0.07, q0 = Math.max(0, dt - hang);
+    for (const p of e.pcs) {
+      let y = p.y + p.vy * q0 + 260 * q0 * q0, x = p.x + p.vx * q0, sp = q0, rest = 0;
+      if (y > p.gy) {
+        // down: one small bounce off the ice, then lying there
+        const tl = (-p.vy + Math.sqrt(p.vy * p.vy + 1040 * Math.max(0, p.gy - p.y))) / 520, a = q0 - tl, vb = 95;
+        y = p.gy - Math.max(0, vb * a - 260 * a * a); x = p.x + p.vx * (tl + 0.35 * Math.min(a, 0.4)); sp = tl + Math.min(a, 0.36) * 0.6; rest = a;
+      }
+      const gone = clamp((rest - 0.08 - 0.22 * p.r) / 0.3, 0, 1) || clamp((dt - e.life + 0.3) / 0.3, 0, 1);
+      if (gone >= 1) continue;
+      const tn = Math.cos(sp * p.tw), sq = rest > 0.3 ? 0.3 : 1, ro = sp * p.ro, c = Math.cos(ro), s = Math.sin(ro), edge = Math.abs(tn) < 0.25;
+      const pts = p.q.map(([a, b]) => { const A = a * (Math.abs(tn) * 0.9 + 0.1); return [x + A * c - b * s, y + (A * s + b * c) * sq]; });
+      const lit = dt < 0.04 || tn > 0.9 ? 2 : tn > 0.2 ? 1 : 0;
+      gbPlate(q, pts, p.back ? [GB_GOLD[0], GB_GOLD[1], GB_GOLD[2]] : lit === 2 ? [GB_GOLD[1], GB_GOLD[3], '#ffffff'] : lit ? [GB_GOLD[0], GB_GOLD[1], GB_GOLD[3]] : [GB_GOLD[0], GB_GOLD[0], GB_GOLD[2]], gone, p.r * 997 | 0);
+      if (edge) { q.fillStyle = '#ffffff'; q.fillRect(Math.round(x), Math.round(y) - 1, 1, 3); }
+      if (gone > 0) for (let i = 0; i < 4; i++) { const g = clamp(gone * 1.4 - i * 0.1, 0, 1); if (g <= 0 || g >= 1) continue; mfxQuarter(q, 1 - g); q.fillStyle = i % 2 ? '#ffffff' : GB_GOLD[3]; q.fillRect(Math.round(x + (hash2(i, 7, p.r * 99 | 0) - 0.5) * 16), Math.round(y - 4 - g * 22), 1, 1); q.globalAlpha = 1; }
     }
-    if (dt < 0.25) { const k = dt / 0.25; q.save(); q.globalCompositeOperation = 'lighter'; for (let s = 0; s < 3; s++) { q.globalAlpha = 0.15 * (1 - k); q.fillStyle = '#fff0c0'; q.beginPath(); q.ellipse(P.cx, P.G - P.h / 2, P.w * 0.6 * (1 + k) * (1 - s * 0.2), P.h * 0.6 * (1 + k) * (1 - s * 0.2), 0, 0, TAU); q.fill(); } q.restore(); }
     q.globalAlpha = 1;
   },
   // gold snow, after the toll: flakes drifting down over everything, turning, catching the light

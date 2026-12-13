@@ -29,7 +29,7 @@ if (typeof SHR_POSES !== 'undefined') {
 }
 
 const ClearNight = Object.assign(Object.create(Painter), {
-  NAMES: Object.assign({}, Crossroads.NAMES, { shroud: 'THE SHROUDED MAN' }),
+  NAMES: castTags({ shroud: 'THE SHROUDED MAN' }),
   FIRST: [
     { id: 'rain', who: 'mage', mood: 'surprised', text: 'Okay, so, did somebody just turn the rain off?' },
     { id: 'sky', who: 'archer', or: 'duelist', mood: 'neutral', text: 'Only right here.' },

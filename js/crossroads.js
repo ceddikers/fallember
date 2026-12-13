@@ -49,7 +49,7 @@ const XR_KATA_LEN = XR_KATA.reduce((a, k) => a + k.d + k.hold, 0);
 
 const Crossroads = Object.assign(Object.create(CampScene), {
   seats: {}, P: {}, S: null, phase: null, sel: 0, then: null,
-  NAMES: { hero: 'HIM', mage: 'THE GIRL', duelist: 'THE DUELIST', archer: 'THE ARCHER', healer: 'THE HEALER' },
+  NAMES: castTags(),
 
   // the script. or: who says it if they're not here; need: only said if they are here. pre: a pause before it, for what happens without words.
   INTRO: [
@@ -90,7 +90,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     this.phase = 'intro'; this.t0 = App.wall;
   },
   // a script with who is here: lines of someone missing go to their stand-in, or are dropped
-  cast(L) { return L.filter(l => !l.need || this.here(l.need)).map(l => (this.here(l.who) ? l : l.or && this.here(l.or) ? Object.assign({}, l, { who: l.or }) : null)).filter(Boolean); },
+  cast(L) { return L.filter(l => !l.need || this.here(l.need)).map(l => (this.here(l.who) ? l : l.or && this.here(l.or) ? Object.assign({}, l, { who: l.or }) : null)).filter(Boolean).map(nameLine); },
   clock() { return App.wall - this.t0; },
 
   // ---------------------------------------------------------------- the clock

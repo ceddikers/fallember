@@ -43,7 +43,7 @@ const CampScene = {
   // which way each faces when still (1 right, -1 left)
   DIR: { hero: 1, duelist: 1, archer: -1, mage: -1, healer: -1 },
   // (stand-ins: the names are the user's to give)
-  NAMES: { hero: 'HIM', mage: 'THE GIRL', duelist: 'THE DUELIST', archer: 'THE ARCHER', healer: 'THE HEALER' },
+  NAMES: castTags(),
 
   // the scene (docs/plan/14-writing-style.md section 8). pre: a pause before the line, for what happens
   // without words; hold: longer on screen; cps: letters a second. Some lines also wait for the acting (plan).

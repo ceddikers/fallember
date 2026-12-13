@@ -19,7 +19,7 @@ const Slots = {
     const where = st.cleared2 ? 'Area 2 cleared' : st.cleared1 ? 'Area 2 · Act ' + Math.max(1, Math.min(3, +st.reach2 || 1)) : 'Area 1 · Act ' + Math.max(1, Math.min(3, +st.reach1 || 1));
     const met = k => k === 'mage' ? !!st.metMage : !!(st['met' + k.charAt(0).toUpperCase() + k.slice(1)] || st.cleared1);
     const party = ['hero'].concat((typeof ROSTER !== 'undefined' ? ROSTER : []).filter(met));
-    return { where, hero, party, runs: s.runs || 0, embers: s.embers || 0, wins: s.wins || 0, at: s.at || 0 };
+    return { where, hero, name: (st.heroName && st.heroName.n) || (typeof HERO_DEFAULT !== 'undefined' ? HERO_DEFAULT : 'Ash'), party, runs: s.runs || 0, embers: s.embers || 0, wins: s.wins || 0, at: s.at || 0 };
   },
   // when it was last played, in plain words
   ago(at) {

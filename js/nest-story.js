@@ -31,7 +31,7 @@ function nestEggsScene() {
       { who: 'archer', mood: 'neutral', text: 'Everything up here eats them.' },
       { who: 'duelist', mood: 'neutral', text: 'That\'s a lot of embers. The smith would pay double.' },
       { who: 'healer', mood: 'stern', text: 'No.' },
-      { text: 'The healer pulls the wing back down over the nest and tucks the edge in.' },
+      { text: 'Celestia pulls the wing back down over the nest and tucks the edge in.' },
       { who: 'healer', mood: 'stern', text: 'Leave them. All of them.' },
       { who: 'duelist', mood: 'neutral', text: 'I was only saying.' },
     ] },

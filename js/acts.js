@@ -84,8 +84,8 @@ EVENTS.duelistMeet = {
 };
 // (v0.49.0) met before, in an earlier run: they are waiting in their act, and come along
 EVENTS.duelistBack = {
-  title: 'THE FENCER AGAIN',
-  lines: ['The masked fencer is leaning on a tree where the fog starts.', "He has been waiting a while. He pretends he hasn't.", '"Oh. You again. Good. I was getting bored."'],
+  title: 'SIMON AGAIN',
+  lines: ['Simon is leaning on a tree where the fog starts.', "He has been waiting a while. He pretends he hasn't.", '"Oh. You again. Good. I was getting bored."'],
   choices: [
     { label: 'Wave him over', sub: 'He joins you', act: s => { Run.join('duelist'); RunUI.open('map'); } },
     { label: 'Race him to the next stop', sub: 'He joins you. He says he let you win', act: s => { Run.join('duelist'); RunUI.open('map'); } },
@@ -93,7 +93,7 @@ EVENTS.duelistBack = {
 };
 EVENTS.pairBack = {
   title: 'THE MINE DOOR AGAIN',
-  lines: ['The archer and the singer are at the mouth of the mine again.', 'The archer counts you as you come up the path. The singer waves both arms.', '"There you are. Sit. ...No, don\'t sit, we\'re going."'],
+  lines: ['Tess and Celestia are at the mouth of the mine again.', 'Tess counts you as you come up the path. Celestia waves both arms.', '"There you are. Sit. ...No, don\'t sit, we\'re going."'],
   choices: [
     { label: 'Fall in together', sub: 'Both join you', act: s => { Run.join('archer'); Run.join('healer'); RunUI.open('map'); } },
   ],

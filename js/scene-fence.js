@@ -54,7 +54,7 @@ const FN_HEARD = ['Heard that one!', 'And another!', 'Oh, very nice!', "That's t
 }
 
 const Fence = Object.assign(Object.create(Painter), {
-  NAMES: Object.assign({}, Crossroads.NAMES, { sixshot: 'SIX-SHOT' }),
+  NAMES: castTags({ sixshot: 'SIX-SHOT' }),
   FIRST: [
     { id: 'quiet', who: 'mage', mood: 'neutral', text: "It's really quiet out here." },
     { id: 'what', who: 'hero', mood: 'surprised', text: 'Was that a shot?' },

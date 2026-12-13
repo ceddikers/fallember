@@ -50,7 +50,7 @@ const Rv2Base = Object.assign(Object.create(RivalBase), {
   cast(L) {
     const h = k => this.here(k), any = this.MEMBERS.some(h);
     return L.filter(l => (!l.need || [].concat(l.need).every(h)) && (!l.without || ![].concat(l.without).some(h)) && (!l.others || any))
-      .filter(l => !l.who || h(l.who));
+      .filter(l => !l.who || h(l.who)).map(nameLine);
   },
   anyHere() { return this.MEMBERS.some(k => this.here(k)); },
 
@@ -120,7 +120,7 @@ const Rv2Base = Object.assign(Object.create(RivalBase), {
       if (face) uiTalkBust(L.who, L.mood, right, top + 4);          // (2026-12-11: the cut-out stands on the box)
       r2Panel(g, 24, top + 4, AW - 48, 64, { lean: 12 });
       const x = 56, w = AW - 56 - 64;
-      if (L.who) uiNameTag(this.NAMES[L.who] || L.who.toUpperCase(), x, top + 12);
+      if (L.who) uiNameTag(L.tag || this.NAMES[L.who] || L.who.toUpperCase(), x, top + 12);
       const rows = uiWrapLines(L.text, w, { color: HY.cream }), y0 = L.who ? top + 32 : top + 26;
       let left = N.n;
       rows.forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), x, y0 + i * 12, { color: L.who ? HY.cream : '#e8dcc4', edge: 'line' }); left -= r.length + 1; });
@@ -764,7 +764,7 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
       { id: 'up', who: 'rival', mood: 'grin', text: 'Where are you all going anyway? Up? Everyone goes up.' },
       { id: 'bird', who: 'rival', mood: 'grin', text: 'I went up once. There was a bird the size of a house. I came back down. Not scared. The bird just had a lot going on.' },
       { id: 'quiet', text: 'He stops talking for a bit. Nobody says anything.', pre: 1.2 },
-      { id: 'look', text: 'He looks at the hero\'s sword, and then at his own.', pre: 0.4 },
+      { id: 'look', text: 'He looks at {hero}\'s sword, and then at his own.', pre: 0.4 },
       { id: 'yours', who: 'rival', mood: 'quiet', text: 'Does yours ever say anything?', pre: 0.5 },
       { id: 'no', who: 'hero', mood: 'neutral', text: 'No.', pre: 0.3 },
       { id: 'mine', who: 'rival', mood: 'serious', text: 'Right. Mine neither. I just think sometimes, the way they run warm, that the embers might be...' },

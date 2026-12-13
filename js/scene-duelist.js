@@ -42,23 +42,23 @@ const DuelistScene = Object.assign(Object.create(Crossroads), {
   // the script. who; mood (the talk face); id (for the acting); need: only said if they're here; pre: a pause first
   INTRO: [
     { id: 'win', who: 'mage', mood: 'surprised', text: 'Okay, so, is he winning? I think he\'s winning.' },
-    { id: 'hey', who: 'duelist', mood: 'smirk', text: 'Oh, hey. Sorry, didn\'t know I had an audience.' },
+    { id: 'hey', who: 'duelist', tag: 'THE DUELIST', mood: 'smirk', text: 'Oh, hey. Sorry, didn\'t know I had an audience.' },
     { id: 'cool', who: 'mage', mood: 'happy', text: 'No, that was so cool! How do you even spin like that?' },
-    { id: 'pond', who: 'duelist', mood: 'laughing', text: 'Honestly? Two winters of falling over on a frozen pond.' },
+    { id: 'pond', who: 'duelist', tag: 'THE DUELIST', mood: 'laughing', text: 'Honestly? Two winters of falling over on a frozen pond.' },
     { id: 'three', who: 'hero', mood: 'neutral', text: 'There were three of them.' },
-    { id: 'ran', who: 'duelist', mood: 'neutral', text: 'Yeah, one ran off. It\'ll be back.' },
-    { id: 'up', who: 'duelist', mood: 'neutral', text: 'You two going up the mountain?' },
+    { id: 'ran', who: 'duelist', tag: 'THE DUELIST', mood: 'neutral', text: 'Yeah, one ran off. It\'ll be back.' },
+    { id: 'up', who: 'duelist', tag: 'THE DUELIST', mood: 'neutral', text: 'You two going up the mountain?' },
     { id: 'top', who: 'hero', mood: 'determined', text: 'All the way up.' },
-    { id: 'same', who: 'duelist', mood: 'smirk', text: 'Same. Want to go together? I fight better when someone\'s watching.' },
-    { id: 'sure', who: 'hero', mood: 'half', text: 'Sure. Just keep up.' },
-    { id: 'mask', who: 'mage', mood: 'neutral', text: 'Wait, are you keeping the mask on the whole time?' },
-    { id: 'sun', who: 'duelist', mood: 'sly', text: 'Sun gets in my eyes.' },
+    { id: 'same', who: 'duelist', tag: 'SIMON', mood: 'smirk', text: 'Same. I\'m Simon. Want to go together? I fight better when someone\'s watching.' },
+    { id: 'sure', who: 'hero', mood: 'half', text: '{hero}. Sure, just keep up.' },
+    { id: 'mask', who: 'mage', mood: 'neutral', text: 'I\'m Sophie! Wait, are you keeping the mask on the whole time?' },
+    { id: 'sun', who: 'duelist', tag: 'SIMON', mood: 'sly', text: 'Sun gets in my eyes.' },
     { id: 'fog', who: 'mage', mood: 'pout', text: 'What sun? It\'s all fog!' },
   ],
   FIGHT: [{ id: 'down', who: 'hero', mood: 'shout', text: 'Get down.' }],
   WARN: [
     { id: 'behind', who: 'hero', mood: 'shout', text: 'Behind you!' },
-    { id: 'ow', who: 'duelist', mood: 'hurt', text: 'Ow. Okay, didn\'t see that one.', pre: 0.2 },
+    { id: 'ow', who: 'duelist', tag: 'SIMON', mood: 'hurt', text: 'Ow. Okay, didn\'t see that one.', pre: 0.2 },
   ],
 
   // ---------------------------------------------------------------- starting
@@ -74,7 +74,7 @@ const DuelistScene = Object.assign(Object.create(Crossroads), {
     this.phase = 'intro'; this.tc = 0; this.w0 = App.wall; this.rateK = 1;
     if (typeof Fx !== 'undefined') Fx.clear();
   },
-  cast(L) { return L.filter(l => this.here(l.who)); },
+  cast(L) { return L.filter(l => this.here(l.who)).map(nameLine); },
   clock() { return this.tc; },
   li(id) { return this.LINES.findIndex(l => l.id === id); },
   // when the word of a line is said (a line not in this cast: never)
@@ -615,7 +615,7 @@ const DuelistScene = Object.assign(Object.create(Crossroads), {
       if (face) uiTalkBust(L.who, L.mood, right, top + 4);          // (2026-12-11: the cut-out stands on the box)
       r2Panel(g, 24, top + 4, AW - 48, 64, { lean: 12 });
       const x = 56, w = AW - 56 - 64;
-      uiNameTag(this.NAMES[L.who] || L.who.toUpperCase(), x, top + 12);
+      uiNameTag(L.tag || this.NAMES[L.who] || L.who.toUpperCase(), x, top + 12);
       const rows = uiWrapLines(L.text, w, { color: HY.cream });
       let left = N.n;
       rows.forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), x, top + 32 + i * 12, { color: HY.cream, edge: 'line' }); left -= r.length + 1; });

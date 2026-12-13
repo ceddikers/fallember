@@ -297,7 +297,7 @@ const View = {
       a.fired = a.fired || new Set();
       const due = (key, at) => { if (t + 0.06 < at || a.fired.has(key)) return false; a.fired.add(key); return true; };
       const dir = this.dirOf(a.actor), strike = this.strikeAt(a), P = this.artOf(a.actor), hero = a.actor.side === 'hero';
-      const dashAt = a.t0 + (a.move.dashAt || 0.13);
+      const dashAt = a.t0 + (a.move.dashAt || 0.13) + (a.dashMore || 0);
       if (hero && !a.move.ranged && due('dash', dashAt)) {
         // the push off, then the skid as he brakes in front of the target
         Sfx.play('dash', dashAt - t);
@@ -1800,16 +1800,17 @@ const View = {
       if (v.hit && w && (w.act.target === v.u || w.act.actor === v.u) && t >= v.hit.t0 && t < v.hit.t0 + 0.09) v.x += Math.floor(t * 30) % 2 ? 1 : -1;
       const flash = t - v.flashT < 0.05 && t >= v.flashT ? (v.u.side === 'enemy' ? 0.2 : 0.4) : 0;
       const gflash = !flash && v.guardT != null && t >= v.guardT && t - v.guardT < 0.08 ? (t - v.guardT < 0.04 ? 0.5 : 0.25) : 0;          // (v0.85.1) a clean block's gold flash
+      const hurt = !flash && !gflash && v.hurtT != null && t >= v.hurtT && t - v.hurtT < 0.24 ? Math.ceil((1 - (t - v.hurtT) / 0.24) * 4) / 4 * 0.55 : 0;          // (2026-12-13) a blow that got through: the body goes red, and fades back in four steps
       const cloth = this.clothOf(v, p, t);
       // a fighter with a rig of its own (the hero built the Gravecaller way) steps it every frame
       const live = v.art.live ? v.art.live(v, p, t, !!a) : null;
       const sk = smear ? `|${Math.round(smear.tail * 20)},${smear.seed},` + Object.values(smear.from).map(n => Math.round(n * 4)).join() : '';
       // (v0.52.0) kindled: lit in their colour, pulsing at 10 steps a second
       const kin = !flash && v.u.kindled && !v.u.down && KINDLE[v.u.kind] ? 0.1 + 0.08 * (0.5 + 0.5 * Math.sin(Math.floor(t * 10) / 10 * 7)) : 0;
-      const key = (live ? live.key : Object.values(p).map(n => Math.round(n * 4)).join()) + '|' + Looks.key(v.u.kind) + '|' + flash + (gflash ? '|g' + gflash : '') + (kin ? '|k' + kin.toFixed(2) : '') + sk + (cloth ? '|' + cloth.key : '') + (duelBare(v.u, t) ? '|bare' : '') + (duelMaskHand(v.u, t) ? '|mh' : '') + (this.bladeOff && this.bladeOff(v.u, t) ? '|nb' : '');
+      const key = (live ? live.key : Object.values(p).map(n => Math.round(n * 4)).join()) + '|' + Looks.key(v.u.kind) + '|' + flash + (gflash ? '|g' + gflash : '') + (hurt ? '|h' + hurt.toFixed(2) : '') + (kin ? '|k' + kin.toFixed(2) : '') + sk + (cloth ? '|' + cloth.key : '') + (duelBare(v.u, t) ? '|bare' : '') + (duelMaskHand(v.u, t) ? '|mh' : '') + (this.bladeOff && this.bladeOff(v.u, t) ? '|nb' : '');
       const hs = this.heldSword ? this.heldSword(v.u, t, p) : null;          // (v0.70.7) someone else's sword in the far hand (a pair move)
       const key2 = key + (hs ? '|hs' + Math.round(hs.ang == null ? 999 : hs.ang) : '');
-      if (key2 !== v.key) { v.key = key2; v.art.draw(p, v.st, { heroSword: hs, tint: flash ? { color: '#ffffff', a: flash } : gflash ? { color: '#ffe8a8', a: gflash } : kin ? { color: KINDLE[v.u.kind].tones[1], a: kin } : null, smear, cloth, live, bare: duelBare(v.u, t), maskHand: duelMaskHand(v.u, t), noBlade: !!(this.bladeOff && this.bladeOff(v.u, t)) }); }          // (u.bare: the duelist with his mask off, for the stance to come)
+      if (key2 !== v.key) { v.key = key2; v.art.draw(p, v.st, { heroSword: hs, tint: flash ? { color: '#ffffff', a: flash } : gflash ? { color: '#ffe8a8', a: gflash } : hurt ? { color: '#e02a3c', a: hurt } : kin ? { color: KINDLE[v.u.kind].tones[1], a: kin } : null, smear, cloth, live, bare: duelBare(v.u, t), maskHand: duelMaskHand(v.u, t), noBlade: !!(this.bladeOff && this.bladeOff(v.u, t)) }); }          // (u.bare: the duelist with his mask off, for the stance to come)
       v.lit = Light.at(v.x);
       // afterimages, each kept like a sprite until its pose changes
       v.ghosts = this.ghostsOf(v, t);

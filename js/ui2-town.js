@@ -160,7 +160,7 @@ function townSay(T, m, r) {
   if (!r) return { town: 'Every place in town you can go into.', pick: 'Nothing to equip here yet.', craft: 'No blueprints yet. They drop from monsters on the road.', trade: 'No materials to trade yet.', archive: 'No monsters met yet.', temper: 'You own no gear yet. Craft a piece first.', break: Bank.gear.length ? 'Nothing here can be broken down. Base gear and relics are kept. Craft a piece first.' : 'You own no gear yet. Craft a piece first.' }[m] || '';
   if (m === 'town') return r.place.text;
   if (m === 'gate') {
-    if (r.party) { const k = T.figAt && T.figAt(); return k ? 'Click: open the ' + KITS[k].name.toLowerCase() + "'s gear and skills." : 'Gear and skills for everyone. Tab there goes from one fighter to the next.'; }
+    if (r.party) { const k = T.figAt && T.figAt(); return k ? 'Click: open ' + KITS[k].name + "'s gear and skills." : 'Gear and skills for everyone. Tab there goes from one fighter to the next.'; }
     if (r.dest) return 'Choose which act Set out goes to.';
     return 'Leave town and start the run. Equipped gear stays as it is for the whole run.';
   }
@@ -192,8 +192,7 @@ function townRow(T, m, r, x, y, w, h, on) {
     if (D && D.area === App.area && App.pickAct === D.id) uiText('chosen', R, y + 11, { color: HY.gold, align: 'right' });
   } else if (r.trade) {
     const I = ITEMS[r.trade], have = Bank.items[r.trade] || 0;
-    uiGems(tx + (I.rar - 1) * 5, y + 5, I.rar);
-    uiText(I.name, tx + I.rar * 5 + 4, y + 11, { color: on ? '#ffffff' : RARITY[I.rar].col });
+    itemLabel(r.trade, tx, y + 11, { tile: true, col: on ? '#ffffff' : undefined });
     uiText(have + ' / ' + TRADE_N, R, y + 11, { color: have >= TRADE_N ? HY.gold : HY.faint, align: 'right' });
   } else if (r.course) {
     uiText(r.label, tx, y + 11, { color: col });
@@ -214,16 +213,18 @@ function townRow(T, m, r, x, y, w, h, on) {
   } else if (r.gear) {
     const G = GEAR[r.gear], own = Bank.gear.filter(p => p.id === r.gear).length;
     if (r.known) {
-      T.pieceName(r.gear, 0, tx, y + 11, on);
-      const can = !Forge.short(G.needs, G.embers), tag = own ? 'own ' + own : can ? 'can make' : '', fw = G.slot === 'weapon' ? KITS[G.who || 'hero'].name : '';
+      const PW = T.pieceName(r.gear, 0, tx, y + 11, on, true), FR = itemFor(r.gear);
+      const can = !Forge.short(G.needs, G.embers), tag = own ? 'own ' + own : can ? 'can make' : '', fw = typeof CraftTabs !== 'undefined' && CraftTabs.shown(T) ? '' : FR.who ? KITS[FR.who].name : 'anyone';          // (2026-12-13: whose it is, in their colour; the tab says it when there are tabs)
       uiText(tag, R, y + 11, { color: own ? HY.dim : HY.gold, align: 'right' });
-      if (fw) uiText(fw, R - (tag ? uiTextW(tag) + 10 : 0), y + 11, { color: on ? HY.dim : HY.faint, align: 'right' });
+      uiText(fw, R - (tag ? uiTextW(tag) + 10 : 0), y + 11, { color: FR.who ? FR.col : HY.dim, align: 'right' });
       if (!G.known) { const fk = 'print.' + r.gear; if (Fresh.is(fk)) Fresh.draw(R - (tag ? uiTextW(tag) + 10 : 0) - (fw ? uiTextW(fw) + 10 : 0), y + 11); if (on) Fresh.look(fk); }
     }
   } else if (r.piece) {
     const p = r.piece, worn = T.isWorn(p);
-    T.pieceName(p.id, p.lv, tx, y + 11, on);
-    const tag = m === 'break' && T.arm === p.uid ? 'press again' : worn ? 'equipped' : m === 'temper' && p.lv >= TEMPER_MAX ? 'finished' : '';
+    T.pieceName(p.id, p.lv, tx, y + 11, on, true);
+    const G0 = GEAR[p.id], FR = itemFor(p.id), by = worn && Bank.wearer(p.uid);          // (2026-12-13) who it is for, or who has it equipped
+    const tag = m === 'break' && T.arm === p.uid ? 'press again' : worn ? 'equipped' : m === 'temper' && p.lv >= TEMPER_MAX ? 'finished' : '', tb = typeof CraftTabs !== 'undefined' && CraftTabs.shown(T), wc = by || FR.who, wn = tb && G0.slot === 'weapon' ? '' : by ? KITS[by].name : FR.who ? KITS[FR.who].name : tb ? '' : 'anyone';
+    uiText(wn, R - (tag ? uiTextW(tag) + 8 : 0), y + 11, { color: wc ? IT_WHO[wc][1] : HY.dim, align: 'right' });
     if (tag) uiText(tag, R, y + 11, { color: tag === 'press again' ? '#fff2cc' : on ? HY.cream : HY.dim, align: 'right' });
   } else {
     uiText(r.label, tx, y + 11, { color: r.none ? (on ? HY.cream : HY.dim) : col });
@@ -273,7 +274,7 @@ function gateGoCard(T, r, x, y, tw) {
   // (2026-12-11, polish) the act's usual level against the hero's, and a strip of its foes (? until met)
   const id = area === 2 ? 3 + an : an, par = typeof lvPar === 'function' ? lvPar(an, area) : 0, hl = Levels.level('hero');
   uiText('Usual level ' + par, x, y, { color: HY.body });
-  uiText('Hero level ' + hl, x + 90, y, { color: hl < par - 1 ? '#ff9a6a' : hl > par + 2 ? HY.dim : HY.gold });
+  uiText(KITS.hero.name + ', level ' + hl, x + 90, y, { color: hl < par - 1 ? '#ff9a6a' : hl > par + 2 ? HY.dim : HY.gold });
   y += 10;
   if (typeof destKinds === 'function') {
     const kinds = destKinds(id), bw = 26, bh = 22, n = Math.min(kinds.length, Math.floor((tw + 4) / (bw + 4))), g = UI.g;

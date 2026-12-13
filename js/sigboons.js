@@ -60,9 +60,9 @@ const SIG_BOONS = {
     "A clean Pinning Shot pins the enemy down, which pushes its next turn back by another 50% of a turn.",
     "A clean Pinning Shot pins the enemy down, which pushes its next turn back by another 70% of a turn."] },
   fireArrows: { for: 'archer', move: 'Shots', kind: 'arrow', name: 'Fire Arrows', mod: { sigFireArrow: 1 }, lv: [
-    'Her shots set Burn on an enemy the hero hit on his last turn.',
-    'Her shots set 2 Burn on an enemy the hero hit on his last turn.',
-    'Her shots set 3 Burn (the most) on an enemy the hero hit on his last turn.'] },
+    'Her shots set Burn on an enemy {hero} hit on his last turn.',
+    'Her shots set 2 Burn on an enemy {hero} hit on his last turn.',
+    'Her shots set 3 Burn (the most) on an enemy {hero} hit on his last turn.'] },
   // ---- the healer
   ringingNote: { for: 'healer', move: 'Songs', kind: 'song', name: 'Ringing Note', mod: { sigRing: 1 }, lv: [
     'When every answer in her song is clean, the last note also hits the front enemy, for half the damage of her Lantern Song.',
@@ -86,7 +86,7 @@ const PAIR_BOONS = {
   huntingMark: { party: true, pair: ['duelist', 'archer'], needs: { duelist: ['riposteStep', 'encore', 'afterimage'], archer: ['ricochet', 'pinned', 'fireArrows'] }, move: 'Shots', name: 'Hunting Mark', mod: { pairHunt: 1 },
     text: "Her shots that land on an enemy he has Marked add 1 more Mark." },
   lanternFire: { party: true, pair: ['hero', 'healer'], needs: { hero: ['burningGround', 'returnCut', 'flare'], healer: ['ringingNote', 'overflowingCup', 'bellToll'] }, move: 'Heals', name: 'Lantern Fire', mod: { pairLantern: 1 },
-    text: "Her heals also give the hero 1 Heat." },
+    text: "Her heals also give {hero} 1 Heat." },
 };
 for (const id in PAIR_BOONS) Object.assign(PAIR_BOONS[id], { tier: 2, set: true });
 Object.assign(BOONS, SIG_BOONS, PAIR_BOONS);

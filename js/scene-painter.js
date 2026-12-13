@@ -19,7 +19,7 @@ const PT_ORDER = ['mage', 'hero', 'duelist', 'archer', 'healer'];
 const PT_LOOP = [[0.3, 'eB', 0.22, 1], [0.62, 'eA', 0.24], [0.98, 'eC', 0.26, 1], [1.3, 'eB', 0.24, 1], [1.7, 'eLook', 0.34], [2.5, 'eLook', 0.1], [2.9, 'eA', 0.34]], PT_LEN = 2.9;
 
 const Painter = Object.assign(Object.create(Crossroads), {
-  NAMES: Object.assign({}, Crossroads.NAMES, { inkmaster: 'THE PAINTER' }),
+  NAMES: castTags({ inkmaster: 'THE PAINTER' }),
   FIRST: [
     { who: 'mage', mood: 'neutral', text: 'Is that a person? Over there, by the trees.' },
     { id: 'stop', who: 'inkmaster', text: "That's far enough. Don't kick the ink." },

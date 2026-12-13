@@ -21,7 +21,7 @@
 const SCB = { BAR: 22, CPS: 34 };
 
 const SceneB = Object.assign(Object.create(Crossroads), {
-  NAMES: { hero: 'HIM', mage: 'THE GIRL', duelist: 'THE DUELIST', archer: 'THE ARCHER', healer: 'THE HEALER', stranger: 'THE STRANGER', rival: 'THE RIVAL' },
+  NAMES: castTags({ stranger: 'THE STRANGER', rival: 'THE RIVAL' }),
   RIGHT: { stranger: true, rival: true },          // (their faces on the right of the talk box, looking in)
   ORDER: ['hero', 'mage', 'duelist'], OTHERS: [], FIELD: 'yard', FOCUS: 450, TILT: 0.6,
 
@@ -40,7 +40,7 @@ const SceneB = Object.assign(Object.create(Crossroads), {
   cast(L) {
     const h = k => this.here(k);
     return L.filter(l => (!l.need || [].concat(l.need).every(h)) && (!l.without || ![].concat(l.without).some(h)))
-      .map(l => (h(l.who) ? l : (l.alt || []).some(h) ? Object.assign({}, l, { who: l.alt.find(h) }) : null)).filter(Boolean);
+      .map(l => (h(l.who) ? l : (l.alt || []).some(h) ? Object.assign({}, l, { who: l.alt.find(h) }) : null)).filter(Boolean).map(nameLine);
   },
   clock() { return this.tc; },
   li(id) { return this.LINES.findIndex(l => l.id === id); },
@@ -234,7 +234,7 @@ const SceneB = Object.assign(Object.create(Crossroads), {
       if (face) uiTalkBust(L.who, L.mood, right, top + 4);          // (2026-12-11: the cut-out stands on the box)
       r2Panel(g, 24, top + 4, AW - 48, 64, { lean: 12 });
       const x = 56, w = AW - 56 - 64;
-      uiNameTag(this.NAMES[L.who] || L.who.toUpperCase(), x, top + 12);
+      uiNameTag(L.tag || this.NAMES[L.who] || L.who.toUpperCase(), x, top + 12);
       const rows = uiWrapLines(L.text, w, { color: HY.cream });
       let left = N.n;
       rows.forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), x, top + 32 + i * 12, { color: HY.cream, edge: 'line' }); left -= r.length + 1; });

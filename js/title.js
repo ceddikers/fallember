@@ -21,6 +21,7 @@ const Title = {
     Sfx.play('ui');
     // (v0.19.0) the very first time: the intro cutscene first (js/cutscene.js), then the street
     // (v0.20.0) and then the master's lessons in the Yard (js/lessons.js)
+    if (!Bank.story.intro && !Bank.story.heroName && typeof Naming !== 'undefined') return void Naming.ask(() => this.start());          // (2026-12-13) a new save: his name first
     if (!Bank.story.intro) { Cutscene.play('intro', () => { Bank.story.intro = true; Bank.save(); if (Bank.story.tutorial) Town.open('street'); else Tutorial.start('basics', 'street'); }); return; }
     Town.open('street');
   },
@@ -144,7 +145,7 @@ const Title = {
         // what Continue goes on to
         const I = id === 'continue' ? Slots.info(Slots.cur()) : null;
         if (I) {
-          const s = I.where + '  ·  Hero level ' + I.hero, w = uiTextW(s) + 30, x = at.x + 4, y = at.y - 20, k = ease(q - 1.5, 0.25);
+          const s = I.where + '  ·  ' + I.name + ', level ' + I.hero, w = uiTextW(s) + 30, x = at.x + 4, y = at.y - 20, k = ease(q - 1.5, 0.25);
           g.save(); g.globalAlpha = k; slab(g, x + 3, y + 3, w, 16, 6, '#05040a'); slab(g, x, y, w, 16, 6, '#191213'); g.fillStyle = HY.hot[3]; g.fillRect(x + 6, y + 4, 2, 8);
           uiText(s, x + 16, y + 11, { color: HY.gold }); g.restore();
         }
@@ -185,7 +186,7 @@ const Title = {
       I.party.slice(0, 5).forEach((who, i) => uiPortrait(who, 'neutral', x + 18 + i * fw, y + 34, 32, { alpha: on ? 1 : 0.7 }));
       let ty = y + 84;
       uiText(I.where, x + 14, ty, { color: on ? '#ffffff' : HY.cream }); ty += 13;
-      uiText('Hero level ' + I.hero, x + 14, ty, { color: HY.body }); ty += 12;
+      uiText(I.name + ', level ' + I.hero, x + 14, ty, { color: HY.body }); ty += 12;
       uiText(I.runs + (I.runs === 1 ? ' run' : ' runs') + '  ·  ' + I.embers + ' embers', x + 14, ty, { color: HY.body }); ty += 12;
       uiText(Slots.ago(I.at), x + 14, ty, { color: HY.dim });
       const armed = this.arm === 'new' + n ? 'Press again to erase it and start over' : this.arm === 'del' + n ? 'Press again to erase it' : null;

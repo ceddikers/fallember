@@ -25,7 +25,7 @@ const SCA = { BAR: 22, SLOW: 0.1, V: 24 };
 // ---------------------------------------------------------------- the base: a scene of lines, actors and a camera
 const SceneA = Object.create(DuelistScene);
 Object.assign(SceneA, {
-  NAMES: { hero: 'HIM', mage: 'THE GIRL', master: 'THE SPARRING MASTER' },
+  NAMES: castTags({ master: 'THE SPARRING MASTER' }),
   RIGHT: { master: true },          // whose face sits on the right of the talk box (the master's face looks left)
   FIELD: 'yard', SONG: null,
 
@@ -35,7 +35,7 @@ Object.assign(SceneA, {
     this.seats = {}; this.P = {}; this.dw = {}; this.mem = {};
     this.CHOICES = E && E.choices ? E.choices : null;
     if (this.prep) this.prep(s, E);
-    this.LINES = this.SCRIPT.slice();
+    this.LINES = this.SCRIPT.map(nameLine);
     this.plan();
     this.phase = 'intro'; this.tc = 0; this.w0 = App.wall; this.chooseT = 0; this.pickW = 0;
     if (typeof Fx !== 'undefined') Fx.clear();
@@ -283,7 +283,7 @@ Object.assign(SceneA, {
       if (face) uiTalkBust(L.who, L.mood, right, top + 4);          // (2026-12-11: the cut-out stands on the box)
       r2Panel(g, 24, top + 4, AW - 48, 64, { lean: 12 });
       const x = 56, w = AW - 56 - 64;
-      if (L.who) uiNameTag(this.NAMES[L.who] || L.who.toUpperCase(), x, top + 12);
+      if (L.who) uiNameTag(L.tag || this.NAMES[L.who] || L.who.toUpperCase(), x, top + 12);
       const rows = uiWrapLines(L.text, w, { color: HY.cream });
       let left = N.n;
       const y0 = L.who ? top + 32 : top + 22 + (rows.length < 3 ? 6 : 0);
@@ -808,14 +808,15 @@ const SAP = { hero: [254, 236], mage: [[330, 180], [322, 198], [298, 226], [288,
 const ShrineAfterScene = Object.assign(Object.create(SceneA), {
   FIELD: 'shrine',
   SCRIPT: [
-    { id: 'thanks', who: 'mage', mood: 'surprised', text: 'Oh, um, thank you! Sorry, you\'re kind of in a hurry, huh? Where are you going?' },
+    { id: 'thanks', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: 'Oh, um, thank you! Sorry, you\'re kind of in a hurry, huh? Where are you going?' },
     { id: 'up', who: 'hero', mood: 'neutral', text: 'Up the road. All the way to the top.' },
-    { id: 'top', who: 'mage', mood: 'surprised', text: 'Wait, the top? Like, where the hole is?' },
+    { id: 'top', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: 'Wait, the top? Like, where the hole is?' },
     { id: 'yeah', who: 'hero', mood: 'neutral', text: 'Yeah.' },
-    { id: 'magic', who: 'mage', mood: 'determined', text: 'Okay, so... okay. You\'re probably gonna want someone who can do magic, then.' },
+    { id: 'magic', who: 'mage', tag: 'THE GIRL', mood: 'determined', text: 'Okay, so... okay. You\'re probably gonna want someone who can do magic, then.' },
     { id: 'wall', who: 'hero', mood: 'deadpan', text: 'You froze a wall.' },
-    { id: 'way', who: 'mage', mood: 'pout', text: 'The wall was in the way!' },
-    { id: 'come', who: 'hero', mood: 'half', text: 'Okay. Come on, then.' },
+    { id: 'way', who: 'mage', tag: 'THE GIRL', mood: 'pout', text: 'The wall was in the way!' },
+    { id: 'name', who: 'mage', mood: 'happy', text: 'I\'m Sophie, by the way.' },
+    { id: 'come', who: 'hero', mood: 'half', text: '{hero}. Okay, come on, then.' },
     { id: 'wait', who: 'mage', mood: 'happy', text: 'Wait, really? Okay! Wait up!' },
   ],
   field() { return 'shrine'; },

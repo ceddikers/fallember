@@ -219,7 +219,7 @@ function qsAuto(F, u, id, m, t) {
 function qsStatuses(F, u, add) { if (qsOn(u) && qsLeft(u) > 0) add('qsRun', qsLeft(u)); }
 if (typeof GLOSSARY !== 'undefined') {
   const e = { id: 'qsRun', name: 'Runs Away', icon: 'qsRun', short: 'It runs away on its third turn. The number is its turns left. Sleep or Stun stops the count.',
-    full: 'A Quickscale never attacks. It runs away on its third turn, and if it was alone the fight ends. The number on the icon is how many of its turns are left. A turn it loses to Sleep, Stun or Frozen does not count, and while it can\'t move it can\'t dodge. It dodges spells too, and a press out of time never touches it. The duelist\'s cuts always hit it.' };
+    full: 'A Quickscale never attacks. It runs away on its third turn, and if it was alone the fight ends. The number on the icon is how many of its turns are left. A turn it loses to Sleep, Stun or Frozen does not count, and while it can\'t move it can\'t dodge. It dodges spells too, and a press out of time never touches it. Simon\'s cuts always hit it.' };
   GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e;
 }
 function qsIcons() {

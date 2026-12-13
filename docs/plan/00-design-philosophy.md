@@ -37,7 +37,7 @@ had its own take, a signature element, flair and real contact. That is the bar f
   - the ogre's nails and club.
 - One press style per party member. No per-move gimmicks inside a fighter.
 - Weapons differ in silhouette, not in colour.
-- Characters are original. Names are the user's to give; use stand-in names until then.
+- Characters are original. Names are the user's to give; use stand-in names until then. The party's, given 2026-12-13: Ash (the player can rename him), Sophie, Simon, Tess, Celestia.
 
 ## 4. Motion
 

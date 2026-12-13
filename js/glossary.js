@@ -77,12 +77,12 @@ const GLOSSARY = [
     full: 'The ember is banked low. Skills and ultimates that use fire are locked until it wears off. The basic attack still works.' },
   // (plan 21, Sable)
   { id: 'gloom', name: 'Gloom', icon: 'gloom', unit: 'action', short: "Focus doesn't come back on its own.",
-    full: "Clean presses and Brace give no Focus while it lasts. Items and allies can still give Focus. Sable's heaviest void attacks cause it, unless they're blocked or dodged in time. The healer's cleanse removes it." },
+    full: "Clean presses and Brace give no Focus while it lasts. Items and allies can still give Focus. Sable's heaviest void attacks cause it, unless they're blocked or dodged in time. Celestia's cleanse removes it." },
   { id: 'lampWard', name: 'Lamp Ward', icon: 'lampWard', short: 'Takes half damage while its lamps burn.',
     full: 'The lamps hanging high above it shield it: it takes half damage from everything while any lamp is lit. The lamps hang out of reach, so a sword does little to them. Arrows and spells bring them down.' },
   // (plan 22, stranger) the Stranger rebuilt: his hymn's verses, and a kept ember
   { id: 'hymn', name: 'Hymn', icon: 'hymn', unit: 'verse', short: 'At 3 verses he sings the Last Hymn.',
-    full: 'Each of his turns adds a verse to his hymn. At three verses, his next turn is the Last Hymn: one note at each of you, and anyone who does not block it falls asleep. Every song the healer sings takes one verse away.' },
+    full: 'Each of his turns adds a verse to his hymn. At three verses, his next turn is the Last Hymn: one note at each of you, and anyone who does not block it falls asleep. Every song Celestia sings takes one verse away.' },
   { id: 'kept', name: 'Kept', icon: 'kept', unit: 'turn', short: 'Someone is inside. Break it to free them.',
     full: 'When one of you falls, the Stranger keeps them in a lantern over where they stood. Break the lantern and they come back with some of their HP. It hangs high, so swords do little to it. Arrows and spells do full damage. Raising cannot reach them. If it is left for three of his turns, it goes dark and they are out for the rest of the fight.' },
   { id: 'weak', name: 'Weakened', icon: 'weak', unit: 'action', short: 'Deals less damage.',
@@ -155,18 +155,18 @@ const GLOSSARY = [
     full: 'It lit its blade by dragging it on the ground. While the blade burns, its cuts lay Burn. A water or frost hit that lands in time puts the blade out, until it strikes it again.' },
   // (plan 16, Frozen Bearer)
   { id: 'darkBlade', name: 'Dark blade', icon: 'darkBlade', short: 'Can\'t fall while its blade is dark.',
-    full: 'Its sword holds a cold, dead ember. While the blade is dark, it can\'t drop below 30% HP. When it is at half HP or less, a fire attack from the hero lights the blade. Then it can fall, and its ice plates melt away. But the lit blade burns, and it fights harder.' },
+    full: 'Its sword holds a cold, dead ember. While the blade is dark, it can\'t drop below 30% HP. When it is at half HP or less, a fire attack from {hero} lights the blade. Then it can fall, and its ice plates melt away. But the lit blade burns, and it fights harder.' },
 
   // ------------------------------------------------------------ Characters
-  { tab: 'Characters', cat: 'Hero' },
+  { tab: 'Characters', cat: '{hero}' },
   { id: 'heat', name: 'Heat', icon: 'heat', short: 'More damage and more Burn the hotter he gets.',
     full: 'Every clean press in his attacks and every clean block adds Heat, up to 5 pips. More Heat means more damage. His hits can also Burn the enemy: a 10% chance, plus 3% for each point of Heat (up to 40% at full). Stronger moves have a bigger chance, up to 3 times as much. Getting hit takes away 2 embers. Heat is never used up.' },
-  { tab: 'Characters', cat: 'Mage' },
+  { tab: 'Characters', cat: 'Sophie, mage' },
   { id: 'echoes', name: 'Echoes', icon: 'echoes', short: 'Leftover magic for her next spells.',
     full: 'When she casts a spell with every key in time, it leaves an Echo of that element. She can hold 4. Some spells consume an Echo to get stronger: Frost Lance consumes a Water Echo to make the enemy\'s next turn come later. Each spell\'s card says which Echo it leaves and which it consumes. Spiral Weave consumes all of them.' },
   { id: 'sunder', name: 'Sunder', icon: 'plate', short: 'Her spells break plates.',
     full: 'Some of her spells break plates off a shelled enemy. Clean presses break more. With fewer plates, the enemy takes more damage from the party.' },
-  { tab: 'Characters', cat: 'Duelist' },
+  { tab: 'Characters', cat: 'Simon, duelist' },
   { id: 'marks', name: 'Marks', icon: 'marks', short: 'Lowers its dodging. Finishers use them.',
     full: 'His cuts put Marks on an enemy, up to 5. Pressing in the exact middle makes a golden Mark, which counts as 2. Each Mark makes the enemy worse at dodging. His finishers use up all the Marks.' },
   { id: 'pinned', name: 'Evasion pinned', icon: 'pinned', short: 'Can\'t dodge. Every hit lands.',
@@ -175,19 +175,19 @@ const GLOSSARY = [
     full: 'Coup does more damage for each Mark. Rend gives the enemy Bleeding, more for each Mark and 1 turn longer for each golden Mark. Expose makes the enemy Exposed and makes him Keen. Golden Marks make those crits hit harder.' },
   { id: 'unmasked', name: 'Unmasked', icon: 'unmasked', unit: 'turn', short: 'Bigger crits. Can\'t make Marks.',
     full: 'When an enemy has all 5 Marks, he takes off his mask. His crits hit much harder and his basic attack changes, but he can\'t make new Marks. The mask goes back on when no enemy has Marks, or after a few turns.' },
-  { tab: 'Characters', cat: 'Archer' },
+  { tab: 'Characters', cat: 'Tess, archer' },
   { id: 'steady', name: 'Steady', icon: 'steady', short: 'Her shots hit harder. Full means a sure crit.',
     full: 'Each clean release adds Steady. More Steady means more damage. A shot at full Steady is always a critical hit and uses it all up. A missed release loses it all.' },
-  { id: 'studied', name: 'Studied', icon: 'studied', short: 'The archer is watching it. She can learn its lore.',
+  { id: 'studied', name: 'Studied', icon: 'studied', short: 'Tess is watching it. She can learn its lore.',
     full: 'A clean release on her Study marks an enemy for the rest of the fight. If it then uses its lore move while she is standing in the fight, she learns that move when the fight is won. Her lore moves go in their own Lore row.' },
-  { tab: 'Characters', cat: 'Healer' },
+  { tab: 'Characters', cat: 'Celestia, healer' },
   { id: 'resonance', name: 'Resonance', icon: 'resonance', short: 'Her heals heal more.',
     full: 'Her songs add Resonance. More Resonance means bigger heals. With the Warm Lantern, she also heals whoever has the lowest HP at the start of her turn.' },
 
   // ------------------------------------------------------------ Battle
   { tab: 'Battle', cat: 'Timing' },
   { id: 'presses', name: 'Clean and good', short: 'How good your timing was.',
-    full: 'Every attack and every block ends with a timed press, and each press gets one of three grades. CLEAN: right on time. Full damage, and it earns Focus. GOOD: a little early or late. Less damage, no Focus. MISS: too early, too late, or the wrong key. A clean block takes no damage. Block every hit of an attack clean to counter. (PERFECT only means one thing: the duelist hitting the tiny gold zone in the middle of his bar.)' },
+    full: 'Every attack and every block ends with a timed press, and each press gets one of three grades. CLEAN: right on time. Full damage, and it earns Focus. GOOD: a little early or late. Less damage, no Focus. MISS: too early, too late, or the wrong key. A clean block takes no damage. Block every hit of an attack clean to counter. (PERFECT only means one thing: Simon hitting the tiny gold zone in the middle of his bar.)' },
   { id: 'effects', name: 'Effects from blows', short: 'Block in time to stop them.',
     full: "Some attacks carry an effect, like Poison, Sleep, Haste or pushing a turn back. An enemy's effect only lands if you don't block or dodge in time. A party member's effects only happen if no press of the move is missed. One miss and the move only does its damage. Some moves need every press clean." },
   // (v0.87.5, the user: "maybe some debuffs can have a 'curable' tag ... and we can glossary these terms")
@@ -216,7 +216,7 @@ const GLOSSARY = [
     full: 'Most ultimates show a row of keys. A small shape moves along them, like an ember or a light. Press each key as it lands there. Some ultimates first ask for a key or two to charge up. Others give you all the keys at once: press them in order before the time runs out.' },
   { tab: 'How to play', cat: 'Your turn' },
   { id: 'ultimate', name: 'Ultimate', tag: 'ULT', short: 'A fighter\'s strongest move.',
-    full: 'Each fighter carries one ultimate, their strongest move. It costs no Focus. It has its own ring by their HP bar. When the ring is full, the ultimate glows gold in the menu and says READY. Once the hero knows more than one ultimate, choose which he carries at the Gate, under Skills.' },
+    full: 'Each fighter carries one ultimate, their strongest move. It costs no Focus. It has its own ring by their HP bar. When the ring is full, the ultimate glows gold in the menu and says READY. Once {hero} knows more than one ultimate, choose which he carries at the Gate, under Skills.' },
   { id: 'ultCharge', name: 'Ultimate charge', short: 'How the ultimate ring by their HP bar fills.',
     full: 'Each fighter fills their ultimate ring in their own way, like landing hits or dodging in time. The ring keeps its charge from fight to fight on a run. Each fighter starts with one way and learns more by fighting. Choose which one they use at the Gate, under Ultimate charge.' },
   { id: 'block', name: 'Block and dodge', short: 'Space blocks. Shift dodges.',
@@ -235,7 +235,7 @@ const GLOSSARY = [
     full: 'Each fighter\'s Kindle bar fills when they take damage, make clean blocks, or see a friend fall. When it is full, they kindle as their next turn starts. For 3 of their turns, each gets a power-up of their own.' },
   { tab: 'How to play', cat: 'The run' },
   { id: 'bonds', name: 'Bonds', when: () => typeof Bank !== 'undefined' && Bank.story && Bank.story.bonds, short: 'Fight together, grow closer, unlock pair moves.',
-    full: 'Every pair in the party has a bond. A won fight with both on the field gives 1 point (an elite 2, a boss 3), and every event gives 1 to each pair in the party. Points raise the rank from 1 to 5. While both are on the field: rank 1, both start fights with 1 more Focus; rank 2, their ultimate rings fill 10% faster; rank 3, 2 more Focus; rank 4, 20% faster. A fighter uses their best bond on the field. Ranks 1, 3 and 5 open a bond talk at a rest, and the rank 5 talk teaches a pair move. A pair move needs the ultimate rings of both fighters full, and empties both. The pips by each name on the map show their bond with the hero.' },
+    full: 'Every pair in the party has a bond. A won fight with both on the field gives 1 point (an elite 2, a boss 3), and every event gives 1 to each pair in the party. Points raise the rank from 1 to 5. While both are on the field: rank 1, both start fights with 1 more Focus; rank 2, their ultimate rings fill 10% faster; rank 3, 2 more Focus; rank 4, 20% faster. A fighter uses their best bond on the field. Ranks 1, 3 and 5 open a bond talk at a rest, and the rank 5 talk teaches a pair move. A pair move needs the ultimate rings of both fighters full, and empties both. The pips by each name on the map show their bond with {hero}.' },
   { id: 'levels', name: 'Levels and XP', short: 'Win fights to level up.',
     full: 'Winning a fight gives experience (XP). Fighters on the field get all of it, the bench gets half, and you keep it even if the run ends. Each act has a usual level: fighters below it earn extra XP to catch up, and fighters well above it earn less. The Gate in town shows the level and XP of each fighter.' },
   { id: 'lvRolls', name: 'Level-up rolls', short: 'Each stat has its own chance to rise.',
@@ -258,8 +258,8 @@ const GLOSSARY = [
   { id: 'elements', name: 'Elements', short: 'Weak: takes more. Resists: takes less.',
     full: 'Spells have an element: fire, frost, storm, water, earth or wind. An enemy weak to it takes 50% more damage. One that resists it takes half. Analyze shows what you\'ve found out.' },
   // (plan 16, Bell Wardens)
-  { id: 'songUndo', name: 'Bell effects', when: () => typeof Bank !== 'undefined' && Object.keys(Bank.seen || {}).some(k => /^bw/.test(k) && Bank.seen[k].met), short: 'Any song of the healer\'s takes them off.',
-    full: 'The Bell Wardens ring bad effects onto you with their bells, like Sleep, Silence and Weakened. Any song the healer sings takes off every bad effect they rang, on the whole party. They never ring a bad effect onto her.' },
+  { id: 'songUndo', name: 'Bell effects', when: () => typeof Bank !== 'undefined' && Object.keys(Bank.seen || {}).some(k => /^bw/.test(k) && Bank.seen[k].met), short: 'Any song of Celestia\'s takes them off.',
+    full: 'The Bell Wardens ring bad effects onto you with their bells, like Sleep, Silence and Weakened. Any song Celestia sings takes off every bad effect they rang, on the whole party. They never ring a bad effect onto her.' },
 ];
 // (v0.86.0) The user: "there should be a place in the menu to review tutorials and their contents". Every lesson
 // (coach.js COACH) once it has been seen, read again page by page in the glossary (main.js Glossary draws them).

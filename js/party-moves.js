@@ -558,13 +558,13 @@ if (typeof DUEL_POSES !== 'undefined') DUEL_POSES.ulBowAt = Object.assign({}, DU
 
 // tones: the colours of their sparks and numbers; glow: the light of a hold; fx: their own effects (js/partyfx.js)
 Object.assign(KITS, {
-  duelist: { name: 'Duelist', art: 'duelist', hp: 440, marks: 5, fx: 'duelist', tones: ['#ffffff', '#e2ccff', '#a060ff'], glow: [170, 110, 255],
+  duelist: { name: 'Simon', art: 'duelist', hp: 440, marks: 5, fx: 'duelist', tones: ['#ffffff', '#e2ccff', '#a060ff'], glow: [170, 110, 255],
     stats: { str: 26, mag: 8, def: 14, res: 14, spd: 28, crit: 15, cdmg: 20 },
     basic: 'duelString', bareBasic: 'duelChainBare', counter: 2.1, skills: ['remise', 'tierce', 'coup', 'rend', 'expose'], ult: 'lastCurtain', reaps: 'coup', spends: ['coup', 'rend', 'expose'], brace: 'brace' },
-  archer: { name: 'Archer', art: 'archer', hp: 420, steady: 4, fx: 'archer', tones: ['#ffffff', '#d8f8c0', '#7ac84a'], glow: [150, 230, 120],
+  archer: { name: 'Tess', art: 'archer', hp: 420, steady: 4, fx: 'archer', tones: ['#ffffff', '#d8f8c0', '#7ac84a'], glow: [150, 230, 120],
     stats: { str: 30, mag: 12, def: 13, res: 14, spd: 26, crit: 10, cdmg: 10 },
     basic: 'bowShot', counter: 1.7, skills: ['study', 'pinShot', 'galeShot', 'heartseeker', 'arrowRain'], lore: [], ult: 'fallingStar', brace: 'brace' },
-  healer: { name: 'Healer', art: 'healer', hp: 460, chime: 6, fx: 'healer', tones: ['#ffffff', '#ffe9a8', '#f0a830'], glow: [255, 200, 110],
+  healer: { name: 'Celestia', art: 'healer', hp: 460, chime: 6, fx: 'healer', tones: ['#ffffff', '#ffe9a8', '#f0a830'], glow: [255, 200, 110],
     stats: { str: 8, mag: 30, def: 16, res: 28, spd: 20, crit: 3, cdmg: 0 },
     basic: 'lanternToll', counterMag: 1.6, skills: ['mendLight', 'benediction', 'blessing', 'dazzle', 'vigil'], ult: 'daybreak', heals: 'mendLight', raises: 'vigil', blesses: 'blessing', brace: 'brace' },
 });
@@ -583,9 +583,9 @@ const loreOf = move => Object.keys(LORE).find(k => LORE[k].move === move);
 // Practice fights with each of them beside the hero (the Yard's list): with: who stands with him, whoever is
 // in the party. They can be tried here before they have joined.
 const SPAR_ENEMIES = [{ kind: 'tusker', x: 440, y: FIGHT_Y + 14 }, { kind: 'duskwing', x: 522, y: FIGHT_Y - 20 }];
-FIGHTS.duel = { name: 'Spar: with the Duelist', with: 'duelist', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: SPAR_ENEMIES };
-FIGHTS.bow = { name: 'Spar: with the Archer', with: 'archer', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: SPAR_ENEMIES };
-FIGHTS.heal = { name: 'Spar: with the Healer', with: 'healer', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: SPAR_ENEMIES };
+FIGHTS.duel = { name: 'Spar: with Simon', with: 'duelist', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: SPAR_ENEMIES };
+FIGHTS.bow = { name: 'Spar: with Tess', with: 'archer', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: SPAR_ENEMIES };
+FIGHTS.heal = { name: 'Spar: with Celestia', with: 'healer', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: SPAR_ENEMIES };
 const SPAR_ORDER = ['duel', 'bow', 'heal'];
 
 // (v0.27.0) the unmasked string: the old Passata, with no Marks

@@ -226,12 +226,12 @@ const FONTS = { S: FONT_S, M: FONT_E };
 // outlines it for text over the stage; a colour adds a halo to large text), cut (slices the word, as
 // titles are). Returns its width.
 function uiText(s, x, y, o = {}) {
-  const T = textArt(String(s), FONTS[o.font || 'S'], o.n || 1, o.track || 0, o.color || '#f4e6cc', o.edge, !!o.cut);
+  const T = textArt(String(nameIn(s)), FONTS[o.font || 'S'], o.n || 1, o.track || 0, o.color || '#f4e6cc', o.edge, !!o.cut);          // (nameIn: the hero's name, js/names.js)
   const X = Math.round(x) - (o.align === 'center' ? Math.round(T.w / 2) : o.align === 'right' ? T.w : 0);
   UI.g.drawImage(T.c, X + T.x, Math.round(y) + T.y);
   return T.w;
 }
-function uiTextW(s, o = {}) { return textArt(String(s), FONTS[o.font || 'S'], o.n || 1, o.track || 0, o.color || '#f4e6cc', o.edge, !!o.cut).w; }
+function uiTextW(s, o = {}) { return textArt(String(nameIn(s)), FONTS[o.font || 'S'], o.n || 1, o.track || 0, o.color || '#f4e6cc', o.edge, !!o.cut).w; }
 
 // ---------------------------------------------------------------- shapes
 
@@ -395,7 +395,7 @@ function uiBar(x, y, W, H, k, color, lagK) {
 function uiWrapLines(text, w, o = {}) {
   const out = [];
   let line = '';
-  for (const word of String(text).split(' ')) {
+  for (const word of String(nameIn(text)).split(' ')) {
     const tryL = line ? line + ' ' + word : word;
     if (line && uiTextW(tryL, o) > w) { out.push(line); line = word; } else line = tryL;
   }
@@ -405,6 +405,7 @@ function uiWrapLines(text, w, o = {}) {
 // (v0.59.0) A line with some words in their own colour (marks: [[regex, colour]]), drawn piece by piece.
 const ELEM_TINT = [[/\b(?:frost|water|storm|earth|wind|fire)(?: Echoe?s?)?\b/gi, w => ({ frost: '#a8f4ee', water: '#8ac4ff', storm: '#c4b0ff', earth: '#e8c48c', wind: '#9af0b4', fire: '#ffa060' })[w.split(' ')[0].toLowerCase()]]];
 function uiTextTint(s, x, y, o = {}, marks = ELEM_TINT) {
+  s = nameIn(s);
   const cuts = [];
   for (const [re, col] of marks) { re.lastIndex = 0; let m; while ((m = re.exec(s))) cuts.push({ a: m.index, b: m.index + m[0].length, col: typeof col === 'function' ? col(m[0]) : col }); }
   cuts.sort((p, q) => p.a - q.a);

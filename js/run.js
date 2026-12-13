@@ -40,12 +40,12 @@ const BOONS = {
   hotStreak:   { tier: 2, name: 'Hot Streak',     text: 'A critical hit gives 1 Focus, once per turn.', mod: { critFocus: 1 }, set: true },
   slipstream:  { tier: 2, name: 'Slipstream',     text: 'A dodge in time gives Haste for 1 turn.', mod: { dodgeHaste: 1 }, set: true },
   stoneGuard:  { tier: 2, name: 'Stone Guard',    text: 'A clean block heals 3% of max HP.', mod: { blockHeal: 0.03 } },
-  flourish:    { tier: 1, name: 'Flourish',       text: "The duelist's clean cuts leave 1 more Mark.", mod: { markMore: 1 }, set: true, for: 'duelist' },
-  executioner: { tier: 2, name: 'Executioner',    text: "The duelist's finishers deal 12% more for each Mark.", mod: { reapMore: 0.12 }, for: 'duelist' },
-  heldBreath:  { tier: 1, name: 'Held Breath',    text: 'The archer starts each fight with 2 Steady.', mod: { steadyStart: 2 }, set: true, for: 'archer' },
-  trueFlight:  { tier: 2, name: 'True Flight',    text: "Each point of Steady makes the archer's shots deal 4% more.", mod: { steadyMore: 0.04 }, for: 'archer' },
-  evensong:    { tier: 1, name: 'Evensong',       text: 'The healer starts each fight with 2 Resonance.', mod: { chimeStart: 2 }, set: true, for: 'healer' },
-  warmLantern: { tier: 2, name: 'Warm Lantern',   text: "At the start of each of the healer's turns, her lantern heals whoever has the lowest HP, more for each Resonance she has.", mod: { glowMore: 0.5 }, set: true, for: 'healer' },
+  flourish:    { tier: 1, name: 'Flourish',       text: "Simon's clean cuts leave 1 more Mark.", mod: { markMore: 1 }, set: true, for: 'duelist' },
+  executioner: { tier: 2, name: 'Executioner',    text: "Simon's finishers deal 12% more for each Mark.", mod: { reapMore: 0.12 }, for: 'duelist' },
+  heldBreath:  { tier: 1, name: 'Held Breath',    text: 'Tess starts each fight with 2 Steady.', mod: { steadyStart: 2 }, set: true, for: 'archer' },
+  trueFlight:  { tier: 2, name: 'True Flight',    text: "Each point of Steady makes Tess's shots deal 4% more.", mod: { steadyMore: 0.04 }, for: 'archer' },
+  evensong:    { tier: 1, name: 'Evensong',       text: 'Celestia starts each fight with 2 Resonance.', mod: { chimeStart: 2 }, set: true, for: 'healer' },
+  warmLantern: { tier: 2, name: 'Warm Lantern',   text: "At the start of each of Celestia's turns, her lantern heals whoever has the lowest HP, more for each Resonance she has.", mod: { glowMore: 0.5 }, set: true, for: 'healer' },
   // (v0.27.0) boons about how you play, ideas taken from Expedition 33's Pictos, Dead Cells, Slay the Spire and
   // Darkest Dungeon (the user: "more universal boons are good! gameplay based ones are good, too"). Our own
   // names and numbers; each one leans on the presses.
@@ -61,9 +61,9 @@ const BOONS = {
   coverCall:   { tier: 1, name: 'Covering Call',  text: 'When one hero counters, everyone else gains 1 Focus.', mod: { coverFocus: 1 }, set: true, party: true },
   // one each for the hero and the three newest (the duelist's about his string's gamble)
   bankedFire:  { tier: 1, name: 'Banked Fire',    text: 'Starts each fight with 2 Heat.', mod: { heatStart: 2 }, set: true, for: 'hero' },
-  hedge:       { tier: 1, name: 'Gilded Edge',    text: "The duelist's gold zone (where a press lays a golden Mark) is 50% wider.", mod: { perfectMore: 0.2 }, set: true, for: 'duelist' },
-  allIn:       { tier: 2, name: 'Golden Hour',    text: "The duelist's golden Marks count as 3 Marks in a finisher, not 2.", mod: { goldMark: 1 }, set: true, for: 'duelist' },
-  pitch:       { tier: 1, name: 'Perfect Pitch',  text: "When every press in one of the healer's songs is clean, she gets 1 more Resonance.", mod: { songMore: 1 }, set: true, for: 'healer' },
+  hedge:       { tier: 1, name: 'Gilded Edge',    text: "Simon's gold zone (where a press lays a golden Mark) is 50% wider.", mod: { perfectMore: 0.2 }, set: true, for: 'duelist' },
+  allIn:       { tier: 2, name: 'Golden Hour',    text: "Simon's golden Marks count as 3 Marks in a finisher, not 2.", mod: { goldMark: 1 }, set: true, for: 'duelist' },
+  pitch:       { tier: 1, name: 'Perfect Pitch',  text: "When every press in one of Celestia's songs is clean, she gets 1 more Resonance.", mod: { songMore: 1 }, set: true, for: 'healer' },
   // (v0.27.1) more (the user: "add even more boons")
   bloodPrice:  { tier: 1, name: 'Blood Price',    text: 'A critical hit heals 3% of max HP, once per turn.', mod: { critHeal: 0.03 } },
   rattle:      { tier: 1, name: 'Rattling Guard', text: "Clean blocks fill the attacker's stagger bar twice as much.", mod: { blockStag: 2 }, set: true },
@@ -77,10 +77,10 @@ const BOONS = {
   tithe:       { party: true, tier: 1, name: 'Ember Tithe',    text: '25% more gold from every fight and chest.', run: { goldMore: 0.25 }, set: true },
   purse:       { party: true, tier: 1, name: "Pilgrim's Purse", text: 'Boons in shops cost 20% less.', run: { priceOff: 0.2 }, set: true },
   wildfire:    { tier: 1, name: 'Wildfire',       text: 'Taking a hit costs only half as much Heat.', mod: { heatKeep: 2 }, set: true, for: 'hero' },
-  wellspring:  { tier: 1, name: 'Wellspring',     text: 'The mage starts each fight holding an Echo of water.', mod: { echoStart: 'water' }, set: true, for: 'mage' },
-  calmBreath:  { tier: 1, name: 'Calm Breath',    text: "A missed release only halves the archer's Steady instead of emptying it.", mod: { steadyKeep: 1 }, set: true, for: 'archer' },
-  oldMask:     { tier: 1, name: 'Well-worn Mask', text: 'The duelist puts his mask back on a turn sooner.', mod: { bareLess: 1 }, set: true, for: 'duelist' },
-  harmony:     { tier: 2, name: 'Harmony',        text: "When every press in one of the healer's songs is clean, everyone gets 1 Focus.", mod: { songFocus: 1 }, set: true, for: 'healer' },
+  wellspring:  { tier: 1, name: 'Wellspring',     text: 'Sophie starts each fight holding an Echo of water.', mod: { echoStart: 'water' }, set: true, for: 'mage' },
+  calmBreath:  { tier: 1, name: 'Calm Breath',    text: "A missed release only halves Tess's Steady instead of emptying it.", mod: { steadyKeep: 1 }, set: true, for: 'archer' },
+  oldMask:     { tier: 1, name: 'Well-worn Mask', text: 'Simon puts his mask back on a turn sooner.', mod: { bareLess: 1 }, set: true, for: 'duelist' },
+  harmony:     { tier: 2, name: 'Harmony',        text: "When every press in one of Celestia's songs is clean, everyone gets 1 Focus.", mod: { songFocus: 1 }, set: true, for: 'healer' },
   // (plan 21) Sable's own: only beating her offers them (never in a shop or after another fight), one for each of
   // her powers: time, gravity and the void
   hourLock:    { party: true, tier: 2, sable: true, name: 'Hour Lock',   text: 'In every fight, enemies take their first turn later.', mod: { foeLate: 0.6 }, set: true },
@@ -631,7 +631,7 @@ function boonFace(k, x, y, on, ps, t) {
 const WELL_HEAL = 0.25, WELL_EMBERS = { 1: 25, 2: 35, 3: 45 };
 const smithCost = p => 30 + 15 * p.lv;
 // everyone on the run with their health: the hero first, then the party ({ name, hp, hpMax, ref })
-const runParty = s => [{ name: 'Hero', hp: s.hp, hpMax: s.hpMax, set: v => { s.hp = v; }, grow: n => { s.hpMax += n; s.hp = Math.min(s.hpMax, s.hp + n); } }].concat((s.party || []).map(p => ({ name: KITS[p.kind].name, hp: p.hp, hpMax: p.hpMax, set: v => { p.hp = v; }, grow: n => { p.hpMax += n; p.hp = Math.min(p.hpMax, p.hp + n); } })));
+const runParty = s => [{ name: KITS.hero.name, hp: s.hp, hpMax: s.hpMax, set: v => { s.hp = v; }, grow: n => { s.hpMax += n; s.hp = Math.min(s.hpMax, s.hp + n); } }].concat((s.party || []).map(p => ({ name: KITS[p.kind].name, hp: p.hp, hpMax: p.hpMax, set: v => { p.hp = v; }, grow: n => { p.hpMax += n; p.hp = Math.min(p.hpMax, p.hp + n); } })));
 
 const RunUI = {
   mode: null, sel: 0, reward: null, shop: null, msg: null, t0: 0,
@@ -1369,9 +1369,9 @@ const RunUI = {
     } else if (r.item) {
       // an item of the pack, to carry home
       const I = ITEMS[r.item], iy = y + at(x + 60);
-      uiGems(x + 16 + (I.rar - 1) * 5, iy + 4, I.rar);
-      uiText(I.name + (r.n > 1 ? '  x' + r.n : ''), x + 22 + I.rar * 5, iy + 10, { color: on ? HOT[0] : RARITY[I.rar].col });
-      uiText(RARITY[I.rar].name.toUpperCase(), x + w - 14, y + at(x + w - 40) + 10, { color: RARITY[I.rar].col, align: 'right' });
+      const FR = itemFor(r.item);          // (2026-12-13) its picture, and what it is and who for
+      itemLabel(r.item, x + 14, iy + 11, { text: I.name.replace(/^(Blueprint|Relic): /, '') + (r.n > 1 ? '  x' + r.n : ''), tile: true, col: on ? HOT[0] : undefined });
+      uiText(FR.text, x + w - 14, y + at(x + w - 40) + 11, { color: on && !FR.who ? CREAM : FR.col, align: 'right' });
     } else if (r.tall || h > 24) {
       // an event's choice: what you do, and under it what it does (plan 02: the effect on the button)
       const sub = uiWrapLines(r.sub || '', w - 42), ty = y + at(x + 20 + Math.max(uiTextW(r.label), ...sub.map(q => uiTextW(q))) / 2);
@@ -1390,14 +1390,13 @@ const RunUI = {
 // o.center: laid out in rows centred on x (within o.w); o.cols: in that many columns from x; o.t: seconds
 // since they began to appear, one every 0.06 s (left out: all at once).
 function uiItems(list, x, y, o = {}) {
-  const w = o.w || 400, parts = list.map(([id, n]) => { const I = ITEMS[id], text = I.name + (n > 1 ? '  x' + n : ''); return { I, text, w: I.rar * 5 + 5 + uiTextW(text) }; });
+  const w = o.w || 400, parts = list.map(([id, n]) => { const I = ITEMS[id], text = I.name + (n > 1 ? '  x' + n : ''); return { I, id, text, w: IT_W + 7 + I.rar * 5 + uiTextW(text) }; });
   const draw = (p, px, py, i) => {
     if (o.t !== undefined && o.t < i * 0.06) return;
     const fresh = o.t !== undefined && o.t - i * 0.06 < 0.1;
-    uiGems(px + (p.I.rar - 1) * 5, py - 6, p.I.rar);
-    uiText(p.text, px + p.I.rar * 5 + 4, py, { color: fresh ? '#ffffff' : RARITY[p.I.rar].col, edge: 'line' });
+    itemLabel(p.id, px, py, { text: p.text, col: fresh ? '#ffffff' : undefined, edge: 'line', tile: !!p.I.gear });          // (2026-12-13: with its picture)
   };
-  if (o.cols) { const cw = Math.floor(w / o.cols); parts.forEach((p, i) => draw(p, x + (i % o.cols) * cw, y + Math.floor(i / o.cols) * 12, i)); return; }
+  if (o.cols) { const cw = Math.floor(w / o.cols); parts.forEach((p, i) => draw(p, x + (i % o.cols) * cw, y + Math.floor(i / o.cols) * 14, i)); return; }
   // centred rows
   const rows = [[]];
   for (const p of parts) { const r = rows[rows.length - 1], used = r.reduce((a, q) => a + q.w + 14, 0); if (r.length && used + p.w > w) rows.push([p]); else r.push(p); }
@@ -1409,7 +1408,7 @@ function uiItems(list, x, y, o = {}) {
     rows.length = 0; rows.push(...keep);
   }
   const drawAny = (p, px, py, k) => { if (p.I) draw(p, px, py, k); else if (o.t === undefined || o.t >= k * 0.06) uiText(p.text, px, py, { color: HY.dim, edge: 'line' }); };
-  rows.forEach((r, j) => { let px = Math.round(x - (r.reduce((a, q) => a + q.w + 14, 0) - 14) / 2); for (const p of r) { drawAny(p, px, y + j * 12, i++); px += p.w + 14; } });
+  rows.forEach((r, j) => { let px = Math.round(x - (r.reduce((a, q) => a + q.w + 14, 0) - 14) / 2); for (const p of r) { drawAny(p, px, y + j * 14, i++); px += p.w + 14; } });
   return rows.length;
 }
 

@@ -4,6 +4,46 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="names-2026-12-13"></a>
+## After v0.89.0: the party has names, and more time to read the keys (2026-12-13)
+
+- **Names, the user's:** Ash (the hero), Sophie (mage), Simon (duelist), Tess (archer), Celestia (healer).
+- **The player names the hero** at the start of a new save (js/names.js): type it or pick letters with the arrows, the mouse or a pad. Ash is
+  already filled in, so Enter keeps it. 8 letters at most. Options > Display > Hero's name changes it. Old saves start as Ash.
+- **The others are named once you meet them.** Until then the tag over their lines is THE GIRL, THE DUELIST and so on. Sophie and Simon say
+  their names as they join. Tess and Celestia say each other's at the mine.
+- About 280 pieces of text use the names now. In text the hero is written `{hero}`; a line that types out goes through `nameLine`.
+- **More time to read the keys:** in Sophie's spells and in ultimates, the first keys come up when they always did, and the ball sets out 0.75 s
+  later than it used to. Nothing stops: she gathers or he charges a little longer. Only the starting keys: the second part of an ultimate
+  goes on as before. A pair move's row of keys has 0.75 s more on its clock. Sophie's Q Q Q and everyone's normal moves are the same.
+  Options > Battle > Time to read keys: Off, Short (0.4 s), Normal. (readRoom, js/engine.js; qteDraw, js/skillfx.js.) Turned down first: a
+  card before every move, holding the fight still, and the extra time on every row.
+- To check: how 0.75 s feels.
+
+<a id="craft-tabs-2026-12-13"></a>
+## After v0.89.0: crafting by fighter (2026-12-13)
+
+- **Craft, Temper and Break down have a tab per fighter** (js/ui2-craft.js): a face for each one who has joined, with their weapons, then
+  armor, then charms. With only the hero there are three tabs; each fighter who joins adds one. A tab with nothing in it is hidden.
+- The title and colours follow the open tab ("Craft Grimoires", in the mage's pink). A gold square marks a tab with a new blueprint, and
+  Craft opens on that tab.
+- A weapon's card in Craft shows what it would change against the one that fighter has equipped.
+- Q and E, left and right, Tab or a click change tabs. Once the charm stall is open, its charms are a single list with no tabs.
+
+<a id="press-feedback-2026-12-13"></a>
+## After v0.89.0: press timing, press and hit feedback, item pictures (2026-12-13)
+
+- **Timing of the keys.** Keys used to light up to 0.1 s before they were due, and the shapes on ultimates never touched their key. Now the
+  shape is on the key at the moment to press, the key lights then, and CLEAN / GOOD / MISS shows as you press. The mage's Wisp Bolts
+  and Storm Lattice have more room between presses. The bar on the duelist's quick attacks comes up 0.2 s sooner.
+- **tools/keytiming.js** plays every move and ultimate of all five fighters and checks this. Run it after any change to a move's presses.
+- **Clean, good and miss feel different** (js/pressfeel.js, cueBurst and cueWord in js/ui2-fight.js): a word, a burst and a sound each. The
+  clean sound climbs with each clean press in a row.
+- **Enemy hits:** a white flash and a tick on the frame the hit lands. Damage taken adds a burst, red screen edges and a short freeze.
+- **Items have pictures** (js/itemicons.js) in gear, the Forge, the stall, the Storehouse, the Archive, rewards and the end of a run. A
+  weapon is on its fighter's colour with their name, blueprints are blue, relics gold. The card says it in words ("Healer's lantern",
+  "Armor for anyone"). Lists keep each fighter's weapons together.
+
 <a id="lamplighter"></a>
 ## After v0.89.0: the Lamplighter (2026-12-13)
 

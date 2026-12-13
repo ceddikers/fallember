@@ -225,18 +225,20 @@ const MOVES = {
     // (v0.85.1) the user: "mage auto should be a Q Q Q instead of space": three Q keys over her book, like her spells
     qKeys: true, seq: 'QQQ', qte: { groups: [[0, 1, 2]] },
     lead: [[0.12, 'ready', 0.1]],
+    // (2026-12-13, the user: it "feels weird") the first Q gave 0.46 s of warning where her spells give 0.7 and more, and the
+    // beat was quicker than theirs: now 0.66 s, and 0.36 s apart
     blows: [
-      { at: 0.46, input: 'q', beat: true, wt: 0, wind: -0.08, sfx: 'mote', mote: 1,
+      { at: 0.66, input: 'q', beat: true, wt: 0, wind: -0.08, sfx: 'mote', mote: 1,
         keys: [[-0.1, 'moteA', 0.08], [0, 'moteAh', 0.04, 'in']] },
-      { at: 0.8, input: 'q', beat: true, wt: 0, wind: -0.08, sfx: 'mote', mote: 2,
+      { at: 1.02, input: 'q', beat: true, wt: 0, wind: -0.08, sfx: 'mote', mote: 2,
         keys: [[-0.1, 'moteB', 0.08], [0, 'moteBh', 0.04, 'in']] },
-      { at: 1.14, input: 'q', beat: true, wt: 0, wind: -0.08, sfx: 'mote', mote: 3,
+      { at: 1.38, input: 'q', beat: true, wt: 0, wind: -0.08, sfx: 'mote', mote: 3,
         keys: [[-0.1, 'moteC', 0.08], [0, 'moteCh', 0.04, 'in']] },
-      { at: 1.42, input: 'auto', from: 0, wt: 3, mag: 0.75, bolt: 1,
+      { at: 1.64, input: 'auto', from: 0, wt: 3, mag: 0.75, bolt: 1,
         keys: [[0, 'boltA', 0.05, 'in'], [0.08, 'boltAh', 0.05, 'out']] },
-      { at: 1.56, input: 'auto', from: 1, wt: 3, mag: 0.75, bolt: 1,
+      { at: 1.78, input: 'auto', from: 1, wt: 3, mag: 0.75, bolt: 1,
         keys: [[0, 'boltB', 0.05, 'in'], [0.08, 'boltBh', 0.05, 'out']] },
-      { at: 1.76, input: 'auto', from: 2, wt: 6, mag: 1.25, bolt: 2,
+      { at: 1.98, input: 'auto', from: 2, wt: 6, mag: 1.25, bolt: 2,
         keys: [[0, 'boltC', 0.06, 'in'], [0.12, 'boltCh', 0.07, 'out']] },
     ],
     tail: [[0.26, 'settle', 0.12], [0.52, 'idle', 0.22]], end: 0.54,
@@ -296,19 +298,20 @@ const MOVES = {
     hint: 'A net of lightning, dropped on the targeted enemy.',
     note: 'Hit every key in time for full power.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
+    // (2026-12-13) its four keys 0.28 s apart, not 0.22: the spark had no time to be seen landing
     blows: [
       { at: 0.74, input: 'q', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
         keys: [[-0.1, 'trA', 0.09], [0, 'trAh', 0.04, 'in']] },
-      { at: 0.96, input: 'a', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
+      { at: 1.02, input: 'a', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
         keys: [[0, 'trBh', 0.04, 'in']] },
-      { at: 1.18, input: 'w', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
+      { at: 1.30, input: 'w', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
         keys: [[0, 'trAh', 0.04, 'in']] },
-      { at: 1.40, input: 's', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
+      { at: 1.58, input: 's', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
         keys: [[0, 'trBh', 0.04, 'in']] },
       // the drop: E alone, a second after the net is built
-      { at: 3.0, input: 'e', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
+      { at: 3.18, input: 'e', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
         keys: [[-0.1, 'trA', 0.09], [0, 'trAh', 0.04, 'in']] },
-      { at: 3.46, input: 'auto', wt: 16, mag: 4.2, storm: true, sunder: 1,          // (v0.87.5, the user: "storm lattice doesn't need to do pushback": its push taken off)
+      { at: 3.64, input: 'auto', wt: 16, mag: 4.2, storm: true, sunder: 1,          // (v0.87.5, the user: "storm lattice doesn't need to do pushback": its push taken off)
      
         keys: [[-0.22, 'stormUp', 0.08], [0, 'stormDown', 0.045, 'in'], [0.16, 'stormDownF', 0.1, 'out']] },          // (v0.57.1: her arms go up over 0.08 s, not in one frame)
     ],
@@ -607,13 +610,13 @@ const KITS = {
   puppet: { name: 'Stand-in', art: 'puppet', hp: 300, stats: { str: 25, def: 10, spd: 20 }, basic: 'testChain', counter: 1.9 },
   post: { name: 'Training post', art: 'post', hp: 600, stats: { def: 10 }, passive: true },
   // heat: his Heat holds this much (v0.16.4: 10, shown as 5 embers in halves; engine.js HEAT_*)
-  hero: { name: 'Hero', art: 'hero', hp: 520, heat: 10, stats: { str: 30, mag: 14, def: 20, res: 12, spd: 24, crit: 5, cdmg: 0 },
+  hero: { get name() { return typeof heroName === 'function' ? heroName() : 'Ash'; }, art: 'hero', hp: 520, heat: 10, stats: { str: 30, mag: 14, def: 20, res: 12, spd: 24, crit: 5, cdmg: 0 },
     basic: 'heroChain', counter: 1.9, skills: ['quickSlash', 'risingEmber', 'heartfire', 'cinderWheel'], ult: 'lastEmber', brace: 'brace',
     // (v0.31.2) his hits in time can Burn: base chance, more for each point of Heat (the user: "Maybe hero can apply burn at a chance, increased by heat?")
     burns: { base: 0.1, per: 0.03 } },
   // The mage (v0.13.0): the party's second member, a caster. Low health and DEF, high MAG and RES. Her
   // counter is a spell (counterMag: on MAG). heals: the spell a bot mends with.
-  mage: { name: 'Mage', art: 'mage', hp: 400, stats: { str: 10, mag: 34, def: 12, res: 26, spd: 21, crit: 5, cdmg: 0 },
+  mage: { name: 'Sophie', art: 'mage', hp: 400, stats: { str: 10, mag: 34, def: 12, res: 26, spd: 21, crit: 5, cdmg: 0 },
     echoes: 4, basic: 'wispBolts', counterMag: 1.9, skills: ['frostLance', 'mend', 'stoneWard', 'tailwind', 'stormLattice'], ult: 'spiralWeave', heals: 'mend', wards: 'stoneWard', brace: 'brace' },
   // (v0.7.0: normal enemies have three attack patterns each; the golem, an elite, has four. Rear and
   // stamp stays in MOVES for later.)

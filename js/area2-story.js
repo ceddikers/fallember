@@ -243,7 +243,7 @@ const YDP = { master: [196, 240],
   off: { hero: [[262, 252], [300, 276], [420, 278], [690, 280]], mage: [[296, 262], [420, 270], [690, 274]], duelist: [[328, 250], [430, 258], [690, 266]], archer: [[360, 262], [450, 270], [690, 278]], healer: [[392, 252], [470, 262], [690, 270]] } };
 const YARD_ORDER = ['hero', 'mage', 'duelist', 'archer', 'healer'];
 const YardScene = Object.assign(Object.create(SceneC), {
-  NAMES: Object.assign({}, SceneC.NAMES, { master: 'THE SPARRING MASTER' }), RIGHT: { master: true }, EXTRA: ['master'],
+  NAMES: castTags({ master: 'THE SPARRING MASTER' }), RIGHT: { master: true }, EXTRA: ['master'],
   prep2() { this.kinds = YARD_ORDER.filter(k => k !== 'hero' && this.here(k)); },
   field() { return 'yard'; },
   master(t) {

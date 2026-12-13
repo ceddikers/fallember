@@ -114,7 +114,7 @@ const CAMP_SCENES = {
 
 const CampTalk = {
   on: false, kind: null, sc: null, t0: 0, lines: [], i: 0, lt0: 0,
-  NAMES: { hero: 'HIM', mage: 'THE GIRL', duelist: 'THE DUELIST', archer: 'THE ARCHER', healer: 'THE HEALER' },
+  NAMES: castTags(),
   ORDER: ['mage', 'duelist', 'archer', 'healer'],          // who speaks first at Talk; the hero answers last
   get CPS() { return 40 * textK(); },          // (v0.56.0: times the Text speed option)
 
@@ -143,7 +143,7 @@ const CampTalk = {
   },
   // lines over the camp, one box at a time (a remark, or a scene between acts: script, its number)
   say(lines, script) {
-    this.lines = lines; this.script = script || null;
+    lines = lines.map(nameLine); this.lines = lines; this.script = script || null;
     if (!lines.length) return;
     this.on = true; this.kind = 'talk'; this.i = 0; this.lt0 = App.wall;
   },

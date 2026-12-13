@@ -147,7 +147,7 @@ if (typeof ACTS !== 'undefined') ACTS[2].enc.elite = [{ name: 'Elite: The White 
 if (typeof ACTS !== 'undefined') ACTS[2].enc.boss = [{ name: 'The Frozen Bearer', kinds: ['bearer'] }];          // (plan 16, Frozen Bearer: its own body and moves in js/foes/bearer*.js; the kit above is the fallback)
 
 // ---------------------------------------------------------------- the story scenes (stand-in panels)
-if (typeof CUTSCENE_NAMES !== 'undefined') { CUTSCENE_NAMES.duelist = 'THE DUELIST'; CUTSCENE_NAMES.rival = 'THE RIVAL'; }
+if (typeof CUTSCENE_NAMES !== 'undefined') { CUTSCENE_NAMES.rival = 'THE RIVAL'; }
 if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
   // the duelist, met in the mist (before the stop's choice)
   duelistMeet: [
@@ -163,7 +163,7 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
     { pic: 'duelist-join', desc: 'The mist thinning on a pine road. The masked fencer gives a small, showy half bow to the swordsman and the girl mage, his blade resting on his shoulder.',
       lines: [
         { who: 'duelist', mood: 'bow', text: 'Thanks, man. I totally didn\'t see that one. That\'s on me.' },
-        { who: 'duelist', mood: 'neutral', text: 'You guys are going up? Me too. Mind if I tag along?' },
+        { who: 'duelist', mood: 'neutral', text: 'I\'m Simon. You guys are going up? Me too. Mind if I tag along?' },
         { who: 'mage', mood: 'happy', text: 'Yes! Wait, how far up have you been?' },
         { who: 'duelist', mood: 'smirk', text: 'Past the trees, once. I came back down a lot faster than I went up.' },
         { who: 'hero', mood: 'neutral', text: 'Sure. Just keep up.' },

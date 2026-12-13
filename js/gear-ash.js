@@ -129,7 +129,7 @@ const gaM = (u, k) => (u && u.side === 'hero' && u.mods && u.mods[k]) || 0;
 }
 // the mark, with the enemy's other effects
 if (typeof GLOSSARY !== 'undefined') {
-  const e = { id: 'glassMark', name: 'Glass Mark', icon: 'glassMark', short: "The mage's next spell on it deals more damage.", full: "The Glass Folio's storm spells leave this on an enemy. The mage's next spell on that enemy deals 25% more damage (40% at +5) and uses the mark up." };
+  const e = { id: 'glassMark', name: 'Glass Mark', icon: 'glassMark', short: "Sophie's next spell on it deals more damage.", full: "The Glass Folio's storm spells leave this on an enemy. Sophie's next spell on that enemy deals 25% more damage (40% at +5) and uses the mark up." };
   GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e;
 }
 if (typeof STATUS_ART !== 'undefined') STATUS_ART.glassMark = { pal: { a: '#ffffff', b: '#c8dcff', c: '#7a9ae8', d: '#34488a' }, rows: ['...bb...', '..bab...', '.bacb...', 'baacbbb.', '.bbbacb.', '...bcb..', '...bd...', '...d....'] };

@@ -23,7 +23,7 @@ const out = {};
 function begin() {
   if (Q.get('peek')) return;
   if (page === 'intro') {
-    if (viaRun) { Bank.story.intro = false; Bank.story.tutorial = false; App.screen = 'title'; Title.start(); }
+    if (viaRun) { Bank.story.intro = false; Bank.story.tutorial = false; Bank.story.heroName = { n: 'Ash' }; App.screen = 'title'; Title.start(); }
     else Cutscene.playAnim('intro', null, () => { ended = 'end'; });
   }
   if (page === 'shrine') {

@@ -353,7 +353,7 @@ function makeFight(def, o = {}) {
     // (v0.31.2) and the statuses that come by chance (a burn from his Heat, a confused turn), so they change nothing else
     fxRng: makeRng((Math.imul(o.seed || 1, 2654435761) ^ 0x1b873593) >>> 0),
     K: o.defK || def.defK || DEF_K,     // the defence constant of this fight's area
-    win: WINDOWS[o.windows || 'normal'], hold: Math.max(0, o.hold || 0),
+    win: WINDOWS[o.windows || 'normal'], hold: Math.max(0, o.hold || 0), readT: o.readT || 0,
     t: 0, n: 0, units: [], phase: 'gap', gapT: 0, turn: null, act: null, lastAct: null, now: 0,
     queue: [], inputs: [], events: [], over: null, digest: 2166136261,
     stats: { clean: 0, good: 0, miss: 0, wrong: 0, turns: 0, perfect: 0, dodges: 0, counters: 0, crits: 0, best: 0, dealt: 0, taken: 0 },
@@ -788,6 +788,18 @@ function foeRow(F, list, a = F.act) {
   const row = list.slice().sort((p, q) => q.x - p.x || p.id - q.id), w = a && a.actor && a.actor.side === 'enemy' ? a.want : null;
   return w && row.includes(w) ? [w].concat(row.filter(u => u !== w)) : row;
 }
+// (2026-12-13) The user: "the player needs a sec to even read the keys up", "i dont want it to pause", "just make the telegraphs
+// start .75s later", and then "just the starting one needs the pause ... if theres a part two like hero's ult, then just
+// continue as normal". In the mage's spells and in ultimates, the first keys come up when they always did, and what goes along
+// them sets out F.readT seconds later than it used to: every blow comes that much later (she gathers, he charges, a little
+// longer), and any keys after the first row keep their old rhythm. F.readT is 0 unless the game sets it (main.js readTime), so
+// the tools and the replays play as they did. b.read, on the first blow: by how much (skillfx.js qteDraw).
+function readRoom(F, a) {
+  const m = a.move; if (!m.qte || a.pc || m.pair || m.song || !(m.ult || (m.kind === 'cast' && a.actor.kind === 'mage'))) return;
+  const b = a.blows.find(q => q.input !== 'auto'); if (!b) return;
+  b.read = a.read = F.readT; if (m.dashAt > 0) a.dashMore = F.readT;          // (he pushes off that much later too)
+  for (const q of a.blows) q.L += F.readT;
+}
 function fightStart(F, actor, moveId, target) {
   const m = MOVES[moveId], t0 = F.t;
   // (v0.44.0) a studied enemy using its lore move with the archer standing there: she has seen it (learned when it's won)
@@ -834,11 +846,13 @@ function fightStart(F, actor, moveId, target) {
     let ks = 2166136261; for (const c of String(m.id || m.name) + '+pc') ks = Math.imul(ks ^ c.charCodeAt(0), 16777619) >>> 0;
     const kr = makeRng(ks), keys = [];
     for (let i = 0; i < (SC.pcKeys || PC_KEYS); i++) { const pick = QWER.filter(k => k !== keys[i - 1]); keys.push(pick[Math.floor(kr() * pick.length)]); }
-    a.pc = { keys, i: 0, wrong: 0, at: [], bad: null, t0: t0 + PC_IN, T: PC_T, done: false, end: null };
-    const sh = PC_IN + PC_T + PC_LEAD;
+    const pcMore = F.readT && actor.side === 'hero' ? F.readT : 0;          // (2026-12-13) time to read them
+    a.pc = { keys, i: 0, wrong: 0, at: [], bad: null, t0: t0 + PC_IN, T: PC_T + pcMore, done: false, end: null };
+    const sh = PC_IN + PC_T + pcMore + PC_LEAD;
     a.t0 += sh; a.lastL = a.t0;
     for (const b of a.blows) { b.L += sh; b.input = 'auto'; }
   }
+  if (F.readT && actor.side === 'hero') readRoom(F, a);
   if (m.uses && actor.echoMax) {
     if (m.uses === 'all') { if (actor.echoes.length) a.echoes = actor.echoes.splice(0); }
     else { const i = actor.echoes.indexOf(m.uses); if (i >= 0) a.echo = actor.echoes.splice(i, 1)[0]; }

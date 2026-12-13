@@ -712,11 +712,11 @@ const SigFx = {
 if (typeof GLOSSARY !== 'undefined' && typeof GLOSS !== 'undefined' && !GLOSS.chill) {
   const add = e => { const i = GLOSSARY.findIndex(q => q.id === 'burn'); e.tab = GLOSS.burn ? GLOSS.burn.tab : undefined; GLOSSARY.splice(i < 0 ? GLOSSARY.length : i + 1, 0, e); GLOSS[e.id] = e; };          // (with Burn, among the harmful ones)
   add({ id: 'chill', name: 'Chill', icon: 'chill', short: 'The next physical hit shatters it and does more damage.',
-    full: "Left by the mage's frost spells when she has Brittle. The next physical hit on it (a cut, an arrow, a blow) shatters the Chill and deals more damage: 40%, 60% or 80% more, by Brittle's level." });
+    full: "Left by Sophie's frost spells when she has Brittle. The next physical hit on it (a cut, an arrow, a blow) shatters the Chill and deals more damage: 40%, 60% or 80% more, by Brittle's level." });
   add({ id: 'fireBelow', name: 'Fire below', icon: 'fireBelow', unit: 'turn', short: 'Gets Burn at the start of each of its turns.',
-    full: "Left by the hero's Three cuts when he has Burning Ground. While it stands in the fire, it gets Burn when each of its turns starts. The fire lasts 1, 2 or 3 of its turns, by Burning Ground's level." });
+    full: "Left by {hero}'s Three cuts when he has Burning Ground. While it stands in the fire, it gets Burn when each of its turns starts. The fire lasts 1, 2 or 3 of its turns, by Burning Ground's level." });
   add({ id: 'pinnedDown', name: 'Pinned down', icon: 'pinnedDown', short: 'Its next turn comes later.',
-    full: "Left by the archer's clean Pinning Shot when she has Pinned. Its next turn is pushed back even further. The arrow comes loose when that turn arrives." });
+    full: "Left by Tess's clean Pinning Shot when she has Pinned. Its next turn is pushed back even further. The arrow comes loose when that turn arrives." });
 }
 if (typeof document !== 'undefined') {
   const sgIcons = () => {

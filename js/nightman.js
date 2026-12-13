@@ -87,7 +87,7 @@ ROAD_EVENTS.nightman = {
         get after() {
           const s = Run.s, L = [];
           if (s && s.nightSword) L.push(
-            { say: 'He gets up. He takes the light out of his sword, piece by piece, until there is only a little left. Then he holds it out to the hero.' },
+            { say: 'He gets up. He takes the light out of his sword, piece by piece, until there is only a little left. Then he holds it out to {hero}.' },
             { name: nightHim, text: 'Keep it.' },
             { who: 'hero', mood: 'surprised', text: "What'll you fight with?" },
             { say: "He doesn't answer. It starts to rain again, and when they've wiped their eyes there's nobody on the road." });

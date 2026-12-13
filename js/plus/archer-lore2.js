@@ -445,7 +445,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
 // ---------------------------------------------------------------- the Copper Arrow as a status (the Glossary, its icon, the row)
 // and what the fight shows of these. (This file loads after view.js and the glossary, beside gear-ash.js.)
 if (typeof GLOSSARY !== 'undefined') {
-  const e = { id: 'rodArrow', name: 'Copper Arrow', icon: 'rodArrow', unit: 'turn', short: 'Storm moves hit it 30% harder.', full: "The archer's Rod Arrow is standing in the floor beside it. Storm moves from anyone in the party hit it 30% harder. It lasts for 3 of the enemy's turns." };
+  const e = { id: 'rodArrow', name: 'Copper Arrow', icon: 'rodArrow', unit: 'turn', short: 'Storm moves hit it 30% harder.', full: "Tess's Rod Arrow is standing in the floor beside it. Storm moves from anyone in the party hit it 30% harder. It lasts for 3 of the enemy's turns." };
   GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e;
 }
 if (typeof STATUS_ART !== 'undefined') STATUS_ART.rodArrow = { pal: { a: '#ffffff', b: '#ffd8a0', c: '#e08a3a', d: '#7a3a14', e: '#a8c8ff' }, rows: ['.....bbd', '.e...cbb', 'ee..ccdb', '.ee.cd..', '..eccd..', '..cde...', 'dcd.ee..', 'dd...e..'] };

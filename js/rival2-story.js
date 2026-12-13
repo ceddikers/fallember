@@ -10,8 +10,8 @@
 // A relic in all but where it comes from: never a random find (the sable flag keeps it out of relicPick), only his.
 if (typeof GEAR !== 'undefined') {
   GEAR.spareWhetstone = { name: 'His Spare Whetstone', slot: 'charm', rar: 4, relic: true, sable: true, stat: { crit: 4, cdmg: 10 },
-    fx: { whetFirst: 1 }, text: 'Hero only. His first attack in each fight is always a critical hit.',
-    fx5: { whetFirst: 2 }, text5: 'Hero only. His first two attacks in each fight are always critical hits.', embers: 200 };
+    fx: { whetFirst: 1 }, text: '{hero} only. His first attack in each fight is always a critical hit.',
+    fx5: { whetFirst: 2 }, text5: '{hero} only. His first two attacks in each fight are always critical hits.', embers: 200 };
   if (typeof ITEMS !== 'undefined') ITEMS.relic_spareWhetstone = { name: 'Relic: His Spare Whetstone', rar: 4, kind: 'relic', gear: 'spareWhetstone' };
 }
 // the rule: the hero's first attacks of a fight (whetFirst of them) crit on every blow that lands, as a shot out of
@@ -75,7 +75,7 @@ function rv2BowlScene(s, won, caught, give) {
   }
   L.push({ who: 'rival', mood: 'grin', text: 'Where are you all going anyway? Up? Everyone goes up. I went up once. There was a bird the size of a house. I came back down. Not scared. The bird just had a lot going on.' });
   L.push({ text: 'He stops talking for a bit. Nobody says anything.' });
-  L.push({ text: 'He looks at the hero\'s sword, and then at his own.' });
+  L.push({ text: 'He looks at {hero}\'s sword, and then at his own.' });
   L.push({ who: 'rival', mood: 'quiet', text: 'Does yours ever say anything?' });
   L.push({ who: 'hero', mood: 'neutral', text: 'No.' });
   L.push({ who: 'rival', mood: 'serious', text: 'Right. Mine neither. I just think sometimes, the way they run warm, that the embers might be...' });

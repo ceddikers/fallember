@@ -21,7 +21,7 @@ function cueLetter(k) {
 function cueKey(x, y, S, o) {
   const g = UI.g, w = S + 3, h = S, lean = 4, x0 = Math.round(x - w / 2), y0 = Math.round(y - h / 2);
   const gr = o.grade, ok = gr === 'clean' || gr === 'good';
-  const face = gr ? (gr === 'clean' ? HOT[1] : ok ? CREAM : '#3a3236') : o.pd < 0.06 ? '#ffffff' : o.now ? CREAM : o.deck ? '#141011' : COAL[0];
+  const face = gr && o.pd < 0.05 ? (ok ? '#ffffff' : '#ff6a5a') : gr ? (gr === 'clean' ? HOT[1] : ok ? CREAM : '#3a3236') : o.pd < 0.06 ? '#ffffff' : o.now ? CREAM : o.deck ? '#141011' : COAL[0];
   slab(g, x0 + 2, y0 + 2, w, h, lean, HOT[4]);
   slab(g, x0 - 1, y0 - 1, w + 2, h + 2, lean, gr || o.now ? INK : o.next ? CREAM : '#5a4a46');
   slab(g, x0, y0, w, h, lean, face);
@@ -51,15 +51,24 @@ function cueBlades(x, y, S, off, o) {
 // that moves, so there is one thing to watch, and a higher hop is a longer wait. (The blades above, two to a key, hid behind
 // the neighbouring keys.) L: the keys' moments. at: each key's middle. lead: how long the first drop takes.
 const HOP_FIRE = ['#3a0c10', '#b0402c', '#ff8a5a', '#ffd8a0', '#ffffff'];
-function hopAt(t, L, at, S, lead) {
-  const n = L.length, top = k => at[k].y - Math.round(S / 2) - 5;
-  if (t < L[0]) { const p = (t - L[0] + lead) / lead; return p < 0 ? null : { x: at[0].x - 22 * (1 - p), y: top(0) - 30 * (1 - p * p), p }; }
-  for (let k = 0; k < n - 1; k++) if (t < L[k + 1]) {
-    const w = L[k + 1] - L[k], p = (t - L[k]) / w;
-    return { x: lerp(at[k].x, at[k + 1].x, p), y: lerp(top(k), top(k + 1), p) - 4 * clamp(w * 62, 12, 28) * p * (1 - p), p, land: t - L[k] };
+// (2026-12-13, the user, after playing: "the timing on the new mage and ulti qtes feel a little off") One path for every shape
+// that goes along the keys (hers, the hero's ember, the duelist's mask, the healer's sun). It is ON the key at the key's
+// moment and rests there CUE_REST, so the moment can be seen, then hops on. h: how far it is off the key (0: touching).
+// CUE_AHEAD: what moves is drawn a frame early, the time a drawn frame takes to reach the screen. tools/keytiming.js checks it.
+const CUE_AHEAD = 1 / 60, CUE_REST = 0.06;
+function keyPath(t, L, at, lead) {
+  const n = L.length;
+  if (t < L[0]) { const p = (t - L[0] + lead) / lead; return p < 0 ? null : { x: at[0].x - 24 * (1 - p), k: 0, h: 38 * (1 - p * p), p }; }
+  for (let k = 0; k < n; k++) if (k === n - 1 || t < L[k + 1]) {
+    const w = k === n - 1 ? 9 : L[k + 1] - L[k], r = Math.min(CUE_REST, w * 0.2), d = t - L[k];
+    if (d < r) return { x: at[k].x, k, h: 0, p: 0, land: d };
+    if (k === n - 1) { const o = (d - r) / 0.16; return o > 1 ? null : { x: at[k].x + 4 * o, k, h: 12 * o, land: d, out: o }; }          // (the last one: up, and it is gone)
+    const p = (d - r) / (w - r); return { x: lerp(at[k].x, at[k + 1].x, p), k, h: 4 * clamp(w * 62, 16, 28) * p * (1 - p), p, land: d };
   }
-  const d = t - L[n - 1];          // (the last one: a small hop up, and it is gone)
-  return d > 0.2 ? null : { x: at[n - 1].x + d * 30, y: top(n - 1) - 120 * d + 260 * d * d, land: d, out: d / 0.2 };
+}
+function hopAt(t, L, at, S, lead) {
+  const b = keyPath(t, L, at, lead); if (!b) return null;
+  b.y = at[b.k].y - Math.round(S / 2) - 4 - b.h; return b;
 }
 // (2026-12-13, the user: "can we stylize each of hers that way?") What hops is the spell's own: the same hops and the same
 // press on every spell, but its own small shape, tail and landing. The ultimate's changes with the element of each key.
@@ -158,6 +167,7 @@ function hopLand(g, look, T, x, y, w, d, seed) {
 }
 // el: its element; look: its shape; B: the blows of the row (Storm Lattice strings its net along the keys that were in time)
 function cueHop(t, L, at, S, lead, el, look, B) {
+  t += CUE_AHEAD;
   const g = UI.g, T = el === 'fire' ? HOP_FIRE : look === 'wisp' ? MFX.wisp : mfxTones(el), edge = k => at[k].y - Math.round(S / 2) - 1;
   if (look === 'spark' && B) for (let k = 1; k < B.length; k++) if ([B[k - 1], B[k]].every(q => q.grade === 'clean' || q.grade === 'good')) {
     const f = Math.floor(t * 14); let ax = at[k - 1].x, ay = edge(k - 1);
@@ -166,7 +176,7 @@ function cueHop(t, L, at, S, lead, el, look, B) {
   for (let k = 0; k < L.length; k++) { const d = t - L[k]; if (d >= 0 && d < HOP_LAND) { const E = B && B[k] && B[k].def.el, K = E && HOP_EL[E]; hopLand(g, K || look, K ? mfxTones(E) : T, at[k].x, edge(k), Math.round(S / 2) + 1, d, k); } }
   if (B) B.forEach((q, k) => { if (q.grade && q.grade !== 'clean' && q.grade !== 'good' && q.at != null) { const K = q.def.el && HOP_EL[q.def.el]; hopMiss(K || look, at[k].x, edge(k), t - q.at, t); } });
   const b = hopAt(t, L, at, S, lead); if (!b) return;
-  const b0 = hopAt(t - 0.012, L, at, S, lead) || b, ang = b === b0 ? 0.6 : Math.atan2(b.y - b0.y, b.x - b0.x), X = Math.round(b.x), Y = Math.round(b.y) - 2, al = 1 - (b.out || 0);
+  const b0 = hopAt(t - 0.012, L, at, S, lead) || b, ang = b === b0 || b.land < CUE_REST * 0.9 ? 1.1 : Math.atan2(b.y - b0.y, b.x - b0.x), X = Math.round(b.x), Y = Math.round(b.y) - 2, al = 1 - (b.out || 0);
   g.save();
   // its tail: the way it came. Lightning's is crooked, the leaf's curls, the stone drops grit; the rest is one tapering streak
   if (look !== 'stone') for (let k = 12; k > 2; k--) {
@@ -333,12 +343,9 @@ function cueDuelRing(look, x, y, r, now) {
 // Last Curtain's and Daybreak's keys stand in one row like the mage's, each with one thing that moves along it.
 // His mask glides along the top of the row and leaves a line behind it; her little sun hangs under the row and swings from key to key
 function cueGlide(t, L, at, S, lead, a, B) {
-  const g = UI.g, n = L.length, duel = a.actor.kind === 'duelist', T = PFX[duel ? 'duelist' : 'healer'], edge = duel ? at[0].y - S / 2 - 8 : at[0].y + S / 2 + 11;
-  const where = q => {
-    if (q < L[0]) { const p = (q - L[0] + lead) / lead; return p < 0 ? null : { x: at[0].x - 46 * (1 - p), y: edge + (duel ? -10 : 16) * (1 - p) * (1 - p) }; }
-    for (let k = 0; k < n - 1; k++) if (q < L[k + 1]) { const p = (q - L[k]) / (L[k + 1] - L[k]); return { x: lerp(at[k].x, at[k + 1].x, p), y: edge + (duel ? -5 : 13) * 4 * p * (1 - p), p, k }; }
-    const o = (q - L[n - 1]) / 0.24; return o > 1 ? null : { x: at[n - 1].x + (duel ? 22 * easeOut(o) : 0), y: edge + (duel ? -6 : 10) * o, out: o };
-  };
+  const g = UI.g, n = L.length, duel = a.actor.kind === 'duelist', T = PFX[duel ? 'duelist' : 'healer'], edge = duel ? at[0].y - S / 2 - 4 : at[0].y + S / 2 + 4;
+  // (the mask comes down onto each key; the sun swings up under it: both touch it at its moment)
+  const where = q => { const b = keyPath(q, L, at, lead); if (b) b.y = edge + (duel ? -b.h : b.h); return b; };
   // what each key in time leaves: his cut across it; her light opening under it
   for (let k = 0; k < n; k++) {
     const b = B[k], ok = b.grade === 'clean' || b.grade === 'good', d = b.pressT != null ? t - b.pressT : 9; if (!ok || d < 0 || d >= PRESS_CUT) continue;
@@ -346,11 +353,11 @@ function cueGlide(t, L, at, S, lead, a, B) {
   }
   // a key missed: his mask cracks in two over it; her sun goes out under it
   B.forEach((q, k) => { if (q.grade && q.grade !== 'clean' && q.grade !== 'good' && q.at != null) { if (duel) pressBreak('mask', at[k].x, edge, t - q.at, null); else { pressBreak('sun', at[k].x, edge, t - q.at); pressSmoke(at[k].x, edge, t - q.at); } } });
-  const b = where(t); if (!b) return; const al = 1 - (b.out || 0);
+  t += CUE_AHEAD; const b = where(t); if (!b) return; const al = 1 - (b.out || 0);
   g.save();
   if (duel) for (let k = 14; k > 0; k--) { const q = where(t - k * 0.012); if (!q) continue; g.globalAlpha = (1 - k / 15) * al; g.fillStyle = k > 7 ? T[2] : T[3]; g.fillRect(Math.round(q.x) - 2, Math.round(q.y) + 3, 4, k > 7 ? 1 : 2); }
   else for (let k = 10; k > 2; k--) { const q = where(t - k * 0.01); if (!q) continue; g.globalAlpha = (1 - k / 11) * 0.6 * al; g.fillStyle = T[2]; g.fillRect(Math.round(q.x) - 2, Math.round(q.y) - 2, 4, 4); }
-  g.globalAlpha = al; pressPut(duel ? 'mask' : 'sun', b.x, b.y, duel && b.p !== undefined && L[b.k + 1] - L[b.k] > 0.24 ? { sx: Math.max(0.2, Math.abs(Math.cos(b.p * Math.PI * 2))) } : {});
+  g.globalAlpha = al; pressPut(duel ? 'mask' : 'sun', b.x, b.y, duel && b.p && b.land !== undefined && L[b.k + 1] - L[b.k] > 0.24 ? { sx: Math.max(0.2, Math.abs(Math.cos(b.p * Math.PI * 2))) } : {});
   g.restore();
 }
 
@@ -586,24 +593,35 @@ function hopEnd(K, d, t) {
   });
 }
 
-// a press answered at once: sparks thrown off the key in the grade's colour (a clean one throws more and further)
+// (2026-12-13, the user: "it should have more of an impact/feedback on getting miss/clean/good") How a press went, on the
+// key itself. Clean: a gold frame bursts off it, long rays. Good: one plain cream frame. Out of time: it breaks, red pieces fall.
 function cueBurst(x, y, S, pd, grade) {
-  const g = UI.g, e = pd / 0.24, cl = grade === 'clean', ok = cl || grade === 'good';
-  if (!ok) return;
-  g.save(); g.globalAlpha = 1 - e;
-  const n = cl ? 10 : 6, r = S / 2 + 3 + e * (cl ? 20 : 12);
-  for (let k = 0; k < n; k++) { const an = k * Math.PI * 2 / n + 0.3, s = e > 0.5 ? 1 : 2; g.fillStyle = k % 2 ? HOT[0] : HOT[1]; g.fillRect(Math.round(x + Math.cos(an) * r), Math.round(y + Math.sin(an) * r * 0.8), s, s); }
+  const g = UI.g, cl = grade === 'clean', ok = cl || grade === 'good', LIFE = cl ? 0.24 : ok ? 0.18 : 0.4, e = pd / LIFE; if (e >= 1) return;
+  g.save();
+  if (!ok) {
+    g.globalAlpha = 1 - e * e;
+    for (let k = 0; k < 8; k++) { const s = k % 2 ? 1 : -1, vx = s * (14 + 9 * (k >> 1)), px = Math.round(x + s * (3 + (k >> 1) * 2) + vx * pd), py = Math.round(y - 4 + (k % 3) * 5 - (50 - k * 3) * pd + 420 * pd * pd), w = 2 + k % 3; g.fillStyle = INK; g.fillRect(px - 1, py - 1, w + 2, 5); g.fillStyle = k % 3 ? '#e0403c' : '#ff8a7a'; g.fillRect(px, py, w, 3); }
+    return g.restore();
+  }
+  const q = easeOut(e), r = Math.round((cl ? 9 : 5) * q), w = S + 3 + r * 2, h = S + r * 2, x0 = Math.round(x - w / 2), y0 = Math.round(y - h / 2), T = cl && e < 0.6 ? 2 : 1;
+  const frame = (o, c, th) => { g.fillStyle = c; for (let j = -o; j < h + o; j++) { const dx = Math.round(4 * (1 - j / h)); if (j < th - o || j >= h + o - th) g.fillRect(x0 + dx - o, y0 + j, w + o * 2, 1); else { g.fillRect(x0 + dx - o, y0 + j, th, 1); g.fillRect(x0 + dx + w + o - th, y0 + j, th, 1); } } };
+  g.globalAlpha = 1 - e * e; frame(1, INK, T + 2); frame(0, cl ? (e < 0.3 ? '#ffffff' : HOT[0]) : CREAM, T);
+  if (cl) for (let k = 0; k < 10; k++) {          // rays, every other one long
+    const an = k * Math.PI / 5 + 0.31, r0 = S / 2 + 8 + 18 * q, l = (k % 2 ? 5 : 10) * (1 - e); for (let j = 0; j <= l; j++) { g.fillStyle = j < l / 2 ? '#ffffff' : HOT[1]; g.fillRect(Math.round(x + Math.cos(an) * (r0 + j) * 1.15), Math.round(y + Math.sin(an) * (r0 + j) * 0.85), 2, 2); }
+  }
   g.restore();
 }
 
-// how a key was judged, beside it: big lettering on a hot slash streak, out quickly
+// how a press was judged, beside it. It slams in large and settles: CLEAN big and gold on a hot streak, GOOD plain and cream,
+// MISS big and red, shaking, and it drops away
+const CUE_WORD = 0.55;
 function cueWord(word, x, y, grade, age) {
-  const g = UI.g, cl = grade === 'clean', ok = cl || grade === 'good', k = ease(age, 0.08);
-  g.save(); g.globalAlpha = age > 0.22 ? Math.max(0, 1 - (age - 0.22) / 0.08) : 1;
-  const T = bigText(word, 1, ok ? (cl ? HOT[0] : CREAM) : '#9a8a86', { outline: ok ? HOT[4] : INK });
-  if (ok) { g.fillStyle = cl ? HOT[2] : HOT[3]; for (let i = 0; i < T.tw + 10; i++) g.fillRect(Math.round(x - 5 + i - (1 - k) * 12), Math.round(y + T.th - 1 - i * 0.08), 1, 2); }
-  drawT(g, T, x - (1 - k) * 12, y);
-  g.restore();
+  const g = UI.g, cl = grade === 'clean', ok = cl || grade === 'good'; if (age < 0 || age >= CUE_WORD) return;
+  const n = (cl || !ok ? 2 : 1) + (age < 0.045 ? 1 : 0), T = bigText(word, n, age < 0.045 ? '#ffffff' : cl ? HOT[0] : ok ? CREAM : '#ff6a5a', { outline: cl ? HOT[4] : INK, ow: n > 1 ? 2 : 1 });
+  const out = Math.max(0, (age - 0.4) / (CUE_WORD - 0.4)), sh = !ok && age < 0.24 ? (Math.floor(age * 40) % 2 ? 2 : -2) : 0, cy = y + 5 + (ok ? 0 : 14 * out * out);
+  g.save(); g.globalAlpha *= 1 - out;
+  if (cl) { const W = Math.round((T.tw + 22) * ease(age, 0.09)); for (let i = 0; i < W; i++) { const th = Math.max(1, Math.round(5 * (1 - i / (T.tw + 22)))); g.fillStyle = HOT[3]; g.fillRect(Math.round(x - 10 + i), Math.round(cy + T.th / 2 - 3 - i * 0.07), 1, th); g.fillStyle = HOT[1]; g.fillRect(Math.round(x - 10 + i), Math.round(cy + T.th / 2 - 3 - i * 0.07), 1, 1); } }
+  drawT(g, T, Math.round(x + sh), Math.round(cy - T.th / 2)); g.restore();
 }
 
 // The ring on a plain blow (main.js): an ember mark on the point of contact, and four hot corners closing on it over
@@ -701,7 +719,7 @@ drawParty = function (t, off) {
   g.save(); g.translate(Math.round(Math.max(1 - inK, sc) * 240), off || 0);
   hs.forEach((u, i) => {
     const P = plateAt(i), mine = F.turn === u && F.phase === 'menu', k = mine ? uiBack(UIA.since('plate.' + u.id, mine, UIA.now()), 0.24) : 0;
-    const x = Math.round(P.x - k * 10), y = P.y, w = P.w, h = P.h, v = View.of(u), name = u.kind === 'hero' ? 'HERO' : u.name.toUpperCase();
+    const x = Math.round(P.x - k * 10), y = P.y, w = P.w, h = P.h, v = View.of(u), name = (u.kind === 'hero' ? KITS.hero.name : u.name).toUpperCase();
     slab(g, x + 3, y + 3, w, h, 8, 'rgba(5,4,10,0.85)');
     if (mine) blade(g, x, y, w, h, 8, 0, steel); else slab(g, x, y, w, h, 8, 'rgba(14,10,11,0.92)');
     if (aimed.includes(u)) slab(g, x - 7, y + 3, 4, h - 6, 3, blink ? '#ff5a4a' : '#c8283a');          // an enemy goes for them
@@ -861,9 +879,9 @@ Menu.rowAt = function (x, y) {
     if (K[sel]) at.n2 = MENU2.size(at, K[sel], sel);
     const ps = UIA.since('menu.sel', this.mode + ':' + sel, w), deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
     // the fighter's name over the list, in their hot colour
-    if (u) txt(g, u.kind === 'hero' ? 'HERO' : u.name.toUpperCase(), 14 + deny, at.y - 27, 1, HOT[1], { outline: INK, shear: -0.08 });
+    if (u) txt(g, (u.kind === 'hero' ? KITS.hero.name : u.name).toUpperCase(), 14 + deny, at.y - 27, 1, HOT[1], { outline: INK, shear: -0.08 });
     // their Focus beside it, so the menu can be read without looking across to their plate
-    const lw = this.mode === 'lore' ? 84 + uiTextW('LORE  ·  ' + this.lore().length + ' learned') + 10 : 14 + bigText(u ? (u.kind === 'hero' ? 'HERO' : u.name.toUpperCase()) : '', 1, HOT[1], { outline: INK, shear: -0.08 }).tw + 8, pm = rows[sel] && rows[sel].move;
+    const lw = this.mode === 'lore' ? 84 + uiTextW('LORE  ·  ' + this.lore().length + ' learned') + 10 : 14 + bigText(u ? ((u.kind === 'hero' ? KITS.hero.name : u.name).toUpperCase()) : '', 1, HOT[1], { outline: INK, shear: -0.08 }).tw + 8, pm = rows[sel] && rows[sel].move;
     const fx = u ? menuFocus(F, u, lw + deny, at.y - 27, t, pm && pm.cost ? F.costOf(pm) : 0, (pm && pm.resCost) || 0) : 0;
     // what the chosen one costs, after it: its blade keeps clear of the party, so the note isn't on it (left out where it would
     // run over one of them: the card says it too)

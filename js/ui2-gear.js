@@ -280,7 +280,9 @@ const G2 = {
     const ny = y + h - 28;
     blade(g, X + 6, ny, w - 12, 24, 6, 8, steel);
     txt(g, KITS[who].name.toUpperCase(), X + 18, ny + 4, 2, CREAM, { outline: INK });
-    uiText('LV ' + Levels.level(who), X + w - 22, ny + 15, { color: HOT[0], align: 'right', track: 1 });
+    // (2026-12-13) and what they are, over it (his name is the player's own, and can be long)
+    if (who !== 'hero' && typeof CAST_ROLES !== 'undefined') uiText(CAST_ROLES[who].toUpperCase(), X + w - 18, ny + 10, { color: HY.body, align: 'right' });
+    uiText('LV ' + Levels.level(who), X + w - 22, ny + (who === 'hero' ? 15 : 20), { color: HOT[0], align: 'right', track: 1 });
   },
 
   // the tabs: one leaning blade each, the open one heated steel
@@ -317,8 +319,7 @@ const G2 = {
       const tx = rx + 12 + Math.max(0, lean), R = rx + W - 6;
       if (r.piece) {
         const p = r.piece, G = GEAR[p.id], by = Bank.wearer(p.uid);
-        uiGems(tx + (G.rar - 1) * 5, ry + 6, G.rar);
-        uiText(G.name + (p.lv ? ' +' + p.lv : ''), tx + G.rar * 5 + 4, ry + 12, { color: on ? '#ffffff' : RARITY[G.rar].col });
+        itemLabel(p.id, tx, ry + 12, { lv: p.lv, tile: true, col: on ? '#ffffff' : undefined, gems: !by });          // (2026-12-13: its picture; its gems are on its card too)
         if (by === who) uiText('EQUIPPED', R, ry + 12, { color: on ? HOT[0] : HY.gold, align: 'right', track: 1 });
         else if (by) uiText('on ' + KITS[by].name, R, ry + 12, { color: HY.dim, align: 'right' });
       } else if (r.odMode) {
@@ -345,7 +346,7 @@ const G2 = {
       if (r.piece) {
         y = T.drawPiece(r.piece.id, r.piece.lv, x, y, tw) + 4;
         const by = Bank.wearer(r.piece.uid), same = was && was.uid === r.piece.uid;
-        uiText(same ? 'Equipped now.' : by && by !== who ? 'On the ' + KITS[by].name + ' now: equipping moves it here.' : was ? 'Replaces ' + gearName(was) + '.' : 'Nothing equipped here now.', x, y, { color: same ? HY.gold : HY.dim }); y += 14;
+        uiText(same ? 'Equipped now.' : by && by !== who ? 'On ' + KITS[by].name + ' now: equipping moves it here.' : was ? 'Replaces ' + gearName(was) + '.' : 'Nothing equipped here now.', x, y, { color: same ? HY.gold : HY.dim }); y += 14;
       } else { uiText('Take off ' + gearName(was) + '.', x, y, { color: HY.body }); y += 14; }
       // the fighter as they would set out with it: every stat, the changes in green and red
       const set = SLOTS.map(s => (s === slot ? (r.piece || null) : Bank.wornPiece(s))).filter(Boolean).map(p => ({ id: p.id, lv: p.lv }));

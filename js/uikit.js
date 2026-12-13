@@ -86,7 +86,7 @@ function posed(g, name, n, x, y, o = {}) {
 // tilted words that stay on the pixel grid. o.hollow draws only the outline; o.font 'S' the small letters.
 const textCache2 = new Map();
 function bigText(s, n, fill, o = {}) {
-  s = String(s);
+  s = String(nameIn(s));
   const key = [s, n, fill, o.outline, o.shear, o.track, o.hollow, o.ow, o.font].join('|');
   if (textCache2.has(key)) return textCache2.get(key);
   const FT = o.font === 'S' ? FONT_S : FONT_E, L = lettersOf(s, FT, o.track || 0);

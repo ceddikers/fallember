@@ -533,7 +533,7 @@ const FOE_TELLS = {
   cqSecond: '{N} waits for you to flinch',
   cqLast: '{N} bows before the last lesson',
   cqFire: '{N} uses your own fire',
-  cqGlide: '{N} copies the duelist\'s steps',
+  cqGlide: '{N} copies Simon\'s steps',
   cqFlight: '{N} throws the sword like an arrow',
   cqNine: '{N} throws the whole rack in the air',
   cqKnots: '{N} starts to wind the rope around himself',

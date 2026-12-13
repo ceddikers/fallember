@@ -103,8 +103,8 @@ MOVES.nightHunt = (function () {
   B.push({ at: NH.dawn, input: 'auto', hop: 0, all: true, wt: 6, mag: 0.8, str: 0.5, el: 'light', reap: 1, nhDawn: true, keys: [] });
   return {
     name: 'Night Hunt', who: 'archer', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, charged: true, hops: true,
-    hint: "With the healer. Press the keys while you both charge up. You hunt them from the dark by her light, then her light goes into your bow, and it fires a beam through all of them.",
-    note: "Needs both ultimate rings full, and empties them. Once a fight. Takes the healer's turn too. Both must be in the front three.",
+    hint: "With Celestia. Press the keys while you both charge up. You hunt them from the dark by her light, then her light goes into your bow, and it fires a beam through all of them.",
+    note: "Needs both ultimate rings full, and empties them. Once a fight. Takes Celestia's turn too. Both must be in the front three.",
     lead: [[0.14, 'ready', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [NH.pose - 0.1, 'nock', 0.12], [NH.reach - 0.2, 'ready', 0.1]],
     blows: B,
     tail: [[NH.finish - NH.dawn - 0.6, 'idle', 0.3]], end: 0.9,

@@ -14,6 +14,8 @@ const App = {
 const FIGHT_ORDER = ['golem', 'tuskers', 'pack', 'shell'];          // (v0.25.0: 4 is the shell beast; the party is whoever is with him)
 
 // A practice fight (the 1 2 3 keys): outside the run, and back to the run's map when it is over.
+// (2026-12-13) how much later the telegraph of a row of keys sets out (engine.js readRoom), by the player's setting
+function readTime() { return Settings.prep === 'off' ? 0 : Settings.prep === 'short' ? 0.4 : 0.75; }
 function newFight() {
   App.runKind = null;
   const def = FIGHTS[App.fight];          // (a spar with one of the roster: that one stands with him)
@@ -30,7 +32,7 @@ function startRunFight(def, seed, mods, kind) {
 function beginFight(def, seed, mods) {
   const snap = introSnap();          // (v0.34.0) the screen it came from, before the fight draws over it
   if (typeof fieldFor === 'function') Stage.use(!App.runKind && App.fieldPick ? App.fieldPick : fieldFor(def, App.runKind));          // (v0.36.0) where it happens (v0.39.0: practice can pick one)
-  App.F = makeFight(def, { seed, windows: Settings.windows, hold: Math.max(0, Settings.offset) / 1000, mods });
+  App.F = makeFight(def, { seed, windows: Settings.windows, hold: Math.max(0, Settings.offset) / 1000, mods, readT: readTime() });
   App.F.firstTry = (kind, id) => !App.auto && App.runKind !== 'lesson' && !(Bank.story.tried && Bank.story.tried[kind + ':' + id]);          // (v0.59.1) a move's first try is forgiving
   App.acc = 0; App.overAt = 0; App.screen = 'fight'; App.lvGiven = false; LevelShow.on = false;
   View.reset(App.F); Fx.clear(); Menu.reset();
@@ -367,7 +369,7 @@ function frameBody(now) {
   // (2026-12-10) and a window that lost focus (a screenshot tool over it, another window clicked)
   // (2026-12-13, the user: "can make it so music and the game doesnt freeze when tabbed out") only a fight with a press
   // coming waits now, the rest goes on (Away, js/away.js)
-  if ((typeof Away === 'undefined' ? document.hidden || App.blurred : Away.holds()) || Options.open || Glossary.open || Confirm.open || App.hold || dt > 0.25 || dt < 0) dt = 0;
+  if ((typeof Away === 'undefined' ? document.hidden || App.blurred : Away.holds()) || Options.open || Glossary.open || Confirm.open || (typeof Naming !== 'undefined' && Naming.open && App.screen === 'fight') || App.hold || dt > 0.25 || dt < 0) dt = 0;
   clearBars();
   UI.keyHits = [];          // (v0.56.0) the key buttons are found again as this frame draws them
   uikitFrameStart();          // (plan 40) and the new interface's pointing areas
@@ -402,9 +404,9 @@ function frameBody(now) {
 function renderRun() {
   Cam.ox = Cam.oy = 0; Cam.zoom = 1;          // (a fight leaves its camera behind)
   if (App.screen === 'town') Street.render();          // in town the street is the scene, under its screens too
-  else if (App.screen === 'title') { uiBegin(); Title.draw(App.wall); if (Options.open) Options.draw(); uiWipeDraw(); uiEnd(App.ctx); return; }
-  else if (App.screen === 'cutscene' && Cutscene.anim) { Cutscene.anim.draw(App.ctx); uiBegin(); if (Options.open) Options.draw(); uiWipeDraw(); uiEnd(App.ctx); return; }      // (plan 41) an animated scene (js/scene-duelist.js)
-  else if (App.screen === 'cutscene') { uiBegin(); Cutscene.draw(App.wall); if (Options.open) Options.draw(); uiWipeDraw(); uiEnd(App.ctx); return; }      // (v0.19.0)
+  else if (App.screen === 'title') { uiBegin(); Title.draw(App.wall); if (Options.open) Options.draw(); if (typeof Naming !== 'undefined' && Naming.open) Naming.draw(); uiWipeDraw(); uiEnd(App.ctx); return; }
+  else if (App.screen === 'cutscene' && Cutscene.anim) { Cutscene.anim.draw(App.ctx); uiBegin(); if (Options.open) Options.draw(); if (typeof Naming !== 'undefined' && Naming.open) Naming.draw(); uiWipeDraw(); uiEnd(App.ctx); return; }      // (plan 41) an animated scene (js/scene-duelist.js)
+  else if (App.screen === 'cutscene') { uiBegin(); Cutscene.draw(App.wall); if (Options.open) Options.draw(); if (typeof Naming !== 'undefined' && Naming.open) Naming.draw(); uiWipeDraw(); uiEnd(App.ctx); return; }      // (v0.19.0)
   else if (App.screen === 'run' && RunUI.mode === 'event' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'scene') RoadEv.scene().draw(App.ctx);          // (v0.65.0) Sable's crossroads, played as a scene
   else if (App.screen === 'run' && RunUI.mode === 'rest') { if (typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.kind === 'scene') CampTalk.drawScene(App.ctx); else Camp.draw(App.ctx, App.wall); }      // (v0.24.1) the campfire (js/camp.js); (v0.45.0) its scenes (js/camptalk.js)
   else {
@@ -422,6 +424,7 @@ function renderRun() {
   if (Glossary.open) Glossary.draw();
   if (Options.open) Options.draw();
   if (Confirm.open) Confirm.draw();          // (v0.56.0)
+  if (typeof Naming !== 'undefined' && Naming.open) Naming.draw();          // (2026-12-13)
   uiWipeDraw();
   uiEnd(App.ctx);
 }
@@ -457,6 +460,7 @@ function render(t) {
   if (Glossary.open) Glossary.draw();
   if (Options.open) Options.draw();
   if (Confirm.open) Confirm.draw();          // (v0.56.0)
+  if (typeof Naming !== 'undefined' && Naming.open) Naming.draw();          // (2026-12-13)
   uiWipeDraw();
   introDrawUI(App.F, t);
   uiEnd(App.ctx);
@@ -719,7 +723,7 @@ function drawHud(t) {
       F.loreNew.forEach((id, j) => {
         const y = 176 + j * 30, k = loreOf(id);
         uiText('LORE: ' + MOVES[id].name.toUpperCase(), AW / 2, y, { font: 'M', n: 1, color: '#b8f08a', edge: 'line', align: 'center', track: 1 });
-        uiText('Archer: "' + LORE[k].says + '"', AW / 2, y + 14, { color: HY.cream, edge: 'line', align: 'center' });
+        uiText(KITS.archer.name + ': "' + LORE[k].says + '"', AW / 2, y + 14, { color: HY.cream, edge: 'line', align: 'center' });
       });
     }
     UI.g.restore();
@@ -740,7 +744,7 @@ function drawHud(t) {
     : a && a.move.sweep ? (a.move.blows.some(q => q.zone) ? 'Q as the blade reaches each outline on the bar' : 'Q as the blade reaches its outline')
     : kind ? 'Press as each blow lands'
     : enemyTurn && a.move.calm ? ''          // (plan 30, Quickscale) a turn with no blow in it
-    : enemyTurn && party ? `${(typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind]) || 'It'} goes for ${a.blows[a.bi] && a.blows[a.bi].def.crash ? 'all of you at once' : a.target.kind === 'hero' ? 'the hero' : 'the ' + a.target.name.toLowerCase()}  ·  Space: block  ·  Shift: dodge`
+    : enemyTurn && party ? `${(typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind]) || 'It'} goes for ${a.blows[a.bi] && a.blows[a.bi].def.crash ? 'all of you at once' : a.target.kind === 'hero' ? KITS.hero.name : a.target.name}  ·  Space: block  ·  Shift: dodge`
     : enemyTurn && a.move.hint ? a.move.hint          // (plan 46) a move whose perfect block does something else
     : enemyTurn ? 'Space: block  ·  block every blow clean to counter  ·  Shift: dodge' : '';
   // (v0.30.2: centred in the room right of the party's panel, so a long hint no longer runs over its gauges)
@@ -803,7 +807,7 @@ function drawParty(t, offBot) {
   uiSlab(0, AH - 49 - extra, 186, 33 + extra, { lean: 14 });          // (v0.62.0: wider, for the ultimate's ring)
   const blink = Math.floor(t * 5) % 2, cost = Menu.previewCost();
   hs.forEach((u, i) => {
-    const y = AH - 36 - PARTY_ROW * (n - 1 - i), v = View.of(u), mine = F.turn === u && F.phase === 'menu', name = u.kind === 'hero' ? 'HERO' : u.name.toUpperCase();
+    const y = AH - 36 - PARTY_ROW * (n - 1 - i), v = View.of(u), mine = F.turn === u && F.phase === 'menu', name = (u.kind === 'hero' ? KITS.hero.name : u.name).toUpperCase();
     if (mine) { uiBox(5, y - 6, 3, 3, HY.hot[1]); uiBox(6, y - 5, 1, 1, '#fff6dc'); }
     if (aimed.includes(u)) uiBox(5, y - 7, 3, 5, blink ? '#ff5a4a' : '#c8283a');
     // (v0.32.0) under a quarter of their health, the name pulses red
@@ -1929,6 +1933,7 @@ const Options = {
     { label: 'Stop the lesson', tab: null, only: () => App.screen === 'fight' && App.runKind === 'lesson' && typeof Tutorial !== 'undefined' && Tutorial.course && Tutorial.leavable(), get: () => '', step() { Options.open = false; Sfx.play('uiBack'); Tutorial.done(); }, hint: 'Leave this lesson and go back to the Yard.' },          // (2026-12-10: Escape no longer stops it)
     { label: 'Timing windows', tab: 'battle', get: () => Settings.windows[0].toUpperCase() + Settings.windows.slice(1), step(d) { const L = ['strict', 'normal', 'generous', 'assist']; Settings.windows = L[clamp(L.indexOf(Settings.windows) + d, 0, 3)]; }, hint: () => Settings.windows === 'assist' ? 'Assist: presses count as in time much further from the landing. The clean window stays as tight as Generous.' : 'How close to the landing a press must be.' },
     { label: 'Timing offset', tab: 'battle', get: () => (Settings.offset > 0 ? '+' : '') + Settings.offset + ' ms', step(d) { Settings.offset = clamp(Settings.offset + d * 5, -150, 150); }, hint: 'Raise it if well-timed presses are judged late.' },
+    { label: 'Time to read keys', tab: 'battle', get: () => ({ off: 'Off', short: 'Short' })[Settings.prep] || 'Normal', step(d) { const L = ['off', 'short', 'normal'], i = Math.max(0, L.indexOf(Settings.prep || 'normal')); Settings.prep = L[(i + d + 3) % 3]; }, hint: 'Extra time to read the keys of spells and ultimates.' },          // (2026-12-13: F.readT, engine.js readRoom)
     { label: 'Battle speed', tab: 'battle', get: () => ({ slow: 'Slow', calm: 'Calm', normal: 'Normal' })[Settings.pace] || 'Calm', step(d) { const L = ['slow', 'calm', 'normal'], i = L.indexOf(Settings.pace); Settings.pace = L[clamp((i < 0 ? 1 : i) + d, 0, 2)]; }, hint: 'How fast attacks play out. Slower gives you more time to press.' },          // (v0.56.0)
     { label: 'Enemy HP', tab: 'battle', get: () => (Settings.foeHp ? 'Numbers' : 'Bar only'), step() { Settings.foeHp = !Settings.foeHp; }, hint: 'Show the exact HP of each enemy next to its bar.' },          // (v0.86.0)
     { label: 'Enemy moves', tab: 'battle', get: () => (Settings.foeTells === false ? 'Name only' : 'Name and words'), step() { Settings.foeTells = Settings.foeTells === false; }, hint: 'When an enemy starts a move, a line says what it is doing and what to watch for.' },          // (2026-12-10, js/foetells.js)
@@ -1939,6 +1944,7 @@ const Options = {
     // (v0.32.0) volume in tenths: Off, 10% ... 100% (M and N still mute and unmute)
     { label: 'Sound', tab: 'sound', get: () => (Settings.sound && Settings.sfxVol ? Settings.sfxVol * 10 + '%' : 'Off'), step(d) { const v = clamp((Settings.sound ? Settings.sfxVol : 0) + d, 0, 10); Settings.sfxVol = v || Settings.sfxVol; Settings.sound = v > 0; if (v) Settings.sfxVol = v; }, hint: 'Each move has its own wind-up and landing sound.' },
     { label: 'Music', tab: 'sound', get: () => (Settings.music && Settings.musicVol ? Settings.musicVol * 10 + '%' : 'Off'), step(d) { const v = clamp((Settings.music ? Settings.musicVol : 0) + d, 0, 10); Settings.music = v > 0; if (v) Settings.musicVol = v; }, hint: 'Songs played on recorded instruments (N).' },
+    { label: 'Hero\'s name', tab: 'display', only: () => App.screen !== 'title' && typeof Naming !== 'undefined', get: () => heroName(), step() { Options.open = false; Naming.ask(() => { Options.open = true; }, () => { Options.open = true; }); }, hint: 'Change what he is called in this save.' },          // (2026-12-13: js/names.js)
     { label: 'Depth blur', tab: 'display', get: () => (Settings.blur ? 'On' : 'Off'), step() { Settings.blur = !Settings.blur; }, hint: 'Softens the top and bottom of the stage.' },
     { label: 'Fight', tab: 'practice', get: () => FIGHTS[App.fight].name, step(d) { const L = FIGHT_ORDER.filter(practiceOK), i = L.indexOf(App.fight); App.fight = L[(i + d + L.length) % L.length];          /* (v0.56.0: only fights with monsters met) */ App.overAt = 0; if (App.screen === 'town') App.backTo = 'town'; newFight(); }, hint: 'Which fight to play. It starts again.' },
     { label: 'Field', tab: 'practice', get: () => (App.fieldPick ? FIELDS[App.fieldPick].name : 'Usual'), step(d) { const L = [null].concat(Object.keys(FIELDS)), i = L.indexOf(App.fieldPick || null); App.fieldPick = L[(i + d + L.length) % L.length]; if (!App.runKind && App.F) { App.overAt = 0; if (App.screen === 'town') App.backTo = 'town'; newFight(); } }, hint: 'Where practice fights happen. Usual: the place that fits the fight. It starts again.' },          // (v0.39.0)
@@ -1963,7 +1969,7 @@ const Options = {
     this.cur().step(d);
     Store.save();
     const F = App.F;
-    F.win = WINDOWS[Settings.windows]; F.hold = Math.max(0, Settings.offset) / 1000;
+    F.win = WINDOWS[Settings.windows]; F.readT = readTime(); F.hold = Math.max(0, Settings.offset) / 1000;
     Sfx.play('ui');
   },
   key(code) {
@@ -2375,6 +2381,7 @@ function boot() {
     // (2026-12-10, a playtest: "using the [screenshot] shortcut just cancels the attack") a key pressed with Win, Ctrl or
     // Alt held is the system's or the browser's (Win+Shift+S, Ctrl+R...), never a press in the game
     if (!e0.pad && (e0.metaKey || e0.ctrlKey || e0.altKey) && e0.key !== 'Meta' && e0.key !== 'Control' && e0.key !== 'Alt') return;
+    if (typeof Naming !== 'undefined' && Naming.open) { e0.preventDefault(); Sfx.start(); if (!e0.repeat || e0.code === 'Backspace') Naming.key(e0); return; }          // (2026-12-13) his name being typed: every letter is a letter
     const e = { code: e0.pad ? e0.code : keyFrom(e0.code), repeat: e0.repeat, timeStamp: e0.timeStamp, key: e0.key, preventDefault: () => e0.preventDefault() };
     if (e.code !== e0.code) e0.preventDefault();
     App.keyAt = App.wall;          // (v0.57.1) when a key was last pressed
@@ -2430,6 +2437,7 @@ function boot() {
   App.canvas.addEventListener('mousedown', e => {
     Sfx.start(); App.padUsed = false; App.keyAt = App.wall;
     e.preventDefault();
+    if (typeof Naming !== 'undefined' && Naming.open) { Naming.click(...artXY(e), e.button); return; }
     if (Confirm.open) { Confirm.click(...artXY(e), e.button); return; }          // (v0.56.0)
     if (uikitMouse(e.button === 2 ? 'right' : 'click', ...artXY(e))) return;          // (plan 40) the new interface's buttons
     // (v0.56.0) a key shown on screen is a button: the click presses that key (not mid-fight, where a click is a press)
@@ -2479,6 +2487,7 @@ function boot() {
     // (v0.56.0) the cursor lights what it is over, as the arrows would (only when it moves, so the arrows still lead)
     if (!(e.movementX || e.movementY)) return;
     const [x, y] = App.mouse;
+    if (typeof Naming !== 'undefined' && Naming.open) { Naming.hover(x, y); return; }
     if (uikitMouse('move', x, y)) return;          // (plan 40)
     if (Confirm.open) { Confirm.hover(x, y); return; }
     if (Options.open) { if (Controls.open) Controls.hover(x, y); else Options.hover(x, y); return; }

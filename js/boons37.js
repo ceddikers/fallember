@@ -19,24 +19,24 @@ const B37_CHANGE = {
   deepBreath:  { text: 'Bracing heals 15% of max HP.', mod: { braceHeal: 0.15 } },
   stoneGuard:  { text: 'Every 3rd clean block gives them a shield worth 15% of their max HP.', mod: { shieldEvery: 3 }, set: true },
   bloodPrice:  { text: 'A critical hit heals 8% of max HP, once per turn.', mod: { critHeal: 0.08 } },
-  trueFlight:  { text: "When the archer shoots at full Steady, the shot can't be dodged and its critical hit deals 50% more.", mod: { steadyPierce: 0.5 }, set: true },
+  trueFlight:  { text: "When Tess shoots at full Steady, the shot can't be dodged and its critical hit deals 50% more.", mod: { steadyPierce: 0.5 }, set: true },
   rhythm:      { text: 'Each clean press in a row, by anyone, makes the party hit 3% harder (up to 30%). A miss, or a hit you fail to block, starts it over.', mod: { streakMul: 0.03 } },
   heavyFall:   { text: 'A broken enemy stays down 1 turn longer.', mod: { brokeMore: 1 } },
   primer:      { text: "After a counter, that fighter's next turn comes a third of a turn sooner.", mod: { primeTurn: 0.33 } },
   hourLock:    { text: 'In every fight, enemies wait more than half a turn longer before their first move.' },
-  bankedFire:  { text: 'The hero starts each fight with 2 Heat.' },
+  bankedFire:  { text: '{hero} starts each fight with 2 Heat.' },
   shellWill:   { text: 'Bracing also gives a shield worth 10% of max HP until their next turn.' },
 };
 for (const id in B37_CHANGE) if (BOONS[id]) Object.assign(BOONS[id], B37_CHANGE[id]);
-if (BOONS.kTempered) BOONS.kTempered.text = "The hero's blows hit 10% harder after each perfect block, up to three times. Taking a hit resets it.", BOONS.kTempered.mod = { tempered: 0.1 };
+if (BOONS.kTempered) BOONS.kTempered.text = "{hero}'s blows hit 10% harder after each perfect block, up to three times. Taking a hit resets it.", BOONS.kTempered.mod = { tempered: 0.1 };
 
 // ---- new: counters (a count you watch fill on the party panel, then something big happens)
 Object.assign(BOONS, {
   tenthBlade:  { party: true, tier: 2, set: true, count: true, name: 'Tenth Blade', text: 'Every 10th hit your party lands deals double damage.', mod: { tenth: 10 } },
   drumbeat:    { party: true, tier: 1, set: true, count: true, name: 'Drumbeat',    text: 'Every 4th clean block in a fight gives everyone 1 Focus.', mod: { drum: 4 } },
-  thirdSpell:  { for: 'mage',    tier: 2, set: true, count: true, name: 'Third Spell', text: 'Every 3rd spell the mage casts in a fight strikes twice.', mod: { thirdSpell: 3 } },
-  fullQuiver:  { for: 'archer',  tier: 2, set: true, count: true, name: 'Full Quiver', text: 'Every 5th shot the archer takes hits every enemy.', mod: { quiver: 5 } },
-  longSong:    { for: 'healer',  tier: 2, set: true, count: true, name: 'Long Song',   text: 'Every 3rd song the healer sings brings back a fallen fighter with 20% of their HP (once a fight).', mod: { longSong: 3 } },
+  thirdSpell:  { for: 'mage',    tier: 2, set: true, count: true, name: 'Third Spell', text: 'Every 3rd spell Sophie casts in a fight strikes twice.', mod: { thirdSpell: 3 } },
+  fullQuiver:  { for: 'archer',  tier: 2, set: true, count: true, name: 'Full Quiver', text: 'Every 5th shot Tess takes hits every enemy.', mod: { quiver: 5 } },
+  longSong:    { for: 'healer',  tier: 2, set: true, count: true, name: 'Long Song',   text: 'Every 3rd song Celestia sings brings back a fallen fighter with 20% of their HP (once a fight).', mod: { longSong: 3 } },
 });
 
 // ---- new: run-changers (tier 3): only after an elite or a boss, on a gold card. Each changes a rule.
@@ -69,7 +69,7 @@ Object.assign(BOONS.kStormGlass,   { name: 'Glass Shard', text: "The first criti
 Object.assign(BOONS.kWhelpScale,   { name: 'Hatchling', text: 'A small whelp follows you. When an enemy attacks, it sometimes spits a spark at it: a little fire damage and Burn.', mod: { whelpSpark: 0.35 } });
 Object.assign(BOONS, {
   kCanary:      { party: true, keep: true, set: true, tier: 2, name: 'Canary',       text: 'In each fight, the bird sings before the first enemy attack. You get double the time to block it.', mod: { canary: 1 } },
-  kHawkFeather: { party: true, keep: true, set: true, tier: 2, name: 'Hawk Feather', text: "The archer's timing windows when she draws are 50% wider.", mod: { tautMore: 0.5 } },
+  kHawkFeather: { party: true, keep: true, set: true, tier: 2, name: 'Hawk Feather', text: "Tess's timing windows when she draws are 50% wider.", mod: { tautMore: 0.5 } },
   kKiteString:  { party: true, keep: true, set: true, tier: 2, name: 'Kite String',  text: 'The first dodge in time each fight gives everyone Haste.', mod: { kiteHaste: 1 } },
   kMistLantern: { party: true, keep: true, set: true, tier: 2, name: 'Mist Lantern', text: 'Every ? stop on the map shows what it is.', run: { reveal: 1 } },
 });

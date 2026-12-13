@@ -50,13 +50,9 @@ function cueHeroHit(id, a, b, x, y, d) {
 // ---- his ultimates' keys: one ember hops from key to key, and is on each as it is to be pressed. A key missed, and it smokes
 function cueEmber(t, L, at, S, lead, a, B) {
   const g = UI.g, n = L.length, edge = Math.round(at[0].y - S / 2) - 1;
-  const where = q => {
-    if (q < L[0]) { const p = (q - L[0] + lead) / lead; return p < 0 ? null : { x: at[0].x - 40 * (1 - p), y: edge - 30 * (1 - p * p) }; }
-    for (let k = 0; k < n - 1; k++) if (q < L[k + 1]) { const p = (q - L[k]) / (L[k + 1] - L[k]); return { x: lerp(at[k].x, at[k + 1].x, p), y: edge - 4 * Math.min(22, 60 * (L[k + 1] - L[k])) * p * (1 - p) }; }
-    const o = (q - L[n - 1]) / 0.2; return o > 1 ? null : { x: at[n - 1].x, y: edge, out: o };
-  };
+  const where = q => { const b = keyPath(q, L, at, lead); if (b) b.y = edge - b.h; return b; };          // (on the key at its moment: js/ui2-fight.js)
   B.forEach((q, k) => { const d = q.pressT != null ? t - q.pressT : q.at != null ? t - q.at : -1; if ((q.grade === 'miss' || q.grade === 'wrong') && d >= 0 && d < 0.5) pressSmoke(at[k].x, edge - 5, d, 0.5); });
-  const b = where(t); if (!b) return; g.save(); if (b.out) g.globalAlpha *= 1 - b.out;
-  const id = Math.floor(t * 9) % 2 ? 'ember' : 'ember2'; for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) pressPose(id, b.x + x, b.y - 6 + y, { how: INK }); pressPose(id, b.x, b.y - 6);
+  t += CUE_AHEAD; const b = where(t); if (!b) return; g.save(); if (b.out) g.globalAlpha *= 1 - b.out;
+  const id = Math.floor(t * 9) % 2 ? 'ember' : 'ember2'; for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) pressPose(id, b.x + x, b.y - 3 + y, { how: INK }); pressPose(id, b.x, b.y - 3);
   g.restore();
 }

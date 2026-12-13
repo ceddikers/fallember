@@ -4,6 +4,7 @@ Things built or written that the user hasn't given a verdict on yet. When a verd
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
 ## Interface
+- **Press timing, clean / good / miss, the flash on enemy hits**, built 2026-12-13 (changelog #press-feedback-2026-12-13): clips in docs/look/feedback. Four new sounds unheard.
 - The archer's, healer's and duelist's presses: each move has its own shape (changelog, #mage-keys). With the mage too: living shapes, a last flourish when every press is clean, misses that go wrong in their own way. The mage's are approved (2026-12-13).
 - **The second spin for a PERFECT level**, built 2026-12-13 (changelog #perfect-second-spin-2026-12-13): film shown, no word on its look yet.
 - **Risk it's two sounds** (the harder wheel coming up, a 0) are unheard. It, the campfire's Skills tile and the swap on the NEW SKILL card were approved 2026-12-13 (changelog #campfire-skills-2026-12-13).
@@ -11,6 +12,7 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 - **Focus by the command list**, built 2026-12-13. The burn into a fight was approved the same day; its sound (introBurn) is unheard.
 
 ## Area 2 foes and bosses
+- **The hit mark (2026-12-13):** asked for "a bit more subtle but effective": the fighter's body flashes red, with a small spark (js/pressfeel.js, `hurtT` in js/view.js). Films in docs/look/hitmark/.
 - **The sounds of area 2's last six elites:** the Ash Mother, Ash Painter, Cloud Eel, Thunder Knight, Hoard Keeper and
   Scaled Lancer. Looks and moves approved 2026-12-13 ("everything is great"); sounds unheard.
 - **Area 2's last two scenes, rewards and balance, built 2026-12-13:** Ash, Her ground, eight keepsakes, the steppe weapons' effects, three
@@ -32,7 +34,7 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 - **The Keg Runner's sounds** are unheard. He was approved 2026-12-13.
 - **The Swarm's sounds** are unheard. It was approved 2026-12-13.
 - **The Lamplighter's sounds** are unheard. He was approved 2026-12-13.
-- **Ember Hills' three** (Coal Toad, Stilt Walker, Hollow Mail): looks approved 2026-12-13, being built.
+- **The Coal Toad's sounds** are unheard. It was approved 2026-12-13.
 - **The Hush Owl's, the Eel-Netter's and the Sawyers' sounds** are unheard. All three were approved 2026-12-13.
 - Mistpine's three looks were approved to build from on 2026-12-13. The other nine designs have no drawings yet.
 
@@ -56,6 +58,8 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 - **The Saint** (third on the same sheet) is her own boss, later, and needs a new sheet that sets her further apart from him.
 
 ## Party and gear
+- **More time to read the keys** (Sophie's spells, ultimates, pair moves; the first ball sets out 0.75 s later): how it feels.
+- **The naming screen, and the introductions** when Sophie, Simon, Tess and Celestia join.
 - **The ten steppe weapon shapes** (js/weapons-ash.js; pictures in docs/look/weapons/). Their effects are wired in after the verdict.
 - **Pair moves:** Night Hunt, Thunderline, Great Bell, Tide Hymn (Rime Spiral and Sunfall are approved).
 - **Ultimate charge modes picked at the Gate (v0.62.0).**

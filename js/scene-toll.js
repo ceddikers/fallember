@@ -45,7 +45,7 @@ const CQ_PICKS = {
 }
 
 const Toll = Object.assign(Object.create(Painter), {
-  NAMES: Object.assign({}, Crossroads.NAMES, { collector: 'THE COLLECTOR' }),
+  NAMES: castTags({ collector: 'THE COLLECTOR' }),
   FIRST: [
     { id: 'see', who: 'mage', mood: 'neutral', text: "There's a man sitting in the middle of the road." },
     { who: 'archer', mood: 'neutral', text: "We can't go round him, it's rock on both sides." },

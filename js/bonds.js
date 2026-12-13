@@ -389,19 +389,19 @@ const BOND_TALKS = {
       { who: 'mage', mood: 'neutral', text: "About who?" },
       { who: 'healer', mood: 'neutral', text: "The other three. You watch everybody, so pick one.",
         ask: [
-          { label: 'The hero', lines: [
+          { label: '{hero}', lines: [
             { who: 'mage', mood: 'neutral', text: "He eats everything you give him. Nobody else can get him to do that." },
             { who: 'healer', mood: 'smile', text: "He's just too tired to argue." },
             { who: 'mage', mood: 'worried', text: "I don't think he's tired. I think he's going somewhere, I just don't know where yet." },
             { who: 'healer', mood: 'neutral', text: "Then we keep him fed until you figure it out." },
           ] },
-          { label: 'The duelist', lines: [
+          { label: 'Simon', lines: [
             { who: 'mage', mood: 'neutral', text: "Does he take the mask off to eat?" },
             { who: 'healer', mood: 'amused', text: "Halfway. Like a lid." },
             { who: 'mage', mood: 'neutral', text: "He's quieter with it off. Nicer, I think." },
             { who: 'healer', mood: 'smile', text: "He's the same either way. He just doesn't know it." },
           ] },
-          { label: 'The archer', lines: [
+          { label: 'Tess', lines: [
             { who: 'healer', mood: 'worried', text: "She doesn't sleep before fights." },
             { who: 'mage', mood: 'worried', text: "She says she does." },
             { who: 'healer', mood: 'tired', text: "That's the only thing she lies about." },
@@ -550,12 +550,12 @@ const BOND_TALKS = {
       { who: 'archer', mood: 'sulking', text: "I mean most of it." },
       { who: 'healer', mood: 'tired', text: "We're both too tired for this.",
         ask: [
-          { label: 'The archer nods off', lines: [
+          { label: 'Tess nods off', lines: [
             { who: 'archer', mood: 'neutral', text: "Most of it... is...", cps: 10 },
             { who: 'healer', mood: 'amused', text: "And she's asleep. In the middle of a sentence." },
             { who: 'healer', mood: 'smile', text: "Not yet. Goodnight." },
           ] },
-          { label: 'The healer nods off', lines: [
+          { label: 'Celestia nods off', lines: [
             { who: 'healer', mood: 'tired', text: "If we just... wait a...", cps: 10 },
             { who: 'archer', mood: 'sulking', text: "Great. Now she's asleep on my arm." },
             { who: 'archer', mood: 'neutral', text: "...Fine. Not yet." },
@@ -582,7 +582,7 @@ const BOND_TALKS = {
 
 // ---------------------------------------------------------------- the bond itself
 const bondSeen = pair => (Bank.story.bonds && Bank.story.bonds.lv && Bank.story.bonds.lv[pair]) || 0;
-const bondNames = pair => pair.split('+').map(k => k === 'hero' ? 'Hero' : KITS[k].name).join(' and ');
+const bondNames = pair => pair.split('+').map(k => k === 'hero' ? '{hero}' : KITS[k].name).join(' and ');
 // the talk due at this fire, if any: { pair, n }
 function bondDue(s) {
   const B = Bank.story.bonds;
@@ -769,4 +769,4 @@ if (typeof RunUI !== 'undefined') {
 }
 
 // (v0.70.5) the duelist with his mask off talks under the same name (portrait row duelistBare)
-if (typeof CampTalk !== 'undefined' && CampTalk.NAMES && !CampTalk.NAMES.duelistBare) CampTalk.NAMES.duelistBare = CampTalk.NAMES.duelist;
+if (typeof CampTalk !== 'undefined' && CampTalk.NAMES && !CampTalk.NAMES.duelistBare) Object.defineProperty(CampTalk.NAMES, 'duelistBare', { get() { return this.duelist; } });

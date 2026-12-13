@@ -514,7 +514,7 @@ const MageFx = {
     const g = UI.g;
     // the spell's name
     const q0 = t - a.t0;
-    if (q0 < 2.4) uiText(a.move.name.toUpperCase(), top.x, top.y + 25, { color: HY.cream, edge: 'line', align: 'center', track: 1 });
+    if (q0 < 2.4 + (a.read || 0)) uiText(a.move.name.toUpperCase(), top.x, top.y + 25, { color: HY.cream, edge: 'line', align: 'center', track: 1 });
     const P = a.blows.filter(q => q.input !== 'auto');          // (v0.14.2: what lands by itself has no key)
     // (v0.15.3) the keys over her head, each spell in its own rhythm (moves.js qte; skillfx.js qteDraw)
     qteDraw(t, a, P, { at: top, hop: true });

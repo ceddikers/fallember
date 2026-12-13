@@ -6,7 +6,7 @@
 // samples are in (or if they can't load) the synthesised bell in js/sfx.js stands in.
 
 SONGS.healBells = {
-  title: 'BELLS', name: "The healer's bell", bpm: 120, barLen: 16, loop: 0, once: true,
+  title: 'BELLS', name: "Celestia's bell", bpm: 120, barLen: 16, loop: 0, once: true,
   sections: [{ name: 'B', bars: 1, build: () => [
     { t: 0, inst: 'gmtubes', m: 74, len: 4, v: 0.5, swell: 0, o: {} },
     { t: 4, inst: 'glock', m: 86, len: 4, v: 0.3, swell: 0, o: {} },

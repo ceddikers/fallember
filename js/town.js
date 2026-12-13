@@ -53,7 +53,7 @@ const GATE_FACE = { hero: ['hero', 'smirk'], mage: ['mage', 'happy'], duelist: [
 // the right of the line, looking left at it; the party on the left, looking right.
 const HEARTH_LINES = [
   { id: 'first', who: 'hero', mood: 'neutral', when: c => c.runs >= 1, text: 'The town at the bottom of the cliff road is pretty much empty now. Only two fires are still lit, the forge and this one.' },
-  { id: 'mage', who: 'mage', mood: 'happy', opens: 'mage', when: c => c.met, text: 'The girl from the shrine ate at this fire tonight. Looks like she\'s staying. From now on, she goes up the road with him.' },
+  { id: 'mage', who: 'mage', mood: 'happy', opens: 'mage', when: c => c.met, text: 'Sophie, the girl from the shrine, ate at this fire tonight. Looks like she\'s staying. From now on, she goes up the road with him.' },
   { id: 'fall', who: 'hero', mood: 'hurt', when: c => !c.won && !c.home, text: 'He fell on the road, and the ember in his sword carried him home again.' },
   { id: 'elite', who: 'charm', mood: 'holdup', opens: 'stall', when: c => c.elites >= 1, text: 'Word got around that one of the big ones on the road is dead. A charm-maker came up from the valley to see it for herself, and she opened a stall by the Gate.' },
   { id: 'print', who: 'smith', mood: 'appraise', when: c => c.prints >= 1, text: 'A blueprint came home in the pack. The smith read it twice and didn\'t give it back.' },
@@ -113,7 +113,7 @@ const Town = {
   // the pieces owned, the best first
   owned(slot) {
     return Bank.gear.filter(p => !slot || GEAR[p.id].slot === slot)
-      .sort((a, b) => SLOTS.indexOf(GEAR[a.id].slot) - SLOTS.indexOf(GEAR[b.id].slot) || GEAR[b.id].rar - GEAR[a.id].rar || b.lv - a.lv || a.uid - b.uid);
+      .sort((a, b) => SLOTS.indexOf(GEAR[a.id].slot) - SLOTS.indexOf(GEAR[b.id].slot) || whoAt(a.id) - whoAt(b.id) || GEAR[b.id].rar - GEAR[a.id].rar || b.lv - a.lv || a.uid - b.uid);
   },
   isWorn(p) { return !!Bank.wearer(p.uid); },
 
@@ -179,7 +179,7 @@ const Town = {
     // (v0.56.0) not another fighter's gear before they have joined
     // (v0.57.6) only what there is a blueprint for (the user: "this menu should not show what we cant craft yet")
     if (m === 'craft') return Object.keys(GEAR).filter(id => !GEAR[id].relic && Bank.knows(id) && (!GEAR[id].who || GEAR[id].who === 'hero' || rosterOpen(GEAR[id].who)) && (!townOpen('stall') || (GEAR[id].slot === 'charm') === (this.from === 'stall')))
-      .sort((a, b) => SLOTS.indexOf(GEAR[a].slot) - SLOTS.indexOf(GEAR[b].slot) || GEAR[a].rar - GEAR[b].rar)
+      .sort((a, b) => SLOTS.indexOf(GEAR[a].slot) - SLOTS.indexOf(GEAR[b].slot) || whoAt(a) - whoAt(b) || GEAR[a].rar - GEAR[b].rar)
       .map(id => ({ gear: id, known: Bank.knows(id), act: () => this.craft(id) }));
     if (m === 'temper') return this.owned().map(p => ({ piece: p, act: () => this.temper(p) }));
     if (m === 'break') return this.owned().filter(p => !GEAR[p.id].relic && !GEAR[p.id].base).map(p => ({ piece: p, act: () => this.breakDown(p) }));
@@ -220,9 +220,9 @@ const Town = {
       const prints = Object.keys(Bank.prints).filter(id => !B.prints[id]), relics = Bank.gear.filter(p => GEAR[p.id].relic && !B.relics.includes(p.id)).map(p => p.id);
       const kinds = Object.keys(Bank.seen).filter(k => Bank.seen[k].met && !B.kinds.includes(k));
       for (const id of ['stall', 'archive']) if (!B.open[id] && townOpen(id)) news.push({ open: id, text: PLACES.find(P => P.id === id).name + ' has opened' });
-      if (!Bank.told.mage && partyOf().includes('mage')) news.push({ open: 'mage', text: 'The mage joins the party' });
+      if (!Bank.told.mage && partyOf().includes('mage')) news.push({ open: 'mage', text: KITS.mage.name + ' joins the party' });
       // (2026-12-10) the others who joined on this run, once each
-      for (const k of ['duelist', 'archer', 'healer']) if (!Bank.told['join_' + k] && rosterOpen(k) && Bank.story['met' + k.charAt(0).toUpperCase() + k.slice(1)]) { Bank.told['join_' + k] = true; news.push({ open: k, text: 'The ' + k + ' joins the party' }); }
+      for (const k of ['duelist', 'archer', 'healer']) if (!Bank.told['join_' + k] && rosterOpen(k) && Bank.story['met' + k.charAt(0).toUpperCase() + k.slice(1)]) { Bank.told['join_' + k] = true; news.push({ open: k, text: KITS[k].name + ' joins the party' }); }
       for (const id of prints) news.push({ gear: id, text: 'Blueprint learned' });
       for (const id of relics) news.push({ gear: id, text: 'A relic, ready to equip' });
       if (kinds.length && townOpen('archive')) news.push({ text: 'Written into the Archive: ' + kinds.map(k => KITS[k].name).join(', ') });
@@ -358,7 +358,8 @@ const Town = {
     TK.start();
     const g = UI.g, w = UIA.now(), m = this.mode, open = UIA.since('town.screen', this.n), selT = TK.selT('town.sel', this.n + ':' + this.sel);
     this.selTime = selT;
-    const title = m === 'kit' || m === 'pick' ? KITS[Bank.who].name.toUpperCase() : TOWN_TITLE[m];
+    const tabs = typeof CraftTabs !== 'undefined' && CraftTabs.shown(this);
+    const title = m === 'kit' || m === 'pick' ? KITS[Bank.who].name.toUpperCase() : tabs ? { craft: 'CRAFT ', temper: 'TEMPER ', break: 'BREAK ' }[m] + CraftTabs.name(CraftTabs.cur).toUpperCase() : TOWN_TITLE[m];
     // (2026-12-05) inside the inn: the user's picture of the Hearth fills the screen. (v0.56.0) It shows the whole party:
     // only once all of them have joined (the user: "the tavern shouldnt show the full party until everyone has joined")
     const hearth = (m === 'hearth' || m === 'home') && PicArt.has('scene.hearth') && autoOpen();
@@ -375,6 +376,7 @@ const Town = {
     else if (m === 'gate') this.drawGate(open, selT);
     else { this.drawRows(t, w, open, selT); this.drawDetail(t, w, open); }
     titleSlab(title, open, { n: 3 });
+    if (typeof CraftTabs !== 'undefined') CraftTabs.draw(this, open);          // (2026-12-13: a tab per fighter, js/ui2-craft.js)
     TK.embers();
     TK.sparks();
     this.drawMsg();
@@ -383,6 +385,7 @@ const Town = {
     const rows = this.rows(), cur = rows[this.sel] || {}, none = !rows.length;
     const verb = none ? null : { town: 'enter', gate: cur.dest ? 'choose' : cur.go ? 'set out' : 'gear', dest: 'choose', kit: 'change', pick: 'equip', charge: 'use it', arts: 'open', art: 'take or leave', party: partyOf().includes(cur.member) ? 'send home' : 'take along', forge: 'open', stall: 'open', craft: 'craft', trade: 'trade', temper: 'temper', break: this.arm ? 'break it' : 'break down', yard: cur.course ? 'start' : 'fight' }[m];
     const pairs = m === 'home' ? [['SPACE', 'go on']] : m === 'store' || m === 'hearth' ? [['SHIFT', 'back'], ['ESC', 'options']] : (none ? [] : [['ARROWS', 'choose']]).concat(verb ? [['SPACE', verb]] : [], this.up() ? [['SHIFT', 'back']] : [['ESC', 'options']]);
+    if (tabs) pairs.splice(1, 0, ['Q', ''], ['E', 'tabs']);
     const say = m === 'home' ? 'Home again. Space goes out to the street.' : m === 'store' ? 'Everything you have brought home.' : m === 'hearth' ? 'The fire, and the tale so far.' : townSay(this, m, none ? null : cur);
     TK.foot(say, pairs, this.denyT);
     TK.version();
@@ -438,7 +441,7 @@ const Town = {
       uiWrap(townSay(this, m, null), x + 18, TK.LIST_TOP + 18, this.LW - 34, { color: HY.dim });
       return;
     }
-    TK.list({ rows: L.rows, x: this.LX, y: L.yOf(L.first), w: this.LW, h: L.h, gap: L.gap, first: L.first, last: L.last, sel: this.sel, selT, open, deny,
+    TK.list({ rows: L.rows, x: this.LX, y: L.yOf(L.first), w: this.LW, h: L.h, gap: L.gap, first: L.first, last: L.last, sel: this.sel, selT, open: typeof CraftTabs !== 'undefined' && CraftTabs.shown(this) ? Math.min(open, UIA.since('craft.tab', CraftTabs.cur) + 0.12) : open, deny,
       dim: r => (r.gear && !r.known) || (m === 'break' && r.piece && this.isWorn(r.piece)) || r.shut || (r.kind && !r.met) || (r.art && !artsKnown(r.who, r.art)) || (r.trade && (Bank.items[r.trade] || 0) < TRADE_N),
       draw: (r, i, x, y, rw, h, on) => townRow(this, m, r, x, y, rw, h, on) });
     // more above or below
@@ -459,18 +462,19 @@ const Town = {
     TK.cmd(items, { x: 22, y: 70, step: 38, stag: 8, slope: -0.05, side: 1, n: 2, n2: m === 'kit' ? 2 : 3, minW: 190, maxW: 286 }, this.sel, selT, open);
   },
   // a piece's name with its rarity's gems, at a baseline
-  pieceName(id, lv, x, y, on) {
-    const G = GEAR[id];
-    uiGems(x + (G.rar - 1) * 5, y - 6, G.rar);
-    return uiText(G.name + (lv ? ' +' + lv : ''), x + G.rar * 5 + 4, y, { color: on ? '#ffffff' : RARITY[G.rar].col });
+  pieceName(id, lv, x, y, on, tile) {          // (2026-12-13: with its picture, js/itemicons.js)
+    return itemLabel(id, x, y, { lv, tile, col: on ? '#ffffff' : undefined });
   },
 
   // A piece in full: name, kind, stats, effect. next: also what the next temper step gives. Returns
   // the y under it.
   drawPiece(id, lv, x, y, w, o = {}) {
     const G = GEAR[id], S = gearStat(G, lv), N = o.next && lv < TEMPER_MAX ? gearStat(G, lv + 1) : null;
-    this.pieceName(id, lv, x, y, false);
-    uiText((G.relic ? 'RELIC  ·  ' : '') + RARITY[G.rar].name.toUpperCase() + ' ' + slotName(G).toUpperCase() + (G.who ? '  ·  ' + KITS[G.who].name.toUpperCase() : ''), x, y + 12, { color: HY.dim, track: 1 });
+    this.pieceName(id, lv, x, y, false, true);
+    // (2026-12-13) what it is and who can equip it, in their colour; armor and charms say anyone
+    const FR = itemFor(id), w0 = uiText(FR.text, x, y + 14, { color: FR.col }) || uiTextW(FR.text);
+    uiText((G.relic ? 'Relic, ' : '') + RARITY[G.rar].name, x + w0 + 8, y + 14, { color: HY.dim });
+    y += 2;
     y += 27;
     for (const k in S) {
       uiText(statText(k, S[k]), x, y, { color: HY.cream });
@@ -491,11 +495,10 @@ const Town = {
     uiText(title, x, y, { color: HY.hot[2], track: 1 }); y += 12;
     for (const [id, n] of needs) {
       const I = ITEMS[id], have = Bank.items[id] || 0;
-      uiGems(x + (I.rar - 1) * 5, y - 6, I.rar);
       // (v0.83.0) the recipe names what it needs, even before one is found (faint until then): no "? ? ?" rows
-      uiText(I.name, x + I.rar * 5 + 4, y, { color: itemHad(id) ? RARITY[I.rar].col : HY.faint });
+      itemLabel(id, x, y, { col: itemHad(id) ? undefined : HY.faint, dim: !itemHad(id) });
       uiText(have + ' / ' + n, x + w, y, { color: have < n ? '#e8503a' : HY.cream, align: 'right' });
-      y += 11;
+      y += 13;
     }
     uiText('Embers', x, y, { color: HY.body });
     // (v0.83.0) the price, then what is at home in brackets ("300 / 25" read backwards)
@@ -564,7 +567,7 @@ const Town = {
         if (p) this.pieceName(p.id, p.lv, x + 46, y, false); else uiText('nothing', x + 46, y, { color: HY.faint });
         y += 12;
       }
-      y += 5; line(); head('THE HERO');
+      y += 5; line(); head(KITS.hero.name.toUpperCase());
       this.drawHero(x, y, H);
     } else if (m === 'gate' && r && r.face) {
       // (v0.57.6) a face picked out: their level and stats, and what they wear
@@ -609,7 +612,7 @@ const Town = {
       // the hero as he would set out; while choosing a piece, what wearing it would change
       let alt = null;
       if (m === 'pick' && r) { const set = SLOTS.map(s => (s === this.slot ? (r.piece || null) : Bank.wornPiece(s))).filter(Boolean).map(p => ({ id: p.id, lv: p.lv })); alt = fighterWith(Bank.who, set); }
-      head(alt ? 'BEFORE > AFTER' : 'THE ' + KITS[Bank.who].name.toUpperCase());
+      head(alt ? 'BEFORE > AFTER' : KITS[Bank.who].name.toUpperCase());
       // (v0.86.1) what it takes the place of
       if (alt) { const was = Bank.wornPiece(this.slot), same = was && r.piece && was.uid === r.piece.uid; uiText(same ? 'Equipped now' : was ? 'Replaces ' + gearName(was) : 'Nothing equipped here now', x, y, { color: HY.dim }); y += 12; }
       if (!alt) y = this.drawLevel(Bank.who, x, y, tw) + 2;
@@ -670,16 +673,16 @@ const Town = {
       const B = itemList(Bank.items);
       if (B.length) uiItems(B.slice(0, 16), x, y, { w: tw, cols: 2 }); else uiWrap('No materials yet.', x, y, tw, { color: HY.faint });
     } else if (m === 'trade' && r) {
-      const A = ITEMS[r.trade], Z = ITEMS[r.to], have = Bank.items[r.trade] || 0, item = (I, yy) => { uiGems(x + (I.rar - 1) * 5, yy - 6, I.rar); uiText(I.name, x + I.rar * 5 + 4, yy, { color: RARITY[I.rar].col }); };
+      const A = ITEMS[r.trade], Z = ITEMS[r.to], have = Bank.items[r.trade] || 0, item = (id, yy) => itemLabel(id, x, yy, { tile: true });
       head('GIVE ' + TRADE_N);
-      item(A, y); uiText(have + ' / ' + TRADE_N, x + tw, y, { color: have < TRADE_N ? '#e8503a' : HY.cream, align: 'right' }); y += 18;
+      item(r.trade, y); uiText(have + ' / ' + TRADE_N, x + tw, y, { color: have < TRADE_N ? '#e8503a' : HY.cream, align: 'right' }); y += 18;
       head('GET 1');
-      item(Z, y); uiText('have ' + (Bank.items[r.to] || 0), x + tw, y, { color: HY.dim, align: 'right' }); y += 18;
+      item(r.to, y); uiText('have ' + (Bank.items[r.to] || 0), x + tw, y, { color: HY.dim, align: 'right' }); y += 18;
       line();
       y = uiWrap('Both come from the ' + KITS[A.from].name + '. A trade costs no embers and cannot be undone.', x, y, tw, { color: HY.body }) + 8;
       // the pieces that ask for what he would get
       const uses = Object.keys(GEAR).filter(id => Bank.knows(id) && (GEAR[id].needs || []).some(n => n[0] === r.to));
-      if (uses.length) { head('USED IN'); for (const id of uses.slice(0, 8)) { this.pieceName(id, 0, x, y, false); y += 11; } }
+      if (uses.length) { head('USED IN'); y += 2; for (const id of uses.slice(0, 7)) { this.pieceName(id, 0, x, y, false); y += 13; } }
     } else if (m === 'archive' && r) {
       const K = KITS[r.kind], S = Object.assign({}, STATS0, K.stats), D = dropsOfFoe(r.kind);
       if (!r.met) {
@@ -720,18 +723,17 @@ const Town = {
         const LO = typeof LORE !== 'undefined' && LORE[r.kind];
         if (LO && ((Bank.lore || {}).archer || []).includes(LO.move)) {
           const has = ((Bank.lore || {}).archer || []).includes(LO.move);
-          uiText('Archer lore', x, y, { color: HY.dim });
+          uiText(KITS.archer.name + "'s lore", x, y, { color: HY.dim });
           uiText(has ? MOVES[LO.move].name + '  (watched: ' + MOVES[LO.from].name + ')' : '? ? ?', x + tw, y, { color: has ? '#b8f08a' : HY.faint, align: 'right' });
           y += 12;
         }
         // (plan 27, lore pages) what the archer has to say about it, once she has studied one (js/archer-notes.js)
-        if (AN) { line(); head("THE ARCHER'S NOTES"); y = uiWrap(AN, x, y, tw, { color: '#b8f08a' }); }
+        if (AN) { line(); head(KITS.archer.name.toUpperCase() + "'S NOTES"); y = uiWrap(AN, x, y, tw, { color: '#b8f08a' }); }
         if (D.length) { line(); head('IT DROPS'); }          // (the Rival drops nothing)
         if (D.length && !D.some(id => r.met.drops[id])) { uiText('Nothing yet.', x, y, { color: HY.faint }); y += 11; }
         for (const id of D.filter(id => r.met.drops[id])) {
           const I = ITEMS[id], seen = r.met.drops[id];
-          uiGems(x + (I.rar - 1) * 5, y - 6, I.rar);
-          uiText(seen ? I.name : '? ? ?', x + I.rar * 5 + 4, y, { color: seen ? RARITY[I.rar].col : HY.faint });
+          itemLabel(id, x, y, { gems: false });
           uiText('have ' + (Bank.items[id] || 0), x + tw, y, { color: HY.dim, align: 'right' });
           uiText(Math.round(dropChance(r.kind, id) * 100) + '% chance', x + tw - 62, y, { color: HY.cream, align: 'right' });          // (2026-12-12, the user: once it has dropped)
           y += 11;
@@ -742,7 +744,8 @@ const Town = {
       if (r.known) {
         const on = this.drawWeaponOn(r.gear, X + W - 58, y + 92, open);
         y = Math.max(this.drawPiece(r.gear, 0, x, y, on ? tw - 104 : tw) + 8, on ? y + 104 : 0); line();
-        this.drawCost(G.needs, G.embers, x, y, tw, 'NEEDS');
+        y = this.drawCost(G.needs, G.embers, x, y, tw, 'NEEDS') + 6;
+        if (typeof CraftTabs !== 'undefined') CraftTabs.compare(this, r.gear, 0, x, y, tw);
       } else {
         uiGems(x + (G.rar - 1) * 5, y - 6, G.rar);
         uiText('? ? ?', x + G.rar * 5 + 4, y, { color: HY.faint });
@@ -869,8 +872,7 @@ const Town = {
       uiText(name, x0, y, { color: HY.dim, track: 1 }); y += 11;
       for (const id of ids) {
         const I = ITEMS[id], n = Bank.items[id] || 0;
-        uiGems(x0 + (I.rar - 1) * 5, y - 6, I.rar);
-        uiText(itemShown(id), x0 + I.rar * 5 + 4, y, { color: n ? RARITY[I.rar].col : HY.faint });          // (v0.56.0)
+        itemLabel(id, x0, y, { text: itemShown(id), col: n ? undefined : HY.faint, dim: !n });          // (v0.56.0)
         uiText(n ? 'x' + n : '-', x0 + colW - 24, y, { color: n ? HY.cream : HY.faint, align: 'right' });
         y += 10;
       }

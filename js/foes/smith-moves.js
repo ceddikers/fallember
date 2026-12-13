@@ -309,7 +309,7 @@ if (typeof ITEMS !== 'undefined' && typeof DROPS_OF !== 'undefined') {
 // it. The mod (tempered: the share for each) is read off the hero's own mods; u.esTmp counts his perfect blocks.
 if (typeof FIGHT_MODS !== 'undefined') FIGHT_MODS.tempered = 0;
 if (typeof BOONS !== 'undefined')
-  BOONS.kTempered = { party: true, keep: true, set: true, tier: 2, name: 'Tempered', text: "The hero's blows hit 6% harder after each perfect block, up to three times. Taking a hit resets it.", mod: { tempered: 0.06 } };
+  BOONS.kTempered = { party: true, keep: true, set: true, tier: 2, name: 'Tempered', text: "{hero}'s blows hit 6% harder after each perfect block, up to three times. Taking a hit resets it.", mod: { tempered: 0.06 } };
 if (typeof BOON_ICONS !== 'undefined') BOON_ICONS.kTempered = [          // (an anvil, a white-hot blade on it, a spark)
   '..........y....', '.........yfy...', '..........y....', '...............', '..wwwwwwwwwf...', '.sssssssssssf..', 'SSSSSSSSSSSS...',
   '.dSSSSSSSSSd...', '...dSSSSSd.....', '....dSSSd......', '....dSSSd......', '...dSSSSSd.....', '..dSSSSSSSd....', '..ddddddddd....', '...............'];

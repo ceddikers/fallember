@@ -110,10 +110,9 @@ Object.assign(Town, {
     if (!D.length) { uiText('Drops no materials.', x, fy, { color: HY.dim }); return; }
     for (const id2 of D) {
       const I = ITEMS[id2], s = destGot(lit, id2);
-      uiGems(x + (I.rar - 1) * 5, fy - 6, I.rar);
-      uiText(s ? destItem(id2) : '? ? ?', x + I.rar * 5 + 4, fy, { color: s ? RARITY[I.rar].col : HY.faint });
+      if (s) itemLabel(id2, x, fy, { text: destItem(id2) }); else { uiGems(x + (I.rar - 1) * 5, fy - 6, I.rar); uiText('? ? ?', x + I.rar * 5 + 4, fy, { color: HY.faint }); }
       uiText(s ? (I.gear ? 'yours' : 'have ' + (Bank.items[id2] || 0)) : 'not found yet', x + tw, fy, { color: s ? HY.dim : HY.faint, align: 'right' });
-      fy += 11;
+      fy += s ? 13 : 11;
     }
   },
 });

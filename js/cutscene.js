@@ -10,7 +10,7 @@
 // A line: { who, mood, text, name } (who: a row of the talk faces; name: what to call them, if not
 // CUTSCENE_NAMES[who]). A panel: { pic, desc, lines }.
 
-const CUTSCENE_NAMES = { hero: 'HIM', mage: 'THE GIRL', master: 'THE SPARRING MASTER' };
+const CUTSCENE_NAMES = castTags({ master: 'THE SPARRING MASTER' });
 // (the lines are a first draft: the story is the user's, docs/plan/done/08 section 1)
 const CUTSCENES = {
   intro: [
@@ -35,7 +35,8 @@ const CUTSCENES = {
     { pic: 'shrine-together', desc: 'The swordsman and the girl mage back to back on the cliff road at sunset, his blade burning, her book open; the Duskwings scatter.',
       lines: [{ who: 'mage', mood: 'surprised', name: 'THE GIRL', text: 'Oh, um, thank you! Sorry, you\'re kind of in a hurry, huh? Where are you going?' },
         { who: 'hero', mood: 'neutral', text: 'Up the road. All the way to the top.' },
-        { who: 'mage', mood: 'determined', name: 'THE GIRL', text: 'Wait, the top? Where the hole is? Okay, so... okay. You\'re probably gonna want someone who can do magic, then.' }] },
+        { who: 'mage', mood: 'determined', name: 'THE GIRL', text: 'Wait, the top? Where the hole is? Okay, so... okay. You\'re probably gonna want someone who can do magic, then. I\'m Sophie.' },
+        { who: 'hero', mood: 'half', text: '{hero}. Come on, then.' }] },
   ],
 };
 
@@ -57,6 +58,7 @@ const Cutscene = {
       const say = l => !ROSTER.includes(l.who) || here.has(l.who) ? l : (l.alt || []).filter(k => here.has(k)).map(k => Object.assign({}, l, { who: k }))[0] || null;
       P = P.map(pn => Object.assign({}, pn, { lines: (pn.lines || []).map(say).filter(Boolean) }));
     }
+    P = P.map(pn => (pn.lines ? Object.assign({}, pn, { lines: pn.lines.map(nameLine) }) : pn));          // (his name in them)
     this.id = id; this.P = P; this.pi = 0; this.li = 0; this.then = then || null;
     this.pt0 = this.lt0 = App.wall;
     if (App.screen !== 'cutscene') uiWipeStart();
@@ -132,7 +134,7 @@ const Cutscene = {
       const face = L.who && TalkFaces.has(L.who), x = 48, w = AW - x - 48, top = AH - BAR - 78;
       if (face) uiTalkBust(L.who, L.mood, false, top);          // (2026-12-11: the cut-out stands on the box)
       uiSlab(24, top, AW - 48, 70, { lean: 12 });
-      if (L.who) uiNameTag(L.name || CUTSCENE_NAMES[L.who] || L.who.toUpperCase(), x, top + 14);
+      if (L.who) uiNameTag(L.name || L.tag || CUTSCENE_NAMES[L.who] || L.who.toUpperCase(), x, top + 14);
       const ink = L.voice === 'ember' ? '#ffc890' : L.who ? HY.cream : '#e8dcc4';          // (v0.49.0) the ember: no name, warm
       // typed so far, wrapped as the whole line will be (so words never jump from one row to the next)
       const rows = uiWrapLines(L.text, w, { color: HY.cream });

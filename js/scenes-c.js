@@ -30,7 +30,7 @@ const SCC_GOLD = ['#5a3a10', '#b07a1c', '#f0c050', '#ffe8a0', '#fff8e0'];
 // ---------------------------------------------------------------- the base
 const SceneC = Object.create(SceneA);
 Object.assign(SceneC, {
-  NAMES: { hero: 'HIM', mage: 'THE GIRL', duelist: 'THE DUELIST', archer: 'THE ARCHER', healer: 'THE HEALER' },
+  NAMES: castTags(),
   RIGHT: {},
   // who is here: the hero always; the others if they are on the run (in the party or on the bench); extra: the
   // scene's own people who join in it (the archer and the healer at the mine)
@@ -45,7 +45,7 @@ Object.assign(SceneC, {
   // only if all of those are here. (A line with no who is the narrator's: always kept.)
   cast(L) {
     return L.filter(l => !l.need || [].concat(l.need).every(k => this.here(k)))
-      .map(l => (!l.who || this.here(l.who) ? l : (l.alt || []).filter(k => this.here(k)).map(k => Object.assign({}, l, { who: k }))[0] || null)).filter(Boolean);
+      .map(l => (!l.who || this.here(l.who) ? l : (l.alt || []).filter(k => this.here(k)).map(k => Object.assign({}, l, { who: k }))[0] || null)).filter(Boolean).map(nameLine);
   },
 
   // ---------------------------------------------------------------- the later members, and the mage
@@ -142,19 +142,19 @@ const MDP = {
 const MineDoorScene = Object.assign(Object.create(SceneC), {
   FIELD: 'mine', EXTRA: ['archer', 'healer'],
   LINES0: [
-    { id: 'back', who: 'healer', mood: 'stern', text: 'Stay on my back. Don\'t let them get between us.' },
-    { id: 'moving', who: 'archer', mood: 'aiming', text: 'I\'m not going anywhere.' },
-    { id: 'tunnel', who: 'healer', mood: 'worried', text: 'There\'s more of them down the tunnel. I can hear them.' },
-    { id: 'left', who: 'archer', mood: 'neutral', text: 'Five arrows left.' },
+    { id: 'back', who: 'healer', mood: 'stern', tag: 'THE HEALER', text: 'Stay on my back, Tess. Don\'t let them get between us.' },
+    { id: 'moving', who: 'archer', mood: 'aiming', tag: 'TESS', text: 'I\'m not going anywhere, Celestia.' },
+    { id: 'tunnel', who: 'healer', tag: 'CELESTIA', mood: 'worried', text: 'There\'s more of them down the tunnel. I can hear them.' },
+    { id: 'left', who: 'archer', tag: 'TESS', mood: 'neutral', text: 'Five arrows left.' },
     { id: 'see', who: 'mage', mood: 'surprised', text: 'Okay, so, there\'s people down there, and... oh no, those are Tuskers.' },
     { id: 'three', who: 'hero', mood: 'neutral', text: 'Three of them.' },
     { id: 'good', who: 'duelist', mood: 'smirk', text: 'She hasn\'t missed once. I took a year to get that good.', need: 'duelist' },
-    { id: 'help', who: 'archer', mood: 'determined', text: 'You with the sword. Help us or move.' },
-    { id: 'more', who: 'healer', mood: 'worried', text: 'They\'re coming out of the tunnel!' },
+    { id: 'help', who: 'archer', tag: 'TESS', mood: 'determined', text: 'You with the sword. Help us or move.' },
+    { id: 'more', who: 'healer', tag: 'CELESTIA', mood: 'worried', text: 'They\'re coming out of the tunnel!' },
   ],
   BRANCH0: [
-    [{ id: 'gotL', who: 'hero', mood: 'determined', text: 'I\'ve got the left one.', pre0: 0.2 }, { id: 'now', who: 'healer', mood: 'stern', text: 'Good. Now hit it!', pre: 0.1 }],
-    [{ id: 'door', who: 'hero', mood: 'determined', text: 'I\'ve got the tunnel.', pre0: 0.2 }, { id: 'hold', who: 'healer', mood: 'stern', text: 'Then hold it there!', pre: 0.4 }, { id: 'run', who: 'archer', mood: 'grin', text: 'They\'re running.', pre: 0.3 }],
+    [{ id: 'gotL', who: 'hero', mood: 'determined', text: 'I\'ve got the left one.', pre0: 0.2 }, { id: 'now', who: 'healer', tag: 'CELESTIA', mood: 'stern', text: 'Good. Now hit it!', pre: 0.1 }],
+    [{ id: 'door', who: 'hero', mood: 'determined', text: 'I\'ve got the tunnel.', pre0: 0.2 }, { id: 'hold', who: 'healer', tag: 'CELESTIA', mood: 'stern', text: 'Then hold it there!', pre: 0.4 }, { id: 'run', who: 'archer', tag: 'TESS', mood: 'grin', text: 'They\'re running.', pre: 0.3 }],
   ],
   field() { return 'mine'; },
   song() { return 'event'; },
@@ -765,7 +765,7 @@ const NestScene = Object.assign(Object.create(SceneC), {
     { id: 'eats', who: 'archer', mood: 'neutral', text: 'Everything up here eats them.' },
     { id: 'pay', who: 'duelist', mood: 'neutral', text: 'That\'s a lot of embers. The smith would pay double.' },
     { id: 'no', who: 'healer', mood: 'stern', text: 'No.', need: ['healer', 'duelist'] },
-    { id: 'tuck', text: 'The healer pulls the wing back down over the nest and tucks the edge in.' },
+    { id: 'tuck', text: 'Celestia pulls the wing back down over the nest and tucks the edge in.' },
     { id: 'leave', who: 'healer', mood: 'stern', text: 'Leave them. All of them.' },
     { id: 'only', who: 'duelist', mood: 'neutral', text: 'I was only saying.', need: ['duelist', 'healer'] },
     { id: 'none', text: 'Nobody takes one. On the way down, the storm thins out and drifts off.' },
@@ -777,7 +777,7 @@ const NestScene = Object.assign(Object.create(SceneC), {
     this.kinds = ['mage', 'duelist', 'archer', 'healer'].filter(k => this.here(k));
     this.lifter = ['healer', 'archer', 'mage', 'duelist'].find(k => this.here(k)) || 'hero';
     if (this.lifter !== 'healer') {
-      const who = { archer: 'The archer lets', mage: 'The girl lets', duelist: 'The duelist lets', hero: 'He lets' }[this.lifter];
+      const who = { archer: 'Tess lets', mage: 'Sophie lets', duelist: 'Simon lets', hero: 'He lets' }[this.lifter];
       this.SCRIPT = this.SCRIPT.map(l => (l.id === 'tuck' ? Object.assign({}, l, { text: who + ' the wing back down over the nest and tucks the edge in.' }) : l));
     }
   },

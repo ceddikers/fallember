@@ -610,7 +610,7 @@ const PartyFx = {
       const S = seg(i), d = Math.max(0, tt - S.s0) * S.v;
       return d < S.d1 ? S.p0 + Math.sign(S.e - S.p0) * d : S.e + Math.sign(Z[i] - S.e) * (d - S.d1);
     };
-    const showBar = cur && t >= Ls[0] - T0 / 2 - 0.15;
+    const showBar = cur && t >= Ls[0] - T0 / 2 - 0.35;          // (2026-12-13: was 0.15, which left 0.39 s to see it; the needle's own run is the same)
     if (!(showBar || a.done)) return;
     // the bar: an ink slab, a dark violet bed, the track
     uiBox(bx - A - 4, byy - 6, 2 * A + 9, 13, '#0a0607');

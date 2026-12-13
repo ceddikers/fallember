@@ -481,13 +481,15 @@ function qteDraw(t, a, P, o0) {
     if (prevDone === null) break;                                        // (the set before is still up)
     // (v0.56.4) o.atFor(B): a group's own anchor (an ultimate's cut keys wait where he will strike, not on him as he runs)
     const o = o0.atFor ? Object.assign({}, o0, { at: o0.atFor(B) || o0.at }) : o0;
-    const show = Math.max(gi ? prevDone + QTE_STEP : a.t0, B[0].L - lead - POP * (n - 1)), deck = false, ox = 0;
+    // (2026-12-13) b.read: this row's keys come up when they always did, and what goes along them sets out that much later
+    const rd = B[0].read || 0, show = Math.max(gi ? prevDone + QTE_STEP : a.t0, B[0].L - rd - lead - POP * (n - 1)), deck = false, ox = 0;
     if (t < show) break;
+    const ld = Math.min(lead, B[0].L - show);           // (2026-12-13: a first key due sooner than that: what comes to it sets out from the same height, and falls faster)
     const ds = B.map(qteDone), gDone = ds.every(d => d !== null) ? Math.max(...ds) : null, last = gi === groups.length - 1;
     // (a set done stays up a moment to show how it went, rising and flickering out, well before the next)
     // (o0.hop: gone before the next set's first key comes up, never under it)
     const nx = RS && gDone !== null && groups[gi + 1] && P[groups[gi + 1][0]];
-    const hideAt = gDone === null ? Infinity : Math.min(gDone + 0.3, nx ? Math.max(gDone + QTE_STEP, nx.L - lead - POP * (groups[gi + 1].length - 1)) : Infinity);
+    const hideAt = gDone === null ? Infinity : Math.min(gDone + 0.3, nx ? Math.max(gDone + QTE_STEP, nx.L - (nx.read || 0) - lead - POP * (groups[gi + 1].length - 1)) : Infinity);
     if (gDone === null && a.done) break;
     prevDone = gDone;
     // where each key of the group stands
@@ -496,9 +498,9 @@ function qteDraw(t, a, P, o0) {
       : { x: o.at.x + ox + (j - (n - 1) / 2) * (S + (RS ? 11 : 5)), y: o.at.y };
     const keysOver = [];                                                 // (the keys, drawn over all the frames)
     B.forEach((b, j) => {
-      const appear = show + j * POP, p = pos(j), graded = b.grade && b.at !== null, ok = b.grade === 'clean' || b.grade === 'good';
+      const appear = show + j * POP, p = pos(j), judged = b.pressT != null ? b.pressT : b.at, graded = b.grade && judged != null, ok = b.grade === 'clean' || b.grade === 'good';
       if (t >= appear) right = Math.max(right, p.x + (deck ? 8 : 0));
-      if (graded && t - b.at < 0.3 && (!word || b.at > word.b.at)) word = { b, ok, y: p.y, x: RS ? pos(n - 1).x : null };
+      if (graded && t - judged < CUE_WORD && (!word || judged > word.at)) word = { b, at: judged, y: p.y, x: RS ? pos(n - 1).x : null };          // (2026-12-13: said as the key is pressed; an early one used to wait for its moment)
       if (t < appear || t >= hideAt) return;
       if (graded && gDone !== null && Math.floor((t - gDone) * 30) % 2 && t - gDone > 0.18) return;          // (goes out in a flicker)
       const x = Math.round(p.x), y = Math.round(p.y - (graded && gDone !== null ? (t - gDone) * 20 : 0)), now = b === cur;
@@ -513,10 +515,10 @@ function qteDraw(t, a, P, o0) {
       // a wrong key, or one out of time: the square shakes side to side
       const shk = graded && !ok && pd < 0.2 ? (Math.floor(pd * 40) % 2 ? 2 : -2) * (pd < 0.1 ? 1 : 0.5) : 0, G1 = UI.g;
       G1.save(); G1.translate(Math.round(shk), 0);
-      if (pd < 0.24) cueBurst(x, y, S, pd, b.grade);
+      { const bd = graded ? t - judged : 9; if (bd < 0.4) cueBurst(x, y, S, bd, b.grade); }
       // (plan 40) the key is a tilted coal slab with its letter large; cream in the judge's clean window; gold, cream or
       // grey once judged, with a white cut across it
-      cueKey(x, y + pop2, S, { letter: graded ? (b.key && SPELL_KEYS.includes(b.key) ? b.key : '') : b.input, grade: graded ? b.grade : null, now: cueNow(a, b, t), next: now, pd, deck });
+      cueKey(x, y + pop2, S, { letter: graded ? (b.key && SPELL_KEYS.includes(b.key) ? b.key : '') : b.input, grade: graded ? b.grade : null, now: RS ? !graded && t + CUE_AHEAD >= b.L : cueNow(a, b, t), next: now, pd: graded ? t - judged : pd, deck });          // (2026-12-13, hop: it lights as the shape lands on it, not before: the two used to disagree by 70-100 ms)
       G1.restore();
       });
       if (!graded && b.pressT === null) {
@@ -537,8 +539,8 @@ function qteDraw(t, a, P, o0) {
       }
     });
     keysOver.forEach(d => d());
-    if (RS && a.actor.kind !== 'mage') { if (t < hideAt) (a.actor.kind === 'hero' ? cueEmber : cueGlide)(t, B.map(b => b.L), B.map((b, j) => pos(j)), S, lead, a, B); }          // (2026-12-13: Last Curtain, Daybreak)
-    else if (RS && !a.done && t < hideAt) { const c = B.find(b => b.L > t - 0.1) || B[n - 1]; const el = c.def.el || a.move.el || a.move.echo, id = a.id in HOP_LOOK ? a.id : Object.keys(HOP_LOOK).find(k => MOVES[k] === a.move); cueHop(t, B.map(b => b.L), B.map((b, j) => pos(j)), S, lead, el, HOP_LOOK[id] || HOP_EL[el] || 'wisp', B); }
+    if (RS && a.actor.kind !== 'mage') { if (t < hideAt) (a.actor.kind === 'hero' ? cueEmber : cueGlide)(t, B.map(b => b.L), B.map((b, j) => pos(j)), S, ld, a, B); }          // (2026-12-13: Last Curtain, Daybreak)
+    else if (RS && !a.done && t < hideAt) { const c = B.find(b => b.L > t - 0.1) || B[n - 1]; const el = c.def.el || a.move.el || a.move.echo, id = a.id in HOP_LOOK ? a.id : Object.keys(HOP_LOOK).find(k => MOVES[k] === a.move); cueHop(t, B.map(b => b.L), B.map((b, j) => pos(j)), S, ld, el, HOP_LOOK[id] || HOP_EL[el] || 'wisp', B); }
     // (2026-12-13) every press of the move clean: the whole row does one last thing together
     if (RS && last && gDone !== null && P.every(q => q.grade === 'clean')) {
       const one = n === 1, X = one ? [-24, 0, 24].map(dx => pos(0).x + dx) : B.map((b, j) => pos(j).x), y0 = pos(0).y, d = t - gDone - 0.04;
@@ -554,7 +556,7 @@ function qteDraw(t, a, P, o0) {
   }
   if (word && word.x === null) word.x = right;
   // how the last key was judged, out to the side, clear of the closing frame
-  if (word) cueWord(qteWord(word.b.grade), Math.round(word.x + 22), Math.round(word.y - 5), word.b.grade, t - word.b.at);
+  if (word) cueWord(qteWord(word.b.grade), Math.round(word.x + 22), Math.round(word.y - 5), word.b.grade, t - word.at);
 }
 
 // the cutscene's colours for the later party members' ultimates (v0.26.0)
@@ -654,7 +656,7 @@ const HeroFx = {
   // (v0.56.4) When an ultimate's camera starts across from the one using it to the fight, from the start of the move: no
   // earlier than its charge keys are done (exitAt), and with the 0.3 s pan finished 0.35 s before the next key to press.
   panAt(a) {
-    const base = this.ult && this.ult.mage ? 1.25 : (a.move.dashAt || 1.3) - 0.05, after = this.exitAt(a) - a.t0;
+    const base = this.ult && this.ult.mage ? 1.25 : (a.move.dashAt ? a.move.dashAt + (a.dashMore || 0) : 1.3) - 0.05, after = this.exitAt(a) - a.t0;
     // the keys' moments: no key from 0.12 s before the pan (its late window) to 0.35 s after it ends
     const keys = a.blows.filter(b => b.input !== 'auto').map(b => b.L - a.t0), ok = s => !keys.some(k => k >= s - 0.12 && k <= s + 0.65);
     const want = Math.max(base, after);
@@ -1059,7 +1061,7 @@ const HeroFx = {
   // move's qte says. The bar keeps a short label of what is being pressed and the hits so far.
   drawPrompts(t, H) {
     const U = this.ult, a = U.a, y = AH - H + 12;
-    if (H < 30 || a.pc || (a.move.pair && !a.blows.some(b => b.input !== 'auto'))) return;          // (v0.74.0: a pair move's keys were all pressed before it began)
+    if (a.pc || (a.move.pair && !a.blows.some(b => b.input !== 'auto'))) return;          // (v0.74.0: a pair move's keys were all pressed before it began)
     const P = a.blows.filter(b => b.input !== 'auto'), cur = !a.done ? a.blows[a.bi] : null;
     const v = View.of(a.actor);
     // (plan 17, the archer's charge to perfect) a hold with a notch has her tension bar instead of a key square
@@ -1074,6 +1076,7 @@ const HeroFx = {
     const atFor = dash || pv ? B => (pv && B.some(b => b.def.pairRune != null) ? View.toUI(pv.x, pv.y + (pv.lift || 0) - (pv.art.tall || 40) - 16) : !dash || B.some(b => b.def.beat) ? null : View.toUI(st.x, a.actor.y - (v.art.tall || 40) - 16)) : null;
     // (v0.86.1) every key square stands at the one press place now (it used to ride on him, and pinning it took two fixes)
     if (v && v.p) qteDraw(t, a, P.filter(b => b.def.notch == null), (['mage', 'duelist', 'healer'].includes(a.actor.kind) || (a.actor.kind === 'hero' && typeof cueEmber === 'function')) && !a.move.pair ? { at: { x: View.cueSpot().x, y: 132 }, hop: true } : { at: View.cueSpot() });
+    if (H < 30) return;          // (2026-12-13: the keys are up before the bar is; the duelist's first had 0.42 s)
     if (cur) {
       // (v0.70.2) a pair move's own cuts between the keys (the arrow hops, the flurry in the wave) keep the count of keys so far
       const cuts = P.filter(q => !q.def.beat), label = cur.input === 'auto' && a.partner ? `${U.a.move.ultWord || 'CUT'} ${Math.max(1, P.filter(q => q.L <= cur.L).length)} / ${P.length}`

@@ -17,10 +17,10 @@ const ASH_BOONS = {
   longKindle:  { party: true, tier: 2, set: true, name: 'Long Kindle',     text: 'Kindle lasts 1 more turn.', mod: { longKindle: 1 } },
   twoByTwo:    { party: true, tier: 2, set: true, name: 'Two by Two',      text: 'Pair moves hit 15% harder.', mod: { twoByTwo: 0.15 } },
   brightProud: { party: true, tier: 2, set: true, name: 'Bright and Proud', text: 'A Kindled fighter takes 15% less damage.', mod: { brightProud: 0.15 } },
-  hotHands:    { for: 'hero',    tier: 2, set: true, name: 'Hot Hands',  text: 'The hero hits 8% harder for each Burn on him.', mod: { hotHands: 0.08 } },
-  rainCharm:   { for: 'mage',    tier: 2, set: true, name: 'Rain Charm', text: "The mage's water spells put out Burn on the whole party when they land in time.", mod: { rainCharm: 1 } },
-  conductor:   { for: 'duelist', tier: 2, set: true, name: 'Conductor',  text: 'When the duelist blocks a hit perfectly, the attacker gets a Mark.', mod: { conductor: 1 } },
-  coolHands:   { for: 'healer',  tier: 1, set: true, name: 'Cool Hands', text: 'Each heal from the healer also takes 1 Burn or 1 Static off whoever she heals.', mod: { coolHands: 1 } },
+  hotHands:    { for: 'hero',    tier: 2, set: true, name: 'Hot Hands',  text: '{hero} hits 8% harder for each Burn on him.', mod: { hotHands: 0.08 } },
+  rainCharm:   { for: 'mage',    tier: 2, set: true, name: 'Rain Charm', text: "Sophie's water spells put out Burn on the whole party when they land in time.", mod: { rainCharm: 1 } },
+  conductor:   { for: 'duelist', tier: 2, set: true, name: 'Conductor',  text: 'When Simon blocks a hit perfectly, the attacker gets a Mark.', mod: { conductor: 1 } },
+  coolHands:   { for: 'healer',  tier: 1, set: true, name: 'Cool Hands', text: 'Each heal from Celestia also takes 1 Burn or 1 Static off whoever she heals.', mod: { coolHands: 1 } },
 };
 for (const id in ASH_BOONS) BOONS[id] = Object.assign({ area: 2 }, ASH_BOONS[id]);
 // only once what they work on is there: a pair move learned (Two by Two), Kindle unlocked (Long Kindle, Bright and Proud)

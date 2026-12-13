@@ -136,6 +136,8 @@
       else if (her) SC.sel = Q.get('painter') ? (Q.get('painter') === 'fight' ? 1 : 0) : avg >= 6 ? 1 : 0; else SC.sel = Q.get('sable') === '1' || avg >= 8 ? 0 : 1;
       if (him || RoadEv.id === 'collector') { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
     }
+    // (2026-12-13) a campfire's skills page: out of it again, back to Rest or Sleep
+    if (App.screen === 'run' && typeof CampSkills !== 'undefined' && CampSkills.on) { CampSkills.back(); RunUI.sel = 0; }
     if (now - lastKey > 900) {
       if (stuck > 20000 && stuck < 21000) R.stuck.push('slow: ' + state);
       key(stuck > 15000 && ((stuck / 900) | 0) % 3 === 0 ? 'ArrowDown' : 'Space'); lastKey = now;

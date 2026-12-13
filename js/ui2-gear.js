@@ -34,7 +34,9 @@ const G2 = {
   at(x, y) { const L = this.R.length ? this.R : this.Rp; for (let i = L.length - 1; i >= 0; i--) { const q = L[i]; if (x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) return q; } return null; },
 
   party() { return ['hero'].concat(partyOf()); },
+  only: null,          // (2026-12-13) one tab alone (a campfire's skills)
   tabs(who) {
+    if (this.only) return [this.only];
     const od = OD_KITS[who] && OD_KITS[who].filter(id => odKnown(who, id)).length > 1;
     return SLOTS.concat(ARTS[who] ? ['skills'] : [], od ? ['charge'] : []);
   },
@@ -143,6 +145,7 @@ const G2 = {
   key(T, code) {
     if (code === 'Escape') { Options.open = true; Sfx.play('ui'); return true; }
     if (DODGE_KEYS.has(code) || code === 'Backspace') { if (T.hold) { T.hold = null; T.say('Swap cancelled.'); Sfx.play('uiBack'); return true; } T.back(); return true; }
+    if (this.only && (code === 'KeyQ' || code === 'KeyE')) return this.party().length > 1 ? this.whoStep(T, code === 'KeyE' ? 1 : -1) : true;
     if (code === 'KeyQ' || code === 'KeyE') return this.tabStep(T, code === 'KeyE' ? 1 : -1);
     if (code === 'Tab') return this.whoStep(T, 1);
     const rows = T.rows(), n = rows.length, sk = T.tab === 'skills';
@@ -216,7 +219,7 @@ const G2 = {
     if (T.tab === 'skills') this.skills(T, who, CX, 84, tabOpen, TH);
     else this.list(T, who, CX, 84, tabOpen, TH);
     titleSlab(name, open, { n: 3 });
-    TK.embers();
+    if (!this.only) TK.embers();
     if (this.burstKey) { const q = this.R.find(r => r.key === this.burstKey); if (q) Sparks.burst(q.x + q.w * 0.7, q.y + q.h / 2, 12, TH.lean, [HOT[0], HOT[1], HOT[2]]); this.burstKey = null; }
     TK.sparks();
     T.drawMsg();
@@ -284,7 +287,7 @@ const G2 = {
   tabsRow(T, who, x, y, open) {
     const g = UI.g, L = this.tabs(who), k = ease(open - 0.1, 0.25);
     let X = x + Math.round((1 - k) * 30);
-    uiText('Q', X, y + 13, { color: HY.dim }); X += 10;
+    if (!this.only) { uiText('Q', X, y + 13, { color: HY.dim }); X += 10; }
     for (const tab of L) {
       const s = this.tabName(tab, who), w = uiTextW(s, { track: 1 }) + 22, on = tab === T.tab, over = !on && mouseIn(X, y, w, 20);
       if (on) { slab(g, X + 3, y + 3, w, 20, 6, '#05040a'); blade(g, X, y, w, 20, 6, 0, steel); }
@@ -294,7 +297,7 @@ const G2 = {
       this.rect(X, y, w, 20, { k: 'tab', tab });
       X += w + 4;
     }
-    uiText('E', X + 2, y + 13, { color: HY.dim });
+    if (!this.only) uiText('E', X + 2, y + 13, { color: HY.dim });
   },
 
   // a gear tab or the charge tab: a list (scrolls by wheel, keys or its arrows) and the chosen one's card
@@ -460,7 +463,7 @@ const G2 = {
     else if (tab === 'charge') say = 'How their ultimate ring fills. Space: use this one.';
     else say = r && r.off ? 'Take it off. The slot stays empty.' : 'Point at a piece to compare it. Space or click: equip it.';
     const verb = sk ? (T.hold ? 'swap' : T.col === 0 ? 'equip' : 'take off') : tab === 'charge' ? 'use it' : 'equip';
-    const pairs = [['ARROWS', 'choose'], ['SPACE', verb], ['Q', ''], ['E', 'tabs']].concat(many ? [['TAB', 'fighter']] : [], [['SHIFT', T.hold ? 'cancel' : 'back']]);
+    const pairs = [['ARROWS', 'choose'], ['SPACE', verb]].concat(this.only ? [] : [['Q', ''], ['E', 'tabs']], many ? [['TAB', 'fighter']] : [], [['SHIFT', T.hold ? 'cancel' : 'back']]);
     TK.foot(say, pairs, T.denyT);
   },
 };
@@ -485,6 +488,36 @@ if (typeof Town !== 'undefined') (function () {
   Town.click = function (x, y, button) { return this.mode === 'kit' ? G2.down(this, x, y, button) : tClick.call(this, x, y, button); };
   Town.hover = function (x, y) { return this.mode === 'kit' ? G2.hover(this, x, y) : tHover.call(this, x, y); };
   Town.draw = function (t) { return this.mode === 'kit' ? withTheme(Bank.who, () => G2.draw(this, t)) : tDraw.call(this, t); };
+})();
+
+// (2026-12-13) The Gate's skills page at a campfire. The user: "should we able to let players change abilities mid run at a
+// campfire?" A skill learned on the road had to wait for town when its fighter's skills were full. Gear stays at the Gate.
+const CampSkills = {
+  on: false, tab: 'skills', mode: 'kit', col: 0, sel: 0, hold: null, n: 0, t0: 0, msg: null, denyT: undefined, backDir: 0, gfirst: 0,
+  open() {
+    const P = runKinds(Run.s).filter(artsChoice);
+    this.on = true; this.n++; this.t0 = App.wall; this.msg = null; this.tab = 'skills'; G2.only = 'skills'; G2.drag = null;
+    Fresh.clear(); Bank.who = P.find(k => Fresh.any('art.' + k + '.')) || P[0] || 'hero';
+    G2.enterTab(this); UIA.v['town.screen'] = undefined; Sfx.play('ui');
+  },
+  shut() {
+    for (const k of runKinds(Run.s)) for (const id of ARTS[k] ? ARTS[k].skills.concat(ARTS[k].ults) : []) if (Fresh.is('art.' + k + '.' + id) && artsKnown(k, id)) Fresh.look('art.' + k + '.' + id);
+    Fresh.clear(); this.on = false; this.hold = null; G2.only = null; G2.drag = null; Bank.who = 'hero'; },
+  back() { this.shut(); Sfx.play('uiBack'); UIA.v['run.screen'] = RunUI.n = (RunUI.n || 0) + 1; UIA.t['run.screen'] = UIA.now() - 0.1; return true; },
+  say(text) { this.msg = { text, t0: App.wall }; },
+  no(text) { this.say(text); this.denyT = UIA.now(); Sfx.play('deny'); },
+  drawMsg() { const a = this.msg ? App.wall - this.msg.t0 : 9; if (a < 1.8) TK.msg(this.msg.text, a, 34); },
+  rows() { return G2.rows(this); },
+  owned() { return []; },
+};
+if (typeof RunUI !== 'undefined') (function () {
+  const C = CampSkills, b = { key: RunUI.key, hover: RunUI.hover, click: RunUI.click, draw: RunUI.draw, open: RunUI.open };
+  RunUI.key = function (code) { return C.on ? G2.key(C, code) : b.key.call(this, code); };
+  RunUI.hover = function (x, y) { return C.on ? G2.hover(C, x, y) : b.hover.call(this, x, y); };
+  RunUI.click = function (x, y, button) { return C.on ? G2.down(C, x, y, button) : b.click.call(this, x, y, button); };
+  RunUI.draw = function (t) { return C.on ? withTheme(Bank.who, () => G2.draw(C, t)) : b.draw.call(this, t); };
+  RunUI.open = function (mode) { if (C.on) C.shut(); return b.open.call(this, mode); };
+  window.addEventListener('mouseup', e => { if (e.button === 0 && G2.drag && C.on && App.screen === 'run') { const D = G2.drag; G2.up(C, D.x, D.y); } });
 })();
 
 // (plan 41) a fighter's page in the run menu (PARTY) takes their colours too

@@ -120,6 +120,14 @@ const HUB_ICONS = {
     P.line(25, 25, 28, 28, '#3a5a8a', 2); P.line(7, 25, 4, 28, '#8a2a2a', 2);
     P.ell(28.5, 28.5, 1.5, 1.5, '#c8904a'); P.ell(3.5, 28.5, 1.5, 1.5, '#c8904a');
   },
+  // an open book, a flame over its pages
+  skills: P => {
+    P.tri(3, 14, 16, 18, 3, 28, '#8a2a2a'); P.tri(29, 14, 16, 18, 29, 28, '#6a1c20'); P.rect(3, 26, 27, 3, '#5a181c');
+    for (let x = 4; x < 16; x++) { const y = 13 + Math.round((x - 4) * 0.3); P.rect(x, y, 1, 12, x < 13 ? '#f4e6c8' : '#cbb48c'); P.rect(32 - x, y, 1, 12, x < 13 ? '#e6d2a8' : '#b89a70'); }
+    for (const y of [17, 20, 23]) { P.line(6, y, 12, y + 1.6, '#9a7a54'); P.line(26, y, 20, y + 1.6, '#8a6a48'); }
+    P.rect(16, 16, 1, 12, '#4a1216');
+    hubFlame(P, 16, 14, 5, 13, ['#fff2cc', '#ffc062', '#ff7a2a', '#c8401c']);
+  },
   // two speech bubbles
   talk: P => {
     P.ell(12, 12, 10, 7, ['#fff4dc', '#e6d6b8', '#b8a688']); P.tri(6, 16, 11, 17, 4, 23, '#e6d6b8');
@@ -162,9 +170,9 @@ function hubIcon(id) {
 function hubSec(mode, r) {
   if (mode === 'shop') return r.boon ? 'boons' : r.label === 'Leave' ? 'leave' : 'supplies';
   const l = r.label || '';
-  return l.startsWith('Sleep') ? 'sleep' : l.startsWith('Rest') ? 'rest' : l.startsWith('Train') ? 'train' : l === 'Talk' ? 'talk' : l === 'Go home' ? 'home' : 'other';
+  return l.startsWith('Sleep') ? 'sleep' : l.startsWith('Rest') ? 'rest' : l.startsWith('Train') ? 'train' : l === 'Talk' ? 'talk' : l === 'Skills' ? 'skills' : l === 'Go home' ? 'home' : 'other';
 }
-const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 'Rest', train: 'Train', talk: 'Talk', home: 'Go home', sleep: 'Sleep' };
+const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 'Rest', train: 'Train', talk: 'Talk', skills: 'Skills', home: 'Go home', sleep: 'Sleep' };
 
 (function () {
   const base = { rows: RunUI.rows, rule: RunUI.rule, key: RunUI.key, hover: RunUI.hover, click: RunUI.click, drawChoices: RunUI.drawChoices, open: RunUI.open };
@@ -281,6 +289,7 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
         const name = (HUB_NAMES[tile.id] || tile.id).toUpperCase(), ny = iy + 48 + 11;
         uiText(name, cx, ny, { color: on ? HOT[0] : CREAM, align: 'center', track: 1 });
         // a short line under the name: how many there are, or what it costs
+        if (tile.id === 'skills' && runArtsNew(s)) Fresh.draw(b.x + b.w - 2, yy + 11);
         const tag = this.tileTag(tile);
         if (tag && b.h > 90) uiText(tag.text, cx, ny + 13, { color: tag.col || (on ? HY.gold : HY.dim), align: 'center' });
         g.restore();
@@ -315,6 +324,7 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
       }
       if (tile.id === 'train') return [{ text: 'Learn one boon at random. Then you move on' }];
       if (tile.id === 'talk') return [{ text: 'Hear what the others have to say. Free' }];
+      if (tile.id === 'skills') return [{ text: 'Change which skills each fighter carries. Free' }];
       if (tile.id === 'home') return [{ text: 'End the run here and keep everything in the pack' }];
       return [{ text: r.label || '' }];
     },

@@ -87,6 +87,11 @@ const artsKnown = (kind, id) => typeof Levels === 'undefined' || Levels.knows(ki
 // (v0.86.0, plan 34) is there a choice to make: more skills learned than they can carry, or a second ultimate. The
 // Gate shows its Arts row only then.
 function artsChoice(kind) { const A = ARTS[kind]; return !!A && (A.skills.filter(id => artsKnown(kind, id)).length > A.max || A.ults.filter(id => artsKnown(kind, id)).length > 1); }
+// (2026-12-13) The user, on changing skills at a campfire: yes. The fire shows its Skills tile once someone on the run
+// has that choice (it opens CampSkills, js/ui2-gear.js), and runArtsNew marks one nobody has looked at yet.
+const runKinds = s => ['hero'].concat((s.party || []).map(p => p.kind));
+const runArtsChoice = s => typeof CampSkills !== 'undefined' && runKinds(s).some(artsChoice);
+const runArtsNew = s => typeof Fresh !== 'undefined' && runKinds(s).some(k => artsChoice(k) && Fresh.any('art.' + k + '.'));
 // what a fighter carries now: { skills, ult }. Only what they have learned; a skill learned since the loadout was
 // chosen fills an empty place by itself.
 function artsOf(kind) {
@@ -110,6 +115,8 @@ function applyArts() {
     for (const r in ARTS_ROLES[k]) KITS[k][r] = L.skills.includes(ARTS_ROLES[k][r]) ? ARTS_ROLES[k][r] : null;
   }
 }
+// one skill out, another in its place
+function artsSwap(kind, out, id) { if (!artsToggle(kind, out)) return false; return artsOf(kind).skills.includes(id) || artsToggle(kind, id); }
 // take a skill along or leave it (false: no room, it would leave none, or it isn't learned yet); an ultimate replaces the other
 function artsToggle(kind, id) {
   const A = ARTS[kind], L = artsOf(kind);

@@ -43,6 +43,21 @@ has just cleared area 1 (level 8, all five, rare gear at +2). After a lost run i
 The 40% row was run before the drop change. No errors in the game, and no fight or screen that can't be left. At 40% the bot should take the
 party against the rival: alone it won 2 of 41.
 
+<a id="campfire-skills-2026-12-13"></a>
+## After v0.89.0: skills at a campfire, a swap on the NEW SKILL card, and Risk it (2026-12-13; "yeah thats amazing")
+
+The user: "should we able to let players change abilities mid run at a campfire?", then "Yes, build all three".
+
+- **Campfire:** a free Skills tile, once someone on the run knows more than they can carry. It opens the Gate's skills page (CampSkills in
+  js/ui2-gear.js). Also at the camps between acts. Weapons, armor and charms still change only at the Gate.
+- **NEW SKILL card:** when that fighter's skills are full, pick one to swap out there and then, or "Not now" (js/levels.js drawSwap).
+- **Risk it:** after missing the bright number, keep what you got or spin once more. The second number replaces the first, even if it is
+  lower. On that wheel the 1s are 0s, the 2s and 3s are thinner, and it turns 15% faster (LV_RISK in js/levels.js). Keep is chosen first.
+- **Odds** for a good player: the second wheel pays 2.0 on average, so a +1 is usually worth risking, a +2 is even, a +3 is not. The average
+  bonus goes from 2.4 to 2.6. Nobody gets far ahead: a stat that is ahead for its level still gets the small wheel.
+- Fixed: the wheel's lesson came up as a side note over the wheel. It and the Risk it lesson now open in full.
+
+
 <a id="level-up-2026-12-13"></a>
 ## After v0.89.0: the level-up screen on the interface kit, and a harder bonus wheel (2026-12-13; "looks amazing wow very satisfying")
 

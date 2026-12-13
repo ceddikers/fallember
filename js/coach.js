@@ -198,8 +198,11 @@ const COACH = {
     { say: 'Press Space to slow the wheel down. It passes a few more numbers before it stops, so press before yours gets to the blade.', at: 'lv:wheel' },
     { say: 'The bright number is the biggest, but it is thin, with the smallest number on each side. The others are easier to hit.', at: 'lv:wheel' },
   ] },
+  lvRisk: { who: 'master', face: 'lesson', title: 'RISK IT', pages: [
+    { say: 'Keep your number, or spin once more on a harder wheel. The new number replaces the old one, even if it is lower. It can be 0.', at: 'lv:risk' },
+  ] },
   lvSkill: { who: 'master', face: 'impressed', title: 'NEW SKILL', pages: [
-    { say: 'Some levels teach a new skill. It is in their Skills menu from the next fight. The Gate in town shows when each skill is learned.', at: 'lv:skill' },
+    { say: 'Some levels teach a new skill. It is in their Skills menu from the next fight. If their skills are full, pick one to swap out, or do it later at a campfire or the Gate.', at: 'lv:skill' },
   ] },
 };
 const COACH_FACE = { mage: 'mage', duelist: 'duelist', archer: 'archer', healer: 'healer', master: 'master' };
@@ -240,7 +243,7 @@ function coachRect(at) {
 // (2026-12-10, later) the user: "i think important, new mechanics, still open". So these open on their own: the first
 // fight's commands and timing, each new member's way of fighting (ROSTER, below), the boss tricks a fight can't be won
 // without (plates, the lit blade, hot iron), a road boss's own rule (wet ink, the six rounds), the ultimate, and the bench. The rest are offered by the note.
-const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder', 'openHand']);
+const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder', 'openHand', 'lvWheel', 'lvRisk']);
 const TIP_LIFE = 6, TIP_GAP = 45;
 const Coach = {
   on: null,          // { id, i, t0, f0, pages }

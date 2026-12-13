@@ -241,7 +241,7 @@ const GLOSSARY = [
   { id: 'lvRolls', name: 'Level-up rolls', short: 'Each stat has its own chance to rise.',
     full: 'At each level, every stat has its own chance to go up. Each fighter grows best in their own stats (the Gate shows which). At least two stats always go up. More stats up makes a better level: GOOD, GREAT, or PERFECT when all seven rise. Some levels also teach a new skill.' },
   { id: 'lvBonus', name: 'Level-up bonus', short: 'Pick a stat, then stop the wheel.',
-    full: 'After the rolls, pick one stat. Each stat says "up to +" a number: that is the one bright number on its wheel. Press Space to slow the wheel down. It passes a few more numbers before it stops, so press before yours gets to the blade. It also speeds up while you wait. The bright number is thin, with the smallest number on each side. A stat that is behind for this level has +4 as its bright number. A stat already where it should be has +2.' },
+    full: 'After the rolls, pick one stat. Each stat says "up to +" a number: that is the one bright number on its wheel. Press Space to slow the wheel down. It passes a few more numbers before it stops, so press before yours gets to the blade. It also speeds up while you wait. The bright number is thin, with the smallest number on each side. A stat that is behind for this level has +4 as its bright number. A stat already where it should be has +2. If you miss the bright number, you can keep what you got or risk it: spin once more on a harder wheel, where the +1s are 0. The new number replaces the old one, even if it is lower.' },
   { id: 'boons', name: 'Boons', short: 'Pick one after a won fight. Lasts the run.',
     full: 'After you win a fight, pick one boon or take nothing. There is one for each fighter on the field and one for the whole party. Boons for one fighter only help them. Boons last until the run ends. Shops sell them too, and you can learn one at a rest.' },
   { id: 'money', name: 'Gold and embers', short: 'Gold for shops. Embers for town.',
@@ -269,7 +269,7 @@ const GLOSSARY = [
     ['First fights', [['menu', 'The commands'], ['grades', 'Timing'], ['skills', 'Skills'], ['counter', 'Counter'], ['heat', 'Heat'], ['stagger', 'Stagger'], ['items', 'Items'], ['speed', 'Speed'], ['dodge', 'Dodge'], ['evasion', 'Evasion'], ['analyze', 'Analyze'], ['ultReady', 'Ultimate ready'], ['plates', 'Plates'], ['swap', 'The bench']]],
     ['The run', [['map', 'The road'], ['boons', 'Boons'], ['embers', 'Embers'], ['arts', 'Skills']]],
     ['The party', [['mage', kin('mage') + ': how she fights'], ['elements', 'Elements'], ['duelist', kin('duelist') + ': how he fights'], ['unmask', 'Mask off'], ['archer', kin('archer') + ': how she fights'], ['study', 'Study'], ['healer', kin('healer') + ': how she fights']]],
-    ['Levels', [['lvRoll', 'Levels'], ['lvBonus', 'The bonus'], ['lvWheel', 'The wheel'], ['lvSkill', 'New skills']]],
+    ['Levels', [['lvRoll', 'Levels'], ['lvBonus', 'The bonus'], ['lvWheel', 'The wheel'], ['lvRisk', 'Risk it'], ['lvSkill', 'New skills']]],
     ['Later on', [['bonds', 'Bonds'], ['burn', 'Burn'], ['litBlade', 'The lit blade']]],
   ];
   for (const [cat, L] of LESSONS) {

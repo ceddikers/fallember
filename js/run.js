@@ -687,14 +687,16 @@ const RunUI = {
     }
     if (this.mode === 'rest' && s.actCamp) {
       // (v0.47.0) the camp between acts: a night's sleep heals everyone in full
-      const talk = typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Hear what the others have to say', act: () => CampTalk.talk() }] : [];
-      return [{ label: 'Sleep: everyone heals in full', heal: 1, sub: 'Then on to Act ' + actNo(s) + ': ' + actOf(s).name, act: () => { for (const p of runParty(s)) p.set(p.hpMax); s.actCamp = false; Sfx.play('brace'); this.open('map'); } }].concat(talk);
+      const talk = typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Hear what the others have to say', act: () => CampTalk.talk() }] : [], arts = runArtsChoice(s) ? [{ label: 'Skills', act: () => CampSkills.open() }] : [];
+      return [{ label: 'Sleep: everyone heals in full', heal: 1, sub: 'Then on to Act ' + actNo(s) + ': ' + actOf(s).name, act: () => { for (const p of runParty(s)) p.set(p.hpMax); s.actCamp = false; Sfx.play('brace'); this.open('map'); } }].concat(arts, talk);
     }
     if (this.mode === 'rest') {
       const rk = typeof restShare === 'function' ? restShare(s, REST_HEAL + (s.restMore || 0)) : REST_HEAL + (s.restMore || 0);          // (plan 37: Burning Pact, nothing)
       const heal = Math.round(s.hpMax * rk), party = (s.party || []).length;
       return [{ label: party ? `Rest: everyone heals ${Math.round(rk * 100)}% of max HP` : `Rest: heal ${heal} HP`, heal: rk, act: () => { for (const p of runParty(s)) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * rk))); Sfx.play('brace'); this.open('map'); } },
         { label: 'Train: learn a boon', sub: 'One at random', act: () => { const o = Run.offer(1, false); if (o.length) { Run.gain(o[0]); this.msg = { text: 'Learned ' + boonNameOf(o[0], Run.owns(o[0])) + (boonWho(o[0]) ? ' (' + KITS[boonWho(o[0])].name + ')' : ' (party)'), t0: App.wall }; } this.open('map'); } }]
+        // (2026-12-13) the skills each fighter carries, free as well
+        .concat(runArtsChoice(s) ? [{ label: 'Skills', act: () => CampSkills.open() }] : [])
         // (v0.45.0) a word from everyone at the fire: free, and the rest goes on after it
         .concat(typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Hear what the others have to say', act: () => CampTalk.talk() }] : [])
         .concat([{ label: 'Go home', sub: 'End the run here and keep everything in the pack', act: () => this.askHome() }]);          // (v0.60.0)
@@ -715,8 +717,9 @@ const RunUI = {
     const s = Run.s, m = this.mode;
     if (m === 'reward') return 'Choose one boon, or take nothing. Then on to the map';
     const talk = m === 'rest' && typeof CampTalk !== 'undefined' && s && CampTalk.canTalk(s);
-    if (m === 'rest' && s && s.actCamp) return talk ? 'Sleeping moves you on. Talk first if you like' : 'Sleeping moves you on';
-    if (m === 'rest') return 'Choose one: Rest or Train. Then you move on' + (talk ? '. Talking is free' : '');
+    const arts = m === 'rest' && s && runArtsChoice(s), free = arts && talk ? '. Skills and Talk are free' : arts ? '. Skills are free' : talk ? '. Talking is free' : '';
+    if (m === 'rest' && s && s.actCamp) return arts ? 'Sleeping moves you on' + free : talk ? 'Sleeping moves you on. Talk first if you like' : 'Sleeping moves you on';
+    if (m === 'rest') return 'Choose one: Rest or Train. Then you move on' + free;
     if (m === 'well') return 'Choose one gift. Then you move on';
     if (m === 'shop') return 'Buy as many as you can pay for. Leave when done';
     if (m === 'smith') return 'Temper as many as you can pay for. Sharpening is free, once';

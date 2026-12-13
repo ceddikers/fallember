@@ -389,7 +389,7 @@ boons and Mend, and for the first time sells things for the pouch:
 
 | Bottle | Price | Does |
 |---|---|---|
-| **Rain Water** (new) | 15 | Clears Burn from one fighter and puts out the burning place under them |
+| **Rainwater** (new) | 15 | Clears Burn from one fighter and puts out the burning place under them |
 | **Copper Pin** (new) | 15 | Clears all Static from one fighter |
 | Potion, Clearwater | 15 | As now |
 
@@ -466,7 +466,7 @@ drawings add a page that belongs to no foe: **The herders,** which shows people 
 |---|---|
 | **To swap.** It doesn't today, and act 1 is built on it | Swap out a fighter at Burn 3, or Burn 2 and under half health, when someone on the bench is fit. Same for Static 3. Swap onto a burning place when the one standing there is hurt |
 | Burn and Static in its sums | Count a Burn's coming ticks as damage already taken. Count Static as more damage from storm foes |
-| Water | Riptide, Rain Water and the healer's Cool Hands are worth more on a burning fighter or place |
+| Water | Riptide, Rainwater and the healer's Cool Hands are worth more on a burning fighter or place |
 | The lit blade | Water on a lit Ashwalker is worth its Burn saved |
 | Kindle in act 3 | Kindle the one with the most health and the best block, since they'll be the target |
 | Each elite's rule | One check each on the kit's flag, the way the beetle's hot shell is done: hit the Smith's iron when white; aim at the Ash Mother with lit eyes; break the Painter's line; and so on for all nine |
@@ -554,10 +554,10 @@ fight goes in (your rule). Bold marks where I stop for your verdict.
 | 8 | **The nest** | The Hunter's stage 1 and 2, the ember speaks, Kindle on, What's in the nest, You all heard that | **Her new moves. The answers to questions 1 and 4** |
 | 9 | **The Ember Hills** | Burning places, the brightest. Whelp kit, the Brazier Bearer. The backdrop. The hand-set act 3. Its eight events with the guest whelp | **Brazier Bearer looks** |
 | 10 | **The Brood Tamer and her drake** (built 2026-12-12, look B; moves approved after a last polish; their finishing move, Grand Finale, approved too) | As step 2 | **Looks, then moves** |
-| 11 | **The dragon** | Three looks first. The hollow, three stages, the clash, The hand, Five back. Built 2026-12-12 and 13: the fight, the hollow, and scenes 1, 4, 8, 15, 16, 18 and 19 (js/area2-story.js). **Not written yet: scene 2 (Ash) and scene 10 (Her ground)** | **Looks, then each stage filmed** |
+| 11 | **The dragon** | Three looks first. The hollow, three stages, the clash, The hand, Five back. Built 2026-12-12 and 13: the fight, the hollow, and scenes 1, 4, 8, 15, 16, 18 and 19 (js/area2-story.js). Scenes 2 (Ash) and 10 (Her ground) were written 2026-12-13 | **Looks, then each stage filmed** |
 | 12 | **The other six elites,** two a build | Ash Mother and Ash Painter; Cloud Eel and Thunder Knight; Hoard Keeper and Scaled Lancer | **Each one's looks and moves** |
 | 13 | **Bond talks and pair moves, round two** | The six pairs without the hero | **Each pair scene filmed** |
-| 14 | **Gear, boons, lore** | The ten weapons drawn, armours, charms, boons, the three lore shots, the lore pages | **Weapon shapes on a sheet** (drawn 2026-12-10: js/weapons-ash.js, docs/look/weapons/steppe-weapons.png; effects written, not yet in the fight) |
+| 14 | **Gear, boons, lore** | The ten weapons drawn, armours, charms, boons, the three lore shots, the lore pages | **Weapon shapes on a sheet** (drawn 2026-12-10: js/weapons-ash.js, docs/look/weapons/steppe-weapons.png; effects written). All of it built 2026-12-13, changelog #area2-rewards; keepsakes are given, not offered; pages are a note from the archer on each foe) |
 | 15 | **Music** | Each song as it's needed above; this step is whatever is left | You hear each one |
 | 16 | **Balance** | Below | The table |
 
@@ -598,7 +598,7 @@ dragon because the area can be finished without them, and until they're in, an e
   trip (js/area2.js STEPPE_STOPS), the steppe's parts and drops, the lit blade lesson, the autopilot puts the blade
   out. The jackal's and beetle's new kits are js/foes/jackal2-* and beetle2-*.
 - **Step 3:** act 1's seven new road events are js/area2-events.js (with the hot spring, eight). The ash trader
-  sells Potions and Clearwater. Rain Water and the Copper Pin wait for act 2 and 3, where Clearwater alone isn't
+  sells Potions and Clearwater. Rainwater and the Copper Pin wait for act 2 and 3, where Clearwater alone isn't
   enough (Clearwater already clears Burn).
 - I decided the Herder verdict, the story questions and the event options myself.
 - **2026-12-10 ("continue with area 2"):** step 2 started: three Ember Smith looks are being drawn for you to pick

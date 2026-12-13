@@ -4,6 +4,42 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="area2-rewards"></a>
+## After v0.89.0: area 2's last two scenes, its rewards and its balance (2026-12-13, not committed)
+
+Films and pictures: docs/look/area2-rest/. Scenes: tools/scene-ash.html (&scene=ashFirst, nestGround). Lore shots: tools/film.html
+with &mmove=ventShot&eburn=3, rodArrow, or snatch&ehaste=2.
+
+**Scenes (js/area2-story.js), each once per save**
+- **Ash (scene 2):** before the first Ashwalker. The grass ends, embers fall like snow, and they all drift to the hero's sword.
+- **Her ground (scene 10):** before the nest boss. The nest is made of whole trees with eleven swords in it, and she is above them.
+- The hero stood in a squat in every scene where he walks in. Fixed (heroStride in js/campscene.js).
+
+**Keepsakes (js/keeps-ash.js):** beating one of area 2's eight newer elites gives a boon made from its own trick. It is given, not picked.
+
+**Gear (js/gear-ash.js):** the ten steppe weapons have their effects. New: Ash Coat, Wax Coat, Scale Vest, and the charms Clay Mask,
+Glass Fork and Jackal's Eye. Two bottles in the shop: Rainwater (clears Burn and puts out the burning place) and the Copper Pin.
+
+**Archer lore (js/plus/archer-lore2.js)**
+- **Vent Shot** (Cinder Beetle, 3 Focus): uses up the target's Burn and blows it out of its back. More Burn, more damage.
+- **Rod Arrow** (Rod Bearer, 2 Focus): a copper arrow beside the enemy. Storm moves hit it 30% harder for 3 of its turns.
+- **Snatch** (Gleaner, 2 Focus): takes Haste, Protect, Shell, Regen or Revive and she keeps it. With nothing to take, she gets 2 Focus.
+- **The archer's notes (js/archer-notes.js):** a clean Study on any of 22 area 2 enemies puts what she noticed on its Archive page. The
+  Ashwalker's gets longer after the eggshell's drawings are copied, the Hunter's after she is beaten.
+
+**Balance** (tools/area2bal.js, 40 fights each, no gear or boons; wins at 40 / 60 / 80% timing)
+
+| | Change | Wins now |
+|---|---|---|
+| Two Cinder Beetles; Beetle and two Jackals; Ram, Kite and Jackal; Whelp, Ram and Kite; Whelp and two Jackals | Enemies' HP and damage cut 10 to 15% | 30-37 / 36-40 / 40 |
+| The nest boss | HP 19000 to 17500, str 62 to 57, mag 96 to 89 | 5 / 31 / 39 |
+| Rival duel 2, alone | HP 14000 to 12500, str 96 to 78, mag 40 to 36 | 0 / 5 / 34 with no gear; about half at 60% in area 1 gear |
+| Elites, the Black Sun | None, on target | 10-24 / 34-39 / 39-40; 0 / 16 / 40 |
+
+Not checked: the rival fought with the party after the cut, and a whole run of area 2 with gear and boons. The Collector is much harder
+than anything else in the area (0 / 2-5 / 28-32); he belongs to plan 44's balance step.
+
+
 <a id="rest-hp-bars"></a>
 ## After v0.89.0: a rest's healing on the HP bars (2026-12-13, not committed)
 
@@ -14,7 +50,7 @@ Code: healShown and drawSide in js/run.js, tileWords in js/stophub.js. A choice 
 
 
 <a id="area2-ending"></a>
-## After v0.89.0: the end of area 2, and its missing scenes (2026-12-13, not committed)
+## After v0.89.0: the end of area 2, and its missing scenes (2026-12-13, committed in 8f52c21; the user: "yeah looks good")
 
 The dragon has its own field, and the story scenes that were never written are in. Each scene plays once per save.
 Code: js/fields-hollow.js and js/area2-story.js. To look at them: tools/scene-ash.html (&scene=ashMask, gateFive, fiveBack or

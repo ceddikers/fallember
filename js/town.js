@@ -690,12 +690,12 @@ const Town = {
         uiText('met ' + r.met.met + '  ·  felled ' + r.met.felled, x + tw, y, { color: HY.dim, align: 'right' });
         head(K.name.toUpperCase() + (ELITE_KIND[r.kind] ? '  ·  ELITE' : ''));
         // (plan 40: three to a row, so a boss's page fits its card)
-        const c3 = Math.floor(tw / 3);
+        const c3 = Math.floor(tw / 3), AN = typeof archerNote === 'function' && archerNote(r.kind);          // (the archer's notes: the page is set tighter to fit them)
         [['HP', K.hp], ['STR', S.str], ['DEF', S.def], ['RES', S.res], ['SPD', S.spd], ['Stagger', K.stagger]].forEach(([a, b], i) => {
           const cx = x + (i % 3) * c3, cy = y + Math.floor(i / 3) * 11;
           uiText(a, cx, cy, { color: HY.dim }); uiText(String(b), cx + c3 - 12, cy, { color: HY.cream, align: 'right' });
         });
-        y += 28;
+        y += AN ? 23 : 28;
         // (v0.25.0) plates: how many, what each takes off a blow, and what breaks them
         if (K.plates) { uiText('Plates', x, y, { color: HY.dim }); uiText(K.plates.n + ', ' + K.plates.each + ' Plate each', x + 136, y, { color: HY.cream, align: 'right' }); uiText('broken by Sunder', x + tw, y, { color: HY.dim, align: 'right' }); y += 11; }
         // (v0.25.0, plan 04 section 8) its elements: what the party has found by trying them (Bank.aff, from
@@ -707,15 +707,15 @@ const Town = {
           uiText(name, cx + 6, cy, { color: k ? HY.cream : HY.faint });
           uiText(k === 'weak' ? 'weak' : k === 'resist' ? 'resists' : k ? 'plain' : '?', cx + Math.floor(tw / 3) - 8, cy, { color: k === 'weak' ? '#ff9a6a' : k === 'resist' ? '#9a98ae' : HY.dim, align: 'right' });
         });
-        y += 25; line(); head('ITS MOVES');
+        y += AN ? 20 : 25; line(); head('ITS MOVES');
         // (two columns once it has more than five: a boss has many)
         const mv = K.moves.filter((id, i, L) => L.findIndex(q => MOVES[q].name === MOVES[id].name) === i);          // (a move with two versions is one line)
-        const two = mv.length > 5, half = Math.ceil(mv.length / 2), cw = two ? Math.floor(tw / 2) - 6 : tw, lh = two ? 10 : 11;
+        const two = mv.length > (AN ? 4 : 5), half = Math.ceil(mv.length / 2), cw = two ? Math.floor(tw / 2) - 6 : tw, lh = two ? 10 : 11;
         mv.forEach((id, i) => {
           const n = MOVES[id].blows.length, cx = x + (two && i >= half ? cw + 12 : 0), cy = y + (two ? (i >= half ? i - half : i) : i) * lh;
           uiText(MOVES[id].name, cx, cy, { color: HY.cream }); uiText(n ? n + (n > 1 ? ' blows' : ' blow') : 'no blow', cx + cw, cy, { color: HY.dim, align: 'right' });
         });
-        y += (two ? half : mv.length) * lh + 3;
+        y += (two ? half : mv.length) * lh + (AN ? 0 : 3);
         // (v0.44.0) the lore the archer can learn from it: its name once she has it, "? ? ?" until then
         const LO = typeof LORE !== 'undefined' && LORE[r.kind];
         if (LO && ((Bank.lore || {}).archer || []).includes(LO.move)) {
@@ -724,6 +724,8 @@ const Town = {
           uiText(has ? MOVES[LO.move].name + '  (watched: ' + MOVES[LO.from].name + ')' : '? ? ?', x + tw, y, { color: has ? '#b8f08a' : HY.faint, align: 'right' });
           y += 12;
         }
+        // (plan 27, lore pages) what the archer has to say about it, once she has studied one (js/archer-notes.js)
+        if (AN) { line(); head("THE ARCHER'S NOTES"); y = uiWrap(AN, x, y, tw, { color: '#b8f08a' }); }
         if (D.length) { line(); head('IT DROPS'); }          // (the Rival drops nothing)
         if (D.length && !D.some(id => r.met.drops[id])) { uiText('Nothing yet.', x, y, { color: HY.faint }); y += 11; }
         for (const id of D.filter(id => r.met.drops[id])) {

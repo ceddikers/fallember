@@ -6,7 +6,7 @@ const root = path.join(__dirname, '..');
 const ctx = { console, Math, process, ART: new Proxy({}, { get: () => ({}) }), EVENTS: {} }; vm.createContext(ctx);
 for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', ...fs.readdirSync(path.join(root, 'js', 'foes')).filter(n => n.endsWith('-moves.js')).map(n => 'foes/' + n.slice(0, -3)), 'party-moves', 'arts', 'items', 'gear', 'weapons', 'levels', 'plus/hero', 'plus/mage', 'plus/duelist', 'plus/archer', 'plus/archer-lore', 'plus/healer', 'lessons', 'glossary', 'auto', 'acts', 'area2']) vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8').replace(/^const /gm, 'var ').replace(/^let /gm, 'var '), ctx);
 ctx.N = +process.argv[2] || 20; ctx.ONLY = process.argv[3] || ''; ctx.SKILLS = (process.env.SKILLS || '0.4,0.6,0.8').split(',').map(Number);
-ctx.TWEAK = process.env.TWEAK || '';
+ctx.TWEAK = process.env.TWEAK || ''; ctx.KINDLE = process.env.KINDLE === '1';          // KINDLE=1: the gauge is open, as after the first loss at the nest
 { const R = fs.readFileSync(path.join(root, 'js', 'run.js'), 'utf8'), i = R.indexOf('function placeEnemies'); vm.runInContext(R.slice(i, R.indexOf('const ENCOUNTERS', i)), ctx); }
 vm.runInContext(`
 if (TWEAK) eval(TWEAK);
@@ -29,12 +29,12 @@ for (const [name, LV, enc, kind] of ROWS) {
   const foes = placeEnemies(enc.kinds).map(e => !sc ? e : Object.assign(e, { hpMax: Math.round(KITS[e.kind].hp * (sc.hp || 1)), stats: { str: Math.round(KITS[e.kind].stats.str * (sc.str || 1)) } }));
   const def0 = { name: enc.name, heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y, hp: H.hp, hpMax: H.hp, stats: H.stats }], enemies: foes };
   const def = enc.solo ? def0 : withParty(def0, ON.map(k => at(k, LV)), BENCH.map(k => at(k, LV)));
-  def.act = a2act(name); def.area = 2;
+  def.act = a2act(name); def.area = 2; if (enc.cqPicks) def.cqPicks = enc.cqPicks;
   const row = [];
   for (const SKILL of SKILLS) {
     let won = 0, T = 0, hpLeft = 0, foeLeft = 0;
     for (let s = 1; s <= N; s++) {
-      const F = makeFight(def, { seed: s, windows: 'normal' }), B = botMake(F, { seed: s, skill: SKILL, auto: true });
+      const F = makeFight(def, { seed: s, windows: 'normal', kindle: KINDLE }), B = botMake(F, { seed: s, skill: SKILL, auto: true });
       while (!F.over && F.t < 1500) { botStep(B); F.step(); F.events.length = 0; }
       const hs = F.units.filter(u => u.side === 'hero'), es = F.units.filter(u => u.side === 'enemy' && KITS[u.kind] && (true));
       if (F.over === 'won') { won++; hpLeft += hs.reduce((a, u) => a + Math.max(0, u.hp), 0) / hs.reduce((a, u) => a + u.hpMax, 0); }

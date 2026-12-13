@@ -573,12 +573,13 @@ const Run = {
     for (const p of s.party || []) p.hp = Math.min(p.hpMax, p.hp + this.runMod('healAfter'));
     const big = kind === 'elite' || kind === 'boss';
     const amb = !big && s.at && this.node(s.at) && this.node(s.at).ambush;          // (v0.84.0) an Unknown stop's ambush pays half again
-    const g = Math.round((big ? 30 + Math.floor(s.r() * 9) : 10 + Math.floor(s.r() * 7)) * (1 + this.runMod('goldMore')) * (amb ? 1.5 : 1)) + (typeof hkPurse === 'function' ? hkPurse(F) : 0);          // (2026-12-13) the treasure they caught from the Hoard Keeper, less what it took
+    const g = Math.round((big ? 30 + Math.floor(s.r() * 9) : 10 + Math.floor(s.r() * 7)) * (1 + this.runMod('goldMore')) * (amb ? 1.5 : 1)) + (typeof keepPurse === 'function' ? keepPurse(F) : typeof hkPurse === 'function' ? hkPurse(F) : 0);          // (2026-12-13) the treasure they caught from the Hoard Keeper, less what it took
     s.gold = Math.max(0, s.gold + g);
     RunUI.reward = { xp: Levels.lastXp, gold: g, boons: this.pick(big), title: kind === 'boss' ? (actNo(s) === 3 ? 'AREA ' + (typeof areaOf === 'function' ? areaOf(s) : 1) + ' CLEARED' : 'ACT ' + actNo(s) + ' CLEARED') : kind === 'elite' ? 'ELITE DEFEATED' : amb ? 'AMBUSH BEATEN' : 'VICTORY', stats: RunUI.stats, drops: D.items, embers: D.embers, bottles };
     { const fp = foes.find(u => FOE_FULL_PIC[u.kind]); if (fp) RunUI.reward.foePic = FOE_FULL_PIC[fp.kind]; }          // (plan 42)
     // (2026-12-10) beating the Ember Smith gives his keepsake, Tempered, once a run
-    if (kind === 'elite' && BOONS.kTempered && foes.some(u => u.kind === 'smith') && !this.owns('kTempered')) { this.gain('kTempered'); RunUI.reward.title = 'KEEPSAKE: TEMPERED'; }
+    // (2026-12-13) and so does every other elite of area 2, its own (js/keeps-ash.js)
+    { const kp = kind === 'elite' && typeof keepOf === 'function' ? keepOf(foes) : null; if (kp && BOONS[kp] && !this.owns(kp)) { this.gain(kp); RunUI.reward.keep = kp; RunUI.reward.title = 'KEEPSAKE: ' + BOONS[kp].name.toUpperCase(); } }
     if (kind === 'boss' && (s.act || 1) === 1 && typeof Stranger !== 'undefined') Stranger.after(s, RunUI.reward);
     if (kind === 'boss' && typeof act2BossDown === 'function') act2BossDown(s);          // (v0.51.0) the stranger takes the cold sword, once          // (v0.50.0) the kind stranger, once
     if (kind === 'boss') actCleared(s);          // (v0.47.0) on to the camp between acts, then the next act
@@ -663,7 +664,7 @@ const RunUI = {
       act: () => { const p = boonPrice(id); if (s.gold < p) return this.no('Not enough gold'); s.gold -= p; Run.gain(id); this.shop = this.shop.filter(b => b !== id); this.sel = 0; } }))
       .concat([{ label: `Heal ${MEND.hp} HP` + ((s.party || []).length ? ' each' : ''), price: MEND.gold, act: () => { const P = runParty(s); if (s.gold < MEND.gold) return this.no('Not enough gold'); if (P.every(p => p.hp >= p.hpMax)) return this.no('Already whole'); s.gold -= MEND.gold; for (const p of P) p.set(Math.min(p.hpMax, p.hp + MEND.hp)); Sfx.play('buy'); } }])
         // (plan 27) on the steppe the ash trader also sells bottles for the pouch, 15 gold each (they stay in the pouch, home too)
-        .concat(typeof areaOf === 'function' && areaOf(s) === 2 ? ['potion', 'clear'].map(id => ({ label: 'Bottle: ' + POUCH[id].name, sub: POUCH[id].hint, price: (typeof shopPrice === 'function' ? shopPrice(15) : 15), act: () => { const pr = typeof shopPrice === 'function' ? shopPrice(15) : 15; if (s.gold < pr) return this.no('Not enough gold'); if ((Bank.pouch[id] || 0) >= POUCH_MAX) return this.no('The pouch holds ' + POUCH_MAX); s.gold -= pr; Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; Bank.save(); Sfx.play('buy'); } })) : [])
+        .concat(typeof areaOf === 'function' && areaOf(s) === 2 ? ['potion', 'clear', actNo(s) === 2 ? 'pin' : 'rain'].map(id => ({ label: 'Bottle: ' + POUCH[id].name, sub: POUCH[id].hint, price: (typeof shopPrice === 'function' ? shopPrice(15) : 15), act: () => { const pr = typeof shopPrice === 'function' ? shopPrice(15) : 15; if (s.gold < pr) return this.no('Not enough gold'); if ((Bank.pouch[id] || 0) >= POUCH_MAX) return this.no('The pouch holds ' + POUCH_MAX); s.gold -= pr; Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; Bank.save(); Sfx.play('buy'); } })) : [])
         .concat([{ label: 'Leave', act: () => this.open('map') }]);
     // (v0.84.0) the Ember Well: one of its gifts, then on
     if (this.mode === 'well') {
@@ -1268,7 +1269,8 @@ const RunUI = {
       if (landed >= 0 && landed < 0.9) { g.globalAlpha = landed < 0.6 ? 1 : 1 - (landed - 0.6) / 0.3; uiText('ADDED', CX + Math.round(lw / 2) + 8, 84, { color: HOT[2], edge: 'line', track: 1 }); g.globalAlpha = 1; }
       if (pop && !R.popped) { R.popped = true; Sfx.play('ui'); }
       // how the fight went: the presses and guards the run rewards you for mastering
-      if (st) {
+      if (R.keep && BOONS[R.keep]) uiText(BOONS[R.keep].text, CX, 96, { color: '#ffd27a', edge: 'line', align: 'center' });          // (2026-12-13) what the elite's keepsake does
+      else if (st) {
         const parts = [`${st.clean} clean`].concat(st.crits ? [`${st.crits} crit${st.crits > 1 ? 's' : ''}`] : [], [`${st.perfect} perfect blocks`], st.counters ? [`${st.counters} counter${st.counters > 1 ? 's' : ''}`] : [], [`best hit ${st.best}`, st.taken ? `took ${st.taken}` : 'untouched']);
         uiText(parts.join('  ·  '), CX, 96, { color: st.taken ? HY.dim : '#fff2cc', edge: 'line', align: 'center' });
       } else uiText(R.pact ? 'Pick a boss boon: big power, with a cost' : 'Choose a boon', CX, 96, { color: R.pact ? '#ffd27a' : HY.body, edge: 'line', align: 'center' });          // (plan 37)

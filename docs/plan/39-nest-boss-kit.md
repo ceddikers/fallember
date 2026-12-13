@@ -184,6 +184,7 @@ fight could be a bit more erratic/less line-y".
 
   The breath beam has no straight bar any more: a crackling core with arcs snaking round it and spurs splashing out
   along the floor.
+- **Eased 2026-12-13:** HP 17500, str 57, mag 89. Wins at 40/60/80% timing: 5, 31 and 39 of 40.
 - **Balance:** str 62, mag 96 (HP 19000). At 60% timing: 45/80 wins over 80 runs. 30 runs each before the last trim:
   3/30, 10/30 and 26/30 at 40%, 60% and 80%.
 - **Checks:** check.js clean; aimcheck normal and ko=1, 0 misses. View.partyCounter left alone.

@@ -217,6 +217,10 @@ function autoValue(F, u, id, cmd, t, ctx) {
         // (v0.82.0, plan 29) slows: its turns come less often; ground: one out of reach is brought down for the swords
         if (b.slows && !e.slow && dmg < e.hp && !(KITS[e.kind].immune || []).includes('slow')) v += 40 + threat * 0.4 * (b.cleanOnly ? 0.7 : 1);
         if (b.ground && dmg < e.hp) v += KITS[e.kind].aloft && !(e.grounded > 0) ? 160 + threat * 0.6 : threat * 0.35 * (before.includes(e) ? 1.2 : 0.6);
+        // (plan 27, her steppe lore) a copper arrow: worth it while someone here has storm moves to send at it; a Snatch:
+        // what it takes off them and what she gets for it
+        if (b.rod && !e.rodArrow && dmg < e.hp) v += heroes.some(q => (KITS[q.kind].skills || []).some(id => MOVES[id] && MOVES[id].el === 'storm')) ? 70 + Math.min(e.hp, autoBasic(F, u, e) * 3) * 0.5 : 10;
+        if (b.nab && typeof nabFind === 'function') { const g = nabFind(e); v += !g ? 50 : g.id === 'haste' ? 90 + threat * 0.7 : g.id === 'revive' ? 260 + threat : 100 + threat * 0.3; }
         // (v0.87.4) nothing for a status it can't take (immune, or a boss's guard after a Stun or Freeze)
         if (b.inflict && !fxHas(e, b.inflict.id) && !fxBlocked(e, b.inflict.id)) v += ['frozen', 'stun', 'sleep'].includes(b.inflict.id) ? 80 + threat * 0.8
           : b.inflict.id === 'weak' && dmg < e.hp ? 80 + threat * 0.5 : 80;          // (Weak: its next blows land softer)
@@ -367,7 +371,7 @@ function autoOptions(F) {
   if (P) for (const id of POUCH_ORDER) if (P[id] > 0) for (const t of F.units) {
     if (t.side !== 'hero' || !pouchFits(id, t) || (POUCH[id].raise && (t.vgKept != null || t.vgLost))) continue;          // (plan 22, stranger: no raising the kept)
     const I = POUCH[id], bad = Object.keys(t.fx || {}).filter(k => FX[k] && FX[k].bad).length + (t.slow ? 1 : 0);
-    const v = I.raise ? 260 : I.heal ? (t.hp < t.hpMax * 0.3 ? Math.ceil(t.hpMax * I.heal) * 1.2 : -1) : I.focus ? (t === u && u.focus === 0 ? 50 : -1) : bad ? 70 * bad + (typeof lrAutoItem === 'function' ? lrAutoItem(F, t, id) : 0) : -1;          // (plan 30) Clearwater on a sleeper before the moth's drop
+    const v = I.raise ? 260 : I.heal ? (t.hp < t.hpMax * 0.3 ? Math.ceil(t.hpMax * I.heal) * 1.2 : -1) : I.focus ? (t === u && u.focus === 0 ? 50 : -1) : I.unburn ? (t === u ? F.living('hero').reduce((n, h) => n + (h.fx && h.fx.burn ? h.fx.burn.dmg * Math.min(2, h.fx.burn.n) * 0.8 : 0) + (h.place ? 60 : 0), -60) : -1) : I.unstatic ? (t.static >= 2 ? 75 * t.static : -1) : bad ? 70 * bad + (typeof lrAutoItem === 'function' ? lrAutoItem(F, t, id) : 0) : -1;          // (plan 30) Clearwater on a sleeper before the moth's drop
     if (v > 0) out.push({ cmd: 'item', item: id, target: t.id, v });
   }
   // (v0.77.0, plan 27) a pair move: saved for an elite, a boss, or a field with enough health left to use it all; it

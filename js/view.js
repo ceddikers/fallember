@@ -1158,7 +1158,7 @@ const View = {
       return;
     }
     const a = e.act, g = e.grade, dir = this.dirOf(a.actor), c = this.contactAt(a), tv = this.of(a.target), caster = !!this.artOf(a.actor).caster;
-    const KT = KITS[a.actor.kind] || {}, own = !!KT.fx, P0 = this.artOf(a.actor);
+    const KT0 = KITS[a.actor.kind] || {}, KT = e.blow.def.tones ? Object.assign({}, KT0, { tones: e.blow.def.tones }) : KT0, own = !!KT.fx, P0 = this.artOf(a.actor);
     const tones = caster ? { tones: mfxTones(a.move.el).slice(2).reverse() } : own ? { tones: KT.tones } : {};
     const dd = e.blow.def, W = blowWeight(dd), hold = freezeOf(g, W) + (g === 'clean' && a.actor.side === 'hero' ? 0.03 : 0), landed = g === 'clean' || g === 'good';          // (v0.85.1: a party member's clean hit holds a little longer)
     this.warp = { act: a, at: e.blow.L, t0: e.t, hold: e.finale ? hold + 0.28 : hold, catch: 0.08 + 0.04 * W };

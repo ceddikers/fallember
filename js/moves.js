@@ -591,12 +591,15 @@ const MOVES = {
 const POUCH = {
   potion:  { name: 'Potion',        heal: 0.35,   hint: 'Heals 35% of max HP.',               tones: ['#ffffff', '#ff9aa8', '#c83a52'] },
   draught: { name: 'Focus Draught', focus: 3,     hint: 'Gives 3 Focus.',                     tones: ['#ffffff', '#ffe08a', '#c88a2a'] },
-  clear:   { name: 'Clearwater',    cleanse: true, hint: 'Cures every curable effect, like Poison, Sleep, Blind and Slow.', tones: ['#ffffff', '#a8e8ff', '#3a8ac8'] },
+  clear:   { name: 'Clearwater',    cleanse: true, hint: 'Cures Poison, Sleep, Blind, Slow and other curable effects.', tones: ['#ffffff', '#a8e8ff', '#3a8ac8'] },
   ash:     { name: 'Rising Ash',    raise: 0.3,   hint: 'Brings a fallen ally back with 30% of max HP.', tones: ['#ffffff', '#ffc070', '#e0503a'] },
   // (v0.63.0) only from the road (js/roadevents.js: the peddler's mule); listed once there is some
   honey:   { name: 'Honey',         heal: 0.2, focus: 2, rare: true, hint: 'Heals 20% of max HP and gives 2 Focus.', tones: ['#fff4c8', '#ffc850', '#c87a1a'] },
+  // (2026-12-13, plan 27) from the steppe: its shops and its fights; listed once there is some
+  rain:    { name: 'Rainwater',     unburn: true, rare: true, hint: 'Puts out Burn and burning places for the whole party.', tones: ['#ffffff', '#8ac8f0', '#2a5a9a'] },
+  pin:     { name: 'Copper Pin',    unstatic: true, rare: true, hint: 'Takes all Static off one fighter. They get 1 Focus for each.', tones: ['#fff0d8', '#f0a060', '#a0501c'] },
 };
-const POUCH_ORDER = ['potion', 'draught', 'clear', 'ash', 'honey'], POUCH_MAX = 5, POUCH_START = { potion: 3, draught: 1, clear: 1, ash: 1 };
+const POUCH_ORDER = ['potion', 'draught', 'clear', 'ash', 'honey', 'rain', 'pin'], POUCH_MAX = 5, POUCH_START = { potion: 3, draught: 1, clear: 1, ash: 1 };
 // who an item can go to: the fallen for Rising Ash, the standing for the rest
 const pouchFits = (id, u) => !!u && (POUCH[id].raise ? u.down : !u.down);
 

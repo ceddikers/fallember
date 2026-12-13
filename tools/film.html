@@ -357,6 +357,9 @@ if (Q.has('took')) for (const u of F.units) if (u.cyl) u.took = { id: Q.get('too
 if (Q.has('cyl')) for (const u of F.units) if (u.cyl) u.cyl.r = Q.get('cyl').split(',');          // (plan 44) &cyl=big,lead,...: the six rounds in his pistol
 if (Q.has('ehp')) for (const u of F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * num('ehp', 1)));          // &ehp=0.05: enemies start that low (to film the end of a fight)
 if (Q.has('estag')) for (const u of F.units) if (u.side === 'enemy' && u.stagMax) u.stag = u.stagMax * num('estag', 0);          // (plan 16, Thing on the Roof) &estag=0.95: enemies start that near a break (to film one being brought down)
+if (Q.has('eburn')) for (const u of F.units) if (u.side === 'enemy') fightAfflict(F, u, 'burn', { n: 9, k: num('eburn', 1), by: F.units[0] });          // &eburn=3: the enemies start with that much Burn
+if (Q.has('ehaste')) for (const u of F.units) if (u.side === 'enemy') u.haste = num('ehaste', 1);
+if (Q.has('erod')) for (const u of F.units) if (u.side === 'enemy') { u.rodArrow = num('erod', 3); fightEmit(F, 'rodSet', { unit: u }); }
 if (Q.get('mfirst')) { const m = F.units.find(u => u.kind === COMP.split(',')[0]); if (m) m.next = 0.01; }
 if (Q.has('marks')) for (const u of F.units) if (u.side === 'enemy') u.marks = +Q.get('marks');
 if (Q.has('gold')) for (const u of F.units) if (u.side === 'enemy') u.gold = Math.min(u.marks, +Q.get('gold'));          // (v0.28.0) &gold=n of those golden

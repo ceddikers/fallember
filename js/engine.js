@@ -243,6 +243,9 @@ const FIGHT_MODS = {
   nonCritMul: 1,      // what a blow that does not crit deals
   braceNext: 0,       // added to the next action after a Brace
   // (plan 21) Sable's boons
+  // (2026-12-13) the steppe's gear (js/gear-ash.js)
+  boltMore: 0,        // Glass Fork: Static thrown back hits this much harder
+  burnLess: 0,        // Ash Coat: Burn on its wearer hurts this much less
   foeLate: 0,         // each enemy's first turn comes this share of a turn later
   startWard: 0,       // each hero starts the fight with a ward worth this share of their health (it lasts until it breaks)
   // (plan 30) the Quickscale's boots
@@ -729,6 +732,12 @@ function fightItem(F, a) {
   if (I.heal) { out.heal = Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * I.heal)); u.hp += out.heal; }
   if (I.focus) { const f0 = u.focus; fightGain(u, I.focus); out.focus = u.focus - f0; }
   if (I.cleanse) { fightCleanse(u); out.cleansed = true; }
+  // (2026-12-13) Rain Water: Burn and burning places, off everyone on the field. Copper Pin: Static for Focus
+  if (I.unburn) for (const h of F.living('hero')) {
+    if (h.fx && h.fx.burn) { delete h.fx.burn; out.cleansed = true; fightEmit(F, 'fxEnd', { unit: h, id: 'burn', how: 'cure' }); }
+    if (h.place && typeof placeOut === 'function') { placeOut(F, h, 'water'); out.cleansed = true; }
+  }
+  if (I.unstatic && u.static > 0) { const n = u.static, f0 = u.focus; u.static = 0; fightGain(u, n); out.focus = u.focus - f0; out.cleansed = true; }
   return out;
 }
 // Brace: no attack; Focus, and less damage until this hero's next turn. A short move with no blows.
@@ -1281,7 +1290,7 @@ function fightAfflict(F, u, id, o = {}) {
   if (id === 'poison') S = { n, dmg: Math.max(1, Math.round(D.tick * u.hpMax * (boss ? 0.5 : 1))) };
   else if (id === 'regen') S = { n, heal: Math.max(1, Math.round(D.tick * u.hpMax)) };
   else if (id === 'burn') {          // (the tick: the burner's better of MAG and STR)
-    const one = Math.max(1, Math.round(D.tick * (by ? Math.max(by.st.mag, by.st.str) : 10) * DMG_K)), k = Math.min(D.cap, (old ? old.k : 0) + 1);
+    const one = Math.max(1, Math.round(D.tick * (by ? Math.max(by.st.mag, by.st.str) : 10) * DMG_K * (1 - modsOf(F, u).burnLess))), k = Math.min(D.cap, (old ? old.k : 0) + 1);
     S = { n: Math.max(n, old ? old.n : 0), k, one: Math.max(one, old ? old.one : 0) }; S.dmg = S.one * S.k;
   }
   else if (id === 'doom') S = old ? old : { n };                       // a doom already counting isn't reset
@@ -1621,7 +1630,7 @@ function fightResolve(F, a, b) {
       // a dodge: in time, nothing lands; it never counts toward a counter
       dmg = inTime ? 0 : full;
       if (inTime && M.dodgeHaste) { a.target.haste = Math.max(a.target.haste, M.dodgeHaste + M.hasteMore); a.target.slow = 0; tempo = { unit: a.target, kind: 'haste', n: M.dodgeHaste + M.hasteMore }; fightBoon(F, a.target, 'dodgeHaste'); }
-      if (inTime && F.mods.kiteHaste && !F.kited) { F.kited = true; for (const h of F.living('hero')) { h.haste = Math.max(h.haste, 1); h.slow = 0; } fightBoon(F, a.target, 'kiteHaste'); }          // (plan 37, Kite String)
+      if (inTime && F.mods.kiteHaste && !F.kited) { F.kited = true; for (const h of F.living('hero')) { h.haste = Math.max(h.haste, 1 + modsOf(F, h).hasteMore); h.slow = 0; } fightBoon(F, a.target, 'kiteHaste'); }          // (plan 37, Kite String)
     } else {
       // a block: perfect (clean) turns the whole blow aside; good takes half
       // (v0.31.0) a Blind attacker's physical blow: any block in time stops it
@@ -1697,7 +1706,7 @@ function fightResolve(F, a, b) {
   if (!attacking && b.stormy && !a.target.down && !b.sidestep) {
     const T = a.target, dodged = b.key === 'dodge' && inTime;
     if (g === 'clean' && b.key === 'act') {
-      if (T.static > 0 && !a.actor.down) { const n = T.static; T.static = 0; zap = STATIC_BOLT * n; counterStag += STATIC_STAG * n * (T.mods && T.mods.groundStake ? 2 : 1); if (T.mods && T.mods.groundStake) fightBoon(F, T, 'groundStake'); F.staticBacked = true; fightEmit(F, 'staticBack', { unit: T, to: a.actor, n, dmg: zap }); }
+      if (T.static > 0 && !a.actor.down) { const n = T.static; T.static = 0; zap = Math.round(STATIC_BOLT * n * (1 + modsOf(F, T).boltMore)); counterStag += STATIC_STAG * n * (T.mods && T.mods.groundStake ? 2 : 1); if (T.mods && T.mods.groundStake) fightBoon(F, T, 'groundStake'); F.staticBacked = true; fightEmit(F, 'staticBack', { unit: T, to: a.actor, n, dmg: zap }); }
     } else if (!dodged) {
       // once a move for each fighter it reaches (the move's static, default 1; plan 25 gives each move its amount); full
       // before the move began: the Stun instead
@@ -1705,7 +1714,7 @@ function fightResolve(F, a, b) {
       if (!G.has(T)) {
         G.set(T, T.static || 0);
         if ((T.static || 0) >= STATIC_MAX) fightAfflict(F, T, 'stun', { n: 1, by: a.actor });
-        else { const cap = T.mods && T.mods.grounded ? STATIC_MAX - 1 : STATIC_MAX, was = T.static || 0; T.static = Math.min(cap, was + (m.static || 1)); if (T.static > was) fightEmit(F, 'static', { unit: T, n: T.static }); else if (cap < STATIC_MAX) fightBoon(F, T, 'grounded'); }          // (ash boon Grounded: never past 2, so it never stuns)
+        else { const cap = Math.max(1, STATIC_MAX - ((T.mods && T.mods.grounded) || 0)), was = T.static || 0; T.static = Math.min(cap, was + (m.static || 1)); if (T.static > was) fightEmit(F, 'static', { unit: T, n: T.static }); else if (cap < STATIC_MAX) fightBoon(F, T, 'grounded'); }          // (ash boon Grounded: never past 2, so it never stuns)
       }
     }
   }

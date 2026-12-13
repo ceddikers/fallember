@@ -41,7 +41,7 @@
 //                                   as wide as them comes down while he is still bowing (7.20)
 
 const RV2 = {
-  hp: 14000, stats: { str: 96, mag: 40, def: 26, res: 20, spd: 32, eva: 0 }, stagger: 48,
+  hp: 12500, stats: { str: 78, mag: 36, def: 26, res: 20, spd: 32, eva: 0 }, stagger: 48,          // (2026-12-13, balance: 14000, 96, 40 were won 1 time in 7 at 60% timing, with ordinary gear)
   partyHp: 2,             // (2026-12-10) the party may fight him together (js/rival2-story.js): then twice the health
   remN: 3,                // the remembered skill: parried the first this many times
   emberDelay: 1.45,       // the ember's turns: a little less often than his own

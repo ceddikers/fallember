@@ -148,12 +148,13 @@ const CampScene = {
   // (the user: "make the walk more natural") his walk. He has only a run of his own, and a run slowed down reads
   // as slow motion, so a walk is posed here: each foot planted and carried back under him exactly as far as he goes
   // (it never slides), then lifted and swung through; his hips lowest when his feet are furthest apart. on: how
-  // much he is walking (0 standing, as STAND).
+  // much he is walking (0 standing, as STAND). (2026-12-13) hips at 15.5, where his rig has them standing:
+  // at 12, his fighting stance, he squatted through every scene.
   heroStride(gone, on) {
     const ph = gone / (2 * CS.STEP), A = CS.STEP / GC.ART_S / 2;
     const foot = q => { q = ((q % 1) + 1) % 1; return q < 0.5 ? [A * (1 - 4 * q), 0] : [A * (4 * (q - 0.5) - 1), 4 * Math.sin(Math.PI * (q - 0.5) * 2)]; };
     const L = foot(ph), R = foot(ph + 0.5), k = clamp(on, 0, 1);
-    const h = 12 - 0.9 * k * (0.5 + 0.5 * Math.cos(4 * Math.PI * ph));
+    const h = 15.5 - 0.5 * k - 0.9 * k * (0.5 + 0.5 * Math.cos(4 * Math.PI * ph));
     return { ph, st: GC.stn(h, 0.6 * k, 1 + 2 * k, 0, [lerp(2, L[0], k), -3, L[1] * k], [lerp(-2, R[0], k), 3, R[1] * k]) };
   },
   // his walking pose, carrying the pot (far hand, swinging a little with his step) and the ladle (near hand, bobbing)

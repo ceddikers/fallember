@@ -3,10 +3,10 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const root = path.join(__dirname, '..');
 const ctx = { console, Math, process }; vm.createContext(ctx);
-for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', ...fs.readdirSync(path.join(root, 'js', 'foes')).filter(n => n.endsWith('-moves.js')).map(n => 'foes/' + n.slice(0, -3)), 'party-moves', 'arts', 'items', 'gear', 'weapons', 'levels', 'plus/hero', 'plus/mage', 'plus/duelist', 'plus/archer', 'plus/archer-lore', 'plus/healer', 'lessons', 'glossary', 'auto']) vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8').replace(/^const /gm, 'var ').replace(/^let /gm, 'var '), ctx);
+for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', ...fs.readdirSync(path.join(root, 'js', 'foes')).filter(n => n.endsWith('-moves.js')).map(n => 'foes/' + n.slice(0, -3)), 'party-moves', 'arts', 'items', 'gear', 'weapons', 'levels', 'plus/hero', 'plus/mage', 'plus/duelist', 'plus/archer', 'plus/archer-lore', 'plus/healer', 'lessons', 'glossary', 'auto', 'plus/archer-lore2']) vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8').replace(/^const /gm, 'var ').replace(/^let /gm, 'var '), ctx);
 ctx.SKILL = +process.argv[2] || 1;
 vm.runInContext(`
-const T = { tetherShot: 'golem', burrowShot: 'golem', popFly: 'golem', mistVeil: 'tuskers', ghostHerd: 'pack', rimeCoffin: 'golem', snareLine: 'roof', knell: 'warden', keptLight: 'golem', stillSecond: 'golem', thunderhead: 'golem' };
+const T = { tetherShot: 'golem', burrowShot: 'golem', popFly: 'golem', mistVeil: 'tuskers', ghostHerd: 'pack', rimeCoffin: 'golem', snareLine: 'roof', knell: 'warden', keptLight: 'golem', stillSecond: 'golem', thunderhead: 'golem', ventShot: 'golem', rodArrow: 'golem', snatch: 'golem' };
 for (const id in T) {
   KITS.archer.lore = [id];
   const base = FIGHTS[T[id]], def = Object.assign({}, base, { heroes: [{ kind: 'archer', x: 222, y: FIGHT_Y - 20 }, { kind: 'hero', x: 264, y: FIGHT_Y + 14 }], enemies: base.enemies });

@@ -2,8 +2,10 @@
 // AREA 2'S STORY, THE SCENES THAT WERE MISSING (2026-12-13, docs/plan/27-area-2-the-rest.md section 3). All of them play
 // once (Bank.story), by where the run is:
 //   scene 1   gateFive   the Yard, setting out for area 2 the first time: the master counts them (Run.start)
+//   scene 2   ashFirst   the steppe, before the first fight there: embers for snow, and the sword (Run.fight)
 //   scene 4   ashMask    the steppe, after the first Ashwalker falls (Run.afterFight sets s.afterCut)
 //   scene 8   CAMP_SCENES[4]  the camp between acts 1 and 2: what the rival didn't say (after his sixth bowl only)
+//   scene 10  nestGround the top of the storm, before the Nest boss: her, seen by lightning (Run.fight)
 //   scene 15  the last rest before the dragon: the camp in an old eggshell (Camp.render), and the talk there
 //   scene 19  fiveBack   the Yard, home from the dragon: he counts five again; "What's holding it open?" (after 'hand')
 // The animated ones are built on SceneC (js/scenes-c.js). Viewer: tools/scene-ash.html. The lines follow
@@ -142,10 +144,10 @@ const AshMaskScene = Object.assign(Object.create(SceneC), {
   heroAt(t) {
     const T = this.T, w = t > T.lift + 1.1 ? this.walk(t, T.lift + 1.1, [AMP.hero, AMP.heroBack], 14) : this.at0(AMP.hero, 1);
     const S = this.heroStride(w.gone, 0);
-    const EASE = this.flat(GC.stn(12, 0, 1, 0, [4, -3], [-3, 3]), { f: 10, s: 7, u: 60 }, this.SIDE_L, 0.04, { bYaw: 0.2, bPitch: -0.75 });
-    const HIGH = this.flat(GC.stn(12, 0, 1, 0, [4, -3], [-4, 3]), { f: 13, s: 5, u: 70 }, this.SIDE_L, 0.02, { bYaw: 0.15, bPitch: 0.75 });
+    const EASE = this.flat(GC.stn(15, 0, 1, 0, [4, -3], [-3, 3]), { f: 10, s: 7, u: 60 }, this.SIDE_L, 0.04, { bYaw: 0.2, bPitch: -0.75 });
+    const HIGH = this.flat(GC.stn(15, 0, 1, 0, [4, -3], [-4, 3]), { f: 13, s: 5, u: 70 }, this.SIDE_L, 0.02, { bYaw: 0.15, bPitch: 0.75 });
     const stand = this.flat(S.st, this.SIDE, this.SIDE_L, 0.04);
-    const HILT = this.flat(GC.stn(12, 0, 1, 0, [3, -4], [-3, 4]), { f: 5, s: -5, u: 58 }, this.SIDE_L, 0.08, { bYaw: 3.0, bPitch: -0.6, twist: 0.25 });
+    const HILT = this.flat(GC.stn(15, 0, 1, 0, [3, -4], [-3, 4]), { f: 5, s: -5, u: 58 }, this.SIDE_L, 0.08, { bYaw: 3.0, bPitch: -0.6, twist: 0.25 });
     const sh = T.gone + 0.3;
     let p = this.keys([[0, EASE], [T.lift, EASE], [T.lift + 0.9, HIGH, 0.9], [T.drop + 0.5, HIGH], [T.drop + 1.5, EASE, 1.0], [sh - 0.5, EASE], [sh, HILT, 0.5], [sh + 0.45, stand, 0.45, 'out']], t);
     p = Object.assign({}, p);
@@ -372,7 +374,227 @@ const FiveBackScene = Object.assign(Object.create(YardScene), {
   sounds() { const T = this.T; this.cue('in', 0.8, 'step'); this.cue('in2', 2.2, 'step'); this.cue('off', T.off, 'step'); this.cue('go', T.go, 'step'); },
 });
 
-Object.assign(ANIM_SCENES, { ashMask: AshMaskScene, gateFive: GateFiveScene, fiveBack: FiveBackScene });
+// ================================================================= ASH (the first stop of area 2)
+// They come over the hill and see the steppe. Embers come down on it like snow. The archer gets down and looks at the
+// ground. The hero takes his sword out, and the embers near it stop falling and go to it.
+const FSP = { hero: [306, 262], mage: [266, 276], duelist: [334, 246], archer: [384, 258], healer: [226, 262] };
+const FirstAshScene = Object.assign(Object.create(SceneC), {
+  LINES0: [
+    { id: 'over', text: 'Four days out, the road comes over a hill, and that\'s the end of the grass.' },
+    { id: 'snow', who: 'mage', mood: 'surprised', text: 'Is that snow?' },
+    { id: 'hoods', who: 'healer', mood: 'worried', text: 'No, those are embers. Don\'t let them get in your hair.' },
+    { id: 'far', who: 'duelist', mood: 'neutral', text: 'Everything\'s burnt. How far does it go?' },
+    { id: 'map', who: 'mage', mood: 'worried', text: 'The map says it\'s all fields from here. There\'s little sheep drawn on it.' },
+    { id: 'old', who: 'duelist', mood: 'neutral', text: 'How old is that map?', need: ['duelist', 'mage'] },
+    { id: 'really', who: 'mage', mood: 'flustered', text: 'Really old.', need: ['duelist', 'mage'] },
+    { id: 'quiet', who: 'healer', mood: 'worried', text: 'You haven\'t said anything since the hill. What is it?', need: ['healer', 'archer'] },
+    { id: 'tracks', who: 'archer', mood: 'neutral', text: 'There\'s no tracks. I can\'t even find a bird.' },
+    { id: 'doing', who: 'mage', mood: 'surprised', text: 'Um. Your sword\'s doing something.', alt: ['duelist', 'healer'] },
+    { id: 'hot', who: 'hero', mood: 'neutral', text: 'Yeah. It got hot.' },
+    { id: 'going', who: 'mage', mood: 'surprised', text: 'They\'re all going to it. Look, they\'re not even landing.', alt: ['healer', 'duelist'] },
+    { id: 'never', who: 'hero', mood: 'worried', text: 'It\'s never done that.' },
+    { id: 'away', who: 'duelist', mood: 'neutral', text: 'So maybe put it away?', alt: ['healer'] },
+    { id: 'dont', who: 'archer', mood: 'determined', text: 'Don\'t. Something\'s coming.', alt: ['mage', 'duelist', 'healer', 'hero'] },
+  ],
+  prep2() { this.kinds = ['mage', 'duelist', 'archer', 'healer'].filter(k => this.here(k)); },
+  field() { return 'steppe'; },
+  inPath(k) { const [x, y] = FSP[k]; return [[-40 - (306 - x) * 0.5, y + 4], [x * 0.5, y + 3], [x, y]]; },
+  timing() {
+    const T = this.T, V = 58; T.in = 0.5;
+    T.late = { archer: 0, duelist: 0.5, hero: 0.8, mage: 1.3, healer: 1.8 };
+    T.there = Math.max(...['hero'].concat(this.kinds).map(k => T.in + T.late[k] + this.walkLen(this.inPath(k), V)));
+    this.wait = (i, t) => {
+      const id = this.SCRIPT[i].id;
+      if (i === 0) return Math.max(t, 1.9);
+      if (id === 'snow') return Math.max(t + 0.3, T.there - 1.2);
+      if (id === 'quiet') return t + 1.0;
+      if (id === 'doing') return t + 2.2;
+      if (id === 'going') return t + 0.5;
+      if (id === 'dont') return t + 0.35;
+      return t + 0.2;
+    };
+    this.times(0, 0); this.V = V;
+    const q = this.here('archer') && isFinite(this.S_('quiet')) ? this.S_('quiet') : this.S_('tracks');
+    T.kneel = isFinite(q) ? q - 1.1 : 1e9; T.draw = this.S_('doing') - 1.5; T.rise = this.S_('dont') - 0.35;
+    const e = this.E[this.E.length - 1]; this.out = e + 0.9; this.len = this.out + 1.0;
+  },
+  place(k, t) { const w = this.walk(t, this.T.in + this.T.late[k], this.inPath(k), this.V); return this.at0([w.x, w.y], 1, w); },
+  pose(k, t, C) {
+    const T = this.T, p = A2S.idle(k);
+    if (k === 'archer') {          // (down on one knee with her hand near the ground; up again, bow ready, at the end)
+      const dn = this.ev(t, T.kneel, T.rise, 0.8, 0.35), r = this.up(t, T.rise + 0.1, 0.4);
+      p.drop += 8 * dn; p.lean += 9 * dn; p.tip += 10 * dn;
+      return A2S.go(this, k, r > 0 ? Object.assign({}, poseMix(p, Object.assign({}, ARCH_POSES.ready), r)) : p, C, t);
+    }
+    if (k === 'mage') p.tip -= 8 * this.ev(t, this.S_('snow') - 0.5, this.E_('snow') + 0.4, 0.4, 0.5);
+    if (k === 'duelist') { const g = this.up(t, T.rise + 0.35, 0.35); if (g > 0) return A2S.go(this, k, Object.assign({}, poseMix(p, castPose(Object.assign({}, DUEL_POSES.guard, { adv: 0 })), 0.8 * g)), C, t); }
+    return A2S.go(this, k, p, C, t);
+  },
+  smearOf() { return null; },
+  heroAt(t) {
+    const T = this.T, w = this.walk(t, T.in + T.late.hero, this.inPath('hero'), this.V), S = this.heroStride(w.gone, w.on);
+    const stand = this.flat(S.st, this.SIDE, this.SIDE_L, 0.04 + 0.06 * w.on), sw = Math.sin(TAU * S.ph); stand.hRf += 2 * w.on * sw; stand.hLf -= 2 * w.on * sw;
+    const ST = GC.stn(15, 0, 1, 0, [4, -3], [-4, 3]);
+    const HILT = this.flat(GC.stn(15, 0, 1, 0, [3, -4], [-3, 4]), { f: 5, s: -5, u: 58 }, this.SIDE_L, 0.08, { bYaw: 3.0, bPitch: -0.6, twist: 0.25 });
+    const HIGH = this.flat(ST, { f: 13, s: 5, u: 72 }, this.SIDE_L, 0.02, { bYaw: 0.15, bPitch: 0.95 });
+    const EASE = this.flat(ST, { f: 11, s: 7, u: 62 }, this.SIDE_L, 0.1, { bYaw: 0.1, bPitch: 0.25 });
+    const p = Object.assign({}, this.keys([[0, stand], [T.draw - 0.4, stand], [T.draw, HILT, 0.4], [T.draw + 0.65, HIGH, 0.65], [T.rise + 0.2, HIGH], [T.rise + 0.6, EASE, 0.4]], t));
+    p.stt += Math.sin(t * TAU / 3.4) * 0.3;
+    this.drawn = t >= T.draw;
+    return { x: w.x, y: w.y, ang: 0, p, sheathed: !this.drawn };
+  },
+  actors(t) { const A = [{ k: 'hero', at: null, st: this.heroSprite(t), a: 1 }]; A[0].at = this.P.hero; for (const k of this.kinds) A.push(this.castSprite(k, t)); return A.filter(Boolean); },
+  emberAt() { return AshMaskScene.emberAt.call(this); },
+  pull(t) { return this.up(t, this.T.draw + 0.9, 2.2); },
+  // the embers coming down: slow, swaying, each with its own fall. Where they land they glow a moment and go out
+  drawFloor(q, t) {
+    for (let i = 0; i < 70; i++) {
+      const per = 5 + 5 * hash2(i, 1, 411), u = ((t / per + hash2(i, 2, 411)) % 1 + 1) % 1, n = Math.floor(t / per + hash2(i, 2, 411));
+      if (u > 0.5) continue;
+      q.fillStyle = u < 0.12 ? '#ffb04a' : u < 0.3 ? '#c8501a' : '#5a1c14'; q.fillRect(Math.round(AW * hash2(i, n, 412)), Math.round(206 + 130 * hash2(i, n, 413)), 1, 1);
+    }
+  },
+  drawFx(q, t) {
+    const g = this.drawn ? this.emberAt() : null, pk = g ? this.pull(t) : 0;
+    for (let i = 0; i < 150; i++) {
+      const z = hash2(i, 3, 415), per = lerp(17, 8, z), u = ((t / per + hash2(i, 2, 415)) % 1 + 1) % 1, n = Math.floor(t / per + hash2(i, 2, 415));
+      let x = AW * hash2(i, n, 416) + 14 * Math.sin(t * (0.5 + 0.5 * z) + i) + 20 * u, y = -10 + lerp(230, 350, z) * u;
+      if ((z < 0.4 && y > 190) || Math.floor(t * 8 + i) % 11 === 0) continue;
+      q.fillStyle = z > 0.75 ? (hash2(i, 7, 415) < 0.4 ? '#ffe0a0' : '#ffb04a') : z > 0.4 ? '#f47a1c' : '#a8401c';
+      q.fillRect(Math.round(x), Math.round(y), 1, 1); if (z > 0.85) { q.fillStyle = '#c8501a'; q.fillRect(Math.round(x), Math.round(y) - 1, 1, 1); }
+    }
+    if (pk <= 0) return;
+    // the ones near the sword: drifting in from all round, faster the closer they get, and into the blade
+    for (let i = 0; i < 46; i++) {
+      const per = 2.2 + 1.6 * hash2(i, 1, 417), b = t / per + hash2(i, 2, 417), u = b - Math.floor(b), n = Math.floor(b); if (hash2(i, 5, 417) > pk) continue;
+      const a = TAU * hash2(i, n, 418), r = (34 + 70 * hash2(i, n, 419)) * (1 - u * u), x = g.x + Math.cos(a + 1.3 * u) * r, y = g.y - 6 + Math.sin(a + 1.3 * u) * r * 0.75;
+      if (u < 0.1 && i % 2) continue;
+      q.fillStyle = u > 0.85 ? '#fff0b0' : u > 0.5 ? '#ffb04a' : '#f47a1c'; q.fillRect(Math.round(x), Math.round(y), 1, 1);
+      if (u > 0.4) { const u2 = u - 0.03, r2 = (34 + 70 * hash2(i, n, 419)) * (1 - u2 * u2); q.fillStyle = '#c8501a'; q.fillRect(Math.round(g.x + Math.cos(a + 1.3 * u2) * r2), Math.round(g.y - 6 + Math.sin(a + 1.3 * u2) * r2 * 0.75), 1, 1); }
+    }
+  },
+  glows(t) { const g = this.drawn && this.emberAt(), k = g ? this.pull(t) : 0; return g ? [{ x: g.x, y: g.y, r: 8 + 14 * k, col: [255, 140, 60], a: 0.1 + 0.3 * k * (0.85 + 0.15 * Math.sin(t * 5)) }] : []; },
+  lights(t) { const g = this.drawn && this.emberAt(), k = g ? this.pull(t) : 0; return k > 0.02 ? [{ x: g.x, y: g.y, r: 60, col: [255, 140, 60], a: 0.4 * k }] : []; },
+  focusAt() { return 520; },
+  camera(t) {
+    const T = this.T, q = Math.min(T.kneel, T.draw - 1.5);
+    const K = [[0, { x: 380, y: 96, z: 1.5 }], [1.2, { x: 372, y: 100, z: 1.5 }], [T.there - 0.6, { x: 318, y: 196, z: 1.45 }], [q - 0.2, { x: 318, y: 204, z: 1.55 }]];
+    if (T.kneel < 1e8) K.push([T.kneel + 0.9, { x: 358, y: 228, z: 2.2 }], [this.E_('tracks') + 0.1, { x: 358, y: 228, z: 2.2 }]);
+    K.push([T.draw + 0.7, { x: 310, y: 222, z: 2.5 }], [T.rise, { x: 312, y: 221, z: 2.6 }], [T.rise + 0.9, { x: 352, y: 206, z: 1.6 }], [this.len, { x: 372, y: 204, z: 1.5 }]);
+    return A2S.cam(K, t);
+  },
+  sounds() { const T = this.T; this.cue('in', T.in + 1.2, 'step'); this.cue('in2', T.in + 2.4, 'step'); this.cue('draw', T.draw, 'ting'); this.cue('lit', T.draw + 1.2, 'ignite'); this.cue('up', T.rise, 'step'); },
+});
+
+// ================================================================= HER GROUND (before the nest)
+// The top of the storm. The nest, and nobody in it. She goes over them in the cloud: they only see her when the
+// lightning is behind her. The archer reads the cut on her face; it was his.
+const HGP = { hero: [300, 262], mage: [256, 272], duelist: [334, 246], archer: [276, 240], healer: [226, 252] };
+const NestGroundScene = Object.assign(Object.create(SceneC), {
+  LINES0: [
+    { id: 'top', text: 'The path stops at the top of the storm. Something dragged whole trees up here and made a nest out of them.' },
+    { id: 'swords', who: 'duelist', mood: 'surprised', text: 'There\'s swords in it. And shields. There\'s a lot of them.', alt: ['mage', 'archer'] },
+    { id: 'eleven', who: 'hero', mood: 'neutral', text: 'Eleven.' },
+    { id: 'count', who: 'healer', mood: 'stern', text: 'You don\'t have to count them.' },
+    { id: 'where', who: 'mage', mood: 'worried', text: 'So where is she? Is she out?', alt: ['duelist', 'healer'] },
+    { id: 'up', who: 'archer', mood: 'neutral', text: 'She\'s right above us. She\'s been there since the last ledge.', alt: ['duelist', 'healer', 'mage'] },
+    { id: 'eye', who: 'archer', mood: 'neutral', text: 'She keeps her left side turned away. Somebody cut her across the eye.' },
+    { id: 'me', who: 'hero', mood: 'neutral', text: 'That was me.', need: ['archer'] },
+    { id: 'shrine', who: 'mage', mood: 'worried', text: 'At the shrine. I was there. She just flew off, I thought she was fine.', need: ['mage', 'archer'] },
+    { id: 'knows', who: 'archer', mood: 'neutral', text: 'Then she knows what you smell like.' },
+    { id: 'house', who: 'duelist', mood: 'worried', text: 'She came after you that time. Now we\'re standing in her house.', alt: ['healer'] },
+    { id: 'healer', who: 'healer', mood: 'determined', text: 'We still have to get past. Everybody stay where I can see you.', alt: ['duelist', 'mage'] },
+    { id: 'here', who: 'archer', mood: 'shout', text: 'She\'s turning!', alt: ['mage', 'duelist', 'healer', 'hero'] },
+  ],
+  prep2() { this.kinds = ['mage', 'duelist', 'archer', 'healer'].filter(k => this.here(k)); },
+  field() { return 'nest'; },
+  inPath(k) { const [x, y] = HGP[k]; return [[-40 - (334 - x) * 0.5, y + 10], [x * 0.5, y + 6], [x, y]]; },
+  timing() {
+    const T = this.T, V = 52; this.V = V; T.in = 0.2; T.late = { duelist: 0, hero: 0.4, archer: 0.9, mage: 1.2, healer: 1.8 };
+    T.there = Math.max(...['hero'].concat(this.kinds).map(k => T.in + T.late[k] + this.walkLen(this.inPath(k), V)));
+    this.wait = (i, t) => {
+      const id = this.SCRIPT[i].id;
+      if (i === 0) return Math.max(t, 2.0);
+      if (id === 'swords') return Math.max(t + 0.3, T.there - 0.8);
+      if (id === 'up') return t + 1.9;
+      if (id === 'eye') return t + 0.2;
+      if (id === 'me') return t + 0.9;
+      if (id === 'here') return t + 1.3;
+      return t + 0.2;
+    };
+    this.times(0, 0);
+    T.f1 = this.S_('up') - 1.5; T.f2 = isFinite(this.S_('eye')) ? this.S_('eye') + 0.9 : T.f1 + 4; T.f3 = this.S_('here') - 0.9;
+    T.draw = this.S_('here') - 0.2; T.f4 = this.E_('here') + 0.15;
+    this.out = T.f4 + 0.9; this.len = this.out + 0.8;
+  },
+  place(k, t) { const w = this.walk(t, this.T.in + this.T.late[k], this.inPath(k), this.V); return this.at0([w.x, w.y], 1, w); },
+  pose(k, t, C) {
+    const T = this.T, p = A2S.idle(k), look = Math.max(this.ev(t, T.f1 + 0.15, T.f2 + 2.2, 0.35, 0.6), this.up(t, T.f3 + 0.1, 0.3)), r = this.up(t, T.draw + 0.1 * k.length / 4, 0.4);
+    p.tip -= 12 * look; p.lean -= 2 * look;          // (all of them looking up)
+    if (r <= 0) return A2S.go(this, k, p, C, t);
+    const G = k === 'archer' ? ARCH_POSES.ready : k === 'healer' ? HEAL_POSES.raise : k === 'mage' ? (MAGE_POSES.gather || MAGE_POSES.ready) : castPose(Object.assign({}, DUEL_POSES.guard, { adv: 0 }));
+    return A2S.go(this, k, Object.assign({}, poseMix(p, Object.assign({}, G), r)), C, t);
+  },
+  smearOf() { return null; },
+  heroAt(t) {
+    const T = this.T, w = this.walk(t, T.in + T.late.hero, this.inPath('hero'), this.V), S = this.heroStride(w.gone, w.on);
+    const stand = this.flat(S.st, this.SIDE, this.SIDE_L, 0.04 + 0.06 * w.on), sw = Math.sin(TAU * S.ph); stand.hRf += 2 * w.on * sw; stand.hLf -= 2 * w.on * sw;
+    const HILT = this.flat(GC.stn(15, 0, 1, 0, [3, -4], [-3, 4]), { f: 5, s: -5, u: 58 }, this.SIDE_L, 0.1, { bYaw: 3.0, bPitch: -0.6, twist: 0.25 });
+    const EASE = this.flat(GC.stn(15, 0, 1, 0, [4, -3], [-4, 3]), { f: 12, s: 6, u: 62 }, this.SIDE_L, 0.12, { bYaw: 0.1, bPitch: 0.35 });
+    const p = Object.assign({}, this.keys([[0, stand], [T.draw - 0.35, stand], [T.draw, HILT, 0.35], [T.draw + 0.45, EASE, 0.45]], t));
+    p.stt += Math.sin(t * TAU / 3.4) * 0.3; this.drawn = t >= T.draw;
+    return { x: w.x, y: w.y, ang: 0, p, sheathed: !this.drawn };
+  },
+  actors(t) { return FirstAshScene.actors.call(this, t); },
+  // ---- her, up in the cloud. Each pass: when the lightning goes, where she is then and how big, which way she flies
+  passes() {
+    const T = this.T;
+    return [{ t: T.f1, x: 250, y: 96, s: 0.55, v: 60, dir: 1, yv: -4 }, { t: T.f2, x: 420, y: 92, s: 0.9, v: -34, dir: -1, yv: 4 }, { t: T.f3, x: 190, y: 118, s: 0.5, v: 80, dir: 1, yv: -6 }, { t: T.f4, x: 372, y: 92, s: 1.1, v: -60, dir: -1, yv: 30, grow: 0.7 }];
+  },
+  flash(u) { return u < 0 || u > 1.15 ? 0 : u < 0.05 ? u / 0.05 : u < 0.14 ? 1 : u < 0.2 ? 0.35 : u < 0.5 ? 0.95 : Math.pow(1 - (u - 0.5) / 0.65, 1.5); },
+  motherSt(t) {
+    const S = this.mem.mom = this.mem.mom || { st: {}, m: {}, c: document.createElement('canvas') }, n = Math.floor(t * 30);
+    if (S.n === n) return S;
+    S.n = n;
+    // a wingbeat: a hard stroke down, a slower one up, her body riding up on the stroke
+    const u = (n / 30 / 1.05) % 1, dn = u < 0.36 ? smooth(u / 0.36) : 1 - smooth((u - 0.36) / 0.64);
+    const p = nmPose({ yaw: 18, hov: 40 + 12 * dn, gr: 0, lean: -4 - 5 * dn, wing: lerp(78, 226, dn), wingF: lerp(10, -22, dn), spread: lerp(0.7, 1, dn), neck: 0.3, look: 12, mouth: 0.2, tailA: 0.15 + 0.25 * dn, crest: 0.8, kb: 1 });
+    ART.nestMother.draw(p, S.st, {});
+    S.f = false; return S;
+  },
+  drawFx(q, t) {
+    for (const P of this.passes()) {
+      const u = t - P.t, k = this.flash(u); if (k < 0.03) continue;
+      const x = P.x + P.v * u, y = P.y + P.yv * u, s = P.s * (1 + (P.grow || 0) * Math.max(0, u)), R = 95 + 90 * P.s;
+      // the cloud lit up from behind her
+      q.save(); q.beginPath(); q.rect(0, 0, AW, 178); q.clip();
+      const G = q.createRadialGradient(x, y, 4, x, y, R); G.addColorStop(0, `rgba(214,212,255,${0.95 * k})`); G.addColorStop(0.3, `rgba(140,134,236,${0.7 * k})`); G.addColorStop(0.65, `rgba(70,64,150,${0.35 * k})`); G.addColorStop(1, 'rgba(40,36,96,0)');
+      q.fillStyle = G; q.fillRect(0, 0, AW, 178); q.restore(); q.save();          // (only the cloud stops at the hills: she is this side of them)
+      // her, black against it, a little of her own colour left in
+      const S = this.motherSt(t), st = S.st, c = S.c, w = Math.ceil(st.w * s), h = Math.ceil(st.h * s);
+      if (!S.f) { S.f = true; c.width = st.w; c.height = st.h; const g = c.getContext('2d'); g.drawImage(st.c, 0, 0, st.w, st.h, 0, 0, st.w, st.h); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(5,4,16,0.74)'; g.fillRect(0, 0, st.w, st.h); }
+      q.globalAlpha = Math.min(1, k * 1.5); q.imageSmoothingEnabled = false;
+      q.translate(Math.round(x), Math.round(y)); if (P.dir > 0) q.scale(-1, 1); q.drawImage(c, -w / 2, -h / 2, w, h);
+      q.restore();
+      // a fork of lightning off to one side of her, gone in a blink
+      if (u > 0.03 && u < 0.3 && !(u > 0.14 && u < 0.2)) {
+        let bx = x + (P.dir > 0 ? 60 : -70) * P.s, by = 0; const sd = Math.round(P.t * 10);
+        while (by < 176) { const nx = bx + (hash2(by, sd, 421) - 0.5) * 16, ny = by + 9; for (let j = 0; j <= 9; j++) { const xx = Math.round(lerp(bx, nx, j / 9)); q.fillStyle = '#a89cff'; q.fillRect(xx - 1, Math.round(by + j), 3, 1); q.fillStyle = '#ffffff'; q.fillRect(xx, Math.round(by + j), 1, 1); } bx = nx; by = ny; }
+      }
+    }
+  },
+  lights(t) { const out = []; for (const P of this.passes()) { const k = this.flash(t - P.t); if (k > 0.03) out.push({ x: P.x, y: 240, r: 420, col: [170, 168, 255], a: 0.75 * k }); } return out; },
+  focusAt() { return 520; },
+  camera(t) {
+    const T = this.T, c = A2S.cam([[0, { x: 470, y: 150, z: 1.6 }], [1.6, { x: 462, y: 152, z: 1.6 }], [T.there - 0.4, { x: 400, y: 200, z: 1.3 }], [this.S_('where') - 0.2, { x: 392, y: 200, z: 1.35 }], [T.f1 - 0.1, { x: 312, y: 150, z: 1.4 }], [T.f2 + 1.2, { x: 330, y: 146, z: 1.45 }],
+      [T.f2 + 2.4, { x: 292, y: 222, z: 2.0 }], [this.S_('here') - 1.4, { x: 292, y: 222, z: 2.0 }], [T.f3 + 0.2, { x: 300, y: 168, z: 1.5 }], [T.f4 + 0.4, { x: 320, y: 150, z: 1.3 }], [this.len, { x: 330, y: 150, z: 1.25 }]], t);
+    for (const P of this.passes()) { const u = t - P.t - 0.35; if (u > 0 && u < 0.7) { const a = 2.2 * P.s * (1 - u / 0.7); c.x += a * Math.sin(u * 60); c.y += a * Math.cos(u * 47); } }          // (the thunder)
+    return c;
+  },
+  sounds() { const T = this.T; this.cue('in', T.in + 1.2, 'step'); this.cue('in2', T.in + 2.6, 'step'); ['f1', 'f2', 'f3', 'f4'].forEach(f => this.cue(f, T[f] + 0.3, 'huThunder')); this.cue('cry', T.f4 - 0.1, 'huCry'); this.cue('cry1', T.f1 + 0.9, 'huCry'); this.cue('draw', T.draw, 'ting'); },
+});
+
+Object.assign(ANIM_SCENES, { ashFirst: FirstAshScene, nestGround: NestGroundScene, ashMask: AshMaskScene, gateFive: GateFiveScene, fiveBack: FiveBackScene });
 if (typeof Music !== 'undefined' && Music.SCENES) Object.assign(Music.SCENES, { ashMask: 'ember', fiveBack: 'lantern' });
 
 // ================================================================= WHAT HE DIDN'T SAY (the camp after act 1)
@@ -529,6 +751,15 @@ if (typeof Run !== 'undefined' && !Run.afterFight.ashStory) {
       Cutscene.play('gateFive', () => then());
     };
     try { return st0.apply(this, a); } finally { Ember.start = es0; }
+  };
+  // the first fight of area 2, and the nest, each behind its scene the first time
+  const f0 = Run.fight;
+  Run.fight = function (enc, kind) {
+    const s = this.s, B = Bank.story, K = (enc && enc.kinds) || [];
+    const id = !s || s.duel ? null : s.act === 4 && kind === 'fight' && !B.ashFirst && (s.path || []).length <= 1 ? 'ashFirst' : kind === 'boss' && K.includes('hunterNest') && !B.nestGround ? 'nestGround' : null;
+    if (!id) return f0.call(this, enc, kind);
+    B[id] = true; Bank.save();
+    Cutscene.play(id, () => { App.screen = 'run'; f0.call(this, enc, kind); });
   };
   // home from the dragon: straight after the hand
   const pl0 = Cutscene.play;

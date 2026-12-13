@@ -471,7 +471,7 @@ function nestAi(F, u) {
   if (id === 'hnStrafe' && N.charge > 0) id = 'hnStrafe2';
   return done(id);
 }
-KITS.hunterNest = { name: 'The Hunter', art: 'nestMother', boss: true, nest: true, hp: 19000, stats: { str: 62, mag: 96, def: 18, res: 24, spd: 30, eva: 15 }, stagger: 60,
+KITS.hunterNest = { name: 'The Hunter', art: 'nestMother', boss: true, nest: true, hp: 17500, stats: { str: 57, mag: 89, def: 18, res: 24, spd: 30, eva: 15 }, stagger: 60,
   weak: ['storm'], resist: ['frost'],
   moves: ['hnPounce', 'hnWing', 'hnTail', 'hnToss', 'hnBreath', 'hnCarry', 'hnDraw', 'hnStrafe', 'hnStrafe2', 'hnFunnel', 'hnMark', 'hnReck', 'hnReckMiss', 'hnStorm', 'hnLast'],
   ai: nestAi };

@@ -736,7 +736,7 @@
             { say: "It's the best night's sleep any of them have had since the city." },
             { who: 'archer', mood: 'neutral', text: "Even the walls are warm." },
           ], gain: "Everyone heals 30% of max HP" },
-        { label: "The mage copies the drawings", sub: "Everyone +1 Focus next fight", fx: s => RE.next(s, 'all', { startFocus: 1 }),
+        { label: "The mage copies the drawings", sub: "Everyone +1 Focus next fight", fx: s => { Bank.story.herders = true; RE.next(s, 'all', { startFocus: 1 }); },
           after: [
             { who: 'mage', mood: 'determined', text: "I'm copying every one. Someone should have these." },
             { say: "She draws until it gets dark, and then the healer holds up a lantern so she can keep going." },

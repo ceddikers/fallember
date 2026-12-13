@@ -1467,6 +1467,8 @@ const Menu = {
     if (I.raise) return 'back up with ' + Math.max(1, Math.round(u.hpMax * I.raise)) + ' HP';
     if (I.heal) { const n = Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * I.heal)); return n ? 'heals ' + n : 'already whole'; }
     if (I.focus) { const n = Math.min(FOCUS_MAX - u.focus, I.focus); return n ? '+' + n + ' Focus' : 'Focus already full'; }
+    if (I.unburn) return App.F.living('hero').some(h => h.place || (h.fx && h.fx.burn)) ? 'puts the fire out for everyone' : 'nothing is burning';
+    if (I.unstatic) return u.static ? '-' + u.static + ' Static, +' + Math.min(FOCUS_MAX - u.focus, u.static) + ' Focus' : 'no Static on them';
     return Object.keys(u.fx || {}).some(fxCurable) || u.slow || u.bleed ? 'cures their curable effects' : 'nothing to cure';
   },
   sel() { return this.mode === 'more' ? this.moreRow : this.mode === 'items' ? this.itemRow : this.mode === 'lore' ? this.loreRow : this.mode === 'skills' ? this.skillRow : this.mode === 'swap' || this.mode === 'swapOut' ? this.subRow : this.row; },

@@ -27,9 +27,9 @@
         { name: 'An Ashwalker', kinds: ['ashwalker'] },          // (plan 27: the ash people, about one fight in four in act 1)
       ]),
       late: ok([
-        { name: 'Two Cinder Beetles', kinds: ['beetle', 'beetle'] },
+        { name: 'Two Cinder Beetles', kinds: ['beetle', 'beetle'], scale: { hp: 0.87, str: 0.87 } },          // (2026-12-13, the balance run: these two were lost half the time at 40% timing)
         { name: 'Ashwalker and Jackal', kinds: ['ashwalker', 'jackal'] },
-        { name: 'Beetle and two Jackals', kinds: ['beetle', 'jackal', 'jackal'] },
+        { name: 'Beetle and two Jackals', kinds: ['beetle', 'jackal', 'jackal'], scale: { hp: 0.85, str: 0.85 } },
         { name: 'Jackal pack', kinds: ['jackal', 'jackal', 'jackal'] },
       ]),
       // (plan 27 step 2) the act's elite: the Ember Smith (plan 25 2.1, js/foes/smith*.js); the two beetles if he isn't drawn
@@ -55,7 +55,7 @@
       late: ok([
         { name: 'Three Storm Kites', kinds: ['kite', 'kite', 'kite'] },
         { name: 'Two Thunder Rams', kinds: ['ram', 'ram'] },
-        { name: 'Ram, Kite and Jackal', kinds: ['ram', 'kite', 'jackal'] },
+        { name: 'Ram, Kite and Jackal', kinds: ['ram', 'kite', 'jackal'], scale: { hp: 1.15, str: 1.2 } },          // (2026-12-13, balance: in place of the act's foeScale)
         { name: 'Rod Bearer and Ram', kinds: ['rodbearer', 'ram'] },
         { name: 'Rod Bearer and two Kites', kinds: ['rodbearer', 'kite', 'kite'] },
         { name: 'Ashwalker and Gleaner', kinds: ['ashwalker', 'gleaner'] },
@@ -77,8 +77,8 @@
       ]),
       late: ok([
         { name: 'Two Ember Whelps', kinds: ['whelp', 'whelp'] },
-        { name: 'Whelp, Ram and Kite', kinds: ['whelp', 'ram', 'kite'] },
-        { name: 'Whelp and two Jackals', kinds: ['whelp', 'jackal', 'jackal'] },
+        { name: 'Whelp, Ram and Kite', kinds: ['whelp', 'ram', 'kite'], scale: { hp: 1.35, str: 1.3 } },          // (2026-12-13, balance: in place of the act's foeScale, as the next)
+        { name: 'Whelp and two Jackals', kinds: ['whelp', 'jackal', 'jackal'], scale: { hp: 1.35, str: 1.3 } },
         { name: 'Brazier Bearer and Whelp', kinds: ['whelp', 'brazier'] },
         { name: 'Brazier Bearer and Ram', kinds: ['ram', 'brazier'] },
         { name: 'Two Brazier Bearers', kinds: ['brazier', 'brazier'] },

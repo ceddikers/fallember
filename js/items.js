@@ -247,12 +247,15 @@ const Bank = {
 
 // (v0.48.0) Bottles for the pouch after a run's fight, on the run's own dice: a fight 35% for one, an elite one and
 // 35% for a second, a boss two. Potions come most. A full slot (POUCH_MAX) takes no more. Returns what was added.
-const POUCH_WEIGHT = { potion: 50, draught: 20, clear: 15, ash: 15, honey: 0 };
+const POUCH_WEIGHT = { potion: 50, draught: 20, clear: 15, ash: 15, honey: 0, rain: 0, pin: 0 };
+// (2026-12-13, plan 27) on the steppe half of the Clearwater that would drop is one of its own two bottles: Copper Pins on
+// the Storm Ridge, Rain Water in the other acts
+const steppeBottle = id => (id === 'clear' && typeof Run !== 'undefined' && Run.s && typeof areaOf === 'function' && areaOf(Run.s) === 2 && (Run.s.n || 0) % 2 ? (actNo(Run.s) === 2 ? 'pin' : 'rain') : id);
 function pouchDrops(rng, kind) {
   const n = kind === 'boss' ? 2 : kind === 'elite' ? 1 + (rng() < 0.35 ? 1 : 0) : rng() < 0.35 ? 1 : 0, got = [];
   for (let i = 0; i < n; i++) {
     let r = rng() * 100, id = 'potion';
-    for (const k of POUCH_ORDER) if ((r -= POUCH_WEIGHT[k]) < 0) { id = k; break; }
+    for (const k of POUCH_ORDER) if ((r -= POUCH_WEIGHT[k]) < 0) { id = steppeBottle(k); break; }
     if ((Bank.pouch[id] || 0) < POUCH_MAX) { Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; got.push(id); }
   }
   return got;

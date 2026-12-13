@@ -64,14 +64,14 @@
           if (now - since > 900000) { R.stuck.push('held fight: ' + (F.def && F.def.name)); finish('stuck'); }
           return;
         }
-        for (let i = 0; i < 240 && !F.over; i++) { botStep(B); F.step(); }
+        for (let i = 0; i < (+Q.get('fine') || 240) && !F.over; i++) { botStep(B); F.step(); }
         if (F.t > 1800 && !F.over) { R.stuck.push('fight too long: ' + (F.def && F.def.name)); finish('stuck'); return; }
         now += 1; frame(now);
         return;
       }
       if (!F.logged) {
         F.logged = 1;
-        R.fights.push({ name: F.def && F.def.name, over: F.over, t: Math.round(F.t - fightAt), act: (Run.s && Run.s.act) || 1,
+        R.fights.push({ name: F.def && F.def.name, over: F.over, t: Math.round(F.t - fightAt), lv: Levels.level('hero'), duel: F.def && F.def.name === 'The Rival, round two' ? R.duel : undefined, act: (Run.s && Run.s.act) || 1,
           hp: F.units.filter(u => u.side === 'hero').map(u => Math.max(0, u.hp) + '/' + u.hpMax).join(' '),
           foe: F.units.filter(u => u.side === 'enemy').map(u => Math.round(100 * Math.max(0, u.hp) / u.hpMax)).join(' ') });
       }
@@ -91,6 +91,20 @@
       // (2026-12-12) &roads=9: road events before anything else
       const score = n => ({ rest: frac < 0.75 ? 3 : 0.5, shop: frac < 0.6 ? 2.5 : 1, treasure: 1.5, event: +(Q.get('roads') || 1), fight: 1.2, boss: 1, elite: frac > 0.75 ? 1.3 : frac > 0.5 ? 0.6 : 0.1, well: frac < 0.6 ? 2.6 : 1.1, smith: 1.1, unknown: 1.15 })[n.type] ?? 1;          // (v0.84.0: wells, smiths, Unknowns)
       if (nx.length > 1) { let b = 0; nx.forEach((n, i) => { if (score(n) > score(nx[b])) b = i; }); RunUI.sel = b; }
+    }
+    // the rival's second duel: alone the first time, with the party once that is lost (&rival=alone|together: always)
+    if (App.screen === 'run' && RunUI.mode === 'event') {
+      const i = RunUI.rows().findIndex(r => r.label === 'Fight him together'), w = Q.get('rival'), lost = R.fights.some(f => f.name === 'The Rival, round two' && f.over === 'lost');
+      if (i >= 0) { RunUI.sel = (w ? w === 'together' : lost) ? i : 0; R.duel = RunUI.sel ? 'together' : 'alone'; }
+    }
+    // at a shop: the first boon that can be paid for, a Heal when hurt, then out (it used to ask for one it couldn't pay for, for ever)
+    if (App.screen === 'run' && RunUI.mode === 'shop' && Run.s) {
+      const s = Run.s, rows = RunUI.rows(), can = r => r.boon && r.ok !== false && r.price <= s.gold, want = RunUI.shop.some(id => Run.owns(id) < boonMaxOf(id) && boonPrice(id) <= s.gold);
+      const fr = [s.hp / s.hpMax, ...(s.party || []).map(q => q.hp / q.hpMax)], hurt = fr.reduce((x, y) => x + y, 0) / fr.length < 0.7 && s.gold >= MEND.gold;
+      const at = f => rows.findIndex(f), heal = at(r => /^Heal /.test(r.label || ''));
+      let i = hurt && heal >= 0 ? heal : at(can); if (i < 0) i = at(r => r.label === 'Back');
+      if (RunUI.hubOn && RunUI.hubOn() && !RunUI.sub) i = RunUI.tiles().findIndex(q => q.id === (hurt ? 'supplies' : want ? 'boons' : 'leave'));
+      if (i >= 0) RunUI.sel = i;
     }
     // (v0.84.0) at a Smith: temper the first piece if there's gold for it, else leave; at a Well, drink when hurt
     if (App.screen === 'run' && RunUI.mode === 'smith' && Run.s) { const rows = RunUI.rows(); RunUI.sel = rows[0] && rows[0].price && Run.s.gold >= rows[0].price ? 0 : rows.length - 1; }

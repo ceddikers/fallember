@@ -33,6 +33,9 @@ const LV_GROWTH = {
 // experience to the next level, and what an enemy gives
 const lvNeed = lv => Math.round(90 + 35 * (lv - 1) + 4 * (lv - 1) * (lv - 1));
 const LV_XP = { normal: 15, elite: 60, boss: 160 };
+// (2026-12-13) an area 2 enemy gives twice as much: a level costs twice as much there, and whole runs of it came to the
+// dragon at level 10, where the fight is built for 13 (tools/autorun.html?area=2)
+const LV_XP_AREA = { 1: 1, 2: 2 };
 const LV_BENCH = 0.5;
 // (v0.59.0) The usual level of each act (what its boss is built for; area n adds 6 a level for each area before it).
 // The user: "fully develop the leveling system for balance". A fighter below it earns more experience (up to x2.5), so
@@ -116,6 +119,7 @@ const Levels = {
     let xp = 0;
     const E = F.units.filter(u => u.side === 'enemy'), isE = u => typeof ELITE_KIND !== 'undefined' && ELITE_KIND[u.kind], standIn = fightKind === 'elite' && !E.some(isE);          // (v0.77.0) an elite stop of plain kinds: its first is the elite
     E.forEach((u, i) => { xp += fightKind === 'boss' && i === 0 ? LV_XP.boss : isE(u) || (standIn && i === 0) ? LV_XP.elite : LV_XP.normal; });
+    xp *= LV_XP_AREA[(F.def && F.def.area) || 1] || 1;
     const out = {}, par = lvPar(F.def && F.def.act, F.def && F.def.area), k = kind => lvXpK(this.level(kind), par);
     for (const u of F.units) if (u.side === 'hero') out[u.kind] = Math.round(xp * k(u.kind));
     for (const u of F.bench || []) if (!out[u.kind]) out[u.kind] = Math.round(xp * LV_BENCH * k(u.kind));

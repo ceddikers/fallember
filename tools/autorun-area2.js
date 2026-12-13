@@ -40,6 +40,8 @@
         if (typeof COACH !== 'undefined') for (const id in COACH) B['taught.' + id] = true;
         Bank.runs = 6; Bank.wins = 1;
         for (const k of ALL) { const R = Levels.own(k); R.lv = LV0; R.xp = 0; for (const s of ['hp', 'str', 'mag', 'def', 'res', 'spd', 'crit']) { const g = lvAvgGain(k, s, LV0); if (g) R.gain[s] = g; } if (KIT !== 'none') START[k].forEach(id => give(k, id, KIT === 'rare' ? 2 : 0)); }
+        // what a player has left over from area 1: some of each material, and embers
+        if (KIT !== 'none') { for (const id in ITEMS) { const I = ITEMS[id]; if (I.from && ['tusker', 'duskwing', 'golem', 'shellbeast', 'fogfang'].includes(I.from)) Bank.items[id] = I.rar === 1 ? 6 : I.rar === 2 ? 2 : 0; } Bank.embers = 120; }
         applyArts();
       } else this.made = forge();
       this.n++; App.area = 2; App.pickAct = null; Bank.who = 'hero'; App.seed = seed + this.n * 7919;

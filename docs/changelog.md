@@ -4,10 +4,36 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
-<a id="area2-rewards"></a>
-## After v0.89.0: area 2's last two scenes, its rewards and its balance (2026-12-13, not committed)
+<a id="area2-full-runs"></a>
+## After v0.89.0: whole runs of area 2 (2026-12-13)
 
-Films and pictures: docs/look/area2-rest/. Scenes: tools/scene-ash.html (&scene=ashFirst, nestGround). Lore shots: tools/film.html
+The autopilot now plays area 2 from end to end: tools/autorun.html?area=2&skill=0.6&n=8 (tools/autorun-area2.js). It starts as a save that
+has just cleared area 1 (level 8, all five, rare gear at +2). After a lost run it uses the Forge and sets out again from the act it reached.
+
+**What it turned up, fixed**
+- **Levels fell behind.** A party that never lost reached the dragon at level 10; the fight is built for 13. Area 2's enemies now give twice
+  the experience (LV_XP_AREA in js/levels.js), and parties get there at 11 to 13.
+- **Steppe weapons couldn't be made.** Each needs a part that dropped 2% of the time. Area 2's common enemies now drop their epic part 8%
+  of the time and their rare one 25% (2% and 15% before; DROP_TABLE.steppe in js/items.js). A clear run now pays for about one or two pieces.
+- The test pages had lost some of the game's files, the dragon's among them. node tools/syncpages.js makes them match index.html again.
+
+**After the changes** (one save's way to clearing the area; wins / tries at each boss)
+
+| Timing | Saves that cleared it | Runs it took | Rival 2 alone | Rival 2 with the party | The nest | The Black Sun |
+|---|---|---|---|---|---|---|
+| 40% | 2 of 5 in 8 runs | 2 and 4 | 0/5 | 5/9 | 5/5 | 2/7 |
+| 50% | 6 of 6 | 1 to 3 | 3/6 | 3/4 | 6/8 | 6/8 |
+| 60% | 6 of 6 | 2 to 4 | 5/6 | 1/1 (7/7 when always picked) | 6/8 | 6/11 |
+| 80% | 8 of 8 | 1 | 8/8 | | 8/8 | 8/8 |
+
+The 40% row was run before the drop change. No errors in the game, and no fight or screen that can't be left. At 40% the bot should take the
+party against the rival: alone it won 2 of 41.
+
+
+<a id="area2-rewards"></a>
+## After v0.89.0: area 2's last two scenes, its rewards and its balance (2026-12-13, committed in 2313baa)
+
+The films were shown and deleted. Scenes: tools/scene-ash.html (&scene=ashFirst, nestGround). Lore shots: tools/film.html
 with &mmove=ventShot&eburn=3, rodArrow, or snatch&ehaste=2.
 
 **Scenes (js/area2-story.js), each once per save**
@@ -36,7 +62,7 @@ Glass Fork and Jackal's Eye. Two bottles in the shop: Rainwater (clears Burn and
 | Rival duel 2, alone | HP 14000 to 12500, str 96 to 78, mag 40 to 36 | 0 / 5 / 34 with no gear; about half at 60% in area 1 gear |
 | Elites, the Black Sun | None, on target | 10-24 / 34-39 / 39-40; 0 / 16 / 40 |
 
-Not checked: the rival fought with the party after the cut, and a whole run of area 2 with gear and boons. The Collector is much harder
+The Collector is much harder
 than anything else in the area (0 / 2-5 / 28-32); he belongs to plan 44's balance step.
 
 

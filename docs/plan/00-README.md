@@ -20,7 +20,7 @@ Sorted 2026-12-11. Status is as of that day.
 |---|---|
 | 24-area-2 | Area 2's frame. Built (v0.66.0); kept open while area 2 is finished |
 | 25-area-2-enemies | Area 2's foes. Most built; the Brazier Bearer, the whelp's Hiccup and Wing Fan, and the regulars' entrances and falls are still to do |
-| 27-area-2-the-rest | Area 2's run, story, events, bonds and rewards. Built through step 14 (2026-12-13), with every foe and boss balanced alone in the simulator; left: songs (15), a whole run with gear (16) |
+| 27-area-2-the-rest | Area 2's run, story, events, bonds and rewards. Built through step 14, and balanced with whole autopilot runs (16) on 2026-12-13; left: songs (15) |
 | 30-enemy-audit | The five questions for every foe, now part of docs/enemy-checklist.md. Most fixes built; a few may be open |
 | 33-new-moves | The VFX generator and twenty moves. Only the hero's four are in the game; sixteen are designed and filmed |
 | 38-greatsword-elite | The Ash Pilgrim. Built, in act 3 and approved 2026-12-12; his sounds are unheard |

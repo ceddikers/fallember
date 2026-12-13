@@ -68,9 +68,14 @@ const ELITE_KIND = { golem: true, smith: true };          // (plan 27: the Ember
 const RELIC_CHANCE = 0.06, RELIC_TREASURE = 0.15;
 const DROP_TABLE = {
   normal: { common: [0.70, 1], rare: 0.15, epic: 0.02, print: 0.01, embers: [3, 5] },
+  steppe: { common: [0.70, 1], rare: 0.25, epic: 0.08, print: 0.01, embers: [3, 5] },          // (2026-12-13) area 2's common enemies, below
   elite:  { common: [1, 2], rare: 0.60, epic: 0.20, legend: 0.03, print: 0.15, relic: RELIC_CHANCE, embers: [12, 16] },
   boss:   { rare: 1, epic: 0.50, legend: 0.15, mythic: 0.02, print: 1, trophy: true, embers: [40, 40] },
 };
+// (2026-12-13) Every weapon of the steppe wants one of these enemies' epic parts. At 2% each, whole runs of area 2 beat the
+// dragon with their blueprints in hand and nothing made (tools/autorun.html?area=2).
+const STEPPE_FOES = ['jackal', 'beetle', 'ashwalker', 'gleaner', 'kite', 'ram', 'rodbearer', 'whelp', 'brazier'];
+const dropRow = (kind, tier) => DROP_TABLE[tier === 'normal' && STEPPE_FOES.includes(kind) ? 'steppe' : tier];
 // Playing well raises the odds, so the reward follows the hands and not only the dice:
 const DROP_SKILL = {
   broken: 2,        // an enemy defeated while broken: its rare and epic chances are multiplied by this
@@ -108,7 +113,7 @@ function dropTier(kind) {
 }
 function dropChance(kind, id) {
   if (kind === 'quickscale') return id === 'quicksilverScale' ? 1 : 0;          // (one each time it is caught)
-  const T = DROP_TABLE[dropTier(kind)], i = (DROPS_OF[kind] || []).indexOf(id);
+  const T = dropRow(kind, dropTier(kind)), i = (DROPS_OF[kind] || []).indexOf(id);
   return i === 0 ? (T.common ? T.common[0] : 0) : i === 1 ? T.rare || 0 : i === 2 ? T.epic || 0 : 0;
 }
 // a foe's materials, without any it can never drop
@@ -119,7 +124,7 @@ const dropsOfFoe = kind => (DROPS_OF[kind] || []).filter(id => dropChance(kind, 
 // in the pack, added to as more drop). Every chance takes one number from r whether it hits or not, so
 // one roll always uses the same count of numbers.
 function dropRoll(r, kind, tier, o = {}) {
-  const T = DROP_TABLE[tier], D = DROPS_OF[kind] || [], out = [], k = o.broken ? DROP_SKILL.broken : 1;
+  const T = dropRow(kind, tier), D = DROPS_OF[kind] || [], out = [], k = o.broken ? DROP_SKILL.broken : 1;
   const x = [r(), r(), r(), r(), r(), r(), r(), r(), r()], have = o.have || {};
   // a blueprint (never on a further roll: an untouched fight doesn't double them), and a relic
   if (T.print && !o.again && x[5] < T.print) { const pool = printPool(tier, have); if (pool.length) { const id = pool[Math.floor(x[6] * pool.length)]; have[id] = true; out.push(['bp_' + id, 1]); } }
@@ -141,7 +146,7 @@ function dropsFor(r, units, kind, untouched, have = {}) {
   let embers = 0;
   const standIn = kind === 'elite' && !units.some(v => ELITE_KIND[v.kind]);          // (v0.77.0) an elite stop of plain kinds (area 2's for now): its first is the elite
   units.forEach((u, i) => {
-    const tier = kind === 'boss' && i === 0 ? 'boss' : ELITE_KIND[u.kind] || (standIn && i === 0) ? 'elite' : 'normal', T = DROP_TABLE[tier];
+    const tier = kind === 'boss' && i === 0 ? 'boss' : ELITE_KIND[u.kind] || (standIn && i === 0) ? 'elite' : 'normal', T = dropRow(u.kind, tier);
     const o = { broken: !!u.fellBroken, counters: u.countered || 0, have };
     for (let n = 0; n <= (untouched ? DROP_SKILL.untouched : 0); n++)
       for (const [id, c] of dropRoll(r, u.kind, tier, Object.assign({ again: n > 0 }, o))) got[id] = (got[id] || 0) + c;

@@ -337,6 +337,7 @@ ART.shellbeast = {
   // what of the fight shows on its body: how many plates are whole, and the plates held ajar while they are
   // open (after Deepwake, until its next turn, when they ease shut)
   state(v, p, t) {
+    v.ord = { t, y: v.y - 1 };          // (2026-12-13) drawn just behind whoever it goes for: its head hid the fighter it bit
     const u = v.u; if (!u.platesMax) return;
     SB_STATE.plates = u.plates; p.pl = u.plates;
     const want = u.open ? 1 : 0, dt = Math.min(0.1, Math.max(0, t - (v.opT === undefined ? t : v.opT))); v.opT = t;

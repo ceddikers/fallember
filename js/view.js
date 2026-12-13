@@ -1334,7 +1334,7 @@ const View = {
       Sfx.play('hurt'); if (W > 0.4) Sfx.play('thud');
       if (W > 0.5) Fx.dust({ x: a.target.x - 4, y: a.target.y, dir, n: Math.round(3 + 4 * W), t0: e.t + 0.08 });
       Fx.sparks({ x: c.x, y: c.y, dx: -dir, dy: -0.5, n: 8, speed: 110, t0: e.t, tones: ['#ffe0d0', '#ff7a5a', '#b8283a'] });
-      if (HITS_C16 && W > 0.55) Fx.burst({ x: c.x, y: c.y, t0: e.t, r: 8 + 4 * Math.min(1.2, W), life: 0.36, tones: ['#ffffff', '#ffe0d0', '#ff9a7a', '#ff5a4a', '#c8283a', '#6a1424'] });          // (plan 43, C16 row 2)
+      if (HITS_C16 && W > 0.55) Fx.burst({ hitBehind: a.actor.kind === 'shellbeast' ? a.target : undefined, x: c.x, y: c.y, t0: e.t, r: 8 + 4 * Math.min(1.2, W), life: 0.36, tones: ['#ffffff', '#ffe0d0', '#ff9a7a', '#ff5a4a', '#c8283a', '#6a1424'] });          // (plan 43, C16 row 2)
       this.shake = { t0: e.t, amp: 3 + 2.6 * W, dir, down: true, len: 0.22 + 0.12 * W };
       this.lights.push({ x: c.x, y: c.y, r: 34, col: [255, 120, 100], a: 0.18, t0: e.t, life: 0.14 });
       this.num(a.target, c.x, c.y, e.dmg, 'taken', e.t, { by: b.def.partner && a.partner ? a.partner : a.actor });          // (plan 30) a foe pair move: the partner's blow in its numbers
@@ -1822,6 +1822,7 @@ const View = {
       }
     }
     if (this.vis.some(v => v.p && v.p.dz)) order.sort((a, b) => a.y - b.y);          // (plan 17, Phoenix Spiral) someone set back or forward (dz) this frame: drawn in the order they stand now
+    if (this.vis.some(v => v.ord && v.ord.t === t)) { const row = v => (v.ord && v.ord.t === t ? v.ord.y : v.y); order.sort((a, b) => row(a) - row(b)); }          // (plan 46, the Doorman) ord: drawn as if it stood on this row, this frame only, so it goes past behind whoever it hits
     for (const v of order) for (const gh of v.ghosts.slice().reverse()) sprDraw(g, gh.st, gh.x, gh.y, { alpha: GHOST_ALPHA[gh.k], flip: gh.flip, roll: gh.p.turn ? gh.p.turn * D2R : 0, piv: 24 + Math.round(gh.p.air || 0) });          // (v0.57.4: a flip's afterimages turned with it)
     for (const v of order) {
       if (v.alpha <= 0) continue;
@@ -1832,6 +1833,7 @@ const View = {
     const props = this.props = (this.props || []).filter(o => o.F === F && t < o.t1), put = y => { for (const o of props) if (o.seen !== t && t >= o.t0 && o.y(t) < y) { o.seen = t; Lens.chunky(q => o.draw(q, t)); } };
     if (props.length) for (const o of props) o.seen = null;
     for (const v of order) if (v.alpha > 0) { if (props.length) put(v.y); if (v.art.drawBack) Lens.chunky(q => v.art.drawBack(q, v, t));          // (plan 21, Sable) what is drawn just behind a fighter: his void orbs and aura
+      if (Fx.list.some(e => e.hitBehind === v.u)) Lens.chunky(q => Fx.drawBehind(q, v.u, t));          // (2026-12-13) the bursts that land on them, behind them
       // (plan 31) v.clipY, set by an entrance or fall each frame: nothing of it is drawn below that line (under water)
       const cy = v.clipY; v.clipY = null;
       if (cy != null) { g.save(); g.beginPath(); g.rect(-4000, -4000, 8000, cy + 4000); g.clip(); }

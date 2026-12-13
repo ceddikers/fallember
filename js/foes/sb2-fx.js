@@ -5,8 +5,8 @@
 //    the tide changes, and with the waves of its moves;
 //  - its new poses (Call the Tide's claw beats; reared and bellowing as the sea goes out; over onto its back, legs in the
 //    air, rocking, and heaving itself back over), with a whole-body roll (sprite roll) for the topple;
-//  - the effects: the swell rolling through, the outrushing water, the sea wall of Deepwake, wet grit, and a ring of
-//    water closing on whoever is struck next (0.9 s ahead, as the Bell Wardens' Full Peal), so each beat can be read;
+//  - the effects: the swell rolling through, the outrushing water, the sea wall of Deepwake, wet grit
+//    (2026-12-13: the ring of water closing on whoever is struck next is gone, the user: the marks say who, never when);
 //  - its entrance (it surfaces out of the water) and its fall (its plates go dark one by one and the water closes over it).
 
 // ---------------------------------------------------------------- poses
@@ -205,27 +205,19 @@ function sb2DrawTide(q, V, u, t) {
 }
 
 // ---------------------------------------------------------------- effects
-FX_FLOOR.add('sb2Ring'); FX_FLOOR.add('sb2Rush'); FX_FLOOR.add('sb2Ripple');
+FX_FLOOR.add('sb2Rush'); FX_FLOOR.add('sb2Ripple');
+FX_FLOOR.add('sb2Swell'); FX_FLOOR.add('sb2Wall');          // (2026-12-13) the big waves go behind the fighters: they hid whoever they hit
 Object.assign(FX_KINDS, {
-  // the warning: a ring of water closing on the one struck next, tightening to their feet as the blow lands
-  sb2Ring(q, e, u, dt) {
-    const k = easeIn(clamp(u, 0, 1)), r = lerp(e.r0 || 34, 5, k), ry = r * 0.3, n = Math.ceil(r * 6);
-    for (let i = 0; i < n; i++) {
-      const a = i / n * TAU + dt * 3, br = 0.5 + 0.5 * Math.sin(a * 4 - dt * 14);
-      sb2Q(q, 0.5 + 0.5 * k); sb2Px(q, e.x + Math.cos(a) * r, e.y + Math.sin(a) * ry, br > 0.6 ? SBW[6] : br > 0.3 ? SBW[5] : SBW[4]);
-    }
-    sb2Q(q, 1);
-  },
   // the swell (Call the Tide): a body of water rolling across the court. Each floor row (far to near) is a slice of
   // it: a steep lit front with a breaking crest of foam, a long back sloping down into the sea that follows it in,
   // taller near (perspective). Foam spills off its foot, spray flies ahead of the crest. e.front(t) is its front.
   sb2Swell(q, e, u, dt, t) {
     const X = e.front(t), fade = t < e.endT ? 1 : clamp(1 - (t - e.endT) * 2.5, 0, 1); if (fade <= 0) return;
     const rise = smooth(clamp(dt / 0.35, 0, 1)), tk = Math.floor(dt * 12) / 12, Y1 = AH + 6;
-    for (let y = SB2_TOP + 2; y < Y1; y++) {
+    for (let y = e.y0 || SB2_TOP + 2; y < Y1; y++) {
       const depth = (y - SB2_TOP) / (Y1 - SB2_TOP);
       const wob = 7 * Math.sin(y * 0.05 + tk * 4) + 4 * Math.sin(y * 0.13 - tk * 6) + 4 * (hash2(y >> 2, Math.floor(tk * 8), 41) - 0.5);
-      const xf = Math.round(X + wob * (0.4 + depth)), H = (4 + 22 * depth) * fade * rise; if (H < 1) continue;
+      const xf = Math.round(X + wob * (0.4 + depth)), H = (4 + 22 * depth) * fade * rise * (e.hk || 1); if (H < 1) continue;
       const Lb = Math.round(30 + 100 * depth), curl = Math.round(H * 0.25);
       // the back, then the face: columns of water standing on the row
       for (let i = Lb; i >= 0; i -= 2) {
@@ -255,6 +247,8 @@ Object.assign(FX_KINDS, {
     }
     sb2Q(q, 1);
   },
+  // (2026-12-13) the part of the swell nearer than the fighters, low, drawn over their feet (the rest goes behind them)
+  sb2SwellNear(q, e, u, dt, t) { FX_KINDS.sb2Swell(q, e, u, dt, t); },
   // a crown of water thrown up where something strikes it: a column that rises and breaks, droplets flung up and out
   // and falling back with gravity, and foam on the water where it fell. e.r size (1 a claw, 2+ a body breaking out)
   sb2Crown(q, e, u, dt) { const r = e.r || 1; efSplash(q, e, e.x, e.y, dt, SB2_SEA, e.seed, { r: 13 + 12 * r, h: 14 + 18 * r, dir: (e.dir || 0) * 0.8, n: Math.round(14 + 14 * r) }); },
@@ -369,7 +363,6 @@ Object.assign(FX_KINDS, {
 // ---------------------------------------------------------------- its moves' effects
 // a front moving through timed points [[t, x], ...], on past the last at speed v (px/s, leftward)
 const sb2Path = (pts, v) => T => { if (T <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (T <= pts[i][0]) return lerp(pts[i - 1][1], pts[i][1], (T - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0])); const L = pts[pts.length - 1]; return L[1] - (T - L[0]) * v; };
-const sb2RingAt = (V, b, tv, i, due, t) => { if (due(i + 'ring', b.L - 0.9)) Fx.kind('sb2Ring', { x: tv.x, y: tv.y + 1, t0: b.L - 0.9, life: 0.9, seed: 3 + i }); };
 {
   const ax0 = ART.shellbeast.actFx;
   ART.shellbeast.actFx = function (V, a, t, due, dir) {
@@ -391,10 +384,11 @@ const sb2RingAt = (V, b, tv, i, due, t) => { if (due(i + 'ring', b.L - 0.9)) Fx.
         const pts = [[t0 + 3.4, av.x - 50]].concat(a.blows.map(b => [b.L, V.of(b.tgt || a.target).x + 2])), last = pts[pts.length - 1][0];
         a.sb2Front = sb2Path(pts, 260);
         Fx.kind('sb2Swell', { front: a.sb2Front, endT: last + 0.5, t0: t0 + 3.4, life: last + 0.9 - (t0 + 3.4), seed: 9 });
+        Fx.kind('sb2SwellNear', { front: a.sb2Front, y0: Math.round(Math.max(...a.blows.map(b => V.of(b.tgt || a.target).y))) + 4, hk: 0.45, endT: last + 0.5, t0: t0 + 3.4, life: last + 0.9 - (t0 + 3.4), seed: 9 });
         Sfx.play('sbWave', t0 + 3.4 - t);
       }
       a.blows.forEach((b, i) => {
-        const tv = V.of(b.tgt || a.target); sb2RingAt(V, b, tv, i, due, t);
+        const tv = V.of(b.tgt || a.target);
         if (due(i + 'hit', b.L)) { Fx.kind('sb2Crown', { x: tv.x + 4, y: tv.y + 1, r: 0.9, dir: -0.6, t0: b.L, life: 1.0, seed: 91 + i }); Fx.kind('sb2Ripple', { x: tv.x, y: tv.y + 1, r0: 6, sp: 110, n: 2, t0: b.L, life: 0.9, seed: 95 + i }); Sfx.play('splash', b.L - t); }
       });
     }
@@ -403,7 +397,7 @@ const sb2RingAt = (V, b, tv, i, due, t) => { if (due(i + 'ring', b.L - 0.9)) Fx.
       if (due('roar', t0 + 2.1)) { Sfx.play('sbRoar', t0 + 2.1 - t); V.shake = { t0: t0 + 2.1, amp: 3 }; V.lights.push({ follow: av, r: 90, col: [90, 240, 200], a: 0.3, t0: t0 + 2.1, life: 0.6 }); }
       if (due('drain', t0 + 2.3)) Sfx.play('sbDrain', t0 + 2.3 - t);
       a.blows.forEach((b, i) => {
-        const tv = V.of(b.tgt || a.target); sb2RingAt(V, b, tv, i, due, t);
+        const tv = V.of(b.tgt || a.target);
         if (due(i + 'rush', b.L - 0.25)) Fx.kind('sb2Rush', { x: tv.x, y: tv.y, t0: b.L - 0.25, life: 0.9, seed: 21 + i });
       });
       const last = a.blows[a.blows.length - 1], T = last ? last.L : t0 + 4.9;
@@ -436,11 +430,10 @@ const sb2RingAt = (V, b, tv, i, due, t) => { if (due(i + 'ring', b.L - 0.9)) Fx.
         W.over = false;
       }
       if (due('rush', t0 + 2.8)) { Sfx.play('sbWave', t0 + 2.8 - t); Sfx.play('sbWave', t0 + 3.6 - t); }
-      row.forEach((r, i) => { sb2RingAt(V, r.b, r.v, i, due, t); if (due(i + 'hit', r.b.L)) { Fx.kind('sbSplash', { x: r.v.x + 6, y: r.v.y - 20, fy: r.v.y, r: 32, t0: r.b.L, life: 1, seed: 101 + i }); Sfx.play('splash', r.b.L - t); V.shake = { t0: r.b.L, amp: 3 }; } });
+      row.forEach((r, i) => { if (due(i + 'hit', r.b.L)) { Fx.kind('sbSplash', { x: r.v.x + 6, y: r.v.y - 20, fy: r.v.y, r: 32, t0: r.b.L, life: 1, seed: 101 + i }); Sfx.play('splash', r.b.L - t); V.shake = { t0: r.b.L, amp: 3 }; } });
       const ride = a.blows.find(b => b.def.sbRide);
       if (ride) {
         const tv = V.of(ride.tgt || a.target);
-        sb2RingAt(V, ride, tv, 9, due, t);
         if (due('ride', ride.L)) {
           Sfx.play('sbSlam', ride.L - t); Sfx.play('splash', ride.L + 0.02 - t); V.shake = { t0: ride.L, amp: 7 };
           Fx.kind('sbCrack', { x: tv.x + 14, y: tv.y + 2, t0: ride.L, life: 3.2, seed: 37 });
@@ -569,11 +562,26 @@ Object.assign(FX_KINDS, {
     // Deepwake: the court goes dark sea-green while the wave stands up out there; white as it lands on them
     if (id === 'sbDeep2') {
       const ride = a.blows.find(b => b.def.sbRide);
-      if (due('n43dim', a.t0 + 0.9)) Fx.kind('sb2Dim', { t0: a.t0 + 0.9, life: (ride ? ride.L : a.t0 + 5) - a.t0 - 0.9 + 0.6, k: 0.34 });
+      if (due('n43dim', a.t0 + 0.9)) { const D = Fx.kind('sb2Dim', { t0: a.t0 + 0.9, life: (ride ? ride.L : a.t0 + 5) - a.t0 - 0.9 + 0.6, k: 0.34 }); Fx.list.splice(Fx.list.indexOf(D), 1); Fx.list.unshift(D); }          // (2026-12-13: under the sea wall, which stands behind the fighters now)
       if (ride && due('n43fl', ride.L) && typeof HeroFx !== 'undefined') HeroFx.flashes.push({ t0: ride.L, life: 0.08, col: '#e8fff8', a: 0.35 });
     }
     // The Sea Goes Out: the court darkens as it bellows, and the light comes back as the water leaves
     if (id === 'sbEbb' && due('n43dim', a.t0 + 1.9)) { const L = a.blows[a.blows.length - 1]; Fx.kind('sb2Dim', { t0: a.t0 + 1.9, life: (L ? L.L : a.t0 + 4.9) - a.t0 - 1.9 + 0.4, k: 0.26 }); }
+  };
+}
+
+// ---------------------------------------------------------------- (2026-12-13) whoever it hits stays in sight
+// The user: "is it all visible now". The bursts and splashes its blows throw up on a fighter are drawn behind them (Fx hitBehind), and
+// the light of them is softer: on this pale floor it washed the fighter out to white.
+{
+  const ax2 = ART.shellbeast.actFx, ON = new Set(['burst', 'sbBurst', 'sbSplash', 'sb2Crown', 'sb2Slap', 'sb2Jaws', 'sb2Club', 'sparks']);
+  ART.shellbeast.actFx = function (V, a, t, due, dir) {
+    const was = new Set(Fx.list), lit = new Set(V.lights);
+    ax2.call(this, V, a, t, due, dir);
+    const tv = [...new Set(a.blows.map(b => b.tgt || a.target))].map(u => V.of(u)).filter(Boolean);
+    const near = (x, y) => tv.filter(v => Math.abs(v.x - x) < 28 && v.y - y > -8 && v.y - y < 50).sort((p, q) => Math.abs(p.x - x) - Math.abs(q.x - x))[0];
+    for (const e of Fx.list) if (!was.has(e) && ON.has(e.type)) { const v = e.type === 'sb2Club' ? V.of(a.target) : near(e.x, e.y); if (v) e.hitBehind = v.u; }
+    for (const l of V.lights) if (!lit.has(l) && l.x != null && near(l.x, l.y)) l.a *= 0.35;
   };
 }
 

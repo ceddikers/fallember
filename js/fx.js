@@ -55,7 +55,15 @@ const Fx = {
     this.list = this.list.filter(e => t < e.t0 + e.life);
     this.lastT = t;
     for (const e of this.list) {
-      if (t < e.t0 || e.floor || e.over) continue;
+      if (t < e.t0 || e.floor || e.over || e.hitBehind) continue;
+      this.drawOne(q, e, t);
+    }
+  },
+  // (2026-12-13) effects marked hitBehind (a fighter): drawn just behind that fighter and in front of whoever stands behind them, so
+  // a hit's burst never covers the one it lands on (View.draw asks for them, fighter by fighter)
+  drawBehind(q, u, t) { for (const e of this.list) if (e.hitBehind === u && !e.floor && !e.over && t >= e.t0 && t < e.t0 + e.life) this.drawOne(q, e, t); },
+  drawOne(q, e, t) {
+    {
       if (e.place) { Object.assign(e, e.place()); e.place = null; }          // (v0.70.8) placed on the pose it shows on, not the one before
       const u = (t - e.t0) / e.life;
       if (e.type === 'slash') drawSlash(q, e, u);

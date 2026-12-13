@@ -4,6 +4,23 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="shell-beast-hits-2026-12-13"></a>
+## After v0.89.0: seeing what hits you in the Shell Beast fight (2026-12-13)
+
+The user: "i got hit by something called cinder? idk what happened". CINDER was the Cinder Reliquary, the party's own relic, going off on the same
+frame as the boss's blow.
+
+- **Cinder Reliquary** (js/sigfx.js): the blow is seen first; half a second later the fire comes up behind the wearer, with the line "Cinder
+  Reliquary: every enemy burns". What it does is the same.
+- **Deepwake's first wave hurt the wrong fighter** (js/foes/sb2-moves.js): it washed over one and the damage went to whoever the last slam was
+  aimed at. Every enemy's blows were checked for the same mistake (23,010 of them): no other move had it.
+- **The Shell Beast is drawn behind whoever it attacks** (js/shellbeast.js): its head hid the fighter it bit.
+- **The waves of Call the Tide and Deepwake go behind the party** (js/foes/sb2-fx.js); only a low wash crosses their feet.
+- **No more timing rings** (the user: "Yes, remove it"): the white ring closing on the next target in its whole-party moves, and the red circle
+  filling up under each target of Tidebreak. The arrows still show who is next.
+- **Its splashes and bursts are drawn behind the fighter they land on**, and their light is softer (Fx `hitBehind`, js/fx.js; js/foes/sb2-fx.js).
+- To check: every one of its moves at the moment it hits.
+
 <a id="names-2026-12-13"></a>
 ## After v0.89.0: the party has names, and more time to read the keys (2026-12-13)
 

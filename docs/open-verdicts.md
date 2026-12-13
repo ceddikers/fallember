@@ -11,6 +11,9 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 - **The level-up screen's six new sounds** are unheard. The screen and its wheel were approved 2026-12-13 ("looks amazing wow very satisfying").
 - **Focus by the command list**, built 2026-12-13. The burn into a fight was approved the same day; its sound (introBurn) is unheard.
 
+## Area 1
+- **The Shell Beast's hits and the Cinder Reliquary**, fixed 2026-12-13 (changelog #shell-beast-hits-2026-12-13): waves and the boss drawn behind the party, the relic's fire half a second after the hit.
+
 ## Area 2 foes and bosses
 - **The hit mark (2026-12-13):** asked for "a bit more subtle but effective": the fighter's body flashes red, with a small spark (js/pressfeel.js, `hurtT` in js/view.js). Films in docs/look/hitmark/.
 - **The sounds of area 2's last six elites:** the Ash Mother, Ash Painter, Cloud Eel, Thunder Knight, Hoard Keeper and

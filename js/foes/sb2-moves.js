@@ -29,8 +29,7 @@
 //   sbDeep   Deepwake        (ultimate) plates flared, it bellows at the sky; far off the sea stands up and comes in
 //                            over the court through each of them; it rides the wave in and comes down on one of them
 //                            with the whole shell. One beat each, then 1 huge hit.
-// Whole-party moves: one beat for each of them standing, nearest first, 0.5 s apart, a ring of water closing on whoever
-// is next 0.9 s ahead (sb2-fx.js).
+// Whole-party moves: one beat for each of them standing, nearest first, 0.5 s apart.
 
 const SB2_FIRE = new Set(['risingEmber', 'heartfire', 'cinderWheel', 'lastEmber']);          // the hero's fire skills
 const sb2Each = (at, keys, o = {}) => Object.assign({ at, input: 'guard', wt: 6, str: 0.45, body: true, sb2Each: true, sfx: 'sbWave', wind: -0.1, keys }, o);
@@ -42,7 +41,7 @@ function sb2Row(F, a) {
   // (Deepwake's last blow, the shell, comes down on one of them by the dice)
   const last = a.blows[a.blows.length - 1];
   if (last && !last.def.sb2Each) last.tgt = row.length ? row[Math.floor(F.rng() * row.length)] : a.target;
-  a.target = (a.blows.find(b => !b.def.sb2Each) || a.blows[0] || {}).tgt || a.target;
+  a.target = (a.blows[0] || {}).tgt || a.target;          // (2026-12-13) it was the slam's target, so Deepwake's first wave washed over one fighter and hurt another
 }
 
 Object.assign(MOVES, {

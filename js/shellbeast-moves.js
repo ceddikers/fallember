@@ -115,15 +115,15 @@ Object.assign(MOVES, {
   // (v0.26.1, the user: the fall is spread over the party.) It crashes down where it reared, and the sea it
   // carries is thrown up as balls of brine, one for each of you standing (at least two), each at one of you
   // picked at random: with two heroes the split is 1 and 1, or 2 and 0. Each is guarded by whoever it falls
-  // on, and a red mark on the floor shows who as each is thrown. crash: when it hits the floor (from the
+  // on (the arrows over their heads show who; 2026-12-13: no mark on the floor filling up toward the hit). crash: when it hits the floor (from the
   // start); spout: when each ball leaves the crash (from its landing).
   sbTideFall: {
     name: 'Tidebreak', who: 'shellbeast', ranged: true, fromStance: true, spread: true, crash: 1.8,
     lead: [[0.3, 'tbHoldH', 0.3], [0.9, 'tbSwayH', 0.3], [1.46, 'tbTipH', 0.56], [1.73, 'tbFall', 0.27, 'in'], [1.8, 'tb', 0.07, 'lin'], [2.1, 'tbF', 0.3, 'out']],
     blows: [
-      { at: 2.75, input: 'guard', wt: 10, str: 1.0, wind: -0.85, spout: -0.85, body: true, mark: true, keys: [[0, 'tbF', 0.12]] },
-      { at: 3.2, input: 'guard', wt: 10, str: 1.0, wind: -1.15, spout: -1.15, body: true, mark: true, keys: [[0, 'tbF', 0.12]] },
-      { at: 3.65, input: 'guard', wt: 10, str: 1.0, wind: -1.45, spout: -1.45, body: true, mark: true, keys: [[0, 'tbF', 0.12]] },
+      { at: 2.75, input: 'guard', wt: 10, str: 1.0, wind: -0.85, spout: -0.85, body: true, keys: [[0, 'tbF', 0.12]] },
+      { at: 3.2, input: 'guard', wt: 10, str: 1.0, wind: -1.15, spout: -1.15, body: true, keys: [[0, 'tbF', 0.12]] },
+      { at: 3.65, input: 'guard', wt: 10, str: 1.0, wind: -1.45, spout: -1.45, body: true, keys: [[0, 'tbF', 0.12]] },
     ],
     tail: [[0.6, 'tbRise', 0.6], [1.0, 'recover', 0.4], [1.6, 'home', 0.6, 'out']], end: 1.65,
   },

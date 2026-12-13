@@ -307,6 +307,7 @@ Object.assign(FX_KINDS, {
   },
 });
 FX_FLOOR.add('sgLock');
+for (const k of ['sgPlume', 'sgBloom']) { FX_KINDS[k + 'Back'] = FX_KINDS[k]; FX_FLOOR.add(k + 'Back'); }          // (2026-12-13) the same two, drawn behind the fighters
 
 // ---------------------------------------------------------------- the second cut (Return Cut): the counter, then up again
 // The counter (REACT.riposte) to its follow-through, then he gathers low and cuts up through it a second time (the
@@ -575,14 +576,17 @@ const SigFx = {
         break;
       }
       case 'cinder': {          // (Cinder Reliquary) below half: they burst into flame, fire to every enemy
-        const p = this.feet(V, u), a = this.body(V, u);
-        Fx.kind('sgPlume', { x: p.x, y: p.y, w: 40, h: 58, r: 14, len: 26, life: 0.7, t0: t, seed: sd });
-        Fx.kind('sgBloom', { x: p.x, y: p.y, r: 40, ry: 0.3, n: 18, core: 0, tones: SG_FIRE, life: 0.4, t0: t + 0.04, seed: sd + 1 });
-        this.light(V, a.x, a.y, 80, [255, 140, 70], 0.45, t, 0.5);
-        Sfx.play('ignite'); Sfx.play('flare', 0.05);
-        V.num(u, null, 0, 'CINDER', 'word', t + 0.1);
+        // (2026-12-13) it went off on the same frame as the blow that set it off, with only CINDER over them, and read as an
+        // enemy's attack. Now the blow is seen first; then the fire, behind them, with the relic's whole name and what it does
+        const p = this.feet(V, u), a = this.body(V, u), T0 = t + 0.5;
+        Fx.kind('sgPlumeBack', { x: p.x, y: p.y, w: 40, h: 58, r: 14, len: 26, life: 0.7, t0: T0, seed: sd });
+        Fx.kind('sgBloomBack', { x: p.x, y: p.y, r: 40, ry: 0.3, n: 18, core: 0, tones: SG_FIRE, life: 0.4, t0: T0 + 0.04, seed: sd + 1 });
+        this.light(V, a.x, a.y, 80, [255, 140, 70], 0.3, T0, 0.5);
+        Sfx.play('ignite', d(0.5)); Sfx.play('flare', d(0.55));
+        V.sayLines = (V.sayLines || []).filter(s => s.t0 + s.life > t - 1);
+        V.sayLines.push({ u, text: 'Cinder Reliquary: every enemy burns', t0: T0, life: 2, color: '#ffb060', plain: true });
         e.hits.forEach((h, i) => {
-          const b = this.body(V, h.unit), T = t + 0.32 + i * 0.05;
+          const b = this.body(V, h.unit), T = T0 + 0.32 + i * 0.05;
           Fx.kind('sgComet', { x0: a.x, y0: a.y - 8, x1: b.x, y1: b.y, h: 30, tones: SG_FIRE.slice(1), size: 1.8, fly: 1, life: 0.3, t0: T - 0.3, seed: sd + 3 + i, trail: 0.5 });
           Fx.kind('sgPlume', { x: b.x, y: b.y + 10, w: 26, h: 34, r: 7, len: 16, life: 0.4, t0: T, seed: sd + 7 + i });
         });

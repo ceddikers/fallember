@@ -520,6 +520,8 @@ const SOUNDS = {
     S.tone(t + 0.04, 0.7, { type: 'triangle', f0: 196, f1: 392, gain: 0.04, attack: 0.1 });
   },
   // a flash: a bright struck chime and a glitter of air
+  // (2026-12-13) the map burning away into a fight: paper catching, then one long swell of fire that thins out as it goes
+  introBurn(S, t) { S.fire(t, { dur: 1.25, f0: 260, fp: 2100, f1: 700, gain: 0.15, attack: 0.5, peak: 0.6 }); S.swish(t + 0.2, { dur: 0.85, f0: 180, fp: 900, f1: 260, q: 0.8, gain: 0.12, peak: 0.65, pan: 0 }); },
   flare(S, t) {
     S.ring(t, { f: 1760, dur: 0.5, gain: 0.08, parts: [1, 1.5, 2.01, 3], vary: 0.01 });
     S.burst(t, { dur: 0.06, f: 5500, type: 'highpass', gain: 0.1 });

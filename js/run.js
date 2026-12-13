@@ -901,7 +901,7 @@ const RunUI = {
     g.restore();
   },
 
-  drawMap(t) { this.drawMapNew(t); },          // (js/ui2-run.js puts the push into a fight over this)
+  drawMap(t) { this.drawMapNew(t); },          // (the burn into a fight: introBurnDraw, main.js)
   drawMapNew(t) {
     const s = Run.s, M = s.map, nx = Run.next(), T = this.travel, cur = T ? T.n : nx[this.sel], g = UI.g, w = UIA.now();
     const open = UIA.since('run.screen', this.n), XY = n => this.nodeXY(n), maxCam = mapScroll(M);
@@ -991,7 +991,8 @@ const RunUI = {
     }
     g.restore();
     this.drawMapHud(t, cur, kinds, open);
-    if (T && App.wall - T.t0 >= T.end) this.arrive();
+    // (2026-12-13) the walk ends in main.js's frame, once this picture is finished: ending it here, halfway through drawing,
+    // left the fight's opening a picture of the bare field
   },
   // the map's words and numbers: the act, the party, gold, boons; the chosen stop's card; the legend; the foot
   drawMapHud(t, cur, kinds, open) {

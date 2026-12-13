@@ -4,6 +4,20 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="map-to-fight"></a>
+## After v0.89.0: Focus by the menu, and the map-to-fight transition (2026-12-13)
+
+The user: "maybe you could have a little ui that shows your focus closer to that side of the screen", and "the transition from
+clicking battle to the zoom in to the screen breaking is a bit weird, can we smooth it out". The burn was approved 2026-12-13 ("I like the burn").
+
+- **Focus by the command list** (menuFocus, js/ui2-fight.js): beside the fighter's name in every list. What a move spends blinks, what it
+  is short of is flat red. The healer's Resonance is there too.
+- **Map to fight** (introBurnDraw, js/main.js): the map stays still and burns away from the chosen stop, with the fight already behind
+  it. A first version kept the zoom and the shatter and smoothed them; the user: "i think that pattern of zoom into screen breaking is
+  weird, can we change it?", so both are gone, and the sword cuts with them. Yard fights burn from the middle. Bosses keep the swirl.
+- Fixed: the old cuts were slicing a picture of the empty field, because the walk ended halfway through drawing the map.
+- The opening's clock skips the two frames a fight takes to load, so it doesn't jump ahead of its sounds. New sound: introBurn, unheard.
+
 <a id="area2-full-runs"></a>
 ## After v0.89.0: whole runs of area 2 (2026-12-13)
 

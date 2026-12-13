@@ -37,15 +37,14 @@ function beginFight(def, seed, mods) {
   introStart(App.F, snap);
 }
 
-// (v0.34.0) Into a fight. The screen it came from is cut by three sword strokes, one after another, with
-// ember edges. The cut pieces fall away into the dark. Then the dark splits open on the stage, and the camera
-// sweeps out from close on the foes to the whole field. The interface slides in last, and only then does the
-// first turn come. All on the fight clock, so Options pauses it like the rest of the fight.
-// Motion: Reduced: no cuts or sweep, only a short fade from black.
-// (v0.86.1, the user: "the transition into combat goes a little bit too quickly. It's a bit jarring") the old screen
-// holds a beat first (lead), the three strokes come one at a time (gap), and the pieces get longer to fall: 2.3 s, from 1.6
-const INTRO = { lead: 0.28, gap: 0.13, cut: 0.62, fall: 1.12, open: 1.05, sweep: 1.6, hud: 1.9, end: 2.3 };
-const INTRO_CUTS = [[0.52, 0.42], [0.2, 0.1], [0.82, 0.74]];          // stroke order: each cut's x at the top and the bottom, as a share of the width
+// (v0.34.0) Into a fight. All on the fight clock, so Options pauses it like the rest of the fight.
+// Motion: Reduced: only a short fade from black.
+// (2026-12-13, the user: "i think that pattern of zoom into screen breaking is weird, can we change it?") No zoom and no
+// sword cuts now. The old screen stays still and burns away like paper: the fire catches at the stop that was chosen and
+// eats outward, and the fight is already there behind it, on one motion from start to end. The camera, a little close on
+// the foes, eases out as it opens. The interface slides in last, and only then does the first turn come.
+// burn: when the fire catches; gone: when the last corner is eaten; open: the first foe comes on
+const INTRO = { burn: 0.06, gone: 1.2, open: 0.75, hud: 1.6, end: 2.05 };
 function introSnap() {
   const c = App.canvas;
   if (!c || !App.live || !uiMotion() || !c.width) return null;
@@ -56,11 +55,13 @@ function introStart(F, snap) {
   if (!uiMotion()) { F.intro = { reduced: true, end: 0.4 }; F.gapT = 0.4; return; }
   const boss = F.units.find(u => u.side === 'enemy' && (KITS[u.kind].boss || (ARRIVE[u.kind] && ARRIVE[u.kind].star)));          // (plan 30: or a star entrance, the Rival's)
   if (boss) { bossIntroStart(F, snap, boss); return; }
-  F.intro = Object.assign({ snap }, INTRO); F.gapT = INTRO.end + 0.35;          // (a breath once all is in place)
+  F.intro = Object.assign({ snap, from: App.burnFrom || [0.5, 0.5] }, INTRO); F.gapT = INTRO.end + 0.35;          // (a breath once all is in place)
   F.gapT = Math.max(F.gapT, arriveStart(F, INTRO.open + 0.1) + 0.35);          // (plan 30) each foe comes on its own way
-  if (snap) { for (let i = 0; i < 3; i++) Sfx.play('whoosh', INTRO.lead + i * INTRO.gap); Sfx.play('crack', INTRO.cut); }
-  Sfx.play('wipe', INTRO.open);
+  introSounds(() => { if (snap) { Sfx.play('ignite', INTRO.burn); Sfx.play('introBurn', INTRO.burn + 0.05); } });
 }
+// (2026-12-13) Making a fight and drawing it the first time can take a fifth of a second. The opening's clock doesn't count
+// those two frames (frameBody), so it never skips ahead, and its sounds start after them, so they stay with the picture.
+function introSounds(f) { App.fresh = 2; App.freshDo = f; }
 
 // (v0.35.0) A boss gets its own way in, after FFX (a boss fight comes on with a slow blur, not the shatter) and
 // Expedition 33 (the world turns dreamlike before the fight). The user: "i want the boss fight to have a special
@@ -83,8 +84,10 @@ function bossIntroStart(F, snap, boss) {
   const last = arriveStart(F, I.open + 0.05, boss);
   F.gapT = Math.max(I.end, last) + 1.0;          // the banner has its moment before anyone moves
   const R = BA ? null : BOSS_ROAR[boss.kind];
+  introSounds(() => {
   if (snap) { Sfx.play('thud', 0.05); Sfx.play('thud', 0.55); Sfx.play('whoosh', I.slash); Sfx.play('whoosh', I.slash + 0.25); Sfx.play('ultBoom', I.open - 0.03); }          // (v0.40.0: the swirl, and its flash)
   if (R) Sfx.play(R.sfx, R.at); else if (!BA) Sfx.play('thud', I.open + 0.4);
+  });
   if (!BA) View.shake = { t0: (R ? R.at : I.open + 0.4) + 0.1, amp: 2, len: 0.6 };          // the ground shakes as it roars
 }
 // (plan 30) When each foe comes on: the first at t0 (the boss, if there is one, first of all), the rest 0.24 s apart.
@@ -180,174 +183,99 @@ function introCam(F, t) {
   const I = F && F.intro;
   if (!I || I.reduced || t >= I.end) return null;
   if (I.boss) return bossIntroCam(F, t);
-  const k = easeOut(clamp((t - I.open) / (I.end - I.open), 0, 1)), foes = F.units.filter(u => u.side === 'enemy');
+  const k = smooth(clamp((t - 0.2) / (I.end - 0.2), 0, 1)), foes = F.units.filter(u => u.side === 'enemy');
   const fx = foes.length ? foes.reduce((s, u) => s + u.x, 0) / foes.length : AW / 2;
   const x0 = lerp(AW / 2, fx, 0.6), y0 = FIGHT_Y - 40;
-  return { z: lerp(1.32, 1, k), x: lerp(x0, AW / 2, k), y: lerp(y0, AH / 2, k) };
+  return { z: lerp(1.16, 1, k), x: lerp(x0, AW / 2, k), y: lerp(y0, AH / 2, k) };
 }
-// The dark and the falling pieces, over everything (on the interface layer).
+// The dark over the stage, lifting as the fire opens on it (on the interface layer).
 function introDrawUI(F, t) {
   const I = F && F.intro;
-  if (!I || t >= (I.reduced ? I.end : I.sweep)) return;
+  if (!I || t >= (I.reduced ? I.end : 0.9)) return;
   if (I.boss) return;          // (v0.40.0) the boss's swirl covers the screen itself, and opens out of its flash
   if (I.reduced) { uiBox(0, 0, AW, AH, 'rgba(11,8,9,' + (1 - smooth(t / I.end)).toFixed(3) + ')'); return; }
-  if (t < I.open) uiBox(0, 0, AW, AH, '#0b0809');
-  else uiWipeDraw(t - I.open);
+  uiBox(0, 0, AW, AH, 'rgba(11,8,9,' + ((I.snap ? 0.6 : 1) * (1 - smooth(clamp((t - 0.2) / 0.7, 0, 1)))).toFixed(3) + ')');
 }
-// The old screen in pieces, drawn on the real canvas (full resolution) once the interface is down.
-// (v0.37.0) A cut's edge, ragged like burnt paper: points along the line from (ax, ay) to (bx, by), the ends kept on
-// it. The pieces on both sides share it, so they fit back together. The user: "maybe a burnt edge or something".
-function cutEdge(ax, ay, bx, by, u, seed) {
-  const len = Math.hypot(bx - ax, by - ay), n = Math.max(8, Math.round(len / (12 * u))), nx = (by - ay) / len, ny = -(bx - ax) / len, P = [];
-  for (let i = 0; i <= n; i++) {
-    const k = i / n, j = i === 0 || i === n ? 0 : ((hash2(i, seed, 141) - 0.5) * 8 + Math.sin(k * 29 + seed) * 2.2 + (hash2(i >> 2, seed, 143) - 0.5) * 6) * u;
-    P.push([lerp(ax, bx, k) + nx * j, lerp(ay, by, k) + ny * j]);
-  }
-  return P;
-}
-// The ember colour of a burning edge as it cools: heat 1 (just cut) to 0 (cold).
+// The ember colour of a burning edge as it cools: heat 1 (just lit) to 0 (cold).
 function emberAt(heat) {
   const S = [[0, [40, 14, 10]], [0.3, [120, 30, 16]], [0.55, [200, 64, 28]], [0.8, [255, 122, 42]], [1, [255, 210, 130]]];
   for (let i = 1; i < S.length; i++) if (heat <= S[i][0]) { const k = (heat - S[i - 1][0]) / (S[i][0] - S[i - 1][0]); return 'rgb(' + S[i - 1][1].map((v, c) => Math.round(v + (S[i][1][c] - v) * k)).join() + ')'; }
   return 'rgb(255,210,130)';
 }
-// Burns an edge into the piece it is clipped to (the strokes are centred on the edge, so only the inner half shows):
-// a scorched fade, a charred band, then the ember rim, glowing and cooling. One continuous edge, no sparks.
-function burnEdge(g, P, u, heat) {
-  if (heat < 0) return;
-  const path = () => { g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); };
-  g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
-  path(); g.strokeStyle = 'rgba(30,14,10,0.45)'; g.lineWidth = 30 * u; g.stroke();
-  path(); g.strokeStyle = '#1e100c'; g.lineWidth = 15 * u; g.stroke();
-  path(); g.strokeStyle = '#3e1c12'; g.lineWidth = 9 * u; g.stroke();
-  path(); g.strokeStyle = emberAt(0.25 + 0.75 * heat); g.lineWidth = 5 * u; g.stroke();
-  if (heat > 0.4) { g.globalAlpha = (heat - 0.4) / 0.6; path(); g.strokeStyle = emberAt(1); g.lineWidth = 2 * u; g.stroke(); }
-  g.restore();
-}
-// (v0.39.0) Fire along a cut. The user: "maybe the slash could also match the burnt edges? maybe add some sparks or
-// fire to it". The seam burns as one sheet of fire (skBlaze, the hero's own fire: one body, wispy at the top), worked
-// out at art resolution and drawn up in pixels. P: the cut's ragged edge (canvas pixels, top to bottom); heatAt(k):
-// how hot the cut burns k of the way down it (0 .. 1); size: 1 for the fight's cuts, more for the boss's slash.
-const SEAM_CV = [];
-function seamFire(idx, W, H, P, heatAt, seed, t, size, wind) {
-  const s = H / 360, aw = Math.ceil(W / s), ah = 360;
-  let S = SEAM_CV[idx];
-  if (!S) S = SEAM_CV[idx] = { cv: document.createElement('canvas') };
-  if (S.cv.width !== aw || S.cv.height !== ah) { S.cv.width = aw; S.cv.height = ah; S.g = S.cv.getContext('2d'); }
-  S.g.clearRect(0, 0, aw, ah);
-  // where the cut runs on each art row, and how hot it is there
-  const xAt = new Float32Array(ah), hAt = new Float32Array(ah);
-  let lo = 1e9, hi = -1e9, any = 0;
-  for (let y = 0; y < ah; y++) {
-    const py = (y + 0.5) * s;
-    let x = null;
-    for (let i = 1; i < P.length; i++) if ((P[i - 1][1] <= py && P[i][1] >= py) || (P[i - 1][1] >= py && P[i][1] <= py)) { const k = (py - P[i - 1][1]) / ((P[i][1] - P[i - 1][1]) || 1); x = (P[i - 1][0] + (P[i][0] - P[i - 1][0]) * k) / s; break; }
-    if (x === null) { hAt[y] = 0; continue; }
-    xAt[y] = x; hAt[y] = Math.max(0, heatAt(py / H)); if (hAt[y] > 0) { any = Math.max(any, hAt[y]); lo = Math.min(lo, x); hi = Math.max(hi, x); }
+// The old screen burning away, over everything, on the page's own canvas. Worked out a game pixel at a time:
+//   reach   how late the fire gets to each pixel: its distance from where it caught, made ragged (kept for the whole burn);
+//   R       how far the fire has eaten. reach < R: gone, the fight shows. Past it: the burning rim, then char, then the
+//           paper browning ahead of the fire, then the old screen as it was.
+//   tongues the rim is one sheet of fire: above it, as high as the rising noise lets it, it licks up over what is there.
+const BURN_N = 128, BURN_COL = [0xffc8f0ff, 0xff68c8ff, 0xff2c80ff, 0xff1a3ece, 0xeb121a70];          // (the fire's colours, hottest first, as ABGR)
+function burnNoise() {          // a tile of soft noise, 0 to 1
+  if (burnNoise.T) return burnNoise.T;
+  const T = new Float32Array(BURN_N * BURN_N);
+  for (const [c, a] of [[8, 0.5], [16, 0.3], [32, 0.2]]) for (let y = 0; y < BURN_N; y++) for (let x = 0; x < BURN_N; x++) {
+    const u = x * c / BURN_N, v = y * c / BURN_N, i = Math.floor(u), j = Math.floor(v), p = smooth(u - i), q = smooth(v - j), h = (a2, b2) => hash2(a2 % c, b2 % c, 170 + c);
+    T[y * BURN_N + x] += a * lerp(lerp(h(i, j), h(i + 1, j), p), lerp(h(i, j + 1), h(i + 1, j + 1), p), q);
   }
-  if (any <= 0) return null;
-  const peak = size > 1.2 ? 1.12 : 1.5;          // (a long diagonal stacks its heat: the boss's burns less white)
-  const r0 = 4.5 * size, reach = 48 * size, x0 = Math.floor(lo - reach), bw = Math.ceil(hi - lo + reach * 2);
-  skBlaze(S.g, x0, 0, bw, ah, (x, y) => {
-    const row = y | 0; if (row < 0 || row >= ah) return 0;
-    const h = hAt[row]; if (h <= 0) return 0;
-    const d = Math.abs(x - xAt[row]), r = r0 * (0.45 + 0.55 * h);
-    return d < r ? h * peak * (1 - 0.6 * d / r) : 0;
-  }, { len: 36 * size * (0.45 + 0.55 * any), seed, t, wind: wind || 0 });
-  return { cv: S.cv, aw, ah, s };
+  burnNoise.L = T.map(v => Math.pow(v, 1.6));          // (how high the tongues get)
+  return (burnNoise.T = T);
 }
-function drawSeam(g, f, alpha) {
-  if (!f) return;
-  g.save(); g.globalAlpha = alpha; g.imageSmoothingEnabled = false;
-  g.drawImage(f.cv, 0, 0, f.aw, f.ah, 0, 0, f.aw * f.s, f.ah * f.s);
-  g.restore();
-}
-// The stroke itself drawn down the ragged edge as far as it has reached (y1, canvas pixels).
-function strokeEdge(g, P, y1, widths, u) {
-  const pts = [];
-  for (let i = 0; i < P.length; i++) {
-    if (P[i][1] <= y1) { pts.push(P[i]); continue; }
-    if (i > 0) { const k = (y1 - P[i - 1][1]) / ((P[i][1] - P[i - 1][1]) || 1); pts.push([lerp(P[i - 1][0], P[i][0], k), y1]); }
-    break;
+function burnStart(I, W, H) {
+  const u = Math.max(1, view.s * APX), w = Math.ceil(W / u), h = Math.ceil(H / u), N = burnNoise(), M = BURN_N - 1, cx = I.from[0] * W / u, cy = I.from[1] * H / u;
+  const reach = new Float32Array(w * h); let far = 0;
+  // (gentle enough that the fire never jumps ahead of itself: one unbroken edge, no loose flecks)
+  for (let y = 0; y < h; y++) {
+    const dy = (y - cy) * 1.15, q = (y & 3) / 4, r0 = ((y >> 2) & M) * BURN_N, r1 = (((y >> 2) + 1) & M) * BURN_N, rf = (y & M) * BURN_N;
+    for (let x = 0; x < w; x++) {
+      const d = Math.sqrt((x - cx) * (x - cx) + dy * dy), a = (x >> 2) & M, a1 = (a + 1) & M, p = (x & 3) / 4;
+      const top = N[r0 + a] + (N[r0 + a1] - N[r0 + a]) * p, bot = N[r1 + a] + (N[r1 + a1] - N[r1 + a]) * p, n = top + (bot - top) * q - 0.5, f = N[rf + (x & M)] - 0.5;
+      const r = d + (n * 84 + f * 5) * Math.min(1, d / 90 + 0.08);
+      reach[y * w + x] = r; if (r > far) far = r;
+    }
   }
-  if (pts.length < 2) return;
-  g.lineJoin = 'round'; g.lineCap = 'round';
-  for (const [col, w] of widths) { g.strokeStyle = col; g.lineWidth = w * u; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const p of pts) g.lineTo(p[0], p[1]); g.stroke(); }
+  const c = () => { const q = document.createElement('canvas'); q.width = w; q.height = h; return q; }, hole = c(), fire = c(), hi = new ImageData(w, h), fi = new ImageData(w, h);
+  return { u, w, h, reach, far, hole, fire, hg: hole.getContext('2d'), fg: fire.getContext('2d'), hi, fi, hp: new Uint32Array(hi.data.buffer), fp: new Uint32Array(fi.data.buffer), paper: null };
 }
-// Sparks thrown off the blade's tip as it goes down the cut: short bright streaks that fly out and fall, each drawn
-// as its own motion (a line from where it was a moment ago), white-hot cooling to ember.
-function cutSparks(g, P, startT, dur, t, n, seed, u, size) {
-  const at = k => { const f = k * (P.length - 1), i = Math.min(P.length - 2, Math.floor(f)), r = f - i; return [lerp(P[i][0], P[i + 1][0], r), lerp(P[i][1], P[i + 1][1], r)]; };
-  g.save(); g.lineCap = 'round';
-  for (let i = 0; i < n; i++) {
-    const k = 0.12 + 0.76 * hash2(i, seed, 151), born = startT + k * dur, a = t - born, life = (0.2 + 0.14 * hash2(i, seed, 153)) * Math.min(1.2, size);
-    if (a <= 0 || a >= life) continue;
-    const [px, py] = at(k), side = hash2(i, seed, 155) < 0.5 ? -1 : 1, sp = (380 + 520 * hash2(i, seed, 157)) * u * size, ang = (0.15 + 0.6 * hash2(i, seed, 159)) * Math.PI / 2;
-    const vx = side * Math.cos(ang) * sp, vy = -Math.sin(ang) * sp * 0.8, gr = 1400 * u;
-    const pos = q => [px + vx * q, py + vy * q + 0.5 * gr * q * q], [x1, y1] = pos(a);
-    // (v0.40.0) the streak's tail is capped, so a spark late in its fall never stretches into a long rogue slash
-    let [x0, y0] = pos(Math.max(0, a - 0.03)); const L = Math.hypot(x1 - x0, y1 - y0), cap = 16 * u * size;
-    if (L > cap) { x0 = x1 + (x0 - x1) * cap / L; y0 = y1 + (y0 - y1) * cap / L; }
-    if (py < 0 || py > g.canvas.height) continue;
-    const heat = 1 - a / life;
-    g.globalAlpha = Math.min(1, heat * 1.6);
-    g.strokeStyle = emberAt(0.35 + 0.65 * heat); g.lineWidth = 3.2 * u * size; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
-    if (heat > 0.45) { g.strokeStyle = '#fff6e2'; g.lineWidth = 1.4 * u * size; g.beginPath(); g.moveTo(lerp(x0, x1, 0.4), lerp(y0, y1, 0.4)); g.lineTo(x1, y1); g.stroke(); }
-  }
-  g.restore();
-}
-function introDrawCuts(g, F, t) {
+function introBurnDraw(g, F, t) {
   const I = F && F.intro;
   if (I && I.boss) { bossIntroDraw(g, F, t); return; }
-  if (!I || I.reduced || !I.snap || t >= I.fall + 0.05) return;
-  const W = g.canvas.width, H = g.canvas.height, u = H / 720;
-  const cutAt = i => (I.lead || 0) + i * (I.gap || 0.06), cuts = INTRO_CUTS.map((c, i) => ({ c, i })).sort((a, b) => a.c[0] - b.c[0]);
-  const xs = [[0, 0], ...cuts.map(q => [q.c[0] * W, q.c[1] * W]), [W, W]];
-  // each cut's ragged edge, run past the top and bottom; the screen's own sides stay straight, far outside
-  const ext = (a, b, k) => a + (b - a) * k;
-  const edges = xs.map(([a, b], k) => k === 0 ? [[-W, -H], [-W, 2 * H]] : k === xs.length - 1 ? [[2 * W, -H], [2 * W, 2 * H]]
-    : cutEdge(ext(a, b, -0.08), -0.08 * H, ext(a, b, 1.08), 1.08 * H, u, 7 + k * 13));
-  const heatOf = k => { if (k === 0 || k === xs.length - 1) return -1; const q = t - cutAt(cuts[k - 1].i); return q < 0 ? -1 : 1 - clamp((q - 0.06) / 0.55, 0, 1); };
-  // (v0.39.0) each cut's fire: hottest just behind the blade's tip, burning out over half a second
-  const fires = xs.map((x, k) => {
-    if (k === 0 || k === xs.length - 1) return null;
-    const i = cuts[k - 1].i, lean = (x[1] - x[0]) / W;
-    return seamFire(k, W, H, edges[k], yf => { const a = t - (cutAt(i) + yf * 0.05); return a < 0 ? 0 : Math.min(1, a / 0.03) * (1 - Math.pow(clamp(a / 0.75, 0, 1), 1.5)); }, 7 + k * 13, t, 1, -lean * 0.8 + (k % 2 ? 0.22 : -0.22));
-  });
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-  if (t < I.cut) g.drawImage(I.snap, 0, 0);          // (v0.37.0) whole under the pieces until they part, so no seam shows early
-  // the pieces between the cuts: each shifts a little along its cut as the stroke goes through, then falls
-  for (let p = 0; p < xs.length - 1; p++) {
-    const L = xs[p], R = xs[p + 1], side = (p + 0.5) / (xs.length - 1) - 0.5;
-    const q = Math.max(0, t - I.cut), fall = q * q * 4400 * u - q * 160 * u, drift = side * q * 1500 * u, spin = side * q * q * 2.2;
-    const shear = (p % 2 ? 1 : -1) * clamp((t - I.cut) / 0.08, 0, 1) * 10 * u;          // (v0.37.0) they shift once every cut is through
-    const cx = (L[0] + R[0] + L[1] + R[1]) / 4, cy = H / 2;
-    g.save();
-    g.beginPath(); g.translate(cx + drift, cy + fall + shear); g.rotate(spin); g.translate(-cx, -cy);
-    const EL = edges[p], ER = edges[p + 1];
-    g.moveTo(EL[0][0], EL[0][1]); for (const pt of EL) g.lineTo(pt[0], pt[1]);
-    for (let i = ER.length - 1; i >= 0; i--) g.lineTo(ER[i][0], ER[i][1]);
-    g.closePath(); g.clip();
-    g.drawImage(I.snap, 0, 0);
-    const dark = Math.pow(clamp(q / (I.fall - I.cut), 0, 1), 1.6) * 0.8;
-    if (dark > 0) { g.fillStyle = 'rgba(11,8,9,' + dark.toFixed(3) + ')'; g.fillRect(0, 0, W, H); }
-    burnEdge(g, EL, u, heatOf(p)); burnEdge(g, ER, u, heatOf(p + 1));          // (v0.37.0) the cut sides, burnt
-    g.restore();
-    // (v0.39.0) once the pieces part, each carries its burning edges with it
-    if (t >= I.cut) { g.save(); g.translate(cx + drift, cy + fall + shear); g.rotate(spin); g.translate(-cx, -cy); drawSeam(g, fires[p], 0.8); drawSeam(g, fires[p + 1], 0.8); g.restore(); }
+  if (!I || I.reduced || !I.snap || t >= I.gone + 0.25) return;
+  const W = g.canvas.width, H = g.canvas.height;
+  if (!I.B || I.B.W !== W || I.B.H !== H) { I.B = burnStart(I, W, H); I.B.W = W; I.B.H = H; }
+  const B = I.B, { w, h, reach } = B, N = burnNoise.L, M = BURN_N - 1, k = clamp((t - I.burn) / (I.gone - I.burn), 0, 1);
+  const R = -6 + (B.far + 10) * Math.pow(k, 1.75), A = B.hp, P = B.fp, rise = Math.round(t * 85), big = 0.35 + 0.65 * smooth(k * 3), brown = 225 * smooth(t / 0.3), charA = Math.min(245, brown * 1.1);
+  const C = BURN_COL, char = (charA << 24 | 0x0b0d1a) >>> 0;
+  for (let y = 0, i = 0; y < h; y++) {
+    const row = (((y + rise) >> 1) & M) * BURN_N;
+    for (let x = 0; x < w; x++, i++) {
+      const d = reach[i] - R;
+      A[i] = d < 0 ? 0xff000000 : 0;
+      if (d > 70 || d < -60) { P[i] = 0; continue; }
+      // the fire: the rim itself, and the tongues above it (is the rim within reach below this pixel?)
+      let heat = 1.15 - (d + 1 < 0 ? -d - 1 : d + 1) / 5; if (heat < 0) heat = 0;
+      if (heat < 0.87) {
+        const L = ((3 + 34 * N[row + ((x * 2) & M)]) * big + 0.5) | 0;
+        if (y + L < h) {
+          const e = reach[i + L * w] - R, ae = e < 0 ? -e : e;
+          if ((e < 0) !== (d < 0)) { const q = ae / ((d < 0 ? -d : d) + ae) * 0.95; if (q > heat) heat = q; }
+          else if (ae < 3 && heat < 0.2) heat = 0.2;
+        }
+      }
+      if (heat > 0.1) P[i] = heat > 0.86 ? C[0] : heat > 0.66 ? C[1] : heat > 0.42 ? C[2] : heat > 0.22 ? C[3] : C[4];
+      else if (d < 0) P[i] = 0;
+      else if (d < 12) P[i] = char;                                                                       // char
+      else { const b = 1 - (d - 12) / 58; P[i] = ((brown * b * b) << 24 | 0x0a122e) >>> 0; }              // the paper browning ahead of the fire
+    }
   }
-  if (t < I.cut) for (const f of fires) drawSeam(g, f, 1);
-  // the strokes: a white-hot line drawn down each cut in turn, cooling to ember as the pieces part
-  for (const { c, i } of cuts) {
-    const q = t - cutAt(i); if (q < 0) continue;
-    const reach = Math.min(1, q / 0.05), cool = clamp((q - 0.07) / 0.3, 0, 1);
-    if (cool >= 1) continue;
-    const k = xs.findIndex(x => x[0] === c[0] * W && x[1] === c[1] * W);
-    g.globalAlpha = 1 - cool;          // (v0.39.0) down the same ragged line the pieces burn along
-    strokeEdge(g, edges[k], H * reach, [['rgba(255,122,42,0.35)', 26 * (1 - cool * 0.5)], [HY.hot[3], 14], [HY.hot[1], 7], ['#fff6e2', 3]], u);
-    g.globalAlpha = 1;
-  }
-  for (const { c, i } of cuts) { const k = xs.findIndex(x => x[0] === c[0] * W && x[1] === c[1] * W); cutSparks(g, edges[k], cutAt(i), 0.05, t, 12, 7 + k * 13, u, 1.3); }
+  B.hg.putImageData(B.hi, 0, 0); B.fg.putImageData(B.fi, 0, 0);
+  if (!B.paper) { B.paper = document.createElement('canvas'); B.paper.width = W; B.paper.height = H; }
+  const p = B.paper.getContext('2d'); p.globalCompositeOperation = 'source-over'; p.imageSmoothingEnabled = false;
+  p.drawImage(I.snap, 0, 0); p.globalCompositeOperation = 'destination-out'; p.drawImage(B.hole, 0, 0, w * B.u, h * B.u);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = false;
+  g.drawImage(B.paper, 0, 0);
+  g.drawImage(B.fire, 0, 0, w * B.u, h * B.u);
+  // its light on both sides of the rim, soft (the fire again, small and blurred)
+  if (!B.glow) { B.glow = document.createElement('canvas'); B.glow.width = w >> 4; B.glow.height = h >> 4; }
+  const q = B.glow.getContext('2d'); q.globalCompositeOperation = 'copy'; q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(B.fire, 0, 0, B.glow.width, B.glow.height);
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.imageSmoothingEnabled = true; g.drawImage(B.glow, 0, 0, w * B.u, h * B.u);
   g.restore();
 }
 
@@ -449,6 +377,7 @@ function frameBody(now) {
   }
   const F = App.F;
   // the fight clock runs at the view's rate: real time, except in a counter's slow motion
+  if (App.fresh > 0) { dt = Math.min(dt, 1 / 60); if (--App.fresh === 0 && App.freshDo) { const f = App.freshDo; App.freshDo = null; f(); } }          // (introSounds)
   const ff = fastForward(F) ? FF_RATE : 1;          // (v0.56.0) Space held where nothing can be pressed
   App.wall += dt; App.acc += dt * View.rate(F.t + App.acc) * ff;
   while (App.acc >= STEP) { F.step(); App.acc -= STEP; }
@@ -527,7 +456,7 @@ function render(t) {
   uiWipeDraw();
   introDrawUI(App.F, t);
   uiEnd(App.ctx);
-  introDrawCuts(App.ctx, App.F, t);
+  introBurnDraw(App.ctx, App.F, t);
 }
 
 // ---------------------------------------------------------------- HUD
@@ -2369,40 +2298,25 @@ const overWait = F => Math.max(F && F.units.some(u => u.yielded) ? (typeof VG_YI
 // (v0.86.1: qKeys too, the mage's Q Q Q basic attack: without it every Q press of hers was dropped)
 const keyedNow = () => { const F = App.F, a = F.act || F.lastAct; return !!a && (!!a.move.keyed || a.move.kind === 'cast' || !!a.move.qKeys || !!a.move.sweep || !!a.move.string) && !F.over && (F.act === a || F.t < a.endT + 1); };
 
-// (v0.86.1) The user: "transition from map to fights should also just transition from that screen". The map itself
-// leads into the fight: when the pennant reaches a fight's stop, the map pushes in on it (MAP_PUSH seconds), the stop's
-// mark flares red, the edges darken, and then the fight's sword strokes cut that close-up (introSnap takes the screen
-// as it is). Wrapped here, over js/run.js, as RunUI.go and RunUI.drawMap.
-const MAP_PUSH = 0.42, MAP_PUSH_Z = 0.45;
+// (v0.86.1) The user: "transition from map to fights should also just transition from that screen".
+// (2026-12-13) No push any more: the walk to the stop ends and the map burns away from it (introBurnDraw). BURN_FROM is
+// how soon before the end of the walk the fight takes over.
+const BURN_FROM = 0.03;
 // (v0.86.1) while a stop's card (js/ui.js uiStopCard) still covers the screen, and a moment after it opens
 const stopCardBusy = () => !!UIA.wipeCard && UIA.now() < uiWipeOpensAt() + 0.2;
 if (typeof RunUI !== 'undefined') {
-  const go0 = RunUI.go, draw0 = RunUI.drawMap;
+  const go0 = RunUI.go;
   RunUI.go = function (n) {
     const had = this.travel; go0.call(this, n); const T = this.travel;
     if (!T || T === had || !uiMotion()) return;
-    if (n.type === 'fight' || n.type === 'elite' || n.type === 'boss') { T.push = MAP_PUSH; T.end += MAP_PUSH; Sfx.play('whoosh', T.end - MAP_PUSH); }
+    if (n.type === 'fight' || n.type === 'elite' || n.type === 'boss') { if (!T.flip) T.end = T.walk - BURN_FROM; burnNoise(); }          // (and the fire's noise is made ready as the walk sets out)
   };
-  RunUI.drawMap = function (t) {
+  // where on the screen the stop is, for the fire to catch there
+  const arrive0 = RunUI.arrive;
+  RunUI.arrive = function () {
     const T = this.travel;
-    if (!T || !T.push) return draw0.call(this, t);
-    const q = App.wall - T.t0 - (T.end - T.push), pk = clamp(q / T.push, 0, 1);
-    draw0.call(this, t);
-    if (q <= 0 || !this.travel) return;
-    // the stop on screen: where the map draws it (the sheet scrolled by camY)
-    const P = this.nodeXY(T.n), sx = P.x, sy = P.y - Math.round(this.camY || 0), g = UI.g, z = 1 + MAP_PUSH_Z * pk * pk;
-    if (!this.pushC) { this.pushC = document.createElement('canvas'); this.pushC.width = AW; this.pushC.height = AH; }
-    const c2 = this.pushC.getContext('2d'); c2.clearRect(0, 0, AW, AH); c2.drawImage(UI.c, 0, 0);
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, AW, AH); g.fillStyle = '#0b0809'; g.fillRect(0, 0, AW, AH);
-    g.imageSmoothingEnabled = false;
-    g.drawImage(this.pushC, Math.round(sx - sx * z), Math.round(sy - sy * z), Math.round(AW * z), Math.round(AH * z));
-    // the edges darken in toward the stop, and its mark flares red
-    const vg = g.createRadialGradient(sx, sy, 20, sx, sy, 360);
-    vg.addColorStop(0, 'rgba(11,8,9,0)'); vg.addColorStop(1, 'rgba(11,8,9,' + (0.85 * pk).toFixed(3) + ')');
-    g.fillStyle = vg; g.fillRect(0, 0, AW, AH);
-    g.restore();
-    const r = Math.round(8 + 26 * pk);
-    g.globalAlpha = 1 - pk * 0.5; uiRing(sx, sy, r, pk < 0.5 ? '#ffd27a' : '#e8503a'); uiRing(sx, sy, Math.round(r * 0.6), '#ffffff'); g.globalAlpha = 1;
+    if (T) { const s = this.stopScreen(T.n), c = App.canvas, u = view.s * APX; App.burnFrom = [(view.ox + s.x * u) / c.width, (view.oy + s.y * u) / c.height]; }
+    try { arrive0.call(this); } finally { App.burnFrom = null; }
   };
 }
 

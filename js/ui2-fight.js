@@ -108,6 +108,47 @@ const PLATE = { x: AW - 214, y: 42, w: 206, h: 25, step: 27 };
 function plateAt(i) { return { x: PLATE.x + i * 4, y: PLATE.y + i * PLATE.step, w: PLATE.w, h: PLATE.h }; }
 function plateGaugeX(p) { return p.x + 36 + FOCUS_MAX * 8 + 6; }
 
+// A fighter's own gauge (Heat, Echoes, Steady, Resonance, Marks) from (gx, y), with its hover note: on their plate and by
+// the menu (menuFocus).
+function ownGauge(F, u, gx, y, t, off) {
+  const gy = y + 3;
+  if (u.heatMax) heatPips(u, gx, y, 9, t);
+  if (u.echoMax) echoPips(u, gx, gy, 9, t);
+  if (u.steadyMax) for (let q = 0; q < u.steadyMax; q++) gaugeDiamond(gx + q * 9, gy, q < u.steady ? PFX.archer : null, u.steady >= u.steadyMax && Math.floor(t * 6) % 3 === 0);
+  if (u.chimeMax) for (let q = 0; q < u.chimeMax; q++) gaugeDiamond(gx + q * 9, gy, q < u.chime ? PFX.healer : null, u.chime >= u.chimeMax && Math.floor(t * 6) % 3 === 0);
+  const gt = (n, max, id, left) => Tips.add(gx - 4, y - 2 + off, max * 9, 10, GLOSS[id].name + ' ' + n + '/' + max, GLOSS[id].short, id, left);
+  if (u.heatMax) gt(Math.floor((u.heat || 0) / 2), u.heatMax / 2, 'heat', burnChance(u) ? Math.round(burnChance(u) * 100) + '% Burn chance a hit' : '');
+  if (u.echoMax) gt((u.echoes || []).length, u.echoMax, 'echoes');
+  if (u.steadyMax) gt(u.steady || 0, u.steadyMax, 'steady');
+  if (u.chimeMax) gt(u.chime || 0, u.chimeMax, 'resonance');
+  if (u.markMax) {
+    const mt = F.living('enemy').reduce((b, e) => (e.marks || 0) > (b ? b.marks || 0 : 0) ? e : b, null), mk = mt ? mt.marks : 0, gd = mt ? Math.min(mk, mt.gold || 0) : 0;
+    for (let q = 0; q < u.markMax; q++) gaugeDiamond(gx + q * 9, gy, q < mk ? (q < gd ? GOLD_TONES : PFX.duelist) : null, mk >= u.markMax && Math.floor(t * 6) % 3 === 0);
+    Tips.add(gx - 4, y - 1 + off, u.markMax * 9, 9, mt ? marksTitle(mt) : 'Marks', mt ? marksNote(F, mt) : 'None laid yet.', 'marks');
+  }
+}
+// (2026-12-13, the user: "on the skill menu, maybe you could have a little ui that shows your focus closer to that side of
+// the screen? its a bit looking left right consistently") The chooser's Focus on a small slab from (x, y), beside their name over
+// the list, and the healer's Resonance after it, since her moves are paid in it. As on the plate, what the chosen move spends blinks; what it is short of is a flat red one.
+// need, res: the Focus and the Resonance it costs. Returns where the slab ends.
+function menuFocus(F, u, x, y, t, need, res) {
+  const g = UI.g, n = u.chimeMax || 0, w = 12 + FOCUS_MAX * 8 + (n ? 8 + n * 9 : 0) + 6, blink = Math.floor(t * 5) % 2, cost = Math.min(need, u.focus), short = need > u.focus;
+  slab(g, x + 2, y + 2, w, 13, 5, 'rgba(5,4,10,0.85)'); slab(g, x, y, w, 13, 5, 'rgba(14,10,11,0.92)');
+  g.fillStyle = HOT[3]; g.fillRect(x, y + 12, w - 5, 1);
+  for (let q = 0; q < FOCUS_MAX; q++) {
+    const have = q < u.focus, spend = have && !short && q >= u.focus - cost;
+    focusPip(x + 9 + q * 8, y + 3, have ? (spend ? (blink ? '#fff6dc' : '#ff9a4a') : '#ffd27a') : null);
+    if (!have && short && q < need) for (const [i, j] of EMBER) uiPx(x + 10 + q * 8 + i, y + 3 + j, blink ? '#c8283a' : '#7a1a24');          // (flat, no bright tip: not one they have)
+  }
+  Tips.add(x + 6, y, FOCUS_MAX * 8, 13, 'Focus ' + u.focus + '/' + FOCUS_MAX, GLOSS.focus ? GLOSS.focus.short : 'Skills spend it.', 'focus');
+  if (n) {
+    const gx = x + 9 + FOCUS_MAX * 8 + 8;
+    ownGauge(F, u, gx, y + 3, t, 0);
+    if (res && res <= u.chime && blink) for (let q = u.chime - res; q < u.chime; q++) gaugeDiamond(gx + q * 9, y + 6, PFX.healer, true);
+  }
+  return x + w;
+}
+
 drawParty = function (t, off) {
   const F = App.F, hs = F.units.filter(q => q.side === 'hero'), g = UI.g, AIM = View.aimOf(F), aimed = AIM && !(View.slowK(t) > 0) ? AIM.units : [];
   const inK = uiEase(UIA.since('fight', F) - 0.3, 0.18), blink = Math.floor(t * 5) % 2, cost = Menu.previewCost();
@@ -149,21 +190,7 @@ drawParty = function (t, off) {
       focusPip(x + 36 + q * 8, y + 18, have ? (spend ? (blink ? '#fff6dc' : '#ff9a4a') : '#ffd27a') : null);
       focusPop(u, q, x + 36 + q * 8, y + 18);
     }
-    const gx = plateGaugeX({ x }), gy = y + 21;
-    if (u.heatMax) heatPips(u, gx, y + 18, 9, t);
-    if (u.echoMax) echoPips(u, gx, gy, 9, t);
-    if (u.steadyMax) for (let q = 0; q < u.steadyMax; q++) gaugeDiamond(gx + q * 9, gy, q < u.steady ? PFX.archer : null, u.steady >= u.steadyMax && Math.floor(t * 6) % 3 === 0);
-    if (u.chimeMax) for (let q = 0; q < u.chimeMax; q++) gaugeDiamond(gx + q * 9, gy, q < u.chime ? PFX.healer : null, u.chime >= u.chimeMax && Math.floor(t * 6) % 3 === 0);
-    const gt = (n, max, id, left) => Tips.add(gx - 4, y + 16 + (off || 0), max * 9, 10, GLOSS[id].name + ' ' + n + '/' + max, GLOSS[id].short, id, left);
-    if (u.heatMax) gt(Math.floor((u.heat || 0) / 2), u.heatMax / 2, 'heat', burnChance(u) ? Math.round(burnChance(u) * 100) + '% Burn chance a hit' : '');
-    if (u.echoMax) gt((u.echoes || []).length, u.echoMax, 'echoes');
-    if (u.steadyMax) gt(u.steady || 0, u.steadyMax, 'steady');
-    if (u.chimeMax) gt(u.chime || 0, u.chimeMax, 'resonance');
-    if (u.markMax) {
-      const mt = F.living('enemy').reduce((b, e) => (e.marks || 0) > (b ? b.marks || 0 : 0) ? e : b, null), mk = mt ? mt.marks : 0, gd = mt ? Math.min(mk, mt.gold || 0) : 0;
-      for (let q = 0; q < u.markMax; q++) gaugeDiamond(gx + q * 9, gy, q < mk ? (q < gd ? GOLD_TONES : PFX.duelist) : null, mk >= u.markMax && Math.floor(t * 6) % 3 === 0);
-      Tips.add(gx - 4, y + 17 + (off || 0), u.markMax * 9, 9, mt ? marksTitle(mt) : 'Marks', mt ? marksNote(F, mt) : 'None laid yet.', 'marks');
-    }
+    ownGauge(F, u, plateGaugeX({ x }), y + 18, t, off || 0);
     if (u.brace) uiText('BRACED', x + w - 12, y + 23, { color: HOT[1], align: 'right' });
   });
   g.restore();
@@ -290,8 +317,12 @@ Menu.rowAt = function (x, y) {
     const ps = UIA.since('menu.sel', this.mode + ':' + sel, w), deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
     // the fighter's name over the list, in their hot colour
     if (u) txt(g, u.kind === 'hero' ? 'HERO' : u.name.toUpperCase(), 14 + deny, at.y - 27, 1, HOT[1], { outline: INK, shear: -0.08 });
-    // what the chosen one costs, by the name: its blade keeps clear of the party, so the note isn't on it
-    if (u && this.mode !== 'main' && this.mode !== 'lore' && K[sel] && K[sel].tag) uiText(K[sel].tag, 14 + deny + bigText(u.name.toUpperCase(), 1, HOT[1], { outline: INK, shear: -0.08 }).tw + 12, at.y - 18, { color: K[sel].dim ? '#ff8a7a' : HY.gold, edge: 'line' });
+    // their Focus beside it, so the menu can be read without looking across to their plate
+    const lw = this.mode === 'lore' ? 84 + uiTextW('LORE  ·  ' + this.lore().length + ' learned') + 10 : 14 + bigText(u ? (u.kind === 'hero' ? 'HERO' : u.name.toUpperCase()) : '', 1, HOT[1], { outline: INK, shear: -0.08 }).tw + 8, pm = rows[sel] && rows[sel].move;
+    const fx = u ? menuFocus(F, u, lw + deny, at.y - 27, t, pm && pm.cost ? F.costOf(pm) : 0, (pm && pm.resCost) || 0) : 0;
+    // what the chosen one costs, after it: its blade keeps clear of the party, so the note isn't on it (left out where it would
+    // run over one of them: the card says it too)
+    if (u && this.mode !== 'main' && this.mode !== 'lore' && K[sel] && K[sel].tag && fx + 8 + uiTextW(K[sel].tag) <= MENU2.clear(at.y - 27, at.y - 14) + 6) uiText(K[sel].tag, fx + 8, at.y - 17, { color: K[sel].dim ? '#ff8a7a' : HY.gold, edge: 'line' });
     if (this.mode === 'lore') uiText('LORE  ·  ' + this.lore().length + ' learned', 14 + (u ? 70 : 0), at.y - 14, { color: '#b8f08a' });
     const tip = cmdList(K, at, sel, UIK.t - ps, open);
     if (tip && deny) { /* the refused buzz moves the whole list a little */ }

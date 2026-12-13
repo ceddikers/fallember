@@ -3,6 +3,9 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## Interface
+- **Focus by the command list**, built 2026-12-13. The burn into a fight was approved the same day; its sound (introBurn) is unheard.
+
 ## Area 2 foes and bosses
 - **The sounds of area 2's last six elites:** the Ash Mother, Ash Painter, Cloud Eel, Thunder Knight, Hoard Keeper and
   Scaled Lancer. Looks and moves approved 2026-12-13 ("everything is great"); sounds unheard.

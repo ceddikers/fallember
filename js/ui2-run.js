@@ -178,30 +178,3 @@ function r2Boons(x, y, perRow, maxRows) {
   return seen.length;
 }
 
-// ---------------------------------------------------------------- the map's push into a fight
-// (v0.86.1, main.js wraps RunUI.drawMap with it) The road now runs left to right and scrolls sideways, so the push is
-// done again here, on the stop where it is on the screen. Same times: MAP_PUSH seconds, MAP_PUSH_Z deeper.
-if (typeof RunUI !== 'undefined' && RunUI.drawMapNew) {
-  RunUI.drawMap = function (t) {
-    const T = this.travel;
-    this.drawMapNew(t);
-    if (!T || !T.push || !this.travel) return;
-    const q = App.wall - T.t0 - (T.end - T.push), pk = clamp(q / T.push, 0, 1);
-    if (q <= 0) return;
-    const P = this.stopScreen(T.n), sx = P.x, sy = P.y, g = UI.g, z = 1 + MAP_PUSH_Z * pk * pk;
-    if (!this.pushC) { this.pushC = document.createElement('canvas'); this.pushC.width = UW; this.pushC.height = UH; }
-    const c2 = this.pushC.getContext('2d'); c2.clearRect(0, 0, UW, UH); c2.drawImage(UI.c, 0, 0);
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, UW, UH); g.fillStyle = '#0b0809'; g.fillRect(0, 0, UW, UH);
-    g.imageSmoothingEnabled = false;
-    g.drawImage(this.pushC, Math.round(sx - sx * z), Math.round(sy - sy * z), Math.round(UW * z), Math.round(UH * z));
-    const vg = g.createRadialGradient(sx, sy, 20, sx, sy, 360);
-    vg.addColorStop(0, 'rgba(11,8,9,0)'); vg.addColorStop(1, 'rgba(11,8,9,' + (0.85 * pk).toFixed(3) + ')');
-    g.fillStyle = vg; g.fillRect(0, 0, UW, UH);
-    g.restore();
-    // a hot cut across the stop as it closes in (the fight's own slash takes it from here)
-    const r = Math.round(10 + 30 * pk);
-    g.globalAlpha = 1 - pk * 0.4;
-    for (let i = -r; i <= r; i++) { g.fillStyle = Math.abs(i) < r * 0.3 ? HOT[0] : HOT[1]; g.fillRect(Math.round(sx + i), Math.round(sy - i * 0.55), 2, 1); }
-    g.globalAlpha = 1;
-  };
-}

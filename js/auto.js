@@ -307,6 +307,11 @@ function autoValue(F, u, id, cmd, t, ctx) {
   if (typeof flkAuto === 'function') v += flkAuto(F, u, id, m, t);          // (plan 46, the Swarm) many small hits on the cloud, one big one on a held shape
   if (typeof wickAuto === 'function') v += wickAuto(F, u, id, m, t);          // (plan 46, the Lamplighter) a water spell puts out a flame; good effects can wait
   if (typeof toadAuto === 'function') v += toadAuto(F, u, id, m, t);          // (plan 46, the Coal Toad) with its mouth full, one hard move chokes it; a soft one only hurries it
+  if (typeof stiltAuto === 'function') v += stiltAuto(F, u, id, m, t);          // (plan 46, the Stilt Walker) spells reach up there, swords break the stilts
+  if (typeof hmailAuto === 'function') v += hmailAuto(F, u, id, m, t);          // (plan 46, the Hollow Mail) its friends first; water while its smoke is out
+  if (typeof strdAuto === 'function') v += strdAuto(F, u, id, m, t);          // (plan 46, the Strider) loud or quiet, and everything while it's out of breath
+  if (typeof cnrAuto === 'function') v += cnrAuto(F, u, id, m, t);          // (plan 46, the Cairn) save up, and bring it down at seven
+  if (typeof dmanAuto === 'function') v += dmanAuto(F, u, id, m, t);          // (plan 46, the Doorman) two cheap ones to open the door, the best one third
   if (typeof whAuto === 'function') v += whAuto(F, u, id, m, t);          // (plan 30) hit the Ember Whelp while its throat glows
   if (typeof sigAuto === 'function') v += sigAuto(F, u, id, m, t);          // (plan 35) the signature boons, pair boons and relics
   // Focus spent is worth something

@@ -184,6 +184,7 @@ function introHide(F, t) {
 function introCam(F, t) {
   const I = F && F.intro;
   if (!I || I.reduced || t >= I.end) return null;
+  if (I.boss && ARRIVE[I.foe.kind] && ARRIVE[I.foe.kind].own) return null;          // (plan 50) an entrance with a camera of its own
   if (I.boss) return bossIntroCam(F, t);
   const k = smooth(clamp((t - 0.2) / (I.end - 0.2), 0, 1)), foes = F.units.filter(u => u.side === 'enemy');
   const fx = foes.length ? foes.reduce((s, u) => s + u.x, 0) / foes.length : AW / 2;
@@ -576,17 +577,17 @@ function drawHud(t) {
       if (v.alpha <= 0 || cutK > 0 || !v.tag || (v.qsGone && t >= v.qsGone) || (v.art.noTag && v.art.noTag(v, t))) continue;          // (qsGone: the Quickscale has run off the stage)
       // name and health over each enemy's head: they follow it when it walks or flies over (v0.8.5 left
       // them at home), and stay on the screen
-      const tg = View.toUI(v.tag.x, v.tag.y), cx = clamp(tg.x, 36, AW - 36), top = Math.max(58, tg.y), x = cx - 28, aimed = Menu.aims(u);
-      if (KITS[u.kind].boss) {
+      const tg = View.toUI(v.tag.x, v.tag.y), cx = clamp(tg.x, 36, AW - 36), top = v.art.tagFoot ? View.toUI(v.x, u.y + 11).y : Math.max(58, tg.y), x = cx - 28, aimed = Menu.aims(u);
+      if (KITS[u.kind].boss || u.aso) {
         // (v0.25.0) a boss: its name, health, stagger and plates in one long bar under the turn strip, where
         // they can be read at a glance (it slides away with the strip when a cutscene takes the camera)
         const BW = 240, bx = Math.round(AW / 2 - BW / 2) - (typeof UI2 !== 'undefined' ? 84 : 0), by = 44 + offTop, blink = Math.floor(t * 8) % 2;
         if (typeof UI2 !== 'undefined') { slab(UI.g, bx - 14, by - 14, BW + 28, 26 + (u.platesMax ? 4 : 0), 8, 'rgba(14,10,11,0.88)'); uiBox(bx - 6, by - 14, BW + 18, 1, aimed ? HY.hot[0] : HY.hot[3]); }          // (plan 40) a leaning coal slab, hot along its top
         else uiBox(bx - 3, by - 2, BW + 6, 13, 'rgba(10,6,7,0.72)');
         uiText(u.name.toUpperCase(), bx, by - 4, { color: aimed ? '#ffe08c' : HY.cream, edge: 'line', track: 1 });
-        uiBar(bx, by, BW, 5, u.hp / u.hpMax, HY.scarf, v.hpLag / u.hpMax);
+        if (u.aso && typeof asoBars === 'function') asoBars(bx, by, BW, u, v, t); else uiBar(bx, by, BW, 5, u.hp / u.hpMax, HY.scarf, v.hpLag / u.hpMax);          // (plan 50) two lives, two bars
         if (Settings.foeHp) uiText(Math.ceil(v.hpLag) + ' / ' + u.hpMax, bx + BW / 2, by - 4, { color: '#e8d8c4', edge: 'line', align: 'center' });          // (v0.86.0) the numbers, if asked for
-        uiBox(bx + Math.round(BW / 2), by - 1, 1, 7, '#0a0607');          // the half mark: where it changes
+        if (!u.aso) uiBox(bx + Math.round(BW / 2), by - 1, 1, 7, '#0a0607');          // the half mark: where it changes
         if (u.stagMax) uiBar(bx, by + 7, Math.round(BW * 0.6), 2, u.broken ? 1 : u.stag / u.stagMax, u.broken ? (blink ? '#fff6dc' : '#ffc860') : HY.hot[2]);
         if (u.broken) uiText('BROKEN', bx + BW, by - 4, { color: blink ? '#ffe08c' : '#ffb060', edge: 'line', align: 'right', track: 1 });
         // (v0.30.1) the Marks on it and its status icons, under the stagger gauge
@@ -634,9 +635,9 @@ function drawHud(t) {
         }
       }
       // (v0.26.0) the duelist's Marks on it: a violet diamond each, under its gauges
-      if (u.marks > 0 && !u.down) for (let i = 0; i < u.marks; i++) gaugeDiamond(x + 2 + i * 7, top + 14 + (u.platesMax ? 7 : 0), i < (u.gold || 0) ? GOLD_TONES : PFX.duelist, Math.floor(t * 6 + i) % 9 === 0);
+      if (u.marks > 0 && !u.down && !u.aso) for (let i = 0; i < u.marks; i++) gaugeDiamond(x + 2 + i * 7, top + 14 + (u.platesMax ? 7 : 0), i < (u.gold || 0) ? GOLD_TONES : PFX.duelist, Math.floor(t * 6 + i) % 9 === 0);
       // (v0.30.1) its buffs and debuffs as icons after the Marks (Rend's Bleed, evasion, Exposed, Slow...): hover for what each does
-      if (!u.down) {
+      if (!u.down && !u.aso) {          // (plan 50: the two as one is so tall these would lie over the party's panel; they're under its bars)
         const ry = top + 14 + (u.platesMax ? 7 : 0);
         if (u.marks > 0) Tips.add(x - 1, ry - 3, u.marks * 7 + 1, 7, marksTitle(u), marksNote(F, u), 'marks');
         statusRow(F, u, x + (u.marks > 0 ? u.marks * 7 + 3 : 0) - 1, ry);
@@ -706,7 +707,7 @@ function drawHud(t) {
   LevelShow.update(); LevelShow.draw();          // (v0.41.0) a level being shown, over the stage
   // (v0.85.0) as a level-up starts, the banner and its lines fade and lift away while the camera moves in, not gone at once
   const bnGo = LevelShow.on ? 1 - clamp((App.wall - LevelShow.t0) / 0.35, 0, 1) : 1;
-  if (F.over && App.wall > App.overAt + overWait(F) && bnGo > 0) {
+  if (F.over && !F.nobFake && App.wall > App.overAt + overWait(F) && bnGo > 0) {          // (plan 51: his false win draws its own, js/foes/nobody-rise.js)
     const won = F.over === 'won';
     UI.g.save(); UI.g.globalAlpha *= smooth(bnGo); UI.g.translate(0, -Math.round((1 - bnGo) * 10));
     // (plan 30, Quickscale) a fight that ended with its flight
@@ -743,6 +744,7 @@ function drawHud(t) {
     : a && a.str ? (!a.blows[0].grade && !a.done ? 'Press the keys in order before the bar runs out' : '')
     : a && a.move.sweep ? (a.move.blows.some(q => q.zone) ? 'Q as the blade reaches each outline on the bar' : 'Q as the blade reaches its outline')
     : kind ? 'Press as each blow lands'
+    : enemyTurn && !a.blows.length && !(a.move.blows || []).length && !a.move.item ? a.move.hint || ''          // (plan 46, the Cairn) a turn with no attack in it: what it does instead
     : enemyTurn && a.move.calm ? ''          // (plan 30, Quickscale) a turn with no blow in it
     : enemyTurn && party ? `${(typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind]) || 'It'} goes for ${a.blows[a.bi] && a.blows[a.bi].def.crash ? 'all of you at once' : a.target.kind === 'hero' ? KITS.hero.name : a.target.name}  ·  Space: block  ·  Shift: dodge`
     : enemyTurn && a.move.hint ? a.move.hint          // (plan 46) a move whose perfect block does something else
@@ -1087,6 +1089,9 @@ function unitStatuses(F, u) {
   if (typeof tnStatuses === 'function') tnStatuses(F, u, add);          // (plan 25, the Thunder Knight) how near the storm is
   if (typeof lcStatuses === 'function') lcStatuses(F, u, add);          // (plan 25, the Scaled Lancer) his breaths, and whose cloak is pinned
   if (typeof shrStatuses === 'function') shrStatuses(F, u, add);          // (plan 48, the Shrouded Man) how many pieces of his sword are open
+  if (typeof qnStatuses === 'function') qnStatuses(F, u, add);          // (plan 49, the Night Lamp) who has its light
+  if (typeof asoStatuses === 'function') asoStatuses(F, u, add);          // (plan 50, the two as one) which side of it is turned to you, or down
+  if (typeof saiStatuses === 'function') saiStatuses(F, u, add);          // (plan 49, the Saint) who wears her halo, and how full it is
   if (typeof hkStatuses === 'function') hkStatuses(F, u, add);          // (plan 25, the Hoard Keeper) what has been caught, its swords, its shell
   if (typeof tmStatuses === 'function') tmStatuses(F, u, add);          // (plan 25, the Brood Tamer and her drake) the chain, whole or snapped; who she has hooked
   if (typeof hoStatuses === 'function') hoStatuses(F, u, add);          // (plan 46, the Hush Owl) watching, watched, or it has lost them
@@ -1097,6 +1102,11 @@ function unitStatuses(F, u) {
   if (typeof flkStatuses === 'function') flkStatuses(F, u, add);          // (plan 46, the Swarm) a cloud, a shape or scattered; the dark; the ring round a moth
   if (typeof wickStatuses === 'function') wickStatuses(F, u, add);          // (plan 46, the Lamplighter) the flames on his pole; a lit moth
   if (typeof toadStatuses === 'function') toadStatuses(F, u, add);          // (plan 46, the Coal Toad) what's in its mouth; hiccups
+  if (typeof stiltStatuses === 'function') stiltStatuses(F, u, add);          // (plan 46, the Stilt Walker) how many stilts, and how whole this one is
+  if (typeof hmailStatuses === 'function') hmailStatuses(F, u, add);          // (plan 46, the Hollow Mail) its smoke, and who has its armour on
+  if (typeof strdStatuses === 'function') strdStatuses(F, u, add);          // (plan 46, the Strider) how frightened it is
+  if (typeof cnrStatuses === 'function') cnrStatuses(F, u, add);          // (plan 46, the Cairn) how many stones high
+  if (typeof dmanStatuses === 'function') dmanStatuses(F, u, add);          // (plan 46, the Doorman) how far open his door is
   if (typeof whStatuses === 'function') whStatuses(F, u, add);          // (plan 30, Ember Whelp) its hot throat, its hiccups
   if (u.bleed && u.bleed.n > 0) add('bleed', u.bleed.n, u.bleed.dmg);          // (v0.30.4: on either side)
   if (typeof ikStatuses === 'function') ikStatuses(F, u, add);          // (plan 44, the Ink Master) strokes of wet ink by a fighter; her seal's block out

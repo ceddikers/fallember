@@ -16,6 +16,7 @@
      tools/playroad.html?event=painter&lv=6&act=2&party=mage,duelist
      tools/playroad.html?event=gunman   (Six-Shot: level 10, all five, 60 gold; &past=won|lost|cups|cupsLost|walked &won=2&lost=1 to meet him again)
      tools/playroad.html?event=collector   (the Collector: level 15, all five; &past=won|lost|paid|free &won=2&lost=1&beat=1,5 to meet him again)
+     tools/playroad.html?event=saintnight (the Saint: level 15, all five; &past=won|lost|woke|slept|back &won=2&lost=1 to meet her again)
      tools/playroad.html?event=nightman   (the Shrouded Man: level 14, all five; &past=won|lost|held|cut|back &won=2&lost=1 to meet him again)
      Made from index.html: the script list is copied from it, so add new files here too. -->
 <script>
@@ -56,6 +57,7 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/songs/boss-sixshot.js?v=0.88.2"></script>
 <script src="../js/songs/boss-collector.js"></script>
 <script src="../js/songs/boss-shroud.js"></script>
+<script src="../js/songs/boss-saint.js"></script>
 <script src="../js/songs/boss-bearer.js?v=0.88.2"></script>
 <script src="../js/songs/boss-duskwing.js?v=0.88.2"></script>
 <script src="../js/songs/elite.js?v=0.88.2"></script>
@@ -79,6 +81,7 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/fields-ridgenight.js"></script>
 <script src="../js/fields-nest.js?v=0.88.2"></script>
 <script src="../js/fields-hills.js?v=0.88.2"></script>
+<script src="../js/fields-hillsnight.js"></script>
 <script src="../js/fields-hollow.js?v=0.88.2"></script>
 <script src="../js/fx.js?v=0.88.2"></script>
 <script src="../js/skillfx.js?v=0.88.2"></script>
@@ -259,6 +262,16 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/foes/shroud-fx.js"></script>
 <script src="../js/foes/shroud2-fx.js"></script>
 <script src="../js/foes/shroud-last.js"></script>
+<script src="../js/foes/saint-moves.js"></script>
+<script src="../js/foes/saint.js"></script>
+<script src="../js/foes/saint-fx.js"></script>
+<script src="../js/foes/saint2-fx.js"></script>
+<script src="../js/foes/saint-halo.js"></script>
+<script src="../js/foes/saint-face.js"></script>
+<script src="../js/foes/saint-open.js"></script>
+<script src="../js/foes/saint-eyes.js"></script>
+<script src="../js/foes/saint-sky.js"></script>
+<script src="../js/foes/saint-full.js"></script>
 <script src="../js/foes/bearer2-moves.js?v=0.88.2"></script>
 <script src="../js/foes/bearer2-fx.js?v=0.88.2"></script>
 <script src="../js/foes/sb2-moves.js?v=0.88.2"></script>
@@ -378,20 +391,23 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/scene-toll.js"></script>
 <script src="../js/nightman.js"></script>
 <script src="../js/scene-clearnight.js"></script>
+<script src="../js/quietnight.js"></script>
+<script src="../js/scene-lightsout.js"></script>
 <script>
 SCORE.packs = '../music/packs/';          // (this page is one folder down: without it there was no music here)
 window.addEventListener('load', () => {          // (after the game's own boot)
-  const Q = new URLSearchParams(location.search), ID = Q.get('event') || 'painter', SIX = ID === 'gunman', COL = ID === 'collector', NMN = ID === 'nightman', LV = +(Q.get('lv') || (NMN ? 14 : COL ? 15 : SIX ? 10 : 6)), ACT = +(Q.get('act') || (NMN ? 5 : COL ? 6 : SIX ? 4 : 2));
-  const party = (Q.get('party') || (SIX || COL || NMN ? 'mage,duelist,archer,healer' : 'mage,duelist')).split(',').filter(Boolean), cap = k => k.charAt(0).toUpperCase() + k.slice(1);
+  const Q = new URLSearchParams(location.search), ID = Q.get('event') || 'painter', SIX = ID === 'gunman', COL = ID === 'collector', NMN = ID === 'nightman', SNT = ID === 'saintnight', LV = +(Q.get('lv') || (NMN ? 14 : SNT ? 15 : COL ? 15 : SIX ? 10 : 6)), ACT = +(Q.get('act') || (NMN ? 5 : COL || SNT ? 6 : SIX ? 4 : 2));
+  const party = (Q.get('party') || (SIX || COL || NMN || SNT ? 'mage,duelist,archer,healer' : 'mage,duelist')).split(',').filter(Boolean), cap = k => k.charAt(0).toUpperCase() + k.slice(1);
   for (const k of party) Bank.story['met' + cap(k)] = true;
   if (ACT > 3) { Bank.story.cleared1 = true; Bank.story.reach2 = ACT - 3; App.area = 2; Bank.pouch = { potion: 3, draught: 2, clear: 1, ash: 1 }; } else Bank.story.reach1 = ACT;
   if (COL && Q.get('past')) Bank.story.collector = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), beat: (Q.get('beat') || '').split(',').filter(Boolean).map(Number) };
   else if (NMN) { Bank.story.cleared2 = true; if (Q.get('past')) { const w = +(Q.get('won') || 0), l = +(Q.get('lost') || 0); Bank.story.nightman = { how: Q.get('past'), won: w, lost: l, sky: 'w'.repeat(w) + 'l'.repeat(l) }; } }
+  else if (SNT) { Bank.story.cleared2 = true; if (Q.get('past')) Bank.story.saintMet = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0) }; }
   else if (Q.get('past')) Bank.story.gunman = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0) };
   Bank.lv = {};
   for (const k of ['hero'].concat(party)) { const gain = {}; for (const st of LV_STATS) gain[st] = lvAvgGain(k, st, LV); Bank.lv[k] = { lv: LV, xp: 0, gain }; }
   // every lesson known but the one about this boss
-  for (const id in COACH) if (id !== 'wetInk' && id !== 'cylinder' && id !== 'openHand' && id !== 'openSword') Bank.story['taught.' + id] = true;
+  for (const id in COACH) if (id !== 'wetInk' && id !== 'cylinder' && id !== 'openHand' && id !== 'openSword' && id !== 'saiHalo') Bank.story['taught.' + id] = true;
   if (typeof baseGearGive === 'function') baseGearGive(); applyArts();
   if (typeof Ember !== 'undefined') Ember.start = then => then();
   App.seed = 1 + Math.floor(Math.random() * 99999); App.pickAct = ACT; Run.start(App.seed);

@@ -386,8 +386,9 @@ function sprKeep(st, outline, tint, rim = '#ffffff') {
       lit[y * w + x] = ((x === 0 || !col[o + x - 1] || (up && x < w / 2)) ? 1 : 0) | ((x === w - 1 || !col[o + x + 1] || (up && x >= w / 2)) ? 2 : 0);
     }
   }
+  if (tint && tint.in && tint.a > 0) prTint(hexRGB(tint.color), tint.a);          // (2026-12-13: in, only the body: its outline stays dark, or it looks like fog)
   if (outline) prOutline();
-  if (tint && tint.a > 0) prTint(hexRGB(tint.color), tint.a);
+  if (tint && !tint.in && tint.a > 0) prTint(hexRGB(tint.color), tint.a);
   for (let y = 0; y < h; y++) {
     const o = (y + y0) * SW + x0, d = y * ST;
     for (let x = 0; x < w; x++) {
@@ -442,8 +443,8 @@ function sprDraw(g, st, x, y, o = {}) {
 function sprShadow(g, st, x, y, sx, sy, alpha) {
   if (!st || !st.w || alpha <= 0.01) return;
   sx = Math.round(sx * 48) / 48; sy = Math.round(sy * 48) / 48;
-  const M = g.getTransform(), k = M.a, sc = st.sc || 1, sw = st.w * sc, sh = st.h * sc, top = st.oy, low = st.oy + sh;
-  const x0 = Math.floor(st.ox - Math.max(sx * top, sx * low)) - 1, x1 = Math.ceil(st.ox + sw - Math.min(sx * top, sx * low)) + 1;
+  const M = g.getTransform(), k = M.a, sc = st.sc || 1, sw = st.w * sc, sh = st.h * sc, top = st.oy, low = st.oy + sh, ox = st.shFlip ? -st.ox - sw : st.ox;          // (shFlip: a mirrored sprite that's all on one side has its shadow on that side too)
+  const x0 = Math.floor(ox - Math.max(sx * top, sx * low)) - 1, x1 = Math.ceil(ox + sw - Math.min(sx * top, sx * low)) + 1;
   const y0 = Math.floor(Math.min(-sy * top, -sy * low)) - 1, y1 = Math.ceil(Math.max(-sy * top, -sy * low)) + 1, w = x1 - x0, h = y1 - y0;
   const key = `${st.drawn},${sx},${sy}`, c = st.cast = st.cast || document.createElement('canvas');
   if (st.castKey !== key) {
@@ -452,7 +453,7 @@ function sprShadow(g, st, x, y, sx, sy, alpha) {
     const q = c.getContext('2d');
     q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, c.width, c.height);
     q.imageSmoothingEnabled = false;
-    q.setTransform(1, 0, -sx, -sy, -x0, -y0);
+    q.setTransform(1, 0, -sx, -sy, -x0, -y0); if (st.shFlip) q.scale(-1, 1);
     q.drawImage(st.c, st.w, 0, st.w, st.h, st.ox, st.oy, sw, sh);
   }
   g.save();

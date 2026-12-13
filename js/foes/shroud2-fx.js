@@ -203,5 +203,5 @@ Object.assign(SOUNDS, { shrFan(S, t) { for (let i = 0; i < 5; i++) { S.burst(t +
 // ---------------------------------------------------------------- his icon: the sword, standing open
 (function shrIcons() {
   if (typeof STATUS_ART === 'undefined') { if (typeof document !== 'undefined' && !shrIcons.n) { shrIcons.n = 1; document.addEventListener('DOMContentLoaded', shrIcons); } return; }
-  STATUS_ART.shrOpen = { pal: { a: '#fff4e0', b: '#ffb9b0', c: '#8c94ac', d: '#4a4e66' }, rows: ['......ac', '.....acd', '....b.d.', '..acb...', '..cd....', '.b......', 'ac......', 'cd......'] };
+  STATUS_ART.shrOpen = { pal: { a: '#fff4e0', b: '#ffb9b0', c: '#8c94ac', d: '#4a4e66' }, rows: ['.....ac', '....acd', '...b.d.', '.acb...', '.cd....', 'b......', 'c......'] };
 })();

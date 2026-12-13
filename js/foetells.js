@@ -106,6 +106,37 @@ const FOE_TELLS = {
   toadExpress: '{N} spits its friend at you. Then the friend bites',
   toadTongue: '{N} grabs one of you with its tongue, then jumps on them',
   toadFlop: '{N} jumps out of sight. Watch its shadow',
+  // (plan 46) the Stilt Walker
+  stiltStride: '{N} steps on one of you with a hot shoe',
+  stiltRake: '{N} pulls fire up under all of you, one at a time',
+  stiltPole: '{N} swings round the stilt and kicks, then stabs',
+  stiltPogo: '{N} jumps on each of your heads',
+  stiltFeet: '{N} runs at one of you with the rake',
+  stiltShoe: '{N} swings the broken shoe at one of you. It burns',
+  hmailArm: '{N} swings its sword at one of you from over there',
+  hmailMarch: '{N} sends its legs to kick one of you, then lands on them',
+  hmailHelm: '{N} bowls its helmet at all of you, one after another',
+  hmailOrder: '{N} gets up and cuts one of you, very hard',
+  hmailFetch: '{N} goes to get the piece you knocked off',
+  awRide: '{N} rides the Strider past all of you, swinging',
+  strdKick: '{N} turns its back on one of you and kicks',
+  strdNeck: '{N} swings its neck at one of you like a hammer',
+  strdRoll: '{N} rolls on the ground and sends ash at all of you',
+  strdBolt: '{N} runs through everybody',
+  strdGraze: '{N} is eating. Nobody has hit it',
+  strdPant: '{N} is out of breath',
+  cnrSkim: '{N} skips its bottom stone at one of you',
+  cnrBow: '{N} leans over and drops its top stone on one of you',
+  cnrScatter: '{N} sends its stones flying through all of you',
+  cnrOffer: '{N} calls up another stone and guards itself',
+  cnrHeap: '{N} is in pieces',
+  cnrStack: '{N} is stacking itself up again',
+  cnrFeed: '{N} calls lightning down on the Cairn',
+  dmanSlam: '{N} holds the door open for one of you, then slams it',
+  dmanKnock: '{N} knocks twice on one of you, then kicks the door in',
+  dmanDraft: '{N} shuts the door, lets it get hot, and opens it at one of you',
+  dmanRide: '{N} lies the door down and rides it into all of you',
+  dmanLet: '{N} opens the door, and the jackals come through it running',
   bzPour: '{N} tips its firepot over',
   bzShovel: '{N} reaches for its shovel',
   bzFeed: '{N} picks out a coal for the whelp',
@@ -172,6 +203,13 @@ const FOE_TELLS = {
   shrReach: 'The sword goes through someone, then comes back',
   shrHand: 'Each finger he closes sends in one of the pieces',
   shrWhich: 'Three of him. The real one has the shining eye',
+  // (plan 49) the Saint
+  asoCut: 'The sword goes in one cut and out of another', asoPull: 'Pulls one of you in, then hits three times', asoShut: 'The moon shuts on you. The last time, it waits', asoDrop: 'One hit each, then all the rain hits everyone',
+  asoHalf: 'They split up and take turns. Then both at once', asoSplit: 'It splits each time it hits, then joins again', asoOpen: 'The moon shuts around them', asoBack: 'Brings the other side back with 40% HP',
+  asoOrbit: 'The pieces hit one by one, then the whole sword', asoSwing: 'Four swings, then the thread is cut', asoBoat: 'Flies past each of you, then cuts the boat in two', asoNew: 'The line hits everyone each time it crosses',
+  saiWheel: 'Rolls through one of you, then back', saiCradle: 'Three rocks, then it closes', saiShade: 'One very heavy hit, when her foot comes down', saiWater: 'Jumps out of the water at each of you',
+  saiLend: 'Lends her halo to whoever has the least HP', saiGive: 'Her hardest hit, through whoever wears the halo',
+  saiEyes: 'Takes off her blindfold', saiPluck: 'Takes the moon and flicks it: it grows with each bounce', saiPlay: 'Her shadow cuts from inside the moon', saiBow: 'Each arrow takes a piece of the moon; the last rains on everyone', saiMoon: 'Hangs over one of you for a while, lifts, then drops', saiLook: 'Cuts whoever the eye looks at', saiFive: 'The moons fall in the order they light up', saiFull: 'Five cuts in front of the moon, then she drops it on everyone',
   shrStar: 'He pulls down a star and runs at someone with it',
   shrDark: 'It goes dark. He is wherever the stars go out',
   shrAnswer: 'You shut too many. The extra piece comes at you',
@@ -556,10 +594,19 @@ const FOE_TELLS = {
   blkHeart: '{N}\'s chest splits open',
   blkClash: '{N} breathes black fire. Push it back!',
   blkSun: '{N} curls up around its ring',
+  // ---- the secret boss (plan 51). No name: nobody knows it
+  nobPace: 'Somebody is bored',
+  nobStroll: 'When he looks at you, block perfectly to stop it',
+  nobPebble: 'He found a stone. Watch where it goes',
+  nobStones: 'He walks over you, and then he jumps',
+  nobLeg1: 'Wait for the leg to come down',
+  nobBluff: 'He takes hold of the thing on his back',
+  nobTake: 'That was your move. Now it\'s his',
+  nobMine: 'That was your move. Now it\'s his',
 };
 // Who, in words: "The Tusker" at the start of a sentence, "the Tusker" in the middle; a name of a person stays as it is.
 const FOE_PROPER = new Set(['sable', 'sixshot']);
-const FOE_WORD = { sixshot: 'He', shroud: 'He', collector: 'He', rival: 'He', sable: 'She', inkmaster: 'She' };          // (the line at the foot of the screen, js/main.js: 'He goes for the hero'; every other foe is 'It')
+const FOE_WORD = { sixshot: 'He', shroud: 'He', saint: 'She', collector: 'He', rival: 'He', sable: 'She', inkmaster: 'She' };          // (the line at the foot of the screen, js/main.js: 'He goes for the hero'; every other foe is 'It')
 function foeTellName(kind, start) {
   const n = (KITS[kind] && KITS[kind].name) || 'It';
   if (FOE_PROPER.has(kind)) return n;

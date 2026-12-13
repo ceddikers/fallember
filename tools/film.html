@@ -55,6 +55,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/fields-ridgenight.js"></script>
 <script src="../js/fields-nest.js?v=0.63.0"></script>
 <script src="../js/fields-hills.js?v=0.88.2"></script>
+<script src="../js/fields-hillsnight.js"></script>
 <script src="../js/fields-hollow.js?v=0.88.2"></script>
 <script src="../js/fx.js?v=0.63.0"></script>
 <script src="../js/skillfx.js?v=0.63.0"></script>
@@ -296,6 +297,21 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/coaltoad-moves.js"></script>
 <script src="../js/foes/coaltoad.js"></script>
 <script src="../js/foes/coaltoad-fx.js"></script>
+<script src="../js/foes/stiltwalker-moves.js"></script>
+<script src="../js/foes/stiltwalker.js"></script>
+<script src="../js/foes/stiltwalker-fx.js"></script>
+<script src="../js/foes/hollowmail-moves.js"></script>
+<script src="../js/foes/hollowmail.js"></script>
+<script src="../js/foes/hollowmail-fx.js"></script>
+<script src="../js/foes/doorman-moves.js"></script>
+<script src="../js/foes/doorman.js"></script>
+<script src="../js/foes/doorman-fx.js"></script>
+<script src="../js/foes/strider-moves.js"></script>
+<script src="../js/foes/strider.js"></script>
+<script src="../js/foes/strider-fx.js"></script>
+<script src="../js/foes/cairn-moves.js"></script>
+<script src="../js/foes/cairn.js"></script>
+<script src="../js/foes/cairn-fx.js"></script>
 <script src="../js/foes/pilgrim.js"></script>
 <script src="../js/foes/pilgrim-fx.js"></script>
 <script src="../js/foes/tamer-moves.js"></script>
@@ -327,6 +343,28 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/shroud-fx.js"></script>
 <script src="../js/foes/shroud2-fx.js"></script>
 <script src="../js/foes/shroud-last.js"></script>
+<script src="../js/foes/saint-moves.js"></script>
+<script src="../js/foes/saint.js"></script>
+<script src="../js/foes/saint-fx.js"></script>
+<script src="../js/foes/saint2-fx.js"></script>
+<script src="../js/foes/saint-halo.js"></script>
+<script src="../js/foes/saint-face.js"></script>
+<script src="../js/foes/saint-open.js"></script>
+<script src="../js/foes/saint-eyes.js"></script>
+<script src="../js/foes/saint-sky.js"></script>
+<script src="../js/foes/saint-full.js"></script>
+<script src="../js/foes/asone-moves.js"></script>
+<script src="../js/foes/asone.js"></script>
+<script src="../js/foes/asone-cel.js"></script>
+<script src="../js/foes/asone-fuse.js"></script>
+<script src="../js/foes/asone-fx.js"></script>
+<script src="../js/foes/asone-acts.js"></script>
+<script src="../js/foes/asone-acts2.js"></script>
+<script src="../js/foes/nobody-moves.js"></script>
+<script src="../js/foes/nobody.js"></script>
+<script src="../js/foes/nobody-links.js"></script>
+<script src="../js/foes/nobody-hand.js"></script>
+<script src="../js/foes/nobody-rise.js"></script>
 <script src="../js/foes/ram2-moves.js?v=0.63.0"></script>
 <script src="../js/foes/ram2-fx.js?v=0.63.0"></script>
 <script src="../js/foes/kite2-moves.js?v=0.63.0"></script>
@@ -339,6 +377,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/blacksun-sun.js"></script>
 <script src="../js/foes/blacksun-clash.js"></script>
 <script src="../js/plus/archer-lore2.js"></script>
+<script src="../js/foes/nobody-take.js"></script>
 <script>
 'use strict';
 // Films a real fight on the real stage: the press bot plays it, and frames are taken at set times of
@@ -381,8 +420,10 @@ Stage.use(Q.get('field') || fieldFor({ enemies: F.units.filter(u => u.side === '
 if (Q.get("gilt") === "1") F.mods.perfectMore = 9;
 // &eva=N: every enemy gets N% evasion (to film misses and the Marks wearing it down)
 if (Q.has("eva")) for (const u of F.units) if (u.side === "enemy") u.st.eva = num("eva", 0);
+if (Q.has('hpx')) for (const u of F.units) if (u.side === 'hero') u.hp = u.hpMax = Math.round(u.hpMax * num('hpx', 1));          // (&hpx=3: three times the health, to film a whole combo)
 if (Q.has('hp')) for (const u of F.units) if (u.side === 'hero') u.hp = Math.round(u.hpMax * num('hp', 1));
 if (Q.has('coins')) for (const u of F.units) if (u.cyl) u.coins = Array.from({ length: +Q.get('coins') }, (_, i) => ({ x: 214 + 34 * i, y: FIGHT_Y + [6, 13, 3, 10][i % 4], at: 0 }));          // (plan 44) &coins=3: coins of his lying on the floor
+if (Q.has('legs')) for (const u of F.units) if (u.kind === 'stiltwalker') u.stilt = { n: +Q.get('legs'), wood: num('wood', 0) * stiltMax(u) };          // (plan 46) &legs=2|1|0: what the Stilt Walker still stands on; &wood=0..1: how far gone the next stilt is
 if (Q.has('took')) for (const u of F.units) if (u.cyl) u.took = { id: Q.get('took'), from: F.units[0] };          // &took=potion: a thing he has stolen
 if (Q.has('cyl')) for (const u of F.units) if (u.cyl) u.cyl.r = Q.get('cyl').split(',');          // (plan 44) &cyl=big,lead,...: the six rounds in his pistol
 if (Q.has('ehp')) for (const u of F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * num('ehp', 1)));          // &ehp=0.05: enemies start that low (to film the end of a fight)
@@ -437,9 +478,13 @@ if (EM && EM !== 'huEnter') for (const u of F.units) if (u.off) { u.off = false;
 // (v0.68.0) &bonds=1: every pair move learned (to see the PAIR MOVE READY badge in the menu)
 if (Q.get('bonds')) { Bank.story.bonds = Bank.story.bonds || {}; Bank.story.bonds.moves = Object.keys(PAIR_MOVES); }
 if (Q.get('move') && MOVES[Q.get('move')] && MOVES[Q.get('move')].who === 'hero') { const id = Q.get('move'); if (MOVES[id].ult) KITS.hero.ult = id; else if (id !== KITS.hero.basic && !KITS.hero.skills.includes(id)) KITS.hero.skills.push(id); }
-const MV = Q.get('move'), only = MV ? (MV === KITS.hero.basic ? { cmd: 'attack' } : MV === KITS.hero.ult ? { cmd: 'ult' } : { cmd: 'skill', move: MV }) : null;
+const MV = Q.get('move'), only = MV ? (MV === 'brace' ? { cmd: 'brace' } : MV === KITS.hero.basic ? { cmd: 'attack' } : MV === KITS.hero.ult ? { cmd: 'ult' } : { cmd: 'skill', move: MV }) : null;
 if (only && MOVES[MV] && MOVES[MV].ally) only.target = F.units[0].id;          // (plan 33, Hearthguard) a move for the party is aimed at him
 const B = botMake(F, { seed: num('seed', 1), skill: num('skill', 0.9), only });
+// &flinch=1: block pressed too early, as he pretends to draw (plan 51, nobBluff)
+if (Q.get('flinch')) { const fu = fightUpdate; fightUpdate = F => { const a = F.act; if (a && a.bluff && !a.bluff.flinch && F.t >= a.t0 + 2.84) F.press('act', F.t); return fu(F); }; }
+// &gskill=1: the party's blocks at their own timing, apart from its attacks (plan 51: miss an attack, then block the counter)
+if (Q.has('gskill')) { const s0 = B.o.skill, g = num('gskill', 1); Object.defineProperty(B.o, 'skill', { get: () => (F.act && F.act.actor.side === 'enemy' ? (Q.has('gonly') ? (Q.get('gonly').split(',').includes(String(F.act.bi)) ? 1 : 0) : g) : s0) }); }          // (&gonly=5: only that blow of a move is blocked, perfectly)
 if (Q.get('auto')) { B.o.auto = true; App.auto = true; }
 if (Q.get('controls')) { Options.open = true; Controls.open = true; Controls.row = 2; Settings.keys = { act: 'KeyU', q: 'KeyI' }; }          // &controls=1: the Controls screen, with two keys moved (v0.33.0)          // &auto=1: the auto-battle AI chooses (v0.33.0)
 if (Q.get('intro')) { App.live = true; App.screen = Q.get('intro') === 'town' ? 'town' : 'title'; if (Q.get('intro') === 'cutscene') { Cutscene.play('intro'); Cutscene.pi = 2; Cutscene.li = 2; Cutscene.pt0 = Cutscene.lt0 = App.wall - 5; } try { renderRun(); } catch (e) { console.log('intro', e); } const snap = introSnap(); App.screen = 'fight'; introStart(F, snap); }          // &intro=1: the way into a fight (v0.34.0), from the title (or &intro=town, or &intro=cutscene: the intro's last panel)
@@ -458,12 +503,17 @@ if (Q.has('ash')) for (const u of F.units) if (u.kind === 'pilgrim') u.ash = +Q.
 // (v0.69.0) &first=hero: that one takes the first turn (a faster companion would go before him)
 if (Q.get('first') && !F.script) { const b = F.units.find(u => u.kind === Q.get('first')); if (b && F.turn !== b) { F.script = { next: G => (G.stats.turns === 0 ? b : null), move: () => null }; F.stats.turns = 0; fightNextTurn(F); F.script = null; } }
 // (v0.69.0) &ehp=0.1: the enemies start at that share of their health (to see a move end early)
+if (Q.get('saiopen')) for (const u of F.units) if (u.kind === 'saint') u.saiOpen = true;          // (plan 49) &saiopen=1: the Saint with her eyes open
+if (Q.has('asoside')) for (const u of F.units) if (u.kind === 'asone') { asoMind(u).side = +Q.get('asoside'); if (Q.get('asodn')) { u.aso.dn = +Q.get('asodn'); u.aso.hp[u.aso.dn] = 0; u.hp = u.aso.hp[1 - u.aso.dn]; u.aso.left = 3; } }          // (plan 50) &asoside=0|1 (&asodn=0|1): which side of it is turned to them (and which is down)
+if (Q.get('asowide')) for (const u of F.units) if (u.kind === 'asone') { u.asoWide = true; u.stance = 'two'; }          // (plan 50) &asowide=1: the two as one, opened
+if (Q.get('halo')) { const [k, n] = Q.get('halo').split(':'); F.saiHalo = { s: F.units.find(u => u.kind === 'saint'), w: F.units.find(u => u.kind === k), n: +n || 0 }; }          // (plan 49) &halo=mage:2: who wears the Saint's halo, and how full it is
 if (Q.get('ehp')) for (const u of F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * num('ehp', 1)));
 // (2026-12-11) &slot4=1: a fourth of the party (withParty puts them on the mage's spot) stands behind, to film four together
 if (Q.get('slot4')) { const H = F.units.filter(u => u.side === 'hero'); if (H[3]) { H[3].x = H[0].x - 72; H[3].y = H[0].y + 2; if (H[3].hx !== undefined) H[3].hx = H[3].x; View.reset(F); } }
 if (Q.get('powder')) { const u = F.units.find(u => u.kind === 'kegrunner'); if (u) { F.krPowder = { by: u.id, t: F.t }; fightEmit(F, 'krPowder', { unit: u }); } }          // (plan 46) &powder=1: the Keg Runner's powder is already on the floor
 if (Q.get('lights')) for (const L of Q.get('lights').split(',')) { const [k, ids] = L.split(':'), h = F.units.find(u => u.kind === k); if (h) for (const id of ids.split('+')) if (id === 'haste') h.haste = 9; else if (id === 'bless') h.bless = 9; else fightAfflict(F, h, id, { n: 9 }); }          // (plan 46) &lights=mage:haste+regen,hero:protect: they start with those good effects
 if (Q.get('first')) for (const u of F.units) if (u.side === 'enemy') u.next = u.kind === Q.get('first') ? Math.min(...F.units.map(o => o.next)) - 1 : 1e6;          // (plan 46) &first=coaltoad: of the enemies, only this one acts, and before anybody
+if (Q.get('take')) { const u = F.units.find(q => KITS[q.kind].art === 'nobody'), m = MOVES[Q.get('take')], B = m.blows.filter(nobHurts); u.mem.mine = { to: F.units.find(q => q.kind === m.who) || F.units[0], move: m, i: 0, at: B.map(d => d.at - B[0].at), defs: B }; u.mem.mineNext = 1e6; u.next = Math.min(...F.units.map(o => o.next)) - 1; F.turn = null; F.act = null; fightNextTurn(F); }          // (plan 51) &take=coup: the secret boss has just caught this one and does it now
 if (Q.get('burnon')) { const u = F.units.find(q => q.kind === Q.get('burnon')); if (u) { burnPlace(F, u); if (F.act && F.act.id === 'toadRock') fightStart(F, F.act.actor, 'toadLick', F.act.target); } }          // (plan 46) &burnon=hero: the ground under them is burning already
 if (Q.get('gob')) for (const u of F.units) if (u.swallows || (KITS[u.kind] && KITS[u.kind].swallows)) { const [w, n] = Q.get('gob').split(':'), o = w === 'friend' ? F.units.find(q => TOAD_EATS.includes(q.kind)) : null; u.gob = { what: w, n: +n || 1, t: 0, pal: o ? o.id : undefined }; if (F.act && F.act.actor === u && F.act.toadG) { u.gob.going = true; F.act.toadG = u.gob; } if (o) { o.off = o.toadIn = true; o.next = 1e9; } }          // &gob=fire:2|rock|ash|friend: what's in the Coal Toad's mouth already
 if (Q.has('wicks')) for (const u of F.units) if (u.kind === 'lamplighter') { const S = wickOf(u); S.f = []; for (const id of Q.get('wicks').split(',').filter(Boolean)) S.f.push(id === 'own' ? { id } : { id, n: 3, owner: F.units[1 % F.units.length].id }); wickKeep(F, u); }          // &wicks=own,haste: what burns on the Lamplighter's pole (empty: nothing)
@@ -504,6 +554,7 @@ F.press = (k, t) => {
   const a = F.act, fl = a && !a.done && FAILS[a.actor.kind];
   if (fl) { const n = a.blows.slice(0, a.bi + 1).filter(q => q.input !== 'auto').length - 1; if (fl === 'all' || fl.includes(n)) return; }
   if (Q.get('dodge') === '1' && a && a.actor.side === 'enemy' && k !== 'release') k = 'dodge';          // (v0.56.0) &dodge=1: every defence is a dodge, to film the sidestep
+  if (Q.get('dodge') === '0' && k === 'dodge') k = 'act';          // (&dodge=0: never a dodge)
   press0(k, t); pend.push([k, t]); PRESSES.push([k, t]);
 };
 // &keys=1: the buttons drawn on the film as the bot presses them, with how each was judged
@@ -666,6 +717,7 @@ if (REAL && !DUMP && i) {
 if (window.PERF) { const pre = document.createElement('pre'); pre.id = 'perf'; pre.textContent = JSON.stringify(PERF); document.body.appendChild(pre); }          // (plan 48) read by a script
 if (window.CAMLOG) { const pre = document.createElement('pre'); pre.id = 'camlog'; pre.textContent = JSON.stringify(CAMLOG); document.body.appendChild(pre); }
 if (JUMPS) { const pre = document.createElement('pre'); pre.id = 'jumps'; pre.textContent = JSON.stringify(JUMPS); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
+if (Q.get('nobmsg') && NobTake.msg) { const p = document.createElement('pre'); p.id = 'nobmsg'; p.textContent = NobTake.msg; document.body.appendChild(p); }          // (&take: what went wrong while he did it, if anything)
 if (DUMP) { const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = DUMP.join(' '); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
 document.title = 'Film done';
 </script>

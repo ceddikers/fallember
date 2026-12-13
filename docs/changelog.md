@@ -4,6 +4,39 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="all-acts-balance-2026-12-13"></a>
+## After v0.89.0: every act measured again (2026-12-13)
+
+Plan 46's last step, with all twelve new common enemies in. The auto-battle party, no boons or gear, at each act's usual level: 60 tries a fight
+(the road bosses, the last three elites and the dragon: 40) at 40 / 60 / 80% timing.
+
+- **Common fights:** every one is won at least 56 of 60 times at 60%. Most are won 50 or more at 40%.
+- **Made easier:** the Jackal and Beetle at the start of area 2 (37 wins at 40%, now 58), the lone Cinder Beetle (it left the party at 37% health,
+  now 72%), and the Lamplighter with the Swarm (34, now 46).
+- **Elites:** 12 to 37 wins at 40%, 50 to 59 at 60% (the Brood Tamer 9 and 32 of 40 on the second count).
+- **Act bosses at 40 / 60 / 80%:** Shell Beast 23 / 56 / 60, Frozen Bearer 5 / 45 / 59, Stranger with all five 0 / 20 / 54, the Rival's second duel
+  1 / 10 / 48, the Nest 9 / 44 / 59 (of 60), the Black Sun 1 / 17 / 39 (of 40).
+- **Optional bosses** (of 40, at 80%): Six-Shot 40, the Collector 27 to 37, the Shrouded Man 23, the Saint 24, the two as one 17.
+- `COMMONS=1 node tools/area2bal.js 60` measures area 1's common fights and area 2's early ones, which no tool did before.
+
+<a id="cairn-2026-12-13"></a>
+## After v0.89.0: the Cairn (2026-12-13)
+
+The user: "Build A" (the Stack). The last of plan 46's twelve common enemies.
+
+- **New common enemy on the Storm Ridge, the Cairn** (`js/foes/cairn*.js`, names start with `cnr`): alone or with a Storm Kite early, with a Rod
+  Bearer or a Thunder Ram later. Try it: `index.html`'s practice fights, or `tools/film.html?fight=cairnAct`.
+- **Its rule:** it starts four stones high and adds one every turn, and each stone makes it hit 12% harder. An attack that costs 2 Focus or more
+  (or an ultimate, a pair move, or earth) knocks a stone off. At seven it's too tall: the same attack brings it all down for a quarter of its
+  health, and it loses two turns. Blocking a whole attack perfectly at seven does it too. Storm attacks add a stone.
+- **Moves:** Skim, Bow, Scatter, Offering. A Rod Bearer can call lightning down on it, which adds two stones.
+- **It grows no higher than seven** (the plan said eight): an eighth stone put its head behind the party's health. Its name and health are at its
+  foot (`tagFoot`, js/main.js), and the camera stays back when it's tall.
+- **The line at the bottom of the screen** no longer says "It goes for Sophie, Space: block" during an enemy turn with no attack in it. It says what
+  the turn does (js/main.js, every enemy).
+- Auto-battle knows the rule (`cnrAuto`). Win rates at 40 / 60 / 80% timing: with a Rod Bearer 57 / 60 / 60 of 60, with a Ram 51 / 59 / 60.
+- To check: is it clear that seven is when to hit it hard? Sounds are unheard.
+
 <a id="shell-beast-hits-2026-12-13"></a>
 ## After v0.89.0: seeing what hits you in the Shell Beast fight (2026-12-13)
 
@@ -20,6 +53,17 @@ frame as the boss's blow.
   filling up under each target of Tidebreak. The arrows still show who is next.
 - **Its splashes and bursts are drawn behind the fighter they land on**, and their light is softer (Fx `hitBehind`, js/fx.js; js/foes/sb2-fx.js).
 - To check: every one of its moves at the moment it hits.
+
+<a id="lights-out-2026-12-13"></a>
+## After v0.89.0: the Saint is in the game (2026-12-13)
+
+- **Lights Out**, an event in the Ember Hills on runs after the dragon has been beaten: the fires go out, everyone on the road is asleep, and the
+  Saint comes down in the moon (js/quietnight.js, js/scene-lightsout.js, js/fields-hillsnight.js). Wake everyone up (the fight), sit down for a
+  minute (stay awake while the moon rocks), or keep walking. Losing to her doesn't end the run.
+- **Her fight**, plan 49: 28,000 HP, the halo she lends, Eyes Open at 60%, The Full Moon at 20%.
+- **Rewards:** boons Full Moon, Give It Back and Sleep It Off; the keepsake Her Blanket; The Night Lamp for Celestia.
+- **Two songs:** "Lights Out" and "Eyes Open" (js/songs/boss-saint.js).
+- To check: the scene, the stay-awake presses, how hard she is at level 14 and 15, the songs and sounds.
 
 <a id="names-2026-12-13"></a>
 ## After v0.89.0: the party has names, and more time to read the keys (2026-12-13)
@@ -60,6 +104,79 @@ frame as the boss's blow.
 - **Items have pictures** (js/itemicons.js) in gear, the Forge, the stall, the Storehouse, the Archive, rewards and the end of a run. A
   weapon is on its fighter's colour with their name, blueprints are blue, relics gold. The card says it in words ("Healer's lantern",
   "Armor for anyone"). Lists keep each fighter's weapons together.
+
+<a id="stilt-walker"></a>
+## After v0.89.0: the Strider (2026-12-13)
+
+- **New common enemy in the Ash Flats, the Strider** (`js/foes/strider*.js`, names start with `strd`): alone early on, and later with two
+  Ash Jackals or with an Ashwalker.
+- **It spooks.** Fire, a crit, or a skill that costs 3 or more scares it one step. At the third it runs through everybody, its own side
+  too (they lose 22% of their health), and then it's out of breath for a turn and takes 40% more. Left alone for a turn, it eats.
+- **Beaten without ever having run, it walks off** into the haze. Otherwise it lies down.
+- **Come By:** a calm Strider lets an Ashwalker ride it past the whole party. Once it has been scared, it won't.
+- Long Kick, Neck, Ash Roll (Blind) and Bolt, each with its own effects and sounds. Auto-battle knows the rule.
+- **The party's counter lands where the enemy is.** After a move that carries the enemy through the party (Bolt, Come By, Doorstep) it used to hit the empty spot it started from. Those moves have `holdPc: true`: js/view.js strikes where the enemy is drawn, and `holdClock` (strider.js) holds it there.
+- **The Doorman no longer passes through his own door:** new entrance, new fall, and the door is drawn on the right side of him in his moves.
+
+## After v0.89.0: the Doorman (2026-12-13)
+
+The Ash Flats' first new common enemy (plan 46, section 5.2): js/foes/doorman-moves.js, doorman.js, doorman-fx.js. Names start with `dman`, `dmn` or `dms`.
+
+- **The third one gets in.** He stands behind his front door. The first attack on him does 85% less, the second 55% less, the third 70% more, then he slams it. It counts whole attacks, not hits, and spells count the same. Four icons (Door Shut, Door Ajar, Door Open, Burning Door) show where it is, and so does the door itself.
+- Fire lights the door for two of his turns: it opens after one attack and not two, but every hit of his gives Burn. Water puts it out. A perfect block on Slam sends the door back into his face (5% of his HP) and leaves it open.
+- Moves: Slam, Knock Knock, Backdraft, Doorstep (one slide through the row, nearest first), and Let Them In with Ash Jackals (they run round behind him, come out through the door, go next and hit 25% harder).
+- Fights in act 1: alone (early), with two Jackals and with a Beetle (late). Wins at 40/60/80% timing, 60 runs each: 56/59/60 and 49/60/60.
+- Auto-battle opens the door with cheap moves and keeps its best one for the third.
+- Shared files: js/view.js, a move on its own clock can ask for 60 frames a second (`hz`); js/pix.js, a sprite can ask for a mirrored shadow (`st.shFlip`).
+- Whoever he hits stays in full view: the dust, splinters and fire are drawn behind them, and in Doorstep so is he (js/view.js `v.ord`: the row a fighter is drawn on, for one frame).
+
+## After v0.89.0: the Hollow Mail (2026-12-13)
+
+Plan 46's seventh new enemy, in the Ember Hills: a suit of armor with nobody in it, only smoke.
+
+- **Long Arm:** its arm comes off the shoulder and swings the sword across the whole stage.
+- **March:** its legs walk over and kick twice on their own, then the rest flies over and lands on you.
+- **Helm Toss:** it takes its helmet off and bowls it at all of you, one after another.
+- **Last Order:** the smoke goes back into the armor, the broken sword is whole for one cut, and it hits very hard.
+- **Block its attack perfectly** and that piece stays on the floor. It spends its next turn going to get it.
+- **When it dies with a friend still standing,** the smoke carries its helmet and breastplate over to that friend. Hit
+  the friend with water, or block its attack perfectly, and the smoke goes out. Otherwise the friend puts them on: it
+  takes less damage and hits harder until you knock both pieces off.
+- **Fights:** with one Whelp early in act 3, with two later. Wins with two Whelps: 55, 79 and 80 of 80 at 40%, 60% and 80% timing.
+
+Smoothed the same day, as asked: it's drawn 60 times a second and not 30; the helm, the loose shoulder and the far arm follow the body
+and settle after it; Long Arm's swing is one sweep round the shoulder; the march's flight is one arc; it strides to its target and back
+at a walking pace.
+
+## After v0.89.0: the Stilt Walker (2026-12-13)
+
+Plan 46's second of Ember Hills' three, in act 3's fights alone, with a Brazier Bearer, or with the Coal Toad.
+
+- **They're too high up for a sword.** While they're on stilts, hits by hand do 40% to them, and wear down the stilt. Magic and
+  arrows do full damage.
+- **They fight three ways.** On two stilts: Stride (a hot shoe on one of you) and Rake Coals (fire up under each of you). On one: Pole
+  Dance (a kick, then a stab) and Pogo (onto each head). On the ground: Hot Feet (three rake hits) and Iron Shoe (the broken stilt's
+  shoe, swung round on its cloth; it burns).
+- **The first stilt breaks** at 9% of their health in hits by hand, the second at 14%. When the second goes they fall and are hurt, and
+  from then on the hot ground hurts them every turn.
+- With a Brazier Bearer: when it pours fire at your feet, the Stilt Walker walks straight into it and stamps harder.
+- **The walk on two stilts** was redone the same day (the user wanted it "a bit more convincing"): three heavy steps that each land, dip
+  and rock, the stamp is the fourth, and four steps back.
+- Measured at level 13: beside a Brazier Bearer 15, 19 and 20 wins of 20 at 40, 60 and 80% timing; with the toad 12, 19 and 20.
+
+<a id="coal-toad"></a>
+## After v0.89.0: the Coal Toad (2026-12-13)
+
+Plan 46's toad, in act 3's fights with a Whelp, a Brazier Bearer or a Jackal. The first of Ember Hills' three.
+
+- **What's in its mouth is what comes out.** It spends a turn eating something, you can see it glowing in its throat, and on its next turn
+  it spits it. Fire off your floor is Belch, a rock is Cannon, ash is Smokestack (three hits, can blind), a friend is Express (the friend
+  gets up and bites).
+- **Take a tenth of its health with one move while its mouth is full and it chokes:** the attack never comes, it's hurt and dazed. A
+  smaller hit gives it hiccups: it spits right away, 30% weaker.
+- A Brazier Bearer throws it coals. Two coals are two breaths. With an empty mouth it also has Tongue and Belly Flop.
+- It sits in the hill as a heap of embers until it opens one eye (ARRIVE `there: true`: on the stage before its entrance starts).
+- tools/film.html: `&gob=fire:2|rock|ash|friend` fills its mouth, `&first=kind` has that enemy go first, `&burnon=hero` sets a fire under him.
 
 <a id="lamplighter"></a>
 ## After v0.89.0: the Lamplighter (2026-12-13)

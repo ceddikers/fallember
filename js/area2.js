@@ -21,13 +21,19 @@
     enc: {
       early: ok([
         { name: 'Two Ash Jackals', kinds: ['jackal', 'jackal'] },
-        { name: 'A Cinder Beetle', kinds: ['beetle'] },
-        { name: 'Jackal and Beetle', kinds: ['jackal', 'beetle'] },
+        { name: 'A Cinder Beetle', kinds: ['beetle'], scale: { hp: 1, str: 0.85 } },
+        { name: 'Jackal and Beetle', kinds: ['jackal', 'beetle'], scale: { hp: 0.85, str: 0.8 } },
         { name: 'Jackal pack', kinds: ['jackal', 'jackal', 'jackal'] },
         { name: 'An Ashwalker', kinds: ['ashwalker'] },          // (plan 27: the ash people, about one fight in four in act 1)
+        { name: 'The Strider', kinds: ['strider'] },          // (plan 46 5.1) alone first: scare it three times and it runs
+        { name: 'The Doorman', kinds: ['doorman'] },          // (plan 46 7.2) on his own first: the third one gets in
       ]),
       late: ok([
         { name: 'Two Cinder Beetles', kinds: ['beetle', 'beetle'], scale: { hp: 0.87, str: 0.87 } },          // (2026-12-13, the balance run: these two were lost half the time at 40% timing)
+        { name: 'The Strider and two Jackals', kinds: ['jackal', 'jackal', 'strider'], scale: { hp: 0.85, str: 0.9 } },          // (plan 46 5.1) it runs them over too
+        { name: 'The Strider and an Ashwalker', kinds: ['ashwalker', 'strider'], scale: { hp: 0.8, str: 0.85 } },
+        { name: 'The Doorman and two Jackals', kinds: ['jackal', 'jackal', 'doorman'], scale: { hp: 0.85, str: 0.9 } },          // (plan 46 7.2) he lets them in
+        { name: 'The Doorman and a Beetle', kinds: ['beetle', 'doorman'], scale: { hp: 0.85, str: 0.9 } },
         { name: 'Ashwalker and Jackal', kinds: ['ashwalker', 'jackal'] },
         { name: 'Beetle and two Jackals', kinds: ['beetle', 'jackal', 'jackal'], scale: { hp: 0.85, str: 0.85 } },
         { name: 'Jackal pack', kinds: ['jackal', 'jackal', 'jackal'] },
@@ -51,6 +57,8 @@
         { name: 'A Rod Bearer', kinds: ['rodbearer'] },          // (plan 25) the Rod Bearer, beside the storm's animals
         { name: 'Rod Bearer and Kite', kinds: ['rodbearer', 'kite'] },
         { name: 'Gleaner and Kite', kinds: ['gleaner', 'kite'] },
+        { name: 'A Cairn', kinds: ['cairn'] },          // (plan 46, js/foes/cairn*.js) the pile of stones: take it down, or let it get too tall
+        { name: 'Cairn and Storm Kite', kinds: ['cairn', 'kite'] },
       ]),
       late: ok([
         { name: 'Three Storm Kites', kinds: ['kite', 'kite', 'kite'] },
@@ -60,6 +68,8 @@
         { name: 'Rod Bearer and two Kites', kinds: ['rodbearer', 'kite', 'kite'] },
         { name: 'Ashwalker and Gleaner', kinds: ['ashwalker', 'gleaner'] },
         { name: 'Gleaner, Ram and Kite', kinds: ['gleaner', 'ram', 'kite'] },
+        { name: 'Cairn and Rod Bearer', kinds: ['cairn', 'rodbearer'] },
+        { name: 'Cairn and Thunder Ram', kinds: ['cairn', 'ram'] },
       ]),
       // (plan 25 2.2) the act's elite: the Storm Dancer (js/foes/dancer*.js); the two rams if she isn't drawn (v0.77.1: tools/area2bal.js, 11/20 at 40%)
       elite: ok([{ name: 'The Storm Dancer', kinds: ['stormdancer'] }, { name: 'The Cloud Eel', kinds: ['cloudeel'] }, { name: 'The Thunder Knight', kinds: ['thknight'] }]).length ? ok([{ name: 'The Storm Dancer', kinds: ['stormdancer'] }, { name: 'The Cloud Eel', kinds: ['cloudeel'] }, { name: 'The Thunder Knight', kinds: ['thknight'] }]) : [{ name: 'Elite: two Thunder Rams', kinds: ['ram', 'ram'], scale: { hp: 2.6, str: 1.85 } }],
@@ -75,6 +85,8 @@
         { name: 'Whelp and Jackal', kinds: ['whelp', 'jackal'] },
         { name: 'Brazier Bearer and Whelp', kinds: ['whelp', 'brazier'] },          // (plan 25; approved 2026-12-12) it feeds the whelp
         { name: 'The Coal Toad and a Whelp', kinds: ['coaltoad', 'whelp'] },          // (plan 46 7.3) it eats the whelp, and spits it at you
+        { name: 'The Stilt Walker', kinds: ['stiltwalker'] },          // (plan 46 7.1) break the stilts by hand, or reach up there with a spell
+        { name: 'The Hollow Mail and a Whelp', kinds: ['whelp', 'hollowmail'] },          // (plan 46 7.2) beat it last, or its smoke dresses up the whelp
       ]),
       late: ok([
         { name: 'Two Ember Whelps', kinds: ['whelp', 'whelp'] },
@@ -85,6 +97,9 @@
         { name: 'Two Brazier Bearers', kinds: ['brazier', 'brazier'] },
         { name: 'The Coal Toad and a Brazier Bearer', kinds: ['coaltoad', 'brazier'] },          // (plan 46 7.3) fed two coals, it breathes twice
         { name: 'The Coal Toad and a Jackal', kinds: ['coaltoad', 'jackal'] },
+        { name: 'The Stilt Walker and a Brazier Bearer', kinds: ['stiltwalker', 'brazier'] },          // (plan 46 7.1) strides into the burning place at once
+        { name: 'The Stilt Walker and the Coal Toad', kinds: ['coaltoad', 'stiltwalker'] },
+        { name: 'The Hollow Mail and two Whelps', kinds: ['whelp', 'whelp', 'hollowmail'], scale: { hp: 0.95, str: 0.93 } },          // (plan 46 7.2)
       ]),
       // (plan 38) an elite of the act: the Ash Pilgrim (js/foes/pilgrim*.js); (plan 25 2.3) another: the Brood Tamer and her
       // drake (js/foes/tamer*.js, drake.js); the three whelps if neither is drawn
@@ -194,7 +209,7 @@ if (typeof ITEMS !== 'undefined') {
   P('copperWire', 'Copper Wire', 1, 'rodbearer'); P('glassEye', 'Glass Eye', 2, 'rodbearer'); P('caughtBolt', 'Caught Bolt', 3, 'rodbearer');
   P('burntCloth', 'Burnt Cloth', 1, 'ashwalker'); P('maskShard', 'Clay Mask Shard', 2, 'ashwalker'); P('herdersCord', "Herder's Cord", 3, 'ashwalker');
   Object.assign(DROPS_OF, {
-    jackal: ['singedPelt', 'coalTooth', 'emberEye'], coaltoad: ['stovePlate', 'coalTooth', 'slagPearl'], beetle: ['stovePlate', 'furnaceHorn', 'slagPearl'],
+    jackal: ['singedPelt', 'coalTooth', 'emberEye'], coaltoad: ['stovePlate', 'coalTooth', 'slagPearl'], stiltwalker: ['burntCloth', 'coalTooth', 'slagPearl'], hollowmail: ['stovePlate', 'coalTooth', 'slagPearl'], doorman: ['burntCloth', 'coalTooth', 'slagPearl'], strider: ['singedPelt', 'burntCloth', 'slagPearl'], cairn: ['copperWire', 'splitHorn', 'thunderCore'], beetle: ['stovePlate', 'furnaceHorn', 'slagPearl'],
     kite: ['wireTail', 'kiteSkin', 'stormBarb'], ram: ['chargedWool', 'splitHorn', 'thunderCore'],
     whelp: ['softScale', 'milkFang', 'firstSpark'], ashwalker: ['burntCloth', 'maskShard', 'herdersCord'], brazier: ['burntCloth', 'maskShard', 'herdersCord'], rodbearer: ['copperWire', 'glassEye', 'caughtBolt'],
   });

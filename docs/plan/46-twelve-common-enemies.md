@@ -557,10 +557,11 @@ Each one: look approved, then body and life, then moves filmed one at a time, th
 2. **Mistpine:** Hush Owl, Eel-Netter, Sawyers. The act with the least in it, and the one the player meets soonest.
 3. **Hollowdeep:** Keg Runner, Swarm, Lamplighter. Looks approved 2026-12-13, Lamplighter built and approved 2026-12-13 (js/foes/lamplighter*.js, names start with `wick`; `tools/film.html?fight=lamplighterAct`, `lampMothAct`), Swarm built and approved 2026-12-13 (js/foes/swarm*.js, names start with `flk`; `tools/film.html?fight=swarm`, `swarmMoth`, `swarmAct`), Keg Runner built and approved (js/foes/kegrunner*.js, names start with `kr`):
    docs/look/foes/common46/hollowdeep-looks.png, from `tools/hollowdeep-concept.js` (viewer: `tools/hollowdeep.html`).
-4. **Ember Hills:** Coal Toad, Stilt Walker, Hollow Mail. Looks approved 2026-12-13: docs/look/foes/common46/emberhills-looks.png, from `tools/emberhills-concept.js` (viewer: `tools/emberhills.html`).
-5. **Ash Flats:** Doorman, Strider.
-6. **Storm Ridge:** the Cairn.
-7. Every act's win rates measured again (area 1: plan 36's table; area 2: tools/area2bal.js).
+4. **Ember Hills:** Coal Toad (built and approved 2026-12-13: js/foes/coaltoad*.js, names start with `toad`; `tools/film.html?fight=coaltoadAct`, `toadWhelpAct`, `toadBrazier`), Stilt Walker (built and approved 2026-12-13: js/foes/stiltwalker*.js, names start with `stw`, moves with `stilt`; `tools/film.html?fight=stiltAct&legs=2|1|0&wood=0..1`, `stiltBrazierAct`, `stiltToad`), Hollow Mail (built 2026-12-13, awaits a verdict: js/foes/hollowmail*.js, names start with `hml`, moves with `hmail`, sounds with `hmf`; `tools/film.html?fight=hollowmailAct`, `hmailWhelpAct`, `hmailWhelpsAct`). Looks approved 2026-12-13: docs/look/foes/common46/emberhills-looks.png, from `tools/emberhills-concept.js` (viewer: `tools/emberhills.html`).
+5. **Ash Flats:** Doorman, Strider. Looks approved 2026-12-13. Strider built and approved 2026-12-13 (js/foes/strider*.js, names start with `strd`; `tools/film.html?fight=striderAct`, `strdDogsAct`, `strdWalkerAct`). Riding is one Ashwalker move, Come By (`awRide`), open only while it's calm. Doorman built and approved 2026-12-13 (js/foes/doorman*.js, names start with `dman`; `tools/film.html?fight=doormanAct`, `dmanDogsAct`). Looks: docs/look/foes/common46/ashflats-looks.png, from
+   `tools/ashflats-concept.js` (viewer: `tools/ashflats.html`). The Doorman carries the frame as well as the door, so the door can swing.
+6. **Storm Ridge:** the Cairn. Look A (the Stack) picked 2026-12-13 and built the same day (js/foes/cairn*.js, names start with `cnr`; `tools/film.html?fight=cairnAct`, `cnrKiteAct`, `cnrRodAct`, `cnrRamAct`). It stops at seven stones, not eight. Approved 2026-12-13. Looks: `docs/look/foes/common46/stormridge-looks.png`.
+7. Every act's win rates measured again (area 1: plan 36's table; area 2: tools/area2bal.js). Done 2026-12-13: docs/changelog.md#all-acts-balance-2026-12-13. The plan is finished.
 
 ## 12. Calls made without asking
 

@@ -123,6 +123,8 @@
     }
     // (plan 48) his one blow as they walk by: pressed as the last piece shuts (&miss=1: not at all)
     if (App.screen === 'run' && RunUI.mode === 'event' && typeof RoadEv !== 'undefined' && RoadEv.id === 'nightman' && RoadEv.phase === 'scene' && RoadEv.scene().phase === 'blade' && !Q.get('miss')) { const SC = RoadEv.scene(); if (SC.clock() >= SC.T.c[4] - 0.01) SC.key('Space'); }
+    // (plan 49) staying awake while her moon rocks: pressed each time it passes the middle (&miss=1: not at all)
+    if (App.screen === 'run' && RunUI.mode === 'event' && typeof RoadEv !== 'undefined' && RoadEv.id === 'saintnight' && RoadEv.phase === 'scene' && RoadEv.scene().phase === 'rest' && !Q.get('miss')) { const SC = RoadEv.scene(), i = SC.got.length; if (i < SC.T.p.length && SC.clock() >= SC.T.p[i] - 0.01) SC.key('Space'); }
     // (plan 45) the Collector's eight weapons laid out: &picks=1,5,7, or any three
     if (App.screen === 'run' && RunUI.mode === 'event' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'scene' && RoadEv.id === 'collector' && RoadEv.scene().phase === 'pick') {
       const SC = RoadEv.scene(), n = SC.got.length;
@@ -137,9 +139,10 @@
       const him = RoadEv.id === 'gunman';          // (plan 44: or Six-Shot, built for level 10; &gunman=fight|cups|walk)
       if (him) { const w = Q.get('gunman') || (avg >= 9 ? 'fight' : Run.s.gold >= CUP.bet ? 'cups' : 'walk'); SC.sel = ['fight', 'cups', 'walk'].indexOf(w); if (SC.CHOICES[SC.sel].dim) SC.sel = 2; R.gunman = SC.CHOICES[SC.sel].go; }
       else if (RoadEv.id === 'nightman') { const w = Q.get('night') || (avg >= 14 ? 'fight' : 'walk'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.nightman = SC.CHOICES[SC.sel].go; }          // (plan 48: built for level 14; &night=fight|walk|back)
+      else if (RoadEv.id === 'saintnight') { const w = Q.get('saint') || (avg >= 14 ? 'fight' : 'rest'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.saintnight = SC.CHOICES[SC.sel].go; }          // (plan 49: built for level 15; &saint=fight|rest|back)
       else if (RoadEv.id === 'collector') { const w = Q.get('toll') || (avg >= 13 ? 'fight' : 'pay'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.collector = SC.CHOICES[SC.sel].go; }          // (plan 45: built for level 15; &toll=fight|pay|wood)
       else if (her) SC.sel = Q.get('painter') ? (Q.get('painter') === 'fight' ? 1 : 0) : avg >= 6 ? 1 : 0; else SC.sel = Q.get('sable') === '1' || avg >= 8 ? 0 : 1;
-      if (him || RoadEv.id === 'collector' || RoadEv.id === 'nightman') { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
+      if (him || RoadEv.id === 'collector' || RoadEv.id === 'nightman' || RoadEv.id === 'saintnight') { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
     }
     if (now - lastKey > 900) {
       if (stuck > 20000 && stuck < 21000) R.stuck.push('slow: ' + state);

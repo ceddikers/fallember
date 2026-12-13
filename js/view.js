@@ -613,7 +613,8 @@ const View = {
     const L = e.party.filter(p => !p.unit.down).map(p => ({ u: p.unit, v: this.of(p.unit) })).filter(q => q.v);
     if (!L.length) return;
     // (where the enemy is drawn now, worked out as draw() does: it may have stepped in to swing)
-    const AX = (() => { try { const P0 = this.poseOf(av, t0), st = this.strikeAt(a); return Math.round(lerp(av.u.x, st.x, P0.p.adv || 0) + this.pastOf(a, P0.p)) + (P0.dx || 0); } catch (er) { return AX; } })();
+    const inAir = a.move.links ? Math.min(0, av.lift || 0) : 0;          // (2026-12-13, plan 51: he can be up in the air as they all strike; they go up to him)
+    const AX = a.move.holdPc || a.move.links ? av.x : (() => { try { const P0 = this.poseOf(av, t0), st = this.strikeAt(a); return Math.round(lerp(av.u.x, st.x, P0.p.adv || 0) + this.pastOf(a, P0.p)) + (P0.dx || 0); } catch (er) { return AX; } })();
     const tall = av.art.tall || 60, base = this.hitY(av, Math.min(48, (av.art.hitY || 30) + 10)), off = clamp(tall * 0.16, 8, 26);
     const stop = 34 + Math.max(0, tall - 60) * 0.35;
     const R = q => this.realAfter(q);
@@ -649,7 +650,7 @@ const View = {
     L.forEach(({ u, v }, i) => {
       const r0 = this.pcRoles[u.kind] || { melee: true, sx: 6, sy: i % 2 ? 14 : -10, up: 0, h: 0 }, T = this.toneOf(u), C = T.map(hexRGB);
       const melee = r0.melee && !v.art.caster, spx = AX + dir * (stop + (r0.sx || 0)), spy = av.y + (r0.sy || 0);
-      v.react = { kind: 'pc', t0, dist: melee ? spx - v.x : 0, up: melee ? r0.up || 0 : 0, z: melee ? v.y - spy : 0 };
+      v.react = { kind: 'pc', t0, dist: melee ? spx - v.x : 0, up: melee ? (r0.up || 0) + inAir : 0, z: melee ? v.y - spy : 0 };
       const dist = v.react.dist;
       const cc = { x: AX + adir * (12 - (r0.h || 0) * 3), y: base + (r0.h || 0) * off };
       pts.push({ u, v, T, cc });
@@ -675,7 +676,7 @@ const View = {
       const hx = v.x + dist, up = v.react.up, zy = -v.react.z;
       if (u.kind === 'hero') {
         Fx.kind('tongues', { c01: 1, x: v.x, y: v.y + 1, w: 10, n: 5, h: 10, life: SLOW.prep - 0.02, t0: t0 + 0.04, spread: 0.4, follow: v });
-        const sh = this.artOf(u).shoulder(HERO_POSES.cutC), sx = hx + sh.x, sy = u.y + sh.y + zy;
+        const sh = this.artOf(u).shoulder(HERO_POSES.cutC), sx = hx + sh.x, sy = u.y + sh.y + zy + inAir;
         Fx.slash({ x: sx, y: sy, dir: adir, t0: t1 - SWING, a0: 150, a1: -60, r: 50, w: 12, life: 0.3, tones: [EMB[5], EMB[4], EMB[2]] });
         Fx.kind('flameArc', { x: sx, y: sy, r: 56, w: 15, a0: 150, a1: -60, dir: adir, ry: 0.92, sweep: 0.05, h: 46, t0: t1 - SWING, life: 0.55, seed: 77 });
         Fx.cut({ x: cc.x, y: cc.y, dir: adir, t0: t1, ang: -40, len: 40 });
@@ -1359,7 +1360,7 @@ const View = {
   dispTime(a, t) {
     // (v0.63.0) a move on its own clock (m.ownClock, the Boomerang Club): the fight clock itself, 30 times a second from
     // its start; no hold on contact and no catching up (the club in flight used to stop on each of them and then dash)
-    if (a.move.ownClock) return a.t0 + Math.floor((t - a.t0) * 30 + 1e-6) / 30;
+    if (a.move.ownClock) { const hz = a.move.hz || 30; return a.t0 + Math.floor((t - a.t0) * hz + 1e-6) / hz; }
     let td = t;
     const b = a.blows[a.bi], w = this.warp;
     if (!a.done && b && t > b.L) td = b.L;
@@ -1798,9 +1799,9 @@ const View = {
       // a hit target shudders by a pixel for as long as the freeze lasts
       const w = this.warp;
       if (v.hit && w && (w.act.target === v.u || w.act.actor === v.u) && t >= v.hit.t0 && t < v.hit.t0 + 0.09) v.x += Math.floor(t * 30) % 2 ? 1 : -1;
-      const flash = t - v.flashT < 0.05 && t >= v.flashT ? (v.u.side === 'enemy' ? 0.2 : 0.4) : 0;
+      const took = v.hurtT != null && Math.abs(v.hurtT - v.flashT) < 0.02, flash = !took && t - v.flashT < 0.05 && t >= v.flashT ? (v.u.side === 'enemy' ? 0.2 : 0.4) : 0;
       const gflash = !flash && v.guardT != null && t >= v.guardT && t - v.guardT < 0.08 ? (t - v.guardT < 0.04 ? 0.5 : 0.25) : 0;          // (v0.85.1) a clean block's gold flash
-      const hurt = !flash && !gflash && v.hurtT != null && t >= v.hurtT && t - v.hurtT < 0.24 ? Math.ceil((1 - (t - v.hurtT) / 0.24) * 4) / 4 * 0.55 : 0;          // (2026-12-13) a blow that got through: the body goes red, and fades back in four steps
+      const hurt = !flash && !gflash && v.hurtT != null && t >= v.hurtT && t - v.hurtT < 0.24 ? Math.ceil((1 - (t - v.hurtT) / 0.24) * 4) / 4 * 0.48 : 0;          // (2026-12-13) a blow that got through: the body goes red, and fades back in four steps
       const cloth = this.clothOf(v, p, t);
       // a fighter with a rig of its own (the hero built the Gravecaller way) steps it every frame
       const live = v.art.live ? v.art.live(v, p, t, !!a) : null;
@@ -1810,7 +1811,7 @@ const View = {
       const key = (live ? live.key : Object.values(p).map(n => Math.round(n * 4)).join()) + '|' + Looks.key(v.u.kind) + '|' + flash + (gflash ? '|g' + gflash : '') + (hurt ? '|h' + hurt.toFixed(2) : '') + (kin ? '|k' + kin.toFixed(2) : '') + sk + (cloth ? '|' + cloth.key : '') + (duelBare(v.u, t) ? '|bare' : '') + (duelMaskHand(v.u, t) ? '|mh' : '') + (this.bladeOff && this.bladeOff(v.u, t) ? '|nb' : '');
       const hs = this.heldSword ? this.heldSword(v.u, t, p) : null;          // (v0.70.7) someone else's sword in the far hand (a pair move)
       const key2 = key + (hs ? '|hs' + Math.round(hs.ang == null ? 999 : hs.ang) : '');
-      if (key2 !== v.key) { v.key = key2; v.art.draw(p, v.st, { heroSword: hs, tint: flash ? { color: '#ffffff', a: flash } : gflash ? { color: '#ffe8a8', a: gflash } : hurt ? { color: '#e02a3c', a: hurt } : kin ? { color: KINDLE[v.u.kind].tones[1], a: kin } : null, smear, cloth, live, bare: duelBare(v.u, t), maskHand: duelMaskHand(v.u, t), noBlade: !!(this.bladeOff && this.bladeOff(v.u, t)) }); }          // (u.bare: the duelist with his mask off, for the stance to come)
+      if (key2 !== v.key) { v.key = key2; v.art.draw(p, v.st, { heroSword: hs, tint: flash ? { color: '#ffffff', a: flash } : gflash ? { color: '#ffe8a8', a: gflash } : hurt ? { color: '#e02a3c', a: hurt, in: true } : kin ? { color: KINDLE[v.u.kind].tones[1], a: kin } : null, smear, cloth, live, bare: duelBare(v.u, t), maskHand: duelMaskHand(v.u, t), noBlade: !!(this.bladeOff && this.bladeOff(v.u, t)) }); }          // (u.bare: the duelist with his mask off, for the stance to come)
       v.lit = Light.at(v.x);
       // afterimages, each kept like a sprite until its pose changes
       v.ghosts = this.ghostsOf(v, t);
@@ -1827,7 +1828,7 @@ const View = {
     for (const v of order) {
       if (v.alpha <= 0) continue;
       if (v.art.floats) floatShadow(g, v.x, v.y, v.p.hov, v.alpha);
-      else sprShadow(g, v.st, v.x, v.y, v.lit.sx, v.lit.sy, v.lit.sh * (1 + v.lift / 30) * v.alpha);
+      else sprShadow(g, v.st, v.x, v.y, v.lit.sx, v.lit.sy, v.lit.sh * (1 + v.lift / 30) * v.alpha * (v.shK == null ? 1 : v.shK));          // (shK: how much floor there is under it, plan 49)
     }
     // (plan 46, the Sawyers) things that stand among the fighters, drawn in their order: { F, t0, t1, y(t), draw(q, t) }, y the floor they stand on
     const props = this.props = (this.props || []).filter(o => o.F === F && t < o.t1), put = y => { for (const o of props) if (o.seen !== t && t >= o.t0 && o.y(t) < y) { o.seen = t; Lens.chunky(q => o.draw(q, t)); } };

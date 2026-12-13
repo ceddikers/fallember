@@ -134,8 +134,6 @@ tools/playroad.html?event=nightman; film the scene with tools/clearnight.html.
 Files: `js/foes/shroud.js` (body), `shroud-moves.js` (moves, kit, rule, mind), `shroud-fx.js` (on foot), `shroud2-fx.js` (the change and
 after), `shroud-last.js` (The Last Star: the road he takes, the poses, the five cracks and the sky breaking).
 
-## 7. The Saint, later
+## 7. The Saint
 
-She must be his opposite in every way you can see from across the room: he is dark, wrapped up and always on his way somewhere; she is
-pale, open and does not move at all. No wing and no sword in pieces. A first idea: the thin crescent behind her head is her weapon and
-her clock, and the fight goes by what the moon is doing. She gets a new sheet before anything is built.
+She has her own plan now: [49](49-the-saint.md). The boss the two of them become: [50](50-the-two-as-one.md).

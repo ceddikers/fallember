@@ -10,8 +10,8 @@
 // foes an act has beyond its pools: the rare runaway, the event fights and the ambusher
 const DEST_EXTRA = { 1: ['quickscale'], 2: ['hunter', 'rival', 'quickscale'], 3: ['hunter', 'sable', 'quickscale'] };
 // (plan 44) what a road boss hands over when beaten, instead of materials: all of it is found with the first win
-const ROAD_GIVES = { inkmaster: ['relic_longBrush', 'heartstone'], sixshot: ['relic_sixer', 'heartstone'], shroud: ['relic_fivePiece', 'heartstone'] };
-const ROAD_BOSS = { inkmaster: true, sixshot: true, shroud: true };
+const ROAD_GIVES = { inkmaster: ['relic_longBrush', 'heartstone'], sixshot: ['relic_sixer', 'heartstone'], shroud: ['relic_fivePiece', 'heartstone'], saint: ['relic_nightLamp', 'heartstone'] };
+const ROAD_BOSS = { inkmaster: true, sixshot: true, shroud: true, saint: true };
 const destDrops = k => dropsOfFoe(k).concat(ROAD_GIVES[k] || []);
 const destGot = (k, i) => { const s = Bank.seen[k]; return !!(s && ((s.drops && s.drops[i]) || ((ROAD_GIVES[k] || []).includes(i) && s.felled))); };
 const destItem = i => (ITEMS[i].gear ? GEAR[ITEMS[i].gear].name : ITEMS[i].name);
@@ -29,7 +29,7 @@ function destKinds(id) {
 
 // a foe's head and shoulders: its standing pose drawn once, cropped to the top of the body round its head
 // (a foe holding something long out to one side: the part of its picture to fit the card to, [left, right, top])
-const DEST_BUST = { inkmaster: [4, 29, 14], collector: [35, 81, 25], shroud: [62, 112, 0] };
+const DEST_BUST = { inkmaster: [4, 29, 14], collector: [35, 81, 25], shroud: [62, 112, 0], saint: [18, 62, 8] };
 const destBusts = {};
 function destBust(kind, W, H) {
   const key = kind + ',' + W + ',' + H;

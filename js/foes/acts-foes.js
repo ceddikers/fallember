@@ -79,7 +79,7 @@
     { name: 'The Keg Runner and a Mine Crawler', kinds: ['crawler', 'kegrunner'] },
     { name: 'The Swarm and a Lantern Moth', kinds: ['swarm', 'moth'] },
     { name: 'The Lamplighter and a Rockjaw', kinds: ['rockjaw', 'lamplighter'] },
-    { name: 'The Lamplighter and the Swarm', kinds: ['swarm', 'lamplighter'] },
+    { name: 'The Lamplighter and the Swarm', kinds: ['swarm', 'lamplighter'], scale: { hp: 0.95, str: 1 } },
   ]);
   // plan 16, Thing on the Roof: the act-3 elite in Hollowdeep (replaces the 'two Golems' stand-in, as the Stag did in act 2)
   if (has('roof')) { A3.elite = [{ name: 'Elite: The Thing on the Roof', kinds: ['roof'] }]; if (typeof ELITE_KIND !== 'undefined') ELITE_KIND.roof = true; }          // (v0.56.0: it gave a normal fight's experience)

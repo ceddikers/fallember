@@ -309,6 +309,13 @@ const FIGHT_MODS = {
   starMend: 0,        // Road Star: whoever is under half health as a fight starts heals this share
   fivePiece: 0,       // the Five-Piece Sword (the hero's): an ally's turn opens a piece, up to this many...
   pieceMul: 0,        // ...and his next attack deals this much more for each
+  // (plan 49, the Saint's own: js/quietnight.js; the rules: qn* below)
+  fullTurn: 0,        // Full Moon: every this many of a fighter's turns...
+  fullMul: 0,         // ...their attacks that turn deal this much more
+  giveBack: 0,        // Give It Back: after a hit for more than a fifth of their max HP, a fighter's next attack deals this much more
+  benchNap: 0,        // Sleep It Off: each time one of the party starts a turn, everyone on the bench heals this share
+  startRegen: 0,      // Her Blanket: everyone starts a fight with Regen for this many turns
+  lentLight: 0,       // The Night Lamp (the healer's): the last one she healed deals this much more, until an attack hurts them
   // (plan 45, the Collector's own: js/collect.js; the rules: cqB* below)
   followThru: 0,      // Follow Through: each hit after the first in a move deals this much more than the one before
   comesBack: 0,       // Comes Back: each fighter's first attack in a fight hits again on their next turn, for this share
@@ -330,7 +337,7 @@ const FIGHT_MODS = {
 // lower, the higher, or (anything not named here) added.
 // (v0.58.0) The mods that belong to the whole party, never to one fighter: read from F.mods. The rest are read
 // from the unit they are about (modsOf), which holds the party's mods plus its own boons and pieces.
-const PARTY_MODS = ['wish', 'starFall', 'lastPiece', 'starMend', 'followThru', 'comesBack', 'shutDoor', 'snag', 'caughtYou', 'neverTwice', 'stuckFast', 'lastWord', 'spareRound', 'bankShot', 'steadyDraw', 'coinFlip', 'foeLate', 'lastStand', 'fallFocus', 'fallMul', 'streakMul', 'streakCap', 'glassMul', 'glassTight', 'coverFocus'];
+const PARTY_MODS = ['fullTurn', 'fullMul', 'giveBack', 'benchNap', 'startRegen', 'wish', 'starFall', 'lastPiece', 'starMend', 'followThru', 'comesBack', 'shutDoor', 'snag', 'caughtYou', 'neverTwice', 'stuckFast', 'lastWord', 'spareRound', 'bankShot', 'steadyDraw', 'coinFlip', 'foeLate', 'lastStand', 'fallFocus', 'fallMul', 'streakMul', 'streakCap', 'glassMul', 'glassTight', 'coverFocus'];
 const modsOf = (F, u) => (u && u.mods) || F.mods;
 const MOD_KIND = { skillMul: 'mul', counterMul: 'mul', stagMul: 'mul', counterStag: 'mul', goodBlock: 'min', swiftDelay: 'min', breakMult: 'max', critBroken: 'max', openCrit: 'max', glassMul: 'mul', glassTight: 'min', lastStand: 'max', streakCap: 'max', breakMarks: 'max', blockStag: 'mul', wardMul: 'mul', nonCritMul: 'mul', steadyKeep: 'max', echoStart: 'max' };
 function modAdd(m, k, v) {
@@ -408,6 +415,7 @@ function makeFight(def, o = {}) {
   }
   if (mods.foeLate) fightBoon(F, null, 'foeLate');
   if (mods.starMend) for (const u of F.units) if (u.side === 'hero' && !u.down && u.hp < u.hpMax / 2) { const n = Math.ceil(u.hpMax * mods.starMend); u.hp += n; fightEmit(F, 'heal', { unit: u, heal: n }); fightBoon(F, u, 'starMend'); }          // (plan 48, Road Star)
+  if (mods.startRegen) { for (const u of F.units) if (u.side === 'hero' && !u.down) fightAfflict(F, u, 'regen', { n: mods.startRegen }); fightBoon(F, null, 'startRegen'); }          // (plan 49, Her Blanket)
   // (plan 44) the time the party spent standing still for the painter: every enemy goes before any of them
   if (mods.foesFirst) {
     const E = F.units.filter(u => u.side === 'enemy' && !u.off), H = F.units.filter(u => u.side === 'hero');
@@ -563,7 +571,7 @@ function fightBoonOnce(F, a, u, key) { const P = a.bp = a.bp || {}; if (P[key]) 
 function fightSpare(F, u) { if (!F.mods.spareRound || F.spared || u.side !== 'hero' || u.down || u.focus >= 1) return; F.spared = true; fightGain(u, F.mods.spareRound); fightBoon(F, u, 'spareRound'); fightEmit(F, 'boonHit', { unit: u, dmg: 0, kind: 'spare' }); }
 function fightCount(F, u, key, n) { const C = u ? (u.cnt = u.cnt || {}) : (F.cnt = F.cnt || {}); C[key] = (C[key] || 0) + 1; if (C[key] < n) return false; C[key] = 0; return true; }
 // (plan 37) the counters on show (the party panel draws their pips): { key, unit (null: the party's), n, max }
-const BOON_COUNTERS = [['sixth', 1], ['fivePiece', 1], ['breakEvery', 1], ['shieldEvery', 1], ['quiver', 1], ['thirdSpell', 1], ['longSong', 1], ['tenth', 0], ['drum', 0], ['steadyHand', 0]];
+const BOON_COUNTERS = [['sixth', 1], ['fivePiece', 1], ['fullTurn', 1], ['breakEvery', 1], ['shieldEvery', 1], ['quiver', 1], ['thirdSpell', 1], ['longSong', 1], ['tenth', 0], ['drum', 0], ['steadyHand', 0]];
 function fightCounters(F) {
   const out = [];
   for (const [k, own] of BOON_COUNTERS) {
@@ -672,6 +680,28 @@ function nmActEnd(F, a) {
   F.nmBroke = null;
   const L = F.living('hero');
   if (M.wish && !F.wished && L.length && F.living('enemy').length && L.every(h => h.hp < h.hpMax / 2)) { F.wished = true; fightEmit(F, 'boonHit', { unit: L[0], dmg: 0, kind: 'wish' }); for (const h of L) { const n = Math.ceil(h.hpMax * M.wish); h.hp += n; fightEmit(F, 'heal', { unit: h, heal: n }); } fightBoon(F, null, 'wish'); }
+}
+// ---------------------------------------------------------------- (plan 49) the Saint's boons and her lamp (js/quietnight.js)
+// Full Moon, Give It Back and the Night Lamp's light: what they add to a blow (the first two for the whole attack)
+function qnBoost(F, a, b, beat) {
+  const u = a.actor; if (u.side !== 'hero' || beat || !(b.def.str || b.def.mag)) return 1; let k = 1;
+  if (F.mods.fullTurn && !a.counter && (u.cnt || {}).fullTurn >= F.mods.fullTurn) { k *= 1 + F.mods.fullMul; fightBoonOnce(F, a, u, 'fullTurn'); }
+  if (F.mods.giveBack && !a.counter && (u.qnOwed || a.qnOwed)) { if (!a.qnOwed) { a.qnOwed = true; u.qnOwed = false; } k *= 1 + F.mods.giveBack; fightBoonOnce(F, a, u, 'giveBack'); }
+  if (F.qnLit && F.qnLit.u === u && !F.qnLit.by.down) k *= 1 + F.qnLit.k;
+  return k;
+}
+// one of the party starts a turn: the moon fills a step, and the bench gets some sleep
+function qnTurn(F, u) {
+  if (u.side !== 'hero') return;
+  if (F.mods.fullTurn) { const C = u.cnt = u.cnt || {}; C.fullTurn = (C.fullTurn || 0) >= F.mods.fullTurn ? 1 : (C.fullTurn || 0) + 1; }
+  if (F.mods.benchNap) for (const h of F.bench || []) if (!h.down && h.hp > 0 && h.hp < h.hpMax) h.hp = Math.min(h.hpMax, h.hp + Math.ceil(h.hpMax * F.mods.benchNap));
+}
+// a fighter has been hurt: a big one is owed back, and the lamp's light goes out
+function qnHurt(F, u, n) { if (u.side !== 'hero' || n <= 0) return; if (F.mods.giveBack && n > u.hpMax * 0.2) u.qnOwed = true; if (F.qnLit && F.qnLit.u === u) { F.qnLit = null; fightEmit(F, 'boonHit', { unit: u, dmg: 0, kind: 'lampOut' }); } }
+// she has healed someone (everyone: the one with the least HP): they have her light now
+function qnLend(F, a, t) {
+  const u = a.actor, k = modsOf(F, u).lentLight; if (!k || a.qnLent) return; if (!t) t = F.living('hero').filter(h => h !== u).sort((p, q) => p.hp / p.hpMax - q.hp / q.hpMax || p.id - q.id)[0] || u; a.qnLent = true;
+  if (F.qnLit && F.qnLit.u === t) return; F.qnLit = { u: t, by: u, k }; fightEmit(F, 'boonHit', { unit: t, from: u, dmg: 0, kind: 'lampLit' });
 }
 // the lantern swings on from the one she healed to the lowest of the others
 function cqHealNext(F, a, n) {
@@ -1012,6 +1042,7 @@ function fightHurt(F, u, dmg) {
   const hp0 = u.hp;
   if (u.cyl && u.cyl.open) u.cyl.hurt += dmg;          // (plan 44, Six-Shot) how well they used his reload
   u.hp = Math.max(u.minHp || 0, u.hp - dmg);         // (minHp: a sparring partner that can't fall yet, v0.20.0)
+  if (u.side === 'hero' && u.hp > 0) qnHurt(F, u, hp0 - u.hp);          // (plan 49)
   if (u.side === 'hero' && u.hp > 0) sigHurt(F, u, hp0);          // (plan 35, Cinder Reliquary)
   // (plan 37, Last Light) the first drop below a third of HP in a fight fills the ultimate ring partway at once
   if (u.side === 'hero' && u.hp > 0 && u.hp < u.hpMax / 3 && hp0 >= u.hpMax / 3 && !u.lowRang && F.odOn && modsOf(F, u).lowRing) {
@@ -1521,12 +1552,14 @@ function fightResolve(F, a, b) {
       if (b.def.cleanse && noMiss) fightCleanse(h, b.def.cleanse === 'last');
       else if (b.def.cleanseOne && noMiss) fightCleanse(h, true);          // (v0.76.0, Tide Hymn) one bad status off each
     }
+    if (M.lentLight && hb === a.actor) qnLend(F, a, null);          // (plan 49)
   } else if (attacking && b.def.heal && fightKin(a.actor) && fightKin(a.actor).party) {
     // (v0.52.0) the healer kindled: her mend reaches every hero standing
     for (const h of F.living('hero')) {
       const raw = Math.max(1, Math.round(b.def.heal * a.actor.st.mag * DMG_K * timing / DMG_MULT.clean * (1 + CHIME_STEP * a.actor.chime) * (m.cost ? M.skillMul : 1) * spread)), n = Math.min(h.hpMax - h.hp, raw);
       h.hp += n; heals.push({ unit: h, heal: n }); if (b.def.cleanse && noMiss) fightCleanse(h, b.def.cleanse === 'last'); sigOverheal(F, a.actor, h, raw - n, a);
     }
+    if (M.lentLight) qnLend(F, a, a.target);          // (plan 49)
   } else if (attacking && b.def.heal) {
     // a mend: MAG times its scaling, at full power when every key is clean (no crits, no defences)
     heal = Math.max(1, Math.round(b.def.heal * a.actor.st.mag * DMG_K * timing / DMG_MULT.clean * (1 + CHIME_STEP * a.actor.chime) * (m.cost ? M.skillMul : 1) * spread));
@@ -1535,6 +1568,7 @@ function fightResolve(F, a, b) {
     if (b.def.cleanse && noMiss) fightCleanse(a.target, b.def.cleanse === 'last');
     a.target.hp += heal;
     if (M.healNext) cqHealNext(F, a, raw * M.healNext);          // (plan 45, the Lantern on a Rope)
+    if (M.lentLight) qnLend(F, a, a.target);          // (plan 49, the Night Lamp)
     // (Echo of earth: a small stone ward on the one healed, until her next turn)
     if (a.echo === 'earth' && !a.target.ward) {
       const n = Math.max(1, Math.round(ECHO_WARD * a.actor.st.mag * DMG_K * timing / DMG_MULT.clean * (m.cost ? M.skillMul : 1) * spread * M.wardMul));
@@ -1555,7 +1589,7 @@ function fightResolve(F, a, b) {
     // (v0.27.0 boons) the streak, Glass Edge, the first attack, low health, a counter's primer
     const boost = (fightKin(a.actor) && fightKin(a.actor).mul || 1) * (M.streakMul ? 1 + M.streakMul * Math.min(M.streakCap, F.streak || 0) : 1) * M.glassMul * (M.firstMul && !a.actor.acted ? 1 + M.firstMul : 1)
       * (M.lowMul && a.actor.hp < a.actor.hpMax / 3 ? 1 + M.lowMul : 1) * (1 + a.primed)
-      * (M.lowFoeMul && a.target.hp < a.target.hpMax / 4 ? 1 + M.lowFoeMul : 1) * (M.fallMul ? 1 + M.fallMul * (F.fallen || 0) : 1) * cqBoost(F, a, b, beat) * nmBoost(F, a, b, beat);
+      * (M.lowFoeMul && a.target.hp < a.target.hpMax / 4 ? 1 + M.lowFoeMul : 1) * (M.fallMul ? 1 + M.fallMul * (F.fallen || 0) : 1) * cqBoost(F, a, b, beat) * nmBoost(F, a, b, beat) * qnBoost(F, a, b, beat);
     const sure = (a.veilShot && g !== 'miss') || (KITS[a.target.kind].stare && typeof hoSure === 'function' && hoSure(F, a, g)) || (a.target.softBack && g !== 'miss' && (b.def.str || 0) > (b.def.mag || 0)) || clean && ((M.critBroken && a.target.broken) || (M.openCrit && !a.target.opened) || (a.actor.steadyMax && a.actor.steady >= a.actor.steadyMax) || (b.def.sureAt && a.target.marks >= b.def.sureAt) || b.def.sureCrit);          // (plan 30) softBack: a Rockjaw turned away, any blow in time crits          // (v0.82.0) a.veilShot: her shot out of the mist crits on any hit that lands          // (v0.62.1) sureCrit: Hawk Dive, from above
     // (v0.26.0) Marks: a finisher takes them all, and hits harder for each
     // (v0.27.2) a golden Mark counts as GOLD_MARK of them
@@ -1585,6 +1619,7 @@ function fightResolve(F, a, b) {
     evaded = blindMiss || inTime && !a.actor.markMax && !b.def.noEvade && (b.def.str || 0) > (b.def.mag || 0) && (!!(F.script && F.script.evade && F.script.evade(F, a, b))
       || (!(perfectSoFar && (a.target.st.eva || 0) < EVA_HIGH) && fightEvade(F, a.target, clean)));
     if (a.target.slips && typeof qsSlip === 'function') evaded = blindMiss || qsSlip(F, a, b, inTime, clean, phys);          // (plan 30, Quickscale) its own way of slipping blows, spells too
+    if (KITS[a.target.kind].leans && typeof nobSlip === 'function') evaded = blindMiss || nobSlip(F, a, b, inTime, clean);          // (plan 51, the secret boss) only a perfect press touches him; anything less is his (a.nobMine)
     if (KITS[a.target.kind].stare && typeof hoSlip === 'function') evaded = blindMiss || hoSlip(F, a, b, a.target, inTime, clean);          // (plan 46, the Hush Owl) it dodges the one it is watching, and nobody else
     // (plan 37, True Flight) a shot at full Steady goes through Evasion
     const fullSteady = M.steadyPierce && a.actor.steadyMax && a.actor.steady >= a.actor.steadyMax;
@@ -1912,6 +1947,7 @@ function fightResolve(F, a, b) {
   // instead of ending there, so the party still gets it
   if (attacking && stop && !last && m.pair && !a.actor.down) { const j = a.blows.findIndex((q, i) => i >= a.bi && q.def.healParty); if (j >= 0) { a.bi = j; stop = false; } }
   if (attacking && (g === 'miss' || g === 'wrong') && !last && !stop && !m.noCut) a.cut = true;
+  if (a.nobMine && a.nobMine.cut && !last && !stop) a.cut = true;          // (plan 51) he has taken the rest of it
   if (last || a.cut || stop) {
     a.done = true;
     // (v0.27.2) the enemy full of his Marks: he takes his mask off as the move ends (UNMASK_TAIL in moves.js), and
@@ -2158,6 +2194,7 @@ function fightNextTurn(F) {
   }
   if (u.side === 'hero') { u.slateUsed = false; if (F.mods.turnFocus) { fightGain(u, F.mods.turnFocus); fightBoon(F, u, 'turnFocus'); } }          // (plan 37)
   nmTurn(F, u);          // (plan 48, the Five-Piece Sword)
+  qnTurn(F, u);          // (plan 49, Full Moon, Sleep It Off)
   fightEmit(F, 'turn', { unit: u });
   if (u.side === 'hero' && u.cqBack && cqComeBack(F, u)) return;          // (plan 45, Comes Back) and it may have been the last of them
   if (u.side === 'hero') F.phase = 'menu';

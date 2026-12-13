@@ -78,6 +78,34 @@ const FOE_TELLS = {
   syTimber: '{N} go and cut down a pine',
   sySpring: '{N} bend the saw right back',
   syWhet: '{N} sit down to sharpen the saw',
+  krServe: '{N} bats a lit keg at you',
+  krRoll: '{N} rolls three kegs. Short fuses go first',
+  krRide: '{N} sits down on a lit keg',
+  krDust: '{N} kicks over a keg of powder',
+  krFeed: '{N} throws a keg to the crawler',
+  krLoad: '{N} knocks for more kegs',
+  flkHand: '{N} makes a hand. Three fingers slap down',
+  flkJaw: '{N} makes a head. It bites twice',
+  flkWheel: '{N} rolls over you, then flies back from behind',
+  flkDark: '{N} covers the lamp',
+  flkRound: '{N} circles the moth to protect it',
+  wickSnuff: '{N} puts out one of your good effects, then hits you',
+  wickRules: '{N} turns once, then swings the whole pole round',
+  wickHook: '{N} hooks whoever is at the back',
+  wickWay: '{N} sends a line of fire along the floor',
+  wickLight: '{N} lights the pole again',
+  wickMoth: '{N} lights the moth\'s lantern',
+  // (plan 46) the Coal Toad
+  toadLick: '{N} eats the fire. Next turn it breathes it out',
+  toadRock: '{N} eats a rock. Next turn it spits it out',
+  toadAsh: '{N} breathes in the ash. Next turn it coughs it out',
+  toadGulp: '{N} swallows its friend. Next turn it spits them out',
+  toadBelch: '{N} breathes fire at one of you',
+  toadCannon: '{N} spits a rock at one of you, very hard',
+  toadStack: '{N} coughs up three lumps of ash. They can blind you',
+  toadExpress: '{N} spits its friend at you. Then the friend bites',
+  toadTongue: '{N} grabs one of you with its tongue, then jumps on them',
+  toadFlop: '{N} jumps out of sight. Watch its shadow',
   bzPour: '{N} tips its firepot over',
   bzShovel: '{N} reaches for its shovel',
   bzFeed: '{N} picks out a coal for the whelp',
@@ -139,6 +167,19 @@ const FOE_TELLS = {
   hkRoll: '{N} shuts its shell and rolls at everyone',
   hkGrasp: '{N} grabs for your gold',
   hkShare: '{N} sends out the whole hoard, then wakes it',
+  // the Shrouded Man (js/foes/shroud-moves.js)
+  shrWalk: 'He walks by. The cut comes when the sword shuts',
+  shrReach: 'The sword goes through someone, then comes back',
+  shrHand: 'Each finger he closes sends in one of the pieces',
+  shrWhich: 'Three of him. The real one has the shining eye',
+  shrStar: 'He pulls down a star and runs at someone with it',
+  shrDark: 'It goes dark. He is wherever the stars go out',
+  shrAnswer: 'You shut too many. The extra piece comes at you',
+  shrWing: '{N} lets the sword break',
+  shrNight: 'Feathers over everyone. They fall with his hand',
+  shrTwice: 'He cuts, then the giant behind him does the same',
+  shrLow: 'He flies low through each of you',
+  shrLast: 'A light on each of you, then nine cuts in a row',
   // the Scaled Lancer (js/foes/lancer-moves.js)
   lcJump: '{N} leaps out of sight and comes down lance first',
   lcDouble: '{N} jumps on one fighter, then bounces onto another',
@@ -518,7 +559,7 @@ const FOE_TELLS = {
 };
 // Who, in words: "The Tusker" at the start of a sentence, "the Tusker" in the middle; a name of a person stays as it is.
 const FOE_PROPER = new Set(['sable', 'sixshot']);
-const FOE_WORD = { sixshot: 'He', collector: 'He', rival: 'He', sable: 'She', inkmaster: 'She' };          // (the line at the foot of the screen, js/main.js: 'He goes for the hero'; every other foe is 'It')
+const FOE_WORD = { sixshot: 'He', shroud: 'He', collector: 'He', rival: 'He', sable: 'She', inkmaster: 'She' };          // (the line at the foot of the screen, js/main.js: 'He goes for the hero'; every other foe is 'It')
 function foeTellName(kind, start) {
   const n = (KITS[kind] && KITS[kind].name) || 'It';
   if (FOE_PROPER.has(kind)) return n;

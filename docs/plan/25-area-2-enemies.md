@@ -782,7 +782,7 @@ rework the ones with wings and feet (Earthshaker, Wing Gale, Hammerfall, Ember W
 **An earlier look, turned down the same day ("a bit out of place"): the tall one, from the user's sheet.** tools/mkdragon.py redraws him over that picture as
 clean paint plus traced lines (js/foes/dragon-tex.js); js/foes/dragon.js bends both over a skeleton and inks the lines last. He is drawn in
 pixels half the party's size (`st.sc` in js/pix.js; DR.fine = 0 for the party's own). About 13 ms a frame: bring it down with his fight; the fire in his neck and chest is heated and cooled in code.
-tools/dragon.html draws any pose. Not loaded by index.html until his kit exists.
+tools/dragon.html draws any pose. His files and tools/dragon.html were deleted 2026-12-13; git has them up to 545f0ba.
 **Look (the first brief):** drawn first and shown as three looks (plan 24). A true dragon: long neck, real wings, a chest that shows
 its fire through the scales. Dark body, one accent: the fire, which is the hero's own ember colour, because it has
 eaten embers for a hundred years.

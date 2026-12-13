@@ -302,6 +302,13 @@ const FIGHT_MODS = {
   coinFlip: 0,        // His Coin: once a fight, a fighter who would fall has even odds of staying on 1 HP
   sixth: 0,           // The Sixer (the archer's bow): every this many of her arrows, one is a Big one
   bigShot: 0,         // ...and how much more it deals
+  // (plan 48, the Shrouded Man's own: js/nightman.js; the rules: nm* below)
+  wish: 0,            // Make a Wish: once a fight, with everyone on the field under half health, all of them heal this share
+  starFall: 0,        // Falling Star: an enemy broken has a star come down on it, this many times the breaker's attack
+  lastPiece: 0,       // Last Piece: a skill that takes the last of a fighter's Focus deals this much more
+  starMend: 0,        // Road Star: whoever is under half health as a fight starts heals this share
+  fivePiece: 0,       // the Five-Piece Sword (the hero's): an ally's turn opens a piece, up to this many...
+  pieceMul: 0,        // ...and his next attack deals this much more for each
   // (plan 45, the Collector's own: js/collect.js; the rules: cqB* below)
   followThru: 0,      // Follow Through: each hit after the first in a move deals this much more than the one before
   comesBack: 0,       // Comes Back: each fighter's first attack in a fight hits again on their next turn, for this share
@@ -323,7 +330,7 @@ const FIGHT_MODS = {
 // lower, the higher, or (anything not named here) added.
 // (v0.58.0) The mods that belong to the whole party, never to one fighter: read from F.mods. The rest are read
 // from the unit they are about (modsOf), which holds the party's mods plus its own boons and pieces.
-const PARTY_MODS = ['followThru', 'comesBack', 'shutDoor', 'snag', 'caughtYou', 'neverTwice', 'stuckFast', 'lastWord', 'spareRound', 'bankShot', 'steadyDraw', 'coinFlip', 'foeLate', 'lastStand', 'fallFocus', 'fallMul', 'streakMul', 'streakCap', 'glassMul', 'glassTight', 'coverFocus'];
+const PARTY_MODS = ['wish', 'starFall', 'lastPiece', 'starMend', 'followThru', 'comesBack', 'shutDoor', 'snag', 'caughtYou', 'neverTwice', 'stuckFast', 'lastWord', 'spareRound', 'bankShot', 'steadyDraw', 'coinFlip', 'foeLate', 'lastStand', 'fallFocus', 'fallMul', 'streakMul', 'streakCap', 'glassMul', 'glassTight', 'coverFocus'];
 const modsOf = (F, u) => (u && u.mods) || F.mods;
 const MOD_KIND = { skillMul: 'mul', counterMul: 'mul', stagMul: 'mul', counterStag: 'mul', goodBlock: 'min', swiftDelay: 'min', breakMult: 'max', critBroken: 'max', openCrit: 'max', glassMul: 'mul', glassTight: 'min', lastStand: 'max', streakCap: 'max', breakMarks: 'max', blockStag: 'mul', wardMul: 'mul', nonCritMul: 'mul', steadyKeep: 'max', echoStart: 'max' };
 function modAdd(m, k, v) {
@@ -400,6 +407,7 @@ function makeFight(def, o = {}) {
     if (M.odStart && F.odOn && u.od < OD_MAX) { u.od = OD_MAX; fightBoon(F, u, 'odStart'); }
   }
   if (mods.foeLate) fightBoon(F, null, 'foeLate');
+  if (mods.starMend) for (const u of F.units) if (u.side === 'hero' && !u.down && u.hp < u.hpMax / 2) { const n = Math.ceil(u.hpMax * mods.starMend); u.hp += n; fightEmit(F, 'heal', { unit: u, heal: n }); fightBoon(F, u, 'starMend'); }          // (plan 48, Road Star)
   // (plan 44) the time the party spent standing still for the painter: every enemy goes before any of them
   if (mods.foesFirst) {
     const E = F.units.filter(u => u.side === 'enemy' && !u.off), H = F.units.filter(u => u.side === 'hero');
@@ -469,6 +477,7 @@ function makeFight(def, o = {}) {
     if (m.resCost && u.chime < m.resCost) return false;          // (v0.27.0) her heals spend Resonance
     if (m.resCost) u.chime -= m.resCost;
     if (c.cmd === 'ult' && (!K.ult || !fightUltReady(F, u))) return false;
+    u.nmDry = cost > 0 && u.focus <= cost;          // (plan 48, Last Piece)
     if (cost) u.focus -= cost;
     else if (F.steadyFree && m.cost && !m.ult && (c.cmd === 'skill' || c.cmd === 'lore') && !(fightKin(u) && fightKin(u).free && m.kind === 'cast')) { F.steadyFree = false; F.cnt.steadyHand = 0; fightBoon(F, u, 'steadyHand'); }          // (plan 44, Steady Hand)
     else if (m.cost && !m.ult && (c.cmd === 'skill' || c.cmd === 'lore') && !u.freeUsed && modsOf(F, u).freeSkill && !(fightKin(u) && fightKin(u).free && m.kind === 'cast')) { u.freeUsed = true; fightBoon(F, u, 'freeSkill'); }          // (plan 37, Ember Heart)
@@ -554,7 +563,7 @@ function fightBoonOnce(F, a, u, key) { const P = a.bp = a.bp || {}; if (P[key]) 
 function fightSpare(F, u) { if (!F.mods.spareRound || F.spared || u.side !== 'hero' || u.down || u.focus >= 1) return; F.spared = true; fightGain(u, F.mods.spareRound); fightBoon(F, u, 'spareRound'); fightEmit(F, 'boonHit', { unit: u, dmg: 0, kind: 'spare' }); }
 function fightCount(F, u, key, n) { const C = u ? (u.cnt = u.cnt || {}) : (F.cnt = F.cnt || {}); C[key] = (C[key] || 0) + 1; if (C[key] < n) return false; C[key] = 0; return true; }
 // (plan 37) the counters on show (the party panel draws their pips): { key, unit (null: the party's), n, max }
-const BOON_COUNTERS = [['sixth', 1], ['breakEvery', 1], ['shieldEvery', 1], ['quiver', 1], ['thirdSpell', 1], ['longSong', 1], ['tenth', 0], ['drum', 0], ['steadyHand', 0]];
+const BOON_COUNTERS = [['sixth', 1], ['fivePiece', 1], ['breakEvery', 1], ['shieldEvery', 1], ['quiver', 1], ['thirdSpell', 1], ['longSong', 1], ['tenth', 0], ['drum', 0], ['steadyHand', 0]];
 function fightCounters(F) {
   const out = [];
   for (const [k, own] of BOON_COUNTERS) {
@@ -644,6 +653,25 @@ function cqComeBack(F, u) {
   const r = sigHit(F, t, q.d); fightBoon(F, u, 'comesBack'); fightEmit(F, 'boonHit', { unit: t, from: u, dmg: r.dmg, kind: 'back' });
   if (F.living('enemy').length) return false;
   fightOdWin(F); F.over = 'won'; F.phase = 'over'; fightEmit(F, 'over', { result: 'won' }); return true;
+}
+// ---------------------------------------------------------------- (plan 48) the Shrouded Man's boons and his sword (js/nightman.js)
+// Last Piece; and the Five-Piece Sword: every blow of the attack has what stood open when it began
+function nmBoost(F, a, b, beat) {
+  const u = a.actor; if (u.side !== 'hero' || beat || a.counter || !(b.def.str || b.def.mag)) return 1;
+  let k = 1; const M = modsOf(F, u);
+  if (F.mods.lastPiece && u.nmDry && a.move.cost && !a.move.ult) { k *= 1 + F.mods.lastPiece; fightBoonOnce(F, a, u, 'lastPiece'); }
+  if (M.pieceMul) { if (a.nmOpen == null) { const C = u.cnt = u.cnt || {}; a.nmOpen = C.fivePiece || 0; C.fivePiece = 0; if (a.nmOpen) fightEmit(F, 'boonHit', { unit: u, from: u, dmg: 0, kind: 'pieces', n: a.nmOpen }); } k *= 1 + M.pieceMul * a.nmOpen; }
+  return k;
+}
+// an ally's turn has come: a piece of his sword opens
+function nmTurn(F, u) { if (u.side !== 'hero') return; for (const h of F.units) if (h.side === 'hero' && h !== u && !h.down && h.mods && h.mods.fivePiece) { const C = h.cnt = h.cnt || {}; C.fivePiece = Math.min(h.mods.fivePiece, (C.fivePiece || 0) + 1); } }
+// a move over: a star for whatever was broken by it, and the wish
+function nmActEnd(F, a) {
+  const M = F.mods;
+  if (M.starFall && F.nmBroke) for (const q of F.nmBroke) if (!q.u.down && q.by) { const r = sigHit(F, q.u, M.starFall * Math.max(q.by.st.str, q.by.st.mag) * DMG_K); fightEmit(F, 'boonHit', { unit: q.u, from: q.by, dmg: r.dmg, kind: 'starFall' }); fightBoon(F, q.by, 'starFall'); }
+  F.nmBroke = null;
+  const L = F.living('hero');
+  if (M.wish && !F.wished && L.length && F.living('enemy').length && L.every(h => h.hp < h.hpMax / 2)) { F.wished = true; fightEmit(F, 'boonHit', { unit: L[0], dmg: 0, kind: 'wish' }); for (const h of L) { const n = Math.ceil(h.hpMax * M.wish); h.hp += n; fightEmit(F, 'heal', { unit: h, heal: n }); } fightBoon(F, null, 'wish'); }
 }
 // the lantern swings on from the one she healed to the lowest of the others
 function cqHealNext(F, a, n) {
@@ -1513,7 +1541,7 @@ function fightResolve(F, a, b) {
     // (v0.27.0 boons) the streak, Glass Edge, the first attack, low health, a counter's primer
     const boost = (fightKin(a.actor) && fightKin(a.actor).mul || 1) * (M.streakMul ? 1 + M.streakMul * Math.min(M.streakCap, F.streak || 0) : 1) * M.glassMul * (M.firstMul && !a.actor.acted ? 1 + M.firstMul : 1)
       * (M.lowMul && a.actor.hp < a.actor.hpMax / 3 ? 1 + M.lowMul : 1) * (1 + a.primed)
-      * (M.lowFoeMul && a.target.hp < a.target.hpMax / 4 ? 1 + M.lowFoeMul : 1) * (M.fallMul ? 1 + M.fallMul * (F.fallen || 0) : 1) * cqBoost(F, a, b, beat);
+      * (M.lowFoeMul && a.target.hp < a.target.hpMax / 4 ? 1 + M.lowFoeMul : 1) * (M.fallMul ? 1 + M.fallMul * (F.fallen || 0) : 1) * cqBoost(F, a, b, beat) * nmBoost(F, a, b, beat);
     const sure = (a.veilShot && g !== 'miss') || (KITS[a.target.kind].stare && typeof hoSure === 'function' && hoSure(F, a, g)) || (a.target.softBack && g !== 'miss' && (b.def.str || 0) > (b.def.mag || 0)) || clean && ((M.critBroken && a.target.broken) || (M.openCrit && !a.target.opened) || (a.actor.steadyMax && a.actor.steady >= a.actor.steadyMax) || (b.def.sureAt && a.target.marks >= b.def.sureAt) || b.def.sureCrit);          // (plan 30) softBack: a Rockjaw turned away, any blow in time crits          // (v0.82.0) a.veilShot: her shot out of the mist crits on any hit that lands          // (v0.62.1) sureCrit: Hawk Dive, from above
     // (v0.26.0) Marks: a finisher takes them all, and hits harder for each
     // (v0.27.2) a golden Mark counts as GOLD_MARK of them
@@ -1826,7 +1854,7 @@ function fightResolve(F, a, b) {
   if (add && foe.stagMax && !foe.broken && !foe.down) {
     foe.stag = Math.min(foe.stagMax, foe.stag + add * M.stagMul * STAG_TAKE);
     if (foe.stag >= foe.stagMax) {
-      foe.broken = true; foe.skip = true; broke = true; foe.stance = null; inkBroken(F, foe);
+      foe.broken = true; foe.skip = true; broke = true; foe.stance = null; inkBroken(F, foe); if (F.mods.starFall && foe.side === 'enemy') (F.nmBroke = F.nmBroke || []).push({ u: foe, by: attacking ? a.actor : a.target });
       // (v0.27.0, Shatterpoint: a break pays the one who did it, and doubles the Marks on it)
       const by = attacking ? a.actor : a.target;
       if (M.breakFocus) fightGain(by, M.breakFocus);
@@ -1842,7 +1870,7 @@ function fightResolve(F, a, b) {
     const o = s.unit, k = (cast ? (inTime ? b.def.wt * timing / DMG_MULT.clean : 0) : g === 'clean' ? b.def.wt : g === 'good' ? b.def.wt * STAG_GOOD : 0) * (fightElement(o, b.def, m) > 1 ? 2 : 1) * cylOpen(o, CYL_STAG);
     if (k && o.stagMax && !o.broken && !o.down) {
       o.stag = Math.min(o.stagMax, o.stag + k * M.stagMul * STAG_TAKE);
-      if (o.stag >= o.stagMax) { o.broken = true; o.skip = true; s.broke = true; o.stance = null; inkBroken(F, o); }
+      if (o.stag >= o.stagMax) { o.broken = true; o.skip = true; s.broke = true; o.stance = null; inkBroken(F, o); if (F.mods.starFall) (F.nmBroke = F.nmBroke || []).push({ u: o, by: a.actor }); }
     }
   }
   if (!auto) F.stats[g]++;
@@ -2013,6 +2041,7 @@ function fightEndAction(F) {
   if (u.grounded > 0 && !u.broken) u.grounded--;          // (plan 16, Thing on the Roof) a turn on the floor gone
   if (a.move.carry && typeof fightCarryStart === 'function') fightCarryStart(F, a);          // (plan 18, hunter) Snatch taken: she carries them off the stage
   fightBoonEnd(F, F.lastAct, F.lastAct && F.lastAct.actor);          // (plan 37)
+  nmActEnd(F, F.lastAct);          // (plan 48)
   cqActEnd(F, F.lastAct);          // (plan 45) Comes Back, Never Twice, Shut the Door, Stuck
   fightEmit(F, 'actEnd', { act: F.lastAct });
   if (!F.living('enemy').length) { fightOdWin(F); F.over = 'won'; F.phase = 'over'; fightEmit(F, 'over', { result: 'won' }); return; }
@@ -2114,6 +2143,7 @@ function fightNextTurn(F) {
     else if ((u.kin || 0) >= KINDLE_MAX) { u.kindled = KINDLE_TURNS; u.kinT = F.t; F.stats.kindles = (F.stats.kindles || 0) + 1; fightEmit(F, 'kindle', { unit: u }); }
   }
   if (u.side === 'hero') { u.slateUsed = false; if (F.mods.turnFocus) { fightGain(u, F.mods.turnFocus); fightBoon(F, u, 'turnFocus'); } }          // (plan 37)
+  nmTurn(F, u);          // (plan 48, the Five-Piece Sword)
   fightEmit(F, 'turn', { unit: u });
   if (u.side === 'hero' && u.cqBack && cqComeBack(F, u)) return;          // (plan 45, Comes Back) and it may have been the last of them
   if (u.side === 'hero') F.phase = 'menu';

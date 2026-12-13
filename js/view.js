@@ -837,7 +837,7 @@ const View = {
     const q = t - C.t0;
     if (q < C.Qs || q >= C.Qe) { if (q >= C.Qe + 0.02 || q < -0.01) { if (q >= C.Qe + 0.02) this.pcCine = null; } return; }
     const i = Math.min(C.L.length - 1, Math.floor((q - C.Qs) / C.seg)), k = (q - C.Qs - i * C.seg) / C.seg, T = C.L[i];
-    const cam = this.camera(t), w = AW / cam.z, h = AH / cam.z, x0 = cam.x - w / 2, y0 = cam.y - h / 2, bh = h * 0.13, sl = h * 0.05;
+    const cam = this.camera(t) || { x: AW / 2, y: AH / 2, z: 1 }, w = AW / cam.z, h = AH / cam.z, x0 = cam.x - w / 2, y0 = cam.y - h / 2, bh = h * 0.13, sl = h * 0.05;
     g.save();
     const bar = (top) => {
       const yA = top ? y0 - 2 : y0 + h + 2, yB = top ? y0 + bh : y0 + h - bh, d = top ? sl : -sl;
@@ -1436,18 +1436,18 @@ const View = {
     const o = S.at ? S.at(v, s, p) || {} : {};
     return { p, dx: Math.round(o.dx || 0), dy: Math.round(o.dy || 0), alpha: o.alpha == null ? 1 : clamp(o.alpha, 0, 1) };
   },
-  // Its entrance now, or null (before it starts it is hidden: arriveAlpha).
+  // Its entrance now, or null (before it starts it is hidden: arriveAlpha; with `there: true` it is in its first pose, part of the place).
   arriveOf(v, t) {
     const F = this.F, t0 = F.arrive && F.arrive[v.u.id], S = ARRIVE[v.u.kind];
     if (t0 == null || !S || t >= t0 + S.len || v.u.down) return null;
     const L = this.lifePose(S, v, t - t0, v.art.rest);
-    v.arriveA = t < t0 ? 0 : L.alpha;
+    v.arriveA = t < t0 && !S.there ? 0 : L.alpha;
     return L;
   },
   arriveAlpha(v, t) {
     const F = this.F, t0 = F.arrive && F.arrive[v.u.id], S = ARRIVE[v.u.kind];
     if (t0 == null || !S || t >= t0 + S.len) return 1;
-    return t < t0 ? 0 : v.arriveA == null ? 1 : v.arriveA;
+    return t < t0 && !S.there ? 0 : v.arriveA == null ? 1 : v.arriveA;
   },
   // How long a fallen foe stays before it fades (its own fall's length and lie, or the old 1.2 s).
   fallLen(v) { const S = FALL[v.u.kind]; return S ? S.len + (S.lie == null ? 0.5 : S.lie) : 1.2; },
@@ -1609,7 +1609,7 @@ const View = {
     const ca = F.act;
     if (ca && ca.actor !== v.u && (ca.target === v.u || (ca.move.carryAll && v.u.side === 'hero'))) { const CA = this.artOf(ca.actor); if (CA && CA.carryOf) { const L = CA.carryOf(v, t, ca); if (L) { dx += L.x; dy += L.y; } } }
     // (plan 18, hunter) carried off by the hunter: off the top of the stage until she brings them back
-    else if (v.u.off && v.u.side === 'hero') dy -= 900;
+    else if ((v.u.off && (v.u.side === 'hero' || v.u.toadIn)) || v.toadBack > t) dy -= 900;          // (plan 46: or in the Coal Toad's mouth)
     return { p, dx, dy, dz, smear };
   },
 

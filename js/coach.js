@@ -167,6 +167,12 @@ const COACH = {
     "If you miss a press on a weapon skill now, he takes it, and you can't use it. Attacks and spells are safe.",
     'If he takes one, guard it perfectly when he uses it and you get it back. Or fill his stagger bar, and he drops everything he took.',
   ] },
+  // (plan 48, the Shrouded Man) his sword stands open in five pieces, and everything they do shuts some of it
+  openSword: { who: 'healer', face: 'stern', title: 'FIVE PIECES', urgent: true, pages: [
+    { say: 'His sword is in five pieces, and everything we do shuts some of them. When the last one shuts, he attacks whoever shut it.', at: 'foe:shroud' },
+    'Attacks, items and Brace shut 1. Skills shut 2. Ultimates and pair moves shut 3.',
+    'So choose who shuts the last one. Somebody with plenty of HP, please.',
+  ] },
   // (plan 27 step 1) the first Ashwalker to light its blade. It is the foe's own rule, so it can come in a fight
   // that has had its lesson already.
   litBlade: { who: 'archer', face: 'grin', title: 'THE LIT BLADE', urgent: true, pages: [
@@ -243,7 +249,7 @@ function coachRect(at) {
 // (2026-12-10, later) the user: "i think important, new mechanics, still open". So these open on their own: the first
 // fight's commands and timing, each new member's way of fighting (ROSTER, below), the boss tricks a fight can't be won
 // without (plates, the lit blade, hot iron), a road boss's own rule (wet ink, the six rounds), the ultimate, and the bench. The rest are offered by the note.
-const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder', 'openHand', 'lvWheel', 'lvRisk']);
+const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder', 'openHand', 'openSword', 'lvWheel', 'lvRisk']);
 const TIP_LIFE = 6, TIP_GAP = 45;
 const Coach = {
   on: null,          // { id, i, t0, f0, pages }
@@ -318,6 +324,7 @@ const Coach = {
         if (F.units.some(q => q.side === 'hero' && q.ink && q.ink.length) && F.units.some(q => q.side === 'enemy' && !q.down && KITS[q.kind].ink) && has('mage') && go('wetInk')) return;          // (plan 44)
         if (F.units.some(q => q.side === 'enemy' && !q.down && q.cyl && q.cyl.open) && has('archer') && go('cylinder')) return;          // (plan 44)
         if (F.units.some(q => q.side === 'enemy' && !q.down && q.mem && q.mem.cqOpenHand) && has('duelist') && go('openHand')) return;          // (plan 45)
+        if (F.units.some(q => q.side === 'enemy' && !q.down && q.kind === 'shroud' && q.shrOpen) && has('healer') && go('openSword')) return;          // (plan 48)
         if (F.staticBacked && has('duelist') && go('staticBack')) return; }
       if (App.runKind === 'boss') return;          // (v0.86.0, plan 34) a boss fight keeps its one lesson for the boss's own trick
       if (Bank.story.bonds && S && (S.act || 1) > 3 && go('bonds')) return;          // (v0.70.4)

@@ -10,7 +10,7 @@ shows up as one line with its count. A pop is not always a mistake (a blink, a k
 so read the list; don't just drive it to zero. A channel's size is how far it moves across all of the
 fighter's poses; the frames around a blow's landing are left out (JUMPS_LANDS=1 keeps them).
 """
-import json, os, re, subprocess, sys, tempfile, time, pathlib
+import atexit, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 from collections import defaultdict
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -20,6 +20,7 @@ ROOT = pathlib.Path(os.path.dirname(os.path.abspath(__file__)), "..").resolve()
 def film(q, secs, seed):
     url = f"{ROOT.as_uri()}/tools/film.html?{q}&seed={seed}&jumps=1&every=0.033333&from=0&to={secs}&hud=0&v={int(time.time())}"
     prof = tempfile.mkdtemp(prefix="mkjumps-")
+    atexit.register(shutil.rmtree, prof, ignore_errors=True)          # (2026-12-13: 80 GB of these had piled up in the temp folder)
     dom = subprocess.run([CHROME, "--headless=new", "--disk-cache-size=1", f"--user-data-dir={prof}", "--virtual-time-budget=60000", "--dump-dom", url],
                          capture_output=True, text=True, timeout=600, encoding="utf-8", errors="replace").stdout
     m = re.findall(r'<pre id="jumps">(\{.*?)</pre>', dom or "", re.S)

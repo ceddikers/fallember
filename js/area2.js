@@ -74,6 +74,7 @@
         { name: 'Whelp and Kite', kinds: ['whelp', 'kite'] },
         { name: 'Whelp and Jackal', kinds: ['whelp', 'jackal'] },
         { name: 'Brazier Bearer and Whelp', kinds: ['whelp', 'brazier'] },          // (plan 25; approved 2026-12-12) it feeds the whelp
+        { name: 'The Coal Toad and a Whelp', kinds: ['coaltoad', 'whelp'] },          // (plan 46 7.3) it eats the whelp, and spits it at you
       ]),
       late: ok([
         { name: 'Two Ember Whelps', kinds: ['whelp', 'whelp'] },
@@ -82,6 +83,8 @@
         { name: 'Brazier Bearer and Whelp', kinds: ['whelp', 'brazier'] },
         { name: 'Brazier Bearer and Ram', kinds: ['ram', 'brazier'] },
         { name: 'Two Brazier Bearers', kinds: ['brazier', 'brazier'] },
+        { name: 'The Coal Toad and a Brazier Bearer', kinds: ['coaltoad', 'brazier'] },          // (plan 46 7.3) fed two coals, it breathes twice
+        { name: 'The Coal Toad and a Jackal', kinds: ['coaltoad', 'jackal'] },
       ]),
       // (plan 38) an elite of the act: the Ash Pilgrim (js/foes/pilgrim*.js); (plan 25 2.3) another: the Brood Tamer and her
       // drake (js/foes/tamer*.js, drake.js); the three whelps if neither is drawn
@@ -191,7 +194,7 @@ if (typeof ITEMS !== 'undefined') {
   P('copperWire', 'Copper Wire', 1, 'rodbearer'); P('glassEye', 'Glass Eye', 2, 'rodbearer'); P('caughtBolt', 'Caught Bolt', 3, 'rodbearer');
   P('burntCloth', 'Burnt Cloth', 1, 'ashwalker'); P('maskShard', 'Clay Mask Shard', 2, 'ashwalker'); P('herdersCord', "Herder's Cord", 3, 'ashwalker');
   Object.assign(DROPS_OF, {
-    jackal: ['singedPelt', 'coalTooth', 'emberEye'], beetle: ['stovePlate', 'furnaceHorn', 'slagPearl'],
+    jackal: ['singedPelt', 'coalTooth', 'emberEye'], coaltoad: ['stovePlate', 'coalTooth', 'slagPearl'], beetle: ['stovePlate', 'furnaceHorn', 'slagPearl'],
     kite: ['wireTail', 'kiteSkin', 'stormBarb'], ram: ['chargedWool', 'splitHorn', 'thunderCore'],
     whelp: ['softScale', 'milkFang', 'firstSpark'], ashwalker: ['burntCloth', 'maskShard', 'herdersCord'], brazier: ['burntCloth', 'maskShard', 'herdersCord'], rodbearer: ['copperWire', 'glassEye', 'caughtBolt'],
   });

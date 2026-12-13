@@ -247,7 +247,7 @@ function bzAt(a, T, pick) {
   const p = poseAt(actionKeys(a), BZ_POSES, 'idle', View.dispTime ? View.dispTime(a, T) : T), P = pick(bzRig(p)), S = View.strikeAt(a), k = p.adv || 0, fy = lerp(a.actor.y, S.y, k);
   return { x: lerp(a.actor.x, S.x, k) + View.dirOf(a.actor) * P.x, y: fy + P.y, fy };
 }
-const bzBite = v => { const m = whPt(View, v, WH_MOUTH, 1); return { x: m.x, y: m.y }; };
+const bzBite = v => { if (v.u.kind === 'coaltoad') return toadMouth(v); const m = whPt(View, v, WH_MOUTH, 1); return { x: m.x, y: m.y }; };
 
 ART.brazier.actFx = function (V, a, t, due, dir) {
   const av = V.of(a.actor); if (!av) return;

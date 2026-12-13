@@ -67,12 +67,19 @@
     { name: 'Two Mine Crawlers', kinds: ['crawler', 'crawler'] },
     { name: 'Mine Crawler and Tusker', kinds: ['crawler', 'tusker'] },
     { name: 'Two Lantern Moths', kinds: ['moth', 'moth'] },
+    { name: 'The Keg Runner', kinds: ['kegrunner'] }, // (plan 46)
+    { name: 'The Swarm', kinds: ['swarm'] },
+    { name: 'The Lamplighter and a Lantern Moth', kinds: ['moth', 'lamplighter'] },
   ]);
   A3.late = ok([
     { name: 'Lantern Moth and two Mine Crawlers', kinds: ['moth', 'crawler', 'crawler'] },
     { name: 'Lantern Moth, Fogfang and Tusker', kinds: ['moth', 'fogfang', 'tusker'] },
     { name: 'Two Lantern Moths and a Rockjaw', kinds: ['moth', 'moth', 'rockjaw'] },
     { name: 'Mine Crawler, Rockjaw and Fogfang', kinds: ['crawler', 'rockjaw', 'fogfang'] },
+    { name: 'The Keg Runner and a Mine Crawler', kinds: ['crawler', 'kegrunner'] },
+    { name: 'The Swarm and a Lantern Moth', kinds: ['swarm', 'moth'] },
+    { name: 'The Lamplighter and a Rockjaw', kinds: ['rockjaw', 'lamplighter'] },
+    { name: 'The Lamplighter and the Swarm', kinds: ['swarm', 'lamplighter'] },
   ]);
   // plan 16, Thing on the Roof: the act-3 elite in Hollowdeep (replaces the 'two Golems' stand-in, as the Stag did in act 2)
   if (has('roof')) { A3.elite = [{ name: 'Elite: The Thing on the Roof', kinds: ['roof'] }]; if (typeof ELITE_KIND !== 'undefined') ELITE_KIND.roof = true; }          // (v0.56.0: it gave a normal fight's experience)
@@ -88,7 +95,7 @@
     kite: DROPS_OF.duskwing, ram: DROPS_OF.tusker, whelp: DROPS_OF.shellbeast, roof: DROPS_OF.duskwing,
     bwtall: DROPS_OF.golem, bwquick: DROPS_OF.tusker, // (plan 16, Bell Wardens)
     hushowl: DROPS_OF.duskwing, // (plan 46)
-    netter: DROPS_OF.tusker, sawyers: DROPS_OF.golem,
+    netter: DROPS_OF.tusker, sawyers: DROPS_OF.golem, kegrunner: DROPS_OF.golem, swarm: DROPS_OF.duskwing, lamplighter: DROPS_OF.duskwing,
     sackhead: DROPS_OF.golem, quarryox: DROPS_OF.golem, miller: DROPS_OF.golem, ogre: DROPS_OF.golem, // (plan 19)
   });
   for (const k in DROPS_OF) if (!DROPS_OF[k]) delete DROPS_OF[k];

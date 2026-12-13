@@ -27,9 +27,9 @@ Sorted 2026-12-11. Status is as of that day.
 | 39-nest-boss-kit | The Nest boss's boss-level kit. Built 2026-12-11, waiting on the user's verdict |
 | 44-three-road-bosses | The Ink Master, Six-Shot and the Collector: three optional road bosses, designed in full 2026-12-12. The Ink Master is built and approved (steps 1 to 7); Six-Shot's body and moves are approved and the rest of him are approved (steps 8 to 14); the Collector's body is approved (step 15), the rest of him is plan 45 |
 | 45-collector-nine-weapons | The Collector: eight weapons with their own rule, moves and ultimate, picked three at a time; Nine Rack; the wooden sword. Approved 2026-12-12; the halberd (step 16) is accepted; the other weapons and the wooden sword (steps 17 to 24) are approved; Nine Rack (step 25) was made bigger on request and waits on a verdict; steps 26 to 28 (the scene, his theme, balance) were built 2026-12-13 and wait on a verdict |
-| 46-twelve-common-enemies | Twelve new common enemies so every act has at least five of its own. Designed 2026-12-13; first looks drawn for Mistpine's three, approved to build. The Hush Owl and the Eel-Netter are built and approved; the Sawyers are built, verdict pending |
+| 46-twelve-common-enemies | Twelve new common enemies so every act has at least five of its own. Designed 2026-12-13; first looks drawn for Mistpine's three, approved to build. The Hush Owl and the Eel-Netter are built and approved; so are the Sawyers; Hollowdeep's three looks are approved, the Keg Runner is built and approved |
 | 47-one-wing | An optional boss for the Storm Ridge: a sword in five pieces that becomes a wing halfway through. 2026-12-13: the user picked two looks from round two, as two bosses. Its setting, scene, music and rewards still stand for plan 48 |
-| 48-the-shrouded-man | The first of the two: one eye, so he watches one fighter at a time; the sword in five pieces, the wing at 60%. Being built |
+| 48-the-shrouded-man | The first of the two: his sword hangs open in five pieces, what you do shuts it, and he goes for whoever shut it; the wing at 60%. Built and approved; in the game as "A Clear Night" on the Storm Ridge, that scene and its rewards waiting for a verdict |
 
 ## Done (in done/)
 | Plan | What it was |

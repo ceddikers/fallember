@@ -14,7 +14,7 @@ target more than 0.1 s from the landing, or it is moving away fast when it lands
 where to look, frame by frame (tools/mkstrip.py), not proof: a body that reaches with a pose (a tail, a lunge of the
 neck) can land well while its middle stands still.
 """
-import json, os, re, subprocess, sys, tempfile, time, pathlib
+import atexit, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -36,6 +36,7 @@ def film(kind, move):
     q = f"foes={kind}&emove={move}&wait=all&jumps=1&every=0.033333&from=0&to=7&hud=0&seed=3"
     url = f"{ROOT.as_uri()}/tools/film.html?{q}&v={int(time.time()*1000)}"
     prof = tempfile.mkdtemp(prefix="mkcontact-")
+    atexit.register(shutil.rmtree, prof, ignore_errors=True)          # (2026-12-13: 80 GB of these had piled up in the temp folder)
     dom = subprocess.run([CHROME, "--headless=new", "--disk-cache-size=1", f"--user-data-dir={prof}", "--allow-file-access-from-files",
                           "--virtual-time-budget=60000", "--dump-dom", url], capture_output=True, text=True, timeout=600, encoding="utf-8", errors="replace").stdout
     m = re.findall(r'<pre id="jumps">(\{.*?)</pre>', dom or "", re.S)

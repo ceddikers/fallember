@@ -6,7 +6,7 @@ The fighters alone on a plain backdrop, one frame each 1/30 s, posed by the game
 the floor every 10 pixels shows whether a planted foot stays put. Opens the page from disk in headless
 Chrome, like tools/mkgif.py. Run one at a time.
 """
-import base64, os, pathlib, re, subprocess, sys, tempfile, time
+import atexit, base64, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 
@@ -18,6 +18,7 @@ def main():
     root = pathlib.Path(os.path.dirname(os.path.abspath(__file__)), "..").resolve().as_uri()
     url = f"{root}/tools/strip.html?{q}&z={z}&cols={cols}&v={int(time.time())}"
     prof = tempfile.mkdtemp(prefix="mkstrip-")
+    atexit.register(shutil.rmtree, prof, ignore_errors=True)          # (2026-12-13: 80 GB of these had piled up in the temp folder)
     for tries in range(4):
         dom = subprocess.run([CHROME, "--headless=new", "--disk-cache-size=1", f"--user-data-dir={prof}", "--allow-file-access-from-files",
                               "--virtual-time-budget=60000", "--dump-dom", url], capture_output=True, text=True, timeout=300).stdout

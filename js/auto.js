@@ -297,11 +297,16 @@ function autoValue(F, u, id, cmd, t, ctx) {
   if (typeof ceAuto === 'function') v += ceAuto(F, u, id, m, t);          // (plan 25, the Cloud Eel) stagger it while its loops are down
   if (typeof tnAuto === 'function') v += tnAuto(F, u, id, m, t);          // (plan 25, the Thunder Knight) no swords on the rod
   if (typeof lcAuto === 'function') v += lcAuto(F, u, id, m, t);          // (plan 25, the Scaled Lancer) the big hits while he is on one knee
+  if (typeof shrAuto === 'function') v += shrAuto(F, u, id, m, t);          // (plan 48, the Shrouded Man) how many pieces of his sword it shuts, and who shuts the last one
   if (typeof tmAuto === 'function') v += tmAuto(F, u, id, m, t);          // (plan 25, the Brood Tamer) her first, until the chain snaps; stop her and he loses his turn
   if (typeof hoAuto === 'function') v += hoAuto(F, u, id, m, t);          // (plan 46, the Hush Owl) not the one it is watching
   if (typeof bzAuto === 'function') v += bzAuto(F, u, id, m, t);          // (plan 25) fell the Brazier Bearer before the whelps it feeds
   if (typeof ntAuto === 'function') v += ntAuto(F, u, id, m, t);          // (plan 46, the Eel-Netter) daze her while she has two of them tied
   if (typeof syAuto === 'function') v += syAuto(F, u, id, m, t);          // (plan 46, the Sawyers) the same one twice; the one with the file
+  if (typeof krAuto === 'function') v += krAuto(F, u, id, m, t);          // (plan 46, the Keg Runner) fire while there's powder down, water to be rid of it, a crawler with a keg in it
+  if (typeof flkAuto === 'function') v += flkAuto(F, u, id, m, t);          // (plan 46, the Swarm) many small hits on the cloud, one big one on a held shape
+  if (typeof wickAuto === 'function') v += wickAuto(F, u, id, m, t);          // (plan 46, the Lamplighter) a water spell puts out a flame; good effects can wait
+  if (typeof toadAuto === 'function') v += toadAuto(F, u, id, m, t);          // (plan 46, the Coal Toad) with its mouth full, one hard move chokes it; a soft one only hurries it
   if (typeof whAuto === 'function') v += whAuto(F, u, id, m, t);          // (plan 30) hit the Ember Whelp while its throat glows
   if (typeof sigAuto === 'function') v += sigAuto(F, u, id, m, t);          // (plan 35) the signature boons, pair boons and relics
   // Focus spent is worth something

@@ -13,7 +13,7 @@ Pillow writes every frame whole. Run one at a time: two headless Chromes at once
 The server can drop script files under load ("no frames"): just run it again. HYU_ORIGIN (an environment
 variable, default http://localhost:8765) films from another server.
 """
-import base64, io, os, re, shutil, subprocess, sys, tempfile, time
+import atexit, base64, io, os, re, shutil, subprocess, sys, tempfile, time
 from PIL import Image
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -37,6 +37,7 @@ def main():
     pm = re.search(r"(?:^|&)page=(\w+)", q)
     url = f"{origin()}/tools/{pm.group(1) if pm else 'film'}.html?{q}{'' if 'every=' in q else '&every=0.033333'}{'' if 'hud=' in q else '&hud=0'}&dump=1&scale={scale}&cols=1&v={int(time.time())}"
     prof = tempfile.mkdtemp(prefix="mkgif-")          # its own profile, so several can run at once
+    atexit.register(shutil.rmtree, prof, ignore_errors=True)          # (2026-12-13: 80 GB of these had piled up in the temp folder)
     dom = subprocess.run([CHROME, "--headless=new", "--disk-cache-size=1", f"--user-data-dir={prof}", "--virtual-time-budget=60000", "--dump-dom", url],
                          capture_output=True, text=True, timeout=int(os.environ.get("MKGIF_TIMEOUT", "300"))).stdout
     m = re.search(r'<pre id="frames">(.*?)</pre>', dom, re.S)

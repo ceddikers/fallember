@@ -6,6 +6,7 @@ const [who = 'average', out = 'humanrun.json', runs = '40', seed = '1', port = '
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const page = 'file:///' + path.resolve(__dirname, 'humanrun.html').replace(/\\/g, '/').replace(/ /g, '%20') + `?who=${who}&runs=${runs}&seed=${seed}` + (process.env.HR_EXTRA || '');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hr-'));
+const gone = () => { for (let i = 0; i < 20; i++) { try { fs.rmSync(dir, { recursive: true, force: true }); return; } catch (e) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250); } } };          // (2026-12-13: its Chrome profile goes with it)
 const ch = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--allow-file-access-from-files', '--mute-audio',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', page], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -15,7 +16,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(1000);
     try { const L = await (await fetch(`http://127.0.0.1:${port}/json`)).json(), p = L.find(x => x.type === 'page' && x.url.includes('humanrun')); if (p) ws = p.webSocketDebuggerUrl; } catch (e) {}
   }
-  if (!ws) { console.error('no page'); ch.kill(); process.exit(1); }
+  if (!ws) { console.error('no page'); ch.kill(); gone(); process.exit(1); }
   const S = new WebSocket(ws); let id = 0; const wait = {};
   S.onmessage = m => { const d = JSON.parse(m.data); if (d.id && wait[d.id]) { wait[d.id](d); delete wait[d.id]; } };
   await new Promise(r => S.onopen = r);
@@ -31,5 +32,5 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       if (H.done) break;
     }
   }
-  S.close(); ch.kill(); process.exit(0);
+  S.close(); ch.kill(); gone(); process.exit(0);
 })();

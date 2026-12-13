@@ -11,11 +11,9 @@ const Stage = {
   field: null, cache: {},    // (v0.36.0) which field the fight is in (FIELDS, js/fields.js), and each one painted once
 
   // (v0.57.1) Paints one field not painted yet, then puts back the one in use. A field takes 0.2-0.3 s to paint the
-  // first time, which stalled the way into a fight in a new place; the game calls this on a quiet screen instead
-  // (main.js: between fights, nothing pressed for a second), one field at a time. Returns false when all are painted.
-  warmOne() {
-    if (typeof FIELDS === 'undefined') return false;
-    const id = Object.keys(FIELDS).find(k => !this.cache[k]);
+  // first time, which stalled the way into a fight in a new place. Returns false when all are painted.
+  // (2026-12-13) Called by js/fieldwork.js, and only behind closed doors: it stops the game while it paints.
+  warmOne(id = typeof FIELDS === 'undefined' ? null : Object.keys(FIELDS).find(k => !this.cache[k])) {
     if (!id) return false;
     const prev = this.field;
     this.field = null; this.use(id);

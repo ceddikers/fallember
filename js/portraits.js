@@ -50,14 +50,21 @@ function uiPortrait(who, mood, x, y, size, o = {}) {
 // kept once with a dark outline so it reads against any scene. uiTalkBust(who, mood, right, slabTop) stands it
 // on the box at the left (or the right), looking in toward the middle of the screen.
 const TalkBust = {
-  im: null, cache: {}, W: 138, H: 184,
+  im: null, bm: null, cache: {}, W: 138, H: 184,
   // (round two) PORTRAIT_BUST_LAYOUT names everyone with a cut-out, the new people (Sable, the sibling, ...) too
   layout() { return typeof PORTRAIT_BUST_LAYOUT !== 'undefined' ? PORTRAIT_BUST_LAYOUT : PORTRAIT_LAYOUT; },
   has(who) { return !!this.layout()[who]; },
   sheet() {
     if (typeof PORTRAIT_BUST === 'undefined') return null;
-    if (!this.im) { this.im = new Image(); this.im.src = PORTRAIT_BUST; }
-    return this.im.complete && this.im.naturalWidth ? this.im : null;
+    // (2026-12-13) The sheet is one huge picture, and the browser unpacked it (about 90 ms) in the frame someone first
+    // spoke, and could do it again for each new face. It is unpacked off to the side now, and kept.
+    if (!this.im) {
+      this.im = new Image();
+      const plain = () => { this.im.src = PORTRAIT_BUST; };
+      if (typeof createImageBitmap === 'undefined') plain();
+      else fetch(PORTRAIT_BUST).then(r => r.blob()).then(b => createImageBitmap(b)).then(b => { this.bm = b; }, plain);
+    }
+    return this.bm || (this.im.complete && this.im.naturalWidth ? this.im : null);
   },
   get(who, mood) {
     const key = who + '.' + mood;
@@ -66,10 +73,10 @@ const TalkBust = {
     if (!L || !im) return null;
     const W = this.W, H = this.H, col = Math.max(0, L.moods.indexOf(mood)), c = document.createElement('canvas');
     c.width = W + 2; c.height = H + 1;
-    const q = c.getContext('2d');
+    const q = c.getContext('2d', { willReadFrequently: true });          // (2026-12-13: made in plain memory, so the huge sheet never goes to the graphics card)
     // the outline: the cut-out in near-black, one pixel out each way, then the picture over it
     const sil = document.createElement('canvas'); sil.width = W; sil.height = H;
-    const sq = sil.getContext('2d');
+    const sq = sil.getContext('2d', { willReadFrequently: true });
     sq.drawImage(im, col * W, L.row * H, W, H, 0, 0, W, H);
     sq.globalCompositeOperation = 'source-in'; sq.fillStyle = '#0b0809'; sq.fillRect(0, 0, W, H);
     for (const [dx, dy] of [[0, 1], [2, 1], [1, 0]]) q.drawImage(sil, dx, dy);

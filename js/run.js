@@ -305,7 +305,7 @@ const Run = {
     if ((s.act || 1) > 1 && typeof actField === 'function') def.field = actField(s, kind);          // (v0.47.0) acts 2 and 3 have their own places
     if (enc.field && typeof FIELDS !== 'undefined' && FIELDS[enc.field]) def.field = enc.field;          // an encounter can name its own place (the Bell Wardens: the Abbey)
     if (enc.cqPicks) def.cqPicks = enc.cqPicks.slice();          // (plan 45) the three of his weapons they asked the Collector for
-    if (typeof ACTS !== 'undefined' && ACTS[s.act] && ACTS[s.act].rule) def.rule = ACTS[s.act].rule;          // (plan 27 step 6) the act's rule: Static on the Storm Ridge
+    if (typeof ACTS !== 'undefined' && ACTS[s.act] && ACTS[s.act].rule && !enc.calm) def.rule = ACTS[s.act].rule;          // (plan 27 step 6) the act's rule: Static on the Storm Ridge (plan 48: enc.calm, the one night there is no storm)
     def.act = typeof actNo === 'function' ? actNo(s) : s.act || 1; def.area = typeof areaOf === 'function' ? areaOf(s) : 1;          // (v0.66.0: area 2's acts count 1 to 3 again, with def.area)
     // (plan 16, monsters learn) old monsters have learned moves in later acts (js/foes/learn-moves.js)
     startRunFight(this.dress(def), (s.seed * 131 + s.n * 7919) >>> 0, this.mods(), kind);

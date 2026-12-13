@@ -8,7 +8,7 @@ can start it in another chat. Make it similar to the plan that we used for this 
 everyone. This plan says "she" until a look is picked, and two of the three looks could go either way.
 
 **2026-12-13: this is now two bosses.** The user picked two looks from the second sheet. The Shrouded Man keeps the sword, the wing and the
-change (plan 48, being built). The Saint is a boss of her own, later. Where he is met, his scene, music and rewards are still the ones here.
+change (plan 48, built and in the game). The Saint is a boss of her own, later. Where he is met, his scene, music and rewards are still the ones here.
 
 **The idea in one line:** *her sword is in five pieces. Halfway through the fight they leave the sword and become her wing.*
 

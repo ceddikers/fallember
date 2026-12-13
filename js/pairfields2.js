@@ -193,7 +193,10 @@ FIELDS.flowerfield = {
       if (big > 1) { c.put(x - 2, y, packRGB(...D)); c.put(x + 2, y, packRGB(...W)); c.put(x, y - 2, packRGB(...W)); c.put(x + 1, y - 1, packRGB(...W)); }
     }
     S.bg = c.done(); S.front = ffFront(c);
-    // the hills and the tree, on their own, to go over the sky and the sun every frame
+  },
+  // the hills and the tree, on their own, to go over the sky and the sun every frame (2026-12-13: made when first drawn,
+  // as the field itself may be painted by js/fieldwork.js's worker)
+  hills(c, H0 = FLF.horizon) {
     const hc = document.createElement('canvas'); hc.width = c.W; hc.height = c.H;
     const hg = hc.getContext('2d'), img = hg.createImageData(c.W, c.H), P = new Uint32Array(img.data.buffer);
     const hp = (x, y, hex) => { x += c.M; y += c.M; if (x >= 0 && y >= 0 && x < c.W && y < c.H) P[y * c.W + x] = PK(hex); };
@@ -244,6 +247,7 @@ FIELD_ANIM.flowerfield = {
       for (let i = 0; i < 12; i++) { const an = i / 12 * TAU + t * 0.08; g.beginPath(); g.moveTo(FLF.sunX, sy); g.lineTo(FLF.sunX + Math.cos(an - 0.05) * 420, sy + Math.sin(an - 0.05) * 420); g.lineTo(FLF.sunX + Math.cos(an + 0.05) * 420, sy + Math.sin(an + 0.05) * 420); g.fill(); }
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     }
+    if (!FLF.hills) FIELDS.flowerfield.hills(fieldCanvas());
     if (FLF.hills) { g.imageSmoothingEnabled = false; g.drawImage(FLF.hills, -Stage.M, -Stage.M); }
     // the field: warmer as the light comes; dark as the sun stands behind them (they go to black shapes against it)
     if (k > 0.5) { g.globalAlpha = 0.12 * Math.min(1, (k - 0.5) / 2.5); g.fillStyle = '#ffb080'; g.fillRect(-8, H0, AW + 16, AH - H0 + 8); }

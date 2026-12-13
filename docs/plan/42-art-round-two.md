@@ -32,7 +32,7 @@ Each is drawn, filmed frame by frame (tools/mkstrip.py), and shown for approval.
 | B5 | effects C13-C15, wingbeat D12, tusker D13 | Ash and embers, the wound in the sky, the Duskwing's wingbeat, the Tusker's charge |
 | B6 | place mood sheets | The town, the abbey, the hollow and the torn sky painted in code in their light and colours |
 | B7 | hero-two-swords | Drawn when area 3 gives him the second sword (not before) |
-| B8 | dragon-concepts | C picked and built 2026-12-12 (js/foes/dragon.js); its motion awaits a verdict |
+| B8 | dragon-concepts | C built 2026-12-12, then turned down for the Black Sun (plan 25); its code was deleted 2026-12-13 |
 
 ## Waiting on the user
 

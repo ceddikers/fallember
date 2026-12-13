@@ -291,8 +291,9 @@ function toggleFullscreen() {
 function lockEsc() { try { if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {}); } catch (e) {} }
 function unlockEsc() { try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch (e) {} }
 document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) lockEsc(); else unlockEsc(); });
-// (v0.32.0) the game goes quiet while the page is hidden (Settings.bgMute), and comes back with it
-function bgMute() { const ac = Sfx.ac; if (!ac) return; if (document.hidden && Settings.bgMute) ac.suspend(); else if (ac.state === 'suspended') ac.resume(); }
+// (v0.32.0) the game goes quiet while the page is hidden, and comes back with it, if the player asked for that
+// (2026-12-13: Settings.bgQuiet, off unless chosen; it was bgMute, on by default, so old saves start at the new default)
+function bgMute() { const ac = Sfx.ac; if (!ac) return; if (document.hidden && Settings.bgQuiet) ac.suspend(); else if (ac.state === 'suspended') ac.resume(); }
 function resize() {
   const c = App.canvas, dpr = window.devicePixelRatio || 1;
   c.width = Math.max(1, Math.round(window.innerWidth * dpr)); c.height = Math.max(1, Math.round(window.innerHeight * dpr));
@@ -341,12 +342,14 @@ function talkTick() {
 }
 function fastForward(F) {
   if (!App.actHeld || !F || Menu.mode || LevelShow.on || Options.open || Tutorial.on()) return false;
-  const a = F.act;
-  return !!(F.over || !a || a.done || (a.blows && a.blows.length && a.blows.every(b => b.grade)));
+  return !pressesDue(F);
 }
+// an attack is under way that still has a press (or a block) to come
+function pressesDue(F) { const a = F.act; return !(F.over || !a || a.done || (a.blows && a.blows.length && a.blows.every(b => b.grade))); }
 function frame(now) {
   requestAnimationFrame(frame);
   try { frameBody(now); } finally { uikitFrameEnd(); }
+  if (typeof FieldWork !== 'undefined') FieldWork.frame();          // (2026-12-13) the fields, painted off to the side
 }
 function frameBody(now) {
   let dt = (now - App.last) / 1000;
@@ -362,22 +365,21 @@ function frameBody(now) {
   // A hidden tab, an open window or a stall pauses the fight: a press is never judged against a clock
   // that jumped. Short slow frames are caught up in full, so the clock keeps real time.
   // (2026-12-10) and a window that lost focus (a screenshot tool over it, another window clicked)
-  if (document.hidden || App.blurred || Options.open || Glossary.open || Confirm.open || App.hold || dt > 0.25 || dt < 0) dt = 0;
+  // (2026-12-13, the user: "can make it so music and the game doesnt freeze when tabbed out") only a fight with a press
+  // coming waits now, the rest goes on (Away, js/away.js)
+  if ((typeof Away === 'undefined' ? document.hidden || App.blurred : Away.holds()) || Options.open || Glossary.open || Confirm.open || App.hold || dt > 0.25 || dt < 0) dt = 0;
   clearBars();
   UI.keyHits = [];          // (v0.56.0) the key buttons are found again as this frame draws them
   uikitFrameStart();          // (plan 40) and the new interface's pointing areas
   talkTick();          // (v0.56.0)
   if (App.screen !== 'fight') {
-    App.wall += dt; renderRun();
+    App.wall += dt; if (typeof Away === 'undefined' || !Away.blind()) renderRun();
     if (App.screen === 'run' && RunUI.travel && App.wall - RunUI.travel.t0 >= RunUI.travel.end) RunUI.arrive();          // (v0.84.0) the walk to a stop ends here too, drawn or not
-    // (v0.57.1) on a quiet screen (nothing pressed for a second), paint a field not painted yet, one every 1.5 s, so
-    // the way into a fight in a new place doesn't stall on it
-    if (!App.warmDone && dt > 0 && App.wall - (App.keyAt || 0) > 1 && App.wall - (App.warmAt || 0) > 1.5 && !Options.open) { App.warmAt = App.wall; App.warmDone = !Stage.warmOne(); }
-    return;
+    return;          // (2026-12-13: the fields painted ahead here stopped every cutscene for half a second, over and over: js/fieldwork.js now)
   }
+  if (App.fresh > 0) { dt = Math.min(dt, 1 / 60); if (--App.fresh === 0 && App.freshDo) { const f = App.freshDo; App.freshDo = null; f(); } }          // (introSounds)
   const F = App.F;
   // the fight clock runs at the view's rate: real time, except in a counter's slow motion
-  if (App.fresh > 0) { dt = Math.min(dt, 1 / 60); if (--App.fresh === 0 && App.freshDo) { const f = App.freshDo; App.freshDo = null; f(); } }          // (introSounds)
   const ff = fastForward(F) ? FF_RATE : 1;          // (v0.56.0) Space held where nothing can be pressed
   App.wall += dt; App.acc += dt * View.rate(F.t + App.acc) * ff;
   while (App.acc >= STEP) { F.step(); App.acc -= STEP; }
@@ -393,7 +395,7 @@ function frameBody(now) {
   Coach.update(F);          // (v0.59.0) a new member's lesson, in their first fight
   Menu.update();
   View.update(t);
-  render(t);
+  if (typeof Away === 'undefined' || !Away.blind()) render(t);
 }
 
 // Between a run's fights: the stage, dimmed, under the run's screens.
@@ -450,6 +452,8 @@ function render(t) {
   if (!App.noHud) { MageFx.drawUI(t); PartyFx.drawUI(t); }
   HeroFx.drawUI(t);
   if (!App.noHud && !Options.open && !Glossary.open) Tips.draw();
+  // (2026-12-13) another window is in front and an attack wants a press: the fight waits, and says so
+  if (!App.noHud && typeof Away !== 'undefined' && Away.holds()) uiText('Waiting for you. Click here to go on.', AW / 2, 190, { font: 'M', n: 1, color: HY.cream, edge: 'line', align: 'center' });
   if (Glossary.open) Glossary.draw();
   if (Options.open) Options.draw();
   if (Confirm.open) Confirm.draw();          // (v0.56.0)
@@ -687,7 +691,7 @@ function drawHud(t) {
   const ks = View.kinSay;
   // (plan 18, stranger) what an enemy says out loud: over it, in its colour, for a while (View.sayLines)
   if (typeof inkBenchDraw === 'function') inkBenchDraw(View, t);          // (plan 44) the Seal's blow to the bench
-  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const p = View.toUI(View.of(s.u).x, s.u.y - (ART[artOf(s.u.kind)].tall || 60) - 8), sy = p.y > 100 && p.y < 172 ? (s.plain ? Math.min(AH - 46, View.toUI(View.of(s.u).x, s.u.y + 12).y) : 174) : p.y;          /* (2026-12-12: her Echo's line goes under her feet; at 174 it ran across her face) */ const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6; uiText(q, Math.max(hw, Math.min(AW - hw, p.x)), sy, { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
+  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const p = View.toUI(View.of(s.u).x, s.u.y - (ART[artOf(s.u.kind)].tall || 60) - 8), sy = p.y > 100 && p.y < 172 ? (s.plain ? Math.min(AH - 46, View.toUI(View.of(s.u).x, s.u.y + 12).y) : 174) : p.y;          /* (2026-12-12: her Echo's line goes under her feet; at 174 it ran across her face) */ const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6, up = View.sayLines.slice(0, View.sayLines.indexOf(s)).filter(o => o.u === s.u && t >= o.t0 && t < o.t0 + o.life).length; /* (2026-12-13: two at once stand one over the other, they were printed on the same spot) */ uiText(q, Math.max(hw, Math.min(AW - hw, p.x)), sy - up * 11, { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
   if (ks && t >= ks.t0 && t < ks.t0 + 2.2) { const p = View.toUI(View.of(ks.u).x, ks.u.y - (KIN_WORD[ks.u.kind] && KIN_WORD[ks.u.kind].cut ? 37 : 40)), T = KINDLE[ks.u.kind].tones; uiText('"' + ks.text + '"', p.x, p.y, { color: T[1], edge: 'line', align: 'center' }); }
   lowHpEdge(t);
   if (Menu.mode && !F.over) Menu.draw(t);
@@ -737,6 +741,7 @@ function drawHud(t) {
     : kind ? 'Press as each blow lands'
     : enemyTurn && a.move.calm ? ''          // (plan 30, Quickscale) a turn with no blow in it
     : enemyTurn && party ? `${(typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind]) || 'It'} goes for ${a.blows[a.bi] && a.blows[a.bi].def.crash ? 'all of you at once' : a.target.kind === 'hero' ? 'the hero' : 'the ' + a.target.name.toLowerCase()}  ·  Space: block  ·  Shift: dodge`
+    : enemyTurn && a.move.hint ? a.move.hint          // (plan 46) a move whose perfect block does something else
     : enemyTurn ? 'Space: block  ·  block every blow clean to counter  ·  Shift: dodge' : '';
   // (v0.30.2: centred in the room right of the party's panel, so a long hint no longer runs over its gauges)
   // (a long move hint wraps, its last line on the usual row and the rest above it)
@@ -1077,12 +1082,17 @@ function unitStatuses(F, u) {
   if (typeof ceStatuses === 'function') ceStatuses(F, u, add);          // (plan 25, the Cloud Eel) how many loops are down
   if (typeof tnStatuses === 'function') tnStatuses(F, u, add);          // (plan 25, the Thunder Knight) how near the storm is
   if (typeof lcStatuses === 'function') lcStatuses(F, u, add);          // (plan 25, the Scaled Lancer) his breaths, and whose cloak is pinned
+  if (typeof shrStatuses === 'function') shrStatuses(F, u, add);          // (plan 48, the Shrouded Man) how many pieces of his sword are open
   if (typeof hkStatuses === 'function') hkStatuses(F, u, add);          // (plan 25, the Hoard Keeper) what has been caught, its swords, its shell
   if (typeof tmStatuses === 'function') tmStatuses(F, u, add);          // (plan 25, the Brood Tamer and her drake) the chain, whole or snapped; who she has hooked
   if (typeof hoStatuses === 'function') hoStatuses(F, u, add);          // (plan 46, the Hush Owl) watching, watched, or it has lost them
   if (typeof bzStatuses === 'function') bzStatuses(F, u, add);          // (plan 25, Brazier Bearer) Stoked
   if (typeof ntStatuses === 'function') ntStatuses(F, u, add);          // (plan 46, the Eel-Netter) tied together, and who holds the rope
   if (typeof syStatuses === 'function') syStatuses(F, u, add);          // (plan 46, the Sawyers) whose grip is going, who is winding up, who has the file
+  if (typeof krStatuses === 'function') krStatuses(F, u, add);          // (plan 46, the Keg Runner) kegs left, powder on the floor, a crawler that ate one
+  if (typeof flkStatuses === 'function') flkStatuses(F, u, add);          // (plan 46, the Swarm) a cloud, a shape or scattered; the dark; the ring round a moth
+  if (typeof wickStatuses === 'function') wickStatuses(F, u, add);          // (plan 46, the Lamplighter) the flames on his pole; a lit moth
+  if (typeof toadStatuses === 'function') toadStatuses(F, u, add);          // (plan 46, the Coal Toad) what's in its mouth; hiccups
   if (typeof whStatuses === 'function') whStatuses(F, u, add);          // (plan 30, Ember Whelp) its hot throat, its hiccups
   if (u.bleed && u.bleed.n > 0) add('bleed', u.bleed.n, u.bleed.dmg);          // (v0.30.4: on either side)
   if (typeof ikStatuses === 'function') ikStatuses(F, u, add);          // (plan 44, the Ink Master) strokes of wet ink by a fighter; her seal's block out
@@ -1937,7 +1947,7 @@ const Options = {
     { label: 'Back to town', tab: 'practice', only: () => App.screen === 'fight' && !App.runKind, get: () => '', step() { Options.open = false; Sfx.play('uiBack'); leavePractice(); }, hint: 'Leave this fight for town (T).' },
     { label: 'Motion', tab: 'display', get: () => (Settings.motion === 'reduced' ? 'Reduced' : 'Full'), step() { Settings.motion = Settings.motion === 'reduced' ? 'full' : 'reduced'; }, hint: 'Reduced: menus appear at once, and the camera shakes less.' },
     { label: 'Controls', tab: 'help', get: () => '', step() { Controls.open = true; Controls.row = 0; Controls.wait = false; }, hint: 'Choose your own keys.' },
-    { label: 'Mute in background', tab: 'sound', get: () => (Settings.bgMute ? 'On' : 'Off'), step() { Settings.bgMute = !Settings.bgMute; }, hint: 'Silence the game while you are in another tab or window.' },
+    { label: 'Mute in background', tab: 'sound', get: () => (Settings.bgQuiet ? 'On' : 'Off'), step() { Settings.bgQuiet = !Settings.bgQuiet; }, hint: 'Silence the game while you are in another tab.' },
     { label: 'Fullscreen', tab: 'display', get: () => (document.fullscreenElement ? 'On' : 'Off'), step() { toggleFullscreen(); }, hint: 'Fill the screen (F). Esc stays in the game; hold Esc to leave.' },
     { label: 'Glossary', tab: 'help', get: () => '', step() { Options.open = false; Glossary.show(); }, hint: 'Every effect and battle rule, explained (G).' },
     { label: 'Close', tab: null, get: () => '', step() { Options.open = false; }, hint: '' },
@@ -2356,8 +2366,8 @@ function boot() {
   // Shift held down (a spell chosen with it is cast blind)
   window.addEventListener('keydown', e => { if (e.key === 'Shift') App.shift = true; }, true);
   window.addEventListener('keyup', e => { if (e.key === 'Shift') App.shift = false; }, true);
-  window.addEventListener('blur', () => { App.shift = false; App.actHeld = false; App.blurred = true; });
-  window.addEventListener('focus', () => { App.blurred = false; });          // (2026-12-10: the fight waits while the window is away)
+  window.addEventListener('blur', () => { App.shift = false; App.actHeld = false; App.blurred = true; if (typeof Away !== 'undefined') Away.mark(); });
+  window.addEventListener('focus', () => { App.blurred = false; if (typeof Away !== 'undefined') Away.mark(); });          // (2026-12-10: the fight waits while the window is away; 2026-12-13: js/away.js says when)
   window.addEventListener('keydown', e0 => {
     // (v0.33.0) the Controls screen hears the raw key; everywhere else a bound key is read as its action's usual one
     if (!e0.pad) App.padUsed = false;          // (v0.56.0: a real key: the hints show keys again)
@@ -2367,7 +2377,7 @@ function boot() {
     if (!e0.pad && (e0.metaKey || e0.ctrlKey || e0.altKey) && e0.key !== 'Meta' && e0.key !== 'Control' && e0.key !== 'Alt') return;
     const e = { code: e0.pad ? e0.code : keyFrom(e0.code), repeat: e0.repeat, timeStamp: e0.timeStamp, key: e0.key, preventDefault: () => e0.preventDefault() };
     if (e.code !== e0.code) e0.preventDefault();
-    App.keyAt = App.wall;          // (v0.57.1) when a key was last pressed (fields are painted ahead only on a quiet screen)
+    App.keyAt = App.wall;          // (v0.57.1) when a key was last pressed
     if (ACT_KEYS.has(e.code) && !e.repeat) { App.actHeld = true; App.actDownAt = App.wall; }          // (v0.56.0: held, it speeds up the waiting parts)
     if (e.repeat) { if (ACT_KEYS.has(e.code) || e.code.startsWith('Arrow')) e.preventDefault(); return; }
     Sfx.start();
@@ -2446,6 +2456,7 @@ function boot() {
     if (LevelShow.on) { LevelShow.click(...artXY(e), e.button); return; }
     Menu.update();
     if (Menu.mode) { Menu.click(...artXY(e), e.button); App.mouseMenu = true; return; }
+    if (typeof Away !== 'undefined' && Away.justBack()) return;          // (2026-12-13) a click on the window only brought it back
     if (e.button === 0) gamePress('act', e.timeStamp);
     else if (e.button === 2) gamePress('dodge', e.timeStamp);
   });
@@ -2495,7 +2506,7 @@ function boot() {
       padSend('keydown', code); padSend('keyup', code);
     }
   }, { passive: false });
-  document.addEventListener('visibilitychange', () => { App.last = performance.now(); });
+  document.addEventListener('visibilitychange', () => { App.last = performance.now(); if (typeof Away !== 'undefined') Away.mark(); });
   setInterval(padPoll, 4);          // (v0.33.0) a gamepad, read often so its presses keep their timing
   newFight();
   Title.open();                  // the game opens on the title picture (2026-12-05), then the town's street; the Gate starts a run

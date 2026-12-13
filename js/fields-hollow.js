@@ -12,6 +12,7 @@ const HOLLOW_BASKETS = [[44, 268, 12], [598, 274, 13], [142, 215, 6], [236, 208,
 const HOLLOW_HOT = [];          // the edges of the swords that glow in his last stage: x, y, when (0..1)
 const hollowTop = ([x, b, r]) => ({ x, y: b - Math.round(r * 1.25) });
 FIELDS.hollow = {
+  keep: [HOLLOW_HOT],          // (2026-12-13) a list its painting fills (js/fieldwork.js brings it over)
   name: 'The Hollow', sun: { x: HOLLOW_WOUND[0], y: HOLLOW_WOUND[1] }, sunCol: [255, 150, 120], amb: [0.76, 0.56, 0.54], lanterns: [],
   lit: {
     key: { dir: [0.2, 0.85, -0.35], col: [255, 140, 120], k: 0.9 },

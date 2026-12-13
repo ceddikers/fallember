@@ -29,8 +29,11 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 - **Area 2 songs:** written but not heard yet (plan 09).
 
 ## New common enemies (plan 46)
-- **The Sawyers** (plan 46, 3.3), built 2026-12-13: films in docs/look/foes/common46. Sounds unheard.
-- **The Hush Owl's and the Eel-Netter's sounds** are unheard. Both foes were approved 2026-12-13.
+- **The Keg Runner's sounds** are unheard. He was approved 2026-12-13.
+- **The Swarm's sounds** are unheard. It was approved 2026-12-13.
+- **The Lamplighter's sounds** are unheard. He was approved 2026-12-13.
+- **Ember Hills' three** (Coal Toad, Stilt Walker, Hollow Mail): looks approved 2026-12-13, being built.
+- **The Hush Owl's, the Eel-Netter's and the Sawyers' sounds** are unheard. All three were approved 2026-12-13.
 - Mistpine's three looks were approved to build from on 2026-12-13. The other nine designs have no drawings yet.
 
 ## Road bosses (plan 44)
@@ -45,8 +48,11 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 - **Plan 44 section 1's calls:** where each one lives, how hard they are, and one gun in the world.
 
 ## The Shrouded Man (plan 48)
-- **The look was picked 2026-12-13** (second on one-wing-looks-2.png), and that he hardly speaks. His body, moves and the change are being
-  built; each is filmed for a verdict.
+- **His body, moves and The Last Star are approved** (2026-12-13, after the glass breaking: "yeah thats it, puttem in").
+- **A Clear Night, built the same day, waits for a verdict:** the scene on the Storm Ridge and its three choices, the place, the Five-Piece Sword,
+  his three boons and the Road Star (names are stand-ins), the stars in the sky that keep score, and how hard he is after "bump up damage numbers
+  cause its an optional boss". Play him: tools/playroad.html?event=nightman.
+- **Unheard:** his sounds and both songs ("A Clear Night", "One Wing"; tools/music.html).
 - **The Saint** (third on the same sheet) is her own boss, later, and needs a new sheet that sets her further apart from him.
 
 ## Party and gear

@@ -9,7 +9,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fr-'));
 const ch = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--allow-file-access-from-files', '--mute-audio', '--window-size=1280,720', '--force-device-scale-factor=1',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', page], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const bye = c => { try { ch.kill(); } catch (e) {} setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} process.exit(c); }, 1500); };
+const bye = c => { try { ch.kill(); } catch (e) {} setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); } catch (e) {} process.exit(c); }, 1500); };
 (async () => {
   let ws = null;
   for (let i = 0; i < 60 && !ws; i++) { await sleep(1000); try { const L = await (await fetch(`http://127.0.0.1:${port}/json`)).json(), p = L.find(x => x.type === 'page' && x.url.startsWith('file:')); if (p) ws = p.webSocketDebuggerUrl; } catch (e) {} }

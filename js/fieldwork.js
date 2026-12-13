@@ -1,0 +1,91 @@
+'use strict';
+// (2026-12-13) The fields are painted off to the side. The user: "the cutscenes like often freeze every few frames".
+// A field takes 0.3 to 1.9 s to paint, all in one go. Since v0.57.1 the game painted the ones not seen yet whenever no
+// key had been pressed for a second, one every 1.5 s, so that fights wouldn't stall on them. A cutscene is exactly that:
+// nobody presses anything, and the picture stopped dead at every field.
+//
+// Now a worker (its own thread) runs the same painting code and hands the finished pictures over, so the game never waits.
+// This file is both halves: the page's, and the worker's (no document there).
+// Opened by a double-click (file://) a browser won't let a worker load the scripts. There the fields are painted one at a
+// time in the instant the doors of a screen change have met: the dark lasts a little longer, and no moving picture stops.
+//
+// A field whose painting fills a list outside FIELDS[id] (js/fields-hollow.js) names it in FIELDS[id].keep = [list], so
+// that comes over too. A field made in a file not matched by SRC below is simply painted the old way, when first used.
+
+if (typeof document === 'undefined') {
+  // ---------------------------------------------------------------- the worker
+  self.window = self;
+  self.document = { createElement: () => new OffscreenCanvas(1, 1), addEventListener() {} };
+  // the rest of the game isn't here: what the pair scenes' files touch as they load (their moves, the view) is a thing that
+  // takes anything and does nothing
+  const none = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? function* () {} : none), set: () => true, apply: () => none, construct: () => none, has: () => true });
+  for (const k of ['MOVES', 'View', 'KITS', 'Fx', 'HeroFx', 'SOUNDS', 'Sfx', 'App', 'Lens']) self[k] = none;
+  const errs = [];
+  self.onmessage = e => {
+    const m = e.data;
+    if (m.src) { for (const s of m.src) try { importScripts(s); } catch (err) { errs.push(s.split('/').pop() + ': ' + err.message); } return; }
+    const id = m.id;
+    try {
+      const F = typeof FIELDS !== 'undefined' && FIELDS[id];
+      if (!F) throw new Error('no such field here' + (errs.length ? ' (' + errs.join('; ') + ')' : ''));
+      const text = v => { try { return JSON.stringify(v); } catch (err) { return null; } };
+      const was = {}; for (const k in F) if (typeof F[k] !== 'function') was[k] = text(F[k]);
+      Stage.field = null; Stage.use(id);
+      const C = Stage.cache[id], props = {};
+      for (const k in F) if (k !== 'keep' && typeof F[k] !== 'function' && text(F[k]) !== was[k]) props[k] = F[k];          // what painting wrote on the field: its lanterns, its lights, a sky mask
+      const pic = c => { c.getContext('2d'); return c.transferToImageBitmap(); }, bg = pic(C.bg), front = pic(C.front);
+      delete Stage.cache[id];
+      self.postMessage({ id, bg, front, wounds: C.wounds, props, keep: F.keep || null }, [bg, front]);
+    } catch (err) { self.postMessage({ id, fail: err.message }); }
+  };
+} else {
+  // ---------------------------------------------------------------- the page
+  globalThis.FieldWork = {
+    SRC: /\/(core|pix|stage|fields[^/]*|fieldlight|pair[^/]*)\.js/,          // what the painting needs (a script that fails there is passed over)
+    w: null, state: 'off', busy: null, failed: {}, me: document.currentScript ? document.currentScript.src : '',
+
+    // once the player has pressed something (the pages that only test the game never do)
+    start() {
+      if (this.state !== 'off') return;
+      this.state = 'doors';
+      if (!/^https?:/.test(this.me) || typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return;
+      try {
+        this.w = new Worker(this.me);
+        this.w.onmessage = e => this.take(e.data);
+        this.w.onerror = () => { this.w = null; this.busy = null; this.state = 'doors'; };
+        this.w.postMessage({ src: [...document.scripts].map(s => s.src).filter(s => this.SRC.test(s)) });
+        this.state = 'worker'; this.next();
+      } catch (e) { this.w = null; this.state = 'doors'; }
+    },
+    // the fields not painted yet, this act's first
+    left() {
+      const A = typeof actOf === 'function' && typeof Run !== 'undefined' && Run.s ? actOf(Run.s) : null, L = A ? [A.field, A.elite, A.bossField] : [];
+      return [...new Set(L.concat(Object.keys(FIELDS)))].filter(id => FIELDS[id] && !Stage.cache[id]);
+    },
+    next() {
+      if (!this.w || this.busy) return;
+      const id = this.left().find(k => !this.failed[k]);
+      if (id) { this.busy = id; this.w.postMessage({ id }); }
+      else { this.w.terminate(); this.w = null; this.state = 'doors'; }          // all done: anything it couldn't paint waits for a door
+    },
+    take(m) {
+      this.busy = null;
+      if (m.fail) { this.failed[m.id] = m.fail; console.warn('field ' + m.id + ' not painted aside: ' + m.fail); }
+      else if (!Stage.cache[m.id]) {          // (the game may have needed it first, and painted it itself)
+        const F = FIELDS[m.id], pic = b => { const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); return c; };
+        Object.assign(F, m.props);
+        if (m.keep && F.keep) m.keep.forEach((v, i) => { F.keep[i].length = 0; for (const q of v) F.keep[i].push(q); });
+        Stage.cache[m.id] = { bg: pic(m.bg), front: pic(m.front), wounds: m.wounds };
+      }
+      if (m.bg) { m.bg.close(); m.front.close(); }
+      this.next();
+    },
+    // after each frame: without a worker, one field in the frame the doors have just met (nothing is moving to be stopped)
+    doorWas: false,
+    frame() {
+      if (this.state === 'off' && Sfx.ac) this.start();
+      const shut = !!UIA.wipeSnap, met = this.doorWas && !shut; this.doorWas = shut;
+      if (met && this.state === 'doors' && this.left().length) Stage.warmOne(this.left()[0]);
+    },
+  };
+}

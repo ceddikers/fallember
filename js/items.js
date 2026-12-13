@@ -74,7 +74,7 @@ const DROP_TABLE = {
 };
 // (2026-12-13) Every weapon of the steppe wants one of these enemies' epic parts. At 2% each, whole runs of area 2 beat the
 // dragon with their blueprints in hand and nothing made (tools/autorun.html?area=2).
-const STEPPE_FOES = ['jackal', 'beetle', 'ashwalker', 'gleaner', 'kite', 'ram', 'rodbearer', 'whelp', 'brazier'];
+const STEPPE_FOES = ['jackal', 'beetle', 'ashwalker', 'gleaner', 'kite', 'ram', 'rodbearer', 'whelp', 'brazier', 'coaltoad'];
 const dropRow = (kind, tier) => DROP_TABLE[tier === 'normal' && STEPPE_FOES.includes(kind) ? 'steppe' : tier];
 // Playing well raises the odds, so the reward follows the hands and not only the dice:
 const DROP_SKILL = {

@@ -22,6 +22,7 @@ const ARCHER_NOTES = {
   hunterNest: "I tracked her for weeks and I never found where she went at night.",
   whelp: "You can see the fire in its throat before it breathes. Hit it there cleanly three times and it gets hiccups and burns itself.",
   brazier: "It carries the fire around and feeds it to the little dragons. If there's one next to it, that one's about to breathe on you.",
+  coaltoad: "Look at its throat and you'll know what's coming next. Hit it as hard as you can while its mouth is full. If you only tap it, it spits right away.",
   pilgrim: "Any wind at all will blow the ash off him. I'd do it early, because it gets a lot harder to hurt him and then there's the lightning.",
   tamer: "You can hear what the drake's going to do. It's one crack for a bite, two for fire, three for the tail, and she whistles for the wings.",
   drake: "He only moves when she tells him to, until the chain breaks. After that I couldn't tell you what he'll do.",

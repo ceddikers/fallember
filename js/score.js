@@ -17,7 +17,7 @@
 // takes what it needs from it inside its own function scope, so nothing collides with the game's globals.
 // js/music.js decides which song should play; Score loads what it needs, plays it, and moves between songs.
 
-const SCORE = { packs: 'music/packs/', ahead: 0.6, fade: 2.2, rate: 32000, level: 1, bust: '' };   // bust: appended to pack urls so a new build's samples aren't served from the cache
+const SCORE = { packs: 'music/packs/', ahead: 0.9, aheadAway: 2.5, fade: 2.2, rate: 32000, level: 1, bust: '' };   // bust: appended to pack urls so a new build's samples aren't served from the cache
 const SONGS = {};
 
 const Mu = (() => {
@@ -168,8 +168,10 @@ const Score = {
     const files = window.SAMPLE_BUNDLE.files, inst = f.split('/')[0];
     if (!files[f]) { if (!this.pack[inst]) this.pack[inst] = this.script(SCORE.packs + inst + '.js' + SCORE.bust).finally(() => { delete this.pack[inst]; }); await this.pack[inst]; }
     if (!files[f]) throw new Error('missing ' + f);
-    const b = atob(files[f]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
-    delete files[f];
+    const text = files[f]; delete files[f];
+    // (2026-12-13) the browser's own reader where it has one: a letter at a time held up a frame for each recording
+    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(text).buffer;
+    const b = atob(text), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
     return u.buffer;
   },
   // The compiled events of a song (or its rise), cached
@@ -205,16 +207,19 @@ const Score = {
       }
     }));
   },
+  isReady: {},          // (2026-12-13) the songs found ready: it is asked several times a frame, and looked through every recording each time
   ready(id) {
     if (!this.index || !SONGS[id]) return false;
+    if (this.isReady[id]) return true;
     for (const inst of this.instsOf(id)) for (const s of (this.index[inst] || { notes: [] }).notes) if (!this.buf[s.f]) return false;
-    return true;
+    return (this.isReady[id] = true);
   },
   // Lets go of samples no song in `keep` uses
   release(keep) {
     if (!this.index) return;
     const used = new Set(); for (const id of keep) for (const inst of this.instsOf(id)) for (const s of (this.index[inst] || { notes: [] }).notes) used.add(s.f);
     for (const f in this.buf) if (!used.has(f)) delete this.buf[f];
+    this.isReady = {};
   },
 
   // ---------------------------------------------------------------- the hall
@@ -387,7 +392,7 @@ const Score = {
   // Lays the notes of the next moment; call it often (each frame in the game)
   update() {
     if (!this.ac) return;
-    const until = this.ac.currentTime + SCORE.ahead, now = this.ac.currentTime;
+    const until = this.ac.currentTime + (document.hidden ? SCORE.aheadAway : SCORE.ahead), now = this.ac.currentTime;
     if (this.cur) { if (this.cur.rise) this.run(this.cur.rise, until); this.run(this.cur, until); }
     this.old = this.old.filter(P => {
       if (now < P.dieAt) { if (P.part !== 'song' || now < P.dieAt - 0.5) this.run(P, Math.min(until, P.dieAt)); return true; }

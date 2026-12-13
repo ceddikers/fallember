@@ -137,7 +137,7 @@ it isn't watching can't miss, and if it lands from behind its head it's a sure c
 
 ### 3.3 The Sawyers
 
-**Built 2026-12-13, verdict pending** (js/foes/sawyers-moves.js, sawyers.js, sawyers-fx.js). As built: hitting the same
+**Built and approved 2026-12-13** (js/foes/sawyers-moves.js, sawyers.js, sawyers-fx.js). As built: hitting the same
 sister twice running makes both fall and pushes their turn back 0.8, and then they can't be tipped over again until
 they have made a move or two. Melee hits the big one, ranged hits the thin one, a pair move hits both. Two pines stand
 on the stage from the start, so Timber can be used twice a fight. The fight with a Tusker has its own scale (hp 0.8,
@@ -555,8 +555,9 @@ Each one: look approved, then body and life, then moves filmed one at a time, th
 1. **Looks for Mistpine's three.** Drawn 2026-12-13, waiting on a verdict: docs/look/foes/common46/mistpine-looks.png, from
    `tools/mistpine-concept.js` and `mistpine2-concept.js` (viewer: `tools/mistpine.html`).
 2. **Mistpine:** Hush Owl, Eel-Netter, Sawyers. The act with the least in it, and the one the player meets soonest.
-3. **Hollowdeep:** Keg Runner, Swarm, Lamplighter.
-4. **Ember Hills:** Coal Toad, Stilt Walker, Hollow Mail.
+3. **Hollowdeep:** Keg Runner, Swarm, Lamplighter. Looks approved 2026-12-13, Lamplighter built and approved 2026-12-13 (js/foes/lamplighter*.js, names start with `wick`; `tools/film.html?fight=lamplighterAct`, `lampMothAct`), Swarm built and approved 2026-12-13 (js/foes/swarm*.js, names start with `flk`; `tools/film.html?fight=swarm`, `swarmMoth`, `swarmAct`), Keg Runner built and approved (js/foes/kegrunner*.js, names start with `kr`):
+   docs/look/foes/common46/hollowdeep-looks.png, from `tools/hollowdeep-concept.js` (viewer: `tools/hollowdeep.html`).
+4. **Ember Hills:** Coal Toad, Stilt Walker, Hollow Mail. Looks approved 2026-12-13: docs/look/foes/common46/emberhills-looks.png, from `tools/emberhills-concept.js` (viewer: `tools/emberhills.html`).
 5. **Ash Flats:** Doorman, Strider.
 6. **Storm Ridge:** the Cairn.
 7. Every act's win rates measured again (area 1: plan 36's table; area 2: tools/area2bal.js).

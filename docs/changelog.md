@@ -4,6 +4,75 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="lamplighter"></a>
+## After v0.89.0: the Lamplighter (2026-12-13)
+
+Plan 46's man with the pole, in act 3's fights with a Lantern Moth, a Rockjaw or the Swarm. The last of Hollowdeep's three.
+
+- **His pole holds up to three flames**, and each makes his attacks 10% harder. Gold ones are his. Blue ones he took off you: one good
+  effect (Haste, Protect, Regen...), or 1 Focus if you have none. A taken effect works for him while it burns on his pole.
+- **Getting them back:** block every hit of an attack perfectly and one flies home; daze or beat him and they all do. Any water spell puts
+  one out. With none left he loses a turn lighting his pole again. Small blue flames over the party show what he could take.
+- Moves: Snuff, House Rules (one turn, then the pole comes round through everyone), Back of the House (hooks whoever stands furthest
+  back), Light the Way (a row of flames on the floor that stands up), Striking a Match, Good Evening (lights a moth's lantern: it hangs
+  low, then its next Lantern Drop hits 40% harder).
+- He lights a lamp over the stage as he comes in, and it goes out with him.
+- tools/film.html: `&lights=mage:haste+regen` gives fighters good effects (write + as %2B); `&wicks=own,haste` sets his flames.
+
+<a id="swarm"></a>
+## After v0.89.0: the Swarm (2026-12-13)
+
+Plan 46's bats, in act 3's fights alone and with a Lantern Moth. 240 bats, each flying to its own place, so every shape pours into the next.
+
+- **You can't punch a cloud:** a one-hit move does a quarter of its damage, two hits half, three or more all of it. While it holds a shape
+  (after the Hand or the Jaw) the next move does full damage. Block a whole attack perfectly and it scatters and loses a turn.
+- Moves: the Hand, the Jaw, the Wheel, Lights Out (covers the lamp; the next attack comes in the dark), Round the Lamp (guards a moth).
+- tools/film.html: `&emove=a,b` forces one move, then another.
+
+<a id="clear-night"></a>
+## After v0.89.0: A Clear Night, the Shrouded Man on the road (2026-12-13)
+
+The user, after the glass breaking: "yeah thats it, puttem in". Plan 48, step 5. Play him: tools/playroad.html?event=nightman (level 14, all
+five joined; no save is read or written). The scene on its own: tools/clearnight.html.
+
+- **Where.** On the Storm Ridge, from the fifth row of the map on, once the dragon has been beaten and all five are along. The first time is
+  certain; after that about every second run.
+- **The scene (js/scene-clearnight.js).** The rain stops in the air, the cloud opens on a sky full of stars, and when they look down again he is
+  on the road. Go through him (the fight); walk past him (one blow, blocked as the fifth piece of his sword shuts); or turn back.
+- **The place (js/fields-ridgenight.js), "The Eye of the Storm".** The storm goes on all round it. No Static in this fight (enc.calm, js/run.js).
+- **What he gives (js/nightman.js).** The Five-Piece Sword for the hero (each ally's turn opens a piece, up to 5; his next attack does 12% more
+  for each) and a Heartstone, two Heartstones after that. One of three boons: Make a Wish, Falling Star, Last Piece. For blocking him as they walk
+  by: the Road Star. Missing the block costs everyone 10% HP. Losing to him ends the event, not the run.
+- **He keeps score in the sky.** Every fight leaves a star over the road, gold for won and red for lost. Fifteen of them make a wing.
+- **Music (js/songs/boss-shroud.js):** "A Clear Night" (one voice, a low organ, a figure of five notes), nothing at all while the sword breaks,
+  then "One Wing" from the moment the wing opens.
+- **A lesson from the healer** the first time his sword stands open.
+- **How hard.** The user: "bump up damage numbers cause its an optional boss". 24000 HP, 150 Strength, 126 Magic, stagger 70 (they were 14000, 62, 50 and 60).
+  Auto-battle at level 14 in base gear with no boons wins 0% at 60% timing, 53% at 80%, 87% at 90% and 97% at 95%.
+- The move lines of his that ran under the party's panel are shorter. tools/playroad.html plays music now.
+
+<a id="shrouded-man"></a>
+## After v0.89.0: the Shrouded Man (2026-12-13)
+
+The first of plan 48's two bosses: body, twelve moves, the change at 60%, entrance, fall, sounds, his rule, icon, glossary entry, enemy move
+lines and auto-battle. Watch him with tools/film.html?fight=shroudAct (&shrwing=1 starts him after the change).
+
+- **His rule: the sword shuts.** He has no turn of his own. What the party does shuts the five open pieces of his sword, and he goes for
+  whoever shuts the last one (docs/plan/48-the-shrouded-man.md, section 2).
+- **Every swing redone** after the user's "a bit weak, clunky/not hitting their mark": the blade is in them when the blow lands, the swing goes
+  on through, one sweep of night behind it instead of five rings, and he no longer floats home.
+- **He no longer walks** (the user: "he shouldnt have the dorky walk up"). He comes over a pool of night, low and fast, then upright and drifting.
+- **Which One rebuilt** ("just go all out with coolness"): three of him circle one fighter and come through them; every cut opens at once.
+  Walks Past is now called Passes By.
+- **The Last Star has a real ending** ("choreographed better, i want more moves"): five different cuts as he takes his sword back piece by
+  piece, each one leaving a crack across the whole sky; then one cut with the giant; and on the last clack of the sword shutting, the night
+  breaks along all of them (js/foes/shroud-last.js). It does about as much damage as before. Then ("maybe the final slash can break it a bit
+  quicker? the movement of the pieces feels slow") the night breaks right on the last clack and the pieces burst away in about half a second.
+  Then ("a few more hits with an even more epic climax"): three giant cuts on everyone, and a last one with a sword as long as the sky. About
+  7% more damage than before if nothing is blocked. Then ("i want the glass breaking to look a little more epic but otherwise so good") the
+  night shatters into about two hundred tumbling pieces instead of sliding apart in slabs, with glitter after and a sound of its own.
+- His wing is kept between frames, so it costs a third less to draw.
+
 <a id="mage-keys"></a>
 ## After v0.89.0: the mage's keys (2026-12-13)
 
@@ -63,31 +132,6 @@ clicking battle to the zoom in to the screen breaking is a bit weird, can we smo
 - Fixed: the old cuts were slicing a picture of the empty field, because the walk ended halfway through drawing the map.
 - The opening's clock skips the two frames a fight takes to load, so it doesn't jump ahead of its sounds. New sound: introBurn, unheard.
 
-<a id="area2-full-runs"></a>
-## After v0.89.0: whole runs of area 2 (2026-12-13)
-
-The autopilot now plays area 2 from end to end: tools/autorun.html?area=2&skill=0.6&n=8 (tools/autorun-area2.js). It starts as a save that
-has just cleared area 1 (level 8, all five, rare gear at +2). After a lost run it uses the Forge and sets out again from the act it reached.
-
-**What it turned up, fixed**
-- **Levels fell behind.** A party that never lost reached the dragon at level 10; the fight is built for 13. Area 2's enemies now give twice
-  the experience (LV_XP_AREA in js/levels.js), and parties get there at 11 to 13.
-- **Steppe weapons couldn't be made.** Each needs a part that dropped 2% of the time. Area 2's common enemies now drop their epic part 8%
-  of the time and their rare one 25% (2% and 15% before; DROP_TABLE.steppe in js/items.js). A clear run now pays for about one or two pieces.
-- The test pages had lost some of the game's files, the dragon's among them. node tools/syncpages.js makes them match index.html again.
-
-**After the changes** (one save's way to clearing the area; wins / tries at each boss)
-
-| Timing | Saves that cleared it | Runs it took | Rival 2 alone | Rival 2 with the party | The nest | The Black Sun |
-|---|---|---|---|---|---|---|
-| 40% | 2 of 5 in 8 runs | 2 and 4 | 0/5 | 5/9 | 5/5 | 2/7 |
-| 50% | 6 of 6 | 1 to 3 | 3/6 | 3/4 | 6/8 | 6/8 |
-| 60% | 6 of 6 | 2 to 4 | 5/6 | 1/1 (7/7 when always picked) | 6/8 | 6/11 |
-| 80% | 8 of 8 | 1 | 8/8 | | 8/8 | 8/8 |
-
-The 40% row was run before the drop change. No errors in the game, and no fight or screen that can't be left. At 40% the bot should take the
-party against the rival: alone it won 2 of 41.
-
 <a id="perfect-second-spin-2026-12-13"></a>
 ## After v0.89.0: a PERFECT level gets a second spin (2026-12-13)
 
@@ -126,6 +170,71 @@ All of it is in js/levels.js (LevelShow); the lessons are in js/coach.js and the
 - **Odds** for a good player, modelled on the game's own code: the +4 about 3 times in 10 (the old strip: more than 9 in 10). Aiming for a
   3 pays more on average (2.4 against 1.9). The timing setting makes the bright number wider and the wheel slower, or the other way on Strict.
 
+
+<a id="area2-full-runs"></a>
+## After v0.89.0: whole runs of area 2 (2026-12-13)
+
+The autopilot now plays area 2 from end to end: tools/autorun.html?area=2&skill=0.6&n=8 (tools/autorun-area2.js). It starts as a save that
+has just cleared area 1 (level 8, all five, rare gear at +2). After a lost run it uses the Forge and sets out again from the act it reached.
+
+**What it turned up, fixed**
+- **Levels fell behind.** A party that never lost reached the dragon at level 10; the fight is built for 13. Area 2's enemies now give twice
+  the experience (LV_XP_AREA in js/levels.js), and parties get there at 11 to 13.
+- **Steppe weapons couldn't be made.** Each needs a part that dropped 2% of the time. Area 2's common enemies now drop their epic part 8%
+  of the time and their rare one 25% (2% and 15% before; DROP_TABLE.steppe in js/items.js). A clear run now pays for about one or two pieces.
+- The test pages had lost some of the game's files, the dragon's among them. node tools/syncpages.js makes them match index.html again.
+
+**After the changes** (one save's way to clearing the area; wins / tries at each boss)
+
+| Timing | Saves that cleared it | Runs it took | Rival 2 alone | Rival 2 with the party | The nest | The Black Sun |
+|---|---|---|---|---|---|---|
+| 40% | 2 of 5 in 8 runs | 2 and 4 | 0/5 | 5/9 | 5/5 | 2/7 |
+| 50% | 6 of 6 | 1 to 3 | 3/6 | 3/4 | 6/8 | 6/8 |
+| 60% | 6 of 6 | 2 to 4 | 5/6 | 1/1 (7/7 when always picked) | 6/8 | 6/11 |
+| 80% | 8 of 8 | 1 | 8/8 | | 8/8 | 8/8 |
+
+The 40% row was run before the drop change. No errors in the game, and no fight or screen that can't be left. At 40% the bot should take the
+party against the rival: alone it won 2 of 41.
+
+
+<a id="no-freezes"></a>
+## After v0.89.0: scenes no longer freeze, and the game goes on when you tab out (2026-12-13)
+
+You said: "the cutscenes like often freeze every few frames - can we fix that? also can make it so music and the game doesnt freeze when
+tabbed out".
+
+**Why scenes froze.** Whenever no key had been pressed for a second, the game painted one background it hadn't shown yet, so that fights
+wouldn't stall on it later. Each takes 0.3 to 1 second or more, and the picture stood still meanwhile. In a scene nobody presses keys, so
+it happened every 2 seconds until all 25 were done.
+
+- **Backgrounds are painted on a thread of their own (js/fieldwork.js).** All 25 come out pixel for pixel the same, moving parts too.
+  Opened by a double-click the browser doesn't allow that, so there one is painted each time the doors close between two screens
+  (that dark lasts up to a second longer, for the first 20 or so).
+- **Faces in the talk boxes** are unpacked ahead. The first line of talk used to stop the picture for about 0.1 s.
+- **Music:** recordings are read faster, and notes are laid 0.9 s ahead (was 0.6), so a slow moment no longer cuts the song.
+
+Times the picture stood still for more than 0.1 s, in 18 to 30 s of each scene (real page, music on, a busy machine; the first moment,
+as the page has only just loaded, left out):
+
+| Scene | Before | Now |
+|---|---|---|
+| The Collector | 9 | 0 |
+| The opening | 19 | 0 |
+| Meeting the rival | 19 | 0 |
+| Meeting the duelist | 14 | 0 |
+| The stranger | 10 | 0 |
+| The Ink Master | 9 | 0 to 2 |
+| The shrine | 11 | 0 |
+| Six-Shot | 9 | 1 |
+
+**Tabbed out (js/away.js).** Music, scenes, talk, the town and fights go on in real time, in another tab or with another window in front.
+- A fight you play by hand goes on up to the next attack that needs a press, then waits for you there.
+- Auto-battle still leaves the presses to you. It waits 5 seconds (time for a screenshot), then plays on without them, so those attacks
+  are weak and enemy hits land in full. (You were asked if it should wait instead: "No, keep playing".)
+- Scenes still wait at each line unless Auto text is on.
+- "Mute in background" in Options is now off by default, for everyone. Turn it on for silence.
+
+To check: a scene on your own screen; tab out during a scene, a fight and an auto-battle, and listen for gaps in the music.
 
 
 <a id="area2-rewards"></a>
@@ -875,7 +984,7 @@ come in the Yard.
 - The old boss kits: the new Bell Wardens, Stranger and Bearer are built on top of them.
 - The Doom and Shell statuses: Shell is used by one of plan 33's new moves. Doom is hidden from the glossary now
   anyway.
-- Old songs and `builds/`: your call.
+- Old songs: your call. (`builds/` was deleted 2026-12-13.)
 - `js/duskwing2.js` and `tools/sfx-old.js`: tool pages still load them.
 
 `node tools/check.js` gives the same output before and after.

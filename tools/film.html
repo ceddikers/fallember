@@ -264,6 +264,15 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/sawyers-moves.js"></script>
 <script src="../js/foes/sawyers.js"></script>
 <script src="../js/foes/sawyers-fx.js"></script>
+<script src="../js/foes/kegrunner-moves.js"></script>
+<script src="../js/foes/kegrunner.js"></script>
+<script src="../js/foes/kegrunner-fx.js"></script>
+<script src="../js/foes/swarm-moves.js"></script>
+<script src="../js/foes/swarm.js"></script>
+<script src="../js/foes/swarm-fx.js"></script>
+<script src="../js/foes/lamplighter-moves.js"></script>
+<script src="../js/foes/lamplighter.js"></script>
+<script src="../js/foes/lamplighter-fx.js"></script>
 <script src="../js/foes/crawler2-moves.js?v=0.63.0"></script>
 <script src="../js/foes/crawler2-fx.js?v=0.63.0"></script>
 <script src="../js/foes/moth2-moves.js?v=0.63.0"></script>
@@ -279,6 +288,9 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/brazier-moves.js"></script>
 <script src="../js/foes/brazier.js"></script>
 <script src="../js/foes/brazier-fx.js"></script>
+<script src="../js/foes/coaltoad-moves.js"></script>
+<script src="../js/foes/coaltoad.js"></script>
+<script src="../js/foes/coaltoad-fx.js"></script>
 <script src="../js/foes/pilgrim.js"></script>
 <script src="../js/foes/pilgrim-fx.js"></script>
 <script src="../js/foes/tamer-moves.js"></script>
@@ -309,6 +321,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/shroud.js"></script>
 <script src="../js/foes/shroud-fx.js"></script>
 <script src="../js/foes/shroud2-fx.js"></script>
+<script src="../js/foes/shroud-last.js"></script>
 <script src="../js/foes/ram2-moves.js?v=0.63.0"></script>
 <script src="../js/foes/ram2-fx.js?v=0.63.0"></script>
 <script src="../js/foes/kite2-moves.js?v=0.63.0"></script>
@@ -399,13 +412,14 @@ if (ITM) {
 if (Q.get('aim')) { const i = F.living('hero').findIndex(u => u.kind === Q.get('aim')); if (i >= 0) F.aimRng = () => (i + 0.5) / F.living('hero').length; }
 View.reset(F); Fx.clear();
 // &emove=id: every enemy that has this attack always uses it (with &wait=1 the hero only defends)
-const EM = Q.get('emove');
-if (EM) for (const k in KITS) if ((KITS[k].moves && KITS[k].moves.includes(EM)) || (typeof learnAll === 'function' && learnAll(k).includes(EM))) KITS[k].ai = () => EM;          // (plan 16, monsters learn: a learned move too)
+const EMS = (Q.get('emove') || '').split(','), EM = EMS[0]; let EMN = 0;          // (plan 46) &emove=a,b: first a, then b
+if (EM) for (const k in KITS) if ((KITS[k].moves && KITS[k].moves.includes(EM)) || (typeof learnAll === 'function' && learnAll(k).includes(EM))) KITS[k].ai = () => EMS[Math.min(EMN++, EMS.length - 1)];          // (plan 16, monsters learn: a learned move too)
 // (plan 25) &estance=id: every enemy starts in that stance (to film a move made from it, e.g. the Rod Bearer's swing from rbHot)
 // (plan 44) &ink=2,1,3: the party starts with that many strokes of wet ink on each, in order (the bench after them); &inkred=1: red ones
 if (Q.get('ink')) { Q.get('ink').split(',').forEach((n, i) => { const u = F.units.filter(q => q.side === 'hero').concat(F.bench || [])[i]; for (let k = 0; u && k < +n; k++) inkAdd(F, u, Q.get('inkred') === '1'); }); F.events.length = 0; }
 // (plan 44) &inkhalf=1: the Ink Master past half health (red ink); =2: and on the paper already; &redmove=1: her next moves are painted red
 if (Q.get('inkhalf')) for (const u of F.units) if (u.kind === 'inkmaster') { u.mem.red = u.mem.scrolled = true; u.mem.redNow = Q.get('redmove') === '1'; if (Q.get('inkhalf') === '2') u.mem.paperAt = -9; }
+if (Q.get('shrwing')) for (const u of F.units) if (u.kind === 'shroud') { u.shrWing = true; if (Q.get('shrwing') === '2') u.mem.lastStar = true; }          // (plan 48) the Shrouded Man after his change
 // (plan 44) &aimat=1.2,3.4: the player aims at the enemy between those seconds; &missat=1: the enemy has just missed (Six-Shot looks at his pistol)
 if (Q.get('aimat') || Q.get('missat')) { const [a0, a1] = (Q.get('aimat') || '9e9,9e9').split(',').map(Number), m0 = num('missat', 9e9), up0 = View.update; let done = false; View.update = function (t) { for (const v of this.vis) if (v && v.u.side === 'enemy') { v.ikAimTest = v.sxAimTest = t >= a0 && t < a1; if (!done && t >= m0) { done = true; v.sxMiss = t; } } return up0.apply(this, arguments); }; }
 if (Q.get('estance')) for (const u of F.units) if (u.side === 'enemy' && !u.passive) u.stance = Q.get('estance');
@@ -442,8 +456,14 @@ if (Q.get('first') && !F.script) { const b = F.units.find(u => u.kind === Q.get(
 if (Q.get('ehp')) for (const u of F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * num('ehp', 1)));
 // (2026-12-11) &slot4=1: a fourth of the party (withParty puts them on the mage's spot) stands behind, to film four together
 if (Q.get('slot4')) { const H = F.units.filter(u => u.side === 'hero'); if (H[3]) { H[3].x = H[0].x - 72; H[3].y = H[0].y + 2; if (H[3].hx !== undefined) H[3].hx = H[3].x; View.reset(F); } }
+if (Q.get('powder')) { const u = F.units.find(u => u.kind === 'kegrunner'); if (u) { F.krPowder = { by: u.id, t: F.t }; fightEmit(F, 'krPowder', { unit: u }); } }          // (plan 46) &powder=1: the Keg Runner's powder is already on the floor
+if (Q.get('lights')) for (const L of Q.get('lights').split(',')) { const [k, ids] = L.split(':'), h = F.units.find(u => u.kind === k); if (h) for (const id of ids.split('+')) if (id === 'haste') h.haste = 9; else if (id === 'bless') h.bless = 9; else fightAfflict(F, h, id, { n: 9 }); }          // (plan 46) &lights=mage:haste+regen,hero:protect: they start with those good effects
+if (Q.get('first')) for (const u of F.units) if (u.side === 'enemy') u.next = u.kind === Q.get('first') ? Math.min(...F.units.map(o => o.next)) - 1 : 1e6;          // (plan 46) &first=coaltoad: of the enemies, only this one acts, and before anybody
+if (Q.get('burnon')) { const u = F.units.find(q => q.kind === Q.get('burnon')); if (u) { burnPlace(F, u); if (F.act && F.act.id === 'toadRock') fightStart(F, F.act.actor, 'toadLick', F.act.target); } }          // (plan 46) &burnon=hero: the ground under them is burning already
+if (Q.get('gob')) for (const u of F.units) if (u.swallows || (KITS[u.kind] && KITS[u.kind].swallows)) { const [w, n] = Q.get('gob').split(':'), o = w === 'friend' ? F.units.find(q => TOAD_EATS.includes(q.kind)) : null; u.gob = { what: w, n: +n || 1, t: 0, pal: o ? o.id : undefined }; if (F.act && F.act.actor === u && F.act.toadG) { u.gob.going = true; F.act.toadG = u.gob; } if (o) { o.off = o.toadIn = true; o.next = 1e9; } }          // &gob=fire:2|rock|ash|friend: what's in the Coal Toad's mouth already
+if (Q.has('wicks')) for (const u of F.units) if (u.kind === 'lamplighter') { const S = wickOf(u); S.f = []; for (const id of Q.get('wicks').split(',').filter(Boolean)) S.f.push(id === 'own' ? { id } : { id, n: 3, owner: F.units[1 % F.units.length].id }); wickKeep(F, u); }          // &wicks=own,haste: what burns on the Lamplighter's pole (empty: nothing)
 if (Q.get('wait')) F.units[0].next = 1e9;
-if (Q.get('wait') === 'all') for (const u of F.units) if (u.side === 'hero') u.next = 1e9;          // (plan 23) &wait=all: no one in the party takes a turn (to film a foe's moves)
+if (Q.get('wait') === 'all') for (const u of F.units) if (u.side === 'hero') u.next = 1e9; if (Q.get('wait') === 'all') for (const u of F.units) if (u.kind === 'shroud') { u.shrOpen = 0; u.mem.due = true; u.next = 0; }          // (plan 23) &wait=all: no one in the party takes a turn (to film a foe's moves)
 // &late=1: the enemies act first and the hero right after them, so an enemy's attack opens the film
 // with the turn strip as it is in a fight
 if (Q.get('late')) for (const u of F.units) if (u.side === 'hero') u.next = Math.min(...F.units.filter(u => u.side === 'enemy').map(u => u.next)) + 0.001 + u.id * 0.001;
@@ -638,6 +658,7 @@ if (REAL && !DUMP && i) {
   keep.getContext('2d').drawImage(sheet, 0, 0); sheet.width = W * Math.min(COLS, i); sheet.height = keep.height; sheet.getContext('2d').drawImage(keep, 0, 0);
 }
 { const pre = document.createElement('pre'); pre.id = 'log'; pre.textContent = LOG.join(' | '); document.body.appendChild(pre); }
+if (window.PERF) { const pre = document.createElement('pre'); pre.id = 'perf'; pre.textContent = JSON.stringify(PERF); document.body.appendChild(pre); }          // (plan 48) read by a script
 if (window.CAMLOG) { const pre = document.createElement('pre'); pre.id = 'camlog'; pre.textContent = JSON.stringify(CAMLOG); document.body.appendChild(pre); }
 if (JUMPS) { const pre = document.createElement('pre'); pre.id = 'jumps'; pre.textContent = JSON.stringify(JUMPS); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
 if (DUMP) { const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = DUMP.join(' '); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }

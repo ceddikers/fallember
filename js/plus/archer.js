@@ -99,7 +99,7 @@ Object.assign(MOVES.fallingStar, {
     if (m.who !== 'archer' || !m.blows.some(b => b.notch != null)) continue;
     if (m.hint) m.hint = m.hint.replace(/([Ll])et go as (it|the arrowhead) flares/, (s, l) => l + 'et go on the bright notch');
     // (main.js asks a move for its prompt line; the ultimate's cutscene has none)
-    if (!m.prompt) m.prompt = (a) => (a.move.ult || a.done ? '' : 'Hold Space or the left button to draw · let go on the bright notch');
+    if (!m.prompt) m.prompt = (a) => (a.move.ult || a.done ? '' : 'Hold Space or the left button to draw · let go as the shot meets its outline');
   }
 }
 
@@ -579,7 +579,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
     // (beside her head on the side she shoots toward, not over it: at the back of the party, with the camera in, over
     // her head is off the top of the screen; and clear of the line her arrows fly along)
     const v = View.of(a.actor), dir = View.dirOf(a.actor), an = View.toUI(a.actor.x + dir * 16, a.actor.y - (v.art.tall || 46) + 2);
-    const top = View.cueSpot();          // (v0.86.1: it stands still, with every other press cue)
+    const top = a.move.ult ? { x: View.cueSpot().x, y: 136 } : View.cueSpot();          // (v0.86.1: it stands still, with every other press cue; 2026-12-13: an ultimate's under its name)
     const held = b.holdT !== null && t >= b.holdT, rel = b.pressT != null && t >= b.pressT ? b.pressT : null, over = b.over != null && t >= b.over ? b.over : null;
     const g = b.grade, ok = g === 'clean' || g === 'good';
     // (it fades in as the draw begins, and out after the judgement)
@@ -601,14 +601,17 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
     uiBox(cL, by - 4, cR - cL + 1, 9, T[1]); uiBox(cL, by - 3, cR - cL + 1, 7, '#4e9a30');  // clean
     // the fill: dull until she is drawing on the key, then her green, brightest at its head; frozen where it was let go;
     // overdrawn, red and sliding back
-    let f = fillOf(b, rel != null ? rel : t), col = held ? T[3] : '#5a6a54', head = held ? T[4] : '#8a9a84';
+    let f = fillOf(b, rel != null ? rel : t), col = held ? shotLook(a).T[2] : '#5a6a54', head = held ? shotLook(a).T[4] : '#8a9a84';
     if (over != null) { const q = clamp((t - over) / 0.35, 0, 1); f = fillOf(b, over) * (1 - q * q); col = Math.floor(t * 16) % 2 ? '#ff7a5a' : '#c02a30'; head = '#ffd0c0'; }
     else if (!rel && !g && t > b.L + W.late * k) { f = fillOf(b, b.L + W.late * k); }
     const fx = X(f);
     if (fx > x0) { uiBox(x0, by - 2, fx - x0, 5, col); uiBox(x0, by - 2, fx - x0, 1, held || over != null ? '#ffffff' : '#6a7a64'); uiBox(fx - 1, by - 3, 2, 7, head); }
+    // (2026-12-13) what she shoots rides the fill to its own outline over the notch; the drawn part of the bar is its stuff too
+    const LK = shotLook(a), gy = by - 17;
+    if (LK.track && held && over == null && fx > x0) shotTrack(LK.track, LK.T, x0, fx, by, rel != null ? rel : t);
     // the notch: bright, ticked above and below, pulsing as the fill nears it
     const nx = X(n), near = !g && held && f > n * 0.55 ? Math.floor(t * 14) % 2 : 0;
-    uiBox(nx, by - 5, 1, 11, '#fff4dc'); uiBox(nx - 1, by - 9, 3, 2, near ? '#ffffff' : '#fff4dc'); uiBox(nx, by - 7, 1, 2, '#fff4dc');
+    uiBox(nx, by - 9, 1, 15, near ? '#ffffff' : '#fff4dc');
     uiBox(nx - 1, by + 8, 3, 2, near ? '#ffffff' : '#fff4dc'); uiBox(nx, by + 6, 1, 2, '#fff4dc');
     // let go: a mark where, gold on the notch, cream close, red off it; a flash on a clean one
     if (rel != null) {
@@ -616,6 +619,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
       uiBox(mx - 1, by - 8, 3, 1, c); uiBox(mx - 1, by + 8, 3, 1, c);
       if (g === 'clean' && since < 0.2) { uiBox(mx - 2, by - 6, 5, 13, '#fff4c8'); const r = Math.round(8 + since * 60); uiBox(mx - r, by - 1, 2 * r + 1, 1, since < 0.1 ? '#ffffff' : '#ffd27a'); }
     }
+    shotRide(LK, rel != null ? X(fillOf(b, rel)) : fx, nx, gy, t, { f, n, x0, all: a.blows.filter(q => q.input === 'hold').every(q => q.grade === 'clean') && b === a.blows.filter(q => q.input === 'hold').pop() ? a.blows.filter(q => q.input === 'hold').length : 0, held, over: over != null, near: !g && held && f > n * 0.8, gone: over != null || rel != null || (!!g && t > b.L), d: over != null ? t - over : rel != null ? t - rel : t - b.L, ok, clean: g === 'clean' });
     // the key, at the far end of the bar: down while held
     const lbl = typeof keyLabel === 'function' ? keyLabel('act') : 'SPACE', kw = Math.max(15, uiTextW(lbl, { font: 'M', n: 1 }) + 8), kx = dir > 0 ? X(1) + 8 : x0 - 8 - kw, dn = held && rel == null && over == null ? 1 : 0;
     const face = over != null ? '#e8503a' : rel != null ? (g === 'clean' ? '#ffd27a' : ok ? '#f4ecdc' : '#e8503a') : held ? '#d8f8c0' : '#f4ecdc';
@@ -624,7 +628,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
     uiText(lbl, kx + kw / 2, by + 3 + dn, { font: 'M', n: 1, color: '#1a1018', align: 'center' });
     // a miss, said plainly
     const word = over != null ? 'TOO LONG' : g === 'miss' && rel != null ? 'TOO SOON' : '';
-    if (word) uiText(word, bx, by - 13, { color: '#ff8a7a', edge: 'line', align: 'center', track: 1 });
+    if (word) uiText(word, bx, by - 28, { color: '#ff8a7a', edge: 'line', align: 'center', track: 1 });
     UI.g.restore();
     // a sound as it is let go on the notch
     if (rel != null && g === 'clean' && !b.notchHeard) { b.notchHeard = true; Sfx.play('ting', Math.max(0, rel - t)); }

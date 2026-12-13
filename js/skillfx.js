@@ -470,7 +470,8 @@ const ULT_SIGIL = 0.4;          // (v0.56.1) how long before Last Ember's fifth 
 const qteDone = q => (q.pressT !== null ? q.pressT : q.grade && q.at !== null ? q.at : null);   // (pressed, or missed)
 const qteWord = g => (g === 'clean' ? 'CLEAN' : g === 'good' ? 'GOOD' : g === 'wrong' ? 'WRONG' : 'MISS');
 function qteDraw(t, a, P, o0) {
-  const Q = a.move.qte || {}, style = Q.style || 'row', groups = Q.groups || P.map((_, i) => [i]), lead = Q.lead || 0.6;
+  // (2026-12-13) o0.hop: the mage's keys, in one level, wider row, with one ball of light hopping along them (cueHop)
+  const RS = o0.hop, Q = a.move.qte || {}, style = RS && Q.style !== 'stamp' ? 'row' : Q.style || 'row', groups = Q.groups || P.map((_, i) => [i]), lead = Q.lead || 0.6;
   const S = style === 'stamp' ? 24 : 19, POP = QTE_POP[style] === undefined ? 0.08 : QTE_POP[style];
   const cur = a.done ? null : P.find(q => qteDone(q) === null);
   let prevDone = a.t0, word = null, right = -1e9;
@@ -484,18 +485,20 @@ function qteDraw(t, a, P, o0) {
     if (t < show) break;
     const ds = B.map(qteDone), gDone = ds.every(d => d !== null) ? Math.max(...ds) : null, last = gi === groups.length - 1;
     // (a set done stays up a moment to show how it went, rising and flickering out, well before the next)
-    const hideAt = gDone === null ? Infinity : gDone + 0.3;
+    // (o0.hop: gone before the next set's first key comes up, never under it)
+    const nx = RS && gDone !== null && groups[gi + 1] && P[groups[gi + 1][0]];
+    const hideAt = gDone === null ? Infinity : Math.min(gDone + 0.3, nx ? Math.max(gDone + QTE_STEP, nx.L - lead - POP * (groups[gi + 1].length - 1)) : Infinity);
     if (gDone === null && a.done) break;
     prevDone = gDone;
     // where each key of the group stands
     const pos = j => QTE_POS[style] ? QTE_POS[style](j, n, o, B, a, S) : style === 'arc' ? (() => { const an = Math.PI * (1.08 + 0.84 * (n > 1 ? j / (n - 1) : 0.5)); return { x: o.at.x + ox + Math.cos(an) * 34, y: o.at.y + 20 + Math.sin(an) * 26 }; })()
       : style === 'ripple' ? { x: o.at.x + ox + (j - (n - 1) / 2) * (S + 3), y: o.at.y + (j % 2 ? 5 : -3) }
-      : { x: o.at.x + ox + (j - (n - 1) / 2) * (S + 5), y: o.at.y };
+      : { x: o.at.x + ox + (j - (n - 1) / 2) * (S + (RS ? 11 : 5)), y: o.at.y };
     const keysOver = [];                                                 // (the keys, drawn over all the frames)
     B.forEach((b, j) => {
       const appear = show + j * POP, p = pos(j), graded = b.grade && b.at !== null, ok = b.grade === 'clean' || b.grade === 'good';
       if (t >= appear) right = Math.max(right, p.x + (deck ? 8 : 0));
-      if (graded && t - b.at < 0.3 && (!word || b.at > word.b.at)) word = { b, ok, y: p.y };
+      if (graded && t - b.at < 0.3 && (!word || b.at > word.b.at)) word = { b, ok, y: p.y, x: RS ? pos(n - 1).x : null };
       if (t < appear || t >= hideAt) return;
       if (graded && gDone !== null && Math.floor((t - gDone) * 30) % 2 && t - gDone > 0.18) return;          // (goes out in a flicker)
       const x = Math.round(p.x), y = Math.round(p.y - (graded && gDone !== null ? (t - gDone) * 20 : 0)), now = b === cur;
@@ -528,17 +531,28 @@ function qteDraw(t, a, P, o0) {
         // touch that never came and pressed late. (Its starting size is the same as before.)
         // (plan 40) two ember blades close in from the sides at the frame's old rate (linear in the time left) and touch
         // the key's edges at its moment, exactly as the frame did
+        if (RS) return;          // (its moment is the ball's landing, below)
         const k = clamp((b.L - t) / lead, 0, 1);
         cueBlades(x, y, S, Math.ceil((style === 'arc' ? 10 : n > 1 ? 10 : 38) * k - 1e-9), { now: cueNow(a, b, t), next: now, deck });
       }
     });
     keysOver.forEach(d => d());
+    if (RS && a.actor.kind !== 'mage') { if (t < hideAt) (a.actor.kind === 'hero' ? cueEmber : cueGlide)(t, B.map(b => b.L), B.map((b, j) => pos(j)), S, lead, a, B); }          // (2026-12-13: Last Curtain, Daybreak)
+    else if (RS && !a.done && t < hideAt) { const c = B.find(b => b.L > t - 0.1) || B[n - 1]; const el = c.def.el || a.move.el || a.move.echo, id = a.id in HOP_LOOK ? a.id : Object.keys(HOP_LOOK).find(k => MOVES[k] === a.move); cueHop(t, B.map(b => b.L), B.map((b, j) => pos(j)), S, lead, el, HOP_LOOK[id] || HOP_EL[el] || 'wisp', B); }
+    // (2026-12-13) every press of the move clean: the whole row does one last thing together
+    if (RS && last && gDone !== null && P.every(q => q.grade === 'clean')) {
+      const one = n === 1, X = one ? [-24, 0, 24].map(dx => pos(0).x + dx) : B.map((b, j) => pos(j).x), y0 = pos(0).y, d = t - gDone - 0.04;
+      if (a.actor.kind === 'mage') { const id = a.id in HOP_LOOK ? a.id : Object.keys(HOP_LOOK).find(k => MOVES[k] === a.move); hopEnd(X.map((x, j) => { const el = B[one ? 0 : j].def.el, L = HOP_LOOK[id] || HOP_EL[el] || 'wisp', E = el || a.move.el || a.move.echo; return { x, y: y0 - Math.round(S / 2) - 1, look: L, T: E === 'fire' ? HOP_FIRE : L === 'wisp' ? MFX.wisp : mfxTones(E) }; }), d, t); }
+      else if (a.actor.kind === 'duelist') duelEnd('petals', X, y0, d);
+      else if (a.actor.kind === 'hero') {}          // (his are kept plain: js/heropress.js)
+      else if (d > 0 && d < SONG_END) songEnd('flare', X.map(x => ({ x, y: y0 + S / 2 + 11 })), d);
+    }
     if (o.pips && t < hideAt && cur && B.includes(cur)) {
       const m = P.length, i0 = P.indexOf(cur), py = Math.round(o.at.y + S / 2 + (style === 'arc' ? 26 : 5));
       for (let j = 0; j < m; j++) uiBox(Math.round(o.at.x - m * 3 + j * 6 + 1), py, 4, 2, j < i0 ? HY.hot[2] : j === i0 ? '#ffffff' : '#4a4048');
     }
   }
-  if (word) word.x = right;
+  if (word && word.x === null) word.x = right;
   // how the last key was judged, out to the side, clear of the closing frame
   if (word) cueWord(qteWord(word.b.grade), Math.round(word.x + 22), Math.round(word.y - 5), word.b.grade, t - word.b.at);
 }
@@ -1059,7 +1073,7 @@ const HeroFx = {
     const pv = a.partner && View.of(a.partner);          // (plan 24) a pair move: her keys come up over her
     const atFor = dash || pv ? B => (pv && B.some(b => b.def.pairRune != null) ? View.toUI(pv.x, pv.y + (pv.lift || 0) - (pv.art.tall || 40) - 16) : !dash || B.some(b => b.def.beat) ? null : View.toUI(st.x, a.actor.y - (v.art.tall || 40) - 16)) : null;
     // (v0.86.1) every key square stands at the one press place now (it used to ride on him, and pinning it took two fixes)
-    if (v && v.p) qteDraw(t, a, P.filter(b => b.def.notch == null), { at: View.cueSpot() });
+    if (v && v.p) qteDraw(t, a, P.filter(b => b.def.notch == null), (['mage', 'duelist', 'healer'].includes(a.actor.kind) || (a.actor.kind === 'hero' && typeof cueEmber === 'function')) && !a.move.pair ? { at: { x: View.cueSpot().x, y: 132 }, hop: true } : { at: View.cueSpot() });
     if (cur) {
       // (v0.70.2) a pair move's own cuts between the keys (the arrow hops, the flurry in the wave) keep the count of keys so far
       const cuts = P.filter(q => !q.def.beat), label = cur.input === 'auto' && a.partner ? `${U.a.move.ultWord || 'CUT'} ${Math.max(1, P.filter(q => q.L <= cur.L).length)} / ${P.length}`

@@ -510,14 +510,14 @@ const MageFx = {
   drawUI(t) {
     const F = App.F, a = F.act;
     if (!a || !this.caster(a.actor) || (a.move.kind !== 'cast' && !a.move.qKeys)) return;          // (v0.85.1: qKeys, her Q Q Q basic attack)
-    const V = View, v = V.of(a.actor), top = V.cueSpot();          // (v0.86.1: it stands still)
+    const V = View, v = V.of(a.actor), top = a.move.ally ? { x: 430, y: 152 } : { x: V.cueSpot().x, y: 132 };          // (v0.86.1: it stands still. 2026-12-13: a little lower than the others', for the light's hops over it; on a spell for her own side the camera comes in on her, under that spot, so its keys stand on the open ground to the right)
     const g = UI.g;
     // the spell's name
     const q0 = t - a.t0;
-    if (q0 < 2.4) uiText(a.move.name.toUpperCase(), top.x, top.y - 26, { color: HY.cream, edge: 'line', align: 'center', track: 1 });
+    if (q0 < 2.4) uiText(a.move.name.toUpperCase(), top.x, top.y + 25, { color: HY.cream, edge: 'line', align: 'center', track: 1 });
     const P = a.blows.filter(q => q.input !== 'auto');          // (v0.14.2: what lands by itself has no key)
     // (v0.15.3) the keys over her head, each spell in its own rhythm (moves.js qte; skillfx.js qteDraw)
-    qteDraw(t, a, P, { at: top, pips: true });
+    qteDraw(t, a, P, { at: top, hop: true });
   },
 };
 

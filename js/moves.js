@@ -138,7 +138,7 @@ const MOVES = {
   // still lands, weak and dull, and the combo goes on (noCut).
   lastEmber: {
     name: 'Last Ember', who: 'hero', reach: 56, cost: 6, delay: 1.8, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
-    hint: 'First press the two keys by him to charge. Then press each of the five cut keys as its square closes.',
+    hint: 'First press the two keys by him to charge. Then press each of the five cut keys as the ember lands on it.',
     note: 'Hits the targeted enemy. Hit both charge keys in time for full power.',
     // (dashAt: when he pushes off: after the charge)
     dashAt: 2.5,          // (v0.56.0: 0.5 s later, after the slower charge keys)

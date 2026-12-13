@@ -4,6 +4,7 @@ Things built or written that the user hasn't given a verdict on yet. When a verd
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
 ## Interface
+- The archer's, healer's and duelist's presses: each move has its own shape (changelog, #mage-keys). With the mage too: living shapes, a last flourish when every press is clean, misses that go wrong in their own way. The mage's are approved (2026-12-13).
 - **The second spin for a PERFECT level**, built 2026-12-13 (changelog #perfect-second-spin-2026-12-13): film shown, no word on its look yet.
 - **Risk it's two sounds** (the harder wheel coming up, a 0) are unheard. It, the campfire's Skills tile and the swap on the NEW SKILL card were approved 2026-12-13 (changelog #campfire-skills-2026-12-13).
 - **The level-up screen's six new sounds** are unheard. The screen and its wheel were approved 2026-12-13 ("looks amazing wow very satisfying").

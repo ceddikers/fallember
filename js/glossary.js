@@ -202,18 +202,18 @@ const GLOSSARY = [
   { tab: 'How to play', cat: 'Presses' },
   { id: 'kPress', name: 'Press', tag: 'PRESS', short: 'Press Space as each hit lands.',
     full: 'Press Space as each hit of the move lands. Watch the weapon, not the wind-up. Each move\'s menu row says which kind of press it uses.' },
-  { id: 'kHold', name: 'Hold and release', tag: 'HOLD', who: 'archer', short: 'Hold Space, let go as it flares.',
-    full: 'Hold Space while she draws the bow, and let go when the arrowhead flares. Some shots have a bright notch on the bar: let go right on it. Letting go too late is a miss.' },
-  { id: 'kCast', name: 'Cast', tag: 'CAST', who: 'mage', short: 'Press each key as its rune flares.',
-    full: 'Keys like Q, W, E and R show up around her book. Press each one when its rune flares. The better your timing, the stronger the spell. A wrong key makes it weaker but never stops it.' },
-  { id: 'kSweep', name: 'Sweep', tag: 'SWEEP', who: 'duelist', short: 'Press Q as the needle crosses the middle.',
+  { id: 'kHold', name: 'Hold and release', tag: 'HOLD', who: 'archer', short: 'Hold Space, let go as the shot meets its outline.',
+    full: 'Hold Space while she draws the bow, and watch the shot slide along the bar. Let go when it meets its outline. Letting go too late is a miss.' },
+  { id: 'kCast', name: 'Cast', tag: 'CAST', who: 'mage', short: 'Press each key as the light lands on it.',
+    full: 'Keys like Q, W, E and R show up around her book. A ball of light hops along them. Press each key as it lands. The better your timing, the stronger the spell. A wrong key makes it weaker but never stops it.' },
+  { id: 'kSweep', name: 'Sweep', tag: 'SWEEP', who: 'duelist', short: 'Press Q as the blade reaches its outline on the bar.',
     full: 'A needle sweeps across a bar. Press Q while it is inside the middle band: that is CLEAN, and leaves a Mark. Press while it is inside the tiny gold zone at the very center: that is PERFECT, and leaves a golden Mark, which counts as 2. Outside the band is GOOD or a MISS, and leaves no Mark.' },
   { id: 'kKeys', name: 'Key string', tag: 'KEYS', who: 'duelist', short: 'Press the keys in order before time runs out.',
     full: 'A row of keys shows up at the top. Press them in order before the bar runs out. Each right key adds to the move. A wrong key buzzes, but you can keep going.' },
   { id: 'kSong', name: 'Song', tag: 'SONG', who: 'healer', short: 'Listen, then ring the rhythm back.',
     full: 'The bell plays a short rhythm. Then press Space in the same rhythm from memory. Clean answers build Resonance.' },
-  { id: 'kSquares', name: 'Key squares', short: 'Press each key as its square closes on it.',
-    full: 'Ultimates show keys inside squares that shrink. Press each key when its square closes onto it. Some ultimates first ask for a key or two to charge up.' },
+  { id: 'kSquares', name: 'Key squares', short: 'Press each key as the moving shape lands on it.',
+    full: 'Most ultimates show a row of keys. A small shape moves along them, like an ember or a light. Press each key as it lands there. Some ultimates first ask for a key or two to charge up. Others give you all the keys at once: press them in order before the time runs out.' },
   { tab: 'How to play', cat: 'Your turn' },
   { id: 'ultimate', name: 'Ultimate', tag: 'ULT', short: 'A fighter\'s strongest move.',
     full: 'Each fighter carries one ultimate, their strongest move. It costs no Focus. It has its own ring by their HP bar. When the ring is full, the ultimate glows gold in the menu and says READY. Once the hero knows more than one ultimate, choose which he carries at the Gate, under Skills.' },
@@ -319,6 +319,8 @@ const GlossNote = {
     // (three or more met at once, as in the first lesson, make one note: "4 pages added to the Glossary")
     if (!this.cur && this.q.length) { this.cur = this.q.length > 2 ? this.q.splice(0).length : this.q.shift(); this.t0 = now; }
     if (!this.cur) return;
+    // (2026-12-13) never behind the keys of a move: it waits, or starts over once they are gone
+    if (App.screen === 'fight' && App.F && App.F.act && App.F.act.actor.side === 'hero' && (!App.F.act.done || App.F.t < App.F.act.lastL + 0.65)) { this.t0 = now; return; }
     const t = now - this.t0, life = 2.6;
     if (t > life) { this.cur = null; return; }
     const many = typeof this.cur === 'number', e = many ? { name: this.cur + ' pages' } : GLOSS[this.cur]; if (!e) { this.cur = null; return; }

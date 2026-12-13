@@ -45,6 +45,547 @@ function cueBlades(x, y, S, off, o) {
   if (o.next && !o.deck) { g.fillStyle = HOT[0]; g.fillRect(L + 3, y0 + 1, 1, h - 2); g.fillRect(Rr + 1, y0 + 1, 1, h - 2); }
 }
 
+// (2026-12-13, the user: "i also want the mage qte to be more clear, its a bit cluddered with where the telegraphs are",
+// then, of a bar rising to each key: "make the telegraph different") The mage's cue: one ball of her magic, in the spell's
+// element, drops onto the first key and hops along the row, landing on each key at that key's moment. It is the only thing
+// that moves, so there is one thing to watch, and a higher hop is a longer wait. (The blades above, two to a key, hid behind
+// the neighbouring keys.) L: the keys' moments. at: each key's middle. lead: how long the first drop takes.
+const HOP_FIRE = ['#3a0c10', '#b0402c', '#ff8a5a', '#ffd8a0', '#ffffff'];
+function hopAt(t, L, at, S, lead) {
+  const n = L.length, top = k => at[k].y - Math.round(S / 2) - 5;
+  if (t < L[0]) { const p = (t - L[0] + lead) / lead; return p < 0 ? null : { x: at[0].x - 22 * (1 - p), y: top(0) - 30 * (1 - p * p), p }; }
+  for (let k = 0; k < n - 1; k++) if (t < L[k + 1]) {
+    const w = L[k + 1] - L[k], p = (t - L[k]) / w;
+    return { x: lerp(at[k].x, at[k + 1].x, p), y: lerp(top(k), top(k + 1), p) - 4 * clamp(w * 62, 12, 28) * p * (1 - p), p, land: t - L[k] };
+  }
+  const d = t - L[n - 1];          // (the last one: a small hop up, and it is gone)
+  return d > 0.2 ? null : { x: at[n - 1].x + d * 30, y: top(n - 1) - 120 * d + 260 * d * d, land: d, out: d / 0.2 };
+}
+// (2026-12-13, the user: "can we stylize each of hers that way?") What hops is the spell's own: the same hops and the same
+// press on every spell, but its own small shape, tail and landing. The ultimate's changes with the element of each key.
+const HOP_LOOK = { wispBolts: 'wisp', frostLance: 'shard', hailbloom: 'flake', mend: 'drop', riptide: 'fish', stoneWard: 'stone', tailwind: 'leaf', stormLattice: 'spark', chainSpark: 'bolt', fireLark: 'lark' };
+const HOP_EL = { frost: 'flake', storm: 'spark', water: 'drop', earth: 'stone', wind: 'leaf', fire: 'lark' };
+// a small shape drawn a pixel at a time, then edged in ink all round, so it reads on any ground
+function hopPix(g, X, Y, paint) {
+  const M = new Map(), put = (x, y, c) => M.set((Math.round(y) + 40) * 100 + Math.round(x) + 40, c);
+  const line = (x0, y0, x1, y1, c) => { const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let k = 0; k <= n; k++) put(lerp(x0, x1, k / n), lerp(y0, y1, k / n), c); };
+  paint(put, line);
+  g.fillStyle = INK; for (const k of M.keys()) for (const d of [-1, 1, -100, 100]) if (!M.has(k + d)) g.fillRect(X + (k + d) % 100 - 40, Y + Math.floor((k + d) / 100) - 40, 1, 1);
+  for (const [k, c] of M) { g.fillStyle = c; g.fillRect(X + k % 100 - 40, Y + Math.floor(k / 100) - 40, 1, 1); }
+}
+// every pixel within r of the middle for which f(u, v) gives a colour: u runs along the way it faces (a), v across it
+function hopTurned(put, r, a, f) { const c = Math.cos(a), s = Math.sin(a); for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const q = f(x * c + y * s, y * c - x * s); if (q) put(x, y, q); } }
+// the shapes. T: the element's colours; a: the way it is going; t: the clock; b: hopAt (p: how far through this hop)
+const HOP_DRAW = {
+  // a little cold flame with two eyes, its tip streaming behind it
+  wisp(put, line, T, a, t) {
+    hopTurned(put, 8, a, (u, v) => { const w = u > 0 ? Math.sqrt(Math.max(0, 16 - u * u)) : 3.9 * (1 + u / 8) + Math.sin(t * 22 + u) * 0.35; return u > -8 && Math.abs(v) <= w ? (u < -4 ? T[1] : Math.abs(v) < w - 1.6 && u > -2 ? T[3] : T[2]) : 0; });
+    for (const x of [-2, 2]) for (const y of [-1, 0]) put(x, y, INK);
+    for (const x of [-3, 3]) put(x, 1, '#ff9ab8');
+  },
+  // a splinter of ice, point first, lit along one side
+  shard(put, line, T, a) { hopTurned(put, 8, a, (u, v) => { const w = u > 1 ? 2.9 * (1 - (u - 1) / 7) : 2.9 * (1 + (u - 1) / 6.5); return w > 0.2 && Math.abs(v) <= w ? (u > 5 || Math.abs(v) < 0.6 ? '#ffffff' : v < 0 ? T[3] : T[2]) : 0; }); },
+  // a snowflake, turning
+  flake(put, line, T, a, t) {
+    for (let k = 0; k < 6; k++) { const an = t * 2 + k * Math.PI / 3, c = Math.cos(an), s = Math.sin(an); line(0, 0, c * 5.5, s * 5.5, T[3]); for (const d of [-0.42, 0.42]) put(Math.cos(an + d) * 5, Math.sin(an + d) * 5, T[2]); put(c * 6.4, s * 6.4, '#ffffff'); }
+    for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) put(x, y, '#ffffff');
+  },
+  // a drop of water, round in front, drawn out behind
+  drop(put, line, T, a) { hopTurned(put, 8, a, (u, v) => { const w = u > 0 ? Math.sqrt(Math.max(0, 15 - u * u)) : 3.9 * Math.pow(Math.max(0, 1 + u / 8), 1.3); return w > 0.3 && Math.abs(v) <= w ? (v < -1 && u > -1 ? T[3] : v > 1.6 ? T[1] : T[2]) : 0; }); put(-1, -2, '#ffffff'); put(0, -2, '#ffffff'); put(-1, -1, '#ffffff'); },
+  // a small fish of water, leaping
+  fish(put, line, T, a, t) {
+    const wag = Math.sin(t * 26) * 0.9;
+    hopTurned(put, 9, a, (u, v) => {
+      if (u > -4 && u <= 6) { const w = 3.2 * Math.sqrt(Math.max(0, 1 - ((u - 1) / 5.2) * ((u - 1) / 5.2))); if (Math.abs(v) <= w) return v > 0.8 ? T[3] : v < -1.6 ? T[1] : T[2]; if (u > -1 && u < 2 && v < 0 && v > -w - 2 + Math.abs(u - 0.5)) return T[1]; }
+      return u <= -3 && u > -8 && Math.abs(v - wag * (-u - 3) / 4) <= (-u - 2.4) * 0.8 && Math.abs(v - wag) > (-u - 5) * 0.6 ? T[1] : 0;
+    });
+    const e = [Math.cos(a) * 4 + Math.sin(a), Math.sin(a) * 4 - Math.cos(a)]; put(e[0], e[1], '#ffffff');
+  },
+  // a block of stone with a rune cut in it, tumbling a quarter turn each hop
+  stone(put, line, T, a, t, b) {
+    const r = (b.p || 0) * Math.PI / 2;
+    hopTurned(put, 8, r, (u, v) => { if (Math.abs(u) > 4.6 || Math.abs(v) > 4.6) return 0; const d = Math.abs(u) + Math.abs(v); if (d > 1.4 && d < 3.1) return MFX.light[2]; return v < -3.2 || u < -3.4 ? T[4] : v > 3 || u > 3.4 ? T[1] : T[2]; });
+  },
+  // a leaf on the wind, tipping from side to side as it goes
+  leaf(put, line, T, a, t) { hopTurned(put, 8, a * 0.5 + Math.sin(t * 9) * 0.55, (u, v) => { const w = 3.4 * (1 - (u / 7) * (u / 7)); return u > -9 && u < -6 && Math.abs(v) < 0.6 ? T[1] : Math.abs(u) < 7 && Math.abs(v) <= w ? (Math.abs(v) < 0.6 ? T[1] : v < 0 ? T[3] : T[2]) : 0; }); },
+  // a ball of static: a white heart, with short bolts jumping off it
+  spark(put, line, T, a, t) {
+    const f = Math.floor(t * 18);
+    for (let k = 0; k < 4; k++) { const an = k * Math.PI / 2 + hash2(f, k, 61) * 1.4, r = 4.5 + hash2(f, k, 62) * 2.5, m = an + (hash2(f, k, 63) - 0.5) * 1.3; line(0, 0, Math.cos(m) * 3.4, Math.sin(m) * 3.4, T[3]); line(Math.cos(m) * 3.4, Math.sin(m) * 3.4, Math.cos(an) * r, Math.sin(an) * r, T[2]); }
+    for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x * x + y * y < 6) put(x, y, x * x + y * y < 3 ? '#ffffff' : T[3]);
+  },
+  // a bolt of lightning, the way it is drawn on a sign, point first
+  bolt(put, line, T, a) {
+    const P = [[9, -1], [-1.5, 3.6], [-0.5, 0.8], [-9, 1.6], [1.5, -3.6], [0.5, -0.8]];
+    const inside = (x, y) => { let r = false; for (let i = 0, j = 5; i < 6; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) r = !r; return r; };
+    hopTurned(put, 10, a, (u, v) => (inside(u, v) ? (inside(u, v - 1) && inside(u, v + 1) ? '#ffffff' : v > 0 ? T[2] : T[3]) : 0));
+  },
+  // a small bird of flame, wings beating, its tail a lick of fire
+  lark(put, line, T, a, t) {
+    const up = Math.sin(t * 30), tl = Math.sin(a) * 2.5;
+    line(-8, -tl * 1.2, -3, 0, T[1]); line(-7, 1 - tl, -3, 1, T[2]);
+    for (let y = -2; y <= 2; y++) for (let x = -3; x <= 3; x++) if (x * x / 11 + y * y / 5 <= 1) put(x, y, y < 0 ? T[2] : T[3]);
+    for (let y = -1; y <= 1; y++) for (let x = 3; x <= 5; x++) if ((x - 4) * (x - 4) + y * y < 2.2) put(x, y - 2, T[2]);
+    put(6, -2, '#ffe08c'); put(4, -2, INK);
+    for (let k = 0; k < 5; k++) { const y = -1 - up * (5 - k * 0.3); line(-2 + k * 0.6 - 1, -1, -3 + k * 0.5, y, k < 2 ? T[1] : k < 4 ? T[2] : T[3]); }
+  },
+};
+// how it lands on a key: d seconds after, on the middle of the key's top edge (x, y); w: half the key's width. Over in a moment
+// and always above or beside the letter, never on it
+const HOP_LAND = 0.26;
+function hopLand(g, look, T, x, y, w, d, seed) {
+  const e = d / HOP_LAND, q = easeOut(e), px = (a, b, c, s = 1) => { g.fillStyle = c; g.fillRect(Math.round(a), Math.round(b), s, s); };
+  g.save(); g.globalAlpha = e < 0.5 ? 1 : 2 - e * 2;
+  if (look === 'shard') for (let k = -3; k <= 3; k++) {          // ice stands up along the key's edge
+    const h = Math.round((k % 2 ? 5 : 9 - Math.abs(k)) * Math.min(1, e * 5)), bx = Math.round(x + k * w / 3.4);
+    for (let j = 0; j < h; j++) { const ww = j < h * 0.5 ? 1 : 0; g.fillStyle = T[2]; g.fillRect(bx - ww + Math.round(k * j * 0.12), y - 1 - j, 1 + ww * 2, 1); g.fillStyle = j > h - 3 ? '#ffffff' : T[3]; g.fillRect(bx + Math.round(k * j * 0.12), y - 1 - j, 1, 1); }
+  } else if (look === 'flake') for (let k = 0; k < 5; k++) {          // a flower of ice opens over it
+    const an = -Math.PI * (0.1 + 0.2 * k), r = 4 + 7 * q; for (let j = 2; j < r; j++) px(x + Math.cos(an) * j * 1.3, y - 1 + Math.sin(an) * j, j > r - 2 ? '#ffffff' : j % 3 ? T[3] : T[2], j > r * 0.35 && j < r * 0.75 ? 2 : 1);
+  } else if (look === 'drop' || look === 'fish') {          // a splash: a crown of drops, and a ripple along the edge
+    const n = look === 'fish' ? 9 : 7; for (let k = 0; k < n; k++) { const s = (k - (n - 1) / 2) / ((n - 1) / 2), up = 70 - 24 * Math.abs(s); px(x + s * (4 + 46 * d * 2), y - 2 - up * d + 260 * d * d, k % 2 ? T[3] : T[2], e < 0.6 ? 2 : 1); }
+    g.fillStyle = T[3]; const r = Math.round(w * q); g.fillRect(Math.round(x - r), y - 2, 3, 1); g.fillRect(Math.round(x + r) - 3, y - 2, 3, 1);
+  } else if (look === 'stone') {          // a thud: dust rolls out both ways, chips jump
+    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const r = 3 - k * 0.7 - e, cx = Math.round(x + s * (5 + (w - 1 + k * 4) * q)), cy = y - 2 - k % 2; g.fillStyle = k ? T[3] : T[2]; for (let j = -2; j <= 2; j++) { const ww = Math.round(Math.sqrt(Math.max(0, r * r - j * j))); if (Math.abs(j) <= r) g.fillRect(cx - ww, cy + j, ww * 2 + 1, 1); } }
+    for (let k = 0; k < 4; k++) px(x + (k - 1.5) * (5 + 60 * d), y - 3 - 60 * d + 300 * d * d, T[k % 2 ? 4 : 1], 2);
+  } else if (look === 'leaf') for (let k = 0; k < 22; k++) {          // a curl of wind unwinds from it
+    const u = k / 22, an = Math.PI + u * 4.4 + q * 2.6, r = 3 + (w + 2) * u * (0.4 + 0.6 * q); px(x + Math.cos(an) * r * 1.2, y - 4 + Math.sin(an) * r * 0.42, u > 0.75 ? '#ffffff' : u > 0.35 ? T[3] : T[2], u > 0.5 ? 2 : 1);
+  } else if (look === 'spark' || look === 'bolt') {          // it earths: crooked bolts run out along the edge and down the sides
+    const f = Math.floor(d * 30); for (const s of [-1, 1]) { let ax = x, ay = y - 1; for (let k = 1; k <= 5; k++) { const bx = x + s * k * (w + 2) / 4 * Math.min(1, 0.45 + e * 2.2), by = y - 1 + (k > 4 && e > 0.25 ? 7 : (hash2(f, k * s + 9, seed) - 0.6) * 7), n = 6; for (let j = 0; j <= n; j++) px(lerp(ax, bx, j / n), lerp(ay, by, j / n), k < 3 ? '#ffffff' : T[3], k < 3 && look === 'bolt' ? 2 : 1); ax = bx; ay = by; } }
+  } else if (look === 'lark') for (let k = -w; k <= w; k++) {          // fire runs along the edge in one sheet
+    const h = (9 - Math.abs(k) * 0.35) * (0.55 + 0.45 * Math.sin(k * 0.9 + d * 34)) * Math.sin(Math.PI * Math.min(1, e * 0.9 + 0.1)) + 1; for (let j = 0; j < h; j++) px(x + k, y - 1 - j, j < h * 0.3 ? T[4] : j < h * 0.6 ? T[3] : j < h - 1 ? T[2] : T[1]);
+  } else for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4 + 0.4, r = 4 + 12 * q; px(x + Math.cos(an) * r, y - 3 + Math.sin(an) * r * 0.45, k % 2 ? T[3] : T[2], e < 0.5 ? 2 : 1); }          // (wisp) a ring of dew
+  g.restore();
+}
+// el: its element; look: its shape; B: the blows of the row (Storm Lattice strings its net along the keys that were in time)
+function cueHop(t, L, at, S, lead, el, look, B) {
+  const g = UI.g, T = el === 'fire' ? HOP_FIRE : look === 'wisp' ? MFX.wisp : mfxTones(el), edge = k => at[k].y - Math.round(S / 2) - 1;
+  if (look === 'spark' && B) for (let k = 1; k < B.length; k++) if ([B[k - 1], B[k]].every(q => q.grade === 'clean' || q.grade === 'good')) {
+    const f = Math.floor(t * 14); let ax = at[k - 1].x, ay = edge(k - 1);
+    for (let j = 1; j <= 6; j++) { const bx = lerp(at[k - 1].x, at[k].x, j / 6), by = edge(k) - (j < 6 ? 2 + hash2(f, j + k * 9, 71) * 4 : 0); for (let i = 0; i <= 5; i++) { g.fillStyle = i % 5 ? T[2] : T[3]; g.fillRect(Math.round(lerp(ax, bx, i / 5)), Math.round(lerp(ay, by, i / 5)), 1, 1); } ax = bx; ay = by; }
+  }
+  for (let k = 0; k < L.length; k++) { const d = t - L[k]; if (d >= 0 && d < HOP_LAND) { const E = B && B[k] && B[k].def.el, K = E && HOP_EL[E]; hopLand(g, K || look, K ? mfxTones(E) : T, at[k].x, edge(k), Math.round(S / 2) + 1, d, k); } }
+  if (B) B.forEach((q, k) => { if (q.grade && q.grade !== 'clean' && q.grade !== 'good' && q.at != null) { const K = q.def.el && HOP_EL[q.def.el]; hopMiss(K || look, at[k].x, edge(k), t - q.at, t); } });
+  const b = hopAt(t, L, at, S, lead); if (!b) return;
+  const b0 = hopAt(t - 0.012, L, at, S, lead) || b, ang = b === b0 ? 0.6 : Math.atan2(b.y - b0.y, b.x - b0.x), X = Math.round(b.x), Y = Math.round(b.y) - 2, al = 1 - (b.out || 0);
+  g.save();
+  // its tail: the way it came. Lightning's is crooked, the leaf's curls, the stone drops grit; the rest is one tapering streak
+  if (look !== 'stone') for (let k = 12; k > 2; k--) {
+    const q = hopAt(t - k * 0.009, L, at, S, lead); if (!q) continue;
+    const z = look === 'bolt' || look === 'spark', off = z ? (hash2(k >> 1, Math.floor(t * 20), 5) - 0.5) * 6 : look === 'leaf' ? Math.sin(k * 0.8 + t * 12) * 3 : 0, r = z ? 1 : k > 8 ? 1 : 3;
+    g.globalAlpha = (1 - k / 13) * 0.8 * al; g.fillStyle = z ? T[3] : k > 6 ? T[1] : T[2]; g.fillRect(Math.round(q.x - r / 2 - Math.sin(ang) * off), Math.round(q.y - 2 - r / 2 + Math.cos(ang) * off), r, r);
+  } else for (let k = 1; k < 4; k++) { const q = hopAt(t - k * 0.04, L, at, S, lead); if (q) { g.globalAlpha = (1 - k / 5) * al; g.fillStyle = T[k % 2 ? 3 : 2]; g.fillRect(Math.round(q.x), Math.round(q.y + k * 2), 2, 2); } }
+  g.globalAlpha = al;
+  hopPix(g, X, Y, (put, line) => (HOP_DRAW[look] || HOP_DRAW.wisp)(put, line, T, ang, t, b));
+  g.restore();
+}
+
+// ---------------------------------------------------------------- the archer's, healer's and duelist's presses, a look a move
+// (2026-12-13, the user, of the mage's hoppers: "yeah amazing and future moves will have that given to it. can i see the
+// healer archer and duelist ones now") Each keeps their own way of pressing and its timing; every move of theirs has its own
+// shape in it. The archer: what she shoots rides the fill and fits into its own outline on the notch. The healer: each song
+// has its own notes. The duelist: each move has its own blade, and its own cut where it lands. A new move needs a line here.
+const PRESS_COL = { w: '#ffffff', c: '#f4ecdc', y: '#ffe08c', o: '#ffb040', r: '#e8503a', R: '#8a1a22', n: '#9a6238', N: '#5a3420', e: '#dcb070', E: '#a87838', g: '#9ae06a', G: '#4e9a30',
+  i: '#dffaff', I: '#7ce0e8', t: '#2a9aa8', s: '#d4d8e4', S: '#8088a4', k: '#3c4054', p: '#e2ccff', P: '#a060ff', Q: '#5a2cb0', u: '#e89a5c', U: '#a0552a', h: '#ffd8e0', H: '#ff8aa6' };
+const PRESS_ART = {
+  arrow: 'gG........../.gG.....GG../..gG....GgG./nnnnnnnnGggw/..gG....GgG./.gG.....GG../gG..........',
+  nail: 'Ss........./SSk......../Sssssss..../Sssssssssww/SSSSSSS..../SSk......../Ss.........',
+  gale: '.....ggg.../....g...g../........g../wwwwwwwg.../.........../gggggggggg./..........g/.......g..g/........gg.',
+  heart: '.HHH.HHH./HhhHHHHHr/HhHHHHHHr/HHHHHHHHr/.HHHHHHr./..HHHHr../...HHr.../....r....',
+  rain: '....g..../...gsg.../.g..s..g./gsg.s.gsg/.s..s..s./.s..s..s./.s.GwG.s./GwG.w.GwG/.w.....w.',
+  eye: '....GGG..../..GGcccGG../.GccgggccG./GccggkggccG/GccgkwkgccG/.GccgggccG./..GGcccGG../....GGG....',
+  tusk: 'nc........./ncc......../nccc......./nnccccc..../.nccccccccw/..nnccccc../....nnn....',
+  wing: '......PPP../....PPPPPP./..PPPpPPPQ./.PPPpPPpPQ./PPPpPPpPPQ./PPpPPpPPpQp/PpPQ.pPQ.pp/pQ...p....p/p....p.....',
+  stone: '..eeeee../.eeeeeEE./eeeEeeEEN/eeEEeEEEN/eeeeEEENN/.EEEENNN./..NNNNN..',
+  shell: '...IiI.../.IiIiIiI./IiIiIiIiI/IiIiIiIiI/.IiIiIiI./..tIiIt../...tit.../..ttttt..',
+  star: '....y..../....y..../...yyy.../yyyywyyyy/.yywwwyo./..ywwwo../..yyyoo../.yyo.oyo./.o.....o.',
+  spear: '........G..../........ggG../ssssssssgggGw/SSSSSSSSgggG./........ggG../........G....',
+  hawk: '.nn......../..nnn....../..nnnn.nn../NNnnnnnnkno/.Nnnnnnnnn./..ccnnnn.../...cccc..../.....c.....',
+  dart: 'g..g....../.gG.gG..../..gG.gwww./...ssssssw/..gG.gwww./.gG.gG..../g..g......',
+  harpoon: '........s../.E......ss./E.E.....sss/..EsssssssS/E.E.....SSS/.E......SS./........S..',
+  drill: 'ss......../SSss....../ssSSss..../SSssSSss../ssSSssSSsw/SSssSSss../ssSSss..../SSss....../ss........',
+  ball: '..ccccc../.cccccrc./ccrccccrc/crccccccr/ccrccccrS/.cccccrS./..cccSS..',
+  mist: '...www...../..wwwwsww../.wwwwwsswww/wwwwsswwwws/swwwwwwwwss/.ssSsssSss./..s.s..s.../.s..s..s...',
+  deer: 'I..I.I..I/I.II.II.I/.II...II./..II.II../.IIiiiII./..ikiki../..iiiii../...iii.../...iki...',
+  crystal: '....w..../...wiI.../...wiI.../I..wiI..t/wI.wiI.It/wiIwiIIIt/.wiwiIIt./..wwiIt../...wIt...',
+  bola: 'E......ss../.E....swsS./..E..sssssS/...EEsssssS/..E..sssssS/.E....sSSS./E......SS..',
+  bell: '....y..../...yyo.../..ywyyo../..ywyyo../..ywyyo../.yywyyoo./yyyyyyyoo/.........../....o....',
+  lantern: '...EEE.../..E...E../...EEE.../..eeeee../.EyywyyE./.EywwwyE./.EywwwyE./.EyywyyE./..eeeee../...EEE...',
+  glass: 'EeeeeeE/.iyyyi./.iyyyi./..iyi../...y.../..i.i../.i.y.i./.iyyyi./EeeeeeE',
+  thunder: '...sss...../.sssssss.../sssssssssS./SSSSSSSSSSS/....yyw..../...yyw...../..wwyy...../....yw...../...yw....../...y.......',
+  flame: '....r....../.r.roo...../rrooyyoo.../rooyywwyyo./rrooyyoo.../.r.roo...../....r......',
+  rod: 'p...u...p/.p..u..p./p..uuu..p/....u..../...uuU.../...uuU.../...uuU.../...uuU.../....U....',
+  hook: '......ss.../.......ss../E.E.....ss./.EsssssssS./E.E.....SS./.......SS../......SS...',
+  horn: '.........c/........cc/.......cce/.....ccce./Nn.cccce../NNnccce.../NNnnee..../.NN.......',
+  bud: '....H..../...HhH.../...HhH.../..HHhHH../..HHhHH../...GHG.../....G..../....G....',
+  flower: '...hhh.../.hhHhHhh./.hHHhHHh./hHhyyyhHh/hhHywyHhh/hHhyyyhHh/.hHHhHHh./.hhHhHhh./...hhh...',
+  dove: '.....sc..../....sccc.../s...sccc.cc/cc..ccccckco/.cccccccccc./..scccccc.../....sss.....',
+  sword: '....w..../...wsS.../...wsS.../...wsS.../...wsS.../...wsS.../.oyyyyyo./....E..../....E..../...oyo...',
+  flare: '....y..../.y..y..y./..yywyy../..ywwwy../yywwwwwyy/..ywwwy../..yywyy../.y..y..y./....y....',
+  candle: '....y..../...yyo.../...ywo.../....w..../....N..../...cce.../...cce.../...cce.../...cce.../.EeeeeeE.',
+  moon: '...yyy.../.yyyo..../.yyo...../yyy....../yyy....../yyy....../.yyy...y./.oyyyyyo./...ooo...',
+  dome: '....y..../..yyyyy../.yycwcyy./.ycwwwcy./yccwwwccy/yccwwwccy/yccwwwccy/ooooooooo',
+  comet: '.......yy../....ooyywy./.rrooyywwwy/r..ooyywwwy/.rrooyywwy./.......yy..',
+  sun: '....o..../.o.yyy.o./..yyyyy../.yywwwyy./oyywwwyyo/.yywwwyy./..yyyyy../.o.yyy.o./....o....',
+  foil: '....Q..../....P..../.yyyyyyy./y..yyy..y/....w..../....ws.../....ws.../....ws.../....ws.../....s..../....s....',
+  twin: 'Q.......Q/yy.....yy/.yyy.yyy./..ws.sw../..ws.sw../..ws.sw../..ws.sw../...w.w.../...w.w...',
+  sabre: '...Q...../...P...../.yyyyy.../...wsy.../....ws.../....wsS../....wsS../...wsS.../..wsS..../.ws......',
+  skate: '..PPP..../..PpP..../..PpPP.../..PppPPP./..PPPPPPP/...Q..Q../ssssssss./.wwwwwwww',
+  dartR: 'P.......P/pP..Q..Pp/.pPPyPPp./..pyyyp../....w..../...wws.../...wws.../....w..../....w..../....w....',
+  mask: '.ppppppp./ppppppppp/pkkpppkkp/pkwkpkwkp/ppkpppkpP/.ppppppP./.pppRppP./..pppPP../...pPP...',
+};
+const PRESS_PICS = {};
+// a shape as a small picture, edged in ink. how: undefined as drawn, 'slot' its outline alone (the place it has to fit),
+// 'dim' not yet rung, 'grey' lost, or a colour to fill it with (a flash)
+function pressGlyph(id, how, rim) {
+  const key = id + '|' + (how || '') + '|' + (rim || ''); if (PRESS_PICS[key]) return PRESS_PICS[key];
+  const R = PRESS_ART[id].split('/'), w = Math.max(...R.map(r => r.length)), h = R.length, at = (x, y) => y >= 0 && y < h && R[y][x] && R[y][x] !== '.' ? R[y][x] : null;
+  const c = document.createElement('canvas'); c.width = w + 4; c.height = h + 4; const g = c.getContext('2d'), put = (x, y, q) => { g.fillStyle = q; g.fillRect(x + 2, y + 2, 1, 1); };
+  for (let y = -2; y < h + 2; y++) for (let x = -2; x < w + 2; x++) {
+    const a = at(x, y), n1 = at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1);
+    if (a) put(x, y, how === 'slot' ? '#17101a' : how === 'dim' ? ('wcyihs'.includes(a) ? '#57506a' : '#3a3448') : how === 'grey' ? ('wcyihs'.includes(a) ? '#a09cac' : '#686474') : how || PRESS_COL[a] || '#ffffff');
+    else if (n1) put(x, y, how === 'slot' ? '#fff4dc' : rim || (how === 'dim' ? '#8a7e9a' : INK));
+    else if (how === 'slot' || rim || how === 'dim') { if ([[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, 1], [-1, 1], [1, -1]].some(([p, q]) => at(x + p, y + q))) put(x, y, INK); }
+  }
+  return (PRESS_PICS[key] = c);
+}
+function pressPut(id, x, y, o = {}) {
+  const c = pressGlyph(id, o.how, o.rim), g = UI.g, w = Math.round(c.width * (o.sx === undefined ? 1 : Math.abs(o.sx))); if (w < 1) return;
+  g.save(); if (o.al !== undefined) g.globalAlpha *= o.al; g.imageSmoothingEnabled = false;
+  if (o.half) { const m = Math.ceil(c.width / 2), l = o.half < 0; g.drawImage(c, l ? 0 : m, 0, l ? m : c.width - m, c.height, Math.round(x - c.width / 2) + (l ? 0 : m), Math.round(y - c.height / 2), l ? m : c.width - m, c.height); }
+  else if (o.flip) { g.translate(Math.round(x), 0); g.scale(-1, 1); g.drawImage(c, Math.round(-w / 2), Math.round(y - c.height / 2), w, c.height); }
+  else g.drawImage(c, Math.round(x - w / 2), Math.round(y - c.height / 2), w, c.height);
+  g.restore();
+}
+function pressLine(x0, y0, x1, y1, c, w = 1) { const g = UI.g, n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); g.fillStyle = c; for (let k = 0; k <= n; k++) g.fillRect(Math.round(lerp(x0, x1, k / n) - (w - 1) / 2), Math.round(lerp(y0, y1, k / n) - (w - 1) / 2), w, w); }
+// a ring, flattened by ry, only the part from a0 to a1
+function pressArc(x, y, r, ry, a0, a1, c, w = 1) { const g = UI.g, n = Math.max(6, Math.ceil(r * Math.abs(a1 - a0) * 1.2)); g.fillStyle = c; for (let k = 0; k <= n; k++) { const a = lerp(a0, a1, k / n); g.fillRect(Math.round(x + Math.cos(a) * r - (w - 1) / 2), Math.round(y + Math.sin(a) * r * ry - (w - 1) / 2), w, w); } }
+
+// ---- the duelist's cuts: one for each move, on the place his press landed (d: seconds since; i: which press of the move)
+const PRESS_CUT = 0.3;
+function pressCut(kind, x, y, d, i = 0, gold = false) {
+  if (d < 0 || d >= PRESS_CUT) return;
+  const g = UI.g, T = gold ? ['#5a3410', '#c07a24', '#ffd27a', '#fff4c8', '#ffffff'] : PFX.duelist, e = d / PRESS_CUT, q = easeOut(Math.min(1, e * 2.2)), z = Math.max(0, e * 1.6 - 0.6), s = i % 2 ? -1 : 1;
+  // a cut: thick in the middle and thin at its ends; it runs from one end to the other, then goes out from where it began
+  const cut = (ax, ay, bx, by, w = 3, C = T) => {
+    const n = Math.ceil(Math.hypot(bx - ax, by - ay));
+    for (let pass = 0; pass < 2; pass++) for (let k = 0; k <= n; k++) {
+      const u = k / n; if (u > q || u < z) continue;
+      const m = Math.sin(Math.PI * u), r = Math.max(1, Math.round(w * m * (1 - e * 0.5))) + (pass ? 0 : 2);
+      g.fillStyle = pass ? (m > 0.4 ? C[4] : C[3]) : C[2]; g.fillRect(Math.round(lerp(ax, bx, u) - r / 2), Math.round(lerp(ay, by, u) - r / 2), r, r);
+    }
+  };
+  if (kind === 'slash') cut(x - 17 * s, y + 13, x + 17 * s, y - 13);
+  else if (kind === 'twin') { cut(x - 15, y + 8, x + 9, y - 14, 2); cut(x - 8, y + 13, x + 16, y - 9, 2); }
+  else if (kind === 'cross') {
+    const C = ['#2a0408', '#8a1a22', '#e8503a', '#ffb0a0', '#ffffff']; cut(x - 13, y - 13, x + 13, y + 13, 3, C); if (d > 0.04) cut(x + 13, y - 13, x - 13, y + 13, 3, C);
+    for (const k of [-6, 1, 8]) { const L = Math.round(14 * e * (1 - Math.abs(k) / 20)); g.fillStyle = C[2]; g.fillRect(Math.round(x + k), Math.round(y + 7), 2, L); g.fillStyle = C[3]; g.fillRect(Math.round(x + k), Math.round(y + 6 + L), 2, 2); }
+  } else if (kind === 'crack') {
+    const r = 6 + 9 * q, C = ['', '#c07a24', '#ffd27a', '#fff4c8', '#ffffff'];
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) pressLine(x + sx * r, y + sy * 2, x + sx * 2, y + sy * r, e < 0.3 ? C[4] : C[2], e < 0.5 ? 2 : 1);
+    pressLine(x - 3, y - r - 4, x + 1, y - r, C[3]); pressLine(x + 3, y + r + 4, x - 1, y + r, C[3]);
+  } else if (kind === 'spiral') {
+    // one arm winding out from the middle, thick at its head, over a dark edge so it shows on the gold key
+    const a0 = i * 1.3 + d * 14; g.globalAlpha = 1 - e * e;
+    for (let pass = 0; pass < 2; pass++) for (let k = 0; k < 70; k++) { const u = k / 70, a = a0 + u * 8, r = 2 + 17 * u * q, w = (u > 0.55 ? 3 : 2) + (pass ? 0 : 2); g.fillStyle = pass ? (u > 0.6 ? T[4] : u > 0.25 ? T[3] : T[2]) : T[1]; g.fillRect(Math.round(x + Math.cos(a) * r - w / 2), Math.round(y + Math.sin(a) * r * 0.8 - w / 2), w, w); }
+    g.globalAlpha = 1;
+  } else if (kind === 'fan') for (const k of [-1, 0, 1]) cut(x, y + 9, x + k * 13, y - 15 + Math.abs(k) * 4, 2);
+  else if (kind === 'curl') { pressArc(x, y + 6, 5 + 15 * q, 0.36, -0.6 + z * 5, -0.6 + 5.6 * q, T[2], 2); pressArc(x, y + 5, 5 + 15 * q, 0.36, -0.6 + z * 5, -0.6 + 5.6 * q, T[4]); }
+  else if (kind === 'lunge') cut(x - 46, y, x + 30, y, 4);
+  else if (kind === 'thrust') { cut(x - 34, y, x + 12, y, 3); pressArc(x + 4, y, 4 + 9 * q, 1.2, 0, TAU, e < 0.4 ? T[4] : T[2]); }
+  else if (kind === 'petals') {
+    cut(x - 13 * s, y + 10, x + 13 * s, y - 10, 2);
+    // a flower of five curved cuts opens round it
+    g.globalAlpha = 1 - e * e;
+    for (let pass = 0; pass < 2; pass++) for (let k = 0; k < 5; k++) for (let h = 0; h <= 12; h++) { const u = h / 12, a = k * TAU / 5 + i * 0.6 + u * 0.9 + q * 0.5, r = 6 + 5 * q + 11 * u * q, w = Math.max(1, Math.round(3.4 * Math.sin(Math.PI * (0.15 + u * 0.85)))) + (pass ? 0 : 2); g.fillStyle = pass ? (u > 0.6 ? T[4] : T[3]) : T[1]; g.fillRect(Math.round(x + Math.cos(a) * r - w / 2), Math.round(y + Math.sin(a) * r * 0.85 - w / 2), w, w); }
+    g.globalAlpha = 1;
+  } else if (kind === 'crescent') for (let k = 0; k < 3; k++) pressArc(x - s * 5 + s * k, y + 4, 16 - k, 0.8, (s > 0 ? -1.4 : Math.PI + 1.4) + s * z * 2.6, (s > 0 ? -1.4 : Math.PI + 1.4) + s * 2.6 * q, [T[2], T[3], T[4]][k], 2);
+  else if (kind === 'horn') for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + 0.2, r = 6 + 14 * q; pressLine(x + Math.cos(a) * r * (0.4 + z * 0.6), y + Math.sin(a) * r * (0.4 + z * 0.6), x + Math.cos(a) * r, y + Math.sin(a) * r, k % 2 ? '#ffffff' : '#ffd27a', 2); }
+}
+// g: the blade on his bar; cut: the cut it makes (or each key of a string makes); ring: the blades that close on a plain blow
+const DUEL_LOOK = {
+  duelString: { g: 'foil', cut: 'slash' }, remise: { g: 'twin', cut: 'twin' }, tierce: { g: 'sabre', cut: 'fan' }, arabesque: { g: 'skate', cut: 'curl' }, fleche: { g: 'dartR', cut: 'lunge' },
+  coup: { cut: 'slash' }, rend: { cut: 'cross' }, expose: { cut: 'crack' }, deathSpiral: { cut: 'spiral' }, rmLock_duelist: { cut: 'horn' },
+  duelChain: { ring: 'cross', cut: 'slash' }, duelChainBare: { ring: 'cross', cut: 'slash' }, feint: { ring: 'ghost', cut: 'thrust' }, estoc: { ring: 'spikes', cut: 'lunge' }, waltz: { ring: 'petals', cut: 'petals' }, veil: { ring: 'moons', cut: 'crescent' },
+  lastCurtain: { g: 'mask', cut: 'petals' },
+};
+// his plain blows: blades close on the point of contact at the old ring's rate (r: how far off they still are, null: not yet)
+function cueDuelRing(look, x, y, r, now) {
+  const g = UI.g, X = Math.round(x), Y = Math.round(y), T = PFX.duelist, k = look.ring;
+  for (const [s, c] of [[5, INK], [4, now ? '#ffffff' : T[2]], [2, now ? T[3] : T[4]]]) { g.fillStyle = c; for (let j = -s; j <= s; j++) { const w = s - Math.abs(j); g.fillRect(X - w, Y + j, w * 2 + 1, 1); } }
+  if (r === null) return;
+  const R = r - 1, col = now ? '#ffffff' : T[3];
+  // a blade pointing at the mark from angle a, its point R from it, L long
+  const blade = (a, L, al = 1, tw = 0) => {
+    g.save(); g.globalAlpha *= al; const cx = Math.cos(a), cy = Math.sin(a), nx = -cy, ny = cx;
+    for (let pass = 0; pass < 2; pass++) for (let j = 0; j <= L; j++) {
+      const u = j / L, w = Math.max(1, Math.round((pass ? 0.4 : 2.4) + 2.6 * Math.sin(Math.PI * Math.min(1, u * 0.75 + 0.1)))), px = X + cx * (R + j) + nx * tw * u * u * 6, py = Y + cy * (R + j) + ny * tw * u * u * 6;
+      g.fillStyle = pass ? (u < 0.35 ? '#ffffff' : u < 0.75 ? col : T[2]) : INK; g.fillRect(Math.round(px - w / 2), Math.round(py - w / 2), w, w);
+    }
+    g.restore();
+  };
+  if (k === 'cross') for (const a of [0.8, 2.34, 3.94, 5.48]) blade(a, 13);
+  else if (k === 'spikes') for (const a of [0, Math.PI]) blade(a, 24);
+  else if (k === 'ghost') { for (const a of [-0.5, Math.PI + 0.5]) blade(a, 15); for (const a of [0.5, Math.PI - 0.5]) blade(a, 15, 0.3); }          // (the false pair, faint, and the real one)
+  else if (k === 'petals') for (let j = 0; j < 5; j++) blade(j * TAU / 5 - Math.PI / 2 + r * 0.045, 11, 1, 1);
+  else for (const s of [-1, 1]) for (const [dr, c, w] of [[2, INK, 4], [1, T[2], 3], [0, col, 2]]) pressArc(X + s * (R - 8), Y, 13 + (dr ? 0.5 : 0), 1.1, (s > 0 ? 0 : Math.PI) - 1.1, (s > 0 ? 0 : Math.PI) + 1.1, c, w);
+}
+
+// Last Curtain's and Daybreak's keys stand in one row like the mage's, each with one thing that moves along it.
+// His mask glides along the top of the row and leaves a line behind it; her little sun hangs under the row and swings from key to key
+function cueGlide(t, L, at, S, lead, a, B) {
+  const g = UI.g, n = L.length, duel = a.actor.kind === 'duelist', T = PFX[duel ? 'duelist' : 'healer'], edge = duel ? at[0].y - S / 2 - 8 : at[0].y + S / 2 + 11;
+  const where = q => {
+    if (q < L[0]) { const p = (q - L[0] + lead) / lead; return p < 0 ? null : { x: at[0].x - 46 * (1 - p), y: edge + (duel ? -10 : 16) * (1 - p) * (1 - p) }; }
+    for (let k = 0; k < n - 1; k++) if (q < L[k + 1]) { const p = (q - L[k]) / (L[k + 1] - L[k]); return { x: lerp(at[k].x, at[k + 1].x, p), y: edge + (duel ? -5 : 13) * 4 * p * (1 - p), p, k }; }
+    const o = (q - L[n - 1]) / 0.24; return o > 1 ? null : { x: at[n - 1].x + (duel ? 22 * easeOut(o) : 0), y: edge + (duel ? -6 : 10) * o, out: o };
+  };
+  // what each key in time leaves: his cut across it; her light opening under it
+  for (let k = 0; k < n; k++) {
+    const b = B[k], ok = b.grade === 'clean' || b.grade === 'good', d = b.pressT != null ? t - b.pressT : 9; if (!ok || d < 0 || d >= PRESS_CUT) continue;
+    if (duel) pressCut(n === 1 ? 'slash' : 'petals', at[k].x, at[k].y, d, k); else pressRay(at[k].x, edge - 4, d, T);
+  }
+  // a key missed: his mask cracks in two over it; her sun goes out under it
+  B.forEach((q, k) => { if (q.grade && q.grade !== 'clean' && q.grade !== 'good' && q.at != null) { if (duel) pressBreak('mask', at[k].x, edge, t - q.at, null); else { pressBreak('sun', at[k].x, edge, t - q.at); pressSmoke(at[k].x, edge, t - q.at); } } });
+  const b = where(t); if (!b) return; const al = 1 - (b.out || 0);
+  g.save();
+  if (duel) for (let k = 14; k > 0; k--) { const q = where(t - k * 0.012); if (!q) continue; g.globalAlpha = (1 - k / 15) * al; g.fillStyle = k > 7 ? T[2] : T[3]; g.fillRect(Math.round(q.x) - 2, Math.round(q.y) + 3, 4, k > 7 ? 1 : 2); }
+  else for (let k = 10; k > 2; k--) { const q = where(t - k * 0.01); if (!q) continue; g.globalAlpha = (1 - k / 11) * 0.6 * al; g.fillStyle = T[2]; g.fillRect(Math.round(q.x) - 2, Math.round(q.y) - 2, 4, 4); }
+  g.globalAlpha = al; pressPut(duel ? 'mask' : 'sun', b.x, b.y, duel && b.p !== undefined && L[b.k + 1] - L[b.k] > 0.24 ? { sx: Math.max(0.2, Math.abs(Math.cos(b.p * Math.PI * 2))) } : {});
+  g.restore();
+}
+
+// ---- the healer's notes: the shape of each song, what it does as it rings, and its shape before (if it is another)
+const SONG_LOOK = { lanternToll: ['lantern', 'ray'], mendLight: ['flower', 'petal', 'bud'], benediction: ['dove', 'feather'], blessing: ['sword', 'glint'], dazzle: ['flare', 'ray'], vigil: ['candle', 'glow'], lullaby: ['moon', 'zzz'], sanctuary: ['dome', 'rings'], lanternComet: ['comet', 'streak'], rmLock_healer: ['horn', 'ray'] };
+function pressRay(x, y, d, T) {
+  const e = d / PRESS_CUT; if (e >= 1) return; const g = UI.g; g.save(); g.globalAlpha = 1 - e * e;
+  for (let k = 0; k < 10; k++) { const a = k * TAU / 10 + 0.16, r = 7 + 9 * easeOut(e), l = 5 * (1 - e) + 1; pressLine(x + Math.cos(a) * r, y + Math.sin(a) * r, x + Math.cos(a) * (r + l), y + Math.sin(a) * (r + l), k % 2 ? T[3] : T[2]); }
+  g.restore();
+}
+function pressNote(kind, x, y, d) {
+  const LIFE = kind === 'zzz' ? 0.7 : 0.42, e = d / LIFE; if (d < 0 || e >= 1) return;
+  const g = UI.g, T = PFX.healer, q = easeOut(e), px = (a, b, c, w = 1, h = w) => { g.fillStyle = c; g.fillRect(Math.round(a), Math.round(b), w, h); };
+  g.save(); g.globalAlpha = 1 - e * e;
+  if (kind === 'ray') pressRay(x, y, d * PRESS_CUT / LIFE, T);
+  else if (kind === 'petal') for (const [k, s] of [[0, -1], [1, 1], [2, -1]]) { const a = x + s * (5 + 7 * q) + Math.sin(d * 12 + k) * 2, b = y - 6 - k * 3 + 13 * e * e; px(a - 1, b - 1, INK, 5, 4); px(a, b, PRESS_COL.H, 3, 2); px(a, b, PRESS_COL.h); }
+  else if (kind === 'feather') for (const s of [-1, 1]) { const a = x + s * (4 + 6 * q), b = y - 8 - 9 * q; for (let k = 0; k < 6; k++) px(a + s * k * 0.8, b + k, k % 2 ? '#ffffff' : PRESS_COL.s, 2, 1); }
+  else if (kind === 'glint') { const h = Math.round(y + 6 - 15 * Math.min(1, e * 1.7)); px(x - 1, h, '#ffffff', 2, 3); if (e > 0.5) { const r = Math.round(6 * Math.sin((e - 0.5) * 2 * Math.PI)); px(x - r, y - 8, T[4], 2 * r + 1, 1); px(x, y - 8 - r, T[4], 1, 2 * r + 1); } }
+  else if (kind === 'glow') { pressArc(x, y - 4, 5 + 7 * q, 1, 0, TAU, T[2]); pressArc(x, y - 4, 3 + 5 * q, 1, 0, TAU, T[3]); }
+  else if (kind === 'zzz') for (const [k, s] of [[0, 4], [1, 3]]) { const u = clamp(e * 1.5 - k * 0.4, 0, 1); if (!u) continue; const a = x + 3 + k * 4 + Math.sin(u * 5) * 2, b = y - 5 - 13 * u, c = '#ffffff'; pressLine(a, b, a + s, b, c); pressLine(a + s, b, a, b + s, c); pressLine(a, b + s, a + s, b + s, c); }
+  else if (kind === 'rings') for (const k of [0, 1]) { const u = clamp(e * 1.4 - k * 0.3, 0, 1); if (u) pressArc(x, y + 4, 5 + 9 * u, 1, Math.PI, TAU, k ? T[2] : T[3]); }
+  else for (let k = 0; k < 3; k++) { const b = y - 3 + k * 3, l = 13 * (1 - e); pressLine(x - 5 - 10 * q - l, b + 3, x - 5 - 10 * q, b, k === 1 ? '#ffffff' : T[2]); }
+  g.restore();
+}
+
+// ---- the archer's shots: [shape, its colours, how it goes when let go, the mark it leaves, how the draw looks on the track]
+const SHOT_LOOK = {
+  bowShot: ['arrow', null, 'fly'], pinShot: ['nail', 'ash', 'stick', 'stone'], galeShot: ['gale', 'wind', 'fly', 'leaf', 'wind'], heartseeker: ['heart', 'rose', 'split', 'ring'], arrowRain: ['rain', null, 'up'], study: ['eye', null, 'stay', 'ring'],
+  goreShot: ['tusk', 'earth', 'fly', 'stone'], wingbeat: ['wing', 'storm', 'up', 'leaf', 'wind'], stoneskin: ['stone', 'earth', 'stick', 'stone'], shellWard: ['shell', 'frost', 'up', 'ring'], fallingStar: ['star', 'light', 'up', 'star'],
+  piercingShot: ['spear', 'ash', 'fly', 'ring'], hawkDive: ['hawk', 'earth', 'up', 'leaf', 'wind'], quickdraw: ['dart', null, 'fly'], tetherShot: ['harpoon', 'ash', 'fly', null, 'rope'], burrowShot: ['drill', 'earth', 'down', 'stone', 'dig'],
+  popFly: ['ball', 'light', 'up', 'ring'], mistVeil: ['mist', 'ash', 'fade', null, 'wind'], ghostHerd: ['deer', 'wisp', 'fly', 'wisp'], rimeCoffin: ['crystal', 'frost', 'stick', 'shard', 'frost'], snareLine: ['bola', 'ash', 'fly', null, 'rope'],
+  knell: ['bell', 'light', 'stay', 'ring'], keptLight: ['lantern', 'light', 'stay', 'star'], stillSecond: ['glass', 'light', 'stay', 'ring'], thunderhead: ['thunder', 'storm', 'up', 'bolt', 'bolt'], ventShot: ['flame', 'fire', 'fly', 'lark'],
+  rodArrow: ['rod', 'storm', 'stick', 'spark', 'bolt'], snatch: ['hook', 'ash', 'back', null, 'rope'], rmLock_archer: ['horn', 'earth', 'fly', 'stone'],
+};
+const SHOT_ROSE = ['#2a0814', '#8a2444', '#ff6a90', '#ffd0dc', '#ffffff'];
+const shotLook = a => { const L = SHOT_LOOK[a.id] || SHOT_LOOK.bowShot; return { g: L[0], T: !L[1] ? PFX.archer : L[1] === 'rose' ? SHOT_ROSE : L[1] === 'fire' ? HOP_FIRE : mfxTones(L[1]), out: L[2], land: L[3], track: L[4] }; };
+// the drawn part of the bar in the shot's own stuff, over the plain fill (x0..x1 at height y)
+function shotTrack(kind, T, x0, x1, y, t) {
+  const g = UI.g, px = (x, b, c, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x, b, w, h); };
+  for (let x = x0; x < x1 - 2; x++) {
+    const k = x - x0;
+    if (kind === 'rope') { px(x, y - 1, (k >> 1) % 3 ? PRESS_COL.e : PRESS_COL.N); px(x, y, ((k >> 1) + 1) % 3 ? PRESS_COL.E : PRESS_COL.N); px(x, y + 1, PRESS_COL.N); }
+    else if (kind === 'wind') px(x, Math.round(y + Math.sin(k * 0.45 - t * 16) * 1.6), '#ffffff');
+    else if (kind === 'frost') { const h = k % 5 < 2 ? 2 : 1; px(x, y - 2 - h, '#ffffff', 1, h); }
+    else if (kind === 'dig') { if (k % 7 < 4) px(x, y - 3, T[2]); px(x, y + (k % 3) - 1, T[1]); }
+    else if (kind === 'bolt') px(x, y + Math.round((hash2(k >> 1, Math.floor(t * 18), 3) - 0.5) * 4), '#ffffff');
+  }
+}
+// the mark a shot leaves where it was let go in time
+function shotLand(kind, T, x, y, d) {
+  const e = d / 0.36; if (!kind || e >= 1) return; const g = UI.g, q = easeOut(e);
+  if (kind === 'ring') { g.save(); g.globalAlpha = 1 - e * e; pressArc(x, y, 8 + 13 * q, 0.8, 0, TAU, T[3], e < 0.4 ? 2 : 1); if (d > 0.07) pressArc(x, y, 4 + 10 * q, 0.8, 0, TAU, T[2]); g.restore(); }
+  else if (kind === 'star') { g.save(); g.globalAlpha = 1 - e * e; for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * TAU / 5, r = 8 + 10 * q; pressLine(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, x + Math.cos(a) * r, y + Math.sin(a) * r, k % 2 ? T[3] : T[4], 2); } g.restore(); }
+  else if (d < HOP_LAND) hopLand(g, kind, T, x, y + 8, 12, d, 3);
+}
+// what she shoots, over the bar: riding the fill (x) to its outline on the notch (nx); let go, it leaves in its own way
+function shotRide(L, x, nx, y, t, o) {
+  if (!o.gone) {
+    pressPut(L.g, nx, y, { how: 'slot' });
+    const k = clamp(o.f / o.n, 0, 1), p = o.held ? shotPose(L.g, t, k) : {}, gx = x + (p.dx || 0), gy = y + (p.dy || 0);
+    // (a rope runs back from it to her hand)
+    if (o.held && L.track === 'rope') for (let j = 0; j < x - o.x0 - 6; j++) { const u = j / Math.max(1, x - o.x0 - 6), b = lerp(y + 8, gy, u) + Math.sin(Math.PI * u) * 4 * (1 - k); UI.g.fillStyle = (j >> 1) % 3 ? PRESS_COL.e : PRESS_COL.N; UI.g.fillRect(Math.round(o.x0 + j), Math.round(b), 1, 2); }
+    if (o.f > 0.02) pressPose(p.g || L.g, gx, gy, o.held ? p : { how: 'grey' });
+    return;
+  }
+  if (!o.ok) return shotMiss(L, x, y, o.d);
+  const d = o.d, e = clamp(d / 0.36, 0, 1), q = easeOut(e), al = 1 - e * e; if (e >= 1) return;
+  if (o.ok && o.all > 1) shotVolley(L, x, y, d, o.all);
+  if (o.clean) shotLand(L.land, L.T, x, y, d);
+  const how = d < 0.05 ? '#ffffff' : undefined, P = (dx, dy, p = {}) => pressPut(L.g, x + dx, y + dy, Object.assign({ how, al }, p));
+  if (L.out === 'fly') { const dx = 74 * e * e + 4 * e; for (const k of [-2, 0, 2]) pressLine(x + dx - 12 - 22 * e, y + k, x + dx - 7, y + k, k ? L.T[2] : L.T[3]); P(dx, 0); }
+  else if (L.out === 'back') { pressLine(x - 40 * q - 6, y, x - 58, y, PRESS_COL.e); P(-40 * q, 0); }
+  else if (L.out === 'up') { pressLine(x, y + 6, x, y + 6 - 18 * q, L.T[2], 2); P(0, -26 * q); }
+  else if (L.out === 'down') P(0, 12 * e * e, { al: al * (1 - e * 0.5) });
+  else if (L.out === 'stick') P(0, d < 0.06 ? -4 : d < 0.12 ? 3 : 2);
+  else if (L.out === 'split') { for (const s of [-1, 1]) pressPut(L.g, x + s * 7 * q, y + 7 * e * e, { how, al, half: s }); pressLine(x - 20 + 40 * q, y, x - 8 + 40 * q, y, '#ffffff', 2); }
+  else if (L.out === 'fade') { P(-8 * q, -2 * q, { al: al * 0.8 }); pressPut(L.g, x + 8 * q, y + q, { al: al * 0.8, flip: true }); }
+  else P(0, -3 * Math.sin(Math.PI * Math.min(1, e * 2)));
+}
+
+// ---- (2026-12-13, the user: "anything you'd do to spice them up?", then "Yes, all three") the archer's shapes come alive as
+// she draws; a run with every press clean ends with the whole row doing one last thing together; a miss goes wrong in its own way
+Object.assign(PRESS_ART, {
+  hawk2: '.........../.........../....nn..nn./NNnnnnnnkno/.Nnnnnnnnn./..nnnnnn.../..nnncc..../.nnn.......',
+  drill2: PRESS_ART.drill.replace(/[sS]/g, c => (c === 's' ? 'S' : 's')),
+  eye0: '.........../.........../.........../GG.......GG/.GGGGGGGGG./...G.G.G...', eye1: '.........../...GGGGG.../.GGGGGGGGG./GccggkggccG/.GGcgggcGG./...GGGGG...',
+  glass1: 'EeeeeeE/.yyyyy./.yyyyy./..yyy../...y.../..i.i../.i...i./.i.y.i./EeeeeeE', glass3: 'EeeeeeE/.i...i./.i...i./..i.i../...y.../..iyi../.iyyyi./.yyyyy./EeeeeeE',
+  heart2: '..HHH.HHH../.HhhHHHHHr./HhhHHHHHHHr/HhHHHHHHHHr/HHHHHHHHHHr/.HHHHHHHHr./..HHHHHHr../...HHHHr.../....HHr..../.....r.....',
+  thunder2: '...sss...../.sssssss.../sssssssssS./SSSSSSSSSSS/..wyy....../...wyy...../...yywww.../.....yw..../......yw.../.......y...',
+  flame2: '...r......./..r.roo..../r.rooyyoo../.rooyywwyyo/r.rooyyoo../..r.roo..../...r.......', rod2: '..p.u.p../p...u...p/..puuup../....u..../...uuU.../...uuU.../...uuU.../...uuU.../....U....',
+  wilt: '..NNN..../.NHHnN.../.NHHHN.../.NnHHN.../..NNN.G../......G../.....G.../.....G...', mask2: PRESS_ART.mask,
+});
+// a shape drawn bent, turned, stretched or only partly there. rot: quarter turns; sx, sy: size; lean: how far its top leans; grow:
+// how much of it has come up so far (from the foot); half: one side of it
+function pressPose(id, x, y, o = {}) {
+  const c = pressGlyph(id, o.how, o.rim), g = UI.g, w = c.width, h = c.height, lean = o.lean || 0, sx = o.sx === undefined ? 1 : o.sx, sy = o.sy === undefined ? 1 : o.sy;
+  g.save(); if (o.al !== undefined) g.globalAlpha *= Math.max(0, o.al); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); if (o.rot) g.rotate(Math.PI / 2 * (Math.round(o.rot) % 4)); if (sx < 0) g.scale(-1, 1);
+  const W = Math.max(1, Math.round(w * Math.abs(sx))), H = Math.max(1, Math.round(h * sy)), x0 = -Math.round(W / 2), y0 = Math.round(h / 2) - H - Math.round((h % 2) / 2), m = Math.ceil(w / 2), l = o.half < 0;
+  for (let r = 0; r < H; r++) {
+    if (o.grow !== undefined && (H - r) / H > o.grow) continue;
+    const s = Math.min(h - 1, Math.floor(r / H * h)), dx = Math.round(lean * (1 - r / H));
+    if (o.half) g.drawImage(c, l ? 0 : m, s, l ? m : w - m, 1, x0 + dx + (l ? 0 : m), y0 + r, l ? m : w - m, 1); else g.drawImage(c, 0, s, w, 1, x0 + dx, y0 + r, W, 1);
+  }
+  g.restore();
+}
+// how each shot lives while she draws: k, 0 to 1, is how near it is to its outline
+function shotPose(g, t, k) {
+  const b = f => Math.floor(t * f) % 2, q = k > 0.55 ? (b(34) ? 1 : -1) * (k > 0.8 ? 1 : 0) : 0;
+  switch (g) {
+    case 'hawk': return { g: b(9 + k * 5) ? 'hawk' : 'hawk2', dy: b(9 + k * 5) ? 0 : -1 };
+    case 'wing': return { sy: 0.65 + 0.35 * Math.sin(t * (14 + k * 12)), dy: 1 };
+    case 'drill': return { g: b(12 + k * 22) ? 'drill' : 'drill2', dx: q };
+    case 'heart': { const p = (t * (1.6 + k * 3.2)) % 1; return { g: p < 0.16 || (p > 0.28 && p < 0.4) ? 'heart2' : 'heart' }; }
+    case 'eye': return { g: k < 0.3 ? 'eye0' : k < 0.65 ? 'eye1' : 'eye' };
+    case 'glass': return { g: k < 0.4 ? 'glass1' : k < 0.8 ? 'glass' : 'glass3' };
+    case 'bell': return { lean: Math.sin(t * 13) * (1.5 + k * 3) };
+    case 'lantern': return { lean: -Math.sin(t * 7) * 2, dy: 0 };
+    case 'flame': return { g: b(14) ? 'flame' : 'flame2', sx: 0.75 + k * 0.4 };
+    case 'mist': return { sx: 0.7 + k * 0.4, lean: Math.sin(t * 6) * 3 };
+    case 'deer': return { dy: -Math.abs(Math.sin(t * 13)) * 4, lean: Math.sin(t * 13) * 2 };
+    case 'ball': return { rot: Math.floor(t * 12) };
+    case 'stone': return { rot: Math.floor(k * 5) };
+    case 'star': return { sx: Math.cos(t * (5 + k * 6)) };
+    case 'crystal': return { grow: 0.3 + 0.75 * k };
+    case 'shell': return { sx: 0.45 + 0.55 * k, dy: 0 };
+    case 'thunder': return { g: b(10 + k * 8) ? 'thunder' : 'thunder2' };
+    case 'rod': return { g: b(11 + k * 8) ? 'rod' : 'rod2' };
+    case 'bola': return { dy: Math.sin(t * 17) * 3, dx: Math.cos(t * 17) * 2 };
+    case 'rain': return { dy: Math.sin(t * 16) * 1.4 };
+    case 'tusk': case 'horn': return { dx: -Math.abs(Math.sin(t * 9)) * 3, lean: Math.sin(t * 9) };
+    default: return { dy: q };          // (an arrow, a dart, a spear: it quivers on the string as it nears)
+  }
+}
+
+// ---- gone wrong
+// (a soft dark body that rises and thins, never loose dots)
+function pressSmoke(x, y, d, life = 0.6) {
+  const e = d / life; if (d < 0 || e >= 1) return; const g = UI.g; g.save(); g.globalAlpha = (1 - e) * 0.9;
+  for (const [c, s] of [[INK, 1], ['#7a7688', 0], ['#a8a4b4', -1.6]]) for (const [dx, dy, r0] of [[0, 0, 2.6], [1, 4, 2], [-1, 7, 1.4]]) { const r = r0 * (0.7 + e) + s; if (r < 0.6) continue; const X = x + dx + Math.sin(d * 8 + dy * 0.5) * 2, Y = y - 16 * easeOut(e) + dy * (1 + e * 0.5); g.fillStyle = c; for (let j = -Math.ceil(r); j <= r; j++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - j * j))); g.fillRect(Math.round(X - w), Math.round(Y + j), w * 2 + 1, 1); } }
+  g.restore();
+}
+// it snaps in two, and the halves fall
+function pressBreak(id, x, y, d, how = 'grey') {
+  const e = d / 0.5; if (d < 0 || e >= 1) return;
+  if (d < 0.05) return pressPose(id, x, y, { how: '#ffffff' });
+  for (const s of [-1, 1]) pressPose(id, x + s * (2 + 20 * d), y - 26 * d + 150 * d * d + (s > 0 ? 2 : 0), { how, half: s, lean: s * -5 * e, al: 1 - e * e });
+}
+const pressDrop = (id, x, y, d, how = 'grey') => { const e = d / 0.5; if (d >= 0 && e < 1) pressPose(id, x - 16 * d, y - 34 * d + 170 * d * d, { how, rot: Math.floor(d * 12), al: 1 - e * e }); };
+const SHOT_MISS = { hawk: 'flee', deer: 'flee', wing: 'flee', flame: 'smoke', lantern: 'smoke', mist: 'smoke', thunder: 'smoke', eye: 'shut', harpoon: 'drop', hook: 'drop', bola: 'drop', bell: 'drop', ball: 'drop', tusk: 'drop', horn: 'drop', shell: 'drop' };
+function shotMiss(L, x, y, d) {
+  const k = SHOT_MISS[L.g], e = d / 0.5; if (e >= 1) return; const al = 1 - e * e;
+  if (k === 'flee') { const p = shotPose(L.g, d, 1); pressPose(p.g || L.g, x - 120 * d * d - 14 * d, y - 20 * d + (p.dy || 0), Object.assign({}, p, { sx: -1, al })); }          // (it turns round and goes the other way)
+  else if (k === 'smoke') { pressPose(L.g, x, y + 3 * e, { how: 'grey', al, sx: 1 - 0.4 * e, sy: 1 - 0.5 * e }); pressSmoke(x, y - 2, d, 0.5); }
+  else if (k === 'shut') pressPose(d < 0.1 ? 'eye1' : 'eye0', x, y + 3 * e, { how: d < 0.1 ? undefined : 'grey', al });
+  else if (k === 'drop') { if (L.track === 'rope') { const r = Math.round(26 * easeOut(Math.min(1, e * 2))); for (let j = 0; j < 12; j++) { UI.g.fillStyle = j % 3 ? PRESS_COL.e : PRESS_COL.N; UI.g.fillRect(Math.round(x - 10 - r - j), Math.round(y + Math.sin(j * 0.8 + d * 20) * 3 + 8 * e), 2, 2); } } pressDrop(L.g, x, y, d); }
+  else pressBreak(L.g, x, y, d, L.g === 'heart' ? null : 'grey');
+}
+// every arrow of hers clean: they all go again together, side by side
+function shotVolley(L, x, y, d, n) {
+  const N = Math.min(5, n);
+  // (a shot that goes up: they go up beside it, spreading)
+  if (L.out === 'up') { for (const s of [-1, 1]) { const q = d - 0.05, e = q / 0.42; if (q < 0 || e >= 1) continue; const X = x + s * (9 + 22 * e), Y = y - 44 * easeOut(e); UI.g.save(); UI.g.globalAlpha *= 1 - e * e * e; pressLine(x + s * 7, y + 2, X - s * 2, Y + 7, L.T[2], 2); pressPose(L.g, X, Y, {}); UI.g.restore(); } return; }
+  for (let i = 0; i < N; i++) { const q = d - 0.07 - Math.abs(i - (N - 1) / 2) * 0.025, e = q / 0.4; if (q < 0 || e >= 1) continue; const yy = y + (i - (N - 1) / 2) * 8, dx = 96 * e * e + 10 * e; UI.g.save(); UI.g.globalAlpha *= 1 - e * e * e; pressLine(x + dx - 16 - 34 * e, yy, x + dx - 6, yy, L.T[2], 3); pressLine(x + dx - 12 - 24 * e, yy, x + dx - 6, yy, '#ffffff'); pressPose(L.g, x + dx, yy, {}); UI.g.restore(); }
+}
+
+// ---- the healer: a note missed, and a song with every note clean
+const SONG_MISS = { candle: 'smoke', lantern: 'smoke', flare: 'smoke', comet: 'fall', flower: 'wilt', dove: 'flee', sword: 'break', moon: 'break', dome: 'break', horn: 'break' };
+function songMiss(g, x, y, d) {
+  const k = SONG_MISS[g] || 'break', e = d / 0.5;
+  if (k === 'wilt') pressPose('wilt', x, y + (e < 1 ? -2 * (1 - e) : 0), { lean: e < 1 ? -4 * (1 - e) : 0, how: d < 0.05 ? '#ffffff' : undefined });
+  else if (k === 'smoke') { pressPose(g, x, y, { how: 'grey' }); pressSmoke(x, y - 6, d); }
+  else if (k === 'flee') { if (e < 1) pressPose('dove', x - 26 * d - 60 * d * d, y - 60 * d * d, { sx: -1, sy: 0.7 + 0.3 * Math.sin(d * 40), how: 'grey', al: 1 - e * e }); }
+  else if (k === 'fall') { if (e < 1) { pressPose('comet', x - 10 * d, y + 60 * d * d, { how: 'grey', rot: 1, al: 1 - e * e }); pressSmoke(x - 4, y, d, 0.5); } }
+  else if (e < 1) pressBreak(g, x, y, d, null);          // (it stays gone: the red stroke marks its place)
+  if (d > 0.06 && !(k === 'break' && e < 1)) for (let j = -5; j <= 5; j++) { UI.g.fillStyle = '#c02a30'; UI.g.fillRect(x + j, y + Math.round(j / 2), 1, 1); }
+}
+const SONG_END = 0.75;
+// P: where each note stands; returns true where it draws the notes itself
+function songEnd(g, P, d) {
+  const G = UI.g, T = PFX.healer, e = clamp(d / SONG_END, 0, 1), q = easeOut(Math.min(1, e * 2)), out = 1 - Math.max(0, e - 0.6) / 0.4, A = P[0], Z = P[P.length - 1], mx = (A.x + Z.x) / 2, n = P.length, go = i => clamp(d - i * 0.05, 0, 9);
+  G.save();
+  if (g === 'dove' || g === 'comet') {
+    P.forEach((p, i) => { const u = go(i), k = u / 0.6; if (k >= 1) return; const dove = g === 'dove', dx = dove ? 34 * u + 60 * u * u : 260 * u * u, dy = dove ? -40 * u - 60 * u * u : -70 * u * u; G.globalAlpha = 1 - k * k; if (!dove) { pressLine(p.x + dx - 8 - 60 * u, p.y + dy + 14 * u, p.x + dx - 4, p.y + dy, T[2], 3); pressLine(p.x + dx - 6 - 40 * u, p.y + dy + 9 * u, p.x + dx - 4, p.y + dy, '#ffffff'); } pressPose(g, p.x + dx, p.y + dy, { rim: '#ffd27a', sy: dove ? 0.75 + 0.35 * Math.sin(u * 34) : 1 }); });
+    G.restore(); return;
+  }
+  G.globalAlpha = out;
+  if (g === 'dome') { for (const [c, w, r] of [[INK, 4, 0], [T[2], 2, 0], [T[4], 1, -2]]) pressArc(mx, Z.y + 12, (Z.x - A.x) / 2 + 22 + r, 0.62, Math.PI + (1 - q) * 1.5, TAU - (1 - q) * 1.5, c, w); }
+  else if (g === 'flower') { for (let x = A.x - 8; x < A.x - 8 + (Z.x - A.x + 16) * q; x++) { const y = A.y + 8 + Math.sin(x * 0.28) * 2; G.fillStyle = INK; G.fillRect(x, Math.round(y) - 1, 1, 4); G.fillStyle = PRESS_COL.G; G.fillRect(x, Math.round(y), 1, 2); if ((x | 0) % 9 === 0) { G.fillStyle = PRESS_COL.g; G.fillRect(x, Math.round(y) - 2, 3, 2); } } P.forEach((p, i) => pressNote('petal', p.x, p.y, go(i) * 0.7)); }
+  else if (g === 'sword') { pressStroke(A.x - 30, Z.x + 30, A.y - 10, d * 0.6, PRESS_GOLD); P.forEach(p => pressNote('glint', p.x, p.y - 4, d * 0.6)); }
+  else if (g === 'moon') P.forEach((p, i) => { pressNote('zzz', p.x, p.y - 5 * q, go(i)); pressNote('zzz', p.x - 9, p.y - 8 * q, go(i) - 0.16); });
+  else { const y = A.y - (g === 'candle' ? 5 : 0), x1 = A.x + (Z.x - A.x) * q; for (const [c, w] of [[T[1], 3], [T[3], 1]]) for (let i = 1; i < n; i++) { const a = P[i - 1].x, b = P[i].x; for (let x = a; x < Math.min(b, x1); x++) { G.fillStyle = c; G.fillRect(Math.round(x), Math.round(y + 5 * Math.sin(Math.PI * (x - a) / (b - a)) - w / 2), 1, w); } } P.forEach(p => { if (p.x <= x1 + 1) pressRay(p.x, y, Math.max(0, d - 0.02) * 0.5, T); }); }          // (lights: a string of light hangs from each to the next)
+  const s = Math.sin(Math.PI * Math.min(1, e * 2.2));
+  P.forEach(p => pressPose(g, p.x, p.y - (g === 'moon' ? 5 * q : g === 'sword' ? 4 * s : 2 * s), { rim: '#ffd27a', sx: g === 'flower' ? 1 + 0.35 * s : 1, sy: g === 'flower' || g === 'candle' ? 1 + 0.35 * s : 1, al: 1 }));
+  G.restore();
+}
+
+// ---- the duelist: every press clean, and all his cuts go off at once under one long stroke
+function pressStroke(x0, x1, y, d, T) {
+  const e = d / 0.34; if (d < 0 || e >= 1) return; const q = easeOut(Math.min(1, e * 2)), z = Math.max(0, e * 2 - 1), g = UI.g;
+  for (const [c, w] of [[T[1], 6], [T[2], 4], [T[4], 2]]) { const n = Math.round(x1 - x0); g.fillStyle = c; for (let k = Math.round(n * z); k < n * q; k++) { const u = k / n, h = Math.max(1, Math.round(w * Math.sin(Math.PI * clamp(u, 0.04, 0.96)) * (1 - e * 0.4))); g.fillRect(Math.round(x0 + k), Math.round(y + (0.5 - u) * 12 - h / 2), 1, h); } }
+}
+const PRESS_GOLD = ['#5a3410', '#c07a24', '#ffd27a', '#fff4c8', '#ffffff'];
+function duelEnd(cut, X, y, d) { if (d < 0 || d > 0.4) return; X.forEach((x, i) => pressCut(cut, x, y, d, i, true)); pressStroke(Math.min(...X) - 34, Math.max(...X) + 34, y, d - 0.06, PRESS_GOLD); }
+
+// ---- the mage: a key missed (her shape loses its light and tumbles off it), and a spell with every key clean
+const HOP_ASH = ['#1a1620', '#4a4652', '#7a7688', '#a8a4b4', '#c8c4d0'];
+function hopMiss(look, x, y, d, t) {
+  const e = d / 0.55; if (d < 0 || e >= 1) return; const g = UI.g; let dx = 22 * d, dy = -50 * d + 260 * d * d, a = 0.6 + d * 9;
+  if (look === 'fish') { dx = 12 * d; dy = -Math.abs(Math.sin(d * 17)) * 5 + (e > 0.6 ? 60 * (d - 0.33) : 0); a = Math.sin(d * 34) * 0.7 + (Math.floor(d * 11) % 2 ? Math.PI : 0); }          // (flops on the key)
+  else if (look === 'leaf') { dx = Math.sin(d * 11) * 9; dy = 46 * d; a = Math.cos(d * 11) * 0.9; }          // (no wind: it sways down)
+  else if (look === 'lark' || look === 'wisp') { dx = 0; dy = 8 * d; a = 0; pressSmoke(x, y - 3, d, 0.55); }          // (goes out)
+  else if (look === 'drop') { const w = Math.round(3 + 12 * easeOut(Math.min(1, e * 3))); g.save(); g.globalAlpha = 1 - e * e; g.fillStyle = INK; g.fillRect(x - w - 1, y - 3, w * 2 + 3, 4); g.fillStyle = HOP_ASH[2]; g.fillRect(x - w, y - 2, w * 2 + 1, 2); g.fillStyle = HOP_ASH[3]; g.fillRect(x - w + 2, y - 2, w, 1); g.restore(); return; }          // (splats)
+  g.save(); g.globalAlpha = 1 - e * e; hopPix(g, Math.round(x + dx), Math.round(y - 3 + dy), (put, line) => HOP_DRAW[look](put, line, HOP_ASH, a, look === 'lark' ? 0 : d * 3, { p: d * 4 })); g.restore();
+}
+const HOP_END = 0.7;
+function hopEnd(K, d, t) {
+  // K: for each key { x, y (its top edge), look, T }
+  if (d < 0 || d >= HOP_END) return; const g = UI.g, n = K.length;
+  const put1 = (k, x, y, a, q, b = { p: 0 }) => { g.save(); g.globalAlpha = 1 - q * q * q; hopPix(g, Math.round(x), Math.round(y), (put, line) => HOP_DRAW[k.look](put, line, k.T, a, t, b)); g.restore(); };
+  if (K.some(k => k.look === 'spark' || k.look === 'bolt') && d < 0.34) {          // one great bolt runs the whole row
+    const s = K.filter(k => k.look === 'spark' || k.look === 'bolt'), T = s[0].T, f = Math.floor(d * 24), xa = s.length > 1 ? s[0].x - 26 : s[0].x - 46, xb = s.length > 1 ? s[s.length - 1].x + 26 : s[0].x + 46, y = s[0].y - 6, N = 9, Q = Math.min(1, d * 14), pt = j => [lerp(xa, xb, j / N), y + (j % N ? (hash2(f, j, 91) - 0.5) * 17 : 0)];
+    g.save(); g.globalAlpha = 1 - Math.max(0, d - 0.2) / 0.14; for (const [c, w] of [[T[1], 5], [T[2], 3], ['#ffffff', 1]]) for (let j = 0; j < Math.floor(N * Q); j++) pressLine(...pt(j), ...pt(j + 1), c, w); g.restore();
+  }
+  K.forEach((k, i) => {
+    const u = Math.max(0, d - i * 0.03), q = Math.min(1, u / 0.6), L = k.look; if (q >= 1) return;
+    if (L === 'lark') { const vx = 70 + 150 * u, x = k.x + 60 * u + 100 * u * u, y = k.y - 4 - 70 * u - 10 * Math.sin(u * 12 + i); put1(k, x, y, Math.atan2(-80, vx), q); }
+    else if (L === 'wisp') { const a = u * 7 + i * TAU / n, r = 12 * Math.sin(Math.PI * q); put1(k, lerp(k.x, (K[0].x + K[n - 1].x) / 2, easeOut(q)) + Math.cos(a) * r, k.y - 5 - 34 * q + Math.sin(a) * r * 0.5, -Math.PI / 2, q); }
+    else if (L === 'leaf') put1(k, k.x + 150 * u * u + 20 * u, k.y - 5 - 30 * u + Math.sin(u * 14 + i) * 5, Math.sin(u * 14 + i), q);
+    else if (L === 'fish' || L === 'drop') { const vy = -130 + 520 * u, vx = L === 'fish' ? 40 : 0, y = k.y - 3 - 130 * u + 260 * u * u; if (u < 0.5) put1(k, k.x + vx * u, y, Math.atan2(vy, vx || 1), 0); else hopLand(g, L, k.T, k.x + vx * 0.5, k.y, 12, Math.min(u - 0.5, 0.2) * 1.3, i); }
+    else if (L === 'stone') { const f = 0.13; if (u < f) put1(k, k.x, k.y - 4 - 40 * (1 - (u / f) * (u / f)), 0, 0); else { if (u - f < HOP_LAND) hopLand(g, 'stone', k.T, k.x, k.y, 12, u - f, i); put1(k, k.x, k.y - 4 + (u - f < 0.05 ? 1 : 0), 0, clamp((u - f) / 0.4, 0, 1)); } }
+    else if (L === 'flake' || L === 'shard') for (let s = 0; s < 4; s++) { const a = -Math.PI * (0.14 + 0.24 * s) + (i % 2 ? 0.1 : -0.1), v = 78 * easeOut(Math.min(1, u * 2.2)); if (q < 0.1) continue; g.save(); g.globalAlpha = 1 - q * q; hopPix(g, Math.round(k.x + Math.cos(a) * v * 0.45), Math.round(k.y - 3 + Math.sin(a) * v * 0.45 + 60 * u * u), (put, line) => hopTurned(put, 6, a, (p, w) => { const W = p > 0 ? 2 * (1 - p / 5.5) : 2 * (1 + p / 3.5); return W > 0.2 && Math.abs(w) <= W ? (w < 0 ? k.T[3] : w < 0.6 ? '#ffffff' : k.T[2]) : 0; })); g.restore(); }          // (the ice bursts)
+    else if (u < HOP_LAND) hopLand(g, L, k.T, k.x, k.y, 12, u, i);
+  });
+}
+
 // a press answered at once: sparks thrown off the key in the grade's colour (a clean one throws more and further)
 function cueBurst(x, y, S, pd, grade) {
   const g = UI.g, e = pd / 0.24, cl = grade === 'clean', ok = cl || grade === 'good';
@@ -67,7 +608,9 @@ function cueWord(word, x, y, grade, age) {
 
 // The ring on a plain blow (main.js): an ember mark on the point of contact, and four hot corners closing on it over
 // the old ring's size r (null: not closing yet). It flashes cream inside the judge's clean window.
-function cueRing(x, y, r, input, now) {
+function cueRing(x, y, r, input, now, a) {
+  { const H = input !== 'dodge' && typeof heroPress === 'function' && heroPress(a); if (H) return cueHeroRing(H, a, x, y, r, now); }          // (2026-12-13: the hero's own shapes, js/heropress.js)
+  { const D = a && a.actor.kind === 'duelist' && DUEL_LOOK[a.id]; if (D && D.ring && input !== 'dodge') return cueDuelRing(D, x, y, r, now); }          // (2026-12-13: his own blades)
   const g = UI.g, X = Math.round(x), Y = Math.round(y);
   const col = input === 'dodge' ? '#ff6a5a' : input === 'hold' ? HOT[2] : HOT[1];
   // the mark: a small diamond, ink-edged so it reads on any field
@@ -82,7 +625,9 @@ function cueRing(x, y, r, input, now) {
   }
 }
 // a press on the ring answered at once: sparks off the mark (clean: more, further), or a grey shake out of time
-function cueRingHit(x, y, d, grade) {
+function cueRingHit(x, y, d, grade, a, i) {
+  { const D = a && a.actor.kind === 'duelist' && DUEL_LOOK[a.id]; if (D && D.ring && (grade === 'clean' || grade === 'good')) { UI.g.globalAlpha = 1; if (a.blows.length > 1 && i === a.blows[a.blows.length - 1].i && a.blows.every(q => q.grade === 'clean')) pressStroke(x - 52, x + 52, y, d * 1.5, PRESS_GOLD); return pressCut(D.cut, x, y, d * PRESS_CUT / 0.22, i, grade === 'clean'); }          // (every thrust clean: one long stroke through them)
+    if (D && D.ring) { UI.g.globalAlpha = 1; return pressBreak('foil', x, y - 8, d * 1.4, null); } }          // (out of time: the blade snaps)
   const g = UI.g, k = d / 0.22, cl = grade === 'clean', ok = cl || grade === 'good';
   g.save(); g.globalAlpha = 1 - k;
   if (ok) { const n = cl ? 10 : 6, r = 7 + k * (cl ? 24 : 14); for (let j = 0; j < n; j++) { const an = j * Math.PI * 2 / n + 0.39; g.fillStyle = j % 2 ? '#ffffff' : HOT[1]; g.fillRect(Math.round(x + Math.cos(an) * r), Math.round(y + Math.sin(an) * r), 2, 2); } }

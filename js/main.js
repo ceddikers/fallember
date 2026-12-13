@@ -730,10 +730,10 @@ function drawHud(t) {
     : kind === 'toll' ? 'Press as each toll rings'
     : kind === 'ult' ? ''
     : a && a.move.item ? ''          // (v0.48.0) a thrown bottle: nothing to press
-    : kind === 'cast' ? 'Press each key as its frame closes'
-    : a && a.move.qKeys ? 'Press Q as each frame closes'
+    : kind === 'cast' ? 'Press each key as the light lands on it'
+    : a && a.move.qKeys ? 'Press Q each time the light lands'
     : a && a.str ? (!a.blows[0].grade && !a.done ? 'Press the keys in order before the bar runs out' : '')
-    : a && a.move.sweep ? (a.move.blows.some(q => q.zone) ? 'Q as the needle reaches each mark on the bar' : 'Q as the needle crosses the middle')
+    : a && a.move.sweep ? (a.move.blows.some(q => q.zone) ? 'Q as the blade reaches each outline on the bar' : 'Q as the blade reaches its outline')
     : kind ? 'Press as each blow lands'
     : enemyTurn && a.move.calm ? ''          // (plan 30, Quickscale) a turn with no blow in it
     : enemyTurn && party ? `${(typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind]) || 'It'} goes for ${a.blows[a.bi] && a.blows[a.bi].def.crash ? 'all of you at once' : a.target.kind === 'hero' ? 'the hero' : 'the ' + a.target.name.toLowerCase()}  ·  Space: block  ·  Shift: dodge`
@@ -758,15 +758,16 @@ function drawHud(t) {
       // in the ring's last 0.6 s), so a still ring missed it. The ring rides on the point of contact again.
       const left = b.L - t, c0 = View.contactAt(a), c = a.ringAt = View.toUI(c0.x, c0.y);
       // (plan 40) the ring is four hot corners closing on an ember mark, at the ring's old size and rate (6 + left * 80)
-      cueRing(c.x, c.y, left > 0 && left < 0.6 ? 6 + left * 80 : null, b.input, cueNow(a, b, t));
+      cueRing(c.x, c.y, left > 0 && left < 0.6 ? 6 + left * 80 : null, b.input, cueNow(a, b, t), a);
     }
     // (v0.85.1) a press on the ring answers at once: a ring bursting out of it in the grade's colour (clean: wider, with
     // eight sparks), or a grey shake of the ring for a press out of time
     if (a && a.actor.side === 'hero' && a.target && !ownCue) for (const q of a.blows) {
-      const d = q.pressT != null ? t - q.pressT : 9; if (d < 0 || d > 0.22 || q.input === 'string') continue;
-      const c0 = View.contactAt(a), c = View.toUI(c0.x, c0.y), k = d / 0.22, cl = q.grade === 'clean', ok = cl || q.grade === 'good', G = UI.g;
+      const his = typeof heroPress === 'function' && heroPress(a), snap = (his || a.actor.kind === 'duelist') && (q.grade === 'miss' || q.grade === 'wrong'), d = q.pressT != null ? t - q.pressT : snap && q.at != null ? t - q.at : 9; if (d < 0 || d > (his ? HERO_END : snap ? 0.36 : 0.22) || q.input === 'string') continue;          // (2026-12-13: his blade snaps when a press is missed, or never comes)
+      const c0 = View.contactAt(a), c = View.toUI(c0.x, c0.y); if (his) { cueHeroHit(his, a, q, c.x, c.y, d); continue; }
+      const k = d / 0.22, cl = q.grade === 'clean', ok = cl || q.grade === 'good', G = UI.g;
       G.save(); G.globalAlpha = 1 - k;
-      cueRingHit(c.x, c.y, d, q.grade);          // (plan 40)
+      cueRingHit(c.x, c.y, d, q.grade, a, q.i);          // (plan 40)
       G.restore();
     }
   }

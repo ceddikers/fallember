@@ -28,7 +28,7 @@ Object.assign(MOVES, {
   // where Last Ember has five: each one carries more, so a missed key costs more and a clean set is simpler.
   twinEmbers: {
     name: 'Twin Embers', who: 'hero', reach: 56, cost: 6, delay: 1.8, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
-    hint: 'First press the two keys by him to charge. Then press each cut key as its square closes.',
+    hint: 'First press the two keys by him to charge. Then press each cut key as the ember lands on it.',
     note: 'Hits the targeted enemy. Fewer, heavier cuts than Last Ember.',
     dashAt: 2.5,          // (v0.56.0: 0.5 s later, after the slower charge keys)
     qte: { groups: [[0, 1], [2, 3, 4]] },

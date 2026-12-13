@@ -647,12 +647,19 @@ const PartyFx = {
       uiBox(x - 1, byy - 8, 3, 1, c); uiBox(x - 1, byy + 8, 3, 1, c);
       if (q.perfect && t - q.pressT < 0.2) uiBox(x - 2, byy - 6, 5, 13, '#fff4c8');
     }
+    // (2026-12-13) each move's own blade stands over the needle, its outline waits over the spot it is judged at, and each
+    // press in time leaves that move's own cut there
+    const DL = DUEL_LOOK[a.id] || DUEL_LOOK.duelString, gy = byy - 6 - pressGlyph(DL.g).height / 2;          // (its point on the bar)
+    if (cur && showBar) pressPut(DL.g, bx + Z[a.bi], gy, { how: 'slot' });
+    for (const q of a.blows) if (q.pressT !== null && (q.grade === 'clean' || q.grade === 'good')) pressCut(DL.cut, bx + needle(q.pressT), gy + 3, t - q.pressT, q.i, q.perfect);
+    for (const q of a.blows) if (q.grade && q.grade !== 'clean' && q.grade !== 'good' && (q.pressT !== null || q.at !== null)) pressBreak(DL.g, bx + needle(q.pressT !== null ? q.pressT : q.L), gy, t - (q.pressT !== null ? q.pressT : q.at), null);
+    if (a.blows.every(q => q.grade === 'clean')) duelEnd(DL.cut, a.blows.length > 1 ? Z.map(z => bx + z).map((x, i, A) => (A.every(v => v === A[0]) ? x + (i - (A.length - 1) / 2) * 18 : x)) : [bx - 18, bx, bx + 18], byy - 6, t - Ls[Ls.length - 1] - 0.1);
     // the needle: a white blade edged in violet
-    if (cur && showBar) { const x = Math.round(bx + needle(t)); uiBox(x - 2, byy - 8, 5, 17, '#0a0607'); uiBox(x - 1, byy - 7, 3, 15, T[3]); uiBox(x, byy - 7, 1, 15, '#ffffff'); }
+    if (cur && showBar) { const x = Math.round(bx + needle(t)); uiBox(x - 2, byy - 8, 5, 17, '#0a0607'); uiBox(x - 1, byy - 7, 3, 15, T[3]); uiBox(x, byy - 7, 1, 15, '#ffffff'); pressPut(DL.g, x, gy); }
     // the key, to the left of the bar
     if (cur && showBar) this.keyCap(bx - A - 15, byy, 'Q', 'now');
     // over the bar, the enemy's Marks: golden first, then violet, then the empty places left before his mask comes off
-    this.markRow(a.target, a.actor, bx, byy - 15);
+    this.markRow(a.target, a.actor, bx, byy - 32);
   },
   // A key on the screen, 17 px: 'now' (cream, lit), 'done' (gold), 'next' (dark), 'bad' (red), 'lost' (grey)
   keyCap(x, y, k, how) {
@@ -702,14 +709,12 @@ const PartyFx = {
       // a right key: it flashes white, a ring of light opens around it, and sparks jump off its corners
       const since = pressedAt !== undefined ? t - pressedAt : 9;
       if (how === 'done' && since < 0.26) {
-        const kx = Math.round(x0 + i * gap), ky = y + dy, r = Math.round(10 + since * 40), C = since < 0.08 ? '#ffffff' : since < 0.16 ? '#fff4c8' : '#ffd27a';
+        const kx = Math.round(x0 + i * gap), ky = y + dy;
         if (since < 0.06) { uiBox(kx - 7.5, ky - 7.5, 15, 15, '#fffaf0'); uiText(typeof keyLabel === 'function' ? keyLabel(S.keys[i]) : S.keys[i].toUpperCase(), kx, ky + 4, { font: 'M', n: 1, color: '#c07a24', align: 'center' }); }
-        if (since > 0.04 && Math.floor(since * 30) % 3 !== 2) {
-          uiBox(kx - r, ky - r, 2 * r + 1, 1, C); uiBox(kx - r, ky + r, 2 * r + 1, 1, C); uiBox(kx - r, ky - r, 1, 2 * r + 1, C); uiBox(kx + r, ky - r, 1, 2 * r + 1, C);
-        }
-        for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const d = Math.round(9 + since * 70); uiBox(kx + sx * d, ky + sy * d, 2, 2, since < 0.13 ? '#fff4c8' : '#c07a24'); }
       }
     }
+    // (2026-12-13) over them all, the cut this move makes on each right key (it was a plain ring)
+    { const D = DUEL_LOOK[a.id] || DUEL_LOOK.coup; if (done && !S.wrong) duelEnd(D.cut, S.keys.map((k, i) => Math.round(x0 + i * gap)), y, t - endT - 0.12); for (let i = 0; i < S.i; i++) pressCut(D.cut, Math.round(x0 + i * gap), y, t - S.at[i], i); }
     // the time: a bar under the keys that drains, violet, red in its last quarter, gold once the string is done
     const left = over ? (done ? 1 : 0) : clamp((b0.L - t) / S.T, 0, 1), bw = w + 4, bxx = x0 - 10;
     uiBox(bxx, y + 12, bw, 4, '#0a0607');
@@ -724,27 +729,34 @@ const PartyFx = {
   // (gold clean, cream good, struck through missed). Two ticks count the answer in.
   drawSong(t, a) {
     const v = View.of(a.actor), top = View.cueSpot(), T = PFX.healer;
-    const n = a.call.length, span = a.call[n - 1].t - a.call[0].t, W = Math.max(40, span * 56), x0 = top.x - W / 2;
+    const LK = SONG_LOOK[a.id] || SONG_LOOK.lanternToll, up = i => (a.id === 'sanctuary' ? i * 3 : 0);          // (2026-12-13: each song has its own notes; Sanctuary's rise)
+    const n = a.call.length, span = a.call[n - 1].t - a.call[0].t, W = Math.max(40, span * 74), x0 = top.x - W / 2;
     const xOf = i => Math.round(x0 + (span ? (a.call[i].t - a.call[0].t) / span : 0.5) * W);
+    // (every note clean: they do one last thing together, and the slab goes)
+    const NB = a.blows.slice(0, n), end = NB.every(q => q.grade === 'clean') ? t - NB[n - 1].pressT - 0.12 : -1;
+    if (end >= SONG_END) return;
+    UI.g.save(); if (end > 0.2) UI.g.globalAlpha *= Math.max(0, 1 - (end - 0.2) / 0.25);
     const answering = t >= a.answer0 - 0.5, word = t < a.answer0 - 0.5 ? 'LISTEN' : t < a.answer0 ? (t < a.answer0 - 0.25 ? 'READY' : '· ·') : 'ANSWER';
-    uiText(word, Math.round(top.x), Math.round(top.y - 12), { color: answering ? '#ffd27a' : '#b9c0dc', edge: 'line', align: 'center', track: 1 });
+    uiText(word, Math.round(top.x), Math.round(top.y - 16 - up(n - 1) / 2), { color: answering ? '#ffd27a' : '#b9c0dc', edge: 'line', align: 'center', track: 1 });
     // (2026-12-10, a playtest: cues hard to see on some fields) the bells sit on a dark slab, and an unrung bell is
     // outlined light enough to read on a night sky
     { const X0 = xOf(0) - 9, X1 = xOf(n - 1) + 9, y = Math.round(top.y);
-      UI.g.save(); UI.g.globalAlpha *= 0.82; uiBox(X0, y - 9, X1 - X0 + 1, 16, '#0a0607'); UI.g.restore();
-      uiBox(X0 + 1, y - 9, X1 - X0 - 1, 1, '#2e2242'); }
+      UI.g.save(); UI.g.globalAlpha *= 0.82; const U = Math.ceil(up(n - 1) / 2); uiBox(X0 - 2, y - 11 - U, X1 - X0 + 5, 21 + U * 2, '#0a0607'); UI.g.restore();
+      uiBox(X0 - 1, y - 11 - U, X1 - X0 + 3, 1, '#4a3418'); }
+    UI.g.restore();
+    if (end >= 0) return songEnd(LK[0], NB.map((q, i) => ({ x: xOf(i), y: Math.round(top.y - up(i) + up(n - 1) / 2) })), end);
     for (let i = 0; i < n; i++) {
-      const x = xOf(i), y = Math.round(top.y), b = a.blows[i], rung = t >= a.call[i].t, lit = rung && t - a.call[i].t < 0.25 && !answering;
-      let face = '#2a2232', edge = '#8a7e9a';
-      if (!answering) { face = lit ? '#fff4c8' : rung ? T[2] : '#2a2232'; edge = rung ? T[3] : '#8a7e9a'; }
-      else if (b.grade) { const ok = b.grade === 'clean' || b.grade === 'good'; face = b.grade === 'clean' ? '#ffd27a' : ok ? HY.cream : '#4a4652'; edge = ok ? T[3] : '#c02a30'; }
-      else if (b.pressT !== null) { face = '#f4ecdc'; edge = T[3]; }
-      // a little bell: a dome and a lip
-      uiBox(x - 3, y - 5, 6, 1, edge); uiBox(x - 4, y - 4, 8, 5, edge); uiBox(x - 3, y - 4, 6, 4, face); uiBox(x - 5, y + 1, 10, 2, edge); uiBox(x - 1, y + 3, 2, 1, edge);
-      if (answering && b.grade && b.grade !== 'clean' && b.grade !== 'good') for (let k = -4; k <= 4; k++) uiBox(x + k, y - 1 + Math.round(k / 2), 1, 1, '#c02a30');
+      const x = xOf(i), y = Math.round(top.y - up(i) + up(n - 1) / 2), b = a.blows[i], rung = t >= a.call[i].t, lit = rung && t - a.call[i].t < 0.7 && !answering;
+      // a note rings (the call) or is answered: it flashes, jumps and does its own small thing; not rung yet, it is dark
+      const ok = b.grade === 'clean' || b.grade === 'good', d = answering ? (b.pressT !== null ? t - b.pressT : 9) : rung ? t - a.call[i].t : 9, hop = d < 0.16 ? Math.round(3 * Math.sin(Math.PI * d / 0.16)) : 0;
+      const how = d < 0.05 ? '#ffffff' : answering ? (b.grade ? (ok ? undefined : 'grey') : b.pressT !== null ? undefined : 'dim') : rung ? undefined : 'dim';
+      const rim = answering && ok ? (b.grade === 'clean' ? '#ffd27a' : '#f4ecdc') : undefined;
+      if (lit || (answering && ok)) pressNote(LK[1], x, y, d);
+      if (answering && b.grade && !ok) songMiss(LK[0], x, y, b.pressT !== null ? t - b.pressT : b.at !== null ? t - b.at : 9);          // (missed: each goes wrong in its own way)
+      else pressPut(how === 'dim' && LK[2] ? LK[2] : LK[0], x, y - hop, { how, rim });
     }
     // the count-in: two ticks on the beat before the answer
-    for (const k of [0.5, 0.25]) if (t >= a.answer0 - k && t < a.answer0 - k + 0.1) uiBox(Math.round(top.x) - 1, Math.round(top.y + 8), 3, 3, '#ffd27a');
+    for (const k of [0.5, 0.25]) if (t >= a.answer0 - k && t < a.answer0 - k + 0.1) uiBox(Math.round(top.x) - 1, Math.round(top.y + 15), 3, 3, '#ffd27a');
     if (t >= a.answer0 - 0.5 && t < a.answer0 - 0.5 + 0.02 && !a.tick1) a.tick1 = 1;
   },
   // Her Resonance mends the lowest of the party as her turn comes (the engine's 'heal' event with glow).

@@ -261,7 +261,7 @@ Object.assign(MOVES, {
   // cut over his shoulder opens the whole curtain from end to end. No time, key or number is changed.
   lastCurtain: {
     name: 'Last Curtain', who: 'duelist', reach: 44, cost: 6, delay: 1.6, kind: 'ult', ult: true, noCut: true, keyed: true, ultWord: 'THRUST',
-    hint: 'Press one key to start. Then press each of the four keys as its square closes.',
+    hint: 'Press one key to start. Then press each key as the mask reaches it.',
     note: 'Hits the targeted enemy. The last cut uses up all Marks and hits harder for each one.',
     dashAt: 1.4,
     qte: { groups: [[0], [1, 2, 3, 4], [5]] },
@@ -536,7 +536,7 @@ Object.assign(MOVES, {
   // the fallen stand, the party is mended, and the light breaks over every enemy. It spends her Resonance.
   daybreak: {
     name: 'Daybreak', who: 'healer', ranged: true, cost: 6, delay: 1.4, kind: 'ult', ult: true, noCut: true, keyed: true, all: true, ultWord: 'TOLL',
-    hint: 'Press each of the five keys as its square closes. The rest plays out by itself.',
+    hint: 'Press each of the five keys as the little sun swings up to it. The rest plays out by itself.',
     note: 'Brings back fallen allies, heals the party, and hits every enemy. If no key is missed, it also cures every curable effect on the party.',
     qte: { groups: [[0, 1, 2, 3, 4]], style: 'arc' },
     lead: [[0.14, 'ready', 0.12]],

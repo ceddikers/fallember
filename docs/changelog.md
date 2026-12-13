@@ -4,6 +4,51 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="mage-keys"></a>
+## After v0.89.0: the mage's keys (2026-12-13)
+
+The user: "i also want the mage qte to be more clear, its a bit cluddered with where the telegraphs are". Each key had two blades closing
+from its sides, and in a row they hid behind the keys beside them.
+
+- **One ball of light hops along the keys, landing on each at its moment (hopAt, cueHop, js/ui2-fight.js; o.hop in qteDraw, js/skillfx.js).** It
+  is in the spell's element, changes with each key of the ultimate, and is the only thing to watch. The first try was a bar rising to each key;
+  the user: "make the telegraph different". The keys stand wider apart in one level row, a little lower than the other fighters' (y 132), with the
+  spell's name under them. Timing is the same.
+- **Each spell has its own hopper, tail and landing** (HOP_LOOK, HOP_DRAW, hopLand, js/ui2-fight.js), after the user asked "can we stylize each of
+  hers that way?". Same hops, same press. Wisp Bolts: a wisp with a face. Frost Lance: an ice splinter. Hailbloom: a snowflake that opens an ice
+  flower. Tidemend: a drop. Riptide: a leaping fish. Stone Ward: a tumbling rune stone. Tailwind: a leaf. Storm Lattice: a ball of static that strings
+  its net between keys hit in time. Chain Spark: a lightning bolt. Fire Lark: a fire bird. Spiral Weave: a different one for each element.
+- Her spells for the party have their keys on the right: the camera comes in on her, and the usual spot was over her face.
+- A finished row goes before the next key comes up. CLEAN stands beside the key it is about.
+- Two notes over one fighter no longer print on each other, and "added to the Glossary" waits until a move is over.
+- Her lesson, the glossary and the line at the bottom say it the new way. The other fighters' cues are unchanged.
+
+### The archer's, healer's and duelist's presses, a look a move
+
+The user: "can i see the healer archer and duelist ones now". Each keeps their own way of pressing and its timing; each move has its own shape
+(`PRESS_ART`, `SHOT_LOOK`, `SONG_LOOK`, `DUEL_LOOK`, js/ui2-fight.js). A new move needs a line in one of those.
+
+- **Archer (28 shots):** what she shoots rides the fill to its own outline over the notch: let go as they meet. A heart that splits for Heartseeker, a
+  drill for Burrow Shot, a bell for Knell. The drawn part of the bar is rope, wind, frost or lightning where it fits. Let go, each leaves its own way.
+- **Healer (9 songs):** each song has its own notes. Buds that bloom (Mending Light), doves (Benediction), candles (Vigil), moons (Lullaby), domes that
+  step up (Sanctuary). The notes stand a little wider apart than the bells did. Daybreak: a small sun swings under the row from key to key.
+- **Duelist:** his own blade rides the bar to its outline, with its own cut where he stops it. Key strings leave a cut on each key: slashes for Coup, red
+  crosses for Rend, cracks for Expose, spirals for Death Spiral. Plain thrusts: his own blades close on the point of contact in place of the four corners.
+  Last Curtain: his mask glides along the keys.
+- **Spiced up** (the user: "anything you'd do to spice them up?", "Yes, all three"):
+  - The archer's shapes live while she draws (`shotPose`): the hawk flaps, the drill spins, the heart beats faster, the eye opens, the sand runs down.
+  - Every press clean, and the row does one last thing together: the healer's doves fly off and her candles join on a string of light (`songEnd`), the
+    duelist's cuts go off again under one long gold stroke (`duelEnd`), the mage's shapes all leave at once (`hopEnd`), the archer's shots go as a volley
+    (`shotVolley`, on moves of two shots or more).
+  - A miss goes wrong in its own way: candles puff out, buds wilt, swords and spears snap, hearts break, hawks turn round, his mask cracks, her fish
+    flops on the key (`shotMiss`, `songMiss`, `pressBreak`, `hopMiss`). The red stroke, MISS and TOO SOON stay. Timing is unchanged.
+- **The hero's presses** (js/heropress.js). A first version gave each move its own closing shape, hit marks and finish. The user: "i think you may have cooked a
+  bit too much cuase its hard to see", "try a differnet more simple design". Now one design for all his moves: the move's icon on a small dark disc at the
+  point he strikes, and one plain ring closing on its edge. The disc lights up as it is time to press. In time: one thin ring. Missed: the icon goes grey and drops.
+  Last Ember and Twin Embers: one ember hops along the keys. Furnace Heart is as it was. The ring's pace and the timing have not changed. Approved 2026-12-13 ("Yes, looks good").
+- The Tusker's thought bubble glowed white and its face could not be seen. It is drawn on the interface now, left of its name bar, and hides while the party attacks.
+- Falling Star's bar stands lower, under its name. The "added to the Glossary" strip waits until the bar is gone.
+
 <a id="map-to-fight"></a>
 ## After v0.89.0: Focus by the menu, and the map-to-fight transition (2026-12-13)
 

@@ -106,7 +106,7 @@ const COACH = {
     { say: 'This is the ultimate ring. Full means ready. Using it empties the ring, and the charge carries from fight to fight.', at: 'ring:turn' },
   ] },
   mage: { who: 'mage', face: 'happy', title: 'HOW SHE FIGHTS', pages: [
-    { say: 'My spells say CAST. Keys like Q, W, E and R pop up around my book. Press each one when its rune flares!', at: 'menu:skills' },
+    { say: 'My spells say CAST. Keys like Q, W, E and R pop up around my book. A little light hops along them. Press each key right as it lands!', at: 'menu:skills' },
     { say: 'Each key gets a grade, like a cut. A wrong key makes the spell weaker, but it still goes off. So keep pressing!', pic: 'grades' },
     { say: 'Every key in time, and I keep an Echo of that element. Some spells consume an Echo to get stronger. Their cards say which.', at: 'gauge:mage' },
   ] },
@@ -116,7 +116,7 @@ const COACH = {
     { say: 'Finishers say KEYS. Press the keys in order before the bar runs out. More Marks, bigger finisher.', at: 'menu:skills' },
   ] },
   archer: { who: 'archer', face: 'grin', title: 'HOW SHE FIGHTS', pages: [
-    { say: 'My shots say HOLD. Hold Space while I draw. Let go when the arrowhead flares. A bright notch means let go right on it.', at: 'menu:skills' },
+    { say: 'My shots say HOLD. Hold Space while I draw. The shot slides along a bar. Let go when it meets its outline.', at: 'menu:skills' },
     { say: 'CLEAN shots build Steady: the diamonds under my HP bar. More Steady, more damage.', at: 'gauge:archer' },
     { say: 'At full Steady the shot always crits. Then it starts over. A MISS loses all of it.', at: 'gauge:archer' },
   ] },

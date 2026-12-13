@@ -44,15 +44,15 @@ Object.assign(TUSK_POSES, {
 }
 
 // ---------------------------------------------------------------- the thought bubble
-const TK_RAGE = [['#f6efe2', '#b8ab98'], ['#ffd9b0', '#d08a5a'], ['#ff9a7a', '#b0402a']];
+const TK_RAGE = [['#cfc4b4', '#4a4038'], ['#e0aa7c', '#6a3a20'], ['#d8644a', '#5a1a12']];          // (2026-12-13: it glowed white until the face could not be seen; now on the interface, left of the name bar)
 function tkBubble(q, V, v, u, t) {
   const m = u.mem, lost = m.lostT != null && t - m.lostT < 1.6, who = lost ? m.lostWho : m.mark;
   if (!who) return;
   const t0 = lost ? m.lostT : m.markT, k = clamp((t - t0) / 0.3, 0, 1), pop = k < 1 ? easeOut(k) * (1 + 0.2 * Math.sin(k * Math.PI)) : 1;
   const out = lost ? clamp((t - m.lostT - 1.2) / 0.4, 0, 1) : 0;
   if (out >= 1) return;
-  const rg = Math.min(2, m.rage || 0), [fill, rim] = TK_RAGE[rg], hx = v.x - 40, hy = v.y - 46;
-  const bx = v.x - 22, by = v.y - 84, R = Math.round(13 * pop * (1 - out));
+  const rg = Math.min(2, m.rage || 0), [fill, rim] = TK_RAGE[rg], head = V.toUI(v.x - 40, v.y - 46), hx = head.x, hy = head.y, up = V.toUI(v.x, v.y - 84);
+  const bx = Math.round(up.x - 68), by = Math.round(up.y - 4), R = Math.round(13 * pop * (1 - out));
   if (R < 2) return;
   const blob = (cx, cy, r, c, e) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const d = dx * dx + dy * dy; if (d > r * r) continue; q.fillStyle = d > (r - 1.2) * (r - 1.2) ? e : c; q.fillRect(Math.round(cx + dx), Math.round(cy + dy), 1, 1); } };
   // the three puffs rising from its head to the cloud
@@ -82,11 +82,10 @@ function tkBubble(q, V, v, u, t) {
   q.globalAlpha = 1;
 }
 {
-  const d0 = Fx.draw;
-  Fx.draw = function (q, t) {
-    const r = d0.call(this, q, t);
-    const V = typeof View !== 'undefined' ? View : null;
-    if (V && V.F) for (const u of V.F.units) {
+  const d0 = HeroFx.drawUI;
+  HeroFx.drawUI = function (t) {
+    const r = d0.call(this, t), q = UI.g, V = View;
+    if (V.F && !App.noHud && !(V.F.act && V.F.act.actor.side === 'hero')) for (const u of V.F.units) {
       if (!tkOn(u) || u.down || (u.mem.markT == null && u.mem.lostT == null)) continue;
       if (typeof PairScene !== 'undefined' && PairScene.S && !PairScene.S.returned) continue;          // (not over a scene: it would sit on the action)
       const v = V.of(u); if (!v || v.alpha <= 0 || (V.F.act && V.F.act.actor === u && V.F.act.move.tkRampage)) continue;

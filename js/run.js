@@ -1263,10 +1263,14 @@ const RunUI = {
       const C0 = 0.2, CL = 0.6, ck = uiEase(open - C0, CL), cnt = v => Math.round(v * ck), landed = open - C0 - CL;
       if (ck > 0 && ck < 1) { const tk = Math.floor((open - C0) / 0.09); if (tk !== R.tick) { R.tick = tk; Sfx.play('coin'); } }
       const pop = landed >= 0 && landed < 0.22, lift = pop ? Math.round(Math.sin(landed / 0.22 * Math.PI) * 3) : 0;
-      const xpN = R.xp ? Object.keys(R.xp).filter(k => R.xp[k]).map(k => KITS[k].name + ' +' + cnt(R.xp[k])).join(', ') : '';
-      const gotLine = (R.gold || !R.road ? `+${cnt(R.gold)} gold` : 'A thank-you from the road') + (R.embers ? `  ·  +${cnt(R.embers)} embers` : '') + (R.bottles || []).map(id => '  ·  ' + POUCH[id].name).join('') + (xpN ? '  ·  XP: ' + xpN : '');
+      const xpK = R.xp ? Object.keys(R.xp).filter(k => R.xp[k]) : [], xpF = c => xpK.map(k => KITS[k].name + ' +' + c(R.xp[k])).join(', ');
+      const gotOf = (cnt, xpN) => (R.gold || !R.road ? `+${cnt(R.gold)} gold` : 'A thank-you from the road') + (R.embers ? `  ·  +${cnt(R.embers)} embers` : '') + (R.bottles || []).map(id => '  ·  ' + POUCH[id].name).join('') + (xpN ? '  ·  XP: ' + xpN : '');
+      // (2026-12-13) with five fighters the line filled the screen and ADDED ran off the right edge. If the two don't fit, XP that is the
+      // same for everyone is said once, and if they still don't, ADDED goes over the end of the line. Measured on the final numbers, so nothing moves while they count
+      const addW = uiTextW('ADDED') + 6, fits = w => CX + w / 2 + 8 + addW <= AW - 8, same = xpK.length > 1 && xpK.length === this.fighters().length && xpK.every(k => R.xp[k] === R.xp[xpK[0]]);
+      const short = same && !fits(uiTextW(gotOf(v => v, xpF(v => v)))), gotLine = gotOf(cnt, short ? '+' + cnt(R.xp[xpK[0]]) + ' each' : xpF(cnt));
       const lw = uiText(gotLine, CX, 84 - lift, { color: pop ? '#ffffff' : HY.gold, edge: 'line', align: 'center' });
-      if (landed >= 0 && landed < 0.9) { g.globalAlpha = landed < 0.6 ? 1 : 1 - (landed - 0.6) / 0.3; uiText('ADDED', CX + Math.round(lw / 2) + 8, 84, { color: HOT[2], edge: 'line', track: 1 }); g.globalAlpha = 1; }
+      if (landed >= 0 && landed < 0.9) { g.globalAlpha = landed < 0.6 ? 1 : 1 - (landed - 0.6) / 0.3; const up = !fits(lw); uiText('ADDED', up ? Math.min(AW - 8, CX + Math.round(lw / 2)) - addW : CX + Math.round(lw / 2) + 8, up ? 72 : 84, { color: HOT[2], edge: 'line', track: 1 }); g.globalAlpha = 1; }
       if (pop && !R.popped) { R.popped = true; Sfx.play('ui'); }
       // how the fight went: the presses and guards the run rewards you for mastering
       if (R.keep && BOONS[R.keep]) uiText(BOONS[R.keep].text, CX, 96, { color: '#ffd27a', edge: 'line', align: 'center' });          // (2026-12-13) what the elite's keepsake does

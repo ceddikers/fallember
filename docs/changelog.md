@@ -40,6 +40,13 @@ Not checked: the rival fought with the party after the cut, and a whole run of a
 than anything else in the area (0 / 2-5 / 28-32); he belongs to plan 44's balance step.
 
 
+<a id="added-fits"></a>
+## After v0.89.0: ADDED fits on the reward screen (2026-12-13)
+
+With all five fighters the reward line filled the screen and the flashing ADDED ran off the right edge. When the line is too long and
+everyone got the same XP, it now says it once ("XP: +130 each"). If it's still too long, ADDED shows above the end of the line. Code: js/run.js.
+
+
 <a id="collector-toll"></a>
 ## After v0.89.0: the Collector is in the game (2026-12-13, not committed)
 

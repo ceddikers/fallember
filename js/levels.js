@@ -62,19 +62,6 @@ const LV_WHEEL_HIGH = [1, 1, 1, 1, 2, 1, 1, 1];
 const lvAvgGain = (kind, k, lv) => { const G = LV_GROWTH[kind] || LV_GROWTH.hero; return Math.round(G[k] / 100 * (lv - 1)) * LV_RISE[k] + (k === LV_MAIN[kind] ? lvBonusPts(k, Math.round(LV_WHEEL_AVG * (lv - 1))) : 0); };
 // the wheel for this fighter and stat now (E: the level being shown)
 const lvWheel = (kind, k) => { const R = Levels.rec(kind); return R.lv > 1 && (R.gain[k] || 0) >= lvAvgGain(kind, k, R.lv) ? LV_WHEEL_HIGH : LV_WHEEL; };
-const LV_SLOT = 0.11;          // seconds a slot is under the marker (wider with easier timing windows)
-// (v0.86.1) The user: the wheel is "a little predictable and easy to get what you want". It always held the same order,
-// started at the same slot and turned at one speed, so the +4 came round at the same moment every time. Now each spin
-// shuffles the order, starts at a random slot, and speeds up: it starts at 1.3x the slot time and reaches 0.7x after
-// LV_SPIN.ramp seconds, so waiting for a slow, sure look costs you.
-const LV_SPIN = { slow: 1.3, fast: 0.7, ramp: 2.4 };
-// a shuffled copy of a wheel, new for every spin
-function lvShuffle(W) {
-  const A = W.slice();
-  for (let i = A.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [A[i], A[j]] = [A[j], A[i]]; }
-  return A;
-}
-
 // When each move is learned: a level, or a story moment (a boss beaten). Moves not named here are known from the start.
 const LEARN = {
   hero:    { cinderWheel: { lv: 3 }, heartfire: { lv: 5 }, searBrand: { lv: 8 }, twinEmbers: { story: 'beatShell', says: 'Beat the Shell Beast' } },
@@ -217,7 +204,11 @@ const LV_TIER = [
 // their head, then the right window appears stylishly, showing Level 6 -> and then the seven like appears in a fancy way".
 // intro: the close-up (their XP bar fills over their head, LEVEL UP! bursts out of it in a column of light); every
 // time after it is counted from the slab's arrival (s0)
-const LV_T = { intro: 1.7, again: 1.25, bench: 1.0, xp: [0.2, 0.75], burst: 0.8, level: 0.6, ladder: 1.1, rise: 0.38, skip: 0.14, tier: 0.3 };
+const LV_T = { intro: 1.7, again: 1.25, bench: 1.0, xp: [0.2, 0.75], burst: 0.8, cut: 0.62, level: 0.78, ladder: 1.45, rise: 0.36, skip: 0.1, tier: 0.25 };
+// (2026-12-13) The user: "revamp the levelup screen to fit this new ui theming ... make levels look even more satisfying".
+// On the interface kit now (docs/ui-kit.md): the screen is cut open in the fighter's own colours with their victory
+// picture, the old level number is cut in half (LV_T.cut) and the new one slams down in its place, a blade strikes
+// through each stat that rose, a new skill gets a card of its own, and the bonus is a grindstone (LV_STONE).
 // (v0.61.1) the user: "give a bit more oomph to the level up animation and the new level number falling down". The new
 // number falls (LV_FALL seconds, speeding up like a dropped thing), slams down squashed, bounces, throws sparks and knocks
 // the slab; LEVEL UP! strikes out of a burst of rays, a ring and sparks, overshoots, settles, and a shine runs across it.
@@ -243,102 +234,255 @@ function lvRays(g, x, y, n, r, a, col, turn = 0) {
   g.restore();
 }
 const LV_FACE = { hero: 'determined', mage: 'happy', duelist: 'smirk', archer: 'grin', healer: 'smile' };
+
+// ---------------------------------------------------------------- the bonus wheel (2026-12-13)
+// The user: "the spinner is too easy and i wanna fix that". It was a strip of equal slots that stopped the moment Space
+// was pressed, so a good player got the +4 more than nine times in ten. Now it is a grindstone: Space sets a blade
+// against it and it grinds to a stop in LV_STONE.stop seconds, crawling past its last few numbers, so the press has to
+// come before the number. The +4 is a thin sliver with a +1 on each side; the 3s sit among 2s, wider and safer. By a
+// model of a player (timing off by 0.03 s, the roll misjudged by a tenth): aiming for the +4 gets it about 3 times in
+// 10 and pays 1.9 on average, aiming for a 3 pays 2.4, the same as LV_WHEEL_AVG.
+// The user: "press to slow it down and then it moves forward a few spots and then stops? but its actually kinda rigged
+// slightly? lol or no rigging?" Only this much: the roll is up to LV_STONE.give longer or shorter each time, either way
+// alike, so it can't be learned to the pixel. It never looks at which number is coming.
+const LV_STONE = { slow: 0.5, fast: 0.82, ramp: 2.6, stop: 1.8, give: 0.08, R: 92, cx: 476, cy: 216 };          // (slow, fast: turns a second)
+const LV_WEDGE = { 2: 50, 3: 27, top: 16, two: 22 };          // degrees of each number; the 1s share what is left
+const LV_EASY = { strict: [0.85, 1.12], normal: [1, 1], generous: [1.4, 0.85], assist: [2, 0.68] };          // the bright sliver's width, the speed
+function lvStone(high) {
+  const ez = (LV_EASY[Settings.windows] || LV_EASY.normal)[0], L = [];
+  const blocks = high ? [[1, 2, 1], [1], [1], [1], [1], [1]] : [[1, 4, 1], Math.random() < 0.5 ? [2, 3, 2] : [3, 2, 2], Math.random() < 0.5 ? [3, 2] : [2, 3], [1], [1]];
+  const top = high ? 2 : 4, wide = n => (n === top ? (high ? LV_WEDGE.two : LV_WEDGE.top) * ez : LV_WEDGE[n]);
+  if (!high) { blocks[1] = blocks[1].slice(); if (blocks[1].length + blocks[2].length > 5) blocks[2].pop(); }
+  while (blocks.length) L.push(...blocks.splice(Math.floor(Math.random() * blocks.length), 1)[0]);
+  const ones = L.filter(n => n === 1).length, left = 360 - L.reduce((a, n) => a + (n === 1 ? 0 : wide(n)), 0);
+  let a = 0;
+  return L.map(n => { const w = (n === 1 ? left / ones : wide(n)) / 360, s = { n, a0: a, a1: a + w, top: n === top }; a += w; return s; });
+}
+const lvFrac = x => ((x % 1) + 1) % 1;
+const lvWedgeAt = (W, u) => { const f = lvFrac(u); for (let i = 0; i < W.length; i++) if (f < W[i].a1) return i; return W.length - 1; };
+// the stone's drawing: every pixel's angle and distance once, then each frame each pixel looks up its wedge
+let lvStoneArt = null;
+function lvStoneDraw(W, u, pulse, only = -1) {
+  const R = LV_STONE.R, D = R * 2 + 1, N = 2048;
+  if (!lvStoneArt) {
+    const [c, g] = mk(D, D), ang = new Float32Array(D * D), rad = new Float32Array(D * D);
+    for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) { const dx = x - R, dy = y - R; ang[y * D + x] = lvFrac(Math.atan2(dx, -dy) / TAU); rad[y * D + x] = Math.hypot(dx, dy); }
+    lvStoneArt = { c, g, ang, rad, img: g.createImageData(D, D), look: new Int16Array(N) };
+  }
+  const A = lvStoneArt, px = new Uint32Array(A.img.data.buffer), C = s => packRGB(...cssRGB(s).slice(0, 3));
+  const tone = { 1: ['#33282b', '#241b1e'], 2: ['#5c4844', '#433231'], 3: [HOT[3], HOT[4]] }, gold = [pulse ? HOT[0] : HOT[1], HOT[1]];
+  const cols = W.map(s => (s.top ? gold : tone[s.n]).map(C)), ink = C(INK), rim = [C('#8d7a74'), C('#4a3d3e'), C('#2a2022')], hub = [C('#1a1315'), C('#120d0e')], hot = C(HOT[2]), white = C('#ffffff');
+  for (let i = 0, k = 0; i < N; i++) { const f = (i + 0.5) / N; while (k < W.length - 1 && f >= W[k].a1) k++; A.look[i] = k; }
+  for (let i = 0; i < D * D; i++) {
+    const r = A.rad[i];
+    if (r > R) { px[i] = 0; continue; }
+    const f = lvFrac(A.ang[i] + u), k = A.look[Math.min(N - 1, Math.floor(f * N))], s = W[k], x = i % D, y = (i / D) | 0;
+    if (r < 27) { px[i] = r > 25.5 ? ink : r > 23.5 ? hot : hub[y > R ? 1 : 0]; continue; }
+    const edge = Math.min(f - s.a0, s.a1 - f) * TAU * r;
+    if (r > R - 6) { px[i] = r > R - 1.2 ? ink : edge < 1.6 ? (r > R - 4 ? rim[0] : ink) : s.top ? cols[k][0] : rim[r > R - 2.4 ? 0 : y < R ? 1 : 2]; continue; }
+    if (edge < 0.8 || r > R - 7) { px[i] = ink; continue; }
+    // lit from the top left, dithered; a wedge that has won is white
+    px[i] = k === only ? (pulse ? white : cols[k][0]) : cols[k][(x + y) / (2 * D) + (bayer(x, y) - 0.5) * 0.35 < 0.5 ? 0 : 1];
+  }
+  A.g.putImageData(A.img, 0, 0);
+  return A.c;
+}
+
+// A picture cut in two along a leaning line, the halves sliding apart and falling. (x, y): its top left; q: seconds since
+function lvCutDraw(g, c, x, y, q, o = {}) {
+  const w = c.width, h = c.height, k = clamp(q / (o.life || 0.5), 0, 1), a = o.lean === undefined ? 0.35 : o.lean, m = h / 2, e = w / 2 + 40;
+  if (k >= 1) return;
+  const part = (top, dx, dy, rot) => {
+    g.save(); g.globalAlpha *= 1 - k * k; g.translate(Math.round(x + dx + w / 2), Math.round(y + dy + m)); if (uiMotion()) g.rotate(rot); g.translate(-w / 2, -m);
+    const far = top ? -40 : h + 40;
+    g.beginPath(); g.moveTo(-40, far); g.lineTo(w + 40, far); g.lineTo(w + 40, m - e * a); g.lineTo(-40, m + e * a); g.closePath(); g.clip(); g.drawImage(c, 0, 0); g.restore();
+  };
+  const f = (o.fall || 60) * k * k, s = (o.slide || 16) * easeOut(clamp(q / 0.2, 0, 1));
+  part(true, s, -s * a + f * 0.6, 0.22 * k); part(false, -s, s * a + f, -0.18 * k);
+}
+// the cut itself: a white-hot line struck through (x, y), len each way, thin again as it goes
+function lvSlash(g, x, y, len, q, lean = 0.35, d = 0.2) {
+  if (q < 0 || q > d) return;
+  const k = q / d, head = easeOut(clamp(q / (d * 0.35), 0, 1)), thick = 6 * (1 - k);
+  for (let i = -len; i < -len + 2 * len * head; i++) {
+    const e = 1 - Math.abs(i / len), t = Math.max(1, Math.round(thick * e)), yy = Math.round(y - i * lean - t / 2);
+    g.fillStyle = k < 0.5 ? '#ffffff' : HOT[1]; g.fillRect(Math.round(x + i), yy, 1, t);
+    if (thick * e > 2) { g.fillStyle = HOT[2]; g.fillRect(Math.round(x + i), yy + t, 1, 1); }
+  }
+}
+
 const LevelShow = {
-  on: false, q: [], i: 0, t0: 0, phase: '', sel: 0, done: null,
+  on: false, q: [], i: 0, t0: 0, phase: '', sel: 0, done: null, parts: [], jolt: null,
   start(q, done) { this.on = true; this.q = q; this.i = 0; this.done = done; this.begin(); },
   get E() { return this.q[this.i]; },
   begin() {
-    const E = this.E;
+    const E = this.E, G = LV_GROWTH[E.kind];
     this.camFrom = typeof View !== 'undefined' && View.camNow ? Object.assign({}, View.camNow) : null;          // (v0.61.0: pan from wherever the camera is)
-    this.t0 = App.wall; this.phase = 'show'; this.sel = Math.max(0, LV_STATS.indexOf(Object.keys(LV_GROWTH[E.kind]).sort((a, b) => LV_GROWTH[E.kind][b] - LV_GROWTH[E.kind][a])[0]));
+    this.t0 = App.wall; this.phase = 'show'; this.sel = Math.max(0, LV_STATS.indexOf(Object.keys(G).sort((a, b) => G[b] - G[a])[0]));
     this.again = null; this.flash = null; this.line = LV_LINES[E.kind] ? LV_LINES[E.kind][E.tier][E.to % 2].replace('{n}', E.to) : '';
-    this.ticked = 0; this.tiered = false; this.popped = false; this.burst = false; this.slabbed = false;
+    this.ticked = 0; this.tiered = this.popped = this.burst = this.slabbed = this.cutDone = this.paid = false;
+    this.parts = []; this.jolt = null; this.artHit = -9; this.selT = App.wall; this.wheel = null; this.skillI = -1;
     // the close-up first (shorter for a second level of the same fighter, and for the bench); their victory as it starts
     const prev = this.i > 0 && this.q[this.i - 1].kind === E.kind;
     this.s0 = E.bench ? LV_T.bench : prev ? LV_T.again : LV_T.intro;
     if (!E.bench && !prev) this.again = App.wall;
-    // the ladder: when the marker reaches each stat, and how long it stays
+    // the ladder: when the strike reaches each stat, and how long it stays
     let t = this.s0 + LV_T.ladder; this.rungs = LV_STATS.map(k => { const d = E.ups[k] ? LV_T.rise : LV_T.skip, R = { t, d }; t += d; return R; }); this.ladEnd = t;
   },
   rowsEnd() { return this.ladEnd; },
   tierAt() { return this.ladEnd + LV_T.tier; },
-  // the slot under the marker now (the wheel turns at a steady speed from when it starts)
-  // (v0.86.1) the wheel speeds up as it turns: pos counts slots passed (from a random start), d is the slot time now
-  slot() {
-    const d0 = LV_SLOT * ([0.9, 1, 1.25, 1.5][['strict', 'normal', 'generous', 'assist'].indexOf(Settings.windows)] || 1);
-    const v0 = 1 / (d0 * LV_SPIN.slow), v1 = 1 / (d0 * LV_SPIN.fast), T = LV_SPIN.ramp, t = Math.max(0, App.wall - this.wheelT);
-    const pos = (this.wheelOff || 0) + (t < T ? v0 * t + (v1 - v0) * t * t / (2 * T) : v0 * T + (v1 - v0) * T / 2 + v1 * (t - T));
-    const v = t < T ? v0 + (v1 - v0) * t / T : v1;
-    return { d: 1 / v, i: Math.floor(pos), pos };
+  shake(amp, len = 0.25) { this.jolt = { t0: App.wall, amp, len }; },
+  sparks(x, y, n, o = {}) {
+    if (!uiMotion()) n = Math.round(n / 3);
+    for (let i = 0; i < n; i++) {
+      const a = o.dir === undefined ? Math.random() * TAU : o.dir + (Math.random() - 0.5) * (o.spread || 1), v = (o.v || 130) * (0.35 + Math.random() * 0.9);
+      this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.up || 0), a: 0, l: (o.l || 0.6) * (0.5 + Math.random() * 0.7), big: i % 4 === 0 });
+    }
+  },
+  stepParts() {
+    const dt = clamp(App.wall - (this.partT || App.wall), 0, 0.05); this.partT = App.wall;
+    for (const p of this.parts) { p.a += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.vx *= 1 - 1.6 * dt; }
+    this.parts = this.parts.filter(p => p.a < p.l);
+  },
+  drawParts(g) {
+    for (const p of this.parts) {
+      const k = p.a / p.l, s = p.big && k < 0.5 ? 2 : 1;
+      g.fillStyle = k < 0.2 ? '#ffffff' : k < 0.5 ? HOT[0] : k < 0.75 ? HOT[1] : HOT[2];
+      for (let j = 0; j < (k < 0.6 ? 2 : 1); j++) g.fillRect(Math.round(p.x - p.vx * 0.012 * j), Math.round(p.y - p.vy * 0.012 * j), s, s);
+    }
+  },
+
+  // ---- the wheel's turning: how far it has gone (in turns) and how fast, t seconds after it was set going
+  turned(t) {
+    const ez = (LV_EASY[Settings.windows] || LV_EASY.normal)[1] * this.speedK, v0 = LV_STONE.slow * ez, v1 = LV_STONE.fast * ez, T = LV_STONE.ramp;
+    return t < T ? { d: v0 * t + (v1 - v0) * t * t / (2 * T), v: v0 + (v1 - v0) * t / T } : { d: v0 * T + (v1 - v0) * T / 2 + v1 * (t - T), v: v1 };
+  },
+  // where on the stone the blade is now
+  wheelU() {
+    if (this.phase === 'wheel') return this.off + this.dir * this.turned(App.wall - this.wheelT).d;
+    const k = clamp((App.wall - this.brakeT) / LV_STONE.stop, 0, 1);
+    return k >= 1 ? this.endU : this.pressU + (this.endU - this.pressU) * (1 - Math.pow(1 - k, 3));          // (the speed it had, falling away fast, then a long crawl)
+  },
+  spin() {
+    const k = LV_STATS[this.sel];
+    this.phase = 'wheel'; this.wheelT = App.wall; this.high = lvWheel(this.E.kind, k) === LV_WHEEL_HIGH; this.wheel = lvStone(this.high);
+    this.off = Math.random(); this.dir = Math.random() < 0.5 ? 1 : -1; this.speedK = 0.92 + Math.random() * 0.16; this.wasAt = lvWedgeAt(this.wheel, this.off); this.pegT = -9;
+    Sfx.play('lvOpen');
+  },
+  // Space: the blade goes to the stone, and where it will stop is settled now
+  brake() {
+    const M = this.turned(App.wall - this.wheelT); this.pressU = this.off + this.dir * M.d;
+    let u = this.pressU + this.dir * M.v * LV_STONE.stop / 3 * (1 + (Math.random() * 2 - 1) * LV_STONE.give);
+    const at = lvWedgeAt(this.wheel, u), s = this.wheel[at], f = lvFrac(u), m = 0.006;          // (never on the very line between two)
+    u += f - s.a0 < m ? m - (f - s.a0) : s.a1 - f < m ? s.a1 - f - m : 0;
+    this.endU = u; this.won = at; this.phase = 'brake'; this.brakeT = App.wall;
+    Levels.bonus(this.E, LV_STATS[this.sel], s.n);
+    Sfx.play('lvGrind');
+  },
+  land() {
+    const s = this.wheel[this.won], L = LV_STONE;
+    this.phase = 'land'; this.landT = App.wall; this.paid = false;
+    if (s.top) {
+      Sfx.play('lvCut'); Sfx.play(this.high ? 'lvBright' : 'lvJackpot', 0.04); this.flash = { t0: App.wall, a: this.high ? 0.35 : 0.8 }; this.shake(this.high ? 3 : 7, 0.4); this.artHit = App.wall;
+      this.sparks(L.cx, L.cy, this.high ? 30 : 80, { v: 240, l: 0.9 }); if (!this.E.bench && !this.high) this.again = App.wall;
+    } else { Sfx.play('lvStop'); this.shake(1.5, 0.15); this.sparks(L.cx, L.cy - L.R, 10, { v: 110 }); }
   },
   key(code) {
-    const up = code === 'ArrowUp' || code === 'KeyW', dn = code === 'ArrowDown' || code === 'KeyS', go = ACT_KEYS.has(code);
-    const q = App.wall - this.t0;
-    if (this.phase === 'show') { if (go) { if (q < this.tierAt() + 0.6) { this.t0 = App.wall - this.tierAt() - 0.6; } else this.toPick(); } return; }
+    // up to now first (a page that isn't drawing, like the test bot's, has only its keys to move this on)
+    const was = this.phase; this.update(); if (!this.on || this.phase !== was || (typeof Coach !== 'undefined' && Coach.on)) return;
+    const up = code === 'ArrowUp' || code === 'KeyW', dn = code === 'ArrowDown' || code === 'KeyS', go = ACT_KEYS.has(code), q = App.wall - this.t0;
+    if (this.phase === 'show') { if (go) { if (q < this.tierAt() + 0.6) { this.t0 = App.wall - this.tierAt() - 0.6; this.settle(); } else this.toPick(); } return; }
     if (this.phase === 'pick') {
-      if (up || dn) { this.sel = (this.sel + (dn ? 1 : LV_STATS.length - 1)) % LV_STATS.length; Sfx.play('ui'); }
-      else if (go) { this.phase = 'wheel'; this.wheelT = App.wall; this.wheel = lvShuffle(lvWheel(this.E.kind, LV_STATS[this.sel])); this.wheelOff = Math.floor(Math.random() * this.wheel.length); Sfx.play('ui'); }
+      if (up || dn) { this.sel = (this.sel + (dn ? 1 : LV_STATS.length - 1)) % LV_STATS.length; this.selT = App.wall; Sfx.play('uiMove'); }
+      else if (go) this.spin();
       return;
     }
-    if (this.phase === 'wheel' && go) {
-      // the press stops it: the slot under the marker, or (easier timing windows) the bright one just gone by
-      const W = this.wheel || LV_WHEEL, top = Math.max(...W), S = this.slot(), at = S.i % W.length, prev = (S.i - 1 + W.length) % W.length;
-      let n = W[at];
-      const late = (S.pos - S.i) * S.d;
-      if (W[prev] === top && late < S.d * (Settings.windows === 'assist' ? 0.7 : Settings.windows === 'generous' ? 0.4 : 0)) n = top;
-      this.stopI = S.i; Levels.bonus(this.E, LV_STATS[this.sel], n);
-      this.phase = 'land'; this.landT = App.wall;
-      if (this.E.learned.length && typeof Coach !== 'undefined') Coach.start('lvSkill');
-      Sfx.play(n === top ? 'lvBright' : 'lvStop');
-      return;
-    }
-    if (this.phase === 'land' && go && App.wall - this.landT > 0.35) this.next();
+    if (this.phase === 'wheel') { if (go && App.wall - this.wheelT > 0.3) this.brake(); return; }
+    if (this.phase === 'land' && go) { const t = App.wall - this.landT; if (t > 1.35) this.onward(); else if (t > 0.3) this.landT = App.wall - 1.36; return; }
+    if (this.phase === 'skill' && go && App.wall - this.skillT > 0.45) this.onward();
   },
+  // skipped ahead: what would have sounded and shaken on the way is marked as done
+  settle() { this.burst = this.slabbed = this.popped = this.cutDone = true; this.ticked = LV_STATS.length; },
   // (v0.56.0) the mouse: while picking, the cursor lights a stat and a click on it spins for it; any other click is Space
-  statAt(x, y) { const G = this.geo(), i = Math.floor((y - (G.row(0) - 8)) / 16); return x >= G.x0 - 8 && x < G.x0 + G.W - 54 && i >= 0 && i < LV_STATS.length ? i : -1; },
-  hover(x, y) { if (this.phase !== 'pick') return; const i = this.statAt(x, y); if (i >= 0 && i !== this.sel) { this.sel = i; Sfx.play('ui'); } },
+  statAt(x, y) { const G = this.geo(), i = Math.floor((y - G.row(0)) / G.step); return x >= G.X - 8 && x < G.X + G.W + 8 && i >= 0 && i < LV_STATS.length ? i : -1; },
+  hover(x, y) { if (this.phase !== 'pick') return; const i = this.statAt(x, y); if (i >= 0 && i !== this.sel) { this.sel = i; this.selT = App.wall; Sfx.play('uiMove'); } },
   click(x, y, button) {
     if (button !== 0) return;
     if (this.phase === 'pick') { const i = this.statAt(x, y); if (i < 0) return; this.sel = i; }
     this.key('Space');
   },
-  toPick() { this.phase = 'pick'; Sfx.play('ui'); if (typeof Coach !== 'undefined') Coach.start('lvBonus'); },
+  toPick() { this.phase = 'pick'; this.selT = App.wall; Sfx.play('ui'); if (typeof Coach !== 'undefined') Coach.start('lvBonus'); },
+  // after the bonus: each skill this level taught, then the next level or out
+  onward() {
+    if (this.skillI < this.E.learned.length - 1) {
+      this.skillI++; this.phase = 'skill'; this.skillT = App.wall; this.flash = { t0: App.wall, a: 0.4 }; this.shake(3, 0.25); this.sparks(470, 146, 34, { v: 200, l: 0.8 });
+      Sfx.play('lvCut'); Sfx.play('lvBright', 0.08); if (typeof Coach !== 'undefined') Coach.start('lvSkill');
+      return;
+    }
+    this.phase = 'out'; this.outT = App.wall; Sfx.play('wipe');
+  },
   next() {
     if (this.i < this.q.length - 1) { this.i++; this.begin(); return; }
     this.on = false; const d = this.done; this.done = null; if (d) d(this.q);
   },
   update() {
     if (!this.on) return;
-    const held = typeof Coach !== 'undefined' && Coach.on; if (held && this.lastW) this.t0 += App.wall - this.lastW; this.lastW = App.wall; if (held) return;          // (v0.59.0) a lesson up: the show waits
-    const E = this.E, q = App.wall - this.t0;
+    const held = typeof Coach !== 'undefined' && Coach.on;
+    if (held && this.lastW) { const d = App.wall - this.lastW; for (const k of ['t0', 'wheelT', 'brakeT', 'landT', 'skillT', 'selT', 'outT']) this[k] += d; }          // (v0.59.0) a lesson up: the show waits
+    this.lastW = App.wall; if (held) return;
+    this.stepParts();
+    const E = this.E, q = App.wall - this.t0, L = LV_STONE, G = this.geo();
+    if (this.phase === 'out') { if (App.wall - this.outT > 0.24) this.next(); return; }
+    if (this.phase === 'wheel' || this.phase === 'brake') {
+      if (this.phase === 'wheel' && App.wall - this.wheelT > 0.7 && typeof Coach !== 'undefined' && Coach.start('lvWheel')) return;
+      // a knock each time a wedge's peg passes the blade, and once the blade is on it, sparks off the stone
+      const at = lvWedgeAt(this.wheel, this.wheelU());
+      if (at !== this.wasAt) { this.wasAt = at; this.pegT = App.wall; Sfx.play('lvPeg', 0, this.wheel[at].n); }
+      if (this.phase === 'brake') {
+        const k = clamp((App.wall - this.brakeT) / L.stop, 0, 1);
+        if (Math.random() < 1.1 - k) this.sparks(L.cx, L.cy - L.R + 2, k < 0.5 ? 4 : 2, { dir: this.dir > 0 ? Math.PI * 1.08 : -Math.PI * 0.08, spread: 0.7, v: 230 * (1 - k * 0.7), up: 20, l: 0.5 });
+        if (k >= 1) this.land();
+      }
+      return;
+    }
+    if (this.phase === 'land') {
+      // the bonus hits its stat
+      if (!this.paid && App.wall - this.landT >= 0.92) {
+        const n = E.bonus.n; this.paid = true; Sfx.play('lvSlam'); Sfx.play('lvTick', 0.03, 1 + n); this.shake(1 + n, 0.22); this.artHit = App.wall; this.sparks(G.X + 200, G.row(this.sel) + 8, 8 + n * 8, { v: 150 });
+      }
+      return;
+    }
     if (this.phase !== 'show') return;
-    if (!this.burst && q >= (this.s0 === LV_T.intro ? LV_T.burst : 0.05)) { this.burst = true; Sfx.play('lvBright'); if (View.F) View.shake = { t0: View.F.t, amp: 3, len: 0.3 }; }          // (v0.61.1: a jolt as it strikes)
-    if (!this.slabbed && q >= this.s0) { this.slabbed = true; Sfx.play('lvOpen'); }
+    if (!this.burst && q >= (this.s0 === LV_T.intro ? LV_T.burst : 0.05)) { this.burst = true; Sfx.play('lvBright'); if (View.F) View.shake = { t0: View.F.t, amp: 3, len: 0.3 }; this.shake(3, 0.2); }          // (v0.61.1: a jolt as it strikes)
+    if (!this.slabbed && q >= this.s0) { this.slabbed = true; Sfx.play('wipe'); }
+    if (!this.cutDone && q >= this.s0 + LV_T.cut) { this.cutDone = true; Sfx.play('lvCut'); }
     // (v0.61.0) the level lessons wait until the whole level has been seen
     if (q >= this.tierAt() + 0.7 && typeof Coach !== 'undefined') Coach.start('lvRoll');
-    if (!this.popped && q >= this.s0 + LV_T.level + LV_FALL) { this.popped = true; Sfx.play('lvStop'); if (View.F) View.shake = { t0: View.F.t, amp: 2.5, len: 0.22, down: true }; }          // (v0.61.1: as the number lands)
-    // a chime as the marker reaches each stat that rose, higher each time (a skipped one is quiet)
-    while (this.ticked < LV_STATS.length && q >= this.rungs[this.ticked].t) { const k = LV_STATS[this.ticked]; if (E.ups[k]) Sfx.play('lvTick', 0, Object.keys(E.ups).indexOf(k) + 1); this.ticked++; }
+    if (!this.popped && q >= this.s0 + LV_T.level + LV_FALL) { this.popped = true; Sfx.play('lvSlam'); this.shake(5, 0.3); this.artHit = App.wall; this.sparks(G.nx, 62, 40, { v: 190, up: 30 }); }          // (v0.61.1: as the number lands)
+    // a hit as the strike reaches each stat that rose, a step higher each time (a skipped one is quiet)
+    while (this.ticked < LV_STATS.length && q >= this.rungs[this.ticked].t + 0.05) {
+      const i = this.ticked++, k = LV_STATS[i]; if (!E.ups[k]) continue;
+      const n = E.ups[k] / (LV_UNIT[k] || 1); Sfx.play('lvTick', 0, Object.keys(E.ups).indexOf(k) + 1); Sfx.play('lvHit', 0, n);
+      this.shake(0.6 + n * 0.7, 0.14); this.sparks(G.X + 128, G.row(i) + 8, 4 + n * 5, { v: 120 });
+    }
     if (!this.tiered && q >= this.tierAt()) {
       this.tiered = true;
       Sfx.play(['lvPlain', 'lvGood', 'lvGreat', 'lvPerfect'][E.tier]);
       if (E.tier >= 2 && !E.bench) this.again = App.wall;
-      if (E.tier >= 1) this.flash = { t0: App.wall, a: [0, 0.25, 0.45, 1][E.tier] };
-      if (E.tier >= 1 && View.F) View.shake = { t0: View.F.t, amp: E.tier >= 3 ? 4 : E.tier * 1.2, len: 0.3 };
+      if (E.tier >= 1) { this.flash = { t0: App.wall, a: [0, 0.2, 0.4, 0.9][E.tier] }; this.shake([0, 2, 4, 8][E.tier], 0.35); this.artHit = App.wall; }
+      this.sparks(G.X + 110, 268, [0, 14, 34, 90][E.tier], { v: 120 + E.tier * 50, up: 40, l: 0.9 });
     }
     if (q > this.tierAt() + 1.6) this.toPick();
   },
   // the fighter on the stage (null for the bench)
   vis() { const F = View.F, E = this.E; if (!F || !E || E.bench) return null; const u = F.units.find(q => q.side === 'hero' && q.kind === E.kind); return u ? View.of(u) : null; },
-  // the camera's hold on them (View.camera): in, and over to put them left of the middle
+  // the camera's hold on them (View.camera): in on them, centred, while LEVEL UP! plays
   cam(c) {
     if (!this.on) return null;
     const v = this.vis(); if (!v) return null;
-    // (v0.61.0) a real close-up: in on them, centred, while LEVEL UP! plays; as the slab comes in they move left of the
-    // middle to make room. From one fighter to the next (top of the party panel to the bottom) the camera pans across.
-    const q = App.wall - this.t0, from = this.camFrom || c, k = smooth(clamp(q / 0.6, 0, 1)), sk = smooth(clamp((q - this.s0 + 0.1) / 0.45, 0, 1));
-    const z = lerp(2.7, 2.15, sk), tx = v.x + lerp(0, 165 / z, sk);          // (after a win the camera stands wide, z 1)
-    return { z: lerp(from.z, z, k), x: lerp(from.x, tx, k), y: lerp(from.y, v.y - 30, k) };
+    // (v0.61.0) From one fighter to the next (top of the party panel to the bottom) the camera pans across.
+    const q = App.wall - this.t0, from = this.camFrom || c, k = smooth(clamp(q / 0.6, 0, 1));          // (after a win the camera stands wide, z 1)
+    return { z: lerp(from.z, 2.7, k), x: lerp(from.x, v.x, k), y: lerp(from.y, v.y - 30, k) };
   },
   // their victory again, for a great or perfect level (View's victory poses ask): seconds into it, or null
   againOf(u) { return this.on && this.again !== null && this.E && u.kind === this.E.kind ? App.wall - this.again : null; },
@@ -349,176 +493,280 @@ const LevelShow = {
     out.push({ x: v.x, y: v.y - 22, r: this.E.tier >= 3 ? 70 : 48, col: this.E.tier >= 3 ? [255, 250, 230] : [255, 200, 110], a: (this.E.tier >= 3 ? 0.4 : 0.28) * k * (0.85 + 0.15 * Math.sin(App.wall * 4)) });
   },
 
-  // (v0.61.0) the slab's parts, for drawing and for the lessons' spotlight: [x, y, w, h]
-  geo() { const X = 300, Y = 18, W = 332, x0 = X + 26; return { X, Y, W, H: 324, x0, row: i => Y + 104 + i * 16 }; },
+  // where things are, for drawing, the mouse and the lessons' spotlight: rows start at (X, row(i)); nx: the level's middle
+  geo() { return { X: 312, W: 300, step: 19, row: i => 108 + i * 19, nx: 574, bx: 356 }; },
   rect(part) {
-    const { X, Y, W, x0 } = this.geo();
-    return { head: [X + 10, Y + 6, 230, 74], level: [X + 86, Y + 30, 140, 32], xp: [X + 86, Y + 58, 236, 20], stats: [X + 10, Y + 80, W - 20, 128],
-      gain: [x0 - 6, Y + 80, 100, 128], bonus: [x0 + 202, Y + 80, 92, 128], tier: [X + 10, Y + 214, W - 20, 58],
-      wheel: [X + 10, Y + 272, W - 20, 50], skill: [X - 8, Y - 16, W + 4, 18] }[part] || null;
+    const { X, W, row, nx, bx } = this.geo(), L = LV_STONE, h = row(7) - row(0);          // (the stats' and the word's are wide, so the lesson's box sits over or under them)
+    return { head: [bx - 8, 6, 280, 92], level: [nx - 48, 8, 98, 88], xp: [bx - 8, 58, 170, 34], stats: [X - 44, row(0) - 4, W + 62, h + 6],
+      gain: [X + 84, row(0) - 4, 60, h + 6], bonus: [X + 200, row(0) - 4, W - 194, h + 6], tier: [X - 44, 246, W + 62, 78],
+      wheel: [L.cx - L.R - 10, L.cy - L.R - 24, L.R * 2 + 20, L.R * 2 + 34], skill: [X - 14, 104, W + 24, 176] }[part] || null;
   },
+
+  // ---------------------------------------------------------------- drawing
   draw() {
     if (!this.on) return;
-    const g = UI.g, E = this.E, q = App.wall - this.t0, K = KITS[E.kind], show = this.phase === 'show', qs = show ? q - this.s0 : 9, open = easeOut(clamp(qs / 0.3, 0, 1));
-    const v = this.vis(), at = v ? View.toUI(v.x, v.y - 24) : { x: 150, y: 210 };
-    // the stage dims round them
+    const g = UI.g, J = this.jolt, jk = J ? 1 - clamp((App.wall - J.t0) / J.len, 0, 1) : 0;
     g.save();
-    const grd = g.createRadialGradient(at.x, at.y, 30, at.x, at.y, 260);
-    grd.addColorStop(0, 'rgba(5,4,10,0)'); grd.addColorStop(1, 'rgba(5,4,10,' + (0.72 * clamp(q / 0.5, 0, 1)).toFixed(3) + ')');
-    g.fillStyle = grd; g.fillRect(0, 0, AW, AH);
+    if (jk > 0 && uiMotion()) { const w = (App.wall - J.t0) * 70; g.translate(Math.round(Math.sin(w) * J.amp * jk), Math.round(Math.cos(w * 1.3) * J.amp * jk)); }
+    withTheme(this.E.kind, () => this.drawAll(g));
     g.restore();
-    // a bench member, who isn't on the stage: drawn big on the left, doing their victory
-    if (!v) {
-      const bk = clamp(q / 0.3, 0, 1);
-      g.save(); g.globalAlpha = bk * 0.8; uiBox(0, 0, AW, AH, '#05040a'); g.restore();
-      const S = this.benchS = this.benchS && this.benchS.kind === E.kind ? this.benchS : { kind: E.kind }, st = vicSprite(S, E.kind, q);
-      g.save(); g.scale(3, 3); sprDraw(g, st, 46, 92, { alpha: bk }); g.restore();
-      uiText('FROM THE BENCH', 138, 300, { color: HY.dim, align: 'center', track: 2 });
+  },
+  drawAll(g) {
+    const E = this.E, P = this.phase, q = App.wall - this.t0, show = P === 'show', qs = show ? q - this.s0 : 9, out = P === 'out' ? clamp((App.wall - this.outT) / 0.22, 0, 1) : 0, v = this.vis();
+    const at = v ? View.toUI(v.x, v.y - 24) : { x: 320, y: 210 };
+    // the stage dims round them
+    if (qs < 0.3) {
+      g.save();
+      const grd = g.createRadialGradient(at.x, at.y, 30, at.x, at.y, 260);
+      grd.addColorStop(0, 'rgba(5,4,10,0)'); grd.addColorStop(1, 'rgba(5,4,10,' + (0.72 * clamp(q / 0.5, 0, 1)).toFixed(3) + ')');
+      g.fillStyle = grd; g.fillRect(-12, -12, AW + 24, AH + 24); g.restore();
     }
-    // the white flash of a perfect level, a softer gold one for good and great
-    if (this.flash) { const f = clamp(1 - (App.wall - this.flash.t0) / (E.tier >= 3 ? 0.7 : 0.35), 0, 1); if (f > 0) { g.save(); g.globalAlpha = f * this.flash.a; uiBox(0, 0, AW, AH, E.tier >= 3 ? '#ffffff' : '#ffd890'); g.restore(); } }
+    // a bench member, who isn't on the stage: drawn big in the middle, doing their victory
+    if (!v && qs < 0.3) {
+      const bk = clamp(q / 0.3, 0, 1);
+      g.save(); g.globalAlpha *= bk * 0.8; uiBox(-12, -12, AW + 24, AH + 24, '#05040a'); g.restore();
+      const S = this.benchS = this.benchS && this.benchS.kind === E.kind ? this.benchS : { kind: E.kind }, st = vicSprite(S, E.kind, q);
+      g.save(); g.scale(3, 3); sprDraw(g, st, 107, 92, { alpha: bk }); g.restore();
+      uiText('FROM THE BENCH', 320, 300, { color: HY.dim, align: 'center', track: 2 });
+    }
     this.drawIntro(g, E, q, v);
     if (show && qs < 0) return;
-    // (v0.61.0) the slab, in parts: who and their level, their experience; the stats; the word; the bonus. It slashes in
-    // from the right: fast, its left edge white-hot for a moment, the sword trail running under it.
-    const G0 = this.geo(), X = G0.X + Math.round((1 - open) * 150), Y = G0.Y, W = G0.W, x0 = G0.x0 + (X - G0.X);
-    g.save(); g.globalAlpha *= clamp(qs / 0.12, 0, 1); r2Panel(g, X, Y, W, G0.H, { lean: 16, col: 'rgba(18,13,14,0.96)' }); g.restore();          // (plan 40: the kit's coal slab)
-    if (show && qs < 0.45) { const hk = 1 - clamp(qs / 0.45, 0, 1); g.save(); g.globalAlpha *= hk; uiBox(X - 1, Y, 2, G0.H, '#fff6dc'); g.restore(); uiTrail(X - 8, Y + G0.H + 3, Math.round(W * 0.8), clamp(qs / 0.3, 0, 1)); }
-    // who: their face, their name, the level (the new number pops in a beat after the slab is up)
-    if (typeof TalkFaces !== 'undefined' && TalkFaces.has(E.kind)) uiPortrait(E.kind, LV_FACE[E.kind] || 'neutral', X + 16, Y + 8, 64);
-    { const nw = uiTextW(K.name.toUpperCase(), { track: 2 }) + 30; blade(g, X + 82, Y + 9, nw, 15, 5, 5, steel); uiText(K.name.toUpperCase(), X + 94, Y + 20, { color: CREAM, track: 2 }); }
-    uiText('LEVEL', X + 92, Y + 44, { color: HY.dim, track: 1 });
-    // (v0.61.1) the new number drops from high up, speeding as it falls, slams down squashed, bounces once and settles;
-    // the old one is knocked back and dims; sparks, two rings and rays go off where it lands
-    const pq = show ? qs - LV_T.level : 9, lq = pq - LV_FALL, landed = lq >= 0;
-    const knock = landed && lq < 0.25 ? Math.round(Math.sin(lq / 0.25 * Math.PI) * 4) : 0;
-    lvNum(String(E.from), E.kind, 2, X + 136 - knock, Y + 50, { tone: landed ? 'dim' : undefined });
-    uiText('>', X + 168, Y + 46, { color: pq > -0.25 ? HY.cream : HY.dim });
+    this.drawGround(g, E, qs, out);
+    this.drawArt(g, E, qs, out);
+    this.drawHead(g, E, qs, out);
+    const lt = P === 'land' ? App.wall - this.landT : 0, taught = P === 'skill' || (P === 'out' && this.skillI >= 0);
+    // the stats: there until the wheel comes, and back once it has stopped
+    const away = P === 'wheel' ? ease(App.wall - this.wheelT, 0.18) : P === 'brake' ? 1 : P === 'land' ? 1 - (uiMotion() ? back(lt - 0.62, 0.26, 1) : lt > 0.62 ? 1 : 0) : P === 'skill' ? ease(App.wall - this.skillT, 0.18) : taught ? 1 : 0;
+    if (away < 1) { this.drawTier(g, E, q, show, away + out); this.drawRows(g, E, q, qs, away + out, lt); }
+    if (P === 'wheel' || P === 'brake' || (P === 'land' && lt < 0.95)) this.drawStone(g, E, lt);
+    if (taught) this.drawSkill(g, E, P === 'skill' ? App.wall - this.skillT : 9, out);
+    this.drawParts(g);
+    // the flash of a great moment: white for a perfect level and the +4, their own light for the rest
+    if (this.flash) {
+      const big = this.flash.a > 0.6, f = clamp(1 - (App.wall - this.flash.t0) / (big ? 0.55 : 0.3), 0, 1);
+      if (f > 0) { g.save(); g.globalAlpha *= f * f * this.flash.a * (uiMotion() ? 1 : 0.4); uiBox(-12, -12, AW + 24, AH + 24, big ? '#ffffff' : HOT[0]); g.restore(); }
+    }
+    const more = this.skillI < E.learned.length - 1 || this.i < this.q.length - 1;
+    const K = show ? ['', [['SPACE', 'skip']]] : P === 'pick' ? ['Pick a stat for the bonus spin.', [['UP DOWN', 'pick a stat'], ['SPACE', 'spin']]]
+      : P === 'wheel' ? ['Press early. The wheel slows down and passes a few more numbers.', [['SPACE', 'stop it']]]
+      : (P === 'land' && lt > 1.35) || P === 'skill' ? ['', [['SPACE', more ? 'next' : 'go on']]] : ['', []];
+    g.save(); g.translate(0, Math.round((1 - ease(qs, 0.2) + out) * 36)); g.fillStyle = COAL[0]; g.fillRect(-12, 346, AW + 24, 60); r2Foot(K[0], K[1]); g.restore();
+  },
+  // the screen cut open along a leaning line: the stage goes dark under coal, with their own colour in a band behind them
+  drawGround(g, E, qs, out) {
+    const k = (uiMotion() ? ease(qs, 0.24) : 1) * (1 - ease(out, 1)), half = k * 560, mid = y => 320 - (y - 180) * 0.45;
+    if (k <= 0) return;
+    g.save(); g.beginPath(); g.moveTo(mid(-12) - half, -12); g.lineTo(mid(-12) + half, -12); g.lineTo(mid(AH + 12) + half, AH + 12); g.lineTo(mid(AH + 12) - half, AH + 12); g.closePath(); g.clip();
+    g.fillStyle = 'rgba(10,7,9,0.9)'; g.fillRect(-12, -12, AW + 24, AH + 24);
+    g.drawImage(this.band(E.kind), 0, -12);
+    // the new level, huge and dim behind the stats
+    const T = bigText(String(E.to), 18, '#191113', { outline: '#2c1c1e', shear: -0.1 });
+    if (qs > LV_T.level + LV_FALL) drawT(g, T, 470 - T.tw / 2 + Math.sin(UIK.t * 0.5) * 6, 70);
+    if (typeof G2 !== 'undefined' && G2.motes) G2.motes(THEMES[E.kind]);
+    g.restore();
+    // its two white-hot edges as it opens
+    if (k < 1) for (let y = 0; y < AH; y++) { g.fillStyle = HOT[0]; g.fillRect(Math.round(mid(y) - half) - 3, y, 4, 1); g.fillRect(Math.round(mid(y) + half), y, 4, 1); }
+  },
+  bands: {},
+  band(kind) {
+    if (this.bands[kind]) return this.bands[kind];
+    const [c, g] = mk(AW, AH + 24), w0 = 178;
+    for (let j = 0; j < AH + 24; j++) {
+      const x0 = 183 - j * 0.45;
+      g.fillStyle = HOT[4]; g.fillRect(Math.round(x0), j, w0, 1);
+      g.fillStyle = HOT[3]; for (let x = j & 1; x < 92; x += 2) if (bayer(x, j) < 0.62 * (1 - x / 92)) g.fillRect(Math.round(x0 + w0 - x - 1), j, 1, 1);
+      g.fillStyle = HOT[1]; g.fillRect(Math.round(x0 + w0), j, 2, 1); g.fillStyle = HOT[3]; g.fillRect(Math.round(x0 - 3), j, 1, 1);
+    }
+    return (this.bands[kind] = c);
+  },
+  // the fighter's victory picture, struck brighter at each big moment
+  drawArt(g, E, qs, out) {
+    const nm = `full.${E.kind}.victory`, im = pic(nm, 2), k = uiMotion() ? back(qs - 0.06, 0.32, 1.2) : 1;
+    if (!im || qs < 0.06) return;
+    const hit = App.wall - this.artHit, hop = hit < 0.22 && uiMotion() ? Math.round(Math.sin(hit / 0.22 * Math.PI) * 7) : 0;
+    const x = Math.round(142 - im.width / 2 - (1 - k) * 260 - ease(out, 1) * 330), y = 336 - im.height - hop + Math.round(Math.sin(UIK.t * 1.6) * 1.2);
+    if (E.tier >= 2 && this.tiered) lvRays(g, 142, 190, 18, 240, (E.tier >= 3 ? 0.4 : 0.22) * (1 - out) * (this.phase === 'show' ? 1 : 0.6), HOT[1], UIK.t * 0.15);
+    posed(g, nm, 2, x, y, { side: 1, sway: Math.sin(UIK.t * 1.4) * 2 });
+    if (hit < 0.16) { g.save(); g.globalAlpha *= 0.75 * (1 - hit / 0.16); g.drawImage(pic(nm, 2, '#fff8e8'), x, y); g.restore(); }
+  },
+  // who, and the level: the old number is cut in half, and the new one drops where it stood
+  drawHead(g, E, qs, out) {
+    const G = this.geo(), t = qs, k = uiMotion() ? back(t - 0.1, 0.28) : 1, go = ease(out, 1), dx = Math.round(-(1 - k) * 300 - go * 340), rx = Math.round((1 - k) * 340 + go * 360);
+    if (t < 0.1) return;
+    // their name on a blade, top left
+    const T = bigText(KITS[E.kind].name.toUpperCase(), 3, CREAM, { outline: INK, ow: 2, shear: -0.06 });
+    slab(g, dx - 4, 14, T.tw + 58, 42, 14, '#05040a', 14); blade(g, dx - 10, 10, T.tw + 58, 42, 14, 14, steel); drawT(g, T, dx + 18, 12);
+    uiText(E.bench ? 'FROM THE BENCH' : 'LEVEL UP', dx + 16, 67, { color: HOT[1], track: 2, edge: 'line' });
+    // the number, in their own lettering
+    const cut = t - LV_T.cut, pq = t - LV_T.level, lq = pq - LV_FALL, landed = lq >= 0, cx = G.nx + rx, base = 88, sk = NUM_STYLE[E.kind] ? E.kind : 'plain';
+    const put = (A, y) => g.drawImage(A.c, Math.round(cx - A.c.width / 2), Math.round(y - A.base));
+    txt(g, 'LEVEL', G.bx + rx, 12, 3, CREAM, { outline: INK, ow: 2, shear: -0.05 });
+    const O = numArt(String(E.from), sk, 6);
+    if (cut < 0) put(O, base);
+    else if (cut < 0.55) lvCutDraw(g, O.c, cx - O.c.width / 2, base - O.base, cut, { life: 0.55, fall: 90, slide: 18 });
     if (pq > 0) {
-      const nx = X + 196, base = Y + 54, fk = clamp(pq / LV_FALL, 0, 1);
-      // squash on landing, then a little hop
-      const sq = landed ? Math.max(0, 1 - lq / 0.12) : 0, hop = landed && lq > 0.08 && lq < 0.3 ? Math.round(Math.sin((lq - 0.08) / 0.22 * Math.PI) * 5) : 0;
-      const ny = landed ? base - hop : base - Math.round((1 - fk * fk) * 80), sx = landed ? 1 + 0.4 * sq : 1.35 - 0.35 * fk, sy = landed ? 1 - 0.32 * sq : 1.35 - 0.35 * fk + 0.25 * (1 - fk);
-      if (landed && lq < 0.6) lvRays(g, nx, base - 14, 10, 16 + easeOut(clamp(lq / 0.25, 0, 1)) * 34, (1 - lq / 0.6) * 0.5, '#ffe8a8', lq * 0.8);
-      // while it falls, a fading trail of itself above
-      if (!landed) for (let j = 2; j >= 1; j--) { g.save(); g.globalAlpha *= 0.22 / j; g.translate(nx, ny - j * 10 * (0.4 + fk)); g.scale(sx, sy); lvNum(String(E.to), E.kind, 3, -12, 0, {}); g.restore(); }
-      g.save(); g.translate(nx, ny); g.scale(sx, sy); lvNum(String(E.to), E.kind, 3, -12, 0, { flash: landed && lq < 0.12 }); g.restore();
-      if (landed && lq < 0.5) { const rk = lq / 0.5; g.save(); g.globalAlpha *= 1 - rk; uiRing(nx, base - 12, Math.round(8 + easeOut(rk) * 34), '#fff4c8'); if (rk > 0.15) uiRing(nx, base - 12, Math.round(6 + easeOut(rk - 0.15) * 22), '#ffc062'); g.restore(); }
-      if (landed) lvSparks(nx, base - 10, lq, 16, 0.6, ['#fff4c8', '#ffe08c', '#ffc062'], 0.8);
+      const fk = clamp(pq / LV_FALL, 0, 1), N = numArt(String(E.to), sk, 6, { flash: landed && lq < 0.09 }), y = base - (1 - fk * fk) * 130;
+      if (landed && lq < 0.9) lvRays(g, cx, base - 34, 16, 40 + easeOut(clamp(lq / 0.25, 0, 1)) * 90, (1 - lq / 0.9) * 0.6, HOT[1], lq * 0.7);
+      if (!landed) { for (let j = 3; j >= 1; j--) { g.save(); g.globalAlpha *= 0.25 / j; put(N, y - j * 16); g.restore(); } put(N, y); }
+      else {
+        // squashed as it lands, then one hop
+        const sq = uiMotion() ? Math.max(0, 1 - lq / 0.12) : 0, hop = uiMotion() && lq > 0.1 && lq < 0.32 ? Math.round(Math.sin((lq - 0.1) / 0.22 * Math.PI) * 7) : 0;
+        g.save(); g.translate(Math.round(cx), base - hop); g.scale(1 + 0.3 * sq, 1 - 0.28 * sq); g.drawImage(N.c, -Math.round(N.c.width / 2), -N.base); g.restore();
+        if (lq < 0.45) { const rk = lq / 0.45; g.save(); g.globalAlpha *= 1 - rk; uiRing(cx, base - 34, Math.round(16 + easeOut(rk) * 70), HOT[0]); uiRing(cx, base - 34, Math.round(12 + easeOut(rk) * 46), HOT[2]); g.restore(); }
+      }
     }
-    // experience toward the next level
-    const R = Levels.rec(E.kind), need = lvNeed(R.lv), xk = R.lv >= LV_MAX ? 1 : clamp(R.xp / need, 0, 1);
-    uiText('XP', X + 92, Y + 70, { color: HY.dim, track: 1 });
-    uiBox(X + 108, Y + 65, 96, 5, '#1a1016'); uiBox(X + 108, Y + 65, Math.round(96 * xk), 5, '#ffc062'); uiBox(X + 108, Y + 65, Math.round(96 * xk), 1, '#fff0c8');
-    uiText(R.lv >= LV_MAX ? 'Highest level' : R.xp + ' / ' + need + ' to level ' + (R.lv + 1), X + 316, Y + 70, { color: HY.dim, align: 'right' });
-    // the stats: a heading, then a rung each. The marker goes down them one at a time; where a stat rose, its +N slides
-    // out of its name and fades in, and its number goes up; where it didn't, nothing, and the marker moves on.
-    uiText('STATS', x0 - 8, Y + 90, { color: HY.hot[2], track: 2 });
-    uiText(this.phase === 'show' ? '' : 'BONUS', x0 + 208, Y + 90, { color: HY.faint, track: 1 });
-    const base = fighterWith(E.kind, []), Gr = LV_GROWTH[E.kind] || LV_GROWTH.hero;
+    lvSlash(g, cx, base - 32, 92, cut, 0.35, 0.24);
+    // the experience toward the next level, pouring in after the number lands
+    const R = Levels.rec(E.kind), need = lvNeed(R.lv), max = R.lv >= LV_MAX, xk = max ? 1 : clamp(R.xp / need, 0, 1), xq = clamp((lq - 0.1) / 0.4, 0, 1), bx = G.bx + rx;
+    uiText('XP', bx, 72, { color: HOT[1], track: 2 }); if (landed) uiText(max ? 'Highest level' : need - R.xp + ' to level ' + (R.lv + 1), bx + 152, 72, { color: HY.body, align: 'right' });
+    slab(g, bx - 2, 77, 156, 9, 4, '#05040a'); slab(g, bx, 78, 152, 7, 3, '#2a1e20');
+    const w = Math.round(152 * (landed ? xk * easeOut(xq) : 1)); if (w > 4) { slab(g, bx, 78, w, 7, 3, landed ? HOT[2] : HOT[0]); slab(g, bx + 2, 78, w - 2, 2, 1, landed ? HOT[1] : '#ffffff'); }
+  },
+  // the seven stats: coal rows; a blade strikes through each one that rose, and its number jumps
+  drawRows(g, E, q, qs, away, lt) {
+    const G = this.geo(), show = this.phase === 'show', base = fighterWith(E.kind, []), picking = this.phase === 'pick';
     LV_STATS.forEach((k, i) => {
-      const ry = G0.row(i), R1 = this.rungs[i], up = E.ups[k] || 0, b = E.bonus && E.bonus.k === k ? E.bonus.add : 0;
-      const now = k === 'hp' ? base.hp : base.st[k], was = now - up - b, pc = k === 'crit' ? '%' : '';
-      const here = show && q >= R1.t && q < R1.t + R1.d, past = !show || q >= R1.t;
-      const s = !show ? 1 : clamp((q - R1.t) / 0.24, 0, 1), landed = up && s >= 1;
-      const pick = (this.phase === 'pick' || this.phase === 'wheel') && this.sel === i;
-      if (pick) r2Blade(g, x0 - 10, ry - 9, W - 42, 14, App.wall - (this.selT || 0), { lean: 4, tip: 4, mark: false });
-      if (here) { slab(g, x0 - 10, ry - 9, W - 42, 14, 4, '#2a1c1a'); uiText('>', x0 - 17, ry, { color: HOT[1] }); }
-      uiText(STAT_NAME[k], x0, ry, { color: pick ? HOT[0] : past && !up && show ? HY.faint : up && past ? HY.cream : HY.body });
-      // the +N: out of the name, to the right, fading in
-      if (up && past) { g.save(); g.globalAlpha *= s; uiText('+' + up, x0 + Math.round(easeOut(s) * 40), ry, { color: HY.gold, edge: 'line' }); g.restore(); }
-      // the number: what it was, then (as the +N lands) what it is now, with a flash
-      const shownNow = landed ? now - b : was, fl = landed && show && q < R1.t + 0.4;
-      uiText(String(shownNow + (b && this.phase === 'land' ? b : 0)) + pc, x0 + 124, ry, { color: fl ? '#ffffff' : landed || b ? '#ffffff' : HY.dim, align: 'right', edge: landed ? 'line' : undefined });
-      // the bonus column: what was won, or (while picking) the most it can give
-      if (b) uiText('+' + b + ' BONUS', x0 + 208, ry, { color: E.bonus.n === Math.max(...(this.wheel || LV_WHEEL)) ? '#ffe08c' : HY.gold });
-      else if (this.phase === 'pick') { const Wh = lvWheel(E.kind, k), top = lvBonusPts(k, Math.max(...Wh)); uiText('up to +' + top, x0 + 208, ry, { color: Wh === LV_WHEEL ? (pick ? '#ffe08c' : HY.gold) : HY.faint }); }
+      const R1 = this.rungs[i], up = E.ups[k] || 0, b = E.bonus && E.bonus.k === k ? E.bonus.add : 0, n = up / (LV_UNIT[k] || 1), pc = k === 'crit' ? '%' : '';
+      const now = k === 'hp' ? base.hp : base.st[k], mid = now - b, was = mid - up, a = show ? q - R1.t - 0.05 : 9, inK = uiMotion() ? back(qs - 0.3 - i * 0.045, 0.28) : 1;
+      if (show && qs < 0.3 + i * 0.045) return;
+      const on = picking && this.sel === i, rose = up > 0 && a >= 0, done = !show || q >= R1.t, kick = rose && a < 0.2 && uiMotion() ? Math.round(Math.sin(a / 0.2 * Math.PI) * -6 * n) : 0;
+      const paidA = b ? (this.phase === 'land' ? lt - 0.92 : 9) : -1, pays = paidA >= 0, pk = pays && paidA < 0.22 && uiMotion() ? Math.round(Math.sin(paidA / 0.22 * Math.PI) * -12) : 0;
+      const x = Math.round(G.X - i * 2 + (1 - inK) * 330 + away * (340 + i * 14) + kick + pk - (on ? 12 * ease(App.wall - this.selT, 0.1) : 0)), y = G.row(i), w = G.W, h = 16;
+      if (x > AW) return;
+      if (on) r2Blade(g, x, y - 1, w + 6, h + 2, App.wall - this.selT, { lean: 6, tip: 8 });
+      else if ((rose || pays) && !picking) { slab(g, x + 3, y + 3, w, h, 6, '#05040a'); blade(g, x, y, w, h, 6, 6, steel); }
+      else { slab(g, x, y, w, h, 6, done && show ? '#130e10' : '#1c1416'); g.fillStyle = HOT[4]; g.fillRect(x + 6, y + 4, 2, h - 8); }
+      // the strike through it: a white blade running along the row
+      for (const s of [rose && show ? a : -1, pays ? paidA : -1]) if (s >= 0 && s < 0.2) {
+        const hk = easeOut(clamp(s / 0.07, 0, 1)), tail = clamp((s - 0.05) / 0.15, 0, 1);
+        slab(g, x + w * tail, y, Math.max(1, (w + 8) * (hk - tail)), h, 6, s < 0.1 ? '#ffffff' : HOT[0]);
+      }
+      const dim = done && !up && !on && !pays;
+      txt(g, STAT_NAME[k], x + (on ? 22 : 16), y + 3, 1, on ? HOT[0] : dim ? '#8a7670' : CREAM, { outline: INK });
+      // its number, rolling from what it was to what it is
+      const r1 = rose ? Math.round(lerp(was, mid, clamp(a / 0.16, 0, 1))) : was, val = pays ? Math.round(lerp(mid, now, clamp(paidA / 0.2, 0, 1))) : r1;
+      txt(g, val + pc, x + 196, y + 3, 1, (rose && a < 0.14) || (pays && paidA < 0.14) ? '#ffffff' : dim ? '#9a8680' : rose || pays ? HOT[0] : CREAM, { outline: INK, align: 'right' });
+      // what it gained: dropped in big, settling into the row
+      if (rose) { const sz = a < 0.05 ? 3 : a < 0.12 ? 2 : 1, T = bigText('+' + up, sz, n >= 3 ? '#ffffff' : n >= 2 ? HOT[0] : HOT[1], { outline: INK }); drawT(g, T, x + 112 - T.tw / 2, y + 9 - T.th / 2); }
+      // the bonus: what it won, or the most it can
+      if (pays) { const sz = paidA < 0.06 ? 4 : paidA < 0.13 ? 3 : 2, T = bigText('+' + b, sz, E.bonus.n === (this.high ? 2 : 4) ? '#ffffff' : HOT[1], { outline: INK, ow: sz > 1 ? 2 : 1 }); drawT(g, T, x + 246 - T.tw / 2, y + 8 - T.th / 2); }
+      else if (picking) { const high = lvWheel(E.kind, k) === LV_WHEEL_HIGH; uiText('up to +' + lvBonusPts(k, high ? 2 : 4), x + 284, y + 12, { color: on ? '#ffffff' : high ? HY.dim : HOT[1], align: 'right' }); }
     });
-    // the word, and what they say
-    const tq = q - this.tierAt(), T = LV_TIER[E.tier];
-    if (!show || tq > 0) {
-      const s = show ? clamp(tq / 0.12, 0, 1) : 1, big = E.tier >= 2 && s < 1 ? 1 + (1 - s) * 0.6 : 1;
-      const wy = Y + 246, hot = show && tq < 0.08;
-      g.save(); g.translate(X + W / 2 + 6, wy); g.scale(big, big);
-      uiText(T.word, 0, 0, { font: 'M', n: T.n, color: hot ? '#ffffff' : T.col, edge: 'line', align: 'center', track: 2, cut: E.tier >= 1 });
-      g.restore();
-      if (E.tier >= 3 && Math.floor(App.wall * 8) % 2 && show) uiText(T.word, X + W / 2 + 6, wy, { font: 'M', n: T.n, color: '#ffe08c', edge: 'line', align: 'center', track: 2 });
-      if (this.line) { const n = show ? Math.floor(clamp((tq - 0.15) * 40, 0, this.line.length)) : this.line.length; uiWrap('"' + this.line.slice(0, n) + (n < this.line.length ? '' : '"'), X + 24, wy + 13, W - 46, { color: HY.body }); }
+  },
+  // how good a level it was, struck in under the stats, and what they say about it
+  drawTier(g, E, q, show, out) {
+    const tq = show ? q - this.tierAt() : 9; if (tq < 0 || out >= 1) return;
+    const G = this.geo(), n = E.tier ? 4 : 3, word = E.tier ? LV_TIER[E.tier].word : '+' + E.n + ' STATS', w = lettersOf(word, FONT_E, 1).w * n, y = 250;
+    const X = G.X - 8 + Math.round((1 - easeOut(clamp(tq / 0.12, 0, 1))) * 120 + out * 380);
+    slab(g, X + 4, y + 8, w + 64, 30, 12, '#05040a', 12); slab(g, X, y + 4, w + 64, 30, 12, E.tier ? HOT[3] : '#2a1e20', 12); slab(g, X, y + 32, w + 54, 2, 0, HOT[1]);
+    const blink = E.tier >= 3 && show && Math.floor(App.wall * 9) % 2;
+    popWord(g, word, X + 22, y - 3 + (E.tier ? 0 : 6), n, tq, blink ? HOT[1] : E.tier ? '#ffffff' : CREAM, HOT[0], { outline: INK });
+    if (!this.line) return;
+    const full = '"' + this.line + '"'; let left = show ? Math.floor(clamp((tq - 0.2) * 45, 0, full.length)) : full.length;
+    uiWrapLines(full, 290).forEach((ln, i) => { if (left > 0) uiText(ln.slice(0, left), X + 6, y + 56 + i * 11, { color: CREAM, edge: 'line' }); left -= ln.length + 1; });
+  },
+  // the stone and the blade on it
+  drawStone(g, E, lt) {
+    const L = LV_STONE, k = LV_STATS[this.sel], W = this.wheel, land = this.phase === 'land', s = land ? W[this.won] : W[0], win = land && s.top;
+    const inK = uiMotion() ? back(App.wall - this.wheelT - 0.04, 0.3, 1.1) : 1, u = this.wheelU(), drop = land && !win ? ease(lt - 0.5, 0.35) : 0;
+    const cx = L.cx, cy = Math.round(L.cy + (1 - inK) * 300 + drop * 300), pulse = Math.floor(App.wall * (land ? 14 : 7)) % 2, art = lvStoneDraw(W, u, pulse, land ? this.won : -1), x = cx - L.R, y = cy - L.R;
+    if (win && lt > 0.12) lvCutDraw(g, art, x, y, lt - 0.12, { life: 0.7, fall: 150, slide: 22, lean: 0.4 });
+    else {
+      g.save(); g.globalAlpha *= 0.6; g.fillStyle = '#05040a'; g.beginPath(); g.arc(cx + 6, cy + 7, L.R, 0, TAU); g.fill(); g.restore();
+      g.drawImage(art, x, y);
+      // the numbers, upright, the bright one drawn last and biggest
+      W.map((q2, i) => i).sort((a, b) => W[a].n - W[b].n).forEach(i => {
+        const q2 = W[i], a = ((q2.a0 + q2.a1) / 2 - u) * TAU, hp = lvBonusPts(k, q2.n), sz = q2.top || (q2.n > 1 && hp < 10) ? 2 : 1, r = q2.top ? 68 : 62;
+        const T = bigText('+' + hp, sz, q2.top ? '#ffffff' : q2.n === 3 ? HOT[0] : q2.n === 2 ? CREAM : '#a8948c', { outline: INK, ow: sz });
+        drawT(g, T, cx + Math.sin(a) * r - T.tw / 2, cy - Math.cos(a) * r - T.th / 2);
+      });
+      txt(g, STAT_NAME[k], cx, cy - 5, 1, HOT[0], { outline: INK, align: 'center' });
     }
-    // the bonus: its own box under the rest
-    if (!show) {
-      uiSlab(X + 12, Y + 274, W - 24, 46, { lean: 8 });
-      uiText('BONUS', X + 24, Y + 286, { color: HY.hot[2], track: 2 });
-      if (this.phase === 'pick') uiText('Pick a stat with Up and Down, then press Space to spin.', X + 70, Y + 286, { color: HY.body });
-      if (this.phase === 'wheel' || this.phase === 'land') this.drawWheel(X + W / 2 + 6, Y + 304);
+    if (win) lvSlash(g, cx, cy, 170, lt - 0.06, 0.4, 0.28);
+    // the blade: it rides the pegs, and bites in once Space is pressed
+    if (!win || lt < 0.1) {
+      const peg = clamp(1 - (App.wall - this.pegT) / 0.09, 0, 1), bite = this.phase === 'brake' || land ? 5 : 0, px = Math.round(cx - this.dir * peg * 4), tip = cy - L.R + 5 + bite - Math.round(peg * 3);
+      for (let j = 0; j < 27; j++) {
+        const hw = j < 9 ? Math.ceil(j * 0.62) : 6, yy = tip - j;
+        g.fillStyle = INK; g.fillRect(px - hw - 1, yy, hw * 2 + 3, 1);
+        if (hw) { g.fillStyle = '#cfc0b6'; g.fillRect(px - hw, yy, hw, 1); g.fillStyle = '#6e5e5a'; g.fillRect(px + 1, yy, hw, 1); }
+        g.fillStyle = j < 10 && bite ? '#ffffff' : HOT[j < 14 ? 1 : 2]; g.fillRect(px, yy, 1, 1);
+      }
+      g.fillStyle = INK; g.fillRect(px - 13, tip - 31, 27, 6); g.fillStyle = HOT[2]; g.fillRect(px - 12, tip - 30, 25, 4); g.fillStyle = HOT[1]; g.fillRect(px - 12, tip - 30, 25, 1);
     }
-    if (this.phase === 'land') {
-      const lq = App.wall - this.landT;
-      E.learned.forEach((id, j) => { if (lq > 0.25 + j * 0.2) { uiSlab(X - 6, Y - 16 - j * 18, W, 16, { lean: 8 }); uiText('NEW SKILL: ' + MOVES[id].name.toUpperCase(), X + W / 2, Y - 5 - j * 18, { color: '#ffe08c', align: 'center', track: 1, edge: 'line' }); } });
-      if (lq > 0.35) r2Keys([['SPACE', this.i < this.q.length - 1 ? 'next' : 'go on']], X + W - 14, Y + G0.H + 13);
+    // what it stopped on leaves the stone and goes to its stat
+    if (land && lt < 0.93) {
+      const fly = ease(lt - 0.6, 0.32), G = this.geo(), sz = win ? (lt < 0.18 ? 8 : fly > 0.5 ? 3 : 6) : lt < 0.06 ? 5 : fly > 0.5 ? 3 : 4, T = bigText('+' + lvBonusPts(k, s.n), sz, win && pulse ? HOT[1] : '#ffffff', { outline: INK, ow: 2 });
+      if (win) lvRays(g, cx, L.cy, 18, 60 + easeOut(clamp(lt / 0.3, 0, 1)) * 190, (1 - lt / 0.95) * 0.75, HOT[1], lt * 0.5);
+      const tx = lerp(cx, G.X + 246 - this.sel * 2, fly), ty = lerp(L.cy, G.row(this.sel) + 8, fly) - Math.sin(fly * Math.PI) * 26;
+      drawT(g, T, tx - T.tw / 2, ty - T.th / 2);
     }
-    if (this.phase === 'pick') r2Keys([['UP DOWN', 'pick a stat'], ['SPACE', 'spin']], X + W - 14, Y + G0.H + 13);
-    if (show) r2Keys([['SPACE', 'skip']], X + W - 14, Y + G0.H + 13);
+  },
+  // a skill this level taught: its name struck across, what it does under it
+  drawSkill(g, E, a, out = 0) {
+    const M = MOVES[E.learned[this.skillI]]; if (!M) return;
+    const G = this.geo(), k = uiMotion() ? back(a, 0.26) : 1, X = Math.round(G.X - 14 + (1 - k) * 340 + ease(out, 1) * 360), W = 320, nm = M.name.toUpperCase();
+    let n = 4; while (n > 2 && lettersOf(nm, FONT_E, 1).w * n > W - 54) n--;
+    uiText('NEW SKILL', X + 20, 116, { color: HOT[1], track: 3, edge: 'line' });
+    slab(g, X + 5, 127, W, 48, 14, '#05040a', 16); blade(g, X, 122, W, 48, 14, 16, steel);
+    if (a < 0.3) { g.save(); g.globalAlpha *= 1 - a / 0.3; slab(g, X, 122, W, 48, 14, '#ffffff', 16); g.restore(); }
+    popWord(g, nm, X + 26, 122 + Math.round((48 - 12 * n) / 2), n, a - 0.1, '#ffffff', HOT[1], { outline: INK });
+    const L = uiWrapLines(M.hint || '', W - 50), N = M.note ? uiWrapLines(M.note, W - 50) : [];
+    g.save(); g.globalAlpha *= ease(a - 0.12, 0.2); r2Panel(g, X + 6, 178, W - 14, 38 + (L.length + N.length) * 11, { lean: 10 });
+    uiText(M.ult ? 'ULTIMATE' : M.cost + ' FOCUS', X + 24, 195, { color: HOT[1], track: 1 });
+    let y = 210; for (const [T, c] of [[L, CREAM], [N, HY.gold]]) for (const s of T) { uiText(s, X + 24, y, { color: c }); y += 11; }
+    g.restore();
   },
   // (v0.61.0) the close-up: over their head a thin XP bar fills to the brim, then LEVEL UP! bursts out of it with a
-  // column of light up through them; the word holds until the slab comes in, then lifts away and fades
+  // column of light up through them; the word holds until the screen is cut open
   drawIntro(g, E, q, v) {
-    if (this.phase !== 'show') return;
-    const full = this.s0 === LV_T.intro, head = v ? View.toUI(v.x, v.y + (v.lift || 0) - 36) : { x: 138, y: 120 }, feet = v ? View.toUI(v.x, v.y) : { x: 138, y: 290 };
+    if (this.phase !== 'show' || q > this.s0 + 0.2) return;
+    const full = this.s0 === LV_T.intro, head = v ? View.toUI(v.x, v.y + (v.lift || 0) - 36) : { x: 320, y: 120 }, feet = v ? View.toUI(v.x, v.y) : { x: 320, y: 290 };
     if (full && q < LV_T.burst + 0.1) {
-      const k = clamp((q - LV_T.xp[0]) / (LV_T.xp[1] - LV_T.xp[0]), 0, 1), w = 40, x = Math.round(head.x - w / 2), y = Math.round(head.y);
+      const k = clamp((q - LV_T.xp[0]) / (LV_T.xp[1] - LV_T.xp[0]), 0, 1), w = 84, x = Math.round(head.x - w / 2), y = Math.round(head.y - 4), fw = Math.round(w * smooth(k));
       g.save(); g.globalAlpha *= clamp(q / 0.15, 0, 1);
-      uiBox(x - 1, y - 1, w + 2, 5, '#0a0607'); uiBox(x, y, Math.round(w * smooth(k)), 3, k >= 1 ? '#fff6dc' : '#ffc062');
-      uiText('XP', x - 4, y + 4, { color: HY.dim, align: 'right' });
+      slab(g, x - 2, y - 2, w + 4, 11, 4, '#05040a'); slab(g, x, y, w, 7, 3, '#2a1e20'); if (fw > 3) { slab(g, x, y, fw, 7, 3, k >= 1 ? '#ffffff' : HOT[2]); slab(g, x + 2, y, fw - 2, 2, 1, HOT[0]); }
+      uiText('XP', x - 6, y + 7, { color: HOT[1], align: 'right', edge: 'line' });
       g.restore();
     }
     const bq = q - (full ? LV_T.burst : 0.05);
     if (bq < 0) return;
     // the column of light: up from their feet, gone in under a second
     if (bq < 0.9) {
-      const k = bq / 0.9, top = head.y - 60, hw = Math.round(10 + 10 * (1 - k));
-      const gr = g.createLinearGradient(0, feet.y, 0, top);
-      gr.addColorStop(0, 'rgba(255,224,140,' + (0.5 * (1 - k)).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,240,200,0)');
-      g.save(); g.fillStyle = gr; g.fillRect(Math.round(feet.x - hw), Math.round(top), hw * 2, Math.round(feet.y - top)); g.restore();
+      const k = bq / 0.9, hw = Math.round(8 + 34 * (1 - k) * easeOut(clamp(bq / 0.12, 0, 1))), c = cssRGB(HOT[1]), rgba = a => `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`, gr = g.createLinearGradient(0, feet.y, 0, 0);
+      gr.addColorStop(0, rgba(0.6 * (1 - k))); gr.addColorStop(1, rgba(0));
+      g.save(); g.fillStyle = gr; g.fillRect(Math.round(feet.x - hw), 0, hw * 2, Math.round(feet.y)); g.fillRect(Math.round(feet.x - hw * 0.45), 0, Math.round(hw * 0.9), Math.round(feet.y)); g.restore();
     }
-    // the word: struck in big over their head, settling, then away as the slab arrives
-    const out = clamp((q - this.s0 - 0.1) / 0.4, 0, 1); if (out >= 1) return;
-    // (v0.61.1) behind it: rays and a ring as it strikes, sparks thrown out
-    const cy = head.y - 12, wk = 1 - out;
-    if (bq < 0.9) lvRays(g, head.x, cy, 14, 22 + easeOut(clamp(bq / 0.35, 0, 1)) * 60, (1 - bq / 0.9) * 0.55 * wk, '#ffe8a8', bq * 0.6);
-    if (bq > 0.02 && bq < 0.45) { const rk = (bq - 0.02) / 0.43; g.save(); g.globalAlpha *= (1 - rk) * wk; uiRing(head.x, cy, Math.round(10 + easeOut(rk) * 56), '#fff4c8'); if (rk > 0.2) uiRing(head.x, cy, Math.round(6 + easeOut(rk - 0.2) * 34), '#ffc062'); g.restore(); }
-    lvSparks(head.x, cy, bq - 0.02, 22, 0.8, ['#fff4c8', '#ffe08c', '#ffc062', '#ff9a4a']);
-    // the word: in huge, overshoots small, springs back a little big, settles
-    const s0 = bq < 0.1 ? lerp(2.6, 0.86, easeOut(bq / 0.1)) : bq < 0.26 ? lerp(0.86, 1.1, smooth((bq - 0.1) / 0.16)) : lerp(1.1, 1, smooth(clamp((bq - 0.26) / 0.2, 0, 1))), s = s0 * 1.25, hot = bq < 0.09;          // (settles a quarter bigger than before)
-    const O = { font: 'M', n: 2, color: hot ? '#ffffff' : '#ffe08c', edge: 'line', align: 'center', track: 2, cut: true }, ww = uiTextW('LEVEL UP!', O);
-    g.save(); g.globalAlpha *= wk; g.translate(Math.round(head.x), Math.round(head.y - 6 - out * 18)); g.scale(s, s);
-    uiText('LEVEL UP!', 0, 0, O);
-    // a shine runs across it once it has settled
-    const sh = (bq - 0.4) / 0.35;
-    if (sh > 0 && sh < 1) { const sx = -ww / 2 - 10 + sh * (ww + 20); g.beginPath(); g.rect(Math.round(sx), -24, 7, 40); g.clip(); uiText('LEVEL UP!', 0, 0, Object.assign({}, O, { color: '#ffffff' })); }
-    g.restore();
-  },
-  // the strip of numbers going by under the marker (each "+n" in the picked stat's own amount)
-  drawWheel(cx, y) {
-    const k = LV_STATS[this.sel], W = this.wheel || lvWheel(this.E.kind, k), top = Math.max(...W), S = this.slot(), L = W.length, stopped = this.phase === 'land';
-    const pos = stopped ? this.stopI : S.pos, base = Math.floor(pos), frac = stopped ? 0 : pos - base;
-    uiSlab(cx - 116, y - 13, 232, 20, { lean: 8 });
-    for (let j = -3; j <= 3; j++) {
-      const i = base + j, n = W[((i % L) + L) % L], px = Math.round(cx + (j - frac) * 30), bright = n === top, mid = j === 0;
-      if (px < cx - 106 || px > cx + 106) continue;
-      const lit = stopped && mid ? (Math.floor(App.wall * 10) % 2 ? '#ffffff' : '#ffe08c') : bright ? '#ffc062' : HY.dim;
-      if (bright) uiBox(px - 13, y - 9, 26, 13, stopped && mid ? '#7a4a14' : '#3a2410');
-      uiText('+' + lvBonusPts(k, n), px, y, { color: lit, align: 'center', edge: bright ? 'line' : undefined });
-    }
-    uiBox(cx - 1, y - 15, 3, 2, '#ffffff'); uiBox(cx, y - 13, 1, 2, '#ffffff'); uiBox(cx - 1, y + 5, 3, 2, '#ffffff');
-    if (!stopped) uiText(STAT_NAME[k] + ': press Space as the bright number passes the marker', cx, y + 13, { color: HY.dim, align: 'center' });
+    // the word: rays and rings as it strikes, each letter slamming in from big to its size
+    const cy = Math.max(52, head.y - 34), n = 5, word = 'LEVEL UP!', J = lettersOf(word, FONT_E, 1), w = J.w * n, x0 = Math.round(clamp(head.x, w / 2 + 40, AW - w / 2 - 40) - w / 2);
+    if (bq < 0.9) lvRays(g, head.x, cy, 18, 40 + easeOut(clamp(bq / 0.35, 0, 1)) * 170, (1 - bq / 0.9) * 0.5, HOT[1], bq * 0.5);
+    if (bq > 0.02 && bq < 0.45) { const rk = (bq - 0.02) / 0.43; g.save(); g.globalAlpha *= 1 - rk; uiRing(head.x, cy, Math.round(20 + easeOut(rk) * 120), HOT[0]); uiRing(head.x, cy, Math.round(10 + easeOut(rk) * 76), HOT[2]); g.restore(); }
+    lvSparks(head.x, cy, bq - 0.02, 34, 0.8, [HOT[0], HOT[1], HOT[2]], 1.7);
+    const bw = Math.round((w + 70) * easeOut(clamp(bq / 0.12, 0, 1))), bx = Math.round(x0 + w / 2 - bw / 2);
+    slab(g, bx + 4, cy - 12, bw, 34, 14, '#05040a', 12); slab(g, bx, cy - 16, bw, 34, 14, HOT[3], 12); slab(g, bx, cy + 16, bw, 2, 0, HOT[0]);
+    const ch = word.replace(/ /g, ''), jag = [0, -3, 2, -2, 1, -1, 2, -3], sh = (bq - 0.5) / 0.35;
+    J.out.forEach(([gl, gx], j) => {
+      const a = bq - 0.03 - j * 0.03; if (a < 0) return;
+      const sz = !uiMotion() ? n : a < 0.04 ? 9 : a < 0.08 ? 7 : n, lit = a < 0.09 || (sh > 0 && sh < 1 && Math.abs(sh * 9 - j) < 1), T = bigText(ch[j], sz, lit ? '#ffffff' : j % 2 ? HOT[1] : HOT[0], { outline: INK, ow: 2 });
+      drawT(g, T, x0 + gx * n - (sz - n) * 3, cy - 29 + jag[j % 8] - (sz - n) * 5);
+    });
   },
 };
-// a number in a fighter's own lettering (js/nums.js), its foot at y
-function lvNum(text, kind, n, x, y, o = {}) {
-  const T = numArt(text, NUM_STYLE[kind] ? kind : 'plain', n, o);
-  UI.g.drawImage(T.c, Math.round(x - T.pad), Math.round(y - T.base));
-}
+
+// the sounds of the cut, the number landing, a stat's hit (k: how much it rose), a peg of the wheel passing (n: its
+// number), the blade grinding it to a stop, and the +4
+if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
+  lvCut(S, t) { S.swish(t, { dur: 0.16, f0: 1400, fp: 6200, f1: 1600, q: 1.4, gain: 0.2, peak: 0.3, pan: 0.7 }); S.ring(t + 0.04, { f: 3200, dur: 0.5, gain: 0.035, parts: [1, 2.76, 5.4] }); },
+  lvSlam(S, t) { S.thump(t, { f0: 150, f1: 42, dur: 0.3, gain: 0.38 }); S.burst(t, { dur: 0.06, f: 1300, f1: 400, type: 'lowpass', gain: 0.2 }); S.ring(t, { f: 440, dur: 0.6, gain: 0.04, parts: [1, 2.76, 5.4] }); },
+  lvHit(S, t, k = 1) { S.thump(t, { f0: 120 + k * 25, f1: 60, dur: 0.1 + k * 0.03, gain: 0.1 + k * 0.05 }); S.burst(t, { dur: 0.025, f: 3000 + k * 600, q: 2, gain: 0.05 + k * 0.025, air: 0 }); },
+  lvPeg(S, t, n = 1) { S.burst(t, { dur: 0.012, f: 1500 + n * 500, q: 3, gain: 0.12, air: 0 }); if (n > 2) S.ring(t, { f: n > 3 ? 2637 : 1760, dur: 0.14, gain: n > 3 ? 0.035 : 0.02, parts: [1, 2.01] }); },
+  lvGrind(S, t) { S.burst(t, { dur: 0.03, f: 2600, q: 2, gain: 0.16, air: 0 }); S.scrape(t, { dur: LV_STONE.stop, f0: 4200, f1: 1100, q: 5, gain: 0.1, flutter: 42, peak: 0.08 }); },
+  lvJackpot(S, t) {
+    S.thump(t, { f0: 110, f1: 40, dur: 0.5, gain: 0.35 });
+    [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => S.pluck(t + 0.03 + i * 0.045, { f: sfxNote(659, n), gain: 0.07, dur: 0.6 }));
+    [12, 16, 19].forEach(n => S.ring(t + 0.34, { f: sfxNote(659, n), dur: 1.1, gain: 0.03, parts: [1, 2.01, 3] }));
+  },
+});
 
 // After the show, in a run: what the levels added to health is added to their health on the road too.
 function lvRunHp(q) {

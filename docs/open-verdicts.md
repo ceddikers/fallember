@@ -4,6 +4,7 @@ Things built or written that the user hasn't given a verdict on yet. When a verd
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
 ## Interface
+- **The level-up screen and its wheel**, redone 2026-12-13 (changelog #level-up-2026-12-13). Films in docs/look/level-up. Six new sounds, unheard.
 - **Focus by the command list**, built 2026-12-13. The burn into a fight was approved the same day; its sound (introBurn) is unheard.
 
 ## Area 2 foes and bosses

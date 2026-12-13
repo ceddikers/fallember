@@ -43,6 +43,22 @@ has just cleared area 1 (level 8, all five, rare gear at +2). After a lost run i
 The 40% row was run before the drop change. No errors in the game, and no fight or screen that can't be left. At 40% the bot should take the
 party against the rival: alone it won 2 of 41.
 
+<a id="level-up-2026-12-13"></a>
+## After v0.89.0: the level-up screen on the interface kit, and a harder bonus wheel (2026-12-13; "looks amazing wow very satisfying")
+
+The user: "can we revamp the levelup screen to fit this new ui theming? ... the spinner is too easy ... make levels look even more satisfying".
+All of it is in js/levels.js (LevelShow); the lessons are in js/coach.js and the Glossary has the new rule.
+
+- **The screen.** After LEVEL UP! over their head, the screen is cut open in the fighter's own colours, with their victory picture. The old
+  level number is cut in half by a sword and the new one slams down in its place. A blade strikes through each stat that rose, harder for a
+  +3 than a +1. GOOD / GREAT / PERFECT is struck in under them. A new skill gets a card of its own: name, Focus cost, what it does.
+- **The wheel.** Space doesn't stop it, it slows it down: a blade grinds on it and it crawls past a few more numbers (1.8 s). The +4 is thin,
+  with a +1 on each side; the 3s are wider and sit among 2s. It turns either way, from anywhere, and speeds up while you wait.
+  The roll is up to 8% longer or shorter each time, either way alike; it never looks at which number is coming.
+- **Odds** for a good player, modelled on the game's own code: the +4 about 3 times in 10 (the old strip: more than 9 in 10). Aiming for a
+  3 pays more on average (2.4 against 1.9). The timing setting makes the bright number wider and the wheel slower, or the other way on Strict.
+
+
 
 <a id="area2-rewards"></a>
 ## After v0.89.0: area 2's last two scenes, its rewards and its balance (2026-12-13, committed in 2313baa)

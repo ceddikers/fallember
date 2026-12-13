@@ -192,8 +192,11 @@ const COACH = {
   ] },
   lvBonus: { who: 'master', face: 'lesson', title: 'THE BONUS', pages: [
     { say: 'Now pick one stat for a bonus. "Up to +" says the most it can get.', at: 'lv:bonus' },
-    { say: 'Numbers slide past the marker. Press Space as the bright one passes to get it. Miss, and you get the one under the marker.', at: 'lv:wheel' },
-    { say: 'A stat that is behind for this level has a bigger bright number.', at: 'lv:bonus' },
+    { say: 'A stat that is behind for this level can get more.', at: 'lv:bonus' },
+  ] },
+  lvWheel: { who: 'master', face: 'lesson', title: 'THE WHEEL', pages: [
+    { say: 'Press Space to slow the wheel down. It passes a few more numbers before it stops, so press before yours gets to the blade.', at: 'lv:wheel' },
+    { say: 'The bright number is the biggest, but it is thin, with the smallest number on each side. The others are easier to hit.', at: 'lv:wheel' },
   ] },
   lvSkill: { who: 'master', face: 'impressed', title: 'NEW SKILL', pages: [
     { say: 'Some levels teach a new skill. It is in their Skills menu from the next fight. The Gate in town shows when each skill is learned.', at: 'lv:skill' },

@@ -43,6 +43,14 @@ has just cleared area 1 (level 8, all five, rare gear at +2). After a lost run i
 The 40% row was run before the drop change. No errors in the game, and no fight or screen that can't be left. At 40% the bot should take the
 party against the rival: alone it won 2 of 41.
 
+<a id="perfect-second-spin-2026-12-13"></a>
+## After v0.89.0: a PERFECT level gets a second spin (2026-12-13)
+
+The user, offered it: "Yes, build it". When all seven stats rise, ONE MORE! strikes in after the first bonus and the wheel comes back for
+another stat (the first one is locked). Risk it works on both spins. js/levels.js toSecond; the first bonus is kept in E.first.
+PERFECT comes 1 to 6 times in 100 levels, most often for the archer: between one and two in a whole game, all five fighters together. Offered 1 in 20 for everyone, the user said "Keep it rare".
+
+
 <a id="campfire-skills-2026-12-13"></a>
 ## After v0.89.0: skills at a campfire, a swap on the NEW SKILL card, and Risk it (2026-12-13; "yeah thats amazing")
 

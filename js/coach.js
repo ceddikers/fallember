@@ -188,7 +188,7 @@ const COACH = {
   lvRoll: { who: 'master', face: 'lesson', title: 'LEVELS', pages: [
     { say: 'Winning gives experience (XP). The bench gets half. You keep it even if the run ends.', at: 'lv:xp' },
     { say: 'Each level, every stat rolls. The ones that win go up by 1 to 3. Each fighter grows best in their own stats.', at: 'lv:stats' },
-    { say: 'More stats up, better level: GOOD, GREAT, or PERFECT when all seven rise.', at: 'lv:tier' },
+    { say: 'More stats up, better level: GOOD, GREAT, or PERFECT when all seven rise. A PERFECT level gets a second bonus spin.', at: 'lv:tier' },
   ] },
   lvBonus: { who: 'master', face: 'lesson', title: 'THE BONUS', pages: [
     { say: 'Now pick one stat for a bonus. "Up to +" says the most it can get.', at: 'lv:bonus' },

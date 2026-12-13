@@ -29,7 +29,7 @@ function destKinds(id) {
 
 // a foe's head and shoulders: its standing pose drawn once, cropped to the top of the body round its head
 // (a foe holding something long out to one side: the part of its picture to fit the card to, [left, right, top])
-const DEST_BUST = { inkmaster: [4, 29, 14] };
+const DEST_BUST = { inkmaster: [4, 29, 14], collector: [35, 81, 25] };
 const destBusts = {};
 function destBust(kind, W, H) {
   const key = kind + ',' + W + ',' + H;
@@ -106,7 +106,7 @@ Object.assign(Town, {
     uiText(KITS[lit].name.toUpperCase(), x, fy, { color: HY.hot[2], track: 1 });
     const D = destDrops(lit);
     fy += 13;
-    if (ROAD_GIVES[lit]) fy = uiWrap(lit === 'sixshot' ? 'Met at a road event. He gives these when you beat him.' : 'Met at a road event. She gives these when you beat her.', x, fy, tw, { color: HY.dim }) + 2;
+    if (ROAD_GIVES[lit]) fy = uiWrap(lit !== 'inkmaster' ? 'Met at a road event. He gives these when you beat him.' : 'Met at a road event. She gives these when you beat her.', x, fy, tw, { color: HY.dim }) + 2;
     if (!D.length) { uiText('Drops no materials.', x, fy, { color: HY.dim }); return; }
     for (const id2 of D) {
       const I = ITEMS[id2], s = destGot(lit, id2);

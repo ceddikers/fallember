@@ -174,7 +174,7 @@ Object.assign(MOVES, {
     blows: [
       cqB(4.2, [[-0.3, 'okPull3', 0.1], [-0.18, 'okFly', 0.1, 'in'], [0, 'okFly', 0.1], [0.16, 'okFly', 0.1]], { wt: 8, str: 0.6, wind: -0.5, cq: 'through' }),
       cqB(6.0, [[-0.2, 'okFlyB', 0.06], [0, 'okFlyB', 0.1], [0.16, 'okFlyB', 0.1]], { wt: 8, str: 0.55, cq: 'back' }),
-      cqB(8.0, [[-0.8, 'okTurnA', 0.14], [-0.5, 'okCatch', 0.24], [-0.16, 'okCross2', 0.24], [0, 'okOpen', 0.12, 'in'], [0.18, 'okOpenF', 0.18, 'out']], { wt: 14, str: 1.2, big: true, cq: 'both' }),
+      cqB(8.0, [[-0.8, 'okTurnA', 0.14], [-0.5, 'okCatch', 0.24], [-0.16, 'okCross2', 0.24], [0, 'okOpen', 0.12, 'in'], [0.18, 'okOpenF', 0.18, 'out']], { wt: 14, str: 1.0, big: true, cq: 'both' }),
     ],
     tail: [[1.0, 'okOpenF', 0.4], [1.3, 'okRun', 0.3], [2.0, 'okRun', 0.5], [2.3, 'idleO', 0.3]], end: 2.3,
   },
@@ -266,7 +266,7 @@ Object.assign(MOVES, {
   cqTimber: {
     name: 'Timber', who: 'collector', reach: 50, delay: 1.3, prep: cqReady,
     lead: [[0.24, 'axSpit', 0.24], [0.6, 'axRub', 0.2], [0.8, 'axGrip', 0.18], [1.3, 'axStep', 0.4], [1.62, 'axUp', 0.3, 'out']],
-    blows: [cqB(2.3, [[-0.4, 'axUp2', 0.24], [-0.14, 'axUp2', 0.2], [0, 'axDown', 0.13, 'in'], [0.16, 'axDownF', 0.16, 'out']], { wt: 15, str: 2.1, wind: -0.5, big: true, cq: 'timber' })],
+    blows: [cqB(2.3, [[-0.4, 'axUp2', 0.24], [-0.14, 'axUp2', 0.2], [0, 'axDown', 0.13, 'in'], [0.16, 'axDownF', 0.16, 'out']], { wt: 15, str: 1.15, wind: -0.5, big: true, cq: 'timber' })],
     tail: [[0.6, 'axDownF', 0.3], [0.8, 'axLift', 0.2], [1.1, 'axCarry', 0.3], [1.7, 'axCarry', 0.4], [2.0, 'idleX', 0.3]], end: 2.0,
   },
   cqFirew: {
@@ -297,7 +297,7 @@ Object.assign(MOVES, {
       cqB(3.2, [[-0.36, 'axWide', 0.34], [-0.2, 'axBite', 0.1, 'in'], [0, 'axBiteF', 0.18, 'out'], [0.1, 'axBiteF', 0.1]], { wt: 9, str: 0.62, cq: 'slab' }),
       cqB(4.1, [[-0.36, 'axWide', 0.34], [-0.2, 'axBite', 0.1, 'in'], [0, 'axBiteF', 0.18, 'out'], [0.1, 'axBiteF', 0.1]], { wt: 9, str: 0.62, cq: 'slab' }),
     ].concat(cqAll(5.9, [[-1.3, 'axStepB', 0.3], [-0.9, 'axShove', 0.3], [-0.5, 'axShove2', 0.34], [0, 'axShoveF', 0.4], [0.16, 'axShoveF', 0.1]], { wt: 14, str: 0.9, big: true, cq: 'pillar' }),
-      [cqB(7.5, [[-1.2, 'axRun', 0.16], [-0.62, 'axRun', 0.3], [-0.4, 'axJump', 0.16, 'out'], [-0.14, 'axTop', 0.2], [0, 'axDown', 0.14, 'in'], [0.18, 'axDownF', 0.18, 'out']], { wt: 15, str: 1.35, big: true, cq: 'half' })]),
+      [cqB(7.5, [[-1.2, 'axRun', 0.16], [-0.62, 'axRun', 0.3], [-0.4, 'axJump', 0.16, 'out'], [-0.14, 'axTop', 0.2], [0, 'axDown', 0.14, 'in'], [0.18, 'axDownF', 0.18, 'out']], { wt: 15, str: 1.1, big: true, cq: 'half' })]),
     tail: [[0.9, 'axDownF', 0.4], [1.2, 'axLift', 0.28], [1.5, 'axCarry', 0.3], [2.2, 'axCarry', 0.4], [2.5, 'idleX', 0.3]], end: 2.5,
   },
   // ---------------- the chain whip

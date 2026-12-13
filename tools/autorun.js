@@ -30,8 +30,11 @@
   const vOn = View.on; View.on = function (e) { try { return vOn.call(this, e); } catch (err) { const m = 'view: ' + err.message + ' on ' + e.type + (e.unit ? ' ' + e.unit.kind + '#' + e.unit.id + '/' + (App.F ? App.F.units.length : '?') + ' ' + (App.F && App.F.def ? App.F.def.name : '') : ''); if (!R.errs.includes(m)) R.errs.push(m); } };
   let state = '', since = 0, lastKey = 0, BF = null, B = null, fightAt = 0, ended = false;
 
+  const CAMP = window.AUTORUN_CAMP || null;          // (&area=2: tools/autorun-area2.js, several runs to a record)
   function finish(why) {
-    if (ended) return; ended = true;
+    if (ended) return;
+    if (CAMP && CAMP.again(R, why) && !why) return;
+    ended = true;
     const s = Run.s || {};
     R.result = why || s.result || '?'; R.act = s.act || 1; R.n = s.n; R.wall = Math.round((Date.now() - R.t0) / 1000);
     R.lv = Object.fromEntries(Object.entries(Bank.lv || {}).map(([k, v]) => [k, v.lv]));
@@ -77,9 +80,9 @@
       return;
     }
     now += 240; frame(now);
-    if (App.screen === 'run' && RunUI.mode === 'over') { finish(); return; }
-    if (App.screen === 'town' && Run.s && Run.s.result) { finish(); return; }
-    if (App.screen === 'town' && !Run.s && stuck > 1500 && !R.started) { R.started = 1; Bank.who = 'hero'; App.seed = SEED; Run.start(SEED); return; }
+    if (App.screen === 'run' && RunUI.mode === 'over') { finish(); if (!CAMP || ended) return; }
+    if (App.screen === 'town' && Run.s && Run.s.result) { finish(); if (!CAMP || ended) return; if (stuck > 1500) { CAMP.start(SEED); since = now; } return; }
+    if (App.screen === 'town' && !Run.s && stuck > 1500 && !R.started) { R.started = 1; if (CAMP) { CAMP.start(SEED); return; } Bank.who = 'hero'; App.seed = SEED; Run.start(SEED); return; }
     if (stuck > 600000) { R.stuck.push(state); finish('stuck'); return; }
     // the map: choose a stop as a careful player would (&route=first: always the first, as the autopilot did before)
     if (App.screen === 'run' && RunUI.mode === 'map' && Q.get('route') !== 'first' && Run.s) {
@@ -102,6 +105,11 @@
         R.cups = G.hits;
       }
     }
+    // (plan 45) the Collector's eight weapons laid out: &picks=1,5,7, or any three
+    if (App.screen === 'run' && RunUI.mode === 'event' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'scene' && RoadEv.id === 'collector' && RoadEv.scene().phase === 'pick') {
+      const SC = RoadEv.scene(), n = SC.got.length;
+      if (n < 3) { SC.botPick = SC.botPick || (Q.get('picks') ? Q.get('picks').split(',').map(Number) : COLLECT_EIGHT.slice().sort(() => Math.random() - 0.5).slice(0, 3)); SC.row = 0; SC.sel = COLLECT_EIGHT.indexOf(SC.botPick[n]); } else { SC.row = 1; R.collectorPicks = SC.got.slice(); SC.botPick = null; }
+    }
     // Sable at the crossroads ("Best at level 9"): a careful player walks round unless the party is near her level
     // (&sable=1: always fight her, as the autopilot did before)
     // (v0.65.0: her choice is in the crossroads scene now)
@@ -110,8 +118,9 @@
       const lvs = Object.values(Bank.lv || {}).map(v => v.lv), avg = lvs.length ? lvs.reduce((a, b) => a + b, 0) / lvs.length : 1;
       const him = RoadEv.id === 'gunman';          // (plan 44: or Six-Shot, built for level 10; &gunman=fight|cups|walk)
       if (him) { const w = Q.get('gunman') || (avg >= 9 ? 'fight' : Run.s.gold >= CUP.bet ? 'cups' : 'walk'); SC.sel = ['fight', 'cups', 'walk'].indexOf(w); if (SC.CHOICES[SC.sel].dim) SC.sel = 2; R.gunman = SC.CHOICES[SC.sel].go; }
+      else if (RoadEv.id === 'collector') { const w = Q.get('toll') || (avg >= 13 ? 'fight' : 'pay'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.collector = SC.CHOICES[SC.sel].go; }          // (plan 45: built for level 15; &toll=fight|pay|wood)
       else if (her) SC.sel = Q.get('painter') ? (Q.get('painter') === 'fight' ? 1 : 0) : avg >= 6 ? 1 : 0; else SC.sel = Q.get('sable') === '1' || avg >= 8 ? 0 : 1;
-      if (him) { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
+      if (him || RoadEv.id === 'collector') { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
     }
     if (now - lastKey > 900) {
       if (stuck > 20000 && stuck < 21000) R.stuck.push('slow: ' + state);

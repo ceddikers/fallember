@@ -11,7 +11,7 @@ all. It replaces sections 4.2, 4.4 to 4.9 and steps 16 to 22 of plan 44. His loo
 (2026-12-13, "and then keep going"), with one change asked for: moves that hit the whole team go in random order. Steps 17 to
 25 were built 2026-12-13 ("just continue building every single weapon and ultiamte moves until you're done, i trust you").
 The user liked all of it the same day ("it looks so good everything") and asked for Nine Rack to be "a bit more epic", so it was
-made bigger (step 25). Steps 26 to 28 are not started. Names are stand-ins.
+made bigger (step 25). Steps 26 to 28 were built the same day and wait on a verdict. Names are stand-ins.
 
 ---
 
@@ -231,9 +231,9 @@ later, each checked against the boons we have):
 |---|---|
 | Halberd | **Follow Through:** each hit after the first in one move does more |
 | Hammer | **Comes Back:** the first attack each fighter makes in a fight hits again on their next turn |
-| Shield | **Shut the Door:** half damage from the enemy you attacked last |
+| Shield | **Shut the Door:** 15% less damage from the enemy that fighter attacked last (half was far too strong) |
 | Hooks | **Snag:** a perfect guard can take one good status off an enemy |
-| Fork | **Caught You:** the first time each fighter would fall in a fight, a friend catches them and they stay on 1 HP |
+| Fork | **Caught You:** once a fight, the friend with the most HP takes the hit that would make a fighter fall, at half damage (the first version was the same as Second Wind) |
 | Staff | **Never Twice:** a move does more if that fighter didn't use it last turn |
 | Axe | **Stuck:** once a fight, a perfect guard makes that enemy lose its next turn. Bosses wait a little longer instead |
 | Whip | **Last Word:** whoever acts right before an enemy does more |
@@ -321,14 +321,28 @@ sounds, its tell lines, the auto-battle, the aim check, films.
     To see it alone: `fight=collectorNineAct`. Each weapon alone: `collector3Act` to `collector9Act` (4 is the wooden sword).
     The whole fight: `fight=collectorAct`.
 26. **THE TOLL:** the scene, picking three weapons, paying, the wooden sword talk, what you win, the pile by the road.
-27. Foe card, lesson, glossary, his theme.
+    Built 2026-12-13: js/scene-toll.js, js/collect.js. Viewer tools/toll.html, real game tools/playroad.html?event=collector.
+27. Foe card, lesson, glossary, his theme. Built 2026-12-13: the lesson is openHand in js/coach.js, the theme js/songs/boss-collector.js.
 28. Balance for all 56 sets, the bot, the enemy checklist. **(verdict: play him)**
     First look, 2026-12-13, auto-battle, 16 fights each. At 80% timing every weapon is close to the others (won 13 to 16 of 16), which is
     easier than the half we want. At 60% the three sets tried won 2, 5 and 7. Fights take about 2 minutes 20, about half of what section 1
     guessed, so his health can go up.
 
+    Done 2026-12-13. Health 22000 (55000 in a fight), strength 70, and five heavy blows trimmed so that one missed guard rarely takes a whole
+    health bar (at level 13 the worst rolls still can, on the mage). All 56 sets, auto-battle, no gear or boons:
+
+    | Level | 60% timing | 80% timing | Weapon by weapon at 80% |
+    |---|---|---|---|
+    | 13 (the act's usual) | 5% | 72% | 67 to 77% |
+    | 15 (two over) | 10% | 79% | 77 to 83% |
+
+    That is easier at good timing than section 7 asked for. Going further means either a health bar gone in one hit or a fight well over
+    three and a half minutes. He is still harder than Six-Shot and the Black Sun (both won 24 of 24 at 80%).
+    tools/area2bal.js has three rows for him.
+
 ## 10. My calls, for the user to change
 - The player picks the three weapons. The other way is that he picks, at random.
 - The wooden sword is always last, and has no big effects on purpose.
 - Moves he takes come back at the end instead of on his next turn.
-- His voice is still to pick (plan 44): polite and curious, or gruff but fair.
+- His voice is polite and curious. The other option in plan 44 was gruff but fair.
+- He gives back the gear he took as a toll when you beat him.

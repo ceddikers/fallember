@@ -6,8 +6,9 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 ## Area 2 foes and bosses
 - **The sounds of area 2's last six elites:** the Ash Mother, Ash Painter, Cloud Eel, Thunder Knight, Hoard Keeper and
   Scaled Lancer. Looks and moves approved 2026-12-13 ("everything is great"); sounds unheard.
-- **The end of area 2, built 2026-12-13:** the dragon's field (docs/look/fields/hollow.png), five short scenes, and the last camp in an
-  eggshell (docs/look/area2-ending/). Their wording is mine.
+- **Area 2's last two scenes, rewards and balance, built 2026-12-13:** Ash, Her ground, eight keepsakes, the steppe weapons' effects, three
+  armors, three charms, two bottles, three lore shots, the archer's notes. Films: docs/look/area2-rest/. The wording is mine; the new
+  sounds are unheard; the numbers are from the simulator, not from play.
 - **The Nest boss's new kit (plan 39):** Storm Charge, Storm Breath, Carry Off, Strafing Run, Eye of the Storm, and the
   remade Reckoning and Last Flight. Films in docs/look/foes/nest/.
 - **The Black Sun's whole fight, built 2026-12-12:** the body and first four attacks are approved ("keep going"). New: Black Coil, Devour, Takes the Sky, Black Comet, Burning Wheel, Playing Dead, Molten Heart, Ember Clash, The Sun Comes Down, three stages, entrance and death (js/foes/blacksun2.js). His ultimate, The Sun Comes Down, was rebuilt the same day as an eclipse (js/foes/blacksun-sun.js): six flares, two on each fighter, then the landing with a pillar of fire under each; every flare blocked perfectly takes a twelfth off the landing. Ember Clash's fire was redrawn after the user couldn't read it: his black, theirs gold. The same day it became a scene, as the user asked: his breath leaves first, and only as it bears down does the hero swing and throw fire back (js/foes/blacksun-clash.js). If the hero is down it is aimed at someone else, and he gets up with a fifth of his health and steps in front of them. If he is on the bench he runs in, covers them and takes their place while they get away. Losing it now takes 90% of his max HP, or 45% with the last press in time. **The Ember Clash scene is approved (2026-12-12, "it looks so good").** Open: the hero still can't be swapped to the bench (fightSwap, v0.38.0 rule). He is act 3's boss in index.html, on the Ember Hills. GIFs in docs/look/foes/dragon/. Verdict pending on the rest of it; sounds not heard; his song was written 2026-12-13 (js/songs/boss-blacksun.js, four parts that follow the fight) and is approved ("keep the song"). The scene is approved; **the bigger win (a second cut, then a leap and a giant sword of fire brought down on him, and the sky lit; the interface stays away until it is over) is approved too (2026-12-12, "Yes, keep it")**.
@@ -21,17 +22,25 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 - **Area 2 songs:** written but not heard yet (plan 09).
 
 ## New common enemies (plan 46)
-- **The Hush Owl, built 2026-12-13.** Films: docs/look/foes/common46/owl-1 to owl-6. Its sounds are unheard.
+- **The Sawyers** (plan 46, 3.3), built 2026-12-13: films in docs/look/foes/common46. Sounds unheard.
+- **The Hush Owl's and the Eel-Netter's sounds** are unheard. Both foes were approved 2026-12-13.
 - Mistpine's three looks were approved to build from on 2026-12-13. The other nine designs have no drawings yet.
 
 ## Road bosses (plan 44)
 - **The Collector's bigger Nine Rack (plan 45, step 25, remade 2026-12-13).** Film: docs/look/collector/nine-rack.gif. His weapons are
-  approved. All his sounds are unheard. How hard he is comes in step 28.
+  approved. All his sounds are unheard.
+- **The Collector's road event and how hard he is (plan 45, steps 26 to 28, built 2026-12-13).** Play him: tools/playroad.html?event=collector.
+  Films: docs/look/collector/the-toll-1.gif and the-toll-2.gif. His theme is unheard (docs/look/foes/road-bosses/collector-theme.mp3).
+  His voice (polite and curious), the changed Caught You and Shut the Door, and gear coming back when he's beaten are calls I made.
 - **The Sixer's shape:** three drawn (tools/fence.html?bows=1). A, short iron limbs with the cylinder at the grip, is in the game.
 - **Six-Shot's sounds and theme** have not been listened to (docs/look/foes/road-bosses/six-shot-theme.mp3).
 - **The Ink Master's sounds** have not been listened to. Her difficulty and theme were approved 2026-12-12.
-- **A voice for the Collector** (two options in plan 44, step 0; the Ink Master's is bossy, picked 2026-12-12). Looks picked 2026-12-12: Road Painter, Showman, Old Soldier (polished).
 - **Plan 44 section 1's calls:** where each one lives, how hard they are, and one gun in the world.
+
+## The Shrouded Man (plan 48)
+- **The look was picked 2026-12-13** (second on one-wing-looks-2.png), and that he hardly speaks. His body, moves and the change are being
+  built; each is filmed for a verdict.
+- **The Saint** (third on the same sheet) is her own boss, later, and needs a new sheet that sets her further apart from him.
 
 ## Party and gear
 - **The ten steppe weapon shapes** (js/weapons-ash.js; pictures in docs/look/weapons/). Their effects are wired in after the verdict.

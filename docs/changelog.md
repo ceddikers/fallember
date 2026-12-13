@@ -40,6 +40,25 @@ Not checked: the rival fought with the party after the cut, and a whole run of a
 than anything else in the area (0 / 2-5 / 28-32); he belongs to plan 44's balance step.
 
 
+<a id="collector-toll"></a>
+## After v0.89.0: the Collector is in the game (2026-12-13, not committed)
+
+Plan 45, steps 26 to 28. Play him: tools/playroad.html?event=collector (level 15, all five joined; no save is read or written).
+Films: docs/look/collector/the-toll-1.gif and the-toll-2.gif. Theme: docs/look/foes/road-bosses/collector-theme.mp3.
+
+- **THE TOLL** (js/scene-toll.js, js/collect.js): he sits in the road with other people's swords beside him. Fight him and pick three of
+  his eight weapons, pay with a piece of gear nobody is wearing, or ask about the wooden sword. He is in about half the runs, in the later
+  part of the Ember Hills. Losing leaves everyone at a quarter health and the run goes on. He remembers wins, losses and tolls.
+- **What you win:** one of the three boons from the weapons you fought, a Heartstone, and the next of three weapons: Crescent Edge (hero),
+  Hook Foil (duelist), Lantern on a Rope (healer). Any gear he took as a toll comes back too.
+- **His theme:** "What Have You Got?" and, from Nine Rack on, "Nine on the Rack". Nobody has listened to it or to his sounds yet.
+- **A lesson,** THE OPEN HAND, from the duelist, the first time his free hand opens.
+- **How hard,** all 56 sets of three weapons, auto-battle with no gear or boons: at the act's usual level (13) it wins 72% at 80% timing and
+  5% at 60%. Two levels up, 79% and 10%. Every weapon is within about 6 points of the others. A missed guard on one of his
+  heaviest blows takes most of a health bar, and at level 13 now and then all of the mage's. The human-like bot lost its first two fights at average skill, then won ten in a row.
+- To check: how hard he is, how he talks, the picker, his theme and sounds.
+
+
 <a id="rest-hp-bars"></a>
 ## After v0.89.0: a rest's healing on the HP bars (2026-12-13, not committed)
 

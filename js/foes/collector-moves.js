@@ -127,7 +127,7 @@ Object.assign(MOVES, {
       cqB(3.9, [[-0.14, 'mwBall', 0.1], [0, 'mwChop', 0.12, 'in'], [0.12, 'mwChop', 0.1], [0.28, 'mwBall', 0.16]], { wt: 9, str: 0.8, wind: -0.5, big: true, cq: 'wheel' }),
       cqB(4.68, [[-0.14, 'mwBall', 0.1], [0, 'mwChop', 0.12, 'in'], [0.1, 'mwChop', 0.1], [0.24, 'mwBall', 0.14]], { wt: 9, str: 0.8, big: true, cq: 'wheel' }),
       cqB(5.34, [[-0.14, 'mwBall', 0.1], [0, 'mwChop', 0.12, 'in'], [0.1, 'mwChop', 0.1], [0.3, 'mwBall', 0.2]], { wt: 9, str: 0.8, big: true, cq: 'wheel' }),
-      cqB(6.69, [[-0.5, 'mwTop2', 0.3], [-0.14, 'mwTop3', 0.3], [0, 'mwEnd', 0.14, 'in'], [0.2, 'mwEndF', 0.2, 'out']], { wt: 14, str: 1.3, big: true, cq: 'split' }),
+      cqB(6.69, [[-0.5, 'mwTop2', 0.3], [-0.14, 'mwTop3', 0.3], [0, 'mwEnd', 0.14, 'in'], [0.2, 'mwEndF', 0.2, 'out']], { wt: 14, str: 1, big: true, cq: 'split' }),
     ],
     tail: [[1.0, 'mwEndF', 0.4], [1.3, 'hLift', 0.3], [1.6, 'hCarry', 0.3], [2.2, 'hCarry', 0.5], [2.46, 'hBack', 0.26], [2.48, 'hTake', 0.02, 'lin'], [2.64, 'hPlant', 0.16, 'in'], [2.9, 'idle', 0.26]], end: 2.9,
   },
@@ -135,7 +135,7 @@ Object.assign(MOVES, {
   cqLong: {
     name: 'Long Reach', who: 'collector', ranged: true, delay: 1.2, prep: cqOne,
     lead: [[0.2, 'chUp', 0.2], [0.5, 'chSpin', 0.3], [1.14, 'chSpin2', 0.6]],
-    blows: [cqB(1.7, [[-0.4, 'chThrow0', 0.16], [-0.27, 'chThrow', 0.13, 'in'], [0, 'chThrowF', 0.24, 'out'], [0.16, 'chHold', 0.16], [0.34, 'chHoldB', 0.16, 'out']], { wt: 13, str: 1.5, wind: -0.5, big: true, cq: 'ball' })],
+    blows: [cqB(1.7, [[-0.4, 'chThrow0', 0.16], [-0.27, 'chThrow', 0.13, 'in'], [0, 'chThrowF', 0.24, 'out'], [0.16, 'chHold', 0.16], [0.34, 'chHoldB', 0.16, 'out']], { wt: 13, str: 1.15, wind: -0.5, big: true, cq: 'ball' })],
     tail: [[0.6, 'chHoldB', 0.2], [0.9, 'chLet', 0.3], [1.3, 'idleHo', 0.4]], end: 1.3,
   },
   cqWrap: {
@@ -181,8 +181,8 @@ function cqAi(F, u) {
   const L = C.bag.filter(id => id !== C.prev && !(MOVES[id].spread && F.living('hero').length < 2 && C.bag.length > 1)), id = (L.length ? L : K.moves.filter(q => q !== C.prev))[Math.floor(F.rng() * (L.length || K.moves.length - 1))];
   C.bag = C.bag.filter(q => q !== id); return go(id);
 }
-// (step 16) 14000 is a first guess: the balance is step 28
-KITS.collector = { name: 'The Collector', art: 'collector', bossy: true, hp: 14000, stats: { str: 60, mag: 14, def: 22, res: 18, spd: 34, eva: 0 }, stagger: 60, weak: [], resist: [],
+// (step 28) tuned over all 56 sets of three weapons: built for level 15, met at 13
+KITS.collector = { name: 'The Collector', art: 'collector', bossy: true, hp: 22000, stats: { str: 70, mag: 14, def: 22, res: 18, spd: 34, eva: 0 }, stagger: 60, weak: [], resist: [],
   moves: ['cqReap', 'cqGate', 'cqPost', 'cqWheel', 'cqLong', 'cqWrap', 'cqSkip', 'cqKnots'], ai: cqAi,
   // dazed: whatever he holds is knocked out of his hands
   onBroken(F, u) {

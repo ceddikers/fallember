@@ -20,15 +20,16 @@ Sorted 2026-12-11. Status is as of that day.
 |---|---|
 | 24-area-2 | Area 2's frame. Built (v0.66.0); kept open while area 2 is finished |
 | 25-area-2-enemies | Area 2's foes. Most built; the Brazier Bearer, the whelp's Hiccup and Wing Fan, and the regulars' entrances and falls are still to do |
-| 27-area-2-the-rest | Area 2's run, story, events, bonds and rewards. Built through step 12 (2026-12-13); left: scenes 2 and 10, and step 14's rewards |
+| 27-area-2-the-rest | Area 2's run, story, events, bonds and rewards. Built through step 14 (2026-12-13), with every foe and boss balanced alone in the simulator; left: songs (15), a whole run with gear (16) |
 | 30-enemy-audit | The five questions for every foe, now part of docs/enemy-checklist.md. Most fixes built; a few may be open |
 | 33-new-moves | The VFX generator and twenty moves. Only the hero's four are in the game; sixteen are designed and filmed |
 | 38-greatsword-elite | The Ash Pilgrim. Built, in act 3 and approved 2026-12-12; his sounds are unheard |
 | 39-nest-boss-kit | The Nest boss's boss-level kit. Built 2026-12-11, waiting on the user's verdict |
 | 44-three-road-bosses | The Ink Master, Six-Shot and the Collector: three optional road bosses, designed in full 2026-12-12. The Ink Master is built and approved (steps 1 to 7); Six-Shot's body and moves are approved and the rest of him are approved (steps 8 to 14); the Collector's body is approved (step 15), the rest of him is plan 45 |
-| 45-collector-nine-weapons | The Collector: eight weapons with their own rule, moves and ultimate, picked three at a time; Nine Rack; the wooden sword. Approved 2026-12-12; the halberd (step 16) is accepted; the other weapons and the wooden sword (steps 17 to 24) are approved; Nine Rack (step 25) was made bigger on request and waits on a verdict; steps 26 to 28 (the scene, his theme, balance) are left |
-| 46-twelve-common-enemies | Twelve new common enemies so every act has at least five of its own. Designed 2026-12-13; first looks drawn for Mistpine's three, approved to build. The Hush Owl is built, verdict pending |
-| 47-one-wing | An optional boss for the Storm Ridge: a sword in five pieces that becomes her one wing halfway through. Designed 2026-12-13; nothing drawn or built. Meant to be started in its own chat (section 0) |
+| 45-collector-nine-weapons | The Collector: eight weapons with their own rule, moves and ultimate, picked three at a time; Nine Rack; the wooden sword. Approved 2026-12-12; the halberd (step 16) is accepted; the other weapons and the wooden sword (steps 17 to 24) are approved; Nine Rack (step 25) was made bigger on request and waits on a verdict; steps 26 to 28 (the scene, his theme, balance) were built 2026-12-13 and wait on a verdict |
+| 46-twelve-common-enemies | Twelve new common enemies so every act has at least five of its own. Designed 2026-12-13; first looks drawn for Mistpine's three, approved to build. The Hush Owl and the Eel-Netter are built and approved; the Sawyers are built, verdict pending |
+| 47-one-wing | An optional boss for the Storm Ridge: a sword in five pieces that becomes a wing halfway through. 2026-12-13: the user picked two looks from round two, as two bosses. Its setting, scene, music and rewards still stand for plan 48 |
+| 48-the-shrouded-man | The first of the two: one eye, so he watches one fighter at a time; the sword in five pieces, the wing at 60%. Being built |
 
 ## Done (in done/)
 | Plan | What it was |

@@ -1,0 +1,11 @@
+'use strict';
+// Gives the pages that play the whole game (autorun, humanrun, filmrun) exactly index.html's scripts, in its order.
+// Run it whenever index.html gains a script: node tools/syncpages.js
+const fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..'), want = fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/<script src="js\/[^"]+"><\/script>/g).map(x => x.replace('src="js/', 'src="../js/'));
+for (const t of ['autorun', 'humanrun', 'filmrun']) {
+  const p = path.join(__dirname, t + '.html'), s = fs.readFileSync(p, 'utf8'), nl = s.includes('\r\n') ? '\r\n' : '\n', L = s.split(/\r?\n/);
+  const is = l => /^<script src="\.\.\/js\/[^"]+"><\/script>$/.test(l.trim()), first = L.findIndex(is), n = L.filter(is).length;
+  const out = L.filter(l => !is(l)); out.splice(first, 0, ...want);
+  if (out.join(nl) !== s) { fs.writeFileSync(p, out.join(nl)); console.log(t + ': ' + n + ' scripts, now ' + want.length); } else console.log(t + ': already the same');
+}

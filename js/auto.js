@@ -300,6 +300,8 @@ function autoValue(F, u, id, cmd, t, ctx) {
   if (typeof tmAuto === 'function') v += tmAuto(F, u, id, m, t);          // (plan 25, the Brood Tamer) her first, until the chain snaps; stop her and he loses his turn
   if (typeof hoAuto === 'function') v += hoAuto(F, u, id, m, t);          // (plan 46, the Hush Owl) not the one it is watching
   if (typeof bzAuto === 'function') v += bzAuto(F, u, id, m, t);          // (plan 25) fell the Brazier Bearer before the whelps it feeds
+  if (typeof ntAuto === 'function') v += ntAuto(F, u, id, m, t);          // (plan 46, the Eel-Netter) daze her while she has two of them tied
+  if (typeof syAuto === 'function') v += syAuto(F, u, id, m, t);          // (plan 46, the Sawyers) the same one twice; the one with the file
   if (typeof whAuto === 'function') v += whAuto(F, u, id, m, t);          // (plan 30) hit the Ember Whelp while its throat glows
   if (typeof sigAuto === 'function') v += sigAuto(F, u, id, m, t);          // (plan 35) the signature boons, pair boons and relics
   // Focus spent is worth something

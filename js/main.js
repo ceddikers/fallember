@@ -510,8 +510,8 @@ function render(t) {
   HeroFx.drawFlash(g, t);
   View.drawImpact(g, t);          // (v0.62.0) the counter's impact frame
   // (plan 16, Thing on the Roof) an enemy that hangs high (art.camTall) lives at the top of the screen: less depth blur
-  const tallK = View.vis && View.vis.some(v => v.u.side === 'enemy' && v.art && v.art.camTall) ? 0.4 : 1;
-  Lens.end(App.ctx, { tilt: 0.85 * tallK * (1 - 0.7 * HeroFx.cut(t)) });
+  const tallK = View.vis && View.vis.some(v => v.u.side === 'enemy' && v.art && v.art.camTall) ? 0.4 : 1, clearK = View.vis ? View.vis.reduce((m, v) => (v.art && v.art.blurK ? Math.min(m, v.art.blurK(v, t)) : m), 1) : 1;          // (plan 46: art.blurK(v, t), 1 to 0: less of it only while something is up there)
+  Lens.end(App.ctx, { tilt: 0.85 * Math.min(tallK, clearK) * (1 - 0.7 * HeroFx.cut(t)) });
   uiBegin();
   Tips.begin();
   if (!App.noHud) drawHud(t);
@@ -1151,6 +1151,8 @@ function unitStatuses(F, u) {
   if (typeof tmStatuses === 'function') tmStatuses(F, u, add);          // (plan 25, the Brood Tamer and her drake) the chain, whole or snapped; who she has hooked
   if (typeof hoStatuses === 'function') hoStatuses(F, u, add);          // (plan 46, the Hush Owl) watching, watched, or it has lost them
   if (typeof bzStatuses === 'function') bzStatuses(F, u, add);          // (plan 25, Brazier Bearer) Stoked
+  if (typeof ntStatuses === 'function') ntStatuses(F, u, add);          // (plan 46, the Eel-Netter) tied together, and who holds the rope
+  if (typeof syStatuses === 'function') syStatuses(F, u, add);          // (plan 46, the Sawyers) whose grip is going, who is winding up, who has the file
   if (typeof whStatuses === 'function') whStatuses(F, u, add);          // (plan 30, Ember Whelp) its hot throat, its hiccups
   if (u.bleed && u.bleed.n > 0) add('bleed', u.bleed.n, u.bleed.dmg);          // (v0.30.4: on either side)
   if (typeof ikStatuses === 'function') ikStatuses(F, u, add);          // (plan 44, the Ink Master) strokes of wet ink by a fighter; her seal's block out

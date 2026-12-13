@@ -7,6 +7,9 @@ can start it in another chat. Make it similar to the plan that we used for this 
 **Nothing here is built or drawn.** Everything is a first design for the user to change. Names are stand-ins; the user names
 everyone. This plan says "she" until a look is picked, and two of the three looks could go either way.
 
+**2026-12-13: this is now two bosses.** The user picked two looks from the second sheet. The Shrouded Man keeps the sword, the wing and the
+change (plan 48, being built). The Saint is a boss of her own, later. Where he is met, his scene, music and rewards are still the ones here.
+
 **The idea in one line:** *her sword is in five pieces. Halfway through the fight they leave the sword and become her wing.*
 
 So the sword, the change, the wing, the rule and the last move are all the same five pieces of steel.
@@ -243,6 +246,9 @@ asks, quite politely, if one of them would mind.
 | "Excuse me. Would one of you hit me, please? Hard is better." | "Don't help me up. I'm sitting down on purpose." |
 | "That hurt. Thank you." | "Again. And this time like you mean it." |
 
+**Voice 3, added for round two: calm and polite, and never in a hurry.** "You can stand closer. It won't help, but you can." / "That one
+nearly worked. Do it again."
+
 **Keeping score.** There's a patch of sky over the crater with nothing in it. Every fight adds one star there: gold if the party won, rose if she did. After five
 there are enough to see a shape.
 
@@ -323,6 +329,14 @@ it going) and the Road Ogre's Pop Fly.
 Each step ends with films and the checks. **(verdict)** means stop and show the user.
 
 1. **Three looks,** on one sheet, each on foot and with the wing, beside the hero for size. Sheet in `docs/look/foes/one-wing/`. **(verdict: pick one, and a voice)**
+   *Drawn 2026-12-13, verdict pending.* `docs/look/foes/one-wing/one-wing-looks.png`, drawn by `tools/onewing-concept.js`
+   (`tools/roadboss.html?kinds=owA,owAs&xs=362,500&field=ridge`; an `s` on the end is the winged form). In the air four pieces are in
+   the wing and the fifth is the sword. The pieces are drawn longer in the wing than in the sword, so the change has to show them grow.
+   *The user, 2026-12-13:* "they all look great but i was hoping a bit more.. of a cool/mysterious vibe. think like sephiroth, vincent, seymour,
+   etc from final fantasy". So **round two** (`one-wing-looks-2.png`, `tools/onewing-concept2.js`, kinds `owD`, `owE`, `owF`): the Fallen
+   Prince, the Shrouded Man, the Saint. Tall, slim, very still, long hair and long clothes. *Verdict pending.* These three are drawn as men; the
+   plan still says "she" until a look is picked. If one of them is picked, sections 3 and 8 change with it: the sway in the air becomes slow
+   and controlled, and the sitting-in-a-crater scene loses its clumsiness.
 2. **Her body on foot:** the sword in its pieces, idle, aimed at, hurt, the entrance. **(verdict)**
 3. **Her body with the wing:** the sway, landing and taking off, pieces moving between sword and wing, hurt, the end. **(verdict)**
    Do this before any winged move. If the sway isn't right, nothing after it will be.

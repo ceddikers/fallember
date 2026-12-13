@@ -47,6 +47,8 @@ Object.defineProperty(document, 'hidden', { get: () => false });
 <script src="../js/songs/boss-sable.js?v=0.88.2"></script>
 <script src="../js/songs/boss-inkmaster.js?v=0.88.2"></script>
 <script src="../js/songs/boss-sixshot.js?v=0.88.2"></script>
+<script src="../js/songs/boss-collector.js"></script>
+<script src="../js/songs/boss-blacksun.js?v=0.88.2"></script>
 <script src="../js/songs/boss-bearer.js?v=0.88.2"></script>
 <script src="../js/songs/boss-duskwing.js?v=0.88.2"></script>
 <script src="../js/songs/elite.js?v=0.88.2"></script>
@@ -144,7 +146,6 @@ Object.defineProperty(document, 'hidden', { get: () => false });
 <script src="../js/ember.js?v=0.88.2"></script>
 <script src="../js/stranger.js?v=0.88.2"></script>
 <script src="../js/act2.js?v=0.88.2"></script>
-<!-- Plan 16's new monsters (js/foes/), built and checked v0.53.0. stag.js before fogfang.js (it borrows its mist). -->
 <script src="../js/foes/shellback-moves.js?v=0.88.2"></script>
 <script src="../js/foes/shellback.js?v=0.88.2"></script>
 <script src="../js/foes/rockjaw-moves.js?v=0.88.2"></script>
@@ -224,6 +225,26 @@ Object.defineProperty(document, 'hidden', { get: () => false });
 <script src="../js/foes/sixshot.js?v=0.88.2"></script>
 <script src="../js/foes/sixshot-fx.js?v=0.88.2"></script>
 <script src="../js/foes/sixshot2-fx.js?v=0.88.2"></script>
+<script src="../js/foes/collector-rack.js"></script>
+<script src="../js/foes/collector-moves.js"></script>
+<script src="../js/foes/collector2-moves.js"></script>
+<script src="../js/foes/collector.js"></script>
+<script src="../js/foes/collector-life.js"></script>
+<script src="../js/foes/collector-halberd.js"></script>
+<script src="../js/foes/collector-halberd-fx.js"></script>
+<script src="../js/foes/collector-hammer.js"></script>
+<script src="../js/foes/collector-hammer-poses.js"></script>
+<script src="../js/foes/collector-hammer-fx.js"></script>
+<script src="../js/foes/collector-kit.js"></script>
+<script src="../js/foes/collector-shield.js"></script>
+<script src="../js/foes/collector-hooks.js"></script>
+<script src="../js/foes/collector-fork.js"></script>
+<script src="../js/foes/collector-staff.js"></script>
+<script src="../js/foes/collector-axe.js"></script>
+<script src="../js/foes/collector-whip.js"></script>
+<script src="../js/foes/collector-wood.js"></script>
+<script src="../js/foes/collector-nine.js"></script>
+<script src="../js/foes/collector-nine-fx.js"></script>
 <script src="../js/foes/bearer2-moves.js?v=0.88.2"></script>
 <script src="../js/foes/bearer2-fx.js?v=0.88.2"></script>
 <script src="../js/foes/sb2-moves.js?v=0.88.2"></script>
@@ -254,6 +275,12 @@ Object.defineProperty(document, 'hidden', { get: () => false });
 <script src="../js/foes/hushowl-moves.js"></script>
 <script src="../js/foes/hushowl.js"></script>
 <script src="../js/foes/hushowl-fx.js"></script>
+<script src="../js/foes/netter-moves.js"></script>
+<script src="../js/foes/netter.js"></script>
+<script src="../js/foes/netter-fx.js"></script>
+<script src="../js/foes/sawyers-moves.js"></script>
+<script src="../js/foes/sawyers.js"></script>
+<script src="../js/foes/sawyers-fx.js"></script>
 <script src="../js/foes/crawler2-moves.js?v=0.88.2"></script>
 <script src="../js/foes/crawler2-fx.js?v=0.88.2"></script>
 <script src="../js/foes/moth2-moves.js?v=0.88.2"></script>
@@ -300,12 +327,19 @@ Object.defineProperty(document, 'hidden', { get: () => false });
 <script src="../js/foes/kite2-fx.js?v=0.88.2"></script>
 <script src="../js/foes/acts-foes.js?v=0.88.2"></script>
 <script src="../js/burnplace.js"></script>
+<script src="../js/foes/blacksun-moves.js"></script>
+<script src="../js/foes/blacksun.js"></script>
+<script src="../js/foes/blacksun-fx.js"></script>
+<script src="../js/foes/blacksun2.js"></script>
+<script src="../js/foes/blacksun-sun.js"></script>
+<script src="../js/foes/blacksun-clash.js"></script>
 <script src="../js/area2.js?v=0.88.2"></script>
 <script src="../js/area2-events.js?v=0.88.2"></script>
 <script src="../js/area2-events2.js?v=0.88.2"></script>
 <script src="../js/bonds.js?v=0.88.2"></script>
 <script src="../js/foetells.js?v=0.88.2"></script>
 <script src="../js/nest-story.js?v=0.88.2"></script>
+<script src="../js/area2-story.js?v=0.88.2"></script>
 <script src="../js/main.js?v=0.88.2"></script>
 <script src="../js/ui2-town.js?v=0.88.2"></script>
 <script src="../js/ui2-gear.js?v=0.88.2"></script>
@@ -331,12 +365,17 @@ Object.defineProperty(document, 'hidden', { get: () => false });
 <script src="../js/keeps-ash.js"></script>
 <script src="../js/gear-ash.js"></script>
 <script src="../js/plus/archer-lore2.js"></script>
+<script src="../js/archer-notes.js"></script>
 <script src="../js/boonpop.js?v=0.88.2"></script>
 <script src="../js/painter.js?v=0.88.2"></script>
 <script src="../js/scene-painter.js?v=0.88.2"></script>
 <script src="../js/gunman.js?v=0.88.2"></script>
 <script src="../js/scene-fence.js?v=0.88.2"></script>
+<script src="../js/collect.js"></script>
+<script src="../js/scene-toll.js"></script>
+<!-- Plan 16's new monsters (js/foes/), built and checked v0.53.0. stag.js before fogfang.js (it borrows its mist). -->
 
-<script src="autorun.js?v=5"></script>
+<script src="autorun-area2.js"></script>
+<script src="autorun.js?v=6"></script>
 </body>
 </html>

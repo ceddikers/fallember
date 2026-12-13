@@ -50,6 +50,9 @@ const Music = {
     // (plan 44) Six-Shot: "Six Left", then "High Noon" from the turn he fans the hammer
     const six = has('sixshot');
     if (six) return six.down || (six.mem && (six.mem.fanned || six.mem.nooned)) ? 'boss-sixshot-2' : 'boss-sixshot';
+    // (plan 45) the Collector: "What Have You Got?", then "Nine on the Rack" as he sets the rack down for Nine Rack
+    const cq = has('collector');
+    if (cq) return cq.mem && cq.mem.cqNine ? 'boss-collector-2' : 'boss-collector';
     // (plan 25) the Black Sun: "Seven Swords" on the ground, "Over the Hills" from the take-off, "Not a Sound" while he lies
     // there, and "The Hundred-Year Flame" from the moment he moves (js/songs/boss-blacksun.js)
     const bs = has('blackSun');
@@ -108,12 +111,13 @@ const Music = {
     'boss-rival-b': ['boss-rival-b-2', 'won', 'fallen', 'story'], 'boss-rival-b-2': ['won', 'fallen', 'story'], 'elite-smith': ['won', 'fallen'], 'fight-ash': ['won', 'fallen', 'road'],          // (plan 25)
     'boss-inkmaster': ['boss-inkmaster-2', 'won', 'fallen', 'road'], 'boss-inkmaster-2': ['won', 'fallen', 'road'],          // (plan 44)
     'boss-sixshot': ['boss-sixshot-2', 'won', 'fallen', 'road'], 'boss-sixshot-2': ['won', 'fallen', 'road'],
+    'boss-collector': ['boss-collector-2', 'won', 'fallen', 'road'], 'boss-collector-2': ['won', 'fallen', 'road'],          // (plan 45)
     'boss-blacksun': ['won', 'fallen'], 'boss-blacksun-sky': ['boss-blacksun-dead', 'won', 'fallen'], 'boss-blacksun-dead': ['won', 'fallen'], 'boss-blacksun-2': ['won', 'fallen', 'story'],
     'boss-sable': ['boss-sable-2', 'won', 'fallen', 'road'], 'boss-bearer': ['boss-bearer-2', 'won', 'fallen', 'lantern'], 'boss-bearer-2': ['won', 'fallen', 'lantern'], 'boss-sable-2': ['won', 'fallen', 'road'],
     'boss-stranger': ['boss-stranger-2', 'boss-stranger-vigil', 'won', 'fallen', 'lantern'], 'boss-stranger-2': ['won', 'fallen', 'lantern'], 'boss-stranger-vigil': ['won', 'fallen', 'lantern'],          // (plan 22, stranger: the Vigil)
     'boss-duskwing': ['boss-duskwing-2', 'won', 'fallen'], 'boss-duskwing-2': ['won', 'fallen'],
     won: ['road', 'story', 'camp'], fallen: ['ember', 'story', 'road'],
-    shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'boss-inkmaster', 'boss-sixshot', 'story'], treasure: ['road'],
+    shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'boss-inkmaster', 'boss-sixshot', 'boss-collector', 'story'], treasure: ['road'],
     story: ['road', 'street', 'menu'], lantern: ['road', 'camp'], ember: ['road', 'fallen'] },
 
   // (plan 41 step 5) how loud the music is under a menu that keeps the song playing: the run's menu (Tab or I) lowers

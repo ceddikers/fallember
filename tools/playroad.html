@@ -15,6 +15,7 @@
      set level in base gear, no boons. Your saves are never read or written; your settings are. Reload the page to go again.
      tools/playroad.html?event=painter&lv=6&act=2&party=mage,duelist
      tools/playroad.html?event=gunman   (Six-Shot: level 10, all five, 60 gold; &past=won|lost|cups|cupsLost|walked &won=2&lost=1 to meet him again)
+     tools/playroad.html?event=collector   (the Collector: level 15, all five; &past=won|lost|paid|free &won=2&lost=1&beat=1,5 to meet him again)
      Made from index.html: the script list is copied from it, so add new files here too. -->
 <script>
 // nothing here may reach a save: every write is dropped, and only the settings are read
@@ -51,6 +52,7 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/songs/boss-sable.js?v=0.88.2"></script>
 <script src="../js/songs/boss-inkmaster.js?v=0.88.2"></script>
 <script src="../js/songs/boss-sixshot.js?v=0.88.2"></script>
+<script src="../js/songs/boss-collector.js"></script>
 <script src="../js/songs/boss-bearer.js?v=0.88.2"></script>
 <script src="../js/songs/boss-duskwing.js?v=0.88.2"></script>
 <script src="../js/songs/elite.js?v=0.88.2"></script>
@@ -228,6 +230,26 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/foes/sixshot.js?v=0.88.2"></script>
 <script src="../js/foes/sixshot-fx.js?v=0.88.2"></script>
 <script src="../js/foes/sixshot2-fx.js?v=0.88.2"></script>
+<script src="../js/foes/collector-rack.js"></script>
+<script src="../js/foes/collector-moves.js"></script>
+<script src="../js/foes/collector2-moves.js"></script>
+<script src="../js/foes/collector.js"></script>
+<script src="../js/foes/collector-life.js"></script>
+<script src="../js/foes/collector-halberd.js"></script>
+<script src="../js/foes/collector-halberd-fx.js"></script>
+<script src="../js/foes/collector-hammer.js"></script>
+<script src="../js/foes/collector-hammer-poses.js"></script>
+<script src="../js/foes/collector-hammer-fx.js"></script>
+<script src="../js/foes/collector-kit.js"></script>
+<script src="../js/foes/collector-shield.js"></script>
+<script src="../js/foes/collector-hooks.js"></script>
+<script src="../js/foes/collector-fork.js"></script>
+<script src="../js/foes/collector-staff.js"></script>
+<script src="../js/foes/collector-axe.js"></script>
+<script src="../js/foes/collector-whip.js"></script>
+<script src="../js/foes/collector-wood.js"></script>
+<script src="../js/foes/collector-nine.js"></script>
+<script src="../js/foes/collector-nine-fx.js"></script>
 <script src="../js/foes/bearer2-moves.js?v=0.88.2"></script>
 <script src="../js/foes/bearer2-fx.js?v=0.88.2"></script>
 <script src="../js/foes/sb2-moves.js?v=0.88.2"></script>
@@ -337,17 +359,20 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/scene-painter.js?v=0.88.2"></script>
 <script src="../js/gunman.js?v=0.88.2"></script>
 <script src="../js/scene-fence.js?v=0.88.2"></script>
+<script src="../js/collect.js"></script>
+<script src="../js/scene-toll.js"></script>
 <script>
 window.addEventListener('load', () => {          // (after the game's own boot)
-  const Q = new URLSearchParams(location.search), ID = Q.get('event') || 'painter', SIX = ID === 'gunman', LV = +(Q.get('lv') || (SIX ? 10 : 6)), ACT = +(Q.get('act') || (SIX ? 4 : 2));
-  const party = (Q.get('party') || (SIX ? 'mage,duelist,archer,healer' : 'mage,duelist')).split(',').filter(Boolean), cap = k => k.charAt(0).toUpperCase() + k.slice(1);
+  const Q = new URLSearchParams(location.search), ID = Q.get('event') || 'painter', SIX = ID === 'gunman', COL = ID === 'collector', LV = +(Q.get('lv') || (COL ? 15 : SIX ? 10 : 6)), ACT = +(Q.get('act') || (COL ? 6 : SIX ? 4 : 2));
+  const party = (Q.get('party') || (SIX || COL ? 'mage,duelist,archer,healer' : 'mage,duelist')).split(',').filter(Boolean), cap = k => k.charAt(0).toUpperCase() + k.slice(1);
   for (const k of party) Bank.story['met' + cap(k)] = true;
   if (ACT > 3) { Bank.story.cleared1 = true; Bank.story.reach2 = ACT - 3; App.area = 2; Bank.pouch = { potion: 3, draught: 2, clear: 1, ash: 1 }; } else Bank.story.reach1 = ACT;
-  if (Q.get('past')) Bank.story.gunman = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0) };
+  if (COL && Q.get('past')) Bank.story.collector = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), beat: (Q.get('beat') || '').split(',').filter(Boolean).map(Number) };
+  else if (Q.get('past')) Bank.story.gunman = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0) };
   Bank.lv = {};
   for (const k of ['hero'].concat(party)) { const gain = {}; for (const st of LV_STATS) gain[st] = lvAvgGain(k, st, LV); Bank.lv[k] = { lv: LV, xp: 0, gain }; }
   // every lesson known but the one about this boss
-  for (const id in COACH) if (id !== 'wetInk' && id !== 'cylinder') Bank.story['taught.' + id] = true;
+  for (const id in COACH) if (id !== 'wetInk' && id !== 'cylinder' && id !== 'openHand') Bank.story['taught.' + id] = true;
   if (typeof baseGearGive === 'function') baseGearGive(); applyArts();
   if (typeof Ember !== 'undefined') Ember.start = then => then();
   App.seed = 1 + Math.floor(Math.random() * 99999); App.pickAct = ACT; Run.start(App.seed);

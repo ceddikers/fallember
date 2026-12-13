@@ -217,7 +217,9 @@ ARRIVE.collector = {
     const X = castKeys(s, [[2.56, [0]], [2.92, [12]], [3.36, [12]], [3.8, [0]]])[0], wk = Math.max(castBump(s, 2.54, 2.98, 0.06, 0.1), castBump(s, 3.32, 3.86, 0.08, 0.1)); if (wk > 0) cqWalk(p, -X, 12, wk); p.rgx += X;
     if (s < 0.9) p.sho += Math.floor(s * 10) % 18 < 9 ? 0 : 1;
     if (s >= 3.3 && s < 4.3) { const u = s - 3.3, k = 1.5 * Math.exp(-u * 4); p.rt += 6 * k * Math.sin(u * 28); p.fix += 8 * k * Math.sin(u * 33); }
-    if (s >= CQ_TAKE) { const o = cqTrack(CQ_DRAW[1], s - CQ_TAKE); Object.assign(p, o); p.w = 1; }
+    // (plan 45 step 26) whichever weapon they asked for first, the way he always takes that one
+    if (s >= CQ_TAKE) { const w = CQ_DRAW[v.u.wpn] ? v.u.wpn : 1, q = s - CQ_TAKE, C = CQ_CUES['D' + w] || []; Object.assign(p, cqTrack(CQ_DRAW[w], q)); p.w = w; v.cqArr = v.cqArr || 0; while (v.cqArr < C.length && q >= C[v.cqArr][0]) C[v.cqArr++][1](v, View.F.t); }
+    else v.cqArr = 0;
     return { dx: -View.dirOf(v.u) * X };
   },
   cues: [
@@ -225,8 +227,6 @@ ARRIVE.collector = {
     [2.72, () => Sfx.play('cqStep')], [2.95, () => Sfx.play('cqCloth')],
     [3.3, (V, v, t) => { Sfx.play('cqRattleBig'); for (const d of [1, -1]) Fx.dust({ x: v.u.x, y: v.u.y, dir: d, n: 4, t0: t }); V.shake = { t0: t, amp: 1.6, len: 0.16 }; }],
     [3.62, () => Sfx.play('cqTick')], [3.78, () => Sfx.play('cqTick')], [3.98, () => Sfx.play('cqTick')],
-    [4.06, () => Sfx.play('cqDraw')], [4.3, () => Sfx.play('cqSwing')],
-    [CQ_TAKE + 0.74, (V, v, t) => cqThud(30, 4, 1.4, 'cqPlant')(v, t)],
   ],
 };
 FALL.collector = {

@@ -21,6 +21,7 @@ for (const a of [4, 5, 6]) { const E = ACTS[a].enc, LV = lvPar(a - 3, 2);
   for (const e of E.elite) ROWS.push([ACTS[a].name + ': ' + e.name, LV, e, 'elite']);
   ROWS.push([ACTS[a].name + ': ' + E.boss[0].name, LV, E.boss[0], 'boss']); }
 ROWS.push(['The Ash Flats: road boss, Six-Shot', lvPar(1, 2) + 1, { name: 'Six-Shot', kinds: ['sixshot'] }, 'elite']);          // (plan 44) built for a level over the act's usual
+for (const P of [[1, 5, 7], [2, 3, 9], [6, 8, 1]]) ROWS.push(['The Ember Hills: road boss, the Collector ' + P.join(''), lvPar(3, 2), { name: 'The Collector', kinds: ['collector'], cqPicks: P }, 'elite']);          // (plan 45) built for two levels over
 const ON = ['mage', 'duelist'], BENCH = ['archer', 'healer'];
 for (const [name, LV, enc, kind] of ROWS) {
   if (ONLY && !name.toLowerCase().includes(ONLY.toLowerCase())) continue;

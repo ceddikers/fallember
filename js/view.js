@@ -1827,13 +1827,17 @@ const View = {
       if (v.art.floats) floatShadow(g, v.x, v.y, v.p.hov, v.alpha);
       else sprShadow(g, v.st, v.x, v.y, v.lit.sx, v.lit.sy, v.lit.sh * (1 + v.lift / 30) * v.alpha);
     }
-    for (const v of order) if (v.alpha > 0) { if (v.art.drawBack) Lens.chunky(q => v.art.drawBack(q, v, t));          // (plan 21, Sable) what is drawn just behind a fighter: his void orbs and aura
+    // (plan 46, the Sawyers) things that stand among the fighters, drawn in their order: { F, t0, t1, y(t), draw(q, t) }, y the floor they stand on
+    const props = this.props = (this.props || []).filter(o => o.F === F && t < o.t1), put = y => { for (const o of props) if (o.seen !== t && t >= o.t0 && o.y(t) < y) { o.seen = t; Lens.chunky(q => o.draw(q, t)); } };
+    if (props.length) for (const o of props) o.seen = null;
+    for (const v of order) if (v.alpha > 0) { if (props.length) put(v.y); if (v.art.drawBack) Lens.chunky(q => v.art.drawBack(q, v, t));          // (plan 21, Sable) what is drawn just behind a fighter: his void orbs and aura
       // (plan 31) v.clipY, set by an entrance or fall each frame: nothing of it is drawn below that line (under water)
       const cy = v.clipY; v.clipY = null;
       if (cy != null) { g.save(); g.beginPath(); g.rect(-4000, -4000, 8000, cy + 4000); g.clip(); }
       sprDraw(g, v.st, v.x, v.y + v.lift, { flip: v.flip, alpha: v.alpha, shade: v.lit.shade, rimL: v.lit.rimL, rimR: v.lit.rimR, roll: v.p && v.p.roll ? v.p.roll * D2R : 0, piv: v.p && v.p.piv });          // (plan 17: roll, a whole-body turn)
       if (cy != null) g.restore();
     }
+    if (props.length) put(1e9);
   },
 
   glows(t) {

@@ -90,6 +90,13 @@ take half of it too. Alone against her, the hero is tied to a stone, and it's hi
 - **With a Mire Stalker, Drive Them In:** she casts, the heron lands on the rope between the two tied fighters, and
   its weight pulls them down for its beak.
 
+- **Built 2026-12-13:** js/foes/netter-moves.js, netter.js, netter-fx.js (names start `nt`; `nn` belongs to the Collector's
+  Nine Rack). In act 2 with a Fogfang (early) and with a Mire Stalker (late). Changes from the design: the early fight is not
+  her alone, because she fell before her rope mattered; "Drive Them In" is a Mire Stalker always going for a tied fighter, not
+  a move of its own; alone, the hero is tied to a net stone and a blow that gets past him makes his next turn come later.
+  Approved 2026-12-13 after an animation polish pass (the net comes down on a cord she works; three real heaves; the spear
+  knocks on the trap).
+
 ### 3.2 The Hush Owl
 *A judge in a feather cloak. It only believes what it's looking at.*
 
@@ -129,6 +136,13 @@ it isn't watching can't miss, and if it lands from behind its head it's a sure c
 - **With Fogfangs, Look There:** it stares at one fighter and the pack goes for that one.
 
 ### 3.3 The Sawyers
+
+**Built 2026-12-13, verdict pending** (js/foes/sawyers-moves.js, sawyers.js, sawyers-fx.js). As built: hitting the same
+sister twice running makes both fall and pushes their turn back 0.8, and then they can't be tipped over again until
+they have made a move or two. Melee hits the big one, ranged hits the thin one, a pair move hits both. Two pines stand
+on the stage from the start, so Timber can be used twice a fight. The fight with a Tusker has its own scale (hp 0.8,
+str 0.85), because it was harder than the act's other late fights. View.props (js/view.js) draws things that stand
+among the fighters in their order; art.blurK lets go of the depth blur while something is high up.
 *Two sisters and one saw. Neither of them is any use without the other, and they know it.*
 
 **Look.** **One enemy, two bodies.** A two-handed pit saw as long as both of them, bending and singing between them.
@@ -474,7 +488,7 @@ New line-ups. The old ones stay. Never more than three bodies.
 
 | Act | Early | Late |
 |---|---|---|
-| Mistpine | An Eel-Netter · The Sawyers · Hush Owl and Fogfang | Eel-Netter and Mire Stalker · Hush Owl and two Fogfangs · The Sawyers and a Tusker · Two Hush Owls |
+| Mistpine | Eel-Netter and Fogfang · The Sawyers · Hush Owl and Fogfang | Eel-Netter and Mire Stalker · Hush Owl and two Fogfangs · The Sawyers and a Tusker · Two Hush Owls |
 | Hollowdeep | A Keg Runner · The Swarm · Lamplighter and Lantern Moth | Keg Runner and two Mine Crawlers · Swarm and Lantern Moth · Lamplighter and Rockjaw · Lamplighter and Swarm |
 | Ash Flats | A Strider · A Doorman | Strider and Ashwalker · Doorman and two Ash Jackals · Strider and two Ash Jackals · Doorman and Cinder Beetle |
 | Storm Ridge | A Cairn · Cairn and Storm Kite | Cairn and Rod Bearer · Cairn and Thunder Ram |

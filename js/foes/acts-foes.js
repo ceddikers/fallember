@@ -46,12 +46,16 @@
     { name: 'Mire Stalker and Duskwing', kinds: ['stalker', 'duskwing'] },
     { name: 'Two Fogfangs and a Shellback', kinds: ['fogfang', 'fogfang', 'shellback'] },
     { name: 'Hush Owl and Fogfang', kinds: ['fogfang', 'hushowl'] }, // (plan 46)
+    { name: 'Eel-Netter and Fogfang', kinds: ['fogfang', 'netter'] },
+    { name: 'The Sawyers', kinds: ['sawyers'] },
     { name: 'A Mire Stalker', kinds: ['stalker'] },
   ]);
   A2.late = ok([
     { name: 'Mire Stalker and two Fogfangs', kinds: ['stalker', 'fogfang', 'fogfang'] },
     { name: 'Hush Owl and two Fogfangs', kinds: ['hushowl', 'fogfang', 'fogfang'] },
     { name: 'Two Hush Owls', kinds: ['hushowl', 'hushowl'] },
+    { name: 'Eel-Netter and Mire Stalker', kinds: ['stalker', 'netter'] },
+    { name: 'The Sawyers and a Tusker', kinds: ['tusker', 'sawyers'], scale: { hp: 0.8, str: 0.85 } },
     { name: 'Two Mire Stalkers', kinds: ['stalker', 'stalker'] },
     { name: 'Tusker and two Fogfangs', kinds: ['tusker', 'fogfang', 'fogfang'] },
     { name: 'Mire Stalker, Fogfang and Duskwing', kinds: ['stalker', 'fogfang', 'duskwing'] },
@@ -84,6 +88,7 @@
     kite: DROPS_OF.duskwing, ram: DROPS_OF.tusker, whelp: DROPS_OF.shellbeast, roof: DROPS_OF.duskwing,
     bwtall: DROPS_OF.golem, bwquick: DROPS_OF.tusker, // (plan 16, Bell Wardens)
     hushowl: DROPS_OF.duskwing, // (plan 46)
+    netter: DROPS_OF.tusker, sawyers: DROPS_OF.golem,
     sackhead: DROPS_OF.golem, quarryox: DROPS_OF.golem, miller: DROPS_OF.golem, ogre: DROPS_OF.golem, // (plan 19)
   });
   for (const k in DROPS_OF) if (!DROPS_OF[k]) delete DROPS_OF[k];

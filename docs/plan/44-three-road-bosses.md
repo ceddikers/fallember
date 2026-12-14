@@ -552,7 +552,7 @@ least new engine work).
 12. THE FENCE LINE: the scene, the cup shooting with the archer's press, the reward, the fence post.
     *Built 2026-12-12, verdict pending.* `js/scene-fence.js` (the scene and the cups), `js/gunman.js` (the event, reward, score),
     viewer `tools/fence.html`. Three choices: take his bet (the fight), shoot the cups (20 gold down; 4 of 5 pays 40, all 5 pays
-    70; the fifth is thrown), or keep walking (he shoots one bottle out of the pouch). He remembers how the last meeting went. The
+    70; the fifth is thrown), or keep walking (he shoots an empty bottle off the hero's belt; nothing is lost, 2026-12-13). He remembers how the last meeting went. The
     notches are on the second post, since his back hides the one he leans on: the party's on the left, his on the right.
     Winning gives The Sixer (the archer's bow: every 6th arrow she lands is a Big one), a Heartstone, His Coin (once a fight,
     even odds to stay up on 1 HP) and one of three boons: Spare Round, Bank Shot, Steady Draw. Again later: 2 Heartstones.

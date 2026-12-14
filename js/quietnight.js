@@ -55,7 +55,7 @@ if (typeof lookLantern === 'function') {
 }
 
 // ---------------------------------------------------------------- what she remembers
-function quietKeep(how) { const P = loPast() || {}; Bank.story.saintMet = { how, won: (P.won || 0) + (how === 'won' ? 1 : 0), lost: (P.lost || 0) + (how === 'lost' ? 1 : 0) }; }
+function quietKeep(how) { const P = loPast() || {}; Bank.story.saintMet = { how, won: (P.won || 0) + (how === 'won' ? 1 : 0), lost: (P.lost || 0) + (how === 'lost' ? 1 : 0) }; twoMark('her', how); }
 
 // ---------------------------------------------------------------- the event
 const QUIET_CHANCE = 0.5;          // (how many runs have her once she has been met: her own dice, so the map stays as it was)
@@ -74,7 +74,7 @@ const quietHer = 'THE SAINT';
 ROAD_SCENES.lightsout = () => LightsOut;
 ROAD_EVENTS.saintnight = {
   title: 'LIGHTS OUT', act: 6, scene: 'lightsout',
-  when: s => RE.all5(s) && !!(Bank.story && Bank.story.cleared2) && quietFar(s) && (!loPast() || makeRng((s.seed * 6271 + 97) >>> 0)() < QUIET_CHANCE),
+  when: s => RE.all5(s) && !!(Bank.story && Bank.story.cleared2) && quietFar(s) && twoDice(s, 'her', !loPast() || makeRng((s.seed * 6271 + 97) >>> 0)() < QUIET_CHANCE),
   talk: [],
   choices: [
     { label: 'Wake everyone up', go: 'fight',

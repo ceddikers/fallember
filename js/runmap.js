@@ -65,6 +65,9 @@ const MAP_ICONS = {
   // (v0.84.0) a Smith: a hammer over an anvil, sparks off it
   smith: [
     '........wwss...', '........sSSS...', '........SSSS...', '.......bB......', '......bB...f...', '.....bB..f.....', '....bB.....F...', '.sssssssssssw..', '..SSSSSSSSSSSSS', '...SSSSSSSSS...', '.....SSSSS.....', '.....SsssS.....', '....SSSSSSS....', '...SSSSSSSSS...', '...............'],
+  // (plan 50) a full moon
+  moon: [
+    '.....wwwww.....', '...wwwnwwwww...', '..wwwnnwwwwww..', '.wwwwwwwwnwwww.', '.wwnwwwwnnnwww.', 'wwnnnwwwwnwwwwn', 'wwwnwwwwwwwwwnn', 'wwwwwwnwwwwwwnn', 'wwwwwnnnwwnwwnn', 'wnwwwwnwwwwwnnn', '.nnwwwwwwwwwnN.', '.wnwwnwwwwwnnN.', '..wwwwwwwnnnN..', '...nwwnnnnNN...', '.....nnNNN.....'],
   // the boss: a crowned, horned skull, larger than the rest
   boss: [
     'N.................N', 'nN.......g.......Nn', '.nN..g..ggg..g..Nn.', '.nN..gg.gGg.gg..Nn.', '..nN.ggggggggg.Nn..', '..nnnGGGGGGGGGnnn..',
@@ -257,7 +260,7 @@ function mapStop(type, x, y, state, t, flip) {
 // The legend, on the parchment at the bottom left: each kind of stop, its name and what it gives.
 const MAP_LEGEND = [['fight', 'Fight', 'gold, a boon'], ['elite', 'Elite', 'more gold, rare'], ['event', 'Event', 'a choice'], ['rest', 'Rest', 'heal or train'], ['shop', 'Shop', 'spend gold'], ['treasure', 'Treasure', 'gold, rare'], ['boss', 'Boss', 'ends the area']];
 // (v0.84.0) the new kinds, after the old ones
-MAP_LEGEND.splice(MAP_LEGEND.length - 1, 0, ['unknown', 'Unknown', 'anything'], ['well', 'Ember Well', 'heal or ultimate'], ['smith', 'Smith', 'temper gear']);
+MAP_LEGEND.splice(MAP_LEGEND.length - 1, 0, ['unknown', 'Unknown', 'anything'], ['well', 'Ember Well', 'heal or ultimate'], ['smith', 'Smith', 'temper gear'], ['moon', 'Full moon', 'a hard fight']);
 // (v0.83.0) on: the kind of the chosen stop, whose row is lit (a red ink band and a mark), in place of the side panel's NEXT
 // (v0.84.0) kinds: only the kinds on this map are listed (always the boss); y is now the legend's foot
 // (2026-12-10) under: (x, y, w, h) => true when a stop sits under the legend; then it fades back so the stop shows
@@ -298,9 +301,11 @@ const RUN_STOP = {
   unknown:  { k: 'UNKNOWN',    say: 'Anything. You find out when you get there.', col: '#a8988a', icon: '..####.../.#....#../.....#.../....#..../...#...../........./...#.....' },
   well:     { k: 'EMBER WELL', say: 'Heal everyone, fill an ultimate ring, or take embers.', col: '#ff9a4a', icon: '....#..../...###.../..#####../.#.###.#./#########/#.#.#.#.#/#########' },
   smith:    { k: 'SMITH',      say: 'Make the gear you wear stronger, for this run.', col: '#d8c8b4', icon: '.....###./.....###./......#../#######../.#######./...###.../.#######.' },
+  // (plan 50) only there once both of them have been met on this run (js/twonight.js): a full moon
+  moon:     { k: 'FULL MOON',  say: 'The Shrouded Man and the Saint, both at once.', col: '#ffe4b4', icon: '...###.../.#######./.###..##./###..####/#########/.#####.#./.#######./...###...' },
   boss:     { k: 'BOSS',       say: 'The act’s last fight.', col: '#e8503a', icon: '#..#.#..#/#########/#.#####.#/.#######./..#.#.#../..#####../...###...' },
 };
-const RUN_LEGEND = ['fight', 'elite', 'event', 'unknown', 'rest', 'shop', 'treasure', 'well', 'smith', 'boss'];
+const RUN_LEGEND = ['fight', 'elite', 'event', 'unknown', 'rest', 'shop', 'treasure', 'well', 'smith', 'moon', 'boss'];
 function runStopIcon(g, type, x, y, col, k = 2, sx = 1) {
   const S = RUN_STOP[type] || RUN_STOP.fight, rows = S.icon.split('/'), w = rows[0].length * k, h = rows.length * k;
   g.fillStyle = col;

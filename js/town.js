@@ -904,7 +904,7 @@ const AREA_VIEW_LINES = {
   1: [{ text: 'The road starts at the town gate and climbs the mountain. Shrines, a frozen lake, an old abbey up on the ridge.' },
     { text: 'Nobody who went past the top of it ever came back down. That\'s where he\'s going.' }],
   2: [{ text: 'Past the mountain, everything is burnt flat. The ash is still warm under your boots.' },
-    { text: 'The hole in the sky looks bigger from out here. And something on this plain has been eating the embers that fall from it.' }],
+    { text: 'The hole in the sky looks bigger from out here. And somewhere past the hills there\'s a dragon, and it\'s been eating the embers that fall.' }],
 };
 function areaViewThen(area, go) {
   const key = 'areaView' + area, pic = AREA_VIEW[area];

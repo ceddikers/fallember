@@ -9,12 +9,12 @@ const asoRoad = (K, T) => { if (T <= K[0][0]) return { x: K[0][1], y: K[0][2], u
 const asoGo = (a, K, T) => { if (!asoRun(a)) return asoRoad(K, T); const z = asoLast(a) + 0.35; if (T <= z) return asoRoad(K, T); const o = asoRoad(K, z), k = saiS(T, z, z + 0.9), u = a.actor; return { x: lerp(o.x, u.x, k), y: lerp(o.y, u.y, k), up: o.up * (1 - k), vx: 0 }; };
 const asoMe = (a, K, v, T, flip = null) => { const P = asoGo(a, K, T); return { x: Math.round(P.x), y: Math.round(P.y), up: Math.round(P.up), flip: typeof flip === 'function' ? flip(P) : flip }; };
 // five thin cuts side by side: her wing (or his) going through somebody. an which way, R how long
-FX_KINDS.asoFive = (q, e, u, dt) => {
+FX_KINDS.asoCut5 = (q, e, u, dt) => {
   const a = e.an * D2R, c = Math.cos(a), s = Math.sin(a), d = e.d || 1; for (let i = 0; i < 5; i++) {
     const z = dt - i * 0.018, k = clamp(z / 0.08, 0, 1), o = clamp((z - 0.09) / 0.36, 0, 1); if (z < 0 || o >= 1) continue; const R = e.R * (1 - 0.1 * Math.abs(i - 2)), off = (i - 2) * 9; let n = 0;
     for (let j = -R; j < -R + 2 * R * k; j++) { const f = j / R, b = off + 12 * d * (1 - f * f), w = 3.4 * (1 - f * f) * (1 - o); if (f < -1 + 2 * o * 0.9 || (o > 0.3 && hash2(j | 0, i, e.seed) < o)) continue; const x = e.x + c * j - s * b, y = e.y + s * j + c * b; for (let m = -w; m <= w; m++) saiPx(q, x - s * m, y + c * m, asoHot(Math.abs(m) / (w + 0.4) * 1.5 + o * 3 + (1 - k) * 0.5, e.his), 1, 1); if (++n % 9 === 0 && o > 0) saiPx(q, x + c * o * 40 * hash2(j | 0, i, 5), y + s * o * 40 + 20 * o * o, asoHot(2 + o * 2, e.his)); }
   }
-}; FX_FLOOR.add('asoFive');
+}; FX_FLOOR.add('asoCut5');
 
 // ================================================================ ORBIT: five pieces of a sword going round it
 const asoOrbK = a => a.asoK || (a.asoK = (() => { const t = a.t0, u = a.actor, x = clamp(asoMidX(a) + 22, 170, 330), L = a.blows.map(b => b.L), N = L[L.length - 1]; return [[t + 0.55, u.x, u.y, 0], [t + 1.5, x, u.y - 42, 62, 'io'], [N - 0.9, x, u.y - 42, 66, 'lin'], [N - 0.2, x + 34, u.y - 42, 84], [N, x + 34, u.y - 42, 66, 'in'], [N + 0.5, x + 34, u.y - 42, 66, 'lin'], [N + 1.6, u.x, u.y, 0, 'io']]; })());
@@ -126,7 +126,7 @@ ASO_ACTS.asoBoat = {
     if (due('o', at(0.6))) { const T = at(0.6); asoHullImg(); Fx.kind('asoAbove', { a, t0: T, life: 99 }); Fx.kind('asoHull', { a, t0: T, life: 99 }); Fx.kind('asoWingTrail', { a, t0: T, life: N + 0.4 - T }); Fx.kind('asoSpill', { x: X, y: 300, t0: T, life: 1 }); play('saiMoonUp', T); play('asoRise', T + 0.1, { dur: 1.6 }); shake(T, 5, 0.9); light(X, 280, 220, T, 1, 0.5); for (let i = 0; i < 9; i++) Fx.dust({ x: X + (i - 4) * 30, y: 312, dir: i < 4 ? -1 : 1, n: 6, t0: T + 0.05 * Math.abs(i - 4) }); } if (due('wd', at(1.3))) play('saiGust', at(1.3)); if (due('st', at(2.1))) play('saiStill', at(2.1), { dur: 1 });
     B.forEach((b, i) => {
       if (b.def.grp || !live(i)) return; const L = b.L, his = i % 2 === 1; if (due('w' + i, L - 0.34)) play('shrRush', L - 0.3, {}); const h = asoAt2(b);
-      if (h && due('h' + i, L)) { const d = i % 2 ? 1 : -1; Fx.kind('asoFive', { x: h.x, y: h.y, an: d > 0 ? 14 : 166, d, R: 74, his, t0: L, life: 0.7, seed: sd(i) }); Fx.kind('asoTearHit', { x: h.x, y: h.y, an: d > 0 ? 14 : 166, R: 60, his, n: 34, t0: L, life: 0.46, seed: sd(i + 6) }); light(h.x, h.y, 130, L, 0.26, 0.5, his); shake(L, 5, 0.26); play(his ? 'shrCut' : 'saiCutS', L, { i }); }
+      if (h && due('h' + i, L)) { const d = i % 2 ? 1 : -1; Fx.kind('asoCut5', { x: h.x, y: h.y, an: d > 0 ? 14 : 166, d, R: 74, his, t0: L, life: 0.7, seed: sd(i) }); Fx.kind('asoTearHit', { x: h.x, y: h.y, an: d > 0 ? 14 : 166, R: 60, his, n: 34, t0: L, life: 0.46, seed: sd(i + 6) }); light(h.x, h.y, 130, L, 0.26, 0.5, his); shake(L, 5, 0.26); play(his ? 'shrCut' : 'saiCutS', L, { i }); }
     });
     if (G >= 0 && live(G)) {
       if (due('up', N - 1.1)) { play('asoHeart', N - 0.9, { big: true }); play('saiHush', N - 0.7, { dur: 0.5 }); Fx.kind('asoBurst', { x: X, y: 96, R: 150, t0: N - 0.6, life: 0.6, seed: sd(20), thin: true }); } if (due('fa', N - 0.16)) play('shrRush', N - 0.16);
@@ -184,7 +184,7 @@ ASO_ACTS.asoNew = {
 // the whole picture split, for a moment, along the line it turned on: rays from the middle to the edges, hers and his
 FX_KINDS.asoRipWorld = (q, e, u, dt) => { for (let i = 0; i < 150; i++) { const z = k => hash2(i, k, e.seed), a = z(1) * TAU, r0 = 90 + 60 * z(2) + 420 * easeOut(clamp(dt / 0.35, 0, 1)) * (0.4 + z(3)), l = 70 * (1 - u) * z(4); for (let j = 0; j < l; j++) { const r = r0 - j; saiPx(q, 320 + Math.cos(a) * r, 180 + Math.sin(a) * r, asoHot(u * 3 + j / l * 2, Math.cos(a) < 0), z(5) > 0.7 ? 2 : 1, 1); } } }; FX_FLOOR.add('asoRipWorld');
 // (what it does, it does up there: no far-off blur over the top of the picture while it does)
-{ const k0 = ART.asone.blurK; ART.asone.blurK = function (v, t) { const a = View.F && View.F.act; if (a && a.actor === v.u && ['asoOrbit', 'asoSwing', 'asoBoat', 'asoNew', 'asoSplit', 'asoHalf'].includes(a.id)) { const T = View.dispTime(a, t), z = a.done ? asoLast(a) + 1.1 : 1e9; return 1 - 0.92 * saiS(T, a.t0 + 0.2, a.t0 + 0.8) * (1 - saiS(T, z, z + 0.6)); } return k0.apply(this, arguments); }; }
+{ const k0 = ART.asone.blurK; ART.asone.blurK = function (v, t) { const a = View.F && View.F.act; if (a && a.actor === v.u && ['asoOrbit', 'asoSwing', 'asoBoat', 'asoNew', 'asoSplit', 'asoHalf', 'asoAll'].includes(a.id)) { const T = View.dispTime(a, t), z = a.done ? asoLast(a) + 1.1 : 1e9; return 1 - 0.92 * saiS(T, a.t0 + 0.2, a.t0 + 0.8) * (1 - saiS(T, z, z + 0.6)); } return k0.apply(this, arguments); }; }
 { const r0 = View.reset; View.reset = function () { const r = r0.apply(this, arguments); if (this.F && this.F.units.some(asoIs)) saiMoonSoon(200, 1, 0.9); return r; }; }
 
 // ================================================================ LET GO (asked for 2026-12-13: "a move or two where they split mid move and

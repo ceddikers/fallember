@@ -1,132 +1,49 @@
 'use strict';
-// BOSS · "The Wound Opens" and its second phase, "Cinderfall" (v0.23.0, docs/plan/09-music.md). Written the way the
-// series writes its big fights: FFX's temple bosses (organ, choir, low brass), FFXVI's large choir, and FFXIV's
-// music that changes with the fight. Phase 1, D minor: the boss's own motif (up the scale to the minor third and
-// down to the raised seventh, a step that never rests) over taiko and driving low strings, then the choir sings
-// the ember motif slowly against it. When the fight turns (js/music.js), Gravecaller's rise plays and phase 2 lands
-// on its downbeat a half step higher, in E-flat minor and faster: the boss's motif on trumpets, then brass and
-// choir shout the ember motif, and on its last bar the key turns major (the party's answer) before going round again.
+// BOSS · "The Wound Opens", then "Cinderfall". Written again 2026-12-14 from the same tunes (v0.23.0). The Hunter's nest has these now, and any boss without a song of his own.
+// Phase 1, D minor, 138: the boss's motif goes up the scale to the third and drops under home (D E F, C sharp), and never rests. The party's tune, First Light's notes, is sung slowly over it by
+// the violins and horns while the trombones keep putting the motif under them.
+// Phase 2, E-flat minor, 152: the motif shouted by the brass; the ember's answer over the same chords, so that at the end both go at once. First Light whole, in G flat, has the choir.
 (() => {
-const { seq, arp, pads, drums, hit, rise, impact } = Mu;
-
-const BRASS = { attack: 0.04, release: 0.35, vib: 6 };
-const CHOIR = { attack: 0.35, release: 1, vib: 10 };
-const ORGAN = { attack: 0.08, release: 0.8 };
-
-// ---------------------------------------------------------------- phase 1, D minor
-const CH1 = {
-  'Dm': ['D2', 'D3 F3 A3', 'D2 Eb2 A2'], 'Bb': ['Bb1', 'D3 F3 Bb3', 'Bb1 Cb2 F2'], 'Gm': ['G1', 'D3 G3 Bb3', 'G1 Ab1 D2'],
-  'A': ['A1', 'C#3 E3 A3', 'A1 Bb1 E2'], 'Eb': ['Eb2', 'Eb3 G3 Bb3', 'Eb2 Fb2 Bb2'],
-};
-const c1 = (hs, i) => hs.map(n => CH1[n][i]);
-// low strings in eighths: the root, the half step above it and back (D D E-flat D), and the fifth; the unrest under it all
-const unrest1 = (hs, bar, dyn = 'mf') => [
-  ...arp(c1(hs, 2), [0, 0, 1, 0, 2, 0, 1, 0], 'vcspic', bar, { every: 2, dyn, oct: 1 }),
-  ...arp(c1(hs, 0), [0, 0, 0, 0, 0, 0, 0, 0], 'cbspic', bar, { every: 2, dyn, oct: 1 }),
-];
-const taiko = (bar, bars, v = 1) => [
-  ...drums('9.....6.7...5.6.|9.....6.7..5.66.', 'taiko', bar, bars, { v: 0.6 * v }),
-  ...drums('8.......6.......', 'odaiko', bar, bars, { v: 0.55 * v }),
-];
-const P1 = ['Dm', 'Bb', 'Gm', 'A', 'Dm', 'Bb', 'Gm', 'A'];
-const MOTIF1 = 'D4.2 E4.2 F4.4 C#4.8 | D4.2 E4.2 F4.4 Bb4.8 | A4.4 G4.4 F4.4 D4.4 | E4.12 C#4.4 | '
-  + 'D4.2 E4.2 F4.4 C#4.8 | D4.2 E4.2 F4.4 Bb4.8 | A4.4 G4.4 F4.4 D4.4 | E4.8 G4.4 C#5.4';
-const P1B = ['Dm', 'Dm', 'Bb', 'A', 'Dm', 'Dm', 'Eb', 'A'];
-// the ember motif in D minor (F E D, down to A), sung slowly: the party's theme heard inside the boss's
-const EMBER1 = 'F4.8 E4.8 | D4.8 A3.8 | Bb3.8 D4.8 | C#4.12 E4.4 | F4.8 E4.8 | D4.8 A4.8 | Bb4.8 G4.8 | A4.12 C#5.2 E5.2';
-
-SONGS.boss = {
-  title: 'BOSS', name: 'The Wound Opens', info: 'D minor · 4/4 · 138 bpm · organ, choir, horns, trombones, tuba, low strings, taiko, timpani, gong · phase 2: Cinderfall',
-  bpm: 138, barLen: 16, loop: 1, hard: true, cut: true, p2: 'boss-2',
-  mix: { organ: 0.2, organped: 0.3, gmchoir: 0.34, gmoohs: 0.3, horn: 0.38, tbn: 0.34, tuba: 0.32, vcspic: 0.36, cbspic: 0.38, vln: 0.32, vla: 0.24,
-    taiko: 0.36, odaiko: 0.4, timp: 0.4, timproll: 0.34, gong: 0.3, cym: 0.26, tpt: 0.28 },
+const E = Epic, H = House, { seq, hit, impact, rise } = Mu, { prog } = H, L = E.LIGHT[16];
+const P1 = 'Dm,A/C# Bb Gm/Bb A Dm,A/C# Bb Gm/Bb A7', OPEN = 'R.rRr.R.r.R.r.rr';
+const MOTIF = 'D5.2 E5.2 F5.4 C#5.8 | D5.2 E5.2 F5.4 Bb5.8 | A5.4 G5.4 F5.4 D5.4 | E5.12 C#5.4 | D5.2 E5.2 F5.4 C#5.8 | D5.2 E5.2 F5.4 Bb5.8 | A5.4 G5.4 F5.4 D5.4 | E5.8 G5.4 C#6.4';
+const P2 = 'Dm,A/C# Dm Bb A Dm,A/C# Dm Eb A7', EMBER = 'F5.8 E5.8 | D5.8 A4.8 | Bb4.8 D5.8 | C#5.12 E5.4 | F5.8 E5.8 | D5.8 A5.8 | Bb5.8 G5.8 | A5.12 C#6.4';
+const UNDER = 'D4.2 E4.2 F4.4 C#4.8 | r.16 | D4.2 E4.2 F4.4 Bb4.8 | r.16 | D4.2 E4.2 F4.4 C#4.8 | r.16 | Eb4.2 F4.2 G4.4 Bb4.8 | A3.16';
+const wound = (tr, o) => { const P = prog(P1, { tr }); return [...E.bed(P, { riff: OPEN, run: 'vlaspic:62', kit: 'drive', ...o }), ...E.play(MOTIF, o.who, { tr }), ...H.grand(MOTIF, P, 0, { tr, v: 0.9, oct: o.oct || 0 })]; };
+const ember = (tr, o) => { const P = prog(P2, { tr }); return [...E.bed(P, { riff: OPEN, wave: 62, kit: 'drive', fill: true, ...o }), ...E.play(EMBER, o.who, { tr }), ...E.play(UNDER, 'tbn-1 vcspic-1 bassoon-1*.8', { tr })]; };
+SONGS.boss = E.song({
+  title: 'BOSS', name: 'The Wound Opens', info: 'D minor, then F minor · 4/4 · 138 bpm · horns, low strings and piano, violins, organ, giant drums · phase 2: Cinderfall',
+  bpm: 138, p2: 'boss-2', gain: 0.82,
   sections: [
-    { name: 'OMEN', bars: 2, build: () => [
-      hit('gong', 0, 0, 0, 'f'), hit('timproll', 0, 0, 0, 'mf'), hit('cym', 1, 1, 0, 'mf'),
-      ...seq('mf D2.32<', 'organped', 0, ORGAN),
-      ...seq('p D4+F4+A4.16< mf C#4+E4+A4.16<', 'gmchoir', 0, CHOIR),
-      ...seq('r.24 mf A1.2 A1.2 A1.2 A1.2', 'cbspic', 0, {}),
-      ...seq('r.24 mf A2.2 A2.2 C#3.2 E3.2', 'vcspic', 0, {}),
-    ] },
-    { name: 'THE WOUND', bars: 8, build: () => [
-      ...unrest1(P1, 0), ...taiko(0, 8),
-      ...seq('f ' + MOTIF1, 'horn', 0, BRASS),
-      ...seq('mf ' + MOTIF1, 'tbn', 0, { ...BRASS, oct: -1 }),
-      ...pads(c1(P1, 1), 'organ', 0, { dyn: 'mp', swell: 0, ...ORGAN }),
-      ...pads(c1(P1, 0), 'organped', 0, { dyn: 'mp', swell: 0, ...ORGAN }),
-      ...pads(c1(P1, 1), 'gmoohs', 0, { dyn: 'p', swell: 1, ...CHOIR, oct: 1 }),
-      hit('timp', 0, 0, 0, 'f'), hit('timp', 0, 4, 0, 'f'), hit('cym', 0, 4, 0, 'mp'),
-    ] },
-    { name: 'THE CHOIR', bars: 8, build: () => [
-      ...unrest1(P1B, 0, 'mp'), ...taiko(0, 8, 0.85),
-      ...seq('f ' + EMBER1, 'gmchoir', 0, CHOIR),
-      ...seq('mp ' + EMBER1, 'vln', 0, { attack: 0.2, release: 0.8, vib: 12, oct: 1 }),
-      // the boss's motif answers under the choir on the trombones and tuba
-      ...seq('mf D3.2 E3.2 F3.4 C#3.8 | r.16 | D3.2 E3.2 F3.4 Bb3.8 | r.16 | D3.2 E3.2 F3.4 C#3.8 | r.16 | Eb3.2 F3.2 G3.4 Bb3.8 | A2.16', 'tbn', 0, BRASS),
-      ...pads(c1(P1B, 0), 'tuba', 0, { dyn: 'mp', swell: 0, attack: 0.1, oct: 1 }),
-      ...pads(c1(P1B, 1), 'organ', 0, { dyn: 'p', swell: 0, ...ORGAN }),
-      hit('gong', 1, 0, 0, 'mf'), hit('timproll', 0, 6, 0, 'mf'), hit('timp', 3, 7, 12, 'f'),
-    ] },
+    { name: 'OMEN', bars: 4, bpm: 92, slow: [48, 1.4], build: () => { const P = prog('Dm Bb Gm A'); return [...H.solo('f F4.8 E4.4 D4.4 | A3.16 | D4.4 E4.4 F4.4 Bb4.4 | A4.16<', 0, { inst: 'vc', v: 1.6 }), ...H.low(P, 'organped', 0, { lo: 26, dyn: 'mf', attack: 0.6 }), ...H.low(P, 'piano', 0, { lo: 26, dyn: 'f', release: 1.2 }), ...H.pad(P, 'vctrem', 0, { mid: 50, dyn: 'mp', swell: 1, attack: 0.5 }), ...Mu.drums('9...............|9...............|9.......9.......|9...9...9.9.9999', 'odaiko', 0, 4, { v: 0.5 }), hit('gong', 0, 0, 0, 'mf'), hit('timproll', 1, 3, 0, 'f'), hit('cym', 1, 3, 0, 'f')]; } },
+    { name: 'THE WOUND', bars: 8, build: () => wound(0, { who: 'horn-1 tbn-2 vla-1*1.3 vc-1', oct: -1, crash: 'ff' }) },
+    { name: 'THE WOUND, WITH VIOLINS', bars: 8, build: () => wound(0, { who: E.WHO.strings + ' horn-1', weight: 1, fill: true }) },
+    { name: 'THE EMBER OVER IT', bars: 8, build: () => ember(0, { who: 'vln vln+1*.6 vla-1 horn-1*1.1 flute*.7' }) },
+    { name: 'THE EMBER ALONE', bars: 8, bpm: 84, slow: [112, 1.5], build: () => E.calm(prog('F C/E Dm Bb Gm C F/A A7'), 'A5.4 G5.2 F5.2 C5.8 | G5.4 F5.2 E5.2 C5.8 | F5.4 E5.2 D5.2 A5.6 G5.2 | F5.12> r.4 | Bb5.4 A5.2 G5.2 D5.8 | E5.4 F5.2 G5.2 C6.8 | A5.6 G5.2 F5.4 C5.4 | C#5.8 E5.8<', { heart: 1, under: ['F4.16 | E4.16 | D4.8 F4.8 | F4.8 D4.8 | Bb3.16 | C4.8 E4.8 | F4.16 | E4.8 C#4.8', 'vc', -1] }) },
+    { name: 'THE CLIMB', bars: 8, build: () => E.climb('eight', 3) },
+    { name: 'THE WOUND, HIGHER', bars: 8, build: () => wound(3, { who: E.WHO.all, weight: 1, organ: 1, crash: 'ff' }) },
+    { name: 'THE EMBER, HIGHER', bars: 8, build: () => ember(3, { who: 'vln vln-1*.8 vla-1*1.2 flute*.8 oboe*.7 horn-1 tpt-1', organ: 1, crash: 'ff', run: 'vlaspic:64' }) },
   ],
-};
+});
 
-// ---------------------------------------------------------------- phase 2, E-flat minor
-const CH2 = {
-  'Ebm': ['Eb2', 'Eb3 Gb3 Bb3', 'Eb2 Bb2 Eb3'], 'Cb': ['Cb2', 'Eb3 Gb3 Cb4', 'Cb2 Gb2 Cb3'], 'Abm': ['Ab1', 'Eb3 Ab3 Cb4', 'Ab1 Eb2 Ab2'],
-  'Bb': ['Bb1', 'D3 F3 Bb3', 'Bb1 F2 Bb2'], 'Db': ['Db2', 'Db3 F3 Ab3', 'Db2 Ab2 Db3'], 'Eb': ['Eb2', 'Eb3 G3 Bb3', 'Eb2 Bb2 Eb3'],
-};
-const c2 = (hs, i) => hs.map(n => CH2[n][i]);
-const unrest2 = (hs, bar, dyn = 'f') => [
-  ...arp(c2(hs, 2), [0, 0, 2, 0, 0, 1, 2, 1], 'vcspic', bar, { every: 1, dyn, hold: 1 }),
-  ...arp(c2(hs, 0), [0], 'cbspic', bar, { every: 2, dyn, oct: 1 }),
-];
-const war = (bar, bars, v = 1) => [
-  ...drums('9.6.7.6.9.6.7.66|9.6.7.6.9.6.7666', 'odaiko', bar, bars, { v: 0.5 * v }),
-  ...drums('....8.......8...', 'snare', bar, bars, { v: 0.5 * v }),
-  ...drums('9..6..7...9..6..', 'taiko', bar, bars, { v: 0.55 * v }),
-];
-const P2 = ['Ebm', 'Cb', 'Abm', 'Bb', 'Ebm', 'Cb', 'Abm', 'Bb'];
-const MOTIF2 = 'Eb4.2 F4.2 Gb4.4 D4.8 | Eb4.2 F4.2 Gb4.4 Cb5.8 | Bb4.4 Ab4.4 Gb4.4 Eb4.4 | F4.12 D4.4 | '
-  + 'Eb4.2 F4.2 Gb4.4 D4.8 | Eb4.2 F4.2 Gb4.4 Cb5.8 | Bb4.4 Ab4.4 Gb4.4 Eb4.4 | F4.8 Ab4.4 D5.4';
-const P2B = ['Ebm', 'Ebm', 'Cb', 'Db', 'Ebm', 'Cb', 'Db', 'Eb'];
-// the ember motif in E-flat minor (G-flat F E-flat, down to B-flat), climbing, and the last bar in E-flat major
-const EMBER2 = 'Gb4.6 F4.2 Eb4.4 Bb3.4 | Eb4.2 F4.2 Gb4.2 Ab4.2 Bb4.8 | Cb5.6 Bb4.2 Ab4.4 Gb4.4 | F4.6 Gb4.2 Ab4.8 | '
-  + 'Gb4.6 F4.2 Eb4.4 Bb3.4 | Eb4.2 Gb4.2 Bb4.2 Cb5.2 Eb5.8 | Db5.4 F5.4 Ab5.8 | G5.16>';
-
-SONGS['boss-2'] = {
-  title: 'BOSS · PHASE 2', name: 'Cinderfall', info: 'E-flat minor · 4/4 · 152 bpm · full choir, trumpets, horns, trombones, organ, running strings, odaiko, taiko, snare',
-  bpm: 152, barLen: 16, loop: 1, hard: true,
-  mix: { organ: 0.2, organped: 0.3, gmchoir: 0.36, gmoohs: 0.28, horn: 0.38, tpt: 0.32, tbn: 0.34, tuba: 0.32, vcspic: 0.36, cbspic: 0.38, vln: 0.32, vla: 0.24,
-    odaiko: 0.4, taiko: 0.36, snare: 0.22, timp: 0.4, timproll: 0.34, gong: 0.32, crash: 0.26, cym: 0.3, bdrum: 0.3, vctrem: 0.3, vlaspic: 0.3 },
-  // Gravecaller's rise on the new root, two bars, ending on phase 2's first downbeat
-  rise: { bars: 2, build: () => rise('Eb2', 2) },
+// ---------------------------------------------------------------- phase 2, E-flat minor. The two tunes share their chords
+const Q = 'Ebm,Bb/D Cb Abm/Cb Bb Ebm,Bb/D Cb Abm/Cb Bb7', WAR = 'R.rrR.r.R.rrR.rr';
+const FALL2 = 'Eb5.2 F5.2 Gb5.4 D5.8 | Eb5.2 F5.2 Gb5.4 Cb6.8 | Bb5.4 Ab5.4 Gb5.4 Eb5.4 | F5.12 D5.4 | Eb5.2 F5.2 Gb5.4 D5.8 | Eb5.2 F5.2 Gb5.4 Cb6.8 | Bb5.4 Ab5.4 Gb5.4 Eb5.4 | F5.8 Ab5.4 D6.4';
+const ANSWER = 'Gb5.8 F5.8 | Eb5.12 Gb5.4 | Ab5.8 Eb5.8 | D5.12 F5.4 | Gb5.8 F5.8 | Eb5.8 Gb5.8 | Ab5.8 Cb6.8 | Bb5.16<';
+const cinder = (tr, o) => { const P = prog(Q, { tr }); return [...E.bed(P, { riff: WAR, run: 'vlaspic:63', kit: 'drive', weight: 1, ...o }), ...E.play(FALL2, o.who, { tr })]; };
+SONGS['boss-2'] = E.song({
+  title: 'BOSS · PHASE 2', name: 'Cinderfall', info: 'E-flat minor, G-flat major, then F minor · 4/4 · 152 bpm · all the brass, violins and piano, organ, choir in three places',
+  bpm: 152, cut: false, gain: 0.7, rise: { bars: 2, build: () => rise('Eb2', 2) },
   sections: [
-    { name: 'IMPACT', bars: 1, build: () => [
-      ...impact('Eb2', 0),
-      ...seq('ff Eb4+Gb4+Bb4.16>', 'gmchoir', 0, CHOIR),
-      ...seq('ff Eb2.16>', 'organped', 0, ORGAN),
-    ] },
-    { name: 'CINDERFALL', bars: 8, build: () => [
-      ...unrest2(P2, 0), ...war(0, 8),
-      ...seq('ff ' + MOTIF2, 'tpt', 0, BRASS),
-      ...seq('f ' + MOTIF2, 'horn', 0, { ...BRASS, oct: -1 }),
-      ...pads(c2(P2, 1), 'gmchoir', 0, { dyn: 'mf', swell: 1, ...CHOIR, oct: 1 }),
-      ...pads(c2(P2, 1), 'organ', 0, { dyn: 'mp', swell: 0, ...ORGAN }),
-      ...pads(c2(P2, 0), 'tuba', 0, { dyn: 'f', swell: 0, attack: 0.05, oct: 1 }),
-      hit('crash', 1, 0, 0, 'f'), hit('crash', 0, 4, 0, 'mf'), hit('timp', 0, 0, 0, 'ff'), hit('timp', 0, 4, 0, 'f'),
-    ] },
-    { name: 'THE EMBER ANSWERS', bars: 8, build: () => [
-      ...unrest2(P2B, 0, 'mf'), ...war(0, 7, 0.9),
-      ...seq('ff ' + EMBER2, 'tpt', 0, BRASS),
-      ...seq('f ' + EMBER2, 'gmchoir', 0, CHOIR),
-      ...seq('f ' + EMBER2, 'vln', 0, { attack: 0.1, release: 0.6, vib: 14, oct: 1 }).filter(e => e.m <= 86),
-      ...pads(c2(P2B, 1), 'horn', 0, { dyn: 'f', swell: 0, attack: 0.1 }),
-      ...pads(c2(P2B, 0), 'tbn', 0, { dyn: 'f', swell: 0, attack: 0.08, oct: 1 }),
-      ...pads(c2(P2B, 1), 'organ', 0, { dyn: 'mf', swell: 0, ...ORGAN }),
-      // the turn to major: a timpani roll into it, the gong and the whole choir on the chord
-      hit('timproll', 1, 6, 0, 'f'), hit('gong', 0, 7, 0, 'f'), hit('cym', 1, 7, 0, 'f'), hit('bdrum', 0, 7, 0, 'ff'),
-      ...seq('f Eb4+G4+Bb4.16>', 'gmoohs', 7, CHOIR),
-    ] },
+    { name: 'IMPACT', bars: 2, build: () => { const P = prog('Ebm Cb,Bb'); return H.hush([...impact('Eb2', 0, { v: 1.1 }), ...H.sing('ff Gb5.16 | Gb5.8 F5.8', P, 0, { parts: 3, vow: 'a' }), ...H.riff(P, 0, 'R.......R..R..R.|R..R..R.RRRRRRRR'), ...H.pad(P, 'organ', 0, { mid: 62, dyn: 'ff', release: 0.2 }), ...H.low(P, 'organped', 0, { lo: 26, dyn: 'ff' }), hit('timproll', 1, 1, 0, 'ff')], 30); } },
+    { name: 'CINDERFALL', bars: 8, build: () => [...cinder(0, { who: E.WHO.brass + ' vln-1*.8 vla-1*1.2', crash: 'ff' }), ...H.grand(FALL2, prog(Q), 0, { oct: -1 })] },
+    { name: 'THE EMBER ANSWERS', bars: 8, build: () => [...cinder(0, { who: 'horn-1*.7 tbn-2*.7', fill: true, weight: 0 }), ...H.lead(ANSWER, prog(Q), 0), ...E.play(ANSWER, 'flute+1*.6')] },
+    { name: 'THE HAMMERS', bars: 8, build: () => { const C = 'Eb5.3 Bb5.3 Cb6.2 Bb5.8 | Ab5.3 Gb5.3 F5.2 Gb5.4 Eb5.4', X = E.thrice('Ebm Cb,Bb', C, [0, 2, 4, 5], (t, tr, bar) => E.play(t, 'vln vln-1*.8 vla-1*1.2 horn-1 tpt-1 tbn-2', { tr: tr - (tr > 4 ? 12 : 0), bar })); return H.hush([...X.tune, ...H.hammer(X.P, 0, '9..9..9.9..9..9.', { v: 0.8 }), ...H.riff(X.P, 0, 'R..R..R.R..R..R.'), ...H.low(X.P, 'organped', 0, { lo: 28, dyn: 'f' }), ...H.kit('march', 0, 8, { fill: true, crash: 'ff' })], 124); } },
+    { name: 'FIRST LIGHT', bars: 8, build: () => { const P = prog(L.TP, { tr: 3 }); return [...impact('Gb1', 0, { v: 0.8 }), ...E.bed(P, { riff: 'R..r..R.R..r..r.', brass: 0, wave: 65, weight: 1, organ: 1, kit: 'drive', fill: true, crash: 'ff' }), ...E.play(L.T, E.WHO.all, { tr: 3 }), ...H.grand(L.T, P, 0, { tr: 3 }), ...H.sing('ff Bb4.16 | Ab4.16 | G4.16 | C5.16 | C5.16 | D5.16 | Bb4.16 | D5.16<', P, 0, { tr: 3, parts: 2, vow: 'ao' })]; } },
+    { name: 'A BREATH', bars: 4, bpm: 88, slow: [48, 1.4], build: () => E.calm(prog('Ebm Cb Abm Bb7'), 'Gb5.8 F5.4 Eb5.4 | Bb4.16 | Cb5.4 Eb5.4 Ab5.8 | F5.8 D5.8<', { heart: 1 }) },
+    { name: 'THE CLIMB', bars: 8, build: () => E.climb('half', 5) },
+    { name: 'BOTH AT ONCE', bars: 8, build: () => [...cinder(2, { who: E.WHO.brass, organ: 1, crash: 'ff' }), ...H.lead(ANSWER, prog(Q, { tr: 2 }), 0, { tr: 2 })] },
+    { name: 'BOTH, WITH EVERYBODY', bars: 8, build: () => { const P = prog(Q, { tr: 2 }); return [...cinder(2, { who: E.WHO.brass, organ: 1, fill: true, run: ['vlaspic:64', 'vlnspic:74:.6'], crash: 'ff' }), ...E.play(ANSWER, 'vln vln+1*.8 flute+1*.6 oboe*.7', { tr: 2 }), ...H.grand(ANSWER, P, 0, { tr: 2 }), ...H.sing('ff Gb5.8 F5.8 | Eb5.16 | Eb5.16 | D5.16 | Gb5.8 F5.8 | Eb5.16 | Eb5.8 Ab5.8 | F5.16<', P, 0, { tr: 2, parts: 2, vow: 'ao' }), hit('gong', 1, 0, 0, 'f')]; } },
   ],
-};
+});
 })();

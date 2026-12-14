@@ -2359,7 +2359,7 @@ function gamePress(key, ts) {
       else if (App.runKind) {
         // (v0.41.0) a run's fight won: the experience, and any levels it brings, shown before going on (js/levels.js)
         const kind = App.runKind, rs = Run.s, r = rs ? makeRng((rs.seed * 733 + rs.n * 97 + 5) >>> 0) : Math.random;
-        const q = F.over === 'won' && !App.lvGiven ? Levels.award(F, kind, r) : [];
+        const q = (F.over === 'won' || typeof nobPays === 'function' && nobPays(F)) && !App.lvGiven ? Levels.award(F, kind, r) : [];
         App.lvGiven = true;
         if (q.length) LevelShow.start(q, done => { applyArts(); Run.afterFight(F, kind); lvRunHp(done); });
         else Run.afterFight(F, kind);

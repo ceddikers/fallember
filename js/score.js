@@ -130,7 +130,7 @@ const Mu = (() => {
 // Where each instrument sits, left to right, as an orchestra is seated, and how much of the hall it gets
 const SEAT = {
   vln: [-0.45, 0.55], vla: [0.15, 0.55], vc: [0.4, 0.5], vctrem: [0.35, 0.5], vcpizz: [0.4, 0.5], cb: [0.55, 0.45],
-  harp: [-0.6, 0.6], piano: [-0.05, 0.45], flute: [-0.15, 0.6], oboe: [0.05, 0.55], clar: [0.2, 0.55], horn: [-0.3, 0.75],
+  harp: [-0.6, 0.6], piano: [-0.05, 0.45], grand: [0, 0.34], grandf: [0, 0.34], svln: [-0.12, 0.5], flute: [-0.15, 0.6], oboe: [0.05, 0.55], clar: [0.2, 0.55], horn: [-0.3, 0.75],
   glock: [-0.35, 0.7], timp: [0.25, 0.6], timproll: [0.25, 0.65], gong: [0.1, 0.8], cym: [-0.2, 0.75],
   vlnspic: [-0.45, 0.45], vlaspic: [0.15, 0.45], vcspic: [0.4, 0.4], cbspic: [0.55, 0.35],
   tbn: [0.3, 0.6], tbnstac: [0.3, 0.55], hornstac: [-0.3, 0.65], tpt: [0.05, 0.55], tptstac: [0.05, 0.5], tuba: [0.45, 0.5], tubastac: [0.45, 0.45],
@@ -139,6 +139,8 @@ const SEAT = {
   gmkoto: [-0.35, 0.55], gmsham: [0.35, 0.4], gmshaku: [0.1, 0.65], gmtaiko: [0, 0.55], gmwood: [-0.15, 0.7],
   organ: [0, 0.85], organped: [0, 0.8], marimba: [-0.3, 0.5], bassoon: [0.25, 0.5],
   // the choir stands behind the orchestra, deep in the hall
+  choirwa: [-0.18, 0.7], choirwo: [-0.18, 0.75], choirwe: [-0.18, 0.7], choirma: [0.18, 0.65], choirmo: [0.18, 0.7], choirme: [0.18, 0.65],          // (2026-12-14) the recorded choir, women and men (tools/mkepicchoir.py)
+  whistle: [0.18, 0.6],          // (plan 51) the secret boss (tools/mkwhistle.py)
   gmchoir: [0, 0.9], gmoohs: [0.1, 0.9], gmtubes: [-0.2, 0.8], gmharpsi: [-0.3, 0.45], gmtrem: [-0.4, 0.5], gmmbox: [0.3, 0.6],
 };
 
@@ -178,11 +180,19 @@ const Score = {
   compiled(id, part = 'song') {
     const k = id + ':' + part; if (this.comp[k]) return this.comp[k];
     const S = SONGS[id], secs = part === 'rise' ? [{ name: 'RISE', ...S.rise }] : S.sections, bl = S.barLen || 16;
+    // (2026-12-14) A section may have its own speed (bpm), its own bar (barLen), and a place where it slows down or pushes on:
+    // slow: [step, how many times slower by the end] (under 1 pushes on). Everything is kept in the song's own sixteenths.
     let at = 0; const ev = [], starts = [];
-    for (const sec of secs) { starts.push(at * bl); for (const e of sec.build()) ev.push({ ...e, t: e.t + at * bl }); at += sec.bars; }
+    for (const sec of secs) {
+      const n = sec.bars * (sec.barLen || bl), k = S.bpm / (sec.bpm || S.bpm), [s0, f] = sec.slow || [n, 1], L = Math.max(1e-6, n - s0);
+      const w = x => k * (x <= s0 ? x : x <= n ? s0 + L * ((x - s0) / L + (f - 1) * ((x - s0) / L) ** 2 / 2) : s0 + L * (f + 1) / 2 + (x - n));
+      starts.push(at);
+      for (const e of sec.build()) { const t = w(e.t); ev.push({ ...e, t: at + t, len: w(e.t + e.len) - t }); }
+      at += w(n);
+    }
     ev.sort((a, b) => a.t - b.t);
     const insts = [...new Set(ev.map(e => e.inst))];
-    return (this.comp[k] = { ev, starts, total: at * bl, loopAt: part === 'rise' ? 0 : starts[S.loop || 0], insts });
+    return (this.comp[k] = { ev, starts, total: at, loopAt: part === 'rise' ? 0 : starts[S.loop || 0], insts });
   },
   instsOf(id) {
     const S = SONGS[id]; if (!S) return [];
@@ -240,26 +250,51 @@ const Score = {
     return { ac, master, dry, wet, noise };
   },
   // One song's own way into the hall, so two can cross-fade: its level, and a seat for each instrument
-  makeBus(H, gain = 1, muffle = 0) {
+  // (2026-12-14) big (S.big, House.song sets it): as a mastered orchestra has, more below 80 Hz, more air over 5 kHz, and a wider picture: what
+  // the two sides don't share is turned up by half.
+  makeBus(H, gain = 1, muffle = 0, big = 0) {
     const { ac } = H, dry = ac.createGain(), wet = ac.createGain();
     dry.gain.value = wet.gain.value = gain;
     // (plan 22) S.muffle: a song heard through something (the Bearer's under the ice): everything through one low-pass
     if (muffle) for (const [g, to] of [[dry, H.dry], [wet, H.wet]]) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = muffle; f.Q.value = 0.9; g.connect(f); f.connect(to); }
+    else if (big) for (const [g, to, low] of [[dry, H.dry, 5], [wet, H.wet, 2]]) {
+      const lo = ac.createBiquadFilter(), hi = ac.createBiquadFilter(), sp = ac.createChannelSplitter(2), mg = ac.createChannelMerger(2);
+      g.channelCount = 2; g.channelCountMode = 'explicit';
+      lo.type = 'lowshelf'; lo.frequency.value = 80; lo.gain.value = low; hi.type = 'highshelf'; hi.frequency.value = 5000; hi.gain.value = 4;
+      g.connect(lo); lo.connect(hi); hi.connect(sp); mg.connect(to);
+      for (const [a, b, k] of [[0, 0, 1.25], [1, 1, 1.25], [0, 1, -0.25], [1, 0, -0.25]]) { const x = ac.createGain(); x.gain.value = k; sp.connect(x, a); x.connect(mg, 0, b); }
+    }
     else { dry.connect(H.dry); wet.connect(H.wet); }
     return { ac, H, dry, wet, seats: {}, noise: H.noise, gain };
   },
-  seat(P, inst) {
-    if (P.seats[inst]) return P.seats[inst];
-    const { ac } = P, [pan, send] = SEAT[inst] || [0, 0.5], g = ac.createGain(), p = ac.createStereoPanner(), w = ac.createGain();
+  seat(P, inst, two) {
+    const key = two ? inst + '2' : inst; if (P.seats[key]) return P.seats[key];
+    const { ac } = P, [at, send] = SEAT[inst] || [0, 0.5], pan = two ? (Math.abs(at) < 0.15 ? at + 0.5 : -at * 0.7) : at, g = ac.createGain(), p = ac.createStereoPanner(), w = ac.createGain();
     p.pan.value = pan; w.gain.value = send; g.connect(p); p.connect(P.dry); p.connect(w); w.connect(P.wet);
-    return (P.seats[inst] = g);
+    return (P.seats[key] = g);
   },
-  pick(inst, m, k) {
-    const ns = this.index[inst].notes;
+  // the shared filters of one song (ten steps from dark to bright)
+  // (2026-12-14) an instrument marked clear in the index (1 the concert grand, about half for the strings and the horn) has its own soft and loud
+  // recordings and is darkened less, or not at all: on the old
+  // piano a quiet song sounded "like its underwater"
+  shade(P, inst, two, v) {
+    const clear = this.index[inst].clear || 0, w = Math.min(1, v), b = Math.max(1, Math.round((w + (1 - w) * clear) * 10)), key = inst + (two ? '2 ' : ' ') + b, F = P.shades || (P.shades = {}); if (F[key]) return F[key];
+    const lp = P.ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = Math.min(18000, 1400 + 15000 * Math.pow(b / 10, 1.6)); lp.connect(this.seat(P, inst, two)); return (F[key] = lp);
+  },
+  // (2026-12-14) lay: 0 the soft recordings, 1 the loud ones, 2 the flute's long swelling ones (tools/mkvsco2.py)
+  pick(inst, m, k, next, lay) {
+    let ns = this.index[inst].notes; if (lay != null) ns = this.layer(inst, lay);
     if (m == null) return ns[(k || 0) % ns.length];
     let d = Infinity; for (const s of ns) d = Math.min(d, Math.abs(s.m - m));
+    if (next) return ns.reduce((a, b) => { const x = Math.abs(b.m - m), y = a && Math.abs(a.m - m); return x > d && (!a || x < y) ? b : a; }, null) || ns[0];      // the recording next to the nearest
     const near = ns.filter(s => Math.abs(s.m - m) === d);
     return near[(Math.random() * near.length) | 0];
+  },
+
+  layers: {},
+  layer(inst, lay) {
+    const L = this.layers[inst] || (this.layers[inst] = [0, 1, 2].map(n => this.index[inst].notes.filter(s => s.lay === n)));
+    return L[lay].length ? L[lay] : L[1].length ? L[1] : this.index[inst].notes;
   },
 
   // ---------------------------------------------------------------- one note
@@ -267,26 +302,57 @@ const Score = {
   // crossfaded; plucked and struck notes ring on and are damped gently when they end.
   note(P, e, t, sx, level) {
     const { ac } = P, info = this.index[e.inst]; if (!info) return;
-    const s = this.pick(e.inst, e.m, e.k), buf = this.buf[s.f]; if (!buf) return;
-    const rate = e.m == null ? (e.o.rate || 1) : Math.pow(2, (e.m - s.m - s.tune / 100) / 12);
-    const v = level * e.v * (0.94 + Math.random() * 0.12), held = e.len * sx + (e.tie ? 0.18 : 0);
-    const sus = info.kind === 'sus', rel = e.o.release ?? (sus ? 0.45 : 1.2), atk = e.o.attack ?? (sus ? 0.06 : 0.002);
-    const out = ac.createGain(), lp = ac.createBiquadFilter();
-    lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = Math.min(18000, 1400 + 15000 * Math.pow(Math.min(1, e.v), 1.6));
-    out.connect(lp); lp.connect(this.seat(P, e.inst));
+    // (2026-12-14) o.wide: a second player on the same line, so a tune sounds like a section and not one player. They use the recording next
+    // to the first one's, come in a hair later, sit a little sharp, and sit on the other side of the hall.
+    if (e.o.late) t = Math.max(P.ac.currentTime, t + e.o.late);      // singers who come in a hair early or late
+    // (2026-12-14) which recording: soft under half, loud over it. A held note that swells or dies away through the middle is played on both, going from one
+    // to the other, so it grows brighter and not only louder. A long flute note takes the one that swells.
+    let lay = null; const many = info.notes[0].lay != null;
+    if (many) {
+      const arc = e.o.arc, hi = e.v * (arc ? Math.max(...arc) : 1), held = e.len * sx; lay = e.o.lay ?? (hi >= 0.5 ? 1 : 0);
+      if (e.o.lay == null && info.kind === 'sus' && e.inst !== 'flute' && e.swell && hi >= 0.5 && held > 0.9) {
+        const up = e.swell > 0;
+        this.note(P, { ...e, o: { ...e.o, late: 0, lay: 0, turn: up ? [1, 0] : [0, 1] } }, t, sx, level); this.note(P, { ...e, o: { ...e.o, late: 0, lay: 1, turn: up ? [0, 1] : [1, 0] } }, t, sx, level); return;
+      }
+      if (e.inst === 'flute' && held > 1.5 && !e.swell) lay = 2;
+    }
+    const two = e.o.wide === 2, s = this.pick(e.inst, e.m, e.k, two, lay), buf = this.buf[s.f]; if (!buf) return;
+    if (e.o.wide === 1 && e.m != null) this.note(P, { ...e, o: { ...e.o, wide: 2, late: 0 } }, t + (e.o.arc && e.o.slur ? 0.02 + Math.random() * 0.05 : 0.012 + Math.random() * 0.014), sx, level * 0.62);
+    const rate = e.m == null ? (e.o.rate || 1) : Math.pow(2, (e.m - s.m - s.tune / 100 + (two ? 0.07 : 0)) / 12);
+    // (2026-12-14) o.even: most of the difference in loudness between one recording and the next is taken out (s.db; tools/mkonsets.py)
+    const even = e.o.even && s.db ? Math.pow(10, -Math.max(-12, Math.min(12, s.db * 0.8)) / 20) : 1;
+    const v = level * even * (info.gain || 1) * e.v * (0.94 + Math.random() * 0.12), held = e.len * sx + (e.tie ? 0.18 : 0) + (e.o.join || 0);
+    const sus = info.kind === 'sus', rel = e.o.release ?? (sus ? 0.45 : 1.2), leg = e.o.leg, atk = leg != null ? Math.min(e.o.slur || 0.07, held * 0.45) : e.o.attack ?? (sus ? 0.06 : 0.002);
+    // (2026-12-14) o.leg: played or sung on the same bow or breath as the note before it: it fades in (o.slur, seconds) while that one fades out (o.join),
+    // and a sung one starts past the recording's own start. o.arc: how loud it starts, grows to and ends, so a line swells and eases as a phrase
+    // and no note just sits there ("like a robot switching pitches"). A sung note also opens up and darkens with it.
+    // the darkness of a soft note is shared: notes of one instrument that are about as loud go through one filter (a filter of its own
+    // for every note was more than a sound card's thread could keep up with in the biggest songs, and the sound broke up)
+    const arc = e.o.arc, out = ac.createGain(); let lp;
+    if (arc && e.o.slur) {
+      const hz = x => 700 + 7500 * Math.pow(Math.min(1.2, e.v * x), 1.8); lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4; lp.connect(this.seat(P, e.inst, two));
+      lp.frequency.setValueAtTime(hz(arc[0]), t); lp.frequency.linearRampToValueAtTime(hz(arc[1]), t + held * 0.5); lp.frequency.linearRampToValueAtTime(hz(arc[2]), t + held);
+    } else lp = this.shade(P, e.inst, two, e.v);
+    if (e.o.turn) { const x = ac.createGain(), [a, b] = e.o.turn; x.gain.setValueAtTime(a, t); x.gain.linearRampToValueAtTime(a * 0.4 + b * 0.4 + 0.3, t + held * 0.5); x.gain.linearRampToValueAtTime(b, t + held); out.connect(x); x.connect(lp); } else out.connect(lp);
     const g = out.gain, end = t + held;
     g.setValueAtTime(0, t);
-    if (e.swell > 0) { g.linearRampToValueAtTime(v * 0.35, t + atk + 0.05); g.linearRampToValueAtTime(v, t + Math.max(atk + 0.1, held * 0.7)); }
+    if (arc) { g.linearRampToValueAtTime(v * arc[0], t + atk); g.linearRampToValueAtTime(v * arc[1], t + Math.max(atk + 0.02, held * 0.5)); g.linearRampToValueAtTime(v * arc[2], Math.max(end, t + atk + 0.04)); }
+    else if (e.swell > 0) { g.linearRampToValueAtTime(v * 0.35, t + atk + 0.05); g.linearRampToValueAtTime(v, t + Math.max(atk + 0.1, held * 0.7)); }
     else if (e.swell < 0) { g.linearRampToValueAtTime(v, t + atk); g.linearRampToValueAtTime(v * 0.3, end); }
     else g.linearRampToValueAtTime(v, t + atk);
-    if (e.swell >= 0) g.setValueAtTime(v, end);
+    if (!arc && e.swell >= 0) g.setValueAtTime(v, end);
     g.setTargetAtTime(0, end, rel / 3);
     const stopAt = end + rel + 0.2, len = buf.duration / rate;
     // bends: scooped up into from below, or falling off at the end; a vibrato that comes in late, as a player's does
     const shape = src => {
       if (e.scoop) { src.detune.setValueAtTime(-160, t); src.detune.setTargetAtTime(0, t, 0.05); }
       if (e.fall) { src.detune.setValueAtTime(0, Math.max(t, end - 0.05)); src.detune.linearRampToValueAtTime(-260, end + rel); }
-      if (e.o.vib && held > 0.35) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = e.o.vibRate || 5.2; lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + 0.3); lg.gain.linearRampToValueAtTime(e.o.vib, t + 0.9); l.connect(lg); lg.connect(src.detune); l.start(t); l.stop(stopAt); }
+      // the vibrato is written into the note as a curve: an oscillator wired to each one cost a quarter of the whole song's work
+      if (e.o.vib && !two && held > 0.45) {
+        const a = t + 0.3, b = end - (e.fall ? 0.08 : 0) + (e.fall ? 0 : rel * 0.6), n = Math.max(2, Math.ceil((b - a) * 60)), w = new Float32Array(n + 1);
+        for (let i = 0; i <= n; i++) { const x = (b - a) * i / n; w[i] = e.o.vib * Math.min(1, x / 0.6) * Math.sin(2 * Math.PI * (e.o.vibRate || 5.2) * x); }
+        src.detune.setValueCurveAtTime(w, a, b - a);
+      }
     };
     // a breath of air at the start of a blown note
     if (e.o.breath) {
@@ -295,18 +361,20 @@ const Score = {
       ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(v * e.o.breath * (e.scoop ? 1.6 : 1), t + 0.03); ng.gain.setTargetAtTime(v * e.o.breath * 0.15, t + 0.08, 0.1); ng.gain.setTargetAtTime(0, end, rel / 3);
       n.connect(bp); bp.connect(ng); ng.connect(lp); n.start(t, Math.random()); n.stop(Math.min(stopAt, t + 1.9));
     }
-    if (!sus || stopAt <= t + len) { const src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate; shape(src); src.connect(out); src.start(t); src.stop(Math.min(stopAt, t + len)); return; }
+    // (2026-12-14) o.quick: start where the recording has already spoken (s.on, seconds; tools/mkonsets.py), for tunes too fast for a slow bow
+    const skipTo = leg != null && e.o.slur ? s.on + 0.18 : sus && e.o.quick && s.on > 0.03 && held < 1.1 ? s.on - 0.03 : 0;
+    if (!sus || stopAt <= t + len) { const src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate; shape(src); src.connect(out); src.start(t, skipTo); src.stop(Math.min(stopAt, t + len)); return; }
     // carry a long note: each copy starts past the attack and overlaps the last by xf seconds
     const xf = Math.min(0.7, len * 0.25), skip = Math.min(1.2, len * 0.3);
-    let at = t, off = 0;
+    let at = t, off = leg != null && e.o.slur ? skipTo : 0, first = true;
     while (at < stopAt) {
       const src = ac.createBufferSource(), cg = ac.createGain(), piece = len - off;
       src.buffer = buf; src.playbackRate.value = rate; shape(src); src.connect(cg); cg.connect(out);
-      cg.gain.setValueAtTime(off ? 0 : 1, at); if (off) cg.gain.linearRampToValueAtTime(1, at + xf);
+      cg.gain.setValueAtTime(first ? 1 : 0, at); if (!first) cg.gain.linearRampToValueAtTime(1, at + xf);
       const fadeAt = at + piece - xf - 0.1;
       if (fadeAt < stopAt) { cg.gain.setValueAtTime(1, fadeAt); cg.gain.linearRampToValueAtTime(0, fadeAt + xf); }
       src.start(at, off * rate); src.stop(Math.min(stopAt, at + piece));
-      at = fadeAt; off = skip;
+      at = fadeAt; off = skip; first = false;
     }
   },
 
@@ -335,7 +403,7 @@ const Score = {
   // A player runs one song (or one rise) from a time on: events are laid a little ahead, and it loops from `loop`.
   player(id, part, base, gain) {
     const S = SONGS[id], C = this.compiled(id, part);
-    return { id, part, S, C, sx: 60 / S.bpm / 4, base, i: 0, looped: false, done: false, bus: this.makeBus(this.hall, gain, S.muffle || 0), ambUntil: 0 };
+    return { id, part, S, C, sx: 60 / S.bpm / 4, base, i: 0, looped: false, done: false, bus: this.makeBus(this.hall, gain, S.muffle || 0, S.big), ambUntil: 0 };
   },
   human: () => (Math.random() - 0.5) * 0.024,
   run(P, until) {
@@ -406,7 +474,7 @@ const Score = {
   // Renders sections [from, to) of a song offline (or its rise, part 'rise'); for the listening page's check
   async render(id, from = 0, to = null, tail = 3, part = 'song') {
     const S = SONGS[id], C = this.compiled(id, part), sx = 60 / S.bpm / 4, a = C.starts[from], b = to == null ? C.total : C.starts[to] ?? C.total;
-    const secs = (b - a) * sx + tail, ac = new OfflineAudioContext(2, Math.ceil(44100 * secs), 44100), H = this.makeHall(ac, ac.destination), P = this.makeBus(H, S.gain || 1, S.muffle || 0);
+    const secs = (b - a) * sx + tail, ac = new OfflineAudioContext(2, Math.ceil(44100 * secs), 44100), H = this.makeHall(ac, ac.destination), P = this.makeBus(H, S.gain || 1, S.muffle || 0, S.big);
     if (S.amb && part === 'song') this.ambience(P, S.amb, 0, secs);
     for (const e of C.ev) if (e.t >= a && e.t < b) this.note(P, e, Math.max(0, 0.05 + (e.t - a) * sx + this.human()), sx, S.mix[e.inst] ?? 0.3);
     return ac.startRendering();

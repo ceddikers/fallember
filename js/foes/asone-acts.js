@@ -278,6 +278,8 @@ function asoState(v, p, t, a) {
 {
   const A = ART.asone, g0 = A.glowOf, s0 = A.state; A.glowOf = function (v, t, out) { const n = out.length; g0.apply(this, arguments); if (out.length > n && v.u.aso) { const S = asoFaceOf(v, t); out[n].col = [255, Math.round(lerp(150, 226, S.k)), Math.round(lerp(176, 180, S.k))]; out[n].a *= 0.9 + 0.7 * (asoNow(v.u) ? S.L[1] : S.L[0]); } };
   A.state = function (v, p, t, a) { const r = s0.apply(this, arguments); if (p.bo < 0.5) v.shK = 0; return r; };
+  // (a break takes a unit's stance away, and it would have stood there closed again)
+  const ic0 = View.idleCtx; View.idleCtx = function (v) { const c = ic0.call(this, v); if (v.u.asoWide && c.stance === v.art.rest) c.stance = 'two'; return c; };
   // it turns round; one of them falls; one of them gets up
   const on0 = View.on; View.on = function (e) {
     const r = on0.call(this, e); if (e.type !== 'asoSide' || !this.F) return r; const t = this.F.t, v = this.of(e.unit); if (!v) return r; const u = v.u, d = this.dirOf(u), w = u.asoWide, his = e.side === 0, y = u.y - (w ? 84 : 60);

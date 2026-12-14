@@ -59,7 +59,7 @@ function nightOpen() { const F = typeof App !== 'undefined' && App.screen === 'f
 // ---------------------------------------------------------------- what he remembers
 const nightPast = () => (typeof Bank !== 'undefined' && Bank.story && Bank.story.nightman) || null;
 const cnScore = () => { const P = nightPast() || {}; return { won: P.won || 0, lost: P.lost || 0 }; };
-function nightKeep(how) { const P = nightPast() || {}, w = how === 'won' ? 1 : 0, l = how === 'lost' ? 1 : 0; Bank.story.nightman = { how, won: (P.won || 0) + w, lost: (P.lost || 0) + l, sky: ((P.sky || '') + (w ? 'w' : l ? 'l' : '')).slice(-15) }; }
+function nightKeep(how) { const P = nightPast() || {}, w = how === 'won' ? 1 : 0, l = how === 'lost' ? 1 : 0; Bank.story.nightman = { how, won: (P.won || 0) + w, lost: (P.lost || 0) + l, sky: ((P.sky || '') + (w ? 'w' : l ? 'l' : '')).slice(-15) }; twoMark('him', how); }
 
 // ---------------------------------------------------------------- the event
 const NIGHT_CHANCE = 0.5;          // (how many runs have him once he has been met: his own dice, so the map stays as it was)
@@ -77,12 +77,12 @@ function nightSpoils(s) {
 const nightHim = 'THE SHROUDED MAN';
 ROAD_SCENES.clearnight = () => ClearNight;
 ROAD_EVENTS.nightman = {
-  title: 'A CLEAR NIGHT', act: 5, scene: 'clearnight',
-  when: s => RE.all5(s) && !!(Bank.story && Bank.story.cleared2) && nightFar(s) && (!nightPast() || makeRng((s.seed * 7129 + 61) >>> 0)() < NIGHT_CHANCE),
+  title: 'A CLEAR NIGHT', act: 5, acts: [5, 6], scene: 'clearnight',          // (plan 50: in the Ember Hills as well, so both of them can be met in one run)
+  when: s => RE.all5(s) && !!(Bank.story && Bank.story.cleared2) && nightFar(s) && twoDice(s, 'him', !nightPast() || makeRng((s.seed * 7129 + 61) >>> 0)() < NIGHT_CHANCE),
   talk: [],
   choices: [
     { label: 'Go through him', go: 'fight',
-      fight: { name: 'The Shrouded Man', kinds: ['shroud'], kind: 'elite', field: 'ridgenight', calm: true },
+      fight: { name: 'The Shrouded Man', kinds: ['shroud'], kind: 'elite', get field() { return Run.s && Run.s.act === 6 ? 'hillsnight' : 'ridgenight'; }, calm: true },
       won: { fx: nightSpoils,
         get after() {
           const s = Run.s, L = [];

@@ -348,7 +348,7 @@ const IntroScene = Object.assign(Object.create(SceneA), {
   SCRIPT: [
     { id: 'n1', text: 'There\'s a hole in the sky above our mountain. It\'s been there since before I was born, so honestly, I never thought it was that weird.' },
     { id: 'n2', text: 'Embers fall out of it, and the monsters come down the mountain after them. You\'d think we would have moved by now.' },
-    { id: 'n3', text: 'Every year a few people go up the road to try and close it. None of them have come back down. Not one.' },
+    { id: 'n3', text: 'Every year a few people go all the way up to try and close it. None of them have ever come back. Not one.' },
     { id: 'n4', text: 'His sword has a live ember in it. If he falls, it carries him home. He thinks that makes him lucky. I\'m not so sure.' },
     { id: 'again', who: 'hero', mood: 'determined', text: 'So I\'ll just go back up.' },
     { id: 'barely', who: 'master', mood: 'sigh', text: 'Back up there? You can barely hold that sword straight.' },
@@ -808,6 +808,9 @@ const SAP = { hero: [254, 236], mage: [[330, 180], [322, 198], [298, 226], [288,
 const ShrineAfterScene = Object.assign(Object.create(SceneA), {
   FIELD: 'shrine',
   SCRIPT: [
+    // (2026-12-14) the Hunter's scar (the nest, area 2): "At the shrine. I was there." Nobody had said it at the shrine
+    { id: 'eye', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: 'Did you see the huge one? You got her right across the eye, and she just flew off!' },
+    { id: 'saw', who: 'hero', mood: 'half', text: 'I saw.' },
     { id: 'thanks', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: 'Oh, um, thank you! Sorry, you\'re kind of in a hurry, huh? Where are you going?' },
     { id: 'up', who: 'hero', mood: 'neutral', text: 'Up the road. All the way to the top.' },
     { id: 'top', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: 'Wait, the top? Like, where the hole is?' },
@@ -845,7 +848,8 @@ const ShrineAfterScene = Object.assign(Object.create(SceneA), {
     // "Up the road.": his near hand up the road (to the right), and back
     const pt = ev(t, this.S_('up') - 0.1, at('up', 'All') + 0.6, 0.35, 0.4);
     if (pt > 0) p = poseMix(p, this.flat(S.st, { f: 26, s: 6, u: 96 }, this.SIDE_L, 0.02), pt);
-    // "Yeah.": a nod
+    // "I saw.", "Yeah.": a nod
+    p.leanF += 0.1 * ev(t, this.S_('saw') - 0.05, this.S_('saw') + 0.4, 0.12, 0.2);
     p.leanF += 0.1 * ev(t, this.S_('yeah') - 0.05, this.S_('yeah') + 0.4, 0.12, 0.2);
     p.stt += Math.sin(t * TAU / 3.4) * 0.3;
     // (facing her as she comes over: a little round toward her and us; back to the road as he goes)
@@ -863,6 +867,9 @@ const ShrineAfterScene = Object.assign(Object.create(SceneA), {
     let p = Object.assign({}, M.idle);
     if (C && C.on > 0.01) { const ph = C.gone / 3.3; p.drop += C.on * (0.3 + 0.9 * Math.abs(Math.cos(ph))); p.lean += 1.5 * C.on; p.tip += 2 * C.on; }
     else p.drop += this.breath(t, 3);
+    // "right across the eye": her free hand up at the side of her face, and out after the bird as it goes
+    const eye = ev(t, at('eye', 'right') - 0.15, at('eye', 'and') + 0.1, 0.25, 0.3), off = ev(t, at('eye', 'and') - 0.05, this.S_('saw') + 0.3, 0.3, 0.4);
+    p.lHx += 2 * eye + 8 * off; p.lHy -= 18 * eye + 20 * off; p.lEx += 4 * eye + 4 * off; p.lEy -= 8 * eye + 11 * off; p.tip -= 3 * eye + 6 * off;
     // "thank you!": a little bow, the book to her chest
     const bow = ev(t, at('thanks', 'thank') - 0.15, at('thanks', 'Sorry') - 0.1, 0.25, 0.3); p.tip += 9 * bow; p.lean += 2 * bow; p.drop += 1 * bow;
     // "Where are you going?": her head on one side
@@ -912,8 +919,8 @@ const ShrineAfterScene = Object.assign(Object.create(SceneA), {
 // ================================================================= AFTER THE FIRST LESSONS
 // The Yard, the same morning. The golem drops its guard and slumps where it stands with a grind and a thud; he lowers his sword and
 // puts it away, and walks back over to the master. The master gives his verdict, and says there's more to learn here.
-// He looks up past him at the hole in the sky (top right), and the boy follows his look. "And if I fall?" The ember
-// brings him home. "Then I start today." He sets off out of the Yard to the right, past the golem; fade.
+// He looks up past him at the hole in the sky (top right), and the boy follows his look. "And if I fall again?" The ember
+// brings him home. "Okay. I'll go today." He sets off out of the Yard to the right, past the golem; fade.
 const LDP = { hero: [384, 252], heroTo: [[384, 252], [330, 250], [272, 248]], heroOut: [[272, 248], [360, 266], [520, 274], [690, 280]] };
 const LessonsDoneScene = Object.assign(Object.create(SceneA), {
   SCRIPT: [
@@ -921,9 +928,9 @@ const LessonsDoneScene = Object.assign(Object.create(SceneA), {
     { id: 'take', who: 'hero', mood: 'half', text: 'I\'ll take it.' },
     { id: 'more', who: 'master', mood: 'lesson', text: 'There\'s more to the blade than that. Come back to the Yard when you want to learn it properly. I\'ll make it worth your while.' },
     { id: 'sky', who: 'master', mood: 'neutral', text: 'That thing will still be up there tomorrow, and the day after. Climb as far as you can.' },
-    { id: 'fall', who: 'hero', mood: 'neutral', text: 'And if I fall?' },
-    { id: 'ember', who: 'master', mood: 'lesson', text: 'Then the ember brings you home, and you start the climb over.' },
-    { id: 'today', who: 'hero', mood: 'determined', text: 'Then I start today.' },
+    { id: 'fall', who: 'hero', mood: 'neutral', text: 'And if I fall again?' },
+    { id: 'ember', who: 'master', mood: 'lesson', text: 'Then the ember brings you home, same as last time, and you start over.' },
+    { id: 'today', who: 'hero', mood: 'determined', text: 'Okay. I\'ll go today.' },
   ],
   field() { return 'yard'; },
   timing() {
@@ -964,7 +971,7 @@ const LessonsDoneScene = Object.assign(Object.create(SceneA), {
     p.leanF += 0.04 * Math.max(0, Math.sin(t * 5)) * (1 - up(t, T.sh, 2));
     // "I'll take it.": a shrug of the near shoulder
     p.hRu += 3 * ev(t, this.S_('take'), this.E_('take'), 0.15, 0.3);
-    // "And if I fall?": his chin down a little
+    // "And if I fall again?": his chin down a little
     p.leanF += 0.07 * ev(t, this.S_('fall'), this.E_('fall') + 0.4, 0.3, 0.4);
     p.stt += Math.sin(t * TAU / 3.4) * 0.3;
     // facing: the golem (east); round to the master (west) to walk over; toward us and up at the hole with him; back

@@ -4,7 +4,8 @@
 // Music has its own switch (Settings.music, Options and the N key), apart from the sound effects. Nothing sounds
 // before the first key or click, as with every sound (Sfx.start).
 SCORE.level = 0.32;  // under the sound effects, which carry the timing
-SCORE.bust = '?v=' + VERSION;   // (v0.24.0) retuned samples reach players who have the old packs cached
+const PACKS = '685b542a';          // (2026-12-14) changes whenever tools/mkmusicpacks.py finds new recordings: a browser that kept the old list played the new piano as silence
+SCORE.bust = '?v=' + VERSION + '-' + PACKS;   // (v0.24.0) retuned samples reach players who have the old packs cached
 
 const Music = {
   out: null, ac: null, preloading: false,
@@ -12,7 +13,7 @@ const Music = {
   // The song for what is on screen now, or null for quiet.
   pick() {
     const s = App.screen;
-    if (s === 'title') return 'title';
+    if (s === 'title') return 'opening';          // (2026-12-14) one piano; First Light itself waits for the opening scene
     if (s === 'cutscene') return this.scene();          // (v0.53.x) each story scene has its music; the opening rides on the main theme
     // (plan 41 step 5) the street keeps its song; every town menu (Gate, gear, Forge, Stall, Archive, Storehouse...) has
     // the quiet menu piece. Score.want keeps a song that is already playing, so moving between menus never restarts it.
@@ -39,7 +40,7 @@ const Music = {
     const sg = has('stranger');
     const vg = sg && sg.mem && sg.mem.vgVigilAt;          // (plan 22, stranger) rebuilt: "The Vigil" from the moment the Vigil's lanterns rise, to the end
     if (sg && KITS[sg.kind] && KITS[sg.kind].vgNew) return vg && (vg.filmed || F.t >= vg.rise) ? 'boss-stranger-vigil' : 'boss-stranger';
-    if (sg) return sg.down || sg.hp <= sg.hpMax * 0.72 ? 'boss-stranger-2' : 'boss-stranger';          // (v0.57.5: his own, "A Waltz by Lamplight" and "Lanterns Out"; was the shared boss song)
+    if (sg) return sg.down || sg.hp <= sg.hpMax * 0.72 ? 'boss-stranger-vigil' : 'boss-stranger';          // (v0.57.5: his own, "A Waltz by Lamplight" and "Lanterns Out"; was the shared boss song)
     // (plan 21) Sable: "The Slow Hour", then "The Other Side" as her world opens (js/foes/sable-moves.js, saWorld)
     const sa = has('sable');
     if (sa) return sa.down || (sa.mem && sa.mem.worldAt && F.t >= sa.mem.worldAt.lift) ? 'boss-sable-2' : 'boss-sable';
@@ -59,6 +60,11 @@ const Music = {
     // (plan 49) the Saint: "Lights Out", nothing while the blindfold comes off, then "Eyes Open" so that its first full bar is the eye opening
     const st = has('saint');
     if (st) { const A = F.act && F.act.actor === st && F.act.id === 'saiEyes' ? F.t - F.act.t0 : null; return A != null && A < SAI_EYES_SONG ? null : st.saiOpen || A != null || st.down ? 'boss-saint-2' : 'boss-saint'; }
+    // (plan 50) the two as one: nothing while the two of them become one, "Back to Back" from the moment it lands, nothing while it opens, then "One"
+    const ao = has('asone');
+    if (ao) { const A = F.act && F.act.actor === ao && F.act.id === 'asoOpen' ? F.t - F.act.t0 : null, r = F.arrive && F.arrive[ao.id]; return r != null && F.t - r < ASF.land - 0.1 || A != null && A < ASW.wide - 0.05 ? null : ao.asoWide || A != null || ao.down ? 'boss-asone-2' : 'boss-asone'; }
+    // (plan 51) the secret boss: a song for each form (js/songs/boss-nobody.js). The scenes between them start the next one themselves (js/foes/nobody-rise.js)
+    const nb = F.units.find(u => /^nobody[234]?$/.test(u.kind)); if (nb) return 'boss-nobody' + (nb.kind === 'nobody' ? '' : '-' + nb.kind[6]);
     // (plan 25) the Black Sun: "Seven Swords" on the ground, "Over the Hills" from the take-off, "Not a Sound" while he lies
     // there, and "The Hundred-Year Flame" from the moment he moves (js/songs/boss-blacksun.js)
     const bs = has('blackSun');
@@ -110,21 +116,22 @@ const Music = {
     return foes.some(u => u.down) || hp <= max / 2;
   },
   // What may come next from each song, loaded ahead so a fight never starts in silence
-  NEXT: { title: ['street', 'menu', 'yard', 'story'], street: ['menu', 'road', 'fight', 'yard'], menu: ['street', 'road', 'fight', 'yard'], road: ['fight', 'won', 'fallen', 'elite', 'elite-ogre', 'elite-stag', 'elite-roof', 'elite-wardens', 'elite-smith', 'fight-ash', 'boss-rival-b', 'boss', 'boss-shell', 'shop', 'rest', 'event', 'treasure', 'fight-mist', 'fight-deep', 'boss-trio', 'boss-duskwing', 'boss-stranger', 'boss-sable', 'boss-inkmaster', 'boss-blacksun', 'boss-bearer', 'bells', 'camp', 'story', 'ember'],
+  NEXT: { opening: ['title', 'street', 'menu', 'yard', 'story'], title: ['street', 'menu', 'yard', 'story'], street: ['menu', 'road', 'fight', 'yard'], menu: ['street', 'road', 'fight', 'yard'], road: ['fight', 'won', 'fallen', 'elite', 'elite-ogre', 'elite-stag', 'elite-roof', 'elite-wardens', 'elite-smith', 'fight-ash', 'boss-rival-b', 'boss', 'boss-shell', 'shop', 'rest', 'event', 'treasure', 'fight-mist', 'fight-deep', 'boss-trio', 'boss-duskwing', 'boss-stranger', 'boss-sable', 'boss-inkmaster', 'boss-blacksun', 'boss-bearer', 'bells', 'camp', 'story', 'ember'],
     fight: ['won', 'fallen', 'road'], elite: ['won', 'fallen'], 'elite-ogre': ['won', 'fallen'], 'elite-stag': ['won', 'fallen'], 'elite-roof': ['won', 'fallen'], 'elite-wardens': ['won', 'fallen'], 'fight-mist': ['won', 'fallen'], 'fight-deep': ['won', 'fallen'], bells: ['won', 'fallen'], yard: ['won', 'story', 'street'],
     boss: ['boss-2', 'won', 'fallen'], 'boss-2': ['won', 'fallen'], 'boss-shell': ['boss-shell-2', 'won', 'fallen'], 'boss-shell-2': ['won', 'fallen', 'lantern'],
     'boss-trio': ['boss-trio-2', 'won', 'fallen'], 'boss-trio-2': ['won', 'fallen', 'lantern'], 'boss-rival': ['boss-rival-2', 'won', 'fallen', 'story'], 'boss-rival-2': ['won', 'fallen', 'story'],
     'boss-rival-b': ['boss-rival-b-2', 'won', 'fallen', 'story'], 'boss-rival-b-2': ['won', 'fallen', 'story'], 'elite-smith': ['won', 'fallen'], 'fight-ash': ['won', 'fallen', 'road'],          // (plan 25)
     'boss-inkmaster': ['boss-inkmaster-2', 'won', 'fallen', 'road'], 'boss-inkmaster-2': ['won', 'fallen', 'road'],          // (plan 44)
     'boss-sixshot': ['boss-sixshot-2', 'won', 'fallen', 'road'], 'boss-sixshot-2': ['won', 'fallen', 'road'],
-    'boss-shroud': ['boss-shroud-2', 'won', 'fallen', 'road'], 'boss-shroud-2': ['won', 'fallen', 'road'], 'boss-saint': ['boss-saint-2', 'won', 'fallen', 'road'], 'boss-saint-2': ['won', 'fallen', 'road'],          // (plans 48, 49)
+    'boss-shroud': ['boss-shroud-2', 'won', 'fallen', 'road'], 'boss-shroud-2': ['won', 'fallen', 'road'], 'boss-saint': ['boss-saint-2', 'won', 'fallen', 'road'], 'boss-saint-2': ['won', 'fallen', 'road'], 'boss-asone': ['boss-asone-2', 'won', 'fallen', 'road'], 'boss-asone-2': ['won', 'fallen', 'road'],          // (plans 48, 49)
+    'boss-nobody': ['won', 'fallen', 'boss-nobody-2'], 'boss-nobody-2': ['boss-nobody-3', 'fallen'], 'boss-nobody-3': ['boss-nobody-4', 'fallen'], 'boss-nobody-4': ['won', 'fallen', 'road'],          // (plan 51)
     'boss-collector': ['boss-collector-2', 'won', 'fallen', 'road'], 'boss-collector-2': ['won', 'fallen', 'road'],          // (plan 45)
     'boss-blacksun': ['won', 'fallen'], 'boss-blacksun-sky': ['boss-blacksun-dead', 'won', 'fallen'], 'boss-blacksun-dead': ['won', 'fallen'], 'boss-blacksun-2': ['won', 'fallen', 'story'],
     'boss-sable': ['boss-sable-2', 'won', 'fallen', 'road'], 'boss-bearer': ['boss-bearer-2', 'won', 'fallen', 'lantern'], 'boss-bearer-2': ['won', 'fallen', 'lantern'], 'boss-sable-2': ['won', 'fallen', 'road'],
-    'boss-stranger': ['boss-stranger-2', 'boss-stranger-vigil', 'won', 'fallen', 'lantern'], 'boss-stranger-2': ['won', 'fallen', 'lantern'], 'boss-stranger-vigil': ['won', 'fallen', 'lantern'],          // (plan 22, stranger: the Vigil)
+    'boss-stranger': ['boss-stranger-vigil', 'won', 'fallen', 'lantern'], 'boss-stranger-vigil': ['won', 'fallen', 'lantern'],          // (plan 22, stranger: the Vigil)
     'boss-duskwing': ['boss-duskwing-2', 'won', 'fallen'], 'boss-duskwing-2': ['won', 'fallen'],
     won: ['road', 'story', 'camp'], fallen: ['ember', 'story', 'road'],
-    shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'boss-inkmaster', 'boss-sixshot', 'boss-collector', 'boss-shroud', 'boss-saint', 'story'], treasure: ['road'],
+    shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'boss-inkmaster', 'boss-sixshot', 'boss-collector', 'boss-shroud', 'boss-saint', 'boss-asone', 'story'], treasure: ['road'],
     story: ['road', 'street', 'menu'], lantern: ['road', 'camp'], ember: ['road', 'fallen'] },
 
   // (plan 41 step 5) how loud the music is under a menu that keeps the song playing: the run's menu (Tab or I) lowers

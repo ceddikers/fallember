@@ -386,14 +386,127 @@ time you look. This can start in area 1.
    - Too few eyes open (under three): the win stands. He gets up behind the word, yawns and leaves.
    - Auto-battle, level 14, 20 fights, both forms in one go: 40% timing 0 wins, 60% 0, 80% 11. At 80% he always gets back up.
    - Still to do when he goes into the game: really paying the 600 XP and 150 gold shown (placeholder amounts), and keeping them after a loss.
-4. Form 2: the pointing, its four moves, the second heal.
-5. Form 3: the black metal and its five shapes, one at a time. The third heal.
+4. Form 2: the pointing, its four moves, the second heal. **"You.", Flick, Handful approved 2026-12-13** ("yeah keep going, build borrow this and down the
+   road"). **Down the Road approved 2026-12-14 but for its end, now redone. Borrow This redone; all approved 2026-12-14** ("yeah keep going, build the second heal"). Rules js/foes/nobody2-moves.js; looks nobody2.js,
+   nobody2-borrow.js, nobody2-road.js, nobody2-more.js.
+   - Borrow This: your real equipped weapon leaves your hand and is drawn in theirs. Sword: two full swings, then a cut that hangs across the stage and
+     opens a moment later. Rapier: an N written round you, the last stroke throws you up. Bow: two knocks, then drawn with the bow on their boot. Grimoire:
+     two bops, reads a page, claps it shut in your face. Staff: blows the lantern out, lines you up and tees off. Handed back handle first.
+   - Down the Road: the collar, a signpost, a milestone, a log pile, a wall, up a cliff through two ledges and the top of it, a look at the view, and down. The road
+     is the fight's own field drawn over and over, so it works in any field. The move itself is approved; the user asked for a new end (2026-12-14): he picks you out
+     of the hole by the collar, turns, and throws you back to your spot, then jumps home. Redone 2026-12-13 (the user: "a bit disconnected once they
+     start running vertically"): your collar hangs from his real hand in every frame (drHand), and his fist is drawn over it (drGrip).
+   - Borrow This, redone 2026-12-14 (the user: "awkward tap, tap, tap"): no taps. Whole-body swings. The weapon leaves your hand from where it really is, he bends to
+     it, flips it and catches it by the grip; the same backwards when it's given back.
+   - **Three more moves built and approved 2026-12-14** (the user wanted a few more before the second heal), js/foes/nobody2-more.js:
+     - Knock Knock: two knuckles on each forehead, in a rhythm that changes each time. He walks past you and turns his back, and the same rhythm comes back for real,
+       last knock first. Black marks over each head show how many are still to come. He looks round for the last one and snaps his fingers.
+     - Borrow You: he trips one of you, takes them by the ankle, and hits the other two with them, then the road, then spins and throws them at both.
+     - Pull the Rug: he takes hold of the edge of the road and shakes it (a wave along the row, then a bigger one), then pulls it out from under everybody. You hang
+       there a moment, then land on bare ground. He flaps it flat again and pats the corner down with his boot.
+   - **The second heal built and approved 2026-12-14** ("sounds good, lets develop 2 hands kit") (js/foes/nobody2-both.js; rule at the end of nobody2-moves.js). It needs four eyes; with fewer he goes
+     down, gets up and walks off, and you've won. He catches your last hit in two fingers: the sword or rapier by its tip, the arrow (he snaps it), ice (it cracks),
+     any other spell as a flame he pinches out. The bar empties and fills while he holds it. Then the second hand comes out, black strings between his hands, a snap, "BOTH HANDS".
+     Burn and bleed can't land the last hit: they stop at 1 HP. After an ultimate or a pair move, he catches what is left of it.
+     It catches damage, not a list of moves, so new moves need nothing. `node tools/catchcheck.js` (part of tools/check.js) tries every move as the last hit; a pair move
+     has to be filmed (all ten seen 2026-12-14). Only a new look needs work: a new melee fighter's pose in HELD, a new element's colors in NB_EL (nobody2-both.js).
+     Form 3 (`nobody3`) falls back on form 2's moves for any shape whose own combo isn't built yet. Form 2 to here, level 14, 30 fights: 60% timing gets to form 3 once, 80% 24 times, 95% 30.
+   - Form 2 alone with all seven moves, level 14, 30 fights: 60% timing 2 wins, 80% 28, 95% 30.
+   - Form 2 alone with the first four: 60% timing 3 wins, 80% 29, 95% 30. Both forms back to back: 60% 0 wins, 80% 21.
+   - Film: `fight=nobody2&wait=all&bot=0&hpx=9&emove=nobBorrow&with=archer&nyou=archer` (`nyou`: whoever they have picked). Close-ups stall the film tool: one second
+     at a time, then join, each piece started 0.5 s early and those frames dropped (a piece's first frame shows him back at his own spot: the user saw it as him running back over and over).
+5. Form 3: the black metal and its five shapes, one at a time. The third heal. **Begun 2026-12-14; verdict pending on what is built so far:**
+
+   - Rules js/foes/nobody3-moves.js: `u.mem.metal` is whoever hurt him last (a blow he leaned away from, a heal, a Brace and burn don't count). His next attack uses that weapon.
+   - The metal js/foes/nobody3.js: all five shapes (sword, book, needle, bow, crook with a lantern). It stands behind him and he leans on each one differently. A new hit sinks it into a pool and the new
+     shape comes up. Point at it for a note saying what it is. His first turn in this form pulls the cloth off (No More Cloth).
+   - Too Big js/foes/nobody3-big.js (the hero's sword). He can't lift it, so he kicks it over on everyone and slides down it, a boot each | jumps on the handle and the far end throws everyone up |
+     catches it, drags it through the road and up into them, and it carries on over the top and leaves him hanging off the end. A perfect block of the stamp or the swing stops it.
+   - Form 3 alone so far, level 14, 30 fights: 60% timing 0 wins, 80% 25, 95% 30. Film: `fight=nobody3&metal=hero&emove=nobBig` (`&metal=hero,mage&mt=2` changes it at 2 s; `&bare=0`: the cloth is still on).
+   - The other four combos, on one shared kit (js/foes/nobody3-kit.js): Read It to Me (nobody3-book.js), May I? (nobody3-dance.js), Going Up (nobody3-post.js), Hang In There (nobody3-lamp.js;
+     Celestia's, because "Lights Out" is the Saint's event). One perfect block of a big blow stops each of them.
+   - The Last Cut js/foes/nobody3-cut.js: the same show as the bluff, "NAH.", he walks off, and then he really draws. His 4th turn in this form, and now and then after. It cuts the scenery too.
+   - Mine with the metal js/foes/nobody3-take.js: the metal turns into that fighter's weapon and he does your move at nearly twice the size.
+   - The third heal js/foes/nobody3-yours.js (rules: `F.nobKneel`, `nobMend`, `nobForm4`). Needs all five eyes; with fewer he walks off and you win. The open coat and the black half (`NobCoat`) stay on for form 4.
+   - Form 4 is a stand-in for now (`nobody4`): the open coat with form 3's moves, so the fight can be played to the end.
+   - Level 14, 30 fights, starting at form 3 and going on through the stand-in form 4: 60% timing 0 wins, 80% 20, 95% 30 (95% sees the third heal in 28 of 30, 80% in 11).
+   - Film of the heal: `fight=nobody3&field=mistpine&skill=1&ehp=0.00008&eyes=5&hpx=9&with=mage,duelist&move=heroChain&first=hero&metal=mage&hhp=0.3,0.12,0`. `node tools/catchcheck.js` checks both heals against every move.
 6. Form 4: the road going up, the rally, the answers, Keep Up, Over the Edge, All of It.
+   **Built 2026-12-14, the start of step 6 (film 75; sounds unheard, verdict pending): the road goes up** (`js/foes/nobody4-sky.js`). The user: "make this transition insane". It plays as the end of the third heal: coat, one boot up and quiet, the stamp, a crack round everybody's feet, the road tears off and goes up through three cloud layers and out on top with the sun behind him; it stops, everyone floats; (the world flip that came here was cut, see below); then "EVERYTHING", and it falls for all of form 4. How near the ground is shows his health, and it lands when he is beaten. The high sky is gold, not stars, so it stays apart from the Saint, the Shrouded Man and the fused boss. The sky is painted a few rows at a time from half of form 3 on.
+
+   **He changes** (2026-12-14, film 77; sounds unheard, verdict pending; `js/foes/nobody4-bloom.js`, the wings in `NobCoat` of `nobody3-yours.js`). The user on film 75: "I think the transformation could be more anime, lets make it way cooler!" Now: he holds a hand out flat, and the black he let go into the road runs back to him from every side; it shuts round him like a bud and comes up off the road while everything goes dark; it beats four times; quiet, and a line of light runs down it; ink pages, black on white and white on black; he hangs there with the coat out on both sides as two wings, over a page of speed lines; he looks at you, and his eye leaves a line; he drops, and that is the stamp. At the top he goes up in front of the sun with the wings out, looks down, and drops, and that landing is what knocks the road out of the sky. **No world flip** (film 77): the user on 76, "i dont think we need the world flip in the cutscene, just like a really cool transformation and world changing". Reduced motion skips the ink pages. Replaces the boot lifted in the quiet.
+
+   **The wings are going** (2026-12-14). The user: "i think i wanna change the final form wings as they are a bit extra, can we find some other forms or ideas". Five quieter last forms (`tools/nobody-quiet.js`, kinds nqA to nqE, sheet `secret-boss-quiet-forms.png`): 1 coat on the shoulders, 2 coat off, 3 two tails, 4 inside out, 5 the shadow. Not picked yet. They also want the change itself subtle, "woah did that just happen?": three ideas given (during his heal, with a wing-shaped shadow as a clue; in a blink; on your own hit). Not picked yet.
+
+   On those five: "Can we get some other ideas? and i dont really want his hair to change". **His hair stays as it is in every form.** Six more, drawn over the fight's own sprite (`tools/nobody-quiet2.js`, kinds nrA to nrF, sheet `secret-boss-quiet-forms-2.png`): 6 collar down, 7 both hands, 8 half of him, 9 the reflection, 10 three blades, 11 ink. Not picked yet.
+
+   The user picked **10, three blades**, and asked for more: "I want there to be a transition where he also gets an angel wing or something too? Can we have him grow the wing and levitate with the swords around him?" Four wings and a strip of how it grows (`tools/nobody-wing.js`, kinds nwA to nwD and nw0 to nw5, sheet `secret-boss-one-wing.png`): A black, B white, C black into white, D half shut. Real feathers, because the Shrouded Man's wing is steel and light and is made of the sword. Wing not picked yet.
+
+   On those: "a little bit more design like look up angeal from ff crisis core's wing or stuff like that". Looked at; what was taken is the build (a high arch, clear layers of feathers, long tips that stand apart, strays at the wrist, a small second wing under the big one), not the character. Four redrawn (`tools/nobody-wing2.js`, kinds nvA to nvD, sheet `secret-boss-one-wing-2.png`): 1 big and small, 2 black over white, 3 the curl, 4 held up. Not picked yet.
+
+   **Picked and built** (2026-12-14, film 78; sounds unheard, verdict pending). The user: "I like the held up with the blurred together feathers": the white wing held straight up, its feathers running together, with the small one under it; his three blades hang in the air round him, and he floats. His hair, coat and pockets are as they always were; half of him no longer goes black. `js/foes/nobody4-wing.js` (the wing, the blades, the floating, feathers coming down). The wing sweeps back when he attacks.
+   **How he gets it** (2026-12-14, films 81 and 82, `js/foes/nobody4-turn.js`; sounds unheard, verdict pending). The user: "i want the transition to be more epic than that", then "i want the wing sprouting to be way more epic and drawn out, just overall much more care put into it!". About 19 seconds from when he is home, after the third heal:
+   1. It goes dark. Three blades burst up through the road, one after another, over his head and down round him.
+   2. They go round faster and faster until they are a wall, cut a ring in the road, and carry him and the loose stones up. They stop dead.
+   3. Something moves under his coat. Three heaves, each bringing out more of the wing, folded, each throwing feathers and shoving the swords away. Then it forces itself half way open, shaking, and sticks.
+   4. It opens all at once, from the shoulder to the tip, as tall as the picture, and blows the dark away.
+   5. He looks at you and beats it once. Feathers go across everything. The road comes off the ground and you go up with it: past the mountains, through the clouds, out of the top.
+   6. It stops; the party leave their feet for a moment. He hangs in front of the sun with the swords standing out round him, comes down, and his bar fills. Then the road starts to fall.
+   Version 80 is kept in `docs/look/foes/secret-boss/old-change/`.
+   **The swords go round him, always, and are part of him** (2026-12-14, the user's sketch, then "make them follow his movement and they turn and adjust with him" and "maybe a bit more physics to them as they float around"; film 83). One turn in 3.6 seconds. The ring stands on his chest: it leans and turns over when he does and whips half round when he turns round. Each sword hangs a little crooked its own way, rides up and down by itself, comes along late when he moves, and swings past and back when he stops. `spots()` and `follow()` in `nobody4-wing.js`, `turns()` in `nobody4-turn.js`; the ones in front are drawn by `drawOver` in `js/view.js`.
+   Still to do: his own moves with the three blades. Until then he uses form 3's.
+
+   **The wing, the circling swords and the change are approved** (2026-12-14, films 81 to 83: "okay yeah this is it, start developing the moves").
+   **His first three moves of form 4** (2026-12-14; approved the same day: "yeah these are sick, i want like 5 more moves before the rally"; sounds unheard). One for each sword. The sword leaves the ring first, so the ring tells you what is coming, and it goes back after. Rules `js/foes/nobody4-moves.js`, shared code `nobody4-kit.js`.
+   - **Coming Through** (`nobody4-ride.js`): he rides the long sword like a surfboard, hands in his pockets, through each of you in a random order, then over the top upside down and down along all of you.
+   - **Half Each** (`nobody4-half.js`): the split sword comes apart. Two cuts each, the last one late; then a boot under the chin, four cuts in the air, and the halves shut like scissors.
+   - **Heads Up** (`nobody4-drop.js`): he kicks the heavy sword into the sky. It lands huge on your end and the road tips; he jumps on his end, you all go up, and he swats you back one at a time, then brings it down flat on everyone.
+   - He opens with the first. Stop a combo and the next one comes; let it finish and it is either of the others. Level 14, 40 fights from form 3 on: 80% timing wins 19 (48%). Form 4 alone: 28.
+   **Five more** (2026-12-14, films 87 to 91; sounds unheard, verdict pending). Rules `js/foes/nobody4b-moves.js` (a rules file must end in `-moves.js`, or the test tools never load it).
+   - **Not Looking** (`nobody4-back.js`): he yawns, turns his back on all of you and fights with the wing: slaps, a sweep along the row, and one slam that leaves its print in the road.
+   - **Take a Seat** (`nobody4-seat.js`): the three swords make a chair. He kicks at you from it, spins through all of you in it, then brings the whole chair down.
+   - **Which One?** (`nobody4-which.js`): three huge swords stand up in front of you and he is behind one. The feathers over the top say which. Then they fall on you like dominoes.
+   - **Over the Edge** (`nobody4-edge.js`): he sweeps all of you off the road and fights you on the way down, then carries you up past it and drops you back on it.
+   - **All of It** (`nobody4-all.js`): dark copies of your party come up out of the road, one for each move he has taken this fight (six at most, the newest), and one goes into him each time he does one. They hit at 0.6 of a normal Mine, and a perfect block still sends that one back. With nothing taken he claps and loses the turn.
+   - He never repeats one of his last four moves. Win rates at 80% timing: 45% from form 3, 30% for the whole fight from form 1 (40 fights each; 100% timing always wins).
+   **The rally** (2026-12-14; films 92 to 96, no verdict yet). Rules in js/foes/nobody4c-moves.js, drawn in nobody4-answer.js, nobody4-keep.js and nobody4-rally.js.
+   - **Starts** with a perfect press on the last hit of any of his combos. **Goes on** with a perfect press on the last hit of each answer. Each count is +10% damage (at most +100%), and his answers get 12% stronger.
+   - **A miss** brings a full combo at once, Keep Up the first time. Then one attack he lets go. A move that isn't an attack ends it with no punishment.
+   - **The answers:** Right Back (flies in with a knee, lands behind them, kicks), Stay (a push with one palm), Behind You (he is behind them already), Hello (nose to nose, then his forehead), No (holds their wrist, taps their face, throws them).
+   - **Keep Up:** up with one of them, through the next with the long sword, the three swords kicked at another, round everyone, the wing lifts them all, and down with all three swords. The road cracks and the evening light comes up through it.
+   - **Win rates at 80% timing:** 30% for the whole fight, 40% from form 3.
+   - Left in step 6: nothing. Next is step 7.
+   **Built 2026-12-14, the start of step 7 (films 97 to 99; sounds unheard, verdict pending): The Whole Road, and the landing.** Rules `js/foes/nobody4d-moves.js`, the places
+   `nobody4-place.js`, how it looks `nobody4-road.js`. Sky (through the road, stood on all the way down), Steppe (swung over his head by the ankle, then through the Abbey's doors), Abbey (the
+   three swords do it while he yawns, then out through the window), Mere (he skates round you, then the heavy one splits the ice), Mistpine (out of the mist from three sides, then through a
+   tree), Cliff Road (everything stops, three shoves, and up), then down on everyone with all three swords under him, and the road lands. Different from the plan: whoever breaks a place
+   stays in the fall and isn't thrown back up to the rock. He goes through all five places even if the player has not been to one: do that in step 11, with how he is found.
+   Film 100: the snaps fixed in the earlier moves.
+   **Built 2026-12-14, the end of step 7 (films 101 to 103; sounds unheard, verdict pending): how he loses and how you lose** (`js/foes/nobody4-end.js`, `F.nobFake.fin`).
+   - Left in step 7: nothing. Next is step 8, the song in four layers.
+   - For step 9: `NobEnd`'s `who` picks who gets the weapon (the last hitter; if his own move did it, whoever stopped that). It doesn't follow burn back to whoever put it there yet.
+   - For step 11: after a loss, +1 potion, and the run goes on (as `RoadEv.afterLoss` does for the other road bosses).
+   **How hard he hits** (`NOB_HARD` in `js/foes/nobody3-moves.js`): 1.4 times from form 3, 1.6 times in form 4, for "i want 80% to be at 50% win rate or lower". Level 14, auto-battle. From form 3 on (100 fights): 60% timing wins 1, 80% wins 39, 95% wins 91. The whole fight (60 fights): 80% wins 14, 95% wins 56. Part of the wins are him walking off bored, with too few eyes opened. Form 4 still uses form 3's moves, without Down the Road and Pull the Rug; run these numbers again when it has its own.
 7. The Whole Road, the landing, how they lose and how you do.
 8. The song in four layers. Sounds.
+   **Built 2026-12-14 (song 4 approved 2026-12-15, the rest pending): `js/songs/boss-nobody.js`**, four songs: boss-nobody, -2, -3, -4. How they are made is at the top of the file. No guitars: the house style is orchestra only. The files for forms 2 to 4 aren't in index.html yet (step 11), so only form 1's song can be reached there.
+   The sounds were made with each move; nobody has listened to them.
 9. The five weapons and the boons.
+   **Shapes and names approved 2026-12-15 ("perfect"): `js/weapons-nobody.js`.** Named the way he talks: One More (Ash), Read It Again (Sophie), Keep the Change (Simon), Return to Sender
+   (Tess), Go On, Then (Celestia). Black metal, the moving shine, old cloth. Only tools/weapons.html loads the file so far. Next: what they do, then who gets one, then his three boons.
+   **Built 2026-12-15 (verdict pending on the boons' names and the weapons' effects):** what the weapons do (`js/weapons-nobody-fx.js`), the three boons and what each form pays (`js/nobodyroad.js`).
 10. Outfits: the system, then one for each fighter.
+   **Built 2026-12-15 (verdict pending): `js/outfits.js`**, picture `docs/look/foes/secret-boss/outfits.png`. An OUTFIT tab on a fighter's page at the Gate, only once theirs is owned; it is put on
+   as soon as it is won. Ash: The Long Coat (his tails blow out behind him). Sophie: The Big Coat (far too big, her hands lost in the sleeves; her pink bow kept). Simon: The Coat on the Shoulders
+   (nobody's arms in it). Tess: The One With No Sleeves (grey cloth round her arms and over her mouth). Celestia: The Coat Dress (her hood down for once). Every pose looked at. Their painted portraits
+   still show the usual clothes.
 11. How you find them, the figure in the background, balance, the test bot, the checklist.
+   **Built 2026-12-15 (verdict pending): `js/scene-nobody.js`, `js/nobodyroad.js`, test page `tools/nobodymeet.html`.** All five ways were seen to work in auto-played runs. He only comes once area 2 has been
+   beaten, with all five in the party, from act 2 of area 2 on. Earned too late in a run, the meeting waits for the next one. He lies in the road, not on a rock. The Whole Road going only
+   through places the player has been needed no work: by then they have seen all of them.
+   **Balance, measured in real runs** (area 2 auto-played with rare gear and about nine boons, all four forms): 80% timing beats him 48% of the time (20 of 42), 95% timing 94% (32 of 34). Before 2026-12-15 he hit
+   less hard and 80% timing won 60% (35 of 58), which `node tools/nobodybal.js` missed: it has no boons. `NOB_HARD` is now 1.3 / 1.6 / 2.5 / 3 for the four forms, and no single hit takes more than 75% of anyone's health
+   (`NOB_MOST`). Section 10's 45% at 95% timing isn't met.
 
 This is the biggest boss so far, about the size of the Collector (plan 45). Steps 0 to 3 already make a whole small fight you can play.
 

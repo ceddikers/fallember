@@ -313,6 +313,7 @@ function autoValue(F, u, id, cmd, t, ctx) {
   if (typeof cnrAuto === 'function') v += cnrAuto(F, u, id, m, t);          // (plan 46, the Cairn) save up, and bring it down at seven
   if (typeof dmanAuto === 'function') v += dmanAuto(F, u, id, m, t);          // (plan 46, the Doorman) two cheap ones to open the door, the best one third
   if (typeof whAuto === 'function') v += whAuto(F, u, id, m, t);          // (plan 30) hit the Ember Whelp while its throat glows
+  if (typeof nobAuto === 'function') v += nobAuto(F, u, id, m, t);          // (plan 51) he leaves if he gets bored: different skills, and something big to finish on
   if (typeof sigAuto === 'function') v += sigAuto(F, u, id, m, t);          // (plan 35) the signature boons, pair boons and relics
   // Focus spent is worth something
   v -= cost * AUTO_FOCUS * autoBasic(F, u, ctx.foe);
@@ -512,4 +513,15 @@ if (!autoValue.cyl) {
     return v + free + (fill >= left ? autoHit(F, t, F.living('hero')[0]) * 3 : 0);
   };
   autoValue.cyl = true;
+}
+
+// (plan 51 section 7) THE RALLY. An ally move ends it and gives up what it has built, so nobody heals in the middle of a good one unless
+// somebody could fall; the free turn after a dropped one is when to do it.
+if (!autoValue.rally) {
+  const av51 = autoValue;
+  autoValue = function (F, u, id, cmd, t, ctx) {
+    const v = av51(F, u, id, cmd, t, ctx), R = F.rally, m = MOVES[id]; if (!R || !m || !m.ally || v <= 0) return v; const low = Math.min(...F.living('hero').map(h => h.hp / h.hpMax));
+    return R.calm ? v * 1.5 : R.n && low > 0.38 ? v * Math.max(0.3, 1 - 0.1 * R.n) : v;
+  };
+  autoValue.rally = true;
 }

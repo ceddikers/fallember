@@ -4,6 +4,215 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="secret-boss-done-2026-12-15"></a>
+## After v0.89.0: the secret boss is finished (plan 51, steps 9 to 11, 2026-12-15)
+
+The user: "perfect keep building until everything is done". Not committed. Verdicts pending.
+
+- **He is in the game.** After area 2 has been beaten, with all five in the party, from act 2 of area 2 on. Five ways: luck, an elite beaten with nothing getting through, two road bosses in one run, walking past three stops, and counting everyone at a campfire.
+  A meeting earned too late in a run waits for the next one. Until he has been met he sometimes stands far back in ordinary fights.
+- **What he pays:** each form beaten pays, even when you lose. Three boons of his, five weapons (one for whoever lands the last hit), five outfits (that fighter's, if nobody was knocked out in his last form).
+- **Outfits** (new: `js/outfits.js`): an OUTFIT tab on a fighter's page at the Gate once theirs is won. They change only how the fighter looks, in fights, scenes, the town and at the camp.
+- **Fixed: the Black Sun could go on for ever.** If he was staggered during his ultimate he stayed at 5% health and could not be beaten. Found by the auto-played runs; both runs that got stuck now finish.
+- **He hits harder.** In real runs, with boons, 80% timing beat him 60% of the time. Now it is 48% (20 of 42 fights), and 94% at 95% timing. No single hit takes more than 75% of anyone's health.
+- **Fixed: a hit's sparks were lost** when a fighter took poison or burn damage and was swapped out in the same instant (`js/view.js`).
+- `docs/look/outfit-portraits.md`: prompts for portraits in the new clothes.
+- Checked: `tools/check.js`, `tools/aitells.js`, every recording the 65 songs use is there, auto-played runs of area 2 with each of the five ways to meet him, and the first three forms in the drawn game with the outfits on, with no errors.
+
+**Check in play:** wake him up; the OUTFIT tab; "Count everyone" at a campfire.
+
+
+<a id="epic-themes-2026-12-14"></a>
+## After v0.89.0: the boss and fight themes written again (2026-12-14)
+
+The user: "much better, please use the study today to remake boss and important fight themes to be more epic".
+
+- **36 songs**: the fight songs of every place, all the elites, and every boss and rival except the six approved the same day and the secret boss. Each keeps its own tune, key and jokes.
+- **What's new in each:** the tune in three or four octaves, one low rhythm for strings, brass, piano and drums together, a slow part, a climb with a beat of silence at the top, and the whole tune back in a higher key.
+  Second songs have First Light in major with the choir.
+- **Gone:** shamisen, koto, harp, music box and marimba in fights.
+- **Not changed:** the six approved songs play the same notes as before. "Not a Sound", while the Black Sun lies there, is the old one.
+- **Files:** js/songs/epic.js is new (the shared parts). tools/songcheck.js and tools/music.html read the order of the song files from index.html.
+- **Checked:** every new song renders without an error, and nothing clips. Nobody here can hear them; the levels were measured against the approved songs.
+- **Verdict:** "sounds amazing" (2026-12-15). All 36 stay.
+
+<a id="better-orchestra-2026-12-14"></a>
+## After v0.89.0: a better orchestra, and the older songs redone on it (2026-12-14)
+
+The user: "any other higher quality instruments we can get?", then "Can we download all of these please and redo all the important music with them".
+
+- **New recordings** (VSCO 2 by Versilian Studios, CC0, 166 files): violins, violas, cellos, horns and oboe now have a soft and a loud recording of each note, so playing harder sounds
+  different and not only louder. There is one real solo violin, and a flute that swells on long notes. The piano in every song is the concert grand.
+- **What was wrong:** the game had the softest recording of every horn, cello and oboe note, even at the loudest moments, with five to fourteen notes between horn recordings.
+- **The older songs** (js/songs/renew.js): the tunes are the same. The synthetic choir is the recorded one now, harpsichord and harp runs in fights went to the violas and piano, and
+  most fight, elite and boss songs go round twice before they repeat. The second time, one violin often takes the tune first, and then everybody plays it.
+- **The six newer boss songs and the title screen's** keep their notes and play on the new recordings. Where one violin plays alone, it is a real one.
+- **Checked:** all 63 songs, 101,369 notes, play in the game without an error; no clipping. The heaviest song lost 0.009 s of sound in 45 s of play.
+- **Verdict:** "much better". The fight and boss songs were then written again (above).
+
+<a id="secret-boss-songs-2026-12-14"></a>
+## After v0.89.0: the secret boss's four songs (2026-12-14)
+
+Step 8 of plan 51 (js/songs/boss-nobody.js). His tune is First Light, whistled, and he never plays its last note.
+
+- **Form 1, "Hands in His Pockets":** the whistle and a slow drum.
+- **Form 2, "One Hand":** G minor put under the same notes. Bass and drums, then piano and violins, and a tune of his own.
+- **Form 3, "Both Hands":** C minor under them. Horns, and a part where the tune changes instrument every bar, as his metal does.
+- **Form 4, "Everything":** both of those, the whistle over the top, the choir in four places, and First Light in its own key. There, once, the last note lands.
+- **When they start:** forms 2 and 3 as their title comes up. Form 4 as the wing snaps open: its first eight seconds last until his health is back. It's quiet from the moment he catches your blow.
+- **A whistle** was made for it (tools/mkwhistle.py), not recorded or downloaded. Orchestra only, so the guitars in the plan are horns and low brass.
+- **Song 4 approved 2026-12-15**, heard over the third heal. tools/mkvideo.py films a fight with its sound. **To check:** the other three by ear.
+
+<a id="secret-boss-endings-2026-12-14"></a>
+## After v0.89.0: the secret boss's two endings (2026-12-14)
+
+Step 7 of plan 51 is built (js/foes/nobody4-end.js).
+
+- **He loses:** flat on his back, out of breath: "...Oh, that was good." He kicks himself up, it hurts, and he laughs about it. The wing stays on the road as feathers. His three swords (stuck in the road since he fell)
+  sink into the road and come up in his hand as one black bar. He walks to whoever hit him last and holds it out, and it is that fighter's weapon as they take it. He walks off
+  whistling First Light. The camera follows his footprints to where they stop, and the tune stops one note early. VICTORY waits for all of it (about 24 seconds).
+- **You lose (any form):** he walks over, crouches by whoever fell last ("Nearly. Eat something."), leaves a potion and goes. Space skips it.
+- **Fixed on the way:** in the third heal, and when he walks off bored, he walked away still facing the party. He turns round now.
+- **Not yet:** the weapon is only shown, not given (step 9). Losing doesn't yet put a potion in the pouch or keep the run going; that comes with the event he is met in (step 11).
+- **To check:** films 101 to 103, and the sounds.
+
+<a id="secret-boss-whole-road-2026-12-14"></a>
+## After v0.89.0: the secret boss's last big move, and no more snapping (2026-12-14)
+
+The user: "go" (The Whole Road), and "on those previous moves you sent make sure he isnt glitching out any time".
+
+- **No more snapping.** All thirteen of his last form's moves were played frame by frame, hit and blocked, with a script that lists anything that moves too far in one picture. Found and fixed:
+  - When a blow was blocked perfectly he slid 30 pixels off his own swords for a third of a second.
+  - When he turned round he was flipped in one frame, several times a second while spinning. Now he narrows and widens as he turns, and so do his wing and the swords in his hands.
+  - A sword leaving the ring could snap half a turn.
+  - After a sword move in All of It he was home in two frames. He walks it now.
+  - Anyone thrown or dropped could jump 60 to 80 pixels in one frame. It is spread over two or three.
+- **The Whole Road** (js/foes/nobody4d-moves.js, nobody4-road.js, nobody4-place.js): once, at a quarter of his health, about 30 seconds. He puts one of you through the road and stands on
+  their back all the way down, then goes through the Ashfall Steppe, the Lantern Abbey, the Frozen Mere, Mistpine Hollow and the Cliff Road, with a different one of you in each. Then
+  straight up, and he lands on the road hard enough to bring it down.
+- Stop the big hit of a place with a perfect press: the next place is one hit shorter, and the last blow loses a twelfth of its strength (half, for all six).
+- After it the road is on the ground. No more rally, and he leaves your moves alone.
+- **Win rates at 80% timing:** 12 of 40 whole fights (30%), 20 of 40 from the last form on.
+- **To check:** films 97 to 100, and every sound.
+
+<a id="secret-boss-rally-2026-12-14"></a>
+## After v0.89.0: the rally, and swings that fit his swords (2026-12-14)
+
+The user: "make sure the animations fit his sword", "like the all of it", and "now i want you to develop the rally".
+
+- **The swords:** the edge now leads every cut, in every form 4 move. In All of It he swings one of his own three swords, not the old metal shape. How far he
+  stands, where his hands are and how big the trails are all go by the length of that sword.
+- **The rally:** stop the last hit of his combo with a perfect press and the count starts. The next fighter goes straight in, he answers with one short move, and
+  a perfect press on that one's last hit keeps it going. Each count is +10% damage, up to +100%. His answers get 12% stronger with each count.
+- **Miss one** and he does a full combo at once: Keep Up the first time, then any of his others. After that you get one attack he won't hit back.
+- **Healing or any other move that isn't an attack** ends the rally. He does nothing about it.
+- **Five answers:** Right Back, Stay, Behind You, Hello, No. **Keep Up:** 18 to 21 hits, all over the rock, and it ends with the road cracked open.
+- **On screen:** the count is at the top left, under his eyes.
+- **The auto-battle** saves its heals for the free turn unless somebody could fall.
+- **Fixed:** on a throw's landing the hero was drawn back at their own spot for a moment.
+- **Win rates at 80% timing:** 12 of 40 for the whole fight, 16 of 40 from form 3. Perfect timing won 40 of 40.
+- **To check:** films 91 to 96, and all the sounds by ear.
+
+<a id="secret-boss-five-more-2026-12-14"></a>
+## After v0.89.0: five more moves for the secret boss's last form (2026-12-14)
+
+The user, on the first three: "yeah these are sick, i want like 5 more moves before the rally".
+
+- **New:** Not Looking, Take a Seat, Which One?, Over the Edge, All of It (plan 51, step 6 says what each does). Films 87 to 91.
+- **Over the Edge:** while there is no road under the party, their target marks fall with them and they have no shadows.
+- **Win rates at 80% timing:** 45% from form 3, 30% for the whole fight.
+- **To check:** the five films, and all the sounds by ear. He can't be met in a run yet.
+
+<a id="title-theme-2026-12-14"></a>
+## After v0.89.0: a piano theme for the title screen (2026-12-14)
+
+The user: "i want something akin to dearly beloved or to zanarkand for the opening theme song for the game to play on the title screen", and "it'd be okay to
+have a motif from beloved or zanarkand in it as a nod to it".
+
+- **First version** (C minor, the old piano): "a bit.. less depressing? and a bit higher quality? sounds like its underwater".
+- **"Before First Light"** (js/songs/opening.js), second version: E-flat major, a little faster (74), about two minutes before it repeats. One piano with a soft
+  rocking left hand and a tune that steps up and holds. Strings join, it climbs, First Light comes in whole with the violins, and it ends at rest.
+- **A real concert grand:** the Salamander Grand Piano by Alexander Holm (CC BY 3.0; credited in music/samples/CREDITS.txt), in stereo. The old piano's
+  recordings have almost no high sound, and the player darkened soft notes on top of that. In the quiet parts the clear upper sound is about 25 dB stronger.
+- **The nod:** To Zanarkand starts by dropping an octave and climbing back up the chord. This does it in the major over the opening bars and once more at the end.
+  The rest of the tune is the game's own.
+- **First Light** still plays in the opening scene and when a run comes home.
+- **Fixed:** a browser that had kept the old list of recordings played a new instrument as silence. The recordings now carry their own stamp (PACKS in js/music.js).
+- **Verdict on the second version:** "its nice, i like it".
+
+<a id="three-songs-2026-12-14"></a>
+## After v0.89.0: new music for the Shrouded Man, the Saint and the two as one, in the game's own style (2026-12-14)
+
+The user first asked for these three fights' music to be "all epic" with a choir when they change form, and after hearing that version: "it's better but
+i think i want a general rescoring, take inspiration from games like ff and kingdom hearts ... then rescore these fights entirely", and "I want this to
+be what the game does moving forward".
+
+- **All six songs are new:** new tunes, new chords. Only First Light was kept, and it is in every one of them.
+- **The house style** is written down in plan 09, section 7: a running piano all the way through, violins with long tunes, brass and organ for weight,
+  a slow start and a slow middle, and a choir that waits for the second form. Orchestra only.
+- **A real recorded choir** (twenty singers, free to use with credit: music/samples/CREDITS.txt) in place of the one made by a program.
+- **The two as one:** his tune and hers were written over nearly the same chords, so their song plays them two bars each, then both together.
+- The Saint hums her new tune in the scene before her fight.
+- **Made bigger the same day** ("find any other resources to help make the songs epic ... look up way more scores please and study them"). What was read
+  and what came of it is in plan 09, section 7. In the game: the whole low end plays one rhythm, timpani are tuned to it, big tunes are in four octaves, the bass climbs a step a bar into every big return and stops dead before it, and the second songs start and end
+  with a bar for one or two instruments alone. Tunes now sound like a section: a second player on each line, on the other side of the hall. Same tunes, same names.
+- **The choir sings legato.** The first bigger version chanted: "its very choppy ... id prefer more legato". The short notes are now long lines, every note runs
+  into the next on one breath, and held strings sit under the voices in place of hammered ones.
+- **Piano and violins lead, and the choir is rare.** "maybe we can use the choir sparingly and focus on the other instruments more, namely the piano and violin
+  and orchestra". In the three second songs the choir now sings in four places only: the first chord, the top of the climb, First Light, and the last time through.
+  Violins in two octaves with the piano on the tune have the rest, with horns and trumpets behind them. The piano plays the big tunes in the first songs too.
+- **The choir breathes.** "when it sings a note it just holds that note and transitions to the next note jarringly ... like a robot switching pitches". Phrases now
+  grow and ease, long notes swell, women and men take breaths at different times, and notes melt into each other without a slide. Violins, cellos, horns and
+  winds get a gentler version of the same.
+- **The Saint's songs and the two-as-one's, again from nothing.** "I think I want a rework on saint's and the mix, the shrouded man one is nice but too much plink plink
+  plink in saint's, can we go from the ground up". No music box, harp, harpsichord or plucked strings in any of the four. Her new tune is long and slow, on one violin, over
+  strings that rock like water, with a low heartbeat on the drums: asleep at first, racing once her eyes open. It was written to lie on top of his, so the two
+  as one now play his real tune and her real tune at the same time. She hums the new tune in her scene. His two songs are unchanged.
+- **The music no longer breaks up in busy places.** Every note had its own filter and vibrato, and the biggest bars dropped about 3 seconds of sound out of 11
+  (measured with the browser's own count). Notes now share a filter and the vibrato is written into each note: a few hundredths of a second, nearly the same as with no music. This helps every song in the game.
+- The score engine can now change speed and bar length inside a song, slow down into a pause, and start fast string notes on time. New:
+  js/songs/house.js, tools/songcheck.js, tools/mkepicchoir.py, tools/mkonsets.py.
+- **Verdict:** all six stay. The Shrouded Man's: "nice". The Saint's and the two-as-one's: "yeah this is good lets keep these".
+
+<a id="story-holes-2026-12-14"></a>
+## After v0.89.0: the story's holes, and all the dialogue in play order (2026-12-14)
+
+The user: "fix the holes and make sure dialogue flows well and naturally". Every scene, camp, event and bond talk in both areas was read in the
+order a run plays it. What didn't connect, and what it is now:
+
+- **The hole in the sky** was over the first mountain in area 1 and far away in area 2. Now they see from the top of the road that it is way past it.
+- **The Stranger** never said why he fights. At the Abbey he asks them not to close it, and afterwards they ask why he never told them. Sophie knows
+  him from the road; he taught Celestia. He still keeps what closing it does to himself.
+- **The dragon** was never mentioned before its fight. The area 2 view and the night camp now say what it is and that nobody knows how to beat it.
+- **The Hunter's scar** is set up at the shrine ("You got her right across the eye").
+- **Tess and Celestia** had no reason to be at the mine, and Simon no past. New camp talk, the first rest of act 3 (`PAIR_NIGHT`, js/camptalk.js).
+  New lore: the Tuskers wrecked Tess's village, an ember burned down Simon's theater, Celestia grew up at the Abbey.
+- **The sword talking** after the nest now depends on whether the player has heard it before (`swordTalk`, js/nest-story.js).
+- Area 2's camp remarks are about area 2 (ash, sheep, no birds), and area 1's stay in area 1.
+- **Area 1's ending showed three "picture not made yet" boxes.** Two use paintings the game already had; the last one is a new animated scene,
+  the Stranger in a room of cold swords (js/scene-vault.js, js/fields-vault.js; viewer tools/scene-ash.html?scene=abbeyVault).
+- **Approved 2026-12-14** ("yeah keep the backstory"): Simon's, Tess's and Celestia's pasts.
+- **To check:** where the hole is, the Stranger's scenes, the room of swords.
+
+<a id="one-long-night-2026-12-13"></a>
+## After v0.89.0: how you meet the two as one (2026-12-13)
+
+The user: "ok continue with the event". Plan 50, sections 1, 5 and 6.
+
+- **The odds:** meet the Shrouded Man or the Saint, and the other one is there 90% of the time at the next road stop late enough in the act. Meet
+  both, and a full moon comes up over the map, with a stop of its own before the last boss. He can be met in the Ember Hills now.
+- **New event, One Long Night** (working name): the scene, a hard fight that never ends the run, and other lines when you meet them again.
+- **New:** three boons, a charm (Half a Moon), two songs, a lesson about the two health bars.
+- **Its dialogue was remade** the same day, before, after a win, after a loss and for meeting them again: one conversation where each line answers
+  the last, and they say what they want from the party.
+- **Walking away from a road boss is a joke now** (the user: "just a kind of like silly 'hey wait where you going' type deal"). All seven call after
+  the party, each in their own way, and leaving is free. The Painter has a new third choice, "Keep walking", a picture of it (trees on their legs)
+  and her own lines the next time. Six-Shot still shoots the bottle, but it's an empty one: no item is lost. Unchanged: the Collector's toll, and
+  the Shrouded Man's "Walk past him" (the sword to block); his joke is on "Turn back". Viewers: `&go=...&after=1` counts from the choice.
+- **Fixed:** one of its bells could stop the fight with an error (a note that wasn't in the list, `saiBell`).
+- Played through by the test bot: won, lost and walked past, each back on the map with the right rewards and everyone healed.
+- **To check:** the meeting, the songs, whether the rewards are worth the fight.
+
 <a id="all-acts-balance-2026-12-13"></a>
 ## After v0.89.0: every act measured again (2026-12-13)
 

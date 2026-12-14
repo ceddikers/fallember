@@ -96,8 +96,11 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
   ],
   BACK: [
     { id: 'go', who: 'hero', mood: 'neutral', text: "We can't stop here. Sorry.", pre: 0.3 },
-    { id: 'quiet', who: 'saint', text: "That's all right. Go quietly." },
-    { id: 'come', who: 'healer', or: 'mage', mood: 'sad', text: "We'll come back for them. We will, won't we?", pre: 1.2 },
+    { id: 'wait', who: 'saint', text: "Wait, where are you going? It's bedtime." },
+    { id: 'come', who: 'mage', mood: 'flustered', text: "It's not bedtime! We haven't even had dinner!" },
+    { id: 'nap', who: 'saint', text: 'Then call it a nap.' },
+    { id: 'no', who: 'hero', mood: 'determined', text: 'No naps! Keep walking!' },
+    { id: 'grump', who: 'saint', text: "You're all going to be so grumpy later." },
   ],
   get CHOICES() {
     const w = this.past && this.past.how === 'won';
@@ -165,7 +168,7 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
   // ---------------------------------------------------------------- her
   herKeys() {
     const T = this.T, K = [], key = (t, pose, d) => { if (t < 1e6) K.push({ t, pose, in: Math.max(0.01, d) }); }, say = (id, pose) => { const i = this.li(id); if (i >= 0 && this.S[i] < 1e6) { key(this.S[i] - 0.1, 'loSit', 0.01); key(this.S[i] + 0.5, pose, 0.6); key(this.E[i] - 0.2, pose, 0.01); key(this.E[i] + 0.5, 'loSit', 0.7); } };
-    key(0, 'loSit', 0.01); say('spring', 'loTalk'); say('room', 'loTalk'); say('shout', 'loHush'); say('quiet', 'loHush'); say('shut', 'loHush'); say('gift', 'loTalk');
+    key(0, 'loSit', 0.01); say('spring', 'loTalk'); say('room', 'loTalk'); say('shout', 'loHush'); say('wait', 'loTalk'); say('nap', 'loHush'); say('grump', 'loTalk'); say('shut', 'loHush'); say('gift', 'loTalk');
     this.HK = K.sort((a, b) => a.t - b.t);
   },
   // how far she is above her place on the road
@@ -372,7 +375,7 @@ Object.assign(SOUNDS, {
   // a brazier going out: a breath, and a little hiss after it
   loOut(S, t) { S.noise(t, 0.22, { filter: 'lowpass', f0: 1400, f1: 200, gain: 0.16, attack: 0.02 }); S.noise(t + 0.08, 0.9, { filter: 'highpass', f0: 3600, f1: 5200, gain: 0.03, attack: 0.05 }); S.thump(t, { f0: 120, f1: 50, dur: 0.14, gain: 0.12 }); },
   // what she hums: the start of her song (js/songs/boss-saint.js), slowly
-  loHum(S, t) { [[440, 0, 1.2], [523.3, 1.2, 0.6], [493.9, 1.8, 1.8], [329.6, 3.7, 1.2], [392, 4.9, 0.6], [440, 5.5, 1.8]].forEach(([f, d, n]) => { S.tone(t + d, n + 0.5, { type: 'sine', f0: f, f1: f, gain: 0.035, attack: 0.18 }); S.tone(t + d, n + 0.3, { type: 'triangle', f0: f * 2, f1: f * 2, gain: 0.005, attack: 0.2 }); S.noise(t + d, n, { filter: 'bandpass', f0: f * 2, f1: f * 2, q: 6, gain: 0.006, attack: 0.2 }); }); },
+  loHum(S, t) { [[293.7, 0, 2.5], [311.1, 2.5, 0.45], [293.7, 2.95, 0.5], [392, 3.5, 2.4], [349.2, 5.9, 1.4]].forEach(([f, d, n]) => { S.tone(t + d, n + 0.5, { type: 'sine', f0: f, f1: f, gain: 0.045, attack: 0.22 }); S.tone(t + d, n + 0.3, { type: 'triangle', f0: f * 2, f1: f * 2, gain: 0.005, attack: 0.2 }); S.noise(t + d, n, { filter: 'bandpass', f0: f * 2, f1: f * 2, q: 6, gain: 0.006, attack: 0.2 }); }); },
   loNod(S, t) { S.tone(t, 0.5, { type: 'sine', f0: 196, f1: 130, gain: 0.1, attack: 0.02 }); S.noise(t, 0.3, { filter: 'lowpass', f0: 500, f1: 200, gain: 0.06, attack: 0.05 }); },
   loPat(S, t) { S.thump(t, { f0: 130, f1: 60, dur: 0.1, gain: 0.14 }); S.noise(t, 0.16, { filter: 'lowpass', f0: 1200, f1: 300, gain: 0.08, attack: 0.01 }); },
 });

@@ -628,7 +628,7 @@ const RMP = { rival: [440, 284], rivalIn: [410, 284], hero0: [128, 280], hero: [
 const RivalMeet = Object.assign(Object.create(RivalBase), {
   SCRIPT: [
     { id: 'hold', who: 'rival', mood: 'shout', text: 'Hold it! Is that an ember blade? You\'ve got one too?' },
-    { id: 'move', who: 'hero', mood: 'deadpan', text: 'Can you move?' },
+    { id: 'move', who: 'hero', mood: 'deadpan', text: 'Yeah. Can you move?' },
     { id: 'best', who: 'rival', mood: 'posing', text: 'Best sword on the mountain, right here.' },
     { id: 'deal', who: 'rival', mood: 'grin', text: 'So here\'s the deal, Matchstick. You and me, and you just have to last as long as you can.' },
     { id: 'careful', who: 'duelist', mood: 'cold', text: 'Careful, he\'s actually good. Look how light he is on his feet.' },
@@ -867,7 +867,7 @@ const RivalLost = Object.assign(Object.create(RivalBase), {
     { id: 'notbad', who: 'rival', mood: 'laughing', text: 'Ha! Not bad! You held on longer than most.' },
     { id: 'breath', who: 'hero', mood: 'hurt', text: 'You\'re not even out of breath.' },
     { id: 'nope', who: 'rival', mood: 'grin', text: 'Nope! I\'m just that good.' },
-    { id: 'drink', who: 'rival', mood: 'generous', text: 'Here, drink that. Beating the same guy twice in one day looks bad.' },
+    { id: 'drink', who: 'rival', mood: 'generous', text: 'Here, drink that. You look awful, and people are gonna think I was mean about it.' },
     { id: 'score', who: 'rival', mood: 'posing', text: 'One to nothing, Matchstick.' },
     { id: 'dots', who: 'hero', mood: 'sad', text: '...' },
     { id: 'helps', who: 'duelist', mood: 'neutral', text: 'If it helps, he beat me too. I didn\'t last as long as you did.' },
@@ -989,7 +989,7 @@ const BearerScene = Object.assign(Object.create(RivalBase), {
   FIELD: 'mere', OTHERS: ['bearerFB', 'stranger'], FOCUS: 430,
   SCRIPT: [
     { id: 'him', who: 'mage', mood: 'surprised', text: 'Wait, it\'s him. The guy with the lantern.' },
-    { id: 'found', who: 'stranger', mood: 'thankful', text: 'You found him, thank you. He has been standing in that ice for a very long time.' },
+    { id: 'found', who: 'stranger', mood: 'thankful', text: 'So this is where he was. Thank you for finding him. He has been standing in that ice for a very long time.' },
     { id: 'cold', who: 'hero', mood: 'neutral', text: 'His sword\'s cold.' },
     { id: 'is', who: 'stranger', mood: 'sad', text: 'It is. The ember in it went out a long time ago. That can happen when a bearer doesn\'t come home.' },
     { id: 'safe', who: 'stranger', mood: 'asking', text: 'May I take it somewhere safe?' },
@@ -1058,7 +1058,7 @@ const BearerScene = Object.assign(Object.create(RivalBase), {
     p.sl = 90 + C.on * (10 + 8 * Math.sin(C.gone / 20 * Math.PI));
     const q = Math.floor(t * 30) / 30; p.rHy += 0.6 * Math.sin(q * 1.4); p.lg = 0.6 + 0.06 * Math.sin(q * 1.3);
     // "You found him.": the bow of the head; the lantern lifted to look at the old bearer's face
-    p.tip += 10 * ev(t, this.S_('found') - 0.1, A('found', 'thank') + 0.2, 0.3, 0.4);
+    p.tip += 10 * ev(t, this.S_('found') - 0.1, A('found', 'Thank') + 0.2, 0.3, 0.4);
     const lift = ev(t, A('found', 'He') - 0.3, this.E_('found') + 0.1, 0.5, 0.5);
     this.toward(p, { rHx: 12, rHy: -52, sa: -30, lean: 3, tip: -10, lg: 0.85, sl: 90 }, lift);
     // down by the sword: on one knee, his hand on the frozen grip

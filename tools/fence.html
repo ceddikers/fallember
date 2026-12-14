@@ -361,6 +361,7 @@ if (Q.get('fight')) {
 }
 if (Q.get('dump')) {
   const times = Q.has('at') ? Q.get('at').split(',').map(Number) : (() => { const L = []; for (let t = num('from', 0); t <= num('to', 3) + 1e-9; t += num('every', 1 / 30)) L.push(+t.toFixed(4)); return L; })();
+  if (Q.get('after')) for (let i = 0; i < times.length; i++) times[i] += SC.T.choice + 1;          // (&after=1: seconds from the choice)
   const [cx, cy, cw, ch] = (Q.get('crop') || '0,0,1280,720').split(',').map(Number), S = num('scale', 1), W = Math.round(cw * S), H = Math.round(ch * S);
   let last = -9; const out = [];
   if (go === 'cups') { for (let u = SC.T.choice + 1.01; u < times[0] - 2; u += 1 / 60) at(u); } else if (go && !Q.get('fight') && times[0] > SC.T.choice + 1) at(SC.T.choice + 1.01);

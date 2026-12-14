@@ -38,9 +38,9 @@ const G2 = {
   tabs(who) {
     if (this.only) return [this.only];
     const od = OD_KITS[who] && OD_KITS[who].filter(id => odKnown(who, id)).length > 1;
-    return SLOTS.concat(ARTS[who] ? ['skills'] : [], od ? ['charge'] : []);
+    return SLOTS.concat(ARTS[who] ? ['skills'] : [], od ? ['charge'] : [], typeof Fits !== 'undefined' && Fits.owns(who) ? ['outfit'] : []);          // (plan 51: an outfit, once one is won: js/outfits.js)
   },
-  tabName(tab, who) { return tab === 'weapon' ? WEAPON_NAME[who].toUpperCase() : tab === 'skills' ? 'SKILLS' : tab === 'charge' ? 'ULTIMATE CHARGE' : SLOT_NAME[tab].toUpperCase(); },
+  tabName(tab, who) { return tab === 'weapon' ? WEAPON_NAME[who].toUpperCase() : tab === 'skills' ? 'SKILLS' : tab === 'charge' ? 'ULTIMATE CHARGE' : tab === 'outfit' ? 'OUTFIT' : SLOT_NAME[tab].toUpperCase(); },
 
   // ---------------------------------------------------------------- what is on each tab
 
@@ -54,6 +54,7 @@ const G2 = {
     if (tab === 'charge') return (OD_KITS[who] || []).filter(id => odKnown(who, id)).map(id => ({ odMode: id, act: () => {
       if (odModeOf(who) === id) { T.say('Already in use.'); Sfx.play('uiMove'); return; }
       odSaved().pick[who] = id; Bank.save(); Sfx.play('brace'); this.flash('od:' + id); } }));
+    if (tab === 'outfit') return [false, true].map(on => ({ fit: true, on, act: () => { if (Fits.worn(who) === on) { T.say('Already wearing it.'); Sfx.play('uiMove'); return; } Fits.wear(who, on); snd2('equip', 'brace'); this.flash('fit:' + on); } }));
     if (tab === 'skills') return this.cols(who)[T.col || 0].map(e => Object.assign({ act: () => this.actSkill(T, e) }, e));
     return [];
   },
@@ -130,6 +131,7 @@ const G2 = {
     T.col = 0; T.hold = null; T.gfirst = 0;
     const tab = T.tab;
     if (SLOTS.includes(tab)) { const w = Bank.wornPiece(tab), i = T.rows().findIndex(r => r.piece && w && r.piece.uid === w.uid); T.sel = Math.max(0, i); }
+    else if (tab === 'outfit') T.sel = Fits.worn(Bank.who) ? 1 : 0;
     else if (tab === 'charge') T.sel = Math.max(0, T.rows().findIndex(r => r.odMode === odModeOf(Bank.who)));
     else { T.sel = 0; if (!this.cols(Bank.who)[0].length) T.col = 1; }
   },
@@ -312,7 +314,7 @@ const G2 = {
     if (!n) { TK.card(x, y, W, 44, { lean: 8 }); uiWrap(T.tab === 'charge' ? 'Only one way known so far.' : 'Nothing for this slot yet. Pieces are made at the Forge.', x + 16, y + 18, W - 30, { color: HY.dim }); }
     for (let i = first; i < Math.min(n, first + fit); i++) {
       const r = rows[i], on = i === T.sel, ry = y + (i - first) * (rh + gap), k = back(open - 0.04 * (i - first), 0.22), rx = x + Math.round((1 - k) * -40);
-      const key = r.piece ? 'gear:' + r.piece.uid : r.odMode ? 'od:' + r.odMode : 'off', fl = UIA.now() - (this.flashes[key] || -9);
+      const key = r.piece ? 'gear:' + r.piece.uid : r.odMode ? 'od:' + r.odMode : r.fit ? 'fit:' + r.on : 'off', fl = UIA.now() - (this.flashes[key] || -9);
       if (on) { slab(g, rx + 3, ry + 3, W, rh, lean, '#05040a'); blade(g, rx, ry, W + 8, rh, lean, 8, steel); }
       else { slab(g, rx, ry, W, rh, lean, 'rgba(24,17,18,0.92)'); g.fillStyle = HOT[4]; g.fillRect(rx + Math.max(0, lean) + 2, ry + 3, 2, rh - 6); }
       if (fl < 0.35) { g.save(); g.globalAlpha = 1 - fl / 0.35; slab(g, rx, ry, W + 8, rh, lean, HOT[0]); g.restore(); }
@@ -326,6 +328,10 @@ const G2 = {
         const use = odModeOf(who) === r.odMode;
         uiText(OD_MODES[r.odMode].name, tx, ry + 12, { color: on ? '#ffffff' : use ? HY.gold : HY.body });
         if (use) uiText('IN USE', R, ry + 12, { color: on ? HOT[0] : HY.gold, align: 'right', track: 1 });
+      } else if (r.fit) {
+        const use = Fits.worn(who) === r.on;
+        uiText(r.on ? Fits.NAME[who] : 'Usual clothes', tx, ry + 12, { color: on ? '#ffffff' : use ? HY.gold : HY.body });
+        if (use) uiText('WEARING', R, ry + 12, { color: on ? HOT[0] : HY.gold, align: 'right', track: 1 });
       } else uiText('Take it off', tx, ry + 12, { color: on ? '#ffffff' : HY.dim });
       this.rect(rx, ry, W + 8, rh, { k: 'row', i, col: 0, key });
     }
@@ -357,7 +363,8 @@ const G2 = {
       y = uiWrap(OD_MODES[r.odMode].short, x, y, tw, { color: HY.body }) + 8;
       uiWrap(odModeOf(who) === r.odMode ? 'This is the one in use.' : 'Space or click: fill the ultimate this way instead.', x, y, tw, { color: HY.dim });
       y = Y + H - 60; uiWrap('Their ultimate costs no Focus. Its ring fills in fights and keeps its charge on a run. More ways to fill it are learned by fighting.', x, y, tw, { color: HY.faint });
-    } else if (T.tab !== 'charge') {
+    } else if (r && r.fit) Fits.card(who, r.on, X, Y, W, H, x, y, tw);
+    else if (T.tab !== 'charge') {
       TK.head('STATS', x, y); y += 12;
       const H0 = fighterWith(who, wornNow()); this.stats(x, y, tw, H0, H0);
     }
@@ -462,8 +469,9 @@ const G2 = {
     let say;
     if (sk) say = T.hold ? 'Choose the skill it takes the place of. Shift cancels.' : T.col === 0 ? 'Space or drag right to equip.' : 'Space or drag left to take off.';
     else if (tab === 'charge') say = 'How their ultimate ring fills. Space: use this one.';
+    else if (tab === 'outfit') say = 'Outfits change how they look and nothing else.';
     else say = r && r.off ? 'Take it off. The slot stays empty.' : 'Point at a piece to compare it. Space or click: equip it.';
-    const verb = sk ? (T.hold ? 'swap' : T.col === 0 ? 'equip' : 'take off') : tab === 'charge' ? 'use it' : 'equip';
+    const verb = sk ? (T.hold ? 'swap' : T.col === 0 ? 'equip' : 'take off') : tab === 'charge' ? 'use it' : tab === 'outfit' ? 'wear it' : 'equip';
     const pairs = [['ARROWS', 'choose'], ['SPACE', verb]].concat(this.only ? [] : [['Q', ''], ['E', 'tabs']], many ? [['TAB', 'fighter']] : [], [['SHIFT', T.hold ? 'cancel' : 'back']]);
     TK.foot(say, pairs, T.denyT);
   },

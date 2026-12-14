@@ -139,7 +139,7 @@ to do it again. After a loss there are more people on the road.
 turn). Keepsake **Her Blanket** (Regen for 2 turns at the start of each fight). Relic **The Night Lamp** for Celestia (MAG 28, HP 24): the last
 fighter she healed deals 20% more damage until an attack hurts them, 30% fully tempered.
 
-**Songs** (`js/songs/boss-saint.js`): "Lights Out", A minor, 6/8: the tune she hums in the scene, on piano, harp and violin. "Eyes Open" from the
+**Songs** (`js/songs/boss-saint.js`): "Lights Out", G minor: the tune she hums in the scene, on one violin over a slow heartbeat (written again 2026-12-14, plan 09 section 7). "Eyes Open" from the
 moment her eyes open: the same tune with the whole choir. First Light is in the second half of her tune.
 
 **Balance**, the usual five at 80% timing: 16 of 30 won at level 14, 19 of 30 at level 15. At 60% nobody wins; at 95%, 28 of 30 and 30 of 30.

@@ -59,7 +59,7 @@ const ClearNight = Object.assign(Object.create(Painter), {
     past: [
       { id: 'rain', who: 'mage', mood: 'surprised', text: "Okay, so, it's stopped raining again." },
       { id: 'sky', who: 'archer', or: 'duelist', mood: 'neutral', text: "It's him." },
-      { id: 'count', who: 'hero', mood: 'neutral', text: 'Same stars. Same road.' },
+      { id: 'count', who: 'hero', mood: 'neutral', text: () => (Run.s && Run.s.act === 6 ? 'Same stars. Different road.' : 'Same stars. Same road.') },
       { id: 'there', who: 'healer', or: 'mage', mood: 'worried', text: 'Stay close to me, please.' },
       { id: 'twice', who: 'duelist', mood: 'determined', text: "I've thought about that sword for nine days." },
       { id: 'heard', who: 'archer', or: 'duelist', mood: 'neutral', text: 'He knows we\'re here.' },
@@ -87,9 +87,12 @@ const ClearNight = Object.assign(Object.create(Painter), {
     { id: 'gone', who: 'archer', or: 'duelist', mood: 'surprised', text: "He's gone.", pre: 0.4 },
   ],
   BACK: [
-    { id: 'go', who: 'hero', mood: 'neutral', text: 'Not tonight.', pre: 0.3 },
-    { id: 'like', who: 'mage', mood: 'worried', text: 'Okay, so, we walk backwards and we keep smiling.' },
-    { id: 'let', who: 'archer', or: 'duelist', mood: 'neutral', text: 'He let us go.', pre: 1.6 },
+    { id: 'go', who: 'hero', mood: 'neutral', text: "Not tonight. Let's go back.", pre: 0.3 },
+    { id: 'wait', who: 'shroud', text: 'Wait.', pre: 1.1 },
+    { id: 'did', who: 'mage', mood: 'surprised', text: 'Did he just say wait?' },
+    { id: 'where', who: 'shroud', text: 'Where are you going?' },
+    { id: 'away', who: 'archer', or: 'duelist', mood: 'surprised', text: 'Away from you!' },
+    { id: 'just', who: 'shroud', text: 'You just got here.', pre: 0.5 },
   ],
   CHOICES: [
     { label: 'Go through him', sub: 'This will be a hard fight, but you keep going whether you win or lose', go: 'fight' },
@@ -103,7 +106,7 @@ const ClearNight = Object.assign(Object.create(Painter), {
     this.kinds = CN_ORDER.filter(k => here.includes(k)).concat('shroud');
     this.here = k => this.kinds.includes(k);
     this.then = then; this.sel = 0; this.go = null; this.picked = null; this.cues = {}; this.seats = {}; this.P = {}; this.bowl = null; this.heroDrawn = false; this.strokes = []; this.game = null; this.missed = false; this.fx = [];
-    this.seed = s.seed || 1;
+    this.seed = s.seed || 1; this.F0 = s.act === 6 ? 'hills' : 'ridge'; this.F1 = this.F0 + 'night';          // (plan 50: he comes to the Ember Hills too, and the rain with him)
     const past = this.past = this.pastFix !== undefined ? this.pastFix : nightPast();
     this.LINES = this.cast(past ? this.AGAIN[past.how === 'won' || past.how === 'lost' ? past.how : 'past'] : this.FIRST);
     this.plan(); this.phase = 'intro'; this.t0 = App.wall;
@@ -113,7 +116,7 @@ const ClearNight = Object.assign(Object.create(Painter), {
   // ---------------------------------------------------------------- the clock
   plan() {
     this.S = []; this.E = []; this.C = []; const T = this.T = {}, I = id => this.li(id);
-    T.walk = 0.6; T.arrive = T.walk + 150 / XR.V + 0.4; T.hush = T.arrive - 2.6; T.still = T.hush + 1.1; T.shut = T.go = T.gone = T.turn = Infinity; T.c = [];
+    T.walk = 0.6; T.arrive = T.walk + 150 / XR.V + 0.4; T.hush = T.arrive - 2.6; T.still = T.hush + 1.1; T.shut = T.go = T.gone = T.turn = T.run = Infinity; T.c = [];
     this.wait = (i, t) => {
       if (i === 0) return T.still + 0.7;
       if (i === I('sky')) { T.open = t + 0.2; return t; }
@@ -134,7 +137,7 @@ const ClearNight = Object.assign(Object.create(Painter), {
         if (i === at('ten')) { T.arm = u - 0.2; return u + 0.5; }
         if (i === at('close')) { T.c = [0, 1, 2, 3, 4].map(k => u + 0.5 + k * 0.62 + (k === 4 ? 0.3 : 0)); return T.c[1] + 0.2; }
       } else if (go === 'walk' && i === at('look')) { T.go = this.E[i - 1] - 0.4; return Math.max(u, T.go + 2.2); }
-      else if (go === 'back') { if (i === at('like')) { T.leave = this.E[i - 1] - 0.3; return u + 0.4; } }
+      else if (go === 'back') { if (i === at('wait')) T.leave = this.E[i - 1] - 0.3; if (i === at('where')) { T.turn = u - 0.1; return u + 0.8; } if (i === at('away')) T.run = u + 0.4; }
       return u;
     };
     const end = this.times(i0, t);
@@ -160,6 +163,7 @@ const ClearNight = Object.assign(Object.create(Painter), {
     const T = this.T, K = [], key = (t, pose, d, ease) => { if (t < 1e6) K.push({ t, pose, in: Math.max(0.01, d), ease }); };
     key(0, 'cnBack', 0.01); key(T.hear, 'cnBack', 0.01); key(T.hear + 0.3, 'cnHear', 0.3, 'out');
     if (this.go === 'fight') { key(T.turn, 'cnHear', 0.01); key(T.turn + 0.28, 'cnTurn', 0.28, 'in'); key(T.turn + 0.8, 'cnFace', 0.5, 'out'); key(T.c[4] - 0.05, 'cnFace', 0.01); key(T.c[4], 'cnShut', 0.05, 'in'); }
+    if (this.go === 'back') { key(T.turn, 'cnHear', 0.01); key(T.turn + 0.28, 'cnTurn', 0.28, 'in'); key(T.turn + 0.8, 'cnFace', 0.5, 'out'); }
     if (this.go === 'walk') {
       const c = T.c[4]; key(c - 0.09, 'cnHear', 0.01); key(c - 0.04, 'shPsT', 0.05, 'in'); key(c, 'shPsK', 0.04);
       const a = this.game && this.game.at; if (a && this.game.ok) { key(a + 0.34, 'shPsK', 0.01); key(a + 0.62, 'shPsT', 0.28, 'out'); key(a + 1.2, 'cnShut', 0.5); }
@@ -169,7 +173,7 @@ const ClearNight = Object.assign(Object.create(Painter), {
   },
   // how many pieces stand open, and which way he faces
   openAt(t) { let n = 5; for (const c of this.T.c) n -= smooth(clamp((t - c + 0.07) / 0.07, 0, 1)); return n; },
-  himDir(t) { const T = this.T; return this.go === 'fight' ? (t < T.turn + 0.3 ? 1 : -1) : this.go === 'walk' && t > T.c[4] - 0.09 ? -1 : 1; },
+  himDir(t) { const T = this.T; return this.go === 'fight' || this.go === 'back' ? (t < T.turn + 0.3 ? 1 : -1) : this.go === 'walk' && t > T.c[4] - 0.09 ? -1 : 1; },
   himPose(t) {
     const p = Object.assign({}, poseAt(this.HK, SHR_POSES, 'cnBack', t)), q = Math.floor(t * 12) / 12, n = this.openAt(t), still = this.go === 'walk' && t > this.T.c[0] - 0.4 && t < this.T.c[4] + 0.6 ? 0.2 : 1;
     p.fl = 1; p.T = q; p.adv = p.bk = 0; p.op = this.go === 'walk' && t > this.T.c[4] ? 0 : n; if (n < 4.9 && p.sp > 0) p.sp = lerp(CN_SHUT, p.sp, n / 5);
@@ -193,7 +197,7 @@ const ClearNight = Object.assign(Object.create(Painter), {
       if (k === 'hero' && this.game && t > T.c[4] + 1.9) return Object.assign(this.walk(t, T.c[4] + 1.9, [CNIGHT.past.hero, [470, 264], [522, 264], [546, 276], [536, 301]], XR.V * 1.3), { dir: t > T.gone - 0.4 && t < T.shut ? -1 : 1 });
       return Object.assign(n, { dir: k !== 'hero' && n.done && t > T.c[1] ? -1 : 1 });
     }
-    if (this.go === 'back') { const lag = { healer: 0, mage: 0.15, hero: 0.5, duelist: 0.3, archer: 0.7 }[k]; return Object.assign(this.walk(t, T.leave + lag, [[x, y], [x - 60, y + 5], [x - 260, y + 10]], XR.V * 0.9), { dir: t < T.leave + lag + 1.6 ? 1 : -1 }); }
+    if (this.go === 'back') { const lag = { healer: 0, mage: 0.15, hero: 0.5, duelist: 0.3, archer: 0.7 }[k]; const m = [x - 40, y + 4]; return t > T.run + lag ? Object.assign(this.walk(t, T.run + lag, [m, [x - 130, y + 8], [x - 330, y + 10]], XR.V * 1.7), { dir: -1 }) : Object.assign(this.walk(t, T.leave + lag, [[x, y], m], XR.V * 0.9), { dir: 1 }); }          // (backwards, until he speaks)
     const go = { archer: [-18, -6], duelist: [36, 6], hero: [38, 0], mage: [4, 4], healer: [0, 0] }[k];
     return Object.assign(this.walk(t, this.St('go') + 0.6 + off, [[x, y], [x + go[0], y + go[1]]], XR.V * 1.1), { dir: 1 });
   },
@@ -245,7 +249,7 @@ const ClearNight = Object.assign(Object.create(Painter), {
       const c = T.c[4], L = this.walk(t, T.go, this.pathPast('mage'), XR.V * 1.5).x; k(T.b, ...W); k(T.go + 0.8, 360, 246, 1.75); k(T.go + 5, clamp(L, 380, 490), 248, 1.75); k(T.level - 1.2, 466, 250, 1.85); k(T.level + 0.3, 468, 252, 2.5); k(c - 0.05, 468, 252, 2.75);
       if (this.game) { k(c + 0.02, 468, 250, 2.5); k(c + 0.9, 470, 250, 2.4); k(c + 2.4, 506, 248, 1.8); k(T.shut, 512, 244, 1.75); k(T.shut + 1.6, 500, 210, 1.4); }
     }
-    if (this.go === 'back') { k(T.b, ...W); k(T.leave + 1, 340, 240, 1.6); k(T.leave + 4, 440, 226, 1.5); k(T.leave + 8, 486, 222, 1.75); }
+    if (this.go === 'back') { k(T.b, ...W); k(T.leave + 1, 350, 240, 1.6); const a = this.St('wait'), d = this.St('did'); k(a - 0.3, 356, 240, 1.6); k(a + 0.6, 478, 232, 2.1); k(d - 0.2, 478, 232, 2.1); k(d + 0.7, 350, 238, 1.5); k(T.turn - 0.2, 356, 238, 1.5); k(T.turn + 1, 482, 230, 2.1); k(T.run - 0.5, 482, 230, 2.1); k(T.run + 0.4, 356, 236, 1.45); k(T.run + 2.4, 420, 236, 1.6); k(T.run + 6, 484, 236, 2.1); }
     const F = { x: lead + 46, y: 240, z: 1.7 }; K[0][1] = F; let i = K.length - 1; while (i > 0 && t < K[i][0]) i--; const a = K[i], b = K[Math.min(i + 1, K.length - 1)]; if (t < K[0][0]) return F;
     const u = a === b ? 1 : smooth((t - a[0]) / Math.max(0.01, b[0] - a[0])); return { x: lerp(a[1].x, b[1].x, u), y: lerp(a[1].y, b[1].y, u), z: lerp(a[1].z, b[1].z, u) };
   },
@@ -272,10 +276,11 @@ const ClearNight = Object.assign(Object.create(Painter), {
     const c = this.camera(t), SX = 640, SY = 324, f0 = Lens.focus, G = this.game, k = this.hole(t); if (G && t - G.at < 0.3 && t >= G.at) { const a = 3 * (1 - (t - G.at) / 0.3); c.x += a * Math.sin(t * 95); c.y += a * 0.5 * Math.sin(t * 121); }
     c.z = Math.max(c.z, 1); c.x = clamp(c.x, AW / 2 / c.z, AW - AW / 2 / c.z); c.y = clamp(c.y, SY / APX / c.z, AH - (AH - SY / APX) / c.z);
     Cam.zoom = c.z; Cam.ox = SX - VW / 2 - (c.x * APX - VW / 2) * c.z; Cam.oy = SY - VH / 2 - (c.y * APX - VH / 2) * c.z;
-    Stage.use('ridge'); Stage.use(k > 0 ? 'ridgenight' : 'ridge'); Light.amb = [0, 1, 2].map(i => lerp(FIELDS.ridge.amb[i], FIELDS.ridgenight.amb[i], k));          // (both painted before either is needed)
+    Stage.use(this.F0); Stage.use(k > 0 ? this.F1 : this.F0); Light.amb = [0, 1, 2].map(i => lerp(FIELDS[this.F0].amb[i], FIELDS[this.F1].amb[i], k));          // (both painted before either is needed)
     const sp = {}; for (const q of this.kinds) { if (q !== 'hero') this.P[q] = this.place(q, t); sp[q] = this.sprite(q, t); }
     const g = Lens.begin(); Stage.draw(g);
-    if (k > 0 && k < 0.97) Lens.chunky(q => this.outside(q, k, t, q => { q.drawImage(Stage.cache.ridge.bg, -Stage.M, -Stage.M); FIELD_ANIM.ridge.back(q, App.wall); }));
+    if (k > 0 && k < 0.97) Lens.chunky(q => this.outside(q, k, t, q => { q.drawImage(Stage.cache[this.F0].bg, -Stage.M, -Stage.M); FIELD_ANIM[this.F0].back(q, App.wall); }));
+    if (k > 0 && this.F0 === 'hills' && this.past && this.past.sky) Lens.chunky(q => { q.save(); if (k < 0.97) { q.beginPath(); this.holePath(q, k, t); q.clip(); } rnightWing(q, t, this.past.sky.slice(-CN_WING.length)); q.restore(); });          // (his stars are over any road he is on)
     const E = this.himEye(t), dark = this.go === 'fight' ? (5 - this.openAt(t)) / 5 : 0, lights = []; if (E && t > T.hear && k > 0) lights.push({ x: E.x, y: E.y, r: 40, col: SHR_LT, a: 0.25 * this.himAlpha(t) }); if (T.star && t > T.star + 0.5) lights.push({ x: CNIGHT.star[0], y: CNIGHT.star[1], r: 60, col: SHR_LT, a: 0.5 }); if (G && t >= G.at && t < G.at + 0.2) lights.push({ x: 464, y: 250, r: 120, col: [255, 226, 200], a: 0.9 * (1 - (t - G.at) / 0.2) });
     Light.build(App.wall, lights); Light.apply(g);
     const him = t > T.open + 1.9 ? this.himAlpha(t) : 0;          // (he is not there until they have looked away)

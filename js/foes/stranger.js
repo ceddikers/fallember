@@ -909,24 +909,27 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
     { pic: 'abbey-hall', desc: 'The great hall of the Lantern Abbey at night: hundreds of small paper lamps hanging in the dark under a high roof, a huge green bronze bell up in the rafters. In the middle of the stone floor the tall man in grey stands with his crooked staff and its paper lantern; three big lamps hang above him. The swordsman, the mage, the masked fencer, the archer and the hooded healer come in through the doors.',
       lines: [
         { who: 'stranger', mood: 'smile', text: 'You came all the way up. Thank you. I hoped you would, and I hoped you wouldn\'t.' },
-        { who: 'mage', mood: 'surprised', text: 'You? This is your Abbey?' },
-        { who: 'healer', mood: 'worried', text: 'You never come down to the hall. Not for anyone.' },
-        { who: 'hero', mood: 'neutral', text: 'We\'re going up.' },
-        { who: 'stranger', mood: 'sad', text: 'I know. That is the trouble. Before you go any further, would you let me show you what you are climbing toward?' },
-        { who: 'duelist', mood: 'cold', text: 'Show us with what?' },
-        { who: 'stranger', mood: 'lantern', text: 'With the only things I have. Please don\'t hold back on my account. I won\'t hold back on yours.' },
+        { who: 'mage', mood: 'surprised', text: 'It\'s you! The lantern guy! This is your Abbey?' },
+        { who: 'healer', mood: 'worried', text: 'He runs it. He taught me every song I know.' },
+        { who: 'stranger', mood: 'smile', text: 'Hello, Celestia. It is good to see you with friends.', with: 'healer' },
+        { who: 'hero', mood: 'neutral', text: 'We\'re going up to close it.' },
+        { who: 'stranger', mood: 'sad', text: 'I know, and I would like to ask you not to. Do any of you know what happens when it closes?' },
+        { who: 'archer', mood: 'determined', alt: ['duelist', 'mage', 'healer'], text: 'The monsters stop coming.' },
+        { who: 'stranger', mood: 'sad', text: 'They do. That is not the only thing that happens.' },
+        { who: 'duelist', mood: 'cold', alt: ['mage', 'healer', 'archer'], text: 'So tell us the rest.' },
+        { who: 'stranger', mood: 'lantern', text: 'When you reach it, I will tell you all of it. Until then I have to stand in your way, and I am sorry. Please don\'t hold back on my account.' },
       ] },
   ],
   strangerThanks: [
     { pic: 'abbey-after', desc: 'The Abbey hall, quieter: the three big lamps are dark, the great bell hangs still. The tall man in grey lowers his lantern and gives a small bow. The party stands breathing hard, weapons still up.',
       lines: [
-        { who: 'stranger', mood: 'thankful', text: 'Thank you. That is enough. You have shown me what I needed to see.' },
-        { who: 'mage', mood: 'surprised', text: 'Wait. That\'s it? You\'re just leaving?' },
-        { who: 'stranger', mood: 'smile', text: 'For tonight. The road up is open to you. I won\'t stand in it again until you reach the top.' },
-        { who: 'healer', mood: 'sad', alt: ['mage', 'duelist', 'archer'], text: 'Why didn\'t you ever tell us?' },
-        { who: 'stranger', mood: 'sad', text: 'Because you would have asked me to stop, and I would have had to say no to you. I didn\'t want that to be the last thing I said.' },
-        { who: 'hero', mood: 'half', text: '...Next time.' },
-        { who: 'stranger', mood: 'smile', text: 'Yes. Next time. Do get some sleep, all of you.' },
+        { who: 'stranger', mood: 'thankful', text: 'Thank you. That is enough. You are a good deal stronger than I hoped you would be.' },
+        { who: 'mage', mood: 'surprised', text: 'Wait, that\'s it? You\'re just letting us go?' },
+        { who: 'stranger', mood: 'smile', text: 'I said I would stand in your way, and I did. The road is open now. I won\'t stand in it again until you reach the end of it.' },
+        { who: 'healer', mood: 'sad', alt: ['mage', 'duelist', 'archer'], text: 'Why didn\'t you ever say you wanted it open?' },
+        { who: 'stranger', mood: 'sad', text: 'Because you would have asked me to change my mind, and I would have had to say no to you. I didn\'t want to do that.' },
+        { who: 'hero', mood: 'neutral', text: 'We\'re still going to close it.' },
+        { who: 'stranger', mood: 'smile', text: 'I know. Do get some sleep first, all of you.' },
       ] },
   ],
 });
@@ -934,26 +937,23 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
 // (2026-12-10) area 1's ending, after his thanks: the looking-back voice, the walk down, then the five at the fire in town.
 // The user: "add more transition". Pictures not made yet show as stand-ins (prompts: docs/look/cutscenes/prompts.txt).
 if (typeof CUTSCENES !== 'undefined') CUTSCENES.area1End = [
-  { pic: 'abbey-dawn', desc: 'Dawn outside the Lantern Abbey: the party of five walking down the stone steps toward the cliff road, small against the mountain, the sky pale. Far above, the burning tear in the sky.',
-    lines: [{ text: 'He just let them go. Bowed, thanked them, and walked off into the back of the Abbey like they\'d come over for dinner.' },
-      { text: 'I don\'t think any of them knew what to say on the way down. I wouldn\'t have either.' }] },
-  { pic: 'intro-wound', desc: 'Endless mountains at dusk; far above the highest peak, a burning tear in the sky.',
-    lines: [{ text: 'The hole in the sky was still up there the next morning. Nobody really expected it to be gone.' },
-      { text: 'They\'d made it to the top of the first road, though. That had never happened before. Not once.' }] },
-  { pic: 'town-fire', desc: 'Night in the nearly empty town at the foot of the cliff road: the five of them around one small fire, bowls in their hands, the forge glowing behind them.',
+  // (2026-12-14) every picture here is one the game already has; the last moment is an animated scene (js/scene-vault.js)
+  { pic: 'abbey-after', desc: 'The Abbey\'s hall, quiet: the Stranger bows to the party, one lantern in the blue dark.',
+    lines: [{ text: 'He just let them go. He bowed, thanked them, and walked off into the back of the Abbey like they\'d come over for dinner.' }] },
+  { pic: 'title', desc: 'The five of them on the heights, seen from behind, looking out at the burning tear far off past the mountains.',
+    lines: [{ text: 'From up there you could finally tell where the hole was, and it wasn\'t over our mountain at all. It was way out past it.' }] },
+  { pic: 'area.road', desc: 'The mountain road at dusk, winding down past the shrine and the lake.',
+    lines: [{ text: 'I don\'t think any of them knew what to say on the way down. I wouldn\'t have either.' },
+      { text: 'They\'d made it to the top of the road and back again, though. Nobody had ever done that before. Not once.' }] },
+  { pic: 'hearth', desc: 'Night at the Hearth in town: all five of them round the fire, with the smith and the master.',
     lines: [{ text: 'When he first left, the town had two fires lit. When he came back, there were five people around the second one.' },
-      { who: 'mage', mood: 'happy', text: 'Okay, so... we\'re going back up tomorrow, right?' },
+      { who: 'mage', mood: 'happy', text: 'Okay, so... it\'s a lot further than we thought. We\'re still going, right?' },
       { who: 'hero', mood: 'neutral', text: 'Yeah.' },
       { who: 'healer', mood: 'stern', alt: ['duelist', 'archer'], text: 'After breakfast. Everyone eats first.' },
       { text: 'Later, when the others were asleep, his sword glowed on its own for a moment. Then it went dark again. He didn\'t tell anyone.' }] },
-  // (2026-12-10) the last look: back at the Abbey, after they\'ve gone (plan 12 section 7: he keeps one ember he won\'t give
-  // up, and he collects cold swords; the player saw him take the Bearer\'s). Who is in the lantern is not said.
-  { pic: 'abbey-vault', desc: 'A small stone room at the back of the Lantern Abbey, lit by one candle. Racks of cold, dark swords line every wall, dozens of them; the frozen knight\'s sword hangs among them. On a table in the middle sits one lantern under a grey cloth. The tall old man in grey stands over it, his hand on the cloth.',
-    lines: [{ who: 'stranger', mood: 'smile', text: 'They came all the way up tonight. All five of them. Nobody has done that in a very long time.' },
-      { who: 'stranger', mood: 'sad', text: 'The boy holds his sword the way you used to. I don\'t think he knows that.' },
-      { text: 'He lifted the cloth. The lantern under it burned a deep, steady red. It wasn\'t the colour of anyone who had been in the hall that night.' },
-      { who: 'stranger', mood: 'lantern', text: 'Not yet. They aren\'t ready, and I don\'t think I am either. Rest now. I\'ll keep the light on.' }] },
 ];
+// (the paintings these two names stand for: the town's, the title's and area 1's own)
+if (typeof PORTRAIT_ART !== 'undefined') for (const [k, v] of [['area.road', 'area.road'], ['title', 'scene.title'], ['hearth', 'scene.hearth']]) if (PORTRAIT_ART[v] && !PORTRAIT_ART['scene.cs.' + k]) PORTRAIT_ART['scene.cs.' + k] = PORTRAIT_ART[v];
 if (typeof CUTSCENES !== 'undefined') for (const id of ['strangerAbbey', 'strangerThanks', 'area1End']) if (CUTSCENES[id]) CUTSCENES[id].partyOnly = true;
 if (typeof Run !== 'undefined') {
   // the first time act 3's boss is reached: his scene, then the fight
@@ -973,7 +973,7 @@ if (typeof Run !== 'undefined') {
     if (kind === 'boss' && F.over === 'won' && him && !Bank.story.abbeyThanked && CUTSCENES.strangerThanks) {
       Bank.story.abbeyThanked = true; Bank.save();
       // (2026-12-10) then the area's ending: the walk down, and the fire in town (area1End), before the reward
-      return Cutscene.play('strangerThanks', () => Cutscene.play('area1End', () => ksBaseAfter.call(this, F, kind)));
+      return Cutscene.play('strangerThanks', () => Cutscene.play('area1End', () => Cutscene.play('abbeyVault', () => ksBaseAfter.call(this, F, kind))));
     }
     return ksBaseAfter.call(this, F, kind);
   };

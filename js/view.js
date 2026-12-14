@@ -280,7 +280,11 @@ const View = {
       // (2026-12-12, plan 44) an enemy blow is shown on the one it hit. The engine has already turned a.target to the next
       // blow's one, so in moves that go from fighter to fighter the flinch and the number came up on the next fighter
       if (a && e.blow.struckU) a.target = e.blow.struckU;
+      // (2026-12-15) hurt or healed and swapped out in the same instant: its picture is still in its old place until the
+      // swap itself is shown, so it is looked up there (its number was lost before)
+      const bu = e.unit && e.unit.id < 0 ? e.unit : null, sw = bu && F.events.slice(F.events.indexOf(e) + 1).find(q => q.type === 'swap' && q.out === bu); if (sw) bu.id = sw.slot;
       try { this.on(e); this.fellBy(e); } catch (err) { if (!this.evErr) { this.evErr = 1; console.error('view event ' + e.type, err); } }
+      if (sw) bu.id = -1;
       if (a) a.target = now; }
     F.events.length = 0;
     this.lifeCues(t);          // (plan 30) each foe's own entrance and fall: their sounds and effects
@@ -886,17 +890,17 @@ const View = {
         q.fillStyle = Math.sin(ang) > 0 ? col : dim; q.fillRect(x, y, 2, 1);
       }
     };
-    const pulse = Math.floor(t * 6) % 2;
+    const pulse = Math.floor(t * 6) % 2, air = this.F.nobSky && this.F.nobSky.off, fy = v => v.y + (air ? v.lift || 0 : 0);          // (plan 51: no road under them just now, so the marks go with them)
     for (const u of A.units) {
       const v = this.of(u), now = u === A.now;
       if (!v) continue;
-      ring(v.x, v.y + 1, now ? 17 : 13, now ? 5 : 4, now ? 56 : 40, now, now ? (pulse ? '#ff6a4a' : '#ffb0a0') : '#7a1820', now ? '#a01a24' : '#4a0c12');
+      ring(v.x, fy(v) + 1, now ? 17 : 13, now ? 5 : 4, now ? 56 : 40, now, now ? (pulse ? '#ff6a4a' : '#ffb0a0') : '#7a1820', now ? '#a01a24' : '#4a0c12');
     }
     // (2026-12-11) no ring closing in on the next one: the user, "i dont want the red circle under the character to tell you
     // when the enemy hits, thats the player's job". The marks say who, never when
     if (A.whole) {
-      const vs = A.units.map(u => this.of(u)), x0 = Math.min(...vs.map(v => v.x)), x1 = Math.max(...vs.map(v => v.x)), y0 = Math.min(...vs.map(v => v.y)), y1 = Math.max(...vs.map(v => v.y));
-      ring((x0 + x1) / 2, (y0 + y1) / 2 + 2, (x1 - x0) / 2 + 26, (y1 - y0) / 2 + 9, 120, true, pulse ? '#ff5a3a' : '#e8402e', '#8a1420');
+      const vs = A.units.map(u => this.of(u)), x0 = Math.min(...vs.map(v => v.x)), x1 = Math.max(...vs.map(v => v.x)), y0 = Math.min(...vs.map(fy)), y1 = Math.max(...vs.map(fy));
+      if (!air) ring((x0 + x1) / 2, (y0 + y1) / 2 + 2, (x1 - x0) / 2 + 26, (y1 - y0) / 2 + 9, 120, true, pulse ? '#ff5a3a' : '#e8402e', '#8a1420');
     }
   },
   // Behind the fighters while the counter plays: the stage darkens, deepest at the edges.
@@ -1828,7 +1832,7 @@ const View = {
     for (const v of order) {
       if (v.alpha <= 0) continue;
       if (v.art.floats) floatShadow(g, v.x, v.y, v.p.hov, v.alpha);
-      else sprShadow(g, v.st, v.x, v.y, v.lit.sx, v.lit.sy, v.lit.sh * (1 + v.lift / 30) * v.alpha * (v.shK == null ? 1 : v.shK));          // (shK: how much floor there is under it, plan 49)
+      else sprShadow(g, v.st, v.x, v.y, v.lit.sx, v.lit.sy, v.lit.sh * (1 + v.lift / 30) * v.alpha * (v.shK == null ? 1 : v.shK) * (F.nobSky && F.nobSky.off ? 0 : 1));          // (shK: how much floor there is under it, plan 49; nobSky.off: the road is somewhere else, plan 51)
     }
     // (plan 46, the Sawyers) things that stand among the fighters, drawn in their order: { F, t0, t1, y(t), draw(q, t) }, y the floor they stand on
     const props = this.props = (this.props || []).filter(o => o.F === F && t < o.t1), put = y => { for (const o of props) if (o.seen !== t && t >= o.t0 && o.y(t) < y) { o.seen = t; Lens.chunky(q => o.draw(q, t)); } };
@@ -1840,6 +1844,7 @@ const View = {
       if (cy != null) { g.save(); g.beginPath(); g.rect(-4000, -4000, 8000, cy + 4000); g.clip(); }
       sprDraw(g, v.st, v.x, v.y + v.lift, { flip: v.flip, alpha: v.alpha, shade: v.lit.shade, rimL: v.lit.rimL, rimR: v.lit.rimR, roll: v.p && v.p.roll ? v.p.roll * D2R : 0, piv: v.p && v.p.piv });          // (plan 17: roll, a whole-body turn)
       if (cy != null) g.restore();
+      if (v.art.drawOver) Lens.chunky(q => v.art.drawOver(q, v, t));          // (plan 51) what goes round a fighter, while it is on this side of him
     }
     if (props.length) put(1e9);
   },

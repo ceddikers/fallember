@@ -173,6 +173,12 @@ const COACH = {
     'It fills up as they take turns. Four turns and it\'s full. Then she takes it back, and that\'s the hardest hit she has.',
     'Brace hands it to whoever goes next. Swapping out works too. Until she gets it back, she takes 25% more damage.',
   ] },
+  // (plan 50, the two as one) two health bars, and only the side that's turned to them can be hurt
+  twoSides: { who: 'mage', face: 'worried', title: 'TWO HEALTH BARS', urgent: true, pages: [
+    { say: "Okay, so, they're one body, but they've each got their own health bar. We can only hurt the one facing us.", at: 'foe:asone' },
+    'The one facing us attacks next, and then they turn round. Pair moves hurt both of them.',
+    'If one goes down, we get 3 of its turns to finish the other one. Then the first one gets back up! So get them both low first.',
+  ] },
   // (plan 48, the Shrouded Man) his sword stands open in five pieces, and everything they do shuts some of it
   openSword: { who: 'healer', face: 'stern', title: 'FIVE PIECES', urgent: true, pages: [
     { say: 'His sword is in five pieces, and everything we do shuts some of them. When the last one shuts, he attacks whoever shut it.', at: 'foe:shroud' },
@@ -255,7 +261,7 @@ function coachRect(at) {
 // (2026-12-10, later) the user: "i think important, new mechanics, still open". So these open on their own: the first
 // fight's commands and timing, each new member's way of fighting (ROSTER, below), the boss tricks a fight can't be won
 // without (plates, the lit blade, hot iron), a road boss's own rule (wet ink, the six rounds), the ultimate, and the bench. The rest are offered by the note.
-const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder', 'openHand', 'openSword', 'saiHalo', 'lvWheel', 'lvRisk']);
+const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder', 'openHand', 'openSword', 'saiHalo', 'twoSides', 'lvWheel', 'lvRisk']);
 const TIP_LIFE = 6, TIP_GAP = 45;
 const Coach = {
   on: null,          // { id, i, t0, f0, pages }
@@ -332,6 +338,7 @@ const Coach = {
         if (F.units.some(q => q.side === 'enemy' && !q.down && q.mem && q.mem.cqOpenHand) && has('duelist') && go('openHand')) return;          // (plan 45)
         if (F.units.some(q => q.side === 'enemy' && !q.down && q.kind === 'shroud' && q.shrOpen) && has('healer') && go('openSword')) return;          // (plan 48)
         if (F.saiHalo && has('archer') && go('saiHalo')) return;          // (plan 49)
+        if (F.units.some(q => q.side === 'enemy' && !q.down && q.kind === 'asone') && has('mage') && go('twoSides')) return;          // (plan 50)
         if (F.staticBacked && has('duelist') && go('staticBack')) return; }
       if (App.runKind === 'boss') return;          // (v0.86.0, plan 34) a boss fight keeps its one lesson for the boss's own trick
       if (Bank.story.bonds && S && (S.act || 1) > 3 && go('bonds')) return;          // (v0.70.4)

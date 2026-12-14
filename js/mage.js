@@ -383,7 +383,7 @@ ART.mage = {
       prPart(); prEll(h, 1.3, 1.2, near ? R.hand : R.handF);
     };
     arm(G.sL, G.elL, G.handL, false);
-    if (p.sb > 0.5) mageBook(G, p, lookBookR(R, Looks.of('mage')));
+    if (p.sb > 0.5 && !o.noBlade) mageBook(G, p, lookBookR(R, Looks.of('mage')));
     // the ponytail and its two white ribbon tails (white since the portraits, 2026-12-05)
     // (2026-12-05, the user: "can the ponytail be a bit more like the reference? fuller?") a second lock
     // behind it, swinging on its own timing, makes it a full, wavy mass rather than one rope

@@ -42,9 +42,11 @@
         for (const k of ALL) { const R = Levels.own(k); R.lv = LV0; R.xp = 0; for (const s of ['hp', 'str', 'mag', 'def', 'res', 'spd', 'crit']) { const g = lvAvgGain(k, s, LV0); if (g) R.gain[s] = g; } if (KIT !== 'none') START[k].forEach(id => give(k, id, KIT === 'rare' ? 2 : 0)); }
         // what a player has left over from area 1: some of each material, and embers
         if (KIT !== 'none') { for (const id in ITEMS) { const I = ITEMS[id]; if (I.from && ['tusker', 'duskwing', 'golem', 'shellbeast', 'fogfang'].includes(I.from)) Bank.items[id] = I.rar === 1 ? 6 : I.rar === 2 ? 2 : 0; } Bank.embers = 120; }
+        // (plan 51) &nob=1: area 2 cleared before, starting from act &from=2; every time he is called is noted
+        if (Q.get('nob')) { B.cleared2 = true; B.reach2 = 3; const c = nobCall, L = (window.NOBCALLS = []); nobCall = function (s, way) { const r = c(s, way); L.push([way, s.act, s.n, r]); return r; }; }
         applyArts();
       } else this.made = forge();
-      this.n++; App.area = 2; App.pickAct = null; Bank.who = 'hero'; App.seed = seed + this.n * 7919;
+      this.n++; App.area = 2; App.pickAct = Q.get('nob') ? 3 + +(Q.get('from') || 2) : null; Bank.who = 'hero'; App.seed = seed + this.n * 7919;
       Run.start(App.seed); this.from = Run.s.act;
     },
     // a run is over: note it; true = play on
@@ -53,6 +55,7 @@
       if (this.last === s) return !this.done;
       this.last = s;
       const F = R.fights[R.fights.length - 1];
+      if (window.NOBCALLS) { R.nobCalls = NOBCALLS.slice(); R.nobMet = Bank.story.nobody; R.fits = Bank.story.fits; }
       (R.runs = R.runs || []).push({ from: this.from - 3, to: s.act - 3, n: s.n, why: why || s.result, foe: s.result === 'won' ? '' : F && F.name, left: F && F.foe, lv: Levels.level('hero'), boons: (s.boons || []).length, keeps: (s.boons || []).filter(b => typeof KEEP_OF !== 'undefined' && Object.values(KEEP_OF).includes(b)).length, gold: s.gold,
         gear: ALL.map(k => wornNowOf(k).map(p => p.id + '+' + p.lv).join(',')), made: this.made, kindle: !!Bank.story.kindle, lore: ((Bank.lore || {}).archer || []).slice(), pouch: Object.assign({}, Bank.pouch), fights: R.fights.length, embers: Bank.embers, items: Object.assign({}, Bank.items), prints: Object.keys(Bank.prints) });
       if (why || s.result === 'won' || this.n >= TRIES) this.done = true;

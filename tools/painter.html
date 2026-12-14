@@ -329,10 +329,10 @@ if (Q.get('poses')) window.POSES = Q.get('poses').split(',');
 // the scene's clock is App.wall: frames are drawn at set times; the choice is taken a second after it comes up
 function at(t) {
   App.ctx.setTransform(1, 0, 0, 1, 0, 0); App.ctx.fillStyle = '#17141c'; App.ctx.fillRect(0, 0, 1280, 720);
-  if (Q.get('pic')) { uiBegin(); ['stood', 'won', 'lost'].forEach((how, i) => inkPictureDraw({ how, who: painterField(Run.s) }, 110 + i * 205, 180)); uiEnd(App.ctx); return; }
+  if (Q.get('pic')) { uiBegin(); ['stood', 'won', 'lost', 'walked'].forEach((how, i) => inkPictureDraw({ how, who: painterField(Run.s) }, 110 + (i % 3) * 205, 110 + 135 * Math.floor(i / 3))); uiEnd(App.ctx); return; }
   if (window.POSES) { App.ctx.imageSmoothingEnabled = false; POSES.forEach((n, i) => { const st = {}; ART.mage.draw(Object.assign({}, MAGE_POSES[n] || MAGE_POSES.idle), st, {}); const s = 4, x = 140 + (i % 6) * 200, y = 330 + Math.floor(i / 6) * 330; App.ctx.drawImage(st.c, 0, 0, st.w, st.h, x + st.ox * s, y + st.oy * s, st.w * s, st.h * s); }); return; }
   App.wall = t; App.uiT = t + 10; SC.t0 = 0;
-  if (go && !SC.go && t >= SC.T.choice + 1) { const w = App.wall; App.wall = SC.T.choice + 1; SC.chooseT = -9; SC.phase = 'choose'; SC.pick(go === 'stand' ? 0 : 1); App.wall = w; }
+  if (go && !SC.go && t >= SC.T.choice + 1) { const w = App.wall; App.wall = SC.T.choice + 1; SC.chooseT = -9; SC.phase = 'choose'; SC.pick(['stand', 'fight', 'walk'].indexOf(go)); App.wall = w; }
   if (SC.phase) SC.draw(App.ctx);
 }
 if (Q.get('times')) { if (go) at(SC.T.choice + 1.01); const p = document.createElement('pre'); p.id = 'times'; p.textContent = JSON.stringify({ T: SC.T, out: SC.out, L: SC.LINES.map((l, i) => [+SC.S[i].toFixed(2), +SC.E[i].toFixed(2), l.who, l.text]) }); document.body.appendChild(p); }
@@ -348,6 +348,7 @@ if (Q.get('fight')) {
 }
 if (Q.get('dump')) {
   const times = Q.has('at') ? Q.get('at').split(',').map(Number) : (() => { const L = []; for (let t = num('from', 0); t <= num('to', 3) + 1e-9; t += num('every', 1 / 30)) L.push(+t.toFixed(4)); return L; })();
+  if (Q.get('after')) for (let i = 0; i < times.length; i++) times[i] += SC.T.choice + 1;          // (&after=1: seconds from the choice)
   const [cx, cy, cw, ch] = (Q.get('crop') || '0,0,1280,720').split(',').map(Number), S = num('scale', 1), W = Math.round(cw * S), H = Math.round(ch * S);
   let last = -9; const out = [];
   if (go && !Q.get('fight') && times[0] > SC.T.choice + 1) at(SC.T.choice + 1.01);

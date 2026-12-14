@@ -10,7 +10,8 @@
 //   - SHOOT THE CUPS: the archer walks round past him. Four cups stand on posts, each further off; the fifth he throws over
 //     his shoulder as she draws. Hold the key, let go at the mark: her own draw, with her own timing window. He never turns
 //     round to look. He can hear them.
-//   - KEEP WALKING: they walk past in front of him, and he shoots a bottle off the hero's belt without looking.
+//   - KEEP WALKING: they walk past in front of him, and he shoots an empty bottle off the hero's belt without looking, so
+//     they'll stop. They go on anyway. It costs nothing.
 //   - met before: he remembers how it went (gunPast), and the post has the notches (gunNotches).
 const FNP = {
   stop: { archer: [314, 289], mage: [290, 294], hero: [266, 286], duelist: [242, 296], healer: [219, 291] },
@@ -98,8 +99,8 @@ const Fence = Object.assign(Object.create(Painter), {
     walked: [
       { id: 'quiet', who: 'mage', mood: 'worried', text: "It's the man who shot our bottle." },
       { id: 'four', who: 'sixshot', text: 'You came back! Last time you walked right by me.' },
-      { who: 'hero', mood: 'neutral', text: 'You shot at us for it.' },
-      { id: 'cold', who: 'sixshot', text: "At a bottle, and I hit it, too. Come on, one bet! First one to make the other sit down." },
+      { who: 'hero', mood: 'neutral', text: 'You shot my water bottle for it.' },
+      { id: 'cold', who: 'sixshot', text: 'And you stopped, so it worked! Come on, one bet! First one to make the other sit down.' },
     ],
   },
   BET: [
@@ -135,9 +136,11 @@ const Fence = Object.assign(Object.create(Painter), {
   ],
   WALK: [
     { id: 'no', who: 'hero', mood: 'neutral', text: "Not today. We've got a long way to go.", pre: 0.2 },
-    { id: 'fine', who: 'sixshot', text: "That's all right! Mind how you go." },
-    { id: 'hey', who: 'hero', mood: 'surprised', text: 'Hey!' },
-    { id: 'bye', who: 'sixshot', text: "That's so you'll stop next time!" },
+    { id: 'fine', who: 'sixshot', text: "Hey, wait, where are you going? We haven't even started!" },
+    { id: 'hey', who: 'hero', mood: 'surprised', text: 'Hey! That was my water bottle!' },
+    { id: 'stop', who: 'sixshot', text: 'It was empty, I could hear it! And look, you stopped!' },
+    { id: 'on', who: 'hero', mood: 'half', text: "Well, we're going again." },
+    { id: 'bye', who: 'sixshot', text: "Oh, come on! I've got nobody else to play with!" },
   ],
   // ---------------------------------------------------------------- starting
   start(s, then) {
@@ -186,12 +189,12 @@ const Fence = Object.assign(Object.create(Painter), {
       this.out = Infinity; this.len = Infinity;
       this.game = { n: 0, hits: 0, shots: [], st: 'wait', at: T.game };
     } else {
-      gunBottle(s); T.go = t + 1.6;
+      T.go = t + 1.6;
       // (walking past him, the hero about two steps beyond the post when it happens)
       const D = Math.hypot(492 - FNP.stop.hero[0], 14); T.bang = T.go + 0.3 + D / 36 + 0.1; T.go2 = T.bang + 3.0;
       this.wait = (i, u) => (i === i0 + 2 ? Math.max(u, T.bang + 0.55) : u);
       const end = this.times(i0, t);
-      T.go2 = this.En('bye') - 0.6; this.out = Math.max(end, T.go2 + 1.6); this.len = this.out + 1.0;
+      T.go2 = this.St('on') + 0.9; this.out = end + 0.3; this.len = this.out + 1.0;
     }
     this.phase = 'branch'; this.himKeys();
   },
@@ -219,7 +222,7 @@ const Fence = Object.assign(Object.create(Painter), {
     });
     const cut = t => { for (let i = K.length - 1; i >= 0; i--) if (K[i].t > t) K.splice(i, 1); };
     if (this.go === 'fight') { cut(T.down - 0.02); key(T.down - 0.01, 'gRest', 0.3); key(T.down + 0.34, 'gBrim', 0.34); key(T.down + 0.62, 'gPull', 0.28); key(T.down + 0.7, 'gPull', 0.01); key(T.down + 1.0, 'aSit', 0.3); }
-    if (this.go === 'walk') { cut(T.bang - 0.4); key(T.bang - 0.34, 'gRest', 0.1); key(T.bang - 0.06, 'gOver2', 0.28); key(T.bang, 'gOver2', 0.01); key(T.bang + 0.05, 'gKick2', 0.05, 'out'); key(T.bang + 0.3, 'gOver2', 0.22); key(T.bang + 0.9, 'gOver2', 0.01); key(T.bang + 1.3, 'gWave', 0.4); key(this.En('bye') - 0.2, 'gWave', 0.01); key(this.En('bye') + 0.3, 'gRest', 0.45); }
+    if (this.go === 'walk') { cut(T.bang - 0.4); key(T.bang - 0.34, 'gRest', 0.1); key(T.bang - 0.06, 'gOver2', 0.28); key(T.bang, 'gOver2', 0.01); key(T.bang + 0.05, 'gKick2', 0.05, 'out'); key(T.bang + 0.3, 'gOver2', 0.22); key(T.bang + 0.9, 'gOver2', 0.01); key(T.bang + 1.3, 'gThumb', 0.4); key(this.En('stop') - 0.2, 'gThumb', 0.01); key(this.En('stop') + 0.3, 'gRest', 0.45); key(this.St('bye') - 0.1, 'gRest', 0.01); key(this.St('bye') + 0.25, 'gOpen', 0.35); key(this.En('bye') + 0.2, 'gOpen', 0.01); key(this.En('bye') + 0.7, 'gRest', 0.45); }
     if (this.go === 'cups') {
       // his own cup out of the sack beside him, and a drink, while she gets her arrow out
       const a = this.St('look') - 0.1; cut(a - 0.02); key(a, 'gRest', 0.2); key(a + 0.4, 'gCup', 0.4); key(a + 1.0, 'gCup', 0.01); key(a + 1.35, 'gSip', 0.35); key(a + 1.9, 'gSip', 0.01); key(a + 2.25, 'gCup', 0.35); T.cup = a + 0.25;
@@ -569,7 +572,7 @@ Object.defineProperty(Fence, 'CHOICES', { configurable: true, get() {
   return [
     { label: 'Take his bet', sub: 'This will be a hard fight, but you keep going whether you win or lose', go: 'fight' },
     { label: 'Shoot the cups instead', sub: poor ? `You need ${CUP.bet} gold to bet` : `Bet ${CUP.bet} gold. Hit 4 of the 5 cups to win ${CUP.win}, or all 5 to win ${CUP.all}`, go: 'cups', dim: poor },
-    { label: 'Keep walking', sub: "He won't like it. You could lose an item", go: 'walk' },
+    { label: 'Keep walking', sub: 'Nothing gained, nothing lost', go: 'walk' },
   ];
 } });
 // what the post says, for whoever reads it

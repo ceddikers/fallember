@@ -241,7 +241,7 @@ ART.archer = {
     castTorso(ARCH, G, ARCH.torso, ch);
     // the far arm (the bow arm) and the bow in its hand
     arm(G.sL, G.elL, G.handL, R.shirtF, R.skinF, true);
-    lookBow(G, B, R, p);          // (v0.41.0) the bow she carries (js/weapons.js)
+    if (!o.noBlade) lookBow(G, B, R, p);          // (v0.41.0) the bow she carries (js/weapons.js)
     // her ponytail, high at the back of her head and tied with leather, then her head
     const T = CL.tail; prPart(); prChain(T, T.map((q, i) => 2.0 - i * 0.3), R.hair, 0.6);
     prPart(); prDot(T[0], R.leather.l); prDot({ x: T[0].x + 1, y: T[0].y }, R.leather.m);

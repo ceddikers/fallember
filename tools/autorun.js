@@ -12,7 +12,7 @@
   const store = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
   const done = store();
   window.autorunReport = () => store();
-  if (done.length >= N) { document.title = 'AUTORUN DONE ' + TAG + ' ' + done.length; return; }
+  if (done.length >= N) { document.title = 'AUTORUN DONE ' + TAG + ' ' + done.length; if (Q.get('dump')) { const p = document.createElement('pre'); p.id = 'runs'; p.textContent = JSON.stringify(done); document.body.appendChild(p); } return; }
   const idx = Q.has('idx') ? +Q.get('idx') + done.length : done.length, SEED = 1000 * Math.round(SKILL * 100) + idx + 1;
 
   Store.canWrite = false;
@@ -22,8 +22,10 @@
   // fights are never drawn; the game's own clock never runs
   render = () => {};
   fastForward = () => false;
+  // (plan 51) the secret boss's scenes between his forms move as they are drawn, and nothing is drawn here: straight on to the next form
+  if (typeof NobRise !== 'undefined') { NobRise.step = NobBoth.step = NobYours.step = null; const fu = fightUpdate; fightUpdate = function (F) { if (F.over) F.nobDone = true; return fu(F); }; }
   let now = 1000;
-  const R = { tag: TAG, skill: SKILL, i: idx, seed: SEED, fights: [], errs: [], stuck: [], t0: Date.now() };
+  const R = window.AUTORUN_NOW = { tag: TAG, skill: SKILL, i: idx, seed: SEED, fights: [], errs: [], stuck: [], t0: Date.now() };
   window.addEventListener('error', e => R.errs.push(String(e.message) + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
   const key = code => { padSend('keydown', code); padSend('keyup', code); };
   // (plan 36) a view error must not end a run that is never drawn: note it once and go on
@@ -65,7 +67,7 @@
           return;
         }
         for (let i = 0; i < (+Q.get('fine') || 240) && !F.over; i++) { botStep(B); F.step(); }
-        if (F.t > 1800 && !F.over) { R.stuck.push('fight too long: ' + (F.def && F.def.name)); finish('stuck'); return; }
+        if (F.t > 1800 && !F.over) { if (Q.get('halt')) return; R.stuck.push('fight too long: ' + (F.def && F.def.name)); finish('stuck'); return; }
         now += 1; frame(now);
         return;
       }
@@ -138,9 +140,11 @@
       if (him) { const w = Q.get('gunman') || (avg >= 9 ? 'fight' : Run.s.gold >= CUP.bet ? 'cups' : 'walk'); SC.sel = ['fight', 'cups', 'walk'].indexOf(w); if (SC.CHOICES[SC.sel].dim) SC.sel = 2; R.gunman = SC.CHOICES[SC.sel].go; }
       else if (RoadEv.id === 'nightman') { const w = Q.get('night') || (avg >= 14 ? 'fight' : 'walk'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.nightman = SC.CHOICES[SC.sel].go; }          // (plan 48: built for level 14; &night=fight|walk|back)
       else if (RoadEv.id === 'saintnight') { const w = Q.get('saint') || (avg >= 14 ? 'fight' : 'rest'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.saintnight = SC.CHOICES[SC.sel].go; }          // (plan 49: built for level 15; &saint=fight|rest|back)
+      else if (RoadEv.id === 'nobody') { const w = Q.get('nobody') || (avg >= 16 ? 'fight' : 'back'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.nobody = SC.CHOICES[SC.sel].go; }          // (plan 51: &nobody=fight|food|back|hands)
+      else if (RoadEv.id === 'twonight') { const w = Q.get('two') || (avg >= 15 ? 'fight' : 'back'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.twonight = SC.CHOICES[SC.sel].go; }          // (plan 50: built for level 16; &two=fight|back)
       else if (RoadEv.id === 'collector') { const w = Q.get('toll') || (avg >= 13 ? 'fight' : 'pay'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.collector = SC.CHOICES[SC.sel].go; }          // (plan 45: built for level 15; &toll=fight|pay|wood)
       else if (her) SC.sel = Q.get('painter') ? (Q.get('painter') === 'fight' ? 1 : 0) : avg >= 6 ? 1 : 0; else SC.sel = Q.get('sable') === '1' || avg >= 8 ? 0 : 1;
-      if (him || RoadEv.id === 'collector' || RoadEv.id === 'nightman' || RoadEv.id === 'saintnight') { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
+      if (him || RoadEv.id === 'collector' || RoadEv.id === 'nightman' || RoadEv.id === 'saintnight' || RoadEv.id === 'twonight' || RoadEv.id === 'nobody') { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
     }
     // (2026-12-13) a campfire's skills page: out of it again, back to Rest or Sleep
     if (App.screen === 'run' && typeof CampSkills !== 'undefined' && CampSkills.on) { CampSkills.back(); RunUI.sel = 0; }

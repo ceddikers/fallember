@@ -10,8 +10,8 @@
 // foes an act has beyond its pools: the rare runaway, the event fights and the ambusher
 const DEST_EXTRA = { 1: ['quickscale'], 2: ['hunter', 'rival', 'quickscale'], 3: ['hunter', 'sable', 'quickscale'] };
 // (plan 44) what a road boss hands over when beaten, instead of materials: all of it is found with the first win
-const ROAD_GIVES = { inkmaster: ['relic_longBrush', 'heartstone'], sixshot: ['relic_sixer', 'heartstone'], shroud: ['relic_fivePiece', 'heartstone'], saint: ['relic_nightLamp', 'heartstone'] };
-const ROAD_BOSS = { inkmaster: true, sixshot: true, shroud: true, saint: true };
+const ROAD_GIVES = { inkmaster: ['relic_longBrush', 'heartstone'], sixshot: ['relic_sixer', 'heartstone'], shroud: ['relic_fivePiece', 'heartstone'], saint: ['relic_nightLamp', 'heartstone'], asone: ['relic_halfMoon', 'heartstone'] };
+const ROAD_BOSS = { inkmaster: true, sixshot: true, shroud: true, saint: true, asone: true };
 const destDrops = k => dropsOfFoe(k).concat(ROAD_GIVES[k] || []);
 const destGot = (k, i) => { const s = Bank.seen[k]; return !!(s && ((s.drops && s.drops[i]) || ((ROAD_GIVES[k] || []).includes(i) && s.felled))); };
 const destItem = i => (ITEMS[i].gear ? GEAR[ITEMS[i].gear].name : ITEMS[i].name);

@@ -1,92 +1,43 @@
 'use strict';
-// BOSS · THE FROZEN BEARER (plan 22, 2026-12-07). His own theme, in two parts, the change coming with his world.
-// He is a bearer from long ago, frozen into the mere, so the tune is First Light (js/songs/title.js), the bearers'
-// song, held in ice: in D minor, slow and enormous.
-// Phase 1, "The Long Winter": D minor, 4/4, 66. The tune two octaves down on tuba and double basses, as heavy as the
-// giant. Over it the ice: a music box and glockenspiel turning the same five notes, high and out of step with the
-// beat, like something creaking; the cellos tremble under it. The timpani roll like ice settling, a gong on the
-// first beat of each phrase. In the second half the horns take the tune and the low choir comes in under them.
-// Phase 2, "Under the Ice": from The Mere Gives Way (js/music.js), the same key, 104. Heard through the ice: the whole
-// song runs through a low-pass (S.muffle in js/score.js), so the strings' sixteenths and the horns arrive soft and
-// far off, and the drums come through as thuds you feel more than hear. The harp turns the chords like light moving
-// on the water; the choir holds the tune, slow, over all of it.
+// BOSS · THE FROZEN BEARER (plan 22). Written again 2026-12-14. He carried the light once and the mere froze him, so his tune is First Light in D minor, slow, as heavy as he is.
+// Phase 1, "The Long Winter", 66: a drum, a low note, and one violin a long way off. THE GIANT: the tune two octaves down on every low instrument, with the whole orchestra landing on the first beat. THE LONG
+// WINTER: the horns take it and the violins answer. THE ICE GIVES: strings rocking in sixteenths, four bars of climb, and the tune in F minor from top to bottom, with the organ.
+// Phase 2, "Under the Ice", from The Mere Gives Way: 112. You hear it through water at first (muffle, an edge taken off and no more). The choir has the tune, then the brass; then First Light the way it was before
+// he froze, in F major; then E minor.
 (() => {
-const { seq, arp, pads, drums, hit, rise, impact } = Mu;
-const BRASS = { attack: 0.06, release: 0.6, vib: 6 };
-const LOW = { attack: 0.15, release: 1.1, vib: 8 };
-
-// his chords: [bass, middle]. D minor, the A major of harmonic minor for its V
-const CH = {
-  Dm: ['D2', 'F3 A3 D4'], 'A/C#': ['C#2', 'E3 A3 C#4'], Bb: ['Bb1', 'F3 Bb3 D4'], Gm: ['G1', 'G3 Bb3 D4'],
-  'Dm/F': ['F1', 'F3 A3 D4'], A: ['A1', 'E3 A3 C#4'],
-};
-const mids = hs => hs.map(n => CH[n][1]), lows = hs => hs.map(n => CH[n][0]);
-const PH = ['Dm', 'A/C#', 'Bb', 'Dm', 'Gm', 'A', 'Dm/F', 'A'];
-// First Light, in D minor (written an octave or two up; each part sets its own octave)
-const TUNE = 'F5.4 E5.2 D5.2 A4.8 | E5.4 D5.2 C#5.2 A4.8 | D5.4 C#5.2 Bb4.2 F5.6 E5.2 | D5.12> r.4 | '
-  + 'G5.4 F5.2 E5.2 Bb4.8 | C#5.4 D5.2 E5.2 A5.8 | F5.6 E5.2 D5.4 Bb4.4 | C#5.12> r.4';
-// the ice: five notes, mostly three sixteenths apart against the beat's four, so they never sit quite on it
-const ICE = 'A6.3 E6.3 F6.3 D6.3 C#6.4 | A6.3 E6.3 F6.3 D6.3 C#6.4';
-const ice = (bars, dyn = 'pp') => Array.from({ length: Math.ceil(bars / 2) }, (_, i) => [
-  ...seq(dyn + ' ' + ICE, 'gmmbox', i * 2, { release: 1.2 }),
-  ...seq(dyn + ' ' + ICE, 'glock', i * 2, { release: 1.0, oct: -1, v: 0.6 }),
-]).flat();
-const strings = (hs, dyn, tr = 0) => [
-  ...pads(mids(hs), 'vctrem', 0, { dyn, swell: 1, attack: 0.6, release: 1.2, oct: -1, tr }),
-  ...pads(lows(hs), 'cb', 0, { dyn, swell: 0, attack: 0.4, release: 1.4, tr }),
-];
-// the ice settling: a long timpani roll, swelling, every other bar
-const settle = (bars, dyn = 'mp') => Array.from({ length: Math.ceil(bars / 2) }, (_, i) => hit('timproll', 0, i * 2 + 1, 8, dyn));
-
-const MIX = { tuba: 0.4, cb: 0.34, vctrem: 0.24, gmmbox: 0.22, glock: 0.16, horn: 0.36, gmoohs: 0.26, gmchoir: 0.3, timp: 0.38,
-  timproll: 0.3, gong: 0.28, harp: 0.3, vlnspic: 0.26, vcspic: 0.26, tbn: 0.3, taiko: 0.4, odaiko: 0.42, bdrum: 0.3, cym: 0.2, crash: 0.22, vln: 0.3 };
-
-SONGS['boss-bearer'] = {
-  title: 'BOSS · THE FROZEN BEARER', name: 'The Long Winter', info: 'D minor · 4/4 · 66 bpm · First Light frozen: tuba and basses two octaves down, music box and glockenspiel turning against the beat, trembling cellos, timpani, gong, horns, low choir · phase 2: Under the Ice',
-  bpm: 66, loop: 1, hard: true, cut: true, p2: 'boss-bearer-2', mix: MIX, gain: 1.3,
+const E = Epic, H = House, { seq, drums, hit, impact, rise } = Mu, { prog } = H, L = E.LIGHT[16];
+const A = 'Dm A/C# Bb Dm/A Gm A Dm/F A7', TUNE = 'F5.4 E5.2 D5.2 A4.8 | E5.4 D5.2 C#5.2 A4.8 | D5.4 C5.2 Bb4.2 F5.6 E5.2 | D5.16> | G5.4 F5.2 E5.2 Bb4.8 | C#5.4 D5.2 E5.2 A5.8 | F5.6 E5.2 D5.4 A4.4 | C#5.16<';
+const REPLY = 'r.8 A5.4 F5.4 | r.8 G5.4 E5.4 | r.8 Bb5.8 | A5.6 G5.2 F5.4 E5.4 | r.8 D6.8 | E6.8 C#6.8 | D6.8 F6.8 | E6.16<';
+const STEP = '9.......9.......', LAND = 'R.......r.....r.|R.......r...r.r.';
+const down = (o = {}) => [...drums(o.more ? '9.....6.9...6.6.' : '9.......6.......', 'odaiko', 0, 8, { v: 0.62 }), ...drums('9...............', 'bdrum', 0, 8, { v: 0.6 }), ...(o.more ? drums('....4...7...4.45', 'taiko', 0, 8, { v: 0.5 }) : []), hit('gong', 0, 0, 0, 'f'), hit('gong', 0, 4, 0, 'mf'), ...[1, 3, 5].map(b => hit('timproll', 0, b, 8, 'mf')), hit('timproll', 1, 7, 0, 'f')];
+const giant = (tr, o) => { const P = prog(A, { tr }); return [...E.play(TUNE, o.who, { tr }), ...H.riff(P, 0, LAND, { v: 0.9, piano: 1 }), ...H.hammer(P, 0, '9...............', { v: 0.8, mid: 70 }), ...H.low(P, 'organped', 0, { lo: 26, dyn: 'f', attack: 0.1 }), ...H.low(P, 'cb', 0, { lo: 28, dyn: 'f' }), ...H.bow(P, 0, { attack: 0.3 }), ...down(o), ...(o.organ ? H.pad(P, 'organ', 0, { mid: 60, dyn: 'f' }) : [])]; };
+SONGS['boss-bearer'] = E.song({
+  title: 'BOSS · THE FROZEN BEARER', name: 'The Long Winter', info: 'D minor, then F minor · 4/4 · 66 bpm · First Light in the minor, two octaves down on every low instrument, then horns, violins, organ · phase 2: Under the Ice',
+  bpm: 66, p2: 'boss-bearer-2', gain: 0.82,
   sections: [
-    // the mere: the ice alone, and a low D under it
-    { name: 'THE MERE', bars: 2, build: () => [...ice(2, 'p'), ...seq('p D1+D2.32>', 'cb', 0, { release: 1.6 }), hit('gong', 0, 0, 0, 'mp')] },
-    { name: 'THE GIANT', bars: 8, build: () => [
-      ...ice(8), ...strings(PH, 'p'), ...settle(8),
-      ...seq('mf ' + TUNE, 'tuba', 0, { ...LOW, oct: -2 }), ...seq('mp ' + TUNE, 'cb', 0, { ...LOW, oct: -2, v: 0.8 }),
-      hit('gong', 0, 4, 0, 'mp'), ...drums('9...............', 'timp', 0, 8, { v: 0.4 }),
-    ] },
-    { name: 'THE LONG WINTER', bars: 8, build: () => [
-      ...ice(8, 'p'), ...strings(PH, 'mp'), ...settle(8, 'mf'),
-      ...seq('f ' + TUNE, 'horn', 0, { ...BRASS, oct: -1 }),
-      ...seq('mf ' + TUNE, 'tuba', 0, { ...LOW, oct: -2 }),
-      ...pads(mids(PH), 'gmoohs', 0, { dyn: 'mp', swell: 1, attack: 0.7, release: 1.4, oct: -1 }),
-      ...drums('9.......9.......', 'timp', 0, 8, { v: 0.45 }),
-      hit('cym', 0, 0, 0, 'mp'), hit('gong', 0, 4, 0, 'mf'), hit('timproll', 0, 7, 0, 'f'),
-    ] },
+    { name: 'THE MERE', bars: 2, build: () => { const P = prog('Dm Bb,A'); return [...H.solo('mf F5.4 E5.2 D5.2 A4.8 | r.16', 0), ...H.pad(P, 'vctrem', 0, { mid: 50, dyn: 'mp', swell: 1, attack: 0.8 }), ...H.low(P, 'cb', 0, { lo: 26, dyn: 'f', attack: 0.4 }), ...H.low(P, 'organped', 0, { lo: 26, dyn: 'mf', attack: 0.5 }), ...H.low(P, 'piano', 0, { lo: 26, dyn: 'f', release: 1.5 }), ...drums('9.......6.......|9...6...9.9.9999', 'odaiko', 0, 2, { v: 0.5 }), hit('gong', 0, 0, 0, 'mf'), hit('timproll', 1, 1, 0, 'f')]; } },
+    { name: 'THE GIANT', bars: 8, build: () => giant(0, { who: 'tuba-2*1.2 tbn-2*1.1 vc-2*1.2 cb-2 bassoon-1 horn-1*.7 piano-2 piano-1*.8' }) },
+    { name: 'THE LONG WINTER', bars: 8, build: () => [...giant(0, { who: 'horn-1*1.2 tbn-2*.9 vla-1*1.2 vc-2 piano-1 piano-2*.8', more: 1 }), ...E.play(REPLY, 'vln vln-1*.8 oboe-1*.6 flute*.6', { dyn: 'f' })] },
+    { name: 'THE ICE GIVES', bars: 8, build: () => { const P = prog('Bb C Am Dm Gm C F A7'), T = 'D6.6 C6.2 Bb5.4 F5.4 | E6.6 D6.2 C6.4 G5.4 | C6.4 A5.4 E6.8< | F6.8 E6.4 D6.4 | Bb5.4 D6.4 G5.8< | G5.6 F5.2 E5.4 C5.4 | F5.12 E5.4 | E5.8 C#5.8'; return [...H.run(P, 'vlaspic', 0, { mid: 63, dyn: 'f' }), ...H.run(P, 'piano', 0, { mid: 67, dyn: 'mf' }), ...E.play(T, 'vln-1 vln*.8 flute*.7 vc-2 horn-2'), ...H.bow(P, 0), ...H.low(P, 'cb', 0, { lo: 28, dyn: 'f' }), ...H.low(P, 'tuba', 0, { lo: 34, dyn: 'mf' }), ...H.pad(P, 'tbn', 0, { mid: 54, dyn: 'mf' }), ...down({ more: 1 })]; } },
+    { name: 'THE CLIMB', bars: 4, build: () => E.climb('four', 5, { hit: '9.9.9.9.9.9.9.9.' }) },
+    { name: 'THE GIANT, IN F MINOR', bars: 8, build: () => { const P = prog(A, { tr: 3 }); return [...giant(3, { who: E.WHO.all + ' tuba-3 piano piano-1 piano-2*.7', organ: 1, more: 1 }), ...E.play(REPLY, 'vln-1*.8 vla-1', { tr: 3, dyn: 'f' }), ...H.run(P, 'vlaspic', 0, { mid: 64, dyn: 'f', v: 0.8 }), hit('crash', 1, 0, 0, 'ff'), hit('crash', 1, 4, 0, 'f')]; } },
   ],
-};
+});
 
-// phase 2: under the ice, everything heard through it
-SONGS['boss-bearer-2'] = {
-  title: 'BOSS · THE FROZEN BEARER · PHASE 2', name: 'Under the Ice', info: 'D minor · 4/4 · 104 bpm · heard through the ice (a low-pass on the whole song): harp, strings in sixteenths, horns, deep drums, the choir holding the tune',
-  bpm: 104, loop: 1, hard: true, mix: MIX, gain: 1.6, muffle: 900,
-  rise: { bars: 2, build: () => rise('D2', 2) },
+// ---------------------------------------------------------------- phase 2
+const DRIFT = 'R.....r.R.....r.', DROWN = 'R..r..R.r.R.r.rr';
+const form = (tr, o) => { const P = prog(A, { tr }); return [...E.bed(P, { riff: DROWN, run: 'vlaspic:62', kit: 'drive', weight: 1, ...o }), ...E.play(TUNE, o.who, { tr }), ...H.grand(TUNE, P, 0, { tr, oct: o.oct || 0 })]; };
+SONGS['boss-bearer-2'] = E.song({
+  title: 'BOSS · THE FROZEN BEARER · PHASE 2', name: 'Under the Ice', info: 'D minor, F major, then E minor · 4/4 · 112 bpm · heard through water · rocking strings, choir in three places, all the brass, piano, organ',
+  bpm: 112, cut: false, gain: 0.95, muffle: 3200, rise: { bars: 2, build: () => rise('D2', 2) },
   sections: [
-    { name: 'THE DROP', bars: 1, build: () => [...impact('D2', 0, { skip: ['crash', 'cym'] }), ...seq('f D3+F3+A3.16>', 'gmchoir', 0, { attack: 0.2, release: 1.4 })] },
-    { name: 'UNDER THE ICE', bars: 8, build: () => [
-      ...arp(mids(PH), [0, 1, 2, 3, 2, 1, 0, 1], 'harp', 0, { every: 2, dyn: 'mf' }),
-      ...arp(lows(PH), [0, 0, 0, 0, 0, 0, 0, 0], 'vcspic', 0, { every: 2, dyn: 'mf', oct: 1 }),
-      ...seq('mf ' + TUNE, 'gmchoir', 0, { attack: 0.3, release: 1.2, oct: -1 }),
-      ...pads(lows(PH), 'cb', 0, { dyn: 'mf', swell: 0, attack: 0.2, release: 1.2 }),
-      ...drums('9.......6.....6.|9.......9...6...', 'odaiko', 0, 8, { v: 0.7 }),
-      hit('timproll', 0, 7, 8, 'mf'),
-    ] },
-    { name: 'THE DROWNED FORM', bars: 8, build: () => [
-      ...arp(mids(PH), [0, 1, 2, 1, 0, 1, 2, 1], 'vlnspic', 0, { every: 2, dyn: 'f', oct: 1 }),
-      ...arp(lows(PH), [0, 0, 0, 0, 0, 0, 0, 0], 'vcspic', 0, { every: 2, dyn: 'f', oct: 1 }),
-      ...seq('f ' + TUNE, 'horn', 0, { ...BRASS, oct: -1 }), ...seq('mf ' + TUNE, 'tbn', 0, { ...BRASS, oct: -2 }),
-      ...pads(mids(PH), 'gmoohs', 0, { dyn: 'mf', swell: 1, attack: 0.5, release: 1.2 }),
-      ...pads(lows(PH), 'tuba', 0, { dyn: 'mf', swell: 0, attack: 0.1, oct: 1 }),
-      ...drums('9.....6.9...6...|9.....6.9.6.9.6.', 'taiko', 0, 8, { v: 0.6 }), ...drums('9...............', 'odaiko', 0, 8, { v: 0.7 }),
-      hit('gong', 0, 0, 0, 'f'), hit('timproll', 0, 7, 0, 'f'),
-    ] },
+    { name: 'THE DROP', bars: 2, build: () => { const P = prog('Dm Bb,A'); return H.hush([...impact('D2', 0, { v: 1.1 }), ...H.sing('ff F5.16 | F5.8 E5.8', P, 0, { parts: 3, vow: 'a' }), ...H.low(P, 'organped', 0, { lo: 26, dyn: 'ff' }), ...H.riff(P, 0, 'R...............|R.......R.R.RRRR'), hit('timproll', 1, 1, 0, 'ff')], 30); } },
+    { name: 'UNDER THE ICE', bars: 8, build: () => { const P = prog(A); return [...E.bed(P, { riff: DRIFT, brass: 0, wave: 62, kit: 'half', weight: 1, crash: 'f' }), ...H.sing('ff ' + TUNE, P, 0, { parts: 2, vow: 'oa' }), ...E.play(TUNE, 'vc-1 horn-1*.8 vln*.6', { dyn: 'f' })]; } },
+    { name: 'THE DROWNED FORM', bars: 8, build: () => form(0, { who: E.WHO.brass + ' vc-2 tuba-3', oct: -1, crash: 'ff' }) },
+    { name: 'THE DROWNED FORM, WITH VIOLINS', bars: 8, build: () => [...form(0, { who: 'horn-1 tbn-2*.9 vla-1*1.2 vln', fill: true, organ: 1 }), ...E.play(REPLY, 'vln vln-1*.8 flute*.8', { dyn: 'ff' })] },
+    { name: 'BEFORE THE ICE', bars: 8, build: () => { const P = prog(L.TP, { tr: 2 }); return [...impact('F1', 0, { v: 0.8 }), ...E.bed(P, { riff: 'R..r..R.R..r..r.', brass: 0, wave: 65, weight: 1, organ: 1, kit: 'half', fill: true, crash: 'ff' }), ...E.play(L.T, E.WHO.all, { tr: 2 }), ...H.grand(L.T, P, 0, { tr: 2 }), ...H.sing('ff Bb4.16 | Bb4.16 | G4.8 G5.8 | Eb5.16 | C5.16 | D5.16 | Bb4.16 | D5.16<', P, 0, { tr: 2, parts: 2, vow: 'ao' })]; } },
+    { name: 'THE CLIMB', bars: 8, build: () => E.climb('half', 4) },
+    { name: 'THE DROWNED FORM, HIGHER', bars: 8, build: () => [...form(2, { who: E.WHO.all, organ: 1, fill: true, crash: 'ff' }), ...H.sing('ff ' + TUNE, prog(A, { tr: 2 }), 0, { tr: 2, parts: 2, vow: 'ao' }), hit('gong', 1, 0, 0, 'f')] },
   ],
-};
+});
 })();

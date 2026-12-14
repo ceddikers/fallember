@@ -623,10 +623,11 @@ if (typeof CAMP_SCENES !== 'undefined') {
 // sky. Each of them does what they do when they're nervous: the healer cooks, the girl reads her notes, the archer
 // counts, the duelist talks, the hero goes quiet.
 const NIGHT_BEFORE = [
-  { who: 'healer', mood: 'smile', text: 'There\'s a second pot coming. I know nobody asked for a second pot.' },
+  { who: 'healer', mood: 'smile', text: 'There\'s a second pot coming. I know nobody asked for one.' },
   { who: 'hero', mood: 'neutral', text: 'This shell\'s bigger than the inn.' },
-  { who: 'mage', mood: 'worried', text: 'I\'ve been through my notes twice. Nobody ever wrote down what it does. I don\'t think anyone got the chance.' },
-  { who: 'duelist', mood: 'flustered', text: 'Great. Could you read us something else?' },
+  { who: 'mage', mood: 'worried', text: 'And that\'s just what it hatched out of. The dragon\'s been eating embers for like a hundred years since then.' },
+  { who: 'duelist', mood: 'flustered', text: 'Great. Does your book say how to beat it?' },
+  { who: 'mage', mood: 'worried', text: 'No. Nobody ever wrote that down. I don\'t think anyone got the chance.' },
   { who: 'archer', mood: 'neutral', text: 'Thirty-one arrows.' },
   { who: 'duelist', mood: 'neutral', text: 'You said that an hour ago.' },
   { who: 'archer', mood: 'sulking', text: 'I counted again.' },

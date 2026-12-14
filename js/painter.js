@@ -84,6 +84,7 @@ const PA_W = 176, PA_H = 112, PA_POSE = {
   won: { hero: 'followB', mage: 'stormUp', duelist: 'cutF', archer: 'full', healer: 'raise' },
   lost: { hero: 'hurt', mage: 'hurt', duelist: 'hurt', archer: 'hurt', healer: 'hurt' },
 };
+PA_POSE.walked = PA_POSE.stood;          // (they left before she got past their legs)
 const paKept = {};
 function inkFigure(kind, pose) {
   const A = ART[kind === 'hero' ? 'heroGC' : kind], stand = pose === 'stand', p = Object.assign({}, A.poses[stand ? 'idle' : pose] || A.poses[A.rest], stand ? { stOn: 0, lunge: 0, leanF: 0.04, hRf: 2, hRs: 8, hRu: 70, hLf: 2, hLs: -8, hLu: 70 } : {}), st = {};
@@ -126,13 +127,15 @@ function inkPicture(P) {
     const S = q.getImageData(0, 0, 150, 150).data, on = (x, y) => x >= 0 && y >= 0 && x < 150 && y < 150 && S[(y * 150 + x) * 4 + 3] > 100;
     let low = 120; if (P.how === 'lost') { low = 0; for (let y = 0; y < 150; y++) { let m = 0; for (let x = 0; x < 150; x++) m += on(x, y); if (m > 13) low = y; } }
     for (let x = -13; x <= 13; x++) for (let y = -1; y <= 2; y++) if (hash2(x, y, F.i) < 0.8) put(F.x + x * (P.how === 'lost' ? 1.6 : 1), F.y + y, '#2c3244', 0.4 * (1 - Math.abs(x) / 15));
-    for (let y = 0; y < 150; y++) for (let x = 0; x < 150; x++) {
+    for (let y = P.how === 'walked' ? low - 15 : 0; y < 150; y++) for (let x = 0; x < 150; x++) {
       if (!on(x, y)) continue;
       const i = (y * 150 + x) * 4, r = S[i], gg = S[i + 1], b = S[i + 2], X = F.x + x - 75, Y = F.y + y - low, edge = !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1);
       if (edge) { if (hash2(x, y, F.i + 9) < 0.9) put(X, Y, '#11131f', 0.95); continue; }
       const red = r > 110 && r > gg * 1.9 && r > b * 1.7, [h, a] = red ? [r > 190 ? '#e4502e' : '#b4261a', 0.95] : tone(0.3 * r + 0.59 * gg + 0.11 * b);
       put(X, Y, h, a);
     }
+    // (the mage said to put trees on top)
+    if (P.how === 'walked') pine(F.x, F.y - 13, [34, 41, 37, 44, 36][F.i % 5], '#20253a', 0.95, 7, 11 + F.i);
   }
   // her seal, pressed on last
   for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) { const e = x === 0 || y === 0 || x === 8 || y === 8, m = (x + y) % 2 && x % 3 && y > 1 && y < 7; if ((e && hash2(x, y, 4) < 0.15) || (!e && m)) continue; put(PA_W - 20 + x, PA_H - 22 + y, '#c8301c', 0.92); }
@@ -209,6 +212,7 @@ ROAD_EVENTS.painter = {
             { who: 'hero', mood: 'tired', text: "Let's get moving before she comes back." },
           ];
         }, gain: 'Nothing gained. Everyone is left badly hurt' } },
+    { label: 'Keep walking', go: 'walk', fx: s => painterKeep(s, 'walked'), after: [], gain: 'Nothing gained, nothing lost' },
   ],
 };
 if (typeof DEST_EXTRA !== 'undefined' && !DEST_EXTRA[2].includes('inkmaster')) DEST_EXTRA[2].push('inkmaster');

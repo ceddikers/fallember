@@ -188,6 +188,7 @@ const BLK_OVER = 0.9;
 const BLK_CLASH = 11;          // the clash is his unless the pushes come to this: a clean one counts 2, a good one 1, of 16
 function blkAi(F, u) {
   const m = u.mem, st = blkStageOf(u), hp = u.hp / u.hpMax;
+  if (st === 3 && m.sunned) u.minHp = 0;          // (2026-12-15) the turn after his ultimate nothing holds him up any more, even if it was cut short (it only ended with the move before, and a fight could go on for ever at 5%)
   const done = id => { m.sinceParty = BLK_PARTY.has(id) ? 0 : (m.sinceParty == null ? 2 : m.sinceParty + 1); m.prev2 = m.prev; m.prev = id; m.turns = (m.turns || 0) + 1; return id; };
   const pick = L => { const ok = L.filter(q => q !== m.prev && q !== m.prev2 && ((m.sinceParty == null ? 2 : m.sinceParty) >= 1 || !BLK_PARTY.has(q)) && !(q === 'blkSwords' && (m.broke || 0) > 4)); return done(ok.length ? aiMix(F, u, ok) : L.find(q => q !== m.prev) || L[0]); };
   if (m.dead) return done(m.answer && !m.answer.down && F.units.includes(m.answer) ? 'blkAnswer' : 'blkWake');

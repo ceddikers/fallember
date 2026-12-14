@@ -21,6 +21,8 @@ const capWord = w => w.charAt(0).toUpperCase() + w.slice(1);
 
 const CAMP_REMARKS = {
   mage: [
+    { id: 'm-mask', mood: 'neutral', when: c => c.act > 3 && c.felled('ashwalker') >= 1, text: 'I said hi to one of the masked ones today. It just kept looking at {hero}\'s sword.' },
+    { id: 'm-whelp', mood: 'flustered', when: c => c.felled('whelp') >= 1, text: 'Is it bad that I think the little dragons are cute? One of them sneezed on me.' },
     { id: 'm-sleeve', mood: 'flustered', when: c => c.mageLow, text: 'I\'m fine. I froze my own sleeve again, that\'s all.' },
     { id: 'm-face', mood: 'pout', when: c => c.heroLow, text: 'You\'ve been really quiet. Are you actually okay?' },
     { id: 'm-pip', mood: 'worried', when: c => c.night && c.felled('duskwing') >= 2, text: 'Pip\'s family keeps finding us. Do they follow us on purpose?' },
@@ -29,23 +31,25 @@ const CAMP_REMARKS = {
     { id: 'm-gold', mood: 'happy', when: c => c.gold >= 60, text: 'Is this a lot of gold? I don\'t actually know what a sword costs.' },
     { id: 'm-book', mood: 'happy', when: c => c.boons >= 4, text: 'My book\'s almost full. Um, a lot of it is notes on you guys. Is that weird?' },
     { id: 'm-map', mood: 'neutral', when: c => c.falls >= 1, text: 'We\'ve been up this road before, right? I started drawing a map just in case.' },
-    { id: 'm-fog', mood: 'pout', when: c => c.act >= 2 && Bank.story.metStranger, text: 'The lantern guy was right about the fog. I really should have asked his name.' },          // (v0.50.0)
+    { id: 'm-fog', mood: 'pout', when: c => c.act >= 2 && c.act <= 3 && Bank.story.metStranger && !Bank.story.abbeyMet, text: 'The lantern guy was right about the fog. I really should have asked his name.' },          // (v0.50.0)
     { id: 'm-wound', mood: 'worried', when: () => true, text: 'Do you think the wound is more like a door, or a hole? I keep changing my mind.' },
     { id: 'm-first', mood: 'determined', when: () => true, text: 'Can I go first tomorrow? Just once. I want to see what it\'s like.' },
   ],
   // (v0.49.0) the others, once they've joined. One or two sentences about what just happened. No bonds: those
   // start at area 2's first campfire.
   duelist: [
+    { id: 'd-ram', mood: 'flustered', when: c => c.felled('ram') >= 1, text: 'So a sheep knocked me over today. I\'m telling you before Tess does.' },
     { id: 'd-low', mood: 'flustered', when: c => c.low('duelist'), text: 'Yeah, that one got me. Fair enough, I was showing off.' },
     { id: 'd-herolow', mood: 'neutral', when: c => c.heroLow, text: 'You took a lot of hits today, man. I\'ll go in first tomorrow.' },
-    { id: 'd-act', mood: 'bow', when: c => c.between, text: 'That was mostly you two, honestly. I\'ll pull my weight next time.' },
+    { id: 'd-act', mood: 'bow', when: c => c.between && c.size <= 3, text: 'That was mostly you two, honestly. I\'ll pull my weight next time.' },
     { id: 'd-wing', mood: 'smirk', when: c => c.felled('duskwing') >= 3, text: 'Those birds dip a wing right before they dive. Watch for it.' },
     { id: 'd-tusk', mood: 'laughing', when: c => c.felled('tusker') >= 1, text: 'Tuskers can\'t turn. I couldn\'t either, my first year.' },
     { id: 'd-golem', mood: 'bored', when: c => c.felled('golem') >= 1, text: 'I hit that golem like nine times. My wrist still hurts.' },
     { id: 'd-gold', mood: 'sly', when: c => c.gold >= 60, text: 'That\'s a lot of gold. The smith in town is gonna love us.' },
+    { id: 'd-ash', mood: 'bored', when: c => c.act > 3, text: 'I can\'t get the ash out of this coat. I\'ve kind of given up.' },
     { id: 'd-race', mood: 'smirk', when: c => c.falls >= 1, text: 'This road again? Fine. Race you to the top.' },
     { id: 'd-spin', mood: 'smirk', when: () => true, text: 'I\'m trying the double spin tomorrow. Don\'t watch the first try.' },
-    { id: 'd-good', mood: 'neutral', when: () => true, text: 'Yeah, I\'m good. I trained through two winters, so this is nothing.' },
+    { id: 'd-good', mood: 'neutral', when: () => true, text: 'Yeah, I\'m good. My feet hurt, but I\'m good.' },
   ],
   archer: [
     { id: 'a-left', mood: 'neutral', when: c => c.heroLow, text: 'You keep getting hit on your left side.' },
@@ -54,7 +58,9 @@ const CAMP_REMARKS = {
     { id: 'a-pip', mood: 'neutral', when: c => c.felled('duskwing') >= 2, text: 'You have to stop naming them.' },
     { id: 'a-tusk', mood: 'determined', when: c => c.felled('tusker') >= 2, text: 'With tuskers you go for the eyes.' },
     { id: 'a-gold', mood: 'neutral', when: c => c.gold >= 60, text: 'Don\'t spend it all at once.' },
-    { id: 'a-loud', mood: 'grin', when: c => c.size >= 5, text: 'Five of us now. We\'re way too loud.' },
+    { id: 'a-loud', mood: 'grin', when: c => c.size >= 5 && c.act <= 3, text: 'Five of us now. We\'re way too loud.' },
+    { id: 'a-birds', mood: 'neutral', when: c => c.act === 4, text: 'There\'s no birds out here. I keep looking.' },
+    { id: 'a-wet', mood: 'sulking', when: c => c.act === 5, text: 'My bowstring\'s wet. Everything\'s wet.' },
     { id: 'a-watch', mood: 'neutral', when: () => true, text: 'Go to sleep. I\'ll take first watch.' },
   ],
   healer: [
@@ -62,6 +68,7 @@ const CAMP_REMARKS = {
     { id: 'l-low', mood: 'stern', when: c => c.anyLow, text: 'Nobody fights tomorrow until they\'ve eaten.' },
     { id: 'l-tusk', mood: 'amused', when: c => c.felled('tusker') >= 2, text: 'Tuskers again? Okay, everyone eat something.' },
     { id: 'l-road', mood: 'teasing', when: c => c.falls >= 2, text: 'You know this road by now. Get some sleep while you can.' },
+    { id: 'l-ash', mood: 'stern', when: c => c.act === 4 || c.act === 6, text: 'Shake your blankets out before you lie down. It\'s all ash.' },
     { id: 'l-soup', mood: 'smile', when: () => true, text: 'Sit down and eat. You can be brave after soup.' },
     { id: 'l-sing', mood: 'smile', when: () => true, text: 'I\'ll sing you all to sleep. No complaining.' },
   ],
@@ -72,6 +79,7 @@ const CAMP_REMARKS = {
     { id: 'h-fights', mood: 'half', when: c => c.fights >= 4, text: c => capWord(numWord(c.fights)) + ' fights today. I\'m so tired.' },
     { id: 'h-tusk', mood: 'determined', when: c => c.felled('tusker') >= 2, text: 'Tuskers turn really slow. Just go left.' },
     { id: 'h-gold', mood: 'smirk', when: c => c.gold >= 60, text: 'This gold is getting heavy.' },
+    { id: 'h-boots', mood: 'half', when: c => c.act === 6, text: 'The ground\'s so hot my boots are sticking to it.' },
     { id: 'h-soup', mood: 'half', when: c => c.night, text: '...Is there more soup?' },
     { id: 'h-sleep', mood: 'neutral', when: () => true, text: 'Get some sleep. We go up in the morning.' },
   ],
@@ -112,6 +120,28 @@ const CAMP_SCENES = {
   ] },
 };
 
+// (2026-12-14) the first fire with Tess and Celestia at it (area 1's third act): who they are, why they were at the
+// mine, why Simon is going up, and that Celestia grew up at the Abbey. They used to join without a word about it, and
+// then Celestia knew the Stranger at the Abbey's door and nobody had said why.
+const PAIR_NIGHT = [
+  { who: 'healer', mood: 'stern', text: 'Okay, everybody sit down. Who\'s hurt?' },
+  { who: 'duelist', mood: 'flustered', text: 'I\'m good. My arm\'s just a little...' },
+  { who: 'healer', mood: 'stern', text: 'Give me the arm.' },
+  { who: 'mage', mood: 'neutral', text: 'So, um, what were you two doing at that mine? You don\'t have to say.' },
+  { who: 'archer', mood: 'neutral', text: 'My village is right below it. The Tuskers came out of there and wrecked it.' },
+  { who: 'healer', mood: 'worried', text: 'So she went in after them. By herself.' },
+  { who: 'archer', mood: 'sulking', text: 'I had it.' },
+  { who: 'healer', mood: 'teasing', text: 'You had five arrows.' },
+  { who: 'duelist', mood: 'neutral', text: 'No, I get it. I used to do shows, and then an ember landed on the theater and burned the whole place down. That\'s why I\'m up here.' },
+  { who: 'hero', mood: 'determined', text: 'We\'re going to close it.' },
+  { who: 'archer', mood: 'determined', text: 'Good. I\'m coming.' },
+  { who: 'healer', mood: 'smile', text: 'Then we\'re going through the Abbey. I grew up there. They\'ll feed us.' },
+  { who: 'mage', mood: 'surprised', text: 'Wait, we met a guy from there! He had a lantern, and he fixed my arm. I never asked his name.', when: () => Bank.story.metStranger },
+  { who: 'healer', mood: 'amused', text: 'Everybody up there has a lantern.', when: () => Bank.story.metStranger },
+  { who: 'archer', mood: 'neutral', text: 'I\'ll take first watch.' },
+  { who: 'healer', mood: 'smile', text: 'No, you\'re going to sleep. Simon can do it.' },
+];
+
 const CampTalk = {
   on: false, kind: null, sc: null, t0: 0, lines: [], i: 0, lt0: 0,
   NAMES: castTags(),
@@ -140,6 +170,7 @@ const CampTalk = {
     if (sc) { this.on = true; this.kind = 'scene'; this.sc = sc; sc.setup(); this.t0 = App.wall; return; }
     const n = this.actScene(s);
     if (n) this.say(CAMP_SCENES[n].lines.map(L => Object.assign({}, L)), n);
+    else if (s.act === 3 && !s.actCamp && !Bank.story.campActPair && !Bank.story.abbeyMet && this.ORDER.every(k => this.here(s, k))) this.say(PAIR_NIGHT.filter(L => !L.when || L.when()).map(L => Object.assign({}, L)), 'Pair');
   },
   // lines over the camp, one box at a time (a remark, or a scene between acts: script, its number)
   say(lines, script) {

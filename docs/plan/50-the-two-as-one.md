@@ -8,13 +8,17 @@ this". The Saint is in the game, so it has started: looks first. No name yet: th
 The user: "i want it to be an interaction where if you've done both of the events in the same run, you have a chance to get the fusion event.
 getting one of the events boosts the chances for the second one, and the third one is guaranteed after that."
 
-- **The first:** either of them, on a road stop in area 2's acts 2 and 3. The first time ever is certain, then about half of runs.
-- **The second:** once one of them is done, the other goes to 90% at the next road stops of the same run.
-- **The third:** both done in one run, and the fusion is certain. A path only crosses some of the road stops, so it doesn't wait for one: it gets
-  a stop of its own, a full moon on the map, after the last camp and before the last boss. Everyone has rested, and winning heals them.
-- "Done" is any ending except turning back: fought and won, fought and lost, or walked past.
-- He is only on the Storm Ridge (act 2) today. For this to work he has to be able to turn up in act 3 as well.
-- Nothing carries over to the next run except the first meetings.
+Built 2026-12-13 (`js/twonight.js`), waiting for a verdict.
+
+- **The first:** the Shrouded Man at a road stop in area 2's act 2 or 3, or the Saint in act 3. The first time ever is certain, then about half
+  of runs. He can turn up in the Ember Hills now too: his scene and fight are played there at night.
+- **The second:** once one of them is done, the other is there 90% of the time at the next road stop late enough in the act.
+- **The third:** both done in one run, and the fusion is certain. It gets a stop of its own, a full moon: when the map opens, the view goes to
+  the end of the road and the moon comes up there, after the last camps and before the last boss. Every path crosses it. They have just rested,
+  and everyone is healed after it, won or lost.
+- "Done" is any ending except turning back: fought and won, fought and lost, held, or slept.
+- Measured over 2,400 pretend runs: the moon came up every time both were met. Once both are known, that is 29% of runs walked at random and
+  43% for someone who goes for road stops. A first save that has met neither: 48% and 66%.
 
 ## 2. The body
 
@@ -29,7 +33,7 @@ Round one (`snF`) used her first look, which the user didn't like. Round two, 20
 
 **Picked 2026-12-13: A for the first half, and it opens into C for the second** ("A base C 2nd form yeah").
 
-Built 2026-12-13, not in the game yet: `js/foes/asone.js` (both bodies), `asone-fuse.js` (the fusion as its entrance, 13.6 s, and the change at
+Built 2026-12-13: `js/foes/asone.js` (both bodies), `asone-fuse.js` (the fusion as its entrance, 13.6 s, and the change at
 half health, 9.7 s), `asone-cel.js` (the close-up of the two hands, drawn as cel-shaded ink; look at them with `node tools/celpic.js`), `asone-fx.js` (effects, sounds, the two falls), `asone-moves.js` (the rule, the moves, its AI).
 "The Two as One" and "Two Wings" are working names.
 
@@ -64,13 +68,32 @@ All names are working names.
 | **The Pendulum** | hers, second form | It hangs on a thread and swings through the party four times. Then the thread is cut. |
 | **Let Go** | both, second form | It comes down and splits in two on every hit, and joins again in the air. The last time they circle everyone and close in. |
 | **The Boat** | both, second form | The crescent lifts everyone into the sky. It flies past four times, then cuts the boat in two. |
-| **New Moon, Full Moon** | both, once at 20% | Half the world is moon and half is night. Everyone is hit when the line crosses them. Then the sky turns over. |
+| **New Moon, Full Moon** | both, once at 38% | Half the world is moon and half is night. Everyone is hit when the line crosses them. Then the sky turns over. |
+| **The Longest Night** | both, once at 20% | Its ultimate, about twenty seconds. They split and cut in turns, eight times, then throw everyone into the sky. Four passes through the air, three more with the two of them crossing. The sword is put together in front of the moon and swung at everyone, and they fall through three banks of cloud. Last, the sword comes down on the road and splits in half. |
 | **Not Yet** | either | The one still standing brings the other back. |
 
-Drawing: `asone-acts.js` (first form, the two bars, icons) and `asone-acts2.js` (second form). Both of them attack together every
+Drawing: `asone-acts.js` (first form, the two bars, icons), `asone-acts2.js` (second form) and `asone-last.js` (the ultimate).
+Balance at level 16 (160 fights each, 2026-12-13): 9% won at 70% timing, 42% at 80%, 90% at 90%. Health 25000, strength 130, magic 119. Both of them attack together every
 fourth turn in the first form and every third in the second.
 
 ## 5. The scene
 
-A road at night with the rain hanging in the air, as it did for him. They stand back to back and don't look round. He holds out the steel hand. She
-takes it. After that they speak in one sentence: she starts it and he says the last word.
+Built 2026-12-13, waiting for a verdict: *One Long Night* (working name), `js/scene-twonight.js`. Look at it with `tools/twonight.html`
+(`&go=fight|back`, `&map=1` for the map), play it with `tools/playroad.html?event=twonight`.
+
+- They walk up into the hills at night and it's raining. The rain stops on its way down and hangs there, each drop where the fight's hang.
+- The moon comes up from behind the hills, and two people are standing in front of it, back to back. They never look round. No hands, no faces:
+  the fight's opening is where they become one.
+- Remade 2026-12-13 (the user: "the dialogue is a a little disjointed for the event can we remake that"). One thread now: the party works out who it
+  is, asks what they want, and hears it. She can get everyone to sleep, he can stop the morning, and it only starts once everyone is asleep at the
+  same time. The party are the last ones up. Every line answers the one before it. Her first answer goes by how each of them was left in this run.
+- **Stop them** or **Walk on.** Losing costs nothing but the fight: they all sleep for two days.
+- Met before: other lines after a win, a loss, or walking on.
+
+## 6. What it gives
+
+- The first win: 2 Heartstones and **Half a Moon**, a charm for anyone (your ultimate fills 20% of everyone else's ring). After that, 3 Heartstones.
+- One of three boons nobody else has: **Back to Back** (two fighters in a row on the same enemy: the second deals 35% more), **Half Each** (a hit
+  for more than 20% of someone's HP is shared with whoever has the most), **Finish My Sentence** (pair moves use half of each ring).
+- Songs, `js/songs/boss-asone.js`: "Back to Back" (his real tune and her real tune, four bars each, then both at once), then "One" from the change at half health (written again 2026-12-14, plan 09 section 7).
+- The mage explains the two health bars at the first turn (`twoSides` in `js/coach.js`).

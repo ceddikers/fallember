@@ -664,7 +664,7 @@ const ROAD_EVENTS = {
             { say: 'The cart tips over at the bottom and throws them all into a heap of sacks.' },
             { who: 'healer', mood: 'stern', text: "Nobody get up yet. Is anything broken? Tell me." },
             { who: 'archer', mood: 'hurt', text: "No. I'm fine." },
-            { who: 'healer', mood: 'stern', text: 'Then get up. Take it easy.' },
+            { who: 'healer', mood: 'stern', text: 'Then get up. Slowly.' },
           ], gain: 'Everyone -15% HP' } },
       { label: 'Stop it', sub: '{hero} loses 50 HP. +2 materials', fx: s => { RE.hurt(s, 'hero', 50); RE.parts(s, 2); },
         after: [
@@ -1334,7 +1334,7 @@ function roadPick(s) {
   const own = all.filter(id => ROAD_EVENTS[id].act === act), area = all.filter(id => ROAD_EVENTS[id].area), any = all.filter(id => ROAD_EVENTS[id].any);
   const ids = own.length && s.r() < 0.6 ? own : area.length && s.r() < 0.6 ? area : any.length ? any : all;
   if (!ids.length) return null;
-  const id = (all.includes('sable') && !Bank.story.sableMet) ? 'sable' : all.includes('nightman') ? 'nightman' : all.includes('saintnight') ? 'saintnight' : all.includes('painter') ? 'painter' : all.includes('gunman') ? 'gunman' : ids[Math.floor(s.r() * ids.length)];          // (her first time is sure: the first act 3 road stop is hers)
+  const id = (all.includes('sable') && !Bank.story.sableMet) ? 'sable' : all.includes('saintnight') ? 'saintnight' : all.includes('nightman') ? 'nightman' : all.includes('painter') ? 'painter' : all.includes('gunman') ? 'gunman' : ids[Math.floor(s.r() * ids.length)];          // (her first time is sure: the first act 3 road stop is hers)
   if (id === 'sable') Bank.story.sableMet = true;
   if (ROAD_EVENTS[id].once) Bank.story['ev_' + id] = true;
   met.push(id);
@@ -1426,7 +1426,8 @@ const RoadEv = {
     const E = ROAD_EVENTS[A.id];
     this.E = E; this.id = A.id; this.log = []; this.game = null;
     RunUI.event = { title: E.title, choices: [], road: true };
-    this.out = { gain: A.lost.gain || '' };
+    if (A.lost.fx) A.lost.fx(s);          // (plan 51) a fight lost can pay for how far it got
+    this.out = { gain: (typeof A.lost.gain === 'function' ? A.lost.gain(s) : A.lost.gain) || '', toReward: !!(A.lost.reward && A.lost.reward(s)) };
     Bank.save();
     this.play(A.lost.after, 'done');
     RunUI.open('event');

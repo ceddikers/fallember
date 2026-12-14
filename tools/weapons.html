@@ -38,6 +38,7 @@
 <script src="../js/gear.js"></script>
 <script src="../js/weapons.js"></script>
 <script src="../js/weapons-ash.js"></script>
+<script src="../js/weapons-nobody.js"></script>
 <script src="../js/run.js"></script>
 <script src="../js/itemicons.js"></script>
 <script src="../js/runmap.js"></script>
@@ -86,7 +87,7 @@
 // &t=seconds into their victory (default 3: the held pose) &pose=a pose of theirs instead
 window.removeEventListener('load', boot);
 Store.canWrite = false;
-const Q = new URLSearchParams(location.search), Z = +(Q.get('z') || 3), T = +(Q.get('t') || 3), POSE = Q.get('pose');
+const Q = new URLSearchParams(location.search), Z = +(Q.get('z') || 3), T = +(Q.get('t') || 3), POSES = (Q.get('pose') || '').split(','), poseOf = i => POSES[i % POSES.length];          // (&pose=a,b,c: one each, in turn)
 const KINDS = Q.get('who') ? Q.get('who').split(',') : ['hero', 'mage', 'duelist', 'archer', 'healer'];
 const cells = [];
 for (const k of KINDS) {
@@ -99,6 +100,7 @@ const g = sheet.getContext('2d'); g.imageSmoothingEnabled = false;
 g.fillStyle = '#2a2232'; g.fillRect(0, 0, sheet.width, sheet.height);
 const tmp = document.createElement('canvas'); tmp.width = cellW; tmp.height = cellH; const tg = tmp.getContext('2d'); tg.imageSmoothingEnabled = false;
 cells.forEach(([k, id], i) => {
+  const POSE = poseOf(i);
   const c = i % COLS, r = Math.floor(i / COLS);
   tg.fillStyle = '#4a4252'; tg.fillRect(0, 0, cellW, cellH); tg.fillStyle = '#6a5e66'; tg.fillRect(0, 70, cellW, 10);
   let label = id ? (GEAR[id] ? GEAR[id].name : 'nothing worn') : 'nothing worn';
@@ -114,6 +116,7 @@ cells.forEach(([k, id], i) => {
   if (G) { g.fillStyle = '#aaa'; g.fillText(RARITY[G.rar].name + (G.relic ? ' relic' : ''), X + 4, Y + cellH * Z + 27); }
 });
 Looks.over = {};
+if (Q.get('names')) { const q = document.createElement('pre'); q.id = 'names'; q.textContent = KINDS.map(k => k + ': ' + Object.keys(ART[k === 'hero' ? 'heroGC' : k].poses).join(' ')).join('\n'); document.body.appendChild(q); }          // (&names=1: every pose of theirs)
 const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = sheet.toDataURL('image/png'); document.body.appendChild(pre);
 </script>
 </body></html>

@@ -46,7 +46,27 @@ function nestEggsScene() {
 
 // ---------------------------------------------------------------- scene 13: you all heard that (the camp after act 2)
 // (js/camptalk.js CAMP_SCENES: n is the act just finished, counted over both areas: area 2's act 2 is 5)
-if (typeof CAMP_SCENES !== 'undefined') CAMP_SCENES[5] = { needs: ['mage', 'duelist', 'archer', 'healer'], lines: [
+// (2026-12-14) what he says about it fits what the player has heard: it used to be "It talked once before", and by
+// then it had corrected his elbow every time he fell.
+function swordTalk() {
+  const said = (typeof Bank !== 'undefined' && Bank.story && Bank.story.emberSaid) || {}, ids = Object.keys(said);
+  const fell = ids.some(i => i.startsWith('f-')), nags = ['f-elbow', 'f-feet', 'f-guard'].some(i => said[i]);
+  if (!ids.length) return [
+    { who: 'hero', mood: 'neutral', text: 'That was the first time.' },
+    { who: 'healer', mood: 'worried', text: 'It\'s never said anything before?' },
+    { who: 'hero', mood: 'half', text: 'It gets warm. That\'s all.' },
+    { who: 'mage', mood: 'surprised', text: 'So it waited until we were all on the floor, and then it talked. That\'s nice? Is that nice?' },
+  ];
+  return [
+    { who: 'hero', mood: 'neutral', text: fell ? 'It talks sometimes. When I fall.' : 'It talks sometimes. When we set out.' },
+    { who: 'healer', mood: 'worried', text: 'What does it say?' },
+    { who: 'hero', mood: 'half', text: nags ? '"Up." And then it fixes my stance.' : '"Up." That\'s about it.' },
+    { who: 'mage', mood: 'surprised', text: nags ? 'So it tells you to get up, and then it teaches you. That\'s nice? Is that nice?' : 'So it\'s a sword that tells you to get up. That\'s nice? Is that nice?' },
+    { who: 'archer', mood: 'neutral', text: 'Did it ever say "brother" before?' },
+    { who: 'hero', mood: 'neutral', text: 'No.' },
+  ];
+}
+if (typeof CAMP_SCENES !== 'undefined') CAMP_SCENES[5] = { needs: ['mage', 'duelist', 'archer', 'healer'], get lines() { return [
   { who: 'mage', mood: 'worried', text: 'So, um. Are we going to talk about the sword?' },
   { who: 'duelist', mood: 'smirk', text: 'The talking one? I was hoping someone would ask.' },
   { who: 'hero', mood: 'deadpan', text: 'It was the wind.' },
@@ -54,14 +74,15 @@ if (typeof CAMP_SCENES !== 'undefined') CAMP_SCENES[5] = { needs: ['mage', 'duel
   { who: 'hero', mood: 'neutral', text: 'Windy place.' },
   { who: 'archer', mood: 'neutral', text: 'You went white. I saw.' },
   { who: 'hero', mood: 'neutral', text: '...' },
-  { who: 'hero', mood: 'neutral', text: 'It talked once before.' },
-  { who: 'healer', mood: 'worried', text: 'What did it say?' },
-  { who: 'hero', mood: 'neutral', text: '"Up."' },
-  { who: 'hero', mood: 'half', text: 'First time I fell.' },
-  { who: 'mage', mood: 'surprised', text: 'So it\'s a sword that tells you to get up. That\'s nice? Is that nice?' },
-  { who: 'archer', mood: 'neutral', text: 'It stays at this fire.' },
-  { who: 'healer', mood: 'stern', text: 'Agreed. Now everyone lie down.' },
-] };
+  ...swordTalk(),
+  // (her page from the camp before: js/area2-story.js, "It's not finished!")
+  ...(typeof Bank !== 'undefined' && Bank.story && Bank.story.campAct4 ? [
+    { who: 'mage', mood: 'worried', text: 'Can I write that down? It kind of goes with the other thing I\'m working on.' },
+    { who: 'duelist', mood: 'neutral', text: 'The thing you won\'t show us?' },
+    { who: 'mage', mood: 'flustered', text: 'It\'s still not finished.' },
+  ] : []),
+  { who: 'healer', mood: 'stern', text: 'Okay. Nobody outside this fire hears about the sword. Now everyone lie down.' },
+]; } };
 
 // ---------------------------------------------------------------- after the fight
 if (typeof CUTSCENES !== 'undefined') CUTSCENES.nestEggs = nestEggsScene();

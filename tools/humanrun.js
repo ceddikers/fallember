@@ -140,9 +140,11 @@
       if (him) { const w = Q.get('gunman') || (avg >= 9 ? 'fight' : Run.s.gold >= CUP.bet ? 'cups' : 'walk'); SC.sel = ['fight', 'cups', 'walk'].indexOf(w); if (SC.CHOICES[SC.sel].dim) SC.sel = 2; R.gunman = SC.CHOICES[SC.sel].go; }
       else if (RoadEv.id === 'nightman') { const w = Q.get('night') || (avg >= 14 ? 'fight' : 'walk'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.nightman = SC.CHOICES[SC.sel].go; }          // (plan 48: built for level 14; &night=fight|walk|back)
       else if (RoadEv.id === 'saintnight') { const w = Q.get('saint') || (avg >= 14 ? 'fight' : 'rest'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.saintnight = SC.CHOICES[SC.sel].go; }          // (plan 49: built for level 15; &saint=fight|rest|back)
+      else if (RoadEv.id === 'nobody') { const w = Q.get('nobody') || (avg >= 16 ? 'fight' : 'back'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.nobody = SC.CHOICES[SC.sel].go; }          // (plan 51: &nobody=fight|food|back|hands)
+      else if (RoadEv.id === 'twonight') { const w = Q.get('two') || (avg >= 15 ? 'fight' : 'back'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.twonight = SC.CHOICES[SC.sel].go; }          // (plan 50: built for level 16; &two=fight|back)
       else if (RoadEv.id === 'collector') { const w = Q.get('toll') || (avg >= 13 ? 'fight' : 'pay'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.collector = SC.CHOICES[SC.sel].go; }          // (plan 45: built for level 15; &toll=fight|pay|wood)
       else if (her) SC.sel = Q.get('painter') ? (Q.get('painter') === 'fight' ? 1 : 0) : avg >= 6 ? 1 : 0; else SC.sel = Q.get('sable') === '1' || avg >= 8 ? 0 : 1;
-      if (him || RoadEv.id === 'collector' || RoadEv.id === 'nightman' || RoadEv.id === 'saintnight') { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
+      if (him || RoadEv.id === 'collector' || RoadEv.id === 'nightman' || RoadEv.id === 'saintnight' || RoadEv.id === 'twonight' || RoadEv.id === 'nobody') { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
     }
     if (now - lastKey > 900) {
       if (stuck > 20000 && stuck < 21000) R.stuck.push('slow: ' + state);

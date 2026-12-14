@@ -4,7 +4,7 @@
      second phase gets a PHASE 2 button that plays the rise into it, as Gravecaller does. ?check renders every section
      (and rise) offline and lists its length, loudest moment and average level: a peak near 1 or over is too loud.
      Adapted from Gravecaller's tools/area-music. Never shipped.
-     A new song: write js/songs/<name>.js, add <name> to FILES below and a script line to index.html, then a line in
+     A new song: write js/songs/<name>.js and add a script line to index.html, then a line in
      Music.pick (js/music.js) for where it plays. -->
 <html><head><meta charset="utf-8"><title>hyuugame · the score</title>
 <style>
@@ -31,9 +31,9 @@
 <div id="cards"></div>
 <pre id="out"></pre>
 <div class="credit">Instrument samples: VSCO 2 Community Edition by Versilian Studios (CC0); choir, koto, shamisen, shakuhachi, taiko,
-woodblock and a few more from the Fluid R3 GM SoundFont by Frank Wen (CC-BY 3.0). See music/samples/CREDITS.txt.</div>
+woodblock and a few more from the Fluid R3 GM SoundFont by Frank Wen (CC-BY 3.0). The recorded choir: choir samples derived from VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018), CC BY 4.0, https://doi.org/10.5281/zenodo.1442513, epic-choir by thepok. See music/samples/CREDITS.txt.</div>
 <script>
-const FILES = ['title', 'street', 'road', 'fight', 'boss', 'won', 'stops', 'boss-shell', 'boss-duskwing', 'boss-trio', 'boss-rival', 'boss-stranger', 'boss-sable', 'boss-inkmaster', 'boss-sixshot', 'boss-collector', 'boss-shroud', 'boss-saint', 'boss-blacksun', 'boss-bearer', 'elite', 'elites', 'places', 'story', 'area2', 'menu'];   // (v0.53.x) every boss theme is in the game now; elite, places and story are the acts' and the story's songs
+let FILES = [];          // the song files, in the order index.html loads them
 const BARS = [];   // bars that don't add up (filled while the songs load)
 function load(src) { return new Promise(ok => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { console.warn('missing', src); ok(); }; document.head.appendChild(s); }); }
 (async () => {
@@ -48,6 +48,7 @@ function load(src) { return new Promise(ok => { const s = document.createElement
     });
     return seq0(str, inst, bar, o);
   };
+  FILES = [...(await (await fetch('../index.html')).text()).matchAll(/src="js\/songs\/([\w-]+)\.js/g)].map(m => m[1]);
   for (const f of FILES) await load(`../js/songs/${f}.js?${Date.now()}`);
   start();
 })();

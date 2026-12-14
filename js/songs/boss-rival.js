@@ -1,130 +1,89 @@
 'use strict';
-// In the game since v0.53.x: the rival's duel (js/act2.js); phase 2 from his half health (js/music.js).
-// BOSS · A RIVAL (a placeholder for a one-on-one duel with a rival or a fallen equal, the kind of fight Final
-// Fantasy gives Seymour, Sephiroth or Gilgamesh; no such character exists yet). 2026-12-05, not in the game yet
-// (tools/music.html plays it).
-// Phase 1, "Crossed Blades": E minor. A piano ostinato in sixteenths, cold and tireless, then a dark cello tune
-// over it (with the Neapolitan F major chord for its menace); in the B section the violins and horns trade
-// blows, a call and an answer every bar.
-// Phase 2, "Steel Unbound": a half step higher (F minor) and faster: the cello's tune goes to the horns and
-// trombones, the harpsichord doubles the piano, and the choir and organ come in under the trading of blows.
+// BOSS · THE RIVAL, both duels. Written again 2026-12-14 from the same tune. He has the piano (quick, cold, never tired) and a cello; the hero has the violins. The tune is the
+// cello's: down from the fifth to home and up again. TRADING BLOWS: the violins call, the horns answer, with the whole string section hitting between them.
+// Duel 1 (js/act2.js), "Crossed Blades", E minor, 152, then "Steel Unbound", F minor, 164, from his half health. ACROSS FROM YOU is slow: the violin has First Light in G and the cello has
+// his tune under it. In the second song the hero has a long tune over his chords, and at the end they go together.
+// Duel 2 (area 2), "Encore": it starts on the line duel 1 ended on, with claps off the beat and a march under him. "Heaven's Applause", G minor, 172: they play the same line, and First Light
+// in B flat has the choir.
 (() => {
-const { seq, arp, pads, drums, hit, rise, impact } = Mu;
-const BRASS = { attack: 0.04, release: 0.35, vib: 6 };
-
-const CH = {
-  'Em': ['E2', 'E3 B3 E4 F#4 G4'], 'C': ['C2', 'C3 G3 C4 D4 E4'], 'Am': ['A1', 'A2 E3 A3 B3 C4'], 'B': ['B1', 'B2 F#3 B3 C#4 D#4'],
-  'F': ['F1', 'F2 C3 F3 G3 A3'],
-};
-const lows = hs => hs.map(n => CH[n][0]);
-// plain triads for the organ and the choir
-const TRI = { Em: 'E4 G4 B4', C: 'E4 G4 C5', Am: 'E4 A4 C5', B: 'D#4 F#4 B4', F: 'F4 A4 C5' }, tri = hs => hs.map(h => TRI[h]);
-// the ostinato: root, fifth, octave, ninth, tenth, ninth, octave, fifth, in sixteenths
-const ost = (hs, bar, inst = 'piano', tr = 0, dyn = 'mp') => arp(hs.map(h => CH[h][1]), [0, 1, 2, 3, 4, 3, 2, 1], inst, bar, { every: 1, dyn, hold: 2, tr });
-const kit = (bar, bars, v = 1) => [
-  ...drums('7.......5.....3.|7.......5...3.3.', 'snare', bar, bars, { v: 0.35 * v }),
-  ...drums('7.....5.........', 'bdrum', bar, bars, { v: 0.5 * v }),
-];
-
-const A = ['Em', 'C', 'Am', 'B', 'Em', 'C', 'F', 'B'];
-const CELLO = 'B3.6 G3.2 E3.8 | E3.4 G3.4 C4.8 | C4.6 B3.2 A3.4 E3.4 | D#4.12 F#3.4 | G4.6 F#4.2 E4.8 | E4.4 G4.4 B4.8 | A4.6 G4.2 F4.4 C4.4 | B3.12 D#4.4';
-const BB = ['Am', 'B', 'Em', 'C', 'Am', 'B', 'C', 'B'];
-// the trading of blows: the violins call in the first half of each bar, the horns answer in the second
-const CALL = 'A4.2 B4.2 C5.4 r.8 | B4.2 C5.2 D#5.4 r.8 | E5.2 D5.2 B4.4 r.8 | C5.2 B4.2 G4.4 r.8 | A4.2 B4.2 C5.4 r.8 | D#5.2 E5.2 F#5.4 r.8 | G5.4 F#5.4 E5.8 | D#5.16';
-const ANSWER = 'r.8 E4.2 F#4.2 A4.4 | r.8 F#4.2 B3.2 D#4.4 | r.8 G4.2 F#4.2 E4.4 | r.8 E4.2 D4.2 C4.4 | r.8 C4.2 E4.2 A4.4 | r.8 B4.2 A4.2 F#4.4 | r.8 C5.4 B4.4 | B3.16';
-const MIX = { piano: 0.4, gmharpsi: 0.22, vc: 0.42, vln: 0.36, vla: 0.22, horn: 0.38, tbn: 0.32, tuba: 0.3, cb: 0.32, flute: 0.24, snare: 0.2, bdrum: 0.28,
-  timp: 0.4, timproll: 0.34, crash: 0.24, cym: 0.26, gmchoir: 0.3, organ: 0.16, gong: 0.3 };
-
-const sectionA = (tr, p2) => [
-  ...ost(A, 0, 'piano', tr, p2 ? 'mf' : 'mp'), ...(p2 ? ost(A, 0, 'gmharpsi', tr, 'mp') : []), ...kit(0, 8, p2 ? 1.2 : 1),
-  ...(p2 ? [...seq('ff ' + CELLO, 'horn', 0, { ...BRASS, tr }), ...seq('f ' + CELLO, 'tbn', 0, { ...BRASS, tr, oct: -1 })]
-         : seq('f ' + CELLO, 'vc', 0, { attack: 0.08, release: 0.6, vib: 16, tr })),
-  ...pads(lows(A), 'cb', 0, { dyn: 'mp', swell: 0, attack: 0.1, oct: 1, tr }),
-  ...(p2 ? pads(tri(A), 'organ', 0, { dyn: 'p', swell: 0, attack: 0.1, tr }) : []),
-  hit('timp', 0, 0, 0, 'f'), hit('timp', 1, 4, 0, 'f'), hit('cym', 0, 6, 0, 'mp'),
-];
-const sectionB = (tr, p2) => [
-  ...ost(BB, 0, 'piano', tr, 'mf'), ...(p2 ? ost(BB, 0, 'gmharpsi', tr, 'mp') : []), ...kit(0, 8, p2 ? 1.2 : 1.1),
-  ...seq((p2 ? 'ff ' : 'f ') + CALL, 'vln', 0, { attack: 0.03, release: 0.3, vib: 10, tr }),
-  ...seq('mf ' + CALL, 'flute', 0, { attack: 0.03, release: 0.3, oct: 1, tr }).filter(() => p2),
-  ...seq((p2 ? 'ff ' : 'f ') + ANSWER, 'horn', 0, { ...BRASS, tr }),
-  ...pads(lows(BB), 'tuba', 0, { dyn: 'mf', swell: 0, attack: 0.05, oct: 1, tr }),
-  ...(p2 ? pads(tri(BB), 'gmchoir', 0, { dyn: 'mf', swell: 1, attack: 0.3, release: 0.9, tr }) : []),
-  hit('crash', 0, 0, 0, 'f'), hit('timproll', 0, 6, 0, 'mf'), hit('timp', 2, 7, 0, 'f'),
-];
-
-SONGS['boss-rival'] = {
-  title: 'BOSS · A RIVAL', name: 'Crossed Blades', info: 'placeholder · E minor · 4/4 · 152 bpm · piano ostinato, solo cello, violins, horns, timpani · phase 2: Steel Unbound',
-  bpm: 152, barLen: 16, loop: 1, hard: true, cut: true, p2: 'boss-rival-2', mix: MIX, gain: 1.3,
+const E = Epic, H = House, { seq, drums, hit, impact, rise } = Mu, { prog } = H, L = E.LIGHT[16];
+const A = 'Em C Am B7 Em C F B7', HIS = 'B4.6 G4.2 E4.8 | E4.4 G4.4 C5.8 | C5.6 B4.2 A4.4 E4.4 | D#5.12 F#4.4 | G5.6 F#5.2 E5.8 | E5.4 G5.4 B5.8 | A5.6 G5.2 F5.4 C5.4 | B4.12 D#5.4';
+const OURS = 'G5.8 F#5.4 E5.4 | E5.8 G5.8 | A5.8 E5.8 | D#5.8 F#5.8 | B5.8 A5.4 G5.4 | G5.8 E5.8 | A5.8 C6.8 | B5.16<';
+const B = 'Am B7 Em C Am B7 C B7';
+const CALL = 'A5.2 B5.2 C6.4 r.8 | B5.2 C6.2 D#6.4 r.8 | E6.2 D6.2 B5.4 r.8 | C6.2 B5.2 G5.4 r.8 | A5.2 B5.2 C6.4 r.8 | D#6.2 E6.2 F#6.4 r.8 | G5.4 F#5.4 E5.8 | D#5.16';
+const BACK = 'r.8 E5.2 F#5.2 A5.4 | r.8 F#5.2 B4.2 D#5.4 | r.8 G5.2 F#5.2 E5.4 | r.8 E5.2 D5.2 C5.4 | r.8 C5.2 E5.2 A5.4 | r.8 B5.2 A5.2 F#5.4 | r.8 C6.4 B5.4 | B4.16';
+const STEEL = 'R..rR..rR..rR.rr', BLOWS = 'R...r...R..R..r.|R...r...R..R.rrr';
+// his tune. o.who, and the piano's sixteenths over all of it
+const his = (tr, o) => { const P = prog(A, { tr }); return [...E.bed(P, { riff: STEEL, lh: 0, run: ['piano:65:.75'], kit: 'drive', ...o }), ...E.play(HIS, o.who, { tr })]; };
+const trade = (tr, o = {}) => { const P = prog(B, { tr }); return [
+  ...E.bed(P, { riff: BLOWS, run: ['piano:65:.75'], lh: 0, bow: 0, weight: o.organ, kit: 'drive', fill: true, ...o }), ...E.play(CALL, 'vln-1 vln*.8 vla-1*1.2 flute*.7', { tr }), ...E.play(BACK, 'horn-1 tpt-1*.9 tbn-2*.9 vc-2', { tr }), ...E.play(CALL, 'piano piano-1*.8', { tr }), ...E.play(BACK, 'piano-1 piano-2*.8', { tr }),
+  ...H.hammer(P, 0, '9.......9.......', { v: 0.7 }), hit('crash', 1, 4, 0, 'f'),
+]; };
+const across = (tr = 4) => E.calm(prog('Eb Bb/D Cm Ab Fm Bb Eb/G G7', { tr }), L.T.replace('D5.16<', 'D5.8 B4.8'), { tr, under: ['Bb4.6 G4.2 Eb4.8 | F4.8 D4.8 | G4.6 Eb4.2 C4.8 | C5.8 Ab4.8 | C5.6 Ab4.2 F4.8 | F4.8 D4.8 | Eb4.8 G4.8 | B4.16<', 'vc', -1] });
+SONGS['boss-rival'] = E.song({
+  title: 'BOSS · THE RIVAL', name: 'Crossed Blades', info: 'E minor, then G minor · 4/4 · 152 bpm · a running piano, cello, violins against horns, low strings, giant drums · phase 2: Steel Unbound',
+  bpm: 152, p2: 'boss-rival-2', gain: 0.8,
   sections: [
-    { name: 'FACE TO FACE', bars: 2, build: () => [...ost(['Em', 'Em'], 0, 'piano', 0, 'p'), hit('timproll', 0, 1, 0, 'mp')] },
-    { name: 'CROSSED BLADES', bars: 8, build: () => sectionA(0, false) },
-    { name: 'TRADING BLOWS', bars: 8, build: () => sectionB(0, false) },
+    { name: 'FACE TO FACE', bars: 4, bpm: 84, slow: [52, 1.6], build: () => { const P = prog('Em C Am B7'); return H.hush([...H.solo('f G5.4 F#5.2 E5.2 B4.8 | r.16 | A5.4 G5.2 E5.2 C5.8 | B4.16>', 0), ...H.solo('f r.16 | E4.6 G4.2 C5.8 | r.16 | F#4.8 D#4.8', 0, { inst: 'vc', v: 1.6 }), ...H.low(P, 'piano', 0, { lo: 28, dyn: 'f', release: 1.2 }), ...H.block(P, 'piano', 0, '....5-------4---', { mid: 58, dyn: 'mp', gate: 1.3, release: 1 }), ...H.low(P, 'cb', 0, { lo: 28, dyn: 'p', attack: 0.5 }), hit('timproll', 0, 2, 8, 'mf'), hit('cym', 0, 3, 0, 'mf')], 60); } },
+    { name: 'CROSSED BLADES', bars: 8, build: () => [...his(0, { who: 'vc-1*1.2 vla-1*1.3 vln-1*.8 horn-1*.7', brass: 0, crash: 'ff', bow: 0 })] },
+    { name: 'CROSSED BLADES, HIGHER UP', bars: 8, build: () => [...his(0, { who: E.WHO.strings + ' horn-1', fill: true, weight: 1 }), ...H.grand(HIS, prog(A), 0, { v: 0.9 })] },
+    { name: 'TRADING BLOWS', bars: 8, build: () => trade(0) },
+    { name: 'ACROSS FROM YOU', bars: 8, bpm: 80, slow: [112, 1.5], build: () => across() },
+    { name: 'THE CLIMB', bars: 8, build: () => E.climb('eight', 7) },
+    { name: 'CROSSED BLADES, IN G MINOR', bars: 8, build: () => [...his(3, { who: E.WHO.all, weight: 1, organ: 1, crash: 'ff', run: ['piano:68:.75', 'vlaspic:64'] }), ...H.grand(HIS, prog(A, { tr: 3 }), 0, { tr: 3 })] },
+    { name: 'TRADING BLOWS, IN G MINOR', bars: 8, build: () => trade(3, { organ: 1, crash: 'ff' }) },
   ],
-};
-
-SONGS['boss-rival-2'] = {
-  title: 'BOSS · A RIVAL · PHASE 2', name: 'Steel Unbound', info: 'placeholder · F minor · 4/4 · 164 bpm · piano and harpsichord, horns, trombones, violins, flute, choir, organ',
-  bpm: 164, barLen: 16, loop: 1, hard: true,
-  mix: { ...MIX, vctrem: 0.28, vlaspic: 0.28, vc: 0.3, odaiko: 0.38 },
-  rise: { bars: 2, build: () => rise('F2', 2) },
-  sections: [
-    { name: 'IMPACT', bars: 1, build: () => [...impact('F2', 0), ...seq('ff F3+Ab3+C4.16>', 'gmchoir', 0, { attack: 0.1, release: 1 })] },
-    { name: 'STEEL UNBOUND', bars: 8, build: () => sectionA(1, true) },
-    { name: 'NO QUARTER', bars: 8, build: () => sectionB(1, true) },
-  ],
-};
-// ------------------------------------------------------------------ duel 2 (area 2, act 1; plan 25 section 12)
-// "Encore", E minor, 152: Crossed Blades again, but he starts on the horn tune he ended duel 1 on, and the piano
-// ostinato is his now, played with a flourish (a run up at the end of every other bar).
-// "Heaven's Applause", G minor, 172, from his half health: harpsichord and full strings, claps on the off-beats; the
-// hero's motif (B-flat A G, down to D) answers his tune phrase for phrase, and by the end they play the same line.
-const flourish = (hs, bar, tr = 0) => hs.flatMap((h, b) => {
-  if (b % 2 === 0) return [];
-  const ns = CH[h][1].split(' ').slice(1, 5);
-  return seq('mf r.14 ' + ns.map(n => n + '.0.5').join(' '), 'piano', bar + b, { oct: 1, tr });
 });
-const claps = (bar, bars, v = 1) => [
-  ...drums('..9...9...9...9.', 'wood', bar, bars, { v: 0.42 * v }), ...drums('..5...5...5...6.', 'snare', bar, bars, { v: 0.18 * v }),
-];
-// the hero's answer: the motif in the gaps of his tune (bars 1, 4, 5 and 8 of each eight)
-const HERO = 'r.8 Bb4.2 A4.2 G4.4 | r.16 | r.16 | r.8 A4.2 G4.2 F#4.4 | r.8 D5.2 C5.2 Bb4.4 | r.16 | r.16 | r.8 Bb4.2 A4.2 G4.4';
-
-SONGS['boss-rival-b'] = {
-  title: 'BOSS · THE RIVAL · DUEL 2', name: 'Encore', info: 'E minor · 4/4 · 152 bpm · horns, piano ostinato with flourishes, cello, violins · phase 2: Heaven\'s Applause',
-  bpm: 152, barLen: 16, loop: 1, hard: true, cut: true, p2: 'boss-rival-b-2', mix: MIX, gain: 1.3,
+const both = (tr, o = {}) => { const P = prog(A, { tr }); return [...his(tr, { who: E.WHO.brass + ' vc-1', weight: 1, organ: 1, crash: 'ff', run: ['piano:66:.75', 'vlaspic:63'], ...o }), ...E.play(OURS, 'vln vln+1*.75 flute+1*.6 oboe*.7 vla-1*1.2', { tr }), ...H.grand(OURS, P, 0, { tr })]; };
+SONGS['boss-rival-2'] = E.song({
+  title: 'BOSS · THE RIVAL · PHASE 2', name: 'Steel Unbound', info: 'F minor, A-flat major, then F-sharp minor · 4/4 · 164 bpm · horns and trombones, running piano, violins, organ, choir in three places',
+  bpm: 164, cut: false, gain: 0.68, rise: { bars: 2, build: () => rise('F2', 2) },
   sections: [
-    // where duel 1 left off: the horns, alone, on the tune they ended it on
-    { name: 'WHERE WE LEFT OFF', bars: 2, build: () => [...seq('f B3.6 G3.2 E3.8 | E3.4 G3.4 C4.8', 'horn', 0, BRASS), hit('timproll', 0, 1, 0, 'mf')] },
-    { name: 'ENCORE', bars: 8, build: () => [...sectionA(0, false), ...flourish(A, 0)] },
-    { name: 'TRADING BLOWS', bars: 8, build: () => [...sectionB(0, false), ...flourish(BB, 0)] },
+    { name: 'IMPACT', bars: 2, build: () => { const P = prog('Fm Gb,C'); return H.hush([...impact('F1', 0, { v: 1.1 }), ...H.sing('ff Ab5.16 | Gb5.8 G5.8', P, 0, { parts: 3, vow: 'a' }), ...H.run(prog('Fm Fm'), 'piano', 0, { mid: 66, dyn: 'ff' }), ...H.riff(P, 0, 'R.......R..R..R.|R..R..R.RRRRRRRR'), ...H.low(P, 'organped', 0, { lo: 26, dyn: 'ff' }), ...H.pad(P, 'organ', 0, { mid: 62, dyn: 'ff', release: 0.2 }), hit('timproll', 1, 1, 0, 'ff')], 30); } },
+    { name: 'STEEL UNBOUND', bars: 8, build: () => [...his(1, { who: E.WHO.brass + ' vla-1*1.2 vln-1', weight: 1, crash: 'ff' }), ...H.grand(HIS, prog(A, { tr: 1 }), 0, { tr: 1, oct: -1 })] },
+    { name: 'THE HERO ANSWERS', bars: 8, build: () => [...E.bed(prog(A, { tr: 1 }), { riff: STEEL, run: 'vlaspic:63', weight: 1, kit: 'drive', fill: true }), ...H.lead(OURS, prog(A, { tr: 1 }), 0, { tr: 1 }), ...E.play(OURS, 'horn-1 flute+1*.6', { tr: 1 })] },
+    { name: 'NO QUARTER', bars: 8, build: () => trade(1, { organ: 1 }) },
+    // the two swords locked: one chord, pushed up a half step at a time
+    { name: 'LOCKED', bars: 4, build: () => { const P = prog('Db D Eb E'), N = 'F5.16 | F#5.16 | G5.16 | G#5.16<'; return H.hush([...E.play(N, 'vln vln+1*.6 vla-1*1.3 horn-1 tpt-1 tbn-2'), ...H.hammer(P, 0, '9..9..9..9..9.9.|9..9..9..9..9.9.|9.9.9.9.9.9.9.9.|9.9.9.9.99999999', { v: 0.9 }), ...H.riff(P, 0, 'R..R..R..R..R.R.|R..R..R..R..R.R.|R.R.R.R.R.R.R.R.|R.R.R.R.RRRRRRRR'), ...H.low(P, 'organped', 0, { lo: 28, dyn: 'ff' }), ...H.kit('march', 0, 4, { fill: true }), hit('timproll', 1, 2, 0, 'ff')], 60); } },
+    { name: 'FIRST LIGHT', bars: 8, build: () => { const P = prog(L.SP.replace('G7', 'Bb'), { tr: 5 }), S = L.S.replace('D6.8 B5.8', 'D6.16<'); return [...impact('Ab1', 0, { v: 0.8 }), ...E.bed(P, { riff: 'R..r..R.R..r..r.', brass: 0, wave: 64, weight: 1, organ: 1, kit: 'drive', crash: 'ff', fill: true }), ...E.play(S, 'vln-1 vln*.8 flute*.8 vla-1*1.1 horn-2 tpt-1 vc-2', { tr: 5 }), ...H.grand(S, P, 0, { tr: 5, oct: -1 }), ...H.sing('ff ' + S, P, 0, { tr: 5, oct: -1, parts: 2, vow: 'ao' })]; } },
+    { name: 'A BREATH', bars: 4, bpm: 92, slow: [48, 1.4], build: () => E.calm(prog('Fm Db Bbm C7'), 'C5.6 Ab4.2 F4.8 | F5.4 Ab5.4 Db5.8 | Db5.6 C5.2 Bb4.8 | E5.16<', { who: 'piano', heart: 1 }) },
+    { name: 'THE CLIMB', bars: 8, build: () => E.climb('half', 6) },
+    { name: 'TOGETHER', bars: 8, build: () => both(2) },
+    { name: 'TOGETHER, TO THE END', bars: 8, build: () => [...both(2, { fill: true, run: ['piano:66:.75', 'vlaspic:63', 'vlnspic:74:.5'] }), ...H.sing('ff G5.8 F#5.8 | E5.16 | E5.16 | D#5.8 F#5.8 | G5.8 F#5.8 | G5.16 | F5.8 A5.8 | F#5.16<', prog(A, { tr: 2 }), 0, { tr: 2, parts: 2, vow: 'ao' }), hit('gong', 1, 0, 0, 'f')] },
   ],
-};
+});
 
-SONGS['boss-rival-b-2'] = {
-  title: 'BOSS · THE RIVAL · DUEL 2 · PHASE 2', name: "Heaven's Applause", info: 'G minor · 4/4 · 172 bpm · harpsichord, full strings, claps, horns, choir',
-  bpm: 172, barLen: 16, loop: 1, hard: true,
-  mix: { ...MIX, gmharpsi: 0.32, vla: 0.3, wood: 0.3, snare: 0.18, vctrem: 0.28, vlaspic: 0.28, odaiko: 0.38 },
-  rise: { bars: 2, build: () => rise('G2', 2) },
+// ---------------------------------------------------------------- duel 2
+const claps = (n, v = 1) => [...drums('..9...9...9...9.', 'wood', 0, n, { v: 0.5 * v }), ...drums('..6...6...6...7.', 'snare', 0, n, { v: 0.3 * v })];
+const SHOW = 'R.r.R..rR.r.R.rr';
+const encore = (tr, o) => { const P = prog(A, { tr }); return [...E.bed(P, { riff: SHOW, run: ['piano:65:.7'], lh: 0, kit: 'march', ...o }), ...claps(8), ...E.play(HIS, o.who, { tr })]; };
+SONGS['boss-rival-b'] = E.song({
+  title: 'BOSS · THE RIVAL · DUEL 2', name: 'Encore', info: 'E minor, then F-sharp minor · 4/4 · 152 bpm · horns first, a march, claps off the beat, running piano, violins · phase 2: Heaven\'s Applause',
+  bpm: 152, p2: 'boss-rival-b-2', gain: 0.8,
   sections: [
-    { name: 'IMPACT', bars: 1, build: () => [...impact('G2', 0), ...seq('ff G3+Bb3+D4.16>', 'gmchoir', 0, { attack: 0.1, release: 1 })] },
-    // his tune on the violins over the harpsichord; the hero's motif answers on the horns
-    { name: 'APPLAUSE', bars: 8, build: () => [
-      ...ost(A, 0, 'gmharpsi', 3, 'mf'), ...claps(0, 8), ...kit(0, 8, 1.1),
-      ...seq('f ' + CELLO, 'vln', 0, { attack: 0.03, release: 0.4, vib: 12, tr: 3, oct: 1 }), ...seq('mf ' + CELLO, 'vla', 0, { attack: 0.05, release: 0.4, tr: 3 }),
-      ...seq('f ' + HERO, 'horn', 0, BRASS),
-      ...pads(lows(A), 'cb', 0, { dyn: 'mf', swell: 0, attack: 0.1, oct: 1, tr: 3 }),
-      hit('crash', 0, 0, 0, 'f'), hit('timp', 1, 4, 0, 'f'),
-    ] },
-    // the same line: his tune and the hero's horns together, the choir under them
-    { name: 'THE SAME LINE', bars: 8, build: () => [
-      ...ost(A, 0, 'gmharpsi', 3, 'f'), ...ost(A, 0, 'piano', 3, 'mp'), ...claps(0, 8, 1.2), ...kit(0, 8, 1.25),
-      ...seq('ff ' + CELLO, 'vln', 0, { attack: 0.03, release: 0.4, vib: 12, tr: 3, oct: 1 }),
-      ...seq('ff ' + CELLO, 'horn', 0, { ...BRASS, tr: 3 }), ...seq('f ' + CELLO, 'tbn', 0, { ...BRASS, tr: 3, oct: -1 }),
-      ...pads(tri(A), 'gmchoir', 0, { dyn: 'mf', swell: 1, attack: 0.3, release: 0.9, tr: 3 }),
-      ...pads(lows(A), 'tuba', 0, { dyn: 'mf', swell: 0, attack: 0.05, oct: 1, tr: 3 }),
-      hit('crash', 1, 0, 0, 'ff'), hit('timproll', 0, 6, 0, 'f'), hit('timp', 3, 7, 0, 'ff'),
-    ] },
+    { name: 'WHERE WE LEFT OFF', bars: 4, build: () => { const P = prog('Em C Am B7'); return H.hush([...E.play('B4.6 G4.2 E4.8 | E4.4 G4.4 C5.8 | C5.6 B4.2 A4.4 E4.4 | D#5.12 r.4', 'horn-1 tbn-2*.8 vc-1'), ...H.hammer(P, 0, '9...............|9...............|9.......9.......|9..9..9..9......', { v: 1 }), ...H.riff(P, 0, 'R...............|R...............|R.......R.......|R..R..R..RRRRRRR'), ...drums('..5...5...5...5.|..6...6...6...6.|..7...7...7...7.|..8...8.........', 'wood', 0, 4, { v: 0.5 }), hit('crash', 1, 0, 0, 'f'), hit('timproll', 0, 2, 0, 'mf'), hit('timproll', 1, 3, 0, 'f')], 62); } },
+    { name: 'ENCORE', bars: 8, build: () => [...encore(0, { who: E.WHO.strings + ' horn-1*.8', crash: 'ff' }), ...H.grand(HIS, prog(A), 0, { v: 0.85 })] },
+    { name: 'YOUR TURN', bars: 8, build: () => [...encore(0, { who: 'horn-1 tbn-2*.8 vc-1', fill: true, weight: 1, run: ['piano:65:.7', 'vlaspic:62'] }), ...E.play(OURS, 'vln vln+1*.7 oboe*.7 flute+1*.5')] },
+    { name: 'TRADING BLOWS', bars: 8, build: () => [...trade(0, { kit: 'march' }), ...claps(6)] },
+    { name: 'HE TAKES A BOW', bars: 8, bpm: 88, slow: [112, 1.5], build: () => E.calm(prog('Em C Am B7 Em C F B7'), HIS, { who: 'vc', oct: 0, under: ['r.16 | r.16 | E5.8 C5.8 | F#5.16 | B5.8 G5.8 | E5.16 | C6.8 A5.8 | D#5.8 F#5.8<', 'svln', 0] }) },
+    { name: 'THE CLIMB', bars: 8, build: () => E.climb('half', 6) },
+    { name: 'BOTH OF YOU', bars: 8, build: () => [...both(2, { riff: SHOW, kit: 'march' }), ...claps(8)] },
+    { name: 'TRADING BLOWS, HIGHER', bars: 8, build: () => [...trade(2, { organ: 1, crash: 'ff' }), ...claps(6)] },
   ],
-};
+});
+SONGS['boss-rival-b-2'] = E.song({
+  title: 'BOSS · THE RIVAL · DUEL 2 · PHASE 2', name: "Heaven's Applause", info: 'G minor, B-flat major, then A minor · 4/4 · 172 bpm · all the strings, horns, claps, running piano, organ, choir in three places',
+  bpm: 172, cut: false, gain: 0.68, rise: { bars: 2, build: () => rise('G2', 2) },
+  sections: [
+    { name: 'IMPACT', bars: 2, build: () => { const P = prog('Gm Ab,D'); return H.hush([...impact('G1', 0, { v: 1.1 }), ...H.sing('ff Bb5.16 | Ab5.8 A5.8', P, 0, { parts: 3, vow: 'a' }), ...H.riff(P, 0, 'R..R..R.R..R..R.|R.R.R.R.RRRRRRRR'), ...claps(2, 1.3), ...H.low(P, 'organped', 0, { lo: 28, dyn: 'ff' }), ...H.pad(P, 'organ', 0, { mid: 62, dyn: 'ff', release: 0.2 }), hit('timproll', 1, 1, 0, 'ff')], 30); } },
+    { name: 'APPLAUSE', bars: 8, build: () => [...encore(3, { who: E.WHO.strings, riff: STEEL, kit: 'drive', crash: 'ff', weight: 1 }), ...H.grand(HIS, prog(A, { tr: 3 }), 0, { tr: 3 })] },
+    { name: 'THE HERO ANSWERS', bars: 8, build: () => [...encore(3, { who: 'tbn-2*.8 vc-1', riff: STEEL, kit: 'drive', fill: true, weight: 1 }), ...E.play(OURS, 'horn-1*1.1 tpt-1 vln-1*.8 vla-1*1.2', { tr: 3 }), ...H.grand(OURS, prog(A, { tr: 3 }), 0, { tr: 3, oct: -1 })] },
+    { name: 'TRADING BLOWS', bars: 8, build: () => [...trade(-2, { organ: 1 }), ...claps(6)] },
+    { name: 'FIRST LIGHT', bars: 8, build: () => { const P = prog(L.TP, { tr: -5 }); return [...impact('Bb1', 0, { v: 0.8 }), ...E.bed(P, { riff: 'R..r..R.R..r..r.', brass: 0, wave: 65, weight: 1, organ: 1, kit: 'drive', fill: true, crash: 'ff' }), ...claps(8), ...E.play(L.T, E.WHO.all.replace('horn-1', 'horn').replace('tpt-1', 'tpt'), { tr: -5 }), ...H.grand(L.T, P, 0, { tr: -5 }), ...H.sing('ff ' + L.T, P, 0, { tr: -5, parts: 2, vow: 'ao' })]; } },
+    { name: 'A BREATH', bars: 4, bpm: 92, slow: [48, 1.4], build: () => E.calm(prog('Gm Eb Cm D7'), 'D5.6 Bb4.2 G4.8 | G5.4 Bb5.4 Eb5.8 | Eb5.6 D5.2 C5.8 | F#5.8 A5.8<', { heart: 1 }) },
+    { name: 'THE CLIMB', bars: 8, build: () => E.climb('half', 9) },
+    { name: 'THE SAME LINE', bars: 8, build: () => { const P = prog(A, { tr: 5 }); return [...encore(5, { who: E.WHO.all, riff: STEEL, kit: 'drive', crash: 'ff', weight: 1, organ: 1, run: ['piano:66:.7', 'vlaspic:64'] }), ...H.grand(HIS, P, 0, { tr: 5 })]; } },
+    { name: 'BOTH, TO THE END', bars: 8, build: () => [...both(5, { fill: true }), ...claps(8, 1.1), ...H.sing('ff G4.8 F#4.8 | E4.8 G4.8 | A4.8 E4.8 | F#4.16 | B4.8 A4.4 G4.4 | G4.16 | A4.8 C5.8 | B4.16<', prog(A, { tr: 5 }), 0, { tr: 5, parts: 2, vow: 'ao' }), hit('gong', 1, 0, 0, 'f')] },
+  ],
+});
 })();

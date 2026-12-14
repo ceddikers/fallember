@@ -6,3 +6,17 @@ Koto, shamisen, shakuhachi, taiko and woodblock (gm* folders): Fluid R3 GM Sound
 Creative Commons Attribution 3.0, as rendered note by note by gleitz/midi-js-soundfonts (MIT). Trimmed and converted.
 Choir (ahs and oohs), tubular bells, harpsichord, string tremolo and music box (gmchoir, gmoohs, gmtubes, gmharpsi,
 gmtrem, gmmbox) come from the same Fluid R3 GM SoundFont by Frank Wen (CC-BY 3.0), via gleitz/midi-js-soundfonts.
+
+The recorded choir (choirwa, choirwo, choirwe, choirma, choirmo, choirme): choir samples derived from VocalSet (Wilkins,
+Seetharaman, Wahl, Pardo 2018), CC BY 4.0, https://doi.org/10.5281/zenodo.1442513 - epic-choir by thepok
+(https://github.com/thepok/epic-choir, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Twenty real singers. For this
+game: a few notes picked, trimmed, levelled, their starts tightened, and converted to AAC (tools/mkepicchoir.py).
+
+The concert grand (grand, grandf): Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), derived
+from the sfz edition at https://github.com/sfzinstruments/SalamanderGrandPiano (from https://archive.org/details/SalamanderGrandPianoV3). For this game:
+two of its sixteen loudnesses, trimmed, levelled, a little brighter, and converted to AAC (tools/mkgrand.py).
+
+The strings, solo violin, horn, oboe and long flute notes (vln, vla, vc, svln, horn, oboe, flute2) are from VSCO 2 Community Edition too (CC0), prepared by tools/mkvsco2.py:
+soft and loud recordings of each note, trimmed, levelled, and four horn notes moved in pitch from their neighbours.
+
+The whistle (whistle) was made for this game from nothing by tools/mkwhistle.py.

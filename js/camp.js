@@ -556,7 +556,7 @@ const Camp = {
 };
 
 // the hero's colours at the camp: his own, with the eyes darkened
-const CAMP_HERO_PAL = () => CAMP.heroPal || (CAMP.heroPal = Object.assign({}, GCH.pal, { eye: '#120e16', iris: '#6a1a22', scarfEnds: [[1.2, 0.3, 0.8], [-0.8, 0.42, 0.95]] }));
+const CAMP_HERO_PAL = () => typeof Fits !== 'undefined' && Fits.worn('hero') ? CAMP.heroFit || (CAMP.heroFit = Object.assign({}, FIT_HERO.get(), { eye: '#120e16', iris: '#6a1a22', longCoat: false, scarfEnds: [[1.2, 0.3, 0.8]], chars: undefined, R: undefined })) : CAMP.heroPal || (CAMP.heroPal = Object.assign({}, GCH.pal, { eye: '#120e16', iris: '#6a1a22', scarfEnds: [[1.2, 0.3, 0.8], [-0.8, 0.42, 0.95]] }));
 
 // A kept sprite turned to face the other way (all four of its panels flipped, the two rims swapped).
 function sprFlip(st, out) {

@@ -219,3 +219,5 @@ for (const c of LESSON_COURSES) for (const skill of [0.3, 0.6, 0.9]) {
 }
 `, ctx);
 console.log(ctx.out.join('\n'));
+// (plan 51) the secret boss catches whatever lands the last hit: every move, new ones too
+console.log('\nSecret boss, the last hit:'); if (require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'catchcheck.js')], { stdio: 'inherit' }).status) process.exitCode = 1;

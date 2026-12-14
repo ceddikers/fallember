@@ -212,7 +212,7 @@ ART.healer = {
     for (let i = 1; i < B.length - 1; i++) prDot({ x: B[i].x + (i % 2 ? 0.6 : -0.4), y: B[i].y }, R.hair.l);
     prDot(B[B.length - 1], R.gold.l); prDot({ x: B[1].x, y: B[1].y - 0.4 }, R.white.l);          // (a small white flower in the braid)
     // the staff: gnarled wood, a crook at its top, the lantern on its chain; little bells on its binding
-    lookLantern(G, R, p);          // (v0.41.0) the lantern she carries (js/weapons.js)
+    if (!o.noBlade) lookLantern(G, R, p);          // (v0.41.0) the lantern she carries (js/weapons.js)
     // the near arm: her hand on the staff
     arm(G.sR, G.elR, G.hand, R.robe, R.skin);
     sprKeep(st, true, o.tint, '#fff4d0');

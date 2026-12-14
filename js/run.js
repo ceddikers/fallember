@@ -498,6 +498,7 @@ const Run = {
     }
     // (v0.63.0) a road stop: which event it is, drawn now (js/roadevents.js); none left that fit, a chest instead
     if (n.type === 'event' && n.road && typeof RoadEv !== 'undefined') { if (!n.event) n.event = roadPick(s) || 'none'; if (ROAD_EVENTS[n.event]) { card(ROAD_EVENTS[n.event].title.toUpperCase(), 'Something on the road'); RoadEv.begin(n.event); return; } n.type = 'treasure'; }
+    if (n.type === 'moon' && ROAD_EVENTS.twonight) { RoadEv.begin('twonight'); return; }          // (plan 50) both of them, together
     // (plan 41) an event played as an animated scene, its choice taken inside it (js/scene-duelist.js): the choice's own act then
     if (n.type === 'event' && EVENTS[n.event] && EVENTS[n.event].scene && typeof ANIM_SCENES !== 'undefined' && ANIM_SCENES[EVENTS[n.event].scene]) {
       const E = EVENTS[n.event]; RunUI.event = E;
@@ -658,7 +659,7 @@ const RunUI = {
   // the choices on the current screen: { label, sub, ok, act }
   rows() {
     const s = Run.s;
-    if (this.mode === 'reward') return this.reward.boons.map(id => ({ boon: id, act: () => { Run.gain(id); this.open('map'); } }))
+    if (this.mode === 'reward') return this.reward.boons.map(id => ({ boon: id, act: () => { Run.gain(id); const R = this.reward, nx = R.again && R.again(); if (nx && nx.length) { R.again = null; R.boons = nx; this.open('reward'); return; } this.open('map'); } }))          // (plan 51: again, a second pick)
       .concat([{ label: 'Take nothing', act: () => this.open('map') }]);
     if (this.mode === 'shop') return this.shop.map(id => ({ boon: id, price: boonPrice(id), ok: Run.owns(id) < boonMaxOf(id),
       act: () => { const p = boonPrice(id); if (s.gold < p) return this.no('Not enough gold'); s.gold -= p; Run.gain(id); this.shop = this.shop.filter(b => b !== id); this.sel = 0; } }))
@@ -1043,7 +1044,7 @@ const RunUI = {
           const nm = ((KITS[kd] && KITS[kd].name) || kd).toUpperCase().replace(/^THE /, '');
           uiText(uiTextW(nm) > 50 ? nm.split(' ').pop() : nm, bx + 4, by + 49 + oy, { color: INK });
         });
-      } else uiText(type === 'unknown' ? 'IT TURNS OVER WHEN YOU GO' : 'NO FIGHT HERE', x + 24, y + 96, { color: HY.faint, track: 1 });
+      } else uiText(type === 'unknown' ? 'IT TURNS OVER WHEN YOU GO' : type === 'moon' ? 'A HARD FIGHT, IF YOU WANT IT' : 'NO FIGHT HERE', x + 24, y + 96, { color: HY.faint, track: 1 });
       const after = [...new Set((M.edges[cur.id] || []).map(id => (RUN_STOP[this.shownType(M.nodes[id])] || RUN_STOP.fight).k))];
       uiText(after.length ? 'THEN  ' + after.join('  OR  ') : 'THE END OF THE ACT', x + 24, y + 150, { color: HY.dim });
       hit(x, y, cw, ch, () => {}, { id: 'mapcard', click: () => { if (!T && Run.next().includes(cur)) this.go(cur); } });

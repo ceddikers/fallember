@@ -738,14 +738,14 @@ Everything below already exists or is already planned, except the Talk at camp.
 
 ## 11. Open questions for you
 
-1. **Is the sibling a brother or a sister?**
+1. **Is the sibling a brother or a sister?** *(The ember says "Brother." to him at the nest, 2026-12-09. Which one the sibling is has not been said.)*
 2. **Where does a run start after a fall in act 2 or 3:** at act 1, or at the last act you cleared? *(Answered 2026-12-06: at the furthest act reached. Built v0.47.0.)*
-3. **Three areas, or more?** With the party whole after area 1, I've planned three.
+3. **Three areas, or more?** With the party whole after area 1, I've planned three. *(Two are built.)*
 4. **Does the new duelist sound right?** And are the rival's lines the right kind of show-off, or cringe too?
 5. **How does the hero get the second sword?** (section 6)
-6. **Is the villain the head of the Lantern Abbey,** and did he teach the healer?
+6. **Is the villain the head of the Lantern Abbey,** and did he teach the healer? *(Built that way, both. Since 2026-12-14 he also asks them not to close the hole, and won't say all of why.)*
 7. **How many talks after the twist until the true ending?** I guessed five.
-8. Names for everyone and everything, when you have them.
+8. Names for everyone and everything, when you have them. *(2026-12-13: Ash, Sophie, Simon, Tess, Celestia.)*
 
 ## 12. A possible build order
 

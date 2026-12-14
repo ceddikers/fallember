@@ -215,6 +215,7 @@ function at(t) {
 }
 if (Q.get('dump')) {
   const times = Q.has('at') ? Q.get('at').split(',').map(Number) : (() => { const L = []; for (let t = num('from', 0); t <= num('to', 3) + 1e-9; t += num('every', 1 / 30)) L.push(+t.toFixed(4)); return L; })();
+  if (Q.get('after')) for (let i = 0; i < times.length; i++) times[i] += SC.T.choice + 1;          // (&after=1: seconds from the choice)
   const [cx, cy, cw, ch] = (Q.get('crop') || '0,0,1280,720').split(',').map(Number), S = num('scale', 1), W = Math.round(cw * S), H = Math.round(ch * S);
   let last = -9; const out = [];
   for (const t of times) {

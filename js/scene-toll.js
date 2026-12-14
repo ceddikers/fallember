@@ -101,12 +101,20 @@ const Toll = Object.assign(Object.create(Painter), {
     { id: 'take', who: 'collector', text: () => `Thank you. I'll keep your ${Toll.piece} somewhere dry.` },
     { who: 'mage', mood: 'worried', text: 'Will we get it back?' },
     { id: 'bye', who: 'collector', text: 'Yes, as soon as you beat me. I hope you come and try.' },
+    { id: 'wait', who: 'collector', text: "Wait, where are you going? I haven't shown you my spoons yet." },
+    { who: 'mage', mood: 'surprised', text: 'You collect spoons too?' },
+    { who: 'hero', mood: 'embarrassed', text: "Don't ask him about it. Keep walking!" },
+    { id: 'forty', who: 'collector', text: "There's only forty of them! It won't take long!" },
   ],
   FREE: [
     { id: 'ok', who: 'hero', mood: 'neutral', text: "We'll pay. We don't have much with us, though.", pre: 0.3 },
     { id: 'take', who: 'collector', text: "No, you're using all of that. I can't take something you still need." },
     { who: 'mage', mood: 'surprised', text: 'So what do we owe you?' },
     { id: 'bye', who: 'collector', text: 'Nothing. Go on past, and mind the loose stones.' },
+    { id: 'wait', who: 'collector', text: "Wait, where are you going? I haven't shown you my spoons yet." },
+    { who: 'mage', mood: 'surprised', text: 'You collect spoons too?' },
+    { who: 'hero', mood: 'embarrassed', text: "Don't ask him about it. Keep walking!" },
+    { id: 'forty', who: 'collector', text: "There's only forty of them! It won't take long!" },
   ],
   WOOD: [
     { id: 'why', who: 'mage', mood: 'neutral', text: "What's the wooden one for? It's the only one without a tassel.", pre: 0.2 },
@@ -152,7 +160,8 @@ const Toll = Object.assign(Object.create(Painter), {
     const L = go === 'fight' ? this.SHOW : go === 'wood' ? this.WOOD : this.piece ? this.PAY : this.FREE;
     // (a second question uses the same words for its lines: only the newest counts)
     this.LINES.forEach(l => { if (L.some(n => n.id && n.id === l.id)) l.id = null; });
-    this.LINES = this.LINES.concat(this.cast(L)); this.go = go; T.b = t; this.wait = null;
+    this.LINES = this.LINES.concat(this.cast(L)); this.go = go; T.b = t;
+    this.wait = (i, u) => (go === 'pay' && this.LINES[i].id === 'wait' ? u + 0.5 : u);          // (they are already walking past him)
     const end = this.times(i0, t);
     if (go === 'fight') { T.pick = end + 0.1; this.out = this.len = Infinity; }
     else if (go === 'wood') { T.back = end + 0.1; this.out = this.len = Infinity; if (typeof Bank !== 'undefined') { collKeep({ asked: true }); Bank.save(); } }
@@ -171,7 +180,7 @@ const Toll = Object.assign(Object.create(Painter), {
   himKeys() {
     const T = this.T, K = [], key = (t, pose, d, ease) => { if (t < 1e6) K.push({ t, pose, in: Math.max(0.01, d), ease }); };
     key(0, 'aSit', 0.01); key(T.eye, 'aSit', 0.01); key(T.eye + 0.24, 'aEye', 0.24); key(T.eye + 0.8, 'aEye', 0.01);
-    const say = { hi: 'tOpen', ask: 'tLean', them: 'tBack', last: 'tBoth', eight: 'tBack', first: 'tGlad', take: this.go === 'pay' && this.piece ? 'tLow' : 'tBoth', bye: 'tGlad', rail: 'tBack', won: 'tOpen', foot: 'tLean' };
+    const say = { hi: 'tOpen', ask: 'tLean', them: 'tBack', last: 'tBoth', eight: 'tBack', first: 'tGlad', take: this.go === 'pay' && this.piece ? 'tLow' : 'tBoth', bye: 'tGlad', wait: 'tOpen', forty: 'tBoth', rail: 'tBack', won: 'tOpen', foot: 'tLean' };
     let cur = 'aEye', freeAt = T.eye + 0.82;
     this.LINES.forEach((l, i) => {
       if (l.who !== 'collector' || !say[l.id]) return;
@@ -208,8 +217,8 @@ const Toll = Object.assign(Object.create(Painter), {
     if (this.go === 'pay') {
       // the hero takes it over to him; then they all go past in front, one behind the other, and on through the cut
       const gap = TLP.stop.archer[0] - x, c = [396, 296];
-      if (k === 'hero' && this.piece) { const h = this.walk(t, this.St('ok') + 0.2, [[x, y], [330, 304], c], 46); if (t < T.go + 0.4) return Object.assign(h, { dir: 1 }); return Object.assign(this.walk(t, T.go + 0.4, [c, [430, 307], [520, 308], [660, 300]], 46), { dir: 1 }); }
-      return Object.assign(this.walk(t, T.go + gap / 60, [[x, y], [x + 50, 306], [520, 308], [670, 300]], 44), { dir: 1 });
+      if (k === 'hero' && this.piece) { const h = this.walk(t, this.St('ok') + 0.2, [[x, y], [330, 304], c], 46); if (t < T.go + 0.4) return Object.assign(h, { dir: 1 }); return Object.assign(this.walk(t, T.go + 0.4, [c, [430, 307], [520, 308], [660, 300]], 31), { dir: 1 }); }
+      return Object.assign(this.walk(t, T.go + gap / 60, [[x, y], [x + 50, 306], [520, 308], [670, 300]], 30), { dir: 1 });
     }
     return Object.assign(w, { dir: 1 });
   },

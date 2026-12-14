@@ -423,9 +423,9 @@ ART.duelist = {
     // the rapier: a long thin blade with a violet edge and a pale core, a silver cup and a bar across it
     const at = castAt(G.hand, duelAng(G, p));
     const RL = Looks.of('duelist') || WEAPON_LOOKS.duelNone;
-    lookRapier(at, RL);          // (v0.41.0) the rapier he wears (js/weapons.js)
+    if (!o.noBlade) lookRapier(at, RL);          // (v0.41.0) the rapier he wears (js/weapons.js)
     // (plan 42) the grip out the back of his fist, violet-wound, and the pommel in the hilt's metal
-    { const Gc = Looks.ramp(RL.guardC); prPart(); prLine(at(-0.8), at(-1.6), R.violet.m); prDot(at(-2.6), Gc.l); prDot(at(-2.6, 0.9), Gc.d); }
+    if (!o.noBlade) { const Gc = Looks.ramp(RL.guardC); prPart(); prLine(at(-0.8), at(-1.6), R.violet.m); prDot(at(-2.6), Gc.l); prDot(at(-2.6, 0.9), Gc.d); }
     castArm(G.sR, G.elR, G.hand, R.coat, R.glove); duelCuff(G.elR, G.hand, R.coat, R);
     // (v0.43.0) a glint: a little four-point star, white at its heart. gls runs it along the blade from guard to point,
     // eys pops one beside his eye. Their sizes (0..2) step, never scale.

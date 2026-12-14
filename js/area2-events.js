@@ -79,17 +79,17 @@
       title: 'THE RIVAL\'S BET', act: 4, when: s => RE.all5(s),
       talk: [
         { who: 'duelist', mood: 'cold', text: 'Great. It\'s the guy in the gold coat, sitting on a rock and eating.' },
-        { who: 'rival', mood: 'grin', text: 'Matchstick! You made it all the way out here. It\'s still one to nothing, by the way. Me.' },
+        { who: 'rival', mood: 'grin', text: 'Matchstick! You made it all the way out here!' },
         { who: 'hero', mood: 'neutral', text: 'Where did you even get an apple out here?' },
-        { who: 'rival', mood: 'posing', text: 'Here\'s a bet. You touch me once before I touch you, and I give you forty gold.' },
+        { who: 'rival', mood: 'posing', text: 'Never mind the apple. You and me, right now. Land one hit on me and I\'ll give you forty gold.' },
         { who: 'duelist', mood: 'neutral', text: 'He\'s fast. Watch his feet, not his sword.' },
       ],
       choices: [
         { label: 'Take the bet', sub: '{hero} loses 40 HP. +40 gold', fx: s => { RE.hurt(s, 'hero', 40); RE.gold(s, 40); },
           after: [
-            { who: 'rival', mood: 'laughing', text: 'Ha! Okay, okay, you got me. I hit you like three times first.' },
+            { who: 'rival', mood: 'laughing', text: 'Ha! Okay, okay, you got me. I hit you like three times first, though.' },
             { who: 'hero', mood: 'neutral', text: 'Pay up.' },
-            { who: 'rival', mood: 'annoyed', text: 'Fine, that\'s one to one. Don\'t get used to it.' },
+            { who: 'rival', mood: 'annoyed', text: 'Fine, here. This doesn\'t count for the score, by the way.' },
             { say: 'He pays the forty and goes back to eating his apple.' },
           ], gain: '+40 gold  ·  {hero} -40 HP' },
         { label: 'Double it', sub: '{hero} loses 80 HP. +80 gold', fx: s => { RE.hurt(s, 'hero', 80); RE.gold(s, 80); },
@@ -97,7 +97,7 @@
             { who: 'rival', mood: 'grin', text: 'Eighty? Now we\'re talking!' },
             { who: 'mage', mood: 'worried', text: 'That\'s a lot of getting hit...' },
             { say: 'It takes him four tries, but the fourth one lands.' },
-            { who: 'rival', mood: 'impressed', text: 'Fine, that one counts. One to one.' },
+            { who: 'rival', mood: 'impressed', text: 'Okay, that was a good one. Eighty. It still doesn\'t count for the score.' },
           ], gain: '+80 gold  ·  {hero} -80 HP' },
         { label: '"I don\'t bet."', sub: '+1 potion anyway', fx: s => RE.bottle('potion', 1),
           after: [
@@ -733,7 +733,7 @@
       choices: [
         { label: "Sleep in it", sub: "Everyone heals 30% of max HP", fx: s => RE.all(s, 0.3),
           after: [
-            { say: "It's the best night's sleep any of them have had since the city." },
+            { say: "It's the best night's sleep any of them have had since they left town." },
             { who: 'archer', mood: 'neutral', text: "Even the walls are warm." },
           ], gain: "Everyone heals 30% of max HP" },
         { label: "Sophie copies the drawings", sub: "Everyone +1 Focus next fight", fx: s => { Bank.story.herders = true; RE.next(s, 'all', { startFocus: 1 }); },

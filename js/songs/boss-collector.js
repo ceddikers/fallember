@@ -1,133 +1,58 @@
 'use strict';
-// BOSS · THE COLLECTOR (plan 45 step 27, 2026-12-13). A polite old man with nine weapons, who wants to see what you can do.
-// So everything is in nine: a bar is nine eighths, two and two and two and three. Key F minor, and the ember motif
-// (A-flat G F, down to C: "First Light", js/songs/title.js) is the second bar of his tune.
-// Phase 1, "What Have You Got?": 9/8, 158. HIS TUNE over plucked basses. EIGHT GOOD WEAPONS: the same tune again, but every bar
-// goes to another instrument, one for each weapon he lets you choose from (trumpet, tuba, horn, clarinet, marimba, shakuhachi,
-// trombone, violins). SHOW ME: First Light in nine, in A-flat. SEEN THAT: you play him something, and he plays it straight back.
-// Phase 2, "Nine on the Rack": from Nine Rack (js/music.js), F-sharp minor, 172. The instruments come in one at a time, one a bar,
-// till all nine are going. THE FENCE RAIL: about when he picks up the wooden sword, the band drops out and a marimba has
-// First Light, with sticks for a drum, and everyone joins it again.
+// BOSS · THE COLLECTOR (plan 45). Written again 2026-12-14 from the same tune. A polite old man with nine weapons, who wants to see what you can do. So a bar is nine eighths: two, two, two and three. F minor, and the
+// second bar of his tune is First Light's four notes.
+// Phase 1, "What Have You Got?", 158: HIS TUNE; then EIGHT GOOD WEAPONS, the tune again with every bar given to somebody else, one for each weapon he lets you choose from. SEEN THAT: you play him something, and the low brass
+// plays it straight back. SHOW ME: First Light in nine, slow. Then the climb, and G minor.
+// Phase 2, "Nine on the Rack", from Nine Rack (js/music.js), F-sharp minor, 172: ONE AT A TIME brings them in one a bar till all nine are going. THE FENCE RAIL: about when he picks up the wooden sword, the band drops out
+// and one violin has First Light in A. The next time, the choir has it.
 (() => {
-const { seq, arp, pads, drums, hit, rise, impact } = Mu;
-const N = { barLen: 18 }, BRASS = { attack: 0.03, release: 0.3, vib: 7 }, SING = { attack: 0.1, release: 0.6, vib: 10 };
-
-const CH = {
-  Fm: ['F1', 'F3 Ab3 C4'], Db: ['Db2', 'F3 Ab3 Db4'], C: ['C2', 'E3 G3 C4'], Bbm: ['Bb1', 'F3 Bb3 Db4'], Eb: ['Eb2', 'G3 Bb3 Eb4'], Ab: ['Ab1', 'Eb3 Ab3 C4'], Cm: ['C2', 'Eb3 G3 C4'], Gb: ['Gb1', 'Gb3 Bb3 Db4'],
-};
-const mids = hs => hs.map(n => (n ? CH[n][1] : null)), lows = hs => hs.map(n => (n ? CH[n][0] : null));
-
-// HIS TUNE
-const A = ['Fm', 'Fm', 'Db', 'C', 'Fm', 'Bbm', 'Eb', 'C'];
-const TUNE = 'F4.2 G4.2 Ab4.4 C5.4 Bb4.2 Ab4.2 G4.2 | Ab4.4 G4.2 F4.2 C4.4 F4.6 | F4.2 Ab4.2 Db5.4 C5.4 Bb4.2 Ab4.2 F4.2 | G4.4 E4.2 G4.2 C5.4 r.6 | '
-  + 'F4.2 G4.2 Ab4.4 C5.4 Eb5.2 Db5.2 C5.2 | Db5.4 C5.2 Bb4.2 F4.4 Bb4.6 | G4.2 Bb4.2 Eb5.4 Db5.4 C5.2 Bb4.2 G4.2 | Ab4.4 G4.2 E4.2 C4.4 r.6';
-const BARS = TUNE.split(' | ');
-// who has each bar of it, and how many octaves up or down
-const HANDS = [['tpt', 0], ['tuba', -2], ['horn', 0], ['clar', 0], ['marimba', 1], ['gmshaku', 1], ['tbn', -1], ['vlnspic', 1]];
-
-// SHOW ME: First Light in nine
-const B = ['Ab', 'Eb', 'Fm', 'Cm', 'Db', 'Ab', 'Bbm', 'C'];
-const SONG = 'C5.6 Bb4.2 Ab4.4 Eb4.6 | G4.4 Ab4.2 Bb4.2 G4.4 Eb4.6 | Ab4.6 G4.2 F4.4 C5.6 | G4.12> r.6 | Db5.6 C5.2 Ab4.4 F4.6 | C5.4 Bb4.2 Ab4.2 Eb4.4 Ab4.6 | F4.4 Ab4.2 Bb4.2 Db5.4 F5.6 | E5.12> r.6';
-const UNDER = 'Ab3.8 C4.10 | Bb3.8 G3.10 | C4.8 Ab3.10 | Eb4.8 C4.10 | F4.8 Db4.10 | Eb4.8 C4.10 | Db4.8 F4.10 | G4.8 E4.10';
-
-// SEEN THAT: theirs in one bar, his copy in the next, and the last bar everybody's
-const C = ['Fm', 'Fm', 'Gb', 'Gb', 'Bbm', 'Bbm', 'Db', 'C'];
-const SAY = ["F5.2' F5.2' Ab5.2' F5.2' C5.4 Db5.2 C5.2 Bb4.2", "Gb5.2' Gb5.2' Bb5.2' Gb5.2' Db5.4 Eb5.2 Db5.2 Bb4.2", "F5.2' F5.2' Bb5.2' F5.2' Db5.4 Eb5.2 Db5.2 C5.2"];
-const ALL = "Ab5.4 F5.2 Db5.2 Ab4.4 Db5.2 F5.2 Ab5.2 | G5.2' G5.2' r.2 E5.2' r.4 C5.6^";
-const R = 'r.18';
-const CALL = [SAY[0], R, SAY[1], R, SAY[2], R].join(' | '), BACK = [R, SAY[0], R, SAY[1], R, SAY[2]].join(' | ');
-
-const MIX = { tpt: 0.3, tptstac: 0.34, tuba: 0.42, tubastac: 0.46, horn: 0.36, clar: 0.36, marimba: 0.46, gmshaku: 0.3, tbn: 0.34, tbnstac: 0.46, vln: 0.34, vlnspic: 0.36, vla: 0.22, vlaspic: 0.3, vc: 0.34, vcspic: 0.38, vcpizz: 0.52,
-  cb: 0.44, cbspic: 0.48, vctrem: 0.26, gmsham: 0.42, gmkoto: 0.26, harp: 0.32, bassoon: 0.36, gmoohs: 0.32, gmchoir: 0.32, wood: 0.42, shime: 0.3, taiko: 0.4, odaiko: 0.5, bdrum: 0.42, snare: 0.24, timp: 0.42, timproll: 0.32, gong: 0.3, crash: 0.24, cym: 0.24, rin: 0.4 };
-
-// two, two, two, three
-const STEP = '8...6...7...6.5.5.', CLICK = '7...5...6...5.4.4.';
-const floor = (hs, bar = 0, o = {}) => [
-  ...arp(lows(hs), [0, -1, 0, -1, 0, -1, 0, -1, -1], 'vcpizz', bar, { ...N, every: 2, dyn: 'f', oct: 1, hold: 3, ...o }),
-  ...arp(lows(hs), [0, -1, -1, -1, 0, -1, 0, -1, -1], 'cbspic', bar, { ...N, every: 2, dyn: 'mf', oct: 1, ...o }),
-  ...arp(mids(hs), [-1, 0, -1, 1, -1, 2, -1, 1, 2], 'gmkoto', bar, { ...N, every: 2, dyn: 'mp', oct: 1, hold: 2, ...o }),
-];
-
-SONGS['boss-collector'] = {
-  title: 'BOSS · THE COLLECTOR', name: 'What Have You Got?', info: 'F minor · 9/8 · 158 bpm · plucked basses, koto, and a tune that goes round eight instruments · phase 2: Nine on the Rack',
-  bpm: 158, barLen: 18, loop: 1, hard: true, cut: true, p2: 'boss-collector-2', mix: MIX, gain: 1.5,
+const E = Epic, H = House, { seq, drums, hit, impact, rise } = Mu, { prog } = H, L = E.LIGHT[18], B = { barLen: 18 }, b9 = 18;
+const pr = (s, tr = 0) => prog(s, { tr, barLen: 18 });
+const A = 'Fm Fm/Ab Db C Fm Bbm Eb C7', TUNE = 'F5.4 Ab5.4 C6.4 Bb5.6 | Ab5.4 G5.2 F5.2 C5.4 F5.6 | F5.4 Ab5.4 Db6.4 C6.6 | G5.4 E5.4 C5.10 | F5.4 Ab5.4 C6.4 Db6.6 | Db6.4 C6.2 Bb5.2 F5.4 Bb5.6 | G5.4 Bb5.4 Db6.4 Bb5.6 | C6.4 Bb5.4 G5.4 E5.6';
+const STEP = 'R...R...R...R.r.r.', RUN = 'R.rrR.rrR.rrR.r.rr';
+const tune = (tr, o) => { const P = pr(A, tr); return [...E.bed(P, { riff: STEP, run: 'vlaspic:61', kit: 'march', ...o }), ...E.play(TUNE, o.who, { tr, bl: 18 }), ...H.grand(TUNE, P, 0, { tr, v: 0.9 })]; };
+// who has each bar
+const HANDS = ['tpt*1.6 tpt-1*1.2', 'tuba-3*1.6 tbn-2*1.5', 'horn-1*2', 'clar*2 oboe*1.4', 'vc-1*1.9 vc*1.2', 'flute+1*1.5 flute*1.4', 'tbn-1*1.8 tbn-2*1.2', 'vln*1.3 vln+1'];
+const hands = (tr, o = {}) => { const P = pr(A, tr), T = TUNE.split(' | '); return [...E.bed(P, { riff: STEP, rv: 0.8, bow: 0, kit: 'light', ...o }), ...HANDS.flatMap((w, i) => E.play(T[i], w, { tr, bl: 18, bar: i })), ...E.play(TUNE, 'piano*.9', { tr, bl: 18, dyn: 'f' }), ...H.hammer(P, 0, '9.................', { v: 0.75 })]; };
+const C = 'Fm Fm Gb Gb Bbm Bbm Db C7', SAY = ['F5.4 Ab5.4 C6.4 Ab5.2 F5.4', 'Gb5.4 Bb5.4 Db6.4 Bb5.2 Gb5.4', 'F5.4 Bb5.4 Db6.4 Bb5.2 F5.4'], R = 'r.18', ALL = 'Ab5.4 F5.4 Db6.4 Ab5.6 | G5.4 E5.4 G5.4 C6.6';
+const CALL = [SAY[0], R, SAY[1], R, SAY[2], R, ALL].join(' | '), BACK = [R, SAY[0], R, SAY[1], R, SAY[2], ALL].join(' | ');
+const seen = (tr, o = {}) => { const P = pr(C, tr); return [...E.bed(P, { riff: o.riff || STEP, run: 'vlaspic:62', bow: 0, kit: 'drive', fill: true, ...o }), ...E.play(CALL, 'vln*1.1 vln+1*.8 vla-1*1.1 flute+1*.7 piano piano+1*.6', { tr, bl: 18 }), ...E.play(BACK, 'horn-1*1.3 tbn-2*1.3 tbn-1*.9 tuba-3 vc-2 piano-2 piano-1*.8', { tr, bl: 18 }), ...H.hammer(P, 0, '9...........9.....', { v: 0.7 })]; };
+SONGS['boss-collector'] = E.song({
+  title: 'BOSS · THE COLLECTOR', name: 'What Have You Got?', info: 'F minor, then G minor · 9/8 · 158 bpm · violins, piano, all the brass, and a tune that goes round eight players · phase 2: Nine on the Rack',
+  bpm: 158, barLen: 18, p2: 'boss-collector-2', gain: 0.84,
   sections: [
     // he counts what he's brought
-    { name: 'NINE OF THEM', bars: 2, build: () => [
-      hit('rin', 1, 0, 0, 'mf', N), ...drums(CLICK, 'wood', 0, 2, { ...N, v: 0.75 }), ...seq('p F1.36<', 'cb', 0, { ...N, oct: 1, attack: 0.4, release: 0.3 }),
-      ...seq('mf F4.4 F4.4 F4.4 F4.2 G4.2 Ab4.2 | C5.4 Bb4.4 Ab4.4 f G4.2 E4.2 C4.2^', 'marimba', 0, N), ...drums('..................|........5...6.7.8.', 'taiko', 0, 2, { ...N, v: 0.5 }),
-    ] },
-    { name: 'HIS TUNE', bars: 8, build: () => [
-      ...seq('f ' + TUNE, 'gmsham', 0, N), ...seq('f ' + TUNE, 'clar', 0, { ...N, attack: 0.02, release: 0.2, vib: 6 }), ...seq('mf ' + TUNE, 'bassoon', 0, { ...N, oct: -1, attack: 0.02, release: 0.15 }),
-      ...floor(A), ...drums(CLICK, 'wood', 0, 8, { ...N, v: 0.6 }), ...drums(STEP, 'taiko', 0, 8, { ...N, v: 0.42 }), ...drums('4.2.4.2.4.2.4.3.3.', 'shime', 0, 8, { ...N, v: 0.45 }),
-      ...seq('f r.12 C4+E4+G4.2 C4+E4+G4.2 C4+E4+G4.2^', 'horn', 3, { ...N, ...BRASS }), ...seq('f r.12 C4+E4+G4.2 C4+E4+G4.2 C4+E4+G4.2^', 'horn', 7, { ...N, ...BRASS }),
-    ] },
-    { name: 'EIGHT GOOD WEAPONS', bars: 8, build: () => [
-      ...HANDS.flatMap(([inst, oct], i) => seq('ff ' + BARS[i], inst, i, { ...N, oct, attack: 0.02, release: 0.2, vib: 6 })),
-      ...HANDS.flatMap(([, oct], i) => seq('mp ' + BARS[i], 'gmsham', i, { ...N, v: 0.7 })),
-      ...floor(A), ...drums(STEP, 'taiko', 0, 8, { ...N, v: 0.5 }), ...drums(CLICK, 'wood', 0, 8, { ...N, v: 0.6 }), ...drums('5.3.5.3.5.3.5.4.4.', 'shime', 0, 8, { ...N, v: 0.5 }),
-      ...Array.from({ length: 8 }, (_, i) => hit(['cym', 'odaiko', 'timp', 'cym', 'wood', 'rin', 'odaiko', 'crash'][i], [0, 1, 2, 0, 2, 2, 1, 0][i], i, 0, 'f', N)),
-      ...pads(mids(A), 'vla', 0, { ...N, dyn: 'mp', swell: 1, attack: 0.1, release: 0.3 }),
-    ] },
-    { name: 'SHOW ME', bars: 8, build: () => [
-      ...seq('f ' + SONG, 'vln', 0, { ...N, attack: 0.05, release: 0.5, vib: 12 }), ...seq('f ' + SONG, 'gmoohs', 0, { ...N, ...SING }), ...seq('mf ' + SONG, 'gmshaku', 0, { ...N, oct: 1, attack: 0.04, release: 0.4 }),
-      ...seq('mf ' + UNDER, 'vc', 0, { ...N, attack: 0.1, release: 0.5, vib: 10 }), ...seq('mp ' + UNDER, 'horn', 0, { ...N, ...BRASS, attack: 0.1, release: 0.6 }),
-      ...arp(mids(B), [0, 1, 2, 3, 4, 3, 2, 1, 2], 'harp', 0, { ...N, every: 2, dyn: 'mf', hold: 4 }), ...arp(lows(B), [0, -1, -1, -1, 0, -1, 0, -1, -1], 'vcpizz', 0, { ...N, every: 2, dyn: 'f', oct: 1, hold: 4 }),
-      ...pads(lows(B), 'cb', 0, { ...N, dyn: 'mp', swell: 0, attack: 0.1, oct: 1 }), ...drums('6.......5...4.....', 'taiko', 0, 8, { ...N, v: 0.4 }), ...drums('5...3...4...3.3.3.', 'wood', 0, 8, { ...N, v: 0.45 }), hit('cym', 0, 0, 0, 'mp', N), hit('timproll', 0, 7, 0, 'mf', N),
-    ] },
-    { name: 'SEEN THAT', bars: 8, build: () => [
-      ...seq('f ' + CALL, 'tptstac', 0, N), ...seq('f ' + CALL, 'vlnspic', 0, N), ...seq('f ' + BACK, 'gmsham', 0, { ...N, oct: -1 }), ...seq('f ' + BACK, 'clar', 0, { ...N, oct: -1, attack: 0.02, release: 0.1 }), ...seq('mf ' + BACK, 'bassoon', 0, { ...N, oct: -2, attack: 0.02, release: 0.1 }),
-      ...['tptstac', 'vlnspic', 'gmsham', 'marimba'].flatMap(k => seq('ff ' + ALL, k, 6, N)), ...floor(C), ...pads(mids(C), 'horn', 0, { ...N, dyn: 'mp', swell: 1, ...BRASS }),
-      ...drums(STEP, 'taiko', 0, 7, { ...N, v: 0.5 }), ...drums(CLICK, 'wood', 0, 7, { ...N, v: 0.6 }), ...drums('..................|....4.......4.4.4.', 'snare', 0, 6, { ...N, v: 0.5 }), ...drums('8.8...8...........', 'odaiko', 7, 1, { ...N, v: 0.7 }), ...drums('8.8...8...........', 'snare', 7, 1, { ...N, v: 0.6 }), hit('crash', 0, 0, 0, 'mf', N), hit('crash', 0, 6, 0, 'mf', N),
-    ] },
+    { name: 'NINE OF THEM', bars: 4, build: () => { const P = pr('Fm Fm Gb C'); return H.hush([...H.hammer(P, 0, '9...9...9...9.9.9.|9.....9.....9.....|9...9...9...9.9.9.|9.9.9.9.9.9.......', { v: 0.8 }), ...H.riff(P, 0, '..................|R...R...R...R.r.r.|R...R...R...R.r.r.|RRRRRRRRRRRR......'), ...E.play('r.18 | Ab5.4 G5.2 F5.2 C5.10 | r.18 | r.18', 'horn-1*1.2 tbn-2 vc-2', { bl: 18 }), ...H.low(P, 'organped', 0, { lo: 28, dyn: 'f' }), hit('timproll', 1, 3, 0, 'f', B)], 66); } },
+    { name: 'HIS TUNE', bars: 8, build: () => tune(0, { who: E.WHO.strings + ' horn-1*.9', crash: 'ff', fill: true }) },
+    { name: 'EIGHT GOOD WEAPONS', bars: 8, build: () => hands(0) },
+    { name: 'SEEN THAT', bars: 8, build: () => seen(0) },
+    { name: 'SHOW ME', bars: 8, bpm: 112, slow: [126, 1.4], build: () => E.calm(pr(L.TP, -7), L.T.replace('B5.18<', 'B5.10 G5.8'), { tr: -7, who: 'svln', under: ['Eb5.18 | F5.18 | Eb5.18 | Bb4.18 | C5.18 | Eb5.18 | C5.18 | D5.18<', 'vc', 0] }) },
+    { name: 'THE CLIMB', bars: 8, build: () => E.climb('eight', 7, { bl: 18 }) },
+    { name: 'HIS TUNE, IN G MINOR', bars: 8, build: () => tune(2, { who: E.WHO.all, weight: 1, organ: 1, crash: 'ff', run: ['vlaspic:63', 'vlnspic:73:.5'] }) },
+    { name: 'SEEN THAT, HIGHER', bars: 8, build: () => seen(2, { organ: 1, weight: 1, crash: 'ff' }) },
   ],
-};
+});
 
-// ---------------------------------------------------------------- phase 2: a half step up, and every one of them comes off the rack
-const T = 1, G = { ...N, tr: T };
-const A2 = ['Fm', 'Fm', 'Db', 'C', 'Fm', 'Bbm', 'Eb', 'C', 'C'];
-// what each one does in its bar, and goes on doing: a ring of nine
-const DRUM9 = (bar, n, v = 1) => [...drums('9.6.7.6.8.6.8.7.7.', 'taiko', bar, n, { ...N, v: 0.5 * v }), ...drums('9.......8...7.....', 'odaiko', bar, n, { ...N, v: 0.55 * v }), ...drums('....8.......8.6.7.', 'snare', bar, n, { ...N, v: 0.5 * v }), ...drums(CLICK, 'wood', bar, n, { ...N, v: 0.6 * v })];
-const from = (hs, k) => hs.slice(k);
-SONGS['boss-collector-2'] = {
-  title: 'BOSS · THE COLLECTOR · PHASE 2', name: 'Nine on the Rack', info: 'F-sharp minor · 9/8 · 172 bpm · nine instruments coming in one bar apart, choir, all the drums · The Fence Rail: First Light on a marimba',
-  bpm: 172, barLen: 18, loop: 1, hard: true, mix: MIX, gain: 1.35,
-  rise: { bars: 2, build: () => [...rise('F#2', 2, N), ...drums(CLICK, 'wood', 0, 2, { ...N, v: 0.7 })] },
+// ---------------------------------------------------------------- every one of them comes off the rack
+const all9 = (tr, o) => { const P = pr(A, tr); return [...E.bed(P, { riff: RUN, run: 'vlaspic:63', weight: 1, kit: 'drive', fill: true, ...o }), ...E.play(TUNE, o.who, { tr, bl: 18 }), ...H.grand(TUNE, P, 0, { tr })]; };
+// nine players, and each one starts a bar after the last and doesn't stop
+const ring = tr => { const P = pr('Fm Fm/Ab Db C Fm Bbm Eb C C7', tr), K = o => ({ dyn: 'f', ...o }), ON = [
+  H.low(P, 'organped', 0, K({ lo: 28 })).concat(H.low(P, 'cb', 0, K({ lo: 28 }))), H.drive(P, 'vcspic', 0, 'R.rrR.rrR.rrR.r.rr', K({})), H.run(P, 'vlaspic', 0, K({ mid: 61, pat: [0, 1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 3, 2, 1, 2, 3, 2, 1], acc: 4 })), H.roll(P, 'piano', 0, K({ lo: 31, pat: [0, 1, 2, 3, 4, 3, 2, 3, 2], hold: 3 })),
+  H.drive(P, 'tubastac', 0, STEP, K({})).concat(H.drive(P, 'tbnstac', 0, STEP, K({ v: 0.9 }))), H.run(P, 'vlnspic', 0, K({ mid: 73, pat: [0, 1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 3, 2, 1, 2, 3, 2, 1], acc: 4 })), H.pad(P, 'horn', 0, K({ mid: 60, swell: 1, v: 1.2 })), H.pad(P, 'organ', 0, K({ mid: 62, release: 0.25 })), H.pad(P, 'tpt', 0, K({ mid: 68, swell: 1, v: 1.2 }))];
+  return [...ON.flatMap((l, i) => l.filter(e => e.t >= i * b9 - 1e-6)), ...H.hammer(P, 0, '9.................', { v: 0.8 }), ...H.kit('march', 0, 4, B), ...H.kit('drive', 0, 5, { ...B, fill: true }).map(e => ({ ...e, t: e.t + 72 })), hit('timproll', 1, 8, 0, 'ff', B)]; };
+SONGS['boss-collector-2'] = E.song({
+  title: 'BOSS · THE COLLECTOR · PHASE 2', name: 'Nine on the Rack', info: 'F-sharp minor, A major, then G minor · 9/8 · 172 bpm · nine players coming in one bar apart, all the brass, violins, one violin alone, organ, choir in three places',
+  bpm: 172, barLen: 18, cut: false, gain: 0.7, rise: { bars: 2, build: () => rise('F#2', 2, B) },
   sections: [
-    { name: 'IMPACT', bars: 1, build: () => [...impact('F#1', 0, N), ...seq('ff F3+Ab3+C4+F4.18>', 'gmchoir', 0, { ...G, attack: 0.06, release: 0.8 }), ...drums('........9.8.9.9.9.', 'taiko', 0, 1, { ...N, v: 0.55 })] },
-    { name: 'ONE AT A TIME', bars: 9, build: () => [
-      ...drums(CLICK, 'wood', 0, 9, { ...N, v: 0.7 }), ...drums('9.6.7.6.8.6.8.7.7.', 'taiko', 0, 9, { ...N, v: 0.5 }), ...drums('9.......8...7.....', 'odaiko', 4, 5, { ...N, v: 0.55 }), ...drums('....8.......8.6.7.', 'snare', 6, 3, { ...N, v: 0.5 }),
-      ...arp(lows(A2), [0, 0, 0, 0, 0, 0, 0, 0, 0], 'cbspic', 0, { ...G, every: 2, dyn: 'f', oct: 1 }),
-      ...arp(lows(from(A2, 1)), [0, -1, 0, -1, 0, -1, 0, 0, 0], 'tubastac', 1, { ...G, every: 2, dyn: 'f', oct: 1 }),
-      ...arp(lows(from(A2, 2)), [0, 0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0], 'vcspic', 2, { ...G, every: 1, dyn: 'f', oct: 1, hold: 1 }),
-      ...arp(mids(from(A2, 3)), [-1, 0, -1, 1, -1, 2, -1, 1, 2], 'gmsham', 3, { ...G, every: 2, dyn: 'f', oct: 1 }),
-      ...arp(mids(from(A2, 4)), [0, 1, 2, 3, 2, 1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 5, 4, 3], 'marimba', 4, { ...G, every: 1, dyn: 'mf', oct: 1 }),
-      ...arp(mids(from(A2, 5)), [2, 3, 4, 3, 2, 3, 4, 5, 4], 'vlaspic', 5, { ...G, every: 2, dyn: 'f', oct: 1 }),
-      ...pads(mids(from(A2, 6)), 'horn', 6, { ...G, dyn: 'f', swell: 1, ...BRASS }), ...pads(mids(from(A2, 7)), 'gmchoir', 7, { ...G, dyn: 'f', swell: 1, ...SING }),
-      ...seq('ff E4.2 G4.2 Bb4.2 C5.2 E5.4 G5.2 E5.2 C5.2^', 'tpt', 8, { ...G, ...BRASS }), ...seq('f E5.2 G5.2 Bb5.2 C6.2 Bb5.4 G5.2 E5.2 C5.2^', 'vlnspic', 8, { ...G, oct: 0 }),
-      ...Array.from({ length: 9 }, (_, i) => hit('cym', i % 2, i, 0, 'mp', N)), hit('timproll', 1, 8, 0, 'f', N),
-    ] },
-    { name: 'ALL NINE', bars: 8, build: () => [
-      ...DRUM9(0, 8), ...seq('ff ' + TUNE, 'tpt', 0, { ...G, ...BRASS }), ...seq('ff ' + TUNE, 'horn', 0, { ...G, ...BRASS }), ...seq('f ' + TUNE, 'vln', 0, { ...G, oct: 1, attack: 0.02, release: 0.15 }), ...seq('f ' + TUNE, 'gmchoir', 0, { ...G, ...SING }), ...seq('mf ' + TUNE, 'gmsham', 0, G),
-      ...arp(lows(A), [0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0], 'vcspic', 0, { ...G, every: 1, dyn: 'f', oct: 1, hold: 1 }), ...arp(lows(A), [0, -1, 0, -1, 0, -1, 0, 0, 0], 'tubastac', 0, { ...G, every: 2, dyn: 'f', oct: 1 }), ...pads(mids(A), 'tbn', 0, { ...G, dyn: 'mf', swell: 0, ...BRASS }),
-      hit('crash', 1, 0, 0, 'f', N), hit('crash', 0, 4, 0, 'f', N), hit('timproll', 0, 7, 0, 'f', N),
-    ] },
-    // the one nobody lost to him: a marimba, and sticks
-    { name: 'THE FENCE RAIL', bars: 8, build: () => [
-      ...seq('f ' + SONG, 'marimba', 0, G), ...seq('mp ' + SONG, 'marimba', 0, { ...G, oct: 1 }), ...drums('7...5...6...5.5.5.', 'wood', 0, 8, { ...N, v: 0.7 }), ...drums('6...........4.....', 'bdrum', 0, 8, { ...N, v: 0.6 }),
-      ...arp(lows(B), [0, -1, -1, -1, 0, -1, 0, -1, -1], 'vcpizz', 0, { ...G, every: 2, dyn: 'mf', oct: 1, hold: 4 }), ...seq('mp ' + UNDER, 'clar', 0, { ...G, attack: 0.1, release: 0.5 }),
-      ...pads(mids(from(B, 4)), 'vla', 4, { ...G, dyn: 'mp', swell: 1, attack: 0.2, release: 0.5 }), ...drums('..................|4.4.5.5.6.6.7.8.9.', 'snare', 6, 2, { ...N, v: 0.5 }), hit('timproll', 0, 7, 0, 'mf', N),
-    ] },
-    { name: 'SHOW ME AGAIN', bars: 8, build: () => [
-      ...DRUM9(0, 8, 0.95), ...seq('ff ' + SONG, 'gmchoir', 0, { ...G, ...SING }), ...seq('ff ' + SONG, 'vln', 0, { ...G, oct: 1, attack: 0.04, release: 0.3, vib: 12 }), ...seq('ff ' + SONG, 'tpt', 0, { ...G, ...BRASS }), ...seq('f ' + SONG, 'marimba', 0, { ...G, oct: 1 }),
-      ...seq('f ' + UNDER, 'tbn', 0, { ...G, ...BRASS }), ...arp(mids(B), [0, 1, 2, 3, 4, 3, 2, 1, 2], 'vlaspic', 0, { ...G, every: 2, dyn: 'f', oct: 1 }), ...arp(lows(B), [0, -1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0], 'vcspic', 0, { ...G, every: 1, dyn: 'f', oct: 1, hold: 1 }),
-      ...pads(lows(B), 'tuba', 0, { ...G, dyn: 'mf', swell: 0, attack: 0.05, oct: 1 }), hit('crash', 1, 0, 0, 'ff', N), hit('crash', 0, 4, 0, 'f', N), hit('timproll', 1, 7, 0, 'f', N),
-    ] },
-    { name: 'SEEN THAT TOO', bars: 8, build: () => [
-      ...DRUM9(0, 7, 0.9), ...seq('ff ' + CALL, 'tptstac', 0, G), ...seq('f ' + CALL, 'vlnspic', 0, G), ...seq('ff ' + BACK, 'tbnstac', 0, { ...G, oct: -1 }), ...seq('f ' + BACK, 'gmsham', 0, { ...G, oct: -1 }), ...seq('f ' + BACK, 'vcspic', 0, { ...G, oct: -1 }),
-      ...['tptstac', 'vlnspic', 'gmsham', 'marimba'].flatMap(k => seq('ff ' + ALL, k, 6, G)), ...pads(mids(C), 'horn', 0, { ...G, dyn: 'f', swell: 1, ...BRASS }), ...arp(lows(C), [0, 0, 0, 0, 0, 0, 0, 0, 0], 'cbspic', 0, { ...G, every: 2, dyn: 'f', oct: 1 }),
-      ...drums('9.9...9.......8.9.', 'odaiko', 7, 1, { ...N, v: 0.7 }), ...drums('9.9...9.......8.9.', 'snare', 7, 1, { ...N, v: 0.6 }), ...seq("ff G4+C5.2' G4+C5.2' r.2 E4+G4.2' r.4 E4+G4+C5.6^", 'gmchoir', 7, { ...G, attack: 0.03 }), hit('crash', 1, 0, 0, 'f', N), hit('crash', 0, 6, 0, 'f', N),
-    ] },
+    { name: 'IMPACT', bars: 1, build: () => { const P = pr('Fm', 1); return [...impact('F#1', 0, { ...B, v: 1.1 }), ...H.sing('ff C5.18', P, 0, { tr: 1, parts: 3, vow: 'a' }), ...H.riff(P, 0, 'R.......R.R.R.R.R.'), ...H.low(P, 'organped', 0, { lo: 28, dyn: 'ff' })]; } },
+    { name: 'ONE AT A TIME', bars: 9, build: () => ring(1) },
+    { name: 'ALL NINE', bars: 8, build: () => all9(1, { who: E.WHO.brass + ' vla-1*1.2 vln', crash: 'ff' }) },
+    { name: 'SEEN THAT TOO', bars: 8, build: () => seen(1, { riff: RUN, weight: 1, crash: 'ff' }) },
+    // the one nobody lost to him
+    { name: 'THE FENCE RAIL', bars: 8, bpm: 116, slow: [126, 1.4], build: () => E.calm(pr(L.TP, -6), L.T.replace('B5.18<', 'B5.10 G5.8'), { tr: -6, who: 'svln', oct: 0, heart: 1 }) },
+    { name: 'SHOW ME AGAIN', bars: 8, build: () => { const P = pr(L.TP.replace('G7', 'Bb'), -6), T = L.T.replace('B5.18<', 'Bb5.18<'); return [...impact('A1', 0, { ...B, v: 0.8 }), ...E.bed(P, { riff: STEP, brass: 0, wave: 65, weight: 1, organ: 1, kit: 'drive', fill: true, crash: 'ff' }), ...E.play(T, 'vln vln+1*.8 flute+1*.7 oboe*.7 vla*1.2 horn tpt*.9 vc-1 tbn-1*.8', { tr: -6, bl: 18 }), ...H.grand(T, P, 0, { tr: -6 }), ...H.sing('ff ' + T, P, 0, { tr: -6, parts: 2, vow: 'ao' })]; } },
+    { name: 'THE CLIMB', bars: 8, build: () => E.climb('half', 7, { bl: 18 }) },
+    { name: 'ALL NINE, HIGHER', bars: 8, build: () => [...all9(2, { who: E.WHO.all, organ: 1, crash: 'ff' }), ...H.sing('ff F4.18 | Ab4.8 F4.10 | Ab4.18 | G4.18 | Ab4.18 | Bb4.18 | Bb4.18 | C5.8 E4.10', pr(A, 2), 0, { tr: 2, parts: 2, vow: 'ao' })] },
   ],
-};
+});
 })();

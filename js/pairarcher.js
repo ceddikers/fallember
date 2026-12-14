@@ -525,7 +525,7 @@ const SunFx = {
         if (inside) put(x, y, shade(x, y));
       }
     };
-    const P = GCH.pal, w1 = Math.sin(f * 1.3) * 2.2, w2 = Math.sin(f * 1.3 + 1.7) * 2.2, Z = pz || SU_DIVE.stretch;
+    const P = typeof Fits !== 'undefined' && Fits.worn('hero') ? FIT_HERO.get() : GCH.pal, w1 = Math.sin(f * 1.3) * 2.2, w2 = Math.sin(f * 1.3 + 1.7) * 2.2, Z = pz || SU_DIVE.stretch;
     // (v0.70.11) the pose (SU_DIVE): where his sword, arms, legs and coat tails are, so the shot from above can show him
     // crouch on an arrow, push off, tuck in the air and reach for the next one
     const BB = [Z.bBx, Z.bBy], BT = [Z.bTx, Z.bTy], BL = Math.hypot(BT[0] - BB[0], BT[1] - BB[1]) || 1, bd = [(BT[0] - BB[0]) / BL, (BT[1] - BB[1]) / BL], bn = [-bd[1], bd[0]];

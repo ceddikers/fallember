@@ -55,6 +55,13 @@ const Painter = Object.assign(Object.create(Crossroads), {
       { who: 'hero', mood: 'determined', text: 'Then you need a new one.' },
       { id: 'still', who: 'inkmaster', text: 'I know I do. Stand over there.' },
     ],
+    walked: [
+      { who: 'mage', mood: 'worried', text: "It's the painter. Do you think she's still mad at us?" },
+      { id: 'turn', who: 'inkmaster', text: 'You lot. Look at this.' },
+      { id: 'see', who: 'mage', mood: 'surprised', text: 'You really put trees on us!' },
+      { id: 'say', who: 'inkmaster', text: 'It looks terrible. I need the rest of you.' },
+      { id: 'still', who: 'inkmaster', text: 'Stand over there, and this time nobody goes anywhere.' },
+    ],
   },
   STAND: [
     { id: 'close', who: 'inkmaster', text: 'Closer together. Put the swords away.', pre: 0.4 },
@@ -73,9 +80,19 @@ const Painter = Object.assign(Object.create(Crossroads), {
     { who: 'duelist', mood: 'determined', text: 'Stay behind me.' },
     { id: 'tree', who: 'inkmaster', text: 'Spread out a bit. I just have to finish this tree.' },
   ],
+  // walking off before she has finished looking at them
+  WALK: [
+    { id: 'go', who: 'hero', mood: 'neutral', text: "Sorry, we can't stay. We've got a long way to go.", pre: 0.3 },
+    { id: 'hey', who: 'inkmaster', text: "Wait, where are you going? I've already done your legs!" },
+    { id: 'legs', who: 'duelist', or: 'hero', mood: 'surprised', text: 'Just our legs?' },
+    { id: 'only', who: 'inkmaster', text: 'I always start with the legs! What am I supposed to do with only legs?' },
+    { id: 'trees', who: 'mage', mood: 'happy', text: 'Put some trees on top!' },
+    { id: 'no', who: 'inkmaster', text: "I'm not putting trees on you! Come back here!" },
+  ],
   CHOICES: [
     { label: 'Stand for her', sub: 'She gives you a small sketch to keep. The enemies in your next fight act first', go: 'stand' },
     { label: 'Ask what the big brush is for', sub: 'This will be a hard fight, but you keep going whether you win or lose', go: 'fight' },
+    { label: 'Keep walking', sub: 'Nothing gained, nothing lost', go: 'walk' },
   ],
 
   // ---------------------------------------------------------------- starting
@@ -120,7 +137,12 @@ const Painter = Object.assign(Object.create(Crossroads), {
   },
   branch(go) {
     const t = this.clock(), T = this.T, i0 = this.LINES.length;
-    this.LINES = this.LINES.concat(this.cast(go === 'stand' ? this.STAND : this.FIGHT)); this.go = go; T.b = t;
+    this.LINES = this.LINES.concat(this.cast(go === 'stand' ? this.STAND : go === 'walk' ? this.WALK : this.FIGHT)); this.go = go; T.b = t;
+    if (go === 'walk') {
+      this.wait = (i, u) => { if (i === i0 + 1) T.leave = u + 0.9; return u; };
+      const end = this.times(i0, t); T.past = this.St('only') + 1.7;          // (she turns after them as they go by)
+      this.out = Math.max(end, T.leave + 9); this.len = this.out + 1.0;
+    } else
     if (go === 'stand') {
       const iC = i0 + 1, iI = i0 + 2, iD = i0 + 4, iU = i0 + 5;
       this.wait = (i, u) => {
@@ -165,6 +187,11 @@ const Painter = Object.assign(Object.create(Crossroads), {
     } else if (this.go === 'fight') {
       key(T.sling - 0.02, 'measure', 0.01); key(T.sling + 0.5, 'eWind', 0.5); key(T.back - 0.1, 'eWind', 0.01); key(T.back + 0.2, 'eSee', 0.3); away(T.back + 0.1); paint(T.back + 0.85, this.out + 2);
     }
+    if (this.go === 'walk') {
+      const h = this.St('hey'); key(h - 0.1, 'measure', 0.01); key(h + 0.3, 'idle', 0.35); key(h + 0.75, 'ptGive', 0.4); key(T.past - 0.3, 'ptGive', 0.01); key(T.past - 0.1, 'eSee', 0.2);
+      key(T.past + 0.06, 'eT1', 0.16, 'in'); key(T.past + 0.09, 'eT0', 0.03); key(T.past + 0.4, 'ptCall', 0.3, 'out');
+      for (const id of ['only', 'no']) { const a = Math.max(T.past + 0.5, this.St(id) + 0.2), b = this.En(id) - 0.2; let up = false; for (let u = a; u < b; u += 0.42) key(u, (up = !up) ? 'ptCall2' : 'ptCall', 0.2); }
+    }
     this.HK = K.sort((a, b) => a.t - b.t);
   },
   herPose(t) {
@@ -191,6 +218,7 @@ const Painter = Object.assign(Object.create(Crossroads), {
     const off = { mage: 0.25, hero: 0.18, duelist: 0.12, archer: 0.05, healer: 0 }[k] || 0, w = this.walk(t, T.walk - off, this.pathIn(k), XR.V);
     if (!w.done || !this.go) return Object.assign(w, { dir: 1 });
     const [x, y] = PTP.stop[k];
+    if (this.go === 'walk') { const lag = { mage: 0, hero: 0.3, duelist: 0.6, archer: 0.9, healer: 1.2 }[k], low = 301 + (y - 290) * 0.5; return Object.assign(this.walk(t, T.leave + lag, [[x, y], [lerp(x, 420, 0.5), low], [500, low], [730, low - 4]], XR.V * 0.98), { dir: 1 }); }
     if (this.go === 'stand') {
       // closer together: everyone shuffles up to the mage
       const d = { mage: -4, hero: 4, duelist: 9, archer: 14, healer: 19 }[k], w2 = this.walk(t, this.St('close') + 0.7 + off, [[x, y], [x + d, y]], XR.V * 0.7);
@@ -300,6 +328,8 @@ const Painter = Object.assign(Object.create(Crossroads), {
     if (this.go === 'stand') {
       K(T.b, 392, 248, 1.6); K(this.St('chin') - 0.5, 392, 252, 1.8); K(this.St('chin') + 0.6, 340, 262, 2.6); K(T.back, 340, 262, 2.6); K(T.back + 1.6, 410, 256, 1.9); K(T.dip, 424, 256, 2.0);
       K(T.later, 348, 214, 1.34); K(T.later + 0.8, 348, 214, 1.34); K(T.later + 2.8, 400, 258, 1.9); K(T.give, 420, 258, 1.95); K(T.show, 350, 262, 2.4); K(this.out, 340, 262, 2.45);
+    } else if (this.go === 'walk') {
+      K(T.b, 392, 248, 1.6); K(T.leave + 1.2, 400, 254, 1.75); K(T.leave + 4, 440, 254, 1.8); K(T.leave + 9, 500, 250, 1.75);
     } else if (this.go === 'fight') {
       K(T.b, 392, 248, 1.6); K(T.sling - 0.2, 430, 256, 2.0); K(T.sling + 1, 462, 258, 2.5); K(this.St('swords') + 1.4, 462, 258, 2.5); K(this.En('swords') + 0.8, 384, 256, 1.8); K(T.back, 390, 256, 1.8); K(T.back + 2.2, 474, 258, 2.2);
     }
@@ -353,6 +383,8 @@ const Painter = Object.assign(Object.create(Crossroads), {
       const B = this.board = this.board && this.boardOf === this.past ? this.board : (() => { const c = document.createElement('canvas'); c.width = 24; c.height = 28; const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(inkPicture(this.past), 34, 14, 108, 98, 0, 0, 24, 28); this.boardOf = this.past; return c; })();
       for (let i = 0; i < 24; i++) q.drawImage(B, i, 0, 1, 28, x - 12 + i, y - 45 + Math.round(2 - 4 * i / 23), 1, 28);
     }
+    // (walking off: five pairs of legs, as far as she got)
+    else if (this.go === 'walk') this.who.forEach((k, i) => { const a = x - 8 + i * 4; q.fillStyle = '#20253a'; q.fillRect(a, y - 27 - (i % 2), 1, 5); q.fillRect(a + 2, y - 27 - (i % 2), 1, 5); });
     // (this close, the bare paper would flare white in the lens: the evening is on it)
     q.globalCompositeOperation = 'source-atop'; q.globalAlpha = 0.3; q.fillStyle = '#4a3a6a'; q.fillRect(x - 16, y - 52, 32, 36); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over';
   },
@@ -378,4 +410,7 @@ const Painter = Object.assign(Object.create(Crossroads), {
 });
 // handing the sketch over: her far arm out, the brush stood on its end beside her
 ikPoseAdd('ptGive', { fl: 1, ff: 7, fb: -5, lean: 3, tip: 6, lEx: 9, lEy: -22, lHx: 16, lHy: -24, lf: 1, face: 0 });
-for (const c of ['vm', 'gone', 'pot', 'scr', 'sr2', 'rd', 'wk']) if (IK_POSES.ptGive[c] == null) IK_POSES.ptGive[c] = 0;
+// calling after them as they go: round the other way, her far arm up and then down, over and over
+ikPoseAdd('ptCall', { fl: 0, ff: 7, fb: -5, lean: 4, tip: 4, lEx: 8, lEy: -28, lHx: 13, lHy: -36, lf: 1, face: 0 });
+ikPoseAdd('ptCall2', { fl: 0, ff: 7, fb: -5, lean: 6, tip: 9, lEx: 9, lEy: -23, lHx: 16, lHy: -25, lf: 1, face: 0 });
+for (const n of ['ptGive', 'ptCall', 'ptCall2']) for (const c of ['vm', 'gone', 'pot', 'scr', 'sr2', 'rd', 'wk']) if (IK_POSES[n][c] == null) IK_POSES[n][c] = 0;

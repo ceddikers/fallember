@@ -7,7 +7,7 @@
 // Three ways through it:
 //   TAKE HIS BET       the fight (js/foes/sixshot*.js). A loss ends the event, not the run (RoadEv.afterLoss).
 //   SHOOT THE CUPS     the archer, five cups, her own hold and let go. 20 gold down; 4 cups win 40, all 5 win 70.
-//   KEEP WALKING       he shoots a bottle out of the pouch as they go by.
+//   KEEP WALKING       he shoots an empty bottle off the hero's belt as they go by. Nothing is lost.
 // He remembers: Bank.story.gunman = { how: 'won' | 'lost' | 'cups' | 'cupsLost' | 'walked', won, lost }. won and lost are
 // the party's; each is a notch in the tall fence post, theirs on the left side, his on the right (gunNotches).
 
@@ -106,12 +106,6 @@ function gunSpoils(s) {
     const left = GUNMAN_BOONS.filter(id => !Run.owns(id)); if (left.length) R.boons = left;
   }
 }
-// the bottle he shoots: one at random of what is in the pouch (its own dice); none, and it was only water
-function gunBottle(s) {
-  const P = Bank.pouch || {}, L = POUCH_ORDER.filter(id => P[id] > 0); s.gunShot = null;
-  if (!L.length) return;
-  const id = L[Math.floor(makeRng((s.seed * 1709 + s.n * 23) >>> 0)() * L.length)]; P[id]--; s.gunShot = id;
-}
 const gunHim = 'SIX-SHOT';
 ROAD_SCENES.fence = () => Fence;
 ROAD_EVENTS.gunman = {
@@ -156,7 +150,7 @@ ROAD_EVENTS.gunman = {
       fx: s => { const n = s.gunCups || 0; gunKeep(n >= CUP.need ? 'cups' : 'cupsLost'); RE.gold(s, n >= 5 ? CUP.all : n >= CUP.need ? CUP.win : -CUP.bet); }, after: [],
       gain: s => `${s.gunCups || 0} of 5 cups  ·  ` + ((s.gunCups || 0) >= 5 ? `+${CUP.all} gold` : (s.gunCups || 0) >= CUP.need ? `+${CUP.win} gold` : `-${CUP.bet} gold`) },
     { label: 'Keep walking', go: 'walk', fx: s => gunKeep('walked'), after: [],
-      gain: s => (s.gunShot ? 'Lost 1 ' + POUCH[s.gunShot].name : 'Nothing lost. It was only water') },
+      gain: 'Nothing gained, nothing lost' },
   ],
 };
 if (typeof DEST_EXTRA !== 'undefined') { DEST_EXTRA[4] = DEST_EXTRA[4] || []; if (!DEST_EXTRA[4].includes('sixshot')) DEST_EXTRA[4].push('sixshot'); }

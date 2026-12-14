@@ -18,14 +18,27 @@
 //           asoSwing  The Pendulum (hers)   a moonblade as big as a house on a thread of light. It swings through you (4), she cuts the thread, and it drops (1)
 //           asoSplit  Let Go (both)         it comes at you as one and splits on you (1); he cuts one of you and she another (2); one again in the air, and down, and split (1); round the last one, closer and closer, into one (1)
 //           asoBoat   The Boat (both)       the crescent lifts all of you off the ground, up past the clouds. It goes by on its two wings and hits whoever is on that side (4); then it cuts the boat in two
-//           asoNew    New Moon, Full Moon   once, at a fifth: half the world black, half white, and the line between them is the sword. It crosses the stage five times; then the halves change places
+//           asoNew    New Moon, Full Moon   once, at under two fifths: half the world black, half white, and the line between them is the sword. It crosses the stage five times; then the halves change places
+//   last    asoAll    The Longest Night     once, at a fifth: everything it has (asone-last.js). Apart, eight cuts in turn, quicker and quicker; together, up under all
+//                                           of you and into the sky; four more up there as one, three as two, through each other; the two halves of the moon shut
+//                                           and their two wings make one sword, and it carries all of you back down with it (21 blows)
 //   down    asoBack   Not Yet               the one still standing gives the other its hand (no blow)
 
 const asoIs = u => !!u && u.kind === 'asone', asoB = (at, keys, o) => Object.assign({ at, input: 'guard', keys }, o);
-const ASM = { half: 0.5, last: 0.2, back: 0.4, left: 3 };
+const ASM = { half: 0.5, sky: 0.38, last: 0.2, back: 0.4, left: 3 };
 const ASM_CUT = [2.3, 3.05, 3.7, 5.0], ASM_HALF = [2.15, 2.85, 3.5, 4.1, 5.75], ASM_DROP = [2.75, 3.5, 4.15, 5.95];
 const ASM_ORB = [2.2, 2.75, 3.28, 3.78, 5.1], ASM_SWG = [2.45, 3.3, 4.1, 4.85, 6.5], ASM_BOAT = [3.1, 3.8, 4.5, 5.15, 6.95], ASM_APART = [1.9, 2.5, 3.0, 4.3, 6.2], ASM_NEW = [3.0, 3.75, 4.45, 5.1, 5.7, 7.75];
+// The Longest Night, from its start: s the eight cuts, join, up (all of you), air (four), x (three times, all of you), moon (it is one again), hit (the sword, all of
+// you), by (the clouds it takes you through, all of you), off it, and end (all of you)
+const ASL = { part: 1.5, s: [2.35, 3.0, 3.6, 4.15, 4.67, 5.17, 5.65, 6.12], join: 6.5, up: 7.15, air: [8.7, 9.25, 9.78, 10.28], x: [11.15, 11.75, 12.35], moon: 13.5, full: 15.1, hit: 15.95, by: [16.6, 17.2, 17.8], land: 18.65, end: 19.6 };
+const ASL_G = [ASL.up, ...ASL.x, ASL.hit, ...ASL.by, ASL.end];
 Object.assign(MOVES, {
+  asoAll: {
+    name: 'The Longest Night', who: 'asone', asoSide: 2, ranged: true, spread: 'row', mix: true, delay: 2.1, ult: true, signature: true, plan: (F, a) => aslPlan(F, a),
+    lead: [], blows: [...ASL.s.map((s, i) => asoB(s, [], { wt: 6, str: 0.19, one: i })), ...[0, 1, 2].map(() => asoB(ASL.up, [], { wt: 12, str: 0.18, mag: 0.04, big: true, crash: 1, grp: 1 })), ...ASL.air.map((s, i) => asoB(s, [], { wt: 7, str: 0.21, air: i })),
+      ...ASL_G.slice(1).flatMap((s, g) => [0, 1, 2].map(() => asoB(s, [], g === 7 ? { wt: 22, str: 0.53, mag: 0.24, big: true, crash: 1, grp: 9 } : { wt: g === 3 ? 15 : 9, str: g === 3 ? 0.24 : 0.11, mag: g === 3 ? 0.06 : 0.02, big: g === 3, crash: 1, grp: g + 2 })))],
+    tail: [[1.5, 'xlV', 0], [1.95, 'xlE', 0.4], [2.6, 'xlE', 0], [3.3, 'two', 0.66]], end: 3.4,
+  },
   asoCut: {
     name: 'Through the Cut', who: 'asone', asoSide: 0, ranged: true, spread: 'row', mix: true, delay: 1.5, signature: true, plan: (F, a) => { saiSpread(F, a); a.asoW = a.blows.map((b, i) => (i === 3 ? 1 : Math.floor(F.rng() * 3))); asoWide(a); },
     lead: [[0.42, 'ctG', 0.4], [0.6, 'ctG', 0], [0.7, 'ctC', 0.1, 'in'], [1, 'ctC', 0], [1.4, 'ctR', 0.38]],
@@ -100,6 +113,20 @@ function asoGroups(F, a, n, Ls, Gs) {
   a.blows = [...P, ...G]; a.blows.forEach((b, i) => { b.i = i; }); if (a.blows[0]) a.target = a.blows[0].tgt;
 }
 
+// The Longest Night: who each one is for, in the order they land; its poses, on the fight clock
+function aslPlan(F, a) {
+  const t = a.t0, H = F.living('hero').filter(h => !h.off), n = H.length, P = a.blows.filter(b => !b.def.grp), c = {}; saiSpread(F, a, P); P.forEach(b => { b.L = t + (b.def.one != null ? ASL.s[b.def.one] : ASL.air[b.def.air]); });
+  a.blows = a.blows.filter(b => { if (!b.def.grp) return true; const g = b.def.grp, i = c[g] = c[g] == null ? 0 : c[g] + 1; if (i >= n) return false; b.tgt = H[i]; b.L = t + ASL_G[g - 1] + 0.001 * i; return true; }); a.blows.forEach((b, i) => { b.i = i; }); if (a.blows[0]) a.target = a.blows[0].tgt;
+  const K = a.callKeys = [], k = (s, p, i, e) => K.push([t + s, p, i, e]); k(0.6, 'xlA', 0.55); k(1.2, 'xlA', 0); k(ASL.part, 'xlB', 0.16, 'in'); k(ASL.part + 0.02, 'spO', 0.01); k(ASL.join - 0.01, 'spO', 0); k(ASL.join, 'xlL', 0.01); k(ASL.up - 0.12, 'xlL', 0); k(ASL.up, 'xlR', 0.1, 'in'); k(ASL.up + 0.5, 'xlR', 0);
+  ASL.air.forEach((s, i) => { k(s - 0.2, i % 2 ? 'xlC' : 'xlD', 0.16, 'out'); k(s, i % 2 ? 'xlG' : 'xlF', 0.12, 'in'); k(s + 0.12, i % 2 ? 'xlG' : 'xlF', 0); }); k(ASL.air[3] + 0.4, 'spJ', 0.2); k(ASL.air[3] + 0.42, 'spO', 0.01); k(ASL.moon - 0.01, 'spO', 0); k(ASL.moon, 'spJ', 0.01); k(ASL.moon + 0.5, 'xlH', 0.46, 'out'); k(ASL.hit - 0.62, 'xlH', 0); k(ASL.hit - 0.18, 'xlW', 0.42); k(ASL.hit, 'xlS', 0.15, 'in');
+  ASL.by.forEach(s => { k(s - 0.16, 'xlQ', 0.24); k(s, 'xlS', 0.11, 'in'); }); k(ASL.by[2] + 0.2, 'xlS', 0); k(ASL.by[2] + 0.55, 'xlH', 0.3); k(ASL.end - 0.3, 'xlN', 0.4); k(ASL.end, 'xlV', 0.12, 'in');
+}
+// (nobody left to hit: the rest of it doesn't happen)
+function aslStop(a) {
+  if (a.id !== 'asoAll' || !a.done || a.bi >= a.blows.length || a.aslOff) return; a.aslOff = true; const l = a.lastL, s = l - a.t0; a.callKeys = a.callKeys.filter(k => k[0] - k[2] < l + 0.1); const two = (s > ASL.part && s < ASL.join) || (s > ASL.air[3] + 0.3 && s < ASL.moon);
+  a.move = Object.assign({}, a.move, { tail: two ? [[0.38, 'spO', 0], [0.4, 'spJ', 0.01], [0.62, 'spB', 0.18, 'out'], [1.1, 'spB', 0], [1.9, 'two', 0.76]] : [[0.5, 'spB', 0.4], [1.1, 'spB', 0], [1.9, 'two', 0.76]] }); a.endT = l + (a.tailLate || 0) + 2.1;
+}
+
 // ---------------------------------------------------------------- two lives (in the engine: wrapped, not edited)
 function asoMind(u) { if (!u.aso || u.aso.max * 2 !== u.hpMax) { u.hpMax = 2 * Math.round(u.hpMax / 2); u.hp = Math.min(u.hp, u.hpMax); const m = u.hpMax / 2, h = u.hp / 2; u.aso = { max: m, hp: [Math.ceil(h), Math.floor(h)], side: 0, dn: null, left: 0 }; } const A = u.aso, n = A.hp[0] + A.hp[1]; if (n !== u.hp && n > 0 && u.hp > 0) { A.hp[0] = Math.round(A.hp[0] * u.hp / n); A.hp[1] = u.hp - A.hp[0]; } return A; }          // (its health set from outside: both by the same part)
 const asoBoth = (F, u) => !!(u.broken || (F.act && F.act.actor !== u && F.act.move && F.act.move.pair)), asoNow = u => (u.aso.dn != null ? 1 - u.aso.dn : u.aso.side);
@@ -110,7 +137,7 @@ function asoTell(F, u, how) { fightEmit(F, 'asoSide', { unit: u, side: asoNow(u)
     if (!asoIs(u) || u.down || !(dmg > 0)) return fh0(F, u, dmg); const A = asoMind(u), S = A.dn != null ? [1 - A.dn] : asoBoth(F, u) ? [0, 1] : [A.side]; let n = 0; for (const s of S) { const d = Math.min(A.hp[s], dmg); A.hp[s] -= d; n += d; }
     const r = fh0(F, u, n); if (u.down) return r; u.hp = A.hp[0] + A.hp[1]; if (A.dn == null) for (const s of [0, 1]) if (A.hp[s] <= 0) { A.dn = s; A.left = ASM.left; A.side = 1 - s; asoTell(F, u, 'out'); break; } return r;
   };
-  const fr0 = fightResolve; fightResolve = function (F, a, b) { const r = fr0(F, a, b); if (asoIs(a.actor) && !a.done) shrGroup(F, a, b); return r; };
+  const fr0 = fightResolve; fightResolve = function (F, a, b) { const r = fr0(F, a, b); if (asoIs(a.actor)) { if (!a.done) shrGroup(F, a, b); aslStop(a); } return r; };
   const fe0 = fightEndAction; fightEndAction = function (F) {
     const a = F.act, u = a && a.actor, r = fe0(F); if (!asoIs(u) || u.down || F.over) return r; const A = asoMind(u);
     if (a.id === 'asoOpen') { u.asoWide = true; u.stance = 'two'; return r; }          // (once it is open it stays open)
@@ -123,10 +150,10 @@ function asoTell(F, u, how) { fightEmit(F, 'asoSide', { unit: u, side: asoNow(u)
 const ASM_HIS = [['asoCut', 'asoPull'], ['asoOrbit', 'asoCut']], ASM_HERS = [['asoShut', 'asoDrop'], ['asoSwing', 'asoDrop']], ASM_TWO = [['asoHalf'], ['asoSplit', 'asoBoat']];
 function asoAi(F, u) {
   const m = u.mem, A = asoMind(u), w = u.asoWide ? 1 : 0; if (!w && u.hp <= u.hpMax * ASM.half) { m.n = 0; m.two = null; return 'asoOpen'; } if (A.dn != null && A.left <= 0) return 'asoBack';
-  if (w && !m.ult && u.hp <= u.hpMax * ASM.last) { m.ult = true; return 'asoNew'; }
+  if (w && !m.ult && u.hp <= u.hpMax * ASM.last) { m.ult = m.sky = true; return 'asoAll'; } if (w && !m.sky && u.hp <= u.hpMax * ASM.sky) { m.sky = true; return 'asoNew'; }
   m.n = (m.n || 0) + 1; const T = ASM_TWO[w]; if (A.dn == null && m.n % (w ? 3 : 4) === (w ? 2 : 3)) { m.two = (m.two == null ? -1 : m.two) + 1; return T[m.two % T.length]; } const s = asoNow(u), L = (s ? ASM_HERS : ASM_HIS)[w], k = 'i' + s; m[k] = m[k] == null ? 0 : m[k] + 1; return L[m[k] % L.length];
 }
-KITS.asone = { name: 'The Two as One', art: 'asone', bossy: true, hp: 30000, stats: { str: 148, mag: 135, def: 21, res: 21, spd: 40, eva: 0 }, stagger: 80, weak: [], resist: [], moves: ['asoCut', 'asoPull', 'asoShut', 'asoDrop', 'asoHalf', 'asoOpen', 'asoOrbit', 'asoSwing', 'asoSplit', 'asoBoat', 'asoNew', 'asoBack'], ai: asoAi };
+KITS.asone = { name: 'The Two as One', art: 'asone', bossy: true, hp: 25000, stats: { str: 130, mag: 119, def: 21, res: 21, spd: 40, eva: 0 }, stagger: 80, weak: [], resist: [], moves: ['asoCut', 'asoPull', 'asoShut', 'asoDrop', 'asoHalf', 'asoOpen', 'asoOrbit', 'asoSwing', 'asoSplit', 'asoBoat', 'asoNew', 'asoAll', 'asoBack'], ai: asoAi };
 FIGHTS.asone = { name: 'The Two as One', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'asone', x: 452, y: FIGHT_Y }] };
 if (typeof withParty === 'function') FIGHTS.asoneAct = withParty(FIGHTS.asone, [{ kind: 'mage' }, { kind: 'duelist' }], [{ kind: 'archer' }, { kind: 'healer' }]);
 

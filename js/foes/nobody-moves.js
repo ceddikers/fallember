@@ -49,6 +49,9 @@ const NOB_WAIT = 0.75;          // how long a finished spell hangs there before 
 const nobHow = (m, kind = m.who) => (kind === 'mage' || kind === 'healer' ? 'spell' : kind === 'archer' ? 'arrow' : 'blade');
 const nobMoveId = m => Object.keys(MOVES).find(k => MOVES[k] === m);
 const nobCanTake = M => { const m = M && M.move, id = m && nobMoveId(m); return !!id && !m.ult && !m.pair && !m.scene && !m.ownClock && !id.startsWith('rmLock') && m.blows.some(nobHurts); };
+// how many times as long as theirs the blade is he does it with: in form 3 it is made of the black metal, in form 4 it is one of the three that go round him. He stands that
+// much further off, and what comes off the blade is that much bigger (nobody3-take.js). NOB_HX: how far in front of him his hand is
+const NOB_LONG = { 3: 2.4, 4: 1.7 }, NOB_HX = 9, nobForm = K => (K.four ? 4 : K.form || 1), nobReach = (K, r) => { const k = NOB_LONG[nobForm(K)] || 1; return Math.round(r * k - NOB_HX * (k - 1) - (k > 1 ? 10 : 0)); };          // (and ten closer, so that the steel of it gets to you)
 function nobTakePlan(F, a) {
   const M = a.actor.mem.mine; if (!M) return; const m = M.move, id = nobMoveId(m), kind = M.to.kind, how = nobHow(m, kind), t0 = a.t0 + (how === 'blade' ? NOB_PULL : 0.4), g = n => 'g_' + kind + '_' + n; let add = 0, last = null;
   // which of its hits are yours to block: a flurry goes by at its own speed, and only the beats of it you can answer count (the last always does)
@@ -60,7 +63,7 @@ function nobTakePlan(F, a) {
   let H = bl.filter(q => q.hit); if (H.length > NOB_MAX) H = H.slice(0, NOB_MAX - 1).concat(H[H.length - 1]); const sum = H.reduce((n, q) => n + (q.def.str || 0) + (q.def.mag || 0), 0), tot = Math.min(1.1, 0.4 * H.length), K = [], add1 = (t, p, n, e) => K.push([t, p, n, e]);
   H.forEach((q, j) => { q.j = j; });
   add1(a.t0 + 0.12, 'mnUp', 0.1, 'out');
-  if (how === 'blade') { for (const k of [[0.34, 'tkIn', 0.2], [0.46, 'tkIn', 0], [0.64, 'tkPull', 0.16, 'out'], [0.74, 'tkPull', 0], [0.84, 'tkDraw', 0.08, 'in'], [1.02, 'tkDraw', 0]]) add1(a.t0 + k[0], k[1], k[2], k[3]); for (const k of m.lead || []) add1(t0 + k[0], g(k[1]), k[2], k[3]); for (const q of bl) if (q.j < 0) for (const k of q.def.keys || []) add1(q.L + k[0], g(k[1]), k[2], k[3]); }
+  if (how === 'blade') { for (const k of KITS[a.actor.kind].four ? [[0.3, 'n4Call', 0.18], [0.56, 'n4Call', 0], [0.64, 'n4Got', 0.08, 'in'], [0.84, 'tkDraw', 0.16], [1.02, 'tkDraw', 0]] : [[0.34, 'tkIn', 0.2], [0.46, 'tkIn', 0], [0.64, 'tkPull', 0.16, 'out'], [0.74, 'tkPull', 0], [0.84, 'tkDraw', 0.08, 'in'], [1.02, 'tkDraw', 0]]) add1(a.t0 + k[0], k[1], k[2], k[3]); for (const k of m.lead || []) add1(t0 + k[0], g(k[1]), k[2], k[3]); for (const q of bl) if (q.j < 0) for (const k of q.def.keys || []) add1(q.L + k[0], g(k[1]), k[2], k[3]); }
   else { add1(t0 + 0.2, how === 'spell' ? 'tkOut' : 'tkNock', 0.26, 'out'); if (how === 'spell') for (const q of bl) if (!q.hit) { add1(q.L, 'tkTap', 0.07, 'in'); add1(q.L + 0.16, 'tkOut', 0.12); } }
   // (his own touches: the spell hangs there finished while he puts the hand away and shuts his eyes; between two arrows the arm just hangs)
   if (how === 'spell' && H.length) { const L = H[0].L; add1(L - 0.84, 'tkWait', 0.26); add1(L - 0.5, 'tkWait', 0); }
@@ -69,7 +72,7 @@ function nobTakePlan(F, a) {
   if (how === 'arrow') for (const q of bl) if (q.j < 0 && q.def.input === 'hold') for (const k of [[-0.6, 'tkNock', 0.16], [-0.3, 'tkAim', 0.22], [-0.14, 'tkAim', 0], [-0.07, 'tkFlick', 0.06, 'in'], [0, 'tkFlick', 0], [0.14, 'tkNockN', 0.12]]) add1(q.L + k[0], k[1], k[2], k[3]);
   const keys = d => (how === 'blade' ? (d.keys || []).map(k => [k[0], g(k[1]), k[2], k[3]]) : how === 'spell' ? [[-0.42, 'tkW', 0.16], [-0.32, 'tkW', 0], [-0.25, 'tkK', 0.07, 'in'], [0, 'tkK', 0], [0.2, 'tkF', 0.16]] : [[-0.6, 'tkNock', 0.16], [-0.3, 'tkAim', 0.22], [-0.14, 'tkAim', 0], [-0.07, 'tkFlick', 0.06, 'in'], [0, 'tkFlick', 0], [0.14, 'tkNockN', 0.12]]);
   if (how === 'blade' && typeof NobTake !== 'undefined') NobTake.poses(kind);
-  a.callKeys = K; a.move = Object.assign({}, a.move, { name: m.name, ranged: !!m.ranged, reach: m.reach || 25 });
+  a.callKeys = K; a.move = Object.assign({}, a.move, { name: m.name, ranged: !!m.ranged, reach: how === 'blade' ? nobReach(KITS[a.actor.kind], m.reach || 25) : m.reach || 25 });
   a.blows = H.map((q, j) => { const w = ((q.def.str || 0) + (q.def.mag || 0)) / sum; return Object.assign({}, a.blows[0], { i: j, L: q.L, tgt: a.target, def: Object.assign({}, a.blows[0].def, { keys: keys(q.def), str: Math.min(0.42, tot * w), wt: q.def.wt || 6, body: how === 'blade' }) }); });
   a.take = { id, move: m, kind, how, t0, bl };
 }
@@ -223,21 +226,29 @@ function nobWatch(F, a) {
   if (big) nobMood(F, 1, 'big'); else if (skill && was === id) nobMood(F, -1, 'again'); else if (skill && !N.seen[id]) nobMood(F, 0.5, 'new'); N.seen[id] = true;
   const P = a.blows.filter(b => b.input !== 'auto' && b.grade); if (skill && !big && P.length && P.every(b => b.grade === 'clean')) nobMood(F, 0.5, 'clean');
 }
-// back on his feet, full health, one hand out
-function nobForm2(F) {
-  const u = nobOf(F), N = nobMind(F); u.kind = 'nobody2'; u.down = false; u.hp = u.hpMax; u.fx = {}; u.stag = 0; u.broken = false; u.skip = false; u.bleed = null; u.marks = 0; u.stance = null; u.off = false; u.haste = u.slow = 0; u.mem = { turns: 1 }; N.v = 0; N.seen = {}; F.nobPaid = 1;
-  F.over = null; F.nobFake = null; F.phase = 'gap'; F.gapT = F.t + 0.1; u.next = F.now + (100 / u.spd) * 0.9; fightEmit(F, 'nobForm', { unit: u, n: 2 });
+// back on his feet, full health, one hand out (n 3: both of them, nobody2-moves.js)
+function nobForm2(F, n = 2) {
+  const u = nobOf(F), N = nobMind(F); u.kind = 'nobody' + n; u.st = Object.assign({}, u.st, { str: Math.round(KITS.nobody.stats.str * NOB_POW[n]) }); u.hpMax = Math.round(KITS.nobody.hp * NOB_HP[n]); u.down = false; u.hp = u.hpMax; u.fx = {}; u.stag = 0; u.broken = false; u.skip = false; u.bleed = null; u.marks = 0; u.stance = null; u.off = false; u.haste = u.slow = 0; u.mem = { turns: 1 }; N.v = 0; N.seen = {}; F.nobPaid = 1;
+  F.over = null; F.nobFake = null; F.phase = 'gap'; F.gapT = F.t + 0.1; u.next = F.now + (100 / u.spd) * 0.9; fightEmit(F, 'nobForm', { unit: u, n });
 }
 {
   const fe0 = fightEndAction; fightEndAction = function (F) { const a = F.act, r = fe0(F); if (nobOf(F) && a && !F.nobFake) nobWatch(F, a); return r; };
   const fu0 = fightUpdate; fightUpdate = function (F) {
-    const G = F.nobFake; if (G) { if (G.show) G.show(F, G); else if (F.t >= G.t0 + 0.3) nobForm2(F); return; }
-    const r = fu0(F); if (F.over !== 'won' || F.nobSeen) return r; const u = nobOf(F); if (!u || u.kind !== 'nobody') return r; F.nobSeen = true;
+    const G = F.nobFake; if (G) { if (G.show) G.show(F, G); else if (F.t >= G.t0 + 0.3) (G.three ? nobForm4 : G.two ? nobForm3 : nobForm2)(F); return; }
+    const r = fu0(F); if (F.over !== 'won') return r; const u = nobOf(F); if (u && KITS[u.kind].art === 'nobody' && KITS[u.kind].form >= 2 && !KITS[u.kind].four && !F.nobBored) F.nobBored = { t0: F.t }; if (F.nobSeen || !u || u.kind !== 'nobody') return r; F.nobSeen = true;
     if (nobMind(F).v < NOB_NEED) { F.nobBored = { t0: F.t }; return r; }
     F.nobFake = { t0: F.t, go: null, show: typeof NobRise !== 'undefined' ? NobRise.step : null }; if (!F.nobFake.show) F.over = null; return r;
   };
 }
-KITS.nobody = { name: '???', art: 'nobody', bossy: true, leans: true, hp: 14000, stats: { str: 150, mag: 100, def: 20, res: 20, spd: 36, eva: 0 }, stagger: 70, weak: [], resist: [], moves: ['nobPace', 'nobStroll', 'nobPebble', 'nobStones', 'nobLeg1', 'nobBluff', 'nobMine'], ai: (F, u) => { const m = u.mem; if (m.mine) return KITS[u.kind].form >= 2 && nobCanTake(m.mine) ? 'nobTake' : 'nobMine'; m.turns = (m.turns || 0) + 1; if (!m.leg && u.hp <= u.hpMax / 2) { m.leg = true; return m.prev = 'nobLeg1'; } if (m.turns === 1) return m.prev = 'nobPace'; if (m.prev !== 'nobBluff' && m.turns > 2 && nobRoll(F, 5) < 0.22) return m.prev = 'nobBluff'; const L = ['nobStroll', 'nobPebble', 'nobStones'].filter(k => k !== m.last); return m.prev = m.last = L[Math.floor(nobRoll(F, 9) * L.length)]; } };
+const NOB_POW = { 2: 2.5, 3: 3.2, 4: 3.6 }, NOB_HP = { 2: 1.4, 3: 1.9, 4: 2.9 };          // (2026-12-15, tools/nobodybal.js) how hard each form hits, and how much HP it has, beside the first
+KITS.nobody = { name: '???', art: 'nobody', bossy: true, leans: true, hp: 14000, stats: { str: 125, mag: 100, def: 20, res: 20, spd: 36, eva: 0 }, stagger: 70, weak: [], resist: [], moves: ['nobPace', 'nobStroll', 'nobPebble', 'nobStones', 'nobLeg1', 'nobBluff', 'nobMine'], ai: (F, u) => { const m = u.mem; if (m.mine) return KITS[u.kind].form >= 2 && nobCanTake(m.mine) ? 'nobTake' : 'nobMine'; m.turns = (m.turns || 0) + 1; if (!m.leg && u.hp <= u.hpMax / 2) { m.leg = true; return m.prev = 'nobLeg1'; } if (m.turns === 1) return m.prev = 'nobPace'; if (m.prev !== 'nobBluff' && m.turns > 2 && nobRoll(F, 5) < 0.22) return m.prev = 'nobBluff'; const L = ['nobStroll', 'nobPebble', 'nobStones'].filter(k => k !== m.last); return m.prev = m.last = L[Math.floor(nobRoll(F, 9) * L.length)]; } };
 KITS.nobody2 = Object.assign({}, KITS.nobody, { form: 2, moves: ['nobPace', 'nobStroll', 'nobPebble', 'nobStones', 'nobLeg1', 'nobBluff', 'nobMine', 'nobTake'] });          // (form 2: for now only what his counter becomes)
 FIGHTS.nobody2 = { name: '???', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'nobody2', x: 440, y: FIGHT_Y }] };
 FIGHTS.nobody = { name: '???', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'nobody', x: 440, y: FIGHT_Y }] };
+// auto-battle (js/auto.js) keeps him interested: never the same skill twice running from one fighter, things he hasn't seen first, and an ultimate or a pair
+// move to finish a form with. It matters more the fewer eyes are open and the nearer he is to falling. His last form can't be bored.
+function nobAuto(F, u, id, m, t) {
+  const B = nobOf(F); if (!B || u.side !== 'hero' || KITS[B.kind].four || !m) return 0; const N = nobMind(F), need = [0, 3, 4, 5][KITS[B.kind].form || 1], gap = need - N.v, b = autoBasic(F, u, B), big = m.ult || m.pair || m.scene, skill = !!m.cost || big;
+  if (gap <= -1 && N.v >= NOB_EYES) return 0; const w = b * (0.6 + 0.35 * clamp(gap, 0, 3)) * (B.hp < B.hpMax * 0.35 ? 1.8 : 1), k = nobMoveId(m) || m.name; if (m.ally) return N.calm >= 1 ? -w * 0.6 : 0;
+  if (big) return w * 1.2; if (!skill) return 0; return N.last[u.kind] === k ? -w * 1.6 : N.seen[k] ? w * 0.3 : w;
+}

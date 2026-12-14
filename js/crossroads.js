@@ -49,7 +49,7 @@ const XR_KATA_LEN = XR_KATA.reduce((a, k) => a + k.d + k.hold, 0);
 
 const Crossroads = Object.assign(Object.create(CampScene), {
   seats: {}, P: {}, S: null, phase: null, sel: 0, then: null,
-  NAMES: castTags(),
+  NAMES: castTags({ sable: 'SABLE' }),
 
   // the script. or: who says it if they're not here; need: only said if they are here. pre: a pause before it, for what happens without words.
   INTRO: [
@@ -70,11 +70,18 @@ const Crossroads = Object.assign(Object.create(CampScene), {
   AROUND: [
     { who: 'hero', mood: 'neutral', text: 'Okay, back up. Slowly.', pre: 0.4 },
     { who: 'healer', mood: 'worried', text: 'Stay low, everyone.' },
-    { who: 'archer', or: 'duelist', mood: 'neutral', text: 'Good call.', pre: 2.4 },
+    // (2026-12-13, the user: walking away from any road boss is "just a kind of like silly 'hey wait where you going' type deal")
+    { id: 'caught', who: 'sable', mood: 'neutral', text: 'Where are you going?', pre: 0.9 },
+    { who: 'mage', mood: 'surprised', text: 'She can see us?!' },
+    { id: 'cart', who: 'sable', mood: 'bored', text: "There's five of you behind one cart." },
+    { id: 'run', who: 'hero', mood: 'embarrassed', text: "Okay. We're just leaving!" },
+    { id: 'part', who: 'sable', mood: 'surprised', text: 'But I was just getting to the good part.', pre: 0.5 },
+    { who: 'duelist', mood: 'surprised', text: "There's a good part? Can we stay?" },
+    { who: 'archer', or: 'mage', mood: 'neutral', text: 'No. Keep walking.' },
   ],
   CHOICES: [
     { label: 'Confront her', sub: 'This will be a hard fight, but you keep going whether you win or lose', go: 'confront' },
-    { label: 'Go around', sub: '', go: 'around' },
+    { label: 'Go around', sub: 'Nothing gained, nothing lost', go: 'around' },
   ],
 
   // ---------------------------------------------------------------- starting
@@ -145,24 +152,27 @@ const Crossroads = Object.assign(Object.create(CampScene), {
       this.wait = (i, u) => (i === i0 + 1 ? Math.max(u, T.stance + 0.9) : u);
       this.out = this.times(i0, t) + 0.2; this.len = this.out + 1.0;
     } else {
-      // they back away the way they came, staying low; she never stops practising
-      T.leave = t + 1.2; T.leaveD = 200 / (XR.V * 0.8) + 0.4;
-      this.wait = null;
+      // they back away the way they came, staying low, until she asks where they are going. Caught, they stop and look
+      // round; then they're up and off, and she calls after them
+      T.leave = t + 1.2; T.caught = T.run = Infinity; const at = id => this.LINES.findIndex(l => l.id === id);
+      this.wait = (i, u) => { if (i === at('caught')) { T.stop = u - 0.5; T.turn = T.stop + 0.75; T.caught = u; } if (i === at('run')) T.run = u + 0.5; return u; };
       const end = this.times(i0, t);
-      this.out = Math.max(end + 0.3, T.leave + T.leaveD - 1.5); this.len = this.out + 1.2;
+      this.out = end + 0.3; this.len = this.out + 1.2;
     }
     this.phase = 'branch';
   },
 
   // ---------------------------------------------------------------- where they are
   pathIn(k) { const [x, y] = XRP.stop[k]; return [[x - 150, y + 3], [x - 70, y - 2], [x, y]]; },
-  pathOut(k) { const [x, y] = XRP.stop[k]; return [[x, y], [x - 30, y + 5], [x - 120, y + 12], [x - 220, y + 16]]; },
+  pathOut(k) { const [x, y] = XRP.stop[k]; return [[x, y], [x - 16, y + 3], [x - 34, y + 5]]; },
+  pathRun(k) { const [x, y] = XRP.stop[k]; return [[x - 34, y + 5], [x - 130, y + 12], [x - 250, y + 16]]; },
   // how far down behind the cart (0 standing, 1 crouched)
   low(k, t) {
     const T = this.T;
     if (k === 'sable' || t < T.duck) return 0;
     let c = this.up(t, T.duck + ({ archer: 0, hero: 0.1, duelist: 0.15, mage: 0.25, healer: 0.2 }[k] || 0), 0.35);
     if (this.go === 'confront') c *= 1 - this.up(t, T.rise + (k === 'hero' ? 0 : 0.2), 0.4);
+    if (this.go === 'around') c *= 1 - this.up(t, T.run - 0.4, 0.4);
     return c;
   },
   place(k, t) {
@@ -171,8 +181,9 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     const off = { archer: 0.25, hero: 0.2, duelist: 0.12, mage: 0.06, healer: 0 }[k] || 0;
     if (this.go === 'around' && t > T.leave) {
       const lag = { healer: 0, mage: 0.15, duelist: 0.3, hero: 0.45, archer: 0.6 }[k] || 0;
+      if (t > T.run + lag) return Object.assign(this.walk(t, T.run + lag, this.pathRun(k), XR.V * 1.6), { dir: -1 });
       const w = this.walk(t, T.leave + lag, this.pathOut(k), XR.V * 0.8);
-      return Object.assign(w, { dir: t < T.leave + lag - 0.1 ? 1 : -1 });
+      return Object.assign(w, { dir: t < T.leave + lag - 0.1 || t > T.caught + 0.45 + 0.4 * lag ? 1 : -1 });
     }
     const w = this.walk(t, T.walk - off, this.pathIn(k), XR.V);
     if (!w.done || this.go !== 'confront') return Object.assign(w, { dir: 1 });
@@ -223,7 +234,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     const T = this.T, S = this.S, E = this.E, ev = this.ev, C = this.P[k];
     if (k === 'sable') return this.sablePose(t);
     const breath = id => (Math.floor((Math.floor(t * 10) / 10 + id * 2.3) * 10) % 30 < 15 ? 0 : 1);
-    const low = this.low(k, t), tense = this.up(t, T.turn, 0.3);
+    const low = this.low(k, t), tense = this.up(t, T.turn, 0.3) * (this.go === 'around' ? 1 - this.up(t, T.run - 0.3, 0.4) : 1);
     let p;
     if (k === 'mage') {
       p = Object.assign({}, MAGE_POSES.idle);
@@ -323,7 +334,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
       [T.choice + 0.4, { x: 340, y: 250, z: 1.5 }],
       [T.choice + 1.4, { x: 340, y: 250, z: 1.35 }]);
     if (this.go === 'confront') keys.push([T.stop, { x: 340, y: 250, z: 1.35 }], [T.turn + 0.3, { x: 466, y: 262, z: 2.6 }], [T.stance + 0.3, { x: 466, y: 262, z: 2.6 }], [T.stance + 1.4, { x: 360, y: 258, z: 1.5 }]);
-    if (this.go === 'around') keys.push([T.leave, { x: 340, y: 250, z: 1.35 }], [T.leave + 3.5, { x: 230, y: 258, z: 1.6 }], [T.leave + 7, { x: 460, y: 262, z: 2.0 }]);
+    if (this.go === 'around') keys.push([T.b, { x: 340, y: 250, z: 1.35 }], [T.leave + 1.4, { x: 240, y: 260, z: 1.9 }], [T.stop - 0.1, { x: 240, y: 260, z: 1.9 }], [T.turn + 0.5, { x: 462, y: 262, z: 2.4 }], [T.caught + 1.5, { x: 462, y: 262, z: 2.4 }], [T.caught + 2.4, { x: 330, y: 252, z: 1.5 }], [T.run, { x: 330, y: 252, z: 1.5 }], [T.run + 2.6, { x: 320, y: 252, z: 1.5 }], [T.run + 5.6, { x: 462, y: 260, z: 2.1 }]);
     if (t < keys[0][0]) return { x: lead + 24, y: 258, z: 2.0 };
     let i = keys.length - 1; while (i > 0 && t < keys[i][0]) i--;
     const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)];
@@ -337,7 +348,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
   song() {
     const t = this.clock(), T = this.T;
     if (this.go === 'confront' && t > T.stance) return 'boss-sable';
-    if (this.go === 'around' && t > T.leave + 3) return 'event';
+    if (this.go === 'around' && t > T.run) return 'event';
     return t > T.duck ? null : 'event';
   },
 

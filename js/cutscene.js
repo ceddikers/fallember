@@ -17,13 +17,13 @@ const CUTSCENES = {
     { pic: 'intro-wound', desc: 'Endless mountains at dusk; far above the highest peak, a burning tear in the sky. A lone swordsman looks up at it.',
       lines: [{ text: 'There\'s a hole in the sky above our mountain. It\'s been there since before I was born, so honestly, I never thought it was that weird.' },
         { text: 'Embers fall out of it, and the monsters come down the mountain after them. You\'d think we would have moved by now.' },
-        { text: 'Every year a few people go up the road to try and close it. None of them have come back down. Not one.' }] },
+        { text: 'Every year a few people go all the way up to try and close it. None of them have ever come back. Not one.' }] },
     { pic: 'intro-ember', desc: 'Close on his hands on the blade; a living ember glows in its guard, fire running along the steel.',
       lines: [{ text: 'His sword has a live ember in it. If he falls, it carries him home. He thinks that makes him lucky. I\'m not so sure.' },
-        { who: 'hero', mood: 'determined', text: 'So I\'ll just go again.' }] },
+        { who: 'hero', mood: 'determined', text: 'So I\'ll just go back up.' }] },
     { pic: 'intro-yard', desc: 'A walled training yard at dawn: an old sword master, arms folded; the young swordsman facing a stone training golem.',
-      lines: [{ who: 'master', mood: 'sigh', text: 'Go again? You can barely hold that sword the right way up.' },
-        { who: 'master', mood: 'lesson', text: 'Get out to the yard. The golem\'s been bored all week.' },
+      lines: [{ who: 'master', mood: 'sigh', text: 'Back up there? You can barely hold that sword straight.' },
+        { who: 'master', mood: 'lesson', text: 'Go on. The golem\'s been bored all week.' },
         { who: 'hero', mood: 'half', text: 'Yes, master.' }] },
   ],
   shrine: [
@@ -33,7 +33,9 @@ const CUTSCENES = {
   ],
   shrineAfter: [
     { pic: 'shrine-together', desc: 'The swordsman and the girl mage back to back on the cliff road at sunset, his blade burning, her book open; the Duskwings scatter.',
-      lines: [{ who: 'mage', mood: 'surprised', name: 'THE GIRL', text: 'Oh, um, thank you! Sorry, you\'re kind of in a hurry, huh? Where are you going?' },
+      lines: [{ who: 'mage', mood: 'surprised', name: 'THE GIRL', text: 'Did you see the huge one? You got her right across the eye, and she just flew off!' },
+        { who: 'hero', mood: 'neutral', text: 'I saw.' },
+        { who: 'mage', mood: 'surprised', name: 'THE GIRL', text: 'Oh, um, thank you! Sorry, you\'re kind of in a hurry, huh? Where are you going?' },
         { who: 'hero', mood: 'neutral', text: 'Up the road. All the way to the top.' },
         { who: 'mage', mood: 'determined', name: 'THE GIRL', text: 'Wait, the top? Where the hole is? Okay, so... okay. You\'re probably gonna want someone who can do magic, then. I\'m Sophie.' },
         { who: 'hero', mood: 'half', text: '{hero}. Come on, then.' }] },
@@ -55,7 +57,8 @@ const Cutscene = {
     if (P.partyOnly && typeof Run !== 'undefined' && Run.s && typeof ROSTER !== 'undefined') {
       const here = new Set(['hero'].concat((Run.s.party || []).map(p => p.kind), (Run.s.bench || []).map(p => p.kind || p)));
       // (alt: who else can say it, in order, when the speaker isn't here)
-      const say = l => !ROSTER.includes(l.who) || here.has(l.who) ? l : (l.alt || []).filter(k => here.has(k)).map(k => Object.assign({}, l, { who: k }))[0] || null;
+      // (with: a line only said when that member is here: "Hello, Celestia.")
+      const say = l => l.with && !here.has(l.with) ? null : !ROSTER.includes(l.who) || here.has(l.who) ? l : (l.alt || []).filter(k => here.has(k)).map(k => Object.assign({}, l, { who: k }))[0] || null;
       P = P.map(pn => Object.assign({}, pn, { lines: (pn.lines || []).map(say).filter(Boolean) }));
     }
     P = P.map(pn => (pn.lines ? Object.assign({}, pn, { lines: pn.lines.map(nameLine) }) : pn));          // (his name in them)

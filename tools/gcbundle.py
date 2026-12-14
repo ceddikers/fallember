@@ -157,7 +157,7 @@ PATCHES = [
      "  if (P.swordX) P.swordX(H, T, P, hot);\n  return [at(q(0.2)), at(q(0.95))];\n"),
 ]
 
-EXPORTS = ['Biped', 'basePose', 'clonePose', 'mixPose', 'BODY', 'hunterFrame', 'hunterChars', 'HUN', 'NOD', 'SWING_HEAD',
+EXPORTS = ['Biped', 'hunterSword', 'basePose', 'clonePose', 'mixPose', 'BODY', 'hunterFrame', 'hunterChars', 'HUN', 'NOD', 'SWING_HEAD',
            'HUNTER_PAL', 'pz', 'stn', 'PP', 'AP', 'ST_READY', 'ART_S', 'TILT', 'DIR_ANG', 'dir8',
            'HUNTER_HEAD', 'HUNTER_TORSO', 'HUNTER_LEGS',
            'M', 'MO', 'kitColors', 'scBegin', 'scMass', 'scFlush', 'SC', 'furStrand', 'BEAST_PAL', 'beastHead', 'packRamp']

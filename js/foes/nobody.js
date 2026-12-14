@@ -40,7 +40,8 @@ function nobRig(p) {
     const H = { x: x + h, y }, F = { x: fx, y: -2 - p.air - up }, d = Math.min(Math.hypot(F.x - H.x, F.y - H.y), NOB.thigh + NOB.shin - 0.05) || 0.01, a = Math.atan2(F.y - H.y, F.x - H.x), k = Math.acos(clamp((NOB.thigh ** 2 + d * d - NOB.shin ** 2) / (2 * NOB.thigh * d), -1, 1));
     const K = { x: H.x + Math.cos(a - k) * NOB.thigh, y: H.y + Math.sin(a - k) * NOB.thigh }, u = Math.hypot(F.x - K.x, F.y - K.y) || 1, m = Math.min(u, NOB.shin) / u; return { H, K, F: { x: K.x + (F.x - K.x) * m, y: K.y + (F.y - K.y) * m } };
   };
-  G.front = leg(1.5, p.ff, p.ffy); G.back = leg(-1.5, p.fb, p.fby); G.ha = Math.round((rt + p.tip) / 8) * 8;
+  G.front = leg(1.5, p.ff, p.ffy); G.back = leg(-1.5, p.fb, p.fby);
+  if (p.tn < 1) for (const q of [G.sR, G.sL, G.neck, G.elR, G.hand, G.elL, G.handL, G.front.H, G.front.K, G.front.F, G.back.H, G.back.K, G.back.F]) q.x *= p.tn;          // (turning round: how wide he is of it just now. nobody4-kit.js) G.ha = Math.round((rt + p.tip) / 8) * 8;
   return G;
 }
 // a point of the head's map, after its tip (sl: how far the collar has slid from going with the head to going with the body)
@@ -63,7 +64,7 @@ function nobLeg(L, W, B, dull) {
   const c = { x: u.y, y: -u.x }; prPart(); prNoRim(); prCap(saiOff(m, -c.x * 1.6, -c.y * 1.6), saiOff(m, c.x * 1.8, c.y * 1.8), 0.6, 0.6, B); prDot(saiOff(m, c.x * 1.6, c.y * 1.6), B.h); if (!dull) prDot(saiOff(h, t.x * 2 - v.x, t.y * 2 - v.y), B.h);
 }
 const nobSleeve = (s, e, h, W, r) => { prPart(); prCap(s, e, r, r - 0.2, W); prPart(); prCap(e, h, r - 0.2, r - 0.5, W); prLine(saiOff(s, -r * 0.5, 0), saiOff(e, -r * 0.5, -0.5), W.h, true); };
-function nobHand(h, e, R) { const q = castAt(h, Math.atan2(h.y - e.y, h.x - e.x) / D2R); prPart(); prEll(h, 1.5, 1.4, R.skin); for (const f of [-1, 0, 1]) { prPart(); prNoRim(); prLine(q(1, f), q(3.4, f * 1.4), R.skin.l); } }
+function nobHand(h, e, R, fk = 0) { if (fk > 0.05) { const q = castAt(h, Math.atan2(h.y - e.y, h.x - e.x) / D2R), n = 1.6 + 4.2 * clamp(fk, 0, 1); prPart(); prEll(h, 1.8, 1.7, R.skin); prPart(); prNoRim(); prCap(q(0.6, -0.8), q(n, -0.8), 0.8, 0.6, R.skin); prDot(q(n, -0.8), R.skin.h); if (fk < 0.7) { prDot(q(2.2, -1.6), R.skin.h); prDot(q(1.8, 0.8), R.skin.d); } return; } const q = castAt(h, Math.atan2(h.y - e.y, h.x - e.x) / D2R); prPart(); prEll(h, 1.5, 1.4, R.skin); for (const f of [-1, 0, 1]) { prPart(); prNoRim(); prLine(q(1, f), q(3.4, f * 1.4), R.skin.l); } }
 
 // what the shine makes: black, with the colours sliding along its edge
 const NOB_OIL = ['#58e8b4', '#f080c8', '#6a8cf8'].map(c => PK(c));
@@ -90,7 +91,7 @@ function nobDraw(p, st, o = {}) {
   // a panel of the coat: where it hangs (P), where it lies when they do (L), how far it blows (W), and the chain that pushes it
   const hang = (P, W, L, n, w = 1) => P.map(([a, b], i) => { const u = i / (P.length - 1), s = i ? sway(n, u, w * (1 - ly)) : { x: 0, y: 0 }, g = i ? 0.45 * (1 - ly) : 1, X = a + W[i][0] * k * g, Y = b + W[i][1] * k * g; return f({ x: x + lerp(X, L[i][0], ly) + s.x, y: y + lerp(Y, L[i][1], ly) + s.y }); });
   // the thing on the back: wound in old cloth, tied twice, the end of the cloth loose
-  { const q = castAt(G.bb, G.ba), len = 56; for (const [l, j] of [[17, 1.6], [12, 1.2]]) { const a = q(len - 3), P = []; for (let i = 0; i <= 6; i++) { const s = sway('wr', i / 6, l / 17), d = (112 + (j > 1.4 ? 0 : 14)) * D2R; P.push(f({ x: a.x + Math.cos(d) * l * i / 6 + s.x, y: a.y + Math.sin(d) * l * i / 6 + s.y })); } prPart(); prRibbon(P, j, 0.8, R.wrap, { phase: l }); }
+  if (p.bo < 0.5) { const q = castAt(G.bb, G.ba), len = 56; for (const [l, j] of [[17, 1.6], [12, 1.2]]) { const a = q(len - 3), P = []; for (let i = 0; i <= 6; i++) { const s = sway('wr', i / 6, l / 17), d = (112 + (j > 1.4 ? 0 : 14)) * D2R; P.push(f({ x: a.x + Math.cos(d) * l * i / 6 + s.x, y: a.y + Math.sin(d) * l * i / 6 + s.y })); } prPart(); prRibbon(P, j, 0.8, R.wrap, { phase: l }); }
     prPart(); prCap(q(0), q(len), 2.2, 2.7, R.wrap); for (let i = 2; i < len; i += 3.4) prLine(q(i, -3), q(i + 2.4, 3), R.wrap.d, true); for (let i = 4; i < len; i += 6.8) prLine(q(i, -2), q(i + 1.4, 1), R.wrap.h, true); for (const i of [len * 0.3, len * 0.84]) { prPart(); prNoRim(); prCap(q(i, -2.8), q(i + 0.8, 2.8), 0.6, 0.6, R.boot); } }
   // the coat's back, to the shins
   saiCloth(hang([[-4, -4], [-6, 4], [-9, 10], [-11, 18]], [[0, 0], [-5, 0], [-10, -3], [-17, -11]], [[-5, 2], [1, 4], [8, 5], [15, 5]], 'k1'), hang([[3, -3], [2, 5], [0, 11], [-1, 18]], [[0, 0], [-2, 0], [-6, 0], [-10, 0]], [[2, -2], [7, 1], [12, 3], [17, 4]], 'k1', 0.8), R.coatF, [[0.4, 0.4, 0.3, 1, 2, 1.2], [0.75, 0.75, 0.2, 0.9, 2, 1]], { pts: 3, deep: 0.16 });
@@ -101,7 +102,7 @@ function nobDraw(p, st, o = {}) {
   saiCloth(hang([[-5, -5], [-7.4, 3], [-9.4, 9], [-12, 17.4]], [[0, 0], [-4, 0], [-10, -2], [-16, -8]], [[-6, 2], [-2, 4], [3, 5], [8, 5]], 'k1'), hang([[1.8, -5], [1.6, 3], [0.2, 9], [-2, 17]], [[0, 0], [-1, 0], [-5, 0], [-9, 0]], [[-2, -4], [3, -3], [7, 0], [11, 4]], 'k1', 0.85), R.coat, [[0.82, 0.84, 0.05, 0.95, 3, 0.8], [0.52, 0.56, 0.2, 1, 2, 1.5], [0.26, 0.2, 0.4, 1, 0, 1.2]], { pts: 3, deep: 0.16, ph: 0.3 });
   // the body: its rows slid by the lean, or turned whole about the hips
   if (G.rt) { prPart(); prArtRot(NOB.torso, ch, Math.round(x) - 8 + Math.round(p.lean * 0.5), Math.round(y) - 11, G.rt, Math.round(x), Math.round(y)); } else { const n = NOB.torso.length; NOB.torso.forEach((row, j) => { prPart(); prArt([row], ch, Math.round(x) - 8 + Math.round(p.lean * (1 - j / (n - 2))), Math.round(y) - (n - 2) + j); }); }
-  const near = () => { nobSleeve(G.sR, G.elR, G.hand, R.coat, 2.2); if (p.pk < 0.6 || p.gr > 0.4) nobHand(G.hand, G.elR, R); else { prPart(); prNoRim(); prLine(saiOff(G.hand, -2, 0), saiOff(G.hand, 2, 1), R.coat.h); prLine(saiOff(G.hand, -2, 1), saiOff(G.hand, 2, 2), R.coat.d); } }; const late = p.gr >= 0.4 || p.nr > 0.5; if (!late) near();
+  const near = () => { nobSleeve(G.sR, G.elR, G.hand, R.coat, 2.2); if (p.pk < 0.6 || p.gr > 0.4) nobHand(G.hand, G.elR, R, p.fk); else { prPart(); prNoRim(); prLine(saiOff(G.hand, -2, 0), saiOff(G.hand, 2, 1), R.coat.h); prLine(saiOff(G.hand, -2, 1), saiOff(G.hand, 2, 2), R.coat.d); } }; const late = p.gr >= 0.4 || p.nr > 0.5; if (!late) near();
   if (p.du > 0.02) { const C2 = [PK('#d8d4dc'), PK('#9c98a8')]; for (let i = 0; i < 9; i++) { const u = (p.du * 1.6 + hash2(i, 3, 1)) % 1; nobDot({ x: G.sR.x - 3 - 7 * hash2(i, 5, 2) - 3 * u, y: G.sR.y - 2 + 4 * hash2(i, 7, 3) + 15 * u * u }, C2[i % 2]); } }
   const e = Math.round(p.ey), hx = Math.round(G.neck.x), hy = Math.round(G.neck.y); prPart(); prArtRot(e === 1 ? NOB.shut : e === 2 ? NOB.look : NOB.head, ch, hx - 8, hy - 16, G.ha, hx, hy);
   const h = (a, b) => nobOnHead(G, a, b), sl = p.co, c = (a, b) => nobOnHead(G, a, b + 2.6 * sl, sl * 0.8);
@@ -113,6 +114,7 @@ function nobDraw(p, st, o = {}) {
     // coming out of the coat: only what is past its edge shows, and the hilt leads
     const D = Math.hypot(M.x - G.hand.x, M.y - G.hand.y), c = smooth(p.ct), E = c > 0.02 ? saiMix(F, M, c) : F, n = Math.hypot(E.x - G.hand.x, E.y - G.hand.y); if (n > 3) nobEdge(G.hand, E, R, sh, w);
     if (n > 3) { const u = { x: (E.x - G.hand.x) / n, y: (E.y - G.hand.y) / n }, g = saiOff(G.hand, u.x * 2, u.y * 2); prPart(); if (p.rp > 0.5) { prEll(g, 2, 2, R.coatF); for (const [a, k] of [[-1.6, 0], [0, 1], [1.6, 2]]) prDot(saiOff(g, -u.y * a, u.x * a), NOB_OIL[k]); } else prCap(saiOff(g, -u.y * 2.6, u.x * 2.6), saiOff(g, u.y * 2.6, -u.x * 2.6), 0.8, 0.8, R.coatF); } }
+  if (p.bw > 0.5 && typeof nobHeld === 'function') nobHeld(p, G, R);          // (form 2, Borrow This) what he has taken out of somebody's hand
   if (p.gl > 0.4) { prPart(); prNoRim(); for (const [a, b, c] of [[1, -1, 0], [2.4, 0, 1], [1, 1, 2]]) prDot(saiOff(G.hand, a, b), NOB_OIL[c]); }
   if (late) near();          // (reaching over the shoulder: in front of the hair, so the hand on it shows)
   // wind off a kick: thin broken streaks on their own rings, fading back along the arc. Nothing glows
@@ -121,7 +123,7 @@ function nobDraw(p, st, o = {}) {
 }
 
 // ---------------------------------------------------------------- poses
-const NOB_BASE = Object.assign({}, CAST_BASE, { fl: 1, ff: 5, fb: -4, lean: -1, tip: 4, rHx: -6, rHy: -24, lHx: 9, lHy: -24, pk: 1, pl: 1, gr: 0, sw: 0, sx: 0, sy: 0, tx: 0, ty: 0, ct: 0, nr: 0, rp: 0, st: 0, gl: 0, sh: 0, rt: 0, hx: 0, cl: 0, ly: 0, gt: 0, ey: 0, ya: 0, co: 0, du: 0, ba: 0, wd: 0, wr: 25, w0: 40, w1: -50, wx: 1.5 });
+const NOB_BASE = Object.assign({}, CAST_BASE, { fl: 1, ff: 5, fb: -4, lean: -1, tip: 4, rHx: -6, rHy: -24, lHx: 9, lHy: -24, pk: 1, pl: 1, gr: 0, sw: 0, sx: 0, sy: 0, tx: 0, ty: 0, ct: 0, nr: 0, rp: 0, st: 0, gl: 0, sh: 0, rt: 0, hx: 0, cl: 0, ly: 0, gt: 0, ey: 0, ya: 0, co: 0, du: 0, ba: 0, wd: 0, wr: 25, w0: 40, w1: -50, wx: 1.5, fk: 0, roll: 0, piv: 24, bw: 0, bwa: 0, bwp: 0, bwo: 0, bwf: 0, bwg: 0, bwt: 0, bwl: 1, bwy: 0, bo: 0 });
 const NOB_POSES = (function () {
   const A = (...o) => Object.assign({}, NOB_BASE, ...o), P = { idle: A() }; P.home = P.idle; P.guard = P.idle; const T = { adv: 1 };
   // walking: not looking where they are going

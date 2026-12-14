@@ -27,7 +27,7 @@ const NobRise = (function () {
     P.rsLow = A(hd, { rHx: 12, rHy: -24, drop: 8, ff: 12, fb: -10, rt: 22, tip: -10, ey: 2, cl: 1 }); P.rsOver = A(hd, { fl: 1, rHx: -8, rHy: -54, drop: 1, ff: 9, fb: -9, rt: -16, tip: 6, ey: 2, cl: 1.2 }); P.rsThrow = A(hd, { fl: 1, rHx: 15, rHy: -48, drop: 3, ff: 12, fb: -10, rt: 12, tip: -4, ey: 2, cl: 1.3 }); P.rsDown = A(hd, { fl: 1, rHx: 17, rHy: -33, drop: 5, ff: 13, fb: -11, rt: 18, tip: -10, ey: 2, cl: 1.2 });
     P.rsSpin = A(hd, { ff: 7, ffy: 14, fb: -2, fby: 13, drop: 2, rt: 14, tip: 4, cl: 1.4, ey: 1, rHx: -13, rHy: -30 }); P.rsLand = A(hd, { ff: 13, fb: -12, fby: 2, drop: 9, rt: 24, tip: 2, ey: 1, cl: 1.2, rHx: -14, rHy: -23 });
     P.rsRise = A(hd, { rHx: -9, rHy: -20, tip: 4, ey: 2, cl: 0.35 }); P.rsCall = A(hd, { rHx: 12, rHy: -34, tip: 2, ey: 2, cl: 0.25 }); P.rsCallB = A(hd, { rHx: 10, rHy: -37, tip: 4, ey: 2, cl: 0.25 }); }
-  const live = () => { const F = typeof View !== 'undefined' && View.F; return F && F.nobFake && F.nobFake.show ? F.nobFake : null; }, since = (g, t) => (g.go == null ? -1 : t - g.go), him = v => v.u.side === 'enemy' && v.art === ART.nobody;
+  const live = () => { const F = typeof View !== 'undefined' && View.F; return F && F.nobFake && F.nobFake.show && !F.nobFake.two && !F.nobFake.three && !F.nobFake.fin ? F.nobFake : null; }, since = (g, t) => (g.go == null ? -1 : t - g.go), him = v => v.u.side === 'enemy' && v.art === ART.nobody;
   const onSheet = s => s >= T.jump && s < T.land, fillAt = s => clamp((s - T.walk) / (T.walkE - T.walk), 0, 1);
 
   // ------------------------------------------------ the word: where its letters are, how it sags under him, and how each falls
@@ -89,7 +89,7 @@ const NobRise = (function () {
     const b = View.F && View.F.nobBored; if (b) { b.t0 = flat(v, b.t0, t); const s = t - b.t0 - VIC - 1.2; if (s <= 0) b.from = Object.assign({}, p); else { const w = smooth(clamp(s / 0.45, 0, 1)), P = poseAt(BB, NOB_POSES, 'napE', s); Object.assign(p, w < 1 && b.from ? poseMix(b.from, P, w) : P); if (s > 1.06 && s < 1.24) p.air = 8 * Math.sin((s - 1.06) / 0.18 * Math.PI); } }
   }
   // one hand out, from here on: it hangs by the coat, the shine on the fingers (in every pose that would have had it in the pocket)
-  function hand(v, p) { if (v.u.kind !== 'nobody2' || !(p.pk > 0.02) || p.gr > 0.4) return; const q = nobRig(p).B(-7.6, 2.2), k = p.pk, o = p.drop - p.air; p.rHx = lerp(p.rHx, q.x, k); p.rHy = lerp(p.rHy, Math.min(q.y, -5) - o, k); p.gl = Math.max(p.gl, k); p.pk = 0; }
+  function hand(v, p) { if (KITS[v.u.kind].form >= 3 && p.pl > 0.02) { const q = nobRig(p).B(6.6, 1.6), k = p.pl, o = p.drop - p.air; p.lHx = lerp(p.lHx, q.x, k); p.lHy = lerp(p.lHy, Math.min(q.y, -5) - o, k); p.pl = 0; } if (!(KITS[v.u.kind].form >= 2) || !(p.pk > 0.02) || p.gr > 0.4) return; const q = nobRig(p).B(-7.6, 2.2), k = p.pk, o = p.drop - p.air; p.rHx = lerp(p.rHx, q.x, k); p.rHy = lerp(p.rHy, Math.min(q.y, -5) - o, k); p.gl = Math.max(p.gl, k); p.pk = 0; }
   // his own walk off, when you bored him
   const boredAt = (v, t) => { const b = View.F && View.F.nobBored, s = b ? t - b.t0 - VIC - 4.5 : -1; return s > 0 ? { x: Math.round(v.u.x + 62 * s), y: v.u.y, up: 0 } : null; };
 
@@ -160,9 +160,9 @@ const NobRise = (function () {
     g.restore();
     for (const yy of [y, y + h]) for (let x = 0; x < AW; x += 4) R(g, (x + Math.floor(z * 160)) % 90 < 12 ? oil(Math.floor(x / 30)) : '#f4f2f6', x, yy + 7 - 14 * x / AW, 4, 1);
   }
-  function drawTitle(g, c) {
-    if (c <= 0 || c >= 1.75) return; const o = 1 - clamp((c - 1.5) / 0.25, 0, 1), W = bigText('ONE HAND', 4, CREAM, { outline: INK }), y = 78, w = Math.round(AW * easeOut(clamp(c / 0.25, 0, 1))); g.save(); g.globalAlpha = o; slab(g, -30, y, AW + 60, 44, 16, 'rgba(8,6,14,0.9)');
-    for (let x = 0; x < w; x += 3) { const k = oil(Math.floor((x + c * 120) / 40)); R(g, k, x, y + 44, 3, 1); R(g, k, AW - x, y - 1, 3, 1); } popWord(g, 'ONE HAND', AW / 2 - W.tw / 2, y + 8, 4, c, CREAM, null, { outline: INK }); g.restore();
+  function drawTitle(g, c, word = 'ONE HAND') {
+    if (c <= 0 || c >= 1.75) return; const o = 1 - clamp((c - 1.5) / 0.25, 0, 1), W = bigText(word, 4, CREAM, { outline: INK }), y = 78, w = Math.round(AW * easeOut(clamp(c / 0.25, 0, 1))); g.save(); g.globalAlpha = o; slab(g, -30, y, AW + 60, 44, 16, 'rgba(8,6,14,0.9)');
+    for (let x = 0; x < w; x += 3) { const k = oil(Math.floor((x + c * 120) / 40)); R(g, k, x, y + 44, 3, 1); R(g, k, AW - x, y - 1, 3, 1); } popWord(g, word, AW / 2 - W.tw / 2, y + 8, 4, c, CREAM, null, { outline: INK }); g.restore();
   }
   function draw(t) {
     const F = View.F, gk = live(), g = UI.g; if (!gk) { tag(t); return; } const q = t - gk.t0, s = since(gk, t), v = View.of(nobOf(F)); if (q < VIC || !v) return; const age = q - VIC;
@@ -180,7 +180,7 @@ const NobRise = (function () {
     drawStrip(g, s - T.strip, t); drawTitle(g, s - T.title);
   }
   // a word or two over the eyes as they open or shut: what did it
-  const WHY = { stop: 'STOPPED HIM', back: 'ALL BLOCKED', ate: 'HIT BY ALL OF IT', calm: 'NO ATTACKS', big: 'ULTIMATE', again: 'SAME MOVE', new: 'NEW MOVE', clean: 'ALL PERFECT' };
+  const WHY = { stop: 'STOPPED HIM', back: 'ALL BLOCKED', ate: 'HIT BY ALL OF IT', calm: 'NO ATTACKS', big: 'ULTIMATE', again: 'SAME MOVE', new: 'NEW MOVE', clean: 'ALL PERFECT', left: 'YOU SWAPPED THEM OUT' };
   // the eyes in the fight itself: top left, big, always in the same place (over his head, the party's health covered them half the time); under them what they are, or what just opened or shut one
   function tag(t) {
     const F = View.F; if (!F || F.over || App.noHud || !F.units) return; const u = nobOf(F), v = u && View.of(u); if (!v || u.down || v.alpha <= 0 || !v.tag || (F.intro && t < F.intro.end)) return;
@@ -209,7 +209,12 @@ const NobRise = (function () {
     const late = () => {
       hook();
       if (typeof gamePress === 'function') { const p0 = gamePress; gamePress = function (key) { const g = App.F && App.F.nobFake; if (g) { if (key === 'act' && App.F.t - g.t0 > KEY) g.ask = true; return; } return p0.apply(this, arguments); }; }
-      if (typeof Music !== 'undefined') { const k0 = Music.pick; Music.pick = function () { const g = App.screen === 'fight' && App.F && App.F.nobFake; return g && g.go != null && App.F.t - g.go > T.quiet ? null : k0.call(this); }; }
+      if (typeof Music !== 'undefined') { const k0 = Music.pick; Music.pick = function () { const g = App.screen === 'fight' && App.F && App.F.nobFake; if (!g || g.fin || g.go == null) return k0.call(this);
+        // (plan 51, step 8) each new song starts inside the scene before its form: 2 and 3 as their title comes up, 4 as the wing snaps open (its first eight
+        // seconds last until his health is back). Before that the old one stops: at the toy running down, or the moment he catches the blow
+        const s = App.F.t - g.go, B = typeof NobBoth !== 'undefined' && NobBoth.T, N = g.three && typeof NobTurn !== 'undefined' && nobOf(App.F).turn;
+        if (g.three) return N && App.F.t - N.t0 >= NobTurn.T.open - 0.05 ? 'boss-nobody-4' : null; if (g.two) return s < (B ? B.title : 8.3) ? null : 'boss-nobody-3';
+        return s < T.quiet ? k0.call(this) : s < T.title ? null : 'boss-nobody-2'; }; }
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', late); else setTimeout(late, 0);
   }
@@ -235,5 +240,5 @@ const NobRise = (function () {
   });
   // First Light, whistled: a letter a note
   NOTES.forEach((f, i) => { SOUNDS['nobNote' + i] = function (S, t) { const L = i === 3 || i === 6 ? 0.55 : 0.34; S.tone(t, L, { type: 'sine', f0: f * 0.97, f1: f, gain: 0.13, attack: 0.03 }); S.tone(t, L, { type: 'sine', f0: f * 2, f1: f * 2, gain: 0.018, attack: 0.04 }); S.burst(t, { dur: L * 0.8, f: f * 2, q: 8, gain: 0.012 }); }; });
-  return { step, T, VIC };
+  return { step, T, VIC, eyes, drawTitle };
 })();

@@ -174,7 +174,7 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
     { pic: 'rival-road', desc: 'A misty mountain road. A tall, grinning young swordsman in a long gold-trimmed coat stands in the middle of it, striking a pose, his blade raised and crackling with gold-white lightning. The swordsman, the mage and the masked fencer stop in front of him.',
       lines: [
         { who: 'rival', mood: 'grin', text: 'Hold it! Is that an ember blade? You\'ve got one too?' },
-        { who: 'hero', mood: 'deadpan', text: 'Can you move?' },
+        { who: 'hero', mood: 'deadpan', text: 'Yeah. Can you move?' },
         { who: 'rival', mood: 'posing', text: 'Best sword on the mountain, right here. So here\'s the deal, Matchstick. You and me, and you just have to last as long as you can.' },
         { who: 'duelist', mood: 'neutral', text: 'Careful, he\'s actually good. Look how light he is on his feet.' },
         { who: 'mage', mood: 'worried', text: 'You don\'t have to fight him. Do you have to fight him?' },
@@ -195,7 +195,7 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
     { pic: 'rival-after', desc: 'The rival sits on a rock on the misty road, laughing, his gold-fire blade across his knees. The white-haired swordsman is down on one knee.',
       lines: [
         { who: 'rival', mood: 'laughing', text: 'Ha! Not bad! You held on longer than most.' },
-        { who: 'rival', mood: 'generous', text: 'Here, drink that. Beating the same guy twice in one day looks bad. One to nothing, Matchstick.' },
+        { who: 'rival', mood: 'generous', text: 'Here, drink that. You look awful, and people are gonna think I was mean about it. One to nothing, Matchstick.' },
         { who: 'hero', mood: 'hurt', text: '...' },
         { who: 'duelist', mood: 'neutral', text: 'If it helps, he beat me too. I didn\'t last as long as you did.' },
       ] },
@@ -205,7 +205,7 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
     { pic: 'bearer-sword', desc: 'The frozen mere at night. The ice is cracked open where a frozen armoured knight has fallen. A dark, cold sword lies on the ice. The man in grey kneels beside it with his paper lantern, wrapping it in cloth. The swordsman, the mage and the masked fencer watch.',
       lines: [
         { who: 'mage', mood: 'surprised', text: 'Wait, it\'s him. The guy with the lantern.' },
-        { who: 'stranger', mood: 'thankful', text: 'You found him. Thank you. He has been standing in that ice for a very long time.' },
+        { who: 'stranger', mood: 'thankful', text: 'So this is where he was. Thank you for finding him. He has been standing in that ice for a very long time.' },
         { who: 'hero', mood: 'neutral', text: 'His sword\'s cold.' },
         { who: 'stranger', mood: 'sad', text: 'It is. When a bearer doesn\'t come home, sometimes the ember goes out. May I take it somewhere safe?' },
         { who: 'duelist', mood: 'cold', text: 'Safe where?' },

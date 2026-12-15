@@ -152,6 +152,17 @@ function r2BoonTip(id, x, y) {
   uiText(w ? 'FOR ' + KITS[w].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'PARTY', x + W0 - 8, y + 12, { color: w ? HY.gold : HY.dim, align: 'right' });
   boonWords(boonTextOf(id, Run.owns(id)), x + 10, y + 25, W0 - 18, false);
 }
+// (2026-12-15) an item's note, under where it is pointed at: its name, who it is for, and what it is (a relic: what it does)
+function r2ItemTip(id, x, y) {
+  const I = ITEMS[id]; if (!I) return;
+  const G = I.gear ? GEAR[I.gear] : null, f = itemFor(id), g = UI.g, W0 = 210;
+  const text = (G && I.kind === 'relic' && gearText(G) ? gearText(G) + ' ' : '') + itemInfo(id), lines = uiWrapLines(text, W0 - 18, {}), H0 = 40 + lines.length * 10;
+  x = clamp(x, 4, UW - W0 - 8); y = clamp(y, 4, 322 - H0);
+  r2Panel(g, x, y, W0, H0, { lean: 6, col: '#120d0e' });
+  uiText(I.name.replace(/^(Relic|Blueprint): /, ''), x + 10, y + 12, { color: RARITY[I.rar] ? RARITY[I.rar].col : CREAM });
+  uiText(f.text, x + 10, y + 24, { color: f.col || HY.dim });
+  lines.forEach((ln, i) => uiText(ln, x + 10, y + 36 + i * 10, { color: HY.body }));
+}
 // a fighter's stats in this run, two to a line, ones a boon raised in gold
 function r2Stats(kind, x, y, colW = 70, o = {}) {
   const st = kind === 'hero' ? Run.stats() : Run.statsOf(kind), base = KITS[kind].stats;

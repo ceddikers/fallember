@@ -79,6 +79,33 @@ all eleven with clean strings; strings with a miss get none. Win rates not measu
 
 **Check:** each finisher's look and timing in play; the slow motion's length.
 
+**Then, a pass over the finishers** (the user: "make sure the final new hits added look and feel good and are animated
+correctly"), each filmed up close. Phoenix Spiral, Blazing Rush and Sunbreaker counted the move's last blow for their own
+burst, so the finishing hit took it over (Phoenix Spiral lost its slam to a plain cut, and the slam and its ring went off on
+the finisher): their own effects now skip it (js/plus/hero.js). Sunbreaker's crescent was drawn on the floor, slid behind
+the enemy and stopped 40 px past him, and the camera framed the empty floor between them: now it cuts through in front,
+carries on 150 px and fades, the fire leaping up on them is taller, and the camera is on the one it hits. Rising Ember's lash
+starts at his leading hand (it trailed from behind his back). Backdraft's claw marks are drawn in front of the enemy (they
+were hidden behind him). The brand on the floor burns (low flames, lines two pixels wide) rather than a thin outline. Phoenix
+Spiral's wing on his side is shorter and higher (it covered him). Quick Slash stands a little further past a big enemy. The
+enemy's white hit flash on a finisher is held to half (the slow motion kept it on three times as long), and the clean-hit
+light is not added on top of the finisher's own.
+
+**Borrow a relic, shown** (the user: "taking a relic ... should SHOW you what relic you get before going back to the map"):
+its own reveal before the map (js/chestopen.js, Chest.lend): the chest scene's burst of light without the chest, the relic
+rising with its picture, name, what it does and who wears it. A relic from a chest now also says what it does (it said
+"Relic: Charm for anyone").
+
+**Notes from a playtest (2026-12-15):** the map's boons start just past the act's title, 13 slots where there were 8. Moving
+the cursor off the stops hides the stop's card (the arrows bring it back). Items on a reward screen say what they are when
+pointed at (js/ui2-run.js, r2ItemTip: name, whose, and what it does or is used in). Heartfire is a plain press, not a hold
+("i want qtes to be consistent among each character"; holding is Tess's); its blade still charges (charge on the blow).
+Simon's moves say +MARK, USES MARKS or both beside their cost. Shatterpoint is Simon's alone (it was offered to anyone,
+Ash included). A fight shows the run's boons under its name, with the same note when pointed at (js/main.js).
+Relics: each fighter on the run has their own relic come up three times as often as one for anyone (js/gear.js,
+relicPick). Simon's was one of nine, so after he joined his never seemed to drop; now Ash's, Sophie's and his each come up
+one time in five.
+
 
 
 <a id="boon-swap-2026-12-15"></a>

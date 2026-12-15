@@ -1281,10 +1281,10 @@ const View = {
       const fe = e.t + this.warp.hold;
       this.punch = { t0: e.t, amp: 0.075 + 0.02 * Math.min(1.3, W), x: c.x, y: c.y };
       if (!e.finale) this.shake = { t0: fe, amp: 3.5 + 2 * W, dir, down: !rising, len: 0.3 };
-      tv.hit.amp *= 1.45; tv.hit.fl = 1;
+      tv.hit.amp *= 1.45; tv.hit.fl = e.blow.def.fin ? Math.min(tv.hit.fl, 0.5) : 1;          // (a finishing hit, js/herofin.js: its slow motion held the full flash so long it washed him out)
       Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.35, n: 16, speed: 170, t0: fe, tones: ['#ffffff', '#ffe6a0', '#ff9a3a'] });
       Fx.sparks({ x: c.x, y: c.y - 4, dx: dir * 0.3, dy: -1, n: 9, speed: 55, t0: fe + 0.06, tones: ['#ffd27a', '#ff8a2a', '#c8401a'] });
-      this.lights.push({ x: c.x, y: c.y, r: 56, col: [255, 200, 150], a: 0.16, t0: e.t, life: this.warp.hold + 0.16 });
+      if (!e.blow.def.fin) this.lights.push({ x: c.x, y: c.y, r: 56, col: [255, 200, 150], a: 0.16, t0: e.t, life: this.warp.hold + 0.16 });          // (a finishing hit has its own)
       Sfx.play('thud', this.warp.hold);
       const av = this.of(a.actor); if (av) { av.kick = null; av.glide = { t0: fe, amp: 7, dir, len: a.cleanStand + 0.1 }; }
     }
@@ -1954,8 +1954,8 @@ const View = {
           q.fillRect(Math.round(c.x + Math.cos(a0) * r), Math.round(c.y + Math.sin(a0) * r * 0.7), 1, 1);
         }
       } else
-      if (b && b.input === 'hold' && t > b.L + b.def.wind && t < b.L) {
-        const v = this.of(a.actor), [e0, e1] = v.art.edge(v.p), k = clamp((t - b.L - b.def.wind) / -b.def.wind, 0, 1), held = b.holdT !== null && t >= b.holdT;
+      if (b && (b.input === 'hold' || b.def.charge) && t > b.L + b.def.wind && t < b.L) {          // (charge: Heartfire, a press now, keeps its charging blade)
+        const v = this.of(a.actor), [e0, e1] = v.art.edge(v.p), k = clamp((t - b.L - b.def.wind) / -b.def.wind, 0, 1), held = b.def.charge ? k > 0.35 : b.holdT !== null && t >= b.holdT;
         // embers spiral in from around him onto the blade, faster and brighter as the peak nears
         for (let i = 0; i < 26; i++) {
           const ph = ((t * (1.4 + k * 1.6) + hash2(i, 3, 5)) % 1), r = (1 - ph) * (26 + hash2(i, 4, 5) * 14), a0 = hash2(i, 6, 5) * TAU + ph * 2.5;

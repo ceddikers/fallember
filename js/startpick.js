@@ -18,8 +18,9 @@ const START_BIG = [
     const L = startRelics(s), id = L[Math.floor(makeRng((s.seed * 5281) >>> 0)() * L.length)];
     if (id) startLend(s, id);
     for (const p of runParty(s)) p.set(Math.max(1, Math.min(p.hp, Math.round(p.hpMax * 0.7))));
-    if (id) { uiStopCard(GEAR[id].name.toUpperCase(), 'Borrowed. ' + KITS[startWearer(s, id)].name + ' wears it until the run ends'); Sfx.play('flare'); }
-    RunUI.open('map');
+    // (2026-12-15, the user: "should SHOW you what relic you get before going back to the map") its own reveal, js/chestopen.js
+    if (id) Chest.lend(id, startWearer(s, id));
+    else RunUI.open('map');
   } },
   { id: 'gold2', label: 'Take 200 gold', sub: 'Everyone starts at 50% HP', go: s => { s.gold += 200; for (const p of runParty(s)) p.set(Math.max(1, Math.min(p.hp, Math.round(p.hpMax * 0.5)))); Sfx.play('coin'); RunUI.open('map'); } },
 ];

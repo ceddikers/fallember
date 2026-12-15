@@ -116,14 +116,15 @@ const MOVES = {
     tail: [[0.3, 'settle', 0.14], [0.56, 'home', 0.22]], end: 0.6,
     cutTail: [[0.26, 'slip', 0.12], [0.44, 'settle', 0.12], [0.7, 'home', 0.22]], cutEnd: 0.72,
   },
-  // Heartfire (hold): he draws the blade back to his hip and holds it while it charges. Let go as the
-  // blade flares and he runs it through.
+  // Heartfire (press): he draws the blade back to his hip while it charges, and runs it through as it flares.
+  // (2026-12-15, the user: "i dont think heartfire needs to be a hold down, i want qtes to be consistent among each
+  // character": holding is Tess's way; his presses are all one plain press)
   heartfire: {
-    name: 'Heartfire', who: 'hero', reach: 60, cost: 3, delay: 1.5, kind: 'hold', el: 'fire',
-    hint: 'A charged cut at the targeted enemy. Hold the key while the blade charges. Let go as it flares.',
+    name: 'Heartfire', who: 'hero', reach: 60, cost: 3, delay: 1.5, kind: 'press', el: 'fire',
+    hint: 'A charged thrust at the targeted enemy. Press as the blade flares.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
-      { at: 1.6, input: 'hold', wt: 22, str: 5.76, mag: 1.92, wind: -1.1, sfx: 'charge', pierce: true,
+      { at: 1.6, input: 'press', wt: 22, str: 5.76, mag: 1.92, wind: -1.1, sfx: 'charge', pierce: true, charge: true,
         keys: [[-1.06, 'hfDraw', 0.16], [-0.05, 'hfCoil', 0.85], [0, 'hfThrust', 0.045, 'in'], [0.18, 'hfThrustF', 0.12, 'out']] },
     ],
     tail: [[0.36, 'settle', 0.16], [0.62, 'home', 0.22]], end: 0.66,

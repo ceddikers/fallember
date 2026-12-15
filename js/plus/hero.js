@@ -384,6 +384,7 @@ if (typeof document !== 'undefined') (function heroPlus() {
         if (!a.done && due('br-slow', b[2].L - HSLOW.hit - 0.02)) slow(V, a, b[2].L, (hv.x + a.target.x) / 2, hy(V, a.target) - 4, a.target.x);
       },
       land(V, e) {
+        if (e.blow.def.fin) return;          // (plan 57: the finishing hit has its own effects, js/herofin.js)
         const a = e.act, i = e.blow.i, g = e.grade, hit = hitOf(g), dir = V.dirOf(a.actor), T = e.t, X = a.brX;
         if (i < 2) {
           if (X) { const s = X.strokes.find(q => q.i === i); if (s) s.g = g; }
@@ -435,7 +436,8 @@ if (typeof document !== 'undefined') (function heroPlus() {
         if (due('ps-slow', b[N].L - HSLOW.hit - 0.02)) slow(V, a, b[N].L, strike.x + dir * 22, a.actor.y - 62, a.target.x);
       },
       land(V, e) {
-        const a = e.act, i = e.blow.i, N = a.blows.length - 1, g = e.grade, hit = hitOf(g), dir = V.dirOf(a.actor), T = e.t, strike = V.strikeAt(a), hv = V.of(a.actor);
+        if (e.blow.def.fin) return;          // (plan 57: the finishing hit has its own effects, js/herofin.js; the slam stays on the move's own last blow)
+        const a = e.act, i = e.blow.i, N = a.blows.length - 1 - (a.fin ? 1 : 0), g = e.grade, hit = hitOf(g), dir = V.dirOf(a.actor), T = e.t, strike = V.strikeAt(a), hv = V.of(a.actor);
         for (const p of [a.psTor, a.psTorF]) if (p) p.lvl = (p.lvl || 0) + (hit ? 1 : 0.4);
         if (i < N) {
           // the cut, burning along the arc the blade swings, from where he is (near side or far side of it)
@@ -508,6 +510,7 @@ if (typeof document !== 'undefined') (function heroPlus() {
       },
       // the tear: the ring leaps (or sinks), the wall goes out; each enemy shows its hit as the wall gets there
       land(V, e) {
+        if (e.blow.def.fin) return;          // (plan 57: the finishing hit has its own effects, js/herofin.js)
         const a = e.act, g = e.grade, hit = hitOf(g), W = wallOf(V, a), T = e.t, dir = V.dirOf(a.actor), hv = V.of(a.actor);
         for (const r of a.sbRing || []) r.g = g || 'miss';
         if (!hit && a.sbWall) a.sbWall.gutter = T;

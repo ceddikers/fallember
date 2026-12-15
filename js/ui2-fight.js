@@ -807,6 +807,10 @@ const MENU2 = {
     else if (rc) tag = ok ? rc + ' FOCUS' : 'NEED ' + rc;
     else if (r.move && r.move.resCost) tag = ok ? r.move.resCost + ' RESONANCE' : 'NEED ' + r.move.resCost;
     if (r.from && !r.locked) tag = LORE[r.from].name.toUpperCase() + (tag ? '   ' + tag : '');
+    // (2026-12-15, the user: "i think these should have something denoting whether is adds or procs marks") Simon's moves
+    // say whether they lay Marks, spend them, or both
+    const mk = r.move && r.move.who === 'duelist' && !r.ult ? markWord(r.move) : '';
+    if (mk && tag !== 'TAKEN') tag = mk + (tag ? '   ' + tag : '');
     if (r.move && r.move.markBuild && u && u.bare) tag = 'UNMASKED';
     return { k: (r.ult ? 'Ultimate' : r.label).toUpperCase(), tag, dim: !ok, ult: r.ult, ok };
   },
@@ -824,6 +828,11 @@ const MENU2 = {
   gap(at, rows, sel) { return rows[sel] ? Math.max(0, 12 * this.size(at, this.row(rows[sel]), sel) + 6 - 14 - (at.step - 14) + 6) : at.extra; },
   lean(mode, rows, x) { return Math.round((x - 12) * this.at(mode, rows.length).slope); },
 };
+// a duelist move and Marks: +MARK (it lays them), USES MARKS (a finisher spends them), or both
+function markWord(m) {
+  const adds = (m.blows || []).some(q => q.mark), uses = /uses up all marks/i.test(m.note || '') || (m.blows || []).some(q => q.reap);
+  return adds && uses ? '+MARK, USES' : adds ? '+MARK' : uses ? 'USES MARKS' : '';
+}
 Menu.cells = function () {
   const rows = this.rows(), sel = this.curRow(), R = MENU2.rects(this.mode, rows, sel);
   return R.map(([x, y, w, h]) => [x, y + MENU2.lean(this.mode, rows, x + w / 2), w, h]);          // (for the lessons' spotlight: placed with the lean at its middle)

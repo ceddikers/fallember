@@ -181,7 +181,14 @@ function printPool(tier, have = {}) {
 function relicPick(x, have = {}) {
   // (v0.86.1) only one someone in the party can wear: a member's own relic waits until they have joined
   const left = Object.keys(GEAR).filter(id => GEAR[id].relic && !GEAR[id].sable && !GEAR[id].own && !have[id] && (!GEAR[id].who || GEAR[id].who === 'hero' || typeof rosterOpen !== 'function' || rosterOpen(GEAR[id].who)));
-  return left.length ? left[Math.floor(x * left.length)] : null;
+  // (2026-12-15, the user: when Simon joined, "his relic options dont appear ... only ash and sophie relics appear": his one
+  // relic was one of nine) the own relic of each fighter on this run, Ash's too, comes up three times as often as one for anyone
+  const run = typeof Run !== 'undefined' && Run.s ? ['hero'].concat((Run.s.party || []).map(p => p.kind)) : null;
+  const wt = id => (run && GEAR[id].who !== undefined ? (run.includes(GEAR[id].who) ? 3 : 1) : run && GEAR[id].slot === 'weapon' ? 3 : 1);
+  if (!left.length) return null;
+  let sum = left.reduce((n, id) => n + wt(id), 0), at = x * sum;
+  for (const id of left) { at -= wt(id); if (at < 0) return id; }
+  return left[left.length - 1];
 }
 
 // ---------------------------------------------------------------- what a piece gives

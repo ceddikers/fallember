@@ -76,10 +76,10 @@ if (typeof document !== 'undefined') (function heroFin() {
   add('fnHcF', AP.OATHB.F, {}, 'followC');
   // Quick Slash: Severance, through it to its far side (bk past 1), the back turned on it
   add('fnQsG', AP.SEVER.G, { coil: 1 }, 'qsG');
-  add('fnQsS', AP.SEVER.S, { bk: 0.62 }, 'dash');
-  add('fnQsF', AP.SEVER.F, { bk: 0.86 }, 'settle');
-  add('fnQsSt', more(AP.SEVER.F, { crouch: 4, hR: { u: 50 } }), { bk: 0.84 }, 'settle');
-  add('fnQsTurn', more(AP.SEVER.F, { spin: PI, crouch: 6 }), { bk: 0.8 }, 'settle');
+  add('fnQsS', AP.SEVER.S, { bk: 0.78 }, 'dash');
+  add('fnQsF', AP.SEVER.F, { bk: 1.04 }, 'settle');
+  add('fnQsSt', more(AP.SEVER.F, { crouch: 4, hR: { u: 50 } }), { bk: 1.02 }, 'settle');
+  add('fnQsTurn', more(AP.SEVER.F, { spin: PI, crouch: 6 }), { bk: 0.98 }, 'settle');
   // Rising Ember: Serpent's Lash
   add('fnReG', AP.LASH.G, { coil: 1 }, 'reLow');
   add('fnReS', AP.LASH.S, {}, 'reRise');
@@ -137,10 +137,11 @@ if (typeof document !== 'undefined') (function heroFin() {
   };
   function finSlow(V, a, e) {
     const b = a.fin.blow, foes = V.F.living('enemy'), wide = a.move.all && foes.length > 1;
-    // (from where he strikes: his home, for a move from where he stands)
-    const xs = wide ? foes.map(u => u.x) : [a.target.x], x0 = Math.min(a.move.ranged ? a.actor.x : V.strikeAt(a).x, ...xs), x1 = Math.max(...xs);
+    // (from where he strikes; a hit he throws from where he stands is framed on the ones it hits, the throw flying in:
+    // framed on him as well, the punch on contact zoomed in on the empty floor between them)
+    const xs = wide ? foes.map(u => u.x) : [a.target.x], x0 = Math.min(a.move.ranged ? Infinity : V.strikeAt(a).x, ...xs), x1 = Math.max(...xs);
     const P = wide ? Object.assign({}, SLOW_FIN, { zoom: 1.3, punch: 1.45 }) : SLOW_FIN;
-    const cx = wide || a.move.ranged ? (x0 + x1) / 2 : a.target.x - V.dirOf(a.actor) * 18;
+    const cx = wide ? (x0 + x1) / 2 : a.target.x - V.dirOf(a.actor) * (a.move.ranged ? 30 : 18);
     V.slowmo = { t0: Math.max(e.t + 0.05, b.L - P.hit), x: cx, y: a.target.y - 30, ex: a.target.x, hx: cx, P, hold: 0.06 };          // (hold needs hx: where it drifts to while it stays in)
     const lead = V.slowmo.t0 - e.t;
     Sfx.play('slowmo', lead); Sfx.play('cxSwellFire', lead + 0.02);
@@ -149,9 +150,9 @@ if (typeof document !== 'undefined') (function heroFin() {
   // one it was aimed at as it lands, then goes on through the rest
   function finThrow(V, a) {
     const D = a.fin.D, L = a.fin.blow.L, dir = V.dirOf(a.actor), c = V.contactAt(a), x0 = a.actor.x + dir * 24, sd = (V.F.n || 1) * 7 + 3;
-    const foes = V.F.living('enemy'), far = Math.max(...foes.map(q => q.x)) + 40, v = Math.max(60, (c.x - x0) / D.throw), t0 = L - D.throw;
+    const foes = V.F.living('enemy'), far = Math.max(...foes.map(q => q.x)) + 150, v = Math.max(60, (c.x - x0) / D.throw), t0 = L - D.throw;
     Fx.kind('finCrescent', { x0, x1: far, y: c.y, dir, t0, life: (far - x0) / v, seed: sd });
-    foes.forEach((q, i) => Fx.kind('finFlare', { x: q.x, y: q.y, h: 30, hitBehind: q, t0: t0 + Math.max(0, q.x - x0) / v, life: 0.6, seed: sd + i }));
+    foes.forEach((q, i) => Fx.kind('finFlare', { x: q.x, y: q.y, h: 46, hitBehind: q, t0: t0 + Math.max(0, q.x - x0) / v, life: 0.6, seed: sd + i }));
   }
   function finLand(V, e) {
     const a = e.act, D = a.fin.D, dir = V.dirOf(a.actor), c = V.contactAt(a), u = a.target, t = e.t + 0.01;
@@ -164,7 +165,8 @@ if (typeof document !== 'undefined') (function heroFin() {
     switch (D.fx) {
       case 'pillar': Fx.kind('finPillar', { x: c.x, y: u.y, h: 82, hitBehind: u, t0: t, life: 0.95, seed: sd }); break;
       case 'sever': Fx.kind('finSever', { x0: c.x - 54, x1: c.x + 54, y: c.y, hitBehind: u, t0: t, life: 0.85, seed: sd }); break;
-      case 'lash': Fx.kind('finLash', { x0: V.strikeAt(a).x + dir * 8, y0: c.y + 4, x1: c.x + dir * 54, y1: c.y - 6, dir, hitBehind: u, t0: t - 0.02, life: 0.55, seed: sd }); break;
+      case 'lash': { const sx = V.strikeAt(a).x;          // (from his leading hand, low in the lunge: on contact the pose is still leaving the wind-up)
+        Fx.kind('finLash', { x0: sx + dir * 16, y0: a.actor.y - 15, x1: c.x + dir * 54, y1: c.y - 6, dir, hitBehind: u, t0: t - 0.02, life: 0.55, seed: sd }); break; }
       case 'cross':
         Fx.kind('finCross', { x: u.x, y: u.y, t0: t, life: 1.15, seed: sd });
         Fx.kind('finCrossFire', { x: u.x, y: u.y, hitBehind: u, t0: t, life: 0.9, seed: sd }); break;
@@ -181,7 +183,7 @@ if (typeof document !== 'undefined') (function heroFin() {
       case 'star': Fx.kind('finStar', { x: c.x, y: c.y + 2, dir, hitBehind: u, t0: t, life: 0.8, seed: sd }); break;
       case 'wings': Fx.kind('finWings', { x: c.x, y: c.y + 4, dir, hitBehind: u, t0: t, life: 1.0, seed: sd }); break;
       case 'crescent': break;          // (thrown before it lands: finThrow)
-      case 'rake': Fx.kind('finRake', { x: c.x, y: c.y, dir, hitBehind: u, t0: t - 0.02, life: 0.7, seed: sd }); break;
+      case 'rake': Fx.kind('finRake', { x: c.x, y: c.y, dir, t0: t - 0.02,          /* (in front: raked across him) */ life: 0.7, seed: sd }); break;
       case 'flare':
         foes.forEach((q, i) => Fx.kind('finFlare', { x: q.x, y: q.y, h: q === u ? 40 : 32, hitBehind: q, t0: t + 0.03 * i, life: 0.8, seed: sd + i }));
         Fx.kind('finWings', { x: c.x, y: c.y + 6, dir, hitBehind: u, t0: t, life: 0.7, seed: sd, small: true }); break;
@@ -225,7 +227,7 @@ if (typeof document !== 'undefined') (function heroFin() {
   }
   // fire standing up out of a source: skBlaze (the game's one coherent fire body, js/skillfx.js)
   const blaze = (q, x0, y0, W, H, src, len, t, seed, wind = 0) => skBlaze(q, x0, y0, W, H, src, { len, t, seed, wind, wisp: 0.8 });
-  FX_FLOOR.add('finCross'); FX_FLOOR.add('finWheel'); FX_FLOOR.add('finScorch'); FX_FLOOR.add('finBrand'); FX_FLOOR.add('finCrescent');
+  FX_FLOOR.add('finCross'); FX_FLOOR.add('finWheel'); FX_FLOOR.add('finScorch'); FX_FLOOR.add('finBrand');          // (the crescent is drawn in front: it cuts through them, not behind them)
 
   Object.assign(FX_KINDS, {
     // Oathbreaker: the rising cut leaves a column of fire standing where it went up, burning down from the top
@@ -298,9 +300,12 @@ if (typeof document !== 'undefined') (function heroFin() {
       }
     },
     // Widow's Line: a brand burned into the floor under it, a diamond with a cross through it, that fades from its rim
-    finBrand(q, e, u, dt) {
+    finBrand(q, e, u, dt, t) {
       const k = easeOut(Math.min(1, dt / 0.16)), cool = smooth((u - 0.25) / 0.75), rx = 22 * k, ry = 6 * k;
-      const edge = (x0, y0, x1, y1, c) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2); for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), y = lerp(y0, y1, i / n); if (bayer(Math.round(x), Math.round(y)) < cool) continue; px(q, x, y, c); } };
+      // (burned in: low flames lick up out of it at first, so it reads as fire on the floor and not as a drawn outline)
+      const lick = (1 - smooth(u / 0.55)) * k;
+      if (lick > 0.02) blaze(q, e.x - 24, e.y - 26, 48, 34, (x, y) => (Math.abs(x - e.x) / (rx + 1) + Math.abs(y - e.y) / (ry + 1) <= 1 ? 0.85 * lick : 0), 6 + 10 * lick, t, e.seed);
+      const edge = (x0, y0, x1, y1, c) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2); for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), y = lerp(y0, y1, i / n); if (bayer(Math.round(x), Math.round(y)) < cool) continue; px(q, x, y, c); px(q, x + 1, y, c); } };          // (two pixels wide)
       const hot = cool < 0.3 ? RAMP[1] : cool < 0.6 ? RAMP[3] : RAMP[5];
       edge(e.x - rx, e.y, e.x, e.y - ry, hot); edge(e.x, e.y - ry, e.x + rx, e.y, hot); edge(e.x + rx, e.y, e.x, e.y + ry, hot); edge(e.x, e.y + ry, e.x - rx, e.y, hot);
       edge(e.x - rx * 0.55, e.y, e.x + rx * 0.55, e.y, RAMP[cool < 0.4 ? 0 : 4]); edge(e.x, e.y - ry * 0.6, e.x, e.y + ry * 0.6, RAMP[cool < 0.4 ? 0 : 4]);
@@ -329,7 +334,8 @@ if (typeof document !== 'undefined') (function heroFin() {
     finWings(q, e, u, dt) {
       const open = easeOut(Math.min(1, dt / 0.22)), fade = smooth((u - 0.45) / 0.55), s = e.small ? 0.65 : 1, lift = -14 * smooth(u) * s;
       for (const side of [-1, 1]) for (let i = 0; i < 5; i++) {
-        const a = (-PI / 2) + side * (0.35 + 0.28 * i) * open, L = (34 + 10 * i) * s * open, bend = side * 0.25;
+        // (the wing on his side is shorter and held higher: full size, it was drawn over him)
+        const near = side === -(e.dir || 1), a = (-PI / 2) + side * (near ? 0.25 + 0.2 * i : 0.35 + 0.28 * i) * open, L = (34 + 10 * i) * s * open * (near ? 0.62 : 1), bend = side * 0.25;
         const p = []; for (let j = 0; j <= 6; j++) { const f = j / 6, aa = a + bend * f; p.push([e.x + Math.cos(aa) * L * f, e.y + lift + Math.sin(aa) * L * f, 2.2 * (1 - f) + 0.4]); }
         stroke(q, p, Math.max(fade, i * 0.06), e.seed + i * 7 + side);
       }
@@ -337,7 +343,7 @@ if (typeof document !== 'undefined') (function heroFin() {
     },
     // Umbral Rend: a crescent of fire thrown flat across the floor and through every one of them
     finCrescent(q, e, u, dt) {
-      const cx = lerp(e.x0, e.x1, u), fade = smooth((u - 0.8) / 0.2), R = 26;
+      const cx = lerp(e.x0, e.x1, u), fade = smooth((u - 0.62) / 0.38), R = 26;          // (fading out once it is through them)
       const p = []; for (let j = 0; j <= 16; j++) { const a = (-1.1 + 2.2 * j / 16), w = Math.sin(PI * j / 16); p.push([cx + e.dir * Math.cos(a) * R * 0.5, e.y + Math.sin(a) * R, 0.5 + 3.4 * w]); }
       stroke(q, p, fade, e.seed);
       for (let i = 0; i < 14; i++) { const b = hash2(i, e.seed, 1), x = cx - e.dir * (6 + 40 * b), y = e.y + (hash2(i, e.seed, 2) - 0.5) * R * 1.6; if (x * e.dir > e.x0 * e.dir) px(q, x, y, RAMP[b < 0.3 ? 2 : b < 0.7 ? 4 : 6]); }
@@ -355,7 +361,7 @@ if (typeof document !== 'undefined') (function heroFin() {
     // the fire on one of them leaping up at once
     finFlare(q, e, u, dt, t) {
       const k = easeOut(Math.min(1, dt / 0.08)) * (1 - smooth((u - 0.3) / 0.7));
-      blaze(q, e.x - 16, e.y - e.h - 30, 32, e.h + 32, (x, y) => (y > e.y - e.h * 0.55 && y <= e.y && Math.abs(x - e.x) < 9 - 6 * (e.y - y) / e.h) ? 0.95 * k : 0, Math.max(2, e.h * k), t, e.seed);
+      blaze(q, e.x - 22, e.y - e.h - 30, 44, e.h + 32, (x, y) => (y > e.y - e.h * 0.55 && y <= e.y && Math.abs(x - e.x) < 13 - 9 * (e.y - y) / e.h) ? 0.95 * k : 0, Math.max(2, e.h * k), t, e.seed);
     },
   });
 })();

@@ -517,8 +517,23 @@ function drawHud(t) {
     const room = Math.round(AW / 2 - (26 + 7 * 24 + 4) / 2) - 6 - uiTextW('TURNS') - 14, o = { color: '#fff3d6', edge: 'line', track: 1 };
     uiText(8 + uiTextW(full, o) <= room ? full : pre, 8, 14, o);
   }
+  // (2026-12-15, the user: "boons should show in a fight") the run's boons under the fight's name, the newest last; pointing
+  // at one says what it does (as on the map)
+  App.fightBoonHits = [];
+  if (App.runKind && App.runKind !== 'lesson' && typeof Run !== 'undefined' && Run.s && Run.s.boons && Run.s.boons.length && typeof boonIconDraw === 'function') {
+    const seen = [...new Set(Run.s.boons)], cap = 7, show = seen.length > cap ? seen.slice(-(cap - 1)) : seen;
+    show.forEach((id, i) => {
+      const bx = 8 + i * 24, by = 22, n = Run.owns(id), w = boonWho(id);
+      boonIconDraw(boonId(id), bx, by, { on: App.fightTip === id });
+      if (n > 1) uiText(boonMaxOf(id) > 1 ? BOON_ROMAN_OF(n) : 'x' + n, bx + 23, by + 23, { color: HY.gold, edge: 'line', align: 'right' });
+      if (w && KITS[w]) uiText(KITS[w].name.charAt(0), bx + 1, by + 7, { color: typeof IT_WHO !== 'undefined' && IT_WHO[w] ? IT_WHO[w][1] : '#ffffff', edge: 'line' });
+      App.fightBoonHits.push({ id, x: bx, y: by + offTop });
+    });
+    if (show.length < seen.length) uiText('+' + (seen.length - show.length), 8 + show.length * 24 + 11, 37, { color: HY.dim, edge: 'line', align: 'center' });
+  }
   drawStrip(t);
   G.restore();
+  { const h = App.fightTip && (App.fightBoonHits || []).find(q => q.id === App.fightTip); if (h && !hide) r2BoonTip(h.id, h.x + 26, h.y); }
   // (v0.25.0) a boss is announced: its name as the fight opens, and the name of its great move when it begins
   // (a kit's boss flag; a move's banner: true). A dark band across the stage, the words struck in and held,
   // then gone; in steps, like everything else.
@@ -2500,6 +2515,7 @@ function boot() {
     if (Confirm.open) { Confirm.hover(x, y); return; }
     if (Options.open) { if (Controls.open) Controls.hover(x, y); else Options.hover(x, y); return; }
     if (Glossary.open) { Glossary.hover(x, y); return; }          // (v0.57.6: the user, "please make sure mouse over works for litrally anything")
+    if (App.screen === 'fight') { const h = (App.fightBoonHits || []).find(q => x >= q.x && x < q.x + 22 && y >= q.y && y < q.y + 22); App.fightTip = h ? h.id : null; }          // (2026-12-15) a boon's note
     if (App.screen === 'cutscene' && Cutscene.anim && Cutscene.anim.hover) Cutscene.anim.hover(x, y);          // (plan 41)
     else if (App.screen === 'town') Town.hover(x, y);
     else if (App.screen === 'run') RunUI.hover(x, y);

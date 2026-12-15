@@ -14,7 +14,7 @@ const Chest = {
   on: false, t0: 0, R: null, items: [], cued: {},
   now() { return UIA.now() - this.t0; },
   start(R) {
-    this.R = R; this.on = true; this.cued = {};
+    this.R = R; this.on = true; this.cued = {}; this.lent = null;
     const opens = UIA.wipeCard && UIA.now() < uiWipeOpensAt() ? uiWipeOpensAt() : UIA.now();
     this.t0 = opens + 0.1 - (uiMotion() ? 0 : CHEST.open);          // (reduced motion: no drop and no rattle)
     // what came out: the gold, then the materials, a relic last
@@ -23,13 +23,21 @@ const Chest = {
     for (const [id, n] of (R.drops || []).slice().sort((a, b) => rel(a[0]) - rel(b[0]))) if (ITEMS[id]) L.push({ id, n, relic: rel(id) });
     this.items = L;
   },
+  // (2026-12-15) the user: "taking a relic from the campfire should SHOW you what relic you get before going back to the map".
+  // The run-start pick Borrow a relic (js/startpick.js): no chest, only the burst of light it opens with, and the relic rising
+  // out of it with its picture, its name, what it does and who wears it. The next press goes to the map
+  lend(id, who) {
+    this.start({ gold: 0, drops: [['relic_' + id, 1]], title: 'BORROWED' });
+    this.lent = { id, who }; this.t0 = UIA.now() + 0.1 - (CHEST.open - 0.15);
+    RunUI.open('chest');
+  },
   at(i) { return CHEST.first + i * CHEST.gap; },
   end() { return this.at(Math.max(0, this.items.length - 1)) + CHEST.rise + 0.3; },
   press() {
     const t = this.now(), E = this.end();
     if (t < -0.05) return;
     if (t < E) { if (!this.cued.open) { this.cued.open = true; Sfx.play('chest'); } for (const k in this.cue0) this.cued[k] = true; this.t0 = UIA.now() - E; return; }
-    this.on = false; Sfx.play('ui'); RunUI.open('reward');
+    this.on = false; Sfx.play('ui'); RunUI.open(this.lent ? 'map' : 'reward');
   },
   // a sound on its beat (not when the beat was hurried past)
   cue0: {},
@@ -38,7 +46,7 @@ const Chest = {
   draw() {
     const g = UI.g, t = this.now(), cx = AW / 2, by = 296, C = CHEST;
     if (t < -0.05) return;
-    titleSlab('TREASURE', t + 0.4);
+    titleSlab(this.lent ? 'BORROWED' : 'TREASURE', t + 0.4);
     // the chest's place: dropped in, a small bounce on landing, then two rattles
     let oy = 0, ox = 0;
     if (t < C.land) { const k = clamp(t / C.land, 0, 1); oy = -270 * (1 - k * k); }
@@ -47,14 +55,17 @@ const Chest = {
     if (rat) { ox = Math.round(Math.sin(t * 70) * 2); oy -= Math.sin(t * 55) > 0.4 ? 1 : 0; }
     const leak = t < C.rattle[0][0] ? 0 : t < C.open ? clamp((t - C.rattle[0][0]) / (C.open - C.rattle[0][0]), 0, 1) : 1;
     const lid = t < C.open ? (rat ? 0.5 : 0) : t < C.open + 0.07 ? 1 : 2;
-    this.cue('land', C.land, 'thud'); C.rattle.forEach(([a], i) => this.cue('rat' + i, a, 'uiMove')); this.cue('open', C.open, 'chest');
-    // the floor's shadow
+    if (this.lent) this.cue('open', C.open, 'flare');
+    else { this.cue('land', C.land, 'thud'); C.rattle.forEach(([a], i) => this.cue('rat' + i, a, 'uiMove')); this.cue('open', C.open, 'chest'); }
+    // the floor's shadow (not for a lent relic: no chest)
+    if (!this.lent) {
     g.save(); g.globalAlpha = 0.45 * clamp(1 + oy / 200, 0.2, 1); g.fillStyle = '#05020a'; g.fillRect(cx - 58, by + 1, 116, 4); g.fillRect(cx - 50, by + 5, 100, 2); g.restore();
     // dust where it lands
     if (t >= C.land && t < C.land + 0.6) {
       const u = t - C.land; g.save(); g.globalAlpha = 0.55 * (1 - u / 0.6);
       for (let i = 0; i < 7; i++) for (const s of [-1, 1]) { const x = cx + s * (52 + u * (40 + i * 12)), y = by - 1 - u * (8 + i * 3) + i % 2; g.fillStyle = i % 3 ? '#8a7868' : '#b8a690'; g.fillRect(Math.round(x), Math.round(y), 2, 1 + (i % 2)); }
       g.restore();
+    }
     }
     const mouth = by - 48;
     // light from inside: rays fanning up, and a flash as the lid goes
@@ -71,7 +82,7 @@ const Chest = {
     }
     // the light leaking under the lid while it rattles
     if (leak > 0 && t < C.open) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,200,110,${0.18 * leak})`; g.beginPath(); g.ellipse(cx + ox, mouth + oy, 64, 12 + 10 * leak, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
-    chestBig(g, cx + ox, by + oy, lid, leak);
+    if (!this.lent) chestBig(g, cx + ox, by + oy, lid, leak);
     // sparks thrown up as it opens
     if (t >= C.open) {
       const u = t - C.open, r = makeRng(4242);
@@ -99,14 +110,15 @@ const Chest = {
         const col = it.gold ? '#ffd27a' : RARITY[ITEMS[it.id].rar] ? RARITY[ITEMS[it.id].rar].col : '#e8dcc8';
         let T = bigText(name, 2, col, { outline: '#140a08' }); if (T.tw > gap - 10) T = bigText(name, 1, col, { outline: '#140a08' });
         drawT(g, T, Math.round(tx - T.tw / 2), y0 + (it.relic ? 44 : 34));
-        const sub = it.gold ? 'For the shops on the road' : it.relic ? itemFor(it.id).text : itemFor(it.id).text || 'Material';
+        const gr = it.relic && GEAR[ITEMS[it.id].gear], sub = it.gold ? 'For the shops on the road' : gr && gr.text ? gr.text : itemFor(it.id).text || 'Material';          // (a relic: what it does)
         uiText(sub, tx, y0 + (it.relic ? 44 : 34) + T.th + 12, { color: it.relic ? '#ffd27a' : HY.dim, align: 'center' });
         if (it.relic) uiText('RELIC', tx, y0 - 40, { color: '#ffe08c', align: 'center', track: 2 });
+        if (this.lent) uiText(KITS[this.lent.who].name + ' wears it until the run ends.', tx, y0 + 44 + T.th + 30, { color: HY.dim, align: 'center' });
         g.restore();
       }
     });
     const done = t >= this.end();
-    r2Foot(done ? (this.R.boons && this.R.boons.length ? 'Then choose a boon.' : 'Then on to the map.') : 'A chest by the road.', [['SPACE', done ? 'next' : 'skip']]);
+    r2Foot(this.lent ? 'Lent for this run only.' : done ? (this.R.boons && this.R.boons.length ? 'Then choose a boon.' : 'Then on to the map.') : 'A chest by the road.', [['SPACE', done ? 'next' : 'skip']]);
   },
 };
 

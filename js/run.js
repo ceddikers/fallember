@@ -54,7 +54,8 @@ const BOONS = {
   shellWill:   { tier: 1, name: 'Shell of Will',  text: 'Bracing also gives a ward worth 10% of max HP until the next turn.', mod: { braceWard: 0.1 }, set: true },
   primer:      { tier: 2, name: 'Riposte Primer', text: 'After a counter, the next attack deals 30% more damage.', mod: { primed: 0.3 }, set: true },
   glassEdge:   { party: true, tier: 2, name: 'Glass Edge',     text: 'Risky: the party deals 30% more damage, but every timing window is 20% smaller.', mod: { glassMul: 1.3, glassTight: 0.8 }, set: true },
-  shatter:     { tier: 2, name: 'Shatterpoint',   text: 'Breaking an enemy gives 2 Focus and doubles the Marks on it.', mod: { breakFocus: 2, breakMarks: 1 }, set: true },
+  // (2026-12-15, the user: "why does ash have shatterpoint, a boon for marks?": Simon's alone now)
+  shatter:     { tier: 2, name: 'Shatterpoint',   text: 'When Simon breaks an enemy, he gets 2 Focus and the Marks on it double.', mod: { breakFocus: 2, breakMarks: 1 }, set: true, for: 'duelist' },
   firstLight:  { tier: 1, name: 'Opening Bell',   text: 'The first attack of each fight deals 25% more damage.', mod: { firstMul: 0.25 } },
   reapersDue:  { tier: 1, name: "Reaper's Due",   text: 'Knocking out an enemy gives 1 Focus and heals 5% of max HP.', mod: { killFocus: 1, killHeal: 0.05 } },
   wallBack:    { tier: 2, name: 'Back to the Wall', text: 'Below 33% HP, hits deal 35% more damage.', mod: { lowMul: 0.35 }, set: true },
@@ -783,6 +784,7 @@ const RunUI = {
     if ((code === 'KeyQ' || code === 'KeyE') && !(this.mode === 'event' && this.event.road)) { this.whoT = UIA.now(); return this.stepWho(code === 'KeyE' ? 1 : -1); }
     if (this.mode === 'pack') return this.menuKey(code);          // (plan 40) the run's menu
     if (this.mode === 'map') {
+      this.offNode = false;          // (the arrows choose a stop again: its card shows)
       if (this.travel) { if (ACT_KEYS.has(code)) this.arrive(); return true; }          // (v0.84.0) a press hurries the walk
       if (code === 'PageUp' || code === 'PageDown') { this.scrollBy(code === 'PageUp' ? -110 : 110); return true; }
       if (code === 'Home' || code === 'End') { if (this.canLook()) this.lookY = code === 'Home' ? 0 : mapScroll(Run.s.map); return true; }
@@ -818,12 +820,16 @@ const RunUI = {
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) { if (CampTalk.hover) CampTalk.hover(x, y); return; }          // (v0.67.0: a bond talk's choice)
     if (this.mode === 'event' && this.event.road && RoadEv.phase === 'scene') { RoadEv.scene().hover(x, y); return; }          // (v0.65.0)
     const ic = (this.icons || []).find(q => x >= q.x && x < q.x + 22 && y >= q.y && y < q.y + 22); this.tipBoon = ic ? ic.id : null;          // (v0.58.0) a boon's note
+    // (2026-12-15, the user: "hovering over items should show their description in a tooltip")
+    const it = (this.itemHits0 || []).find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); this.tipItem = it ? { id: it.id, x: it.x, y: it.y + it.h } : null;
     const wr = (this.whoRows || []).find(r => x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1);          // (v0.83.0) a name: their stats
     if (wr && wr.i !== this.who) { this.who = wr.i; Sfx.play('uiMove'); }
     this.whoHover = !!wr;
     if (this.mode === 'pack') return;          // (plan 40: the menu marks its own rows)
     const i = this.mode === 'map' ? this.nodeAt(x, y) : this.rows().length ? this.layout().rowAt(x, y) : -1;
     if (i >= 0 && i !== this.sel) { this.sel = i; Sfx.play('uiMove'); }
+    // (2026-12-15, the user: "if you move your cursor off a node it should make the node info on the right not show")
+    if (this.mode === 'map') this.offNode = i < 0;
   },
   click(x, y, button) {
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) { if (CampTalk.click && CampTalk.click(x, y, button)) return; CampTalk.key(button === 2 ? 'ShiftLeft' : 'Space'); return; }
@@ -893,6 +899,8 @@ const RunUI = {
     else if (this.mode === 'pack') this.drawMenu(t);
     else this.drawChoices(t);
     if (this.tipBoon && Run.s.boons.includes(this.tipBoon)) { const ic = this.icons.find(q => q.id === this.tipBoon); if (ic) r2BoonTip(this.tipBoon, ic.x + 26, ic.y); }
+    if (this.tipItem && (this.itemHits || []).some(q => q.id === this.tipItem.id)) r2ItemTip(this.tipItem.id, this.tipItem.x, this.tipItem.y + 2);
+    this.itemHits0 = this.itemHits || []; this.itemHits = [];          // (drawn again next frame; the cursor reads the last frame's)
   },
   // the words along the foot: a message just given (red when it refuses), or what the screen asks
   footSay(say) {
@@ -1058,9 +1066,10 @@ const RunUI = {
     { const gold = Math.round(UIA.tween('run.gold', s.gold, 0.4, 0.15)), emb = Math.round(UIA.tween('run.embers', s.embers, 0.4, 0.15)), packN = itemCount(s.pack), x = 16 + F.length * 47;
       [[gold, 'GOLD', gold !== s.gold ? '#fff2cc' : HY.gold], [emb, 'EMBERS', emb !== s.embers ? '#fff2cc' : HOT[2]], packN ? [packN, packN > 1 ? 'ITEMS' : 'ITEM', CREAM] : null].filter(Boolean).forEach(([n, w, col], i) => { uiText(w, x + i * 50, 54, { color: HY.dim }); txt(g, String(n), x + i * 50, 60, 2, col, { outline: INK }); }); }
     // the boons held, top right (pointing at one says what it does)
-    if (s.boons.length) { uiText('BOONS', 404, 26, { color: HOT[2], track: 1 }); r2Boons(442, 12, 8, 1); }
-    // the chosen stop's card: what it is, what it gives, who may be there, and where it leads
-    if (cur) {
+    if (s.boons.length) { uiText('BOONS', 274, 26, { color: HOT[2], track: 1 }); r2Boons(312, 12, 13, 1); }          // (2026-12-15, the user: "boons could probably stretch to show more": from just past the act's blade, 12 and a count)
+    // the chosen stop's card: what it is, what it gives, who may be there, and where it leads (not once the cursor has
+    // moved off the stops; while walking it stays)
+    if (cur && !(this.offNode && !T)) {
       const type = T && T.n === cur && T.flip && clamp((App.wall - T.t0 - T.walk * 0.6) / 0.5, 0, 1) < 0.5 ? 'unknown' : this.shownType(cur), S = RUN_STOP[type] || RUN_STOP.fight;
       const age = UIA.since('run.card', cur.id + type), kc = r2In(age, 0.26), x = 410 + (1 - kc) * 80, y = 46, cw = 218, ch = 160;
       slab(g, x + 6, y + 6, cw, ch, 14, HOT[4]); slab(g, x, y, cw, ch, 14, '#120d0e');
@@ -1444,6 +1453,7 @@ function uiItems(list, x, y, o = {}) {
     if (o.t !== undefined && o.t < i * 0.06) return;
     const fresh = o.t !== undefined && o.t - i * 0.06 < 0.1;
     itemLabel(p.id, px, py, { text: p.text, col: fresh ? '#ffffff' : undefined, edge: 'line', tile: !!p.I.gear });          // (2026-12-13: with its picture)
+    if (typeof RunUI !== 'undefined') (RunUI.itemHits = RunUI.itemHits || []).push({ id: p.id, x: px - 2, y: py - 12, w: p.w, h: 16 });          // (pointing at it says what it is)
   };
   if (o.cols) { const cw = Math.floor(w / o.cols); parts.forEach((p, i) => draw(p, x + (i % o.cols) * cw, y + Math.floor(i / o.cols) * 14, i)); return; }
   // centred rows

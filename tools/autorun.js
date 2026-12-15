@@ -38,7 +38,7 @@
     const s = Run.s || {};
     R.result = why || s.result || '?'; R.act = s.act || 1; R.n = s.n; R.wall = Math.round((Date.now() - R.t0) / 1000);
     R.lv = Object.fromEntries(Object.entries(Bank.lv || {}).map(([k, v]) => [k, v.lv]));
-    R.party = (s.party || []).map(p => p.kind); R.boons = (s.boons || []).length; R.anyGot = (s.boons || []).filter(e => BOONS[boonId(e)] && BOONS[boonId(e)].any); R.gold = s.gold;
+    R.party = (s.party || []).map(p => p.kind); R.newStops = Object.assign({ start: s.startTook }, s.newStops || {}); R.boons = (s.boons || []).length; R.anyGot = (s.boons || []).filter(e => BOONS[boonId(e)] && BOONS[boonId(e)].any); R.gold = s.gold;
     const all = store(); all.push(R); localStorage.setItem(KEY, JSON.stringify(all));
     document.title = 'autorun ' + TAG + ' ' + all.length + '/' + N;
     setTimeout(() => location.reload(), 50);
@@ -89,8 +89,18 @@
       const nx = Run.next(), s = Run.s;
       const fr = [s.hp / s.hpMax, ...(s.party || []).map(p => p.hp / p.hpMax)], frac = fr.reduce((a, b) => a + b, 0) / fr.length;
       // (2026-12-12) &roads=9: road events before anything else
-      const score = n => ({ rest: frac < 0.75 ? 3 : 0.5, shop: frac < 0.6 ? 2.5 : 1, treasure: 1.5, event: +(Q.get('roads') || 1), fight: 1.2, boss: 1, elite: frac > 0.75 ? 1.3 : frac > 0.5 ? 0.6 : 0.1, well: frac < 0.6 ? 2.6 : 1.1, smith: 1.1, unknown: 1.15 })[n.type] ?? 1;          // (v0.84.0: wells, smiths, Unknowns)
-      if (nx.length > 1) { let b = 0; nx.forEach((n, i) => { if (score(n) > score(nx[b])) b = i; }); RunUI.sel = b; }
+      const score = n => ({ rest: frac < 0.75 ? 3 : 0.5, shop: frac < 0.6 ? 2.5 : 1, treasure: 1.5, event: +(Q.get('roads') || 1), fight: 1.2, boss: 1, elite: frac > 0.75 ? 1.3 : frac > 0.5 ? 0.6 : 0.1, well: frac < 0.6 ? 2.6 : 1.1, smith: 1.1, unknown: 1.15, altar: frac > 0.7 ? 1.2 : 0.4, trader: s.gold >= 70 ? 1.25 : 0.6 })[n.type] ?? 1;          // (v0.84.0: wells, smiths, Unknowns)
+      const sc = n => score(n) * (n.burn ? (frac > 0.85 ? 0.9 : 0.3) : 1);          // (2026-12-15) a burning elite only when fresh (js/newstops.js)
+      if (nx.length > 1) { let b = 0; nx.forEach((n, i) => { if (sc(n) > sc(nx[b])) b = i; }); RunUI.sel = b; }
+    }
+    // (2026-12-15) a Shrine: gold if there's enough, blood when healthy, else walk on; a Trader: the first thing it can pay
+    // for, then leave (js/newstops.js)
+    if (App.screen === 'run' && RunUI.mode === 'event' && RunUI.event && (RunUI.event.altar || RunUI.event.trader) && Run.s) {
+      const s = Run.s, rows = RunUI.rows(), fr = [s.hp / s.hpMax, ...(s.party || []).map(p => p.hp / p.hpMax)], frac = fr.reduce((a, b) => a + b, 0) / fr.length, at = f => rows.findIndex(f);
+      let i = RunUI.event.altar ? at(r => r.label === 'Leave gold') : at((r, k) => RunUI.event.choices[k].ware && s.gold >= RunUI.event.choices[k].ware.price);
+      if (i < 0 && RunUI.event.altar && frac > 0.8) i = at(r => r.label === 'Give blood');
+      if (i < 0) i = rows.length - 1;
+      RunUI.sel = i;
     }
     // the rival's second duel: alone the first time, with the party once that is lost (&rival=alone|together: always)
     if (App.screen === 'run' && RunUI.mode === 'event') {

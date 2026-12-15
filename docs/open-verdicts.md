@@ -23,6 +23,9 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 - **The sixteen general boons (Copy Step added) (2026-12-15, `js/boons-any.js`, changelog #general-boons-2026-12-15):** how often they come, the chooser, names, icons, numbers.
 - **Enemies falling mid-combo (2026-12-15, changelog #mid-combo-kills-2026-12-15):** the fighter jumps straight back home (not for scene moves); no snap home when a kill wins the fight; monsters fall smoothly from a flinch.
 - **Fifteen more boons from the study (2026-12-15, `js/boons-any.js`, changelog #more-boons-2026-12-15):** eleven general, four party (three run-changers); names, effects, icons, numbers. Also: every boon icon moved 1 px to the middle of its slab.
+- **Remove or swap a boon at the shop (2026-12-15, `js/boonswap.js`, changelog #boon-swap-2026-12-15):** the prices, the steps.
+- **The choice at the start of a run (2026-12-15, `js/startpick.js`, changelog #start-choice-2026-12-15):** the seven options, their sizes and costs, the ember's two lines.
+- **Three new map stops (2026-12-15, `js/newstops.js`, changelog #new-stops-2026-12-15):** the Shrine, the Burning elite and the Trader: their icons, prices, what they give; the stop tiles centred.
 - **The new map (2026-12-15, changelog #map-branches-2026-12-15):** how much it branches, the icons, the look, the first maps that fork now.
 - **The optional bosses' map icons (2026-12-15, `js/secretbosses.js`, changelog #secret-bosses-map-2026-12-15):** the eight icons and the stop's card.
 - **The secret boss, the rest of it (2026-12-15, changelog #secret-boss-done-2026-12-15):** how he is met (the scene, its lines, five ways), his three boons' names, what his weapons do, the five outfits (`docs/look/foes/secret-boss/outfits.png`), how hard he is.

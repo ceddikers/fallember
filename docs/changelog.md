@@ -4,6 +4,53 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="boon-swap-2026-12-15"></a>
+## After v0.89.0: remove or swap a boon at the shop (2026-12-15)
+
+The user: "swap a boon could be good, build both and push". Pushed. Verdict pending.
+
+- `js/boonswap.js`: two rows in the shop's Supplies list. **Remove a boon** (50 gold, 25 more each time in a run) takes one level of a
+  boon off: whose boon (each fighter and the party, with how many they hold), then which. **Swap a boon** (40 gold): pick one to give
+  up, then one of three new ones for the same holder (strong ones for a strong one). Both go back to the shop after.
+  Keepsakes can't be taken off; a boon that raised max HP gives it back when it goes.
+- The reward screen's gold line ("+0 gold ADDED") is hidden on screens that pay no gold (`R.plain`: these, the Shrine, the Trader,
+  the start choice), and a held boon's card shows the level held (`r.held`). The shop's tiles read the list from `RunUI.rawRows`
+  (js/stophub.js) so other files can add to it.
+- Checked by a probe: remove (5 boons to 4, 300 gold to 250, next price 75), swap (the old one gone, the new one held, 40 gold).
+  8 bot runs: all won.
+
+<a id="start-choice-2026-12-15"></a>
+## After v0.89.0: a choice at the start of each run (2026-12-15)
+
+The user asked what the map lacks next to Slay the Spire, CZN and the like. Offered: removing or swapping a boon, a choice at the start
+of a run, boons that change the map, and harder levels after a win. The user picked the start choice. Not committed. Verdict pending.
+
+- `js/startpick.js`: before the first map of every run but the very first, BEFORE THE ROAD: the ember offers three things, take one.
+  Two are small and free, drawn from: 75 gold; a boon (the pick after a fight); everyone +8% max HP; everyone's ultimate starts full.
+  The third is bigger with a cost, one of: a strong boon (the elite pick) for 10% max HP; a relic and 60 gold, starting at 60% HP;
+  200 gold, starting at 50% HP. Which three come is set by the run's seed.
+- Each of the seven checked: it does what its line says. 8 bot runs (4 area 1 first runs, which skip it, and 4 area 2): all won.
+
+<a id="new-stops-2026-12-15"></a>
+## After v0.89.0: three new map stops, and the stop tiles centred (2026-12-15)
+
+The user asked for more fixes like the icon centring and the map work. Not committed. Verdict pending.
+
+- **Icons checked, every set:** the stop tiles (Rest, Supplies, Boons, Leave, Talk, ...) sat up to 3 px off; `hubPaint` in
+  js/stophub.js now centres each by its outline. The bell press shape was 1 px left (its art trimmed, js/ui2-fight.js). The 279 item
+  icons, 172 status icons, 19 map icons and the other press shapes were already centred. The half moon is lopsided on purpose; the
+  eye and hawk shapes are steps of an animation.
+- **Three new kinds of map stop** (js/newstops.js), picked by the user from four (an ambush treasure was passed over):
+  - **Shrine:** give blood (everyone loses 10% of their max HP for the run) or leave 50 gold, for a strong boon (the elite pick,
+    with a run-changer for the party); or walk on.
+  - **Burning elite:** one elite on every made map burns (from a third of the way along). The same fight with 35% more HP and 20% more
+    strength; winning pays double gold and a relic (two materials when no relic is left).
+  - **Trader:** a cart selling a relic (90 gold), two crafting materials (30) and a strong boon, pick one of three (70). Each once.
+  - About one Shrine and one Trader a map (`MAP_SIZE` kinds 0.3 each, in place of a fight). The hand-set maps (the first map, area 2's
+    first trips) keep their stops. The Burning elite isn't in the legend (it would run into the key bar); its card says what it is.
+  - The test bots know them (tools/autorun.js, tools/humanrun.js). 16 area 1 runs: all won, hero level 7 as before; the bots used
+    each new stop.
+
 <a id="general-boons-2026-12-15"></a>
 ## After v0.89.0: fifteen general boons, given to whoever you pick (2026-12-15)
 

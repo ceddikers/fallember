@@ -218,7 +218,7 @@ const PRESS_ART = {
   deer: 'I..I.I..I/I.II.II.I/.II...II./..II.II../.IIiiiII./..ikiki../..iiiii../...iii.../...iki...',
   crystal: '....w..../...wiI.../...wiI.../I..wiI..t/wI.wiI.It/wiIwiIIIt/.wiwiIIt./..wwiIt../...wIt...',
   bola: 'E......ss../.E....swsS./..E..sssssS/...EEsssssS/..E..sssssS/.E....sSSS./E......SS..',
-  bell: '....y..../...yyo.../..ywyyo../..ywyyo../..ywyyo../.yywyyoo./yyyyyyyoo/.........../....o....',
+  bell: '....y..../...yyo.../..ywyyo../..ywyyo../..ywyyo../.yywyyoo./yyyyyyyoo/........./....o....',
   lantern: '...EEE.../..E...E../...EEE.../..eeeee../.EyywyyE./.EywwwyE./.EywwwyE./.EyywyyE./..eeeee../...EEE...',
   glass: 'EeeeeeE/.iyyyi./.iyyyi./..iyi../...y.../..i.i../.i.y.i./.iyyyi./EeeeeeE',
   thunder: '...sss...../.sssssss.../sssssssssS./SSSSSSSSSSS/....yyw..../...yyw...../..wwyy...../....yw...../...yw....../...y.......',

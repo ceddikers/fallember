@@ -56,7 +56,11 @@ function hubPaint(draw) {
     if (nb) edge.push([y * N + x, toneOf(px[nb[1] * N + nb[0]], 0.42)]);
   }
   for (const [i, c] of edge) px[i] = c;
-  for (let i = 0; i < N * N; i++) if (px[i]) { g.fillStyle = px[i]; g.fillRect(i % N, Math.floor(i / N), 1, 1); }
+  // (2026-12-15) set in the middle of the tile, ink line and all, as the boon and map icons are (some sat up to 3 px off)
+  let x0 = N, y0 = N, x1 = -1, y1 = -1;
+  for (let i = 0; i < N * N; i++) if (px[i]) { const x = i % N, y = Math.floor(i / N); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const C = (N - 1) / 2, ox = x1 < 0 ? 0 : Math.floor(C - (x0 + x1) / 2 + 0.5), oy = x1 < 0 ? 0 : Math.floor(C - (y0 + y1) / 2 + 0.5);
+  for (let i = 0; i < N * N; i++) if (px[i]) { g.fillStyle = px[i]; g.fillRect(i % N + ox, Math.floor(i / N) + oy, 1, 1); }
   return c;
 }
 // one body of fire, wispy at the top (never a cone or loose specks): its width swells low and wavers as it rises,
@@ -178,10 +182,11 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
   const base = { rows: RunUI.rows, rule: RunUI.rule, key: RunUI.key, hover: RunUI.hover, click: RunUI.click, drawChoices: RunUI.drawChoices, open: RunUI.open };
   Object.assign(RunUI, {
     sub: null,
+    rawRows() { return base.rows.call(this); },          // (2026-12-15) the screen's rows before the tiles: added to here (js/boonswap.js)
     hubOn() { return !this.noHub && (this.mode === 'shop' || this.mode === 'rest') && !(this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on); },
     // the tiles on this screen: { id, n (how many rows behind it), rows, one (the row it does at once) }
     tiles() {
-      const all = base.rows.call(this), out = [];
+      const all = this.rawRows(), out = [];
       for (const r of all) {
         const id = hubSec(this.mode, r);
         let T = out.find(q => q.id === id);
@@ -193,7 +198,7 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
       return out;
     },
     rows() {
-      if (!this.hubOn()) return base.rows.call(this);
+      if (!this.hubOn()) return this.rawRows();
       if (!this.sub) return [];
       const T = this.tiles().find(q => q.id === this.sub);
       return (T ? T.rows : []).concat([{ label: 'Back', sub: 'To the shop', back: true, act: () => this.subBack() }]);

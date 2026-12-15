@@ -1002,7 +1002,8 @@ const RunUI = {
     // the stops: tiles with their icon; passed ones dark with a tick; the ones you can go to next edged in their colour; the chosen one a heated blade; where you stand, the hero's face
     for (const n of Object.values(M.nodes)) {
       const p = XY(n), x = SX(p), y = p.y, flip = T && T.flip && T.n === n ? clamp((App.wall - T.t0 - T.walk * 0.6) / 0.5, 0, 1) : null;
-      const type = flip != null || s.path.includes(n.id) || !n.was || n.shown ? (typeof secLook === 'function' ? secLook(n, n.type) : n.type) : n.was;
+      const type0 = flip != null || s.path.includes(n.id) || !n.was || n.shown ? (typeof secLook === 'function' ? secLook(n, n.type) : n.type) : n.was;
+      const type = type0 === 'elite' && n.burn ? 'burn' : type0;          // (2026-12-15) a burning elite, js/newstops.js
       kinds.add(this.shownType(n));
       if (x < -40 || x > MAPV.x + MAPV.w + 40) continue;
       const can = nx.includes(n), done = s.path.includes(n.id), here = !T && n.id === s.at, chosen = n === cur && (T ? T.n === n : can);
@@ -1075,7 +1076,7 @@ const RunUI = {
         uiWrap(`Fight ${him}, or go past.`, x + 108, y + 84, cw - 120, { color: HY.body }, 10);
         uiText('LOSING DOES NOT END THE RUN', x + 24, y + 128, { color: HY.faint, track: 1 });
       } else
-      if (type === 'fight' || type === 'elite' || type === 'boss') {
+      if (type === 'fight' || type === 'elite' || type === 'burn' || type === 'boss') {          // (2026-12-15: burn, a burning elite, js/newstops.js)
         const kinds2 = this.mayMeet(cur).slice(0, 3);
         uiText(cur.enc ? 'YOU WILL MEET' : 'YOU MAY MEET', x + 24, y + 78, { color: HY.faint, track: 1 });
         kinds2.forEach((kd, i) => {
@@ -1085,7 +1086,7 @@ const RunUI = {
           const nm = ((KITS[kd] && KITS[kd].name) || kd).toUpperCase().replace(/^THE /, '');
           uiText(uiTextW(nm) > 50 ? nm.split(' ').pop() : nm, bx + 4, by + 49 + oy, { color: INK });
         });
-      } else uiText(type === 'unknown' ? 'IT TURNS OVER WHEN YOU GO' : type === 'moon' ? 'A HARD FIGHT, IF YOU WANT IT' : 'NO FIGHT HERE', x + 24, y + 96, { color: HY.faint, track: 1 });
+      } else uiText(type === 'unknown' ? 'IT TURNS OVER WHEN YOU GO' : type === 'moon' ? 'A HARD FIGHT, IF YOU WANT IT' : type === 'trader' ? 'BUY WHAT YOU CAN PAY FOR' : 'NO FIGHT HERE', x + 24, y + 96, { color: HY.faint, track: 1 });
       const after = [...new Set((M.edges[cur.id] || []).map(id => (RUN_STOP[this.shownType(M.nodes[id])] || RUN_STOP.fight).k))];
       uiText(after.length ? 'THEN  ' + after.join('  OR  ') : 'THE END OF THE ACT', x + 24, y + 150, { color: HY.dim });
       hit(x, y, cw, ch, () => {}, { id: 'mapcard', click: () => { if (!T && Run.next().includes(cur)) this.go(cur); } });
@@ -1307,7 +1308,7 @@ const RunUI = {
       // count up from nothing with a coin tick, then the line pops (white, a small lift) as it lands in the pack; the
       // drops are dealt in after it. Nothing here asks for a press: only the boons below are a choice.
       const C0 = 0.2, CL = 0.6, ck = uiEase(open - C0, CL), cnt = v => Math.round(v * ck), landed = open - C0 - CL;
-      if (ck > 0 && ck < 1) { const tk = Math.floor((open - C0) / 0.09); if (tk !== R.tick) { R.tick = tk; Sfx.play('coin'); } }
+      if (!R.plain && ck > 0 && ck < 1) { const tk = Math.floor((open - C0) / 0.09); if (tk !== R.tick) { R.tick = tk; Sfx.play('coin'); } }
       const pop = landed >= 0 && landed < 0.22, lift = pop ? Math.round(Math.sin(landed / 0.22 * Math.PI) * 3) : 0;
       const xpK = R.xp ? Object.keys(R.xp).filter(k => R.xp[k]) : [], xpF = c => xpK.map(k => KITS[k].name + ' +' + c(R.xp[k])).join(', ');
       const gotOf = (cnt, xpN) => (R.gold || !R.road ? `+${cnt(R.gold)} gold` : 'A thank-you from the road') + (R.embers ? `  ·  +${cnt(R.embers)} embers` : '') + (R.bottles || []).map(id => '  ·  ' + POUCH[id].name).join('') + (xpN ? '  ·  XP: ' + xpN : '');
@@ -1315,16 +1316,17 @@ const RunUI = {
       // same for everyone is said once, and if they still don't, ADDED goes over the end of the line. Measured on the final numbers, so nothing moves while they count
       const addW = uiTextW('ADDED') + 6, fits = w => CX + w / 2 + 8 + addW <= AW - 8, same = xpK.length > 1 && xpK.length === this.fighters().length && xpK.every(k => R.xp[k] === R.xp[xpK[0]]);
       const short = same && !fits(uiTextW(gotOf(v => v, xpF(v => v)))), gotLine = gotOf(cnt, short ? '+' + cnt(R.xp[xpK[0]]) + ' each' : xpF(cnt));
-      const lw = uiText(gotLine, CX, 84 - lift, { color: pop ? '#ffffff' : HY.gold, edge: 'line', align: 'center' });
-      if (landed >= 0 && landed < 0.9) { g.globalAlpha = landed < 0.6 ? 1 : 1 - (landed - 0.6) / 0.3; const up = !fits(lw); uiText('ADDED', up ? Math.min(AW - 8, CX + Math.round(lw / 2)) - addW : CX + Math.round(lw / 2) + 8, up ? 72 : 84, { color: HOT[2], edge: 'line', track: 1 }); g.globalAlpha = 1; }
-      if (pop && !R.popped) { R.popped = true; Sfx.play('ui'); }
+      const lw = R.plain ? 0 : uiText(gotLine, CX, 84 - lift, { color: pop ? '#ffffff' : HY.gold, edge: 'line', align: 'center' });
+      if (!R.plain && landed >= 0 && landed < 0.9) { g.globalAlpha = landed < 0.6 ? 1 : 1 - (landed - 0.6) / 0.3; const up = !fits(lw); uiText('ADDED', up ? Math.min(AW - 8, CX + Math.round(lw / 2)) - addW : CX + Math.round(lw / 2) + 8, up ? 72 : 84, { color: HOT[2], edge: 'line', track: 1 }); g.globalAlpha = 1; }
+      if (!R.plain && pop && !R.popped) { R.popped = true; Sfx.play('ui'); }
       // how the fight went: the presses and guards the run rewards you for mastering
       if (R.keep && BOONS[R.keep]) uiText(BOONS[R.keep].text, CX, 96, { color: '#ffd27a', edge: 'line', align: 'center' });          // (2026-12-13) what the elite's keepsake does
       else if (st) {
         const parts = [`${st.clean} clean`].concat(st.crits ? [`${st.crits} crit${st.crits > 1 ? 's' : ''}`] : [], [`${st.perfect} perfect blocks`], st.counters ? [`${st.counters} counter${st.counters > 1 ? 's' : ''}`] : [], [`best hit ${st.best}`, st.taken ? `took ${st.taken}` : 'untouched']);
         uiText(parts.join('  ·  '), CX, 96, { color: st.taken ? HY.dim : '#fff2cc', edge: 'line', align: 'center' });
       } else if (R.whoFor) { const B = BOONS[R.whoFor], tw = uiTextW(B.name) + 30; boonIconDraw(R.whoFor, Math.round(CX - tw / 2), 85); uiText(B.name, Math.round(CX - tw / 2) + 28, 100, { color: HY.gold, edge: 'line' }); }
-      else uiText(R.pact ? 'Pick a boss boon: big power, with a cost' : 'Choose a boon', CX, 96, { color: R.pact ? '#ffd27a' : HY.body, edge: 'line', align: 'center' });          // (plan 37)
+      else uiText(R.plain || (R.pact ? 'Pick a boss boon: big power, with a cost' : 'Choose a boon'), CX, 96,          // (2026-12-15) R.plain: no gold line, its own words (shop services, shrine, trader, the start)
+ { color: R.pact ? '#ffd27a' : HY.body, edge: 'line', align: 'center' });          // (plan 37)
       // what dropped, each with its gems, dealt in one after another (after the count)
       if (R.drops && R.drops.length) uiItems(R.drops, CX, 108, { center: true, w: L.W, t: open - C0 - CL });
     } else if (m === 'shop') { if (!(this.hubOn && this.hubOn() && this.sub)) line(`You have ${s.gold} gold`, 88, HY.gold); }
@@ -1391,7 +1393,8 @@ const RunUI = {
       // (v0.27.1) its picture, the name beside it, what it does under the name in up to two lines
       // (plan 35) a signature boon has a gold edge, a pair boon both fighters' colours; who it is for shows their face
       // (a short hop and their ready face when it is selected); the level it would be is in its name and its pips
-      const own = Run.owns(r.boon), mx = boonMaxOf(r.boon), faces = who && who !== 'any' ? [who] : B.pair || [];
+      const own = Run.owns(r.boon) - (r.held ? 1 : 0), mx = boonMaxOf(r.boon), faces          // (r.held: one already held, shown at its level: js/boonswap.js)
+        = who && who !== 'any' ? [who] : B.pair || [];
       const iy = y + at(x + 28), ry = y + at(x + w - 60);
       boonIconDraw(boonId(r.boon), x + 16, iy + 5, { on });
       if (mx > 1) boonPips(x + 16, iy + 30, mx, own, on, UIA.now());

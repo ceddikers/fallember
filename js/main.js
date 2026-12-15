@@ -1935,7 +1935,7 @@ const Menu = {
 // (v0.57.5, the user: "make the pause menu less intimidating by including tabs for each thing") its 18 rows in five
 // tabs, a few at a time: Q / E or Tab (or a click) turn the tabs; Up / Down choose, Left / Right change. Close ends
 // every tab's list.
-const OPT_TABS = [['battle', 'Battle'], ['display', 'Display'], ['sound', 'Sound'], ['practice', 'Practice'], ['help', 'Help']];
+const OPT_TABS = [['battle', 'Battle'], ['display', 'Display'], ['sound', 'Sound'], ['help', 'Help']];          // (2026-12-15) the user: "remove the practice option from the main menu": practice fights are the Yard's;
 const Options = {
   open: false, row: 0, tab: 'battle',
   rows: [
@@ -1956,11 +1956,9 @@ const Options = {
     { label: 'Music', tab: 'sound', get: () => (Settings.music && Settings.musicVol ? Settings.musicVol * 10 + '%' : 'Off'), step(d) { const v = clamp((Settings.music ? Settings.musicVol : 0) + d, 0, 10); Settings.music = v > 0; if (v) Settings.musicVol = v; }, hint: 'Songs played on recorded instruments (N).' },
     { label: 'Hero\'s name', tab: 'display', only: () => App.screen !== 'title' && typeof Naming !== 'undefined', get: () => heroName(), step() { Options.open = false; Naming.ask(() => { Options.open = true; }, () => { Options.open = true; }); }, hint: 'Change what he is called in this save.' },          // (2026-12-13: js/names.js)
     { label: 'Depth blur', tab: 'display', get: () => (Settings.blur ? 'On' : 'Off'), step() { Settings.blur = !Settings.blur; }, hint: 'Softens the top and bottom of the stage.' },
-    { label: 'Fight', tab: 'practice', get: () => FIGHTS[App.fight].name, step(d) { const L = FIGHT_ORDER.filter(practiceOK), i = L.indexOf(App.fight); App.fight = L[(i + d + L.length) % L.length];          /* (v0.56.0: only fights with monsters met) */ App.overAt = 0; if (App.screen === 'town') App.backTo = 'town'; newFight(); }, hint: 'Which fight to play. It starts again.' },
-    { label: 'Field', tab: 'practice', get: () => (App.fieldPick ? FIELDS[App.fieldPick].name : 'Usual'), step(d) { const L = [null].concat(Object.keys(FIELDS)), i = L.indexOf(App.fieldPick || null); App.fieldPick = L[(i + d + L.length) % L.length]; if (!App.runKind && App.F) { App.overAt = 0; if (App.screen === 'town') App.backTo = 'town'; newFight(); } }, hint: 'Where practice fights happen. Usual: the place that fits the fight. It starts again.' },          // (v0.39.0)
-    // (v0.83.0) the practice fight's R and T, here rather than on the crowded key bar
-    { label: 'Restart this fight', tab: 'practice', only: () => App.screen === 'fight' && !App.runKind, get: () => '', step() { Options.open = false; App.overAt = 0; newFight(); }, hint: 'Start this fight again (R).' },
-    { label: 'Back to town', tab: 'practice', only: () => App.screen === 'fight' && !App.runKind, get: () => '', step() { Options.open = false; Sfx.play('uiBack'); leavePractice(); }, hint: 'Leave this fight for town (T).' },
+    // (v0.83.0) the practice fight's R and T, here rather than on the crowded key bar (2026-12-15: on every tab, the Practice tab gone)
+    { label: 'Restart this fight', tab: null, only: () => App.screen === 'fight' && !App.runKind, get: () => '', step() { Options.open = false; App.overAt = 0; newFight(); }, hint: 'Start this fight again (R).' },
+    { label: 'Back to town', tab: null, only: () => App.screen === 'fight' && !App.runKind, get: () => '', step() { Options.open = false; Sfx.play('uiBack'); leavePractice(); }, hint: 'Leave this fight for town (T).' },
     { label: 'Motion', tab: 'display', get: () => (Settings.motion === 'reduced' ? 'Reduced' : 'Full'), step() { Settings.motion = Settings.motion === 'reduced' ? 'full' : 'reduced'; }, hint: 'Reduced: menus appear at once, and the camera shakes less.' },
     { label: 'Controls', tab: 'help', get: () => '', step() { Controls.open = true; Controls.row = 0; Controls.wait = false; }, hint: 'Choose your own keys.' },
     { label: 'Mute in background', tab: 'sound', get: () => (Settings.bgQuiet ? 'On' : 'Off'), step() { Settings.bgQuiet = !Settings.bgQuiet; }, hint: 'Silence the game while you are in another tab.' },

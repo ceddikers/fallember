@@ -12,7 +12,7 @@ the PATH. Run one at a time.
 """
 import base64, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 
-CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+CHROME = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe")          # (CHROME=... for another machine)
 PIECE = 4.0
 
 

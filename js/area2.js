@@ -59,6 +59,8 @@
         { name: 'Gleaner and Kite', kinds: ['gleaner', 'kite'] },
         { name: 'A Cairn', kinds: ['cairn'] },          // (plan 46, js/foes/cairn*.js) the pile of stones: take it down, or let it get too tall
         { name: 'Cairn and Storm Kite', kinds: ['cairn', 'kite'] },
+        { name: 'The Wrestler', kinds: ['wrestler'] },          // (plan 52, js/foes/wrestler*.js) the man who keeps the pass: push him back over his own edge
+        { name: 'Wrestler and Storm Kite', kinds: ['wrestler', 'kite'] },
       ]),
       late: ok([
         { name: 'Three Storm Kites', kinds: ['kite', 'kite', 'kite'] },
@@ -70,6 +72,8 @@
         { name: 'Gleaner, Ram and Kite', kinds: ['gleaner', 'ram', 'kite'] },
         { name: 'Cairn and Rod Bearer', kinds: ['cairn', 'rodbearer'] },
         { name: 'Cairn and Thunder Ram', kinds: ['cairn', 'ram'] },
+        { name: 'Wrestler and Thunder Ram', kinds: ['wrestler', 'ram'] },
+        { name: 'Wrestler and Rod Bearer', kinds: ['wrestler', 'rodbearer'] },
       ]),
       // (plan 25 2.2) the act's elite: the Storm Dancer (js/foes/dancer*.js); the two rams if she isn't drawn (v0.77.1: tools/area2bal.js, 11/20 at 40%)
       elite: ok([{ name: 'The Storm Dancer', kinds: ['stormdancer'] }, { name: 'The Cloud Eel', kinds: ['cloudeel'] }, { name: 'The Thunder Knight', kinds: ['thknight'] }]).length ? ok([{ name: 'The Storm Dancer', kinds: ['stormdancer'] }, { name: 'The Cloud Eel', kinds: ['cloudeel'] }, { name: 'The Thunder Knight', kinds: ['thknight'] }]) : [{ name: 'Elite: two Thunder Rams', kinds: ['ram', 'ram'], scale: { hp: 2.6, str: 1.85 } }],
@@ -223,7 +227,7 @@ if (typeof ITEMS !== 'undefined') {
   P('burntCloth', 'Burnt Cloth', 1, 'ashwalker'); P('maskShard', 'Clay Mask Shard', 2, 'ashwalker'); P('herdersCord', "Herder's Cord", 3, 'ashwalker');
   Object.assign(DROPS_OF, {
     jackal: ['singedPelt', 'coalTooth', 'emberEye'], coaltoad: ['stovePlate', 'coalTooth', 'slagPearl'], stiltwalker: ['burntCloth', 'coalTooth', 'slagPearl'], hollowmail: ['stovePlate', 'coalTooth', 'slagPearl'], doorman: ['burntCloth', 'coalTooth', 'slagPearl'], strider: ['singedPelt', 'burntCloth', 'slagPearl'], cairn: ['copperWire', 'splitHorn', 'thunderCore'], beetle: ['stovePlate', 'furnaceHorn', 'slagPearl'],
-    kite: ['wireTail', 'kiteSkin', 'stormBarb'], ram: ['chargedWool', 'splitHorn', 'thunderCore'],
+    kite: ['wireTail', 'kiteSkin', 'stormBarb'], ram: ['chargedWool', 'splitHorn', 'thunderCore'], wrestler: ['chargedWool', 'stormBarb', 'thunderCore'],
     whelp: ['softScale', 'milkFang', 'firstSpark'], ashwalker: ['burntCloth', 'maskShard', 'herdersCord'], brazier: ['burntCloth', 'maskShard', 'herdersCord'], rodbearer: ['copperWire', 'glassEye', 'caughtBolt'],
   });
 }

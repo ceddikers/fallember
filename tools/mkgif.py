@@ -16,7 +16,7 @@ variable, default http://localhost:8765) films from another server.
 import atexit, base64, io, os, re, shutil, subprocess, sys, tempfile, time
 from PIL import Image
 
-CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+CHROME = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe")          # (CHROME=... for another machine)
 
 
 def origin():

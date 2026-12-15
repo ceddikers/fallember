@@ -1106,6 +1106,7 @@ function unitStatuses(F, u) {
   if (typeof hmailStatuses === 'function') hmailStatuses(F, u, add);          // (plan 46, the Hollow Mail) its smoke, and who has its armour on
   if (typeof strdStatuses === 'function') strdStatuses(F, u, add);          // (plan 46, the Strider) how frightened it is
   if (typeof cnrStatuses === 'function') cnrStatuses(F, u, add);          // (plan 46, the Cairn) how many stones high
+  if (typeof wrsStatuses === 'function') wrsStatuses(F, u, add);          // (plan 52, the Wrestler) how far back from their mark, and him over the edge
   if (typeof dmanStatuses === 'function') dmanStatuses(F, u, add);          // (plan 46, the Doorman) how far open his door is
   if (typeof whStatuses === 'function') whStatuses(F, u, add);          // (plan 30, Ember Whelp) its hot throat, its hiccups
   if (u.bleed && u.bleed.n > 0) add('bleed', u.bleed.n, u.bleed.dmg);          // (v0.30.4: on either side)

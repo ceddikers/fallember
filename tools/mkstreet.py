@@ -11,7 +11,7 @@ does with film.html. Run one at a time. The test page never writes the save.
 import atexit, base64, io, os, re, shutil, subprocess, sys, tempfile, time
 from PIL import Image
 
-CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+CHROME = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe")          # (CHROME=... for another machine)
 out, q = sys.argv[1], sys.argv[2]
 url = f"http://localhost:8765/tools/runshot.html?town=street&{q}&v={int(time.time())}"
 prof = tempfile.mkdtemp(prefix="mkstreet-")

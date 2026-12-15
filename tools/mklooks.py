@@ -6,7 +6,7 @@ Opens tools/<page>.html (a still of the stage) once per pose in headless Chrome,
 """
 import base64, io, os, pathlib, re, subprocess, sys, tempfile, shutil
 from PIL import Image, ImageDraw, ImageFont
-CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+CHROME = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe")          # (CHROME=... for another machine)
 out, page, field, looks, poses = sys.argv[1:6]
 looks = [x.split(':') for x in looks.split(',')]; poses = [x.split(':') for x in poses.split(',')]
 xs = [345 + i * 110 for i in range(len(looks))]
@@ -24,7 +24,12 @@ for p, label in poses:
 x0, y0, x1, y1 = 190 * 2, 140 * 2, 630 * 2, 316 * 2
 W, H = x1 - x0, y1 - y0
 im = Image.new('RGB', (W, 36 + len(rows) * (H + 4)), (5, 4, 10)); d = ImageDraw.Draw(im)
-f = ImageFont.truetype('segoeui.ttf', 19); g = ImageFont.truetype('segoeui.ttf', 15)
+def font(n):
+    for name in ('segoeui.ttf', 'DejaVuSans.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'):
+        try: return ImageFont.truetype(name, n)
+        except OSError: pass
+    return ImageFont.load_default()
+f = font(19); g = font(15)
 d.text((20, 6), 'the hero, for size', font=f, fill=(230, 220, 210))
 for (k, n), x in zip(looks, xs): d.text((x * 2 - x0 - 60, 6), n, font=f, fill=(255, 240, 220))
 for i, (label, r) in enumerate(rows):

@@ -4,6 +4,25 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="wrestler-2026-12-15"></a>
+## After v0.89.0: the Wrestler (2026-12-15)
+
+The user: "design a new common enemy with the same level of design and care as put into others following the entire design
+process". Plan 52, every step at once, verdicts pending.
+
+- **New common enemy on the Storm Ridge, the Wrestler** (`js/foes/wrestler*.js`, names start with `wrs`): alone or with a Storm Kite
+  early, with a Thunder Ram or a Rod Bearer later. Try it: `index.html`'s practice fights, or `tools/film.html?fight=wrestler`.
+- **His rule, footing:** everyone stands on a chalk mark with a crack behind it. His blows that aren't guarded in time push you
+  back a step (his heavy ones even when guarded); two steps back is the edge, and one more sends you into the crack: a tenth of
+  your health and half a turn late. A perfect block wins a step back, and if it was his shove, puts him back one. So does any skill
+  that costs 3 Focus or more. Over his own edge he hangs on for a turn and takes 50% more.
+- **Moves:** Make Room, Over the Hip, Thunderclap, Dig In, Climb.
+- **Looks:** three costumes on one body (`docs/look/foes/wrestler/looks.png`); A, the Herder, is in the game.
+- Win rates at 40 / 60 / 80% (40 tries): 35 to 38 / 40 / 40 in all four fights.
+- `tools/*.py`: Chrome's path can be set with the CHROME variable (they ran only on Windows before); `tools/mklooks.py` falls back to
+  another font.
+- To check: is it clear how far back everyone is, and that a clean block shoves him? Sounds are unheard.
+
 <a id="boon-swap-2026-12-15"></a>
 ## After v0.89.0: remove or swap a boon at the shop (2026-12-15)
 

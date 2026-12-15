@@ -7,7 +7,7 @@ GIF with ffmpeg (one palette for the whole film).
 """
 import base64, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 
-CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+CHROME = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe")          # (CHROME=... for another machine)
 
 
 def main():

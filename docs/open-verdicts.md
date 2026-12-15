@@ -15,6 +15,7 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 - **The Shell Beast's hits and the Cinder Reliquary**, fixed 2026-12-13 (changelog #shell-beast-hits-2026-12-13): waves and the boss drawn behind the party, the relic's fire half a second after the hit.
 
 ## Area 2 foes and bosses
+- **The Wrestler (plan 52):** built 2026-12-15, every step at once (changelog #wrestler-2026-12-15): his look (A of three), his rule, his five moves, the films in docs/look/foes/wrestler/. All waiting; his sounds are unheard.
 - **The Saint (plan 49):** look B built (docs/look/foes/saint/): her entrance, Moonwheel, Cradle, Your Shadow, Still Water, her fall. How she moves is accepted ("Yes, build the halo"). Her halo is accepted ("Yes, build her 2nd half"). Her second half: "overall its a cool boss", but a cooler change, a more cinematic Full Moon and more moon attacks were asked for. Remade and approved ("yeah thats great"). Her hits after a clean-up: accepted ("Yes, start on that"). **Lights Out**, how you meet her (plan 49, section 6), built and in the game 2026-12-13. How you meet her is accepted ("Yes, start the fusion"). Her rewards and the difficulty haven't come up since. Her two songs and all her sounds are unheard.
 - **The hit mark (2026-12-13):** asked for "a bit more subtle but effective": the fighter's body flashes red, with a small spark (js/pressfeel.js, `hurtT` in js/view.js). Films in docs/look/hitmark/.
 - **Walking away from the road bosses:** all seven call after the party now (2026-12-13). Films shown, no verdict yet.

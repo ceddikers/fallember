@@ -13,7 +13,7 @@ fighter's poses; the frames around a blow's landing are left out (JUMPS_LANDS=1 
 import atexit, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 from collections import defaultdict
 
-CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+CHROME = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe")          # (CHROME=... for another machine)
 ROOT = pathlib.Path(os.path.dirname(os.path.abspath(__file__)), "..").resolve()
 
 

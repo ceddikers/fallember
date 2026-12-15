@@ -219,6 +219,8 @@ const View = {
     if (a.move.planted && !a.move.ranged) return a._plant || (a._plant = this.plantAt(a));
     if (a.move.ranged) return { x: a.actor.x, y: a.actor.y };
     const dir = this.dirOf(a.actor), T = this.goingFor(a), at = u => ({ x: u.x - dir * (a.move.reach + (this.artOf(u).front || 0)), y: u.y });
+    // (2026-12-15, the master's Earth Splitter) m.landOn: struck from the first one's spot, the whole move, whoever is hit
+    if (a.move.landOn && a.blows[0] && a.blows[0].tgt) return a._plant || (a._plant = at(a.blows[0].tgt));
     if (!a.multi) return at(T);
     // (2026-12-11) a move on more than one of them: struck from one place (the first one's spot when the move says so, m.noPlant,
     // else reach off the nearest at their middle depth), the body only leaning a third of the way toward the one it hits now;
@@ -1034,6 +1036,7 @@ const View = {
     // (v0.86.0) a party member's weapon hit that plates soaked: the mage's lesson about plates follows (coach.js)
     if (e.type === 'land' && e.act && e.act.actor.side === 'hero' && e.act.target && e.act.target.side === 'enemy' && fightPlate(e.act.target) > 0 && (e.blow.def.str || 0) > (e.blow.def.mag || 0)) this.plateHit = e.act.target.kind;
     if (e.type === 'swap') { this.swapRun(e); return; }
+    if (e.type === 'arriveHit') { const S = ARRIVE[e.by.kind]; if (S && S.onHit) S.onHit(this, e); return; }          // (plan 56) an entrance that strikes
     // (v0.59.1) A tester: "felt like the echoes weren't working". Her Echoes say so out loud, over her, in their colour:
     // the one a spell takes and what it adds; the one a spell leaves; and when a missed key leaves none.
     // (v0.59.1) a move's first try: easier timing, said over them; once it is done it is tried for good
@@ -1226,7 +1229,8 @@ const View = {
       else if (s) { const sh = P.shoulder(P.poses[e.blow.def.keys.find(k => k[0] === 0)[1]]); Fx.slash(Object.assign({ x: strike.x + dir * sh.x, y: strike.y + sh.y, dir, t0: e.t - 0.03 }, s, { r: s.r + 2, w: s.w + 1, life: 0.24, tones: ['#ffffff', '#ffd0a0', '#e0503a'] })); }
       if (!caster && !P0.noSwing) Fx.cut({ x: c.x, y: c.y, dir, t0: e.t, ang: s && s.a1 > s.a0 ? 40 : -40, len: heavy ? 30 : 22 });
       Fx.star({ x: c.x, y: c.y, t0: e.t, size: heavy ? 7 : 5 });
-      if (HITS_C16 && heavy && !caster) Fx.burst(Object.assign({ x: c.x, y: c.y, t0: e.t, r: 10 + 3 * Math.min(1.3, W) }, own && KT.tones ? { tones: ['#ffffff'].concat(KT.tones, [KT.tones[KT.tones.length - 1], '#5a1420', '#2a0c14']).slice(0, 6) } : {}));          // (plan 43, C16 row 2)
+      // (plan 57: not on his finishing hit, js/herofin.js: held by its slow motion and zoomed in, it whited the hit out)
+      if (HITS_C16 && heavy && !caster && !e.blow.def.fin) Fx.burst(Object.assign({ x: c.x, y: c.y, t0: e.t, r: 10 + 3 * Math.min(1.3, W) }, own && KT.tones ? { tones: ['#ffffff'].concat(KT.tones, [KT.tones[KT.tones.length - 1], '#5a1420', '#2a0c14']).slice(0, 6) } : {}));          // (plan 43, C16 row 2)
       Fx.sparks(Object.assign({ x: c.x, y: c.y, dx: dir, dy: -0.5, n: heavy ? 14 : 10, t0: e.t }, tones));
       this.shake = { t0: e.t, amp: 2 + 2.6 * W, dir, down: !rising, len: 0.2 + 0.12 * W };
       this.lights.push({ x: c.x, y: c.y, r: heavy ? 46 : 36, col: [255, 200, 140], a: 0.26, t0: e.t, life: 0.14 });
@@ -1268,6 +1272,22 @@ const View = {
     if (dd.ult !== 'star') this.num(a.target, c.x, c.y, e.dmg, e.crit ? 'crit' : g, e.t, { by: a.actor });
     // a heavy blow that lands punches the camera in on it
     if (landed && W > 0.5) this.punch = { t0: e.t, amp: (0.03 + 0.035 * Math.min(1.3, W)) * (g === 'clean' ? 1 : 0.6), x: c.x, y: c.y };
+    // (2026-12-15) his last blow pressed clean (a.cleanStand, js/engine.js: he then holds the follow-through a beat). The user:
+    // "the attack after a clean button press should feel satisfying". Held a little longer on contact, the camera punched in
+    // on it, the shake and a low thud as the hold lets go, the foe thrown back hard, and embers thrown off the cut that drift
+    // down while he holds his pose
+    if (a.cleanStand && g === 'clean') {
+      this.warp.hold += 0.05;
+      const fe = e.t + this.warp.hold;
+      this.punch = { t0: e.t, amp: 0.075 + 0.02 * Math.min(1.3, W), x: c.x, y: c.y };
+      if (!e.finale) this.shake = { t0: fe, amp: 3.5 + 2 * W, dir, down: !rising, len: 0.3 };
+      tv.hit.amp *= 1.45; tv.hit.fl = 1;
+      Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.35, n: 16, speed: 170, t0: fe, tones: ['#ffffff', '#ffe6a0', '#ff9a3a'] });
+      Fx.sparks({ x: c.x, y: c.y - 4, dx: dir * 0.3, dy: -1, n: 9, speed: 55, t0: fe + 0.06, tones: ['#ffd27a', '#ff8a2a', '#c8401a'] });
+      this.lights.push({ x: c.x, y: c.y, r: 56, col: [255, 200, 150], a: 0.16, t0: e.t, life: this.warp.hold + 0.16 });
+      Sfx.play('thud', this.warp.hold);
+      const av = this.of(a.actor); if (av) { av.kick = null; av.glide = { t0: fe, amp: 7, dir, len: a.cleanStand + 0.1 }; }
+    }
     if (e.tempo) this.tempo(e.tempo, e.t);
     if (a.move.kind !== 'cast' && e.blow.input !== 'auto') this.readout.push({ i: e.blow.i, d: e.d, grade: g, what: e.blow.input === 'hold' ? 'release' : caster ? (a.move.ult ? 'star ' : 'bolt ') + (e.blow.i + 1) : 'cut' });
     if (this.readout.length > 3) this.readout.shift();
@@ -1620,6 +1640,10 @@ const View = {
     // the striker's rebound off a heavy blow: a small push back after the hold, on a stiff spring
     const kk = v.kick, ks = kk ? Math.floor((t - kk.t0) * 30) / 30 : -1;
     if (kk && ks >= 0) { if (ks > 0.5) v.kick = null; else dx += Math.round(kk.dir * kk.amp * 16 * ks * Math.exp(1 - 16 * ks)); }
+    // (2026-12-15) after his clean last blow: the cut's momentum carries him on a few pixels, quick then slowing, and he
+    // eases back onto his mark by the time he settles (v.glide, from heroLands)
+    const gl = v.glide, gs = gl ? Math.floor((t - gl.t0) * 30) / 30 : -1;
+    if (gl && gs >= 0) { if (gs > gl.len) v.glide = null; else { const q = gs / gl.len; dx += Math.round(gl.dir * gl.amp * Math.sin(Math.PI * Math.pow(q, 0.45))); } }
     const rc = this.recoilOf(v, t), sg = this.staggerOf(v, t);
     if (sg) {
       dx += sg.dx; dy += sg.dy;

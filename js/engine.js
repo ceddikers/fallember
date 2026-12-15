@@ -1541,6 +1541,7 @@ function fxTurnStart(F, u) {
 // (2026-12-11) they all strike together, in one slow-motion moment (View.partyCounter); the move's end waits
 // PARTY_COUNTER_HOLD for its hold and their way home
 const PARTY_COUNTER_K = 0.6, PARTY_COUNTER_STAG = 1.5, PARTY_COUNTER_HOLD = 0.2;
+const CLEAN_STAND = 0.3;          // (2026-12-15) the hero's clean last blow: how long he holds the follow-through (see fightResolve)
 // (plan 25 section 0, plan 27 step 6) STATIC, the Storm Ridge's rule (the fight's def.rule 'static', from its act).
 // An enemy's storm move (the blow's or move's el 'storm', or any blow with no element from a kit with storm: true)
 // that gets through, even half blocked, leaves Static on that fighter once (the move's static, default 1; u.static, up to STATIC_MAX). Each one makes
@@ -2017,6 +2018,16 @@ function fightResolve(F, a, b) {
     const E = a.actor.echoes; E.push(m.echo); if (E.length > a.actor.echoMax) E.shift(); a.echoed = m.echo;
     fightOd(F, a.actor, 'echo', OD_GAIN.echoCast);          // (v0.62.0)
   }
+  // (plan 57, docs/plan/57-hero-finishers.md) the user: "after pressing the last button of an ability, there should always be at
+  // least one more hit that ends in like a slow mo/cool animation ... when all the presses are clean". His last press
+  // landed and every press was clean: one more blow of his own goes on the end (HERO_FIN, js/herofin.js), struck in slow
+  // motion (the view). It needs no key: fightAutoGrade grades it clean from the presses. Not if the enemy it was on is down
+  if (attacking && a.bi >= a.blows.length && !a.fin && typeof HERO_FIN !== 'undefined' && HERO_FIN[a.id] && a.actor.kind === 'hero' && !a.actor.down && !a.cut
+    && (m.all || m.hops ? F.living('enemy').length : !a.target.down) && fightPresses(a).length && fightPresses(a).every(q => q.grade === 'clean')) {
+    const D = HERO_FIN[a.id], nb = { def: D.def, i: a.blows.length, L: b.L + finGap(D, b), input: 'auto', grade: null, pressT: null, d: null, dmg: 0, at: null, open: 0, holdT: null, fin: true };
+    if (m.all && a.target.down) a.target = F.living('enemy')[0];
+    a.blows.push(nb); a.fin = { from: b, blow: nb, D };
+  }
   const last = a.bi >= a.blows.length; let stop = (m.all || m.hops ? !F.living('enemy').length : m.spread ? !F.living('hero').length : a.target.down) || a.actor.down;
   // (v0.67.1) a move that goes on while any enemy stands (m.hops): the one it was on is down, so it turns to the next at
   // once (the next blow's hop would pick the same one), and its next moves are seen going there
@@ -2042,16 +2053,24 @@ function fightResolve(F, a, b) {
       const bl = m.blink || 0; a.remask = true; a.actor.maskAt = b.L + bl + REMASK_AT; a.endT = b.L + bl + REMASK_END;
     }
     else if (hopBack) { a.hopBack = true; a.endT = b.L + HOPBACK_END; }
-    else a.endT = (m.ownClock ? a.blows[a.blows.length - 1].L : b.L) + (a.cut ? m.cutEnd || m.end : m.end);          // (an ownClock move ends on its own time)
+    else a.endT = (m.ownClock ? a.blows[a.blows.length - 1].L : b.L) + (a.cut ? m.cutEnd || m.end : a.fin && a.fin.D.end || m.end);          // (plan 57: a finishing hit's own end)          // (an ownClock move ends on its own time)
     { const SL = m.pair || m.scene; if (SL && SL.len) a.endT = Math.max(a.endT, last || SL.stay ? a.t0 + SL.len : b.L + SL.outro); }          // (plan 33) a solo ultimate's film plays out even if they all fall early          // (v0.68.0) a pair scene holds the fight to its end (js/pairscene.js)
     // (v0.57.1) the move is known to be over only now, a little after its last landing: a tail that would already be under
     // way waits for this moment (actionKeys), and so do its end and the mask's moments (the pose used to jump a frame)
-    const T = a.unmask ? UNMASK_TAIL : a.remask ? REMASK_TAIL : a.hopBack ? HOPBACK_TAIL : a.cut ? m.cutTail || m.tail : m.tail;
+    const T = a.unmask ? UNMASK_TAIL : a.remask ? REMASK_TAIL : a.hopBack ? HOPBACK_TAIL : a.cut ? m.cutTail || m.tail : a.fin && a.fin.D.tail || m.tail;
     // (and the hold on contact the view gives the last blow, so the follow-through isn't rushed to make up for it)
     // (an ownClock move's tail never waits: actionKeys gives it from the start, on the clock, v0.63.0)
     a.tailLate = m.ownClock ? 0 : T && T.length ? Math.max(0, F.t + freezeOf(g, blowWeight(b.def)) - (b.L + (m.blink || 0) + T[0][0] - T[0][2])) : 0;
     if (a.tailLate) { a.endT += a.tailLate; if (a.unmask) a.actor.bareAt += a.tailLate; if (a.remask) a.actor.maskAt += a.tailLate; }
     if (partyCounter && partyCounter.length > 1) { const w = PARTY_COUNTER_HOLD; a.endT += w; if (!m.ownClock) a.tailLate = (a.tailLate || 0) + w; }
+    // (2026-12-15) the user: "hero's final hits should have a bit more impact it feels kinda like he just finishes the last hit
+    // and then jumps back ... especially quick slash. i feel like the attack after a clean button press should feel satisfying".
+    // His last blow pressed clean: he holds the follow-through a beat (CLEAN_STAND) before he settles and goes home, and the view
+    // gives that blow more weight (a.cleanStand, js/view.js heroLands). Only where his own tail plays (not a cut chain, a hop
+    // back, a scene or a move on its own clock)
+    if (attacking && last && g === 'clean' && a.actor.kind === 'hero' && !a.cut && !a.hopBack && !a.unmask && !a.remask && !m.ownClock && !m.pair && !m.scene && !m.song && T && T.length) {
+      a.cleanStand = CLEAN_STAND; a.endT += CLEAN_STAND; a.tailLate = (a.tailLate || 0) + CLEAN_STAND;
+    }
   }
   sigAfter(F, a, b, { attacking, g, inTime, evaded, beat, dmg, counter, heal, heals, broke: broke ? foe : null, wasDown });          // (plan 35)
   fightOdLand(F, a, b, { attacking, g, dmg, crit, heal, heals, splash, reaped, reapedGold, bled, exposed, tempo, sunder });          // (v0.62.0)

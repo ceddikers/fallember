@@ -11,13 +11,32 @@ const START_SMALL = [
 ];
 const START_BIG = [
   { id: 'strong', label: 'Take a strong boon', sub: 'Pick one, as after an elite. Everyone loses 10% max HP for this run', go: s => { startCut(s, 0.1); startPickReward(Run.pick(true)); } },
-  { id: 'relic', label: 'Take a relic and 60 gold', sub: 'A finished piece of gear to keep. Everyone starts at 60% HP', ok: s => !!relicPick(0, Run.have()), go: s => {
-    const id = relicPick(makeRng((s.seed * 5281) >>> 0)(), Run.have()); s.gold += 60;
-    for (const p of runParty(s)) p.set(Math.max(1, Math.min(p.hp, Math.round(p.hpMax * 0.6))));
-    if (id) { Run.stow({ ['relic_' + id]: 1 }, 0); RunUI.reward = { gold: 60, boons: [], title: 'A RELIC', drops: itemList({ ['relic_' + id]: 1 }), embers: 0 }; RunUI.open('reward'); } else RunUI.open('map');
+  // (2026-12-15) The user: "the starting bonus to get a full item is a bit too strong, we need to remove that or make it 'get
+  // the item for this run but you dont keep it'". It was a relic to keep, plus 60 gold. Now it is lent: whoever can wear it
+  // has it on for this run (in place of what they wear in its slot), and it is gone when the run ends.
+  { id: 'relic', label: 'Borrow a relic', sub: 'Someone wears a relic for this run only. Everyone starts at 70% HP', ok: s => startRelics(s).length > 0, go: s => {
+    const L = startRelics(s), id = L[Math.floor(makeRng((s.seed * 5281) >>> 0)() * L.length)];
+    if (id) startLend(s, id);
+    for (const p of runParty(s)) p.set(Math.max(1, Math.min(p.hp, Math.round(p.hpMax * 0.7))));
+    if (id) { uiStopCard(GEAR[id].name.toUpperCase(), 'Borrowed. ' + KITS[startWearer(s, id)].name + ' wears it until the run ends'); Sfx.play('flare'); }
+    RunUI.open('map');
   } },
   { id: 'gold2', label: 'Take 200 gold', sub: 'Everyone starts at 50% HP', go: s => { s.gold += 200; for (const p of runParty(s)) p.set(Math.max(1, Math.min(p.hp, Math.round(p.hpMax * 0.5)))); Sfx.play('coin'); RunUI.open('map'); } },
 ];
+// the relics that could be lent: not owned yet (no point lending what they have), and worn by someone on this run
+const startWearer = (s, id) => (GEAR[id].who && GEAR[id].who !== 'hero' ? GEAR[id].who : 'hero');
+function startRelics(s) {
+  const have = Run.have(), on = k => k === 'hero' || (s.party || []).some(p => p.kind === k);
+  return Object.keys(GEAR).filter(id => GEAR[id].relic && !GEAR[id].sable && !GEAR[id].own && !have[id] && on(startWearer(s, id)));
+}
+// it goes on in place of their piece in that slot; their health follows the change (as a temper at the road's Smith does)
+function startLend(s, id) {
+  const kind = startWearer(s, id), P = kind === 'hero' ? null : s.party.find(p => p.kind === kind), old = (P ? P.gear : s.gear) || [];
+  const gear = old.filter(q => !GEAR[q.id] || GEAR[q.id].slot !== GEAR[id].slot).concat([{ id, lv: 0, lent: true }]);
+  const d = fighterWith(kind, gear).hp - fighterWith(kind, old).hp;
+  if (P) { P.gear = gear; P.hpMax += d; P.hp = Math.max(1, P.hp + d); } else { s.gear = gear; s.hpMax += d; s.hp = Math.max(1, s.hp + d); }
+  s.lent = id;
+}
 function startCut(s, k) { for (const p of runParty(s)) { const cut = Math.max(1, Math.round(p.hpMax * k)); p.grow(-cut); p.set(Math.max(1, p.hp - cut)); } }
 function startPickReward(boons) {
   Run.kind37 = null;

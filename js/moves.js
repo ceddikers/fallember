@@ -710,7 +710,7 @@ function actionKeys(a) {
   // already be under way by then waits for that moment (it used to appear part done, and the pose jumped a frame)
   // (v0.63.0) a move on its own clock (m.ownClock, the Boomerang Club) has its tail from the start, after its last blow
   if (a.done && !m.ownClock) {
-    const T = a.unmask ? UNMASK_TAIL : a.remask ? REMASK_TAIL : a.hopBack ? HOPBACK_TAIL : a.cut ? m.cutTail || m.tail : m.tail;
+    const T = a.unmask ? UNMASK_TAIL : a.remask ? REMASK_TAIL : a.hopBack ? HOPBACK_TAIL : a.cut ? m.cutTail || m.tail : a.fin && a.fin.D.tail || m.tail;          // (plan 57: a finishing hit's own way home)
     for (const k of T) add(a.lastL + bl + (a.tailLate || 0), bl && k[1] === 'settle' ? [k[0], 'ready', k[2], k[3]] : k);
   } else if (m.ownClock && a.blows.length) for (const k of m.tail) add(a.blows[a.blows.length - 1].L, k);
   K.move = m;          // (smoothing pass) so a monster's move can turn off lag on the part it strikes with

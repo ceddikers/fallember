@@ -36,6 +36,49 @@ tab during a Yard fight). Then two of the ideas the user picked:
 
 **Check:** the ember's look in the corner; holding Shift in a story scene and in a camp talk.
 
+**Then:** the user: "the starting bonus to get a full item is a bit too strong ... make it 'get the item for this run but you
+dont keep it'". The run-start choice "Take a relic and 60 gold" (a relic to keep, which did nothing during the run) is now
+**Borrow a relic** (js/startpick.js): a relic not owned yet goes on whoever can wear it, in place of their piece in that slot,
+for this run only; their max HP follows the piece; everyone starts at 70% HP (was 60%); no gold. A name card says who wears it.
+Nothing comes home with it.
+
+**Then:** the user: "when you do a treasure node, it should tell you what you get, have an animation". It went straight to the
+boon list, the gold and items one small line above it. Now a chest scene comes first (new js/chestopen.js): the chest drops
+onto the road and lands in dust, rattles twice with light leaking from under the lid, then bursts open (flash, rays, sparks),
+gold heaped in its mouth. What was inside rises out one at a time to a row above it, picture and name in big letters: the gold
+counting up, each material, and a relic last, bigger, with its own rays and "RELIC" over it. Space hurries it to the end; the
+next press goes on to the boon list as before. Drawn in code at its own size and shown at twice that.
+
+**Check:** the chest's look and timing; a treasure with a relic in it.
+
+**Then:** the user: "hero's final hits should have a bit more impact it feels kinda like he just finishes the last hit and then
+jumps back ... especially quick slash. i feel like the attack after a clean button press should feel satisfying". After the
+last blow's freeze, the follow-through, the settle and the jump home went by in about 0.4 s. Now when the hero's last blow of a
+move is pressed clean (engine: a.cleanStand, CLEAN_STAND 0.3 s in js/engine.js; view: heroLands in js/view.js):
+- he holds his follow-through 0.3 s longer before he settles and goes home; the move ends that much later;
+- the freeze on contact is 0.05 s longer, the camera punches in toward the hit, and a heavier shake and a low thud come as the
+  freeze lets go;
+- the enemy is thrown back harder, into its full hurt pose;
+- sparks burst off the hit, then embers drift down while he holds;
+- his momentum carries him a few pixels on and back onto his mark (v.glide) in place of the small rebound backwards.
+Not for a chain cut short, a hop back, a scene or a move on its own clock. Filmed: Quick Slash and the three-cut basic attack.
+
+**Check:** how Quick Slash and the basic attack feel with a clean last press.
+
+**Then (plan 57):** the user: "after pressing the last button of an ability, there should always be at least one more hit that
+ends in like a slow mo/cool animation to really make it feel like "ah man i did that" when all the presses are clean". Every
+press of a hero attack clean: one more hit goes on the end with no key of its own, struck in slow motion, then he holds his
+finish (js/herofin.js; the engine adds it in fightResolve). Eleven moves, each with its own body and a new effect:
+Three cuts (Oathbreaker, a fire column), Quick Slash (Severance: through it, back turned, and the cut opens late), Rising
+Ember (a lash of fire), Heartfire (a leap and a burning cross in the floor), Cinder Wheel (a wheel of fire rolled through
+them all), Searing Brand (a lunge and a brand on the floor), Blazing Rush (a third pass and a star), Phoenix Spiral (wings of
+fire), Sunbreaker (a crescent thrown through them all), Backdraft (three claw marks), Wildfire Relay (every fire leaps up).
+Its damage is about half the last press's. Not on ultimates, pair moves or Hearthguard, and not if the press before it fells
+the enemy. The finishing hit has no white burst or whole-screen flash: held by the slow motion they whited it out. Filmed:
+all eleven with clean strings; strings with a miss get none. Win rates not measured again.
+
+**Check:** each finisher's look and timing in play; the slow motion's length.
+
 
 
 <a id="boon-swap-2026-12-15"></a>

@@ -33,6 +33,7 @@ Sorted 2026-12-11. Status is as of that day.
 | 49-the-saint | The second of the two: a blindfolded woman who stands inside a moon-shaped blade. Look B picked; her body, entrance, fall, first four moves and the halo she lends built 2026-12-13; both accepted; her second half remade on the user's notes (eyes open, six moves, The Full Moon), approved. In the game 2026-12-13: "Lights Out" in the Ember Hills, its scene, two songs and rewards, verdict pending |
 | 50-the-two-as-one | The boss the two of them become, for a run where both were met. Built and in the game 2026-12-13; how you meet it waits for a verdict |
 | 51-the-secret-boss | The hardest boss in the game, for area 3: a stranger who fights with their hands in their pockets and stops holding back over four forms. Designed 2026-12-13 and begun the same day: look A picked, all three last forms used as three weapon shapes; step 1 (the body in form 1) built, verdict pending **Every step is built (2026-12-15); verdicts are pending.** |
+| 52-the-wrestler | A new common enemy for the Storm Ridge: a wrestler who keeps the pass, and a fight over ground (footing). Designed and built 2026-12-15; verdicts pending |
 
 ## Done (in done/)
 | Plan | What it was |

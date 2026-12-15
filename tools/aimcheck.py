@@ -6,7 +6,7 @@ Run one at a time (it uses its own Chrome profile and removes it after).
 """
 import json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 
-CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+CHROME = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe")          # (CHROME=... for another machine)
 root = pathlib.Path(os.path.dirname(os.path.abspath(__file__)), "..").resolve().as_uri()
 q = "&".join(a for a in sys.argv[1:])
 url = f"{root}/tools/aimcheck.html?{q}&v={int(time.time())}"

@@ -17,7 +17,7 @@ neck) can land well while its middle stands still.
 import atexit, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
-CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+CHROME = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe")          # (CHROME=... for another machine)
 ROOT = pathlib.Path(os.path.dirname(os.path.abspath(__file__)), "..").resolve()
 
 

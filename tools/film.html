@@ -315,6 +315,9 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/cairn-moves.js"></script>
 <script src="../js/foes/cairn.js"></script>
 <script src="../js/foes/cairn-fx.js"></script>
+<script src="../js/foes/wrestler-moves.js"></script>
+<script src="../js/foes/wrestler.js"></script>
+<script src="../js/foes/wrestler-fx.js"></script>
 <script src="../js/foes/pilgrim.js"></script>
 <script src="../js/foes/pilgrim-fx.js"></script>
 <script src="../js/foes/tamer-moves.js"></script>
@@ -467,6 +470,7 @@ if (Q.get('copy') === '1') F.mods.copyStep = 1; if (Q.get('copyon') === '1') F.u
 if (Q.has("eva")) for (const u of F.units) if (u.side === "enemy") u.st.eva = num("eva", 0);
 if (Q.has('hpx')) for (const u of F.units) if (u.side === 'hero') u.hp = u.hpMax = Math.round(u.hpMax * num('hpx', 1));          // (&hpx=3: three times the health, to film a whole combo)
 if (Q.has('tough')) for (const u of F.units) if (u.side === 'hero') { u.hpMax *= +Q.get('tough'); u.hp *= +Q.get('tough'); }          // &tough=20: the party can take that many times as much, to film a whole combo landing
+if (Q.has('wrsf') || Q.has('wrsh') || Q.has('wrshang')) for (const u of F.units) if (u.wrsHome != null) { u.wrsF = num(u.side === 'hero' ? 'wrsh' : 'wrsf', 0); u.x = wrsAt(u); if (Q.get('wrshang') === '1' && wrsIs(u)) { u.wrsHang = true; u.wrsF = WRS_EDGE; u.x = u.wrsHome - View.dirOf(u) * WRS_STEP * (WRS_EDGE + 1.4); } }          // (plan 52) &wrshang=1: he starts hanging off his edge; &wrsf=2: the Wrestler starts that many steps back; &wrsh=1: the party
 if (Q.has('got')) F.nobGot = Q.get('got').split(',').map(k => ({ move: MOVES[k], to: F.units.find(u => u.kind === MOVES[k].who), at: [0], defs: [MOVES[k].blows[0]] }));          // &got=a,b: the secret boss has already taken these moves (plan 51, All of It)
 if (Q.has('hhp')) { const L = Q.get('hhp').split(',').map(Number); F.units.filter(u => u.side === 'hero').forEach((u, i) => { const k = L[i]; if (k == null) return; u.hp = Math.round(u.hpMax * k); if (!k) u.down = true; }); }          // (&hhp=0.3,0.1,0: how much each of the party starts with; 0 is down)
 if (Q.has('hp')) for (const u of F.units) if (u.side === 'hero') u.hp = Math.round(u.hpMax * num('hp', 1));

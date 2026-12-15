@@ -26,6 +26,7 @@ const ARCHER_NOTES = {
   stiltwalker: "Swords don't reach much up there, so hit the stilts until they break. Arrows and magic get there fine. The shoe's still hot when it comes off, so watch for that.",
   hollowmail: "There's nobody in there, it's just smoke. Beat everyone else first, or the smoke gives them its armor. Water puts the smoke out.",
   cairn: "I put a stone on one of those every time I walk past. Knock the stones off before there are too many, or wait until it can hardly stand up and hit it hard.",
+  wrestler: "He chalks a mark for each of us before he starts, so we all know how far we've gone back. Block his shoves cleanly and he's the one who gives ground. Hit him hard on his own edge and over he goes.",
   strider: "It isn't after us, it's scared. Fire and big hits make it run, so either keep it quiet or make it run when there's something standing in front of it.",
   doorman: "Two of you hit the door first, with whatever's cheap. It's wide open for the third, so that's when you use the good stuff.",
   pilgrim: "Any wind at all will blow the ash off him. I'd do it early, because it gets a lot harder to hurt him and then there's the lightning.",

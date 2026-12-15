@@ -311,6 +311,7 @@ function autoValue(F, u, id, cmd, t, ctx) {
   if (typeof hmailAuto === 'function') v += hmailAuto(F, u, id, m, t);          // (plan 46, the Hollow Mail) its friends first; water while its smoke is out
   if (typeof strdAuto === 'function') v += strdAuto(F, u, id, m, t);          // (plan 46, the Strider) loud or quiet, and everything while it's out of breath
   if (typeof cnrAuto === 'function') v += cnrAuto(F, u, id, m, t);          // (plan 46, the Cairn) save up, and bring it down at seven
+  if (typeof wrsAuto === 'function') v += wrsAuto(F, u, id, m, t);          // (plan 52, the Wrestler) heavy skills push him back; over the edge he's worth everything
   if (typeof dmanAuto === 'function') v += dmanAuto(F, u, id, m, t);          // (plan 46, the Doorman) two cheap ones to open the door, the best one third
   if (typeof whAuto === 'function') v += whAuto(F, u, id, m, t);          // (plan 30) hit the Ember Whelp while its throat glows
   if (typeof nobAuto === 'function') v += nobAuto(F, u, id, m, t);          // (plan 51) he leaves if he gets bored: different skills, and something big to finish on

@@ -1301,23 +1301,8 @@ function sableGain(s) {
 }
 
 // ---------------------------------------------------------------- where they go on the map
-// (v0.63.0) Two or three of an act's plain fights (rows 1, 2, 4 and 5 then; v0.84.0: more on longer maps) become road stops; which event each one is,
-// is drawn when it's reached, from those of the act not yet met this run. Its own dice, so the map is as it was.
-function roadPlace(M, s) {
-  const act = s.act || 1;
-  if (!Object.keys(ROAD_EVENTS).some(id => { const E = ROAD_EVENTS[id]; return E.any || (E.area ? E.area === areaOf(s) : E.act === act); })) return;          // (v0.84.0: area and anywhere events too)
-  const r = makeRng((s.seed * 7477 + act * 131) >>> 0);
-  // (v0.84.0) any row but the first, the treasure's and the rest's; act 3's longest map gets one more
-  const last = mapRows(M) - 2, mid = Math.round(last / 2), more = mapRows(M) >= 12 ? 1 : 0;          // (Unknown stops may hold events too)
-  const can = Object.values(M.nodes).filter(n => n.type === 'fight' && n.row > 0 && n.row < last && n.row !== mid);
-  for (let k = 2 + more + (r() < 0.4 ? 1 : 0); k > 0 && can.length; k--) {
-    const n = can.splice(Math.floor(r() * can.length), 1)[0];
-    n.type = 'event'; n.road = true;
-    if (!M.unknownPut) { M.unknownPut = true; n.type = 'unknown'; n.road = false; }          // (v0.84.0) the first of them is an Unknown stop (it may be an event still)
-    // never two side by side on one row
-    for (let i = can.length - 1; i >= 0; i--) if (can[i].row === n.row) can.splice(i, 1);
-  }
-}
+// The event stops are dealt out with the rest of the map (mapKinds, js/run.js). Which event each one is, is drawn when it's reached,
+// from those that fit the act and haven't been met yet this run.
 // (v0.84.0) an event fits an act when it is that act's (act: a number), its area's (area: 1 or 2), or anyone's
 // (any: true); once: met in one run at most, ever only once a save (Bank.story.ev_<id>)
 function roadFits(s, id) {

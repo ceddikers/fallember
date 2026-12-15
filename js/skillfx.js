@@ -595,7 +595,7 @@ const HeroFx = {
     // fire the user approved). Heavier blows burn taller. The ultimate's cuts burn as they land instead.
     if (!own && !V.artOf(a.actor).caster && !m.ranged) a.blows.forEach((b, i) => {
       const d = b.def;
-      if (d.ult || !d.slash || !due('fire' + i, b.L - 0.05)) return;
+      if (d.ult || !d.slash || (a.done && i >= a.bi) || !due('fire' + i, b.L - 0.05)) return;          // (2026-12-15: not a cut the string never threw: the enemy fell first)
       const path = V.bladePath(a, d);
       if (!path) return;
       const wt = d.wt || 5;

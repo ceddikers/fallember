@@ -56,7 +56,7 @@ function begin() {
   if (page === 'ash') {
     Run.start(4242); Run.s.act = 4; party(['mage', 'duelist', 'archer', 'healer']);
     // &scene=camp: the last rest before the dragon, as the game opens it (&talk=0: the menu, the talk already heard)
-    if (Q.get('scene') === 'camp') { const s = Run.s; s.act = 6; s.map = steppeFirstMap(HILLS_STOPS); s.at = '8,1.5'; if (Q.get('talk') === '0') Bank.story.campActNight = true; Bank.story.campFirst = Bank.story.campNight = true; App.screen = 'run'; RunUI.open('rest'); if (Q.get('talk') !== '0') CampTalk.arrive(s); out.talk = CampTalk.on; return; }
+    if (Q.get('scene') === 'camp') { const s = Run.s; s.act = 6; s.map = steppeFirstMap(HILLS_STOPS); s.at = '8,2'; if (Q.get('talk') === '0') Bank.story.campActNight = true; Bank.story.campFirst = Bank.story.campNight = true; App.screen = 'run'; RunUI.open('rest'); if (Q.get('talk') !== '0') CampTalk.arrive(s); out.talk = CampTalk.on; return; }
     Cutscene.play(Q.get('scene') || 'ashMask', () => { ended = 'end'; });
   }
   SC = Cutscene.anim;

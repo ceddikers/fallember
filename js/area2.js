@@ -137,55 +137,68 @@ function bondsBegin() {
 // (The road stop is "The ash figure" (js/area2-events.js). The elite is the act's elite pool until the Ember Smith,
 // plan 27 step 2.)
 const STEPPE_STOPS = [
-  [0, 'fight', { name: 'Two Ash Jackals', kinds: ['jackal', 'jackal'] }],
-  [1, 'event', 'ashFigure'],
-  [2, 'rest'],
-  [3, 'fight', { name: 'Jackal and Beetle', kinds: ['beetle', 'jackal'] }],
-  [4, 'fight', { name: 'An Ashwalker', kinds: ['ashwalker'] }],
-  [5, 'shop'],
-  [6, 'elite', { name: 'The Ember Smith', kinds: ['smith'] }],          // (plan 27 step 2; the act's pool if he isn't drawn)
-  [7, 'rest'],
+  [0, 2, 'fight', { name: 'Two Ash Jackals', kinds: ['jackal', 'jackal'] }],
+  [1, 2, 'event', 'ashFigure'],
+  [2, 2, 'rest'],
+  [3, 1, 'fight', { name: 'Jackal and Beetle', kinds: ['beetle', 'jackal'] }],
+  [3, 2, 'event'],
+  [3, 3, 'fight'],
+  [4, 1, 'fight', { name: 'An Ashwalker', kinds: ['ashwalker'] }],
+  [4, 2, 'treasure'],
+  [4, 3, 'unknown'],
+  [5, 1, 'shop'],
+  [5, 2, 'event'],
+  [5, 3, 'well'],
+  [6, 1, 'elite', { name: 'The Ember Smith', kinds: ['smith'] }],          // (plan 27 step 2; the act's pool if he isn't drawn)
+  [6, 3, 'fight'],
+  [7, 2, 'rest'],
 ];
 // (2026-12-10, plan 27 step 6) the Storm Ridge the first time: two kites (Static, lightly), Rods on the Hill, a ram,
 // a rest for bond talks, a Rod Bearer and a kite (the first planted rods), the Gleaners' ash camp, the act's elite (the
 // Storm Dancer, js/foes/dancer*.js), then shop and rest before the Hunter's nest.
 const RIDGE_STOPS = [
-  [0, 'fight', { name: 'Two Storm Kites', kinds: ['kite', 'kite'] }],
-  [1, 'event', 'rods'],
-  [2, 'fight', { name: 'A Thunder Ram', kinds: ['ram'] }],
-  [3, 'rest'],
-  [4, 'fight', { name: 'Rod Bearer and Kite', kinds: ['rodbearer', 'kite'] }],
-  [5, 'event', 'ashCamp'],
-  [6, 'elite', { name: 'The Storm Dancer', kinds: ['stormdancer'] }],          // (plan 25 2.2, js/foes/dancer*.js; the act's pool if she isn't drawn)
-  [7, 'shop'],
-  [8, 'rest'],
+  [0, 2, 'fight', { name: 'Two Storm Kites', kinds: ['kite', 'kite'] }],
+  [1, 2, 'event', 'rods'],
+  [2, 1, 'fight', { name: 'A Thunder Ram', kinds: ['ram'] }],
+  [2, 2, 'event'],
+  [2, 3, 'unknown'],
+  [3, 2, 'rest'],
+  [4, 1, 'fight', { name: 'Rod Bearer and Kite', kinds: ['rodbearer', 'kite'] }],
+  [4, 2, 'treasure'],
+  [4, 3, 'fight'],
+  [5, 2, 'event', 'ashCamp'],
+  [6, 1, 'elite', { name: 'The Storm Dancer', kinds: ['stormdancer'] }],          // (plan 25 2.2, js/foes/dancer*.js; the act's pool if she isn't drawn)
+  [6, 2, 'fight'],
+  [6, 3, 'smith'],
+  [7, 1, 'shop'],
+  [7, 2, 'event'],
+  [7, 3, 'fight'],
+  [8, 2, 'rest'],
 ];
 // (2026-12-12, plan 27 step 9) the Ember Hills the first time: a whelp and a kite, the whelp in the helmet, the first
 // Brazier Bearer (feeding a whelp), a rest for bond talks, the procession, a Bearer and a ram, the Brood Tamer and her
 // drake, then shop and rest: the night before the dragon.
 const HILLS_STOPS = [
-  [0, 'fight', { name: 'Whelp and Kite', kinds: ['whelp', 'kite'] }],
-  [1, 'event', 'helmet'],
-  [2, 'fight', { name: 'Brazier Bearer and Whelp', kinds: ['whelp', 'brazier'] }],
-  [3, 'rest'],
-  [4, 'event', 'procession'],
-  [5, 'fight', { name: 'Brazier Bearer and Ram', kinds: ['ram', 'brazier'] }],          // (the plan had two Bearers: the procession may just have been that fight)
-  [6, 'elite', { name: 'The Brood Tamer', kinds: ['drake', 'tamer'] }],          // (plan 25 2.3; the act's pool if they aren't drawn)
-  [7, 'shop'],
-  [8, 'rest'],
+  [0, 2, 'fight', { name: 'Whelp and Kite', kinds: ['whelp', 'kite'] }],
+  [1, 2, 'event', 'helmet'],
+  [2, 1, 'fight', { name: 'Brazier Bearer and Whelp', kinds: ['whelp', 'brazier'] }],
+  [2, 2, 'unknown'],
+  [2, 3, 'fight'],
+  [3, 2, 'rest'],
+  [4, 2, 'event', 'procession'],
+  [5, 1, 'fight', { name: 'Brazier Bearer and Ram', kinds: ['ram', 'brazier'] }],          // (the plan had two Bearers: the procession may just have been that fight)
+  [5, 2, 'treasure'],
+  [5, 3, 'event'],
+  [6, 1, 'elite', { name: 'The Brood Tamer', kinds: ['drake', 'tamer'] }],          // (plan 25 2.3; the act's pool if they aren't drawn)
+  [6, 2, 'fight'],
+  [6, 3, 'smith'],
+  [7, 1, 'shop'],
+  [7, 2, 'event'],
+  [7, 3, 'fight'],
+  [8, 2, 'rest'],
 ];
-function steppeFirstMap(STOPS = STEPPE_STOPS) {
-  const nodes = {}, edges = {}, rows = STOPS.length + 1;
-  for (const [row, type, enc] of STOPS) {
-    const n = { id: row + ',1.5', row, c: 1.5, type };
-    if (type === 'event') { n.road = true; n.event = enc; }
-    else if (enc && enc.kinds.every(k => KITS[k] && ART[KITS[k].art])) n.enc = enc;
-    nodes[n.id] = n;
-  }
-  for (const n of Object.values(nodes)) { const nx = (n.row + 1) + ',1.5'; edges[n.id] = [nodes[nx] ? nx : (rows - 1) + ',b']; }
-  nodes[(rows - 1) + ',b'] = { id: (rows - 1) + ',b', row: rows - 1, c: 1.5, type: 'boss' };
-  return { nodes, edges, rows };
-}
+// (2026-12-15) each of the three forks now: the stops that teach something new or tell the story are still on every road (mapSet, js/run.js)
+const steppeFirstMap = (STOPS = STEPPE_STOPS) => mapSet(STOPS);
 if (typeof actMap === 'function') {
   const am0 = actMap;
   actMap = function (s) {

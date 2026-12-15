@@ -16,8 +16,6 @@
   const idx = Q.has('idx') ? +Q.get('idx') + done.length : done.length, SEED = 1000 * Math.round(SKILL * 100) + idx + 1;
 
   Store.canWrite = false;
-  // (v0.84.0) &oldmap=1: every act on act 1's map size and without the new stops, to compare against
-  if (Q.get('oldmap') === '1') { MAP_SIZE[2] = MAP_SIZE[3] = MAP_SIZE[1]; mapExtras = () => {}; }
   Settings.music = false; Settings.sound = false; if ('sfxVol' in Settings) Settings.sfxVol = 0;
   // fights are never drawn; the game's own clock never runs
   render = () => {};
@@ -29,7 +27,7 @@
   window.addEventListener('error', e => R.errs.push(String(e.message) + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
   const key = code => { padSend('keydown', code); padSend('keyup', code); };
   // (plan 36) a view error must not end a run that is never drawn: note it once and go on
-  const vOn = View.on; View.on = function (e) { try { return vOn.call(this, e); } catch (err) { const m = 'view: ' + err.message + ' on ' + e.type + (e.unit ? ' ' + e.unit.kind + '#' + e.unit.id + '/' + (App.F ? App.F.units.length : '?') + ' ' + (App.F && App.F.def ? App.F.def.name : '') : ''); if (!R.errs.includes(m)) R.errs.push(m); } };
+  const vOn = View.on; View.on = function (e) { try { return vOn.call(this, e); } catch (err) { const m = 'view: ' + err.message + ' @' + String(err.stack).split('\n').slice(1, 3).map(q => q.replace(/^.*\/js\//, '').replace(/[()]/g, '')).join(' < ') + (e.act && e.act.actor ? ' ' + e.act.id + ' by ' + e.act.actor.kind : '') + ' on ' + e.type + (e.unit ? ' ' + e.unit.kind + '#' + e.unit.id + '/' + (App.F ? App.F.units.length : '?') + ' ' + (App.F && App.F.def ? App.F.def.name : '') : ''); if (!R.errs.includes(m)) R.errs.push(m); } };
   let state = '', since = 0, lastKey = 0, BF = null, B = null, fightAt = 0, ended = false;
 
   const CAMP = window.AUTORUN_CAMP || null;          // (&area=2: tools/autorun-area2.js, several runs to a record)
@@ -40,7 +38,7 @@
     const s = Run.s || {};
     R.result = why || s.result || '?'; R.act = s.act || 1; R.n = s.n; R.wall = Math.round((Date.now() - R.t0) / 1000);
     R.lv = Object.fromEntries(Object.entries(Bank.lv || {}).map(([k, v]) => [k, v.lv]));
-    R.party = (s.party || []).map(p => p.kind); R.boons = (s.boons || []).length; R.gold = s.gold;
+    R.party = (s.party || []).map(p => p.kind); R.boons = (s.boons || []).length; R.anyGot = (s.boons || []).filter(e => BOONS[boonId(e)] && BOONS[boonId(e)].any); R.gold = s.gold;
     const all = store(); all.push(R); localStorage.setItem(KEY, JSON.stringify(all));
     document.title = 'autorun ' + TAG + ' ' + all.length + '/' + N;
     setTimeout(() => location.reload(), 50);
@@ -109,6 +107,8 @@
       if (i >= 0) RunUI.sel = i;
     }
     // (v0.84.0) at a Smith: temper the first piece if there's gold for it, else leave; at a Well, drink when hurt
+    // (2026-12-15) a general boon on offer: the bot takes it, for the first fighter who can hold it (js/boons-any.js)
+    if (App.screen === 'run' && RunUI.mode === 'reward' && Run.s && RunUI.reward && !RunUI.reward.whoFor && !RunUI.reward.anyBot) { const i = RunUI.rows().findIndex(r => r.boon && boonWho(r.boon) === 'any'); if (i >= 0) { RunUI.reward.anyBot = true; RunUI.sel = i; } }
     if (App.screen === 'run' && RunUI.mode === 'smith' && Run.s) { const rows = RunUI.rows(); RunUI.sel = rows[0] && rows[0].price && Run.s.gold >= rows[0].price ? 0 : rows.length - 1; }
     if (App.screen === 'run' && RunUI.mode === 'well' && Run.s) { const rows = RunUI.rows(), s = Run.s, fr = [s.hp / s.hpMax, ...(s.party || []).map(p => p.hp / p.hpMax)], frac = fr.reduce((a, b) => a + b, 0) / fr.length; RunUI.sel = frac < 0.7 ? rows.findIndex(r => /^Drink/.test(r.label)) : 0; }
     // (plan 44) Six-Shot's five cups: hold, and let go about at the mark, as far off it as this player's presses are

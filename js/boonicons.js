@@ -291,7 +291,8 @@ function boonIconPixels(id) {
   // its bounds, to centre it
   let x0 = W0, x1 = -1, y0 = H0, y1 = -1;
   for (let y = 0; y < H0; y++) for (let x = 0; x < W0; x++) if (at(x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  const N = BOON_ICON_W - 1, ox = Math.floor((N - (x1 - x0 + 1)) / 2) - x0, oy = Math.floor((N - (y1 - y0 + 1)) / 2) - y0;
+  // (2026-12-15) on the box's middle pixel (9 of 19); an even-width shape leans half a pixel up-left, its shadow evens it out
+  const C = (BOON_ICON_W - 1) / 2, ox = Math.floor(C - (x0 + x1) / 2), oy = Math.floor(C - (y0 + y1) / 2);
   const px = [...Array(BOON_ICON_W)].map(() => Array(BOON_ICON_W).fill(null));
   const put = (x, y, c) => { if (x >= 0 && y >= 0 && x < BOON_ICON_W && y < BOON_ICON_W) px[y][x] = c; };
   const matOf = ch => (ch === 'k' ? null : BOON_LETTER[ch][0]);

@@ -109,17 +109,16 @@ EVENTS.pairMeet = {
 };
 
 // ---------------------------------------------------------------- an act's map
-// Act 1 the first time is the hand-set story map (as before). Acts 2 and 3 draw their map; the first time
+// Act 1 the first time is the hand-set story map (until the mage has joined). Acts 2 and 3 draw their map; the first time
 // through, the meeting is the second stop on every road.
 function actMap(s) {
-  if (s.act === 1) { if (!Bank.story.cleared1) return Run.storyMap(); const M1 = Run.makeMap(s.r, 1); if (typeof roadPlace === 'function') roadPlace(M1, s); return M1; }
+  if (s.act === 1) return Bank.story.cleared1 || Bank.story.metMage ? Run.makeMap(s.r, 1) : Run.storyMap();
   const M = Run.makeMap(s.r, actNo(s)), A = ACTS[s.act];
-  if (typeof roadPlace === 'function') roadPlace(M, s);          // (v0.63.0) road events (js/roadevents.js)
   // (v0.49.0) the meeting comes whenever they aren't with him yet: the first time, or again after a restart
   const kinds = A.meet === 'duelist' ? ['duelist'] : ['archer', 'healer'];
   const here = kinds.every(k => (s.party || []).some(p => p.kind === k));
   const met = kinds.every(k => Bank.story['met' + k.charAt(0).toUpperCase() + k.slice(1)]);
-  if (!here) for (const n of Object.values(M.nodes)) if (n.row === 1) { n.type = 'event'; n.road = false; n.event = A.meet === 'duelist' ? (met ? 'duelistBack' : 'duelistMeet') : (met ? 'pairBack' : 'pairMeet'); }
+  if (!here) mapGate(M, 1, { type: 'event', event: A.meet === 'duelist' ? (met ? 'duelistBack' : 'duelistMeet') : (met ? 'pairBack' : 'pairMeet') });
   return M;
 }
 

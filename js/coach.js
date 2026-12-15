@@ -90,7 +90,7 @@ const COACH = {
   // the run's own screens (Coach.runUpdate)
   map: { who: 'master', face: 'lesson', title: 'THE ROAD', run: true, pages: [
     'The road ahead. Pick a stop with the arrow keys. The lines show where you can go next.',
-    'The legend says what each stop gives. The boss waits at the top.',
+    'The legend says what each stop gives. The boss is at the far end.',
   ] },
   boons: { who: 'master', face: 'lesson', title: 'BOONS', run: true, pages: [
     'Pick one boon. It lasts until this run ends.',

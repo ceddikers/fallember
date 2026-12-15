@@ -691,6 +691,9 @@ const UNMASK_AT = 1.3, UNMASK_END = 2.45;
 const REMASK_TAIL = [[0.24, 'settle', 0.12], [0.5, 'home', 0.22], [0.8, 'mkSwing', 0.24, 'out'], [1.08, 'mkHold', 0.26], [1.26, 'mkPull', 0.16, 'in'], [1.38, 'mkFace', 0.1, 'in'], [1.74, 'mkFace', 0.3], [2.1, 'home', 0.32]];
 const REMASK_SHOW = 0.66, REMASK_AT = 1.38, REMASK_END = 2.15;
 // Every pose key of an action so far, with times on the fight clock, in order.
+// (2026-12-15) the jump back home when the enemy falls mid-string (a.hopBack, js/engine.js): a crouch where they stand, up and
+// back through the air, down at home, and up out of the landing. The poses are each fighter's own (View.hopPoses)
+const HOPBACK_TAIL = [[0.16, 'hopCrouch', 0.1], [0.34, 'hopAir', 0.18, 'out'], [0.52, 'hopLand', 0.18, 'in'], [0.76, 'hopStand', 0.22]], HOPBACK_END = 0.78;
 function actionKeys(a) {
   const m = a.move, K = [];
   const add = (t, k) => K.push({ t: t + k[0], pose: k[1], in: k[2], ease: k[3] });
@@ -707,7 +710,7 @@ function actionKeys(a) {
   // already be under way by then waits for that moment (it used to appear part done, and the pose jumped a frame)
   // (v0.63.0) a move on its own clock (m.ownClock, the Boomerang Club) has its tail from the start, after its last blow
   if (a.done && !m.ownClock) {
-    const T = a.unmask ? UNMASK_TAIL : a.remask ? REMASK_TAIL : a.cut ? m.cutTail || m.tail : m.tail;
+    const T = a.unmask ? UNMASK_TAIL : a.remask ? REMASK_TAIL : a.hopBack ? HOPBACK_TAIL : a.cut ? m.cutTail || m.tail : m.tail;
     for (const k of T) add(a.lastL + bl + (a.tailLate || 0), bl && k[1] === 'settle' ? [k[0], 'ready', k[2], k[3]] : k);
   } else if (m.ownClock && a.blows.length) for (const k of m.tail) add(a.blows[a.blows.length - 1].L, k);
   K.move = m;          // (smoothing pass) so a monster's move can turn off lag on the part it strikes with

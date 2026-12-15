@@ -41,7 +41,7 @@ if (typeof RunUI !== 'undefined') {
   };
   // and it shines
   runStopTile = function (g, type, x, y, state, o) {
-    if (type === 'moon' && state !== 'done' && state !== 'past') { const T = UIA.now(), up = RunUI.twOn ? smooth(clamp((T - RunUI.twUp - 0.4) / 1.2, 0, 1)) : 1; if (up < 0.02) return; g.save(); for (const [r, a] of [[30, 0.05], [25, 0.07], [20, 0.1]]) { g.globalAlpha = a * up * (0.8 + 0.2 * Math.sin(T * 1.6)); g.fillStyle = '#ffe4b4'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } g.globalAlpha = up; rt(g, type, x, Math.round(y + 14 * (1 - up)), state === 'chosen' || state === 'here' ? state : 'next', RunUI.twOn && state !== 'chosen' ? Object.assign({}, o, { label: 'FULL MOON', labelCol: '#ffe4b4' }) : o); g.restore(); return; }
+    if ((type === 'moon' || type === 'sec_twonight') && state !== 'done' && state !== 'past') { const T = UIA.now(), up = RunUI.twOn ? smooth(clamp((T - RunUI.twUp - 0.4) / 1.2, 0, 1)) : 1; if (up < 0.02) return; g.save(); for (const [r, a] of [[30, 0.05], [25, 0.07], [20, 0.1]]) { g.globalAlpha = a * up * (0.8 + 0.2 * Math.sin(T * 1.6)); g.fillStyle = '#ffe4b4'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } g.globalAlpha = up; rt(g, type, x, Math.round(y + 14 * (1 - up)), state === 'chosen' || state === 'here' ? state : 'next', RunUI.twOn && state !== 'chosen' ? Object.assign({}, o, { label: 'FULL MOON', labelCol: '#ffe4b4' }) : o); g.restore(); return; }
     return rt.apply(this, arguments);
   };
 }

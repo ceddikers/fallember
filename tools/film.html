@@ -421,6 +421,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/nobody4-place.js"></script>
 <script src="../js/foes/nobody4-road.js"></script>
 <script src="../js/foes/nobody4-end.js"></script>
+<script src="../js/boons-any.js"></script>
 <script>
 'use strict';
 // Films a real fight on the real stage: the press bot plays it, and frames are taken at set times of
@@ -461,6 +462,7 @@ let swapped = false;
 Stage.use(Q.get('field') || fieldFor({ enemies: F.units.filter(u => u.side === 'enemy').map(u => ({ kind: u.kind })) }, null));
 // &gilt=1: every clean sweep lays a golden Mark (to film the gold colours)
 if (Q.get("gilt") === "1") F.mods.perfectMore = 9;
+if (Q.get('copy') === '1') F.mods.copyStep = 1; if (Q.get('copyon') === '1') F.units[0].copy = true;          // (2026-12-15) &copy=1: Copy Step for the whole party (js/boons-any.js)
 // &eva=N: every enemy gets N% evasion (to film misses and the Marks wearing it down)
 if (Q.has("eva")) for (const u of F.units) if (u.side === "enemy") u.st.eva = num("eva", 0);
 if (Q.has('hpx')) for (const u of F.units) if (u.side === 'hero') u.hp = u.hpMax = Math.round(u.hpMax * num('hpx', 1));          // (&hpx=3: three times the health, to film a whole combo)

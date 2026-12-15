@@ -308,15 +308,15 @@ if (typeof actMap === 'function') {
   const act2BaseMap = actMap;
   actMap = function (s) {
     const M = act2BaseMap(s);
-    if (s.act === 2 && !Bank.story.rival1) for (const n of Object.values(M.nodes)) if (n.row === 2) { n.type = 'event'; n.road = false; n.event = 'rivalDuel'; }
+    if (s.act === 2 && !Bank.story.rival1) mapGate(M, 2, { type: 'event', event: 'rivalDuel' });
     // (2026-12-10) after the first duel he is on the road every run (the user: "guaranteed but randomly placed but by the
-    // time you make it to the boss you 100% have it"): a whole row of rows four to eight, picked at random, is him, so every
-    // way up passes him. A row of plain fights and unknowns is picked over one with a rest, a shop or an elite on it.
+    // time you make it to the boss you 100% have it"): somewhere between the fourth stop and the eighth every road comes together on him
+    // (2026-12-15: one stop, not a row of him). Of those rows, one of the two with the least on them to lose.
     if (s.act === 2 && Bank.story.rival1 && (!App.area || App.area === 1)) {
       const rr = makeRng((s.seed * 4111 + 17) >>> 0), nodes = Object.values(M.nodes), rows = [3, 4, 5, 6, 7].filter(r => nodes.some(n => n.row === r));
-      const plain = rows.filter(r => nodes.every(n => n.row !== r || n.type === 'fight' || n.type === 'unknown' || n.type === 'event'));
-      const pool = plain.length ? plain : rows, row = pool[Math.floor(rr() * pool.length)];
-      if (row != null) for (const n of nodes) if (n.row === row) { n.type = 'event'; n.road = false; n.event = 'rivalAgain'; }
+      const LOSE = { fight: 0, event: 1, unknown: 1, treasure: 9 }, worth = r => nodes.filter(n => n.row === r).reduce((a, n, i, L) => a + (LOSE[n.type] != null ? LOSE[n.type] : 2) / L.length, 0);
+      const pool = rows.sort((a, b) => worth(a) - worth(b)).slice(0, 2), row = pool[Math.floor(rr() * pool.length)];
+      if (row != null) mapGate(M, row, { type: 'event', event: 'rivalAgain' });
     }
     return M;
   };

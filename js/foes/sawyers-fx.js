@@ -162,7 +162,7 @@ function syAt(a, T, pick) {
   const p = Object.assign({}, poseAt(actionKeys(a), SY_POSES, 'idle', View.dispTime ? View.dispTime(a, T) : T)), P = pick(syAll(p)), S = View.strikeAt(a), d = View.dirOf(a.actor), fy = lerp(a.actor.y, S.y, p.adv || 0) - (p.dz || 0), v = View.of(a.actor), L = v && ART.sawyers.liftOf(p, v, T, a);
   return { x: lerp(a.actor.x, S.x, p.adv || 0) + d * P.x + (L ? L.x : 0), y: fy + P.y, fy };
 }
-const sySawNow = v => { const s = v.flip ? -1 : 1; return syAll(v.p).S.map(o => [v.x + s * o.x, v.y + (v.lift || 0) + o.y]); };
+const sySawNow = v => { const s = v.flip ? -1 : 1; return syAll(v.p || SY_POSES.idle).S.map(o => [v.x + s * o.x, v.y + (v.lift || 0) + o.y]); };
 ART.sawyers.actFx = function (V, a, t, due, dir) {
   const av = V.of(a.actor); if (!av) return;
   const id = a.id, T0 = a.t0, live = i => !(a.done && i >= a.bi), sd = k => Math.floor(T0 * 37 + k * 17) & 63, play = (n, T, o) => Sfx.play(n, Math.max(0, T - t), o), shake = (t0, amp, len = 0.12) => { V.shake = { t0, amp, dir, len }; };

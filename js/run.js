@@ -128,46 +128,147 @@ const NODE = {
   boss:     { name: 'Boss',     text: 'The end of the area.' },
 };
 
-const MAP_ROWS = 8, MAP_COLS = 4, MAP_STOPS = [13, 15];          // (v0.56.0) stops on an act's map, the boss not counted
-// (v0.84.0) maps grow through an area: act 1 as before (7 stops a road), act 2 two rows more, act 3 four
-const MAP_SIZE = { 1: { rows: 8, stops: [13, 15] }, 2: { rows: 10, stops: [16, 19] }, 3: { rows: 12, stops: [20, 23] } };
-const mapRows = M => (M && M.rows) || MAP_ROWS;
-// (v0.84.0) the new kinds of stop, on their own dice so the rest of the map is as it was: Unknown stops (what they
-// are is drawn when you step on one), an Ember Well (an ultimate ring filled, a drink, or embers) and a Smith
-// (a worn piece tempered for the run). Each takes the place of a plain fight, never two on a row.
-function mapExtras(M, r0, act) {
-  const ROWS = mapRows(M), last = ROWS - 2, mid = Math.round(last / 2), r = makeRng(Math.floor(r0() * 1e9) >>> 0);
-  // (a Well takes a spare campfire's place where it can, a Smith a second shop's: the fights stay as they were)
-  const of = t => Object.values(M.nodes).filter(n => n.type === t && n.row > 0 && n.row < last && n.row !== mid);
-  const put = (type, n, from = 1, over) => {
-    for (let k = 0; k < n; k++) {
-      const spare = over && (over === 'shop' ? Object.values(M.nodes).filter(q => q.type === 'shop').length > 1 : true) ? of(over) : [];
-      const can = (spare.length ? spare : of('fight')).filter(q => q.row >= from && !Object.values(M.nodes).some(o => o.row === q.row && o.type === type));
-      if (!can.length) return;
-      can[Math.floor(r() * can.length)].type = type;
+// ---------------------------------------------------------------- the map (made again 2026-12-15)
+// The user: "id like the map to look a bit more cohesive and have more branches to the extent of like CZN or slay the spire, not like a
+// ridiculous amount but enough that people have many options for their runs".
+// Five lanes. A road is as long as it was (MAP_SIZE rows, the boss the last); what grew is how many roads there are. Roads never cross.
+// stops: how many the map may have, the boss not counted. kinds: how many of each an average road passes, the fight it starts with, the
+// treasure halfway and the last campfire not counted. They are the old maps' own numbers, so a run is about as long and as hard;
+// whatever is left over is a fight.
+const MAP_LANES = 5;
+const MAP_SIZE = {
+  1: { rows: 8,  stops: [19, 23], walks: 6, forks: 3.6, least: 3, kinds: { elite: 0.8, shop: 0.6, rest: 0.22, well: 0.45, event: 0.65, unknown: 0.5 } },
+  2: { rows: 10, stops: [26, 31], walks: 6, forks: 4.8, least: 4, kinds: { elite: 0.95, shop: 0.64, rest: 0.22, well: 0.48, smith: 0.5, event: 0.85, unknown: 0.95 } },
+  3: { rows: 12, stops: [32, 38], walks: 6, forks: 5.8, least: 5, kinds: { elite: 1.15, shop: 0.76, rest: 0.32, well: 0.5, smith: 0.52, event: 1.3, unknown: 1.45 } },
+};
+const mapRows = M => (M && M.rows) || 8;
+
+// the roads: walkers go from the first row to the last, each a lane across at most, never over another's path. Rolled again until the map
+// has the right number of stops, enough forks on an average road, no row with a single stop, and (the user, 2026-12-15: "i want paths to
+// like have more forks too") at least Z.least forks on every road there is, with never more than two stops in a row without one
+function mapRoads(r, Z) {
+  const last = Z.rows - 2, id = (row, c) => row + ',' + c;
+  let best = null;
+  for (let tries = 0; tries < 600; tries++) {
+    const nodes = {}, edges = {};
+    const node = (row, c) => nodes[id(row, c)] || (nodes[id(row, c)] = { id: id(row, c), row, c, type: null });
+    const has = (a, b) => !!edges[a] && edges[a].includes(b);
+    const starts = []; while (starts.length < 3) { const c = Math.floor(r() * MAP_LANES); if (!starts.includes(c)) starts.push(c); }
+    for (let w = 0; w < Z.walks; w++) {
+      let c = w < 3 ? starts[w] : starts[Math.floor(r() * 3)];
+      node(0, c);
+      for (let row = 0; row < last; row++) {
+        const can = [c - 1, c, c + 1].filter(q => q >= 0 && q < MAP_LANES && !(q !== c && has(id(row, q), id(row + 1, c))));
+        const q = can[Math.floor(r() * can.length)]; node(row + 1, q);
+        const a = id(row, c), b = id(row + 1, q); if (!has(a, b)) (edges[a] = edges[a] || []).push(b);
+        c = q;
+      }
     }
-  };
-  put('unknown', act - 1, 1);          // (and one more where a road event was going to be: roadPlace, js/roadevents.js)
-  put('well', 1, 2, 'rest');
-  if (act > 1) put('smith', 1, 3, 'shop');          // (act 1 is short, and tuned as it is: no smith there)
+    const L = Object.values(nodes), width = []; for (const n of L) width[n.row] = (width[n.row] || 0) + 1;
+    // forks met on an average road: the chance of standing on each stop, times whether it forks
+    const p = {}; let forks = 1; const row0 = L.filter(n => n.row === 0); for (const n of row0) p[n.id] = 1 / row0.length;
+    for (const n of L.slice().sort((a, b) => a.row - b.row)) { const E = edges[n.id] || []; if (E.length > 1) forks += p[n.id] || 0; for (const b of E) p[b] = (p[b] || 0) + (p[n.id] || 0) / E.length; }
+    // the fewest forks any road meets, and the longest run of stops without one on any road (worked out from the top down)
+    const least = {}, still = {}, run = {};
+    for (const n of L.slice().sort((a, b) => b.row - a.row)) {
+      const E = (edges[n.id] || []).filter(b => nodes[b]), f = E.length > 1 ? 1 : 0;
+      least[n.id] = f + (E.length ? Math.min(...E.map(b => least[b])) : 0);
+      still[n.id] = f ? 0 : 1 + (E.length ? Math.max(...E.map(b => still[b])) : 0); run[n.id] = Math.max(still[n.id], ...E.map(b => run[b] || 0));
+    }
+    const fewest = Math.min(...row0.map(n => least[n.id])), longest = Math.max(...row0.map(n => run[n.id]));
+    const off = Math.max(0, Z.stops[0] - L.length, L.length - Z.stops[1]) + Math.max(0, Z.forks - forks) * 4 + width.filter(w => w < 2).length * 3 + width.filter(w => w > 4).length + Math.max(0, Z.least - fewest) * 3 + Math.max(0, longest - 2) * 2;
+    if (!best || off < best.off) best = { nodes, edges, off, p };
+    if (!off) break;
+  }
+  return best;
 }
 
-// ---------------------------------------------------------------- the scripted first run (v0.18.0, plan 07)
-// Until Area 1 has been cleared once, its map is set by hand, each stop teaching one thing in order (plan 07
-// section 2). A stop with enc fights exactly that; an event stop opens EVENTS[event]. The meeting with the
-// mage is only on it until she has been met; after that her stop is treasure.
-// (row, column, type, and what: an encounter's name and kinds, or an event's id)
-// (v0.56.0) The user: "make sure the stop before the boss is always a campfire": the rest moved from row 3 to row 6,
-// and the stops after the shrine each came up a row.
+// what each stop is: the act's kinds are dealt out, then swapped about until the map reads well. The two sides of a fork differ, the same
+// kind doesn't come twice running, elites keep their distance, and nothing hard or useless comes too early or right before the campfire
+function mapKinds(M, r, act, Z) {
+  const last = M.rows - 2, mid = Math.round(last / 2), N = Object.values(M.nodes), free = [];
+  for (const n of N) { if (n.type) continue; if (n.row === 0) n.type = 'fight'; else if (n.row === mid) n.type = 'treasure'; else if (n.row === last) n.type = 'rest'; else free.push(n); }
+  const per = free.length / (last - 2), bag = [];          // (stops on a free row, on average)
+  for (const k in Z.kinds) { const w = Z.kinds[k] * per, n = Math.max(1, Math.floor(w) + (r() < w % 1 ? 1 : 0)); for (let i = 0; i < n && bag.length < free.length; i++) bag.push(k); }
+  while (bag.length < free.length) bag.push('fight');
+  for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+  free.forEach((n, i) => { n.type = bag[i]; });
+  const kids = {}, ups = {}; for (const a in M.edges) { kids[a] = M.edges[a].map(b => M.nodes[b]); for (const b of M.edges[a]) (ups[b] = ups[b] || []).push(M.nodes[a]); }
+  const FROM = { elite: act > 1 ? 3 : 2, smith: 3, well: 2, rest: 2, shop: 2, event: 1, unknown: 1, fight: 1 }, calm = t => t === 'rest' || t === 'well';
+  const cost = n => {          // what is wrong at one stop
+    let x = 0; const t = n.type;
+    if (n.row < (FROM[t] || 0)) x += 12;
+    if (calm(t) && n.row === last - 1) x += 8;
+    for (const q of kids[n.id] || []) {
+      if (q.type === 'boss') continue;
+      if (q.type === t) x += t === 'fight' ? 0.5 : t === 'event' || t === 'unknown' ? 2.5 : 8;
+      if (calm(t) && calm(q.type)) x += 5;
+      if (t === 'elite') for (const z of kids[q.id] || []) if (z.type === 'elite') x += 5;
+      if (t === 'fight' && q.type === 'fight') for (const z of kids[q.id] || []) if (z.type === 'fight') x += 2;
+    }
+    const K = kids[n.id] || []; for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) if (K[i].type === K[j].type && K[i].row !== mid && K[i].row !== last) x += K[i].type === 'fight' ? 3 : 5;
+    return x;
+  };
+  const row = {}; for (const n of N) (row[n.row] = row[n.row] || []).push(n);
+  const rows = k => { let x = 0; const L = row[k]; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (L[i].type === L[j].type && L[i].type !== 'fight') x += 1.5; return x; };
+  const total = () => { let x = 0; for (const n of N) if (n.type !== 'boss') x += cost(n); for (const k in row) if (+k !== mid && +k < last) x += rows(k); return x; };
+  let now = total();
+  for (let i = 0; i < 900 && now > 0; i++) {
+    const a = free[Math.floor(r() * free.length)], b = free[Math.floor(r() * free.length)]; if (a.type === b.type) continue;
+    [a.type, b.type] = [b.type, a.type]; const x = total();
+    if (x <= now + (i < 300 ? r() * 2 : 0)) now = x; else [a.type, b.type] = [b.type, a.type];
+  }
+  for (const n of free) if (n.type === 'event') n.road = true;
+}
+
+// One stop in place of a whole row: every road goes through it (a meeting, the rival). what: { type, event, ... }
+function mapGate(M, row, what) {
+  const old = Object.values(M.nodes).filter(n => n.row === row && n.type !== 'boss'), ids = old.map(n => n.id), n = Object.assign({ id: row + ',2', row, c: 2 }, what);
+  const out = []; for (const a of ids) for (const b of M.edges[a] || []) if (!out.includes(b)) out.push(b);
+  for (const a of ids) { delete M.nodes[a]; delete M.edges[a]; }
+  for (const a in M.edges) if (M.edges[a].some(b => ids.includes(b))) M.edges[a] = [n.id];
+  M.nodes[n.id] = n; M.edges[n.id] = out.sort((a, b) => M.nodes[a].c - M.nodes[b].c); n.gate = true;
+  return n;
+}
+
+// A map set by hand: [row, lane, type, what]. what: an encounter (fought exactly), or an event's id. A stop with neither draws from the
+// act like any other. A row with one stop is passed by every road; between two wider rows each stop leads to the lanes beside it.
+function mapSet(STOPS, o = {}) {
+  const M = { nodes: {}, edges: {}, set: true, secrets: [] }, rows = [];
+  for (const [row, c, type, what] of STOPS) {
+    const n = { id: row + ',' + c, row, c, type };
+    if (typeof what === 'string') n.event = what;
+    else if (what && what.kinds.every(k => KITS[k] && ART[KITS[k].art])) n.enc = what;
+    if (type === 'event' && !(what && o.plain)) n.road = true;
+    M.nodes[n.id] = n; (rows[row] = rows[row] || []).push(n);
+  }
+  const link = (a, b) => { const E = M.edges[a.id] = M.edges[a.id] || []; if (!E.includes(b.id)) E.push(b.id); };
+  const boss = { id: rows.length + ',b', row: rows.length, c: 2, type: 'boss' };
+  rows.forEach((A, i) => {
+    const B = rows[i + 1] || [boss];
+    if (A.length === 1 || B.length === 1) { for (const a of A) for (const b of B) link(a, b); return; }
+    const crosses = (a, b) => A.some(x => (M.edges[x.id] || []).some(y => (x.c - a.c) * (M.nodes[y].c - b.c) < 0));
+    for (const d of [0, 1]) for (const a of A) for (const b of B) if (Math.abs(a.c - b.c) === d && !crosses(a, b)) link(a, b);
+  });
+  M.nodes[boss.id] = boss; M.rows = rows.length + 1; for (const a in M.edges) M.edges[a].sort((p, q) => M.nodes[p].c - M.nodes[q].c);
+  return M;
+}
+
+// ---------------------------------------------------------------- the first run's map (v0.18.0, plan 07)
+// Until the mage has been met, area 1's first map is set by hand, each stop teaching one thing in order (plan 07 section 2).
+// (2026-12-15) It forks from the shrine on, and it goes once she has joined: every act 1 after that is a new map.
 const STORY_STOPS = [
-  [0, 1.5, 'fight', { name: 'A Tusker', kinds: ['tusker'] }],
-  [1, 1.5, 'fight', { name: 'Two Duskwings', kinds: ['duskwing', 'duskwing'] }],
-  [2, 1.5, 'event', 'shrine'],
-  [3, 1.5, 'fight', { name: 'Tusker and Duskwing', kinds: ['tusker', 'duskwing'] }],      // (the shell fight, once its enemy is drawn: plan 07)
+  [0, 2, 'fight', { name: 'A Tusker', kinds: ['tusker'] }],
+  [1, 2, 'fight', { name: 'Two Duskwings', kinds: ['duskwing', 'duskwing'] }],
+  [2, 2, 'event', 'shrine'],
+  [3, 1, 'fight', { name: 'Tusker and Duskwing', kinds: ['tusker', 'duskwing'] }],
+  [3, 3, 'event'],
   [4, 1, 'fight', { name: 'Two Tuskers', kinds: ['tusker', 'tusker'] }],
   [4, 2, 'shop'],
-  [5, 1.5, 'elite', { name: 'Elite: the Sparring Golem', kinds: ['golem'] }],          // (v0.63.0: the Road Ogre in his place, js/foes/acts-foes.js)
-  [6, 1.5, 'rest'],
+  [4, 3, 'unknown'],
+  [5, 1, 'elite', { name: 'Elite: the Sparring Golem', kinds: ['golem'] }],          // (v0.63.0: the Road Ogre in his place, js/foes/acts-foes.js)
+  [5, 3, 'fight'],
+  [6, 2, 'rest'],          // (the stop before a boss is always a campfire)
 ];
 
 // ---------------------------------------------------------------- events (v0.18.0, plan 02 section 5)
@@ -198,92 +299,28 @@ const Run = {
     // (v0.38.0) everyone who has joined comes along: those chosen at the Gate start on the stage, the rest on the bench
     const order = partyOf().concat(ROSTER.filter(k => rosterOpen(k) && !partyOf().includes(k)));
     const party = order.map(kind => { const g = wornNowOf(kind), hp = fighterWith(kind, g).hp; return { kind, hp, hpMax: hp, gear: g }; });
-    this.s = { seed, r, map: Bank.story.cleared1 ? this.makeMap(r) : this.storyMap(), story: !Bank.story.cleared1, at: null, path: [], hp, hpMax: hp, gold: 0, boons: [], fights: 0, n: 0, result: null, gear, party,
+    this.s = { seed, r, map: Bank.story.cleared1 || Bank.story.metMage ? this.makeMap(r) : this.storyMap(), story: false, at: null, path: [], hp, hpMax: hp, gold: 0, boons: [], fights: 0, n: 0, result: null, gear, party,
       pack: {}, embers: 0, home: null,     // pack: items found this run; embers; home: what came back when it ended
       seen: {}, elites: 0, before: null }; // seen, elites: what was learned of the monsters (items.js, Bank.seen); before: home as it was when the run ended
     // (v0.47.0) area 1 is three acts (js/acts.js): the run starts at the furthest act reached, on that act's map
     if (typeof actMap === 'function') {
       const s = this.s; s.act = actStart();
       s.party = s.party.filter(p => actJoined(p.kind, s.act));          // (v0.49.0) nobody walks an act before they join in it
-      s.map = actMap(s); s.story = s.act === 1 && !Bank.story.cleared1;
+      s.map = actMap(s); s.story = !!s.map.set;
       if (typeof actVisited === 'function') actVisited(s.act);          // (v0.51.0)
     }
     if (typeof Ember !== 'undefined') Ember.start(() => RunUI.open('map')); else RunUI.open('map');          // (v0.49.0) a word from the ember first, once it has spoken
   },
 
-  // The map: four walkers climb from row 0, each step up and at most one column across; the nodes and
-  // paths they leave are the map. Every node of row 6 leads to the boss.
-  // (v0.56.0) The user: "13 to 25 is a bit much, maybe 13-15 per?": three walkers, and the walk is made again
-  // (from the same seed, so a run's map never changes) until it leaves 13 to 15 stops.
+  // An act's map (act: which of its area's three)
   makeMap(r, act = 1) {
-    // (v0.84.0) The user: "it could also scale, act 1 being 7, act 2 a bit longer, act 3 longest": MAP_SIZE by the act
-    // in its area (8, 10 or 12 rows). Act 1's walk is as it was, so its maps come out as before.
-    const Z = MAP_SIZE[act] || MAP_SIZE[1], ROWS = Z.rows, STOPS = Z.stops, last = ROWS - 2, mid = Math.round(last / 2), early = Math.floor(last / 3);
-    let nodes, edges, best = null;
-    const id = (row, c) => row + ',' + c;
-    for (let tries = 0; tries < 80; tries++) {
-      nodes = {}; edges = {};
-      const node = (row, c) => nodes[id(row, c)] || (nodes[id(row, c)] = { id: id(row, c), row, c, type: null });
-      const link = (a, b) => { (edges[a] = edges[a] || []); if (!edges[a].includes(b)) edges[a].push(b); };
-      const cols = [0, 1, 2, 3];
-      for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cols[i], cols[j]] = [cols[j], cols[i]]; }
-      for (const s of cols.slice(0, 3)) {
-        let c = s;
-        node(0, c);
-        for (let row = 0; row < ROWS - 2; row++) {
-          const nc = clamp(c + Math.floor(r() * 3) - 1, 0, MAP_COLS - 1);
-          node(row + 1, nc); link(id(row, c), id(row + 1, nc)); c = nc;
-        }
-      }
-      const n = Object.keys(nodes).length, off = n < STOPS[0] ? STOPS[0] - n : n > STOPS[1] ? n - STOPS[1] : 0;
-      if (!best || off < best.off) best = { nodes, edges, off };
-      if (!off) break;
-    }
-    nodes = best.nodes; edges = best.edges;
-    const link = (a, b) => { (edges[a] = edges[a] || []); if (!edges[a].includes(b)) edges[a].push(b); };
-    const boss = nodes[(ROWS - 1) + ',b'] = { id: (ROWS - 1) + ',b', row: ROWS - 1, c: 1.5, type: 'boss' };
-    for (const n of Object.values(nodes)) if (n.row === last) link(n.id, boss.id);
-    // what each node is
-    const pick = (row) => {
-      const x = r();
-      if (row === 0) return 'fight';
-      if (row === mid) return 'treasure';
-      if (row === last) return 'rest';
-      // (v0.84.0) a longer map's middle is more fights and fewer campfires (its Unknowns, Wells and events add the rest)
-      if (ROWS > 8) return row <= early ? (x < 0.7 ? 'fight' : x < 0.8 ? 'elite' : x < 0.92 ? 'shop' : 'rest') : (x < 0.6 ? 'fight' : x < 0.8 ? 'elite' : x < 0.92 ? 'shop' : 'rest');
-      if (row <= early) return x < 0.62 ? 'fight' : x < 0.74 ? 'elite' : x < 0.87 ? 'shop' : 'rest';
-      return x < 0.5 ? 'fight' : x < 0.75 ? 'elite' : x < 0.88 ? 'shop' : 'rest';
-    };
-    for (const n of Object.values(nodes)) if (!n.type) n.type = pick(n.row);
-    // at least one elite and one shop in the middle rows
-    const midRows = Object.values(nodes).filter(n => n.row > mid && n.row < last);
-    if (!midRows.some(n => n.type === 'elite')) midRows[0].type = 'elite';
-    if (!Object.values(nodes).some(n => n.type === 'shop')) (midRows.filter(n => n.type !== 'elite').pop() || midRows[midRows.length - 1]).type = 'shop';          // (v0.56.0: never over the only elite)
-    // no elite at row 1, and the same kind not twice running on a path where it can be helped
-    for (const n of Object.values(nodes)) if (n.row === 1 && n.type === 'elite') n.type = 'fight';
-    // (v0.84.0) a longer map keeps its elites spread out: one within two rows after another becomes a fight
-    if (ROWS > 8) for (const n of Object.values(nodes).sort((a, b) => a.row - b.row)) if (n.type === 'elite' && Object.values(nodes).some(q => q.type === 'elite' && q.row < n.row && q.row >= n.row - 2)) n.type = 'fight';
-    const M = { nodes, edges, rows: ROWS };
-    mapExtras(M, r, act);
+    const Z = MAP_SIZE[act] || MAP_SIZE[1], R = mapRoads(r, Z), M = { nodes: R.nodes, edges: R.edges, rows: Z.rows };
+    const boss = { id: (Z.rows - 1) + ',b', row: Z.rows - 1, c: 2, type: 'boss' }, tops = Object.values(M.nodes).filter(n => n.row === Z.rows - 2);
+    M.nodes[boss.id] = boss; for (const n of tops) M.edges[n.id] = [boss.id]; for (const a in M.edges) M.edges[a].sort((p, q) => M.nodes[p].c - M.nodes[q].c);
+    mapKinds(M, r, act, Z);
     return M;
   },
-
-  // The scripted first run's map (STORY_STOPS): each row joins every stop of the row above to every stop of
-  // the row below, and the last row to the boss.
-  storyMap() {
-    const nodes = {}, edges = {};
-    for (const [row, c, type, what] of STORY_STOPS) {
-      const n = { id: row + ',' + c, row, c, type };
-      if (type === 'event') { if (Bank.story.metMage && what === 'shrine') n.type = 'treasure'; else n.event = what; }
-      else if (what) n.enc = what;
-      nodes[n.id] = n;
-    }
-    const all = Object.values(nodes);
-    for (const a of all) for (const b of all) if (b.row === a.row + 1) (edges[a.id] = edges[a.id] || []).push(b.id);
-    nodes['7,b'] = { id: '7,b', row: 7, c: 1.5, type: 'boss' };
-    for (const a of all) if (a.row === MAP_ROWS - 2) (edges[a.id] = edges[a.id] || []).push('7,b');
-    return { nodes, edges, rows: MAP_ROWS };
-  },
+  storyMap() { const M = mapSet(STORY_STOPS, { plain: true }); if (Bank.story.metMage) { const n = M.nodes['2,2']; n.type = 'treasure'; delete n.event; } return M; },
   // Someone joins the run, at full health, and for good (Bank.story).
   join(kind) {
     const s = this.s;
@@ -314,7 +351,7 @@ const Run = {
   // Where the hero can go next.
   next() {
     const s = this.s;
-    if (!s.at) return Object.values(s.map.nodes).filter(n => n.row === 0);
+    if (!s.at) return Object.values(s.map.nodes).filter(n => n.row === 0).sort((a, b) => a.c - b.c);          // (from the top down, as the arrows go)
     return (s.map.edges[s.at] || []).map(id => s.map.nodes[id]);
   },
   node(id) { return this.s.map.nodes[id]; },
@@ -364,7 +401,7 @@ const Run = {
   draw(who, tier2, taken = []) {
     const s = this.s, ent = id => (who ? id + '@' + who : id);
     const max = id => (typeof boonMax === 'function' ? boonMax(id) : BOONS[id].set || BOONS[id].tier === 2 ? 1 : 2);
-    const pool = Object.keys(BOONS).filter(id => !BOONS[id].gone && !BOONS[id].sable && !BOONS[id].own && !BOONS[id].keep && !BOONS[id].pair && !!BOONS[id].party === !who && (!who || boonFor(id, who)))
+    const pool = Object.keys(BOONS).filter(id => !BOONS[id].gone && !BOONS[id].sable && !BOONS[id].own && !BOONS[id].keep && !BOONS[id].pair && !BOONS[id].any && !!BOONS[id].party === !who && (!who || boonFor(id, who)))
       .filter(id => this.owns(ent(id)) < max(id) && !taken.some(t => t.split('@')[0] === id))          // (v0.86.0, plan 34) one boon never offered twice in a pick, for two fighters          // (plan 35) up to its last level
       .filter(id => !(BOONS[id].all || (who === null && /coverCall|grief/.test(id))) || (s.party || []).length);
     // (plan 35) a fighter's signature boons come up often (two times in five when one is left to take or to raise), and
@@ -659,7 +696,10 @@ const RunUI = {
   // the choices on the current screen: { label, sub, ok, act }
   rows() {
     const s = Run.s;
-    if (this.mode === 'reward') return this.reward.boons.map(id => ({ boon: id, act: () => { Run.gain(id); const R = this.reward, nx = R.again && R.again(); if (nx && nx.length) { R.again = null; R.boons = nx; this.open('reward'); return; } this.open('map'); } }))          // (plan 51: again, a second pick)
+    // (2026-12-15) a general boon taken: who gets it (js/boons-any.js)
+    if (this.mode === 'reward' && (this.reward.whoFor || this.reward.copyFor)) return anyRows(this);          // (2026-12-15) a general boon taken: who gets it (js/boons-any.js)
+    if (this.mode === 'reward') { this.reward.taken = this.reward.taken || (e => { Run.gain(e); const R = this.reward, nx = R.again && R.again(); if (nx && nx.length) { R.again = null; R.boons = nx; this.open('reward'); return; } this.open('map'); }); }
+    if (this.mode === 'reward') return this.reward.boons.map(id => ({ boon: id, act: () => { if (boonWho(id) === 'any') { this.reward.whoFor = boonId(id); this.sel = Math.max(0, anyRows(this).findIndex(r => r.ok)); Sfx.play('ui'); return; } Run.gain(id); const R = this.reward, nx = R.again && R.again(); if (nx && nx.length) { R.again = null; R.boons = nx; this.open('reward'); return; } this.open('map'); } }))          // (plan 51: again, a second pick)
       .concat([{ label: 'Take nothing', act: () => this.open('map') }]);
     if (this.mode === 'shop') return this.shop.map(id => ({ boon: id, price: boonPrice(id), ok: Run.owns(id) < boonMaxOf(id),
       act: () => { const p = boonPrice(id); if (s.gold < p) return this.no('Not enough gold'); s.gold -= p; Run.gain(id); this.shop = this.shop.filter(b => b !== id); this.sel = 0; } }))
@@ -716,6 +756,8 @@ const RunUI = {
   // over the choices on each screen with a limit
   rule() {
     const s = Run.s, m = this.mode;
+    if (m === 'reward' && this.reward.copyFor) return 'Pick the boon to copy for ' + KITS[this.reward.copyFor].name;
+    if (m === 'reward' && this.reward.whoFor) return 'Pick who gets ' + BOONS[this.reward.whoFor].name + '. Each fighter can hold it once';
     if (m === 'reward') return 'Choose one boon, or take nothing. Then on to the map';
     const talk = m === 'rest' && typeof CampTalk !== 'undefined' && s && CampTalk.canTalk(s);
     const arts = m === 'rest' && s && runArtsChoice(s), free = arts && talk ? '. Skills and Talk are free' : arts ? '. Skills are free' : talk ? '. Talking is free' : '';
@@ -804,11 +846,17 @@ const RunUI = {
   // ---- drawing (plan 40: the new interface, docs/ui-kit.md; the shared pieces are in js/ui2-run.js)
   // where a stop sits on the road's sheet: by its row from the left, by its column up and down (v0.84.0: a longer act's
   // sheet is wider than the window, and scrolls by camY, which now runs sideways)
-  nodeXY(n) { if (!n) return { x: MAP_X0, y: MAP_CY }; return { x: MAP_X0 + (n.type === 'boss' ? mapRows(Run.s.map) : n.row + 1) * MAP_COL_W, y: Math.round(n.type === 'boss' ? MAP_CY : MAP_CY + (n.c - this.mapMid()) * this.mapGap()) }; },
+  // (2026-12-15) and a pixel or two off the grid, each its own way: places along a road, but neat (the user: "maintain neatness too")
+  nodeXY(n) {
+    if (!n) return { x: MAP_X0, y: MAP_CY };
+    if (n.type === 'boss') return { x: MAP_X0 + mapRows(Run.s.map) * mapCol(Run.s.map) + MAP_BOSS_W, y: MAP_CY };
+    const q = n.gate || n.type === 'moon' ? 0 : 1, sd = Run.s.seed + (Run.s.act || 1) * 17, jx = Math.round((hash2(n.row * 7 + 1, n.c * 13, sd) - 0.5) * 4) * q, jy = Math.round((hash2(n.row * 11, n.c * 5 + 3, sd) - 0.5) * 5) * q;
+    return { x: MAP_X0 + (n.row + 1) * mapCol(Run.s.map) + jx, y: Math.round(MAP_CY + (n.c - this.mapMid()) * this.mapGap()) + jy };
+  },
   // the columns' spread up and down, fitted to the window (a wide act's roads have more of them)
   mapSpan() { const M = Run.s.map; if (this.spanM === M) return this.span; let lo = 1e9, hi = -1e9; for (const n of Object.values(M.nodes)) if (n.type !== 'boss' && n.c != null) { lo = Math.min(lo, n.c); hi = Math.max(hi, n.c); } this.spanM = M; return (this.span = lo > hi ? [1.5, 1.5] : [lo, hi]); },
   mapMid() { const S = this.mapSpan(); return (S[0] + S[1]) / 2; },
-  mapGap() { const S = this.mapSpan(); return Math.min(MAP_GAP, 150 / Math.max(1, S[1] - S[0])); },
+  mapGap() { const S = this.mapSpan(); return Math.min(MAP_GAP, 166 / Math.max(1, S[1] - S[0])); },
   camY: 0, camKey: null, lookY: null,
   // (v0.84.0) The user: "add scrolling to view the whole map if the player wants": the wheel, Page Up and Page Down
   // look over it, Home shows the start and End the boss; choosing (arrows, a stop) brings the view back
@@ -826,7 +874,7 @@ const RunUI = {
   // (v0.84.0) how far along the road the walk is, eased (0 to 1)
   walkK() { const T = this.travel; if (!T) return 0; const x = clamp((App.wall - T.t0) / T.walk, 0, 1); return x * x * (3 - 2 * x); },
   // what a stop shows itself as: an Unknown keeps its mark until it is turned over on the way to it
-  shownType(n) { const s = Run.s, T = this.travel; return n.was && !n.shown && !s.path.includes(n.id) && !(T && T.n === n) ? n.was : n.type; },
+  shownType(n) { const s = Run.s, T = this.travel; return n.was && !n.shown && !s.path.includes(n.id) && !(T && T.n === n) ? n.was : (typeof secLook === 'function' ? secLook(n, n.type) : n.type); },          // (2026-12-15: an optional boss fought before has its own icon, js/secretbosses.js)
   // who may be met at a stop (the act's foes for its kind; an elite not met yet on this run; a set fight exactly)
   mayMeet(n) {
     const s = Run.s, P = t => (typeof actPool === 'function' ? actPool(s, t) : ENCOUNTERS[t]);
@@ -928,72 +976,61 @@ const RunUI = {
     if (D && D.moved && this.lookY != null) this.camY = want;
     else if (App.wall > (this.camHold || 0)) this.camY += (want - this.camY) * (1 - Math.exp(-dt * (this.lookY != null ? 12 : s.at || this.camY < want + 2 ? 7 : 2.2)));
     const cx = Math.round(this.camY), SX = p => MAPV.x + p.x - cx;
-    r2Ground(actOf(s).name.toUpperCase().replace(/^THE /, ''), open, { wordX: 250, wordY: 34, veil: 'rgba(11,8,9,0.45)' });
+    r2Ground('', open, { band: false, veil: 'rgba(11,8,9,0.34)' });
+    // the sheet the map is on: the field shows through it, darker, with a hairline along the top
+    g.fillStyle = 'rgba(12,8,12,0.58)'; g.fillRect(0, MAPV.y, UW, UH - MAPV.y); for (let i = 0; i < 10; i++) { g.fillStyle = `rgba(12,8,12,${(0.055 * (10 - i)).toFixed(3)})`; g.fillRect(0, MAPV.y - 1 - i, UW, 1); }
     // everything still reachable through the chosen stop stays lit, the rest dims (planning ahead, as in Slay the Spire)
     const reach = new Set();
     if (cur) { const q = [cur.id]; while (q.length) { const id = q.pop(); if (reach.has(id)) continue; reach.add(id); for (const b of M.edges[id] || []) q.push(b); } }
     g.save(); g.beginPath(); g.rect(MAPV.x, MAPV.y - 14, MAPV.w, MAPV.h + 14); g.clip();
-    // the roads: the route walked in ember, the road to the chosen stop burning like a fuse toward it, the other open
-    // roads warm, the ones ahead dotted (v0.84.0: on the walk, the ember follows the hero down it)
+    const row0 = s.at && M.nodes[s.at] ? M.nodes[s.at].row : -1, kinds = new Set(), labels = [];
+    // the roads (mapRoadDraw, js/runmap.js): the route walked in ember, the road to the chosen stop burning toward it, the other open roads
+    // warm, the ones ahead dashed; the ones the chosen stop can't reach go dark, and are drawn first (on the walk, the ember follows him)
+    const ROADS = [], seed = s.seed, road = (a, b, look, k) => ROADS.push({ a, b, look, k });
     for (const a in M.edges) for (const b of M.edges[a]) {
-      const A = XY(M.nodes[a]), B = XY(M.nodes[b]), x0 = SX(A), x1 = SX(B);
-      if (Math.max(x0, x1) < -10 || Math.min(x0, x1) > MAPV.x + MAPV.w + 10) continue;
-      const taken = s.path.includes(a) && s.path.includes(b) && s.path.indexOf(b) === s.path.indexOf(a) + 1;
-      const walking = T && a === T.from && b === T.n.id, lit = !T && a === s.at && cur && b === cur.id, openR = !T && a === s.at, ahead = reach.has(a) && reach.has(b);
-      const L = Math.hypot(x1 - x0, B.y - A.y);
-      for (let q = 0; q < L; q++) {
-        const x = Math.round(x0 + (x1 - x0) * q / L), y = Math.round(A.y + (B.y - A.y) * q / L);
-        if (taken || (walking && q <= wk * L)) { g.fillStyle = HOT[3]; g.fillRect(x, y, 2, 2); }
-        else if (lit || walking) { g.fillStyle = (((q - w * 40) % 12) + 12) % 12 < 6 ? HOT[0] : HOT[2]; g.fillRect(x, y, 2, 2); }
-        else if (q % 4 < 2) { g.fillStyle = openR ? '#a85a38' : ahead ? '#8a7068' : reach.size ? '#3a2c2c' : '#6a5450'; g.fillRect(x, y, 1, 1); }
-      }
+      const taken = s.path.includes(a) && s.path.includes(b) && s.path.indexOf(b) === s.path.indexOf(a) + 1, walking = T && a === T.from && b === T.n.id;
+      road(XY(M.nodes[a]), XY(M.nodes[b]), taken ? 'taken' : walking || (!T && a === s.at && cur && b === cur.id) ? 'lit' : !T && a === s.at ? 'next' : reach.has(a) && reach.has(b) ? 'far' : M.nodes[a].row <= row0 ? 'past' : 'dim', walking ? wk : 0);
     }
-    // the start: where the hero stands before the first stop, and the roads from it to the first stops
+    for (const n of Object.values(M.nodes)) if (n.row === 0 && n.type !== 'boss') { const walking = T && !T.from && T.n === n; road(XY(null), XY(n), s.path[0] === n.id ? 'taken' : walking || (!T && !s.at && cur === n) ? 'lit' : !s.at && !T ? 'next' : 'past', walking ? wk : 0); }
+    const ORD = { past: 0, dim: 0, far: 1, next: 2, taken: 3, lit: 4 };
+    for (const R of ROADS.sort((p, q) => ORD[p.look] - ORD[q.look])) if (R.b.x - cx > -20 && R.a.x - cx < MAPV.w + 20) mapRoadDraw(g, mapRoadOf(R.a, R.b, seed), cx - MAPV.x, R.look, R.k);
+    // the start: where the hero stands before the first stop
     { const S0 = XY(null), x0 = SX(S0);
-      for (const n of Object.values(M.nodes)) if (n.row === 0 && n.type !== 'boss') {
-        const B = XY(n), x1 = SX(B), L = Math.hypot(x1 - x0, B.y - S0.y), taken = s.path[0] === n.id, walking = T && !T.from && T.n === n, lit = !T && !s.at && cur === n;
-        for (let q = 14; q < L; q++) {
-          const x = Math.round(x0 + (x1 - x0) * q / L), y = Math.round(S0.y + (B.y - S0.y) * q / L);
-          if (taken || (walking && q <= wk * L)) { g.fillStyle = HOT[3]; g.fillRect(x, y, 2, 2); }
-          else if (lit || walking) { g.fillStyle = (((q - w * 40) % 12) + 12) % 12 < 6 ? HOT[0] : HOT[2]; g.fillRect(x, y, 2, 2); }
-          else if (q % 4 < 2 && !s.at) { g.fillStyle = '#a85a38'; g.fillRect(x, y, 1, 1); }
-        }
-      }
       if (!s.at && !T) runStopTile(g, 'fight', x0, S0.y, 'here', { label: 'YOU', labelCol: HOT[1] });
-      else { g.fillStyle = s.at ? '#4a3c3a' : HOT[3]; g.fillRect(x0 - 3, S0.y - 3, 6, 6); uiText('START', x0, S0.y + 14, { color: HY.faint, align: 'center', edge: 'line' }); }
+      else { slab(g, x0 - 6, S0.y - 5, 10, 10, 2, s.at || T ? HOT[3] : '#4a3c3a'); slab(g, x0 - 4, S0.y - 3, 6, 6, 1, '#120d0e'); mapLabel(g, 'START', x0, S0.y + 8, HY.dim); }
     }
-    // the stops: tiles with their mark at twice size; passed ones dark with a tick; the ones you can go to next edged in
-    // their colour with their word under them; the chosen one a heated blade; where you stand, the hero's face
-    const row0 = s.at && M.nodes[s.at] ? M.nodes[s.at].row : -1, kinds = new Set();
+    // the stops: tiles with their icon; passed ones dark with a tick; the ones you can go to next edged in their colour; the chosen one a heated blade; where you stand, the hero's face
     for (const n of Object.values(M.nodes)) {
       const p = XY(n), x = SX(p), y = p.y, flip = T && T.flip && T.n === n ? clamp((App.wall - T.t0 - T.walk * 0.6) / 0.5, 0, 1) : null;
-      const type = flip != null || s.path.includes(n.id) || !n.was || n.shown ? n.type : n.was;
+      const type = flip != null || s.path.includes(n.id) || !n.was || n.shown ? (typeof secLook === 'function' ? secLook(n, n.type) : n.type) : n.was;
       kinds.add(this.shownType(n));
-      if (x < -24 || x > MAPV.x + MAPV.w + 24) continue;
+      if (x < -40 || x > MAPV.x + MAPV.w + 40) continue;
       const can = nx.includes(n), done = s.path.includes(n.id), here = !T && n.id === s.at, chosen = n === cur && (T ? T.n === n : can);
       const state = here ? 'here' : done ? 'done' : chosen ? 'chosen' : can && !T ? 'next' : n.row <= row0 ? 'past' : reach.size && !reach.has(n.id) ? 'dim' : 'far';
       const S = RUN_STOP[type] || RUN_STOP.fight;
-      const label = here ? 'YOU' : state === 'chosen' || state === 'next' ? S.k : type === 'boss' ? 'BOSS' : null;
-      const labelCol = here ? HOT[1] : state === 'chosen' ? HOT[0] : state === 'next' ? (S.col === CREAM ? HY.body : S.col) : '#ff8a6a';
-      runStopTile(g, type, x, y, state, { flip, age: UIA.since('run.node', n.id), label, labelCol });
+      const label = here ? 'YOU' : type === 'boss' ? 'BOSS' : S.pic && state !== 'past' && state !== 'dim' ? S.tag || S.k : null;          // (a boss's name only where the chosen road still goes)
+      const labelCol = here ? HOT[1] : state === 'chosen' ? HOT[0] : state === 'next' ? (S.col === CREAM ? HY.body : S.col) : S.pic ? S.col : '#ff8a6a';
+      runStopTile(g, type, x, y, state, { flip, age: UIA.since('run.node', n.id), label, labelCol, labels });
       if (flip != null && flip > 0.5 && flip < 1) { const a = 1 - flip; for (let i = 0; i < 10; i++) { const an = i / 10 * TAU + flip * 3, rr = 8 + (flip - 0.5) * 30; g.globalAlpha = a * 2; uiBox(Math.round(x + Math.cos(an) * rr), Math.round(y + Math.sin(an) * rr * 0.8), 1, 1, i % 2 ? HOT[1] : '#fff2cc'); } g.globalAlpha = 1; }
     }
+    for (const L of labels) mapLabel(g, ...L);          // (the chosen stop's word is on its card)
     // the hero walking the road to the next stop, hopping as he goes
     if (T) {
       const to = XY(T.n), from = XY(T.from && M.nodes[T.from]);
       const x = SX({ x: lerp(from.x, to.x, wk) }), y = lerp(from.y, to.y, wk) - Math.abs(Math.sin(wk * Math.PI * 3)) * 6;
-      slab(g, x - 13, y - 13, 26, 26, 4, HOT[2]); slab(g, x - 12, y - 12, 24, 24, 4, '#120d0e'); uiPic(r2Face('hero'), Math.round(x - 10), Math.round(y - 10));
+      slab(g, x - 15, y - 13, 26, 26, 4, HOT[2]); slab(g, x - 14, y - 12, 24, 24, 4, '#120d0e'); uiPic(r2Face('hero'), Math.round(x - 10), Math.round(y - 10));
     }
     // (v0.84.0) where there is more road past the window, its edge darkens, with a mark that says it goes on
     const aL = clamp(cx / 20, 0, 1), aR = clamp((maxCam - cx) / 20, 0, 1), pulse = 0.6 + 0.4 * Math.sin(t * 3);
     for (const [a, left] of [[aL, true], [aR, false]]) {
       if (a <= 0.02) continue;
-      for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(11,8,9,' + (a * 0.7 * (1 - i / 26)).toFixed(3) + ')'; g.fillRect(left ? MAPV.x + i : MAPV.x + MAPV.w - 1 - i, MAPV.y - 14, 1, MAPV.h + 14); }
+      for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(11,8,9,' + (a * 0.7 * (1 - i / 26)).toFixed(3) + ')'; g.fillRect(left ? MAPV.x + i : MAPV.x + MAPV.w - 1 - i, MAPV.y, 1, MAPV.h); }
       g.globalAlpha = a * pulse; const ax = left ? MAPV.x + 6 : MAPV.x + MAPV.w - 7, ay = MAP_CY;
       for (let i = 0; i < 5; i++) { g.fillStyle = HOT[1]; g.fillRect(ax + (left ? i : -i), ay - 4 + i, 1, 9 - i * 2); }
       g.globalAlpha = 1;
     }
     g.restore();
+    if (aR > 0.02) { g.fillStyle = `rgba(11,8,9,${(aR * 0.7).toFixed(3)})`; g.fillRect(MAPV.x + MAPV.w, MAPV.y, UW - MAPV.x - MAPV.w, MAPV.h); }          // (behind the card, as dark as the sheet's edge)
     this.drawMapHud(t, cur, kinds, open);
     // (2026-12-13) the walk ends in main.js's frame, once this picture is finished: ending it here, halfway through drawing,
     // left the fight's opening a picture of the bare field
@@ -1005,7 +1042,7 @@ const RunUI = {
     { const x = -10 - (1 - k0) * 270;
       slab(g, x + 5, 12, 262, 30, 12, '#05040a', 10); blade(g, x, 8, 262, 30, 12, 10, steel);
       const tw = txt(g, 'ACT ' + actNo(s), x + 24, 12, 2, CREAM, { outline: INK });
-      uiText(actOf(s).name.toUpperCase(), x + 34 + tw, 21, { color: CREAM }); uiText('AREA ' + areaOf(s) + (s.story ? '  ·  THE FIRST ROAD' : ''), x + 34 + tw, 32, { color: HY.dim }); }
+      uiText(actOf(s).name.toUpperCase(), x + 34 + tw, 21, { color: CREAM }); uiText('AREA ' + areaOf(s), x + 34 + tw, 32, { color: HY.dim }); }
     // the party: a tile each, their face, their health
     F.forEach((kind, i) => {
       const x = 8 + i * 47, y = 44, p = P[i], hp = UIA.tween('run.hp.' + kind, p.hp, 0.35, 0.25), lit = F.length > 1 && kind === whoK && (this.whoHover || UIA.now() - (this.whoT || -9) < 2.5), ki = r2In(open - 0.05 - i * 0.04, 0.3), yy = y + (1 - ki) * -60;
@@ -1016,12 +1053,9 @@ const RunUI = {
       bar(g, x + 7, yy + 24, 33, 3, Math.min(hp, p.hp) / p.hpMax, HY.hp, Math.max(hp, p.hp) / p.hpMax);
       uiText(`${Math.round(hp)}/${p.hpMax}`, x + 24, yy + 36, { color: p.hp / p.hpMax < 0.3 ? '#ff8a7a' : lit ? HOT[0] : HY.body, align: 'center' });
     });
-    // gold, embers and the pack, under them
-    { const gold = Math.round(UIA.tween('run.gold', s.gold, 0.4, 0.15)), emb = Math.round(UIA.tween('run.embers', s.embers, 0.4, 0.15)), packN = itemCount(s.pack);
-      let x = 10;
-      x += txt(g, String(gold), x, 90, 2, gold !== s.gold ? '#fff2cc' : HY.gold, { outline: INK }); uiText('GOLD', x + 5, 104, { color: HY.dim }); x += 36;
-      x += txt(g, String(emb), x, 90, 2, emb !== s.embers ? '#fff2cc' : HOT[2], { outline: INK }); uiText('EMBERS', x + 5, 104, { color: HY.dim }); x += 50;
-      if (packN) { x += txt(g, String(packN), x, 90, 2, CREAM, { outline: INK }); uiText(packN > 1 ? 'ITEMS' : 'ITEM', x + 5, 104, { color: HY.dim }); } }
+    // gold, embers and the pack, beside them
+    { const gold = Math.round(UIA.tween('run.gold', s.gold, 0.4, 0.15)), emb = Math.round(UIA.tween('run.embers', s.embers, 0.4, 0.15)), packN = itemCount(s.pack), x = 16 + F.length * 47;
+      [[gold, 'GOLD', gold !== s.gold ? '#fff2cc' : HY.gold], [emb, 'EMBERS', emb !== s.embers ? '#fff2cc' : HOT[2]], packN ? [packN, packN > 1 ? 'ITEMS' : 'ITEM', CREAM] : null].filter(Boolean).forEach(([n, w, col], i) => { uiText(w, x + i * 50, 54, { color: HY.dim }); txt(g, String(n), x + i * 50, 60, 2, col, { outline: INK }); }); }
     // the boons held, top right (pointing at one says what it does)
     if (s.boons.length) { uiText('BOONS', 404, 26, { color: HOT[2], track: 1 }); r2Boons(442, 12, 8, 1); }
     // the chosen stop's card: what it is, what it gives, who may be there, and where it leads
@@ -1032,8 +1066,15 @@ const RunUI = {
       g.fillStyle = HOT[3]; g.fillRect(Math.round(x + 14), y, cw - 14, 1);
       const nN = uiTextW(S.k) > 40 ? 2 : 3;
       popWord(g, S.k, x + 22, y + 12, nN, age, CREAM, S.col === CREAM ? null : S.col, { outline: INK });
-      uiText(type === 'boss' ? 'LAST STOP' : `STOP ${cur.row + 1} OF ${mapRows(M) - 1}`, x + cw - 12, y + 16, { color: HY.faint, align: 'right' });
-      uiWrap(S.say, x + 24, y + 52, cw - 40, { color: HY.body }, 10);
+      uiText(type === 'boss' ? 'LAST STOP' : `STOP ${cur.row + 1} OF ${mapRows(M) - 1}`, x + cw - 6, y - 4, { color: HY.body, align: 'right', edge: 'line' });
+      uiWrap(S.say, x + 24, y + 55, cw - 40, { color: HY.body }, 10);
+      if (S.pic) {          // (2026-12-15) an optional boss fought before: who, and how it has gone
+        const Q = SECRET[S.pic], bust = typeof destBust === 'function' ? destBust(Q.kind, 70, 60) : null, rec = secRecord(S.pic), him = Q.them ? 'them' : Q.her ? 'her' : 'him';
+        slab(g, x + 22, y + 46, 76, 66, 6, '#1e1516'); if (bust) g.drawImage(bust, x + 25, y + 49);
+        uiWrap(rec || `You have fought ${him} before.`, x + 108, y + 58, cw - 120, { color: HOT[1] }, 10);
+        uiWrap(`Fight ${him}, or go past.`, x + 108, y + 84, cw - 120, { color: HY.body }, 10);
+        uiText('LOSING DOES NOT END THE RUN', x + 24, y + 128, { color: HY.faint, track: 1 });
+      } else
       if (type === 'fight' || type === 'elite' || type === 'boss') {
         const kinds2 = this.mayMeet(cur).slice(0, 3);
         uiText(cur.enc ? 'YOU WILL MEET' : 'YOU MAY MEET', x + 24, y + 78, { color: HY.faint, track: 1 });
@@ -1228,8 +1269,8 @@ const RunUI = {
   // the screens with a list of choices: reward, shop, rest, the end of a run
   layout() {
     const rows = this.rows(), X = 192, W = 418, m = this.mode;
-    const bH = r => { const B = boonOf(r.boon), who = boonWho(r.boon), nf = who ? 1 : B.pair ? B.pair.length : 0, n = uiWrapLines(boonTextOf(r.boon, Run.owns(r.boon) + 1), W - 46 - (r.price ? 76 : 16) - (nf ? nf * 22 + 4 : 0), {}).length; return Math.max(38, 28 + n * 10); };          // (2026-12-11, polish: a two-line text gets room under it, not 0 px)
-    const h = rows.map(r => (r.boon ? bH(r) : r.item ? 15 : r.tall ? 22 + 10 * Math.max(1, uiWrapLines(r.sub || '', W - 42).length) : r.sub && uiTextW(r.label) + uiTextW(r.sub) + 48 > W ? 30 : 22));
+    const bH = r => { const B = boonOf(r.boon), who = boonWho(r.boon), nf = who && who !== 'any' ? 1 : B.pair ? B.pair.length : 0, n = uiWrapLines(boonTextOf(r.boon, Run.owns(r.boon) + 1), W - 46 - (r.price ? 76 : 16) - (nf ? nf * 22 + 4 : 0), {}).length; return Math.max(38, 28 + n * 10); };          // (2026-12-11, polish: a two-line text gets room under it, not 0 px)
+    const h = rows.map(r => (r.boon ? bH(r) : r.face ? 24 : r.item ? 15 : r.tall ? 22 + 10 * Math.max(1, uiWrapLines(r.sub || '', W - 42).length) : r.sub && uiTextW(r.label) + uiTextW(r.sub) + 48 > W ? 30 : 22));
     const gap = rows[0] && rows[0].small ? 2 : 4, total = h.reduce((a, b) => a + b + gap, 0) - gap;
     if (m === 'event' && this.event.road) RoadEv.rowsH = total;          // (so what was said leaves room for the choices)
     const dropRows = m === 'reward' && this.reward.drops && this.reward.drops.length ? Math.ceil(this.reward.drops.length / 4) : 0;
@@ -1247,7 +1288,7 @@ const RunUI = {
   },
   drawChoices(t) {
     const s = Run.s, rows = this.rows(), L = this.layout(), g = UI.g, w = UIA.now(), m = this.mode, CX = L.X + L.W / 2;
-    const title = m === 'event' ? this.event.title : m === 'reward' ? this.reward.title : m === 'shop' ? 'SHOP' : m === 'well' ? 'EMBER WELL' : m === 'smith' ? 'THE SMITH' : m === 'rest' ? (s.actCamp ? 'CAMP' : 'REST') : s.result === 'won' ? 'AREA CLEARED' : s.result === 'home' ? 'HOME AGAIN' : 'THE RUN ENDS';
+    const title = m === 'event' ? this.event.title : m === 'reward' ? (this.reward.copyFor ? 'COPY WHICH?' : this.reward.whoFor ? 'WHO GETS IT?' : this.reward.title) : m === 'shop' ? 'SHOP' : m === 'well' ? 'EMBER WELL' : m === 'smith' ? 'THE SMITH' : m === 'rest' ? (s.actCamp ? 'CAMP' : 'REST') : s.result === 'won' ? 'AREA CLEARED' : s.result === 'home' ? 'HOME AGAIN' : 'THE RUN ENDS';
     const open = UIA.since('run.screen', this.n), ps = UIA.since('run.sel', this.n + ':' + this.sel), deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
     // the campfire is seen as it is; everywhere else the road darkens under the kit's ground
     if (m !== 'rest') r2Ground(String(title).toUpperCase().replace(/^THE /, ''), open, { wordX: 230, wordY: 70 });
@@ -1282,7 +1323,8 @@ const RunUI = {
       else if (st) {
         const parts = [`${st.clean} clean`].concat(st.crits ? [`${st.crits} crit${st.crits > 1 ? 's' : ''}`] : [], [`${st.perfect} perfect blocks`], st.counters ? [`${st.counters} counter${st.counters > 1 ? 's' : ''}`] : [], [`best hit ${st.best}`, st.taken ? `took ${st.taken}` : 'untouched']);
         uiText(parts.join('  ·  '), CX, 96, { color: st.taken ? HY.dim : '#fff2cc', edge: 'line', align: 'center' });
-      } else uiText(R.pact ? 'Pick a boss boon: big power, with a cost' : 'Choose a boon', CX, 96, { color: R.pact ? '#ffd27a' : HY.body, edge: 'line', align: 'center' });          // (plan 37)
+      } else if (R.whoFor) { const B = BOONS[R.whoFor], tw = uiTextW(B.name) + 30; boonIconDraw(R.whoFor, Math.round(CX - tw / 2), 85); uiText(B.name, Math.round(CX - tw / 2) + 28, 100, { color: HY.gold, edge: 'line' }); }
+      else uiText(R.pact ? 'Pick a boss boon: big power, with a cost' : 'Choose a boon', CX, 96, { color: R.pact ? '#ffd27a' : HY.body, edge: 'line', align: 'center' });          // (plan 37)
       // what dropped, each with its gems, dealt in one after another (after the count)
       if (R.drops && R.drops.length) uiItems(R.drops, CX, 108, { center: true, w: L.W, t: open - C0 - CL });
     } else if (m === 'shop') { if (!(this.hubOn && this.hubOn() && this.sub)) line(`You have ${s.gold} gold`, 88, HY.gold); }
@@ -1349,13 +1391,13 @@ const RunUI = {
       // (v0.27.1) its picture, the name beside it, what it does under the name in up to two lines
       // (plan 35) a signature boon has a gold edge, a pair boon both fighters' colours; who it is for shows their face
       // (a short hop and their ready face when it is selected); the level it would be is in its name and its pips
-      const own = Run.owns(r.boon), mx = boonMaxOf(r.boon), faces = who ? [who] : B.pair || [];
+      const own = Run.owns(r.boon), mx = boonMaxOf(r.boon), faces = who && who !== 'any' ? [who] : B.pair || [];
       const iy = y + at(x + 28), ry = y + at(x + w - 60);
       boonIconDraw(boonId(r.boon), x + 16, iy + 5, { on });
       if (mx > 1) boonPips(x + 16, iy + 30, mx, own, on, UIA.now());
       const nameAt = ty => uiText(boonNameOf(r.boon, own + 1), x + 46, ty + 11, { color: on ? HOT[0] : B.sig || B.pair || B.pact ? '#ffd27a' : B.tier === 2 ? '#ff9a4a' : CREAM });
       // (v0.58.0) whose it is: their name, or the party's; a rare one says so after it; (plan 35) the move it changes
-      const tag = (who ? 'FOR ' + KITS[who].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'WHOLE PARTY') + (B.move ? ' · ' + B.move.toUpperCase() : B.sable ? ' · SABLE' : B.own ? ' · ' + B.own : B.pact ? ' · WITH A COST' : B.tier === 2 ? ' · RARE' : '');
+      const tag = (who === 'any' ? 'YOU PICK WHO' : who ? 'FOR ' + KITS[who].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'WHOLE PARTY') + (B.move ? ' · ' + B.move.toUpperCase() : B.sable ? ' · SABLE' : B.own ? ' · ' + B.own : B.pact ? ' · WITH A COST' : B.tier === 2 ? ' · RARE' : '');
       // (2026-12-11, polish) a long text that would run past two lines beside the faces takes their room instead (the
       // tag already says whose it is), so it never spills out of its row
       const bt = boonTextOf(r.boon, own + 1), fit = n => uiWrapLines(bt, w - 46 - (r.price ? 76 : 16) - n).length <= 2;
@@ -1378,6 +1420,9 @@ const RunUI = {
       const sub = uiWrapLines(r.sub || '', w - 42), ty = y + at(x + 20 + Math.max(uiTextW(r.label), ...sub.map(q => uiTextW(q))) / 2);
       uiText(r.label, x + 20, ty + 12, { color: fg });
       sub.forEach((q, j) => uiText(q, x + 26, ty + 25 + j * 10, { color: on ? HY.gold : r.dim || poor ? HY.dim : HY.body }));
+    } else if (r.face) {          // (2026-12-15) someone to give a general boon to: their face, their name
+      const ty = y + at(x + 40); slab(UI.g, x + 14, ty + 1, 22, 20, 0, '#0a0607'); uiPic(r2Face(r.face, on ? 'ready' : null), x + 15, ty + 1);
+      uiText(r.label, x + 44, ty + 14, { color: r.ok === false ? HY.dim : fg }); if (r.sub) uiText(r.sub, x + w - 14, ty + 14, { color: on ? CREAM : HY.dim, align: 'right' });
     } else {
       uiText(r.label, x + 20, y + at(x + w / 2) + (h < 20 ? 12 : 14), { color: fg });
       if (r.sub) uiText(r.sub, x + w - (r.price ? 70 : 14), y + at(x + w / 2) + (h < 20 ? 12 : 14), { color: on ? CREAM : r.dim || poor ? HY.dim : HY.body, align: 'right' });

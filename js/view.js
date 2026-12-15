@@ -80,7 +80,7 @@ const View = {
     if (typeof HeroFx !== 'undefined') HeroFx.clear();
   },
   mkVis(u) { return { u, art: ART[artOf(u.kind)], st: {}, key: '', x: u.x, y: u.y, lift: 0, hit: null, flashT: -9, fallT: null, hpLag: u.hp, lagT: 0, react: null }; },
-  of(u) { return this.vis[u.id]; },
+  of(u) { return this.vis[u.id] || this.vis.find(v => v && v.u === u); },          // (someone just swapped out has no number, but is still on the stage, running off)
   // (v0.61.0) Second Wind: a thin gold halo over each fighter it still guards, bobbing a little and glinting now and then.
   // When it saves them it breaks: the ring flies apart in bits that fall and fade.
   drawHalos(q, t) {
@@ -237,6 +237,26 @@ const View = {
     const k = smooth(clamp((now - G.t) / 0.25, 0, 1));
     return { x: lerp(G.fx, G.x, k), y: lerp(G.fy, G.y, k) };
   },
+  // (2026-12-15) the move a fighter is drawn in: the one under way, or the one just over while the picture is still behind
+  // it (a kill's slow motion puts the drawing a little behind the fight clock; when that kill won the fight, the move used to
+  // end on the clock with the hero still out by the enemy, and they jumped home in one frame)
+  actOf(v, t) {
+    const F = this.F; if (!F) return null;
+    if (F.act && F.act.actor === v.u) return F.act;
+    const L = F.lastAct;
+    if (!L || L.actor !== v.u || v.u.down || !L.done || !isFinite(L.endT) || !this.warp || this.warp.act !== L || L.move.pair || L.move.scene) return null;
+    return this.dispTime(L, t) < L.endT - 1e-3 ? L : null;
+  },
+  // (2026-12-15) the poses of the jump back home, made once from the fighter's own settle (by the enemy) and home: a crouch,
+  // up in the air halfway back (jy lifts the whole body), the landing crouch, and standing. jy in all four, so it eases out
+  hopPoses(P) {
+    if (!P || P.hopAir) return;
+    const S = P.settle || P[Object.keys(P).find(k => (P[k].adv || 0) >= 1)] || P.home, H = P.home || S;
+    if (!S || !H) return;
+    const at = (o, adv, jy, cr) => { const q = Object.assign({}, o, { adv, jy }); if ('crouch' in q) q.crouch = (q.crouch || 0) + cr; if ('run' in q) q.run = 0; return q; };
+    const mid = {}; for (const c in H) mid[c] = c in S ? (S[c] + H[c]) / 2 : H[c];
+    P.hopCrouch = at(S, 1, 0, 5); P.hopAir = at(mid, 0.5, 26, -3); P.hopLand = at(H, 0, 0, 6); P.hopStand = at(H, 0, 0, 0);
+  },
   goingBlow(a) { let i = a.bi; while (a.blows[i] && a.blows[i + 1] && this.F && a.blows[i].L <= this.F.t) i++; return i; },
   // (2026-12-11) who an enemy's body (and the aim marks) go for now: the next blow's one as soon as the blow before it has
   // landed, not a beat later when it has been judged (the engine moves a.target on then), so it never comes up to one
@@ -319,6 +339,12 @@ const View = {
           Sfx.play(P.stepSfx || 'step', a.t0 + k[0] - t);
           if (!P.floats) Fx.dust({ x: lerp(a.actor.x, strike.x, P.poses[k[1]].adv || 0) + dir * 6, y: a.actor.y, dir: -dir, n: 3, t0: a.t0 + k[0] });
         });
+      }
+      // (2026-12-15) the jump back home (a.hopBack): a swish as they leave the floor, a step and dust as they land
+      if (a.hopBack && a.done) {
+        const T0 = a.lastL + (a.tailLate || 0);
+        if (due('hopUp', T0 + 0.22)) { Sfx.play('windA', T0 + 0.22 - t); if (!P.floats) Fx.dust({ x: strike.x, y: strike.y, dir: -dir, n: 5, t0: T0 + 0.22 }); }
+        if (due('hopDown', T0 + 0.52)) { Sfx.play(P.stepSfx || 'step', T0 + 0.52 - t); if (!P.floats) Fx.dust({ x: a.actor.x, y: a.actor.y, dir: dir, n: 6, t0: T0 + 0.52 }); }
       }
       a.blows.forEach((b, i) => {
         if (a.done && i >= a.bi) return;          // the chain ended before this blow
@@ -958,7 +984,8 @@ const View = {
   // Haste, Slow, or a turn pushed back: a word over the fighter and a ring at its feet, closing in for
   // Haste (gathering speed) and spreading for the other two.
   tempo(e, t) {
-    const u = e.unit, v = this.of(u), top = u.y - (v.art.hitY || 25) - 22, haste = e.kind === 'haste';
+    const u = e.unit, v = this.of(u); if (!v) return;          // (someone swapped out: nothing to show it on)
+    const top = u.y - (v.art.hitY || 25) - 22, haste = e.kind === 'haste';
     if (e.kind === 'freeze') {
       // (v0.17.0: the water Echo on Frost Lance) frozen: ice over them, its next turn later
       this.num(u, null, top, 'CHILLED', 'slow', t + 0.12); Sfx.play('slowed', 0.1);
@@ -1166,7 +1193,7 @@ const View = {
     const KT0 = KITS[a.actor.kind] || {}, KT = e.blow.def.tones ? Object.assign({}, KT0, { tones: e.blow.def.tones }) : KT0, own = !!KT.fx, P0 = this.artOf(a.actor);
     const tones = caster ? { tones: mfxTones(a.move.el).slice(2).reverse() } : own ? { tones: KT.tones } : {};
     const dd = e.blow.def, W = blowWeight(dd), hold = freezeOf(g, W) + (g === 'clean' && a.actor.side === 'hero' ? 0.03 : 0), landed = g === 'clean' || g === 'good';          // (v0.85.1: a party member's clean hit holds a little longer)
-    this.warp = { act: a, at: e.blow.L, t0: e.t, hold: e.finale ? hold + 0.28 : hold, catch: 0.08 + 0.04 * W };
+    this.warp = { act: a, at: e.blow.L, t0: e.t, hold: e.finale ? hold + 0.28 : hold, catch: 0.08 + 0.04 * W, won: !!e.finale };
     if (e.finale) {
       // (v0.85.1) the blow that wins the fight: a longer freeze, a white flash, a wide ring, a hard shake and a crack
       HeroFx.flashes.push({ t0: e.t, life: 0.09, col: '#ffffff', a: 0.45 });
@@ -1187,7 +1214,7 @@ const View = {
     // what the blow knocks off it: grit from stone, feathers from a flier
     if (landed && tv.art.hitFx) tv.art.hitFx(tv, e.t + 0.02, dir, g === 'clean' ? 1 : 0.5, c);
     if (landed && W > 0.6 && !this.artOf(a.target).floats) Fx.dust({ x: a.target.x + dir * 4, y: a.target.y, dir, n: Math.round(3 + 4 * W), t0: e.t + hold });
-    if (landed) this.of(a.actor).kick = { t0: e.t + hold, amp: 1.5 + 2.5 * W, dir: -dir };
+    if (landed && this.of(a.actor)) this.of(a.actor).kick = { t0: e.t + hold, amp: 1.5 + 2.5 * W, dir: -dir };
     tv.flashT = g === 'miss' || g === 'wrong' ? -9 : e.t;
     tv.lagT = e.t + 0.45;
     const heavy = e.blow.def.wt >= 7;
@@ -1379,7 +1406,9 @@ const View = {
       // animals of plan 19 (js/foes/fogfang.js animalClock), for every fighter now.
       // (2026-12-12: after a party counter too: frozen a third of a second, it then ran six times as fast)
       else if (a.done && isFinite(a.endT)) {
-        const fe = w.t0 + w.hold, end = Math.max(a.endT, fe + 0.35), r = Math.max(1, (end - w.at) / (end - fe));
+        // (2026-12-15) the move that won the fight (w.won, from its finale blow): nothing waits on it, so after the freeze it
+        // plays at its own speed, from that blow on (decided then, so the pace never changes on the way)
+        const fe = w.t0 + w.hold, end = Math.max(a.endT, fe + 0.35), r = w.won ? 1 : Math.max(1, (end - w.at) / (end - fe));
         td = Math.min(td, w.at + (t - fe) * r);
       }
       else if (t < w.t0 + w.hold + cat) {
@@ -1480,7 +1509,7 @@ const View = {
   },
 
   poseOf(v, t) {
-    const F = this.F, A = v.art, a = F.act && F.act.actor === v.u ? F.act : null;
+    const F = this.F, A = v.art, a = this.actOf(v, t);
     let p, dx = 0, dy = 0, dz = 0, smear = null;
     // (plan 24) a pair move: the partner acts it out on a pose track of their own (m.pair.keys), where they stand
     const pa = !a && F.act && F.act.partner === v.u && F.act.move.pair && !v.u.down ? F.act : null;
@@ -1498,6 +1527,7 @@ const View = {
     else if (a) {
       // (v0.57.2) A.keysOf: an art may play a move with other poses (the hunter's Snatch, blocked: she wheels home), and its
       // place on the field follows them
+      if (a.hopBack) this.hopPoses(A.poses);
       const K = A.keysOf ? A.keysOf(a, actionKeys(a)) : actionKeys(a), td = this.dispTime(a, t);
       p = Object.assign({}, poseAt(K, A.poses, A.rest, td));
       // (smoothing pass) a monster eases into its move from the pose it was last drawn in: its idle had swayed it
@@ -1515,7 +1545,8 @@ const View = {
     else if (v.fallT !== null && t >= v.fallT) {
       // (v0.57.1) from the pose it was last drawn in (felled mid-move, it used to be thrown back to its stance first)
       // (and from when it is first shown falling: felled mid-move, the move plays out first)
-      if (v.fallFrom === undefined || v.fallFromT !== v.fallT) { v.fallFromT = v.fallT; v.fallFrom = v.smDrawn || v.brDrawn || null; v.fallShownT = t; }
+      // (2026-12-15: from the pose on the screen, v.p; a monster's flinch never updated smDrawn, so a kill mid-flinch fell from its stance in one frame)
+      if (v.fallFrom === undefined || v.fallFromT !== v.fallT) { v.fallFromT = v.fallT; v.fallFrom = v.p ? Object.assign({}, v.p) : v.smDrawn || v.brDrawn || null; v.fallShownT = t; }
       const OF = v.u.side === 'enemy' ? FALL[v.u.kind] : null;          // (plan 30) its own fall
       if (OF) { const fs = t - Math.max(v.fallT, v.fallShownT), L = this.lifePose(OF, v, fs, A.poses.kneel ? 'kneel' : A.poses.down ? 'down' : A.rest); p = L.p; dx += L.dx; dy += L.dy; v.fallAlpha = L.alpha;
         if (A.poses._sm && v.fallFrom && fs < 0.16) p = poseMix(v.fallFrom, p, smooth(fs / 0.16)); }          // (a smoothed monster eases into its own fall from the pose it was drawn in)
@@ -1746,8 +1777,9 @@ const View = {
   ghostsOf(v, t) {
     // (v0.69.0) a pair move's partner on a path of the scene's leaves them too, from their own pose track
     const pa = this.F.act && this.F.act.partner === v.u && this.F.act.pairK && this.posHook && this.posHook(v, t) ? this.F.act : null;
-    const a = this.F.act && this.F.act.actor === v.u ? this.F.act : pa;
+    const a = this.actOf(v, t) || pa;
     if (!a || !v.art.ghosts) return [];
+    if (a.hopBack) this.hopPoses(v.art.poses);
     const K = pa ? pa.pairK : actionKeys(a), strike = pa ? v.u : this.strikeAt(a), out = [];
     const pn = poseAt(K, v.art.poses, v.art.rest, this.dispTime(a, t)), o0 = this.posHook && this.posHook(v, t), nowX = o0 ? o0.x : Math.round(lerp(v.u.x, strike.x, pn.adv || 0) + this.pastOf(a, pn));
     for (let k = 1; k <= 3; k++) {
@@ -1771,7 +1803,7 @@ const View = {
   draw(g, t) {
     const F = this.F, order = this.vis.slice().sort((a, b) => a.y - b.y);
     for (const v of this.vis) {
-      const { p, dx, dy, dz, smear } = this.poseOf(v, t), a = F.act && F.act.actor === v.u ? F.act : null;
+      const { p, dx, dy, dz, smear } = this.poseOf(v, t), a = this.actOf(v, t);
       const strike = a ? this.strikeAt(a) : v.u, adv = p.adv || 0;
       v.x = Math.round(lerp(v.u.x, strike.x, adv) + this.pastOf(a, p)) + dx; v.flip = (p.fl || 0) > 0.5; v.y = Math.round(lerp(v.u.y, strike.y, adv)); v.lift = dy;
       if (p.jy) v.lift -= Math.round(p.jy);          // (plan 17, Hawk Dive) jy: the whole body off the floor, a real jump

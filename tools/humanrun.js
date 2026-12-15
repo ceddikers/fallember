@@ -16,8 +16,6 @@
   let SEED = 1000 * (+(Q.get('seed') || 1));
 
   Store.canWrite = false;
-  // (v0.84.0) &oldmap=1: every act on act 1's map size and without the new stops, to compare against
-  if (Q.get('oldmap') === '1') { MAP_SIZE[2] = MAP_SIZE[3] = MAP_SIZE[1]; mapExtras = () => {}; }
   Settings.music = false; Settings.sound = false; if ('sfxVol' in Settings) Settings.sfxVol = 0;
   // fights are never drawn; the game's own clock never runs
   render = () => {};

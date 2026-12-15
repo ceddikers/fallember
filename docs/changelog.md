@@ -4,6 +4,129 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="general-boons-2026-12-15"></a>
+## After v0.89.0: fifteen general boons, given to whoever you pick (2026-12-15)
+
+The user: "so currently there are 3 boons + a party boon that appear after each combat - can we make like 10-15 general boons that appear
+in the party slot sometimes and can be equipped to a person of their choice?" Not committed. Verdict pending.
+
+- `js/boons-any.js`: the boons. After a common fight the party's card is one of them about a third of the time (`ANY_CHANCE` 0.35);
+  never in an elite's or a treasure's rare pick, and never in place of a pair move that is ready. The card says YOU PICK WHO.
+- Taking it opens WHO GETS IT?: everyone who has joined, bench too, with what it would change for each (DEF 21 > 27, Max HP 410 > 472,
+  or their HP). Each fighter can hold each one once, so the same boon can come again for someone else. Back returns to the boons.
+- Then: "can you research other boons from different games and create a more diverse list of general boons that arent just stat
+  increases, except crit". Now 15, and only Lucky Charm is a stat. Each is after a kind of boon another game uses well:
+  Lucky Charm (+10% crit; Darkest Dungeon's crit trinkets), Head Start (first turn half a turn sooner; FFX's First Strike),
+  Payback (after being hurt, next attack +30%; Hades), Penny Pincher (every 3rd skill refunds its Focus; Slay the Spire's Ink Bottle),
+  Phoenix Feather (once a fight, someone else who falls gets up with 25% HP; FFX's Auto-Phoenix), Tight Spot (first drop below half HP:
+  Protect and Shell for 2 turns; FFX's SOS Protect/Shell), Jumping Spark (every 4th hit jumps to another enemy for 30%; Risk of Rain's
+  Ukulele), Oil Flask (a knockout sets Burn on every other enemy; Risk of Rain's Gasoline), Bag of Marbles (a random enemy starts
+  Vulnerable for 2 turns; Slay the Spire), Rusty Nail (clean hits poison for 2 turns, not while already poisoned; Tri-Tip Dagger /
+  Snecko Skull), Wake-Up Call (first time hurt in a fight: 2 Focus; Centennial Puzzle), Slow Fuse (4th turn's attack deals double;
+  Stone Calendar), Mercy Knife (a crit that leaves a non-boss below 20% HP finishes it, the user: "if the attack were to leave the enemy below 20% it should execute too"; Darkest Dungeon 2's Murder Weapon), Untouched (+6% per
+  turn in a row without being hurt, up to 24%; Balatro's Ride the Bus), Afterglow (their ultimate heals the party 10%).
+- Dropped: Whetstone, Quick Feet, Thick Skin, Iron Hide (stats), Spare Focus, Field Rations, Clean Guard (too close to Kindling,
+  Field Dressing, Stone Guard), Catch Breath (became Tight Spot).
+- Copy Step (16th; after Hades' perfect-dash boons, from the boon study `docs/reference/boon-study.md`): a clean dodge leaves a pale-blue
+  copy a step behind them; it takes the next enemy blow as a clean dodge (dodge boons like Light Step fire), starts no counter and
+  makes no new copy. The user: "maybe once per enemy attack too?", so one copy per enemy attack. Picture: `docs/look/boons/copy-step.png`.
+- Jumping Spark, Rusty Nail, Oil Flask and Mercy Knife have their own effects (a gold bolt, green seep, fire running to each enemy, a white cut).
+- Tests: every effect fires in fights (20 fights holding all of them). Autoruns below.
+- Picture: `docs/look/boons/general-boons.png` (the offer, the chooser, the twelve icons).
+
+<a id="mid-combo-kills-2026-12-15"></a>
+### An enemy falling mid-combo (2026-12-15)
+
+The user: "can it be a bit smoother if an enemy dies mid combo, like just in general".
+- Then: "i was just wanting the combo to either finish or resolve at those times", and "id like it if the hero just jumps back
+  maybe if it isnt a cutscene move". A fighter up close whose enemy falls with blows still to come now jumps straight back
+  home: a crouch by the body, up through the air (26 px at the top), a landing crouch at home, with a swish and dust (js/engine.js
+  `a.hopBack`, `HOPBACK_TAIL` in js/moves.js, the poses made from each fighter's own in `View.hopPoses`). Not for scenes, pair
+  moves, moves from afar or a blink. The blows never thrown leave no fire trail. (Two first tries, carrying on to the next enemy
+  and playing the swings out in place, were taken out.)
+- The kill that wins the fight: its slow motion puts the drawing behind the fight clock, and the move used to end with the hero
+  still out by the enemy, so they jumped home in one frame (206 px). The move now plays out on screen first, at its own speed
+  (`View.actOf`; and the move with the winning blow plays at its own speed after the freeze, `w.won`).
+- A monster killed mid-flinch fell from its old stance in one frame (the Tusker's head, ears and tail): its fall now starts from
+  the pose on the screen.
+- Checked with tools/mkjumps.py on six fights against near-dead enemies, against the same fights without the change: no new
+  pops; the snaps above gone.
+
+<a id="more-boons-2026-12-15"></a>
+### The rest of the boon study's highlights (2026-12-15)
+
+The user: "yeah now go make the rest of them too". Some took new names: the study's were other games' names or clashed with ours.
+- Eleven more general boons (you pick who): Grand Finish (every press of an attack clean = a free extra hit for 30%), One More!
+  (breaking an enemy gives another turn at once), Tag Out (swapping out heals 15%), Glare (swapping in puts Weak on the nearest
+  enemy), Final Act (knocked out, they hit the attacker back once), Copycat Counter (after a counter, a hit for half their last
+  attack), Sticky Charge (a clean hit sticks a charge, set off at the enemy's next turn for 60%; a red light blinks on it while it
+  waits), Long Curse (their harmful statuses last 1 turn longer), Aftershock (the first clean hit marks an enemy; at its 2nd turn
+  after, it takes half the damage it took since), Spare Change (overkill turns into gold, 1 per 40, up to 15 a fight), Blueprint
+  (pick a fighter, then copy for them a general boon someone else holds; only offered when someone could copy one).
+- Four for the whole party: Empty Bowl ("Take nothing" heals everyone 10%), and three run-changers for the card after elites and
+  treasures: Open Hand (every pick shows one more choice), Twin Bond (a general boon two fighters hold gets stronger for both; the
+  card says how, "Held by two: ..."), Dark Bargain (2 fights of 25% more damage taken, then 20% more damage dealt for the run; the
+  card counts the fights left).
+- Each has its own effect: a gold cross cut, a red burst and "ONE MORE!", green motes, a red flash, a last comet from the fallen
+  fighter, a violet copy of the hit, a fire blast, shards up from the ground, coins.
+- All boon icons were drawn 1 px up and to the left of their slab's middle (the centring used an 18-wide box, the box is 19):
+  now every one (177) sits on the middle, within half a pixel. The fix is in `boonIconPixels` (js/boonicons.js).
+- The pick wrapper leaves an act boss's three boss boons alone.
+- Tests: 20 fights holding all of them, every effect fired (grand finish 74, sticky 50 set and 30 went off, aftershock 31 set,
+  one more 20, tag out 20, glare 20, spare change 23 times for 73 gold, copycat 10, final act 2); Blueprint, Empty Bowl and Open
+  Hand checked on the reward screen. Picture: `docs/look/boons/more-boons.png`.
+- The user: "make sure they all work". Each boon tested alone against its card's numbers (scratch test any12): all pass. Fixed on the way:
+  Dark Bargain's extra damage taken also hit the enemies (now only the party); Spare Change missed kills made by a counter, and its
+  "+N GOLD" numbers didn't add up to the fight's gold (now each kill shows what it adds); Long Curse shows its boon icon when it
+  adds a turn; Open Hand, Twin Bond and Dark Bargain were never offered (rare party boons only come as run-changers: they are now);
+  the Sticky Charge mark was a 4 px dot, hidden on dark bodies (now a 7 px charge with a pale rim and a blinking light).
+
+<a id="map-branches-2026-12-15"></a>
+## After v0.89.0: the map has twice the branches, and one look (2026-12-15)
+
+The user: "id like the map to look a bit more cohesive and have more branches to the extent of like CZN or slay the spire, not like a
+ridiculous amount but enough that people have many options for their runs", then "im worried about it looking messy so maintain neatness too".
+Not committed. Verdict pending.
+
+**The map (`js/run.js`: `mapRoads`, `mapKinds`, `mapGate`, `mapSet`)**
+- Five lanes (were four), and roads never cross (a map had about one crossing before). Forks met on an average road, the first choice
+  not counted: act 1 1.6 -> 3.2, act 2 2.2 -> 4.3, act 3 2.9 -> 5.4. Stops on a map: about 22, 29 and 36 (were 15, 18 and 22).
+- Then ("i want paths to like have more forks too"): every road meets at least 3 forks in act 1 and 4 in act 3, and never more than
+  two or three stops go by without one. Average forks a road: 3.7, 4.6 and 6.2.
+- A road is as long as it was, with the same number of fights, elites, shops and so on, so a run takes as long and is as hard.
+- The two sides of a fork are usually different kinds of stop; the same kind doesn't come twice running where it can be helped.
+- The meetings and the rival are one stop that every road goes through, not a whole row of the same stop.
+- Act 1's hand-set map is only until the mage has joined, and it forks after the shrine. Area 2's three hand-set maps fork now too
+  (they were straight lines); the stops that teach or tell the story are still on every road.
+
+**The look (`js/runmap.js`)**
+- Every stop's icon drawn again in colour, in the same style as the optional bosses'. Solid roads, a dark sheet under the map, the boss
+  twice the size; the giant word and the red band behind the map are gone. Gold and embers sit beside the party, so the map has more room.
+- Neat: the stops keep to even lanes and rows, what the chosen stop can't reach goes dark, what was passed by nearly disappears. Icons sit in the middle of their leaning tiles
+  (the user: "the icons feel slightly too far to the left"), each centred by its own outline.
+
+**Fixed:** a fighter swapped out while their hit was still landing lost that hit's effects (`View.of`).
+
+**Checked:** 300 maps an act; 16 auto-played runs an area at 80% timing, before and after: area 1 won 11 and 11, area 2 won 16 and 16.
+
+<a id="secret-bosses-map-2026-12-15"></a>
+## After v0.89.0: the optional bosses have their own stops on the map (2026-12-15)
+
+The user: "He should have his own map icon once you face him once so players can actively choose to fight him ... for all the secret
+bosses, i want them to be revealed by their map icon only after facing them once whether you win or lose". Not committed. Verdict pending.
+
+- New: `js/secretbosses.js`. All eight: the Ink Master (act 2), Sable (act 3), Six-Shot (area 2 act 1), the Shrouded Man (area 2 acts 2 and 3),
+  the Collector and the Saint (area 2 act 3), the secret boss (area 2 acts 2 and 3), and the two as one.
+- **Before a fight with them:** as it was, behind ordinary event stops. The full moon no longer says who is under it.
+- **After one, won or lost:** every later map of their act has a stop that is theirs, with an icon and their name. Its card shows their
+  picture and how often you have won and lost. Walking away without a fight doesn't count. Old saves are read from what each boss remembers.
+- The Shrouded Man and the Saint are always on one road, so both can be met in a run. The two as one still only come up after both.
+- Once the secret boss has been fought, nothing calls him and he isn't at the campfire, and "Leave him some food" is gone (it only made him easier to find).
+- An act's very first map is set by hand and has none of them.
+- Checked: 3,000 maps, nobody missing; auto-played runs; `tools/check.js`.
+
+**Check in play:** fight one of them, then look at that act's map on the next run.
+
 <a id="secret-boss-done-2026-12-15"></a>
 ## After v0.89.0: the secret boss is finished (plan 51, steps 9 to 11, 2026-12-15)
 

@@ -494,6 +494,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/scene-nobody.js"></script>
 <script src="../js/nobodyroad.js"></script>
 <script src="../js/outfits.js"></script>
+<script src="../js/secretbosses.js"></script>
 <script>
 const Q = new URLSearchParams(location.search), num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
 window.removeEventListener('load', boot);
@@ -543,10 +544,10 @@ if (Q.get('fight')) {
 }
 // &map=1 (&row=6: how far along, &seed=): act 6's map as the full moon comes up over it; frames from the map's opening
 if (Q.get('map')) {
-  SC.phase = null; RoadEv.E = null; window.requestAnimationFrame = () => 0; const s = Run.s; s.seed = num('seed', 4242); s.act = 6; s.map = actMap(s);
+  SC.phase = null; RoadEv.E = null; window.requestAnimationFrame = () => 0; const s = Run.s; s.seed = num('seed', 4242); s.act = num('act', 6); for (const id of (Q.get('faced') || '').split(',').filter(Boolean)) { const [k, w, l] = id.split(':'); (Bank.story.faced = Bank.story.faced || {})[k] = { won: +(w || 0), lost: +(l || 0) }; } if (s.act < 4) { App.area = 1; Bank.story.cleared1 = Bank.story.rival1 = true; } if (Q.get('first')) { for (const q of ['cleared1', 'cleared2', 'reach2', 'metMage', 'rival1']) delete Bank.story[q]; if (s.act === 2) s.party = s.party.filter(q => q.kind === 'mage'); } s.map = actMap(s);
   { const M = s.map; let n = Object.values(M.nodes).find(q => q.row === 0), k = num('row', 6); s.path = []; while (n && k-- > 0) { s.at = n.id; s.path.push(n.id); n = M.nodes[(M.edges[n.id] || [])[0]]; } }
   Coach.update = Coach.runUpdate = () => {}; Coach.holds = () => false; if (App.burnFrom) App.burnFrom = null;
-  App.screen = 'run'; RunUI.open('map'); let NOW = 1000, W = 0; window.at = t => { while (W < t - 1e-6) { W += 1 / 60; NOW += 1000 / 60; frame(NOW); } };
+  if (Q.get('two')) s.twoMet = { him: 'won', her: 'won' }; App.screen = 'run'; RunUI.open('map'); const GO = num('go', 0); let NOW = 1000, W = 0; window.at = t => { while (W < t - 1e-6) { W += 1 / 60; NOW += 1000 / 60; if (GO && W >= GO && W < GO + 1 / 60) RunUI.go(Run.next()[num('pick', 0)]); frame(NOW); } };
 }
 // &camp=1: a camp with one too many at it; &count=2: counted two seconds in
 if (Q.get('camp')) {

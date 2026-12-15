@@ -204,7 +204,7 @@ Object.assign(MOVES, {
 });
 
 // ---------------------------------------------------------------- is this duel 2?
-const rv2Fight = F => !!(F && F.def && (F.def.rv2 || F.def.area === 2));
+const rv2Fight = F => !!(F && F.def && (F.def.rv2 || F.def.area >= 2));
 const rv2Of = u => (u && u.kind === 'rival' && u.mem && u.mem.rv2) || null;
 // the skill he remembers: the one the hero used most on him in duel 1, or the hero's first skill
 function rv2Remembered() {

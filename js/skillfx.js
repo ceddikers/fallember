@@ -469,6 +469,9 @@ const QTE_POS = {};
 const ULT_SIGIL = 0.4;          // (v0.56.1) how long before Last Ember's fifth cut the sigil opens under the enemy (with his leap)
 const qteDone = q => (q.pressT !== null ? q.pressT : q.grade && q.at !== null ? q.at : null);   // (pressed, or missed)
 const qteWord = g => (g === 'clean' ? 'CLEAN' : g === 'good' ? 'GOOD' : g === 'wrong' ? 'WRONG' : 'MISS');
+// (2026-12-15, the user: the party's plates "get in the way of qtes sometimes") where the keys stood on screen this frame,
+// so the plates can fade out from over them (ui2-fight.js drawParty)
+const QTE_SEEN = [];
 function qteDraw(t, a, P, o0) {
   // (2026-12-13) o0.hop: the mage's keys, in one level, wider row, with one ball of light hopping along them (cueHop)
   const RS = o0.hop, Q = a.move.qte || {}, style = RS && Q.style !== 'stamp' ? 'row' : Q.style || 'row', groups = Q.groups || P.map((_, i) => [i]), lead = Q.lead || 0.6;
@@ -504,6 +507,7 @@ function qteDraw(t, a, P, o0) {
       if (t < appear || t >= hideAt) return;
       if (graded && gDone !== null && Math.floor((t - gDone) * 30) % 2 && t - gDone > 0.18) return;          // (goes out in a flicker)
       const x = Math.round(p.x), y = Math.round(p.y - (graded && gDone !== null ? (t - gDone) * 20 : 0)), now = b === cur;
+      QTE_SEEN.push({ x, y, t });
       // it pops in: a pixel high for the first moment
       const pop = t - appear < 0.05 ? -2 : 0;
       const face = graded ? (b.grade === 'clean' ? '#ffd27a' : b.grade === 'good' ? HY.cream : '#4a4652') : b.pressT !== null || now ? '#f4ecdc' : deck ? '#7c7688' : '#a8a2b4';

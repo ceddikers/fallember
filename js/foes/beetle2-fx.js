@@ -1,6 +1,6 @@
 'use strict';
 // THE CINDER BEETLE, REMADE: how it looks (plan 27 step 1; the moves, the kit and its mind are js/foes/beetle2-moves.js;
-// the plan is docs/plan/25-area-2-enemies.md section 1 and section 11). Loaded after js/foes/beetle.js.
+// the plan is docs/plan/done/25-area-2-enemies.md section 1 and section 11). Loaded after js/foes/beetle.js.
 // Its poses for the five moves, its arrival (it digs up out of the ground), its hurt (the shell rings; it rocks back
 // on its hind legs) and its fall (the glow drains from horn to tail and it stops mid-step, a cold shell); every move's
 // effects, in layers (gather, trail, impact, what it leaves behind); its sounds. All fire is one body (skBlaze).

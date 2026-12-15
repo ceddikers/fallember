@@ -143,7 +143,8 @@ const NOB_LUCK = 0.07, NOB_FED = 0.4;
 function nobLuck(s) { const n = s.map && s.at && s.map.nodes[s.at], P = nobPast() || {}; return !!n && n.row >= 3 && makeRng((s.seed * 8111 + s.act * 401 + n.row * 59 + (n.c || 0) * 13) >>> 0)() < (P.fed ? NOB_FED : NOB_LUCK); }
 ROAD_SCENES.nobody = () => NobodyScene;
 ROAD_EVENTS.nobody = {
-  title: 'SOMEONE ASLEEP', act: 6, acts: [5, 6], scene: 'nobody', when: s => nobCan(s) && (!!s.nobWay || nobLuck(s)), talk: [],
+  title: 'SOMEONE ASLEEP', act: 6, acts: [5, 6, 7, 8, 9],          // (plan 52: a rare stop in any act of area 3 too)
+  scene: 'nobody', when: s => nobCan(s) && (!!s.nobWay || nobLuck(s)), talk: [],
   choices: [
     ...[['fight', 'nobody'], ['hands', 'nobody2']].map(([go, kind]) => ({ label: go === 'fight' ? 'Wake him up' : '"Take your hands out of your pockets."', go,
       fight: { name: '???', kinds: [kind], kind: 'elite', get field() { return nobField(Run.s); }, calm: true },
@@ -186,7 +187,7 @@ function nobCall(s, way) { if (!nobCan(s) || s.nobWay || s.nobDone || (s.roadMet
   };
   // WHISTLE: the quiet way past a road stop, three times. Each time there is a bit more of the tune
   const st = RoadEv.settle; RoadEv.settle = function (res, boon) {
-    const s = Run.s, g = typeof res.gain === 'function' ? '' : res.gain || ''; if (s && areaOf(s) === 2 && nobCan(s) && this.id !== 'nobody' && !s.nobDone && (!g || /^Nothing gained/.test(g))) { const n = s.nobQuiet = (s.nobQuiet || 0) + 1; for (let i = 0; i < Math.min(6, n * 2); i++) Sfx.play('nobNote' + i, 1.2 + [0, 0.46, 0.92, 1.38, 2.3, 2.76][i]); if (n >= 3) { if (nobCall(s, 'whistle')) RunUI.nobSay = 'Somebody is whistling, just up the road.'; } else RunUI.nobSay = n === 1 ? 'Was that somebody whistling?' : 'There it is again, a bit closer.'; }
+    const s = Run.s, g = typeof res.gain === 'function' ? '' : res.gain || ''; if (s && areaOf(s) >= 2 && nobCan(s) && this.id !== 'nobody' && !s.nobDone && (!g || /^Nothing gained/.test(g))) { const n = s.nobQuiet = (s.nobQuiet || 0) + 1; for (let i = 0; i < Math.min(6, n * 2); i++) Sfx.play('nobNote' + i, 1.2 + [0, 0.46, 0.92, 1.38, 2.3, 2.76][i]); if (n >= 3) { if (nobCall(s, 'whistle')) RunUI.nobSay = 'Somebody is whistling, just up the road.'; } else RunUI.nobSay = n === 1 ? 'Was that somebody whistling?' : 'There it is again, a bit closer.'; }
     return st.call(this, res, boon);
   };
   // SEAT: one person too many at the fire (one camp in six)

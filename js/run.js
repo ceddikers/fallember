@@ -554,7 +554,7 @@ const Run = {
     else if (n.type === 'treasure') {
       // gold, one or two essences, and a choice of strong boons
       const g = Math.round((22 + Math.floor(s.r() * 8)) * (1 + this.runMod('goldMore'))), dr = makeRng((s.seed * 977 + s.n * 31) >>> 0), got = {};
-      for (let i = 0, k = 1 + Math.floor(dr() * 2); i < k; i++) { const E = typeof areaOf === 'function' && areaOf(s) === 2 ? ESSENCES.concat(['emberShard', 'stormGlass']) : ESSENCES, id = E[Math.floor(dr() * E.length)]; got[id] = (got[id] || 0) + 1; }          // (plan 27: the steppe leans to Ember Shards and Storm Glass)
+      for (let i = 0, k = 1 + Math.floor(dr() * 2); i < k; i++) { const E = typeof areaOf === 'function' && areaOf(s) >= 2 ? ESSENCES.concat(['emberShard', 'stormGlass']) : ESSENCES, id = E[Math.floor(dr() * E.length)]; got[id] = (got[id] || 0) + 1; }          // (plan 27: the steppe leans to Ember Shards and Storm Glass)
       // now and then, a relic: a finished piece, found whole
       if (dr() < (typeof RELIC_TREASURE !== 'undefined' ? RELIC_TREASURE : RELIC_CHANCE)) { const id = relicPick(dr(), this.have()); if (id) got['relic_' + id] = 1; }          // (plan 35: 1 in 7, was 1 in 40)
       s.gold += g; this.stow(got, 0);
@@ -706,7 +706,7 @@ const RunUI = {
       act: () => { const p = boonPrice(id); if (s.gold < p) return this.no('Not enough gold'); s.gold -= p; Run.gain(id); this.shop = this.shop.filter(b => b !== id); this.sel = 0; } }))
       .concat([{ label: `Heal ${MEND.hp} HP` + ((s.party || []).length ? ' each' : ''), price: MEND.gold, act: () => { const P = runParty(s); if (s.gold < MEND.gold) return this.no('Not enough gold'); if (P.every(p => p.hp >= p.hpMax)) return this.no('Already whole'); s.gold -= MEND.gold; for (const p of P) p.set(Math.min(p.hpMax, p.hp + MEND.hp)); Sfx.play('buy'); } }])
         // (plan 27) on the steppe the ash trader also sells bottles for the pouch, 15 gold each (they stay in the pouch, home too)
-        .concat(typeof areaOf === 'function' && areaOf(s) === 2 ? ['potion', 'clear', actNo(s) === 2 ? 'pin' : 'rain'].map(id => ({ label: 'Bottle: ' + POUCH[id].name, sub: POUCH[id].hint, price: (typeof shopPrice === 'function' ? shopPrice(15) : 15), act: () => { const pr = typeof shopPrice === 'function' ? shopPrice(15) : 15; if (s.gold < pr) return this.no('Not enough gold'); if ((Bank.pouch[id] || 0) >= POUCH_MAX) return this.no('The pouch holds ' + POUCH_MAX); s.gold -= pr; Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; Bank.save(); Sfx.play('buy'); } })) : [])
+        .concat(typeof areaOf === 'function' && areaOf(s) >= 2 ? ['potion', 'clear', actNo(s) === 2 ? 'pin' : 'rain'].map(id => ({ label: 'Bottle: ' + POUCH[id].name, sub: POUCH[id].hint, price: (typeof shopPrice === 'function' ? shopPrice(15) : 15), act: () => { const pr = typeof shopPrice === 'function' ? shopPrice(15) : 15; if (s.gold < pr) return this.no('Not enough gold'); if ((Bank.pouch[id] || 0) >= POUCH_MAX) return this.no('The pouch holds ' + POUCH_MAX); s.gold -= pr; Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; Bank.save(); Sfx.play('buy'); } })) : [])
         .concat([{ label: 'Leave', act: () => this.open('map') }]);
     // (v0.84.0) the Ember Well: one of its gifts, then on
     if (this.mode === 'well') {
@@ -730,12 +730,12 @@ const RunUI = {
     if (this.mode === 'rest' && s.actCamp) {
       // (v0.47.0) the camp between acts: a night's sleep heals everyone in full
       const talk = typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Hear what the others have to say', act: () => CampTalk.talk() }] : [], arts = runArtsChoice(s) ? [{ label: 'Skills', act: () => CampSkills.open() }] : [];
-      return [{ label: 'Sleep: everyone heals in full', heal: 1, sub: 'Then on to Act ' + actNo(s) + ': ' + actOf(s).name, act: () => { for (const p of runParty(s)) p.set(p.hpMax); s.actCamp = false; Sfx.play('brace'); this.open('map'); } }].concat(arts, talk);
+      return [{ label: 'Sleep: everyone heals in full', heal: 1, sub: 'Then on to Act ' + actNo(s) + ': ' + actOf(s).name, act: () => RestScene.start('sleep', 1, () => { s.actCamp = false; }) }].concat(arts, talk);          // (2026-12-15: Sleep and Rest are played at the fire, js/restscene.js)
     }
     if (this.mode === 'rest') {
       const rk = typeof restShare === 'function' ? restShare(s, REST_HEAL + (s.restMore || 0)) : REST_HEAL + (s.restMore || 0);          // (plan 37: Burning Pact, nothing)
       const heal = Math.round(s.hpMax * rk), party = (s.party || []).length;
-      return [{ label: party ? `Rest: everyone heals ${Math.round(rk * 100)}% of max HP` : `Rest: heal ${heal} HP`, heal: rk, act: () => { for (const p of runParty(s)) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * rk))); Sfx.play('brace'); this.open('map'); } },
+      return [{ label: party ? `Rest: everyone heals ${Math.round(rk * 100)}% of max HP` : `Rest: heal ${heal} HP`, heal: rk, act: () => RestScene.start('rest', rk) },          // (2026-12-15: played at the fire, js/restscene.js)
         { label: 'Train: learn a boon', sub: 'One at random', act: () => { const o = Run.offer(1, false); if (o.length) { Run.gain(o[0]); this.msg = { text: 'Learned ' + boonNameOf(o[0], Run.owns(o[0])) + (boonWho(o[0]) ? ' (' + KITS[boonWho(o[0])].name + ')' : ' (party)'), t0: App.wall }; } this.open('map'); } }]
         // (2026-12-13) the skills each fighter carries, free as well
         .concat(runArtsChoice(s) ? [{ label: 'Skills', act: () => CampSkills.open() }] : [])

@@ -232,9 +232,9 @@ Object.assign(MOVES, {
     name: 'Pounce', who: 'hunter', lagOff: ['neck', 'look'], reach: 34, delay: 1.1,
     lead: [[0.3, 'npCoil', 0.3, 'out'], [0.52, 'npCoil2', 0.22], [0.76, 'npLeap', 0.24, 'out']],
     blows: [
-      { at: 1.0, input: 'guard', wt: 7, str: 0.7, wind: -0.3, sfx: 'nmTalon', body: true,
+      { at: 1.0, input: 'guard', wt: 7, str: 0.7, wind: 0, sfx: 'nmTalon', body: true,
         keys: [[-0.1, 'npReach', 0.14], [0, 'npTalon', 0.1, 'in']] },
-      { at: 1.42, input: 'guard', wt: 8, str: 0.8, wind: -0.3, sfx: 'nmBeak', body: true,
+      { at: 1.42, input: 'guard', wt: 8, str: 0.8, wind: 0, sfx: 'nmBeak', body: true,
         keys: [[-0.12, 'npRaise', 0.14, 'out'], [0, 'npBeak', 0.08, 'in'], [0.16, 'npBeakF', 0.16, 'out']] },
     ],
     tail: [[0.38, 'npPush', 0.22, 'out'], [0.66, 'npAway', 0.28], [0.94, 'npLand', 0.28, 'in'], [1.36, 'home', 0.42, 'out']], end: 1.4,
@@ -243,7 +243,7 @@ Object.assign(MOVES, {
     name: 'Wing Smash', who: 'hunter', reach: 72, nsFollow: 'nwBack', planted: true, delay: 1.2,          // (2026-12-11: on one of them, the user: "fewer team attacks")
     lead: [[0.34, 'nwBound', 0.34, 'out'], [0.6, 'nwPlant', 0.26, 'in'], [0.98, 'nwRear', 0.38, 'out'], [1.22, 'nwRear2', 0.24]],
     blows: [
-      { at: 1.36, input: 'guard', wt: 9, str: 1.15, wind: -0.36, sfx: 'nmWing', body: true, keys: [[0, 'nwSweep', 0.14, 'in'], [0.17, 'nwSweep2', 0.17], [0.34, 'nwPast', 0.17, 'out']] },
+      { at: 1.36, input: 'guard', wt: 9, str: 1.15, wind: 0, sfx: 'nmWing', body: true, keys: [[0, 'nwSweep', 0.14, 'in'], [0.17, 'nwSweep2', 0.17], [0.34, 'nwPast', 0.17, 'out']] },
     ],
     tail: NS_BACK, end: 1.1,
   },
@@ -251,7 +251,7 @@ Object.assign(MOVES, {
     name: 'Tail Hammer', who: 'hunter', lagOff: ['tailUp'], reach: 78, nsStay: true, noPlant: true, delay: 1.2,
     lead: [[0.3, 'ntHop', 0.3, 'out'], [0.55, 'ntLand', 0.25, 'in'], [0.7, 'ntTurn0', 0.15, 'out'], [0.86, 'ntTurnA', 0.16, 'in'], [0.89, 'ntTurnB', 0.03], [1.12, 'ntUp', 0.23, 'out'], [1.45, 'ntUp2', 0.33]],
     blows: [
-      { at: 1.58, input: 'guard', wt: 11, str: 1.4, wind: -0.42, sfx: 'nmTail', body: true, keys: [[0, 'ntSlam', 0.12, 'in'], [0.12, 'ntSlamF', 0.12, 'out']] },
+      { at: 1.58, input: 'guard', wt: 11, str: 1.4, wind: 0, sfx: 'nmTail', body: true, keys: [[0, 'ntSlam', 0.12, 'in'], [0.12, 'ntSlamF', 0.12, 'out']] },
     ],
     tail: [[0.25, 'ntBackA', 0.25], [0.28, 'ntBackB', 0.03], [0.56, 'ntHome', 0.28, 'out'], [0.84, 'npLand', 0.28, 'in'], [1.25, 'home', 0.41, 'out']], end: 1.3,
   },
@@ -259,7 +259,7 @@ Object.assign(MOVES, {
     name: 'Nest Toss', who: 'hunter', ranged: true, delay: 1.3, noStatic: true,
     lead: [[0.4, 'nsDip', 0.4, 'out'], [0.7, 'nsGrip', 0.3, 'in'], [1.06, 'nsHaul', 0.36, 'out'], [1.5, 'nsCock', 0.44]],
     blows: [
-      { at: 2.2, input: 'guard', wt: 12, str: 1.4, wind: -0.4, sfx: 'hnTree', body: true, keys: [[-0.58, 'nsThrow', 0.12, 'in'], [-0.28, 'nsWatch', 0.3, 'out'], [0, 'nsWatch', 0.02], [0.2, 'neSettle', 0.14]] },
+      { at: 2.2, input: 'guard', wt: 12, str: 1.4, wind: -0.05, sfx: 'hnTree', body: true, keys: [[-0.58, 'nsThrow', 0.12, 'in'], [-0.28, 'nsWatch', 0.3, 'out'], [0, 'nsWatch', 0.02], [0.2, 'neSettle', 0.14]] },
     ],
     tail: [[0.45, 'home', 0.45, 'out']], end: 0.5,
   },
@@ -292,9 +292,9 @@ Object.assign(MOVES, {
     aimAt: (F, u) => nsFurthest(F),
     lead: [[0.35, 'ncLow', 0.35, 'out'], [0.7, 'ncLaunch', 0.35, 'out'], [0.9, 'ncReach', 0.2]],
     blows: [
-      { at: 1.0, input: 'guard', wt: 5, str: 0.4, wind: -0.3, sfx: 'nmTalon', body: true, nsGrab: true,
+      { at: 1.0, input: 'guard', wt: 5, str: 0.4, wind: 0, sfx: 'nmTalon', body: true, nsGrab: true,
         keys: [[0, 'ncGrab', 0.1, 'in'], [0.25, 'ncUp1', 0.25, 'out'], [0.45, 'ncUp2', 0.2], [0.62, 'ncUp3', 0.17, 'in'], [0.8, 'ncRoll', 0.18]] },
-      { at: 2.0, input: 'guard', wt: 10, str: 1.1, wind: -0.5, sfx: 'hnCrash', keys: [[0, 'ncHurl', 0.2, 'in']] },
+      { at: 2.0, input: 'guard', wt: 10, str: 1.1, wind: 0, sfx: 'hnCrash', keys: [[0, 'ncHurl', 0.2, 'in']] },
     ],
     tail: [[0.6, 'npLand', 0.24, 'in'], [1.0, 'nwHome', 0.4, 'out'], [1.3, 'npLand', 0.3, 'in'], [1.7, 'home', 0.4, 'out']], end: 1.75,
   },
@@ -328,10 +328,10 @@ Object.assign(MOVES, {
   hnFunnel: {
     name: 'Eye of the Storm', who: 'hunter', ranged: true, spread: 'row', delay: 1.4, el: NEST_EL, noStatic: true, banner: true, plan: nsPlanFunnel, nsFollow: 'nfHit',
     lead: [[0.4, 'ndPlant', 0.4, 'out'], [0.7, 'nsfLeap', 0.3, 'out'], [1.1, 'nfRise', 0.4], [1.5, 'nfBank', 0.4]],
-    blows: [0, 1, 2].map(k => ({ at: [2.5, 3.5, 4.3][k], slot: k, input: 'guard', wt: 6, str: 0.6, wind: -0.3, sfx: 'nmTalon', body: true,
+    blows: [0, 1, 2].map(k => ({ at: [2.5, 3.5, 4.3][k], slot: k, input: 'guard', wt: 6, str: 0.6, wind: 0, sfx: 'nmTalon', body: true,
       keys: [[-0.3, 'nfBank', 0.2], [0, 'nfRake', 0.16, 'in'], [0.28, 'nfBank', 0.28, 'out']] }))
       .concat([
-        { at: 5.5, fin: 0, input: 'guard', wt: 10, str: 1.3, wind: -0.6, sfx: 'huLand', body: true,
+        { at: 5.5, fin: 0, input: 'guard', wt: 10, str: 1.3, wind: 0, sfx: 'huLand', body: true,
           keys: [[-0.6, 'nfRise', 0.3], [-0.36, 'nfStoop', 0.24, 'out'], [-0.05, 'nfStoop', 0.3, 'in'], [-0.02, 'nfFlare', 0.03], [0, 'nfHit', 0.02, 'in']] },
       ]),
     tail: [[0.45, 'nkPant', 0.45, 'out'], [1.1, 'nwHome', 0.4, 'out'], [1.45, 'npLand', 0.3, 'in'], [1.9, 'nkPant', 0.4, 'out']], end: 1.95,
@@ -347,7 +347,7 @@ Object.assign(MOVES, {
     aimAt: (F, u) => (F.nest && F.nest.marked && !F.nest.marked.down && F.units.includes(F.nest.marked) ? F.nest.marked : null),
     lead: NS_UPR,
     blows: [
-      { at: 2.2, input: 'guard', wt: 13, str: 1.4, wind: -0.62, sfx: 'huLand', body: true,
+      { at: 2.2, input: 'guard', wt: 13, str: 1.4, wind: -0.06, sfx: 'huLand', body: true,
         keys: [[-0.3, 'nrTip', 0.15, 'out'], [-0.05, 'nrDrop', 0.2, 'in'], [-0.02, 'nrFlare', 0.03, 'out'], [0, 'nrHit', 0.02, 'in']] },
     ],
     tail: [[0.35, 'nwlRise', 0.35, 'out']].concat(NS_BACK.map(k => [k[0] + 0.35, k[1], k[2], k[3]])), end: 1.45,
@@ -383,7 +383,7 @@ Object.assign(MOVES, {
     blows: [0, 1, 2].map(k => ({ at: [4.3, 5.15, 6.0][k], call: k, input: 'guard', wt: 6, str: 0.5, wind: -0.2, sfx: 'nmZap',
       keys: [[-0.45, 'nlxEye', 0.1], [-0.15, 'nlxCall', 0.3], [0, 'nlxCast', 0.15, 'in'], [0.3, 'nlxHang', 0.3, 'out']] }))
       .concat([
-        { at: 9.0, fin: 0, input: 'guard', wt: 13, str: 2.0, wind: -0.7, sfx: 'huLand', body: true,
+        { at: 9.0, fin: 0, input: 'guard', wt: 13, str: 2.0, wind: 0, sfx: 'huLand', body: true,
           keys: [[-2.4, 'nlxGather', 0.3, 'out'], [-1.9, 'nlxGather2', 0.5], [-1.5, 'nlxGather', 0.4], [-1.15, 'nlxSpread', 0.35, 'out'],
             [-0.85, 'nlxSpot', 0.3, 'out'], [-0.62, 'nlxTip', 0.2, 'out'], [-0.35, 'nlxStoop', 0.27], [-0.1, 'nlxStoop2', 0.25, 'in'], [0, 'nlxHit', 0.1, 'in']] },
       ]),

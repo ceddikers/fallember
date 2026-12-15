@@ -1,5 +1,5 @@
 'use strict';
-// PAIR MOVES (v0.67.0): docs/plan/24-area-2.md step 3, plan 13 section 3d. A pair's third bond talk (js/bonds.js) ends
+// PAIR MOVES (v0.67.0): docs/plan/done/24-area-2.md step 3, plan 13 section 3d. A pair's third bond talk (js/bonds.js) ends
 // with them working out a move together.
 //
 //  - It sits in the hero's Skills once learned. Both of the pair must be in the front three, standing, and free to

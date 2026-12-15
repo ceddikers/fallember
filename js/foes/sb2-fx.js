@@ -322,14 +322,18 @@ Object.assign(FX_KINDS, {
     sb2Q(q, 1);
   },
   // wet sand and shell grit thrown off its shell as it slams back onto its feet, flying at one of them (x1, y1)
+  // (2026-12-15) thrown hard: every chunk leaves at once, fast and slowing, and the clump reaches them on the hit (e.fly), a
+  // short streak behind each; it was 24 specks drifting over with some arriving after the hit
   sb2Grit(q, e, u, dt) {
-    for (let i = 0; i < 24; i++) {
-      const d0 = hash2(i, 1, e.seed) * 0.12, s = dt - d0; if (s < 0) continue;
-      const k = clamp(s / e.fly, 0, 1), sp = 0.85 + 0.3 * hash2(i, 2, e.seed);
-      const x = lerp(e.x0, e.x1 + (hash2(i, 3, e.seed) - 0.5) * 30, k * sp), y = lerp(e.y0, e.y1 + (hash2(i, 4, e.seed) - 0.5) * 18, k * sp) - Math.sin(Math.PI * k) * (20 + 20 * hash2(i, 5, e.seed));
-      if (k >= 1 && s > e.fly + 0.25) continue;
-      const c = i % 5 === 0 ? '#d8cfae' : i % 3 ? '#4a4434' : SBW[3];
-      sb2Q(q, 1); q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), i % 4 ? 1 : 2, i % 4 ? 1 : 2);
+    const at = s => { const k = clamp(s / e.fly, 0, 1), g = 1 - (1 - k) * (1 - k); return { k, g }; };
+    for (let i = 0; i < 34; i++) {
+      const s = dt - hash2(i, 1, e.seed) * 0.03, ox = (hash2(i, 3, e.seed) - 0.5) * 22, oy = (hash2(i, 4, e.seed) - 0.5) * 20, arc = 6 + 10 * hash2(i, 5, e.seed);
+      if (s < 0) continue;
+      const pos = s => { const { k, g } = at(s), over = Math.max(0, s - e.fly); return { x: lerp(e.x0, e.x1 + ox, g) - 60 * over * (0.4 + hash2(i, 6, e.seed)), y: lerp(e.y0, e.y1 + oy, g) - Math.sin(Math.PI * k) * arc + 160 * over * over, k }; };
+      if (s > e.fly + 0.28) continue;
+      const p = pos(s), b = pos(Math.max(0, s - 0.03)), big = i % 3 === 0, c = i % 5 === 0 ? '#d8cfae' : i % 2 ? '#4a4434' : SBW[3];
+      if (p.k < 1) { sb2Q(q, 0.5); q.fillStyle = c; for (let j = 1; j <= 3; j++) q.fillRect(Math.round(lerp(p.x, b.x, j / 3)), Math.round(lerp(p.y, b.y, j / 3)), 1, 1); }
+      sb2Q(q, 1); q.fillStyle = c; q.fillRect(Math.round(p.x), Math.round(p.y), big ? 3 : 2, big ? 2 : 1);
     }
     sb2Q(q, 1);
   },
@@ -381,7 +385,7 @@ const sb2Path = (pts, v) => T => { if (T <= pts[0][0]) return pts[0][1]; for (le
       });
       if (due('swell', t0 + 3.4)) {
         // its crest reaches each of them as their beat lands, and runs on off the court
-        const pts = [[t0 + 3.4, av.x - 50]].concat(a.blows.map(b => [b.L, V.of(b.tgt || a.target).x + 2])), last = pts[pts.length - 1][0];
+        const pts = [[t0 + 3.4, av.x - 50]].concat(a.blows.map(b => [b.L, V.of(b.tgt || a.target).x + 16])), last = pts[pts.length - 1][0];          // (2026-12-15: +2 had its foam and face on them 0.1 s before the hit)
         a.sb2Front = sb2Path(pts, 260);
         Fx.kind('sb2Swell', { front: a.sb2Front, endT: last + 0.5, t0: t0 + 3.4, life: last + 0.9 - (t0 + 3.4), seed: 9 });
         Fx.kind('sb2SwellNear', { front: a.sb2Front, y0: Math.round(Math.max(...a.blows.map(b => V.of(b.tgt || a.target).y))) + 4, hk: 0.45, endT: last + 0.5, t0: t0 + 3.4, life: last + 0.9 - (t0 + 3.4), seed: 9 });

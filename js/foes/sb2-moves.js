@@ -25,7 +25,7 @@
 //   sbEbb    The Sea Goes Out  (set piece) it rears high and bellows; the sea drains out of the court past them, one
 //                            beat each as it drags at their feet; stranded, it sways, tips and rolls onto its back.
 //   sbRight  Right Itself    (from capsized) it rocks, rocks harder, and heaves itself back over; the shell slams
-//                            down so hard a burst of wet sand and shell grit flies at one of them. 1 heavy hit.
+//                            down and cracks the stones. No hit: getting up is its whole turn.
 //   sbDeep   Deepwake        (ultimate) plates flared, it bellows at the sky; far off the sea stands up and comes in
 //                            over the court through each of them; it rides the wave in and comes down on one of them
 //                            with the whole shell. One beat each, then 1 huge hit.
@@ -61,12 +61,11 @@ Object.assign(MOVES, {
   },
   sbRight: {
     name: 'Right Itself', who: 'shellbeast', ranged: true, stay: true, fromStance: true, delay: 0.8,
-    lead: [[0.3, 'capsized', 0.3], [0.68, 'cpRock1', 0.38], [1.05, 'cpRock2', 0.37], [1.4, 'cpRock1b', 0.35], [1.78, 'cpHeave', 0.38, 'out'], [2.02, 'cpUp', 0.24, 'in'], [2.14, 'cpSlam', 0.12, 'lin']],
-    blows: [
-      { at: 2.62, input: 'guard', wt: 14, str: 1.3, wind: -0.48, sfx: 'sbHeave', body: true, sbGrit: true,
-        keys: [[-0.3, 'cpSlamF', 0.16, 'out'], [0, 'cpWatch', 0.2]] },
-    ],
-    tail: [[0.4, 'recover0', 0.4], [1.0, 'home', 0.6, 'out']], end: 1.0,
+    // (2026-12-16, the user: "i just don't think right itself should hit the player": getting up costs it the turn and
+    // hurts no one; the slam, the crack and the dust stay)
+    lead: [[0.3, 'capsized', 0.3], [0.68, 'cpRock1', 0.38], [1.05, 'cpRock2', 0.37], [1.4, 'cpRock1b', 0.35], [1.78, 'cpHeave', 0.38, 'out'], [2.02, 'cpUp', 0.24, 'in'], [2.14, 'cpSlam', 0.12, 'lin'],
+      [2.28, 'cpSlamF', 0.14, 'out'], [2.58, 'cpWatch', 0.24], [3.0, 'recover0', 0.4], [3.6, 'home', 0.6, 'out']],
+    blows: [], tail: [], end: 3.6,
   },
   sbDeep2: {
     name: 'Deepwake', who: 'shellbeast', reach: 122, ult: true, delay: 1.3, banner: true, plan: sb2Row, sbDeep: true,
@@ -124,7 +123,6 @@ function sb2SetTide(F, u, n, why) {
         u.mem.held = false; u.mem.phase = 3; sb2SetTide(F, u, 2, 'deep');
         if (u.plates < u.platesMax) { u.plates = u.platesMax; fightPlates(u); fightEmit(F, 'plated', { unit: u }); }
       }
-      if (a.id === 'sbRight') u.mem.capsized = false;
     }
     // (a break while it lies on its back doesn't stand it up: it still has to right itself)
     if (sb2On(u) || (foe && sb2On(foe))) { const s = sb2On(u) ? u : foe; if (s.mem.capsized && !s.stance && !s.down) s.stance = 'capsized'; }
@@ -164,7 +162,8 @@ function sb2Ai(F, u) {
 const SB2_OLD = KITS.shellbeast;
 KITS.shellbeastOld = SB2_OLD;
 KITS.shellbeast = Object.assign({}, SB2_OLD, { tide: true, str2: 1.3,
-  moves: ['sbShear', 'sbSnap', 'sbWheel', 'sbWheelR', 'sbBrine', 'sbSpin', 'sbPlate', 'sbTideUp', 'sbTideFall', 'sbPounce', 'sbPound', 'sbCall', 'sbEbb', 'sbRight', 'sbDeep2'], ai: sb2Ai });
+  moves: ['sbShear', 'sbSnap', 'sbWheel', 'sbWheelR', 'sbBrine', 'sbSpin', 'sbPlate', 'sbTideUp', 'sbTideFall', 'sbPounce', 'sbPound', 'sbCall', 'sbEbb', 'sbRight', 'sbDeep2'], ai: sb2Ai,
+  actEnd: (F, u, a) => { if (a.id === 'sbRight') u.mem.capsized = false; } });          // (Right Itself has no blow now, so it stands up here)
 // (in the game its new look must have loaded too: if js/foes/sb2-fx.js didn't, the old fight is used)
 if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => { if (!(typeof ART !== 'undefined' && ART.shellbeast && ART.shellbeast.sb2)) KITS.shellbeast = SB2_OLD; });
 

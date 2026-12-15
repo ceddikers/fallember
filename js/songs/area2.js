@@ -1,5 +1,5 @@
 'use strict';
-// AREA 2'S SONGS (docs/plan/25-area-2-enemies.md section 12). Written again 2026-12-14 from the same tunes; First Light's four notes are in both.
+// AREA 2'S SONGS (docs/plan/done/25-area-2-enemies.md section 12). Written again 2026-12-14 from the same tunes; First Light's four notes are in both.
 //   fight-ash    "Ash on the Wind"   D minor, 4/4, 144: the Ash Flats' fights. Hand drums, and one violin that opens on the motif; then all of them have it, then the horns in F; then E minor.
 //   elite-smith  "Hammer Song"       G minor, 4/4, 120: the Ember Smith. An anvil on two and four and a song to swing a hammer to, in trombones and basses. One more lot joins each time round, the way the iron heats
 //                                    (cold, red, white). At white the anvil is on every beat and the violins have the motif over the song; then B-flat minor.

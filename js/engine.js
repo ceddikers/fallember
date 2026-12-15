@@ -1061,6 +1061,15 @@ function fightStart(F, actor, moveId, target) {
 }
 
 function fightUpdate(F) {
+  // (plan 56) an entrance that strikes: ARRIVE[kind].hit = { at, dmg }. At that second of its entrance the hero nearest it
+  // takes dmg (never his last point), shown by ARRIVE[kind].onHit (event 'arriveHit'). No entrance (Reduced motion), no blow.
+  if (F.arrive) for (const u of F.units) {
+    const H = typeof ARRIVE !== 'undefined' && ARRIVE[u.kind] && ARRIVE[u.kind].hit, s = F.arrive[u.id];
+    if (!H || s == null || u.arrHit || F.t < s + H.at) continue;
+    u.arrHit = true;
+    const L = F.living('hero'), h = L.length ? L.reduce((b, q) => (Math.abs(q.x - u.x) < Math.abs(b.x - u.x) ? q : b)) : null;
+    if (h) { const dmg = Math.max(0, Math.min(H.dmg, h.hp - 1)); h.hp -= dmg; F.stats.taken += dmg; fightEmit(F, 'arriveHit', { unit: h, by: u, dmg }); }
+  }
   if (F.phase === 'act') {
     const a = F.act;
     if (a.pc && !a.pc.done && F.t >= a.pc.t0 + a.pc.T) { a.pc.done = true; a.pc.end = a.pc.t0 + a.pc.T; }          // (v0.74.0) the string's time is up
@@ -1276,7 +1285,7 @@ function fightStrangerEnd(F, a) {
       fightEmit(F, 'swap', { out, inn, acting: false, slot: i, called: true });
     } else fightAfflict(F, out, 'stun', { n: 1, by: u });
   }
-  for (const q of F.units) if (q.side === 'enemy' && !q.down && KITS[q.kind].yields && q.minHp && q.hp <= q.minHp) {
+  for (const q of F.units) if (q.side === 'enemy' && !q.down && KITS[q.kind].yields && q.minHp && q.hp <= q.minHp && !(KITS[q.kind].holds && !(q.mem && q.mem.formed && q.mem.formDone))) {          // (plan 53, the master: holds, he stays at his floor until his last move is done)
     q.down = true; q.yielded = true;
     for (const o of F.units) if (o.side === 'enemy' && !o.down) { o.down = true; o.spent = true; o.hp = 0; }
     fightEmit(F, 'yield', { unit: q });

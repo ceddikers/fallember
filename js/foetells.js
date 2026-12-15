@@ -632,10 +632,27 @@ const FOE_TELLS = {
   nobWristA: 'He has your wrist. Three taps, then the throw',
   nobKeep: 'You dropped the rally. He goes from one of you to the next without landing',
   nobWhole: 'He takes you all the way down. Stop the big hit in each place and the last one hurts less',
+  // ---- The Master (plan 53)
+  mtBasics: '{N} shows you how it\'s done',
+  mtFoot: '{N} strolls down your line',
+  mtTired: '{N} picks out who\'s flagging',
+  mtFlick: '{N} goes for your grip',
+  mtForm: '{N} does the first thing he ever taught you',
+  mtFive: '{N} is in front of every one of you',
+  mtFormBig: '{N} lets the breath out, and does the first thing he ever taught you',
+  mtBulk: '{N} stops holding back',
+  mbBasics: '{N} comes in swinging',
+  mbFoot: '{N} jumps clean out of sight',
+  mbTired: '{N} picks out who\'s flagging',
+  mbAir: '{N} punches from across the yard',
+  mbSpin: '{N} spins at all of you',
+  mbShout: '{N} takes a huge breath',
+  mbBlink: '{N} is gone',
+  mbRock: '{N} stamps on the floor',
 };
 // Who, in words: "The Tusker" at the start of a sentence, "the Tusker" in the middle; a name of a person stays as it is.
 const FOE_PROPER = new Set(['sable', 'sixshot']);
-const FOE_WORD = { sixshot: 'He', shroud: 'He', saint: 'She', collector: 'He', rival: 'He', sable: 'She', inkmaster: 'She' };          // (the line at the foot of the screen, js/main.js: 'He goes for the hero'; every other foe is 'It')
+const FOE_WORD = { master: 'He', sixshot: 'He', shroud: 'He', saint: 'She', collector: 'He', rival: 'He', sable: 'She', inkmaster: 'She' };          // (the line at the foot of the screen, js/main.js: 'He goes for the hero'; every other foe is 'It')
 function foeTellName(kind, start) {
   const n = (KITS[kind] && KITS[kind].name) || 'It';
   if (FOE_PROPER.has(kind)) return n;

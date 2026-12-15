@@ -106,7 +106,7 @@ const TRADER = { relic: 90, mats: 30, boon: 70 };
 function traderWares(s) {
   const r = makeRng((s.seed * 7177 + s.n * 43) >>> 0), W = [], id = relicPick(r(), Run.have());
   if (id && ITEMS['relic_' + id]) W.push({ id: 'relic', price: TRADER.relic, item: 'relic_' + id, label: 'Buy ' + ITEMS['relic_' + id].name, sub: 'A finished piece of gear to keep' });
-  const E = typeof areaOf === 'function' && areaOf(s) === 2 ? ESSENCES.concat(['emberShard', 'stormGlass']).filter(q => ITEMS[q]) : ESSENCES, m = E[Math.floor(r() * E.length)];
+  const E = typeof areaOf === 'function' && areaOf(s) >= 2 ? ESSENCES.concat(['emberShard', 'stormGlass']).filter(q => ITEMS[q]) : ESSENCES, m = E[Math.floor(r() * E.length)];
   W.push({ id: 'mats', price: TRADER.mats, item: m, n: 2, label: 'Buy 2 ' + ITEMS[m].name, sub: 'Materials for crafting, to take home' });
   W.push({ id: 'boon', price: TRADER.boon, label: 'Buy a strong boon', sub: 'Pick one of three. Then you go on' });
   return W;

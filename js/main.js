@@ -592,7 +592,7 @@ function drawHud(t) {
       if (v.alpha <= 0 || cutK > 0 || !v.tag || (v.qsGone && t >= v.qsGone) || (v.art.noTag && v.art.noTag(v, t))) continue;          // (qsGone: the Quickscale has run off the stage)
       // name and health over each enemy's head: they follow it when it walks or flies over (v0.8.5 left
       // them at home), and stay on the screen
-      const tg = View.toUI(v.tag.x, v.tag.y), cx = clamp(tg.x, 36, AW - 36), top = v.art.tagFoot ? View.toUI(v.x, u.y + 11).y : Math.max(58, tg.y), x = cx - 28, aimed = Menu.aims(u);
+      const tg = View.toUI(v.tag.x, v.tag.y), top0 = v.art.tagFoot ? View.toUI(v.x, u.y + 11).y : Math.max(58, tg.y), cx = typeof tagClear === 'function' ? tagClear(F, u, clamp(tg.x, 36, AW - 36), top0) : clamp(tg.x, 36, AW - 36), top =v.art.tagFoot ? View.toUI(v.x, u.y + 11).y : Math.max(58, tg.y), x = cx - 28, aimed = Menu.aims(u);
       if (KITS[u.kind].boss || u.aso) {
         // (v0.25.0) a boss: its name, health, stagger and plates in one long bar under the turn strip, where
         // they can be read at a glance (it slides away with the strip when a cutscene takes the camera)

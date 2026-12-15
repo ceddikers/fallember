@@ -67,9 +67,10 @@ FX_KINDS.blkDraw = (q, e, u, dt, t) => {
 };
 // an arm of the sun: up off its edge, over, and down on them like a whip; it lets go of the sun and burns away into the ground.
 // broke(): they broke it: it snaps where it is and falls apart from their end
+// (2026-12-16: it burns away in 0.22 s, not 0.36: the first of two on one fighter was still lying on them as the second came in)
 FX_KINDS.blkArmF = (q, e, u, dt, t) => {
   const T = e.t0 + dt, o = e.sun(T), B = e.to(); if (!o || !B) return; const c = Math.cos(e.an), s0 = Math.sin(e.an), A = { x: o.x + c * (o.r - 3), y: o.y + s0 * (o.r - 3) }, k = clamp(dt / (e.L - e.t0), 0, 1), far = Math.hypot(B.x - A.x, B.y - A.y), bow = lerp(1, 0.62, k * k) * Math.min(120, far * 0.8);
-  const Q = { x: A.x + c * bow + e.side * -s0 * 34, y: A.y + s0 * bow * 0.7 - 26 * (1 - k) }, hd = Math.pow(k, 1.7), dead = clamp((T - e.L - 0.03) / 0.36, 0, 1), br = dead > 0 && e.broke(), S = [], n = Math.max(20, Math.ceil(far / 3)); let s = 0, l = null;
+  const Q = { x: A.x + c * bow + e.side * -s0 * 34, y: A.y + s0 * bow * 0.7 - 26 * (1 - k) }, hd = Math.pow(k, 1.7), dead = clamp((T - e.L - 0.03) / 0.22, 0, 1), br = dead > 0 && e.broke(), S = [], n = Math.max(20, Math.ceil(far / 3)); let s = 0, l = null;
   for (let i = 0; i <= n; i++) { const f = i / n, g = 1 - f; if (f > hd || (br ? f > 1 - dead * 1.1 : f < dead)) continue; const x = g * g * A.x + 2 * f * g * Q.x + f * f * B.x, y = g * g * A.y + 2 * f * g * Q.y + f * f * B.y; if (l) s += Math.hypot(x - l[0], y - l[1]); l = [x, y]; const tip = clamp((hd - f) / 0.12, 0, 1); S.push([x, y, (lerp(11, 8, f) + 5 * Math.exp(-Math.pow((f - hd + 0.1) / 0.12, 2)) * k) * (0.35 + 0.65 * tip), 1.18 - 0.12 * f, s]); }
   if (S.length > 2) blkStream(q, S, { t, seed: e.seed, v: 620, curl: 7, cut: dead * 0.5, pal: BLK_SUN32 });
 };

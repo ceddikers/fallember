@@ -4,6 +4,34 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="sophie-sfx-2026-12-16"></a>
+## Sound effects for Sophie's spells (2026-12-16)
+
+The user: "i want sound effects created for sophie's abilities, dmging or even buffing like ice for the frost lance etc."
+Approved: "They sound good".
+
+Her first seven moves shared a few short sounds (one ring for the lance, one thump for the ice, nothing at all when Tailwind
+landed). Each now has sounds for every stage its pictures have, all in js/sfx.js (the `mg` sounds), wired in js/magefx.js:
+- **Charge:** a quiet bed of her element from the first key to the release (cold wind and a climbing whistle, water bubbling
+  up, an electric hum, the ground rumbling, leaves whirling). `Sfx.span` plays a sound with a length in fight time.
+- **Keys:** each key adds its element over the rune chime, a step higher each key (ice crystallising onto the lance, a node of
+  the net snapping on, the pool welling then the cloud gathering, rock bursting up / dust / the gold ring's gong, wind rings).
+- **Release and landing, sized by how well it was cast:** Frost Lance's throw and a shatter with the ice spikes bursting up one
+  after another and frost mist; the water Echo's chill (ice creaking shut); Wisp Bolts a cut as each leaves and a frost pop on
+  each hit; Tidemend rain, the pool's crown and a warm rising chime for the heal; Storm Lattice the net pulling in, then
+  lightning, thunder and sparks crawling after; Stone Ward the stones lifting and circling with a low chord, and stone chips
+  (or the ward toppling) when blows meet it; Tailwind a flick and a whirlwind winding up; Spiral Weave a beam, a strand per
+  element and a knot of all five, kept modest.
+Hailbloom, Riptide, Chain Spark and Fire Lark already had their own and are unchanged.
+
+Also: the hero's finisher played its slow-motion swell with no length, which threw an error (js/herofin.js); fixed. The
+sound lab (tools/sfx-lab.html) had a broken script list and loaded nothing; fixed. tools/film.html takes &sfxlog=1 (sounds
+played, listed in window.SFXLOG).
+
+**Listen:** tools/sophie-sfx.html plays each spell start to finish at its timing, clean or with a key missed, the old version,
+and each part alone. **Checked:** every spell run in a real fight (tools/film.html&sfxlog=1), each sound fired in order with
+no errors; levels sit with the game's other sounds (impacts 0.3-0.45 peak, the hero's clean hit 0.54).
+
 <a id="run-save-2026-12-15"></a>
 ## Music on the title, and runs saved as they go (2026-12-15)
 
@@ -107,6 +135,110 @@ relicPick). Simon's was one of nine, so after he joined his never seemed to drop
 one time in five.
 
 
+<a id="dealer-body-2026-12-15"></a>
+## After v0.89.0: plan 56 step 1, the Dealer's body (2026-12-15)
+
+The user picked "C A B" for step 0, so the Dealer is look C, the Old Hand. Step 1: his body, the table, idle, aimed-at, hurt,
+entrance and fall. Films only, not in the game yet (index.html does not load him; placement is a later step). Not committed.
+
+**New:** js/foes/dealer.js. His head and torso are pixel-letter maps, drawn the way Six-Shot is; the blanket is cloth. Also in that file:
+- the folding table and the stool, View props kept as sprites. He stands in front of the table; in his entrance and fall he is
+  behind it, so it is drawn over him;
+- the effects: pipe smoke (dlPuff) and the spilled cards (dlSpill);
+- eight sounds;
+- a stand-in kit, KITS.dealer (passive, like the training post, until step 2 writes his moves), and FIGHTS.dealer.
+
+**Changed:** tools/film.html loads js/foes/dealer.js, and `aimat=` now also drives his aimed-at (v.dlAimTest).
+
+**What he does:**
+- **Entrance (5 s):** he holds the table folded upright and tips it over. The legs come down with a knock and dust. He sets a stack
+  of chips on it, squares the deck against its edge twice, then walks round the end of the table to stand in front.
+- **Idle (21 s loop):** a one-handed cut twice; a riffle; a card walked over his knuckles; his own cards fanned and looked at, with a
+  nod. Pipe smoke now and then, and the pipe's coal glows.
+- **Aimed-at:** the cards fan up in front of his mouth and he looks at you over the top.
+- **Hurt:** he rocks back and the cards spill from his hand. He catches all but one, then looks down after it.
+- **Fall (5.4 s):** he turns, walks round behind the table and sits on the stool. He lays his hand down face up and pushes his chips
+  across.
+
+**Films:** docs/look/foes/secret56/dealer/ (1-entrance, 2-idle, 3-aimed-at, 4-hurt, 5-fall).
+
+**Entrance changed the same day.** The user: "i want him to enter by flinging a card from off screen at the player and hitting them for 1
+damage". Now:
+- a card flies in from off the stage on his side, spinning, and hits the hero nearest him for 1. The hero jolts and a "1" comes up;
+  the card drops at the hero's feet;
+- then he walks on carrying the folded table, and sets up as before. The entrance is 7.4 s;
+- the camera frames both sides at the start, so the hit can be seen;
+- the damage is done in the fight itself, by a new general hook. An entrance can now say `hit: { at, dmg }` (js/engine.js,
+  fightUpdate) and show the blow in `onHit` (event 'arriveHit', js/view.js on()). The blow never takes a hero's last point;
+- with Reduced motion there is no entrance, so no card and no damage.
+
+Films: 1-entrance.gif (whole) and 1b-card-hit.gif (close).
+
+**Known weak spots:**
+- the fan in aimed-at reads as a green block more than single cards;
+- the riffle and the knuckle walk are small at game scale;
+- in the entrance he passes through the table's end corner when he steps round it.
+
+**Verdict pending:** step 1 (plan 56 has a verdict stop here).
+
+<a id="secret56-looks-2026-12-15"></a>
+## After v0.89.0: plan 56's three secret bosses, step 0: their looks (2026-12-15)
+
+The user: "build the new secret bosses off the new plan". Step 0 of plan 56: three looks each, the rest pose and one action pose,
+beside the hero on their own act's field. Stills only, not in the game. Not committed. Decided: "C A B" (docs/open-verdicts.md).
+
+- `tools/secret56.html` (a copy of roadboss.html's page) and `tools/mksheet56.py` (a row per look, rest and action side by side).
+- **The Dealer** (`tools/dealer-concept.js`, dlA dlB dlC, on the cliff road): A the Road Sharp (Deal), B the House (Cut the Deck),
+  C the Old Hand (the Showdown). docs/look/foes/secret56/dealer-looks.png.
+- **The Outrider** (`tools/outrider-concept.js`, orA orB orC, on the steppe): A the Lancer (a pass at the gallop), B the Courier
+  (the Rope), C the Horse-Lord (the Rear). One horse built in code for all three, with its own joints. outrider-looks.png.
+- **The Magistrate** (`tools/magistrate-concept.js`, mgA mgB mgC, on the Torn Sky): A the High Bench, B the Bailiff, C the Hooded
+  Bench, each with Order (the maul from overhead). magistrate-looks.png.
+- Known weak spots, for the round after the pick: horse legs are plain tubes and the rider's legs barely show; the Outrider's three
+  faces are one face; the Rope reads as a halo when still; the Rear is cluttered round her head. The Magistrate's raised arms sink into
+  his robes, and C's chain and staff read as one spike. The Dealer's House ribbon is bright; his cards are small at game size, on purpose.
+
+<a id="masters-test-2026-12-15"></a>
+## After v0.89.0: the master's test, planned and his looks drawn (2026-12-15)
+
+**His second form (2026-12-15).** The user: "i want him to go roshi on them in his second form". At half health he does
+Full Strength: a breath, a flash and steam, and the old man is twice the size, a hand-typed muscled torso (js/foes/master-big.js)
+under his own small head. Four moves with his hands, remade to be cooler (Hundred Fists, Earth Splitter, a shoulder-charge Who's
+tired?, Air Fist, Whirlwind, Big Shout, Too Slow, Catch!), with afterimages when he moves fast, new effects (steam, gusts of air, punch bursts) and sounds. At 30% he shrinks back
+and does The First Form. Foe tells for all his moves. tools/film.html &big=1 starts him in the second form. Not committed.
+
+The user: "i think maybe we can open with the master fight actually, to test if they're ready as a final area 2 act 3 boss
+(kinda secret but really just comes after the last boss)". Plan 53 written (docs/plan/53-the-masters-test.md): after the dragon and
+Five back, the master fights all five in the yard; won, area 3 opens; lost, nothing is taken and the yard waits on the Gate. His rule is
+"Again.": a badly blocked blow comes back until it's blocked clean. Area 3's later plans are now 54 (foes) and 55 (the run).
+Three new looks were drawn and set aside: the user, "can't we just use the same model". So his fight body is his town sprite
+(js/foes/master.js, not loaded by the game yet), with legs that lean to where each foot is; five poses in docs/look/foes/master/poses.png.
+Then his moves (plan 53 steps 3-4, without Five Students yet): Basics, Footwork, Who's tired?, Pick it up and The First Form, and the
+"Again." rule (js/foes/master-moves.js, master-fx.js, loaded by the game but not yet placed in the run). He walks up in steps
+(mtWalk), cuts with a wooden sword (dry knocks, a pale smear, yard dust), and never falls: at 30% he does The First Form and
+the fight is won (engine.js: a kit with `holds` yields only after its last move). tools/area2bal.js has a row for him. Not committed.
+
+<a id="area3-open-2026-12-15"></a>
+## After v0.89.0: area 3 opens, with stand-ins (2026-12-15)
+
+The user: "let's plan area 3", picked four story points (the rival's ember rests and he gives up his sword, the ember is an older sister,
+three talks at the top, the secret boss as a rare stop in area 3), then "i leave it to you and you make stuff and i'll approve".
+Plan 52 written (docs/plan/52-area-3.md) and its step 1 built. Not committed. Verdict pending.
+
+- `js/area3.js`: acts 7 to 9 (Area 3 · Act 1 to 3: The Last Climb, The Torn Edge, Inside the Wound; usual levels 15, 17, 19).
+  Everything is a stand-in until plan 54: area 2's foes made stronger, the Torn Sky field for all three acts, and three stand-in
+  bosses (the rival made tougher, alone; a Thunder Knight and a Storm Dancer for the giant's hands; the Stranger's first fight
+  made stronger). The act names are stand-ins too.
+- The Gate offers area 3 once area 2 is cleared; the area count is no longer fixed at two (`areaOf`, `actStart`, the Gate's
+  destinations and Set out card, the save slot's line). Shop bottles and the steppe's essences carry on into area 3.
+- The first time out: the user's painting of the top (art round two) with two lines. Then **scene 1, "the last time he asks"**
+  (`gateTop`): the master is up before them, starts to say something, looks at the sword, and doesn't. Tess notices he didn't
+  count them. Film: docs/look/area3/gate-top.mp4.
+- The secret boss can turn up in area 3's acts too (he stays in area 2 as well for now).
+- Fixed on the way: the Stranger's area 1 ending could play after any fight won against him; now only in area 1, act 3.
+- `tools/autorun-area3.js` (tools/autorun.html?area=3): a save that has just cleared area 2. First check, 80% timing: all three
+  acts cleared on the first run with no errors. The stand-ins are too easy; balance waits for the real foes.
+- Area 2's plans (24, 25, 27) moved to docs/plan/done/: all of area 2 is built.
 
 <a id="boon-swap-2026-12-15"></a>
 ## After v0.89.0: remove or swap a boon at the shop (2026-12-15)
@@ -2378,7 +2510,7 @@ Things to decide:
 
 ## v0.67.0: bond talks and the first pair move
 
-Plan 24 (docs/plan/24-area-2.md), steps 2 and 3.
+Plan 24 (docs/plan/done/24-area-2.md), steps 2 and 3.
 
 ### Bond talks
 
@@ -2491,7 +2623,7 @@ Things to decide:
 
 ## v0.66.0: area 2 opens
 
-Plan 24 (docs/plan/24-area-2.md), step 1. Area 1 cleared, the Gate now has two buttons at the bottom: **Area 1** (the
+Plan 24 (docs/plan/done/24-area-2.md), step 1. Area 1 cleared, the Gate now has two buttons at the bottom: **Area 1** (the
 road) and **Area 2** (the steppe).
 
 Area 2 is three acts on the Ashfall Steppe. Everyone comes from the first stop.

@@ -49,6 +49,9 @@ const Music = {
     const ik = has('inkmaster');
     if (ik) return ik.down || (ik.mem && ik.mem.scrolled && !(F.act && F.act.id === 'ikScroll' && F.t < F.act.t0 + 0.7)) ? 'boss-inkmaster-2' : 'boss-inkmaster';
     // (plan 44) Six-Shot: "Six Left", then "High Noon" from the turn he fans the hammer
+    // (plan 53) the master: "Again.", then "Who's Tired?" from his second form
+    const ms = has('master');
+    if (ms) return ms.down || (ms.mem && ms.mem.big) ? 'boss-master-2' : 'boss-master';
     const six = has('sixshot');
     if (six) return six.down || (six.mem && (six.mem.fanned || six.mem.nooned)) ? 'boss-sixshot-2' : 'boss-sixshot';
     // (plan 45) the Collector: "What Have You Got?", then "Nine on the Rack" as he sets the rack down for Nine Rack
@@ -122,6 +125,7 @@ const Music = {
     'boss-trio': ['boss-trio-2', 'won', 'fallen'], 'boss-trio-2': ['won', 'fallen', 'lantern'], 'boss-rival': ['boss-rival-2', 'won', 'fallen', 'story'], 'boss-rival-2': ['won', 'fallen', 'story'],
     'boss-rival-b': ['boss-rival-b-2', 'won', 'fallen', 'story'], 'boss-rival-b-2': ['won', 'fallen', 'story'], 'elite-smith': ['won', 'fallen'], 'fight-ash': ['won', 'fallen', 'road'],          // (plan 25)
     'boss-inkmaster': ['boss-inkmaster-2', 'won', 'fallen', 'road'], 'boss-inkmaster-2': ['won', 'fallen', 'road'],          // (plan 44)
+    'boss-master': ['boss-master-2', 'won', 'fallen', 'lantern'], 'boss-master-2': ['won', 'fallen', 'lantern'],          // (plan 53)
     'boss-sixshot': ['boss-sixshot-2', 'won', 'fallen', 'road'], 'boss-sixshot-2': ['won', 'fallen', 'road'],
     'boss-shroud': ['boss-shroud-2', 'won', 'fallen', 'road'], 'boss-shroud-2': ['won', 'fallen', 'road'], 'boss-saint': ['boss-saint-2', 'won', 'fallen', 'road'], 'boss-saint-2': ['won', 'fallen', 'road'], 'boss-asone': ['boss-asone-2', 'won', 'fallen', 'road'], 'boss-asone-2': ['won', 'fallen', 'road'],          // (plans 48, 49)
     'boss-nobody': ['won', 'fallen', 'boss-nobody-2'], 'boss-nobody-2': ['boss-nobody-3', 'fallen'], 'boss-nobody-3': ['boss-nobody-4', 'fallen'], 'boss-nobody-4': ['won', 'fallen', 'road'],          // (plan 51)

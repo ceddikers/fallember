@@ -990,7 +990,7 @@ const View = {
     const top = u.y - (v.art.hitY || 25) - 22, haste = e.kind === 'haste';
     if (e.kind === 'freeze') {
       // (v0.17.0: the water Echo on Frost Lance) frozen: ice over them, its next turn later
-      this.num(u, null, top, 'CHILLED', 'slow', t + 0.12); Sfx.play('slowed', 0.1);
+      this.num(u, null, top, 'CHILLED', 'slow', t + 0.12); Sfx.play('mgFreeze', 0.08);
       const C = MFX.frost;
       Fx.ring({ x: u.x, y: u.y, t0: t + 0.06, r0: 34, r1: 8, life: 0.4, tones: [C[4], C[3], C[2]] });
       Fx.sparks({ x: u.x, y: u.y - (v.art.hitY || 25), dx: 0, dy: -0.6, n: 16, speed: 90, t0: t + 0.08, tones: [C[4], C[3], C[2]] });

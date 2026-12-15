@@ -1,5 +1,5 @@
 'use strict';
-// BOND TALKS (v0.67.0): docs/plan/24-area-2.md step 2, plan 13 section 3d, plan 12 section 9.
+// BOND TALKS (v0.67.0): docs/plan/done/24-area-2.md step 2, plan 13 section 3d, plan 12 section 9.
 //
 // From area 2's first campfire (js/area2.js: bondsBegin), every pair has a bond. Fights won with both of them on the
 // field count for it (Bank.story.bonds[pair]). When a pair has fought together enough and both are at the fire, a

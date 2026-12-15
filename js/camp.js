@@ -397,7 +397,7 @@ const Camp = {
   // ---------------------------------------------------------------- one frame
   render(g, t) {
     if (!this.bg) this.build();
-    const F = CAMP.fire, I = this.flick(t), L = CAMP.lantern;
+    const F = CAMP.fire, I = this.flick(t) * (1 - 0.38 * (this.low || 0)), L = CAMP.lantern;          // (Camp.low: the fire burning down while the party rests, js/restscene.js)
     g.drawImage(this.bg, -CAMP.M, -CAMP.M);
     this.light(g, t, I);
     // who sits round the fire, and their sprites
@@ -525,10 +525,10 @@ const Camp = {
     skBlaze(q, x0, y0, W, H, (x, y) => {
       const dy = F.y - y;
       if (dy < -1 || dy > 5) return 0;
-      const dx = (x - F.x) / (10 - dy * 0.9);
+      const dx = (x - F.x) / ((10 - dy * 0.9) * (1 - 0.3 * (this.low || 0)));          // (2026-12-15) a rest lets it burn low (js/restscene.js)
       if (Math.abs(dx) >= 1) return 0;
       return (1 - dx * dx) * (0.9 + 0.1 * hash2(x >> 1, seedT, 45)) * (0.95 + 0.05 * I);
-    }, { len: 30 * (0.97 + 0.05 * I), wind: 0.02 * Math.sin(t * 0.5) + 0.006 * Math.sin(t * 1.3), seed: 7, t: t * 0.55, wisp: 0.6, minCool: 1 });
+    }, { len: 30 * (0.97 + 0.05 * I) * (1 - 0.45 * (this.low || 0)), wind: 0.02 * Math.sin(t * 0.5) + 0.006 * Math.sin(t * 1.3), seed: 7, t: t * 0.55, wisp: 0.6, minCool: 1 });
     // a few sparks lifting off the top and going out (sparks, not flames: the fire stays one body)
     for (let i = 0; i < 4; i++) {
       const life = 2.6 + hash2(i, 1, 47) * 1.6, c = Math.floor((t + hash2(i, 2, 47) * life) / life), ph = ((t + hash2(i, 2, 47) * life) % life) / life;

@@ -1,5 +1,5 @@
 'use strict';
-// AREA 2, THE ASHFALL STEPPE (v0.66.0): docs/plan/24-area-2.md, step 1.
+// AREA 2, THE ASHFALL STEPPE (v0.66.0): docs/plan/done/24-area-2.md, step 1.
 //
 // Once area 1 is cleared the Gate offers both areas. Area 2 is three acts on the steppe. Inside the game they are
 // acts 4, 5 and 6 (ACTS[4..6]), so every area 1 story check (s.act === 2 and so on) stays in area 1; the screens

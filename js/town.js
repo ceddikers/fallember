@@ -122,7 +122,7 @@ const Town = {
   // whether the hero's level still gets full XP (lvXpK in js/levels.js gives less once he is past it)
   // (2026-12-11) where Set out goes: the act chosen under Destination, else the newest area at its furthest act
   goDest: null,
-  goArea() { return Bank.story.cleared1 && typeof ACTS !== 'undefined' && ACTS[4] ? 2 : 1; },
+  goArea() { return typeof ACTS === 'undefined' ? 1 : Bank.story.cleared2 && ACTS[7] ? 3 : Bank.story.cleared1 && ACTS[4] ? 2 : 1; },          // (plan 52: area 3 once area 2 is cleared)
   // the Gate's figures (gateParty records them as it draws): the one under the cursor, if any
   figs: [],
   figAt() { const M = App.mouse || [-1, -1], f = this.figs.find(([x, y, w, h]) => M[0] >= x && M[0] < x + w && M[1] >= y && M[1] < y + h); return f ? f[4] : null; },
@@ -130,7 +130,7 @@ const Town = {
     if (typeof ACTS === 'undefined') return [];
     const out = [], hero = Levels.level('hero');
     const add = (area, n) => {
-      const id = area === 2 ? 3 + n : n, A = ACTS[id]; if (!A) return;
+      const id = 3 * (area - 1) + n, A = ACTS[id]; if (!A) return;
       const par = lvPar(n, area), k = lvXpK(hero, par);
       out.push({ area, id, label: 'Area ' + area + ' · Act ' + n + ': ' + A.name,
         text: 'Usual level ' + par + '.  ' + (k >= 1 ? 'Full XP for your level.' : k > 0.5 ? 'Less XP: you are past this act.' : 'Little XP: you are well past this act.') });
@@ -138,6 +138,7 @@ const Town = {
     const r1 = Bank.story.cleared1 ? 3 : clamp(+Bank.story.reach1 || 1, 1, 3);
     for (let n = 1; n <= r1; n++) add(1, n);
     if (Bank.story.cleared1 && ACTS[4]) { const r2 = Bank.story.cleared2 ? 3 : clamp(+Bank.story.reach2 || 1, 1, 3); for (let n = 1; n <= r2; n++) add(2, n); }
+    if (Bank.story.cleared2 && ACTS[7]) { const r3 = Bank.story.cleared3 ? 3 : clamp(+Bank.story.reach3 || 1, 1, 3); for (let n = 1; n <= r3; n++) add(3, n); }          // (plan 52)
     return out;
   },
   rows() {
@@ -311,7 +312,7 @@ const Town = {
     const items = rows.map(q => {
       if (q.party) return { k: 'PARTY', tag: (1 + partyOf().length) + (partyOf().length ? ' FIGHTERS' : ' FIGHTER') };
       if (q.dest) return { k: 'DESTINATION', tag: this.goDest ? 'CHOSEN' : this.dests().length + ' ACTS' };
-      if (this.goDest) return { k: 'SET OUT', tag: 'AREA ' + this.goDest.area + ' · ACT ' + (this.goDest.area === 2 ? this.goDest.id - 3 : this.goDest.id) };
+      if (this.goDest) return { k: 'SET OUT', tag: 'AREA ' + this.goDest.area + ' · ACT ' + ((this.goDest.id - 1) % 3 + 1) };
       // (v0.86.1) where Set out goes: the furthest act reached in that area (Destination picks another)
       const prevArea = App.area; App.area = q.area; const an = typeof actStart === 'function' ? (actStart() - 1) % 3 + 1 : 1; App.area = prevArea;
       return { k: 'SET OUT', tag: (two ? 'AREA ' + q.area + ' · ' : '') + 'ACT ' + an };

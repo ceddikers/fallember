@@ -1,5 +1,5 @@
 'use strict';
-// AREA 2'S STORY, THE SCENES THAT WERE MISSING (2026-12-13, docs/plan/27-area-2-the-rest.md section 3). All of them play
+// AREA 2'S STORY, THE SCENES THAT WERE MISSING (2026-12-13, docs/plan/done/27-area-2-the-rest.md section 3). All of them play
 // once (Bank.story), by where the run is:
 //   scene 1   gateFive   the Yard, setting out for area 2 the first time: the master counts them (Run.start)
 //   scene 2   ashFirst   the steppe, before the first fight there: embers for snow, and the sword (Run.fight)

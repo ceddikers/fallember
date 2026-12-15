@@ -144,7 +144,7 @@ if (typeof document !== 'undefined') (function heroFin() {
     const cx = wide ? (x0 + x1) / 2 : a.target.x - V.dirOf(a.actor) * (a.move.ranged ? 30 : 18);
     V.slowmo = { t0: Math.max(e.t + 0.05, b.L - P.hit), x: cx, y: a.target.y - 30, ex: a.target.x, hx: cx, P, hold: 0.06 };          // (hold needs hx: where it drifts to while it stays in)
     const lead = V.slowmo.t0 - e.t;
-    Sfx.play('slowmo', lead); Sfx.play('cxSwellFire', lead + 0.02);
+    Sfx.play('slowmo', lead); Sfx.play('cxSwellFire', lead + 0.02, Math.max(0.1, b.L - V.slowmo.t0 - 0.02));          // (2026-12-16: it was played with no length, which threw)
   }
   // a hit thrown from where he stands (Sunbreaker's crescent): it leaves the blade D.throw before the blow and gets to the
   // one it was aimed at as it lands, then goes on through the rest

@@ -119,6 +119,7 @@ const MageFx = {
       if (d.bolt && due('m-bolt' + i, b.L - 0.12)) {
         const T = b.L - 0.12, from = this.moteAt(V, a, T, d.from), c = V.contactAt(a), src = a.blows[d.from], ok = !!src && (src.grade === 'clean' || src.grade === 'good');
         Fx.kind('wispComet', { x0: from.x, y0: from.y, x1: c.x, y1: c.y, t0: T, fly: 0.12, life: 0.24, bow: [-15, 13, -24][d.from] || 0, big: ok && d.bolt === 2, ok, seed: i * 13 + 5 });
+        Sfx.play('mgWispFly', T - t, ok && d.bolt === 2 ? 1 : 0);          // (2026-12-16: Sophie's sounds)
       }
       // Frost Lance: frost swirls round the book through the whole charge; then the spear crosses the stage
       // (v0.14.6: the lance grows a step with each key and is held at its full size before she throws it,
@@ -126,7 +127,7 @@ const MageFx = {
       // nothing to that size too quick, make it grow in each step/press in a more balanced way")
       if (d.lance) {
         const T0 = a.t0 + 0.4, T1 = b.L - MFX_LANCE_FLY;
-        if (due('m-swirl' + i, T0)) Fx.kind('iceSwirl', { act: a, V, t0: T0, life: T1 - T0, seed: 7 });
+        if (due('m-swirl' + i, T0)) { Fx.kind('iceSwirl', { act: a, V, t0: T0, life: T1 - T0, seed: 7 }); Sfx.span('mgFrostCharge', T0 - t, T1 - T0); }
         // (v0.89.0, plan 42: the frost sheet's gather) frost creeping in a ring round her feet, shards up along it a key at a time
         if (due('m-creep' + i, T0 - 0.1)) for (const k of ['frostCreep', 'frostCreepF']) Fx.kind(k, { act: a, x: a.actor.x, y: a.actor.y, r: 22, n: 13, end: T1, t0: T0 - 0.1, life: T1 - T0 + 0.4, seed: 5 });
         if (due('m-lance' + i, T1)) {
@@ -135,7 +136,7 @@ const MageFx = {
           Fx.kind('iceSpear', { x0: none ? H.tx + 16 : H.hx, y0: none ? H.ty : H.hy, x1: c.x + 14, y1: c.y, t0: T1, fly: MFX_LANCE_FLY, life: MFX_LANCE_FLY + 0.02, seed: 3,
             L: none ? 16 : H.L, H: none ? 5 : H.H, B: none ? [1, 0, 1] : H.B });
           V.lights.push({ x: H.hx, y: H.hy, r: 20 + 20 * H.g, col: MFX_LIT.frost, a: 0.3 * H.g, t0: T1, life: 0.16 });
-          Sfx.play('lance', T1 - t);
+          Sfx.play('mgLanceThrow', T1 - t, none ? 0 : H.g);
         }
       }
       // Tidemend, Stone Ward, Tailwind: their element drawn onto the book through the whole charge
@@ -143,7 +144,7 @@ const MageFx = {
         const T0 = a.t0 + 0.5;
         // (v0.89.0, plan 42: the sheets' gathers) Tailwind: leaves pulled into a green spiral on the book; Stone Ward: the
         // ground cracking open under her as she charges it (and its light drawn onto the book, as Tidemend's)
-        if (due('m-gather' + i, T0)) Fx.kind(d.flick ? 'windSpiral' : 'lightGather', { act: a, V, t0: T0, life: b.L - T0, seed: 3, tones: d.mend ? MFX.water : d.flick ? MFX.wind : MFX.earth });
+        if (due('m-gather' + i, T0)) Sfx.span(d.mend ? 'mgWaterCharge' : d.flick ? 'mgWindCharge' : 'mgEarthCharge', T0 - t, b.L - T0), Fx.kind(d.flick ? 'windSpiral' : 'lightGather', { act: a, V, t0: T0, life: b.L - T0, seed: 3, tones: d.mend ? MFX.water : d.flick ? MFX.wind : MFX.earth });
         if (d.shell && due('m-crack' + i, T0)) Fx.kind('earthCracks', { x: a.actor.x + 2, y: a.actor.y + 1, r: 30, n: 6, slow: true, t0: T0, life: b.L - T0 + 0.5, seed: 4 });
       }
       // (v0.15.2) Tidemend, Stone Ward, Tailwind are built a piece a key where they will land (drawFx,
@@ -155,14 +156,14 @@ const MageFx = {
       if (d.flick && mfxShare(a, b.L - 0.12) > 0 && due('m-flick' + i, b.L - 0.12)) {
         const T = b.L - 0.12, from = this.palmAt(V, a, T), tv = V.of(tgt);
         Fx.kind('flick', { x0: from.x, y0: from.y, x1: tgt.x, y1: tgt.y - (tv.art.hitY || 22), t0: T, fly: 0.1, life: 0.12, seed: 3 });
-        Sfx.play('quick', T - t);
+        Sfx.play('mgFlick', T - t);
       }
       // Storm Lattice: the net over the enemy, a node a key; it pulls in on itself just before it drops
-      if (d.storm && due('m-net', a.t0 + 0.4)) { const hy = V.artOf(tgt).hitY || 25; this.net = { a, t0: a.t0 + 0.4, x: tgt.x, y: tgt.y - hy - 6, R: Math.max(42, hy + 18) }; }
-      if (d.storm && due('m-drop', b.L - 0.08) && this.net && this.net.a === a) this.net.drop = b.L - 0.08;
+      if (d.storm && due('m-net', a.t0 + 0.4)) { Sfx.span('mgStormCharge', a.t0 + 0.4 - t, b.L - a.t0 - 0.4); const hy = V.artOf(tgt).hitY || 25; this.net = { a, t0: a.t0 + 0.4, x: tgt.x, y: tgt.y - hy - 6, R: Math.max(42, hy + 18) }; }
+      if (d.storm && due('m-drop', b.L - 0.08) && this.net && this.net.a === a) { this.net.drop = b.L - 0.08; Sfx.play('mgNetPull', b.L - 0.08 - t); }
       // Spiral Weave: the strands leave the book one by one, each a moment before it strikes
       if (d.ult === 'star' && this.weave && this.weave.a === a && due('m-strand' + i, b.L - 0.1)) {
-        if (this.weave.beam === undefined) { this.weave.beam = b.L - 0.1; Sfx.play('wispBig', b.L - 0.1 - t); }
+        if (this.weave.beam === undefined) { this.weave.beam = b.L - 0.1; Sfx.play('mgBeam', b.L - 0.1 - t); }
       }
     });
   },
@@ -185,6 +186,8 @@ const MageFx = {
       const at = mageCrystalAt(V, a, T);
       Fx.kind('rune', { x: at.x, y: at.y - 6, key: b.key && SPELL_KEYS.includes(b.key) ? b.key : b.input, g, t0: T, life: 0.5, tones, seed: b.i });
       Sfx.play(hit ? 'runeHit' : 'runeBad', 0, SPELL_KEYS.indexOf(b.input));
+      // (2026-12-16) the element building with each key, over the chime (Tidemend, Stone Ward and Tailwind: in buildKey)
+      if (hit && d.beat && (m.name === 'Frost Lance' || m.name === 'Storm Lattice')) Sfx.play(m.name === 'Frost Lance' ? 'mgFrostKey' : 'mgStormKey', 0, a.blows.filter(q => q.def.beat).indexOf(b));
       if (hit) V.lights.push({ x: at.x, y: at.y - 4, r: g === 'clean' ? 30 : 20, col: MFX_LIT[m.el] || MFX_LIT.wisp, a: g === 'clean' ? 0.3 : 0.16, t0: T, life: 0.14 });
       V.readout.push({ i: b.i, d: e.d, grade: g, what: 'key ' + b.input.toUpperCase() });
       if (V.readout.length > 3) V.readout.shift();
@@ -212,7 +215,7 @@ const MageFx = {
       else Fx.kind('wispFrost', { x: c.x + 2, y: c.y + [-5, 6, 0][d.from], a: [0.35, -0.4, 0][d.from], r: d.bolt === 2 ? 30 : 18, n: d.bolt === 2 ? 11 : 7, t0: T, life: d.bolt === 2 ? 0.75 : 0.5, seed: b.i * 7 });
       if (hit && d.bolt === 2) Fx.kind('frostMist', { x: tx, y: ty, w: 26, t0: T + 0.05, life: 0.8, seed: 3 });
       if (hit) V.lights.push({ x: c.x, y: c.y, r: d.bolt === 2 ? 44 : 30, col: MFX_LIT.wisp, a: 0.28, t0: T, life: 0.14 });
-      Sfx.play(d.bolt === 2 ? 'wispBig' : 'wisp');
+      if (hit) Sfx.play('mgWispHit', 0, d.bolt === 2 ? 1 : 0); else Sfx.play('runeBad');
     }
     if (d.lance) {
       // the spear shatters through it: shards, a field of ice spikes bursting up out of the floor round it
@@ -221,7 +224,7 @@ const MageFx = {
       // (v0.14.9: as big as the lance that was built, a third for each piece; the user, "The bigger it is
       // the bigger the ice explosion should be")
       const k = mfxLanceHeld(V, a, T).g, fz = k <= 0;
-      Sfx.play(fz ? 'runeBad' : 'frost');
+      Sfx.play(fz ? 'runeBad' : 'mgLanceHit', 0, k);
       const F = MFX.frost, cols = [F[0], F[1], F[2], F[3], F[4], F[4]];
       Fx.kind('shards', { x: c.x, y: c.y, n: fz ? 6 : Math.round(8 + 20 * k), life: fz ? 0.45 : 0.7, t0: T, speed: fz ? 110 : 230, spread: 1.8, ang: -20, cols, floorY: ty + 4 });
       Fx.kind('iceField', { x: tx + 6, y: ty, n: fz ? 2 : Math.round(4 + 13 * k), w: fz ? 8 : 12 + 44 * k, h: fz ? 7 : 10 + 36 * k, t0: T + 0.02, life: fz ? 0.8 : 1.4, seed: (a.t0 * 100) | 0 });
@@ -236,7 +239,7 @@ const MageFx = {
       // (fizzled: no clouds and no pillar, one thin crooked bolt that sputters down onto it)
       // (v0.15.2: as big as the net that was built, a fifth for each node; none built, it fizzles)
       const k = mfxShare(a, T), fz = k <= 0;
-      Sfx.play(fz ? 'zap' : 'storm');
+      Sfx.play(fz ? 'zap' : 'mgLatticeHit', 0, k);
       const S = MFX.storm;
       Fx.kind('stormPillar', { x: tx, fy: ty, t0: T - 0.04, life: fz ? 0.4 : 0.7, k, fizzle: fz, seed: 11 });
       // (v0.89.0, plan 42: the storm sheet) the burst of violet out of the floor where it strikes, and the sparks left
@@ -282,6 +285,7 @@ const MageFx = {
   chargeLands(V, e) {
     const a = e.act, b = e.blow, d = b.def, g = e.grade, hit = g === 'clean' || g === 'good', T = e.t;
     Sfx.play(hit ? 'runeHit' : 'runeBad', 0, SPELL_KEYS.indexOf(b.input));
+    if (hit) Sfx.play({ frost: 'mgFrostKey', storm: 'mgStormKey', water: 'mgWaterKey', earth: 'mgEarthKey', wind: 'mgWindKey' }[d.el] || 'mgFrostKey', 0, d.el === 'earth' ? 2 : d.el === 'water' ? 0 : 1);
     const U = HeroFx.ult;
     if (U && U.a === a) { if (hit) U.hits++; U.said.push({ t: T, g }); }
     const W = this.weave && this.weave.a === a ? this.weave : null;
@@ -294,6 +298,7 @@ const MageFx = {
   // (v0.15.2) A key of Tidemend, Stone Ward or Tailwind built its piece: a burst where it appears.
   buildKey(V, a, b, T) {
     const B = this.build, n = a.blows.filter(q => q.input !== 'auto').indexOf(b), u = B.tgt, W = MFX.water, E = MFX.earth;
+    Sfx.play(B.kind === 'tide' ? 'mgWaterKey' : B.kind === 'ward' ? 'mgEarthKey' : 'mgWindKey', 0, n);          // (2026-12-16) the piece built, in its element
     if (B.kind === 'tide') {
       if (n === 0) { Fx.ring({ x: u.x, y: u.y, t0: T, r0: 4, r1: 22, life: 0.35, tones: [W[4], W[3], W[1]] }); Fx.kind('shards', { x: u.x, y: u.y - 2, n: 8, life: 0.4, t0: T, speed: 90, spread: 1.4, ang: -90, cols: [W[0], W[1], W[2], W[3], W[4], W[4]], floorY: u.y + 2 }); }
       else V.lights.push({ x: u.x, y: u.y - MFX_CLOUD + 8, r: 40, col: MFX_LIT.water, a: 0.2, t0: T, life: 0.3 });
@@ -309,10 +314,9 @@ const MageFx = {
         } else if (n === 1) Fx.kind('earthDust', { x: p.x, y: p.y + 2, n: 6, w: 16, s: 0.8, t0: T, life: 0.6, seed: 27 + p.id });
         else Fx.ring({ x: p.x, y: p.y - 10, t0: T, r0: 8, r1: 26, ry: 0.24, life: 0.3, tones: [MFX.light[4], MFX.light[3], MFX.light[1]] });
       }
-      if (n === 0) { Sfx.play('rock'); V.shake = { t0: T, amp: 2, down: true, len: 0.2 }; }
+      if (n === 0) { V.shake = { t0: T, amp: 2, down: true, len: 0.2 }; }
     } else if (B.kind === 'wind') {
       if (n === 0) { Fx.dust({ x: u.x - 8, y: u.y, dir: -1, n: 3, t0: T }); Fx.dust({ x: u.x + 8, y: u.y, dir: 1, n: 3, t0: T }); }
-      Sfx.play('gust');
     }
   },
 
@@ -322,7 +326,7 @@ const MageFx = {
   // short drizzle from just over them.
   mendLands(V, e) {
     const a = e.act, T = e.t, u = a.target, W = MFX.water, B = mfxBuilt(a, T), pool = (B[0] || 0) >= 1, cloud = (B[1] || 0) >= 1, k = mfxShare(a, T), fz = k <= 0;
-    Sfx.play('mend', 0.02);
+    Sfx.play(cloud ? 'mgRain' : 'mgCrown', 0.02, fz ? 0.2 : k); if (cloud && pool) Sfx.play('mgCrown', 0.24, k); Sfx.play('mgHeal', 0.35, fz ? 0 : k);          // (2026-12-16)
     if (cloud) Fx.kind('rainColumn', { x: u.x, y: u.y, w: pool ? 20 : 15, n: pool ? 40 : 26, t0: T, life: 0.95, seed: 5, top: u.y - MFX_CLOUD + 10 });
     else if (pool) Fx.kind('waterSwirl', { x: u.x, y: u.y, t0: T, life: 0.6, seed: 5 });
     else Fx.kind('rainColumn', { x: u.x, y: u.y, w: 9, n: 7, t0: T, life: 0.6, seed: 5, top: u.y - 64, thin: true });
@@ -339,7 +343,7 @@ const MageFx = {
   // it binds them; nothing built, only a little dust.
   shellLands(V, e) {
     const a = e.act, T = e.t, B = mfxBuilt(a, T).map(x => (x >= 1 ? 1 : 0)), k = mfxShare(a, T), G = MFX.light;
-    Sfx.play('shell', 0.02);
+    Sfx.play('mgStoneSet', 0.02, k);          // (2026-12-16)
     this.risen = this.risen || {};
     V.F.units.filter(u => u.side === 'hero' && !u.down).forEach((u, i) => {
       const T1 = T + i * 0.06;
@@ -357,7 +361,7 @@ const MageFx = {
     const u = e.act.target, gone = !u.ward, E = MFX.earth;
     Fx.kind('shards', { x: c.x, y: c.y, n: gone ? 12 : 6, life: 0.5, t0: e.t, speed: 150, spread: 1.4, ang: 160, cols: [E[0], E[1], E[2], E[2], E[3], E[4]] });
     if (gone) { Fx.kind('rockBurst', { x: u.x, y: u.y, n: 4, t0: e.t, life: 0.6, seed: 33 + u.id, fall: true }); Fx.kind('earthDust', { x: u.x, y: u.y + 2, n: 8, w: 22, s: 1, t0: e.t + 0.18, life: 0.8, seed: 35 + u.id }); }          // (v0.89.0: the sheet's dust)
-    Sfx.play('ward');
+    Sfx.play(gone ? 'mgWardBreak' : 'mgWardChip');          // (2026-12-16: stone, not her frost-glass ward)
     V.lights.push({ x: c.x, y: c.y, r: 24, col: MFX_LIT.earth, a: 0.16, t0: e.t, life: 0.12 });
     V.num(u, c.x, c.y, e.warded, 'warded', e.t + 0.02, { by: e.act.actor });
   },
@@ -370,6 +374,7 @@ const MageFx = {
   // gust)
   flickLands(V, e) {
     const a = e.act, T = e.t, u = a.target, tv = V.of(u), B = mfxBuilt(a, T), ring = (B[0] || 0) >= 1, curl = (B[1] || 0) >= 1, k = mfxShare(a, T);
+    Sfx.play('mgTornado', 0, curl ? k : ring ? 0.4 : 0);          // (2026-12-16: it had no sound of its own)
     if (curl) Fx.kind('tornado', { x: u.x, y: u.y, h: ((tv.art.tall || 40) + 18) * (ring ? 1 : 0.8), n: ring ? 10 : 6, s: ring ? 1 : 0.75, t0: T, life: ring ? 0.85 : 0.7, seed: 17 });
     // (v0.89.0, plan 42: the wind sheet's last row) its bands loosening and torn leaves drifting down after it
     if (curl || ring) Fx.kind('leafDrift', { x: u.x, y: u.y, h: (tv.art.tall || 40) + 10, n: curl ? 7 : 4, s: ring ? 1 : 0.75, t0: T + (curl ? 0.6 : 0.3), life: 1.1, seed: 19 });
@@ -387,7 +392,7 @@ const MageFx = {
   starLands(V, e) {
     const a = e.act, d = e.blow.def, g = e.grade, hit = g === 'clean' || g === 'good', T = e.t, el = d.el, Tn = mfxTones(el), k = g === 'clean' ? 1 : 0.6;
     if (!hit) Sfx.play('runeBad');
-    else Sfx.play({ frost: 'lance', storm: 'zap', water: 'splash', earth: 'rock', wind: 'gust' }[el] || 'wisp');
+    else Sfx.play('mgStrand', 0, Math.max(0, ['frost', 'storm', 'water', 'earth', 'wind'].indexOf(el)));
     const cols = [Tn[0], Tn[1], Tn[2], Tn[3], Tn[4], Tn[4]];
     [a.target].concat((e.splash || []).map(s => s.unit)).forEach((u, j) => {
       const y = u.y - (V.of(u).art.hitY || 25), t0 = T + j * 0.02, x = fightElement(u, d, a.move);
@@ -421,7 +426,7 @@ const MageFx = {
   // small on purpose: her first ultimate.
   knotLands(V, e) {
     const a = e.act, g = e.grade, hit = g === 'clean' || g === 'good', T = e.t, c = V.contactAt(a);
-    Sfx.play('wispBig'); if (hit) Sfx.play('storm', 0.02);
+    Sfx.play('mgKnot', 0, hit ? 1 : 0.2);
     // (v0.89.1, plan 43: it comes undone as a pinwheel, an arm for each element whose key was in time; it was a burst of rays
     // and five dotted rings, and a white flash)
     Fx.kind('weaveWheel', { x: a.target.x, y: c.y - 2, floorY: a.target.y, r: hit ? 56 : 26, els: a.blows.filter(b => b.def.el && b.def.beat && (b.grade === 'clean' || b.grade === 'good')).map(b => b.def.el), t0: T, life: 1.05 });

@@ -298,7 +298,7 @@ FX_KINDS.ikPierce = function (q, e, u, dt) { const _W = e.red ? IK_RED : IK_WET;
 // ---------------------------------------------------------------- THE CARP
 // Where its head is at a time: a list of stretches, each along the floor from (x0, y0) to (x1, y1), over it by h at the middle
 // (a leap) or under it (h 0: a shadow swimming). Worked out once for the move.
-const IK_POOL = 40, CP_TAIL = 0.24, CP_IN = 0.22, CP_OUT = 0.34;
+const IK_POOL = 40, CP_TAIL = 0.24, CP_IN = 0.13, CP_OUT = 0.43;          // (2026-12-15: in 0.22, out 0.34 had its body up through them 0.1 s before the hit)
 function ikCarpPath(a, dir) {
   const X = a.actor.x + dir * IK_POOL, Y = a.actor.y + 2, S = [], add = (t0, t1, x0, y0, x1, y1, h) => S.push({ t0, t1, x0, y0, x1, y1, h });
   add(a.t0 + 1.02, a.t0 + 1.4, X - dir * 15, Y, X + dir * 17, Y + 1, 13);          // (its back over the top of the pool, once)
@@ -472,7 +472,7 @@ for (const n in IK_POSES) if (IK_POSES[n].sp == null) IK_POSES[n].sp = 0;
       if (due('in', b0.L)) {
         const N = ikCraneNow(E, b0.L); ikCrane({}, N.p, { red: E.red }); const c = Math.cos(N.an * D2R), s = Math.sin(N.an * D2R);
         Fx.kind('ikBreak', { bits: ikBits(220, dir), x: N.x, y: N.y, fy: T.y + 2, cx: 0, cy: 0, vx: dir * c * 120, vy: s * 90, t0: b0.L + 0.02, life: 2.2 }); Fx.kind('ikPierce', { x: E.x1, y: E.y1, an: N.an, dir, t0: b0.L - 0.01, life: 0.36 });
-        Fx.kind('ikPlume', { x: E.x1 - dir * 8, y: E.y1 - 14, fy: T.y + 2, dir, n: 13, t0: b0.L + 0.05, life: 3.6 }); V.shake = { t0: b0.L, amp: 5.5, dir, len: 0.28 }; V.lights.push({ x: E.x1, y: E.y1, r: 40, col: [210, 225, 255], a: 0.3, t0: b0.L, life: 0.14 }); Sfx.play('ikPeck', when(b0.L, t));
+        Fx.kind('ikPlume', { x: E.x1 - dir * 8, y: E.y1 - 14, fy: T.y + 2, dir, n: 13, t0: b0.L + 0.05, life: 3.6 }); V.shake = { t0: b0.L, amp: 5.5, dir, len: 0.28 }; V.lights.push({ x: E.x1, y: E.y1, r: 40, col: [210, 225, 255], a: 0.3, t0: b0.L, life: 0.14 });
       }
     }
     if (a.id === 'ikCarp') {
@@ -492,7 +492,7 @@ for (const n in IK_POSES) if (IK_POSES[n].sp == null) IK_POSES[n].sp = 0;
       if (due('whirl', t0 + RN_SPIN[0])) { Fx.kind('ikWhirl', { x: A.x + dir * 2, y: A.y - 45, fy: A.y + 2, dir, t0, life: RN_SPIN[1] + 0.75 }); }
       for (let i = 1; i <= RN_TURNS; i++) { let s = RN_SPIN[0]; while (ikSpin(s) < i * 360 - 190 && s < 2) s += 0.01; if (due('w' + i, t0 + s)) Sfx.play('ikWhoop', when(t0 + s, t)); }
       if (due('snap', L - 0.2)) { Fx.kind('ikSwipe', { x: A.x + dir * 8, y: A.y - 24, r0: 20, r1: 46, a0: -150, a1: 16, dir, fy: A.y + 1, T: 0.05, t0: L - 0.2, life: 0.34 }); Sfx.play('ikSwish', when(L - 0.26, t)); Fx.kind('ikSpray', { x0: A.x + dir * 50, y0: A.y - 20, x1: T.x + dir * 2, y1: T.y - 22, T: 0.15, hit: L, t0: L - 0.15, life: 0.3 }); }
-      if (due('wet', L)) { for (let i = 0; i < 4; i++) Fx.kind('ikBlot', { x: T.x + dir * (4 + 11 * i) - dir * 12, y: T.y + 1 + (i % 2) * 4 - 2, r: 5 - 0.7 * i, t0: L + 0.05 + 0.04 * i, life: 3, floor: true }); Sfx.play('ikSplat', when(L, t)); Sfx.play('ikSplat', when(L + 0.07, t)); V.shake = { t0: L, amp: 2.4, dir, len: 0.2 }; }
+      if (due('wet', L)) { for (let i = 0; i < 4; i++) Fx.kind('ikBlot', { x: T.x + dir * (4 + 11 * i) - dir * 12, y: T.y + 1 + (i % 2) * 4 - 2, r: 5 - 0.7 * i, t0: L + 0.05 + 0.04 * i, life: 3, floor: true }); Sfx.play('ikSplat', when(L + 0.07, t)); V.shake = { t0: L, amp: 2.4, dir, len: 0.2 }; }
       if (b0.at != null && b0.grade === 'miss' && b0.struckU && due('face', b0.at)) { const v = V.of(b0.struckU); if (v) { Fx.kind('ikFace', { v, t0: b0.at + 0.02, life: 1.5 }); } }
     }
   };

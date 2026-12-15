@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- (2026-12-16) Sophie's spell sounds, each spell played start to finish at its timing in the game (charge, keys, release,
+     landing), with every key clean or with a key missed, and each part on its own. Old plays the spell as it sounded before.
+     Open it from the local server. Never shipped. -->
+<html><head><meta charset="utf-8"><title>Sophie's spell sounds</title>
+<style>
+  body { background: #0c0807; color: #eadfcf; font: 14px/1.5 monospace; margin: 0; padding: 24px; }
+  h1 { font-size: 18px; letter-spacing: 3px; margin: 0 0 6px; color: #ffe3b8; }
+  .sub { color: #a8927e; margin-bottom: 16px; max-width: 820px; }
+  .spell { border: 2px solid #4a2c1e; background: #1a100c; padding: 8px 10px; margin: 0 0 10px; max-width: 820px; box-shadow: 3px 3px 0 #050302; }
+  .spell b { color: #ffeedd; font-weight: normal; font-size: 15px; } .spell i { color: #a8927e; font-style: normal; }
+  button { font: 13px monospace; background: #2a1810; color: #ffeedd; border: 1px solid #8a4a2a; padding: 3px 9px; margin: 6px 4px 0 0; cursor: pointer; }
+  button:hover { background: #3a2216; } button.old { border-color: #4a5a8a; color: #b8c8ee; } button.part { border-color: #5a4a2a; color: #d8c8a0; font-size: 12px; }
+</style></head><body>
+<h1>SOPHIE · SPELL SOUNDS</h1>
+<div class="sub">▶ plays the whole spell with every key clean, ▶ MISSED with one key missed (a smaller release). OLD is how it sounded before.
+The small buttons play each part alone. Headphones help.</div>
+<div id="list"></div>
+<script src="../js/core.js"></script>
+<script src="../js/sfx.js"></script>
+<script>
+// Each spell: [time, sound, arg] from the moment she starts, as in the game (moves.js and magefx.js). k: the release's size.
+// 'key' parts are skipped from the missed run's second key, which plays runeBad instead.
+const SPELLS = [
+  { name: 'Wisp Bolts', note: 'her basic attack: three bits of frost (Q Q Q)',
+    run: k => [[0.66, 'mote', 1], [1.02, 'mote', 2], [1.38, 'mote', 3], [1.52, 'mgWispFly', 0], [1.64, 'mgWispHit', 0], [1.66, 'mgWispFly', 0], [1.78, 'mgWispHit', 0], [1.86, 'mgWispFly', k > 0.9 ? 1 : 0], [1.98, 'mgWispHit', k > 0.9 ? 1 : 0]],
+    old: [[0.66, 'mote', 1], [1.02, 'mote', 2], [1.38, 'mote', 3], [1.64, 'wisp'], [1.78, 'wisp'], [1.98, 'wispBig']] },
+  { name: 'Frost Lance', note: 'E W Q: ice grows on the book a key at a time, then she throws it',
+    run: k => [[0.4, 'mgFrostCharge', 1.5], ...keys([0.74, 1.14, 1.54], 'mgFrostKey', [2, 1, 0]), [1.9, 'mgLanceThrow', k], [2.16, 'mgLanceHit', k], [2.3, 'mgFreeze']],
+    old: [[0.74, 'runeHit', 2], [1.14, 'runeHit', 1], [1.54, 'runeHit', 0], [1.9, 'lance'], [2.16, 'frost'], [2.3, 'slowed']] },
+  { name: 'Tidemend', note: 'R E: a pool at their feet, a rain cloud over them, then the healing rain',
+    run: k => [[0.5, 'mgWaterCharge', 1.02], ...keys([0.92, 1.12], 'mgWaterKey', [3, 2]), [1.54, k > 0.9 ? 'mgRain' : 'mgCrown', k], [1.76, 'mgCrown', k], [1.87, 'mgHeal', k]],
+    old: [[0.92, 'runeHit', 3], [1.12, 'runeHit', 2], [1.54, 'mend']] },
+  { name: 'Storm Lattice', note: 'Q A W S, then E: a net of lightning drawn over the enemy, then dropped',
+    run: k => [[0.4, 'mgStormCharge', 3.24], ...keys([0.74, 1.02, 1.3, 1.58, 3.18], 'mgStormKey', [0, 4, 1, 5, 2]), [3.56, 'mgNetPull'], [3.64, 'mgLatticeHit', k]],
+    old: [[0.74, 'runeHit', 0], [1.02, 'runeHit', 4], [1.3, 'runeHit', 1], [1.58, 'runeHit', 5], [3.18, 'runeHit', 2], [3.64, 'storm']] },
+  { name: 'Stone Ward', note: 'W R Q: rock bursts up round the party, dust, the gold ring, then the stones circle them',
+    run: k => [[0.5, 'mgEarthCharge', 1.62], ...keys([0.74, 1.24, 1.74], 'mgEarthKey', [1, 3, 0]), [2.14, 'mgStoneSet', k], [3.2, 'mgWardChip'], [4.0, 'mgWardBreak']],
+    old: [[0.74, 'runeHit', 1], [0.74, 'rock'], [1.24, 'runeHit', 3], [1.74, 'runeHit', 0], [2.14, 'shell'], [3.2, 'ward'], [4.0, 'ward']] },
+  { name: 'Tailwind', note: 'Q W: a ring of wind, a curl round them, then the whirlwind (Haste)',
+    run: k => [[0.5, 'mgWindCharge', 1.02], ...keys([0.96, 1.16], 'mgWindKey', [0, 1]), [1.4, 'mgFlick'], [1.52, 'mgTornado', k], [1.62, 'haste']],
+    old: [[0.96, 'runeHit', 0], [0.96, 'gust'], [1.16, 'runeHit', 1], [1.16, 'gust'], [1.4, 'quick'], [1.62, 'haste']] },
+  { name: 'Spiral Weave', note: 'her ultimate: five elements round the book, a beam of five strands, the knot',
+    run: k => [[0.9, 'runeHit', 0], [0.9, 'mgFrostKey', 1], [1.22, 'runeHit', 1], [1.22, 'mgStormKey', 1], [1.52, 'runeHit', 2], [1.52, 'mgWaterKey', 0],
+      [1.84, 'runeHit', 3], [1.84, 'mgEarthKey', 2], [2.14, 'runeHit', 4], [2.14, 'mgWindKey', 1], [2.46, 'mgBeam'],
+      [2.56, 'mgStrand', 0], [2.68, 'mgStrand', 1], [2.8, 'mgStrand', 2], [2.92, 'mgStrand', 3], [3.04, 'mgStrand', 4], [3.3, 'mgKnot', k]],
+    old: [[0.9, 'runeHit', 0], [1.22, 'runeHit', 1], [1.52, 'runeHit', 2], [1.84, 'runeHit', 3], [2.14, 'runeHit', 4], [2.46, 'wispBig'],
+      [2.56, 'lance'], [2.68, 'zap'], [2.8, 'splash'], [2.92, 'rock'], [3.04, 'gust'], [3.3, 'wispBig'], [3.32, 'storm']] },
+];
+// a spell's keys: the rune's tick before each, its chime, and the element's layer (missed: the second key fizzles)
+let MISS = false;
+function keys(at, layer, notes) {
+  const L = [];
+  at.forEach((t, i) => {
+    L.push([t - 0.1, 'rune']);
+    if (MISS && i === 1) { L.push([t, 'runeBad']); return; }
+    L.push([t, 'runeHit', notes[i]], [t, layer, i]);
+  });
+  return L;
+}
+function go(parts) {
+  Sfx.start(); if (Sfx.ac.state === 'suspended') Sfx.ac.resume();
+  const t0 = Sfx.ac.currentTime + 0.05;
+  for (const [t, n, a] of parts) if (SOUNDS[n]) SOUNDS[n](Sfx, t0 + t, a);
+}
+const list = document.getElementById('list');
+for (const s of SPELLS) {
+  const d = document.createElement('div'); d.className = 'spell';
+  d.innerHTML = `<b>${s.name}</b> <i>· ${s.note}</i><br>`;
+  const btn = (label, fn, cls) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = fn; d.appendChild(b); };
+  btn('▶', () => { MISS = false; go(s.run(1)); });
+  btn('▶ MISSED', () => { MISS = true; go(s.run(0.55)); MISS = false; });
+  btn('OLD', () => go(s.old), 'old');
+  d.appendChild(document.createElement('br'));
+  const seen = new Set();
+  MISS = false;
+  for (const [, n, a] of s.run(1)) {
+    if (!/^mg/.test(n) || seen.has(n)) continue; seen.add(n);
+    btn(n.replace(/^mg/, ''), () => go([[0, n, /Charge$/.test(n) ? 1.4 : a ?? 1]]), 'part');
+  }
+  list.appendChild(d);
+}
+</script>
+</body></html>

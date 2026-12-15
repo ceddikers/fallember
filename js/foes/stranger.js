@@ -970,7 +970,7 @@ if (typeof Run !== 'undefined') {
   const ksBaseAfter = Run.afterFight;
   Run.afterFight = function (F, kind) {
     const s = this.s, him = F.units.find(u => u.kind === 'stranger');
-    if (kind === 'boss' && F.over === 'won' && him && !Bank.story.abbeyThanked && CUTSCENES.strangerThanks) {
+    if (kind === 'boss' && F.over === 'won' && him && (s.act || 1) === 3 && !Bank.story.abbeyThanked && CUTSCENES.strangerThanks) {
       Bank.story.abbeyThanked = true; Bank.save();
       // (2026-12-10) then the area's ending: the walk down, and the fire in town (area1End), before the reward
       return Cutscene.play('strangerThanks', () => Cutscene.play('area1End', () => Cutscene.play('abbeyVault', () => ksBaseAfter.call(this, F, kind))));

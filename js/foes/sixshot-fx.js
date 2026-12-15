@@ -310,7 +310,7 @@ function sixBang(V, a, s, t, dir) {
   if (p.am > 0) p.wa = lerp(p.wa, Math.atan2(T.y - h.y + (s.aim || s.round === 'bank' ? 0 : 2), h.x - T.x) / D2R, Math.min(1, p.am));
   const m = sixMuzzle(p), x = bx - m.x, y = a.actor.y + m.y, ang = Math.atan2(T.y - y, T.x - x);
   Fx.kind('sixRoll', { x: x + Math.cos(ang) * 4, y: y + Math.sin(ang) * 4, ang, w: w * 0.95, t0: at, life: 1.1 + 0.5 * w });
-  Fx.kind('sixTrace', { x0: x, y0: y, x1: T.x, y1: T.y, w, fly: 0.045, t0: at, life: 0.42 });
+  Fx.kind('sixTrace', { x0: x, y0: y, x1: T.x, y1: T.y, w, fly: s.aim || s.round === 'bank' || !(s.hit > at) ? 0.045 : Math.max(0.045, s.hit - at), t0: at, life: 0.42 });          // (2026-12-16: the shot reaches them on the hit, not two frames before it)
   Fx.kind('sixFlash', { x, y, ang, w, t0: at, life: 0.17 });
   V.lights.push({ x: x + dir * 10, y, r: 46 * w, col: [255, 214, 130], a: 0.4 + 0.12 * w, t0: at, life: 0.13 });
   V.shake = { t0: at, amp: big ? 5 : 1.6, dir: -dir, len: big ? 0.3 : 0.14 };

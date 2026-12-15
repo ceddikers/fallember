@@ -1,5 +1,5 @@
 'use strict';
-// THE CINDER BEETLE, REMADE (plan 27 step 1; its kit is docs/plan/25-area-2-enemies.md section 1, "Act 1 > Cinder
+// THE CINDER BEETLE, REMADE (plan 27 step 1; its kit is docs/plan/done/25-area-2-enemies.md section 1, "Act 1 > Cinder
 // Beetle", and section 11). Its moves, its kit, its mind and the engine hooks (data and engine only: tools/check.js
 // loads this file in Node). How it looks, its arrival, hurt and fall, and its sounds: js/foes/beetle2-fx.js. Its art:
 // js/foes/beetle.js (the yaw, swell, vents, handstand, horn heat, sink and drain channels were added for these moves).

@@ -1,5 +1,5 @@
 'use strict';
-// THE ASH JACKAL, REMADE (plan 25, docs/plan/25-area-2-enemies.md, "Act 1 > Ash Jackal"). Its five moves, its rule (the
+// THE ASH JACKAL, REMADE (plan 25, docs/plan/done/25-area-2-enemies.md, "Act 1 > Ash Jackal"). Its five moves, its rule (the
 // ash double), its mind and the engine hooks (data and engine only: tools/check.js loads this file in Node). How it looks
 // and sounds is js/foes/jackal2-fx.js. Its stats stay as they were (js/foes/jackal-moves.js); its old moves stay defined
 // but are out of its kit.

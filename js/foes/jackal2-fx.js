@@ -1,6 +1,6 @@
 'use strict';
 // THE ASH JACKAL, REMADE: how its five new moves look and sound, its arrival, its hurt and its fall (plan 25,
-// docs/plan/25-area-2-enemies.md, "Act 1 > Ash Jackal" and section 11). The moves, its rule and its mind are
+// docs/plan/done/25-area-2-enemies.md, "Act 1 > Ash Jackal" and section 11). The moves, its rule and its mind are
 // js/foes/jackal2-moves.js; its body is js/foes/jackal.js.
 //
 //  - Cinder Trail: a full lap round one of them, the tail drawing a glowing line on the floor; the line shuts into a

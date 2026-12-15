@@ -60,6 +60,12 @@ const Sfx = {
     const t0 = this.ac.currentTime + Math.max(0, delay * k);
     SOUNDS[name](this.stretched(t0, k), t0, arg);
   },
+  // (2026-12-16) A sound with a length (a charge that lasts until a spell's release): `dur` is fight time, and at a slower
+  // battle speed it lasts longer in real time, as the delay does.
+  span(name, delay, dur) {
+    const p = typeof App !== 'undefined' && App.screen === 'fight' && typeof fightPace === 'function' ? fightPace() : 1;
+    this.play(name, delay, dur / p);
+  },
   // the helpers with time drawn out k times from t0 (only the lowest parts: pluck, drop and debris are made of them)
   stretched(t0, k) {
     const S = Object.create(this), at = t => t0 + (t - t0) * k, base = this;
@@ -709,6 +715,236 @@ const SOUNDS = {
     S.fire(t, { dur: 0.7, f0: 1200, fp: 5000, f1: 900, gain: 0.24, attack: 0.02, peak: 0.12, lick: 9 });
     S.thump(t, { f0: 140, f1: 55, dur: 0.3, gain: 0.26 });
     [1047, 1319, 1568].forEach(f => S.ring(t + 0.03, { f, dur: 0.6, gain: 0.025, parts: [1, 2.01] }));
+  },
+
+  // ---------------------------------------------------------------- (2026-12-16) Sophie's spells, in stages
+  // The user: "i want sound effects created for sophie's abilities, dmging or even buffing like ice for the frost lance".
+  // Each of her first spells gets the stages its pictures have: a charge (a bed of her element under the keys, played
+  // with Sfx.span so it lasts until the release), each key building its piece (a layer of the element over the rune's
+  // chime, a step higher each key), the release, and the impact or the buff landing, sized by how well the charge went.
+  // Arguments: on a charge, its length in seconds; on a key, which key (0, 1, 2 ...); on a release or a landing, its
+  // size k from 0 (fizzled) to 1 (every key clean).
+
+  // -- frost: Frost Lance, and the frost of Wisp Bolts
+  // the charge: cold wind circling the open book, frost thickening, a thin glassy whistle climbing through it
+  mgFrostCharge(S, t, d = 1.2) {
+    S.swell(t, d, { type: 'highpass', f0: 2600, f1: 6500, q: 0.8, gain: 0.055, air: 0.6 });
+    S.tone(t, d, { type: 'sine', f0: 1760, f1: 3520, gain: 0.01, attack: d * 0.85, air: 0.7 });
+    const n = Math.max(2, Math.round(d * 3));
+    for (let i = 0; i < n; i++) S.swish(t + i * d / n, { dur: d / n * 1.5, f0: 3000, fp: 7600, f1: 4200, q: 2.6, gain: 0.016 + 0.02 * i / n, peak: 0.5, pan: 0.7, air: 0.7 });
+  },
+  // a key: ice crystallising onto the lance, a step bigger (a crackle of freezing, a struck icicle a step higher)
+  mgFrostKey(S, t, k = 0) {
+    S.scrape(t, { dur: 0.16, f0: 6000, f1: 9000, q: 4, gain: 0.05, flutter: 140, peak: 0.05, air: 0.5 });
+    S.ring(t, { f: sfxNote(1760, [0, 5, 7, 12, 14][k] ?? 12), dur: 0.5, gain: 0.04, parts: [1, 2.76, 5.4, 8.9], vary: 0.004, air: 0.7 });
+    S.debris(t + 0.01, 3, 0.07, 5000, 8500, 0.022);
+    S.tone(t, 0.12, { type: 'triangle', f0: 420 + k * 70, f1: 300, gain: 0.02 });
+  },
+  // the throw: a spear of ice hurled across the stage (a heavy cut through the air, its edge whining as it goes)
+  mgLanceThrow(S, t, g = 1) {
+    S.burst(t, { dur: 0.02, f: 7000, type: 'highpass', gain: 0.07 + 0.05 * g });
+    S.swish(t, { dur: 0.26, f0: 1100, fp: 5000, f1: 1700, q: 1.5, gain: 0.08 + 0.07 * g, peak: 0.4, pan: 0.7 });
+    S.tone(t, 0.26, { type: 'sine', f0: 3400, f1: 2100, gain: 0.012 + 0.016 * g, attack: 0.03 });
+    S.ring(t, { f: 2960, dur: 0.35, gain: 0.025, parts: [1, 2.76, 5.4] });
+  },
+  // the impact: the spear shatters through it, ice spikes burst up out of the floor one after another, and freezing
+  // mist settles with the crystals still singing
+  mgLanceHit(S, t, k = 1) {
+    S.burst(t, { dur: 0.03, f: 7000, type: 'highpass', gain: 0.24 + 0.08 * k });
+    S.burst(t, { dur: 0.2, f: 4500, f1: 1400, q: 0.8, gain: 0.14 + 0.08 * k });
+    S.thump(t, { f0: 170, f1: 46, dur: 0.22 + 0.1 * k, gain: 0.26 + 0.14 * k });
+    const n = 2 + Math.round(5 * k);
+    let T = t + 0.03;
+    for (let i = 0; i < n; i++) {
+      T += 0.035 + Math.random() * 0.03;
+      S.burst(T, { dur: 0.06, f: 2000 + Math.random() * 1600, f1: 900, q: 1.2, gain: 0.05 + 0.05 * k });
+      S.thump(T, { f0: 240, f1: 110, dur: 0.06, gain: 0.06 });
+      S.ring(T, { f: 1800 + Math.random() * 1500, dur: 0.25, gain: 0.014, parts: [1, 2.76, 5.4] });
+    }
+    S.noise(t + 0.08, 1.0 + 0.4 * k, { filter: 'highpass', f0: 6000, f1: 2600, gain: 0.025 + 0.035 * k, attack: 0.15, air: 0.6 });
+    [0, 3, 7, 10].forEach((m, i) => S.ring(t + 0.02 + i * 0.025, { f: sfxNote(2349, m), dur: 0.6 + 0.4 * k, gain: 0.015 + 0.015 * k, parts: [1, 2.76, 5.4] }));
+  },
+  // the water Echo's chill: ice locking over the enemy, creaking as it sets
+  mgFreeze(S, t) {
+    S.scrape(t, { dur: 0.45, f0: 3200, f1: 900, q: 5, gain: 0.08, flutter: 35, peak: 0.2 });
+    S.noise(t, 0.35, { filter: 'highpass', f0: 5000, f1: 8000, gain: 0.04, attack: 0.03 });
+    S.ring(t + 0.05, { f: 1175, dur: 0.8, gain: 0.035, parts: [1, 1.5, 2.76], bend: 0.985 });
+    S.tone(t, 0.5, { type: 'triangle', f0: 220, f1: 165, gain: 0.035, attack: 0.05 });
+    S.debris(t + 0.1, 4, 0.25, 4500, 8000, 0.025);
+  },
+  // Wisp Bolts: each bit of frost leaving (a thin bright cut), and striking (a small pop of frost; the last, bigger)
+  mgWispFly(S, t, big = 0) {
+    S.swish(t, { dur: 0.13, f0: 2600, fp: 6000, f1: 3200, q: 2.2, gain: big ? 0.09 : 0.06, peak: 0.6, pan: 0.6 });
+    S.tone(t, 0.13, { type: 'sine', f0: 1400, f1: 2600, gain: big ? 0.03 : 0.02 });
+  },
+  mgWispHit(S, t, big = 0) {
+    S.burst(t, { dur: 0.02, f: 7000, type: 'highpass', gain: big ? 0.22 : 0.14 });
+    S.burst(t, { dur: 0.08, f: 3800, f1: 1400, q: 1, gain: big ? 0.14 : 0.08 });
+    S.thump(t, { f0: 210, f1: 80, dur: 0.1, gain: big ? 0.24 : 0.13 });
+    S.ring(t, { f: big ? 1976 : 2637, dur: big ? 0.5 : 0.28, gain: big ? 0.04 : 0.028, parts: [1, 2.76, 5.4] });
+    if (big) { S.noise(t + 0.04, 0.7, { filter: 'highpass', f0: 6000, f1: 3000, gain: 0.03, attack: 0.08, air: 0.6 }); S.debris(t + 0.02, 4, 0.12, 4500, 8000, 0.03); }
+  },
+
+  // -- water: Tidemend
+  // the charge: water drawn up into the book, bubbling higher as it fills
+  mgWaterCharge(S, t, d = 1) {
+    S.swell(t, d, { f0: 200, f1: 1500, gain: 0.05 });
+    const n = Math.max(3, Math.round(d * 7));
+    for (let i = 0; i < n; i++) S.drop(t + i * d / n + Math.random() * 0.03, 500 + 900 * i / n, 0.018);
+  },
+  // a key: 0, the pool welling up round their feet; 1, the rain cloud gathering over them
+  mgWaterKey(S, t, k = 0) {
+    if (k % 2 === 0) {
+      S.noise(t, 0.35, { filter: 'lowpass', f0: 500, f1: 1800, gain: 0.1, attack: 0.05 });
+      S.drop(t + 0.04, 700, 0.04); S.drop(t + 0.11, 1050, 0.03);
+      S.ring(t, { f: 1047, dur: 0.4, gain: 0.025, parts: [1, 2.01] });
+    } else {
+      S.noise(t, 0.55, { filter: 'bandpass', f0: 600, f1: 300, q: 0.7, gain: 0.07, attack: 0.1 });
+      S.tone(t, 0.55, { type: 'sine', f0: 90, f1: 70, gain: 0.05, attack: 0.1 });
+      S.drop(t + 0.1, 1200, 0.03);
+    }
+  },
+  // the rain falling out of the cloud over them: a hush and a patter, thicker the more was built
+  mgRain(S, t, k = 1) {
+    S.noise(t, 1.0, { filter: 'highpass', f0: 3000, f1: 4500, gain: 0.03 + 0.04 * k, attack: 0.15 });
+    S.noise(t, 0.9, { filter: 'bandpass', f0: 1400, q: 0.7, gain: 0.02 + 0.03 * k, attack: 0.2 });
+    const n = Math.round(8 + 18 * k);
+    for (let i = 0; i < n; i++) S.drop(t + Math.random() * 0.9, 900 + Math.random() * 1500, 0.012 + Math.random() * 0.018);
+  },
+  // the pool rising in a crown round them
+  mgCrown(S, t, k = 1) {
+    S.burst(t, { dur: 0.3, f: 2200, f1: 700, q: 0.7, gain: 0.1 + 0.06 * k });
+    S.thump(t, { f0: 120, f1: 60, dur: 0.15, gain: 0.1 });
+    S.drop(t + 0.06, 800, 0.04); S.drop(t + 0.14, 1250, 0.03); S.drop(t + 0.22, 950, 0.025);
+  },
+  // the healing taking hold: a warm glassy run climbing, more notes the better the cast
+  mgHeal(S, t, k = 1) {
+    const steps = [0, 4, 7, 12, 16].slice(0, 2 + Math.round(3 * k));
+    steps.forEach((m, i) => S.ring(t + i * 0.06, { f: sfxNote(1047, m), dur: 0.8, gain: 0.03, parts: [1, 2.01, 3], vary: 0.003, attack: 0.008, air: 0.7 }));
+    S.tone(t, 0.9, { type: 'sine', f0: 523, f1: 523, gain: 0.025, attack: 0.15 });
+    S.noise(t, 0.7, { filter: 'highpass', f0: 6000, f1: 9000, gain: 0.02, attack: 0.25, air: 0.7 });
+  },
+
+  // -- storm: Storm Lattice
+  // the charge: an electric hum gathering over the enemy while the net is drawn, with small crackles in it
+  mgStormCharge(S, t, d = 3) {
+    S.noise(t, d, { filter: 'lowpass', f0: 110, f1: 320, gain: 0.07, attack: d * 0.6 });
+    S.tone(t, d, { type: 'sawtooth', f0: 55, f1: 82, gain: 0.012, attack: d * 0.7 });
+    const n = Math.round(d * 4);
+    for (let i = 0; i < n; i++) S.scrape(t + 0.2 + Math.random() * (d - 0.3), { dur: 0.08, f0: 4000, f1: 6500, q: 2, gain: 0.02 + 0.02 * i / n, flutter: 140, peak: 0.05, pan: Math.random() - 0.5 });
+  },
+  // a key: a node of the net lit (a snap and a buzzing note, a step higher each)
+  mgStormKey(S, t, k = 0) {
+    const f = sfxNote(440, [0, 3, 7, 10, 12][k] ?? 12);
+    S.burst(t, { dur: 0.025, f: 6000, type: 'highpass', gain: 0.1 });
+    S.scrape(t, { dur: 0.13, f0: 3500 + k * 500, f1: 6500, q: 2, gain: 0.06, flutter: 130, peak: 0.05 });
+    S.tone(t, 0.16, { type: 'square', f0: f, f1: f * 1.02, gain: 0.014 });
+  },
+  // the net pulling in on itself just before it drops
+  mgNetPull(S, t) {
+    S.tone(t, 0.12, { type: 'sawtooth', f0: 180, f1: 900, gain: 0.03 });
+    S.noise(t, 0.12, { filter: 'bandpass', f0: 1800, f1: 6000, q: 2, gain: 0.08, attack: 0.08 });
+  },
+  // the impact: lightning straight down through it, the thunder rolling off, and sparks crawling on the floor after
+  mgLatticeHit(S, t, k = 1) {
+    S.burst(t, { dur: 0.05, f: 6000, type: 'highpass', gain: 0.26 + 0.08 * k });
+    S.scrape(t, { dur: 0.28, f0: 5200, f1: 2000, q: 1.5, gain: 0.12 + 0.04 * k, flutter: 110, peak: 0.05 });
+    S.burst(t + 0.02, { dur: 0.9 + 0.5 * k, f: 1400, f1: 60, type: 'lowpass', gain: 0.26 + 0.1 * k });
+    S.thump(t + 0.02, { f0: 80, f1: 28, dur: 0.5 + 0.3 * k, gain: 0.28 + 0.08 * k });
+    const n = Math.round(3 + 7 * k);
+    for (let i = 0; i < n; i++) S.scrape(t + 0.2 + Math.random() * 1.2, { dur: 0.06, f0: 3500, f1: 6000, q: 2, gain: 0.03, flutter: 160, peak: 0.05, pan: Math.random() - 0.5 });
+  },
+
+  // -- earth: Stone Ward
+  // the charge: the ground cracking open under her, slowly
+  mgEarthCharge(S, t, d = 1.4) {
+    S.noise(t, d, { filter: 'lowpass', f0: 90, f1: 260, gain: 0.13, attack: d * 0.5 });
+    const n = Math.max(2, Math.round(d * 3));
+    for (let i = 0; i < n; i++) S.scrape(t + i * d / n + Math.random() * 0.1, { dur: 0.18, f0: 500, f1: 260, q: 2, gain: 0.05, flutter: 28, peak: 0.2 });
+  },
+  // a key: 0, rock bursting up round each of the party and crumbling; 1, dust rolling out; 2, the gold ring (a stone gong)
+  mgEarthKey(S, t, k = 0) {
+    if (k === 0) {
+      S.burst(t, { dur: 0.025, f: 3000, q: 1, gain: 0.18 });
+      S.thump(t, { f0: 125, f1: 48, dur: 0.2, gain: 0.3 });
+      S.scrape(t, { dur: 0.22, f0: 420, f1: 900, q: 2, gain: 0.12, flutter: 32, peak: 0.15 });
+      S.debris(t + 0.18, 5, 0.25, 900, 2400, 0.04);
+    } else if (k === 1) {
+      S.noise(t, 0.5, { filter: 'lowpass', f0: 900, f1: 300, gain: 0.08, attack: 0.05 });
+      S.debris(t + 0.02, 4, 0.2, 1400, 2800, 0.025);
+    } else {
+      S.ring(t, { f: 392, dur: 1.0, gain: 0.06, parts: [1, 2.01, 3.0, 4.2], vary: 0.003, attack: 0.006 });
+      S.noise(t, 0.5, { filter: 'highpass', f0: 5000, f1: 8000, gain: 0.02, attack: 0.1 });
+    }
+  },
+  // the ward set: the stones lifting and starting to circle them, a heavy knock as it binds, and a low warm chord
+  mgStoneSet(S, t, k = 1) {
+    S.scrape(t, { dur: 0.36, f0: 300, f1: 700, q: 2, gain: 0.16, flutter: 30, peak: 0.6 });
+    for (let i = 0; i < 3; i++) S.swish(t + 0.1 + i * 0.13, { dur: 0.22, f0: 200, fp: 900, f1: 300, q: 0.9, gain: 0.07 + 0.04 * k, peak: 0.5, pan: 0.8, air: 0.2 });
+    S.thump(t + 0.3, { f0: 110, f1: 44, dur: 0.22, gain: 0.26 + 0.1 * k });
+    S.debris(t + 0.3, 3, 0.08, 1200, 2200, 0.04);
+    if (k > 0) [196, 294, 392].forEach((f, i) => S.ring(t + 0.32 + i * 0.03, { f, dur: 1.0, gain: 0.02 + 0.02 * k, parts: [1, 2.01, 3], attack: 0.02 }));
+  },
+  // an enemy blow meeting the stones: a chip knocked off; and when the ward is used up, the stones toppling apart
+  mgWardChip(S, t) {
+    S.burst(t, { dur: 0.02, f: 2800, q: 1, gain: 0.2 });
+    S.thump(t, { f0: 300, f1: 140, dur: 0.07, gain: 0.15 });
+    S.debris(t + 0.01, 3, 0.08, 1600, 3200, 0.05);
+  },
+  mgWardBreak(S, t) {
+    S.burst(t, { dur: 0.03, f: 2400, q: 1, gain: 0.24 });
+    S.burst(t, { dur: 0.3, f: 900, f1: 180, type: 'lowpass', gain: 0.24 });
+    S.debris(t + 0.04, 8, 0.4, 700, 2600, 0.06);
+    S.thump(t + 0.22, { f0: 95, f1: 40, dur: 0.22, gain: 0.24 });
+    S.thump(t + 0.36, { f0: 120, f1: 50, dur: 0.16, gain: 0.16 });
+    S.noise(t + 0.2, 0.6, { filter: 'lowpass', f0: 700, f1: 250, gain: 0.06, attack: 0.05 });
+  },
+
+  // -- wind: Tailwind
+  // the charge: leaves pulled round the book in a spiral, with a rustle in it
+  mgWindCharge(S, t, d = 1) {
+    const n = Math.max(2, Math.round(d * 4));
+    for (let i = 0; i < n; i++) S.swish(t + i * d / n, { dur: d / n * 1.6, f0: 500 + 300 * i / n, fp: 2000 + 1600 * i / n, f1: 900, q: 0.9, gain: 0.03 + 0.03 * i / n, peak: 0.5, pan: 0.8 });
+    S.scrape(t, { dur: d, f0: 2400, f1: 3600, q: 1.5, gain: 0.025, flutter: 22, peak: 0.7 });
+  },
+  // a key: 0, a ring of wind round their feet; 1, the curl winding up them
+  mgWindKey(S, t, k = 0) {
+    S.swish(t, { dur: 0.3, f0: 500 + k * 300, fp: 2400 + k * 900, f1: 900, q: 0.9, gain: 0.1, peak: 0.45, pan: 0.8 });
+    if (k) S.scrape(t, { dur: 0.25, f0: 2600, f1: 3800, q: 1.5, gain: 0.04, flutter: 26, peak: 0.3 });
+  },
+  // the flick off her fingers
+  mgFlick(S, t) {
+    S.swish(t, { dur: 0.12, f0: 1500, fp: 5000, f1: 2500, q: 1.5, gain: 0.08, peak: 0.5, pan: 0.6 });
+    S.tone(t, 0.1, { type: 'sine', f0: 1200, f1: 2400, gain: 0.025 });
+  },
+  // landing: a whirlwind winding up round them and unwinding upward, leaves and all, with a bright whistle at its top
+  mgTornado(S, t, k = 1) {
+    const n = 3 + Math.round(3 * k);
+    for (let i = 0; i < n; i++) S.swish(t + i * 0.1, { dur: 0.22, f0: 400 + i * 120, fp: 1800 + i * 450, f1: 900 + i * 150, q: 1, gain: 0.05 + 0.05 * k, peak: 0.5, pan: 0.9 });
+    S.scrape(t, { dur: 0.3 + 0.5 * k, f0: 400, f1: 2500, q: 1.2, gain: 0.05 + 0.04 * k, flutter: 12, peak: 0.6 });
+    S.scrape(t + 0.1, { dur: 0.6, f0: 2600, f1: 4200, q: 1.5, gain: 0.03, flutter: 24, peak: 0.4 });
+    if (k > 0) S.tone(t + 0.1, 0.5 + 0.3 * k, { type: 'sine', f0: 900, f1: 2600, gain: 0.015 + 0.015 * k, attack: 0.3 });
+  },
+
+  // -- Spiral Weave: the five strands loosed as one beam, each striking in its element, and the knot of all five
+  mgBeam(S, t) {
+    S.swish(t, { dur: 0.6, f0: 600, fp: 4200, f1: 1600, q: 1.1, gain: 0.12, peak: 0.25, pan: 0.6 });
+    [0, 4, 7, 11, 14].forEach((m, i) => S.tone(t + i * 0.03, 0.7, { type: 'sine', f0: sfxNote(523, m), f1: sfxNote(523, m), gain: 0.012, attack: 0.05, air: 0.6 }));
+  },
+  // a strand (arg: 0 frost, 1 storm, 2 water, 3 earth, 4 wind)
+  mgStrand(S, t, i = 0) {
+    if (i === 0) { S.burst(t, { dur: 0.025, f: 7000, type: 'highpass', gain: 0.16 }); S.ring(t, { f: 2349, dur: 0.4, gain: 0.03, parts: [1, 2.76, 5.4] }); S.thump(t, { f0: 180, f1: 70, dur: 0.12, gain: 0.14 }); }
+    else if (i === 1) { S.burst(t, { dur: 0.03, f: 5500, type: 'highpass', gain: 0.16 }); S.scrape(t, { dur: 0.14, f0: 4200, f1: 2000, q: 1.5, gain: 0.08, flutter: 120, peak: 0.05 }); S.burst(t + 0.02, { dur: 0.3, f: 1200, f1: 120, type: 'lowpass', gain: 0.12 }); }
+    else if (i === 2) { S.burst(t, { dur: 0.24, f: 2400, f1: 800, q: 0.7, gain: 0.15 }); S.drop(t + 0.04, 900, 0.035); S.drop(t + 0.1, 1300, 0.025); }
+    else if (i === 3) { S.burst(t, { dur: 0.02, f: 3000, q: 1, gain: 0.15 }); S.thump(t, { f0: 120, f1: 50, dur: 0.16, gain: 0.22 }); S.debris(t + 0.03, 3, 0.1, 1000, 2400, 0.035); }
+    else { S.swish(t, { dur: 0.16, f0: 900, fp: 4000, f1: 1400, q: 1.2, gain: 0.12, peak: 0.12, pan: 0.6 }); S.burst(t, { dur: 0.015, f: 5000, type: 'highpass', gain: 0.08 }); }
+  },
+  mgKnot(S, t, k = 1) {
+    S.burst(t, { dur: 0.04, f: 5000, type: 'highpass', gain: 0.22 * (0.5 + 0.5 * k) });
+    S.thump(t, { f0: 150, f1: 40, dur: 0.35, gain: 0.22 + 0.14 * k });
+    S.burst(t, { dur: 0.5, f: 2400, f1: 200, type: 'lowpass', gain: 0.14 + 0.1 * k });
+    for (let i = 0; i < 4; i++) S.swish(t + 0.03 + i * 0.09, { dur: 0.2, f0: 900, fp: 3600, f1: 1200, q: 1.2, gain: 0.04 + 0.04 * k, peak: 0.4, pan: 0.9 });
+    [0, 4, 7, 11, 14].forEach((m, i) => S.ring(t + 0.02 + i * 0.03, { f: sfxNote(1047, m), dur: 0.7 + 0.5 * k, gain: 0.015 + 0.015 * k, parts: [1, 2.01, 3] }));
   },
 
   // ---------------------------------------------------------------- items

@@ -3,6 +3,22 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## Three more secret bosses (plan 56)
+- **Plan 56** (2026-12-15): the Dealer (area 1 act 1), the Outrider (area 2 act 1), the Magistrate (area 3 act 2). The user said
+  "build the new secret bosses off the new plan", so the ideas and section 7's picks stand unless turned round.
+- **Step 0 decided (2026-12-15):** the user picked "C A B": the Dealer is C, the Old Hand; the Outrider is A, the Lancer; the Magistrate
+  is B, the Bailiff. Voices not given, so my picks (voice 1 each) stand until turned round. Sheets: docs/look/foes/secret56/.
+- **Step 1, the Dealer's body** (2026-12-15): entrance, idle, aimed-at, hurt, fall. Films in docs/look/foes/secret56/dealer/.
+  Waiting on a verdict before his moves (step 2).
+
+## Area 3 (plan 52)
+- **Plan 52, area 3's frame** (2026-12-15): the places, each act's rule, the scenes, the twist, two swords, and my answers to its four questions
+  (the giant is the caught dead in one body; spars with her after the twist; First Light is her song; the master let her go up first).
+- **Plan 53, the master's test** (2026-12-15): the fight after the dragon that opens area 3, his kit, the scenes. His body is his town model Second form approved and built 2026-12-15 (films 7-12 in docs/look/foes/master/, verdict pending).
+  (the user: "can't we just use the same model"), js/foes/master.js; five poses in docs/look/foes/master/poses.png. Poses approved; his moves and "Again." built,
+  films 1-6 in docs/look/foes/master/ await a verdict.
+- **Scene 1 at the Gate** (`gateTop`, docs/look/area3/gate-top.mp4) and the two lines under the painting of the top.
+
 ## Interface
 - **Press timing, clean / good / miss, the flash on enemy hits**, built 2026-12-13 (changelog #press-feedback-2026-12-13): clips in docs/look/feedback. Four new sounds unheard.
 - The archer's, healer's and duelist's presses: each move has its own shape (changelog, #mage-keys). With the mage too: living shapes, a last flourish when every press is clean, misses that go wrong in their own way. The mage's are approved (2026-12-13).

@@ -267,12 +267,12 @@ function gateTag(T) {
 // the Gate's card for Set out: where the run goes and what everyone's gear does on it
 function gateGoCard(T, r, x, y, tw) {
   const D = T.goDest, area = D ? D.area : r.area;
-  const prevArea = App.area; App.area = area; const an = D ? (D.area === 2 ? D.id - 3 : D.id) : typeof actStart === 'function' ? (actStart() - 1) % 3 + 1 : 1; App.area = prevArea;
-  const A = typeof ACTS !== 'undefined' ? ACTS[area === 2 ? 3 + an : an] : null;
+  const prevArea = App.area; App.area = area; const an = D ? (D.id - 1) % 3 + 1 : typeof actStart === 'function' ? (actStart() - 1) % 3 + 1 : 1; App.area = prevArea;
+  const A = typeof ACTS !== 'undefined' ? ACTS[3 * (area - 1) + an] : null;
   TK.head('SET OUT', x, y); uiText('AREA ' + area + '  ·  ACT ' + an, x + tw, y, { color: HY.dim, align: 'right' }); y += 6;
   if (A) { txt(UI.g, A.name.toUpperCase(), x, y, 2, CREAM, { outline: INK }); y += 34; }
   // (2026-12-11, polish) the act's usual level against the hero's, and a strip of its foes (? until met)
-  const id = area === 2 ? 3 + an : an, par = typeof lvPar === 'function' ? lvPar(an, area) : 0, hl = Levels.level('hero');
+  const id = 3 * (area - 1) + an, par = typeof lvPar === 'function' ? lvPar(an, area) : 0, hl = Levels.level('hero');
   uiText('Usual level ' + par, x, y, { color: HY.body });
   uiText(KITS.hero.name + ', level ' + hl, x + 90, y, { color: hl < par - 1 ? '#ff9a6a' : hl > par + 2 ? HY.dim : HY.gold });
   y += 10;

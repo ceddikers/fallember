@@ -52,6 +52,8 @@ function ikCarpPlan(F, a) {
   a.blows = row.map((u, i) => ikBlow(Object.assign({}, D, { ink: 1 }), i, a.t0 + m.carpAt + i * m.carpGap, u));
   a.target = row[0]; ikRedPlan(F, a);
 }
+// (2026-12-15) A blow's sfx is played `wind` before it lands. Her claws, bite, peck, slap, hooves and splats are the sounds of the
+// hit itself, so they have wind 0 and ring on the contact frame; each move's warning sound is in its effects (a leap, a dive, a swish).
 Object.assign(MOVES, {
   ikBroad: {
     name: 'Broad Stroke', who: 'inkmaster', prep: ikRedPlan, reach: 42, delay: 1.1,
@@ -67,33 +69,33 @@ Object.assign(MOVES, {
     name: 'Tiger', who: 'inkmaster', prep: ikRedPlan, ranged: true, reach: 0, delay: 1.15, stay: true,
     lead: [[0.34, 'ptSet', 0.3], [0.46, 'ptOn', 0.12], [0.9, 'ptOn2', 0.4], [1.2, 'ptOn', 0.2], [1.5, 'tgBack', 0.22, 'out'], [1.76, 'tgBack', 0.1], [1.9, 'tgGo', 0.1, 'in'], [2.1, 'tgGoF', 0.18, 'out']],
     blows: [
-      { at: 2.74, input: 'guard', wt: 6, str: 0.8, wind: -0.27, sfx: 'ikClaws', body: true, keys: [[0, 'tgGoF', 0.1]] },
-      { at: 3.28, input: 'guard', wt: 9, str: 1.15, ink: 1, wind: -0.2, sfx: 'ikBite', body: true, keys: [[0, 'tgGoF', 0.1]] },
+      { at: 2.74, input: 'guard', wt: 6, str: 0.8, wind: 0, sfx: 'ikClaws', body: true, keys: [[0, 'tgGoF', 0.1]] },
+      { at: 3.28, input: 'guard', wt: 9, str: 1.15, ink: 1, wind: 0, sfx: 'ikBite', body: true, keys: [[0, 'tgGoF', 0.1]] },
     ],
     tail: [[0.3, 'tgGoF', 0.1], [0.75, 'home', 0.42, 'out']], end: 0.95,
   },
   ikCrane: {
     name: 'Crane', who: 'inkmaster', prep: ikRedPlan, ranged: true, reach: 0, delay: 1.15, stay: true,
     lead: [[0.4, 'crLow', 0.38], [0.48, 'crLow', 0.06], [0.74, 'crTop', 0.25, 'out'], [0.92, 'crTop', 0.1], [1.3, 'crSee', 0.34]],
-    blows: [{ at: 2.92, input: 'guard', wt: 13, str: 2.0, ink: 1, wind: -0.36, sfx: 'ikPeck', body: true, keys: [[0, 'crSee', 0.1]] }],
+    blows: [{ at: 2.92, input: 'guard', wt: 13, str: 2.0, ink: 1, wind: 0, sfx: 'ikPeck', body: true, keys: [[0, 'crSee', 0.1]] }],
     tail: [[0.4, 'crSee', 0.1], [0.85, 'home', 0.42, 'out']], end: 1.05,
   },
   ikCarp: {
     name: 'Carp', who: 'inkmaster', ranged: true, reach: 0, delay: 1.25, stay: true, plan: ikCarpPlan, carpAt: 2.5, carpGap: 0.92,
     lead: [[0.44, 'cpPour', 0.42], [0.72, 'cpPour', 0.1], [0.86, 'cpStir', 0.14], [1.34, 'cpStir', 0.1], [1.7, 'cpHush', 0.34, 'out']],
-    blows: [{ at: 2.5, input: 'guard', wt: 7, str: 1.0, wind: -0.22, sfx: 'ikRise', body: true, keys: [[0, 'cpHush', 0.1]] }],
+    blows: [{ at: 2.5, input: 'guard', wt: 7, str: 1.0, wind: 0, sfx: 'ikSplat', body: true, keys: [[0, 'cpHush', 0.1]] }],
     tail: [[0.4, 'cpHush', 0.1], [0.85, 'home', 0.42, 'out']], end: 1.1,
   },
   ikRain: {
     name: 'Ink Rain', who: 'inkmaster', ranged: true, reach: 0, delay: 1.05, stay: true,
     lead: [[0.4, 'rnUp', 0.38], [0.9, 'rnUp2', 0.4], [1.56, 'rnUp', 0.5], [1.74, 'rnBack', 0.14, 'out'], [1.94, 'rnBack', 0.1]],
-    blows: [{ at: 2.2, input: 'guard', wt: 7, str: 1.1, wind: -0.17, sfx: 'ikSplat', body: true, inflict: { id: 'blind', n: 2 }, keys: [[-0.15, 'rnSnap', 0.1, 'in'], [0, 'rnSnap', 0.05], [0.14, 'rnSnapF', 0.14, 'out']] }],
+    blows: [{ at: 2.2, input: 'guard', wt: 7, str: 1.1, wind: 0, sfx: 'ikSplat', body: true, inflict: { id: 'blind', n: 2 }, keys: [[-0.15, 'rnSnap', 0.1, 'in'], [0, 'rnSnap', 0.05], [0.14, 'rnSnapF', 0.14, 'out']] }],
     tail: [[0.4, 'rnSnapF', 0.2], [0.85, 'home', 0.42, 'out']], end: 1.0,
   },
   ikCoat: {
     name: 'Second Coat', who: 'inkmaster', reach: 50, delay: 1.5, prep: ikCoatPlan, aimAt: (F, u) => { const L = F.living('hero').filter(h => ikBlack(h).length); return L.sort((a, b) => b.ink.length - a.ink.length || a.id - b.id)[0] || null; },
     lead: [[0.34, 'ctLook', 0.32], [0.5, 'ctWalk0', 0.14], [1.86, 'ctWalk1', 1.36, 'lin'], [2.02, 'ctStand', 0.16], [2.26, 'ctNear', 0.22], [2.8, 'ctNear', 0.1], [3.06, 'ctBack', 0.22, 'out']],
-    blows: [{ at: 3.28, input: 'guard', wt: 8, str: 1.2, coat: true, wind: -0.2, sfx: 'ikSlap', body: true, keys: [[0, 'ctSlap', 0.1, 'in'], [0.1, 'ctSlapF', 0.1, 'out']] }],
+    blows: [{ at: 3.28, input: 'guard', wt: 8, str: 1.2, coat: true, wind: 0, sfx: 'ikSlap', body: true, keys: [[0, 'ctSlap', 0.1, 'in'], [0.1, 'ctSlapF', 0.1, 'out']] }],
     // (she leans back to see how it came out, nods, and walks home)
     tail: [[0.62, 'ctSee', 0.3], [1.0, 'ctSee', 0.1], [1.14, 'bsTurn0', 0.14, 'in'], [1.17, 'bsTurn1', 0.03], [1.3, 'ctHome0', 0.13, 'out'], [2.4, 'ctHome1', 1.1, 'lin'], [2.54, 'bsHome0', 0.14], [2.57, 'bsHome1', 0.03], [2.88, 'home', 0.31, 'out']], end: 2.7,
   },
@@ -105,8 +107,8 @@ Object.assign(MOVES, {
     lead: [[0.3, 'slHip', 0.28], [0.56, 'slPot', 0.22, 'out'], [0.8, 'slDip', 0.2], [0.94, 'slDip2', 0.12], [1.06, 'slDip', 0.1], [1.26, 'slRed', 0.2, 'out'], [1.44, 'slRed', 0.1], [1.66, 'slBack', 0.2], [1.82, 'slDrop', 0.14, 'in'],
       [2.0, 'slKickB', 0.16, 'out'], [2.14, 'slKick', 0.1, 'in'], [2.28, 'slKickF', 0.14, 'out'], [2.62, 'slSee', 0.26], [2.8, 'slSet', 0.18], [3.0, 'slSet2', 0.18], [3.16, 'slRun', 0.16, 'in'], [4.35, 'slRun2', 1.1, 'lin'], [4.6, 'rdRide', 0.1]],
     blows: [
-      { at: 5.7, input: 'guard', wt: 7, str: 1.0, wind: -0.24, sfx: 'ikHoof', body: true, keys: [[0, 'rdRide', 0.1]] },
-      { at: 7.5, input: 'guard', wt: 12, str: 1.6, ink: 1, red: true, rider: true, wind: -0.3, sfx: 'ikSwing', body: true,
+      { at: 5.7, input: 'guard', wt: 7, str: 1.0, wind: 0, sfx: 'ikHoof', body: true, keys: [[0, 'rdRide', 0.1]] },
+      { at: 7.5, input: 'guard', wt: 12, str: 1.6, ink: 1, red: true, rider: true, wind: -0.21, sfx: 'ikSwing', body: true,
         keys: [[-0.3, 'rdBack', 0.24, 'out'], [-0.12, 'rdBack2', 0.12], [0, 'rdHit', 0.12, 'in'], [0.1, 'rdHitF', 0.1, 'out'], [0.34, 'rdUp', 0.22], [0.8, 'rdRide2', 0.24], [1.0, 'rdRear', 0.2], [1.14, 'rdOff', 0.12, 'out'], [1.34, 'rdLand', 0.14, 'in'], [1.46, 'bsTurn0R', 0.12], [1.49, 'bsTurn1R', 0.03], [1.76, 'sgWindR', 0.24, 'out'], [1.9, 'sgWindR', 0.1], [2.0, 'sgStampR', 0.09, 'in'], [2.16, 'sgStampFR', 0.16, 'out']] },
     ],
     tail: [[2.6, 'sgStampFR', 0.2], [2.9, 'sgHangR', 0.3], [3.05, 'sgHang2R', 0.12], [3.45, 'homeR', 0.36, 'out']], end: 3.4,

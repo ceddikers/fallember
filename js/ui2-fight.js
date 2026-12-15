@@ -19,6 +19,7 @@ function cueLetter(k) {
 
 // A key: a tilted coal slab, its letter large. o: { letter, grade, now, next, pd (time since pressed), deck }
 function cueKey(x, y, S, o) {
+  plateSeen(x, y, S);          // (2026-12-15: the party's plates fade from over any key, ui2-fight.js plateBusy)
   const g = UI.g, w = S + 3, h = S, lean = 4, x0 = Math.round(x - w / 2), y0 = Math.round(y - h / 2);
   const gr = o.grade, ok = gr === 'clean' || gr === 'good';
   const face = gr && o.pd < 0.05 ? (ok ? '#ffffff' : '#ff6a5a') : gr ? (gr === 'clean' ? HOT[1] : ok ? CREAM : '#3a3236') : o.pd < 0.06 ? '#ffffff' : o.now ? CREAM : o.deck ? '#141011' : COAL[0];
@@ -627,6 +628,7 @@ function cueWord(word, x, y, grade, age) {
 // The ring on a plain blow (main.js): an ember mark on the point of contact, and four hot corners closing on it over
 // the old ring's size r (null: not closing yet). It flashes cream inside the judge's clean window.
 function cueRing(x, y, r, input, now, a) {
+  plateSeen(x, y, Math.max(18, (r || 0) + 6));          // (2026-12-15: and from over the ring on an enemy standing high)
   { const H = input !== 'dodge' && typeof heroPress === 'function' && heroPress(a); if (H) return cueHeroRing(H, a, x, y, r, now); }          // (2026-12-13: the hero's own shapes, js/heropress.js)
   { const D = a && a.actor.kind === 'duelist' && DUEL_LOOK[a.id]; if (D && D.ring && input !== 'dodge') return cueDuelRing(D, x, y, r, now); }          // (2026-12-13: his own blades)
   const g = UI.g, X = Math.round(x), Y = Math.round(y);
@@ -717,8 +719,10 @@ drawParty = function (t, off) {
   const inK = uiEase(UIA.since('fight', F) - 0.3, 0.18), blink = Math.floor(t * 5) % 2, cost = Menu.previewCost();
   const sc = View.sceneHide ? View.sceneHide(F, t) : 0; if (sc > 0) off = 0;          // (a scene has the screen: out to the right, not down across it)
   g.save(); g.translate(Math.round(Math.max(1 - inK, sc) * 240), off || 0);
+  const busy = plateBusy(F, t, off || 0);
   hs.forEach((u, i) => {
     const P = plateAt(i), mine = F.turn === u && F.phase === 'menu', k = mine ? uiBack(UIA.since('plate.' + u.id, mine, UIA.now()), 0.24) : 0;
+    const fa = plateFade(u, busy(P), t); if (fa < 1) g.globalAlpha = fa;
     const x = Math.round(P.x - k * 10), y = P.y, w = P.w, h = P.h, v = View.of(u), name = (u.kind === 'hero' ? KITS.hero.name : u.name).toUpperCase();
     slab(g, x + 3, y + 3, w, h, 8, 'rgba(5,4,10,0.85)');
     if (mine) blade(g, x, y, w, h, 8, 0, steel); else slab(g, x, y, w, h, 8, 'rgba(14,10,11,0.92)');
@@ -755,9 +759,57 @@ drawParty = function (t, off) {
     }
     ownGauge(F, u, plateGaugeX({ x }), y + 18, t, off || 0);
     if (u.brace) uiText('BRACED', x + w - 12, y + 23, { color: HOT[1], align: 'right' });
+    g.globalAlpha = 1;
   });
   g.restore();
 };
+// (2026-12-15, the user: the plates "get in the way of qtes sometimes") while a move plays out, a plate with press keys
+// under it (QTE_SEEN, skillfx.js), or the head of anyone in the move, fades to a ghost of itself and comes back after
+// Every key cap and blow ring says where it stood (cueKey, cueRing; qteDraw too, skillfx.js QTE_SEEN). The HUD draws
+// the plates before the cues, so a frame's plates go by the frame before's keys; a stamp older than 0.2 s (the plates
+// were hidden a while) is dropped.
+const PLATE_SEEN = [];
+const plateClock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+function plateSeen(x, y, r) { if (PLATE_SEEN.length < 200) PLATE_SEEN.push({ x, y, r: r || 16, w: plateClock() }); }
+function plateBusy(F, t, off) {
+  const now = plateClock(), pts = [];
+  if (F.phase !== 'menu') {          // (on the menu turn the plates always stand whole)
+    for (const e of PLATE_SEEN) if (now - e.w < 0.2) pts.push({ x: e.x, y: e.y, r: e.r * 0.6 + 6 });
+    if (typeof QTE_SEEN !== 'undefined') for (const e of QTE_SEEN) if (Math.abs(e.t - t) < 0.12) pts.push({ x: e.x, y: e.y, r: 16 });
+    const a = F.act;
+    if (a) {
+      // the heads of everyone in the move, and an enemy's name tag over it
+      const who = [a.actor, a.target, ...(a.blows || []).map(b => b.tgt)].filter(Boolean);
+      for (const u of new Set(who)) {
+        const v = View.of(u); if (!v) continue;
+        const p = View.toUI(v.x, v.y + (v.lift || 0) - ((v.art && v.art.tall) || 40));
+        pts.push({ x: p.x, y: p.y, r: 22 });
+      }
+    }
+  }
+  PLATE_SEEN.length = 0;
+  if (typeof QTE_SEEN !== 'undefined') QTE_SEEN.length = 0;
+  return P => pts.some(q => q.x + q.r > P.x && q.x - q.r < P.x + P.w && q.y + q.r > P.y + off && q.y - q.r < P.y + P.h + off);
+}
+// (2026-12-15) an enemy's name tag (main.js drawHud, centred on cx, its name at top) that would sit on the plates slides
+// left until it clears them, and back out after; it glides there, it doesn't jump
+const TAG_CLEAR = {};
+function tagClear(F, u, cx, top) {
+  const n = F.units.filter(q => q.side === 'hero').length, S = TAG_CLEAR[u.id] || (TAG_CLEAR[u.id] = { dx: 0, w: plateClock() });
+  const now = plateClock(), dt = clamp(now - S.w, 0, 0.1); S.w = now;
+  const x0 = PLATE.x - 6, y1 = PLATE.y + (n - 1) * PLATE.step + PLATE.h + 4;
+  const want = n > 1 && cx + 34 > x0 && top - 12 < y1 && top + 22 > PLATE.y - 4 ? Math.min(0, x0 - 34 - cx) : 0;
+  S.dx += (want - S.dx) * Math.min(1, dt * 12);
+  if (Math.abs(want - S.dx) < 0.5) S.dx = want;
+  return Math.round(cx + S.dx);
+}
+const PLATE_FADE = {};
+function plateFade(u, hid, t) {
+  const S = PLATE_FADE[u.id] || (PLATE_FADE[u.id] = { k: 1, t });
+  const dt = clamp(t - S.t, 0, 0.1); S.t = t;
+  S.k = hid ? Math.max(0.22, S.k - dt * 8) : Math.min(1, S.k + dt * 4);
+  return S.k;
+}
 
 // the party's plates went up to the top right, so nothing at the bottom left lifts the menu any more
 Menu.lift = function () { return 0; };

@@ -251,7 +251,7 @@ const MOVES = {
   frostLance: {
     name: 'Frost Lance', who: 'mage', ranged: true, cost: 2, delay: 1, kind: 'cast', el: 'frost', noCut: true, seq: 'EWQ', echo: 'frost', uses: 'water',
     hint: 'A spear of ice, thrown at the targeted enemy.',
-    note: 'Hit every key in time for full power.',
+    note: 'Hit every key in time for full power. Breaks 2 plates off a shelled enemy (1 if a key isn\'t clean).',
     // (v0.15.7) one steady row: E W Q come up together, evenly spaced
     qte: { groups: [[0, 1, 2]] },
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
@@ -297,7 +297,7 @@ const MOVES = {
     // together and build the net, a node a key, in a quick run; a second later E comes up alone and drops it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'burst' },
     hint: 'A net of lightning, dropped on the targeted enemy.',
-    note: 'Hit every key in time for full power.',
+    note: 'Hit every key in time for full power. Clean keys also break a plate off a shelled enemy.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     // (2026-12-13) its four keys 0.28 s apart, not 0.22: the spark had no time to be seen landing
     blows: [

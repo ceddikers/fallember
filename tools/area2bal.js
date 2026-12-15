@@ -28,6 +28,7 @@ for (const P of [[1, 5, 7], [2, 3, 9], [6, 8, 1]]) ROWS.push(['The Ember Hills: 
 ROWS.push(['The Storm Ridge: road boss, the Shrouded Man', lvPar(2, 2) + 3, { name: 'The Shrouded Man', kinds: ['shroud'] }, 'elite']);          // (plan 48) built for three levels over
 ROWS.push(['The Ember Hills: road boss, the Saint', lvPar(3, 2) + +(process.env.SAI_UP || 2), { name: 'The Saint', kinds: ['saint'] }, 'elite']); if (typeof saiAutoOn === 'function') saiAutoOn();          // (plan 49) built for two levels over, like the Collector
 ROWS.push(['The Ember Hills: road boss, the two as one', lvPar(3, 2) + +(process.env.ASO_UP || 3), { name: 'The Two as One', kinds: ['asone'] }, 'elite']); if (typeof asoAutoOn === 'function') asoAutoOn();          // (plan 50) whoever has beaten both of them is a level further on
+ROWS.push(['The Yard: the master (plan 53)', lvPar(3, 2) + +(process.env.MT_UP || 1), { name: 'The Master', kinds: ['master'] }, 'boss']); if (typeof mtAutoOn === 'function') mtAutoOn();          // (plan 53) after the dragon, a level up from the Black Sun
 if (COMMONS) { ROWS.length = 0; for (const a of [1, 2, 3, 4, 5, 6]) { const E = ACTS[a].enc || ENCOUNTERS, ar = a > 3 ? 2 : 1, P = lvPar((a - 1) % 3 + 1, ar);
   for (const w of a > 3 ? ['early'] : ['early', 'late']) for (const e of E[w]) ROWS.push([ACTS[a].name + ' ' + w + ': ' + e.name, w === 'early' ? P - 1 : P, e, 'fight', a]); } }
 

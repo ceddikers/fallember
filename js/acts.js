@@ -58,14 +58,15 @@ const actPool = (s, type) => { const A = actOf(s); return (A.enc && A.enc[type])
 // where a stop's fight happens
 const actField = (s, type) => { const A = actOf(s); return type === 'boss' ? A.bossField : type === 'elite' ? A.elite : A.field; };
 // (v0.66.0) area 2's acts are ACTS[4..6] (js/area2.js): the area a run is in, and its act there (1 to 3)
-const areaOf = s => (((s && s.act) || 1) > 3 ? 2 : 1);
+// (plan 52) area 3's acts are ACTS[7..9] (js/area3.js)
+const areaOf = s => Math.ceil(((s && s.act) || 1) / 3);
 const actNo = s => (((s && s.act) || 1) - 1) % 3 + 1;
 const actLabel = s => 'AREA ' + areaOf(s) + ' · ACT ' + actNo(s);
 // where a new run starts (App.area: the area picked at the Gate)
 function actStart() {
   // (v0.86.1) the Gate's Choose destination: an act picked by hand (one reached already), for this run only
   if (typeof App !== 'undefined' && App.pickAct) { const a = App.pickAct; App.pickAct = null; return a; }
-  if (typeof App !== 'undefined' && App.area === 2) return 3 + (!ACT_CHECKPOINT || Bank.story.cleared2 ? 1 : clamp(+Bank.story.reach2 || 1, 1, 3));
+  if (typeof App !== 'undefined' && App.area >= 2) { const a = App.area; return 3 * (a - 1) + (!ACT_CHECKPOINT || Bank.story['cleared' + a] ? 1 : clamp(+Bank.story['reach' + a] || 1, 1, 3)); }
   if (!ACT_CHECKPOINT || Bank.story.cleared1) return 1;
   return clamp(+Bank.story.reach1 || 1, 1, 3);          // (v0.49.0: an older save may hold true here)
 }

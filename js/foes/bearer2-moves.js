@@ -61,7 +61,7 @@ Object.assign(MOVES, {
     name: 'Glacier Fall', who: 'bearer', reach: 78, delay: 1.4, aimAt: fb2Aim,
     lead: [[0.55, 'gfStep1', 0.55, 'in'], [1.25, 'gfStep2', 0.7, 'lin'], [1.5, 'gfHaul', 0.25], [1.86, 'gfRear', 0.36, 'out'], [2.15, 'gfRearH', 0.29]],
     blows: [
-      { at: 3.0, input: 'guard', wt: 16, str: 1.2, wind: -0.62, sfx: 'fgCrash', body: true, shock: true,
+      { at: 3.0, input: 'guard', wt: 16, str: 1.2, wind: 0, sfx: 'fgCrash', body: true, shock: true,
         keys: [[-0.62, 'gfTip', 0.2, 'out'], [-0.26, 'gfTopple', 0.36, 'in'], [0, 'gfDown', 0.26, 'in'], [0.11, 'gfJolt', 0.11, 'out'], [0.3, 'gfDownF', 0.19]] },
     ],
     tail: [[0.9, 'gfPush', 0.6, 'out'], [1.6, 'gfKneel', 0.7, 'out'], [2.2, 'gfUp', 0.6, 'out'], [2.6, 'turn', 0.4], [3.6, 'walkHome', 1.0, 'lin'], [3.95, 'homeTurn', 0.35, 'out']], end: 4.0,
@@ -77,8 +77,8 @@ Object.assign(MOVES, {
     lead: [[0.45, 'mrLook', 0.45], [0.74, 'mrDip', 0.29], [1.14, 'mrRaise', 0.38, 'out'], [1.5, 'mrHigh', 0.34]],
     // the body's chop (no blow) comes at fbFeint; the true blows come from the reflection, out of the ice under them
     blows: [
-      { at: 2.9, input: 'guard', wt: 10, str: 0.95, mag: 0.2, body: true, fbTrue: 0, sfx: 'fgUp', wind: -0.5, keys: [[0, 'mrChopF', 0.05]] },
-      { at: 3.6, input: 'guard', wt: 10, str: 0.95, mag: 0.2, body: true, fbTrue: 1, sfx: 'fgUp', wind: -0.5, keys: [[0, 'mrChopF', 0.05]] },
+      { at: 2.9, input: 'guard', wt: 10, str: 0.95, mag: 0.2, body: true, fbTrue: 0, sfx: 'fgUp', wind: 0, keys: [[0, 'mrChopF', 0.05]] },
+      { at: 3.6, input: 'guard', wt: 10, str: 0.95, mag: 0.2, body: true, fbTrue: 1, sfx: 'fgUp', wind: 0, keys: [[0, 'mrChopF', 0.05]] },
     ],
     tail: [[0.5, 'mrPull', 0.4], [1.0, 'idle', 0.5, 'out']], end: 1.0,
   },
@@ -121,8 +121,8 @@ Object.assign(MOVES, {
     name: 'Dead Calm', who: 'bearer', ranged: true, stay: true, delay: 1.1, plan: fb2CalmPlan, fbPath: true,
     lead: [[0.45, 'clmSet', 0.45], [1.0, 'clmStill', 0.55, 'out']],
     blows: [
-      { at: 2.6, input: 'guard', wt: 9, str: 0.7, body: true, sfx: 'fbWhoosh', wind: -0.9, fbRing: true, keys: [[-0.12, 'clmCoil', 0.1], [0, 'clmCut', 0.05, 'in'], [0.2, 'clmCutF', 0.2, 'out']] },
-      { at: 3.9, input: 'guard', wt: 9, str: 0.7, body: true, sfx: 'fbWhoosh', wind: -0.9, fbRing: true, keys: [[-0.12, 'clmCoil2', 0.1], [0, 'clmCut2', 0.05, 'in'], [0.2, 'clmCut2F', 0.2, 'out']] },
+      { at: 2.6, input: 'guard', wt: 9, str: 0.7, body: true, sfx: 'fbWhoosh', wind: -0.3, fbRing: true, keys: [[-0.12, 'clmCoil', 0.1], [0, 'clmCut', 0.05, 'in'], [0.2, 'clmCutF', 0.2, 'out']] },
+      { at: 3.9, input: 'guard', wt: 9, str: 0.7, body: true, sfx: 'fbWhoosh', wind: -0.3, fbRing: true, keys: [[-0.12, 'clmCoil2', 0.1], [0, 'clmCut2', 0.05, 'in'], [0.2, 'clmCut2F', 0.2, 'out']] },
     ],
     tail: [[0.6, 'clmStill', 0.4], [1.1, 'idle', 0.5, 'out']], end: 1.1,
   },
@@ -130,7 +130,7 @@ Object.assign(MOVES, {
     name: 'Anchor', who: 'bearer', ranged: true, stay: true, delay: 1.2, aimAt: fb2Aim, plan: fb2AnchorPlan, fbPath: true,
     lead: [[0.4, 'anSet', 0.4], [0.75, 'anKick', 0.35, 'in'], [1.6, 'anRise', 0.85, 'out'], [2.05, 'anTurn', 0.45, 'out'], [2.3, 'anHang', 0.25]],
     blows: [
-      { at: 2.85, input: 'guard', wt: 14, str: 0.95, body: true, shock: true, sfx: 'fgCrash', wind: -0.55, fbRing: true,
+      { at: 2.85, input: 'guard', wt: 14, str: 0.95, body: true, shock: true, sfx: 'fgCrash', wind: 0, fbRing: true,
         keys: [[-0.42, 'anDive', 0.08, 'in'], [0, 'anLand', 0.06, 'in'], [0.1, 'anJolt', 0.1, 'out'], [0.3, 'anLandF', 0.2]] },
     ],
     tail: [[0.6, 'anPull', 0.3], [1.0, 'luTurn', 0.4], [2.0, 'swimHome', 1.0, 'lin'], [2.4, 'homeTurn', 0.4, 'out']], end: 2.4,
@@ -147,7 +147,7 @@ Object.assign(MOVES, {
     name: 'Steam Cut', who: 'bearer', reach: 46, delay: 1.1, aimAt: fb2Aim, el: 'fire',
     lead: [[0.4, 'stLow', 0.4], [1.0, 'stDrag', 0.6, 'out'], [1.4, 'stUp', 0.4, 'out'], [1.75, 'stHide', 0.35]],
     blows: [
-      { at: 2.75, input: 'guard', wt: 10, str: 0.7, mag: 0.4, body: true, sfx: 'fgFlare', wind: -0.4,
+      { at: 2.75, input: 'guard', wt: 10, str: 0.7, mag: 0.4, body: true, sfx: 'fgFlare', wind: -0.05,
         keys: [[-0.55, 'stWalk', 0.4, 'lin'], [-0.3, 'stCoil', 0.25, 'out'], [0, 'stCut', 0.06, 'in'], [0.18, 'stCutF', 0.18, 'out']] },
       { at: 3.4, input: 'guard', wt: 9, str: 0.65, mag: 0.35, body: true, sfx: 'fbWhoosh', wind: -0.26, inflict: { id: 'burn', n: 2 },
         keys: [[-0.26, 'stBackG', 0.2, 'out'], [0, 'stBack', 0.06, 'in'], [0.25, 'stBackF', 0.25, 'out']] },
@@ -175,7 +175,7 @@ Object.assign(MOVES, {
       { at: 3.0, input: 'guard', wt: 7, str: 0.55, body: true, sfx: 'fbWhoosh', wind: -0.3, fbRing: true, fbArc: 1, keys: [[-0.5, 'anKick', 0.14, 'out'], [-0.32, 'fmVault', 0.18], [-0.13, 'stBackG', 0.17, 'out'], [0, 'stBack', 0.06, 'in'], [0.2, 'stBackF', 0.2, 'out']] },
       { at: 3.8, input: 'guard', wt: 7, str: 0.55, body: true, sfx: 'fbWhoosh', wind: -0.3, fbRing: true, fbArc: 2, keys: [[-0.5, 'anRise', 0.14, 'out'], [-0.28, 'fmOver', 0.2], [-0.09, 'clmCoil', 0.17], [0, 'clmCut', 0.06, 'in'], [0.2, 'clmCutF', 0.2, 'out']] },
       { at: 4.2, input: 'guard', wt: 8, str: 0.6, body: true, sfx: 'fgFlare', wind: -0.1, fbRing: true, fbArc: 3, keys: [[-0.07, 'rpCoil', 0.16, 'out'], [0, 'rpCut', 0.06, 'in'], [0.17, 'luDrift', 0.15, 'out']] },
-      { at: 5.0, input: 'guard', wt: 10, str: 0.3, mag: 0.6, body: true, shock: true, sfx: 'fgBoom', wind: -0.5, fbDet: true, inflict: { id: 'burn', n: 2 }, keys: [[-0.46, 'swimHome', 0.16, 'out'], [-0.14, 'fmAway', 0.24, 'out'], [0, 'fmAwayF', 0.12], [0.13, 'fmBlast', 0.13, 'out']] },
+      { at: 5.0, input: 'guard', wt: 10, str: 0.3, mag: 0.6, body: true, shock: true, sfx: 'fgBoom', wind: 0, fbDet: true, inflict: { id: 'burn', n: 2 }, keys: [[-0.46, 'swimHome', 0.16, 'out'], [-0.14, 'fmAway', 0.24, 'out'], [0, 'fmAwayF', 0.12], [0.13, 'fmBlast', 0.13, 'out']] },
     ],
     tail: [[0.6, 'fmAwayF', 0.45], [1.2, 'homeTurn', 0.5, 'out'], [1.6, 'idle', 0.4, 'out']], end: 1.6,
   },

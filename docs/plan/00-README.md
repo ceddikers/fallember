@@ -18,9 +18,6 @@ Sorted 2026-12-11. Status is as of that day.
 ## Open
 | Plan | Status |
 |---|---|
-| 24-area-2 | Area 2's frame. Built (v0.66.0); kept open while area 2 is finished |
-| 25-area-2-enemies | Area 2's foes. Most built; the Brazier Bearer, the whelp's Hiccup and Wing Fan, and the regulars' entrances and falls are still to do |
-| 27-area-2-the-rest | Area 2's run, story, events, bonds and rewards. Built through step 14, and balanced with whole autopilot runs (16) on 2026-12-13; left: songs (15) |
 | 30-enemy-audit | The five questions for every foe, now part of docs/enemy-checklist.md. Most fixes built; a few may be open |
 | 33-new-moves | The VFX generator and twenty moves. Only the hero's four are in the game; sixteen are designed and filmed |
 | 38-greatsword-elite | The Ash Pilgrim. Built, in act 3 and approved 2026-12-12; his sounds are unheard |
@@ -32,7 +29,10 @@ Sorted 2026-12-11. Status is as of that day.
 | 48-the-shrouded-man | The first of the two: his sword hangs open in five pieces, what you do shuts it, and he goes for whoever shut it; the wing at 60%. Built and approved; in the game as "A Clear Night" on the Storm Ridge, that scene and its rewards waiting for a verdict |
 | 49-the-saint | The second of the two: a blindfolded woman who stands inside a moon-shaped blade. Look B picked; her body, entrance, fall, first four moves and the halo she lends built 2026-12-13; both accepted; her second half remade on the user's notes (eyes open, six moves, The Full Moon), approved. In the game 2026-12-13: "Lights Out" in the Ember Hills, its scene, two songs and rewards, verdict pending |
 | 50-the-two-as-one | The boss the two of them become, for a run where both were met. Built and in the game 2026-12-13; how you meet it waits for a verdict |
+| 52-area-3 | Area 3's frame: the top, the second sword, the twist, three talks with the sister, the true last fight. Written 2026-12-15 from the user's four picks; the rest I picked, verdict pending. Step 1 built: area 3 opens with stand-ins. Plans 53 (enemies) and 54 (the run) follow |
+| 53-the-masters-test | After the dragon, the master fights the party in the yard; win it and area 3 opens. Written 2026-12-15 on the user's idea; his look comes first |
 | 51-the-secret-boss | The hardest boss in the game, for area 3: a stranger who fights with their hands in their pockets and stops holding back over four forms. Designed 2026-12-13 and begun the same day: look A picked, all three last forms used as three weapon shapes; step 1 (the body in form 1) built, verdict pending **Every step is built (2026-12-15); verdicts are pending.** |
+| 56-three-more-secret-bosses | One more optional boss for each area: the Dealer (area 1 act 1, the pot and the Showdown), the Outrider (area 2 act 1, a rider and her horse as two targets, the gait) and the Magistrate (area 3 act 2, a law each round that binds both sides). Designed in full 2026-12-15; the user said build it. Step 0 decided ("C A B"). Step 1, the Dealer's body, filmed 2026-12-15, waiting on a verdict |
 | 57-hero-finishers | One more hit, in slow motion, on the end of each of the hero's attacks when every press is clean. Built 2026-12-15 for eleven moves, waiting on the user's verdict |
 
 ## Done (in done/)
@@ -65,3 +65,6 @@ Sorted 2026-12-11. Status is as of that day.
 | 35-boons | Signature boons and relics |
 | 36-area-1-stronger | Area 1 balance, measured |
 | 37-boons-you-feel | Boons you can feel |
+| 24-area-2 | Area 2's frame (moved here 2026-12-15: all of area 2 is built) |
+| 25-area-2-enemies | Area 2's foes, move by move |
+| 27-area-2-the-rest | Area 2's run, story, events, bonds and rewards |

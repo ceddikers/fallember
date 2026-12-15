@@ -218,8 +218,12 @@ const Bank = {
   save() {
     if (!Store.canWrite) return;
     Store.writes++;
+    try { localStorage.setItem(this.key, JSON.stringify(this.data())); } catch (e) { /* ignore */ }
+  },
+  // everything saved, as one object (2026-12-15: also kept with a run's save, js/runsave.js)
+  data() {
     const gear = this.gear.map(p => { const by = this.wearer(p.uid); return by ? { id: p.id, lv: p.lv, worn: 1, by } : { id: p.id, lv: p.lv, worn: 0 }; });
-    try { localStorage.setItem(this.key, JSON.stringify({ at: Date.now(), items: this.items, embers: this.embers, runs: this.runs, wins: this.wins, gear, prints: this.prints, seen: this.seen, elites: this.elites, told: this.told, aff: this.aff, story: this.story, party: this.party, arts: this.arts, lv: this.lv, lore: this.lore, pouch: this.pouch })); } catch (e) { /* ignore */ }
+    return { at: Date.now(), items: this.items, embers: this.embers, runs: this.runs, wins: this.wins, gear, prints: this.prints, seen: this.seen, elites: this.elites, told: this.told, aff: this.aff, story: this.story, party: this.party, arts: this.arts, lv: this.lv, lore: this.lore, pouch: this.pouch };
   },
   // Something comes home. A blueprint is learned and a relic becomes a piece owned; the rest is stored.
   add(id, n = 1) {

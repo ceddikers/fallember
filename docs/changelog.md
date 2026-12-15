@@ -4,6 +4,28 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="run-save-2026-12-15"></a>
+## Music on the title, and runs saved as they go (2026-12-15)
+
+The user: "can we make it so the music starts without having to click on the start screen", then "if you close the game
+during the map area it saves your progress, and if you quit mid fight it restarts you at that fight from where you quit".
+Not committed.
+
+**Music:** the sound starts when the page loads (js/main.js, boot). Where the browser lets a page play at once, the title's
+piano plays with no click; where it doesn't, the first key, click or tap anywhere on the page starts it.
+
+**Run saves (new js/runsave.js):** a run used to be lost if the game was closed on the road. Now it is saved at every stop:
+on the map; on stepping onto a stop (opened again there, the stop starts over: a fight from its first turn with the same foes,
+a shop with the same wares, an event from its start); and on a won fight's reward screen. Each save keeps the town's save
+beside it and puts it back on opening, so anything drunk, earned or levelled after the last save is undone with it.
+Continue goes back onto the road; a slot's card says "On the road · Area 1 · Act 2". The save is removed when the run ends.
+Bank.save() now builds its object in Bank.data().
+
+**Check:** close the game on the map, in a fight, and on a reward screen, then Continue. (Checked in the browser: all three
+came back as left; going home removed the save.)
+
+
+
 <a id="boon-swap-2026-12-15"></a>
 ## After v0.89.0: remove or swap a boon at the shop (2026-12-15)
 

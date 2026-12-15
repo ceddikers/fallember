@@ -2529,6 +2529,12 @@ function boot() {
   setInterval(padPoll, 4);          // (v0.33.0) a gamepad, read often so its presses keep their timing
   newFight();
   Title.open();                  // the game opens on the title picture (2026-12-05), then the town's street; the Gate starts a run
+  // (2026-12-15) The user: "can we make it so the music starts without having to click on the start screen". The sound
+  // starts with the page: where the browser lets a page play at once (a site played often, or an app window) the title's
+  // piano is there from the first frame; where it doesn't, the songs load now and wait, and the first touch of any kind
+  // anywhere on the page (not only a key or a click on the picture) lets them out.
+  Sfx.start();
+  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) window.addEventListener(ev, () => Sfx.start(), { capture: true, passive: true });
   App.last = performance.now();
   requestAnimationFrame(frame);
 }

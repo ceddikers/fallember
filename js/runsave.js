@@ -28,7 +28,32 @@ const RunSave = {
     try {
       const run = Object.assign({}, s, { r: s.r && s.r.state ? s.r.state() : 0 });
       localStorage.setItem(this.key(), JSON.stringify({ v: VERSION, when: Date.now(), area: App.area || 1, seed: App.seed, at, s: run, bank: Bank.data() }));
+      this.shownAt = App.wall;
     } catch (e) { /* no storage */ }
+  },
+
+  // (2026-12-15) The user picked "a small ember that glows in a corner for a moment whenever the run saves". It lights in the
+  // top right of the run's screens a moment after a save (once the screen has settled), holds, and fades.
+  shownAt: -1e9,
+  MARK: { wait: 0.45, in: 0.25, hold: 1.5, out: 0.6 },
+  drawMark(g) {
+    const M = this.MARK, age = App.wall - this.shownAt - M.wait, end = M.in + M.hold + M.out;
+    if (age < 0 || age > end || App.screen !== 'run') return;
+    const a = age < M.in ? age / M.in : age > M.in + M.hold ? 1 - (age - M.in - M.hold) / M.out : 1;
+    const x = AW - 16, y = 7, sway = Math.round(Math.sin(App.wall * 9) * 0.8), lick = Math.sin(App.wall * 13) > 0.3 ? 1 : 0;
+    g.save(); g.globalAlpha = clamp(a, 0, 1);
+    // the ember: a deep red edge, orange body, yellow heart and a white core; the tip sways
+    const px = (dx, dy, w, h, c) => uiBox(x + dx, y + dy, w, h, c);
+    // a soft round glow round it while it is lit (three overlapping bands, so its corners fall away)
+    g.globalAlpha = clamp(a, 0, 1) * (0.07 + 0.025 * Math.sin(App.wall * 7));
+    px(-2, 4, 11, 5, '#ff9a3a'); px(-1, 2, 9, 9, '#ff9a3a'); px(1, 0, 5, 12, '#ff9a3a'); px(0, 1, 7, 10, '#ff9a3a');
+    g.globalAlpha = clamp(a, 0, 1);
+    px(1, 3, 5, 7, '#7a1e0c'); px(0, 5, 7, 4, '#7a1e0c'); px(2 + sway, 1 - lick, 3, 3, '#7a1e0c');
+    px(2, 4, 3, 5, '#ff8a2a'); px(1, 6, 5, 2, '#ff8a2a'); px(3 + sway, 2 - lick, 1, 3, '#ff8a2a');
+    px(2, 6, 3, 2, '#ffd27a'); px(3, 5, 1, 1, '#ffd27a');
+    px(3, 7, 1, 1, '#fff3d6');
+    uiText('SAVED', x - 4, y + 8, { color: '#ffd27a', align: 'right', track: 1 });
+    g.restore();
   },
 
   // before the town's save is read: the one kept with the run is the one that matches it
@@ -66,6 +91,9 @@ const RunSave = {
     }
     return r;
   };
+  // the save marker, drawn last on the interface's sheet
+  const uiEnd0 = uiEnd;
+  uiEnd = function (ctx) { if (ctx === App.ctx && UI.g) RunSave.drawMark(UI.g); return uiEnd0.apply(this, arguments); };
   // the town's save, put back to match the run before it is read
   const load0 = Bank.load;
   Bank.load = function () { RunSave.bankBack(); return load0.apply(this, arguments); };

@@ -24,6 +24,18 @@ Bank.save() now builds its object in Bank.data().
 **Check:** close the game on the map, in a fight, and on a reward screen, then Continue. (Checked in the browser: all three
 came back as left; going home removed the save.)
 
+**Later the same day:** the Practice tab left Options (its Fight and Field pickers gone; Restart and Back to town show on every
+tab during a Yard fight). Then two of the ideas the user picked:
+- **Save marker:** a small ember and the word SAVED light up in the top right of the run's screens a moment after each save,
+  then fade (RunSave.drawMark in js/runsave.js).
+- **Hold to skip (new js/holdskip.js):** the user: "make sure its hold a button". A tap of Shift used to end a scene at once.
+  Now, wherever a scene shows [SHIFT] skip, the hint reads "hold to skip"; holding the key 0.8 s skips, with a line filling
+  under the words, and letting go early does nothing. One file covers every scene, picture or animated, road events and
+  lessons, since all of them draw that hint. A click on the hint still skips at once.
+- The user's "retry could even be a relic idea for later": a relic that lets a lost fight be fought again. Not built.
+
+**Check:** the ember's look in the corner; holding Shift in a story scene and in a camp talk.
+
 
 
 <a id="boon-swap-2026-12-15"></a>

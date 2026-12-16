@@ -577,3 +577,41 @@ if (typeof document !== 'undefined' && typeof HEAL_POSES !== 'undefined') (funct
   PartyFx.drawSong = function (t, a) { const lb = a.blows[a.call.length - 1]; if (HP.ours(a) && lb && lb.grade && t > lb.L + 0.45) return; return song0.call(this, t, a); };
   window.HealPlus = HP;
 })();
+
+// (plan 60, 2026-12-16) the rework (Ash's, then Simon's) for Celestia. Her tolls were a snap: the staff lifted in 0.04 s and
+// struck in 0.03, one drawing each, so the lantern never swung. Now the lift takes 0.08 s and the strike 0.08 s (her songs'
+// fastest beats are a quarter second apart, so this is as long as they allow), each part of her on its own clock into it,
+// drawn 60 times a second. When each toll lands is unchanged. And her weight goes from foot to foot with the song: back as
+// she lifts, forward onto the toll, back onto the far foot for the toll on the other side, as if she were ringing a bell.
+// Her stance is narrow, so the shifts are small. ?kit=old shows the old version.
+if (typeof ANIM59 !== 'undefined' && ANIM59) (() => {
+  castLive(HEAL_POSES, 'healer', ART.healer, castMover({ step: true, skip: true }));
+  castRetime('healer', { want: (b, k) => k[1] === 'cmThrow' ? 0.1 : 0.08, wind: () => 0.08, follow: 0.12 });
+  const P = HEAL_POSES, w = (x, ...n) => castWeigh(P, HEAL, x, n);
+  w(0.33, 'tollUp', 'tossW', 'sendG', 'dzG');
+  w(0.25, 'tollRU');                                 // the front knee comes up: on the back foot
+  w(0.4, 'tollR', 'swB', 'raiseUp');
+  w(0.5, 'tollO', 'raise', 'raiseF', 'dkG', 'dkU');
+  w(0.56, 'dz', 'dzF', 'point', 'pointF');
+  w(0.62, 'toll', 'tollF', 'swA', 'toss', 'tossF', 'flareOut', 'flareOutF', 'counter', 'cutC', 'followC');
+  w(0.68, 'tollL', 'send', 'sendF');
+  // Lantern Comet: coiled back hard, the throw thrown from the back foot to the front; Lullaby rocks foot to foot
+  w(0.28, 'cmWind', 'cmCoil');
+  castWeigh(P, HEAL, 0.6, ['cmThrow'], 2);          // (sunk into the throw: standing that tall she can't lean so far)
+  castWeigh(P, HEAL, 0.64, ['cmFollow'], 2);
+  w(0.6, 'cmWatch', 'lulF');
+  w(0.4, 'lulB');
+  // (plan 61) the rest of what she does. Taking a blow and hopping back off one, her weight goes back with it (they sat
+  // forward, 62-67%, while she leant back); braced behind the staff, a little back on her heels.
+  w(0.35, 'hop', 'hurt');
+  w(0.42, 'guard', 'bracing');
+  w(0.4, 'braced');
+  // standing on one foot, the other knee up (the toll on the far side, wound up to send the light): her hips right over
+  // the foot she stands on
+  for (const n of ['tollRU', 'sendG']) {
+    const p = P[n], G = castRig(HEAL, p), bW = G.back.F.x + (p.hx || 0), hx = bW + 1.5;
+    Object.assign(p, { fb: bW - hx, hx });
+  }
+  // Lantern Comet: the staff swung up over her in 0.04 s (a snap of more than a quarter turn); now 0.09 s
+  for (const b of MOVES.lanternComet.blows) for (let i = 0; i < b.keys.length; i++) if (b.keys[i][1] === 'cmSpinB' && b.keys[i][2] < 0.09) b.keys[i] = [b.keys[i][0], 'cmSpinB', 0.09, ...b.keys[i].slice(3)];
+})();

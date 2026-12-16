@@ -731,7 +731,10 @@ function poseAt(K, P, base, t) {
     if (t > s) {
       let u = (t - s) / (k.t - s);
       // (plan 59) the hero's rework, and any fighter whose pose table asks for it (P._who: whose moves it plays)
-      if (P._blend && K.move && !K.move.pair && !K.move.item && (K.move.who === 'hero' ? !K.move.ult : K.move.who === P._who)) { const b = P._blend(cur, P[k.pose], u, k); if (b) return b; }
+      // (plan 60) and in the party's pair moves, for both of the pair (the partner plays the move's own pair.keys track)
+      const M = K.move;
+      // (plan 61) items too, whoever uses them; and Ash's ultimates, all but Last Ember's own (its poses stay as they are)
+      if (P._blend && M && (P._all ? true : M.item ? true : M.pair ? !M.pair.foe && (P._who ? P._who === M.who || P._who === M.pair.who : M.who === 'hero') : M.who === 'hero' ? !M.ult || (M.name !== 'Last Ember' && M.name !== 'Twin Embers') : M.who === P._who)) { const b = P._blend(cur, P[k.pose], u, k); if (b) return b; }
       u = k.ease === 'in' ? u * u : k.ease === 'out' ? 1 - (1 - u) * (1 - u) : k.ease === 'lin' ? u : smooth(u);
       const to = P[k.pose]; out = {};
       for (const c in cur) out[c] = c === 'turn' || c === 'pa' ? cur[c] + (((to[c] - cur[c]) % 360 + 540) % 360 - 180) * u : cur[c] + (to[c] - cur[c]) * u;          // (v0.57.4: turn, the short way round)
@@ -759,6 +762,31 @@ function poseAt(K, P, base, t) {
 function smoothArt(A, o = {}) {
   if (!A || !A.poses) return A;
   Object.defineProperty(A.poses, '_sm', { value: Object.assign({ lag: {}, hold: {}, damp: 0.55 }, o), configurable: true, writable: true });
+  // (plan 61) smoothArt(ART.x, { stage: { feet: [...], hips: [...], chest: [...], arms: [...], point: [...] } }) names
+  // which channels are which part of the body (smTrack above); it is kept as channel -> part. Only with the rework on.
+  if (o.stage) A.poses._sm.stage = smStageOf(o.stage, o.temper);
+  return A;
+}
+// (plan 61) a staging for an art: by channel, which part of the body it is. Adding it to an art already smoothed
+// keeps its lag and holds. A move can leave it out with stageOff: true.
+function smStageOf(groups, k = 'ash') { const m = {}; for (const g in groups) for (const c of groups[g]) m[c] = { g, k }; return m; }
+function smStage(A, groups, temper = 'ash') {
+  if (!A || !A.poses || (typeof ANIM59 !== 'undefined' && !ANIM59)) return A;
+  const P = A.poses, map = smStageOf(groups, temper);
+  for (const k in ART) if (ART[k] && ART[k].poses === P) ART[k].hz = Math.max(ART[k].hz || 30, 60);          // drawn 60 a second, as the party is (every art on these poses: recolours, the sculpted one)
+  if (P._sm) { P._sm.stage = Object.assign(P._sm.stage || {}, map); return A; }
+  // not smoothed: the same clocks through poseAt's blend, for every move this art plays (a part not named moves as before)
+  const ez = { in: u => u * u, out: u => 1 - (1 - u) * (1 - u), lin: u => u };
+  Object.defineProperty(P, '_blend', { configurable: true, writable: true, value: (from, to, u, k) => {
+    const e = ez[k.ease] || smooth, out = {};
+    for (const c in from) {
+      const g = map[c], T = g && (SM_TEMPER[g.k] || SM_TEMPER.ash), f = g ? (k.ease === 'in' ? T.stroke[g.g] : k.ease === 'lin' ? null : T.flow[g.g]) : null;
+      const x = f ? (k.ease === 'out' ? e(f(u)) : f(u)) : e(u), a = from[c], b = to[c];
+      out[c] = c === 'turn' || c === 'pa' ? a + (((b - a) % 360 + 540) % 360 - 180) * x : a + (b - a) * x;
+    }
+    return out;
+  } });
+  Object.defineProperty(P, '_all', { configurable: true, writable: true, value: true });
   return A;
 }
 const SM_KERN = {};
@@ -775,7 +803,7 @@ const smHarm = (a, b) => (a * b > 0 ? 2 * a * b / (a + b) : 0);
 // Only the stretches where the channel moves are kept; between them it is held (a gap, or keys that leave it
 // where it is). A short pause between two moves the same way is closed up (the next move starts as the last one
 // arrives); a longer hold creeps, from the hold's start or the last landing in it, whichever is later.
-function smTrack(K, P, base, c, amp) {
+function smTrack(K, P, base, c, amp, stg) {
   const S = [], lands = [];
   let prevE = -Infinity, v = P[base][c], last = null;
   for (const k of K) {
@@ -805,15 +833,38 @@ function smTrack(K, P, base, c, amp) {
     const joinA = A && g.s - A.e < 1e-6 && !g.dv, joinB = B && B.s - g.e < 1e-6 && !B.dv;
     g.m0 = g.ease === 'out' ? 2 * d : g.ease === 'lin' ? d : joinA ? smHarm(A.d, d) : 0;
     g.m1 = g.ease === 'in' ? 2 * d : g.ease === 'lin' ? d : joinB ? smHarm(d, B.d) : 0;
+    // (plan 61) a staged part (smoothArt's `stage`): on a move that sets off from rest, this part keeps its own
+    // clock, as Ash's rework does it. Into a hit ('in'): the feet first, then the hips, the chest, the arms, and the
+    // striking point last, arriving at speed. Into any other still pose: the same order, softer. Each still arrives
+    // when its key says; a move already under way keeps its curve.
+    if (stg && !g.m0) { const T = SM_TEMPER[stg.k] || SM_TEMPER.ash; g.w = g.ease === 'in' ? T.stroke[stg.g] : !g.m1 && g.ease !== 'lin' ? T.flow[stg.g] : null; }
   }
   return { S, v0: P[base][c] };
 }
+const smS = x => smooth(clamp(x, 0, 1));
+// Each part's clock, by temperament (the user's handoff: "a heavy character should have to catch their momentum, a fast
+// one should feel decisive, a hovering one should visibly displace and recover in the air"). The default is Ash's.
+//  heavy: the feet and the body go well before, the blow comes late and lands hard
+//  quick: the parts arrive close together, and the point barely waits
+//  air:   the body moves through the air first, the wings answer it, what strikes comes last
+const smTemper = (f, h, c, a, p, fa, fp) => ({
+  stroke: { feet: u => smS(f * u), hips: u => smS(h * u), chest: u => smS(c * u), arms: u => u ** a, point: u => u ** p },
+  flow: { feet: u => smS(Math.max(1.15, f * 0.84) * u), hips: u => smS(Math.max(1.1, h * 0.95) * u), chest: u => smS(1.08 * u - 0.02), arms: u => smS((u - fa) / (1 - fa)), point: u => smS((u - fp) / (1 - fp)) },
+});
+const SM_TEMPER = {
+  ash: smTemper(1.55, 1.26, 1, 1.42, 2, 0.08, 0.14),
+  heavy: smTemper(1.75, 1.4, 1.08, 1.65, 2.5, 0.12, 0.22),
+  quick: smTemper(1.3, 1.15, 1, 1.22, 1.55, 0.04, 0.08),
+  air: smTemper(1.5, 1.45, 1.05, 1.55, 2.1, 0.1, 0.16),
+};
+const SM_STROKE = SM_TEMPER.ash.stroke, SM_FLOW = SM_TEMPER.ash.flow;
 function smEval(T, t) {
   const S = T.S;
   for (const g of S) {
     if (t >= g.e) continue;
     if (t >= g.s) {
       const h = g.e - g.s, u = (t - g.s) / h, u2 = u * u, u3 = u2 * u;
+      if (g.w) return g.v0 + (g.v1 - g.v0) * g.w(u);
       return (2 * u3 - 3 * u2 + 1) * g.v0 + (u3 - 2 * u2 + u) * h * g.m0 + (-2 * u3 + 3 * u2) * g.v1 + (u3 - u2) * h * g.m1;
     }
     const v = g.v0 - g.dv;          // held from the last key, creeping
@@ -824,7 +875,7 @@ function smEval(T, t) {
 function smoothPoseAt(K, P, base, t, sm) {
   const out = {}, off = K.move && K.move.lagOff;
   for (const c in P[base]) {
-    const T = smTrack(K, P, base, c, sm.hold[c] || 0), L = off && off.includes(c) ? 0 : sm.lag[c] || 0;
+    const T = smTrack(K, P, base, c, sm.hold[c] || 0, sm.stage && !(K.move && K.move.stageOff) ? sm.stage[c] : null), L = off && off.includes(c) ? 0 : sm.lag[c] || 0;
     if (!L) { out[c] = smEval(T, t); continue; }
     const k = smKernel(L, sm.damp);
     let y = 0;

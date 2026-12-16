@@ -207,7 +207,7 @@ const View = {
       const bi = a.blows.findIndex(b => b.def === d), prev = bi > 0 ? a.blows[bi - 1].def.keys : null;
       const hit = K(d.keys[ki][1]), from = ki > 0 ? K(d.keys[ki - 1][1]) : prev ? K(prev[prev.length - 1][1]) : hit, to = ki + 1 < d.keys.length ? K(d.keys[ki + 1][1]) : hit;
       const pts = [], step = p => { const e = P.edge(p), g = e[0], tp = e[e.length - 1], ix = lerp(g.x, tp.x, 0.08), iy = lerp(g.y, tp.y, 0.08); pts.push([ix, iy, tp.x + (tp.x - g.x) * 1.1, tp.y + (tp.y - g.y) * 1.1]); };
-      const stroke = P.stroke && !a.move.ult && !a.move.pair && d.keys[ki][3] === 'in';
+      const stroke = P.stroke && this.strokeOn(a) && d.keys[ki][3] === 'in';
       for (let i = 0; i <= 14; i++) step(stroke ? P.stroke(from, hit, Math.sqrt(i / 14)) : poseMix(from, hit, i / 14));
       for (let i = 1; i <= 6; i++) step(poseMix(hit, to, i / 6));
       C[an] = pts;
@@ -1203,7 +1203,9 @@ const View = {
     const KT0 = KITS[a.actor.kind] || {}, KT = e.blow.def.tones ? Object.assign({}, KT0, { tones: e.blow.def.tones }) : KT0, own = !!KT.fx, P0 = this.artOf(a.actor);
     const tones = caster ? { tones: mfxTones(a.move.el).slice(2).reverse() } : own ? { tones: KT.tones } : {};
     const dd = e.blow.def, W = blowWeight(dd), hold = freezeOf(g, W) + (g === 'clean' && a.actor.side === 'hero' ? 0.03 : 0), landed = g === 'clean' || g === 'good';          // (v0.85.1: a party member's clean hit holds a little longer)
-    this.warp = { act: a, at: e.blow.L, t0: e.t, hold: e.finale ? hold + 0.28 : hold, catch: 0.08 + 0.04 * W, won: !!e.finale };
+    // (plan 61) a pair move's blow struck by the partner freezes the partner (their track is drawn on the fight's own clock),
+    // not the one whose move it is: their clock held and then rushed, skipping the start of their next step (w.part)
+    this.warp = { act: a, at: e.blow.L, t0: e.t, hold: e.finale ? hold + 0.28 : hold, catch: 0.08 + 0.04 * W, won: !!e.finale, part: !!(dd.partner && a.move.pair && typeof ANIM59 !== 'undefined' && ANIM59) };
     if (e.finale) {
       // (v0.85.1) the blow that wins the fight: a longer freeze, a white flash, a wide ring, a hard shake and a crack
       HeroFx.flashes.push({ t0: e.t, life: 0.09, col: '#ffffff', a: 0.45 });
@@ -1423,7 +1425,7 @@ const View = {
     let td = t;
     const b = a.blows[a.bi], w = this.warp;
     if (!a.done && b && t > b.L) td = b.L;
-    if (w && w.act === a) {
+    if (w && w.act === a && !w.part) {
       // (v0.57.1) after the last blow nothing waits on the pose, so the catching up is slower: no more than about twice
       // the clock's speed (crammed into 0.1 s, the follow-through and the settle after it used to jump a frame)
       // (2026-12-12) and between two blows, after a counter, as slowly as the next one leaves room for: caught up 0.3 s before it lands
@@ -1451,19 +1453,25 @@ const View = {
     for (const q of a.blows) if (Math.abs(td - q.L) < best) { best = Math.abs(td - q.L); L = q.L; }
     // (2026-12-12) while an enemy's move plays in slow motion, four times as often: thirty a second of a clock at a third of
     // its speed is ten a second to the eye, and it stuttered
-    const art = a.actor.kind === 'hero' && !a.move.ult && !a.move.pair ? ART[artOf('hero')] : this.artOf(a.actor);
+    // (plan 61) with the rework, his ultimates and pair moves are drawn as often as the art he is drawn with (the kit's
+    // own art, ART.hero, has no rate, so they were sampled 30 times a second); his two finished ones stay as they were
+    const own = a.actor.kind === 'hero' && (!a.move.ult && !a.move.pair || (typeof ANIM59 !== 'undefined' && ANIM59 && a.move.name !== 'Last Ember' && a.move.name !== 'Twin Embers'));
+    const art = own ? ART[artOf('hero')] : this.artOf(a.actor);
     const hz = a.actor.side === 'enemy' && this.rate0 && this.rate0(t) < 0.75 ? 120 : art.hz || 30;          // (hz: an art may ask to be drawn oftener: the Brood Tamer and her drake)
     return L + Math.floor((td - L) * hz + 1e-6) / hz;
   },
 
   // A reaction's pose and how far it carries the body, at time t.
   reactAt(v, t) {
-    const r = v.react, R = this.reactOf(v, r.kind), u = clamp((t - r.t0) / R.life, 0, 1), q = Math.floor((t - r.t0) * 30) / 30, P = v.art.poses;
+    // (plan 61) a fighter with the rework is drawn as often as it moves, and blocks, dodges and takes a hit with it too
+    const live = typeof ANIM59 !== 'undefined' && ANIM59 && v.art.poses._blend, hz = live ? v.art.hz || 30 : 30;
+    const r = v.react, R = this.reactOf(v, r.kind), u = clamp((t - r.t0) / R.life, 0, 1), q = Math.floor((t - r.t0) * hz) / hz, P = v.art.poses;
     let p = P[R.keys[0][1]];
     for (let i = 1; i < R.keys.length; i++) {
       const [t0, a] = R.keys[i - 1], [t1, b] = R.keys[i];
       if (q >= t1) { p = P[b]; continue; }
-      const k = smooth((q - t0) / (t1 - t0)), A = P[a], B = P[b];
+      const k = smooth((q - t0) / (t1 - t0)), A = P[a], B = P[b], f = live && P._blend(A, B, (q - t0) / (t1 - t0), { pose: b });
+      if (f) { p = f; break; }
       p = {}; for (const c in A) p[c] = A[c] + (B[c] - A[c]) * k;
       break;
     }
@@ -1485,7 +1493,7 @@ const View = {
       if (b.def.body || b.def.blink || b.def.item || !k0) continue;          // (v0.48.0: a thrown bottle leaves no sword trail)          // (a blink pass: he is elsewhere; no smear across)
       const L = b.L + k0[0], s0 = L - k0[2];
       if (td < s0 + 1e-6 || td >= L + SMEAR_CLEAR) continue;
-      const sample = A.stroke && !a.move.ult && !a.move.pair ? u => poseAt(K, A.poses, A.rest, lerp(s0, td, u)) : null;
+      const sample = A.stroke && this.strokeOn(a) ? u => poseAt(K, A.poses, A.rest, lerp(s0, td, u)) : null;
       return { sample, from: poseAt(K, A.poses, A.rest, s0), tail: easeOut(clamp((td - L) / SMEAR_CLEAR, 0, 1)), seed: i * 7 + 3, part: b.def.smear };
     }
     return null;
@@ -1546,7 +1554,17 @@ const View = {
     const pa = !a && F.act && F.act.partner === v.u && F.act.move.pair && !v.u.down ? F.act : null;
     if (pa) {
       if (!pa.pairK) pa.pairK = pa.move.pair.keys.map(k => ({ t: pa.t0 + k[0], pose: k[1], in: k[2], ease: k[3] }));
-      p = Object.assign({}, poseAt(pa.pairK, A.poses, A.rest, pa.t0 + Math.floor((t - pa.t0) * 30 + 1e-6) / 30));
+      // (plan 60) the track knows whose move it is (so the rework's stroke plays on it), drawn as often as the fighter is
+      if (!pa.pairK.move) pa.pairK.move = pa.move;
+      const hz = typeof ANIM59 !== 'undefined' && ANIM59 ? A.hz || 30 : 30;
+      // (plan 61) the partner's own blow holds them on contact as one of the owner's holds the owner, and the time is made up
+      // as the owner's is (quick as the hold lets go, easing back to the clock): the freeze is what gives a hit its weight
+      let tp = t; const w = this.warp;
+      if (w && w.part && w.act === pa && t >= w.t0) {
+        const end = w.t0 + w.hold, cat = Math.max(w.catch, 0.16);
+        if (t < end) tp = Math.min(t, w.at); else if (t < end + cat) { const u = (t - end) / cat; tp = t - (end - w.at) * (1 - u) * (1 - u); }
+      }
+      p = Object.assign({}, poseAt(pa.pairK, A.poses, A.rest, pa.t0 + Math.floor((tp - pa.t0) * hz + 1e-6) / hz));
       v.stanceNow = Object.assign({}, p); v.stance = null;
       return { p, dx: 0, dy: 0, dz: 0, smear: null };
     }
@@ -1816,13 +1834,13 @@ const View = {
     if (!a || !v.art.ghosts) return [];
     if (a.hopBack) this.hopPoses(v.art.poses);
     const K = pa ? pa.pairK : actionKeys(a), strike = pa ? v.u : this.strikeAt(a), out = [];
-    const pn = poseAt(K, v.art.poses, v.art.rest, this.dispTime(a, t)), o0 = this.posHook && this.posHook(v, t), nowX = o0 ? o0.x : Math.round(lerp(v.u.x, strike.x, pn.adv || 0) + this.pastOf(a, pn) + this.hipsOf(v, pn));
+    const pn = poseAt(K, v.art.poses, v.art.rest, this.dispTime(a, t)), o0 = this.posHook && this.posHook(v, t), nowX = o0 ? o0.x + this.hipsAlong(v, pn, o0) : Math.round(lerp(v.u.x, strike.x, pn.adv || 0) + this.pastOf(a, pn) + this.hipsOf(v, pn));
     for (let k = 1; k <= 3; k++) {
       const tg = t - k * GHOST_GAP;
       if (tg < a.t0) break;
       const p = Object.assign({}, poseAt(K, v.art.poses, v.art.rest, this.dispTime(a, tg))), adv = p.adv || 0;
       let x = Math.round(lerp(v.u.x, strike.x, adv) + this.pastOf(a, p) + this.hipsOf(v, p)), y = Math.round(lerp(v.u.y, strike.y, adv));
-      if (this.posHook) { const o = this.posHook(v, tg); if (o) { x = o.x; y = o.y - o.up; if (o.flip != null) p.fl = o.flip ? 1 : 0; } }
+      if (this.posHook) { const o = this.posHook(v, tg); if (o) { x = o.x + this.hipsAlong(v, p, o); y = o.y - o.up; if (o.flip != null) p.fl = o.flip ? 1 : 0; } }
       if (Math.abs(x - nowX) < 5) continue;
       p.flip = (p.fl || 0) > 0.5;
       p.sway = Math.floor(tg * 6) % 12;
@@ -1836,7 +1854,19 @@ const View = {
   pastOf(a, p) { return a && p.bk ? (a.target.x - this.strikeAt(a).x) * 2 * p.bk : 0; },
   // (plan 59) hx: a pose's hips carried forward of where it stands, in pixels, the way it faces (the duelist's weight
   // rides from foot to foot over planted feet; his feet are written back by as much, so they stay where they were)
-  hipsOf(v, p) { return p.hx ? p.hx * this.dirOf(v.u) * ((p.fl || 0) > 0.5 ? -1 : 1) : 0; },
+  // (plan 61) whether a move's sword trail follows the rework's motion: with it on, every move that plays it (the
+  // party's ultimates and pair moves too), all but Last Ember's and Twin Embers' (their poses stay as they were) and
+  // the enemies' pair moves; before, only an ordinary move did
+  strokeOn(a) {
+    const m = a.move;
+    if (typeof ANIM59 === 'undefined' || !ANIM59) return !m.ult && !m.pair;
+    return !(m.pair && m.pair.foe) && !(a.actor.kind === 'hero' && m.ult && (m.name === 'Last Ember' || m.name === 'Twin Embers'));
+  },
+  // (plan 61) only for an art whose hx is its hips (A.hipsHx): others use hx for a part of their own (Nobody's hips in his own
+  // rig, the crawler's neck, the hush owl's head, Six-Shot's hat), and were being moved by it as a whole
+  hipsOf(v, p) { return p.hx && v.art.hipsHx ? p.hx * this.dirOf(v.u) * ((p.fl || 0) > 0.5 ? -1 : 1) : 0; },
+  // (plan 60) the same on a pair scene's own path, which may turn them round itself
+  hipsAlong(v, p, o) { return p.hx && v.art.hipsHx ? Math.round(p.hx * this.dirOf(v.u) * ((o.flip != null ? o.flip : (p.fl || 0) > 0.5) ? -1 : 1)) : 0; },
 
   draw(g, t) {
     const F = this.F, order = this.vis.slice().sort((a, b) => a.y - b.y);
@@ -1848,7 +1878,7 @@ const View = {
       if (p.dz) v.y -= Math.round(p.dz);
       if (dz) v.y -= dz;          // (v0.56.0) the dodge's sidestep, up or down the field          // (plan 17, Phoenix Spiral) dz: set back up the screen (behind the enemy he circles), or below 0 in front of it
       if (v.run) { if (t < v.run.t0 + v.run.dur) v.x += Math.round(this.runOff(v, t)); else if (!v.runner) v.run = null; }          // (v0.38.0)
-      if (this.posHook) { const o = this.posHook(v, t); if (o) { v.x = o.x; v.y = o.y; v.lift = (v.lift || 0) - o.up; if (o.flip != null) v.flip = o.flip; } }          // (v0.69.0) a pair scene's own paths (js/pairscene.js)
+      if (this.posHook) { const o = this.posHook(v, t); if (o) { v.x = o.x + this.hipsAlong(v, p, o); v.y = o.y; v.lift = (v.lift || 0) - o.up; if (o.flip != null) v.flip = o.flip; } }          // (v0.69.0) a pair scene's own paths (js/pairscene.js)
       if ('gait' in p) {
         p.gait = this.gaitOf(v, a, strike);          // the stride follows the distance covered
         // (v0.21.0) a fighter that runs on its own strides: dust and a thud as each foot comes down

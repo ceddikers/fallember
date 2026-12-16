@@ -192,3 +192,81 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
     if (dt < 0.1) { mfxQuarter(q, 0.45 * (1 - dt / 0.1)); for (const w of [A, B]) for (let y = 6; y < 48; y++) { const hw = Math.round(5 + 6 * Math.sin((y - 6) / 42 * Math.PI)); mfxRow(q, w.x - hw, w.x + hw, w.y - y, '#ffffff'); } q.globalAlpha = 1; }
   },
 });
+
+// (plan 60, 2026-12-16) the rework's timing in the party's pair moves, for both of the pair, as each has it on their
+// own: Ash 0.11 s into a hit, Simon 0.1, Celestia and Sophie 0.08, Tess 0.09 for a body blow (her arrows' release stays
+// a snap). When each hit lands is unchanged, so the presses, the camera's shots and the slow motion keep their beats: the
+// key before a hit moves earlier to make room (on the partner's track only as far as the key before that allows). The
+// stroke itself (each part of the body on its own clock) and the weight in their poses come with their own moves.
+// ?kit=old shows the old version.
+if (typeof ANIM59 !== 'undefined' && ANIM59) (() => {
+  // (plan 61) Crossfire's two sword passes, as the handoff asks: the one catching gets ready before the sword arrives,
+  // the one throwing lets go into a follow-through, and they meet on the catch (one sword in sight all the way).
+  // 1. Ash throws it to Simon. Simon only eased back to his guard as it landed; now he gathers as it flies (weight
+  //    back, the far hand drawn in), reaches out and up to meet it on the catch, and the sword's weight carries his
+  //    hand and his hips down a little before he comes back to his guard.
+  // 2. Simon throws it back up. Ash reached for it in 0.05 s; now his hand goes up from where he hangs, 0.13 s.
+  if (MOVES.crossfire && typeof DUEL_POSES !== 'undefined' && typeof CF !== 'undefined') {
+    const D = DUEL_POSES, r = D.ready, K = MOVES.crossfire.pair.keys;
+    D.cfCatchG = Object.assign({}, r, { drop: 3, lean: -2, lHx: -6, lHy: -20, lEx: -5, lEy: -17 });
+    D.cfCatch = Object.assign({}, r, { drop: 2, lean: -2, lHx: 6, lHy: -30, lEx: 2, lEy: -24 });
+    D.cfCatchF = Object.assign({}, r, { drop: 4, lean: 1, lHx: 2, lHy: -25, lEx: -1, lEy: -20 });
+    castWeigh(D, DUEL, 0.4, ['cfCatchG']); castWeigh(D, DUEL, 0.44, ['cfCatch']); castWeigh(D, DUEL, 0.52, ['cfCatchF'], 1);
+    const i = K.findIndex(k => Math.abs(k[0] - CF.catch) < 1e-6 && k[1] === 'ready');
+    if (i > 0 && K[i - 1][1] === 'settle') K.splice(i - 1, 2, [CF.catch - 0.14, 'cfCatchG', 0.14], [CF.catch, 'cfCatch', 0.12, 'in'], [CF.catch + 0.16, 'cfCatchF', 0.14, 'out'], [CF.catch + 0.42, 'ready', 0.22]);
+    const slam = MOVES.crossfire.blows.find(b => b.cfSlam);
+    if (slam) slam.keys = slam.keys.map(k => k[1] === 'ulCall2' && k[2] < 0.13 ? [k[0], k[1], 0.13, ...k.slice(3)] : k);
+  }
+  const want = (who, pose) => who === 'archer' ? (/oose/.test(pose) ? 0 : 0.09) : who === 'duelist' ? 0.1 : who === 'hero' ? 0.11 : 0.08;
+  const party = m => m.pair && !m.pair.foe;
+  for (const who of ['hero', 'mage', 'duelist', 'archer', 'healer']) castRetime(who, { pairs: true, skip: m => !party(m), want: (b, k) => want(who, k[1]) });
+  // (plan 61) a few partner tracks had a key timed before the one listed ahead of it (Sunfall, Dawnbreak, Arrowstep,
+  // Rime Spiral, Tide Hymn), which snapped to it. Kept in the order they were written, each now comes just after the
+  // one before (0.06 s, or halfway to the next if that is sooner).
+  for (const id in MOVES) {
+    const m = MOVES[id];
+    if (!m || !party(m) || !Array.isArray(m.pair.keys)) continue;
+    const K = m.pair.keys;
+    for (let i = 1; i < K.length; i++) if (K[i][0] < K[i - 1][0] - 1e-6) {
+      const lo = K[i - 1][0], hi = K[i + 1] && K[i + 1][0] > lo ? K[i + 1][0] : lo + 0.12;
+      K[i] = [Math.min(lo + 0.06, (lo + hi) / 2), ...K[i].slice(1)];
+    }
+  }
+  // the partner's track: times from the start of the move
+  for (const id in MOVES) {
+    const m = MOVES[id];
+    if (!m || !party(m) || !Array.isArray(m.pair.keys)) continue;
+    const K = m.pair.keys, who = m.pair.who;
+    for (let i = 1; i < K.length; i++) {
+      const k = K[i], w = want(who, k[1]);
+      if (k[3] !== 'in' || !w || k[2] >= w) continue;
+      const prev = K[i - 1], room = k[0] - prev[0];
+      if (room < w) {
+        const lo = i > 1 ? K[i - 2][0] + 0.03 : prev[0] - (w - room);
+        K[i - 1] = [Math.min(prev[0], Math.max(prev[0] - (w - room), lo)), ...prev.slice(1)];
+      }
+      K[i] = [k[0], k[1], Math.max(k[2], Math.min(w, k[0] - K[i - 1][0])), ...k.slice(3)];
+    }
+  }
+  // (plan 61) the wind-ups and gathers between hits snapped too (reached in 0.04-0.06 s from a pose held before them).
+  // Each now takes at least 0.08 s, out of the hold before it: a key still arrives when it did, it only sets off
+  // sooner (and never before the key ahead of it has arrived). Cuts on purpose, quicker than 0.03 s, stay cuts.
+  // The blows in the middle of a run (Simon's flurries, Sophie's lash, Ash's cuts) get the fighter's own time into
+  // the hit the same way. Tess's releases and Ash's ultimate keys stay as they were.
+  const ease = (K, who) => {
+    for (let i = 0; i < K.length; i++) {
+      const k = K[i];
+      if (k[2] < 0.03) continue;
+      const w = k[3] === 'in' ? (who === 'hero' && /^ul/.test(k[1]) ? 0 : want(who, k[1])) : 0.08;
+      if (k[2] < w) K[i] = [k[0], k[1], w, ...k.slice(3)];
+    }
+  };
+  for (const id in MOVES) {
+    const m = MOVES[id];
+    if (!m || !party(m)) continue;
+    for (const b of m.blows || []) if (b.keys && !b.blink && !b.tap) ease(b.keys, m.who);
+    if (Array.isArray(m.pair.keys)) ease(m.pair.keys, m.pair.who);
+  }
+  // (plan 61) Sophie's legs keep one drawing through a quick dip (js/plus/mage.js), now that every move is here
+  if (window.mageLegsSteady) window.mageLegsSteady();
+})();

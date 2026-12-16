@@ -175,7 +175,10 @@ ART.sableGC = {
     const ch = castRamps(SA), R = SA.R, G = saRig(p), A = ART.sableGC;
     const CL = o.cloth || clothRest(A.cloth(p, 0));
     prBegin(-80, -190, 90, 16);
-    if (o.smear) prSweep(s => A.edge(poseMix(o.smear.from, p, s), o.smear.part), o.smear.tail, SA_SMEAR, o.smear.seed);
+    // (plan 61) with the rework on, the trail samples the swing she really makes (view.js smearAt's sample), not a straight
+    // mix of two poses that cut a chord across it
+    const sw = o.smear && typeof ANIM59 !== 'undefined' && ANIM59 && o.smear.sample ? o.smear.sample : null;
+    if (o.smear) prSweep(s => A.edge(sw ? sw(s) : poseMix(o.smear.from, p, s), o.smear.part), o.smear.tail, SA_SMEAR, o.smear.seed);
     // behind her: her hair, long and loose down her back in four locks (plan 42; the user: "loose hair", over the braid)
     for (const i of [3, 2, 1, 0]) { prPart(); prChain(CL['hair' + i], [2.5 - i * 0.25, 2.4 - i * 0.25, 2.2 - i * 0.2, 2.0 - i * 0.2, 1.7 - i * 0.15, 1.4 - i * 0.1, 1.0, 0.6], R.hair, 0.7); }
     // the far coat tail

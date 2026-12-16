@@ -453,3 +453,170 @@ if (typeof unitStatuses === 'function') {
   const us0 = unitStatuses;
   unitStatuses = function (F, u) { const L = us0(F, u); if (u.rodArrow && !u.down) { const G = GLOSS.rodArrow; glossMet('rodArrow'); L.push({ id: 'rodArrow', icon: G.icon, n: u.rodArrow, name: G.name, desc: G.short, unit: G.unit }); } return L; };
 }
+
+// (plan 60, 2026-12-16) the rework (Ash's, then Simon's) for Tess. She is drawn 60 times a second. Her draws now go in
+// order, each part on its own eased clock: her feet set, her hips settle, her shoulders turn, the bow comes up onto its
+// mark, and only then does the string come back to her face (it all moved at once before). Letting go stays a snap
+// (0.04 s: a string is fast), and the hand that let go flies back first. Her blows that aren't arrows (the slide, the
+// yank, the call) get 0.09 s into the hit, as Simon's thrusts do. Her weight: she sits back into a full draw (42% of
+// the way from her back foot to the front, a pixel lower), comes up as the string goes (50%), and follows the arrow
+// forward (57%). Shots with a body move of their own (Gore Shot's kick back, the dive, the slide, the haul) keep theirs.
+// ?kit=old shows the old version.
+//
+// (plan 61, 2026-12-16) the second pass, every move of hers held up against the rework's rules:
+//  - The arrow goes onto the string by hand. Before, her string hand jumped 8-15 px in one drawing from her hip to the
+//    string as the arrow appeared there. Now she takes the arrow from the quiver (it shows in her hand), brings it up and
+//    nocks it on the bow wherever the bow is by then, and only then draws. Taking an arrow off the string without
+//    shooting it goes the other way: she eases the string forward first, then lifts the arrow off.
+//  - The draw ends in a settle: the string reaches her face at 80% of the draw, and her hips go on sinking into the
+//    stance for the rest of it (the anchor, then the hold).
+//  - Her feet step. A foot that moves more than a pixel or so on the floor is picked up and put down, one foot and then
+//    the other (both used to slide across the floor together, up to 7 px). Slides and skids that are meant (Falling
+//    Star's slide on her knee, Gale Shot's skid) still slide.
+//  - The body moves get a real load and drive. Gore Shot sits back over her rear foot in the charging crouch (30%, was
+//    44%), and after the arrow goes she lunges a step after it (64%, was 35%: before, the front foot stepped out but her
+//    hips stayed, so her weight went back). Tether Shot rocks back and forth on the windings and sits right back into
+//    the yank (from 46% to 12%). Snatch leans on the cord over her back foot, her boot on the planted bow (32% to 6%).
+//    Falling Star slides forward on her knee (9 px, she didn't move before) and the last shot blows her back off it.
+//  - Heavy releases no longer throw the whole body in one or two drawings (Gale Shot's head jumped 6 px and her string
+//    hand 25 px in one drawing): the string snaps on the hit as before, and the body is thrown a moment after (Gale
+//    Shot, Heartseeker, Gore Shot, Falling Star's last shot).
+//  - Heartseeker is on one knee again. Knell (js/plus/archer-lore.js) reused the names of her kneeling poses, so the long
+//    draw had been standing up, dropping onto the knee for the last inch and standing again as it went.
+//  - Hawk Dive's spring off the floor takes 0.12 s (was 0.08 s with all its speed at the start: the bow moved 17 px in
+//    one drawing).
+//  - Items: she rocks back onto her rear foot to wind up and forward into the throw.
+if (typeof ANIM59 !== 'undefined' && ANIM59) (() => {
+  const P = ARCH_POSES, cl = x => smooth(clamp(x, 0, 1));
+  const archDraw = (from, to, u) => {
+    const p = poseMix(from, to, cl(u));
+    const set = (keys, x) => { for (const k of keys) if (from[k] !== undefined && to[k] !== undefined) p[k] = lerp(from[k], to[k], x); };
+    // (plan 61) the string comes to her face by 80% of the draw; her hips go on settling into it to the end
+    set(['ff', 'ffy'], cl(u * 1.6)); set(['fb', 'fby'], cl(u * 1.35)); set(['drop', 'hx'], cl(u)); set(['lean', 'tip'], cl(u * 1.15));
+    set(['lEx', 'lEy', 'lHx', 'lHy', 'wa'], cl((u - 0.05) / 0.7));
+    set(['rEx', 'rEy', 'rHx', 'rHy', 'pull', 'glow'], cl((u - 0.2) / 0.6));
+    const fh = from.hx || 0, th = to.hx || 0;
+    if (fh || th) { p.ff = lerp(from.ff + fh, to.ff + th, cl(u * 1.6)) - p.hx; p.fb = lerp(from.fb + fh, to.fb + th, cl(u * 1.35)) - p.hx; }
+    return p;
+  };
+  const FULL = /^full|Full/, LOOSE = /oose/, SKID = /^(fsSlide|galeLand)/;
+  // where her fingers are on the string for a pose, as the near hand's channels (castRig's O, the other way round)
+  const strAt = q => { const N = archRig(Object.assign({}, q, { wk: 1 })).bow.nockAt; return { x: N.x - Math.round(q.lean) * 0.6, y: N.y - Math.round(q.drop) + Math.round(q.air || 0) }; };
+  // letting go: the string and the hand on it go at once, the rest follows after
+  // (plan 61) the fingers leave the string on the first drawing and fly back from it over two (they used to sit on the
+  // string for most of the snap and then jump 20 px in one)
+  const archLoose = (from, to, u) => {
+    const p = poseMix(from, to, u * u);
+    for (const k of ['rEx', 'rEy', 'rHx', 'rHy', 'pull']) if (from[k] !== undefined && to[k] !== undefined) p[k] = lerp(from[k], to[k], cl(u * 2.2));
+    if (from.wk > 0.5 && to.wk < 0.5 && u > 0) { const s = strAt(from), h = cl(u * 1.6); Object.assign(p, { wk: 0, pull: 0, rHx: lerp(s.x, to.rHx, h), rHy: lerp(s.y, to.rHy, h) }); }
+    return p;
+  };
+  const stroke = (from, to, u, k) => k.ease === 'in' ? (LOOSE.test(k.pose) ? archLoose(from, to, u) : castStroke(from, to, u)) : FULL.test(k.pose) ? archDraw(from, to, u) : castFlow(from, to, u, k, { step: true, skip: true });
+  const tess = (from, to, u, k) => {
+    const shot = from.wk > 0.5 && to.wk < 0.5 && (from.pull || 0) >= 0.5 && (k.ease === 'in' || LOOSE.test(k.pose) || (to.glow || 0) >= 0.3);
+    if (shot) return archLoose(from, to, u);
+    const p = stroke(from, to, u, k);
+    // an arrow onto the string: out of the quiver (or from where her hand is), up to the bow, nocked, then drawn
+    if (from.wk < 0.5 && to.wk > 0.5) {
+      const h = cl(u / 0.6);
+      if (h < 1) {
+        const s = strAt(Object.assign({}, p, { pull: 0 }));
+        Object.assign(p, { wk: 0, pull: 0, ha: 1, haA: lerp(from.ha > 0.5 ? from.haA : 95, p.wa, h), rHx: lerp(from.rHx, s.x, h), rHy: lerp(from.rHy, s.y, h) - 2 * Math.sin(Math.PI * h),
+          rEx: lerp(from.rEx, to.rEx, h), rEy: lerp(from.rEy, to.rEy, h), glow: lerp(from.glow || 0, 0.15, h) });
+      } else Object.assign(p, { wk: 1, ha: 0, pull: lerp(0, to.pull, cl((u - 0.6) / 0.4)), glow: lerp(0.15, to.glow || 0, cl((u - 0.6) / 0.4)) });
+    } else if (from.wk > 0.5 && to.wk < 0.5) {
+      // an arrow taken off the string unshot: the draw eased forward first, then the arrow lifted off in her hand
+      if (u < 0.3) Object.assign(p, { wk: 1, ha: 0, pull: lerp(from.pull || 0, 0, cl(u / 0.3)) });
+      else {
+        const h = cl((u - 0.3) / 0.7), s = strAt(Object.assign({}, p, { pull: 0 }));
+        Object.assign(p, { wk: 0, pull: 0, ha: to.ha > 0.5 || h < 0.85 ? 1 : 0, haA: lerp(p.wa, to.ha > 0.5 ? to.haA : 95, h), rHx: lerp(s.x, to.rHx, h), rHy: lerp(s.y, to.rHy, h) });
+      }
+    } else if (from.wk < 0.5 && to.wk < 0.5 && (to.ha > 0.5) !== (from.ha > 0.5)) p.ha = to.ha > 0.5 ? (u > 0.6 ? 1 : 0) : (u < 0.85 ? 1 : 0);          // (an arrow shows once the hand is at the quiver)
+    // her feet: a foot that moves on the floor is lifted on the way, one and then the other
+    if (!from.air && !to.air && !from.bk && !to.bk && !from.jy && !to.jy && !SKID.test(k.pose)) {
+      const fh = from.hx || 0, th = to.hx || 0, f0 = from.ff + fh, f1 = to.ff + th, b0 = from.fb + fh, b1 = to.fb + th, df = Math.abs(f1 - f0), db = Math.abs(b1 - b0);
+      if (df > 0.8 || db > 0.8) {
+        let sf, sb;
+        if (k.ease === 'in') { sf = cl(u * 1.55); sb = cl(u * 1.26); }
+        else if (df > 0.8 && db > 0.8) { const a = cl(u / 0.6), b = cl((u - 0.35) / 0.6); if (df >= db) { sf = a; sb = b; } else { sf = b; sb = a; } }
+        else sf = sb = cl(u / 0.85);
+        const lift = (d, s) => d > 0.8 ? Math.sin(Math.PI * s) * Math.min(3, 0.5 + 0.45 * d) : 0;
+        p.ff = lerp(f0, f1, sf) - (p.hx || 0); p.fb = lerp(b0, b1, sb) - (p.hx || 0);
+        p.ffy = lerp(from.ffy || 0, to.ffy || 0, sf) + lift(df, sf); p.fby = lerp(from.fby || 0, to.fby || 0, sb) + lift(db, sb);
+      }
+    }
+    return p;
+  };
+  castLive(P, 'archer', ART.archer, tess);
+  castRetime('archer', { want: (b, k) => LOOSE.test(k[1]) ? 0 : 0.09 });
+  const own = /^(gore|wing|sh[A-Z]|stone|ra[A-Z]|nb|hd|fs|gale|ts|mv|bs|rm)/, names = Object.keys(P).filter(n => !own.test(n));
+  castWeigh(P, ARCH, 0.42, names.filter(n => FULL.test(n)), 1);
+  castWeigh(P, ARCH, 0.57, names.filter(n => /[lL]ooseF|[lL]oose(Lo|Up)F/.test(n)));
+  castWeigh(P, ARCH, 0.5, names.filter(n => LOOSE.test(n) && !/[lL]ooseF|[lL]oose(Lo|Up)F/.test(n)));
+
+  // ---------------------------------------------------------------- (plan 61) the second pass
+  // weigh: hips w of the way from the back foot to the front, both feet kept where they are on the floor, a lifted one too
+  // (the boot on the planted bow). bow: the far hand kept where it is as well (the bow stood in the floor).
+  const weigh = (names, w, o = {}) => { for (const n of names) { const p = P[n], h0 = p.hx || 0, fW = p.ff + h0, bW = p.fb + h0, hx = bW + w * (fW - bW);
+    if (o.bow) { p.lHx -= hx - h0; p.lEx -= hx - h0; }
+    Object.assign(p, { ff: fW - hx, fb: bW - hx, hx, drop: p.drop + (o.sink || 0) }); } };
+  const arms = q => ({ lEx: q.lEx, lEy: q.lEy, lHx: q.lHx, lHy: q.lHy, wa: q.wa, pull: q.pull, wk: q.wk, rEx: q.rEx, rEy: q.rEy, rHx: q.rHx, rHy: q.rHy, glow: q.glow });
+  const keys = (id, i, K) => { const b = MOVES[id] && MOVES[id].blows[i]; if (b) b.keys = K; };
+  P.nock.ha = 1; P.nock.haA = 100;          // (the arrow she has taken out of the quiver shows in her hand)
+  castWeigh(P, ARCH, 0.36, ['tossW']); castWeigh(P, ARCH, 0.56, ['toss']); castWeigh(P, ARCH, 0.52, ['tossF']);
+
+  // Gore Shot: sat back over her rear foot in the crouch, head down; the string goes on the hit, then she lunges a step after it
+  castWeigh(P, ARCH, 0.3, ['goreCr']); castWeigh(P, ARCH, 0.28, ['goreFull'], 1);
+  castWeigh(P, ARCH, 0.64, ['goreLoose']); castWeigh(P, ARCH, 0.58, ['goreLooseF']);
+  P.goreLoose0 = Object.assign({}, P.goreFull, arms(P.goreLoose));
+  keys('goreShot', 0, [[-1.1, 'goreCr', 0.1], [-0.05, 'goreFull', 1], [0, 'goreLoose0', 0.045, 'in'], [0.12, 'goreLoose', 0.11, 'out'], [0.3, 'goreLooseF', 0.16]]);
+  if (MOVES.goreShot) MOVES.goreShot.tail = [[0.48, 'settle', 0.18], [0.66, 'idle', 0.18]];
+
+  // Gale Shot: sat back into the heavy draw; the string goes on the hit, then the kick lifts her off her feet and she skids
+  castWeigh(P, ARCH, 0.38, ['galeFull']); castWeigh(P, ARCH, 0.5, ['galeLand']);
+  P.galeLoose0 = Object.assign({}, P.galeFull, arms(P.galeLoose));
+  keys('galeShot', 0, [[-0.86, 'draw', 0.18], [-0.45, 'full', 0.34], [-0.05, 'galeFull', 0.38], [0, 'galeLoose0', 0.045, 'in'], [0.1, 'galeLoose', 0.1, 'out'], [0.22, 'galeLand', 0.12, 'in']]);
+  if (MOVES.galeShot) MOVES.galeShot.tail = [[0.38, 'settle', 0.16], [0.54, 'idle', 0.16]];
+
+  // Heartseeker: her own kneeling poses back (archer.js's, before Knell took their names), sat back for the last inch;
+  // the string goes on the hit, and then the kick rocks her back on her knee
+  P.hsDraw = castPose(archAim(10, -21, 0, 0.4, { ff: 8, fb: -8, drop: 6, lean: 0 }));
+  P.hsFull = castPose(archAim(10, -21, 0, 1, { ff: 8, fb: -9, drop: 7, lean: -2, tip: -4 }));
+  P.hsLooseF = castPose({ ff: 8, fb: -9, drop: 7, lean: 1, lEx: 6, lEy: -23, lHx: 11, lHy: -21, wa: 12, pull: 0, wk: 0, rEx: -9, rEy: -22, rHx: -12, rHy: -20, glow: 0 });
+  castWeigh(P, ARCH, 0.46, ['hsDraw']); castWeigh(P, ARCH, 0.4, ['hsFull']); castWeigh(P, ARCH, 0.34, ['knFullB']);
+  castWeigh(P, ARCH, 0.26, ['knKick']); castWeigh(P, ARCH, 0.5, ['hsLooseF']);
+  P.hsLoose = Object.assign({}, P.knFullB, { lEx: 6, lEy: -23, lHx: 11, lHy: -21, wa: 2, pull: 0, wk: 0, rEx: -9, rEy: -22, rHx: -12, rHy: -24, glow: 0.5 });
+  if (MOVES.heartseeker) {
+    MOVES.heartseeker.lead = [[0.14, 'nock', 0.12], [0.36, 'hsDraw', 0.2]];
+    keys('heartseeker', 0, [[-1.2, 'hsDraw', 0.1], [-0.6, 'hsFull', 0.55], [-0.05, 'knFullB', 0.5], [0, 'hsLoose', 0.045, 'in'], [0.1, 'knKick', 0.09, 'out'], [0.3, 'hsLooseF', 0.16]]);
+    MOVES.heartseeker.tail = [[0.52, 'settle', 0.22], [0.68, 'idle', 0.16]];          // (up off her knee over 0.22 s: it was 0.04 s)
+  }
+
+  // Falling Star: she lands from the hop into a slide on her knee and slides on (9 px) as she shoots; rises where the slide
+  // left her, and the last flat shot's kick blows her back off her feet to where she stood
+  for (const [n, h] of [['fsSlide', 3], ['fsSlideL', 6]]) P[n].hx = (P[n].hx || 0) + h;
+  P.fsSlideE = Object.assign({}, P.fsSlideL, { hx: (P.fsSlideL.hx || 0) + 3, lean: -3, tip: -2, rHx: -12, rHy: -21, glow: 0 });
+  P.fsGaleFull = Object.assign({}, P.galeFull, { hx: (P.galeFull.hx || 0) + 9 });
+  P.fsGaleLoose0 = Object.assign({}, P.galeLoose0, { hx: (P.galeLoose0.hx || 0) + 9 });
+  keys('fallingStar', 2, [[-0.1, 'fsSlide', 0.11, 'in'], [0, 'fsSlideL', 0.09, 'in'], [0.07, 'fsSlideE', 0.07, 'out']]);
+  keys('fallingStar', 3, [[-0.08, 'fsGaleFull', 0.12, 'out'], [0, 'fsGaleLoose0', 0.045, 'in'], [0.1, 'galeLoose', 0.1, 'out'], [0.22, 'galeLand', 0.12, 'in']]);          // (and from the skid straight into the shot at the sky)
+
+  // Tether Shot: rocks forward and back on the windings, sits right back into the yank (her front foot comes up), and
+  // steps in to catch the arrow
+  for (const [n, w, s] of [['tsDraw', 0.44], ['tsFull', 0.4, 1], ['tsLoose', 0.5], ['tsLooseF', 0.55], ['tsGrab', 0.5], ['tsBrace', 0.4], ['tsWind', 0.46], ['tsWind2', 0.34],
+    ['tsHaul', 0.3], ['tsYank', 0.12], ['tsYankF', 0.18], ['tsCatch', 0.55], ['tsTwirl', 0.5], ['tsStow', 0.48]]) castWeigh(P, ARCH, w, [n], s || 0);
+  if (MOVES.tetherShot) keys('tetherShot', 1, MOVES.tetherShot.blows[1].keys.map(k => k[1] === 'tsCatch' ? [k[0], k[1], 0.14, k[3]] : k));          // (the step in to the catch has time for its 9 px)
+
+  // Snatch: the bow stood in the floor and her boot against it; she hauls on the cord over her back foot, rocking in to the
+  // bow between pulls
+  castWeigh(P, ARCH, 0.55, ['nbPlant']); weigh(['nbBoot'], 0.32, { bow: true }); weigh(['nbHaul'], 0.1, { bow: true }); weigh(['nbHaul2'], 0.06, { bow: true }); weigh(['nbRip'], 0.1, { bow: true });
+  castWeigh(P, ARCH, 0.5, ['nbCatch']); castWeigh(P, ARCH, 0.48, ['nbKeep']);
+  if (MOVES.snatch) keys('snatch', 1, MOVES.snatch.blows[1].keys.map(k => k[1] === 'nbHaul2' ? [k[0], k[1], 0.2, k[3]] : k[1] === 'nbHop' ? [k[0], k[1], 0.16, k[3]] : k));          // (the big heave and the hop forward out of it have time for their 8 px)
+
+  // Burrow Shot: down out of the little hop over 0.12 s (was 0.1 s)
+  if (MOVES.burrowShot) keys('burrowShot', 0, MOVES.burrowShot.blows[0].keys.map(k => k[1] === 'bsLooseF' ? [0.12, k[1], 0.12, k[3]] : k));
+
+  // Hawk Dive: the spring off the floor has time (0.12 s, evenly; it was 0.08 s with all its speed in the first drawings)
+  if (MOVES.hawkDive) { const K = MOVES.hawkDive.blows[0].keys.slice(), i = K.findIndex(k => k[1] === 'hdSpring');
+    if (i > 0) { K[i - 1] = [-1.26, 'hdCrouchB', 0.14]; K[i] = [K[i][0], 'hdSpring', 0.12]; keys('hawkDive', 0, K); } }
+})();

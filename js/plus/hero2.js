@@ -697,3 +697,7 @@ LEARN.hero.furnace = { lv: 22 };
 // (the VFX generator's page shows the same descriptions)
 if (typeof VG_MOVES !== 'undefined') for (const id in HERO2_SPECS) VG_MOVES['hero.' + id] = HERO2_SPECS[id];
 
+
+// (plan 60, 2026-12-16) Hearthguard's two blows were the last of Ash's (outside his ultimates, which the rework leaves
+// alone) still snapping onto the hit in 0.045 s: they get the rework's 0.11 s, landing when they always did.
+if (typeof ANIM59 !== 'undefined' && ANIM59 && typeof castRetime === 'function') castRetime('hero', { want: () => 0.11, skip: (m, id) => id !== 'hearthguard' });

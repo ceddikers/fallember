@@ -528,7 +528,5 @@ ART.duelist = {
 // His attacks are drawn 60 times a second (was 30), each 'in' key is played as a stroke (cast.js castStroke: foot, hips,
 // shoulders, arms, then the blade), his trail is drawn along that stroke, and a hit no longer knocks him back (planted)
 if (typeof ANIM59 !== 'undefined' && ANIM59) {
-  Object.defineProperty(DUEL_POSES, '_blend', { value: castBlend });
-  Object.defineProperty(DUEL_POSES, '_who', { value: 'duelist' });
-  Object.assign(ART.duelist, { hz: 60, stroke: castStroke, planted: true });
+  castLive(DUEL_POSES, 'duelist', ART.duelist);
 }

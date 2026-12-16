@@ -1,0 +1,125 @@
+fighter,form_or_phase,move,motion_owner,tested,result,outstanding
+The Saint,eyes shut / eyes open,saiWheel (Moonwheel),keys + orbit saiWheelAt/saiState (saint-fx.js),"node pose probe old/new (biggest 1-frame step 6.4->7px, pops 0->0); browser jumps log old/new (feet, hips, hands per frame); film old/new half speed","rebuilt around the orbit: lead now loads (whR, whC), pushes off (new whP) and leaves (whS) as saiWheelAt takes her; tail lands feet first (new whT), then hips sink, then arms; near hand no longer turns the long way on landing (ra 220/210/230); contacts unchanged at 1.917/3.067",
+The Saint,eyes shut / eyes open,saiCradle (Cradle),keys + loose blade saiCradleAt (saint-fx.js),"node pose probe old/new (biggest 1-frame step 7.7->2.7px, pops 1->0)","palm turns up where it is first (new crU0), then lifts (was a 0.02 s jump of the hand)",
+The Saint,eyes shut / eyes open,saiShade (Your Shadow),keys + loose blade saiShadeAt (saint-fx.js),"node pose probe old/new (biggest 1-frame step 18.3->3.3px, pops 0->0)",arm no longer jumps over her head in one drawing as the blade leaves (new sdR0; arm rises with the blade over 0.32 s); stamp gets 0.13 s from the raised foot's hold,
+The Saint,eyes shut / eyes open,saiWater (Still Water),keys (plan trims) + fin/leap paths (saint-fx.js),"node pose probe old/new (biggest 1-frame step 8.6->8.6px, pops 0->0)",staged + retimed planned keys,
+The Saint,eyes shut / eyes open,saiLend (Wear This),keys + halo (saint-halo.js),"node pose probe old/new (biggest 1-frame step 2.7->2.9px, pops 0->0)",staged + retimed,
+The Saint,eyes shut / eyes open,saiGive (Give It Back),keys + halo return,"node pose probe old/new (biggest 1-frame step 10->10px, pops 0->0)",staged + retimed,
+The Saint,eyes shut / eyes open,saiEyes (Eyes Open),keys (saint-eyes.js) + close-up,"node pose probe old/new (biggest 1-frame step 32.5->32.5px, pops 1->1)",staged + retimed,"hand jump at 6.32 (eyR to eyW0, 0.01 s) left: it is a cut into the eyes close-up; check in a film"
+The Saint,eyes shut / eyes open,saiMoon (Moonfall),planned keys (saiMoonPlan),"node pose probe old/new (biggest 1-frame step 11.7->7.5px, pops 0->0)",staged + retimed (biggest step 11.7 to 7.5 px),
+The Saint,eyes shut / eyes open,saiLook (Look at Me),planned spread + keys,"node pose probe old/new (biggest 1-frame step 13.6->9.5px, pops 0->0)",staged + retimed (13.6 to 9.5 px),
+The Saint,eyes shut / eyes open,saiFive (Five Moons),planned spread + keys,"node pose probe old/new (biggest 1-frame step 14.5->7.7px, pops 0->0)",staged + retimed (14.5 to 7.7 px),
+The Saint,eyes shut / eyes open,saiPluck (In My Hand),keys + marble path,"node pose probe old/new (biggest 1-frame step 8.8->8.8px, pops 0->0)",staged + retimed planned keys,
+The Saint,eyes shut / eyes open,saiPlay (Shadow Play),planned keys + shadow (saint-sky.js),"node pose probe old/new (biggest 1-frame step 32.3->32.3px, pops 4->4)",staged + retimed,one-drawing step at 1.52 (syJ to syS 0.01) left: she steps into the moon there; looks intended but not filmed
+The Saint,eyes shut / eyes open,saiBow (Moonbow),planned keys (saiBowPlan),"node pose probe old/new (biggest 1-frame step 4.6->4.6px, pops 0->0)",staged + retimed planned keys,
+The Saint,eyes shut / eyes open,saiFull (The Full Moon),"planned keys + saiFullPos path, alpha (saint-full.js)","node pose probe old/new (biggest 1-frame step 63.5->63.5px, pops 16->16)",staged + retimed,16 one-drawing resets all fall while she is faded out (saiFullGone); left alone
+The Collector,by weapon,cqReap (Reaping Turn),keys (keysOf: collector-kit.js),"node pose probe old/new (biggest 1-frame step 14.4->9.3px, pops 0->0); film old/new half speed",staged heavy + 'in' keys given 0.14 s from the hold before (14.4 to 9.3 px),
+The Collector,by weapon,cqGate (Gate Bar),planned keys,"node pose probe old/new (biggest 1-frame step 12.5->10.2px, pops 0->0)",staged + retimed planned keys,
+The Collector,by weapon,cqPost (Swing the Post),pose keys,"node pose probe old/new (biggest 1-frame step 8.3->10px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqWheel (Mountain Wheel),keys + hammer rope (collector-hammer.js),"node pose probe old/new (biggest 1-frame step 33.6->21.8px, pops 0->0)",staged + retimed (33.6 to 21.8 px),"mwHang2 to mwGo 0.04 'in' key is the hammer let go; kept short on purpose (hit time), still 21.8 px a frame"
+The Collector,by weapon,cqLong (Long Reach),pose keys,"node pose probe old/new (biggest 1-frame step 10.4->7.4px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqWrap (Wrap),pose keys,"node pose probe old/new (biggest 1-frame step 13->9.2px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqSkip (Skipping Stone),planned keys,"node pose probe old/new (biggest 1-frame step 15.5->13.4px, pops 0->0)",staged + retimed planned keys,
+The Collector,by weapon,cqKnots (Every Knot),planned keys,"node pose probe old/new (biggest 1-frame step 6.3->7.8px, pops 0->0)",staged + retimed planned keys,
+The Collector,by weapon,cqWall (Wall Walk),pose keys,"node pose probe old/new (biggest 1-frame step 11.9->7.4px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqPlate (Spinning Plate),planned keys,"node pose probe old/new (biggest 1-frame step 5.7->5px, pops 0->0)",staged + retimed planned keys,
+The Collector,by weapon,cqRoof (Under the Roof),pose keys,"node pose probe old/new (biggest 1-frame step 11.9->7.6px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqHill (Downhill),planned keys,"node pose probe old/new (biggest 1-frame step 12.6->15.4px, pops 0->0)",staged + retimed planned keys,"biggest step 12.6 to 15.4 px, same reason as Shear"
+The Collector,by weapon,cqCast (Cast),pose keys,"node pose probe old/new (biggest 1-frame step 12.8->8.2px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqShear (Shears),pose keys,"node pose probe old/new (biggest 1-frame step 11.9->15.3px, pops 0->0)",staged + retimed,"biggest one-frame step rose 11.9 to 15.3 px: the heavy order makes the hands arrive later, so the out stroke is faster; no pops, worth a look in a film"
+The Collector,by weapon,cqThresh (Threshing),planned keys,"node pose probe old/new (biggest 1-frame step 11.5->7.5px, pops 0->0)",staged + retimed planned keys,
+The Collector,by weapon,cqSling (Slingshot),planned keys + hammer rope,"node pose probe old/new (biggest 1-frame step 32.1->15px, pops 12->0)","a blow's closing hold fell after the next pull's first key, so okFly came in whole in one drawing (32 px foot); such holds are now dropped (stOrder), each pull plays over its own time",
+The Collector,by weapon,cqPitch (Pitch),planned keys,"node pose probe old/new (biggest 1-frame step 10.1->7.3px, pops 0->0)",staged + retimed planned keys,
+The Collector,by weapon,cqFurrow (Furrow),planned keys,"node pose probe old/new (biggest 1-frame step 10->9.1px, pops 0->0)",staged + retimed planned keys,
+The Collector,by weapon,cqPin (Pin),pose keys,"node pose probe old/new (biggest 1-frame step 12.4->9.6px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqHay (Hay Day),planned keys,"node pose probe old/new (biggest 1-frame step 22.1->22.1px, pops 4->4)",staged + retimed planned keys,step at 6.57 (old too) not looked at
+The Collector,by weapon,cqEnds (Long and Short),pose keys,"node pose probe old/new (biggest 1-frame step 12.7->11px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqPole (Top of the Post),planned keys,"node pose probe old/new (biggest 1-frame step 7.9->8.4px, pops 0->0)",staged + retimed planned keys,
+The Collector,by weapon,cqLeave (Leave It Standing),pose keys,"node pose probe old/new (biggest 1-frame step 14.9->11px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqThree (Three Pieces),planned keys,"node pose probe old/new (biggest 1-frame step 14.8->12.8px, pops 0->1)",staged + retimed planned keys,
+The Collector,by weapon,cqAnswer (Seen It),pose keys,"node pose probe old/new (biggest 1-frame step 10.9->10px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqTimber (Timber),pose keys,"node pose probe old/new (biggest 1-frame step 18.1->13.4px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqFirew (Firewood),planned keys,"node pose probe old/new (biggest 1-frame step 13.5->8.4px, pops 0->0)",staged + retimed planned keys,
+The Collector,by weapon,cqShort (Short Grip),pose keys,"node pose probe old/new (biggest 1-frame step 14.9->12.3px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqStone (The Tall Stone),planned keys,"node pose probe old/new (biggest 1-frame step 19->15.9px, pops 0->0)",staged + retimed planned keys,
+The Collector,by weapon,cqCracks (Three Cracks),pose keys,"node pose probe old/new (biggest 1-frame step 11.9->9.1px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqJump (Skipping Rope),planned keys,"node pose probe old/new (biggest 1-frame step 8.5->11.3px, pops 0->0)",staged + retimed planned keys,
+The Collector,by weapon,cqWay (The Long Way),pose keys,"node pose probe old/new (biggest 1-frame step 11.2->8.1px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqCoil (Coil),planned keys,"node pose probe old/new (biggest 1-frame step 12.4->12.4px, pops 3->3)",staged + retimed planned keys,step at 6.52 (old too) not looked at
+The Collector,by weapon,cqFirst (First Lesson),pose keys,"node pose probe old/new (biggest 1-frame step 16.1->11.8px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqSecond (Second Lesson),planned keys,"node pose probe old/new (biggest 1-frame step 16.1->11.7px, pops 0->0)",staged + retimed planned keys,
+The Collector,by weapon,cqLast (Last Lesson),planned keys,"node pose probe old/new (biggest 1-frame step 16.1->12.3px, pops 0->0)",staged + retimed planned keys,
+The Collector,by weapon,cqFire (Borrowed Fire),pose keys,"node pose probe old/new (biggest 1-frame step 18.4->12.5px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqGlide (Borrowed Step),pose keys,"node pose probe old/new (biggest 1-frame step 13.9->11.6px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqFlight (Borrowed Flight),pose keys,"node pose probe old/new (biggest 1-frame step 14.2->9.1px, pops 0->0)",staged + retimed,
+The Collector,by weapon,cqNine (Nine Rack),keys + cqNine path (collector-nine.js),"node pose probe old/new (biggest 1-frame step 18.1->17.7px, pops 4->4)",staged + retimed planned keys,"step at 15.40 is cqNine's own path, not keys; left alone"
+???,form 1,nobPace (Hm.),pose keys,"node pose probe old/new (biggest 1-frame step 0.6->0.6px, pops 0->0)",staged + retimed,
+???,form 1,nobStroll (Stroll),links + keys,"node pose probe old/new (biggest 1-frame step 10.8->11.9px, pops 0->0); film old/new half speed",staged quick; 0.07-0.08 'in' keys now 0.1 from the hold before,biggest step 10.8 to 11.9 px at 7.95 (end of the walk); no pop
+???,form 1,nobPebble (Pebble),links path (nobody-links.js),"node pose probe old/new (biggest 1-frame step 11.9->9.6px, pops 0->0)",staged + retimed planned keys,
+???,form 1,nobStones (Stepping Stones),links path,"node pose probe old/new (biggest 1-frame step 4.7->4.9px, pops 0->0)",staged + retimed planned keys,
+???,form 1,nobLeg1 (One Leg),links path (nobody-links.js) + keys,"node pose probe old/new (biggest 1-frame step 13.8->14.2px, pops 0->0)",staged + retimed planned keys,
+???,form 1,nobBluff (The Last Cut),planned keys,"node pose probe old/new (biggest 1-frame step 11.1->8.4px, pops 0->0)",staged quick + retimed (11.1 to 8.4 px); fake-out timing unchanged,
+???,form 1,nobMine (Mine.),planned keys (nobMinePlan),"node pose probe old/new (biggest 1-frame step 14.1->12.4px, pops 0->0)",0.07 'in' keys now 0.1; quick order,
+???,form 2,nobFlick (Flick),planned keys,"node pose probe old/new (biggest 1-frame step 2.8->2.8px, pops 0->0)",staged + retimed planned keys,
+???,form 2,nobHandful (Handful),planned keys,"node pose probe old/new (biggest 1-frame step 15->11.5px, pops 0->0)",staged + retimed planned keys,
+???,form 2,nobBorrow (Borrow This),planned keys + nobHeld/nobWpnAt (nobody2-borrow.js),"node pose probe old/new (biggest 1-frame step 9.6->5.9px, pops 0->0)",staged + retimed planned keys,
+???,form 2,nobRoad (Down the Road),planned keys + drHim path (nobody2-road.js),"node pose probe old/new (biggest 1-frame step 8.2->5.7px, pops 0->0)",staged + retimed planned keys,
+???,form 2,nobKnock (Knock Knock),planned keys,"node pose probe old/new (biggest 1-frame step 3.8->3.7px, pops 0->0)",staged + retimed planned keys,
+???,form 2,nobBat (Borrow You),planned keys,"node pose probe old/new (biggest 1-frame step 7.8->4.8px, pops 0->0)",staged + retimed planned keys,
+???,form 2,nobRug (Pull the Rug),planned keys,"node pose probe old/new (biggest 1-frame step 12.4->8.7px, pops 0->0)",staged + retimed planned keys,
+???,form 2,nobBluff (The Last Cut),planned keys,"node pose probe old/new (biggest 1-frame step 11.1->8.4px, pops 0->0)",staged quick + retimed (11.1 to 8.4 px); fake-out timing unchanged,
+???,form 2,nobMine (Mine.),planned keys (nobMinePlan),"node pose probe old/new (biggest 1-frame step 14.1->12.4px, pops 0->0)",0.07 'in' keys now 0.1; quick order,
+???,form 2,nobTake (Mine.),stand-in party move (nobody-take.js),"node pose probe old/new (biggest 1-frame step 6.6->4.6px, pops 0->0)","0.08 'in' keys now 0.1; the stand-in party move is drawn by the party's own art, untouched",
+???,form 3,nobBare (No More Cloth),pose keys,"node pose probe old/new (biggest 1-frame step 14.6->14.6px, pops 2->2)",staged + retimed,bcYkB to bcYk in 0.02 s at 1.52 (the cloth yank) left as a deliberate snap; candidate for a 2-drawing yank
+???,form 3,nobBig (Too Big),planned keys + tbR/tbAt (nobody3-big.js),"node pose probe old/new (biggest 1-frame step 9.8->9.4px, pops 0->0)",staged + retimed planned keys,
+???,form 3,nobBook (Read It to Me),nobody3-book.js,"node pose probe old/new (biggest 1-frame step 14.8->9.4px, pops 0->0)",staged + retimed planned keys,
+???,form 3,nobMay (May I?),nobody3-dance.js,"node pose probe old/new (biggest 1-frame step 16.5->16.6px, pops 0->0)",staged + retimed planned keys,
+???,form 3,nobUp (Going Up),nobody3-post.js,"node pose probe old/new (biggest 1-frame step 15.2->14.9px, pops 3->3)",staged + retimed planned keys,hand step 15 px at 2.28 (old too) not fixed
+???,form 3,nobHang (Hang In There),nobody3-lamp.js,"node pose probe old/new (biggest 1-frame step 11.8->7.9px, pops 0->0)",staged + retimed planned keys,
+???,form 3,nobCut (The Last Cut),nobody3-cut.js,"node pose probe old/new (biggest 1-frame step 9.6->9.6px, pops 0->0)",staged + retimed planned keys,
+???,form 3,nobFlick (Flick),planned keys,"node pose probe old/new (biggest 1-frame step 2.8->2.8px, pops 0->0)",staged + retimed planned keys,
+???,form 3,nobHandful (Handful),planned keys,"node pose probe old/new (biggest 1-frame step 15->11.5px, pops 0->0)",staged + retimed planned keys,
+???,form 3,nobBorrow (Borrow This),planned keys + nobHeld/nobWpnAt (nobody2-borrow.js),"node pose probe old/new (biggest 1-frame step 9.6->5.9px, pops 0->0)",staged + retimed planned keys,
+???,form 3,nobRoad (Down the Road),planned keys + drHim path (nobody2-road.js),"node pose probe old/new (biggest 1-frame step 8.2->5.7px, pops 0->0)",staged + retimed planned keys,
+???,form 3,nobKnock (Knock Knock),planned keys,"node pose probe old/new (biggest 1-frame step 3.8->3.7px, pops 0->0)",staged + retimed planned keys,
+???,form 3,nobBat (Borrow You),planned keys,"node pose probe old/new (biggest 1-frame step 7.8->4.8px, pops 0->0)",staged + retimed planned keys,
+???,form 3,nobRug (Pull the Rug),planned keys,"node pose probe old/new (biggest 1-frame step 12.4->8.7px, pops 0->0)",staged + retimed planned keys,
+???,form 3,nobMine (Mine.),planned keys (nobMinePlan),"node pose probe old/new (biggest 1-frame step 14.1->12.4px, pops 0->0)",0.07 'in' keys now 0.1; quick order,
+???,form 3,nobTake (Mine.),stand-in party move (nobody-take.js),"node pose probe old/new (biggest 1-frame step 6.6->4.6px, pops 0->0)","0.08 'in' keys now 0.1; the stand-in party move is drawn by the party's own art, untouched",
+???,form 4,nobRide (Coming Through),nobody4-ride.js path,"node pose probe old/new (biggest 1-frame step 2.4->2.4px, pops 0->0)",staged + retimed planned keys,
+???,form 4,nobHalf (Half Each),planned keys + N4 route (nobody4-half.js),"node pose probe old/new (biggest 1-frame step 12.9->13px, pops 0->0)",staged + retimed planned keys,
+???,form 4,nobDrop (Heads Up),nobody4-drop.js path,"node pose probe old/new (biggest 1-frame step 8.2->9.7px, pops 0->0)",staged + retimed planned keys,"8.2 to 9.7 px, faster arrival from the air order; no pop"
+???,form 4,nobMine (Mine.),planned keys (nobMinePlan),"node pose probe old/new (biggest 1-frame step 14.1->12.4px, pops 0->0)",0.07 'in' keys now 0.1; quick order,
+???,form 4,nobTake (Mine.),stand-in party move (nobody-take.js),"node pose probe old/new (biggest 1-frame step 6.6->4.6px, pops 0->0)","0.08 'in' keys now 0.1; the stand-in party move is drawn by the party's own art, untouched",
+???,form 4,nobBack (Not Looking),nobody4-back.js path,"node pose probe old/new (biggest 1-frame step 9->9px, pops 0->0)",staged + retimed planned keys,
+???,form 4,nobSeat (Take a Seat),nobody4-seat.js path,"node pose probe old/new (biggest 1-frame step 13.5->12.3px, pops 0->0)",staged + retimed planned keys,
+???,form 4,nobWhich (Which One?),nobody4-which.js path,"node pose probe old/new (biggest 1-frame step 7->8.4px, pops 0->0)",staged + retimed planned keys,
+???,form 4,nobEdge (Over the Edge),nobody4-edge.js path,"node pose probe old/new (biggest 1-frame step 14.1->14.7px, pops 0->0)",staged + retimed planned keys,
+???,form 4,nobAll (All of It),nobody4-all.js,"node pose probe old/new (biggest 1-frame step 2.2->2.2px, pops 0->0)",staged + retimed,
+???,form 4,nobKeep (Keep Up),nobody4-keep.js rally,"node pose probe old/new (biggest 1-frame step 14.3->14.3px, pops 0->0)",staged + retimed planned keys,
+???,form 4,nobKneeA (Right Back),planned keys,"node pose probe old/new (biggest 1-frame step 7.4->8.4px, pops 0->0)",staged + retimed planned keys,
+???,form 4,nobPalmA (Stay),planned keys,"node pose probe old/new (biggest 1-frame step 10.5->6.5px, pops 0->0)",staged + retimed planned keys,
+???,form 4,nobHeelA (Behind You),planned keys,"node pose probe old/new (biggest 1-frame step 10.4->12.1px, pops 0->0)",staged + retimed planned keys,"10.4 to 12.1 px, same"
+???,form 4,nobHeadA (Hello),planned keys,"node pose probe old/new (biggest 1-frame step 3.7->4.2px, pops 0->0)",staged + retimed planned keys,
+???,form 4,nobWristA (No),planned keys,"node pose probe old/new (biggest 1-frame step 4.9->4.7px, pops 0->0)",staged + retimed planned keys,
+???,form 4,nobWhole (The Whole Road),nobody4-road.js path,"node pose probe old/new (biggest 1-frame step 14.8->14.5px, pops 0->0)",staged + retimed planned keys,
+The Two as One,first / second shape,asoCut (Through the Cut),keys + remote cut (asone-acts.js),"node pose probe old/new (biggest 1-frame step 178.4->174.7px, pops 3->1); film old/new half speed",heavy order; hold marker before ctG used to give the 'in' keys 0.12 s,"sword tip jumps up to 175 px when the blade crosses the floor clamp in asoRig (|ux| > 0.12 switch); needs a continuous clamp in asone.js, not done"
+The Two as One,first / second shape,asoPull (Come Closer),pose keys,"node pose probe old/new (biggest 1-frame step 174.9->162.9px, pops 3->4)",plT 'in' key 0.07 to 0.12 from the hold before,
+The Two as One,first / second shape,asoShut (Shut the Moon),pose keys,"node pose probe old/new (biggest 1-frame step 11.7->8.5px, pops 0->0)",staged + retimed (11.7 to 8.5 px),
+The Two as One,first / second shape,asoDrop (Drop by Drop),planned keys,"node pose probe old/new (biggest 1-frame step 112.3->112.8px, pops 2->2)",staged + retimed planned keys,
+The Two as One,first / second shape,asoHalf (Half Moon),planned keys + split paths,"node pose probe old/new (biggest 1-frame step 89.3->74.5px, pops 0->0)",staged + retimed planned keys,
+The Two as One,first / second shape,asoOpen (Two Wings),keys + fusion scene (asone-fuse.js),"node pose probe old/new (biggest 1-frame step 40.8->40.8px, pops 7->7)",staged + retimed,snaps at 1.28 / 5.02 happen while opO hides them ('gone'); left
+The Two as One,first / second shape,asoOrbit (Orbit),planned keys,"node pose probe old/new (biggest 1-frame step 15.3->12.7px, pops 1->1)",staged + retimed planned keys,
+The Two as One,first / second shape,asoSwing (The Pendulum),planned keys,"node pose probe old/new (biggest 1-frame step 12.8->12px, pops 1->1)",staged + retimed planned keys,
+The Two as One,first / second shape,asoSplit (Let Go),planned keys + split paths (asone-acts2.js),"node pose probe old/new (biggest 1-frame step 23.9->23.6px, pops 1->3)",staged + retimed planned keys,"spO to spJ 0.01 snaps left (split scene, both halves move on their own paths)"
+The Two as One,first / second shape,asoBoat (The Boat),planned keys,"node pose probe old/new (biggest 1-frame step 19.2->12.9px, pops 1->1)",staged + retimed planned keys,
+The Two as One,first / second shape,"asoNew (New Moon, Full Moon)",planned keys,"node pose probe old/new (biggest 1-frame step 12.2->12px, pops 1->1)",staged + retimed planned keys,
+The Two as One,first / second shape,asoAll (The Longest Night),planned keys (asone-last.js),"node pose probe old/new (biggest 1-frame step 39.4->39.4px, pops 11->11)",staged + retimed planned keys,step at 6.50 (old too) not looked at
+The Two as One,first / second shape,asoBack (Not Yet),keys (asoWide),"node pose probe old/new (biggest 1-frame step 19.1->19.1px, pops 0->0)",staged + retimed planned keys,
+The Saint,eyes shut to eyes open,opening her eyes (saiopen),saint-eyes.js own timeline,not filmed,untouched,check the change in a film
+Nobody,form 1 to form 2 (false win),NobRise,"nobody-rise.js own key lists K and BORE (own clock, not actionKeys)",read the key lists,untouched by the retimer,turnH to turnH0 in 0.02 s and rsLand 0.08 'in' are short; not changed (would move the scene's beats)
+Nobody,form 2 to form 3 (second heal),nobody2 heal,nobody2-both.js scene,read only,untouched,not filmed
+Nobody,"form 3 to form 4 (third heal, one knee)",nobody4 turn,nobody4-turn.js scene,check.js 20 runs it (struck in his own move 48/48),untouched,not filmed
+Nobody,form 4,all form-4-only moves,per-move temperament,"browser: pose same as 'air', differs from 'quick'; forms 1-3 same as 'quick'","air order for form 4, quick for forms 1-3",
+The Two as One,first shape to second shape,asoWide,asoWide in asone-moves.js: renamed poses (fm 1),browser: second-shape keys pick 'air',"heavy first shape, air second shape",
+The Collector,weapon changes,keysOf wrappers,collector-kit.js / collector-hammer.js,Node probe of every weapon's moves,staged through the same keys,one-copy prop check at hand-offs not filmed

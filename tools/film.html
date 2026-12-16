@@ -434,6 +434,9 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/payoff-mage.js"></script>
 <script src="../js/payoff-archer.js"></script>
 <script src="../js/payoff-healer.js"></script>
+<script src="../js/stage/foes.js"></script>
+<script src="../js/stage/bosses-a.js"></script>
+<script src="../js/stage/bosses-b.js"></script>
 <script>
 'use strict';
 // Films a real fight on the real stage: the press bot plays it, and frames are taken at set times of
@@ -447,7 +450,7 @@ const Q = new URLSearchParams(location.search), num = (k, d) => (Q.has(k) ? +Q.g
 if (Q.get('sfxlog')) { Sfx.attach(new OfflineAudioContext(2, 44100 * 30, 44100)); Settings.sound = true; window.SFXLOG = []; const p0 = Sfx.play.bind(Sfx); Sfx.play = (n, d, a) => { SFXLOG.push([+(App.F ? App.F.t : 0).toFixed(2), n, a]); return p0(n, d, a); }; }
 if (Q.get('pc') === '0') window.PC_OFF = 1;         // (v0.74.0) &pc=0: a pair move without its charge string, so a scene's own times film as before
 const times = Q.has('at') ? Q.get('at').split(',').map(Number) : (() => { const L = []; for (let t = num('from', 0); t <= num('to', 6) + 1e-9; t += num('every', 0.1)) L.push(+t.toFixed(4)); return L; })();
-const [cx, cy, cw, ch] = (Q.get('crop') || '240,330,820,330').split(',').map(Number), S = num('scale', 0.6), COLS = num('cols', 5);
+const [cx, cy, cw, ch] = (Q.get('crop') || (Q.get('show') === '1' ? '0,0,1280,720' : '240,330,820,330')).split(',').map(Number), S = num('scale', 0.6), COLS = num('cols', 5);
 const c = document.getElementById('game');
 App.canvas = c; App.ctx = c.getContext('2d'); view.s = 1; view.ox = 0; view.oy = 0;
 // fights for filming one monster at a time
@@ -455,6 +458,9 @@ FIGHTS.showTusker = { name: 'A Tusker', heroes: [{ kind: 'hero', x: 232, y: FIGH
 FIGHTS.showDusk = { name: 'A Duskwing', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'duskwing', x: 452, y: FIGHT_Y - 6 }] };
 App.noHud = Q.get('hud') === '0';
 if (Q.get('wide') === '1') View.camera = () => null;          // (v0.89.1, plan 43) &wide=1: the camera stays out on the whole field (to film the sky)
+// (plan 61) &pairwide=1: a pair move filmed with the camera held out on the whole stage (no shots, zooms, kicks or split
+// screens), to judge the fighters' motion and weight
+if (Q.get('pairwide') === '1' && typeof PairScene !== 'undefined') PairScene.camera = function (t, V) { const S = this.S; if (!S || S.returned) return null; return { x: AW / 2, y: AH / 2, z: 1 }; };
 // (v0.21.0 draft) &dw=2: the Duskwing redrawn after the user's shrine pictures (js/duskwing2.js)
 if (Q.get('dw') === '2') ART.duskwingGC = ART.duskwingGC2;
 if (Q.get('dw') === '1') ART.duskwingGC = ART.duskwingGC1;      // (the feathered Duskwing it was before v0.21.0; the wyvern, js/wyvern.js, is the game's now)
@@ -697,11 +703,14 @@ const DUMP = Q.get('dump') ? [] : null;
 const JUMPS = Q.get('jumps') ? {} : null, JSKIP = new Set(['beat', 'sway', 'gait', 'fly', 'drag']);
 // &real=1: frames a set step of real time apart, not of fight time, so a counter's slow motion is filmed
 // slowed (the list of times grows as the film runs, each step scaled by the fight clock's rate)
+const LIVE = Q.get('show') === '1', SPD = num('spd', 1);
+if (LIVE) { Q.set('real', '1'); if (!Q.has('every')) Q.set('every', String(1 / 60)); }
 const REAL = Q.get('real') === '1', EVERY = num('every', 0.1), TO = num('to', 6);
 if (REAL) times.length = 1;
 const sheet = document.getElementById('sheet'), W = Math.round(cw * S), H = Math.round(ch * S);
 const NMAX = REAL ? Math.ceil((TO - times[0]) / EVERY / SLOW.rate) + 2 : times.length;
 if (JUMPS) { sheet.width = 1; sheet.height = 1; } else { sheet.width = W * Math.min(COLS, NMAX); sheet.height = Math.ceil(NMAX / COLS) * (H + 16); }
+if (LIVE) { sheet.width = 1; sheet.height = 1; document.documentElement.style.overflow = 'hidden'; document.getElementById('game').style.cssText = 'display:block;width:100vw;height:100vh;object-fit:contain;background:#05040a'; sheet.style.display = 'none'; }
 const g = sheet.getContext('2d');
 // (v0.31.0) &fx=poison,burn: lay those statuses on every enemy; &hfx=regen,protect: on every party member;
 // &inflict=sleep: every party blow carries it (to film one being laid)
@@ -717,7 +726,13 @@ const LOG = [];
 if (Q.get('warm')) { App.live = true; App.uiT = times[0] - 2; render(F.t); }
 const LEADIN = Q.get('leadin') === '1';          // &leadin=1: everything before the first picture is drawn too, so that films of one fight join without a seam
 if (times[0] > 0.02 && !Q.get('warm')) render(F.t);          // (2026-12-13) a film that starts partway: a boss's effects wait until it has been drawn once, so its first picture came without them (a flash, where two films are joined)
+// (plan 61) &show=1: the fight plays in the page at the game's own speed (&spd=0.5 slows it), drawn on the
+// whole screen instead of saved as pictures; tools/compare.html starts two of them at once (one with &kit=old)
+(async () => {
+if (LIVE) { parent.postMessage({ film: 'ready', id: Q.get('lid') }, '*'); await new Promise(r => addEventListener('message', function on(e) { if (e.data === 'go') { removeEventListener('message', on); r(); } })); }
+const LT0 = performance.now(); let LK = 0;
 for (const T of times) {
+  if (LIVE) { const due = LT0 + LK++ * EVERY * 1000 / SPD; while (performance.now() < due - 2) await new Promise(r => requestAnimationFrame(r)); }
   while ((REAL ? F.t + STEP <= T + 1e-9 : F.t + 1e-9 < T) && F.t < 900) {          // (2026-12-12: &real=1 draws between two steps of the fight, as the game does; slow motion used to film every picture twice)
     if (MV && !SPEND) for (const u of F.units) if (u.side === 'hero') u.focus = FOCUS_MAX;
     if (HOLD && F.phase === 'menu') B.readyAt = 1e9;
@@ -784,13 +799,15 @@ if (REAL && !DUMP && i) {
   const keep = document.createElement('canvas'); keep.width = sheet.width; keep.height = Math.ceil(i / COLS) * (H + 16);
   keep.getContext('2d').drawImage(sheet, 0, 0); sheet.width = W * Math.min(COLS, i); sheet.height = keep.height; sheet.getContext('2d').drawImage(keep, 0, 0);
 }
-{ const pre = document.createElement('pre'); pre.id = 'log'; pre.textContent = LOG.join(' | '); document.body.appendChild(pre); }
+{ const pre = document.createElement('pre'); pre.id = 'log'; if (LIVE) pre.style.display = 'none'; pre.textContent = LOG.join(' | '); document.body.appendChild(pre); }
 if (window.PERF) { const pre = document.createElement('pre'); pre.id = 'perf'; pre.textContent = JSON.stringify(PERF); document.body.appendChild(pre); }          // (plan 48) read by a script
 if (window.CAMLOG) { const pre = document.createElement('pre'); pre.id = 'camlog'; pre.textContent = JSON.stringify(CAMLOG); document.body.appendChild(pre); }
 if (JUMPS) { const pre = document.createElement('pre'); pre.id = 'jumps'; pre.textContent = JSON.stringify(JUMPS); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
 if (Q.get('nobmsg') && NobTake.msg) { const p = document.createElement('pre'); p.id = 'nobmsg'; p.textContent = NobTake.msg; document.body.appendChild(p); }          // (&take: what went wrong while he did it, if anything)
 if (DUMP) { const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = DUMP.join(' '); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
 document.title = 'Film done';
+if (LIVE) parent.postMessage({ film: 'done', id: Q.get('lid') }, '*');
+})();
 </script>
 </body>
 </html>

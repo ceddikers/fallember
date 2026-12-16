@@ -1,0 +1,23 @@
+fighter,form_or_phase,move,motion_owner,tested,result,outstanding
+The Ink Master,all,ikBroad (Broad Stroke),keys + run by distance ikRun (inkmaster-fx.js state),browser probe old/new per frame + node pose solve,run now ends in a planted step on the strike mark; feet held while hips drive 7 px; hand reach 15.6->23.2 brush tip 53->61; 60/s heavy,post-hit push is her recoil from the hero's counter (kept)
+The Ink Master,all,ikTiger (Tiger),keys tgBack/tgGo (inkmaster-fx.js),node pose solve,weight shifted (back .3 / contact .7); front foot grounded at contact (was 1 px up); staged heavy,not filmed
+The Ink Master,all,ikCrane (Crane),keys + beast (inkbeasts.js),node pose solve,staged heavy; contact poses weighed (ctSlap .72),not filmed
+The Ink Master,all,ikCarp (Carp),keys cpStir (inkmaster-fx.js),node pose solve,cpStir weighed .62; staged heavy,not filmed
+The Ink Master,all,ikRain (Rain),keys rnBack/rnSnap,node pose solve,weighed back .25 / snap .72; staged heavy,not filmed
+The Ink Master,all,ikCoat (Coat),keys + ink fx,keys inventory,staged heavy only,not filmed
+The Ink Master,all,ikScroll (Scroll incl. ride/kick/run),keys + inkscroll.js,keys inventory,short strokes given room from the hold before (0.1-0.12 s); seal keys retimed; hit times kept,ride path not changed
+The Ink Master,seal stance,ikSign (the seal) + red copies,keys sg* + R copies (inkscroll.js),node pose solve,sgWind/sgPull .3 sgStamp .7; red copies rebuilt from the new poses; strokes retimed,
+The Ink Master,all,ikBlank,keys,keys inventory,staged heavy only,
+Sable,P1/P2/P3,saFang + saFang2 (Twin Fang),keys n1G/n1L/n1/n1F f1G/f1L/f1/f1F,browser probe + node pose solve,load key added (front foot set down hips back); cut 0.045->0.10-0.12 s; hit at 1.05/1.50 kept; hips through 4 px at contact 8 at follow-through; front foot grounded (was 0.6-1.5 px up),
+Sable,all,saReturn saRift saPull saSpear saStop saRewind saInvert saCrush saHorizon saLock saOrbit saWell saDelay saSeam,keys + SA_PLACE paths (sable-fx.js),keys inventory + node pose solve,every 'in' stroke under 0.1 s given room (to 0.1-0.12) from the hold before; palm/stab/throw/press weighed; 0.02 skips kept,not each filmed
+Sable,all,saDial saPend saWell (hand on each hit),single 0.02 key per blow,keys inventory,0.02 snap -> 0.1-0.14 'in' arriving on the hit,
+Sable,60%,saWorld (her world),keys + screen,keys inventory,staged only,
+Sable,15%,saSeam (World's Seam),keys,keys inventory,opening cut 0.02 -> 0.1,
+Sable,all,blade trails,sable.js draw smear,code read,trail samples the real swing (smearAt sample) instead of a straight mix,
+Six-Shot,all,sxOne sxTwo sxThree sxCoins sxJam sxChange sxBow sxNoon (planned calls),sixPlay gestures + sxFirePlan keys,keys inventory,staged quick 60/s; no key moved (calls and fake-outs are the act),
+Six-Shot,all,sxFan (Fan the Hammer),lead fnRake 0.025 keys,keys inventory,kept: the rakes are the fan,
+Six-Shot,all,sxTail (Coat Tail),keys ctC/ctD/ctCut,node pose solve,ctCut front foot pulled in 1 px (was above his stance); staged,
+Six-Shot,all,sxShave sxBlank sxPinch sxSmoke sxReload sxDrink,keys,keys inventory,staged quick only,
+Six-Shot,all,hat (hx/hy),SIX_BASE hx = hat offset,code read,feet not carried by hx (hips false),View.hipsOf moves his body by the hat's hx (up to 1.5 px): shared fix needed
+The Shrouded Man,ground + wing form,shrWalk shrReach shrHand shrWhich shrStar shrDark shrAnswer shrWing shrNight shrTwice shrLow,smoothArt + shrCutK keys + shrHover,keys inventory + float check (0 floating poses),smStage air on his smoothing; cuts already 0.15 s; Passes By clicks kept,not filmed each
+The Shrouded Man,ending,shrLast (The Last Star),shroud-last.js,keys inventory,staged by the same smoothing; nothing retimed,

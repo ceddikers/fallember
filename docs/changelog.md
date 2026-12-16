@@ -4,6 +4,32 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="rework-everyone-2026-12-17"></a>
+## Ash's movement rework for everyone (2026-12-16 to 2026-12-17)
+
+The user: "can we use this new idea and revamp ALL of the animations in the game", then "make sure you do this for
+everything the characters do ... body movements are realistic to an extent", and a handoff of their own
+(E:\hyuugame\docs\reference\ash-animation-handoff.md). Plans 60 and 61. Nothing about play changed: every hit lands
+when it did, and press windows, tells and slow motion are the same. All of it is behind ANIM59; ?kit=old shows the old.
+
+- The party (plan 60): every move drawn 60 a second, each body part on its own clock into a hit (feet, hips, chest,
+  arms, the weapon last and fastest), more time into each hit (about 0.04 s became 0.09-0.11 s, the hit still on its
+  moment), and weight from the back foot to the front. Moves between blows (wind-ups, going home, items, guards, being
+  hit) move the same way. Simon and Tess had a move-by-move pass; Celestia steps foot to foot with her songs.
+- Pair moves: both of the pair at 60 a second on their own timing; dashes push off from standing and brake into a stop;
+  Crossfire's sword catch staged (Simon gathers, reaches up, the sword's weight dips him). Fixed: Ash was drawn 30 a
+  second in ultimates and pair moves, and a partner's hit froze Ash instead of the partner.
+- Enemies (plan 61): the golem, tusker, Duskwing, Nest Hunter and Shell Beast staged with a temperament each (heavy,
+  quick, air), and about twenty people foes staged (js/stage/foes.js). The eight secret bosses done
+  (js/stage/bosses-a.js, bosses-b.js). Fixed: a change in the last build moved some foes' own parts sideways (Nobody's
+  hips, the crawler's neck, the hush owl's head, Six-Shot's hat).
+- tools/compare.html: the old and new side by side in the live game code, started together, at full, half or quarter
+  speed (tools/film.html &show=1 on each side).
+
+Still to do: about thirty beasts' own weight poses; Ash's sword rules (level contact, diagonal wind-ups, alternating
+sides) for Simon and the sword-carrying foes. Waiting on a verdict: Sable's new blade trail.
+
+
 <a id="old-war-2026-12-16"></a>
 ## The master's test: the Old War (2026-12-16)
 

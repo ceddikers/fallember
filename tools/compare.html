@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Before and after</title>
+<style>
+  html, body { margin: 0; background: #0b0a12; color: #e6e1f4; font: 14px system-ui, sans-serif; height: 100%; }
+  #bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; background: #15131f; border-bottom: 1px solid #2a2638; }
+  #bar select, #bar button { font: inherit; color: inherit; background: #221f30; border: 1px solid #3a3550; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  #bar button.on { background: #ff9b5a; color: #1a1020; border-color: #ff9b5a; }
+  #bar .gap { width: 14px; }
+  #bar label { display: flex; gap: 4px; align-items: center; cursor: pointer; }
+  #wrap { display: flex; gap: 8px; padding: 8px; height: calc(100% - 62px); box-sizing: border-box; }
+  #wrap.stack { flex-direction: column; }
+  .pane { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .pane h2 { margin: 0 0 4px; font-size: 13px; letter-spacing: .08em; }
+  .pane.old h2 { color: #b9b2d4; } .pane.new h2 { color: #ffb786; }
+  .pane iframe { flex: 1; border: 0; width: 100%; background: #05040a; border-radius: 4px; }
+  #note { color: #9d96b8; font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <select id="clip"></select>
+  <span class="gap"></span>
+  Speed <button data-spd="1">full</button><button data-spd="0.5">half</button><button data-spd="0.25">quarter</button>
+  <span class="gap"></span>
+  <button id="lay">Stack them</button>
+  <label><input type="checkbox" id="wide"> Whole stage (no camera moves)</label>
+  <label><input type="checkbox" id="hud"> Show the HUD</label>
+  <button id="again">Play again</button>
+  <span id="note"></span>
+</div>
+<div id="wrap">
+  <div class="pane old"><h2>BEFORE</h2><iframe id="f-old"></iframe></div>
+  <div class="pane new"><h2>REWORK</h2><iframe id="f-new"></iframe></div>
+</div>
+<script>
+'use strict';
+// (plan 61) The same fight run twice side by side in the real game code, the old motion (&kit=old) and the rework,
+// started together and looped. Each side is tools/film.html in its &show=1 mode.
+const PAIR = 'fight=golem&bonds=1&heat=10&tough=20&with=';
+const CLIPS = [
+  ['Pair moves', [
+    ['Firestorm (Ash + Sophie)', PAIR + 'mage&first=hero&move=firestorm', 0.2, 25.3],
+    ['Crossfire (Ash + Simon)', PAIR + 'duelist&first=hero&move=crossfire', 0.2, 25.6],
+    ['Sunfall (Ash + Tess)', PAIR + 'archer&first=hero&move=sunfall', 0.2, 26.4],
+    ['Dawnbreak (Ash + Celestia)', PAIR + 'healer&first=hero&move=dawnbreak', 0.2, 26.0],
+    ['Arrowstep (Simon + Tess)', PAIR + 'duelist,archer&mfirst=1&mmove=arrowstep', 0.2, 23.9],
+    ['Rime Spiral (Sophie + Simon)', PAIR + 'mage,duelist&mfirst=1&mmove=rimeSpiral', 0.2, 26.1],
+    ['Night Hunt (Tess + Celestia)', PAIR + 'archer,healer&mfirst=1&mmove=nightHunt', 0.2, 27.1],
+    ['Thunderline (Sophie + Tess)', PAIR + 'mage,archer&mfirst=1&mmove=thunderline', 0.2, 19.7],
+    ['Great Bell (Simon + Celestia)', PAIR + 'duelist,healer&mfirst=1&mmove=greatBell', 0.2, 21.3],
+    ['Tide Hymn (Sophie + Celestia)', PAIR + 'mage,healer&mfirst=1&mmove=tideHymn', 0.2, 22.4],
+  ]],
+  ['Secret bosses', [
+    ['Ink Master, Broad Stroke', 'foes=inkmaster&wait=all&emove=ikBroad', 0.2, 5.2],
+    ['Sable, Twin Fang', 'foes=sable&wait=all&emove=saFang', 0.2, 4.8],
+    ['Six-Shot, Coat Tail', 'foes=sixshot&wait=all&emove=sxTail', 0.2, 5.0],
+    ['The Shrouded Man, Long Reach', 'foes=shroud&wait=all&emove=shrReach', 0.2, 5.2],
+    ['The Saint, Moonwheel', 'foes=saint&wait=all&emove=saiWheel', 0.2, 5.4],
+    ['The Collector, Reaping Turn', 'fight=collector&wait=all&emove=cqReap', 0.2, 4.9],
+    ['Nobody, Stroll', 'foes=nobody&wait=all&emove=nobStroll', 0.2, 5.6],
+    ['The Two as One, Remote Cut', 'fight=asone&wait=all&emove=asoCut', 0.2, 5.8],
+  ]],
+];
+const Q = new URLSearchParams(location.search), sel = document.getElementById('clip'), all = [];
+for (const [grp, list] of CLIPS) { const og = document.createElement('optgroup'); og.label = grp; for (const c of list) { const o = document.createElement('option'); o.value = all.length; o.textContent = c[0]; og.appendChild(o); all.push(c); } sel.appendChild(og); }
+let spd = +(Q.get('spd') || 0.5), ready = new Set(), done = new Set(), timer = 0;
+sel.value = Q.get('clip') || 0;
+const F = { old: document.getElementById('f-old'), new: document.getElementById('f-new') }, note = document.getElementById('note');
+function paint() { for (const b of document.querySelectorAll('[data-spd]')) b.classList.toggle('on', +b.dataset.spd === spd); }
+function load() {
+  clearTimeout(timer); ready.clear(); done.clear(); paint();
+  const [, q, from, to] = all[+sel.value];
+  const ex = (document.getElementById('wide').checked ? '&pairwide=1&wide=1' : '') + (document.getElementById('hud').checked ? '' : '&hud=0');
+  note.textContent = 'loading…';
+  for (const k of ['old', 'new']) F[k].src = `film.html?${q}&from=${from}&to=${to}&show=1&spd=${spd}&lid=${k}${k === 'old' ? '&kit=old' : ''}${ex}&v=${Date.now()}`;
+}
+addEventListener('message', e => {
+  const d = e.data; if (!d || !d.film) return;
+  if (d.film === 'ready') { ready.add(d.id); if (ready.size === 2) { note.textContent = 'playing'; for (const k in F) F[k].contentWindow.postMessage('go', '*'); } }
+  if (d.film === 'done') { done.add(d.id); if (done.size === 2) { note.textContent = 'again in a moment…'; timer = setTimeout(load, 1200); } }
+});
+for (const b of document.querySelectorAll('[data-spd]')) b.onclick = () => { spd = +b.dataset.spd; load(); };
+document.getElementById('lay').onclick = e => { const w = document.getElementById('wrap'); w.classList.toggle('stack'); e.target.textContent = w.classList.contains('stack') ? 'Side by side' : 'Stack them'; };
+sel.onchange = load; document.getElementById('again').onclick = load;
+document.getElementById('wide').onchange = load; document.getElementById('hud').onchange = load;
+if (innerHeight > innerWidth * 0.9 || Q.get('stack')) document.getElementById('lay').click();
+load();
+</script>
+</body>
+</html>

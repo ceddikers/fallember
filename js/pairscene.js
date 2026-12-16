@@ -31,6 +31,35 @@ const PS_FOES = [[], [[452, 288]], [[432, 282], [528, 294]], [[418, 280], [500, 
 // a pair move's full length, and its length after its last hit when it ends early
 function psTimes(P) { const w = P.stay ? PS_CLOSE : PS_CLOSE + PS_COVER + PS_OPEN; P.len = P.finish + PS_CARD + w + 0.35; P.outro = 0.6 + PS_CARD + w + 0.35; }
 const psEase = { lin: k => k, in: k => k * k, out: k => 1 - (1 - k) * (1 - k), io: k => smooth(k), cut: k => (k >= 1 ? 1 : 0) };
+// (plan 61) weight on the paths: a body that sets off from standing pushes off (its speed builds over the first frames),
+// and one that comes to a stop with nothing to hit brakes into it, instead of starting or stopping at full speed in one
+// frame. Curves with a set speed at each end (h<start><end>: 0 still, 1 the average, 2 twice it, as 'in' ends and 'out'
+// starts), and two with their peak late or early ('inb' a dash that brakes at the end, 'outb' a push-off into a glide).
+// Only where the body is at rest on that side, and never on a blow's landing, a jump's take-off or landing, or a cut.
+psEase.inb = k => k * k * k * (4 - 3 * k);
+psEase.outb = k => 1 - psEase.inb(1 - k);
+for (const a of [0, 1, 2]) for (const b of [0, 1, 2]) psEase['h' + a + b] = k => a * (k * k * k - 2 * k * k + k) + b * (k * k * k - k * k) + (3 * k * k - 2 * k * k * k);
+const PS_V0 = { lin: 1, in: 0, out: 2, io: 0 }, PS_V1 = { lin: 1, in: 2, out: 0, io: 0 };
+function psWeigh(paths, m) {
+  if (typeof ANIM59 === 'undefined' || !ANIM59 || !paths) return paths;
+  const d = (A, B) => Math.hypot(B[1] - A[1], B[2] - A[2]) + Math.abs((B[4] || 0) - (A[4] || 0));
+  for (const who of ['actor', 'partner']) {
+    const K = paths[who]; if (!Array.isArray(K)) continue;
+    const at = (m.blows || []).filter(b => (who === 'partner') === !!b.partner).map(b => b.at), near = t => at.some(q => Math.abs(q - t) < 0.08);
+    const still = j => j < 1 || (K[j][3] || 'lin') === 'cut' || d(K[j - 1], K[j]) < 1.5;          // the body was at rest coming into point j-... (segment j-1 -> j)
+    for (let i = 1; i < K.length; i++) {
+      const A = K[i - 1], B = K[i], e = B[3] || 'lin';
+      if (!(e in PS_V0) || d(A, B) < 4) continue;
+      const fromRest = i < 2 || still(i - 1), toRest = i + 1 >= K.length || still(i + 1);
+      let v0 = PS_V0[e], v1 = PS_V1[e];
+      if (fromRest && v0 > 0 && !near(A[0]) && !(!(A[4] > 0) && B[4] > 0)) v0 = 0;          // (a take-off off the floor keeps its spring)
+      if (toRest && v1 > 0 && !near(B[0]) && !(A[4] > 0 && !(B[4] > 0))) v1 = 0;          // (a landing keeps its weight)
+      if (v0 === PS_V0[e] && v1 === PS_V1[e]) continue;
+      K[i] = B.slice(); K[i][3] = !v0 && !v1 ? (e === 'in' ? 'inb' : e === 'out' ? 'outb' : 'io') : 'h' + v0 + v1;
+    }
+  }
+  return paths;
+}
 
 // the shards the screen breaks into: a jittered grid, each cell two triangles (they tile the screen exactly)
 const PS_SHARDS = (function () {
@@ -87,7 +116,7 @@ const PairScene = {
       S.field = null; S.hidden = new Set(); S.saved = new Map();
       S.foes = F.living('enemy');
       for (const u of [a.actor, ...S.foes]) S.saved.set(u, { x: u.x, y: u.y, bareAt: u.bareAt, maskAt: u.maskAt });
-      S.paths = P.path ? P.path(this.api(S)) : {};
+      S.paths = psWeigh(P.path ? P.path(this.api(S)) : {}, a.move);
       S.ported = true; S.portT = F.t;
       return;
     }
@@ -109,7 +138,7 @@ const PairScene = {
     // the duelist's mask comes off in the scene (m.pair.bareAt), and goes back as it was after
     if (P.bareAt != null && a.partner) { a.partner.bareAt = a.t0 + P.bareAt; a.partner.maskAt = undefined; }
     // the two of them on their paths, worked out now that everyone stands where they will
-    S.paths = P.path ? P.path(this.api(S)) : {};
+    S.paths = psWeigh(P.path ? P.path(this.api(S)) : {}, a.move);
     Fx.list = [];          // what was burning in the field stays there
     V.cam0 = null;
     S.ported = true; S.portT = F.t;

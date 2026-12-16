@@ -466,48 +466,15 @@ if (typeof PartyFx !== 'undefined' && typeof FX_KINDS !== 'undefined') {
 // (he stays quicker than Ash's 0.135). When a hit lands is unchanged: the keys before it move earlier to make room, so
 // the one before is reached as the stroke starts. A short follow-through gets up to 0.09 s. Blinks and taps (Coup's
 // and Expose's passes, where he is elsewhere) are left alone. ?kit=old shows the old timing.
-if (typeof ANIM59 !== 'undefined' && ANIM59) (function () {
-  for (const id in MOVES) {
-    const m = MOVES[id];
-    if (!m || m.who !== 'duelist' || m.pair || !m.blows) continue;
-    for (const b of m.blows) {
-      if (b.blink || b.tap || !b.keys) continue;
-      const ki = b.keys.findIndex(k => k[0] === 0 && k[3] === 'in');
-      if (ki < 0) continue;
-      const k = b.keys[ki], want = b.thrust ? 0.09 : 0.11;
-      if (k[2] >= want) continue;
-      if (ki > 0) {
-        const need = b.keys[ki - 1][0] + want;
-        if (need > 0) for (let i = 0; i < ki; i++) b.keys[i] = [b.keys[i][0] - need, ...b.keys[i].slice(1)];
-      }
-      b.keys[ki] = [k[0], k[1], want, k[3]];
-      const f = b.keys[ki + 1];
-      if (f && f[3] === 'out' && f[2] < 0.09) b.keys[ki + 1] = [f[0], f[1], Math.min(f[0], 0.09), f[3]];
-    }
-  }
-})();
+if (typeof ANIM59 !== 'undefined' && ANIM59) castRetime('duelist', { want: b => b.thrust ? 0.09 : 0.11 });
 
 // (plan 59, 2026-12-16; here so the poses above are in it) his weight. Measured, nearly every hit landed with his hips centred between his feet (46-50% of
 // the way from the back foot to the front), and the wind-ups sat there too, so nothing moved from foot to foot. Ash's
 // rework loads the back foot (about 30%) and lands over the front knee (65-70%). His lunges are wider than his legs are
 // long, so a touch less, to keep the fencer's wide stance: wind-ups at 33%, hits at 60%, follow-throughs on to 64%. On one foot (the arabesques, the axel's landing) the hips go
-// over the foot he stands on. Each pose keeps its feet on their spots: the hips travel (hx) and the feet are written back
-// by as much.
+// over the foot he stands on (castWeigh, js/cast.js).
 if (typeof ANIM59 !== 'undefined' && ANIM59) (() => {
-  const P = DUEL_POSES, L = (DUEL.thigh || 6.2) + (DUEL.shin || 6.6) - 0.3, H = DUEL.hip || 14.6;
-  const weigh = (n, w, sink = 0) => {
-    const p = P[n]; if (!p || p.air) return;
-    // where his feet are drawn now (a foot written past the leg's reach is drawn short of it)
-    const G = castRig(DUEL, p), fW = G.front.F.x + p.hx, bW = G.back.F.x + p.hx, fUp = p.ffy > 0, bUp = p.fby > 0;
-    p.drop += sink;
-    const back = Math.sqrt(Math.max(0, L * L - (H - p.drop - 2) ** 2)) + 1.5;          // the farthest the back foot can be behind the hips
-    let hx = bW + w * (fW - bW), bWn = bW;
-    // a lunge wider than his legs: the back foot stays planted closer in with that leg straight, and only the front
-    // foot reaches out (spread both ways, as it was, he sat in the splits with his weight in the middle)
-    if (!bUp && hx - bW > back) { const f = back * (1 - w) / w; hx = fW - f; bWn = hx - back; }
-    // a foot off the floor goes with him; one on it stays on its spot
-    Object.assign(p, { ff: fUp ? p.ff : fW - hx, fb: bUp ? p.fb : bWn - hx, hx });
-  };
+  const P = DUEL_POSES, weigh = (n, w, sink) => castWeigh(P, DUEL, w, [n], sink);
   // wound up: back on the rear foot, a little lower
   for (const n of ['glG', 'baG', 'axCr', 'spG', 'riG', 'flG', 'lpCr', 'psG', 'fnG', 'fxG', 'fxGb', 'coupG', 'lcG', 'lcPsG', 'abG', 'thG']) weigh(n, 0.33, 1);
   // Estoc's front knee comes up: everything on the back foot
@@ -520,4 +487,130 @@ if (typeof ANIM59 !== 'undefined' && ANIM59) (() => {
   for (const n of ['gl', 'glF', 'wzGl', 'wzGlF', 'axL', 'axF', 'abCut', 'abF']) weigh(n, 0.93);
   // the spin cut's follow-through swept on across him, not dropped to the floor
   for (const n of ['spCutF', 'wzCutF']) if (P[n]) P[n].wa = 22;
+})();
+
+// (plan 61, 2026-12-16) the rest of Ash's rework for Simon: every move gone through, pose by pose, against the rework's
+// rules (docs/anim-pass/ash-rework-study.md). Measured with castRig, weight as the share of the way from the back foot to
+// the front. ?kit=old shows him as he was.
+if (typeof ANIM59 !== 'undefined' && ANIM59) (() => {
+  const P = DUEL_POSES, weigh = (w, names, sink) => castWeigh(P, DUEL, w, names, sink);
+  // Poses copied from others before the weight was set kept the old, centred weight: the coil he holds while the keys are
+  // typed (hfCoil, 54%) and Death Spiral's stop and coil (50-53%) go back onto the rear foot; the riposte's thrust and
+  // its follow-through (cutC, followC, counter: 47-48%) go over the front knee. The tag team's low and high thrusts
+  // (Crossfire) and the Great Bell's cuts had never been weighed (43-47%).
+  weigh(0.33, ['hfCoil', 'hfDraw', 'dsStop', 'dsCoil', 'thLoG', 'thHiG', 'cutG', 'upG', 'swG'], 1);
+  weigh(0.6, ['counter', 'cutC', 'thLo', 'thHi', 'cut', 'up', 'sw']);
+  weigh(0.64, ['followC', 'thLoF', 'thHiF', 'cutF', 'upF', 'swF']);
+  // Arabesque's wind-up had its back heel up, so the weight stayed in the middle (48%): the heel goes down and he sits back
+  P.abG.fby = 0; weigh(0.33, ['abG'], 0);
+  // Fleche: "the weight sinks into the back leg, the sword arm goes out first, the back leg drives and he falls forward
+  // past his balance". It sat at 47%, 50% and 52%: now back (30%), still back with the arm out (36%), and thrown forward
+  // over the front foot as he drives (70%)
+  weigh(0.3, ['fcLoad'], 1); weigh(0.36, ['fcArm']); weigh(0.7, ['fcDrive']);
+  // on one skate with the other trailing off the ice, the hips over the one he stands on (they were 53-59% of the way,
+  // half a stride behind it): the fleche's glide, hit and carry-through, and the cuts out of a spin with the back foot up
+  weigh(0.8, ['fcGlide', 'fcHit', 'fcThru']);
+  weigh(0.72, ['spCut', 'cmCut', 'wzCut', 'dv', 'esF']); weigh(0.75, ['spCutF', 'cmCutF', 'wzCutF']);
+  // answers to a blow: the parry and the brace sit back on the rear foot, and the hurt and the hop back land on it
+  weigh(0.4, ['guard']); weigh(0.36, ['braced', 'bracing']); weigh(0.3, ['hurt', 'hop']);
+  // Last Curtain's cut over his shoulder goes back toward the enemy behind him: so the draw before it rides forward (60%)
+  // and the cut drives back onto the rear foot (36%, then 32%)
+  weigh(0.6, ['lcG']); weigh(0.36, ['lcFin']); weigh(0.32, ['lcFinF']);
+  // The contact pose is the same for every cut: the blade level on the enemy, the arms out at chest height. A cut's
+  // direction shows in its wind-up and follow-through. The rising cut met them pointing at the sky (-62, the hand by his
+  // ears), the split leap's cut pointing at the floor (40), the falling and rising cuts of the Great Bell at 32 and -52
+  Object.assign(P.ri, { rEx: 5, rEy: -22, rHx: 12, rHy: -25, wa: -16 });
+  Object.assign(P.sjCut, { rEy: -20, rHy: -17, wa: 12 });
+  Object.assign(P.sjLand, { rHy: -12, wa: 46 });
+  Object.assign(P.cut, { rHy: -19, wa: 10 }); Object.assign(P.up, { rHy: -23, wa: -14 });
+})();
+
+// (plan 61) the strings, key by key. When the hits were given time (plan 59), the keys before each moved earlier, and in
+// a quick string they ran into the last hit's follow-through: Remise's spin began before the glide it came out of was
+// over (one drawing jumped from the arabesque to the pirouette), Passata's and the Waltz's had 0-0.04 s for the same
+// change, and the axel's crouch came 0.04 s after the lunge. So the follow-throughs that a wind-up must come out of end
+// a little sooner (still ~0.07-0.1 s after the hit, as the rework's), and each wind-up starts from them. The axel goes up
+// over 0.08 s (was 0.05), turns twice, and comes down from its lowest turn into the landing (it rose again just before
+// landing). The hits land when they did.
+if (typeof ANIM59 !== 'undefined' && ANIM59) (() => {
+  // set blow i's keys in these moves (the unmasked Passata shares the masked one's)
+  const set = (ids, i, keys) => { for (const id of ids) if (MOVES[id]) MOVES[id].blows[i].keys = keys.map(k => k.slice()); };
+  // a follow-through key (the last key of blow i) reached at `at` after its hit, over `dur`
+  const ft = (ids, i, at, dur) => { for (const id of ids) { const K = MOVES[id] && MOVES[id].blows[i].keys, n = K && K.findIndex(k => k[0] > 0 && k[3] === 'out'); if (n >= 0) K[n] = [at, K[n][1], dur, 'out']; } };
+  const axel = [[-0.36, 'axCr', 0.1], [-0.28, 'axA', 0.08, 'out'], [-0.23, 'axB', 0.04], [-0.19, 'axA2', 0.04], [-0.15, 'axB2', 0.04], [-0.11, 'axA3', 0.04], [0, 'axL', 0.11, 'in'], [0.22, 'axF', 0.1, 'out']];
+  const S = ['duelString', 'duelChainBare'];
+  // Passata (masked): the glide's hold, the pirouette from it, the turn cut's follow-through into the ballestra, the
+  // ballestra's into the axel
+  ft(S, 0, 0.07, 0.07);
+  set(S, 1, [[-0.37, 'spA', 0.07], [-0.3, 'spB', 0.03], [-0.23, 'spTk', 0.05], [-0.16, 'spTkB', 0.03], [-0.11, 'spTk', 0.03], [0, 'spCut', 0.11, 'in'], [0.13, 'spCutF', 0.09, 'out']]);
+  ft(S, 2, 0.09, 0.08);
+  set(S, 3, axel);
+  // Passata (his first string): the low thrust's and the turn cut's follow-throughs end sooner, so the blade has time to
+  // go round behind him and the crouch before the dive is not a snap
+  ft(['duelChain'], 1, 0.09, 0.08); ft(['duelChain'], 2, 0.09, 0.08);
+  // Remise: the pirouette starts after the glide, not before it
+  ft(['remise'], 0, 0.09, 0.08);
+  set(['remise'], 1, [[-0.46, 'spA', 0.08], [-0.37, 'spB', 0.03], [-0.29, 'spA', 0.03], [-0.22, 'spB', 0.03], [-0.17, 'spTk', 0.05], [-0.135, 'spTkB', 0.025], [-0.11, 'spTk', 0.02], [0, 'spCut', 0.11, 'in'], [0.16, 'spCutF', 0.1, 'out']]);
+  // Tierce: out of the ballestra into the sit spin, and out of the spin cut into the axel
+  ft(['tierce'], 0, 0.09, 0.08);
+  set(['tierce'], 1, [[-0.27, 'siA', 0.08], [-0.21, 'siB', 0.02], [-0.16, 'siA', 0.02], [-0.11, 'siB', 0.02], [0, 'spCut', 0.11, 'in'], [0.08, 'spCutF', 0.07, 'out']]);
+  set(['tierce'], 2, axel);
+  // Blade Waltz: the glides' holds end sooner, so the turns start from them; the rising cut's follow-through carries on up
+  // (its contact is level now), and the cut before the axel lets him crouch into the jump
+  ft(['waltz'], 0, 0.07, 0.06); ft(['waltz'], 3, 0.07, 0.06); ft(['waltz'], 4, 0.07, 0.06);
+  { const K = MOVES.waltz.blows[2].keys, n = K.findIndex(k => k[1] === 'riF'); if (n >= 0) K[n] = [0.1, 'riF', 0.1, 'out']; }
+  // Arabesque: out of the camel spin's cut sooner, into the split leap's crouch
+  ft(['arabesque'], 1, 0.12, 0.1);
+})();
+
+// (plan 61) no part of him jumps between two drawings. Many of the keys between his hits took 0.02-0.06 s and then
+// waited: he held the follow-through, then snapped into the next wind-up in one or two drawings (a pose flash). Each such
+// key now starts as the key before it is reached and takes the whole gap, up to the time its biggest move needs (the hand,
+// the hips, the feet or the head travelling at most about 160 px a second; the blade's point counts half, as a sword may
+// whip). Keys that already take long enough, holds that are meant (Coup's held breath), the hits themselves, the blinks,
+// the spins' turns (the same pose mirrored) and the flourish's twirl are left as they were. Times of hits are unchanged.
+if (typeof ANIM59 !== 'undefined' && ANIM59) (() => {
+  const P = DUEL_POSES;
+  const parts = p => {
+    const G = castRig(DUEL, p), h = p.hx || 0, a = (p.wa || 0) * D2R;
+    return [[G.hand.x + h, G.hand.y], [G.hand.x + h + DUEL_BLADE * Math.cos(a), G.hand.y + DUEL_BLADE * Math.sin(a)],
+      [G.front.F.x + h, G.front.F.y], [G.back.F.x + h, G.back.F.y], [G.headX + h, G.headY]];
+  };
+  // how long a move from pose a to pose b needs, in seconds (0 for a blink, a pass or a turn of the spin)
+  const need = (a, b) => {
+    const A = P[a], B = P[b];
+    if (!A || !B || Math.abs((A.bk || 0) - (B.bk || 0)) > 0.3 || Math.abs((A.adv || 0) - (B.adv || 0)) > 0.5) return 0;
+    const pa = parts(A), pb = parts(B);
+    let d = 0;
+    pa.forEach((q, i) => { d = Math.max(d, Math.hypot(q[0] - pb[i][0], q[1] - pb[i][1]) * (i === 1 ? 0.5 : 1)); });
+    return Math.min(0.2, d / 160);
+  };
+  for (const id in MOVES) {
+    const m = MOVES[id];
+    if (!m || m.who !== 'duelist' || m.pair || m.item || !m.blows) continue;
+    // every key of the move in the order poseAt plays them, with when each is reached
+    const L = [], last = Math.max(...m.blows.map(b => b.at));
+    (m.lead || []).forEach((k, i) => L.push({ t: k[0], arr: m.lead, i }));
+    for (const b of m.blows) (b.keys || []).forEach((k, i) => L.push({ t: b.at + k[0], arr: b.keys, i, b }));
+    for (const tl of ['tail', 'cutTail']) if (m[tl] && m[tl].length) {
+      m[tl] = m[tl].map(k => k.slice());          // (tails are shared between moves: each gets its own)
+    }
+    const tail = m.tail && m.tail[0] ? [{ t: last + (m.blink || 0) + m.tail[0][0], arr: m.tail, i: 0, tail: true }] : [];
+    L.push(...tail);
+    let prev = null;
+    for (const e of L) {
+      const k = e.arr[e.i];
+      if (prev && !(e.b && (e.b.blink || e.b.tap)) && !(prev.b && (prev.b.blink || prev.b.tap)) && !(k[0] === 0 && k[3] === 'in' && e.b)) {
+        const gap = e.t - prev.t, want = Math.min(gap, need(prev.arr[prev.i][1], k[1]));
+        if (want > k[2] + 0.005) e.arr[e.i] = [k[0], k[1], +want.toFixed(3), ...k.slice(3)];
+      }
+      prev = e;
+    }
+    // and the way home after a cut short (cutTail) begins from the last blow's follow-through
+    if (m.cutTail && m.cutTail[0]) {
+      const lb = m.blows[m.blows.length - 1], lk = lb.keys[lb.keys.length - 1], k = m.cutTail[0];
+      const gap = k[0] - lk[0], want = Math.min(gap, need(lk[1], k[1]));
+      if (want > k[2] + 0.005) m.cutTail[0] = [k[0], k[1], +want.toFixed(3), ...k.slice(3)];
+    }
+  }
 })();

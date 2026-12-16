@@ -75,6 +75,87 @@ function castStroke(from, to, t) {
 // poseAt's hook (P._blend): only the 'in' keys are played as a stroke; any other key eases as it always has (null)
 const castBlend = (from, to, u, k) => k.ease === 'in' ? castStroke(from, to, u) : null;
 
+// (plan 61, 2026-12-16) every other move between two poses (wind-ups, follow-throughs, going home, items, a guard, being
+// hit), as the rework does it: nothing moves all at once. The hips go first and the feet with them, the shoulders and
+// head a moment after, then the arms, and what the hand holds trails in last (a weapon has weight and drags behind the
+// arm). Each part keeps the key's own easing, and everything arrives when the key says. A foot that travels more than a
+// few pixels is picked up and put down (o.step; the duelist glides on ice, so his aren't), and coming home from a blow a
+// walker gives a small skip (o.skip). The feet move where they stand on the floor, so the hips travelling don't drag them.
+function castFlow(from, to, u, k, o = {}) {
+  const e = k && k.ease === 'out' ? x => x * (2 - x) : k && k.ease === 'lin' ? x => x : smooth;
+  const c = x => e(clamp(x, 0, 1)), hip = c(u * 1.25), sh = c(u * 1.1 - 0.02), arm = c((u - 0.08) / 0.92), held = c((u - 0.14) / 0.86);
+  const p = poseMix(from, to, c(u));
+  const set = (keys, x) => { for (const q of keys) if (from[q] !== undefined && to[q] !== undefined) p[q] = lerp(from[q], to[q], x); };
+  set(['ff', 'ffy', 'fb', 'fby', 'drop', 'hx'], hip);
+  set(['lean', 'tip'], sh);
+  set(['rEx', 'rEy', 'rHx', 'rHy', 'lEx', 'lEy', 'lHx', 'lHy'], arm);
+  set(['wa', 'wb'], held);
+  const fh = from.hx || 0, th = to.hx || 0;
+  if (fh || th) { p.ff = lerp(from.ff + fh, to.ff + th, hip) - p.hx; p.fb = lerp(from.fb + fh, to.fb + th, hip) - p.hx; }
+  if (!from.air && !to.air && !from.bk && !to.bk) {
+    const lift = Math.sin(Math.PI * hip), df = Math.abs(to.ff + th - from.ff - fh), db = Math.abs(to.fb + th - from.fb - fh);
+    if (o.step && Math.max(df, db) > 3) p[df > db ? 'ffy' : 'fby'] += lift * Math.min(3, 0.35 * Math.max(df, db));
+    if (o.skip && k && k.pose === 'home' && from.adv > 0) p.air = (p.air || 0) + 5 * lift;
+  }
+  return p;
+}
+// a fighter's blend: the stroke into a hit, the flow for everything else
+const castMover = (o = {}) => (from, to, u, k) => k.ease === 'in' ? castStroke(from, to, u) : castFlow(from, to, u, k, o);
+
+// (plan 60, 2026-12-16) the rest of the rework, for any of these bodies, so every fighter can have it (Simon's first).
+// castLive: the stroke into hits, drawn 60 times a second, planted (no knock back, no slide on a clean one).
+// (blend: a fighter's own choice of which keys get the stroke; castBlend gives it to the keys into hits)
+function castLive(P, who, art, blend = castMover()) {
+  Object.defineProperty(P, '_blend', { value: blend });
+  Object.defineProperty(P, '_who', { value: who });
+  Object.assign(art, { hz: 60, stroke: castStroke, planted: true });
+}
+// castRetime: hits given time. o.want(b, key, move) is how long the key into a hit (its 'in' key) should take, in seconds
+// (0 leaves it). When it lands is unchanged: the keys before it move earlier to make room, so the one before is reached as
+// the stroke starts; then the wind-up into that one gets at least o.wind(b, key, move) seconds, and a short follow-through
+// up to o.follow (0.09). Blinks and taps are left alone. Running it twice changes nothing (moves share keys). Pair moves
+// only with o.pairs.
+function castRetime(who, o) {
+  for (const id in MOVES) {
+    const m = MOVES[id];
+    if (!m || m.who !== who || (m.pair && !o.pairs) || m.item || !m.blows || (o.skip && o.skip(m, id))) continue;
+    for (const b of m.blows) {
+      if (b.blink || b.tap || !b.keys) continue;
+      const ki = b.keys.findIndex(k => k[0] === 0 && k[3] === 'in');
+      if (ki < 0) continue;
+      const k = b.keys[ki], want = o.want(b, k, m);
+      if (!want || k[2] >= want) continue;
+      if (ki > 0) {
+        const need = b.keys[ki - 1][0] + want;
+        if (need > 0) for (let i = 0; i < ki; i++) b.keys[i] = [b.keys[i][0] - need, ...b.keys[i].slice(1)];
+        const w = o.wind && o.wind(b, b.keys[ki - 1], m), g = b.keys[ki - 1];
+        if (w && g[2] < w) b.keys[ki - 1] = [g[0], g[1], w, ...g.slice(3)];
+      }
+      b.keys[ki] = [k[0], k[1], want, k[3]];
+      const f = b.keys[ki + 1], fo = o.follow || 0.09;
+      if (f && f[3] === 'out' && f[2] < fo) b.keys[ki + 1] = [f[0], f[1], Math.min(f[0], fo), f[3]];
+    }
+  }
+}
+// castWeigh: the weight put where it should be in some poses, w of the way from the back foot to the front (0 .. 1). The feet
+// stay on their spots: the hips travel (hx) and the feet are written back by as much. A stance wider than the legs keeps
+// the back foot planted closer in with that leg straight, and only the front foot reaches out (spread both ways the hips
+// are stuck in the middle). A foot off the floor goes with the body. sink lowers the hips.
+function castWeigh(P, C, w, names, sink = 0) {
+  const L = (C.thigh || 6.2) + (C.shin || 6.6) - 0.3, H = C.hip || 14.6;
+  for (const n of names) {
+    const p = P[n]; if (!p || p.air) continue;
+    const h0 = p.hx || 0, G = castRig(C, p), fW = G.front.F.x + h0, bW = G.back.F.x + h0, fUp = p.ffy > 0, bUp = p.fby > 0;
+    p.drop += sink;
+    // (the farthest the back foot can be behind the hips: no nearer than it already is, as a standing fighter's straight
+    // legs are drawn a little past their reach)
+    const back = Math.max(Math.sqrt(Math.max(0, L * L - (H - p.drop - 2) ** 2)) + 1.5, h0 - bW);
+    let hx = bW + w * (fW - bW), bWn = bW;
+    if (!bUp && hx - bW > back) { const f = back * (1 - w) / w; hx = fW - f; bWn = hx - back; }
+    Object.assign(p, { ff: fUp ? p.ff : fW - hx, fb: bUp ? p.fb : bWn - hx, hx });
+  }
+}
+
 // a point k along a held thing from the hand h at ang degrees, s to its side
 const castAt = (h, ang) => { const a = ang * D2R, u = { x: Math.cos(a), y: Math.sin(a) }; return (k, s = 0) => ({ x: h.x + u.x * k - u.y * s, y: h.y + u.y * k + u.x * s }); };
 

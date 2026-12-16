@@ -64,7 +64,20 @@ function ikRun(p, d, w) {
   ART.inkmaster.state = function (v, p, t, a) {
     st0(v, p, t, a);
     const dir = View.dirOf(v.u), d = Math.abs(v.x - v.u.x);
-    if (p.rn > 0.02) {
+    if (p.rn > 0.02 && typeof ANIM59 !== 'undefined' && ANIM59 && a && a.id === 'ikBroad' && p.adv > 0.5 && p.rn < 0.999 && p.fl > 0.5) {
+      // (plan 61) Broad Stroke's plant: the run fading out used to slide both feet from where the run had them to the
+      // stance (the front one 6 px along the floor). Now each foot is lifted out of its stride and put down once, on the
+      // mark it keeps for the whole swing (held there while the hips are still arriving): the front foot first, so it
+      // can take her, then the back one.
+      const along = d, P = IK_POSES.bsPlant, s = v.flip ? -1 : 1, x1 = View.strikeAt(a).x + View.hipsOf(v, P), mark = c => P[c] + (x1 - v.x) * s;
+      const foot = k => { const c = k - Math.floor(k), n = 18 / IK_STEP; if (c < n) return { x: 9 - IK_STEP * c, up: 0 }; const u = (c - n) / (1 - n); return { x: -9 + 18 * smooth(u) - 5 * Math.sin(Math.PI * Math.min(1, u * 1.6)), up: 8 * Math.sin(Math.PI * Math.pow(u, 0.75)) }; };
+      const A = foot(along / IK_STEP), B = foot(along / IK_STEP + 0.5), gone = 1 - p.rn;
+      const put = (c, cy, q, w) => { const on = smooth(clamp(w, 0, 1)), d0 = Math.abs(mark(c) - q.x); p[c] = lerp(q.x, mark(c), on); p[cy] = q.up * (1 - on) + Math.sin(Math.PI * on) * Math.min(4, 1 + 0.3 * d0); };
+      put('ff', 'ffy', { x: A.x + 2, up: A.up }, gone * 1.8); put('fb', 'fby', B, (gone - 0.25) * 1.6);
+      p.drop += 1.6 * Math.cos((along / IK_STEP * 2) % 1 * TAU) * p.rn;
+      if (gone * 1.8 >= 1 && v.ikPlantA !== a) { v.ikPlantA = a; Sfx.play('ikStep'); Fx.dust({ x: v.x + dir * 12, y: v.y, dir: -dir, n: 3, t0: t }); }          // (the front foot down)
+      v.ikStepN = null;
+    } else if (p.rn > 0.02) {
       const along = p.fl > 0.5 ? d : 400 - d; ikRun(p, along, clamp(p.rn, 0, 1));
       const n = Math.floor(along / IK_STEP * 2);
       if (v.ikStepN != null && n !== v.ikStepN && p.rn > 0.6) { Sfx.play('ikStep'); Fx.dust({ x: v.x + (p.fl > 0.5 ? dir : -dir) * 8, y: v.y, dir: p.fl > 0.5 ? -dir : dir, n: 2, t0: t }); }

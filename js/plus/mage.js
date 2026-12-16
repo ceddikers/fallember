@@ -1150,3 +1150,84 @@ if (typeof document !== 'undefined' && typeof MageFx !== 'undefined' && typeof A
   MageFx.land = function (V, e) { land0.call(this, V, e); if (OWN[e.act.id]) OWN[e.act.id].land(V, e); };
   MageFx.drawFx = function (q, t, V) { draw0.call(this, q, t, V); HB.draw(q, t, V); CS.draw(q, t, V); };
 })();
+
+// (plan 60, 2026-12-16) the rework (Ash's, then Simon's) for Sophie. Every cast was a snap: the hand went out in 0.04 s,
+// one drawing. Now each cast takes 0.08 s, drawn 60 times a second, and her body goes first: her hips (the drop into
+// her lunge or up out of it), then her shoulders and head, then the hand and the grimoire last, the hand curving out on
+// a wide throw. So she puts herself behind each spell before it leaves her hand. Her legs are drawn whole (standing or
+// in a lunge), so her weight shows in her hips and shoulders, not her feet. Each press keeps the shape it was given
+// (the spell's direction), and when each lands is unchanged. ?kit=old shows the old version.
+if (typeof ANIM59 !== 'undefined' && ANIM59) (() => {
+  const P = MAGE_POSES;
+  const mageStroke = (from, to, t) => {
+    const hip = smooth(Math.min(1, 1.26 * t)), chest = smooth(t), hand = Math.pow(t, 1.42), p = poseMix(from, to, t * t);
+    const set = (keys, x) => { for (const k of keys) if (from[k] !== undefined && to[k] !== undefined) p[k] = lerp(from[k], to[k], x); };
+    set(['drop'], hip); set(['lean', 'tip'], chest);
+    set(['rEx', 'rEy', 'rHx', 'rHy', 'lEx', 'lEy', 'lHx', 'lHy', 'bx', 'by', 'br'], hand);
+    // a long throw of the free hand swings out and up on the way, not straight across
+    const d = Math.hypot((to.lHx || 0) - (from.lHx || 0), (to.lHy || 0) - (from.lHy || 0)), arc = Math.sin(Math.PI * hand) * Math.min(1, d / 16);
+    p.lHy -= 2.5 * arc; p.lHx += 1.5 * arc; p.lEy -= 1.2 * arc;
+    return p;
+  };
+  // (plan 61) everything else she does: her hips first, then her shoulders and head, her arms, and the grimoire last
+  const mageFlow = (from, to, u, k) => {
+    const e = k && k.ease === 'out' ? x => x * (2 - x) : k && k.ease === 'lin' ? x => x : smooth, c = x => e(clamp(x, 0, 1)), p = poseMix(from, to, c(u));
+    const set = (keys, x) => { for (const q of keys) if (from[q] !== undefined && to[q] !== undefined) p[q] = lerp(from[q], to[q], x); };
+    set(['drop'], c(u * 1.25)); set(['lean', 'tip'], c(u * 1.1 - 0.02));
+    set(['rEx', 'rEy', 'rHx', 'rHy', 'lEx', 'lEy', 'lHx', 'lHy'], c((u - 0.08) / 0.92)); set(['bx', 'by', 'br'], c((u - 0.14) / 0.86));
+    return p;
+  };
+  Object.defineProperty(P, '_blend', { value: (from, to, u, k) => k.ease === 'in' ? mageStroke(from, to, u) : mageFlow(from, to, u, k) });
+  Object.defineProperty(P, '_who', { value: 'mage' });
+  ART.mage.hz = 60;
+  castRetime('mage', { want: () => 0.08 });
+  // (plan 61) her weight behind a throw. Where a cast drives the free hand forward at them (3 px or more), she gathers
+  // a pixel back before it and puts her shoulders a pixel further into it (most leant only 1 px from one to the other).
+  // Casts thrown up or round keep the lean they were given. Each pose once, however many moves use it.
+  const back = new Set(), into = new Set();
+  for (const id in MOVES) {
+    const m = MOVES[id];
+    if (!m || m.who !== 'mage' || m.pair || !m.blows) continue;
+    for (const b of m.blows) {
+      const K = b.keys || [], i = K.findIndex(k => k[0] === 0 && k[3] === 'in');
+      if (i < 1) continue;
+      const A = P[K[i - 1][1]], H = P[K[i][1]];
+      if (!A || !H || H.lHx - A.lHx < 3 || H.lHy - A.lHy < -8) continue;
+      back.add(K[i - 1][1]); into.add(K[i][1]);
+    }
+  }
+  for (const n of back) if (!into.has(n)) P[n].lean -= 1;
+  for (const n of into) if (!back.has(n)) P[n].lean = Math.min(6, P[n].lean + 1);
+  // (plan 61) her legs are two drawings: standing, or a lunge once her hips are down 2.5 (js/mage.js). A quick pose
+  // that dipped across that line between two poses on the other side swapped the legs and straight back within a few
+  // frames (Wisp Bolts, Spiral Weave, Rime Spiral, Tide Hymn). Such a pose now keeps the legs its neighbours have:
+  // a copy of it with its hips just on their side of the line.
+  const LUNGE = 2.5, side = n => (P[n] && P[n].drop || 0) >= LUNGE;
+  const keep = (n, on) => {
+    const id = n + (on ? '_lg' : '_st');
+    if (!P[id]) P[id] = Object.assign({}, P[n], { drop: on ? LUNGE : LUNGE - 0.1 });
+    return id;
+  };
+  // run once every move is loaded (the pair moves load after this file): js/paircharge.js calls it at its end
+  window.mageLegsSteady = () => { for (const id in MOVES) {
+    const m = MOVES[id];
+    if (!m || !m.blows) continue;
+    const tracks = [];
+    if (m.who === 'mage') {
+      const T = [], end = m.blows[m.blows.length - 1].at || 0;
+      for (const [i, k] of (m.lead || []).entries()) T.push({ t: k[0], A: m.lead, i });
+      for (const b of m.blows) for (const [i, k] of (b.keys || []).entries()) T.push({ t: (b.at || 0) + k[0], A: b.keys, i });
+      for (const [i, k] of (m.tail || []).entries()) T.push({ t: end + k[0], A: m.tail, i });
+      tracks.push(T);
+    }
+    if (m.pair && m.pair.who === 'mage' && Array.isArray(m.pair.keys)) tracks.push(m.pair.keys.map((k, i) => ({ t: k[0], A: m.pair.keys, i })));
+    for (const T of tracks) {
+      T.sort((a, b) => a.t - b.t);
+      for (let j = 1; j + 1 < T.length; j++) {
+        const a = T[j - 1], k = T[j], b = T[j + 1], pa = a.A[a.i][1], pk = k.A[k.i][1], pb = b.A[b.i][1];
+        if (!P[pk] || side(pa) !== side(pb) || side(pk) === side(pa) || b.t - a.t > 0.36) continue;
+        k.A[k.i] = [k.A[k.i][0], keep(pk, side(pa)), ...k.A[k.i].slice(2)];
+      }
+    }
+  } };
+})();

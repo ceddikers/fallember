@@ -173,7 +173,9 @@ RunUI.t0 = -9;
 if (Q.has('sel')) RunUI.sel = +Q.get('sel');
 if (Q.has('town')) {
   Town.slot = Q.get('slot') || 'weapon'; Town.from = Q.get('from') || 'forge';
+  if (Q.has('who')) Town.who = Q.get('who');          // (plan 58) &town=art&who=duelist: that fighter's Skills page
   if (Q.get('town') === 'home') Town.home(); else Town.open(Q.get('town'));
+  if (Q.has('who')) { Bank.who = Q.get('who'); if (Town.mode === 'kit') G2.enterTab(Town); }
   Town.t0 = -9;
   if (Q.has('sel')) Town.sel = +Q.get('sel');
   if (Q.has('arm')) Town.arm = Town.rows()[Town.sel].piece.uid;

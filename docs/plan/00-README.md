@@ -34,6 +34,7 @@ Sorted 2026-12-11. Status is as of that day.
 | 51-the-secret-boss | The hardest boss in the game, for area 3: a stranger who fights with their hands in their pockets and stops holding back over four forms. Designed 2026-12-13 and begun the same day: look A picked, all three last forms used as three weapon shapes; step 1 (the body in form 1) built, verdict pending **Every step is built (2026-12-15); verdicts are pending.** |
 | 56-three-more-secret-bosses | One more optional boss for each area: the Dealer (area 1 act 1, the pot and the Showdown), the Outrider (area 2 act 1, a rider and her horse as two targets, the gait) and the Magistrate (area 3 act 2, a law each round that binds both sides). Designed in full 2026-12-15; the user said build it. Step 0 decided ("C A B"). Step 1, the Dealer's body, filmed 2026-12-15, waiting on a verdict |
 | 57-hero-finishers | One more hit, in slow motion, on the end of each of the hero's attacks when every press is clean. Built 2026-12-15 for eleven moves, waiting on the user's verdict |
+| 58-clean-payoffs | A moment of their own for Simon, Sophie, Tess and Celestia when every press of a move is clean, and clearer builder/spender words in Simon's skill menus. Written and started 2026-12-16 at the user's request |
 
 ## Done (in done/)
 | Plan | What it was |

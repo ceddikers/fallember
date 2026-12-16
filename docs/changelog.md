@@ -4,6 +4,102 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="old-war-2026-12-16"></a>
+## The master's test: the Old War (2026-12-16)
+
+The user: "the master was deadly as a young fighter and the moves need to show that, and i want him to start as the normal
+mode and instead of bulky transition i want him to do the going to the past after an epic cutscene then fight with his
+deadly relentless self", then "really research what to make, build a plan and then execute". Waiting on a verdict.
+
+- At half health he stops and the fight goes back into his past: the yard fades to old brown, he walks toward the party
+  getting younger with each step, his wooden sword snaps, he pulls a real one out of the ground and the yard breaks open
+  onto the pass under the wound.
+- The young him: Gone (the cut opens when his sword clicks home), Through the Line, Spear, Ten Steps, Shield and Under the
+  Arrows. Block a blow badly and he cuts that fighter again at once. Block a whole move clean and his next turn comes later.
+- At 40% the ones who held the pass with him stand in front of each fighter; at 30% The Pass: the horde comes down the
+  mountain and one cut goes through it and through each of the party in turn. Then the yard comes back.
+- The big muscled second form is gone.
+- Balance: about half won at 70% timing.
+
+What to check: the scene's pace, whether each young move can be read the first time, and whether the pass looks right
+behind the fighters.
+
+Second round, after "looking good but the map makes it so that the characters are standing not on the ground, so fix the
+backdrop and make the moves more stylish and the transition way cooler":
+- The pass is repainted with its floor starting where the stage's floor starts, so the fighters stand on the mud. The road
+  comes out of the gap between the party and him, with ruts, stones, dry grass, stuck weapons and puddles that show the wound.
+- Going Back: black bars close in, the yard flickers like old film, flashes of the pass break in on the drum beats, each
+  step leaves his older body standing behind him to crumble into ash, the snap and the pull each get a negative frame, and
+  the yard burns away from his feet like an old photograph, with ash blown across the screen. His steps now really carry
+  him toward the party.
+- His cuts leave a thin line through the one he hits that holds a beat and then opens. Gone draws one line across the stage
+  that flares when the sword clicks home, with the stage dimmed until then. Through the Line opens all its cuts again at
+  the end. Ten Steps leaves its lines round them and ends on a cross. The Shield's hit and The Pass get a negative frame.
+  The volley in Under the Arrows is seen going up and over first. The spear leaves a streak. The Five glint together.
+- Balance unchanged: 49/100 won at 70% timing.
+
+Third round: "i want the battlefield to have swords in the ground that look like decoration but he actually pulls them up
+dramatically and uses them during moves", and "the moment he starts using the swords in the ground should be a big like
+'oh my god it isnt a decoration?' moment":
+- Nine swords stand in the ground of the pass among the fighters. Spear is now Thrown Sword: he walks to one, pulls it
+  out, throws it through two of them, and it sticks in the ground where it
+  lands. New move, Swords in the Ground: from sword to sword, one thrown at each fighter. The field changes as the fight goes.
+- (Reveal scene and its bigger version taken out: "noo that's not what i want at all like i want him to pick it up
+  nonchalantly ... im imaginging someone with long, slow and calculated movements that knows the battlefield".)
+  The sword moves are slow now. Each pull: four slow steps to the sword (1.3 s), he reaches down for it without looking,
+  draws it up in one easy pull with a quiet scrape, lets it hang point-down at his side, then throws. Afterwards he walks
+  back to his place at the same pace. The first sword he picks up in a fight, the camera follows him over to it and stays
+  close while he pulls it up. Thrown Sword no longer comes in after the throw (the throws hit harder instead); Swords in
+  the Ground is two throws, 3.7 s apart, and he picks swords away from the edges of the screen.
+- Balance after: 54/100 won at 70% timing (8 at 60%, 79 at 80%).
+
+Fourth round, the whole fight: "i mean like this entire fight but especially as a young solider, the impact of each
+seemingly weak swing should shock the player", and "... the aftershock of the punch creates a giant crater":
+- Both of him walk in and back at an unhurried pace (the old him: six steps over 1.6 s each way; the young him walks in
+  to Line, Ten Steps, Under the Arrows and Relentless instead of dashing, and walks home). Shield is a slow advance behind
+  the shield. Wind-ups are small: a new raiseS / lowBackS for the old him, ySlashLoadS for the young.
+- The shock, on every blow of his that lands or is blocked (not dodges, not the arrows): contact holds a beat longer,
+  then a deep boom, a hard shake and a camera knock; a crater punched into the ground behind them (wider for heavier
+  blows, up to about 150 px across) with cracks running out of it, a wall of dust blasted away from him, rocks thrown up,
+  streaks of air torn out past them, and they are shoved back further. Heavy blows that land also flash. Craters stay
+  about nine seconds. Gone's pass and the sword throws keep their own timing.
+- Balance unchanged: 54/100 won at 70% timing.
+- Then: "no like the cool effect where he does the attack and the like SIDE effect a second later it appears like the
+  after shock". The blow now lands small (half the usual shake, no extra hold). 0.95 s later (MY_AFTER) the aftershock
+  goes off by itself: the air rushes in to the spot, then the boom, the crater, the dust blast, the shake, and they are
+  thrown back a second time. In a string of blows the aftershocks follow one after another behind his cuts, often while
+  he is already walking away.
+- Then: "i guess i didnt mean a real crater but just like the effect of a really strong hit despite looking weak". The
+  crater, cracks and delayed aftershock are out. Now on contact: a held beat, a boom under a crack, rings of air thrown
+  off the blow and on out behind them (myPress), air streaks (myWake), a hard jolt, driven back far; 0.22 s later the
+  wind of it rolls dust away behind them (myBlast). A new design for the whole fight is in plan 53 section 0b, waiting.
+- Rebuilt (the user: "yeah rebuild entirely"). Teacher: Tap, Mind Your Feet and Behind You replace Basics and Footwork.
+  Young him: The Click replaces Gone, One Line replaces Through the Line (one pass, even beat), The Point replaces Shield.
+  Warnings under each move, picker odds and "Again." now default to Tap. Balance 22 / 46 / 90 at 60 / 70 / 80%.
+
+## Natural finisher swings, a moment for every clean move, and Simon's builders and spenders (2026-12-16)
+
+The user: "i want you to fix the final slow mo hits we added to Ash so that the sword swings look natural cause a lot of them
+are weirdly angled", then "yeah id like them to get those satisfying moments, and please make simon's skill menu easier to
+understand what is a builder and spender but keep it not AI written". Waiting on a verdict.
+
+- **Ash's finishers (js/herofin.js):** 9 of 11 had the blade pointing out of the screen or the tip through the floor at the hit.
+  Each pose now sets the blade's aim toward the enemy (`aim()`), so cuts stay upright and the tip clears the floor. Heartfire
+  goes over his head. tools/fincheck.html draws every finisher's poses frame by frame.
+- **Plan 58, clean payoffs** (js/payoff*.js): when every press of a move is clean, the move ends with a moment. Nothing changes
+  a number; not on ultimates, pair moves, items or the winning blow.
+  - Simon: builders ripple the Marks above the enemy and his salute glints gold; Feint and Estoc leave a gold line off the
+    point; spenders end with a flick and gold pops.
+  - Sophie: one sign per key stands round the target, flares, folds in and bursts in her element; her book flashes; a rising
+    chord.
+  - Tess: slow-mo as the last arrow lands, then a pin of light in the enemy. Moves with their own slow-mo just get the pin.
+  - Celestia: a full bell chord in the song's key and a column of light on whoever the song was for.
+- **Simon's menus:** rows say BUILDS MARKS / SPENDS MARKS in the fight menu, and BUILDS / SPENDS / BOTH in the Skills page, each
+  in its own colour; the skill card opens with one plain line on what the move does with Marks.
+
+Not checked: the new sounds by ear; Tess's arrow is rarely caught in flight because her arrows fly 0.05 s; Celestia's column
+may want to be softer.
+
 <a id="sophie-sfx-2026-12-16"></a>
 ## Sound effects for Sophie's spells (2026-12-16)
 

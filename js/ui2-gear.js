@@ -420,7 +420,11 @@ const G2 = {
           uiText(M.name, tx, mid, { color: on ? '#ffffff' : e.ult ? '#ffd08a' : col ? CREAM : HY.body });
           const tag = M.ult ? 'ULTIMATE' : M.cost + ' FOCUS';
           uiText(tag, rx + W - 6, mid, { color: on ? HOT[0] : HY.dim, align: 'right', track: 1 });
-          const fk = 'art.' + who + '.' + e.id; if (Fresh.is(fk)) Fresh.draw(rx + W - 12 - uiTextW(tag, { track: 1 }), mid); if (on) Fresh.look(fk);
+          // (plan 58) Simon's: whether it builds Marks or spends them, in its own colour, before the cost
+          const ro = M.who === 'duelist' && !M.ult ? markRole(M) : '', rw = ro ? { build: 'BUILDS', spend: 'SPENDS', both: 'BOTH' }[ro] : '';
+          const tw = uiTextW(tag, { track: 1 }) + (rw ? uiTextW(rw, { track: 1 }) + 10 : 0);
+          if (rw) uiText(rw, rx + W - 16 - uiTextW(tag, { track: 1 }), mid, { color: MARK_ROLE_COL[ro], align: 'right', track: 1 });
+          const fk = 'art.' + who + '.' + e.id; if (Fresh.is(fk)) Fresh.draw(rx + W - 12 - tw, mid); if (on) Fresh.look(fk);
           g.restore();
         }
         // where a dragged skill would land: the slot under the cursor glows
@@ -447,7 +451,10 @@ const G2 = {
       const M = MOVES[sel.id];
       txt(g, M.name.toUpperCase(), x + 18, by + 8, 2, CREAM, { outline: INK });
       uiText(M.ult ? 'ULTIMATE' : M.cost + ' FOCUS', x + bw - 16, by + 16, { color: HOT[1], align: 'right', track: 1 });
-      let ty = uiWrap(M.hint || '', x + 18, by + 40, bw - 40, { color: HY.body });
+      let ty = by + 40;
+      const ml = M.who === 'duelist' && !M.ult ? markLine(M) : '';          // (plan 58) builder or spender, first
+      if (ml) ty = uiWrap(ml, x + 18, ty, bw - 40, { color: MARK_ROLE_COL[markRole(M)] }) + 1;
+      ty = uiWrap(M.hint || '', x + 18, ty, bw - 40, { color: HY.body });
       if (M.note) ty = uiWrap(M.note, x + 18, ty + 1, bw - 40, { color: HY.gold });
       // (2026-12-12) her Echoes: what it leaves beside the name, what it consumes under the rest
       const ex = x + 18 + bigText(M.name.toUpperCase(), 2, CREAM, { outline: INK }).tw + 16;

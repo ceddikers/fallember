@@ -254,10 +254,15 @@ function cmdList(rows, at, sel, selT, openAge) {
     const inK = back(openAge - 0.08 - i * 0.035, 0.3);
     return [at.x + i * (at.stag || 0) - (1 - inK) * 240 * side, at.y + i * at.step + (sel >= 0 && i > sel ? push : 0) - (sel >= 0 && i < sel ? 3 : 0)];
   };
-  const tagW = m => (m.tag ? uiTextW(m.tag) + 14 : 0);
+  const tagW = m => (m.tag ? uiTextW(m.tag) + 14 : 0) + (m.pip ? 12 : 0);
+  // (2026-12-16) a row's pip: a small diamond in a colour, left of its tag (Simon's Mark builders and spenders)
+  const pip = (m, rx, cy, dim) => { if (!m.pip) return; const px0 = Math.round(rx - (m.tag ? uiTextW(m.tag) + 6 : 0) - 4), c = dim ? '#5a4a46' : m.pip;
+    LG.fillStyle = COAL[0]; for (let d = -4; d <= 4; d++) { const k = 4 - Math.abs(d); LG.fillRect(px0 - k, Math.round(cy) + d, 2 * k + 1, 1); }
+    LG.fillStyle = c; for (let d = -3; d <= 3; d++) { const k = 3 - Math.abs(d); LG.fillRect(px0 - k, Math.round(cy) + d, 2 * k + 1, 1); }
+    LG.fillStyle = '#ffffff'; if (!dim) LG.fillRect(px0 - 1, Math.round(cy) - 2, 1, 1); };
   rows.forEach((m, i) => {
     if (i === sel) return;
-    const [x, y] = place(i), T = bigText(m.k, n, m.dim ? '#6a5a54' : '#cbb9a6', { outline: COAL[0] }), w = Math.max(at.minW || 0, T.tw + 34 + tagW(m));
+    const [x, y] = place(i), T = bigText(m.k, n, m.dim ? '#6a5a54' : m.col || '#cbb9a6', { outline: COAL[0] }), w = Math.max(at.minW || 0, T.tw + 34 + tagW(m));
     const bx = side > 0 ? x : x + (at.w || 150) - w;
     if (at.get) hit(bx, y + Math.round((bx + w / 2 - at.x) * (at.slope || 0)) - 2, w, Math.max(rowH, at.step - 2), () => steer(at.get, i, at.key), { id: 'row' + i + UIK.name });
     slab(LG, bx, y, w, rowH, 8, '#191213');
@@ -266,6 +271,7 @@ function cmdList(rows, at, sel, selT, openAge) {
     else { LG.fillStyle = m.dim ? '#3a2a26' : HOT[3]; LG.fillRect(Math.round(bx + 8), y + 6, 2, rowH - 12); }
     drawT(LG, T, bx + 18, y + Math.round((rowH - T.th) / 2));
     if (m.tag) small(LG, m.tag, bx + w - 10, y + rowH - 4, { color: HOT[2], align: 'right' });
+    pip(m, bx + w - 10, y + rowH / 2, m.dim);
   });
   if (sel >= 0 && rows[sel] && !at.hideSel) {
     const m = at.selTag === false ? Object.assign({}, rows[sel], { tag: '' }) : rows[sel], age = t - selT, kk = back(age, 0.3, 1.4), [x0, y0] = place(sel);
@@ -284,9 +290,10 @@ function cmdList(rows, at, sel, selT, openAge) {
     // the ember mark at the hilt end
     if (m.num) small(LG, m.num, bx + (m.num.length > 1 ? 6 : 10), y + Math.round(h2 / 2) + 3, { color: HOT[1] });
     else { const mx = Math.round(bx + 12), my = Math.round(y + h2 / 2 - 1), f = 0.6 + Math.sin(t * 6) * 0.4; LG.fillStyle = f > 0.5 ? HOT[1] : HOT[2]; LG.fillRect(mx - 1, my - 3, 3, 7); LG.fillRect(mx - 3, my - 1, 7, 3); LG.fillStyle = HOT[0]; LG.fillRect(mx, my, 1, 1); }
-    popWord(LG, m.k, bx + 22, y + Math.round((h2 - 3 - 10 * n2) / 2), n2, age, HOT[0], null, { outline: HOT[4] });
+    popWord(LG, m.k, bx + 22, y + Math.round((h2 - 3 - 10 * n2) / 2), n2, age, m.col || HOT[0], null, { outline: HOT[4] });
     const save = UI.g; UI.g = LG; uiTrail(bx - 6, y + h2 + 6, Math.round(w * 0.8), ease(age, 0.2)); UI.g = save;
     if (m.tag) small(LG, m.tag, bx + w - 6, y + h2 - 6, { color: HOT[1], align: 'right' });
+    pip(m, bx + w - 6, y + h2 - 9, m.dim);
     tip = { x: side > 0 ? bx + w + 6 : bx, y: y + h2 / 2, box: { x: bx, y: y + Math.round((bx + w / 2 - at.x) * (at.slope || 0)), w, h: h2, n: n2 } };
   }
   shearBlit(LC, at.slope || 0, at.x);

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Master: the Old War stills</title>
+<style>html, body { margin: 0; background: #05040a; } canvas { display: block; } #game { display: none; }</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+<script src="../js/core.js"></script>
+<script>Store.canWrite = false;          // (a look page: never touches the save)</script>
+<script src="../js/pix.js"></script>
+<script src="../js/gc/hunter.js"></script>
+<script src="../js/lens.js"></script>
+<script src="../js/names.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/uikit.js"></script>
+<script src="../js/portraits-data.js"></script>
+<script src="../js/portraits-bust.js"></script><script src="../js/art2-data.js"></script>
+<script src="../js/logo-data.js"></script>
+<script src="../js/portraits.js"></script>
+<script src="../js/sfx.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/songs/title.js"></script>
+<script src="../js/songs/street.js"></script>
+<script src="../js/songs/road.js"></script>
+<script src="../js/songs/fight.js"></script>
+<script src="../js/songs/boss.js"></script>
+<script src="../js/songs/won.js"></script>
+<script src="../js/songs/stops.js"></script>
+<script src="../js/music.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/fieldlight.js?v=0.63.0"></script>
+<script src="../js/fields.js?v=0.63.0"></script>
+<script src="../js/fields2.js?v=0.63.0"></script>
+<script src="../js/fields-lit.js?v=0.63.0"></script>
+<script src="../js/fields-anim.js?v=0.63.0"></script>
+<script src="../js/fields-lit-a.js?v=0.63.0"></script>
+<script src="../js/fields-lit-b.js?v=0.63.0"></script>
+<script src="../js/fields-ridge.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/skillfx.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/moves.js"></script>
+<script src="../js/items.js"></script>
+<script src="../js/gear.js"></script>
+<script src="../js/weapons.js"></script>
+<script src="../js/weapons-ash.js"></script>
+<script src="../js/run.js"></script>
+<script src="../js/itemicons.js"></script>
+<script src="../js/runmap.js"></script>
+<script src="../js/boonicons.js"></script>
+<script src="../js/town.js"></script>
+<script src="../js/street.js"></script>
+<script src="../js/keepers.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/hero-gc.js"></script>
+<script src="../js/mage.js"></script>
+<script src="../js/magefx.js"></script>
+<script src="../js/cast.js"></script>
+<script src="../js/duelist.js"></script>
+<script src="../js/archer.js"></script>
+<script src="../js/healer.js"></script>
+<script src="../js/partyfx.js"></script>
+<script src="../js/victory.js"></script>
+<script src="../js/golem.js"></script>
+<script src="../js/tusker.js"></script>
+<script src="../js/duskwing.js"></script>
+<script src="../js/monsters-gc.js"></script>
+<script src="../js/wyvern.js"></script>
+<script src="../js/party-moves.js"></script>
+<script src="../js/arts.js"></script>
+<script src="../js/levels.js"></script>
+<script src="../js/plus/hero.js"></script>
+<script src="../js/plus/mage.js"></script>
+<script src="../js/plus/duelist.js"></script>
+<script src="../js/plus/archer.js"></script>
+<script src="../js/plus/archer-lore.js"></script>
+<script src="../js/plus/healer.js"></script>
+<script src="../js/view.js"></script>
+<script src="../js/echofx.js"></script>
+<script src="../js/glossary.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/ui2-town.js"></script>
+<script src="../js/ui2-gear.js"></script>
+<script src="../js/ui2-craft.js"></script>
+<script src="../js/ui2-run.js"></script>
+<script src="../js/ui2-fight.js"></script>
+<script src="../js/ui2-words.js"></script>
+<script src="../js/shellbeast-moves.js"></script>
+<script src="../js/shellbeast.js"></script>
+<!-- (more moves, Rival and Hunter) act 2's stand-ins, before the foes as in index.html: kinds=rival, kinds=hunter -->
+<script src="../js/act2.js"></script>
+<script src="../js/foes/shellback-moves.js"></script>
+<script src="../js/foes/shellback.js"></script>
+<script src="../js/foes/rockjaw-moves.js"></script>
+<script src="../js/foes/rockjaw.js"></script>
+<script src="../js/foes/stag-moves.js"></script>
+<script src="../js/foes/stag.js"></script>
+<script src="../js/foes/stag2-moves.js"></script>
+<script src="../js/foes/stag2-fx.js"></script>
+<script src="../js/foes/fogfang-moves.js"></script>
+<script src="../js/foes/fogfang.js"></script>
+<script src="../js/foes/stalker-moves.js"></script>
+<script src="../js/foes/stalker.js"></script>
+<script src="../js/foes/moth-moves.js"></script>
+<script src="../js/foes/moth.js"></script>
+<script src="../js/foes/crawler-moves.js"></script>
+<script src="../js/foes/crawler.js"></script>
+<script src="../js/foes/jackal-moves.js"></script>
+<script src="../js/foes/jackal.js"></script>
+<script src="../js/foes/beetle-moves.js"></script>
+<script src="../js/foes/beetle.js"></script>
+<script src="../js/foes/kite-moves.js"></script>
+<script src="../js/foes/kite.js"></script>
+<script src="../js/foes/ram-moves.js"></script>
+<script src="../js/foes/ram.js"></script>
+<script src="../js/foes/whelp-moves.js"></script>
+<script src="../js/foes/whelp.js"></script>
+<script src="../js/foes/bearer-moves.js"></script>
+<script src="../js/foes/bearer.js"></script>
+<script src="../js/foes/roof-moves.js"></script>
+<script src="../js/foes/roof.js"></script>
+<script src="../js/foes/learn-moves.js"></script>
+<script src="../js/foes/learn.js"></script>
+<script src="../js/foes/warden-moves.js"></script>
+<script src="../js/foes/warden.js"></script>
+<script src="../js/foes/warden2-moves.js"></script>
+<script src="../js/foes/warden2-fx.js"></script>
+<script src="../js/foes/stranger-moves.js"></script>
+<script src="../js/foes/stranger.js"></script>
+<script src="../js/foes/stranger2-moves.js"></script>
+<script src="../js/foes/stranger2-fx.js"></script>
+<script src="../js/foes/more-moves.js"></script>
+<script src="../js/foes/more.js"></script>
+<script src="../js/foes/hunter-moves.js"></script>
+<script src="../js/foes/hunter.js"></script>
+<script src="../js/foes/rival-moves.js"></script>
+<script src="../js/foes/rival.js"></script>
+<script src="../js/foes/sable-moves.js"></script>
+<script src="../js/foes/sable.js"></script>
+<script src="../js/foes/sable-fx.js"></script>
+<script src="../js/foes/bearer2-moves.js"></script>
+<script src="../js/foes/bearer2-fx.js"></script>
+<script src="../js/foes/sackhead-moves.js"></script>
+<script src="../js/foes/sackhead.js"></script>
+<script src="../js/foes/quarryox-moves.js"></script>
+<script src="../js/foes/quarryox.js"></script>
+<script src="../js/foes/miller-moves.js"></script>
+<script src="../js/foes/miller.js"></script>
+<script src="../js/foes/ogre-moves.js"></script>
+<script src="../js/foes/ogre.js"></script>
+<script src="../js/foes/volley-moves.js"></script>
+<script src="../js/foes/volley.js"></script>
+<script src="../js/foes/tuskdirt-moves.js"></script>
+<script src="../js/foes/tuskdirt.js"></script>
+<script src="../js/foes/ashwalker-moves.js"></script>
+<script src="../js/foes/ashwalker.js"></script>
+<script src="../js/foes/master.js"></script>
+<script src="../js/foes/master-big.js"></script>
+<script>
+'use strict';
+// Plan 53 section 0, step 0: still frames of the Old War redesign, for approval. ?f=1..5
+//  1 the young him beside the old   2 the yard breaking into a memory (First Rank)   3 the Five at the Pass
+//  4 the change to his prime   5 The Pass: the horde and the cut
+// Shot by tools/mkwar53.py. Nothing here is the game's: the moves are built later from what is approved.
+window.removeEventListener('load', boot);
+Store.canWrite = false;
+window.onerror = (m, f, l) => { const e = document.createElement('pre'); e.id = 'err'; e.textContent = m + ' @' + l; document.body.appendChild(e); };
+const Q = new URLSearchParams(location.search), FR = +(Q.get('f') || 1), c = document.getElementById('game'), g = App.ctx = c.getContext('2d');
+App.canvas = c; view.s = 1; view.ox = 0; view.oy = 0; App.noHud = true;
+const MX = 452;
+const def = withParty({ name: 'The Master', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'master', x: MX, y: FIGHT_Y }] }, [{ kind: 'mage' }, { kind: 'duelist' }], []);
+const F = App.F = makeFight(def, { seed: 1, windows: 'normal' });
+F.units.forEach(u => { u.next = 1e9; });
+Stage.use('yard'); View.reset(F); Fx.clear(); View.camera = () => null;
+while (F.t < 1.2) { F.step(); App.wall = F.t; View.update(F.t); }
+const hs = F.units.filter(u => u.side === 'hero');
+const ART2 = () => g.setTransform(2, 0, 0, 2, 0, 0);
+
+// ---- his body, old or young, any pose, any sword
+const OLD = { pal: MASTER_K.pal, head: MASTER_K.head, ramps: MASTER_K.ramps };
+const YHEAD = JSON.parse(JSON.stringify(KEEPER_MASTER.head));
+for (const k of ['SE', 'E', 'S']) { const h = YHEAD[k];          // (no beard: the rows under the mouth become a jaw)
+  h[13] = k === 'S' ? '.....aSSSSSSa...' : k === 'E' ? '.......aasSSSS..' : '......aasSSSS...';
+  h[14] = k === 'S' ? '......aaSSaa....' : k === 'E' ? '........aasSs...' : '.......aasSs....';
+  h[15] = k === 'E' ? '.........aa.....' : '........aa......'; h[16] = h[17] = '................'; }
+const HAIR = {
+  young: { 1: '#0e0a10', 2: '#1c1620', 3: '#2c2430', 4: '#463c4c', 5: '#62566a', w: '#8a2a20' },
+  brown: { 1: '#2a1a10', 2: '#4a2e1a', 3: '#6a4428', 4: '#8a5e3a', 5: '#a87a50', w: '#2a2230' },
+  red:   { 1: '#3a1410', 2: '#5e2218', 3: '#82341e', 4: '#a84c2a', 5: '#c86a3c', w: '#2a2230' },
+};
+const STEEL = ['#3e424c', '#7e8490', '#bcc2cc', '#eef2f6'];
+function body(pose, o = {}) {
+  const st = {};
+  MASTER_K.pal = o.hair ? Object.assign({}, OLD.pal, HAIR[o.hair]) : OLD.pal;
+  MASTER_K.head = o.hair ? YHEAD : OLD.head;
+  MASTER_K.ramps = o.steel ? Object.assign({}, OLD.ramps, { wood: STEEL }) : OLD.ramps;
+  MASTER_K.chars = null; MASTER_K.R = null;
+  ART.master.draw(Object.assign({}, MASTER_POSES[pose], o.p || {}), st, { tint: o.tint });
+  MASTER_K.pal = OLD.pal; MASTER_K.head = OLD.head; MASTER_K.ramps = OLD.ramps; MASTER_K.chars = null; MASTER_K.R = null;
+  return st;
+}
+const put = (st, x, y, o = {}) => { ART2(); sprDraw(g, st, x, y, o); };
+// any other art in a pose, flat in one colour (the beasts in the haze)
+function other(art, o = {}) {
+  const A = ART[art], st = {}, p = Object.assign({}, A.poses[o.pose || A.rest]);
+  if (A.idle) try { A.idle(p, 0.4, 1, {}); } catch (e) {}
+  A.draw(p, st, { tint: o.tint });
+  return st;
+}
+
+// ---- the faded picture: everything in a rect turned to old brown, with grain (device pixels)
+function fade(x, y, w, h, k = 1, mask) {
+  ART2(); const M = g.getTransform(); g.setTransform(1, 0, 0, 1, 0, 0);
+  const X = Math.round(x * 2), Y = Math.round(y * 2), W = Math.round(w * 2), H = Math.round(h * 2);
+  const im = g.getImageData(X, Y, W, H), d = im.data; let s = 7;
+  for (let i = 0; i < d.length; i += 4) {
+    const px = (i / 4) % W, py = Math.floor(i / 4 / W);
+    const m = mask ? mask((X + px) / 2, (Y + py) / 2) : 1; if (m <= 0) continue;
+    s = (s * 1103515245 + 12345) & 0x7fffffff; const n = ((s >> 8) % 23) - 11;
+    const L = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+    const r = Math.min(255, L * 1.08 + 34 + n), gg = Math.min(255, L * 0.9 + 18 + n), b = Math.min(255, L * 0.66 + 4 + n);
+    const kk = k * m; d[i] += (r - d[i]) * kk; d[i + 1] += (gg - d[i + 1]) * kk; d[i + 2] += (b - d[i + 2]) * kk;
+  }
+  g.putImageData(im, X, Y); g.setTransform(M);
+}
+
+// ---- the battlefield at the pass, painted in art pixels
+function rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+// a smooth ridge line: a few sine waves of random phase, plus fine crags
+function ridgeY(seed, y, amp) { const r = rnd(seed), P = [0, 1, 2, 3].map(() => [r() * 6.28, 0.6 + r() * 2.4]);
+  return x => y + P.reduce((s, [ph, f], i) => s + Math.sin(x / 640 * 6.28 * f * (i + 1) + ph) * amp / (i + 1.4), 0) + (Math.sin(x * 0.9 + ph0(seed)) * 0.8); }
+const ph0 = s => s * 0.37;
+const WOUND = { x: 372, y: 82 };
+function wound() {
+  ART2(); const { x: wx, y: wy } = WOUND; g.save(); g.translate(wx, wy); g.rotate(-0.14); g.translate(-wx, -wy);
+  g.save(); g.globalCompositeOperation = 'lighter';
+  const gl = g.createRadialGradient(wx, wy, 3, wx, wy, 110); gl.addColorStop(0, 'rgba(255,96,60,0.6)'); gl.addColorStop(0.4, 'rgba(220,60,40,0.22)'); gl.addColorStop(1, 'rgba(200,40,30,0)');
+  g.fillStyle = gl; g.fillRect(wx - 130, wy - 110, 260, 220); g.restore();
+  // a long tear, thick in the middle, ragged at the lips, a few cracks running off it
+  const R = rnd(77), lip = (k, s) => { const t = Math.sin(k * Math.PI); return s * (t * 9 + 1) + (R() - 0.5) * 2.4 * t; };
+  for (const [col, sc] of [['#4a0a10', 1.25], ['#a81e1e', 0.85], ['#ff6a46', 0.42], ['#ffd2b0', 0.12]]) {
+    g.fillStyle = col; g.beginPath(); const N = 40;
+    for (let i = 0; i <= N; i++) { const k = i / N, x = wx - 66 + k * 132, y = wy - 6 * Math.sin(k * 3.1) + 4 * k; g.lineTo(x, y - lip(k, sc)); }
+    for (let i = N; i >= 0; i--) { const k = i / N, x = wx - 66 + k * 132, y = wy - 6 * Math.sin(k * 3.1) + 4 * k; g.lineTo(x, y + lip(k, sc) * 0.8); }
+    g.fill(); }
+  g.strokeStyle = '#7a1418'; g.lineWidth = 1;
+  for (const [x0, y0, dx, dy] of [[-40, -6, -14, -12], [20, -10, 10, -16], [50, 2, 18, 8], [-20, 6, -10, 14]]) { g.beginPath(); g.moveTo(wx + x0, wy + y0); g.lineTo(wx + x0 + dx * 0.5, wy + y0 + dy * 0.6); g.lineTo(wx + x0 + dx, wy + y0 + dy); g.stroke(); }
+  g.restore();
+}
+function battlefield(o = {}) {
+  ART2(); const R = rnd(o.seed || 11);
+  const sky = g.createLinearGradient(0, 0, 0, 280); sky.addColorStop(0, '#5a4230'); sky.addColorStop(0.5, '#a07e56'); sky.addColorStop(1, '#d8bc8e');
+  g.fillStyle = sky; g.fillRect(0, 0, 640, 360);
+  // long smoky bands across the sky
+  for (let i = 0; i < 7; i++) { const y = 40 + R() * 120; g.fillStyle = `rgba(60,42,28,${0.04 + R() * 0.05})`; g.beginPath(); g.ellipse(R() * 640, y, 120 + R() * 160, 4 + R() * 6, 0, 0, 6.3); g.fill(); }
+  if (o.wound !== false) wound();
+  // ranges, far to near, each darker and sharper (the air between thins the far ones)
+  const layer = (seed, y, amp, col) => { const f = ridgeY(seed, y, amp); g.fillStyle = col; g.beginPath(); g.moveTo(0, 360); for (let x = 0; x <= 640; x += 2) g.lineTo(x, Math.round(f(x))); g.lineTo(640, 360); g.fill(); };
+  layer(3, 168, 26, '#b49268'); layer(5, 190, 30, '#967452'); layer(9, 212, 22, '#76583c');
+  // the pass: two dark shoulders of rock, the road down the middle toward us
+  const wallL = ridgeY(13, 0, 6), wallR = ridgeY(17, 0, 6);
+  g.fillStyle = '#4e3824'; g.beginPath(); g.moveTo(0, 150); for (let x = 0; x <= 300; x += 2) { const k = x / 300; g.lineTo(x, 150 + k * k * 130 + wallL(x)); } g.lineTo(300, 300); g.lineTo(0, 300); g.fill();
+  g.beginPath(); g.moveTo(640, 140); for (let x = 640; x >= 420; x -= 2) { const k = (640 - x) / 220; g.lineTo(x, 140 + k * k * 140 + wallR(x)); } g.lineTo(420, 300); g.lineTo(640, 300); g.fill();
+  // light on the shoulders' upper edges
+  g.fillStyle = 'rgba(232,200,150,0.35)'; for (let x = 0; x <= 300; x += 2) { const k = x / 300; g.fillRect(x, Math.round(150 + k * k * 130 + wallL(x)), 2, 1); }
+  for (let x = 420; x <= 640; x += 2) { const k = (640 - x) / 220; g.fillRect(x, Math.round(140 + k * k * 140 + wallR(x)), 2, 1); }
+  // the road up the mountain (where she walks, in frame 5)
+  g.fillStyle = '#a4865e'; g.beginPath(); g.moveTo(352, 200); g.lineTo(362, 200); g.quadraticCurveTo(380, 250, 410, 290); g.lineTo(300, 290); g.quadraticCurveTo(340, 250, 352, 200); g.fill();
+  g.fillStyle = '#9c7e58'; g.beginPath(); g.moveTo(354, 176); g.lineTo(360, 176); g.lineTo(362, 200); g.lineTo(352, 200); g.fill();
+  // smoke rising from the field
+  for (let i = 0; i < 8; i++) { const x = 30 + R() * 580, y = 170 + R() * 70, r = 26 + R() * 40;
+    const s = g.createRadialGradient(x, y, 2, x, y, r); s.addColorStop(0, 'rgba(66,46,30,0.42)'); s.addColorStop(1, 'rgba(66,46,30,0)'); g.fillStyle = s; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  // the floor of the pass
+  const fl = g.createLinearGradient(0, 266, 0, 360); fl.addColorStop(0, '#8e7048'); fl.addColorStop(1, '#5a4430'); g.fillStyle = fl; g.fillRect(0, 270, 640, 90);
+  g.fillStyle = '#4a3624'; for (let i = 0; i < 90; i++) g.fillRect(Math.round(R() * 640), 272 + Math.round(R() * 86), 1 + Math.round(R() * 4), 1);
+  g.fillStyle = 'rgba(240,214,170,0.25)'; for (let i = 0; i < 40; i++) g.fillRect(Math.round(R() * 640), 272 + Math.round(R() * 86), 2 + Math.round(R() * 5), 1);
+  for (const [x, y, h, lean, side] of (o.banners || [[40, 296, 70, -0.08, 1], [126, 300, 56, 0.1, 1], [596, 298, 74, 0.06, -1], [520, 302, 50, -0.12, -1]])) banner(x, y, h, lean, side);
+  // the soldiers' line along the far floor, a spear each
+  if (o.line !== false) for (let i = 0; i < 70; i++) { const x = 10 + i * 9 + R() * 4, y = 268 + R() * 3; if (x > 250 && x < 440) continue; g.fillStyle = '#3e2c1e';
+    g.fillRect(Math.round(x), Math.round(y) - 6, 3, 6); g.fillRect(Math.round(x), Math.round(y) - 8, 3, 2); g.fillStyle = '#2e2216'; g.fillRect(Math.round(x) + 3, Math.round(y) - 17, 1, 15); }
+}
+function banner(x, y, h, lean, side) {
+  g.save(); g.translate(x, y); g.rotate(lean);
+  g.fillStyle = '#2a1c10'; g.fillRect(0, -h, 2, h);
+  g.fillStyle = '#7a3a22'; g.beginPath(); g.moveTo(2 * (side > 0 ? 1 : 0), -h + 2); const w = 20 * side;
+  g.lineTo(w, -h + 4); g.lineTo(w * 0.8, -h + 14); g.lineTo(w, -h + 22); g.lineTo(w * 0.55, -h + 19); g.lineTo(w * 0.4, -h + 30); g.lineTo(0, -h + 26); g.fill();
+  g.fillStyle = '#9a5a34'; g.fillRect(side > 0 ? 3 : w + 2, -h + 6, Math.abs(w) - 6, 2);
+  g.restore();
+}
+// ash and sparks drifting over a memory
+function ash(n, seed, y0 = 0, y1 = 360, x0 = 0, x1 = 640) { ART2(); const R = rnd(seed);
+  for (let i = 0; i < n; i++) { const x = x0 + R() * (x1 - x0), y = y0 + R() * (y1 - y0), b = R();
+    g.fillStyle = b > 0.85 ? '#ffd8a0' : b > 0.5 ? '#e8cfa8' : '#5a4430'; g.globalAlpha = 0.5 + 0.5 * R(); g.fillRect(Math.round(x), Math.round(y), b > 0.92 ? 2 : 1, 1); }
+  g.globalAlpha = 1; }
+// a white cut line with a soft halo (art pixels)
+function cut(x0, y0, x1, y1, w = 2) { ART2(); g.save(); g.lineCap = 'round';
+  g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,230,190,0.35)'; g.lineWidth = w * 4; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#ffffff'; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore(); }
+// draw the fighters again, over whatever was painted behind them (View's own kept sprites)
+function party(o = {}) { ART2(); for (const v of View.vis.slice().sort((a, b) => a.y - b.y)) { if (v.u.side !== 'hero') continue; sprDraw(g, v.st, v.x, v.y + v.lift, { flip: v.flip, alpha: o.alpha || 1, shade: o.shade || 0 }); } }
+function zoomTo(cx, cy, k) { const t = document.createElement('canvas'); t.width = 1280; t.height = 720; t.getContext('2d').drawImage(c, 0, 0);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const w = 1280 / k, h = 720 / k; g.drawImage(t, cx * 2 - w / 2, cy * 2 - h / 2, w, h, 0, 0, 1280, 720); }
+function vignette() { g.setTransform(1, 0, 0, 1, 0, 0); const v = g.createRadialGradient(640, 380, 300, 640, 380, 820); v.addColorStop(0, 'rgba(20,12,6,0)'); v.addColorStop(1, 'rgba(20,12,6,0.75)'); g.fillStyle = v; g.fillRect(0, 0, 1280, 720); }
+function label(t, sub) { g.setTransform(1, 0, 0, 1, 0, 0); g.font = 'bold 30px Segoe UI'; g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(0, 0, 1280, sub ? 92 : 52);
+  g.fillStyle = '#fff'; g.fillText(t, 20, 38); if (sub) { g.font = '22px Segoe UI'; g.fillStyle = '#d8d0c8'; g.fillText(sub, 20, 76); } }
+
+render(F.t);
+const vm = View.vis.find(v => v.u.kind === 'master');
+if (vm) vm.alpha = 1;
+const masterAt = (st, x = MX, o = {}) => put(st, x, FIGHT_Y, Object.assign({ flip: true }, o));
+// the master as drawn by the fight (to hide him and draw our own): paint the stage again without him
+function stageWithout() { const k = vm && vm.st; if (vm) vm.st = {}; render(F.t); if (vm) vm.st = k; }
+
+// a figure turned to the memory's colours: drawn in full, then faded where it stands (keeps its shading)
+function memFig(st, x, y, o = {}) {
+  const t = document.createElement('canvas'); t.width = 1280; t.height = 720; const q = t.getContext('2d');
+  q.setTransform(2, 0, 0, 2, 0, 0); sprDraw(q, st, x, y, o);
+  const im = q.getImageData(0, 0, 1280, 720), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const L = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+    d[i] = Math.min(255, L * 1.1 + 40); d[i + 1] = Math.min(255, L * 0.92 + 22); d[i + 2] = Math.min(255, L * 0.66 + 6); }
+  q.putImageData(im, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); }
+function memScaled(st, x, y, sc, flip) {
+  const t = document.createElement('canvas'); t.width = 1280; t.height = 720; const q = t.getContext('2d');
+  q.setTransform(2 * sc, 0, 0, 2 * sc, 2 * x, 2 * y); sprDraw(q, st, 0, 0, { flip });
+  const im = q.getImageData(0, 0, 1280, 720), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const L = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+    d[i] = Math.min(255, L * 1.1 + 34); d[i + 1] = Math.min(255, L * 0.9 + 18); d[i + 2] = Math.min(255, L * 0.64 + 4); }
+  q.putImageData(im, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); }
+const WMASK = (x, y) => { const d = Math.hypot((x - WOUND.x) / 96, (y - WOUND.y) / 40); return Math.min(1, Math.max(0, (d - 0.6) / 0.4)); };
+const H = hs.find(u => u.kind === 'hero'), Mg = hs.find(u => u.kind === 'mage'), D = hs.find(u => u.kind === 'duelist');
+const vOf = u => View.vis.find(q => q.u === u);
+if (FR === 1) {
+  // the young him and the old, big, on a plain ground
+  g.setTransform(1, 0, 0, 1, 0, 0); const bg = g.createLinearGradient(0, 0, 0, 720); bg.addColorStop(0, '#1a1420'); bg.addColorStop(1, '#0a080e'); g.fillStyle = bg; g.fillRect(0, 0, 1280, 720);
+  const S = 5, big = (st, x, flip) => { g.setTransform(S, 0, 0, S, 0, 0); sprDraw(g, st, x, 128, { flip }); };
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2a2230'; g.fillRect(0, 128 * S + 2, 1280, 720);
+  big(body('lean'), 52, true);
+  big(body('ready', { hair: 'young', steel: true }), 128, true);
+  { const st = body('ready', { hair: 'young', steel: true }), t = document.createElement('canvas'); t.width = 1280; t.height = 720; const q = t.getContext('2d');
+    q.setTransform(S, 0, 0, S, 0, 0); sprDraw(q, st, 204, 128, { flip: true }); const im = q.getImageData(0, 0, 1280, 720), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const L = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; d[i] = Math.min(255, L * 1.1 + 40); d[i + 1] = Math.min(255, L * 0.92 + 22); d[i + 2] = Math.min(255, L * 0.66 + 6); }
+    q.putImageData(im, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.font = '20px Segoe UI'; g.fillStyle = '#c8c0d0';
+  for (const [x, t] of [[52, 'now'], [128, 'at the pass'], [204, 'as the memory shows him']]) { const w = g.measureText(t).width; g.fillText(t, x * S - w / 2, 128 * S + 34); }
+  label('1  The young master', 'the same body and face, black hair and no beard; a real sword at the pass');
+} else if (FR === 2) {
+  // First Rank, the flash: the yard is the pass for half a second. The beasts stand where the party stands (that is who
+  // the blow is for); the young him stands where he stands, the sword up
+  battlefield({ seed: 21, banners: [[30, 300, 70, -0.08, 1], [610, 298, 74, 0.06, -1]] });
+  fade(0, 0, 640, 360, 0.25, WMASK);
+  // the party, faint, under the beasts
+  party({ alpha: 0.3 });
+  const tk = other(KITS.tusker.art);
+  for (const u of [Mg, H, D]) { const v = vOf(u); ART2(); const tq = document.createElement('canvas'); memScaled(tk, v.x + 6, v.y, 0.72, true); }
+  memFig(body('raise', { hair: 'young', steel: true }), MX, FIGHT_Y, { flip: true });
+  ART2(); g.save(); g.globalCompositeOperation = 'lighter'; const gl = g.createRadialGradient(MX, 236, 2, MX, 236, 40); gl.addColorStop(0, 'rgba(255,236,200,0.5)'); gl.addColorStop(1, 'rgba(255,220,170,0)'); g.fillStyle = gl; g.fillRect(MX - 44, 190, 88, 90); g.restore();
+  ash(160, 5);
+  // film-like edges: a dark vignette and a scratch or two
+  vignette();
+  label('2  First Rank, the memory flash (half a second)', 'beasts stand where the party stands, so you see who he will cut; then the same cut lands in the yard');
+} else if (FR === 3) {
+  // the Five at the Pass: the memory over the whole yard; one of them in front of each fighter
+  stageWithout();
+  const hold = document.createElement('canvas'); hold.width = 1280; hold.height = 720; hold.getContext('2d').drawImage(c, 0, 0);
+  battlefield({ seed: 31, line: false }); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.4; g.drawImage(hold, 0, 0); g.globalAlpha = 1;
+  fade(0, 0, 640, 360, 0.7, WMASK);
+  party();
+  masterAt(body('lean'), MX + 50);
+  const five = [[H, body('cut', { hair: 'young', steel: true })], [Mg, body('raise', { hair: 'brown', p: { pl: 32, pa: 1.9 } })], [D, body('jab', { hair: 'red', steel: true, p: { pl: 26 } })]];
+  for (const [u, st] of five) if (u) { const v = vOf(u), x = v.x + 40, y = v.y;
+    ART2(); g.save(); g.globalCompositeOperation = 'lighter'; const gl = g.createRadialGradient(x, y - 22, 2, x, y - 22, 36); gl.addColorStop(0, 'rgba(255,214,160,0.4)'); gl.addColorStop(1, 'rgba(255,200,140,0)'); g.fillStyle = gl; g.fillRect(x - 40, y - 62, 80, 78); g.restore();
+    memFig(st, x, y, { flip: true }); }
+  ash(170, 13); vignette();
+  label('3  The Five at the Pass', 'the ones who held the pass with him, each with the weapon of the fighter they face; at the hero, the young master');
+} else if (FR === 4) {
+  // his prime, in three steps: the picture of the big body behind him; laid over him from the feet up; the big body
+  g.setTransform(1, 0, 0, 1, 0, 0); const bg = g.createLinearGradient(0, 0, 0, 720); bg.addColorStop(0, '#2a1e28'); bg.addColorStop(1, '#120c14'); g.fillStyle = bg; g.fillRect(0, 0, 1280, 720);
+  g.fillStyle = '#3a2c34'; g.fillRect(0, 600, 1280, 120);
+  const A = ART.masterBig, bst = {}; A.draw(Object.assign({}, A.poses[A.rest]), bst, {});
+  const S = 3, FY = 200, panel = i => (i * 426 + 213) / S;
+  const sep = (st, x, alpha, clipY) => { const t = document.createElement('canvas'); t.width = 1280; t.height = 720; const q = t.getContext('2d'); q.setTransform(S, 0, 0, S, 0, 0);
+    if (clipY != null) { q.beginPath(); q.rect(0, clipY, 1280, 400); q.clip(); }
+    sprDraw(q, st, x, FY, { flip: true }); const im = q.getImageData(0, 0, 1280, 720), d = im.data;
+    for (let k = 0; k < d.length; k += 4) { if (!d[k + 3]) continue; const L = 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2]; d[k] = Math.min(255, L * 1.1 + 40); d[k + 1] = Math.min(255, L * 0.92 + 22); d[k + 2] = Math.min(255, L * 0.66 + 6); d[k + 3] *= alpha; }
+    q.putImageData(im, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); };
+  const glow = (x, y, r, a) => { g.setTransform(S, 0, 0, S, 0, 0); g.save(); g.globalCompositeOperation = 'lighter'; const gl = g.createRadialGradient(x, y, 2, x, y, r); gl.addColorStop(0, `rgba(255,224,170,${a})`); gl.addColorStop(1, 'rgba(255,210,150,0)'); g.fillStyle = gl; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); };
+  const old = body('lean');
+  // 1: he breathes in; behind him, faint, himself at the pass at his strongest
+  glow(panel(0), FY - 40, 60, 0.25); sep(bst, panel(0), 0.4); g.setTransform(S, 0, 0, S, 0, 0); sprDraw(g, old, panel(0), FY, { flip: true });
+  // 2: the picture comes forward over him, solid from the feet to the belt; he is still there inside it
+  glow(panel(1), FY - 40, 70, 0.4); sep(bst, panel(1), 0.45); g.setTransform(S, 0, 0, S, 0, 0); sprDraw(g, old, panel(1), FY, { flip: true, alpha: 0.75 }); sep(bst, panel(1), 1, FY - 34);
+  g.setTransform(S, 0, 0, S, 0, 0); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,236,200,0.8)'; g.fillRect(panel(1) - 30, FY - 35, 60, 1); g.restore();
+  // 3: the flash clears: the big body, his own old head on it
+  glow(panel(2), FY - 40, 90, 0.5); g.setTransform(S, 0, 0, S, 0, 0); sprDraw(g, bst, panel(2), FY, { flip: true });
+  g.setTransform(S, 0, 0, S, 0, 0); g.strokeStyle = 'rgba(255,236,200,0.45)'; g.lineWidth = 0.6; const R = rnd(4);
+  for (let i = 0; i < 16; i++) { const an = R() * 6.28, r0 = 46 + R() * 8, r1 = r0 + 14 + R() * 20, cx = panel(2), cy = FY - 40; g.beginPath(); g.moveTo(cx + Math.cos(an) * r0, cy + Math.sin(an) * r0); g.lineTo(cx + Math.cos(an) * r1, cy + Math.sin(an) * r1); g.stroke(); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.font = '20px Segoe UI'; g.fillStyle = '#d8ccd8';
+  for (const [i, t] of [[0, 'he breathes in; his old self behind him'], [1, 'it lays itself over him from the feet up'], [2, 'the flash clears']]) { const w = g.measureText(t).width; g.fillText(t, i * 426 + 213 - w / 2, 650); }
+  ash(70, 17, 46, 200, 0, 640);
+  label('4  His prime', 'he remembers himself at his strongest, and becomes it (the big body, with his old head)');
+} else if (FR === 5) {
+  // The Pass: the yard is gone; the horde comes down the road at them; one cut across everything
+  battlefield({ seed: 41, line: false, banners: [[30, 300, 80, -0.1, 1], [612, 300, 78, 0.08, -1]] });
+  // the girl with the ponytail, far up the road, looking back over her shoulder
+  const gx = 356, gy = 176; ART2(); g.save(); g.translate(gx, gy); g.scale(1.5, 1.5); g.fillStyle = '#2a1c12';
+  g.fillRect(0, -9, 3, 3); g.fillRect(-2, -9, 2, 1); g.fillRect(-3, -8, 1, 3); g.fillRect(0, -6, 3, 5); g.fillRect(0, -1, 1, 2); g.fillRect(2, -1, 1, 2); g.fillRect(3, -6, 2, 1); g.restore();
+  // the horde: rows down the road, far ones small and pale, the nearest row across the line of the cut
+  const R = rnd(8), tk = other(KITS.tusker.art);
+  const L0 = [0, 282], L1 = [640, 236], lineY = x => L0[1] + (L1[1] - L0[1]) * (x - L0[0]) / (L1[0] - L0[0]);
+  const rows = [[204, 0.3, 6, 100], [222, 0.42, 5, 150], [262, 0.62, 4, 220]];
+  for (const [y, sc, n, w] of rows) for (let i = 0; i < n; i++) { const x = 470 + (i - (n - 1) / 2) * (w / n) + (R() - 0.5) * 10, yy = y + (R() - 0.5) * 4;
+    if (sc < 0.6) { memScaled(tk, x, yy, sc, false); continue; }
+    // the front row falls apart along the cut: the part above the line slides up and along it
+    for (const up of [false, true]) { const t = document.createElement('canvas'); t.width = 1280; t.height = 720; const q = t.getContext('2d');
+      q.setTransform(2, 0, 0, 2, 0, 0); q.beginPath(); q.moveTo(0, up ? 0 : 360); q.lineTo(0, L0[1]); q.lineTo(640, L1[1]); q.lineTo(640, up ? 0 : 360); q.closePath(); q.clip();
+      q.translate(x + (up ? 4 : 0), yy + (up ? -4 : 0)); q.scale(sc, sc); sprDraw(q, tk, 0, 0, { flip: false });
+      const im = q.getImageData(0, 0, 1280, 720), d = im.data;
+      for (let k = 0; k < d.length; k += 4) { if (!d[k + 3]) continue; const Lm = 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2]; d[k] = Math.min(255, Lm * 1.1 + 34); d[k + 1] = Math.min(255, Lm * 0.9 + 18); d[k + 2] = Math.min(255, Lm * 0.64 + 4); }
+      q.putImageData(im, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); } }
+  // dust kicked up behind them
+  ART2(); for (let i = 0; i < 6; i++) { const x = 400 + R() * 200, y = 196 + R() * 50, r = 30 + R() * 30; const d = g.createRadialGradient(x, y, 2, x, y, r); d.addColorStop(0, 'rgba(200,170,120,0.3)'); d.addColorStop(1, 'rgba(200,170,120,0)'); g.fillStyle = d; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  fade(0, 0, 640, 360, 0.5, WMASK);
+  // the party beside him (in their own colours: they are really there), and him past them, already through, the real sword down
+  party();
+  masterAt(body('formDown', { steel: true }), 372);
+  // the cut: one line across the whole pass, through the front row and on through the party
+  cut(L0[0], L0[1], L1[0], L1[1], 2);
+  ART2(); g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,240,210,0.16)'; g.lineWidth = 16; g.beginPath(); g.moveTo(...L0); g.lineTo(...L1); g.stroke(); g.restore();
+  // a soft light round her, so she is seen
+  ART2(); g.save(); g.globalCompositeOperation = 'lighter'; const sh = g.createRadialGradient(gx + 2, gy - 8, 1, gx + 2, gy - 8, 16); sh.addColorStop(0, 'rgba(255,230,190,0.45)'); sh.addColorStop(1, 'rgba(255,230,190,0)'); g.fillStyle = sh; g.fillRect(gx - 16, gy - 26, 36, 36); g.restore();
+  ash(220, 23); vignette();
+  label('5  The Pass', 'the pass under the wound; one cut across everything, and the front of the horde falls apart. Far up the road, she looks back');
+}
+const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = c.toDataURL('image/png'); document.body.appendChild(pre);
+document.title = 'Film done';
+</script>
+</body>
+</html>

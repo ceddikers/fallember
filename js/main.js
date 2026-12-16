@@ -513,7 +513,7 @@ function drawHud(t) {
   G.restore();
   G.save(); G.translate(0, offTop);
   {          // (v0.86.0, plan 34) the fight's name is dropped when it would run under the turn strip's TURNS label
-    const pre = App.runKind === 'lesson' ? 'THE YARD' : App.runKind ? actLabel(Run.s) : 'PRACTICE', full = pre + ' · ' + FIGHTS[App.fight].name.toUpperCase();
+    const pre = App.runKind === 'lesson' || App.masterTest ? 'THE YARD' : App.runKind ? actLabel(Run.s) : 'PRACTICE', full = pre + ' · ' + FIGHTS[App.fight].name.toUpperCase();
     const room = Math.round(AW / 2 - (26 + 7 * 24 + 4) / 2) - 6 - uiTextW('TURNS') - 14, o = { color: '#fff3d6', edge: 'line', track: 1 };
     uiText(8 + uiTextW(full, o) <= room ? full : pre, 8, 14, o);
   }
@@ -732,7 +732,7 @@ function drawHud(t) {
       popWord(UI.g, word, AW / 2 - T.tw / 2, 99, 4, age, won ? CREAM : '#9a98ae', null, { outline: INK });
     } else
     uiText(F.qsAwayEnd ? 'IT GOT AWAY' : won ? 'VICTORY' : 'DEFEATED', AW / 2, 120, { font: 'M', n: 3, color: F.qsAwayEnd ? '#c8d4e4' : won ? '#ffc062' : '#e8503a', edge: 'line', align: 'center', track: 3, cut: true });
-    uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won || (Run.s && (Run.s.duel || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : 'back to the map']], AW / 2, typeof UI2 !== 'undefined' ? 156 : 144);
+    uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won || App.masterTest || (Run.s && (Run.s.duel || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : 'back to the map']], AW / 2, typeof UI2 !== 'undefined' ? 156 : 144);
     // (v0.44.0) lore the archer learned in this fight: its name in her green, and what she makes of it
     if (won && F.loreNew && F.loreNew.length && App.wall > App.overAt + 1.4) {
       if (!F.loreSaid) { F.loreSaid = true; Sfx.play('ui'); }
@@ -1768,7 +1768,11 @@ const Menu = {
     const h = 8 + n * 11;
     uiSlab(x, y - h - 3, w, h, { lean: 8, hot: 'dull' });
     let yy = y - h + 7;
-    if (c) { uiText(c.tags, x + 12, yy, { color: HY.hot[2], track: 1 }); yy += 11; }
+    if (c) { uiText(c.tags, x + 12, yy, { color: HY.hot[2], track: 1 });
+      // (2026-12-16) Simon's: what it does with Marks, in the colour of its diamond in the list
+      const ro = m.who === 'duelist' && !m.ult && typeof markRole === 'function' ? markRole(m) : '';
+      if (ro) uiText('·  ' + markWord(m), x + 12 + uiTextW(c.tags, { track: 1 }) + 8, yy, { color: MARK_ROLE_COL[ro], track: 1 });
+      yy += 11; }
     for (const l of A) { uiTextTint(l, x + 12, yy, o); yy += 11; }
     for (const l of B) { uiTextTint(l, x + 12, yy, on); yy += 11; }          // (v0.59.0) Echo words in their element's colour
     for (const e of E) {

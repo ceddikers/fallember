@@ -70,60 +70,73 @@ if (typeof document !== 'undefined') (function heroFin() {
   };
   const airy = (q, l = 8, r = 5) => q.st ? more(q, { st: { L: { u: l }, R: { u: r } } }) : q;
 
-  // Three cuts: Oathbreaker
-  add('fnHcG', AP.OATHB.G, { coil: 1 }, 'gatherC');
-  add('fnHcS', AP.OATHB.S, {}, 'cutC');
-  add('fnHcF', AP.OATHB.F, {}, 'followC');
-  // Quick Slash: Severance, through it to its far side (bk past 1), the back turned on it
-  add('fnQsG', AP.SEVER.G, { coil: 1 }, 'qsG');
-  add('fnQsS', AP.SEVER.S, { bk: 0.78 }, 'dash');
-  add('fnQsF', AP.SEVER.F, { bk: 1.04 }, 'settle');
-  add('fnQsSt', more(AP.SEVER.F, { crouch: 4, hR: { u: 50 } }), { bk: 1.02 }, 'settle');
-  add('fnQsTurn', more(AP.SEVER.F, { spin: PI, crouch: 6 }), { bk: 0.98 }, 'settle');
-  // Rising Ember: Serpent's Lash
+  // (2026-12-16, the user: "fix the final slow mo hits ... so that the sword swings look natural cause a lot of them are
+  // weirdly angled") The pose sets are Gravecaller's, made for a camera looking down on him; from this game's side-on
+  // camera a blade turned toward the viewer reads as one stabbed into the floor, and at contact several pointed straight
+  // out of the screen, so no blade was on the enemy. aim(q, w, p): the blade turned w round from the line to the enemy
+  // (0 at them, + toward the viewer, - away, ±π behind him) and tipped up p. Each cut is now on the enemy at contact,
+  // its tip above the floor in every held pose, and a cut round his body passes behind him (w < 0), never out at us.
+  const aim = (q, w, p, o) => more(q, Object.assign({ bYaw: w - q.twist, bPitch: p }, o || {}));
+
+  // Three cuts: Oathbreaker. Wound low behind him, up through the bottom and the enemy, and straight up over his shoulder
+  add('fnHcG', aim(AP.OATHB.G, 0, -2.9), { coil: 1 }, 'gatherC');
+  add('fnHcS', aim(AP.OATHB.S, 0, 0.5), {}, 'cutC');
+  add('fnHcF', aim(AP.OATHB.F, 0, 1.75), {}, 'followC');
+  // Quick Slash: Severance, through it to its far side (bk past 1), the back turned on it. Level behind him, round the far
+  // side of him, level through it, and held low in front
+  const qsF = aim(AP.SEVER.F, 0, -0.3);
+  add('fnQsG', aim(AP.SEVER.G, -2.5, 0.02), { coil: 1 }, 'qsG');
+  add('fnQsS', aim(AP.SEVER.S, -0.1, -0.08), { bk: 0.78 }, 'dash');
+  add('fnQsF', qsF, { bk: 1.04 }, 'settle');
+  add('fnQsSt', more(qsF, { crouch: 4, hR: { u: 50 } }), { bk: 1.02 }, 'settle');
+  add('fnQsTurn', more(qsF, { spin: PI, crouch: 6 }), { bk: 0.98 }, 'settle');
+  // Rising Ember: Serpent's Lash (it comes to rest trailed low behind him, not through the floor)
   add('fnReG', AP.LASH.G, { coil: 1 }, 'reLow');
   add('fnReS', AP.LASH.S, {}, 'reRise');
   add('fnReF', AP.LASH.F, {}, 'reUp');
-  add('fnReE', AP.LASH.E, {}, 'settle');
-  // Heartfire: Gravebreaker
-  add('fnHfG', AP.GRAVE.G, { coil: 1 }, 'hfDraw');
-  add('fnHfA', airy(AP.GRAVE.A, 12, 7), { air: 26, bk: 0.04, coil: 1 }, 'reApex');
-  add('fnHfS', AP.GRAVE.S, { bk: 0.06 }, 'reSlam');
-  add('fnHfF', AP.GRAVE.F, { bk: 0.06 }, 'reSlamF');
-  // Cinder Wheel: Crescent Reap
-  add('fnCwG', AP.REAP.G, { coil: 1 }, 'cwLow');
-  add('fnCwS', AP.REAP.S, {}, 'cwCut');
-  add('fnCwF', AP.REAP.F, {}, 'cwCutF');
-  add('fnCwE', AP.REAP.E, {}, 'settle');
-  // Searing Brand: Widow's Line
+  add('fnReE', aim(AP.LASH.E, -2.9, -0.3), {}, 'settle');
+  // Heartfire: Gravebreaker. Drawn out low behind him, lifted behind him into the leap, and over the top into the floor
+  // (the last two counted from behind him, w = π, so the blade goes over his head and not round his side)
+  add('fnHfG', aim(AP.GRAVE.G, PI, -0.2), { coil: 1 }, 'hfDraw');
+  add('fnHfA', airy(aim(AP.GRAVE.A, PI, 1.0), 12, 7), { air: 26, bk: 0.04, coil: 1 }, 'reApex');
+  add('fnHfS', aim(AP.GRAVE.S, PI, PI + 1.2), { bk: 0.06 }, 'reSlam');
+  add('fnHfF', aim(AP.GRAVE.F, PI, PI + 1.1), { bk: 0.06 }, 'reSlamF');
+  // Cinder Wheel: Crescent Reap. One turn: from behind him round his far side, flat through it, on round past us
+  add('fnCwG', aim(AP.REAP.G, -3.2, 0.12), { coil: 1 }, 'cwLow');
+  add('fnCwS', aim(AP.REAP.S, -0.1, 0.05), {}, 'cwCut');
+  add('fnCwF', aim(AP.REAP.F, 0.8, 0.45), {}, 'cwCutF');
+  add('fnCwE', aim(AP.REAP.E, 2.6, 0.3), {}, 'settle');
+  // Searing Brand: Widow's Line (the point lowered after it, not into the floor)
   add('fnSbG', AP.WLINE.G, { coil: 1 }, 'gatherB');
   add('fnSbS', AP.WLINE.S, {}, 'cutB');
   add('fnSbF', AP.WLINE.F, {}, 'followB');
-  add('fnSbE', AP.WLINE.E, {}, 'settle');
-  // Blazing Rush: Broken Leash, from where the flick left him (bk -0.34, his back to it), turned round, through it
-  add('fnBrG', AP.PROWL.G, { bk: -0.3, coil: 1 }, 'brCoil');
-  add('fnBrS', AP.PROWL.S, { bk: 0.62 }, 'brPassA');
+  add('fnSbE', aim(AP.WLINE.E, 0, -0.15), {}, 'settle');
+  // Blazing Rush: Broken Leash, from where the flick left him (bk -0.34, his back to it), turned round, through it. Trailed
+  // behind him, round his far side, flat through it, and trailed again as he slides
+  add('fnBrG', aim(AP.PROWL.G, -2.88, -0.1), { bk: -0.3, coil: 1 }, 'brCoil');
+  add('fnBrS', aim(AP.PROWL.S, -0.2, -0.1), { bk: 0.62 }, 'brPassA');
   add('fnBrF', AP.PROWL.F, { bk: 0.9 }, 'brSkidA');
-  add('fnBrSt', more(AP.SEVER.F, { crouch: 5 }), { bk: 0.88 }, 'settle');
-  add('fnBrTurn', more(AP.SEVER.F, { spin: PI, crouch: 6 }), { bk: 0.84 }, 'settle');
-  // Phoenix Spiral: Riposte, off the floor at its end
-  add('fnPsG', AP.RIPOSTE.G, { bk: 0.08, coil: 1 }, 'reLow');
-  add('fnPsS', airy(AP.RIPOSTE.S, 4, 2), { bk: 0.08, air: 8 }, 'reRise');
-  add('fnPsF', airy(AP.RIPOSTE.F, 8, 4), { bk: 0.08, air: 14 }, 'reUp');
-  // Sunbreaker: Umbral Rend, where he stands
-  add('fnSuG', AP.REND.G, { adv: 0, coil: 1 }, 'ready');
-  add('fnSuS', AP.REND.S, { adv: 0 }, 'ready');
-  add('fnSuF', AP.REND.F, { adv: 0 }, 'ready');
+  add('fnBrSt', aim(AP.SEVER.F, -2.6, -0.3, { crouch: 5 }), { bk: 0.88 }, 'settle');
+  add('fnBrTurn', aim(AP.SEVER.F, -2.6, -0.3, { spin: PI, crouch: 6 }), { bk: 0.84 }, 'settle');
+  // Phoenix Spiral: Riposte, off the floor at its end. Low behind him, up through it, and on over his head behind him
+  add('fnPsG', aim(AP.RIPOSTE.G, 0, -2.95), { bk: 0.08, coil: 1 }, 'reLow');
+  add('fnPsS', airy(aim(AP.RIPOSTE.S, 0, 0.55), 4, 2), { bk: 0.08, air: 8 }, 'reRise');
+  add('fnPsF', airy(aim(AP.RIPOSTE.F, 0, 2.6), 8, 4), { bk: 0.08, air: 14 }, 'reUp');
+  // Sunbreaker: Umbral Rend, where he stands. From his hip behind him, round his far side, out flat at them (the crescent
+  // leaves it there), and on a little toward us
+  add('fnSuG', aim(AP.REND.G, -2.9, -0.12), { adv: 0, coil: 1 }, 'ready');
+  add('fnSuS', aim(AP.REND.S, 0.05, 0.08), { adv: 0 }, 'ready');
+  add('fnSuF', aim(AP.REND.F, 0.5, 0.55), { adv: 0 }, 'ready');
   // Backdraft: Feral Pounce, down out of the blast
   add('fnBdG', airy(AP.FERAL.G, 10, 6), { air: 16, coil: 1 }, 'reApex');
   add('fnBdA', airy(AP.FERAL.A, 8, 5), { air: 9, bk: 0.04 }, 'reApex');
   add('fnBdS', AP.FERAL.S, { bk: 0.1 }, 'reSlam');
   add('fnBdF', more(AP.FERAL.S, { crouch: (AP.FERAL.S.crouch || 0) + 2 }), { bk: 0.14 }, 'reSlamF');
-  // Wildfire Relay: Bloodwing
-  add('fnWrG', AP.BWING.G, { coil: 1 }, 'cwLow');
-  add('fnWrS', AP.BWING.S, {}, 'cwCut');
-  add('fnWrF', AP.BWING.F, {}, 'cwCutF');
-  add('fnWrE', AP.BWING.E, {}, 'settle');
+  // Wildfire Relay: Bloodwing. The same turn as the Wheel, held high and flat
+  add('fnWrG', aim(AP.BWING.G, -3.38, 0.25), { coil: 1 }, 'cwLow');
+  add('fnWrS', aim(AP.BWING.S, 0, 0.3), {}, 'cwCut');
+  add('fnWrF', aim(AP.BWING.F, 1.2, 0.2), {}, 'cwCutF');
+  add('fnWrE', aim(AP.BWING.E, 2.8, 0.25), {}, 'settle');
 
   // ---- slow motion. As his last press lands with a finishing hit to come, the clock slows while he winds up, snaps
   // back for the cut, all but stops on contact, and eases out while he holds his finish (View.slowmo, as the counters)

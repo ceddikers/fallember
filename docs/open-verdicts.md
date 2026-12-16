@@ -3,6 +3,10 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## Clean payoffs and finisher angles (2026-12-16)
+- Ash's finisher swings redone so the cuts look natural; plan 58's clean-press moments for Simon, Sophie, Tess and Celestia;
+  Simon's builder/spender labels. See docs/changelog.md#clean-payoffs-2026-12-16.
+
 ## Three more secret bosses (plan 56)
 - **Plan 56** (2026-12-15): the Dealer (area 1 act 1), the Outrider (area 2 act 1), the Magistrate (area 3 act 2). The user said
   "build the new secret bosses off the new plan", so the ideas and section 7's picks stand unless turned round.

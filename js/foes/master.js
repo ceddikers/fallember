@@ -12,11 +12,36 @@
 //           pa  the sword's angle on screen (radians, 0 toward the party, -1.6 straight down)   pl its length
 //           look  0 three-quarters, 1 side on, 2 to the front          ff fb  the front and back foot, pixels
 //           drop  the whole of him lower (knees bent)          slx  slid along the floor          jy  off the floor
+//           yg  how young (plan 53 section 0: 0 as he is, 1 and 2 on the way back, 3 at the pass)
+//           sw  the sword in his hand: 0 the wooden one, 1 none, 2 the steel one          sh  1: the steel one in its sheath
 
 const MASTER_K = Object.assign({}, KEEPER_MASTER, { chars: null, R: null, st: null });
 const MASTER_LOOK = ['SE', 'E', 'S'];
+// (plan 53 section 0) younger by stages: the beard shorter, then gone; the hair greying back to black
+const MASTER_AGES = (() => {
+  const H0 = KEEPER_MASTER.head, cut = (h, rows) => { const o = {}; for (const k in h) { o[k] = h[k].slice(); for (const [j, r] of rows(k)) o[k][j] = r; } return o; };
+  const blank = '................';
+  const h1 = cut(H0, k => [[16, blank], [17, blank]]);
+  const jaw = k => k === 'S' ? ['.....aSSSSSSa...', '......aaSSaa....', '........aa......'] : k === 'E' ? ['.......aasSSSS..', '........aasSs...', '.........aa.....'] : ['......aasSSSS...', '.......aasSs....', '........aa......'];
+  const h2 = cut(H0, k => [[13, jaw(k)[0].replace(/S/g, 'i').replace('aai', 'aaS')], [14, jaw(k)[1]], [15, jaw(k)[2]], [16, blank], [17, blank]]);
+  const h3 = cut(H0, k => [[13, jaw(k)[0]], [14, jaw(k)[1]], [15, jaw(k)[2]], [16, blank], [17, blank]]);
+  const P0 = KEEPER_MASTER.pal;
+  return [
+    { head: H0, pal: P0 },
+    { head: h1, pal: Object.assign({}, P0, { 1: '#4a4650', 2: '#6e6a76', 3: '#9a96a2', 4: '#c4c0cc', 5: '#e0dee6' }) },
+    { head: h2, pal: Object.assign({}, P0, { 1: '#26222a', 2: '#3a3440', 3: '#56505e', 4: '#746c7c', 5: '#948a9c' }) },
+    { head: h3, pal: Object.assign({}, P0, { 1: '#0e0a10', 2: '#1c1620', 3: '#2c2430', 4: '#463c4c', 5: '#62566a', w: '#8a2a20' }) },
+  ];
+})();
+// (the ones who held the pass with him, plan 53: their own hair, on his young body) hu 1 brown, 2 red, 3 grey-blond, 4 sandy
+const MASTER_HAIR = [null,
+  { 1: '#2a1a10', 2: '#4a2e1a', 3: '#6a4428', 4: '#8a5e3a', 5: '#a87a50', w: '#2a2230' },
+  { 1: '#3a1410', 2: '#5e2218', 3: '#82341e', 4: '#a84c2a', 5: '#c86a3c', w: '#2a2230' },
+  { 1: '#4a4636', 2: '#6e6a52', 3: '#948e6e', 4: '#b8b08c', 5: '#d6cea8', w: '#2a2230' },
+  { 1: '#3a2c16', 2: '#5e4826', 3: '#82663a', 4: '#a68850', 5: '#c8a86a', w: '#2a2230' }];
+const MASTER_STEEL = { blade: ['#3e424c', '#7e8490', '#c4cad4', '#f4f6fa'], iron: ['#141216', '#2a2630', '#4a4452', '#6a6474'], lac: ['#0a0608', '#1e1216', '#3a2228', '#5a3a40'] };
 const mtrP = o => Object.assign({ rEf: 2.6, rEs: 5.2, rEu: 15.6, rHf: 5.2, rHs: 1.4, rHu: 18.6, lEf: 2.4, lEs: -4.6, lEu: 16.4, lHf: 5.4, lHs: 0.2, lHu: 19.6,
-  dip: 0, pa: -1.62, pl: 21, look: 0, ff: 0, fb: 0, drop: 0, slx: 0, jy: 0, fl: 1 }, o);
+  dip: 0, pa: -1.62, pl: 21, look: 0, ff: 0, fb: 0, drop: 0, slx: 0, jy: 0, fl: 1, yg: 0, sw: 0, sh: 0, hu: 0, bk: 0 }, o);
 const MASTER_POSES = {
   // as in town: both hands on the end of the grip, the point planted before him
   lean: mtrP({}),
@@ -83,7 +108,11 @@ ART.master = {
   hurt: (h, p) => ({ dip: p.dip - 1, look: 2 }),
   idle(p, t) { p.dip += Math.floor(t * 10) % 32 < 16 ? 0 : -1; },
   draw(p, st, o = {}) {
+    const ai = clamp(Math.round(p.yg || 0), 0, 3), hu = clamp(Math.round(p.hu || 0), 0, MASTER_HAIR.length - 1), age = MASTER_AGES[ai], ak = ai + '|' + hu;
+    if (MASTER_K.ak !== ak) { MASTER_K.ak = ak; MASTER_K.head = age.head; MASTER_K.pal = hu ? Object.assign({}, age.pal, MASTER_HAIR[hu]) : age.pal; MASTER_K.chars = null; MASTER_K.R = null; }
     const K = MASTER_K, ch = keeperChars(K), R = K.R, H = KEEP.hip, C = KEEP.SC, TILT = KEEP.TILT;
+    if (!MASTER_K.RS) { MASTER_K.RS = {}; for (const k in MASTER_STEEL) { const [d, m, l, h] = MASTER_STEEL[k]; MASTER_K.RS[k] = { d: PK(d), m: PK(m), l: PK(l), h: PK(h), sep: PK(d), rgb: hexRGB(m) }; } }
+    const RS = MASTER_K.RS, sw = Math.round(p.sw || 0), young = Math.round(p.yg || 0) >= 3;
     const drop = Math.round(p.drop), lift = -Math.round(p.dip) - drop + Math.round(p.jy || 0), sx = Math.round(p.slx || 0);
     const Q = ([fw, sd, u]) => ({ x: sx + C * fw - C * sd, y: (C * fw + C * sd) * TILT - u - lift });
     prBegin(-60, -80, 60, 24);
@@ -98,15 +127,29 @@ ART.master = {
     arm([p.lEf, p.lEs, p.lEu], [p.lHf, p.lHs, p.lHu], -1);
     masterLegs(ch, Math.round(p.ff) + sx, Math.round(p.fb) + sx, drop);
     K.torso.SE.forEach((row, j) => { prPart(); prArt([row], ch, sx - row.length / 2, -(H + KEEP.chest) + j - (j < 8 ? lift : j < 9 ? Math.min(0, -lift) : drop)); });
+    // (plan 53 section 0) at the pass: a black sheath through his sash on the left hip, the hilt forward when the sword is in it
+    const beltY = -(H + KEEP.chest) + 8 - lift;
+    if (young) {
+      prPart(); prCap({ x: sx + 5, y: beltY + 1 }, { x: sx - 17, y: beltY + 8 }, 1.3, 1.1, RS.lac);
+      prPart(); prEll({ x: sx - 17, y: beltY + 8 }, 1.1, 1.1, RS.iron);
+      if (p.sh > 0.5) { prPart(); prCap({ x: sx + 4, y: beltY + 1 }, { x: sx + 10, y: beltY - 2 }, 1.1, 1.1, R.fore); prPart(); prEll({ x: sx + 4, y: beltY + 1 }, 1.7, 1.7, RS.iron); }
+    }
     prPart();
     const hv = K.head[look] || K.head.SE;
     prArt(hv, ch, sx - 8 + (look === 'E' ? 1 : look === 'S' ? -1 : 0), -(H + 24) - lift);
     // the near arm and the sword (KEEPER_MASTER.draw.front, with the angle and length as channels)
     const h = arm([p.rEf, p.rEs, p.rEu], [p.rHf, p.rHs, p.rHu], 1), a = p.pa, L = p.pl;
     const tip = { x: h.x + Math.cos(a) * L, y: h.y - Math.sin(a) * L }, butt = { x: h.x - Math.cos(a) * 2.6, y: h.y + Math.sin(a) * 2.6 };
-    prPart(); prCap(butt, tip, 1.1, 0.8, R.wood);
-    prPart(); prCap(butt, { x: h.x + Math.cos(a) * 3, y: h.y - Math.sin(a) * 3 }, 1.1, 1.1, R.fore);
-    prPart(); prEll({ x: h.x + Math.cos(a) * 3.6, y: h.y - Math.sin(a) * 3.6 }, 1.6, 1.6, R.wood);
+    if (sw === 0) {
+      prPart(); prCap(butt, tip, 1.1, 0.8, R.wood);
+      prPart(); prCap(butt, { x: h.x + Math.cos(a) * 3, y: h.y - Math.sin(a) * 3 }, 1.1, 1.1, R.fore);
+      prPart(); prEll({ x: h.x + Math.cos(a) * 3.6, y: h.y - Math.sin(a) * 3.6 }, 1.6, 1.6, R.wood);
+    } else if (sw === 2 && !(p.sh > 0.5)) {          // the steel one: longer, thin, a dark square guard
+      const T2 = { x: h.x + Math.cos(a) * (L + 4), y: h.y - Math.sin(a) * (L + 4) };
+      prPart(); prCap({ x: h.x + Math.cos(a) * 3.4, y: h.y - Math.sin(a) * 3.4 }, T2, 0.9, 0.5, RS.blade);
+      prPart(); prCap(butt, { x: h.x + Math.cos(a) * 3, y: h.y - Math.sin(a) * 3 }, 1.1, 1.1, R.fore);
+      prPart(); prEll({ x: h.x + Math.cos(a) * 3.4, y: h.y - Math.sin(a) * 3.4 }, 1.7, 1.7, RS.iron);
+    }
     prPart(); prEll(h, 1.3, 1.2, R.hand);
     const hl = Q([p.lHf, p.lHs, p.lHu]); if (Math.hypot(hl.x - h.x, hl.y - h.y) < 4) { prPart(); prEll(hl, 1.3, 1.2, R.hand); }
     return sprKeep(st, true, o.tint, '#ffd6a8');

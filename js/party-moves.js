@@ -589,7 +589,9 @@ FIGHTS.heal = { name: 'Spar: with Celestia', with: 'healer', heroes: [{ kind: 'h
 const SPAR_ORDER = ['duel', 'bow', 'heal'];
 
 // (v0.27.0) the unmasked string: the old Passata, with no Marks
-MOVES.duelChainBare = Object.assign({}, MOVES.duelChain, { name: 'Passata (unmasked)', hint: 'Unmasked: two thrusts, a breath, a cut and a thrust at the targeted enemy. No Marks.', blows: MOVES.duelChain.blows.map(b => Object.assign({}, b, { mark: 0 })) });
+// (2026-12-16, the user: "i think his unmasked should still be the q qte like mask on") unmasked, his basic is the same
+// Q string on the needle bar as masked; it just leaves no Marks (so no gold band either)
+MOVES.duelChainBare = Object.assign({}, MOVES.duelString, { name: 'Passata (unmasked)', markBuild: false, hint: 'Unmasked: four moves at the targeted enemy. No Marks.', blows: MOVES.duelString.blows.map(b => Object.assign({}, b, { mark: 0 })) });
 MOVES.feint.markBuild = true; MOVES.waltz.markBuild = true;
 // (v0.89.1, plan 43) her songs' poses: she sways while the bell calls, and answers it on one side and then the other, riding
 // up off each toll. Only poses: every note is where it was.

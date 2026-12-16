@@ -401,9 +401,10 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/blacksun-sun.js"></script>
 <script src="../js/foes/blacksun-clash.js"></script>
 <script src="../js/foes/master.js"></script>
-<script src="../js/foes/master-big.js"></script>
 <script src="../js/foes/master-moves.js"></script>
+<script src="../js/foes/master-young-moves.js"></script>
 <script src="../js/foes/master-fx.js"></script>
+<script src="../js/foes/master-young-fx.js"></script>
 <script src="../js/plus/archer-lore2.js"></script>
 <script src="../js/foes/nobody-take.js"></script>
 <script src="../js/foes/nobody3-take.js"></script>
@@ -428,6 +429,11 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/nobody4-end.js"></script>
 <script src="../js/boons-any.js"></script>
 <script src="../js/herofin.js"></script>
+<script src="../js/payoff.js"></script>
+<script src="../js/payoff-duelist.js"></script>
+<script src="../js/payoff-mage.js"></script>
+<script src="../js/payoff-archer.js"></script>
+<script src="../js/payoff-healer.js"></script>
 <script>
 'use strict';
 // Films a real fight on the real stage: the press bot plays it, and frames are taken at set times of
@@ -564,7 +570,7 @@ if (Q.has('asoside')) for (const u of F.units) if (u.kind === 'asone') { asoMind
 if (Q.get('asowide')) for (const u of F.units) if (u.kind === 'asone') { u.asoWide = true; u.stance = 'two'; }          // (plan 50) &asowide=1: the two as one, opened
 if (Q.get('halo')) { const [k, n] = Q.get('halo').split(':'); F.saiHalo = { s: F.units.find(u => u.kind === 'saint'), w: F.units.find(u => u.kind === k), n: +n || 0 }; }          // (plan 49) &halo=mage:2: who wears the Saint's halo, and how full it is
 if (Q.get('ehp')) for (const u of F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * num('ehp', 1)));
-if (Q.has('big')) for (const u of F.units) if (u.kind === 'master') { u.mem.big = u.mem.bulked = true; u.hp = Math.round(u.hpMax * 0.45); mtBigArt(true); }          // (plan 53) start the master in his second form
+if (Q.has('young')) for (const u of F.units) if (u.kind === 'master') { u.mem.young = u.mem.backed = true; u.hp = Math.round(u.hpMax * 0.45); if (typeof myWorldOn === 'function') myWorldOn(u, -99); }          // (plan 53) start the master as the young him, at the pass
 // (2026-12-11) &slot4=1: a fourth of the party (withParty puts them on the mage's spot) stands behind, to film four together
 if (Q.get('slot4')) { const H = F.units.filter(u => u.side === 'hero'); if (H[3]) { H[3].x = H[0].x - 72; H[3].y = H[0].y + 2; if (H[3].hx !== undefined) H[3].hx = H[3].x; View.reset(F); } }
 if (Q.get('powder')) { const u = F.units.find(u => u.kind === 'kegrunner'); if (u) { F.krPowder = { by: u.id, t: F.t }; fightEmit(F, 'krPowder', { unit: u }); } }          // (plan 46) &powder=1: the Keg Runner's powder is already on the floor

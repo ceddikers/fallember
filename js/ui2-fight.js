@@ -314,9 +314,9 @@ function pressCut(kind, x, y, d, i = 0, gold = false) {
 }
 // g: the blade on his bar; cut: the cut it makes (or each key of a string makes); ring: the blades that close on a plain blow
 const DUEL_LOOK = {
-  duelString: { g: 'foil', cut: 'slash' }, remise: { g: 'twin', cut: 'twin' }, tierce: { g: 'sabre', cut: 'fan' }, arabesque: { g: 'skate', cut: 'curl' }, fleche: { g: 'dartR', cut: 'lunge' },
+  duelString: { g: 'foil', cut: 'slash' }, duelChainBare: { g: 'foil', cut: 'slash' }, remise: { g: 'twin', cut: 'twin' }, tierce: { g: 'sabre', cut: 'fan' }, arabesque: { g: 'skate', cut: 'curl' }, fleche: { g: 'dartR', cut: 'lunge' },
   coup: { cut: 'slash' }, rend: { cut: 'cross' }, expose: { cut: 'crack' }, deathSpiral: { cut: 'spiral' }, rmLock_duelist: { cut: 'horn' },
-  duelChain: { ring: 'cross', cut: 'slash' }, duelChainBare: { ring: 'cross', cut: 'slash' }, feint: { ring: 'ghost', cut: 'thrust' }, estoc: { ring: 'spikes', cut: 'lunge' }, waltz: { ring: 'petals', cut: 'petals' }, veil: { ring: 'moons', cut: 'crescent' },
+  duelChain: { ring: 'cross', cut: 'slash' }, feint: { ring: 'ghost', cut: 'thrust' }, estoc: { ring: 'spikes', cut: 'lunge' }, waltz: { ring: 'petals', cut: 'petals' }, veil: { ring: 'moons', cut: 'crescent' },
   lastCurtain: { g: 'mask', cut: 'petals' },
 };
 // his plain blows: blades close on the point of contact at the old ring's rate (r: how far off they still are, null: not yet)
@@ -841,7 +841,7 @@ const MENU2 = {
   },
   // the chosen row's letters: big when the whole blade clears the party, else the list's own size
   size(at, m, i) {
-    const y = at.y + i * at.step - 3, right = at.x + i * at.stag + at.punch + bigText(m.k, 2, INK, {}).tw + at.pad + 10 + (at.selTag && m.tag ? uiTextW(m.tag) + 14 : 0);
+    const y = at.y + i * at.step - 3, right = at.x + i * at.stag + at.punch + bigText(m.k, 2, INK, {}).tw + at.pad + 10 + (at.selTag && m.tag ? uiTextW(m.tag) + 14 : 0) + (m.pip ? 12 : 0);
     return right <= this.clear(y - 12, y + 22) ? 2 : 1;
   },
   // the key that picks row i straight away: its number, or on a pad the main list's four spare buttons
@@ -861,14 +861,15 @@ const MENU2 = {
     if (r.from && !r.locked) tag = LORE[r.from].name.toUpperCase() + (tag ? '   ' + tag : '');
     // (2026-12-15, the user: "i think these should have something denoting whether is adds or procs marks") Simon's moves
     // say whether they lay Marks, spend them, or both
-    const mk = r.move && r.move.who === 'duelist' && !r.ult ? markWord(r.move) : '';
-    if (mk && tag !== 'TAKEN') tag = mk + (tag ? '   ' + tag : '');
+    // (2026-12-16, the user: "it seems so busy with his menu", then "could we color the words instead, purple being mark
+    // builder orange being mark spender") the move's name is drawn in its role's colour; the words are on the card above
+    const ro = r.move && r.move.who === 'duelist' && !r.ult && tag !== 'TAKEN' ? markRole(r.move) : '';
     if (r.move && r.move.markBuild && u && u.bare) tag = 'UNMASKED';
-    return { k: (r.ult ? 'Ultimate' : r.label).toUpperCase(), tag, dim: !ok, ult: r.ult, ok };
+    return { k: (r.ult ? 'Ultimate' : r.label).toUpperCase(), tag, col: ro ? MARK_ROLE_COL[ro] : '', dim: !ok, ult: r.ult, ok };
   },
   // where each row is once it has settled (the mouse and the lessons' pointers use these): [x, y, w, h] before the lean
   rects(mode, rows, sel) {
-    const at = this.at(mode, rows.length), tagW = m => (m.tag ? uiTextW(m.tag) + 14 : 0);
+    const at = this.at(mode, rows.length), tagW = m => (m.tag ? uiTextW(m.tag) + 14 : 0) + (m.pip ? 12 : 0);
     return rows.map((r, i) => {
       const m = this.row(r), x = at.x + i * at.stag, y = at.y + i * at.step + (i > sel ? this.gap(at, rows, sel) : 0) - (i < sel ? 3 : 0);
       if (i !== sel) return [x, y, Math.max(at.minW, bigText(m.k, 1, CREAM, {}).tw + 34 + tagW(m)), 14];
@@ -880,10 +881,19 @@ const MENU2 = {
   gap(at, rows, sel) { return rows[sel] ? Math.max(0, 12 * this.size(at, this.row(rows[sel]), sel) + 6 - 14 - (at.step - 14) + 6) : at.extra; },
   lean(mode, rows, x) { return Math.round((x - 12) * this.at(mode, rows.length).slope); },
 };
-// a duelist move and Marks: +MARK (it lays them), USES MARKS (a finisher spends them), or both
-function markWord(m) {
+// a duelist move and Marks: BUILDS MARKS (it lays them), SPENDS MARKS (a finisher uses them up), or both. (plan 58, the
+// user 2026-12-16: "make simon's skill menu easier to understand what is a builder and spender": it said +MARK / USES)
+// (the Skills screen colours them: the purple of his Marks for builders, a warm red for spenders)
+const MARK_ROLE_COL = { build: '#b080ff', spend: '#ff9a62', both: '#ffd08a' };
+function markRole(m) {
   const adds = (m.blows || []).some(q => q.mark), uses = /uses up all marks/i.test(m.note || '') || (m.blows || []).some(q => q.reap);
-  return adds && uses ? '+MARK, USES' : adds ? '+MARK' : uses ? 'USES MARKS' : '';
+  return adds && uses ? 'both' : adds ? 'build' : uses ? 'spend' : '';
+}
+function markWord(m) { return { both: 'BUILDS + SPENDS', build: 'BUILDS MARKS', spend: 'SPENDS MARKS' }[markRole(m)] || ''; }
+// the line at the top of his skill card on the Skills screen
+function markLine(m) {
+  return { build: 'Builder: puts Marks on the enemy. Your spenders use them up.', spend: 'Spender: uses up the Marks on the enemy. Build some first.',
+    both: 'Puts Marks on the enemy, then uses them all up at the end.' }[markRole(m)] || '';
 }
 Menu.cells = function () {
   const rows = this.rows(), sel = this.curRow(), R = MENU2.rects(this.mode, rows, sel);

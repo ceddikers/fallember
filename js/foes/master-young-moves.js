@@ -68,7 +68,12 @@ if (typeof MASTER_POSES !== 'undefined') {
   // (2026-12-16: longer steps, so the older him he leaves standing at each one is seen beside him)
   Object.assign(P, { ySt1: Object.assign({}, P.stepA, { yg: 1, adv: 0.15 }), ySt2: Object.assign({}, P.stepB, { yg: 2, adv: 0.3 }), ySt3: Object.assign({}, P.stepA, { yg: 3, adv: 0.45 }),
     ySt3b: Object.assign({}, P.lower, { yg: 3, adv: 0.45 }), yOpen3: Object.assign({}, P.yOpen, { adv: 0.45 }), yReach3: Object.assign({}, P.yReach, { adv: 0.45 }),
-    yUp3: Object.assign({}, P.yUp, { adv: 0.45 }), yHome3: Object.assign({}, P.yHome, { adv: 0.45 }), yLook0: Object.assign({}, P.yLook, { adv: 0 }) });
+    yUp3: Object.assign({}, P.yUp, { adv: 0.45 }), yHome3: Object.assign({}, P.yHome, { adv: 0.45 }),
+    yGrip3: Object.assign({}, P.yReach, { rHu: 15, rEu: 16, rHs: 8, dip: 1, drop: 1, adv: 0.45 }),
+    // (2026-12-16) the draw's flick down to his side, and the cuts in the air, where he stands
+    yFlick3: Object.assign({}, P.yFlick, { adv: 0.45 }), ySlashA3: Object.assign({}, P.ySlashA, { adv: 0.45 }), ySlashB3: Object.assign({}, P.ySlashB, { adv: 0.45 }),
+    yLoad3: Object.assign({}, P.ySlashLoad, { adv: 0.45 }),          // (2026-12-16: the hand on a sword's hilt, standing in the ground)
+    yLook0: Object.assign({}, P.yLook, { adv: 0 }) });
   // (2026-12-16) the small wind-up for his one-hand cut: a little of the way from his guard to the full load
   P.ySlashLoadS = mtMix(P.yHome, P.ySlashLoad, 0.4);
   for (const k of ['ySlashLoadS', 'yDrawn', 'yFlick', 'ySheathe', 'yRaise', 'yCut', 'yReady', 'ySlashA', 'ySlashB', 'ySlashLoad', 'yThrow', 'yBash', 'yShield', 'yCrouch', 'yHome']) P[k + 'F'] = at(k, 1);
@@ -106,6 +111,19 @@ const MY_GAP = 0.42;          // (Sable's rule: two blows at one fighter never c
 
 // ---------------------------------------------------------------- plans
 // Through the Line: a cut for each of them going down the line, then for each again coming back, in any order each way
+// Going back (2026-12-16): behind the one furthest from him, so behind all of them; the cuts open front to back
+function myBackPlan(F, a) {
+  const D = a.blows[0], row = foeRow(F, F.living('hero'), a); if (!row.length) return;
+  a.blows = row.map((h, i) => Object.assign({}, D, { i, L: a.t0 + a.move.blows[0].at + i * 0.07, tgt: h, grade: null, pressT: null, d: null, dmg: 0, holdT: null },
+    i ? { def: Object.assign({}, D.def, { keys: [] }) } : {}));
+  a.multi = row.length > 1; a.target = row[row.length - 1];
+}
+// no key can stop the cut at the end of Going back: it lands as a hit, light as it is
+if (typeof fightAutoGrade === 'function' && !fightAutoGrade.my) {
+  const g0 = fightAutoGrade;
+  fightAutoGrade = function (a, b) { return a.move && a.move.back && a.actor && a.actor.kind === 'master' ? 'miss' : g0(a, b); };
+  fightAutoGrade.my = true;
+}
 function myLinePlan(F, a) {          // (2026-12-16: once along the line, in order, one even beat; a lone fighter is cut twice)
   const D = a.blows[0], go = foeRow(F, F.living('hero'), a), row = go.length > 1 ? go : go.concat(go), gap = a.move.cutGap;
   let L = a.t0 + a.move.cutAt; const last = {};
@@ -169,8 +187,23 @@ Object.assign(MOVES, {
     banner: true, signature: true, back: true, blows: [],
     lead: [[0.4, 'lean', 0.3], [1.2, 'yLook0', 0.6, 'out'], [3.6, 'yLook0', 2.4],
       [4.1, 'ySt1', 0.4, 'out'], [5.0, 'ySt2', 0.4, 'out'], [5.9, 'ySt3', 0.4, 'out'], [6.3, 'ySt3b', 0.3, 'out'],
-      [6.62, 'yOpen3', 0.06, 'in'], [7.3, 'yReach3', 0.5, 'out'], [7.7, 'yReach3', 0.4], [7.86, 'yUp3', 0.12, 'in'], [8.7, 'yUp3', 0.8], [9.3, 'yHome3', 0.3, 'out'], [10.4, 'yHome3', 1.1]],
-    tail: [], end: 10.6,
+      // (2026-12-16, the user: "the sword pick up looks awkward ... each frame given its own care") the wooden halves drop;
+      // a still beat; the hand comes to the hilt and closes; one pull (8.45); he holds it while the yard tears away
+      [6.62, 'yOpen3', 0.06, 'in'], [7.45, 'yOpen3', 0.83], [8.0, 'yGrip3', 0.55, 'out'], [8.4, 'yGrip3', 0.4],
+      // (2026-12-16, the user: "the sword draw animation could be better") straight up out of the ground, a beat with it
+      // high, then one stroke down to his side that flicks the dirt off it; he stays like that while the yard goes
+      [8.5, 'yUp3', 0.1, 'in'], [8.64, 'yUp3', 0.14], [8.78, 'yFlick3', 0.14, 'in'], [10.2, 'yFlick3', 1.42],
+      // then he shows them ("slicing the air ... to show how much faster and deadlier he is"): six cuts at the air
+      // in front of him in six tenths of a second; they hang there, and open all at once on the flick (11.15)
+      [10.36, 'yLoad3', 0.16, 'out'], ...[0, 1, 2, 3, 4, 5].map(i => [10.46 + i * 0.1, i % 2 ? 'ySlashB3' : 'ySlashA3', 0.06, 'in']),
+      [11.15, 'yFlick3', 0.12, 'in'], [11.58, 'yFlick3', 0.43],
+      // gone: he is behind them, the cut already made (11.62)
+      [11.62, 'yDrawnB', 0.03, 'in']],
+    // the cut that was made as he went through them opens on all of them at once as the sword clicks home. No key can
+    // stop it; it is light (str), it is there to be seen
+    blows: [myB(12.3, [[-0.6, 'yDrawnB', 0.02], [-0.14, 'ySheatheB', 0.12, 'out'], [0, 'ySheatheB', 0.02]], { input: 'auto', wt: 5, str: 0.2, cut: 'yBack', body: false, sfx: 'myCut' })],
+    plan: myBackPlan, spread: 'row',
+    tail: [[0.6, 'ySheatheB', 0.6], [0.64, 'yHome3', 0.03, 'in'], [1.3, 'yHome3', 0.66]], end: 1.45,          // (2026-12-16: longer, for his last line)
   },
   // (2026-12-16, the user: "as a young person im imagining a skilled swordsman who makes no mistakes ... rebuild entirely")
   // The Click: he walks up to one of them, hand on his sword, and stops. A blink of steel (passAt) you could miss. Then the

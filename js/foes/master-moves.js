@@ -202,6 +202,7 @@ KITS.master = Object.assign(KITS.master || {}, {
   // the drill, as each blow lands: the first badly blocked one is owed (AGAIN.), unless it was the one owed already, which
   // he lets go; the last blow of a repeat, all of them clean on that fighter: BETTER., and a little Focus
   onLand(F, a, b, o) {
+    if (a.move.back) return;          // (2026-12-16: the cut at the end of Going back)
     if (a.actor.mem.young) return myOnLand(F, a, b, o);
     if (a.move.form || !a.blows.length) return;
     const u = a.actor, M = u.mem, T = b.tgt || a.target; if (!T) return;

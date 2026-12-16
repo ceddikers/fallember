@@ -123,7 +123,7 @@ const MY_OLD = 'sepia(0.92) saturate(0.85) contrast(0.92) brightness(1.02)';
 let myYardCv = null;
 // (the view sets these; no rule reads them) drain at t, the pass there 5.5 s later
 // (2026-12-16) flash: the pass breaking into the yard for a few frames on the drum beats, longer each time
-function myWorldOn(u, t) { u.mem.worldAt = { drain: t, lift: t + 5.5, flash: [[t + 0.5, 0.07], [t + 1.4, 0.1], [t + 2.3, 0.14], [t + 3.2, 0.2]] }; }
+function myWorldOn(u, t) { u.mem.worldAt = { drain: t, lift: t + 6.05, flash: [[t + 0.5, 0.07], [t + 1.4, 0.1], [t + 2.3, 0.14], [t + 3.2, 0.2]] }; }
 const myFlashOn = (W, t) => !!(W.flash && W.flash.some(([f, d]) => t >= f && t < f + d));
 // at rest he stands as he is: the young him with his sword in its sheath while the pass is up, the old man otherwise
 { const A = ART.master; let r0 = A.rest; delete A.rest;
@@ -274,6 +274,10 @@ FX_KINDS.myProp = (q, e, u, dt, t) => {
   if (e.what === 'spear' && e.at(t - 0.03)) { const B = e.at(t - 0.03), d = Math.hypot(B.x - x, B.y - y); if (d > 4) { for (let k = 1; k <= 3; k++) { const f = k / 3; q.globalAlpha = myQ(0.6 * (1 - f) + 0.1); q.fillStyle = MYF_ASH[0]; for (let j = 0; j < d * 1.4; j += 1) { const xx = x + (B.x - x) * (j / d) * f * 1.6, yy = y + (B.y - y) * (j / d) * f * 1.6; q.fillRect(Math.round(xx), Math.round(yy + (k - 2)), 1, 1); } } q.globalAlpha = 1; } }
   if (e.what === 'spear') { line(-16, 12, '#5a3a20'); line(-16, 12, '#8a6034', 1); line(12, 17, MYF_STEEL[2]); line(13, 16, MYF_STEEL[0]); }
   else if (e.what === 'sword') { line(0, 4, '#2a2630', 2); line(5, 22, MYF_STEEL[2]); line(6, 21, MYF_STEEL[1]); q.fillStyle = '#141216'; q.fillRect(Math.round(x + c * 4) - 1, Math.round(y - s * 4) - 1, 3, 3); }
+  else if (e.what === 'stuck') {          // (2026-12-16) point down in the ground: pommel, grip, guard, the blade to the floor
+    const L = Math.max(4, Math.round(e.gy - y)); q.fillStyle = '#3a2c22'; q.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 2);
+    line(0, 4, '#2a2630', 2); q.fillStyle = '#5a5664'; q.fillRect(Math.round(x + c * 5) - 3, Math.round(y - s * 5), 7, 1); q.fillStyle = '#2a2630'; q.fillRect(Math.round(x + c * 5) - 3, Math.round(y - s * 5) + 1, 7, 1);
+    line(6, L, MYF_STEEL[2], 2); line(6, L, MYF_STEEL[1]); q.fillStyle = MYF_DUST[2]; q.fillRect(Math.round(x + c * L) - 2, Math.round(e.gy), 5, 1); }
   else if (e.what === 'half') { line(0, 10, '#8a6034'); line(1, 9, '#c4925a'); }
   else if (e.what === 'shield') {
     const r = 7; for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) { const d = Math.hypot(xx * 1.4, yy); if (d > r) continue;
@@ -351,6 +355,51 @@ FX_KINDS.myGirl = (q, e, u, dt) => {
   q.fillRect(x, y - 13, 3, 3); q.fillRect(x, y - 10, 3, 6); q.fillRect(x + (leg ? 0 : 1), y - 4, 1, 4); q.fillRect(x + (leg ? 2 : 1), y - 4, 1, 4);
   q.fillStyle = '#e07040'; q.fillRect(back ? x - 2 : x + 3, y - 13, 2, 1); q.fillRect(back ? x - 3 : x + 4, y - 12, 1, 3);          // (her ponytail, the ember's colour: the only bright thing up there)
   if (back) { q.fillStyle = '#c89878'; q.fillRect(x + 2, y - 12, 1, 1); }
+  q.globalAlpha = 1;
+};
+// (2026-12-16) Going back: ash coming up off him, faster and thicker with each step he takes into the past; a slow ring of
+// dust turning round his feet. e: { u, steps (absolute times), end }
+FX_KINDS.myAura = (q, e, u, dt, t) => {
+  const v = View.of(e.u); if (!v) return;
+  const n = e.steps.filter(s => t >= s).length, pow = 0.6 + 0.3 * n, fade = Math.min(1, dt / 0.6, Math.max(0, (e.end + 0.15 - t) / 0.3)); if (fade <= 0) return;
+  for (let i = 0; i < 30 + n * 22; i++) {
+    const sp = 40 + 70 * hash2(i, 1, 900) * pow, life = 0.6 + 0.6 * hash2(i, 2, 901), age = (dt + hash2(i, 3, 902) * life) % life, f = age / life;
+    const x = Math.round(v.x + (hash2(i, 4, 903) - 0.5) * (26 + n * 8) + Math.sin(dt * 3 + i) * 2), y = Math.round(v.y - age * sp), L = 3 + Math.round((6 + n * 3) * hash2(i, 5, 904));
+    q.globalAlpha = myQ(fade * (1 - f * f) * (0.7 + 0.3 * hash2(i, 6, 905))); q.fillStyle = i % 5 === 0 ? '#f08a3a' : MYF_ASH[i % 2]; q.fillRect(x, y - L, i % 3 ? 1 : 2, L);
+  }
+  for (let i = 0; i < 24; i++) { const a = dt * (1.2 + n * 0.6) + i / 24 * Math.PI * 2, R = 22 + n * 6;
+    q.globalAlpha = myQ(fade * 0.5 * (0.5 + 0.5 * Math.sin(a * 3))); q.fillStyle = MYF_DUST[i % 3]; q.fillRect(Math.round(v.x + Math.cos(a) * R), Math.round(v.y + Math.sin(a) * R * 0.28), 2, 1); }
+  q.globalAlpha = 1;
+};
+// (2026-12-16) Going back, the quiet: ash hanging in the air round him, barely moving, until the pull throws it outward
+FX_KINDS.myStill = (q, e, u, dt, t) => {
+  const v = View.of(e.u); if (!v) return; const P = t - e.pull, out = Math.max(0, P);
+  for (let i = 0; i < 46; i++) { const ox = (hash2(i, 1, 930) - 0.5) * 110, oy = -4 - hash2(i, 2, 931) * 70, d = Math.hypot(ox, oy * 1.4) + 1;
+    const x = Math.round(v.x + ox + Math.sin(dt * 0.8 + i) * 1.5 + ox / d * out * 260), y = Math.round(v.y + oy + Math.cos(dt * 0.6 + i) * 1 + oy / d * out * 180);
+    const a = Math.min(1, dt / 0.3) * (P > 0 ? Math.max(0, 1 - P / 0.35) : 1); if (a <= 0) continue;
+    q.globalAlpha = myQ(a * (0.45 + 0.45 * hash2(i, 3, 932))); q.fillStyle = i % 6 === 0 ? '#f08a3a' : MYF_ASH[i % 2];
+    if (P > 0) q.fillRect(x, y, 1 + Math.round(out * 30 * Math.abs(ox) / d), 1); else q.fillRect(x, y, 1, i % 4 ? 1 : 2); }
+  q.globalAlpha = 1;
+};
+// (2026-12-16) a cut in the empty air that stays where it was made, a thin line flickering, until it opens: thick and
+// bright for a moment, sparks off both ends, gone
+FX_KINDS.myAirCut = (q, e, u, dt, t) => {
+  const c = Math.cos(e.ang), s2 = Math.sin(e.ang), op = t - e.open, grow = Math.min(1, dt / 0.04), h = e.len / 2;
+  if (op < 0) { for (let j = -h; j <= -h + e.len * grow; j += 1) { if (hash2(Math.round(j), Math.floor(t * 20), e.seed) < 0.15) continue;
+      const x = Math.round(e.x + c * j), y = Math.round(e.y + s2 * j); q.globalAlpha = dt < 0.08 ? 0.6 : 0.35; q.fillStyle = '#fff6e6'; q.fillRect(x - 1, y - 1, 3, 3); q.globalAlpha = 1; q.fillStyle = '#ffffff'; q.fillRect(x, y, 1, 1); } q.globalAlpha = 1; return; }
+  const k = op / 0.3; if (k >= 1) return; const ext = h * (1 + 0.8 * k), w = k < 0.4 ? 3 : 2;
+  q.globalAlpha = myQ(1 - k);
+  if (k < 0.5) { q.fillStyle = '#ffffff'; for (let i = 0; i < 4; i++) { const r = 2 + k * 30; q.fillRect(Math.round(e.x + c * (h + r) * (i % 2 ? 1 : -1)), Math.round(e.y + s2 * (h + r) * (i % 2 ? 1 : -1)) + i - 2, 2, 1); } }
+  for (let j = -ext; j <= ext; j += 0.5) { const x = Math.round(e.x + c * j), y = Math.round(e.y + s2 * j), f = 1 - Math.abs(j) / ext, ww = Math.max(1, Math.round(w * f));
+    q.fillStyle = '#fff0d8'; q.fillRect(x - ww, y - ww, 2 * ww + 1, 2 * ww + 1); q.fillStyle = '#ffffff'; q.fillRect(x - (ww >> 1), y - (ww >> 1), ww, ww); }
+  q.globalAlpha = 1;
+};
+// the pull: where the blade went up out of the ground, a bright streak, the core white, embers on its edges, thinning upward
+FX_KINDS.myRise = (q, e, u, dt) => {
+  const run = Math.min(1, dt / 0.08), top = Math.round(lerp(e.y0, e.y1, run)), fade = 1 - u;
+  for (let y = e.y0; y >= top; y--) { const f = (e.y0 - y) / (e.y0 - e.y1), w = Math.max(1, Math.round((1 - f) * 4 * fade));
+    q.globalAlpha = myQ(fade * (1 - f * 0.6) * 0.6); q.fillStyle = '#f08a3a'; q.fillRect(Math.round(e.x) - w - 1, y, 2 * w + 3, 1);
+    q.globalAlpha = myQ(fade); q.fillStyle = '#ffffff'; q.fillRect(Math.round(e.x) - (w >> 1), y, w, 1); }
   q.globalAlpha = 1;
 };
 // (2026-12-16) The Point: the air off the end of his blade, a line that runs to them in an instant and stays a breath
@@ -471,15 +520,34 @@ function myPulls(V, a, t, due, play, u, v, dir) {
     const him = z => ({ x: sv.x - 10, y: a.actor.y - 36, z }), face = { x: sv.x - 2, y: a.actor.y - 44, z: 2.7 }, all = { x: AW / 2, y: AH / 2, z: 1 };
     let r;
     if (a.move.back) {
-      if (q < 1.0) r = go(c, him(2.3), q / 1.0);
-      else if (q < 2.4) r = him(2.3 + (q - 1.0) * 0.12);
-      else if (q < 3.6) r = go(him(2.47), him(1.8), (q - 2.4) / 1.2);
-      else if (q < 7.9) r = him(1.8);
-      else if (q < 8.8) r = go(him(1.8), all, (q - 7.9) / 0.9);
-      else if (q < 9.2) r = all;
-      else if (q < 9.6) r = go(all, face, (q - 9.2) / 0.4);
-      else if (q < 10.3) r = face;
-      else r = go(face, c, (q - 10.3) / 0.4);
+      // (2026-12-16, the user: "so much cooler ... way more vfx and camera work, giving him cool anime vibes") a snap in on
+      // him as he plants the wooden sword, a slow push while he talks, a creep in through the steps, a kick on every beat,
+      // a whip out as the yard tears away, a snap in on him for the last line, and out
+      const cuts = { x: sv.x + View.dirOf(a.actor) * 22, y: a.actor.y - 34, z: 2.2 };
+      const hilt = z => ({ x: sv.x + View.dirOf(a.actor) * 8, y: a.actor.y - 16, z }), up = z => ({ x: sv.x + View.dirOf(a.actor) * 3, y: a.actor.y - 44, z });
+      const fast = (A, B, k) => { const e = 1 - Math.pow(1 - clamp(k, 0, 1), 3); return { x: lerp(A.x, B.x, e), y: lerp(A.y, B.y, e), z: lerp(A.z, B.z, e) }; };
+      if (q < 0.22) r = fast(c, him(2.75), q / 0.22);
+      else if (q < 0.7) r = go(him(2.75), him(2.35), (q - 0.22) / 0.48);
+      else if (q < 2.4) r = him(2.35 + (q - 0.7) * 0.1);
+      else if (q < 3.6) r = go(him(2.52), him(1.8), (q - 2.4) / 1.2);
+      // (2026-12-16) the pick-up: the camera drifts down to the hilt of the sword standing in front of him and stays low
+      // and close while his hand closes on it; on the pull it snaps up to him, holds, then draws back slowly so the yard
+      // is seen tearing away all round him
+      else if (q < 7.2) r = him(1.8 + (q - 3.6) * 0.05);
+      else if (q < 7.7) r = go(him(1.98), hilt(2.7), (q - 7.2) / 0.5);
+      else if (q < 8.45) r = hilt(2.7 + (q - 7.7) * 0.2);
+      else if (q < 8.6) r = fast(hilt(2.85), up(2.5), (q - 8.45) / 0.15);
+      else if (q < 8.95) r = up(2.5 - (q - 8.6) * 0.1);
+      else if (q < 9.75) r = go(up(2.465), all, (q - 8.95) / 0.8);
+      else if (q < 9.91) r = fast(all, face, (q - 9.75) / 0.16);
+      else if (q < 10.3) r = Object.assign({}, face, { z: 2.7 + (q - 9.91) * 0.09 });
+      else if (q < 10.42) r = fast(Object.assign({}, face, { z: 2.735 }), cuts, (q - 10.3) / 0.12);
+      else if (q < 11.32) r = cuts;
+      else if (q < 11.5) r = fast(cuts, all, (q - 11.32) / 0.18);
+      else if (t < end - 0.45) r = all;
+      else r = go(all, c, (t - (end - 0.45)) / 0.4);
+      // a kick in on each beat: the plant, the three steps, the sword breaking, the pull, the snap in, the cuts opening, the click
+      for (const [s0, amt] of [[0.22, 0.05], [4.1, 0.07], [5.0, 0.08], [5.9, 0.09], [6.62, 0.12], [8.45, 0.16], [9.91, 0.06], [11.15, 0.1], [12.3, 0.06]]) { const d = q - s0; if (d >= 0 && d < 0.6) r = Object.assign({}, r, { z: r.z * (1 + amt * Math.exp(-d * 8)) }); }
     } else {
       const C = a.t0 + a.move.cutAt;
       if (t < C - 3.8) r = go(c, all, (q - 0) / 0.8);
@@ -494,6 +562,10 @@ function myPulls(V, a, t, due, play, u, v, dir) {
   const cd0 = ART.master.cineDark;
   ART.master.cineDark = function (V, a, t) {
     if (a.id === 'myGone' && a.blows[0]) { const P0 = a.t0 + a.move.passAt, B = a.blows[0].L; return t < P0 ? 0 : t < P0 + 0.1 ? (t - P0) / 0.1 * 0.45 : t < B ? 0.45 : Math.max(0, 0.45 - (t - B) * 1.5); }
+    if (a.move.back) { const q = t - a.t0, L = a.blows[0] ? a.blows[0].L - a.t0 : 99;
+      if (q >= 11.62 && q < L + 0.3) return q < 11.72 ? (q - 11.62) / 0.1 * 0.45 : q < L ? 0.45 : Math.max(0, 0.45 - (q - L) * 1.5);          // the wait for the click
+      if (q >= 10.36 && q < 11.5) return q < 10.46 ? (q - 10.36) / 0.1 * 0.3 : q < 11.15 ? 0.3 : Math.max(0, 0.3 - (q - 11.15) * 0.9);          // the cuts in the air
+      return q < 7.95 ? 0 : q < 8.1 ? (q - 7.95) / 0.15 * 0.55 : q < 8.45 ? 0.55 : Math.max(0, 0.55 - (q - 8.45) * 2.5); }
     if (a.move.pass) { const C = a.t0 + a.move.cutAt, q = t - a.t0; return q < 0.6 ? q / 0.6 * 0.35 : t < C + 0.2 ? 0.35 : Math.max(0, 0.35 - (t - C - 0.2) * 0.2); }
     return cd0 ? cd0.call(this, V, a, t) : 0;
   };
@@ -510,6 +582,56 @@ function myPulls(V, a, t, due, play, u, v, dir) {
     // ---- Going back
     if (m.back) {
       if (due('myWorld', T0) && !u.mem.worldAt) myWorldOn(u, T0 + 2.4);
+      // (2026-12-16) his three lines, the lines that rush in at the screen's edges, the gleam across the screen and the red
+      // edge, drawn over everything (HeroFx.drawUI below)
+      if (due('myBackUi', T0)) u.mem.backUi = {
+        words: [[T0 + 0.75, T0 + 2.35, 'You want to know what it was like.'], [T0 + 4.3, T0 + 5.85, 'I was about your age.'], [T0 + 10.0, T0 + 11.3, 'Keep up.']],
+        lines: [[T0 + 0.22, 0.7, 0.8], [T0 + 4.1, 0.5, 0.5], [T0 + 5.0, 0.5, 0.65], [T0 + 5.9, 0.5, 0.8], [T0 + 6.62, 0.7, 1], [T0 + 8.45, 1.0, 1.2], [T0 + 9.91, 0.4, 0.7], [T0 + 11.15, 0.6, 1], [T0 + 11.62, 0.35, 0.8], [(a.blows[0] ? a.blows[0].L : T0 + 12.3), 0.6, 1]],
+        gleam: T0 + 8.45, red: T0 + 8.45, gust: (a.blows.length ? a.blows[a.blows.length - 1].L : T0 + 12.3) + 0.62 };
+      // the plant: the wooden sword's tip set down in front of him, and the yard jumps
+      if (due('myPlant', T0 + 0.24)) { const P = T0 + 0.24; play('myShock', P, { k: 0.6 }); V.shake = { t0: P, amp: 2.5, dir: 0, len: 0.3 };
+        Fx.ring({ x: v.x + dir * 10, y: v.y, t0: P, r0: 4, r1: 70, ry: 0.28, life: 0.5, tones: MYF_ASH.slice(0, 3) });
+        Fx.dust({ x: v.x + dir * 10, y: v.y, dir: 1, n: 6, t0: P, tones: MYF_DUST }); Fx.dust({ x: v.x + dir * 10, y: v.y, dir: -1, n: 6, t0: P, tones: MYF_DUST }); }
+      // the ash coming up off him, stronger with every step, until the yard goes
+      if (due('myAura', T0 + 2.4)) Fx.kind('myAura', { u, t0: T0 + 2.4, steps: [T0 + 4.1, T0 + 5.0, T0 + 5.9], end: T0 + 6.62, life: 4.6 });
+      // the quiet after the wooden sword breaks: the ash stops where it is and hangs in the air until the pull
+      if (due('myStill', T0 + 6.62)) Fx.kind('myStill', { u, t0: T0 + 6.62, pull: T0 + 8.45, life: 2.4 });
+      [4.1, 5.0, 5.9].forEach((s0, k) => { if (!due('myStepRing' + k, T0 + s0)) return; const P = T0 + s0;
+        Fx.ring({ x: v.x, y: v.y, t0: P, r0: 6, r1: 60 + k * 30, ry: 0.28, life: 0.55, tones: MYF_ASH.slice(0, 3) });
+        V.shake = { t0: P, amp: 1.6 + k, dir: 0, len: 0.25 }; play('myShock', P, { k: 0.4 + k * 0.2 }); });
+      if (due('mySnapX', T0 + 6.62)) { V.shake = { t0: T0 + 6.62, amp: 3.5, dir: 0, len: 0.35 }; play('myShock', T0 + 6.62, { k: 0.9 }); }
+      // the sword comes up out of the ground: the yard tears away in one blast
+      if (due('myLiftX', T0 + 8.45)) { const P = T0 + 8.45; play('myShock', P, { k: 1.25 });
+        Fx.ring({ x: v.x, y: v.y, t0: P, r0: 10, r1: 300, ry: 0.3, life: 0.8, tones: MYF_ASH.slice(0, 3) });
+        Fx.ring({ x: v.x, y: v.y, t0: P + 0.08, r0: 10, r1: 200, ry: 0.3, life: 0.7, tones: ['#f8b060', '#e07040', '#8a3a20'] });
+        Fx.sparks({ x: v.x, y: v.y - 20, dx: 0, dy: -1, n: 36, speed: 220, t0: P, life: 0.9, tones: ['#ffe0b0', '#f08a3a', ...MYF_ASH.slice(0, 2)] });
+        for (const d2 of [-1, 1]) Fx.dust({ x: v.x + d2 * 14, y: v.y, dir: d2, n: 12, t0: P, tones: MYF_DUST });
+        V.shake = { t0: P, amp: 5, dir: 0, len: 0.6 }; V.lights.push({ x: v.x, y: v.y - 30, r: 220, col: [255, 236, 210], a: 0.5, t0: P, life: 0.35 }); }
+      if (due('mySnapIn', T0 + 9.75)) play('myWhip', T0 + 9.75);
+      // the draw's stroke down to his side: an arc, the dirt flicked off the blade
+      if (due('myFlickD', T0 + 8.78)) { const P = T0 + 8.78; play('myWhip', P - 0.06);
+        Fx.slash({ x: v.x + dir * 6, y: v.y - 30, dir, r: 30, w: 3, a0: 85, a1: -70, t0: P - 0.08, life: 0.26, tones: MYF_STEEL.slice(0, 3) });
+        Fx.sparks({ x: v.x + dir * 16, y: v.y - 12, dx: dir, dy: 0.4, n: 12, speed: 150, t0: P, life: 0.5, tones: MYF_DUST.concat(['#6a5038']) }); }
+      // six cuts at the air; each stays hanging where it was made, and all of them open on the flick
+      if (due('myAirCuts', T0 + 10.46)) for (let i = 0; i < 6; i++) { const T = T0 + 10.46 + i * 0.1;
+        Fx.kind('myAirCut', { x: v.x + dir * (16 + 26 * hash2(i, 1, 940)), y: v.y - 14 - 34 * hash2(i, 2, 941), ang: (hash2(i, 3, 942) - 0.5) * 2.6, len: 16 + 12 * hash2(i, 4, 943), open: T0 + 11.15, t0: T - 0.03, life: T0 + 11.5 - T, seed: 944 + i });
+        play('myAir', T - 0.03); }
+      if (due('myAirOpen', T0 + 11.15)) { const P = T0 + 11.15; play('myShock', P, { k: 0.8 }); play('myOpenAll', P);
+        V.shake = { t0: P, amp: 3, dir: 0, len: 0.3 }; Fx.ring({ x: v.x + dir * 28, y: v.y - 30, t0: P, r0: 6, r1: 60, life: 0.4, tones: MYF_STEEL.slice(0, 3) });
+        V.lights.push({ x: v.x + dir * 28, y: v.y - 30, r: 90, col: [240, 244, 255], a: 0.4, t0: P, life: 0.25 }); }
+      // gone: where he stood, the shape of him in ash; a line along the floor where he went; behind them, the sheath
+      if (due('myBlink', T0 + 11.62) && a.blows[0]) { const P = T0 + 11.62, B = a.blows[0], far = V.of(a.target);
+        play('myWhip', P - 0.02); Fx.dust({ x: v.x, y: v.y, dir: -dir, n: 10, t0: P, tones: MYF_DUST });
+        Fx.kind('myShed', { x: v.x, y: v.y, pose: 'yFlick3', d: dir, hold: 0.12, t0: P - 0.01, life: 0.9 });
+        if (far) Fx.kind('myIai', { x0: v.x, x1: far.x + dir * 70, y: v.y - 24, click: B.L, t0: P, life: B.L - P + 0.4 }); }
+      if (a.blows[0] && due('myShhB', a.blows[0].L - 0.42)) play('mySheath', a.blows[0].L - 0.42);
+      if (a.blows[0] && due('myClickBk', a.blows[0].L)) { const L = a.blows[0].L; play('myClick', L - 0.01); V.impact = { t0: L, x: v.x, y: v.y - 24 }; }
+      a.blows.forEach((b, i) => { if (!due('myBk' + i, b.L)) return; const P = at(b.tgt); if (!P) return;
+        Fx.kind('myStrike', { x: P.x, y: P.y, ang: (i % 2 ? 0.5 : -0.5) * dir, len: 30, big: true, t0: b.L, life: 0.45, seed: 950 + i });
+        Fx.sparks({ x: P.x, y: P.y, dx: -dir, dy: -0.2, n: 10, speed: 150, t0: b.L, life: 0.34, tones: MYF_STEEL.slice(0, 3) }); });
+      // and back where he started, as if he never left
+      { const B = a.blows[a.blows.length - 1]; if (B && due('myBlinkHome', B.L + 0.6)) { const P = B.L + 0.6; play('myWhip', P); Fx.dust({ x: v.x, y: v.y, dir, n: 8, t0: P, tones: MYF_DUST }); }
+        if (B && due('myGustS', B.L + 0.62)) play('myGust', B.L + 0.62); }
       if (due('myLook', T0 + 1.4)) { Fx.kind('myGlint', { u, dx: 8, dy: 46, r: 5, t0: T0 + 1.4, life: 0.5 }); play('mtGlint', T0 + 1.4); }
       if (due('myDrain', T0 + 2.4)) { play('myDrain', T0 + 2.4); for (const k of [0, 1, 2, 3]) play('myDrum', T0 + 2.9 + k * 0.9); }
       [4.1, 5.0, 5.9].forEach((s, k) => { if (!due('myAge' + k, T0 + s)) return;
@@ -528,14 +650,27 @@ function myPulls(V, a, t, due, play, u, v, dir) {
         Fx.sparks({ x: v.x + dir * 4, y: v.y - 22, dx: 0, dy: -1, n: 10, speed: 80, t0: T0 + 6.62, tones: ['#e8c088', '#c4925a', '#8a6034'], life: 0.5 });
       }
       // a sword stuck in the ground beside him, where a dead soldier left it; he pulls it up out of the ground
-      if (due('myStuck', T0 + 6.9)) {
-        const sx = v.x - dir * 9, sy = v.y + 1, P0 = T0 + 7.86, sv0 = v;
-        Fx.kind('myProp', { what: 'sword', t0: T0 + 6.9, life: P0 - T0 - 6.9, at: () => ({ x: sx + dir * (0.3 * (sv0.u.x - sx > 0 ? 1 : 0)), y: sy, ang: 1.7 }) });
+      // (2026-12-16) a soldier's sword, standing in the ground in front of him: the past showing through, it flickers
+      // there and gone like the old film, then stays; a glint along it and a hum as the camera finds it
+      if (due('myStuck', T0 + 6.95)) {
+        const sx = v.x + dir * 8, gy = v.y, P0 = T0 + 8.45;
+        Fx.kind('myProp', { what: 'stuck', d: dir, gy, t0: T0 + 6.95, life: P0 + 0.12 - T0 - 6.95, at: tt => {
+          const f = tt - T0 - 6.95; if (f < 0.5 && [0.06, 0.16, 0.22, 0.34].findIndex(z => f < z) % 2 === 0) return null;
+          const k = clamp((tt - P0) / 0.1, 0, 1); return { x: sx, y: gy - 19 - 14 * k, ang: -Math.PI / 2 + dir * 0.06 }; } });
+        play('myFlash', T0 + 6.95, { gain: 0.4 }); play('myFlash', T0 + 7.17, { gain: 0.5 });
       }
-      if (due('myPull', T0 + 7.86)) { play('myDraw', T0 + 7.86); Fx.kind('myGlint', { u, dx: 8, dy: 58, r: 7, t0: T0 + 7.9, life: 0.5 }); Fx.dust({ x: v.x - dir * 6, y: v.y, dir: -dir, n: 6, t0: T0 + 7.86, tones: MYF_DUST }); }
-      if (due('myLift', T0 + 7.9)) { play('myHorn', T0 + 8.1); play('myLift', T0 + 7.9); play('myBurn', T0 + 7.9); V.impact = { t0: T0 + 7.9, x: v.x, y: v.y - 30 }; V.shake = { t0: T0 + 7.9, amp: 2.4, dir: 0, len: 0.4 }; Fx.ring({ x: v.x, y: v.y, t0: T0 + 7.9, r0: 6, r1: 90, ry: 0.3, life: 0.6, tones: MYF_ASH.slice(0, 3) }); }
-      if (due('myClickB', T0 + 9.3)) play('myClick', T0 + 9.3);
-      if (due('myEye', T0 + 9.45)) { Fx.kind('myGlint', { u, dx: 2, dy: 45, r: 9, t0: T0 + 9.45, life: 0.45 }); play('myGlintS', T0 + 9.45); }
+      if (due('myHumS', T0 + 7.3)) { play('myHum', T0 + 7.3); Fx.kind('myGlint', { x: v.x + dir * 8, y: v.y - 15, r: 6, t0: T0 + 7.55, life: 0.45 }); }
+      // the hand closes on the hilt: everything else goes dark, two heartbeats
+      if (due('myGripS', T0 + 8.0)) { play('myPulse', T0 + 8.0); play('myPulse', T0 + 8.28); }
+      // the pull: one stroke up out of the earth, a streak where the blade went, clods thrown up, the yard goes
+      if (due('myPull', T0 + 8.45)) { const P = T0 + 8.45; play('myDraw', P - 0.04); V.impact = { t0: P, x: v.x + dir * 8, y: v.y - 20 };
+        Fx.kind('myRise', { x: v.x + dir * 8, y0: v.y, y1: v.y - 70, t0: P, life: 0.5 });
+        Fx.kind('myGlint', { u, dx: 6, dy: 50, r: 10, t0: P + 0.12, life: 0.5 });
+        Fx.sparks({ x: v.x + dir * 8, y: v.y - 2, dx: 0, dy: -1, n: 18, speed: 170, t0: P, life: 0.7, tones: MYF_DUST.concat(['#6a5038']) });
+        Fx.dust({ x: v.x + dir * 8, y: v.y, dir: 1, n: 8, t0: P, tones: MYF_DUST }); Fx.dust({ x: v.x + dir * 8, y: v.y, dir: -1, n: 8, t0: P, tones: MYF_DUST }); }
+      if (due('myLift', T0 + 8.45)) { play('myHorn', T0 + 8.75); play('myLift', T0 + 8.45); play('myBurn', T0 + 8.45); V.shake = { t0: T0 + 8.45, amp: 2.4, dir: 0, len: 0.4 }; Fx.ring({ x: v.x, y: v.y, t0: T0 + 8.45, r0: 6, r1: 90, ry: 0.3, life: 0.6, tones: MYF_ASH.slice(0, 3) }); }
+      if (due('myClickB', T0 + 9.85)) play('myClick', T0 + 9.85);
+      if (due('myEye', T0 + 10.0)) { Fx.kind('myGlint', { u, dx: 2, dy: 45, r: 9, t0: T0 + 10.0, life: 0.45 }); play('myGlintS', T0 + 10.0); }
       return;
     }
     // ---- his moves: a glint before every cut (the one tell), the cut itself in steel, sparks off the edge
@@ -633,6 +768,31 @@ function myPulls(V, a, t, due, play, u, v, dir) {
       const end = a.t0 + (a.move.end || 0) + (a.blows.length ? a.blows[a.blows.length - 1].L - a.t0 : a.move.lead[a.move.lead.length - 1][0]);
       const k = Math.min(smooth(clamp((t - a.t0) / 0.5, 0, 1)), smooth(clamp((end - t) / 0.5, 0, 1))), h = Math.round(26 * k);
       if (h > 0) { g.fillStyle = '#050304'; g.fillRect(0, 0, AW, h); g.fillRect(0, AH - h, AW, h); }
+      const B = a.move.back && a.actor.mem.backUi;
+      if (B) {
+        // lines rushing in from the screen's edges toward him (he is at the middle of the screen in those shots)
+        for (const [s0, len, pw] of B.lines) { const d = t - s0; if (d < 0 || d >= len) continue; const k = 1 - d / len, fr = Math.floor(t * 24);
+          for (let i = 0; i < Math.round(70 * pw); i++) { const ang = hash2(i, fr, 910) * Math.PI * 2, r0 = 150 + 120 * hash2(i, fr + 1, 911) * (1 - 0.4 * pw), r1 = 420, cx = AW / 2, cy = AH / 2;
+            g.globalAlpha = myQ(k * (0.35 + 0.5 * hash2(i, 2, 912))); g.fillStyle = i % 4 ? '#f6ead0' : '#ffffff';
+            const L = Math.round((r1 - r0)), ca = Math.cos(ang), sa = Math.sin(ang);
+            for (let j = 0; j < L; j += 2) { const w = 1 + Math.floor((2 + 2 * pw) * j / L); g.fillRect(Math.round(cx + ca * (r0 + j)), Math.round(cy + sa * (r0 + j)), w, w); } } }
+        // the gleam: one bright line straight across the screen as the sword comes up, opening and closing
+        { const d = t - B.gleam; if (d >= 0 && d < 0.45) { const k = d < 0.06 ? d / 0.06 : 1 - (d - 0.06) / 0.39, y = Math.round(AH / 2 + 2), hh = Math.max(1, Math.round(5 * k));
+          g.globalAlpha = myQ(k * 0.5); g.fillStyle = '#fff6e6'; g.fillRect(0, y - hh * 3, AW, hh * 6); g.globalAlpha = myQ(k); g.fillStyle = '#ffffff'; g.fillRect(0, y - (hh >> 1), AW, hh); } }
+        // the red at the screen's edges, the old war's sky coming in
+        { const d = t - B.red; if (d >= 0 && d < 1.6) { const k = d < 0.1 ? d / 0.1 : 1 - (d - 0.1) / 1.5;
+          const G = g.createRadialGradient(AW / 2, AH / 2, AH * 0.35, AW / 2, AH / 2, AW * 0.62); G.addColorStop(0, 'rgba(176,40,24,0)'); G.addColorStop(0.6, 'rgba(176,40,24,0.35)'); G.addColorStop(1, 'rgba(120,16,8,0.8)');
+          g.globalAlpha = k; g.fillStyle = G; g.fillRect(0, 0, AW, AH); } }
+        // a gust as the scene lets go: streaks across the whole screen
+        { const d = t - B.gust; if (d >= 0 && d < 0.5) { const dd = View.dirOf(a.actor);
+          for (let i = 0; i < 90; i++) { const sp = 900 + 500 * hash2(i, 1, 920), x0 = hash2(i, 2, 921) * AW, y = Math.round(hash2(i, 3, 922) * AH), x = Math.round(dd > 0 ? (x0 + d * sp) % (AW + 80) - 40 : AW + 40 - (x0 + d * sp) % (AW + 80)), L = 12 + Math.round(30 * hash2(i, 4, 923));
+            g.globalAlpha = myQ((1 - d / 0.5) * 0.6); g.fillStyle = i % 3 ? '#f6ead0' : MYF_ASH[1]; g.fillRect(dd > 0 ? x - L : x, y, L, 1); } } }
+        // his words, in the bar under the picture, a letter at a time
+        g.globalAlpha = 1;
+        for (const [s0, s1, w] of B.words) { if (t < s0 || t >= s1 || h < 20) continue; const n = Math.min(w.length, Math.floor((t - s0) * 34) + 1), W2 = uiTextW(w, { font: 'M' });
+          g.globalAlpha = Math.min(1, (s1 - t) / 0.2); uiText(w.slice(0, n), Math.round(AW / 2 - W2 / 2), AH - 19, { font: 'M', color: '#f4e6cc' }); }
+        g.globalAlpha = 1;
+      }
     }
     if (S) {
       const W = S.W;
@@ -702,6 +862,10 @@ Object.assign(SOUNDS, {
   myStake(S, t) { S.thump(t, { f0: 150, f1: 55, dur: 0.12, gain: 0.45 }); S.burst(t, { dur: 0.02, f: 900, q: 2, gain: 0.25 }); S.ring(t + 0.01, { f: 880, dur: 0.6, gain: 0.04, parts: [1, 2.4] }); },
   myWalkStep(S, t) { S.thump(t, { f0: 110, f1: 60, dur: 0.07, gain: 0.12 }); S.noise(t, 0.08, { filter: 'lowpass', f0: 900, f1: 400, gain: 0.04, attack: 0.005 }); },
   mySlide(S, t) { S.noise(t, 0.45, { filter: 'bandpass', f0: 900, f1: 2600, q: 1.4, gain: 0.12, attack: 0.08 }); S.noise(t, 0.3, { filter: 'lowpass', f0: 500, f1: 250, gain: 0.08, attack: 0.03 }); S.ring(t + 0.42, { f: 2349, dur: 0.9, gain: 0.03, parts: [1, 2.76] }); },
+  myAir(S, t) { S.swish(t, { dur: 0.08, f0: 1600, fp: 4800, f1: 2800, q: 1.2, gain: 0.12, peak: 0.6 }); },
+  myHum(S, t) { S.ring(t, { f: 880, dur: 1.4, gain: 0.04, parts: [1, 2.76, 5.4] }); S.tone(t, 1.2, { type: 'sine', f0: 110, f1: 108, gain: 0.05, attack: 0.3 }); },
+  myPulse(S, t) { S.thump(t, { f0: 70, f1: 30, dur: 0.18, gain: 0.55 }); S.thump(t + 0.14, { f0: 60, f1: 28, dur: 0.16, gain: 0.35 }); },
+  myGust(S, t) { S.noise(t, 0.5, { filter: 'bandpass', f0: 600, f1: 2400, q: 0.8, gain: 0.16, attack: 0.04 }); S.noise(t + 0.05, 0.4, { filter: 'lowpass', f0: 900, f1: 200, gain: 0.1, attack: 0.02 }); },
   myPointS(S, t) { S.burst(t, { dur: 0.02, f: 4200, q: 2.5, gain: 0.3 }); S.noise(t - 0.06, 0.1, { filter: 'highpass', f0: 3000, f1: 6000, gain: 0.06, attack: 0.05 }); },
   myShock(S, t, o) { const k = Math.min(1.25, (o && o.k) || 1); S.burst(t, { dur: 0.012, f: 3800, q: 3, gain: 0.22 * k }); S.thump(t, { f0: 64, f1: 20, dur: 0.5 + 0.4 * k, gain: 0.5 + 0.35 * k }); S.noise(t, 0.35 + 0.3 * k, { filter: 'lowpass', f0: 2200, f1: 160, gain: 0.16 + 0.16 * k, attack: 0.002 }); S.burst(t, { dur: 0.02, f: 1100, q: 1, gain: 0.25 + 0.2 * k }); S.noise(t + 0.03, 0.5, { filter: 'bandpass', f0: 300, f1: 120, q: 0.8, gain: 0.1 * k, attack: 0.01 }); },
   myWind(S, t) { S.noise(t, 1.2, { filter: 'bandpass', f0: 500, f1: 900, q: 0.8, gain: 0.1, attack: 0.4 }); },

@@ -14,7 +14,8 @@ Feet (down the line at ankle height on one even beat) and Behind You (walks roun
 str 1.7). The young him: The Click (walks up, stands, hidden draw, the sheath clicks and the cut opens; replaces Gone),
 One Line (once down the line at walking pace, one cut each on a 0.8 s beat; replaces Through the Line) and The Point (one
 slow thrust from home, the air off the point hits; replaces Shield). First Form stays in the code but is out of the kit.
-Balance (tools/area2bal.js 100 master): 22 / 46 / 90 wins at 60 / 70 / 80% timing. Films: docs/look/foes/master/teacher-*.gif,
+Going Back was also made bigger the same day (three lines, snap zooms, rushing lines, a gleam, rings, the red glow; see the
+changelog). Balance (tools/area2bal.js 100 master): 22 / 46 / 90 wins at 60 / 70 / 80% timing. Films: docs/look/foes/master/teacher-*.gif,
 young-*.gif.
 
 

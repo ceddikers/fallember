@@ -76,6 +76,25 @@ seemingly weak swing should shock the player", and "... the aftershock of the pu
 - Rebuilt (the user: "yeah rebuild entirely"). Teacher: Tap, Mind Your Feet and Behind You replace Basics and Footwork.
   Young him: The Click replaces Gone, One Line replaces Through the Line (one pass, even beat), The Point replaces Shield.
   Warnings under each move, picker odds and "Again." now default to Tap. Balance 22 / 46 / 90 at 60 / 70 / 80%.
+- Going Back made bigger (the user: "so much cooler ... give him a line ... way more vfx and camera work, cool anime vibes"):
+  three lines in the lower bar ("You want to know what it was like." / "I was about your age." / "Keep up."), a snap
+  zoom as he plants the wooden sword, lines rushing in from the screen's edges on every beat, a camera kick on each step,
+  ash rising off him stronger with every step, a whip out with a gleam across the screen, two shockwave rings and a red
+  glow at the edges as the yard tears away, a snap in on him for the last line and a gust out. The scene is 1 s longer.
+- The sword pick-up in Going Back redone shot by shot (the user: "the sword pick up looks awkward ... each frame given its
+  own care"). It used to pop in behind him upside down, he crouched over it hidden in ash, and the camera whipped out on
+  the pull. Now: the ash stops and hangs in the air when the wooden sword breaks; a soldier's sword flickers into the
+  ground in front of him, point down; the camera drifts down to the hilt with a glint and a hum; his hand closes on it
+  (new pose yGrip3) as the stage goes dark, two heartbeats; one pull with a streak up the blade and dirt thrown up; the
+  hanging ash blown outward; he holds still while the camera draws back and the yard tears away (the change moved to
+  8.45 s, the scene to 12.15 s).
+- Going Back's draw and a show of speed (the user: "the sword draw animation could be better", and "slicing the air or
+  doing an attack that isn't blockable ... just to show how much faster and deadlier he is"). The draw: straight up out of
+  the ground, a beat, then one stroke down to his side (an arc, dirt flicked off the blade), held while the yard goes.
+  Then "Keep up.", six cuts at the air in six tenths of a second that hang where they were made and open all at once; then
+  he is gone (his shape in ash where he stood, a line along the floor) and behind the party; the sheath clicks and a cut
+  opens on every fighter (input 'auto', str 0.2: no key stops it, it is light); then he is back where he started.
+  myBackPlan, the fightAutoGrade wrapper ('miss', so it reads as a hit), the drill skips it. Balance 12 / 45 / 79.
 
 ## Natural finisher swings, a moment for every clean move, and Simon's builders and spenders (2026-12-16)
 

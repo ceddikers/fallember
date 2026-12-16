@@ -147,7 +147,7 @@ const FX_KINDS = {
       return null;
     };
     // when the blade passed step s (the wind-up to the landing takes T1, the follow-through T2)
-    const born = s => s < K ? s / K * T1 : T1 + (s - K) / (1 - K) * T2;
+    const born = s => s < K ? (e.accelerate ? Math.sqrt(s / K) : s / K) * T1 : T1 + (s - K) / (1 - K) * T2;
     skBlaze(q, x0, y0, x1 - x0, y1 - y0, (x, y) => {
       const r = where(x, y);
       if (!r) return 0;
@@ -193,6 +193,51 @@ const FX_KINDS = {
       const a = (i + hash2(i, e.seed, 1) * 0.7) / e.n * TAU, L = e.r * (0.5 + 0.5 * hash2(i, e.seed, 2)) * grow;
       skBranch(q, e, e.x, e.y, a, L, i, dt, u, 0);
     }
+  },
+  // (plan 59, the kit's lesson of separate clocks) a wave of fire the thrust drives on past the target, on its own
+  // clock: it leaves the blade's point at x0 (height y, the floor at fy) and rolls out dist art pixels, fast at
+  // first and easing into its end (front = 1 - (1 - p)^1.55), while he holds the thrust. It is one heat field
+  // (skBlaze), so it stays one body of fire: a thin hot jet from the point, a mass that thickens toward the front,
+  // a few rolling knots in the mass that turn as it travels, and flames along the floor under it. Every part
+  // dies on its own time: the jet first, then the knots from the back forward, the floor flames last.
+  rollWave(q, e, u, dt, t) {
+    const dir = e.dir, D = e.dist, TR = e.travel || 0.3, H = e.h || 22, life = e.life, tick = Math.floor(t * 15);
+    if (dt < 0 || dt > life) return;
+    const p = clamp(dt / TR, 0, 1), front = D * (1 - Math.pow(1 - p, 1.55)), y = e.y, fy = e.fy;
+    // the knots: spaced unevenly along the path, each its own size, turn and end
+    const K = [];
+    for (let i = 0; i < 5; i++) {
+      const s = 0.42 + 0.58 * Math.pow((i + 0.35 * hash2(i, e.seed, 1)) / 4.35, 0.8);
+      K.push({ s, r: H * (0.5 + 0.38 * s) * (0.8 + 0.4 * hash2(i, e.seed, 2)), ph: hash2(i, e.seed, 3) * TAU, spin: 9 + 5 * hash2(i, e.seed, 4), end: life * (0.5 + 0.38 * s + 0.08 * hash2(i, e.seed, 5)) });
+    }
+    const jetEnd = life * 0.42, floorEnd = life * 0.8;
+    const lo = Math.min(e.x0, e.x0 + dir * (D + H)), hi = Math.max(e.x0, e.x0 + dir * (D + H));
+    const x0 = Math.floor(lo - 6), x1 = Math.ceil(hi + 6), y0 = Math.floor(Math.min(y, fy) - H * 2.6), y1 = Math.ceil(fy + 4);
+    skBlaze(q, x0, y0, x1 - x0, y1 - y0, (x, yy) => {
+      const along = (x - e.x0) * dir;
+      if (along < -2 || along > front + H * 0.6) return 0;
+      let v = 0;
+      // the jet: from the point to the front, thin and white-hot, the band widening as it goes
+      if (dt < jetEnd) {
+        const k = dt / jetEnd, half = 1.5 + 4 * clamp(along / Math.max(1, D), 0, 1), off = Math.abs(yy - y);
+        if (along <= front && off < half) v = Math.max(v, (1 - off / half) * (1.05 - 0.75 * k));
+      }
+      // the knots, carried along behind the front: each a turning ring of heat with a hot middle
+      for (const n of K) {
+        if (dt > n.end) continue;
+        const cx = Math.min(front, D * n.s) - n.r * 0.3 * (1 - p), cy = fy - n.r * 0.85, dx = along - cx, dy = yy - cy, d = Math.sqrt(dx * dx + dy * dy);
+        if (d > n.r || cx < 0) continue;
+        const age = dt / n.end, a = Math.atan2(dy, dx * dir) + n.ph + n.spin * dt, arms = 0.82 + 0.18 * Math.cos(a * 2 - d * 0.22);
+        const k = Math.pow(1 - d / n.r, 0.6) * arms * (1 - Math.pow(age, 2.2)) * Math.min(1, dt / 0.05);
+        if (k > 0) v = Math.max(v, k * (0.85 + 0.3 * (1 - age)) * (0.5 + 0.5 * clamp(0.5 + dy / n.r, 0, 1)));          // (cooler at the top, so it breaks into tongues there)
+      }
+      // the floor: a low sheet along the ground behind the front, hottest just behind it
+      if (dt < floorEnd && Math.abs(yy - fy) < 3 && along <= front && hash2(x >> 3, e.seed, 7) > 0.3) {
+        const k = dt / floorEnd, near = 1 - clamp((front - along) / Math.max(1, D), 0, 1);
+        v = Math.max(v, (0.35 + 0.5 * near) * (1 - k) * (0.8 + 0.4 * hash2(x >> 2, tick >> 1, e.seed)));
+      }
+      return Math.min(1.05, v);
+    }, { len: H * (1.5 - 0.6 * u), wind: -dir * 0.3, wisp: 1, seed: e.seed, t, c01: FIRE_C01 });
   },
   // rings thrown out one after another along a thrust from x0 to x1 at height y
   pierce(q, e, u, dt) {
@@ -599,14 +644,19 @@ const HeroFx = {
     // fire the user approved). Heavier blows burn taller. The ultimate's cuts burn as they land instead.
     if (!own && !V.artOf(a.actor).caster && !m.ranged) a.blows.forEach((b, i) => {
       const d = b.def;
-      if (d.ult || !d.slash || (a.done && i >= a.bi) || !due('fire' + i, b.L - 0.05)) return;          // (2026-12-15: not a cut the string never threw: the enemy fell first)
+      if (d.ult || !d.slash || (a.done && i >= a.bi)) return;
+      const hit = d.keys.find(k => k[0] === 0);
+      const swing = a.actor.kind === 'hero' && hit ? hit[2] : 0.05;
+      if (!due('fire' + i, b.L - swing)) return;          // (2026-12-15: not a cut the string never threw: the enemy fell first)
       const path = V.bladePath(a, d);
       if (!path) return;
       const wt = d.wt || 5;
-      const k0 = d.keys.find(k => k[0] < 0), k1 = d.keys.find(k => k[0] > 0);
+      const k1 = d.keys.find(k => k[0] > 0);
       // (from the wind-up key to the landing, then on to the follow-through key; the swing proper begins
       // SWING before the landing)
-      Fx.kind('flamePath', { pts: path.pts, dir: path.dir, k: path.k, t1: 0.05, t2: k1 ? Math.max(0.06, k1[0]) : 0.08, h: (12 + wt * 1.0) * (1 + 0.05 * a.actor.heat), t0: b.L - 0.05, life: 0.5 + wt * 0.03, seed: 31 + i * 7 });   // (taller with his Heat, v0.16.1)
+      // Keep Ash and the leading edge readable against the bright part of the trail.
+      const behind = a.actor.kind === 'hero' && ART[artOf('hero')].stroke && !a.move.ult && !a.move.pair;
+      Fx.kind('flamePath', { hitBehind: behind ? a.actor : undefined, pts: path.pts, dir: path.dir, k: path.k, t1: swing, accelerate: a.actor.kind === 'hero' && hit && hit[3] === 'in', t2: k1 ? Math.max(0.06, k1[0]) : 0.08, h: (12 + wt * 1.0) * (1 + 0.05 * a.actor.heat), t0: b.L - swing, life: 0.5 + wt * 0.03, seed: 31 + i * 7 });   // (taller with his Heat, v0.16.1)
     });
     if (m.ult || m.pair) {          // (plan 24: a pair move plays as a cutscene too)
       if (!this.ult || this.ult.a !== a) this.ult = { a, t0: a.t0, hits: 0, dmg: 0, said: [], mage: !!V.artOf(a.actor).caster, own };
@@ -800,6 +850,12 @@ const HeroFx = {
         const ex = tip.x + dir * (30 + 8 * hp), pts = [];
         for (let i = 0; i <= 20; i++) { const s = i / 20, x = lerp(root.x, ex, s), yy = lerp(root.y, tip.y, s); pts.push([x, yy - 3, x, yy + 3]); }
         Fx.kind('flamePath', { pts, dir, k: 0.7, t1: 0.04, t2: 0.1, h: 8 + 4 * hp, t0: T - 0.03, life: 0.4 + 0.07 * hp, seed: 57 });
+      }
+      // (plan 59) the thrust drives a wave of fire on past them while he holds it; more Heat, a longer, taller wave
+      if (ANIM59 && hit) {
+        Fx.kind('rollWave', { x0: tip.x, y, fy: fy, dir, dist: 70 + 14 * hp, travel: 0.26 + 0.02 * hp, h: 14 + 3 * hp, life: 0.78 + 0.05 * hp, t0: T + 0.01, seed: 61 });
+        V.lights.push({ x: tip.x + dir * (40 + 7 * hp), y: fy, r: 70 + 10 * hp, col: [255, 140, 70], a: 0.3, t0: T + 0.04, life: 0.5 });
+        Fx.ring({ x: tip.x + dir * (70 + 14 * hp), y: fy, t0: T + 0.22, r0: 6, r1: 30 + 4 * hp, life: 0.32, tones: [EMB[5], EMB[4], EMB[2]] });
       }
     }
     if (a.id === KITS[a.actor.kind].basic && g === 'clean' && d.wt >= 7) Fx.kind('flare', { x: c.x, y: c.y, r: 16, ang: -35, life: 0.18, t0: T });

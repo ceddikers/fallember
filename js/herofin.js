@@ -9,49 +9,49 @@
 // For each move: the blow (def: keys from the moment it lands; wt, str, mag, as any blow), fx (its effect, below), and
 // for a hit that leaves him past the enemy, his own way home (tail, end). The damage is about half the last press's.
 const HERO_FIN = {
-  // Three cuts. Oathbreaker: he turns his back on it, the blade low behind his hip, and unwinds into one huge rising
+  // Three cuts. Oathbreaker: he sinks low, the blade back behind his hip, and unwinds into one huge rising
   // backhand that ends tall on his toes
   heroChain: { fx: 'pillar', def: { wt: 8, str: 0.9, wind: -0.3, sfx: 'windC',
-    keys: [[-0.34, 'fnHcG', 0.16], [0, 'fnHcS', 0.05, 'in'], [0.16, 'fnHcF', 0.12, 'out']], slash: { a0: -165, a1: 95, r: 48, w: 12 } } },
+    keys: [[-0.34, 'fnHcG', 0.16], [-0.16, 'fnHcLoad', 0.18], [0, 'fnHcS', 0.16, 'in'], [0.16, 'fnHcF', 0.15, 'out'], [0.39, 'fnHcE', 0.18]], slash: { a0: -165, a1: 95, r: 48, w: 12 } } },
   // Quick Slash. Severance: low, the blade level behind him, then gone through it; he stands still behind it with his
   // back to it, and the cut opens late
   quickSlash: { fx: 'sever', def: { wt: 6, str: 0.9, wind: -0.08, sfx: 'brBlink',
-    keys: [[-0.3, 'fnQsG', 0.14], [0, 'fnQsS', 0.05, 'in'], [0.14, 'fnQsF', 0.12, 'out']] },
+    keys: [[-0.3, 'fnQsG', 0.14], [-0.105, 'fnQsLoad', 0.195], [0, 'fnQsS', 0.105, 'in'], [0.14, 'fnQsF', 0.135, 'out']] },
     tail: [[0.42, 'fnQsSt', 0.2], [0.66, 'fnQsTurn', 0.18], [1.06, 'home', 0.4]], end: 1.1 },
   // Rising Ember. Serpent's Lash: up out of the slam's crouch, reared back, then the whole arm thrown out flat from a long
   // low lunge, and it whips back across him
   risingEmber: { fx: 'lash', def: { wt: 9, str: 1.4, mag: 0.35, wind: -0.26, sfx: 'windC',
-    keys: [[-0.32, 'fnReG', 0.16], [0, 'fnReS', 0.05, 'in'], [0.14, 'fnReF', 0.1, 'out'], [0.34, 'fnReE', 0.16]] } },          // (no slash: the arm's throw is too wide for the blade's own fire; the whip is its fire)
+    keys: [[-0.32, 'fnReG', 0.16], [-0.15, 'fnReLoad', 0.17], [0, 'fnReS', 0.15, 'in'], [0.14, 'fnReF', 0.135, 'out'], [0.34, 'fnReE', 0.16]] } },          // (no slash: the arm's throw is too wide for the blade's own fire; the whip is its fire)
   // Heartfire. Gravebreaker: he pulls the blade out low, leaps with it over his head, and drives it into the floor
   heartfire: { fx: 'cross', def: { wt: 12, str: 2.2, mag: 0.8, wind: -0.3, sfx: 'windC',
-    keys: [[-0.42, 'fnHfG', 0.12], [-0.2, 'fnHfA', 0.14, 'out'], [0, 'fnHfS', 0.05, 'in'], [0.16, 'fnHfF', 0.1, 'out']], slash: { a0: 115, a1: -85, r: 46, w: 12 } } },
+    keys: [[-0.42, 'fnHfG', 0.12], [-0.235, 'fnHfA', 0.185, 'out'], [-0.165, 'fnHfLoad', 0.07], [0, 'fnHfS', 0.165, 'in'], [0.16, 'fnHfF', 0.15, 'out'], [0.37, 'fnHfE', 0.16]], slash: { a0: 115, a1: -85, r: 46, w: 12 } } },
   // Cinder Wheel. Crescent Reap: a full turn on the lead foot with the blade out at arm's length
   cinderWheel: { fx: 'wheel', def: { wt: 8, str: 0.8, mag: 0.3, wind: -0.28, sfx: 'windC',
-    keys: [[-0.3, 'fnCwG', 0.16], [0, 'fnCwS', 0.06, 'in'], [0.14, 'fnCwF', 0.1, 'out'], [0.32, 'fnCwE', 0.16]], slash: { a0: -175, a1: 10, r: 52, w: 11 } } },
+    keys: [[-0.3, 'fnCwG', 0.16], [-0.16, 'fnCwLoad', 0.14], [0, 'fnCwS', 0.16, 'in'], [0.14, 'fnCwF', 0.135, 'out'], [0.32, 'fnCwE', 0.16]], slash: { a0: -175, a1: 10, r: 52, w: 11 } } },
   // Searing Brand. Widow's Line: a fencer's guard, the point on it, then his longest lunge, and he rocks back
   searBrand: { fx: 'brand', def: { wt: 7, str: 0.8, mag: 0.3, wind: -0.1, sfx: 'windA',
-    keys: [[-0.3, 'fnSbG', 0.16], [0, 'fnSbS', 0.05, 'in'], [0.14, 'fnSbF', 0.1, 'out'], [0.36, 'fnSbE', 0.18]] } },
+    keys: [[-0.3, 'fnSbG', 0.16], [-0.115, 'fnSbLoad', 0.185], [0, 'fnSbS', 0.115, 'in'], [0.14, 'fnSbF', 0.135, 'out'], [0.36, 'fnSbE', 0.18]] } },
   // Blazing Rush. Broken Leash: turned back round to it, low as a hound, he springs flat out through it a third time and
   // lands in a long slide past it
   blazingRush: { fx: 'star', def: { wt: 8, str: 0.85, mag: 0.3, wind: -0.08, sfx: 'brBlink',
-    keys: [[-0.36, 'fnBrG', 0.18], [0, 'fnBrS', 0.05, 'in'], [0.16, 'fnBrF', 0.14, 'out']] },
+    keys: [[-0.36, 'fnBrG', 0.18], [-0.12, 'fnBrLoad', 0.24], [0, 'fnBrS', 0.12, 'in'], [0.16, 'fnBrF', 0.15, 'out']] },
     tail: [[0.44, 'fnBrSt', 0.2], [0.68, 'fnBrTurn', 0.18], [1.08, 'home', 0.4]], end: 1.12 },
   // Phoenix Spiral. Riposte: up out of the slam, wound across his body, one rising backhand right through it, and he
   // finishes tall, off the floor, the blade out behind him
   phoenixSpiral: { fx: 'wings', def: { wt: 10, str: 1.1, mag: 0.45, wind: -0.28, sfx: 'windC',
-    keys: [[-0.32, 'fnPsG', 0.16], [0, 'fnPsS', 0.05, 'in'], [0.16, 'fnPsF', 0.12, 'out']], slash: { a0: -150, a1: 100, r: 50, w: 12 } } },
+    keys: [[-0.32, 'fnPsG', 0.16], [-0.16, 'fnPsLoad', 0.16], [0, 'fnPsS', 0.16, 'in'], [0.16, 'fnPsF', 0.15, 'out'], [0.4, 'fnPsE', 0.22]], slash: { a0: -150, a1: 100, r: 50, w: 12 } } },
   // Sunbreaker (from where he stands). Umbral Rend: sunk low with the blade at his hip, one pull across that throws a
   // crescent of fire over the burning floor. Thrown THROW before it lands (the blow is when it gets there)
   sunbreaker: { fx: 'crescent', throw: 0.36, def: { wt: 10, str: 1.3, mag: 0.6, wind: -0.62, sfx: 'windC',
-    keys: [[-0.66, 'fnSuG', 0.16], [-0.36, 'fnSuS', 0.05, 'in'], [-0.2, 'fnSuF', 0.12, 'out']] } },
+    keys: [[-0.66, 'fnSuG', 0.16], [-0.51, 'fnSuLoad', 0.15], [-0.36, 'fnSuS', 0.15, 'in'], [-0.2, 'fnSuF', 0.16, 'out'], [0.16, 'fnSuE', 0.28]] } },
   // Backdraft. Feral Pounce: still up in the blast, he springs down on it, the blade trailed, and rakes it across as he
   // lands in a slide
   backdraft: { fx: 'rake', def: { wt: 9, str: 1.0, mag: 0.35, wind: -0.2, sfx: 'windC',
-    keys: [[-0.34, 'fnBdG', 0.14], [-0.14, 'fnBdA', 0.12, 'out'], [0, 'fnBdS', 0.05, 'in'], [0.16, 'fnBdF', 0.12, 'out']] } },
+    keys: [[-0.34, 'fnBdG', 0.14], [-0.21, 'fnBdA', 0.13, 'out'], [-0.14, 'fnBdLoad', 0.07], [0, 'fnBdS', 0.14, 'in'], [0.16, 'fnBdF', 0.15, 'out'], [0.36, 'fnBdE', 0.19]] } },
   // Wildfire Relay. Bloodwing: bent low with his arms spread like wings, the blade one of them, a spin round through it,
   // and every fire it lit leaps up at once
   wildfire: { fx: 'flare', def: { wt: 8, str: 0.9, mag: 0.3, wind: -0.26, sfx: 'windC',
-    keys: [[-0.32, 'fnWrG', 0.16], [0, 'fnWrS', 0.06, 'in'], [0.16, 'fnWrF', 0.1, 'out'], [0.36, 'fnWrE', 0.16]] } },          // (no slash: the spin's blade fire closed into a ring over him)
+    keys: [[-0.32, 'fnWrG', 0.16], [-0.165, 'fnWrLoad', 0.155], [0, 'fnWrS', 0.165, 'in'], [0.16, 'fnWrF', 0.15, 'out'], [0.36, 'fnWrE', 0.16]] } },          // (no slash: the spin's blade fire closed into a ring over him)
 };
 for (const id in HERO_FIN) HERO_FIN[id].def.fin = id;
 // How long after the last press the finishing hit lands: his follow-through out, then its own wind-up
@@ -62,85 +62,105 @@ function finGap(D, b) {
 
 // ---------------------------------------------------------------- the page: poses, slow motion, effects, sounds
 if (typeof document !== 'undefined') (function heroFin() {
-  const { AP, pz, stn } = GC, PI = Math.PI, P = GCH.poses, H = HERO_POSES, more = gcMore;
+  const PI = Math.PI, P = GCH.poses, H = HERO_POSES;
   // (as js/plus/hero.js: the Gravecaller pose, and a stand-in for the old art)
   const add = (n, q, x, like) => {
     P[n] = gcFlat(q, Object.assign({ adv: 1, air: 0, bk: 0, dz: 0 }, x));
     H[n] = Object.assign({}, H[like] || H.settle, { adv: P[n].adv, air: P[n].air, bk: P[n].bk, dz: P[n].dz });
   };
-  const airy = (q, l = 8, r = 5) => q.st ? more(q, { st: { L: { u: l }, R: { u: r } } }) : q;
+  // Each finisher catches the last ordinary follow-through, then shifts to a new
+  // support leg. Give the landing its own key so it can absorb the blow before recovery.
+  const pose = (id, like, x, ...marks) => add('fn' + id, ashPose(...marks), x, like);
+  const coil = { coil: 1 };
 
-  // (2026-12-16, the user: "fix the final slow mo hits ... so that the sword swings look natural cause a lot of them are
-  // weirdly angled") The pose sets are Gravecaller's, made for a camera looking down on him; from this game's side-on
-  // camera a blade turned toward the viewer reads as one stabbed into the floor, and at contact several pointed straight
-  // out of the screen, so no blade was on the enemy. aim(q, w, p): the blade turned w round from the line to the enemy
-  // (0 at them, + toward the viewer, - away, ±π behind him) and tipped up p. Each cut is now on the enemy at contact,
-  // its tip above the floor in every held pose, and a cut round his body passes behind him (w < 0), never out at us.
-  const aim = (q, w, p, o) => more(q, Object.assign({ bYaw: w - q.twist, bPitch: p }, o || {}));
+  // Oathbreaker. Fold back low, then drive all the way up through the front foot.
+  pose('HcG', 'gatherB', coil, [1, 7, 7], [15, -9], [1, -6, 60], [-1.76, -0.39], -1.16);
+  pose('HcLoad', 'reLow', coil, [-9, 5, 1], [4, -12, 3], [-19, 4, 56], [-2.98, -0.03], -0.74);
+  pose('HcS', 'reRise', {}, [9, 11, 6], [16, -5, 0, 3], [34, 4, 67], [-0.08, 0.19], 0.12);
+  pose('HcF', 'followB', {}, [10, 15, -5], [15, -2, 0, 9], [12, 6, 112], [0, 2.32], 0.7);
+  pose('HcE', 'settle', {}, [8, 12, -2], [15, 0], [16, 9, 93], [0.1, 1.24], 0.4);
 
-  // Three cuts: Oathbreaker. Wound low behind him, up through the bottom and the enemy, and straight up over his shoulder
-  add('fnHcG', aim(AP.OATHB.G, 0, -2.9), { coil: 1 }, 'gatherC');
-  add('fnHcS', aim(AP.OATHB.S, 0, 0.5), {}, 'cutC');
-  add('fnHcF', aim(AP.OATHB.F, 0, 1.75), {}, 'followC');
-  // Quick Slash: Severance, through it to its far side (bk past 1), the back turned on it. Level behind him, round the far
-  // side of him, level through it, and held low in front
-  const qsF = aim(AP.SEVER.F, 0, -0.3);
-  add('fnQsG', aim(AP.SEVER.G, -2.5, 0.02), { coil: 1 }, 'qsG');
-  add('fnQsS', aim(AP.SEVER.S, -0.1, -0.08), { bk: 0.78 }, 'dash');
-  add('fnQsF', qsF, { bk: 1.04 }, 'settle');
-  add('fnQsSt', more(qsF, { crouch: 4, hR: { u: 50 } }), { bk: 1.02 }, 'settle');
-  add('fnQsTurn', more(qsF, { spin: PI, crouch: 6 }), { bk: 0.98 }, 'settle');
-  // Rising Ember: Serpent's Lash (it comes to rest trailed low behind him, not through the floor)
-  add('fnReG', AP.LASH.G, { coil: 1 }, 'reLow');
-  add('fnReS', AP.LASH.S, {}, 'reRise');
-  add('fnReF', AP.LASH.F, {}, 'reUp');
-  add('fnReE', aim(AP.LASH.E, -2.9, -0.3), {}, 'settle');
-  // Heartfire: Gravebreaker. Drawn out low behind him, lifted behind him into the leap, and over the top into the floor
-  // (the last two counted from behind him, w = π, so the blade goes over his head and not round his side)
-  add('fnHfG', aim(AP.GRAVE.G, PI, -0.2), { coil: 1 }, 'hfDraw');
-  add('fnHfA', airy(aim(AP.GRAVE.A, PI, 1.0), 12, 7), { air: 26, bk: 0.04, coil: 1 }, 'reApex');
-  add('fnHfS', aim(AP.GRAVE.S, PI, PI + 1.2), { bk: 0.06 }, 'reSlam');
-  add('fnHfF', aim(AP.GRAVE.F, PI, PI + 1.1), { bk: 0.06 }, 'reSlamF');
-  // Cinder Wheel: Crescent Reap. One turn: from behind him round his far side, flat through it, on round past us
-  add('fnCwG', aim(AP.REAP.G, -3.2, 0.12), { coil: 1 }, 'cwLow');
-  add('fnCwS', aim(AP.REAP.S, -0.1, 0.05), {}, 'cwCut');
-  add('fnCwF', aim(AP.REAP.F, 0.8, 0.45), {}, 'cwCutF');
-  add('fnCwE', aim(AP.REAP.E, 2.6, 0.3), {}, 'settle');
-  // Searing Brand: Widow's Line (the point lowered after it, not into the floor)
-  add('fnSbG', AP.WLINE.G, { coil: 1 }, 'gatherB');
-  add('fnSbS', AP.WLINE.S, {}, 'cutB');
-  add('fnSbF', AP.WLINE.F, {}, 'followB');
-  add('fnSbE', aim(AP.WLINE.E, 0, -0.15), {}, 'settle');
-  // Blazing Rush: Broken Leash, from where the flick left him (bk -0.34, his back to it), turned round, through it. Trailed
-  // behind him, round his far side, flat through it, and trailed again as he slides
-  add('fnBrG', aim(AP.PROWL.G, -2.88, -0.1), { bk: -0.3, coil: 1 }, 'brCoil');
-  add('fnBrS', aim(AP.PROWL.S, -0.2, -0.1), { bk: 0.62 }, 'brPassA');
-  add('fnBrF', AP.PROWL.F, { bk: 0.9 }, 'brSkidA');
-  add('fnBrSt', aim(AP.SEVER.F, -2.6, -0.3, { crouch: 5 }), { bk: 0.88 }, 'settle');
-  add('fnBrTurn', aim(AP.SEVER.F, -2.6, -0.3, { spin: PI, crouch: 6 }), { bk: 0.84 }, 'settle');
-  // Phoenix Spiral: Riposte, off the floor at its end. Low behind him, up through it, and on over his head behind him
-  add('fnPsG', aim(AP.RIPOSTE.G, 0, -2.95), { bk: 0.08, coil: 1 }, 'reLow');
-  add('fnPsS', airy(aim(AP.RIPOSTE.S, 0, 0.55), 4, 2), { bk: 0.08, air: 8 }, 'reRise');
-  add('fnPsF', airy(aim(AP.RIPOSTE.F, 0, 2.6), 8, 4), { bk: 0.08, air: 14 }, 'reUp');
-  // Sunbreaker: Umbral Rend, where he stands. From his hip behind him, round his far side, out flat at them (the crescent
-  // leaves it there), and on a little toward us
-  add('fnSuG', aim(AP.REND.G, -2.9, -0.12), { adv: 0, coil: 1 }, 'ready');
-  add('fnSuS', aim(AP.REND.S, 0.05, 0.08), { adv: 0 }, 'ready');
-  add('fnSuF', aim(AP.REND.F, 0.5, 0.55), { adv: 0 }, 'ready');
-  // Backdraft: Feral Pounce, down out of the blast
-  add('fnBdG', airy(AP.FERAL.G, 10, 6), { air: 16, coil: 1 }, 'reApex');
-  add('fnBdA', airy(AP.FERAL.A, 8, 5), { air: 9, bk: 0.04 }, 'reApex');
-  add('fnBdS', AP.FERAL.S, { bk: 0.1 }, 'reSlam');
-  add('fnBdF', more(AP.FERAL.S, { crouch: (AP.FERAL.S.crouch || 0) + 2 }), { bk: 0.14 }, 'reSlamF');
-  // Wildfire Relay: Bloodwing. The same turn as the Wheel, held high and flat
-  add('fnWrG', aim(AP.BWING.G, -3.38, 0.25), { coil: 1 }, 'cwLow');
-  add('fnWrS', aim(AP.BWING.S, 0, 0.3), {}, 'cwCut');
-  add('fnWrF', aim(AP.BWING.F, 1.2, 0.2), {}, 'cwCutF');
-  add('fnWrE', aim(AP.BWING.E, 2.8, 0.25), {}, 'settle');
+  // Severance. The point trails on the exit. Stand up behind the target and flick it clean.
+  pose('QsG', 'qsG', coil, [-3, 9, 1], [10, -11], [-6, -4, 77], [-2.57, 0.48], -0.9);
+  pose('QsLoad', 'qsG', coil, [-9, 4, 9], [5, -12], [-13, 7, 45], [-3.08, 0.02], 0.84, [14, -8, 58]);
+  pose('QsS', 'dash', { bk: 0.62, air: 3 }, [4, 6, 12], [10, -11, 4, 3], [30, 4, 55], [-0.08, 0.02], -0.74, [-8, -12, 68]);
+  pose('QsF', 'qsF', { bk: 1.08 }, [5, 4, 9], [16, -10], [3, 10, 61], [2.88, 0.16], -0.6, [23, -7, 47]);
+  pose('QsSt', 'settle', { bk: 1.08 }, [3, 14, -2], [10, -7], [-4, 8, 56], [3, 0.12], 0.2, [9, -9, 61]);
+  pose('QsTurn', 'settle', { bk: 1.08, spin: -PI }, [-2, 9, 3], [9, -11], [14, 6, 76], [0, 0.81], 0.24);
+
+  // Serpent's Lash. Open the chest and let the loose arm take the blade right around.
+  pose('ReG', 'gatherA', coil, [-2, 11, -4], [12, -10], [5, 9, 79], [-0.81, 0.61], 0.7, [17, -11, 65]);
+  pose('ReLoad', 'gatherA', coil, [-7, 12, -6], [3, -11, 9], [-23, 10, 94], [-2.96, 0.24], 1.19, [9, -14, 88]);
+  pose('ReS', 'hfThrust', {}, [10, 7, 11], [18, -5, 0, 2], [38, 4, 64], [-0.07, 0.01], -0.62, [0, -16, 85]);
+  pose('ReF', 'followA', {}, [12, 5, 9], [18, -3, 0, 3], [14, 16, 78], [1.93, 0.51], -1.09, [5, -10, 52]);
+  pose('ReE', 'slip', {}, [8, 8, 5], [18, -3], [1, 9, 66], [2.94, 0.19], -0.57, [20, -9, 53]);
+
+  // Gravebreaker. Pull out of the thrust, spring up, hang the sword behind the
+  // shoulders for a beat, then bury the cut and stay down on one knee.
+  pose('HfG', 'hfDraw', coil, [-6, 4, 8], [8, -12], [6, 4, 61], [-0.51, 0.22], 0.49);
+  pose('HfA', 'reApex', { air: 38, coil: 1 }, [1, 14, -3], [11, -11, 13, 6], [6, 3, 116], [0, 2.08], 0.31);
+  pose('HfLoad', 'reApex', { air: 43, coil: 1 }, [-3, 10, -8], [9, -15, 11, 10], [-17, 4, 104], [0, 3.48], 0.58);
+  pose('HfS', 'reSlam', {}, [8, 10, 10], [16, -5, 0, 5], [34, 3, 83], [0, -0.28], -0.24);
+  pose('HfF', 'reSlamF', {}, [10, 4, 12], [16, -5, 0, 2], [28, 4, 68], [0, -0.26], -0.44);
+  pose('HfE', 'reSlamF', {}, [8, 6, 8], [16, -5], [24, 4, 72], [0, -0.3], -0.26);
+
+  // Crescent Reap. Turn away on the landing, drop the centre of gravity,
+  // sweep level at the knees and brake with the free arm.
+  pose('CwG', 'reUp', { spin: -1.55, air: 10 }, [1, 11, 3], [8, -10, 9, 4], [14, 8, 89], [-0.3, 0.95], 0.65, [-11, -10, 79]);
+  pose('CwLoad', 'cwLow', { spin: -2.94, coil: 1 }, [-4, 6, 6], [9, -11], [20, 8, 65], [0, 0.12], 0.8, [-14, -10, 62]);
+  pose('CwS', 'cwCut', {}, [7, 6, 8], [14, -8], [33, 6, 57], [0, 0.04], -0.44, [-6, -13, 86]);
+  pose('CwF', 'cwCutF', { spin: 1.25 }, [6, 6, 7], [14, -7, 0, 6], [28, 6, 76], [0.89, 0.5], -0.62, [-7, -8, 78]);
+  pose('CwE', 'settle', {}, [4, 8, 4], [14, -7], [9, 10, 68], [2.83, 0.23], 0.24, [18, -12, 55]);
+
+  // Widow's Line. Turn the raised point onto the target, then stamp and extend.
+  pose('SbG', 'gatherC', coil, [-3, 14, -4], [7, -7, 8], [0, 7, 94], [0, 1.15], 0.34);
+  pose('SbLoad', 'hfCoil', coil, [-8, 10, -3], [2, -12, 7], [-11, 9, 90], [-0.07, -0.18], 0.98, [9, -6, 79]);
+  pose('SbS', 'hfThrust', {}, [10, 10, 9], [18, -4, 0, 4], [36, 4, 76], [0, -0.02], -0.81, [-1, -11, 94]);
+  pose('SbF', 'hfThrustF', {}, [13, 6, 11], [18, -2, 0, 2], [40, 3, 69], [0, 0.12], -0.94, [3, -16, 99]);
+  pose('SbE', 'hfDraw', {}, [2, 11, -3], [15, -8], [8, 6, 82], [0, 0.16], 0.25);
+
+  // Broken Leash. Bound out of the turn, clearing the floor before the long skid.
+  pose('BrG', 'brCoil', { bk: -0.31, spin: 1.28 }, [0, 10, 3], [12, -9, 5], [-4, 7, 84], [-1.9, 0.57], 0.68);
+  pose('BrLoad', 'brCoil', { bk: -0.31, coil: 1 }, [-8, 5, 10], [6, -11], [-14, 7, 68], [-2.96, 0.26], 1.04, [16, -8, 53]);
+  pose('BrS', 'brPassA', { bk: 0.54, air: 7 }, [2, 7, 12], [8, -13, 9, 4], [33, 5, 62], [-0.15, -0.1], -0.59, [-8, -9, 75]);
+  pose('BrF', 'brSkidA', { bk: 1.1 }, [0, 5, -5], [15, -11], [18, 4, 68], [0.28, 0.55], -0.39, [-16, -7, 48]);
+  pose('BrSt', 'settle', { bk: 1.1 }, [6, 13, 2], [13, -4], [19, 6, 83], [0.02, 1.39], -0.08);
+  pose('BrTurn', 'settle', { bk: 1.1, spin: PI }, [0, 8, 6], [11, -10], [16, 6, 62], [-0.23, 0.32], -0.28);
+
+  // Riposte. Spring from the bottom of the slam, kick the trailing heel up and land wide.
+  const near = { bk: 0.08 };
+  pose('PsG', 'reLow', near, [3, 7, 8], [14, -7], [7, -4, 61], [-1.21, -0.39], -1.12);
+  pose('PsLoad', 'reLow', { ...near, coil: 1 }, [-6, 4, 6], [8, -11], [-15, 7, 48], [-2.82, -0.16], 0.84, [14, -9, 53]);
+  pose('PsS', 'reRise', { ...near, air: 6 }, [7, 12, 5], [14, -5, 9], [32, 6, 63], [-0.14, 0.19], -0.54, [-7, -8, 79]);
+  pose('PsF', 'reUp', { ...near, air: 31 }, [2, 14, -7], [10, -12, 6, 12], [4, 8, 111], [0, 2.8], 0.16, [-17, -7, 60]);
+  pose('PsE', 'slip', near, [5, 6, 6], [14, -9], [19, 5, 85], [0, 1.17], -0.24);
+
+  // Umbral Rend. A planted throw. Let the point complete its arc while the fire travels.
+  const ranged = { adv: 0 };
+  pose('SuG', 'ready', ranged, [0, 11, -3], [11, -10], [2, 7, 89], [-1.68, 0.79], 0.84);
+  pose('SuLoad', 'ready', { ...ranged, coil: 1 }, [-8, 6, 1], [6, -12], [-18, 8, 60], [-2.98, 0.05], 1.17, [13, -7, 64]);
+  pose('SuS', 'ready', ranged, [8, 9, 8], [15, -6], [33, 4, 69], [-0.06, 0.14], -0.59, [-3, -14, 74]);
+  pose('SuF', 'ready', ranged, [9, 13, 1], [15, -3, 0, 5], [15, 12, 101], [1.06, 1.05], -0.67, [0, -9, 51]);
+  pose('SuE', 'ready', ranged, [5, 10, 3], [15, -5], [14, 7, 78], [0.06, 0.27], 0.22);
+
+  // Feral Pounce. Fold the legs in mid-air, dive shoulder first, catch the ground low.
+  pose('BdG', 'reApex', { air: 22 }, [2, 11, -3], [11, -10, 10, 4], [12, 6, 105], [0, 1.98], 0.33);
+  pose('BdA', 'reApex', { air: 29 }, [-2, 9, 1], [9, -14, 11, 8], [-8, 8, 96], [0, 2.84], 0.81, [18, -8, 66]);
+  pose('BdLoad', 'reApex', { air: 26, coil: 1 }, [0, 8, 9], [10, -14, 8, 9], [-9, 8, 83], [0, 3.18], 0.88, [19, -7, 50]);
+  pose('BdS', 'reSlam', { bk: 0.08 }, [8, 8, 11], [16, -6, 0, 5], [34, 6, 72], [0, -0.21], -0.7, [0, -12, 73]);
+  pose('BdF', 'reSlamF', { bk: 0.13 }, [10, 4, 11], [16, -5], [19, -6, 60], [-1.26, -0.52], -1.23, [4, 9, 62]);
+  pose('BdE', 'settle', { bk: 0.13 }, [4, 8, 6], [16, -5], [6, -6, 71], [-2.3, 0.06], -0.88, [20, 7, 73]);
+
+  // Bloodwing. Spread both arms, pull them in for the turn, then open at full extension.
+  pose('WrG', 'cwLow', { spin: -1.22 }, [4, 9, 5], [14, -8], [25, 9, 92], [-0.12, 0.37], -0.24, [-10, -9, 92]);
+  pose('WrLoad', 'cwLow', { spin: -2.91, coil: 1 }, [-6, 6, 1], [7, -11, 4], [9, 8, 57], [-0.03, 0.06], 0.79);
+  pose('WrS', 'cwCut', {}, [7, 11, 5], [14, -6, 0, 4], [33, 6, 71], [0, 0.13], -0.62, [-6, -11, 91]);
+  pose('WrF', 'cwCutF', { spin: 1.41, air: 6 }, [4, 14, -4], [12, -8, 3, 10], [18, 10, 104], [0.59, 0.92], -0.52, [-16, -9, 93]);
+  pose('WrE', 'settle', {}, [6, 7, 5], [15, -8], [16, 6, 83], [-0.27, 1.01], -0.15);
 
   // ---- slow motion. As his last press lands with a finishing hit to come, the clock slows while he winds up, snaps
   // back for the cut, all but stops on contact, and eases out while he holds his finish (View.slowmo, as the counters)
-  const SLOW_FIN = { rate: 0.3, inT: 0.06, prep: 0.3, hit: 0.42, stop: 0.08, stopT: 0.02, outT: 0.45, zoom: 1.75, punch: 2.0, dark: 0.34 };
+  const SLOW_FIN = { rate: 0.3, inT: 0.06, prep: 0.3, hit: 0.42, stop: 0.08, stopT: 0.02, outT: 0.45, zoom: 1.75, punch: 2.12, dark: 0.34 };
   const hl0 = View.heroLands;
   View.heroLands = function (e) {
     const r = hl0.call(this, e), a = e.act;
@@ -201,7 +221,13 @@ if (typeof document !== 'undefined') (function heroFin() {
         foes.forEach((q, i) => Fx.kind('finFlare', { x: q.x, y: q.y, h: q === u ? 40 : 32, hitBehind: q, t0: t + 0.03 * i, life: 0.8, seed: sd + i }));
         Fx.kind('finWings', { x: c.x, y: c.y + 6, dir, hitBehind: u, t0: t, life: 0.7, seed: sd, small: true }); break;
     }
-    V.lights.push({ x: c.x, y: c.y, r: 70, col: [255, 170, 100], a: 0.16, t0: t + 0.06, life: 0.45 });
+    // Keep the silhouette clear at contact. The follow-through kicks dust off the
+    // supporting foot as hitstop releases. Passing cuts land beyond the target.
+    const release = e.t + V.warp.hold, pass = D.fx === 'sever' || D.fx === 'star';
+    const mark = V.strikeAt(a).x;
+    const foot = a.move.ranged ? a.actor.x : pass ? 2 * a.target.x - mark : mark;
+    Fx.dust({ x: foot + dir * 12, y: a.actor.y, dir: -dir, n: D.fx === 'cross' ? 9 : 5, t0: release + (pass ? 0.12 : 0) });
+    V.lights.push({ x: c.x, y: c.y, r: 70, col: [255, 170, 100], a: 0.16, t0: release, life: 0.34 });
   }
 
   // ---- the effects. Each is new; all are drawn behind whoever they land on (FX_FLOOR, or hitBehind)

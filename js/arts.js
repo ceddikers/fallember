@@ -16,10 +16,10 @@ Object.assign(MOVES, {
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.56, input: 'press', wt: 5, str: 1.22, mag: 0.41, wind: -0.24, sfx: 'windA',
-        keys: [[-0.16, 'gatherA', 0.08], [0, 'cutA', 0.045, 'in'], [0.11, 'followA', 0.06, 'out']],
+        keys: [[-0.16, 'brandG', 0.08], [0, 'brandCut', 0.13, 'in'], [0.11, 'brandF', 0.105, 'out']],
         slash: { a0: 128, a1: -52, r: 44, w: 8 } },
       { at: 0.92, input: 'press', wt: 7, str: 1.49, mag: 0.54, inflict: { id: 'weak', n: 2 }, wind: -0.2, sfx: 'windB',
-        keys: [[-0.13, 'gatherB', 0.07], [0, 'cutB', 0.045, 'in'], [0.11, 'followB', 0.06, 'out']],
+        keys: [[-0.13, 'brandLow', 0.07], [0, 'brandRise', 0.12, 'in'], [0.11, 'brandHigh', 0.105, 'out']],
         slash: { a0: -160, a1: 92, r: 46, w: 10 } },
     ],
     tail: [[0.26, 'settle', 0.12], [0.5, 'home', 0.22]], end: 0.52,

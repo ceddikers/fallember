@@ -388,7 +388,7 @@ ART.duelist = {
     const ch = castRamps(DUEL), R = DUEL.R, G = duelRig(p), look = o.look || DUEL.look;
     const CL = o.cloth || clothRest(ART.duelist.cloth(p, 0));
     prBegin(-70, -92, 80, 14);
-    if (o.smear) prSweep(s => ART.duelist.edge(poseMix(o.smear.from, p, s)), o.smear.tail, o.smear.tones || DUEL_SMEAR, o.smear.seed);
+    if (o.smear) prSweep(s => { const q = o.smear.sample ? o.smear.sample(s) : poseMix(o.smear.from, p, s), e = ART.duelist.edge(q), d = (q.hx || 0) - (p.hx || 0); return d ? e.map(v => ({ x: v.x + d, y: v.y })) : e; }, o.smear.tail, o.smear.tones || DUEL_SMEAR, o.smear.seed);          // (plan 59: the trail along the real stroke)
     // behind him: the cape (B), the far coat tail
     if (CL.cape) { prPart(); prRibbon(CL.cape, 3, 6.2, R.violet, { phase: 0.9 }); }
     prPart(); prRibbon(CL.tail2, 1.6, 2.5, R.lining, { phase: 2.1 }); prPart(); prRibbon(CL.tail2, 1.3, 2.0, R.coatF, { phase: 2.1 });
@@ -523,3 +523,12 @@ ART.duelist = {
     castTipCap(p, (Looks.of('duelist') || WEAPON_LOOKS.duelNone).len || 27);
   },
 };
+
+// (plan 59, 2026-12-16) Ash's rework carried to Simon (docs/anim-pass/ash-rework-study.md); ?kit=old shows him as he was.
+// His attacks are drawn 60 times a second (was 30), each 'in' key is played as a stroke (cast.js castStroke: foot, hips,
+// shoulders, arms, then the blade), his trail is drawn along that stroke, and a hit no longer knocks him back (planted)
+if (typeof ANIM59 !== 'undefined' && ANIM59) {
+  Object.defineProperty(DUEL_POSES, '_blend', { value: castBlend });
+  Object.defineProperty(DUEL_POSES, '_who', { value: 'duelist' });
+  Object.assign(ART.duelist, { hz: 60, stroke: castStroke, planted: true });
+}

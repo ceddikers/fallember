@@ -31,6 +31,11 @@ const AnimGen = {
       },
       make(kind, b, R, vary) {
         const { AP, PP, pz, stn } = GC, M = gcMore;
+        // A beat can reuse Ash's hand-keyed poses while the generator still
+        // places him along this move's own path (air, spin and distance).
+        if (b.poses) return b.poses.map((name, i) => [
+          ['G', 'S', 'F'][i], gcPose(GCH.poses[name]), i ? {} : { coil: 1 },
+        ]);
         switch (kind) {
           // low and wound up, the blade held level and back: power being drawn in
           case 'coil': return [['C', vary(M(AP.SEVER.G, { crouch: 21 }), 0.6), { coil: 1 }]];

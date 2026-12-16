@@ -1,0 +1,313 @@
+MOVE wispBolts: blow 4 gathers 0.140 s after the last landing (needs 0.16)
+MOVE amHowl: blow 1 has no pose on its landing; blow 2 gathers 0.100 s after the last landing (needs 0.16); blow 2 has no pose on its landing; blow 3 gathers 0.100 s after the last landing (needs 0.16); blow 3 has no pose on its landing
+MOVE amBury: blow 1 has no pose on its landing
+MOVE apJoin: blow 1 has no pose on its landing; blow 2 gathers -0.010 s after the last landing (needs 0.16); blow 2 has no pose on its landing; blow 3 gathers 0.010 s after the last landing (needs 0.16); blow 3 has no pose on its landing
+MOVE apDots: blow 2 gathers 0.050 s after the last landing (needs 0.16); blow 3 gathers 0.110 s after the last landing (needs 0.16); blow 4 gathers 0.100 s after the last landing (needs 0.16)
+MOVE apRing: blow 2 gathers 0.150 s after the last landing (needs 0.16)
+MOVE apCross: blow 1 gathers at 1.090 before the lead ends at 1.100; blow 1 has no pose on its landing; blow 2 gathers 0.040 s after the last landing (needs 0.16); blow 2 has no pose on its landing; blow 3 gathers 0.040 s after the last landing (needs 0.16); blow 3 has no pose on its landing
+MOVE awMill: blow 2 gathers 0.000 s after the last landing (needs 0.16)
+MOVE awVault: blow 2 key 3 starts before key 2 is reached
+MOVE awHook: blow 2 gathers 0.090 s after the last landing (needs 0.16)
+MOVE asoAll: blow 1 has no pose on its landing; blow 2 has no pose on its landing; blow 3 has no pose on its landing; blow 4 has no pose on its landing; blow 5 has no pose on its landing; blow 6 has no pose on its landing; blow 7 has no pose on its landing; blow 8 has no pose on its landing; blow 9 has no pose on its landing; blow 10 gathers 0.000 s after the last landing (needs 0.16); blow 10 has no pose on its landing; blow 11 gathers 0.000 s after the last landing (needs 0.16); blow 11 has no pose on its landing; blow 12 has no pose on its landing; blow 13 has no pose on its landing; blow 14 has no pose on its landing; blow 15 has no pose on its landing; blow 16 has no pose on its landing; blow 17 gathers 0.000 s after the last landing (needs 0.16); blow 17 has no pose on its landing; blow 18 gathers 0.000 s after the last landing (needs 0.16); blow 18 has no pose on its landing; blow 19 has no pose on its landing; blow 20 gathers 0.000 s after the last landing (needs 0.16); blow 20 has no pose on its landing; blow 21 gathers 0.000 s after the last landing (needs 0.16); blow 21 has no pose on its landing; blow 22 has no pose on its landing; blow 23 gathers 0.000 s after the last landing (needs 0.16); blow 23 has no pose on its landing; blow 24 gathers 0.000 s after the last landing (needs 0.16); blow 24 has no pose on its landing; blow 25 has no pose on its landing; blow 26 gathers 0.000 s after the last landing (needs 0.16); blow 26 has no pose on its landing; blow 27 gathers 0.000 s after the last landing (needs 0.16); blow 27 has no pose on its landing; blow 28 has no pose on its landing; blow 29 gathers 0.000 s after the last landing (needs 0.16); blow 29 has no pose on its landing; blow 30 gathers 0.000 s after the last landing (needs 0.16); blow 30 has no pose on its landing; blow 31 has no pose on its landing; blow 32 gathers 0.000 s after the last landing (needs 0.16); blow 32 has no pose on its landing; blow 33 gathers 0.000 s after the last landing (needs 0.16); blow 33 has no pose on its landing; blow 34 has no pose on its landing; blow 35 gathers 0.000 s after the last landing (needs 0.16); blow 35 has no pose on its landing; blow 36 gathers 0.000 s after the last landing (needs 0.16); blow 36 has no pose on its landing; blow 37 has no pose on its landing; blow 38 gathers 0.000 s after the last landing (needs 0.16); blow 38 has no pose on its landing; blow 39 gathers 0.000 s after the last landing (needs 0.16); blow 39 has no pose on its landing
+MOVE asoShut: blow 1 gathers at 1.790 before the lead ends at 1.800; blow 2 gathers 0.060 s after the last landing (needs 0.16); blow 3 gathers 0.060 s after the last landing (needs 0.16)
+MOVE asoDrop: blow 1 has no pose on its landing; blow 2 gathers 0.050 s after the last landing (needs 0.16); blow 2 has no pose on its landing; blow 5 gathers 0.000 s after the last landing (needs 0.16); blow 5 has no pose on its landing; blow 6 gathers 0.000 s after the last landing (needs 0.16); blow 6 has no pose on its landing
+MOVE asoHalf: blow 1 has no pose on its landing; blow 2 has no pose on its landing; blow 3 has no pose on its landing; blow 4 has no pose on its landing; blow 5 has no pose on its landing
+MOVE asoOrbit: blow 1 gathers at 1.840 before the lead ends at 1.900; blow 4 gathers 0.140 s after the last landing (needs 0.16); blow 5 gathers 0.070 s after the last landing (needs 0.16)
+MOVE asoSwing: blow 1 has no pose on its landing; blow 2 has no pose on its landing; blow 3 gathers 0.120 s after the last landing (needs 0.16); blow 3 has no pose on its landing; blow 4 gathers 0.070 s after the last landing (needs 0.16); blow 4 has no pose on its landing
+MOVE asoBoat: blow 6 gathers 0.000 s after the last landing (needs 0.16); blow 6 has no pose on its landing; blow 7 gathers 0.000 s after the last landing (needs 0.16); blow 7 has no pose on its landing
+MOVE asoSplit: blow 2 has no pose on its landing
+MOVE asoNew: blow 1 has no pose on its landing; blow 2 gathers 0.000 s after the last landing (needs 0.16); blow 2 has no pose on its landing; blow 3 gathers 0.000 s after the last landing (needs 0.16); blow 3 has no pose on its landing; blow 4 has no pose on its landing; blow 5 gathers 0.000 s after the last landing (needs 0.16); blow 5 has no pose on its landing; blow 6 gathers 0.000 s after the last landing (needs 0.16); blow 6 has no pose on its landing; blow 7 has no pose on its landing; blow 8 gathers 0.000 s after the last landing (needs 0.16); blow 8 has no pose on its landing; blow 9 gathers 0.000 s after the last landing (needs 0.16); blow 9 has no pose on its landing; blow 10 has no pose on its landing; blow 11 gathers 0.000 s after the last landing (needs 0.16); blow 11 has no pose on its landing; blow 12 gathers 0.000 s after the last landing (needs 0.16); blow 12 has no pose on its landing; blow 13 has no pose on its landing; blow 14 gathers 0.000 s after the last landing (needs 0.16); blow 14 has no pose on its landing; blow 15 gathers 0.000 s after the last landing (needs 0.16); blow 15 has no pose on its landing; blow 17 gathers 0.000 s after the last landing (needs 0.16); blow 17 has no pose on its landing; blow 18 gathers 0.000 s after the last landing (needs 0.16); blow 18 has no pose on its landing
+MOVE toadBelch: blow 1 has no pose on its landing; blow 2 has no pose on its landing
+MOVE toadCannon: blow 1 has no pose on its landing
+MOVE toadStack: blow 1 has no pose on its landing; blow 2 has no pose on its landing
+MOVE toadExpress: blow 2 has no pose on its landing
+MOVE toadTongue: blow 1 has no pose on its landing
+MOVE cqKnots: blow 7 gathers -0.099 s after the last landing (needs 0.16); blow 8 gathers -0.099 s after the last landing (needs 0.16)
+MOVE cqPitch: blow 3 gathers -0.099 s after the last landing (needs 0.16)
+MOVE cqHay: blow 4 gathers -0.099 s after the last landing (needs 0.16); blow 5 gathers -0.099 s after the last landing (needs 0.16)
+MOVE cqThree: blow 8 gathers -0.099 s after the last landing (needs 0.16); blow 9 gathers -0.099 s after the last landing (needs 0.16)
+MOVE cqStone: blow 5 gathers -0.099 s after the last landing (needs 0.16); blow 6 gathers -0.099 s after the last landing (needs 0.16)
+MOVE cqCoil: blow 7 gathers -0.099 s after the last landing (needs 0.16); blow 8 gathers -0.099 s after the last landing (needs 0.16)
+MOVE cqFirst: blow 2 gathers 0.060 s after the last landing (needs 0.16); blow 3 gathers 0.060 s after the last landing (needs 0.16)
+MOVE cqSecond: blow 2 gathers 0.060 s after the last landing (needs 0.16); blow 3 gathers 0.060 s after the last landing (needs 0.16)
+MOVE cqLast: blow 2 gathers 0.140 s after the last landing (needs 0.16); blow 3 gathers 0.140 s after the last landing (needs 0.16); blow 4 gathers 0.140 s after the last landing (needs 0.16)
+MOVE cqGlide: blow 1 gathers at 1.580 before the lead ends at 1.600; blow 2 gathers 0.120 s after the last landing (needs 0.16)
+MOVE cqNine: blow 12 gathers -0.099 s after the last landing (needs 0.16); blow 13 gathers -0.099 s after the last landing (needs 0.16)
+MOVE ceCoil: blow 1 has no pose on its landing; blow 2 gathers 0.130 s after the last landing (needs 0.16); blow 2 has no pose on its landing; blow 3 gathers 0.130 s after the last landing (needs 0.16); blow 3 has no pose on its landing
+MOVE ceWhip: blow 2 gathers 0.050 s after the last landing (needs 0.16); blow 3 gathers 0.050 s after the last landing (needs 0.16)
+MOVE ceLive: blow 2 gathers 0.050 s after the last landing (needs 0.16); blow 3 gathers 0.050 s after the last landing (needs 0.16)
+MOVE ceRain: blow 1 gathers at 1.640 before the lead ends at 1.850
+MOVE ceLash: blow 2 gathers 0.060 s after the last landing (needs 0.16)
+MOVE hkToss: blow 1 has no pose on its landing; blow 2 gathers 0.000 s after the last landing (needs 0.16); blow 2 has no pose on its landing; blow 3 gathers 0.000 s after the last landing (needs 0.16); blow 3 has no pose on its landing; blow 4 gathers 0.000 s after the last landing (needs 0.16); blow 4 has no pose on its landing
+MOVE hkBlades: blow 2 has no pose on its landing; blow 3 has no pose on its landing
+MOVE hkCall: blow 1 has no pose on its landing; blow 2 gathers 0.070 s after the last landing (needs 0.16); blow 2 has no pose on its landing; blow 3 gathers 0.070 s after the last landing (needs 0.16); blow 3 has no pose on its landing
+MOVE hkSlide: blow 2 has no pose on its landing; blow 3 has no pose on its landing
+MOVE hkMelt: blow 1 has no pose on its landing; blow 2 has no pose on its landing; blow 3 has no pose on its landing
+MOVE hkRoll: blow 2 gathers 0.040 s after the last landing (needs 0.16); blow 3 gathers 0.040 s after the last landing (needs 0.16)
+MOVE hkShare: blow 2 has no pose on its landing; blow 3 has no pose on its landing; blow 4 has no pose on its landing; blow 5 has no pose on its landing; blow 6 has no pose on its landing
+MOVE hmailHelm: blow 1 has no pose on its landing; blow 2 has no pose on its landing; blow 3 has no pose on its landing
+MOVE lcSky: blow 2 has no pose on its landing; blow 3 has no pose on its landing; blow 4 has no pose on its landing; blow 5 has no pose on its landing; blow 6 has no pose on its landing; blow 7 has no pose on its landing
+MOVE mtBasics: blow 1 key 3 starts before key 2 is reached; blow 2 gathers 0.140 s after the last landing (needs 0.16); blow 2 key 3 starts before key 2 is reached; blow 3 gathers 0.040 s after the last landing (needs 0.16); blow 3 key 3 starts before key 2 is reached
+MOVE mtForm: blow 1 key 3 starts before key 2 is reached
+MOVE nobWhole: blow 2 gathers -0.100 s after the last landing (needs 0.16); blow 3 gathers -0.100 s after the last landing (needs 0.16)
+MOVE saiCradle: blow 2 gathers 0.100 s after the last landing (needs 0.16); blow 3 gathers 0.100 s after the last landing (needs 0.16); blow 4 gathers 0.070 s after the last landing (needs 0.16)
+MOVE saiWater: blow 1 has no pose on its landing; blow 2 has no pose on its landing; blow 3 has no pose on its landing
+MOVE saiMoon: blow 1 has no pose on its landing
+MOVE saiPluck: blow 1 has no pose on its landing; blow 2 has no pose on its landing; blow 3 has no pose on its landing
+MOVE saiPlay: blow 1 has no pose on its landing; blow 2 gathers 0.000 s after the last landing (needs 0.16); blow 2 has no pose on its landing; blow 3 has no pose on its landing; blow 4 gathers 0.000 s after the last landing (needs 0.16); blow 4 has no pose on its landing; blow 5 gathers 0.000 s after the last landing (needs 0.16); blow 5 has no pose on its landing
+MOVE saiBow: blow 1 has no pose on its landing; blow 2 gathers 0.000 s after the last landing (needs 0.16); blow 2 has no pose on its landing; blow 3 gathers 0.000 s after the last landing (needs 0.16); blow 3 has no pose on its landing; blow 4 has no pose on its landing; blow 5 gathers 0.000 s after the last landing (needs 0.16); blow 5 has no pose on its landing; blow 6 gathers 0.000 s after the last landing (needs 0.16); blow 6 has no pose on its landing
+MOVE saiFull: blow 1 has no pose on its landing; blow 2 has no pose on its landing; blow 3 has no pose on its landing; blow 4 has no pose on its landing; blow 5 has no pose on its landing; blow 6 has no pose on its landing; blow 7 gathers 0.001 s after the last landing (needs 0.16); blow 7 has no pose on its landing; blow 8 gathers 0.001 s after the last landing (needs 0.16); blow 8 has no pose on its landing
+MOVE shrWalk: blow 1 gathers at 2.550 before the lead ends at 2.580
+MOVE shrReach: blow 1 has no pose on its landing; blow 2 has no pose on its landing
+MOVE shrWhich: blow 1 has no pose on its landing
+MOVE shrDark: blow 1 gathers at 1.280 before the lead ends at 1.300; blow 1 key 4 starts before key 3 is reached; blow 2 key 4 starts before key 3 is reached; blow 3 key 4 starts before key 3 is reached
+MOVE shrNight: blow 1 has no pose on its landing; blow 2 gathers 0.140 s after the last landing (needs 0.16); blow 2 has no pose on its landing; blow 3 gathers 0.140 s after the last landing (needs 0.16); blow 3 has no pose on its landing
+MOVE shrTwice: blow 3 gathers 0.140 s after the last landing (needs 0.16)
+MOVE shrLow: blow 1 has no pose on its landing; blow 2 has no pose on its landing; blow 3 has no pose on its landing
+MOVE shrLast: blow 1 has no pose on its landing; blow 2 has no pose on its landing; blow 3 has no pose on its landing; blow 4 has no pose on its landing; blow 5 has no pose on its landing; blow 6 has no pose on its landing; blow 7 has no pose on its landing; blow 8 has no pose on its landing; blow 9 has no pose on its landing; blow 10 gathers 0.001 s after the last landing (needs 0.16); blow 10 has no pose on its landing; blow 11 gathers 0.001 s after the last landing (needs 0.16); blow 11 has no pose on its landing; blow 12 has no pose on its landing; blow 13 gathers 0.001 s after the last landing (needs 0.16); blow 13 has no pose on its landing; blow 14 gathers 0.001 s after the last landing (needs 0.16); blow 14 has no pose on its landing; blow 15 has no pose on its landing; blow 16 gathers 0.001 s after the last landing (needs 0.16); blow 16 has no pose on its landing; blow 17 gathers 0.001 s after the last landing (needs 0.16); blow 17 has no pose on its landing; blow 18 has no pose on its landing; blow 19 gathers 0.001 s after the last landing (needs 0.16); blow 19 has no pose on its landing; blow 20 gathers 0.001 s after the last landing (needs 0.16); blow 20 has no pose on its landing
+MOVE stiltRake: blow 1 has no pose on its landing; blow 2 gathers 0.100 s after the last landing (needs 0.16); blow 2 has no pose on its landing; blow 3 has no pose on its landing
+MOVE stiltFeet: blow 2 gathers 0.030 s after the last landing (needs 0.16); blow 3 gathers 0.050 s after the last landing (needs 0.16)
+MOVE strdKick: blow 2 gathers 0.100 s after the last landing (needs 0.16)
+MOVE strdRoll: blow 2 gathers 0.030 s after the last landing (needs 0.16); blow 3 gathers 0.030 s after the last landing (needs 0.16); blow 3 has no pose on its landing
+MOVE tmLash: blow 2 gathers 0.040 s after the last landing (needs 0.16)
+MOVE tmDance: blow 2 gathers 0.030 s after the last landing (needs 0.16); blow 3 gathers 0.030 s after the last landing (needs 0.16); blow 4 gathers 0.000 s after the last landing (needs 0.16); blow 4 key 3 starts before key 2 is reached; blow 5 gathers -0.000 s after the last landing (needs 0.16)
+MOVE dkBreath: blow 2 gathers 0.020 s after the last landing (needs 0.16); blow 3 gathers 0.020 s after the last landing (needs 0.16); blow 4 gathers 0.020 s after the last landing (needs 0.16)
+MOVE dkFinale: blow 8 gathers -0.099 s after the last landing (needs 0.16); blow 9 gathers -0.099 s after the last landing (needs 0.16)
+MOVE tnRust: blow 1 has no pose on its landing; blow 2 gathers -0.130 s after the last landing (needs 0.16); blow 2 has no pose on its landing; blow 3 gathers -0.130 s after the last landing (needs 0.16); blow 3 has no pose on its landing
+MOVE tnSweep: blow 1 gathers at 1.200 before the lead ends at 1.420; blow 2 gathers 0.110 s after the last landing (needs 0.16)
+MOVE tetherShot: blow 1 gathers at 0.260 before the lead ends at 0.420
+MOVE burrowShot: blow 1 gathers at 0.110 before the lead ends at 0.140; blow 2 has no pose on its landing
+MOVE popFly: blow 1 gathers at 0.110 before the lead ends at 0.140; blow 2 gathers 0.130 s after the last landing (needs 0.16); blow 2 has no pose on its landing
+MOVE mistVeil: blow 1 gathers at 0.110 before the lead ends at 0.120; blow 1 key 5 starts before key 4 is reached
+MOVE ghostHerd: blow 1 gathers at 0.100 before the lead ends at 0.140
+MOVE rimeCoffin: blow 1 gathers at 0.420 before the lead ends at 0.500
+MOVE thunderhead: blow 1 gathers at 0.110 before the lead ends at 0.120; blow 2 has no pose on its landing
+moves checked: 749
+FOE TELLS for no move: drClaws, drBreath, drHammer, drFlame
+
+HERO  HP 520  STR 30  MAG 14  DEF 20  RES 12  PLATE 0  SPD 24  CRIT 5  CDMG 0  EVA 0
+  Three cuts: 100% STR, 100% STR, 160% STR  ·  delay 1  ·  0 Focus
+  Quick Slash: 160% STR  ·  delay 0.6  ·  1 Focus
+  Rising Ember: 175% STR + 42% MAG, 294% STR + 70% MAG  ·  delay 1.4  ·  2 Focus
+  Heartfire: 576% STR + 192% MAG  ·  delay 1.5  ·  3 Focus
+  Cinder Wheel: 88% STR + 31% MAG, 138% STR + 50% MAG  ·  delay 1.4  ·  3 Focus
+  Last Ember: 80% STR + 40% MAG, 80% STR + 40% MAG, 80% STR + 40% MAG, 80% STR + 40% MAG, 260% STR + 120% MAG  ·  delay 1.8  ·  6 Focus
+
+TUSKER  HP 1200  STR 32  DEF 15  RES 10  SPD 18  stagger 28
+  a clean chain 422 (good 281): 2.8 clean chains to fell it, 1.6 to break it
+  clean, against a clean chain: Quick Slash 188 (x0.45), Rising Ember 676 (x1.60), Heartfire 786 (x1.86), Cinder Wheel 312 (x0.74), Last Ember 844 (x2.00)
+  a counter 186 (x0.44 of a chain)
+  it hits: Gore 80 (15%),  Charge 104 (20%),  Frenzy 44 (8%) + 44 (8%) + 72 (14%),  Tusk Rip 44 (8%) + 44 (8%),  Uproot 120 (23%),  Rampage 100 (19%) + 100 (19%),  Dirt Ball 60 (12%)
+
+DUSKWING  HP 580  STR 28  DEF 5  RES 15  SPD 24  stagger 16
+  a clean chain 464 (good 309): 1.3 clean chains to fell it, 0.9 to break it
+  clean, against a clean chain: Quick Slash 206 (x0.44), Rising Ember 731 (x1.58), Heartfire 846 (x1.82), Cinder Wheel 335 (x0.72), Last Ember 902 (x1.94)
+  a counter 204 (x0.44 of a chain)
+  it hits: Rake 42 (8%) + 42 (8%),  Dive 77 (15%),  Flurry 35 (7%) + 35 (7%) + 42 (8%),  Snap 53 (10%),  Gale 25 (5%) + 25 (5%) + 56 (11%),  Wing Blade 74 (14%),  Feather Volley 21 (4%) + 29 (6%),  Feather Storm 18 (3%) + 24 (5%)
+
+SPARRING GOLEM  HP 2400  STR 42  DEF 40  RES 5  SPD 18  stagger 46
+  a clean chain 346 (good 231): 6.9 clean chains to fell it, 2.6 to break it
+  clean, against a clean chain: Quick Slash 154 (x0.45), Rising Ember 571 (x1.65), Heartfire 671 (x1.94), Cinder Wheel 266 (x0.77), Last Ember 729 (x2.11)
+  a counter 153 (x0.44 of a chain)
+  it hits: Haymaker 89 (17%),  Overhead smash 116 (22%),  Ground pound 95 (18%),  One-two and the hammer 53 (10%) + 53 (10%) + 79 (15%),  Shoulder Barge 74 (14%) + 47 (9%),  Rune Blast 131 (25%)
+
+CRITS (200000 blows each, half of them clean)
+  CRIT 5%: wanted 10.0%, got 10.0%, longest run without one 35, back to back 3.5%
+  CRIT 15%: wanted 20.0%, got 20.0%, longest run without one 17, back to back 9.6%
+  CRIT 30%: wanted 35.0%, got 35.0%, longest run without one 8, back to back 19.9%
+  CRIT 45%: wanted 50.0%, got 50.0%, longest run without one 4, back to back 35.3%
+
+BOT FIGHTS (20 each)
+  golem at 30% clean: won 14/20, 54.5 s, health left 196, turns 21.6, skills 6.3, crits 1.3, judged differently 0
+  golem at 60% clean: won 20/20, 34.1 s, health left 400, turns 13.6, skills 5.4, crits 1.4, judged differently 0
+  golem at 90% clean: won 20/20, 21.5 s, health left 509, turns 8.8, skills 3.6, crits 1.6, judged differently 0
+  tuskers at 30% clean: won 14/20, 57.8 s, health left 211, turns 19.8, skills 5.5, crits 0.9, judged differently 0
+  tuskers at 60% clean: won 20/20, 34.4 s, health left 418, turns 12.4, skills 4.0, crits 0.9, judged differently 0
+  tuskers at 90% clean: won 20/20, 24.3 s, health left 516, turns 9.0, skills 3.3, crits 1.1, judged differently 0
+  pack at 30% clean: won 6/20, 63.5 s, health left 119, turns 20.6, skills 5.0, crits 0.8, judged differently 0
+  pack at 60% clean: won 20/20, 43.9 s, health left 360, turns 13.7, skills 3.6, crits 1.1, judged differently 0
+  pack at 90% clean: won 20/20, 27.7 s, health left 505, turns 8.7, skills 2.8, crits 1.1, judged differently 0
+  shellDuo at 30% clean: won 0/20, 200.4 s, health left 0, turns 58.1, skills 17.5, crits 4.8, judged differently 0
+  shellDuo at 60% clean: won 17/20, 214.3 s, health left 275, turns 61.1, skills 25.8, crits 9.2, judged differently 0
+  shellDuo at 90% clean: won 20/20, 133.3 s, health left 467, turns 36.8, skills 17.5, crits 8.3, judged differently 0
+
+DROPS (share of kills that give at least one; 100000 kills each)
+  Tusker: common 70%, rare 15%, epic 2.0%, legendary 0.0%, mythic 0.0%  ·  0.87 items, 4.0 embers  ·  a blueprint 0.9%, a relic 0.0% (with none found yet)
+  Tusker, felled while broken: common 70%, rare 30%, epic 4.0%, legendary 0.0%, mythic 0.0%  ·  1.04 items, 4.0 embers  ·  a blueprint 0.9%, a relic 0.0% (with none found yet)
+  Tusker, 2 counters: common 70%, rare 25%, epic 2.0%, legendary 0.0%, mythic 0.0%  ·  0.97 items, 4.0 embers  ·  a blueprint 0.9%, a relic 0.0% (with none found yet)
+  Tusker, untouched fight: common 91%, rare 28%, epic 3.9%, legendary 0.0%, mythic 0.0%  ·  1.75 items, 4.0 embers  ·  a blueprint 1.0%, a relic 0.0% (with none found yet)
+  Golem (elite): common 100%, rare 60%, epic 20%, legendary 3.0%, mythic 0.0%  ·  2.83 items, 14.0 embers  ·  a blueprint 15.1%, a relic 6.2% (with none found yet)
+  Golem, broken and untouched: common 100%, rare 100%, epic 64%, legendary 5.9%, mythic 0.0%  ·  6.86 items, 14.0 embers  ·  a blueprint 14.9%, a relic 6.0% (with none found yet)
+  Boss: common 0.0%, rare 100%, epic 100%, legendary 15%, mythic 2.0%  ·  2.67 items, 40.0 embers  ·  a blueprint 100.0%, a relic 0.0% (with none found yet)
+
+GEAR (88 pieces: 14 known from the start, 62 blueprints to find, 12 relics)
+  Common sword  Hidebound Sword:  STR +5  |  +5: STR +10  |  3 Bristle Hide, 25 embers  |  to +5: 11 more, 60 embers
+  Common sword  Quill Sabre:  STR +3, CRIT +3%  |  +5: STR +8, CRIT +4%  |  3 Dusk Feather, 25 embers  |  to +5: 11 more, 60 embers
+  Rare sword  Tuskblade:  STR +14, CRIT DMG +10%  |  +5: STR +20, CRIT DMG +14%  |  3 Bristle Hide, 2 Hooked Tusk, 80 embers  |  to +5: 11 more, 180 embers
+  Rare sword  Talon Rapier:  STR +9, SPD +2  |  +5: STR +14, SPD +3  |  3 Dusk Feather, 2 Hooked Talon, 80 embers  |  to +5: 11 more, 180 embers
+  Rare sword  Ashen Blade:  STR +8, MAG +10  |  +5: STR +13, MAG +14  |  2 Runed Stone, 2 Ember Shard, 90 embers  |  to +5: 11 more, 205 embers
+  Epic sword  Runebreaker:  STR +20, DEF +4  |  +5: STR +28, DEF +6  |  2 Iron Band, 1 Hooked Tusk, 1 Rune Core, 220 embers  |  to +5: 11 more, 495 embers
+  Legendary sword  Heartbrand:  STR +26, CRIT +8%  |  +5: STR +36, CRIT +11%  |  1 Boar-king's Ivory, 1 Shell Beast Crest, 1 Heartstone, 500 embers  |  to +5: 11 more, 1125 embers
+  Mythic sword  Emberfall:  STR +34, MAG +16, CRIT +6%  |  +5: STR +48, MAG +22, CRIT +8%  |  1 Shell Beast Crest, 1 Heartstone, 1 First Flame, 1500 embers  |  to +5: 11 more, 3375 embers
+  Common sword  Feathered Primer:  MAG +6  |  +5: MAG +11  |  3 Dusk Feather, 25 embers  |  to +5: 11 more, 60 embers
+  Rare sword  Runed Grimoire:  MAG +14, RES +4  |  +5: MAG +20, RES +6  |  2 Runed Stone, 2 Ember Shard, 90 embers  |  to +5: 11 more, 205 embers
+  Common sword  Tusk-hilt Foil:  STR +4, CRIT +3%  |  +5: STR +9, CRIT +4%  |  3 Bristle Hide, 25 embers  |  to +5: 11 more, 60 embers
+  Rare sword  Talon Estoc:  STR +10, CRIT +6%  |  +5: STR +15, CRIT +8%  |  3 Dusk Feather, 2 Hooked Talon, 80 embers  |  to +5: 11 more, 180 embers
+  Common sword  Hidebound Bow:  STR +5  |  +5: STR +10  |  3 Bristle Hide, 25 embers  |  to +5: 11 more, 60 embers
+  Rare sword  Tusk Recurve:  STR +12, SPD +1  |  +5: STR +17, SPD +1  |  3 Bristle Hide, 2 Hooked Tusk, 80 embers  |  to +5: 11 more, 180 embers
+  Common sword  Dusk Lantern:  MAG +5, RES +2  |  +5: MAG +10, RES +3  |  3 Dusk Feather, 25 embers  |  to +5: 11 more, 60 embers
+  Rare sword  Runed Lantern:  HP +40, MAG +12  |  +5: HP +56, MAG +17  |  3 Runed Stone, 1 Ember Shard, 90 embers  |  to +5: 11 more, 205 embers
+  Common armor  Boarhide Coat:  HP +60, DEF +6  |  +5: HP +84, DEF +8  |  4 Bristle Hide, 30 embers  |  to +5: 11 more, 75 embers
+  Common armor  Featherweave Cloak:  HP +30, RES +6, SPD +1  |  +5: HP +42, RES +8, SPD +1  |  4 Dusk Feather, 30 embers  |  to +5: 11 more, 75 embers
+  Rare armor  Bastion Coat:  HP +90, DEF +10  |  +5: HP +126, DEF +14  |  3 Runed Stone, 1 Hooked Tusk, 90 embers  |  to +5: 11 more, 205 embers
+  Rare armor  Windrunner Leathers:  HP +50, DEF +5, SPD +2  |  +5: HP +70, DEF +7, SPD +3  |  3 Dusk Feather, 1 Hooked Talon, 1 Storm Glass, 90 embers  |  to +5: 11 more, 205 embers
+  Epic armor  Runebound Mail:  HP +140, DEF +16, RES +10  |  +5: HP +196, DEF +22, RES +14  |  3 Iron Band, 1 Rune Core, 200 embers  |  to +5: 11 more, 450 embers
+  Legendary armor  Mirror Mail:  HP +160, DEF +18, RES +14  |  +5: HP +224, DEF +25, RES +20  |  2 Light Mote, 1 Rune Core, 1 Heartstone, 500 embers  |  to +5: 11 more, 1125 embers
+  Common charm  Tusk Token:  CRIT +4%  |  +5: CRIT +9%  |  2 Bristle Hide, 1 Dusk Feather, 20 embers  |  to +5: 11 more, 45 embers
+  Rare charm  Duskfeather Charm:  CRIT +3%, SPD +3  |  +5: CRIT +8%, SPD +4  |  3 Dusk Feather, 1 Hooked Talon, 60 embers  |  to +5: 11 more, 135 embers
+  Rare charm  Frostbloom Bead:  RES +10, DEF +4  |  +5: RES +15, DEF +6  |  2 Dusk Feather, 2 Frost Bloom, 70 embers  |  to +5: 11 more, 155 embers
+  Epic charm  Ember Locket:  MAG +10, HP +40  |  +5: MAG +15, HP +56  |  2 Ember Shard, 1 Red Crest Plume, 180 embers  |  to +5: 11 more, 405 embers
+  Epic charm  Quickstep Boots:  SPD +5, CRIT +2%  |  +5: SPD +10, CRIT +3%  |  3 Dusk Feather, 1 Quicksilver Scale, 2 Bristle Hide, 120 embers  |  to +5: 11 more, 270 embers
+  Legendary sword  Dawnsplitter:  STR +18, CRIT DMG +15%  |  +5: STR +25, CRIT DMG +21%  |  relic  |  to +5: 450 embers
+  Legendary armor  Old King's Mantle:  HP +120, DEF +12, RES +12  |  +5: HP +168, DEF +17, RES +17  |  relic  |  to +5: 450 embers
+  Legendary charm  Gambler's Die:  CRIT +6%  |  +5: CRIT +11%  |  relic  |  to +5: 450 embers
+  Legendary charm  Oathbell:  DEF +6, RES +6  |  +5: DEF +11, RES +8  |  relic  |  to +5: 450 embers
+  Legendary charm  Hunter's Hourglass:  SPD +4, CRIT +4%  |  +5: SPD +9, CRIT +6%  |  relic  |  to +5: 450 embers
+  Legendary armor  Cinder Reliquary:  HP +100, DEF +10, RES +8  |  +5: HP +140, DEF +14, RES +11  |  relic  |  to +5: 450 embers
+  Legendary armor  Mirrorpane Mail:  HP +90, DEF +8, RES +16  |  +5: HP +126, DEF +11, RES +22  |  relic  |  to +5: 450 embers
+  Common sword  Practice Sword:  STR +3  |  +5: STR +8  |  base gear  |  to +5: 45 embers
+  Common armor  Patched Coat:  HP +15, DEF +1  |  +5: HP +21, DEF +1  |  base gear  |  to +5: 45 embers
+  Common charm  Lucky Button:  CRIT +1%  |  +5: CRIT +6%  |  base gear  |  to +5: 45 embers
+  Common sword  Old Spellbook:  MAG +3  |  +5: MAG +8  |  base gear  |  to +5: 45 embers
+  Common armor  Travel Dress:  HP +10, RES +2  |  +5: HP +15, RES +3  |  base gear  |  to +5: 45 embers
+  Common charm  Spare Ribbon:  SPD +1  |  +5: SPD +6  |  base gear  |  to +5: 45 embers
+  Common sword  Practice Foil:  STR +2, SPD +1  |  +5: STR +7, SPD +1  |  base gear  |  to +5: 45 embers
+  Common armor  Fencing Jacket:  HP +10, DEF +1  |  +5: HP +15, DEF +1  |  base gear  |  to +5: 45 embers
+  Common charm  Worn Glove:  CRIT +1%  |  +5: CRIT +6%  |  base gear  |  to +5: 45 embers
+  Common sword  Hunting Bow:  STR +3  |  +5: STR +8  |  base gear  |  to +5: 45 embers
+  Common armor  Leather Jerkin:  HP +10, DEF +1  |  +5: HP +15, DEF +1  |  base gear  |  to +5: 45 embers
+  Common charm  Lucky Arrowhead:  CRIT +1%  |  +5: CRIT +6%  |  base gear  |  to +5: 45 embers
+  Common sword  Tin Lantern:  MAG +3  |  +5: MAG +8  |  base gear  |  to +5: 45 embers
+  Common armor  Wool Hood:  HP +10, RES +2  |  +5: HP +15, RES +3  |  base gear  |  to +5: 45 embers
+  Common charm  Small Bell:  RES +1  |  +5: RES +6  |  base gear  |  to +5: 45 embers
+  Rare sword  Rimefang:  STR +11, MAG +6  |  +5: STR +16, MAG +8  |  2 Dusk Feather, 2 Frost Bloom, 1 Hooked Talon, 85 embers  |  to +5: 11 more, 195 embers
+  Epic sword  Tidecleaver:  STR +18, DEF +6  |  +5: STR +25, DEF +8  |  3 Shell Scale, 2 Tide Plate, 1 Brine Heart, 210 embers  |  to +5: 11 more, 475 embers
+  Common sword  Hide-bound Almanac:  MAG +4, RES +3  |  +5: MAG +9, RES +4  |  3 Bristle Hide, 25 embers  |  to +5: 11 more, 60 embers
+  Rare sword  Shell Psalter:  MAG +12, DEF +4  |  +5: MAG +17, DEF +6  |  3 Shell Scale, 1 Tide Plate, 85 embers  |  to +5: 11 more, 195 embers
+  Rare sword  Frostleaf Codex:  MAG +13, SPD +1  |  +5: MAG +18, SPD +1  |  2 Dusk Feather, 2 Frost Bloom, 85 embers  |  to +5: 11 more, 195 embers
+  Rare sword  Stormglass Folio:  MAG +11, CRIT +4%  |  +5: MAG +16, CRIT +6%  |  2 Storm Glass, 1 Hooked Talon, 90 embers  |  to +5: 11 more, 205 embers
+  Epic sword  Crest Grimoire:  MAG +20, RES +6  |  +5: MAG +28, RES +8  |  3 Dusk Feather, 1 Red Crest Plume, 1 Ember Shard, 200 embers  |  to +5: 11 more, 450 embers
+  Epic sword  Tidebound Tome:  MAG +18, HP +50  |  +5: MAG +25, HP +70  |  2 Tide Plate, 1 Brine Heart, 210 embers  |  to +5: 11 more, 475 embers
+  Legendary sword  Heartlight Grimoire:  MAG +28, RES +8  |  +5: MAG +39, RES +11  |  2 Light Mote, 1 Shell Beast Crest, 1 Heartstone, 500 embers  |  to +5: 11 more, 1125 embers
+  Mythic sword  Starfall Canticle:  MAG +36, RES +6, CRIT +6%  |  +5: MAG +50, RES +8, CRIT +8%  |  1 Shell Beast Crest, 1 Heartstone, 1 First Flame, 1500 embers  |  to +5: 11 more, 3375 embers
+  Common sword  Featherweight Epee:  STR +3, SPD +1, CRIT +2%  |  +5: STR +8, SPD +1, CRIT +3%  |  3 Dusk Feather, 25 embers  |  to +5: 11 more, 60 embers
+  Rare sword  Shellguard Rapier:  STR +9, DEF +4  |  +5: STR +14, DEF +6  |  3 Shell Scale, 1 Tide Plate, 85 embers  |  to +5: 11 more, 195 embers
+  Rare sword  Runed Smallsword:  STR +10, CRIT +4%  |  +5: STR +15, CRIT +6%  |  3 Runed Stone, 1 Ember Shard, 90 embers  |  to +5: 11 more, 205 embers
+  Rare sword  Frost Needle:  STR +9, SPD +2  |  +5: STR +14, SPD +3  |  2 Frost Bloom, 1 Hooked Talon, 85 embers  |  to +5: 11 more, 195 embers
+  Epic sword  Crimson Crest Sabre:  STR +18, CRIT +6%  |  +5: STR +25, CRIT +8%  |  2 Hooked Talon, 1 Red Crest Plume, 200 embers  |  to +5: 11 more, 450 embers
+  Epic sword  Ivory Colichemarde:  STR +20, CRIT DMG +10%  |  +5: STR +28, CRIT DMG +14%  |  2 Hooked Tusk, 1 Boar-king's Ivory, 210 embers  |  to +5: 11 more, 475 embers
+  Legendary sword  Heartsting:  STR +26, CRIT +10%  |  +5: STR +36, CRIT +14%  |  1 Red Crest Plume, 1 Shell Beast Crest, 1 Heartstone, 500 embers  |  to +5: 11 more, 1125 embers
+  Mythic sword  Last Light:  STR +34, CRIT +8%, SPD +3  |  +5: STR +48, CRIT +11%, SPD +4  |  1 Shell Beast Crest, 1 Heartstone, 1 First Flame, 1500 embers  |  to +5: 11 more, 3375 embers
+  Common sword  Quill Shortbow:  STR +3, CRIT +3%  |  +5: STR +8, CRIT +4%  |  3 Dusk Feather, 25 embers  |  to +5: 11 more, 60 embers
+  Rare sword  Talon Longbow:  STR +11, CRIT +3%  |  +5: STR +16, CRIT +4%  |  3 Dusk Feather, 2 Hooked Talon, 85 embers  |  to +5: 11 more, 195 embers
+  Rare sword  Shellback Bow:  STR +10, DEF +4  |  +5: STR +15, DEF +6  |  3 Shell Scale, 1 Tide Plate, 85 embers  |  to +5: 11 more, 195 embers
+  Rare sword  Gale Recurve:  STR +10, SPD +2  |  +5: STR +15, SPD +3  |  2 Storm Glass, 1 Hooked Talon, 90 embers  |  to +5: 11 more, 205 embers
+  Epic sword  Runed Warbow:  STR +20, CRIT +4%  |  +5: STR +28, CRIT +6%  |  2 Iron Band, 1 Rune Core, 210 embers  |  to +5: 11 more, 475 embers
+  Epic sword  Crestfeather Bow:  STR +18, CRIT +8%  |  +5: STR +25, CRIT +11%  |  4 Dusk Feather, 1 Red Crest Plume, 200 embers  |  to +5: 11 more, 450 embers
+  Legendary sword  Heartstring:  STR +26, CRIT +10%  |  +5: STR +36, CRIT +14%  |  2 Hooked Talon, 1 Shell Beast Crest, 1 Heartstone, 500 embers  |  to +5: 11 more, 1125 embers
+  Mythic sword  Dawnpiercer:  STR +34, CRIT +10%, SPD +2  |  +5: STR +48, CRIT +14%, SPD +3  |  1 Shell Beast Crest, 1 Heartstone, 1 First Flame, 1500 embers  |  to +5: 11 more, 3375 embers
+  Common sword  Hide-wrapped Lantern:  HP +30, MAG +4  |  +5: HP +42, MAG +6  |  3 Bristle Hide, 25 embers  |  to +5: 11 more, 60 embers
+  Rare sword  Shell Lamp:  MAG +11, DEF +4  |  +5: MAG +16, DEF +6  |  3 Shell Scale, 1 Tide Plate, 85 embers  |  to +5: 11 more, 195 embers
+  Rare sword  Frost Glass Lantern:  MAG +12, RES +4  |  +5: MAG +17, RES +6  |  2 Runed Stone, 2 Frost Bloom, 85 embers  |  to +5: 11 more, 195 embers
+  Rare sword  Feather Censer:  MAG +10, SPD +2  |  +5: MAG +15, SPD +3  |  3 Dusk Feather, 1 Hooked Talon, 85 embers  |  to +5: 11 more, 195 embers
+  Epic sword  Ivory Bell-Lantern:  MAG +18, HP +60  |  +5: MAG +25, HP +84  |  2 Hooked Tusk, 1 Boar-king's Ivory, 200 embers  |  to +5: 11 more, 450 embers
+  Epic sword  Brine Lantern:  MAG +20, RES +6  |  +5: MAG +28, RES +8  |  2 Tide Plate, 1 Brine Heart, 210 embers  |  to +5: 11 more, 475 embers
+  Legendary sword  Heartflame Lantern:  MAG +26, HP +80  |  +5: MAG +36, HP +112  |  2 Light Mote, 1 Shell Beast Crest, 1 Heartstone, 500 embers  |  to +5: 11 more, 1125 embers
+  Mythic sword  Daystar Lantern:  MAG +34, HP +100, RES +8  |  +5: MAG +48, HP +140, RES +11  |  1 Shell Beast Crest, 1 Heartstone, 1 First Flame, 1500 embers  |  to +5: 11 more, 3375 embers
+  Legendary sword  Seamcutter:  STR +28, SPD +3, CRIT +6%  |  +5: STR +39, SPD +4, CRIT +8%  |  relic  |  to +5: 450 embers
+  Legendary sword  Stormglass Lens:  MAG +26, CRIT +6%  |  +5: MAG +36, CRIT +8%  |  relic  |  to +5: 450 embers
+  Legendary sword  Wyrmchain Foil:  STR +26, CRIT +8%  |  +5: STR +36, CRIT +11%  |  relic  |  to +5: 450 embers
+  Legendary sword  Thornstring:  STR +24, DEF +6  |  +5: STR +34, DEF +8  |  relic  |  to +5: 450 embers
+  Legendary sword  Moth-Glass Lantern:  MAG +24, RES +8  |  +5: MAG +34, RES +11  |  relic  |  to +5: 450 embers
+  recipes and effects that name something missing: 0
+LOOK base_hero_weapon: no look
+LOOK base_mage_weapon: no look
+LOOK base_duelist_weapon: no look
+LOOK base_archer_weapon: no look
+LOOK base_healer_weapon: no look
+  weapons: hero 12, mage 12, duelist 13, archer 12, healer 12  ·  levels: 40, 105521 experience in all (a run is about 400)
+
+BOT FIGHTS IN GEAR (the golem, 20 each: won, seconds, health left of the maximum)
+  no gear (HP 520, STR 30, DEF 20, SPD 24, CRIT 5%):  30%: 14/20, 54.5 s, 196/520   60%: 20/20, 34.1 s, 400/520   90%: 20/20, 21.5 s, 509/520
+  common set (HP 580, STR 35, DEF 26, SPD 24, CRIT 9%):  30%: 19/20, 49.7 s, 243/580   60%: 20/20, 31.0 s, 474/580   90%: 20/20, 19.4 s, 570/580
+  rare set (HP 610, STR 44, DEF 30, SPD 27, CRIT 8%):  30%: 20/20, 37.7 s, 419/610   60%: 20/20, 22.8 s, 551/610   90%: 20/20, 15.3 s, 607/610
+  epic set at +5 (HP 772, STR 58, DEF 48, SPD 24, CRIT 5%):  30%: 20/20, 27.3 s, 638/772   60%: 20/20, 19.1 s, 748/772   90%: 20/20, 11.0 s, 768/772
+  the best, at +5 (HP 744, STR 78, DEF 45, SPD 24, CRIT 24%):  30%: 20/20, 21.5 s, 620/744   60%: 20/20, 12.1 s, 708/744   90%: 20/20, 7.8 s, 740/744
+
+AUTO-BATTLE (the whole party, 12 each at 60% timing: won, seconds)
+  golem: 12/12, 65 s
+  pack: 12/12, 72 s
+  shell: 12/12, 293 s
+
+TRADING UP: 3 for 1
+  Bristle Hide > Hooked Tusk (Common > Rare)
+  Hooked Tusk > Boar-king's Ivory (Rare > Epic)
+  Dusk Feather > Hooked Talon (Common > Rare)
+  Hooked Talon > Red Crest Plume (Rare > Epic)
+  Runed Stone > Iron Band (Common > Rare)
+  Iron Band > Rune Core (Rare > Epic)
+  Shell Scale > Tide Plate (Common > Rare)
+  Tide Plate > Brine Heart (Rare > Epic)
+
+MAGE  HP 400  STR 10  MAG 34  DEF 12  RES 26  PLATE 0  SPD 21  CRIT 5  CDMG 0  EVA 0
+  Wisp Bolts (Q-Q-Q): 75% MAG, 75% MAG, 125% MAG  ·  delay 1  ·  0 Focus
+  Frost Lance (E-W-Q): 240% MAG  ·  frost  ·  delay 1  ·  2 Focus
+  Tidemend (R-E): heals 180% MAG  ·  water  ·  delay 0.8  ·  2 Focus
+  Stone Ward (W-R-Q): wards 100% MAG  ·  earth  ·  delay 1  ·  3 Focus
+  Tailwind (Q-W): Haste  ·  wind  ·  delay 0.8  ·  2 Focus
+  Storm Lattice (Q-A-W-S-E): 420% MAG  ·  storm  ·  delay 1.4  ·  4 Focus
+  Spiral Weave: 80% MAG, 80% MAG, 80% MAG, 80% MAG, 80% MAG, 200% MAG  ·  delay 1.4  ·  6 Focus
+  on a Tusker (weak frost): Wisp Bolts 382 (x0.91 of his chain), Frost Lance 501 (x1.19 of his chain), Storm Lattice 701 (x1.66 of his chain)
+    it hits her: Gore 86 (22%),  Charge 111 (28%),  Frenzy 47 (12%) + 47 (12%) + 77 (19%),  Tusk Rip 47 (12%) + 47 (12%),  Uproot 129 (32%),  Rampage 107 (27%) + 107 (27%),  Dirt Ball 64 (16%)
+  on a Duskwing (weak storm) (resists frost): Wisp Bolts 366 (x0.79 of his chain), Frost Lance 160 (x0.34 of his chain), Storm Lattice 1006 (x2.17 of his chain)
+    it hits her: Rake 45 (11%) + 45 (11%),  Dive 83 (21%),  Flurry 38 (10%) + 38 (10%) + 45 (11%),  Snap 56 (14%),  Gale 26 (7%) + 26 (7%) + 60 (15%),  Wing Blade 79 (20%),  Feather Volley 23 (6%) + 32 (8%),  Feather Storm 20 (5%) + 26 (7%)
+  on a Sparring Golem (weak storm): Wisp Bolts 400 (x1.16 of his chain), Frost Lance 350 (x1.01 of his chain), Storm Lattice 1102 (x3.18 of his chain)
+    it hits her: Haymaker 96 (24%),  Overhead smash 124 (31%),  Ground pound 101 (25%),  One-two and the hammer 56 (14%) + 56 (14%) + 84 (21%),  Shoulder Barge 79 (20%) + 51 (13%),  Rune Blast 141 (35%)
+  Tidemend, every key clean: 184 (35% of his health)
+
+PARTY BOT FIGHTS (the hero and the mage; enemies x1.6 health, x1.9 strength; 20 each)
+  golem at 30%: won 15/20, 66.5 s, health left 333 + 271, turns 24.7, spells 2.9 (mends 0.8), judged differently 0
+  golem at 60%: won 20/20, 44.8 s, health left 475 + 326, turns 16.3, spells 2.9 (mends 0.3), judged differently 0
+  golem at 90%: won 20/20, 30.7 s, health left 503 + 385, turns 10.8, spells 2.1 (mends 0.1), judged differently 0
+  tuskers at 30%: won 18/20, 70.2 s, health left 308 + 221, turns 24.9, spells 3.0 (mends 0.9), judged differently 0
+  tuskers at 60%: won 20/20, 46.5 s, health left 448 + 326, turns 16.7, spells 2.9 (mends 0.4), judged differently 0
+  tuskers at 90%: won 20/20, 33.7 s, health left 510 + 387, turns 11.9, spells 1.9 (mends 0.0), judged differently 0
+  pack at 30%: won 15/20, 92.8 s, health left 228 + 141, turns 30.1, spells 3.9 (mends 1.9), judged differently 0
+  pack at 60%: won 20/20, 57.6 s, health left 440 + 316, turns 17.9, spells 3.4 (mends 0.5), judged differently 0
+  pack at 90%: won 20/20, 39.9 s, health left 498 + 386, turns 12.1, spells 2.0 (mends 0.0), judged differently 0
+party replay digests equal: true, differ by seed: true
+
+presses judged differently from what the bot meant: 0
+replay digests equal: true, differ by seed: true
+
+LESSONS (bot, each line read at once)
+  basics at 30%: ended 20/20, rewarded 16, 15 s  ·  cuts P16 G4 tries 2.9, block P20 G0 tries 1.6
+  basics at 60%: ended 20/20, rewarded 19, 12 s  ·  cuts P19 G1 tries 1.9, block P20 G0 tries 1.3
+  basics at 90%: ended 20/20, rewarded 20, 9 s  ·  cuts P20 G0 tries 1.2, block P20 G0 tries 1.0
+  counter at 30%: ended 20/20, rewarded 20, 207 s  ·  counter P20 G0 tries 36.6, dodge P20 G0 tries 12.4
+  counter at 60%: ended 20/20, rewarded 20, 70 s  ·  counter P20 G0 tries 5.2, dodge P20 G0 tries 19.9
+  counter at 90%: ended 20/20, rewarded 20, 164 s  ·  counter P20 G0 tries 1.4, dodge P20 G0 tries 70.2
+  focus at 30%: ended 20/20, rewarded 20, 58 s  ·  focus P20 G0 tries 1.4, heat P20 G0 tries 1.0
+  focus at 60%: ended 20/20, rewarded 20, 15 s  ·  focus P20 G0 tries 1.4, heat P20 G0 tries 1.0
+  focus at 90%: ended 20/20, rewarded 20, 7 s  ·  focus P20 G0 tries 1.4, heat P20 G0 tries 1.0
+  break at 30%: ended 20/20, rewarded 20, 60 s  ·  break P20 G0 tries 1.0, finish P20 G0 tries 1.0
+  break at 60%: ended 20/20, rewarded 20, 34 s  ·  break P20 G0 tries 1.0, finish P20 G0 tries 1.0
+  break at 90%: ended 20/20, rewarded 20, 21 s  ·  break P20 G0 tries 1.0, finish P20 G0 tries 1.0
+
+Secret boss, the last hit:
+  the second heal (he catches it):
+  struck in his own move: 30/30
+  66 moves, 390 last hits, 0 got past him (no damage, so nothing to catch: lullaby)
+  the third heal (he goes down on one knee, and everyone comes back full):
+  struck in his own move: 48/48
+  66 moves, 390 last hits, 0 got past him (no damage, so nothing to catch: lullaby)

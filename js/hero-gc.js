@@ -213,6 +213,53 @@ function gcMore(q, o) {
   return r;
 }
 
+// Attack blocking in stance coordinates. Each line gives pelvis [forward, height, chest lean],
+// lead/rear foot marks and lifts, sword hand [forward, side, up], blade [yaw, pitch] and shoulder
+// twist. The off hand rides the pommel unless it has its own counterbalance mark.
+function ashPose([f, h, t], [l, r, lu = 0, ru = 0], [a, b, u], [yaw, pitch], twist, free) {
+  const [x, y, z] = free || [a - 4 * Math.cos(yaw) * Math.cos(pitch), b - 4, u - 6 * Math.sin(pitch)];
+  return GC.pz({
+    st: GC.stn(h, f, t, clamp(t * 0.32, -3, 3), [l, -4, lu], [r, 4, ru]),
+    crouch: clamp((15 - h) * 2, 0, 26), leanF: t * 0.05, twist,
+    hR: { f: a, s: b, u }, hL: { f: x, s: y, u: z }, bYaw: yaw - twist, bPitch: pitch,
+  });
+}
+
+// On a stroke the lead foot catches the weight first. The chest overtakes the hips,
+// the hands follow, and the point comes through last. Keep world yaw independent of twist.
+function ashStroke(from, to, t) {
+  const edge = t * t, hip = smooth(Math.min(1, 1.26 * t)), chest = smooth(t), hand = t ** 1.42;
+  const p = poseMix(from, to, edge);
+  const set = (keys, x) => { for (const k of keys) p[k] = lerp(from[k], to[k], x); };
+  set(['stf', 'sth', 'crouch', 'sRf', 'sRu'], hip);
+  set(['sLf', 'sLu'], smooth(Math.min(1, t * 1.55)));
+  set(['twist', 'stt', 'std', 'leanF', 'headYaw'], chest);
+  set(['hRf', 'hRu', 'hRs', 'hLf', 'hLu', 'hLs'], hand);
+  p.bYaw += lerp(from.twist, to.twist, edge) - p.twist;
+  // A high cut clears the head in an arc. A thrust stays on its line.
+  const arc = Math.sin(Math.PI * hand) * Math.min(1, Math.abs(to.bPitch - from.bPitch) / 2);
+  p.hRf += 7 * arc; p.hLf += 7 * arc;
+  p.hRu += 12 * arc; p.hLu += 12 * arc;
+  return p;
+}
+
+function ashBlend(from, to, t, k) {
+  if (k.ease === 'in') return ashStroke(from, to, t);
+  const x = k.ease === 'out' ? t * (2 - t) : k.ease === 'lin' ? t : smooth(t);
+  const p = poseMix(from, to, x), lift = 4 * t * (1 - t);
+  // A low sweep coming round the near side needs wrist clearance in projection.
+  if (k.pose === 'fnQsF' || k.pose === 'fnCwF') p.bPitch += 0.59 * Math.sin(Math.PI * x);
+  if (k.pose === 'home' && from.adv > 0) {
+    p.air += 13 * lift; p.sLu += 5 * lift; p.sRu += 2 * lift;
+    p.stt += 3 * lift; p.bPitch += 0.32 * lift;
+  } else if (!from.air && !to.air && !from.spin && !to.spin && !from.bk && !to.bk) {
+    // When widening or gathering the stance, pick up the travelling foot.
+    const lead = Math.abs(to.sLf - from.sLf), rear = Math.abs(to.sRf - from.sRf);
+    if (Math.max(lead, rear) > 4) p[lead > rear ? 'sLu' : 'sRu'] += lift * 3;
+  }
+  return p;
+}
+
 (function buildPoses() {
   const { AP, PP, pz, stn } = GC, H = n => HERO_POSES[n] || {};
   const at = (n, q, x = {}) => gcFlat(q, Object.assign({ adv: H(n).adv || 0, air: H(n).air || 0 }, x));
@@ -230,58 +277,43 @@ function gcMore(q, o) {
   const R = {
     // standing by: knees deep and wide, both hands together low in front, the blade long and pointing
     // forward and down at the enemy
-    idle: pz({ st: stn(9, 0, 3, 1, [8, -6], [-9, 6]), crouch: 8, leanF: 0.14, twist: 0.2, hR: { f: 13, s: 3, u: 54 }, hL: { f: 10, s: -2, u: 56 }, bYaw: -0.62, bPitch: -0.02 }),
-    // the dash: flat out, hands up at his chest, the blade trailed back behind him
-    dash: gcMore(PP.dash, { leanF: 0.7, hR: { f: 6, s: 10, u: 58 }, hL: { f: 4, s: -6, u: 60 }, bYaw: 2.95, bPitch: -0.2 }),
-    // (v0.15.0, the user: "make the slices natural too, like, the pathing makes sense and wouldnt go anywhere
-    // a sword wouldnt normally go when slicing towards the enemy", and then "rule of cool here applies ...
-    // just make it NOT unnatural") Every cut comes at the enemy in the upright plane through them (the blade
-    // turned back by the chest's twist, bYaw = -twist, swinging on its pitch), over the top or up the front,
-    // never round behind his back or out at the camera on its way in, and never starting under the floor.
-    // Wind-ups are wound right back and follow-throughs carry on past them, down and across him or up and
-    // over his head, so the swings stay big.
-    // cut 1, the falling cut: both hands high, the blade up and back over his head, then over the top and
-    // down through them, finishing low in front
-    gA: pz({ st: stn(14.5, -3, -4, -2, [7, -4, 2], [-8, 4]), crouch: 1, leanF: -0.18, twist: 0.4, hR: { f: -4, s: 6, u: 108 }, hL: { f: 0, s: 2, u: 105 }, bYaw: -0.4, bPitch: 2.75 }),
-    cA: pz({ st: stn(7, 6, 7, 2, [15, -5], [-11, 5]), crouch: 15, leanF: 0.36, twist: -0.2, hR: { f: 24, s: 3, u: 56 }, hL: { f: 21, s: -3, u: 58 }, bYaw: 0.2, bPitch: -0.3 }),
-    fA: pz({ st: stn(6.5, 6, 8, 2, [15, -5], [-11, 5]), crouch: 18, leanF: 0.44, twist: -0.6, hR: { f: 18, s: -6, u: 50 }, hL: { f: 15, s: -10, u: 52 }, bYaw: -1.1, bPitch: -0.15 }),
-    // cut 2, the rising backhand: wound low with the point down in front of him, then up the front and
-    // over, one hand, his back half to us and the sword arm reaching high
-    gB: pz({ st: stn(6.5, 0, 7, 3, [9, -4], [-7, 5]), crouch: 18, leanF: 0.3, twist: -0.6, hR: { f: 12, s: -4, u: 56 }, hL: { f: 9, s: -8, u: 57 }, bYaw: 0.6, bPitch: -0.25 }),
-    cB: pz({ st: stn(11, 6, 3, -1, [-8, -4, 1], [14, 4]), crouch: 5, leanF: 0.2, twist: 0.5, hR: { f: 24, s: 8, u: 90 }, hL: { f: -8, s: -20, u: 60 }, bYaw: -0.5, bPitch: 0.9 }),
-    fB: pz({ st: stn(13.5, 5, -2, -2, [-8, -4], [13, 4]), crouch: 2, leanF: 0.02, twist: 0.8, hR: { f: 10, s: 12, u: 110 }, hL: { f: -8, s: -24, u: 60 }, bYaw: -0.9, bPitch: 2.3 }),
-    // cut 3, the heavy two-handed cut: the blade raised high, then down on his back knee with it over his
-    // head and back, then over the top and the whole body thrown into one long low cut in front
-    gC: pz({ st: stn(14.5, -3, -5, -2, [6, -4, 2], [-7, 4]), crouch: 6, leanF: -0.16, twist: 0.4, hR: { f: -4, s: 6, u: 106 }, hL: { f: -2, s: 1, u: 104 }, bYaw: -0.4, bPitch: 2.6 }),
-    kC: pz({ st: stn(6.5, -3, 3, 2, [10, -5], [-10, 5]), crouch: 21, leanF: 0.08, twist: 0.4, hR: { f: -6, s: 6, u: 98 }, hL: { f: -4, s: 1, u: 96 }, bYaw: -0.4, bPitch: 2.95 }),
-    cC: pz({ st: stn(4.6, 10, 11, 4, [21, -4], [-13, 5]), crouch: 27, leanF: 0.56, twist: -0.3, hR: { f: 34, s: -1, u: 40 }, hL: { f: 31, s: -5, u: 42 }, bYaw: 0.3, bPitch: 0 }),
-    fC: pz({ st: stn(4.4, 10, 12, 4, [21, -4], [-13, 5]), crouch: 28, leanF: 0.6, twist: -0.7, hR: { f: 28, s: -8, u: 38 }, hL: { f: 25, s: -11, u: 40 }, bYaw: -1.0, bPitch: -0.05 }),
-    // Quick Slash: one hand, the blade cocked up by his shoulder, then one short fast cut down through them
-    // as he lunges, the arm straight out and the free hand flung back
-    qsG: pz({ st: stn(10, -2, 2, 1, [9, -5], [-10, 5]), crouch: 9, leanF: 0.1, twist: 0.4, hR: { f: 0, s: 10, u: 90 }, hL: { f: 16, s: -8, u: 62 }, bYaw: -0.4, bPitch: 2.1 }),
-    qsC: pz({ st: stn(7, 7, 7, 2, [16, -3], [-11, 4]), crouch: 14, leanF: 0.42, twist: -0.3, hR: { f: 30, s: 8, u: 60 }, hL: { f: -14, s: -16, u: 58 }, bYaw: 0.3, bPitch: -0.1 }),
-    qsF: pz({ st: stn(7, 7, 6, 2, [17, -3], [-11, 4]), crouch: 14, leanF: 0.4, twist: -0.7, hR: { f: 26, s: -2, u: 58 }, hL: { f: -18, s: -16, u: 64 }, bYaw: -1.3, bPitch: -0.1 }),
-    // Rising Ember's uppercut: low with the point down in front of his feet, then straight up the front
-    reLow: pz({ st: stn(6, -1, 8, 4, [8, -5], [-9, 5]), crouch: 20, leanF: 0.34, twist: 0.3, hR: { f: 10, s: 6, u: 50 }, hL: { f: 14, s: -8, u: 54 }, bYaw: -0.3, bPitch: -0.08 }),
-    reRise: gcMore(AP.RISING.S, { bYaw: 0.5 }),
-    reUp: gcMore(AP.RISING.F, { bYaw: 0.65, bPitch: 2.3 }),
-    // up in the air with the blade over his head and back (Rising Ember's apex)
-    reApex: gcMore(AP.GRAVE.A, { twist: 0.3, bYaw: -0.3, bPitch: 2.8 }),
-    // Cinder Wheel: the blade held flat and low behind him, then swept round the near side along the
-    // floor to skim out in front, at knee height the whole way
-    cwLow: pz({ st: stn(6.5, -4, 7, 3, [9, -5], [-11, 5]), crouch: 20, leanF: 0.36, twist: 0.6, hR: { f: -8, s: 16, u: 36 }, hL: { f: 20, s: -4, u: 50 }, bYaw: 2.7, bPitch: -0.12 }),
-    // Rising Ember: the slam ends down on one knee, the blade driven straight down into the floor
-    reSlam: pz({ st: stn(5, 3, 9, 5, [11, -5], [-8, 4, 1]), crouch: 26, leanF: 0.55, twist: 0, hR: { f: 21, s: 2, u: 50 }, hL: { f: 20, s: -3, u: 54 }, bYaw: 0, bPitch: -1.52 }),
-    // Heartfire: sunk into a wide crouch, the blade drawn right back to his hip with its point on them, the
-    // free hand open toward them; then the longest lunge he has, arm and blade in one straight line
-    hfDraw: pz({ st: stn(7, -3, 5, 2, [11, -6], [-12, 6]), crouch: 16, leanF: 0.22, twist: 0.6, hR: { f: -6, s: 11, u: 54 }, hL: { f: 18, s: -6, u: 58 }, bYaw: -0.6, bPitch: 0.04 }),
-    hfCoil: pz({ st: stn(6, -4, 6, 3, [12, -6], [-13, 6]), crouch: 19, leanF: 0.24, twist: 0.7, hR: { f: -12, s: 12, u: 53 }, hL: { f: 20, s: -6, u: 57 }, bYaw: -0.7, bPitch: 0.04 }),
-    hfThrust: gcMore(AP.VITAL.S, { crouch: 18, st: { h: 5.5, L: { f: 20 } }, hR: { f: 40, u: 58 } }),
-    hfThrustF: gcMore(AP.VITAL.F, { crouch: 19, st: { h: 5.2, L: { f: 20 } }, hR: { f: 40, u: 57 } }),
-    // Cinder Wheel: the first cut skims the floor out in front of him, almost sitting on his heels, the
-    // free arm flung up behind
-    cwCut: pz({ st: stn(5, 4, 9, 3, [15, -5], [-12, 5]), crouch: 24, leanF: 0.5, twist: -0.3, hR: { f: 26, s: 4, u: 34 }, hL: { f: -8, s: -20, u: 66 }, bYaw: 0.1, bPitch: -0.1 }),
-    cwCutF: pz({ st: stn(5, 4, 9, 3, [15, -5], [-12, 5]), crouch: 24, leanF: 0.46, twist: -0.4, hR: { f: 22, s: -4, u: 34 }, hL: { f: -8, s: -20, u: 70 }, bYaw: -0.4, bPitch: -0.08 }),
+    idle: pz({ st: stn(9, 0, 3, 1, [8, -6], [-9, 6]), crouch: 8, leanF: 0.14, twist: 0.2, hR: { f: 13, s: 3, u: 61 }, hL: { f: 10, s: -2, u: 62 }, bYaw: -0.62, bPitch: 0.15 }),
+    dash: ashPose([0, 8, 11], [6, -14, 7, 4], [-6, 9, 60], [-2.95, 0.04], 0.45, [20, -9, 75]),
+    // Shoulder cut, low return and a high two-handed drop. Catch the previous swing
+    // on the other side of the body before loading the next one.
+    gA: ashPose([-6, 11, -3], [5, -11, 6], [-9, 7, 94], [-1.15, 1.78], 0.95),
+    cA: ashPose([7, 9, 7], [15, -7], [30, 4, 76], [-0.12, -0.04], -0.48),
+    fA: ashPose([9, 6, 10], [15, -7, 0, 3], [21, -7, 55], [-1.52, -0.52], -0.94),
+    gB: ashPose([-5, 6, 5], [11, -10], [-6, -5, 53], [-2.54, -0.24], -1.04),
+    cB: ashPose([7, 11, 5], [15, -6], [30, 7, 64], [-0.16, 0.17], 0.05),
+    fB: ashPose([8, 14, -2], [15, -3, 0, 5], [17, 13, 96], [0.32, 1.38], 0.64),
+    gC: ashPose([-3, 14, -3], [7, -7, 9], [1, 4, 110], [0, 2.24], 0.38),
+    kC: ashPose([-7, 10, -5], [6, -10, 6], [-13, 4, 103], [0, 3.03], 0.56),
+    cC: ashPose([9, 8, 8], [17, -6, 0, 2], [33, 3, 81], [0, -0.23], -0.28),
+    fC: ashPose([10, 5, 11], [17, -5, 0, 2], [26, 3, 68], [-0.25, -0.37], -0.45),
+
+    // Quick Slash stays under the guard. Let the empty arm fly back.
+    qsG: ashPose([-7, 5, 6], [6, -12], [-10, 9, 51], [-2.98, 0.04], 0.95, [14, -6, 66]),
+    qsC: ashPose([8, 7, 11], [17, -6, 0, 2], [35, 4, 60], [-0.16, 0.04], -0.68, [-4, -13, 80]),
+    qsF: ashPose([11, 8, 8], [17, -3, 0, 3], [15, -12, 82], [-1.94, 0.3], -1.19, [3, 12, 55]),
+
+    // Rising Ember takes off from the back leg, tucks at the crest and unfolds feet first.
+    reLow: ashPose([-8, 5, 7], [6, -12], [-12, 5, 39], [-2.86, -0.24], 0.74, [14, -9, 58]),
+    reRise: ashPose([6, 13, 4], [14, -6, 6], [31, 5, 57], [-0.06, 0.08], -0.56, [-6, -8, 70]),
+    reUp: ashPose([3, 14, -5], [12, -9, 12, 3], [12, 7, 104], [0, 1.79], -0.26, [-9, -9, 51]),
+    reApex: ashPose([-2, 11, -6], [10, -13, 10, 9], [-9, 3, 112], [0, 2.88], 0.62),
+    reSlam: ashPose([7, 10, 9], [15, -6, 0, 3], [32, 3, 76], [0, -0.16], -0.37),
+    reSlamF: ashPose([9, 4, 11], [15, -6, 0, 3], [23, 4, 63], [-0.36, -0.33], -0.55),
+
+    // Heartfire sights down the edge, drawing the hilt back without losing the line.
+    hfDraw: ashPose([3, 13, 0], [12, -9], [18, 4, 86], [-0.35, 0.59], 0.15),
+    hfCoil: ashPose([-9, 7, -2], [5, -13, 4], [-8, 8, 74], [-0.15, -0.05], 0.89, [12, -8, 75]),
+    hfThrust: ashPose([9, 9, 9], [18, -6, 0, 3], [35, 2, 74], [-0.05, 0.03], -0.78, [-3, -15, 74]),
+    hfThrustF: ashPose([12, 6, 11], [18, -3, 0, 4], [39, 2, 68], [-0.04, 0.13], -0.88, [2, -15, 85]),
+
+    cwLow: ashPose([-6, 7, 2], [7, -11], [-15, 10, 70], [-2.89, 0.28], 1.04, [12, -8, 71]),
+    cwCut: ashPose([7, 8, 6], [14, -7], [32, 6, 65], [-0.16, 0], -0.45, [-5, -16, 87]),
+    cwCutF: ashPose([6, 6, 6], [14, -7], [9, -14, 48], [-2.15, -0.48], -1.23, [4, 12, 76]),
     // answers: the guard leans right back behind the blade held up in front of him, his free hand down
     // behind him; the brace plants the blade upright in the floor with both hands on the pommel
     guard: pz({ st: stn(9, -4, -4, 0, [8, -4], [-10, 5]), crouch: 11, leanF: -0.3, twist: 0.35, hR: { f: 16, s: 6, u: 68 }, hL: { f: -12, s: -14, u: 34 }, bYaw: -0.8, bPitch: 1.2 }),
@@ -292,14 +324,14 @@ function gcMore(q, o) {
   };
   const P = {
     idle: at('idle', R.idle, { face: 1 }), home: at('home', R.idle, { face: 1 }),
-    ready: at('ready', gcMore(R.idle, { hR: { u: 58 }, hL: { u: 60 }, bPitch: 0.1 }), { face: 1 }),
-    dash: at('dash', R.dash),
+    ready: at('ready', ashPose([-5, 6, 6], [7, -11], [3, 6, 56], [-0.85, 0.1], 0.62)),
+    dash: at('dash', R.dash, { air: 3 }),
     gatherA: at('gatherA', R.gA, { coil: 1 }), cutA: at('cutA', R.cA), followA: at('followA', R.fA),
     gatherB: at('gatherB', R.gB, { coil: 1 }), cutB: at('cutB', R.cB), followB: at('followB', R.fB),
     gatherC: at('gatherC', R.gC, { coil: 1 }), coilC: at('coilC', R.kC, { coil: 1 }),
     cutC: at('cutC', R.cC), followC: at('followC', R.fC),
     qsG: at('qsG', R.qsG, { adv: 1, coil: 1 }), qsCut: at('qsCut', R.qsC, { adv: 1 }), qsF: at('qsF', R.qsF, { adv: 1 }),
-    settle: at('settle', AP.HEAVY.E), slip: at('slip', AP.L1.F),
+    settle: at('settle', ashPose([2, 10, 3], [12, -9], [16, 4, 68], [-0.32, 0.52], 0.15)), slip: at('slip', AP.L1.F),
     guard: at('guard', R.guard, { face: 1 }), braced: at('braced', gcMore(R.guard, { crouch: 14, st: { h: 8 } }), { face: 1 }), hop: at('hop', hop, { face: 1 }),
     hurt: at('hurt', R.hurt, { face: 1 }), counter: at('counter', R.counter), kneel: at('kneel', R.kneel, { face: 1 }),
     bracing: at('bracing', R.bracing, { face: 1 }),
@@ -307,8 +339,8 @@ function gcMore(q, o) {
     tossW: at('tossW', gcMore(R.idle, { hR: { f: -8, s: 12, u: 52 }, bYaw: 0.6, bPitch: -0.5, leanF: -0.12 }), { face: 1 }),
     toss: at('toss', gcMore(R.idle, { hR: { f: 24, s: 8, u: 100 }, bYaw: 0, bPitch: 1.1, leanF: 0.18 }), { face: 1 }),
     tossF: at('tossF', gcMore(R.idle, { hR: { f: 24, s: 8, u: 84 }, bYaw: 0, bPitch: 0.7, leanF: 0.1 }), { face: 1 }),
-    reLow: at('reLow', R.reLow, { coil: 1 }), reRise: at('reRise', R.reRise), reUp: at('reUp', R.reUp),
-    reApex: at('reApex', R.reApex), reSlam: at('reSlam', R.reSlam), reSlamF: at('reSlamF', gcMore(R.reSlam, { crouch: 25, leanF: 0.5 })),
+    reLow: at('reLow', R.reLow, { coil: 1 }), reRise: at('reRise', R.reRise, { air: 7 }), reUp: at('reUp', R.reUp, { air: 25 }),
+    reApex: at('reApex', R.reApex, { air: 32 }), reSlam: at('reSlam', R.reSlam), reSlamF: at('reSlamF', R.reSlamF),
     hfDraw: at('hfDraw', R.hfDraw, { coil: 1 }), hfCoil: at('hfCoil', R.hfCoil, { coil: 1 }),
     hfThrust: at('hfThrust', R.hfThrust), hfThrustF: at('hfThrustF', R.hfThrustF),
     // Last Ember is kept as it was in v0.14.3 (the user preferred it: "it feels chonkier")
@@ -322,7 +354,19 @@ function gcMore(q, o) {
     cwLow: at('cwLow', R.cwLow, { coil: 1 }), cwCut: at('cwCut', R.cwCut), cwCutF: at('cwCutF', R.cwCutF),
     fl1h: at('fl1h', AP.L1.F), fl2h: at('fl2h', AP.L2.F), fl3h: at('fl3h', AP.L5.F), fl4h: at('fl4h', AP.L3.F), fl5h: at('fl5h', AP.HEAVY.F),
   };
+  // Searing Brand traces a tight diagonal cross and finishes point up for the lunge.
+  const brand = (n, base, q) => {
+    HERO_POSES[n] = HERO_POSES[base];
+    P[n] = at(n, q, { adv: 1 });
+  };
+  brand('brandG', 'gatherA', ashPose([-5, 12, 1], [7, -9, 5], [-2, 10, 98], [-0.35, 2.31], 0.72));
+  brand('brandCut', 'cutA', ashPose([6, 11, 6], [14, -7], [31, 6, 82], [-0.04, -0.24], -0.48));
+  brand('brandF', 'followA', ashPose([7, 8, 7], [14, -7], [21, -4, 63], [-0.92, -0.64], -0.88));
+  brand('brandLow', 'gatherB', ashPose([-3, 7, 7], [10, -9], [7, -6, 56], [-1.88, -0.47], -1.05));
+  brand('brandRise', 'cutB', ashPose([6, 10, 3], [14, -7], [31, 6, 63], [0.08, 0.32], 0.04));
+  brand('brandHigh', 'followB', ashPose([7, 13, -1], [14, -4, 0, 4], [17, 13, 95], [0.18, 1.17], 0.51));
   for (const n in HERO_POSES) if (!P[n]) console.warn('hero-gc: no Gravecaller pose for', n);
+  Object.defineProperty(P, '_blend', { value: ashBlend });
   GCH.poses = P;
 })();
 
@@ -364,12 +408,12 @@ function gcFrameInfo(p, J, t, act, mem) {
 
 ART.heroGC = {
   rest: 'idle',
-  poses: GCH.poses,
+  poses: GCH.poses, hz: 60, stroke: ashStroke,
   ghosts: true,
   face: { x: 0, y: -31 },
   hitY: 21,
   // the view gives him a rig of his own and steps it 60 times a second, toward the blended pose
-  live(v, p, t, act) {
+  live(v, p, t, act, action) {
     let L = v.gc;
     if (!L || t < L.t - 1e-6 || t - L.t > 0.5) {
       L = v.gc = { t, x: v.x, mem: {}, rig: new GC.Biped(v.x / GC.ART_S, 0, 0) };
@@ -377,11 +421,14 @@ ART.heroGC = {
     }
     const steps = Math.min(30, Math.floor((t - L.t) * 60 + 1e-6)), x0 = L.x;
     L.rig.t = gcPose(p); L.rig.thU = L.rig.thL = gcFaceAng(p);
+    // The attack keys already ease into each pose. A second ease left the hands behind
+    // the fire at contact. Follow these keys directly, keeping the scarf and hair simulated.
+    const attack = action && action.move.who === 'hero' && !action.move.ult && !action.move.pair;
+    L.rig.snap = !!attack;
     for (let i = 1; i <= steps; i++) { L.rig.x = lerp(x0, v.x, i / steps) / GC.ART_S; L.rig.update(1 / 60); }
     L.t += steps / 60; L.x = v.x;
-    // a new frame 30 times a second in a fight, 20 standing by
-    const rate = act || p.stOn > 0.5 ? 30 : 20, tick = Math.floor(t * rate);
-    if (L.tick !== tick || !L.out) { L.tick = tick; L.out = { J: L.rig.J, f: gcFrameInfo(p, L.rig.J, t, act, L.mem), key: rate + ':' + tick }; }
+    const rate = attack ? this.hz : act || p.stOn > 0.5 ? 30 : 20, tick = Math.floor(L.t * rate + 1e-6);
+    if (L.tick !== tick || L.rate !== rate) { L.tick = tick; L.rate = rate; L.out = { J: L.rig.J, f: gcFrameInfo(p, L.rig.J, t, act, L.mem), key: rate + ':' + tick }; }
     return L.out;
   },
   // Standing by, he never stops: the rig chases these targets, so they arrive as one body.
@@ -392,10 +439,13 @@ ART.heroGC = {
   // On his turn (ready) he is tighter: faster breathing, the point bobbing. Braced, he only breathes.
   idle(p, t, id, c) {
     const q = t + id * 3.1, br = Math.sin(q * TAU / 2.6);
+    // The placed stance sets hip height independently of the arm rig.
+    p.sth -= br * 0.85;
     p.crouch += 0.9 + br * 0.9; p.hRu -= br * 0.9; p.hLu -= br * 0.9;
     if (c.braced) return;
     if (c.ready) { p.crouch += Math.sin(q * TAU / 1.3) * 0.5; p.bPitch += Math.sin(q * 3.1) * 0.08; p.hRu += Math.sin(q * 3.1) * 1.2; return; }
     const w = Math.sin(q * TAU / 5.3);
+    p.stf += w * 1.15; p.stt -= w * 0.6;
     p.leanS += w * 0.07; p.twist += w * 0.08; p.leanF += Math.sin(q * TAU / 3.7) * 0.03;
     p.bPitch += Math.sin(q * 1.7) * 0.09; p.bYaw += Math.cos(q * 1.7) * 0.1;
     p.hRs += Math.cos(q * 1.7) * 1.2; p.hRf += Math.sin(q * 1.1) * 1.2;
@@ -405,7 +455,7 @@ ART.heroGC = {
     const T = (t + id * 2.3) % 6.2;
     if (T < 0.9) {
       const k = T / 0.9, dip = Math.sin(Math.PI * Math.min(1, k * 1.8)), up = k > 0.4 ? Math.sin(Math.PI * (k - 0.4) / 0.6) : 0;
-      p.bPitch += -0.5 * dip + 0.35 * up; p.hRu += 4 * up - 3 * dip; p.hRf += 3 * dip; p.crouch += 1.5 * dip;
+      p.sth -= 1.3 * dip; p.bPitch += -0.19 * dip + 0.24 * up; p.hRu += 4 * up - 3 * dip; p.hRf += 3 * dip; p.crouch += 1.5 * dip;
     }
   },
   draw(p, st, o = {}) {
@@ -414,7 +464,7 @@ ART.heroGC = {
     let path = null;
     if (o.smear && !o.noBlade) {          // (v0.70.8) no sword in his hands, no swing trail
       const n = 24, E = [];
-      for (let i = 0; i <= n; i++) E.push(ART.heroGC.edge(poseMix(o.smear.from, p, i / n)));
+      for (let i = 0; i <= n; i++) E.push(ART.heroGC.edge(o.smear.sample ? o.smear.sample(i / n) : poseMix(o.smear.from, p, i / n)));
       path = s => { const u = clamp(s, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), k = u - i; return E[i].map((q, j) => ({ x: lerp(q.x, E[i + 1][j].x, k), y: lerp(q.y, E[i + 1][j].y, k) })); };
     }
     const J = o.live ? o.live.J : gcSolve(p), f0 = o.live ? o.live.f : gcFrameInfo(p, J, 0, p.stOn > 0.5, {});

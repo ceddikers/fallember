@@ -7,7 +7,7 @@ const Fx = {
   list: [], seed: 1,
 
   clear() { this.list.length = 0; },
-  add(o) { o.seed = this.seed++; this.list.push(o); return o; },
+  add(o) { o.seed = this.seed++; if (!FX_HIDE) this.list.push(o); return o; },          // (plan 59: FX_HIDE, below)
 
   // A slash: a pixel crescent swept round (x, y) from angle a0 to a1 (degrees, 0 = forward, 90 = up).
   // dir: 1 facing right, -1 facing left. r: outer radius. w: thickness. tones: [edge, light, deep].
@@ -203,6 +203,11 @@ function drawStar(q, e, u) {
 
 // ---- (v0.89.1, plan 43) hits after the user's sheet C16. ?hits=old in the address shows the hits as they were.
 const HITS_C16 = !(typeof location !== 'undefined' && /[?&]hits=old\b/.test(location.search));
+// ---- (plan 59) the animation kit pass. Every change it makes checks ANIM59 first; ?kit=old in the address draws
+// those moves as they were, so old and new can be filmed side by side and a family can be put back on its own.
+// ?nofx=1 (for films only): no effects are added, so a body's weight and outline can be judged bare, as the kit asks
+const FX_HIDE = typeof location !== 'undefined' && /[?&]nofx=1\b/.test(location.search);
+const ANIM59 = !(typeof location !== 'undefined' && /[?&]kit=old\b/.test(location.search));
 function fxLine(q, x0, y0, x1, y1, col) {
   const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
   for (let i = 0; i <= n; i++) fxPx(q, Math.round(x0 + (x1 - x0) * (n ? i / n : 0)), Math.round(y0 + (y1 - y0) * (n ? i / n : 0)), col);

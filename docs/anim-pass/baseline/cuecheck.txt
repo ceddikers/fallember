@@ -1,0 +1,13 @@
+ok    hero Attack                   221 cue frames
+ok    hero quickSlash               123 cue frames
+ok    hero risingEmber              199 cue frames
+ok    hero heartfire                241 cue frames
+ok    hero cinderWheel              206 cue frames
+ok    mage wispBolts                 99 cue frames
+ok    mage frostLance                63 cue frames
+ok    mage mend                     101 cue frames
+ok    mage stoneWard                 63 cue frames
+ok    mage tailwind                 101 cue frames
+ok    mage stormLattice              61 cue frames
+
+1478 cue frames checked, 0 faults

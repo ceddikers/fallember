@@ -562,11 +562,11 @@ const HERO2_SPECS = {
     hint: 'He pulls the fire into his blade, then blasts it out through the targeted enemy. Press as each cut lands.',
     note: 'A clean blast stuns the target: it loses its next turn.',
     beats: [
-      { at: 0.48, body: 'coil', hold: 0.16 },
+      { at: 0.48, body: '=brCoil', bk: 0, hold: 0.16 },
       { at: 0.5, do: 'gather', on: 'self', dur: 0.55, w: 0.8, style: 'heat' },
       { at: 0.55, do: 'blaze', shape: 'blade', on: 'self', dur: 1.05, len: 12, r: 3, a: 0.85, grow: true },   // the blade drinks it in
-      { at: 1.08, body: 'spin', arc: [170, 15], do: 'strike', w: 0.6, style: 'heavy', press: { wt: 6, str: 1.1, mag: 0.4 } },
-      { at: 1.58, body: 'rise', air: [0, 16, 12], arc: [-20, 160], do: 'strike', w: 1.1, style: 'smear', slow: true,
+      { at: 1.08, body: 'cut', poses: ['cwLow', 'brandCut', 'brandF'], strikeIn: 0.145, arc: [170, 15], do: 'strike', w: 0.6, style: 'heavy', press: { wt: 6, str: 1.1, mag: 0.4 } },
+      { at: 1.58, body: 'rise', poses: ['reLow', 'reRise', 'reUp'], strikeIn: 0.145, air: [0, 16, 12], arc: [-20, 160], do: 'strike', w: 1.1, style: 'smear', slow: true,
         press: { wt: 11, str: 1.9, mag: 0.68, inflict: { id: 'stun' }, cleanOnly: true } },
       { at: 1.6, do: 'blaze', shape: 'column', on: 'target', width: 12, h: 40, dur: 0.75, len: 30, a: 1 },  // ... and out through it
       { at: 1.6, do: 'burst', w: 0.9, r: 30, style: 'ring' },
@@ -580,14 +580,14 @@ const HERO2_SPECS = {
     hint: 'Through the targeted enemy, back through it, then down on it from above; the fire leaps to every enemy. Press as each cut lands.',
     note: 'Sets every enemy on fire (Burn) if any cut lands.',
     beats: [
-      { at: 0.58, body: 'pass', wind: 0.08, arc: [160, -10], do: 'strike', w: 0.5, style: 'heavy', press: { wt: 5, str: 0.95, mag: 0.34 } },
-      { at: 1.02, body: 'pass', wind: 0.1, spin: 0.5, bk: [1.02, 0.4, -0.12], arc: [-170, 20], do: 'strike', w: 0.5, style: 'heavy', press: { wt: 5, str: 0.95, mag: 0.34 } },
-      { at: 1.42, body: 'leap', air: [0, 30, 40], bk: -0.04 },
+      { at: 0.58, body: 'pass', poses: ['brDart', 'brPassA', 'brSkidA'], strikeIn: 0.075, wind: 0.08, arc: [160, -10], do: 'strike', w: 0.5, style: 'heavy', press: { wt: 5, str: 0.95, mag: 0.34 } },
+      { at: 1.02, body: 'pass', poses: ['brDart', 'brPassA', 'brSkidA'], strikeIn: 0.075, wind: 0.1, spin: 0.5, bk: [1.02, 0.4, -0.12], arc: [-170, 20], do: 'strike', w: 0.5, style: 'heavy', press: { wt: 5, str: 0.95, mag: 0.34 } },
+      { at: 1.42, body: 'leap', poses: ['reLow', 'reRise', 'reUp'], strikeIn: 0.09, air: [0, 30, 40], bk: -0.04 },
       { at: 1.36, do: 'blaze', shape: 'blade', on: 'self', dur: 0.5, len: 14, r: 3, a: 1, grow: true },
-      { at: 1.78, body: 'slam', air: [46, 0, 0], bk: -0.02, wind: 0.22, arc: [110, -80], do: 'strike', w: 0.9, style: 'smear', slow: true, press: { wt: 10, str: 1.7, mag: 0.6 } },
+      { at: 1.78, body: 'slam', poses: ['reApex', 'reSlam', 'reSlamF'], strikeIn: 0.165, air: [46, 0, 0], bk: -0.02, wind: 0.22, arc: [110, -80], do: 'strike', w: 0.9, style: 'smear', slow: true, press: { wt: 10, str: 1.7, mag: 0.6 } },
       { at: 1.8, do: 'floor', style: 'scorch' },
       { at: 1.8, do: 'blaze', shape: 'ring', on: 'target', rx: 24, ry: 6, dur: 0.6, len: 22 },
-      { at: 2.02, body: 'stand', hold: 0.2 },
+      { at: 2.02, body: '=settle', hold: 0.2 },
       { at: 2.0, do: 'shot', on: 'all', from: 'target', fdx: 0, fdy: -18, dy: -14, fly: 0.26, arc: 26, kind: 'orb', w: 0.5 },   // the fire leaps
       { at: 2.26, press: { auto: true, all: true, wt: 3, str: 0.4, mag: 0.3, inflict: { id: 'burn' } } },
       { at: 2.27, do: 'blaze', shape: 'column', on: 'all', width: 8, h: 26, dur: 0.75, len: 24, grow: true },

@@ -16,7 +16,9 @@
 //   (v0.29.0) bk  0 at the strike point .. 1 the same distance past the enemy (behind it)
 //   fl     facing turned away (over 0.5: drawn mirrored; a spin flips it back and forth)
 //   fby ffy  the back and the front foot lifted off the floor (a skater's arabesque, a knee tucked)
-const CAST_BASE = { adv: 0, air: 0, ff: 4, fb: -3, drop: 0, lean: 0, tip: 0, rEx: -5, rEy: -18, rHx: -2, rHy: -13, lEx: 1, lEy: -17, lHx: -5, lHy: -13, wa: 25, wb: 110, wk: 1, pull: 0, glow: 0.3, bk: 0, fl: 0, fby: 0, ffy: 0 };
+//   (plan 59) hx  the hips (the whole body) carried forward of where it stands, pixels; the feet written back by as
+//     much stay on their spots, so the weight rides from the back foot to the front one
+const CAST_BASE = { adv: 0, air: 0, ff: 4, fb: -3, drop: 0, lean: 0, tip: 0, rEx: -5, rEy: -18, rHx: -2, rHy: -13, lEx: 1, lEy: -17, lHx: -5, lHy: -13, wa: 25, wb: 110, wk: 1, pull: 0, glow: 0.3, bk: 0, fl: 0, fby: 0, ffy: 0, hx: 0 };
 const castPose = (o, from = CAST_BASE) => Object.assign({}, from, o);
 // every pose of a table filled out with the base's channels
 function castPoses(P) { for (const n in P) P[n] = Object.assign({}, CAST_BASE, P[n]); return P; }
@@ -47,6 +49,31 @@ function castRig(C, p) {
     elR: O(p.rEx, p.rEy, 0.7), hand: O(p.rHx, p.rHy, 0.6), elL: O(p.lEx, p.lEy, 0.7), handL: O(p.lHx, p.lHy, 0.6),
     headX: -8 + lean, headY: -(C.hip || 14.6) - (C.headUp || 27.4) + drop - air };
 }
+
+// (plan 59, 2026-12-16) Ash's rework (hero-gc.js ashStroke) carried over to these bodies. Into a hit ('in' keys) each part
+// runs on its own clock, so the push comes up from the floor and the point arrives last: the front foot first, then the
+// back foot and the hips' drop, then the shoulders and head, then the arms, and what the hand holds last. The body's
+// place (adv, bk, air, fl) keeps the old ease-in, so it gets there when it always did. A big change of angle bows the
+// hand out and up on the way, so a cut swings round instead of sliding straight across; a thrust (no change of angle)
+// keeps its line. The feet are not lifted on the way, as Ash's are: these fighters glide (the duelist is on ice).
+function castStroke(from, to, t) {
+  const edge = t * t, foot = smooth(Math.min(1, t * 1.55)), hip = smooth(Math.min(1, 1.26 * t)), chest = smooth(t), hand = Math.pow(t, 1.42);
+  const p = poseMix(from, to, edge);
+  const set = (keys, x) => { for (const k of keys) if (from[k] !== undefined && to[k] !== undefined) p[k] = lerp(from[k], to[k], x); };
+  set(['ff', 'ffy'], foot);
+  set(['fb', 'fby', 'drop', 'hx'], hip);
+  // (the feet move where they stand on the floor, not where they are from the hips, so the hips riding forward
+  // don't drag them along)
+  const fh = from.hx || 0, th = to.hx || 0;
+  if (fh || th) { p.ff = lerp(from.ff + fh, to.ff + th, foot) - p.hx; p.fb = lerp(from.fb + fh, to.fb + th, hip) - p.hx; }
+  set(['lean', 'tip'], chest);
+  set(['rEx', 'rEy', 'rHx', 'rHy', 'lEx', 'lEy', 'lHx', 'lHy'], hand);
+  const arc = Math.sin(Math.PI * hand) * Math.min(1, Math.abs((to.wa || 0) - (from.wa || 0)) / 115);
+  p.rHx += 2 * arc; p.rHy -= 3 * arc; p.rEx += arc; p.rEy -= 1.5 * arc;
+  return p;
+}
+// poseAt's hook (P._blend): only the 'in' keys are played as a stroke; any other key eases as it always has (null)
+const castBlend = (from, to, u, k) => k.ease === 'in' ? castStroke(from, to, u) : null;
 
 // a point k along a held thing from the hand h at ang degrees, s to its side
 const castAt = (h, ang) => { const a = ang * D2R, u = { x: Math.cos(a), y: Math.sin(a) }; return (k, s = 0) => ({ x: h.x + u.x * k - u.y * s, y: h.y + u.y * k + u.x * s }); };

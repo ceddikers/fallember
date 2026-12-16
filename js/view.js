@@ -207,7 +207,8 @@ const View = {
       const bi = a.blows.findIndex(b => b.def === d), prev = bi > 0 ? a.blows[bi - 1].def.keys : null;
       const hit = K(d.keys[ki][1]), from = ki > 0 ? K(d.keys[ki - 1][1]) : prev ? K(prev[prev.length - 1][1]) : hit, to = ki + 1 < d.keys.length ? K(d.keys[ki + 1][1]) : hit;
       const pts = [], step = p => { const e = P.edge(p), g = e[0], tp = e[e.length - 1], ix = lerp(g.x, tp.x, 0.08), iy = lerp(g.y, tp.y, 0.08); pts.push([ix, iy, tp.x + (tp.x - g.x) * 1.1, tp.y + (tp.y - g.y) * 1.1]); };
-      for (let i = 0; i <= 14; i++) step(poseMix(from, hit, i / 14));
+      const stroke = P.stroke && !a.move.ult && !a.move.pair && d.keys[ki][3] === 'in';
+      for (let i = 0; i <= 14; i++) step(stroke ? P.stroke(from, hit, Math.sqrt(i / 14)) : poseMix(from, hit, i / 14));
       for (let i = 1; i <= 6; i++) step(poseMix(hit, to, i / 6));
       C[an] = pts;
     }
@@ -215,10 +216,16 @@ const View = {
     const dir = this.dirOf(a.actor), st = this.strikeAt(a);
     return { dir, k: 14 / 20, pts: C[an].map(p => [st.x + dir * p[0], st.y + p[1], st.x + dir * p[2], st.y + p[3]]) };
   },
+  // In this rig the shortest full extension puts the tip 43 pixels from the root.
+  // Draw him in reach of the front of the target, including on multi-target cuts.
+  strikeReach(a) {
+    const m = a.move;
+    return a.actor.kind === 'hero' && !m.ult && !m.pair && ART[artOf('hero')].stroke ? Math.min(43, m.reach) : m.reach;
+  },
   strikeAt(a) {
     if (a.move.planted && !a.move.ranged) return a._plant || (a._plant = this.plantAt(a));
     if (a.move.ranged) return { x: a.actor.x, y: a.actor.y };
-    const dir = this.dirOf(a.actor), T = this.goingFor(a), at = u => ({ x: u.x - dir * (a.move.reach + (this.artOf(u).front || 0)), y: u.y });
+    const dir = this.dirOf(a.actor), T = this.goingFor(a), at = u => ({ x: u.x - dir * (this.strikeReach(a) + (this.artOf(u).front || 0)), y: u.y });
     // (2026-12-15, the master's Earth Splitter) m.landOn: struck from the first one's spot, the whole move, whoever is hit
     if (a.move.landOn && a.blows[0] && a.blows[0].tgt) return a._plant || (a._plant = at(a.blows[0].tgt));
     if (!a.multi) return at(T);
@@ -273,7 +280,7 @@ const View = {
   plantAt(a) {
     const dir = this.dirOf(a.actor), ts = [...new Set(a.blows.map(b => b.tgt || a.target))];
     const near = ts.reduce((n, u) => (dir * (u.x - n.x) < 0 ? u : n), ts[0]);
-    return { x: near.x - dir * (a.move.reach + (this.artOf(near).front || 0)), y: Math.round(ts.reduce((s, u) => s + u.y, 0) / ts.length) };
+    return { x: near.x - dir * (this.strikeReach(a) + (this.artOf(near).front || 0)), y: Math.round(ts.reduce((s, u) => s + u.y, 0) / ts.length) };
   },
   contactAt(a) { const A = this.artOf(a.target); return { x: a.target.x - this.dirOf(a.actor) * (A.hitX || 5), y: a.target.y - (A.hitY || 25) }; },
 
@@ -646,7 +653,7 @@ const View = {
     if (!L.length) return;
     // (where the enemy is drawn now, worked out as draw() does: it may have stepped in to swing)
     const inAir = a.move.links ? Math.min(0, av.lift || 0) : 0;          // (2026-12-13, plan 51: he can be up in the air as they all strike; they go up to him)
-    const AX = a.move.holdPc || a.move.links ? av.x : (() => { try { const P0 = this.poseOf(av, t0), st = this.strikeAt(a); return Math.round(lerp(av.u.x, st.x, P0.p.adv || 0) + this.pastOf(a, P0.p)) + (P0.dx || 0); } catch (er) { return AX; } })();
+    const AX = a.move.holdPc || a.move.links ? av.x : (() => { try { const P0 = this.poseOf(av, t0), st = this.strikeAt(a); return Math.round(lerp(av.u.x, st.x, P0.p.adv || 0) + this.pastOf(a, P0.p) + this.hipsOf(av, P0.p)) + (P0.dx || 0); } catch (er) { return AX; } })();
     const tall = av.art.tall || 60, base = this.hitY(av, Math.min(48, (av.art.hitY || 30) + 10)), off = clamp(tall * 0.16, 8, 26);
     const stop = 34 + Math.max(0, tall - 60) * 0.35;
     const R = q => this.realAfter(q);
@@ -1217,7 +1224,8 @@ const View = {
     // what the blow knocks off it: grit from stone, feathers from a flier
     if (landed && tv.art.hitFx) tv.art.hitFx(tv, e.t + 0.02, dir, g === 'clean' ? 1 : 0.5, c);
     if (landed && W > 0.6 && !this.artOf(a.target).floats) Fx.dust({ x: a.target.x + dir * 4, y: a.target.y, dir, n: Math.round(3 + 4 * W), t0: e.t + hold });
-    if (landed && this.of(a.actor)) this.of(a.actor).kick = { t0: e.t + hold, amp: 1.5 + 2.5 * W, dir: -dir };
+    const planted = a.actor.kind === 'hero' ? !a.move.ult && !a.move.pair && ART[artOf('hero')].stroke : !a.move.pair && !!this.artOf(a.actor).planted;          // (plan 59: and any fighter whose art says so)
+    if (landed && !planted && this.of(a.actor)) this.of(a.actor).kick = { t0: e.t + hold, amp: 1.5 + 2.5 * W, dir: -dir };
     tv.flashT = g === 'miss' || g === 'wrong' ? -9 : e.t;
     tv.lagT = e.t + 0.45;
     const heavy = e.blow.def.wt >= 7;
@@ -1286,7 +1294,7 @@ const View = {
       Fx.sparks({ x: c.x, y: c.y - 4, dx: dir * 0.3, dy: -1, n: 9, speed: 55, t0: fe + 0.06, tones: ['#ffd27a', '#ff8a2a', '#c8401a'] });
       if (!e.blow.def.fin) this.lights.push({ x: c.x, y: c.y, r: 56, col: [255, 200, 150], a: 0.16, t0: e.t, life: this.warp.hold + 0.16 });          // (a finishing hit has its own)
       Sfx.play('thud', this.warp.hold);
-      const av = this.of(a.actor); if (av) { av.kick = null; av.glide = { t0: fe, amp: 7, dir, len: a.cleanStand + 0.1 }; }
+      const av = this.of(a.actor); if (av) { av.kick = null; av.glide = planted ? null : { t0: fe, amp: 7, dir, len: a.cleanStand + 0.1 }; }
     }
     if (e.tempo) this.tempo(e.tempo, e.t);
     if (a.move.kind !== 'cast' && e.blow.input !== 'auto') this.readout.push({ i: e.blow.i, d: e.d, grade: g, what: e.blow.input === 'hold' ? 'release' : caster ? (a.move.ult ? 'star ' : 'bolt ') + (e.blow.i + 1) : 'cut' });
@@ -1443,7 +1451,8 @@ const View = {
     for (const q of a.blows) if (Math.abs(td - q.L) < best) { best = Math.abs(td - q.L); L = q.L; }
     // (2026-12-12) while an enemy's move plays in slow motion, four times as often: thirty a second of a clock at a third of
     // its speed is ten a second to the eye, and it stuttered
-    const hz = a.actor.side === 'enemy' && this.rate0 && this.rate0(t) < 0.75 ? 120 : this.artOf(a.actor).hz || 30;          // (hz: an art may ask to be drawn oftener: the Brood Tamer and her drake)
+    const art = a.actor.kind === 'hero' && !a.move.ult && !a.move.pair ? ART[artOf('hero')] : this.artOf(a.actor);
+    const hz = a.actor.side === 'enemy' && this.rate0 && this.rate0(t) < 0.75 ? 120 : art.hz || 30;          // (hz: an art may ask to be drawn oftener: the Brood Tamer and her drake)
     return L + Math.floor((td - L) * hz + 1e-6) / hz;
   },
 
@@ -1464,18 +1473,20 @@ const View = {
   // A swing's smear at display time td: from the pose the swing began in to the pose now. It is whole
   // through the swing and the freeze on contact, then its old end clears over SMEAR_CLEAR seconds.
   smearAt(a, K, td) {
-    const A = this.artOf(a.actor);
+    // The smear needs the same pose channels as the sprite drawing it.
+    const A = a.actor.kind === 'hero' ? ART[artOf('hero')] : this.artOf(a.actor);
     if (!A.edge) return null;
     const n = a.done ? a.bi : a.blows.length;
     for (let i = 0; i < n; i++) {
       const b = a.blows[i];
       // (v0.57.2) a cut that throws its energy (the rival's wave and line) is swung before the blow lands: its smear goes
       // with the swing (its first 'in' key), not the landing
-      const thrown = b.def.wave || b.def.line, k0 = thrown ? b.def.keys.find(k => k[3] === 'in') : b.def.keys.find(k => k[0] === 0);
+      const thrown = b.def.wave || b.def.line || (b.fin && a.fin && a.fin.D.throw), k0 = thrown ? b.def.keys.find(k => k[3] === 'in') : b.def.keys.find(k => k[0] === 0);
       if (b.def.body || b.def.blink || b.def.item || !k0) continue;          // (v0.48.0: a thrown bottle leaves no sword trail)          // (a blink pass: he is elsewhere; no smear across)
       const L = b.L + k0[0], s0 = L - k0[2];
       if (td < s0 + 1e-6 || td >= L + SMEAR_CLEAR) continue;
-      return { from: poseAt(K, A.poses, A.rest, s0), tail: easeOut(clamp((td - L) / SMEAR_CLEAR, 0, 1)), seed: i * 7 + 3, part: b.def.smear };
+      const sample = A.stroke && !a.move.ult && !a.move.pair ? u => poseAt(K, A.poses, A.rest, lerp(s0, td, u)) : null;
+      return { sample, from: poseAt(K, A.poses, A.rest, s0), tail: easeOut(clamp((td - L) / SMEAR_CLEAR, 0, 1)), seed: i * 7 + 3, part: b.def.smear };
     }
     return null;
   },
@@ -1805,12 +1816,12 @@ const View = {
     if (!a || !v.art.ghosts) return [];
     if (a.hopBack) this.hopPoses(v.art.poses);
     const K = pa ? pa.pairK : actionKeys(a), strike = pa ? v.u : this.strikeAt(a), out = [];
-    const pn = poseAt(K, v.art.poses, v.art.rest, this.dispTime(a, t)), o0 = this.posHook && this.posHook(v, t), nowX = o0 ? o0.x : Math.round(lerp(v.u.x, strike.x, pn.adv || 0) + this.pastOf(a, pn));
+    const pn = poseAt(K, v.art.poses, v.art.rest, this.dispTime(a, t)), o0 = this.posHook && this.posHook(v, t), nowX = o0 ? o0.x : Math.round(lerp(v.u.x, strike.x, pn.adv || 0) + this.pastOf(a, pn) + this.hipsOf(v, pn));
     for (let k = 1; k <= 3; k++) {
       const tg = t - k * GHOST_GAP;
       if (tg < a.t0) break;
       const p = Object.assign({}, poseAt(K, v.art.poses, v.art.rest, this.dispTime(a, tg))), adv = p.adv || 0;
-      let x = Math.round(lerp(v.u.x, strike.x, adv) + this.pastOf(a, p)), y = Math.round(lerp(v.u.y, strike.y, adv));
+      let x = Math.round(lerp(v.u.x, strike.x, adv) + this.pastOf(a, p) + this.hipsOf(v, p)), y = Math.round(lerp(v.u.y, strike.y, adv));
       if (this.posHook) { const o = this.posHook(v, tg); if (o) { x = o.x; y = o.y - o.up; if (o.flip != null) p.fl = o.flip ? 1 : 0; } }
       if (Math.abs(x - nowX) < 5) continue;
       p.flip = (p.fl || 0) > 0.5;
@@ -1823,13 +1834,16 @@ const View = {
   // (v0.29.0) how far past the strike point a pose puts its fighter: bk 1 is as far behind the enemy as the
   // strike point is before it (the duelist blinking through and round it)
   pastOf(a, p) { return a && p.bk ? (a.target.x - this.strikeAt(a).x) * 2 * p.bk : 0; },
+  // (plan 59) hx: a pose's hips carried forward of where it stands, in pixels, the way it faces (the duelist's weight
+  // rides from foot to foot over planted feet; his feet are written back by as much, so they stay where they were)
+  hipsOf(v, p) { return p.hx ? p.hx * this.dirOf(v.u) * ((p.fl || 0) > 0.5 ? -1 : 1) : 0; },
 
   draw(g, t) {
     const F = this.F, order = this.vis.slice().sort((a, b) => a.y - b.y);
     for (const v of this.vis) {
       const { p, dx, dy, dz, smear } = this.poseOf(v, t), a = this.actOf(v, t);
       const strike = a ? this.strikeAt(a) : v.u, adv = p.adv || 0;
-      v.x = Math.round(lerp(v.u.x, strike.x, adv) + this.pastOf(a, p)) + dx; v.flip = (p.fl || 0) > 0.5; v.y = Math.round(lerp(v.u.y, strike.y, adv)); v.lift = dy;
+      v.x = Math.round(lerp(v.u.x, strike.x, adv) + this.pastOf(a, p) + this.hipsOf(v, p)) + dx; v.flip = (p.fl || 0) > 0.5; v.y = Math.round(lerp(v.u.y, strike.y, adv)); v.lift = dy;
       if (p.jy) v.lift -= Math.round(p.jy);          // (plan 17, Hawk Dive) jy: the whole body off the floor, a real jump
       if (p.dz) v.y -= Math.round(p.dz);
       if (dz) v.y -= dz;          // (v0.56.0) the dodge's sidestep, up or down the field          // (plan 17, Phoenix Spiral) dz: set back up the screen (behind the enemy he circles), or below 0 in front of it
@@ -1864,7 +1878,7 @@ const View = {
       const hurt = !flash && !gflash && v.hurtT != null && t >= v.hurtT && t - v.hurtT < 0.24 ? Math.ceil((1 - (t - v.hurtT) / 0.24) * 4) / 4 * 0.48 : 0;          // (2026-12-13) a blow that got through: the body goes red, and fades back in four steps
       const cloth = this.clothOf(v, p, t);
       // a fighter with a rig of its own (the hero built the Gravecaller way) steps it every frame
-      const live = v.art.live ? v.art.live(v, p, t, !!a) : null;
+      const live = v.art.live ? v.art.live(v, p, t, !!a, a) : null;
       const sk = smear ? `|${Math.round(smear.tail * 20)},${smear.seed},` + Object.values(smear.from).map(n => Math.round(n * 4)).join() : '';
       // (v0.52.0) kindled: lit in their colour, pulsing at 10 steps a second
       const kin = !flash && v.u.kindled && !v.u.down && KINDLE[v.u.kind] ? 0.1 + 0.08 * (0.5 + 0.5 * Math.sin(Math.floor(t * 10) / 10 * 7)) : 0;

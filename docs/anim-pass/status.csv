@@ -1,0 +1,6 @@
+unit_id,action,status,evidence,notes
+hero,heartfire,pilot,scratchpad p59/p1-heartfire-old-over-new.gif,rolling wave past the target (skillfx rollWave) behind ANIM59
+hero,heroChain,replaced,E: rework,the rework (ash-rework-study.md)
+hero,heartfire-body,replaced,E: rework,the rework (ash-rework-study.md)
+duelist,rework-pilot,pilot,scratchpad p59/simon-side-by-side-half-speed.mp4,60 a second + castStroke + swing timing + planted (cast.js, duelist.js, plus/duelist.js) behind ANIM59
+duelist,weight,pilot,scratchpad p59/simon-weight-half-speed.mp4,hips travel (hx): wind-ups 33% / hits 60% / follow-through 64%; lunges keep the back foot planted (plus/duelist.js weigh table; view.js hipsOf; cast.js hx)

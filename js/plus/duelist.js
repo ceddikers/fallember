@@ -460,3 +460,64 @@ if (typeof PartyFx !== 'undefined' && typeof FX_KINDS !== 'undefined') {
     return ui0.call(this, t);
   };
 }
+
+// (plan 59, 2026-12-16) Simon's hits given time, as Ash's were in his rework: every key into a hit took 0.035-0.05 s,
+// one or two drawings, so the blade jumped onto the enemy. Now a thrust takes 0.09 s and a cut, spin or leap 0.11 s
+// (he stays quicker than Ash's 0.135). When a hit lands is unchanged: the keys before it move earlier to make room, so
+// the one before is reached as the stroke starts. A short follow-through gets up to 0.09 s. Blinks and taps (Coup's
+// and Expose's passes, where he is elsewhere) are left alone. ?kit=old shows the old timing.
+if (typeof ANIM59 !== 'undefined' && ANIM59) (function () {
+  for (const id in MOVES) {
+    const m = MOVES[id];
+    if (!m || m.who !== 'duelist' || m.pair || !m.blows) continue;
+    for (const b of m.blows) {
+      if (b.blink || b.tap || !b.keys) continue;
+      const ki = b.keys.findIndex(k => k[0] === 0 && k[3] === 'in');
+      if (ki < 0) continue;
+      const k = b.keys[ki], want = b.thrust ? 0.09 : 0.11;
+      if (k[2] >= want) continue;
+      if (ki > 0) {
+        const need = b.keys[ki - 1][0] + want;
+        if (need > 0) for (let i = 0; i < ki; i++) b.keys[i] = [b.keys[i][0] - need, ...b.keys[i].slice(1)];
+      }
+      b.keys[ki] = [k[0], k[1], want, k[3]];
+      const f = b.keys[ki + 1];
+      if (f && f[3] === 'out' && f[2] < 0.09) b.keys[ki + 1] = [f[0], f[1], Math.min(f[0], 0.09), f[3]];
+    }
+  }
+})();
+
+// (plan 59, 2026-12-16; here so the poses above are in it) his weight. Measured, nearly every hit landed with his hips centred between his feet (46-50% of
+// the way from the back foot to the front), and the wind-ups sat there too, so nothing moved from foot to foot. Ash's
+// rework loads the back foot (about 30%) and lands over the front knee (65-70%). His lunges are wider than his legs are
+// long, so a touch less, to keep the fencer's wide stance: wind-ups at 33%, hits at 60%, follow-throughs on to 64%. On one foot (the arabesques, the axel's landing) the hips go
+// over the foot he stands on. Each pose keeps its feet on their spots: the hips travel (hx) and the feet are written back
+// by as much.
+if (typeof ANIM59 !== 'undefined' && ANIM59) (() => {
+  const P = DUEL_POSES, L = (DUEL.thigh || 6.2) + (DUEL.shin || 6.6) - 0.3, H = DUEL.hip || 14.6;
+  const weigh = (n, w, sink = 0) => {
+    const p = P[n]; if (!p || p.air) return;
+    // where his feet are drawn now (a foot written past the leg's reach is drawn short of it)
+    const G = castRig(DUEL, p), fW = G.front.F.x + p.hx, bW = G.back.F.x + p.hx, fUp = p.ffy > 0, bUp = p.fby > 0;
+    p.drop += sink;
+    const back = Math.sqrt(Math.max(0, L * L - (H - p.drop - 2) ** 2)) + 1.5;          // the farthest the back foot can be behind the hips
+    let hx = bW + w * (fW - bW), bWn = bW;
+    // a lunge wider than his legs: the back foot stays planted closer in with that leg straight, and only the front
+    // foot reaches out (spread both ways, as it was, he sat in the splits with his weight in the middle)
+    if (!bUp && hx - bW > back) { const f = back * (1 - w) / w; hx = fW - f; bWn = hx - back; }
+    // a foot off the floor goes with him; one on it stays on its spot
+    Object.assign(p, { ff: fUp ? p.ff : fW - hx, fb: bUp ? p.fb : bWn - hx, hx });
+  };
+  // wound up: back on the rear foot, a little lower
+  for (const n of ['glG', 'baG', 'axCr', 'spG', 'riG', 'flG', 'lpCr', 'psG', 'fnG', 'fxG', 'fxGb', 'coupG', 'lcG', 'lcPsG', 'abG', 'thG']) weigh(n, 0.33, 1);
+  // Estoc's front knee comes up: everything on the back foot
+  for (const n of ['esG', 'esH']) weigh(n, 0.2);
+  // the hits, over the front knee
+  for (const n of ['sp', 'fl', 'ps', 'dv', 'spCut', 'ba', 'th', 'fxT', 'fxTb', 'fxDv', 'fxLo', 'fxLoB', 'coup', 'fxPt', 'fxPtB', 'wzCut', 'lcPs', 'es', 'cmCut', 'fcHit', 'lp', 'ulFin', 'fnA']) weigh(n, 0.6);
+  // and carried on through
+  for (const n of ['spF', 'flF', 'psF', 'dvF', 'spCutF', 'baF', 'thF', 'coupRun', 'wzCutF', 'lcPsF', 'esF', 'cmCutF', 'fcThru', 'lpF', 'ulFinF']) weigh(n, 0.64);
+  // on one foot, the other leg up behind: over the standing foot
+  for (const n of ['gl', 'glF', 'wzGl', 'wzGlF', 'axL', 'axF', 'abCut', 'abF']) weigh(n, 0.93);
+  // the spin cut's follow-through swept on across him, not dropped to the floor
+  for (const n of ['spCutF', 'wzCutF']) if (P[n]) P[n].wa = 22;
+})();

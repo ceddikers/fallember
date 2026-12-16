@@ -47,13 +47,13 @@ const MOVES = {
     lead: [[0.06, 'ready', 0.06], [0.3, 'dash', 0.22]],
     blows: [
       { at: 0.56, input: 'press', wt: 4, str: 1, wind: -0.24, sfx: 'windA',
-        keys: [[-0.16, 'gatherA', 0.08], [0, 'cutA', 0.045, 'in'], [0.11, 'followA', 0.06, 'out']],
+        keys: [[-0.16, 'gatherA', 0.08], [0, 'cutA', 0.09, 'in'], [0.11, 'followA', 0.06, 'out']],
         slash: { a0: 140, a1: -58, r: 35, w: 8 } },
       { at: 0.96, input: 'press', wt: 4, str: 1, wind: -0.23, sfx: 'windB',
-        keys: [[-0.15, 'gatherB', 0.08], [0, 'cutB', 0.045, 'in'], [0.11, 'followB', 0.06, 'out']],
+        keys: [[-0.15, 'gatherB', 0.08], [0, 'cutB', 0.085, 'in'], [0.11, 'followB', 0.06, 'out']],
         slash: { a0: -150, a1: 98, r: 35, w: 8 } },
       { at: 1.48, input: 'press', wt: 6, str: 1.5, wind: -0.34, sfx: 'windC',
-        keys: [[-0.24, 'gatherC', 0.1], [0, 'cutC', 0.045, 'in'], [0.12, 'followC', 0.07, 'out']],
+        keys: [[-0.24, 'gatherC', 0.1], [0, 'cutC', 0.1, 'in'], [0.12, 'followC', 0.07, 'out']],
         slash: { a0: 104, a1: -72, r: 38, w: 11 } },
     ],
     tail: [[0.28, 'settle', 0.12], [0.52, 'home', 0.22]], end: 0.54,
@@ -68,13 +68,13 @@ const MOVES = {
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.56, input: 'press', wt: 5, str: 1, wind: -0.24, sfx: 'windA',
-        keys: [[-0.16, 'gatherA', 0.08], [0, 'cutA', 0.045, 'in'], [0.11, 'followA', 0.06, 'out']],
+        keys: [[-0.16, 'gatherA', 0.08], [0, 'cutA', 0.135, 'in'], [0.11, 'followA', 0.105, 'out']],
         slash: { a0: 128, a1: -52, r: 44, w: 8 } },
       { at: 0.96, input: 'press', wt: 5, str: 1, wind: -0.23, sfx: 'windB',
-        keys: [[-0.15, 'gatherB', 0.08], [0, 'cutB', 0.045, 'in'], [0.11, 'followB', 0.06, 'out']],
+        keys: [[-0.15, 'gatherB', 0.08], [0, 'cutB', 0.135, 'in'], [0.11, 'followB', 0.105, 'out']],
         slash: { a0: -160, a1: 92, r: 44, w: 8 } },
       { at: 1.48, input: 'press', wt: 8, str: 1.6, wind: -0.34, sfx: 'windC',
-        keys: [[-0.26, 'gatherC', 0.08], [-0.05, 'coilC', 0.19], [0, 'cutC', 0.045, 'in'], [0.12, 'followC', 0.07, 'out']],
+        keys: [[-0.26, 'gatherC', 0.08], [-0.16, 'coilC', 0.1], [0, 'cutC', 0.16, 'in'], [0.12, 'followC', 0.115, 'out']],
         slash: { a0: 150, a1: -60, r: 46, w: 12 } },
     ],
     tail: [[0.28, 'settle', 0.12], [0.52, 'home', 0.22]], end: 0.54,
@@ -92,7 +92,7 @@ const MOVES = {
     lead: [[0.08, 'ready', 0.07], [0.24, 'dash', 0.15, 'out']],
     blows: [
       { at: 0.48, input: 'press', wt: 4, str: 1.6, haste: { clean: 2, good: 1 }, wind: -0.2, sfx: 'windA',
-        keys: [[-0.16, 'qsG', 0.08], [0, 'qsCut', 0.045, 'in'], [0.11, 'qsF', 0.06, 'out']],
+        keys: [[-0.16, 'qsG', 0.08], [0, 'qsCut', 0.105, 'in'], [0.11, 'qsF', 0.105, 'out']],
         slash: { a0: 100, a1: -30, r: 44, w: 7 } },
     ],
     tail: [[0.22, 'settle', 0.1], [0.4, 'home', 0.18]], end: 0.42,
@@ -107,10 +107,10 @@ const MOVES = {
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.62, input: 'press', wt: 7, str: 1.75, mag: 0.42, wind: -0.22, sfx: 'windB',
-        keys: [[-0.2, 'reLow', 0.1], [0, 'reRise', 0.045, 'in'], [0.14, 'reUp', 0.12, 'out']],
+        keys: [[-0.2, 'reLow', 0.1], [0, 'reRise', 0.135, 'in'], [0.14, 'reUp', 0.12, 'out']],
         slash: { a0: -150, a1: 80, r: 44, w: 9 } },
       { at: 1.12, input: 'press', wt: 12, str: 2.94, mag: 0.7, push: { clean: 1, good: 0.5 }, wind: -0.3, sfx: 'windC', burst: true,          // (v0.87.3: was 0.5/0.25, too little to change who went next)
-        keys: [[-0.22, 'reApex', 0.12], [0, 'reSlam', 0.045, 'in'], [0.14, 'reSlamF', 0.08, 'out']],
+        keys: [[-0.22, 'reApex', 0.12], [0, 'reSlam', 0.175, 'in'], [0.14, 'reSlamF', 0.13, 'out']],
         slash: { a0: 160, a1: -70, r: 46, w: 13 } },
     ],
     tail: [[0.3, 'settle', 0.14], [0.56, 'home', 0.22]], end: 0.6,
@@ -125,7 +125,7 @@ const MOVES = {
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 1.6, input: 'press', wt: 22, str: 5.76, mag: 1.92, wind: -1.1, sfx: 'charge', pierce: true, charge: true,
-        keys: [[-1.06, 'hfDraw', 0.16], [-0.05, 'hfCoil', 0.85], [0, 'hfThrust', 0.045, 'in'], [0.18, 'hfThrustF', 0.12, 'out']] },
+        keys: [[-1.06, 'hfDraw', 0.16], [-0.14, 'hfCoil', 0.85], [0, 'hfThrust', 0.14, 'in'], [0.18, 'hfThrustF', 0.12, 'out']] },
     ],
     tail: [[0.36, 'settle', 0.16], [0.62, 'home', 0.22]], end: 0.66,
     cutTail: [[0.36, 'settle', 0.16], [0.62, 'home', 0.22]], cutEnd: 0.66,
@@ -187,10 +187,10 @@ const MOVES = {
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.62, input: 'press', wt: 6, str: 0.88, mag: 0.31, wind: -0.22, sfx: 'windB', wheel: 1,
-        keys: [[-0.2, 'cwLow', 0.1], [0, 'cwCut', 0.045, 'in'], [0.12, 'cwCutF', 0.08, 'out']],
+        keys: [[-0.2, 'cwLow', 0.1], [0, 'cwCut', 0.15, 'in'], [0.12, 'cwCutF', 0.08, 'out']],
         slash: { a0: -172, a1: 20, r: 50, w: 10 } },
       { at: 1.14, input: 'press', wt: 9, str: 1.38, mag: 0.5, wind: -0.26, sfx: 'windC', wheel: 2,
-        keys: [[-0.22, 'reLow', 0.1], [0, 'reRise', 0.045, 'in'], [0.14, 'reUp', 0.12, 'out']],
+        keys: [[-0.22, 'reLow', 0.1], [0, 'reRise', 0.14, 'in'], [0.14, 'reUp', 0.12, 'out']],
         slash: { a0: -150, a1: 80, r: 46, w: 11 } },
     ],
     tail: [[0.3, 'settle', 0.14], [0.56, 'home', 0.22]], end: 0.6,
@@ -730,6 +730,8 @@ function poseAt(K, P, base, t) {
     const s = Math.max(k.t - k.in, prevT);
     if (t > s) {
       let u = (t - s) / (k.t - s);
+      // (plan 59) the hero's rework, and any fighter whose pose table asks for it (P._who: whose moves it plays)
+      if (P._blend && K.move && !K.move.pair && !K.move.item && (K.move.who === 'hero' ? !K.move.ult : K.move.who === P._who)) { const b = P._blend(cur, P[k.pose], u, k); if (b) return b; }
       u = k.ease === 'in' ? u * u : k.ease === 'out' ? 1 - (1 - u) * (1 - u) : k.ease === 'lin' ? u : smooth(u);
       const to = P[k.pose]; out = {};
       for (const c in cur) out[c] = c === 'turn' || c === 'pa' ? cur[c] + (((to[c] - cur[c]) % 360 + 540) % 360 - 180) * u : cur[c] + (to[c] - cur[c]) * u;          // (v0.57.4: turn, the short way round)

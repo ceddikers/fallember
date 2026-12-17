@@ -1,0 +1,36 @@
+who,art,react,life,r1_still_s,r1,r2_jump,r2,r3_give,r3,r4_last,r4,fails
+hero,heroGC,guard,0.50,0.33,FAIL,0.0,ok,0,n/a,5.6,FAIL,1 4
+hero,heroGC,braced,0.46,0.22,FAIL,1.5,ok,0,FAIL,3.5,FAIL,1 3 4
+hero,heroGC,dodge,0.72,0.20,FAIL,0.4,ok,0,FAIL,0.6,ok,1 3
+hero,heroGC,hurt,0.56,0.20,FAIL,0.0,ok,0,FAIL,1.1,FAIL,1 3 4
+hero,heroGC,riposte,0.90,0.03,ok,17.9,FAIL,3,n/a,0.3,ok,2
+hero,heroGC,fall,0.40,0.02,ok,0.0,ok,0,n/a,0.2,ok,
+hero,heroGC,rise,0.20,0.00,ok,0.0,ok,0,FAIL,1.1,FAIL,3 4
+mage,mage,guard,0.50,0.37,FAIL,0.0,ok,1.7,n/a,1.6,FAIL,1 4
+mage,mage,braced,0.46,0.22,FAIL,1.4,ok,0,FAIL,1.3,FAIL,1 3 4
+mage,mage,dodge,0.72,0.32,FAIL,2.1,ok,1.7,ok,0.2,ok,1
+mage,mage,hurt,0.56,0.32,FAIL,0.0,ok,0.2,FAIL,0.3,ok,1 3
+mage,mage,riposte,0.90,0.13,ok,13.0,FAIL,0,n/a,0.1,ok,2
+mage,mage,fall,0.40,0.05,ok,2.5,ok,0,n/a,0.1,ok,
+mage,mage,rise,0.20,0.02,ok,0.0,ok,0,FAIL,0.2,ok,3
+duelist,duelist,guard,0.50,0.35,FAIL,0.0,ok,2,n/a,7.2,FAIL,1 4
+duelist,duelist,braced,0.46,0.18,FAIL,1.7,ok,0,FAIL,5.6,FAIL,1 3 4
+duelist,duelist,dodge,0.72,0.30,FAIL,5.5,ok,2,ok,0.9,ok,1
+duelist,duelist,hurt,0.56,0.30,FAIL,50.8,FAIL,0,FAIL,0.2,ok,1 2 3
+duelist,duelist,riposte,0.90,0.08,ok,1.6,ok,2,n/a,0.4,ok,
+duelist,duelist,fall,0.40,0.03,ok,2.2,ok,0,n/a,0.0,ok,
+duelist,duelist,rise,0.20,0.00,ok,0.0,ok,-0.1,FAIL,0.2,ok,3
+archer,archer,guard,0.50,0.37,FAIL,0.0,ok,1.2,n/a,1.1,FAIL,1 4
+archer,archer,braced,0.46,0.18,FAIL,1.5,ok,0,FAIL,0.9,ok,1 3
+archer,archer,dodge,0.72,0.32,FAIL,2.3,ok,1.3,FAIL,0.1,ok,1 3
+archer,archer,hurt,0.56,0.30,FAIL,1.5,ok,0,FAIL,0.0,ok,1 3
+archer,archer,riposte,0.90,0.10,ok,1.9,ok,0,n/a,0.1,ok,
+archer,archer,fall,0.40,0.08,ok,2.3,ok,0,n/a,0.0,ok,
+archer,archer,rise,0.20,0.03,ok,1.4,ok,-0.1,FAIL,0.1,ok,3
+healer,healer,guard,0.50,0.37,FAIL,0.0,ok,0.4,n/a,1.2,FAIL,1 4
+healer,healer,braced,0.46,0.22,FAIL,1.2,ok,0,FAIL,0.9,ok,1 3
+healer,healer,dodge,0.72,0.32,FAIL,2.3,ok,0.3,FAIL,0.2,ok,1 3
+healer,healer,hurt,0.56,0.30,FAIL,1.5,ok,0.1,FAIL,0.1,ok,1 3
+healer,healer,riposte,0.90,0.23,FAIL,5.5,ok,0.5,n/a,0.0,ok,1
+healer,healer,fall,0.40,0.05,ok,2.7,ok,0,n/a,0.0,ok,
+healer,healer,rise,0.20,0.02,ok,1.4,ok,0,FAIL,0.0,ok,3

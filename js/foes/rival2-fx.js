@@ -166,7 +166,7 @@ function rv2At(V, a, t) {
   const A = ART.rivalGC, p = poseAt(actionKeys(a), A.poses, A.rest, t), st = V.strikeAt(a);
   const x = Math.round(lerp(a.actor.x, st.x, p.adv || 0) + V.pastOf(a, p)), y = Math.round(lerp(a.actor.y, st.y, p.adv || 0) - (p.dz || 0));
   const G = rvRig(p), ang = rvAng(G, p), at = castAt(G.hand, ang), fl = (p.fl || 0) > 0.5, w = q => ({ x: fl ? x - q.x - 0.5 : x + q.x, y: y + q.y });
-  return { p, x, y, hand: w(G.hand), tip: w(at(RV_BLADE)), fl, ang: fl ? 180 - ang : ang };
+  return { p, x, y, hand: w(G.hand), tip: w(at(RV_BLADE * G.bl)), fl, ang: fl ? 180 - ang : ang };
 }
 const rv2Hero = F => F.living('hero').find(q => q.kind === 'hero') || F.living('hero')[0] || F.units[0];
 

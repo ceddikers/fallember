@@ -733,6 +733,8 @@ function poseAt(K, P, base, t) {
       // (plan 59) the hero's rework, and any fighter whose pose table asks for it (P._who: whose moves it plays)
       // (plan 60) and in the party's pair moves, for both of the pair (the partner plays the move's own pair.keys track)
       const M = K.move;
+      // (plan 62) a pair move whose partner has their own blend (Crossfire's cfPartnerBlend)
+      if (K.partnerBlend) return K.partnerBlend(cur, P[k.pose], u, k);
       // (plan 61) items too, whoever uses them; and Ash's ultimates, all but Last Ember's own (its poses stay as they are)
       if (P._blend && M && (P._all ? true : M.item ? true : M.pair ? !M.pair.foe && (P._who ? P._who === M.who || P._who === M.pair.who : M.who === 'hero') : M.who === 'hero' ? !M.ult || (M.name !== 'Last Ember' && M.name !== 'Twin Embers') : M.who === P._who)) { const b = P._blend(cur, P[k.pose], u, k); if (b) return b; }
       u = k.ease === 'in' ? u * u : k.ease === 'out' ? 1 - (1 - u) * (1 - u) : k.ease === 'lin' ? u : smooth(u);

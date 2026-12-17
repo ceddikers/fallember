@@ -423,7 +423,7 @@ ART.heroGC = {
     L.rig.t = gcPose(p); L.rig.thU = L.rig.thL = gcFaceAng(p);
     // The attack keys already ease into each pose. A second ease left the hands behind
     // the fire at contact. Follow these keys directly, keeping the scarf and hair simulated.
-    const attack = action && action.move.who === 'hero' && !action.move.ult && !action.move.pair;
+    const attack = action && action.move.who === 'hero' && !action.move.ult && (!action.move.pair || action.move.pair.weighted);          // (plan 62) and Crossfire, whose rework drives both rigs off one clock
     L.rig.snap = !!attack;
     for (let i = 1; i <= steps; i++) { L.rig.x = lerp(x0, v.x, i / steps) / GC.ART_S; L.rig.update(1 / 60); }
     L.t += steps / 60; L.x = v.x;

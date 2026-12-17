@@ -300,7 +300,8 @@ function pfEdge(V, v) {
 function pfSwingPath(V, a, t0, tm, t1, n, reach) {
   // (half the points over the swing into the cut, t0..tm, half over the follow-through, tm..t1; all of it where he
   // stands as the blow lands, so a run or a dash into it doesn't smear it out)
-  const A = V.artOf(a.actor), K = actionKeys(a), out = [];
+  const sync = a.move.pair && a.move.pair.weighted;
+  const A = sync ? ART[artOf(a.actor.kind)] : V.artOf(a.actor), K = actionKeys(a), out = [];
   if (!A.edge) return out;
   const o = (typeof PairScene !== 'undefined' && PairScene.posAt(a.actor, tm)) || { x: a.actor.x, y: a.actor.y, up: 0, flip: false };
   const sx = o.flip ? -1 : 1, h = n >> 1;
@@ -308,8 +309,10 @@ function pfSwingPath(V, a, t0, tm, t1, n, reach) {
     // (the swing into the cut is a frame or two of poses: blended between them, as his own smear is; the follow-through
     // by time)
     const pz = t => poseAt(K, A.poses, A.rest, V.dispTime ? V.dispTime(a, t) : t);
-    const p = i <= h ? poseMix(pz(t0), pz(tm), 0.3 + 0.7 * i / h) : pz(lerp(tm, t1, (i - h) / (n - h))), [g, e] = A.edge(p);
-    const by = o.y - (o.up || 0) - (p.air ? p.air * 0.8 : 0);
+    const p = i > h ? pz(lerp(tm, t1, (i - h) / (n - h)))
+      : sync ? pz(lerp(t0, tm, i / h)) : poseMix(pz(t0), pz(tm), 0.3 + 0.7 * i / h);
+    const edge = A.edge(p), g = edge[0], e = edge[sync ? edge.length - 1 : 1];
+    const by = o.y - (o.up || 0) - (!sync && p.air ? p.air * 0.8 : 0);
     const gx = o.x + g.x * sx, gy = by + g.y, tx = o.x + e.x * sx, ty = by + e.y;
     out.push({ ix: lerp(gx, tx, 0.7), iy: lerp(gy, ty, 0.7), ox: gx + (tx - gx) * reach, oy: gy + (ty - gy) * reach });
   }

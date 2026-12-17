@@ -131,6 +131,16 @@ const View = {
       p.ffy = on * Math.max(0, 4 * c); p.fby = on * Math.max(0, -4 * c);
       p.drop = base.drop + on * (0.6 + 1.4 * Math.abs(c)); p.lean = base.lean + on * 3; p.tip = base.tip + on * 5;
       p.rHx = base.rHx - on * 3 * s; p.lHx = base.lHx + on * 3 * s;
+    } else if (typeof ANIM62 !== 'undefined' && ANIM62 && 'sLf' in base) {
+      // (plan 62, step 10) Ash's sculpted body: a run, not the mage's skip (he has none of the channels above, so he hopped in
+      // place while he slid). The feet pass, the one swinging through lifts, the hips lowest when the feet are furthest
+      // apart, leaning into it, the arms swinging against the legs
+      const mid = (base.sLf + base.sRf) / 2;
+      p.sLf = lerp(base.sLf, mid + 10 * s, on); p.sRf = lerp(base.sRf, mid - 10 * s, on);
+      p.sLu = on * Math.max(0, 5 * c); p.sRu = on * Math.max(0, -5 * c);
+      p.sth = base.sth - on * (0.5 + 1.2 * Math.abs(s)); p.crouch = base.crouch + on * 3;
+      p.leanF = (base.leanF || 0) + on * 0.4;
+      p.hLf = base.hLf - on * 4 * s; p.hRf = base.hRf + on * 4 * s;
     } else {
       // (the mage, in her long dress: light skipping steps, the body bouncing)
       p.air = (base.air || 0) + on * 3.2 * Math.abs(s); p.drop = (base.drop || 0) + on * 1.2 * (1 - Math.abs(s));
@@ -1202,10 +1212,11 @@ const View = {
     const a = e.act, g = e.grade, dir = this.dirOf(a.actor), c = this.contactAt(a), tv = this.of(a.target), caster = !!this.artOf(a.actor).caster;
     const KT0 = KITS[a.actor.kind] || {}, KT = e.blow.def.tones ? Object.assign({}, KT0, { tones: e.blow.def.tones }) : KT0, own = !!KT.fx, P0 = this.artOf(a.actor);
     const tones = caster ? { tones: mfxTones(a.move.el).slice(2).reverse() } : own ? { tones: KT.tones } : {};
-    const dd = e.blow.def, W = blowWeight(dd), hold = freezeOf(g, W) + (g === 'clean' && a.actor.side === 'hero' ? 0.03 : 0), landed = g === 'clean' || g === 'good';          // (v0.85.1: a party member's clean hit holds a little longer)
+    const dd = e.blow.def, W = blowWeight(dd), hold = (ANIM63 ? H63.hold(g, W, a, e.blow) : freezeOf(g, W)) + (g === 'clean' && a.actor.side === 'hero' ? 0.03 : 0), landed = g === 'clean' || g === 'good';          // (v0.85.1: a party member's clean hit holds a little longer)
     // (plan 61) a pair move's blow struck by the partner freezes the partner (their track is drawn on the fight's own clock),
     // not the one whose move it is: their clock held and then rushed, skipping the start of their next step (w.part)
     this.warp = { act: a, at: e.blow.L, t0: e.t, hold: e.finale ? hold + 0.28 : hold, catch: 0.08 + 0.04 * W, won: !!e.finale, part: !!(dd.partner && a.move.pair && typeof ANIM59 !== 'undefined' && ANIM59) };
+    if (ANIM63 && !e.finale) H63.soften(this.warp, a, e.blow);          // (plan 63) the longer hold made up over the time to the next blow
     if (e.finale) {
       // (v0.85.1) the blow that wins the fight: a longer freeze, a white flash, a wide ring, a hard shake and a crack
       HeroFx.flashes.push({ t0: e.t, life: 0.09, col: '#ffffff', a: 0.45 });
@@ -1221,6 +1232,7 @@ const View = {
     if (landed && W > 0.45) Sfx.play('thud');
     const rising = dd.slash ? dd.slash.a1 > dd.slash.a0 : false;
     tv.hit = { t0: e.t, amp: (g === 'clean' ? 4 : g === 'good' ? 2.8 : 1.2) * (0.8 + 0.55 * W), dir, up: rising, down: !rising && !!dd.slash };
+    if (ANIM63 && landed) H63.enemyHit(this, tv, e, a, W, dir, c);          // (plan 63) thrown harder by heavier blows; the screen and the floor answer heavy ones
     // how far into its hurt pose the blow throws it (see flinchOf): by timing and by weight
     tv.hit.fl = g === 'clean' ? 0.72 + 0.28 * Math.min(1, W) : g === 'good' ? 0.45 + 0.25 * Math.min(1, W) : 0.14;
     // what the blow knocks off it: grit from stone, feathers from a flier
@@ -1336,7 +1348,7 @@ const View = {
     const ours = a.blows.filter(mine), at = ours.indexOf(b), cleanNow = ok && !dodge && g === 'clean';
     let chain = 0; if (cleanNow) { chain = 1; for (let i = at - 1; i >= 0 && cleanG(ours[i]); i--) chain++; }
     const full = cleanNow && ours.length >= 2 && at === ours.length - 1 && ours.every(cleanG);
-    this.warp = { act: a, at: b.L, t0: e.t, hold: dodge && ok ? 0.04 : ok ? freezeOf(g, W) + (cleanNow ? 0.012 * Math.min(4, chain - 1) + (full ? 0.11 : 0) : 0) : 0.05 + 0.06 * W, catch: 0.08 + 0.04 * W };
+    this.warp = { act: a, at: b.L, t0: e.t, hold: dodge && ok ? 0.04 : ok ? (ANIM63 ? H63.hold(g, W, a, b) : freezeOf(g, W)) + (cleanNow ? 0.012 * Math.min(4, chain - 1) + (full ? 0.11 : 0) : 0) : ANIM63 ? Math.max(0.05 + 0.06 * W, H63.hold('good', W, a, b)) : 0.05 + 0.06 * W, catch: 0.08 + 0.04 * W };
     // (v0.21.0) the time lost to the freeze used to be made up in a tenth of a second, which skipped the
     // follow-through: the enemy flashed from the blow to its next wind-up. Now it is made up over the whole
     // of what follows (to the next strike, or the flight home), fastest as it comes out of the freeze
@@ -1375,6 +1387,7 @@ const View = {
       // a good block: the weight of it drives him back, his heels skidding
       hv.react = { kind: 'braced', t0: e.t, w: W };
       Sfx.play('guardGood');
+      if (ANIM63) av.hit = { t0: e.t, amp: 1.2 + 1.4 * W, dir: -dir, hold: this.warp.hold };          // (plan 63) the blow bounces off the block: the attacker is knocked back a little
       if (W > 0.5) { Sfx.play('thud'); Fx.dust({ x: a.target.x - 4, y: a.target.y, dir, n: Math.round(2 + 4 * W), t0: e.t }); }
       if (HITS_C16) Fx.spray({ x: c.x + 6, y: c.y - 2, ang: dir > 0 ? 145 : 35, n: 8, speed: 150, t0: e.t });          // (plan 43, C16 row 4)
       else Fx.sparks({ x: c.x + 6, y: c.y - 2, dx: -dir, dy: -0.6, n: 6, t0: e.t, tones: ['#ffffff', '#fff0b0', '#ffc860'] });
@@ -1391,7 +1404,7 @@ const View = {
       this.shake = { t0: e.t, amp: 1.5 + 1.5 * W, dir, len: 0.18 };
     } else {
       // taken: thrown back by the weight of it, heels skidding, a thud under the cry
-      hv.react = { kind: 'hurt', t0: e.t, w: W, hold: 0.05 + 0.06 * W };
+      hv.react = { kind: ANIM63 ? H63.partyReact(H63.cls(W, a, b)) : 'hurt', t0: e.t, w: W, hold: 0.05 + 0.06 * W };          // (plan 63: a flinch, the stagger, or thrown, by the blow's weight)
       hv.flashT = e.t; hv.lagT = e.t + 0.45;
       Sfx.play('hurt'); if (W > 0.4) Sfx.play('thud');
       if (W > 0.5) Fx.dust({ x: a.target.x - 4, y: a.target.y, dir, n: Math.round(3 + 4 * W), t0: e.t + 0.08 });
@@ -1419,6 +1432,8 @@ const View = {
   // The time an acting fighter's pose is taken from: the fight clock, held on contact while a late
   // press may still come and for the freeze after a hit, then catching up.
   dispTime(a, t) {
+    // (plan 62, Crossfire's rework) hand-offs, flight and both rigs share the scene clock
+    if (a.move.pair && a.move.pair.weighted) return t;
     // (v0.63.0) a move on its own clock (m.ownClock, the Boomerang Club): the fight clock itself, 30 times a second from
     // its start; no hold on contact and no catching up (the club in flight used to stop on each of them and then dash)
     if (a.move.ownClock) { const hz = a.move.hz || 30; return a.t0 + Math.floor((t - a.t0) * hz + 1e-6) / hz; }
@@ -1564,9 +1579,18 @@ const View = {
         const end = w.t0 + w.hold, cat = Math.max(w.catch, 0.16);
         if (t < end) tp = Math.min(t, w.at); else if (t < end + cat) { const u = (t - end) / cat; tp = t - (end - w.at) * (1 - u) * (1 - u); }
       }
-      p = Object.assign({}, poseAt(pa.pairK, A.poses, A.rest, pa.t0 + Math.floor((tp - pa.t0) * hz + 1e-6) / hz));
+      // (plan 62) Crossfire's partner plays their own blend on the scene clock itself, as the sword flight does
+      const sync = pa.move.pair.partnerBlend;
+      if (sync) pa.pairK.partnerBlend = sync;
+      p = Object.assign({}, poseAt(pa.pairK, A.poses, A.rest, sync ? t : pa.t0 + Math.floor((tp - pa.t0) * hz + 1e-6) / hz));
       v.stanceNow = Object.assign({}, p); v.stance = null;
       return { p, dx: 0, dy: 0, dz: 0, smear: null };
+    }
+    // (plan 62, step 10) one of the party back on their feet (raised, or the fight reset under them): they get up, pushing down
+    // first, instead of blending from the kneel to standing in 0.2 s
+    if (typeof PFALL62 !== 'undefined' && PFALL62.on && v.u.side === 'hero') {
+      if (v.fallT !== null && t >= v.fallT) v.down62 = true;
+      else if (v.down62) { v.down62 = false; if (!v.u.down && REACT.rise62) v.react = { kind: 'rise62', t0: t }; }
     }
     if (v.run && t < v.run.t0 + v.run.dur) { const rp = this.runPose(v, t); if (rp) { v.brNow = 'run'; v.brDrawn = Object.assign({}, rp); return { p: rp, dx: 0, dy: 0, smear: null }; } }          // (v0.38.0) running on or off
     let bip = !a && typeof bossIntroPose === 'function' ? bossIntroPose(F, v, t) : null;          // (v0.35.0) a boss's roar on the way in
@@ -1599,6 +1623,7 @@ const View = {
       const OF = v.u.side === 'enemy' ? FALL[v.u.kind] : null;          // (plan 30) its own fall
       if (OF) { const fs = t - Math.max(v.fallT, v.fallShownT), L = this.lifePose(OF, v, fs, A.poses.kneel ? 'kneel' : A.poses.down ? 'down' : A.rest); p = L.p; dx += L.dx; dy += L.dy; v.fallAlpha = L.alpha;
         if (A.poses._sm && v.fallFrom && fs < 0.16) p = poseMix(v.fallFrom, p, smooth(fs / 0.16)); }          // (a smoothed monster eases into its own fall from the pose it was drawn in)
+      else if (typeof PFALL62 !== 'undefined' && PFALL62.on && v.u.side === 'hero') p = PFALL62.fall(A).at(t - Math.max(v.fallT, v.fallShownT), v.fallFrom);          // (plan 62, step 10: js/anim62-react.js) they buckle, hit the floor and settle
       else {
       const k = smooth((t - Math.max(v.fallT, v.fallShownT)) / 0.4), D = A.poses[A.poses.kneel ? 'kneel' : 'down'] || A.poses[A.rest], R0 = Object.assign({}, A.poses[A.rest], v.fallFrom || {});
       p = {}; for (const c in R0) p[c] = R0[c] + (D[c] - R0[c]) * k;
@@ -1683,7 +1708,9 @@ const View = {
     }
     if (rc) {
       dx += rc.dx; dy += rc.dy;
-      if ('tilt' in p && !(v.fallT !== null && t >= v.fallT)) p.tilt = rc.tilt;
+      // (plan 62 step 11) added to the tilt the body already has (a dazed sway), not put in its place: it jumped to 0 on
+      // contact and back when the recoil ended
+      if ('tilt' in p && !(v.fallT !== null && t >= v.fallT)) p.tilt = (typeof ANIM62 !== 'undefined' && ANIM62 ? p.tilt : 0) + rc.tilt;
       if ('head' in p) p.head += rc.head;
       if ('wing' in p) p.wing += rc.head * 2;
       if ('crouch' in p && !v.art.floats) p.crouch += rc.sink;

@@ -437,6 +437,28 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/stage/foes.js"></script>
 <script src="../js/stage/bosses-a.js"></script>
 <script src="../js/stage/bosses-b.js"></script>
+<script src="../js/anim62-ash.js"></script>
+<script src="../js/anim62-simon.js"></script>
+<script src="../js/anim62-party.js"></script>
+<script src="../js/anim62-pairs.js"></script>
+<script src="../js/anim62-foes.js"></script>
+<script src="../js/anim62-foes-a.js"></script>
+<script src="../js/anim62-foes-b.js"></script>
+<script src="../js/anim62-foes-c.js"></script>
+<script src="../js/anim62-boss-a.js"></script>
+<script src="../js/anim62-boss-b.js"></script>
+<script src="../js/anim62-boss-c.js"></script>
+<script src="../js/anim62-beasts-a.js"></script>
+<script src="../js/anim62-beasts-b.js"></script>
+<script src="../js/anim63.js"></script>
+<script src="../js/anim62-react.js"></script>
+<script src="../js/anim62-life.js"></script>
+<script src="lead62.js"></script>
+<script src="lead62-boss-a.js"></script>
+<script src="lead62-boss-b.js"></script>
+<script src="lead62-boss-c.js"></script>
+<script src="lead62-beasts-a.js"></script>
+<script src="lead62-beasts-b.js"></script>
 <script>
 'use strict';
 // Films a real fight on the real stage: the press bot plays it, and frames are taken at set times of
@@ -704,13 +726,90 @@ const JUMPS = Q.get('jumps') ? {} : null, JSKIP = new Set(['beat', 'sway', 'gait
 // &real=1: frames a set step of real time apart, not of fight time, so a counter's slow motion is filmed
 // slowed (the list of times grows as the film runs, each step scaled by the fight clock's rate)
 const LIVE = Q.get('show') === '1', SPD = num('spd', 1);
+// (plan 62) &scrub=1: for tools/compare.html's frame by frame. The fight runs to the move (&move, &mmove or &emove; the
+// hero's Attack if none) without drawing; from then on it is drawn every 0.01 s of fight time and kept, from &sfrom to
+// &sto seconds of the move's own time (or the whole move, 4 s at most), with where the leading point is on each picture
+// (tools/lead62.js). The page then tells the parent which pictures it has, and shows the one the parent asks for, with a
+// dot on the leading point and its path drawn over it (&tipdot=1 draws the dot on a live film too).
+const SCRUB = Q.get('scrub') === '1', SUB = SCRUB;
+const SCRUB_MOVE = Q.get('move') || Q.get('mmove') || Q.get('emove') || KITS.hero.basic;
+const SCR = { frames: [], a: null, t0: null, beats: null, u0: null, u1: null, cur: -1, dot: true, path: true };
+if (SCRUB || Q.get('tipdot')) {
+  const d0 = View.draw.bind(View);
+  View.draw = function (g, t) {
+    d0(g, t);
+    try {
+      const a = App.F && App.F.act, M = g.getTransform(), out = [];
+      if (a) for (const u of [a.actor, a.move.pair ? a.partner : null]) {
+        const v = u && View.vis.find(q => q.u === u); if (!v || !v.p || !v.art) continue;
+        const key = Object.keys(ART).find(k => ART[k] === v.art), o = Lead62.at(v.art, key, v.p); if (!o.lead) continue;
+        const sx = v.x + (v.flip ? -o.lead.x : o.lead.x), sy = v.y + (v.lift || 0) + o.lead.y;
+        const ex = M.a * sx + M.c * sy + M.e, ey = M.b * sx + M.d * sy + M.f;          // (in the lens's scene)
+        out.push({ x: view.ox + view.s * (Lens.qx + (ex - Lens.cx) * Lens.f), y: view.oy + view.s * (Lens.qy + (ey - Lens.cy) * Lens.f), who: u.kind });
+      }
+      View._lead62 = out;
+    } catch (e) { View._lead62 = []; }
+  };
+}
+function lead62Draw(ctx, pts, path) {
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (path) for (let w = 0; w < 2; w++) {
+    const ix = w ? SCR.cur : SCR.frames.length - 1;
+    for (const who of new Set(SCR.frames.flatMap(f => f.lead.map(l => l.who)))) {
+      ctx.beginPath(); let on = false;
+      for (let i = 0; i <= ix; i++) { const l = SCR.frames[i].lead.find(q => q.who === who); if (!l) { on = false; continue; } if (on) ctx.lineTo(l.x, l.y); else ctx.moveTo(l.x, l.y); on = true; }
+      ctx.strokeStyle = w ? 'rgba(120,230,255,0.95)' : 'rgba(120,230,255,0.28)'; ctx.lineWidth = w ? 2 : 1.5; ctx.stroke();
+    }
+  }
+  for (const l of pts || []) { ctx.beginPath(); ctx.arc(l.x, l.y, 5, 0, Math.PI * 2); ctx.fillStyle = '#ff2a6a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke(); }
+  ctx.restore();
+}
+// the pictures kept for frame by frame: taken while the move is under way, inside its window
+function scrubFrame(T) {
+  const F = App.F, a = F.act;
+  if (!SCR.a && a && a.id === SCRUB_MOVE) {
+    SCR.a = a;
+    // its beats, in the move's own time: the wait (the key before the one that lands on the first hit), the coil's end
+    // (where the release starts), the hit, and 0.18 s after it
+    try {
+      const K = actionKeys(a), L = a.blows.length ? a.blows[0].L : null, i = L == null ? -1 : K.findIndex(k => Math.abs(k.t - L) < 1e-6);
+      if (i >= 0) {
+        const k = K[i], pv = K[i - 1], pp = K[i - 2], s = Math.max(k.t - (k.in || 0), pv ? pv.t : -1e9), w = pv ? Math.max(pv.t - (pv.in || 0), pp ? pp.t : -1e9) : s;
+        SCR.beats = { draw: +(w - a.t0).toFixed(3), gather: +(s - a.t0).toFixed(3), contact: +(L - a.t0).toFixed(3), carry: +(L - a.t0 + 0.18).toFixed(3) };
+      }
+    } catch (e) {}
+    const lastL = a.blows.length ? a.blows[a.blows.length - 1].L - a.t0 : 1;
+    SCR.u0 = Q.has('sfrom') ? +Q.get('sfrom') : 0; SCR.u1 = Q.has('sto') ? +Q.get('sto') : Math.min(SCR.u0 + 4, lastL + 1.2);
+  }
+  if (!SCR.a) return;
+  const u = T - SCR.a.t0;
+  if (u < SCR.u0 - 1e-9 || u > SCR.u1 + 1e-9) return;
+  if (T > F.t) View.update(T);
+  render(Math.max(F.t, T));
+  const k = 960 / App.canvas.width, c2 = document.createElement('canvas'); c2.width = 960; c2.height = Math.round(App.canvas.height * k);
+  c2.getContext('2d').drawImage(App.canvas, 0, 0, c2.width, c2.height);
+  const fr = { u: +u.toFixed(3), lead: (View._lead62 || []).map(l => ({ x: l.x, y: l.y, who: l.who })), img: null };
+  fr.p = new Promise(r => c2.toBlob(b => { fr.img = b; r(); }, 'image/jpeg', 0.85));
+  SCR.frames.push(fr);
+}
+async function scrubShow(u) {
+  if (!SCR.frames.length) return;
+  let i = 0; for (let j = 0; j < SCR.frames.length; j++) if (Math.abs(SCR.frames[j].u - u) < Math.abs(SCR.frames[i].u - u)) i = j;
+  SCR.cur = i; const fr = SCR.frames[i];
+  await fr.p; const bm = await createImageBitmap(fr.img);
+  if (SCR.cur !== i) return;
+  const ctx = App.ctx; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bm, 0, 0, App.canvas.width, App.canvas.height); ctx.restore();
+  if (SCR.dot) lead62Draw(ctx, fr.lead, SCR.path);
+  else if (SCR.path) lead62Draw(ctx, [], true);
+  parent.postMessage({ film: 'shown', id: Q.get('lid'), u: fr.u }, '*');
+}
 if (LIVE) { Q.set('real', '1'); if (!Q.has('every')) Q.set('every', String(1 / 60)); }
 const REAL = Q.get('real') === '1', EVERY = num('every', 0.1), TO = num('to', 6);
 if (REAL) times.length = 1;
 const sheet = document.getElementById('sheet'), W = Math.round(cw * S), H = Math.round(ch * S);
 const NMAX = REAL ? Math.ceil((TO - times[0]) / EVERY / SLOW.rate) + 2 : times.length;
 if (JUMPS) { sheet.width = 1; sheet.height = 1; } else { sheet.width = W * Math.min(COLS, NMAX); sheet.height = Math.ceil(NMAX / COLS) * (H + 16); }
-if (LIVE) { sheet.width = 1; sheet.height = 1; document.documentElement.style.overflow = 'hidden'; document.getElementById('game').style.cssText = 'display:block;width:100vw;height:100vh;object-fit:contain;background:#05040a'; sheet.style.display = 'none'; }
+if (LIVE || SCRUB) { sheet.width = 1; sheet.height = 1; document.documentElement.style.overflow = 'hidden'; document.getElementById('game').style.cssText = 'display:block;width:100vw;height:100vh;object-fit:contain;background:#05040a'; sheet.style.display = 'none'; }
 const g = sheet.getContext('2d');
 // (v0.31.0) &fx=poison,burn: lay those statuses on every enemy; &hfx=regen,protect: on every party member;
 // &inflict=sleep: every party blow carries it (to film one being laid)
@@ -733,7 +832,7 @@ if (LIVE) { parent.postMessage({ film: 'ready', id: Q.get('lid') }, '*'); await 
 const LT0 = performance.now(); let LK = 0;
 for (const T of times) {
   if (LIVE) { const due = LT0 + LK++ * EVERY * 1000 / SPD; while (performance.now() < due - 2) await new Promise(r => requestAnimationFrame(r)); }
-  while ((REAL ? F.t + STEP <= T + 1e-9 : F.t + 1e-9 < T) && F.t < 900) {          // (2026-12-12: &real=1 draws between two steps of the fight, as the game does; slow motion used to film every picture twice)
+  while ((REAL || SUB ? F.t + STEP <= T + 1e-9 : F.t + 1e-9 < T) && F.t < 900) {          // (2026-12-12: &real=1 draws between two steps of the fight, as the game does; slow motion used to film every picture twice)
     if (MV && !SPEND) for (const u of F.units) if (u.side === 'hero') u.focus = FOCUS_MAX;
     if (HOLD && F.phase === 'menu') B.readyAt = 1e9;
     if (Q.get('swap') && !swapped && F.phase === 'menu' && F.turn && F.turn.side === 'hero' && F.turn.kind !== 'hero' && F.bench.length) { swapped = F.swap(F.turn, F.bench[0]); window.SWAPT = F.t; }
@@ -748,6 +847,7 @@ for (const T of times) {
     if (F.over && !App.overAt) App.overAt = App.wall;
     if (LEADIN && !i && Math.round(F.t / STEP) % 5 === 0) render(F.t);
   }
+  if (SCRUB) { scrubFrame(T); i++; if (SCR.a && T - SCR.a.t0 > SCR.u1 + 0.05) break; continue; }
   // &live=1: the interface's animations run on the fight clock (menus sliding in), instead of settled
   if (Q.get('live')) { App.live = true; App.uiT = F.t; if (F.t < 0.02 && !Q.get('warm')) { UIA.wipeT = 0; } }
   // &menu=main|skills|options: the command menu (or the options) open, for checking how they look (&row=N: that
@@ -781,6 +881,7 @@ for (const T of times) {
     i++; continue;
   }
   if (KEYS) drawKeys(App.ctx, F.t);
+  if (Q.get('tipdot') && !SCRUB) lead62Draw(App.ctx, View._lead62 || [], false);
   if (Q.get('hud') === '0') { /* the HUD is drawn by render; a clean frame redraws the scene only */ }
   const x = (i % COLS) * W, y = Math.floor(i / COLS) * (H + 16);
   g.drawImage(c, cx, cy, cw, ch, x, y, W, H);
@@ -805,6 +906,12 @@ if (window.CAMLOG) { const pre = document.createElement('pre'); pre.id = 'camlog
 if (JUMPS) { const pre = document.createElement('pre'); pre.id = 'jumps'; pre.textContent = JSON.stringify(JUMPS); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
 if (Q.get('nobmsg') && NobTake.msg) { const p = document.createElement('pre'); p.id = 'nobmsg'; p.textContent = NobTake.msg; document.body.appendChild(p); }          // (&take: what went wrong while he did it, if anything)
 if (DUMP) { const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = DUMP.join(' '); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
+if (SCRUB) {
+  await Promise.all(SCR.frames.map(f => f.p));
+  addEventListener('message', e => { const d = e.data; if (!d || d.scrub == null) return; if ('dot' in d) SCR.dot = d.dot; if ('path' in d) SCR.path = d.path; scrubShow(d.scrub); });
+  parent.postMessage({ film: 'scrub', id: Q.get('lid'), n: SCR.frames.length, u0: SCR.frames.length ? SCR.frames[0].u : 0, u1: SCR.frames.length ? SCR.frames[SCR.frames.length - 1].u : 0, beats: SCR.beats, found: !!SCR.a }, '*');
+  if (SCR.frames.length) scrubShow(SCR.beats ? SCR.beats.contact : SCR.frames[0].u);
+}
 document.title = 'Film done';
 if (LIVE) parent.postMessage({ film: 'done', id: Q.get('lid') }, '*');
 })();

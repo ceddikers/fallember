@@ -208,6 +208,11 @@ const HITS_C16 = !(typeof location !== 'undefined' && /[?&]hits=old\b/.test(loca
 // ?nofx=1 (for films only): no effects are added, so a body's weight and outline can be judged bare, as the kit asks
 const FX_HIDE = typeof location !== 'undefined' && /[?&]nofx=1\b/.test(location.search);
 const ANIM59 = !(typeof location !== 'undefined' && /[?&]kit=old\b/.test(location.search));
+// ---- (plan 62, 2026-12-17) the wait and the finish: the poses of every move, checked one at a time. ?kit=61 shows the
+// game as it was before this plan (plan 61's motion), ?kit=old as it was before plan 59.
+const ANIM62 = ANIM59 && !(typeof location !== 'undefined' && /[?&]kit=61\b/.test(location.search));
+// (plan 63: hits that land hard, bigger poses, js/anim63.js) on unless ?kit=62 (plan 62's game) or ?kit=61
+const ANIM63 = ANIM62 && !(typeof location !== 'undefined' && /[?&]kit=62\b/.test(location.search));
 function fxLine(q, x0, y0, x1, y1, col) {
   const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
   for (let i = 0; i <= n; i++) fxPx(q, Math.round(x0 + (x1 - x0) * (n ? i / n : 0)), Math.round(y0 + (y1 - y0) * (n ? i / n : 0)), col);

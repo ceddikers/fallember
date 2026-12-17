@@ -319,14 +319,18 @@ function rvRig(p) {
 // (the point never goes into the floor: a blade angled down past it is lifted until its tip clears)
 function rvAng(G, p) {
   // (except a blade he has driven into the floor on purpose: his kneel when he arrives)
-  let ang = p.wa; const need = (-1.5 - G.hand.y) / RV_BLADE;
-  if (Math.sin(ang * D2R) > need) { const lim = Math.asin(clamp(need, -1, 1)) / D2R; ang = Math.cos(ang * D2R) >= 0 ? lim : 180 - lim; }
-  return p.plant ? lerp(ang, p.wa, clamp(p.plant, 0, 1)) : ang;          // (planted: eased back to the floor rule as he pulls it out)
+  let ang = p.wa; const need = (-1.5 - G.hand.y) / RV_BLADE; G.bl = 1;
+  if (Math.sin(ang * D2R) > need) {
+    if (typeof ANIM62 !== 'undefined' && ANIM62 && need > 0.05) { const r = castFloorTurn(ang, need); ang = r.a; G.bl = r.s; }          // (plan 62: turns through, no jump)
+    else { const lim = Math.asin(clamp(need, -1, 1)) / D2R; ang = Math.cos(ang * D2R) >= 0 ? lim : 180 - lim; }
+  }
+  if (p.plant) { const k = clamp(p.plant, 0, 1); G.bl = lerp(G.bl, 1, k); return lerp(ang, p.wa, k); }
+  return ang;          // (planted: eased back to the floor rule as he pulls it out)
 }
 
 // the broad blade: a wide flat with an ember core that runs white-hot from the guard, a gold crossguard and pommel
-function rvSword(H, ang, R) {
-  const a = ang * D2R, ux = Math.cos(a), uy = Math.sin(a), at = castAt(H, ang);
+function rvSword(H, ang, R, sc = 1) {          // (sc: plan 62's shortening while the blade turns through straight down)
+  const a = ang * D2R, ux = Math.cos(a), uy = Math.sin(a), at0 = castAt(H, ang), at = (k, s) => at0(k * sc, s);
   // (plan 42) a red-brown wrapped grip, darker turns across it, a gold collar and a gold pommel
   prPart(); prCap(at(-4.5), at(1.2), 0.9, 0.9, R.grip, 0); prDot(at(-3.2), R.grip.d); prDot(at(-1.2), R.grip.d);
   prPart(); prEll(at(-5.2), 1.1, 1.1, R.gold); prDot(at(-5.6), R.gold.h);
@@ -336,7 +340,7 @@ function rvSword(H, ang, R) {
   prPart();
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) {
-      const dx = x + 0.5 + PR.ox - H.x, dy = y + 0.5 + PR.oy - H.y, k = (dx * ux + dy * uy - g0) / B, w = -uy * dx + ux * dy;
+      const dx = x + 0.5 + PR.ox - H.x, dy = y + 0.5 + PR.oy - H.y, k = ((dx * ux + dy * uy) / sc - g0) / B, w = -uy * dx + ux * dy;
       if (k < 0 || k > 1) continue;
       const hw = hwAt(k);
       if (Math.abs(w) > hw) continue;
@@ -377,7 +381,7 @@ ART.rivalGC = {
   stepSfx: 'rvStep',
   shoulder: p => rvRig(p).sR,
   // the blade from the guard to the point, for a pose
-  edge(p) { const G = rvRig(p), at = castAt(G.hand, rvAng(G, p)); return [at(2), at(RV_BLADE)]; },
+  edge(p) { const G = rvRig(p), at = castAt(G.hand, rvAng(G, p)); return [at(2 * G.bl), at(RV_BLADE * G.bl)]; },
   draw(p, st, o = {}) {
     const ch = castRamps(RV), R = RV.R, G = rvRig(p), A = ART.rivalGC;
     const CL = o.cloth || clothRest(A.cloth(p, 0));
@@ -406,18 +410,18 @@ ART.rivalGC = {
     prPart(); prRibbon(CL.tail, 2.6, 4.6, R.gold, { phase: 0.4 }); prPart(); prRibbon(CL.tail, 2.0, 3.9, R.coat, { phase: 0.4 });
     // a blade carried back behind him (on his shoulder, wound up behind his head) goes behind his body and head
     const ang = rvAng(G, p), back = Math.cos(ang * D2R) < -0.45;
-    if (back) rvSword(G.hand, ang, R);
+    if (back) rvSword(G.hand, ang, R, G.bl);
     castTorso(RV, G, RV.torso, ch);
     // a back leg raised high behind him shows over the coat tails
     if (p.fby > 6) leg(G.back, R.legF);
     castHead(RV, G, RV.head[RV_FACES[clamp(Math.round(p.face || 0), 0, 3)]], ch, p.tip);
     // the blade, then the near arm over its grip: a gold cuff, and the coat's shoulder, gold-seamed (v0.57.2: no pauldron)
-    if (!back) rvSword(G.hand, ang, R);
+    if (!back) rvSword(G.hand, ang, R, G.bl);
     castArm(G.sR, G.elR, G.hand, R.coat, R.glove, 1.7); rvForearm(G.elR, G.hand, R, false);
     prPart(); prEll({ x: G.sR.x, y: G.sR.y + 0.6 }, 2.8, 2.2, R.coat); prPart(); prCap({ x: G.sR.x - 2, y: G.sR.y - 0.6 }, { x: G.sR.x + 2, y: G.sR.y - 0.6 }, 0.5, 0.5, R.gold);
     // (a glint off the point, for the pose that points at him: gls 1 or 2)
     if (p.gls > 0) {
-      const c = castAt(G.hand, rvAng(G, p))(RV_BLADE - 1), r = Math.round(p.gls);
+      const c = castAt(G.hand, rvAng(G, p))((RV_BLADE - 1) * G.bl), r = Math.round(p.gls);
       prPart(); prDot(c, R.steel.h);
       for (let d = 1; d <= r; d++) for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) prDot({ x: c.x + dx, y: c.y + dy }, d === 1 ? R.gold.h : R.gold.l);
     }

@@ -158,6 +158,17 @@ function castWeigh(P, C, w, names, sink = 0) {
 
 // a point k along a held thing from the hand h at ang degrees, s to its side
 const castAt = (h, ang) => { const a = ang * D2R, u = { x: Math.cos(a), y: Math.sin(a) }; return (k, s = 0) => ({ x: h.x + u.x * k - u.y * s, y: h.y + u.y * k + u.x * s }); };
+// (plan 62) a blade whose point would go into the floor, for a sword drawn at angle `ang` (degrees, 90 = straight down)
+// where only `need` of its length fits above the floor (sin(ang) > need). Away from straight down it is lifted to skim the
+// floor, as before; within `w` degrees of straight down it turns through instead of jumping to the other side: the angle
+// eases from one floor-skimming side to the other and the blade shortens (it points toward us) so the point stays on the
+// floor line. Returns { a, s }: the angle to draw at and the length to draw it (1 = full).
+function castFloorTurn(ang, need, w = 28) {
+  const lim = Math.asin(clamp(need, -1, 1)) / D2R, c = ((ang % 360) + 360) % 360, off = c - 90, W = Math.min(w, 90 - lim);
+  if (Math.abs(off) >= W) return { a: off < 0 ? lim : 180 - lim, s: 1 };
+  const a = 90 + Math.sign(off) * (90 - lim) * (Math.abs(off) / W);
+  return { a, s: clamp(need / Math.sin(a * D2R), 0.05, 1) };
+}
 
 // an arm: shoulder, elbow, hand, in the sleeve's tones W, the hand in H
 function castArm(s, e, h, W, H, r = 1.6) { prPart(); prCap(s, e, r, r - 0.2, W); prPart(); prCap(e, h, r - 0.2, r - 0.4, W); prPart(); prEll(h, 1.3, 1.2, H); }

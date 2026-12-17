@@ -3,6 +3,63 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## Plan 63, hits that land hard and bigger poses (2026-12-17)
+- **Rolled out to everyone** (step 6) at the test group's size, since you said to keep going; the verdict below can
+  still change every size in one place. New clips: Simon, Tess, Sophie, Knight, Lancer, Stranger, Keg Runner, and the
+  beasts (Boar, Golem, Ram, Duskwing). The test bot played both areas through with no errors.
+- **Wide Swing fixed** (you saw plan 62's look better): the club was being spun about half a turn too far in the
+  wind-up. Weapon angles are no longer pushed. You said it looks right and to keep building (2026-12-17).
+- **The test group** (step 5, waiting on you): tools/compare.html, the "Plan 63" group, left as plan 62 left it, right
+  now. Three questions: how long a hold on contact feels good before fights feel slow; how strong the shake under the
+  party's heavy blows should be (and whether it belongs on their blows at all); how far the poses should go (more, less,
+  or as they are). Also: the party's "thrown" reaction to heavy blows (a knee gives, no knee on the floor).
+
+## Plan 62, the wait and the finish (2026-12-17)
+- **Crossfire rework** brought in from E: (step 1). Before/after: tools/compare.html, Plan 62 group, the three Crossfire clips.
+- **Ash's other moves** (step 3): Quick Slash, Rising Ember, Cinder Wheel, Searing Brand, Blazing Rush, Phoenix Spiral,
+  Sunbreaker, Backdraft, Wildfire Relay, Hearthguard, Item, Crescent Reap. Write-ups: docs/anim-pass/plan62-writeups.md.
+- **The study's open question:** Crossfire's low landing, now vs a higher chest and clearer bent knee (compare clip
+  "Crossfire landing: now vs higher chest, bent knee"). Pick one.
+- **Simon** (step 4): Passata, Remise, Tierce, Feint, Blade Waltz (new overhead opening: look at this one), Crescent Veil,
+  Estoc, Arabesque, Fleche.
+- **Tess, Celestia, Sophie** (step 5): every toll, press and shot reworked (write-ups in docs/anim-pass/plan62-writeups.md).
+- **Pair moves** (step 6): Firestorm, Sunfall, Dawnbreak, Arrowstep, Rime Spiral, Thunderline, Tide Hymn, Celestia's tolls in
+  Great Bell and Night Hunt, and the three enemy pair moves (Tickbird, Bank Shot, Wedge and Wheel).
+- **Simon's blade flip** under the floor (js/duelist.js duelAng): a suggested fix, not made. Yes or no.
+- **The weapon foes** (step 7): the rival, the Stranger, the Ash Pilgrim, the Smith, the Thunder Knight, the Lancer, the
+  Storm Dancer, the Ash Walkers, both Bell Wardens and the road's working people (185 moves). Clips: Plan 62 group,
+  "Rival:", "Ash Pilgrim:", "Stranger:", "Smith:", "Knight:", "Lancer:", "Dancer:", "Foe:". Worth a look: whether the
+  Knight's slow coil during the thunder count still lets you count, and the Dancer's low gather between Sky Opens waves.
+- **The rival's and the Knight's swords no longer jump** from front to back in one frame when the blade passes straight
+  down near the floor (the user: "fix"). The blade now turns through, shortening as it points at us, then comes out the
+  other side (js/cast.js castFloorTurn, used by rival.js rvAng and thknight.js tnRig). His resting poses with the point
+  down keep their old look. Jumps in the rival's and Knight's moves: 34 → 4 (the 4 left are his blinks and one very fast
+  whip in Golden Wheel). Clips: "Rival: Skylark, the blade turns through", "Rival: Three-Star Cut, the blade turns
+  through", "Knight: Twice-Struck, the point turning along the floor". Simon's own blade flip (duelAng) is still open.
+- **The bosses** (step 8): the Shell Beast, the Frozen Bearer, the Nest Mother, the Black Sun, Sable, the Ink Master,
+  Six-Shot, the Collector, the Shrouded Man, the Saint and the One Wing (235 moves; passing all five checks 2 → 76 of 178
+  with hits). Sable's blades now turn through straight down like the rival's. Left as they are: the Master (his calm is
+  his rule) and Nobody (his moves are written as they start). Clips: Plan 62 group, "Shell Beast:", "Bearer:", "Nest
+  Mother:", "Black Sun:", "Sable:", "Ink Master:", "Six-Shot:", "Collector:", "Shrouded Man:", "Saint:", "One Wing:".
+  Worth a look: the Collector's coil poses during his waits (measured, not all watched), Six-Shot's shots at 0.11 s, and
+  whether the Saint's and the Shrouded Man's light touches are enough. Outside the animation files, still as they were:
+  the Shell Beast's beak edge is two fixed points (js/shellbeast.js), Six-Shot's gun moves are written by their plans
+  (sixshot-moves.js), and Sable's Void Return by saReturnMove.
+- **The beasts** (step 9): every beast of both areas (179 moves; passing all five checks 51 → 113). Mostly a quicker,
+  cleaner lunge into each hit and a sink on the haunches after (fliers dip in the air and beat back up). Clips: Plan 62
+  group, "Beast:" (Hunter, Duskwing, Shellback, Moth, Boar, Rockjaw). Write-ups: plan62-writeups.md, "Beasts (step 9)".
+  The test bot missed the Hunter's third Talon Rake more often (5 of 6); that blow's tell wasn't changed, so likely chance.
+- **Not attacks** (step 10): the party's blocks, dodges and hurts keep moving and sink instead of freezing while they
+  slide; a knock-out hits the floor and settles, and getting up pushes down first; Simon's rapier no longer flips when it
+  points down; Ash runs on a Swap instead of hopping. New entrances and falls for the golem, kite, Ash Walkers and
+  Rod-Bearer. Clips: Plan 62 group, "Party:", "Golem: its", "Kite: its", "Ash Walker: its", "Rod-Bearer: its". The helper
+  was unsure of: the golem's face-down heap (its rune still glows), the kite's down pose (a fin stands up like a sail), and
+  the Ash Walker's first fall pose reading as a crouch.
+- **The whole game** (step 11, plan 62 done): every move measured again, 180 of 732 passed every check before plans
+  62-63, 433 now. Review page: tools/compare.html, the "Every move: ..." groups (688 clips, every fighter, the ten pair
+  moves); tick "Before = plan 62 only" to see plan 63 alone. Fixed on the way: the Hunter's Reckoning follow-through,
+  and enemies' sway zeroed on every blow. Five of Tess's shots now share one draw path; left, as a bow is drawn one way.
+
 ## Clean payoffs and finisher angles (2026-12-16)
 - Ash's finisher swings redone so the cuts look natural; plan 58's clean-press moments for Simon, Sophie, Tess and Celestia;
   Simon's builder/spender labels. See docs/changelog.md#clean-payoffs-2026-12-16.

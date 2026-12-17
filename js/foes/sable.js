@@ -114,20 +114,25 @@ function saRig(p) {
   return G;
 }
 // (a point never goes into the floor: a blade angled down past it is lifted until its tip clears)
-function saAng(hand, ang) {
+const SA_TURN_W = 12;          // (plan 62) how far either side of straight down her blade turns through (narrower than the rival's 28: she rests with her blades low, so the poses near it move less)
+function saTurn(hand, ang) {          // { a: the angle drawn, s: the length drawn (plan 62: below 1 while it turns through straight down) }
   const need = (-1.5 - hand.y) / SA_BLADE;
-  if (Math.sin(ang * D2R) > need) { const lim = Math.asin(clamp(need, -1, 1)) / D2R; return Math.cos(ang * D2R) >= 0 ? lim : 180 - lim; }
-  return ang;
+  if (Math.sin(ang * D2R) > need) {
+    if (typeof ANIM62 !== 'undefined' && ANIM62 && need > 0.05) return castFloorTurn(ang, need, SA_TURN_W);          // (plan 62: turns through, no jump)
+    const lim = Math.asin(clamp(need, -1, 1)) / D2R; return { a: Math.cos(ang * D2R) >= 0 ? lim : 180 - lim, s: 1 };
+  }
+  return { a: ang, s: 1 };
 }
+function saAng(hand, ang) { return saTurn(hand, ang).a; }
 // a straight black blade: a dark flat with a white line down its cutting edge, a short bar guard, a wrapped grip
-function saBlade(H, ang, R, far) {
-  const at = castAt(H, ang), a = ang * D2R, ux = Math.cos(a), uy = Math.sin(a);
+function saBlade(H, ang, R, far, sc = 1) {          // (sc: plan 62's shortening while the blade turns through straight down)
+  const at0 = castAt(H, ang), at = (k, s) => at0(k * sc, s), a = ang * D2R, ux = Math.cos(a), uy = Math.sin(a);
   prPart(); prCap(at(-4), at(0.8), 0.8, 0.8, R.glove);
   const g0 = 1.6, B = SA_BLADE - g0, T = at(SA_BLADE);
   const [x0, y0, x1, y1] = prBox(Math.min(H.x, T.x) - 3, Math.min(H.y, T.y) - 3, Math.max(H.x, T.x) + 3, Math.max(H.y, T.y) + 3);
   prPart();
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const dx = x + 0.5 + PR.ox - H.x, dy = y + 0.5 + PR.oy - H.y, k = (dx * ux + dy * uy - g0) / B, w = -uy * dx + ux * dy;
+    const dx = x + 0.5 + PR.ox - H.x, dy = y + 0.5 + PR.oy - H.y, k = ((dx * ux + dy * uy) / sc - g0) / B, w = -uy * dx + ux * dy;
     if (k < 0 || k > 1) continue;
     const hw = k < 0.86 ? 2.0 : 2.0 * (1 - (k - 0.86) / 0.14) + 0.2;
     if (Math.abs(w) > hw) continue;
@@ -168,8 +173,8 @@ ART.sableGC = {
   shoulder: p => saRig(p).sR,
   // a blade from the guard to the point: the near one, or with part 'far' the other
   edge(p, part) {
-    const G = saRig(p), far = part === 'far', h = far ? G.handL : G.hand, at = castAt(h, saAng(h, far ? p.wb : p.wa));
-    return [at(2), at(SA_BLADE)];
+    const G = saRig(p), far = part === 'far', h = far ? G.handL : G.hand, T = saTurn(h, far ? p.wb : p.wa), at = castAt(h, T.a);
+    return [at(2 * T.s), at(SA_BLADE * T.s)];
   },
   draw(p, st, o = {}) {
     const ch = castRamps(SA), R = SA.R, G = saRig(p), A = ART.sableGC;
@@ -184,19 +189,19 @@ ART.sableGC = {
     // the far coat tail
     prPart(); prRibbon(CL.tail2, 2.0, 3.4, R.trim, { phase: 2.1 }); prPart(); prRibbon(CL.tail2, 1.5, 2.8, R.coatF, { phase: 2.1 });
     // the far arm and its blade, behind the body (unless it's swung up across in front of her)
-    const wa = saAng(G.hand, p.wa), wb = saAng(G.handL, p.wb), farFront = G.handL.x > 4 && Math.cos(wb * D2R) > 0.2;
-    if (!farFront) { if (!(p.noFar > 0.5)) saBlade(G.handL, wb, R, true); castArm(G.sL, G.elL, G.handL, R.coatF, R.glove); saCuff(G.elL, G.handL, R); }          // (noFar: the far blade thrown, Night Pin)
+    const TA = saTurn(G.hand, p.wa), TB = saTurn(G.handL, p.wb), wa = TA.a, wb = TB.a, farFront = G.handL.x > 4 && Math.cos(wb * D2R) > 0.2;
+    if (!farFront) { if (!(p.noFar > 0.5)) saBlade(G.handL, wb, R, true, TB.s); castArm(G.sL, G.elL, G.handL, R.coatF, R.glove); saCuff(G.elL, G.handL, R); }          // (noFar: the far blade thrown, Night Pin)
     castLeg(G.back, R.legF, R.boot); castLeg(G.front, R.leg, R.boot);
     // the near coat tail, white-seamed, over the legs
     prPart(); prRibbon(CL.tail, 2.2, 3.8, R.trim, { phase: 0.4 }); prPart(); prRibbon(CL.tail, 1.7, 3.2, R.coat, { phase: 0.4 });
     // a near blade carried back behind her goes behind her body
     const back = Math.cos(wa * D2R) < -0.45;
-    if (back) saBlade(G.hand, wa, R, false);
+    if (back) saBlade(G.hand, wa, R, false, TA.s);
     castTorso(SA, G, SA.torso, ch);
     if (p.fby > 6) castLeg(G.back, R.legF, R.boot);
     castHead(SA, G, SA.head[SA_FACES[clamp(Math.round(p.face || 0), 0, 1)]], ch, p.tip);
-    if (farFront) { if (!(p.noFar > 0.5)) saBlade(G.handL, wb, R, true); castArm(G.sL, G.elL, G.handL, R.coatF, R.glove); saCuff(G.elL, G.handL, R); }
-    if (!back) saBlade(G.hand, wa, R, false);
+    if (farFront) { if (!(p.noFar > 0.5)) saBlade(G.handL, wb, R, true, TB.s); castArm(G.sL, G.elL, G.handL, R.coatF, R.glove); saCuff(G.elL, G.handL, R); }
+    if (!back) saBlade(G.hand, wa, R, false, TA.s);
     castArm(G.sR, G.elR, G.hand, R.coat, R.glove, 1.7); saCuff(G.elR, G.hand, R);
     prPart(); prEll({ x: G.sR.x, y: G.sR.y + 0.6 }, 2.8, 2.2, R.coat); prPart(); prCap({ x: G.sR.x - 2, y: G.sR.y - 0.6 }, { x: G.sR.x + 2, y: G.sR.y - 0.6 }, 0.5, 0.5, R.trim);
     // a glint off the near point (gls 1 or 2)

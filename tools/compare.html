@@ -17,6 +17,12 @@
   .pane.old h2 { color: #b9b2d4; } .pane.new h2 { color: #ffb786; }
   .pane iframe { flex: 1; border: 0; width: 100%; background: #05040a; border-radius: 4px; }
   #note { color: #9d96b8; font-size: 12px; }
+  #bar2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 12px; background: #120f1b; border-bottom: 1px solid #2a2638; }
+  #bar2 button { font: inherit; color: inherit; background: #221f30; border: 1px solid #3a3550; border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+  #bar2 label { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; }
+  #bar2 .sc { display: none; align-items: center; gap: 8px; } #bar2.on .sc { display: inline-flex; }
+  #ut { color: #ffb786; font-variant-numeric: tabular-nums; }
+  #wrap { height: calc(100% - 100px); }
 </style>
 </head>
 <body>
@@ -28,19 +34,225 @@
   <button id="lay">Stack them</button>
   <label><input type="checkbox" id="wide"> Whole stage (no camera moves)</label>
   <label><input type="checkbox" id="hud"> Show the HUD</label>
+  <label><input type="checkbox" id="nofx"> Effects off</label>
+  <label title="For the Every move lists: the left side shows plan 62 alone, so only plan 63 (harder hits, bigger poses) differs"><input type="checkbox" id="k62"> Before = plan 62 only</label>
   <button id="again">Play again</button>
   <span id="note"></span>
 </div>
-<div id="wrap">
-  <div class="pane old"><h2>BEFORE</h2><iframe id="f-old"></iframe></div>
-  <div class="pane new"><h2>REWORK</h2><iframe id="f-new"></iframe></div>
+<div id="bar2">
+  <label><input type="checkbox" id="scrub"> Frame by frame</label>
+  <span class="sc"><button id="back" title="0.01 s back (left arrow)">&#9664; 0.01 s</button><button id="fwd" title="0.01 s on (right arrow)">0.01 s &#9654;</button>
+  <span class="gap"></span><button data-beat="draw">Draw</button><button data-beat="gather">Gather</button><button data-beat="contact">Contact</button><button data-beat="carry">Carry</button>
+  <span class="gap"></span><label><input type="checkbox" id="dot" checked> Dot on the tip</label><label><input type="checkbox" id="path" checked> Path</label>
+  <span class="gap"></span><span id="ut"></span></span>
 </div>
+<div id="wrap">
+  <div class="pane old"><h2 id="h-old">BEFORE</h2><iframe id="f-old"></iframe></div>
+  <div class="pane new"><h2 id="h-new">REWORK</h2><iframe id="f-new"></iframe></div>
+</div>
+<script src="review62-list.js"></script>
 <script>
 'use strict';
 // (plan 61) The same fight run twice side by side in the real game code, the old motion (&kit=old) and the rework,
 // started together and looped. Each side is tools/film.html in its &show=1 mode.
 const PAIR = 'fight=golem&bonds=1&heat=10&tough=20&with=';
+// A clip: [name, query, from, to, { kit: 'old' | '61' (what BEFORE is: before plan 59, or before plan 62), sfrom, sto
+// (frame by frame: the stretch of the move kept, in its own seconds) }]
+const SOLO = 'fight=golem&tough=20&';
 const CLIPS = [
+  // (plan 63) hits that land hard and bigger poses: left as plan 62 left it (&kit=62), right now. &bot=0: nobody guards,
+  // so the enemy's blows land in full (the party's reactions); without it the bot blocks (the blocks)
+  ['Plan 63', [
+    ['Ash: Heartfire, the hold on the thrust and the golem thrown back', SOLO + 'move=heartfire', 0.2, 6, { kit: '62', oldName: 'BEFORE (as plan 62 left it)', sfrom: 1.3, sto: 2.4 }],
+    ['Ash: Sunbreaker, the hold on the smash and the shake', SOLO + 'move=sunbreaker', 0.2, 6, { kit: '62', oldName: 'BEFORE (as plan 62 left it)', sfrom: 1.2, sto: 2.4 }],
+    ['Road Ogre: Nail Driver, taken: the party staggered, then thrown by the last blow', 'foes=ogre&wait=all&emove=ogDrive&bot=0', 0.2, 6.5, { kit: '62', oldName: 'BEFORE (as plan 62 left it)', sfrom: 2.0, sto: 4.6 }],
+    ['Road Ogre: Batting Practice, taken: a flinch, then thrown', 'foes=ogre&wait=all&emove=ogBat&bot=0', 0.2, 5.5, { kit: '62', oldName: 'BEFORE (as plan 62 left it)', sfrom: 1.2, sto: 3.8 }],
+    ['Road Ogre: Nail Driver, blocked: the club bounces off the guard', 'foes=ogre&wait=all&emove=ogDrive', 0.2, 6.5, { kit: '62', oldName: 'BEFORE (as plan 62 left it)', sfrom: 2.0, sto: 4.6 }],
+    ['Road Ogre: Wide Swing, the bigger heft and the low point', 'foes=ogre&wait=all&emove=ogSweep&bot=0', 0.2, 6, { kit: '62', oldName: 'BEFORE (as plan 62 left it)', sfrom: 1.2, sto: 4.2 }],
+    ['Ash Walker: Mill, the bigger wind-ups', 'foes=ashwalker&wait=all&emove=awMill&bot=0', 0.2, 6, { kit: '62', oldName: 'BEFORE (as plan 62 left it)' }],
+    ['Ash Walker: Hook, the wind-up and the low point', 'foes=ashwalker&wait=all&emove=awHook&bot=0', 0.2, 6, { kit: '62', oldName: 'BEFORE (as plan 62 left it)' }],
+    ['Storm Dancer: Clap, a little sharper (a quick fighter: not much bigger)', 'foes=stormdancer&wait=all&emove=dcClap&bot=0', 0.2, 5, { kit: '62', oldName: 'BEFORE (as plan 62 left it)' }],
+    ['Rival: Three-Star Cut, a little sharper, and how hard each cut lands', 'foes=rival&wait=all&emove=rvStar&bot=0', 0.2, 5, { kit: '62', oldName: 'BEFORE (as plan 62 left it)' }],
+    // (plan 63, step 6) the rest, at the test group's size
+    ['Simon: Remise, a little further back, a little lower after', SOLO + 'move=remise', 0.2, 5, { kit: '62', oldName: 'BEFORE (as plan 62 left it)' }],
+    ['Tess: Loose, the draw a little deeper', SOLO + 'move=bowShot', 0.2, 5, { kit: '62', oldName: 'BEFORE (as plan 62 left it)' }],
+    ['Sophie: Frost Lance, the casting hands a little further', SOLO + 'move=frostLance', 0.2, 5.5, { kit: '62', oldName: 'BEFORE (as plan 62 left it)' }],
+    ['Knight: Gauntlet, the heavier stance and the low point', 'foes=thknight&wait=all&emove=tnGrip&bot=0', 0.2, 5.5, { kit: '62', oldName: 'BEFORE (as plan 62 left it)' }],
+    ['Lancer: Breath Lance, the coil before the thrusts', 'foes=lancer&wait=all&emove=lcBreath&bot=0', 0.2, 5.5, { kit: '62', oldName: 'BEFORE (as plan 62 left it)' }],
+    ['Stranger: Vault, the plant and the rise', 'foes=stranger&wait=all&emove=vgVault&bot=0', 0.2, 6, { kit: '62', oldName: 'BEFORE (as plan 62 left it)' }],
+    ['Keg Runner: Serve, the bigger wind-up', 'foes=kegrunner&wait=all&emove=krServe&bot=0', 0.2, 5, { kit: '62', oldName: 'BEFORE (as plan 62 left it)' }],
+    // (plan 63, step 6) the beasts
+    ['Boar: Gore, the head lower before the charge', 'foes=tusker&wait=all&emove=gore&bot=0', 0.2, 4.5, { kit: '62', oldName: 'BEFORE (as plan 62 left it)' }],
+    ['Golem: Haymaker, the arm drawn further back', 'foes=golem&wait=all&emove=slam&bot=0', 0.2, 4.5, { kit: '62', oldName: 'BEFORE (as plan 62 left it)' }],
+    ['Ram: Head Butt, rearing higher', 'foes=ram&wait=all&emove=trButt&bot=0', 0.2, 4, { kit: '62', oldName: 'BEFORE (as plan 62 left it)' }],
+    ['Duskwing: Rake, the flare before the rakes', 'foes=duskwing&wait=all&emove=rake&bot=0', 0.2, 4.5, { kit: '62', oldName: 'BEFORE (as plan 62 left it)' }],
+  ]],
+  ['Plan 62', [
+    ['Heartfire (the bar: unchanged)', SOLO + 'move=heartfire', 0.2, 6, { kit: '61' }],
+    ['Ash: Quick Slash', SOLO + 'move=quickSlash', 0.2, 6, { kit: '61' }],
+    ['Ash: Rising Ember', SOLO + 'move=risingEmber', 0.2, 6, { kit: '61' }],
+    ['Ash: Cinder Wheel', SOLO + 'move=cinderWheel', 0.2, 6, { kit: '61' }],
+    ['Ash: Searing Brand', SOLO + 'move=searBrand', 0.2, 6, { kit: '61' }],
+    ['Ash: Blazing Rush', SOLO + 'move=blazingRush', 0.2, 6, { kit: '61' }],
+    ['Ash: Phoenix Spiral', SOLO + 'move=phoenixSpiral', 0.2, 6, { kit: '61' }],
+    ['Ash: Sunbreaker', SOLO + 'move=sunbreaker', 0.2, 6, { kit: '61' }],
+    ['Ash: Backdraft', SOLO + 'move=backdraft', 0.2, 6, { kit: '61' }],
+    ['Ash: Wildfire Relay', SOLO + 'move=wildfire', 0.2, 6, { kit: '61' }],
+    ['Ash: Hearthguard', SOLO + 'move=hearthguard', 0.2, 6, { kit: '61' }],
+    ['Simon: Passata (masked)', SOLO + 'with=duelist&mfirst=1&mmove=duelString', 0.2, 4.6, { kit: '61' }],
+    ['Simon: Passata, the glide and the axel landing', SOLO + 'with=duelist&mfirst=1&mmove=duelString', 0.2, 4.6, { kit: '61', sfrom: 0.2, sto: 0.7 }],
+    ['Simon: Passata (first string)', SOLO + 'with=duelist&mfirst=1&mmove=duelChain', 0.2, 3.8, { kit: '61' }],
+    ['Simon: Remise', SOLO + 'with=duelist&mfirst=1&mmove=remise', 0.2, 3.8, { kit: '61' }],
+    ['Simon: Tierce', SOLO + 'with=duelist&mfirst=1&mmove=tierce', 0.2, 4.0, { kit: '61' }],
+    ['Simon: Feint', SOLO + 'with=duelist&mfirst=1&mmove=feint', 0.2, 3.0, { kit: '61' }],
+    ['Simon: Blade Waltz', SOLO + 'with=duelist&mfirst=1&mmove=waltz', 0.2, 4.4, { kit: '61' }],
+    ['Simon: Blade Waltz, the opening', SOLO + 'with=duelist&mfirst=1&mmove=waltz', 0.2, 4.4, { kit: '61', sfrom: 0.2, sto: 0.65 }],
+    ['Simon: Crescent Veil', SOLO + 'with=duelist&mfirst=1&mmove=veil', 0.2, 3.4, { kit: '61' }],
+    ['Simon: Estoc', SOLO + 'with=duelist&mfirst=1&mmove=estoc', 0.2, 2.8, { kit: '61' }],
+    ['Simon: Arabesque', SOLO + 'with=duelist&mfirst=1&mmove=arabesque', 0.2, 4.6, { kit: '61' }],
+    ['Simon: Fleche', SOLO + 'with=duelist&mfirst=1&mmove=fleche', 0.2, 4.2, { kit: '61' }],
+    ['Celestia: Lantern Toll', SOLO + 'with=healer&mfirst=1&mmove=lanternToll', 0.2, 6, { kit: '61' }],
+    ['Celestia: Lantern Comet', SOLO + 'with=healer&mfirst=1&mmove=lanternComet', 0.2, 6, { kit: '61' }],
+    ['Sophie: Frost Lance', SOLO + 'with=mage&mfirst=1&mmove=frostLance', 0.2, 6, { kit: '61' }],
+    ['Sophie: Storm Lattice', SOLO + 'with=mage&mfirst=1&mmove=stormLattice', 0.2, 6, { kit: '61' }],
+    ['Tess: Bow Shot', SOLO + 'with=archer&mfirst=1&mmove=bowShot', 0.2, 6, { kit: '61' }],
+    ['Tess: Gore Shot', SOLO + 'with=archer&mfirst=1&mmove=goreShot', 0.2, 6, { kit: '61' }],
+    ['Crossfire (Ash + Simon), the passes and the landing', PAIR + 'duelist&first=hero&move=crossfire', 0.2, 25.6, { kit: '61', sfrom: 12.6, sto: 14.2 }],
+    ['Crossfire, the twelve cuts', PAIR + 'duelist&first=hero&move=crossfire', 0.2, 25.6, { kit: '61', sfrom: 14.8, sto: 17.1 }],
+    ['Crossfire, the catch in the air and the landing', PAIR + 'duelist&first=hero&move=crossfire', 0.2, 25.6, { kit: '61', sfrom: 17.9, sto: 19.6 }],
+    ['Pair: Firestorm, the catch', PAIR + 'mage&first=hero&move=firestorm', 0.2, 25.3, { kit: '61', sfrom: 10.2, sto: 12.0 }],
+    ['Pair: Firestorm, down from the sky', PAIR + 'mage&first=hero&move=firestorm', 0.2, 25.3, { kit: '61', sfrom: 17.4, sto: 19.4 }],
+    ['Pair: Sunfall, the first cuts', PAIR + 'archer&first=hero&move=sunfall', 0.2, 26.4, { kit: '61', sfrom: 6.5, sto: 8.7 }],
+    ['Pair: Sunfall, onto the firebird', PAIR + 'archer&first=hero&move=sunfall', 0.2, 26.4, { kit: '61', sfrom: 16.8, sto: 19.0 }],
+    ['Pair: Sunfall, the landing', PAIR + 'archer&first=hero&move=sunfall', 0.2, 26.4, { kit: '61', sfrom: 18.9, sto: 20.3 }],
+    ['Pair: Dawnbreak, the beam', PAIR + 'healer&first=hero&move=dawnbreak', 0.2, 26.0, { kit: '61', sfrom: 14.2, sto: 16.0 }],
+    ['Pair: Dawnbreak, the end and the heal', PAIR + 'healer&first=hero&move=dawnbreak', 0.2, 26.0, { kit: '61', sfrom: 17.9, sto: 20.4 }],
+    ['Pair: Arrowstep, the steps', PAIR + 'duelist,archer&mfirst=1&mmove=arrowstep', 0.2, 23.9, { kit: '61', sfrom: 4.5, sto: 7.2 }],
+    ['Pair: Arrowstep, the fan and the turns', PAIR + 'duelist,archer&mfirst=1&mmove=arrowstep', 0.2, 23.9, { kit: '61', sfrom: 11.2, sto: 14.4 }],
+    ['Pair: Rime Spiral, her casts', PAIR + 'mage,duelist&mfirst=1&mmove=rimeSpiral', 0.2, 26.1, { kit: '61', sfrom: 7.6, sto: 11.0 }],
+    ['Pair: Rime Spiral, the bring-down', PAIR + 'mage,duelist&mfirst=1&mmove=rimeSpiral', 0.2, 26.1, { kit: '61', sfrom: 11.6, sto: 13.4 }],
+    ['Pair: Thunderline, the calls', PAIR + 'mage,archer&mfirst=1&mmove=thunderline', 0.2, 19.7, { kit: '61', sfrom: 4.0, sto: 7.2 }],
+    ['Pair: Tide Hymn, the lashes', PAIR + 'mage,healer&mfirst=1&mmove=tideHymn', 0.2, 22.4, { kit: '61', sfrom: 4.3, sto: 6.8 }],
+    ['Pair: Great Bell, her tolls', PAIR + 'duelist,healer&mfirst=1&mmove=greatBell', 0.2, 21.3, { kit: '61', sfrom: 3.8, sto: 6.8 }],
+    ['Pair: Night Hunt, her tolls', PAIR + 'archer,healer&mfirst=1&mmove=nightHunt', 0.2, 27.1, { kit: '61', sfrom: 17.2, sto: 19.0 }],
+    ['Foe pair: Tickbird, the landing', 'fight=fpTickbird&wait=all&emove=fpTickbird', 0.2, 6.0, { kit: '61', sfrom: 0.3, sto: 2.0 }],
+    ['Foe pair: Bank Shot, the catch', 'fight=fpBankShot&wait=all&emove=fpBankShot', 0.2, 6.0, { kit: '61', sfrom: 3.0, sto: 5.0 }],
+    ['Foe pair: Wedge and Wheel, the catch', 'fight=fpWedge&wait=all&emove=fpWedge', 0.2, 6.5, { kit: '61', sfrom: 3.0, sto: 5.2 }],
+    // (step 7) the rival, the Stranger, the Ash Pilgrim: js/anim62-foes-a.js
+    ['Rival: Lightning Cross, the crouch before each pass and the low flick', 'foes=rival&wait=all&emove=rvFlash', 0.2, 4.2, { kit: '61', sfrom: 0.2, sto: 2.2 }],
+    ['Rival: Heartstopper, the lean through the wink and the low finish', 'foes=rival&wait=all&emove=rvKiss', 0.2, 5, { kit: '61', sfrom: 0.8, sto: 2.6 }],
+    ['Rival: Sunbreak, pulling at the sword while the fire runs', 'foes=rival&wait=all&emove=rvLine', 0.2, 5, { kit: '61', sfrom: 1.4, sto: 3.4 }],
+    ['Rival: Golden Wheel, cuts out of the wind-ups and the sink', 'foes=rival&wait=all&emove=rvWheel', 0.2, 7.5, { kit: '61', sfrom: 2.2, sto: 5.7 }],
+    ['Rival: Three-Star Cut, the overhead and the low finish', 'foes=rival&wait=all&emove=rvStar', 0.2, 5, { kit: '61', sfrom: 0.5, sto: 3.1 }],
+    ['Rival: Starfall Waltz, the finale drop', 'foes=rival&wait=all&emove=rvUlt', 0.2, 8.5, { kit: '61', sfrom: 4.6, sto: 6.0 }],
+    ['Rival: Kingfisher, the catch into the cut', 'foes=rival&wait=all&emove=rv2King', 0.2, 4.5, { kit: '61', sfrom: 1.8, sto: 2.5 }],
+    ['Rival: Birdcage, the weight on the pommel', 'foes=rival&wait=all&emove=rv2Cage', 0.2, 5.5, { kit: '61', sfrom: 1.0, sto: 3.8 }],
+    ['Rival: Skylark, the blade turns through instead of jumping (frame by frame)', 'foes=rival&wait=all&emove=rvLeap', 0.2, 4.0, { kit: '61', sfrom: 1.3, sto: 1.8 }],
+    ['Rival: Three-Star Cut, the blade turns through instead of jumping', 'foes=rival&wait=all&emove=rvStar', 0.2, 5, { kit: '61', sfrom: 0.85, sto: 1.25 }],
+    ['Knight: Twice-Struck, the point turning along the floor', 'foes=thknight&wait=all&emove=tnTwice', 0.2, 4.8, { kit: '61', sfrom: 1.6, sto: 3.0 }],
+    ['Rival: Half Moon, the fake matches Lightning Cross', 'foes=rival&wait=all&emove=rvFeint', 0.2, 4.2, { kit: '61', sfrom: 0.2, sto: 2.2 }],
+    ['Ash Pilgrim: Dirty Thunder, the bolts sinking him', 'foes=pilgrim&wait=all&emove=pgThunder', 0.2, 5.5, { kit: '61', sfrom: 1.2, sto: 3.3 }],
+    ['Ash Pilgrim: Millwheel, the sweep carried round', 'foes=pilgrim&wait=all&emove=pgMill', 0.2, 4.5, { kit: '61', sfrom: 1.3, sto: 3.0 }],
+    ['Ash Pilgrim: Shoulder Drop, the slab sliding on', 'foes=pilgrim&wait=all&emove=pgDrop', 0.2, 4, { kit: '61', sfrom: 1.2, sto: 2.2 }],
+    ['Stranger: Verse, the lantern beating each note', 'foes=stranger&wait=all&emove=vgVerse', 0.2, 5, { kit: '61', sfrom: 0.8, sto: 3.3 }],
+    ['Stranger: Procession, reaching up and letting each lantern down', 'foes=stranger&wait=all&emove=vgProcess', 0.2, 6, { kit: '61', sfrom: 1.4, sto: 4.5 }],
+    ['Stranger: What the Light Keeps, the small lanterns and the calls', 'foes=stranger&wait=all&emove=vgUlt', 0.2, 16.5, { kit: '61', sfrom: 3.5, sto: 12.2 }],
+    ['Stranger: Keeping, the ember drawn out', 'foes=stranger&wait=all&emove=vgKeep', 0.2, 5, { kit: '61', sfrom: 1.8, sto: 3.6 }],
+    // (step 7) the Smith, the Thunder Knight, the Lancer, the Storm Dancer: js/anim62-foes-b.js
+    ['Smith: Smith\'s Rhythm, the sink after the third strike', 'foes=smith&wait=all&emove=esRhythm', 0.2, 6.0, { kit: '61', sfrom: 3.2, sto: 4.4 }],
+    ['Smith: Anvil Kick, the sink under the hammer', 'foes=smith&wait=all&emove=esKick', 0.2, 5.2, { kit: '61', sfrom: 2.4, sto: 3.5 }],
+    ['Smith: Horseshoes, the arm rising while the shoe flies', 'foes=smith&wait=all&emove=esShoes', 0.2, 4.0, { kit: '61', sfrom: 0.85, sto: 1.8 }],
+    ['Smith: Spark Shower, watching the sparks fall', 'foes=smith&wait=all&emove=esSparks', 0.2, 4.4, { kit: '61', sfrom: 1.0, sto: 2.7 }],
+    ['Smith: Bellows Kick, rocked by each flame', 'foes=smith&wait=all&emove=esBellows', 0.2, 4.7, { kit: '61', sfrom: 1.4, sto: 3.1 }],
+    ['Smith: Casting, the smash and the sink', 'foes=smith&wait=all&emove=esCast', 0.2, 5.0, { kit: '61', sfrom: 2.3, sto: 3.3 }],
+    ['Smith: Tongs, the reach over the whole wait', 'foes=smith&wait=all&emove=esTongs', 0.2, 4.7, { kit: '61', sfrom: 0.85, sto: 2.0 }],
+    ['Smith: Draw the Blade, the stoop after the throw', 'foes=smith&wait=all&emove=esBlade', 0.2, 6.4, { kit: '61', sfrom: 3.5, sto: 4.8 }],
+    ['Smith: Masterwork, the rings', 'foes=smith&wait=all&emove=esMaster', 0.2, 10.3, { kit: '61', sfrom: 1.3, sto: 2.4 }],
+    ['Smith: Masterwork, the turn and the three sweeps', 'foes=smith&wait=all&emove=esMaster', 0.2, 10.3, { kit: '61', sfrom: 4.6, sto: 7.6 }],
+    ['Knight: Thunder Cleave, the count', 'foes=thknight&wait=all&emove=tnCleave', 0.2, 5.0, { kit: '61', sfrom: 0.9, sto: 2.8 }],
+    ['Knight: Banner Strike, stepping back and bracing', 'foes=thknight&wait=all&emove=tnBanner', 0.2, 4.9, { kit: '61', sfrom: 0.85, sto: 2.9 }],
+    ['Knight: Iron Sweep, the sword up and the ending', 'foes=thknight&wait=all&emove=tnSweep', 0.2, 5.4, { kit: '61', sfrom: 1.7, sto: 4.2 }],
+    ['Knight: Sky Splitter, the levelled sword through the count', 'foes=thknight&wait=all&emove=tnSky', 0.2, 5.8, { kit: '61', sfrom: 0.9, sto: 3.0 }],
+    ['Knight: Visor Glare, the bow, the glare, the bow', 'foes=thknight&wait=all&emove=tnGlare', 0.2, 2.3, { kit: '61', sfrom: 0.0, sto: 1.5 }],
+    ['Knight: Twice-Struck, the count and the ending', 'foes=thknight&wait=all&emove=tnTwice', 0.2, 4.8, { kit: '61', sfrom: 0.9, sto: 3.5 }],
+    ['Lancer: Breath Lance, breathing between the bursts', 'foes=lancer&wait=all&emove=lcBreath', 0.2, 3.5, { kit: '61', sfrom: 1.2, sto: 2.9 }],
+    ['Lancer: Fire Line, watching the line run', 'foes=lancer&wait=all&emove=lcLine', 0.2, 4.0, { kit: '61', sfrom: 0.7, sto: 3.6 }],
+    ['Lancer: Skewer Toss, the draw and the slam', 'foes=lancer&wait=all&emove=lcToss', 0.2, 4.0, { kit: '61', sfrom: 0.6, sto: 2.3 }],
+    ['Lancer: Pin, the draw and the throw', 'foes=lancer&wait=all&emove=lcPin', 0.2, 2.2, { kit: '61', sfrom: 0.4, sto: 1.3 }],
+    ['Dancer: Opening Step, the baton and the snap', 'foes=stormdancer&wait=all&emove=dcStep', 0.2, 3.0, { kit: '61', sfrom: 0.75, sto: 1.9 }],
+    ['Dancer: Thrown Fan, the hand after the cord, the haul and the catch', 'foes=stormdancer&wait=all&emove=dcThrow', 0.2, 3.8, { kit: '61', sfrom: 1.0, sto: 3.4 }],
+    ['Dancer: Turn the Wind, the strokes carrying on', 'foes=stormdancer&wait=all&emove=dcTurn', 0.2, 3.5, { kit: '61', sfrom: 1.3, sto: 3.2 }],
+    ['Dancer: Needle Wind, the fan brought into line', 'foes=stormdancer&wait=all&emove=dcNeedle', 0.2, 3.9, { kit: '61', sfrom: 0.4, sto: 1.8 }],
+    ['Dancer: Thunderclap Fans, one swing and the clap', 'foes=stormdancer&wait=all&emove=dcClap', 0.2, 3.0, { kit: '61', sfrom: 1.5, sto: 2.4 }],
+    ['Dancer: Needle Rain, the draw back between flicks', 'foes=stormdancer&wait=all&emove=dcRain', 0.2, 3.8, { kit: '61', sfrom: 1.1, sto: 3.3 }],
+    ['Dancer: Kite Pass, the swing up and the cuts', 'foes=stormdancer&wait=all&emove=dcKite', 0.2, 5.6, { kit: '61', sfrom: 1.6, sto: 3.6 }],
+    ['Dancer: Cyclone Waltz, the cuts and the clap', 'foes=stormdancer&wait=all&emove=dcWaltz', 0.2, 4.8, { kit: '61', sfrom: 1.3, sto: 3.4 }],
+    ['Dancer: The Sky Opens, the waves', 'foes=stormdancer&wait=all&emove=dcSky', 0.2, 11.0, { kit: '61', sfrom: 1.6, sto: 5.0 }],
+    ['Dancer: The Sky Opens, the aim and the bolt', 'foes=stormdancer&wait=all&emove=dcSky', 0.2, 11.0, { kit: '61', sfrom: 8.6, sto: 10.0 }],
+    // (step 8) the area bosses: js/anim62-boss-a.js
+    ['Shell Beast: Shear, the coil running straight into the bite', 'foes=shellbeast&wait=all&emove=sbShear', 0.2, 6.1, { kit: '61', sfrom: 2.0, sto: 3.0 }],
+    ['Shell Beast: Shell Pound, the fast rear-ups and the low press after the smash', 'foes=shellbeast&wait=all&emove=sbPound', 0.2, 8.5, { kit: '61', sfrom: 3.9, sto: 5.0 }],
+    ['Bearer: Glacier Fall, the longer tip over the toes and the quicker fall', 'foes=bearer&wait=all&emove=fgFall', 0.2, 7.25, { kit: '61', sfrom: 2.4, sto: 3.4 }],
+    ['Bearer: Steam Cut, the coil running into each cut', 'foes=bearer&wait=all&emove=fgSteam', 0.2, 5.95, { kit: '61', sfrom: 2.4, sto: 3.9 }],
+    ['Bearer: Thaw, the last three cuts and the sweep past them', 'foes=bearer&wait=all&emove=fgThaw', 0.2, 12.6, { kit: '61', sfrom: 8.1, sto: 9.8 }],
+    ['Bearer: Boiling Point, the twist starting as the knee lands', 'foes=bearer&wait=all&emove=fgBoil', 0.2, 5.27, { kit: '61', sfrom: 1.5, sto: 3.0 }],
+    ['Nest Mother: Pounce, the rake past the hit and the crouch before the spring', 'foes=hunterNest&wait=all&emove=hnPounce', 0.2, 3.28, { kit: '61', sfrom: 0.8, sto: 2.0 }],
+    ['Nest Mother: Eye of the Storm, the banks into each rake and the flared landing', 'foes=hunterNest&wait=all&emove=hnFunnel', 0.2, 8.06, { kit: '61', sfrom: 2.0, sto: 6.2 }],
+    ['Nest Mother: The Storm Comes Down, the climb into the first yank', 'foes=hunterNest&wait=all&emove=hnStorm', 0.2, 7.46, { kit: '61', sfrom: 1.0, sto: 2.2 }],
+    ['Black Sun: Dead Men\'s Swords, the coil while the swords climb and the drop', 'foes=blackSun&wait=all&emove=blkSwords', 0.2, 7.75, { kit: '61', sfrom: 4.0, sto: 5.8 }],
+    ['Black Sun: Molten Heart, the swell through the pause between beats', 'foes=blackSun&wait=all&emove=blkHeart', 0.2, 5.16, { kit: '61', sfrom: 1.4, sto: 4.2 }],
+    ['Black Sun: Devour, the lean through the wait and the sink after', 'foes=blackSun&wait=all&emove=blkDevour', 0.2, 5.0, { kit: '61', sfrom: 1.1, sto: 4.0 }],
+    // (step 8) Sable, the Ink Master, Six-Shot, the Collector: js/anim62-boss-b.js
+    ['Sable: Twin Fang, the backhand keeps the near blade up behind her instead of through the floor', 'foes=sable&wait=all&emove=saFang', 0.2, 2.4, { kit: '61', sfrom: 1.3, sto: 1.65 }],
+    ['Sable: Pendulum, wide sweeps that carry on and draw back between calls', 'foes=sable&wait=all&emove=saPend', 0.2, 5.9, { kit: '61', sfrom: 1.8, sto: 2.8 }],
+    ['Sable: Crushing Weight, a press down on each of them instead of one held pose', 'foes=sable&wait=all&emove=saCrush', 0.2, 3.9, { kit: '61', sfrom: 1.9, sto: 2.9 }],
+    ['Sable: Hour Lock, the snap stays in front and she lifts and sinks into the pillar', 'foes=sable&wait=all&emove=saLock', 0.2, 5.4, { kit: '61', sfrom: 0.6, sto: 1.6 }],
+    ['Sable: Gravity Well, her hand draws back as the well pulls them in', 'foes=sable&wait=all&emove=saWell', 0.2, 5.7, { kit: '61', sfrom: 1.7, sto: 2.6 }],
+    ['Sable: Inversion, the stab wind-up no longer flips through the floor', 'foes=sable&wait=all&emove=saInvert', 0.2, 3.0, { kit: '61', sfrom: 1.2, sto: 1.5 }],
+    ['Ink Master: The Long Scroll, she crouches and draws the brush back on the horse', 'foes=inkmaster&wait=all&emove=ikScroll', 0.2, 11.1, { kit: '61', sfrom: 6.7, sto: 7.5 }],
+    ['Six-Shot: Close Shave, the first shot no longer jumps in two drawings', 'foes=sixshot&wait=all&emove=sxShave', 0.2, 4.9, { kit: '61', sfrom: 1.2, sto: 1.5 }],
+    ['Collector: Threshing, the spin keeps building and the cuts carry on', 'foes=collector&wait=all&emove=cqThresh', 0.2, 4.0, { kit: '61', sfrom: 0.5, sto: 1.5 }],
+    ['Collector: Every Knot, the elbow shots carry on and the last pull holds', 'foes=collector&wait=all&emove=cqKnots', 0.2, 9.3, { kit: '61', sfrom: 1.8, sto: 2.2 }],
+    ['Collector: Last Lesson, the sword turns over in 0.12 s instead of 0.02', 'foes=collector&wait=all&emove=cqLast', 0.2, 8.5, { kit: '61', sfrom: 4.1, sto: 4.5 }],
+    ['Collector: Firewood, the axe goes on down into the log', 'foes=collector&wait=all&emove=cqFirew', 0.2, 3.7, { kit: '61', sfrom: 1.5, sto: 1.9 }],
+    // (step 8) the Shrouded Man, the Saint, the One Wing: js/anim62-boss-c.js
+    ['Shrouded Man: Close the Hand, the drift over the wait and the sink', 'foes=shroud&wait=all&emove=shrHand', 0.2, 5.0, { kit: '61', sfrom: 0.5, sto: 4.2 }],
+    ['Saint: Look at Me, the passes carrying on and the sink', 'foes=saint&wait=all&emove=saiLook', 0.2, 6.5, { kit: '61', sfrom: 2.1, sto: 5.0 }],
+    ['One Wing: Shut the Moon, the shuts carrying on and the low point', 'foes=asone&wait=all&emove=asoShut', 0.2, 6.5, { kit: '61', sfrom: 1.9, sto: 5.4 }],
+    ['One Wing: Orbit, the passes with no stop between', 'foes=asone&wait=all&emove=asoOrbit', 0.2, 7.2, { kit: '61', sfrom: 2.0, sto: 5.8 }],
+    // (step 7) the people among the foes: js/anim62-foes-c.js
+    ['Foe: Ash Walker, Strike the Match (the coil runs into the cut, the sink)', 'foes=ashwalker&wait=all&emove=awMatch', 0.2, 5.0, { kit: '61', sfrom: 1.0, sto: 2.3 }],
+    ['Foe: Ash Walker, Come By (the call and the sit)', 'foes=ashwalker&wait=all&emove=awRide', 0.2, 7.0, { kit: '61', sfrom: 0.2, sto: 2.8 }],
+    ['Foe: Rod-Bearer, Call Down (the zap, the sink)', 'foes=rodbearer&wait=all&emove=rbCall', 0.2, 5.0, { kit: '61', sfrom: 1.3, sto: 2.2 }],
+    ['Foe: Rod-Bearer, Ground Fault (the bow between strikes)', 'foes=rodbearer&wait=all&emove=rbFault', 0.2, 6.0, { kit: '61', sfrom: 1.3, sto: 2.6 }],
+    ['Foe: Bell Warden, Ring Out (a new first strike)', 'foes=bwquick&wait=all&emove=bw2Ring', 0.2, 5.0, { kit: '61', sfrom: 0.5, sto: 1.2 }],
+    ['Foe: Bell Warden, Wrong Note (between the notes)', 'foes=bwquick&wait=all&emove=bw2Wrong', 0.2, 7.5, { kit: '61', sfrom: 1.8, sto: 2.9 }],
+    ['Foe: Road Ogre, Nail Driver (the club rising, the sink)', 'foes=ogre&wait=all&emove=ogDrive', 0.2, 7.0, { kit: '61', sfrom: 2.5, sto: 4.5 }],
+    ['Foe: Lamplighter, House Rules (the sweeps)', 'foes=lamplighter&wait=all&emove=wickRules', 0.2, 6.5, { kit: '61', sfrom: 2.2, sto: 3.6 }],
+    // (step 10) not attacks: the party's reactions (the slide is as it was; the poses keep moving and sink)
+    ['Party: taking hits unguarded (Road Ogre, Nail Driver): the hurt carried on, a sink, then up', 'foes=ogre&wait=all&emove=ogDrive&bot=0', 0.2, 7.0, { kit: '61', sfrom: 2.2, sto: 4.6 }],
+    ['Party: blocking (Road Ogre, Wide Swing): the block gives a little more after the blow and sinks', 'foes=ogre&wait=all&emove=ogSweep', 0.2, 5.0, { kit: '61', sfrom: 2.1, sto: 3.4 }],
+    ['Party: blocking (Golem, Haymaker)', 'foes=golem&wait=all&emove=slam', 0.2, 4.5, { kit: '61', sfrom: 1.4, sto: 2.6 }],
+    // (step 10) entrances and falls for the foes that had none
+    ['Golem: its entrance (it was just there)', 'foes=golem&wait=all&arrive=1', 0, 3.2, { kit: '61' }],
+    ['Golem: its fall (it knelt and faded)', 'foes=golem&ehp=0.001', 0, 7, { kit: '61' }],
+    ['Kite: its entrance', 'foes=kite&wait=all&arrive=1', 0, 3.2, { kit: '61' }],
+    ['Kite: its fall', 'foes=kite&ehp=0.001', 0, 7, { kit: '61' }],
+    ['Ash Walker: its entrance', 'foes=ashwalkerLit&wait=all&arrive=1', 0, 3.5, { kit: '61' }],
+    ['Ash Walker: its fall (the lit blade goes out)', 'foes=ashwalkerLit&ehp=0.001', 0, 7, { kit: '61' }],
+    ['Rod-Bearer: its entrance', 'foes=rodbearer&wait=all&arrive=1', 0, 3.5, { kit: '61' }],
+    ['Rod-Bearer: its fall', 'foes=rodbearer&ehp=0.001', 0, 7, { kit: '61' }],
+    // (step 9) the beasts
+    ['Beast: Hunter, Storm Call (moving through the wait, the sag after)', 'foes=hunter&wait=all&emove=huStorm', 0.2, 4.5, { kit: '61', sfrom: 0.6, sto: 2.4 }],
+    ['Beast: Duskwing, Gale (the carry and the drop after)', 'foes=duskwing&wait=all&emove=dwGale', 0.2, 5.5, { kit: '61', sfrom: 2.0, sto: 4.0 }],
+    ['Beast: Shellback, Shell Slam (the carry, the sink after)', 'foes=shellback&wait=all&emove=shSlam', 0.2, 4.5, { kit: '61', sfrom: 2.0, sto: 3.4 }],
+    ['Beast: Moth, Dart', 'foes=moth&wait=all&emove=lmDart', 0.2, 3.5, { kit: '61', sfrom: 0.3, sto: 1.6 }],
+    ['Beast: Boar, Frenzy (its own opening, not the one Gore has)', 'foes=tusker&wait=all&emove=frenzy', 0.2, 5.0, { kit: '61', sfrom: 0.4, sto: 2.0 }],
+    ['Beast: Rockjaw, Head Butt (the release)', 'foes=rockjaw&wait=all&emove=rjButt', 0.2, 4.0, { kit: '61', sfrom: 0.6, sto: 2.2 }],
+    // the study's open question: both sides are the rework; the right one has Ash's low landing with a higher chest and a
+    // clearer bent knee (&cfknee=1, js/anim62-ash.js)
+    ['Crossfire landing: now vs higher chest, bent knee', PAIR + 'duelist&first=hero&move=crossfire', 0.2, 25.6, { kit: 'none', newq: '&cfknee=1', oldName: 'NOW (the rework)', newName: 'IDEA: higher chest, clearer bent knee', sfrom: 18.4, sto: 19.6 }],
+  ]],
   ['Pair moves', [
     ['Firestorm (Ash + Sophie)', PAIR + 'mage&first=hero&move=firestorm', 0.2, 25.3],
     ['Crossfire (Ash + Simon)', PAIR + 'duelist&first=hero&move=crossfire', 0.2, 25.6],
@@ -64,28 +276,61 @@ const CLIPS = [
     ['The Two as One, Remote Cut', 'fight=asone&wait=all&emove=asoCut', 0.2, 5.8],
   ]],
 ];
+// (plan 62 step 11, plan 63 step 7) every move of every fighter, before plans 62 and 63 against now (tools/review62-list.js,
+// made by node tools/mkreview62.js)
+if (typeof REVIEW62 !== 'undefined') CLIPS.push(...REVIEW62);
 const Q = new URLSearchParams(location.search), sel = document.getElementById('clip'), all = [];
 for (const [grp, list] of CLIPS) { const og = document.createElement('optgroup'); og.label = grp; for (const c of list) { const o = document.createElement('option'); o.value = all.length; o.textContent = c[0]; og.appendChild(o); all.push(c); } sel.appendChild(og); }
 let spd = +(Q.get('spd') || 0.5), ready = new Set(), done = new Set(), timer = 0;
 sel.value = Q.get('clip') || 0;
 const F = { old: document.getElementById('f-old'), new: document.getElementById('f-new') }, note = document.getElementById('note');
 function paint() { for (const b of document.querySelectorAll('[data-spd]')) b.classList.toggle('on', +b.dataset.spd === spd); }
+const SC = { on: false, got: {}, u: 0, beats: null, lo: 0, hi: 0 }, ut = document.getElementById('ut');
 function load() {
   clearTimeout(timer); ready.clear(); done.clear(); paint();
-  const [, q, from, to] = all[+sel.value];
-  const ex = (document.getElementById('wide').checked ? '&pairwide=1&wide=1' : '') + (document.getElementById('hud').checked ? '' : '&hud=0');
-  note.textContent = 'loading…';
-  for (const k of ['old', 'new']) F[k].src = `film.html?${q}&from=${from}&to=${to}&show=1&spd=${spd}&lid=${k}${k === 'old' ? '&kit=old' : ''}${ex}&v=${Date.now()}`;
+  const [, q, from, to, o = {}] = all[+sel.value], kit = (document.getElementById('k62').checked && o.kit === '61') ? '62' : (o.kit || 'old');
+  document.getElementById('h-old').textContent = o.oldName || (kit === '61' ? 'BEFORE (as plan 61 left it)' : kit === '62' ? 'BEFORE (plan 62 alone, without plan 63)' : 'BEFORE');
+  document.getElementById('h-new').textContent = o.newName || 'REWORK';
+  const ex = (document.getElementById('wide').checked ? '&pairwide=1&wide=1' : '') + (document.getElementById('hud').checked ? '' : '&hud=0') + (document.getElementById('nofx').checked ? '&nofx=1' : '');
+  SC.on = document.getElementById('scrub').checked; SC.got = {}; document.getElementById('bar2').classList.toggle('on', SC.on);
+  const mode = SC.on ? `&scrub=1&every=0.01${o.sfrom != null ? '&sfrom=' + o.sfrom : ''}${o.sto != null ? '&sto=' + o.sto : ''}` : `&show=1&spd=${spd}`;
+  note.textContent = SC.on ? 'keeping a picture every 0.01 s (this takes a little while)…' : 'loading…'; ut.textContent = '';
+  for (const k of ['old', 'new']) F[k].src = `film.html?${q}&from=${from}&to=${to}${mode}&lid=${k}${k === 'old' ? (kit === 'none' ? '' : '&kit=' + kit) : (o.newq || '')}${ex}&v=${Date.now()}`;
 }
+// frame by frame: both sides show the same moment of the move's own time
+function show(u) {
+  if (!SC.got.old || !SC.got.new) return;
+  SC.u = Math.max(SC.lo, Math.min(SC.hi, +u.toFixed(3)));
+  const B = SC.beats || {}, near = Object.keys(B).find(b => Math.abs(B[b] - SC.u) < 0.006);
+  ut.textContent = `${SC.u.toFixed(2)} s into the move${near ? '  (' + near + ')' : ''}${B.contact != null ? `   hit at ${B.contact.toFixed(2)} s` : ''}`;
+  for (const k in F) F[k].contentWindow.postMessage({ scrub: SC.u, dot: document.getElementById('dot').checked, path: document.getElementById('path').checked }, '*');
+}
+document.getElementById('back').onclick = () => show(SC.u - 0.01);
+document.getElementById('fwd').onclick = () => show(SC.u + 0.01);
+for (const b of document.querySelectorAll('[data-beat]')) b.onclick = () => { if (SC.beats && SC.beats[b.dataset.beat] != null) show(SC.beats[b.dataset.beat]); };
+document.getElementById('dot').onchange = document.getElementById('path').onchange = () => show(SC.u);
+addEventListener('keydown', e => { if (!SC.on) return; if (e.key === 'ArrowLeft') { show(SC.u - 0.01); e.preventDefault(); } if (e.key === 'ArrowRight') { show(SC.u + 0.01); e.preventDefault(); } });
 addEventListener('message', e => {
   const d = e.data; if (!d || !d.film) return;
   if (d.film === 'ready') { ready.add(d.id); if (ready.size === 2) { note.textContent = 'playing'; for (const k in F) F[k].contentWindow.postMessage('go', '*'); } }
+  if (d.film === 'scrub') {
+    SC.got[d.id] = d;
+    if (SC.got.old && SC.got.new) {
+      const a = SC.got.old, b = SC.got.new;
+      if (!a.found || !b.found) { note.textContent = 'the move did not come up in one of the films'; return; }
+      SC.lo = Math.max(a.u0, b.u0); SC.hi = Math.min(a.u1, b.u1); SC.beats = b.beats || a.beats;
+      note.textContent = `${Math.min(a.n, b.n)} pictures each, ${SC.lo.toFixed(2)} to ${SC.hi.toFixed(2)} s of the move: arrows or the buttons to step`;
+      show(SC.beats && SC.beats.contact >= SC.lo && SC.beats.contact <= SC.hi ? SC.beats.contact : SC.lo);
+    }
+  }
+  if (d.film === 'done' && SC.on) return;
   if (d.film === 'done') { done.add(d.id); if (done.size === 2) { note.textContent = 'again in a moment…'; timer = setTimeout(load, 1200); } }
 });
 for (const b of document.querySelectorAll('[data-spd]')) b.onclick = () => { spd = +b.dataset.spd; load(); };
 document.getElementById('lay').onclick = e => { const w = document.getElementById('wrap'); w.classList.toggle('stack'); e.target.textContent = w.classList.contains('stack') ? 'Side by side' : 'Stack them'; };
 sel.onchange = load; document.getElementById('again').onclick = load;
 document.getElementById('wide').onchange = load; document.getElementById('hud').onchange = load;
+document.getElementById('nofx').onchange = load; document.getElementById('k62').onchange = load; document.getElementById('scrub').onchange = load;
 if (innerHeight > innerWidth * 0.9 || Q.get('stack')) document.getElementById('lay').click();
 load();
 </script>

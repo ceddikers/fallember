@@ -218,7 +218,8 @@ if (typeof ANIM59 !== 'undefined' && ANIM59) (() => {
     if (slam) slam.keys = slam.keys.map(k => k[1] === 'ulCall2' && k[2] < 0.13 ? [k[0], k[1], 0.13, ...k.slice(3)] : k);
   }
   const want = (who, pose) => who === 'archer' ? (/oose/.test(pose) ? 0 : 0.09) : who === 'duelist' ? 0.1 : who === 'hero' ? 0.11 : 0.08;
-  const party = m => m.pair && !m.pair.foe;
+  // (plan 62) Crossfire's rework (pair.weighted) is timed by hand on one clock for both of them: it is left as it is
+  const party = m => m.pair && !m.pair.foe && !m.pair.weighted;
   for (const who of ['hero', 'mage', 'duelist', 'archer', 'healer']) castRetime(who, { pairs: true, skip: m => !party(m), want: (b, k) => want(who, k[1]) });
   // (plan 61) a few partner tracks had a key timed before the one listed ahead of it (Sunfall, Dawnbreak, Arrowstep,
   // Rime Spiral, Tide Hymn), which snapped to it. Kept in the order they were written, each now comes just after the

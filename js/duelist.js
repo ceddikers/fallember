@@ -350,11 +350,21 @@ function duelRig(p) {
   return G;
 }
 // (the point never goes into the floor: a blade angled down past it is lifted until its tip clears)
-const duelAng = (G, p) => {
+// (plan 62, step 10) under ANIM62 a blade near straight down turns through it, shortened so its point stays on the floor,
+// instead of flipping from one side to the other in one frame (his hurt and knock-out swung the rapier through straight
+// down and it jumped 50 px: the rival's fix, js/cast.js castFloorTurn, in a narrow band as Sable's)
+const DUEL_TURN_W = 12;
+const duelTurn = (G, p) => {
   let ang = p.wa; const need = (-1.5 - G.hand.y) / DUEL_BLADE;
-  if (Math.sin(ang * D2R) > need) { const lim = Math.asin(clamp(need, -1, 1)) / D2R; ang = Math.cos(ang * D2R) >= 0 ? lim : 180 - lim; }
-  return ang;
+  if (Math.sin(ang * D2R) > need) {
+    if (typeof ANIM62 !== 'undefined' && ANIM62 && need > 0.05) return castFloorTurn(ang, need, DUEL_TURN_W);
+    const lim = Math.asin(clamp(need, -1, 1)) / D2R; ang = Math.cos(ang * D2R) >= 0 ? lim : 180 - lim;
+  }
+  return { a: ang, s: 1 };
 };
+const duelAng = (G, p) => duelTurn(G, p).a;
+// the blade's points, shortened with the turn (castAt's along-the-blade distance scaled)
+const duelAt = (G, p) => { const T = duelTurn(G, p), at = castAt(G.hand, T.a); return T.s === 1 ? at : (k, q) => at(k > 0 ? k * T.s : k, q); };
 // (plan 42) his deep turned-back cuffs, a silver edge; and the silver studs up the front of his boots
 const dLerp = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) });
 function duelCuff(e, h, W, R) {
@@ -367,7 +377,7 @@ function duelStuds(L, R) {
 }
 // (v0.70.7) the hero's sword when he holds it (Crossfire): its length and tones
 const DUEL_HSWL = 21, DUEL_HSW = { steel: ramp('#a8a4b8'), gold: ramp('#c08a3a'), grip: solid('#3a2418') };
-const duelBlade = (G, p) => { const at = castAt(G.hand, duelAng(G, p)); return [at(1.5), at(DUEL_BLADE)]; };
+const duelBlade = (G, p) => { const at = duelAt(G, p); return [at(1.5), at(DUEL_BLADE)]; };
 
 ART.duelist = {
   rest: 'idle',
@@ -421,7 +431,7 @@ ART.duelist = {
     prDot(B[B.length - 1], R.violet.l); prDot({ x: B[B.length - 1].x, y: B[B.length - 1].y + 1 }, R.violet.m);
     castHead(DUEL, G, DUEL.head[o.bare ? 'bare' : 'masked'], ch, p.tip);
     // the rapier: a long thin blade with a violet edge and a pale core, a silver cup and a bar across it
-    const at = castAt(G.hand, duelAng(G, p));
+    const at = duelAt(G, p);
     const RL = Looks.of('duelist') || WEAPON_LOOKS.duelNone;
     if (!o.noBlade) lookRapier(at, RL);          // (v0.41.0) the rapier he wears (js/weapons.js)
     // (plan 42) the grip out the back of his fist, violet-wound, and the pommel in the hilt's metal

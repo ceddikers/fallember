@@ -1,0 +1,236 @@
+who,art,move,name,role,lead,hits_s,c1_still_s,c1,c2_release_s,c2_gap_s,c2,c3_carry,c3,c4_same_path_as,c4_jumps,c4_reversals,c4,c5_bottom,c5,fails,note
+shellbeast,shellbeast,sbShear,Shear,boss,beak,2.5,0.12,ok,0.24,0,FAIL,16.5,ok,,0,0,ok,2.1,ok,2,
+shellbeast,shellbeast,sbSnap,Snapjaw,boss,beak,2.3 2.78 3.55,0.12,ok,0.13 0.2 0.22,0.03 0 0,FAIL,14 13.5 7.1,ok,,0,0,ok,2.1,ok,2,
+shellbeast,shellbeast,sbWheel,Tail wheel,boss,beak,2.35,0.23,ok,0.24,0,FAIL,26.8,ok,,0,1,FAIL,2.1,ok,2 4,
+shellbeast,shellbeast,sbWheelR,Tail wheel (back),boss,beak,2.95,0.33,FAIL,0.16,0,ok,15.5,ok,,0,1,FAIL,2.1,ok,1 4,still 2.47-2.80 s
+shellbeast,shellbeast,sbBrine,Brine shot,boss,beak,3.6,0.18,ok,0.24,0,FAIL,6.2,ok,,0,0,ok,0,FAIL,2 5,
+shellbeast,shellbeast,sbSpin,Maelstrom,boss,beak,3.6,0,ok,0.08,0,FAIL,72.9,ok,,0,0,ok,1.6,ok,2,
+shellbeast,shellbeast,sbPlate,Plate up,boss,beak,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+shellbeast,shellbeast,sbTideUp,Tidebreak (rising),boss,beak,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+shellbeast,shellbeast,sbTideFall,Tidebreak,boss,beak,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+shellbeast,shellbeast,sbPounce,Pounce,boss,beak,0.86 1.5,0.1,ok,0.08 0.12,0 0,FAIL,11.4 10.7,ok,,0,0,ok,2,ok,2,
+shellbeast,shellbeast,sbPound,Shell Pound,boss,beak,2.45 3 4.1 4.38,0.15,ok,0.2 0.17 0.24 0.12,0 0 0 0.01,FAIL,9.9 6.6 82.7 4.8,ok,,0,1,FAIL,1.3,FAIL,2 4 5,
+shellbeast,shellbeast,sbCall,Call the Tide,boss,beak,4.3 4.8 5.3,0.19,ok,0.12 0.12 0.12,0.02 0.02 0.02,ok,28.4 28.4 28.4,ok,,0,0,ok,-0.1,FAIL,5,
+shellbeast,shellbeast,sbEbb,The Sea Goes Out,boss,beak,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+shellbeast,shellbeast,sbRight,Right Itself,boss,beak,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+shellbeast,shellbeast,sbDeep2,Deepwake,boss,beak,4.6 5.15 5.7 7.2,0.19,ok,0.11 0.11 0.11 0.12,0.01 0.01 0.01 0,ok,22.2 22.2 25.2 9.2,ok,,0,0,ok,1.4,FAIL,5,
+bearer,bearerGC,fgFall,Glacier Fall,boss,sword point,3,0.05,ok,0.26,0,FAIL,23,ok,,0,1,FAIL,1.8,ok,2 4,
+bearer,bearerGC,fgBreak,Mere Breaker,boss,sword point,2.4 2.9 3.4,0.12,ok,0.13 0.13 0.13,0.01 0.01 0.01,ok,7.3 15.7 7.3,ok,,0,0,ok,-0.1,FAIL,5,
+bearer,bearerGC,fgMirror,Reflection Cut,boss,sword point,2.9,1.15,FAIL,0.05,1.35,FAIL,0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 1.70-2.85 s
+bearer,bearerGC,fgCrown,Frost Crown,boss,sword point,2.6 3.15 3.7,0.1,ok,0.25 0.25 0.25,0 0 0,FAIL,32.1 64 31.1,ok,,0,0,ok,0,FAIL,2 5,
+bearer,bearerGC,fgCoffin,Coffin,boss,sword point,2.75,0.24,ok,0.5,0.02,FAIL,1.7,FAIL,,0,0,ok,0,FAIL,2 3 5,
+bearer,bearerGC,fgGive,The Mere Gives Way,boss,sword point,5.2 5.75 6.3,0.5,FAIL,0.1 0.1 0.1,0.02 0.02 0.02,ok,3.6 3.6 3.8,ok,,0,0,ok,-0.2,FAIL,1 5,still 4.62-5.12 s
+bearer,bearerGC,fgLunge,Silt Lunge,boss,sword point,1.85,0.27,ok,0.08,0.22,FAIL,15.6,ok,,0,0,ok,2.2,ok,2,
+bearer,bearerGC,fgCalm,Dead Calm,boss,sword point,2.6 3.9,0.99,FAIL,0.05 0.05,0.07 0.07,FAIL,11.6 18.4,ok,,0,0,ok,0,FAIL,1 2 5,still 1.41-2.40 s
+bearer,bearerGC,fgAnchor,Anchor,boss,sword point,2.85,0.38,FAIL,0.06,0.36,FAIL,12.4,ok,,0,0,ok,9.8,ok,1 2,still 2.42-2.80 s
+bearer,bearerGC,fgWake,The Ember Wakes,boss,sword point,4 4.5 5,0.12,ok,0.12 0.12 0.12,0.02 0.02 0.02,ok,22.6 20.2 22.6,ok,,0,0,ok,0,FAIL,5,
+bearer,bearerGC,fgSteam,Steam Cut,boss,sword point,2.75 3.4,0.3,FAIL,0.06 0.06,0.24 0.2,FAIL,9.8 26.3,ok,,0,0,ok,0.5,FAIL,1 2 5,still 2.39-2.69 s
+bearer,bearerGC,fgThaw,Thaw,boss,sword point,3.4 3.9 4.4 4.9 5.4 5.9 6.4 6.9 7.4 8.4 8.9 9.4,0.2,ok,0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.05 0.05 0.05,0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.09 0.09 0.09,FAIL,24.3 87.8 61.2 27.4 85.4 65.5 24.3 87.8 61.2 0.1 0.1 5.2,FAIL,,0,0,ok,15.4,ok,2 3,
+bearer,bearerGC,fgBoil,Boiling Point,boss,sword point,2.9 3.4 3.9,0.3,FAIL,0.1 0.1 0.1,0.02 0.02 0.02,ok,6.4 6.4 6.4,ok,,0,0,ok,-0.2,FAIL,1 5,still 1.70-2.00 s
+bearer,bearerGC,fgForm,The Last Form,boss,sword point,2.2 3 3.8 4.2 5,0.28,ok,0.06 0.06 0.06 0.06 0.12,0.04 0.07 0.03 0.01 0.02,FAIL,10.2 24 10.9 95.6 4.5,ok,,0,0,ok,0,FAIL,2 5,
+sable,sableGC,saFang,Twin Fang,common,near blade point,1.05 1.5,0.37,FAIL,0.12 0.1,0 0,ok,1.2 1.9,FAIL,saRewind saDelay,1,0,FAIL,0,FAIL,1 3 4 5,still 0.23-0.60 s
+sable,sableGC,saFang2,Twin Fang,common,near blade point,1.05 1.52,0.37,FAIL,0.12 0.1,0 0,ok,0.6 2.2,FAIL,,1,0,FAIL,0,FAIL,1 3 4 5,still 0.23-0.60 s
+sable,sableGC,saReturn,Void Return,common,near blade point,1,0.91,FAIL,0.08,0.04,FAIL,0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still -0.10-0.81 s
+sable,sableGC,saRift,Rift Fang,common,near blade point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+sable,sableGC,saPull,Undertow,common,near blade point,1.3 1.92,0.35,FAIL,0.12 0.12,0.12 0.2,FAIL,1.2 0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 0.28-0.63 s
+sable,sableGC,saSpear,Void Spear,common,near blade point,2.02,0.52,FAIL,0.1,0.18,FAIL,0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 0.83-1.35 s
+sable,sableGC,saStop,Stopped Second,common,near blade point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+sable,sableGC,saRewind,Second Hand,common,near blade point,1.05 2.05 2.4 2.72,0.44,FAIL,0.12 0.12 0.06 0.06,0 0.18 0.04 0.04,FAIL,1.2 1.2 0.6 2.2,FAIL,saFang saDelay,0,0,FAIL,0,FAIL,1 2 3 4 5,still 1.20-1.64 s
+sable,sableGC,saInvert,Inversion,common,near blade point,1.4 2.05,0.44,FAIL,0.12 0.12,0.18 0.23,FAIL,0 0,FAIL,,1,1,FAIL,0,FAIL,1 2 3 4 5,still 0.56-1.00 s
+sable,sableGC,saCrush,Crushing Weight,common,near blade point,1.9,1.1,FAIL,0.1,0.04,FAIL,0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 0.70-1.80 s
+sable,sableGC,saHorizon,Event Horizon,common,near blade point,2.2 2.5 2.8 3.1 3.4 3.7 4 4.3,1.08,FAIL,0.12 0.12 0.12 0.12 0.12 0.12 0.12 0.12,0.58 0.18 0.18 0.18 0.18 0.18 0.18 0.18,FAIL,0 0 0 0 0 0 0 0,FAIL,,1,0,FAIL,0,FAIL,1 2 3 4 5,still 1.01-2.09 s
+sable,sableGC,saLock,Hour Lock,common,near blade point,2.42 2.95 3.2 3.45 3.7 4.3,0.46,FAIL,0.12 0.08 0.08 0.08 0.08 0.12,0.18 0.3 0.17 0.17 0.17 0.13,FAIL,1.2 0 0 0 0 0.6,FAIL,saOrbit,1,0,FAIL,0,FAIL,1 2 3 4 5,still 1.22-1.68 s
+sable,sableGC,saDial,Twelve O'Clock,common,near blade point,1.6 1.86 2.1 2.32 2.52 2.71 3.31,0.9,FAIL,0.1 0.1 0.1 0.1 0.1 0.1 0.12,0.88 0.16 0.14 0.12 0.1 0.09 0.2,FAIL,0 0 0.6 0.6 2.1 0 1.8,FAIL,,1,0,FAIL,0,FAIL,1 2 3 4 5,still 0.60-1.50 s
+sable,sableGC,saOrbit,Orbit,common,near blade point,1.5 2.1 2.6 3.12,0.59,FAIL,0.12 0.12 0.12 0.12,0.12 0.12 0.08 0.14,FAIL,1.2 0.6 1.2 0,FAIL,saLock,1,0,FAIL,0,FAIL,1 2 3 4 5,still 0.58-1.17 s
+sable,sableGC,saWell,Gravity Well,common,near blade point,2.4 2.6 2.8 3 3.2 3.8,0.72,FAIL,0.1 0.1 0.1 0.1 0.1 0.12,0.6 0.1 0.1 0.1 0.1 0.18,FAIL,1 1 0.9 1 0 0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 1.58-2.30 s
+sable,sableGC,saDelay,Delayed Hour,common,near blade point,1.05 2.2 2.75 3.25,0.37,FAIL,0.12 0.12 0.08 0.08,0 0.18 0.47 0.42,FAIL,1.2 0 0 0,FAIL,saFang saRewind,1,0,FAIL,0,FAIL,1 2 3 4 5,still 0.23-0.60 s
+sable,sableGC,saPend,Pendulum,common,near blade point,1.8 2.8 3.8 4.8,1.06,FAIL,0.14 0.14 0.14 0.14,1.04 0.86 0.86 0.86,FAIL,0 0 0 4.2,FAIL,,1,0,FAIL,0,FAIL,1 2 3 4 5,still 0.61-1.67 s
+sable,sableGC,saSeam,World's Seam,common,near blade point,4.9 5.6 6.3 7 7.8 8.5 9.2 10.4 11.7 12.3 12.9 13.5 14.1,1.09,FAIL,0.12 0.12 0.12 0.12 0.12 0.12 0.12 0.12 0.06 0.06 0.06 0.06 0.06,0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.48 1.24 0.54 0.54 0.54 0.54,FAIL,0 0 0 0 0 0 0 0 0 0 0 0 0,FAIL,saWorld,1,0,FAIL,2,ok,1 2 3 4,still 10.55-11.64 s
+sable,sableGC,saWorld,The Other Side,common,near blade point,4.3,0.56,FAIL,0.12,0.33,FAIL,0,FAIL,saSeam,0,0,FAIL,0,FAIL,1 2 3 4 5,still 3.10-3.66 s
+inkmaster,inkmaster,ikBroad,Broad Stroke,common,brush tip,1.96,0.19,ok,0.17,0.01,ok,74.2,ok,,0,0,ok,-0.4,FAIL,5,
+inkmaster,inkmaster,ikTiger,Tiger,common,brush tip,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+inkmaster,inkmaster,ikCrane,Crane,common,brush tip,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+inkmaster,inkmaster,ikCarp,Carp,common,brush tip,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+inkmaster,inkmaster,ikRain,Ink Rain,common,brush tip,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+inkmaster,inkmaster,ikSign,The Seal,common,brush tip,2.7,0.38,FAIL,0.1,0.04,FAIL,1.9,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 2.08-2.46 s
+inkmaster,inkmaster,ikBlank,Nothing Wet,common,brush tip,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+inkmaster,inkmaster,ikScroll,The Long Scroll,common,brush tip,7.5,0.69,FAIL,0.12,0,ok,60.4,ok,,0,0,ok,-0.1,FAIL,1 5,still 6.30-6.99 s
+inkmaster,inkmaster,ikCoat,Second Coat,common,brush tip,3.28,0.62,FAIL,0.1,0.12,FAIL,43.4,ok,,0,0,ok,1,FAIL,1 2 5,still 2.26-2.88 s
+sixshot,sixshot,sxOne,One Shot,common,gun muzzle,1,1.02,FAIL,0.1,0,ok,0,FAIL,sxTwo sxThree,0,0,FAIL,0,FAIL,1 3 4 5,still -0.10-0.92 s
+sixshot,sixshot,sxTwo,Two Shots,common,gun muzzle,1,1.02,FAIL,0.1,0,ok,0,FAIL,sxOne sxThree,0,0,FAIL,0,FAIL,1 3 4 5,still -0.10-0.92 s
+sixshot,sixshot,sxThree,Three Shots,common,gun muzzle,1,1.02,FAIL,0.1,0,ok,0,FAIL,sxOne sxTwo,0,0,FAIL,0,FAIL,1 3 4 5,still -0.10-0.92 s
+sixshot,sixshot,sxSmoke,Smoke,common,gun muzzle,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+sixshot,sixshot,sxBlank,One Shot,common,gun muzzle,1.96,0.25,ok,0.1,0.04,FAIL,3.1,ok,,0,0,ok,5,ok,2,
+sixshot,sixshot,sxShave,Close Shave,common,gun muzzle,1.4 2.02 2.78,0.18,ok,0.08 0.11 0.1,0.03 0 0.02,FAIL,3.8 2.3 18.4,ok,,0,0,ok,3,ok,2,
+sixshot,sixshot,sxTail,Coat Tail,common,gun muzzle,1.98 2.7,0.22,ok,0.11 0.13,0 0,ok,2.3 3.2,ok,,0,0,ok,-0.1,FAIL,5,
+sixshot,sixshot,sxCoins,Two for One,common,gun muzzle,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+sixshot,sixshot,sxReload,Reload,common,gun muzzle,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+sixshot,sixshot,sxBow,Take a Bow,common,gun muzzle,1.5,1.11,FAIL,0.1,0,ok,0,FAIL,,0,0,ok,0,FAIL,1 3 5,still 0.31-1.42 s
+sixshot,sixshot,sxJam,One Shot,common,gun muzzle,2.7,1.11,FAIL,0.1,0,ok,0,FAIL,,0,0,ok,0,FAIL,1 3 5,still 1.51-2.62 s
+sixshot,sixshot,sxPinch,Light Fingers,common,gun muzzle,1.2,0.07,ok,0.1,0,ok,3.6,ok,,0,0,ok,4,ok,,
+sixshot,sixshot,sxDrink,Reload,common,gun muzzle,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+sixshot,sixshot,sxChange,Loose Change,common,gun muzzle,1.9,1.12,FAIL,0.1,0,ok,0,FAIL,,0,0,ok,0,FAIL,1 3 5,still 0.70-1.82 s
+sixshot,sixshot,sxFan,Fan the Hammer,common,gun muzzle,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+sixshot,sixshot,sxNoon,High Noon,common,gun muzzle,5 8,1.13,FAIL,0.1 0.1,0 2.9,FAIL,0 0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 6.80-7.93 s
+collector,collector,cqReap,Reaping Turn,common,weapon head,1.4 2.2,0.24,ok,0.22 0.14,0 0,FAIL,71.9 5.7,ok,,0,0,ok,2,ok,2,
+collector,collector,cqGate,Gate Bar,common,weapon head,1.3 1.95 2.6 3.35,0.24,ok,0.14 0.14 0.14 0.14,0 0.02 0.02 0,ok,4.8 6.2 3.4 6.7,ok,,0,0,ok,1,FAIL,5,
+collector,collector,cqPost,Swing the Post,common,weapon head,1.5 2.2 3.1,0.34,FAIL,0.14 0.14 0.14,0.02 0.02 0,ok,0 0 93.2,FAIL,cqPlate cqCoil,0,0,FAIL,0,FAIL,1 3 4 5,still 1.75-2.09 s
+collector,collector,cqWheel,Mountain Wheel,common,weapon head,3.9 4.68 5.34 6.69,0.5,FAIL,0.14 0.14 0.14 0.14,0 0 0 0,ok,2.5 16.3 4.9 2.6,ok,,0,0,ok,2,ok,1,still 3.27-3.77 s
+collector,collector,cqLong,Long Reach,common,weapon head,1.7,0.16,ok,0.24,0.03,FAIL,19.1,ok,cqCast,0,0,FAIL,4,ok,2 4,
+collector,collector,cqWrap,Wrap,common,weapon head,1.9 2.7,0.18,ok,0.133 0.14,0 0.04,FAIL,4.1 5.8,ok,,0,0,ok,1,FAIL,2 5,
+collector,collector,cqSkip,Skipping Stone,common,weapon head,1.4 2.05 2.7,0.31,FAIL,0.18 0.18 0.18,0.02 0.02 0.02,ok,0 0 0,FAIL,,0,0,ok,8,ok,1 3,still 0.42-0.73 s
+collector,collector,cqKnots,Every Knot,common,weapon head,1.95 2.87 3.79 4.71 5.63 7.28 7.281,0.15,ok,0.1 0.1 0.1 0.1 0.1 0.3 -0.199,0 0 0 0 0 0.04 0,FAIL,0 0 0 0 0 3.8 3.8,FAIL,cqGlide,0,0,FAIL,1,FAIL,2 3 4 5,
+collector,collector,cqWall,Wall Walk,common,weapon head,1.8 2.5,0.73,FAIL,0.14 0.14,0 0,ok,29.3 2.5,ok,,0,0,ok,2,ok,1,still 0.61-1.34 s
+collector,collector,cqPlate,Spinning Plate,common,weapon head,3.7,0.4,FAIL,0.1,0,ok,0,FAIL,cqPost,0,0,FAIL,0,FAIL,1 3 4 5,still 2.50-2.90 s
+collector,collector,cqRoof,Under the Roof,common,weapon head,1.6 2.5,0.74,FAIL,0.14 0.14,0.06 0.04,FAIL,2.5 48.4,ok,,0,0,ok,3,ok,1 2,still 0.52-1.26 s
+collector,collector,cqHill,Downhill,common,weapon head,3.6 4.15 4.7 5.7 6.5,0.44,FAIL,0.14 0.14 0.14 0.36 0.14,0.04 0.02 0.02 0.08 0,FAIL,101.2 99.5 101.2 0 7,FAIL,,0,0,ok,3,ok,1 2 3,still 2.83-3.27 s
+collector,collector,cqCast,Cast,common,weapon head,1.5 2.2,0.14,ok,0.3 0.14,0.06 0.02,FAIL,14.5 40.7,ok,cqLong,0,0,FAIL,-0.1,FAIL,2 4 5,
+collector,collector,cqShear,Shears,common,weapon head,1.3 1.75 2.6,0.59,FAIL,0.14 0.14 0.14,0.02 0.01 0.02,ok,0 0 55.1,FAIL,,0,0,ok,-0.1,FAIL,1 3 5,still 0.19-0.78 s
+collector,collector,cqThresh,Threshing,common,weapon head,1.3 1.85 2.4,0.77,FAIL,0.14 0.14 0.14,0.02 0.02 0.02,ok,0 0 0,FAIL,cqGlide cqFlight,0,0,FAIL,0,FAIL,1 3 4 5,still 0.23-1.00 s
+collector,collector,cqSling,Slingshot,common,weapon head,8,0.28,ok,0.14,0.02,ok,54.5,ok,,0,0,ok,-0.1,FAIL,5,
+collector,collector,cqPitch,Pitch,common,weapon head,1.4 2.4,0.45,FAIL,0.14 0.2,0.02 0.04,FAIL,32 0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 0.24-0.69 s
+collector,collector,cqFurrow,Furrow,common,weapon head,1.5 2.05 2.6,0.33,FAIL,0.14 0.14 0.14,0 0 0,ok,55.6 55.6 44.8,ok,,0,0,ok,-0.2,FAIL,1 5,still 0.54-0.87 s
+collector,collector,cqPin,Pin,common,weapon head,1.2 2.2 2.9,0.31,FAIL,0.14 0.14 0.14,0.02 0.16 0,FAIL,0 0 46.5,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 0.75-1.06 s
+collector,collector,cqHay,Hay Day,common,weapon head,1.6 3.55 6.35 6.351,0.84,FAIL,0.14 0.14 0.14 -0.199,0.04 0.06 0.02 0,FAIL,59.1 66.1 86.9 86.9,ok,,0,0,ok,0,FAIL,1 2 5,still 2.35-3.19 s
+collector,collector,cqEnds,Long and Short,common,weapon head,1.2 1.55 2.5,0.3,FAIL,0.14 0.127 0.14,0 0 0,ok,0 0 17.2,FAIL,,0,0,ok,-0.1,FAIL,1 3 5,still 1.93-2.23 s
+collector,collector,cqPole,Top of the Post,common,weapon head,1.8 2.4 3,0.18,ok,0.14 0.14 0.14,0.12 0.1 0.1,FAIL,0 0 0,FAIL,cqFirew,0,0,FAIL,6,ok,2 3 4,
+collector,collector,cqLeave,Leave It Standing,common,weapon head,1.6 2.5,0.44,FAIL,0.14 0.14,0.04 0,FAIL,14.9 6.3,ok,,0,0,ok,0,FAIL,1 2 5,still 0.83-1.27 s
+collector,collector,cqThree,Three Pieces,common,weapon head,2.2 2.75 3.3 3.85 4.4 4.95 6.15 6.151,0.35,FAIL,0.14 0.14 0.14 0.14 0.14 0.14 0.133 -0.199,0.02 0.02 0.02 0.02 0.02 0.02 0 0,FAIL,0 0 0 0 0 0 0.8 0.8,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 1.73-2.08 s
+collector,collector,cqAnswer,Seen It,common,weapon head,0.95,0.14,ok,0.14,0.04,FAIL,17.2,ok,,0,0,ok,-0.2,FAIL,2 5,
+collector,collector,cqTimber,Timber,common,weapon head,2.3,0.29,ok,0.14,0,ok,5.3,ok,,0,0,ok,2,ok,,
+collector,collector,cqFirew,Firewood,common,weapon head,1.7 2.3,0.23,ok,0.3 0.3,0.06 0.2,FAIL,0 0,FAIL,cqPole cqStone cqCoil,0,0,FAIL,0,FAIL,2 3 4 5,
+collector,collector,cqShort,Short Grip,common,weapon head,1.1 1.4 1.7 2.8,0.26,ok,0.14 0.1 0.1 0.14,0 0 0 0,ok,0 0 0 79,FAIL,,0,0,ok,-0.2,FAIL,3 5,
+collector,collector,cqStone,The Tall Stone,common,weapon head,2.3 3.2 4.1 5.9 7.5,0.65,FAIL,0.18 0.18 0.18 0.4 0.14,0.02 0.02 0.02 0.1 0,FAIL,0 0 0 0 5.3,FAIL,cqFirew cqCoil cqFlight,0,0,FAIL,2,ok,1 2 3 4,still 6.30-6.95 s
+collector,collector,cqCracks,Three Cracks,common,weapon head,1.3 1.9 2.35,0.16,ok,0.08 0.08 0.06,0 0 0,FAIL,0 0 0,FAIL,,0,0,ok,0,FAIL,2 3 5,
+collector,collector,cqJump,Skipping Rope,common,weapon head,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+collector,collector,cqWay,The Long Way,common,weapon head,2 2.8,0.33,FAIL,0.14 0.14,0 0.02,ok,13.3 12.4,ok,,0,0,ok,-0.1,FAIL,1 5,still 0.82-1.15 s
+collector,collector,cqCoil,Coil,common,weapon head,2.6 3.2 3.8 4.4 5 6.3 6.301,0.97,FAIL,0.26 0.26 0.26 0.26 0.26 0.14 -0.199,0.04 0.04 0.04 0.04 0.04 0.06 0,FAIL,0 0 0 0 0 12 12,FAIL,cqPost cqFirew cqStone cqFlight,0,0,FAIL,0,FAIL,1 2 3 4 5,still 1.41-2.38 s
+collector,collector,cqFirst,First Lesson,common,weapon head,1.1 1.45 1.8,0.29,ok,0.14 0.14 0.14,0 0.01 0.01,ok,60.7 52.5 17.1,ok,cqSecond,0,0,FAIL,-0.1,FAIL,4 5,
+collector,collector,cqSecond,Second Lesson,common,weapon head,1.1 1.45 1.8,0.29,ok,0.14 0.14 0.14,0 0.01 0.01,ok,60.7 52.5 17.1,ok,cqFirst,0,0,FAIL,-0.1,FAIL,4 5,
+collector,collector,cqLast,Last Lesson,common,weapon head,2.8 3.5 4.2 4.9,0.18,ok,0.14 0.14 0.14 0.14,0 0 0 0,ok,0 0 54 4.2,FAIL,,0,1,FAIL,0,FAIL,3 4 5,
+collector,collector,cqFire,Borrowed Fire,common,weapon head,2.2,0.65,FAIL,0.14,0,ok,2.8,ok,,0,0,ok,0,FAIL,1 5,still 1.01-1.66 s
+collector,collector,cqGlide,Borrowed Step,common,weapon head,2 2.7,0.14,ok,0.14 0.14,0.12 0,FAIL,3 31.1,ok,cqKnots cqThresh,0,0,FAIL,-0.2,FAIL,2 4 5,
+collector,collector,cqFlight,Borrowed Flight,common,weapon head,2.9,0.87,FAIL,0.5,0.1,FAIL,0,FAIL,cqThresh cqStone cqCoil,0,0,FAIL,8,ok,1 2 3 4,still 1.73-2.60 s
+collector,collector,cqNine,Nine Rack,common,weapon head,3.5 4.4 5.4 6.5 7.25 8.6 15.2 15.201,0.38,FAIL,0.14 0.06 0.14 0.14 0.14 0.14 0.14 -0.199,0 0 0.01 0.02 0.02 0.06 0.02 0,FAIL,14.7 0 5.3 32.1 72.7 25.2 6.9 6.9,FAIL,,0,0,ok,3,ok,1 2 3,still 14.00-14.38 s
+shroud,shroud,shrWalk,Passes By,common,sword point,3.2,0.2,ok,0.07,0.11,FAIL,0,FAIL,,0,0,ok,8,ok,2 3,
+shroud,shroud,shrReach,Long Reach,common,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+shroud,shroud,shrHand,Close the Hand,common,sword point,1.5 1.92 2.34 2.76 3.18,0.81,FAIL,0.13 0.13 0.13 0.13 0.1,0.01 0.01 0.01 0.01 0.04,FAIL,0 0 0 0 0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 0.64-1.45 s
+shroud,shroud,shrWhich,Which One,common,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+shroud,shroud,shrStar,Star in the Hand,common,sword point,2.06,0.3,FAIL,0.1,0,ok,4.3,ok,,0,0,ok,1,FAIL,1 5,still 1.38-1.68 s
+shroud,shroud,shrDark,Between the Stars,common,sword point,2.2 3.15 4.1,0.36,FAIL,0.11 0.11 0.11,0 0 0,ok,3.7 121.7 3.7,ok,,0,0,ok,5,ok,1,still 1.01-1.37 s
+shroud,shroud,shrAnswer,The Answer,common,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+shroud,shroud,shrWing,"""Enough.""",common,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+shroud,shroud,shrNight,Night Falls,common,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+shroud,shroud,shrTwice,Twice,common,sword point,2.3 4.1,0.38,FAIL,0.15 0.15,0 0,ok,3.7 121.7,ok,,0,0,ok,2,ok,1,still 2.90-3.28 s
+shroud,shroud,shrLow,Low Pass,common,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+shroud,shroud,shrLast,The Last Star,common,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+saint,saint,saiWheel,Moonwheel,common,blade hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+saint,saint,saiCradle,Cradle,common,blade hand,1.6 2.26 2.92 3.85,0.69,FAIL,0.56 0.56 0.56 0.14,0.06 0.1 0.1 0.16,FAIL,0 0 0.2 0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 0.51-1.20 s
+saint,saint,saiShade,Your Shadow,common,blade hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+saint,saint,saiWater,Still Water,common,blade hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+saint,saint,saiLend,Wear This,common,blade hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+saint,saint,saiGive,Give It Back,common,blade hand,2.9,1.02,FAIL,0.1,0,ok,0,FAIL,,0,0,ok,0,FAIL,1 3 5,still 1.70-2.72 s
+saint,saint,saiEyes,Eyes Open,common,blade hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+saint,saint,saiMoon,Moonfall,common,blade hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+saint,saint,saiLook,Look at Me,common,blade hand,2.3 2.92 3.54 4.16,0.72,FAIL,0.12 0.12 0.12 0.12,0 0 0 0,ok,0 0 0 0,FAIL,,0,0,ok,0,FAIL,1 3 5,still 1.31-2.03 s
+saint,saint,saiFive,Five Moons,common,blade hand,3.2 3.8 4.4 5 5.6,1.11,FAIL,0.12 0.12 0.12 0.12 0.12,0 0 0 0 0,ok,0 0 0 0 0,FAIL,,0,0,ok,2,ok,1 3,still 2.00-3.11 s
+saint,saint,saiPluck,In My Hand,common,blade hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+saint,saint,saiPlay,Shadow Play,common,blade hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+saint,saint,saiBow,Moonbow,common,blade hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+saint,saint,saiFull,The Full Moon,common,blade hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+asone,asone,asoCut,Through the Cut,common,blade hand,2.3 3.05 3.7,0.83,FAIL,0.12 0.12 0.12,0 0 0,ok,0 0 0,FAIL,,0,0,ok,0,FAIL,1 3 5,still 1.38-2.21 s
+asone,asone,asoPull,Come Closer,common,blade hand,2.35 3.15 4.3,0.65,FAIL,0.17 0.12 0.13,0 0.08 0.01,FAIL,6.8 0 0.9,FAIL,,0,0,ok,2,ok,1 2 3,still 1.34-1.99 s
+asone,asone,asoShut,Shut the Moon,common,blade hand,2.15 3.05 4.55,0.75,FAIL,0.12 0.12 0.12,0.1 0 0.02,FAIL,0 0 0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 1.07-1.82 s
+asone,asone,asoDrop,Drop by Drop,common,blade hand,5.95,0.97,FAIL,0.16,0.14,FAIL,0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 4.84-5.81 s
+asone,asone,asoHalf,Half Moon,common,blade hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+asone,asone,asoOpen,Two Wings,common,blade hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+asone,asone,asoOrbit,Orbit,common,blade hand,2.2 2.75 3.28 3.78 5.1,0.86,FAIL,0.12 0.12 0.12 0.12 0.12,0.1 0.1 0.1 0.1 0.04,FAIL,0 0 0 0.6 0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 4.14-5.00 s
+asone,asone,asoSwing,The Pendulum,common,blade hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+asone,asone,asoSplit,Let Go,common,blade hand,6.2,1.15,FAIL,0.01,0,FAIL,19.6,ok,,0,0,ok,0,FAIL,1 2 5,still 5.00-6.15 s
+asone,asone,asoBoat,The Boat,common,blade hand,3.1 3.8 4.5 5.15 6.95,0.86,FAIL,0.12 0.12 0.12 0.12 0.12,0.04 0.04 0.04 0.04 0.04,FAIL,36.7 6.5 36.7 6.9 0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 5.99-6.85 s
+asone,asone,asoNew,"New Moon, Full Moon",common,blade hand,7.75,0.7,FAIL,0.56,0.06,FAIL,0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 6.55-7.25 s
+asone,asone,asoAll,The Longest Night,common,blade hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+asone,asone,asoBack,Not Yet,common,blade hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+nobody,nobody,nobPace,Hm.,common,shape,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+nobody,nobody,nobStroll,Stroll,common,shape,2.6 3.12 4 4.72 5.3 6.1 8,0.46,FAIL,0.1 0.1 0.1 0.12 0.1 0.1 0.1,0 0 0 0.08 0.04 0 0,FAIL,0 11.7 0 5.1 3.2 1 4.5,FAIL,,0,5,FAIL,0,FAIL,1 2 3 4 5,still 6.82-7.28 s
+nobody,nobody,nobPebble,Pebble,common,shape,1.9 5,1.11,FAIL,0.1 0.1,0 3,FAIL,0 1.4,FAIL,nobLeg1 nobBook nobHang nobSeat,0,0,FAIL,0,FAIL,1 2 3 4 5,still 0.70-1.81 s
+nobody,nobody,nobStones,Stepping Stones,common,shape,2.1 6,1.12,FAIL,0.1 0.1,0 3.8,FAIL,12 1,FAIL,,0,0,ok,2,ok,1 2 3,still 4.80-5.92 s
+nobody,nobody,nobLeg1,One Leg,common,shape,6 7 8,1.12,FAIL,0.1 0.1 0.1,0 0.9 0.9,FAIL,0 0 1.4,FAIL,nobPebble nobHang nobSeat nobWhole,1,0,FAIL,7,ok,1 2 3 4,still 4.80-5.92 s
+nobody,nobody,nobBluff,The Last Cut,common,shape,4.8,0.29,ok,0.1,0,ok,0,FAIL,,0,1,FAIL,0,FAIL,3 4 5,
+nobody,nobody,nobMine,Mine.,common,shape,0.85 1.3 1.75 2.2 2.65 3.1,0.29,ok,0.1 0.1 0.1 0.1 0.1 0.1,0 0 0 0 0 0,ok,14.6 5.4 14.3 14.6 5.4 17.9,ok,,0,4,FAIL,0,FAIL,4 5,
+nobody2,nobody,nobFlick,Flick,common,shape,4,1.15,FAIL,0.05,0,FAIL,0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 2.80-3.95 s
+nobody2,nobody,nobHandful,Handful,common,shape,2.85 4.6 5.75 6.5 8.75 9.95,1.11,FAIL,0.1 0.1 0.1 0.1 0.1 0.1,0 1.65 1.05 0.65 2.15 1.1,FAIL,0 0 0 0 0 0,FAIL,,1,3,FAIL,7,ok,1 2 3 4,still 1.66-2.77 s
+nobody2,nobody,nobBorrow,Borrow This,common,shape,4.3 4.9 6.4,1.13,FAIL,0.1 0.1 0.1,0 0.5 1.4,FAIL,0 0 0,FAIL,,1,0,FAIL,0,FAIL,1 2 3 4 5,still 5.20-6.33 s
+nobody2,nobody,nobRoad,Down the Road,common,shape,3.95 6.2 7 8.45 11.1,1.13,FAIL,0.1 0.1 0.1 0.1 0.1,0 2.15 0.7 1.35 2.55,FAIL,0 0 0 0 0,FAIL,,1,4,FAIL,8,ok,1 2 3 4,still 7.25-8.38 s
+nobody2,nobody,nobKnock,Knock Knock,common,shape,5 8,1.13,FAIL,0.1 0.1,0 2.9,FAIL,0 0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 3.80-4.93 s
+nobody2,nobody,nobBat,Borrow You,common,shape,3.6 5.6 7.42,1.11,FAIL,0.1 0.1 0.1,0 1.9 1.72,FAIL,0 0 0,FAIL,,3,0,FAIL,0,FAIL,1 2 3 4 5,still 2.41-3.52 s
+nobody2,nobody,nobRug,Pull the Rug,common,shape,2.95 5 7,1.12,FAIL,0.1 0.1 0.1,0 1.95 1.9,FAIL,0 0 0,FAIL,,2,2,FAIL,5,ok,1 2 3 4,still 3.80-4.92 s
+nobody2,nobody,nobTake,Mine.,common,shape,0.9,0.83,FAIL,0.1,0,ok,1,FAIL,nobMay nobHalf,0,0,FAIL,0,FAIL,1 3 4 5,still -0.10-0.73 s
+nobody3,nobody,nobBare,No More Cloth,common,shape,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+nobody3,nobody,nobBig,Too Big,common,shape,3.1 4.3 6.4 8.1,1.14,FAIL,0.1 0.1 0.1 0.1,0 1.1 2 1.6,FAIL,0 0 0 18.4,FAIL,,1,1,FAIL,1,FAIL,1 2 3 4 5,still 1.91-3.05 s
+nobody3,nobody,nobBook,Read It to Me,common,shape,2.1 3.9 9.95,1.11,FAIL,0.1 0.1 0.1,0 1.7 5.95,FAIL,0 0 0,FAIL,nobPebble nobHeadA,1,2,FAIL,10,ok,1 2 3 4,still 8.75-9.86 s
+nobody3,nobody,nobMay,May I?,common,shape,2.3 4.9 6.05 8 8.62,1.12,FAIL,0.1 0.1 0.1 0.1 0.1,0 2.5 1.05 1.85 0.52,FAIL,0 0 0 0 0,FAIL,nobTake nobRide nobHalf,0,0,FAIL,2,ok,1 2 3 4,still 1.10-2.22 s
+nobody3,nobody,nobUp,Going Up,common,shape,2.15 5.86 7.2 9.1,1.11,FAIL,0.1 0.1 0.1 0.1,0 1.61 1.24 1.8,FAIL,0 0 0 25.2,FAIL,,1,2,FAIL,4,ok,1 2 3 4,still 0.95-2.06 s
+nobody3,nobody,nobHang,Hang In There,common,shape,2.55 4.4 5.5 7.2 10.95,1.13,FAIL,0.1 0.1 0.1 0.1 0.1,0 1.75 1 1.6 3.65,FAIL,0 0 0 0 0,FAIL,nobPebble nobLeg1 nobSeat,0,0,FAIL,5,ok,1 2 3 4,still 6.00-7.13 s
+nobody3,nobody,nobCut,The Last Cut,common,shape,5.7,1.11,FAIL,0.1,0,ok,17,ok,,0,0,ok,1,FAIL,1 5,still 4.50-5.61 s
+nobody4,nobody,nobRide,Coming Through,common,shape,2.5 6.8,1.12,FAIL,0.1 0.1,0 1.8,FAIL,0 0,FAIL,nobMay nobHalf nobBack,0,0,FAIL,0,FAIL,1 2 3 4 5,still 1.30-2.42 s
+nobody4,nobody,nobHalf,Half Each,common,shape,2.2 5.4 6.4 6.9 8.9,1.13,FAIL,0.1 0.1 0.1 0.1 0.1,0 3.1 0.9 0.4 1.9,FAIL,0 0 0 0 0,FAIL,nobTake nobMay nobRide,2,0,FAIL,7,ok,1 2 3 4,still 4.20-5.33 s
+nobody4,nobody,nobDrop,Heads Up,common,shape,2.9 6.1 9,1.13,FAIL,0.1 0.1 0.1,0 3.1 1.7,FAIL,14 0 0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 1.70-2.83 s
+nobody4,nobody,nobBack,Not Looking,common,shape,2.3 8.6,1.12,FAIL,0.1 0.1,0 2.2,FAIL,0 0,FAIL,nobRide,0,0,FAIL,0,FAIL,1 2 3 4 5,still 1.10-2.22 s
+nobody4,nobody,nobSeat,Take a Seat,common,shape,2.5 6 8 11,1.13,FAIL,0.1 0.1 0.1 0.1,0 3.4 1.9 1.9,FAIL,0 0 0 0,FAIL,nobPebble nobLeg1 nobHang nobWhich nobKeep nobKneeA nobPalmA nobHeelA nobHeadA nobWristA nobWhole,0,1,FAIL,0,FAIL,1 2 3 4 5,still 4.80-5.93 s
+nobody4,nobody,nobWhich,Which One?,common,shape,3.35 8 10,1.11,FAIL,0.1 0.1 0.1,0 4.55 1.9,FAIL,0 0 0,FAIL,nobSeat nobEdge nobKeep nobKneeA nobPalmA nobHeelA nobHeadA nobWristA nobWhole,1,0,FAIL,0,FAIL,1 2 3 4 5,still 6.80-7.91 s
+nobody4,nobody,nobEdge,Over the Edge,common,shape,1.6 5 7 9 11,1.14,FAIL,0.1 0.1 0.1 0.1 0.1,0 2 1.9 1.9 1.9,FAIL,0 0 0 0 0,FAIL,nobWhich nobKeep nobKneeA nobPalmA nobHeelA nobHeadA nobWristA nobWhole,3,4,FAIL,11,ok,1 2 3 4,still 3.80-4.94 s
+nobody4,nobody,nobAll,All of It,common,shape,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+nobody4,nobody,nobKeep,Keep Up,common,shape,1.5 2.9 3.8 6.5 8 9 10.5 12.5,1.13,FAIL,0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1,0 1.3 0.8 1.2 1.4 0.9 1.4 1.9,FAIL,0 0 0 0 0 0 0 0,FAIL,nobSeat nobWhich nobEdge nobKneeA nobPalmA nobHeelA nobHeadA nobWristA nobWhole,1,4,FAIL,0,FAIL,1 2 3 4 5,still 1.70-2.83 s
+nobody4,nobody,nobKneeA,Right Back,common,shape,0.86,0.87,FAIL,0.1,0,ok,0,FAIL,nobSeat nobWhich nobEdge nobKeep nobPalmA nobHeelA nobHeadA nobWristA nobWhole,0,0,FAIL,7,ok,1 3 4,still -0.10-0.77 s
+nobody4,nobody,nobPalmA,Stay,common,shape,0.86,0.87,FAIL,0.1,0,ok,0,FAIL,nobSeat nobWhich nobEdge nobKeep nobKneeA nobHeelA nobHeadA nobWristA nobWhole,0,0,FAIL,7,ok,1 3 4,still -0.10-0.77 s
+nobody4,nobody,nobHeelA,Behind You,common,shape,0.86,0.87,FAIL,0.1,0,ok,0,FAIL,nobSeat nobWhich nobEdge nobKeep nobKneeA nobPalmA nobHeadA nobWristA nobWhole,0,0,FAIL,7,ok,1 3 4,still -0.10-0.77 s
+nobody4,nobody,nobHeadA,Hello,common,shape,1.8,1.1,FAIL,0.1,0,ok,0,FAIL,nobBook nobSeat nobWhich nobEdge nobKeep nobKneeA nobPalmA nobHeelA nobWristA,0,0,FAIL,7,ok,1 3 4,still 0.61-1.71 s
+nobody4,nobody,nobWristA,No,common,shape,0.86,0.87,FAIL,0.1,0,ok,0,FAIL,nobSeat nobWhich nobEdge nobKeep nobKneeA nobPalmA nobHeelA nobHeadA nobWhole,0,0,FAIL,7,ok,1 3 4,still -0.10-0.77 s
+nobody4,nobody,nobWhole,The Whole Road,common,shape,2.3,1.11,FAIL,0.1,0,ok,0,FAIL,nobLeg1 nobSeat nobWhich nobEdge nobKeep nobKneeA nobPalmA nobHeelA nobWristA,1,1,FAIL,17,ok,1 3 4,still 1.10-2.21 s
+hunterNest,nestMother,hnPounce,Pounce,boss,talons,1 1.42,0.12,ok,0.1 0.08,0 0.04,FAIL,0.7 6,FAIL,hnTail hnBreath hnStrafe hnStrafe2,0,0,FAIL,1.1,FAIL,2 3 4 5,
+hunterNest,nestMother,hnWing,Wing Smash,boss,talons,1.36,0.05,ok,0.14,0,ok,1.1,FAIL,,0,0,ok,1.4,FAIL,3 5,
+hunterNest,nestMother,hnTail,Tail Hammer,boss,talons,1.58,0.05,ok,0.12,0.01,ok,0.3,FAIL,hnPounce,0,0,FAIL,2.7,ok,3 4,
+hunterNest,nestMother,hnToss,Nest Toss,boss,talons,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+hunterNest,nestMother,hnBreath,Storm Breath,boss,talons,1.62,0.13,ok,0.2,0,FAIL,0,FAIL,hnPounce,0,0,FAIL,0,FAIL,2 3 4 5,
+hunterNest,nestMother,hnCarry,Carry Off,boss,talons,1 2,0.12,ok,0.1 0.2,0 0,FAIL,37.9 59.1,ok,hnStrafe hnStrafe2,0,0,FAIL,4.1,ok,2 4,
+hunterNest,nestMother,hnDraw,Draw the Storm,boss,talons,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+hunterNest,nestMother,hnStrafe,Strafing Run,boss,talons,1.3,0.15,ok,0.4,0,FAIL,0,FAIL,hnPounce hnCarry,0,0,FAIL,2.3,ok,2 3 4,
+hunterNest,nestMother,hnStrafe2,Strafing Run,boss,talons,1.3,0.15,ok,0.4,0,FAIL,0,FAIL,hnPounce hnCarry,0,0,FAIL,2.3,ok,2 3 4,
+hunterNest,nestMother,hnFunnel,Eye of the Storm,boss,talons,2.5 3.5 4.3 5.5,0.34,FAIL,0.16 0.16 0.16 0.02,0.14 0.14 0.14 0,FAIL,12.1 12.1 12.1 0,FAIL,,0,2,FAIL,1.6,ok,1 2 3 4,still 2.01-2.35 s
+hunterNest,nestMother,hnMark,The Marked One,boss,talons,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+hunterNest,nestMother,hnReck,Reckoning,boss,talons,2.2,0.06,ok,0.02,0,FAIL,3.4,ok,,1,1,FAIL,1.7,ok,2 4,
+hunterNest,nestMother,hnReckMiss,Reckoning,boss,talons,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+hunterNest,nestMother,hnStorm,The Storm Comes Down,boss,talons,1.6 2.05 2.5 3 3.45 3.9 4.4 4.85 5.3,0.4,FAIL,0.08 0.08 0.08 0.08 0.08 0.08 0.08 0.08 0.08,0 0 0 0 0 0 0 0 0,FAIL,0.3 0.3 0.4 0.3 0.3 0.4 0.3 0.3 9.8,FAIL,,0,0,ok,4.1,ok,1 2 3,still 1.04-1.44 s
+hunterNest,nestMother,hnLast,Last Flight,boss,talons,4.3 5.15 6 9,0.19,ok,0.15 0.15 0.15 0.1,0 0 0 0,ok,4.3 4.3 3.1 1.1,FAIL,,0,0,ok,1.6,ok,3,
+blackSun,blackSun,blkFangs,Black Fangs,boss,mouth,1.75 2.4 3.55,0.15,ok,0.12 0.14 0.2,0 0.02 0,FAIL,13.8 93 2.6,ok,,0,0,ok,1.5,ok,2,
+blackSun,blackSun,blkBreath,Cinder Breath,boss,mouth,2.05 2.4 2.75 3.1,0.23,ok,0.08 0.08 0.08 0.08,0.02 0.02 0.02 0.02,FAIL,8 8.2 8.2 8.1,ok,,0,0,ok,-0.2,FAIL,2 5,
+blackSun,blackSun,blkSwords,Dead Men's Swords,boss,mouth,4.95,0.87,FAIL,0.2,0.08,FAIL,17.5,ok,,0,0,ok,0,FAIL,1 2 5,still 3.90-4.77 s
+blackSun,blackSun,blkCoil,Black Coil,boss,mouth,2.25 2.95 3.75,0.4,FAIL,0.14 0.14 0.14,0 0 0,ok,4.1 3.8 4.2,ok,,0,0,ok,0,FAIL,1 5,still 1.05-1.45 s
+blackSun,blackSun,blkDevour,Devour,boss,mouth,1.8 2.5 3.2,0.5,FAIL,0.1 0.1 0.1,0.02 0.02 0.02,ok,16.2 16.2 17.1,ok,,0,0,ok,-0.3,FAIL,1 5,still 0.88-1.38 s
+blackSun,blackSun,blkSky,Takes the Sky,boss,mouth,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+blackSun,blackSun,blkComet,Black Comet,boss,mouth,2.65,0.8,FAIL,0.04,0,FAIL,0.5,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 1.45-2.25 s
+blackSun,blackSun,blkWheel,Burning Wheel,boss,mouth,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+blackSun,blackSun,blkAnswer,Playing Dead,boss,mouth,0.95,0.29,ok,0.04,0.01,FAIL,13,ok,,0,0,ok,1.4,FAIL,2 5,
+blackSun,blackSun,blkWake,He was awake,boss,mouth,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+blackSun,blackSun,blkHeart,Molten Heart,boss,mouth,2 2.36 3.3 3.66,0.75,FAIL,0.14 0.14 0.14 0.14,0.76 0.1 0.68 0.1,FAIL,38.4 38.6 38.8 38.6,ok,,0,4,FAIL,0,FAIL,1 2 4 5,still 1.14-1.89 s
+blackSun,blackSun,blkFlame,Hundred-Year Flame,boss,mouth,3.8 4.95,0.99,FAIL,0.27 0.27,0.16 0.16,FAIL,0.2 0.2,FAIL,blkSun,0,0,FAIL,0,FAIL,1 2 3 4 5,still 2.60-3.59 s
+blackSun,blackSun,blkClash,Ember Clash,boss,mouth,3.94 4.38 4.82 5.26 5.7 6.14 6.58 7.5,1.03,FAIL,0.2 0.2 0.2 0.2 0.2 0.2 0.2 0.2,0.24 0.24 0.24 0.24 0.24 0.24 0.24 0.3,FAIL,0.3 0.3 0.3 0.3 0.3 0.3 0.3 4.4,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 2.74-3.77 s
+blackSun,blackSun,blkSun,The Sun Comes Down,boss,mouth,8.9,0.52,FAIL,0.4,0.2,FAIL,0,FAIL,blkFlame,0,0,FAIL,0,FAIL,1 2 3 4 5,still 7.70-8.22 s
+master,master,mtTap,Tap,boss,sword point,2.7,0.3,FAIL,0.04,0,FAIL,0,FAIL,mtBehind,0,0,FAIL,1,FAIL,1 2 3 4 5,still 2.35-2.65 s
+master,master,mtSweep,Mind Your Feet,boss,sword point,2.6,0.27,ok,0.04,0,FAIL,0,FAIL,,0,0,ok,0,FAIL,2 3 5,
+master,master,mtBehind,Behind You,boss,sword point,3.7,0.49,FAIL,0.05,0.01,FAIL,0,FAIL,mtTap,0,0,FAIL,1,FAIL,1 2 3 4 5,still 2.52-3.01 s
+master,master,mtTired,Who's tired?,boss,sword point,3.5,0.4,FAIL,0.07,0.15,FAIL,0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 3.05-3.45 s
+master,master,mtFlick,Pick it up,boss,sword point,2.64,0.4,FAIL,0.06,0.1,FAIL,0,FAIL,,0,0,ok,1,FAIL,1 2 3 5,still 2.19-2.59 s
+master,master,mtFive,Five Students,boss,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+master,master,mtBack,Going Back,boss,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+master,master,myGone,The Click,boss,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+master,master,myLine,One Line,boss,sword point,2.6,0.26,ok,0.06,0,FAIL,5.7,ok,mySteps,0,0,FAIL,0,FAIL,2 4 5,
+master,master,myPoint,The Point,boss,sword point,2.6,0.3,FAIL,0.9,0.2,FAIL,0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 1.41-1.71 s
+master,master,mySpear,Thrown Sword,boss,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+master,master,mySwords,Swords in the Ground,boss,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+master,master,mySteps,Ten Steps,boss,sword point,2.3,0.18,ok,0.06,0,FAIL,0,FAIL,myLine,0,0,FAIL,0,FAIL,2 3 4 5,
+master,master,myArrows,Under the Arrows,boss,sword point,3.8,0.23,ok,0.06,0,FAIL,0,FAIL,,0,0,ok,0,FAIL,2 3 5,
+master,master,myFollow,Relentless,boss,sword point,1.7,0.14,ok,0.06,0,FAIL,29.4,ok,,0,0,ok,0,FAIL,2 5,
+master,master,myFive,The Five at the Pass,boss,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+master,master,myPass,The Pass,boss,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,

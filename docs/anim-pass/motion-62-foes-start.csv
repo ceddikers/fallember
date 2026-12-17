@@ -1,0 +1,186 @@
+who,art,move,name,role,lead,hits_s,c1_still_s,c1,c2_release_s,c2_gap_s,c2,c3_carry,c3,c4_same_path_as,c4_jumps,c4_reversals,c4,c5_bottom,c5,fails,note
+ashwalker,ashwalker,awMatch,Strike the Match,common,glaive tip,1.5,0.25,ok,0.15,0.21,FAIL,78.2,ok,,0,0,ok,-0.3,FAIL,2 5,
+ashwalker,ashwalker,awMill,Windmill,common,glaive tip,1.7 2.1,0.2,ok,0.1 0.12,0.16 0,FAIL,103.2 15,ok,,0,0,ok,0.1,FAIL,2 5,
+ashwalker,ashwalker,awVault,Ditch Leap,common,glaive tip,1.5 2.1,0.13,ok,0.07 0.05,0.05 0,FAIL,2.1 45.7,ok,,0,0,ok,-0.3,FAIL,2 5,
+ashwalker,ashwalker,awCurtain,Ash Curtain,common,glaive tip,2,0.21,ok,0.22,0.13,FAIL,25.6,ok,,0,0,ok,1,FAIL,2 5,
+ashwalker,ashwalker,awHook,Herder's Hook,common,glaive tip,1.3 2.05,0.19,ok,0.08 0.1,0 0.12,FAIL,7.8 20.2,ok,,0,0,ok,1,FAIL,2 5,
+ashwalker,ashwalker,awRide,Come By,common,glaive tip,2.75 3.25 3.75,0.41,FAIL,0.19 0.14 0.14,0.21 0 0,FAIL,126.3 126.3 118.6,ok,,0,0,ok,7,ok,1 2,still 1.67-2.08 s
+smith,smith,esRhythm,Smith's Rhythm,elite,hammer face,1.3 2.3 3.3,0.12,ok,0.1 0.1 0.1,0 0 0,ok,19.6 19 19,ok,,0,0,ok,0,FAIL,5,
+smith,smith,esKick,Anvil Kick,elite,hammer face,1.6 2.5,0.12,ok,0.45 0.12,0 0,FAIL,0 14.1,FAIL,,0,0,ok,0,FAIL,2 3 5,
+smith,smith,esShoes,Horseshoes,elite,hammer face,1.2 1.55 2.45,0.17,ok,0.14 0.17 0.2,0.16 0 0,FAIL,14.3 0 28.8,FAIL,,0,0,ok,0,FAIL,2 3 5,
+smith,smith,esRivet,Rivet Shot,elite,hammer face,1 1.28 1.56 1.84,0.17,ok,0.08 0.08 0.08 0.08,0 0 0 0,FAIL,59.9 59.9 83.1 8.5,ok,,0,0,ok,0,FAIL,2 5,
+smith,smith,esSparks,Spark Shower,elite,hammer face,1.7 2.6,0.56,FAIL,0.23 0.25,0.01 0.2,FAIL,0 0,FAIL,esBellows esCast esSlag esMaster,0,0,FAIL,0,FAIL,1 2 3 4 5,still 1.85-2.41 s
+smith,smith,esBellows,Bellows Kick,elite,hammer face,1.9 2.35 2.8,0.23,ok,0.3 0.28 0.28,0.15 0.17 0.17,FAIL,0 0 0,FAIL,esSparks,0,0,FAIL,0,FAIL,2 3 4 5,
+smith,smith,esCast,Casting,elite,hammer face,1.6 2.6,0.21,ok,0.3 0.1,0 0.04,FAIL,0 16.6,FAIL,esSparks,0,0,FAIL,0,FAIL,2 3 4 5,
+smith,smith,esTongs,Tongs,elite,hammer face,1.5,0.3,FAIL,0.08,0.22,FAIL,13.6,ok,esMaster,0,0,FAIL,-0.1,FAIL,1 2 4 5,still 1.15-1.45 s
+smith,smith,esTemper,Temper,elite,hammer face,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+smith,smith,esBlade,Draw the Blade,elite,hammer face,2.8 3.5,0.1,ok,0.1 0.3,0 0,FAIL,5.8 12.7,ok,,0,0,ok,1,FAIL,2 5,
+smith,smith,esSlag,Slag Wave,elite,hammer face,2,0.16,ok,0.25,0,FAIL,0,FAIL,esSparks esMaster,0,0,FAIL,8,ok,2 3 4,
+smith,smith,esMaster,Masterwork,elite,hammer face,2 3 4 6 6.5 7,0.4,FAIL,0.13 0.13 0.13 0.08 0.11 0.11,0.04 0.04 0.04 0 0.01 0.01,FAIL,0 0 0 6 0 0,FAIL,esSparks esTongs esSlag,0,0,FAIL,0.4,FAIL,1 2 3 4 5,still 5.12-5.52 s
+rodbearer,rodbearer,rbCall,Call Down,common,rod tip,1.6,0.27,ok,0.03,0.03,FAIL,18,ok,,0,0,ok,1,FAIL,2 5,
+rodbearer,rodbearer,rbPlant,Plant,common,rod tip,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+rodbearer,rodbearer,rbWhip,Wire Whip,common,rod tip,1.2 1.7,0.18,ok,0.04 0.03,0.04 0.09,FAIL,9.8 19.2,ok,,0,0,ok,-0.1,FAIL,2 5,
+rodbearer,rodbearer,rbFault,Ground Fault,common,rod tip,1.8 2.5 3.2,0.7,FAIL,0.05 0.05 0.05,0.45 0.45 0.45,FAIL,6.7 6.7 6.7,ok,,0,0,ok,3,ok,1 2,still 1.05-1.75 s
+rodbearer,rodbearer,rbCharge,Overload,common,rod tip,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+rodbearer,rodbearer,rbSwing,Overload,common,rod tip,1,0.16,ok,0.05,0.07,FAIL,37.7,ok,,0,0,ok,-0.1,FAIL,2 5,
+rodbearer,rodbearer,cnrFeed,Strike the Stones,common,rod tip,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+pilgrim,pilgrim,pgDrop,Shoulder Drop,elite,edge,1.6,0.15,ok,0.12,0,ok,1.4,FAIL,,0,0,ok,2.5,ok,3,
+pilgrim,pilgrim,pgMill,Millwheel,elite,edge,1.5 1.98 2.56,0.12,ok,0.1 0.24 0.12,0 0.08 0,FAIL,55.3 81.2 36.9,ok,,0,0,ok,1,FAIL,2 5,
+pilgrim,pilgrim,pgYoke,Yoke Spin,elite,edge,1.4 1.82 2.2,0.16,ok,0.12 0.25 0.21,0 0.01 0.01,FAIL,99.2 106.4 57,ok,,0,0,ok,0,FAIL,2 5,
+pilgrim,pilgrim,pgGrave,Grave Marker,elite,edge,1.4 2.8,0.16,ok,0.22 0.1,0.02 0.04,FAIL,0.1 125,FAIL,,0,0,ok,5,ok,2 3,
+pilgrim,pilgrim,pgGrind,Ember Grind,elite,edge,1.9,0.07,ok,0.14,0,ok,137.8,ok,,0,0,ok,1,FAIL,5,
+pilgrim,pilgrim,pgShake,Shake Off,elite,edge,1.6 2.1 2.6,0.56,FAIL,0.2 0.2 0.2,0 0 0,FAIL,4.4 4.4 4.6,ok,,0,0,ok,3.2,ok,1 2,still 0.76-1.32 s
+pilgrim,pilgrim,pgThunder,Dirty Thunder,elite,edge,1.9 2.4 2.9,0.3,FAIL,0.14 0.12 0.12,0.1 0.22 0.24,FAIL,0.6 4.4 4.4,FAIL,,0,0,ok,-0.6,FAIL,1 2 3 5,still 1.30-1.60 s
+pilgrim,pilgrim,pgRoad,The Long Road,elite,edge,2.3 3.2 4.1,0.19,ok,0.12 0.12 0.12,0.02 0.02 0.01,ok,8.3 106.8 1.7,FAIL,,0,0,ok,2.5,ok,3,
+gleaner,gleaner,glPick,Pick and Throw,common,jaw,1 1.6 2.2,0.27,ok,0.14 0.14 0.14,0 0 0,ok,43.5 43.5 47.1,ok,,0,0,ok,1,FAIL,5,
+gleaner,gleaner,glSpill,Spill,common,jaw,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+gleaner,gleaner,glSnatch,Snatch the Stray,common,jaw,1.2,0.15,ok,0.05,0.05,FAIL,7.6,ok,,0,0,ok,7.1,ok,2,
+gleaner,gleaner,glHand,Hand Off,common,jaw,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+gleaner,gleaner,glJab,Hand Off,common,jaw,1.42,0.14,ok,0.04,0,FAIL,4.9,ok,,0,0,ok,2.2,ok,2,
+gleaner,gleaner,glScatter,Scatter,common,jaw,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+stormdancer,stormdancer,dcStep,Opening Step,elite,fan tip,1.1 1.44,0.23,ok,0.03 0.04,0.05 0.06,FAIL,0 16.4,FAIL,,0,0,ok,0,FAIL,2 3 5,
+stormdancer,stormdancer,dcThrow,Thrown Fan,elite,fan tip,1.9 2.5,0.47,FAIL,0.15 0.06,0.45 0.06,FAIL,0 14.4,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 1.30-1.77 s
+stormdancer,stormdancer,dcDown,Downdraft,elite,fan tip,2.2,0.09,ok,0.05,0.07,FAIL,9.7,ok,,0,0,ok,6.4,ok,2,
+stormdancer,stormdancer,dcTurn,Turn the Wind,elite,fan tip,1.5 1.95 2.4,0.05,ok,0.1 0.1 0.1,0 0 0,ok,0 0 13.2,FAIL,,0,0,ok,-0.1,FAIL,3 5,
+stormdancer,stormdancer,dcNeedle,Needle Wind,elite,fan tip,1.6 2.3 2.8,0.44,FAIL,0.06 0.08 0.08,0.01 0.02 0.02,FAIL,12.2 0 11.8,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 0.75-1.19 s
+stormdancer,stormdancer,dcClap,Thunderclap Fans,elite,fan tip,1.9,0.21,ok,0.04,0.04,FAIL,10.4,ok,,0,0,ok,0,FAIL,2 5,
+stormdancer,stormdancer,dcLeaf,Leaf on the Wind,elite,fan tip,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+stormdancer,stormdancer,dcRain,Needle Rain,elite,fan tip,1.4 1.74 2.08 2.42 2.76,0.29,ok,0.09 0.09 0.09 0.09 0.09,0.08 0.12 0.12 0.12 0.12,FAIL,48.2 52.2 48.2 52.2 13.8,ok,,0,0,ok,-0.1,FAIL,2 5,
+stormdancer,stormdancer,dcKite,Kite Pass,elite,fan tip,2.2 2.8 3.4,0.4,FAIL,0.06 0.06 0.06,0.11 0.11 0.11,FAIL,52.7 52.7 53.3,ok,,0,0,ok,4.8,ok,1 2,still 1.52-1.92 s
+stormdancer,stormdancer,dcWaltz,Cyclone Waltz,elite,fan tip,1.5 1.95 2.4 3.1,0.17,ok,0.05 0.05 0.05 0.06,0.09 0.09 0.09 0.14,FAIL,33.1 7.8 27 4.9,ok,,0,0,ok,0,FAIL,2 5,
+stormdancer,stormdancer,dcStoop,Stoop,elite,fan tip,2,0.26,ok,0.04,0.11,FAIL,7.9,ok,,0,0,ok,2.4,ok,2,
+stormdancer,stormdancer,dcSky,The Sky Opens,elite,fan tip,2.6 3.2 3.8 4.8 5.4 6 7 7.6 8.2 9.3,0.82,FAIL,0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.05,0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.02 0.2,FAIL,0 0 0 0 0 0 0 0 0 2.8,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 1.69-2.51 s
+bwtall,bwtall,bwToll,Great Toll,common,bell mouth,3,0.1,ok,0.18,0,ok,16.6,ok,,0,0,ok,1,FAIL,5,
+bwtall,bwtall,bw2Pend,Pendulum,common,bell mouth,2.5 3.3 4.1 4.9,0.24,ok,0.12 0.12 0.12 0.12,0.06 0.06 0.06 0.06,FAIL,21.3 27.1 21.3 27.3,ok,,0,0,ok,1,FAIL,2 5,
+bwtall,bwtall,bwPeal,Full Peal,common,bell mouth,2.62 3.02 3.9,0.15,ok,0.5 0.24 0.16,0 0.02 0,FAIL,23.7 27.3 3.8,ok,,0,0,ok,1.4,FAIL,2 5,
+bwtall,bwtall,bw2Shelt,Shelter,common,bell mouth,2,0.27,ok,0.1,0.02,ok,10.7,ok,,0,0,ok,0,FAIL,5,
+bwquick,bwquick,bw2Ring,Ring Out,common,bell mouth,0.95 1.6 2.3,0.15,ok,0.08 0.08 0.08,0.1 0.08 0.12,FAIL,13.5 13.5 12.9,ok,bwPatter,0,0,FAIL,1,FAIL,2 4 5,
+bwquick,bwquick,bwPatter,Bell Patter,common,bell mouth,0.92 1.16 1.86 2.08 2.76,0.15,ok,0.08 0.06 0.08 0.04 0.1,0.1 0 0.08 0 0.04,FAIL,15.8 3.6 18.9 1.2 12.9,FAIL,bw2Ring,0,0,FAIL,1,FAIL,2 3 4 5,
+bwquick,bwquick,bw2Wrong,Wrong Note,common,bell mouth,1.9 2.7 3.5 4.3 5.1,0.52,FAIL,0.08 0.08 0.08 0.08 0.08,0.04 0.04 0.04 0.04 0.04,FAIL,0 0 0 0 1.5,FAIL,,0,0,ok,0.4,FAIL,1 2 3 5,still 1.19-1.71 s
+bwquick,bwquick,bw2Last,Last Peal,common,bell mouth,2.1 2.9 3.7 4.5 5.3,0.26,ok,0.1 0.1 0.1 0.1 0.1,0.04 0.04 0.04 0.04 0.04,FAIL,27.5 34.5 27.5 34.5 24.3,ok,,0,0,ok,6,ok,2,
+stranger,stranger,vgCenser,Censer,boss,lantern,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+stranger,stranger,vgVault,Vault,boss,lantern,2,0.09,ok,0.08,0,FAIL,4.1,ok,,0,0,ok,3,ok,2,
+stranger,stranger,vgWindow,Window Light,boss,lantern,2.55,0.51,FAIL,0.08,0.37,FAIL,4,ok,,0,0,ok,0,FAIL,1 2 5,still 1.35-1.86 s
+stranger,stranger,vgKind,A Kindness,boss,lantern,2.1 3.3,0.48,FAIL,0.45 0.1,0.1 0.4,FAIL,0 10.3,FAIL,vgVerse vgVigil vgProcess vgHymn vgUlt vgDesp,0,0,FAIL,0,FAIL,1 2 3 4 5,still 2.75-3.23 s
+stranger,stranger,vgVerse,Verse,boss,lantern,1.7 2.32 2.94,0.67,FAIL,0.3 0.3 0.3,0.45 0.32 0.32,FAIL,0 0 0,FAIL,vgKind,0,0,FAIL,0,FAIL,1 2 3 4 5,still 0.50-1.17 s
+stranger,stranger,vgVigil,The Vigil,boss,lantern,5.4,0.84,FAIL,0.3,0.9,FAIL,0,FAIL,vgKind,0,0,FAIL,0,FAIL,1 2 3 4 5,still 4.20-5.04 s
+stranger,stranger,vgKeep,Keeping,boss,lantern,3.3,1.1,FAIL,0.1,1,FAIL,5.4,ok,,0,0,ok,0,FAIL,1 2 5,still 2.10-3.20 s
+stranger,stranger,vgProcess,Procession,boss,lantern,2.5 3.3 4.1,0.99,FAIL,0.32 0.32 0.32,1.03 0.48 0.48,FAIL,0 0 1.5,FAIL,vgKind,0,0,FAIL,0,FAIL,1 2 3 4 5,still 1.30-2.29 s
+stranger,stranger,vgDark,Lights Out,boss,lantern,2.25 3.25 4.25,0.55,FAIL,0.06 0.06 0.06,0.3 0.3 0.3,FAIL,12.3 53.7 13.3,ok,,0,0,ok,0,FAIL,1 2 5,still 1.19-1.74 s
+stranger,stranger,vgWick,Wick,boss,lantern,2.15 2.95,0.33,FAIL,0.06 0.06,0.3 0.3,FAIL,0.6 0.6,FAIL,vgDesp,0,0,FAIL,0,FAIL,1 2 3 4 5,still 1.32-1.65 s
+stranger,stranger,vgHymn,The Last Hymn,boss,lantern,2.4 3.02 3.64,0.78,FAIL,0.3 0.3 0.3,0.7 0.32 0.32,FAIL,0 0 0,FAIL,vgKind,0,0,FAIL,0,FAIL,1 2 3 4 5,still 1.37-2.15 s
+stranger,stranger,vgUlt,What the Light Keeps,boss,lantern,4.7 5.25 5.8 6.35 6.9 7.45 10.55 11.17 11.79,1.1,FAIL,0.2 0.2 0.2 0.2 0.2 0.2 0.08 0.08 0.08,1.9 0.35 0.35 0.35 0.35 0.35 0.17 0.17 0.17,FAIL,0 0 0 0 0 0 0 0 0,FAIL,vgKind,0,0,FAIL,0,FAIL,1 2 3 4 5,still 3.50-4.60 s
+stranger,stranger,vgDesp,All Souls,boss,lantern,5 5.5 6 6.5 7 7.5 11 13.5 16 21.9 22.65 23.4 24.15 24.9 25.65 26.4 27.15,1.07,FAIL,0.15 0.15 0.15 0.15 0.15 0.15 0.07 0.07 0.07 0.15 0.15 0.15 0.15 0.15 0.15 0.15 0.15,1.95 0.35 0.35 0.35 0.35 0.35 0.08 0.08 0.08 1.45 0.6 0.6 0.6 0.6 0.6 0.6 0.6,FAIL,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 14.7,FAIL,vgKind vgWick,0,0,FAIL,1,FAIL,1 2 3 4 5,still 3.80-4.87 s
+rival,rivalGC,rvFlash,Lightning Cross,common,edge,0.62 1.26 1.88,0.29,ok,0.05 0.05 0.04,0.29 0.27 0.24,FAIL,5.2 26.8 0,FAIL,,2,0,FAIL,0,FAIL,2 3 4 5,
+rival,rivalGC,rvWave,Crescent Fang,common,edge,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+rival,rivalGC,rvLeap,Skylark,common,edge,1.06 1.68,0.17,ok,0.06 0.06,0.06 0.01,FAIL,1.8 62.7,FAIL,,1,0,FAIL,7,ok,2 3 4,
+rival,rivalGC,rvFeint,Half Moon,common,edge,1.36 1.98,0.3,FAIL,0.1 0.05,0 0.27,FAIL,24 0.2,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 0.28-0.58 s
+rival,rivalGC,rvKiss,Heartstopper,common,edge,1.2 1.86 2.24,0.45,FAIL,0.04 0.04 0.05,0.12 0.32 0.19,FAIL,0 1.6 0.4,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 0.57-1.02 s
+rival,rivalGC,rvLine,Sunbreak,common,edge,2.9,0.78,FAIL,0.06,0.24,FAIL,20.1,ok,,1,0,FAIL,0,FAIL,1 2 4 5,still 1.70-2.48 s
+rival,rivalGC,rvCounter,Spark Snap,common,edge,0.56,0.4,FAIL,0.03,0.07,FAIL,0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 0.11-0.51 s
+rival,rivalGC,rvUlt,Starfall Waltz,common,edge,2.8 3.3 3.7 4.02 4.34 5.6,0.35,FAIL,0.045 0.045 0.05 0.05 0.04 0.05,0.255 0.095 0.01 0.07 0.005 0.01,FAIL,5.6 4.9 1.8 23.3 60.5 0,FAIL,rvWheel rv2Twin,4,0,FAIL,0,FAIL,1 2 3 4 5,still 4.78-5.13 s
+rival,rivalGC,rvWheel,Golden Wheel,common,edge,2.48 2.9 3.56 3.96 4.5 5.4,0.22,ok,0.045 0.045 0.05 0.05 0.06 0.06,0.215 0.135 0.13 0.07 0.01 0.16,FAIL,5.6 4.9 11.9 23.3 60.5 0,FAIL,rvUlt rv2Twin,3,0,FAIL,0,FAIL,2 3 4 5,
+rival,rivalGC,rvStar,Three-Star Cut,common,edge,0.78 1.24 2.16 2.84,0.35,FAIL,0.045 0.045 0.05 0.05,0.215 0.175 0.25 0.35,FAIL,1.1 20.1 11.9 0.5,FAIL,,2,0,FAIL,0,FAIL,1 2 3 4 5,still 2.44-2.79 s
+rival,rivalGC,rvSun,Sunfall,common,edge,2.86,0.17,ok,0.06,0.16,FAIL,0,FAIL,,0,0,ok,0,FAIL,2 3 5,
+rival,rivalGC,rv2Comet,Comet Tail,common,edge,1.6 2.1 2.7,0.26,ok,0.05 0.07 0.06,0.11 0 0.22,FAIL,36.3 1 0,FAIL,,0,0,ok,0,FAIL,2 3 5,
+rival,rivalGC,rv2King,Kingfisher,common,edge,0.9 1.2 2.2,0.21,ok,0.04 0.04 0.05,0.1 0.02 0.03,FAIL,5.8 11.3 2.6,ok,,1,0,FAIL,0,FAIL,2 4 5,
+rival,rivalGC,rv2Road,Thunder Road,common,edge,2.1 2.5,0.26,ok,0.7 0.04,0 0.02,FAIL,0 47.4,FAIL,,0,0,ok,0,FAIL,2 3 5,
+rival,rivalGC,rv2Yours,Your Move,common,edge,0.56 0.96 1.48,0.13,ok,0.045 0.045 0.045,0.115 0.105 0.005,FAIL,1.1 20.1 0.6,FAIL,,1,0,FAIL,0,FAIL,2 3 4 5,
+rival,rivalGC,rv2Cage,Birdcage,common,edge,1.5 2 2.5 3.3,0.37,FAIL,0.14 0.14 0.14 0.05,0.06 0.06 0.06 0.11,FAIL,0 0 0 2,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 0.85-1.22 s
+rival,rivalGC,rvEmber,Ember's Cut,common,edge,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+rival,rivalGC,rv2Twin,Twin Suns,common,edge,1.4 1.9 2.4 2.9 3.6,0.31,FAIL,0.045 0.1 0.045 0.1 0.05,0.315 0 0.215 0 0.21,FAIL,5.6 0 20.1 0 12,FAIL,rvUlt rvWheel,2,0,FAIL,0,FAIL,1 2 3 4 5,still 0.61-0.92 s
+rival,rivalGC,rv2Applause,Heaven's Applause,common,edge,3 3.3 3.6 4.2 4.5 4.8 5.4 5.7 7.2,0.57,FAIL,0.045 0.045 0.045 0.05 0.045 0.045 0.045 0.045 0.6,0.075 0.075 0.015 0.07 0.075 0.075 0.075 0.075 0,FAIL,5.6 4.9 1.8 23.3 60.5 0.2 1.1 20.1 0,FAIL,,5,0,FAIL,0,FAIL,1 2 3 4 5,still 6.58-7.15 s
+sackhead,sackhead,sqRoll,Yo-Yo Roll,common,hook,1.96 3.02,0.09,ok,0.2 0.18,0 0,FAIL,15.6 12.7,ok,,0,0,ok,4,ok,2,
+sackhead,sackhead,sqRide,Wheel Ride,common,hook,1.72 2.2,0.08,ok,0.14 0.12,0 0,ok,6.3 17.2,ok,,0,0,ok,8,ok,,
+sackhead,sackhead,sqFling,Millstone Fling,common,hook,2.96,0.03,ok,0.12,0,ok,16.6,ok,,0,0,ok,1,FAIL,5,
+sackhead,sackhead,sqGrind,Grindstone,common,hook,1.5 1.96 2.42 2.88 3.8,0.19,ok,0.08 0.08 0.08 0.08 0.1,0.14 0.14 0.14 0.14 0.14,FAIL,20.9 22.8 20.9 13.2 3.2,ok,,0,0,ok,3,ok,2,
+sackhead,sackhead,sqBrace,Re-hoop,common,hook,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+quarryox,quarryox,qxSplit,Splitter,common,hammer head,2.3 3.3,0.13,ok,0.13 0.1,0 0.03,ok,13.8 5.6,ok,,0,0,ok,2,ok,,
+quarryox,quarryox,qxSpin,Hammer Throw,common,hammer head,2 2.52 3.04,0.13,ok,0.22 0.2 0.2,0 0 0,FAIL,30.9 34.9 12.7,ok,,0,0,ok,-0.6,FAIL,2 5,
+quarryox,quarryox,qxDrive,Quarry Drive,common,hammer head,2.8,0.04,ok,0.16,0,ok,1.7,FAIL,,0,0,ok,0,FAIL,3 5,
+quarryox,quarryox,qxButt,Butt End,common,hammer head,0.9,0.15,ok,0.06,0.1,FAIL,2.9,ok,,0,0,ok,1,FAIL,2 5,
+miller,miller,mlDrop,Back Drop,common,bar end,2.7,0.17,ok,0.12,0,ok,3.1,ok,,0,0,ok,1,FAIL,5,
+miller,miller,mlLever,Seesaw,common,bar end,1.5 2.94,0.18,ok,0.1 0.12,0.14 0,FAIL,1.3 1,FAIL,,0,0,ok,1,FAIL,2 3 5,
+miller,miller,mlFlour,Flour Sack,common,bar end,2.5,0.11,ok,0.22,0,FAIL,5.8,ok,,0,0,ok,2,ok,2,
+miller,miller,mlTurn,Turn the Stone,common,bar end,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+ogre,ogre,ogDrive,Nail Driver,common,club head,2.3 3.2 3.78,0.24,ok,0.12 0.12 0.1,0.12 0.18 0.18,FAIL,19.4 21.2 18,ok,,0,0,ok,1,FAIL,2 5,
+ogre,ogre,ogSweep,Wide Swing,common,club head,2.36 2.56 2.76,0.12,ok,0.18 0.2 0.2,0 0 0,FAIL,16 21.5 27.1,ok,,0,0,ok,0,FAIL,2 5,
+ogre,ogre,ogBat,Batting Practice,common,club head,1.5 3,0.21,ok,0.1 0.1,0.02 0.04,FAIL,1 88.7,FAIL,,0,1,FAIL,-0.1,FAIL,2 3 4 5,
+ogre,ogre,ogRang,Boomerang Club,common,club head,1.62 2.7,0.28,ok,0.3 0.1,0.02 0,FAIL,0.2 0.1,FAIL,,0,0,ok,10,ok,2 3,
+ogre,ogre,ogNail,Hammer It In,common,club head,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+netter,netter,ntCast,Cast,common,pole point,2.15 2.65,0.24,ok,0.16 0.18,0.11 0.06,FAIL,1.6 1.2,FAIL,,0,0,ok,0.3,FAIL,2 3 5,
+netter,netter,ntHaul,Haul,common,pole point,3 3.6,0.2,ok,0.12 0.12,0.06 0.04,FAIL,27.1 19.3,ok,,0,0,ok,2,ok,2,
+netter,netter,ntGig,Gig,common,pole point,2.15,0.13,ok,0.11,0.08,FAIL,25.5,ok,,0,0,ok,-0.4,FAIL,2 5,
+netter,netter,ntEel,Loose Eel,common,pole point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+sawyers,sawyers,syCross,Crosscut,common,shape,1.95 2.5 3.3,0.26,ok,0.16 0.14 0.18,0.17 0.05 0.04,FAIL,4.2 13.2 8.2,ok,,0,0,ok,0.1,FAIL,2 5,
+sawyers,sawyers,syTimber,Timber,common,shape,2.75,0.23,ok,0.1,0.15,FAIL,8,ok,,0,0,ok,2.4,ok,2,
+sawyers,sawyers,sySpring,Springboard,common,shape,2.3,0.04,ok,0.26,0,FAIL,0,FAIL,,0,0,ok,7,ok,2 3,
+sawyers,sawyers,syWhet,Whet,common,shape,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+kegrunner,kegrunner,krServe,Serve,common,hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+kegrunner,kegrunner,krRoll,Three on the Floor,common,hand,2.95 3.5 4.05,0.46,FAIL,0.06 0.06 0.06,0.11 0.27 0.27,FAIL,3.1 3.1 2.7,ok,,0,0,ok,0,FAIL,1 2 5,still 2.13-2.59 s
+kegrunner,kegrunner,krRide,Fire in the Hole,common,hand,2.4,0.07,ok,0.12,0,ok,1,FAIL,,0,0,ok,2,ok,3,
+kegrunner,kegrunner,krDust,Dust Up,common,hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+kegrunner,kegrunner,krFeed,Wrong End,common,hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+kegrunner,kegrunner,krLoad,More Kegs,common,hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+lamplighter,lamplighter,wickSnuff,Snuff,common,bell,2.3,0.2,ok,0.13,0.03,ok,1.9,FAIL,,0,0,ok,-0.1,FAIL,3 5,
+lamplighter,lamplighter,wickRules,House Rules,common,bell,2.4 2.86 3.32,0.55,FAIL,0.2 0.3 0.3,0.04 0.06 0.06,FAIL,0 0 0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 1.20-1.75 s
+lamplighter,lamplighter,wickHook,Back of the House,common,bell,2.2,0.13,ok,0.16,0,ok,5.4,ok,,0,0,ok,2,ok,,
+lamplighter,lamplighter,wickWay,Light the Way,common,bell,2.5,0.3,FAIL,0.15,0.01,ok,0,FAIL,,0,0,ok,1,FAIL,1 3 5,still 1.83-2.13 s
+lamplighter,lamplighter,wickLight,Striking a Match,common,bell,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+lamplighter,lamplighter,wickMoth,Good Evening,common,bell,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+brazier,brazier,bzPour,Pour,common,blade,1.8,0.39,FAIL,0.08,0.02,FAIL,1,FAIL,bzOffer,0,0,FAIL,0,FAIL,1 2 3 4 5,still 1.21-1.60 s
+brazier,brazier,bzShovel,Coal Shovel,common,blade,1.75 2.45 3.15,0.07,ok,0.13 0.13 0.13,0 0 0,ok,46.3 46.3 46.3,ok,,0,0,ok,7,ok,,
+brazier,brazier,bzFeed,Feed,common,blade,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+brazier,brazier,bzCough,Hot Coal,common,blade,1.6,0.12,ok,0.07,0.05,FAIL,4.5,ok,,0,0,ok,2,ok,2,
+brazier,brazier,bzWalk,Fire Walk,common,blade,2.8,0.08,ok,0.08,0.02,FAIL,8.9,ok,,0,0,ok,0,FAIL,2 5,
+brazier,brazier,bzOffer,Offering,common,blade,2.3 2.95 3.45,0.33,FAIL,0.22 0.22 0.22,0.18 0.43 0.28,FAIL,0 0 0,FAIL,bzPour,0,0,FAIL,0,FAIL,1 2 3 4 5,still 2.45-2.78 s
+stiltwalker,stilt2,stiltStride,Stride,common,iron point,2.42,0.1,ok,0.13,0.05,FAIL,8.6,ok,,0,0,ok,2.3,ok,2,
+stiltwalker,stilt2,stiltRake,Rake Coals,common,iron point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+stiltwalker,stilt2,stiltPole,Pole Dance,common,iron point,1.91 2.5,0.19,ok,0.16 0.1,0 0,ok,0 0.4,FAIL,,0,0,ok,0.2,FAIL,3 5,
+stiltwalker,stilt2,stiltPogo,Pogo,common,iron point,1.15 1.85 2.55,0.09,ok,0.3 0.3 0.3,0.03 0.04 0.04,FAIL,25.6 25.6 25.5,ok,,0,0,ok,11,ok,2,
+stiltwalker,stilt2,stiltFeet,Hot Feet,common,iron point,0.95 1.3 1.75,0.11,ok,0.1 0.1 0.1,0.05 0.04 0.06,FAIL,94.6 87.8 0.2,FAIL,,0,0,ok,0.1,FAIL,2 3 5,
+stiltwalker,stilt2,stiltShoe,Iron Shoe,common,iron point,1.85,0.38,FAIL,0.14,0.03,ok,2.6,ok,,0,0,ok,1.2,FAIL,1 5,still 1.14-1.52 s
+hollowmail,hmail,hmailArm,Long Arm,common,blade point,1.85,0.04,ok,0.11,0,ok,19.6,ok,,0,0,ok,3,ok,,
+hollowmail,hmail,hmailMarch,March,common,blade point,1.95 2.42 3.75,0.29,ok,0.12 0.12 0.18,0.01 0.01 0,ok,3.2 3.6 28.7,ok,,0,0,ok,11.5,ok,,
+hollowmail,hmail,hmailHelm,Helm Toss,common,blade point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+hollowmail,hmail,hmailOrder,Last Order,common,blade point,3.42,0.1,ok,0.2,0,FAIL,61.6,ok,,0,0,ok,4,ok,2,
+hollowmail,hmail,hmailFetch,Fetch,common,blade point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+doorman,doorman,dmanSlam,Slam,common,axe head,2.85,0.22,ok,0.14,0,ok,11.7,ok,,0,0,ok,3,ok,,
+doorman,doorman,dmanKnock,Knock Knock,common,axe head,1.75 2.15 3.2,0.28,ok,0.1 0.1 0.14,0 0 0,ok,3 2.9 19.4,ok,,0,0,ok,3,ok,,
+doorman,doorman,dmanDraft,Backdraft,common,axe head,2.35,0.53,FAIL,0.12,0,ok,0.5,FAIL,,0,0,ok,0.8,FAIL,1 3 5,still 1.16-1.69 s
+doorman,doorman,dmanRide,Doorstep,common,axe head,2 2.5 3,0.27,ok,0.1 0.1 0.1,0.18 0.24 0.24,FAIL,11.9 11.9 11.7,ok,,0,0,ok,12,ok,2,
+doorman,doorman,dmanLet,Let Them In,common,axe head,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+tamer,tamer,tmLash,Lash,elite,whip hand,1 1.34,0.11,ok,0.2 0.06,0.02 0,FAIL,30.2 0,FAIL,,0,0,ok,0,FAIL,2 3 5,
+tamer,tamer,tmFire,Fire Whip,elite,whip hand,1.6 2.05 2.5,0.05,ok,0.13 0.13 0.13,0.02 0.02 0.02,ok,22.5 19.7 22.5,ok,,0,0,ok,0,FAIL,5,
+tamer,tamer,tmGoad,Goad Hook,elite,whip hand,1.4,0.06,ok,0.13,0.01,ok,24.9,ok,,0,0,ok,3,ok,,
+tamer,tamer,tmTreat,Ember Treat,elite,whip hand,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+tamer,tamer,tmDance,Whip Dance,elite,whip hand,1 1.25 1.5 1.9 2.3,0.15,ok,0.08 0.08 0.08 0.06 0.12,0 0 0 0 0,FAIL,8.4 16.5 34.8 24.8 32,ok,,0,1,FAIL,9,ok,2 4,
+ashpainter,ashpainter,apJoin,Join,elite,edge,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+ashpainter,ashpainter,apFuse,Burning Line,elite,edge,2.2,0.17,ok,0.3,0.22,FAIL,0,FAIL,,0,0,ok,0,FAIL,2 3 5,
+ashpainter,ashpainter,apDown,Downstroke,elite,edge,1.95,0.11,ok,0.12,0,ok,3.1,ok,,0,0,ok,2.5,ok,,
+ashpainter,ashpainter,apDots,Three Dots,elite,edge,1.25 1.6 2.15 2.95,0.08,ok,0.1 0.1 0.11 0.1,0.1 0.04 0.03 0,FAIL,16.5 4.5 5.6 2.1,ok,,0,0,ok,-0.1,FAIL,2 5,
+ashpainter,ashpainter,apRing,Circle,elite,edge,1.95 2.5,0.2,ok,0.3 0.1,0.1 0,FAIL,1.2 7.4,FAIL,,0,0,ok,2.3,ok,2 3,
+ashpainter,ashpainter,apCloth,Thrown Cloth,elite,edge,2.45,0.55,FAIL,0.1,0.02,ok,2.1,ok,,0,0,ok,-0.1,FAIL,1 5,still 1.52-2.07 s
+ashpainter,ashpainter,apCross,Two Brushes,elite,edge,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+ashpainter,ashpainter,apSky,Crossed Out,elite,edge,4.6,0.81,FAIL,0.1,0.8,FAIL,5.4,ok,,0,0,ok,0.1,FAIL,1 2 5,still 3.68-4.49 s
+thknight,thknight,tnCleave,Thunder Cleave,elite,sword point,2.5,0.83,FAIL,0.12,0.04,FAIL,4.9,ok,,0,0,ok,2.5,ok,1 2,still 1.30-2.13 s
+thknight,thknight,tnBanner,Banner Strike,elite,sword point,2.45,0.8,FAIL,0.1,0,ok,0,FAIL,,0,0,ok,0.5,FAIL,1 3 5,still 1.26-2.06 s
+thknight,thknight,tnRust,Rust Storm,elite,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+thknight,thknight,tnSweep,Iron Sweep,elite,sword point,1.7 2.45 3.2,0.49,FAIL,0.12 0.12 0.12,0.02 0.02 0.02,ok,132.1 10.3 133.2,ok,,2,0,FAIL,-0.8,FAIL,1 4 5,still 1.85-2.34 s
+thknight,thknight,tnPeal,Rolling Peal,elite,sword point,2.3,0.14,ok,0.1,0,ok,0,FAIL,,0,0,ok,0.4,FAIL,3 5,
+thknight,thknight,tnGrip,Gauntlet,elite,sword point,1.3,0.09,ok,0.12,0.06,FAIL,4.3,ok,,0,0,ok,1.5,ok,2,
+thknight,thknight,tnSky,Sky Splitter,elite,sword point,2.7 3.5,1.11,FAIL,0.07 0.14,0.03 0.06,FAIL,0 29.4,FAIL,,0,0,ok,2.4,ok,1 2 3,still 1.51-2.62 s
+thknight,thknight,tnRod,Lightning Rod,elite,sword point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+thknight,thknight,tnGlare,Visor Glare,elite,sword point,0.9,0.49,FAIL,0.12,0.16,FAIL,0,FAIL,,0,0,ok,0,FAIL,1 2 3 5,still 0.34-0.83 s
+thknight,thknight,tnTwice,Twice-Struck,elite,sword point,2 2.45,0.69,FAIL,0.11 0.11,0.01 0.01,ok,123.5 77.5,ok,,2,2,FAIL,1,FAIL,1 4 5,still 1.20-1.89 s
+thknight,thknight,tnStorm,The Storm Is Here,elite,sword point,3,1.12,FAIL,0.1,1.45,FAIL,0,FAIL,,0,0,ok,15.5,ok,1 2 3,still 1.80-2.92 s
+lancer,lancer,lcJump,Jump,elite,lance point,2.1,0.33,FAIL,0.19,0,FAIL,5.3,ok,,0,0,ok,5,ok,1 2,still 1.62-1.95 s
+lancer,lancer,lcDouble,Double Jump,elite,lance point,1.95 3.22,0.32,FAIL,0.19 0.19,0 0,FAIL,13.6 5.3,ok,,0,0,ok,5,ok,1 2,still 1.48-1.80 s
+lancer,lancer,lcWheel,Lance Wheel,elite,lance point,1.5 1.95 2.4,0.32,FAIL,0.4 0.28 0.28,0.15 0.17 0.17,FAIL,0 0 3.5,FAIL,,0,0,ok,5,ok,1 2 3,still 0.91-1.23 s
+lancer,lancer,lcBreath,Breath Lance,elite,lance point,1.84 2.18,0.26,ok,0.16 0.16,0.18 0.18,FAIL,0 0,FAIL,,0,0,ok,0,FAIL,2 3 5,
+lancer,lancer,lcLine,Fire Line,elite,lance point,1.8,0.18,ok,0.24,0.26,FAIL,0,FAIL,,0,0,ok,0,FAIL,2 3 5,
+lancer,lancer,lcToss,Skewer Toss,elite,lance point,1.45,0.32,FAIL,0.12,0.03,ok,44.6,ok,,0,0,ok,-0.5,FAIL,1 5,still 1.02-1.34 s
+lancer,lancer,lcPin,Pin,elite,lance point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+lancer,lancer,lcBurn,Burning Jump,elite,lance point,2.25,0.31,FAIL,0.19,0,FAIL,5.3,ok,,0,0,ok,5,ok,1 2,still 1.79-2.10 s
+lancer,lancer,lcFill,Refill,elite,lance point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,
+lancer,lancer,lcSky,Sky of Lances,elite,lance point,,0,ok,,,n/a,,n/a,,0,0,n/a,,n/a,,

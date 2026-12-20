@@ -88,11 +88,11 @@ ROAD_EVENTS.saintnight = {
             { who: 'healer', mood: 'surprised', text: "You're tired. When did you last sleep?" },
             { name: quietHer, text: "I don't think I have." },
             { say: "She's asleep before Celestia has found a blanket for her. All over the hill people are sitting up, and somebody asks what month it is." },
-            { who: 'archer', mood: 'neutral', text: 'Let her sleep. Somebody should walk that man home, though.' });
+            { who: 'archer', mood: 'neutral', text: "I'll find out where that man's from. He looks like he could use somebody to walk him home." });
           else L.push(
             { say: 'Her moon goes out. She sits down on the road, and then she yawns.' },
-            { name: quietHer, text: 'There it is. Thank you.' },
-            { who: 'mage', mood: 'happy', text: 'Sleep well!' },
+            { name: quietHer, text: "Oh, I know this feeling now. Will you stay till I fall asleep?" },
+            { who: 'mage', mood: 'happy', text: "Of course. Here, you can have my blanket." },
             { say: "She's asleep before anyone can say goodbye, so they go past her quietly." });
           L.push(s.quietLamp ? { say: 'A piece of her moon is still lying on the road. Celestia hangs her lantern inside it, and it fits.' } : { say: 'There are two stones where she was sitting, and they are still warm.' });
           return L;
@@ -106,8 +106,8 @@ ROAD_EVENTS.saintnight = {
             { say: "It's morning when they wake up. There's a blanket over each of them, and everything hurts." },
             { who: 'healer', mood: 'hurt', text: 'Is everyone here? Can somebody count?' },
             { who: 'hero', mood: 'hurt', text: 'Five.' },
-            { who: 'duelist', mood: 'bored', text: 'I dreamed we won.' },
-            { who: 'archer', mood: 'hurt', text: "Keep your voice down. She's still up there." },
+            { who: 'duelist', mood: 'bored', text: "I thought we won. I remember getting up and walking away." },
+            { who: 'archer', mood: 'hurt', text: "You were talking in your sleep. Keep it down, she's still up there." },
           ];
         }, gain: 'Nothing gained. Everyone is left badly hurt' } },
     { label: 'Sit down for a minute', go: 'rest', after: [],

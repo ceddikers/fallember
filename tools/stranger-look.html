@@ -280,7 +280,7 @@ if (Q.get('look')) window.KS_LOOK = Q.get('look');
 const looks = (Q.get('looks') || 'A').split(','), poses = (Q.get('poses') || 'idle').split(',');
 const cells = [];
 for (const L of looks) for (const p of poses) cells.push({ art: 'stranger', look: L, pose: p });
-if (Q.get('others') !== '0') for (const k of ['rivalGC', 'sableGC', 'hero']) if (ART[k]) cells.push({ art: k, pose: 'idle' });
+if (Q.get('others') !== '0') for (const k of ['rivalGC', 'sableGC', 'heroGC']) if (ART[k]) cells.push({ art: k, pose: 'idle' });
 const CW = 120, CH = 150, c = document.getElementById('sheet');
 c.width = CW * Z * cells.length; c.height = CH * Z + 24;
 const g = c.getContext('2d'); g.imageSmoothingEnabled = false;

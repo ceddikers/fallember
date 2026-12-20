@@ -29,15 +29,15 @@ const CUTSCENES = {
   shrine: [
     { pic: 'shrine', desc: 'A stone shrine on the cliff road at sunset; Duskwings dive at it; inside, a girl mage holds up an open spell book, frost bursting from its pages.',
       lines: [{ text: 'Someone\'s yelling inside the shrine, and there\'s Duskwings diving at the door.' },
-        { who: 'mage', mood: 'determined', text: 'Stay back! I have a book and I know how to use it! Probably!' }] },
+        { who: 'mage', mood: 'determined', text: "Get back! I can't get you both in the doorway at once!" }] },
   ],
   shrineAfter: [
     { pic: 'shrine-together', desc: 'The swordsman and the girl mage back to back on the cliff road at sunset, his blade burning, her book open; the Duskwings scatter.',
       lines: [{ who: 'mage', mood: 'surprised', name: 'THE GIRL', text: 'Did you see the huge one? You got her right across the eye, and she just flew off!' },
-        { who: 'hero', mood: 'neutral', text: 'I saw.' },
-        { who: 'mage', mood: 'surprised', name: 'THE GIRL', text: 'Oh, um, thank you! Sorry, you\'re kind of in a hurry, huh? Where are you going?' },
+        { who: 'hero', mood: 'neutral', text: "Yeah. I thought she'd come back round." },
+        { who: 'mage', mood: 'surprised', name: 'THE GIRL', text: "So did I. Thanks for helping me. Where are you headed?" },
         { who: 'hero', mood: 'neutral', text: 'Up the road. All the way to the top.' },
-        { who: 'mage', mood: 'determined', name: 'THE GIRL', text: 'Wait, the top? Where the hole is? Okay, so... okay. You\'re probably gonna want someone who can do magic, then. I\'m Sophie.' },
+        { who: 'mage', mood: 'determined', name: 'THE GIRL', text: "Up to the hole? Hang on, I'm going that way. I can do magic, if that helps. I'm Sophie." },
         { who: 'hero', mood: 'half', text: '{hero}. Come on, then.' }] },
   ],
 };

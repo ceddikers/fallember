@@ -169,7 +169,7 @@ const FX_KINDS = {
       if (FIRE_C01) h += 0.6 * Math.exp(-Math.pow((v - 0.66) / 0.15, 2)) * Math.pow(1 - k, 0.6) * edge;
       if (k > 0.5 && hash2(x >> 1, y >> 1, e.seed + (tick >> 2)) < (k - 0.5) * 1.6) h *= 0.25;
       return Math.min(1.05, h);
-    }, { len: H * (1 - 0.5 * clamp(dt / (T1 + T2 + life), 0, 1)) * (FIRE_C01 ? 1.25 : 1), wind: -e.dir * (FIRE_C01 ? 0.35 : 0.7), wisp: 0.7, seed: e.seed, t, c01: FIRE_C01 });
+    }, { len: H * (1 - 0.5 * clamp(dt / (T1 + T2 + life), 0, 1)) * (FIRE_C01 ? 1.25 : 1), wind: -e.dir * (FIRE_C01 ? 0.35 : 0.7), wisp: 0.7, seed: e.seed, t, c01: FIRE_C01, pal: e.pal });
   },
   // bits thrown up from (x, y) that trail and fall back
   shards(q, e, u, dt) {
@@ -656,7 +656,8 @@ const HeroFx = {
       // SWING before the landing)
       // Keep Ash and the leading edge readable against the bright part of the trail.
       const behind = a.actor.kind === 'hero' && ART[artOf('hero')].stroke && !a.move.ult && !a.move.pair;
-      Fx.kind('flamePath', { hitBehind: behind ? a.actor : undefined, pts: path.pts, dir: path.dir, k: path.k, t1: swing, accelerate: a.actor.kind === 'hero' && hit && hit[3] === 'in', t2: k1 ? Math.max(0.06, k1[0]) : 0.08, h: (12 + wt * 1.0) * (1 + 0.05 * a.actor.heat), t0: b.L - swing, life: 0.5 + wt * 0.03, seed: 31 + i * 7 });   // (taller with his Heat, v0.16.1)
+      Fx.kind('flamePath', { hitBehind: behind ? a.actor : undefined, pts: path.pts, dir: path.dir, k: path.k, t1: swing, accelerate: a.actor.kind === 'hero' && hit && hit[3] === 'in', t2: k1 ? Math.max(0.06, k1[0]) : 0.08, h: (12 + wt * 1.0) * (1 + 0.05 * a.actor.heat), t0: b.L - swing, life: 0.5 + wt * 0.03, seed: 31 + i * 7, pal: a.actor.kind === 'hero' && typeof rsFire === 'function' ? rsFire() : undefined });   // (taller with his Heat, v0.16.1)
+      if (a.actor.kind === 'hero' && typeof rsWorn === 'function' && rsWorn()) Fx.kind('rsLace', { accelerate: !!hit && hit[3] === 'in', pts: path.pts, k: path.k, t1: swing, t2: k1 ? Math.max(0.06, k1[0]) : 0.08, t0: b.L - swing, life: swing + 0.5, big: wt >= 8, seed: 31 + i * 7 });          // (lightning through the fire)
     });
     if (m.ult || m.pair) {          // (plan 24: a pair move plays as a cutscene too)
       if (!this.ult || this.ult.a !== a) this.ult = { a, t0: a.t0, hits: 0, dmg: 0, said: [], mage: !!V.artOf(a.actor).caster, own };
@@ -754,7 +755,7 @@ const HeroFx = {
       const n = this.heatOf(V, u), v = V.of(u), s = this.heatSeen[u.id] || (this.heatSeen[u.id] = { n, shown: n, t: t, spent: null });
       if (n !== s.n && v) { this.heatChange(V, u, v, n - s.n, t); s.n = n; }
       s.shown += (n - s.shown) * clamp((t - s.t) * 8, 0, 1); s.t = t;
-      const k = s.shown / u.heatMax;
+      const k = Math.max(s.shown / u.heatMax, u.kind === 'hero' && typeof rsWorn === 'function' && rsWorn() ? 0.3 : 0);          // (the rival's sword always has some of his fire on it: js/rivalsword.js)
       if (u.down || k < 0.04 || !v || !v.p || !v.art.edge || (V.bladeOff && V.bladeOff(u, t))) continue;          // (v0.70.8) no fire where his sword isn't
       const [e0, e1] = v.art.edge(v.p), ox = v.x, oy = v.y + v.lift;
       const ax = ox + e0.x, ay = oy + e0.y, bx = ox + e1.x, by = oy + e1.y, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
@@ -765,7 +766,7 @@ const HeroFx = {
         if (p < 0.12 || p > reach) return 0;
         const d = Math.hypot(x - (ax + dx * p), y - (ay + dy * p));
         return d < r ? (1 - d / r) * (0.6 + 0.5 * k) * (FIRE_C01 ? 1.12 : 1) * Math.min(1, (reach - p) * 8) : 0;
-      }, { len: FIRE_C01 ? len * 1.4 : len, seed: 40 + u.id, t, wisp: 0.8, c01: FIRE_C01, wind: FIRE_C01 ? -V.dirOf(u) * 0.3 : 0 });
+      }, { len: FIRE_C01 ? len * 1.4 : len, seed: 40 + u.id, t, wisp: 0.8, c01: FIRE_C01, wind: FIRE_C01 ? -V.dirOf(u) * 0.3 : 0, pal: u.kind === 'hero' && typeof rsFire === 'function' ? rsFire() : undefined });
     }
   },
   heatChange(V, u, v, n, t) {

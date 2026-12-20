@@ -14,7 +14,7 @@
 //  - every ending has a bottom: after the last hit he touches down, sinks lower than he was on the hit (the lead foot where
 //    it is, the back heel up, the point carried on), rises a little, then goes home, all in the time the move had (check 5).
 if (typeof ANIM62 !== 'undefined' && ANIM62 && typeof GCH !== 'undefined') (() => {
-  const P = GCH.poses, H = HERO_POSES;
+  const P = GCH.poses;
   // ---- the poses: a low pose made from another (hips down dh, knees deeper, the back heel up, the point carried on by
   // df forward and du up, the blade tipped by pitch); the lead foot stays on its mark
   const sink = (name, from, o = {}) => {
@@ -24,17 +24,17 @@ if (typeof ANIM62 !== 'undefined' && ANIM62 && typeof GCH !== 'undefined') (() =
     if (o.du) { q.hRu += o.du; q.hLu += o.du; }
     if (o.lean) q.leanF += o.lean;
     if (o.pitch) q.bPitch += o.pitch;
-    P[name] = q; H[name] = H[from];
+    P[name] = q;
   };
   // a new pose drawn the way his own are (js/hero-gc.js ashPose: [toward, hip height, lean], [lead foot, rear foot, lifts],
-  // [sword hand forward, side, up], [blade yaw, pitch], twist), using the old drawing's name for the old art
-  const ash = (name, from, ...marks) => { P[name] = gcFlat(ashPose(...marks), { adv: 1, air: 0, bk: 0, dz: 0 }); H[name] = H[from]; };
+  // [sword hand forward, side, up], [blade yaw, pitch], twist)
+  const ash = (name, ...marks) => { P[name] = gcFlat(ashPose(...marks), { adv: 1, air: 0, bk: 0, dz: 0 }); };
   // Quick Slash: the point went in forward and down and then flew straight back up over his shoulder (a bounce, 45
   // units back the way it came). Now it carries on down past the enemy, the chest and both hands after it
-  ash('qsF62', 'qsF', [10, 6, 12], [17, -4, 0, 4], [39, 3, 49], [-0.22, -0.5], -0.86, [-2, -14, 76]);
+  ash('qsF62', [10, 6, 12], [17, -4, 0, 4], [39, 3, 49], [-0.22, -0.5], -0.86, [-2, -14, 76]);
   sink('qsSink', 'qsF62', { dh: 3, df: 2 });                     // then he sinks through it
   // Searing Brand: the rising second cut went back up over his head behind him; now the point keeps rising in front
-  ash('brandHigh62', 'brandHigh', [8, 12, 2], [14, -5, 0, 4], [35, 9, 80], [0.12, 0.9], 0.3);
+  ash('brandHigh62', [8, 12, 2], [14, -5, 0, 4], [35, 9, 80], [0.12, 0.9], 0.3);
   sink('cwLand', 'settle', { dh: 5, heel: 1 });                  // Cinder Wheel: down from the rising cut onto bent knees
   sink('brandSink', 'brandHigh62', { dh: 6, du: -10, pitch: -0.6 });          // Searing Brand: the point comes down from high as he sinks
   sink('brFlickS', 'brFlickF', { dh: 5 });                       // Blazing Rush: the flick's weight settles before he stands
@@ -49,7 +49,7 @@ if (typeof ANIM62 !== 'undefined' && ANIM62 && typeof GCH !== 'undefined') (() =
   // With &cfknee=1 (tools/compare.html shows the two side by side) it has a higher chest and a clearer bent knee: the
   // hips a little up, the chest back up from a lean of 12 to 6, the lead foot further out and the back knee low.
   if (/[?&]cfknee=1\b/.test(location.search) && P.cfKnee)
-    ash('cfKnee', 'ulSlamF', [7, 6, 6], [17, -7, 0, 4], [29, 4, 72], [-0.08, -0.2], -0.42);
+    ash('cfKnee', [7, 6, 6], [17, -7, 0, 4], [29, 4, 72], [-0.08, -0.2], -0.42);
 
   // ---- the keys, in the move's own time (seconds from its start). setKey moves one key: when it arrives (t), how long
   // it takes to get there (inn), and its ease. A hit's key keeps its time; only how long it takes into it changes.
@@ -103,10 +103,9 @@ if (typeof ANIM62 !== 'undefined' && ANIM62 && typeof GCH !== 'undefined') (() =
   swap('sunbreaker', 'sbWatch', 'sbWatch62'); swap('sunbreaker', 'sbTearF', 'sbTearF62');
   for (const T of [MOVES.sunbreaker.tail, MOVES.sunbreaker.cutTail]) for (const k of T || []) if (k[1] === 'sbRest') k[1] = 'sbRest62';
   if (typeof HERO_FIN !== 'undefined' && HERO_FIN.cinderWheel) for (const k of HERO_FIN.cinderWheel.def.keys) if (k[1] === 'fnCwE') k[1] = 'fnCwE62';
-  // Backdraft (1.08, 1.58): crouched with the fire coming in, he held still for 0.28 s and then wound up; now the whole
-  // breath in is the wind-up, and the rising cut's wind-up runs into it. Down onto bent knees after the blast.
-  setKey('backdraft', 'ag_backdraft_3G', 0.935, 0.455);
-  setKey('backdraft', 'ag_backdraft_4G', 1.435, 0.231);
+  // Backdraft (0.62, 1.12; no crouch before it since 2026-12-19): the run ends in the wind-up, and the rising cut's runs into it. Down onto bent knees after the blast.
+  setKey('backdraft', 'ag_backdraft_2G', 0.475, 0.2);
+  setKey('backdraft', 'ag_backdraft_3G', 0.975, 0.231);
   setTail('backdraft', [[0.34, 'bdLand', 0.16], [0.5, 'settle', 0.14], [0.7, 'home', 0.3]]);
   // Wildfire Relay (0.58, 1.02, 1.78): the two passes went in in 0.075 s from gathers that held; the leap's apex snapped
   // in on one frame (two keys on the same moment). Now each runs into the next.
@@ -114,10 +113,10 @@ if (typeof ANIM62 !== 'undefined' && ANIM62 && typeof GCH !== 'undefined') (() =
   setKey('wildfire', 'ag_wildfire_1G', 0.92, 0.22); setKey('wildfire', 'ag_wildfire_1S', null, 0.1);
   setKey('wildfire', 'ag_wildfire_3G', 1.33, 0.19);
   setKey('wildfire', 'ag_wildfire_3F', 1.5, 0.08); setKey('wildfire', 'ag_wildfire_4G', 1.615, 0.115);
-  // Hearthguard (1.0 plunge, 1.52 tear): the leap snapped up in 0.045 s, and both gathers held (0.11, 0.058 s)
-  setKey('hearthguard', 'ag_hearthguard_3G', 0.5, 0.18); setKey('hearthguard', 'ag_hearthguard_3S', null, 0.12);
-  setKey('hearthguard', 'ag_hearthguard_4G', 0.89, 0.15);
-  setKey('hearthguard', 'ag_hearthguard_7G', 1.41, 0.286);
+  // Hearthguard (0.74 plunge, 1.26 tear): the leap snapped up in 0.045 s, and both gathers held (0.11, 0.058 s)
+  setKey('hearthguard', 'ag_hearthguard_3G', 0.24, 0.16); setKey('hearthguard', 'ag_hearthguard_3S', null, 0.12);
+  setKey('hearthguard', 'ag_hearthguard_4G', 0.63, 0.15);
+  setKey('hearthguard', 'ag_hearthguard_7G', 1.15, 0.286);
   // Item: the bottle flicked up in 0.06 s from a pose held 0.04 s; now the swing back runs into a 0.10 s flick
   setKey('useItem', 'toss', 0.36, 0.22); setKey('useItem', 'tossF', null, 0.1);
   setTail('useItem', [[0.16, 'tossS', 0.12], [0.3, 'idle', 0.14]]);

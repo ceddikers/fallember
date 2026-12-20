@@ -21,7 +21,7 @@ const Music = {
     if (s === 'run') return this.stop();
     if (s !== 'fight' || !App.F) return null;
     const F = App.F, has = k => F.units.find(u => u.kind === k);
-    if (F.over === 'won') return 'won';
+    if (F.over === 'won') return typeof rv3Won === 'function' && rv3Won(F) ? 'rival-rest' : 'won';          // (plan 54: after One Cut, one piano)
     if (F.over === 'lost') return 'fallen';
     // every boss has its own theme (docs/plan/09-music.md 3b), and its second from the moment the fight turns
     // (v0.25.0) the shell beast: from half health (when Deepwake comes)
@@ -35,6 +35,10 @@ const Music = {
     // (v0.53.x) the rival's duel, one on one: "Crossed Blades", then "Steel Unbound" from his half health
     // (plan 25) duel 2, in area 2: "Encore", then "Heaven's Applause" from his half health (js/songs/boss-rival.js)
     const area2 = typeof areaOf === 'function' && Run.s && areaOf(Run.s) === 2;
+    // (plan 54) duel 3, on the bridge: his tune slow over First Light, then from the moment the bridge starts to fall the second part (its rise
+    // is the fall, its first beat the landing); nothing at all for One Cut (js/foes/rival3-moves.js, rv3Song)
+    const r3 = typeof rv3In === 'function' && rv3In(F); if (r3) return rv3Song(F, r3);
+    if (has('handR') || has('handL')) return this.turned(F) ? 'boss-hands-2' : 'boss-hands';          // (plan 54) "Right and Left", then "Both Hands"
     if (has('rival') || (Run.s && Run.s.duel)) return area2 ? (this.turned(F) ? 'boss-rival-b-2' : 'boss-rival-b') : this.turned(F) ? 'boss-rival-2' : 'boss-rival';
     // (plan 18, stranger) his lamps going out doesn't turn it: his second phase does (72% of his health)
     const sg = has('stranger');
@@ -49,9 +53,18 @@ const Music = {
     const ik = has('inkmaster');
     if (ik) return ik.down || (ik.mem && ik.mem.scrolled && !(F.act && F.act.id === 'ikScroll' && F.t < F.act.t0 + 0.7)) ? 'boss-inkmaster-2' : 'boss-inkmaster';
     // (plan 44) Six-Shot: "Six Left", then "High Noon" from the turn he fans the hammer
-    // (plan 53) the master: "Again.", then "Who's Tired?" from his second form
-    const ms = has('master');
-    if (ms) return ms.down || (ms.mem && ms.mem.big) ? 'boss-master-2' : 'boss-master';
+    // (plan 66) the Storm Drummer: "Keep Time", then "Five Thunders" from the first time all five drums are lit
+    const thd = has('drummer');
+    if (thd) return thd.thdUlts || (thd.thdLit || 0) >= 5 || (F.act && F.act.actor === thd && F.act.id === 'thdUlt') ? 'boss-drummer-2' : 'boss-drummer';
+    // (plan 67) the Moon Reaper: "Gleaning", then "Harvest Moon" from Moonrise
+    const mrp = has('reaper');
+    if (mrp) return mrp.mrpMoon ? 'boss-reaper-2' : 'boss-reaper';
+    // (plan 56) the Outrider: "Neck and Neck", then "The Long Ride" from the moment she turns for the horizon
+    const our = has('outrider');
+    if (our) return our.mem && our.mem.rode ? 'boss-outrider-2' : 'boss-outrider';
+    // (plan 56) the Magistrate: "All Rise", then "Final Ruling" from his third knock, so the two-bar rise ends as the great maul first falls
+    const mgs = has('magistrate');
+    if (mgs) return F.mjCourt && F.mjCourt.t3 != null ? 'boss-magistrate-2' : 'boss-magistrate';
     const six = has('sixshot');
     if (six) return six.down || (six.mem && (six.mem.fanned || six.mem.nooned)) ? 'boss-sixshot-2' : 'boss-sixshot';
     // (plan 45) the Collector: "What Have You Got?", then "Nine on the Rack" as he sets the rack down for Nine Rack
@@ -82,6 +95,8 @@ const Music = {
     if (hu) return hu.down || hu.hp <= hu.hpMax / 2 ? 'boss-duskwing-2' : 'boss-duskwing';
     // (v0.64.1) each elite has its own theme (js/songs/elites.js); before the Abbey's bells, so the Wardens play theirs
     if (has('smith')) return 'elite-smith';          // (plan 25) the Ember Smith, "Hammer Song" (js/songs/area2.js)
+    { const z = has('sleeper'); if (z) return z.slpUp && !z.down ? 'elite-sleeper-2' : 'elite-sleeper'; }          // (plan 54) a lullaby until it wakes, and again when it lies back down
+    for (const k of ['sweeper', 'ropedman', 'glutton', 'skiffman', 'surveyor', 'diver', 'onefell', 'twostayed']) if (has(k)) return 'elite-' + k;          // (plan 54) area 3's (js/songs/climb.js, edge.js, wound.js)
     if (has('ogre')) return 'elite-ogre';
     if (has('stag')) return 'elite-stag';
     if (has('roof')) return 'elite-roof';
@@ -92,6 +107,9 @@ const Music = {
     if (field === 'abbey') return 'bells';
     if (App.runKind === 'elite') return 'elite';
     if (area2 && Run.s.act === 4 && App.runKind !== 'boss') return 'fight-ash';          // (plan 25) the Ash Flats' fights, "Ash on the Wind"
+    if (typeof Run !== 'undefined' && Run.s && Run.s.act === 7 && App.runKind !== 'boss') return 'fight-climb';          // (plan 54) the last climb, "Thin Air"
+    if (typeof Run !== 'undefined' && Run.s && Run.s.act === 8 && App.runKind !== 'boss') return 'fight-edge';          // (plan 54) the torn edge, "Hold On to Something"
+    if (typeof Run !== 'undefined' && Run.s && Run.s.act === 9 && App.runKind !== 'boss') return 'fight-wound';          // (plan 54) inside the wound, "Nobody's Talking"
     if (field === 'mine') return 'fight-deep';
     if (field === 'mistpine' || field === 'mere') return 'fight-mist';
     return 'fight';
@@ -119,13 +137,19 @@ const Music = {
     return foes.some(u => u.down) || hp <= max / 2;
   },
   // What may come next from each song, loaded ahead so a fight never starts in silence
-  NEXT: { opening: ['title', 'street', 'menu', 'yard', 'story'], title: ['street', 'menu', 'yard', 'story'], street: ['menu', 'road', 'fight', 'yard'], menu: ['street', 'road', 'fight', 'yard'], road: ['fight', 'won', 'fallen', 'elite', 'elite-ogre', 'elite-stag', 'elite-roof', 'elite-wardens', 'elite-smith', 'fight-ash', 'boss-rival-b', 'boss', 'boss-shell', 'shop', 'rest', 'event', 'treasure', 'fight-mist', 'fight-deep', 'boss-trio', 'boss-duskwing', 'boss-stranger', 'boss-sable', 'boss-inkmaster', 'boss-blacksun', 'boss-bearer', 'bells', 'camp', 'story', 'ember'],
+  NEXT: { opening: ['title', 'street', 'menu', 'yard', 'story'], title: ['street', 'menu', 'yard', 'story'], street: ['menu', 'road', 'fight', 'yard'], menu: ['street', 'road', 'fight', 'yard'], road: ['fight', 'won', 'fallen', 'elite', 'elite-ogre', 'elite-stag', 'elite-roof', 'elite-wardens', 'elite-smith', 'fight-ash', 'fight-climb', 'fight-edge', 'fight-wound', 'elite-sweeper', 'elite-ropedman', 'elite-glutton', 'elite-skiffman', 'elite-surveyor', 'elite-diver', 'elite-sleeper', 'elite-onefell', 'elite-twostayed', 'boss-rival-b', 'boss', 'boss-shell', 'shop', 'rest', 'event', 'treasure', 'fight-mist', 'fight-deep', 'boss-trio', 'boss-duskwing', 'boss-stranger', 'boss-sable', 'boss-inkmaster', 'boss-blacksun', 'boss-bearer', 'bells', 'camp', 'story', 'ember'],
     fight: ['won', 'fallen', 'road'], elite: ['won', 'fallen'], 'elite-ogre': ['won', 'fallen'], 'elite-stag': ['won', 'fallen'], 'elite-roof': ['won', 'fallen'], 'elite-wardens': ['won', 'fallen'], 'fight-mist': ['won', 'fallen'], 'fight-deep': ['won', 'fallen'], bells: ['won', 'fallen'], yard: ['won', 'story', 'street'],
     boss: ['boss-2', 'won', 'fallen'], 'boss-2': ['won', 'fallen'], 'boss-shell': ['boss-shell-2', 'won', 'fallen'], 'boss-shell-2': ['won', 'fallen', 'lantern'],
     'boss-trio': ['boss-trio-2', 'won', 'fallen'], 'boss-trio-2': ['won', 'fallen', 'lantern'], 'boss-rival': ['boss-rival-2', 'won', 'fallen', 'story'], 'boss-rival-2': ['won', 'fallen', 'story'],
     'boss-rival-b': ['boss-rival-b-2', 'won', 'fallen', 'story'], 'boss-rival-b-2': ['won', 'fallen', 'story'], 'elite-smith': ['won', 'fallen'], 'fight-ash': ['won', 'fallen', 'road'],          // (plan 25)
     'boss-inkmaster': ['boss-inkmaster-2', 'won', 'fallen', 'road'], 'boss-inkmaster-2': ['won', 'fallen', 'road'],          // (plan 44)
-    'boss-master': ['boss-master-2', 'won', 'fallen', 'lantern'], 'boss-master-2': ['won', 'fallen', 'lantern'],          // (plan 53)
+    'fight-climb': ['won', 'fallen', 'road'], 'elite-sweeper': ['won', 'fallen'], 'elite-ropedman': ['won', 'fallen'], 'elite-glutton': ['won', 'fallen'], 'fight-edge': ['won', 'fallen', 'road'], 'elite-skiffman': ['won', 'fallen'], 'elite-surveyor': ['won', 'fallen'], 'elite-diver': ['won', 'fallen'], 'fight-wound': ['won', 'fallen', 'road'], 'elite-sleeper': ['elite-sleeper-2', 'won', 'fallen'], 'elite-sleeper-2': ['elite-sleeper', 'won', 'fallen'], 'elite-onefell': ['won', 'fallen'], 'elite-twostayed': ['won', 'fallen'],
+    'boss-rival-c': ['boss-rival-c-2', 'fallen'], 'boss-rival-c-2': ['rival-rest', 'won', 'fallen', 'road'], 'rival-rest': ['road'],          // (plan 54)
+    'boss-drummer': ['boss-drummer-2', 'won', 'fallen', 'road'], 'boss-drummer-2': ['won', 'fallen', 'road'],
+    'boss-hands': ['boss-hands-2', 'won', 'fallen', 'road'], 'boss-hands-2': ['won', 'fallen', 'road'],          // (plan 54)
+    'boss-outrider': ['boss-outrider-2', 'won', 'fallen', 'road'], 'boss-outrider-2': ['won', 'fallen', 'road'],          // (plan 56)
+    'boss-magistrate': ['boss-magistrate-2', 'won', 'fallen', 'road'], 'boss-magistrate-2': ['won', 'fallen', 'road'],          // (plan 56)
+    'boss-reaper': ['boss-reaper-2', 'won', 'fallen', 'road'], 'boss-reaper-2': ['won', 'fallen', 'road'],          // (plan 67)
     'boss-sixshot': ['boss-sixshot-2', 'won', 'fallen', 'road'], 'boss-sixshot-2': ['won', 'fallen', 'road'],
     'boss-shroud': ['boss-shroud-2', 'won', 'fallen', 'road'], 'boss-shroud-2': ['won', 'fallen', 'road'], 'boss-saint': ['boss-saint-2', 'won', 'fallen', 'road'], 'boss-saint-2': ['won', 'fallen', 'road'], 'boss-asone': ['boss-asone-2', 'won', 'fallen', 'road'], 'boss-asone-2': ['won', 'fallen', 'road'],          // (plans 48, 49)
     'boss-nobody': ['won', 'fallen', 'boss-nobody-2'], 'boss-nobody-2': ['boss-nobody-3', 'fallen'], 'boss-nobody-3': ['boss-nobody-4', 'fallen'], 'boss-nobody-4': ['won', 'fallen', 'road'],          // (plan 51)
@@ -135,7 +159,7 @@ const Music = {
     'boss-stranger': ['boss-stranger-vigil', 'won', 'fallen', 'lantern'], 'boss-stranger-vigil': ['won', 'fallen', 'lantern'],          // (plan 22, stranger: the Vigil)
     'boss-duskwing': ['boss-duskwing-2', 'won', 'fallen'], 'boss-duskwing-2': ['won', 'fallen'],
     won: ['road', 'story', 'camp'], fallen: ['ember', 'story', 'road'],
-    shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'boss-inkmaster', 'boss-sixshot', 'boss-collector', 'boss-shroud', 'boss-saint', 'boss-asone', 'story'], treasure: ['road'],
+    shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'boss-rival-c', 'boss-inkmaster', 'boss-sixshot', 'boss-drummer', 'boss-reaper', 'boss-outrider', 'boss-magistrate', 'boss-collector', 'boss-shroud', 'boss-saint', 'boss-asone', 'story'], treasure: ['road'],
     story: ['road', 'street', 'menu'], lantern: ['road', 'camp'], ember: ['road', 'fallen'] },
 
   // (plan 41 step 5) how loud the music is under a menu that keeps the song playing: the run's menu (Tab or I) lowers

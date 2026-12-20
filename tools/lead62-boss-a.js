@@ -38,17 +38,6 @@ if (typeof LEAD62_ARTS !== 'undefined') Object.assign(LEAD62_ARTS, {
     lead: (A, p) => blkAt(p, J => J.mouth),
     hips: p => blkAt(p, J => J.heart),
   },
-  // the Master: the point of his sword (wooden or steel); his hips are drop below where he stands, less jy
-  master: {
-    what: 'sword point',
-    lead: (A, p) => {
-      if ((p.big || 0) >= 0.5) return null;
-      const C = KEEP.SC, TILT = KEEP.TILT, drop = Math.round(p.drop || 0), lift = -Math.round(p.dip || 0) - drop + Math.round(p.jy || 0), sx = Math.round(p.slx || 0);
-      const h = { x: sx + C * p.rHf - C * p.rHs, y: (C * p.rHf + C * p.rHs) * TILT - p.rHu - lift }, L = (p.pl || 21) + (Math.round(p.sw || 0) === 2 ? 4 : 0);
-      return { x: h.x + Math.cos(p.pa) * L, y: h.y - Math.sin(p.pa) * L };
-    },
-    hips: p => ({ x: p.slx || 0, y: (p.drop || 0) - (p.jy || 0) }),
-  },
 });
 // (fbDraw's own turn onto the screen: its size and its daze tilt)
 function lead62FbT(p) { const S = FB.S * (p.gs || 1), tl = (p.tilt || 0) * D2R, ct = Math.cos(tl), sn = Math.sin(tl); return q => ({ x: -(q.x * ct - q.y * sn) * S, y: (q.x * sn + q.y * ct) * S }); }

@@ -102,13 +102,13 @@ ROAD_EVENTS.twonight = {
             { who: 'healer', mood: 'worried', text: 'Are you two hurt?' },
             { name: twoHer, text: "No. I think we're just" },
             { name: twoHim, text: 'tired.' },
-            { who: 'healer', mood: 'smile', text: 'Then go to sleep. Somebody will wake you up.' },
+            { who: 'healer', mood: 'smile', text: "Close your eyes. I'll wake you when it gets light." },
             { say: "They're asleep before she finishes. All the rain that was hanging there comes down at once, and behind the hills it's getting light." },
-            { who: 'mage', mood: 'happy', text: 'Can we sleep too? Just until it stops raining?' },
+            { who: 'mage', mood: 'happy', text: "Could we wait under those rocks? I don't think I can stay awake either." },
             { say: 'They find a dry spot under the rocks and sleep until the sun is up.' });
           else L.push(
             { name: twoHer, text: 'All right. We can try again tomorrow.' },
-            { who: 'healer', mood: 'stern', text: "No. Tomorrow you're both staying in bed." },
+            { who: 'healer', mood: 'stern', text: "How about you sleep in tomorrow? Give everybody else a chance to get up." },
             { name: twoHim, text: 'Fine.' },
             { say: "They're asleep a minute later. The rain comes down, and everyone waits under the rocks until it's light." });
           L.push(s.twoCharm ? { say: "There's half of a small moon lying on the road when they walk on. He's asleep with the other half in his hand, so they leave him that one." } : { say: 'There are three stones on the road next to them, still warm.' });
@@ -123,8 +123,8 @@ ROAD_EVENTS.twonight = {
             { say: "It stays dark for a long time. Then a dog starts barking down the hill, somebody gets up to see what it wants, and the sun comes up." },
             { who: 'healer', mood: 'worried', text: 'How long were we asleep?' },
             { who: 'archer', mood: 'neutral', text: "Two days, the man with the dog says." },
-            { who: 'duelist', mood: 'surprised', text: 'Two days? I feel great, though.' },
-            { who: 'hero', mood: 'neutral', text: "Let's go before they try it again." },
+            { who: 'duelist', mood: 'surprised', text: "Two days? That explains why I'm so hungry." },
+            { who: 'hero', mood: 'neutral', text: "Come on, we'll eat on the road. I want to be out of here before they wake up." },
           ];
         }, gain: 'Nothing gained, but everyone slept. Back to full HP' } },
     { label: 'Walk on', go: 'back', fx: () => twoKeep('back'), after: [], gain: 'Nothing gained, nothing lost' },

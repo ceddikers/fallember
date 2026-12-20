@@ -27,7 +27,7 @@ function secOld(id) {
   if (id === 'painter') { const P = S.painter; return !!P && ((P.beat || 0) > 0 || P.how === 'won' || P.how === 'lost'); }
   if (id === 'sable') return (S.sableBeat || 0) > 0 || !!(Bank.seen.sable && Bank.seen.sable.met);
   if (id === 'nobody') return !!S.nobody && ((S.nobody.seen || 0) > 0 || n(S.nobody) > 0);
-  return n({ gunman: S.gunman, nightman: S.nightman, collector: S.collector, saintnight: S.saintMet, twonight: S.twoTogether }[id]) > 0;
+  return n({ gunman: S.gunman, nightman: S.nightman, collector: S.collector, saintnight: S.saintMet, twonight: S.twoTogether, drumman: S.drumman, moonmaid: S.moonmaid, outrider: S.outrider, magistrate: S.magistrate, dealer: S.dealer }[id]) > 0;
 }
 const secFaced = id => !!(SECRET[id] && typeof Bank !== 'undefined' && Bank.story && ((Bank.story.faced && Bank.story.faced[id]) || secOld(id)));
 {
@@ -95,7 +95,7 @@ function secLook(n, type) {
 }
 // how it has gone so far, for the stop's card
 function secRecord(id) {
-  const S = Bank.story, P = (S.faced && S.faced[id]) || {}, o = { sable: { won: S.sableBeat }, painter: { won: S.painter && S.painter.beat }, gunman: S.gunman, nightman: S.nightman, collector: S.collector, saintnight: S.saintMet, twonight: S.twoTogether, nobody: S.nobody }[id] || {};
+  const S = Bank.story, P = (S.faced && S.faced[id]) || {}, o = { sable: { won: S.sableBeat }, painter: { won: S.painter && S.painter.beat }, gunman: S.gunman, nightman: S.nightman, collector: S.collector, saintnight: S.saintMet, twonight: S.twoTogether, nobody: S.nobody, drumman: S.drumman, moonmaid: S.moonmaid, outrider: S.outrider, magistrate: S.magistrate, dealer: S.dealer }[id] || {};
   const w = Math.max(P.won || 0, o.won || 0), l = Math.max(P.lost || 0, o.lost || 0), x = k => (k === 1 ? 'once' : k === 2 ? 'twice' : k + ' times');
   return w && l ? `You won ${x(w)} and lost ${x(l)}.` : w ? `You won ${x(w)}.` : l ? `You lost ${x(l)}.` : '';
 }
@@ -153,6 +153,7 @@ const SEC_DRAW = {
   },
 };
 const secIcon = (id, grey) => mapPic('sec_' + id, SEC_DRAW[id], grey);          // (js/runmap.js: drawn as every other stop's icon is)
+if (typeof SECRET_JOIN !== 'undefined') for (const f of SECRET_JOIN) f();          // (the Storm Drummer, the Moon Reaper: told in their own files, which load before this one)
 for (const id in SECRET) { const S = SECRET[id]; RUN_STOP['sec_' + id] = { k: S.name, say: '', col: S.col, pic: id, tag: S.tag }; }
 // (until both of them together have been fought, the moon says nothing about who is under it)
 RUN_STOP.moon.say = "This stop wasn't on the map before.";

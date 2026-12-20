@@ -96,7 +96,7 @@ ROAD_EVENTS.nightman = {
             { name: nightHim, text: 'Again.' },
             { who: 'hero', mood: 'tired', text: 'Any time.' },
             { say: "It starts to rain. There's nobody on the road." });
-          L.push({ who: 'mage', mood: 'happy', text: "Okay, so, there's a new star up there. A gold one!" },
+          L.push({ who: 'mage', mood: 'happy', text: "Look up there! That gold star wasn't there before." },
             { who: 'archer', mood: 'neutral', text: `${cnScore().won > 1 ? cnScore().won + ' gold ones now' : 'I saw it too'}.` });
           return L;
         },

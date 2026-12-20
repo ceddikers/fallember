@@ -9,6 +9,7 @@
 // New gear needs nothing here. A new material gets its shape from its name (MAT_SHAPE) and its colours from its monster.
 
 const IT_ART = {
+  rivalsword: '..........yy/.........ywy/........ywwo/.......ywwo./......ywwo../.o...ywwo.../.oo.ywwo..../..ooywo...../...owo....../..bo.ooo..../.Bb....oo.../oB..........',          // (the rival's: broad, gold, a white heart, a curled guard: js/rivalsword.js)
   sword: '.........ww/........wls/.......wls./......wls../.....wls.../.o..wls..../.oowls...../..ooo....../..Coo....../.C..o....../C..........',
   book: 'CCCCCCCCC../CcccccccCw./CccyyyccCl./CcyoooycCw./CcyoCoycCl./CcyoooycCw./CccyyyccCl./CcccccccCw./CCCCCCCCCl./DDDDDDDDDD./.wlwlwlwl..',
   rapier: '..........w/.........wl/........wl./.......wl../......wl.../.yy..wl..../y..ywl...../y...y....../.yoo.y...../.C.yy....../C..........',
@@ -53,7 +54,7 @@ const IT_OWN = { emberShard: ['gem', '#c8401c', '#ff9a4a', '#7a2010'], frostBloo
   redCrest: ['feather', '#a82430', '#ff6a6a', '#701420'], swordSplinter: ['sword'], hollowPoint: ['tusk'] };
 const MAT_SHAPE = [[/heart/i, 'heart'], [/eye/i, 'eye'], [/feather|plume/i, 'feather'], [/hide|pelt|leather|skin|wool|ear$/i, 'hide'], [/cloth|silk|rag|banner/i, 'cloth'], [/mask/i, 'mask'], [/tusk|horn|talon|fang|tooth|spike|barb|bone|ivory|edge/i, 'tusk'], [/scale/i, 'scale'], [/plate|band/i, 'plate'],
   [/rope|cord|wire|chain|whisker|tail/i, 'coil'], [/bead|pearl|core/i, 'orb'], [/bolt/i, 'bolt'], [/bell/i, 'bell'], [/pot|cup|vial/i, 'pot'], [/coin/i, 'coin'], [/brush/i, 'brush'], [/glass|shard/i, 'gem'], [/stone|chip/i, 'stone']];
-const IT_GEAR = { hero: 'sword', mage: 'book', duelist: 'rapier', archer: 'bow', healer: 'lantern' }, IT_SPECIAL = { sixer: 'gun', longBrush: 'brush', oathbell: 'bell', clayMask: 'mask', ivoryBell: 'bell', jackalEye: 'eye' };
+const IT_GEAR = { hero: 'sword', mage: 'book', duelist: 'rapier', archer: 'bow', healer: 'lantern' }, IT_SPECIAL = { rivalSword: 'rivalsword', sixer: 'gun', longBrush: 'brush', oathbell: 'bell', clayMask: 'mask', ivoryBell: 'bell', jackalEye: 'eye' };
 
 const gearOfItem = id => (GEAR[id] ? GEAR[id] : ITEMS[id] && ITEMS[id].gear ? GEAR[ITEMS[id].gear] : null);
 // whose a piece is: a fighter's kind, or null for anyone
@@ -79,7 +80,7 @@ function itemArt(id, tile, n = 1) {
   } else {
     const O = IT_OWN[id] || []; art = O[0] || (MAT_SHAPE.find(q => q[0].test(I.name)) || [0, 'stone'])[1]; P = O[1] ? O.slice(1) : IT_FROM[I.from] || ['#6a5a50', '#b8a08a', '#46382f'];
   }
-  const C = { w: '#ffffff', l: '#d4dcea', s: '#8e9ab4', d: '#4e5870', y: '#ffe08c', o: '#d89a30', b: '#9a6238', B: '#5a3420', C: P[0], c: P[1], D: P[2] };
+  const C = { w: '#ffffff', l: '#d4dcea', s: '#8e9ab4', d: '#4e5870', y: '#ffe08c', o: '#d89a30', b: '#9a6238', B: '#5a3420', u: '#7cc0ee', U: '#2f78b0', C: P[0], c: P[1], D: P[2] };
   const R = IT_ART[art].split('/'), h = R.length, w = Math.max(...R.map(r => r.length)), S = 15, [c, g] = mk(S * n, S * n), px = (x, y, k) => { g.fillStyle = k; g.fillRect(x * n, y * n, n, n); };
   if (tile) {
     const bg = print ? '#1c3c78' : relic ? '#6a4c14' : who ? IT_WHO[who][3] : '#2a2430', rim = print ? '#8ab8ff' : RARITY[rar].col;

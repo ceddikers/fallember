@@ -21,6 +21,8 @@ Every enemy needs a clear answer to all five. Questions 1, 3 and 5 are about des
 
 - [ ] **Its own body.** It doesn't reuse another foe's model or moves, and bosses never do. ("shoudl have a new model
       that isnt a repeat")
+- [ ] **No mouths.** No mouth, teeth or grin on any sprite, people or animals, not even in an attack pose; beards must not read as teeth.
+      Only the painted talk portraits have mouths. ("remember no mouths")
 - [ ] **No repeated moves.** No two moves in its kit share a shape, and none copies another foe's mechanic. Rhythm
       volleys are only the Duskwing's.
 - [ ] **Its own take, with flair.** Every move has its own idea, a signature element and real contact, at the rival's
@@ -54,6 +56,12 @@ How to check: run `python tools/mkstrip.py` and look at the frames one by one.
       move. ("it's weird when the boss flies up to one of the characters and then attacks a different one")
 - [ ] **Projectiles hit their target.** Every shot leaves the enemy and lands on the fighter being hit, and follows them
       if they move. ("make sure the enemy actually shoots their tareget")
+- [ ] **The blade does the hitting, not the shaft.** At each blow, work out where the blade is (chest height) and set `reach` and the
+  pose so it goes through the fighter. The fighter stays visible: a big blade is drawn just behind them, with less glow.
+- [ ] **A multi-hit move is one motion that reaches everyone.** No light, wave or missile hopping from fighter to fighter: the body or
+      weapon itself gets to each of them, or the move hits one. ("having a projectile move from player to player is overdone")
+- [ ] **Not one hit each.** A move with a hit of its own for each blow has `wild: true` as well as `mix: true`, so it can stay on one fighter,
+      jump away or come back. A kit has one move at most that sweeps through everyone. (2026-12-20: "less predictable than now")
 - [ ] **The order is random.** A row move with its own shot for each fighter has `mix: true`, so the order changes every
       time. Bosses that walk to each fighter do the same, with the last extra blow on any of them ("make sure the full team
       targets are randomly chosen"). Only one sweep that passes along the row goes nearest first. ("make sure targeting is random")

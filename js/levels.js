@@ -35,7 +35,9 @@ const lvNeed = lv => Math.round(90 + 35 * (lv - 1) + 4 * (lv - 1) * (lv - 1));
 const LV_XP = { normal: 15, elite: 60, boss: 160 };
 // (2026-12-13) an area 2 enemy gives twice as much: a level costs twice as much there, and whole runs of it came to the
 // dragon at level 10, where the fight is built for 13 (tools/autorun.html?area=2)
-const LV_XP_AREA = { 1: 1, 2: 2 };
+// (2026-12-19) area 3 had no entry and gave area 1's amount. A level at 15-19 costs about twice one at 9-13, so twice area 2's;
+// to be measured with whole runs once area 3 has its own foes (plan 52 step 11)
+const LV_XP_AREA = { 1: 1, 2: 2, 3: 4 };
 const LV_BENCH = 0.5;
 // (v0.59.0) The usual level of each act (what its boss is built for; area n adds 6 a level for each area before it).
 // The user: "fully develop the leveling system for balance". A fighter below it earns more experience (up to x2.5), so
@@ -159,34 +161,34 @@ const Levels = {
 // Two lines a tier, in each one's own voice (plan 12, section 8). {n}: the level reached.
 const LV_LINES = {
   hero: [
-    ['Level {n}. Keep moving.', 'Slow. Still counts.'],
+    ["Level {n}. Ready when you are.", "Felt a little easier that time."],
     ["Better. I'll take it.", 'Level {n}. That one felt like something.'],
-    ['...Okay. That was a good one.', "Don't tell anyone I smiled."],
-    ['Every one of them. Write that down.', 'Level {n}, and nothing wasted. Huh.'],
+    ["...I want to try that again.", "Did you see how far back it went?"],
+    ["Did I get all of them? Let me see.", "Level {n}. Wish the old man could see this."],
   ],
   mage: [
-    ['Okay, so, small steps. Small steps are still steps.', "That's... fine. I'm writing \"fine\"."],
-    ["Okay, so that's actually good! New heading.", 'Oh, I felt that one. Did you feel that one?'],
-    ["Okay, so I'm amazing now? Is that allowed? It's going in the book.", 'Wait, all of that from one fight? Hold on, I need a new page.'],
-    ['Okay, so, everything went up. Everything. I need a bigger book.', "That's a perfect page. I'm framing it. Can you frame a page?"],
+    ["I think I felt it that time.", "Hmm. Let me check my figures again."],
+    ["Look, I'm up to {n} already!", "Oh, I felt that one. Did you feel it too?"],
+    ["Wait, stay there. I want to try something!", "All that from one fight? Let me write this down."],
+    ["Every single one! Come look!", "I'm putting today's date on this page."],
   ],
   duelist: [
-    ["Small one. They can't all be pretty.", "Eh. I've had worse mornings. Most of them, actually."],
-    ['There it is. Took me long enough.', "Nice. I'll pretend I planned that."],
-    ["Yeah, I'm good. I also bled for that one, so.", 'Look at that. Only took me four falls this week.'],
-    ["Clean sweep. First one in about three years. I'll allow myself one bow.", "Every stat. Don't clap, I'll get worse."],
+    ["Give me another go while I'm warm.", "I used to spend weeks getting that far."],
+    ["There it is. Took me long enough.", "I think I've got the hang of it now."],
+    ["That turn felt good. How'd it look from there?", "I got my foot right that time!"],
+    ["A bow? Oh, if you insist.", "Did anybody see that? Please say yes."],
   ],
   archer: [
-    ['Enough.', 'Not much. Not nothing.'],
-    ["Good. Don't make it a thing.", "That'll save an arrow or two."],
-    ['Hm. Better than I needed.', "I'll be unbearable now. Quietly."],
-    ['All of it. Nobody say anything.', 'Seven of seven. I counted twice.'],
+    ["Enough.", "A bit steadier."],
+    ["Better. Here, let me try again.", "That'll save an arrow or two."],
+    ["I could feel that in my shoulders.", "I want another shot at that last one."],
+    ["All of them? Let me look.", "Seven of seven. I counted twice."],
   ],
   healer: [
-    ["Little steps! Now sit, you've earned soup.", "That's still growing. Drink some water."],
-    ['Look at you! Sit down before it goes to your head.', 'Ooh, nice. Everyone eat something to celebrate.'],
-    ["That was wonderful! Nobody move, I'm making a fuss.", 'So strong! Sit. I mean it. Sit and be proud.'],
-    ["Perfect! Oh, I'm going to cry. Somebody sit with me.", 'Everything! I knew it. I always know it.'],
+    ["I had to work for that little bit.", "Oh, good. I thought I'd lost my touch."],
+    ["That's better. I can catch my breath now.", "Level {n} already? I was a whole one out."],
+    ["Listen to how long that note holds!", "I could go another round. Anyone else?"],
+    ["I wish the choir could hear me now!", "All of them! Oh, give me a moment."],
   ],
 };
 const LV_TIER = [

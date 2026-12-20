@@ -96,7 +96,7 @@ Object.assign(MOVES, {
   // The last throws it over backwards onto its tail, where it finds its own chest glowing: it has fanned its own fire
   // up (Stoked, js/foes/brazier-moves.js; set in whelp2-moves.js). Not a fire move to the hiccups: the fire is on the blows.
   ewFan: {
-    name: 'Wing Fan', who: 'whelp', ranged: true, spread: 'row', mix: true, delay: 1.3, fan: true, plan: (F, a) => ewFanPlan(F, a),
+    name: 'Wing Fan', who: 'whelp', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.3, fan: true, plan: (F, a) => ewFanPlan(F, a),
     lead: [[0.16, 'fnSet', 0.16], [0.5, 'fnSit', 0.34, 'out'], [0.94, 'fnWide', 0.4, 'out']],
     blows: [
       { at: 1.50, input: 'guard', wt: 4, str: 0.35, el: 'fire', wind: -0.5, sfx: 'ewFlap', fan: 1, keys: [[-0.3, 'fnUp', 0.2], [-0.2, 'fnDown', 0.1, 'in'], [0, 'fnLow', 0.19, 'out']] },

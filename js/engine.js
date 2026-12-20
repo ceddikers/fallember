@@ -771,7 +771,7 @@ function cqHealNext(F, a, n) {
 // (tighter with a notch, frost, tautMore), any other key (its own tight, frost). The cues read pressWin, so the moment a
 // key flashes is the moment the judge calls clean.
 function pressK(F, a, b) {
-  if (b.input === 'guard') return a.canary ? 2 : 1;
+  if (b.input === 'guard') return (a.canary ? 2 : 1) * (b.def.oneCut ? b.def.tight : 1);          // (plan 54: the rival's One Cut, half the time)
   if (b.input === 'hold') return tautK(b) * fxTight(a, b) * (1 + (modsOf(F, a.actor).tautMore || 0));
   return (b.def.tight || 1) * fxTight(a, b);
 }
@@ -874,6 +874,15 @@ function fightBrace(F, u) {
 function foeRow(F, list, a = F.act) {
   const row = list.slice().sort((p, q) => q.x - p.x || p.id - q.id), w = a && a.actor && a.actor.side === 'enemy' ? a.want : null;
   return w && row.includes(w) ? [w].concat(row.filter(u => u !== w)) : row;
+}
+// (2026-12-20) The user: "i'm seeing a lot of hit one unit then splash to the other two ... multiple hits on one unit, a few on one and then
+// randomly on to others - less predictable than now". m.wild, on a move whose blows are each a hit of their own: the one it chose first,
+// then each blow either stays on whoever it just hit (WILD_STAY of the time) or goes to any of the others. Drawn fresh every time
+const WILD_STAY = 0.45;
+function foeWild(row, n, r) {
+  const L = [row[0]];
+  while (L.length < n) { const last = L[L.length - 1], O = row.filter(u => u !== last); L.push(!O.length || r() < WILD_STAY ? last : O[Math.floor(r() * O.length)]); }
+  return L;
 }
 // (2026-12-13) The user: "the player needs a sec to even read the keys up", "i dont want it to pause", "just make the telegraphs
 // start .75s later", and then "just the starting one needs the pause ... if theres a part two like hero's ult, then just
@@ -1018,7 +1027,8 @@ function fightStart(F, actor, moveId, target) {
       // (2026-12-12) the user: "make sure targeting is random". m.mix: a shot of its own for each of them, so after the one it
       // chose (already random) the rest come in any order. Moves that travel along the row keep nearest first.
       if (m.mix && actor.side === 'enemy') for (let i = row.length - 1; i > 1; i--) { const j = 1 + Math.floor(sr() * i); [row[i], row[j]] = [row[j], row[i]]; }
-      a.blows.forEach((b, i) => { b.tgt = row[i % row.length]; }); }
+      const W = m.wild && actor.side === 'enemy' ? foeWild(row, a.blows.length, sr) : null;
+      a.blows.forEach((b, i) => { b.tgt = W ? W[i] : row[i % row.length]; }); }
     else {
       if (!m.spreadAll) a.blows = a.blows.slice(0, Math.max(2, Math.min(a.blows.length, hs.length)));
       for (const b of a.blows) b.tgt = hs[Math.floor(sr() * hs.length)];
@@ -1040,7 +1050,7 @@ function fightStart(F, actor, moveId, target) {
   // (2026-12-11, the user) "when its a party hit move unless its physical contact with body its probably better to stay in
   // one spot and just turn the body to target ... I don't really like it when it teleports": any enemy melee move on more
   // than one of them is a.multi, and View.strikeAt keeps it in one place (m.walks: a move whose body goes to each in turn)
-  if (actor.side === 'enemy' && !m.ranged && !m.planted && new Set(a.blows.map(b => b.tgt).filter(Boolean)).size > 1) a.multi = true;
+  if (actor.side === 'enemy' && !m.ranged && !m.planted && ((m.wild && m.walks) || new Set(a.blows.map(b => b.tgt).filter(Boolean)).size > 1)) a.multi = true;
   // (v0.28.0) a key string (m.string, Coup): the first blow takes the keys, from its moment on, and the blows after
   // it wait until the time runs out (or come sooner, when the last key is pressed). The keys: from Q W E R, never
   // the same twice running, drawn from the seed and the moment like a keyed move's.
@@ -1814,7 +1824,7 @@ function fightResolve(F, a, b) {
     }
       // the last blow of a string, and every blow of it blocked perfectly: a counter, always a crit
       // (plan 37) Mirror Step: dodges in time count as clean blocks; Iron Will: clean blocks start no counters
-      if (b.i === a.blows.length - 1 && !F.mods.ironWill && a.blows.every(q => q.grade === 'clean' && !q.copyTook && (q.key === 'act' || (F.mods.mirrorStep && q.key === 'dodge')))) {
+      if (b.i === a.blows.length - 1 && !F.mods.ironWill && !m.noCounter && a.blows.every(q => q.grade === 'clean' && !q.copyTook && (q.key === 'act' || (F.mods.mirrorStep && q.key === 'dodge')))) {
         if (F.mods.mirrorStep && a.blows.some(q => q.key === 'dodge')) fightBoon(F, a.target, 'mirrorStep');
         const hero = a.target, more = a.blows.length - 1, HK = KITS[hero.kind];
         // (a caster's counter is a spell: on MAG, against RES)

@@ -18,8 +18,8 @@
     ashFigure: {
       title: 'THE ASH FIGURE', act: 4, when: s => RE.all5(s),
       talk: [
-        { who: 'healer', mood: 'amused', text: 'Where did Sophie go? Oh, she\'s sitting in the ash.' },
-        { who: 'mage', mood: 'happy', text: 'I\'m making someone! Okay, so this is the head, and this is the hair, see how it sticks up?' },
+        { who: 'healer', mood: 'amused', text: "Sophie, what are you making down there in the ash?" },
+        { who: 'mage', mood: 'happy', text: "Guess who. Hang on, I haven't done the hair yet. There. Now can you tell?" },
         { who: 'hero', mood: 'neutral', text: 'Is that supposed to be me?' },
         { who: 'mage', mood: 'happy', text: 'Who else has hair like that?' },
         { who: 'archer', mood: 'aiming', text: 'Can I shoot it?' },
@@ -36,7 +36,7 @@
           after: [
             { who: 'archer', mood: 'laughing', text: 'Right between the eyes.' },
             { who: 'mage', mood: 'sad', text: 'I just made those eyes!' },
-            { who: 'archer', mood: 'neutral', text: 'So make another one. I\'ll leave that one alone, I promise.' },
+            { who: 'archer', mood: 'neutral', text: "Sorry. I thought you'd laugh. Want some help fixing it?" },
           ], gain: 'Tess: +3 Focus next fight' },
         { label: 'Give it a sword', sub: '{hero} starts the next fight with 2 more Focus', fx: s => RE.next(s, 'hero', { startFocus: 2 }),
           after: [
@@ -52,21 +52,21 @@
       title: 'A SWORD IN THE GROUND', act: 4, when: s => RE.all5(s),
       talk: [
         { who: 'archer', mood: 'neutral', text: 'Hey, there\'s a sword stuck in the ground over here. It\'s an ember blade, like yours.' },
-        { who: 'hero', mood: 'neutral', text: 'Huh. It\'s cold.' },
-        { who: 'healer', mood: 'sad', text: 'Someone put it there on purpose. The cloth on the handle means it\'s a grave.' },
-        { who: 'duelist', mood: 'neutral', text: 'So nobody\'s coming back for it. The steel\'s still good, you know.' },
+        { who: 'hero', mood: 'neutral', text: "It's cold. Same as the one he took back to the Abbey." },
+        { who: 'healer', mood: 'sad', text: "Look at the cloth round the hilt. Somebody's marked a grave here." },
+        { who: 'duelist', mood: 'neutral', text: "With his own sword? I nearly put my hand on it." },
       ],
       choices: [
         { label: 'Take it', sub: "+2 materials. Chipped blade: {hero}'s attacks deal 15% less until the next rest", fx: s => { RE.parts(s, 2); RE.chip(s); },
           after: [
-            { who: 'hero', mood: 'worried', text: 'Okay, my sword won\'t stop shaking.' },
-            { who: 'healer', mood: 'stern', text: 'I told you to leave it.' },
+            { who: 'hero', mood: 'worried', text: "Can you hear that rattling? It's mine. I can't get it to stop." },
+            { who: 'healer', mood: 'stern', text: "It started as soon as you pulled that other blade out. Try stepping away from the grave." },
             { say: 'He takes it apart for materials that night. His sword keeps shaking until morning.' },
           ], gain: '+2 materials  ·  Chipped blade until the next rest' },
         { label: 'Bury it properly', sub: 'Everyone loses 10% of max HP. {hero}\'s ultimate starts full next fight', fx: s => { RE.all(s, -0.1); RE.ring(s, 'hero'); },
           after: [
-            { who: 'duelist', mood: 'hurt', text: 'Ow. The ash is still hot under the top layer.' },
-            { who: 'healer', mood: 'smile', text: 'Thank you for doing this. All of you.' },
+            { who: 'duelist', mood: 'hurt', text: "Can somebody pass me the shovel? The ash down here's burning my fingers." },
+            { who: 'healer', mood: 'smile', text: "Here. Give me your gloves, I'll knock the ash out of them." },
             { say: 'When it\'s all covered up, his sword feels warmer than it has in days.' },
           ], gain: 'Everyone -10% HP  ·  {hero}: ultimate full next fight' },
         { label: 'Leave it standing', sub: 'Nothing gained, nothing lost',
@@ -78,9 +78,9 @@
     rivalBet: {
       title: 'THE RIVAL\'S BET', act: 4, when: s => RE.all5(s),
       talk: [
-        { who: 'duelist', mood: 'cold', text: 'Great. It\'s the guy in the gold coat, sitting on a rock and eating.' },
+        { who: 'duelist', mood: 'cold', text: "I know that coat. How'd he get out here ahead of us?" },
         { who: 'rival', mood: 'grin', text: 'Matchstick! You made it all the way out here!' },
-        { who: 'hero', mood: 'neutral', text: 'Where did you even get an apple out here?' },
+        { who: 'hero', mood: 'neutral', text: "Where'd you find an apple? I haven't seen a tree in miles." },
         { who: 'rival', mood: 'posing', text: 'Never mind the apple. You and me, right now. Land one hit on me and I\'ll give you forty gold.' },
         { who: 'duelist', mood: 'neutral', text: 'He\'s fast. Watch his feet, not his sword.' },
       ],
@@ -95,7 +95,7 @@
         { label: 'Double it', sub: '{hero} loses 80 HP. +80 gold', fx: s => { RE.hurt(s, 'hero', 80); RE.gold(s, 80); },
           after: [
             { who: 'rival', mood: 'grin', text: 'Eighty? Now we\'re talking!' },
-            { who: 'mage', mood: 'worried', text: 'That\'s a lot of getting hit...' },
+            { who: 'mage', mood: 'worried', text: "Eighty? Wait, can he hit you as many times as he likes?" },
             { say: 'It takes him four tries, but the fourth one lands.' },
             { who: 'rival', mood: 'impressed', text: 'Okay, that was a good one. Eighty. It still doesn\'t count for the score.' },
           ], gain: '+80 gold  ·  {hero} -80 HP' },
@@ -111,12 +111,12 @@
     glassCart: {
       title: 'THE GLASS CART', act: 4, when: s => RE.all5(s),
       talk: [
-        { who: 'healer', mood: 'worried', text: 'Look at that cart. The wheel\'s stuck down a crack, and the crack is glowing.' },
+        { who: 'healer', mood: 'worried', text: "Are you hurt? That wheel's gone right through the road!" },
         { name: 'THE GLASSMAKER', text: 'I\'m fine, dears. It\'s the glass I\'m worried about. That\'s a month of digging in the back.' },
-        { who: 'archer', mood: 'neutral', text: 'It\'s lightning glass. She must dig it up after the storms.' },
-        { name: 'THE GLASSMAKER', text: 'Get the wheel out before it cracks and I\'ll pay you forty.' },
-        { who: 'duelist', mood: 'bow', text: 'I could carry you out of there first, madam.' },
-        { name: 'THE GLASSMAKER', text: 'I\'m not the one that\'s stuck, love.' },
+        { who: 'archer', mood: 'neutral', text: "Is that lightning glass? I thought you had to wait till the ground cooled." },
+        { name: 'THE GLASSMAKER', text: "You do. Only the ground's opened up again. Forty gold if you can get this wheel free." },
+        { who: 'duelist', mood: 'bow', text: "Let me carry you across first, madam. Then we'll see to the wheel." },
+        { name: 'THE GLASSMAKER', text: "It's the cart that needs carrying, love. I walked over here." },
       ],
       choices: [
         { label: 'Lift the cart out', sub: '{hero} loses 30 HP. +40 gold', fx: s => { RE.hurt(s, 'hero', 30); RE.gold(s, 40); },
@@ -126,10 +126,10 @@
           ], gain: '+40 gold  ·  {hero} -30 HP' },
         { label: 'Have Sophie freeze the crack', sub: "Cold hands: the next fight's timing windows are 15% smaller. +40 gold, +1 Storm Glass", fx: s => { RE.cold(s); RE.gold(s, 40); RE.mat(s, 'stormGlass', 1); },
           after: [
-            { who: 'mage', mood: 'casting', text: 'Ice, but not too much ice...' },
+            { who: 'mage', mood: 'casting', text: "I can freeze a strip under the wheel. Tell me when it starts to turn." },
             { say: 'The crack hisses and goes white, and the wheel rolls out over the ice.' },
-            { name: 'THE GLASSMAKER', text: 'Forty, like I said. And take a piece of the good glass.' },
-            { who: 'mage', mood: 'flustered', text: 'I need to sit down for a minute.' },
+            { name: 'THE GLASSMAKER', text: "There it goes! Here's your forty. Take a piece of the good glass too." },
+            { who: 'mage', mood: 'flustered', text: "Could you put it in my bag for me? I can't feel my fingers." },
           ], gain: '+40 gold  ·  +1 Storm Glass  ·  Cold hands next fight' },
         { label: 'Let Simon carry her', sub: '+1 Honey', fx: s => RE.bottle('honey', 1),
           after: [
@@ -145,9 +145,9 @@
       title: 'THE STEAM VENT', act: 4, when: s => RE.all5(s),
       talk: [
         { who: 'mage', mood: 'surprised', text: 'Wait, is the ground whistling? There\'s steam coming out of that hole.' },
-        { who: 'healer', mood: 'neutral', text: 'You could cook on that.' },
+        { who: 'healer', mood: 'neutral', text: "That's hot enough to cook on. Do we have anything left?" },
         { who: 'archer', mood: 'grin', text: 'I\'ve got eggs.' },
-        { who: 'hero', mood: 'neutral', text: 'From where?' },
+        { who: 'hero', mood: 'neutral', text: "Where'd you get eggs?" },
         { who: 'archer', mood: 'neutral', text: 'From a nest back there.' },
       ],
       choices: [
@@ -178,17 +178,17 @@
     pups: {
       title: 'THE PUPS', act: 4, when: s => RE.all5(s),
       talk: [
-        { who: 'duelist', mood: 'surprised', text: 'There\'s little gray faces in that hole. Like four of them.' },
-        { who: 'healer', mood: 'worried', text: 'And the mother\'s growling behind that rock. Nobody move fast.' },
-        { who: 'duelist', mood: 'surprised', text: 'They\'re so small.' },
-        { who: 'archer', mood: 'neutral', text: 'They\'re jackals. Don\'t get between her and the hole.' },
+        { who: 'duelist', mood: 'surprised', text: "There's something in that hole. I can see little noses sticking out." },
+        { who: 'healer', mood: 'worried', text: "I can hear their mother. Behind the rock, Simon. Easy." },
+        { who: 'duelist', mood: 'surprised', text: "That's her? I thought that noise was coming from the hole." },
+        { who: 'archer', mood: 'neutral', text: "The pups are in there. Simon, you're standing right between them and her." },
       ],
       choices: [
         { label: 'Let Celestia sing to them', sub: 'Celestia and Tess: bond +2', fx: s => RE.bond(s, 'healer', 'archer', 2),
           after: [
             { say: 'Celestia sings something low. The pups go back down the hole one at a time.' },
-            { who: 'archer', mood: 'surprised', text: 'How did you do that?' },
-            { who: 'healer', mood: 'teasing', text: 'Same way I do it with you.' },
+            { who: 'archer', mood: 'surprised', text: "How'd you know that would settle them?" },
+            { who: 'healer', mood: 'teasing', text: "I didn't. It worked on the dogs at the Abbey. I had my eyes shut for most of that." },
             { say: 'The mother lies down behind her rock and lets them go by.' },
           ], gain: 'Celestia and Tess: bond +2' },
         { label: 'Drive the mother off', sub: 'Fight two jackals now. +40 gold after', fight: { name: 'The mother', kinds: ['jackal', 'jackal'] },
@@ -214,9 +214,9 @@
       talk: [
         { who: 'archer', mood: 'neutral', text: 'There\'s one of the masked ones up on the ridge. It\'s got a long pole.' },
         { who: 'mage', mood: 'worried', text: 'It\'s knocking the ash off its blade. And it\'s watching us.' },
-        { who: 'archer', mood: 'aiming', text: 'I can hit it from here.' },
-        { who: 'healer', mood: 'stern', text: 'It isn\'t doing anything.' },
-        { who: 'hero', mood: 'neutral', text: 'It\'s looking at my sword.' },
+        { who: 'archer', mood: 'aiming', text: "It's close enough to hit. Say the word." },
+        { who: 'healer', mood: 'stern', text: "Wait. What's it looking at?" },
+        { who: 'hero', mood: 'neutral', text: "My sword. See how its head turns when I move it?" },
       ],
       choices: [
         { label: 'Raise a hand', sub: '+1 Ember Shard', fx: s => RE.mat(s, 'emberShard', 1),
@@ -245,17 +245,17 @@
     watchtower: {
       title: 'THE WATCHTOWER', act: 4, when: s => RE.all5(s),
       talk: [
-        { who: 'duelist', mood: 'smirk', text: 'Hey, a watchtower. Last one to the top carries the pack tomorrow.' },
+        { who: 'duelist', mood: 'smirk', text: "Bet I can beat you to the top of that watchtower. Loser carries the pack tomorrow." },
         { who: 'hero', mood: 'determined', text: 'You\'re on.' },
-        { who: 'healer', mood: 'angry', text: 'The stairs are burnt! Both of you, get back here!' },
-        { who: 'mage', mood: 'flustered', text: 'And they\'re gone. Okay, so I guess we\'re climbing too.' },
+        { who: 'healer', mood: 'angry', text: "Simon! The stairs are burnt through halfway up!" },
+        { who: 'mage', mood: 'flustered', text: "He can't hear you. Here, take my hand. We can go round that bit." },
         { who: 'duelist', mood: 'laughing', text: 'I won!' },
         { who: 'hero', mood: 'neutral', text: 'You climbed up the outside.' },
-        { who: 'duelist', mood: 'smirk', text: 'That still counts. It took me three falls to learn that trick.' },
-        { who: 'archer', mood: 'neutral', text: 'Look over there, that\'s the storm ridge. That\'s where we\'re going.' },
+        { who: 'duelist', mood: 'smirk', text: "You would've too if you'd seen the state of the landing. Here, take my hand." },
+        { who: 'archer', mood: 'neutral', text: "Can you two see that ridge from there? The one under the storm?" },
         { who: 'mage', mood: 'worried', text: 'Wait, is something moving up in the wound? Right over the ridge?' },
         { who: 'archer', mood: 'neutral', text: 'It\'s gone now. It was big.' },
-        { who: 'healer', mood: 'neutral', text: 'We\'re camping here tonight, and someone\'s keeping watch.' },
+        { who: 'healer', mood: 'neutral', text: "Then we need somebody up here watching that ridge tonight." },
       ],
       choices: [
         { label: '{hero} keeps watch', sub: '{hero} loses 20% of max HP. Everyone else heals 25%', fx: s => { cut(s, 'hero', 0.2); allBut(s, 'hero', 0.25); },
@@ -265,12 +265,12 @@
           ], gain: 'Everyone else heals 25%  ·  {hero} -20% HP' },
         { label: 'Simon keeps watch', sub: 'Simon loses 20% of max HP. Everyone else heals 25%', fx: s => { cut(s, 'duelist', 0.2); allBut(s, 'duelist', 0.25); },
           after: [
-            { who: 'duelist', mood: 'neutral', text: 'I\'ll watch. Go to sleep.' },
+            { who: 'duelist', mood: 'neutral', text: "I'll do it. I can see the whole ridge from the landing." },
             { say: 'In the morning he\'s asleep on his feet with his sword out, still facing the ridge.' },
           ], gain: 'Everyone else heals 25%  ·  Simon -20% HP' },
         { label: 'Nobody keeps watch', sub: 'Everyone heals 10% of max HP', fx: s => RE.all(s, 0.1),
           after: [
-            { who: 'healer', mood: 'tired', text: 'Fine. I\'ll sleep light.' },
+            { who: 'healer', mood: 'tired', text: "All right. If anybody hears anything, wake the rest of us." },
             { say: 'Nothing comes, but nobody sleeps very well.' },
           ], gain: 'Everyone heals 10% of max HP' },
       ],
@@ -286,8 +286,8 @@
         { who: 'archer', mood: 'neutral', text: 'Somebody stuck iron rods all over this hill.' },
         { who: 'healer', mood: 'worried', text: 'They\'re for the lightning. It hits them instead of the sheep.' },
         { who: 'archer', mood: 'cocky', text: 'So if I hold my arrows up next to one...' },
-        { who: 'healer', mood: 'stern', text: 'No.' },
-        { who: 'hero', mood: 'neutral', text: 'She\'s totally going to do it.' },
+        { who: 'healer', mood: 'stern', text: "You saw what it did to the fence down there." },
+        { who: 'hero', mood: 'neutral', text: "Tess, at least take them out of the quiver first." },
       ],
       choices: [
         { label: 'Stand close when it strikes', sub: '50/50: everyone +2 Focus next fight, or someone loses 50 HP', odds: 0.5,
@@ -300,7 +300,7 @@
           lose: { fx: s => { const ks = runParty(s).map(p => p.kind || 'hero'); RE.hurt(s, ks[Math.floor(s.r() * ks.length)], 50); },
             after: [
               { say: 'The bolt jumps off the rod and runs across the wet grass.' },
-              { who: 'healer', mood: 'stern', text: 'Everyone sit down. I said no.' },
+              { who: 'healer', mood: 'stern', text: "Let me see your hands. Can you move all your fingers?" },
             ], gain: 'Someone -50 HP' } },
         { label: 'Pull up a rod and take it', sub: '+1 Storm Glass. Sophie starts the next fight with 2 more Focus', fx: s => { RE.mat(s, 'stormGlass', 1); RE.next(s, 'mage', { startFocus: 2 }); },
           after: [
@@ -309,7 +309,7 @@
             { say: 'She ends up carrying it for the next mile.' },
           ], gain: '+1 Storm Glass  ·  Sophie: +2 Focus next fight' },
         { label: 'Walk on', sub: 'Nothing gained, nothing lost',
-          after: [{ who: 'archer', mood: 'sulking', text: 'Fine. It would\'ve been really cool.' }] },
+          after: [{ who: 'archer', mood: 'sulking', text: "I just wanted to see if they'd hold a charge." }] },
       ],
     },
 
@@ -319,7 +319,7 @@
       talk: [
         { who: 'mage', mood: 'worried', text: 'Something\'s screaming up on that post.' },
         { who: 'archer', mood: 'neutral', text: 'It\'s a Storm Kite. It\'s caught in an old rope.' },
-        { who: 'duelist', mood: 'smirk', text: 'It seems pretty angry about it.' },
+        { who: 'duelist', mood: 'smirk', text: "I think we're making it worse. Listen to it every time we move." },
         { who: 'archer', mood: 'aiming', text: 'I can cut the rope from here. But if it panics, it\'s coming right at us.' },
       ],
       choices: [
@@ -351,10 +351,10 @@
       title: 'THE ASH CAMP', act: 5, when: s => RE.all5(s),
       talk: [
         { who: 'archer', mood: 'neutral', text: 'Get down. There\'s a camp by the rocks.' },
-        { who: 'mage', mood: 'surprised', text: 'They\'re sorting embers into baskets. Like, by size?' },
-        { who: 'healer', mood: 'worried', text: 'And all the baskets are lined up facing uphill.' },
-        { who: 'duelist', mood: 'neutral', text: 'They\'re taking them somewhere.' },
-        { who: 'hero', mood: 'neutral', text: 'My sword\'s getting warm.' },
+        { who: 'mage', mood: 'surprised', text: "Look at the baskets. All the little embers go in the same one." },
+        { who: 'healer', mood: 'worried', text: "And they turn each one uphill when it's full." },
+        { who: 'duelist', mood: 'neutral', text: "Like they're waiting for somebody to pick them up." },
+        { who: 'hero', mood: 'neutral', text: "My sword's getting warm. Do you think they can tell we're here?" },
       ],
       choices: [
         { label: 'Watch from the rocks', sub: 'Nothing. Sophie writes it down',
@@ -388,9 +388,9 @@
       talk: [
         { who: 'healer', mood: 'worried', text: 'That ram\'s horn is stuck in the glass.' },
         { who: 'archer', mood: 'neutral', text: 'Lightning turned the sand to glass, and the ram ran into it before it cooled.' },
-        { who: 'duelist', mood: 'smirk', text: 'Leave this to me. Animals love me.' },
+        { who: 'duelist', mood: 'smirk', text: "We had one like him in a show once. Let me try." },
         { say: 'The ram tries to kick him in the face.' },
-        { who: 'duelist', mood: 'neutral', text: 'Most animals.' },
+        { who: 'duelist', mood: 'neutral', text: "Ours was a bit older." },
       ],
       choices: [
         { label: 'Break the glass', sub: '{hero} loses 30 HP. +1 material', fx: s => { RE.hurt(s, 'hero', 30); RE.parts(s, 1); },
@@ -418,26 +418,26 @@
         { say: 'The clouds break for a minute. The wound is right above them, and it\'s way bigger than it ever looked from home.' },
         { who: 'archer', mood: 'determined', text: 'We find a way to close it. That\'s why we came.' },
         { who: 'healer', mood: 'neutral', text: 'Not yet. Nobody knows what\'s on the other side.' },
-        { who: 'archer', mood: 'neutral', text: 'So you want to wait and see?' },
-        { who: 'healer', mood: 'stern', text: 'I want to know what it does before we do something we can\'t undo.' },
-        { who: 'mage', mood: 'worried', text: 'Um. They\'re still sharing a blanket tonight, right?' },
-        { who: 'duelist', mood: 'neutral', text: 'For now.' },
+        { who: 'archer', mood: 'neutral', text: "How long are we supposed to wait? My village is right under that thing." },
+        { who: 'healer', mood: 'stern', text: "I know where it is, Tess. I was there with you. I want one look before we decide." },
+        { who: 'mage', mood: 'worried', text: "Should we give them a minute?" },
+        { who: 'duelist', mood: 'neutral', text: "I think they're waiting for you, {hero}." },
       ],
       choices: [
         { label: 'Back Tess', sub: 'Tess starts the next fight with 2 more Focus', fx: s => RE.next(s, 'archer', { startFocus: 2 }),
           after: [
-            { who: 'hero', mood: 'neutral', text: 'She\'s right. We came here to close it.' },
-            { who: 'healer', mood: 'sad', text: 'Fine. Write down that I said so.' },
+            { who: 'hero', mood: 'neutral', text: "Tess is right. I'm still going to close it." },
+            { who: 'healer', mood: 'sad', text: "I thought you'd at least want to know." },
           ], gain: 'Tess: +2 Focus next fight' },
         { label: 'Back Celestia', sub: 'Celestia starts the next fight with 2 more Focus', fx: s => RE.next(s, 'healer', { startFocus: 2 }),
           after: [
             { who: 'hero', mood: 'neutral', text: 'Let\'s look first, then decide.' },
-            { who: 'archer', mood: 'sulking', text: 'Looking is how people get eaten.' },
+            { who: 'archer', mood: 'sulking', text: "And what do I tell the people down there if we take too long?" },
           ], gain: 'Celestia: +2 Focus next fight' },
         { label: 'Say nothing', sub: 'Nothing gained, nothing lost',
           after: [
-            { who: 'archer', mood: 'neutral', text: 'Thanks for the help.' },
-            { who: 'healer', mood: 'neutral', text: 'Yeah. Really helpful.' },
+            { who: 'archer', mood: 'neutral', text: "You heard me, didn't you?" },
+            { who: 'healer', mood: 'neutral', text: "He's heard us both, Tess." },
             { say: 'Neither of them talks to him for the rest of the afternoon.' },
           ] },
       ],
@@ -450,15 +450,15 @@
         { who: 'mage', mood: 'surprised', text: 'Is that a feather? It\'s as long as you are!' },
         { who: 'archer', mood: 'determined', text: 'There\'s claw marks in the rock, and they\'re fresh.' },
         { who: 'duelist', mood: 'neutral', text: 'It\'s the thing from the woods, isn\'t it.' },
-        { who: 'archer', mood: 'cocky', text: 'I want it. For my hair.' },
+        { who: 'archer', mood: 'cocky', text: "I know. I still want the feather. Think it'd stay in my hair?" },
       ],
       choices: [
         { label: 'Take it', sub: "+2 materials. A keepsake: Tess's timing windows when she draws are 50% wider", fx: s => { RE.parts(s, 2); RE.keep(s, 'kHawkFeather'); },
           after: [
             { say: 'She ties it in behind her ear. It hangs down past her knees.' },
             { who: 'archer', mood: 'cocky', text: 'Well?' },
-            { who: 'mage', mood: 'happy', text: 'You look like a queen! Like a really tall queen.' },
-            { who: 'healer', mood: 'worried', text: 'Whatever lost that is going to want it back.' },
+            { who: 'mage', mood: 'happy', text: "Here, turn a bit. Oh, Tess, that actually suits you!" },
+            { who: 'healer', mood: 'worried', text: "It does. Just keep an eye on the sky while you're wearing it." },
           ], gain: '+2 materials  ·  Keepsake: Hawk Feather' },
         { label: 'Leave it', sub: 'Nothing gained, nothing lost',
           after: [{ who: 'archer', mood: 'sulking', text: 'It would\'ve looked so good.' }] },
@@ -475,11 +475,11 @@
         { name: 'A SHEPHERD', text: 'Kites. They come down when the storm\'s right on top of us, and they go for the door.' },
         { who: 'mage', mood: 'worried', text: 'Is that why the roof is black?' },
         { name: 'A SHEPHERD', text: 'Yes. They set it on fire twice last month.' },
-        { who: 'duelist', mood: 'neutral', text: 'The little one is staring at my mask.' },
-        { who: 'hero', mood: 'smirk', text: 'Everyone stares at your mask.' },
+        { who: 'duelist', mood: 'neutral', text: "The little one's hiding behind you. Is it the mask?" },
+        { who: 'hero', mood: 'smirk', text: "I think he wants to try it on. Get down where he can reach you." },
         { say: 'Something screams over the roof, and then something hits the door hard.' },
         { who: 'archer', mood: 'determined', text: 'That\'s two of them, maybe more.' },
-        { who: 'healer', mood: 'stern', text: 'We\'re not leaving these people alone with that.' },
+        { who: 'healer', mood: 'stern', text: "Can you hold the door a minute? We need to find a way to keep them out." },
       ],
       choices: [
         { label: 'Hold the door', sub: 'Fight two kites. +40 gold, +2 materials after', fight: { name: 'The shelter door', kinds: ['kite', 'kite'] },
@@ -501,8 +501,8 @@
         { label: 'Stay the night with them', sub: 'Everyone heals 30% of max HP', fx: s => RE.all(s, 0.3),
           after: [
             { say: 'Nothing gets through the door. They sleep in a pile with the sheep.' },
-            { who: 'archer', mood: 'neutral', text: 'I smell like sheep.' },
-            { who: 'healer', mood: 'smile', text: 'But you actually slept. I saw.' },
+            { who: 'archer', mood: 'neutral', text: "I've got wool in my mouth. Did I sleep on one of the sheep?" },
+            { who: 'healer', mood: 'smile', text: "Two of them. They kept trying to get up and you'd pull them back down." },
           ], gain: 'Everyone heals 30% of max HP' },
       ],
     },
@@ -518,14 +518,14 @@
         { who: 'mage', mood: 'surprised', text: "That whelp keeps walking into rocks." },
         { who: 'archer', mood: 'laughing', text: "It's got a helmet stuck on its head." },
         { who: 'healer', mood: 'worried', text: "It can't see. It's going to walk off the edge." },
-        { who: 'hero', mood: 'smirk', text: "I've had days like that." },
+        { who: 'hero', mood: 'smirk', text: "If we come at it from this side it'll turn away from the drop." },
       ],
       choices: [
         { label: "Pull it off", sub: "{hero} loses 30 HP. Everyone +1 Focus next fight", fx: s => { RE.hurt(s, 'hero', 30); RE.next(s, 'all', { startFocus: 1 }); },
           after: [
             { say: "The helmet comes off with a pop. The whelp bites the first thing it sees." },
-            { who: 'hero', mood: 'hurt', text: "That was my hand." },
-            { who: 'mage', mood: 'happy', text: "Aw, I think it likes you now." },
+            { who: 'hero', mood: 'hurt', text: "Ow! That's my hand! Let go!" },
+            { who: 'mage', mood: 'happy', text: "Oh, he's letting go. Keep still, I think he's trying to lick it better." },
             { say: "It follows them for about a mile, chirping the whole way, before it flies home." },
           ], gain: "Everyone: +1 Focus next fight  ·  {hero} -30 HP" },
         { label: "Sophie cools the metal first", sub: "Everyone else starts the next fight with 1 more Focus. Sophie starts it with no Focus", fx: s => { RE.next(s, 'all', { startFocus: 1 }); RE.next(s, 'mage', { startFocus: -FOCUS_MAX * 2 }); },
@@ -546,9 +546,9 @@
       title: "LOOSE GOLD", act: 6, when: s => RE.all5(s),
       talk: [
         { who: 'duelist', mood: 'surprised', text: "There's coins all the way up that slope." },
-        { who: 'archer', mood: 'worried', text: "They go up to that heap. Is the heap breathing?" },
-        { who: 'healer', mood: 'stern', text: "Nobody touch anything." },
-        { who: 'duelist', mood: 'smirk', text: "I'm just taking a handful. For the road." },
+        { who: 'archer', mood: 'worried', text: "Follow them up to that heap. See it rising and falling?" },
+        { who: 'healer', mood: 'stern', text: "Simon, leave them. There's something asleep under there." },
+        { who: 'duelist', mood: 'smirk', text: "I know. I can reach the loose ones down here without waking it." },
       ],
       choices: [
         { label: "Take a handful", sub: "+40 gold", fx: s => RE.gold(s, 40),
@@ -570,12 +570,12 @@
             ],
             won: { gold: 70,
               after: [
-                { who: 'healer', mood: 'stern', text: "I said nobody touch anything." },
-                { who: 'duelist', mood: 'smirk', text: "And now nobody has to. It's all in the bag." },
+                { who: 'healer', mood: 'stern', text: "I could feel it breathing on my wrist. Did you get enough?" },
+                { who: 'duelist', mood: 'smirk', text: "Yeah. Here, take the other strap, it's heavier than I thought." },
               ], gain: "+70 gold" } } },
         { label: "Put one of your own coins on the heap", sub: "-10 gold. Everyone heals 15% of max HP", need: s => s.gold >= 10, fx: s => { RE.gold(s, -10); RE.all(s, 0.15); },
           after: [
-            { who: 'mage', mood: 'neutral', text: "This one's for whoever's sleeping there. So they don't feel robbed." },
+            { who: 'mage', mood: 'neutral', text: "I'll leave one of mine here. Maybe it'll let us pass without waking up." },
             { say: "Something under the heap lets out a long breath. The air on the slope turns warm, and everyone feels better." },
           ], gain: "Everyone heals 15% of max HP  ·  -10 gold" },
       ],
@@ -586,16 +586,16 @@
       title: "THE OLD CAMP", act: 6, when: s => RE.all5(s),
       talk: [
         { who: 'archer', mood: 'neutral', text: "This camp's old. The fire's been out for months." },
-        { who: 'mage', mood: 'worried', text: "Five bedrolls." },
-        { who: 'healer', mood: 'sad', text: "Same as us." },
-        { who: 'duelist', mood: 'neutral', text: "There's a note under that stone." },
+        { who: 'mage', mood: 'worried', text: "Five bedrolls. They've set them out just like ours." },
+        { who: 'healer', mood: 'sad', text: "Round the fire, with a gap for the pot. Has anybody seen a pack?" },
+        { who: 'duelist', mood: 'neutral', text: "No, but there's a note under this stone." },
       ],
       choices: [
         { label: "Read the note", sub: "Everyone +1 Focus next fight", fx: s => RE.next(s, 'all', { startFocus: 1 }),
           after: [
             { who: 'mage', mood: 'sad', text: "\"Went up to see it. We'll be back by dark, keep the fire going.\"" },
             { say: "Nobody says anything for a while." },
-            { who: 'hero', mood: 'determined', text: "Well, we're coming back down." },
+            { who: 'hero', mood: 'determined', text: "How long do you think they waited?" },
           ], gain: "Everyone: +1 Focus next fight" },
         { label: "Rest here", sub: "Everyone heals 25% of max HP", fx: s => RE.all(s, 0.25),
           after: [
@@ -616,9 +616,9 @@
       talk: [
         { who: 'archer', mood: 'neutral', text: "Get down. Look over there." },
         { say: "A long line of masked people is walking uphill, each one carrying a lit brazier. None of them look around." },
-        { who: 'mage', mood: 'worried', text: "They're taking the embers up to it, aren't they?" },
-        { who: 'healer', mood: 'sad', text: "Probably so it leaves them alone." },
-        { who: 'hero', mood: 'neutral', text: "My sword is pulling toward them." },
+        { who: 'mage', mood: 'worried', text: "Is that where all those embers go? They're carrying them right up to it." },
+        { who: 'healer', mood: 'sad', text: "I lose sight of them just past that bend. Can you see round it?" },
+        { who: 'hero', mood: 'neutral', text: "No, but I can feel my sword pulling that way." },
       ],
       choices: [
         { label: "Hide and watch", sub: "Nothing gained, nothing lost",
@@ -650,9 +650,9 @@
       talk: [
         { who: 'mage', mood: 'surprised', text: "Wait, that whole river is embers? It's barely moving." },
         { who: 'duelist', mood: 'smirk', text: "I can jump that." },
-        { who: 'archer', mood: 'neutral', text: "You can't." },
-        { who: 'duelist', mood: 'sly', text: "Thirty gold says I can." },
-        { who: 'mage', mood: 'determined', text: "Or I could freeze some stepping stones. Like three of them, in a row." },
+        { who: 'archer', mood: 'neutral', text: "From here? You'd land in the middle." },
+        { who: 'duelist', mood: 'sly', text: "Thirty gold says I make it across." },
+        { who: 'mage', mood: 'determined', text: "Hang on. If I freeze a few spots across the middle, you won't have to." },
       ],
       choices: [
         { label: "Sophie freezes stepping stones", sub: "50/50: everyone crosses and +1 material, or everyone loses 15% of max HP", odds: 0.5,
@@ -660,7 +660,7 @@
             after: [
               { who: 'mage', mood: 'casting', text: "One, two, three!" },
               { say: "Three white stones hiss up out of the river, and everyone gets across dry." },
-              { who: 'mage', mood: 'giggle', text: "I did it in order and everything." },
+              { who: 'mage', mood: 'giggle', text: "I was so sure the middle one would go. Look, it's still there!" },
             ], gain: "+1 material" },
           lose: { fx: s => RE.all(s, -0.15),
             after: [
@@ -677,7 +677,7 @@
           lose: { fx: s => RE.hurt(s, 'duelist', 60),
             after: [
               { say: "He lands one boot short." },
-              { who: 'duelist', mood: 'hurt', text: "Ow, ow. Okay, I couldn't jump it. You were right." },
+              { who: 'duelist', mood: 'hurt', text: "Ow, get it off! Yeah, you were right. Get it off first!" },
             ], gain: "Simon -60 HP" } },
         { label: "Walk round", sub: "Nothing gained, nothing lost",
           after: [{ who: 'healer', mood: 'neutral', text: "There's a bridge about an hour upriver. We're walking." }] },
@@ -691,7 +691,7 @@
         { say: "This close to the hollow, {hero}'s sword is hot in its sheath. He hasn't said anything." },
         { who: 'mage', mood: 'worried', text: "You keep taking your hand off your sword. Is it hot?" },
         { who: 'hero', mood: 'neutral', text: "It's fine." },
-        { who: 'mage', mood: 'pout', text: "That's your not-fine face." },
+        { who: 'mage', mood: 'pout', text: "Then why do you keep switching hands?" },
       ],
       choices: [
         { label: "Tell her", sub: "{hero} and Sophie: bond +1. {hero} heals 15% of max HP", fx: s => { RE.bond(s, 'hero', 'mage', 1); const h = s.hpMax || 0; s.hp = Math.min(h, s.hp + Math.round(h * 0.15)); },
@@ -703,7 +703,7 @@
         { label: "Make a joke of it", sub: "+1 Honey", fx: s => RE.bottle('honey', 1),
           after: [
             { who: 'hero', mood: 'smirk', text: "Saves on firewood." },
-            { who: 'mage', mood: 'pout', text: "Eat this. Now." },
+            { who: 'mage', mood: 'pout', text: "Here, have half of mine. You can put the sword down while you eat." },
             { say: "She hands him a jar of honey and watches until he eats some." },
           ], gain: "+1 Honey" },
         { label: "Hand it to Simon to hold", sub: "Nothing gained, nothing lost",

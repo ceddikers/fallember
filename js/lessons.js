@@ -232,10 +232,10 @@ const Tutorial = {
 
 if (typeof CUTSCENES !== 'undefined') CUTSCENES.lessonsDone = [
   { pic: 'intro-yard', desc: 'A walled training yard at dawn: an old sword master, arms folded; the young swordsman facing a stone training golem.',
-    lines: [{ who: 'master', mood: 'impressed', text: 'Not bad. Not good, either. Good enough to walk the road.' },
-      { who: 'hero', mood: 'half', text: 'I\'ll take it.' },
-      { who: 'master', mood: 'lesson', text: 'There\'s more to the blade than that. Come back to the Yard when you want to learn it properly. I\'ll make it worth your while.' },
-      { who: 'master', mood: 'neutral', text: 'That thing will still be up there tomorrow, and the day after. Climb as far as you can.' },
+    lines: [{ who: 'master', mood: 'impressed', text: "Good. You can take the road now." },
+      { who: 'hero', mood: 'half', text: "You mean it? We're done?" },
+      { who: 'master', mood: 'lesson', text: "For today. Come back to the Yard after your climb. I want to work on that backhand." },
+      { who: 'master', mood: 'neutral', text: "Don't worry about getting to the top today. See how far you get." },
       { who: 'hero', mood: 'neutral', text: 'And if I fall again?' },
       { who: 'master', mood: 'lesson', text: 'Then the ember brings you home, same as last time, and you start over.' },
       { who: 'hero', mood: 'determined', text: 'Okay. I\'ll go today.' }] },

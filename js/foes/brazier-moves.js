@@ -38,7 +38,7 @@ Object.assign(MOVES, {
     tail: [[0.5, 'poRight', 0.4], [1.0, 'idle', 0.45, 'out']], end: 1.05,
   },
   bzShovel: {
-    name: 'Coal Shovel', who: 'brazier', ranged: true, spread: 'row', mix: true, delay: 1.2, el: 'fire', plan: (F, a) => bzRowPlan(F, a),
+    name: 'Coal Shovel', who: 'brazier', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, el: 'fire', plan: (F, a) => bzRowPlan(F, a),
     lead: [[0.34, 'setDown', 0.34], [0.44, 'setGo', 0.1, 'out'], [0.6, 'svDraw', 0.16, 'out'], [0.78, 'svWind', 0.16], [0.97, 'svDig', 0.16, 'in'], [1.09, 'svHeave', 0.12, 'in'], [1.2, 'svTop', 0.1, 'out'], [1.38, 'svWind', 0.16]],
     // (a load is in the air for BZ_LOB: while one comes down the next is being dug; the last has nothing after it, bzRowPlan)
     blows: [1.75, 2.45, 3.15].map((at, i) => ({ at, input: 'guard', wt: 4, mag: 0.5, el: 'fire', load: i + 1,
@@ -65,7 +65,7 @@ Object.assign(MOVES, {
     tail: [[0.8, 'wkLift', 0.35], [1.6, 'wkHome', 0.75, 'lin'], [2.0, 'idle', 0.4, 'out']], end: 2.05,
   },
   bzOffer: {
-    name: 'Offering', who: 'brazier', ranged: true, spread: 'row', mix: true, delay: 1.5, el: 'fire', plan: (F, a) => bzRowPlan(F, a),
+    name: 'Offering', who: 'brazier', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.5, el: 'fire', plan: (F, a) => bzRowPlan(F, a),
     lead: [[0.45, 'ofKneel', 0.45], [0.7, 'ofBow', 0.22], [1.15, 'ofLift', 0.42, 'out'], [1.6, 'ofHold', 0.35], [1.9, 'ofGive', 0.2, 'out']],
     blows: [2.3, 2.95, 3.45].map((at, i) => ({ at, input: 'guard', wt: 6, mag: 0.6, el: 'fire', dive: i + 1, keys: [[0, i % 2 ? 'ofGive' : 'ofGive2', 0.22]] })),
     tail: [[0.5, 'ofHold', 0.4], [0.95, 'ofLow', 0.4], [1.4, 'ofBow', 0.4], [1.85, 'idle', 0.45, 'out']], end: 1.9,

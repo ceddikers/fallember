@@ -64,7 +64,7 @@ Object.assign(MOVES, {
     tail: [[0.6, 'tdPeer', 0.28], [1.0, 'tdPeer', 0], [1.35, 'idle', 0.32]], end: 1.4,
   },
   toadStack: {
-    name: 'Smokestack', who: 'coaltoad', ranged: true, spread: 'row', mix: true, delay: 1.3, spits: true, plan: (F, a) => toadRow(F, a),
+    name: 'Smokestack', who: 'coaltoad', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.3, spits: true, plan: (F, a) => toadRow(F, a),
     lead: [[0.42, 'tdSky', 0.4], [0.78, 'tdSkyS', 0.3], [0.9, 'tdSkyC', 0.08, 'in'], [1.12, 'tdSky', 0.2, 'out'], [1.4, 'tdSkyS', 0.24], [1.5, 'tdSkyC', 0.08, 'in']],
     blows: [
       { at: 1.7, input: 'guard', wt: 5, mag: 0.42, ash: 0, inflict: { id: 'blind', n: 1 }, keys: [[0.02, 'tdSky', 0.2, 'out'], [0.3, 'tdSkyS', 0.24], [0.4, 'tdSkyC', 0.08, 'in']] },
@@ -105,7 +105,7 @@ const toadPlace = F => F.living('hero').find(h => h.place) || null;
 // three lumps, one for each of them in any order; with fewer than three, the rest come down on somebody again
 function toadRow(F, a) {
   const R = F.living('hero').slice(); for (let i = R.length - 1; i > 0; i--) { const j = Math.floor(F.rng() * (i + 1)); [R[i], R[j]] = [R[j], R[i]]; }
-  a.blows.forEach((b, i) => { b.tgt = R[i] || R[(i + (R.length > 1 ? 1 : 0)) % R.length]; }); a.target = a.blows[0].tgt;
+  foeWild(R, a.blows.length, F.rng).forEach((h, i) => { a.blows[i].tgt = h; }); a.target = a.blows[0].tgt;
 }
 // a breath for each coal in there, the second at somebody else
 function toadBreaths(F, a) {

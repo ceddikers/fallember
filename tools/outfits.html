@@ -80,6 +80,8 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/fields-hillsnight.js"></script>
 <script src="../js/fields-hollow.js?v=0.88.2"></script>
 <script src="../js/fields-vault.js"></script>
+<script src="../js/fields-top.js"></script>
+<script src="../js/fields-court.js"></script>
 <script src="../js/fx.js?v=0.88.2"></script>
 <script src="../js/skillfx.js?v=0.88.2"></script>
 <script src="../js/camp.js?v=0.88.2"></script>
@@ -143,6 +145,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/glossary.js?v=0.88.2"></script>
 <script src="../js/sigfx.js?v=0.88.2"></script>
 <script src="../js/weapons-nobody-fx.js"></script>
+<script src="../js/rivalsword.js"></script>
 <script src="../js/echofx.js?v=0.88.2"></script>
 <script src="../js/campscene.js?v=0.88.2"></script>
 <script src="../js/campnight.js?v=0.88.2"></script>
@@ -401,6 +404,79 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/cairn-moves.js"></script>
 <script src="../js/foes/cairn.js"></script>
 <script src="../js/foes/cairn-fx.js"></script>
+<script src="../js/foes/emberfall-moves.js"></script>
+<script src="../js/foes/clb-kit.js"></script>
+<script src="../js/foes/cinderpicker-moves.js"></script>
+<script src="../js/foes/cinderpicker.js"></script>
+<script src="../js/foes/cinderpicker-fx.js"></script>
+<script src="../js/foes/glowmaw-moves.js"></script>
+<script src="../js/foes/glowmaw.js"></script>
+<script src="../js/foes/glowmaw-fx.js"></script>
+<script src="../js/foes/clb-body.js"></script>
+<script src="../js/foes/chainwarden-moves.js"></script>
+<script src="../js/foes/chainwarden.js"></script>
+<script src="../js/foes/chainwarden-fx.js"></script>
+<script src="../js/foes/beadcounter-moves.js"></script>
+<script src="../js/foes/beadcounter.js"></script>
+<script src="../js/foes/beadcounter-fx.js"></script>
+<script src="../js/foes/lamptail-moves.js"></script>
+<script src="../js/foes/lamptail.js"></script>
+<script src="../js/foes/lamptail-fx.js"></script>
+<script src="../js/foes/sweeper-moves.js"></script>
+<script src="../js/foes/sweeper.js"></script>
+<script src="../js/foes/sweeper-fx.js"></script>
+<script src="../js/foes/ropedman-moves.js"></script>
+<script src="../js/foes/ropedman.js"></script>
+<script src="../js/foes/ropedman-fx.js"></script>
+<script src="../js/foes/glutton-moves.js"></script>
+<script src="../js/foes/glutton.js"></script>
+<script src="../js/foes/glutton-fx.js"></script>
+<script src="../js/foes/thestair-moves.js"></script>
+<script src="../js/foes/pull-moves.js"></script>
+<script src="../js/foes/edge-body.js"></script>
+<script src="../js/foes/anchorman-moves.js"></script>
+<script src="../js/foes/anchorman.js"></script>
+<script src="../js/foes/roothanger-moves.js"></script>
+<script src="../js/foes/roothanger.js"></script>
+<script src="../js/foes/titheman-moves.js"></script>
+<script src="../js/foes/titheman.js"></script>
+<script src="../js/foes/coldblades-moves.js"></script>
+<script src="../js/foes/coldblades.js"></script>
+<script src="../js/foes/chaingang-moves.js"></script>
+<script src="../js/foes/chaingang.js"></script>
+<script src="../js/foes/skiffman-moves.js"></script>
+<script src="../js/foes/skiffman.js"></script>
+<script src="../js/foes/surveyor-moves.js"></script>
+<script src="../js/foes/surveyor.js"></script>
+<script src="../js/foes/diver-moves.js"></script>
+<script src="../js/foes/diver.js"></script>
+<script src="../js/foes/tornedge-moves.js"></script>
+<script src="../js/foes/hands-moves.js"></script>
+<script src="../js/foes/hands.js"></script>
+<script src="../js/foes/hands-fx.js"></script>
+<script src="../js/foes/hands-fx2.js"></script>
+<script src="../js/foes/emberfall.js"></script>
+<script src="../js/foes/wnd-body.js"></script>
+<script src="../js/foes/fallen-moves.js"></script>
+<script src="../js/foes/fallen.js"></script>
+<script src="../js/foes/snuffer-moves.js"></script>
+<script src="../js/foes/snuffer.js"></script>
+<script src="../js/foes/cantor-moves.js"></script>
+<script src="../js/foes/cantor.js"></script>
+<script src="../js/foes/ringwalker-moves.js"></script>
+<script src="../js/foes/ringwalker.js"></script>
+<script src="../js/foes/swordplanter-moves.js"></script>
+<script src="../js/foes/swordplanter.js"></script>
+<script src="../js/foes/quiet-moves.js"></script>
+<script src="../js/foes/quiet.js"></script>
+<script src="../js/foes/sleeper-moves.js"></script>
+<script src="../js/foes/sleeper.js"></script>
+<script src="../js/foes/onefell-moves.js"></script>
+<script src="../js/foes/onefell.js"></script>
+<script src="../js/foes/twostayed-moves.js"></script>
+<script src="../js/foes/twostayed.js"></script>
+<script src="../js/foes/wound-moves.js"></script>
+<script src="../js/foes/pull.js"></script>
 <script src="../js/foes/pilgrim.js"></script>
 <script src="../js/foes/pilgrim-fx.js"></script>
 <script src="../js/foes/tamer-moves.js"></script>
@@ -499,6 +575,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 'use strict';
 // The outfits (js/outfits.js): &who=hero|mage|... (all of them if left out) &poses=a,b,c &z=4 &pair=1 (each pose without it, then with it)
 window.removeEventListener('load', boot); Store.canWrite = false;
+if (new URLSearchParams(location.search).get('sword')) Looks.over.hero = new URLSearchParams(location.search).get('sword');          // &sword=rivalSword: Ash holds this one
 const Q = new URLSearchParams(location.search), Z = +(Q.get('z') || 4), KS = (Q.get('who') || 'hero,mage,duelist,archer,healer').split(','), cells = [];
 const art = k => (k === 'hero' ? ART.heroGC : ART[k]);
 for (const k of KS) { const N = Q.get('poses') === 'all' ? Object.keys(art(k).poses) : (Q.get('poses') || 'idle,ready,guard,hurt,kneel').split(',').filter(n => art(k).poses[n]); if (!Q.get('poses')) cells.push([k, 'idle', false]); for (const n of N) { if (Q.get('pair')) cells.push([k, n, false]); cells.push([k, n, true]); } }

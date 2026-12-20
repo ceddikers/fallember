@@ -159,6 +159,79 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/cairn-moves.js"></script>
 <script src="../js/foes/cairn.js"></script>
 <script src="../js/foes/cairn-fx.js"></script>
+<script src="../js/foes/emberfall-moves.js"></script>
+<script src="../js/foes/clb-kit.js"></script>
+<script src="../js/foes/cinderpicker-moves.js"></script>
+<script src="../js/foes/cinderpicker.js"></script>
+<script src="../js/foes/cinderpicker-fx.js"></script>
+<script src="../js/foes/glowmaw-moves.js"></script>
+<script src="../js/foes/glowmaw.js"></script>
+<script src="../js/foes/glowmaw-fx.js"></script>
+<script src="../js/foes/clb-body.js"></script>
+<script src="../js/foes/chainwarden-moves.js"></script>
+<script src="../js/foes/chainwarden.js"></script>
+<script src="../js/foes/chainwarden-fx.js"></script>
+<script src="../js/foes/beadcounter-moves.js"></script>
+<script src="../js/foes/beadcounter.js"></script>
+<script src="../js/foes/beadcounter-fx.js"></script>
+<script src="../js/foes/lamptail-moves.js"></script>
+<script src="../js/foes/lamptail.js"></script>
+<script src="../js/foes/lamptail-fx.js"></script>
+<script src="../js/foes/sweeper-moves.js"></script>
+<script src="../js/foes/sweeper.js"></script>
+<script src="../js/foes/sweeper-fx.js"></script>
+<script src="../js/foes/ropedman-moves.js"></script>
+<script src="../js/foes/ropedman.js"></script>
+<script src="../js/foes/ropedman-fx.js"></script>
+<script src="../js/foes/glutton-moves.js"></script>
+<script src="../js/foes/glutton.js"></script>
+<script src="../js/foes/glutton-fx.js"></script>
+<script src="../js/foes/thestair-moves.js"></script>
+<script src="../js/foes/pull-moves.js"></script>
+<script src="../js/foes/edge-body.js"></script>
+<script src="../js/foes/anchorman-moves.js"></script>
+<script src="../js/foes/anchorman.js"></script>
+<script src="../js/foes/roothanger-moves.js"></script>
+<script src="../js/foes/roothanger.js"></script>
+<script src="../js/foes/titheman-moves.js"></script>
+<script src="../js/foes/titheman.js"></script>
+<script src="../js/foes/coldblades-moves.js"></script>
+<script src="../js/foes/coldblades.js"></script>
+<script src="../js/foes/chaingang-moves.js"></script>
+<script src="../js/foes/chaingang.js"></script>
+<script src="../js/foes/skiffman-moves.js"></script>
+<script src="../js/foes/skiffman.js"></script>
+<script src="../js/foes/surveyor-moves.js"></script>
+<script src="../js/foes/surveyor.js"></script>
+<script src="../js/foes/diver-moves.js"></script>
+<script src="../js/foes/diver.js"></script>
+<script src="../js/foes/tornedge-moves.js"></script>
+<script src="../js/foes/hands-moves.js"></script>
+<script src="../js/foes/hands.js"></script>
+<script src="../js/foes/hands-fx.js"></script>
+<script src="../js/foes/hands-fx2.js"></script>
+<script src="../js/foes/emberfall.js"></script>
+<script src="../js/foes/wnd-body.js"></script>
+<script src="../js/foes/fallen-moves.js"></script>
+<script src="../js/foes/fallen.js"></script>
+<script src="../js/foes/snuffer-moves.js"></script>
+<script src="../js/foes/snuffer.js"></script>
+<script src="../js/foes/cantor-moves.js"></script>
+<script src="../js/foes/cantor.js"></script>
+<script src="../js/foes/ringwalker-moves.js"></script>
+<script src="../js/foes/ringwalker.js"></script>
+<script src="../js/foes/swordplanter-moves.js"></script>
+<script src="../js/foes/swordplanter.js"></script>
+<script src="../js/foes/quiet-moves.js"></script>
+<script src="../js/foes/quiet.js"></script>
+<script src="../js/foes/sleeper-moves.js"></script>
+<script src="../js/foes/sleeper.js"></script>
+<script src="../js/foes/onefell-moves.js"></script>
+<script src="../js/foes/onefell.js"></script>
+<script src="../js/foes/twostayed-moves.js"></script>
+<script src="../js/foes/twostayed.js"></script>
+<script src="../js/foes/wound-moves.js"></script>
+<script src="../js/foes/pull.js"></script>
 <script src="../js/foes/warden.js"></script>
 <script src="../js/foes/shroud-moves.js"></script>
 <script src="../js/foes/shroud.js"></script>
@@ -220,6 +293,11 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/nobody4-place.js"></script>
 <script src="../js/foes/nobody4-road.js"></script>
 <script src="../js/foes/nobody4-end.js"></script>
+<script src="../js/foes/magistrate.js"></script>
+<script src="../js/foes/magistrate-moves.js"></script>
+<script src="../js/foes/magistrate-fx.js"></script>
+<script src="../js/foes/magistrate2-moves.js"></script>
+<script src="../js/foes/magistrate2-fx.js"></script>
 <script>
 'use strict';
 // Motion strips (v0.21.0): a real fight, stepped by the engine and posed by the view, with the fighters
@@ -242,7 +320,7 @@ if (Q.get('party')) FIGHTS.showParty = { name: 'Idle', heroes: Q.get('party').sp
 const F = App.F = makeFight(FIGHTS[Q.get('party') ? 'showParty' : Q.get('fight') || 'golem'], { seed: num('seed', 1), windows: 'normal' });
 for (const k in ART) ART[k].drawBack = null;          // (2026-12-12) the fighters alone: no fence, easel or aura behind them
 // &aimat=1,3 the player aims at the enemy between those seconds; &missat=1 it has just missed; &arrive=1 its entrance from 0; &ehp=0.02 it starts nearly beaten
-{ const [a0, a1] = (Q.get('aimat') || '9e9,9e9').split(',').map(Number), m0 = num('missat', 9e9), up0 = View.update; let done = false; View.update = function (t) { for (const v of this.vis) if (v && v.u.side === 'enemy') { v.sxAimTest = t >= a0 && t < a1; if (!done && t >= m0) { done = true; v.sxMiss = t; } } return up0.apply(this, arguments); }; }
+{ const [a0, a1] = (Q.get('aimat') || '9e9,9e9').split(',').map(Number), m0 = num('missat', 9e9), up0 = View.update; let done = false; View.update = function (t) { for (const v of this.vis) if (v && v.u.side === 'enemy') { v.mjAimTest = v.sxAimTest = t >= a0 && t < a1; if (!done && t >= m0) { done = true; v.sxMiss = t; } } return up0.apply(this, arguments); }; }
 if (Q.get('arrive')) { F.arrive = {}; for (const u of F.units) if (u.side === 'enemy' && ARRIVE[u.kind]) F.arrive[u.id] = 0; F.gapT = 1e9; }
 if (Q.has('cyl')) for (const u of F.units) if (u.cyl) u.cyl.r = Q.get('cyl').split(',');          // (plan 44) &cyl=big,lead,...: the six rounds in his pistol
 if (Q.get('ehp')) for (const u of F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * num('ehp', 1)));
@@ -270,6 +348,7 @@ sheet.width = W * Math.min(COLS, times.length); sheet.height = Math.ceil(times.l
 const g = sheet.getContext('2d'), cell = document.createElement('canvas'); cell.width = bw * Z; cell.height = bh * Z;
 const cg = cell.getContext('2d');
 try { Light.build(0, []); } catch (e) { /* no stage light: sprites are drawn plain */ }
+{ const ha = num('hitat', 0); if (ha) { let hd = 0; const up1 = View.update; View.update = function (t) { if (!hd && t >= ha) { hd = 1; for (const v of this.vis) if (v && v.u.side === 'enemy') v.hit = { t0: t, amp: 4, dir: 1, fl: 0.8, hold: 0.04 }; } return up1.call(this, t); }; } }          // &hitat=1: a clean hit lands on the enemy then (its flinch and what it does after)
 let i = 0, nl = 0;
 for (const T of times) {
   while (F.t + 1e-9 < T && F.t < 900) {

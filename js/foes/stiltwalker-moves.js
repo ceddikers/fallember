@@ -33,7 +33,7 @@ Object.assign(MOVES, {
     tail: [[0.72, 'stOff', 0.3], [1.0, 'stBack', 0.26], [1.36, 'stH1', 0.34], [1.7, 'stH2', 0.32], [2.03, 'stH3', 0.31], [2.35, 'stHome', 0.3], [2.6, 'idle', 0.24, 'out']], end: 2.63,
   },
   stiltRake: {
-    name: 'Rake Coals', who: 'stiltwalker', ranged: true, spread: 'row', mix: true, delay: 1.3, el: 'fire',
+    name: 'Rake Coals', who: 'stiltwalker', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.3, el: 'fire',
     lead: [[0.3, 'stSplay', 0.3], [0.72, 'stBend', 0.4], [0.92, 'stReach', 0.18], [1.3, 'stDraw', 0.36, 'in'], [1.46, 'stFling', 0.14, 'out']],
     blows: [
       { at: 1.7, input: 'guard', wt: 5, mag: 0.48, el: 'fire', coals: 0, keys: [[0.1, 'stFling', 0]] },
@@ -50,7 +50,7 @@ Object.assign(MOVES, {
     tail: [[0.46, 'soPull', 0.22], [1.3, 'soBack', 0.8, 'lin'], [1.55, 'soIdle', 0.25, 'out']], end: 1.58,
   },
   stiltPogo: {
-    name: 'Pogo', who: 'stiltwalker', reach: 2, spread: 'row', mix: true, walks: true, delay: 1.2,
+    name: 'Pogo', who: 'stiltwalker', reach: 2, spread: 'row', mix: true, wild: true, walks: true, delay: 1.2,
     lead: [[0.28, 'soSquat', 0.28], [0.42, 'soUp', 0.12, 'in'], [0.82, 'soTop', 0.42, 'out']],
     blows: [1.15, 1.85, 2.55].map((at, i) => ({ at, input: 'guard', wt: 6, str: 0.55, pogo: i, big: i === 2, keys: [[0, 'soDown', 0.3, 'in'], [0.09, 'soDownS', 0.09, 'out'], [0.36, i < 2 ? 'soTop' : 'soTopB', 0.26, 'out']] })),
     tail: [[0.74, 'soLandB', 0.36, 'in'], [1.0, 'soIdle', 0.26, 'out']], end: 1.05,

@@ -865,7 +865,8 @@ const MENU2 = {
     // builder orange being mark spender") the move's name is drawn in its role's colour; the words are on the card above
     const ro = r.move && r.move.who === 'duelist' && !r.ult && tag !== 'TAKEN' ? markRole(r.move) : '';
     if (r.move && r.move.markBuild && u && u.bare) tag = 'UNMASKED';
-    return { k: (r.ult ? 'Ultimate' : r.label).toUpperCase(), tag, col: ro ? MARK_ROLE_COL[ro] : '', dim: !ok, ult: r.ult, ok };
+    const ill = ok && typeof mjRowLaw === 'function' && !!mjRowLaw(r); if (ill) tag = 'AGAINST THE LAW';          // (plan 56, the Magistrate) it can still be chosen
+    return { k: (r.ult ? 'Ultimate' : r.label).toUpperCase(), tag, col: ro ? MARK_ROLE_COL[ro] : '', dim: !ok || ill, ult: r.ult, ok };
   },
   // where each row is once it has settled (the mouse and the lessons' pointers use these): [x, y, w, h] before the lean
   rects(mode, rows, sel) {

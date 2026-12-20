@@ -48,21 +48,21 @@ const CampScene = {
   // the scene (docs/plan/14-writing-style.md section 8). pre: a pause before the line, for what happens
   // without words; hold: longer on screen; cps: letters a second. Some lines also wait for the acting (plan).
   LINES: [
-    { who: 'healer', mood: 'stern', text: 'Okay, everyone sit. You too.' },
+    { who: 'healer', mood: 'stern', text: "All right, come sit by the fire. You too." },
     { who: 'archer', mood: 'neutral', text: 'I am sitting.', pre: 0.3 },
-    { who: 'healer', mood: 'teasing', text: 'Sit like you mean it.' },
-    { who: 'mage', mood: 'happy', text: 'Okay, so, question. When it\'s closed, what\'s everyone gonna do after?', pre: 1.5 },
+    { who: 'healer', mood: 'teasing', text: "Then put the bow down. You'll need both hands." },
+    { who: 'mage', mood: 'happy', text: "Okay, question. What are you all going to do once we close it?", pre: 1.5 },
     { who: 'archer', mood: 'neutral', text: 'Sleep.' },
     { who: 'mage', mood: 'pout', text: 'After that.' },
     { who: 'archer', mood: 'sulking', text: '...Go home. See who\'s still there.', cps: 14 },
-    { who: 'duelist', mood: 'smirk', text: 'Do shows again. Real ones, with every seat full.' },
-    { who: 'healer', mood: 'smile', text: 'I\'m gonna cook for the whole street for like three days. Nobody leaves hungry.' },
-    { who: 'mage', mood: 'giggle', text: 'I\'m finishing my book, obviously. What about you?' },
+    { who: 'duelist', mood: 'smirk', text: "Think they'd come see me perform? I'd do it for a place to sleep and something to eat." },
+    { who: 'healer', mood: 'smile', text: "I'll come and cook. Three meals a day, and enough for the audience too. Nobody goes home hungry." },
+    { who: 'mage', mood: 'giggle', text: "I'll do the posters. Once I finish my book. Obviously. What about you?" },
     { who: 'hero', mood: 'neutral', text: '...', pre: 1.1, cps: 2.2, hold: 1.0 },
     { who: 'hero', mood: 'half', text: 'Soup\'s ready.', pre: 0.9 },
     { who: 'duelist', mood: 'surprised', text: 'Huh.', hold: 0.4 },
     { who: 'archer', mood: 'neutral', text: 'It\'s bad.' },
-    { who: 'duelist', mood: 'laughing', text: 'I respect that you tried. Is there bread?' },
+    { who: 'duelist', mood: 'laughing', text: "I think I can finish it if there's bread." },
     { who: 'healer', mood: 'tired', text: 'Give me the spoon.', pre: 0.6, hold: 2.2 },
   ],
 
@@ -295,7 +295,7 @@ const CampScene = {
       // bad.": the cup raised an inch to the cook
       const huh = ev(t, S[12] - 0.1, E[12], 0.2, 0.4); p.tip -= 7 * huh; p.lean -= 1 * huh;
       this.cupHand(p, 'l', C, CSP.duelCup, T.arr1, S[12], 'duelist');
-      const toast = ev(t, at(14, 'I respect') - 0.05, E[14] - 0.2, 0.25, 0.4);
+      const toast = ev(t, at(14, 'I think') - 0.05, E[14] - 0.2, 0.25, 0.4);
       if (toast > 0) { this.reach(p, 'l', toast, C, C.x + 9, C.y - 25); p.tip += 4 * toast; }
       return p;
     }

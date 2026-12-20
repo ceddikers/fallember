@@ -16,9 +16,9 @@ const NobodyScene = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'see', who: 'archer', mood: 'neutral', text: "There's someone lying in the road." },
     { id: 'dead', who: 'mage', mood: 'worried', text: 'Is he dead?' },
     { id: 'foot', who: 'archer', or: 'duelist', mood: 'neutral', text: "No. He's tapping his foot." },
-    { id: 'hey', who: 'duelist', mood: 'neutral', text: 'Hey! You know there are dragons out here, right?' },
+    { id: 'hey', who: 'duelist', mood: 'neutral', text: "Hey! Get off the road! There are dragons out here!" },
     { id: 'five', who: 'nobody', text: 'Five more minutes.' },
-    { id: 'what', who: 'hero', mood: 'half', text: 'So what do we do with him?' },
+    { id: 'what', who: 'hero', mood: 'half', text: "He's going to get trampled if we leave him here." },
   ],
   AGAIN: {
     won: [
@@ -28,38 +28,38 @@ const NobodyScene = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     ],
     lost: [
       { id: 'see', who: 'archer', mood: 'worried', text: "It's him again." },
-      { id: 'foot', who: 'duelist', mood: 'worried', text: "Maybe he doesn't remember us." },
-      { id: 'five', who: 'nobody', text: 'Did you eat?' },
+      { id: 'foot', who: 'duelist', mood: 'worried', text: "Hey, thanks for the potion. You remember us?" },
+      { id: 'five', who: 'nobody', text: "I remember. Did it help?" },
     ],
     bored: [
       { id: 'see', who: 'archer', mood: 'neutral', text: "That's the same guy. The one who walked off." },
-      { id: 'foot', who: 'duelist', mood: 'smirk', text: 'We beat him last time. This is easy.' },
-      { id: 'five', who: 'nobody', text: 'Sure you did.' },
+      { id: 'foot', who: 'duelist', mood: 'smirk', text: "He just gave up on us last time. That counts as a win, right?" },
+      { id: 'five', who: 'nobody', text: "If you like." },
     ],
     fed: [
       { id: 'see', who: 'archer', mood: 'neutral', text: "He's here again. And there's an empty bottle next to him." },
       { id: 'foot', who: 'healer', mood: 'smile', text: 'He drank it! Do you feel any better?' },
-      { id: 'five', who: 'nobody', text: "It was fine. A bit sweet." },
+      { id: 'five', who: 'nobody', text: "A bit, thanks. What did you put in it? It was sweet." },
     ],
     past: [
       { id: 'see', who: 'archer', mood: 'neutral', text: "He's still asleep. How does he get ahead of us?" },
-      { id: 'foot', who: 'mage', mood: 'neutral', text: "Maybe he's sleepwalking." },
+      { id: 'foot', who: 'mage', mood: 'neutral', text: "Maybe we keep waking him up and he moves." },
       { id: 'five', who: 'nobody', text: 'Shh.' },
     ],
   },
   // what he says first when there is a reason he came
   WAY: { show: 'You never get hit. I was watching.', two: 'You beat two of them. I heard it from here.', seat: "You counted. Nobody counts.", whistle: 'You followed the song.' },
   WAKE: [
-    { id: 'up', who: 'duelist', or: 'mage', mood: 'angry', text: 'GET UP!', pre: 0.2 },
-    { id: 'no', who: 'nobody', text: "You won't like it." },
-    { id: 'go', who: 'hero', mood: 'determined', text: "We'll see. Get up." },
+    { id: 'up', who: 'duelist', or: 'mage', mood: 'angry', text: "Hey! Wake up! We want a fight!", pre: 0.2 },
+    { id: 'no', who: 'nobody', text: "You sure you want me on my feet?" },
+    { id: 'go', who: 'hero', mood: 'determined', text: "Yeah. Give us a proper fight this time." },
   ],
   HANDS: [
     { id: 'say', who: 'hero', mood: 'determined', text: 'Take your hands out of your pockets.', pre: 0.2 },
     { id: 'eye', who: 'nobody', text: 'One of them.', pre: 1.3 },
   ],
   FOOD: [
-    { id: 'give', who: 'healer', mood: 'smile', text: "He's too thin. I'm leaving him something.", pre: 0.2 },
+    { id: 'give', who: 'healer', mood: 'smile', text: "I'll leave a potion by his hand. He can have it when he wakes up.", pre: 0.2 },
     { id: 'why', who: 'duelist', mood: 'bored', text: "He won't even say thank you." },
     { id: 'thanks', who: 'nobody', text: 'Thank you.' },
     { id: 'told', who: 'healer', mood: 'stern', text: 'You see?' },
@@ -73,7 +73,7 @@ const NobodyScene = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   get CHOICES() {
     const P = nobPast() || {}, out = [{ label: 'Wake him up', sub: 'The hardest fight there is, but you keep going whether you win or lose', go: 'fight' }];
     if ((P.seen || 0) >= 2) out.push({ label: '"Take your hands out of your pockets."', sub: 'Skips his first form. You get nothing for that one', go: 'hands' });
-    if ((Bank.pouch && Bank.pouch.potion) > 0 && !(typeof secFaced === 'function' && secFaced('nobody'))) out.push({ label: 'Leave him some food', sub: 'Costs 1 Potion. He will be easier to find on your next run', go: 'food' });
+    if ((Bank.pouch && Bank.pouch.potion) > 0 && !(typeof secFaced === 'function' && secFaced('nobody'))) out.push({ label: 'Leave him a potion', sub: 'Costs 1 Potion. He will be easier to find on your next run', go: 'food' });
     out.push({ label: 'Tiptoe past', sub: 'Nothing gained, nothing lost', go: 'back' }); return out;
   },
 

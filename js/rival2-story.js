@@ -53,7 +53,7 @@ function rv2ScoreScene(s) {
   if (rv2Has(s, 'healer')) L.push({ who: 'healer', mood: 'neutral', text: 'You heard him. Everyone sit down.' });
   if (rv2Has(s, 'archer')) L.push({ who: 'archer', mood: 'grin', text: 'Aim for the hair!' });
   if (rv2Has(s, 'duelist')) L.push({ who: 'duelist', mood: 'smirk', text: 'He poses before every swing. I counted nine before he hit me.' });
-  if (rv2Has(s, 'mage')) L.push({ who: 'mage', mood: 'happy', text: 'We\'re right here! Okay, so we\'re sitting. But right here.' });
+  if (rv2Has(s, 'mage')) L.push({ who: 'mage', mood: 'happy', text: "We can see you fine from here! Go on, {hero}!" });
   if (L.length > 4) L.push({ who: 'rival', mood: 'annoyed', text: 'I can hear all of you.' });
   L.push({ who: 'rival', mood: 'serious', text: 'No going easy this time. Even fight. Ready, Matchstick?' });
   return [{ pic: 'rival-ring', rv2: { scene: 'score' }, desc: 'A ring of old standing stones on the burnt steppe in late afternoon, the sky clear and violet, the sun low and gold. A long crimson coat with gold trim hangs from one stone. The tall rival with wild amber-gold hair hops down from another, grinning. The ash inside the ring is swept flat, with a circle scraped round it.', lines: L }];

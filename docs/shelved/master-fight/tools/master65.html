@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Master, plan 65 storyboards</title>
+<style>html, body { margin: 0; background: #05040a; } canvas { display: block; } #game { display: none; }</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+<script src="../js/core.js"></script>
+<script>Store.canWrite = false;          // (a look page: never touches the save)</script>
+<script src="../js/pix.js"></script>
+<script src="../js/gc/hunter.js"></script>
+<script src="../js/lens.js"></script>
+<script src="../js/names.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/uikit.js"></script>
+<script src="../js/portraits-data.js"></script>
+<script src="../js/portraits-bust.js"></script><script src="../js/art2-data.js"></script>
+<script src="../js/logo-data.js"></script>
+<script src="../js/portraits.js"></script>
+<script src="../js/sfx.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/songs/title.js"></script>
+<script src="../js/songs/street.js"></script>
+<script src="../js/songs/road.js"></script>
+<script src="../js/songs/fight.js"></script>
+<script src="../js/songs/boss.js"></script>
+<script src="../js/songs/won.js"></script>
+<script src="../js/songs/stops.js"></script>
+<script src="../js/music.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/fieldlight.js?v=0.63.0"></script>
+<script src="../js/fields.js?v=0.63.0"></script>
+<script src="../js/fields2.js?v=0.63.0"></script>
+<script src="../js/fields-lit.js?v=0.63.0"></script>
+<script src="../js/fields-anim.js?v=0.63.0"></script>
+<script src="../js/fields-lit-a.js?v=0.63.0"></script>
+<script src="../js/fields-lit-b.js?v=0.63.0"></script>
+<script src="../js/fields-ridge.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/skillfx.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/moves.js"></script>
+<script src="../js/items.js"></script>
+<script src="../js/gear.js"></script>
+<script src="../js/weapons.js"></script>
+<script src="../js/weapons-ash.js"></script>
+<script src="../js/run.js"></script>
+<script src="../js/itemicons.js"></script>
+<script src="../js/runmap.js"></script>
+<script src="../js/boonicons.js"></script>
+<script src="../js/town.js"></script>
+<script src="../js/street.js"></script>
+<script src="../js/keepers.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/hero-gc.js"></script>
+<script src="../js/mage.js"></script>
+<script src="../js/magefx.js"></script>
+<script src="../js/cast.js"></script>
+<script src="../js/duelist.js"></script>
+<script src="../js/archer.js"></script>
+<script src="../js/healer.js"></script>
+<script src="../js/partyfx.js"></script>
+<script src="../js/victory.js"></script>
+<script src="../js/golem.js"></script>
+<script src="../js/tusker.js"></script>
+<script src="../js/duskwing.js"></script>
+<script src="../js/monsters-gc.js"></script>
+<script src="../js/wyvern.js"></script>
+<script src="../js/party-moves.js"></script>
+<script src="../js/arts.js"></script>
+<script src="../js/levels.js"></script>
+<script src="../js/plus/hero.js"></script>
+<script src="../js/plus/mage.js"></script>
+<script src="../js/plus/duelist.js"></script>
+<script src="../js/plus/archer.js"></script>
+<script src="../js/plus/archer-lore.js"></script>
+<script src="../js/plus/healer.js"></script>
+<script src="../js/view.js"></script>
+<script src="../js/echofx.js"></script>
+<script src="../js/glossary.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/ui2-town.js"></script>
+<script src="../js/ui2-gear.js"></script>
+<script src="../js/ui2-craft.js"></script>
+<script src="../js/ui2-run.js"></script>
+<script src="../js/ui2-fight.js"></script>
+<script src="../js/ui2-words.js"></script>
+<script src="../js/shellbeast-moves.js"></script>
+<script src="../js/shellbeast.js"></script>
+<!-- (more moves, Rival and Hunter) act 2's stand-ins, before the foes as in index.html: kinds=rival, kinds=hunter -->
+<script src="../js/act2.js"></script>
+<script src="../js/foes/shellback-moves.js"></script>
+<script src="../js/foes/shellback.js"></script>
+<script src="../js/foes/rockjaw-moves.js"></script>
+<script src="../js/foes/rockjaw.js"></script>
+<script src="../js/foes/stag-moves.js"></script>
+<script src="../js/foes/stag.js"></script>
+<script src="../js/foes/stag2-moves.js"></script>
+<script src="../js/foes/stag2-fx.js"></script>
+<script src="../js/foes/fogfang-moves.js"></script>
+<script src="../js/foes/fogfang.js"></script>
+<script src="../js/foes/stalker-moves.js"></script>
+<script src="../js/foes/stalker.js"></script>
+<script src="../js/foes/moth-moves.js"></script>
+<script src="../js/foes/moth.js"></script>
+<script src="../js/foes/crawler-moves.js"></script>
+<script src="../js/foes/crawler.js"></script>
+<script src="../js/foes/jackal-moves.js"></script>
+<script src="../js/foes/jackal.js"></script>
+<script src="../js/foes/beetle-moves.js"></script>
+<script src="../js/foes/beetle.js"></script>
+<script src="../js/foes/kite-moves.js"></script>
+<script src="../js/foes/kite.js"></script>
+<script src="../js/foes/ram-moves.js"></script>
+<script src="../js/foes/ram.js"></script>
+<script src="../js/foes/whelp-moves.js"></script>
+<script src="../js/foes/whelp.js"></script>
+<script src="../js/foes/bearer-moves.js"></script>
+<script src="../js/foes/bearer.js"></script>
+<script src="../js/foes/roof-moves.js"></script>
+<script src="../js/foes/roof.js"></script>
+<script src="../js/foes/learn-moves.js"></script>
+<script src="../js/foes/learn.js"></script>
+<script src="../js/foes/warden-moves.js"></script>
+<script src="../js/foes/warden.js"></script>
+<script src="../js/foes/warden2-moves.js"></script>
+<script src="../js/foes/warden2-fx.js"></script>
+<script src="../js/foes/stranger-moves.js"></script>
+<script src="../js/foes/stranger.js"></script>
+<script src="../js/foes/stranger2-moves.js"></script>
+<script src="../js/foes/stranger2-fx.js"></script>
+<script src="../js/foes/more-moves.js"></script>
+<script src="../js/foes/more.js"></script>
+<script src="../js/foes/hunter-moves.js"></script>
+<script src="../js/foes/hunter.js"></script>
+<script src="../js/foes/rival-moves.js"></script>
+<script src="../js/foes/rival.js"></script>
+<script src="../js/foes/sable-moves.js"></script>
+<script src="../js/foes/sable.js"></script>
+<script src="../js/foes/sable-fx.js"></script>
+<script src="../js/foes/bearer2-moves.js"></script>
+<script src="../js/foes/bearer2-fx.js"></script>
+<script src="../js/foes/sackhead-moves.js"></script>
+<script src="../js/foes/sackhead.js"></script>
+<script src="../js/foes/quarryox-moves.js"></script>
+<script src="../js/foes/quarryox.js"></script>
+<script src="../js/foes/miller-moves.js"></script>
+<script src="../js/foes/miller.js"></script>
+<script src="../js/foes/ogre-moves.js"></script>
+<script src="../js/foes/ogre.js"></script>
+<script src="../js/foes/volley-moves.js"></script>
+<script src="../js/foes/volley.js"></script>
+<script src="../js/foes/tuskdirt-moves.js"></script>
+<script src="../js/foes/tuskdirt.js"></script>
+<script src="../js/foes/ashwalker-moves.js"></script>
+<script src="../js/foes/ashwalker.js"></script>
+<script src="../js/foes/master.js"></script>
+<script src="../js/foes/master64-moves.js"></script>
+<script>
+'use strict';
+// Plan 65 (a design, nothing in the game): storyboards for the young him, after One Lesson. ?f=A|B|C, four panels each.
+// Drawn with the game's own bodies (his town model; yg 3, sw 2 the young him with the steel sword), the yard and the party.
+window.removeEventListener('load', boot);
+Store.canWrite = false;
+window.onerror = (m, f, l) => { const e = document.createElement('pre'); e.id = 'err'; e.textContent = m + ' @' + l; document.body.appendChild(e); };
+const Q = new URLSearchParams(location.search), FR = Q.get('f') || 'A', c = document.getElementById('game'), g = App.ctx = c.getContext('2d');
+App.canvas = c; view.s = 1; view.ox = 0; view.oy = 0; App.noHud = true;
+const MX = 452;
+const def = withParty({ name: 'The Master', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'master', x: MX, y: FIGHT_Y }] }, [{ kind: 'mage' }, { kind: 'duelist' }, { kind: 'archer' }, { kind: 'healer' }], []);
+const F = App.F = makeFight(def, { seed: 1, windows: 'normal' });
+F.units.forEach(u => { u.next = 1e9; });
+Stage.use('yard'); View.reset(F); Fx.clear(); View.camera = () => null;
+while (F.t < 1.2) { F.step(); App.wall = F.t; View.update(F.t); }
+const P = MASTER_POSES, Y0 = FIGHT_Y;
+const body = (p, o = {}) => { const st = {}; ART.master.draw(Object.assign({}, p, o), st, {}); return st; };
+const young = (p, o = {}) => body(p, Object.assign({ yg: 3, sw: 2 }, o));
+const W2 = () => g.setTransform(2, 0, 0, 2, 0, 0);
+const px = (x, y, col, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), w, h); };
+render(F.t);
+const vm = View.vis.find(v => v.u.kind === 'master'), heroes = View.vis.filter(v => v.u.side === 'hero');
+function yard(dim = 0) { const k = vm.st; vm.st = {}; for (const v of heroes) v._st = v.st, v.st = {}; render(F.t); vm.st = k; for (const v of heroes) v.st = v._st;
+  if (dim) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(8,6,16,${dim})`; g.fillRect(0, 0, 1280, 720); } }
+function hero(v, o = {}) { W2(); sprDraw(g, v.st, o.x == null ? v.x : o.x, o.y == null ? v.y : o.y, { flip: !!o.flip, alpha: o.alpha == null ? 1 : o.alpha, shade: o.shade }); }
+function party(o = {}) { for (const v of heroes.slice().sort((a, b) => a.y - b.y)) if (!o.skip || !o.skip.includes(v.u.kind)) hero(v, { alpha: o.alpha, shade: o.shade }); }
+function him(st, x, y, o = {}) { W2(); sprDraw(g, st, x, y == null ? Y0 : y, Object.assign({ flip: true }, o)); }
+function swordOf(p) { const s = masterSwordAt(p); return s; }
+const ASH = blazePal([[0.9, '#ffffff', 1], [0.72, '#ecebf4', 1], [0.54, '#c4c0d2', 0.95], [0.36, '#918ba0', 0.8], [0.22, '#5d5868', 0.55], [0.12, '#322e38', 0.35]]);
+const GOLD = blazePal([[0.9, '#fffbe8', 1], [0.74, '#ffea96', 1], [0.56, '#ffc840', 1], [0.4, '#f09a20', 1], [0.26, '#b86414', 0.85], [0.14, '#6a3008', 0.5]]);
+function flame(X, Y, p, o = {}) { const s = swordOf(p), len = o.len || 17;
+  const ax = X - (s.hx + (s.tx - s.hx) * 0.2), ay = Y + s.hy + (s.ty - s.hy) * 0.2, bx = X - s.tx, by = Y + s.ty, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
+  const x0 = Math.floor(Math.min(ax, bx)) - 10, x1 = Math.ceil(Math.max(ax, bx)) + 10, y0 = Math.floor(Math.min(ay, by)) - len - 14, y1 = Math.ceil(Math.max(ay, by)) + 3;
+  W2(); skBlaze(g, x0, y0, x1 - x0, y1 - y0, (x, y) => { const k = clamp(((x - ax) * dx + (y - ay) * dy) / L2, 0, 1), d = Math.hypot(x - ax - dx * k, y + 2 - ay - dy * k); return d < 2.1 ? 1 : 0; },
+    { len, wind: 0.04, seed: o.seed || 3, t: o.t || 1.3, pal: o.gold ? GOLD : ASH, wisp: 0.35, minCool: 0.06 }); }
+// a cut that hangs in the air: thin, whole pixels, thickest in the middle, a dark edge so it reads on the boards
+function cutLine(x0, y0, x1, y1, o = {}) { W2(); const L = Math.ceil(Math.hypot(x1 - x0, y1 - y0)), T = o.gold ? ['#fffbe8', '#ffd060', '#c8701a'] : ['#ffffff', '#f2f0ff', '#c4c2dc'];
+  for (let j = 0; j <= L; j++) { const k = j / L, w = Math.sin(Math.PI * k), x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k; if (w > 0.15) { px(x, y - 1 - (w > 0.6 ? 1 : 0), '#1c1428'); px(x, y + 2, '#1c1428'); } }
+  for (let j = 0; j <= L; j++) { const k = j / L, w = Math.sin(Math.PI * k), x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k; px(x, y, w > 0.5 ? T[0] : T[1]); if (w > 0.4) px(x, y + 1, T[2]); if (w > 0.75) px(x, y - 1, T[1]); } }
+function glow(x, y, r, col, a) { W2(); g.save(); g.globalCompositeOperation = 'lighter'; const gl = g.createRadialGradient(x, y, 1, x, y, r); gl.addColorStop(0, `rgba(${col},${a})`); gl.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gl; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); }
+function flakes(x, y, n, spread, seed, cols) { W2(); for (let i = 0; i < n; i++) { const a = hash2(i, seed, 1), b = hash2(i, seed, 2); px(x + (a - 0.5) * spread, y - b * spread * 1.2, cols[i % cols.length], hash2(i, seed, 3) < 0.3 ? 2 : 1, 1); } }
+function say(x, y, text) { W2(); g.font = 'bold 9px Segoe UI'; const w = Math.ceil(g.measureText(text).width) + 8; g.fillStyle = 'rgba(12,10,18,0.85)'; g.fillRect(Math.round(x - w / 2), y - 11, w, 13);
+  g.fillStyle = '#efe6d6'; g.fillText(text, Math.round(x - w / 2) + 4, y - 1); }
+// a panel: draw fn on the stage, zoom on (cx, cy) by k, store it
+const panels = [];
+function panel(fn, cx, cy, k, cap) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1280, 720); fn(); const t = document.createElement('canvas'); t.width = 640; t.height = 360; const q = t.getContext('2d'); q.imageSmoothingEnabled = false;
+  const w = 1280 / k, h = 600 / k; q.drawImage(c, cx * 2 - w / 2, cy * 2 - h / 2, w, h, 0, 0, 640, 300);
+  q.fillStyle = '#0c0a12'; q.fillRect(0, 300, 640, 60); q.font = '14px Segoe UI'; q.fillStyle = '#efe6d6'; const words = cap.split(' '); let line = '', yy = 318;
+  for (const wd of words) { if (q.measureText(line + wd).width > 624) { q.fillText(line, 8, yy); line = ''; yy += 18; } line += wd + ' '; } q.fillText(line, 8, yy); panels.push(t); }
+function sheet(title, sub) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#05040a'; g.fillRect(0, 0, 1280, 720); panels.forEach((t, i) => g.drawImage(t, (i % 2) * 640, 0 + (i >> 1) * 360));
+  g.fillStyle = '#05040a'; g.fillRect(638, 0, 4, 720); g.fillRect(0, 358, 1280, 4);
+  g.fillStyle = 'rgba(0,0,0,0.75)'; g.fillRect(0, 0, 1280, 40); g.font = 'bold 22px Segoe UI'; const tw = g.measureText(title).width; g.fillStyle = '#fff'; g.fillText(title, 14, 28);
+  g.font = '16px Segoe UI'; g.fillStyle = '#d8d0c8'; g.fillText(sub, 14 + tw + 24, 28); }
+const A = heroes.find(v => v.u.kind === 'hero'), cut = P.m64HdCut, fol = P.m64HdFol;
+const kneel = Object.assign({}, P.m64Lower, { drop: 11, dip: 4, ff: 3, fb: -9, pa: 3.05, rHf: 6, rHu: 6, lHf: 4, lHu: 7, look: 1 });          // (down on one knee, the wood across his lap)
+
+if (FR === 'A') {
+  // A: He steps out. The young him, who led every big cut, finishes the last one alone and stays.
+  panel(() => { yard(0.45); party({ shade: 0.15 }); const X = 300;
+    him(body(Object.assign({}, P.m64HipB)), X + 26, Y0, { shade: 0.35 });
+    glow(X, Y0 - 24, 40, '255,226,170', 0.35); him(young(cut), X, Y0, { rimL: 0.7 });
+    cutLine(X - 120, Y0 - 34, X - 18, Y0 - 18); }, 300, 266, 2.6,
+    '1  One Lesson, last cut. The old man stops a step short. The young him, who led every big cut of the fight, does not stop: he finishes it alone.');
+  panel(() => { yard(0.6); party({ shade: 0.35 }); const X = 330;
+    for (let i = 0; i < 6; i++) cutLine(160 + i * 4, 120 + i * 30, 470 - i * 6, 100 + i * 34, { gold: false });
+    him(young(fol), X, Y0); glow(X, Y0 - 24, 30, '255,236,200', 0.25); }, 320, 236, 1.5,
+    '2  The line he left keeps going: across the yard, the wall and the sky. For a moment the yard is cut in strips of light. Then it closes.');
+  panel(() => { yard(0.2); party(); const X = 410;
+    him(body(kneel), 520, Y0 + 6, { shade: 0.1 }); say(520, Y0 - 44, '...Go on, then.');
+    him(young(P.m64Hip), X, Y0); }, 440, 266, 2.3,
+    '3  He sits down at the edge of the yard, his wood across his knees. The young him stands where he stood. He is the fight now.');
+  panel(() => { yard(0.15); party(); const X = 300;
+    him(body(kneel), 520, Y0 + 6); say(520, Y0 - 44, 'Hip.');
+    him(young(cut), X, Y0); cutLine(X - 60, Y0 - 30, X - 16, Y0 - 16); }, 400, 262, 1.9,
+    '4  The fight: the old man calls each move, one word, a beat before the young him makes it. Learn the calls; he never feints. At the end he says "Enough" and the young him walks back into him.');
+  sheet('A   He steps out', 'the young him leaves the old man; the old man sits and calls the moves');
+} else if (FR === 'B') {
+  // B: the wood burns away. The sword snaps on the last clean key; the ash flame takes the old man and burns the years off.
+  panel(() => { yard(0.4); party({ shade: 0.1 }); const X = 300, p = Object.assign({}, cut, { pl: 11 });
+    him(body(p), X, Y0); W2(); const s = swordOf(p), tx = X - s.tx, ty = Y0 + s.ty;
+    for (let i = 0; i < 11; i++) { px(tx - 14 - i * 0.9, ty - 10 + i * 0.5, i < 2 ? '#fff6e0' : '#c4a070', 2, 1); px(tx - 14 - i * 0.9, ty - 9 + i * 0.5, '#5e4228', 2, 1); }          // (the half that spins away)
+    flakes(tx - 4, ty + 4, 14, 10, 4, ['#e8c890', '#a87c50', '#fff6e0']); glow(tx, ty, 20, '255,240,210', 0.5); }, 296, 262, 3.0,
+    '1  One Lesson, last key. Five clean blocks and the wooden sword snaps. Half of it spins away. He looks at what is left in his hand.');
+  panel(() => { yard(0.55); party({ shade: 0.3 }); const X = 330, p = P.m64Kindle;
+    flame(X, Y0, p, { len: 34 }); him(body(p), X, Y0);
+    flakes(X, Y0 - 20, 60, 46, 9, ['#e6e4ee', '#a8a4b8', '#5e5a6c', '#ffffff']); glow(X, Y0 - 30, 50, '230,226,240', 0.35); }, 330, 258, 3.0,
+    '2  The ash flame takes what is left of the wood, then his hands, then all of him. No scream, no rush: he stands in it. Grey ash lifts off him like old paint in the wind.');
+  panel(() => { yard(0.5); party({ shade: 0.25 }); const X = 330, p = P.m64High;
+    flame(X, Y0, Object.assign({}, p, { yg: 3, sw: 2 }), { gold: true, len: 26, seed: 5 }); him(young(p), X, Y0, { rimL: 0.6 });
+    flakes(X, Y0 - 40, 24, 60, 12, ['#5e5a6c', '#a8a4b8']); glow(X, Y0 - 30, 46, '255,210,140', 0.35); }, 330, 258, 3.0,
+    '3  Under the ash: black hair, a straight back, steel. The flame on the blade is gold, as it was then. He sets his feet.');
+  panel(() => { yard(0.25); party(); const X = 330;
+    cutLine(170, 236, 300, 268, { gold: true }); cutLine(180, 270, 296, 238, { gold: true }); cutLine(206, 214, 262, 282, { gold: true }); cutLine(140, 250, 220, 252, { gold: true });
+    flame(X, Y0, Object.assign({}, fol, { yg: 3, sw: 2 }), { gold: true, len: 18 }); him(young(fol), X, Y0); }, 290, 240, 1.7,
+    '4  The fight: every cut looks small and leaves a gold line hanging in the air. A second later the line burns open. Lines build up across the field; block each as it opens. At the end the gold burns down to ash and he is old again.');
+  sheet('B   The wood burns away', 'the sword snaps; the ash flame burns the years off him; gold lines that open late');
+} else if (FR === 'A2' || FR === 'A3') {
+  // A, made bigger (2026-12-18, "Make it more epic but something along the lines of A"): the cutscene shot by shot (A2),
+  // then the fight's own big moments (A3)
+  const split = (x0, y0, x1, y1, dx, dy) => {          // the picture cut along a line: the part above slides along it, a white edge
+    const t = document.createElement('canvas'); t.width = 1280; t.height = 720; t.getContext('2d').drawImage(c, 0, 0);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.save(); g.beginPath(); g.moveTo(x0 * 2 - 2000, y0 * 2 - (y1 - y0) / (x1 - x0) * 2000); g.lineTo(x1 * 2 + 2000, y1 * 2 + (y1 - y0) / (x1 - x0) * 2000); g.lineTo(3000, -3000); g.lineTo(-3000, -3000); g.closePath(); g.clip();
+    g.fillStyle = '#000'; g.fillRect(0, 0, 1280, 720); g.drawImage(t, dx * 2, dy * 2); g.restore();
+    W2(); const L = Math.ceil(Math.hypot(x1 - x0, y1 - y0)) * 3;
+    for (let j = -L; j <= L * 2; j++) { const k = j / L, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k; px(x, y - 1, '#fff4d8'); px(x, y, '#ffffff'); px(x, y + 1, '#ffffff'); px(x, y + 2, '#c4c2dc'); } };
+  const grey = a => { g.setTransform(1, 0, 0, 1, 0, 0); g.save(); g.globalCompositeOperation = 'saturation'; g.fillStyle = `rgba(128,128,128,${a})`; g.fillRect(0, 0, 1280, 720); g.restore(); };
+  const word = (x, y, text, big) => { W2(); g.font = (big ? 'bold 16px' : 'bold 11px') + ' Segoe UI'; const w = Math.ceil(g.measureText(text).width);
+    g.fillStyle = '#1c1428'; for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) g.fillText(text, Math.round(x - w / 2) + ox, y + oy); g.fillStyle = '#fff4dc'; g.fillText(text, Math.round(x - w / 2), y); };
+  const wind = (n, seed, y0, y1, col) => { W2(); for (let i = 0; i < n; i++) { const y = y0 + hash2(i, seed, 1) * (y1 - y0), x = hash2(i, seed, 2) * 640, L = 20 + hash2(i, seed, 3) * 60; for (let j = 0; j < L; j++) px(x + j, y, j < 3 ? '#ffffff' : col); } };
+  const young2 = (p, o) => young(p, o), stand = P.m64Low;
+  if (FR === 'A2') {
+    panel(() => { yard(0.5); grey(0.6); party({ shade: 0.3 }); const X = 316;
+      him(body(Object.assign({}, P.m64HipB, { drop: 3, dip: 2 })), X + 30, Y0, { shade: 0.45 });
+      for (let i = 1; i <= 3; i++) him(young(cut), X + 30 - i * 7, Y0, { alpha: 0.18 * i, shade: 0.3 });
+      glow(X, Y0 - 24, 40, '255,226,170', 0.4); him(young(cut), X, Y0, { rimL: 0.8 }); }, 320, 264, 2.6,
+      '1  One Lesson\'s last cut, in slow motion, the colour draining out of the yard. The old man stops a step short; his knees give a little. The young him, who has led every big cut a few frames ahead, steps out of him and keeps going.');
+    panel(() => { yard(0.7); grey(0.8); const X = 330; glow(X - 6, Y0 - 44, 22, '255,236,200', 0.5); him(young(P.m64High), X, Y0, { rimL: 0.9 });
+      const B = masterSwordAt(P.m64High); W2(); const gx = X - (B.hx + (B.tx - B.hx) * 0.6), gy = Y0 + B.hy + (B.ty - B.hy) * 0.6; for (let i = -3; i <= 3; i++) { px(gx + i, gy, '#ffffff'); px(gx, gy + i, '#ffffff'); } }, 330, 260, 5,
+      '2  A snap in on him: the first time we see the young face up close. Still, calm, no expression. Total silence. A glint runs down the steel.');
+    panel(() => { yard(0.35); party({ shade: 0.15 }); him(body(Object.assign({}, P.m64HipB, { drop: 3, dip: 2 })), 346, Y0, { shade: 0.4 }); him(young(fol), 300, Y0, { rimL: 0.6 });
+      split(80, 180, 560, 330, -9, -5); glow(300, 250, 90, '255,244,220', 0.25); }, 300, 236, 1.35,
+      '3  The cut. One line from his steel across the whole picture: the party, the yard, the wall, the sky. The picture itself comes apart along it and the top half slides an inch. Held for a heartbeat, no sound.');
+    panel(() => { yard(0.15); party(); wind(40, 5, 140, 300, '#d8d0e0'); flakes(300, Y0, 40, 60, 21, ['#b0a290', '#82766a']);
+      him(body(kneel), 470, Y0 + 6); say(470, Y0 - 44, '...Go on, then.'); him(young(stand), 360, Y0); }, 400, 262, 2.0,
+      '4  It snaps back with a crack and a wall of wind; dust off every board. The old man goes down on one knee at the edge of the yard, the wood across his lap.');
+    sheet('A  He steps out (bigger): the cutscene', 'about 12 s; the fight stops for it, no presses');
+  } else {
+    panel(() => { yard(0.3); party({ shade: 0.1 }); const p = Object.assign({}, stand, { yg: 3, sw: 2 }); flame(372, Y0, p, { gold: true, len: 20, seed: 7 }); him(young(stand), 372, Y0, { rimL: 0.6 });
+      him(body(kneel), 500, Y0 + 6, { shade: 0.2 }); W2(); g.fillStyle = 'rgba(8,6,14,0.8)'; g.fillRect(240, 302, 220, 22); word(350, 318, 'THE MASTER, YOUNG', false); }, 350, 266, 2.4,
+      '5  Gold runs up the steel, the flame he had then. His name comes up in the lower bar. The old man\'s first word: "Low." The second fight begins, with its own health bar and its own song.');
+    panel(() => { yard(0.15); party(); him(body(kneel), 500, Y0 + 6); word(500, Y0 - 46, 'HIP.', true);
+      him(young(cut), 290, Y0); cutLine(230, Y0 - 34, 280, Y0 - 16, {}); W2(); for (let r = 10; r <= 26; r += 8) for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; px(250 + Math.cos(a) * r, Y0 - 24 + Math.sin(a) * r * 0.8, r > 20 ? '#c4c2dc' : '#ffffff'); } }, 380, 262, 1.9,
+      '6  The calls. One word from the old man, then the move, every time. The young him crosses the whole stage in a step; each cut looks small and lands a beat later with everything behind it. The calls get shorter and later as the fight goes on.');
+    panel(() => { yard(0.4); party(); him(body(kneel), 460, Y0 + 6); word(452, Y0 - 46, 'ALL OF YOU.', true);
+      for (let i = 0; i < 5; i++) { const v = heroes[i]; if (v) cutLine(v.x - 16, v.y - 34, v.x + 16, v.y - 12, { gold: true }); }
+      him(young(fol), 330, Y0); cutLine(150, 190, 320, 270, { gold: true }); }, 320, 248, 1.6,
+      '7  At half his health: "All of you." One stroke through all five, a gold line on each of them that opens in the order he went. At a quarter, the old man says nothing at all for one move, and you read the young him alone.');
+    panel(() => { yard(0.45); party({ shade: 0.1 }); const X = 330;
+      glow(X, Y0 - 26, 50, '255,226,170', 0.35); him(body(cut), X + 22, Y0); him(young(cut), X - 4, Y0, { rimL: 0.6 });
+      word(X + 10, Y0 - 58, 'BOTH OF US.', true); cutLine(150, Y0 - 40, X - 20, Y0 - 18, { gold: true }); cutLine(160, Y0 - 24, X - 10, Y0 - 12); }, 300, 262, 2.1,
+      '8  The end: the young him\'s last move. The old man stands up beside him and they cut together, wood and steel, the same cut a few frames apart. Block both. Then "Enough." The young him walks back into him, and the old man yields.');
+    sheet('A  He steps out (bigger): the fight', 'the young him; the old man calls every move');
+  }
+} else {
+  // C: one at a time. The young him points at one of them; the rest step back. A real duel, one on one, tagging in.
+  panel(() => { yard(0.45); party({ shade: 0.2 }); const X = 330;
+    glow(X, Y0 - 24, 34, '255,226,170', 0.3); him(young(P.m64Low), X, Y0); W2(); say(X, Y0 - 50, 'You. First.');
+    const v = A; glow(v.x, v.y - 20, 22, '255,240,210', 0.35); }, 300, 262, 2.2,
+    '1  After One Lesson the young him steps out of the old man and points the steel at one of them. He wants a real duel: one sword, one student.');
+  panel(() => { yard(0.25); for (const v of heroes) if (v !== A) hero(v, { x: v.x - 70, alpha: 0.85, shade: 0.25 }); hero(A, { x: 300 });
+    him(young(P.m64Hip), 360, Y0); him(body(kneel), 520, Y0 + 6, { shade: 0.2 }); }, 360, 264, 2.4,
+    '2  The rest step back to the edge. The old man sits to watch. The stage is just the two of them, close.');
+  panel(() => { yard(0.3); for (const v of heroes) if (v !== A) hero(v, { x: v.x - 70, alpha: 0.85, shade: 0.25 }); hero(A, { x: 312 });
+    him(young(P.m64Lock), 340, Y0); W2(); for (let i = 0; i < 14; i++) px(326 + (hash2(i, 3, 1) - 0.5) * 20, Y0 - 26 - hash2(i, 3, 2) * 14, i % 2 ? '#fff0c8' : '#ffc870');
+    glow(326, Y0 - 24, 24, '255,236,190', 0.5); }, 326, 262, 3.0,
+    '3  Every clash is a chance to swap: press the next fighter\'s key on the lock and they cut in from the side as the first one is thrown clear.');
+  panel(() => { yard(0.2); const S = heroes.find(v => v.u.kind === 'mage') || A; for (const v of heroes) if (v !== S) hero(v, { x: v.x - 70, alpha: 0.85, shade: 0.25 }); hero(S, { x: 300, y: Y0 });
+    him(young(cut), 350, Y0); cutLine(290, Y0 - 32, 336, Y0 - 16); him(body(kneel), 520, Y0 + 6, { shade: 0.2 }); say(520, Y0 - 44, 'Good.'); }, 360, 262, 2.3,
+    '4  The fight: one of them at a time against the best he ever was, each in their own style. Everyone has to take a turn. Win and he walks back to the old man and sits beside him.');
+  sheet('C   One at a time', 'the young him duels each of them alone; swap fighters on a clash');
+}
+const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = c.toDataURL('image/png'); document.body.appendChild(pre);
+document.title = 'Film done';
+</script>
+</body>
+</html>

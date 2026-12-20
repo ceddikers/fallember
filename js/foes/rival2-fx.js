@@ -585,12 +585,12 @@ function rv2Fx(V, a, t, due, dir) {
   const m = a.move, u = a.actor, R = u.mem.rv2, t0 = a.t0, y = u.y, tg = a.target, strike = V.strikeAt(a), av = V.of(u);
   const light = (x, yy, r, al, at, life) => V.lights.push({ x, y: yy, r, col: [255, 236, 180], a: al, t0: at, life });
   // ---- duel 2's words: the skill he remembers (his first turn); "That one again?" on its first parry; the lie called out
-  if (R && a.id === 'rvFlash' && !R.remSaid && R.rem && MOVES[R.rem]) { R.remSaid = true; rv2Say(V, u, 'Still using ' + MOVES[R.rem].name + '? I practised.', t0 - 0.2, 2.4); }
+  if (R && !u.mem.rv3 && a.id === 'rvFlash' && !R.remSaid && R.rem && MOVES[R.rem]) { R.remSaid = true; rv2Say(V, u, 'Still using ' + MOVES[R.rem].name + '? I practised.', t0 - 0.2, 2.4); }
   if (R && a.rv2call && a.rv2call.first && a.done && due('lie1', a.lastL + 0.55)) {
     // (the party calls it out: the mage if she is here, else whoever is; the hero doesn't talk)
-    const F = V.F, who = F.living('hero').find(q => q.kind === 'mage') || F.living('hero').find(q => q.kind !== 'hero'), nm = RV2_NAME[a.rv2call.lie] || a.rv2call.lie;
+    const F = V.F, who = F.living('hero').find(q => q.kind === 'mage') || F.living('hero').find(q => q.kind !== 'hero'), nm = RV2_NAME[a.rv2call.lie] || (typeof RV3_NAME !== 'undefined' && RV3_NAME[a.rv2call.lie]) || a.rv2call.lie;
     if (who) rv2Say(V, who, 'Wait, that wasn\'t ' + nm + '!', a.lastL + 0.55, 1.9, { color: '#c8e0ff' });
-    rv2Say(V, u, 'Keep up.', who ? a.lastL + 1.6 : a.lastL + 0.6, 1.6);
+    rv2Say(V, u, 'Keep up.', who ? a.lastL + 1.6 : a.lastL + 0.6, 1.6, { under: !!u.mem.rv3 });
   }
   const B = a.blows;
   // ---------------------------------------------------------------- Comet Tail
@@ -714,7 +714,7 @@ function rv2Fx(V, a, t, due, dir) {
     }
   }
   // ---------------------------------------------------------------- the ember: its pulse and its cuts
-  if (m.ember || m.twin) {
+  if (m.ember || (m.twin && !m.late)) {
     const R2 = u.mem.rv2, hit = (L, big) => {
       const h = tg, yy = h.y - 22;
       Fx.kind('rv2Line', { x0: h.x - 34, y0: yy - 6, x1: h.x + 40, y1: yy + 2, t0: L, life: 0.5 });
@@ -745,7 +745,7 @@ function rv2Fx(V, a, t, due, dir) {
     }
   }
   // ---------------------------------------------------------------- Heaven's Applause
-  if (m.applause) {
+  if (m.applause && !m.stopped) {
     if (due('has', t0 + 0.3)) { Fx.kind('rv2Sky', { k: 1, t0: t0 + 0.3, life: 7.6 }); Sfx.play('rvIgnite', t0 + 0.3 - t); }
     if (due('hag', t0 + 1.2)) { const w = rv2At(V, a, t0 + 1.2); Fx.star({ x: w.tip.x, y: w.tip.y, t0: t0 + 1.2, size: 6, life: 0.14 }); Sfx.play('rvGlint', t0 + 1.2 - t); light(w.tip.x, w.tip.y, 50, 0.35, t0 + 1.2, 0.3); }
     if (due('hau', t0 + 2.5)) { Sfx.play('rvBlink', t0 + 2.5 - t); Fx.kind('rvStreak', { x0: u.x, x1: u.x, y0: y - 10, y1: y - 230, t0: t0 + 2.5, life: 0.3 }); Fx.dust({ x: u.x, y, dir: -1, n: 6, t0: t0 + 2.5 }); Fx.dust({ x: u.x, y, dir: 1, n: 6, t0: t0 + 2.5 }); }

@@ -1,0 +1,69 @@
+diff --git a/js/gc/hunter.js b/js/gc/hunter.js
+index f8e130f..7b67e84 100644
+--- a/js/gc/hunter.js
++++ b/js/gc/hunter.js
+@@ -1911,6 +1911,15 @@ function hunterFrame(st, J, P, f, opts) {
+   { const H = Q(gl), T = Q(add(gl, bd)), L = Math.hypot(T.x - H.x, T.y - H.y) || 1, u = { x: (T.x - H.x) / L, y: (T.y - H.y) / L }, B = Math.max(1.5, L - 1.8);
+     st.edge = [{ x: H.x + u.x * (1.8 + B * 0.2), y: H.y + u.y * (1.8 + B * 0.2) }, { x: H.x + u.x * (1.8 + B * 1.02), y: H.y + u.y * (1.8 + B * 1.02) }];
+     st.shoulder = Q(shoulder(1)); st.handAt = H; }
++  // (plan 52 section 5) f.two: { yaw, pitch, draw }: a second sword in his left hand, aimed as the rig aims the first
++  let two = null;
++  if (f.two && !SHEATHED) {
++    const y2 = J.aU + f.two.yaw, cp2 = Math.cos(f.two.pitch), d2 = vec({ x: cp2 * Math.cos(y2), y: cp2 * Math.sin(y2), u: Math.sin(f.two.pitch) }, { x: 0, y: 0, u: 0 }, HUN.blade / S);
++    const tl = hand.L, T2 = add(tl, d2); if (T2.u < 1 && d2.u < -0.01) { const k2 = Math.max(0.3, (tl.u - 1) / -d2.u); T2.x = tl.x + d2.x * k2; T2.g = tl.g + d2.g * k2; T2.u = tl.u + d2.u * k2; }
++    two = { H: Q(tl), T: Q(T2), g: (tl.g + T2.g) / 2 };
++    const L2 = Math.hypot(two.T.x - two.H.x, two.T.y - two.H.y) || 1, e2 = k => ({ x: two.H.x + (two.T.x - two.H.x) * k, y: two.H.y + (two.T.y - two.H.y) * k });
++    st.edge2 = [e2(Math.min(0.6, 7 / L2)), e2(1.02)];
++  } else st.edge2 = null;
+   if (opts.geom) return st;
+   const weapon = () => { if (SHEATHED) return; const a0 = PR.cur, sk = sheathLen(P); blade = hunterSword(Q(gl), Q(add(gl, { x: bd.x * sk, g: bd.g * sk, u: bd.u * sk })), P, f.hot, f.tick); blade.ids = [a0 + 1, PR.cur]; };
+ 
+@@ -1990,6 +1999,9 @@ function hunterFrame(st, J, P, f, opts) {
+ 
+   if (toViewer) { cape(); scarf(); skirt(); }
+   collar(true);
++  // (the second sword: behind him unless it is well toward the viewer, and never over his face)
++  const tNear = two && two.g - (y0 + by) / TILT > (away ? 2 : 3.5) && segDist({ x: hx, y: headY + 13 }, two.H, two.T) > 8;
++  if (two && !tNear) f.two.draw(two.H, two.T, f.hot, P);
+   for (const k of ['L', 'R']) if (!arms[k].near) arms[k].f();
+   if (!wNear || overFace) weapon();
+   if (padFar) pauldron();
+@@ -2017,6 +2029,7 @@ function hunterFrame(st, J, P, f, opts) {
+   if (away && P.armour === 'plate') collar(false);   // (a high collar stands behind his head)
+   if (away) scarf();
+   for (const k of ['L', 'R']) if (arms[k].near && over(k)) arms[k].f();
++  if (tNear) f.two.draw(two.H, two.T, f.hot, P);
+   if (wNear && !overFace) weapon();
+ 
+   // what glows, kept with the frame, and the soul fire: single pixels of light drawn over it
+diff --git a/tools/gcbundle.py b/tools/gcbundle.py
+index 7ccb902..b94e683 100644
+--- a/tools/gcbundle.py
++++ b/tools/gcbundle.py
+@@ -91,8 +91,7 @@ PATCHES = [
+      "  let blade = null;\n"
+      "  { const H = Q(gl), T = Q(add(gl, bd)), L = Math.hypot(T.x - H.x, T.y - H.y) || 1, u = { x: (T.x - H.x) / L, y: (T.y - H.y) / L }, B = Math.max(1.5, L - 1.8);\n"
+      "    st.edge = [{ x: H.x + u.x * (1.8 + B * 0.2), y: H.y + u.y * (1.8 + B * 0.2) }, { x: H.x + u.x * (1.8 + B * 1.02), y: H.y + u.y * (1.8 + B * 1.02) }];\n"
+-     "    st.shoulder = Q(shoulder(1)); st.handAt = H; }\n"
+-     "  if (opts.geom) return st;\n"),
++     "    st.shoulder = Q(shoulder(1)); st.handAt = H; }\n"),
+     # Another character drawn with the hunter's code (P, the palette, says what is its own):
+     # P.maps: its own hand-drawn head, torso and legs; P.noPad: no pauldron; P.noSkirt: no coat tails;
+     # P.scarfEnds: the scarf's two ends [side, length, width]; P.bareHands: no gauntlet;
+@@ -155,6 +154,16 @@ PATCHES = [
+     ('pixel/hunter.js',
+      "  return [at(q(0.2)), at(q(0.95))];\n",
+      "  if (P.swordX) P.swordX(H, T, P, hot);\n  return [at(q(0.2)), at(q(0.95))];\n"),
++    # (plan 52 section 5) f.two: a second sword in the left hand (js/twoswords.js). After the patches above: it edits their text.
++    ("pixel/hunter.js",
++     '  const weapon = () => { if (SHEATHED) return; const a0 = PR.cur,',
++     '  // (plan 52 section 5) f.two: { yaw, pitch, draw }: a second sword in his left hand, aimed as the rig aims the first\n  let two = null;\n  if (f.two && !SHEATHED) {\n    const y2 = J.aU + f.two.yaw, cp2 = Math.cos(f.two.pitch), d2 = vec({ x: cp2 * Math.cos(y2), y: cp2 * Math.sin(y2), u: Math.sin(f.two.pitch) }, { x: 0, y: 0, u: 0 }, HUN.blade / S);\n    const tl = hand.L, T2 = add(tl, d2); if (T2.u < 1 && d2.u < -0.01) { const k2 = Math.max(0.3, (tl.u - 1) / -d2.u); T2.x = tl.x + d2.x * k2; T2.g = tl.g + d2.g * k2; T2.u = tl.u + d2.u * k2; }\n    two = { H: Q(tl), T: Q(T2), g: (tl.g + T2.g) / 2 };\n    const L2 = Math.hypot(two.T.x - two.H.x, two.T.y - two.H.y) || 1, e2 = k => ({ x: two.H.x + (two.T.x - two.H.x) * k, y: two.H.y + (two.T.y - two.H.y) * k });\n    st.edge2 = [e2(Math.min(0.6, 7 / L2)), e2(1.02)];\n  } else st.edge2 = null;\n  if (opts.geom) return st;\n  const weapon = () => { if (SHEATHED) return; const a0 = PR.cur,'),
++    ("pixel/hunter.js",
++     "  for (const k of ['L', 'R']) if (!arms[k].near) arms[k].f();\n  if (!wNear || overFace) weapon();\n",
++     "  // (the second sword: behind him unless it is well toward the viewer, and never over his face)\n  const tNear = two && two.g - (y0 + by) / TILT > (away ? 2 : 3.5) && segDist({ x: hx, y: headY + 13 }, two.H, two.T) > 8;\n  if (two && !tNear) f.two.draw(two.H, two.T, f.hot, P);\n  for (const k of ['L', 'R']) if (!arms[k].near) arms[k].f();\n  if (!wNear || overFace) weapon();\n"),
++    ("pixel/hunter.js",
++     '  if (wNear && !overFace) weapon();\n',
++     '  if (tNear) f.two.draw(two.H, two.T, f.hot, P);\n  if (wNear && !overFace) weapon();\n'),
+ ]
+ 
+ EXPORTS = ['Biped', 'hunterSword', 'basePose', 'clonePose', 'mixPose', 'BODY', 'hunterFrame', 'hunterChars', 'HUN', 'NOD', 'SWING_HEAD',

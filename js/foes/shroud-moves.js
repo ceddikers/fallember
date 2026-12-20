@@ -74,7 +74,7 @@ Object.assign(MOVES, {
     blows: [], tail: [], end: 7.3,
   },
   shrNight: {
-    name: 'Night Falls', who: 'shroud', ranged: true, spread: 'row', mix: true, delay: 1.3, plan: (F, a) => shrTrim(F, a),
+    name: 'Night Falls', who: 'shroud', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.3, plan: (F, a) => shrTrim(F, a),
     lead: [[0.34, 'ngC', 0.32], [0.46, 'ngC', 0], [0.78, 'ngU', 0.3, 'out'], [1.16, 'ngB', 0.36], [1.34, 'ngB2', 0.16, 'in'], [1.75, 'ngP', 0.4], [2.2, 'ngP', 0]],
     blows: [0, 1, 2].map(i => shrB(2.55 + i * 0.72, [[-0.3, 'ngP', i ? 0.28 : 0], [-0.14, 'ngF', 0.14, 'in'], [0.1, 'ngF', 0]], { wt: 8, str: 0.45, mag: 0.4, fall: i })),
     tail: [[0.5, 'ngR', 0.36], [0.95, 'ngD', 0.4, 'in'], [1.4, 'idle', 0.44]], end: 1.4,

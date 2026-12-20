@@ -180,24 +180,28 @@ ROAD_EVENTS.painter = {
   choices: [
     { label: 'Stand for her', go: 'stand', fx: s => { RE.keep(s, 'kSketch'); s.foesFirst = true; painterKeep(s, 'stood'); }, after: [],
       gain: 'Small Sketch  ·  Enemies act first next fight' },
-    { label: 'Ask what the big brush is for', go: 'fight',
+    { label: 'Ask her to paint you in motion', go: 'fight',
       fight: { name: 'The Painter', kinds: ['inkmaster'], kind: 'elite' },
       won: { fx: painterSpoils,
         get after() {
           const s = Run.s, L = [
-            { name: PAINTER_HER, text: 'Stop. Stop there, all of you.' },
-            { who: 'hero', mood: 'surprised', text: 'Are you hurt?' },
-            { name: PAINTER_HER, text: 'Quiet. I nearly have it.' },
-            { say: 'She paints sitting on the ground. Nobody moves until she puts the brush down.' },
-            { name: PAINTER_HER, text: "There. That one goes with you. Hold it by the edges, it's wet." },
+            { name: PAINTER_HER, text: "Hold it! Stay just where you are." },
+            { who: 'hero', mood: 'surprised', text: "Are you hurt?" },
+            { name: PAINTER_HER, text: "I'm fine. Leave your sword up a moment. I've nearly got the light on it." },
+            { say: "She puts in one last stroke from where she's sitting, then turns the picture round." },
+            { who: 'mage', mood: 'happy', text: "Oh, that's when we knocked you down! You could see all that from there?" },
+            { name: PAINTER_HER, text: "Best view I had all day. Here, take it by the edges. It's still wet." },
           ];
           if (s && s.painterBrush) L.push(
-            { say: 'She takes out a knife and cuts her big brush down to half its length.' },
-            { name: PAINTER_HER, text: 'And this is for you, girl. Two hands on it.' },
-            { who: 'mage', mood: 'happy', text: "I'll look after it. I promise!" });
+            { who: 'mage', mood: 'surprised', text: "How'd you get a line that thin with that great big brush?" },
+            { name: PAINTER_HER, text: "Just the tip. Here, try it. Bit long for you, though." },
+            { say: "She cuts the handle down to size and puts the brush in Sophie's hands." },
+            { who: 'mage', mood: 'surprised', text: "Wait, I can keep it?" },
+            { name: PAINTER_HER, text: "Yes. Start with the pines. The top branches are good practice." });
           else L.push(
-            { name: PAINTER_HER, text: 'No more brushes. I only had the one to spare. Take this.' },
-            { who: 'mage', mood: 'happy', text: 'Thank you! See you next time!' });
+            { who: 'mage', mood: 'happy', text: "I've still got the brush you gave me. I can almost do that now." },
+            { name: PAINTER_HER, text: "Nearly? Keep your wrist loose. Here, a couple of Heartstones for your trouble." },
+            { say: "She drops two Heartstones into Sophie's palm." });
           return L;
         },
         gain: s => 'The Painting  ·  ' + (s.painterBrush ? 'The Long Brush  ·  +1 Heartstone' : '+2 Heartstones') },
@@ -205,11 +209,12 @@ ROAD_EVENTS.painter = {
         get after() {
           painterKeep(Run.s, 'lost');
           return [
-            { name: PAINTER_HER, text: 'Stay down. You, leave your arm where it is.' },
-            { who: 'mage', mood: 'hurt', text: 'Is she painting us?' },
-            { who: 'duelist', mood: 'hurt', text: 'I think so. I can hear the brush.' },
-            { say: 'When they can sit up again, she has packed her easel and gone.' },
-            { who: 'hero', mood: 'tired', text: "Let's get moving before she comes back." },
+            { who: 'hero', mood: 'hurt', text: "All right, you win. Sophie, can you get up?" },
+            { who: 'mage', mood: 'hurt', text: "I think so. She's got her brush over me again." },
+            { name: PAINTER_HER, text: "I'm only finishing the picture. Leave your arm there a moment." },
+            { who: 'duelist', mood: 'hurt', text: "Could we have a look when you're done?" },
+            { say: "By the time they can sit up, she's packed her easel and gone." },
+            { who: 'hero', mood: 'tired', text: "We'll ask her next time. Here, lean on me." },
           ];
         }, gain: 'Nothing gained. Everyone is left badly hurt' } },
     { label: 'Keep walking', go: 'walk', fx: s => painterKeep(s, 'walked'), after: [], gain: 'Nothing gained, nothing lost' },

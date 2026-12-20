@@ -42,7 +42,7 @@ Object.assign(MOVES, {
     tail: [[0.5, 'tnBnL', 0], [0.8, 'tnBnT', 0.28], [1.1, 'tnBnB', 0.28], [1.75, 'tnWalkB', 0.6, 'lin'], [2.1, 'idle', 0.35, 'out']], end: 2.1,
   },
   tnRust: {
-    name: 'Rust Storm', who: 'thknight', ranged: true, spread: 'row', mix: true, delay: 1, noStatic: true, plan: (F, a) => tnTrim(F, a),
+    name: 'Rust Storm', who: 'thknight', ranged: true, spread: 'row', mix: true, wild: true, delay: 1, noStatic: true, plan: (F, a) => tnTrim(F, a),
     lead: [[0.5, 'tnRsW', 0.46], [0.9, 'tnRsO', 0.36]],
     blows: [1.5, 1.95, 2.4].map((at, i) => tnB(at, [[-0.42, 'tnRsW', 0.16], [-0.3, 'tnRs', 0.08, 'in'], [-0.14, 'tnRsO', 0.14, 'out']], { wt: 3, str: 0.32, rust: i, inflict: { id: 'weak', n: 1 } })),
     tail: [[0.6, 'idle', 0.55, 'out']], end: 0.65,
@@ -54,7 +54,7 @@ Object.assign(MOVES, {
     tail: [[0.5, 'tnSwUF', 0], [0.85, 'tnStand', 0.34], [1.5, 'tnWalkB', 0.62, 'lin'], [1.85, 'idle', 0.35, 'out']], end: 1.85,
   },
   tnPeal: {
-    name: 'Rolling Peal', who: 'thknight', ranged: true, spread: 'row', mix: true, delay: 1.3, el: 'storm', thunder: true, plan: (F, a) => { tnTrim(F, a); tnPlan(F, a); },
+    name: 'Rolling Peal', who: 'thknight', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.3, el: 'storm', thunder: true, plan: (F, a) => { tnTrim(F, a); tnPlan(F, a); },
     lead: [[0.55, 'tnPtW', 0.5], [0.8, 'tnPt', 0.16, 'in'], [1.1, 'tnPtW', 0.24], [1.35, 'tnPt', 0.16, 'in'], [1.65, 'tnPtW', 0.24], [1.9, 'tnPt', 0.16, 'in'], [2.2, 'tnPtH', 0.28]],
     blows: [0, 1, 2].map(i => tnB(2.3 + i * 0.55, [[0, 'tnPt', 0.1]], { flash: 0.8 + i * 0.55, wt: 4, mag: 0.6, el: 'storm', peal: i })),
     tail: [[0.35, 'tnPt', 0.1], [0.95, 'idle', 0.55, 'out']], end: 1,

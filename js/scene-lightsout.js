@@ -32,12 +32,12 @@ if (typeof SAI_POSES !== 'undefined') {
 const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
   NAMES: castTags({ saint: 'THE SAINT' }),
   FIRST: [
-    { id: 'yawn', who: 'mage', mood: 'worried', text: 'Sorry, I keep yawning. Is anyone else really tired all of a sudden?' },
-    { id: 'catch', who: 'duelist', mood: 'bored', text: "Don't do that, now I'm doing it." },
-    { id: 'fires', who: 'archer', or: 'duelist', mood: 'surprised', text: "Hey. Who's putting the fires out?" },
-    { id: 'man', who: 'healer', or: 'mage', mood: 'worried', text: "There's a man lying over there. I think he's asleep." },
-    { id: 'pillow', who: 'duelist', mood: 'surprised', text: "That's a jackal he's got his head on." },
-    { id: 'hole', who: 'hero', mood: 'surprised', text: "The hole in the sky's gone." },
+    { id: 'yawn', who: 'mage', mood: 'worried', text: "Sorry, could we stop for a bit? I can barely keep my eyes open." },
+    { id: 'catch', who: 'duelist', mood: 'bored', text: "I was fine till you started yawning. Now I can't stop." },
+    { id: 'fires', who: 'archer', or: 'duelist', mood: 'surprised', text: "Are you seeing this too? The fires are going out." },
+    { id: 'man', who: 'healer', or: 'mage', mood: 'worried', text: "I can just make out somebody by that last fire. Is he asleep?" },
+    { id: 'pillow', who: 'duelist', mood: 'surprised', text: "With his head on a jackal. How'd he get it to lie still?" },
+    { id: 'hole', who: 'hero', mood: 'surprised', text: "They're all asleep. Look how dark it is. I can't even see the wound." },
     { id: 'awake', who: 'saint', text: "It's behind me. It was keeping everyone awake." },
     { id: 'long', who: 'healer', or: 'mage', mood: 'worried', text: 'How long have they been asleep?' },
     { id: 'spring', who: 'saint', text: 'Him? Since the spring. He was so tired.' },
@@ -48,11 +48,11 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
     won: [
       { id: 'yawn', who: 'mage', mood: 'surprised', text: "I'm yawning again. It's her, isn't it?" },
       { id: 'fires', who: 'archer', or: 'duelist', mood: 'neutral', text: 'Yeah. There go the fires.' },
-      { id: 'man', who: 'healer', or: 'mage', mood: 'smile', text: "At least there's nobody on the ground this time." },
+      { id: 'man', who: 'healer', or: 'mage', mood: 'smile', text: "There's nobody asleep here this time. What about you? Did you get any rest?" },
       { id: 'awake', who: 'saint', text: 'I slept. Nine hours, after you left.' },
-      { id: 'long', who: 'hero', mood: 'half', text: 'Nine hours is good.' },
-      { id: 'spring', who: 'saint', text: "I'd never done it before. I've been trying to do it again ever since." },
-      { id: 'look', who: 'duelist', or: 'mage', mood: 'surprised', text: 'So you want us to fight you until you need a nap?' },
+      { id: 'long', who: 'hero', mood: 'half', text: "Nine hours? How did you feel when you woke up?" },
+      { id: 'spring', who: 'saint', text: "Wonderful. I've been trying to get back to sleep ever since." },
+      { id: 'look', who: 'duelist', or: 'mage', mood: 'surprised', text: "Is that why you came back? You think you'll sleep if we wear you out again?" },
       { id: 'room', who: 'saint', text: 'Yes, please.' },
     ],
     lost: [
@@ -60,9 +60,9 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
       { id: 'fires', who: 'archer', or: 'duelist', mood: 'neutral', text: 'There go the fires.' },
       { id: 'man', who: 'healer', or: 'mage', mood: 'worried', text: "There's more of them than last time." },
       { id: 'pillow', who: 'duelist', mood: 'bored', text: 'I had that jackal on my legs all night. My foot still feels funny.' },
-      { id: 'awake', who: 'saint', text: "You got up so early. I wasn't finished." },
-      { id: 'long', who: 'hero', mood: 'determined', text: "We've got somewhere to be." },
-      { id: 'room', who: 'saint', text: "It'll still be there. Sit down." },
+      { id: 'awake', who: 'saint', text: "You got up before I could move him. Here, sit down. I'll find you a better spot." },
+      { id: 'long', who: 'hero', mood: 'determined', text: "If we sit down again we'll never get where we're going." },
+      { id: 'room', who: 'saint', text: "It'll still be there in the morning." },
     ],
     past: [
       { id: 'yawn', who: 'mage', mood: 'surprised', text: "I'm yawning again. It's her, isn't it?" },
@@ -85,7 +85,7 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
   ],
   HELD: [
     { id: 'up', who: 'hero', mood: 'determined', text: "Okay, that's a minute. Everybody up.", pre: 0.5 },
-    { id: 'rest', who: 'mage', mood: 'flustered', text: "I wasn't asleep! I was resting my eyes. Really deeply." },
+    { id: 'rest', who: 'mage', mood: 'flustered', text: "Already? I only just got comfortable." },
     { id: 'gift', who: 'saint', text: "Then take a blanket with you. It's cold further up." },
   ],
   SLEPT: [

@@ -3,6 +3,86 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## Less predictable enemy hits (2026-12-20)
+
+- Does the new order feel better: some hits staying on one fighter, some jumping? Is any move now too hard on one fighter?
+- The last sweeps, remade after "Remake those too": docs/edge-{anchorman-sweep,chaingang-trip,chaingang-drag,diver-bends,diver-pendulum,diver-cuttheline,skiffman-wake,skiffman-capsize,surveyor-level,surveyor-faultline}.gif, docs/climb-beads-kneel.gif. Is the Diver too hard now?
+- The remade moves: docs/wound-{ringwalker-walkround,quiet-gonestill,twostayed-dance,onefell-carriedhome,snuffer-smoke,sleeper-drum}.gif
+
+## Area 3's three places (plan 52, step 2, 2026-12-20)
+- Films: docs/look/fields-top/. Do you like each of the three? Is act 2's upright wound fine, when it lies across the sky everywhere else?
+
+## What the Outrider gives (plan 56, step 12, 2026-12-20)
+To play it: tools/playroad.html?event=outrider. (Film of the Whistle: docs/look/foes/secret56/outrider/whistle.gif.)
+- **The fight** (step 13): is she hard enough? Do you go for her or the horse, and does it feel like a choice?
+- **Her two songs,** "Neck and Neck" and "The Long Ride" (tools/music.html).
+- **The Whistle:** is it worth a turn?
+- **The three boons:** would you ever pick Back in the Saddle or Running Start over Spur?
+- **The sounds** of the whole fight and the Whistle: nobody has listened to them yet.
+
+## Inside the Wound: eight enemies and five songs (plan 54, act 3, 2026-12-20)
+Built from the picks ("go with your picks"). Clips: docs/wound-*.gif. (The clips were filmed on the Torn Sky, before act 3 had its own place.)
+- **The Sleeper:** do you play more carefully to keep it asleep? Does waking it feel like your fault?
+- **The One Who Fell:** did you know when the cuts land because they're yours? Can you see the dark blade on the skipped one?
+- **The Two Who Stayed:** is it clear who is tied, and do you swap to break it?
+- **The Quiet:** can you block from the finger alone?
+- **The other four:** do their rules change what you do?
+- **How hard**, at your own timing.
+- **The five songs:** nobody has listened to them yet. Titles are stand-ins.
+
+## The torn edge: the pull, eight enemies and four songs (plan 54, 2026-12-20)
+Built from the picks ("Use your picks"). Clips: docs/edge-*.gif.
+- **The pull:** is it clear who goes up next, and does it change what you do?
+- **The Skiff Man:** can you tell when the boat's in reach? Is being in the boat with him fun?
+- **The Surveyor:** did you work out that an all-clean move puts her on her own cross?
+- **The Diver:** do you save moves for when he's up? Is Cut the Line big enough?
+- **The commons:** can you see who the Cold Blades are guarding, and does the Tithe Man make you spend Focus early?
+- **How hard**, at your own timing.
+- **The four songs:** nobody has listened to them yet. Titles are stand-ins.
+
+## The giant's hands, the whole fight (2026-12-19)
+Look B picked, and the motion of the first attacks approved ("keep moving"). The whole fight is in the game as act 2's boss. docs/hands-*.gif. Waiting:
+how it plays, the fist, the two songs, and their titles.
+
+## The Rival's Sword (2026-12-19)
+The clips were deleted once seen. To watch the scene: tools/bridgeway.html?id=rest.
+- **The look, red fire with the rival's gold lightning in it:** do the two embers read as combining? And the blade opening as he attacks?
+- **The wave:** a good reward for a perfect attack, and is 25% to everyone the right size?
+- **The scene where the rival throws Ash his sword** (second version; the lines were approved 2026-12-19, "Yes, keep them"): the new song "Both of Them", and how it plays in the game.
+- **Ash's moves without the charge-up:** Heartfire, Backdraft, Hearthguard, Sunbreaker.
+- **After a lost duel 3** the scene doesn't play (plan 52 said win or lose), because the sword is the prize for winning. Right?
+
+## The Last Climb's other six, and its songs (plan 54, 2026-12-19)
+Clips: docs/climb-*.gif.
+- **The Sweeper:** do you go for her or the heap, and is that a real choice?
+- **The Roped Man:** is it clear who is tied to him, and that a perfect block pulls him over?
+- **The Glutton:** can you tell how full it is from the belly?
+- **The commons:** does the Bead Counter's string make you think about what you do? Is the lock clear? Can you follow the Lamp-tail?
+- **How hard:** the elites, at your own timing.
+- **The four songs:** nobody has listened to them yet. Titles are stand-ins.
+
+## The Cinder Picker, the Glowmaw and the falling embers (plan 54, 2026-12-19)
+The first two of area 3 act 1's enemies. Clips: docs/picker-*.gif and docs/glowmaw-*.gif.
+- **Falling embers:** is catching one worth stopping for, and is racing the two of them for it fun?
+- **The Cinder Picker:** can you tell a pan of embers from a swing?
+- **The Glowmaw:** do its lit ribs warn you enough before the breath?
+- **How hard:** two missed blocks in a row cost about three quarters of a health bar.
+
+## The Moon Reaper (plan 67, 2026-12-19)
+Her look is approved. Play her at tools/playroad.html?event=moonmaid.
+- **Her movement,** rebuilt the same day: in every move on more than one fighter she goes to each of them herself (spin, vault, slide, slam). Natural enough?
+- **Her running and her ways home,** polished after that: do they look right, and does going home take too long (up to 0.4 s more)?
+- **Moonrise, how she stands, gets hit, is found and falls,** polished too: is she too restless while you pick a move?
+- **Her ultimate, Moon Scythe** (2026-12-19): does she move enough now (flips, vaults over the party, cuts from both sides), are the zooms right, and is one press for the whole party clear? At 60% skill she now wins 6 fights in 10.
+- **Her two newer attacks,** Double Back and Round the Field (2026-12-19): are they fun to block, and is Round the Field too long? Round the Field and Harvest Moon now have flips and zoom-ins: can you still read each block?
+- **Her effects,** turned up the same day (js/foes/reaper-epic.js): flashy enough, and can you still read the hits?
+- **The fight:** is cutting your own wheat back fun, and is she the right difficulty? A 60% bot wins a little over half.
+- **Her name** (Selka is a stand-in) and how she talks.
+- **Where she is:** the Storm Ridge at night, or somewhere else.
+- **Her two prizes:** Sheaf of Moonwheat and New Moon.
+- **The whole fight, polished** (2026-12-19): a camera for every move, her new fall and her broken pose. Does the camera ever get in the way of a block?
+- **Her two songs:** "Gleaning" and "Harvest Moon".
+
 ## Plan 63, hits that land hard and bigger poses (2026-12-17)
 - **Rolled out to everyone** (step 6) at the test group's size, since you said to keep going; the verdict below can
   still change every size in one place. New clips: Simon, Tess, Sophie, Knight, Lancer, Stranger, Keg Runner, and the
@@ -67,17 +147,23 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 ## Three more secret bosses (plan 56)
 - **Plan 56** (2026-12-15): the Dealer (area 1 act 1), the Outrider (area 2 act 1), the Magistrate (area 3 act 2). The user said
   "build the new secret bosses off the new plan", so the ideas and section 7's picks stand unless turned round.
+- **The Magistrate's event, his room, the receipt and the book (step 17, 2026-12-20), verdict pending:** films seen and deleted (tools/courtfilm.html makes them again). Nobody has listened to
+  his sounds yet, in the fight or the scene. Steps 15 and 16 never got a verdict in words; the user went on each time, and said "keep going" after step 17.
+- **The Magistrate's rewards (step 18, 2026-12-20), verdict pending:** his three boons, the Blank Tablet and the Fair Scales (Celestia's staff, shape A picked by the user) are in.
+  Step 19 (his songs, balance, Simon's lesson, auto-battle) is in too, verdict pending. Step 20 (whole runs with all three bosses) waits on the Dealer, who has his body and first moves (steps 2 and 3, below).
 - **Step 0 decided (2026-12-15):** the user picked "C A B": the Dealer is C, the Old Hand; the Outrider is A, the Lancer; the Magistrate
   is B, the Bailiff. Voices not given, so my picks (voice 1 each) stand until turned round. Sheets: docs/look/foes/secret56/.
-- **Step 1, the Dealer's body** (2026-12-15): entrance, idle, aimed-at, hurt, fall. Films in docs/look/foes/secret56/dealer/.
-  Waiting on a verdict before his moves (step 2).
+- **Step 1, the Dealer's body:** approved 2026-12-20 ("Start his moves").
+- **Step 2, the Dealer's pot, Showdown and plain moves** (2026-12-20): accepted 2026-12-21 ("go keep going"). Nobody has listened to his sounds yet.
+- **Step 3, two cards, face down and Full House** (2026-12-21), verdict pending. Films 17 to 19 in docs/look/foes/secret56/dealer/. Its sounds are unheard too.
+  Known: far too easy until step 6 (docs/changelog.md, dealer-house).
 
 ## Area 3 (plan 52)
+- **The rival's third duel, built** (2026-12-19, area 3 act 1's boss; clips docs/rival3-*.gif): is losing by ground fair, can
+  the trap be seen in time, is One Cut's press too tight, his six lines in the locks (drafts), the three song names.
+- **Plan 54, area 3's enemies** (2026-12-19, docs/plan/54-area-3-enemies.md): the whole of duel 3 (section 1), the choices in section 9, and the four questions in section 10 (the rival using two swords first; the fight always ending on One Cut; three looks for the hands first; who writes his six lines in the locks).
 - **Plan 52, area 3's frame** (2026-12-15): the places, each act's rule, the scenes, the twist, two swords, and my answers to its four questions
-  (the giant is the caught dead in one body; spars with her after the twist; First Light is her song; the master let her go up first).
-- **Plan 53, the master's test** (2026-12-15): the fight after the dragon that opens area 3, his kit, the scenes. His body is his town model Second form approved and built 2026-12-15 (films 7-12 in docs/look/foes/master/, verdict pending).
-  (the user: "can't we just use the same model"), js/foes/master.js; five poses in docs/look/foes/master/poses.png. Poses approved; his moves and "Again." built,
-  films 1-6 in docs/look/foes/master/ await a verdict.
+  (spars with her after the twist; First Light is her song; the master let her go up first).
 - **Scene 1 at the Gate** (`gateTop`, docs/look/area3/gate-top.mp4) and the two lines under the painting of the top.
 
 ## Interface
@@ -175,6 +261,9 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 - **Enemy target marks:** the next fighter to be hit gets the big arrow, and later ones get small numbered arrows. Nothing shows when the hit lands.
 - **Whole-party moves stay in one spot and turn toward each fighter.** The White Stag's Antler Sweep and the Ash Pilgrim's The Long Road walk from fighter to fighter instead.
 - **Enemies walk to the fighter they picked first (`foeRow`).**
+
+## The Storm Drummer (plan 66, 2026-12-19)
+- Everything: his look, the Five Drums rule, his moves, his name and voice, the prizes (His Spare Stick, Thunderhead), both songs, the balance. Play: tools/playroad.html?event=drumman.
 
 ## Older builds still marked unapproved in the notes
 - The Shell Beast's tide, all the entrances and falls, the Tusker's grudge, the Rockjaw's soft back and the Ox's routine (enemy fixes, 2026-12-09).

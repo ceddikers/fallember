@@ -29,13 +29,13 @@ Already fixed by plan 12 and the story so far:
 
 Area 1 brings the party together. Area 2 teaches all five, the swap and pair moves. **Area 3 asks for all of it at
 once, and adds two things:**
-1. **Two swords.** After act 1 the hero fights with his own blade and the rival's. His moves change (section 5).
+1. **The rival's sword.** After act 1 the hero can carry it instead of his own (section 5).
 2. **Foes that read you.** Area 3's foes punish sloppy presses, fake their tells once you've seen them, and use the
    party's own rules (the swap, Focus, bonds) against it. Plan 12's "keep the player guessing", at full strength.
 
 | Act | Where (described) | Boss | What the player learns |
 |---|---|---|---|
-| 1 | The last climb: a broken stone stair that goes up through the clouds, with lanterns on posts and chains for rails | **The rival, duel 3** | Clean presses matter. His counters are the area's first lesson. After it: two swords |
+| 1 | The last climb: a broken stone stair that goes up through the clouds, with lanterns on posts and chains for rails | **The rival, duel 3** | Clean presses matter. His counters are the area's first lesson. After it: his sword |
 | 2 | The torn edge: whole hillsides and old ruins hang in the air on chains, with water pouring off them into nothing | **The giant's hands** | Fighting parts. Two targets that cover each other, and a fight inside a closed fist |
 | 3 | Inside the wound: a still, pale place where the caught embers drift; a round stone floor with a ring cut in it | **The Stranger, fight 2** | Everything at once. Then the twist |
 
@@ -74,8 +74,8 @@ wipes, nothing said straight out (plan 14). Lines below are notes on what happen
 | 3 | Act 1, first camp | **Thin air** | The first night up here. It's cold and the fire won't stay big. Each pair at the fire has one short exchange. Sophie shows the hero the page she wouldn't show anyone in area 2: she has written down every word the sword has said | Sophie has nearly worked it out |
 | 4 | Act 1, before the boss | **He's in the way** | The rival is standing on the last bridge of the stair, not posing for once. He says the party should turn round. He doesn't say why. When the hero won't, he draws | He knows something and is trying to spare them |
 | 5 | Duel 3, at half | (inside the fight, plan 54) | His ember speaks for the first time where the party can hear it. One word, to him. He fights harder after that | He has one too |
-| 6 | After duel 3, win or lose | **It wants to rest** | His sword's fire goes small. He sits down on the bridge. He tells the hero his ember has carried him home more times than he has told anyone, and it is tired. He holds it out, hilt first. "Take it up. Bring it back down" | The second sword. He stays behind, alive |
-| 7 | Act camp 1 → 2 | **Two swords** | The hero sits with both swords across his knees. Simon shows him how to hold two (he learned it in the theatre). It is funny, then it isn't | A lesson that is also a goodbye to the rival, for now |
+| 6 | After duel 3, win or lose | **It wants to rest** | His sword's fire goes small. He sits down on the bridge. He tells the hero his ember has carried him home more times than he has told anyone, and it is tired. He holds it out, hilt first. "Take it up. Bring it back down" | His sword, to equip. He stays behind, alive |
+| 7 | Act camp 1 → 2 | (open) | Was "Two swords", Simon teaching the hero to hold two. Dropped with the dual wielding; needs a new idea, maybe what the party makes of him carrying the rival's sword | |
 | 8 | Act 2, first stop | **The edge** | The ground starts to break and rise. Rocks, trees and old cold swords float up past them toward the wound. Embers come down past them the other way | Everything here goes up except the embers |
 | 9 | Act 2, before the boss | **Fingers** | The road ends at the hand. Each finger is as tall as a tower. The fingertips are holding the sky open, and they are cracked like old stone. Something on the other side is pulling. Celestia says she knows the song carved on the knuckles. It is one the Stranger taught her | His house built something here |
 | 10 | After the hands | **Let go** | The hand opens. The edge of the wound sags a little. Then the other hand takes hold of it again, higher up | Beating the hands doesn't close it |
@@ -110,18 +110,12 @@ Plan 12 §5 and the Final Fantasy X notes in plan 12 §9 set how this goes. In s
 - **Back at the Gate:** the master sees the hero's face and knows that he knows. He tells him what he never told
   him: she was his best student, and she went up first.
 
-## 5. Two swords
+## 5. The rival's sword
 
-The second sword is the hero's set piece for area 3 (plan 12 §8: "fighting with two swords once the hero has the
-second one").
-- **From act 2 on, he fights with both.** His idle, his walk and his strings change to two-blade versions. The rival's
-  sword burns the rival's colour, so both colours are in every cut.
-- **His existing moves stay**, with a second blade in them (no new key layout to learn). His press style stays his own
-  (one press style per fighter).
-- **One new move and one new ultimate** that only work with two swords. The ultimate is his real late ultimate:
-  bigger than the first ones, as agreed for later ultimates. Designed and drawn for approval in plan 54.
-- **Pair moves with the hero** get a second blade where it fits, once all are approved.
-- He keeps both swords on every run after that, in every area.
+(2026-12-19: this was "Two swords". The user tried it and found it tacked on: "maybe just give him the sword as an equip? not as a dual sword".)
+- After duel 3 the rival's sword is a weapon Ash can equip: his red fire with the rival's gold lightning in it on every cut, and a wave of both after a perfect attack (js/rivalsword.js).
+- He keeps it for good, in every area.
+- The two-sword work, with its skill and its ultimate, is in docs/shelved/two-swords. Ash's real late ultimate needs a new idea.
 
 ## 6. The bosses (ideas)
 
@@ -145,9 +139,8 @@ magic + cunning, their own song. Full move tables in plan 54.
 - **The fist** (set piece): it closes round the whole field. The fight goes on inside the hand with the light gone,
   lit only by the party's own effects.
 - **The pull** (act 2's rule) is strongest here.
-- **What the giant is** (my idea, unapproved): the wound's catch, all of it. Everyone it has kept, grown into one
-  body that holds the door open because nobody inside wants to go. That makes the Stranger right in a way, and makes
-  the giant sad, not evil. It needs the user's yes before it goes in any line.
+- **What the giant is:** not decided. My idea that it is made of everyone the wound kept was turned down (2026-12-19, "No, just
+  the look"). The armour, helmets and swords on it are only how it looks, and no line says otherwise.
 - The face stays hidden until the true last fight (plan 12).
 
 ### Act 3 · The Stranger, fight 2
@@ -208,7 +201,7 @@ song (plan 09).
 2. **The three places** (fields), drawn and shown for approval, each with the wound bigger.
 3. **Plan 54: area 3's enemies.** Fifteen common foes, nine elites, the three bosses move by move, each act's rule,
    and their songs. Drawn first, three looks side by side for each new one, then built one at a time for approval.
-4. **Duel 3 and the second sword.** The duel, scene 6, then the hero's two-sword look and moves, shown for approval.
+4. **Duel 3 and the second sword.** The duel, his sword as a weapon, then scene 6.
 5. **The giant's hands.**
 6. **The Stranger, fight 2, and the twist.**
 7. **Plan 55: the rest of the run.** The map stop by stop, events (at least six per act), the scenes in section 3,
@@ -221,14 +214,14 @@ song (plan 09).
 ## 11. Choices I made without asking (change any)
 - Area 3's three places, described in section 1: the stair above the clouds, the torn edge, inside the wound.
 - Each act's rule (section 2): falling embers, the pull, embers of the fallen.
-- Scene ideas in section 3, including Tess counting four fingers and Simon teaching two swords.
+- Scene ideas in section 3, including Tess counting four fingers (Simon teaching two swords is dropped).
 - Duel 3: losing ground on the bridge counts, and he lies about move names.
-- The hero keeps both swords for good, in every area.
+- The hero keeps the rival's sword for good, in every area.
 - The Stranger leaves act 3 after the twist; duel 4 is at act 1's bridge.
 
 ## 12. Questions, answered by me (2026-12-15)
 The user: "i leave it to you and you make stuff and i'll approve". So I picked; each one waits for the user's verdict.
-1. **What the giant is:** all the caught dead in one body (section 6). It makes the Stranger half right and the giant sad.
+1. **What the giant is:** open. All the caught dead in one body was turned down (2026-12-19, section 6).
 2. **Act 3's boss after the twist:** spars with her (section 7), one more of her moves each time.
 3. **First Light is her song** (section 9).
 4. **The master** trained her and let her go up first, and has never forgiven himself.
@@ -240,3 +233,12 @@ The user: "i leave it to you and you make stuff and i'll approve". So I picked; 
   Stranger's first fight made stronger). The painting with two lines the first time out; scene 1 at the Gate
   (`gateTop`, film in docs/look/area3/). The secret boss can now be met in area 3's acts too (he stays in area 2 as well
   for now). tools/autorun.html?area=3 runs a save that has just cleared area 2.
+- **Step 2 built (2026-12-20):** the three places, js/fields-top.js: `laststair`, `tornedge`, `woundin`. Each act's fights use its own. Verdict pending.
+- **Step 3 written (2026-12-19):** docs/plan/54-area-3-enemies.md. Sections 0 and 10 here call the foes' plan both 53 and 54; it is 54 (53 was the master's fight, now shelved), and the rest of the run is 55.
+- **Step 4, first half, built (2026-12-19):** duel 3 is act 1's boss, with scene 4 before it ("He's in the way"). Still to do: scene 6
+  and his sword. Details: plan 54's status.
+- **Step 5, the giant's hands (2026-12-19):** the fight is act 2's boss (plan 54, section 2). Scenes 9 and 10 aren't built.
+- **Act 2's enemies (2026-12-20):** all eight are built and the stand-ins are gone from act 2 (plan 54, section 4). Act 3's eight came the same day; only its boss is a stand-in.
+- **Step 4, second half (2026-12-19):** dual wielding built twice, then shelved by the user. The Rival's Sword is a weapon won in duel 3
+  (js/rivalsword.js). Scene 6 built (js/rival3-rest.js): after the first win only, since the sword is the prize for winning. Remade the same day as an action scene
+  (he throws it, Ash catches it in the air and cuts a lightning bolt in half): the user wanted it epic, with livelier lines. The table row above is the old idea.

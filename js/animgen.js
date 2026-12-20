@@ -155,11 +155,10 @@ const AnimGen = {
 
   // ---------------------------------------------------------------- the page: poses in, the effects recipe made
   pagePart(G) {
-    const P = GCH.poses, H = HERO_POSES;
+    const P = GCH.poses;
     for (const n in G.poses) {
       const [q, x] = G.poses[n];
       P[n] = typeof q === 'string' ? Object.assign({}, P[q], x) : gcFlat(q, x);
-      H[n] = Object.assign({}, H.settle, { adv: P[n].adv, air: P[n].air, bk: 0, dz: 0 });
     }
     if (typeof VfxGen !== 'undefined') G.recipe = VfxGen.make(G.spec);
     // (a fighter whose blade burns along its real path, the hero: the generator's crescent would only double it)

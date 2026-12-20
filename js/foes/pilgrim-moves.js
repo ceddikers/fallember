@@ -76,7 +76,7 @@ Object.assign(MOVES, {
   },
   // ---- Shake Off: he plants the sword point down, leans on it and shakes himself like a dog; ash rolls off him in banks
   pgShake: {
-    name: 'Shake Off', who: 'pilgrim', ranged: true, delay: 1.1, spread: 'row', mix: true, plan: (F, a) => pgRowPlan(F, a), pgAsh: 1,
+    name: 'Shake Off', who: 'pilgrim', ranged: true, delay: 1.1, spread: 'row', mix: true, wild: true, plan: (F, a) => pgRowPlan(F, a), pgAsh: 1,
     lead: [[0.2, 'pgUpH', 0.2], [0.36, 'pgHeaveH', 0.14], [0.5, 'pgPlant', 0.14, 'in'], [0.85, 'pgLean', 0.35]],
     blows: [1.6, 2.1, 2.6].map((at, i) => pgRow(at, [[-0.2, 'pgShakeA', 0.13], [-0.1, 'pgShakeB', 0.1, 'lin'], [0, 'pgShakeA', 0.1, 'lin'], [0.1, 'pgShakeB', 0.1, 'lin'], [0.2, 'pgLean', 0.1]],
       { wt: 2, str: 0.2, pgShake: i, inflict: { id: 'blind', n: 1 } })),
@@ -85,7 +85,7 @@ Object.assign(MOVES, {
   // ---- Dirty Thunder (his charged cloud, in place of his next attack): the sword up into the cloud, lightning down
   // into the blade, the blade down in front of him; the bolt jumps from it to each of them
   pgThunder: {
-    name: 'Dirty Thunder', who: 'pilgrim', ranged: true, delay: 1.4, spread: 'row', mix: true, plan: (F, a) => pgRowPlan(F, a), pgThunder: true,
+    name: 'Dirty Thunder', who: 'pilgrim', ranged: true, delay: 1.4, spread: 'row', mix: true, wild: true, plan: (F, a) => pgRowPlan(F, a), pgThunder: true,
     lead: [[0.45, 'pgUpH', 0.45], [0.95, 'pgHigh', 0.4, 'out'], [1.5, 'pgHighHold', 0.5]],
     blows: [
       pgRow(1.9, [[-0.24, 'pgStruck', 0.08, 'in'], [0, 'pgStrike', 0.14, 'in'], [0.16, 'pgStrikeF', 0.16, 'out']], { wt: 9, str: 0.6, mag: 0.4, el: 'storm', pgBolt: 0 }),

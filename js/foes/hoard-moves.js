@@ -29,13 +29,13 @@ Object.assign(MOVES, {
     tail: [[0.1, 'hkTs', 0], [0.7, 'idle', 0.55, 'out']], end: 0.75,
   },
   hkBlades: {
-    name: 'Old Blades', who: 'hoard', ranged: true, spread: 'row', mix: true, delay: 1.1, plan: (F, a) => hkTrim(F, a),
+    name: 'Old Blades', who: 'hoard', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.1, plan: (F, a) => hkTrim(F, a),
     lead: [[0.55, 'hkBrW', 0.5], [0.92, 'hkBrW', 0], [1.06, 'hkBr', 0.11, 'in'], [1.4, 'hkBr', 0]],
     blows: [0, 1, 2].map(i => hkB(1.75 + i * 0.45, i ? [] : [[0, 'hkBrE', 0.35]], { wt: 5, str: 0.62, blade: i })),
     tail: [[0.5, 'idle', 0.45, 'out']], end: 0.55,
   },
   hkCall: {
-    name: 'Called Back', who: 'hoard', ranged: true, spread: 'row', mix: true, delay: 1.1, behind: true, plan: (F, a) => hkTrim(F, a),
+    name: 'Called Back', who: 'hoard', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.1, behind: true, plan: (F, a) => hkTrim(F, a),
     lead: [[0.6, 'hkCaW', 0.55], [1, 'hkCaW', 0]],
     blows: [0, 1, 2].map(i => hkB(1.4 + i * 0.45, [[-0.24, 'hkCa', 0.14, 'in'], [0.1, 'hkCaW', 0.24]], { wt: 5, str: 0.58, back: i })),
     tail: [[0.6, 'idle', 0.5, 'out']], end: 0.65,

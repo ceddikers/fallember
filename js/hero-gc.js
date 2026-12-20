@@ -261,8 +261,13 @@ function ashBlend(from, to, t, k) {
 }
 
 (function buildPoses() {
-  const { AP, PP, pz, stn } = GC, H = n => HERO_POSES[n] || {};
-  const at = (n, q, x = {}) => gcFlat(q, Object.assign({ adv: H(n).adv || 0, air: H(n).air || 0 }, x));
+  const { AP, PP, pz, stn } = GC;
+  // Where each pose puts him: adv, 0 at home and 1 at the place he strikes from; air, his height off the ground. A pose not
+  // named here is struck at the enemy, feet down.
+  const HOME = new Set(['idle', 'home', 'ready', 'guard', 'braced', 'hop', 'hurt', 'counter', 'kneel', 'bracing', 'tossW', 'toss', 'tossF', 'whstW', 'whst', 'ulCall', 'ulCall2']);
+  const PLACE = { reRise: { air: 5 }, reUp: { air: 15 }, reApex: { air: 20 }, hfThrust: { adv: 1.1 }, hfThrustF: { adv: 1.12 },
+    ulUp: { air: 30 }, ulHang: { adv: 1.2, air: 40 }, ulCoil: { adv: 1.25, air: 44 }, ulSlam: { adv: 1.3 }, ulSlamF: { adv: 1.3 } };
+  const at = (n, q, x = {}) => gcFlat(q, Object.assign({ adv: HOME.has(n) ? 0 : 1, air: 0 }, PLACE[n], x));
   const guard = PP.guard;
   const stance = pz({ crouch: 5, leanF: 0.1, twist: 0.24, hR: { f: 14, s: 9, u: 54 }, hL: { f: 6, s: -11, u: 52 }, bYaw: -0.62, bPitch: 0.3 });
   // blocking: the blade held up across his body in both hands, point high, braced back on his heel
@@ -339,6 +344,9 @@ function ashBlend(from, to, t, k) {
     tossW: at('tossW', gcMore(R.idle, { hR: { f: -8, s: 12, u: 52 }, bYaw: 0.6, bPitch: -0.5, leanF: -0.12 }), { face: 1 }),
     toss: at('toss', gcMore(R.idle, { hR: { f: 24, s: 8, u: 100 }, bYaw: 0, bPitch: 1.1, leanF: 0.18 }), { face: 1 }),
     tossF: at('tossF', gcMore(R.idle, { hR: { f: 24, s: 8, u: 84 }, bYaw: 0, bPitch: 0.7, leanF: 0.1 }), { face: 1 }),
+    // (plan 56) Her Whistle: the same hand up to his mouth
+    whstW: at('whstW', gcMore(R.idle, { hR: { f: 12, s: 10, u: 62 }, bYaw: 0.3, bPitch: 0.5, leanF: 0.05 }), { face: 1 }),
+    whst: at('whst', gcMore(R.idle, { hR: { f: 11, s: 3, u: 84 }, bYaw: 0, bPitch: 1.2, leanF: -0.06 }), { face: 1 }),
     reLow: at('reLow', R.reLow, { coil: 1 }), reRise: at('reRise', R.reRise, { air: 7 }), reUp: at('reUp', R.reUp, { air: 25 }),
     reApex: at('reApex', R.reApex, { air: 32 }), reSlam: at('reSlam', R.reSlam), reSlamF: at('reSlamF', R.reSlamF),
     hfDraw: at('hfDraw', R.hfDraw, { coil: 1 }), hfCoil: at('hfCoil', R.hfCoil, { coil: 1 }),
@@ -355,17 +363,13 @@ function ashBlend(from, to, t, k) {
     fl1h: at('fl1h', AP.L1.F), fl2h: at('fl2h', AP.L2.F), fl3h: at('fl3h', AP.L5.F), fl4h: at('fl4h', AP.L3.F), fl5h: at('fl5h', AP.HEAVY.F),
   };
   // Searing Brand traces a tight diagonal cross and finishes point up for the lunge.
-  const brand = (n, base, q) => {
-    HERO_POSES[n] = HERO_POSES[base];
-    P[n] = at(n, q, { adv: 1 });
-  };
-  brand('brandG', 'gatherA', ashPose([-5, 12, 1], [7, -9, 5], [-2, 10, 98], [-0.35, 2.31], 0.72));
-  brand('brandCut', 'cutA', ashPose([6, 11, 6], [14, -7], [31, 6, 82], [-0.04, -0.24], -0.48));
-  brand('brandF', 'followA', ashPose([7, 8, 7], [14, -7], [21, -4, 63], [-0.92, -0.64], -0.88));
-  brand('brandLow', 'gatherB', ashPose([-3, 7, 7], [10, -9], [7, -6, 56], [-1.88, -0.47], -1.05));
-  brand('brandRise', 'cutB', ashPose([6, 10, 3], [14, -7], [31, 6, 63], [0.08, 0.32], 0.04));
-  brand('brandHigh', 'followB', ashPose([7, 13, -1], [14, -4, 0, 4], [17, 13, 95], [0.18, 1.17], 0.51));
-  for (const n in HERO_POSES) if (!P[n]) console.warn('hero-gc: no Gravecaller pose for', n);
+  const brand = (n, q) => { P[n] = at(n, q, { adv: 1 }); };
+  brand('brandG', ashPose([-5, 12, 1], [7, -9, 5], [-2, 10, 98], [-0.35, 2.31], 0.72));
+  brand('brandCut', ashPose([6, 11, 6], [14, -7], [31, 6, 82], [-0.04, -0.24], -0.48));
+  brand('brandF', ashPose([7, 8, 7], [14, -7], [21, -4, 63], [-0.92, -0.64], -0.88));
+  brand('brandLow', ashPose([-3, 7, 7], [10, -9], [7, -6, 56], [-1.88, -0.47], -1.05));
+  brand('brandRise', ashPose([6, 10, 3], [14, -7], [31, 6, 63], [0.08, 0.32], 0.04));
+  brand('brandHigh', ashPose([7, 13, -1], [14, -4, 0, 4], [17, 13, 95], [0.18, 1.17], 0.51));
   Object.defineProperty(P, '_blend', { value: ashBlend });
   GCH.poses = P;
 })();
@@ -406,6 +410,7 @@ function gcFrameInfo(p, J, t, act, mem) {
   };
 }
 
+const ASH_SWING_AT = { fl1: [7, -31], fl2: [-4, -33], fl3: [9, -30], fl4: [-3, -32] };          // (Last Ember's and Twin Embers' cuts)
 ART.heroGC = {
   rest: 'idle',
   poses: GCH.poses, hz: 60, stroke: ashStroke,
@@ -471,11 +476,11 @@ ART.heroGC = {
     const f = o.noBlade ? Object.assign({}, f0, { sheathed: 'down' }) : f0;          // (v0.69.0) his sword in someone else's hands (a pair move)
     GC.hunterFrame(st, J, heroSwordPal(), f, {          // (v0.41.0) the sword he wears (js/weapons.js)
       tint: o.tint, rim: '#ffd6a8',
-      post: () => { if (path) prSweep(path, o.smear.tail, o.smear.tones || HERO_SMEAR, o.smear.seed); },
+      post: () => { if (path) prSweep(path, o.smear.tail, o.smear.tones || (typeof rsWorn === 'function' && rsWorn() ? RS_SMEAR : HERO_SMEAR), o.smear.seed); },
     });
     if (p.air) st.oy -= Math.round(p.air * 0.8);
   },
-  // the blade's edge from guard to tip, and the sword shoulder, worked out as the frame would draw them
+  // the blade's edge from guard to tip, worked out as the frame would draw it
   geom(p) {
     const key = GCH.ch.map(c => Math.round((p[c] || 0) * 20)).join() + '|' + Math.round(p.rest * 12) + Math.round(p.air || 0) + '|' + Math.round((p.face || 0) * 8);
     const C = GCH.gk = GCH.gk || new Map();
@@ -484,10 +489,12 @@ ART.heroGC = {
       const J = gcSolve(p), st = {};
       GC.hunterFrame(st, J, GCH.pal, gcFrameInfo(p, J, 0, p.stOn > 0.5, {}), { geom: true });
       const up = Math.round((p.air || 0) * 0.8), lift = q => ({ x: q.x, y: q.y - up });
-      C.set(key, { edge: st.edge.map(lift), sh: lift(st.shoulder) });
+      C.set(key, { edge: st.edge.map(lift) });
     }
     return C.get(key);
   },
   edge(p) { return ART.heroGC.geom(p).edge; },
-  shoulder: p => ART.heroGC.geom(p).sh,
+  // where the crescents and fire of a cut are centred, from his feet: at the height the moves were made and judged at, above his
+  // real shoulder, as he fights in a low crouch
+  shoulder(p) { const n = Object.keys(ASH_SWING_AT).find(k => GCH.poses[k] === p), q = n ? ASH_SWING_AT[n] : [1, -33]; return { x: q[0], y: q[1] - (p.air || 0) }; },
 };

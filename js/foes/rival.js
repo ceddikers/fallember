@@ -397,6 +397,7 @@ ART.rivalGC = {
     // behind him: the far coat tail, gold-edged, down to his calves
     prPart(); prRibbon(CL.tail2, 2.4, 4.2, R.goldF, { phase: 2.1 }); prPart(); prRibbon(CL.tail2, 1.8, 3.5, R.coatF, { phase: 2.1 });
     // the far arm: the sleeve turned back at the elbow, a bracer
+    if (A.farBlade) A.farBlade(p, G, R);          // (plan 54, duel 3: the second sword, js/foes/rival3-poses.js)
     castArm(G.sL, G.elL, G.handL, R.coatF, R.glove); rvForearm(G.elL, G.handL, R, true);
     // the legs: cream puffy trousers into tall dark boots from the knee, gold straps round them, the back leg first
     const leg = (L, W) => {

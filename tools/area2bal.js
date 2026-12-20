@@ -26,9 +26,13 @@ for (const a of [4, 5, 6]) { const E = ACTS[a].enc, LV = lvPar(a - 3, 2);
 ROWS.push(['The Ash Flats: road boss, Six-Shot', lvPar(1, 2) + 1, { name: 'Six-Shot', kinds: ['sixshot'] }, 'elite']);          // (plan 44) built for a level over the act's usual
 for (const P of [[1, 5, 7], [2, 3, 9], [6, 8, 1]]) ROWS.push(['The Ember Hills: road boss, the Collector ' + P.join(''), lvPar(3, 2), { name: 'The Collector', kinds: ['collector'], cqPicks: P }, 'elite']);          // (plan 45) built for two levels over
 ROWS.push(['The Storm Ridge: road boss, the Shrouded Man', lvPar(2, 2) + 3, { name: 'The Shrouded Man', kinds: ['shroud'] }, 'elite']);          // (plan 48) built for three levels over
+ROWS.push(['The Ash Flats: road boss, the Storm Drummer', lvPar(1, 2) + +(process.env.GNT_UP || 1), { name: 'The Storm Drummer', kinds: ['drummer'] }, 'elite']);          // (plan 66) a level over the act's usual, like Six-Shot
+ROWS.push(['The Ash Flats: road boss, the Outrider', lvPar(1, 2) + +(process.env.OUT_UP || 2), { name: 'The Outrider', kinds: ['outrider', 'outhorse'] }, 'elite']);          // (plan 56) built for two levels over the act's usual
+ROWS.push(['The Torn Edge: secret boss, the Magistrate', +(process.env.MJ_LV || 19), { name: 'The Magistrate', kinds: ['magistrate'] }, 'elite']);          // (plan 56) area 3 act 2, two levels over
+ROWS.push(['The Storm Ridge: road boss, the Moon Reaper', lvPar(2, 2) + +(process.env.MRP_UP || 3), { name: 'The Moon Reaper', kinds: ['reaper'] }, 'elite']);          // (plan 67) levels over as the Shrouded Man
 ROWS.push(['The Ember Hills: road boss, the Saint', lvPar(3, 2) + +(process.env.SAI_UP || 2), { name: 'The Saint', kinds: ['saint'] }, 'elite']); if (typeof saiAutoOn === 'function') saiAutoOn();          // (plan 49) built for two levels over, like the Collector
 ROWS.push(['The Ember Hills: road boss, the two as one', lvPar(3, 2) + +(process.env.ASO_UP || 3), { name: 'The Two as One', kinds: ['asone'] }, 'elite']); if (typeof asoAutoOn === 'function') asoAutoOn();          // (plan 50) whoever has beaten both of them is a level further on
-ROWS.push(['The Yard: the master (plan 53)', lvPar(3, 2) + +(process.env.MT_UP || 1), { name: 'The Master', kinds: ['master'] }, 'boss']); if (typeof mtAutoOn === 'function') mtAutoOn();          // (plan 53) after the dragon, a level up from the Black Sun
+ROWS.push(['The Road: secret boss, the Dealer', +(process.env.DL_LV || 5), { name: 'The Dealer', kinds: ['dealer'] }, 'elite', 1]);          // (plan 56) area 1 act 1, two levels over: Ash and Sophie
 if (COMMONS) { ROWS.length = 0; for (const a of [1, 2, 3, 4, 5, 6]) { const E = ACTS[a].enc || ENCOUNTERS, ar = a > 3 ? 2 : 1, P = lvPar((a - 1) % 3 + 1, ar);
   for (const w of a > 3 ? ['early'] : ['early', 'late']) for (const e of E[w]) ROWS.push([ACTS[a].name + ' ' + w + ': ' + e.name, w === 'early' ? P - 1 : P, e, 'fight', a]); } }
 

@@ -53,30 +53,30 @@ const Crossroads = Object.assign(Object.create(CampScene), {
 
   // the script. or: who says it if they're not here; need: only said if they are here. pre: a pause before it, for what happens without words.
   INTRO: [
-    { who: 'mage', mood: 'happy', text: 'Okay, so, if the tunnels split up here, which one leads outside?' },
+    { who: 'mage', mood: 'happy', text: "Can you see daylight down either of these? I can't tell if that's..." },
     { who: 'archer', or: 'duelist', mood: 'neutral', text: 'Get down.' },
     { who: 'mage', mood: 'worried', text: 'Who is that?' },
     { who: 'archer', or: 'duelist', mood: 'neutral', text: 'That\'s Sable.' },
     { who: 'hero', mood: 'surprised', text: 'You know her?', need: 'archer' },
-    { who: 'archer', mood: 'neutral', text: 'Everyone down here does.' },          // (she grew up under the mountain)
-    { who: 'duelist', mood: 'surprised', text: 'Did you see her second sword? I lost it halfway.' },
-    { who: 'archer', or: 'duelist', mood: 'worried', text: 'If we\'re smart, we avoid her.' },
-    { who: 'healer', mood: 'worried', text: 'I\'d rather go around. Please.' },
+    { who: 'archer', mood: 'neutral', text: "Everybody who works these tunnels knows her. Watch her hands." },          // (she grew up under the mountain)
+    { who: 'duelist', mood: 'surprised', text: "Did you see where the second sword went? I lost it halfway through that turn." },
+    { who: 'archer', or: 'duelist', mood: 'worried', text: "That's the one that gets you. There's another way round." },
+    { who: 'healer', mood: 'worried', text: "How far? I'd rather walk a bit than try to get past her." },
   ],
   CONFRONT: [
-    { who: 'hero', mood: 'determined', text: 'We go through.', pre: 0.6 },
-    { who: 'duelist', mood: 'smirk', text: 'Two swords? It took me a year to get good with one.' },
+    { who: 'hero', mood: 'determined', text: "Stay here a second. I'll get her attention.", pre: 0.6 },
+    { who: 'duelist', mood: 'smirk', text: "I'll come with you. I'll watch the second blade." },
   ],
   AROUND: [
     { who: 'hero', mood: 'neutral', text: 'Okay, back up. Slowly.', pre: 0.4 },
     { who: 'healer', mood: 'worried', text: 'Stay low, everyone.' },
     // (2026-12-13, the user: walking away from any road boss is "just a kind of like silly 'hey wait where you going' type deal")
-    { id: 'caught', who: 'sable', mood: 'neutral', text: 'Where are you going?', pre: 0.9 },
-    { who: 'mage', mood: 'surprised', text: 'She can see us?!' },
-    { id: 'cart', who: 'sable', mood: 'bored', text: "There's five of you behind one cart." },
-    { id: 'run', who: 'hero', mood: 'embarrassed', text: "Okay. We're just leaving!" },
-    { id: 'part', who: 'sable', mood: 'surprised', text: 'But I was just getting to the good part.', pre: 0.5 },
-    { who: 'duelist', mood: 'surprised', text: "There's a good part? Can we stay?" },
+    { id: 'caught', who: 'sable', mood: 'neutral', text: "You can come out now.", pre: 0.9 },
+    { who: 'mage', mood: 'surprised', text: "She can see us from there?" },
+    { id: 'cart', who: 'sable', mood: 'bored', text: "I could see your feet. I thought you were going to stay for the rest." },
+    { id: 'run', who: 'hero', mood: 'embarrassed', text: "Sorry, we were trying to get past without disturbing you." },
+    { id: 'part', who: 'sable', mood: 'surprised', text: "You can watch if you like. I was just getting to the good part.", pre: 0.5 },
+    { who: 'duelist', mood: 'surprised', text: "Can we? I want to see that turn again." },
     { who: 'archer', or: 'mage', mood: 'neutral', text: 'No. Keep walking.' },
   ],
   CHOICES: [

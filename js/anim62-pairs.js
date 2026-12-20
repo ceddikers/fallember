@@ -51,7 +51,7 @@ if (typeof ANIM62 !== 'undefined' && ANIM62) (() => {
   // ================================================================ the poses
   // Ash (js/hero-gc.js ashPose): one made from another, the hips down dh (up, if less than 0), the knees deeper, the back
   // heel up, the hands df forward and du up; the lead foot stays on its mark (as js/anim62-ash.js's)
-  const G = typeof GCH !== 'undefined' ? GCH.poses : null, H = typeof HERO_POSES !== 'undefined' ? HERO_POSES : null;
+  const G = typeof GCH !== 'undefined' ? GCH.poses : null;
   const ash = (name, from, o = {}) => {
     if (!G || !G[from]) return warn('hero pose', from);
     const q = Object.assign({}, G[from]), dh = o.dh == null ? 3 : o.dh;
@@ -59,7 +59,7 @@ if (typeof ANIM62 !== 'undefined' && ANIM62) (() => {
     if (o.df) { q.hRf += o.df; q.hLf += o.df; }
     if (o.du) { q.hRu += o.du; q.hLu += o.du; }
     if (o.lean) q.leanF += o.lean;
-    G[name] = q; if (H) H[name] = H[from];
+    G[name] = q;
   };
   // Firestorm's catch. (His arm is straight up already, so it is the body that shows it: the hands barely go higher.)
   ash('fsSinkP', 'ulCall2', { dh: 5.5, du: -12, heel: 0 });         // sinking under the sword as the bolt comes

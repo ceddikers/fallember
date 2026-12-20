@@ -547,13 +547,13 @@ const SHP = {
 const ShrineScene = Object.assign(Object.create(SceneA), {
   FIELD: 'shrine',
   SCRIPT: [
-    { id: 'stay', who: 'mage', mood: 'determined', text: 'Stay back! I have a book and I know how to use it! Probably!' },
-    { id: 'wall', who: 'mage', mood: 'flustered', text: 'Okay, that one hit the wall. That\'s fine. That\'s fine!' },
-    { id: 'hi', who: 'mage', mood: 'surprised', text: 'Oh! Hi! Um, are you gonna help, or just watch?' },
+    { id: 'stay', who: 'mage', mood: 'determined', text: "Get back! I can't get you both in the doorway at once!" },
+    { id: 'wall', who: 'mage', mood: 'flustered', text: "Oh, come on! I was aiming right at you!" },
+    { id: 'hi', who: 'mage', mood: 'surprised', text: "Hey! Can you get one of these off me?" },
     { id: 'hang', who: 'hero', mood: 'determined', text: 'Hang on.' },
   ],
   BRANCH: [
-    [{ id: 'big', who: 'mage', mood: 'determined', text: 'Okay, hi! You take the big one!', pre0: 1.2 }],
+    [{ id: 'big', who: 'mage', mood: 'determined', text: "Thanks! You take the big one!", pre0: 1.2 }],
     [{ id: 'hey', who: 'hero', mood: 'shout', text: 'Hey! Over here!', pre0: 0.3 }, { id: 'where', who: 'mage', mood: 'surprised', text: 'Wait, where are you going?', pre: 0.5 }],
   ],
   field() { return 'shrine'; },
@@ -657,11 +657,11 @@ const ShrineScene = Object.assign(Object.create(SceneA), {
     // the turn: a dip as she comes round
     p.drop += 1.5 * ev(t, T.bd + 0.08, T.bd + 0.3, 0.1, 0.15);
     // "Probably!": a wobble of the book; "That's fine!": the book hugged to her
-    const wob = ev(t, this.atId('stay', 'Probably') - 0.1, this.E_('stay'), 0.15, 0.3); p.br += 10 * wob * Math.sin(t * 14); p.tip += 3 * wob;
-    const fine = ev(t, this.atId('wall', 'That') - 0.1, this.E_('wall') + 0.2, 0.3, 0.4);
+    const wob = ev(t, this.atId('stay', 'both') - 0.1, this.E_('stay'), 0.15, 0.3); p.br += 10 * wob * Math.sin(t * 14); p.tip += 3 * wob;
+    const fine = ev(t, this.atId('wall', 'aiming') - 0.1, this.E_('wall') + 0.2, 0.3, 0.4);
     p = poseMix(p, Object.assign({}, M.idle, { fear: 0.6, tip: 4, drop: 1 }), fine * 0.8);
     // "Oh! Hi!": up on her toes, her free hand up; "help": the book held out at the Duskwings
-    const hi = ev(t, this.S_('hi') - 0.1, this.atId('hi', 'Um') + 0.1, 0.2, 0.3); p.lHy -= 9 * hi; p.lEy -= 5 * hi; p.lHx += 3 * hi; p.tip -= 4 * hi; p.drop -= hi > 0.5 ? 1 : 0;
+    const hi = ev(t, this.S_('hi') - 0.1, this.atId('hi', 'Can') + 0.1, 0.2, 0.3); p.lHy -= 9 * hi; p.lEy -= 5 * hi; p.lHx += 3 * hi; p.tip -= 4 * hi; p.drop -= hi > 0.5 ? 1 : 0;
     // ready again as they go up; (0) on guard beside him
     const rd = up(t, T.rise - 0.2, 0.4); p = poseMix(p, M.ready, rd * 0.8);
     if (this.go === 0) p = poseMix(p, Object.assign({}, M.guard), up(t, T.mStep + 0.8, 0.4));
@@ -810,17 +810,17 @@ const ShrineAfterScene = Object.assign(Object.create(SceneA), {
   SCRIPT: [
     // (2026-12-14) the Hunter's scar (the nest, area 2): "At the shrine. I was there." Nobody had said it at the shrine
     { id: 'eye', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: 'Did you see the huge one? You got her right across the eye, and she just flew off!' },
-    { id: 'saw', who: 'hero', mood: 'half', text: 'I saw.' },
-    { id: 'thanks', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: 'Oh, um, thank you! Sorry, you\'re kind of in a hurry, huh? Where are you going?' },
+    { id: 'saw', who: 'hero', mood: 'half', text: "Yeah. I thought she'd come back round." },
+    { id: 'thanks', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: "So did I. Thanks for helping me. Where are you headed?" },
     { id: 'up', who: 'hero', mood: 'neutral', text: 'Up the road. All the way to the top.' },
-    { id: 'top', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: 'Wait, the top? Like, where the hole is?' },
+    { id: 'top', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: "You mean up to the hole?" },
     { id: 'yeah', who: 'hero', mood: 'neutral', text: 'Yeah.' },
-    { id: 'magic', who: 'mage', tag: 'THE GIRL', mood: 'determined', text: 'Okay, so... okay. You\'re probably gonna want someone who can do magic, then.' },
+    { id: 'magic', who: 'mage', tag: 'THE GIRL', mood: 'determined', text: "Hang on, I'm going that way. I can do magic, if that helps." },
     { id: 'wall', who: 'hero', mood: 'deadpan', text: 'You froze a wall.' },
     { id: 'way', who: 'mage', tag: 'THE GIRL', mood: 'pout', text: 'The wall was in the way!' },
     { id: 'name', who: 'mage', mood: 'happy', text: 'I\'m Sophie, by the way.' },
     { id: 'come', who: 'hero', mood: 'half', text: '{hero}. Okay, come on, then.' },
-    { id: 'wait', who: 'mage', mood: 'happy', text: 'Wait, really? Okay! Wait up!' },
+    { id: 'wait', who: 'mage', mood: 'happy', text: "Oh! Let me get my... Wait up!" },
   ],
   field() { return 'shrine'; },
   timing() {
@@ -871,14 +871,14 @@ const ShrineAfterScene = Object.assign(Object.create(SceneA), {
     const eye = ev(t, at('eye', 'right') - 0.15, at('eye', 'and') + 0.1, 0.25, 0.3), off = ev(t, at('eye', 'and') - 0.05, this.S_('saw') + 0.3, 0.3, 0.4);
     p.lHx += 2 * eye + 8 * off; p.lHy -= 18 * eye + 20 * off; p.lEx += 4 * eye + 4 * off; p.lEy -= 8 * eye + 11 * off; p.tip -= 3 * eye + 6 * off;
     // "thank you!": a little bow, the book to her chest
-    const bow = ev(t, at('thanks', 'thank') - 0.15, at('thanks', 'Sorry') - 0.1, 0.25, 0.3); p.tip += 9 * bow; p.lean += 2 * bow; p.drop += 1 * bow;
+    const bow = ev(t, at('thanks', 'Thanks') - 0.15, at('thanks', 'Where') - 0.1, 0.25, 0.3); p.tip += 9 * bow; p.lean += 2 * bow; p.drop += 1 * bow;
     // "Where are you going?": her head on one side
     p.tip += 4 * ev(t, at('thanks', 'Where') - 0.1, this.E_('thanks'), 0.25, 0.3);
     // "where the hole is?": her free hand up at it (up and behind her, over the peaks on the left), looking up at it
-    const hole = ev(t, at('top', 'where') - 0.2, this.S_('yeah') + 0.5, 0.3, 0.4);
+    const hole = ev(t, at('top', 'up') - 0.2, this.S_('yeah') + 0.5, 0.3, 0.4);
     p.lEx += 4 * hole; p.lEy -= 12 * hole; p.lHx += 7 * hole; p.lHy -= 22 * hole; p.tip -= 8 * hole; p.look = hole > 0.5 ? 1 : p.look;
     // "Okay, so... okay.": the book hugged tight, thinking; "someone who can do magic": the book held up, open
-    const hug = ev(t, this.S_('magic') - 0.6, at('magic', 'You') - 0.1, 0.3, 0.3);
+    const hug = ev(t, this.S_('magic') - 0.6, at('magic', 'I can') - 0.1, 0.3, 0.3);
     p.fear = 0.7 * hug; p.bx -= 3 * hug; p.by -= 2 * hug; p.br += 14 * hug; p.tip += 3 * hug;
     const show = ev(t, at('magic', 'magic') - 0.4, this.E_('magic') + 0.3, 0.35, 0.4);
     p = poseMix(p, Object.assign({}, M.ready), show * 0.9);
@@ -924,10 +924,10 @@ const ShrineAfterScene = Object.assign(Object.create(SceneA), {
 const LDP = { hero: [384, 252], heroTo: [[384, 252], [330, 250], [272, 248]], heroOut: [[272, 248], [360, 266], [520, 274], [690, 280]] };
 const LessonsDoneScene = Object.assign(Object.create(SceneA), {
   SCRIPT: [
-    { id: 'notbad', who: 'master', mood: 'impressed', text: 'Not bad. Not good, either. Good enough to walk the road.' },
-    { id: 'take', who: 'hero', mood: 'half', text: 'I\'ll take it.' },
-    { id: 'more', who: 'master', mood: 'lesson', text: 'There\'s more to the blade than that. Come back to the Yard when you want to learn it properly. I\'ll make it worth your while.' },
-    { id: 'sky', who: 'master', mood: 'neutral', text: 'That thing will still be up there tomorrow, and the day after. Climb as far as you can.' },
+    { id: 'notbad', who: 'master', mood: 'impressed', text: "Good. You can take the road now." },
+    { id: 'take', who: 'hero', mood: 'half', text: "You mean it? We're done?" },
+    { id: 'more', who: 'master', mood: 'lesson', text: "For today. Come back to the Yard after your climb. I want to work on that backhand." },
+    { id: 'sky', who: 'master', mood: 'neutral', text: "Don't worry about getting to the top today. See how far you get." },
     { id: 'fall', who: 'hero', mood: 'neutral', text: 'And if I fall again?' },
     { id: 'ember', who: 'master', mood: 'lesson', text: 'Then the ember brings you home, same as last time, and you start over.' },
     { id: 'today', who: 'hero', mood: 'determined', text: 'Okay. I\'ll go today.' },

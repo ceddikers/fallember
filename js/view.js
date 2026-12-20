@@ -56,10 +56,10 @@ const REACT = {
     dx: (u, r) => { const q = u * 0.9; return q < 0.07 ? 3 * easeOut(q / 0.07) : q < 0.31 ? lerp(3, -6, smooth((q - 0.07) / 0.24)) : q < 0.345 ? lerp(-6, r.dist, easeOut((q - 0.31) / 0.035)) : q < 0.56 ? r.dist : r.dist * (1 - smooth((q - 0.56) / 0.34)); } },
 };
 
-// Which drawing a kind of fighter uses. While the Gravecaller look is on trial, the hero and the enemies
-// each have two: Gravecaller's (the default) or the old flat one, chosen in Options.
+// Which drawing a kind of fighter uses. Some enemies have two: the sculpted one (GC, always used in the game) or the old
+// flat one (tools may ask for it). Ash has one, ART.heroGC.
 const artOf = kind => {
-  const a = KITS[kind].art, gc = kind === 'hero' ? Settings.heroLook !== 'old' : Settings.enemyLook !== 'old';
+  const a = KITS[kind].art, gc = Settings.enemyLook !== 'old';
   return gc && ART[a + 'GC'] ? a + 'GC' : a;
 };
 
@@ -67,6 +67,10 @@ const artOf = kind => {
 const FX_LOST_WORD = { sleep: 'ASLEEP', frozen: 'FROZEN', stun: 'STUNNED', silence: 'SILENCED', confused: 'LOST TURN', paralyze: 'PARALYZED' };
 const FX_END_WORD = { shatter: 'SHATTER', wake: 'AWAKE', fall: 'DOOM', rise: 'REVIVED' };
 const FX_TICK_TONES = { poison: ['#e8ffc0', '#7ac83a', '#2e5a14'], burn: ['#fff0b0', '#ff8a2e', '#a8301a'], confused: ['#ffffff', '#ff9ad8', '#b04a90'] };
+// where the sweep of his counter's cut is centred, from his feet
+const COUNTER_SH = { x: 10, y: -30 };
+// Ash's clean hits that flash a drawn crescent as well (all a move's cuts, or these blows); on the rest his fire along the blade is enough
+const ASH_CRESCENT = { lastEmber: [3, 4, 5], backdraft: true, wildfire: true, furnace: true };
 const View = {
   F: null, vis: [], warp: null, nums: [], lights: [], readout: [], shake: { t0: -9, amp: 0 }, flare: null, banner: null, slowmo: null,
 
@@ -207,7 +211,6 @@ const View = {
   // (v0.15.0) The area a hero's blade really sweeps (and the flames reaching on past its tip) in a blow, step by step from the
   // wind-up through the strike to the follow-through, placed where he strikes: the shape his fire burns in.
   bladePath(a, d) {
-    // (the drawing on screen: the Gravecaller one or the old one, as chosen in Options)
     const an = artOf(a.actor.kind), P = ART[an], C = d._path = d._path || {};
     if (!P.edge || !d.keys) return null;
     if (C[an] === undefined) {
@@ -229,7 +232,7 @@ const View = {
   // In this rig the shortest full extension puts the tip 43 pixels from the root.
   // Draw him in reach of the front of the target, including on multi-target cuts.
   strikeReach(a) {
-    const m = a.move;
+    const m = a.move, b = a.actor.side === 'enemy' && m.wild ? a.blows[this.goingBlow(a)] : null; if (b && b.def.reach != null) return b.def.reach;          // (a wild move's blows can each be struck from their own distance)
     return a.actor.kind === 'hero' && !m.ult && !m.pair && ART[artOf('hero')].stroke ? Math.min(43, m.reach) : m.reach;
   },
   strikeAt(a) {
@@ -253,8 +256,10 @@ const View = {
       const k = smooth(clamp((now - G.t) / 0.25, 0, 1));
       G.fx = lerp(G.fx, G.x, k); G.fy = lerp(G.fy, G.y, k); G.x = goal.x; G.y = goal.y; G.t = now;
     }
-    const k = smooth(clamp((now - G.t) / 0.25, 0, 1));
-    return { x: lerp(G.fx, G.x, k), y: lerp(G.fy, G.y, k) };
+    const k = smooth(clamp((now - G.t) / 0.25, 0, 1)), P = a.move.backs && bi ? a.blows[bi - 1] : null;
+    // (2026-12-20) m.backs: a body that's for the same one twice running comes back off them this far and goes in again
+    const bk = P && P.tgt === b.tgt ? a.move.backs * Math.sin(Math.PI * clamp((now - P.L - 0.08) / (b.L - P.L - 0.08), 0, 1)) : 0;
+    return { x: lerp(G.fx, G.x, k) - dir * bk, y: lerp(G.fy, G.y, k) };
   },
   // (2026-12-15) the move a fighter is drawn in: the one under way, or the one just over while the picture is still behind
   // it (a kill's slow motion puts the drawing a little behind the fight clock; when that kill won the fight, the move used to
@@ -276,7 +281,10 @@ const View = {
     const mid = {}; for (const c in H) mid[c] = c in S ? (S[c] + H[c]) / 2 : H[c];
     P.hopCrouch = at(S, 1, 0, 5); P.hopAir = at(mid, 0.5, 26, -3); P.hopLand = at(H, 0, 0, 6); P.hopStand = at(H, 0, 0, 0);
   },
-  goingBlow(a) { let i = a.bi; while (a.blows[i] && a.blows[i + 1] && this.F && a.blows[i].L <= this.F.t) i++; return i; },
+  goingBlow(a) {
+    // (2026-12-20) a wild move that walks: the body stays on the one it just hit for a moment before it goes to the next
+    if (a.move.wild && a.move.walks && this.F) { let j = 0; while (a.blows[j + 1] && a.blows[j].L + 0.08 <= this.F.t) j++; return j; }
+    let i = a.bi; while (a.blows[i] && a.blows[i + 1] && this.F && a.blows[i].L <= this.F.t) i++; return i; },
   // (2026-12-11) who an enemy's body (and the aim marks) go for now: the next blow's one as soon as the blow before it has
   // landed, not a beat later when it has been judged (the engine moves a.target on then), so it never comes up to one
   // fighter and strikes another
@@ -725,7 +733,7 @@ const View = {
       const hx = v.x + dist, up = v.react.up, zy = -v.react.z;
       if (u.kind === 'hero') {
         Fx.kind('tongues', { c01: 1, x: v.x, y: v.y + 1, w: 10, n: 5, h: 10, life: SLOW.prep - 0.02, t0: t0 + 0.04, spread: 0.4, follow: v });
-        const sh = this.artOf(u).shoulder(HERO_POSES.cutC), sx = hx + sh.x, sy = u.y + sh.y + zy + inAir;
+        const sh = COUNTER_SH, sx = hx + sh.x, sy = u.y + sh.y + zy + inAir;
         Fx.slash({ x: sx, y: sy, dir: adir, t0: t1 - SWING, a0: 150, a1: -60, r: 50, w: 12, life: 0.3, tones: [EMB[5], EMB[4], EMB[2]] });
         Fx.kind('flameArc', { x: sx, y: sy, r: 56, w: 15, a0: 150, a1: -60, dir: adir, ry: 0.92, sweep: 0.05, h: 46, t0: t1 - SWING, life: 0.55, seed: 77 });
         Fx.cut({ x: cc.x, y: cc.y, dir: adir, t0: t1, ang: -40, len: 40 });
@@ -809,7 +817,7 @@ const View = {
     Sfx.real('hitClean', R(SLOW.hit)); Sfx.real('counter', R(SLOW.hit));
     if (a.target.kind === 'hero') { Sfx.real('whoosh', R(SLOW.hit - 0.03)); Sfx.real('crack', R(SLOW.hit + 0.01)); Sfx.real('ignite', R(SLOW.hit + 0.03)); }
     Sfx.counterVoice(Sfx.COUNTER_VOICE[a.target.kind] ? a.target.kind : 'hero', R);
-    const hx = hv.x + dist, sh = this.artOf(a.target).shoulder(HERO_POSES.cutC), sx = hx + sh.x, sy = a.target.y + sh.y;
+    const hx = hv.x + dist, sh = COUNTER_SH, sx = hx + sh.x, sy = a.target.y + sh.y;
     const tones = [EMB[5], EMB[4], EMB[2]];
     Fx.slash({ x: sx, y: sy, dir: -dir, t0: t1 - SWING, a0: 150, a1: -60, r: 50, w: 12, life: 0.3, tones });
     Fx.kind('flameArc', { x: sx, y: sy, r: 56, w: 15, a0: 150, a1: -60, dir: -dir, ry: 0.92, sweep: 0.05, h: 46, t0: t1 - SWING, life: 0.55, seed: 77 });
@@ -1026,7 +1034,7 @@ const View = {
   // point of contact), or null to appear in its place. kind: see Nums.spec. o.by: who caused it, whose
   // lettering it is drawn in. Earlier ones over the same fighter make room above it.
   num(u, x, y, text, kind, t, o = {}) {
-    let spec = Nums.spec(kind, o.by ? KITS[o.by.kind].art : null);
+    let spec = Nums.spec(kind, o.by ? (o.by.kind === 'hero' ? 'hero' : KITS[o.by.kind].art) : null);
     // (v0.85.1) a number's size by how big the hit was for whoever took it: a big share of their health one size up, a
     // scratch one size down
     if (typeof text === 'number' && u && u.hpMax && ['clean', 'good', 'taken', 'blocked', 'counter'].includes(kind)) {
@@ -1246,7 +1254,7 @@ const View = {
     if (g === 'clean') {
       // a clean press: a bigger slash over the first, a cut line, a star and a shake
       const s = e.blow.def.slash, P = this.artOf(a.actor), strike = this.strikeAt(a);
-      const ba = !caster && this.bladeArc(a, e.blow.def);
+      const AC = ASH_CRESCENT[a.id], ba = !caster && (a.actor.kind === 'hero' ? !(AC === true || AC && AC.includes(a.blows.indexOf(e.blow))) : this.bladeArc(a, e.blow.def));
       if (s && ba) { /* his fire burns along the blade's own path (HeroFx.act), so no crescent */ }
       else if (s) { const sh = P.shoulder(P.poses[e.blow.def.keys.find(k => k[0] === 0)[1]]); Fx.slash(Object.assign({ x: strike.x + dir * sh.x, y: strike.y + sh.y, dir, t0: e.t - 0.03 }, s, { r: s.r + 2, w: s.w + 1, life: 0.24, tones: ['#ffffff', '#ffd0a0', '#e0503a'] })); }
       if (!caster && !P0.noSwing) Fx.cut({ x: c.x, y: c.y, dir, t0: e.t, ang: s && s.a1 > s.a0 ? 40 : -40, len: heavy ? 30 : 22 });
@@ -1468,11 +1476,11 @@ const View = {
     for (const q of a.blows) if (Math.abs(td - q.L) < best) { best = Math.abs(td - q.L); L = q.L; }
     // (2026-12-12) while an enemy's move plays in slow motion, four times as often: thirty a second of a clock at a third of
     // its speed is ten a second to the eye, and it stuttered
-    // (plan 61) with the rework, his ultimates and pair moves are drawn as often as the art he is drawn with (the kit's
-    // own art, ART.hero, has no rate, so they were sampled 30 times a second); his two finished ones stay as they were
+    // (plan 61) with the rework, his ultimates and pair moves are drawn as often as the art he is drawn with; his two
+    // finished ones stay at the 30 a second they were made at
     const own = a.actor.kind === 'hero' && (!a.move.ult && !a.move.pair || (typeof ANIM59 !== 'undefined' && ANIM59 && a.move.name !== 'Last Ember' && a.move.name !== 'Twin Embers'));
-    const art = own ? ART[artOf('hero')] : this.artOf(a.actor);
-    const hz = a.actor.side === 'enemy' && this.rate0 && this.rate0(t) < 0.75 ? 120 : art.hz || 30;          // (hz: an art may ask to be drawn oftener: the Brood Tamer and her drake)
+    const art = this.artOf(a.actor), rate = a.actor.kind === 'hero' && !own ? 30 : art.hz || 30;
+    const hz = a.actor.side === 'enemy' && this.rate0 && this.rate0(t) < 0.75 ? 120 : rate;          // (hz: an art may ask to be drawn oftener: the Brood Tamer and her drake)
     return L + Math.floor((td - L) * hz + 1e-6) / hz;
   },
 
@@ -1752,7 +1760,7 @@ const View = {
   // is drawn is taken 30 times a second, like every other change of pose, relative to the feet.
   clothOf(v, p, t) {
     if (!v.art.cloth) return null;
-    const spec = v.art.cloth(p, t), ox = v.art.mirror ? -v.x : v.x, oy = v.y + v.lift;          // (plan 18, rival: art drawn mirrored has its cloth stepped in a mirrored stage)
+    const spec = v.art.cloth(p, t), ox = v.art.mirror || v.art.clothFlip ? -v.x : v.x, oy = v.y + v.lift;          // (clothFlip: art drawn facing +x and shown flipped, the Master)          // (plan 18, rival: art drawn mirrored has its cloth stepped in a mirrored stage)
     let C = v.cl;
     if (!C || t < C.t - 1e-6 || t - C.t > 0.5) C = v.cl = { t, ch: {}, at: {}, f: -1, snap: null };
     const steps = Math.min(30, Math.floor((t - C.t) * 60 + 1e-6));

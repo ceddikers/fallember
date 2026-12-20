@@ -4,6 +4,1022 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="dealer-house-2026-12-21"></a>
+## The Dealer's second half: two cards, face down, Full House (plan 56, step 3, 2026-12-21)
+
+The user: "go keep going" (which also accepts step 2). Verdict pending. Still not in index.html (step 4).
+
+- **Files:** js/foes/dealer2-moves.js (rules, motion), js/foes/dealer2-fx.js (the hall of cards, the lamp, sounds). Small changes in dealer-moves.js and dealer-fx.js.
+- **Two cards, from half health:** two different suits on the table (F.dlCard, F.dlCard2), half the pot on each (b.def.dlPart). Each is blocked, tied or missed on its own; a tied half stays in the pot. A miss takes 35% of their health at most, so two misses come to the old 70%. The second leaves his hand at least 1.25 s after the first.
+- **Face down, from a quarter (F.dlHid):** backs on the table and in the turn strip. He turns each one over 0.52 s or more before he throws it.
+- **Full House (dlHouse):** once, on his first turn at half health or less. One wall on each fighter in a mixed order, again from the other side, then the roof on whoever has the most chips. Three rhythms. Everything it does goes into the pot in full.
+- **What stays until the fight ends:** the lamp, a broken bottom row, cards on the floor. The field's own lamps are hidden while the walls stand (Light.glow).
+- **Checks:** dealercheck all right (strip 3494 of 3494), aimcheck 0 misses (it calls the card flicked at the wall "untimed": that one is aimed at nobody), check.js exit 0.
+- **Still too easy, for step 6:** level 5 with Sophie, 40% timing wins 42 of 60, 60% wins 58, 80% wins all.
+- **Film options:** `&ehp=0.45` (two cards), `&ehp=0.2` (face down), fights dealerCupBlade and dealerLeafStone, `&emove=dlHouse&wait=all`.
+
+<a id="dealer-moves-2026-12-20"></a>
+## The Dealer's pot, Showdown and plain moves (plan 56, step 2, 2026-12-20)
+
+The user: "Start his moves" (which also approves his body). Accepted 2026-12-21 ("go keep going"). He can't be met in the game yet (step 4); see him with tools/film.html.
+
+- **Files:** js/foes/dealer-moves.js (rules, moves), js/foes/dealer-fx.js (cards, dice, chips, sounds, icons, the number over the table), tools/dealercheck.js (his rules played out).
+- **The pot:** a third of all damage by either side. Chips fly to his table and the number over it follows as they land.
+- **The Showdown:** comes once everyone standing has had a turn, outside the turn order, with its own card in the turn strip. CLEAN: the pot hits him and half his stagger bar fills.
+  Blocked or dodged in time: a tie, the pot stays. Missed: the pot hits that fighter, 70% of their health at most. No counter on it.
+- **Suits:** Blade 0.26 s in the air, Stone 0.66 (skips at 0.36), Leaf 0.8, Cup 1.05. One fixed timing each, so they can be learned. His plain moves have three rhythms each (DL_BEATS).
+- **Brace folds;** attacking afterwards puts that fighter back in. A fighter swapped in takes over the seat's chips. Everyone folded: he takes a quarter of the pot and heals.
+- **Dazed:** he gets up and takes his own turn first, then the Showdown comes. The turn strip knows.
+- **Checks:** dealercheck all right (the strip right 3564 times of 3564), aimcheck 5 moves 0 misses, check.js exit 0. tools/turncheck.js lists false mismatches for him, because the Showdown sends no turn event.
+- **Too easy for now:** at level 5 with Sophie, 40% timing wins 76 of 100, 60% wins 95, 80% wins all. The plan wants about a quarter, half, and nearly always. That is step 6, after his second half is in.
+- **Film options:** `&fight=dealerCup&dlpot=300&dlnow=1` (the Showdown at once; `dlnow=2` everyone folded), `&emove=dlCut&dlbeat=0..2` (which rhythm).
+
+<a id="magistrate-done-2026-12-20"></a>
+## The Magistrate finished: balance, songs, lesson, auto-battle (plan 56, step 19, 2026-12-20)
+
+The user: "Start step 19". Play verdict pending.
+
+- **Harder.** Auto-battle won 83 of 100 at 80% timing; the plan asks for about four in ten. Health 18000 to 24000, STR 112 to 148, and Recess left alone heals 6% (was 4%).
+- **The Sentence is a smaller share of his strength** (0.82 to 0.54): at the new STR a missed one took Sophie and Simon from full health to nothing, and the point of it is the lost turn. It takes 55 to 85% of
+  their health at level 19 with no gear.
+- **Balance** (`node tools/area2bal.js 200 "the magistrate"`, level 19, no gear): 40% timing wins 0 of 200, 60% wins 2, 80% wins 83, in about 225 seconds. Six party sizes, none stuck.
+- **Obeying against breaking:** measured just before the last change to the numbers, at 80%: obeying every law 89 of 200, breaking whenever it helps 81. The plan wanted a party that only obeys to lose; it does not, the two
+  come out about even.
+- **The Fair Scales:** against him at 70% timing, 57 of 100 with nothing, 68 with its stats, 66 with its stats and the cure (before he was made harder). The cure made no difference anyone could measure in three boss fights.
+- **His songs** (js/songs/boss-magistrate.js): "All Rise" and "Final Ruling", one eight-bar bass line that never changes under both. The second starts on his third knock in the Final Ruling, and its rise ends as the
+  great maul first falls (3.65 s later).
+- **Lesson:** Simon explains the laws, the first time one hangs over the stage (`mjLaws`, js/coach.js; `at: 'mjlaw'` points at the tablet).
+- **Auto-battle:** weighs how often the party has blocked him CLEAN before breaking a law, swaps out whoever is in the Dock or Held, and keeps ultimates until his book is out of his hands. Each is sensible; none moved
+  the win rate by more than chance (200 fights each).
+- **Fixed:** tools/syncpages.js missed lines with two script tags, which is how the test pages came to load scripts twice.
+- **Checked:** check.js, lawcheck.js (100 fights), mjgiftcheck.js, the aim check (6 moves, no misses), song clashes and loudness, the lesson and the song change in the real game. Not checked: anyone playing him by
+  hand, and nobody has listened to the songs or sounds.
+
+<a id="magistrate-gifts-2026-12-20"></a>
+## What the Magistrate gives (plan 56, step 18, 2026-12-20)
+
+The user: "keep going". js/magistrate-gifts.js. Of three shapes for Celestia's weapon the user picked "A", the scales. All of it is in; play verdict pending.
+
+- **Pick one of three boons.** Good Standing: a fighter deals 20% more until they miss a block or dodge in that fight. Letter of the Law: three different moves in a row by one fighter,
+  and the third deals 60% more. Overruled: the first bad effect an enemy gives each fighter goes back onto it (the plan said once a fight; that was weaker than Clean Page in every way).
+- **The Blank Tablet,** a keepsake every win gives. As a boss fight starts it comes down on its chains, and the party picks a law from three, or leaves it blank. It binds both
+  sides until the fight ends, and shows as an icon on the boss. Five laws: Hit Harder (30% more damage), Go Easy (25% less), Same Speed, No Tricks (no bad effects), Hurt and Angry (up to 50%
+  more damage the less HP someone has). It works on optional bosses too, but not on him.
+- **The Fair Scales,** Celestia's relic staff (MAG 30, HP 90, RES 6), given with one Heartstone on the first win; later wins give two Heartstones. An iron staff with a brass balance, her light in the near pan
+  (the light of her spells comes from the flame). Each heal also cures a bad effect (two at level 5). The plan also had her heals get past anything that blocks healing; only his law No Mending
+  does, so they get past that. He has a few lines handing it over (js/court.js).
+- **Balance** (80 fights each, 80% timing, Shrouded Man at level 15): no boon 37 won, Letter of the Law 42, Good Standing 51. Laws: Same Speed 40, Go Easy 49, Hit Harder 39, No Tricks 34, Hurt and Angry 33.
+- **Shared code:** the Objection menu and the tablet's menu are one function now (lawPickMenu, js/foes/magistrate2-fx.js).
+- **Tools:** `node tools/mjgiftcheck.js` checks every rule; with `bal` it measures a boon or a law. film.html `&blanktab=hard`, `&scales=1`. Five test pages loaded the two gift files twice; fixed.
+
+<a id="magistrate-court-2026-12-20"></a>
+## The Magistrate: COURT IS IN SESSION, the fine and its receipt, the book (plan 56, step 17, 2026-12-20)
+
+The user: "Start step 17". He is in the game now: area 3, act 2. js/court.js (event, book, map icon), js/scene-court.js (the scene), js/fields-court.js (the room). Verdict pending.
+
+- **The event.** Half of runs, from the third row on, once all five are in the party. He sits reading in half a room at the edge and tells them they are late. Stand trial, Pay the fine
+  (40 gold), or Leave the room. The fine is dimmed, with the price, when there isn't enough gold.
+- **The Hanging Court,** a new field: a round stone floor with brass scales in it, two broken walls, chains, and nothing in front. The fight is held there too, so the Final Ruling's pillars
+  and gallery have a room to come up in.
+- **The receipt** is a keepsake. "It says you paid 40 gold for being late. It doesn't do anything." Simon carries the money over and gets handed it.
+- **The book** (Bank.story.magistrate) keeps who broke which law, how the Sentence went, and who won, paid or left. Next time he reads back up to three of them. A law they cracked last time
+  (a Clean Block on its Sentence) has been mended and comes up first in the fight.
+- **After one fight** he is on the map with his own icon, like the other optional bosses.
+- **Winning gives 2 Heartstones for now.** His boons, Celestia's weapon and the Blank Tablet are step 18.
+- **Tools:** tools/courtfilm.html films each part of the scene, first meeting or later ones; tools/playroad.html `?event=magistrate` plays it.
+
+<a id="magistrate-ruling-2026-12-20"></a>
+## The Magistrate: Objection, more laws at once, Final Ruling (plan 56, step 16, 2026-12-20)
+
+The user: "Start step 16". Rules in js/foes/magistrate2-moves.js, effects and the menu in js/foes/magistrate2-fx.js. Still not on the map. Verdict pending.
+
+- **Objection.** When his stagger bar fills he is not dazed. He sits down, a Sentence on its way is dropped, and the party writes him a law: three to pick from,
+  drawn from five. He Hits for Half (two of his turns), He Takes Double (two), He Loses a Turn, No New Laws (one turn), No Sentences (two). It costs nobody a turn.
+- **More laws at once.** One a round, then two after the Final Ruling. Under a quarter of his health one of the old ones stays up too, so there are three. He never puts
+  up laws that would leave him nothing to do. Laws already struck out stay out, so a party that breaks them sees fewer.
+- **Final Ruling,** once, on his first turn at half health or less. Three strikes on the floor bring up pillars, a gallery and his high bench. Three laws go up. Then a
+  great maul drops on each fighter once, in any order, and once more on whoever broke the most laws. Three rhythms. The pillars and gallery stay until the fight ends.
+- **The laws are hauled up out of the way** while one of the party is acting: their keys are drawn where the tablets hang.
+- **The bot at level 19, 30 fights each:** 40% timing 1 (was 0), 60% timing 4 (was 3), 80% timing 23 (was 25).
+- **Tools:** lawcheck.js tests each law the party can write, and writes random ones in half its fights; film.html `&mjpick=1` works the pick menu down to that row.
+
+<a id="magistrate-timings-2026-12-20"></a>
+## The Magistrate made harder, and fewer Glossary notes (2026-12-20)
+
+The user: "bring up the difficulty by having various timings on attacks and up dmg maybe?" and "every single new debuff being added to the glossary with a popup
+is a bit much - maybe just important debuffs that arent boss specific". Verdict pending.
+
+- **Rhythms (MJ_BEATS, magistrate-moves.js):** Order and the Dock land at three different times, the Sentence at three, Cross-Examine and Read the Charges have four
+  patterns of gaps each. Never the same one twice running. Only the hold changes: on Order, the Sentence and the swings of the maul, the last lean back before a
+  blow is always the same length.
+- **Damage:** Cross-Examine and the Dock hit about 35% to 40% harder. Order, the Sentence and Read the Charges stay, because one miss already takes nearly all of
+  Sophie's health. He is faster (speed 28 to 42), so he gets more turns.
+- **The bot at level 19, 30 fights each:** 40% timing 0 (was 1), 60% timing 3 (was 24), 80% timing 25 (was 30). The bot doesn't feel the rhythms: it hits the same
+  share of presses whatever the timing, so a person should find him harder than that.
+- **Glossary notes (GLOSS_LOUD, js/glossary.js):** only Bleeding, Poison, Burn, Sleep, Stun, Frozen, Paralyzed, Blind, Silence, Confused, Weakened, Vulnerable, Slow and Doom
+  are noted on screen. Everything else still goes into the Glossary quietly and still has its hover note.
+- **Tools:** film.html `&mjbeat=0` picks the rhythm; lawcheck.js checks every rhythm.
+
+<a id="magistrate-laws-2026-12-20"></a>
+## The Magistrate's laws (plan 56, step 15, 2026-12-20)
+
+The user: "Start his laws". Rules and moves in js/foes/magistrate-moves.js, effects in js/foes/magistrate-fx.js. Still not on the map. Verdict pending.
+
+- **A law each round.** He strikes the floor, the old tablet goes up and a new one is let down on chains between the two sides, with its sign and its name.
+  Eight of them. He picks the one that gets in the way of what the party did last round, never the same one twice running.
+- **He keeps them too.** When the law stops what he wanted to do, he sighs and does something else.
+- **The Sentence.** Break a law and the action still works, but his chain drags whoever broke it over and the maul comes down. Blocked clean, the tablet cracks and
+  that law is gone for the fight. Not blocked, they are Held and lose their next turn. Dodged, or blocked but not clean: neither.
+- **Two laws can't be broken:** An Eye for an Eye and Let the Small Speak change how the round works.
+- **Moves:** Order, Cross-Examine, Read the Charges, The Dock, Recess.
+- **Menu:** what is against the law is dimmed and says AGAINST THE LAW, and the card says who he would sentence. It can still be chosen. The auto-battle weighs it.
+- **tools/lawcheck.js:** plays whole fights and breaks every law on purpose, clean and missed. tools/film.html: `&fight=mjLawPlain&mjtry=mjOrder` picks the law and the move.
+- **Balance is not done (step 19).** The bot at level 19 wins 1 of 30 at 40% timing, 24 of 30 at 60%, 30 of 30 at 80%: too easy for the plan's target.
+
+<a id="magistrate-body-2026-12-20"></a>
+## The Magistrate's body (plan 56, step 14, 2026-12-20)
+
+The user: "Start the Magistrate". Look B, the Bailiff. All in js/foes/magistrate.js. He has no moves yet, and is not on the map. Verdict pending.
+
+- **Body:** robes over armour, the ring of keys, three tablets on the pack frame, the maul on a handle as long as he is tall. His eyes, hands and colours were
+  lifted a little from the concept, because he was too dark on the Torn Edge's grass.
+- **The bench is the pile of his own three tablets**, laid flat. The same three are on his back for the rest of the fight.
+- **Entrance (6.4 s):** he is already there, sat reading. He looks up, reads to the end of the line, shuts the book and gets up. The tablets are hauled onto his
+  back on their chains, one at a time, and light up. The maul comes last, swung up over him and brought down on the floor.
+- **Idle:** reads his book and turns two pages; lifts the maul and lets it down once; looks up at where the law will hang, and sighs.
+- **Aimed at:** one finger up. **Hit:** rocked back, then straightens his collar and writes it in the book.
+- **Fall (6.2 s):** the letters go out, the tablets come down into the pile, he sits, lays the maul over his knees, and shuts the book.
+- **tools/strip.html:** `&hitat=1` makes a clean hit land on the enemy then, to check a flinch and what comes after it.
+
+<a id="area3-places-2026-12-20"></a>
+## Area 3's three places (plan 52, step 2, 2026-12-20)
+
+The user: "keep going". All three are in js/fields-top.js, after the user's painting of the top. Verdict pending.
+
+- **Act 1, the Last Stair** (`laststair`): a landing above a sea of cloud, two lanterns, chain rails, the broken flights going on up toward the wound.
+- **Act 2, the Torn Edge** (`tornedge`): a torn-off hillside. Others hang round it on chains with water falling off them. Crumbs of earth and grass float up
+  toward the wound. The wound stands upright here, as in the painting: they are right under it, looking along it.
+- **Act 3, Inside the Wound** (`woundin`): a round stone floor with the ring cut in it, old stones round it, the sky underneath, folds of pale light, and
+  thousands of embers hanging still. A few stir now and then. The slit they came in by is on the left.
+- The Torn Sky is no longer used in area 3. Act 1's boss keeps the bridge.
+- **Darkened after testing in fights:** the first paintings were too bright. Once the fight's glow was added, act 3 went pure white.
+- **Speed:** each paints in 0.17 to 0.33 s (the Torn Sky took 0.45) and its moving parts take under 0.5 ms a frame.
+
+<a id="outrider-done-2026-12-20"></a>
+## The Outrider finished: balance, songs, lesson (plan 56, step 13, 2026-12-20)
+
+The user: "Start step 13". Play verdict pending.
+
+- **Fixed: her horse was missing.** The road event asked for her alone, so from step 11 until now the fight in the game had no horse, no gaits, no Wind and no
+  falls. The films and test fights all had it, which is how it was missed. It is in the event's fight now (js/flats.js, js/run.js).
+- **Hitting the horse is worth it now.** Measured, it always lost more fights than it won. At half Wind it slows down one step ("SLOWS DOWN"). Out of Wind, she
+  loses a whole turn and takes 60% more damage (was 30%). It has less than half the Wind it had.
+- **Harder:** health 12500 to 18000, STR 88 to 112 (the horse 78 to 98), a Canter hits 20% harder and a Gallop 45% (were 15% and 30%).
+- **Balance** (`node tools/area2bal.js 100 "the outrider"`, level 11): 40% timing wins 0 of 100, 60% wins 2, 80% wins 55. The plan: 60% rarely, 80% about half.
+  A party that only goes for the horse wins 61 to 70 of 100 at 80%, in about 220 seconds instead of 160.
+- **Her songs** (js/songs/boss-outrider.js): "Neck and Neck" goes from a walk to a canter to a gallop; "The Long Ride" starts as she rides off to the horizon.
+- **Lesson:** Tess explains the horse, the first time it speeds up.
+- **Auto-battle** hits the horse when one move would take a good share of the Wind it has left.
+- **Her boons:** Back in the Saddle now starts at 40% HP and heals 35% as well (58 wins of 80 on the Ember Smith, against 50 with no boon). Running Start stays at 50%: swapping is free
+  every turn, so a party that swaps all the time already wins 74 of 80 with it, against 65. Auto-battle swaps for it now.
+- **Checked:** the event through to the win scene, six party sizes, the aim check (tools/aimcheck.html has her now), song clashes and loudness, check.js.
+  Not checked: anyone playing her by hand, and nobody has listened to the songs or sounds.
+
+<a id="outrider-gifts-2026-12-20"></a>
+## What the Outrider gives (plan 56, step 12, 2026-12-20)
+
+The user: "Start her rewards". All of it is in js/outrider-gifts.js. Verdict pending.
+
+- **Pick one of three boons** (two changed the same day, see above): Spur (8% faster for each turn taken, up to 24%, lost when they lose HP), Back in the Saddle (the first time each
+  fighter drops below 30% HP in a fight, their next turn comes right away), Running Start (just swapped in: the first attack deals 50% more).
+  The plan's name for the second, Second Wind, was already a boon.
+- **Her Whistle**, a keepsake: More, then Whistle, once a fight. Her horse runs down every enemy for about one basic attack each and pushes their turns
+  back by half (a quarter for a boss). It goes by the whistler's better stat. Auto-battle can use it.
+- **The Long Sabre**, Simon's relic (STR 28, SPD 3): the first hit of each of his attacks deals 40% more, 60% at +5. The plan said his first cut after a glide; he
+  glides into every attack. Three shapes drawn; the user picked A: "Slim, no guard". Beaten again, she gives a second Heartstone in its place.
+- **Balance** (40 fights each, 45% timing, level 9, against three enemies): Spur won 34 against 24 with no boon on the Ember Smith, and 28 against 24 on the Rival.
+  Back in the Saddle (24, 21) and Running Start (24, 24) made no clear difference with auto-battle playing.
+- **Checked:** every rule in the engine, the win scene and reward screen both times, the Whistle from the menu in her own fight.
+  Not checked: the fight played through from the event, and the sounds.
+- tools/playroad.html was missing 87 of the game's scripts; tools/syncpages.js keeps it in step now.
+- **To see it:** docs/look/foes/secret56/outrider/whistle.gif.
+
+<a id="outrider-road-2026-12-20"></a>
+## The Outrider's road event: Dust on the Flats (plan 56, step 11, 2026-12-20)
+
+The user, on step 10: "Looks good, go on". She is in the game now: area 2 act 1, all five in the party, from the map's fourth row on, in about
+half of all runs, and on the map for certain once she has been fought. Approved: "Start her rewards".
+
+- **The meeting** (js/scene-flats.js): a rider keeps level with the party on the rise behind them, stops when they stop, and rides down to ask
+  which one of them is the fast one. Five other openings for a party she has met: won, thrown off her horse, lost, raced, walked away.
+- **Stand in the road:** the fight. A win gives a Heartstone for now; her own rewards are step 12.
+- **Race her to the stone:** tap to run. She always wins. Everyone loses 10% of their health, and she gives one Rainwater, or two from about five
+  taps a second. She has three things to say about it, by how close it was.
+- **Step aside:** free. The horse sulks and takes Tess's bread.
+- **The marker stone** keeps the score, hers on the left and yours on the right. Once she has been thrown, the horse wears a ribbon for it.
+- **Fixed while testing:** Simon and Celestia weren't drawn at all (`T.turn` was never set), and a fast party ended the race before she had passed
+  them, which gave the worst result.
+- **Not checked:** the fight was opened from the event but not played through from there, and nobody has listened to the scene.
+- **Films:** deleted once seen; tools/flatsfilm.html makes them again. To play it: tools/playroad.html?event=outrider
+  (`&past=won|lost|raced|walked&thrown=1` for the later meetings).
+
+<a id="sweeps-remade-2026-12-20"></a>
+## The last sweeps through everyone, remade (2026-12-20)
+
+The user, about the moves that still went through all three once each: "Remake those too". 16 more moves hit in the `wild` order, so
+56 do now: Anchor Swing, Kneel, Trip Line, Trip Line, The Bends, Pendulum, Cut the Line, Flare, Roll Over, Hot Breath, Swing Across, Wake, Capsize, Dead Level, Fault Line, Spring Clean.
+
+- **Eleven got new motion or timing:** Anchor Swing (three throws of the anchor), both Trip Lines (a tug that jumps up under one fighter; the friend slung out
+  and dragged round again), The Bends (one valve at a time), Pendulum (over and back, a hit each pass), Cut the Line (the torn hose thrashes), Wake
+  and Capsize (a turn of the boat each), Dead Level (three cuts), Fault Line (three blows on the line) and Kneel (four slaps).
+- **Checks:** 85 moves of 14 enemies played with no errors. Hits looked at in films.
+- **Balance** (30 fights each, 40% timing): most moved by 4 points or fewer. The Diver went from 87 to 73 won, the Anchor Man and the Tithe Man from 87 to 80.
+- **Films:** docs/edge-*.gif and docs/climb-beads-kneel.gif. Play verdict pending.
+
+<a id="wild-hits-2026-12-20"></a>
+## Enemy moves hit in a less predictable order (2026-12-20)
+
+The user: "i'm seeing a lot of hit one unit then splash to the other two/move to the other two ... multiple hits on one unit, a few on one and
+then randomly on to others - less predictable than now".
+
+- **A new order, `wild: true`** (js/engine.js `foeWild`): the fighter it chose is hit first, then every hit either stays on the same one (45%) or
+  goes to any of the others. With three hits: 20% all on one, 65% two on one and one on another, 15% the old one each.
+- **On 41 moves in all three areas**, each with a throw, drop or step of its own for every hit. List: `grep -rn "wild: true" js/foes`.
+- **Seven of area 3 act 3's moves remade**, six of them quick sweeps through everyone before: Walk Round (three steps, then a swing), Gone Still
+  (a stab, a foot, both hands), One More Dance (six hits), Carried Home (four embers), Cold Smoke (three swings), Breathes Out (three snores).
+  Drumming went from three knocks to five.
+- **Left as they were:** moves that are one wave or one spin through everyone (remade later the same day, above), boss set pieces, and the Outrider's and Moon Reaper's moves.
+- **Balance:** most simulated fights moved by a few points; the biggest drop was 10 points (the Chain Gang and a Root Hanger, 40% timing, 30 fights). Play verdict pending.
+
+<a id="inside-the-wound-2026-12-20"></a>
+## Inside the Wound: all eight enemies and five songs (plan 54, area 3 act 3, 2026-12-20)
+
+The user: "wow looks millions times better go with your picks". Built from Sleeper B, One Who Fell A, Two Who Stayed A, Snuffer A, Cantor A,
+Ring Walker A, Sword Planter B, Quiet C. Act 3 has no stand-in enemies left. **Still missing:** its own field (it uses the Torn Sky) and its
+boss (area 1's Stranger, made tougher, stands in until his second fight is built). Verdict pending.
+
+- **Embers of the fallen** (js/foes/fallen-moves.js): one of yours who falls here becomes an ember, and another can carry it back with a press.
+- **The Sleeper:** asleep it takes three times the damage. Each press that isn't clean makes noise; at 8 it wakes, hits very hard for
+  three moves, and lies down again. Its song is a lullaby until it wakes.
+- **The One Who Fell:** uses the skills Ash has on, with the same timing. Block one perfectly twice and it starts skipping a cut (the blade goes dark
+  on that one). It gets up once with a quarter of its health, and has more health the more runs the save has lost.
+- **The Two Who Stayed:** a thread ties your two closest fighters. What one takes from them, the other feels part of. Swap one out to break it.
+- **The Snuffer** sets his hat over a fallen fighter's ember; a clean hit gets it back. **The Cantor** rings fallen foes back up, once each.
+- **The Ring Walker** hits the stage from the near side and the bench from the far side. **The Sword Planter**'s standing swords add blows to
+  his friends' moves; a move that hits every foe knocks them over. **The Quiet** makes no sound: a raised finger drops just before every blow.
+- **Balance** (tools/woundbal.js, 40 fights each): at 40% timing the elites win 15 to 22 of 100 and pairs 5 to 20; at 60% and up the party nearly
+  always wins. The Snuffer and the Cantor alone are gentle, since their rules need someone else in the fight. They hit with magic, which an act's scale doesn't raise.
+- **Songs** (js/songs/wound.js, titles are stand-ins): "Nobody's Talking", "Don't" and "You Woke It", "Every Other Time", "One More".
+- **Files:** js/foes/{sleeper,onefell,twostayed,snuffer,cantor,ringwalker,swordplanter,quiet}.js and -moves.js, wnd-body.js, wound-moves.js.
+  Films: docs/wound-*.gif. Test fights: add `Act` to a name (`sleeperAct`, `twostayedAct`).
+
+<a id="outrider-big-2026-12-20"></a>
+## The Outrider: the Rope, the Long Ride, the Vault (plan 56, step 10, 2026-12-20)
+
+The user, on step 9: "looks good - add some cool moves and we can move on". The plan's two, and one new one on foot. Verdict pending. She still
+isn't in the game. Test fights in tools/film.html: `ouHalf` (half health, the Long Ride next), `ouRoped` (after it), `ouFoot`; add `Act` for three.
+
+- **The Long Ride** (her ultimate, once, at half health). She salutes, rides off until she is a dot on the horizon, and comes back at full
+  gallop. The lance through one fighter; then the horse leaps and comes down three times without touching the ground, in any order and often
+  twice on the same fighter; then she stands in the stirrups and charges one of them. That last blow blocked CLEAN throws her at any gait.
+- **After it** she never goes slower than a Canter, and the Rope is the first thing she does.
+- **The Rope.** She leaves the lance in the ground and throws a loop over whoever hit the horse last. They are pulled off their feet, whipped
+  round, towed the length of the field and thrown over the horse's head (3 hits). Any hit blocked CLEAN: the rope goes tight, the move ends and
+  the horse loses half its Wind. The first one dodged: the loop misses.
+- **The Vault** (new, on foot, in turns with Drawn Cut). She pulls the lance out, vaults on it, both heels, flips back to it, and the point (2 hits).
+- **Measured:** heels 7 to 9 px from the chest, hooves 12 to 15, and the lance through it.
+- **Balance:** not tuned. That is step 13.
+- **Files:** js/foes/outrider-ride-moves.js, outrider-ride-fx.js, outrider-ride-fx2.js. **Films:** docs/look/foes/secret56/outrider/.
+
+<a id="outrider-foot-2026-12-20"></a>
+## The Outrider: knocked off her horse (plan 56, step 9, 2026-12-20)
+
+The user, on the riding moves: "looks good". These approved the same day. She still isn't in the game. Test fights in tools/film.html:
+`ouFoot` (her turn first), `ouLoose` (the horse's turn first), `ouShy` (the horse about to run off); add `Act` for the party of three.
+
+- **The throw.** A CLEAN block of the lance at a Gallop (either pass of it) throws her. She loses 5% of her health and a quarter of her
+  stagger bar fills. The rest of the pass is called off and there is no counter. The lance stands in the ground until she rides by for it.
+- **On foot** she has one turn with **Drawn Cut** (a rising cut on the run, then a second from behind), then she **Whistles**.
+- **The horse is its own target** while she is down: **Trample** (over all three, in a random order) and **Kick**. Taking all its Wind makes
+  it run off, and she is on foot for one more turn. It comes loose with at least half its Wind.
+- **Back on:** a Canter, and it stays a Canter on her next turn.
+- **Beaten in the middle of a move:** on foot the counter throws her clear across the field; in the saddle the horse carries her back first.
+- **Measured:** the sabre is 1 and 7 px from the chest at its two cuts, the hooves 5 to 14 px, for all three fighters.
+- **Balance** (20 fights): 12500 health, strength 88 (was 11000 and 80; being thrown helps the party). The bot wins 8 of 20 blocking 60%
+  and 19 of 20 blocking 80%. Too easy at 80%; the full pass is step 13, after the Rope and the Long Ride.
+- A film that starts after a killing blow shows her at home at once: start it before the blow (the game draws every frame, so it can't happen there).
+- **Files:** js/foes/outrider-onfoot-moves.js, js/foes/outrider-onfoot-fx.js. **Films:** docs/look/foes/secret56/outrider/.
+
+<a id="outrider-moves-2026-12-20"></a>
+## The Outrider: her riding moves (plan 56, step 8, 2026-12-20)
+
+The user: "Build her moves" (her body, step 7, approved). She still isn't in the game; `tools/film.html` has the fights
+`outrider`, `ouCanter`, `ouGallop`, `ouTired`, `ouWinded` (add `Act` for the party of three).
+
+- **Two targets:** her, and the horse. The horse's blue bar is its Wind. It can't be killed while she's up. At empty it's out of Wind: she drops to
+  a Walk, loses a turn to the Breather, and takes double stagger. Each rest, the Wind comes back 20% bigger.
+- **The gait** goes up one each turn: Walk, Canter (+15% damage), Gallop (+30%). She jogs on the spot at a Canter and a Gallop. A Daze puts her back at a Walk.
+- **Pass:** she rides out, turns, and comes through with the lance. At a Canter the horse kicks on the way past. At a Gallop she also wheels and comes
+  back from behind. A clean block of the lance costs the horse 12% of its Wind, 40% at a Gallop.
+- **Rear:** it goes up and both fore hooves come down in turn. **Heels:** it turns its back on whoever acts next and kicks; a late block pushes their
+  turn back. **Ring:** it gallops round the whole party in a wall of dust and she strikes each of them with the butt of the lance as she passes.
+- **Ring, changed from the first version:** strikes come from whichever side of the ring the fighter stands on, so the horse no longer has to sprint
+  (top speed 1034 to 488 px a second).
+- **Camera:** in Pass and Ring it stays out on the whole field and leans in for each blow. Before, she was off screen for most of a second.
+- **Counters land on her:** they used to strike where she was a frame earlier, so the party's counter in Ring hit empty ground. She holds still for it now.
+- **Targets:** the mouse picks her or the horse by where you point. Her health is the long bar at the top; the horse's bar hides while they ride.
+- **Checked:** the point, butt or hoof is in the fighter at every blow (15 fights of each move); blows are at least 0.54 s apart.
+- **Balance** (10 fights each, level 11, party of three): 4 of 10 won at 60% timing, 9 of 10 at 80%.
+- **For every boss:** the "your next turn" note is now under the boss's long bar; the bar used to cover it.
+- **Until step 9:** a clean block at a Gallop costs 40% Wind. Then it will throw her off.
+- **Files:** js/foes/outrider-moves.js, js/foes/outrider-fx.js. **Films:** docs/look/foes/secret56/outrider/.
+
+<a id="torn-edge-2026-12-20"></a>
+## The torn edge: all eight enemies, the pull and four songs (plan 54, area 3 act 2, 2026-12-20)
+
+The user: "Use your picks" (Skiff Man A, Surveyor A, Diver C, Anchor Man B, Root Hanger A, Tithe Man C, Chain Gang A, Cold Blades C).
+The stand-ins are gone from act 2's fights.
+
+- **The pull:** once a round the wound lifts one fighter or one enemy off the ground. Dust climbs at their feet a round before. They stay up
+  through their next turn. Swords do half between high and low; arrows and spells don't care. A lifted fighter does 20% more to what's below.
+- **The Anchor Man** can't be lifted, and his chain stops you being lifted too. **The Root Hanger** hangs out of reach until it lets itself fall.
+  **The Tithe Man** takes your Focus and gives it back when he's beaten or dazed. **The Cold Blades** guard one enemy from everything but perfect
+  presses. **The Chain Gang** is two men on one health bar; at half the short one goes down and the long one drags him and hits harder.
+- **The Skiff Man** moves his boat high and low, and fishes a lifted fighter into it for two turns. **The Surveyor** picks who goes up next with
+  a chalk cross; a move with every press clean puts it under her. **The Diver** is iron on the ground and takes 60% more hanging on his hose,
+  but he swings on it. Under 40% he tears it off.
+- **Songs:** "Hold On to Something" (the act's fights, in five), "High Water", "Not on the Plan", "Forty Fathoms". Titles are stand-ins. Checked
+  as notes only; nobody has listened to them.
+- **Balance** (tools/edgebal.js, level 17, 12 fights each): at 40% timing the pairs and elites are won 67 to 92%, at 60% and 80% all won. Single
+  commons were won every time, with about a third of the party's health gone at 40%.
+- **Fixed on the way:** a move that ends early on a perfect block (Haul Down, Reach Down, Pressure) crashed the fight; it's cut before the
+  engine counts the blow now.
+- **Different from the plan:** Anchor Drop is called Moor (the Anchor Man has Drop Anchor), Dead Pull became Double Shift, Turn Aside became
+  Both Sides, and the Surveyor got By the Book, Re-measure and Put Me Down.
+- **Films:** docs/edge-*.gif. **Files:** js/foes/pull*.js, edge-body.js, tornedge-moves.js, one pair per enemy, js/songs/edge.js.
+- **Check:** see docs/open-verdicts.md.
+
+<a id="outrider-body-2026-12-19"></a>
+## The Outrider: horse and rider (plan 56, step 7, 2026-12-19)
+
+The user: "The Outrider". Her body and the horse's, and everything they do outside a move. No moves yet (step 8), and she isn't in the game
+(`js/foes/outrider.js` is loaded only by tools/film.html and tools/secret56.html).
+
+- **The horse's legs** are solved from where each hoof is, so a planted hoof can't slide (measured: 0 px at all three gaits). Each gait has the
+  real order of footfalls: walk four beats, canter three and then a moment in the air, gallop four and then all gathered in the air.
+- **Entrance (10 s):** a line of dust along the horizon, a gallop past behind the party, back in front of them at a canter, pulled up, the horse
+  rears and wheels round to face them, and she pats its neck twice.
+- **Idle (24 s loop):** the horse stamps; she leans down and talks in its ear; it shakes its mane; she lays the lance across her knees while it
+  pulls at the bit.
+- **Aimed at:** the lance comes down level at you.
+- **Hurt, two ways:** a blow on her rocks her back and the horse steps to stay under her; a blow on the horse throws its head up and lifts a
+  fore foot, and afterwards she pats its neck. Which one is a film switch (`&orhit=horse`) until step 8 makes them two targets.
+- **Fall (6.6 s):** she sags onto its neck, slides down its side, and stands against its shoulder on the lance. It brings its head round to her.
+- **Back in the saddle (1.5 s):** a dip, a spring off the lance, her leg over. Nothing uses it until step 9.
+- **Different from the plan:** aimed at, the horse stays side-on, because it always is. Reins were added to the picked look.
+- **Films:** deleted once seen. `tools/film.html?fight=outrider&arrive=1&gait=walk|canter|gallop` films one gait.
+- **Check:** does the horse move like a horse? Is the entrance too long?
+
+<a id="hands-fight-2026-12-19"></a>
+## The giant's hands: the whole fight, act 2's boss in area 3 (2026-12-19)
+
+The user: "keep moving". The stand-in (a knight and a dancer) is gone.
+
+- **The right hand strikes:** Drum, Flick, Hammer, Sweep, Pinch, Knuckle Walk. **The left hand writes in the sky:** Written Stone, Written Rain,
+  The Pointing. **Both:** Cat's Cradle, Clap (at a quarter).
+- **They cover each other:** if one is more than a quarter of its health behind, the other closes over it and takes its hits.
+- **Lifted:** Flick and The Pointing put a fighter up in the air. From there, a hit on the left hand's missing finger does double.
+- **The fist, at half:** it shuts on everyone and squeezes three times. Enough damage to the cracked palm bursts it open.
+- **Song:** "Right and Left", then "Both Hands" (stand-in titles): a low tune and a high one, in turn and then at once. Not heard by Claude.
+- **Different from the plan:** the hand on the floor is the right one. Swords do half to the left hand, where the plan had them not reach it.
+  Only lifted fighters get the double hit; arrows and spells don't.
+- **Strength** (full party, level 15, 100 fights each): 40% of presses well timed wins 2, 60% wins 62, 80% wins 99. About three and a half minutes.
+- **Speed:** 8 to 9 ms a frame in the game, the same inside the fist.
+- **Fixed on the way:** every boss was announced as "AREA 1 · THE DROWNED COURT"; with auto-battle on, a coach tip opening between turns stopped the
+  fight's panels from drawing.
+- **Check:** is the fist clear the first time (hit the cracked palm)? Is it obvious that being lifted is a chance? Can you read the bars, side by side?
+
+<a id="moonwheat-stacks-2026-12-19"></a>
+## Sheaf of Moonwheat stacks (2026-12-19)
+
+The user: "maybe make the moonwheat stack 3 times? 15 30 45?"
+
+- **New rule:** each attack with a CLEAN hit makes the next heal on that fighter 15% bigger, up to 45%. The heal uses them all up. It was a flat 30%.
+- **Counted once an attack,** not once a hit: Ash's three cuts filled all three in one turn, and 69% of heals came at 45%.
+- **Shown:** a small wheat icon with the number by the fighter's name, with a hover note and a glossary page ("Moonwheat").
+- **Measured** over 282 heals, none wrong: 18% came with none, 18% with one, 13% with two, 50% with three. 28 to 30% more healing overall, about what it was.
+
+<a id="reaper-prizes-2026-12-19"></a>
+## The Moon Reaper's prizes checked (2026-12-19)
+
+The user: "make sure the relics are made and correctly in"
+
+- **Tested in the game's own code:** a first win gives the Sheaf of Moonwheat, New Moon and 1 Heartstone. A later win gives 2 Heartstones and no second New Moon.
+  A win with nobody reaped ripe gives 1 more. New Moon is never a random find.
+- **Both effects measured** over 129 heals, none wrong: the Sheaf adds 30% to the next heal after a CLEAN hit, and New Moon clears one bad status on every 3rd
+  heal (every 2nd at +5).
+- **New picture** for New Moon in the bags and shops: a sickle with a lamp. It had the plain lantern's.
+- **Fixed:** the Archive's page said "He gives these" for every road boss but the Ink Master. Now she, he or they, whoever it is.
+
+<a id="reaper-moon-to-blade-2026-12-19"></a>
+## The Moon Reaper: the moon becomes her blade (2026-12-19)
+
+The user: "can we make the transition of the moon becoming her blade look cooler?" (and they like the rest of the fight as it is)
+
+- **Before:** the whole moon shrank to a ball on the end of her scythe, with bites out of it.
+- **Now:** she swings the whole moon over on the end of her scythe, and it is carved away as it swings, full to half to its far rim. That rim is
+  her blade, as she lands (2.82 s). It is white-hot, and cools from the shaft out to the tip.
+- **Tried first:** the moon cut to a crescent in the sky, then the crescent hauled down onto the scythe. The user: "the moon becoming the crescent
+  actually being the moment it becomes the scythe, rather than becoming the crescent then the scythe".
+- **The camera** keeps the moon and her in view, then nearly all of the blade.
+- **Fixed:** the two red strips of light off her hair made a straight red bar across her face whenever she dropped fast, in all her jumps.
+- **Strength:** the same. No blow's time changed.
+
+<a id="reaper-whole-fight-2026-12-19"></a>
+## The Moon Reaper: the whole fight polished (2026-12-19)
+
+The user: "yeah thats better, can we polish the whole fight now".
+
+- **The camera** works for every move now, not only the big ones: in on her as she gathers, in on the one she strikes, and all three in it
+  at every blow of a row.
+- **Crescent** ends in a backflip off the top of the cut. **Mill Wheel:** she goes over with the blade. **Double Back:** a somersault into the
+  last blow. **Moonrise:** she spins once round, then jumps and drives the scythe's foot into the ground.
+- **How she is found:** once she has looked round, she swings the scythe off her shoulder and plants it. 3.95 s (was 3.4).
+- **Broken:** she sinks and hangs on her scythe, eyes shut. She used to stand there as if nothing had happened.
+- **How she falls:** the scythe flies up out of her hands, turning over, and lands stuck in the ground by its point while she sits down. 3.6 s (was 3.2).
+- **Strength:** the same. 60% of presses well timed wins 42 of 100, 80% all 100. No blow's time or strength changed.
+- **Check:** does the camera ever get in the way of a block? Is it too much movement for the small attacks?
+
+<a id="reaper-flips-2026-12-19"></a>
+## The Moon Reaper: Harvest Moon and Round the Field move like her ultimate (2026-12-19)
+
+The user: "better keep going", after Moon Scythe's new movement and zoom-ins.
+
+- **Harvest Moon:** she somersaults up to the moon and turns over again into the dive. She goes over her own planted scythe into the second
+  cut, up and over into the slam, and home in a backflip. Blows at 2.65, 3.45 and 4.3 (were 2.5, 3.15 and 3.85).
+- **Round the Field:** she flips on the way in. One cut flips her into the next, that one spins her into the one after, and she goes round
+  the end of the row in the air. The jump home over the party is a somersault too. Blows at 2, 2.55, 3.1, 4.06, 4.61 and 5.16 (the last was 4.85).
+- **The camera** comes in on her as she gathers and where she hangs, steps in on each blow, and has all three of them in it before each block.
+- **Strength:** the same. A party that times 60% of its presses well wins 45 of 100, at 80% all 100.
+- **Check:** can you still read each block while she is flipping?
+
+<a id="hands-drafts-2026-12-19"></a>
+## The giant's hands move (2026-12-19)
+
+The user picked look B ("B, the Taken"). The body is real now, in the fight's own stage, but only in the film tool, not in the game.
+
+- **Posable:** each fingertip is put where it should go and the joints follow, so a finger lands on the fighter it is after.
+- **Four draft attacks:** Drum (a finger for each of you, in the order they lifted), Flick, Hammer, and Written Stone (a letter in the sky; the floor
+  lifts the one standing on it).
+- **The sky hand pulls up out of the way** while the other one attacks.
+- **Speed:** 5 to 6 ms a drawing for the right hand and 2.5 for the left. The Black Sun takes 7.8 and the Glutton 5.1.
+- **Check:** are they heavy enough, and can you read each wind-up?
+
+<a id="heartfire-no-charge-2026-12-19"></a>
+## Ash never stands and charges (2026-12-19)
+
+The user: "i dont want ash to have the qte that requires him to hold charge", then "heartfire or anything like heartfire". His presses were all taps
+already (none has `input: 'hold'`), but some moves made him stand charging first. Damage is the same on all of them.
+
+- **Heartfire:** runs straight into the thrust. The press is 0.6 s in (was 1.6), with no charging blade.
+- **Backdraft:** the fire is drawn into the blade during the run in, with no crouch. Presses at 0.62 and 1.12 s (were 1.08 and 1.58).
+- **Hearthguard:** the blade catches as he jumps. Presses at 0.74 and 1.26 s (were 1.0 and 1.52).
+- **Sunbreaker:** the wait between its two presses is 0.54 s (was 0.9).
+- Not changed: the charge-ups that open his ultimates and pair moves, which are the big cinematic moments.
+
+<a id="rivals-sword-2026-12-19"></a>
+## The Rival's Sword, a weapon for Ash (2026-12-19)
+
+The user, on Ash with two swords: "now it feels tacked on, maybe just give him the sword as an equip? not as a dual sword". So he keeps
+one sword, his swings are the ones he had, and the rival's is a weapon (js/rivalsword.js).
+
+- **How he gets it:** the first win against the rival in area 3 (duel 3), alone or with the party. It goes straight home, so a fall later in the
+  run can't lose it. Never found, sold or made.
+- **Stats:** STR 32, SPD 2, Legendary.
+- **Effect:** land every press of an attack perfectly and it throws a wave of fire and lightning through every enemy, for 25% of the damage the attack did (40% at +5).
+- **Look:** broad, gold, white-gold light and Ash's red side by side down the middle, a curled guard. Its own item picture.
+- **Two embers in one sword** (the user: "it should have the same electricity but mixed with fire to show their two embers combining"): Ash's fire,
+  a redder red, with the rival's own gold lightning through it. Arcs on the blade, lightning laced through every cut, bolts out of each hit, and
+  the wave is the rival's crescent of light with Ash's fire pouring off its back. (The rival's glow round the blade is left off: it hid the sword.)
+- **Cooler** (the user: "make it look cooler and yeah keep going"): at rest it is one broad gold blade. When he attacks it opens down the middle
+  into two halves with both fires in the gap, the guard's arms swing up, and light runs on past the point. It shuts after the last cut. The wave
+  starts as two crossed crescents, his red fire and the rival's gold light, that turn into one; it leaves a line of fire on the ground, and
+  fire and a bolt stand up on each enemy it meets.
+- **How he hands it over** (plan 52 scene 6, js/rival3-rest.js): plays once, after the first duel 3 won, before the spoils. First built as a quiet
+  scene ("It wants to rest"); the user: "make the cutscene more epic for getting the sword. dialogue still feels very AI. give it life". Now: the
+  sky's lightning snaps one of the bridge's chains, the rival gets in front of everyone and his sword won't light, so he throws it. Ash jumps,
+  catches it in the air, both embers light, and he cuts the next bolt in half. Then they argue about it. New lines throughout. He stays on the bridge,
+  alive, and it is a loan. Its own music: "Both of Them" (rival-catch in js/songs/boss-rival3.js), his tune and First Light together, starts as it lights.
+  `tools/bridgeway.html?id=rest` shows it. Space can't skip over the throw by accident; Shift still skips the scene.
+- **Two swords shelved** in docs/shelved/two-swords, with the skill (Flint and Steel) and the ultimate (Carry It Home) that needed both.
+- Checked: tools/check.js, key timing, and the real game (won duel 3, equipped it, fought three enemies). `&rswear=1` on tools/film.html shows it.
+
+<a id="two-swords-2026-12-19"></a>
+## Ash with two swords: the look, a skill and an ultimate (2026-12-19, shelved the same day)
+
+Plan 52 section 5, on "Start two swords". For a look: nothing in the story turns it on yet (Bank.story.twoSwords; ?two=1 in the
+address shows it).
+
+- **The look:** his own sword in his right hand, the rival's gold one in his left, in every pose. The timing, reach and damage of his old moves are the same.
+- **One sword at a time (second try, same day).** The user: "needs a more thought about pose and swinging the swords should be a one at
+  a time type deal right? study kirito from sao". He stands wide and low, the gold one low in front, his own held high behind his
+  shoulder. Every cut belongs to one sword (LEADS in js/twoswords.js: red, gold, red); the other waits, and each cut's end is the
+  other's wind-up. Only the one that cuts leaves a trail and fire. Finishing hits take the sword that did not make the last cut.
+  (What was wrong: the 2-sword wind-ups were never used. Plans 62 and 63 play gatherA63 and the like, which fell to the old rule,
+  both blades side by side. And both blades drew a trail in every cut.)
+- **Flint and Steel** (skill, 3 Focus): the gold sword holds them, his own is dragged down its length in a sheet of sparks, then
+  the gold one is ripped up out of them. Three presses. A clean last press: Vulnerable for 2 turns. All clean: his own struck once
+  across the gold one, like a match.
+- **Carry It Home** (ultimate, every enemy, Burn): he cuts in among them (red, gold, red), goes up on a red wing and a gold one, dives home
+  through them all, and the two fires he left rise as one bird.
+- Both names are stand-ins.
+- Checked: key timing, the fight in the real game with one and two enemies, three of his pair moves with two swords. Not done:
+  a second scabbard for walking and camp.
+
+<a id="the-climbs-six-2026-12-19"></a>
+## The Last Climb, filled in: three more commons and the three elites (2026-12-19)
+
+Plan 54, build step 2, the rest of it, on "Build the next six". No stand-ins are left in area 3 act 1.
+
+- **The Chain Warden:** locks one of you to his chain. That fighter can't be swapped out, and he hits nobody else. Block his Yank
+  perfectly, or daze him, and the lock opens.
+- **The Bead Counter:** counts your mistakes. Every press that isn't clean lights a bead, up to ten, and Reckoning Up hits as hard
+  as there are beads lit. A move of yours with every press clean puts three out.
+- **The Lamp-tail:** after two perfect blocks it learns to fake its dive. Watch the tail: lit, it's coming; dark, it's going to stop.
+- **The Sweeper (elite):** sweeps the embers into a heap behind her. At five she lights it and it comes across at all of you.
+  The heap can be hit, and what flies out can be caught.
+- **The Roped Man (elite):** ties himself to one fighter, and whatever throws one of them back throws the other too. A perfect
+  block by that fighter pulls him over. A string of two or more presses, all clean, cuts the rope.
+- **The Glutton (elite):** an old Glowmaw the size of a cart. It starts with three embers inside it and its three biggest moves
+  each burn three. A perfect block makes it cough one up.
+- **Music:** one fight song for the act and one for each elite (js/songs/climb.js). The titles are stand-ins.
+- **Where:** five early fights, seven late ones, and three elites.
+- **Balance** (tools/climbbal.js, full party, level 15, 24 fights each): at 40% timing the elites are won about 80 to 90% of the
+  time, at 60 and 80% always, in about 45 to 105 seconds. The commons are won nearly always; pairs leave about half health at 40%.
+- **The Cinder Picker's and Glowmaw's fights were 2.5 times too long, and are fixed.** The balance tool started every enemy at 40%
+  health, so the last build's numbers were wrong in the game itself. Their health is down to what the tool meant.
+- **Found and fixed on the way:** a fight with the Sweeper could go on with nobody left to fight, when she fell with her heap
+  still standing. Being tied to the Roped Man had no icon, which stopped the game drawing.
+
+<a id="falling-embers-2026-12-19"></a>
+## The Last Climb's own enemies: the first two, and the falling embers (2026-12-19)
+
+Plan 54, build step 2, on "ill go with ur recs" (the looks: Cinder Picker B, Glowmaw A, Chain Warden A, Bead Counter B,
+Lamp-tail C, Sweeper A, Roped Man B, Glutton A). This build has the first two; the other six are still to come.
+
+- **Falling embers:** one comes down as the fight starts and one more each round. On your turn, C (or a click) catches one:
+  clean gives 2 Focus, in time gives 1, a miss burns your fingers. It doesn't use up the turn. Whatever is left, the foes take.
+- **The Cinder Picker:** scoops an ember off the floor into her pan and swings it at you, flings a full pan at two of you, swings
+  the pan flat when it's empty, or lobs one she was carrying. A perfect block of the scoop spills it.
+- **The Glowmaw:** snaps twice, or eats an ember and then bites; each one lights a rib and makes its bite stronger. With ribs
+  lit it can slam them into you, and with all three lit it breathes fire along the whole party. A clean string makes it cough one up.
+- **Where:** area 3 act 1's common fights, five of them, in place of the two Storm Kite stand-ins.
+- **Balance** (tools/climbbal.js, full party, level 15): the pairs are won about 93% of the time at 40% timing and nearly always
+  at 60 and 80%, and leave about 55, 75 and 90% health. No single unblocked move takes a full bar.
+
+<a id="rival-duel-3-2026-12-19"></a>
+## The rival, round three: the last bridge (2026-12-19)
+
+Plan 54, build step 1, on "continue the rival 3 fight and execute the plan". He is area 3 act 1's boss now, in place of the
+stand-in. Alone or together, chosen at the bridge.
+
+- **The bridge:** nine lanterns, marked along the top. Blows you don't block push you back; locks, breaks and clean strings
+  push him back. Off the near end, you lose. At the far end he is cornered: no traps, and he breaks faster.
+- **The trap:** his free hand on the scabbard means the first press must be CLEAN. Clean breaks the trap; only good, he
+  answers with Not Today. His first pose is always a trap, so everyone meets it. Simon explains it once; Tess explains the bridge.
+- **Blade locks:** a clean block on a heavy blow locks the swords. Three presses, two clean to win. He talks in every lock.
+- **Round 2:** Bring It Down drops the bridge through the clouds into the storm, with five lanterns left. His ember turns on
+  him: it drags, it gives his lies away, and it saves you once.
+- **Round 3:** he grabs the ember's sword and fights with two. Left and Right, Against the Grain, Sundown.
+- **One Cut:** his last bit of health only goes this way. Always Ash, one tight press, no music; the others step back to the rail.
+- **Songs** (stand-in names): "Turn Round", "Through the Clouds", and "Small Fire" after the win.
+- **Wins, 150 test fights each, usual gear at level 15.** Alone: 4% at 40% timing, 61% at 60%, 93% at 80%. Together: 26%, 85%, 100%.
+- **Not in yet:** the scene after it (he gives you his sword) waits for Ash's two-sword look.
+- **Check:** does losing by ground feel fair? Can you see the hand on the scabbard in time? Is One Cut's press too tight?
+
+
+<a id="moon-reaper-more-2026-12-19"></a>
+## Moon Scythe: she moves, and the camera moves with her (2026-12-19)
+
+The user: "by more anime i mean more movements, cooler, tasteful zoom ins etc". She used to spin on one spot for three of the four hits.
+
+- She somersaults up to the moon, plants her feet on it and hauls, kicks off it into a backflip, and lands in a long slide on one hand.
+- Then she runs in and cuts across everyone, flips over their heads, cuts across from behind, flips back over, cuts up through them
+  into the sky, and turns over once more into the dive. Hits at 4.2, 5.35, 6.5 and 8.35 s (about 0.7 s longer in all).
+- The camera goes in close on her as she gathers, pushes in slowly while she pulls, closes in on the landing and at the top of the
+  last leap, and steps in on each hit. It is wide again before every hit, so the whole party is always in view to block.
+- `MRP_ROLL` (reaper-moves.js) says when her whole body turns over; her blade and its trail turn with her (`state` in reaper.js).
+
+## Moon Scythe, more anime (2026-12-19)
+
+The user, on her ultimate: "could be more anime". Only how it looks; its hits and timing are the same.
+
+- The moon swells to nearly twice its size behind her, and she is a dark shape against it as she pulls.
+- Flat ink impact frames (black, crimson, gold) as the moon tears loose and as it lands, everyone in silhouette.
+- Speed lines as she coils, pulls and comes down. Rocks float up out of the ground while she hangs over the party.
+- A gleam runs down the blade at the top of the last leap and the clock drags. It catches on every cut and nearly stops on the last.
+- The last hit cuts the picture in two, one half slipped past the other, until it closes. The blast and the swings are hard-edged
+  shapes in three flat tones.
+- The ink frames, speed lines, cut picture and slowed clock are off with reduced motion. All of it is at the end of js/foes/reaper-epic.js.
+
+## The Moon Reaper's ultimate: Moon Scythe (2026-12-19)
+
+The user: "keep going, give her an ultimate move too".
+
+- **Moon Scythe** (`mrpLast`): once a fight, after Moonrise, at 28% health or under. She leaps up, hooks her scythe over the moon and
+  pulls it out of the sky. The moon is her blade until it breaks. She turns with it three times, quicker each time, then
+  leaps and brings it down. Every hit is on everyone at once and takes one press for the whole party (`mrpGroup`).
+- The blade itself goes through all three fighters on every hit. With fewer left standing she moves over to where they are.
+- The sky has no moon while she holds it. After the last hit its pieces fly back up and it is whole again.
+- Its own effects (end of js/foes/reaper-epic.js): the cracks, the moon cut to a crescent on the way down, the moon blade and its
+  trail, everything loose on the ground turning with her, the burn in the ground, the pieces. Its own camera, and a groan of stone.
+- Balance, 100 fights each: a 60% party wins 40 (it was 50), an 80% party 100.
+
+## The Moon Reaper: two more attacks and more effects (2026-12-19)
+
+The user: "okay add more cool effects and attacks".
+
+- **Double Back** (`mrpDouble`, one fighter, three hits): a cut as she runs past, one from behind on the way back, then a leap down on
+  them. The first two cuts stay in the air as thin moons, and the third breaks them all at once.
+- **Round the Field** (`mrpRound`, after Moonrise, the whole row, two hits each): the moon goes black and she runs a lap round the
+  party, cutting each from the front and then from behind. Wheat comes up along her lap and is let go as she leaps home over their
+  heads. From behind she leaves a seed on whoever has no wheat. It follows each Harvest Moon, and the next harvest always waits a turn
+  after it.
+- **On everything she does:** each cut hangs in the air and breaks into pieces; blue afterimages when she is fast; two red ribbons of
+  light off her hair.
+- **Fixed:** her skirt shot up into a black spike after she had travelled. Its pose channel was called `fly`, which the view fills in
+  itself with a flier's wingbeats. It is `flo` now.
+- **Balance** (100 fights): a 60% party wins 50, an 80% party 99. It was 35 of 60 and 58 of 60 before the two attacks.
+
+<a id="moon-reaper-blade-2026-12-19"></a>
+## The Moon Reaper hits with the blade (2026-12-19)
+
+The user: "she should be hitting with the blade of the weapon when its enlagred and not the hilt". She stood so close that the shaft
+crossed the fighter and the blade went by behind them, in 8 of her 9 blows.
+
+- She stands 11 to 28 px further off (`reach` in js/foes/reaper-moves.js), and five poses were turned so the blade goes through the
+  fighter's chest at the blow: Reap, the three of Harvest Moon, Mill Wheel. Sowing Cut, Broadcast and Crescent needed only the distance.
+- While the great blade is in somebody it is drawn just behind them and its glow goes down, so they are never hidden.
+- Harvest Moon's slam has no trail of its own now: the blade is big enough, and the trail was a different size from it.
+
+<a id="moon-reaper-polish2-2026-12-19"></a>
+## The Moon Reaper, polished: the rest of her (2026-12-19)
+
+The user: "keep it up". Looks only; when her blows land has not changed.
+
+- **Moonrise:** she stood still for two seconds. Now she goes down low and lifts the scythe slowly, and the moon comes up with it. She
+  goes up on her toes and strikes the foot of the scythe on the ground, and the wheat comes up on that. The white flash over her is gone.
+- **Standing by:** her weight goes from foot to foot, the wind takes her hair and skirt, and now and then she looks along the blade.
+- **Hit:** she gives at the waist and the scythe is knocked back (`hurt`, js/foes/reaper.js). She hardly moved before.
+- **Found on the road:** she turns round, where she used to flip over in one frame.
+- **Beaten:** the scythe jumps once off the ground, her head sinks, and the dust is behind her.
+- **Harvest Moon:** the great blade keeps its size on its way up for the slam. The light off it is cut at the ground she stands on.
+- **Sowing Cut, Harvest Moon:** drawing the blade back leaves no light; only the cuts do.
+
+<a id="moon-reaper-polish-2026-12-19"></a>
+## The Moon Reaper, polished (2026-12-19)
+
+The user: "looking better, more polish". Looks only; when her blows land has not changed.
+
+- **She runs:** her legs go by the ground she covers (`mrpStride`, js/foes/reaper.js), so her feet no longer slide. Small dust at each step.
+- **Two ways home** in place of one stiff hop: a leap back with the scythe going once round and a landing that gives (Sowing Cut,
+  Crescent, Harvest Moon), or she turns her back, runs, and turns round again (Broadcast, Mill Wheel, Reap). Up to 0.4 s longer.
+- **Crescent:** one long run in, with no stop in the middle.
+- **Reap:** she leans back against the slide between cuts. The mark on the floor is a thin line, not white blocks.
+- The light comes off the blade only while she is attacking.
+- **Check:** does the way home take too long?
+
+<a id="moon-reaper-body-2026-12-19"></a>
+## The Moon Reaper goes to whoever she hits (2026-12-19)
+
+The user: "just having a projectile move from player to player is overdone, the attacks should naturally incorporate movements
+that include all the characters being hit if its a multi hit, otherwise dont do it", and "study scythe evie for some cooler
+movements too ... just more natural movements".
+
+- **Nothing travels along the row by itself any more.** The thrown seed, Reap's running light and Harvest Moon's ground light are gone.
+- **Broadcast:** she throws the seed up over herself, then spins down the row. The blade goes round with her and cuts each of them.
+- **Mill Wheel:** the blade bites, its weight throws her up and over it, and it comes down on the next one.
+- **Reap:** one long low slide past everyone with wheat, the blade out through them. The field falls as she goes by.
+- **Harvest Moon:** down off the moon on the first, the big blade pulls her right round into the second, and a slam on the third.
+- **Sowing Cut and Crescent:** the first cut carries on past her and comes back as the second; she hangs in the air, then lands low.
+- They are hit in the order they stand, from either end, so she never doubles back.
+- Balance after it (60 fights each): a 40% party wins 1, 60% wins 28, 80% wins 60.
+- **Scythe Evie:** her videos could not be watched from here and the wiki was closed, so this uses only Nexon's own words: the
+  scythe never stops moving, it goes through a crowd "like a field of wheat", and the one-two ends in a slam.
+- **Check:** do the turns and the vault look natural at full speed? Is each block easy to time?
+
+<a id="moon-reaper-flashier-2026-12-19"></a>
+## The Moon Reaper, flashier (2026-12-19)
+
+The user, after seeing her fight: "make it cooler and more flashy/more vfx". Looks and sounds only: damage and timing are the
+same. New file js/foes/reaper-epic.js, on top of reaper-fx.js.
+
+- **Every swing:** a wider, longer trail with a white edge, and grains of light thrown off the blade.
+- **Sowing Cut:** a line of light along the ground, shoots springing up beside it, a crossed cut on the hit.
+- **Broadcast:** each handful is a comet, and bursts into a fan of shoots where it lands.
+- **Crescent:** three moons stand up out of the ground, one behind the other.
+- **Mill Wheel:** four blades of light on the shaft, with the wind going round them.
+- **Reap:** the stage goes dark, a field of moonlit wheat comes up right across it, her blade doubles in light, and one cut
+  takes the top off the whole field.
+- **Moonrise:** a bigger moon, shafts of light, and gold wheat spreading out from under it. Gold grains drift up for the rest
+  of the fight, and she has a soft gold light round her.
+- **Harvest Moon:** a field of gold, a blade three times the size, and a cut that goes through the moon. It hangs in two halves
+  for a second, then closes.
+- The camera stands back for Reap, and stays back longer for Harvest Moon.
+- "make sure when it grows, it doesnt show the origianl scythe": the blade itself grows now. The normal one is hidden while
+  the big one is out (Reap, Moonrise, Harvest Moon), and comes back when the light has shrunk to its size.
+- **Check:** is it too much at any point? Can you still see who is hit and when to press?
+
+<a id="moon-reaper-2026-12-19"></a>
+## The Moon Reaper, an optional boss (2026-12-19)
+
+The user approved her look with "Build her fight". Plan: docs/plan/67-the-moon-reaper.md.
+
+- **Who:** Selka (stand-in name), a farm girl with a scythe taller than she is, on the Storm Ridge at night (act 5, all five
+  fighters met, half of all runs). Nothing grows on the road, so she plants wheat on people.
+- **Her rule:** her light hits plant wheat on a fighter. It grows each time her turn comes: seed, sprout, ripe. Reap hits only
+  fighters with wheat, harder the riper it is, and heals her for ripe ones. A CLEAN hit on her cuts your own wheat back a step;
+  a CLEAN block plants nothing; breaking her clears everyone's.
+- **Moves:** Sowing Cut, Broadcast, Crescent, Mill Wheel, Reap, Moonrise (half health), Harvest Moon.
+- **Prizes:** Sheaf of Moonwheat (after a CLEAN hit, the next heal on that fighter is 30% bigger), New Moon (Celestia's relic
+  lantern: every 3rd heal clears a bad status), 1 to 2 Heartstones (one more if she never reaps anyone ripe).
+- **Songs:** "Gleaning", then "Harvest Moon" from Moonrise.
+- **Fixed on the way:** the Storm Drummer never got his own map icon after being fought (his file loaded too early), and his
+  prizes weren't on his card at the Gate. tools/playroad.html had no boss songs.
+- **Check:** does the wheat read at a glance? Is there enough time to cut it back? Is Harvest Moon fair at your timing?
+
+<a id="ash-old-drawing-2026-12-19"></a>
+## Ash's old drawing deleted (2026-12-19)
+
+The user, after a design sheet showed the wrong Ash: "can we delete any of that old drawing/make sure it isnt ever
+refrenced again".
+
+- **Gone:** `ART.hero`, its poses, rig, maps and colours, the `heroLook` setting, the stand-in poses other files made for
+  it, and tools/look.html (its approval page). js/hero.js keeps only the helpers other fighters share.
+- **Ash's kit now names `heroGC`**, so anything that looks him up gets the real one. `node tools/check.js` stops if any
+  file in js/ or tools/ names the old drawing again.
+- **Same as before:** all 369 poses and every move's timing. Last Ember, Twin Embers and the counter keep their old fire
+  positions and frame rate, written down as plain numbers (`ASH_SWING_AT`, `COUNTER_SH`, `ASH_CRESCENT`).
+- **Looks different:** effects that hit Ash now land on his body, 9 pixels lower (they were aimed at the old, taller
+  drawing, so they went off above his head).
+- tools/beats.html loads the whole game again (it had stopped working); `?who=duelist` shows another fighter.
+
+<a id="whole-run-audit-2026-12-19"></a>
+## Three small area 3 fixes from the whole-run audit (2026-12-19)
+
+The user asked for the whole game read start to end and a list of what 1.0 still needs, then: "Fix the small ones".
+
+- **Area 3's experience:** `LV_XP_AREA` (js/levels.js) had no entry for area 3, so its foes gave area 1's amount, half
+  of area 2's. Now 4 (twice area 2's, as a level at 15-19 costs about twice one at 9-13). Not measured with whole runs:
+  that waits for area 3's own foes (plan 52, step 11).
+- **"(stand-in)" out of area 3's boss names** (js/area3.js): the fight header printed it. They still carry `standIn: true`.
+- **1 to 4 on the run map** no longer start a practice fight in the middle of a run (js/main.js). Practice is at the Yard.
+- **Not a fault after all:** area 3's rival already fights with duel 2's moves (`rv2Fight` takes any area from 2 up).
+  Only duel 2's scenes and the alone/together choice are tied to area 2, and the Stranger's scenes to area 1; both are
+  left until duel 3 and fight 2 are built.
+- Also: js/main.js had lost its CRLF line endings in the working copy; put back, so its diff is readable again.
+
+<a id="master-fight-shelved-2026-12-19"></a>
+## The master's fight taken out (2026-12-19)
+
+The user, after the rebuild from the seven reference sheets: "lets scrap this fight". Asked how much: the whole fight,
+keep the files, nothing in its place for now.
+
+- **In the game:** no fight with the master. Home from area 1's last boss goes straight to the homecoming, and area 2 is
+  at the Gate once area 1 is cleared (area 3 once area 2 is), as before plan 53. "The yard" row at the Gate is gone. He
+  is still in the Yard, the lessons and the scenes.
+- **Gone with it:** the four yard scenes around the fight (mtAskAgain, mtStandUp, mtGoodEnough, mtYardLost), his three
+  songs, his lines under the move names, his row in tools/area2bal.js, his entries in tools/review62-list.js and
+  tools/lead62-boss-a.js.
+- **Kept, in docs/shelved/master-fight/:** plans 53, 64 and 65; js/ (mastertest.js, the ten js/foes/master*.js files,
+  both song files); tools/ (master.html, master-war.html, master64.html, master65.html, mpose.html, scene-master.html,
+  mk64.py, mkwar53.py); look/ (the films, poses and the user's seven reference sheets). None of it is loaded.
+- **Left alone:** "Five back" still ends on "Ask me again when you can stand up straight." and the Gate scene for area 3
+  on "Tell you when you're back." Both read as him putting off the question about the sky. Saves keep masterMet,
+  masterWon, masterLost and masterKit; nothing reads them.
+- The older entries below about plans 53, 64 and 65 are history: the files they name are in the shelf folder now.
+
+
+<a id="storm-drummer-2026-12-19"></a>
+## The Storm Drummer, an optional boss (2026-12-19)
+
+The user: "Design an epic secret boss and build the whole thing". The first build was a huge kneeling giant in chains.
+The user: "I wanted something more like pixel art like the six shot or ink master or nobody", then, shown three
+human-sized chained looks, "no like just give me a new epic cool boss". The giant is removed. Plan: docs/plan/66-the-storm-drummer.md.
+
+What is new:
+- A festival drummer by the road in the Ash Flats, drawn the way Six-Shot is. Five small drums in a ring on his back.
+- His rule: every hit that gets through lights a drum, and he hits 10% harder for each. At five he plays Five Thunders
+  on everyone. A CLEAN block puts a drum out; breaking him puts them all out.
+- Six moves. Every bolt is led by its drum: the drum flashes, a thread of light goes up, the bolt lands.
+- Prizes: His Spare Stick (keepsake: every 3rd clean block gives everyone 1 Focus), Thunderhead (hero relic sword),
+  Heartstones, one more if he never reached five.
+- Two songs with the big drums in front: "Keep Time", then "Five Thunders" once all five have been lit.
+- The FIVE DRUMS lesson, a tell line for every move, his own map icon once fought.
+
+To check (nobody has played him by hand):
+- tools/playroad.html?event=drumman
+- Does he look like he belongs beside Six-Shot and the Ink Master?
+- Is putting drums out with clean blocks fun, and is five the right number?
+- His voice in the event. The name is a stand-in.
+
+Checks run: tools/check.js; both songs pass tools/songcheck.js; every move, the entrance and the fall filmed and read frame by frame.
+
+<a id="master-body-2026-12-18"></a>
+## The Master gets a body that moves (2026-12-18)
+
+The user: "why cant we get ink master level animations", then "Redraw them".
+
+Why he fell short: the Ink Master is drawn on a fighting body with poses made for each move. The Master was still the
+town-keeper drawing: a fixed torso picture, a head, and legs that only skew. Every pose stood bolt upright over the middle
+of his feet, so a wind-up and a hit had the same body and only the stick moved.
+
+- **His body can lean and carry its weight** (js/foes/master.js). New pose channels: `lean` (shoulders and head ahead of the
+  hips; the torso picture is sheared by rows and the arms go with it), `hx` (the hips carried over one foot while the feet
+  stay on their spots), `ffy`/`fby` (a foot lifted). The legs are still the town picture (jointed legs were tried: at his
+  size, under the wide trousers, he looked like he was kneeling). The blend moves these with the body, ahead of the hands.
+- **All 36 fight poses re-posed** with where his weight is: back on the back foot to gather, over the front foot to hit,
+  a longer back leg in the lunges (the table WT in master.js). The young him takes them as they are (his poses are copies).
+- **No frozen wind-ups.** From reaching a gathered pose to the cut he keeps sinking into it slowly (m64Sink, in m64Cut).
+- **Three Doors' low cut is a cut now.** It started from nearly the pose it ended in. The hands now come in to his hip
+  after the high cut, then sweep out low.
+- **A viewer that shows him in place**: tools/mpose.html. `?f=pose~pose;lean=5~a>b@0.5` draws poses big; `?mv=m64Doors
+  &from=2.2&to=5.5&ev=0.05` plays a move's own keys frame by frame with the landings marked. The game films kept
+  panning off him, which is how the mirrored paths and the dead low cut went unseen.
+
+Second pass, same day (the user: "Carry on"):
+
+- **His walk is a step.** The foot that travels comes off the boards mid-pace, his body rises over the standing leg and
+  his shoulders roll toward the step (the walk branch of the blend). Longer strides in Low and High.
+- **Lock is a brace, then a drive.** The two poses were nearly the same. He now stands upright and braced, then drives
+  in over a long back leg on each press.
+- **Crossing and Long Draw no longer freeze** in the lunge for two seconds. He sinks, then rises out of it with the sword
+  coming down to his side (m64LdRise), and the cut opens as he gets there.
+- **He strikes from 9 px further back** (reach +9 on every move, old and young, and on his own paths): the new lunges put
+  him on top of the fighter.
+- Seen in the game with the new body: the young him (Low, Hip), Come Here, Lock, Crossing. Not looked at: Kindling,
+  One Lesson, the cutscene, his entrance.
+
+Checks: tools/check.js clean but for the three older Come Here notes; tools/keytiming.js run after. Balance not re-run
+(no damage or press times changed, but Lock's drive now arrives at the press instead of 0.3 s before it).
+Films: docs/look/foes/master/plan65/ rising-cut, three-doors, first-cut, falling-cut, ash-row, two-draws, lock, crossing,
+long-draw, down-the-row, young-low (.gif). Verdict: waiting.
+
+
+<a id="master-ash-doors-2026-12-18"></a>
+## The Master: Ash Row remade, Three Doors smoothed (2026-12-18)
+
+The user: "ash move still makes no sense, rework it. make the animation for the third gif smoother" (Three Doors).
+
+- **Ash Row, remade (twice).** The flat sweep from one spot is gone: it hit fighters across the stage with nothing near
+  them, and its fire was drawn at his own sword. A first remake (he stays put, a crack runs along the floor to each of them)
+  was turned down the same day: "just have him move for ash move". Now he walks to the nearest fighter and makes one flat
+  two-handed cut, takes a quick step to the next and cuts, and so on, nearest first. Each cut leaves a line of ash hanging
+  across that fighter. After the last cut the lines catch fire one after the other in the same order (the fire blows).
+  Wood blows are 0.8 s apart (were 0.45), the fire starts 0.7 s after the last, 0.45 s apart.
+  New: path 'ash' (m64PathOf). The tell: "cuts each of you in turn. Then the cuts catch fire".
+- **He had his back to the party on every path of his own** (the user: "hes facing the wrong way"). m64Path turned the
+  path's facing round (`flip: !o.flip`), but his poses already face the party with fl: 1. So in Ash Row, Down the Row,
+  Crossing, Long Draw and One Lesson he was drawn mirrored: the wind-up pointed at the party and the cut went away from
+  them. Fixed in the two lines of m64Path. None of the earlier look-overs caught it (the sheets were too small).
+  Ash Row's ash lines are also centred on the fighter now (they hung where the blade had been, off to one side).
+- **Three Doors, smoothed.** Each cut went through and then snapped back to its contact drawing in 0.07 s; he froze for
+  0.3 s between the high cut and the low one; the pull back for the thrust was quick, then a dead hold. Now each cut stays
+  where it went through to, the high cut drops and scoops into the low one without stopping (m64TdDrop), the sword is
+  drawn back for the thrust in one slow pull, and the raise at the start takes 0.32 s, not 0.2. Blow times are unchanged.
+  Come Here in Low keeps its own quick versions of the two cuts (highQ, lowQ).
+
+Checks: tools/check.js (Three Doors clean), tools/keytiming.js 56 moves, 0 faults. Balance not re-run (same damage; Ash Row's presses are further apart).
+Films: docs/look/foes/master/plan65/ash-row.gif, ash-row-fire.gif, three-doors.gif, down-the-row.gif. Verdict: waiting.
+
+
+<a id="master-review2-2026-12-18"></a>
+## The Master, the rest of the look-over (2026-12-18)
+
+Close-up sheets of every move not looked at yet, with every block missed (gskill=0): Three Doors, Down the Row, Crossing, Two Draws,
+Lock, Falling Cut, Ash Row, Kindling, One Lesson, and the young him's Low, High and Both of Us.
+
+- **Craters piled up.** Three Doors left three craters on one spot, a black knot of cracks under the fighter. Now one crater to a
+  spot: a second blow there deepens the one that is there and keeps it longer. The cracks are the floor's own deep violet, not black.
+- **Ash Row hit the far ones with nothing near them.** Ash is thrown along the boards from his blade to each of them in turn, and a
+  flat white stroke crosses each one as the sweep gets there.
+- **He was simply there when the fight opened.** His own entrance (ARRIVE.master, master64-fx.js): he stands as he does in town,
+  hands on the grip and the point planted; lifts the sword free; sets the point down in his low guard, and one board cracks.
+- Looked at and left alone: Crossing, Lock, Two Draws, Falling Cut, the young him's High. One Lesson's long hold is the five key
+  presses (the sheet had the interface off).
+- Not looked at closely: Come Here, the scene between the halves, the quiet move, the ending.
+
+<a id="master-moved-2026-12-18"></a>
+## The Master's test moved to after area 1 (2026-12-18)
+
+The user: "he should be the fight between area 1 act 3 and area 2 act 1, which means actually it should be a fight with all 3 acts of boons".
+
+- **Where it is now.** Home from area 1's last boss, the first time: a new short yard scene that evening ("Ask me again when you can
+  stand up straight."), the next morning's scene as before, then the fight. Win and area 2 opens; lose and the Gate has The yard to try
+  again. Area 3 now opens on area 2's clear alone. "Five back" no longer starts the fight; its last line stays as it was.
+- **What the party brings.** Before, the fight gave everyone their starting numbers (no levels, no gear, no boons). Now each fights with
+  their levels, what they wear, and the boons of the run that cleared area 1. Those boons are kept (Bank.story.masterKit), so a later
+  try has the same ones.
+- **Balance.** Health 20000 to 12000, STR 58 to 44, for a level 8 party (was 14). tools/area2bal.js 60 master: 60% timing won 9/60,
+  70% 28/60, 80% 51/60, fights about 5 and a half minutes. The test party has no boons or gear, as for every other boss.
+- **Old saves.** One that had already set out for area 2 is past him.
+- Checked in the game with writing off: the Gate shows area 1 only, the homecoming starts the scene, the fight starts with levels,
+  gear and boon effects, no console errors. Not played from area 1's boss to the win scene by hand.
+
+<a id="master-plan65-2026-12-18"></a>
+## The Master: the young him (2026-12-18, plan 65)
+
+The user: "Make it more epic but something along the lines of A", then "3 and start building". New files:
+js/foes/master65-moves.js and js/foes/master65-fx.js. Plan: docs/plan/65-the-young-master.md.
+
+- **He Steps Out**, about 12 s, no presses, straight after One Lesson: the yard goes grey; the young him steps out of
+  the old man; a close-up of his face and a glint down the steel; one cut across the whole picture, which comes apart
+  along it; it snaps back with a crack and a wall of wind; the old man kneels at the edge: "...Go on, then."; gold
+  runs up the steel and his name comes up.
+- **The young him:** his own health (7000), no Guard. Before every move the old man calls it: Low (a rising cut at
+  one), Hip (two draws at two), High (the steel, then gold fire). He never feints. Each cut lands a beat late: block
+  on the hit, not the swing. The call comes later as his health drops.
+- **All Three** at half his health, **a move with no call** at a quarter, **Both of Us** at 10% (the old man gets up
+  and they cut together, steel then wood). "Enough." The young him walks back into him, and he yields.
+- Balance (tools/area2bal.js, level 14): 60% 4/60, 70% 30/60, 80% 48/60.
+- Films: docs/look/foes/master/plan65/m65-scene.gif, m65-hip.gif, m65-both.gif.
+- **Again.**: after a Low, Hip or High (from 80% of his health) the old man may say "Again." and the young him makes
+  the same move from a much shorter stillness. Film: m65-again.gif.
+- **His song,** "Go On, Then." (js/songs/boss-master-young.js): silence from the grey until the gold, then his tune in D
+  minor with a bell and a horn note for each call; First Light on one violin; organ and choir at the end.
+  Listen: docs/look/foes/master/plan65/young-master-theme.mp3.
+- The steel no longer shrinks to a stub and snaps back when a cut passes the floor (js/foes/master.js, m64Floor).
+- One Lesson hands its turn straight to the scene (master64-moves.js).
+- **The aftershock** (both halves, master64-fx.js, m64Quake): a blow of his that gets through presses a crater into the
+  boards under the fighter, with cracks, a ring of dust and stones, and a second smaller thump. A good block leaves a few
+  short cracks; a clean block leaves nothing. Long Draw and All Three split the boards along the line he crossed.
+  Films: quake-rising-cut.gif, quake-young-hip.gif.
+- tools/mkgif.py films every GIF in real time (&real=1), so a counter's slow motion plays slowed.
+- Review of the fight from the top, so far: the opening, the Low and Hip moves, First Cut, Long Draw and All Three looked
+  at on sheets. Not yet looked at closely: the High moves, Come Here, One Lesson, the scene and Both of Us.
+
+<a id="master-plan64-2026-12-17"></a>
+## The Master, rebuilt: three stances and his Guard (2026-12-17, plan 64 steps 2-8)
+
+The user: "Build it", then "keep building". The old Master fight (the Five Students, the First Form, the young half,
+Going Back) is off the page; the old files stay on disk. New: js/foes/master64-moves.js and js/foes/master64-fx.js,
+his new poses and the flame in js/foes/master.js. Choices made while building are listed under step 8 of
+docs/plan/64-the-master-three-stances.md.
+
+- **Guard:** a second bar under his health. While it stands your attacks do 0.4. Clean blocks, answers and won clashes
+  wear it down; bad blocks give some back. Empty: he is broken and open until his next turn.
+- **Answer:** after a clean block the fighter's weapon flashes; press Space again to cut straight back.
+- **Clash:** the weapons lock and a ring closes on them; press as it meets.
+- **Three stances**, each with its own waiting pose and moves: Low (Rising Cut, Three Doors, Down the Row, First Cut at
+  65%), Hip (Crossing, Two Draws, Lock, Long Draw at 35%), High with the ash flame (Falling Cut, Ash Row, Kindling).
+  Every cut in High lands twice, the wood and then the fire, and the fire burns. First Cut and Long Draw show his
+  young self making the cut over him.
+- **Come Here:** once a stance he calls one fighter out for a short exchange on that fighter's own rhythm, and talks
+  through it (fifteen exchanges). Clean: one more line, and their Focus fills.
+- **One Lesson** at 10%: a key for each of the five, then a cut for each; the bench steps in. Then he lowers the sword.
+- Lines under every move, the mage's lesson on his Guard, the second song from High, auto-battle taught.
+- Balance (tools/area2bal.js 100 master, level 14): 60% 16/100, 70% 50/100, 80% 81/100.
+- Shared code: one line in js/main.js (a boss's own gauge, KITS[kind].bar2). tools/check.js and tools/foecheck.js
+  give the same results for every other fight.
+
+To check: films in docs/look/foes/master/plan64/ (m64-*.gif). Play the yard fight from the Gate after area 2.
+
+**Fixes and a motion pass (2026-12-18).** The user: "the attacks i saw as well looked pretty janky in those gifs".
+- Every cut now has five drawings (gathered, top, the blade in them, through, spent), with 0.13 s to reach contact
+  (it was 0.04 to 0.06 s, two or three frames). The top and through poses are made from the drawn ones (master.js m64CutPoses).
+- His body moves in order (feet and hips, then hands, then the point), and the hands travel on an arc round the shoulder
+  (master.js _blend).
+- The walk keeps one pace instead of stopping on every step. His first step no longer jumps a whole stride.
+- The point never goes into the boards: drawn poses have the blade turned up to the floor, and between poses it is drawn
+  shorter, as if pointing at the camera.
+- Rising Cut meets them with the blade level (it was already overhead at contact). The low door drops from the high cut
+  instead of swinging round behind him. Ash Row is one sweep across the row, not a new cut at each fighter.
+- A cut's keys no longer run into the next cut's (Down the Row, Two Draws, Come Here). His Guard breaking no longer
+  snaps him wide in one frame.
+- Crossing's clash is counted in: beat, beat, press. ANSWER replaces CLEAN BLOCK instead of stacking on it.
+- Sophie's Guard lesson now opens in full (it was a 6 s note). While his Guard holds, hits barely shove him.
+- Checks: tools/check.js clean, tools/keytiming.js 56 moves 0 faults, balance unchanged (60% 15/100, 80% 81/100). New
+  films: m64-rise, -doors, -draws, -fall, -ash. tools/master64.html ?f=7&mv=... draws a cut every 1/20 s with the
+  point's path.
+
+**His effects put on his sword (2026-12-18).** The user: "its bit hard to tell whats going on and the vfx dont match up
+with the position or weapon".
+- Every effect worked out from his blade was mirrored: the view draws him facing the party with flip on, and
+  master64-fx.js read it the other way. His trails, the glint, the guard-break burst, the High flame and the young
+  him in the flashes all came off the wrong side of him. One helper now gives the facing (m64Dir).
+- The cut lines, the fire, the clash ring, Crossing's pass and One Lesson's cuts were put at a set spot near the
+  target. They now follow where the outer part of his blade really goes (m64CutLine, m64Swept).
+- The trails and cut lines have a dark edge, so they show on the bright yard floor.
+- To check: &m64dbg=1 on a tool page draws his blade as drawn (red) and as the effects see it (cyan).
+- Effects put at the spot he stands between turns (the answer's hit, guard-break dust and chips, the cut that opens on
+  him) now go where he is drawn. The user: "its showing vfx appearing where master's idle location is".
+- First Cut's long line starts at his blade and runs through the middle of the party; the lines that open on each
+  fighter (First Cut, Long Draw) take the angle of his cut.
+- The young him is drawn a step behind the old one, under him (he stood a step in front, on top of whoever was cut).
+- &m64dbg=1 also paints a magenta square on any frame where the two blades differ by more than 3 px. Checked on Rising
+  Cut, Down the Row, Long Draw, Lock, Ash Row, First Cut and Crossing: they agree on every frame of his own swings and
+  differ only while he is hit (his flinch pose).
+
 <a id="rework-everyone-2026-12-17"></a>
 ## Ash's movement rework for everyone (2026-12-16 to 2026-12-17)
 

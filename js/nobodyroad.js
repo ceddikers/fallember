@@ -158,7 +158,7 @@ ROAD_EVENTS.nobody = {
         L.push(...(G.beat >= 3 ? [{ who: 'duelist', mood: 'hurt', text: 'He was smiling. The whole time, he was smiling.' }, { who: 'hero', mood: 'determined', text: "We'll find him again." }] : G.beat >= 1 ? [{ who: 'duelist', mood: 'hurt', text: "But we won! I heard the music!" }, { who: 'hero', mood: 'tired', text: "I don't think he did." }] : [{ who: 'duelist', mood: 'hurt', text: 'He never even took his hands out of his pockets!' }, { who: 'mage', mood: 'hurt', text: 'I know. I was there.' }]));
         return L;
       }, gain: '+1 Potion. Everyone is left badly hurt' } })),
-    { label: 'Leave him some food', go: 'food', fx: s => { Bank.pouch.potion = Math.max(0, (Bank.pouch.potion || 0) - 1); s.nobWay = null; s.nobDone = true; nobKeep('fed'); }, after: [], gain: '-1 Potion' },
+    { label: 'Leave him a potion', go: 'food', fx: s => { Bank.pouch.potion = Math.max(0, (Bank.pouch.potion || 0) - 1); s.nobWay = null; s.nobDone = true; nobKeep('fed'); }, after: [], gain: '-1 Potion' },
     { label: 'Tiptoe past', go: 'back', fx: s => { s.nobWay = null; nobKeep('back'); }, after: [], gain: 'Nothing gained, nothing lost' },
   ],
 };

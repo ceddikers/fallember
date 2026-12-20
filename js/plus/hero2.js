@@ -554,24 +554,22 @@ const FH_SCENE = {
 };
 
 const HERO2_SPECS = {
-  // Backdraft: he dashes in and crouches, and the fire round him is drawn into his blade (it catches and burns brighter
-  // and brighter: a breath drawn in). A spinning level cut opens it up; then one rising backhand right through it that
+  // Backdraft: the fire is drawn into his blade as he dashes in (no stop to charge: "anything like heartfire", 2026-12-19). A spinning level cut opens it up; then one rising backhand right through it that
   // takes him off the floor, and the stored fire blasts out through it as a column. The slow-down comes in on the blast.
   // A clean blast Stuns.
   backdraft: { name: 'Backdraft', who: 'hero', el: 'fire', size: 'skill', seed: 3, cost: 2, reach: 50,
     hint: 'He pulls the fire into his blade, then blasts it out through the targeted enemy. Press as each cut lands.',
     note: 'A clean blast stuns the target: it loses its next turn.',
     beats: [
-      { at: 0.48, body: '=brCoil', bk: 0, hold: 0.16 },
-      { at: 0.5, do: 'gather', on: 'self', dur: 0.55, w: 0.8, style: 'heat' },
-      { at: 0.55, do: 'blaze', shape: 'blade', on: 'self', dur: 1.05, len: 12, r: 3, a: 0.85, grow: true },   // the blade drinks it in
-      { at: 1.08, body: 'cut', poses: ['cwLow', 'brandCut', 'brandF'], strikeIn: 0.145, arc: [170, 15], do: 'strike', w: 0.6, style: 'heavy', press: { wt: 6, str: 1.1, mag: 0.4 } },
-      { at: 1.58, body: 'rise', poses: ['reLow', 'reRise', 'reUp'], strikeIn: 0.145, air: [0, 16, 12], arc: [-20, 160], do: 'strike', w: 1.1, style: 'smear', slow: true,
+      { at: 0.08, do: 'gather', on: 'self', dur: 0.42, w: 0.8, style: 'heat' },
+      { at: 0.14, do: 'blaze', shape: 'blade', on: 'self', dur: 1.0, len: 12, r: 3, a: 0.85, grow: true },   // the blade drinks it in
+      { at: 0.62, body: 'cut', poses: ['cwLow', 'brandCut', 'brandF'], strikeIn: 0.145, arc: [170, 15], do: 'strike', w: 0.6, style: 'heavy', press: { wt: 6, str: 1.1, mag: 0.4 } },
+      { at: 1.12, body: 'rise', poses: ['reLow', 'reRise', 'reUp'], strikeIn: 0.145, air: [0, 16, 12], arc: [-20, 160], do: 'strike', w: 1.1, style: 'smear', slow: true,
         press: { wt: 11, str: 1.9, mag: 0.68, inflict: { id: 'stun' }, cleanOnly: true } },
-      { at: 1.6, do: 'blaze', shape: 'column', on: 'target', width: 12, h: 40, dur: 0.75, len: 30, a: 1 },  // ... and out through it
-      { at: 1.6, do: 'burst', w: 0.9, r: 30, style: 'ring' },
-      { at: 1.62, do: 'floor', style: 'scorch' },
-      { at: 1.95, do: 'status', id: 'stun' },
+      { at: 1.14, do: 'blaze', shape: 'column', on: 'target', width: 12, h: 40, dur: 0.75, len: 30, a: 1 },  // ... and out through it
+      { at: 1.14, do: 'burst', w: 0.9, r: 30, style: 'ring' },
+      { at: 1.16, do: 'floor', style: 'scorch' },
+      { at: 1.49, do: 'status', id: 'stun' },
     ] },
   // Wildfire Relay: through the enemy and out the far side (a cut), turned round and back through it the other way (a
   // cut), then up off the floor, the blade catching fire as he rises, and down on it from above: the brand. The fire
@@ -593,7 +591,7 @@ const HERO2_SPECS = {
       { at: 2.27, do: 'blaze', shape: 'column', on: 'all', width: 8, h: 26, dur: 0.75, len: 24, grow: true },
       { at: 2.45, do: 'status', on: 'all', id: 'burn' },
     ] },
-  // Hearthguard: the blade raised and catching fire; he jumps, hangs, and comes down point first, driving the sword into
+  // Hearthguard: the blade catches fire as he goes up (no stop to charge, 2026-12-19); he jumps, hangs, and comes down point first, driving the sword into
   // the floor beside him (press). A ring of fire runs out round him across the floor; he tears the blade back up (press)
   // and a column of fire stands up round each of the party, and stays on them as Protect.
   hearthguard: { name: 'Hearthguard', who: 'hero', el: 'fire', size: 'skill', seed: 2, cost: 3, ranged: true,
@@ -601,17 +599,17 @@ const HERO2_SPECS = {
     hint: 'He drives his sword into the floor and fire rises round the whole party. Press as the sword goes in, then as he tears it up.',
     note: 'Protect on the whole party for 3 turns: they take less physical damage.',
     beats: [
-      { at: 0.12, body: 'draw', hold: 0.2 },
-      { at: 0.12, do: 'gather', on: 'self', dur: 0.42, w: 0.6, style: 'heat' },
-      { at: 0.15, do: 'blaze', shape: 'blade', on: 'self', dur: 0.85, len: 12, r: 3, a: 0.9, grow: true },
-      { at: 0.62, body: 'leap', air: [0, 30, 40] },
-      { at: 1.0, body: 'plunge', air: [44, 0, 0], wind: 0.2, do: 'floor', on: 'self', style: 'crack', w: 0.9, press: { beat: true, wt: 0 } },
-      { at: 1.02, do: 'impact', on: 'self', dy: 0, w: 0.6 },
-      { at: 1.04, do: 'blaze', shape: 'ring', on: 'self', rx: 34, ry: 8, dur: 1.0, len: 18 },
-      { at: 1.52, body: 'tear', press: { wt: 0, grant: { id: 'protect', n: 3 } } },
-      { at: 1.52, do: 'blaze', shape: 'ring', on: 'party', rx: 13, ry: 4, dur: 0.9, len: 16, a: 0.8 },
-      { at: 1.52, do: 'part', on: 'party', part: 'vgRing', o: { dy: -20, life: 0.6, r0: 6, r1: 24, upright: true, rv: 1.5, w: 3, pal: 'fire' } },
-      { at: 1.66, do: 'status', on: 'party', id: 'protect' },
+      { at: 0.06, body: 'draw', hold: 0.04 },
+      { at: 0.06, do: 'gather', on: 'self', dur: 0.36, w: 0.6, style: 'heat' },
+      { at: 0.08, do: 'blaze', shape: 'blade', on: 'self', dur: 0.66, len: 12, r: 3, a: 0.9, grow: true },
+      { at: 0.36, body: 'leap', air: [0, 30, 40] },
+      { at: 0.74, body: 'plunge', air: [44, 0, 0], wind: 0.2, do: 'floor', on: 'self', style: 'crack', w: 0.9, press: { beat: true, wt: 0 } },
+      { at: 0.76, do: 'impact', on: 'self', dy: 0, w: 0.6 },
+      { at: 0.78, do: 'blaze', shape: 'ring', on: 'self', rx: 34, ry: 8, dur: 1.0, len: 18 },
+      { at: 1.26, body: 'tear', press: { wt: 0, grant: { id: 'protect', n: 3 } } },
+      { at: 1.26, do: 'blaze', shape: 'ring', on: 'party', rx: 13, ry: 4, dur: 0.9, len: 16, a: 0.8 },
+      { at: 1.26, do: 'part', on: 'party', part: 'vgRing', o: { dy: -20, life: 0.6, r0: 6, r1: 24, upright: true, rv: 1.5, w: 3, pal: 'fire' } },
+      { at: 1.4, do: 'status', on: 'party', id: 'protect' },
     ] },
   // Furnace Heart (ultimate): a film on the fight's own stage (FH_SCENE above). His place comes from the scene's path,
   // so every body here keeps air 0.

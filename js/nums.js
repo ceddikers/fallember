@@ -266,7 +266,7 @@ function kinWordBurn(g, e, N, bx, by, q, t) {
 }
 
 const Nums = {
-  // What a number or word of this kind looks like. by: the art name of whoever caused it (its style).
+  // What a number or word of this kind looks like. by: the art name of whoever caused it ('hero' for Ash): its style.
   // h: the room it takes in the stack. life: seconds it stays.
   spec(kind, by) {
     const st = NUM_STYLE[by] ? by : 'plain';

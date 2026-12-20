@@ -66,7 +66,7 @@ Object.assign(MOVES, {
     tail: [[0.7, 'idle', 0.6, 'out']], end: 0.95,
   },
   ceRain: {
-    name: 'Rain Ring', who: 'cloudeel', ranged: true, spread: 'row', mix: true, delay: 1.2, el: 'storm', plan: (F, a) => ceTrim(F, a),
+    name: 'Rain Ring', who: 'cloudeel', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, el: 'storm', plan: (F, a) => ceTrim(F, a),
     lead: [[0.4, 'ceUpW', 0.38], [0.85, 'ceGone', 0.42, 'in'], [1.5, 'ceGone', 0], [1.85, 'ceLook', 0.35]],
     blows: [2, 2.6, 3.2].map((at, i) => ceRow(at, [[-0.16, 'ceLook', 0.2], [0, 'ceCry', 0.14, 'in']], { wt: 4, mag: 0.55, el: 'storm', rain: i })),
     tail: [[0.7, 'idle', 0.6, 'out']], end: 0.8,

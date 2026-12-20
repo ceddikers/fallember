@@ -26,20 +26,18 @@ function nestEggsScene() {
     ] },
     { pic: 'nest-eggs', desc: 'Close on the nest under the lifted edge of a torn wing: four large dark speckled eggs, and under them a bed of glowing orange embers, the light coming up between the shells.', lines: [
       { text: 'Under the wing there are eggs. Under the eggs, the whole nest is lined with embers, still glowing.' },
-      { who: 'hero', mood: 'neutral', text: 'Four.' },
-      { who: 'mage', mood: 'surprised', text: 'Why would she need embers? Okay, so they\'re warm, and... oh.' },
-      { who: 'archer', mood: 'neutral', text: 'Everything up here eats them.' },
-      { who: 'duelist', mood: 'neutral', text: 'That\'s a lot of embers. The smith would pay double.' },
+      { who: 'hero', mood: 'neutral', text: "Four eggs." },
+      { who: 'mage', mood: 'surprised', text: "So that's why she's been carrying embers up here. They keep the eggs warm." },
+      { who: 'archer', mood: 'neutral', text: "The chicks'll eat the embers when they hatch." },
+      { who: 'duelist', mood: 'neutral', text: "Could we take a few embers for the smith? Just the loose ones." },
       { who: 'healer', mood: 'stern', text: 'No.' },
       { text: 'Celestia pulls the wing back down over the nest and tucks the edge in.' },
-      { who: 'healer', mood: 'stern', text: 'Leave them. All of them.' },
-      { who: 'duelist', mood: 'neutral', text: 'I was only saying.' },
+      { who: 'healer', mood: 'stern', text: "Leave them where she put them." },
+      { who: 'duelist', mood: 'neutral', text: "All right." },
     ] },
     { pic: 'nest-clear', desc: 'The storm around the crag thinning and pulling apart into rags of cloud. Through the gap, the burning wound in the night sky. The party of five climbing down the rocks, small, the nest behind them.', lines: [
       { text: 'Nobody takes one. On the way down, the storm thins out and drifts off.' },
       { text: 'Through the gap, the wound is still there. It looks closer from up here.' },
-      { who: 'hero', mood: 'neutral', text: 'I\'ll cook tonight.' },
-      { who: 'duelist', mood: 'laughing', text: 'Please don\'t.' },
     ] },
   ];
 }
@@ -55,13 +53,13 @@ function swordTalk() {
     { who: 'hero', mood: 'neutral', text: 'That was the first time.' },
     { who: 'healer', mood: 'worried', text: 'It\'s never said anything before?' },
     { who: 'hero', mood: 'half', text: 'It gets warm. That\'s all.' },
-    { who: 'mage', mood: 'surprised', text: 'So it waited until we were all on the floor, and then it talked. That\'s nice? Is that nice?' },
+    { who: 'mage', mood: 'surprised', text: "I could hear it from the ground. I thought it was you at first." },
   ];
   return [
     { who: 'hero', mood: 'neutral', text: fell ? 'It talks sometimes. When I fall.' : 'It talks sometimes. When we set out.' },
     { who: 'healer', mood: 'worried', text: 'What does it say?' },
     { who: 'hero', mood: 'half', text: nags ? '"Up." And then it fixes my stance.' : '"Up." That\'s about it.' },
-    { who: 'mage', mood: 'surprised', text: nags ? 'So it tells you to get up, and then it teaches you. That\'s nice? Is that nice?' : 'So it\'s a sword that tells you to get up. That\'s nice? Is that nice?' },
+    { who: 'mage', mood: 'surprised', text: nags ? "Your stance? You mean it knows when you're holding it wrong?" : "I heard that part too. I thought it was you telling us to get up." },
     { who: 'archer', mood: 'neutral', text: 'Did it ever say "brother" before?' },
     { who: 'hero', mood: 'neutral', text: 'No.' },
   ];
@@ -77,7 +75,7 @@ if (typeof CAMP_SCENES !== 'undefined') CAMP_SCENES[5] = { needs: ['mage', 'duel
   ...swordTalk(),
   // (her page from the camp before: js/area2-story.js, "It's not finished!")
   ...(typeof Bank !== 'undefined' && Bank.story && Bank.story.campAct4 ? [
-    { who: 'mage', mood: 'worried', text: 'Can I write that down? It kind of goes with the other thing I\'m working on.' },
+    { who: 'mage', mood: 'worried', text: "Could I put it in my book? Just for me. I think it goes with something else I've been working on." },
     { who: 'duelist', mood: 'neutral', text: 'The thing you won\'t show us?' },
     { who: 'mage', mood: 'flustered', text: 'It\'s still not finished.' },
   ] : []),

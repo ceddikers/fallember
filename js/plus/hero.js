@@ -70,8 +70,8 @@ Object.assign(MOVES, {
     lead: [[0.14, 'ready', 0.1], [0.44, 'sbLift', 0.26]],
     blows: [
       { at: 0.66, input: 'press', beat: true, ult: 'charge', wt: 0, wind: -0.02, sfx: 'sbPlant',
-        keys: [[0, 'sbPlant', 0.145, 'in'], [0.16, 'sbPlantF', 0.12, 'out'], [0.62, 'sbHold', 0.4]] },
-      { at: 1.56, input: 'press', wt: 14, str: 3.08, mag: 1.4, wind: -0.12, sfx: 'windC', body: true,
+        keys: [[0, 'sbPlant', 0.145, 'in'], [0.16, 'sbPlantF', 0.12, 'out'], [0.36, 'sbHold', 0.2]] },
+      { at: 1.2, input: 'press', wt: 14, str: 3.08, mag: 1.4, wind: -0.12, sfx: 'windC', body: true,
         keys: [[-0.1, 'sbCoil', 0.18], [0, 'sbTear', 0.1, 'in'], [0.22, 'sbTearF', 0.16, 'out'], [0.62, 'sbWatch', 0.3]] },
     ],
     tail: [[0.98, 'sbRest', 0.26], [1.3, 'home', 0.3]], end: 1.34,
@@ -86,43 +86,40 @@ LEARN.hero.sunbreaker = { lv: 15 };
 // ---------------------------------------------------------------- the page only: poses, effects, sounds
 if (typeof document !== 'undefined') (function heroPlus() {
   const { AP, pz, stn } = GC, PI = Math.PI;
-  const P = GCH.poses, H = HERO_POSES;
+  const P = GCH.poses;
   // every pose carries bk (how far past the enemy he stands, view.js pastOf), so poses blend without a gap
   // (and dz, how far he is set back up the screen, view.js: Phoenix Spiral passing behind the enemy)
   for (const n in P) { if (P[n].bk === undefined) P[n].bk = 0; if (P[n].dz === undefined) P[n].dz = 0; }
-  for (const n in H) { if (H[n].bk === undefined) H[n].bk = 0; if (H[n].dz === undefined) H[n].dz = 0; }
-  // a new pose: the Gravecaller pose for the sprite, and a stand-in for the old art (copied from one like it)
-  const add = (n, q, x, like) => {
+  const add = (n, q, x) => {
     P[n] = gcFlat(q, Object.assign({ adv: 1, air: 0, bk: 0, dz: 0 }, x));
-    H[n] = Object.assign({}, H[like] || H.settle, { adv: P[n].adv, air: P[n].air, bk: P[n].bk, dz: P[n].dz });
   };
   const more = gcMore;
 
   // ---- Blazing Rush. bk: 1 is as far behind the enemy as the strike point is before it.
   // low and coiled where he stands, the blade held level and low behind him
   const lowBack = ashPose([-7, 5, 9], [7, -11], [-14, 9, 55], [-2.97, 0.08], 0.89, [14, -9, 58]);
-  add('brCoil', lowBack, { adv: 0, coil: 1 }, 'ready');
+  add('brCoil', lowBack, { adv: 0, coil: 1 });
   // flat out, the blade still trailed low behind
   const dart = ashPose([2, 8, 11], [7, -13, 8, 6], [-11, 9, 71], [-2.93, 0.41], 0.62, [21, -9, 68]);
-  add('brDart', dart, { adv: 1, bk: 0.22 }, 'dash');
+  add('brDart', dart, { adv: 1, bk: 0.22 });
   // the cut as he passes: the blade swept from behind him out level across the front, through it
   const pass = ashPose([6, 7, 11], [11, -9, 5, 4], [34, 6, 63], [-0.08, 0.19], -0.68, [-4, -15, 78]);
-  add('brPassA', pass, { bk: 0.78 }, 'dash');
+  add('brPassA', pass, { bk: 0.78 });
   // the skid: weight thrown back, the lead foot braced, sliding, the blade out behind
   const skid = ashPose([-4, 5, -3], [12, -12], [5, -5, 74], [-2.48, 0.51], -1.11, [-17, 9, 52]);
-  add('brSkidA', skid, { bk: 1.12 }, 'slip');
+  add('brSkidA', skid, { bk: 1.12 });
   // turned round to face it, coiled again for the way back
-  add('brTurnA', more(lowBack, { spin: PI }), { bk: 1.04, coil: 1 }, 'slip');
-  add('brDartB', more(dart, { spin: PI }), { bk: 0.82 }, 'dash');
-  add('brPassB', more(pass, { spin: PI }), { bk: -0.1 }, 'dash');
-  add('brSkidB', more(skid, { spin: PI }), { bk: -0.36 }, 'slip');
+  add('brTurnA', more(lowBack, { spin: PI }), { bk: 1.04, coil: 1 });
+  add('brDartB', more(dart, { spin: PI }), { bk: 0.82 });
+  add('brPassB', more(pass, { spin: PI }), { bk: -0.1 });
+  add('brSkidB', more(skid, { spin: PI }), { bk: -0.36 });
   // the flick, his back to it: he straightens, the blade comes up by his shoulder, then is snapped down and out to
   // his side, point low, and held there
-  add('brFlickG', pz({ st: stn(12, -1, 0, 0, [8, -5], [-9, 5]), crouch: 7, leanF: 0, twist: 0.4, hR: { f: 2, s: 10, u: 90 }, hL: { f: 10, s: -10, u: 58 }, bYaw: -0.4, bPitch: 2.0, spin: PI }), { bk: -0.34 }, 'settle');
-  add('brFlick', pz({ st: stn(10, 1, 2, 1, [9, -5], [-9, 5]), crouch: 11, leanF: 0.1, twist: -0.3, hR: { f: 16, s: 16, u: 50 }, hL: { f: 8, s: -12, u: 56 }, bYaw: 1.3, bPitch: -0.5, spin: PI }), { bk: -0.34 }, 'settle');
-  add('brFlickF', pz({ st: stn(11, 1, 1, 0, [9, -5], [-9, 5]), crouch: 9, leanF: 0.04, twist: -0.25, hR: { f: 14, s: 17, u: 51 }, hL: { f: 8, s: -12, u: 56 }, bYaw: 1.35, bPitch: 0.07, spin: PI }), { bk: -0.34 }, 'settle');
+  add('brFlickG', pz({ st: stn(12, -1, 0, 0, [8, -5], [-9, 5]), crouch: 7, leanF: 0, twist: 0.4, hR: { f: 2, s: 10, u: 90 }, hL: { f: 10, s: -10, u: 58 }, bYaw: -0.4, bPitch: 2.0, spin: PI }), { bk: -0.34 });
+  add('brFlick', pz({ st: stn(10, 1, 2, 1, [9, -5], [-9, 5]), crouch: 11, leanF: 0.1, twist: -0.3, hR: { f: 16, s: 16, u: 50 }, hL: { f: 8, s: -12, u: 56 }, bYaw: 1.3, bPitch: -0.5, spin: PI }), { bk: -0.34 });
+  add('brFlickF', pz({ st: stn(11, 1, 1, 0, [9, -5], [-9, 5]), crouch: 9, leanF: 0.04, twist: -0.25, hR: { f: 14, s: 17, u: 51 }, hL: { f: 8, s: -12, u: 56 }, bYaw: 1.35, bPitch: 0.07, spin: PI }), { bk: -0.34 });
   // (he straightens with the blade kept low at his side, before turning for home)
-  add('brStand', pz({ st: stn(13, 0, -1, 0, [8, -5], [-8, 5]), crouch: 5, leanF: -0.04, twist: -0.15, hR: { f: 12, s: 16, u: 54 }, hL: { f: 6, s: -12, u: 54 }, bYaw: 1.2, bPitch: -0.4, spin: PI }), { bk: -0.3 }, 'settle');
+  add('brStand', pz({ st: stn(13, 0, -1, 0, [8, -5], [-8, 5]), crouch: 5, leanF: -0.04, twist: -0.15, hR: { f: 12, s: 16, u: 54 }, hL: { f: 6, s: -12, u: 54 }, bYaw: 1.2, bPitch: -0.4, spin: PI }), { bk: -0.3 });
 
   // ---- Phoenix Spiral. He goes round the enemy: its near side (bk 0, facing it), round behind it (bk 0.5, dz: set
   // back up the screen, so he is drawn behind it), its far side (bk 1, turned to face it), round in front of it (dz
@@ -159,28 +156,28 @@ if (typeof document !== 'undefined') (function heroPlus() {
   // Reset two full turns without interpolating through them at higher frame rates.
   S1('ps5F0', airy(gcPose(P.reUp), 10, 6), 0, { air: 60, bk: 0.06 });
   // the top: hung over it, the blade straight up in both hands, legs drawn up; then drawn back over his head
-  add('psHang', airy(gcPose(P.gatherC), 13, 9), { air: 76, bk: 0.18, coil: 1 }, 'ulHang');
-  add('psCoil', airy(gcPose(P.reApex), 12, 11), { air: 80, bk: 0.16, coil: 1 }, 'ulCoil');
+  add('psHang', airy(gcPose(P.gatherC), 13, 9), { air: 76, bk: 0.18, coil: 1 });
+  add('psCoil', airy(gcPose(P.reApex), 12, 11), { air: 80, bk: 0.16, coil: 1 });
   // and the giant cut, down through it to the floor
-  add('psSlam', gcPose(P.cutC), { bk: 0.08 }, 'ulSlam');
-  add('psSlamF', gcPose(P.followC), { bk: 0.08 }, 'ulSlamF');
+  add('psSlam', gcPose(P.cutC), { bk: 0.08 });
+  add('psSlamF', gcPose(P.followC), { bk: 0.08 });
 
   // ---- Sunbreaker, where he stands (the move is ranged). Turned a step toward us for the plant and the kneel.
-  add('sbLift', ashPose([-4, 14, -2], [9, -8, 6], [10, 3, 119], [0, -1.55], 0.1), { adv: 0, face: 0.12 }, 'ready');
+  add('sbLift', ashPose([-4, 14, -2], [9, -8, 6], [10, 3, 119], [0, -1.55], 0.1), { adv: 0, face: 0.12 });
   // driven in: down on one knee, both hands on the hilt, the point sunk into the floor in front of him
   const plant = ashPose([5, 9, 4], [13, -9], [13, 3, 88], [0, -1.55], -0.14);
-  add('sbPlant', plant, { adv: 0, face: 0.2 }, 'reSlam');
-  add('sbPlantF', more(plant, { st: { f: 6, h: 7, t: 6 }, crouch: 16, hR: { u: 86 }, hL: { u: 92 } }), { adv: 0, face: 0.2 }, 'reSlam');
+  add('sbPlant', plant, { adv: 0, face: 0.2 });
+  add('sbPlantF', more(plant, { st: { f: 6, h: 7, t: 6 }, crouch: 16, hR: { u: 86 }, hL: { u: 92 } }), { adv: 0, face: 0.2 });
   // the hold: sunk lower over it, head down, weight on the hilt
-  add('sbHold', more(plant, { st: { f: 5, h: 8, t: 5 }, crouch: 14 }), { adv: 0, face: 0.2, coil: 1 }, 'reSlam');
+  add('sbHold', more(plant, { st: { f: 5, h: 8, t: 5 }, crouch: 14 }), { adv: 0, face: 0.2, coil: 1 });
   // the last of it: lowest over the hilt, turning side-on to them, the weight gathered to rip it up
-  add('sbCoil', more(plant, { st: { f: 2, h: 6, t: 7 }, crouch: 18 }), { adv: 0, face: 0.2, coil: 1 }, 'reSlam');
+  add('sbCoil', more(plant, { st: { f: 2, h: 6, t: 7 }, crouch: 18 }), { adv: 0, face: 0.2, coil: 1 });
   // torn up out of the floor: up onto his toes, the blade ripped up the front and high
-  add('sbTear', ashPose([3, 13, -3], [13, -8], [19, 4, 95], [0, 0.94], 0.24), { adv: 0 }, 'reUp');
-  add('sbTearF', ashPose([-3, 15, -5], [9, -8, 6], [2, 4, 111], [0, 2.21], 0.36), { adv: 0 }, 'reUp');
+  add('sbTear', ashPose([3, 13, -3], [13, -8], [19, 4, 95], [0, 0.94], 0.24), { adv: 0 });
+  add('sbTearF', ashPose([-3, 15, -5], [9, -8, 6], [2, 4, 111], [0, 2.21], 0.36), { adv: 0 });
   // held up while the wall runs out, then lowered
-  add('sbWatch', more(AP.LWATCH.G, { crouch: 6 }), { adv: 0 }, 'reApex');
-  add('sbRest', AP.LWATCH.E, { adv: 0 }, 'settle');
+  add('sbWatch', more(AP.LWATCH.G, { crouch: 6 }), { adv: 0 });
+  add('sbRest', AP.LWATCH.E, { adv: 0 });
 
   // ---------------------------------------------------------------- sounds
   // (v0.56.0) these sounds are in js/sfx.js now, with the rest of the party's (heard in tools/sfx-lab.html)

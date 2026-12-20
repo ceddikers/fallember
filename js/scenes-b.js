@@ -303,21 +303,21 @@ const StrangerScene = Object.assign(Object.create(SceneB), {
   FIELD: 'tidecourt', ORDER: ['hero', 'mage'], OTHERS: ['stranger'], FOCUS: 470,
   SCRIPT: [
     { id: 'thanks', who: 'stranger', mood: 'thankful', text: 'Thank you. That creature has kept every pilgrim off this road since the spring.' },
-    { id: 'pilgrims', who: 'mage', mood: 'surprised', text: 'Pilgrims? Where are they even going? Oh, sorry. Hi.' },
+    { id: 'pilgrims', who: 'mage', mood: 'surprised', text: "Where were they headed? Oh, sorry. Hi." },
     { id: 'abbey', who: 'stranger', mood: 'smile', need: 'mage', text: 'To the Abbey, higher up. We keep a light there for anyone who climbs.' },
     { id: 'abbey', who: 'stranger', mood: 'smile', without: 'mage', text: 'There is an Abbey higher up. We keep a light there for anyone who climbs.' },
-    { id: 'up', who: 'hero', mood: 'neutral', text: 'We\'re going up there too.' },
-    { id: 'arm', who: 'stranger', mood: 'concerned', need: 'mage', text: 'You\'ve held that arm since the shell came down. May I look?' },
-    { id: 'fine', who: 'mage', mood: 'flustered', text: 'It\'s fine. It\'s... okay, it hurts a bit.' },
-    { id: 'take', who: 'stranger', mood: 'smile', need: 'mage', text: 'There. Keep it warm tonight. And would you take this, for the road?' },
-    { id: 'take', who: 'stranger', mood: 'lantern', without: 'mage', text: 'Would you take this, for the road?' },
+    { id: 'up', who: 'hero', mood: 'neutral', text: "We're going all the way up. Is it far?" },
+    { id: 'arm', who: 'stranger', mood: 'concerned', need: 'mage', text: "A fair walk yet. Before you go, may I see your arm? You've been holding it since the shell came down." },
+    { id: 'fine', who: 'mage', mood: 'flustered', text: "Oh. I thought it'd wear off. I can't straighten it." },
+    { id: 'take', who: 'stranger', mood: 'smile', need: 'mage', text: "Try it now. And would you take this along, just in case?" },
+    { id: 'take', who: 'stranger', mood: 'lantern', without: 'mage', text: "A fair walk yet. Here, would you take this for the road?" },
     { id: 'what', who: 'hero', mood: 'half', text: 'What is it?' },
-    { id: 'ash', who: 'stranger', mood: 'lantern', text: 'Ash from our lamps. If one of you falls, it can stand them back up. Please don\'t save it.' },
-    { id: 'thx', who: 'hero', mood: 'neutral', text: '...Thanks.' },
-    { id: 'fog', who: 'stranger', mood: 'concerned', need: 'mage', text: 'No, thank you. And the fog past the trees is worse than it looks. Do stay close.' },
-    { id: 'fog', who: 'stranger', mood: 'concerned', without: 'mage', text: 'No, thank you. And the fog past the trees is worse than it looks. Do be careful.' },
-    { id: 'nice', who: 'mage', mood: 'happy', text: 'He was really nice, right?' },
-    { id: 'name', who: 'mage', mood: 'worried', text: 'Oh no, I never asked his name.' },
+    { id: 'ash', who: 'stranger', mood: 'lantern', text: "Ash from our lamps. If one of you falls, it'll get them back on their feet. Use it when you need it." },
+    { id: 'thx', who: 'hero', mood: 'neutral', text: "Thanks. Which way do we go from here?" },
+    { id: 'fog', who: 'stranger', mood: 'concerned', need: 'mage', text: "Through the trees. And thank you again. Keep close once you're in the fog." },
+    { id: 'fog', who: 'stranger', mood: 'concerned', without: 'mage', text: "Through the trees. And thank you again. Take care in the fog." },
+    { id: 'nice', who: 'mage', mood: 'happy', text: "Look, I can straighten it again! I should've thanked him." },
+    { id: 'name', who: 'mage', mood: 'worried', text: "I didn't even ask his name." },
   ],
 
   // ---------------------------------------------------------------- the clock
@@ -632,8 +632,8 @@ const RivalMeet = Object.assign(Object.create(RivalBase), {
     { id: 'best', who: 'rival', mood: 'posing', text: 'Best sword on the mountain, right here.' },
     { id: 'deal', who: 'rival', mood: 'grin', text: 'So here\'s the deal, Matchstick. You and me, and you just have to last as long as you can.' },
     { id: 'careful', who: 'duelist', mood: 'cold', text: 'Careful, he\'s actually good. Look how light he is on his feet.' },
-    { id: 'have', who: 'mage', mood: 'worried', text: 'You don\'t have to fight him. Do you have to fight him?' },
-    { id: 'kind', who: 'hero', mood: 'half', need: 'mage', text: 'Yeah, kind of.' },
+    { id: 'have', who: 'mage', mood: 'worried', text: "If you say no, do you think he'll move?" },
+    { id: 'kind', who: 'hero', mood: 'half', need: 'mage', text: "I think he'll follow us." },
     { id: 'kind', who: 'hero', mood: 'half', need: 'duelist', without: 'mage', text: 'I can see that.' },
     { id: 'kind', who: 'hero', mood: 'half', without: ['mage', 'duelist'], text: 'Fine.' },
   ],
@@ -988,19 +988,22 @@ const SCBB = { bearer: [430, 280], hero: [292, 284], mage: [266, 302], duel: [26
 const BearerScene = Object.assign(Object.create(RivalBase), {
   FIELD: 'mere', OTHERS: ['bearerFB', 'stranger'], FOCUS: 430,
   SCRIPT: [
-    { id: 'him', who: 'mage', mood: 'surprised', text: 'Wait, it\'s him. The guy with the lantern.' },
-    { id: 'found', who: 'stranger', mood: 'thankful', text: 'So this is where he was. Thank you for finding him. He has been standing in that ice for a very long time.' },
-    { id: 'cold', who: 'hero', mood: 'neutral', text: 'His sword\'s cold.' },
-    { id: 'is', who: 'stranger', mood: 'sad', text: 'It is. The ember in it went out a long time ago. That can happen when a bearer doesn\'t come home.' },
-    { id: 'safe', who: 'stranger', mood: 'asking', text: 'May I take it somewhere safe?' },
-    { id: 'where', who: 'duelist', mood: 'cold', alt: ['mage', 'hero'], text: 'Safe where?' },
-    { id: 'abbey', who: 'stranger', mood: 'smile', text: 'The Abbey. We look after them. Someone ought to.' },
-    { id: 'see', who: 'stranger', mood: 'lantern', text: 'Would you like to see it one day?' },
-    { id: 'maybe', who: 'hero', mood: 'half', text: '...Maybe.' },
-    { id: 'sleep', who: 'stranger', mood: 'smile', need: ['mage', 'duelist'], text: 'Thank you, all three of you. Do get some sleep tonight.' },
-    { id: 'sleep', who: 'stranger', mood: 'smile', need: 'mage', without: 'duelist', text: 'Thank you, both of you. Do get some sleep tonight.' },
-    { id: 'sleep', who: 'stranger', mood: 'smile', need: 'duelist', without: 'mage', text: 'Thank you, both of you. Do get some sleep tonight.' },
-    { id: 'sleep', who: 'stranger', mood: 'smile', without: ['mage', 'duelist'], text: 'Thank you. Do get some sleep tonight.' },
+    { id: 'him', who: 'mage', mood: 'surprised', text: "Wait, I know that lantern. Over here!" },
+    { id: 'found', who: 'stranger', mood: 'thankful', text: "I heard the ice break. Thank goodness you're safe." },
+    { who: 'hero', mood: 'neutral', text: "The ice gave way when he fell. Did you know him?" },
+    { who: 'stranger', mood: 'sad', text: "Only by his sword. I've been looking for that blade for years." },
+    { id: 'cold', who: 'hero', mood: 'worried', text: "He's got an ember blade. Shouldn't it have taken him home?" },
+    { id: 'is', who: 'stranger', mood: 'sad', text: "It should have. But look, there's no glow left in the hilt. It's cold." },
+    { who: 'hero', mood: 'worried', text: "I didn't know they could go out." },
+    { who: 'stranger', mood: 'sad', text: "They can, if the bearer's gone long enough. He must have been under that ice for years." },
+    { id: 'safe', who: 'stranger', mood: 'asking', text: "May I take his sword with me?" },
+    { id: 'where', who: 'duelist', mood: 'cold', alt: ['mage', 'hero'], text: "Where would you take it?" },
+    { id: 'abbey', who: 'stranger', mood: 'smile', text: "Back to the Abbey. We keep the swords of the others who never made it home." },
+    { who: 'hero', mood: 'neutral', text: "Go ahead, then. I'd rather it was there than stuck out here." },
+    { id: 'see', who: 'hero', mood: 'worried', text: "Could I see those swords?" },
+    { id: 'maybe', who: 'stranger', mood: 'lantern', text: "Of course. Come and find me at the Abbey. I'll show you where we keep them." },
+    { who: 'hero', mood: 'half', text: "All right. I'll come by." },
+    { id: 'sleep', who: 'stranger', mood: 'smile', text: "Thank you for finding him. Mind the cracks on your way back." },
   ],
   plan() {
     this.S = []; this.E = []; this.C = []; const T = this.T = {};
@@ -1059,7 +1062,7 @@ const BearerScene = Object.assign(Object.create(RivalBase), {
     const q = Math.floor(t * 30) / 30; p.rHy += 0.6 * Math.sin(q * 1.4); p.lg = 0.6 + 0.06 * Math.sin(q * 1.3);
     // "You found him.": the bow of the head; the lantern lifted to look at the old bearer's face
     p.tip += 10 * ev(t, this.S_('found') - 0.1, A('found', 'Thank') + 0.2, 0.3, 0.4);
-    const lift = ev(t, A('found', 'He') - 0.3, this.E_('found') + 0.1, 0.5, 0.5);
+    const lift = ev(t, A('found', 'Thank') - 0.3, this.E_('found') + 0.1, 0.5, 0.5);
     this.toward(p, { rHx: 12, rHy: -52, sa: -30, lean: 3, tip: -10, lg: 0.85, sl: 90 }, lift);
     // down by the sword: on one knee, his hand on the frozen grip
     const dn = ev(t, T.down - 0.3, T.stand, 0.7, 0.7), G = this.swordAt ? this.swordAt(t) : null;

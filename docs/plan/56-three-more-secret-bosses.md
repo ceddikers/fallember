@@ -210,6 +210,7 @@ screen's edge.
 | Mounted | **Heels** | The horse turns its back on one fighter and kicks with both hind legs. The fighter is knocked to the back and their next turn comes later | 1 |
 | Mounted, from half | **Rope** | She swings a rope overhead and throws the loop over one fighter. She rides the length of the stage and back with them dragged behind. Three presses on the way. A CLEAN one means the fighter digs their heels in: the rope goes tight, the horse is pulled up short, and it loses half its Wind | 3 |
 | On foot | **Drawn Cut** | She runs at one fighter with the sabre still in its sheath, draws through them, and turns the blade back on the way past | 2 |
+| On foot | **Vault** | She pulls the lance out of the ground and vaults on it: both heels, a flip back to it, and the point of it | 2 |
 | On foot | **Whistle** | Two fingers in her mouth. The horse comes from wherever it is, and she mounts at a run. The gait starts again at Canter | 0 |
 | The horse, loose | **Kick, Trample** | A back kick at whoever is nearest; a run through the row, nearest first | 1; 1 per fighter |
 | Once, at half | **The Long Ride** (ultimate) | Below | 1 + 1 per fighter + 1 |
@@ -217,8 +218,8 @@ screen's edge.
 **The Long Ride.** She turns the horse and rides away, straight toward the horizon, until she is a dot with a line
 of dust behind it. The camera stays on the party. The dot turns. She comes back the whole way at full gallop, getting
 bigger, the dust behind her as wide as the stage. First pass: the lance through one fighter. She doesn't stop.
-Second pass: the horse jumps the whole party, and its hooves clip each fielded fighter on the way over (random
-order). Third pass: she drops the reins, stands in the stirrups with the lance in both hands, and comes down the
+Second pass: the horse jumps the whole party and comes down on them three times on the way over (any order, often
+twice on one). Third pass: she drops the reins, stands in the stirrups with the lance in both hands, and comes down the
 middle at one fighter. Guard that last one CLEAN and she is thrown, whatever the gait. After it she starts each
 ride at a Canter, and the Rope joins her kit.
 
@@ -432,9 +433,9 @@ One boss at a time, each playable before the next starts. Stops for the user are
 voice each, and any change to section 1)**
 
 **The Dealer** (first: area 1 is the most finished, and his rule needs the least new engine work)
-1. Body, table, idle, aimed-at, hurt, entrance, fall. Films. **(verdict)**
-2. The pot and the Showdown with the four suits, and his plain moves. Films. **(verdict)**
-3. Two cards, face down, and Full House at half speed. **(verdict)**
+1. Body, table, idle, aimed-at, hurt, entrance, fall. Films. **(verdict)** *Approved 2026-12-20.*
+2. The pot and the Showdown with the four suits, and his plain moves. Films. **(verdict)** *Built 2026-12-20 (dealer-moves.js, dealer-fx.js, tools/dealercheck.js), accepted 2026-12-21.*
+3. Two cards, face down, and Full House at half speed. **(verdict)** *Built 2026-12-21 (dealer2-moves.js, dealer2-fx.js), verdict pending.*
 4. THE TABLE scene, the one-hand bet, the walk-away line, keeping score.
 5. Rewards: three boons, the Ace (shape shown first), the Deck. **(verdict on the sword's shape)**
 6. His theme, the AI, the lesson note, balance to the targets, the checklist.
@@ -442,20 +443,33 @@ voice each, and any change to section 1)**
 **The Outrider**
 7. Horse and rider: bodies, the three gaits as real walk, canter and gallop cycles, idle, hurt for each, entrance,
    fall, mount and dismount. This is the biggest drawing job in the plan. Films. **(verdict)**
+   **Built 2026-12-19** (`js/foes/outrider.js`), approved 2026-12-20. The dismount is in her fall; the mount is `OU_MOUNT`, used in step 9.
 8. Two targets, Wind, the gait, and the mounted moves. Films. **(verdict)**
+   **Built 2026-12-20** (`js/foes/outrider-moves.js`, `js/foes/outrider-fx.js`), approved 2026-12-20.
 9. Knocked off: the sabre moves, the loose horse, the Whistle. Films. **(verdict)**
+   **Built 2026-12-20** (`js/foes/outrider-onfoot-moves.js`, `js/foes/outrider-onfoot-fx.js`), approved 2026-12-20.
 10. The Rope and The Long Ride at half speed. **(verdict)**
+   **Built 2026-12-20** (`js/foes/outrider-ride-moves.js`, `-fx.js`, `-fx2.js`) with a new move on foot, the Vault. Approved 2026-12-20.
 11. DUST ON THE FLATS, the race, the marker stone.
+   **Built 2026-12-20** (`js/flats.js`, `js/scene-flats.js`), and she is in the game. Approved 2026-12-20 ("Start her rewards").
 12. Rewards: three boons, the Long Sabre (shape shown first), the Whistle. **(verdict)**
+   **Built 2026-12-20** (`js/outrider-gifts.js`). Second Wind is called Back in the Saddle, because a boon already has that name. The sabre's
+   shape picked 2026-12-20: "Slim, no guard" (A). The boons and the Whistle: verdict pending.
 13. Her theme, the AI, the lesson note, balance, the checklist.
+   **Built 2026-12-20.** Changed while balancing: the horse slows one step at half Wind, and out of Wind she loses a whole turn and takes 60%
+   more (was 30%). Verdict pending.
 
-**The Magistrate** (last: he needs area 3's act 2 field from plan 52 step 2, and area 3's real levels)
-14. Body, tablets, maul, idle, aimed-at, hurt, entrance, fall. Films. **(verdict)**
-15. The laws, the Sentence, and the greyed commands in the menu. His plain moves. Films. **(verdict)**
-16. Objection's pick of three, two laws a round, Final Ruling at half speed. **(verdict)**
-17. COURT IS IN SESSION, the fine and its receipt, the book.
-18. Rewards: three boons, Celestia's weapon (a sheet of shapes first), the Blank Tablet. **(verdict)**
-19. His theme, the AI, the lesson note, balance, the checklist.
+**The Magistrate** (last. Area 3's act 2 field is built, 2026-12-20: `tornedge`, so he can start)
+14. Body, tablets, maul, idle, aimed-at, hurt, entrance, fall. Films. **(verdict)** *Built and approved 2026-12-20 (js/foes/magistrate.js; "Start his laws"); films in docs/look/foes/secret56/magistrate/.*
+15. The laws, the Sentence, and the greyed commands in the menu. His plain moves. Films. **(verdict)** *Built 2026-12-20 (magistrate-moves.js, magistrate-fx.js, tools/lawcheck.js), then made harder the same day (uneven timings, MJ_BEATS), verdict pending.*
+16. Objection's pick of three, two laws a round, Final Ruling at half speed. **(verdict)** Built 2026-12-20, verdict pending (docs/changelog.md, magistrate-ruling).
+    Two laws come after the ruling, and under a quarter of his health one old law stays up beside them.
+    js/foes/magistrate2-moves.js and magistrate2-fx.js; check with `node tools/lawcheck.js`.
+17. COURT IS IN SESSION, the fine and its receipt, the book. Built 2026-12-20, verdict pending (docs/changelog.md, magistrate-court).
+    The fight is held in his room (hangcourt). Winning gives 2 Heartstones until step 18.
+18. Rewards: three boons, Celestia's weapon (a sheet of shapes first), the Blank Tablet. **(verdict)** Built 2026-12-20
+    (docs/changelog.md, magistrate-gifts): the user picked the scales, now the Fair Scales.
+19. His theme, the AI, the lesson note, balance, the checklist. Built 2026-12-20, verdict pending (docs/changelog.md, magistrate-done).
 
 **Last.** 20. All three in `js/secretbosses.js` with their icons, a whole autopilot run of each area with them in
 it, and the human-like bot through each fight.

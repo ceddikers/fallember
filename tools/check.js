@@ -8,13 +8,19 @@
 //  5. replays: the same seed and presses give the same fight;
 //  6. drops: how often each grade of item falls, plainly and with the bonuses for playing well;
 //  7. gear (v0.9.0): every recipe and effect against the data it names, what each piece gives and costs,
-//     and bot fights in four sets of gear, to show what crafting does to a fight.
+//     and bot fights in four sets of gear, to show what crafting does to a fight;
+//  8. Ash's deleted first drawing: nothing in js/ or tools/ may name it again (he is ART.heroGC, js/hero-gc.js).
 // It loads core.js, engine.js, moves.js, items.js, gear.js and glossary.js (v0.31.2: so a typo there fails here): none of them touches the page.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const root = path.join(__dirname, '..'), N = +process.argv[2] || 60;
 const ctx = { console, Math };
 vm.createContext(ctx);
 for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', ...fs.readdirSync(path.join(root, 'js', 'foes')).filter(n => n.endsWith('-moves.js')).map(n => 'foes/' + n.slice(0, -3)), 'party-moves', 'arts', 'items', 'gear', 'weapons', 'levels', 'plus/hero', 'plus/mage', 'plus/duelist', 'plus/archer', 'plus/archer-lore', 'plus/healer', 'lessons', 'glossary', 'auto', 'foetells']) vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8').replace(/^const /gm, 'var ').replace(/^let /gm, 'var '), ctx);
+// (2026-12-19) Ash's old drawing was deleted: stop at once if anything asks for it
+{ const OLD = /\bART\.hero\b|\bART\[['"]hero['"]\]|\bHERO_POSES\b|\bheroRig\b|\bheroLook\b|\bart: *['"]hero['"]/, hits = [];
+  const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(js|html)$/.test(e.name) && p !== __filename) fs.readFileSync(p, 'utf8').split('\n').forEach((l, i) => { if (OLD.test(l)) hits.push(path.relative(root, p) + ':' + (i + 1)); }); } };
+  walk(path.join(root, 'js')); walk(path.join(root, 'tools'));
+  if (hits.length) { console.log("ASH'S OLD DRAWING is named again (use ART.heroGC): " + hits.join(', ')); process.exit(1); } }
 ctx.N = N;
 vm.runInContext(`
 var out = [];

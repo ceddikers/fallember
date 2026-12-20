@@ -51,7 +51,7 @@ Object.assign(MOVES, {
     tail: [[1.3, 'idle', 0.4]], end: 1.35,
   },
   amHowl: {
-    name: 'Pyre Howl', who: 'ashmother', ranged: true, spread: 'row', mix: true, delay: 1.2, el: 'fire', plan: (F, a) => amRowPlan(F, a),
+    name: 'Pyre Howl', who: 'ashmother', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, el: 'fire', plan: (F, a) => amRowPlan(F, a),
     lead: [[0.5, 'hwLow', 0.45], [0.95, 'hwDraw', 0.4], [1.28, 'howl', 0.26, 'in']],
     blows: [1.7, 2.3, 2.9].map((at, i) => ({ at, input: 'guard', wt: 5, str: 0.45, el: 'fire', pyre: i + 1, inflict: { id: 'burn', n: 1 },
       keys: (i ? [[-0.3, 'howlD', 0.2]] : []).concat([[-0.02, 'howlH', 0.16, 'in'], [0.2, 'howl', 0.2, 'out']]) })),

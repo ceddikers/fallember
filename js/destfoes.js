@@ -106,7 +106,7 @@ Object.assign(Town, {
     uiText(KITS[lit].name.toUpperCase(), x, fy, { color: HY.hot[2], track: 1 });
     const D = destDrops(lit);
     fy += 13;
-    if (ROAD_GIVES[lit]) fy = uiWrap(lit !== 'inkmaster' ? 'Met at a road event. He gives these when you beat him.' : 'Met at a road event. She gives these when you beat her.', x, fy, tw, { color: HY.dim }) + 2;
+    if (ROAD_GIVES[lit]) fy = uiWrap('Met at a road event. ' + (lit === 'asone' ? 'They give these when you beat them.' : lit === 'inkmaster' || (typeof SECRET !== 'undefined' && Object.values(SECRET).some(q => q.kind === lit && q.her)) ? 'She gives these when you beat her.' : 'He gives these when you beat him.'), x, fy, tw, { color: HY.dim }) + 2;
     if (!D.length) { uiText('Drops no materials.', x, fy, { color: HY.dim }); return; }
     for (const id2 of D) {
       const I = ITEMS[id2], s = destGot(lit, id2);

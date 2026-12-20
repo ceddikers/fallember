@@ -305,6 +305,7 @@ function autoValue(F, u, id, cmd, t, ctx) {
   if (typeof syAuto === 'function') v += syAuto(F, u, id, m, t);          // (plan 46, the Sawyers) the same one twice; the one with the file
   if (typeof krAuto === 'function') v += krAuto(F, u, id, m, t);          // (plan 46, the Keg Runner) fire while there's powder down, water to be rid of it, a crawler with a keg in it
   if (typeof flkAuto === 'function') v += flkAuto(F, u, id, m, t);          // (plan 46, the Swarm) many small hits on the cloud, one big one on a held shape
+  if (typeof clbAuto === 'function') v += clbAuto(F, u, id, m, t);          // (plan 54) a loaded pan, lit ribs: that one first
   if (typeof wickAuto === 'function') v += wickAuto(F, u, id, m, t);          // (plan 46, the Lamplighter) a water spell puts out a flame; good effects can wait
   if (typeof toadAuto === 'function') v += toadAuto(F, u, id, m, t);          // (plan 46, the Coal Toad) with its mouth full, one hard move chokes it; a soft one only hurries it
   if (typeof stiltAuto === 'function') v += stiltAuto(F, u, id, m, t);          // (plan 46, the Stilt Walker) spells reach up there, swords break the stilts
@@ -437,6 +438,18 @@ if (!autoValue.rv2) {
     return R && u.kind === 'hero' && id === R.rem && R.remN < 3 && !t.broken ? v - 1e5 : v;
   };
   autoValue.rv2 = true;
+}
+
+// (plan 54, the rival's duel 3) His trap: a cut whose first press isn't clean is caught. Quick Slash has the fewest presses
+// to lose; a spell doesn't set it off. One Cut is left to the presses.
+if (!autoValue.rv3) {
+  const av3 = autoValue;
+  autoValue = function (F, u, id, cmd, t, ctx) {
+    const v = av3(F, u, id, cmd, t, ctx), R = t && t.kind === 'rival' && t.mem && t.mem.rv3;
+    if (!R || !R.trap || !t.stance || t.broken || v <= 0) return v;
+    const m = MOVES[id]; return id === 'quickSlash' ? v * 2.5 : m && !m.ally && (m.blows || []).some(b => b.str) ? v * 0.45 : v;
+  };
+  autoValue.rv3 = autoValue.rv2 = true;
 }
 
 // (plan 27 step 8) The nest: the one the Hunter has marked goes to the bench if someone fit can take their place (her

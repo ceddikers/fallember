@@ -120,17 +120,17 @@ ROAD_EVENTS.gunman = {
           const s = Run.s, S = gunScore(), L = [
             S.won > 1 ? { name: gunHim, text: "And I'm sitting down again! That's a proper win, that is. I thought I had you this time." }
               : { name: gunHim, text: "Well, I'm sitting down! That's a proper win, that is. I haven't lost one of those since I was twelve." },
-            { who: 'hero', mood: 'tired', text: 'Are you okay?' },
-            { name: gunHim, text: "I'm fine, it's the hat that's got a hole in it. Somebody help me up, I have to cut your notch." },
+            { who: 'hero', mood: 'tired', text: "Are you all right? I thought that one caught you in the head." },
+            { name: gunHim, text: "Just the hat. Give me a hand up, will you? I owe you a notch on that post." },
             { say: S.won > 1 ? `He cuts another notch on the left side of the post. That makes ${S.won} for you.` : 'He cuts a notch in the fence post, on the left side. The right side is for him.' },
           ];
           if (s && s.gunBow) L.push(
-            { name: gunHim, text: "You with the bow! I had a second pistol, only it never shot straight, so I made something else out of it. Try that." },
-            { who: 'archer', mood: 'surprised', text: 'You put a gun in a bow?' },
-            { name: gunHim, text: "Every sixth one kicks, so hold on to it. And take my coin, all of you. If you're about to fall and it comes up heads, you stay standing." });
+            { name: gunHim, text: "You with the bow, come try this. See that bit above the grip? Used to be the barrel of my spare pistol." },
+            { who: 'archer', mood: 'surprised', text: "Does it still fire?" },
+            { name: gunHim, text: "Every sixth shot. Mind the kick. And here's my lucky coin. If you ever go down, hope it lands heads up." });
           else L.push(
-            { name: gunHim, text: "I'm out of bows, so it's stones this time. And my coin, go on, I keep getting it back anyway." },
-            { who: 'archer', mood: 'happy', text: 'See you on the fence.' });
+            { name: gunHim, text: "Here, take these stones. And look what turned up in my pocket again. You lot keep losing this coin." },
+            { who: 'archer', mood: 'happy', text: "Keep it safe for me next time. I'll be back for another round." });
           return L;
         },
         gain: s => 'His Coin  ·  ' + (s.gunBow ? 'The Sixer  ·  +1 Heartstone' : '+2 Heartstones') },
@@ -139,8 +139,8 @@ ROAD_EVENTS.gunman = {
           gunKeep('lost'); const S = gunScore();
           return [
             { name: gunHim, text: "And down you go! No, stay there a minute, you'll only fall over again." },
-            { who: 'mage', mood: 'hurt', text: 'Is he going to rob us?' },
-            { name: gunHim, text: "Rob you? I've had a lovely time! There's water in that bucket, and it's only a bit warm." },
+            { who: 'mage', mood: 'hurt', text: "Why's he coming over here? We didn't bet any money, did we?" },
+            { name: gunHim, text: "No, no. Just bringing you some water. Sit a bit while I mark that one down." },
             { say: S.lost > 1 ? `He cuts another notch on his side of the post. That makes ${S.lost}.` : 'He takes out a knife and cuts a notch in the right side of the fence post.' },
             { who: 'hero', mood: 'tired', text: 'What did he just carve?' },
             { who: 'archer', mood: 'hurt', text: "The score. He's winning." },

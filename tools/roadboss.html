@@ -355,6 +355,7 @@
 <script src="sixshot-concept.js"></script>
 <script src="collector-concept.js"></script>
 <script src="../js/fields-ridgenight.js"></script>
+<script src="../js/fields-hillsnight.js"></script>
 <script src="onewing-concept.js"></script>
 <script src="onewing-concept2.js"></script>
 <script src="saint-concept.js"></script>
@@ -376,6 +377,11 @@
 <script src="nobody-quiet2.js"></script>
 <script src="nobody-wing.js"></script>
 <script src="nobody-wing2.js"></script>
+<script src="boss5-concept.js"></script>
+<script src="boss5b-concept.js"></script>
+<script src="boss5c-concept.js"></script>
+<script src="../js/foes/reaper.js"></script>
+<script src="reaper-design.js"></script>
 <script>
 'use strict';
 window.removeEventListener('load', boot);
@@ -383,7 +389,8 @@ Store.canWrite = false;
 window.onerror = (m, f, l) => { const e = document.createElement('pre'); e.id = 'err'; e.textContent = m + ' @' + f + ':' + l; document.body.appendChild(e); };
 const Q = new URLSearchParams(location.search), kinds = (Q.get('kinds') || 'imA').split(',');
 const keep = u => { const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = u; document.body.appendChild(pre); document.title = 'Film done'; };
-if (Q.get('sheet')) {
+if (Q.get('design')) reaperDesign(Q.get('design'), keep);          // (plan 67) the Moon Reaper's design sheet
+else if (Q.get('sheet')) {
   const Z = +Q.get('z') || 5, CW = +Q.get('cw') || 120, CH = +Q.get('ch') || 110, c = document.getElementById('sheet');
   c.width = CW * Z * kinds.length; c.height = CH * Z;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false;

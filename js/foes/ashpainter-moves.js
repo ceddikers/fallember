@@ -72,7 +72,7 @@ Object.assign(MOVES, {
     tail: [[0.5, 'apTapF', 0], [1.0, 'idle', 0.46, 'out']], end: 1.05,
   },
   apCross: {
-    name: 'Two Brushes', who: 'ashpainter', ranged: true, spread: 'row', mix: true, delay: 1, el: 'fire', plan: (F, a) => apRowPlan(F, a),
+    name: 'Two Brushes', who: 'ashpainter', ranged: true, spread: 'row', mix: true, wild: true, delay: 1, el: 'fire', plan: (F, a) => apRowPlan(F, a),
     lead: [[0.5, 'apXw', 0.46], [1.1, 'apXwH', 0.5]],
     blows: [1.55, 2.05, 2.55].map((at, i) => apRow(at, i % 2 ? [[-0.3, 'apXw2', 0.16], [-0.14, 'apX2', 0.1, 'in'], [0.04, 'apX2F', 0.18, 'out']] : [[-0.3, i ? 'apXw' : 'apXwH', 0.16], [-0.14, 'apX1', 0.1, 'in'], [0.04, 'apX1F', 0.18, 'out']], { wt: 5, str: 0.3, mag: 0.35, el: 'fire', cross: i })),
     tail: [[0.4, 'apX1F', 0], [0.95, 'idle', 0.5, 'out']], end: 1,

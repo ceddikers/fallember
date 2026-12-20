@@ -26,26 +26,26 @@ const CampNight = Object.assign(Object.create(CampScene), {
   DIR: { hero: 1, mage: -1 },
 
   LINES: [
-    { who: 'mage', mood: 'happy', text: 'Okay, so. The little one is Pip. The one that bit me doesn\'t get a name.', pre: 1.4 },
-    { who: 'hero', mood: 'neutral', text: 'They\'re duskwings.' },
+    { who: 'mage', mood: 'happy', text: "See the little one? That's Pip. The one that bit me doesn't get a name.", pre: 1.4 },
+    { who: 'hero', mood: 'neutral', text: "You know they're both duskwings, right?" },
     { who: 'mage', mood: 'pout', text: 'I know what they are. I\'m still calling it Pip.' },
-    { who: 'mage', mood: 'neutral', text: 'How long have you been up here? On your own, I mean.', pre: 0.9 },
-    { who: 'hero', mood: 'neutral', text: 'Since this morning.' },
-    { who: 'mage', mood: 'surprised', text: 'So you walk up, and hit whatever\'s in the way?' },
-    { who: 'hero', mood: 'half', text: '...Until I get there.', cps: 14 },
-    { who: 'hero', mood: 'smirk', text: 'Here.' },
+    { who: 'mage', mood: 'neutral', text: "Pip's been following me since the shrine. Have you been up this road before?", pre: 0.9 },
+    { who: 'hero', mood: 'neutral', text: "First time." },
+    { who: 'mage', mood: 'surprised', text: "How'd you learn to hit them in midair? I can barely see them." },
+    { who: 'hero', mood: 'half', text: "I watch where they're going. If I try to follow them, I miss.", cps: 14 },
+    { who: 'hero', mood: 'smirk', text: "Here. Try a little first." },
     { who: 'mage', mood: 'happy', text: 'Oh. Thank you. It\'s... hot.' },
     { who: 'hero', mood: 'half', text: 'Good?' },
     { who: 'mage', mood: 'flustered', text: 'Yes! Good. It\'s very... thick.' },
-    { who: 'mage', mood: 'neutral', text: 'Night one. Met a swordsman. He\'s going up too.', cps: 18 },
+    { who: 'mage', mood: 'neutral', text: "I should get this down before I forget. First day. Met a swordsman on his way up.", cps: 18 },
     { who: 'hero', mood: 'deadpan', text: 'You\'re writing about me.', pre: 0.5 },
-    { who: 'mage', mood: 'flustered', text: 'Only what you said. It isn\'t much. Eat yours.' },
+    { who: 'mage', mood: 'flustered', text: "Just a little bit! Don't look yet. I haven't got your face right." },
   ],
 
-  // his answer counts the times he has set out: the first time, "Since this morning."
+  // Count each departure from the Yard.
   setup() {
     const n = (typeof Bank !== 'undefined' ? Bank.runs : 0) + 1;
-    this.LINES[4].text = n <= 1 ? 'Since this morning.' : n < CN_ORD.length ? CN_ORD[n] + ' time up.' : 'Time ' + n + '.';
+    this.LINES[4].text = n <= 1 ? 'First time.' : n < CN_ORD.length ? CN_ORD[n] + ' time up.' : 'This makes ' + n + '.';
     this.S = null; this.seats = {}; this.P = {}; this.bowl = null;
     this.plan();
   },

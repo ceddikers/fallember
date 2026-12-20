@@ -513,7 +513,7 @@ function drawHud(t) {
   G.restore();
   G.save(); G.translate(0, offTop);
   {          // (v0.86.0, plan 34) the fight's name is dropped when it would run under the turn strip's TURNS label
-    const pre = App.runKind === 'lesson' || App.masterTest ? 'THE YARD' : App.runKind ? actLabel(Run.s) : 'PRACTICE', full = pre + ' · ' + FIGHTS[App.fight].name.toUpperCase();
+    const pre = App.runKind === 'lesson' ? 'THE YARD' : App.runKind ? actLabel(Run.s) : 'PRACTICE', full = pre + ' · ' + FIGHTS[App.fight].name.toUpperCase();
     const room = Math.round(AW / 2 - (26 + 7 * 24 + 4) / 2) - 6 - uiTextW('TURNS') - 14, o = { color: '#fff3d6', edge: 'line', track: 1 };
     uiText(8 + uiTextW(full, o) <= room ? full : pre, 8, 14, o);
   }
@@ -541,7 +541,7 @@ function drawHud(t) {
     const boss = F.units.find(u => u.side === 'enemy' && KITS[u.kind].boss), a = F.act;
     let text = null, k = 0, sub = null, hot = false;
     const bt = F.t - (F.intro ? F.intro.end - 0.2 : 0);          // (v0.34.0) after the opening
-    if (boss && bt >= 0 && bt < 2.6) { text = boss.name.toUpperCase(); k = bt / 2.6; sub = 'AREA 1 · THE DROWNED COURT'; }
+    if (boss && bt >= 0 && bt < 2.6) { const act = typeof ACTS !== 'undefined' && typeof Run !== 'undefined' && Run.s && ACTS[Run.s.act]; text = (KITS[boss.kind].title || boss.name).toUpperCase(); k = bt / 2.6; sub = act && act.name ? 'AREA ' + (act.area || 1) + ' · ' + act.name.toUpperCase() : null; }
     else if (a && a.move.banner && F.t - a.t0 < 2.4 && F.t - a.t0 > 0.5) {
       text = a.move.name.toUpperCase(); k = (F.t - a.t0 - 0.5) / 1.9; hot = true;
       if (a.actor.side === 'enemy' && Settings.foeTells !== false && typeof foeTell === 'function') sub = foeTell(a);          // (2026-12-10) its line of words
@@ -571,8 +571,8 @@ function drawHud(t) {
     // line; when he lies (duel 2: a.rv2call.lie), the line is the move he called, so the plate lies with him
     const lie = a && a.rv2call && a.rv2call.lie, called = a && typeof a.move.call === 'string';
     const tell = a && a.actor.side === 'enemy' && Settings.foeTells !== false && typeof foeTell === 'function' ? foeTell(a, lie || a.id) : null, hold = tell ? 2.3 : 1.5;
-    if (a && a.actor.side === 'enemy' && !a.move.banner && a.move.name && (tell || !called) && q < hold && !F.over && cutK <= 0) {
-      const boss = KITS[a.actor.kind].boss, y = (boss ? 84 : 60) + offTop, al = Math.min(1, Math.floor(q / 0.12 * 3) / 3, q > hold - 0.2 ? Math.ceil((hold - q) / 0.2 * 3) / 3 : 1);
+    if (a && a.actor.side === 'enemy' && !a.move.banner && !a.move.noName && a.move.name && (tell || !called) && q < hold && !F.over && cutK <= 0) {
+      const boss = KITS[a.actor.kind].boss || KITS[a.actor.kind].topBar, y = (boss || F.rv3 ? 84 : 60) + offTop, al = Math.min(1, Math.floor(q / 0.12 * 3) / 3, q > hold - 0.2 ? Math.ceil((hold - q) / 0.2 * 3) / 3 : 1);
       const txt = called && tell ? '' : a.move.name.toUpperCase(), lines = tell ? uiWrapLines(tell, 330) : [];
       const w = Math.max(txt ? uiTextW(txt, { track: 1 }) : 0, ...lines.map(l => uiTextW(l))) + 18, h = (txt ? 13 : 2) + lines.length * 11, ly = txt ? y + 11 : y;
       G.save(); G.globalAlpha = al;
@@ -593,10 +593,10 @@ function drawHud(t) {
       // name and health over each enemy's head: they follow it when it walks or flies over (v0.8.5 left
       // them at home), and stay on the screen
       const tg = View.toUI(v.tag.x, v.tag.y), top0 = v.art.tagFoot ? View.toUI(v.x, u.y + 11).y : Math.max(58, tg.y), cx = typeof tagClear === 'function' ? tagClear(F, u, clamp(tg.x, 36, AW - 36), top0) : clamp(tg.x, 36, AW - 36), top =v.art.tagFoot ? View.toUI(v.x, u.y + 11).y : Math.max(58, tg.y), x = cx - 28, aimed = Menu.aims(u);
-      if (KITS[u.kind].boss || u.aso) {
+      if (KITS[u.kind].boss || u.aso || KITS[u.kind].topBar) {          // (plan 56: topBar, an optional boss who rides about too much for a tag over her head)
         // (v0.25.0) a boss: its name, health, stagger and plates in one long bar under the turn strip, where
         // they can be read at a glance (it slides away with the strip when a cutscene takes the camera)
-        const BW = 240, bx = Math.round(AW / 2 - BW / 2) - (typeof UI2 !== 'undefined' ? 84 : 0), by = 44 + offTop, blink = Math.floor(t * 8) % 2;
+        const hb = KITS[u.kind].halfBar /* (plan 54: two bosses at once, side by side: 1 left, 2 right) */, BW = hb ? 112 : 240, bx = Math.round(AW / 2 - 120) - (typeof UI2 !== 'undefined' ? 84 : 0) + (hb === 2 ? 142 : 0), by = 44 + offTop, blink = Math.floor(t * 8) % 2;
         if (typeof UI2 !== 'undefined') { slab(UI.g, bx - 14, by - 14, BW + 28, 26 + (u.platesMax ? 4 : 0), 8, 'rgba(14,10,11,0.88)'); uiBox(bx - 6, by - 14, BW + 18, 1, aimed ? HY.hot[0] : HY.hot[3]); }          // (plan 40) a leaning coal slab, hot along its top
         else uiBox(bx - 3, by - 2, BW + 6, 13, 'rgba(10,6,7,0.72)');
         uiText(u.name.toUpperCase(), bx, by - 4, { color: aimed ? '#ffe08c' : HY.cream, edge: 'line', track: 1 });
@@ -604,6 +604,7 @@ function drawHud(t) {
         if (Settings.foeHp) uiText(Math.ceil(v.hpLag) + ' / ' + u.hpMax, bx + BW / 2, by - 4, { color: '#e8d8c4', edge: 'line', align: 'center' });          // (v0.86.0) the numbers, if asked for
         if (!u.aso) uiBox(bx + Math.round(BW / 2), by - 1, 1, 7, '#0a0607');          // the half mark: where it changes
         if (u.stagMax) uiBar(bx, by + 7, Math.round(BW * 0.6), 2, u.broken ? 1 : u.stag / u.stagMax, u.broken ? (blink ? '#fff6dc' : '#ffc860') : HY.hot[2]);
+        if (KITS[u.kind].bar2) KITS[u.kind].bar2(bx, by, BW, u, v, t);          // (plan 64) a boss's own gauge in the stagger's place (the Master's Guard)
         if (u.broken) uiText('BROKEN', bx + BW, by - 4, { color: blink ? '#ffe08c' : '#ffb060', edge: 'line', align: 'right', track: 1 });
         // (v0.30.1) the Marks on it and its status icons, under the stagger gauge
         if (!u.down) {
@@ -628,7 +629,7 @@ function drawHud(t) {
       } else {
         if (typeof UI2 !== 'undefined') { const pw = Math.max(74, uiTextW(u.name.toUpperCase()) + 18), px = cx - Math.round(pw / 2) - 2; slab(UI.g, px, top - 13, pw, 19 + (u.stagMax ? 4 : 0), 5, aimed ? 'rgba(40,22,18,0.92)' : 'rgba(14,10,11,0.82)'); uiBox(px + 5, top - 13, pw - 6, 1, aimed ? HY.hot[0] : HY.hot[3]); }          // (plan 40)
         uiText(typeof UI2 !== 'undefined' ? u.name.toUpperCase() : u.name, cx, top - 5, { color: aimed ? '#ffe08c' : HY.cream, edge: 'line', align: 'center' });
-        uiBar(x, top, 56, 3, u.hp / u.hpMax, HY.scarf, v.hpLag / u.hpMax);
+        uiBar(x, top, 56, 3, u.hp / u.hpMax, KITS[u.kind].barCol || HY.scarf, v.hpLag / u.hpMax);          // (plan 56: barCol, a bar that isn't health)
         // (v0.86.0) its health as a number, if asked for: right of the bar, or left of it at the screen's edge
         if (Settings.foeHp && !u.down) { const s = String(Math.ceil(v.hpLag)), past = x + 59 + uiTextW(s) > AW - 2; uiText(s, past ? x - 3 : x + 59, top - 2, { color: '#e8d8c4', edge: 'line', align: past ? 'right' : 'left' }); }
         // the stagger gauge under it, amber; full and flashing while broken
@@ -650,9 +651,9 @@ function drawHud(t) {
         }
       }
       // (v0.26.0) the duelist's Marks on it: a violet diamond each, under its gauges
-      if (u.marks > 0 && !u.down && !u.aso) for (let i = 0; i < u.marks; i++) gaugeDiamond(x + 2 + i * 7, top + 14 + (u.platesMax ? 7 : 0), i < (u.gold || 0) ? GOLD_TONES : PFX.duelist, Math.floor(t * 6 + i) % 9 === 0);
+      if (u.marks > 0 && !u.down && !u.aso && !KITS[u.kind].topBar) for (let i = 0; i < u.marks; i++) gaugeDiamond(x + 2 + i * 7, top + 14 + (u.platesMax ? 7 : 0), i < (u.gold || 0) ? GOLD_TONES : PFX.duelist, Math.floor(t * 6 + i) % 9 === 0);
       // (v0.30.1) its buffs and debuffs as icons after the Marks (Rend's Bleed, evasion, Exposed, Slow...): hover for what each does
-      if (!u.down && !u.aso) {          // (plan 50: the two as one is so tall these would lie over the party's panel; they're under its bars)
+      if (!u.down && !u.aso && !KITS[u.kind].halfBar && !KITS[u.kind].topBar) {          // (plan 50: the two as one is so tall these would lie over the party's panel; they're under its bars)
         const ry = top + 14 + (u.platesMax ? 7 : 0);
         if (u.marks > 0) Tips.add(x - 1, ry - 3, u.marks * 7 + 1, 7, marksTitle(u), marksNote(F, u), 'marks');
         statusRow(F, u, x + (u.marks > 0 ? u.marks * 7 + 3 : 0) - 1, ry);
@@ -711,7 +712,7 @@ function drawHud(t) {
   const ks = View.kinSay;
   // (plan 18, stranger) what an enemy says out loud: over it, in its colour, for a while (View.sayLines)
   if (typeof inkBenchDraw === 'function') inkBenchDraw(View, t);          // (plan 44) the Seal's blow to the bench
-  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const p = View.toUI(View.of(s.u).x, s.u.y - (ART[artOf(s.u.kind)].tall || 60) - 8), sy = p.y > 100 && p.y < 172 ? (s.plain ? Math.min(AH - 46, View.toUI(View.of(s.u).x, s.u.y + 12).y) : 174) : p.y;          /* (2026-12-12: her Echo's line goes under her feet; at 174 it ran across her face) */ const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6, up = View.sayLines.slice(0, View.sayLines.indexOf(s)).filter(o => o.u === s.u && t >= o.t0 && t < o.t0 + o.life).length; /* (2026-12-13: two at once stand one over the other, they were printed on the same spot) */ uiText(q, Math.max(hw, Math.min(AW - hw, p.x)), sy - up * 11, { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
+  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const p = View.toUI(View.of(s.u).x, s.u.y - (ART[artOf(s.u.kind)].tall || 60) - 8), sy = s.under || (p.y > 100 && p.y < 172) ? (s.plain || s.under ? Math.min(AH - 46, View.toUI(View.of(s.u).x, s.u.y + 12).y) : 174) : p.y;          /* (2026-12-12: her Echo's line goes under her feet; at 174 it ran across her face) */ const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6, up = View.sayLines.slice(0, View.sayLines.indexOf(s)).filter(o => o.u === s.u && t >= o.t0 && t < o.t0 + o.life).length; /* (2026-12-13: two at once stand one over the other, they were printed on the same spot) */ uiText(q, Math.max(hw, Math.min(AW - hw, p.x)), sy - up * 11, { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
   if (ks && t >= ks.t0 && t < ks.t0 + 2.2) { const p = View.toUI(View.of(ks.u).x, ks.u.y - (KIN_WORD[ks.u.kind] && KIN_WORD[ks.u.kind].cut ? 37 : 40)), T = KINDLE[ks.u.kind].tones; uiText('"' + ks.text + '"', p.x, p.y, { color: T[1], edge: 'line', align: 'center' }); }
   lowHpEdge(t);
   if (Menu.mode && !F.over) Menu.draw(t);
@@ -732,7 +733,7 @@ function drawHud(t) {
       popWord(UI.g, word, AW / 2 - T.tw / 2, 99, 4, age, won ? CREAM : '#9a98ae', null, { outline: INK });
     } else
     uiText(F.qsAwayEnd ? 'IT GOT AWAY' : won ? 'VICTORY' : 'DEFEATED', AW / 2, 120, { font: 'M', n: 3, color: F.qsAwayEnd ? '#c8d4e4' : won ? '#ffc062' : '#e8503a', edge: 'line', align: 'center', track: 3, cut: true });
-    uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won || App.masterTest || (Run.s && (Run.s.duel || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : 'back to the map']], AW / 2, typeof UI2 !== 'undefined' ? 156 : 144);
+    uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won || (Run.s && (Run.s.duel || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : 'back to the map']], AW / 2, typeof UI2 !== 'undefined' ? 156 : 144);
     // (v0.44.0) lore the archer learned in this fight: its name in her green, and what she makes of it
     if (won && F.loreNew && F.loreNew.length && App.wall > App.overAt + 1.4) {
       if (!F.loreSaid) { F.loreSaid = true; Sfx.play('ui'); }
@@ -1115,11 +1116,16 @@ function unitStatuses(F, u) {
   if (typeof syStatuses === 'function') syStatuses(F, u, add);          // (plan 46, the Sawyers) whose grip is going, who is winding up, who has the file
   if (typeof krStatuses === 'function') krStatuses(F, u, add);          // (plan 46, the Keg Runner) kegs left, powder on the floor, a crawler that ate one
   if (typeof flkStatuses === 'function') flkStatuses(F, u, add);          // (plan 46, the Swarm) a cloud, a shape or scattered; the dark; the ring round a moth
+  if (typeof clbStatuses === 'function') clbStatuses(F, u, add);          // (plan 54) embers in a pan, ribs alight
   if (typeof wickStatuses === 'function') wickStatuses(F, u, add);          // (plan 46, the Lamplighter) the flames on his pole; a lit moth
   if (typeof toadStatuses === 'function') toadStatuses(F, u, add);          // (plan 46, the Coal Toad) what's in its mouth; hiccups
   if (typeof stiltStatuses === 'function') stiltStatuses(F, u, add);          // (plan 46, the Stilt Walker) how many stilts, and how whole this one is
   if (typeof hmailStatuses === 'function') hmailStatuses(F, u, add);          // (plan 46, the Hollow Mail) its smoke, and who has its armour on
   if (typeof strdStatuses === 'function') strdStatuses(F, u, add);          // (plan 46, the Strider) how frightened it is
+  if (typeof mrpStatuses === 'function') mrpStatuses(F, u, add);          // (plan 67, the Moon Reaper) the wheat at a fighter's feet
+  if (typeof giftStatuses === 'function') giftStatuses(F, u, add);          // (plan 56, the Outrider's boons) Spur, Running Start
+  if (typeof sheafStatuses === 'function') sheafStatuses(F, u, add);          // (the Sheaf of Moonwheat) how many the next heal counts
+  if (typeof thdStatuses === 'function') thdStatuses(F, u, add);          // (plan 66, the Giant in Chains) how many chains hold, how many are broken
   if (typeof cnrStatuses === 'function') cnrStatuses(F, u, add);          // (plan 46, the Cairn) how many stones high
   if (typeof dmanStatuses === 'function') dmanStatuses(F, u, add);          // (plan 46, the Doorman) how far open his door is
   if (typeof whStatuses === 'function') whStatuses(F, u, add);          // (plan 30, Ember Whelp) its hot throat, its hiccups
@@ -1332,7 +1338,7 @@ function drawStrip(t) {
     for (let j = -1; j <= s; j++) uiBox(x + Math.round(lean * (1 - j / s)) - 1, yy + j, s + 2, 1, '#0a0607');
     g.save(); g.beginPath(); g.moveTo(x + lean, yy); g.lineTo(x + lean + s, yy); g.lineTo(x + s, yy + s); g.lineTo(x, yy + s); g.closePath(); g.clip();
     uiBox(x, yy, s + lean, s, hero ? '#2a1418' : '#181213');
-    Portraits.draw(u, x + Math.round(lean / 2), yy, s);
+    if (u.dlStrip) dlStripDraw(x + Math.round(lean / 2), yy, s); else Portraits.draw(u, x + Math.round(lean / 2), yy, s);          // (plan 56, the Dealer) the Showdown's own card
     // the flash on landing: the card goes white twice, then keeps a slow glow
     if (mine && fq >= 0 && fq < 0.34 && Math.floor(fq * 12) % 2 === 0) { g.globalAlpha = 0.8; uiBox(x, yy, s + lean, s, '#fff6dc'); g.globalAlpha = 1; }
     if (pq < 0.12) { g.globalAlpha = 0.7 * (1 - pq / 0.12); uiBox(x, yy, s + lean, s, '#ffffff'); g.globalAlpha = 1; }
@@ -1381,7 +1387,7 @@ function drawStrip(t) {
   const words = pushedW || (later ? (gave ? `Enemies get ${gave} more turn${gave === 1 ? '' : 's'} before yours` : 'Your next turn comes later') : sooner ? 'Your next turn comes sooner' : sc.n < 3 ? 'Next turn stays put. The one after comes sooner' : sc.n > 3 ? 'Next turn stays put. The one after comes later' : 'Your next turn stays where it is');
   // (v0.83.0) on a small slab of its own, like every other line of the interface (it floated on the sky, outlined)
   // (v0.87.3, the user: "we dont need that HEAVY thing - its obvious from just seeing it") just the sentence, centred under the strip
-  const ww = uiTextW(words), sw = ww + 22, sx = Math.round(AW / 2 - sw / 2), wy = ay + (pushSet.size ? 10 : 4);
+  const ww = uiTextW(words), sw = ww + 22, sx = Math.round(AW / 2 - sw / 2), wy = Math.max(ay + (pushSet.size ? 10 : 4), typeof App !== 'undefined' && App.F && App.F.units.some(u => u.side === 'enemy' && !u.down && (KITS[u.kind].boss || KITS[u.kind].topBar)) ? 64 : 0);          // (under a boss's long bar, which used to cover it)
   uiSlab(sx, wy, sw, 14, { lean: 6, hot: 'dull' });
   uiText(words, AW / 2, wy + 10, { color: HY.cream, align: 'center' });
   if (pushSet.size) uiText('a miss leaves it here', x0 + B + gap - 2, y + 35, { color: HY.dim, edge: 'line', align: 'right' });
@@ -1415,7 +1421,7 @@ const Menu = {
       .concat(K0.lore ? [{ id: 'lore', label: 'Lore', note: String(K0.lore.length), lore: true }] : [])          // (v0.86.0, plan 34: the count known, not out of how many)          // (v0.61.0: her Lore, under Skills)
       .concat([{ id: 'back', label: 'Back' }]);
     // (v0.61.0) More: everything that isn't a fight move
-    if (this.mode === 'more') return (App.F.bench && App.F.bench.length ? [{ id: 'swap', label: 'Swap' }] : []).concat([{ id: 'brace', label: 'Brace', move: MOVES.brace }, { id: 'analyze', label: 'Analyze' }])          // (v0.86.0, plan 34) Swap only once someone is on the bench
+    if (this.mode === 'more') return (App.F.bench && App.F.bench.length ? [{ id: 'swap', label: 'Swap' }] : []).concat(App.F.mods.whistle ? [{ id: 'whistle', label: 'Whistle', move: MOVES[whistleMove(this.hero())] }] : []).concat([{ id: 'brace', label: 'Brace', move: MOVES.brace }, { id: 'analyze', label: 'Analyze' }])          // (v0.86.0, plan 34) Swap only once someone is on the bench
       .concat(autoOpen() ? [{ id: 'auto', label: 'Auto' }] : []).concat([{ id: 'back', label: 'Back' }]);
     // (v0.38.0) the swap: first who comes in from the bench, then who leaves the stage
     const F = App.F, hpOf = u => (u.down ? 'DOWN' : u.hp + ' / ' + u.hpMax);
@@ -1534,6 +1540,7 @@ const Menu = {
     if (c.id === 'items') return POUCH_ORDER.some(id => this.itemOk(id));
     if (c.id === 'swap') return !!(App.F.bench && App.F.bench.length) && (!App.F.canSwap || App.F.canSwap());          // (one swap a turn)
     if (c.id === 'in') return !c.u.down;          // (v0.38.0) the fallen can't come in
+    if (c.id === 'whistle') return whistleOk(App.F);          // (plan 56) Her Whistle, once a fight
     const u = App.F.turn, m = c.move; if (!m) return true;
     if (u && u.bare && m.markBuild) return false;                            // (v0.27.0) unmasked: no Marks
     if (u && c.cmd !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return false;          // (v0.31.0) Silence
@@ -1547,6 +1554,7 @@ const Menu = {
     const u = App.F.turn, m = c && c.move;
     if (c && !this.can(c)) {          // (v0.48.0) the rows that aren't moves
       if (c.id === 'swap') return App.F.bench && App.F.bench.length ? 'Swap: one swap a turn. You already swapped this turn' : 'Swap: no one is on the bench';
+      if (c.id === 'whistle') return 'Whistle: already used this fight';
       if (c.id === 'items') return this.pouchLeft() ? 'Item: none of them would help anyone right now' : 'Item: the pouch is empty. Fights drop more';
       if (c.id === 'item') return c.n ? (POUCH[c.item].raise ? 'No one has fallen' : 'No one it can help right now') : 'None left. Fights drop more';
     }
@@ -1603,6 +1611,7 @@ const Menu = {
     }
     if (c.id === 'out') { this.doSwap(c.u); return; }
     if (c.id === 'back') { this.back(); return; }
+    if (c.id === 'whistle') { if (this.can(c) && F.choose({ cmd: 'whistle' })) { Sfx.play('ui'); this.mode = null; } else { Sfx.play('deny'); this.denyT = UIA.now(); } return; }
     if (c.id === 'brace') { if (F.choose({ cmd: 'brace' })) { Sfx.play('ui'); this.mode = null; } return; }
     if (c.id === 'auto') { App.auto = true; App.autoAt = null; Sfx.play('ui'); this.mode = null; return; }          // (v0.33.0)
     if (c.id === 'analyze') {
@@ -1681,7 +1690,7 @@ const Menu = {
   // The enemy (or ally, for a mend) nearest the cursor, where the camera shows it; -1 if none is close.
   foeAt(x, y) {
     let best = -1, bd = 1e9;
-    this.foes().forEach((u, i) => { const s = View.toUI(u.x, u.y - 24), d = Math.hypot(x - s.x, (y - s.y) * 0.8); if (d < bd) { bd = d; best = i; } });
+    this.foes().forEach((u, i) => { const s = View.toUI(u.x, u.y - (u.pickY || KITS[u.kind].pickY || 24)), d = Math.hypot(x - s.x, (y - s.y) * 0.8); if (d < bd) { bd = d; best = i; } });
     return bd < 56 ? best : -1;
   },
   rowAt(x, y) { if (this.mode === 'main') return this.cells().findIndex(([cx, cy, cw, ch]) => x >= cx && x < cx + cw && y >= cy && y < cy + ch); const b = this.box(), i = Math.floor((y - b.y - 6) / 14); return x >= b.x && x <= b.x + b.w && i >= 0 && i < b.n ? i : -1; },
@@ -1714,6 +1723,7 @@ const Menu = {
     if (this.mode === 'lore' && c.move) return 'From the ' + LORE[c.from].name + '. ' + c.move.hint;          // (v0.32.0: what stops it, in place of what it does)
     if (this.mode === 'items') return c.id === 'back' ? 'Back to the commands' : POUCH[c.item].name + ': ' + POUCH[c.item].hint + ' No press. Quick';
     if (c.id === 'items') return 'Items: use something from the pouch on one of the party. No press';
+    if (c.id === 'whistle') return 'Whistle: her horse runs down every enemy and pushes their turns back. Once a fight';
     if (c.id === 'more') return 'More: Swap, Brace and Analyze';
     if (this.mode === 'more' && c.id === 'back') return 'Back to the commands';
     if (this.mode === 'swap') return c.id === 'back' ? 'Back to the commands' : c.u.down ? 'Down: they can\'t fight right now' : 'Swap: ' + c.u.name + ' comes in from the bench';
@@ -2434,7 +2444,7 @@ function boot() {
       else if (App.screen === 'town') Town.key(e.code);
       else if (e.code === 'Escape' && !(RunUI.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) ) {          // (2026-12-10: Escape is always Options; Shift goes back)
         Options.open = true; Sfx.play('ui'); }          // (v0.45.0: at the fire, Escape skips the talk)
-      else if (RunUI.mode === 'map' && (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3' || e.code === 'Digit4') && practiceOK(FIGHT_ORDER[+e.code.slice(5) - 1])) { App.fight = FIGHT_ORDER[+e.code.slice(5) - 1]; App.backTo = 'run'; newFight(); }
+      // (2026-12-19) 1 to 4 no longer start a practice fight from the map: practice is the Yard's (js/town.js)
       else if (stopCardBusy()) return;          // (v0.86.1) a stop's card still up: a press would choose on the screen behind it
       else RunUI.key(e.code);
       return;

@@ -305,9 +305,13 @@ const GLOSS_KNOW = {
   marks: () => glossTaught('duelist'), finishers: () => glossTaught('duelist'), steady: () => glossTaught('archer'), resonance: () => glossTaught('healer'),
 };
 // The new ones, one at a time, as a small note: "Burn added to the Glossary"
+// (2026-12-20, the user: "every single new debuff being added to the glossary with a popup is a bit much - maybe just
+// important debuffs that arent boss specific") Only these are noted on screen: the bad effects many enemies share.
+// Everything else still goes into the Glossary (with its NEW tag there), without a note
+const GLOSS_LOUD = new Set(['bleed', 'poison', 'burn', 'sleep', 'stun', 'frozen', 'paralyze', 'blind', 'silence', 'confused', 'weak', 'vuln', 'slow', 'doom']);
 const GlossNote = {
   q: [], cur: null, t0: 0, last: 0,
-  add(id) { if (!this.q.includes(id) && (!this.cur || this.cur !== id)) this.q.push(id); },
+  add(id) { if (!GLOSS_LOUD.has(id)) return; if (!this.q.includes(id) && (!this.cur || this.cur !== id)) this.q.push(id); },
   // the rules are looked at twice a second; anything newly met is added and noted
   scan(now) {
     if (now - this.last < 0.5 || typeof Bank === 'undefined' || !Bank.story) return; this.last = now;

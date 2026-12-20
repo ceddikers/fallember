@@ -238,6 +238,10 @@ const KIT = {
     half: { odaiko: '9...........7.....', bdrum: '9.................', snare: '........9.........', taiko: '....3.......5.5.5.' },
     pulse: { odaiko: '7.......5.........', taiko: '............3.4.4.' },
   },
+  20: {          // (2026-12-20) five beats, three and two (js/songs/edge.js)
+    drive: { taiko: '9.5.7.5.9.5.9.5.7.5.', odaiko: '9...........9.......', snare: '....8.......8...8.3.', bdrum: '9.....8.....9.......' },
+    light: { taiko: '7...4...5...6...4.4.', snare: '....5...........5...', odaiko: '7...........5.......' },
+  },
   14: { light: { taiko: '7...4...6..4..', snare: '........5.....', odaiko: '7.............' }, half: { odaiko: '9.......7.....', bdrum: '9.............', snare: '........9.....', taiko: '....4.....5.5.' }, pulse: { odaiko: '7.......5.....', taiko: '....3.....3.4.' }, drive: { taiko: '9.5.7.9.5.7.55', odaiko: '9.....9...7...', snare: '......8.....8.', bdrum: '9.....8.......' }, march: { taiko: '9.5.7.9.5.7.55', odaiko: '9.....9...7...', snare: '6.6.6.8.6.6.66', bdrum: '9.....8.......' } },
 };
 // the last bl steps of a bar of sixteen, or sixteen with more put in front

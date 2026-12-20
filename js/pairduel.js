@@ -248,37 +248,35 @@ PAIR_MOVES['hero+duelist'] = 'crossfire';
 // bend the legs here. A second root lift would pull the hand off its catch.
 if (typeof GCH !== 'undefined' && typeof ART !== 'undefined' && ART.duelist) (function crossfirePoses() {
   const P = GCH.poses, D = ART.duelist.poses;
-  const ash = (name, like, ...marks) => {
+  const ash = (name, ...marks) => {
     P[name] = gcFlat(ashPose(...marks), { adv: 1, bk: 0, dz: 0 });
-    HERO_POSES[name] = Object.assign({}, HERO_POSES[like], { adv: 1, air: 0 });
   };
   // A short check after each tag, then step into the next one.
-  ash('cfCheck', 'settle', [2, 10, 3], [13, -8], [17, 5, 69], [-0.35, 0.46], 0.1);
-  ash('cfWind', 'cwLow', [-7, 6, 3], [7, -12], [-16, 7, 65], [-2.95, 0.16], 1.12, [16, -10, 71]);
-  ash('cfWheel', 'cwCut', [7, 8, 7], [15, -7], [33, 4, 66], [-0.09, 0.04], -0.64, [-7, -8, 76]);
-  ash('cfCarry', 'cwCutF', [8, 10, 1], [14, -6, 0, 6], [10, 11, 89], [0.6, 0.58], -1.06, [0, -9, 55]);
+  ash('cfCheck', [2, 10, 3], [13, -8], [17, 5, 69], [-0.35, 0.46], 0.1);
+  ash('cfWind', [-7, 6, 3], [7, -12], [-16, 7, 65], [-2.95, 0.16], 1.12, [16, -10, 71]);
+  ash('cfWheel', [7, 8, 7], [15, -7], [33, 4, 66], [-0.09, 0.04], -0.64, [-7, -8, 76]);
+  ash('cfCarry', [8, 10, 1], [14, -6, 0, 6], [10, 11, 89], [0.6, 0.58], -1.06, [0, -9, 55]);
   // Turn through the back view without flipping the whole sprite every few frames.
   for (const [name, base, spin] of [['cfThrough', 'cfCarry', 0.8], ['cfPivot', 'cfWheel', Math.PI],
     ['cfSpin', 'cfWheel', 2 * Math.PI], ['cfAround', 'cfCarry', 2 * Math.PI + 0.8],
     ['cfTurn', 'cfWheel', 3 * Math.PI], ['cfFinish', 'cfWheel', 4 * Math.PI]]) {
     P[name] = Object.assign({}, P[base], { spin });
-    HERO_POSES[name] = HERO_POSES[base];
   }
   // On the pass he opens the free arm, then the weight of the empty
   // hand carries him low. Keep both hands empty for the run back.
-  ash('cfPassLoad', 'gatherA', [-6, 9, -4], [6, -11, 5], [-14, 8, 93], [0, 2.65], 0.85, [13, -7, 68]);
-  ash('cfPass', 'cutA', [7, 12, 5], [15, -6, 0, 3], [31, 5, 91], [0, 0.69], -0.62, [-5, -10, 68]);
-  ash('cfRelease', 'followA', [10, 7, 10], [15, -5, 0, 3], [30, 4, 63], [0, 0.03], -0.88, [1, -13, 88]);
-  ash('cfWatch', 'settle', [2, 12, 2], [11, -9], [11, 6, 56], [0, 0.32], 0.26, [6, -9, 58]);
-  ash('cfSprint', 'dash', [3, 8, 10], [9, -12, 6, 4], [-3, 9, 55], [0, 0], 0.62, [20, -8, 84]);
-  ash('cfSpring', 'reLow', [-3, 5, 9], [10, -10], [-8, 6, 62], [0, 0.5], 0.55, [1, -13, 50]);
-  ash('cfFly', 'reUp', [3, 14, 1], [13, -10, 12, 2], [20, 6, 103], [0, 0.93], -0.5, [-9, -11, 56]);
-  ash('cfReach', 'reApex', [1, 12, 4], [11, -11, 12, 7], [23, 5, 94], [0, 1.2], -0.62, [3, -11, 64]);
-  ash('cfGrab', 'ulCall2', [1, 13, 1], [11, -10, 12, 4], [28, 5, 100], [0, 1.22], -0.21, [10, -8, 83]);
-  ash('cfCrown', 'ulCoil', [-4, 10, -7], [8, -14, 11, 9], [-15, 4, 110], [0, 3.24], 0.54);
-  ash('cfFall', 'ulSlam', [7, 10, 9], [15, -6, 0, 4], [33, 3, 82], [0, -0.36], -0.28);
-  ash('cfKnee', 'ulSlamF', [9, 4, 12], [15, -6, 0, 2], [29, 3, 69], [-0.08, -0.29], -0.56);
-  ash('cfRecover', 'settle', [6, 7, 6], [15, -6], [21, 4, 70], [-0.26, -0.28], -0.28);
+  ash('cfPassLoad', [-6, 9, -4], [6, -11, 5], [-14, 8, 93], [0, 2.65], 0.85, [13, -7, 68]);
+  ash('cfPass', [7, 12, 5], [15, -6, 0, 3], [31, 5, 91], [0, 0.69], -0.62, [-5, -10, 68]);
+  ash('cfRelease', [10, 7, 10], [15, -5, 0, 3], [30, 4, 63], [0, 0.03], -0.88, [1, -13, 88]);
+  ash('cfWatch', [2, 12, 2], [11, -9], [11, 6, 56], [0, 0.32], 0.26, [6, -9, 58]);
+  ash('cfSprint', [3, 8, 10], [9, -12, 6, 4], [-3, 9, 55], [0, 0], 0.62, [20, -8, 84]);
+  ash('cfSpring', [-3, 5, 9], [10, -10], [-8, 6, 62], [0, 0.5], 0.55, [1, -13, 50]);
+  ash('cfFly', [3, 14, 1], [13, -10, 12, 2], [20, 6, 103], [0, 0.93], -0.5, [-9, -11, 56]);
+  ash('cfReach', [1, 12, 4], [11, -11, 12, 7], [23, 5, 94], [0, 1.2], -0.62, [3, -11, 64]);
+  ash('cfGrab', [1, 13, 1], [11, -10, 12, 4], [28, 5, 100], [0, 1.22], -0.21, [10, -8, 83]);
+  ash('cfCrown', [-4, 10, -7], [8, -14, 11, 9], [-15, 4, 110], [0, 3.24], 0.54);
+  ash('cfFall', [7, 10, 9], [15, -6, 0, 4], [33, 3, 82], [0, -0.36], -0.28);
+  ash('cfKnee', [9, 4, 12], [15, -6, 0, 2], [29, 3, 69], [-0.08, -0.29], -0.56);
+  ash('cfRecover', [6, 7, 6], [15, -6], [21, 4, 70], [-0.26, -0.28], -0.28);
 
   // Simon's stance [front, rear, drop, lean, head, front lift, rear lift].
   // Each arm is [elbow x/y, hand x/y, angle in degrees]. The far arm is

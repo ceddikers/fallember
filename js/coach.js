@@ -129,7 +129,7 @@ const COACH = {
   // that" after the hero hits it and the damage is very low. It starts at the next menu after a party member's sword or
   // fist hit lands on plates (View.plateHit). A page can have its own face.
   plates: { who: 'mage', face: 'surprised', title: 'PLATES', urgent: true, pages: [
-    { say: 'Oh! That barely scratched it! Okay, so, look at its back.', face: 'surprised' },
+    { say: 'That barely scratched it! Hang on, look at its back.', face: 'surprised' },
     { say: 'See the gray squares by its HP bar? Those are its plates. The number says how much they stop.', at: 'boss', face: 'neutral' },
     { say: 'Plates take the same amount off every weapon hit. Magic goes right through them, though.', at: 'boss', face: 'determined' },
     { say: 'And my Frost Lance can crack plates right off! Clean keys crack more. Let me hit it!', face: 'casting' },
@@ -154,6 +154,41 @@ const COACH = {
     { say: "Um, that ink is still wet. When she stamps her seal, all of it goes off!", face: 'worried' },
     { say: 'My water spells wash it off everyone. No misses, though!', face: 'determined' },
     { say: 'Or block one of her hits CLEAN, and you cut one of yours. Watch for the red seal in her hand. She stamps it on her next turn!', at: 'foe:inkmaster', face: 'neutral' },
+  ] },
+  // (plan 66, the Storm Drummer) the first drum he lights
+  thdDrums: { who: 'archer', face: 'neutral', title: 'FIVE DRUMS', urgent: true, pages: [
+    { say: "He lit a drum. Every hit that gets through lights one, and he hits harder for each.", at: 'foe:drummer' },
+    "When all five are lit he plays Five Thunders on everybody.",
+    "A CLEAN block puts a drum out. Break him and they all go out.",
+  ] },
+  // (plan 54, the rival's third duel) the bridge, at the first menu; his trap, the first time he sets one
+  bridgeGround: { who: 'archer', face: 'neutral', title: 'THE BRIDGE', urgent: true, pages: [
+    "He's going to push you back down the bridge. Every hit you don't block costs you some.",
+    "The lanterns at the top show how much is left behind you. Run out and you're off the end.",
+    'All CLEAN on a string pushes him back. So does filling his stagger bar.',
+  ] },
+  rivalTrap: { who: 'duelist', face: 'neutral', title: 'THE TRAP', urgent: true, pages: [
+    { say: 'See his free hand? It\'s on the scabbard. That pose is a trap.', at: 'foe:rival' },
+    'Your first press has to be CLEAN, or he catches your sword and hits back twice. Get it CLEAN and you go right through him.',
+    'Quick Slash is safest, since it has the fewest presses. Spells don\'t set it off.',
+  ] },
+  // (plan 67, the Moon Reaper) the first wheat she plants
+  mrpWheat: { who: 'archer', face: 'neutral', title: 'WHEAT', urgent: true, pages: [
+    { say: "She planted wheat on you! It grows every time her turn comes. Seed, sprout, ripe.", at: 'foe:reaper' },
+    "When it's grown she cuts it, and whoever is standing in it. No wheat, and the cut misses you.",
+    "Land a CLEAN hit on her and your own wheat gets shorter. Block her CLEAN and she can't plant any.",
+  ] },
+  // (plan 56, the Outrider) the first time the horse speeds up
+  ouHorse: { who: 'archer', face: 'neutral', title: 'THE HORSE', urgent: true, pages: [
+    { say: 'Her horse just sped up. It does that every turn, and she hits harder each time.', at: 'foe:outrider' },
+    { say: "You can hit the horse. It won't hurt her, but the horse gets tired and slows down. Wear it right out and she has to stop.", at: 'foe:outhorse' },
+    'Or wait until it gallops and block the lance CLEAN. That knocks her off!',
+  ] },
+  // (plan 56, the Magistrate) the first law over the stage
+  mjLaws: { who: 'duelist', face: 'neutral', title: 'THE LAW', urgent: true, pages: [
+    { say: "That's a law, up there. It's only for this round, and he has to keep it too.", at: 'mjlaw' },
+    "You can still break it. The move works, but then he comes straight for whoever did it.",
+    "Block that CLEAN and the law cracks, and he can't use it again in this fight. Miss it and they lose their next turn.",
   ] },
   // (plan 44, Six-Shot) the first time he has to load, with the archer along
   cylinder: { who: 'archer', face: 'grin', title: 'SIX ROUNDS', urgent: true, pages: [
@@ -233,10 +268,11 @@ function coachRect(at) {
   if (!at) return null;
   const [k, p] = at.split(':');
   if (k === 'menuBox') { if (Menu.mode !== 'main') return null; const b = Menu.box(); return [b.x, b.y, b.w, b.h]; }
-  if (k === 'menu') return Menu.cellOf(p);
+  if (k === 'menu') return App.F && App.F.turn && Menu.mode ? Menu.cellOf(p) : null;          // (with auto on, a tip can open between turns, when there is no menu)
   if (k === 'lv') return typeof LevelShow !== 'undefined' && LevelShow.on ? LevelShow.rect(p) : null;
   if (k === 'boss') { const F = App.F; if (!F || !F.units.some(u => u.side === 'enemy' && !u.down && KITS[u.kind].boss)) return null; const BW = 240, bx = Math.round(AW / 2 - BW / 2) - (typeof UI2 !== 'undefined' ? 84 : 0); return [bx - 3, 30, BW + 6, 32]; }          // (v0.86.0) the boss's bar: health, stagger, plates
   if (k === 'cyl') { const u = App.F && App.F.units.find(q => q.kind === p && !q.down && q.cyl), v = u && View.of(u); return (v && v.sxCyl && v.sxCyl.box) || null; }          // (plan 44) Six-Shot's six rounds
+  if (k === 'mjlaw') return App.F && App.F.mjLaws && App.F.mjLaws.length && typeof mjLawBox === 'function' ? mjLawBox(App.F) : null;          // (plan 56) the law hung over the stage
   // (plan 27) foe:KIND, the first one of that kind standing: a box round its body
   if (k === 'foe') { const F = App.F, u = F && F.units.find(q => q.side === 'enemy' && !q.down && (KITS[q.kind].art === p || q.kind === p)); if (!u) return null; const a = View.toUI(u.x, u.y - 52), b = View.toUI(u.x, u.y + 2); const h = Math.max(30, b.y - a.y), w = Math.round(h * 0.8); return [Math.round(a.x - w / 2), Math.round(a.y), w, Math.round(h)]; }
   if (k === 'party' || k === 'gauge' || k === 'ring') {
@@ -261,7 +297,7 @@ function coachRect(at) {
 // (2026-12-10, later) the user: "i think important, new mechanics, still open". So these open on their own: the first
 // fight's commands and timing, each new member's way of fighting (ROSTER, below), the boss tricks a fight can't be won
 // without (plates, the lit blade, hot iron), a road boss's own rule (wet ink, the six rounds), the ultimate, and the bench. The rest are offered by the note.
-const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder', 'openHand', 'openSword', 'saiHalo', 'twoSides', 'lvWheel', 'lvRisk']);
+const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder', 'thdDrums', 'mrpWheat', 'ouHorse', 'mjLaws', 'openHand', 'bridgeGround', 'rivalTrap', 'openSword', 'saiHalo', 'twoSides', 'lvWheel', 'lvRisk']);
 const TIP_LIFE = 6, TIP_GAP = 45;
 const Coach = {
   on: null,          // { id, i, t0, f0, pages }
@@ -333,6 +369,11 @@ const Coach = {
       if (F.odOn && KITS[T.kind].ult && T.od >= OD_MAX && go('ultReady')) return;          // (v0.62.0)
       { const has = k => F.units.concat(F.bench || []).some(q => q.kind === k);          // (plan 27 step 6) Static, then its throw-back
         if (F.def && F.def.rule === 'static' && F.units.some(q => q.side === 'hero' && q.static > 0) && has('archer') && go('static')) return;
+        { const r3 = typeof rv3In === 'function' && rv3In(F); if (r3 && !r3.down && ((r3.mem.rv3.trap && r3.stance && go('rivalTrap')) || go('bridgeGround'))) return; }          // (plan 54; he may fight alone, so whoever talks is at the rail)
+        if (F.units.some(q => q.kind === 'drummer' && !q.down && q.thdLit) && has('archer') && go('thdDrums')) return;          // (plan 66)
+        if (F.units.some(q => q.side === 'hero' && q.mrpW) && has('archer') && go('mrpWheat')) return;          // (plan 67)
+        if (F.units.some(q => q.kind === 'outrider' && !q.down && !q.foot && !q.winded && q.gait > 0) && has('archer') && go('ouHorse')) return;          // (plan 56)
+        if (F.mjLaws && F.mjLaws.length && F.units.some(q => q.kind === 'magistrate' && !q.down) && has('duelist') && go('mjLaws')) return;          // (plan 56)
         if (F.units.some(q => q.side === 'hero' && q.ink && q.ink.length) && F.units.some(q => q.side === 'enemy' && !q.down && KITS[q.kind].ink) && has('mage') && go('wetInk')) return;          // (plan 44)
         if (F.units.some(q => q.side === 'enemy' && !q.down && q.cyl && q.cyl.open) && has('archer') && go('cylinder')) return;          // (plan 44)
         if (F.units.some(q => q.side === 'enemy' && !q.down && q.mem && q.mem.cqOpenHand) && has('duelist') && go('openHand')) return;          // (plan 45)

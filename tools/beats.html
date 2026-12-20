@@ -19,13 +19,274 @@ Windows: <select id="win"><option>strict</option><option selected>normal</option
 <div id="out"></div>
 <script src="../js/core.js"></script>
 <script src="../js/pix.js"></script>
+<script src="../js/gc/hunter.js"></script>
+<script src="../js/lens.js"></script>
+<script src="../js/names.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/uikit.js"></script>
+<script src="../js/portraits-data.js"></script>
+<script src="../js/portraits-bust.js"></script>
+<script src="../js/art2-data.js"></script>
+<script src="../js/logo-data.js"></script>
+<script src="../js/portraits.js"></script>
+<script src="../js/sfx.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/skillfx.js"></script>
 <script src="../js/engine.js"></script>
 <script src="../js/moves.js"></script>
+<script src="../js/items.js"></script>
+<script src="../js/gear.js"></script>
+<script src="../js/weapons.js"></script>
+<script src="../js/weapons-ash.js"></script>
+<script src="../js/run.js"></script>
+<script src="../js/itemicons.js"></script>
+<script src="../js/runmap.js"></script>
+<script src="../js/boonicons.js"></script>
+<script src="../js/town.js"></script>
+<script src="../js/street.js"></script>
+<script src="../js/keepers.js"></script>
 <script src="../js/puppet.js"></script>
 <script src="../js/hero.js"></script>
+<script src="../js/hero-gc.js"></script>
+<script src="../js/mage.js"></script>
+<script src="../js/magefx.js"></script>
+<script src="../js/cast.js"></script>
+<script src="../js/duelist.js"></script>
+<script src="../js/archer.js"></script>
+<script src="../js/healer.js"></script>
+<script src="../js/partyfx.js"></script>
+<script src="../js/victory.js"></script>
 <script src="../js/golem.js"></script>
 <script src="../js/tusker.js"></script>
 <script src="../js/duskwing.js"></script>
+<script src="../js/monsters-gc.js"></script>
+<script src="../js/wyvern.js"></script>
+<script src="../js/nums.js"></script>
+<script src="../js/party-moves.js"></script>
+<script src="../js/arts.js"></script>
+<script src="../js/levels.js"></script>
+<script src="../js/plus/hero.js"></script>
+<script src="../js/plus/mage.js"></script>
+<script src="../js/plus/duelist.js"></script>
+<script src="../js/plus/archer.js"></script>
+<script src="../js/plus/archer-lore.js"></script>
+<script src="../js/plus/healer.js"></script>
+<script src="../js/view.js"></script>
+<script src="../js/echofx.js"></script>
+<script src="../js/glossary.js"></script>
+<script src="../js/ui2-town.js"></script>
+<script src="../js/ui2-gear.js"></script>
+<script src="../js/ui2-craft.js"></script>
+<script src="../js/ui2-run.js"></script>
+<script src="../js/ui2-fight.js"></script>
+<script src="../js/ui2-words.js"></script>
+<script src="../js/shellbeast-moves.js"></script>
+<script src="../js/shellbeast.js"></script>
+<script src="../js/act2.js"></script>
+<script src="../js/foes/hunter-moves.js"></script>
+<script src="../js/foes/hunter.js"></script>
+<script src="../js/foes/nest-body.js"></script>
+<script src="../js/foes/nest-moves.js"></script>
+<script src="../js/foes/nest.js"></script>
+<script src="../js/foes/sixshot-moves.js"></script>
+<script src="../js/foes/sixshot2-moves.js"></script>
+<script src="../js/foes/sixshot.js"></script>
+<script src="../js/foes/sixshot-fx.js"></script>
+<script src="../js/foes/sixshot2-fx.js"></script>
+<script src="../js/foes/collector-rack.js"></script>
+<script src="../js/foes/collector-moves.js"></script>
+<script src="../js/foes/collector2-moves.js"></script>
+<script src="../js/foes/collector.js"></script>
+<script src="../js/foes/collector-life.js"></script>
+<script src="../js/foes/collector-halberd.js"></script>
+<script src="../js/foes/collector-halberd-fx.js"></script>
+<script src="../js/foes/collector-hammer.js"></script>
+<script src="../js/foes/collector-hammer-poses.js"></script>
+<script src="../js/foes/collector-hammer-fx.js"></script>
+<script src="../js/foes/collector-kit.js"></script>
+<script src="../js/foes/collector-shield.js"></script>
+<script src="../js/foes/collector-hooks.js"></script>
+<script src="../js/foes/collector-fork.js"></script>
+<script src="../js/foes/collector-staff.js"></script>
+<script src="../js/foes/collector-axe.js"></script>
+<script src="../js/foes/collector-whip.js"></script>
+<script src="../js/foes/collector-wood.js"></script>
+<script src="../js/foes/collector-nine.js"></script>
+<script src="../js/foes/collector-nine-fx.js"></script>
+<script src="../js/foes/shellback-moves.js"></script>
+<script src="../js/foes/shellback.js"></script>
+<script src="../js/foes/hushowl-moves.js"></script>
+<script src="../js/foes/hushowl.js"></script>
+<script src="../js/foes/hushowl-fx.js"></script>
+<script src="../js/foes/netter-moves.js"></script>
+<script src="../js/foes/netter.js"></script>
+<script src="../js/foes/netter-fx.js"></script>
+<script src="../js/foes/sawyers-moves.js"></script>
+<script src="../js/foes/sawyers.js"></script>
+<script src="../js/foes/sawyers-fx.js"></script>
+<script src="../js/foes/kegrunner-moves.js"></script>
+<script src="../js/foes/kegrunner.js"></script>
+<script src="../js/foes/kegrunner-fx.js"></script>
+<script src="../js/foes/swarm-moves.js"></script>
+<script src="../js/foes/swarm.js"></script>
+<script src="../js/foes/swarm-fx.js"></script>
+<script src="../js/foes/lamplighter-moves.js"></script>
+<script src="../js/foes/lamplighter.js"></script>
+<script src="../js/foes/lamplighter-fx.js"></script>
+<script src="../js/foes/coaltoad-moves.js"></script>
+<script src="../js/foes/coaltoad.js"></script>
+<script src="../js/foes/coaltoad-fx.js"></script>
+<script src="../js/foes/stiltwalker-moves.js"></script>
+<script src="../js/foes/stiltwalker.js"></script>
+<script src="../js/foes/stiltwalker-fx.js"></script>
+<script src="../js/foes/hollowmail-moves.js"></script>
+<script src="../js/foes/hollowmail.js"></script>
+<script src="../js/foes/hollowmail-fx.js"></script>
+<script src="../js/foes/doorman-moves.js"></script>
+<script src="../js/foes/doorman.js"></script>
+<script src="../js/foes/doorman-fx.js"></script>
+<script src="../js/foes/strider-moves.js"></script>
+<script src="../js/foes/strider.js"></script>
+<script src="../js/foes/strider-fx.js"></script>
+<script src="../js/foes/cairn-moves.js"></script>
+<script src="../js/foes/cairn.js"></script>
+<script src="../js/foes/cairn-fx.js"></script>
+<script src="../js/foes/emberfall-moves.js"></script>
+<script src="../js/foes/clb-kit.js"></script>
+<script src="../js/foes/cinderpicker-moves.js"></script>
+<script src="../js/foes/cinderpicker.js"></script>
+<script src="../js/foes/cinderpicker-fx.js"></script>
+<script src="../js/foes/glowmaw-moves.js"></script>
+<script src="../js/foes/glowmaw.js"></script>
+<script src="../js/foes/glowmaw-fx.js"></script>
+<script src="../js/foes/clb-body.js"></script>
+<script src="../js/foes/chainwarden-moves.js"></script>
+<script src="../js/foes/chainwarden.js"></script>
+<script src="../js/foes/chainwarden-fx.js"></script>
+<script src="../js/foes/beadcounter-moves.js"></script>
+<script src="../js/foes/beadcounter.js"></script>
+<script src="../js/foes/beadcounter-fx.js"></script>
+<script src="../js/foes/lamptail-moves.js"></script>
+<script src="../js/foes/lamptail.js"></script>
+<script src="../js/foes/lamptail-fx.js"></script>
+<script src="../js/foes/sweeper-moves.js"></script>
+<script src="../js/foes/sweeper.js"></script>
+<script src="../js/foes/sweeper-fx.js"></script>
+<script src="../js/foes/ropedman-moves.js"></script>
+<script src="../js/foes/ropedman.js"></script>
+<script src="../js/foes/ropedman-fx.js"></script>
+<script src="../js/foes/glutton-moves.js"></script>
+<script src="../js/foes/glutton.js"></script>
+<script src="../js/foes/glutton-fx.js"></script>
+<script src="../js/foes/thestair-moves.js"></script>
+<script src="../js/foes/pull-moves.js"></script>
+<script src="../js/foes/edge-body.js"></script>
+<script src="../js/foes/anchorman-moves.js"></script>
+<script src="../js/foes/anchorman.js"></script>
+<script src="../js/foes/roothanger-moves.js"></script>
+<script src="../js/foes/roothanger.js"></script>
+<script src="../js/foes/titheman-moves.js"></script>
+<script src="../js/foes/titheman.js"></script>
+<script src="../js/foes/coldblades-moves.js"></script>
+<script src="../js/foes/coldblades.js"></script>
+<script src="../js/foes/chaingang-moves.js"></script>
+<script src="../js/foes/chaingang.js"></script>
+<script src="../js/foes/skiffman-moves.js"></script>
+<script src="../js/foes/skiffman.js"></script>
+<script src="../js/foes/surveyor-moves.js"></script>
+<script src="../js/foes/surveyor.js"></script>
+<script src="../js/foes/diver-moves.js"></script>
+<script src="../js/foes/diver.js"></script>
+<script src="../js/foes/tornedge-moves.js"></script>
+<script src="../js/foes/hands-moves.js"></script>
+<script src="../js/foes/hands.js"></script>
+<script src="../js/foes/hands-fx.js"></script>
+<script src="../js/foes/hands-fx2.js"></script>
+<script src="../js/foes/emberfall.js"></script>
+<script src="../js/foes/wnd-body.js"></script>
+<script src="../js/foes/fallen-moves.js"></script>
+<script src="../js/foes/fallen.js"></script>
+<script src="../js/foes/snuffer-moves.js"></script>
+<script src="../js/foes/snuffer.js"></script>
+<script src="../js/foes/cantor-moves.js"></script>
+<script src="../js/foes/cantor.js"></script>
+<script src="../js/foes/ringwalker-moves.js"></script>
+<script src="../js/foes/ringwalker.js"></script>
+<script src="../js/foes/swordplanter-moves.js"></script>
+<script src="../js/foes/swordplanter.js"></script>
+<script src="../js/foes/quiet-moves.js"></script>
+<script src="../js/foes/quiet.js"></script>
+<script src="../js/foes/sleeper-moves.js"></script>
+<script src="../js/foes/sleeper.js"></script>
+<script src="../js/foes/onefell-moves.js"></script>
+<script src="../js/foes/onefell.js"></script>
+<script src="../js/foes/twostayed-moves.js"></script>
+<script src="../js/foes/twostayed.js"></script>
+<script src="../js/foes/wound-moves.js"></script>
+<script src="../js/foes/pull.js"></script>
+<script src="../js/foes/warden.js"></script>
+<script src="../js/foes/shroud-moves.js"></script>
+<script src="../js/foes/shroud.js"></script>
+<script src="../js/foes/shroud-fx.js"></script>
+<script src="../js/foes/shroud2-fx.js"></script>
+<script src="../js/foes/shroud-last.js"></script>
+<script src="../js/foes/saint-moves.js"></script>
+<script src="../js/foes/saint.js"></script>
+<script src="../js/foes/saint-fx.js"></script>
+<script src="../js/foes/saint2-fx.js"></script>
+<script src="../js/foes/saint-halo.js"></script>
+<script src="../js/foes/saint-face.js"></script>
+<script src="../js/foes/saint-open.js"></script>
+<script src="../js/foes/saint-eyes.js"></script>
+<script src="../js/foes/saint-sky.js"></script>
+<script src="../js/foes/saint-full.js"></script>
+<script src="../js/foes/nobody-moves.js"></script>
+<script src="../js/foes/nobody2-moves.js"></script>
+<script src="../js/foes/nobody3-moves.js"></script>
+<script src="../js/foes/nobody4-moves.js"></script>
+<script src="../js/foes/nobody4b-moves.js"></script>
+<script src="../js/foes/nobody4c-moves.js"></script>
+<script src="../js/foes/nobody4d-moves.js"></script>
+<script src="../js/foes/nobody.js"></script>
+<script src="../js/foes/nobody-links.js"></script>
+<script src="../js/foes/nobody-hand.js"></script>
+<script src="../js/foes/nobody-rise.js"></script>
+<script src="../js/foes/nobody2.js"></script>
+<script src="../js/foes/nobody2-borrow.js"></script>
+<script src="../js/foes/nobody2-road.js"></script>
+<script src="../js/foes/nobody2-more.js"></script>
+<script src="../js/foes/nobody2-both.js"></script>
+<script src="../js/foes/nobody3.js"></script>
+<script src="../js/foes/nobody3-big.js"></script>
+<script src="../js/foes/nobody3-kit.js"></script>
+<script src="../js/foes/nobody3-book.js"></script>
+<script src="../js/foes/nobody3-dance.js"></script>
+<script src="../js/foes/nobody3-post.js"></script>
+<script src="../js/foes/nobody3-lamp.js"></script>
+<script src="../js/foes/nobody3-cut.js"></script>
+<script src="../js/foes/nobody-take.js"></script>
+<script src="../js/foes/nobody3-take.js"></script>
+<script src="../js/foes/nobody3-yours.js"></script>
+<script src="../js/foes/nobody4-sky.js"></script>
+<script src="../js/foes/nobody4-wing.js"></script>
+<script src="../js/foes/nobody4-turn.js"></script>
+<script src="../js/foes/nobody4-kit.js"></script>
+<script src="../js/foes/nobody4-ride.js"></script>
+<script src="../js/foes/nobody4-half.js"></script>
+<script src="../js/foes/nobody4-drop.js"></script>
+<script src="../js/foes/nobody4-back.js"></script>
+<script src="../js/foes/nobody4-seat.js"></script>
+<script src="../js/foes/nobody4-which.js"></script>
+<script src="../js/foes/nobody4-edge.js"></script>
+<script src="../js/foes/nobody4-all.js"></script>
+<script src="../js/foes/nobody4-answer.js"></script>
+<script src="../js/foes/nobody4-keep.js"></script>
+<script src="../js/foes/nobody4-rally.js"></script>
+<script src="../js/foes/nobody4-place.js"></script>
+<script src="../js/foes/nobody4-road.js"></script>
+<script src="../js/foes/nobody4-end.js"></script>
 <script>
 'use strict';
 Store.canWrite = false;
@@ -34,6 +295,7 @@ const Z = 2, CW = 110, CH = 104, FX0 = 50, FY0 = 94;      // cell size and where
 // Which fighter performs each move.
 const WHO = {};
 for (const id in MOVES) WHO[id] = MOVES[id].who;
+const beatArt = id => (KITS[WHO[id]] ? ART[artOf(WHO[id])] : null);
 
 // An action as it would be if every press were clean (cutAt: the chain ends after that blow instead).
 function fakeAction(id, cutAt) {
@@ -49,7 +311,7 @@ function stamp(g, art, pose, cx, cy) {
 }
 
 function strip(out, id, cutAt) {
-  const m = MOVES[id], art = ART[WHO[id]], a = fakeAction(id, cutAt), K = actionKeys(a), W = WINDOWS[document.getElementById('win').value];
+  const m = MOVES[id], art = beatArt(id), a = fakeAction(id, cutAt), K = actionKeys(a), W = WINDOWS[document.getElementById('win').value];
   const end = a.lastL + (a.cut ? m.cutEnd : m.end), n = Math.ceil(end * 30) + 1, perRow = 12, rows = Math.ceil(n / perRow);
   const c = document.createElement('canvas'); c.width = perRow * CW * Z; c.height = rows * (CH + 14) * Z + 46;
   const g = c.getContext('2d');
@@ -76,11 +338,13 @@ function strip(out, id, cutAt) {
   out.appendChild(c);
 }
 
+// &who=duelist: another fighter's moves (Ash's, without it)
+const ONE = id => WHO[id] === (new URLSearchParams(location.search).get('who') || 'hero');
 function build() {
   const out = document.getElementById('out'); out.innerHTML = '';
   for (const id in MOVES) {
-    const m = MOVES[id], art = ART[WHO[id]];
-    if (!m.blows.length) continue;                 // Brace: no blows, nothing to time
+    const m = MOVES[id], art = beatArt(id);
+    if (!m.blows.length || !ONE(id) || !art || !art.poses || !m.blows.every(b => b.keys && b.keys.some(k => k[0] === 0) && b.keys.every(k => art.poses[k[1]]))) continue;                 // Brace: no blows, nothing to time
     const last = m.blows[m.blows.length - 1].at, len = last + m.end, bad = checkMove(id);
     const h = document.createElement('h2'); h.textContent = `${m.name} (${id})`; out.appendChild(h);
     const p = document.createElement('p');

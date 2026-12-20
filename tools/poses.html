@@ -32,7 +32,7 @@
 // Every pose of one fighter, enlarged on plain panels, each with its name.
 // ?art=hero|golem  &z=4 (enlargement)  &cols=6  &only=idle,cutA (some poses)  &cw=110&ch=96 (panel, in art pixels)
 Store.canWrite = false;
-const Q = new URLSearchParams(location.search), A = ART[Q.get('art') || 'hero'];
+const Q = new URLSearchParams(location.search), A = ART[Q.get('art') || 'heroGC'];
 const Z = +Q.get('z') || 4, COLS = +Q.get('cols') || 6, CW = +Q.get('cw') || 120, CH = +Q.get('ch') || 96;
 const names = Q.get('only') ? Q.get('only').split(',') : Object.keys(A.poses);
 const c = document.getElementById('sheet'), rows = Math.ceil(names.length / COLS);

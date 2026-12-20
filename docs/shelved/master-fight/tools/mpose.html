@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Master, plan 64 stills</title>
+<style>html, body { margin: 0; background: #05040a; } canvas { display: block; } #game { display: none; }</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+<script src="../js/core.js"></script>
+<script>Store.canWrite = false;          // (a look page: never touches the save)</script>
+<script src="../js/pix.js"></script>
+<script src="../js/gc/hunter.js"></script>
+<script src="../js/lens.js"></script>
+<script src="../js/names.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/uikit.js"></script>
+<script src="../js/portraits-data.js"></script>
+<script src="../js/portraits-bust.js"></script><script src="../js/art2-data.js"></script>
+<script src="../js/logo-data.js"></script>
+<script src="../js/portraits.js"></script>
+<script src="../js/sfx.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/songs/title.js"></script>
+<script src="../js/songs/street.js"></script>
+<script src="../js/songs/road.js"></script>
+<script src="../js/songs/fight.js"></script>
+<script src="../js/songs/boss.js"></script>
+<script src="../js/songs/won.js"></script>
+<script src="../js/songs/stops.js"></script>
+<script src="../js/music.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/fieldlight.js?v=0.63.0"></script>
+<script src="../js/fields.js?v=0.63.0"></script>
+<script src="../js/fields2.js?v=0.63.0"></script>
+<script src="../js/fields-lit.js?v=0.63.0"></script>
+<script src="../js/fields-anim.js?v=0.63.0"></script>
+<script src="../js/fields-lit-a.js?v=0.63.0"></script>
+<script src="../js/fields-lit-b.js?v=0.63.0"></script>
+<script src="../js/fields-ridge.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/skillfx.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/moves.js"></script>
+<script src="../js/items.js"></script>
+<script src="../js/gear.js"></script>
+<script src="../js/weapons.js"></script>
+<script src="../js/weapons-ash.js"></script>
+<script src="../js/run.js"></script>
+<script src="../js/itemicons.js"></script>
+<script src="../js/runmap.js"></script>
+<script src="../js/boonicons.js"></script>
+<script src="../js/town.js"></script>
+<script src="../js/street.js"></script>
+<script src="../js/keepers.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/hero-gc.js"></script>
+<script src="../js/mage.js"></script>
+<script src="../js/magefx.js"></script>
+<script src="../js/cast.js"></script>
+<script src="../js/duelist.js"></script>
+<script src="../js/archer.js"></script>
+<script src="../js/healer.js"></script>
+<script src="../js/partyfx.js"></script>
+<script src="../js/victory.js"></script>
+<script src="../js/golem.js"></script>
+<script src="../js/tusker.js"></script>
+<script src="../js/duskwing.js"></script>
+<script src="../js/monsters-gc.js"></script>
+<script src="../js/wyvern.js"></script>
+<script src="../js/party-moves.js"></script>
+<script src="../js/arts.js"></script>
+<script src="../js/levels.js"></script>
+<script src="../js/plus/hero.js"></script>
+<script src="../js/plus/mage.js"></script>
+<script src="../js/plus/duelist.js"></script>
+<script src="../js/plus/archer.js"></script>
+<script src="../js/plus/archer-lore.js"></script>
+<script src="../js/plus/healer.js"></script>
+<script src="../js/view.js"></script>
+<script src="../js/echofx.js"></script>
+<script src="../js/glossary.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/ui2-town.js"></script>
+<script src="../js/ui2-gear.js"></script>
+<script src="../js/ui2-craft.js"></script>
+<script src="../js/ui2-run.js"></script>
+<script src="../js/ui2-fight.js"></script>
+<script src="../js/ui2-words.js"></script>
+<script src="../js/shellbeast-moves.js"></script>
+<script src="../js/shellbeast.js"></script>
+<!-- (more moves, Rival and Hunter) act 2's stand-ins, before the foes as in index.html: kinds=rival, kinds=hunter -->
+<script src="../js/act2.js"></script>
+<script src="../js/foes/shellback-moves.js"></script>
+<script src="../js/foes/shellback.js"></script>
+<script src="../js/foes/rockjaw-moves.js"></script>
+<script src="../js/foes/rockjaw.js"></script>
+<script src="../js/foes/stag-moves.js"></script>
+<script src="../js/foes/stag.js"></script>
+<script src="../js/foes/stag2-moves.js"></script>
+<script src="../js/foes/stag2-fx.js"></script>
+<script src="../js/foes/fogfang-moves.js"></script>
+<script src="../js/foes/fogfang.js"></script>
+<script src="../js/foes/stalker-moves.js"></script>
+<script src="../js/foes/stalker.js"></script>
+<script src="../js/foes/moth-moves.js"></script>
+<script src="../js/foes/moth.js"></script>
+<script src="../js/foes/crawler-moves.js"></script>
+<script src="../js/foes/crawler.js"></script>
+<script src="../js/foes/jackal-moves.js"></script>
+<script src="../js/foes/jackal.js"></script>
+<script src="../js/foes/beetle-moves.js"></script>
+<script src="../js/foes/beetle.js"></script>
+<script src="../js/foes/kite-moves.js"></script>
+<script src="../js/foes/kite.js"></script>
+<script src="../js/foes/ram-moves.js"></script>
+<script src="../js/foes/ram.js"></script>
+<script src="../js/foes/whelp-moves.js"></script>
+<script src="../js/foes/whelp.js"></script>
+<script src="../js/foes/bearer-moves.js"></script>
+<script src="../js/foes/bearer.js"></script>
+<script src="../js/foes/roof-moves.js"></script>
+<script src="../js/foes/roof.js"></script>
+<script src="../js/foes/learn-moves.js"></script>
+<script src="../js/foes/learn.js"></script>
+<script src="../js/foes/warden-moves.js"></script>
+<script src="../js/foes/warden.js"></script>
+<script src="../js/foes/warden2-moves.js"></script>
+<script src="../js/foes/warden2-fx.js"></script>
+<script src="../js/foes/stranger-moves.js"></script>
+<script src="../js/foes/stranger.js"></script>
+<script src="../js/foes/stranger2-moves.js"></script>
+<script src="../js/foes/stranger2-fx.js"></script>
+<script src="../js/foes/more-moves.js"></script>
+<script src="../js/foes/more.js"></script>
+<script src="../js/foes/hunter-moves.js"></script>
+<script src="../js/foes/hunter.js"></script>
+<script src="../js/foes/rival-moves.js"></script>
+<script src="../js/foes/rival.js"></script>
+<script src="../js/foes/sable-moves.js"></script>
+<script src="../js/foes/sable.js"></script>
+<script src="../js/foes/sable-fx.js"></script>
+<script src="../js/foes/bearer2-moves.js"></script>
+<script src="../js/foes/bearer2-fx.js"></script>
+<script src="../js/foes/sackhead-moves.js"></script>
+<script src="../js/foes/sackhead.js"></script>
+<script src="../js/foes/quarryox-moves.js"></script>
+<script src="../js/foes/quarryox.js"></script>
+<script src="../js/foes/miller-moves.js"></script>
+<script src="../js/foes/miller.js"></script>
+<script src="../js/foes/ogre-moves.js"></script>
+<script src="../js/foes/ogre.js"></script>
+<script src="../js/foes/volley-moves.js"></script>
+<script src="../js/foes/volley.js"></script>
+<script src="../js/foes/tuskdirt-moves.js"></script>
+<script src="../js/foes/tuskdirt.js"></script>
+<script src="../js/foes/ashwalker-moves.js"></script>
+<script src="../js/foes/ashwalker.js"></script>
+<script src="../js/foes/master.js"></script>
+<script src="../js/foes/master64-moves.js"></script>
+<script src="../js/foes/master64-fx.js"></script>
+<script>
+'use strict';
+// A pose viewer for the Master (2026-12-18): ?f=pose~pose~... draws each named pose big, facing left as he stands in a
+// fight, on a plain floor. A name like a>b@0.5 is the in-between of two poses as the game blends them. Shot by
+// tools/mk64.py OUT "names" mpose
+window.removeEventListener('load', boot);
+Store.canWrite = false;
+window.onerror = (m, f, l) => { const e = document.createElement('pre'); e.id = 'err'; e.textContent = m + ' @' + l; document.body.appendChild(e); };
+const Q = new URLSearchParams(location.search), S = +(Q.get('s') || 5);
+// &mv=m64Rise&from=2.2&to=4.2&ev=0.05&base=m64Low: that move's frames in place, from the game's own keys and blend
+let names = (Q.get('f') || 'm64Low').split('~'), MK = null, MB = null;
+if (Q.get('mv')) { const m = MOVES[Q.get('mv')], a = { move: m, t0: 0, blows: m.blows.map((d, i) => ({ def: d, L: d.at, i })), bi: m.blows.length, done: false, actor: { kind: 'master' } };
+  MK = actionKeys(a); MB = Q.get('base') || 'm64Low'; names = []; const ev = +(Q.get('ev') || 0.05); for (let t = +(Q.get('from') || 0); t <= +(Q.get('to') || 3) + 1e-6; t += ev) names.push(t.toFixed(3)); window.LANDS = m.blows.map(d => d.at); }
+const P = MASTER_POSES, W = 92, H = 86, cols = Math.min(names.length, +(Q.get('cols') || 6)), rows = Math.ceil(names.length / cols);
+const c = document.createElement('canvas'); c.width = cols * W * S; c.height = rows * H * S; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+const sm = document.createElement('canvas'); sm.width = cols * W; sm.height = rows * H; const q = sm.getContext('2d');
+q.fillStyle = '#b8a8d0'; q.fillRect(0, 0, sm.width, sm.height);
+names.forEach((n, i) => {
+  const x0 = (i % cols) * W, y0 = Math.floor(i / cols) * H, fx = x0 + 52, fy = y0 + 72;
+  q.fillStyle = '#9484b0'; q.fillRect(x0, fy, W, H - 72); q.fillStyle = '#7a6a98'; q.fillRect(x0, y0, 1, H);
+  let p; if (MK) { p = poseAt(MK, P, MB, +n); if (LANDS.some(L => Math.abs(L - +n) < 0.02)) { q.fillStyle = '#e8c8d8'; q.fillRect(x0 + 1, y0, W - 1, 72); } } const m = MK ? null : /^(.+)>(.+)@([\d.]+)(in|out)?$/.exec(n);
+  if (m) p = P._blend ? (P._blend(P[m[1]], P[m[2]], +m[3], { ease: m[4] || 'in', pose: m[2] }) || P[m[2]]) : P[m[2]]; else if (!MK) { const [b, ...kv] = n.split(';'); p = P[b] && Object.assign({}, P[b]); if (p) for (const e of kv) { const [k, v] = e.split('='); p[k] = +v; } }
+  if (!p) { q.fillStyle = '#f00'; q.fillRect(x0 + 4, y0 + 4, 8, 8); return; }
+  const st = {}; ART.master.draw(Object.assign({}, p), st, {});
+  sprDraw(q, st, fx, fy, { flip: true });
+  if (typeof masterSwordAt === 'function' && Q.get('tip')) { const s = masterSwordAt(p); q.fillStyle = '#ff2040'; q.fillRect(Math.round(fx - s.tx), Math.round(fy + s.ty), 1, 1); }
+});
+g.drawImage(sm, 0, 0, sm.width * S, sm.height * S);
+g.font = 'bold 13px Segoe UI'; names.forEach((n, i) => { g.fillStyle = '#201830'; g.fillText(n, (i % cols) * W * S + 6, Math.floor(i / cols) * H * S + 16); });
+const out = document.createElement('pre'); out.id = 'frames'; out.textContent = c.toDataURL('image/png'); document.body.appendChild(out);
+</script>
+</body>
+</html>

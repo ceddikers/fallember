@@ -142,15 +142,15 @@ const MDP = {
 const MineDoorScene = Object.assign(Object.create(SceneC), {
   FIELD: 'mine', EXTRA: ['archer', 'healer'],
   LINES0: [
-    { id: 'back', who: 'healer', mood: 'stern', tag: 'THE HEALER', text: 'Stay on my back, Tess. Don\'t let them get between us.' },
-    { id: 'moving', who: 'archer', mood: 'aiming', tag: 'TESS', text: 'I\'m not going anywhere, Celestia.' },
-    { id: 'tunnel', who: 'healer', tag: 'CELESTIA', mood: 'worried', text: 'There\'s more of them down the tunnel. I can hear them.' },
-    { id: 'left', who: 'archer', tag: 'TESS', mood: 'neutral', text: 'Five arrows left.' },
-    { id: 'see', who: 'mage', mood: 'surprised', text: 'Okay, so, there\'s people down there, and... oh no, those are Tuskers.' },
-    { id: 'three', who: 'hero', mood: 'neutral', text: 'Three of them.' },
-    { id: 'good', who: 'duelist', mood: 'smirk', text: 'She hasn\'t missed once. I took a year to get that good.', need: 'duelist' },
-    { id: 'help', who: 'archer', tag: 'TESS', mood: 'determined', text: 'You with the sword. Help us or move.' },
-    { id: 'more', who: 'healer', tag: 'CELESTIA', mood: 'worried', text: 'They\'re coming out of the tunnel!' },
+    { id: 'back', who: 'healer', mood: 'stern', tag: 'THE HEALER', text: "Stay back to back, Tess. Don't let them get between us." },
+    { id: 'moving', who: 'archer', mood: 'aiming', tag: 'TESS', text: "I'm here, Celestia. How many on your side?" },
+    { id: 'tunnel', who: 'healer', tag: 'CELESTIA', mood: 'worried', text: "I can't see past the bend. I can hear more coming." },
+    { id: 'left', who: 'archer', tag: 'TESS', mood: 'neutral', text: "I've got five arrows left. Make them come round one at a time." },
+    { id: 'see', who: 'mage', mood: 'surprised', text: "Someone's calling out down there. I can see... oh no, those are Tuskers." },
+    { id: 'three', who: 'hero', mood: 'neutral', text: "Three of them, between us and the bend." },
+    { id: 'good', who: 'duelist', mood: 'smirk', text: "She's holding all three off on her own.", need: 'duelist' },
+    { id: 'help', who: 'archer', tag: 'TESS', mood: 'determined', text: "You with the sword! Get one off me!" },
+    { id: 'more', who: 'healer', tag: 'CELESTIA', mood: 'worried', text: "Watch the tunnel! Here come the others!" },
   ],
   BRANCH0: [
     [{ id: 'gotL', who: 'hero', mood: 'determined', text: 'I\'ve got the left one.', pre0: 0.2 }, { id: 'now', who: 'healer', tag: 'CELESTIA', mood: 'stern', text: 'Good. Now hit it!', pre: 0.1 }],
@@ -318,8 +318,8 @@ const MineDoorScene = Object.assign(Object.create(SceneC), {
     p = poseMix(p, castPose(Object.assign({}, D.ready, { adv: 0 })), rd);
     if (C.on > 0.01) this.castWalk(p, C.gone, C.on * (1 - rd * 0.5));
     // "She hasn't missed once.": his free hand out at the archer
-    const pt = ev(t, this.S_('good') + 0.05, this.atId('good', 'I took') - 0.05, 0.3, 0.3); p.lHx += 8 * pt; p.lHy -= 5 * pt; p.lEx += 3 * pt; p.tip -= 3 * pt;
-    p.tip -= 5 * ev(t, this.atId('good', 'I took') - 0.1, this.E_('good'), 0.2, 0.3);
+    const pt = ev(t, this.S_('good') + 0.05, this.atId('good', 'on her own') - 0.05, 0.3, 0.3); p.lHx += 8 * pt; p.lHy -= 5 * pt; p.lEx += 3 * pt; p.tip -= 3 * pt;
+    p.tip -= 5 * ev(t, this.atId('good', 'on her own') - 0.1, this.E_('good'), 0.2, 0.3);
     // (0) a glide in at A, low, and a thrust as he gets there
     if (this.go === 0) {
       const d0 = T.dRun, d1 = d0 + this.walkLen(MDP.duelCharge, 95);
@@ -760,18 +760,16 @@ const NestScene = Object.assign(Object.create(SceneC), {
     { id: 'off', who: 'archer', mood: 'neutral', text: 'She\'s not getting up.', alt: ['duelist', 'mage', 'hero'] },
     { id: 'wing', who: 'healer', mood: 'worried', text: 'Wait. Something\'s under her wing.', alt: ['archer', 'mage', 'duelist'] },
     { id: 'eggs', text: 'Under the wing there are eggs. Under the eggs, the whole nest is lined with embers, still glowing.' },
-    { id: 'four', who: 'hero', mood: 'neutral', text: 'Four.' },
-    { id: 'why', who: 'mage', mood: 'surprised', text: 'Why would she need embers? Okay, so they\'re warm, and... oh.' },
-    { id: 'eats', who: 'archer', mood: 'neutral', text: 'Everything up here eats them.' },
-    { id: 'pay', who: 'duelist', mood: 'neutral', text: 'That\'s a lot of embers. The smith would pay double.' },
+    { id: 'four', who: 'hero', mood: 'neutral', text: "Four eggs." },
+    { id: 'why', who: 'mage', mood: 'surprised', text: "So that's why she's been carrying embers up here. They keep the eggs warm." },
+    { id: 'eats', who: 'archer', mood: 'neutral', text: "The chicks'll eat the embers when they hatch." },
+    { id: 'pay', who: 'duelist', mood: 'neutral', text: "Could we take a few embers for the smith? Just the loose ones." },
     { id: 'no', who: 'healer', mood: 'stern', text: 'No.', need: ['healer', 'duelist'] },
     { id: 'tuck', text: 'Celestia pulls the wing back down over the nest and tucks the edge in.' },
-    { id: 'leave', who: 'healer', mood: 'stern', text: 'Leave them. All of them.' },
-    { id: 'only', who: 'duelist', mood: 'neutral', text: 'I was only saying.', need: ['duelist', 'healer'] },
+    { id: 'leave', who: 'healer', mood: 'stern', text: "Leave them where she put them." },
+    { id: 'only', who: 'duelist', mood: 'neutral', text: "All right.", need: ['duelist', 'healer'] },
     { id: 'none', text: 'Nobody takes one. On the way down, the storm thins out and drifts off.' },
     { id: 'wound', text: 'Through the gap, the wound is still there. It looks closer from up here.' },
-    { id: 'cook', who: 'hero', mood: 'neutral', text: 'I\'ll cook tonight.' },
-    { id: 'dont', who: 'duelist', mood: 'laughing', text: 'Please don\'t.', alt: ['mage', 'archer', 'healer'] },
   ],
   prep2() {
     this.kinds = ['mage', 'duelist', 'archer', 'healer'].filter(k => this.here(k));

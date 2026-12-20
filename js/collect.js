@@ -151,11 +151,11 @@ ROAD_EVENTS.collector = {
       won: { fx: collSpoils,
         get after() {
           const s = Run.s, P = collAll(), w = s && s.collWeapon, L = [
-            P.won > 2 ? { name: collHim, text: 'Thank you. I really thought I had seen all of it by now, and then you did that.' }
-              : P.won > 1 ? { name: collHim, text: "Thank you. That's twice now that I've had to sit down for you, and I learned something both times." }
-                : { name: collHim, text: "Thank you. I haven't had to sit down like this in eleven years. Could you tell me how you did the last part?" },
-            { who: 'duelist', mood: 'tired', text: "I'd have to work it out first. I was mostly trying not to get hit." },
-            { name: collHim, text: "That's all right, I'll think about it. You can go on through, and there's no toll." },
+            P.won > 2 ? { name: collHim, text: "I watched your feet that time and I still missed it. Would you show me the last step again?" }
+              : P.won > 1 ? { name: collHim, text: "You caught me on the same side twice. How did you get round my guard?" }
+                : { name: collHim, text: "I haven't had to sit down like this in eleven years. How did you get past me at the end?" },
+            { who: 'duelist', mood: 'tired', text: "I wish I knew. I saw the blade coming and got out of the way." },
+            { name: collHim, text: "I'll try it slowly later. You've more than paid your toll." },
           ];
           if (w === 'crescentEdge') L.push({ name: collHim, text: 'Please take this, it was the end of my halberd. I cut it down to a sword while you were getting your breath back.' }, { who: 'hero', mood: 'surprised', text: "Don't you need it?" }, { name: collHim, text: 'I still have the pole. I can put something else on that.' });
           else if (w === 'hookFoil') L.push({ name: collHim, text: "This one is for you. It's one of my hooked swords, and I made the blade thin because I've seen how you stand." }, { who: 'duelist', mood: 'surprised', text: 'This is really good. How long did it take you?' }, { name: collHim, text: "I started it the day after you were here last time." });
@@ -172,11 +172,11 @@ ROAD_EVENTS.collector = {
           collKeep({ how: 'lost', lost: P.lost + 1, token: (q && q.id) || P.token || null });
           return [
             { name: collHim, text: "That's enough, I think. Please don't get up yet." },
-            { who: 'mage', mood: 'hurt', text: 'Are you going to take our weapons?' },
-            { name: collHim, text: "No, you still need those. I'll take one of the broken ones off the road, so I can remember today." },
+            { who: 'mage', mood: 'hurt', text: "Do we have to leave our weapons here with the others?" },
+            { name: collHim, text: "Only if you want to. I'd much rather you kept them and came back for another try." },
             { say: 'He picks up a snapped sword, wipes the dust off it and puts it with the others beside the road.' },
-            q && MOVES[q.id] ? { name: collHim, text: `I'd like to practise ${MOVES[q.id].name} for a while, if that's all right. I've nearly got it.` } : { name: collHim, text: "You were about to show me something at the end there. Would you come back when you've worked it out?" },
-            { who: 'healer', mood: 'tired', text: "We'll come back when we can stand up." },
+            q && MOVES[q.id] ? { name: collHim, text: `I'd like to practise ${MOVES[q.id].name} for a while, if that's all right. I've nearly got it.` } : { name: collHim, text: "That last move of yours, the one I caught. I'd like to see how it ends." },
+            { who: 'healer', mood: 'tired', text: "Give us a chance to practise it first." },
           ];
         }, gain: 'Nothing gained. Everyone is left badly hurt' } },
     { label: 'Pay the toll', go: 'pay', fx: collPay, after: [], gain: s => (s.tollGear ? 'The Collector has your ' + s.tollGear + '. Beat him to get it back' : 'Nothing to pay') },

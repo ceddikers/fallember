@@ -15,6 +15,8 @@
 //   wk    a card walked over the near hand's knuckles (0..1 along; 0 none)          fan  the near hand's cards fanned (0..1)
 //   rf    the riffle: the two halves bent and let go into each other (0..1)
 //   tb    the table folded in his hands (1), flipping open (1..2), its legs coming down (2..3)          chp  a stack of chips held (1)
+//   cd    a card in the near hand (1 its back, 2 the Showdown's, face up)          cl  a card in the far hand          dc  how many dice in the near hand
+//   sp    the cards springing from the near hand to the far one          ra rl  the ribbon of cards: which way it points, how much of it is out (dealer-fx.js)
 //   sit   sat on the stool behind the table          wlk  a walk laid over the pose (pixels walked)          pt  the pipe out of his mouth, in the near hand
 
 const DL_PAD = (rows, w = 24) => rows.map(r => (r + ' '.repeat(w)).slice(0, w).replace(/ /g, '.'));
@@ -77,7 +79,7 @@ DEAL.torso = DL_PAD([
 const DL_ARM = 8;          // the upper arm and the forearm, each
 
 // ---------------------------------------------------------------- poses
-const DL_BASE = { fl: 1, face: 0, dk: 1, dka: -80, cut: 0, wk: 0, fan: 0, rf: 0, tb: 0, chp: 0, sit: 0, wlk: 0, pt: 0, ws: 1 };
+const DL_BASE = { fl: 1, face: 0, dk: 1, dka: -80, cut: 0, wk: 0, fan: 0, rf: 0, tb: 0, chp: 0, sit: 0, wlk: 0, pt: 0, ws: 1, cd: 0, cl: 0, dc: 0, sp: 0, ra: 0, rl: 0 };
 const DL_POSES = (function () {
   const P = {};
   // standing by: a little stooped in the blanket, both hands together in front of him with the deck, the pipe going
@@ -111,7 +113,7 @@ function dlOnHead(G, tip, x, y) {
 const dlBowl = (G, p) => dlOnHead(G, p.tip, 18.4, 13.2);
 const dlAt = (v, q) => ({ x: v.flip ? v.x - q.x - 0.5 : v.x + q.x, y: v.y + (v.lift || 0) + q.y });
 // a gesture: partial poses at their times, eased; what a key leaves out is the pose he was in. Switches flip half way
-const DL_SWITCH = { face: 1, dk: 1, pt: 1, chp: 1, fl: 1, sit: 1 };
+const DL_SWITCH = { cd: 1, cl: 1, dc: 1, face: 1, dk: 1, pt: 1, chp: 1, fl: 1, sit: 1 };
 function dlPlay(p, T, K) {
   const n = K.length; if (T <= K[0][0] || T >= K[n - 1][0]) return false;
   let i = 0; while (i < n - 2 && T >= K[i + 1][0]) i++;
@@ -186,6 +188,7 @@ ART.dealer = {
     const farHand = () => {
       arm(G.sL, G.elL, G.handL, true);
       if (p.chp > 0.5) dlChips(dlOff(G.handL, 0.4, -0.6), 5, R, 3);
+      else if (p.cl > 0.5) dlCardAt(castAt(G.handL, p.dka)(3), p.dka + 90, R, 1, 2.8, 4.6);
       else if (p.dk > 1.5) { const b = 1.4 * p.rf; dlDeckAt(G.handL, p.dka + 20 * p.rf, R, 3, 5 - b); }
       else if (p.dk > 0.5 && !(p.tb > 0.5)) dlDeckAt(G.handL, p.dka, R, p.cut > 0 ? 3 : 5);
     };
@@ -206,6 +209,7 @@ ART.dealer = {
       const u = p.cut, a = p.wa + 180 * Math.sin(Math.min(1, u * 1.25) * Math.PI) * (u < 0.8 ? 1 : 0), top = castAt(h, p.wa)(1.2);
       dlDeckAt(top, p.wa, R, 3); if (u < 0.95) dlDeckAt(castAt(h, a)(2.4), a, R, 3);
     }
+    if (p.cd > 0.5 && p.cd < 1.5) dlCardAt(castAt(h, p.wa)(2.6), p.wa + 90, R, 0, 2.8, 4.4);          // (a card in his fingers, its back to us; the Showdown's is drawn by dealer-fx.js)
     if (p.wk > 0) { const u = p.wk, k = u < 0.5 ? u * 2 : 2 - u * 2, c = dlOff(h, lerp(-1.5, 2.5, k), -2.2 - 0.8 * Math.abs(Math.sin(k * Math.PI * 3))); dlCardAt(c, 90 + 360 * k * 1.5, R, Math.floor(k * 3) % 2 ? 1 : 0, 2.2, 3.6); }
     if (p.tb > 0.5) { dlTableAt({ x: 0, y: DL_TY - DL_SY + 1 }, p.tb - 1, R); farHand(); }          // (the table, in front of him where it will stand: its far end in his far hand)
     sprKeep(st, true, o.tint, '#e4e8e0');
@@ -294,16 +298,20 @@ function dlTableProp(v) {
   V.props.push({ F, t0: 0, t1: 1e9, y: () => (v.dlBehind ? u.y + 0.5 : u.y + DL_TY), draw(q, t) {          // (dlBehind: his entrance or fall has him behind it, so it is drawn over him)
     const T = v.dlTab; if (t < T.at) return;
     const x = u.x - d() * DL_TX, y = u.y + DL_TY, s = { chips: [], cards: [] };
-    if (T.chips) { const k = Math.round(T.push * 8); s.chips.push([-4 + k, 5, 3], [-1 + k, 3, 4]); }
+    const pot = typeof dlPotChips === 'function' ? dlPotChips(v, t) : null;          // (dealer-fx.js: what is in the pot)
+    if (pot) s.chips = pot; else if (T.chips) { const k = Math.round(T.push * 8); s.chips.push([-4 + k, 5, 3], [-1 + k, 3, 4]); }
     for (let i = 0; i < T.cards; i++) s.cards.push([-9 + i * 3, i === 2 ? 2 : 1]);
     q.globalAlpha = 0.4; q.fillStyle = '#05060c'; q.fillRect(Math.round(x) - 14, Math.round(y), 28, 1); q.fillRect(Math.round(x) - 12, Math.round(y) + 1, 24, 1); q.globalAlpha = 1;
-    dlBlit(q, dlTableSprite(s), x, y, d());
+    dlBlit(q, dlTableSprite(s), x, y, d()); if (typeof tableNotches === 'function') dlNotchQ(q, x, y, tableNotches()); if (typeof dlPotDraw === 'function') dlPotDraw(q, v, t);
   } });
 }
 
+// a notch cut in the table's front edge for every fight the party has won from him (js/table.js keeps the count)
+function dlNotchQ(q, x, y, n) { for (let i = 0; i < n; i++) { const nx = Math.round(x) - 11 + i * 3, ny = Math.round(y) - DL_TH; q.fillStyle = '#060403'; q.fillRect(nx, ny, 1, 2); q.fillStyle = '#8a6a4a'; q.fillRect(nx + 1, ny, 1, 1); } }
+
 // ---------------------------------------------------------------- effects
 const DL_SMOKE = ['#3e3c44', '#66646e', '#908e98', '#bab8c2'];
-const dlPx = (q, x, y, c, a = 1) => { if (a <= 0.05) return; q.globalAlpha = Math.ceil(clamp(a, 0, 1) * 5) / 5; q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); };
+const dlPx = (q, x, y, c, a = 1, w = 1) => { if (a <= 0.05) return; q.globalAlpha = Math.ceil(clamp(a, 0, 1) * 5) / 5; q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), w, 1); };
 // a curl of pipe smoke: up, drifting, opening out, thinning from the middle
 FX_KINDS.dlPuff = function (q, e, u, dt) {
   const r = e.r * (0.6 + 1.6 * u), x = e.x + e.vx * dt + Math.sin(dt * 3 + e.seed) * 1.5 * u, y = e.y + e.vy * dt, n = Math.ceil(r);
@@ -448,7 +456,3 @@ Object.assign(SOUNDS, {
   dlSit(S, t) { S.thump(t, { f0: 120, f1: 60, dur: 0.15, gain: 0.2 }); S.burst(t + 0.02, { dur: 0.04, f: 450, q: 2, gain: 0.1 }); },
   dlLay(S, t) { for (let i = 0; i < 5; i++) S.burst(t + i * 0.06, { dur: 0.02, f: 1900, q: 2.2, gain: 0.08 }); },
 });
-
-// ---------------------------------------------------------------- a kit to stand him up (his moves are step 2)
-KITS.dealer = { name: 'The Dealer', art: 'dealer', bossy: true, hp: 6000, stats: { str: 34, mag: 10, def: 12, res: 12, spd: 30, eva: 0 }, stagger: 40, passive: true };          // (passive like the training post until his moves are written)
-FIGHTS.dealer = { name: 'The Dealer', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'dealer', x: 452, y: FIGHT_Y }] };

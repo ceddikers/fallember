@@ -182,7 +182,7 @@ const Rv2Score = Object.assign(Object.create(Rv2Base), {
       { id: 'heal', who: 'healer', mood: 'neutral', text: 'You heard him. Everyone sit down.' },
       { id: 'hair', who: 'archer', mood: 'grin', text: 'Aim for the hair!' },
       { id: 'nine', who: 'duelist', mood: 'smirk', text: 'He poses before every swing. I counted nine before he hit me.' },
-      { id: 'here', who: 'mage', mood: 'happy', text: 'We\'re right here! Okay, so we\'re sitting. But right here.' },
+      { id: 'here', who: 'mage', mood: 'happy', text: "We can see you fine from here! Go on, {hero}!" },
       { id: 'hear', who: 'rival', mood: 'annoyed', text: 'I can hear all of you.' },
       { id: 'ready', who: 'rival', mood: 'serious', text: 'No going easy this time. Even fight. Ready, Matchstick?' },
     ];

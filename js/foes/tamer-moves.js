@@ -67,7 +67,7 @@ Object.assign(MOVES, {
     tail: [[0.45, 'laReel', 0.3], [0.95, 'idle', 0.45, 'out']], end: 1.05,
   },
   tmFire: {
-    name: 'Fire Whip', who: 'tamer', ranged: true, spread: 'row', mix: true, delay: 1.2, el: 'fire', plan: (F, a) => tmRowPlan(F, a),
+    name: 'Fire Whip', who: 'tamer', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, el: 'fire', plan: (F, a) => tmRowPlan(F, a),
     lead: [[0.3, 'fwSwing', 0.3, 'out'], [0.52, 'fwFeed', 0.18, 'in'], [0.85, 'fwPull', 0.3], [1.12, 'fwLit', 0.22, 'in'], [1.32, 'fwHigh', 0.18, 'out']],
     blows: [1.6, 2.05, 2.5].map((at, i) => tmBlow(at, [[-0.15, i % 2 ? 'laThrow2' : 'laThrow', 0.11, 'in'], [0, i % 2 ? 'laOut2' : 'laOut', 0.13, 'out'], [0.24, i % 2 ? 'fwHigh' : 'fwLow', 0.2]],
       { wt: 4, mag: 0.45, el: 'fire', fireLash: i + 1, inflict: { id: 'burn', n: 1 } })),
@@ -122,7 +122,7 @@ Object.assign(MOVES, {
     tail: [[0.55, 'hmLift', 0.35], [1.1, 'hmBack', 0.45], [1.6, 'idle', 0.45, 'out']], end: 1.65,
   },
   dkSlam: {
-    name: 'Wing Slam', who: 'drake', ranged: true, spread: 'row', mix: true, delay: 1.3, order: 'whistle', plan: (F, a) => tmRowPlan(F, a),
+    name: 'Wing Slam', who: 'drake', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.3, order: 'whistle', plan: (F, a) => tmRowPlan(F, a),
     lead: [[0.75, 'hark', 0.2], [1.15, 'wsCrouch', 0.36], [1.55, 'wsRear', 0.34, 'out']],
     blows: [1.9, 2.35, 2.8].map((at, i) => tmBlow(at, [[-0.12, 'wsDown', 0.12, 'in'], [0, 'wsDownF', 0.1, 'out'], [0.2, 'wsRear', 0.16, 'out']], { wt: 4, str: 0.45, gust: i + 1, inflict: { id: 'slow', n: 1 } })),
     tail: [[0.42, 'wsLand', 0.16, 'in'], [0.6, 'wsLandF', 0.16, 'out'], [1.15, 'idle', 0.5, 'out']], end: 1.2,

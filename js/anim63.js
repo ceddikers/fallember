@@ -149,7 +149,7 @@ if (ANIM63) {
   for (const id of ['awMatch', 'awMill', 'awHook']) P63.move(id, 'ashwalker', 'person');
   for (const id of ['dcStep', 'dcDown', 'dcClap', 'dcStoop']) P63.move(id, 'stormdancer', 'quick');
   for (const id of ['rvFlash', 'rvWave', 'rvStar']) P63.move(id, ['rivalGC', 'rival'], 'quick');
-  for (const id of ['heartfire', 'sunbreaker']) P63.move(id, ['heroGC', 'hero'], 'ash');
+  for (const id of ['heartfire', 'sunbreaker']) P63.move(id, 'heroGC', 'ash');
 }
 
 // ---- step 6: everyone else, at the test group's size (the user said to go on before judging it; the sizes are P63.T).

@@ -17,9 +17,9 @@ if (typeof ANIM59 !== 'undefined' && ANIM59) (() => {
   // Each one's temperament (smStage, js/moves.js): the heavy have to catch their momentum, the quick are decisive,
   // the flyers move through the air first. The rest move as Ash does.
   const TEMPER = {
-    heavy: ['ogre', 'bearerGC', 'beetle', 'ram', 'quarryox', 'smith', 'hmail', 'doorman', 'coaltoad', 'hoard', 'shellbeast', 'brazier', 'pilgrim', 'miller', 'tusker', 'stilt2'],
-    quick: ['jackal', 'fogfang', 'stormdancer', 'bwquick', 'stranger', 'rivalGC', 'lancer', 'stalker', 'kegrunner', 'ashmother', 'amcopy', 'drake'],
-    air: ['duskwing', 'duskwingGC', 'hunter', 'nestMother', 'moth', 'whelp'],
+    heavy: ['diver', 'sleeper', 'swordplanter', 'chainwarden', 'glutton', 'ogre', 'bearerGC', 'beetle', 'ram', 'quarryox', 'smith', 'hmail', 'doorman', 'coaltoad', 'hoard', 'shellbeast', 'brazier', 'pilgrim', 'miller', 'tusker', 'stilt2'],
+    quick: ['onefell', 'twostayed', 'quiet', 'coldblades', 'titheman', 'surveyor', 'cinderpicker', 'glowmaw', 'sweeper', 'ropedman', 'jackal', 'fogfang', 'stormdancer', 'bwquick', 'stranger', 'rivalGC', 'lancer', 'stalker', 'kegrunner', 'ashmother', 'amcopy', 'drake'],
+    air: ['roothanger', 'skiffman', 'lamptail', 'duskwing', 'duskwingGC', 'hunter', 'nestMother', 'moth', 'whelp'],
   };
   const temperOf = n => Object.keys(TEMPER).find(k => TEMPER[k].includes(n)) || 'ash';
   const stage = (names, G) => {
@@ -56,6 +56,11 @@ if (typeof ANIM59 !== 'undefined' && ANIM59) (() => {
   stage(['shellback'], { feet: ['nfx', 'nfy', 'ffx', 'ffy'], hips: ['bx', 'crouch', 'rear'], chest: ['lean', 'yaw'] });
   stage(['rockjaw'], { hips: ['bx', 'crouch', 'rear'], chest: ['lean', 'yaw'], point: ['nfx', 'nfy', 'ffx', 'ffy'] });
   stage(['beetle'], { hips: ['fwd', 'lift'], chest: ['pitch'], point: ['horn', 'mand'] });
+  stage(['glowmaw'], { feet: ['h1x', 'h2x', 'f1x', 'f2x'], hips: ['bx', 'cr'], chest: ['pit'], arms: ['na', 'nl'], point: ['hd'] });
+  // (plan 54) the climb's six
+  stage(['chainwarden', 'beadcounter', 'sweeper', 'ropedman'], { feet: ['ff', 'fb', 'ffy', 'fby'], hips: ['drop', 'hx'], chest: ['lean', 'tip'], arms: ['rHx', 'rHy', 'lHx', 'lHy'], point: ['wa', 'wb', 'la'] });
+  stage(['lamptail'], { hips: ['hov', 'bx'], chest: ['pit'], arms: ['wa', 'wl'], point: ['hd'] });
+  stage(['glutton'], { feet: ['f1x', 'f2x', 'h1x', 'h2x'], hips: ['bx', 'sq', 'up'], chest: ['pit'], arms: ['na', 'nl'], point: ['hd'] });
   stage(['coaltoad'], { hips: ['bx', 'sq'], chest: ['pit'], arms: ['fx', 'fy', 'gx', 'gy'], point: ['hd'] });
   // The flyers that hang: the body moves first, the wings answer it, and what strikes comes last.
   stage(['nestMother'], { feet: ['paw', 'pawF'], hips: ['hov', 'bx', 'crouch'], chest: ['lean', 'yaw'], arms: ['wing', 'fold'], point: ['kick'] });

@@ -4,84 +4,103 @@
 // Once area 2 is cleared the Gate offers all three areas. Area 3 is three acts. Inside the game they are acts 7, 8
 // and 9 (ACTS[7..9]); the screens show them as "Area 3, Act 1" and so on (areaOf, actNo in js/acts.js).
 //
-//  - Act 1, the last climb: an old stair above the clouds. Boss: the rival, duel 3.
+//  - Act 1, the last climb: an old stair above the clouds. Boss: the rival, duel 3 (built).
 //  - Act 2, the torn edge: ground the wound pulls up into the sky. Boss: the giant's hands.
 //  - Act 3, inside the wound. Boss: the Stranger, fight 2, and the twist.
 //
-// STAND-INS: area 3 has no foes, places or bosses of its own yet (plan 54 designs them, each drawn and approved first).
-// Until then its stops use area 2's foes, made stronger for the party's levels (15, 17 and 19), all three acts are
-// fought on the Torn Sky (field 10, js/fields2.js), and the bosses are marked "(stand-in)".
+// STAND-INS: acts 1 and 2 have their own enemies and bosses (plan 54, built 2026-12-19 and 20). Act 3 still uses area 2's foes, made stronger for
+// the party's levels, and a tougher Stranger. Each act has its own place (2026-12-20, js/fields-top.js); act 1's boss is on the bridge.
 
 (function () {
   if (typeof ACTS === 'undefined') return;
   const has = k => !!(KITS[k] && ART[KITS[k].art]);
   const ok = L => L.filter(e => e.kinds.every(has));
-  const sky = typeof FIELDS !== 'undefined' && FIELDS.tornsky ? 'tornsky' : 'hills';
+  const place = id => (typeof FIELDS !== 'undefined' && FIELDS[id] ? id : 'tornsky'), STAIR = place('laststair'), EDGE = place('tornedge'), INSIDE = place('woundin');
 
   ACTS[7] = {
-    name: 'The Last Climb', field: sky, elite: sky, bossField: sky, area: 3, standIn: true, foeScale: { hp: 1.8, str: 1.7 },
+    name: 'The Last Climb', field: STAIR, elite: STAIR, bossField: typeof FIELDS !== 'undefined' && FIELDS.bridge ? 'bridge' : STAIR, area: 3, foeScale: { hp: 1.8, str: 1.7 },
     enc: {
       early: ok([
-        { name: 'Two Storm Kites', kinds: ['kite', 'kite'] },
-        { name: 'A Cairn', kinds: ['cairn'] },
-        { name: 'Ram and Kite', kinds: ['ram', 'kite'] },
-        { name: 'The Strider', kinds: ['strider'] },
-        { name: 'An Ember Whelp', kinds: ['whelp'] },
+        // (2026-12-19) the climb's own: all eight of its enemies, after the same embers (no stand-ins left in its fights).
+        // scale: in place of the act's foeScale, tuned with tools/climbbal.js (at the act's own scale they fell before their first turn)
+        { name: 'The Cinder Picker', kinds: ['cinderpicker'], scale: { hp: 2.4, str: 1.7 } },
+        { name: 'A Glowmaw', kinds: ['glowmaw'], scale: { hp: 2.2, str: 1.55 } },
+        { name: 'The Chain Warden', kinds: ['chainwarden'], scale: { hp: 2.6, str: 1.9 } },
+        { name: 'The Bead Counter', kinds: ['beadcounter'], scale: { hp: 3, str: 1.9 } },
+        { name: 'A Lamp-tail', kinds: ['lamptail'], scale: { hp: 2.6, str: 1.8 } },
       ]),
       late: ok([
-        { name: 'Three Storm Kites', kinds: ['kite', 'kite', 'kite'] },
-        { name: 'Cairn and Thunder Ram', kinds: ['cairn', 'ram'] },
-        { name: 'Rod Bearer and Ram', kinds: ['rodbearer', 'ram'] },
-        { name: 'The Strider and two Kites', kinds: ['kite', 'kite', 'strider'] },
-        { name: 'Two Ember Whelps', kinds: ['whelp', 'whelp'] },
+        { name: 'A Glowmaw and a Cinder Picker', kinds: ['glowmaw', 'cinderpicker'], scale: { hp: 1.6, str: 1.5 } },
+        { name: 'Two Glowmaws', kinds: ['glowmaw', 'glowmaw'], scale: { hp: 1.5, str: 1.5 } },
+        { name: 'Two Cinder Pickers', kinds: ['cinderpicker', 'cinderpicker'], scale: { hp: 1.7, str: 1.6 } },
+        { name: 'The Chain Warden and the Bead Counter', kinds: ['chainwarden', 'beadcounter'], scale: { hp: 1.85, str: 1.7 } },
+        { name: 'Two Lamp-tails', kinds: ['lamptail', 'lamptail'], scale: { hp: 1.7, str: 1.6 } },
+        { name: 'A Glowmaw and a Lamp-tail', kinds: ['glowmaw', 'lamptail'], scale: { hp: 1.7, str: 1.6 } },
+        { name: 'The Chain Warden and a Cinder Picker', kinds: ['chainwarden', 'cinderpicker'], scale: { hp: 1.85, str: 1.65 } },
       ]),
-      elite: ok([{ name: 'The Storm Dancer', kinds: ['stormdancer'] }, { name: 'The Thunder Knight', kinds: ['thknight'] }, { name: 'The Cloud Eel', kinds: ['cloudeel'] }]).map(e => Object.assign({ scale: { hp: 1.35, str: 1.3 } }, e)),
-      // (plan 52 §6) duel 3: the hero alone, as duels 1 and 2. Until his own moves are built he is duel 2's rival, made tougher
-      boss: [{ name: 'The Rival, round three (stand-in)', kinds: ['rival'], solo: true, standIn: true, scale: { hp: 1.4, str: 1.35 } }],
+      elite: ok([
+        { name: 'The Sweeper', kinds: ['sweeper'], scale: { hp: 2.55, str: 1.8 } },
+        { name: 'The Roped Man', kinds: ['ropedman'], scale: { hp: 2.65, str: 1.85 } },
+        { name: 'The Glutton', kinds: ['glutton'], scale: { hp: 2.2, str: 1.65 } },
+      ]),
+      // (plan 52 §6) duel 3: on the last bridge (built 2026-12-19, plan 54: js/foes/rival3-moves.js has his numbers, js/rival3-story.js the scene and the choice before it)
+      boss: [{ name: 'The Rival, round three', kinds: ['rival'], solo: true }],
     },
   };
   ACTS[8] = {
-    name: 'The Torn Edge', field: sky, elite: sky, bossField: sky, area: 3, standIn: true, foeScale: { hp: 2.1, str: 1.9 },
+    name: 'The Torn Edge', field: EDGE, elite: EDGE, bossField: EDGE, area: 3, foeScale: { hp: 2.1, str: 1.9 },
     enc: {
       early: ok([
-        { name: 'Two Brazier Bearers', kinds: ['brazier', 'brazier'] },
-        { name: 'The Stilt Walker', kinds: ['stiltwalker'] },
-        { name: 'The Coal Toad and a Whelp', kinds: ['coaltoad', 'whelp'] },
-        { name: 'Gleaner and Kite', kinds: ['gleaner', 'kite'] },
-        { name: 'The Doorman', kinds: ['doorman'] },
+        // (2026-12-20) the torn edge's own: all eight of its enemies (no stand-ins left in its fights). scale: in place of the act's foeScale, tuned with tools/edgebal.js
+        { name: 'The Anchor Man', kinds: ['anchorman'], scale: { hp: 3.0, str: 2.2 } },
+        { name: 'A Root Hanger', kinds: ['roothanger'], scale: { hp: 3.0, str: 2.1 } },
+        { name: 'The Tithe Man', kinds: ['titheman'], scale: { hp: 3.2, str: 2.25 } },
+        { name: 'The Cold Blades', kinds: ['coldblades'], scale: { hp: 3.3, str: 2.1 } },
+        { name: 'The Chain Gang', kinds: ['chaingang'], scale: { hp: 2.8, str: 1.95 } },
       ]),
       late: ok([
-        { name: 'The Stilt Walker and a Brazier Bearer', kinds: ['stiltwalker', 'brazier'] },
-        { name: 'The Hollow Mail and two Whelps', kinds: ['whelp', 'whelp', 'hollowmail'] },
-        { name: 'Gleaner, Ram and Kite', kinds: ['gleaner', 'ram', 'kite'] },
-        { name: 'The Doorman and two Jackals', kinds: ['jackal', 'jackal', 'doorman'] },
-        { name: 'The Coal Toad and a Brazier Bearer', kinds: ['coaltoad', 'brazier'] },
+        { name: 'The Anchor Man and a Root Hanger', kinds: ['anchorman', 'roothanger'], scale: { hp: 2.0, str: 1.7 } },
+        { name: 'The Tithe Man and the Cold Blades', kinds: ['coldblades', 'titheman'], scale: { hp: 2.0, str: 1.7 } },
+        { name: 'Two Root Hangers', kinds: ['roothanger', 'roothanger'], scale: { hp: 2.0, str: 1.75 } },
+        { name: 'The Chain Gang and the Cold Blades', kinds: ['chaingang', 'coldblades'], scale: { hp: 1.75, str: 1.5 } },
+        { name: 'The Anchor Man and the Tithe Man', kinds: ['anchorman', 'titheman'], scale: { hp: 2.0, str: 1.8 } },
+        { name: 'The Chain Gang and a Root Hanger', kinds: ['chaingang', 'roothanger'], scale: { hp: 1.85, str: 1.65 } },
       ]),
-      elite: ok([{ name: 'The Ash Pilgrim', kinds: ['pilgrim'] }, { name: 'The Scaled Lancer', kinds: ['lancer'] }, { name: 'The Brood Tamer', kinds: ['drake', 'tamer'] }]).map(e => Object.assign({ scale: { hp: 1.45, str: 1.35 } }, e)),
-      // (plan 52 §6) the giant's hands: two targets, one strikes and one casts. Stand-in: a knight and a dancer
-      boss: ok([{ name: 'The Giant\'s Hands (stand-in)', kinds: ['thknight', 'stormdancer'], standIn: true, scale: { hp: 2.2, str: 1.5 } }]),
+      elite: ok([
+        { name: 'The Skiff Man', kinds: ['skiffman'], scale: { hp: 2.7, str: 1.9 } },
+        { name: 'The Surveyor', kinds: ['surveyor'], scale: { hp: 2.7, str: 2.1 } },
+        { name: 'The Diver', kinds: ['diver'], scale: { hp: 2.6, str: 1.85 } },
+      ]),
+      // (plan 52 §6) the giant's hands: two targets, one strikes and one casts (built 2026-12-19, plan 54: js/foes/hands-moves.js has their numbers)
+      boss: ok([{ name: 'The Giant\'s Hands', kinds: ['handR', 'handL'] }]),
     },
   };
   ACTS[9] = {
-    name: 'Inside the Wound', field: sky, elite: sky, bossField: sky, area: 3, standIn: true, foeScale: { hp: 2.4, str: 2.1 },
+    name: 'Inside the Wound', field: INSIDE, elite: INSIDE, bossField: INSIDE, area: 3, foeScale: { hp: 2.4, str: 2.1 },
     enc: {
       early: ok([
-        { name: 'An Ashwalker and a Gleaner', kinds: ['ashwalker', 'gleaner'] },
-        { name: 'Two Rod Bearers', kinds: ['rodbearer', 'rodbearer'] },
-        { name: 'The Hollow Mail and a Whelp', kinds: ['whelp', 'hollowmail'] },
-        { name: 'A Cairn and a Brazier Bearer', kinds: ['cairn', 'brazier'] },
-        { name: 'Two Ashwalkers', kinds: ['ashwalker', 'ashwalker'] },
+        // (2026-12-20) the wound's own: all eight of its enemies (no stand-ins left in its fights but the boss). scale: in place of the act's foeScale, tuned with tools/woundbal.js
+        { name: 'The Snuffer', kinds: ['snuffer'], scale: { hp: 3.8, str: 3.0 } },
+        { name: 'The Cantor', kinds: ['cantor'], scale: { hp: 3.8, str: 3.0 } },
+        { name: 'The Ring Walker', kinds: ['ringwalker'], scale: { hp: 3.6, str: 2.7 } },
+        { name: 'The Sword Planter', kinds: ['swordplanter'], scale: { hp: 4.0, str: 3.6 } },
+        { name: 'The Quiet', kinds: ['quiet'], scale: { hp: 3.9, str: 3.3 } },
       ]),
       late: ok([
-        { name: 'Three Ashwalkers', kinds: ['ashwalker', 'ashwalker', 'ashwalker'] },
-        { name: 'Rod Bearer, Gleaner and Kite', kinds: ['rodbearer', 'gleaner', 'kite'] },
-        { name: 'The Stilt Walker and the Coal Toad', kinds: ['coaltoad', 'stiltwalker'] },
-        { name: 'Two Brazier Bearers and a Whelp', kinds: ['whelp', 'brazier', 'brazier'] },
-        { name: 'The Doorman and an Ashwalker', kinds: ['ashwalker', 'doorman'] },
+        { name: 'The Cantor and the Sword Planter', kinds: ['swordplanter', 'cantor'], scale: { hp: 2.2, str: 2.2 } },
+        { name: 'The Snuffer and the Ring Walker', kinds: ['ringwalker', 'snuffer'], scale: { hp: 2.1, str: 1.9 } },
+        { name: 'The Quiet and the Snuffer', kinds: ['quiet', 'snuffer'], scale: { hp: 2.1, str: 2.0 } },
+        { name: 'The Quiet and the Cantor', kinds: ['quiet', 'cantor'], scale: { hp: 2.1, str: 1.9 } },
+        { name: 'The Ring Walker and the Sword Planter', kinds: ['ringwalker', 'swordplanter'], scale: { hp: 2.1, str: 1.9 } },
+        { name: 'The Quiet and the Ring Walker', kinds: ['quiet', 'ringwalker'], scale: { hp: 2.1, str: 1.8 } },
       ]),
-      elite: ok([{ name: 'The Ash Mother', kinds: ['ashmother'] }, { name: 'The Hoard Keeper', kinds: ['hoard'] }, { name: 'The Ember Smith', kinds: ['smith'] }]).map(e => Object.assign({ scale: { hp: 1.7, str: 1.5 } }, e)),
+      elite: ok([
+        { name: 'The Sleeper', kinds: ['sleeper'], scale: { hp: 2.7, str: 2.4 } },
+        { name: 'The One Who Fell', kinds: ['onefell'], scale: { hp: 2.5, str: 2.3 } },
+        { name: 'The Two Who Stayed', kinds: ['twostayed'], scale: { hp: 2.7, str: 1.9 } },
+      ]),
       // (plan 52 §6) the Stranger, fight 2: the cold swords he collected. Stand-in: his first fight, made much stronger
-      boss: ok([{ name: 'The Stranger, again (stand-in)', kinds: ['stranger'], standIn: true, scale: { hp: 1.9, str: 1.6 } }]),
+      boss: ok([{ name: 'The Stranger, again', kinds: ['stranger'], standIn: true, scale: { hp: 1.9, str: 1.6 } }]),
     },
   };
   // (a kind that failed to load leaves a pool empty: fall back to the act before)

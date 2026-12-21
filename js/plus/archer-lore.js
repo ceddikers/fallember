@@ -92,7 +92,7 @@ Object.assign(MOVES, {
     lead: [[0.14, 'ghRaise', 0.16]],
     blows: [
       { at: 1.0, input: 'hold', beat: true, wt: 0, gh: 1, wind: -0.74, sfx: 'draw', notch: 0.56,
-        keys: [[-0.7, 'ghBow', 0.2], [-0.05, 'ghFull', 0.52], [0, 'ghLoose', 0.04, 'in'], [0.12, 'ghWide', 0.12, 'out'], [0.4, 'ghWatch', 0.2]] },
+        keys: [[-0.7, 'ghBow', 0.2], [-0.05, 'ghFull', 0.52], [0, 'ghLoose', 0.04, 'in'], [0.12, 'ghWide', 0.12, 'out'], [0.28, 'ghWatch', 0.16]] },
       { at: 1.3, input: 'auto', from: 0, wt: 5, str: 1.0, shaft: true, gh: 2, keys: [[0, 'ghWatch', 0.02]] },
       { at: 1.46, input: 'auto', from: 0, wt: 6, str: 0.9, shaft: true, gh: 3, slows: 2, cleanOnly: true, keys: [[0, 'ghWatch', 0.02]] },
     ],
@@ -943,7 +943,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
     q.globalAlpha = 1;
   };
   // the herd: each deer's lane, start delay, speed and size
-  const GH_HERD = [{ dy: -16, d: 0.0, v: 560, big: true }, { dy: 6, d: 0.03, v: 540, big: false }, { dy: -4, d: 0.06, v: 600, big: false }, { dy: 16, d: 0.09, v: 520, big: false }, { dy: -24, d: 0.12, v: 580, big: true }];
+  const GH_HERD = [{ dy: 6, d: 0.03, v: 540 }, { dy: -4, d: 0.06, v: 600 }, { dy: 16, d: 0.09, v: 520 }];
   const GH_SPLIT = 0.08;
   function ghAct(V, a, t, due, dir) {
     const [b0] = a.blows, R = a.gh = a.gh || {};
@@ -952,6 +952,18 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
       R.s1 = b0.over != null ? b0.over : goAt(b0, 0.02); R.dir = dir; R.from = V.bladeAt(v);
       R.split = { x: R.from.x + dir * 40, y: Math.round(lerp(a.actor.y, FIGHT_Y, 0.5)) };
       R.weak = b0.over != null;
+      // The two big deer reach each lane on its two damage beats. Fixed
+      // speeds left the herd halfway across the field for distant targets.
+      R.herd = GH_HERD.slice(0, R.weak ? 1 : 3);
+      for (const foe of V.F.living('enemy')) {
+        for (const [i, b] of a.blows.slice(1, 3).entries()) {
+          const travel = b.L - R.s1 - GH_SPLIT;
+          const d = Math.min(i * 0.12, Math.max(0, travel - 0.1));
+          const distance = (foe.x - R.split.x) * dir - 12;
+          R.herd.push({ dy: foe.y - R.split.y - (i ? 4 : 12), d,
+            v: Math.max(1, distance) / Math.max(0.02, travel - d), big: !R.weak });
+        }
+      }
       Sfx.play('twang', R.s1 - t); Sfx.play('sgMist', R.s1 + GH_SPLIT - t);
       Fx.kind('ghRun', { a, t0: R.s1, life: 1.6 });
     }
@@ -978,10 +990,10 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
       for (let s = 0; s < 8; s++) fxPx(q, Math.round(x + Math.cos(s) * 3), Math.round(y + Math.sin(s * 1.7) * 3), SPIRIT[3]);
       return;
     }
-    const f = dt - GH_SPLIT, n = R.weak ? 3 : GH_HERD.length, far = R.dir > 0 ? 700 : -60;
+    const f = dt - GH_SPLIT, n = R.herd.length, far = R.dir > 0 ? 700 : -60;
     if (f < 0.12) { const r = Math.round(f * 160); for (let i = 0; i < 12; i++) { const an = i / 12 * TAU; fxPx(q, Math.round(R.split.x + Math.cos(an) * r), Math.round(R.split.y - 8 + Math.sin(an) * r * 0.6), i % 2 ? SPIRIT[3] : SPIRIT[4]); } }
     for (let i = 0; i < n; i++) {
-      const D = GH_HERD[i], g = f - D.d; if (g < 0) continue;
+      const D = R.herd[i], g = f - D.d; if (g < 0) continue;
       const x = R.split.x + R.dir * D.v * g, y = R.split.y + D.dy, ph = g * 5.5 + i * 0.3;
       const past = (x - far) * R.dir;          // beyond the far side: the leap away
       const leap = past > -60 ? clamp((past + 60) / 60, 0, 1) : 0, ly = y - Math.sin(Math.PI * Math.min(1, leap)) * 16 - leap * 10;

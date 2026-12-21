@@ -539,7 +539,11 @@ FX_KINDS.bwWave = (q, e, u, dt) => {
   for (let j = n - 1; j >= 0; j--) {
     const uj = u * (1 + 0.1 * (n - 1)) - j * 0.1;
     if (uj <= 0 || uj >= 1) continue;
-    const r = lerp(e.r0, e.r1, easeOut(uj)), half = (e.half || 0.7) * (1 - 0.25 * uj), pts = [];
+    // On travelling waves the first crest reaches the fighter at the guard.
+    // Keep the trailing crests behind it and let them pass through after.
+    const progress = e.flight ? uj * e.life / ((1 + 0.1 * (n - 1)) * e.flight) : 0;
+    const r = e.flight ? lerp(e.r0, e.radius, Math.min(1, progress)) +
+      (e.r1 - e.radius) * easeOut(Math.max(0, progress - 1)) : lerp(e.r0, e.r1, easeOut(uj)), half = (e.half || 0.7) * (1 - 0.25 * uj), pts = [];
     for (let i = 0; i <= 24; i++) { const a = (i / 24 * 2 - 1) * half, w = e.sour ? Math.sin(i * 1.7 + dt * 40 + j * 2) * 2.4 : 0; pts.push({ x: e.x + Math.cos(a) * e.dir * (r + w), y: e.y + Math.sin(a) * (r + w) * (e.ry || 1) }); }
     efStreak(q, pts, k => (4.6 - j * 1.1) * Math.pow(1 - uj, 0.6) * Math.sin(clamp(k, 0.04, 0.96) * Math.PI), [T[4], T[3], T[2], T[0]]);
   }
@@ -587,7 +591,7 @@ function bwActFx(V, a, t, due, dir) {
   const tall = a.actor.kind === 'bwtall';
   // the bell (or a hand bell) where a blow's landing pose has it
   const bellAt = (b, which) => { const k0 = b.def.keys.find(k => k[0] === 0); return bwStageAt(av, k0[1], G => (tall ? G.bell : which === 'far' ? G.bF.mid : G.bN.mid), at.x, at.y); };
-  const ring = (c, T, life, r1, sour, n = 3, half = 0.7) => Fx.kind('bwWave', { x: c.x, y: c.y, dir, r0: 6, r1, ry: 0.9, half, n, t0: T, life, sour, seed: Math.floor(T * 97) });
+  const ring = (c, T, life, r1, sour, n = 3, half = 0.7, flight, target) => Fx.kind('bwWave', { flight, radius: target && Math.abs(c.x - target.x), x: c.x, y: c.y, dir, r0: 6, r1, ry: 0.9, half, n, t0: T, life, sour, seed: Math.floor(T * 97) });
   const shim = (c, T, r, sour) => Fx.kind('bwShim', { x: c.x, y: c.y, r, t0: T, life: 0.5, sour });
   const light = (c, T, r, A, life) => V.lights.push({ x: c.x, y: c.y, r, col: BW_LIGHT, a: A, t0: T, life });
   const thud = (x, T, n, amp) => { for (const dd of [-1, 1]) Fx.dust({ x: x + dd * 10, y: at.y, dir: dd, n, t0: T }); if (amp) V.shake = { t0: T, amp }; };
@@ -615,13 +619,13 @@ function bwActFx(V, a, t, due, dir) {
       const c = bellAt(b);
       if (due('hum' + i, L - 0.06)) { shim(c, L - 0.06, 9); Sfx.play('bwHumBell', L - 0.06 - t); }
       // the wave rolls from the bell to the one it takes, arriving on the landing
-      if (due('wave' + i, L - 0.36)) { ring(c, L - 0.36, 0.7, Math.abs(c.x - tv.x) + 12, false, 3, 0.55); light(c, L - 0.36, 50, 0.3, 0.5); }
+      if (due('wave' + i, L - 0.36)) { ring(c, L - 0.36, 0.7, Math.abs(c.x - tv.x) + 12, false, 3, 0.55, 0.36, tv); light(c, L - 0.36, 50, 0.3, 0.5); }
       if (b.def.inflict && due('lull' + i, L)) Fx.kind('bwClose', { x: tv.x, y: tv.y - 18, r0: 22, t0: L, life: 0.5, seed: 7 + i });
     }
     // (more moves, Bell Wardens) Sharp Ring: one hard clang off the bell, a narrow wave flying straight at them
     if (id === 'bwStrike') {
       const T0 = L - 0.3, c = bwStageAt(av, 'kSnap', G => G.bell, at.x, at.y);
-      if (due('kr' + i, T0)) { shim(c, T0, 9); ring(c, T0, 0.36, Math.abs(c.x - tv.x) + 8, false, 2, 0.32); light(c, T0, 50, 0.4, 0.2); Sfx.play('bwSharp', T0 - t); }
+      if (due('kr' + i, T0)) { shim(c, T0, 9); ring(c, T0, 0.36, Math.abs(c.x - tv.x) + 8, false, 2, 0.32, L - T0, tv); light(c, T0, 50, 0.4, 0.2); Sfx.play('bwSharp', T0 - t); }
       if (due('kh' + i, L)) { Fx.ring({ x: tv.x, y: tv.y - 20, r0: 3, r1: 18, ry: 0.9, t0: L, life: 0.22, tones: ['#ffffff', BW_TONE[1], BW_TONE[3]] }); V.shake = { t0: L, amp: 2 }; }
     }
     // (more moves, Bell Wardens) Falling Bells: the bells rung in the build, then both brought down with her weight
@@ -643,19 +647,19 @@ function bwActFx(V, a, t, due, dir) {
     }
     if (id === 'bwHush') {
       const nb = b.def.note, c = bellAt(b, 'near'), c2 = bellAt(b, 'far');
-      if (due('hs' + i, L - 0.3)) { shim(c, L - 0.3, 4); shim(c2, L - 0.3, 4); ring(c, L - 0.3, 0.6, Math.abs(c.x - tv.x) + 6, false, nb === 3 ? 3 : 1, 0.45); }
-      if (due('hsC' + i, L)) Fx.kind('bwClose', { x: tv.x, y: tv.y - 20, r0: nb === 3 ? 26 : 16, t0: L - (nb === 3 ? 0.2 : 0.1), life: nb === 3 ? 0.55 : 0.32, seed: 11 + i });
+      if (due('hs' + i, L - 0.3)) { shim(c, L - 0.3, 4); shim(c2, L - 0.3, 4); ring(c, L - 0.3, 0.6, Math.abs(c.x - tv.x) + 6, false, nb === 3 ? 3 : 1, 0.45, 0.3, tv); }
+      if (due('hsC' + i, L - (nb === 3 ? 0.2 : 0.1))) Fx.kind('bwClose', { x: tv.x, y: tv.y - 20, r0: nb === 3 ? 26 : 16, t0: L - (nb === 3 ? 0.2 : 0.1), life: nb === 3 ? 0.55 : 0.32, seed: 11 + i });
       if (nb === 3 && due('hsL', L)) light(tc, L, 40, 0.3, 0.4);
     }
     if (id === 'bwSour') {
       const c = bellAt(b, 'near'), c2 = bellAt(b, 'far');
-      if (due('sr' + i, L - 0.3)) { shim(c, L - 0.3, 4, true); shim(c2, L - 0.3, 4, true); ring({ x: lerp(c.x, c2.x, 0.5), y: c.y }, L - 0.3, 0.62, Math.abs(c.x - tv.x) + 10, true, 3, 0.6); }
-      if (due('srL' + i, L)) Fx.kind('bwClose', { x: tv.x, y: tv.y - 20, r0: 18, t0: L - 0.06, life: 0.36, seed: 21 + i, T: BW_SOUR });
+      if (due('sr' + i, L - 0.3)) { shim(c, L - 0.3, 4, true); shim(c2, L - 0.3, 4, true); ring({ x: lerp(c.x, c2.x, 0.5), y: c.y }, L - 0.3, 0.62, Math.abs(c.x - tv.x) + 10, true, 3, 0.6, 0.3, tv); }
+      if (due('srL' + i, L - 0.06)) Fx.kind('bwClose', { x: tv.x, y: tv.y - 20, r0: 18, t0: L - 0.06, life: 0.36, seed: 21 + i, T: BW_SOUR });
     }
     // ---- the pair: her two strikes on his bell at the top, each a chime that rolls out; then the peal
     if (id === 'bwPeal') {
       const c = bellAt(b);
-      if (b.def.ring && due('pc' + i, L - 0.3)) { shim(c, L - 0.3, 10); ring(c, L - 0.3, 0.7, Math.abs(c.x - tv.x) + 14, false, 2, 0.6); light(c, L - 0.3, 60, 0.42, 0.35); Sfx.play('bwChime', L - 0.3 - t); }
+      if (b.def.ring && due('pc' + i, L - 0.3)) { shim(c, L - 0.3, 10); ring(c, L - 0.3, 0.7, Math.abs(c.x - tv.x) + 14, false, 2, 0.6, 0.3, tv); light(c, L - 0.3, 60, 0.42, 0.35); Sfx.play('bwChime', L - 0.3 - t); }
       if (b.def.peal && due('peal', L)) {
         shim(c, L, 11); light(c, L, 140, 0.6, 0.6);
         ring(c, L, 0.6, 110, false, 3, 0.8);

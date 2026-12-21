@@ -97,7 +97,7 @@ MOVES.arrowstep = (function () {
     hint: "With Tess. Her keys and yours in turns; her fan of arrows, then your key; in turns again; your spin, then her shot through it.",
     note: "Needs both ultimate rings full, and empties them. Once a fight. Takes Tess's turn too. Both must be in the front three.",
     qte: { groups: Array.from({ length: 19 }, (_, i) => [i]) },
-    lead: [[0.14, 'salute', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [AS.pose - 0.1, 'salute', 0.14, 'out'], [AS.pose + 0.9, 'ready', 0.3]],
+    lead: [[0.14, 'salute', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [AS.pose - 0.1, 'salute', 0.14, 'out'], [AS.step[0] + AS.meet - 0.45, 'ready', 0.3]],
     blows: B,
     tail: [[AS.home - AS.drill - 0.18, 'ready', 0.2], [AS.finish - AS.drill - 0.6, 'idle', 0.3]], end: 0.9,
     pair: { who: 'archer', area: 'canyon', portAt: 1.05, bannerOut: 1.0, finish: AS.finish,
@@ -188,7 +188,7 @@ MOVES.arrowstep = (function () {
       },
       // her own track
       keys: [
-        [0.2, 'ready', 0.14], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [AS.pose - 0.1, 'shFull', 0.14, 'out'], [AS.pose + 0.9, 'ready', 0.3],
+        [0.2, 'ready', 0.14], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [AS.pose - 0.1, 'shFull', 0.14, 'out'], [AS.step[0] - 0.5, 'ready', 0.22],
         ...AS.step.flatMap((T, k) => k === 1
           ? [[T - 0.4, 'nock', 0.08], [T - 0.3, 'knDraw', 0.1], [T - 0.15, 'knFull', 0.12], [T, 'knLoose', 0.03, 'in'], [T + 0.12, 'knLooseF', 0.1, 'out']]
           : [[T - 0.4, 'nock', 0.08], [T - 0.3, 'draw', 0.1], [T - 0.15, 'full', 0.12], [T, 'loose', 0.03, 'in'], [T + 0.12, 'looseF', 0.1, 'out']]),

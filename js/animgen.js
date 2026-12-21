@@ -137,7 +137,10 @@ const AnimGen = {
       d.sfx = p.sfx || (p.beat ? 'flare' : d.wt >= 10 ? 'windC' : i % 2 ? 'windB' : 'windA');
       if (b.arc && !p.beat) d.slash = { a0: b.arc[0], a1: b.arc[1], r: 40, w: 8 + (d.wt >= 10 ? 3 : 0) };
       // (a blow with no body of its own, like a spread that lands by itself: he holds where the last one left him)
-      if (!keys[i].some(k => k[0] === 0)) d.keys = keys[i].concat([[0, keys[i].length ? keys[i][keys[i].length - 1][1] : lastPose, 0.04]]);
+      if (!keys[i].some(k => k[0] === 0)) {
+        const before = keys[i].filter(k => k[0] < 0);
+        d.keys = [...before, [0, before.length ? before[before.length - 1][1] : lastPose, 0.04], ...keys[i].slice(before.length)];
+      }
       lastPose = d.keys[d.keys.length - 1][1];
       blows.push(d);
     });

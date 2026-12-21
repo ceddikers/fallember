@@ -81,6 +81,15 @@ MOVES.dawnbreak = (function () {
   ev.sort((p, q) => p.at - q.at);
   // autos take their grade from a press: his swings from her note before them, the petals and the heal from her last note
   const B = ev.map(e => Object.assign({}, e)), lastNote = B.findIndex(b => b.dbLast);
+  // Inside the wave a new wind-up can start before the previous follow-through ends.
+  // Keep the two contact poses and use the time between them for the next swing.
+  const cuts = B.filter(b => b.dbIn != null || b.dbPum != null);
+  for (let i = 1; i < cuts.length; i++) {
+    const prev = cuts[i - 1], next = cuts[i];
+    const start = next.at + next.keys[0][0] - prev.at;
+    prev.keys = prev.keys.filter(k => k[0] <= 0 || k[0] < start - 0.015);
+    if (start < 0) next.keys = next.keys.filter(k => k[0] >= 0);
+  }
   B.forEach((b, i) => {
     if (b.note) { let j = i - 1; while (j >= 0 && B[j].pairRune == null) j--; b.from = j; delete b.note; }
     if (b.petals || b.dbHeal) { b.from = lastNote; delete b.petals; }

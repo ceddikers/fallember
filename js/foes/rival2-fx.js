@@ -599,8 +599,10 @@ function rv2Fx(V, a, t, due, dir) {
       // the path he runs, planned once, from his keys
       const path = [];
       for (let s = 0.14; s <= 1.6 + 1e-9; s += 1 / 30) { const w = rv2At(V, a, t0 + s); path.push([w.x, w.y]); }
-      path.push([tg.x + 2, tg.y]);
-      Fx.kind('rv2Trail', { path, d0: 0.24, dur: 2.70 - 0.12 - 0.24, len: 16, t0: t0 + 0.12, life: 2.9 });
+      // Give the last stretch several frames instead of crossing it in one sample.
+      const [x, floor] = path[path.length - 1];
+      for (let j = 1; j <= 5; j++) path.push([lerp(x, tg.x + 2, j / 5), lerp(floor, tg.y, j / 5)]);
+      Fx.kind('rv2Trail', { path, d0: 0.24, dur: B[2].L - t0 - 0.36, len: 16, t0: t0 + 0.12, life: 2.9 });
       Sfx.play('rvDash', t0 + 0.2 - t); Fx.dust({ x: u.x - dir * 4, y, dir: -dir, n: 6, t0: t0 + 0.2 });
     }
     if (due('cmt', t0 + 0.72)) { const w = rv2At(V, a, t0 + 0.72); Fx.dust({ x: w.x, y: w.y, dir: 1, n: 6, t0: t0 + 0.72 }); Fx.star({ x: w.x, y: w.y - 22, t0: t0 + 0.72, size: 5, life: 0.08 }); Sfx.play('rvStep', t0 + 0.72 - t); }

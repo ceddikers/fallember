@@ -451,10 +451,11 @@ FX_KINDS.cbFlare = (q, e, u, dt, t) => {
 };
 // Scald Spray's jet: one burning stream from the tail tip to him, blooming where it strikes.
 // e: x0 y0 (the nozzle) x1 y1 (him), dur (seconds it pours), seed
+const CB_JET_FLIGHT = 0.08;
 FX_KINDS.cbJet = (q, e, u, dt, t) => {
   const on = clamp(dt / 0.05, 0, 1) * (1 - clamp((dt - e.dur) / 0.2, 0, 1));
   if (on <= 0) return;
-  const head = (e.ks || 0) + (1 - (e.ks || 0)) * clamp(dt / 0.08, 0, 1), xa = Math.min(e.x0, e.x1) - 14, xb = Math.max(e.x0, e.x1) + 14, ya = Math.min(e.y0, e.y1) - 40, yb = Math.max(e.y0, e.y1) + 12;
+  const head = (e.ks || 0) + (1 - (e.ks || 0)) * clamp(dt / CB_JET_FLIGHT, 0, 1), xa = Math.min(e.x0, e.x1) - 14, xb = Math.max(e.x0, e.x1) + 14, ya = Math.min(e.y0, e.y1) - 40, yb = Math.max(e.y0, e.y1) + 12;
   const dx = e.x1 - e.x0, dy = e.y1 - e.y0, L2 = dx * dx + dy * dy || 1;
   skBlaze(q, Math.round(xa), Math.round(ya), Math.round(xb - xa), Math.round(yb - ya), (x, y) => {
     const k = ((x - e.x0) * dx + (y - e.y0) * dy) / L2;
@@ -585,7 +586,7 @@ ART.beetle.actFx = function (V, a, t, due, dir) {
   // Scald Spray: a pop under its belly and a jet of burning spray to him, twice
   if (a.id === 'cbSpray') a.blows.forEach((b, i) => {
     if (a.done && i >= a.bi) return;
-    const T = b.L - 0.04;
+    const T = b.L - CB_JET_FLIGHT;
     if (due('jet' + i, T)) {
       const key = b.def.keys.find(k => k[0] === 0)[1], pt = cbPts(P[key]), n = pt.nozzle, x0 = av.x + n.x, x1 = tv.x + dir * 2;
       const ks = clamp((pt.front.x - n.x) / ((x1 - x0) || 1), 0, 0.5);

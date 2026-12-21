@@ -37,7 +37,7 @@ const FB2_REST2 = fbPose({ lean: 3, tw: -22, head: 6, gx: 3, gy: -15, sw: -14, c
     gfHaul: f({ adv: 1, lean: 15, crouch: 6.5, bx: 1, tw: 6, head: 12, gx: 12, gy: 15, sw: 24, fF: 4, tilt: 3, cold: 0.3 }),
     gfTip: f({ adv: 1, lean: 2, crouch: 1, bx: -1, tw: -10, head: 0, gx: 3, gy: -21, sw: 104, fF: 4, tilt: 8, cold: 1 }),
     gfTopple: f({ adv: 1, lean: 14, crouch: 2, bx: 1, tw: 4, head: 8, gx: 12, gy: -6, sw: 46, fF: 6, tilt: 26, cold: 1 }),
-    gfDown: f({ adv: 1, lean: 24, crouch: 7, bx: 3, tw: 14, head: 14, gx: 16, gy: 20, sw: -18, fF: 7, kneel: 1, tilt: 40, cold: 1 }),
+    gfDown: f({ adv: 1, lean: 24, crouch: 7, bx: 3, tw: 14, head: 14, gx: 16, gy: 9, sw: 30, fF: 7, kneel: 1, tilt: 40, cold: 1 }),
     gfDownF: f({ adv: 1, lean: 26, crouch: 8, bx: 3.5, tw: 16, head: 16, gx: 16, gy: 21, sw: -18, fF: 7, kneel: 1, tilt: 43, cold: 0.7 }),
     gfPush: f({ adv: 1, lean: 22, crouch: 8, bx: 2, tw: 8, head: 4, gx: 14, gy: 20, sw: -24, fF: 6, kneel: 1, tilt: 28, cold: 0.5 }),
     gfKneel: f({ adv: 1, lean: 16, crouch: 7, bx: 1, tw: 2, head: 2, gx: 13, gy: 18, sw: -40, fF: 5, kneel: 1, tilt: 10 }),
@@ -160,7 +160,7 @@ const FB2_REST2 = fbPose({ lean: 3, tw: -22, head: 6, gx: 3, gy: -15, sw: -14, c
     rfThrust: f({ lean: 10, crouch: 6, tw: 0, head: 12, gx: 12, gy: 18, sw: -90 }),
     // ---- (v0.89.1, plan 43: nothing held dead still) the beats between the beats. Glacier Fall: the floor throws him back
     // up a little before his weight settles on the knee
-    gfJolt: f({ adv: 1, lean: 15, crouch: 4.5, bx: 1, tw: 6, head: 2, gx: 15, gy: 15, sw: -8, fF: 7, kneel: 1, tilt: 33, cold: 0.9 }),
+    gfJolt: f({ adv: 1, lean: 15, crouch: 4.5, bx: 1, tw: 6, head: 2, gx: 15, gy: 14, sw: 20, fF: 7, kneel: 1, tilt: 33, cold: 0.9 }),
     // Mere Breaker: thrown back up off the stamp; then each time the ice goes up he heaves it on with both arms and his back
     bkJolt: f({ lean: 10, crouch: 4, bx: -1.5, tw: 2, head: 2, gx: 12, gy: 7, sw: 34, lN: 3, fN: 6, cold: 0.8 }),
     bkDraw: f({ lean: -2, crouch: 4.5, bx: -3, tw: -24, head: 2, gx: 3, gy: 7, sw: 62, fF: 4, cold: 0.5 }),
@@ -857,7 +857,7 @@ FX_FLOOR.add('fb2Crack');
     const r = r0.call(this, t), a = this.F && this.F.act;
     if (!a || a.id !== 'fgFall' || !a.blows[0] || (typeof Settings !== 'undefined' && Settings.motion === 'reduced')) return r;
     const L = a.blows[0].L;
-    const k = t < L - 0.4 || t > L + 0.4 ? 1 : t < L - 0.25 ? lerp(1, 0.32, smooth((t - (L - 0.4)) / 0.15)) : t < L - 0.02 ? 0.32 : t < L + 0.08 ? 0.1 : lerp(0.45, 1, smooth((t - L - 0.08) / 0.32));
+    const k = t < L - 0.4 || t > L + 0.4 ? 1 : t < L - 0.25 ? lerp(1, 0.32, smooth((t - (L - 0.4)) / 0.15)) : t < L ? 0.32 : lerp(0.45, 1, smooth((t - L) / 0.4));
     return r * k;
   };
 }

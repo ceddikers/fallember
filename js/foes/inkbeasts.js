@@ -298,13 +298,16 @@ FX_KINDS.ikPierce = function (q, e, u, dt) { const _W = e.red ? IK_RED : IK_WET;
 // ---------------------------------------------------------------- THE CARP
 // Where its head is at a time: a list of stretches, each along the floor from (x0, y0) to (x1, y1), over it by h at the middle
 // (a leap) or under it (h 0: a shadow swimming). Worked out once for the move.
-const IK_POOL = 40, CP_TAIL = 0.24, CP_IN = 0.13, CP_OUT = 0.43;          // (2026-12-15: in 0.22, out 0.34 had its body up through them 0.1 s before the hit)
+const IK_POOL = 40, CP_TAIL = 0.24, CP_IN = 0.16, CP_OUT = 0.48; // The head reaches chest height on the guard beat.
 function ikCarpPath(a, dir) {
   const X = a.actor.x + dir * IK_POOL, Y = a.actor.y + 2, S = [], add = (t0, t1, x0, y0, x1, y1, h) => S.push({ t0, t1, x0, y0, x1, y1, h });
   add(a.t0 + 1.02, a.t0 + 1.4, X - dir * 15, Y, X + dir * 17, Y + 1, 13);          // (its back over the top of the pool, once)
   let x = X + dir * 17, y = Y + 1, tt = a.t0 + 1.4;
   a.blows.forEach((b, i) => {
-    const u = b.tgt || a.target, nx = a.blows[i + 1], n = nx ? nx.tgt || a.target : null, h = n && n !== u ? Math.sign(n.x - u.x) || dir : dir, sx = u.x - h * 22, ex = u.x + h * 34, sy = u.y + 2, ey = u.y + 2 + (n ? (n.y - u.y) * 0.4 : 0);
+    // Approach from the previous splash. Turning toward the next fighter
+    // before surfacing can send the shadow straight through this one.
+    const u = b.tgt || a.target, h = Math.sign(u.x - x) || dir;
+    const sx = u.x - h * 44, ex = u.x + h * 34, sy = u.y + 2, ey = sy;
     if (!i) { add(tt, tt + 0.16, x, y, x + dir * 9, y - 1, 0); x += dir * 9; tt += 0.16; }
     add(tt, b.L - CP_IN, x, y, sx, sy, 0); add(b.L - CP_IN, b.L + CP_OUT, sx, sy, ex, ey, 58); x = ex; y = ey; tt = b.L + CP_OUT;
   });
@@ -312,8 +315,11 @@ function ikCarpPath(a, dir) {
   return S;
 }
 function ikCarpAt(S, t) {
-  const s = S.find(q => t < q.t1) || S[S.length - 1], k = clamp((t - s.t0) / (s.t1 - s.t0), 0, 1), e = s.h ? k : smooth(k);
-  return { x: lerp(s.x0, s.x1, e), y: lerp(s.y0, s.y1, e) + (s.h ? 0 : 3 * Math.sin(Math.PI * 2 * k) * Math.min(1, Math.abs(s.x1 - s.x0) / 60)), h: s.h ? s.h * 4 * k * (1 - k) : 0, air: !!s.h, s };
+  const s = S.find(q => t < q.t1) || S[S.length - 1], k = clamp((t - s.t0) / (s.t1 - s.t0), 0, 1), e = s.h > 20 ? k * (2 - k) : s.h ? k : smooth(k);
+  // A low approach, then the leap through the target. At k=.25 the nose
+  // is ten units in front of the feet and the head is at chest height.
+  const rise = s.h > 20 ? Math.min(1, 0.3 + 1.2 * k) : 1;
+  return { x: lerp(s.x0, s.x1, e), y: lerp(s.y0, s.y1, e) + (s.h ? 0 : 3 * Math.sin(Math.PI * 2 * k) * Math.min(1, Math.abs(s.x1 - s.x0) / 60)), h: s.h ? s.h * 4 * k * (1 - k) * rise : 0, air: !!s.h, s };
 }
 const ikCpSt = {};
 FX_KINDS.ikCarp = function (q, e, u, dt, t) {

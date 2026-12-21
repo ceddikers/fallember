@@ -667,6 +667,13 @@ FX_KINDS.rvMark = function (q, e, u, dt, t) {
   const tq = Math.floor(t * 30), A = e.ang * D2R, dx = Math.cos(A) * e.len / 2, dy = Math.sin(A) * e.len / 2;
   const grow = Math.min(1, dt / 0.05), a = (tq % 3 === 0 ? 0.75 : 1) * (dt < 0.08 ? 1 : 0.85);
   rvGlowLine(q, e.x - dx * grow, e.y - dy * grow, e.x + dx * grow, e.y + dy * grow, a);
+  // Both cuts burn inward to the third guard, when the cross detonates.
+  const left = e.life - dt;
+  if (left > 0 && left < 0.26) {
+    const k = left / 0.26;
+    for (const s of [-1, 1]) rvGlowLine(q, e.x + dx * k * s, e.y + dy * k * s,
+      e.x + dx * Math.min(1, k + 0.25) * s, e.y + dy * Math.min(1, k + 0.25) * s, 1, '#ffffff', RV_EL[4]);
+  }
   if (hash2(tq >> 1, e.ang, 50) < 0.6) {
     const s0 = hash2(tq, e.ang, 51) - 0.5;
     trBoltDraw(q, e.x + dx * s0 * 2, e.y + dy * s0 * 2, e.x + dx * s0 * 2 + (hash2(tq, 2, 52) - 0.5) * 14, e.y + dy * s0 * 2 + (hash2(tq, 3, 53) - 0.5) * 14, 950 + tq, 2, 1, { thin: true, forks: 0.2, pal: RV_EL });
@@ -880,9 +887,9 @@ ART.rivalGC.actFx = function (V, a, t, due, dir) {
     // (v0.57.4) Lightning Cross: each pass a flash step through them in a streak of light, a cut of light left on them;
     // the last, with his back to them, sets the cross off
     if (d.pass && due('ps' + i, b.L - 0.05)) {
-      const at = b.L - 0.05, from = d.pass === 1 ? a.actor.x : behindX, to = d.pass === 1 ? behindX : strike.x;
+      const at = b.L, from = d.pass === 1 ? a.actor.x : behindX, to = d.pass === 1 ? behindX : strike.x;
       Fx.kind('rvStreak', { x0: from, x1: to, y: y - 20, t0: at, life: 0.24 });
-      Fx.dust({ x: from, y, dir: d.pass === 1 ? -dir : dir, n: 5, t0: at });
+      Fx.dust({ x: from, y, dir: d.pass === 1 ? -dir : dir, n: 5, t0: at - 0.05 });
     }
     if (d.mark && due('mk' + i, b.L)) {
       const c = V.contactAt(a), last = a.blows.findIndex(q => q.def.detonate), endT = last >= 0 ? a.blows[last].L : b.L + 0.8;
@@ -1022,6 +1029,14 @@ ART.rivalGC.actFx = function (V, a, t, due, dir) {
       Fx.sparks({ x: x0, y: y - 2, dx: 0, dy: -1, n: 8, speed: 120, t0: ts, tones: RV_TONES });
       Fx.dust({ x: x0, y, dir, n: 5, t0: ts }); Fx.dust({ x: x0, y, dir: -dir, n: 4, t0: ts });
       V.shake = { t0: ts, amp: 2.5, dir, down: true, len: 0.2 };
+    }
+    // The second pillar has no travelling spark. Draw two short fuses
+    // closing on the target's feet, ending on the same beat as the eruption.
+    if (d.pillar === 2 && due('fuse' + i, b.L - 0.32)) {
+      for (const side of [-1, 1]) Fx.kind('rvLine', {
+        x0: a.target.x + side * 38, x1: a.target.x, y: a.target.y + 1,
+        fly: 0.32, t0: b.L - 0.32, life: 0.36, seed: 8 + side
+      });
     }
     if (d.pillar && due('pl' + i, b.L)) {
       const x = a.target.x, ty = a.target.y + 1, two = d.pillar === 2;

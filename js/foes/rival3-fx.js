@@ -677,7 +677,16 @@ if (typeof View !== 'undefined' && !View.rate0.rv3) {
 // (the cuts as they fall meet up where the two of them are, not at their feet)
 if (typeof View !== 'undefined' && !View.contactAt.rv3) {
   const ca0 = View.contactAt;
-  View.contactAt = function (a) { const c = ca0.call(this, a), b = a && a.move.fall && a.blows[a.bi]; return b && rv3Of(a.actor) && (b.def.airCut || (b.def.land && this.F.t < b.L - 0.05 && a.bi > 4)) ? { x: c.x, y: c.y - 36 } : c; };
+  View.contactAt = function (a) {
+    const c = ca0.call(this, a);
+    if (!a || !rv3Of(a.actor)) return c;
+    if (a.move.one) return { x: RV3_ONE.pass, y: a.actor.y - 28 };
+    if (a.rv3lock && rv3LockK(a, this.F.t) > 0.5) return rv3Cross(this, a);
+    // The judge may already have advanced to the next blow on a clean guard.
+    // Use the defender's actual path for the spark, including the landing.
+    const p = (a.move.fall || a.move.run) && rv3HeroPos(this, a, this.F.t);
+    return p ? { x: c.x + p.x - a.target.x, y: c.y + p.y - a.target.y - p.up } : c;
+  };
   View.contactAt.rv3 = true;
 }
 // what the engine says happened

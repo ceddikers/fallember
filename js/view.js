@@ -82,6 +82,12 @@ const View = {
     this.plateHit = null; this.warp = null; this.nums = []; this.lights = []; this.readout = []; this.shake = { t0: -9, amp: 0 }; this.flare = null; this.banner = null; this.slowmo = null; this.pcq = null; this.pcCine = null;
     this.cam0 = null; this.camNow = null; this.punch = null; this.impact = null;
     if (typeof HeroFx !== 'undefined') HeroFx.clear();
+    // A new fight restarts its clock. A lingering weave or storm must
+    // never sample the new occupant of the previous caster's slot.
+    if (typeof MageFx !== 'undefined') {
+      MageFx.weave = MageFx.held = MageFx.net = MageFx.build = null;
+      MageFx.risen = {};
+    }
   },
   mkVis(u) { return { u, art: ART[artOf(u.kind)], st: {}, key: '', x: u.x, y: u.y, lift: 0, hit: null, flashT: -9, fallT: null, hpLag: u.hp, lagT: 0, react: null }; },
   of(u) { return this.vis[u.id] || this.vis.find(v => v && v.u === u); },          // (someone just swapped out has no number, but is still on the stage, running off)
@@ -1449,11 +1455,16 @@ const View = {
     const b = a.blows[a.bi], w = this.warp;
     if (!a.done && b && t > b.L) td = b.L;
     if (w && w.act === a && !w.part) {
+      // A late judgement plus hitstop can consume a whole rapid follow-up.
+      // Finish recovering before the next contact, even on Assist.
+      const gap = !a.done && b && b.L > w.t0 && !w.slow ? b.L - w.t0 : Infinity;
+      const hold = Math.min(w.hold, gap * 0.4);
       // (v0.57.1) after the last blow nothing waits on the pose, so the catching up is slower: no more than about twice
       // the clock's speed (crammed into 0.1 s, the follow-through and the settle after it used to jump a frame)
       // (2026-12-12) and between two blows, after a counter, as slowly as the next one leaves room for: caught up 0.3 s before it lands
       const cat = a.done && !w.slow ? Math.max(w.catch, Math.min(0.4, (w.t0 + w.hold - w.at) * 1.6)) : w.slow && b && !a.done && b.L > w.at ? clamp(b.L - 0.3 - w.t0 - w.hold, w.catch, 0.45) : w.catch;
-      if (t < w.t0 + w.hold) td = Math.min(td, w.at);
+      const recovery = Math.min(cat, gap * 0.5);
+      if (t < w.t0 + hold) td = Math.min(td, w.at);
       // (v0.63.0) after the last blow nothing waits on the pose, so the time the freeze took is spread evenly over the
       // rest of the move (the follow-through and the trip home used to go by in a few frames after a counter). From the
       // animals of plan 19 (js/foes/fogfang.js animalClock), for every fighter now.
@@ -1464,11 +1475,11 @@ const View = {
         const fe = w.t0 + w.hold, end = Math.max(a.endT, fe + 0.35), r = w.won ? 1 : Math.max(1, (end - w.at) / (end - fe));
         td = Math.min(td, w.at + (t - fe) * r);
       }
-      else if (t < w.t0 + w.hold + cat) {
-        const u = (t - w.t0 - w.hold) / cat;
+      else if (t < w.t0 + hold + recovery) {
+        const u = (t - w.t0 - hold) / recovery;
         // (v0.57.1) eased out: quick as the hold lets go, back to the clock's own speed as it ends (it used to start slow and
         // bunch up at its end, just as the next blow gathers, and the pose jumped there; the counter's keeps its curve)
-        td = Math.min(td, !w.slow ? t - (w.t0 + w.hold - w.at) * (1 - u) * (1 - u) : lerp(w.at, t, smooth(u)));
+        td = Math.min(td, !w.slow ? t - (w.t0 + hold - w.at) * (1 - u) * (1 - u) : lerp(w.at, t, smooth(u)));
       }
     }
     // attacks are drawn 30 times a second, counted from the nearest landing so contact is never late
@@ -1503,9 +1514,8 @@ const View = {
 
   // A swing's smear at display time td: from the pose the swing began in to the pose now. It is whole
   // through the swing and the freeze on contact, then its old end clears over SMEAR_CLEAR seconds.
-  smearAt(a, K, td) {
+  smearAt(a, K, td, A = ART[artOf(a.actor.kind)]) {
     // The smear needs the same pose channels as the sprite drawing it.
-    const A = a.actor.kind === 'hero' ? ART[artOf('hero')] : this.artOf(a.actor);
     if (!A.edge) return null;
     const n = a.done ? a.bi : a.blows.length;
     for (let i = 0; i < n; i++) {
@@ -1618,7 +1628,7 @@ const View = {
         const k = v.smFrom ? smooth((t - v.smT0) / 0.22) : 1;
         if (k < 1) p = poseMix(v.smFrom, p, k);
       }
-      smear = this.smearAt(a, K, td);
+      smear = this.smearAt(a, K, td, A);
       // (v0.25.0) what it stands in after the move blends in from where the move left it (a pose held between
       // turns, like the shell beast reared up, would otherwise start from the stance before the move)
       v.stanceNow = Object.assign({}, p); v.stance = null;

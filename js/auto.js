@@ -279,6 +279,7 @@ function autoValue(F, u, id, cmd, t, ctx) {
     if (by && FX[s] && FX[s].bad && KITS[by.kind].songUndo) v += FX_BUSY.includes(s) ? 240 : 110;
   }
   if (typeof vgAuto === 'function') v += vgAuto(F, u, id, m, t);
+  if (typeof cwAuto === 'function') v += cwAuto(F, u, id, m, t);          // (plan 54) knocking down his lit swords
   if (typeof pgAuto === 'function') v += pgAuto(F, u, id, m, t);          // (plan 38, Ash Pilgrim) clear his ash cloud; no fire on him
   if (typeof rbAuto === 'function') v += rbAuto(F, u, id, m, t);          // (plan 25, Rod Bearer) its planted rods; the white-hot rod set off
   if (typeof dcAuto === 'function') v += dcAuto(F, u, id, m, t);          // (plan 25, Storm Dancer) spells and arrows into Leaf on the Wind

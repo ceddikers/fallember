@@ -1045,6 +1045,12 @@ const STATUS_ART = {
   lampWard:{ pal: { a: '#ffffff', b: '#ffe08c', c: '#c8902a', d: '#5a5a66' }, rows: ['...d...', '..aab..', '..bbc..', '..bbc..', '...c...', 'd.....d', '.ddddd.'] },
   // (plan 22, stranger) his hymn (a gold note, its verses beside it), and a kept ember (a small lantern with a gold spark in it)
   hymn:    { pal: { a: '#fff4cc', b: '#ffd98a', c: '#a8742a' }, rows: ['...abb.', '...a.cb', '...a..c', '...a...', '.aab...', 'abbbc..', '.bcc...'] },
+  // (plan 54, the Stranger's second fight) a sword with a burning edge (Next); a sword fallen over, and an open hand (Open)
+  cwLit:   { pal: { a: '#ffffff', b: '#ffc450', c: '#f07818', d: '#a8b4c4' }, rows: ['......a', '.....bc', '....bc.', '.d.bc..', '..dc...', '.d.d...', 'd......'] },
+  cwAsked: { pal: { a: '#ffffff', b: '#fff4cc', c: '#ffc450', d: '#a87020' }, rows: ['..bcb..', '.c...c.', '.....c.', '...cc..', '...c...', '.......', '...d...'] },
+  cwKept:  { pal: { a: '#fff4cc', b: '#ffc450', c: '#d88020', d: '#6a4410' }, rows: ['...d...', '..ddd..', '.dbabd.', '.dbabd.', '.dcbcd.', '..ddd..', '...d...'] },
+  cwKeeps: { pal: { a: '#fff4cc', b: '#ffc450', c: '#d88020', d: '#6a4410' }, rows: ['...d...', '..ddd..', '.dbabd.', '.dbabd.', '.dcbcd.', '..ddd..', '...d...'] },
+  cwOpen:  { pal: { a: '#ffe8d0', b: '#d8a880', c: '#8a5a40', d: '#a8b4c4' }, rows: ['.a.a.a.', '.a.a.a.', 'aababa.', 'abbbbbc', '.bbbbc.', '..bbc..', 'ddddddd'] },
   kept:    { pal: { a: '#fff4cc', b: '#d8b874', c: '#6a4a20', d: '#3e2c1c', e: '#ffffff' }, rows: ['..ddd..', '.abbbc.', 'ab.e.bc', 'ab.a.bc', 'abbbbbc', '.bbbbc.', '..ddd..'] },
 };
 function statusIcon(id, cx, y) {
@@ -1075,6 +1081,7 @@ function unitStatuses(F, u) {
     if (u.dark) add('darkBlade');          // (plan 16, Frozen Bearer)
     if (u.lampWard && u.lampWard < 1) add('lampWard');          // (plan 18, stranger) warded by his lamps
     if (typeof vgStatuses === 'function') vgStatuses(F, u, add);
+    if (typeof cwStatuses === 'function') cwStatuses(F, u, add);          // (plan 54) the Stranger open; a sword in his next move
     if (typeof rbStatuses === 'function') rbStatuses(F, u, add);          // (plan 25, Rod Bearer) a planted rod, beside a rod, the white-hot rod          // (plan 22, stranger) his hymn's verses, a kept ember's turns
     if (typeof sb2Statuses === 'function') sb2Statuses(F, u, add);          // (plan 31, the Shell Beast) the tide, and on its back
     if (typeof tkStatuses === 'function') tkStatuses(F, u, add);          // (plan 30, Tusker) its grudge, and its rage

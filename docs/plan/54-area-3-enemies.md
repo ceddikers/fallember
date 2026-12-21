@@ -541,7 +541,12 @@ As areas 1 and 2: every elite and boss threatens at 40% timing and is beaten mos
    is built too (js/rival3-rest.js).
 4. Act 2: the hands' three looks, then its enemies, then the hands. **All built** (the hands 2026-12-19, the enemies 2026-12-20), waiting on a verdict.
    Act 3's enemies: **all built** 2026-12-20, waiting on a verdict. Its field was drawn the same day (plan 52, step 2).
-5. Act 3: its enemies, then the Stranger's second fight and the twist.
+5. Act 3: its enemies, then the Stranger's second fight and the twist. **Swords approved 2026-12-21** (docs/look/foes/area3act3/9-cold-swords.png).
+   **Built 2026-12-21, waiting on a verdict:** the seven swords on the stage (knocked down, cold two turns, lit for the next move, Stand Them Up)
+   and moves 1 to 6 (js/foes/coldswords.js, stranger3-moves.js, stranger3-fx.js; balance in tools/strangerbal.js).
+   His four tricks (7 to 10) and Her Song, Wrong (11) built the same day. The sword moves remade as set pieces
+   ("much better"). The half (12 Every One of Them, 13 The Bearer's Cut) built, verdict pending.
+   Next: Sing It Back (14), The Thin Sword (15), his two songs, then the end and the twist.
 6. Balance, with whole runs.
 
 Before any of it is drawn: every move here is checked against the 735 moves already in the game, as plan 25's

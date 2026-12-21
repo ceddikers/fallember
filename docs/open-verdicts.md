@@ -3,6 +3,15 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## The Stranger's second fight, first part (2026-12-21)
+
+- His first six moves with the swords. Do the swords read as people's swords, each cutting its own way?
+- Knocking swords down, lit swords as the tell, and Stand Them Up after four are down: do they feel worth playing for?
+- His four tricks (films seen and deleted). Do his questions and their answers sound right in play?
+- Cold Front made deadlier, and Round's swords going behind him (films seen and deleted).
+- The half: Every One of Them and The Bearer's Cut (docs/look/foes/area3act3/16-every-one-of-them.gif, 17-bearers-cut.gif). Does the half feel like he stopped being gentle? Should he say something when he draws his sword?
+- Her Song, Wrong (film seen and deleted). Can you hear the flat note in time to wait for the late sword? Is his line right?
+
 ## Less predictable enemy hits (2026-12-20)
 
 - Does the new order feel better: some hits staying on one fighter, some jumping? Is any move now too hard on one fighter?

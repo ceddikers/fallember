@@ -560,7 +560,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="lead62-boss-c.js"></script>
 <script src="lead62-beasts-a.js"></script>
 <script src="lead62-beasts-b.js"></script>
-<script src="../js/outrider-gifts.js"></script><script src="../js/magistrate-gifts.js"></script><script src="../js/dealer-gifts.js"></script>
+<script src="../js/outrider-gifts.js"></script><script src="../js/magistrate-gifts.js"></script><script src="../js/dealer-gifts.js"></script><script src="../js/foes/coldswords.js?v=0.88.2"></script><script src="../js/foes/stranger3-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-fx.js?v=0.88.2"></script>
 <script>
 'use strict';
 // Films a real fight on the real stage: the press bot plays it, and frames are taken at set times of
@@ -630,7 +630,7 @@ if (Q.has('erod')) for (const u of F.units) if (u.side === 'enemy') { u.rodArrow
 if (Q.get('mfirst')) { const m = F.units.find(u => u.kind === COMP.split(',')[0]); if (m) m.next = 0.01; }
 if (Q.has('marks')) for (const u of F.units) if (u.side === 'enemy') u.marks = +Q.get('marks');
 if (Q.has('gold')) for (const u of F.units) if (u.side === 'enemy') u.gold = Math.min(u.marks, +Q.get('gold'));          // (v0.28.0) &gold=n of those golden
-if (Q.get('down')) { const h = F.units[0]; h.down = true; h.hp = 0; }
+if (Q.get('down')) { const h = F.units[0]; h.down = true; h.hp = 0; } if (Q.get('flndown')) { const h = F.units.find(u => u.kind === Q.get('flndown')); if (h) { h.down = true; h.hp = 0; } }          // (one of them fallen from the start: an ember lying free)
 if (Q.get('herobench') && F.bench.length) { const h = F.units[0], b = F.bench[0]; b.id = h.id; b.x = h.x; b.y = h.y; F.units[0] = b; F.bench[0] = h; h.id = -1; }          // &herobench=1 (with &bench=): the hero starts on the bench
 const MSEQ = Q.get('mseq') ? Q.get('mseq').split(',') : null;          // (v0.28.1) &mseq=remise,tierce,coup: the companion's moves in turn
 if (MSEQ) { let k = 0; const bc1 = botChoose; botChoose = Bb => { const u = Bb.F.turn; if (u.kind !== COMP.split(',')[0]) return bc1(Bb); u.focus = FOCUS_MAX; const id = MSEQ[Math.min(k++, MSEQ.length - 1)], tgt = Bb.F.living('enemy')[0]; return Bb.F.choose({ cmd: id === kitBasic(u) ? 'attack' : 'skill', move: id, target: tgt.id }); }; }

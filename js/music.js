@@ -41,6 +41,7 @@ const Music = {
     if (has('handR') || has('handL')) return this.turned(F) ? 'boss-hands-2' : 'boss-hands';          // (plan 54) "Right and Left", then "Both Hands"
     if (has('rival') || (Run.s && Run.s.duel)) return area2 ? (this.turned(F) ? 'boss-rival-b-2' : 'boss-rival-b') : this.turned(F) ? 'boss-rival-2' : 'boss-rival';
     // (plan 18, stranger) his lamps going out doesn't turn it: his second phase does (72% of his health)
+    if (has('strangerII')) return 'boss-stranger';          // (plan 54, his second fight: his theme until its own song is written)
     const sg = has('stranger');
     const vg = sg && sg.mem && sg.mem.vgVigilAt;          // (plan 22, stranger) rebuilt: "The Vigil" from the moment the Vigil's lanterns rise, to the end
     if (sg && KITS[sg.kind] && KITS[sg.kind].vgNew) return vg && (vg.filmed || F.t >= vg.rise) ? 'boss-stranger-vigil' : 'boss-stranger';

@@ -853,10 +853,25 @@ const FOE_TELLS = {
   dlShow: '{N} goes for whoever has the most chips',
   dlHouse: 'A wall falls on each of you, then the roof',
   dlFolded: 'Nobody is in. {N} heals from the pot',
+  // (plan 54) the Stranger, fight 2: his swords (the lit ones are the next move)
+  cwTwo: 'Two of his swords, one after the other',
+  cwGuard: 'The long sword thrusts at the back one, the short pair cuts the front one',
+  cwFront: 'Ice runs along the floor. The heavy sword drops on it and it breaks up under you',
+  cwHere: 'The hook drags one of you out. The others are waiting there',
+  cwRound: 'He walks through you with his swords turning round him',
+  cwRest: 'He lays one sword in front of you. The rest come down around it',
+  cwAll: 'At half. He draws his own sword, and every sword falls down the row, front to back. The last one is the heaviest',
+  cwCut: 'His own sword. He comes in and cuts once. No tricks, but it hits harder than anything else he has',
+  cwRaise: 'He stands his swords back up. Until his next turn he takes more damage',
+  cwSleep: 'He reaches for the hero\'s blade. Block it clean or its fire goes out',
+  cwKeep: 'He takes a fallen fighter\'s ember into his lantern. Break it to get them back',
+  cwSwap: 'He calls one of you out and one in. Block it clean to stay',
+  cwAsk: 'He asks one of you a question. Make your next press clean',
+  cwSong: 'He rings one of Celestia\'s songs. The swords fall in its rhythm. The flat note comes late',
 };
 // Who, in words: "The Tusker" at the start of a sentence, "the Tusker" in the middle; a name of a person stays as it is.
 const FOE_PROPER = new Set(['sable', 'sixshot']);
-const FOE_WORD = { dealer: 'He', magistrate: 'He', drummer: 'He', snuffer: 'He', cantor: 'He', swordplanter: 'He', reaper: 'She', outrider: 'She', outhorse: 'The horse', sixshot: 'He', shroud: 'He', saint: 'She', collector: 'He', rival: 'He', sable: 'She', inkmaster: 'She' };          // (the line at the foot of the screen, js/main.js: 'He goes for the hero'; every other foe is 'It')
+const FOE_WORD = { strangerII: 'He', dealer: 'He', magistrate: 'He', drummer: 'He', snuffer: 'He', cantor: 'He', swordplanter: 'He', reaper: 'She', outrider: 'She', outhorse: 'The horse', sixshot: 'He', shroud: 'He', saint: 'She', collector: 'He', rival: 'He', sable: 'She', inkmaster: 'She' };          // (the line at the foot of the screen, js/main.js: 'He goes for the hero'; every other foe is 'It')
 function foeTellName(kind, start) {
   const n = (KITS[kind] && KITS[kind].name) || 'It';
   if (FOE_PROPER.has(kind)) return n;

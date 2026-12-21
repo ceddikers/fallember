@@ -100,7 +100,7 @@
         { name: 'The Two Who Stayed', kinds: ['twostayed'], scale: { hp: 2.7, str: 1.9 } },
       ]),
       // (plan 52 §6) the Stranger, fight 2: the cold swords he collected. Stand-in: his first fight, made much stronger
-      boss: ok([{ name: 'The Stranger, again', kinds: ['stranger'], standIn: true, scale: { hp: 1.9, str: 1.6 } }]),
+      boss: ok([{ name: 'The Stranger', kinds: ['strangerII', 'cswfrost', 'cswlong', 'cswpair', 'cswhook', 'cswheavy', 'cswthin', 'cswplain', 'cwlamp'] }]),          // (plan 54 §3: his second fight, js/foes/stranger3-moves.js)
     },
   };
   // (a kind that failed to load leaves a pool empty: fall back to the act before)

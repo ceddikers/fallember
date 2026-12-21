@@ -84,7 +84,7 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   again(P) {
     const L = [], n = this.score.notches, say = (id, text, o) => L.push(Object.assign({ id, who: 'dealer', text }, o)), talk = (id, who, mood, text, o) => L.push(Object.assign({ id, who, mood, text }, o));
     talk('see', 'mage', 'happy', "It's the card man! He's still here.");
-    if (P.how === 'won') { say('hi', n > 1 ? `You two. That's ${n} notches I've cut for you now.` : 'You two. I cut a notch in the table for you, look.'); talk('keep', 'hero', 'half', 'You keep score on the table?'); say('sit', 'Somebody should. Sit down.', { sit: true }); }
+    if (P.how === 'won') { say('hi', n > 1 ? `You two. That's ${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n] || n} notches I've cut for you now.` : 'You two. I cut a notch in the table for you, look.'); talk('keep', 'hero', 'half', 'You keep score on the table?'); say('sit', 'Somebody should. Sit down.', { sit: true }); }
     else if (P.how === 'lost') { say('hi', "Back for your chips? They're right there on my side."); talk('lot', 'mage', 'worried', "That's a lot of chips."); say('sit', 'Sit down. You can try to win them back.', { sit: true }); }
     else if (P.how === 'hand' && P.card === 'ace') { say('hi', 'You found my ace last time. I moved it.'); talk('did', 'mage', 'surprised', 'You moved it?'); say('sit', "It's somewhere new, that's all. Sit down.", { sit: true }); }
     else if (P.how === 'hand') { say('hi', 'One more hand? Or are you ready for the long way?'); talk('sit', 'hero', 'half', 'Let me sit down first.', { sit: true }); }
@@ -189,14 +189,14 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     const T = this.T; if (k === 'dealer') return { x: TBP.him[0], y: TBP.him[1], dir: -1, gone: 0, on: 0 };
     const [x, y] = TBP.stop[k], w = this.walk(t, T.walk - (k === 'hero' ? 0.12 : 0), this.pathIn(k), XR.V), [sx, sy] = TBP.seat;
     if (k === 'hero') {
-      if (this.go === 'walk' && t > T.on) return Object.assign(this.walk(t, T.on + 0.25, [[sx - 112, sy + 4], [sx - 300, sy + 4]], 30), { dir: -1, sit: 0 });
-      if (this.go === 'walk' && t > T.leave) return Object.assign(this.walk(t, T.leave, [[sx, sy], [sx - 40, sy + 3], [sx - 112, sy + 4]], 28), { dir: this.back(t) ? 1 : -1, sit: 0 });
+      if (this.go === 'walk' && t > T.on) return Object.assign(this.walk(t, T.on + 0.25, [[sx - 100, sy + 4], [sx - 300, sy + 4]], 30), { dir: -1, sit: 0 });
+      if (this.go === 'walk' && t > T.leave) return Object.assign(this.walk(t, T.leave, [[sx, sy], [sx - 40, sy + 3], [sx - 100, sy + 4]], 28), { dir: this.back(t) ? 1 : -1, sit: 0 });
       if (this.go === 'fight' && t > T.up + 0.45) return Object.assign(this.walk(t, T.up + 0.45, [[sx, sy], TBP.back], 20), { dir: t > T.up + 0.55 && t < T.up + 1.5 ? -1 : 1, sit: 0 });
       if (t > T.sit) { const g = this.walk(t, T.sit, [[x, y], [sx - 10, sy + 1], [sx, sy]], 30); return Object.assign(g, { dir: 1, sit: smooth((t - T.sat + 0.1) / 0.5) * (1 - smooth((t - T.up) / 0.45)) }); }
       return Object.assign(w, { dir: 1, sit: 0 });
     }
-    if (this.go === 'walk' && t > T.on) return Object.assign(this.walk(t, T.on, [[TBP.watch[0] - 86, 299], [TBP.watch[0] - 290, 299]], 30), { dir: -1 });
-    if (this.go === 'walk' && t > T.leave + 0.15) return Object.assign(this.walk(t, T.leave + 0.15, [TBP.watch, [TBP.watch[0] - 40, 298], [TBP.watch[0] - 86, 299]], 28), { dir: this.back(t, 0.2) ? 1 : -1 });
+    if (this.go === 'walk' && t > T.on) return Object.assign(this.walk(t, T.on, [[TBP.watch[0] - 98, 299], [TBP.watch[0] - 300, 299]], 30), { dir: -1 });
+    if (this.go === 'walk' && t > T.leave + 0.15) return Object.assign(this.walk(t, T.leave + 0.15, [TBP.watch, [TBP.watch[0] - 40, 298], [TBP.watch[0] - 98, 299]], 28), { dir: this.back(t, 0.2) ? 1 : -1 });
     if (t > T.sit + 0.7) return Object.assign(this.walk(t, T.sit + 0.7, [[x, y], TBP.watch], 24), { dir: 1 });
     return Object.assign(w, { dir: 1 });
   },
@@ -297,9 +297,11 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     const t = this.t = this.clock(), T = this.T; if (this.phase === 'intro' && t >= T.choice) { this.phase = 'choose'; this.chooseT = App.wall; Sfx.play('uiMove'); } if (this.phase === 'branch' && t >= this.len) { this.end(); return; }
     if (this.go === 'hand' && this.bpick == null && this.phase === 'branch' && t >= T.bet) { this.phase = 'bet'; this.betT = App.wall; Sfx.play('uiMove'); }
     this.sounds(t);
-    const g = Lens.begin(), sp = {}; for (const k of this.kinds) { if (k !== 'hero') this.P[k] = this.place(k, t); sp[k] = this.sprite(k, t); }
+    const sp = {}; for (const k of this.kinds) { if (k !== 'hero') this.P[k] = this.place(k, t); sp[k] = this.sprite(k, t); }
+    // (the camera before the lens opens: it reads Cam when it begins)
     const c = this.camera(t), SX = 640, SY = 324, f0 = Lens.focus; c.z = Math.max(c.z, 1); c.x = clamp(c.x, AW / 2 / c.z, AW - AW / 2 / c.z); c.y = clamp(c.y, SY / APX / c.z, AH - (AH - SY / APX) / c.z);
     Cam.zoom = c.z; Cam.ox = SX - VW / 2 - (c.x * APX - VW / 2) * c.z; Cam.oy = SY - VH / 2 - (c.y * APX - VH / 2) * c.z; Stage.use(typeof actField === 'function' && Run.s ? actField(Run.s, 'fight') : 'cliff');
+    const g = Lens.begin();
     Stage.draw(g); Light.build(App.wall, []); Light.apply(g); Lens.chunky(q => Fx.drawFloor(q, t));
     const all = this.kinds.map(k => ({ k, at: this.P[k], st: sp[k] })).filter(s => s.st && s.st.w);
     for (const s of all) { const L = Light.at(s.at.x); sprShadow(g, s.st, s.at.x, s.at.y, L.sx, L.sy, L.sh); }

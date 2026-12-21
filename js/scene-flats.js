@@ -263,9 +263,10 @@ const Flats = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   draw(ctx) {
     const t = this.t = this.clock(), T = this.T; if (this.phase === 'intro' && t >= T.choice) { this.phase = 'choose'; this.chooseT = App.wall; Sfx.play('uiMove'); } if (this.phase === 'branch' && t >= this.len) { this.end(); return; } this.runRace(t);
     this.cue('skid', T.come + T.in - 0.42, 'ouSkid'); this.cue('neigh', T.come + 0.2, 'ouHoofFar'); this.cue('snort', T.come + T.in + 0.5, 'ouSnort'); this.cue('skid2', T.over + 0.42, 'ouSkid'); this.cue('mark', T.mark, 'ouScrape'); if (this.go === 'walk') { this.cue('sad', this.St('sad') - 0.3, 'ouSnort'); this.cue('bite', T.leave + 1.9, 'ouCloth'); } if (this.R && this.R.off != null) this.cue('rush', T.race + this.R.off + this.R.hold, 'ouRush'); if (this.go) this.cue('fade', this.out, 'whoosh');
-    const g = Lens.begin(), sp = {}; for (const k of this.kinds) { if (k !== 'hero') this.P[k] = this.place(k, t); sp[k] = this.sprite(k, t); }
+    const sp = {}; for (const k of this.kinds) { if (k !== 'hero') this.P[k] = this.place(k, t); sp[k] = this.sprite(k, t); }
     const c = this.camera(t), SX = 640, SY = 324, f0 = Lens.focus; c.z = Math.max(c.z, 1); c.x = clamp(c.x, AW / 2 / c.z, AW - AW / 2 / c.z); c.y = clamp(c.y, SY / APX / c.z, AH - (AH - SY / APX) / c.z);
     Cam.zoom = c.z; Cam.ox = SX - VW / 2 - (c.x * APX - VW / 2) * c.z; Cam.oy = SY - VH / 2 - (c.y * APX - VH / 2) * c.z; Stage.use('steppe');
+    const g = Lens.begin();          // (after the camera: the lens reads Cam when it begins)
     Stage.draw(g); Light.build(App.wall, []); Light.apply(g); Lens.chunky(q => Fx.drawFloor(q, t));
     const all = this.kinds.map(k => ({ k, at: this.P[k], st: sp[k] })).filter(s => s.st && s.st.w), H = this.her; if (sp.outrider) sp.outrider.ouS = H.z;
     for (const s of all) { const L = Light.at(s.at.x); sprShadow(g, s.st, s.at.x, s.at.y, L.sx, L.sy, L.sh); }

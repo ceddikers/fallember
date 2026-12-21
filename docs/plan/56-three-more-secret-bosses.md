@@ -435,10 +435,10 @@ voice each, and any change to section 1)**
 **The Dealer** (first: area 1 is the most finished, and his rule needs the least new engine work)
 1. Body, table, idle, aimed-at, hurt, entrance, fall. Films. **(verdict)** *Approved 2026-12-20.*
 2. The pot and the Showdown with the four suits, and his plain moves. Films. **(verdict)** *Built 2026-12-20 (dealer-moves.js, dealer-fx.js, tools/dealercheck.js), accepted 2026-12-21.*
-3. Two cards, face down, and Full House at half speed. **(verdict)** *Built 2026-12-21 (dealer2-moves.js, dealer2-fx.js), verdict pending.*
-4. THE TABLE scene, the one-hand bet, the walk-away line, keeping score.
-5. Rewards: three boons, the Ace (shape shown first), the Deck. **(verdict on the sword's shape)**
-6. His theme, the AI, the lesson note, balance to the targets, the checklist.
+3. Two cards, face down, and Full House at half speed. **(verdict)** *Built 2026-12-21 (dealer2-moves.js, dealer2-fx.js), accepted 2026-12-21.*
+4. THE TABLE scene, the one-hand bet, the walk-away line, keeping score. *Built 2026-12-21 (js/table.js, js/scene-table.js); he is in the game. Verdict pending.*
+5. Rewards: three boons, the Ace (shape shown first), the Deck. **(verdict on the sword's shape)** *Built 2026-12-21 (js/dealer-gifts.js). The Ace's shape picked: "B", the Spade. Last Card reads the guard before the blow, and the Deck works on boons only (changelog, dealer-gifts). Verdict pending.*
+6. His theme, the AI, the lesson note, balance to the targets, the checklist. *Built 2026-12-21: two songs (js/songs/boss-dealer.js), the AI reads the pot, Sophie's lesson "THE POT", health 7000 and half of all damage into the pot. At level 5 the bot wins 29% / 83% / 99% at 40/60/80% skill: the middle is above the 50% target (changelog, dealer-step6). Verdict pending.*
 
 **The Outrider**
 7. Horse and rider: bodies, the three gaits as real walk, canter and gallop cycles, idle, hurt for each, entrance,
@@ -472,7 +472,7 @@ voice each, and any change to section 1)**
 19. His theme, the AI, the lesson note, balance, the checklist. Built 2026-12-20, verdict pending (docs/changelog.md, magistrate-done).
 
 **Last.** 20. All three in `js/secretbosses.js` with their icons, a whole autopilot run of each area with them in
-it, and the human-like bot through each fight.
+it, and the human-like bot through each fight. *Done 2026-12-21 (changelog, secret56-runs): all three come up and play out in whole runs, with no errors. The Dealer was missing from roadPick's list and is in it now. The human-like bot finds the Dealer easy (average 30 of 30); that is open.*
 
 ---
 

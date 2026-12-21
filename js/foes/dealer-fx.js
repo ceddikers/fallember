@@ -61,6 +61,26 @@ FX_KINDS.dlCardFly = function (q, e, u) {
   else if (big) dlCardQ(q, P.x, P.y, { w: 9, h: 12, suit: e.suit, sq: e.way === 'blade' ? 0.8 : 0.6, ang: dir + 90 + (e.way === 'stone' ? t * 900 : 0) });
   else dlCardQ(q, P.x, P.y, { w: 7, h: 9, back: true, sq: Math.cos(t * 22), ang: dir + 90 + t * 300 });
 };
+// (2026-12-21) a blind throw: face down out of his hand in a flat spinning arc to a spot in front of them, and there it hangs, turning
+// slowly on itself and bobbing, for as long as e.hang. Then it snaps face up (e.flip: dlTurnSnap) and the strike takes over (dlCardFly)
+FX_KINDS.dlCardHang = function (q, e, u, dt) {
+  const s = dt; if (s > e.toss + e.hang + e.flip) return;
+  if (s < e.toss) { const k = s / e.toss, x = lerp(e.x0, e.x1, 1 - Math.pow(1 - k, 2)), y = lerp(e.y0, e.y1, k) - 16 * Math.sin(Math.PI * k);
+    for (let i = 1; i <= 6; i++) { const k2 = Math.max(0, k - i * 0.05), x2 = lerp(e.x0, e.x1, 1 - Math.pow(1 - k2, 2)), y2 = lerp(e.y0, e.y1, k2) - 16 * Math.sin(Math.PI * k2); dlPx(q, x2, y2, i < 3 ? '#dcd4c0' : '#8fb89c', 1 - i / 7); }
+    dlCardQ(q, x, y, { w: 9, h: 12, back: true, sq: 0.25 + 0.75 * Math.abs(Math.cos(s * 30)), ang: s * 900 }); return; }
+  const h = s - e.toss, bob = Math.sin(h * 7 + e.seed) * 1.5, slow = Math.max(0.25, 1 - h / (e.hang + 0.001) * 0.75);
+  if (h < e.hang) { dlCardQ(q, e.x1, e.y1 + bob, { w: 9, h: 12, back: true, sq: 0.2 + 0.8 * Math.abs(Math.cos(h * 9 * slow + 1)), ang: 6 * Math.sin(h * 3) });
+    // a faint ring of dust motes turning round it, so it reads as held up there
+    for (let i = 0; i < 5; i++) { const an = h * 2.4 + i * 1.256, r = 9 + Math.sin(h * 3 + i) * 1.5; dlPx(q, e.x1 + Math.cos(an) * r, e.y1 + bob + Math.sin(an) * r * 0.45, '#cfe8d8', 0.35); }
+    return; }
+  // the snap face up: the card flattens to an edge and opens out with its face showing
+  const k = (h - e.hang) / e.flip; dlCardQ(q, e.x1, e.y1 + bob, { w: 9, h: 12, suit: k > 0.5 ? e.suit : '', back: k <= 0.5, sq: Math.abs(Math.cos(k * Math.PI)), ang: 0 });
+};
+// the moment it turns over: short pale lines thrown out from its edges, and its suit's colour for an instant
+FX_KINDS.dlTurnSnap = function (q, e, u) {
+  const col = { blade: '#e8eef8', cup: '#f0d080', leaf: '#9ee0a8', stone: '#c8b8a0' }[e.suit] || '#ffffff';
+  for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4 + 0.2, r0 = 6 + u * 10, r1 = r0 + 5 * (1 - u); for (let j = r0; j < r1; j++) dlPx(q, e.x + Math.cos(an) * j, e.y + Math.sin(an) * j * 0.8, i % 2 ? col : '#ffffff', 1 - u); }
+};
 // a card knocked away: up and back, tumbling, to the floor, where it lies and fades
 FX_KINDS.dlCardDrop = function (q, e, u, dt) {
   const g = 330, land = (-e.vy + Math.sqrt(Math.max(0, e.vy * e.vy + 2 * g * (e.fy - e.y)))) / g, s = Math.min(dt, land), x = e.x + e.vx * s + (dt < land ? Math.sin(s * 11 + e.seed) * 2 : 0), y = e.y + e.vy * s + g / 2 * s * s, al = dt > land ? 1 - clamp((dt - land - 0.5) / 0.35, 0, 1) : 1;
@@ -174,8 +194,15 @@ ART.dealer.actFx = function (V, a, t, due, dir) {
     DL_SHOW.sq.forEach((k, i) => { if (due('q' + i, T0 + k)) play('dlSquare', T0 + k); }); if (due('tk', T0 + DL_SHOW.take)) play('dlLay', T0 + DL_SHOW.take); if (due('sw', T0 + 1.2)) play('dlShowS', T0 + 1.2);
     a.blows.forEach((b, i) => { const s = a.dlSuits[i], g = b.tgt || a.target, at0 = a.dlT[i]; if (i && due('sw1', at0 - 0.62)) play('dlShowS', at0 - 0.62); if (!live(b) || !due('th' + i, at0)) return;
       const A = { blade: from(19, -24), cup: from(8, -44), leaf: from(16, -29), stone: from(17, -7) }[s], y = { blade: 23, cup: 40, leaf: 20, stone: 19 }[s];
-      play(s === 'blade' ? 'dlFling' : 'dlFlick', at0); if (s === 'cup') play('dlLob', at0); if (s === 'leaf') play('dlCurve', at0); Fx.kind('dlCardFly', { x0: A.x, y0: A.y, x1: g.x - dir * 2, y1: g.y - y, fy: g.y + 3, way: s, suit: s, t0: at0, life: DL_SUITS[s].fly, hit: b.L, seed: 9 + i });
-      if (s === 'stone') { const at = at0 + DL_SUITS.stone.skip, x = lerp(A.x, g.x, 0.62); play('dlSkip', at); Fx.kind('dlChipsOff', { x, y: g.y + 2, fy: g.y + 4, n: 12, t0: at, life: 0.5, seed: 3 }); for (const d of [1, -1]) Fx.dust({ x, y: g.y + 3, dir: d, n: 3, t0: at }); }
+      const hang = a.dlHang && a.dlHang[i]; let S0 = A, st = at0;
+      if (hang != null) {          // (a blind throw: tossed face down, it hangs, snaps over, then strikes as its suit does)
+        const H = { x: g.x - dir * 40, y: g.y - 36 }, R = at0 + DL_TOSS + hang; play('dlFlick', at0);
+        Fx.kind('dlCardHang', { x0: from(16, -26).x, y0: from(16, -26).y, x1: H.x, y1: H.y, toss: DL_TOSS, hang, flip: DL_FLIP, suit: s, t0: at0, life: DL_TOSS + hang + DL_FLIP, seed: 5 + i });
+        play('dlFling', R); Fx.kind('dlTurnSnap', { x: H.x, y: H.y, suit: s, t0: R, life: 0.22 }); S0 = H; st = R + DL_FLIP;
+      } else play(s === 'blade' ? 'dlFling' : 'dlFlick', at0);
+      const fl = b.L - st; if (s === 'cup') play('dlLob', st); if (s === 'leaf') play('dlCurve', st);
+      Fx.kind('dlCardFly', { x0: S0.x, y0: S0.y, x1: g.x - dir * 2, y1: g.y - y, fy: g.y + 3, way: s, suit: s, t0: st, life: fl, hit: b.L, seed: 9 + i });
+      if (s === 'stone') { const at = st + DL_SUITS.stone.skip * fl / DL_SUITS.stone.fly, x = lerp(S0.x, g.x, 0.62); play('dlSkip', at); Fx.kind('dlChipsOff', { x, y: g.y + 2, fy: g.y + 4, n: 12, t0: at, life: 0.5, seed: 3 }); for (const d of [1, -1]) Fx.dust({ x, y: g.y + 3, dir: d, n: 3, t0: at }); }
     });
     if (a.done && due('ly', a.lastL + 1.46)) play('dlLay', a.lastL + 1.46);
   }
@@ -232,7 +259,7 @@ Object.assign(STATUS_ART, {
 for (const s of DL_SUIT_IDS) STATUS_ART['dl_' + s] = { pal: DL_SIGN[s].pal, rows: DL_SIGN[s].rows };
 if (typeof GLOSSARY !== 'undefined') {
   const add = g => { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; };
-  add({ id: 'dlPot', name: 'The Pot', icon: 'dlPot', short: 'A third of all damage goes in here too. The Showdown decides who it hits.', full: 'A third of all damage, from both sides, also goes into the pot. When everyone has had a turn he throws a card at whoever put the most in. Block it CLEAN and the whole pot hits him. Block or dodge it in time and the pot stays. Miss it and the pot hits that fighter.' });
+  add({ id: 'dlPot', name: 'The Pot', icon: 'dlPot', short: 'Half of all damage goes in here too. The Showdown decides who it hits.', full: 'Half of all damage, from both sides, also goes into the pot. When everyone has had a turn he throws a card at whoever put the most in. Block it CLEAN and the whole pot hits him. Block or dodge it in time and the pot stays. Miss it and the pot hits that fighter. After the first Showdown, every card goes up face down and hangs in the air. Wait for the card to flip over, then block.' });
   add({ id: 'dlMost', name: 'Most Chips', icon: 'dlMost', short: 'The Showdown goes to this fighter. Brace to fold and take the chips out.', full: 'This fighter\'s hits have put the most in the pot, so the Showdown goes to them. Bracing folds: their chips come out of the pot and he can\'t throw the card at them, unless they attack again first.' });
   add({ id: 'dlFold', name: 'Folded', icon: 'dlFold', short: 'The Showdown can\'t go to them this round, unless they attack again.', full: 'This fighter braced and took their chips out of the pot. The Showdown can\'t go to them this round, unless they attack again. If everyone folds he takes a quarter of the pot and heals.' });
   add({ id: 'dlUp', name: 'Ante', icon: 'dlUp', short: 'His next attack hits 35% harder.', full: 'The Dealer put his own chips in the pot. His next attack hits 35% harder.' });

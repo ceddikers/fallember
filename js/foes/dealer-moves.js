@@ -2,7 +2,7 @@
 // THE DEALER (docs/plan/56-three-more-secret-bosses.md, section 2, step 2): the pot, the Showdown and his plain moves.
 // His body, table, entrance and fall: dealer.js. The cards, dice, chips, trails and sounds: dealer-fx.js. Everything of his starts with dl.
 //
-// HIS RULE. A third of all damage done, by either side, also goes into a pot on his table (F.dlPot). What a fighter's own hits put in is their
+// HIS RULE. Half of all damage done, by either side, also goes into a pot on his table (F.dlPot). What a fighter's own hits put in is their
 // chips (F.dlSeat, by unit id, so whoever is swapped in takes over the seat). Once everyone standing has had a turn (F.dlDone) comes
 // THE SHOWDOWN, outside the turn order: he throws the card that has been lying face up on the table (F.dlCard) at whoever has the most chips.
 //   blocked CLEAN    the whole pot hits him, and half his stagger bar fills. The pot is empty
@@ -13,6 +13,7 @@
 // He never lies: the card on the table is the card he throws, and each suit always flies the same way, in the same time (DL_SUITS).
 //   from half health   two cards lie on the table (F.dlCard, F.dlCard2). He throws both, half the pot on each (b.def.dlPart)
 //   from a quarter     they lie face down (F.dlHid). He turns each one over more than half a second before it leaves his hand
+//   blind throws       after the first Showdown, every card goes up face down and hang in front of them, then snap over and strike (DL_BLIND)
 // Full House, his ultimate: dealer2-moves.js.
 //
 //   dlDeal   Deal          three cards flicked one at a time, low, middle or high. Each can go to any of them
@@ -28,7 +29,7 @@ const DL_SUITS = {          // fly: how long it is in the air. say: how it flies
   stone: { name: 'Stone', fly: 0.66, skip: 0.36, say: 'low, skips off the floor once, then hits' },
 };
 const DL_SUIT_IDS = Object.keys(DL_SUITS);
-const DL_SHARE = 1 / 3, DL_CAP = 0.7, DL_STAG = 0.5, DL_RAKE = 0.25, DL_PIP = 3, DL_ANTE = 30, DL_UP = 1.35, DL_PALM = 12;          // (a pip on the dice, his Ante, each Focus he palms: what they put in)
+const DL_SHARE = 0.5, DL_CAP = 0.95, DL_STAG = 0.5, DL_RAKE = 0.25, DL_PIP = 3, DL_ANTE = 30, DL_UP = 1.35, DL_PALM = 12;          // (a pip on the dice, his Ante, each Focus he palms: what they put in. Share and cap were a third and 0.7 until step 6)
 const DL_MOVES = ['dlDeal', 'dlCut', 'dlBones', 'dlPalm', 'dlAnte'];
 const dlIs = u => !!u && u.kind === 'dealer', dlOf = F => (F && F.units.find(u => dlIs(u) && !u.down)) || null;
 
@@ -122,6 +123,7 @@ const DL_BEATS = {
   dlCut: [[0.62, 0.62], [1.05, 0.62], [0.62, 1.1]],          // from standing in front of them to the first cut, and to the second
   dlBones: [0.55, 0.9, 1.3],                                  // between the dice
   dlPalm: [0.55, 0.95, 1.4],                                  // how long the hand is held out
+  dlShow: [0, 0.45, 0.95],                                    // (plan 56 step 20) how long he holds the card up before he throws it
 };
 const DL_FLICK = 0.4, DL_ROLL = 0.78, DL_STOP = 1.95;          // (in the air: a dealt card; a die on its way along the floor. The walk over: when he is there)
 const DL_GO = k => (k === 'k' ? [[0.3, 'kSpr', 0.28], [0.44, 'kSpr2', 0.14], [0.56, 'kGo', 0.12]] : [[0.4, 'pOut', 0.36], [0.56, 'pGo', 0.14]]).concat([[DL_STOP - 0.14, k + 'Walk', DL_STOP - 0.7, 'lin'], [DL_STOP, k + 'Stop', 0.14, 'out']]);
@@ -160,10 +162,16 @@ function dlPalmPlan(F, a) {
   dlLead(a, [...DL_GO('p'), [S + 0.3, 'pNod', 0.22], [S + w, 'pNod', 0], [at - 0.1, 'pIn', 0.24]]); dlOpen(F, a);
 }
 // the Showdown: round to the table, the deck squared on it twice, the card picked up and shown, and thrown the way its suit flies
+// (2026-12-21, the user: "make him harder, some throws hidden until late") a BLIND throw: the card is still the one on the table, and it still
+// strikes the way its suit always does, but it leaves his hand face down, hangs spinning in front of them for a time nobody knows, then
+// snaps face up and strikes. Never at the first Showdown of a fight; after that every card is (DL_BLIND 1, the user 2026-12-21: "Make every card blind").
+const DL_BLIND = 1, DL_TOSS = 0.4, DL_HANG = [0.35, 1.15], DL_FLIP = 0.1, DL_STRIKE = { blade: 0.2, cup: 0.3, leaf: 0.26, stone: 0.28 };          // (from the flip to the hit: 0.3 to 0.4 s, about a fast reaction)
+const dlFlyOf = (s, hang) => (hang != null ? DL_TOSS + hang + DL_FLIP + DL_STRIKE[s] : DL_SUITS[s].fly);
 const DL_SECOND = 1.25;          // (the second card leaves his hand this long after the first, or later: they land at least 0.62 s apart)
 const DL_SHOW = { sq: [0.5, 0.7], take: 0.95, show: 1.4, wind: 1.95, throw: 2.12 }, DL_SUIT_POSE = { blade: 'sBl', cup: 'sCu', leaf: 'sLe', stone: 'sSt' };
 function dlShowPlan(F, a) {
-  const S = a.dlSuits = dlCards(F), D = DL_SHOW, q = DL_SUIT_POSE[S[0]], f = S.map(s => DL_SUITS[s].fly), n = S.length; a.dlHid = !!F.dlHid; a.dlN = F.dlPot; a.blows = a.blows.slice(0, n);
+  const S = a.dlSuits = dlCards(F), x = dlBeat(F, a), D = Object.assign({}, DL_SHOW, { wind: DL_SHOW.wind + x, throw: DL_SHOW.throw + x }), q = DL_SUIT_POSE[S[0]], n = S.length, m = a.actor.mem, first = !m.dlShowN; m.dlShowN = (m.dlShowN || 0) + 1;
+  a.dlHang = S.map(() => (F.dlBlindAll || (!first && F.rng() < DL_BLIND) ? DL_HANG[0] + F.rng() * (DL_HANG[1] - DL_HANG[0]) : null)); const f = S.map((s, i) => dlFlyOf(s, a.dlHang[i])); a.dlHid = !!F.dlHid; a.dlN = F.dlPot; a.blows = a.blows.slice(0, n);
   const gap = n > 1 ? Math.max(DL_SECOND, f[0] + 0.62 - f[1]) : 0, T = D.throw + gap, q2 = n > 1 && DL_SUIT_POSE[S[1]]; a.dlT = [a.t0 + D.throw, a.t0 + T];
   a.blows.forEach((b, i) => { b.L = a.dlT[i] + f[i]; b.def = Object.assign({}, b.def, { dlPart: i ? F.dlPot - Math.ceil(F.dlPot / 2) : Math.ceil(F.dlPot / n), dlOf: n }); });
   dlLead(a, [[0.26, 'sTurn', 0.24], [0.4, 'sSq0', 0.14], [D.sq[0], 'sSq1', 0.07, 'in'], [0.6, 'sSq0', 0.1], [D.sq[1], 'sSq1', 0.07, 'in'], [0.8, 'sSq0', 0.1], [D.take, 'sTake', 0.14], [1.04, 'sTake', 0], [D.show, 'sShow', 0.28], [1.66, 'sShow2', 0.26],
@@ -218,7 +226,7 @@ function dlAi(F, u) {
   let r = F.rng() * L.reduce((s, q) => s + q[1], 0), id = L[0][0]; for (const q of L) { r -= q[1]; if (r < 0) { id = q[0]; break; } }
   if (id === 'dlAnte') m.dlAnteN = m.dlN; return (m.last = id);
 }
-KITS.dealer = { pickY: 34, topBar: true, name: 'The Dealer', art: 'dealer', bossy: true, hp: 4200, stats: { str: 34, mag: 10, def: 12, res: 12, spd: 26, eva: 0 }, stagger: 40, weak: [], resist: [],
+KITS.dealer = { pickY: 34, topBar: true, name: 'The Dealer', art: 'dealer', bossy: true, hp: 7000, stats: { str: 34, mag: 10, def: 12, res: 12, spd: 26, eva: 0 }, stagger: 40, weak: [], resist: [],
   moves: DL_MOVES.concat('dlShow'), ai: dlAi,
   onLand(F, a, b, r) {
     const t = a.target, u = a.actor, clean = r.g === 'clean' && b.key === 'act', stopped = r.g === 'clean' || (b.key === 'dodge' && r.inTime), k = b.def.dl;

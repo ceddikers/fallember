@@ -6,7 +6,8 @@
 // Each run is in R.runs: { from, to, lost, lv, foe (who beat them), gear }. &lv=8 and &gear=base|rare|none change the start.
 (() => {
   const Q = new URLSearchParams(location.search);
-  if (Q.get('area') !== '2') return;
+  // (plan 56 step 20) &area=1: the same save, back in area 1 after clearing it (the random maps, where the Dealer can come up)
+  const AREA = +Q.get('area'); if (AREA !== 2 && AREA !== 1) return;
   const TRIES = +(Q.get('tries') || 8), LV0 = +(Q.get('lv') || 8), KIT = Q.get('gear') || 'rare';
   const ALL = ['hero', 'mage', 'duelist', 'archer', 'healer'];
   const START = { hero: ['ashenBlade', 'bastionCoat', 'frostBead'], mage: ['runeGrimoire', 'windrunner', 'duskCharm'], duelist: ['talonEstoc', 'boarhideCoat', 'tuskToken'],
@@ -46,7 +47,7 @@
         if (Q.get('nob')) { B.cleared2 = true; B.reach2 = 3; const c = nobCall, L = (window.NOBCALLS = []); nobCall = function (s, way) { const r = c(s, way); L.push([way, s.act, s.n, r]); return r; }; }
         applyArts();
       } else this.made = forge();
-      this.n++; App.area = 2; App.pickAct = Q.get('nob') ? 3 + +(Q.get('from') || 2) : null; Bank.who = 'hero'; App.seed = seed + this.n * 7919;
+      this.n++; App.area = AREA; App.pickAct = Q.get('nob') ? 3 + +(Q.get('from') || 2) : null; Bank.who = 'hero'; App.seed = seed + this.n * 7919;
       Run.start(App.seed); this.from = Run.s.act;
     },
     // a run is over: note it; true = play on
@@ -56,7 +57,7 @@
       this.last = s;
       const F = R.fights[R.fights.length - 1];
       if (window.NOBCALLS) { R.nobCalls = NOBCALLS.slice(); R.nobMet = Bank.story.nobody; R.fits = Bank.story.fits; }
-      (R.runs = R.runs || []).push({ from: this.from - 3, to: s.act - 3, n: s.n, why: why || s.result, foe: s.result === 'won' ? '' : F && F.name, left: F && F.foe, lv: Levels.level('hero'), boons: (s.boons || []).length, keeps: (s.boons || []).filter(b => typeof KEEP_OF !== 'undefined' && Object.values(KEEP_OF).includes(b)).length, gold: s.gold,
+      (R.runs = R.runs || []).push({ from: this.from - 3 * (AREA - 1), to: s.act - 3 * (AREA - 1), n: s.n, why: why || s.result, foe: s.result === 'won' ? '' : F && F.name, left: F && F.foe, lv: Levels.level('hero'), boons: (s.boons || []).length, keeps: (s.boons || []).filter(b => typeof KEEP_OF !== 'undefined' && Object.values(KEEP_OF).includes(b)).length, gold: s.gold,
         gear: ALL.map(k => wornNowOf(k).map(p => p.id + '+' + p.lv).join(',')), made: this.made, kindle: !!Bank.story.kindle, lore: ((Bank.lore || {}).archer || []).slice(), pouch: Object.assign({}, Bank.pouch), fights: R.fights.length, embers: Bank.embers, items: Object.assign({}, Bank.items), prints: Object.keys(Bank.prints) });
       if (why || s.result === 'won' || this.n >= TRIES) this.done = true;
       return !this.done;

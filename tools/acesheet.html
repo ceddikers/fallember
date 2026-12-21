@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weapon sheets</title>
+<style>html, body { margin: 0; background: #05040a; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720" style="display:none"></canvas>
+<script src="../js/core.js"></script>
+<script src="../js/pix.js"></script>
+<script src="../js/gc/hunter.js"></script>
+<script src="../js/lens.js"></script>
+<script src="../js/names.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/uikit.js"></script>
+<script src="../js/portraits-data.js"></script>
+<script src="../js/portraits-bust.js"></script><script src="../js/art2-data.js"></script>
+<script src="../js/logo-data.js"></script>
+<script src="../js/portraits.js"></script>
+<script src="../js/sfx.js"></script>
+<script src="../js/score.js"></script>
+<script src="../js/songs/title.js"></script>
+<script src="../js/songs/street.js"></script>
+<script src="../js/songs/road.js"></script>
+<script src="../js/songs/fight.js"></script>
+<script src="../js/songs/boss.js"></script>
+<script src="../js/songs/won.js"></script>
+<script src="../js/songs/stops.js"></script>
+<script src="../js/music.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/fx.js"></script>
+<script src="../js/skillfx.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/moves.js"></script>
+<script src="../js/shellbeast-moves.js"></script>
+<script src="../js/items.js"></script>
+<script src="../js/gear.js"></script>
+<script src="../js/weapons.js"></script>
+<script src="../js/weapons-ash.js"></script>
+<script src="../js/weapons-nobody.js"></script>
+<script src="../js/run.js"></script>
+<script src="../js/itemicons.js"></script>
+<script src="../js/runmap.js"></script>
+<script src="../js/boonicons.js"></script>
+<script src="../js/town.js"></script>
+<script src="../js/street.js"></script>
+<script src="../js/keepers.js"></script>
+<script src="../js/puppet.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/hero-gc.js"></script>
+<script src="../js/mage.js"></script>
+<script src="../js/magefx.js"></script>
+<script src="../js/cast.js"></script>
+<script src="../js/duelist.js"></script>
+<script src="../js/archer.js"></script>
+<script src="../js/healer.js"></script>
+<script src="../js/partyfx.js"></script>
+<script src="../js/victory.js"></script>
+<script src="../js/golem.js"></script>
+<script src="../js/tusker.js"></script>
+<script src="../js/duskwing.js"></script>
+<script src="../js/monsters-gc.js"></script>
+<script src="../js/wyvern.js"></script>
+<script src="../js/party-moves.js"></script>
+<script src="../js/arts.js"></script>
+<script src="../js/levels.js"></script>
+<script src="../js/plus/hero.js"></script>
+<script src="../js/plus/mage.js"></script>
+<script src="../js/plus/duelist.js"></script>
+<script src="../js/plus/archer.js"></script>
+<script src="../js/plus/archer-lore.js"></script>
+<script src="../js/plus/healer.js"></script>
+<script src="../js/view.js"></script>
+<script src="../js/echofx.js"></script>
+<script src="../js/glossary.js"></script>
+<script src="../js/main.js"></script>
+<script src="../js/ui2-town.js"></script>
+<script src="../js/ui2-gear.js"></script>
+<script src="../js/ui2-craft.js"></script>
+<script src="../js/ui2-run.js"></script>
+<script src="../js/ui2-fight.js"></script>
+<script src="../js/ui2-words.js"></script>
+<script src="../js/outrider-gifts.js"></script><script src="../js/magistrate-gifts.js"></script><script src="../js/dealer-gifts.js"></script>
+<script>
+'use strict';
+// (plan 56 step 5) Three shapes for the Ace, the Dealer's sword for the hero. Thin and square-tipped, like a card held on edge.
+// Only on this sheet: the shape picked moves into js/dealer-gifts.js.
+{
+  const CARD = ['#3a3440', '#a49c94', '#e8e0d0', '#fffaf0'], INK = ['#0a0a10', '#20202c', '#3e3e50', '#8a8aa0'], RED = ['#5a0c14', '#b8202c', '#f05048', '#ffb0a0'], GOLD = ['#4a3410', '#8a661c', '#dcb04a', '#fff0b4'];
+  // A: one even width to a flat end, card-white steel; a short red line by the guard and a red diamond near the end
+  WEAPON_LOOKS.aceA = { blade: { half: [[0, 1.2], [0.04, 1.7], [0.97, 1.7], [1, 1.7]], core: [0.08, 0.3] }, steel: CARD, guard: INK, grip: '#1a1420', soul: RED, x: ['dlPip'] };
+  // B: black steel with a white edge, the end cut square with one corner gone; a spade for a guard
+  WEAPON_LOOKS.aceB = { blade: { half: [[0, 1.3, 1.3], [0.06, 1.7, 1.7], [0.93, 1.7, 1.7], [1, 0.6, 1.7]], core: [0.1, 0.84] }, steel: INK, guard: CARD, grip: '#3a0c14', soul: ['#c8c0b0', '#fffaf0', '#ffffff'], x: ['dlSpade'] };
+  // C: thin and flat-ended, a fan of three cards standing out of the guard, a gold chip for a pommel
+  WEAPON_LOOKS.aceC = { blade: { half: [[0, 0.9], [0.05, 1.2], [0.98, 1.2], [1, 1.2]], core: [0.08, 0.92] }, steel: ['#20242c', '#6a7080', '#c4cad4', '#f4f8ff'], guard: GOLD, grip: '#202430', soul: GOLD, x: ['dlFan'] };
+  for (const [id, n] of [['aceA', 'A  The Flat Card'], ['aceB', 'B  The Spade'], ['aceC', 'C  The Fanned Hand']]) GEAR[id] = { name: n, slot: 'weapon', who: 'hero', rar: 4, relic: true, stat: {} };
+  const R = a => Looks.ramp(a), x0 = lookSwordX;
+  lookSwordX = function (H, T, P) {
+    x0(H, T, P); const X = P.lookX || []; if (!X.some(f => f.startsWith('dl'))) return;
+    const dx = T.x - H.x, dy = T.y - H.y, L = Math.hypot(dx, dy) || 1; if (L <= 9) return;
+    const ux = dx / L, uy = dy / L, at = (d, w = 0) => ({ x: H.x + ux * d - uy * w, y: H.y + uy * d + ux * w }), g0 = 1.8, q = k => g0 + Math.max(1.5, L - g0) * k;
+    if (X.includes('dlPip')) {
+      const k = q(0.86); prPart(); prPoly([at(k - 2.4, 0), at(k, -1.4), at(k + 2.4, 0), at(k, 1.4)], R(RED), 0.3); prDot(at(k), R(RED).h);
+      prPart(); prLine(at(q(1), -1.6), at(q(1), 1.6), R(CARD).h, true);          // the flat end catches the light
+    }
+    if (X.includes('dlSpade')) {
+      const W = R(CARD), K = R(INK), s = (d, w) => at(g0 + d, w);
+      // a white spade, wider than the blade, its point up the blade and its two round lobes toward the hand; black inside
+      prPart(); prEll(s(1.4, -2.5), 2.5, 2.5, W, 0.25); prEll(s(1.4, 2.5), 2.5, 2.5, W, 0.25); prPoly([s(1.2, -4.8), s(8, 0), s(1.2, 4.8)], W, 0.25);
+      prDot(s(1.4, -2.5), K.m); prDot(s(1.4, 2.5), K.m); prDot(s(4.4, 0), K.m);          // three black pips on it
+      
+      prPart(); prEll(at(-3.6), 1.3, 1.3, W, 0.5); prDot(at(-3.6), R(RED).m);          // a white pommel with a red dot
+    }
+    if (X.includes('dlFan')) {
+      // three cards fanned up out of the guard on the back side, like a hand held up: red, black, white
+      const cols = [RED, INK, CARD], piv = at(g0 + 0.6, 0);
+      for (let i = 0; i < 3; i++) {
+        const a = (i - 1) * 0.62, cx = Math.sin(a), cy = -Math.cos(a);          // a card's way out: along the blade a little, and away from it
+        const b = (u, v) => ({ x: piv.x + (ux * cx - uy * cy) * u + ux * v, y: piv.y + (uy * cx + ux * cy) * u + uy * v });
+        const C = R(cols[i]); prPart(); prPoly([b(2, -1.7), b(9.4, -1.7), b(9.4, 1.7), b(2, 1.7)], C, 0.3);
+        prLine(b(8.8, -1.1), b(8.8, 1.1), C.h, true); prDot(b(7.4, -0.6), cols[i] === CARD ? R(RED).m : C.h);
+      }
+      prPart(); prEll(at(-3.6), 1.4, 1.4, R(GOLD), 0.5); prDot(at(-3.6), R(GOLD).h); prDot(at(-3.6, 1.4), R(GOLD).d);          // a gold chip for a pommel
+    }
+  };
+}
+</script>
+<script>
+'use strict';
+// (v0.41.0) Every weapon on its owner (js/weapons.js): ?who=hero|mage|duelist|archer|healer (default all) &z=3
+// &t=seconds into their victory (default 3: the held pose) &pose=a pose of theirs instead
+window.removeEventListener('load', boot);
+Store.canWrite = false;
+const Q = new URLSearchParams(location.search), Z = +(Q.get('z') || 3), T = +(Q.get('t') || 3), POSES = (Q.get('pose') || '').split(','), poseOf = i => POSES[i % POSES.length];          // (&pose=a,b,c: one each, in turn)
+const KINDS = Q.get('who') ? Q.get('who').split(',') : ['hero', 'mage', 'duelist', 'archer', 'healer'];
+const cells = [];
+for (const k of KINDS) {
+  const ids = (k === 'hero' ? [null] : [LOOK_NONE[k]]).concat(Object.keys(GEAR).filter(id => GEAR[id].slot === 'weapon' && (GEAR[id].who || 'hero') === k));
+  for (const id of ids) if (!Q.get('ids') || Q.get('ids').split(',').includes(id)) cells.push([k, id]);
+}
+const COLS = +(Q.get('cols') || 6), cellW = 76, cellH = 80, ox = 34, rows = Math.ceil(cells.length / COLS);
+const sheet = document.createElement('canvas'); sheet.width = COLS * cellW * Z + 40; sheet.height = rows * (cellH * Z + 30) + 40;
+const g = sheet.getContext('2d'); g.imageSmoothingEnabled = false;
+g.fillStyle = '#2a2232'; g.fillRect(0, 0, sheet.width, sheet.height);
+const tmp = document.createElement('canvas'); tmp.width = cellW; tmp.height = cellH; const tg = tmp.getContext('2d'); tg.imageSmoothingEnabled = false;
+cells.forEach(([k, id], i) => {
+  const POSE = poseOf(i);
+  const c = i % COLS, r = Math.floor(i / COLS);
+  tg.fillStyle = '#4a4252'; tg.fillRect(0, 0, cellW, cellH); tg.fillStyle = '#6a5e66'; tg.fillRect(0, 70, cellW, 10);
+  let label = id ? (GEAR[id] ? GEAR[id].name : 'nothing worn') : 'nothing worn';
+  Looks.over[k] = id && GEAR[id] ? id : null;
+  try {
+    if (POSE) { const st = {}, A = ART[k === 'hero' ? 'heroGC' : k], p = Object.assign({}, A.poses[POSE] || A.poses.idle); A.draw(p, st, {}); sprDraw(tg, st, ox + Math.round(-10 * (p.adv || 0)), 72, {}); }
+    else { const S = {}; const st2 = vicSprite(S, k, T); sprDraw(tg, st2, ox, 72, {}); }
+  } catch (e) { label += ' ERR ' + e.message; console.error(e); }
+  const X = 20 + c * cellW * Z, Y = 20 + r * (cellH * Z + 30);
+  g.drawImage(tmp, 0, 0, cellW, cellH, X, Y, cellW * Z, cellH * Z);
+  const G = id && GEAR[id];
+  g.fillStyle = G ? RARITY[G.rar].col : '#fff'; g.font = '13px monospace'; g.fillText(label, X + 4, Y + cellH * Z + 14);
+  if (G) { g.fillStyle = '#aaa'; g.fillText(RARITY[G.rar].name + (G.relic ? ' relic' : ''), X + 4, Y + cellH * Z + 27); }
+});
+Looks.over = {};
+if (Q.get('names')) { const q = document.createElement('pre'); q.id = 'names'; q.textContent = KINDS.map(k => k + ': ' + Object.keys(ART[k === 'hero' ? 'heroGC' : k].poses).join(' ')).join('\n'); document.body.appendChild(q); }          // (&names=1: every pose of theirs)
+// (&solo=1: each sword alone, flat and long, drawn big under the sheet)
+if (Q.get('solo')) try {
+  const ids = (Q.get('ids') || '').split(','), SZ = +(Q.get('sz') || 9), cw = 70, ch = 22, c2 = document.createElement('canvas'); c2.width = sheet.width; c2.height = sheet.height + ids.length * (ch * SZ + 10) + 20;
+  const g2 = c2.getContext('2d'); g2.imageSmoothingEnabled = false; g2.fillStyle = '#2a2232'; g2.fillRect(0, 0, c2.width, c2.height); g2.drawImage(sheet, 0, 0);
+  ids.forEach((id, i) => {
+    Looks.over.hero = id; const P = heroSwordPal(); GC.hunterChars(P); const st = {};
+    prBegin(-62, -78, 62, 40); prPart(); GC.hunterSword({ x: -26, y: 0 }, { x: 24, y: 0 }, P, true, 0); sprKeep(st, true);
+    const t2 = document.createElement('canvas'); t2.width = cw; t2.height = ch; const q = t2.getContext('2d'); q.imageSmoothingEnabled = false; q.fillStyle = '#4a4252'; q.fillRect(0, 0, cw, ch); sprDraw(q, st, 34, 11, {});
+    g2.drawImage(t2, 0, 0, cw, ch, 20, sheet.height + i * (ch * SZ + 10), cw * SZ, ch * SZ);
+  });
+  Looks.over = {}; g.drawImage(c2, 0, 0); sheet.height = c2.height; sheet.getContext('2d').drawImage(c2, 0, 0);
+} catch (e) { const q = document.createElement('pre'); q.id = 'err'; q.textContent = e.stack; document.body.appendChild(q); }
+const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = sheet.toDataURL('image/png'); document.body.appendChild(pre);
+</script>
+</body></html>

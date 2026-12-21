@@ -30,9 +30,9 @@ function tableKeep(how) {
 // ---------------------------------------------------------------- the stop
 const tableFar = s => { const n = s.map && s.at && s.map.nodes[s.at]; return !!n && n.row >= 3; };          // (built for two levels over the act's usual, so never near its start)
 const tableGain = s => ({ ace: `The ace: +${TABLE_WIN} gold`, king: `The king: you keep your ${TABLE_BET} gold`, low: `The three: -${TABLE_BET} gold` }[s.tableCard] || 'Nothing gained, nothing lost');
-function tableSpoils(s) {          // (until step 5 gives him his own rewards: two Heartstones)
-  const got = { heartstone: 2 }; Run.stow(got, 0); tableKeep('won');
-  const R = RunUI.reward; if (R) { R.title = 'THE DEALER DEFEATED'; R.drops = (R.drops || []).concat(itemList(got)); }
+function tableSpoils(s) {          // (his boons, the Deck and the Ace: js/dealer-gifts.js)
+  const ace = !Run.have().ace, got = { heartstone: ace ? 1 : 2 }; if (ace) got.relic_ace = 1; s.tableAce = ace; Run.stow(got, 0); RE.keep(s, 'kDeck'); tableKeep('won');
+  const R = RunUI.reward; if (R) { R.title = 'THE DEALER DEFEATED'; R.drops = (R.drops || []).concat(itemList(got)); const left = DEALER_BOONS.filter(id => !Run.owns(id)); if (left.length) R.boons = left; }
 }
 const tableHim = 'THE DEALER';
 ROAD_SCENES.table = () => Table;
@@ -51,7 +51,7 @@ ROAD_EVENTS.dealer = {
           { who: 'mage', mood: 'happy', text: 'Will you teach me the rules properly next time?' },
           { name: tableHim, text: 'Next time. Bring more coins.' },
           { say: 'He takes out a little knife and cuts a notch in the edge of his table.' },
-        ], gain: '+2 Heartstones' },
+        ], gain: s => 'The Deck  ·  ' + (s.tableAce ? 'The Ace  ·  +1 Heartstone' : '+2 Heartstones') },
       lost: {
         get after() {
           tableKeep('lost');
@@ -67,7 +67,7 @@ ROAD_EVENTS.dealer = {
   ],
 };
 if (typeof DEST_EXTRA !== 'undefined') { DEST_EXTRA[1] = DEST_EXTRA[1] || []; if (!DEST_EXTRA[1].includes('dealer')) DEST_EXTRA[1].push('dealer'); }
-if (typeof ROAD_GIVES !== 'undefined') { ROAD_GIVES.dealer = ['heartstone']; ROAD_BOSS.dealer = true; }
+if (typeof ROAD_GIVES !== 'undefined') { ROAD_GIVES.dealer = ['relic_ace', 'heartstone']; ROAD_BOSS.dealer = true; }
 
 // ---------------------------------------------------------------- on the map, once he has been fought (js/secretbosses.js)
 var SECRET_JOIN = SECRET_JOIN || [];          // (js/secretbosses.js loads after this file and runs these)

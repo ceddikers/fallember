@@ -184,6 +184,12 @@ const COACH = {
     { say: "You can hit the horse. It won't hurt her, but the horse gets tired and slows down. Wear it right out and she has to stop.", at: 'foe:outhorse' },
     'Or wait until it gallops and block the lance CLEAN. That knocks her off!',
   ] },
+  // (plan 56, the Dealer) the first chips in his pot. Sophie wanted to learn his game at the table, and Ash sat down instead
+  dlPot: { who: 'mage', face: 'happy', title: 'THE POT', urgent: true, pages: [
+    { say: "See? We should've learned the rules. Half of every hit goes into his pot. Ours too!", at: 'foe:dealer' },
+    { say: "When everyone's had a turn, he throws the card on the table at whoever put in the most. Block it CLEAN and the whole pot hits him.", face: 'neutral' },
+    { say: "Miss it and it all hits you. Block it late and nobody gets it, so it keeps growing. Brace to fold, and your chips come out.", face: 'worried' },
+  ] },
   // (plan 56, the Magistrate) the first law over the stage
   mjLaws: { who: 'duelist', face: 'neutral', title: 'THE LAW', urgent: true, pages: [
     { say: "That's a law, up there. It's only for this round, and he has to keep it too.", at: 'mjlaw' },
@@ -297,7 +303,7 @@ function coachRect(at) {
 // (2026-12-10, later) the user: "i think important, new mechanics, still open". So these open on their own: the first
 // fight's commands and timing, each new member's way of fighting (ROSTER, below), the boss tricks a fight can't be won
 // without (plates, the lit blade, hot iron), a road boss's own rule (wet ink, the six rounds), the ultimate, and the bench. The rest are offered by the note.
-const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder', 'thdDrums', 'mrpWheat', 'ouHorse', 'mjLaws', 'openHand', 'bridgeGround', 'rivalTrap', 'openSword', 'saiHalo', 'twoSides', 'lvWheel', 'lvRisk']);
+const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder', 'thdDrums', 'mrpWheat', 'ouHorse', 'mjLaws', 'dlPot', 'openHand', 'bridgeGround', 'rivalTrap', 'openSword', 'saiHalo', 'twoSides', 'lvWheel', 'lvRisk']);
 const TIP_LIFE = 6, TIP_GAP = 45;
 const Coach = {
   on: null,          // { id, i, t0, f0, pages }
@@ -374,6 +380,7 @@ const Coach = {
         if (F.units.some(q => q.side === 'hero' && q.mrpW) && has('archer') && go('mrpWheat')) return;          // (plan 67)
         if (F.units.some(q => q.kind === 'outrider' && !q.down && !q.foot && !q.winded && q.gait > 0) && has('archer') && go('ouHorse')) return;          // (plan 56)
         if (F.mjLaws && F.mjLaws.length && F.units.some(q => q.kind === 'magistrate' && !q.down) && has('duelist') && go('mjLaws')) return;          // (plan 56)
+        if (F.dlPot > 0 && F.units.some(q => q.kind === 'dealer' && !q.down) && has('mage') && go('dlPot')) return;          // (plan 56)
         if (F.units.some(q => q.side === 'hero' && q.ink && q.ink.length) && F.units.some(q => q.side === 'enemy' && !q.down && KITS[q.kind].ink) && has('mage') && go('wetInk')) return;          // (plan 44)
         if (F.units.some(q => q.side === 'enemy' && !q.down && q.cyl && q.cyl.open) && has('archer') && go('cylinder')) return;          // (plan 44)
         if (F.units.some(q => q.side === 'enemy' && !q.down && q.mem && q.mem.cqOpenHand) && has('duelist') && go('openHand')) return;          // (plan 45)

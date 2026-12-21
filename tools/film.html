@@ -560,7 +560,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="lead62-boss-c.js"></script>
 <script src="lead62-beasts-a.js"></script>
 <script src="lead62-beasts-b.js"></script>
-<script src="../js/outrider-gifts.js"></script><script src="../js/magistrate-gifts.js"></script>
+<script src="../js/outrider-gifts.js"></script><script src="../js/magistrate-gifts.js"></script><script src="../js/dealer-gifts.js"></script>
 <script>
 'use strict';
 // Films a real fight on the real stage: the press bot plays it, and frames are taken at set times of
@@ -616,7 +616,7 @@ if (Q.has('hhp')) { const L = Q.get('hhp').split(',').map(Number); F.units.filte
 if (Q.has('hp')) for (const u of F.units) if (u.side === 'hero') u.hp = Math.round(u.hpMax * num('hp', 1));
 if (Q.has('mjbeat')) F.mjBeat = +Q.get('mjbeat');          // (which of a move's rhythms, 0 up)
 if (F.dlSeat && Q.has('ehp')) { for (const u of F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * num('ehp', 1))); dlNewCard(F); }          // (&fight=dealerBlade,... with &ehp=0.45: two cards on the table; &ehp=0.2: face down)
-if (Q.has('dlpot') && F.dlSeat) { F.dlSeat = { 0: +Q.get('dlpot') }; F.dlPot = +Q.get('dlpot'); } if (Q.has('dlbeat')) F.dlBeat = +Q.get('dlbeat'); if (Q.get('dlnow')) { F.units.forEach(u => F.dlDone.add(u.id)); if (Q.get('dlnow') === '2') F.units.forEach(u => u.side === 'hero' && F.dlFold.add(u.id)); }          // (plan 56, the Dealer) &fight=dealerCup&dlpot=200&dlnow=1: the Showdown at once; =2: everyone has folded; &dlbeat=0..2: which rhythm
+if (Q.has('dlpot') && F.dlSeat) { F.dlSeat = { 0: +Q.get('dlpot') }; F.dlPot = +Q.get('dlpot'); } if (Q.has('dlbeat')) F.dlBeat = +Q.get('dlbeat'); if (Q.has('dlblind')) F.dlBlindAll = 1; if (Q.get('dlnow')) { F.units.forEach(u => F.dlDone.add(u.id)); if (Q.get('dlnow') === '2') F.units.forEach(u => u.side === 'hero' && F.dlFold.add(u.id)); }          // (plan 56, the Dealer) &fight=dealerCup&dlpot=200&dlnow=1: the Showdown at once; =2: everyone has folded; &dlbeat=0..2: which rhythm
 if (Q.has('mjtry')) F.mjTry = Q.get('mjtry');          // (plan 56) &fight=mjLawPlain&mjtry=mjOrder: the Magistrate puts that law up, then does that move
 if (Q.has('coins')) for (const u of F.units) if (u.cyl) u.coins = Array.from({ length: +Q.get('coins') }, (_, i) => ({ x: 214 + 34 * i, y: FIGHT_Y + [6, 13, 3, 10][i % 4], at: 0 }));          // (plan 44) &coins=3: coins of his lying on the floor
 if (Q.has('legs')) for (const u of F.units) if (u.kind === 'stiltwalker') u.stilt = { n: +Q.get('legs'), wood: num('wood', 0) * stiltMax(u) };          // (plan 46) &legs=2|1|0: what the Stilt Walker still stands on; &wood=0..1: how far gone the next stilt is

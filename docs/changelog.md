@@ -4,6 +4,102 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="dealer-blind-2026-12-21"></a>
+## The Dealer's blind throws (2026-12-21)
+
+The user: "make him harder, some throws hidden until late". Verdict pending. Film: docs/look/foes/secret56/dealer/26-blind-throw.gif.
+
+- **A blind throw** (js/foes/dealer-moves.js `DL_BLIND`, js/foes/dealer-fx.js `dlCardHang`, `dlTurnSnap`):
+  - The card is still the one on the table and still strikes the way its suit always does, so he still never lies.
+  - It leaves his hand face down, spins out to a spot in front of the fighter and hangs there, bobbing, for 0.35 to 1.15 s.
+  - Then it snaps face up, throwing off short pale lines in its suit's colour, and strikes. From the flip to the hit is 0.3 to 0.4 s, about a quick reaction.
+  - Never at the first Showdown of a fight. After that, every card is blind (first built at half; the user: "Make every card blind"). With every card blind the human-like bot wins average 30 of 30, casual 25 of 30.
+- The pot's glossary text says so: "After the first Showdown, every card goes up face down ... Wait for the card to flip over, then block."
+- `&dlblind=1` in tools/film.html makes every card blind.
+- **What the bots say:**
+  - The press bot doesn't look at the screen, so its numbers don't change: 28 / 78 / 99 of 100 at 40 / 60 / 80%.
+  - The human-like bot, 30 fights each: average 30 of 30, casual 23 of 30, skilled 30 of 30. Its model says a person can time a block cleanly from anything seen 0.3 s or more before the hit, so the flip doesn't trouble it.
+  - Shortening the flip below a reaction time would make it unfair, so it stays at 0.3–0.4 s.
+  - Stronger plain moves (strength 48 or 60, from 34): average still 30 of 30, casual about half. That also breaks the plan's rule about his plain moves, so strength stays 34.
+- aimcheck 0 misses, dealercheck all right, check.js passes.
+
+<a id="secret56-runs-2026-12-21"></a>
+## The three of plan 56 in whole runs (plan 56, step 20, 2026-12-21)
+
+All three were already in js/secretbosses.js with their map icons (table.js, flats.js, court.js). Their icons draw, lit and greyed.
+
+- **Fixed:** the Dealer was missing from the list in `roadPick` (js/roadevents.js) that gives a secret boss the first road stop that fits. The Outrider and the Magistrate were in it. Now he is too, so he comes up in about half of all runs, as written.
+- **Fixed:** a hero finisher (js/herofin.js) read `View.warp.hold` when there was no warp, in a fight that is never drawn.
+- **The autopilot** (tools/autorun.js, tools/autorun-area2.js):
+  - It knows the three scenes: it fights by default, or `&dealer=hand|walk`, `&outrider=race|walk`, `&magistrate=pay|walk`.
+  - It plays the candles game, which it had never met before.
+  - `&area=1` now starts it as a save that has cleared area 1 and is back on area 1's random maps. A first run from an empty save uses the story map, so the Dealer can't come up there.
+  - A stuck run now notes which event it was in.
+- **Whole runs** (60% timing unless said):
+  - Area 1, level 5, 8 saves: the Dealer came up in 3 of them. He was beaten in all 3 fights at 60% and in the 1 at 40%. No errors; the run goes on after.
+  - Area 2, level 8, 6 saves with `&roads=4`: the Outrider came up in 5 of them, 8 fights (1 won; she is built for level 11). No errors. Every run went on and 6 of 6 cleared the area.
+    - Without `&roads=4` the autopilot skipped act 4's road stops and met nobody there. In 6 of 10 act 4 maps she can come up.
+  - Area 3, level 14, 4 saves: the Magistrate came up twice and the party lost both (he is built for level 19). The save that lost to him went on to clear the area.
+- **The human-like bot, 20 fights each:**
+  - The Dealer, level 5, Ash and Sophie: average wins 20 of 20, casual 15 of 20. It blocks the Showdown clean 85% of the time, because every throw can be read once it leaves his hand.
+  - The Outrider, level 11, all five: average wins 8 of 20.
+  - The Magistrate, level 19, all five: average wins 13 of 20.
+  - No errors, and no fight dragged on.
+- **The Showdown has three holds** before the throw (0, 0.45 or 0.95 s, never the same twice running; `DL_BEATS.dlShow`). The human-like bot hardly noticed: average 30 of 30, casual 24 of 30, clean blocks 81%.
+  - More health doesn't change it either: at 8,500 or at 10,000 the average bot still wins 29 of 30.
+  - **For a player who reads his throw he is easy.** That is open for the user's word. His health stays 7,000.
+- dealercheck: all right. check.js passes.
+
+<a id="dealer-step6-2026-12-21"></a>
+## The Dealer's songs, AI, lesson and balance (plan 56, step 6, 2026-12-21)
+
+Verdict pending. Nobody has listened to the songs yet.
+
+- **Songs** (js/songs/boss-dealer.js, wired in js/music.js and every page that loads the Magistrate's):
+  - "Cut the Deck", D minor, 112 bpm: a clarinet over plucked cellos and wood-block chips, the oboe at the Showdown, First Light on the piano between hands.
+  - "Full House", E minor, 132 bpm: plays from the turn he goes for Full House (`mem.dlFull`), with brass, organ and choir.
+  - tools/songcheck.js finds nothing in either.
+- **Balance** (js/foes/dealer-moves.js): health 4200 to 7000, strength 34 kept. Half of all damage goes into the pot (was a third) and the cap went from 0.7 to 0.95.
+  - Raising his strength instead broke the plan's rule that his other moves alone never beat a party that guards the Showdowns, so it was put back.
+  - tools/area2bal.js at level 5 with Ash and Sophie, 200 fights: 29% at 40% skill, 83% at 60%, 99% at 80% (targets about 25 / 50 / nearly all).
+  - The 60% figure can't come down to half without pushing the 40% one far under a quarter, because the bot's misses pile up in the pot. Left like that, as with the Magistrate.
+  - If every Showdown is blocked clean, the rest at 40% skill wins 42 of 60, and at 60% wins all 60.
+- **Auto-battle** (js/foes/dealer2-moves.js, js/auto.js): the AI weighs what each move puts into the pot, against how well the one he'll throw at blocks, and folds (Brace) only when it pays.
+  - No change in wins (31/81/99 without it, 32/83/99 with it), but fights are shorter: in one test 558 turns instead of 732, and 38 Braces instead of 250.
+- **Lesson** (js/coach.js): Sophie's "THE POT", three pages, the first time there are chips in the pot.
+- **Checklist:**
+  - aimcheck: 0 misses.
+  - check.js: passes. Its notes say his blows have no pose on the landing key itself; his poses lead the throw by design (the card flies), as with other thrown moves.
+  - dealercheck: all right.
+  - Checked in the real game (playroad?event=dealer): both songs switch, and the lesson opens.
+
+<a id="dealer-gifts-2026-12-21"></a>
+## What the Dealer gives (plan 56, step 5, 2026-12-21)
+
+The user picked "B" of three shapes for the Ace (docs/look/foes/secret56/dealer/25-ace-shapes.png). Everything else in this step is built; verdict pending.
+
+- **Files:** js/dealer-gifts.js (new, loaded after js/magistrate-gifts.js on every page). js/table.js gives it all when he is beaten. tools/acesheet.html shows the three shapes (&solo=1: each sword alone, big).
+- **The Ace** (Ash's relic, STR 24, CRIT 5): black steel with a white edge, square at the end with one corner cut off, a white spade for a guard. His first hit in every fight is a critical hit, unless the press is missed (a missed press never crits anywhere in the game). At +5, his first two.
+- **House Edge:** a clean block or dodge gives that fighter 2 Focus, once for each enemy move.
+- **Double Down:** after a skill (not the ultimate) with every press clean, that fighter's next skill deals 50% more. An icon beside their name while it waits. The auto-battle counts it.
+- **Last Card:** once a fight, a fighter who would fall stays up on 1 HP if their block or dodge before that blow was clean. Changed from the plan's "their last guard": the blow that knocks someone down is nearly always one they missed, so as written it never fired in 120 test fights.
+- **The Deck** (keepsake): once a run, a pick of three boons can be dealt again ("Deal again (the Deck)" above "Take nothing"). Only random picks; a boss's own three can't be changed. The plan also said gear and level-up skills, but neither comes as a pick of three in this game.
+- **When he is beaten:** the Deck, his three boons to pick from, and the Ace with a Heartstone; once the Ace is owned, two Heartstones.
+- **Checked:** in the real game (the reward screen, the Deck's row, a boss's three with no Deck row); in played-out fights: House Edge about 7 times a fight, Double Down about 2, Last Card 8 saves in 40 hard fights and never twice in one, the Ace's first hit a crit whenever the press was in time. check.js and dealercheck pass.
+
+<a id="dealer-table-2026-12-21"></a>
+## THE TABLE: meeting the Dealer on the road (plan 56, step 4, 2026-12-21)
+
+The user: "yeah go" (which also accepts step 3). Verdict pending. He is in the game now (index.html), on the Road (act 1), once Sophie has joined.
+
+- **Files:** js/table.js (the stop, what each choice gives, the score his table keeps, his map icon), js/scene-table.js (the scene), tools/tablefilm.html (films it). Small changes in js/foes/dealer.js (notches on the fight table) and js/secretbosses.js.
+- **The stop:** an event at row 3 or later, half of all runs (its own dice), like the Outrider and the Magistrate. The fight is on the cliff road (field `cliff`). Winning gives 2 Heartstones until step 5.
+- **The scene:** he plays against an empty stool and loses (deals, turns both cards, pushes his chips across). Sophie asks the rules; Ash says there's no time and sits on the stool. Play him for real: Ash gets up, he squares the deck, the fight. Walk on: they go, stop when he calls that the chair is still warm, then go on.
+- **One hand for coin:** 15 gold to play (dimmed with less). Three cards face down, the ace, the king and a three, placed by the run's dice. Pick with the arrows or the mouse. The ace pays 30, the king gives the 15 back, the three loses it. He turns the other two over after, so you can see where the ace was.
+- **Keeping score (Bank.story.dealer):** a stack of chips on his side of the table for each fight he won, a notch in its edge for each the party won (in the scene and in the fight). After three notches his first move in every fight is an Ante. Met again, he talks about last time.
+- **Fixed on the way:** the Magistrate's and the Outrider's road scenes drew each frame with the camera of the frame before (the lens reads the camera when it opens). In the game that showed them wide; the films never showed it.
+- **Checks:** checked in the real game (tools/playroad.html?event=dealer): the scene, the hand by mouse, a won fight, the after-talk, the score, the Ante opener. dealercheck all right, check.js exit 0.
+
 <a id="dealer-house-2026-12-21"></a>
 ## The Dealer's second half: two cards, face down, Full House (plan 56, step 3, 2026-12-21)
 

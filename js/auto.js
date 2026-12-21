@@ -306,6 +306,7 @@ function autoValue(F, u, id, cmd, t, ctx) {
   if (typeof krAuto === 'function') v += krAuto(F, u, id, m, t);          // (plan 46, the Keg Runner) fire while there's powder down, water to be rid of it, a crawler with a keg in it
   if (typeof flkAuto === 'function') v += flkAuto(F, u, id, m, t);          // (plan 46, the Swarm) many small hits on the cloud, one big one on a held shape
   if (typeof clbAuto === 'function') v += clbAuto(F, u, id, m, t);          // (plan 54) a loaded pan, lit ribs: that one first
+  if (typeof dlAuto === 'function') v += dlAuto(F, u, id, m, t);          // (plan 56, the Dealer) chips to the best guarder; a big hit waits while a poor guarder would hold the pot
   if (typeof wickAuto === 'function') v += wickAuto(F, u, id, m, t);          // (plan 46, the Lamplighter) a water spell puts out a flame; good effects can wait
   if (typeof toadAuto === 'function') v += toadAuto(F, u, id, m, t);          // (plan 46, the Coal Toad) with its mouth full, one hard move chokes it; a soft one only hurries it
   if (typeof stiltAuto === 'function') v += stiltAuto(F, u, id, m, t);          // (plan 46, the Stilt Walker) spells reach up there, swords break the stilts
@@ -378,7 +379,7 @@ function autoOptions(F) {
   // Brace: half damage until the next turn, when the blows before it could drop this hero
   const heroes = F.living('hero'), before = autoBefore(F, u, MOVES.brace ? F.delayOf(MOVES.brace, u) : 1);
   const inc = before.reduce((n, e) => n + autoHit(F, e, u), 0) / Math.max(1, heroes.length) * 1.4;
-  out.push({ cmd: 'brace', v: inc >= u.hp * 0.7 ? inc * 0.6 + 60 : -1 });
+  out.push({ cmd: 'brace', v: Math.max(inc >= u.hp * 0.7 ? inc * 0.6 + 60 : -1, typeof dlBraceV === 'function' ? dlBraceV(F, u) : -1) });          // (plan 56: folding out of the Dealer's pot)
   // (v0.48.0) the pouch, spent sparingly: Rising Ash on the fallen, a Potion on one about to drop, Clearwater on one
   // carrying bad statuses, a Focus Draught only when this one has none
   const P = typeof fightPouch === 'function' ? fightPouch(F) : null;

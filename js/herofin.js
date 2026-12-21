@@ -221,7 +221,7 @@ if (typeof document !== 'undefined') (function heroFin() {
     }
     // Keep the silhouette clear at contact. The follow-through kicks dust off the
     // supporting foot as hitstop releases. Passing cuts land beyond the target.
-    const release = e.t + V.warp.hold, pass = D.fx === 'sever' || D.fx === 'star';
+    const release = e.t + (V.warp ? V.warp.hold : 0), pass = D.fx === 'sever' || D.fx === 'star';
     const mark = V.strikeAt(a).x;
     const foot = a.move.ranged ? a.actor.x : pass ? 2 * a.target.x - mark : mark;
     Fx.dust({ x: foot + dir * 12, y: a.actor.y, dir: -dir, n: D.fx === 'cross' ? 9 : 5, t0: release + (pass ? 0.12 : 0) });

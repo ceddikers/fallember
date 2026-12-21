@@ -52,3 +52,39 @@ KITS.dealer.moves.push('dlHouse');
     return up0(F);
   };
 }
+
+// ---------------------------------------------------------------- (step 6) the auto-battle, round the pot
+// How well each fighter has guarded his blows this fight (CLEAN, in time, missed; one of each to start, so a fresh fighter is an even bet).
+// The pot is worth to the party what its next Showdown is likely to do: a CLEAN block sends it all into him, a miss sends it into whoever
+// has the most chips (and felling them is worse than the HP). So the chips should go to the best guarder, a big hit waits while a poor
+// guarder would end up holding a big pot, and a poor guarder holding it folds (Brace).
+{
+  const on0 = KITS.dealer.onLand; KITS.dealer.onLand = function (F, a, b, r) {
+    const t = b.tgt || a.target; if (t && t.side === 'hero' && b.input && b.input !== 'auto' && r && r.g) { const G = t.dlG = t.dlG || { c: 1, g: 1, m: 1 }; G[r.g === 'clean' ? 'c' : r.inTime ? 'g' : 'm']++; }
+    return on0.apply(this, arguments);
+  };
+}
+const dlRate = u => { const G = u.dlG || { c: 1, g: 1, m: 1 }, n = G.c + G.g + G.m; return { c: G.c / n, m: G.m / n }; };
+// what a Showdown at T with P in the pot is worth to the party (in HP, his and theirs)
+function dlPotWorth(F, T, P) {
+  if (!T || P <= 0) return 0;
+  const R = dlRate(T), hit = Math.min(P, Math.round(T.hpMax * DL_CAP));
+  return R.c * P - R.m * (hit * 1.5 + (hit >= T.hp ? T.hpMax * 0.6 : 0));
+}
+// the seats as they would be with n more of u's chips in (or u folded)
+function dlTopWith(F, u, n, fold) {
+  const L = dlIn(F).filter(h => !(fold && h === u)).concat(!fold && n > 0 && F.dlFold.has(u.id) ? [u] : []), seat = h => dlSeatOf(F, h) + (h === u && !fold ? n : 0);
+  return L.length ? L.slice().sort((a, b) => seat(b) - seat(a) || b.hp - a.hp || a.id - b.id)[0] : null;
+}
+function dlAuto(F, u, id, m, t) {
+  if (!F.dlSeat || !dlOf(F) || !m || m.ally || !t || t.side !== 'enemy' || u.side !== 'hero') return 0;
+  const add = Math.round(autoDamage(F, u, m, t).dmg * DL_SHARE); if (add <= 0) return 0;
+  const now = dlPotWorth(F, dlTop(F), F.dlPot), then = dlPotWorth(F, dlTopWith(F, u, add, false), F.dlPot + add);
+  return (then - now) * 0.6;
+}
+// Brace as folding: worth what moving the Showdown off this fighter (and taking their chips out) is worth, when it's theirs to take
+function dlBraceV(F, u) {
+  if (!F.dlSeat || !dlOf(F) || u.side !== 'hero' || F.dlFold.has(u.id) || dlTop(F) !== u || F.dlPot <= 0) return -1;
+  const gain = dlPotWorth(F, dlTopWith(F, u, 0, true), F.dlPot - dlSeatOf(F, u)) - dlPotWorth(F, u, F.dlPot);
+  return gain > 0 ? gain * 0.8 : -1;
+}

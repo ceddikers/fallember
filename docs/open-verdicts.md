@@ -155,8 +155,14 @@ Her look is approved. Play her at tools/playroad.html?event=moonmaid.
   is B, the Bailiff. Voices not given, so my picks (voice 1 each) stand until turned round. Sheets: docs/look/foes/secret56/.
 - **Step 1, the Dealer's body:** approved 2026-12-20 ("Start his moves").
 - **Step 2, the Dealer's pot, Showdown and plain moves** (2026-12-20): accepted 2026-12-21 ("go keep going"). Nobody has listened to his sounds yet.
-- **Step 3, two cards, face down and Full House** (2026-12-21), verdict pending. Films 17 to 19 in docs/look/foes/secret56/dealer/. Its sounds are unheard too.
+- **Step 3, two cards, face down and Full House** (2026-12-21): accepted 2026-12-21 ("yeah go"). Its sounds are unheard too.
+- **Step 4, THE TABLE** (2026-12-21), verdict pending: his road scene, the one-hand bet, the walk-away line, the score on his table. Films 20 to 24 in docs/look/foes/secret56/dealer/ (docs/changelog.md, dealer-table).
   Known: far too easy until step 6 (docs/changelog.md, dealer-house).
+- **Step 5, his rewards** (2026-12-21), verdict pending: the Ace (shape B, picked), House Edge, Double Down, Last Card (now reads the guard before the blow) and the Deck (boons only) (docs/changelog.md, dealer-gifts).
+- **Step 6, his songs, AI, lesson and balance** (2026-12-21), verdict pending: "Cut the Deck" and "Full House" (unheard), Sophie's THE POT lesson, health 7000 with half of all damage in the pot. The bot wins 29% / 83% / 99% at 40/60/80%: the middle is above target (docs/changelog.md, dealer-step6).
+- **The Dealer's blind throws** (2026-12-21), verdict pending: after the first Showdown, every card hangs face down, then flip and strike 0.3–0.4 s later. The human-like bot still beats him (docs/changelog.md, dealer-blind).
+- **Step 20, whole runs** (2026-12-21): all three come up in runs and play out with no errors. Open: the Dealer is easy for a person who reads his throw (the human-like bot, average, wins 30 of 30; casual 24 of 30), and more health doesn't change that (docs/changelog.md, secret56-runs).
+- **A card game with him in town** (2026-12-21): the user's idea; another session is designing it.
 
 ## Area 3 (plan 52)
 - **The rival's third duel, built** (2026-12-19, area 3 act 1's boss; clips docs/rival3-*.gif): is losing by ground fair, can

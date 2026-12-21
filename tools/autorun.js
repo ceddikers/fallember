@@ -83,7 +83,7 @@
     if (App.screen === 'run' && RunUI.mode === 'over') { finish(); if (!CAMP || ended) return; }
     if (App.screen === 'town' && Run.s && Run.s.result) { finish(); if (!CAMP || ended) return; if (stuck > 1500) { CAMP.start(SEED); since = now; } return; }
     if (App.screen === 'town' && !Run.s && stuck > 1500 && !R.started) { R.started = 1; if (CAMP) { CAMP.start(SEED); return; } Bank.who = 'hero'; App.seed = SEED; Run.start(SEED); return; }
-    if (stuck > 600000) { R.stuck.push(state); finish('stuck'); return; }
+    if (stuck > 600000) { R.stuck.push(state + (typeof RoadEv !== 'undefined' && RoadEv.id ? ' ' + RoadEv.id + ':' + RoadEv.phase + (RoadEv.E && RoadEv.E.scene && RoadEv.scene() ? ':' + RoadEv.scene().phase + ':' + RoadEv.scene().sel : '') : '')); finish('stuck'); return; }
     // the map: choose a stop as a careful player would (&route=first: always the first, as the autopilot did before)
     if (App.screen === 'run' && RunUI.mode === 'map' && Q.get('route') !== 'first' && Run.s) {
       const nx = Run.next(), s = Run.s;
@@ -153,9 +153,13 @@
       else if (RoadEv.id === 'nobody') { const w = Q.get('nobody') || (avg >= 16 ? 'fight' : 'back'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.nobody = SC.CHOICES[SC.sel].go; }          // (plan 51: &nobody=fight|food|back|hands)
       else if (RoadEv.id === 'twonight') { const w = Q.get('two') || (avg >= 15 ? 'fight' : 'back'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.twonight = SC.CHOICES[SC.sel].go; }          // (plan 50: built for level 16; &two=fight|back)
       else if (RoadEv.id === 'collector') { const w = Q.get('toll') || (avg >= 13 ? 'fight' : 'pay'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.collector = SC.CHOICES[SC.sel].go; }          // (plan 45: built for level 15; &toll=fight|pay|wood)
+      // (plan 56 step 20) the three of plan 56: fight by default, or &dealer=hand|walk, &outrider=race|walk, &magistrate=pay|walk
+      else if (RoadEv.id === 'dealer' || RoadEv.id === 'outrider' || RoadEv.id === 'magistrate') { const w = Q.get(RoadEv.id) || 'fight'; let i = SC.CHOICES.findIndex(c => c.go === w); if (i < 0 || SC.CHOICES[i].dim) i = 0; SC.sel = i; R[RoadEv.id] = SC.CHOICES[i].go; }
       else if (her) SC.sel = Q.get('painter') ? (Q.get('painter') === 'fight' ? 1 : 0) : avg >= 6 ? 1 : 0; else SC.sel = Q.get('sable') === '1' || avg >= 8 ? 0 : 1;
-      if (him || RoadEv.id === 'collector' || RoadEv.id === 'nightman' || RoadEv.id === 'saintnight' || RoadEv.id === 'twonight' || RoadEv.id === 'nobody') { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
+      if (him || RoadEv.id === 'dealer' || RoadEv.id === 'outrider' || RoadEv.id === 'magistrate' || RoadEv.id === 'collector' || RoadEv.id === 'nightman' || RoadEv.id === 'saintnight' || RoadEv.id === 'twonight' || RoadEv.id === 'nobody') { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
     }
+    // (plan 56 step 20) the candles on the random maps: once they have been shown, light them in order
+    if (App.screen === 'run' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'game' && RoadEv.game && RoadEv.game.seq && !RoadEv.game.end) { const G = RoadEv.game; if (App.wall - G.t0 > G.seq.length * 0.55 + 0.5) RoadEv.gameKey(keyOf(RoadEv.KEYS[G.seq[G.at]])); }
     // (2026-12-13) a campfire's skills page: out of it again, back to Rest or Sleep
     if (App.screen === 'run' && typeof CampSkills !== 'undefined' && CampSkills.on) { CampSkills.back(); RunUI.sel = 0; }
     if (now - lastKey > 900) {

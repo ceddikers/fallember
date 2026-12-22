@@ -156,7 +156,7 @@ ART.swpile = {
   draw(p, st, o = {}) {
     castRamps(SWPH); const n = p.n, w = 11 + 3 * n, h = 5 + 2.4 * n; prBegin(-40, -44, 40, 8);
     if (n > 0.05) { clbMass(clbFrame({ x: p.q, y: -h * 0.42 }, 0), [[0, 0, w, h * 0.62, h * 0.5], [-w * 0.25, -h * 0.34, w * 0.5, h * 0.46, h * 0.4], [w * 0.36, -h * 0.1, w * 0.42, h * 0.36, h * 0.3]], (x, y, l) => SWPH_T[clamp(Math.round(l * 4 + (hash2(x, y, 5) - 0.5) * 1.8), 0, 5)]);
-      for (let i = 0; i < Math.ceil(n); i++) { const a = [[0, -0.8], [-0.5, -0.42], [0.46, -0.38], [-0.12, -0.3], [0.2, -0.62]][i], k = clamp(n - i, 0, 1), q = { x: a[0] * w + p.q, y: a[1] * h - 1 }; prPart(); prNoRim(); clbEmber(q, (2.2 + 0.5 * Math.sin(p.tm * 0.7 + i * 2)) * k, 1); }
+      for (let i = 0; i < Math.min(5, Math.ceil(n)); i++) { const a = [[0, -0.8], [-0.5, -0.42], [0.46, -0.38], [-0.12, -0.3], [0.2, -0.62]][i], k = clamp(n - i, 0, 1), q = { x: a[0] * w + p.q, y: a[1] * h - 1 }; prPart(); prNoRim(); clbEmber(q, (2.2 + 0.5 * Math.sin(p.tm * 0.7 + i * 2)) * k, 1); }
       for (let i = 0; i < 4 * n; i++) { const x = (hash2(i, 1, 8) - 0.5) * 1.6 * w, y = -hash2(i, 2, 8) * h * 0.9 * (1 - Math.abs(x) / w); if (Math.sin(p.tm * 0.5 + i * 3) > 0) clbSpeck({ x: x + p.q, y }, CLB_G[1 + (i % 3)], 0, true); } }
     sprKeep(st, true, o.tint, '#ffb070');
   },

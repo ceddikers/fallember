@@ -105,8 +105,9 @@ function flkWant(v, p, t, a) {
   if (u.flkLost && !mine || mine && a.flkBurst) return set('lost', FLK_SH.cloud(o), { grip: 3.2, seen: 1, wob: 30, lost: 1 });
   if (mine && a.id === 'flkHand' && q > 0.24 && t < a.blows[2].L + 0.52 && !a.cut) {
     const B = a.blows, xs = B.map(b => { const h = View.of(b.tgt || a.target); return { x: X(h ? h.u.x : 232), y: h ? h.u.y - u.y : 0 }; }), mid = (Math.min(...xs.map(h => h.x)) + Math.max(...xs.map(h => h.x))) / 2 - 6;
+    // (they fly to where the finger is and get there 0.05 s behind it, so it comes down that much before the blow)
     const ord = [0, 1, 2].sort((i, j) => xs[i].x - xs[j].x || i - j), tips = ord.map((i, n) => {
-      const L = B[i].L, s = t - L, same = xs.filter(h => Math.abs(h.x - xs[i].x) < 4).length, f = s < -0.5 ? 0 : s < -0.12 ? -smooth((s + 0.5) / 0.3) : s < 0 ? lerp(-1, 1, Math.pow(clamp((s + 0.12) / 0.1, 0, 1), 1.6)) : s < 0.12 ? 1 : 1 - smooth(clamp((s - 0.12) / 0.26, 0, 1));
+      const L = B[i].L, s = t - L, same = xs.filter(h => Math.abs(h.x - xs[i].x) < 4).length, f = s < -0.5 ? 0 : s < -0.17 ? -smooth(clamp((s + 0.5) / 0.3, 0, 1)) : s < 0 ? lerp(-1, 1, Math.pow(clamp((s + 0.17) / 0.11, 0, 1), 1.6)) : s < 0.12 ? 1 : 1 - smooth(clamp((s - 0.12) / 0.26, 0, 1));
       return { x: xs[i].x + (same > 1 ? (n - 1) * 9 : 0), y: xs[i].y, f };
     });
     o.tips = tips; o.mid = mid; v.flkTips = tips; const hot = B.some(b => t > b.L - 0.6 && t < b.L + 0.3);
@@ -148,7 +149,7 @@ function flkFly(v, W, t, dt) {
     if (ring && i % 2) { const k = t * 3.1 + i * 2.399, d = 46 + 9 * C.k; tx = X(ring.x) + Math.cos(k) * d; ty = ring.y - u.y + (ring.lift || 0) - 72 + Math.sin(k) * d * 0.3 + (C.out - 0.5) * 9; w = 20; wob = 1; b.ring = 1; } else b.ring = 0;
     if (wob) { const q = t * C.jf * (wob > 6 ? 1.4 : 2.1); tx += wob * Math.sin(q + C.jx); ty += wob * 0.8 * Math.sin(q * 1.27 + C.jy); }
     if (hr > 1 && !b.lamp && !b.ring) { const dx = tx - H.x, dy = ty - H.y, d = Math.hypot(dx, dy) || 1; if (d < hr) { const k = hr + 4 * C.k; tx = H.x + dx / d * k; ty = H.y + dy / d * k; w = Math.max(w, 30); } }
-    if (ty > floor) ty = floor - 2 * C.k; if (w > 44) w = 44;          // (any harder and the spring overshoots for good)
+    const low = W.key === 'hand' && v.flkTips ? floor + Math.max(0, ...v.flkTips.map(q => q.y)) : floor; if (ty > low) ty = low - 2 * C.k;          // (the hand's fingers reach whoever stands nearer than it does) if (w > 44) w = 44;          // (any harder and the spring overshoots for good)
     b.vx += ((tx - b.x) * w * w - b.vx * 2 * w * 0.86) * dt; b.vy += ((ty - b.y) * w * w - b.vy * 2 * w * 0.86) * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.off = Math.hypot(tx - b.x, ty - b.y);
   }
 }

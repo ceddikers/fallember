@@ -269,7 +269,7 @@ ART.blackSun.actFx = function (V, a, t, due, dir) {
   }
   if (id === 'blkBreath') {
     [0.1, 0.5, 0.84].forEach((s, i) => { if (due('g' + i, T0 + s)) play('blkGlow', T0 + s, { i }); });
-    const c = hit(B[0]), G0 = B[0].L - 0.24;
+    const c = hit(B[0]), G0 = B[0].L - 0.15;
     if (c && due('jet', G0)) {
       const o = { v: av, pose, to: () => { const z = hit(B[0]); return z && { x: z.x - dir * 4, y: z.fy - 13, fy: z.fy }; }, P: B.map(b => b.L), T1: E.L + 0.2, die: 0.5, sp: 760, R0: 7, R1: 20, on: 62, lift: 14, curl: 13, t0: G0, life: E.L + 0.75 - G0, seed: sd(1) };
       Fx.kind('blkJetB', o); Fx.kind('blkJet', Object.assign({}, o, { near: true, seed: sd(2) })); play('blkBreath', G0, { dur: E.L - G0 + 0.3 });
@@ -293,7 +293,7 @@ ART.blackSun.actFx = function (V, a, t, due, dir) {
     });
   }
   if (id === 'blkFlame') {
-    const G0 = B[0].L - 0.36, slots = []; B.forEach(b => { const s = b.def.slot; (slots[s] = slots[s] || { b, L0: b.L, L1: b.L }).L1 = b.L; });
+    const G0 = B[0].L - 0.21, slots = []; B.forEach(b => { const s = b.def.slot; (slots[s] = slots[s] || { b, L0: b.L, L1: b.L }).L1 = b.L; });
     if (due('in', T0 + 0.35)) { play('blkInhale', T0 + 0.35); Fx.kind('blkInhale', { v: av, dir, t0: T0 + 0.35, life: 1.6, seed: sd(1) }); }
     if (due('rg', T0 + 0.9)) play('blkRing', T0 + 0.9);
     for (let i = 0; i < 3; i++) if (due('hb' + i, T0 + 0.6 + i * 0.4)) { light(av.x + dir * 20, av.u.y - 80, 90 + 40 * i, T0 + 0.6 + i * 0.4, 0.5, 0.25 + 0.1 * i); play('blkGlow', T0 + 0.6 + i * 0.4, { i }); }

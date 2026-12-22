@@ -199,7 +199,6 @@ const PartyFx = {
       if (d.gore && due('gore' + i, b.L)) {
         const hv = V.of(a.actor);
         Fx.dust({ x: hv.x, y: hv.y, dir: -dir, n: 8, t0: b.L }); Fx.dust({ x: hv.x - dir * 6, y: hv.y, dir: -dir, n: 5, t0: b.L + 0.04 });
-        { const u = a.target; if (u) Fx.kind('pNeedle', { x: u.x - dir * 6, y: u.y - (V.of(u).art.hitY || 25), dir, len: 64, w: 4, T, t0: b.L + 0.02, life: 0.32 }); }
         V.shake = { t0: b.L + 0.02, amp: 3.5, dir, len: 0.24 };
       }
       // Wingbeat: green feathers off her as she hops and flings her arms out, a gust on each of them
@@ -384,6 +383,7 @@ const PartyFx = {
         Fx.kind('aLeaves', { x: c.x, y: sy, fy: d.star || d.gale ? a.target.y : undefined, w: d.star ? 26 : 14, n: g === 'clean' ? (big ? 5 : 3) : 2, m: big ? 6 : 3, T, seed: i0(a, e.blow) + 2, t0: t + 0.06, life: 0.9 });
       }
       if (d.gale && !d.wing && hit) { Fx.dust({ x: a.target.x, y: a.target.y, dir, n: 8, t0: t }); Fx.kind('aGale', { x: c.x - dir * 10, y: c.y, dir, len: 104, T, seed: 2, t0: t, life: 0.46 }); V.shake = { t0: t, amp: g === 'clean' ? 4 : 2.5, dir, len: 0.28 }; }          // (v0.89.1, plan 43: a twist of wind bored through; it was straight bars)
+      if (d.gore && hit) Fx.kind('pNeedle', { x: c.x - dir, y: c.y, dir, len: 64, w: 4, T, t0: t, life: 0.32 });          // (Gore Shot: out of its back)
       // (v0.89.1, plan 43) Heartseeker: in at the heart and out of their back, and a breath later the leaves it dragged through
       if (d.plateCut && hit) {
         Fx.kind('pNeedle', { x: c.x - dir * 6, y: c.y, dir, len: 112, w: 5, T, seed: 8, t0: t, life: 0.42 });

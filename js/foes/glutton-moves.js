@@ -63,7 +63,8 @@ Object.assign(MOVES, {
   gltSecond: {
     name: 'Second Helping', who: 'glutton', ranged: true, delay: 1.2, gltFeeds: 1.2,
     lead: [[0.3, 'glSet', 0.3], [0.76, 'seUp', 0.44, 'out'], [1.2, 'seOpen', 0.3], [1.62, 'seOpen', 0], [1.82, 'seShut', 0.16, 'in'], [2.08, 'seGulp', 0.26]],
-    blows: [{ at: 2.35, input: 'guard', wt: 8, str: 0.8, big: true, keys: [[0, 'flHitB', 0.22, 'in'], [0.16, 'flFlat', 0.14, 'out']] }],
+    // (it comes down first, and the floor it throws up gets to them on the beat)
+    blows: [{ at: 2.44, input: 'guard', wt: 8, str: 0.8, big: true, keys: [[-0.16, 'flHitB', 0.2, 'in'], [0, 'flFlat', 0.14, 'out']] }],
     tail: [[0.5, 'flWob', 0.3], [0.94, 'idle', 0.42]], end: 0.98,
   },
   gltBelch: {

@@ -813,7 +813,7 @@ function smTrack(K, P, base, c, amp, stg) {
   for (const k of K) {
     // (v0.61.0, the Sackhead's wheel) turn and pa (a held pole's angle) go the short way round here too, as in poseAt: each key unwrapped
     // against the last, so a pole can be whirled in steps of under 180 and come home without unwinding
-    let to = P[k.pose][c];
+    let to = P[k.pose][c]; if (to === undefined) to = P[base][c];          // (a pose that says nothing of a part leaves it at rest)
     if (c === 'turn' || c === 'pa') to = v + (((to - v) % 360 + 540) % 360 - 180);
     const s = Math.max(k.t - k.in, prevE), e = Math.max(k.t, s);
     if (k.land) lands.push(e);

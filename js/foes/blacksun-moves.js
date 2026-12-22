@@ -54,8 +54,8 @@ Object.assign(MOVES, {
   },
   blkFlame: {
     name: 'Hundred-Year Flame', who: 'blackSun', ranged: true, delay: 1.7, spread: 'row', el: 'fire', signature: true, plan: (F, a) => blkSlots(F, a),
-    lead: [[0.55, 'blkH1', 0.55], [1.75, 'blkH2', 1.15], [2.0, 'blkH2', 0], [2.3, 'blkHB', 0.22, 'in']],
-    blows: [0, 1, 2].flatMap(s => [0, 1, 2].map(i => blkBlow(2.65 + s * 1.15 + i * 0.36, [[0, ['blkHB', 'blkHM', 'blkHE'][s], i ? 0.2 : s ? 0.27 : 0.35]], { slot: s, wt: 3, mag: 0.3, el: 'fire' }))),
+    lead: [[0.55, 'blkH1', 0.55], [1.75, 'blkH2', 1.15], [2.18, 'blkH2', 0], [2.43, 'blkHB', 0.22, 'in']],
+    blows: [0, 1, 2].flatMap(s => [0, 1, 2].map(i => blkBlow(2.65 + s * 1.15 + i * 0.36, [[0, ['blkHB', 'blkHM', 'blkHE'][s], i ? 0.2 : s ? 0.27 : 0.2]], { slot: s, wt: 3, mag: 0.3, el: 'fire' }))),
     tail: [[0.35, 'blkHE', 0.1], [0.8, 'blkHx', 0.4], [1.5, 'blkHx2', 0.5], [2.2, 'idle', 0.7]], end: 2.2,
   },
 });
@@ -121,7 +121,7 @@ Object.assign(MOVES, {
   blkAnswer: {
     name: 'Playing Dead', who: 'blackSun', reach: 116, delay: 1.2, fromStance: true,
     lead: [[0.3, 'blkAnW', 0.3]],
-    blows: [blkBlow(0.95, [[-0.3, 'blkAnW', 0.1], [-0.05, 'blkF1o', 0.24, 'in'], [0, 'blkF1', 0.04, 'lin'], [0.16, 'blkF1f', 0.16, 'out']], { wt: 12, str: 1, body: true, big: true })],
+    blows: [blkBlow(0.95, [[-0.24, 'blkAnW', 0.1], [0, 'blkF1o', 0.22, 'in'], [0.04, 'blkF1', 0.04, 'lin'], [0.2, 'blkF1f', 0.16, 'out']], { wt: 12, str: 1, body: true, big: true })],
     tail: [[0.5, 'blkF1f', 0.1], [1.0, 'blkUp', 0.45], [1.7, 'blkGlB', 0.7, 'lin'], [2.0, 'blkWkW', 0.3], [2.3, 'blkWk', 0.2, 'in'], [3.0, 'blkWk', 0], [3.5, 'idle', 0.5]], end: 3.5,
   },
   blkWake: { name: 'He was awake', who: 'blackSun', ranged: true, delay: 0.5, fromStance: true, lead: [[0.5, 'blkWkU', 0.5], [1.0, 'blkWkW', 0.45], [1.3, 'blkWk', 0.2, 'in'], [2.2, 'blkWk', 0], [2.8, 'idle', 0.55]], blows: [], tail: [], end: 2.8 },

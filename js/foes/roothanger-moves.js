@@ -18,7 +18,7 @@ Object.assign(MOVES, {
   rtgWhip: {
     name: 'Root Whip', who: 'roothanger', ranged: true, delay: 1,
     lead: [[0.4, 'rtDraw', 0.38], [0.84, 'rtDrawB', 0.4]],
-    blows: [{ at: 1.1, input: 'guard', wt: 5, str: 0.6, keys: [[0, 'rtLash', 0.24, 'in'], [0.14, 'rtLashF', 0.14, 'out']] }, { at: 1.6, input: 'guard', wt: 6, str: 0.75, keys: [[-0.22, 'rtDrawC', 0.2], [0, 'rtLashB', 0.2, 'in'], [0.14, 'rtLashBF', 0.14, 'out']] }],
+    blows: [{ at: 1.1, input: 'guard', wt: 5, str: 0.6, keys: [[-0.03, 'rtLash', 0.22, 'in'], [0, 'rtLash', 0], [0.14, 'rtLashF', 0.14, 'out']] }, { at: 1.6, input: 'guard', wt: 6, str: 0.75, keys: [[-0.22, 'rtDrawC', 0.2], [-0.03, 'rtLashB', 0.18, 'in'], [0, 'rtLashB', 0], [0.14, 'rtLashBF', 0.14, 'out']] }],
     tail: [[0.5, 'rtDraw', 0.34], [0.95, 'idle', 0.42]], end: 1.0,
   },
   rtgDrip: {
@@ -30,7 +30,7 @@ Object.assign(MOVES, {
   rtgReach: {
     name: 'Reach Down', who: 'roothanger', ranged: true, delay: 1.1,
     lead: [[0.4, 'rtDrop', 0.38], [0.86, 'rtOpen', 0.4]],
-    blows: [{ at: 1.15, input: 'guard', wt: 3, str: 0.35, keys: [[0, 'rtTake', 0.26, 'in'], [0.14, 'rtTake', 0]] }, { at: 2.0, input: 'guard', wt: 9, str: 1.1, big: true, keys: [[-0.5, 'rtLift', 0.32, 'out'], [-0.2, 'rtLift', 0], [0, 'rtSlam', 0.18, 'in'], [0.14, 'rtSlam', 0]] }],
+    blows: [{ at: 1.15, input: 'guard', wt: 3, str: 0.35, keys: [[-0.03, 'rtTake', 0.24, 'in'], [0, 'rtTake', 0], [0.14, 'rtTake', 0]] }, { at: 2.0, input: 'guard', wt: 9, str: 1.1, big: true, keys: [[-0.5, 'rtLift', 0.32, 'out'], [-0.2, 'rtLift', 0], [-0.03, 'rtSlam', 0.16, 'in'], [0, 'rtSlam', 0], [0.14, 'rtSlam', 0]] }],
     tail: [[0.5, 'rtDrop', 0.34], [1.0, 'idle', 0.46]], end: 1.05,
   },
   rtgFall: {

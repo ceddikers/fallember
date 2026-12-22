@@ -21,7 +21,7 @@ Object.assign(MOVES, {
     note: 'Uses up all the Burn on it. The more Burn, the harder it hits.',
     lead: [[0.14, 'vsKneel', 0.14], [0.4, 'vsScrape', 0.22, 'in']],
     blows: [
-      { at: 1.3, input: 'hold', wt: 5, str: 0.9, shaft: true, vs: 1, wind: -0.72, sfx: 'draw', notch: 0.56,
+      { at: 1.3, input: 'hold', wt: 5, str: 0.9, shaft: true, vs: 1, fly: 0.06, wind: -0.72, sfx: 'draw', notch: 0.56,
         keys: [[-0.68, 'vsDraw', 0.2], [-0.05, 'vsFull', 0.5], [0, 'vsLoose', 0.04, 'in'], [0.1, 'vsLooseF', 0.1, 'out'], [0.36, 'vsWatch', 0.2]] },
       { at: 2.2, input: 'auto', from: 0, wt: 14, str: VENT_PER, el: 'fire', shaft: true, noEvade: true, vs: 2, vent: true, tones: ['#fffbe8', '#ffe08a', '#ff9a3a', '#d8481a'],
         keys: [[-0.1, 'vsShield', 0.12, 'in'], [0.1, 'vsBlown', 0.08, 'out'], [0.36, 'vsShield', 0.2]] },
@@ -56,7 +56,7 @@ Object.assign(MOVES, {
     note: 'Takes Haste, Protect, Shell, Regen or Revive. If it has none, she gains 2 Focus.',
     lead: [[0.14, 'nbHook', 0.14]],
     blows: [
-      { at: 0.95, input: 'hold', wt: 5, str: 1.0, shaft: true, nb: 1, wind: -0.64, sfx: 'draw', notch: 0.5,
+      { at: 0.95, input: 'hold', wt: 5, str: 1.0, shaft: true, nb: 1, fly: 0.07, wind: -0.64, sfx: 'draw', notch: 0.5,
         keys: [[-0.6, 'nbDraw', 0.16], [-0.05, 'nbFull', 0.46], [0, 'nbLoose', 0.04, 'in'], [0.1, 'nbLooseF', 0.08, 'out'], [0.26, 'nbPlant', 0.12, 'in'], [0.42, 'nbBoot', 0.12, 'out']] },
       { at: 1.9, input: 'auto', from: 0, wt: 8, str: 1.3, shaft: true, noEvade: true, nb: 2, nab: true,
         keys: [[-0.42, 'nbHaul', 0.1, 'in'], [-0.28, 'nbBoot', 0.12], [-0.06, 'nbHaul2', 0.14, 'in'], [0.04, 'nbRip', 0.07, 'out'], [0.2, 'nbHop', 0.14], [0.34, 'nbCatch', 0.1, 'out']] },

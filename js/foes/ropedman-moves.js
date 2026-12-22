@@ -60,12 +60,12 @@ Object.assign(MOVES, {
     tail: [[0.46, 'axOut', 0.3], [1.02, 'rmHome', 0.52, 'lin'], [1.26, 'idle', 0.24, 'out']], end: 1.28,
   },
   rmpSwing: {
-    name: 'Swing Across', who: 'ropedman', reach: 30, spread: 'row', mix: true, wild: true, goes: true, delay: 1.3,
+    name: 'Swing Across', who: 'ropedman', reach: 13, spread: 'row', mix: true, wild: true, goes: true, delay: 1.3,
     lead: [[0.24, 'sgTake', 0.24], [0.6, 'sgBack', 0.34], [0.8, 'sgOff', 0.2, 'in'], [1.08, 'sgLow', 0.28, 'lin']],
     blows: [
-      { at: 1.35, input: 'guard', wt: 8, str: 0.8, big: true, keys: [[0, 'sgKick', 0.26, 'out']] },
-      { at: 2.15, input: 'guard', wt: 8, str: 0.8, big: true, keys: [[-0.5, 'sgLowB', 0.27, 'in'], [-0.4, 'sgFar', 0.1], [-0.24, 'sgLow', 0.16, 'in'], [0, 'sgKick', 0.24, 'out']] },
-      { at: 2.95, input: 'guard', wt: 8, str: 0.9, big: true, keys: [[-0.5, 'sgLowB', 0.27, 'in'], [-0.4, 'sgFar', 0.1], [-0.24, 'sgLow', 0.16, 'in'], [0, 'sgKick', 0.24, 'out']] }],
+      { at: 1.35, input: 'guard', wt: 8, str: 0.8, big: true, keys: [[0, 'sgKick', 0.24, 'in']] },
+      { at: 2.15, input: 'guard', wt: 8, str: 0.8, big: true, keys: [[-0.5, 'sgLowB', 0.27, 'in'], [-0.4, 'sgFar', 0.1], [-0.24, 'sgLow', 0.16, 'in'], [0, 'sgKick', 0.22, 'in']] },
+      { at: 2.95, input: 'guard', wt: 8, str: 0.9, big: true, keys: [[-0.5, 'sgLowB', 0.27, 'in'], [-0.4, 'sgFar', 0.1], [-0.24, 'sgLow', 0.16, 'in'], [0, 'sgKick', 0.22, 'in']] }],
     tail: [[0.34, 'sgLowB', 0.3, 'in'], [0.62, 'sgHome', 0.28, 'out'], [0.84, 'sgLand', 0.2, 'in'], [1.3, 'idle', 0.42]], end: 1.34,
   },
   rmpBelay: {

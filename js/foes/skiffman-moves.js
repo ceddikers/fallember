@@ -36,7 +36,7 @@ Object.assign(MOVES, {
     name: 'Come Aboard', who: 'skiffman', ranged: true, delay: 1,
     lead: [[0.4, 'skReach', 0.38], [0.9, 'skCast', 0.4]],
     blows: [{ at: 1.25, input: 'guard', wt: 4, str: 0.45, skfHook: true, keys: [[-0.2, 'skCast', 0], [0, 'skHook', 0.2, 'in'], [0.14, 'skHook', 0]] }],
-    tail: [[0.5, 'skPull', 0.34], [0.8, 'skPull', 0], [1.2, 'idle', 0.38]], end: 1.22,
+    tail: [[0.28, 'skPull', 0.24], [0.8, 'skPull', 0], [1.2, 'idle', 0.38]], end: 1.22,
   },
   skfBail: {
     name: 'Bail Out', who: 'skiffman', ranged: true, delay: 0.9,

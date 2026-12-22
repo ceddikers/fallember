@@ -799,7 +799,8 @@ function fightPairKey(F, a, p) {
 
 function fightPress(F, p) {
   if (F.over || F.phase !== 'act') return;
-  const a = F.act, b = a.blows[a.bi];
+  const a = F.act; let b = a.blows[a.bi];
+  if (b && b.grade && b.input === 'hold' && p.t < blowHitT(b) && a.blows[a.bi + 1]) b = a.blows[a.bi + 1];          // (2026-12-22) her last arrow is still in the air: this press is for the next draw
   if (a.pc && !a.pc.done) return fightPairKey(F, a, p);          // (v0.74.0) a pair move's charge string
   if (a.done || !b || b.grade || b.input === 'auto') return;       // already answered (or wants none): a press changes nothing
   if (b.input === 'string') {
@@ -1070,6 +1071,11 @@ function fightStart(F, actor, moveId, target) {
   fightEmit(F, 'act', { act: a });
 }
 
+// (2026-12-22) A shot let go by hand still has to get there: it does its damage as it arrives, not as she lets go. fly: how
+// long it is in the air (seconds; a plain arrow takes 0.05, ARROW_FLY in js/partyfx.js). Let go early, it leaves in time to
+// land on the beat, as before.
+const blowFly = b => (b.input !== 'hold' ? 0 : b.def.fly != null ? b.def.fly : b.def.arrow && !b.def.rain ? 0.05 : 0);
+const blowHitT = b => (b.pressT != null && b.input === 'hold' ? Math.max(b.L, b.pressT + blowFly(b)) : b.L);
 function fightUpdate(F) {
   // (plan 56) an entrance that strikes: ARRIVE[kind].hit = { at, dmg }. At that second of its entrance the hero nearest it
   // takes dmg (never his last point), shown by ARRIVE[kind].onHit (event 'arriveHit'). No entrance (Reduced motion), no blow.
@@ -1090,7 +1096,7 @@ function fightUpdate(F) {
         // the time is up short of the end: the finish lands weaker, by the share of keys pressed
         const S = a.str; a.strMul = STR_FLOOR + STR_PART * S.i / S.keys.length; b.grade = S.i ? 'good' : 'miss'; fightResolve(F, a, b);
       }
-      else if (b.grade && F.t >= b.L) fightResolve(F, a, b);
+      else if (b.grade && F.t >= blowHitT(b)) fightResolve(F, a, b);
       // (plan 17, charge to perfect) held past a notch's late window: overdrawn (b.over, when the time came), a miss
       else if (!b.grade && b.def.notch != null && F.t >= b.L + F.win.late * TAUT_K * F.mods.glassTight * (1 + (modsOf(F, a.actor).tautMore || 0)) + F.hold) { b.grade = 'miss'; if (b.holdT !== null) b.over = F.t; fightResolve(F, a, b); }
       else if (!b.grade && F.t >= b.L + F.win.late * (a.canary && b.input === 'guard' ? 2 : 1) + F.hold) { b.grade = 'miss'; fightResolve(F, a, b); }

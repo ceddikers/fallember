@@ -214,7 +214,34 @@ const SW = 32, SD = 20;
     if (A && A.glow) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; A.glow(g, t); g.restore(); }
     if (typeof WoundLive !== 'undefined' && WoundLive.of()) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; WoundLive.glow(g, t); g.restore(); }          // (v0.89.1, plan 43) the wound breathing
     if (A && A.front) Lens.chunky(q => A.front(q, t));
-    g.imageSmoothingEnabled = false; g.drawImage(this.front, -this.M, -this.M);
+    g.imageSmoothingEnabled = false; g.drawImage(this.frontCut(), -this.M, -this.M);
+  },
+  // (2026-12-21) The near grass and rocks, see-through where a fighter is behind them, so nobody is lost under the
+  // scenery at the edge of the stage (the user: Simon "gets blocked by the terrain ... when he pops out the other end").
+  frontCut() {
+    const src = this.front, V = typeof View !== 'undefined' ? View : null;
+    if (!src || !V || !V.vis || !V.F) return src;
+    const near = V.vis.filter(v => v && v.u && !(v.fallT != null && v.u.side === 'enemy'));
+    const M = this.M, holes = [];
+    for (const v of near) {
+      const x = v.x + M, top = v.y - (v.lift || 0) - 56 + M, bot = v.y + 8 + M;
+      if (x < -30 || x > src.width + 30 || bot < src.height - 70) continue;          // (the front only rises 70 at most)
+      holes.push({ x, y: (top + bot) / 2, rx: 30, ry: (bot - top) / 2 + 8 });
+    }
+    if (!holes.length) return src;
+    let c = this.frontC;
+    if (!c || c.width !== src.width || c.height !== src.height) { c = this.frontC = document.createElement('canvas'); c.width = src.width; c.height = src.height; }
+    const q = c.getContext('2d');
+    q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'copy'; q.globalAlpha = 1; q.drawImage(src, 0, 0);
+    q.globalCompositeOperation = 'destination-out';
+    for (const h of holes) {
+      q.setTransform(h.rx, 0, 0, h.ry, h.x, h.y);
+      const gr = q.createRadialGradient(0, 0, 0, 0, 0, 1);
+      gr.addColorStop(0, 'rgba(0,0,0,0.8)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.65)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      q.fillStyle = gr; q.fillRect(-1, -1, 2, 2);
+    }
+    q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over';
+    return c;
   },
 };
 

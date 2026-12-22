@@ -15,6 +15,7 @@ function auditContacts(offset, atlas) {
     View.update(0);
   }
   function sample(f,a) {
+    if(typeof HitSync!=='undefined') return HitSync.sample(f,a);          // (tools/hitsync.js measures instead)
     if(!atlas) return;
     const t=f.t;
     App.wall=t; View.update(t);
@@ -52,7 +53,9 @@ function auditContacts(offset, atlas) {
     rmpSlack:'ropedmanTied', rmpBelay:'ropedmanTied', ancHaul:'anchormanUp',
     skfAboard:'skiffmanUp', skfBail:'skiffmanIn', dvrPend:'diverUp',
     snfCap:'snufferDown', ctrBack:'cantorDown', rgwReach:'ringwalkerFar',
-    splPull:'swordplanterTwo', oflNot:'onefellLow'
+    splPull:'swordplanterTwo', oflNot:'onefellLow',
+    fpBankShot:'fpBankShot', fpWedge:'fpWedge', fpTickbird:'fpTickbird', dkFinale:'tamerLoose',
+    awRide:'strdWalker', ohKick:'ouLoose', ohTrample:'ouLoose'
   };
   for (const [id, move] of Object.entries(MOVES)) {
     if(atlas){
@@ -72,13 +75,15 @@ function auditContacts(offset, atlas) {
     if (['hero','mage','archer','duelist','healer'].includes(move.who) && blows.some(b=>b.def.str || b.def.mag) && !move.ally) {
       try {
         const party = [...new Set([move.who,move.pair?.who])].filter(k=>k && k!=='hero');
-        const f = makeFight(withParty(FIGHTS.golem,party.map(kind=>({kind})),[]),{seed:1});
-        const u = f.units.find(q=>q.kind===move.who), target=f.living('enemy')[0];
+        const f = makeFight(withParty(typeof HitSync!=='undefined' && HitSync.group && !move.pair ? FIGHTS.three : FIGHTS.golem,party.map(kind=>({kind})),[]),{seed:1});
+        if(typeof HitSync!=='undefined') HitSync.setup(f,move);
+      const u = f.units.find(q=>q.kind===move.who), target=f.living('enemy')[0];
         target.hp=target.hpMax=1000000;
         begin(f); f.turn=u; fightStart(f,u,id,target);
         const act=f.act, bot=botMake(f,{skill:1,seed:1});
         if (!act || act.id!==id) throw Error('script');
         for(let n=0; f.act===act && !act.done && n<7200; n++) { botStep(bot); f.step(); sample(f,act); }
+        if(typeof HitSync!=='undefined') for(let n=0; f.act===act && n<9; n++) { f.step(); sample(f,act); }          // (what still arrives after the last blow)
         if(!act.done) throw Error('incomplete');
         report.attacks++;
         for(const b of act.blows.slice(0,act.bi)) if(b.want==='clean' && b.grade!=='clean') report.failures.push([id,b.i,b.grade]);
@@ -90,15 +95,20 @@ function auditContacts(offset, atlas) {
     try {
       let def = FIGHTS[setups[id]] || FIGHTS[move.who+'Act'] || FIGHTS[move.who] || { heroes:[{kind:'hero',x:232,y:FIGHT_Y}], enemies:[{kind:move.who,x:452,y:FIGHT_Y}] };
       if(id==='cwSwap')def=withParty(def,[{kind:'mage'},{kind:'duelist'}],[{kind:'archer'}]);
+      const nobK=move.who==='nobody'&&['nobody','nobody2','nobody3','nobody4'].find(k=>KITS[k].moves.includes(id)||(k==='nobody4'&&NOB_WAY[id]&&typeof N4!=='undefined'));
+      if(nobK)def=FIGHTS[nobK];
+      if(move.who==='handL'||move.who==='handR')def=FIGHTS.hands;
       const nest = KITS.hunterNest.moves.includes(id);
       if(nest) def=FIGHTS.nest;
       if(move.who==='rival')def=FIGHTS[id.startsWith('rv3')?'rival3':id.startsWith('rv2')?'rival2':'rival'];
+      if(typeof HitSync!=='undefined' && HitSync.group && def.heroes?.length===1) def=withParty(def,[{kind:'mage'},{kind:'archer'}],[]);
       const f = makeFight(def,{seed:1, windows:'normal'});
-      const u = f.units.find(q=>q.kind===(nest?'hunterNest':move.who)), h = f.living('hero')[0];
+      const u = f.units.find(q=>q.kind===(nest?'hunterNest':nobK||move.who)), h = f.living('hero')[0];
       if (!u || !h) throw Error('formation');
       if(id!=='oflNot')u.hp=u.hpMax=1000000;
       if(move.who==='stiltwalker') stiltOf(u).n=STILT_SETS.findIndex(set=>set.includes(id));
       if(['cwdYank','cwdSlack','cwdRail'].includes(id))u.cwdOn=h;
+      if(nobK==='nobody3'||nobK==='nobody4'){f.nobBare=true;u.mem.metal=u.mem.metal||{k:{nobBook:'mage',nobMay:'duelist',nobUp:'archer',nobHang:'healer'}[id]||'hero',was:null,t:0};}
       if(id==='rmPoint')u.mem.rmPointBy=h;
       if(['cdrScoop','glwGulp','gltSwallow'].includes(id)) {
         f.emf={on:true,n:0,L:[],rng:makeRng(2)};
@@ -115,11 +125,12 @@ function auditContacts(offset, atlas) {
       for(let n=0; f.act===act && !act.done && n<7200; n++) {
         const b=act.blows[act.bi];
         if(b?.input==='guard' && !b.grade && !pressed.has(b) && f.t+STEP>=b.L+offset-1e-9) {
-          f.press('act', b.L+offset);
+          if(!(typeof HitSync!=='undefined' && HitSync.nopress)) f.press('act', b.L+offset);
           pressed.add(b);
         }
         f.step(); sample(f,act);
       }
+      if(typeof HitSync!=='undefined') for(let n=0; f.act===act && n<9; n++) { f.step(); sample(f,act); }          // (what still arrives after the last blow)
       if(!act.done || !pressed.size) throw Error('no complete guard sequence');
       report.planned++; report.guards+=pressed.size;
       for(const b of act.blows.slice(0,act.bi)) if(b.input==='guard' && b.grade!=='clean') report.failures.push([id,b.i,b.grade]);
@@ -127,7 +138,8 @@ function auditContacts(offset, atlas) {
   }
   return {...report,index,tile};
 }
-for (const arg of process.argv.slice(2)) {
+module.exports = { auditContacts };
+if (require.main === module) for (const arg of process.argv.slice(2)) {
   const [fight,id,extra=''] = arg.split(':');
   if (!/^\w+$/.test(id)) throw Error('Invalid move');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'contact-')), page = path.join(dir,'page.html');

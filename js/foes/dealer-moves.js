@@ -146,9 +146,10 @@ function dlDealPlan(F, a) {
 }
 function dlCutPlan(F, a) {
   const [w, g] = dlBeat(F, a), S = DL_STOP, at = S + w; a.blows[0].L = a.t0 + at; a.blows[1].L = a.t0 + at + g;
-  dlLead(a, [...DL_GO('k'), ...(w > 0.8 ? [[S + 0.2, 'kSpr2', 0.18], [S + 0.4, 'kStop', 0.18]] : []), [at - 0.26, 'kBack', 0.26], [at - 0.13, 'kBack2', 0.13]]);
-  dlKeys(a.blows[0], [[0, 'kDown', 0.12, 'in'], [0.12, 'kLow', 0.12, 'out'], ...(g > 0.9 ? [[g - 0.3, 'kLow', 0]] : []), [g - 0.13, 'kLow2', 0.16]]);
-  dlKeys(a.blows[1], [[0, 'kUp', 0.12, 'in'], [0.14, 'kHigh', 0.14, 'out']]); dlOpen(F, a);
+  dlLead(a, [...DL_GO('k'), ...(w > 0.8 ? [[S + 0.2, 'kSpr2', 0.18], [S + 0.4, 'kStop', 0.18]] : []), [at - 0.32, 'kBack', 0.26], [at - 0.19, 'kBack2', 0.13]]);
+  // (the far end of the ribbon runs 0.07 s behind the hand: the hand is down first, and the cards get there on the beat)
+  dlKeys(a.blows[0], [[-0.06, 'kDown', 0.12, 'in'], [0.12, 'kLow', 0.18, 'out'], ...(g > 0.9 ? [[g - 0.35, 'kLow', 0]] : []), [g - 0.18, 'kLow2', 0.16]]);
+  dlKeys(a.blows[1], [[-0.03, 'kUp', 0.12, 'in'], [0.14, 'kHigh', 0.19, 'out']]); dlOpen(F, a);
 }
 function dlBonesPlan(F, a) {
   const g = dlBeat(F, a), R = 1.45; a.dlPips = a.blows.map(() => 1 + Math.floor(F.rng() * 6)); a.blows[0].L = a.t0 + R + DL_ROLL; a.blows[1].L = a.t0 + R + g + DL_ROLL;

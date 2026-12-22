@@ -44,7 +44,7 @@ Object.assign(MOVES, {
   tnRust: {
     name: 'Rust Storm', who: 'thknight', ranged: true, spread: 'row', mix: true, wild: true, delay: 1, noStatic: true, plan: (F, a) => tnTrim(F, a),
     lead: [[0.5, 'tnRsW', 0.46], [0.9, 'tnRsO', 0.36]],
-    blows: [1.5, 1.95, 2.4].map((at, i) => tnB(at, [[-0.42, 'tnRsW', 0.16], [-0.3, 'tnRs', 0.08, 'in'], [-0.14, 'tnRsO', 0.14, 'out']], { wt: 3, str: 0.32, rust: i, inflict: { id: 'weak', n: 1 } })),
+    blows: [1.5, 1.95, 2.4].map((at, i) => tnB(at, [[-0.31, 'tnRsW', 0.16], [-0.19, 'tnRs', 0.08, 'in'], [-0.03, 'tnRsO', 0.14, 'out']], { wt: 3, str: 0.32, rust: i, inflict: { id: 'weak', n: 1 } })),
     tail: [[0.6, 'idle', 0.55, 'out']], end: 0.65,
   },
   tnSweep: {

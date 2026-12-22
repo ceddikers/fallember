@@ -4,6 +4,44 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="animation-check-2026-12-22"></a>
+## Every animation looked at (2026-12-22)
+
+The user: "do a check to make sure all animations look and do what theyre supposed to do". Verdict pending.
+
+- **How it was checked.** tools/movecheck.js plays every move in a real fight, takes pictures as it goes, and notes errors, missing poses, numbers that aren't numbers, moves where nothing moves, and hits on someone who is off the screen. `--life --who=KIND` does the same for an enemy's way in, idle, hurt, broken and beaten. tools/movecheck-report.js lists what it found. Every sheet of pictures was looked at too.
+- **Hits that missed on the picture:** the Skiff Man's hook now reaches whoever it catches (its tip was also cut off), and his kick lands on them in the boat, not where they had stood. The Cold Blades' wings come down to them. The Bearer's Silt Lunge has the sword in them when it hits. The Titheman's pan stays on them a moment.
+- **The White Stag's Rut Charge** does what it says: it picks them up on its antlers, carries them and throws them over its back. A block keeps them on their feet.
+- **The Thunder Ram** had no entrance and no fall. It gallops in, brakes and slams its horns alight; beaten, it tries one more charge and its front legs go.
+- **Water, ash and song redrawn:** the Skiff Man's, the Diver's and the Sweeper's water, the Ash Mother's wave, the Cantor's notes. They were flat shapes. The one being hit is drawn in front of them now.
+- **Camera:** a fighter high up or far off stays sharp. The Ember Smith's and the Tall Warden's close shots keep the ones they hit on the screen. The camera stays in until the last enemy is down.
+- **Fields:** the Tide Court's floor and Sunfall's sky no longer burn to white.
+- **Small ones:** the Sweeper's heap could crash the picture with more than 5 HP; twelve moves had a broken number in a pose.
+
+<a id="hit-sync-2026-12-22"></a>
+## Every hit lands when it looks like it lands (2026-12-22)
+
+The user: "find where they'd be expected to hit versus when they are hitting and either fix the animation or the timing or both". Verdict pending.
+
+- **How it was checked.** tools/hitsync.js plays every attack in the game in a party fight and measures, frame by frame, how far the weapon, body or effect is from the one being hit; tools/hitsync-report.js lists the ones that look off. Those were then looked at in close pictures (--shots). The older audit in tools/contactfilm.js only reads the times written in the moves.
+- **Hits you don't block show on contact.** The game waits a moment for a late block (0.10 s, 0.22 s on Assist), and nothing used to happen until it was over. Now the fighter flashes and is thrown into the hit pose as the blow touches; the number and the slide back follow, and a late block still turns it into a block (View.touched). The block timing itself is unchanged.
+- **Tess's shots do their damage as the arrow arrives,** not as she lets go (blowFly, blowHitT in js/engine.js). A new draw can start while the last arrow is in the air.
+- **Didn't reach the one they hit:** the Roped Man's swing, the Skiff Man's kick and capsize, the Root Hanger's roots, the Surveyor's marks, plumb line and cut, the Thing on the Roof's Climb Back, the Sweeper's fire, the Swarm's hand, the Sleeper's sighs.
+- **Came too late:** the Tall Warden's Shelter, the Ember Smith's Slag Wave, the Dealer's Cut the Deck, the Storm Drummer's gusts, the Saint's moonbow and sky beams, the Glutton's Second Helping. Tide Hymn's notes waited for its lashes; they now land in order.
+- **Came too early:** the Black Sun's two breaths and Playing Dead, the Cairn's Bow, the Sweeper's shove, the Thunder Knight's Rust Storm, the Ash Jackal's Fire Wheel.
+- **Left as they are:** a wide sweep (the Ogre's, the Thing on the Roof's) can be touching two neighbours at once, and each still has their own block, 0.2 s apart.
+
+<a id="camera-hold-2026-12-21"></a>
+## The camera holds until a move is over; Simon kept in the shot (2026-12-21)
+
+The user: "make sure the camera doesnt zoom back out until animations are through", and Simon "doesnt get blocked by the terrain and stuff when he pops out the other end during some moves". Verdict pending.
+
+- **The spotlight lasts the whole move.** A party move that goes out stays close until its last blow's follow-through and burst have played (0.55 s) and they are most of the way home (it used to pull back as soon as they turned). A move from where they stand stays close until the move is over (it used to be 0.75 s after the last blow). A target that falls stays in the shot while it falls.
+- **The camera goes by the move as it is drawn,** not the fight clock: after a freeze or slow motion the picture runs behind, and the camera used to pull out while the move was still on screen. That includes a fight's last move.
+- **The one making a party move stays on the screen,** and the one they strike once they are at it, whatever has the camera (Coup's slow motion used to leave Simon half off the edge when he came out the far side). The shot slides over, and comes out only as far as it must.
+- **The near grass and rocks go see-through** where a fighter stands behind them (Stage.frontCut).
+- **The contact check** (tools/contactfilm.js): the timing audit passed every one of 2622 hits and 2076 guards. That audit only checks the times written in the moves, and only eight close films were looked at, so it missed hits that looked off. The real check is hit-sync-2026-12-22, above.
+
 <a id="stranger2-tricks-2026-12-21"></a>
 ## The Stranger's second fight: his four tricks (2026-12-21)
 

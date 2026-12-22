@@ -467,6 +467,8 @@ function ajCloudField(e, dt, t) {
   return { F, Lt, w, h, x0, y0, W, Hh };
 }
 FX_KINDS.ajCloud = (q, e, u, dt, t) => {
+  // (2026-12-22) in front of it only while it hides in there: when it comes out to bite it is drawn over the ash, all of it (only its nose showed)
+  e.hitBehind = e.v && e.v.p && (e.v.p.hide || 0) < 0.5 && dt > 0.3 ? e.v.u : null;
   const { F, Lt, w, h, x0, y0, W, Hh } = ajCloudField(e, dt, t);
   const S = ajCloudScratch(W, Hh), img = S.cx.createImageData(W, Hh), px = new Uint32Array(img.data.buffer), last = AJ_ASH_RGBA.length - 1;
   for (let y = 0; y < Hh; y++) {

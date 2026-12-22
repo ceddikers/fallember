@@ -232,7 +232,7 @@ BW2_FX.bw2Wrong = function (V, a, t, due) {
 BW2_FX.bw2Shelt = function (V, a, t, due) {
   const av = bw2Tv(V, a.actor), b = a.blows[0], tv = bw2Tv(V, a.target), mate = V.F.units.find(q => q.kind === 'bwquick' && !q.down), mv = mate && V.of(mate);
   if (mv && due('roof', a.t0 + 1.3)) { Fx.kind('bw2Air', { x: mv.x, y: mv.y - 50, r1: 30, n: 3, t0: a.t0 + 1.3, life: 0.7, seed: 90 }); Fx.kind('bw2Floor', { x: mv.x, y: mv.y + 1, r1: 34, t0: a.t0 + 1.3, life: 0.6, seed: 91 }); V.lights.push({ x: mv.x, y: mv.y - 30, r: 60, col: BW2_LIGHT, a: 0.4, t0: a.t0 + 1.3, life: 0.6 }); Sfx.play('bwChime', a.t0 + 1.3 - t); }
-  if (b && due('cl', b.L - 0.12)) { Fx.kind('bwWave', { x: av.x - 12, y: av.y - 30, dir: -1, r0: 6, r1: Math.abs(av.x - tv.x), ry: 0.9, half: 0.3, n: 2, t0: b.L - 0.12, life: 0.3, seed: 92 }); Sfx.play('bwSharp', b.L - 0.12 - t); }
+  if (b && due('cl', b.L - 0.12)) { Fx.kind('bwWave', { x: av.x - 12, y: av.y - 30, dir: -1, r0: 6, r1: Math.abs(av.x - tv.x) + 34, flight: 0.12, radius: Math.abs(av.x - 12 - tv.x) - 6, ry: 0.9, half: 0.3, n: 2, t0: b.L - 0.12, life: 0.3, seed: 92 }); Sfx.play('bwSharp', b.L - 0.12 - t); }
   if (b && due('h', b.L)) bw2Land(V, b.L, tv.x, tv.y - 22, a.target.y + 1, 0.6);
 };
 BW2_FX.bw2Last = function (V, a, t, due) {
@@ -311,7 +311,7 @@ BW2_FX.bwPeal = function (V, a, t, due) {
     const sv = V.of(a.actor), p0 = a.blows.find(b => b.def.pealBeat === 0);
     if (a.id === 'bwPeal' && sv && p0) {
       const k = smooth(clamp((t - a.t0 - 0.6) / 0.9, 0, 1)) * (1 - smooth(clamp((t - p0.L + 0.15) / 0.3, 0, 1)));
-      if (k > 0) return { x: lerp(c.x, sv.x - 30, k), y: lerp(c.y, a.actor.y - 70, k), z: lerp(c.z, 1.9, k) };
+      if (k > 0) { const s = V.holdIn({ x: sv.x - 30, y: a.actor.y - 70, z: 1.9 }, [sv.x + 30].concat(V.hitXs(a))); return { x: lerp(c.x, s.x, k), y: lerp(c.y, s.y, k), z: lerp(c.z, s.z, k) }; }          // (2026-12-22: with the ones it is ringing at)
     }
     return cc0 ? cc0.call(this, V, a, t, c) : null;
   };

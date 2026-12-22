@@ -254,7 +254,7 @@ const View = {
     // spot is glided to over a quarter second
     let goal;
     const bi = this.goingBlow(a), b = a.blows[bi], base = a._plant || (a._plant = a.move.noPlant ? at(a.blows[0].tgt || a.target) : this.plantAt(a));
-    if (a.move.walks || (b && b.def && b.def.goes)) goal = at(T);
+    if (a.move.walks || a.move.goes || (b && b.def && b.def.goes)) goal = at(T);
     else goal = { x: base.x, y: Math.round(base.y + (T.y - base.y) * 0.33) };
     const now = this.F ? this.F.t : 0, G = a._glide;
     if (!G) { a._glide = { fx: goal.x, fy: goal.y, x: goal.x, y: goal.y, t: now }; return goal; }
@@ -276,6 +276,11 @@ const View = {
     const L = F.lastAct;
     if (!L || L.actor !== v.u || v.u.down || !L.done || !isFinite(L.endT) || !this.warp || this.warp.act !== L || L.move.pair || L.move.scene) return null;
     return this.dispTime(L, t) < L.endT - 1e-3 ? L : null;
+  },
+  // (2026-12-21) the move just over on the clock that is still being drawn (actOf), or null
+  shownLast(t) {
+    const F = this.F, L = F && !F.act && F.lastAct, v = L && L.actor && this.of(L.actor);
+    return v && this.actOf(v, t) === L ? L : null;
   },
   // (2026-12-15) the poses of the jump back home, made once from the fighter's own settle (by the enemy) and home: a crouch,
   // up in the air halfway back (jy lifts the whole body), the landing crouch, and standing. jy in all four, so it eases out
@@ -454,6 +459,7 @@ const View = {
       v.lagAt = t;
       if (v.react && t > v.react.t0 + this.reactOf(v, v.react.kind).life) v.react = null;
     }
+    this.touched(t);
     this.nums = this.nums.filter(n => t < n.t0 + n.life);
     if (this.vis.length > F.units.length) this.vis = this.vis.filter((v, i) => i < F.units.length || !v.runner || t < v.run.t0 + v.run.dur);          // (v0.38.0) runners gone off the stage
     this.lights = this.lights.filter(l => t < l.t0 + l.life);
@@ -555,15 +561,57 @@ const View = {
         c = { z: lerp(c.z, Math.max(c.z, sz), k), x: lerp(c.x, sx, k), y: lerp(c.y, sy, k) };
       }
     }
+    if (!h) c = this.keepInShot(c, t);
     const lc = typeof LevelShow !== 'undefined' && LevelShow.cam(c);          // (v0.41.0) a level shown: in on them
     if (lc) c = lc;
     const hw = AW / 2 / c.z, hh = AH / 2 / c.z;
     return { z: c.z, x: clamp(c.x, hw - LPAD / APX, AW - hw + LPAD / APX), y: clamp(c.y, hh - LPAD / APX, AH - hh + LPAD / APX) };
   },
+  // (2026-12-21) The one making a party move, and the one they strike, stay on the screen whatever has the camera: a
+  // close shot slides across to keep them (the user: Simon "pops out the other end during some moves" and was lost at
+  // the edge, under the scenery), and only if both can't fit does it come out, just as far as it must.
+  keepInShot(c, t) {
+    const F = this.F, a = F && (F.act || this.shownLast(t));
+    if (!a || !a.actor || a.actor.side !== 'hero' || a.move.pair || a.move.scene || Settings.motion === 'reduced') return c;
+    const av = this.of(a.actor);
+    if (!av || av.fallT != null) return c;
+    const b = a.blows && a.blows[Math.min(a.bi, a.blows.length - 1)], tv = this.of((b && b.tgt) || a.target);
+    const xs = [av.x - 22, av.x + 22];
+    // (the one struck only once they are at it: a close shot on them alone, charging a key string, stays close)
+    if (tv && tv !== av && tv.u.side !== 'hero' && Math.abs(tv.x - av.x) < 110 && !(tv.u.down && tv.fallT != null && F.t > tv.fallT + this.fallLen(tv))) xs.push(tv.x - 26, tv.x + 26);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), edge = 14;
+    let z = c.z, hw = AW / 2 / z;
+    if (x1 - x0 + edge * 2 > hw * 2) { z = Math.max(1, AW / (x1 - x0 + edge * 2)); hw = AW / 2 / z; }
+    const x = clamp(c.x, x1 + edge - hw, x0 - edge + hw);
+    return x === c.x && z === c.z ? c : { x, y: c.y, z };
+  },
+  // (2026-12-22) The one whose move it is, and the ones it is about to strike, are never out of focus: the lens softens the
+  // top of the picture, and it took whoever was up there with it (Tess at the top of her Hawk Dive, anyone in the far lane).
+  // How much of the blur to leave, 1 to 0.1: pulled over a quarter of a second, let go again slowly.
+  sharpK(t) {
+    const F = this.F, a = F && (F.act || this.shownLast(t)), c = this.camNow; if (!F || !c) return 1;
+    let need = 0; const L = this.vis.filter(v => v && v.u.side === 'enemy' && v.fallT !== null && t >= v.fallT && t < v.fallT + this.fallLen(v)).map(v => v.u);          // (one that floats off as it is beaten)
+    if (a && a.actor && a.blows) L.push(a.actor, ...(a.blows.filter(b => isFinite(b.L) && t > b.L - 0.4 && t < b.L + 0.5).map(b => b.struckU || b.tgt || a.target)));
+    if (L.length) {
+      for (const v of this.vis) if (v && v.u.side === 'hero' && (v.lift || 0) < -40) L.push(v.u);          // (and anyone thrown up there)
+      for (const u of new Set(L)) { const v = u && this.of(u); if (!v || v.alpha === 0) continue; const y = 360 + (v.y + (v.lift || 0) - (v.p && v.p.by > 30 && v.art.high ? v.p.by : 0) - 40 - c.y) * APX * c.z; need = Math.max(need, smooth(clamp(((520 - y) / 720 - 0.24) / 0.16, 0, 1))); }
+    }
+    let S = this.sharp0; if (!S || S.F !== F || t < S.t - 1e-6 || t - S.t > 0.5) S = this.sharp0 = { F, t, k: need };
+    const dt = t - S.t; S.t = t; S.k += clamp(need - S.k, -1.6 * dt, 4 * dt);
+    return 1 - 0.9 * smooth(S.k);
+  },
+  // (2026-12-22) A shot c that must also have everyone at xs in it (a foe's own close-up, while its blows land on people
+  // away from it): across to them, and out only if they can't all fit.
+  holdIn(c, xs, edge = 14) {
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), z = Math.min(c.z, Math.max(1, AW / (x1 - x0 + edge * 2))), hw = AW / 2 / z;
+    return { x: clamp(c.x, x1 + edge - hw, x0 - edge + hw), y: c.y, z };
+  },
+  hitXs(a) { return [...new Set(a.blows.map(b => b.tgt || a.target).filter(Boolean))].map(u => this.of(u)).filter(Boolean).map(v => v.x - 20); },
   // Where the camera wants to be when nothing special has it (see CAM).
   camTarget(t) {
     const F = this.F, wide = { x: AW / 2, y: AH / 2, z: 1 };
-    if (!F || t < 0.45 || F.over) return wide;
+    const shown = F && (F.act || this.shownLast(t));          // (2026-12-21) the move as it is drawn, which can run past the clock's end of it
+    if (!F || t < 0.45 || (F.over && !shown)) return (F && F.over && this.fallShot(t)) || wide;
     const up = this.vis.filter(v => !(v.u.side === 'enemy' && v.fallT !== null && t > v.fallT + this.fallLen(v)));
     const hs = up.filter(v => v.u.side === 'hero'), es = up.filter(v => v.u.side === 'enemy');
     if (!hs.length || !es.length) return wide;
@@ -581,7 +629,7 @@ const View = {
       z = Math.min(CAM.z, (AW - 120) / span, zm + 0.3, zTall); x = (hx + ex) / 2;
       // a move in play: the camera goes most of the way to the two fighters it is between, so an enemy that
       // walks over to the hero does not leave the fight at the edge of the screen
-      const a = F.act;
+      const a = shown;
       if (a && a.target && !a.move.ranged) x = lerp(x, (this.of(a.actor).x + this.of(this.goingFor(a)).x) / 2, 0.75);
       // (but never so far that the hero or the hindmost enemy, wings and all, leaves the screen)
       // (v0.38.0) and an ally standing low stays right of the party panel (its right edge is about 190 across):
@@ -603,19 +651,33 @@ const View = {
     const feet = lerp(FIGHT_Y, CAM.feet, Math.min(1, (z - 1) / (CAM.z - 1)));          // (closer than CAM.z, a spotlight: feet stay where they are)
     return { x, y: FIGHT_Y - (feet - AH / 2) / z, z };
   },
+  // (2026-12-22) The fight won, and the last of them still falling: the camera stays in on them and the party till they are down (it had
+  // gone wide with them halfway there). Out again for one that leaves its spot (it floats off, it is thrown).
+  fallShot(t) {
+    if (this.F.over !== 'won' || Settings.motion === 'reduced') return null;
+    const L = this.vis.filter(v => v && v.u.side === 'enemy' && v.fallT !== null && FALL[v.u.kind] && t < (v.fallFromT === v.fallT ? Math.max(v.fallT, v.fallShownT) : t) + FALL[v.u.kind].len); if (!L.length) return null;
+    const xs = this.vis.filter(v => v.u.side === 'hero').map(v => v.u.x - 26).concat(L.map(v => v.u.x + (v.art.wide || 40))), x0 = Math.min(...xs), x1 = Math.max(...xs);
+    const off = Math.max(...L.map(v => Math.max(Math.abs(v.x - v.u.x) - 24, v.u.y - v.y - (v.lift || 0) - 24))), tall = Math.max(...L.map(v => v.art.camTall || 0));
+    const z = lerp(Math.max(1, Math.min(1.6, AW / (x1 - x0 + 40), tall ? 270 / tall : 9, ...L.map(v => v.art.camSpot || 9))), 1, smooth(clamp(off / 50, 0, 1)));
+    const feet = lerp(FIGHT_Y, CAM.feet, Math.min(1, (z - 1) / (CAM.z - 1)));
+    return { x: lerp((x0 + x1) / 2, AW / 2, z <= 1 ? 1 : 0), y: FIGHT_Y - (feet - AH / 2) / z, z };
+  },
   // (2026-12-11) a party member's spotlight: { x, z } while their move is still theirs, null once they head home
   spotOf(a) {
     const F = this.F;
-    if (!a || a.done || !a.actor || a.actor.side !== 'hero' || !a.blows || !a.blows.length || Settings.motion === 'reduced') return null;
+    if (!a || (a.done && a !== this.shownLast(F.t)) || !a.actor || a.actor.side !== 'hero' || !a.blows || !a.blows.length || Settings.motion === 'reduced') return null;
     const av = this.of(a.actor);
     if (!av) return null;
-    const away = Math.abs(av.x - av.u.x), lastL = Math.max(...a.blows.map(b => b.L));
+    // (2026-12-21) the user: "make sure the camera doesnt zoom back out until animations are through". Timed by the move
+    // as it is drawn (after a freeze or a slow motion the picture runs behind the fight clock), not the clock itself
+    const away = Math.abs(av.x - av.u.x), lastL = Math.max(...a.blows.map(b => b.L)), td = this.dispTime(a, F.t);
     a._far = Math.max(a._far || 0, away);
-    // they've gone out and are on their way back: the spotlight ends here (a little way into the walk home)
-    if (F.t > lastL && a._far > 24 && away < a._far * 0.8) return null;
-    // a move from where they stand: until its last blow has landed and its burst has had its moment
-    if (a._far <= 24 && F.t > lastL + 0.75) return null;
-    const ts = [...new Set(a.blows.map(b => b.tgt || a.target).filter(u => u && !u.down))].map(u => this.of(u)).filter(Boolean);
+    // they've gone out and are well on their way back, and the last blow's follow-through and burst have played
+    if (td > lastL + 0.55 && a._far > 24 && away < a._far * 0.65) return null;
+    // a move from where they stand: until the move itself is over (its effects die out before then)
+    if (a._far <= 24 && td > Math.max(lastL + 0.75, isFinite(a.endT) ? a.endT - 0.2 : Infinity)) return null;
+    // (a target that falls stays in the shot while its fall plays)
+    const ts = [...new Set(a.blows.map(b => b.tgt || a.target).filter(Boolean))].map(u => this.of(u)).filter(v => v && !(v.u.down && (v.fallT == null || F.t > v.fallT + this.fallLen(v))));
     const xs = [av.x].concat(ts.map(v => v.x)), x0 = Math.min(...xs) - 44, x1 = Math.max(...xs) + 54, span = Math.max(120, x1 - x0);
     return { x: (x0 + x1) / 2, z: clamp((AW - 30) / span, 1, CAM.z + 0.45) };
   },
@@ -1350,6 +1412,28 @@ const View = {
     for (const h of e.heals || []) if (h.heal) this.num(h.unit, null, 0, '+' + h.heal, KITS[hb.kind].fx === 'healer' ? 'glow' : 'mend', e.t + 0.25, { by: hb });
   },
 
+  // (2026-12-22) A blow nobody has answered yet waits a moment for a late press (engine.js, F.win.late), and only then
+  // is it a hit: the blade was in them for a tenth of a second (more on Assist) before anything happened. Now whoever it
+  // touches is thrown into the pose of the hit as it touches them, and held there. The number and the slide back come
+  // when it is settled; a late block turns it into the brace.
+  touched(t) {
+    const a = this.F && this.F.act; if (!a || a.done || !a.blows || a.counter) return;
+    const foe = a.actor.side === 'enemy';
+    for (let i = a.bi; i < a.blows.length; i++) {
+      const b = a.blows[i]; if (t < b.L) break;
+      if (b.touch || b.grade || b.def.beat || t > b.L + 0.09) continue;
+      const u = b.tgt || a.target, v = u && this.of(u); if (!v || u.down) continue;
+      const av = this.of(a.actor), W = blowWeight(b.def, foe && av && av.art.mass || 1);
+      if (foe && b.input === 'guard' && u.side === 'hero') {
+        b.touch = true;
+        v.react = { kind: ANIM63 ? H63.partyReact(H63.cls(W, a, b)) : 'hurt', t0: b.L, w: W, hold: 1 }; v.flashT = b.L;
+      } else if (!foe && b.input === 'press' && u.side === 'enemy' && !a.move.charged && !a.move.ranged && !a.move.pair) {
+        b.touch = true;
+        v.hit = { t0: b.L, amp: 1.2 * (0.8 + 0.55 * W), dir: this.dirOf(a.actor), fl: 0.14 };
+      }
+    }
+  },
+
   // An enemy's blow lands on a hero: blocked, dodged, countered or taken.
   enemyLands(e) {
     const a = e.act, b = e.blow, g = e.grade, dir = this.dirOf(a.actor), hv = this.of(a.target), av = this.of(a.actor), c = this.contactAt(a);
@@ -1419,7 +1503,7 @@ const View = {
     } else {
       // taken: thrown back by the weight of it, heels skidding, a thud under the cry
       hv.react = { kind: ANIM63 ? H63.partyReact(H63.cls(W, a, b)) : 'hurt', t0: e.t, w: W, hold: 0.05 + 0.06 * W };          // (plan 63: a flinch, the stagger, or thrown, by the blow's weight)
-      hv.flashT = e.t; hv.lagT = e.t + 0.45;
+      if (!b.touch) hv.flashT = e.t; hv.lagT = e.t + 0.45;          // (it flashed as it touched them: touched)
       Sfx.play('hurt'); if (W > 0.4) Sfx.play('thud');
       if (W > 0.5) Fx.dust({ x: a.target.x - 4, y: a.target.y, dir, n: Math.round(3 + 4 * W), t0: e.t + 0.08 });
       Fx.sparks({ x: c.x, y: c.y, dx: -dir, dy: -0.5, n: 8, speed: 110, t0: e.t, tones: ['#ffe0d0', '#ff7a5a', '#b8283a'] });

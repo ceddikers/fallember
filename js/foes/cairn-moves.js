@@ -33,7 +33,7 @@ Object.assign(MOVES, {
   cnrBow: {
     name: 'Bow', who: 'cairn', reach: 112, delay: 1.35, bow: true, holdPc: true,
     lead: [[0.2, 'cnCrouch', 0.2], [0.46, 'cnHop1', 0.26, 'lin'], [0.6, 'cnHop1', 0], [0.86, 'cnHop2', 0.26, 'lin'], [1.0, 'cnHop2', 0], [1.2, 'cnRear', 0.2], [2.0, 'cnLean', 0.8], [2.4, 'cnLeanB', 0.4, 'lin']],
-    blows: [{ at: 2.75, input: 'guard', wt: 14, str: 1.6, big: true, body: true, keys: [[-0.1, 'cnFall', 0.25, 'in'], [0, 'cnBowed', 0.1, 'lin'], [0.1, 'cnBowedB', 0.1, 'out'], [0.3, 'cnBowedB', 0]] }],
+    blows: [{ at: 2.75, input: 'guard', wt: 14, str: 1.6, big: true, body: true, keys: [[0, 'cnFall', 0.24, 'in'], [0.05, 'cnBowed', 0.05, 'lin'], [0.15, 'cnBowedB', 0.1, 'out'], [0.3, 'cnBowedB', 0]] }],
     tail: [[0.72, 'cnSwing', 0.42, 'out'], [1.02, 'cnSwingB', 0.3], [1.22, 'cnHop2', 0.2], [1.48, 'cnHome1', 0.26, 'lin'], [1.58, 'cnHome1', 0], [1.84, 'cnHome0', 0.26, 'lin'], [2.1, 'idle', 0.26]], end: 2.15,
   },
   cnrScatter: {

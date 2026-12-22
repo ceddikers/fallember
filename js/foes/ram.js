@@ -503,6 +503,57 @@ ART.ram.actFx = function (V, a, t, due, dir) {
   }
 };
 
+// ---------------------------------------------------------------- in and out (2026-12-22: it had neither)
+Object.assign(TR_POSES, {
+  // on at a gallop, brakes with its front feet, stands and shakes its horns till they spark
+  inGal: trP({ gal: 1, run: 1, lean: 5, neck: -20, head: -26, chg: 0.35, tail: 26 }),
+  inBrake: trP({ yaw: 10, lean: -13, crouch: 6, bx: -4, neck: 8, head: 6, jaw: 0.5, chg: 0.2, tail: 24 }),
+  inStop: trP({ yaw: 16, lean: 5, crouch: 4, bx: 3, neck: -14, head: -14, tail: 4 }),
+  inRear: trP({ yaw: 10, lean: -38, rearF: 1, crouch: -1, bx: -2, neck: 22, head: 16, jaw: 0.8, chg: 0.9, tail: 22 }),
+  inLand: trP({ yaw: 14, lean: 9, crouch: 6, bx: 3, neck: -22, head: -26, chg: 1, tail: 16 }),
+  // struck: thrown back on its haunches; it finds its feet, drops its horns for one more charge, takes two steps, and its front legs go
+  flHit: trP({ yaw: 14, lean: -18, crouch: 3, bx: -6, rearF: 0.35, neck: 20, head: 22, hyaw: -24, jaw: 1, tail: 22 }),
+  flUp: trP({ yaw: 12, lean: 3, crouch: 4, bx: -2, neck: -14, head: -16, jaw: 0.3, chg: 0.7, tail: 6 }),
+  flStep: trP({ yaw: 10, run: 1, lean: 6, crouch: 5, bx: 2, neck: -22, head: -26, jaw: 0.3, chg: 0.35, tail: 2 }),
+  flKnee: trP({ yaw: 16, lean: 17, crouch: 8, bx: 4, neck: -30, head: -30, jaw: 0.4, chg: 0.08, tail: -4 }),
+});
+ARRIVE.ram = {
+  len: 2.5,
+  keys: [[0, 'inGal', 0], [0.62, 'inGal', 0], [0.74, 'inBrake', 0.12, 'out'], [1.06, 'inBrake', 0], [1.2, 'inStop', 0.14, 'in'], [1.42, 'inStop', 0], [1.72, 'inRear', 0.28, 'out'], [1.86, 'inRear', 0], [1.98, 'inLand', 0.12, 'in'], [2.14, 'inLand', 0], [2.5, 'idle', 0.34]],
+  at(v, s, p) {
+    const run = 250, k = s < 0.66 ? 0.8 * s / 0.66 : 0.8 + 0.2 * easeOut(clamp((s - 0.66) / 0.44, 0, 1));
+    if (s < 0.7) p.gait = s * 2.6;
+    return { dx: Math.round(-View.dirOf(v.u) * run * (1 - k)), dy: 0 };
+  },
+  cues: [0.1, 0.29, 0.48].map((s, i) => [s, (V, v, t) => { Sfx.play('trThud'); Fx.dust({ x: v.x - View.dirOf(v.u) * 14, y: v.u.y, dir: -View.dirOf(v.u), n: 4, t0: t }); V.shake = { t0: t, amp: 0.8 + i * 0.4 }; }]).concat([
+    [0.72, (V, v, t) => { Sfx.play('trScrape'); }],
+    ...[0.76, 0.86, 0.97].map(s => [s, (V, v, t) => Fx.dust({ x: v.x + View.dirOf(v.u) * 16, y: v.u.y, dir: View.dirOf(v.u), n: 6, t0: t })]),
+    [1.22, (V, v, t) => { Sfx.play('trSnort'); }],
+    [1.5, (V, v, t) => { Sfx.play('trBellow'); }],
+    [1.98, (V, v, t) => {
+      const d = View.dirOf(v.u), x = v.x + d * 22, y = v.u.y + 1, h = trHornTop(TR_POSES.inLand), hx = v.x + h.x * (v.flip ? -1 : 1), hy = v.u.y + h.y;
+      Sfx.play('trCrack'); V.shake = { t0: t, amp: 3.4 };
+      for (const s of [1, -1]) { Fx.dust({ x, y, dir: s, n: 7, t0: t }); Fx.kind('trCrawl', { x0: x, x1: x + s * 46, y, dur: 0.14, seed: 41 + s, t0: t, life: 0.4 }); }
+      Fx.kind('trBolt', { bolts: [[hx, hy, x + 7, y], [hx, hy, x - 9, y]], seed: 43, t0: t, life: 0.3, sp: 1.3, max: 2, forks: 0.3, floorY: y });
+      Fx.kind('trScorch', { x, y, n: 6, k: 1.2, seed: 44, t0: t, life: 1 });
+      V.lights.push({ x, y: y - 24, r: 80, col: [150, 110, 255], a: 0.45, t0: t, life: 0.35 });
+    }]]),
+};
+FALL.ram = {
+  len: 2.7, lie: 0.5,
+  keys: [[0, 'flHit', 0.07, 'out'], [0.24, 'flHit', 0], [0.66, 'flUp', 0.36], [0.86, 'flUp', 0], [1.0, 'flStep', 0.14], [1.4, 'flStep', 0], [1.58, 'flKnee', 0.18, 'in'], [1.86, 'flKnee', 0], [2.2, 'down', 0.32, 'in'], [2.7, 'down', 0]],
+  at(v, s, p) {
+    const d = View.dirOf(v.u), g = clamp((s - 0.88) / 0.56, 0, 1); if (g > 0 && g < 1) p.gait = g * 1.1;
+    const fz = clamp((s - 1.5) / 1.0, 0, 1); if (s > 1.4 && fz < 1) p.chg = Math.max(p.chg || 0, 0.5 * (1 - fz) * (hash2(Math.floor(s * 18), 3, 7) > 0.55 ? 1 : 0));          // (the horns fizzle out)
+    return { dx: Math.round(-d * 7 * easeOut(clamp(s / 0.16, 0, 1)) + d * 17 * smooth(g)), dy: 0 };
+  },
+  cues: [[0.02, (V, v, t) => { Sfx.play('trGrunt'); Fx.kind('trTuft', { x: v.x, y: v.u.y - 40, dir: -View.dirOf(v.u), n: 14, floorY: v.u.y + 2, life: 1.3, seed: 6, t0: t }); }],
+    [0.7, () => Sfx.play('trSnort')], [1.02, (V, v, t) => { Sfx.play('trThud'); Fx.dust({ x: v.x, y: v.u.y, dir: 1, n: 3, t0: t }); }], [1.26, (V, v, t) => { Sfx.play('trThud'); Fx.dust({ x: v.x, y: v.u.y, dir: 1, n: 3, t0: t }); }],
+    [1.58, (V, v, t) => { const d = View.dirOf(v.u); Sfx.play('trGrunt'); Sfx.play('trThud'); Fx.dust({ x: v.x + d * 20, y: v.u.y, dir: d, n: 7, t0: t }); V.shake = { t0: t, amp: 1.8 }; }],
+    [1.72, (V, v, t) => { const d = View.dirOf(v.u), x = v.x + d * 30; Sfx.play('trZap'); Fx.kind('trCrawl', { x0: x, x1: x + d * 34, y: v.u.y + 1, dur: 0.16, seed: 61, t0: t, life: 0.4 }); }],
+    [2.2, (V, v, t) => { Sfx.play('trThud'); for (const s of [1, -1]) Fx.dust({ x: v.x + s * 20, y: v.u.y, dir: s, n: 8, t0: t }); V.shake = { t0: t, amp: 3 }; Fx.kind('trTuft', { x: v.x, y: v.u.y - 18, dir: 1, n: 8, floorY: v.u.y + 2, life: 1.2, seed: 8, t0: t }); }]],
+};
+
 // ---------------------------------------------------------------- its voice
 if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
   // a hard snort through the nose

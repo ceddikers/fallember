@@ -53,6 +53,12 @@ FX_KINDS.thdWind = (q, e, u, dt) => {
   for (let i = 0; i < 16; i++) { const H = j => thfH(i, j, e.seed), s = dt - H(1) * 0.25; if (s < 0) continue; const k = s / 0.5; if (k > 1) continue; const x = e.x + e.d * (20 + 260 * easeOut(k)), y = e.y - 4 - 50 * H(2), L = 10 + 22 * H(3); q.globalAlpha = (1 - k) * 0.8; thfPx(q, x - (e.d > 0 ? L : 0), y, L, 1, H(4) < 0.3 ? THF[1] : '#d8d4e4'); }
   q.globalAlpha = 1;
 };
+// one gust of it at somebody: it is on them at e.L, and goes by
+FX_KINDS.thdGust = (q, e, u, dt) => {
+  const X = e.x1 - e.x0, Y = e.y1 - e.y0;
+  for (let i = 0; i < 34; i++) { const H = j => thfH(i, j, e.seed), k = (dt - H(1) * 0.09) / e.go; if (k <= 0 || k >= 1.35) continue; const w = (H(2) - 0.5) * (14 + 26 * Math.min(1, k)), x = e.x0 + X * k, y = e.y0 + Y * Math.min(1, k) + w, L = 12 + 22 * H(3); q.globalAlpha = Math.min(1, 4 * k) * clamp((1.35 - k) / 0.35, 0, 1) * 0.95; thfPx(q, x - (X > 0 ? L : 0), y, L, H(4) < 0.35 ? 2 : 1, H(5) < 0.4 ? THF[1] : H(5) < 0.7 ? '#ffffff' : '#d8d4e4'); }
+  q.globalAlpha = 1;
+};
 // dust kicked out along the ground
 FX_KINDS.thdDust = (q, e, u, dt) => {
   for (let i = 0; i < e.n; i++) { const H = j => thfH(i, j, e.seed), w = e.n > 1 ? i / (e.n - 1) * 2 - 1 : 0, k = easeOut(u), x = e.x + w * e.r * (0.3 + 1.5 * k), y = e.y - 3 - e.r * (0.3 + 0.8 * H(1)) * k, R = e.r * (0.3 + 0.4 * H(2)) * (1 - u * 0.5), al = 1 - smooth(clamp(u * 1.6 - 0.6, 0, 1)); if (R < 1) continue; q.globalAlpha = al * 0.85;
@@ -82,7 +88,7 @@ ART.drummer.actFx = function (V, a, t, due, dir) {
   if (id === 'front' && B[0]) {
     const S = T0 + 1.2; if (due('wd', T0 + 0.3)) play('thdBreath', T0 + 0.3); if (due('sp', T0 + 1.0)) play('thdWhoosh', T0 + 1.0, { big: 1 });
     if (due('ou', S)) { beat('d0', S, 1); beat('d1', S, 3); Fx.kind('thdWind', { x: v.x, y: v.u.y - 10, d: dir, seed: 4, t0: S, life: 1.4 }); Fx.kind('thdDust', { x: v.x + dir * 20, y: v.u.y, n: 8, r: 13, seed: 6, t0: S, life: 0.8 }); }
-    B.forEach((b, i) => { const h = tv(b); if (!h || !live(i) || !due('h' + i, b.L)) return; play('thdZap', b.L, { i }); Fx.kind('thdSparks', { x: h.u.x, y: h.u.y - 22, fy: h.u.y, n: 12, an: dir > 0 ? 0 : 180, v: 150, sp: 120, t0: b.L, life: 0.6, seed: i + 3 }); light(h.u.x, h.u.y - 22, 60, b.L, 0.35, 0.2); shake(b.L, 3, 0.12); });
+    B.forEach((b, i) => { const h = tv(b); if (h && live(i) && due('gu' + i, b.L - 0.2)) { Fx.kind('thdGust', { x0: v.x + dir * 14, y0: v.u.y - 28, x1: h.u.x, y1: h.u.y - 22, go: 0.2, seed: i * 5 + 2, t0: b.L - 0.2, life: 0.38 }); if (i) play('thdWhoosh', b.L - 0.2); } if (!h || !live(i) || !due('h' + i, b.L)) return; play('thdZap', b.L, { i }); Fx.kind('thdSparks', { x: h.u.x, y: h.u.y - 22, fy: h.u.y, n: 12, an: dir > 0 ? 0 : 180, v: 150, sp: 120, t0: b.L, life: 0.6, seed: i + 3 }); light(h.u.x, h.u.y - 22, 60, b.L, 0.35, 0.2); shake(b.L, 3, 0.12); });
   }
   if (id === 'ult' && B[0]) {
     const end = B[B.length - 1].L;

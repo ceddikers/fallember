@@ -10,7 +10,7 @@ const RTG_POSES = (function () {
   const b = edgPoser({ adv: 0, fl: 1, cx: 0, cy: -94, up: 1, dr: 0, lx: 11, ly: -34, kx: 28, ky: -50, fx: -35, fy: -72, bl: 1, ey: 1, tw: 0, sw: 0, tm: 0, lean: 0, tip: 0, drop: 0 }), P = { idle: b({}) }; P.home = P.idle;
   P.rtDraw = b({ cx: -6, cy: -98, dr: 0.4, lx: 2, ly: -70, kx: 34, ky: -84, tw: -10 });
   P.rtDrawB = b({ cx: -10, cy: -100, dr: 0.5, lx: -26, ly: -120, kx: 38, ky: -90, tw: -18, ey: 1.6 });
-  P.rtLash = b({ cx: 8, cy: -90, dr: 0.2, lx: 206, ly: -26, kx: 40, ky: -70, tw: 14, ey: 1.6 });
+  P.rtLash = b({ cx: 8, cy: -90, dr: 0.2, lx: 212, ly: -14, kx: 40, ky: -70, tw: 14, ey: 1.6 });
   P.rtLashF = b({ lx: 214, ly: -12, cx: 10 }, P.rtLash);
   P.rtDrawC = b({ cx: -2, cy: -96, lx: 100, ly: -118, kx: 36, ky: -80, tw: -8, dr: 0.4, ey: 1.6 });
   P.rtLashB = b({ lx: 212, ly: -40, cy: -88 }, P.rtLash);
@@ -19,7 +19,7 @@ const RTG_POSES = (function () {
   P.rtShake = b({ cy: -88, dr: -0.15, bl: 2.1, ly: -28, ky: -44, fy: -66, tw: 8, ey: 1.6 });
   P.rtDrop = b({ cx: 6, cy: -78, dr: 0.2, lx: 60, ly: -74, kx: 78, ky: -90, ey: 1.4 });
   P.rtOpen = b({ cx: 10, cy: -74, lx: 130, ly: -92, kx: 168, ky: -100, tw: 8, ey: 1.8 }, P.rtDrop);
-  P.rtTake = b({ cx: 16, cy: -72, lx: 204, ly: -44, kx: 218, ky: -46, tw: 14, ey: 1.8 });
+  P.rtTake = b({ cx: 16, cy: -72, lx: 204, ly: -26, kx: 218, ky: -30, tw: 14, ey: 1.8 });
   P.rtLift = b({ cx: 4, cy: -100, lx: 196, ly: -112, kx: 210, ky: -114, tw: -10, dr: 0.4, ey: 1.8 });
   P.rtSlam = b({ cx: 18, cy: -66, lx: 206, ly: -20, kx: 218, ky: -20, tw: 18, ey: 1.8 });
   P.rtOverA = b({ adv: 0.6, cy: -118, up: 0.6, dr: 0.8, lx: 14, ly: -84, kx: 26, ky: -96, fy: -104, bl: 1.6 });
@@ -52,7 +52,11 @@ edgArt('roothanger', RTG_POSES, (p, st) => {
   art: { tall: 124, wide: 70, hitY: 84, face: { x: 4, y: -96 }, floats: false, noSwing: true, stride: 0, shoulder: p => ({ x: 0, y: p.cy }), hurt: (h, p) => ({ cx: p.cx - 8, cy: p.cy - 6, tw: p.tw - 16, dr: p.dr + 0.5, ey: 2 }) },
   // It turns a little on its stems and all its roots swing after it; the bulbs fill and dim one after the other. Now and then it lets one root down and feels along the floor
   live(p, q, still, v) { p.cx += 4 * Math.sin(q * 0.9); p.cy += 2.4 * Math.sin(q * 1.4); p.tw += 5 * Math.sin(q * 0.9 + 0.5); p.lx += 6 * Math.sin(q * 0.9 - 0.7); p.ly += 3 * Math.sin(q * 1.4 - 0.6); p.kx += 5 * Math.sin(q * 0.9 - 1); p.ky += 3 * Math.sin(q * 1.4 - 1.1); p.fx += 5 * Math.sin(q * 0.9 - 0.8); p.bl += 0.3 * Math.sin(q * 2); const k = castBump(q % 9, 4.5, 8, 0.7, 0.7) * still; if (p.cy < -60) { p.lx += (18 + 14 * Math.sin((q % 9) * 2.2)) * k; p.ly = lerp(p.ly, -6, k); } if (q % 5.3 < 0.12) p.ey = 0; },
-  state(v, p, t, a, w) { v.rtgHub = w({ x: p.cx, y: p.cy }); v.rtgBulbs = rtgEnds(p).map(([x, y]) => w({ x, y: y + 4 })); clbTrail(v, t, w({ x: p.lx - 18, y: p.ly - 6 }), w({ x: p.lx, y: p.ly })); },
+  state(v, p, t, a, w) {
+    // (the long roots end in the one they are for, wherever they stand: the poses are drawn for 212 px away)
+    const b = a && (a.id === 'rtgWhip' || a.id === 'rtgReach') && a.blows[Math.min(View.goingBlow(a), a.blows.length - 1)], h = b && (b.tgt || a.target);
+    if (h) { const dx = Math.abs(v.u.x - h.x) - 212, dy = h.y - v.u.y; for (const [x, y] of [['lx', 'ly'], ['kx', 'ky']]) { const k = smooth(clamp((p[x] - 90) / 100, 0, 1)); p[x] += dx * k; p[y] += dy * k; } }
+    v.rtgHub = w({ x: p.cx, y: p.cy }); v.rtgBulbs = rtgEnds(p).map(([x, y]) => w({ x, y: y + 4 })); clbTrail(v, t, w({ x: p.lx - 18, y: p.ly - 6 }), w({ x: p.lx, y: p.ly })); },
 });
 // the hill over it, pulled out of the ground with its grass still on top, off the top of the picture
 const RTG_E = ['#1c140c', '#382818', '#5c4426', '#84683c'].map(PK), RTG_M = ['#1c3424', '#34583c', '#5c8850'].map(PK);

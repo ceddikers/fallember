@@ -17,7 +17,7 @@
 const CBL_PARRY = 0.35;
 Object.assign(MOVES, {
   cblFall: {
-    name: 'Fall In', who: 'coldblades', reach: 36, delay: 1.1,
+    name: 'Fall In', who: 'coldblades', reach: 56, delay: 1.1,
     lead: [[0.36, 'cbCrouch', 0.34], [0.62, 'cbUp', 0.24, 'out'], [0.84, 'cbUp', 0.1]],
     blows: [{ at: 1.0, input: 'guard', wt: 4, str: 0.5, keys: [[0, 'cbBeat', 0.16, 'in'], [0.12, 'cbBeatF', 0.12, 'out']] }, { at: 1.36, input: 'guard', wt: 4, str: 0.5, keys: [[-0.1, 'cbUpB', 0.12], [0, 'cbBeatB', 0.1, 'in'], [0.12, 'cbBeatBF', 0.12, 'out']] },
       { at: 1.95, input: 'guard', wt: 8, str: 0.85, big: true, keys: [[-0.16, 'cbDraw', 0.28, 'out'], [-0.1, 'cbDraw', 0], [0, 'cbStab', 0.1, 'in'], [0.14, 'cbStab', 0]] }],

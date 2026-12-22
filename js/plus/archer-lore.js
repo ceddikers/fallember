@@ -18,9 +18,9 @@ Object.assign(MOVES, {
     note: 'Two hits. The haul back can\'t miss, and Slows the enemy for 2 turns.',
     lead: [[0.2, 'tsKnot', 0.14], [0.42, 'tsKnot2', 0.1]],
     blows: [
-      { at: 1.24, input: 'hold', wt: 8, str: 1.0, shaft: true, ts: 1, wind: -0.8, sfx: 'draw', notch: 0.62,
+      { at: 1.24, input: 'hold', wt: 8, str: 1.0, shaft: true, ts: 1, fly: 0.09, wind: -0.8, sfx: 'draw', notch: 0.62,
         keys: [[-0.78, 'tsDraw', 0.2], [-0.05, 'tsFull', 0.58], [0, 'tsLoose', 0.045, 'in'], [0.1, 'tsLooseF', 0.08, 'out'], [0.24, 'tsGrab', 0.12], [0.42, 'tsBrace', 0.16]] },
-      { at: 2.5, input: 'hold', wt: 14, str: 1.5, shaft: true, ts: 2, noEvade: true, slows: 2, wind: -0.74, sfx: 'draw', notch: 0.48,
+      { at: 2.5, input: 'hold', wt: 14, str: 1.5, shaft: true, ts: 2, fly: 0.045, noEvade: true, slows: 2, wind: -0.74, sfx: 'draw', notch: 0.48,
         keys: [[-0.72, 'tsWind', 0.14], [-0.5, 'tsWind2', 0.16], [-0.3, 'tsWind', 0.12], [-0.05, 'tsHaul', 0.24], [0, 'tsYank', 0.05, 'in'], [0.12, 'tsYankF', 0.1, 'out'], [0.26, 'tsCatch', 0.1, 'in'], [0.46, 'tsTwirl', 0.16]] },
     ],
     tail: [[0.72, 'tsStow', 0.18], [0.98, 'idle', 0.22]], end: 1.02,
@@ -58,7 +58,7 @@ Object.assign(MOVES, {
       { at: 0.95, input: 'hold', beat: true, wt: 0, shaft: true, pf: 1, wind: -0.7, sfx: 'draw', notch: 0.56,
         keys: [[-0.66, 'pfDraw', 0.18], [-0.05, 'pfFull', 0.5], [0, 'pfLoose', 0.04, 'in'], [0.1, 'pfLooseF', 0.1, 'out']] },
       { at: 1.22, input: 'auto', from: 0, wt: 6, str: 1.2, shaft: true, pf: 2, keys: [[0.04, 'pfKnee', 0.18]] },
-      { at: 2.15, input: 'hold', wt: 22, str: 2.8, shaft: true, pf: 3, push: { clean: 1, good: 0.5 },          // (v0.87.3: was 0.5/0.25)
+      { at: 2.15, input: 'hold', wt: 22, str: 2.8, shaft: true, pf: 3, fly: 0.07, push: { clean: 1, good: 0.5 },          // (v0.87.3: was 0.5/0.25)
       wind: -0.6, sfx: 'draw', notch: 0.5,
         keys: [[-0.56, 'pfUpDraw', 0.16], [-0.05, 'pfUpFull', 0.42], [0, 'pfUpLoose', 0.04, 'in'], [0.12, 'pfUpLooseF', 0.1, 'out'], [0.34, 'pfWatch', 0.16]] },
     ],
@@ -109,7 +109,7 @@ Object.assign(MOVES, {
     note: 'Frost damage. A clean shot Freezes the enemy.',
     lead: [[0.12, 'rcBreathe', 0.16], [0.5, 'rcBreathe2', 0.14]],
     blows: [
-      { at: 1.3, input: 'hold', wt: 12, str: 2.2, mag: 0.5, shaft: true, rc: 1, inflict: { id: 'frozen' }, cleanOnly: true, wind: -0.72, sfx: 'draw', notch: 0.5,
+      { at: 1.3, input: 'hold', wt: 12, str: 2.2, mag: 0.5, shaft: true, rc: 1, fly: 0.09, inflict: { id: 'frozen' }, cleanOnly: true, wind: -0.72, sfx: 'draw', notch: 0.5,
         keys: [[-0.68, 'rcDraw', 0.2], [-0.05, 'rcFull', 0.5], [0, 'rcLoose', 0.04, 'in'], [0.12, 'rcLooseF', 0.1, 'out'], [0.4, 'rcHold', 0.2]] },
     ],
     tail: [[0.72, 'idle', 0.22]], end: 0.8,
@@ -125,7 +125,7 @@ Object.assign(MOVES, {
     note: 'One that hangs out of reach is pulled down to the floor for 2 turns. One already on the floor loses time.',
     lead: [[0.12, 'snWhirl', 0.12], [0.3, 'snWhirl2', 0.1], [0.46, 'snWhirl', 0.1], [0.62, 'snWhirl2', 0.1]],
     blows: [
-      { at: 1.45, input: 'hold', wt: 10, str: 2.0, shaft: true, sn: 1, ground: 2, wind: -0.64, sfx: 'draw', notch: 0.52,
+      { at: 1.45, input: 'hold', wt: 10, str: 2.0, shaft: true, sn: 1, fly: 0.11, ground: 2, wind: -0.64, sfx: 'draw', notch: 0.52,
         keys: [[-0.6, 'snDraw', 0.16], [-0.05, 'snFull', 0.46], [0, 'snLoose', 0.04, 'in'], [0.12, 'snLooseF', 0.1, 'out'], [0.3, 'snSet', 0.12], [0.46, 'snDrag', 0.1, 'in'], [0.66, 'snDrag2', 0.14]] },
     ],
     tail: [[0.9, 'idle', 0.22]], end: 0.98,
@@ -141,7 +141,7 @@ Object.assign(MOVES, {
     note: 'Hits every enemy. A clean shot Silences them all.',
     lead: [[0.12, 'knTap', 0.12], [0.3, 'knTap2', 0.06], [0.44, 'knListen', 0.14]],
     blows: [
-      { at: 1.25, input: 'hold', wt: 8, str: 1.0, mag: 0.8, shaft: true, kn: 1, inflict: { id: 'silence' }, cleanOnly: true, wind: -0.66, sfx: 'draw', notch: 0.52,
+      { at: 1.25, input: 'hold', wt: 8, str: 1.0, mag: 0.8, shaft: true, kn: 1, fly: 0.1, inflict: { id: 'silence' }, cleanOnly: true, wind: -0.66, sfx: 'draw', notch: 0.52,
         keys: [[-0.62, 'knDraw', 0.18], [-0.05, 'knFull', 0.48], [0, 'knLoose', 0.04, 'in'], [0.12, 'knLooseF', 0.1, 'out'], [0.36, 'knHush', 0.2]] },
     ],
     tail: [[0.7, 'idle', 0.22]], end: 0.78,
@@ -157,7 +157,7 @@ Object.assign(MOVES, {
     note: 'Time it right to give one ally Revive.',
     lead: [[0.12, 'klCup', 0.14], [0.36, 'klBlow', 0.1]],
     blows: [
-      { at: 1.15, input: 'hold', wt: 0, grant: { id: 'revive' }, kl: 1, wind: -0.62, sfx: 'draw', notch: 0.52,
+      { at: 1.15, input: 'hold', wt: 0, grant: { id: 'revive' }, kl: 1, fly: 0.24, wind: -0.62, sfx: 'draw', notch: 0.52,
         keys: [[-0.58, 'klDraw', 0.18], [-0.05, 'klFull', 0.46], [0, 'klLoose', 0.04, 'in'], [0.12, 'klLooseF', 0.1, 'out'], [0.4, 'klWatch', 0.2]] },
     ],
     tail: [[0.9, 'idle', 0.22]], end: 0.98,

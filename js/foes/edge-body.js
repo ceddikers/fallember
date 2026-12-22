@@ -100,8 +100,46 @@ FX_KINDS.edgLumps = (q, e, u, dt) => { for (let i = 0; i < (e.n || 9); i++) { co
 // water thrown: drops on arcs, the big ones round, a sheet low down that falls back
 FX_KINDS.edgSplash = (q, e, u, dt) => {
   const S = e.s || 1; for (let i = 0; i < 46 * S; i++) { const H = j => hash2(i, j, e.seed || 3), f = A1FX.fly(e.x + (H(5) - 0.5) * 16 * S, e.y, (H(1) - 0.5) * 210 * S + (e.dx || 0), 40 + 170 * S * H(2), 460, dt, e.fy != null ? e.fy : e.y); if (f.landed || H(4) < u * 1.3 - 0.4) continue; const r = H(3) > 0.7 ? 2 : 1; q.fillStyle = EDG_WATER[1]; q.fillRect(Math.round(f.x), Math.round(f.y) + 1, r + 1, r); q.fillStyle = EDG_WATER[H(6) < 0.3 ? 4 : H(6) < 0.7 ? 3 : 2]; q.fillRect(Math.round(f.x), Math.round(f.y), r, r); }
-  if (u < 0.5) { const k = Math.sin(u / 0.5 * Math.PI), y0 = e.fy != null ? e.fy : e.y; for (let x = -18 * S; x <= 18 * S; x++) { const h = (22 * S * (1 - Math.abs(x) / (19 * S)) + 5 * hash2(x, 1, e.seed || 3)) * k; A1FX.ln(q, e.x + x * (1 + u), y0, e.x + x * (1.2 + u * 1.4), y0 - h, EDG_WATER[(x & 3) === 0 ? 4 : (x & 1) ? 2 : 3], 1, 1); } }
+  // (2026-12-22: a crown of tongues, wide at the foot and broken at the tip; it was a comb of upright lines)
+  if (u < 0.55) { const k = Math.sin(u / 0.55 * Math.PI), y0 = e.fy != null ? e.fy : e.y, n = Math.round(9 + 6 * S); for (let i = 0; i < n; i++) { const H = j => hash2(i, j, (e.seed || 3) + 9), z = (i + 0.5) / n * 2 - 1, h = 24 * S * (1 - 0.55 * z * z) * (0.55 + 0.7 * H(1)) * k, w = (2.5 + 3 * H(2)) * Math.sqrt(S); for (let r = 0; r <= h; r++) { const f = r / h, W = Math.max(1, Math.round(w * (1 - f) + 0.6)), X = e.x + z * S * (13 + 16 * u) + z * r * (0.35 + 0.5 * u) + Math.sin(f * 5 + i * 2 + dt * 9), c = f > 0.78 ? 4 : f > 0.45 ? 3 : H(3 + (r >> 2)) < 0.4 ? 1 : 2; if (f > 0.5 && H(20 + (r >> 1)) < 0.25) continue; q.fillStyle = EDG_WATER[c]; q.fillRect(Math.round(X - W / 2), Math.round(y0 - r), W, 1); if (W > 2) { q.fillStyle = EDG_WATER[0]; q.fillRect(Math.round(X + W / 2), Math.round(y0 - r), 1, 1); } } } }
 };
+// (2026-12-22) RUNNING WATER. Both were a flat slab with square ends (the pour out of the boat, the torn hose, the wave); water comes apart as it goes.
+// Along a path P(k), k 0..1, W(k) half as wide: separate strands that swing and thin and break, dark on one side, a pale edge on the other, white only
+// here and there, and drops that leave it. g how far it has got (each strand to its own length), o 1 whole .. 0 run dry from the top down.
+function edgStream(q, P, W, g, t, o = 1, S = {}) {
+  const C = S.C || EDG_WATER, sd = S.seed || 4, n = S.n || 7, A = P(0), Z = P(1), N = Math.max(8, Math.round(Math.hypot(Z.x - A.x, Z.y - A.y) / 2)), run = (S.run || 7) * t, a = Math.hypot(Z.x - A.x, Z.y - A.y) || 1, nx = -(Z.y - A.y) / a, ny = (Z.x - A.x) / a;
+  const box = (x, y, w, c) => { q.fillStyle = c; q.fillRect(Math.round(x - w / 2), Math.round(y - w / 2), w, w); };
+  for (let pass = 0; pass < 2; pass++) for (let s = 0; s < n; s++) {
+    const H = j => hash2(s, j, sd), at = n > 1 ? s / (n - 1) * 2 - 1 : 0, end = g * (0.8 + 0.2 * H(1)), dry = (1 - o) * (0.9 + 0.4 * H(2));
+    for (let j = Math.floor(N * dry); j <= N * end; j++) {
+      const k = j / N, c = k * N / 9 - run * (0.8 + 0.4 * H(3)), i = Math.floor(c), f = smooth(c - i), v = lerp(hash2(s, i, sd + 1), hash2(s, i + 1, sd + 1), f); if (v < 0.24 + 0.2 * k) continue;
+      const p = P(k), off = at * W(k) + (1 + 2.5 * k) * Math.sin(k * 9 + s * 2.1 - t * 13), w = Math.max(1, Math.round((1.5 + 5 * (v - 0.24)) * (S.fat || 1) * (j > N * end - 4 ? 0.6 : 1))), x = p.x + nx * off, y = p.y + ny * off;
+      if (!pass) box(x + 1, y + 1, w + 1, C[0]); else { box(x, y, w, C[v > 0.62 ? 2 : 1]); if (v > 0.44) box(x - w / 2 + 0.5, y - w / 4, 1, C[v > 0.86 ? 4 : 3]); }
+    }
+  }
+  for (let i = 0; i < n * 3; i++) { const H = j => hash2(i, j, sd + 7), k = (H(1) + t * (1.3 + H(2))) % 1; if (k > g || k < 1 - o) continue; const p = P(k), off = (H(3) < 0.5 ? -1 : 1) * (W(k) * 1.05 + 2 + 9 * k * H(4)); box(p.x + nx * off, p.y + ny * off + 1, H(5) < 0.3 ? 2 : 1, C[1]); box(p.x + nx * off, p.y + ny * off, H(5) < 0.3 ? 2 : 1, C[H(6) < 0.4 ? 4 : 3]); }
+}
+// a wave at x, y (its foot) going dir's way, H high, L of it behind: a hollow face with streaks drawn up it, a top that hooks over to a ragged point and
+// drips, foam at the foot. o 1 whole .. 0 broken up.
+function edgSurge(q, x, y, dir, H, L, t, o = 1, S = {}) {
+  const C = S.C || EDG_WATER, sd = S.seed || 3, fr0 = Math.floor(t * 18), R = Math.round(H);
+  for (let r = 0; r <= R; r++) {
+    const f = r / Math.max(1, H), hook = 0.36 * H * Math.pow(clamp((f - 0.5) / 0.5, 0, 1), 1.1), rag = hash2(r >> 1, fr0, sd) * 3 - 1.5;
+    const a = -0.3 * H * Math.sin(Math.PI * clamp(f / 0.82, 0, 1)) + hook + rag, b = Math.min(a - 1, -L * Math.pow(1 - f * f, 1.15) * (1 - 0.35 * f) - 0.4 * H * (1 - Math.pow(f, 9)) + 0.36 * H * Math.pow(f, 7) + 5 * (hash2(r >> 1, fr0 >> 1, sd + 1) - 0.5) * (1 - f));
+    let from = null, was = null; const put = e => { if (was) { q.fillStyle = was; const x0 = dir > 0 ? x + e : x - from; q.fillRect(Math.round(x0), Math.round(y - r), Math.max(1, Math.round(from - e)), 1); } };
+    for (let d = Math.round(a); d >= b; d--) {
+      const in_ = a - d, up = Math.floor((r * 0.8 + in_ * 0.35 - t * 46) / 6), col = Math.floor((in_ + r * 0.5) / 3), z = hash2(col, up, sd + 2), z2 = hash2(Math.floor((d + r) / 5), Math.floor((r + t * 20) / 4), sd + 3);
+      let c = in_ > a - b - 2 ? C[0] : f > 0.9 ? C[z < 0.45 ? 4 : 3] : in_ < 1.5 ? C[3] : in_ < 3 && f > 0.6 ? C[4] : f > 0.12 && f < 0.62 && in_ < 0.26 * H ? C[z > 0.8 ? 3 : z > 0.55 ? 2 : 1] : C[z > 0.9 ? 3 : z > 0.42 ? 2 : 1];
+      if (r < 4 && z2 > 0.35 + 0.012 * in_) c = C[z2 > 0.7 ? 4 : 3];
+      if (z2 < (1 - o) * 1.1 || (in_ > 0.4 * (a - b) && z2 < 0.1 + 0.25 * in_ / Math.max(1, a - b) - 0.12)) c = null;
+      if (c !== was) { put(d + 1); was = c; from = d + 1; }
+    }
+    put(Math.round(b));
+  }
+  // what drips off the hook, and the foam running ahead of it
+  const tip = 0.36 * H; for (let i = 0; i < 9; i++) { const z = hash2(i, fr0 >> 1, sd + 5); if (z > o) continue; const X = x + dir * (tip - 1 - i * 2.2), l = 3 + H * 0.2 * hash2(i, 3, sd + 5) * (1 - i / 9); q.fillStyle = C[i % 3 ? 3 : 4]; q.fillRect(Math.round(X), Math.round(y - H * 0.95 + i), 1 + (i & 1), Math.round(l)); }
+  for (let i = 0; i < 14; i++) { const z = j => hash2(i, j + (fr0 >> 1) * 7, sd + 6); if (z(1) > o) continue; const X = x + dir * (z(2) * H * 0.4 - 2), h = 1 + Math.round(3 * z(3)); q.fillStyle = C[z(4) < 0.5 ? 4 : 3]; q.fillRect(Math.round(X), Math.round(y - h - (z(5) < 0.3 ? 4 * z(3) : 0)), 1 + (i & 1), h); }
+}
 // a thing thrown in an arc from A to B, its picture painted once (paint about 0, 0) and turned in steps. e.h how high, e.spin turns a second
 FX_KINDS.edgThrow = (q, e, u, dt, t) => { const k = clamp(u, 0, 1), x = lerp(e.A.x, e.B.x, k), y = lerp(e.A.y, e.B.y, e.drop ? k * k : k) - (e.h || 0) * 4 * k * (1 - k), an = Math.round((e.a0 || 0) + dt * 360 * (e.spin || 0)), st = e.st || (e.st = {}); if (e.tail) for (let i = 1; i < 9; i++) { const j = Math.max(0, k - i * 0.035), X = lerp(e.A.x, e.B.x, j), Y = lerp(e.A.y, e.B.y, e.drop ? j * j : j) - (e.h || 0) * 4 * j * (1 - j); if (j > 0) A1FX.ln(q, X - 1, Y, X + 1, Y, e.tail[Math.min(e.tail.length - 1, i >> 1)], 1 - i * 0.1, i < 4 ? 2 : 1); } const A = Math.round(an / 20) * 20; clbStamp(q, st, String(A), e.box || [-20, -20, 20, 20], () => e.paint(A, u), x, y, { rim: e.rim }); };
 // what every blow that lands does: a star on them, dust at their feet, the shake and the sound

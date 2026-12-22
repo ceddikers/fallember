@@ -52,8 +52,8 @@ Object.assign(MOVES, {
   },
   swpShove: {
     name: 'Out of My Way', who: 'sweeper', reach: 52, delay: 1.1,
-    lead: [[0.3, 'svSet', 0.3], [0.62, 'svLow', 0.26], [1.06, 'svRun', 0.4, 'in']],
-    blows: [{ at: 1.2, input: 'guard', wt: 10, str: 1.1, big: true, shoves: 0.4, keys: [[0, 'svHit', 0.14, 'in'], [0.3, 'svPush', 0.3, 'out']] }],
+    lead: [[0.3, 'svSet', 0.3], [0.62, 'svLow', 0.26], [1.15, 'svRun', 0.42, 'in']],
+    blows: [{ at: 1.2, input: 'guard', wt: 10, str: 1.1, big: true, shoves: 0.4, keys: [[0, 'svHit', 0.05, 'in'], [0.3, 'svPush', 0.3, 'out']] }],
     tail: [[0.62, 'swPlant', 0.28], [1.16, 'swHome', 0.5, 'lin'], [1.4, 'idle', 0.24, 'out']], end: 1.42,
   },
   swpHandle: {

@@ -304,9 +304,12 @@ const fb2Set = (v, P) => { v.x = Math.round(P.x); v.y = Math.round(P.y); v.lift 
 FB2_PLACE.fgLunge = function (V, a, t, v, p) {
   const L = a.fbLunge; if (!L) return;
   const back = a.blows[0].L + 1.1, home = a.blows[0].L + 2.2;
-  fb2Set(v, fb2Path([[L.t0, L.x0, L.y0, 0], [L.hit, L.x1 + (L.x2 > L.x1 ? -10 : 10), L.y1, 14], [L.t2, L.x2, L.y1, 16], [back, L.x2, L.y1, 18], [home, L.x0, L.y0, 6]], t));
+  // (2026-12-22: at the hit the front half of the sword is in him, and he goes on through him; he used to be past him a quarter of a second before it landed)
+  const d = Math.sign(L.x0 - L.x1) || 1, x0 = L.x0 + d * 30, to = L.x1 + (L.x2 > L.x1 ? -150 : 150), on = L.hit + 0.42;
+  fb2Set(v, fb2Path([[L.t0 - 0.75, L.x0, L.y0, 0], [L.t0, x0, L.y0, 0], [L.hit, to, L.y1, 14], [L.t2, L.x2, L.y1, 16], [back, L.x2, L.y1, 18], [home, L.x0, L.y0, 6]], t));
   // (the first leg is fast and flat: no easing in on the way to them)
-  if (t > L.t0 && t < L.hit) { const r = (t - L.t0) / (L.hit - L.t0); v.x = Math.round(lerp(L.x0, L.x1 + (L.x2 > L.x1 ? -10 : 10), r * r * (2 - r))); }
+  if (t > L.t0 && t < L.hit) { const r = (t - L.t0) / (L.hit - L.t0); v.x = Math.round(lerp(x0, to, r * r)); }          // (he draws back as he crouches, 2026-12-22)
+  else if (t >= L.hit && t < L.t2) v.x = Math.round(lerp(to, L.x2, (k => k * (2 - k))(Math.min(1, (t - L.hit) / (on - L.hit)))));
 };
 // Dead Calm: gone into the still water, out beside them, gone again; back at his place at the end
 FB2_PLACE.fgCalm = function (V, a, t, v, p) {

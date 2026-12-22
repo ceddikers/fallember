@@ -446,7 +446,7 @@ function render(t) {
   View.drawImpact(g, t);          // (v0.62.0) the counter's impact frame
   // (plan 16, Thing on the Roof) an enemy that hangs high (art.camTall) lives at the top of the screen: less depth blur
   const tallK = View.vis && View.vis.some(v => v.u.side === 'enemy' && v.art && v.art.camTall) ? 0.4 : 1, clearK = View.vis ? View.vis.reduce((m, v) => (v.art && v.art.blurK ? Math.min(m, v.art.blurK(v, t)) : m), 1) : 1;          // (plan 46: art.blurK(v, t), 1 to 0: less of it only while something is up there)
-  Lens.end(App.ctx, { tilt: 0.85 * Math.min(tallK, clearK) * (1 - 0.7 * HeroFx.cut(t)) });
+  Lens.end(App.ctx, { tilt: 0.85 * Math.min(tallK, clearK, View.sharpK(t)) * (1 - 0.7 * HeroFx.cut(t)) });
   uiBegin();
   Tips.begin();
   if (!App.noHud) drawHud(t);

@@ -68,7 +68,7 @@ CQ.heads = (function () {
 const CQ_ARM = 13;          // the upper arm and the forearm, each
 
 // ---------------------------------------------------------------- poses
-const CQ_BASE = { fl: 1, face: 0, eR: 1, eL: 1, sho: 0, tw: 0, sit: 0, w: 1, wh: 1, gp: 34, wa: -88, ws: -1, wl: 0, gn: 0, nk: 0, gf: 0, fk: 0, sl: 0, sd: 0, sr: 0, si: 8, rl: 20, rs: 0, sh: 0, sha: -91, sht: 0.85,
+const CQ_BASE = { rgr: 0, fl: 1, face: 0, eR: 1, eL: 1, sho: 0, tw: 0, sit: 0, w: 1, wh: 1, gp: 34, wa: -88, ws: -1, wl: 0, gn: 0, nk: 0, gf: 0, fk: 0, sl: 0, sd: 0, sr: 0, si: 8, rl: 20, rs: 0, sh: 0, sha: -91, sht: 0.85,
   shx: 5, shy: 18, shOut: 0, o2: 0, wa2: -60, ws2: 1, lk: 0, s3: 0, wb: 0, wc: 0,
   bw: 0, rg: 0, rgx: -26, rt: 0, fix: 0, lf: 0, fgr: 0, lfg: 0, cfl: 0, tsw: 0, yw: 0, wz: 1, roll: 0, piv: 44, jy: 0 };
 const CQ_POSES = (function () {

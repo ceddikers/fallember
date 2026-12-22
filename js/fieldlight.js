@@ -409,6 +409,15 @@ function flPools() {
   for (const p of FL.L.pts) if (p.pool !== false && p.y > 100) fieldPool(FL.c, p.x, Math.max(FLOOR_TOP + 10, p.y + (p.poolDy ?? 40)), p.r * 0.7, p.r * 0.16, p.col, 0.16 * p.k);
 }
 
+// (2026-12-22) Holds the brightest paint down, rows y0 to y1: past `top` a colour keeps only `k` of what it has over it, its hue the
+// same. A fight adds light and bloom on top of the painting, so a floor painted near white burns out in one.
+function flKnee(y0, y1, top, k) {
+  const c = FL.c; for (let y = Math.max(-c.M, y0); y < y1; y++) for (let x = -c.M; x < AW + c.M; x++) {
+    const i = (y + c.M) * c.W + x + c.M, v = c.P[i], r = v & 255, g = v >> 8 & 255, b = v >> 16 & 255, m = Math.max(r, g, b); if (m <= top) continue;
+    const s = (top + (m - top) * k) / m; c.P[i] = packRGB(Math.round(r * s), Math.round(g * s), Math.round(b * s));
+  }
+}
+
 // After painting: the field's lights go to the fight's light map (lanterns flicker and rim the fighters; the rest
 // are pools), so the light that was painted and the light that moves agree.
 function flToStage(F) {

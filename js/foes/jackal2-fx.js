@@ -156,8 +156,9 @@ function ajWheelKeys(a) {
   let ux = T.x - H.x, uy = T.y - H.y; const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l;
   let nx = -uy, ny = ux; if (ny < 0) { nx = -nx; ny = -ny; }
   const at = (f, g) => [T.x + ux * f + nx * g, T.y + uy * f + ny * g];
-  const P2 = at(74, 16), Q = [T.x - (P2[0] - T.x) * 0.95, T.y - (P2[1] - T.y) * 0.95];
-  a.ajWK = [[AJW.start, H.x, H.y], [L1, T.x, T.y], [L1 + 0.22, ...at(78, 0)], [L1 + 0.46, ...at(124, 22)], [L1 + 0.7, ...P2], [L2, T.x, T.y], [L2 + 0.22, ...Q], [L2 + 0.7, H.x, H.y]];
+  // (the rim of it is on them as the blow lands, not the middle: AJW.R and a little)
+  const P2 = at(74, 16), l2 = Math.hypot(P2[0] - T.x, P2[1] - T.y) || 1, on2 = [T.x + (P2[0] - T.x) / l2 * 18, T.y + (P2[1] - T.y) / l2 * 18], Q = [T.x - (P2[0] - T.x) * 0.95, T.y - (P2[1] - T.y) * 0.95];
+  a.ajWK = [[AJW.start, H.x, H.y], [L1, ...at(-18, 0)], [L1 + 0.22, ...at(78, 0)], [L1 + 0.46, ...at(124, 22)], [L1 + 0.7, ...P2], [L2, ...on2], [L2 + 0.22, ...Q], [L2 + 0.7, H.x, H.y]];
   return a.ajWK;
 }
 // its place at s, with how far it has rolled (for the turn of it), from a table worked out once

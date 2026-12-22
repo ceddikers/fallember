@@ -315,6 +315,17 @@ function sg2Impact(V, a, b, x, y, o = {}) {
   Fx.dust({ x, y: o.floor || y + 26, dir: o.dx || -1, n: Math.round(4 + 4 * k), t0: b.L });
   V.shake = { t0: b.L, amp: 2 + 3 * k, dir: o.dx || -1 };
 }
+// (2026-12-22) Rut Charge: whoever takes it goes up on the antlers, rides them a stride, and is flung up over its back; they come down where they stood
+// as it turns away. Blocked, they keep their feet.
+const SG2_RIDE = { on: 0.12, lift: 0.24, let: 0.64, down: 1.3 };
+ART.stag.carryOf = function (v, t, a) {
+  if (a.id !== 'sg2Rut' || !a.blows.length) return null;
+  const b = a.blows[0], s = t - b.L, R = SG2_RIDE; if (s < R.on || s > R.down || v.u !== (b.struckU || b.tgt || a.target) || !b.grade || b.grade === 'clean' || b.grade === 'good' || (v.u.down && !v.sg2Up)) return null;
+  const av = View.of(a.actor); if (!av) return null; v.sg2Up = true;
+  const crown = () => { const e = sgPoints(av.p), fl = av.flip ? -1 : 1; return { x: av.x + (e.crown.x + 14) * fl - v.u.x, y: av.y + e.crown.y + 34 - v.u.y }; };
+  if (s < R.let) { const c = crown(), k = smooth(clamp((s - R.on) / R.lift, 0, 1)); v.sg2Let = c; return { x: Math.round(c.x * k), y: Math.round(Math.min(0, c.y) * k) }; }
+  const c = v.sg2Let || { x: 0, y: -60 }, k = (s - R.let) / (R.down - R.let); return { x: Math.round(c.x * (1 - k) + 34 * Math.sin(k * Math.PI) * -View.dirOf(a.actor)), y: Math.round(Math.min(0, c.y) * (1 - k * k) - 150 * k * (1 - k)) };
+};
 const sg2Mist = (due, key, at, o) => { if (due(key, at)) Fx.kind('sgMist', Object.assign({ t0: at, seed: (Math.round(at * 31) + key.length * 7) | 0 }, o)); };
 // a cue for each of them before their beat (0.9 s), for the party-wide moves
 function sg2Cues(V, a, due, filter) {
@@ -336,6 +347,7 @@ SG2_FX.sg2Rut = function (V, a, t, due) {
   if (due('arc', b.L + 0.08)) Fx.kind('sg2Arc', { x: tv.x + 18, y: tv.y - 20, r: 40, a0: -40, a1: 110, dir: -1, t0: b.L + 0.08, life: 0.4 });
   // the fling: frost off the tines in a spray over its back, mist trailing
   if (due('fl', b.L + 0.7)) { Fx.kind('sg2Burst', { x: tv.x + 30, y: tv.y - 60, n: 10, spread: 1.6, dx: 1, floorY: tv.y + 2, life: 1.3, t0: b.L + 0.7, seed: 9 }); Sfx.play('sgBellow', b.L + 0.7 - t); }
+  if (due('dn', b.L + SG2_RIDE.down) && b.grade && b.grade !== 'clean' && b.grade !== 'good') { for (const s of [1, -1]) Fx.dust({ x: tv.x + s * 6, y: tv.u.y, dir: s, n: 7, t0: b.L + SG2_RIDE.down }); Sfx.play('thud', b.L + SG2_RIDE.down - t); V.shake = { t0: b.L + SG2_RIDE.down, amp: 2.4, dir: 1 }; }
   sg2Mist(due, 'flM', b.L + 0.75, { x: tv.x + 40, y: tv.y + 1, w: 24, h: 10, n: 6, life: 1.4, grow: 0.2, hold: 0.3, rise: 5, drift: 10, dens: 0.7 });
 };
 SG2_FX.sg2Kick = function (V, a, t, due) {

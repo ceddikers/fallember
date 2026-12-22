@@ -26,6 +26,15 @@ const CSEA = {
 const csTop = x => 252 + 4 * Math.sin(x * 0.03 + 1) + 2 * (flbNoise(x * 0.08, 0, 1601) - 0.5) * 2;
 const csFront = x => 326 + 3 * Math.sin(x * 0.05) + 3 * (flbNoise(x * 0.06, 1, 1602) - 0.5) * 2;
 const CSEA_LEFT = 92;
+// (2026-12-22) The brightest paint held down, hue kept, all but the sun itself: the fight adds light and bloom on top, and the whole sky and the
+// one they were fighting went to plain white.
+function csHold(c) {
+  const [sx, sy, sr] = CSEA.sun;
+  for (let y = -c.M; y < AH + c.M; y++) for (let x = -c.M; x < AW + c.M; x++) {
+    const i = (y + c.M) * c.W + x + c.M, v = c.P[i], r = v & 255, g = v >> 8 & 255, b = v >> 16 & 255, m = Math.max(r, g, b); if (m <= 122 || (y < CSEA.horizon && Math.hypot(x - sx, y - sy) < sr)) continue;
+    const s = (122 + (m - 122) * 0.36) / m; c.P[i] = packRGB(Math.round(r * s), Math.round(g * s), Math.round(b * s));
+  }
+}
 function csSky(x, y) {
   const [sx, sy, sr] = CSEA.sun, d = Math.hypot(x - sx, (y - sy) * 1.3);
   let c = pf2Grad(CSEA.sky, y / CSEA.horizon);
@@ -108,7 +117,7 @@ FIELDS.cloudsea = {
       // roots trailing off the underside
       if (hash2(x, 7, 1651) < 0.04) { const L = 10 + hash2(x, 8, 1651) * 30; for (let j = 0; j < L; j++) pf2Px(c, x + Math.round(Math.sin(j * 0.3 + x) * 1.2), Math.round(fr + 2 + j), [52, 38, 40], 3); }
     }
-    S.bg = c.done(); S.front = pf2Empty(c);
+    csHold(c); S.bg = c.done(); S.front = pf2Empty(c);
   },
 };
 FIELD_ANIM.cloudsea = {
@@ -131,8 +140,8 @@ FIELD_ANIM.cloudsea = {
     for (let i = 0; i < 20; i++) { const x = (hash2(i, 1, 1663) * AW + t * 6) % AW, y = 150 + hash2(i, 2, 1663) * 150 + Math.sin(t + i) * 4; if (Math.sin(t * 2 + i) > 0.3) { q.fillStyle = '#fff4d0'; q.fillRect(Math.round(x), Math.round(y), 1, 1); } }
   },
   glow(g, t) {
-    faBlob(g, CSEA.sun[0], CSEA.sun[1], 120, [255, 210, 150], 0.22 + 0.02 * Math.sin(t * 0.8));
-    faBlob(g, CSEA.sun[0], CSEA.sun[1] + 20, 200, [255, 170, 120], 0.08);
+    faBlob(g, CSEA.sun[0], CSEA.sun[1], 90, [255, 190, 120], 0.15 + 0.02 * Math.sin(t * 0.8));
+    faBlob(g, CSEA.sun[0], CSEA.sun[1] + 20, 200, [255, 150, 100], 0.05);
   },
 };
 

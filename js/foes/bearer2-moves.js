@@ -112,7 +112,7 @@ Object.assign(MOVES, {
     lead: [[0.4, 'luSet', 0.4], [1.0, 'luCrouch', 0.6, 'out'], [1.3, 'luCrouchH', 0.3]],
     blows: [
       { at: 1.85, input: 'guard', wt: 10, str: 0.8, body: true, sfx: 'fgRush', wind: -0.45,
-        keys: [[-0.48, 'luKick', 0.06, 'in'], [-0.3, 'luFly', 0.18, 'out'], [0, 'luThrust', 0.08, 'in'], [0.25, 'luDrift', 0.25, 'out']] },
+        keys: [[-0.28, 'luKick', 0.06, 'in'], [-0.08, 'luFly', 0.2, 'in'], [0, 'luThrust', 0.08, 'in'], [0.25, 'luDrift', 0.25, 'out']] },
     ],
     tail: [[0.7, 'luSlow', 0.45, 'out'], [1.1, 'luTurn', 0.4], [2.2, 'swimHome', 1.1, 'lin'], [2.6, 'homeTurn', 0.4, 'out']], end: 2.6,
   },
@@ -231,7 +231,7 @@ function fb2GivePlan(F, a) {
 // Silt Lunge: the path planned once: from home, flat through the target, on to a stop past them
 function fb2LungePlan(F, a) {
   const u = a.actor, tg = a.target, dir = tg.x < u.x ? -1 : 1, b = a.blows[0];
-  a.fbLunge = { x0: u.x, y0: u.y, x1: tg.x, y1: tg.y, x2: tg.x + dir * 70, t0: b.L - 0.5, hit: b.L, t2: b.L + 0.95 };
+  a.fbLunge = { x0: u.x, y0: u.y, x1: tg.x, y1: tg.y, x2: tg.x + dir * 70, t0: b.L - 0.3, hit: b.L, t2: b.L + 0.95 };
 }
 // Dead Calm: two of them (or one twice); where and when he comes out of the water
 function fb2CalmPlan(F, a) {

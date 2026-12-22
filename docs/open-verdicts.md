@@ -3,6 +3,18 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## Every animation looked at (2026-12-22)
+
+- The Thunder Ram's new entrance and fall. The White Stag carrying someone on its antlers. The redrawn water, ash and notes. The camera staying in until the last enemy is down. (docs/changelog.md, animation-check)
+
+## Hits land when they look like they land (2026-12-22)
+
+- Do hits now land when they look like they land, on both sides? When you don't block, the flash and the hit pose now come at the touch and the number just after: does that feel right? (docs/changelog.md, hit-sync)
+
+## The camera and Simon (2026-12-21)
+
+- Does the camera now stay in until each move has played out, and pull back gently as they head home? Does Simon stay in the shot when he goes through to the far side? (docs/changelog.md, camera-hold)
+
 ## The Stranger's second fight, first part (2026-12-21)
 
 - His first six moves with the swords. Do the swords read as people's swords, each cutting its own way?

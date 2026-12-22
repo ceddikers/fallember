@@ -22,7 +22,7 @@ Object.assign(MOVES, {
     note: 'Hits every enemy once.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
-      { at: 1.32, input: 'hold', wt: 9, str: 1.82, wind: -1.0, sfx: 'draw', notch: 0.74, pc: true,
+      { at: 1.32, input: 'hold', wt: 9, str: 1.82, wind: -1.0, sfx: 'draw', notch: 0.74, pc: true, fly: 0.035,
         keys: [[-0.98, 'pcDraw', 0.22], [-0.05, 'pcFull', 0.85], [0, 'pcLoose', 0.045, 'in'], [0.12, 'pcLooseF', 0.08, 'out'], [0.44, 'pcWatch', 0.26]] },
     ],
     tail: [[0.74, 'settle', 0.24], [1.02, 'idle', 0.24]], end: 1.06,
@@ -34,7 +34,7 @@ Object.assign(MOVES, {
     note: 'A clean shot from above is always a critical hit.',
     lead: [[0.16, 'hdSet', 0.14]],
     blows: [
-      { at: 1.76, input: 'hold', wt: 8, str: 2.76, sureCrit: true, wind: -0.64, sfx: 'draw', notch: 0.6, hd: true,
+      { at: 1.76, input: 'hold', wt: 8, str: 2.76, sureCrit: true, wind: -0.64, sfx: 'draw', notch: 0.6, hd: true, fly: 0.05,
         keys: [[-1.38, 'hdCrouch', 0.2], [-1.24, 'hdCrouchB', 0.12], [-1.12, 'hdSpring', 0.08, 'out'], [-0.88, 'hdTuck', 0.24, 'out'],
           [-0.64, 'hdOpen', 0.24, 'out'], [-0.05, 'hdFull', 0.59], [0, 'hdLoose', 0.045, 'in'], [0.14, 'hdLooseF', 0.14, 'out'], [0.24, 'hdLooseH', 0.1],
           [0.38, 'hdTuck2', 0.14, 'in'], [0.52, 'hdLand', 0.13, 'in'], [0.521, 'hdLand0', 0.001], [0.68, 'hdAbsorb', 0.14, 'out']] },
@@ -264,9 +264,9 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
       b.arrowGone = true;
       if (b.over != null) { wideShot(V, a, b, dir, PartyFx.at(V, a.actor)); return; }
       if (b.grade !== 'clean' && b.grade !== 'good') return;
-      const s0 = Math.max(t, b.pressT || t), from = PartyFx.at(V, a.actor), all = a.move.all ? V.F.living('enemy') : [a.target];
+      const s0 = b.pressT || t, from = PartyFx.at(V, a.actor), all = a.move.all ? V.F.living('enemy') : [a.target];
       Sfx.play('twang', 0);
-      for (const u of all) { const tv = V.of(u), y1 = u.y - (tv.art.hitY || 25) + (b.def.low ? 12 : 0); Fx.kind('pArrow', { x0: from.x, y0: from.y, x1: u.x - dir * 5, y1, fly: ARROW_FLY, t0: s0 - ARROW_FLY * 0.6, life: ARROW_FLY + 0.03, T, big: !!(b.def.gale || b.def.star), seed: i }); }
+      for (const u of all) { const tv = V.of(u), y1 = u.y - (tv.art.hitY || 25) + (b.def.low ? 12 : 0); Fx.kind('pArrow', { x0: from.x, y0: from.y, x1: u.x - dir * 5, y1, fly: ARROW_FLY, t0: s0, life: ARROW_FLY + 0.03, T, big: !!(b.def.gale || b.def.star), seed: i }); }
     });
   }
 

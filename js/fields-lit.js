@@ -148,6 +148,7 @@ FIELDS.tidecourt = {
     flShadow(36, 58, 199, 90, 0.8); flShadow(150, 170, 199, 40, 0.5); flShadow(456, 472, 199, 50, 0.5);
     flShadowsApply();
     flPools();
+    flKnee(FLOOR_TOP, AH + c.M, 118, 0.3);          // (2026-12-22) the wet shine held down: the fight's bloom burnt it to a white patch that hid every hit
     flToStage(F);
     if (typeof fieldFinish === 'function') fieldFinish(c, 'tidecourt');
     S.bg = c.done(); S.front = fieldFront(c, 'court');

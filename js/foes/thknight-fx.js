@@ -82,7 +82,7 @@ ART.thknight.actFx = function (V, a, t, due, dir) {
     if (c && due('b', L - 0.05)) { bolt({ x: top.x - dir * 30, y: -20 }, top, L - 0.05, { w: 5, life: 0.34, j: 30 }); bolt(top, g, L - 0.03, { w: 2, life: 0.4, j: 8 }); bolt({ x: lerp(top.x, g.x, 0.4), y: top.y + 24 }, c, L - 0.02, { w: 4, life: 0.34, j: 12 }); scar(g.x, g.y, L, 44, { n: 5, w: 4 }); light(top.x, top.y + 20, 160, L, 0.45, 0.7); shake(L, 3, 0.2); } if (c && live(0) && due('h', L)) forks(c, L, 32, { n: 9, life: 0.4 });
   }
   if (id === 'tnRust') B.forEach((b, i) => {
-    const L = b.L, K = L - 0.3, c = hit(b); if (c && due('k' + i, K)) { const P = tnPt(a, K), h = P.w({ x: P.G.lean + 12, y: P.G.sR.y + 8 }); play('tnBeat', K, { i }); play('tnGrit', K + 0.04); Fx.kind('tnCloud', { x0: h.x, y0: h.y, x1: c.x, y1: c.y, fy: Math.max(c.fy, y0) + 4, dir, D: 0.3, t0: K, life: 1.15, seed: sd(i) }); Fx.sparks({ x: h.x, y: h.y, dx: dir, dy: -0.4, n: 8, speed: 100, t0: K, tones: TN_HOTT }); shake(K, 1.2); }
+    const L = b.L, K = L - 0.19, c = hit(b); if (c && due('k' + i, K)) { const P = tnPt(a, K), h = P.w({ x: P.G.lean + 12, y: P.G.sR.y + 8 }); play('tnBeat', K, { i }); play('tnGrit', K + 0.04); Fx.kind('tnCloud', { x0: h.x, y0: h.y, x1: c.x, y1: c.y, fy: Math.max(c.fy, y0) + 4, dir, D: 0.3, t0: K, life: 1.15, seed: sd(i) }); Fx.sparks({ x: h.x, y: h.y, dx: dir, dy: -0.4, n: 8, speed: 100, t0: K, tones: TN_HOTT }); shake(K, 1.2); }
     if (c && live(i) && due('h' + i, L)) { play('tnGrit', L, { hi: true }); Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.3, n: 10, speed: 90, t0: L, tones: TN_RUSTY }); }
   });
   if (id === 'tnSweep') {

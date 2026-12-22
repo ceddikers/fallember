@@ -81,6 +81,8 @@ MOVES.tideHymn = (function () {
   B.push({ at: TH.crash, input: 'auto', hop: 0, all: true, wt: 10, mag: 1.3, el: 'water', thCrash: true, keys: [] });
   // the wash: healing, one bad status off each
   B.push({ at: TH.heal, input: 'auto', partner: true, wt: 0, healParty: 0.8, cleanseOne: true, thHeal: true, keys: [] });
+  // (in the order they land: the game takes them one after another, so a note listed after the lashes waited for the last of them)
+  B.sort((p, q) => p.at - q.at);
   return {
     name: 'Tide Hymn', who: 'mage', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, charged: true, el: 'water', hops: true, ranged: true,
     hint: "With Celestia. Press the keys while you both charge up. A cathedral of water rises round the enemies, pours into a whirlpool, and shoots them up in a geyser. Then Sophie rides a huge wave down onto them.",

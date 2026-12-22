@@ -273,12 +273,17 @@ FX_KINDS.esSlag = (q, e, u, dt) => {
   // them to the nearest gets its surface (one pixel, lit by how it slopes) and, on the nearest row, its face down to the
   // floor. The crest is a rolling hump, bowed (the middle leads), bright on its face; behind it the body dulls to
   // orange, then black crust with red cracks, which cools further once the wave has passed. front(T): the crest's x.
-  const T = e.t0 + dt, xf = e.front(T), dir = e.dir, settle = T > e.t1 ? clamp((T - e.t1) / 1.0, 0, 1) : 0;
-  const fade = clamp((e.life - dt) / 0.8, 0, 1), n = Math.round((xf - e.x0) * dir);
+  const T = e.t0 + dt, xf = e.front(T), dir = e.dir, at = e.rows.map(h => [h.y, (h.front(T) - e.x0) * dir]), settle = T > e.t1 ? clamp((T - e.t1) / 1.0, 0, 1) : 0;
+  const fade = clamp((e.life - dt) / 0.8, 0, 1), n = Math.round(Math.max(...at.map(r => r[1])));
   if (n <= 0 || fade <= 0) return;
   const yA = Math.round(e.yA), yB = Math.round(e.yB), mid = (yA + yB) / 2, half = Math.max(4, (yB - yA) / 2);
+  // this row's front: it comes on in lobes, and the lobe on each of them gets there as its own hit lands
+  const nfs = [], nfOf = yy => {
+    if (nfs[yy - yA] != null) return nfs[yy - yA]; let j = 0; while (j < at.length - 1 && at[j + 1][0] <= yy) j++; const a = at[j], b = at[Math.min(j + 1, at.length - 1)], f = b[0] > a[0] ? lerp(a[1], b[1], smooth(clamp((yy - a[0]) / (b[0] - a[0]), 0, 1))) : a[1];
+    return (nfs[yy - yA] = Math.round(f - Math.pow(Math.abs(yy - mid) / half, 2) * 8 - 20 * (efNoise(yy * 0.13, xf * 0.012, e.seed) - 0.5)));
+  };
   const ht = (i, yy) => {
-    const nf = n - Math.round(Math.pow(Math.abs(yy - mid) / half, 2) * 24 + 20 * efNoise(yy * 0.13, xf * 0.012, e.seed));   // (this row's front: it comes on in lobes)
+    const nf = nfOf(yy);
     const back = nf - i; if (back < 0) return 0;
     const ck = (back < 4 ? 0.6 + 0.4 * back / 4 : clamp(1 - (back - 4) / 22, 0, 1)) * (1 - settle);
     const lump = efNoise(i * 0.13, yy * 0.3, e.seed) * 3.4;
@@ -289,7 +294,7 @@ FX_KINDS.esSlag = (q, e, u, dt) => {
       const sp = smooth(clamp(i / 95, 0, 1)), lo = lerp(e.y0 - 5, yA, sp) + (efNoise(i * 0.08, 2, e.seed) - 0.3) * 13 * sp, hi = lerp(e.y0 + 4, yB, sp) - (efNoise(i * 0.08, 40, e.seed) - 0.3) * 13 * sp;
       if (yy < lo || yy > hi) continue;
       const h = ht(i, yy); if (h <= 0) continue;
-      const x = e.x0 + dir * i, hn = i < n ? ht(i + 1, yy) : 0, edge = yy >= hi - 1, back = n - i;
+      const x = e.x0 + dir * i, hn = i < n ? ht(i + 1, yy) : 0, edge = yy >= hi - 1, back = nfOf(yy) - i;
       const slope = h - hn, top = Math.round(yy - h), bot = edge ? yy : Math.round(yy - Math.min(h, Math.max(hn, h - 2)));
       // (v0.89.1, plan 43: it cools in patches, plates of crust riding on it, so there is no line where hot meets black)
       const warm = 1.3 - back / 85 + (efNoise((e.x0 + dir * i) * 0.09, yy * 0.22, e.seed + 8) - 0.5) * 1.1;
@@ -547,10 +552,12 @@ ART.smith.actFx = function (V, a, t, due, dir) {
       Fx.kind('esJets', { x: mouth.x, y: fy - 4, t0: T0 + 0.1, life: 0.7, seed: 85, tones: ES_JET[2], n: 10, v: 260, w: 3.8, g: 640, wide: 0.7, dir: dir * 0.8, r0: 7, fall: 6 });
       Fx.kind('esPuff', { x: mouth.x, y: fy + 2, w: 46, h: 50, t0: T0 + 0.12, life: 1.2, seed: 86 });
       Sfx.play('esClang', T0 + 0.5 - t);
+      // (each of them has a lobe of it coming, on them as their hit lands: rows)
       const x0 = mouth.x, front = T => { if (T <= T0 + 0.12) return x0; let px = x0, pt = T0 + 0.12; for (const h of hits) { if (T <= h.L) return lerp(px, h.x, smooth((T - pt) / (h.L - pt))); px = h.x; pt = h.L; } return px + (T - pt) * dir * 30; };
       Sfx.play('esKickForge', T0 - t); Sfx.play('esSlag', T0 + 0.1 - t, { dur: bl.L - T0 + 0.6 });
       const ys = hits.map(h => h.y).concat([fy]);
-      Fx.kind('esSlag', { x0, dir, y0: fy, yA: Math.min(...ys) - 4, yB: Math.max(...ys) + 3, front, t0: T0 + 0.1, t1: bl.L + 0.4, life: bl.L - T0 + 2.0, seed: 81 });
+      const seen = new Set(), rows = hits.filter(h => !seen.has(h.y) && seen.add(h.y)).map(h => ({ y: h.y, front: T => { const k = (T - T0 - 0.12) / (h.L - T0 - 0.12); return k <= 0 ? x0 : k < 1 ? lerp(x0, h.x + dir * 12, k * k) : h.x + dir * (12 + (T - h.L) * 30); } })).sort((a, b) => a.y - b.y);
+      Fx.kind('esSlag', { x0, dir, rows, y0: fy, yA: Math.min(...ys) - 4, yB: Math.max(...ys) + 3, front, t0: T0 + 0.1, t1: bl.L + 0.4, life: bl.L - T0 + 2.0, seed: 81 });
       light({ x: lerp(x0, hits[hits.length - 1].x, 0.5), y: fy - 10, r: 110, col: [255, 120, 50], a: 0.28, t0: T0 + 0.1, life: bl.L - T0 + 0.6 });
       V.shake = { t0: T0, amp: 4, dir, len: 0.14 };
     }
@@ -739,7 +746,7 @@ ART.smith.actFx = function (V, a, t, due, dir) {
     const turn = t >= c0.L - 1.0 && t < c0.L ? smooth(clamp((t - (c0.L - 1.0)) / 0.3, 0, 1)) * (1 - smooth(clamp((t - (c0.L - 0.35)) / 0.25, 0, 1))) : 0;
     const back = 1 - smooth(clamp((q - end - 0.6) / 0.8, 0, 1));
     if ((k <= 0 && turn <= 0) || back <= 0) return null;
-    const close = { x: sv.x - 24, y: a.actor.y - 50, z: Math.max(c.z, 1.9) }, m = Math.max(k, turn) * back;
+    const close = V.holdIn({ x: sv.x - 24, y: a.actor.y - 50, z: Math.max(c.z, 1.9) }, [sv.x + 44].concat(V.hitXs(a))), m = Math.max(k, turn) * back;
     return { x: lerp(c.x, close.x, m), y: lerp(c.y, close.y, m), z: lerp(c.z, close.z * (1 + 0.2 * turn), m) };
   };
   ART.smith.cineDark = function (V, a, t) {

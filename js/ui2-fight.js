@@ -805,9 +805,16 @@ function tagClear(F, u, cx, top) {
 }
 // (2026-12-23) the same for the card that names an enemy's move (main.js drawHud): a name tag under it glides down until it is clear, and back
 const FOE_CARD = { x: 0, y: 0, w: 0, h: 0, t: -9 }, CARD_CLEAR = {};
+// where the press cue is drawn (the bar, the bells, the keys): on a tall enemy its name lay right under it, and neither could be read
+const CUE_BOX = { x0: 0, x1: 0, y0: 0, y1: 0, t: -9 };
+function cueBox(x0, x1, y0, y1) { Object.assign(CUE_BOX, { x0, x1, y0, y1, t: plateClock() }); }
+function cueClear(u, cx, top, now) {
+  const Q = CUE_BOX, h = Math.max(34, uiTextW(u.name) / 2 + 6); if (now - Q.t > 0.1 || now < Q.t || cx + h < Q.x0 || cx - h > Q.x1 || top - 12 > Q.y1 || top + 16 < Q.y0) return 0;
+  const dn = Q.y1 + 14 - top, up = Q.y0 - 18 - top; return top + up > 56 && -up < dn ? up : dn;
+}
 function cardClear(u, cx, top) {
   const C = FOE_CARD, S = CARD_CLEAR[u.id] || (CARD_CLEAR[u.id] = { dy: 0, w: plateClock() }), now = plateClock(), dt = clamp(now - S.w, 0, 0.1); S.w = now;
-  const want = now - C.t < 0.1 && now >= C.t && cx + 34 > C.x && cx - 34 < C.x + C.w && top - 12 < C.y + C.h && top + 16 > C.y ? C.y + C.h + 12 - top : 0;
+  const want = now - C.t < 0.1 && now >= C.t && cx + 34 > C.x && cx - 34 < C.x + C.w && top - 12 < C.y + C.h && top + 16 > C.y ? C.y + C.h + 12 - top : cueClear(u, cx, top, now);
   S.dy += (want - S.dy) * Math.min(1, dt * 20); if (Math.abs(want - S.dy) < 0.5) S.dy = want;
   return Math.round(S.dy);
 }

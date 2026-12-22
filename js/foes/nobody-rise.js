@@ -180,7 +180,7 @@ const NobRise = (function () {
     drawStrip(g, s - T.strip, t); drawTitle(g, s - T.title);
   }
   // a word or two over the eyes as they open or shut: what did it
-  const WHY = { stop: 'STOPPED HIM', back: 'ALL BLOCKED', ate: 'HIT BY ALL OF IT', calm: 'NO ATTACKS', big: 'ULTIMATE', again: 'SAME MOVE', new: 'NEW MOVE', clean: 'ALL PERFECT', left: 'YOU SWAPPED THEM OUT' };
+  const WHY = { stop: 'STOPPED HIM', back: 'ALL BLOCKED', ate: 'HIT BY ALL OF IT', calm: 'NO ATTACKS', big: 'ULTIMATE', again: 'SAME MOVE', new: 'NEW MOVE', clean: 'ALL CLEAN', left: 'YOU SWAPPED THEM OUT' };
   // the eyes in the fight itself: top left, big, always in the same place (over his head, the party's health covered them half the time); under them what they are, or what just opened or shut one
   function tag(t) {
     const F = View.F; if (!F || F.over || App.noHud || !F.units) return; const u = nobOf(F), v = u && View.of(u); if (!v || u.down || v.alpha <= 0 || !v.tag || (F.intro && t < F.intro.end)) return;

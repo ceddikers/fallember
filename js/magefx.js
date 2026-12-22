@@ -527,6 +527,7 @@ const MageFx = {
     if (q0 < 2.4 + (a.read || 0)) uiText(a.move.name.toUpperCase(), top.x, top.y + 25, { color: HY.cream, edge: 'line', align: 'center', track: 1 });
     const P = a.blows.filter(q => q.input !== 'auto');          // (v0.14.2: what lands by itself has no key)
     // (v0.15.3) the keys over her head, each spell in its own rhythm (moves.js qte; skillfx.js qteDraw)
+    if (P.length) cueBox(top.x - P.length * 12 - 6, top.x + P.length * 12 + 6, top.y - 14, top.y + 27);
     qteDraw(t, a, P, { at: top, hop: true });
   },
 };

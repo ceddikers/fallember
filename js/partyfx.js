@@ -590,6 +590,7 @@ const PartyFx = {
     if (!a || !a.move.sweep || a.done && t > a.lastL + 0.5) return;
     const v = View.of(a.actor), top = View.cueSpot(), T = PFX.duelist;
     const cur = a.done ? null : a.blows[a.bi];
+    cueBox(top.x - 58, top.x + 36, top.y - 24, top.y + 8);
     const A = 30, bx = Math.round(top.x), byy = Math.round(top.y - 2), W = F.win, gk = F.mods.glassTight || 1;
     // (v0.28.0) each crossing is judged at its own place on the bar (zone, a share of the half-bar; Tierce moves it):
     // from where the last one was judged the needle runs out to the edge on its side, then back to the next mark,
@@ -684,7 +685,7 @@ const PartyFx = {
     const cx = S.ux, y = S.uy, x0 = cx - (w - 17) / 2;
     const fade = over ? clamp((t - endT - 0.35) / 0.35, 0, 1) : 0;
     if (fade >= 1) return;
-    UI.g.save(); UI.g.globalAlpha = 1 - fade;
+    UI.g.save(); UI.g.globalAlpha = 1 - fade; cueBox(x0 - 13, x0 + w + 4, y - 13, y + 20);
     // the slab behind
     uiBox(x0 - 13, y - 13, w + 9 + 8, 33, '#0a0607'); uiBox(x0 - 12, y - 12, w + 7 + 8, 31, '#140e1e'); uiBox(x0 - 12, y - 12, w + 7 + 8, 1, '#2e2242');
     const bad = S.bad && t - S.bad.t < 0.22 && !over ? S.bad : null;
@@ -728,6 +729,7 @@ const PartyFx = {
     const n = a.call.length, span = a.call[n - 1].t - a.call[0].t, W = Math.max(40, span * 74), x0 = top.x - W / 2;
     const xOf = i => Math.round(x0 + (span ? (a.call[i].t - a.call[0].t) / span : 0.5) * W);
     // (every note clean: they do one last thing together, and the slab goes)
+    cueBox(x0 - 11, x0 + W + 11, top.y - 26 - up(n - 1) / 2, top.y + 12 + up(n - 1) / 2);
     const NB = a.blows.slice(0, n), end = NB.every(q => q.grade === 'clean') ? t - NB[n - 1].pressT - 0.12 : -1;
     if (end >= SONG_END) return;
     UI.g.save(); if (end > 0.2) UI.g.globalAlpha *= Math.max(0, 1 - (end - 0.2) / 0.25);

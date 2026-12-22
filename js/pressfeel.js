@@ -42,9 +42,12 @@ const PressFeel = {
   // (2026-12-23) CLEAN lay right over the number it had earned on a tall enemy: the word goes under the numbers (or over them, near the foot of the
   // screen), and is let down there quickly, not in a jump
   clearOf(W, p, t) {
-    const n = W.grade === 'good' ? 1 : 2, w = bigText(qteWord(W.grade), n, CREAM, {}).tw, hit = y => (View.nums || []).filter(e => e.land && e.spec && t >= e.t0 && t < e.t0 + e.life - 0.1 && e.land.right > p.x - 12 && e.land.left < p.x + w + 8 && e.land.y + 3 > y + 5 - n * 7 && e.land.y - e.spec.n * FONTS[e.spec.font || 'M'].cap < y + 5 + n * 7);
-    let y = p.y, H = hit(y); if (!H.length) { if (W.yTo && !hit(p.y - 8).length && !hit(p.y + 8).length) W.yTo = 0; }          // (a number still on its way up doesn't push it: it was sent to the foot of the screen)
-    else { const dn = Math.max(...H.map(e => e.land.y)) + 6 + n * 7, up = Math.min(...H.map(e => e.land.y - e.spec.n * FONTS[e.spec.font || 'M'].cap)) - 8 - n * 7; y = dn < AH - 70 && dn - p.y < 60 && !hit(dn).length ? dn : hit(up).length || p.y - up > 60 ? y : up; W.yTo = y - p.y; }
+    // what it keeps off: the damage numbers (where each will come to rest) and the enemies' names, as [left, right, top, bottom]
+    const n = W.grade === 'good' ? 1 : 2, w = bigText(qteWord(W.grade), n, CREAM, {}).tw, now = plateClock(), R = (View.nums || []).filter(e => e.land && e.spec && t >= e.t0 && t < e.t0 + e.life - 0.1).map(e => [e.land.left, e.land.right, e.land.y - e.spec.n * FONTS[e.spec.font || 'M'].cap, e.land.y + 3]);
+    for (const id in TAG_AT) { const T = TAG_AT[id]; if (now - T.w < 0.1) { const u = View.F && View.F.units.find(q => String(q.id) === id), h = Math.max(32, u ? uiTextW(u.name) / 2 + 4 : 0); R.push([T.x - h, T.x + h, T.y - 9, T.y + 12]); } }
+    const hit = y => R.filter(e => e[1] > p.x - 12 && e[0] < p.x + w + 8 && e[3] > y + 5 - n * 7 && e[2] < y + 5 + n * 7);
+    let y = p.y, H = hit(y); if (!H.length) { if (W.yTo && !hit(p.y - 8).length && !hit(p.y + 8).length) W.yTo = 0; }
+    else { const dn = Math.max(...H.map(e => e[3])) + 3 + n * 7, up = Math.min(...H.map(e => e[2])) - 8 - n * 7; y = dn < AH - 70 && dn - p.y < 60 && !hit(dn).length ? dn : hit(up).length || p.y - up > 60 || (now - CUE_BOX.t < 0.1 && up - 9 < CUE_BOX.y1 && up + 19 > CUE_BOX.y0) ? y : up; W.yTo = y - p.y; }
     const to = W.yTo || 0, dt = clamp(t - (W.yT === undefined ? t : W.yT), 0, 0.1); W.yNow = t - W.t0 < 0.03 || !uiMotion() ? to : (W.yNow || 0) + (to - (W.yNow || 0)) * Math.min(1, dt * 24); W.yT = t;
     return { x: p.x, y: Math.round(p.y + W.yNow) };
   },

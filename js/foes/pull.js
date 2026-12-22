@@ -16,6 +16,19 @@ function pulRise(v, t) {
     if (Math.abs(off) > 0.5) r.dy = (r.dy || 0) - Math.round(off); if (v.pulL > 0.5) { v.pulSh = true; v.shK = 0; } else if (v.pulSh) { v.pulSh = false; v.shK = null; } return r;
   };
 }
+// (2026-12-23) one of them up there had its head and shoulders behind the party's plates, a third of it on average. While it's up the camera
+// stands back, only as far as it takes to see all of it (never so far in a move of yours that the move is lost)
+{
+  const ct0 = View.camTarget;
+  View.camTarget = function (t) {
+    const T = ct0.apply(this, arguments), F = this.F; if (!pulOn(F) || F.over || !(T.z > 1) || typeof PLATE === 'undefined') return T;
+    const L = this.vis.filter(v => v.u.side === 'enemy' && !v.u.down && pulHigh(v.u)); if (!L.length) return T;
+    const n = F.units.filter(q => q.side === 'hero').length, low = PLATE.y + (n - 1) * PLATE.step + PLATE.h + 4, least = F.act ? 1.1 : 1; if (T.z <= least) return T;
+    const at = z => { const feet = lerp(FIGHT_Y, CAM.feet, Math.min(1, (z - 1) / (CAM.z - 1))); return { x: T.x, y: FIGHT_Y - (feet - AH / 2) / z, z }; };
+    const hid = c => L.some(v => { const hw = AW / 2 / c.z, x = clamp(c.x, hw - LPAD / APX, AW - hw + LPAD / APX), tall = v.art.tall || 60; return (v.u.x - x + (v.art.wide || 34) * 0.7) * c.z + AW / 2 > PLATE.x && (v.u.y - tall - c.y) * c.z + AH / 2 < low; });
+    let z = T.z; while (z > least && hid(at(z))) z = Math.max(least, z - 0.04); return z === T.z ? T : at(z);
+  };
+}
 const pulPx = (q, x, y, c, w = 1, h = 1) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), w, h); };
 // under and round one that's up
 function pulHoldDraw(q, v, t) {

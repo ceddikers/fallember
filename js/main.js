@@ -519,18 +519,8 @@ function drawHud(t) {
   }
   // (2026-12-15, the user: "boons should show in a fight") the run's boons under the fight's name, the newest last; pointing
   // at one says what it does (as on the map)
-  App.fightBoonHits = [];
-  if (App.runKind && App.runKind !== 'lesson' && typeof Run !== 'undefined' && Run.s && Run.s.boons && Run.s.boons.length && typeof boonIconDraw === 'function') {
-    const seen = [...new Set(Run.s.boons)], cap = 7, show = seen.length > cap ? seen.slice(-(cap - 1)) : seen;
-    show.forEach((id, i) => {
-      const bx = 8 + i * 24, by = 22, n = Run.owns(id), w = boonWho(id);
-      boonIconDraw(boonId(id), bx, by, { on: App.fightTip === id });
-      if (n > 1) uiText(boonMaxOf(id) > 1 ? BOON_ROMAN_OF(n) : 'x' + n, bx + 23, by + 23, { color: HY.gold, edge: 'line', align: 'right' });
-      if (w && KITS[w]) uiText(r2Initial(w), bx + 1, by + 7, { color: typeof IT_WHO !== 'undefined' && IT_WHO[w] ? IT_WHO[w][1] : '#ffffff', edge: 'line' });
-      App.fightBoonHits.push({ id, x: bx, y: by + offTop });
-    });
-    if (show.length < seen.length) uiText('+' + (seen.length - show.length), 8 + show.length * 24 + 11, 37, { color: HY.dim, edge: 'line', align: 'center' });
-  }
+  if (typeof BoonPop !== 'undefined') { const more = -Math.round(hide * 24); G.translate(0, more); BoonPop.row(offTop + more); G.translate(0, -more); }          // (two rows: they have further to go)
+  if (typeof CleanRow !== 'undefined') { G.translate(0, -offTop); CleanRow.draw(hide); G.translate(0, offTop); }
   drawStrip(t);
   G.restore();
   { const h = App.fightTip && (App.fightBoonHits || []).find(q => q.id === App.fightTip); if (h && !hide) r2BoonTip(h.id, h.x + 26, h.y); }

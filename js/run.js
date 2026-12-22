@@ -1348,7 +1348,7 @@ const RunUI = {
       // how the fight went: the presses and guards the run rewards you for mastering
       if (R.keep && BOONS[R.keep]) this.keepLine(R.keep, CX, open - C0 - CL * 0.5);          // (2026-12-13) what the elite's keepsake does
       else if (st) {
-        const parts = [`${st.clean} clean`].concat(st.crits ? [`${st.crits} crit${st.crits > 1 ? 's' : ''}`] : [], [`${st.perfect} clean blocks`], st.counters ? [`${st.counters} counter${st.counters > 1 ? 's' : ''}`] : [], [`best hit ${st.best}`, st.taken ? `took ${st.taken}` : 'untouched']);
+        const parts = [`${st.clean} clean` + (st.row >= 5 ? ` (${st.row} in a row)` : '')].concat(st.crits ? [`${st.crits} crit${st.crits > 1 ? 's' : ''}`] : [], [`${st.perfect} clean blocks`], st.counters ? [`${st.counters} counter${st.counters > 1 ? 's' : ''}`] : [], [`best hit ${st.best}`, st.taken ? `took ${st.taken}` : 'untouched']);
         uiText(parts.join('  ·  '), CX, 96, { color: st.taken ? HY.dim : '#fff2cc', edge: 'line', align: 'center' });
       } else if (R.whoFor) { const B = BOONS[R.whoFor], tw = uiTextW(B.name) + 30; boonIconDraw(R.whoFor, Math.round(CX - tw / 2), 85); uiText(B.name, Math.round(CX - tw / 2) + 28, 100, { color: HY.gold, edge: 'line' }); }
       else uiText(R.plain || (R.pact ? 'Pick a boss boon: big power, with a cost' : 'Choose a boon'), CX, 96,          // (2026-12-15) R.plain: no gold line, its own words (shop services, shrine, trader, the start)

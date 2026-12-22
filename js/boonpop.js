@@ -2,7 +2,7 @@
 // (plan 37, 2026-12-10) Boons show when they fire: the Slay the Spire trick, a relic flashes when it works.
 //  - a boon that did something pops its icon over the fighter it helped (over the party for the party's own), with a
 //    soft chime; the first 3 times in a run its name shows under it, after that the icon only
-//  - counters (Tenth Blade, Stone Guard...) sit in the top left, the count on each, and flash as they fire
+//  - counters (Tenth Blade, Stone Guard...) are on their boon's icon, top left, and the icon hops as they fire
 //  - the Hatchling (a keepsake) walks beside the party and spits its sparks; Third Spell's second strike; Long Song and
 //    Not Yet getting fighters back up
 // The engine sends { type: 'boon', unit, key } (fightBoon, engine.js): key is the mod that fired, and the boon is the
@@ -14,13 +14,15 @@ const BoonPop = {
   name: id => (id.startsWith('up.') ? UPGRADES[id.slice(3)].name : id.startsWith('gear.') ? GEAR[id.slice(5)].name : BOONS[id].name),
   flash: {},         // a counter that just fired: key -> fight time
   // the run's boon holding this mod, for this fighter (or the party's)
-  find(key, u) {
+  find(key, u) { const e = this.entry(key, u); return e ? boonId(e) : null; },
+  // the same, as the run holds it: a boon given to one fighter keeps whose it is ('riposte@hero')
+  entry(key, u) {
     if (key.startsWith('up') && u && typeof upOfMod === 'function') { const id = upOfMod(key, u.kind); if (id) return 'up.' + id; }          // (plan 70) a level upgrade: theirs, run or not
     if (typeof Run === 'undefined' || !Run.s || !Run.s.boons || App.runKind === 'lesson') return null;
     for (const e of Run.s.boons) {
       const id = boonId(e), B = BOONS[id], who = boonWho(e);
       if (!B || !((B.mod && key in B.mod) || (B.run && key in B.run))) continue;
-      if (!u || !who || who === u.kind) return id;
+      if (!u || !who || who === u.kind) return e;
     }
     // (polish, 2026-12-23) or something they have equipped: gear with the same effect used to do its work without a sign of it
     const s = Run.s, own = !u ? null : u.kind === 'hero' ? s.gear : ((s.party || []).find(p => p.kind === u.kind) || {}).gear;
@@ -60,24 +62,33 @@ const BoonPop = {
       if (p.named) { const nm = this.name(p.id).toUpperCase(), nw = uiTextW(nm, { track: 1 }) + 14; slab(UI.g, Math.round(x - nw / 2), y + 13, nw, 12, 4, 'rgba(18,13,14,0.88)'); UI.g.fillStyle = HOT[3]; UI.g.fillRect(Math.round(x - nw / 2 + 4), y + 13, nw - 4, 1); uiText(nm, x, y + 22, { color: BOONS[p.id] && BOONS[p.id].tier >= 3 ? '#ffd27a' : HY.cream, edge: 'line', align: 'center', track: 1 }); }
       g.restore();
     }
-    this.drawCounters(t);
   },
-  // the counters: top left, each icon with its count, a ring of light as one fires
-  drawCounters(t) {
-    const F = View.F; if (!F || F.over || typeof fightCounters !== 'function') return;
-    const L = fightCounters(F); if (!L.length) return;
-    let x = 6; const y = 22;
-    for (const c of L) {
-      const id = this.find(c.key, c.unit); if (!id) continue;
-      const fk = this.flash[c.key + (c.unit ? '@' + c.unit.kind : '')], hot = fk != null && F.t - fk < 0.6;
-      boonIconDraw(id, x, y, { on: hot || c.n === c.max - 1 });
-      if (hot) { const r = 12 + (F.t - fk) * 30; UI.g.save(); UI.g.globalAlpha = 1 - (F.t - fk) / 0.6; uiRingBold(x + 11, y + 11, r, '#ffd27a'); UI.g.restore(); }
-      // the count, bottom right, as a relic's is; the last one before it fires in gold
-      const n = String(c.n), w = uiTextW(n) + 4;
-      slab(UI.g, x + 22 - w, y + 15, w + 2, 9, 2, '#120d0e');
-      uiText(n, x + 21, y + 23, { color: c.n === c.max - 1 ? '#ffd27a' : HY.cream, align: 'right' });
-      x += 27;
+  // (polish, 2026-12-23) The run's boons, top left, four to a row. The counters used to be drawn in the same corner, on top of the
+  // boons' own icons, and with five boons or more the row ran over a boss's name and health. A count is on its own boon's icon now,
+  // and a boon that is counting is always shown. An icon hops as its boon fires, and stays lit when the next one will set it off.
+  // (gear that counts comes after the boons.)
+  row(off) {
+    const F = App.F, S = App.runKind && App.runKind !== 'lesson' && typeof Run !== 'undefined' && Run.s ? Run.s : null, all = S ? [...new Set(S.boons || [])] : [], cnt = {};
+    App.fightBoonHits = [];
+    if (!F.over && typeof fightCounters === 'function') for (const c of fightCounters(F)) {
+      const e = this.entry(c.key, c.unit); if (!e) continue;
+      const fk = this.flash[c.key + (c.unit ? '@' + c.unit.kind : '')], q = cnt[e], turn = !!c.unit && F.turn === c.unit, age = fk == null ? 9 : F.t - fk, hop = age >= 0 && age < 0.5 ? age : 9;
+      if (!q || turn || (!q.turn && c.n > q.n)) cnt[e] = { n: c.n, max: c.max, turn, hop: Math.min(hop, q ? q.hop : 9) }; else q.hop = Math.min(q.hop, hop);
     }
+    for (const e in cnt) if (!all.includes(e)) all.push(e);
+    let show = all;
+    if (all.length > 8) { const keep = new Set(all.filter(e => cnt[e]).slice(-7)); for (let i = all.length - 1; i >= 0 && keep.size < 7; i--) keep.add(all[i]); show = all.filter(e => keep.has(e)); }
+    show.forEach((e, i) => {
+      const c = cnt[e], own = !e.startsWith('gear.') && !e.startsWith('up.'), hop = c ? c.hop : 9, x = 8 + (i % 4) * 24, y = 22 + (i >> 2) * 26, by = y - (hop < 0.2 ? Math.round(4 * Math.sin(Math.PI * hop / 0.2)) : 0);
+      const n = own ? Run.owns(e) : 1, w = own ? boonWho(e) : null;
+      boonIconDraw(boonId(e), x, by, { on: App.fightTip === e || hop < 0.5 || (c && c.n === c.max - 1) });
+      if (w && KITS[w]) uiText(r2Initial(w), x + 1, by + 7, { color: typeof IT_WHO !== 'undefined' && IT_WHO[w] ? IT_WHO[w][1] : '#ffffff', edge: 'line' });
+      if (c) { const s = String(c.n), sw = uiTextW(s) + 4; slab(UI.g, x + 22 - sw, by + 15, sw + 2, 9, 2, '#120d0e'); uiText(s, x + 21, by + 23, { color: c.n === c.max - 1 ? '#ffd27a' : HY.cream, align: 'right' }); }
+      else if (n > 1) uiText(boonMaxOf(e) > 1 ? BOON_ROMAN_OF(n) : 'x' + n, x + 23, by + 23, { color: HY.gold, edge: 'line', align: 'right' });
+      if (own) App.fightBoonHits.push({ id: e, x, y: y + off });
+      else Tips.add(x, y + off, 22, 22, this.name(e), e.startsWith('gear.') ? gearText(GEAR[e.slice(5)]) : UPGRADES[e.slice(3)].text);
+    });
+    if (show.length < all.length) uiText('+' + (all.length - show.length), 8 + 3 * 24 + 11, 63, { color: HY.dim, edge: 'line', align: 'center' });
   },
   // what the engine sends beside the pops: an extra hit, a fighter back up
   event(V, e) {

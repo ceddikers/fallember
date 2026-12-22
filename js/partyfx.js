@@ -585,11 +585,6 @@ const PartyFx = {
   // the bar, the enemy's Marks so far out of the full set that takes his mask off.
   drawUI(t) {
     const F = App.F, a = F && F.act;
-    // (v0.27.0, Unbroken Rhythm) the party's streak of clean presses, at the top while it runs
-    if (F && F.mods.streakMul && F.streak > 1 && !F.over) {
-      const p = View.toUI(AW / 2, 30), n = Math.min(F.mods.streakCap, F.streak);
-      uiText(`RHYTHM ${n}  +${Math.round(n * F.mods.streakMul * 100)}%`, Math.round(p.x), Math.round(p.y), { color: n >= F.mods.streakCap ? '#ffffff' : '#ffd27a', edge: 'line', align: 'center' });
-    }
     if (a && a.call && !(a.done && t > a.lastL + 0.6)) return this.drawSong(t, a);
     if (a && a.str) return this.drawString(t, a);
     if (!a || !a.move.sweep || a.done && t > a.lastL + 0.5) return;

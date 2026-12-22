@@ -2026,8 +2026,9 @@ function fightResolve(F, a, b) {
     const C = F.cnt = F.cnt || {}; C.steadyHand = g === 'clean' ? (C.steadyHand || 0) + 1 : 0;
     if (C.steadyHand >= F.mods.steadyHand) { F.steadyFree = true; fightBoon(F, null, 'steadyHand'); }
   }
-  if (M.streakMul && !auto && b.input !== 'auto') {
-    if (g === 'clean') F.streak = (F.streak || 0) + 1;
+  // (polish, 2026-12-23) counted in every fight now, with the boon or without: js/cleanrow.js shows it
+  if (!auto && b.input !== 'auto') {
+    if (g === 'clean') { F.streak = (F.streak || 0) + 1; F.stats.row = Math.max(F.stats.row || 0, F.streak); }
     else if (!inTime) F.streak = 0;
     if (!attacking && dmg > 0) F.streak = 0;
   }

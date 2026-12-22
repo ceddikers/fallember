@@ -295,6 +295,32 @@ const Nums = {
     }
   },
 
+  // how far each enemy's stack of numbers steps aside (left or right) so that no two lie over each other; eased. Where they lie is
+  // guessed from their size, so that it is right from the first frame
+  SIDE: new Map(),
+  apart(live, t, slot, down) {
+    const G = [], out = {};
+    for (const u of new Set(live.filter(e => e.u.side === 'enemy' && !e.beside).map(e => e.u))) {
+      const B = { u, x: 0, l: 1e6, r: -1e6, a: 1e6, b: -1e6, n: 0 };
+      for (const e of live) if (e.u === u && !e.beside && e.spec) {
+        const s = slot(e), S = e.spec, w = S.kin ? 60 : numArt(e.text, S.style, S.n, { font: S.font, tone: S.tone, cut: S.cut, bold: S.bold }).w + (S.tag ? numArt(S.tag, S.tagStyle || S.style, 1, { font: 'S', tone: S.tagTone }).w : 0), y = s.y + (down[u.id] || 0);
+        B.x = s.x; B.l = Math.min(B.l, s.x - w / 2); B.r = Math.max(B.r, s.x + w / 2); B.a = Math.min(B.a, y - S.n * FONTS[S.font || 'M'].cap); B.b = Math.max(B.b, y + (S.cut ? S.n * 2 : 0));
+      }
+      G.push(B); out[u.id] = 0;
+    }
+    G.sort((p, q) => p.x - q.x || p.a - q.a);
+    for (let k = 0; k < 4; k++) for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) {
+      const p = G[i], q = G[j]; if (Math.min(p.b, q.b) - Math.max(p.a, q.a) <= 1) continue; const over = p.r + out[p.u.id] + 2 - (q.l + out[q.u.id]); if (over > 0) { out[p.u.id] -= over / 2; out[q.u.id] += over / 2; }
+    }
+    // the right edge of the screen holds: what can't go further right pushes the others left
+    for (let i = G.length - 1, wall = AW - 6; i >= 0; i--) { const p = G[i], d = p.r + out[p.u.id] - wall; if (d > 0) out[p.u.id] -= d; if (i && Math.min(p.b, G[i - 1].b) - Math.max(p.a, G[i - 1].a) > 1) wall = p.l + out[p.u.id] - 2; else wall = AW - 6; }
+    for (const p of G) {
+      const id = p.u.id, was = Nums.SIDE.get(p.u), to = clamp(out[id], -70, 70), dt = was ? clamp(t - was.t, 0, 0.2) : 1, x = !was || t - was.t > 0.3 || t < was.t ? to : Math.abs(to - was.x) < 1 ? to : was.x + (to - was.x) * Math.min(1, dt * 16);
+      Nums.SIDE.set(p.u, { x, t }); out[id] = x;
+    }
+    if (Nums.SIDE.size > 40) Nums.SIDE.clear(); return out;
+  },
+
   // Draws every number and word. o.hidden: the names and health over the enemies are put away (a counter
   // or an ultimate has the camera), so the numbers sit lower. o.minY: nothing goes above this line.
   draw(t, o = {}) {
@@ -314,8 +340,10 @@ const Nums = {
       const L = live.filter(e => e.u === u).map(e => { const s = slot(e); return { x: s.x, a: s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2, b: s.y }; }), d = down[u.id] || 0, a = Math.min(...L.map(q => q.a)), fl = tagFloor(u, L[0].x, a + d, Math.max(...L.map(q => q.b)) + d);
       if (fl && fl - a > d) down[u.id] = fl - a;
     }
+    // (2026-12-23) two enemies side by side, both hit: their numbers lay over each other. Each one's stack steps aside until they are clear
+    const aside = Nums.apart(live, t, slot, down);
     for (const e of live) {
-      const q = t - e.t0, s = slot(e), N = e.spec;
+      const q = t - e.t0, s = slot(e), N = e.spec; s.x += Math.round(aside[e.u.id] || 0);
       if (q > e.life - 0.16 && Math.floor(q * 30) % 2 && !N.kin) continue;                              // it goes out in a flicker
       // (2026-12-23: while the plates are away for a finisher too: a number went up to the top of the screen and was on the party's health as they came back. A shift is eased, not a jump:
       // the place it is let down to holds still while the camera moves; only a jump in that place is eased)

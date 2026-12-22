@@ -60,7 +60,7 @@ const YardBoss = {
   },
   // what was learned stays learned (effects seen, moves tried, lessons); what a fight writes down about the story (the Rival's count,
   // what was said at the nest) goes back as it was: this one didn't happen
-  KEEP: /^(near|metFx|od|ups|tried|bestRow|taught.*|lesson.*|coach.*|seen.*)$/,
+  KEEP: /^(near|yardFast|metFx|od|ups|tried|bestRow|taught.*|lesson.*|coach.*|seen.*)$/,
   end() {
     if (!this.on) return; const was = JSON.parse(this.story || '{}'), S = Bank.story, owed = this.owed; this.on = null; this.owed = false;
     for (const k of new Set(Object.keys(S).concat(Object.keys(was)))) if (!this.KEEP.test(k) && JSON.stringify(S[k]) !== JSON.stringify(was[k])) { if (k in was) S[k] = was[k]; else delete S[k]; }

@@ -14,12 +14,25 @@ const RunEnd = {
   dealt: i => 1.25 + i * 0.045,
   end() { return this.dealt(this.items().length) + 0.3; },
   stats() { const s = Run.s, H = s.home || {}; return [['FIGHTS WON', s.fights || 0], ['BOONS', s.boons.length], ['STOPS', s.n || 0], ['EMBERS', H.embers || 0]]; },
+  // the area that has just been opened, the first time one is cleared: { n, name } (2026-12-23: nothing said there was more road)
+  next(s) { const n = areaOf(s) + 1, A = typeof ACTS !== 'undefined' && ACTS[(n - 1) * 3 + 1]; return s.result === 'won' && s.firstClear && A && A.area === n ? { n, name: A.name } : null; },
+  // it comes in from the right over the party once everything has been counted: a long hot blade, the name on it, and the light behind them flares
+  opened(g, open, s) {
+    const N = this.next(s); if (!N) return; const q = open - this.end() - 0.15; if (q <= 0) return;
+    const still = !uiMotion(), k = still ? 1 : back(q, 0.26), w = 292, x = 640 - Math.round(w * k) + 14, y = 96, word = 'AREA ' + N.n + ' IS OPEN', a = clamp(1 - (q - 0.05) / 0.5, 0, 1);
+    if (this.openN !== RunUI.n) { this.openN = RunUI.n; Sfx.play('win'); Sfx.play('bellHit', 0.12); }
+    if (!still && a > 0) { const G = g.createRadialGradient(493, 330, 10, 493, 330, 330); G.addColorStop(0, `rgba(255,236,180,${0.5 * a})`); G.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = G; g.fillRect(320, 0, 320, 326); }
+    slab(g, x + 4, y + 5, w, 48, 14, 'rgba(5,4,10,0.85)'); blade(g, x, y, w, 48, 14, 0, steel); g.fillStyle = HOT[2]; g.fillRect(x + 4, y + 47, w - 18, 2);
+    txt(g, word, x + 26, y + 4, 2, q < 0.12 ? '#ffffff' : '#ffe08c', { outline: INK }); uiText(N.name, x + 28, y + 41, { color: HY.cream });
+    if (!still && q < 0.7) for (let i = 0; i < 22; i++) { const h = j => hash2(i, j, 913), d = q - 0.1 - h(3) * 0.08; if (d < 0) continue; const v = 60 + 120 * h(1), an = Math.PI + (h(2) - 0.5) * 1.5; g.globalAlpha = clamp(1 - d / 0.5, 0, 1); g.fillStyle = i % 3 ? '#ffb45a' : '#fff0c0'; g.fillRect(Math.round(x + 8 + Math.cos(an) * v * d), Math.round(y + 20 + Math.sin(an) * v * d + 90 * d * d), i % 4 ? 1 : 2, i % 4 ? 1 : 2); }
+    g.globalAlpha = 1;
+  },
   draw(t) {
     const s = Run.s, won = s.result === 'won', home = s.result === 'home', g = UI.g, open = uiMotion() ? this.age() : 99, w = uiMotion() ? UIA.now() : 0, title = won ? 'AREA CLEARED' : home ? 'HOME AGAIN' : 'THE RUN ENDS';
     r2Ground(won ? 'CLEARED' : home ? 'HOME' : 'RUN', open, { wordX: 230, wordY: 70 });
     if (won) this.light(g, w, uiEase(open - 0.2, 0.9));
     this.party(g, open, won, home);
-    r2Title(title, open);
+    r2Title(title, open); if (won) this.opened(g, open, s);
     const k = r2In(open - 0.1, 0.3), X = this.X; g.save(); g.translate(-Math.round((1 - k) * 340), 0);
     r2Panel(g, X, this.Y, this.W, 216, { lean: 12 });
     let y = this.Y + 18;

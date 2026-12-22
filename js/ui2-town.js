@@ -175,7 +175,7 @@ function townSay(T, m, r) {
   if (m === 'break') return T.isWorn(r.piece) ? 'It is equipped. Unequip it at the Gate first.' : T.arm === r.piece.uid ? 'Press again to break it down.' : r.piece.lv ? 'Half its materials come back. The tempering is lost with it.' : 'Half its materials come back. The embers are spent.';
   if (m === 'trade') return 'Space: trade ' + TRADE_N + ' for 1. A trade cannot be undone.';
   if (m === 'archive') return Bank.seen[r.kind] && r.kind !== 'quickscale' && dropsOfFoe(r.kind).some(id => Bank.seen[r.kind].drops[id] && dropChance(r.kind, id) < 1) ? 'Defeat it while it is broken to double its rare and epic drop chances. Win without losing HP and every drop gets a second try.' : 'Everything found out about it so far.';
-  if (m === 'yard') return r.course ? 'Space: start the lesson with the sparring master.' : 'Practice: nothing is won or lost. P shows how early or late you press, R restarts, T comes back.';
+  if (m === 'yard') return r.course ? 'Space: start the lesson with the sparring master.' : r.rematch ? 'P shows how early or late you press, R restarts, T comes back.' : 'Practice: nothing is won or lost. P shows how early or late you press, R restarts, T comes back.';
   return '';
 }
 

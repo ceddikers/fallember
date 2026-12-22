@@ -11,6 +11,7 @@ const foeLabel = k => KITS[k].name + (k === 'strangerII' ? ', area 3' : k === 's
 // how much of an enemy it is: 3 an optional boss, 2 a boss, 1 an elite. The Rival ends two acts (stop: what kind of stop this fight is), and nothing said so
 const foeRank = (k, stop = 'boss') => (typeof ROAD_BOSS !== 'undefined' && ROAD_BOSS[sameFoe(k)] ? 3 : KITS[k].boss || (k === 'rival' && stop === 'boss') ? 2 : ELITE_KIND[k] ? 1 : 0);
 
+const yardKey = q => sameFoe(q.enc.kinds[0]) + ':' + q.act;
 const WinPlaque = {
   F: null, P: null,
   make(F) {
@@ -19,8 +20,11 @@ const WinPlaque = {
     const k = u.kind, name = KITS[k].name, run = !!Run.s && !!App.runKind && App.runKind !== 'lesson' && !(typeof YardBoss !== 'undefined' && YardBoss.on), secs = Math.max(1, Math.round(F.t));
     // (this win is only written down as the fight is left: those before it, at home and in this run, and this one)
     const id = sameFoe(k), count = S => Object.keys(S || {}).filter(q => KITS[q] && sameFoe(q) === id).reduce((s, q) => s + (S[q].felled || 0), 0), n = run ? count(Bank.seen) + count(Run.s.seen) + 1 : 0;
-    let best = 0; if (run && Bank.story) { const T = Bank.story.fast = Bank.story.fast || {}; best = T[id] || 0; if (!best || secs < best) { T[id] = secs; Bank.save(); } }
-    const tries = run && Bank.story && Bank.story.tries && Bank.story.tries[id] || 0; this.P = { k, name, tries, n, secs, best, fast: run && best > 0 && secs < best, rank: rank(u), first: n === 1 && !best };
+    // (2026-12-23) a rematch in the Yard keeps a time of its own: the party as it is now, no boons, so it is a different race
+    const Y = typeof YardBoss !== 'undefined' && YardBoss.on; let best = 0;
+    if (Y && Bank.story) { const T = Bank.story.yardFast = Bank.story.yardFast || {}, y = yardKey(Y); best = T[y] || 0; if (!best || secs < best) { T[y] = secs; Bank.save(); } }
+    if (run && Bank.story) { const T = Bank.story.fast = Bank.story.fast || {}; best = T[id] || 0; if (!best || secs < best) { T[id] = secs; Bank.save(); } }
+    const tries = run && Bank.story && Bank.story.tries && Bank.story.tries[id] || 0; this.P = { k, name, tries, n, secs, best, fast: (run || !!Y) && best > 0 && secs < best, yard: !!Y, rank: rank(u), first: n === 1 && !best };
   },
   clock: s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'),
   draw(F, age) {
@@ -38,7 +42,7 @@ const WinPlaque = {
     uiText(P.name, tx + slide, y + 13, { font: 'M', color: HY.cream, edge: 'line' });
     if (P.first) uiText('FIRST WIN' + (P.tries ? '  ·  TRY ' + (P.tries + 1) : ''), tx + slide, y + 28, { color: '#ffe08c', track: 1, edge: 'line' }); else if (P.n > 1) uiText('Beaten ' + P.n + ' times', tx + slide, y + 28, { color: '#c8b8b0', edge: 'line' });
     uiText(this.clock(P.secs), AW - 22 - slide, y + 13, { font: 'M', color: HY.cream, edge: 'line', align: 'right' });
-    if (P.fast) uiText('YOUR FASTEST', AW - 22 - slide, y + 28, { color: '#ffe08c', track: 1, edge: 'line', align: 'right' }); else if (P.best) uiText('Fastest ' + this.clock(P.best), AW - 22 - slide, y + 28, { color: '#c8b8b0', edge: 'line', align: 'right' });
+    if (P.fast) uiText(P.yard ? 'NEW YARD RECORD' : 'YOUR FASTEST', AW - 22 - slide, y + 28, { color: '#ffe08c', track: 1, edge: 'line', align: 'right' }); else if (P.best) uiText('Fastest ' + this.clock(P.best), AW - 22 - slide, y + 28, { color: '#c8b8b0', edge: 'line', align: 'right' });
     g.restore();
   },
 };

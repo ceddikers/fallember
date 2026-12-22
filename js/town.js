@@ -107,7 +107,7 @@ const Town = {
     App.screen = 'town'; App.runKind = null;
     if (mode !== this.mode) Fresh.clear();          // (v0.86.0) NEW tags looked at in the list just left come down
     if (mode === 'gate' && !['kit', 'dest', 'pick', 'art', 'charge'].includes(this.mode)) this.goDest = null;          // (a new visit: Set out goes to the newest act again)
-    this.mode = mode; this.n++; this.arm = null; this.t0 = App.wall;
+    this.mode = mode; this.n++; this.arm = null; this.t0 = App.wall; this.look = null; if (typeof Trophies !== 'undefined') Trophies.look = null;
     if (!['gate', 'kit', 'pick', 'art', 'charge'].includes(mode)) Bank.who = 'hero';          // (outfitting someone else is the Gate's business only)
     if (!['hero'].concat(partyOf()).includes(Bank.who)) Bank.who = 'hero';
     if (!keep) this.sel = 0;
@@ -236,10 +236,11 @@ const Town = {
       s.before = null;
       const prints = Object.keys(Bank.prints).filter(id => !B.prints[id]), relics = Bank.gear.filter(p => GEAR[p.id].relic && !B.relics.includes(p.id)).map(p => p.id);
       const kinds = Object.keys(Bank.seen).filter(k => Bank.seen[k].met && !B.kinds.includes(k));
+      const next = s.firstClear && typeof RunEnd !== 'undefined' && RunEnd.next(s); if (next) news.push({ open: 'gate', join: true, text: `Area ${next.n} is open: ${next.name}` });
       for (const id of ['stall', 'archive']) if (!B.open[id] && townOpen(id)) news.push({ open: id, text: PLACES.find(P => P.id === id).name + ' has opened' });
-      if (!Bank.told.mage && partyOf().includes('mage')) news.push({ open: 'mage', text: KITS.mage.name + ' joins the party' });
+      if (!Bank.told.mage && partyOf().includes('mage')) news.push({ open: 'mage', join: true, text: KITS.mage.name + ' joins the party' });
       // (2026-12-10) the others who joined on this run, once each
-      for (const k of ['duelist', 'archer', 'healer']) if (!Bank.told['join_' + k] && rosterOpen(k) && Bank.story['met' + k.charAt(0).toUpperCase() + k.slice(1)]) { Bank.told['join_' + k] = true; news.push({ open: k, text: KITS[k].name + ' joins the party' }); }
+      for (const k of ['duelist', 'archer', 'healer']) if (!Bank.told['join_' + k] && rosterOpen(k) && Bank.story['met' + k.charAt(0).toUpperCase() + k.slice(1)]) { Bank.told['join_' + k] = true; news.push({ open: k, join: true, text: KITS[k].name + ' joins the party' }); }
       for (const id of prints) news.push({ gear: id, text: 'Blueprint learned' });
       for (const id of relics) news.push({ gear: id, text: 'A relic, ready to equip' });
       if (kinds.length && townOpen('archive')) news.push({ text: 'Written into the Archive: ' + kinds.map(k => KITS[k].name).join(', ') });
@@ -277,6 +278,16 @@ const Town = {
     const rows = this.rows(), n = rows.length;
     if (code === 'Escape') { Options.open = true; Sfx.play('ui'); return true; }          // (2026-12-10) Escape is always Options; Shift or Backspace goes back
     if (DODGE_KEYS.has(code) || code === 'Backspace') { this.back(); return true; }
+    // (2026-12-23) what could only be pointed at with a mouse: the faces at the Hearth, the enemies in Destination
+    const lr = code === 'ArrowLeft' || code === 'KeyA' ? -1 : code === 'ArrowRight' || code === 'KeyD' ? 1 : 0, ud = code === 'ArrowUp' || code === 'KeyW' ? -1 : code === 'ArrowDown' || code === 'KeyS' ? 1 : 0;
+    if (this.mode === 'hearth' && typeof Trophies !== 'undefined' && (lr || ud)) { if (Trophies.step(lr, ud)) Sfx.play('uiMove'); return true; }
+    if (this.mode === 'dest' && lr && this.lookN > 0) { this.look = this.look == null ? (lr > 0 ? 0 : this.lookN - 1) : (this.look + lr + this.lookN) % this.lookN; Sfx.play('uiMove'); return true; }
+    // (2026-12-23) the Archive runs to eighty pages: Q and E go from one act's enemies to the next
+    if (this.mode === 'archive' && (code === 'KeyQ' || code === 'KeyE') && n) {
+      const d = code === 'KeyE' ? 1 : -1, at = i => bookActs(rows[i].kind)[0] || 0; let i = clamp(this.sel, 0, n - 1); const was = at(i);
+      while (i + d >= 0 && i + d < n && at(i) === was) i += d;
+      if (d < 0) { const a = at(i); while (i > 0 && at(i - 1) === a) i--; } this.sel = i; Sfx.play('uiMove'); return true;
+    }
     if (!n) { if (ACT_KEYS.has(code)) this.back(); return true; }
     if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowLeft' || code === 'KeyA') { this.sel = (this.sel + n - 1) % n; this.arm = null; Sfx.play('uiMove'); }
     else if (code === 'ArrowDown' || code === 'KeyS' || code === 'ArrowRight' || code === 'KeyD') { this.sel = (this.sel + 1) % n; this.arm = null; Sfx.play('uiMove'); }
@@ -295,6 +306,7 @@ const Town = {
   },
   // (v0.56.0) the cursor lights the row under it, as the arrows would
   hover(x, y) {
+    this.look = null; if (typeof Trophies !== 'undefined') Trophies.look = null;
     if (this.mode === 'street' || !this.rows().length) return;
     const L = this.layout(), i = L.rowAt(x, y);
     if (i < 0 || i === this.sel) return;
@@ -347,8 +359,8 @@ const Town = {
         const w = Bank.piece(Bank.wornOf(kind).weapon), on = hov === kind;
         uiText(KITS[kind].name.toUpperCase(), x, y, { color: on ? '#ffffff' : HOT[2], track: 1 });
         uiText('LV ' + Levels.level(kind), x + 64, y, { color: on ? HY.cream : HY.dim });
-        if (w) this.pieceName(w.id, w.lv, x + 100, y, on); else uiText('no weapon', x + 100, y, { color: HY.faint });
-        if (typeof Ups !== 'undefined' && Ups.owed(kind).length) uiText('PICK UPGRADE', x + tw - 4, y, { color: Math.sin(UIK.t * 5) > -0.3 ? '#ffb84a' : HY.gold, align: 'right', track: 1 });          // (plan 70)
+        const owed = typeof Ups !== 'undefined' && Ups.owed(kind).length > 0;          // (2026-12-23: in place of the weapon: a long name ran under it)
+        if (owed) uiText('PICK UPGRADE', x + 100, y, { color: Math.sin(UIK.t * 5) > -0.3 ? '#ffb84a' : HY.gold, track: 1 }); else if (w) this.pieceName(w.id, w.lv, x + 100, y, on); else uiText('no weapon', x + 100, y, { color: HY.faint });
         y += 15;
       }
       uiWrap(typeof Ups !== 'undefined' && Ups.waiting().length ? 'Someone has an upgrade to pick. Space opens their page.' : partyOf().length ? 'Space opens their gear and skills. Tab there goes to the next one.' : 'Space opens his gear and skills.', x, Math.max(y + 4, 176), tw, { color: HY.dim });
@@ -402,8 +414,8 @@ const Town = {
     // nothing in the list there is nothing to choose. (plan 40) The footer also says what the row does, in plain words.
     const rows = this.rows(), cur = rows[this.sel] || {}, none = !rows.length;
     const verb = none || (m === 'temper' && cur.piece && cur.piece.lv >= TEMPER_MAX) || (m === 'break' && cur.piece && this.isWorn(cur.piece)) ? null : { town: 'enter', gate: cur.dest ? 'choose' : cur.go ? 'set out' : 'gear', dest: 'choose', kit: 'change', pick: 'equip', charge: 'use it', arts: 'open', art: 'take or leave', party: partyOf().includes(cur.member) ? 'send home' : 'take along', forge: 'open', stall: 'open', craft: 'craft', trade: 'trade', temper: 'temper', break: this.arm ? 'break it' : 'break down', yard: cur.course ? 'start' : 'fight' }[m];
-    const pairs = m === 'home' ? [['SPACE', 'go on']] : m === 'store' ? [['ARROWS', 'look'], ['SHIFT', 'back'], ['ESC', 'options']] : m === 'hearth' ? [['SHIFT', 'back'], ['ESC', 'options']] : (none ? [] : [['ARROWS', 'choose']]).concat(verb ? [['SPACE', verb]] : [], this.up() ? [['SHIFT', 'back']] : [['ESC', 'options']]);
-    if (tabs) pairs.splice(1, 0, ['Q', ''], ['E', 'tabs']);
+    const pairs = m === 'home' ? [['SPACE', 'go on']] : m === 'store' ? [['ARROWS', 'look'], ['SHIFT', 'back'], ['ESC', 'options']] : m === 'hearth' ? (typeof Trophies !== 'undefined' && Trophies.list().length ? [['ARROWS', 'look']] : []).concat([['SHIFT', 'back'], ['ESC', 'options']]) : (none ? [] : [['ARROWS', 'choose']]).concat(verb ? [['SPACE', verb]] : [], this.up() ? [['SHIFT', 'back']] : [['ESC', 'options']]);
+    if (tabs) pairs.splice(1, 0, ['Q', ''], ['E', 'tabs']); else if (m === 'archive' && rows.length > 12) pairs.splice(1, 0, ['Q', ''], ['E', 'next act']); else if (m === 'dest' && this.lookN) pairs.splice(1, 0, ['A', ''], ['D', 'enemies']);
     const say = m === 'home' ? 'Home again. Space goes out to the street.' : m === 'store' ? 'Everything you have brought home.' : m === 'hearth' ? 'News from town, everything you have beaten, and your records.' : townSay(this, m, none ? null : cur);
     TK.foot(say, pairs, this.denyT);
     TK.version();
@@ -755,6 +767,9 @@ const Town = {
         }
         // (plan 27, lore pages) what the archer has to say about it, once she has studied one (js/archer-notes.js)
         if (AN) { line(); head(KITS.archer.name.toUpperCase() + "'S NOTES"); y = uiWrap(AN, x, y, tw, { color: '#b8f08a' }); }
+        // (2026-12-23) what an optional boss gives when it is beaten: a weapon of its own, not materials
+        const GV = typeof ROAD_GIVES !== 'undefined' && r.met.felled ? (ROAD_GIVES[r.kind] || []).filter(i => ITEMS[i] && ITEMS[i].gear) : [];
+        if (GV.length) { line(); head('THE FIRST TIME IT IS BEATEN'); for (const i of GV) { const own = Bank.gear.some(p => p.id === ITEMS[i].gear); itemLabel(i, x, y, { text: GEAR[ITEMS[i].gear].name }); uiText(own ? 'yours' : '', x + tw, y, { color: HY.dim, align: 'right' }); y += 13; } }
         if (D.length) { line(); head('IT DROPS'); }          // (the Rival drops nothing)
         if (D.length && !D.some(id => r.met.drops[id])) { uiText('Nothing yet.', x, y, { color: HY.faint }); y += 11; }
         for (const id of D.filter(id => r.met.drops[id])) {
@@ -813,7 +828,8 @@ const Town = {
       const c3 = Math.floor(tw / 3);
       [['HP', Math.round(K.hp * (sc.hp || 1))], ['STR', Math.round(S.str * (sc.str || 1))], ['DEF', S.def], ['RES', S.res], ['SPD', S.spd], ['Stagger', K.stagger]].forEach(([a, b], i) => { const cx = x + (i % 3) * c3, cy = y + Math.floor(i / 3) * 11; uiText(a, cx, cy, { color: HY.dim }); uiText(String(b), cx + c3 - 12, cy, { color: HY.cream, align: 'right' }); });
       y += 27; line();
-      uiWrap('A rematch: the whole party as it is now, with its gear and skills, and every ultimate ready. No boons. Nothing is won or lost.', x, y, tw, { color: HY.body });
+      y = uiWrap('A rematch: the whole party as it is now, with its gear and skills, and every ultimate ready. No boons. Nothing is won or lost but your best time.', x, y, tw, { color: HY.body }) + 6;
+      { const F1 = ((Bank.story || {}).yardFast || {})[yardKey(q)], F2 = k === 'rival' ? 0 : ((Bank.story || {}).fast || {})[sameFoe(k)]; if (F1 || F2) line(); if (F1) { uiText('Fastest in the Yard', x, y, { color: HY.dim }); uiText(WinPlaque.clock(F1), x + tw, y, { color: '#ffe08c', align: 'right' }); y += 12; } if (F2) { uiText('Fastest on the road', x, y, { color: HY.dim }); uiText(WinPlaque.clock(F2), x + tw, y, { color: HY.cream, align: 'right' }); y += 12; } }
     } else if (m === 'yard' && r) {
       const def = FIGHTS[r.fight], kinds = [];
       for (const e of def.enemies) if (!kinds.includes(e.kind)) kinds.push(e.kind);
@@ -874,7 +890,7 @@ const Town = {
         y += 4; uiBox(x, y - 4, tw, 1, HY.hot[4]); y += 10;
         uiText('NEW IN TOWN', x, y, { color: HY.hot[2], track: 2 }); y += 15;
         // (2026-12-23) a good run learns more than there's room for, and what was past the edge was never mentioned: the best first, and the rest counted
-        const room = Math.max(1, Math.floor((312 - y) / 12) + 1), S = N.length > room ? N.map((n, i) => [n, (n.open ? 100 : n.gear ? 10 + (GEAR[n.gear].rar || 0) * 5 : 1) - i * 0.01]).sort((a, b) => b[1] - a[1]).map(e => e[0]) : N;
+        const room = Math.max(1, Math.floor((312 - y) / 12) + 1), S = N.length > room ? N.map((n, i) => [n, (n.join ? 200 : n.open ? 100 : n.gear ? 10 + (GEAR[n.gear].rar || 0) * 5 : 1) - i * 0.01]).sort((a, b) => b[1] - a[1]).map(e => e[0]) : N;
         const V = N.length > room ? S.slice(0, room - 1).concat([{ text: 'and ' + (N.length - room + 1) + ' more: the Forge and the Archive have them all', more: true }]) : N;
         V.forEach((n, i) => {
           const q = open - t0 - i * 0.14;

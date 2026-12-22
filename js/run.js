@@ -572,7 +572,7 @@ const Run = {
   // What a fight taught: each kind met, how many fell, an elite beaten (for the Archive and the stall).
   note(foes, won, kind) {
     const s = this.s, know = k => s.seen[k] || (s.seen[k] = { met: 0, felled: 0, drops: {} }), met = {};
-    for (const u of foes) if (u.kind && DROPS_OF[u.kind]) { if (!met[u.kind]) { met[u.kind] = true; know(u.kind).met++; } if (won) know(u.kind).felled++; }
+    for (const u of foes) if (u.kind && foeKept(u.kind)) { if (!met[u.kind]) { met[u.kind] = true; know(u.kind).met++; } if (won) know(u.kind).felled++; }
     if (won && kind === 'elite') s.elites++;
     return know;
   },
@@ -1292,8 +1292,8 @@ const RunUI = {
       r2Title('PACK', age, { flow: true });
       r2Panel(g, 30, 80, 580, 200, { lean: 12 });
       uiText('IN THE PACK', 52, 98, { color: HOT[2], track: 2 });
-      uiText(`${s.embers} embers`, 596, 98, { color: HY.gold, align: 'right' }); if (P.length > 27) uiText(`Page ${(this.pPage || 0) + 1} of ${Math.ceil(P.length / 27)}`, 325, 98, { color: HY.dim, align: 'center' });
-      const per = 27, pages = Math.max(1, Math.ceil(P.length / per)); this.pPages = pages; this.pPage = clamp(this.pPage || 0, 0, pages - 1);
+      uiText(`${s.embers} embers`, 596, 98, { color: HY.gold, align: 'right' }); if (P.length > 24) uiText(`Page ${(this.pPage || 0) + 1} of ${Math.ceil(P.length / 24)}`, 325, 98, { color: HY.dim, align: 'center' });
+      const per = 24, pages = Math.max(1, Math.ceil(P.length / per)); this.pPages = pages; this.pPage = clamp(this.pPage || 0, 0, pages - 1);
       if (P.length) uiItems(P.slice(this.pPage * per, (this.pPage + 1) * per), 52, 116, { w: 546, cols: 3 }); else uiText('Nothing yet. Enemies drop materials when they fall.', 52, 118, { color: HY.faint });
       { // (2026-12-23) the bottles for the Item command were nowhere to be seen outside a fight
         const own = typeof POUCH_ORDER !== 'undefined' ? POUCH_ORDER.filter(id => (Bank.pouch[id] || 0) > 0) : []; let bx = 52;
@@ -1303,7 +1303,7 @@ const RunUI = {
         own.forEach((id, i) => { const w = uiTextW(words[i]) + 11, on = mouseIn(bx - 2, 224, w + 2, 15); if (on) say = POUCH[id]; bottleIcon(bx, 226, POUCH[id].tones || ['#ffffff', '#c8c0e0', '#8a80a8']); uiText(words[i], bx + 11, 236, { color: on ? '#ffffff' : HY.cream }); bx += w + gap; });
         this.pouchSay = say && say.name + ': ' + say.hint;
       }
-      uiWrap('Clear the area or go home and the whole pack comes with you. If you fall, the embers and common materials come home, and you choose a few more things to carry.', 52, 256, 540, { color: HY.dim }, 10);
+      uiWrap('Clear the area or go home and the whole pack comes with you. If you fall, the embers and common materials come home, and you choose ' + (FALL_KEEPS === 1 ? 'one more thing' : FALL_KEEPS + ' more things') + ' to carry.', 52, 256, 540, { color: HY.dim }, 10);
       r2Foot(this.pouchSay || 'What you have found on this run.', (pages > 1 ? [['ARROWS', 'page']] : []).concat([['SHIFT', 'back'], ['ESC', 'options']]));
     }
     if (r2FlowOn()) r2Flow(true); else if (uiMotion() && !(this.flow && this.flow.dir > 0)) coverOpen(age, 1);

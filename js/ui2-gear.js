@@ -349,6 +349,13 @@ const G2 = {
   },
 
   // a gear tab or the charge tab: a list (scrolls by wheel, keys or its arrows) and the chosen one's card
+  // (2026-12-23) are its stats better or worse than what they have equipped there: 1, -1, or 0 for much the same. How hard they would hit
+  // times how much they could take; what a piece does besides is on its card. Thirty pieces in a list had nothing to tell them apart by
+  versus(who, p) {
+    const W = Bank.wornOf(who), key = who + ':' + Levels.level(who) + ':' + SLOTS.map(s => { const q = Bank.piece(W[s]); return q ? q.id + q.lv : '-'; }).join() + '|' + p.id + p.lv, C = this.vsC || (this.vsC = {}); if (key in C) return C[key];
+    const now = wornNowOf(who), worth = f => { const s = f.st; return Math.log(Math.max(s.str, s.mag) * (1 + Math.min(100, s.crit) / 100 * (0.5 + (s.cdmg || 0) / 100))) + Math.log(f.hp * (1 + (s.def + s.res) / 200)) + 0.5 * Math.log(s.spd); };
+    const a = worth(fighterWith(who, now)), b = worth(fighterWith(who, now.filter(q => GEAR[q.id].slot !== GEAR[p.id].slot).concat({ id: p.id, lv: p.lv }))), d = b - a; return (C[key] = d > 0.01 ? 1 : d < -0.01 ? -1 : 0);
+  },
   list(T, who, x, y, open, TH) {
     const g = UI.g, rows = T.rows(), n = rows.length, rh = 18, gap = 3, W = 196, bot = 318, fit = Math.floor((bot - y + gap) / (rh + gap));
     let first = clamp(T.gfirst || 0, 0, Math.max(0, n - fit));
@@ -368,6 +375,7 @@ const G2 = {
         itemLabel(p.id, tx, ry + 12, { lv: p.lv, tile: true, col: on ? '#ffffff' : undefined, gems: !by });          // (2026-12-13: its picture; its gems are on its card too)
         if (by === who) uiText('EQUIPPED', R, ry + 12, { color: on ? HOT[0] : HY.gold, align: 'right', track: 1 });
         else if (by) uiText('on ' + KITS[by].name, R, ry + 12, { color: HY.dim, align: 'right' });
+        else { const d = this.versus(who, p); if (d) for (let q = 0; q < 4; q++) { g.fillStyle = d > 0 ? '#8fe07a' : '#d8654a'; g.fillRect(R - 4 - q, d > 0 ? ry + 6 + q : ry + 12 - q, 1 + q * 2, 1); } }
       } else if (r.odMode) {
         const use = odModeOf(who) === r.odMode;
         uiText(OD_MODES[r.odMode].name, tx, ry + 12, { color: on ? '#ffffff' : use ? HY.gold : HY.body });
@@ -445,8 +453,9 @@ const G2 = {
     }
     const drawCol = (C, cx, col) => {
       const n = Math.max(1, C.length + (col === 1 ? 1 : 0)), rh = Math.min(20, Math.floor((bot - top - (col === 1 || C.some(e => e.ult) ? 12 : 0)) / n) - gap);
-      C.forEach((e, i) => {
-        const ry = top + i * (rh + gap) + (col === 1 && e.slot === 'ult' ? 10 : 0) + (col === 0 && e.ult ? 12 : 0), on = T.col === col && T.sel === i && !(D && D.moved);
+      // (2026-12-23: the lit row last, on a blade as tall as it needs: with nine or more in the column its hot edge cut through its own name)
+      C.map((e, i) => i).sort((p, q) => (T.col === col && T.sel === p) - (T.col === col && T.sel === q)).forEach(i => {
+        const e = C[i], ry = top + i * (rh + gap) + (col === 1 && e.slot === 'ult' ? 10 : 0) + (col === 0 && e.ult ? 12 : 0), on = T.col === col && T.sel === i && !(D && D.moved);
         const k = back(open - 0.035 * i - col * 0.05, 0.22), rx = cx + Math.round((1 - k) * (col ? 40 : -40)), lean = 6 * TH.lean;
         const key = 'art:' + e.id, fl = UIA.now() - (this.flashes[key] || -9), lifted = D && D.moved && D.from === col && D.i === i;
         if (col === 1 && e.slot === 'ult') uiText('ULTIMATE', cx, ry - 3, { color: HOT[2], track: 2 });
@@ -457,7 +466,7 @@ const G2 = {
           uiText(T.hold ? 'Space: put it here' : 'empty slot', rx + 12, ry + Math.round(rh / 2) + 4, { color: on ? CREAM : HY.faint });
         } else {
           g.save(); if (lifted) g.globalAlpha = 0.3;
-          if (on) { slab(g, rx + 3, ry + 3, W, rh, lean, '#05040a'); blade(g, rx, ry, W + 8, rh, lean, 8, steel); }
+          if (on) { const bh = Math.max(rh, 16), by = ry - (bh > rh ? 1 : 0); slab(g, rx + 3, by + 3, W, bh, lean, '#05040a'); blade(g, rx, by, W + 8, bh, lean, 8, steel); }
           else { slab(g, rx, ry, W, rh, lean, 'rgba(24,17,18,0.92)'); g.fillStyle = col ? HOT[2] : HOT[4]; g.fillRect(rx + Math.max(0, lean) + 2, ry + 3, 2, rh - 6); }
           if (fl < 0.4) { g.save(); g.globalAlpha = 1 - fl / 0.4; slab(g, rx, ry, W + 8, rh, lean, HOT[0]); g.restore(); }
           const M = MOVES[e.id], tx = rx + 12 + Math.max(0, lean), mid = ry + Math.round(rh / 2) + 4;
@@ -523,7 +532,7 @@ const G2 = {
     else if (tab === 'charge') say = 'How their ultimate ring fills. Space: use this one.';
     else if (tab === 'outfit') say = 'Outfits change how they look and nothing else.';
     else if (tab === 'upgrades') { const lv = UP_LEVELS[T.sel]; say = Levels.level(Bank.who) < lv ? 'Unlocks at level ' + lv + '.' : Ups.pick(Bank.who, lv) ? 'Changing is free in town.' : 'Pick one to keep in every run.'; }
-    else say = r && r.off ? 'Take it off. The slot stays empty.' : 'Point at a piece to compare it. Space or click: equip it.';
+    else say = r && r.off ? 'Take it off. The slot stays empty.' : 'An arrow up: its stats are better than what is equipped. Space or click: equip it.';
     const verb = sk ? (T.hold ? 'swap' : T.col === 0 ? 'equip' : 'take off') : tab === 'charge' ? 'use it' : tab === 'outfit' ? 'wear it' : tab === 'upgrades' ? 'pick' : 'equip';
     const pairs = [['ARROWS', 'choose'], ['SPACE', verb]].concat(this.only ? [] : [['Q', ''], ['E', 'tabs']], many ? [['TAB', 'fighter']] : [], [['SHIFT', T.hold ? 'cancel' : 'back']]);
     TK.foot(say, pairs, T.denyT);

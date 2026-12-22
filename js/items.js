@@ -178,6 +178,20 @@ const itemCount = pile => Object.values(pile).reduce((a, n) => a + n, 0);
 // v0.11.0, with the town's other doors: seen (each kind of monster met: { met: fights, felled, drops: the
 // parts it has been seen to drop }), elites (elite fights won), told (the Hearth's lines already heard).
 // These are things known, not things carried: they come home from a fallen run too.
+// (2026-12-23) who is written down as met and beaten: everyone who fights. It went by who drops something, so fourteen
+// bosses who drop nothing of their own (they give a weapon) had no page in the Archive, no face at the Hearth and no rematch.
+function foeKept(k) {
+  if (DROPS_OF[k]) return true; const K = KITS[k];
+  return !!K && !K.passive && (K.moves || []).length > 0 && !(typeof ROSTER !== 'undefined' && ROSTER.includes(k)) && !(typeof DEST_SKIP !== 'undefined' && DEST_SKIP[k]);
+}
+// a save from before that: those it can be sure of (the weapon only they give, a time against them, an area cleared) count as beaten once
+function seenMend(B) {
+  const sure = k => { if (!foeKept(k)) return; const o = B.know(k); if (!o.met) o.met = 1; if (!o.felled) o.felled = 1; };
+  const own = id => !!B.prints[id] || B.gear.some(p => p.id === id), st = B.story;
+  if (typeof ROAD_GIVES !== 'undefined') for (const k in ROAD_GIVES) for (const i of ROAD_GIVES[k]) { const G = ITEMS[i] && ITEMS[i].gear; if (G && GEAR[G] && (GEAR[G].own || GEAR[G].sable) && own(G)) sure(k); }
+  for (const k in st.fast || {}) sure(k);
+  if (typeof ACTS !== 'undefined') for (const n of [7, 8, 9]) if ((st.cleared3 || (+st.reach3 || 1) > n - 6) && ACTS[n] && ACTS[n].enc) for (const f of ACTS[n].enc.boss || []) for (const k of f.kinds || []) sure(k);
+}
 const Bank = {
   key: 'hyuugame.bank', items: {}, embers: 0, runs: 0, wins: 0, homes: 0,          // (homes: runs ended by going home by choice)
   gear: [], prints: {}, uid: 1,
@@ -208,7 +222,7 @@ const Bank = {
       for (const k of ['embers', 'runs', 'wins', 'homes', 'elites']) if (typeof s[k] === 'number') this[k] = Math.max(0, Math.floor(s[k]));
       for (const p of s.gear || []) if (p && GEAR[p.id]) { this.gear.push({ uid: this.uid++, id: p.id, lv: clamp(Math.floor(p.lv || 0), 0, TEMPER_MAX) }); if (p.worn) this.wornOf(typeof p.by === 'string' && KITS[p.by] ? p.by : 'hero')[GEAR[p.id].slot] = this.uid - 1; }
       for (const id in s.prints || {}) if (GEAR[id]) this.prints[id] = true;
-      for (const k in s.seen || {}) { const e = s.seen[k]; if (DROPS_OF[k] && e) { const o = this.know(k); o.met = Math.max(0, Math.floor(e.met || 0)); o.felled = Math.max(0, Math.floor(e.felled || 0)); for (const id in e.drops || {}) if (ITEMS[id]) o.drops[id] = true; } }
+      for (const k in s.seen || {}) { const e = s.seen[k]; if (foeKept(k) && e) { const o = this.know(k); o.met = Math.max(0, Math.floor(e.met || 0)); o.felled = Math.max(0, Math.floor(e.felled || 0)); for (const id in e.drops || {}) if (ITEMS[id]) o.drops[id] = true; } }
       for (const id in s.told || {}) this.told[id] = true;
       for (const k in s.aff || {}) if (['weak', 'resist', 'normal'].includes(s.aff[k])) this.aff[k] = s.aff[k];
       // (v0.49.0) flags come back as true; counts (reach1, emberWoke) and lists (emberSaid) as they were
@@ -227,6 +241,7 @@ const Bank = {
       if (this.runs > 0 && !this.story.lessons86) { for (const id of ['skills', 'counter', 'heat', 'stagger', 'items', 'dodge', 'analyze', 'speed', 'evasion', 'map', 'boons', 'embers']) this.story['taught.' + id] = true; if (this.story['taught.mage']) this.story['taught.elements'] = true; if (this.story['taught.duelist']) this.story['taught.unmask'] = true; if (this.story['taught.archer']) this.story['taught.study'] = true; }
       this.story.lessons86 = true;          // (v0.86.0, plan 34) a save from before statuses were met: its glossary keeps every page
       if (this.story.cleared1) this.story.beatShell = true;          // (v0.47.0) a save that beat the Shell Beast when it ended the area
+      seenMend(this);
     } catch (e) { /* no storage: start empty */ }
   },
   falls() { return Math.max(0, this.runs - this.wins - (this.homes || 0)); },          // (2026-12-23) runs lost: going home by choice counted as one

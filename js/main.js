@@ -731,9 +731,10 @@ function drawHud(t) {
       if (won && typeof WinPlaque !== 'undefined') WinPlaque.draw(F, age);          // (2026-12-23: js/winplaque.js) who was beaten
       if (!won && typeof HowClose !== 'undefined') HowClose.draw(F, age);          // (2026-12-23: js/howclose.js) how much it had left
       if (won && typeof GoodLoot !== 'undefined') GoodLoot.draw(F, age, 143);          // (2026-12-23: js/goodloot.js) what they did that makes the drops better
+      if (won && typeof NewBest !== 'undefined') NewBest.draw(F, age, GoodLoot.get(F).length ? 172 : 144);          // (2026-12-23: js/newbest.js) a record beaten
     } else
     uiText(F.qsAwayEnd ? 'IT GOT AWAY' : won ? 'VICTORY' : 'DEFEATED', AW / 2, 120, { font: 'M', n: 3, color: F.qsAwayEnd ? '#c8d4e4' : won ? '#ffc062' : '#e8503a', edge: 'line', align: 'center', track: 3, cut: true });
-    uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won || (Run.s && (Run.s.duel || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : App.backTo === 'town' ? 'back to the Yard' : 'back to the map']].concat(!App.runKind && !F.qsAwayEnd ? [['R', won ? 'fight it again' : 'try again']] : []), AW / 2, typeof UI2 === 'undefined' ? 144 : won && typeof GoodLoot !== 'undefined' && GoodLoot.get(F).length ? (F.loreNew && F.loreNew.length ? 294 : 184) : 156);
+    uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won || (Run.s && (Run.s.duel || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : App.backTo === 'town' ? 'back to the Yard' : 'back to the map']].concat(!App.runKind && !F.qsAwayEnd ? [['R', won ? 'fight it again' : 'try again']] : []), AW / 2, typeof UI2 === 'undefined' ? 144 : won && typeof GoodLoot !== 'undefined' && GoodLoot.get(F).length ? (F.loreNew && F.loreNew.length ? 294 : 184 + (typeof NewBest !== 'undefined' && NewBest.get(F) ? 28 : 0)) : 156 + (won && typeof NewBest !== 'undefined' && NewBest.get(F) ? 28 : 0));
     // (v0.44.0) lore the archer learned in this fight: its name in her green, and what she makes of it
     if (won && F.loreNew && F.loreNew.length) LoreShow.draw(F);          // (2026-12-23: js/loreshow.js)
     UI.g.restore();

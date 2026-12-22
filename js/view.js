@@ -330,7 +330,7 @@ const View = {
 
   // Called every frame with the fight clock's exact time, after the engine has stepped.
   update(t) {
-    const F = this.F;
+    const F = this.F; Fx.fr++;
     // (2026-12-10, the balance runs: about 1 run in 8 an event about a benched fighter had no picture, View.of(u) was
     // undefined, and the throw left F.events uncleared, so it threw again every frame and the fight froze.) Each event
     // now fails on its own: its effect is lost, the fight goes on.
@@ -462,7 +462,9 @@ const View = {
     this.touched(t);
     this.nums = this.nums.filter(n => t < n.t0 + n.life);
     if (this.vis.length > F.units.length) this.vis = this.vis.filter((v, i) => i < F.units.length || !v.runner || t < v.run.t0 + v.run.dur);          // (v0.38.0) runners gone off the stage
-    this.lights = this.lights.filter(l => t < l.t0 + l.life);
+    // (2026-12-23: a light made afresh every frame, as such effects are: no more of them at once in slow motion or on a fast screen, see Fx.add)
+    for (const l of this.lights) if (l.fr == null) l.fr = Fx.fr;
+    this.lights = this.lights.filter(l => t < l.t0 + l.life && (l.life > 0.06 || Fx.fr - l.fr < Math.max(1, Math.round(l.life * 60))));
     // (v0.52.0) Kindle: a light in their colour round whoever is kindled, and motes rising off them, renewed a few times a second
     for (const v of this.vis) if (v.u && v.u.kindled && !v.u.down && KINDLE[v.u.kind] && (v.kinT === undefined || t >= v.kinT)) {
       const T = KINDLE[v.u.kind].tones; v.kinT = t + 0.14;
@@ -2112,6 +2114,9 @@ const View = {
       const k = (t - l.t0) / l.life, at = l.follow ? (l.dx != null ? { x: l.follow.x + l.dx, y: l.follow.y + Math.min(0, l.follow.lift || 0) - 28 } : this.bladeAt(l.follow)) : l;          // (dx: on their body, to one side: a rim from behind)
       return { x: at.x, y: at.y, r: l.r * (l.grow ? 0.4 + k * 0.6 : 1), col: l.col, a: l.a * (l.grow ? k : 1 - k) * dim };
     });
+    // (2026-12-23) lights on one spot add up only so far: three or four of them on one contact burnt whoever was hit away to white
+    for (const l of out) { let s = 0; for (const o of out) { const d = Math.hypot(o.x - l.x, o.y - l.y), R = Math.max(o.r, l.r) * 0.6; if (d < R) s += o.a * (1 - d / R); } l.k = s > 0.5 ? (0.5 + 0.25 * Math.min(1, s - 0.5)) / s : 1; }
+    for (const l of out) l.a *= l.k;
     // a braced hero glows faintly gold until his next turn
     for (const v of this.vis) if (v.u.brace && !v.u.down) out.push({ x: v.x, y: v.y - 20, r: 34, col: [255, 214, 140], a: 0.12 + 0.04 * Math.sin(t * 5) });
     lookGlows(this.vis, t, out);

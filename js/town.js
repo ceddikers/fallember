@@ -149,7 +149,7 @@ const Town = {
     // (2026-12-11) the user: "the gate menu should be party, destination, set out ... its a bit crowded with everyone
     // written". Party opens the fighter page (Tab there goes through everyone; a figure clicked opens that one),
     // Destination chooses where Set out goes and comes back here, Set out leaves.
-    if (m === 'gate') return [{ label: 'Party', party: true, act: () => { Sfx.play('ui'); Bank.who = this.figAt() || 'hero'; this.open('kit'); } }]
+    if (m === 'gate') return [{ label: 'Party', party: true, act: () => { Sfx.play('ui'); Bank.who = this.figAt() || (typeof Ups !== 'undefined' && Ups.waiting()[0]) || 'hero'; this.open('kit'); } }]
       .concat(this.dests().length > 1 ? [{ label: 'Destination', go: true, dest: true, act: () => { Sfx.play('ui'); this.open('dest'); const D = this.goDest; this.sel = D ? Math.max(0, this.dests().findIndex(q => q.id === D.id)) : this.dests().length - 1; } }] : [])
       .concat([{ label: 'Set out', go: true, area: this.goArea(), act: () => { const D = this.goDest; Sfx.play('ui'); Bank.who = 'hero'; App.area = D ? D.area : this.goArea(); App.pickAct = D ? D.id : null; App.seed = Bank.runs + 1; areaViewThen(App.area, () => Run.start(App.seed)); } }]);
     if (m === 'dest') return this.dests().map(D => ({ label: D.label, text: D.text, dest: D.id, act: () => { Sfx.play('ui'); this.goDest = D; this.backing = true; this.open('gate'); this.sel = this.rows().length - 1; } }));
@@ -310,7 +310,7 @@ const Town = {
   drawGate(open, selT) {
     const rows = this.rows(), r = rows[this.sel] || {}, two = rows.some(q => q.area === 2);
     const items = rows.map(q => {
-      if (q.party) return { k: 'PARTY', tag: (1 + partyOf().length) + (partyOf().length ? ' FIGHTERS' : ' FIGHTER') };
+      if (q.party) return { k: 'PARTY', tag: typeof Ups !== 'undefined' && Ups.waiting().length ? 'NEW UPGRADES' : (1 + partyOf().length) + (partyOf().length ? ' FIGHTERS' : ' FIGHTER') };
       if (q.dest) return { k: 'DESTINATION', tag: this.goDest ? 'CHOSEN' : this.dests().length + ' ACTS' };
       if (this.goDest) return { k: 'SET OUT', tag: 'AREA ' + this.goDest.area + ' · ACT ' + ((this.goDest.id - 1) % 3 + 1) };
       // (v0.86.1) where Set out goes: the furthest act reached in that area (Destination picks another)
@@ -332,9 +332,10 @@ const Town = {
         uiText(KITS[kind].name.toUpperCase(), x, y, { color: on ? '#ffffff' : HOT[2], track: 1 });
         uiText('LV ' + Levels.level(kind), x + 64, y, { color: on ? HY.cream : HY.dim });
         if (w) this.pieceName(w.id, w.lv, x + 100, y, on); else uiText('no weapon', x + 100, y, { color: HY.faint });
+        if (typeof Ups !== 'undefined' && Ups.owed(kind).length) uiText('PICK UPGRADE', x + tw - 4, y, { color: Math.sin(UIK.t * 5) > -0.3 ? '#ffb84a' : HY.gold, align: 'right', track: 1 });          // (plan 70)
         y += 15;
       }
-      uiWrap('Space opens their gear and skills. Tab there goes to the next one.', x, Math.max(y + 4, 176), tw, { color: HY.dim });
+      uiWrap(typeof Ups !== 'undefined' && Ups.waiting().length ? 'Someone has an upgrade to pick. Space opens their page.' : 'Space opens their gear and skills. Tab there goes to the next one.', x, Math.max(y + 4, 176), tw, { color: HY.dim });
     } else if (r.face) {
       const kind = r.face;
       TK.head(KITS[kind].name.toUpperCase(), x, y); y += 13;
@@ -457,7 +458,7 @@ const Town = {
     if (m === 'kit') items = rows.map(r => r.slot ? { k: (r.slot === 'weapon' ? WEAPON_NAME[Bank.who] : SLOT_NAME[r.slot]).toUpperCase(), tag: r.piece ? gearName(r.piece) : 'nothing equipped' }
       : r.artsRow ? { k: 'SKILLS', tag: Fresh.any('art.') ? 'NEW' : artsOf(Bank.who).skills.length + ' equipped' }
       : { k: 'ULTIMATE CHARGE', tag: OD_MODES[odModeOf(Bank.who)].name });
-    else items = rows.map(r => ({ k: r.label.toUpperCase(), tag: r.label === 'Craft' && Fresh.keys().some(k => k.startsWith('print.') && Fresh.is(k) && (GEAR[k.slice(6)].slot === 'charm') === (m === 'stall')) ? 'NEW' : '' }));          // (v0.86.0)
+    else items = rows.map(r => ({ k: r.label.toUpperCase(), tag: r.party && typeof Ups !== 'undefined' && Ups.waiting().length ? 'PICK AN UPGRADE' : r.label === 'Craft' && Fresh.keys().some(k => k.startsWith('print.') && Fresh.is(k) && (GEAR[k.slice(6)].slot === 'charm') === (m === 'stall')) ? 'NEW' : '' }));          // (v0.86.0)
     // the fighter being outfitted, standing under their list
     if (m === 'kit') { const nm = `full.${Bank.who}.stand`, im = pic(nm, 1); if (im) { const k = back(open - 0.2, 0.3); posed(UI.g, nm, 1, Math.round(206 - im.width / 2 - (1 - k) * 60), 320 - im.height, {}); } }
     TK.cmd(items, { x: 22, y: 70, step: 38, stag: 8, slope: -0.05, side: 1, n: 2, n2: m === 'kit' ? 2 : 3, minW: 190, maxW: 286 }, this.sel, selT, open);

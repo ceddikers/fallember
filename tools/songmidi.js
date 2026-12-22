@@ -1,7 +1,8 @@
 // A song as a performance another orchestra can play (2026-12-22):   node tools/songmidi.js until            renders/until.mid and renders/until.score.json
 // One track an instrument, everything at the time it really sounds (a tick is a thousandth of a second, so the speeding up and slowing down is in the notes).
 // How loud a line is as it goes is written as controller 1 (dynamics, what sample libraries call the mod wheel). An instrument that has a tune and also held
-// chords gets two tracks (vla and vla-pad), as each needs a loudness of its own.
+// chords gets a track for each (vla, vla-pad, and vla-run for
+// strings rocking under a tune), as each needs a loudness of its own. Where the violins play two notes at once the lower one goes to the second violins (vln2).
 const fs = require('fs'), vm = require('vm'), path = require('path'), ROOT = path.join(__dirname, '..'), id = process.argv[2], OUT = path.join(ROOT, 'renders');
 if (!id) { console.log('which song? node tools/songmidi.js until'); process.exit(1); }
 const FILES = [...fs.readFileSync(ROOT + '/index.html', 'utf8').matchAll(/src="(js\/songs\/[\w-]+\.js)/g)].map(m => m[1]), own = `js/songs/${id}.js`;
@@ -11,7 +12,7 @@ vm.runInContext(['js/score.js', ...FILES].map(f => fs.readFileSync(ROOT + '/' + 
 const { SONGS, Score } = C.window, S = SONGS[id]; if (!S) { console.log('no song', id); process.exit(1); }
 const K = Score.compiled(id), sx = 15 / S.bpm, tracks = {};
 for (const e of K.ev) {
-  const key = e.inst + (e.soft && e.m != null ? '-pad' : ''), v = e.v, a = e.o.arc, lv = a ? a.map(x => x * v) : e.swell > 0 ? [v * 0.35, v * 0.75, v] : e.swell < 0 ? [v, v * 0.7, v * 0.3] : [v, v, v];
+  const key = e.inst + (e.m == null ? '' : e.o.under ? '-run' : e.soft ? '-pad' : e.inst === 'vln' && K.ev.some(q => q.inst === 'vln' && q.m > e.m && Math.abs(q.t - e.t) < 0.05) ? '2' : ''), v = e.v, a = e.o.arc, lv = a ? a.map(x => x * v) : e.swell > 0 ? [v * 0.35, v * 0.75, v] : e.swell < 0 ? [v, v * 0.7, v * 0.3] : [v, v, v];
   (tracks[key] = tracks[key] || []).push({ t: +(e.t * sx + (e.o.late || 0)).toFixed(4), len: +(e.len * sx).toFixed(4), m: e.m, k: e.k, rate: e.o.rate, v: +v.toFixed(3), lv: lv.map(x => +x.toFixed(3)), leg: e.o.leg != null });
 }
 const total = K.total * sx;

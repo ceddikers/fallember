@@ -10,9 +10,12 @@
 
 const BoonPop = {
   pops: [],          // { id, u, t0, named }
+  own: {},           // (outside a run: what has shown its name)
+  name: id => (id.startsWith('up.') ? UPGRADES[id.slice(3)].name : BOONS[id].name),
   flash: {},         // a counter that just fired: key -> fight time
   // the run's boon holding this mod, for this fighter (or the party's)
   find(key, u) {
+    if (key.startsWith('up') && u && typeof upOfMod === 'function') { const id = upOfMod(key, u.kind); if (id) return 'up.' + id; }          // (plan 70) a level upgrade: theirs, run or not
     if (typeof Run === 'undefined' || !Run.s || !Run.s.boons || App.runKind === 'lesson') return null;
     for (const e of Run.s.boons) {
       const id = boonId(e), B = BOONS[id], who = boonWho(e);
@@ -23,7 +26,7 @@ const BoonPop = {
   },
   on(V, e) {
     const id = this.find(e.key, e.unit); if (!id || e.key === 'coinFlip') return;          // (Six-Shot's coin says its own name as it lands: js/gunman.js)
-    const S = Run.s, C = S.boonFired = S.boonFired || {}; C[id] = (C[id] || 0) + 1;
+    const S = Run.s || this.own, C = S.boonFired = S.boonFired || {}; C[id] = (C[id] || 0) + 1;
     // a boon that fires as the fight starts waits for the intro to end
     const F = V.F, t0 = Math.max(e.t, F && F.intro ? F.intro.end + 0.2 : 0);
     // the same boon on the same one, close together, makes one pop
@@ -40,6 +43,8 @@ const BoonPop = {
     const x = hs.reduce((n, q) => n + (V.of(q) ? V.of(q).x : q.x), 0) / hs.length, top = Math.min(...hs.map(q => q.y - ((ART[artOf(q.kind)] || {}).tall || 60)));
     return View.toUI(x, top - 14);
   },
+  // (plan 70) a close-up hides the pops: an upgrade that still has its name to show waits for it to end
+  wait(t) { let n = 0; for (const p of this.pops) if (p.named && p.id.startsWith('up.')) p.t0 = Math.max(p.t0, t + 0.05 + n++ * 0.22); },
   draw(t) {
     const V = View, F = V.F; if (!F) return;
     this.pops = this.pops.filter(p => t < p.t0 + 1.4);
@@ -49,7 +54,7 @@ const BoonPop = {
       const g = UI.g; g.save(); g.globalAlpha = a;
       const pop = k < 0.1 ? 1 + (0.1 - k) * 4 : 1;
       boonIconDraw(p.id, x - 11, y - 11 - Math.round((pop - 1) * 6), { on: k < 0.25 });
-      if (p.named) { const nm = BOONS[p.id].name.toUpperCase(), nw = uiTextW(nm, { track: 1 }) + 14; slab(UI.g, Math.round(x - nw / 2), y + 13, nw, 12, 4, 'rgba(18,13,14,0.88)'); UI.g.fillStyle = HOT[3]; UI.g.fillRect(Math.round(x - nw / 2 + 4), y + 13, nw - 4, 1); uiText(nm, x, y + 22, { color: BOONS[p.id].tier >= 3 ? '#ffd27a' : HY.cream, edge: 'line', align: 'center', track: 1 }); }
+      if (p.named) { const nm = this.name(p.id).toUpperCase(), nw = uiTextW(nm, { track: 1 }) + 14; slab(UI.g, Math.round(x - nw / 2), y + 13, nw, 12, 4, 'rgba(18,13,14,0.88)'); UI.g.fillStyle = HOT[3]; UI.g.fillRect(Math.round(x - nw / 2 + 4), y + 13, nw - 4, 1); uiText(nm, x, y + 22, { color: BOONS[p.id] && BOONS[p.id].tier >= 3 ? '#ffd27a' : HY.cream, edge: 'line', align: 'center', track: 1 }); }
       g.restore();
     }
     this.drawCounters(t);
@@ -96,6 +101,22 @@ const BoonPop = {
         const a = SigFx.body(V, e.from);
         Fx.kind('sgComet', { x0: a.x, y0: a.y, x1: c.x, y1: c.y, h: 20, tones: SG_FIRE.slice(1), size: 2, fly: 1, life: 0.25, t0: t + 0.1, seed: Math.round(t * 89) & 1023, trail: 0.7 });
         Fx.ring({ x: c.x, y: c.y, t0: t + 0.35, r0: 3, r1: 16, life: 0.3, tones: [SG_FIRE[4], SG_FIRE[3], SG_FIRE[2]] });
+      } else if (e.kind === 'upPop') {
+        // (plan 70, Popping Ward) her ward bursts at the one who broke it
+        const a = SigFx.body(V, e.from), T = ['#0f3a4a', '#2a7a94', '#58c0dc', '#b8ecff', '#ffffff'];
+        Fx.ring({ x: a.x, y: a.y, t0: t, r0: 6, r1: 34, life: 0.3, tones: [T[4], T[3], T[2]] });
+        Fx.kind('sgComet', { x0: a.x, y0: a.y, x1: c.x, y1: c.y, h: 14, tones: T, size: 2.2, fly: 1, life: 0.22, t0: t + 0.05, seed: Math.round(t * 83) & 1023, trail: 0.7 });
+        V.lights.push({ x: c.x, y: c.y, r: 40, col: [120, 210, 255], a: 0.4, t0: t + 0.27, life: 0.3 });
+        SigFx.struck(V, { unit: u, dmg: e.dmg, killed: u.down }, t + 0.27, e.from, 'good', -1);
+        Sfx.play('flare', d(0.05));
+      } else if (e.kind === 'upMask' || e.kind === 'upNotYet') {
+        // (plan 70, Second Mask, Not Done Yet) still up, at 1 HP: a hard flash and a ring in their own colour
+        const T = e.kind === 'upMask' ? ['#5a1420', '#c03048', '#ff7a8a', '#ffffff'] : ['#6a4a10', '#d8a030', '#ffe08a', '#ffffff'];
+        Fx.ring({ x: c.x, y: c.y, t0: t, r0: 4, r1: 46, life: 0.45, tones: [T[3], T[2], T[1]] });
+        Fx.ring({ x: c.x, y: c.y, t0: t + 0.08, r0: 2, r1: 28, life: 0.4, tones: [T[3], T[1], T[0]] });
+        V.lights.push({ x: c.x, y: c.y, r: 70, col: e.kind === 'upMask' ? [255, 110, 130] : [255, 220, 130], a: 0.5, t0: t, life: 0.5 });
+        const B = (Run.s || BoonPop.own || {}).boonFired || {}; if ((B[e.kind === 'upMask' ? 'up.secondMask' : 'up.notDoneYet'] || 0) >= 3) V.num(u, null, 0, 'STILL UP', 'word', t + 0.1);          // (while the upgrade still shows its name there, that says it)
+        Sfx.play('bellHit', d(0));
       }
       return;
     }
@@ -144,7 +165,9 @@ const BoonPop = {
   View.reset = function (F) { BoonPop.pops = []; BoonPop.flash = {}; BoonPop.whelpT = null; return reset.call(this, F); };
   // (drawn with the damage numbers: the screen's own layer, over the stage)
   const nd = Nums.draw;
-  Nums.draw = function (t, o) { const r = nd.call(this, t, o); if (App.screen === 'fight' && !(o && o.hidden)) { try { BoonPop.draw(t); } catch (err) { console.error(err); } } return r; };
+  Nums.draw = function (t, o) { const r = nd.call(this, t, o); if (App.screen === 'fight' && !(o && o.hidden)) { try { BoonPop.draw(t); } catch (err) { console.error(err); } }
+    else if (App.screen === 'fight') BoonPop.wait(t);
+    return r; };
 })();
 // (Gold Tooth) gold from the road's events doubled too
 if (typeof RE !== 'undefined') { const g0 = RE.gold; RE.gold = function (s, n) { return g0.call(this, s, n > 0 && Run.runMod('goldMore') >= 1 ? n * 2 : n); }; }

@@ -1489,7 +1489,7 @@ const Menu = {
     let one = 0, all = 0;
     for (const b0 of m.blows) {
       const b = echo && b0.twist && b0.twist[echo] ? Object.assign({}, b0, b0.twist[echo]) : b0;
-      if (b.push) one += b.push.clean || 0;
+      if (b.push) one += b.push.clean || 0; else if (b.study) one += modsOf(F, u).upStudy || 0;
       if (b.pushAll) all += b.pushAll;
       if (echo === 'water' && b.lance && b.input === 'auto') one += ECHO_FREEZE;
     }
@@ -1499,7 +1499,7 @@ const Menu = {
     return out.filter(r => r[1] > 0);
   },
   // what can be aimed at: the enemies, or the party for a move that aims at allies (a mend)
-  foes() { if (this.pick && this.pick.item && this.mode === 'target') return App.F.units.filter(u => u.side === 'hero' && pouchFits(this.pick.item, u)).sort((a, b) => a.x - b.x || a.y - b.y); return App.F.living(this.pick && this.pick.move && this.pick.move.ally && this.mode === 'target' ? 'hero' : 'enemy').slice().sort((a, b) => a.x - b.x || a.y - b.y); },
+  foes() { if (this.pick && this.pick.item && this.mode === 'target') return App.F.units.filter(u => u.side === 'hero' && pouchFits(this.pick.item, u)).sort((a, b) => a.x - b.x || a.y - b.y); return App.F.living(this.pick && this.pick.move && this.pick.move.ally && this.mode === 'target' ? 'hero' : 'enemy').slice().filter(h => !(this.mode === 'target' && this.pick && this.pick.move && this.pick.move.resCost && App.F.turn && h.side === 'hero' && !this.pick.move.party && App.F.turn.chime < App.F.resOf(this.pick.move, App.F.turn, h))).sort((a, b) => a.x - b.x || a.y - b.y); },          // (plan 70, Emergency Song: with too little Resonance, only those it is free on)
   // how far the menu stands above the party's panel
   // (v0.83.0) how far the menu sits above its usual place: so its foot clears the top of the party's slab by 6 (it
   // guessed 16 a fighter, while their slab grows 25 a row, and ran into it with three on the field)
@@ -1552,7 +1552,7 @@ const Menu = {
     if (u && u.bare && m.markBuild) return false;                            // (v0.27.0) unmasked: no Marks
     if (u && c.cmd !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return false;          // (v0.31.0) Silence
     if (u && c.cmd !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return false;          // (plan 18, stranger) Smother
-    if (m.resCost && (!u || u.chime < m.resCost)) return false;               // (v0.27.0) her heals spend Resonance
+    if (m.resCost && (!u || (u.chime < App.F.resOf(m, u) && !App.F.living('hero').some(h => u.chime >= App.F.resOf(m, u, h))))) return false;               // (v0.27.0) her heals spend Resonance
     if (m.ult && u) return fightUltReady(App.F, u);          // (v0.62.0) its own gauge
     return !m.cost || App.F.costOf(m) <= (u ? u.focus : 0);
   },
@@ -1569,7 +1569,7 @@ const Menu = {
     if (u.bare && m.markBuild) return 'Unmasked: no new Marks right now';
     if (c.id !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return 'Silenced: no spells or songs right now';
     if (c.id !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return 'Smothered: no fire skills right now';
-    if (m.resCost && u.chime < m.resCost) return `Needs ${m.resCost} Resonance (you have ${u.chime}). Her songs build it`;
+    if (m.resCost && u.chime < App.F.resOf(m, u)) return `Needs ${App.F.resOf(m, u)} Resonance (you have ${u.chime}). Her songs build it`;
     if (m.ult && App.F.odOn) return 'Not ready: its ring is at ' + Math.floor(u.od) + '%. ' + OD_MODES[u.odMode].name + ': ' + OD_MODES[u.odMode].short;          // (v0.62.0)
     const cost = App.F.costOf(m);
     if (cost > u.focus) return `Needs ${cost} Focus (you have ${u.focus}). Clean presses and clean blocks earn it`;
@@ -1754,7 +1754,8 @@ const Menu = {
     // (a mend: what it restores; a spell's beats land nothing)
     // (a ward: how much each shell takes; Quicken gives no number)
     if (m.ally) { const b = m.blows[m.blows.length - 1], h = k => Math.min(b.ward ? 1e9 : u.hpMax - u.hp, Math.round((b.heal || b.ward || 0) * me.st.mag * DMG_K * (m.cost ? M.skillMul : 1) * k)); return [h(1 - SPREAD), h(1 + SPREAD)]; }
-    const sum = k => (m.blows || []).reduce((n, b) => n + (b.beat ? 0 : fightDamage(me, u, b, m, mul * k, F.K)), 0);
+    const own = typeof upPredict === 'function' ? upPredict(F, me, u, m) : 1;          // (plan 70) their upgrades
+    const sum = k => (m.blows || []).reduce((n, b) => n + (b.beat ? 0 : fightDamage(me, u, b, m, mul * k * own, F.K)), 0);
     return [sum(1 - SPREAD), sum(1 + SPREAD)];
   },
   // A move's card (v0.8.0, plan 04 section 2): what each blow scales on, its element and speed class,
@@ -1771,7 +1772,7 @@ const Menu = {
     const tags = [(m.blows || []).length ? '' : 'NO ATTACK', m.self ? 'SELF' : m.party ? 'WHOLE PARTY' : m.ally ? 'ALLY' : '', m.all ? 'EVERY ENEMY' : '', m.el ? m.el.toUpperCase() : ''].filter(Boolean).join('  ·  ');
     // (2026-12-12) her Echoes get a line each under the note (magefx.js echoLines), lit when she holds the one it consumes
     const u = App.F && App.F.turn;
-    return { scale, tags, note: m === MOVES.brace ? `Half damage until your next turn. +${BRACE_FOCUS} Focus.` : m.note || '', echo: echoLines(m, (u && u.echoes) || []) };
+    return { scale, tags, up: u && typeof upLines === 'function' ? upLines(u.kind, m) : [], note: m === MOVES.brace ? `Half damage until your next turn. +${BRACE_FOCUS} Focus.` : m.note || '', echo: echoLines(m, (u && u.echoes) || []) };
   },
   // (v0.83.0) the card also carries the chosen row's description (hint), which used to sit bottom-centre, far from
   // the menu being read; a row with no move (Items, More, Back) gets a card with its description alone
@@ -1779,7 +1780,7 @@ const Menu = {
     const c = m ? this.card(m) : null, ro = m && m.who === 'duelist' && !m.ult && typeof markRole === 'function' ? markRole(m) : '', sc = m && m.hint ? scaleStat(m) : '', head = !!(c && (c.tags || ro || sc)), o = { color: HY.cream }, on = { color: HY.gold };
     // (v0.28.1) the user: "I don't want it to say the damage formula": the card keeps its tags and what it does
     const A = hint ? uiWrapLines(hint, w - 20, o) : [], B = c && c.note ? uiWrapLines(c.note, w - 20, on) : [];
-    const E = (c ? c.echo : []).flatMap(e => { const L = uiWrapLines(e.s, w - 20 - (e.tag ? uiTextW(e.tag) + 10 : 0), o); return L.map((s, i) => ({ s, on: e.on, in: i ? 8 : 0, tag: i === L.length - 1 ? e.tag : '' })); });
+    const E = (c ? (c.up || []).concat(c.echo) : []).flatMap(e => { const L = uiWrapLines(e.s, w - 20 - (e.tag ? uiTextW(e.tag) + 10 : 0), o); return L.map((s, i) => ({ s, on: e.on, in: i ? 8 : 0, tag: i === L.length - 1 ? e.tag : '' })); });
     const n = (head ? 1 : 0) + A.length + B.length + E.length;
     if (!n) return;
     const h = 8 + n * 11;
@@ -1857,7 +1858,7 @@ const Menu = {
       }
       // (v0.27.0) what it spends of her Resonance, as amber diamonds
       if (r.move && r.move.resCost) {
-        const n = r.move.resCost, have = App.F.turn ? App.F.turn.chime : 0, cx = b.x + b.w - 14 - (n - 1) * 7 + dx;
+        const n = App.F.resOf(r.move), have = App.F.turn ? App.F.turn.chime : 0, cx = b.x + b.w - 14 - (n - 1) * 7 + dx;
         for (let k = 0; k < n; k++) gaugeDiamond(cx + k * 7, y + 6, k < have ? PFX.healer : null, false);
         if (have < n) uiText(`NEED ${n}`, cx - 6, y + 10, { color: '#e8503a', align: 'right' });
       }

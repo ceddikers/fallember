@@ -181,7 +181,7 @@
   // ---------------------------------------------------------------- the rules: a pot with its parts named, five steps, four suits
   const Rules = {
     from: 'tpTitle', key(code) { if (code === 'Escape' || code === 'Enter' || code === 'Space') Proto.go(this.from, null, 'wipe'); else if (/^Arrow(Up|Down)/.test(code) && list.rules) list.rules.y = clamp(list.rules.y + (code === 'ArrowUp' ? -40 : 40), 0, list.rules.max); },
-    STEPS: ['Play 1 card into any pot. Each pot holds 3 of your cards.', 'Each card you play adds 1 chip to its pot.', 'Losing a pot? You can FOLD it. You get your cards back. They get the chips.', 'Finished? STAND. You get no more turns. The first to stand gets 1 chip.', 'When you have both stood, the bigger total wins each pot. Most chips wins the game!'],
+    STEPS: ['Drag 1 card into any pot. Each pot holds 3 of your cards.', 'Each card you play adds 1 chip to its pot.', 'Losing a pot? You can FOLD it. You get your cards back. They get the chips.', 'Finished? STAND. You get no more turns. The first to stand gets 1 chip.', 'When you have both stood, the bigger total wins each pot. Most chips wins the game!'],
     // a pot, with what each part is
     pot(x, y, w) { const g = G0(), pw = 62, h = 176, tx = x + pw + 14, row = (yy, a, b, col) => { g.fillStyle = col; g.fillRect(x + pw + 1, yy, 9, 1); uiText(a, tx, yy + 1, { color: col }); if (b) uiWrap(b, tx, yy + 11, w - pw - 18, { color: HY.dim }, 9); };
       slab(g, x + 3, y + 3, pw, h, 0, SHADE); g.fillStyle = '#4a3222'; g.fillRect(x, y, pw, h); g.fillStyle = '#123c26'; g.fillRect(x + 3, y + 3, pw - 6, h - 6); card(g, { id: 's4' }, x + 9, y + 7); card(g, { id: 'l4', v: 5 }, x + 9, y + h - CH - 7); const my = y + h / 2; g.fillStyle = SLAB; g.fillRect(x + 8, my - 24, 46, 12); g.fillRect(x + 8, my + 11, 46, 12); uiText('THEM', x + 11, my - 15, { color: HY.dim }); num(g, 4, x + 51, my - 23, 1, STILL, { align: 'right' }); uiText('YOU', x + 11, my + 20, { color: HOT[1] }); num(g, 5, x + 51, my + 12, 1, HOT[0], { align: 'right' }); num(g, 4, x + 18, my - 10, 2, CREAM, { align: 'center' }); uiText('chips', x + 29, my + 3, { color: '#b8d8c0' });
@@ -213,7 +213,9 @@
     const draw = Proto.draw; const present0 = uiEnd; uiEnd = () => { present0(); if (U.Peek) U.peek(); }; Proto.swap('tpTitle');
     let last = performance.now(); SCORE.packs = '../music/packs/';
     const tune = () => { const ac = Sfx.ac; if (!ac) return; if (tune.ac !== ac) { tune.ac = ac; tune.out = ac.createGain(); tune.out.gain.value = 0.7; tune.out.connect(ac.destination); } Score.want(TP.music && !Score.failed && SONGS[TP.song] ? TP.song : null, ac, tune.out); Score.update(); };
-    const loop = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; P.step(dt); U.lists.length = 0; Proto.step(dt); draw.call(Proto); try { tune(); } catch (e) { console.warn('music', e); TP.music = false; } requestAnimationFrame(loop); };
+    // the song waits while the page is hidden, and goes on from the same note (no frames run then, so its notes would all come at once on the way back)
+    document.addEventListener('visibilitychange', () => { const ac = Sfx.ac; if (ac) { if (document.hidden) ac.suspend(); else ac.resume(); } });
+    const loop = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; P.step(dt); U.lists.length = 0; Proto.step(dt); draw.call(Proto); { const h = U.Drag ? null : hitAt(Mouse.x, Mouse.y); if (U.Drag) c.style.cursor = 'grabbing'; else if (h && h.drag) c.style.cursor = 'grab'; else if (h && h.id === 'away') c.style.cursor = 'default'; } try { tune(); } catch (e) { console.warn('music', e); TP.music = false; } requestAnimationFrame(loop); };
     requestAnimationFrame(loop); c.focus();
   });
 })();

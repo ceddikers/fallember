@@ -857,7 +857,7 @@ const MENU2 = {
     if (r.ult) tag = F.odOn && u ? (ok ? 'READY' : Math.floor(u.od) + '%') : rc + ' FOCUS';
     else if (r.move && typeof cqLocked === 'function' && cqLocked(u, r.id)) tag = 'TAKEN';          // (plan 45) the Collector has it
     else if (rc) tag = ok ? rc + ' FOCUS' : 'NEED ' + rc;
-    else if (r.move && r.move.resCost) tag = ok ? r.move.resCost + ' RESONANCE' : 'NEED ' + r.move.resCost;
+    else if (r.move && r.move.resCost) { const n = F.resOf(r.move); tag = !ok ? 'NEED ' + n : u && u.chime < n ? 'FREE IF LOW' : n ? n + ' RESONANCE' : 'FREE'; }          // (plan 70, Emergency Song: only on an ally low enough)
     if (r.from && !r.locked) tag = LORE[r.from].name.toUpperCase() + (tag ? '   ' + tag : '');
     // (2026-12-15, the user: "i think these should have something denoting whether is adds or procs marks") Simon's moves
     // say whether they lay Marks, spend them, or both
@@ -949,7 +949,7 @@ Menu.rowAt = function (x, y) {
     if (u) txt(g, (u.kind === 'hero' ? KITS.hero.name : u.name).toUpperCase(), 14 + deny, at.y - 27, 1, HOT[1], { outline: INK, shear: -0.08 });
     // their Focus beside it, so the menu can be read without looking across to their plate
     const lw = this.mode === 'lore' ? 84 + uiTextW('LORE  ·  ' + this.lore().length + ' learned') + 10 : 14 + bigText(u ? ((u.kind === 'hero' ? KITS.hero.name : u.name).toUpperCase()) : '', 1, HOT[1], { outline: INK, shear: -0.08 }).tw + 8, pm = rows[sel] && rows[sel].move;
-    const fx = u ? menuFocus(F, u, lw + deny, at.y - 27, t, pm && pm.cost ? F.costOf(pm) : 0, (pm && pm.resCost) || 0) : 0;
+    const fx = u ? menuFocus(F, u, lw + deny, at.y - 27, t, pm && pm.cost ? F.costOf(pm) : 0, (pm && pm.resCost && F.resOf(pm)) || 0) : 0;
     // what the chosen one costs, after it: its blade keeps clear of the party, so the note isn't on it (left out where it would
     // run over one of them: the card says it too)
     if (u && this.mode !== 'main' && this.mode !== 'lore' && K[sel] && K[sel].tag && fx + 8 + uiTextW(K[sel].tag) <= MENU2.clear(at.y - 27, at.y - 14) + 6) uiText(K[sel].tag, fx + 8, at.y - 17, { color: K[sel].dim ? '#ff8a7a' : HY.gold, edge: 'line' });

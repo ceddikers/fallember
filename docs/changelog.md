@@ -4,6 +4,31 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="area4-plan-2026-12-23"></a>
+## Area 4 planned, and three secret bosses for it (2026-12-23)
+
+The user: "develop a plan to make 3 new, all new, secret bosses ... if area 4 isnt planned yet, do that first! IN DEPTH!" Plans and drawings only. Nothing in the game changed.
+
+- **Area 4** (docs/plan/71-area-4.md): the other side of the wound, act by act, with its enemies, bosses, scenes, ending and what has to be built. Four decisions are the user's
+- **Three secret bosses** (docs/plan/72-the-far-secret-bosses.md): the Climber, the Juggler and the Tailor, with every move, their timing, second halves, ultimates, how you meet them and what they give
+- **Nine looks** to pick from (docs/look/foes/area4/), made with `python tools/mkfar.py`
+- **Next**: a look for each, then the Juggler's plain test with shapes and no body
+
+
+<a id="level-stats-2026-12-22"></a>
+## Level-ups: only stats they use, every wheel pick worth it, and "SCALES WITH" on moves (2026-12-22)
+
+The user, on a list of five changes: "true ok remove magic from non magic users and remove str from non str users (some may use both so keep) so maybe you can add a 'scales with ___ stat'". The look of the screen and the wheel are the same.
+
+- **Unused stats are gone** (LV_OFF in js/levels.js): MAG for Simon, STR for Sophie and Celestia. They don't rise, can't be picked and aren't shown on the level-up, gear, forge or run screens. Their growth went to HP and DEF. Ash and Tess keep both. A charm with a stat the fighter can't use says so. MAG or STR a save already gained there did nothing before and does nothing now
+- **SCALES WITH STR / MAG / STR + MAG** at the top right of every move card, on the Skills screen and on a new skill. It is worked out from the move itself (scaleStat). A move no stat changes has no label
+- **The wheel**: each number counts 3 for DEF and RES (was 1), and 2 for CRIT (was 1) with 4 CRIT DMG on top. In bot fights against four bosses, picking DEF went from about 66% won to about 79%, and CRIT from about 57% to about 64% and as fast as the main stat (12 to 14 fights each, so a rough guide). RES only helps against magic
+- **It says what each stat does** at the bottom while you pick, and it starts on the stat they hit with
+- **GOOD, GREAT, PERFECT** go by points gained against what that fighter usually gains, not by how many stats rose. GOOD is about 1 level in 3 (was 2 in 3), GREAT about 1 in 6, PERFECT 1 to 4 in 100 and needs every stat up. The plain one says "3 STATS UP", not "+3 STATS"
+- The level lessons and Glossary match, with a new Glossary page, Stats
+- **Next**: docs/plan/70-upgrades-every-5-levels.md, waiting for the user
+
+
 <a id="no-speed-word-2026-12-22"></a>
 ## No speed word on the fight cards (2026-12-22)
 
@@ -135,6 +160,29 @@ The user: "do a check to make sure all animations look and do what theyre suppos
 - **Camera:** a fighter high up or far off stays sharp. The Ember Smith's and the Tall Warden's close shots keep the ones they hit on the screen. The camera stays in until the last enemy is down.
 - **Fields:** the Tide Court's floor and Sunfall's sky no longer burn to white.
 - **Small ones:** the Sweeper's heap could crash the picture with more than 5 HP; twelve moves had a broken number in a pose.
+
+<a id="three-pots-feel-2026-12-23"></a>
+## Three Pots: loose cards and better feel (2026-12-23)
+
+The user: "i dont want it to lock in place, but just let me drop it on the slots and it can move itself over to it if i were to drop in the middle of a pot, can you do that? give the game good feel. overall." Verdict pending. The beta only (tools/threepots.html).
+
+- **A held card stays loose.** Drop it anywhere in a pot and it flies to its place by itself.
+- **It lands, then things happen:** the thump, each cut and gain, the chips, the totals, one after another.
+- **Everything moves with weight:** the hand, the pots, folded cards, thrown chips, the buttons, and the count at the end.
+- **Sounds:** cards, chips and standing had been silent on this page. They have sounds now.
+- **Details:** docs/plan/68-three-pots.md, last section.
+
+<a id="three-pots-drag-2026-12-22"></a>
+## Three Pots: drag a card to see what it will do (2026-12-22)
+
+The user: "i want cards to be able to be dragged to their spots if possible and ONLY when a card is dragged to its location, it should show how it'd change on the field. currently clicking a card and seeing all 3 fields change is a bit confusing." Verdict pending. The beta only (tools/threepots.html).
+
+- **Drag a card onto a pot to play it.** Clicking a card, then a pot, still works.
+- **Choosing a card changes no numbers.** Hold it over a pot and only then the change shows: on each card it would touch, and in the totals (3 ▸ 6).
+- **Other pots stay still** unless the card really reaches them.
+- **Let go elsewhere** and it glides back to your hand.
+- **FOLD hides while a card is chosen,** because on a phone it caught taps meant for the pot.
+- **Details:** docs/plan/68-three-pots.md, last section.
 
 <a id="three-pots-line-2026-12-22"></a>
 ## Three Pots: what happened, in pictures (2026-12-22)

@@ -575,7 +575,7 @@ const View = {
     if (!a || !a.actor || a.actor.side !== 'hero' || a.move.pair || a.move.scene || Settings.motion === 'reduced') return c;
     const av = this.of(a.actor);
     if (!av || av.fallT != null) return c;
-    const b = a.blows && a.blows[Math.min(a.bi, a.blows.length - 1)], tv = this.of((b && b.tgt) || a.target);
+    const b = a.blows && a.blows[Math.min(a.bi, a.blows.length - 1)], tg = (b && b.tgt) || a.target, tv = tg && this.of(tg);          // (2026-12-23: Brace has no target, and this stopped the picture for as long as it lasted)
     const xs = [av.x - 22, av.x + 22];
     // (the one struck only once they are at it: a close shot on them alone, charging a key string, stays close)
     if (tv && tv !== av && tv.u.side !== 'hero' && Math.abs(tv.x - av.x) < 110 && !(tv.u.down && tv.fallT != null && F.t > tv.fallT + this.fallLen(tv))) xs.push(tv.x - 26, tv.x + 26);

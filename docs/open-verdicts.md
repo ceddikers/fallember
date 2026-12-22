@@ -3,6 +3,13 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## Area 4 and its three secret bosses (2026-12-23)
+
+- Area 4, the four decisions (docs/plan/71-area-4.md, section 13): a drained sea with a harbour town; the giant as a harbour worker pulling people up by hand; his sister solid and along for the whole area; the ending, where they jump and she goes up past him.
+- A look for each secret boss: `climber-looks.png`, `juggler-looks.png` and `tailor-looks.png` in docs/look/foes/area4/. Claude's picks are B, B and B.
+- Is the Tailor the one who cut the sky? (docs/plan/72-the-far-secret-bosses.md, section 4)
+- Their movesets (plan 72, sections 2 to 4), and their voices.
+
 ## Every animation looked at (2026-12-22)
 
 - The Thunder Ram's new entrance and fall. The White Stag carrying someone on its antlers. The redrawn water, ash and notes. The camera staying in until the last enemy is down. (docs/changelog.md, animation-check)
@@ -344,8 +351,9 @@ Films: docs/look/foes/area3act3/ 23 (long thrust, refilmed), 25 (pair), 26 (hook
 - **Three Pots, all 52 cards and the rebuilt screens (2026-12-22, changelog #three-pots-screens-2026-12-22):** do the 34 new pictures read at a glance? Are the new screens easy to follow, on a computer and on a phone? `tools/threepots.html`.
 - **Three Pots, building a deck (2026-12-22, changelog #three-pots-decks-2026-12-22):** does a deck feel like one idea now? Eight new plain cards, a limit that goes up as you beat people, stars on cards that work together, BUILD FOR ME. `tools/threepots.html`, YOUR DECK.
 - **Three Pots, measured costs (2026-12-22, changelog #three-pots-lab-2026-12-22):** do the new costs feel right? Every card's cost now comes from 120,000 test games. The red tag is easy to read? `tools/threepots.html`, YOUR DECK.
+- **Three Pots, how it feels (2026-12-23, changelog #three-pots-feel-2026-12-23):** does a dropped card fly and land the way you want? Are the shaking and the sounds right, or too much? Is the pace still quick enough?
+- **Three Pots, dragging a card (2026-12-22, changelog #three-pots-drag-2026-12-22):** does dragging feel good? Is it clear what a card will do when you hold it over a pot, and calm when you only click one?
 - **Three Pots, what happened in pictures (2026-12-22, changelog #three-pots-line-2026-12-22):** can you tell what a move did at a glance? Is the line easy to read on the left, and are its pictures big enough on a phone?
 - **Three Pots, house rules and the Dealer's second game (2026-12-22, changelog #three-pots-house-2026-12-22):** does each table feel different, and is its rule clear before you play? Is the Dealer's second game hard but beatable, and is All In fun to use? `tools/threepots.html`, PLAY. The second game opens after you have beaten all seven.
 - **Three Pots, opponents who think ahead (2026-12-22, changelog #three-pots-minds-2026-12-22):** is each person a fair fight when you meet them, and does the Magistrate feel hard but beatable? Do they take too long, or too little? `tools/threepots.html`, PLAY. To make one easier: `rash` up, in `FOES` (`tools/threepots.js`).
-- **Bigger effects for every enemy (2026-12-22, changelog #enemy-boost-2026-12-22):** do the shapes suit each enemy, and can you still see your presses coming? The biggest were toned down the same day (the Shell Beast's shell first): right size now? Before and after films sent. `?boost=old` shows the old look.
 - **One Cut's new sounds (2026-12-22, changelog #party-boost-2026-12-22)** are unheard. The look, and the party's bigger effects, were approved the same day ("wow they look amazing").

@@ -9,8 +9,8 @@ const ROOT = path.join(__dirname, '..'), arg = process.argv.slice(2), id = arg.f
 const OUT = arg.includes('--out') ? path.resolve(arg[arg.indexOf('--out') + 1]) : path.join(ROOT, 'renders');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(f => fs.existsSync(f));
 if (!id || !CHROME) { console.log(id ? 'no Chrome found' : 'which song? node tools/rendersong.js until'); process.exit(1); }
-const FILES = [...fs.readFileSync(ROOT + '/index.html', 'utf8').matchAll(/src="(js\/songs\/[\w-]+\.js)/g)].map(m => m[1]), own = `js/songs/${id}.js`;
-if (!FILES.includes(own) && fs.existsSync(ROOT + '/' + own)) FILES.push(own);
+const FILES = [...fs.readFileSync(ROOT + '/index.html', 'utf8').matchAll(/src="(js\/songs\/[\w-]+\.js)/g)].map(m => m[1]), own = fs.readdirSync(ROOT + '/js/songs').map(f => 'js/songs/' + f).find(f => { const t = fs.readFileSync(ROOT + '/' + f, 'utf8'); return t.includes(`SONGS['${id}']`) || t.includes(`SONGS.${id} =`); });
+if (own && !FILES.includes(own)) FILES.push(own);
 
 async function page(id, levels, only, raw) {          // runs in Chrome
   const say = (what, body) => fetch('/' + what, { method: 'POST', body });

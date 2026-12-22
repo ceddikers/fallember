@@ -565,7 +565,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="lead62-beasts-a.js"></script>
 <script src="lead62-beasts-b.js"></script>
 <script src="../js/outrider-gifts.js"></script><script src="../js/magistrate-gifts.js"></script><script src="../js/dealer-gifts.js"></script><script src="../js/foes/coldswords.js?v=0.88.2"></script><script src="../js/foes/stranger3-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-fx.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-fx.js?v=0.88.2"></script>
-<script src="../js/foes/sister.js"></script><script src="../js/foes/sister-moves.js"></script><script src="../js/foes/sister-fx.js"></script>
+<script src="../js/foes/sister.js"></script><script src="../js/foes/sister-moves.js"></script><script src="../js/foes/sister-fx.js"></script><script src="../js/foes/sister-light.js"></script>
 <script>
 'use strict';
 // Films a real fight on the real stage: the press bot plays it, and frames are taken at set times of
@@ -934,7 +934,8 @@ const REAL = Q.get('real') === '1', EVERY = num('every', 0.1), TO = num('to', 6)
 if (REAL) times.length = 1;
 const sheet = document.getElementById('sheet'), W = Math.round(cw * S), H = Math.round(ch * S);
 const NMAX = REAL ? Math.ceil((TO - times[0]) / EVERY / SLOW.rate) + 2 : times.length;
-if (JUMPS) { sheet.width = 1; sheet.height = 1; } else { sheet.width = W * Math.min(COLS, NMAX); sheet.height = Math.ceil(NMAX / COLS) * (H + 16); }
+if (JUMPS || DUMP) { sheet.width = 1; sheet.height = 1; } else {          // (2026-12-22: a film sent out picture by picture has no use for the sheet, and one 80,000 pixels tall made it hang)
+   sheet.width = W * Math.min(COLS, NMAX); sheet.height = Math.ceil(NMAX / COLS) * (H + 16); }
 if (LIVE || SCRUB) { sheet.width = 1; sheet.height = 1; document.documentElement.style.overflow = 'hidden'; document.getElementById('game').style.cssText = 'display:block;width:100vw;height:100vh;object-fit:contain;background:#05040a'; sheet.style.display = 'none'; }
 const g = sheet.getContext('2d');
 // (v0.31.0) &fx=poison,burn: lay those statuses on every enemy; &hfx=regen,protect: on every party member;
@@ -1033,6 +1034,8 @@ if (window.PERF) { const pre = document.createElement('pre'); pre.id = 'perf'; p
 if (window.CAMLOG) { const pre = document.createElement('pre'); pre.id = 'camlog'; pre.textContent = JSON.stringify(CAMLOG); document.body.appendChild(pre); }
 if (JUMPS) { const pre = document.createElement('pre'); pre.id = 'jumps'; pre.textContent = JSON.stringify(JUMPS); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
 if (Q.get('nobmsg') && NobTake.msg) { const p = document.createElement('pre'); p.id = 'nobmsg'; p.textContent = NobTake.msg; document.body.appendChild(p); }          // (&take: what went wrong while he did it, if anything)
+// (2026-12-22) &post=http://127.0.0.1:PORT (tools/mkgif.py): each picture is handed over by itself. Chrome prints a long page slower and slower: 27 MB took 6 s, 53 MB 36 s
+if (DUMP && Q.get('post')) { for (let k = 0; k < DUMP.length; k++) { try { await fetch(Q.get('post') + '/' + k, { method: 'POST', mode: 'no-cors', body: DUMP[k] }); DUMP[k] = ''; } catch (e) { break; } } if (DUMP.every(q => !q)) DUMP.length = 0; }
 if (DUMP) { const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = DUMP.join(' '); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
 if (SCRUB) {
   await Promise.all(SCR.frames.map(f => f.p));

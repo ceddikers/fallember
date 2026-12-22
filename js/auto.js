@@ -145,7 +145,7 @@ function autoValue(F, u, id, cmd, t, ctx) {
   // ------------------------------------------------ allies
   if (m.ally) {
     for (const b of m.blows || []) {
-      const tm = (1 + CHIME_STEP * Math.max(0, u.chime - (m.resCost || 0))) * (m.cost ? modsOf(F, u).skillMul : 1);
+      const tm = (1 + CHIME_STEP * Math.max(0, u.chime - F.resOf(m, u, t))) * (m.cost ? modsOf(F, u).skillMul : 1);
       const healOne = (h, k) => {
         const miss = h.hpMax - h.hp, amt = Math.min(miss, k * u.st.mag * DMG_K * tm);
         // health matters more the closer they are to falling, and most if the next blows could drop them
@@ -161,7 +161,7 @@ function autoValue(F, u, id, cmd, t, ctx) {
       };
       if (b.heal) { v += healOne(t, b.heal); if (b.cleanse) v += cleanseOne(t); }
       if (b.healParty) for (const h of heroes) { v += healOne(h, b.healParty); if (b.cleanse) v += cleanseOne(h); }
-      if (b.raise) for (const h of F.units) if (h.side === 'hero' && h.down) v += 900 + h.hpMax * b.raise;
+      if (b.raise && !modsOf(F, u).upNoon) for (const h of F.units) if (h.side === 'hero' && h.down) v += 900 + h.hpMax * b.raise;
       if (b.ward) {
         // a ward on each ally until her next turn: worth the blows it would soak
         const n = b.ward * u.st.mag * DMG_K * modsOf(F, u).wardMul;
@@ -210,7 +210,7 @@ function autoValue(F, u, id, cmd, t, ctx) {
       v += Math.min(rend, Math.max(0, e.hp - dmg)) * 0.7;
       // pushing a turn back is worth a share of that enemy's next blow (if it comes before ours)
       for (const b of m.blows || []) {
-        const push = b.push ? b.push.clean : b.pushAll || 0;
+        const push = b.push ? b.push.clean : b.study && modsOf(F, u).upStudy ? modsOf(F, u).upStudy : b.pushAll || 0;
         if (push && dmg < e.hp) v += threat * push * (before.includes(e) ? 1.2 : 0.6);
         // Sunder: the plates go for the whole party's blows to come
         if (b.sunder && e.plates > 0) v += Math.min(b.sunder, e.plates) * e.plateEach * 3 * DMG_K * (e.boss ? 2 : 1);
@@ -244,9 +244,10 @@ function autoValue(F, u, id, cmd, t, ctx) {
       }
       if (!m.all && !m.hops) break;
     }
+    if (typeof upAutoValue === 'function') v = upAutoValue(F, u, id, m, t, v);          // (plan 70) what their upgrades add to it
     // the last enemy falls to this: nothing after it matters, so only the cost counts
     const ends = F.living('enemy').every(e => (m.all || m.hops || e === t) && !e.minHp && autoDamage(F, u, m, e).dmg * hopShare(e) >= e.hp);          // (minHp: plan 16, Frozen Bearer)
-    if (ends) return 5000 - cost * 100 - (m.resCost || 0) * 50;
+    if (ends) return 5000 - cost * 100 - F.resOf(m, u) * 50;
     // Haste for the hero himself (Quick Slash, Gale Shot)
     if ((m.blows || []).some(b => b.haste) && !u.haste) v += autoBasic(F, u, t) * 0.7;
     // Echoes: a spell whose partner Echo she holds gets its twist; any spell leaves an Echo for later
@@ -320,7 +321,7 @@ function autoValue(F, u, id, cmd, t, ctx) {
   if (typeof sigAuto === 'function') v += sigAuto(F, u, id, m, t);          // (plan 35) the signature boons, pair boons and relics
   // Focus spent is worth something
   v -= cost * AUTO_FOCUS * autoBasic(F, u, ctx.foe);
-  if (m.resCost) v -= m.resCost * 25;
+  if (m.resCost) v -= F.resOf(m, u, t) * 25;
   // an ultimate is best saved for a target worth it: a boss, a full-health strong enemy, or a party in trouble
   if (m.ult && !m.ally && !m.all && t.hp < autoBasic(F, u, t) * 2) v -= 300;
   return v;
@@ -364,7 +365,7 @@ function autoOptions(F) {
     if (cmd === 'skill' && (!K.skills.includes(id) || u.focus < cost)) return false;
     if (cmd === 'lore' && (!(K.lore || []).includes(id) || u.focus < cost)) return false;
     if (cmd === 'ult' && (!K.ult || !fightUltReady(F, u))) return false;          // (v0.62.0) its own gauge
-    if (m.resCost && u.chime < m.resCost) return false;
+    if (m.resCost && u.chime < F.resOf(m, u, t)) return false;
     return true;
   };
   const tryOne = (cmd, id) => {

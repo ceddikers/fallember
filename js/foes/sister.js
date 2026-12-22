@@ -194,7 +194,8 @@ ART.sister = {
     const f = lv ? Object.assign({}, lv.f) : gcFrameInfo(p, J, t, posed, {}); if (!posed || o.noBlade) f.sheathed = 'down'; if (posed) { f.rest = 0; f.hot = true; }
     const dB = f.dB * Math.PI / 4, b = -Math.cos(dB), c = SIS.cur = { st, t, pals, posed, b, H: lv ? lv.H : this.hang(b), fl: lv ? lv.fl : 0, wide: posed ? clamp((Math.abs(p.sLf - p.sRf) - 14) * 0.12, 0, 2.4) : 0, lit: (lv && lv.lit != null ? lv.lit : 1) * (p.lit == null ? 1 : p.lit) };
     let path = null;
-    if (o.smear && !o.noBlade) { const n = 24, E = []; for (let i = 0; i <= n; i++) E.push(this.edge(o.smear.sample ? o.smear.sample(i / n) : poseMix(o.smear.from, p, i / n))); path = s => { const u = clamp(s, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), k = u - i; return E[i].map((q, j) => ({ x: lerp(q.x, E[i + 1][j].x, k), y: lerp(q.y, E[i + 1][j].y, k) })); }; SIS.cur = c; }
+    const A = View.F && View.F.act, own = lv && A && A.move && typeof SIS_PATH !== 'undefined' && SIS_PATH[A.move.sis];          // (these moves leave their own light: sister-light.js)
+    if (o.smear && !o.noBlade && !own) { const n = 24, E = []; for (let i = 0; i <= n; i++) E.push(this.edge(o.smear.sample ? o.smear.sample(i / n) : poseMix(o.smear.from, p, i / n))); path = s => { const u = clamp(s, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), k = u - i; return E[i].map((q, j) => ({ x: lerp(q.x, E[i + 1][j].x, k), y: lerp(q.y, E[i + 1][j].y, k) })); }; SIS.cur = c; }
     GC.hunterFrame(st, J, pals, f, { tint: o.tint, rim: '#fff0dc', post: (s, h) => {
       if (!posed) { sisSkirt(c); sisCuff(st.hand, { x: st.at.cx + 1, y: st.at.cy - 7 }, pals.R, 0.72); }
       if (Math.sin(f.dH * Math.PI / 4) > -0.3 && !((p.ns || 0) > 0.5)) sisWrap(st, pals.R); sisHairFront(st, c);

@@ -867,9 +867,10 @@ const Street = {
     } else UIA.since('street.at', '');
     Town.drawMsg();
     // (2026-12-10) before the first run: where to go. A new player was left on the street with no idea where the road starts.
-    if (!Bank.runs && !(P && P.id === 'gate')) {
+    const ups = !!Bank.runs && typeof Ups !== 'undefined' && Ups.waiting().length > 0;          // (plan 70) and when someone has an upgrade to pick
+    if ((!Bank.runs || ups) && !(P && P.id === 'gate')) {
       const G = STREET_PLACES.find(q => q.id === 'gate'), right = G && G.x > Walker.x, k = Math.sin(App.wall * 3);
-      const T = bigText('THE ROAD STARTS AT THE GATE', 1, HOT[0], { outline: HOT[4] }), w = T.tw + 50, x = (right ? AW - w - 10 : 10) + Math.round(k * 2) * (right ? 1 : -1);
+      const T = bigText(ups ? 'PICK YOUR UPGRADES AT THE GATE' : 'THE ROAD STARTS AT THE GATE', 1, HOT[0], { outline: HOT[4] }), w = T.tw + 50, x = (right ? AW - w - 10 : 10) + Math.round(k * 2) * (right ? 1 : -1);
       slab(g, x + 4, 72, w, 20, 8, '#05040a', 8); blade(g, x, 68, w, 20, 8, 8, steel);
       drawT(g, T, x + (right ? 16 : 30), 68 + Math.round((20 - T.th) / 2));
       // an arrow pointing the way

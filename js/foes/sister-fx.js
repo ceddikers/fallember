@@ -143,6 +143,7 @@ if (typeof FX_FLOOR !== 'undefined') FX_FLOOR.add('sisShade');
     const F = View.F, a = F && F.act; if (!a || !a.move || !a.move.sis || t < a.t0) return null;
     if (v.u === a.actor) {
       const p = poseAt(actionKeys(a), SIS_POSES, 'idle', View.dispTime(a, t)), u = v.u;
+      if (SIS_PATH[a.move.sis]) return sisPathAt(a, View.dispTime(a, t));          // (sister-light.js)
       if (a.move.sis === 'circle') { const T = View.dispTime(a, t), P = sisLapAt(a, T), k = 1 - Math.pow(1 - clamp((T - a.t0 - SIS_LAP.end + 0.06) / 0.75, 0, 1), 2.4); return { x: lerp(P.x, u.x, k), y: lerp(P.y, u.y, k), up: 0 }; }
       if (a.move.sis === 'light') { const H = a.blows.map(b => b.tgt), n = H.length || 1, cy = H.reduce((s, h) => s + h.y, 0) / n, x1 = Math.min(...H.map(h => h.x)) - 46, x0 = Math.max(...H.map(h => h.x)) + 60, T = View.dispTime(a, t), L = a.blows[0].L, Z = a.blows[a.blows.length - 1].L;          // one step: at them, slowly through them, and behind them
         const c = T < L ? lerp(u.x, x0, Math.pow(clamp((T - L + 0.4) / 0.4, 0, 1), 1.6)) : lerp(x0, x1, smooth(clamp((T - L) / (Z - L + 0.25), 0, 1))), hm = smooth(clamp((T - Z - 2.4) / 0.6, 0, 1)); return { x: lerp(c, u.x, hm), y: lerp(lerp(u.y, cy + 13, clamp((T - L + 0.5) / 0.5, 0, 1)), u.y, hm), up: 0 }; }
@@ -172,7 +173,7 @@ function sisLift(a, t) {
 // ---------------------------------------------------------------- the camera. rows: [when, who (h her, t the one hit, m between), dx, dy, zoom, how much of it is ours]
 {
   const end = a => a.blows[a.blows.length - 1].L, R = {
-    three: a => { const L = a.blows.map(b => b.L), z = end(a), q = z - 0.5 - 0.0; return [[a.t0 + 0.3, 'h', 0, -24, 1.5, 0.8], [a.t0 + 0.75, 'h', 0, -24, 1.5, 0.7], [L[0] - 0.15, 'm', 0, -22, 1.55, 0.9], [L[2] + 0.1, 'm', 0, -22, 1.7, 0.95], [L[2] + 0.36, 'h', -8, -30, 2.3, 1], [Math.max(L[2] + 0.38, q), 'h', -8, -30, 2.5, 1], [z - 0.14, 'm', 0, -30, 1.35, 1], [z + 0.42, 'm', 0, -34, 1.3, 1], [z + 1.15, 'h', 0, -22, 2.1, 1], [z + 1.7, 'h', 0, -22, 2.2, 1], [z + 2.0, 'h', 0, -22, 1.2, 0]]; },
+    three: a => { const L = a.blows.map(b => b.L), z = L[3], g = a.target, X = g.x, Y = g.y; return [[a.t0 + 0.34, 'h', -4, -26, 2.1, 1], [a.t0 + 0.86, 'h', -4, -26, 2.45, 1], [L[0] - 0.12, 'x', X + 12, Y - 28, 1.6, 1], [L[0] + 0.3, 'x', X - 8, Y - 30, 1.65, 1], [L[1] - 0.04, 'x', X - 2, Y - 38, 1.6, 1], [L[1] + 0.3, 'x', X + 8, Y - 58, 1.55, 1], [L[2] - 0.08, 'x', X + 8, Y - 52, 1.55, 1], [L[2] + 0.12, 'x', X + 6, Y - 32, 1.8, 1], [L[2] + 0.55, 'h', -14, -28, 2.0, 1], [Math.max(L[2] + 0.56, z - 0.42), 'h', -14, -28, 2.35, 1], [z - 0.06, 'x', X + 2, Y - 34, 1.5, 1], [z + 0.1, 'x', X, Y - 38, 1.42, 1], [z + 0.6, 'x', X, Y - 46, 1.5, 1], [z + 1.12, 'h', -10, -30, 1.7, 1], [z + 1.4, 'h', -10, -28, 2.4, 1], [z + 2.0, 'h', -12, -28, 2.6, 1], [z + 2.42, 'h', 0, -22, 1.2, 0]]; },
     elbow: a => { const L = a.blows.map(b => b.L), z = end(a); return [[a.t0 + 0.2, 'h', 0, -22, 1.6, 0.9], [a.t0 + 1.0, 'h', -12, -22, 1.9, 0.95], [L[0] - 0.1, 'm', 0, -24, 2.0, 1], [L[0] + 0.1, 'm', 0, -24, 2.3, 1], [Math.max(L[0] + 0.12, z - 0.35), 'm', 0, -24, 2.4, 1], [z - 0.1, 'm', 0, -24, 1.5, 1], [z + 0.35, 'm', 0, -24, 1.45, 1], [z + 0.8, 'h', -20, -24, 1.7, 0.9], [z + 1.5, 'h', 0, -24, 1.7, 0.7], [z + 1.8, 'h', 0, -24, 1.2, 0]]; },
     roof: a => { const z = end(a); return [[a.t0 + 0.3, 'h', 0, -22, 1.7, 0.9], [a.t0 + 0.48, 'h', 0, -14, 1.9, 1], [a.t0 + 0.78, 'x', 390, 120, 1.3, 1], [a.t0 + 1.0, 'x', 330, 168, 1.12, 1], [Math.max(a.t0 + 1.1, z - 0.8), 'x', 320, 172, 1.12, 1], [z - 0.42, 'h', -20, 20, 1.45, 0.9], [z - 0.2, 'h', -20, 30, 1.5, 0.9], [z - 0.02, 'm', 0, -36, 1.3, 1], [z + 0.45, 'm', 0, -36, 1.25, 1], [z + 1.2, 'h', 0, -20, 2.0, 1], [z + 1.6, 'h', 0, -20, 2.1, 1], [z + 1.95, 'h', 0, -20, 1.2, 0]]; },
     scarf: a => { const z = end(a); return [[a.t0 + 0.3, 'h', 0, -26, 1.8, 0.9], [a.t0 + 0.6, 'h', -20, -26, 1.7, 0.9], [a.t0 + 0.9, 't', 24, -26, 1.8, 1], [a.t0 + 1.3, 'm', 0, -24, 2.3, 1], [Math.max(a.t0 + 1.32, z - 0.45), 'm', 0, -24, 2.6, 1], [z - 0.12, 'm', 0, -26, 1.5, 1], [z + 0.4, 'm', 0, -30, 1.4, 1], [z + 1.05, 'h', 0, -30, 1.7, 1], [z + 1.75, 'h', 0, -26, 2.1, 1], [z + 2.1, 'h', 0, -26, 1.2, 0]]; },
@@ -195,13 +196,22 @@ function sisLift(a, t) {
   ART.sister.actFx = function (V, a, t, due, dir) {
     const v = V.of(a.actor), k = a.move.sis; if (!v || !k) return; const B = a.blows, n = B.length, T0 = a.t0, S = (id, T, o) => Sfx.play(id, Math.max(0, T - t), o || {}), tv = V.of(a.target), g = { x: a.target.x, y: a.target.y }, on = i => B[i] && !(a.done && i >= a.bi), K = (n, o) => Fx.kind(n, Object.assign({ sis: true, v, a, tv, seed: 7 + a.t0 * 10 | 0 }, o)), dust = (x, y, T, d, n = 5, r = 7) => K('sisDust', { x, y: y + 1, d, n, r, t0: T, life: 0.5 }), cue = (id, T) => due(id, T);
     const shake = (T, amp, len = 0.2) => { V.shake = { t0: T, amp, len, dir: -1 }; }, late = a.lastL + (a.tailLate || 0);
+    if (SIS_PATH[k]) for (const l of V.lights) if (!l.sisSoft && l.t0 >= T0) { l.sisSoft = true; if (l.a > 0.12) l.a *= 0.3; }          // (the game's own flash on a block burns her pale hair to white: less of it, in the dark)
     if (k === 'three') {
-      for (const T of [0.3, 0.54]) if (cue('hp' + T, T0 + T)) { S('sisHop', T0 + T, { i: T > 0.4 ? 1 : 0 }); dust(v.x, v.y, T0 + T, 0, 3, 4); }
-      if (cue('go', T0 + 0.66)) { S('sisGo', T0 + 0.66); dust(v.x + 6, v.y, T0 + 0.66, 1, 7, 9); }
-      const c = { y: g.y - 30 }; [[[g.x + 34, c.y, 44, 38, -100, -192, 9], 0], [[g.x + 38, c.y + 4, 46, 26, 40, 172, 9], 1], [[g.x + 34, c.y + 4, 48, 46, -60, -205, 12], 2]].forEach(([p, i]) => { if (on(i) && cue('c' + i, B[i].L - 0.085)) { const T = B[i].L - 0.085; S('sisCut', T, { i }); K('sisCut', { hitBehind: a.target, x: p[0], y: p[1], rx: p[2], ry: p[3], a0: p[4], a1: p[5], w: p[6], in: 0.09, t0: T, life: 0.4 }); } });
-      const z = B[3]; if (z && on(3)) { if (cue('st', B[2].L + 0.24)) S('sisHm', B[2].L + 0.24); if (cue('gl', z.L - 0.36)) { S('sisGlint', z.L - 0.36); K('sisGlint', { at: () => { const e = v.art.edge(v.p), p = e[e.length - 1]; return { x: v.x - p.x, y: v.y + p.y + Math.min(0, v.lift || 0) }; }, r: 11, t0: z.L - 0.36, life: 0.3 }); }
-        if (cue('sp', z.L - 0.2)) { S('sisSpin', z.L - 0.2); K('sisCut', { x: g.x + 36, y: g.y - 26, rx: 60, ry: 20, a0: 60, a1: -178, w: 13, in: 0.2, t0: z.L - 0.2, life: 0.55, hitBehind: a.target }); }
-        if (cue('sun', z.L)) { S('sisSun', z.L); K('sisSun', { hitBehind: a.target, x: g.x - 2, y: g.y, r: 54, t0: z.L + 0.05, life: 1.05 }); K('sisMotes', { x: g.x, y: g.y, r: 50, n: 40, up: 110, h: 40, lag: 0.7, t0: z.L + 0.1, life: 1.8 }); shake(z.L, 4); lit(V, g.x, g.y - 30, 150, 0.35, z.L, 0.8); } }
+      const z = B[3].L, C = slCB(a), ray = (i, ang, R) => { if (on(i) && cue('r' + i, B[i].L - 0.06)) { S('sisCut', B[i].L - 0.08, { i }); S('sisRay', B[i].L, { i }); K('sisRay', { hitBehind: a.target, ang, R, seed: 3 + i, t0: B[i].L - 0.06, life: z - B[i].L + 0.5 }); shake(B[i].L, 2.6 + i * 0.5, 0.16); lit(V, C.x, C.y, 80, 0.1, B[i].L, 0.25); K('sisMotes', { x: C.x, y: C.y + 10, r: 34, n: 12, up: 50, h: 20, t0: B[i].L, life: 0.9 }); } };
+      if (cue('li', T0 + 0.36)) S('sisLight', T0 + 0.36);
+      if (cue('go', T0 + 1.02)) { S('sisGo', T0 + 1.02); dust(v.x + 8, v.y, T0 + 1.02, 1, 9, 11); K('sisWake', { floor: true, x0: a.actor.x, x1: g.x + 40, y: g.y + 1, t0: T0 + 1.06, life: 0.55 }); }
+      ray(0, Math.PI, 96); ray(1, -Math.PI / 4, 104); ray(2, Math.PI / 2 + 0.001, 84);
+      if (cue('w1', B[0].L)) K('sisWake', { floor: true, x0: g.x + 40, x1: g.x - 96, y: g.y, t0: B[0].L, life: 0.6 });
+      if (cue('s1', B[0].L + 0.14)) S('sisSkid', B[0].L + 0.14, { short: 1 }); for (let i = 0; i < 4; i++) if (cue('sa' + i, B[0].L + 0.12 + i * 0.05)) dust(v.x - 6, v.y, B[0].L + 0.12 + i * 0.05, -1, 3, 7 - i);
+      if (cue('k2', B[1].L - 0.13)) { S('sisLeap', B[1].L - 0.13); dust(v.x - 4, v.y, B[1].L - 0.13, -1, 7, 10); }
+      if (cue('d3', B[2].L - 0.13)) S('sisDive', B[2].L - 0.13);
+      if (cue('l3', B[2].L + 0.05)) { S('sisLand', B[2].L + 0.05, { big: 1 }); dust(g.x + 26, g.y, B[2].L + 0.05, 1, 7, 10); dust(g.x + 14, g.y, B[2].L + 0.05, -1, 5, 8); } if (cue('s3', B[2].L + 0.22)) S('sisSkid', B[2].L + 0.22); for (let i = 0; i < 5; i++) if (cue('sc' + i, B[2].L + 0.22 + i * 0.06)) dust(v.x + 4, v.y, B[2].L + 0.22 + i * 0.06, 1, 3, 8 - i);
+      if (on(3)) { if (cue('hm', z - 0.6)) S('sisHm', z - 0.6); if (cue('sp', z - 0.24)) S('sisSpin', z - 0.24); if (cue('k4', z - 0.18)) dust(v.x + 6, v.y, z - 0.18, 1, 8, 11);
+        if (cue('r3', z - 0.05)) { S('sisCut', z - 0.05, { i: 3, big: 1 }); S('sisRay', z, { i: 3 }); K('sisRay', { hitBehind: a.target, ang: -Math.PI * 3 / 4, R: 104, seed: 6, t0: z - 0.05, life: 0.4 }); }
+        if (cue('sun', z)) { S('sisSun', z, { huge: 1 }); K('sisSunrise', { hitBehind: a.target, x: C.x, y: C.y, r: 36, t0: z + 0.02, life: 1.0 }); K('sisMotes', { x: C.x, y: C.y + 18, r: 80, n: 70, up: 130, h: 50, lag: 0.8, t0: z + 0.1, life: 2.0 }); shake(z, 7, 0.34); lit(V, C.x, C.y, 190, 0.1, z, 0.6); } }
+      if (a.done && slWhole(a)) { if (cue('wh', late + 0.6)) S('sisLeap', late + 0.6); if (cue('ln', late + 1.16)) { S('sisLand', late + 1.16); dust(v.x, v.y, late + 1.16, 0, 8, 9); }
+        if (cue('pf', late + 1.86)) { S('sisPuff', late + 1.86); const e = slNow(v, a, V.dispTime(a, t)), k = 1 / SL_LONG; K('sisPuff', { x: e.b.x + (e.e.x - e.b.x) * k, y: e.b.y + (e.e.y - e.b.y) * k - 4, t0: late + 1.86, life: 1.1 }); } }
     } else if (k === 'elbow') {
       for (const T of [0.42, 0.68, 0.94]) if (cue('w' + T, T0 + T)) S('sisStep', T0 + T);
       if (cue('t', B[0].L)) { S('sisBonk', B[0].L); K('sisTap', { hitBehind: a.actor, x: g.x + 8, y: g.y - 28, t0: B[0].L, life: 0.34 }); shake(B[0].L, 2, 0.12); }
@@ -245,7 +255,7 @@ function sisLift(a, t) {
       if (cue('dy', Z + 0.25)) { S('sisDawn', Z + 0.25); K('sisDay', { t0: Z + 0.25, life: 3.4 }); K('sisSun', { floor: true, x: 307, y: 192, r: 104, slow: 0.9, t0: Z + 0.15, life: 3.3 }); }
     }
     // the ways home: up over backwards, and down
-    if (a.done && /three|roof|scarf/.test(k)) { const f = k === 'three' ? 0.56 : k === 'roof' ? 0.66 : 0.58; if (cue('fh', late + f)) { S('sisHop', late + f, { i: 1 }); dust(v.x, v.y, late + f, -1, 5, 7); } if (cue('fd', late + f + 0.46)) { S('sisLand', late + f + 0.46); dust(v.x, v.y, late + f + 0.46, 0, 6, 7); } }
+    if (a.done && /roof|scarf/.test(k)) { const f = k === 'roof' ? 0.66 : 0.58; if (cue('fh', late + f)) { S('sisHop', late + f, { i: 1 }); dust(v.x, v.y, late + f, -1, 5, 7); } if (cue('fd', late + f + 0.46)) { S('sisLand', late + f + 0.46); dust(v.x, v.y, late + f + 0.46, 0, 6, 7); } }
     if (a.done && k === 'up' && cue('fd', late + 0.78)) { S('sisLand', late + 0.78); dust(v.x, v.y, late + 0.78, 0, 6, 7); }
     void dir;
   };

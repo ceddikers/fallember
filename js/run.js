@@ -374,6 +374,7 @@ const Run = {
     const P = (this.s.party || []).find(p => p.kind === kind), m = {}, G = gearTotals(kind === 'hero' ? this.s.gear : (P && P.gear) || []).mods;
     for (const k in G) if (!PARTY_MODS.includes(k)) modAdd(m, k, G[k]);
     for (const e of this.s.boons) if (boonWho(e) === kind) for (const k in boonOf(e).mod || {}) modAdd(m, k, boonOf(e).mod[k]);
+    if (typeof Ups !== 'undefined') Object.assign(m, Ups.mods(kind));          // (plan 70) their level upgrades, on keys of their own
     return m;
   },
   dress(def) {
@@ -1245,6 +1246,7 @@ const RunUI = {
         uiText(Object.entries(gearStat(G, p.lv)).filter(e => lvUses(wk, e[0])).map(e => statText(e[0], e[1])).join('  ·  '), 616, y + 6, { color: CREAM, align: 'right' });
         uiWrap(fx || 'No special effect.', 302, y + 18, 314, { color: fx ? HY.gold : HY.faint }, 10);
       });
+      if (typeof upMini === 'function') upMini(g, wk, 500, 142);          // (plan 70) their level upgrades
       r2Foot('Everything about ' + K.name + ' on this run.', (F.length > 1 ? [['Q E', 'fighter']] : []).concat([['SHIFT', 'back'], ['ESC', 'options']]));
     } else if (this.page === 'boons') {
       const B = this.boonList(), sel = clamp(this.bSel || 0, 0, Math.max(0, B.length - 1));

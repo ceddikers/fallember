@@ -1,0 +1,117 @@
+'use strict';
+// THREE POTS, how it feels (2026-12-22). The user: "i dont want it to lock in place, but just let me drop it on the slots and it can move itself over to it if i were to drop in the middle of a pot,
+// can you do that? give the game good feel. overall."
+//
+// Every card on the table is a body   It has a place, a lean, a size and a speed, and a spring pulls it to where it belongs. So nothing jumps: a hand closes its gap, a pot makes room, a card
+//                                     let go in the wrong place comes home, all by the same rule. body() is asked for once a frame, with where the card should be; put() draws it.
+// A card that is played flies          fly() carries it from wherever it was let go to its place. It lifts, then comes down fast, and what it does happens when it lands and not before.
+// What it does comes in a row          later() holds the blows, the gains and the chips back by a few hundredths of a second each, so each one is seen and heard.
+// The sounds                           are made here (the road's card sounds live in js/foes/dealer.js, which this page does not load, so until now a card was laid without a sound).
+// People who ask for less motion       (prefers-reduced-motion) get no shaking, no lean and short flights.
+const TPFeel = (() => {
+  const U = TPUI, { Stage, CW, CH, card } = U, calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let last = 0, dt = 0, bodies = new Map(), jobs = [], bits = [], chips = [], ghosts = [], thump = 0, thumpV = 0;
+
+  // ---------------------------------------------------------------- time
+  // once a frame, before anything is drawn
+  function frame() {
+    const t = Proto.t; dt = clamp(t - last, 0, 0.05); last = t;
+    // (what was put off, in the order it was meant to happen)
+    if (jobs.length) { const due = jobs.filter(j => t >= j.t).sort((a, b) => a.t - b.t); if (due.length) { jobs = jobs.filter(j => t < j.t); for (const j of due) j.f(); } }
+    for (let s = dt; s > 0; s -= 1 / 120) { const h = Math.min(s, 1 / 120); thumpV += (-thump * 900 - thumpV * 32) * h; thump += thumpV * h; }
+    if (Math.abs(thump) < 0.05 && Math.abs(thumpV) < 2) thump = thumpV = 0;
+    for (const [k, b] of bodies) if (t - b.seen > 1) bodies.delete(k);
+  }
+  const later = (d, f) => { jobs.push({ t: Proto.t + d, f }); };
+  // a new deal: nothing is left over from the last one
+  function clear() { bodies = new Map(); jobs = []; bits = []; chips = []; ghosts = []; thump = thumpV = 0; }
+  // (you moved again before the last move had finished showing: what was still to come is dropped, and the table is shown as it is)
+  function hurry() { jobs = []; chips = []; }
+
+  // ---------------------------------------------------------------- the cards
+  // Where card uid is now, being pulled to the middle point (cx, cy) at size z. o: r (lean), k (how hard the pull is), c (how soon it settles)
+  function body(uid, cx, cy, z, o = {}) {
+    const t = Proto.t; let b = bodies.get(uid); if (!b) { b = { x: cx, y: cy, s: z, r: 0, q: 0, vx: 0, vy: 0, vs: 0, vr: 0, vq: 0, h: 0, fly: null, lit: -9, seen: t, t: -1 }; bodies.set(uid, b); }
+    b.seen = t; if (b.t === t) return b; b.t = t; b.tx = cx; b.ty = cy; b.tz = z; const F = b.fly;
+    if (F) {
+      const u = clamp((t - F.t0) / F.d, 0, 1); if (u >= 1) { b.fly = null; b.h = b.sh = 0; b.x = cx; b.y = cy; b.s = z; b.r = b.vx = b.vy = b.vs = b.vr = 0; b.q = calm ? 0 : -F.hit; b.vq = 0; if (F.land) F.land(b); return b; }
+      // (it leaves at once and arrives faster still: that is what makes it land and not just stop)
+      const k = 0.55 * u + 0.45 * u * u * u, up = Math.sin(Math.pow(u, 0.8) * Math.PI); b.x = lerp(F.x, cx, k); b.y = lerp(F.y, cy, k); b.h = up * F.up; b.s = lerp(F.s, z, k) * (1 + up * F.big); b.r = F.r * (1 - k) + F.spin * up; b.sh = F.sh * (1 - u); b.turn = F.flip ? clamp(u / 0.75, 0, 1) : 1; return b;
+    }
+    const k = o.k || 330, c = o.c || 27, kr = o.kr || 260, cr = o.cr || 17, r = calm ? 0 : o.r || 0;
+    for (let s = dt; s > 0; s -= 1 / 120) { const h = Math.min(s, 1 / 120); b.vx += ((cx - b.x) * k - b.vx * c) * h; b.vy += ((cy - b.y) * k - b.vy * c) * h; b.vs += ((z - b.s) * 420 - b.vs * 30) * h; b.vr += ((r - b.r) * kr - b.vr * cr) * h; b.vq += (-b.q * 900 - b.vq * 26) * h; b.x += b.vx * h; b.y += b.vy * h; b.s += b.vs * h; b.r += b.vr * h; b.q += b.vq * h; }
+    // (at rest it is put exactly in its place, so the picture stays sharp)
+    if (Math.abs(cx - b.x) < 0.12 && Math.abs(cy - b.y) < 0.12 && Math.abs(b.vx) + Math.abs(b.vy) < 5) { b.x = cx; b.y = cy; b.vx = b.vy = 0; } if (Math.abs(z - b.s) < 0.003 && Math.abs(b.vs) < 0.05) { b.s = z; b.vs = 0; } if (Math.abs(r - b.r) < 0.007 && Math.abs(b.vr) < 0.1) { b.r = r; b.vr = 0; } if (Math.abs(b.q) < 0.004 && Math.abs(b.vq) < 0.1) b.q = b.vq = 0;
+    return b;
+  }
+  const still = b => !b.fly && b.x === b.tx && b.y === b.ty && b.s === b.tz && !b.r && !b.q && !b.h;
+  // draw it. oy: moved by so much for the screen's own coming in; up: how high it is held (its shadow falls that far away)
+  function put(b, c, o = {}, oy = 0, up = 0) {
+    const g = UI.g, hi = b.h + up + (b.sh || 0), L = Proto.t - b.lit, x0 = b.x - CW * b.s / 2, y0 = b.y - CH * b.s / 2 + oy;
+    if (hi > 1) { const w = CW * b.s, h = CH * b.s, d = Math.min(16, hi * 0.7); g.save(); g.globalAlpha *= 0.42; g.fillStyle = '#05040a'; g.translate(b.x + d * 0.5, b.y + oy + d); g.rotate(b.r); g.beginPath(); if (g.roundRect) g.roundRect(-w / 2, -h / 2, w, h, 5); else g.rect(-w / 2, -h / 2, w, h); g.fill(); g.restore(); }
+    if (still(b)) card(g, c, x0, y0, Object.assign({ z: b.s }, o));
+    else { g.save(); g.translate(b.x, b.y + oy - b.h); if (b.r) g.rotate(b.r); g.scale(b.s * (1 - b.q * 0.7), b.s * (1 + b.q)); g.imageSmoothingEnabled = true; g.translate(-CW / 2, -CH / 2); loose(g, c, o); g.restore(); }
+    if (L >= 0 && L < 0.12) { g.save(); g.globalAlpha = 0.6 * (1 - L / 0.12); g.translate(b.x, b.y + oy - b.h); g.rotate(b.r); g.fillStyle = b.litCol || '#fff2cc'; g.fillRect(-CW * b.s / 2, -CH * b.s / 2, CW * b.s, CH * b.s); g.restore(); }
+  }
+  // (a card in motion is not held to whole dots, or it would shiver)
+  function loose(g, c, o) { const k = Stage.k; Stage.k = 64; try { card(g, c, 0, 0, Object.assign({}, o, { z: 1 })); } finally { Stage.k = k; } }
+  // send it to its place. o: d (seconds), up (how high), flip (it turns face up on the way), hit (how flat it lands), land (what happens then)
+  function fly(uid, o) { const b = bodies.get(uid); if (!b) return 0; const d = calm ? Math.min(o.d, 0.14) : o.d; b.fly = { t0: Proto.t, d, x: b.x, y: b.y - (o.lift || 0), s: b.s, r: b.r, up: calm ? 0 : o.up, big: calm ? 0 : o.big == null ? 0.1 : o.big, spin: calm ? 0 : o.spin || 0, flip: o.flip, sh: o.sh || 0, hit: o.hit || 0.1, land: o.land }; b.turn = o.flip ? 0 : 1; b.h = 0; return d; }
+  // put it somewhere at once (a card about to leave their hand)
+  const seat = (uid, x, y, z) => { bodies.set(uid, { x, y, s: z, r: 0, q: 0, vx: 0, vy: 0, vs: 0, vr: 0, vq: 0, h: 0, fly: null, lit: -9, seen: Proto.t, t: -1 }); };
+  const kick = (uid, vx, vy, vr = 0) => { const b = bodies.get(uid); if (b && !b.fly && !calm) { b.vx += vx; b.vy += vy; b.vr += vr; } };
+  const hop = uid => { const b = bodies.get(uid); if (b && !b.fly && !calm) { b.vq += 3.2; b.vy -= 70; } };
+  const light = (uid, col) => { const b = bodies.get(uid); if (b) { b.lit = Proto.t; b.litCol = col; } };
+  const of = uid => bodies.get(uid);
+  const shake = n => { if (!calm) thumpV += n * 34; };
+
+  // ---------------------------------------------------------------- what comes off them
+  // specks that fall back down. o: n, col [three], v (speed), up, spread, life, size
+  function spray(x, y, o) { const n = calm ? Math.ceil(o.n / 3) : o.n; for (let i = 0; i < n; i++) { const a = o.a0 + (Math.random() - 0.5) * o.spread, v = o.v * (0.4 + Math.random() * 0.8); bits.push({ x: x + (Math.random() - 0.5) * (o.w || 0), y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: o.g == null ? 260 : o.g, a: 0, l: (o.life || 0.4) * (0.6 + Math.random() * 0.7), col: o.col, s: o.s || 1.4 }); } }
+  // dust from under a card as it lands
+  function dust(b, big) { const w = CW * b.s, y = b.y + CH * b.s / 2 - 2; for (const d of [-1, 1]) spray(b.x + d * w / 2, y, { n: big ? 8 : 5, a0: d < 0 ? Math.PI : 0, spread: 1, v: big ? 95 : 65, g: -20, life: 0.34, s: big ? 2.2 : 1.7, w: 6, col: ['#cfe8d0', '#6fae86', '#2f6a4a'] }); }
+  function drawBits() {
+    const g = UI.g; for (const p of bits) { p.a += dt; p.vy += p.g * dt; p.vx *= 1 - 3 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } bits = bits.filter(p => p.a < p.l);
+    for (const p of bits) { const k = p.a / p.l, s = p.s * (1 - k * 0.6); g.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1; g.fillStyle = p.col[Math.min(2, Math.floor(k * 3))]; g.fillRect(p.x - s / 2, p.y - s / 2, s, s); } g.globalAlpha = 1;
+  }
+
+  // ---------------------------------------------------------------- the chips
+  const CHIP = [['#f0ece0', '#a8a296'], ['#c45050', '#6e1420'], ['#e0a040', '#8a5a1c']];
+  function chipAt(x, y, i, q = 1) { const g = UI.g, C = CHIP[((i % 3) + 3) % 3], h = 2.5 * q; g.fillStyle = INK; g.beginPath(); g.ellipse(x, y + 1, 7.4, h + 1, 0, 0, 7); g.fill(); g.fillStyle = C[1]; g.beginPath(); g.ellipse(x, y + 0.8, 6.4, h + 0.1, 0, 0, 7); g.fill(); g.fillStyle = C[0]; g.beginPath(); g.ellipse(x, y - 0.4, 6.4, h, 0, 0, 7); g.fill(); g.fillStyle = C[1]; g.beginPath(); g.ellipse(x, y - 0.4, 3.2, h * 0.48, 0, 0, 7); g.fill(); }
+  // one chip, thrown from here to there after d seconds. land: when it gets there
+  function toss(x0, y0, x1, y1, d, i, land, o = {}) { const T = calm ? 0.12 : o.T || clamp(0.2 + Math.hypot(x1 - x0, y1 - y0) / 1500, 0.22, 0.42); chips.push({ x0, y0, x1, y1, t0: Proto.t + d, T, i, up: calm ? 0 : o.up == null ? 22 : o.up }); if (land) later(d + T, land); return d + T; }
+  function drawChips() { const t = Proto.t; chips = chips.filter(c => t < c.t0 + c.T); for (const c of chips) { const u = (t - c.t0) / c.T; if (u < 0) continue; const k = u * (0.55 + 0.45 * u); chipAt(lerp(c.x0, c.x1, k), lerp(c.y0, c.y1, k) - Math.sin(u * Math.PI) * c.up, c.i, 0.5 + 0.9 * Math.abs(Math.cos(u * 9))); } }
+
+  // ---------------------------------------------------------------- cards that leave the table: eaten by another, or taken back into their hand
+  function ghost(c, b, x, y, d, T, o = {}) { ghosts.push({ c: Object.assign({}, c), x0: b.x, y0: b.y, s: b.s, x1: x, y1: y, t0: Proto.t + d, T, o, s1: o.s1 == null ? 0.1 : o.s1 }); }
+  function drawGhosts() { const g = UI.g, t = Proto.t; ghosts = ghosts.filter(q => t < q.t0 + q.T); for (const q of ghosts) { const u = clamp((t - q.t0) / q.T, 0, 1), k = u * u, x = lerp(q.x0, q.x1, k), y = lerp(q.y0, q.y1, k), s = lerp(q.s, q.s1, k); g.save(); g.translate(x, y); g.rotate((q.o.spin || 0) * k); g.scale(s, s); g.imageSmoothingEnabled = true; g.translate(-CW / 2, -CH / 2); loose(g, q.c, q.o.face || {}); g.restore(); } }
+
+  // ---------------------------------------------------------------- the sounds: felt, card and clay
+  const N = (f, n) => f * Math.pow(2, n / 12), UPS = [0, 4, 7, 12, 16, 19, 24];
+  const MINE = {
+    tpLift(S, t) { S.swish(t, { dur: 0.07, f0: 1500, fp: 3400, f1: 2400, q: 1.1, gain: 0.05, peak: 0.4, pan: 0.05 }); S.burst(t, { dur: 0.012, f: 2600, q: 1.6, gain: 0.05, air: 0 }); },
+    tpOver(S, t) { S.burst(t, { dur: 0.014, f: 1700, q: 2, gain: 0.11, air: 0 }); },
+    tpHome(S, t) { S.swish(t, { dur: 0.13, f0: 2600, fp: 1900, f1: 900, q: 1.2, gain: 0.05, peak: 0.25, pan: 0 }); S.burst(t + 0.12, { dur: 0.018, f: 1300, q: 1.4, gain: 0.07, air: 0 }); },
+    tpThrow(S, t) { S.swish(t, { dur: 0.16, f0: 700, fp: 2300, f1: 1200, q: 1.1, gain: 0.07, peak: 0.7, pan: 0.05 }); },
+    // (w: how heavy the card is, 0 to 1)
+    tpLand(S, t, w = 0.4) { S.burst(t, { dur: 0.028, f: 1250 - 350 * w, q: 0.9, gain: 0.2 + 0.08 * w, air: 0.1 }); S.thump(t, { f0: 165 - 45 * w, f1: 58, dur: 0.09 + 0.07 * w, gain: 0.15 + 0.13 * w }); S.burst(t + 0.012, { dur: 0.06, f: 420, q: 0.8, gain: 0.07, air: 0.1 }); },
+    // (i: which chip of a run it is. Each one rings a little higher)
+    tpChip(S, t, i = 0) { const f = N(1950, UPS[i % 7] / 2); S.tone(t, 0.05, { type: 'triangle', f0: f, f1: f * 0.94, gain: 0.07, attack: 0.001 }); S.tone(t + 0.022, 0.06, { type: 'triangle', f0: f * 1.31, f1: f * 1.24, gain: 0.032, attack: 0.001 }); S.burst(t, { dur: 0.008, f: 3600, q: 2, gain: 0.05, air: 0 }); },
+    tpCut(S, t, i = 0) { S.swish(t, { dur: 0.09, f0: 5200, fp: 3600, f1: 1300, q: 1.8, gain: 0.17, peak: 0.12, pan: 0.1 }); S.burst(t + 0.012, { dur: 0.035, f: 900 - 60 * i, q: 1, gain: 0.3, air: 0.1 }); S.ring(t + 0.01, { f: 1480 - 90 * i, dur: 0.14, gain: 0.022, parts: [1, 2.76], vary: 0.02 }); },
+    tpUp(S, t, i = 0) { S.pluck(t, { f: N(523, UPS[i % 7]), gain: 0.05, dur: 0.28 }); },
+    tpFrost(S, t) { [0, 7, 14].forEach((n, i) => S.ring(t + i * 0.03, { f: N(1568, n), dur: 0.4, gain: 0.02, parts: [1, 2.76], vary: 0.01 })); S.burst(t, { dur: 0.05, f: 5200, q: 1.2, gain: 0.06, air: 0.2 }); },
+    tpEat(S, t) { S.burst(t, { dur: 0.05, f: 620, q: 1.6, gain: 0.2, air: 0 }); S.thump(t, { f0: 130, f1: 60, dur: 0.1, gain: 0.24 }); S.burst(t + 0.09, { dur: 0.04, f: 480, q: 1.8, gain: 0.15, air: 0 }); },
+    tpDeal(S, t) { S.burst(t, { dur: 0.02, f: 1900, q: 1.4, gain: 0.08, air: 0 }); S.swish(t, { dur: 0.06, f0: 1700, fp: 3000, f1: 1800, q: 1.2, gain: 0.03, peak: 0.3, pan: 0.05 }); },
+    tpPress(S, t) { S.burst(t, { dur: 0.016, f: 1100, q: 1.4, gain: 0.17, air: 0 }); },
+    tpKnock(S, t) { for (const d of [0, 0.11]) { S.burst(t + d, { dur: 0.03, f: 520, q: 2, gain: 0.2, air: 0.1 }); S.thump(t + d, { f0: 190, f1: 110, dur: 0.06, gain: 0.2 }); } },          // (standing: two knocks on the table)
+    dlSquare(S, t) { S.burst(t, { dur: 0.025, f: 1500, q: 2, gain: 0.12 }); S.burst(t + 0.012, { dur: 0.04, f: 600, q: 1.5, gain: 0.08 }); },
+    dlTable(S, t) { S.burst(t, { dur: 0.05, f: 380, q: 2.4, gain: 0.26 }); S.thump(t, { f0: 150, f1: 80, dur: 0.12, gain: 0.24 }); },
+  };
+  if (typeof SOUNDS !== 'undefined') for (const k in MINE) if (!SOUNDS[k]) SOUNDS[k] = MINE[k];
+  const say = (name, arg) => { if (snd.mute) return; try { Sfx.real(name, 0, arg); } catch (e) {} };
+  // (a phone gives a small tick under the finger, where it can)
+  const buzz = ms => { if (Stage.touch && !calm && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} };
+
+  return { frame, later, clear, hurry, body, put, fly, seat, kick, hop, light, of, shake, spray, dust, drawBits, chipAt, toss, drawChips, ghost, drawGhosts, say, buzz, calm, get dy() { return U.snap(thump); }, get busy() { return jobs.length > 0; }, _: { get bodies() { return bodies; }, get ghosts() { return ghosts; }, get chips() { return chips; } } };
+})();
+window.TPFeel = TPFeel;

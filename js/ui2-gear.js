@@ -38,9 +38,10 @@ const G2 = {
   tabs(who) {
     if (this.only) return [this.only];
     const od = OD_KITS[who] && OD_KITS[who].filter(id => odKnown(who, id)).length > 1;
-    return SLOTS.concat(ARTS[who] ? ['skills'] : [], od ? ['charge'] : [], typeof Fits !== 'undefined' && Fits.owns(who) ? ['outfit'] : []);          // (plan 51: an outfit, once one is won: js/outfits.js)
+    return SLOTS.concat(ARTS[who] ? ['skills'] : [], od ? ['charge'] : [], typeof Ups !== 'undefined' && UPS[who] && Levels.level(who) >= UP_LEVELS[0] ? ['upgrades'] : [], typeof Fits !== 'undefined' && Fits.owns(who) ? ['outfit'] : []);          // (plan 70: the level upgrades, from level 5)
+          // (plan 51: an outfit, once one is won: js/outfits.js)
   },
-  tabName(tab, who) { return tab === 'weapon' ? WEAPON_NAME[who].toUpperCase() : tab === 'skills' ? 'SKILLS' : tab === 'charge' ? 'ULTIMATE CHARGE' : tab === 'outfit' ? 'OUTFIT' : SLOT_NAME[tab].toUpperCase(); },
+  tabName(tab, who) { return tab === 'weapon' ? WEAPON_NAME[who].toUpperCase() : tab === 'skills' ? 'SKILLS' : tab === 'charge' ? 'ULTIMATE CHARGE' : tab === 'outfit' ? 'OUTFIT' : tab === 'upgrades' ? 'UPGRADES' : SLOT_NAME[tab].toUpperCase(); },
 
   // ---------------------------------------------------------------- what is on each tab
 
@@ -55,6 +56,7 @@ const G2 = {
       if (odModeOf(who) === id) { T.say('Already in use.'); Sfx.play('uiMove'); return; }
       odSaved().pick[who] = id; Bank.save(); Sfx.play('brace'); this.flash('od:' + id); } }));
     if (tab === 'outfit') return [false, true].map(on => ({ fit: true, on, act: () => { if (Fits.worn(who) === on) { T.say('Already wearing it.'); Sfx.play('uiMove'); return; } Fits.wear(who, on); snd2('equip', 'brace'); this.flash('fit:' + on); } }));
+    if (tab === 'upgrades') return UP_LEVELS.map(lv => ({ up: lv, act: () => this.pickUp(T, who, lv, T.col || 0) }));
     if (tab === 'skills') return this.cols(who)[T.col || 0].map(e => Object.assign({ act: () => this.actSkill(T, e) }, e));
     return [];
   },
@@ -71,6 +73,14 @@ const G2 = {
   },
 
   // ---------------------------------------------------------------- doing things
+
+  // (plan 70) pick one of a level's two upgrades, or change to the other one: free, as often as they like
+  pickUp(T, who, lv, side) {
+    const id = UPS[who][lv][side];
+    if (Levels.level(who) < lv) return T.no(KITS[who].name + ' needs level ' + lv + ' first.');
+    if (Ups.pick(who, lv) === id) { T.say('Already picked.'); Sfx.play('uiMove'); return; }
+    Ups.set(who, lv, id); snd2('equip', 'brace'); this.flash('up:' + id); T.say(KITS[who].name + ' now has ' + UPGRADES[id].name + '.');
+  },
 
   wear(T, slot, p) {
     const was = Bank.wornPiece(slot);
@@ -132,9 +142,12 @@ const G2 = {
     const tab = T.tab;
     if (SLOTS.includes(tab)) { const w = Bank.wornPiece(tab), i = T.rows().findIndex(r => r.piece && w && r.piece.uid === w.uid); T.sel = Math.max(0, i); }
     else if (tab === 'outfit') T.sel = Fits.worn(Bank.who) ? 1 : 0;
+    else if (tab === 'upgrades') { const ow = Ups.owed(Bank.who)[0], top = UP_LEVELS.filter(n => n <= Levels.level(Bank.who)).pop(); T.sel = Math.max(0, UP_LEVELS.indexOf(ow || top)); this.upSide(T); }
     else if (tab === 'charge') T.sel = Math.max(0, T.rows().findIndex(r => r.odMode === odModeOf(Bank.who)));
     else { T.sel = 0; if (!this.cols(Bank.who)[0].length) T.col = 1; }
   },
+  // the lit card at a level: the one picked, else the left one
+  upSide(T) { const lv = UP_LEVELS[T.sel]; T.col = Math.max(0, UPS[Bank.who][lv].indexOf(Ups.pick(Bank.who, lv))); },
   setTab(T, tab) { if (tab === T.tab) return; T.tab = tab; this.enterTab(T); snd2('tab', 'uiMove'); },
   tabStep(T, d) { const L = this.tabs(Bank.who), i = Math.max(0, L.indexOf(T.tab)); this.setTab(T, L[(i + d + L.length) % L.length]); return true; },
   setWho(T, kind) {
@@ -153,7 +166,8 @@ const G2 = {
     const rows = T.rows(), n = rows.length, sk = T.tab === 'skills';
     const up = code === 'ArrowUp' || code === 'KeyW', down = code === 'ArrowDown' || code === 'KeyS';
     const left = code === 'ArrowLeft' || code === 'KeyA', right = code === 'ArrowRight' || code === 'KeyD';
-    if (up || down) { if (n) { T.sel = (T.sel + (down ? 1 : n - 1)) % n; Sfx.play('uiMove'); } return true; }
+    if (up || down) { if (n) { T.sel = (T.sel + (down ? 1 : n - 1)) % n; if (T.tab === 'upgrades') this.upSide(T); Sfx.play('uiMove'); } return true; }
+    if ((left || right) && T.tab === 'upgrades') { const c = right ? 1 : 0; if (c !== T.col) { T.col = c; Sfx.play('uiMove'); } return true; }          // (plan 70: the two cards; Q and E still change tab)
     if (left || right) {
       if (!sk) return this.tabStep(T, right ? 1 : -1);
       const c = right ? 1 : 0; if (c === T.col) return true;
@@ -180,6 +194,7 @@ const G2 = {
     if (r.k === 'tab') return this.setTab(T, r.tab);
     if (r.k === 'who') return this.setWho(T, r.kind);
     if (r.k === 'more') { T.sel = clamp(T.sel + r.d, 0, T.rows().length - 1); Sfx.play('uiMove'); return; }
+    if (r.k === 'upLv') { if (T.sel !== r.i) { T.sel = r.i; this.upSide(T); Sfx.play('uiMove'); } return; }
     if (r.k !== 'row') return;
     T.col = r.col || 0; T.sel = r.i;
     // a skill can be dragged: the press waits to see whether it moves
@@ -219,6 +234,7 @@ const G2 = {
     this.frame(T, who, FX, 52, 188, 268, open, L);
     this.tabsRow(T, who, CX, 54, open);
     if (T.tab === 'skills') this.skills(T, who, CX, 84, tabOpen, TH);
+    else if (T.tab === 'upgrades') this.upgrades(T, who, CX, 84, tabOpen, TH);
     else this.list(T, who, CX, 84, tabOpen, TH);
     titleSlab(name, open, { n: 3 });
     if (!this.only) TK.embers();
@@ -270,6 +286,7 @@ const G2 = {
       uiPortrait(kind, 'neutral', fx, fy, 32);
       if (!on) { g.fillStyle = 'rgba(10,6,8,0.5)'; g.fillRect(fx, fy, fw, fw); }
       if (!on && mouseIn(fx, fy, fw, fw)) { g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(fx, fy, fw, fw); }
+      if (!this.only && typeof Ups !== 'undefined' && Ups.owed(kind).length) { uiBox(fx + fw - 6, fy + 1, 5, 5, '#120d0e'); uiBox(fx + fw - 5, fy + 2, 3, 3, '#ffb84a'); }          // (plan 70: an upgrade to pick)
       this.rect(fx - 1, fy - 1, fw + 2, fw + 2, { k: 'who', kind });
     });
     // the picture: their full-length art at its own size, centred on the frame, feet on the name plate
@@ -292,16 +309,43 @@ const G2 = {
     const g = UI.g, L = this.tabs(who), k = ease(open - 0.1, 0.25);
     let X = x + Math.round((1 - k) * 30);
     if (!this.only) { uiText('Q', X, y + 13, { color: HY.dim }); X += 10; }
+    // (plan 70) with every tab open they no longer fit the row: a shorter word and less room round each
+    const room = 392, wide = L.reduce((n, tab) => n + uiTextW(this.tabName(tab, who), { track: 1 }) + 26, 0) > room, nameOf = tab => (wide && tab === 'charge' ? 'CHARGE' : this.tabName(tab, who));
+    const pad = wide ? Math.max(8, Math.min(22, Math.floor((room - L.reduce((n, tab) => n + uiTextW(nameOf(tab), { track: 1 }) + 4, 0)) / L.length))) : 22;
     for (const tab of L) {
-      const s = this.tabName(tab, who), w = uiTextW(s, { track: 1 }) + 22, on = tab === T.tab, over = !on && mouseIn(X, y, w, 20);
+      const s = nameOf(tab), w = uiTextW(s, { track: 1 }) + pad, on = tab === T.tab, over = !on && mouseIn(X, y, w, 20);
       if (on) { slab(g, X + 3, y + 3, w, 20, 6, '#05040a'); blade(g, X, y, w, 20, 6, 0, steel); }
       else slab(g, X, y + 3, w, 17, 5, over ? '#2e2224' : '#1c1416');
-      uiText(s, X + 12, y + 14, { color: on ? HOT[0] : over ? CREAM : HY.dim, track: 1 });
+      uiText(s, X + Math.round(pad / 2) + 1, y + 14, { color: on ? HOT[0] : over ? CREAM : HY.dim, track: 1 });
+      if (tab === 'upgrades' && Ups.owed(who).length) uiBox(X + w - 6, y + 4, 3, 3, '#ffb84a');
       if (tab === 'skills' && Fresh.any('art.' + who + '.')) uiBox(X + w - 6, y + 4, 3, 3, '#ffb84a');
       this.rect(X, y, w, 20, { k: 'tab', tab });
       X += w + 4;
     }
     if (!this.only) uiText('E', X + 2, y + 13, { color: HY.dim });
+  },
+
+  // (plan 70) the level upgrades: the levels down the side, and the lit level's two cards
+  upgrades(T, who, x, y, open, TH) {
+    const g = UI.g, lvl = Levels.level(who), w = 82, h = 50, gap = 6;
+    UP_LEVELS.forEach((lv, i) => {
+      const on = i === T.sel, id = Ups.pick(who, lv), shut = lvl < lv, k = back(open - 0.04 * i, 0.22), rx = x + Math.round((1 - k) * -40), ry = y + i * (h + gap), over = !on && mouseIn(rx, ry, w, h);
+      if (on) { slab(g, rx + 3, ry + 3, w, h, 6, '#05040a', 8); blade(g, rx, ry, w + 6, h, 6, 8, steel); }
+      else { slab(g, rx, ry, w, h, 6, over ? '#2e2224' : 'rgba(24,17,18,0.92)'); g.fillStyle = shut ? '#3a2a26' : HOT[id ? 3 : 1]; g.fillRect(rx + 8, ry + 6, 2, h - 12); }
+      uiText('LEVEL ' + lv, rx + 16, ry + 14, { color: shut ? HY.dim : on ? HOT[0] : CREAM, track: 1 });
+      if (id && !shut) boonIconDraw('up.' + id, rx + 26, ry + 20, { on });
+      else uiText(shut ? 'LOCKED' : 'PICK ONE', rx + 16, ry + 33, { color: shut ? HY.dim : Math.sin(UIK.t * 5) > -0.3 ? '#ffb84a' : HY.gold, track: 1 });
+      this.rect(rx, ry, w + 6, h, { k: 'upLv', i });
+    });
+    const lv = UP_LEVELS[T.sel], cw = 156, X = x + w + 14, key = who + ':' + lv, a = UIA.since('up.lv', key), age = UIA.since('up.side', key + T.col);
+    UPS[who][lv].forEach((id, side) => {
+      const k = uiMotion() ? back(a - side * 0.05, 0.22) : 1, cx = X + side * (cw + 10) + Math.round((1 - k) * 40), ch = 218, fl = UIA.now() - (this.flashes['up:' + id] || -9);
+      g.save(); g.globalAlpha *= clamp(k * 1.3, 0, 1);
+      upCard(g, id, cx, y + 3, cw, ch, { on: T.col === side, age, mine: Ups.pick(who, lv) === id && lvl >= lv, shut: lvl < lv, style: UPS[who].styles[side] });
+      if (fl < 0.35) { g.globalAlpha *= 1 - fl / 0.35; slab(g, cx, y, cw, ch, 8, HOT[0]); }
+      g.restore();
+      this.rect(cx, y, cw, ch, { k: 'row', i: T.sel, col: side, key: 'up:' + id });
+    });
   },
 
   // a gear tab or the charge tab: a list (scrolls by wheel, keys or its arrows) and the chosen one's card
@@ -445,7 +489,7 @@ const G2 = {
     }
     // the chosen skill in full
     const sel = (D && D.moved) ? { id: D.id } : T.hold ? { id: T.hold } : (T.col === 1 ? Rc : Lc)[T.sel];
-    const by = 244, bw = W * 2 + 28;
+    const by = 244 - (sel && sel.id && typeof upLines === 'function' ? Math.min(2, upLines(Bank.who, MOVES[sel.id]).length) * 6 : 0), bw = W * 2 + 28;          // (plan 70: a little taller for an upgrade's line)
     TK.card(x, by, bw, 318 - by, { lean: 8 });
     if (sel && sel.id) {
       const M = MOVES[sel.id];
@@ -458,6 +502,7 @@ const G2 = {
       if (M.note) ty = uiWrap(M.note, x + 18, ty + 1, bw - 40, { color: HY.gold });
       // (2026-12-12) her Echoes: what it leaves beside the name, what it consumes under the rest
       const ex = x + 18 + bigText(M.name.toUpperCase(), 2, CREAM, { outline: INK }).tw + 16;
+      if (typeof upLines === 'function') for (const e of upLines(Bank.who, M)) { ty = uiWrap(e.s, x + 18, ty + 1, bw - 40, { color: HOT[1] }); }          // (plan 70) what their upgrades add to it
       for (const e of echoLines(M)) if (e.s.startsWith('Leaves')) uiTextTint(e.s, ex, by + 22, { color: HY.cream }); else uiTextTint(e.s, x + 18, ty + 1, { color: HY.cream });
     } else uiWrap('An empty slot. Equip a skill from the left to fill it.', x + 18, by + 20, bw - 40, { color: HY.dim });
   },
@@ -477,8 +522,9 @@ const G2 = {
     if (sk) say = T.hold ? 'Choose the skill it takes the place of. Shift cancels.' : T.col === 0 ? 'Space or drag right to equip.' : 'Space or drag left to take off.';
     else if (tab === 'charge') say = 'How their ultimate ring fills. Space: use this one.';
     else if (tab === 'outfit') say = 'Outfits change how they look and nothing else.';
+    else if (tab === 'upgrades') { const lv = UP_LEVELS[T.sel]; say = Levels.level(Bank.who) < lv ? 'Unlocks at level ' + lv + '.' : Ups.pick(Bank.who, lv) ? 'Changing is free in town.' : 'Pick one to keep in every run.'; }
     else say = r && r.off ? 'Take it off. The slot stays empty.' : 'Point at a piece to compare it. Space or click: equip it.';
-    const verb = sk ? (T.hold ? 'swap' : T.col === 0 ? 'equip' : 'take off') : tab === 'charge' ? 'use it' : tab === 'outfit' ? 'wear it' : 'equip';
+    const verb = sk ? (T.hold ? 'swap' : T.col === 0 ? 'equip' : 'take off') : tab === 'charge' ? 'use it' : tab === 'outfit' ? 'wear it' : tab === 'upgrades' ? 'pick' : 'equip';
     const pairs = [['ARROWS', 'choose'], ['SPACE', verb]].concat(this.only ? [] : [['Q', ''], ['E', 'tabs']], many ? [['TAB', 'fighter']] : [], [['SHIFT', T.hold ? 'cancel' : 'back']]);
     TK.foot(say, pairs, T.denyT);
   },
@@ -495,7 +541,7 @@ if (typeof Town !== 'undefined') (function () {
     else if (mode === 'art') { if (this.who) Bank.who = this.who; tab = 'skills'; mode = 'kit'; keep = true; }
     else if (mode === 'charge') { tab = 'charge'; mode = 'kit'; keep = true; }
     const fresh = mode === 'kit' && this.mode !== 'kit';
-    if (mode === 'kit' && (fresh || tab)) { this.tab = tab || 'weapon'; this.col = 0; this.hold = null; }
+    if (mode === 'kit' && (fresh || tab)) { this.tab = tab || (typeof Ups !== 'undefined' && Ups.owed(Bank.who).length ? 'upgrades' : 'weapon'); this.col = 0; this.hold = null; }
     tOpen.call(this, mode, keep);
     if (mode === 'kit') { if (!G2.tabs(Bank.who).includes(this.tab)) this.tab = 'weapon'; if (fresh || tab) G2.enterTab(this); }
   };

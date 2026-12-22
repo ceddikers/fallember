@@ -182,7 +182,7 @@ function cqAi(F, u) {
   C.bag = C.bag.filter(q => q !== id); return go(id);
 }
 // (step 28) tuned over all 56 sets of three weapons: built for level 15, met at 13
-KITS.collector = { name: 'The Collector', art: 'collector', bossy: true, hp: 22000, stats: { str: 70, mag: 14, def: 22, res: 18, spd: 34, eva: 0 }, stagger: 60, weak: [], resist: [],
+KITS.collector = { name: 'The Collector', art: 'collector', bossy: true, hp: 33000, stats: { str: 95, mag: 19, def: 22, res: 18, spd: 44, eva: 0 }, stagger: 60, weak: [], resist: [],
   moves: ['cqReap', 'cqGate', 'cqPost', 'cqWheel', 'cqLong', 'cqWrap', 'cqSkip', 'cqKnots'], ai: cqAi,
   // dazed: whatever he holds is knocked out of his hands
   onBroken(F, u) {

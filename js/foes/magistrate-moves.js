@@ -273,7 +273,7 @@ function mjAi(F, u) {
   m.mjNew = { add: P.add, keep: P.keep, sigh: sigh || !up.length, up: !!R || !!m.mjSat, sat: !!m.mjSat, out: !!(R && R.out), then: null }; m.mjRest = null; m.mjSat = false; m.mjSeen = { who: new Set() }; m.mjSince = id === 'mjRecess' ? 0 : (m.mjSince || 0) + 1;
   m.last = id; return id;
 }
-KITS.magistrate = { pickY: 34, topBar: true, name: 'The Magistrate', art: 'magistrate', bossy: true, hp: 24000, stats: { str: 148, mag: 10, def: 18, res: 16, spd: 42, eva: 0 }, stagger: 60, weak: [], resist: [], immune: ['sleep', 'frozen', 'confused', 'doom'],
+KITS.magistrate = { pickY: 34, topBar: true, name: 'The Magistrate', art: 'magistrate', bossy: true, hp: 33600, stats: { str: 192, mag: 13, def: 18, res: 16, spd: 52, eva: 0 }, stagger: 60, weak: [], resist: [], immune: ['sleep', 'frozen', 'confused', 'doom'],
   moves: ['mjLaw'].concat(MJ_MOVES, 'mjSentence'), ai: mjAi,
   onLand(F, a, b, r) {
     const t = a.target, clean = r.g === 'clean' && b.key === 'act', stopped = r.g === 'clean' || (b.key === 'dodge' && r.inTime);

@@ -227,7 +227,7 @@ function dlAi(F, u) {
   let r = F.rng() * L.reduce((s, q) => s + q[1], 0), id = L[0][0]; for (const q of L) { r -= q[1]; if (r < 0) { id = q[0]; break; } }
   if (id === 'dlAnte') m.dlAnteN = m.dlN; return (m.last = id);
 }
-KITS.dealer = { pickY: 34, topBar: true, name: 'The Dealer', art: 'dealer', bossy: true, hp: 7000, stats: { str: 34, mag: 10, def: 12, res: 12, spd: 26, eva: 0 }, stagger: 40, weak: [], resist: [],
+KITS.dealer = { pickY: 34, topBar: true, name: 'The Dealer', art: 'dealer', bossy: true, hp: 18000, stats: { str: 47, mag: 10, def: 12, res: 12, spd: 42, eva: 0 }, stagger: 40, weak: [], resist: [],
   moves: DL_MOVES.concat('dlShow'), ai: dlAi,
   onLand(F, a, b, r) {
     const t = a.target, u = a.actor, clean = r.g === 'clean' && b.key === 'act', stopped = r.g === 'clean' || (b.key === 'dodge' && r.inTime), k = b.def.dl;

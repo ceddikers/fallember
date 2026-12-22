@@ -72,7 +72,7 @@ function thdSet(F, u, n, how, by) {
   if (n >= 5 && !u.down) fightEmit(F, 'thdFull', { unit: u });
 }
 
-KITS.drummer = { name: 'The Storm Drummer', art: 'drummer', bossy: true, hp: 10500, stats: { str: 64, mag: 30, def: 16, res: 18, spd: 34, eva: 6 }, stagger: 50, weak: [], resist: [],
+KITS.drummer = { name: 'The Storm Drummer', art: 'drummer', bossy: true, hp: 22000, stats: { str: 106, mag: 50, def: 16, res: 18, spd: 53, eva: 6 }, stagger: 50, weak: [], resist: [],
   immune: ['sleep', 'frozen', 'confused', 'doom'],
   moves: ['thdTap', 'thdClap', 'thdRoll', 'thdDive', 'thdFront', 'thdUlt'],
   ai: (F, u) => {

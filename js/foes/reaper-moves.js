@@ -227,7 +227,7 @@ function mrpAi(F, u) {
   const heavy = (m.sown || 0) >= 2, L = heavy ? (many ? ['mrpRise', 'mrpMill', 'mrpDouble'] : ['mrpRise', 'mrpDouble']) : many ? ['mrpSow', 'mrpCast'] : ['mrpSow'], P = L.filter(id => id !== m.last), Q = P.length ? P : many ? L : ['mrpRise'];
   m.sown = heavy ? 0 : (m.sown || 0) + 1; return go(Q[Math.floor(F.rng() * Q.length)]);
 }
-KITS.reaper = { name: 'Selka, the Moon Reaper', art: 'reaper', bossy: true, hp: 14000, stats: { str: 98, mag: 60, def: 18, res: 20, spd: 40, eva: 4 }, stagger: 65, weak: [], resist: [],
+KITS.reaper = { name: 'Selka, the Moon Reaper', art: 'reaper', bossy: true, hp: 23800, stats: { str: 137, mag: 84, def: 18, res: 20, spd: 56, eva: 4 }, stagger: 65, weak: [], resist: [],
   immune: ['sleep', 'frozen', 'confused', 'doom'],
   moves: ['mrpSow', 'mrpCast', 'mrpRise', 'mrpMill', 'mrpDouble', 'mrpReap', 'mrpMoon', 'mrpHarvest', 'mrpRound', 'mrpLast'], ai: mrpAi,
   // (Round the Field comes back to each of them: one who has fallen since is run past, nobody is cut in their place)

@@ -89,12 +89,12 @@ function sableSwallow(F, a, b, m, dmg, phys) {
 function saReturnMove(F, u) {
   const S = u.mem.swallow, by = F.units.find(q => q.id === S.by && !q.down) || F.living('hero')[0];
   const K = DEF_K, T = by ? by.st : { res: 0 }, per = u.st.mag * K / (K + (T.res || 0)) * DMG_K;
-  const hits = S.hits.slice(0, 8), lead = 0.9;          // (a beat first: an orb comes round to her hand)
+  const hits = S.hits.slice(0, 8), lead = 0.9, big = Math.max(1, (MOVES[S.id] && MOVES[S.id].power) || 1);          // (big: an ultimate's extra power, 2026-12-23, stays the party's: she throws back what the hits would be without it. A beat first: an orb comes round to her hand)
   MOVES.saReturn = {
     name: 'Void Return', who: 'sable', ranged: true, reach: 0, delay: 0.5, stay: true, el: S.el, ret: { t0: S.t0, id: S.id, by: S.by, lead },
     aimAt: () => by,
     lead: [[0.3, 'ready', 0.3], [lead - 0.1, 'cross', 0.3]],
-    blows: hits.map(h => ({ at: lead + h.at, input: 'guard', wt: 4, str: 0, mag: h.dmg * SA_RETURN_K / Math.max(1, per), body: true, keys: SA_RET_KEYS })),
+    blows: hits.map(h => ({ at: lead + h.at, input: 'guard', wt: 4, str: 0, mag: h.dmg / big * SA_RETURN_K / Math.max(1, per), body: true, keys: SA_RET_KEYS })),
     tail: [[0.4, 'home', 0.4, 'out']], end: 0.6,
   };
   return 'saReturn';

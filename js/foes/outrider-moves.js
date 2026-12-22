@@ -188,7 +188,7 @@ function ouAi(F, u) {
   m.g = g; const L = [['ouPass', 1.2], ['ouRear', 1], ['ouHeels', 1]]; if (H > 1) L.push(['ouRing', H > 2 ? 2 : 1]); if (m.rode) L.push(['ouRope', 1.8]);
   const P = L.filter(q => q[0] !== m.last); let r = F.rng() * P.reduce((s, q) => s + q[1], 0); for (const q of P) { r -= q[1]; if (r < 0) return go(q[0]); } return go(P[0][0]);
 }
-KITS.outrider = { pickY: 70, topBar: true, name: 'The Outrider', art: 'outrider', bossy: true, hp: 18000, stats: { str: 112, mag: 10, def: 16, res: 14, spd: 36, eva: 0 }, stagger: 55, weak: [], resist: [], immune: ['sleep', 'frozen', 'confused', 'doom'],
+KITS.outrider = { pickY: 70, topBar: true, name: 'The Outrider', art: 'outrider', bossy: true, hp: 28000, stats: { str: 134, mag: 12, def: 16, res: 14, spd: 50, eva: 0 }, stagger: 55, weak: [], resist: [], immune: ['sleep', 'frozen', 'confused', 'doom'],
   moves: ['ouPass', 'ouRear', 'ouRing', 'ouHeels', 'ouRest', 'ouDraw', 'ouVault', 'ouWhistle', 'ouRope', 'ouLong'], ai: ouAi,
   onLand(F, a, b, r) {
     if (b.def.late && r.g !== 'clean' && !(b.key === 'dodge' && r.inTime) && !a.target.down) a.ouLate = fightPush(F, a.target, OU_LATE);

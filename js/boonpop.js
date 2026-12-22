@@ -6,12 +6,12 @@
 //  - the Hatchling (a keepsake) walks beside the party and spits its sparks; Third Spell's second strike; Long Song and
 //    Not Yet getting fighters back up
 // The engine sends { type: 'boon', unit, key } (fightBoon, engine.js): key is the mod that fired, and the boon is the
-// run's own that holds it (a piece of gear with the same effect pops nothing).
+// run's own that holds it, or the piece of gear the fighter has equipped.
 
 const BoonPop = {
   pops: [],          // { id, u, t0, named }
   own: {},           // (outside a run: what has shown its name)
-  name: id => (id.startsWith('up.') ? UPGRADES[id.slice(3)].name : BOONS[id].name),
+  name: id => (id.startsWith('up.') ? UPGRADES[id.slice(3)].name : id.startsWith('gear.') ? GEAR[id.slice(5)].name : BOONS[id].name),
   flash: {},         // a counter that just fired: key -> fight time
   // the run's boon holding this mod, for this fighter (or the party's)
   find(key, u) {
@@ -22,6 +22,9 @@ const BoonPop = {
       if (!B || !((B.mod && key in B.mod) || (B.run && key in B.run))) continue;
       if (!u || !who || who === u.kind) return id;
     }
+    // (polish, 2026-12-23) or something they have equipped: gear with the same effect used to do its work without a sign of it
+    const s = Run.s, own = !u ? null : u.kind === 'hero' ? s.gear : ((s.party || []).find(p => p.kind === u.kind) || {}).gear;
+    for (const p of own || []) { const fx = p && GEAR[p.id] && gearFx(GEAR[p.id], p.lv || 0); if (fx && key in fx) return 'gear.' + p.id; }
     return null;
   },
   on(V, e) {

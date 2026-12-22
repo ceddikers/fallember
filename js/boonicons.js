@@ -345,6 +345,7 @@ function boonIcon(id) {
 // gold (a boon) or ember (rare)
 const BOON_SLAB = 23;
 function boonIconDraw(id, x, y, o = {}) {
+  if (id.startsWith('gear.')) { UI.g.drawImage(itemArt(id.slice(5), true), Math.round(x) + 3, Math.round(y) + 3); return; }          // (a piece of gear at work: its own picture)
   const B = BOONS[id], ic = boonIcon(id), rare = B && B.tier === 2, S = BOON_SLAB, g = UI.g;
   uiBox(x, y, S, S, '#0a0605');
   uiBox(x + 1, y + 1, S - 2, S - 2, o.on ? '#2c1c14' : '#1c130f');

@@ -728,6 +728,7 @@ function drawHud(t) {
       const word = F.qsAwayEnd ? 'IT GOT AWAY' : won ? 'VICTORY' : 'DEFEATED', age = App.wall - App.overAt - overWait(F), T = bigText(word, 4, CREAM, { outline: INK });
       slab(UI.g, -30, 92, AW + 60, 46, 16, 'rgba(10,6,7,0.88)'); UI.g.fillStyle = won ? HY.hot[1] : '#8a3a32'; UI.g.fillRect(0, 138, Math.round(AW * clamp(age / 0.3, 0, 1)), 1);
       popWord(UI.g, word, AW / 2 - T.tw / 2, 99, 4, age, won ? CREAM : '#9a98ae', null, { outline: INK });
+      if (won && typeof WinPlaque !== 'undefined') WinPlaque.draw(F, age);          // (2026-12-23: js/winplaque.js) who was beaten
     } else
     uiText(F.qsAwayEnd ? 'IT GOT AWAY' : won ? 'VICTORY' : 'DEFEATED', AW / 2, 120, { font: 'M', n: 3, color: F.qsAwayEnd ? '#c8d4e4' : won ? '#ffc062' : '#e8503a', edge: 'line', align: 'center', track: 3, cut: true });
     uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won || (Run.s && (Run.s.duel || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : 'back to the map']], AW / 2, typeof UI2 !== 'undefined' ? 156 : 144);

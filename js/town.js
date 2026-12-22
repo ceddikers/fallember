@@ -193,14 +193,14 @@ const Town = {
     if (!Bank.knows(id)) return this.no('No blueprint for it yet');
     const no = Forge.craft(id);
     if (no) return this.no(no);
-    Sfx.play('forge');
+    if (!(App.live && uiMotion())) Sfx.play('forge');          // (else each blow sounds as it lands: js/forgefx.js)
     this.flash = { t0: UIA.now() };
     this.say('Forged: ' + GEAR[id].name);
   },
   temper(p) {
     const no = Forge.temper(p.uid);
     if (no) return this.no(no);
-    Sfx.play('temper');
+    if (!(App.live && uiMotion())) Sfx.play('temper');
     this.flash = { t0: UIA.now() };
     this.say(gearName(p) + (p.lv >= TEMPER_MAX && GEAR[p.id].fx5 ? ': its effect grows' : ''));
   },
@@ -308,7 +308,7 @@ const Town = {
   // the party standing in a leaning line at the right (pointing at one chooses them); the card above them shows the one
   // chosen (level, stats, what they wear) or where the run goes.
   drawGate(open, selT) {
-    const rows = this.rows(), r = rows[this.sel] || {}, two = rows.some(q => q.area === 2);
+    const rows = this.rows(), r = rows[this.sel] || {}, two = rows.some(q => q.area >= 2);
     const items = rows.map(q => {
       if (q.party) return { k: 'PARTY', tag: typeof Ups !== 'undefined' && Ups.waiting().length ? 'NEW UPGRADES' : (1 + partyOf().length) + (partyOf().length ? ' FIGHTERS' : ' FIGHTER') };
       if (q.dest) return { k: 'DESTINATION', tag: this.goDest ? 'CHOSEN' : this.dests().length + ' ACTS' };
@@ -682,7 +682,7 @@ const Town = {
       head('GET 1');
       item(r.to, y); uiText('have ' + (Bank.items[r.to] || 0), x + tw, y, { color: HY.dim, align: 'right' }); y += 18;
       line();
-      y = uiWrap('Both come from the ' + KITS[A.from].name + '. A trade costs no embers and cannot be undone.', x, y, tw, { color: HY.body }) + 8;
+      y = uiWrap('Both come from the ' + KITS[A.from].name.replace(/^The /, '') + '. A trade costs no embers and cannot be undone.', x, y, tw, { color: HY.body }) + 8;
       // the pieces that ask for what he would get
       const uses = Object.keys(GEAR).filter(id => Bank.knows(id) && (GEAR[id].needs || []).some(n => n[0] === r.to));
       if (uses.length) { head('USED IN'); y += 2; for (const id of uses.slice(0, 7)) { this.pieceName(id, 0, x, y, false); y += 13; } }

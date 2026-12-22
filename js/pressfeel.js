@@ -42,9 +42,9 @@ const PressFeel = {
   // (2026-12-23) CLEAN lay right over the number it had earned on a tall enemy: the word goes under the numbers (or over them, near the foot of the
   // screen), and is let down there quickly, not in a jump
   clearOf(W, p, t) {
-    const n = W.grade === 'good' ? 1 : 2, w = bigText(qteWord(W.grade), n, CREAM, {}).tw, hit = y => (View.nums || []).filter(e => e.at && e.spec && t >= e.t0 && t < e.t0 + e.life - 0.1 && e.at.right > p.x - 12 && e.at.left < p.x + w + 8 && e.at.y + 3 > y + 5 - n * 7 && e.at.y - e.spec.n * FONTS[e.spec.font || 'M'].cap < y + 5 + n * 7);
-    let y = W.yTo === undefined ? p.y : p.y + W.yTo, H = hit(y);
-    if (H.length) { const dn = Math.max(...H.map(e => e.at.y)) + 6 + n * 7, up = Math.min(...H.map(e => e.at.y - e.spec.n * FONTS[e.spec.font || 'M'].cap)) - 8 - n * 7; y = dn < AH - 70 && !hit(dn).length ? dn : hit(up).length ? y : up; W.yTo = y - p.y; }
+    const n = W.grade === 'good' ? 1 : 2, w = bigText(qteWord(W.grade), n, CREAM, {}).tw, hit = y => (View.nums || []).filter(e => e.land && e.spec && t >= e.t0 && t < e.t0 + e.life - 0.1 && e.land.right > p.x - 12 && e.land.left < p.x + w + 8 && e.land.y + 3 > y + 5 - n * 7 && e.land.y - e.spec.n * FONTS[e.spec.font || 'M'].cap < y + 5 + n * 7);
+    let y = p.y, H = hit(y); if (!H.length) { if (W.yTo && !hit(p.y - 8).length && !hit(p.y + 8).length) W.yTo = 0; }          // (a number still on its way up doesn't push it: it was sent to the foot of the screen)
+    else { const dn = Math.max(...H.map(e => e.land.y)) + 6 + n * 7, up = Math.min(...H.map(e => e.land.y - e.spec.n * FONTS[e.spec.font || 'M'].cap)) - 8 - n * 7; y = dn < AH - 70 && dn - p.y < 60 && !hit(dn).length ? dn : hit(up).length || p.y - up > 60 ? y : up; W.yTo = y - p.y; }
     const to = W.yTo || 0, dt = clamp(t - (W.yT === undefined ? t : W.yT), 0, 0.1); W.yNow = t - W.t0 < 0.03 || !uiMotion() ? to : (W.yNow || 0) + (to - (W.yNow || 0)) * Math.min(1, dt * 24); W.yT = t;
     return { x: p.x, y: Math.round(p.y + W.yNow) };
   },

@@ -358,7 +358,7 @@ const Nums = {
       const B = crit ? numArt(e.text, N.style, N.n, { tone: 'gold', cut: N.cut }) : A;
       const G = N.tag ? numArt(N.tag, N.tagStyle || N.style, 1, { font: 'S', tone: N.tagTone }) : null;
       // the timing word sits at the number's upper left, tucked into its lean
-      const W = B.w + (G ? G.w : 0);
+      const W = B.w + (G ? G.w : 0); { const lx = clamp(Math.round(s.x), Math.ceil(W / 2) + 4, AW - Math.ceil(W / 2) - 6); e.land = { left: lx - Math.round(W / 2), right: lx + Math.round(W / 2), y: Math.max(Math.round(s.y) - 3, minY + B.h) }; }          // (where it will come to rest: the press word keeps off it, js/pressfeel.js)
       x = clamp(Math.round(x), Math.ceil(W / 2) + 4, AW - Math.ceil(W / 2) - 6); y = Math.max(Math.round(y), minY + B.h);
       // a word that came with a number (BREAK! with the blow that broke it) stands beside the number, on
       // its line, on whichever side has room

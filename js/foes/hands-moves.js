@@ -207,7 +207,7 @@ if (typeof clbStatuses === 'function') {
 }
 KITS.handR = { name: 'The Right Hand', title: 'The Giant\'s Hands', art: 'handR', boss: true, halfBar: 2, hp: 24000, stats: { str: 72, mag: 62, def: 30, res: 22, spd: 31 }, stagger: 80, weak: ['water'], resist: ['fire'],
   moves: ['hndDrum', 'hndFlick', 'hndHammer', 'hndSweep', 'hndPinch', 'hndWalk', 'hndCoverR', 'hndFist', 'hndSq1', 'hndSq2', 'hndSq3', 'hndClap'], ai: (F, u) => HND_AI.R(F, u) };
-KITS.handL = { name: 'The Left Hand', art: 'handL', boss: true, halfBar: 1, hp: 19500, stats: { str: 49, mag: 93, def: 22, res: 30, spd: 26 }, stagger: 70, weak: ['lightning'], resist: ['fire'], aloft: 0.5, aloftStag: true,
+KITS.handL = { name: 'The Left Hand', art: 'handL', boss: true, halfBar: 1, hp: 19500, stats: { str: 49, mag: 93, def: 22, res: 30, spd: 26 }, stagger: 70, weak: ['storm'], resist: ['fire'], aloft: 0.5, aloftStag: true,
   moves: ['hndStone', 'hndRain', 'hndPoint', 'hndCradle', 'hndCoverL'], ai: (F, u) => HND_AI.L(F, u) };
 {
   const H = [{ kind: 'hero', x: 232, y: FIGHT_Y }]; FIGHTS.hands = { name: 'The Giant\'s Hands', field: 'tornedge', heroes: H, enemies: [{ kind: 'handR', x: 486, y: FIGHT_Y }, { kind: 'handL', x: 470, y: FIGHT_Y - 162 }] };

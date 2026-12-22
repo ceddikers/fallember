@@ -737,8 +737,8 @@ const Town = {
         const mv = K.moves.filter((id, i, L) => L.findIndex(q => MOVES[q].name === MOVES[id].name) === i);          // (a move with two versions is one line)
         const two = mv.length > (AN ? 4 : 5), half = Math.ceil(mv.length / 2), cw = two ? Math.floor(tw / 2) - 6 : tw, lh = two ? 10 : 11;
         mv.forEach((id, i) => {
-          const n = MOVES[id].blows.length, cx = x + (two && i >= half ? cw + 12 : 0), cy = y + (two ? (i >= half ? i - half : i) : i) * lh;
-          uiText(MOVES[id].name, cx, cy, { color: HY.cream }); uiText(n ? n + (n > 1 ? ' hits' : ' hit') : 'no damage', cx + cw, cy, { color: HY.dim, align: 'right' });
+          const cx = x + (two && i >= half ? cw + 12 : 0), cy = y + (two ? (i >= half ? i - half : i) : i) * lh;
+          uiText(MOVES[id].name, cx, cy, { color: HY.cream }); uiText(foeHits(id), cx + cw, cy, { color: HY.dim, align: 'right' });
         });
         y += (two ? half : mv.length) * lh + (AN ? 0 : 3);
         // (v0.44.0) the lore the archer can learn from it: its name once she has it, "? ? ?" until then
@@ -820,7 +820,7 @@ const Town = {
         y = uiWrap(K.moves.map(id => MOVES[id].name).join('  ·  '), x + 8, y, tw - 8, { color: HY.dim }) + 4;
       }
       y += 4; line();
-      uiWrap((FIGHTS[r.fight].with ? 'Practice with the ' + FIGHTS[r.fight].with + ' at your side. ' + ROSTER_ROLE[FIGHTS[r.fight].with] + ' No gear.' : 'Practice: he fights as he is, without his gear.') + ' Nothing is won or lost. P shows the timing ring, R starts the fight again, T comes back to town.', x, y, tw, { color: HY.body });
+      uiWrap((FIGHTS[r.fight].with ? 'Practice with the ' + FIGHTS[r.fight].with + ' at your side. ' + ROSTER_ROLE[FIGHTS[r.fight].with] + ' No gear.' : 'Practice: he fights as he is, without his gear.') + ' Nothing is won or lost. P shows how early or late you press, R starts the fight again, T comes back to town.', x, y, tw, { color: HY.body });
     }
     g.restore();
   },

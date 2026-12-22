@@ -168,14 +168,14 @@ function townSay(T, m, r) {
   if (m === 'kit') return r.slot ? (r.piece ? 'Space: choose another piece for this slot.' : 'Nothing equipped. Space: choose a piece.') : r.artsRow ? 'The skills and ultimate they take on a run.' : 'How their ultimate fills during a fight.';
   if (m === 'pick') return r.none ? 'Equip nothing in this slot.' : 'Space: equip it. Equipped gear stays for the whole run.';
   if (m === 'charge') return odModeOf(Bank.who) === r.odMode ? 'This is the one in use. More ways to fill it are learned by fighting.' : 'Space: fill the ultimate this way instead. More are learned by fighting.';
-  if (m === 'art') return artsKnown(r.who, r.art) ? 'Space: equip or unequip. It stays that way for the whole run.' : 'Not learned yet.';
+  if (m === 'art') return artsKnown(r.who, r.art) ? 'Space: equip or unequip. You can change it at campfires too.' : 'Not learned yet.';
   if (m === 'forge' || m === 'stall') return r.text;
   if (m === 'craft') return r.known ? 'Space: craft it from its blueprint, materials and embers.' : 'No blueprint for this piece yet.';
   if (m === 'temper') return r.piece.lv >= TEMPER_MAX ? 'Tempered as far as it goes.' : 'Space: temper it one step. More of its stats each step.';
   if (m === 'break') return T.isWorn(r.piece) ? 'It is equipped. Unequip it at the Gate first.' : T.arm === r.piece.uid ? 'Press again to break it down.' : r.piece.lv ? 'Half its materials come back. The tempering is lost with it.' : 'Half its materials come back. The embers are spent.';
   if (m === 'trade') return 'Space: trade ' + TRADE_N + ' for 1. A trade cannot be undone.';
   if (m === 'archive') return Bank.seen[r.kind] && r.kind !== 'quickscale' && dropsOfFoe(r.kind).some(id => Bank.seen[r.kind].drops[id] && dropChance(r.kind, id) < 1) ? 'Defeat it while it is broken to double its rare and epic drop chances. Win without losing HP and every drop gets a second try.' : 'Everything found out about it so far.';
-  if (m === 'yard') return r.course ? 'Space: start the lesson with the sparring master.' : 'Practice: nothing is won or lost. P shows the timing ring, R restarts, T comes back.';
+  if (m === 'yard') return r.course ? 'Space: start the lesson with the sparring master.' : 'Practice: nothing is won or lost. P shows how early or late you press, R restarts, T comes back.';
   return '';
 }
 

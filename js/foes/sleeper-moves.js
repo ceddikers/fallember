@@ -79,7 +79,7 @@ Object.assign(MOVES, {
   },
 });
 const slpIs = u => !!u && u.kind === 'sleeper', slpUp = u => !!(u && u.slpUp);
-KITS.sleeper = { name: 'The Sleeper', art: 'sleeper', elite: true, hp: 3700, stats: { str: 72, mag: 60, def: 18, res: 18, spd: 26 }, stagger: 76, weak: ['fire'], resist: ['frost'],
+KITS.sleeper = { name: 'The Sleeper', art: 'sleeper', elite: true, hp: 11100, stats: { str: 58, mag: 60, def: 18, res: 18, spd: 26 }, stagger: 76, weak: ['fire'], resist: ['frost'],
   wound: true, pushRes: 0.6, moves: ['slpEar', 'slpFoot', 'slpSigh', 'slpWide', 'slpLeap', 'slpBox', 'slpDrum', 'slpBoth', 'slpDown'],
   ai: (F, u) => {
     const m = u.mem, row = F.living('hero').length > 1; if (slpUp(u) && u.slpNew) return (m.last = 'slpWide'); if (slpUp(u) && u.slpLeft <= 0) return (m.last = 'slpDown');

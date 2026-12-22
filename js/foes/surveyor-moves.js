@@ -77,7 +77,7 @@ Object.assign(MOVES, {
 });
 const svyIs = u => !!u && u.kind === 'surveyor';
 function svyMarks(F, u, h) { if (!pulOn(F) || !h || h.down || !pulCan(F, h)) return; pulMark(F, h, 'svy'); }
-KITS.surveyor = { name: 'The Surveyor', art: 'surveyor', elite: true, hp: 2900, stats: { str: 66, mag: 50, def: 17, res: 18, spd: 30 }, stagger: 56, weak: ['shadow'], resist: ['light'],
+KITS.surveyor = { name: 'The Surveyor', art: 'surveyor', elite: true, hp: 4640, stats: { str: 66, mag: 50, def: 17, res: 18, spd: 32 }, stagger: 56, weak: ['shadow'], resist: ['light'],
   pulls: true, pulMarks: true, pulOpen: SVY_OPEN, moves: ['svyMark', 'svyPlumb', 'svyBook', 'svyThumb', 'svyMeasure', 'svyLevel', 'svyFault', 'svyDown'],
   ai: (F, u) => {
     const m = u.mem, H = F.living('hero'), n = F.pul && F.pul.next; if (pulUpNow(u)) return (m.last = 'svyDown'); m.n = (m.n || 0) + 1;

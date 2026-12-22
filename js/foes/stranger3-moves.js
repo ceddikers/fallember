@@ -327,7 +327,7 @@ function cwAi(F, u) {
 
 // ---------------------------------------------------------------- his kit, the swords', the fight
 KITS.strangerII = { name: 'The Stranger', art: 'stranger', boss: true, hp: 42000,
-  stats: { str: 84, mag: 80, def: 28, res: 30, spd: 30 }, stagger: 80,
+  stats: { str: 84, mag: 80, def: 28, res: 30, spd: 42 }, stagger: 80,
   weak: ['storm'], resist: ['frost'], yields: 1e-9, immune: ['burn'], wound: true,          // (wound: act 3's embers rule is on)
   moves: ['cwTwo', 'cwGuard', 'cwFront', 'cwHere', 'cwRound', 'cwRest', 'cwSong', 'cwAll', 'cwCut', 'cwRaise', 'cwSleep', 'cwKeep', 'cwSwap', 'cwAsk'], ai: cwAi };
 const CW_IMMUNE = ['sleep', 'confused', 'stun', 'frozen', 'burn', 'poison', 'blind', 'silence', 'weak', 'vuln', 'slow', 'daze'];

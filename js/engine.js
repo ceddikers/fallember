@@ -282,7 +282,7 @@ const FIGHT_MODS = {
   passFocus: 0,       // Hand to Hand: a turn ended with Focus left gives the next fighter 1
   fireSpread: 0,      // Ember Tongue: a fire hit sets Burn on every other enemy
   slate: 0,           // Clean Slate: each turn, a fighter's first missed press counts as good
-  odStart: 0,         // Burning Pact (and Bottled Ember in boss fights): ultimate rings start full
+  odStart: 0,         // Burning Pact: ultimate rings start at least this full (0.6: 60%)
   turnFocus: 0,       // Heavy Crown: Focus at the start of each fighter's turn
   ironWill: 0,        // Iron Will: a missed block counts as good; clean blocks start no counters
   cleanHeal: 0,       // Glass Heart: a clean press heals that fighter this share of max HP
@@ -491,7 +491,7 @@ function makeFight(def, o = {}) {
   for (const u of F.units) if (u.side === 'hero') {
     const M = modsOf(F, u);
     for (const k of ['startFocus', 'heatStart', 'echoStart', 'steadyStart', 'chimeStart', 'startWard']) if (M[k] && !PARTY_MODS.includes(k)) fightBoon(F, u, k);
-    if (M.odStart && F.odOn && u.od < OD_MAX) { u.od = OD_MAX; fightBoon(F, u, 'odStart'); }
+    if (M.odStart && F.odOn && u.od < OD_MAX * Math.min(1, M.odStart)) { u.od = OD_MAX * Math.min(1, M.odStart); fightBoon(F, u, 'odStart'); }
   }
   if (mods.foeLate) fightBoon(F, null, 'foeLate');
   // (2026-12-15, Bag of Marbles) a random enemy starts Vulnerable
@@ -1257,7 +1257,7 @@ const OD_LEARN = { slayer: 20, ally: 60, tactician: 20, finisher: 40, daredevil:
 // how much each thing fills (out of OD_MAX)
 // (tuned on bot fights, tools: about a third of the gauge a fight in the usual modes, so an ultimate every two or three
 // fights of a run; the gauge keeps what is left over)
-const OD_GAIN = { clean: 4, good: 2.5, miss: 1, kill: 30, turn: 6, echoSpend: 15, echoCast: 8, status: 22, dodge: 16, mark: 10, lowTurn: 16, crit: 12, shot: 20, heal: 100, healCap: 35, hurt: 80, hurtCap: 25, win: 25 };
+const OD_GAIN = { clean: 4, good: 2.5, miss: 1, kill: 30, turn: 6, echoSpend: 15, echoCast: 8, status: 22, dodge: 16, mark: 10, lowTurn: 16, crit: 12, shot: 20, heal: 100, healCap: 35, hurt: 80, hurtCap: 25, win: 25, breakBy: 15, breakAll: 8, fall: 5, block: 2 };
 // what is saved (Bank.story.od): pick, each fighter's mode; n, how many times each fighter has done what each mode counts
 const odSaved = () => (typeof Bank !== 'undefined' && Bank.story ? (Bank.story.od = Bank.story.od || { pick: {}, n: {} }) : { pick: {}, n: {} });
 const odDone = (kind, mode) => odSaved().n[kind + ':' + mode] || 0;
@@ -1283,6 +1283,13 @@ function fightOd(F, u, mode, n, count = 1) {
   u.od = Math.min(OD_MAX, u.od + n * (1 + (modsOf(F, u).odRate || 0)));
   if (u.od >= OD_MAX) fightEmit(F, 'odFull', { unit: u });
 }
+// (2026-12-23) in any mode: breaking or beating an enemy fills everyone's ring a little, and a clean block that fighter's own. Fights
+// that end quickly gave a tenth of a ring or less, so the ultimates hardly came up between bosses
+function fightOdAny(F, u, n) {
+  if (!F.odOn || !u || u.side !== 'hero' || u.down || !(n > 0) || u.od >= OD_MAX) return;
+  u.od = Math.min(OD_MAX, u.od + n * (1 + (modsOf(F, u).odRate || 0))); if (u.od >= OD_MAX) fightEmit(F, 'odFull', { unit: u });
+}
+function fightOdBreak(F, foe, by) { if (foe.side === 'enemy') for (const h of F.living('hero')) fightOdAny(F, h, h === by ? OD_GAIN.breakBy : OD_GAIN.breakAll); }
 // what one blow did, for the gauges
 function fightOdLand(F, a, b, o) {
   const m = a.move, G = OD_GAIN;
@@ -1306,7 +1313,7 @@ function fightOdLand(F, a, b, o) {
   if (!o.attacking && a.target.side === 'hero' && o.dmg > 0) for (const h of F.living('hero')) if (h !== a.target) fightOd(F, h, 'comrade', Math.min(G.hurtCap, o.dmg / a.target.hpMax * G.hurt));
   // enemies this blow brought down (a counter's too): Slayer and Marksman for whoever did it
   const by = o.attacking ? a.actor : a.target, hit = o.attacking ? [a.target].concat((o.splash || []).map(s => s.unit)) : [a.actor];
-  for (const e of hit) if (e.side === 'enemy' && e.down && !e.odDown) { e.odDown = true; fightOd(F, by, 'slayer', G.kill); fightOd(F, by, 'marksman', G.shot); }
+  for (const e of hit) if (e.side === 'enemy' && e.down && !e.odDown) { e.odDown = true; for (const h of F.living('hero')) fightOdAny(F, h, G.fall); fightOd(F, by, 'slayer', G.kill); fightOd(F, by, 'marksman', G.shot); }
 }
 // the fight is won: Victor, for everyone in the party (the bench too)
 function fightOdWin(F) { for (const h of F.units.concat(F.bench || [])) if (h.side === 'hero') fightOd(F, h, 'victor', OD_GAIN.win); }
@@ -2101,7 +2108,7 @@ function fightResolve(F, a, b) {
     if (foe.stag >= foe.stagMax) {
       foe.broken = true; foe.skip = true; broke = true; foe.stance = null; inkBroken(F, foe); if (F.mods.starFall && foe.side === 'enemy') (F.nmBroke = F.nmBroke || []).push({ u: foe, by: attacking ? a.actor : a.target });
       // (v0.27.0, Shatterpoint: a break pays the one who did it, and doubles the Marks on it)
-      const by = attacking ? a.actor : a.target;
+      const by = attacking ? a.actor : a.target; fightOdBreak(F, foe, by);
       if (M.breakFocus) fightGain(by, M.breakFocus);
       if (M.breakFocus) fightBoon(F, by, 'breakFocus');
       if (F.mods.brokeMore) { foe.skip = 1 + F.mods.brokeMore; fightBoon(F, null, 'brokeMore'); }          // (plan 37, Heavy Fall)
@@ -2115,7 +2122,7 @@ function fightResolve(F, a, b) {
     const o = s.unit, k = (cast ? (inTime ? b.def.wt * timing / DMG_MULT.clean : 0) : g === 'clean' ? b.def.wt : g === 'good' ? b.def.wt * STAG_GOOD : 0) * (fightElement(o, b.def, m) > 1 ? 2 : 1) * cylOpen(o, CYL_STAG);
     if (k && o.stagMax && !o.broken && !o.down) {
       o.stag = Math.min(o.stagMax, o.stag + k * M.stagMul * STAG_TAKE);
-      if (o.stag >= o.stagMax) { o.broken = true; o.skip = true; s.broke = true; o.stance = null; inkBroken(F, o); if (F.mods.starFall) (F.nmBroke = F.nmBroke || []).push({ u: o, by: a.actor }); }
+      if (o.stag >= o.stagMax) { o.broken = true; o.skip = true; s.broke = true; o.stance = null; inkBroken(F, o); if (F.mods.starFall) (F.nmBroke = F.nmBroke || []).push({ u: o, by: a.actor }); fightOdBreak(F, o, a.actor); }
     }
   }
   if (!auto) F.stats[g]++;
@@ -2123,7 +2130,7 @@ function fightResolve(F, a, b) {
   const S = F.stats;
   if (attacking) { S.dealt += dmg; if (dmg > S.best) { S.best = dmg; S.bestBy = [a.actor.kind, a.id]; } }
   else { S.taken += dmg; a.took = (a.took || 0) + Math.min(dmg, a.target.hp0 != null ? a.target.hp0 : dmg); if (a.took > (S.hurt || 0)) { S.hurt = a.took; S.hurtBy = [a.id, a.target.kind]; }          // (the move that hurt the party most, all its hits together: js/howclose.js)
-    if (g === 'clean' && b.key === 'act') { S.perfect++; fightKindleGain(F, a.target, KINDLE_GUARD); } if (b.key === 'dodge' && (g === 'clean' || g === 'good')) S.dodges++; }
+    if (g === 'clean' && b.key === 'act') { S.perfect++; fightKindleGain(F, a.target, KINDLE_GUARD); fightOdAny(F, a.target, OD_GAIN.block); } if (b.key === 'dodge' && (g === 'clean' || g === 'good')) S.dodges++; }
   if (counter) { S.counters++; S.dealt += counter; if (counter > S.best) { S.best = counter; S.bestBy = [partyCounter ? 'party' : a.target.kind, 'counter']; } }
   if (crit) S.crits++;
   a.bi++; a.lastL = b.L;
@@ -2611,7 +2618,7 @@ function sigAfter(F, a, b, c) {
       const hits = [];
       for (const o of F.living('enemy')) if (o !== c.broke && o.stagMax && !o.broken) {
         o.stag = Math.min(o.stagMax, o.stag + o.stagMax * M.lensBreak);
-        const br = o.stag >= o.stagMax; if (br) { o.broken = true; o.skip = true; o.stance = null; inkBroken(F, o); }
+        const br = o.stag >= o.stagMax; if (br) { o.broken = true; o.skip = true; o.stance = null; inkBroken(F, o); fightOdBreak(F, o, u); }
         hits.push({ unit: o, broke: br });
       }
       if (!hits.length && !c.broke.down && !F.living('enemy').some(o => o !== c.broke)) { c.broke.stagKeep = M.lensBreak; hits.push({ unit: c.broke, broke: false, self: true }); }          // (2026-12-23) alone: its next bar starts part full

@@ -656,7 +656,7 @@ const Town = {
         y = uiWrap('Their ultimate costs no Focus. It has its own ring by their HP bar, and it is ready when the ring is full. The ring keeps its charge from fight to fight on a run.', x, y, tw, { color: HY.body }) + 6;
         uiText(OD_MODES[md].name.toUpperCase(), x, y, { color: '#ffd08a', track: 1 }); y += 12;
         y = uiWrap(OD_MODES[md].short, x, y, tw, { color: HY.gold }) + 6;
-        uiWrap('More ways to fill it are learned by fighting.', x, y, tw, { color: HY.dim });
+        uiWrap('Breaking an enemy, beating one and blocking clean fill it a little too. More ways to fill it are learned by fighting.', x, y, tw, { color: HY.dim });
       }
       else if (r && r.artsRow) {
         const A = artsOf(Bank.who);

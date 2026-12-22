@@ -54,7 +54,7 @@ Object.assign(BOONS, {
 
 // ---- new: boss boons (tier 4): after an act's boss, three of these instead of the usual pick. Take one or none.
 Object.assign(BOONS, {
-  burningPact: { party: true, tier: 4, set: true, pact: true, name: 'Burning Pact', text: "Every fighter's ultimate ring starts each fight full.", cost: 'Rests heal nothing.', mod: { odStart: 1 }, run: { restNone: 1 } },
+  burningPact: { party: true, tier: 4, set: true, pact: true, name: 'Burning Pact', text: "Every fighter's ultimate ring starts each fight at least 60% full.", cost: 'Rests heal nothing.', mod: { odStart: 0.6 }, run: { restNone: 1 } },
   heavyCrown:  { party: true, tier: 4, set: true, pact: true, name: 'Heavy Crown',  text: 'Everyone gets 1 Focus at the start of each of their turns.', cost: 'Enemies have 10% more HP.', mod: { turnFocus: 1 }, run: { foeHp: 0.1 } },
   ironWill:    { party: true, tier: 4, set: true, pact: true, name: 'Iron Will',    text: 'A missed block counts as a good block.', cost: 'Clean blocks no longer start counters.', mod: { ironWill: 1 } },
   glassHeart:  { party: true, tier: 4, set: true, pact: true, name: 'Glass Heart',  text: 'Every clean press heals that fighter 3% of their max HP.', cost: "Everyone's max HP is 30% lower.", mod: { cleanHeal: 0.03 }, run: { hpCut: 0.3 } },

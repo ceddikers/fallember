@@ -231,7 +231,7 @@ const GLOSSARY = [
   { id: 'ultimate', name: 'Ultimate', tag: 'ULT', short: 'A fighter\'s strongest move.',
     full: 'Each fighter carries one ultimate, their strongest move. It costs no Focus. It has its own ring around their face. When the ring is full, the ultimate glows gold in the menu and says READY. Once {hero} knows more than one ultimate, choose which he carries at the Gate, under Skills.' },
   { id: 'ultCharge', name: 'Ultimate charge', short: 'How the ultimate ring by their HP bar fills.',
-    full: 'Each fighter fills their ultimate ring in their own way, like landing hits or dodging in time. The ring keeps its charge from fight to fight on a run. Each fighter starts with one way and learns more by fighting. Choose which one they use at the Gate, under Ultimate charge.' },
+    full: 'Each fighter fills their ultimate ring in their own way, like landing hits or dodging in time. Breaking or beating an enemy fills everyone\'s ring a little. A clean block fills the blocker\'s. The ring keeps its charge from fight to fight on a run. Each fighter starts with one way and learns more by fighting. Choose which one they use at the Gate, under Ultimate charge.' },
   { id: 'block', name: 'Block and dodge', short: 'Space blocks. Shift dodges.',
     full: 'When an enemy attacks, press Space as each hit lands to block. A clean block takes no damage. A good block takes half. Or press Shift to dodge: a dodge in time takes no damage, but it never earns a counter.' },
   { id: 'counter', name: 'Counter', short: 'Block every hit clean to strike back.',

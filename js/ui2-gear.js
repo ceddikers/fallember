@@ -414,7 +414,7 @@ const G2 = {
       TK.head(OD_MODES[r.odMode].name.toUpperCase(), x, y); y += 14;
       y = uiWrap(OD_MODES[r.odMode].short, x, y, tw, { color: HY.body }) + 8;
       uiWrap(odModeOf(who) === r.odMode ? 'This is the one in use.' : 'Space or click: fill the ultimate this way instead.', x, y, tw, { color: HY.dim });
-      y = Y + H - 60; uiWrap('Their ultimate costs no Focus. Its ring fills in fights and keeps its charge on a run. More ways to fill it are learned by fighting.', x, y, tw, { color: HY.faint });
+      y = Y + H - 60; uiWrap('Their ultimate costs no Focus. Its ring keeps its charge on a run. Breaking an enemy, beating one and blocking clean fill it a little too. More ways to fill it are learned by fighting.', x, y, tw, { color: HY.faint });
     } else if (r && r.fit) Fits.card(who, r.on, X, Y, W, H, x, y, tw);
     else if (T.tab !== 'charge') {
       TK.head('STATS', x, y); y += 12;

@@ -731,8 +731,9 @@ drawParty = function (t, off) {
     // the face, and the ultimate's ring round it (FFX's gauge)
     const fx = x + 10, fy = y + 2;
     if (F.odOn && KITS[u.kind].ult && !u.down) {
-      const ring = clamp((u.od || 0) / OD_MAX, 0, 1), full = ring >= 1, hot = full && Math.floor(t * 6) % 2 === 0;
-      for (let q = 0; q < 40; q++) { const f = q / 40, an = -Math.PI / 2 + f * Math.PI * 2; g.fillStyle = f <= ring ? (hot ? '#ffffff' : full ? HOT[0] : HOT[2]) : '#2a1e1c'; g.fillRect(Math.round(fx + 10 + Math.cos(an) * 12), Math.round(fy + 10 + Math.sin(an) * 12), 2, 2); }
+      // (2026-12-23) what it gains runs round the ring, white-hot, and cools: a break fills everyone's at once and it was a jump nobody saw
+      const RG = ringGain(v, clamp((u.od || 0) / OD_MAX, 0, 1)), ring = RG.at, full = ring >= 1, hot = full && Math.floor(t * 6) % 2 === 0;
+      for (let q = 0; q < 40; q++) { const f = q / 40, an = -Math.PI / 2 + f * Math.PI * 2, nw = f <= ring && f > RG.from && RG.heat > 0; if (nw && RG.heat > 0.5) { g.fillStyle = HOT[1]; g.fillRect(Math.round(fx + 10 + Math.cos(an) * 13), Math.round(fy + 10 + Math.sin(an) * 13), 2, 2); } g.fillStyle = f <= ring ? (hot || (nw && RG.heat > 0.4) ? '#ffffff' : full || nw ? HOT[0] : HOT[2]) : '#2a1e1c'; g.fillRect(Math.round(fx + 10 + Math.cos(an) * 12), Math.round(fy + 10 + Math.sin(an) * 12), 2, 2); }
       Tips.add(fx - 3, fy - 3, 26, 26, 'ULTIMATE ' + (full ? 'READY' : Math.floor(u.od) + '%'), OD_MODES[u.odMode].name + ': ' + OD_MODES[u.odMode].short, 'ultimate');
     }
     g.fillStyle = '#05040a'; g.fillRect(fx, fy, 20, 20);
@@ -771,6 +772,13 @@ drawParty = function (t, off) {
 // were hidden a while) is dropped.
 // (2026-12-23) a thrown bottle heals when it breaks on them, not as it leaves the hand: until then their HP is shown as it was (partyfx.js item)
 const shownHp = (u, v, t) => (v && v.hpHold && t < v.hpHold.until && t > v.hpHold.t0 - 0.1 ? Math.min(u.hp, v.hpHold.hp) : u.hp);
+// a ring's gain as it is shown: from (where it stood), at (how far it has run), heat (1 as it gains, 0 once it has cooled)
+function ringGain(v, od) {
+  if (!v) return { from: 1, at: od, heat: 0 }; const now = UIA.now(); let R = v.ringG;
+  if (!R || od < R.to) R = v.ringG = { from: od, to: od, t0: -9 };
+  else if (od > R.to + 0.001) { const s = clamp((now - R.t0) / 0.4, 0, 1); v.ringG = R = { from: s < 1 ? R.from : R.to, at0: R.from + (R.to - R.from) * s, to: od, t0: now }; }
+  const s = clamp((now - R.t0) / 0.4, 0, 1), a0 = R.at0 != null ? R.at0 : R.from; return { from: R.from, at: a0 + (R.to - a0) * (1 - (1 - s) * (1 - s)), heat: clamp(1 - (now - R.t0 - 0.45) / 0.5, 0, 1) * (R.t0 > 0 ? 1 : 0) };
+}
 const PLATE_SEEN = [];
 const plateClock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
 function plateSeen(x, y, r) { if (PLATE_SEEN.length < 200) PLATE_SEEN.push({ x, y, r: r || 16, w: plateClock() }); }

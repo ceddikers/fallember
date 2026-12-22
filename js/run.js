@@ -1353,7 +1353,7 @@ const RunUI = {
         const B = BOONS[R.whoFor], tw = uiTextW(B.name) + 28, bx = Math.round(CX - tw / 2); boonIconDraw(R.whoFor, bx, 92); uiText(B.name, bx + 28, 107, { color: HY.gold, edge: 'line' });
         uiText(boonTextOf(R.whoFor, 1), CX, 124, { color: HY.body, edge: 'line', align: 'center' });
       } else if (st) {
-        const parts = [`${st.clean} clean` + (st.row >= 5 ? ` (${st.row} in a row)` : '')].concat(st.crits ? [`${st.crits} crit${st.crits > 1 ? 's' : ''}`] : [], [`${st.perfect} clean blocks`], st.counters ? [`${st.counters} counter${st.counters > 1 ? 's' : ''}`] : [], [`best hit ${st.best}`, st.taken ? `took ${st.taken}` : 'untouched']);
+        const parts = [`${st.clean} clean` + (st.row >= 5 ? ` (${st.row} in a row)` : '')].concat(st.crits ? [`${st.crits} crit${st.crits > 1 ? 's' : ''}`] : [], [`${st.perfect} clean blocks`], st.counters ? [`${st.counters} counter${st.counters > 1 ? 's' : ''}`] : [], [`best hit ${st.best}`, st.taken ? `took ${st.taken}` : 'nobody hurt']);
         uiText(parts.join('  ·  '), CX, 96, { color: st.taken ? HY.dim : '#fff2cc', edge: 'line', align: 'center' });
       }
       else uiText(R.plain || (R.pact ? 'Pick a boss boon: big power, with a cost' : 'Choose a boon'), CX, 96,          // (2026-12-15) R.plain: no gold line, its own words (shop services, shrine, trader, the start)

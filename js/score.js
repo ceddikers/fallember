@@ -12,6 +12,8 @@
 // sections: [{ name, bars, build() → events }], and optionally gain, amb ('cave'), once (plays through one time),
 // p2 (the id of its more dire second phase) and, on a phase 2 song, rise: { bars, build } (the transition into it,
 // played at its own tempo while phase 1 fades, ending on phase 2's first downbeat) }.
+// (2026-12-23) Two songs that turn into each other (the card table and a duel, js/songs/cards.js): turn: { <the song before>: { bars, bpm, slow, build,
+// to } }, a bar or two played between them (see turnTo), `to` the section it comes in at, or a list to go round; next: songs to fetch while this one plays.
 //
 // Mu holds the helpers that write events (seq, arp, pads, drums, hit, and the epic rise and impact); a song file
 // takes what it needs from it inside its own function scope, so nothing collides with the game's globals.
@@ -179,20 +181,20 @@ const Score = {
   // The compiled events of a song (or its rise), cached
   compiled(id, part = 'song') {
     const k = id + ':' + part; if (this.comp[k]) return this.comp[k];
-    const S = SONGS[id], secs = part === 'rise' ? [{ name: 'RISE', ...S.rise }] : S.sections, bl = S.barLen || 16;
+    const S = SONGS[id], secs = part === 'rise' ? [{ name: 'RISE', ...S.rise }] : part !== 'song' ? [{ name: 'TURN', ...S.turn[part.slice(5)] }] : S.sections, bl = S.barLen || 16;
     // (2026-12-14) A section may have its own speed (bpm), its own bar (barLen), and a place where it slows down or pushes on:
     // slow: [step, how many times slower by the end] (under 1 pushes on). Everything is kept in the song's own sixteenths.
-    let at = 0; const ev = [], starts = [];
+    let at = 0; const ev = [], starts = [], halves = [];          // halves: where every half bar starts, for a song that is left on one
     for (const sec of secs) {
       const n = sec.bars * (sec.barLen || bl), k = S.bpm / (sec.bpm || S.bpm), [s0, f] = sec.slow || [n, 1], L = Math.max(1e-6, n - s0);
       const w = x => k * (x <= s0 ? x : x <= n ? s0 + L * ((x - s0) / L + (f - 1) * ((x - s0) / L) ** 2 / 2) : s0 + L * (f + 1) / 2 + (x - n));
-      starts.push(at);
+      starts.push(at); for (let x = 0, h = (sec.barLen || bl) / 2; x < n - 1e-6; x += h) halves.push(at + w(x));
       for (const e of sec.build()) { const t = w(e.t); ev.push({ ...e, t: at + t, len: w(e.t + e.len) - t }); }
       at += w(n);
     }
     ev.sort((a, b) => a.t - b.t);
     const insts = [...new Set(ev.map(e => e.inst))];
-    return (this.comp[k] = { ev, starts, total: at, loopAt: part === 'rise' ? 0 : starts[S.loop || 0], insts });
+    return (this.comp[k] = { ev, starts, halves, total: at, loopAt: part !== 'song' ? 0 : starts[S.loop || 0], insts });
   },
   instsOf(id) {
     const S = SONGS[id]; if (!S) return [];
@@ -328,7 +330,7 @@ const Score = {
     // and no note just sits there ("like a robot switching pitches"). A sung note also opens up and darkens with it.
     // the darkness of a soft note is shared: notes of one instrument that are about as loud go through one filter (a filter of its own
     // for every note was more than a sound card's thread could keep up with in the biggest songs, and the sound broke up)
-    const arc = e.o.arc, out = ac.createGain(); let lp;
+    const arc = e.o.arc, out = ac.createGain(); let lp; if (P.live) P.live.push([P.at, out]);
     if (arc && e.o.slur) {
       const hz = x => 700 + 7500 * Math.pow(Math.min(1.2, e.v * x), 1.8); lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4; lp.connect(this.seat(P, e.inst, two));
       lp.frequency.setValueAtTime(hz(arc[0]), t); lp.frequency.linearRampToValueAtTime(hz(arc[1]), t + held * 0.5); lp.frequency.linearRampToValueAtTime(hz(arc[2]), t + held);
@@ -403,7 +405,8 @@ const Score = {
   // A player runs one song (or one rise) from a time on: events are laid a little ahead, and it loops from `loop`.
   player(id, part, base, gain) {
     const S = SONGS[id], C = this.compiled(id, part);
-    return { id, part, S, C, sx: 60 / S.bpm / 4, base, i: 0, looped: false, done: false, bus: this.makeBus(this.hall, gain, S.muffle || 0, S.big), ambUntil: 0 };
+    const bus = this.makeBus(this.hall, gain, S.muffle || 0, S.big); if (S.turn) bus.live = [];          // the notes already laid, so a turn can take back the ones after it
+    return { id, part, S, C, sx: 60 / S.bpm / 4, base, i: 0, looped: false, done: false, bus, ambUntil: 0 };
   },
   human: () => (Math.random() - 0.5) * 0.024,
   run(P, until) {
@@ -411,11 +414,12 @@ const Score = {
     if (S.amb && P.part === 'song' && P.ambUntil < until + 5) { const from = Math.max(P.ambUntil, now); this.ambience(P.bus, S.amb, from, from + 30); P.ambUntil = from + 30; }
     while (!P.done) {
       if (P.i >= P.C.ev.length) {
-        if (P.part === 'rise' || S.once) { P.done = true; P.endAt = P.base + (P.C.total - (P.looped ? P.C.loopAt : 0)) * P.sx; break; }
+        if (P.part !== 'song' || S.once) { P.done = true; P.endAt = P.base + (P.C.total - (P.looped ? P.C.loopAt : 0)) * P.sx; break; }
         P.base += (P.looped ? P.C.total - P.C.loopAt : P.C.total) * P.sx; P.looped = true; P.i = P.C.ev.findIndex(e => e.t >= P.C.loopAt);
       }
       const e = P.C.ev[P.i], when = P.base + (e.t - (P.looped ? P.C.loopAt : 0)) * P.sx;
-      if (when > until) break;
+      if (when > until || when >= P.stopAt - 0.001) break;
+      P.bus.at = when;
       this.note(P.bus, e, Math.max(now, when + this.human()), P.sx, S.mix[e.inst] ?? 0.3);
       P.i++;
     }
@@ -425,16 +429,36 @@ const Score = {
     for (const g of [P.bus.dry.gain, P.bus.wet.gain]) { g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0, now + secs); }
     P.dieAt = now + secs; this.old.push(P);
   },
+  // From one song into another without a break: the old one stops on its next half bar, S.turn's bar or two is played from there at the old one's speed,
+  // getting faster or slower, and the new song comes in on its end, at one of the sections in `to` (the first one after the section it was last left in).
+  // Notes are laid most of a second ahead, so the ones past the turn are taken back; what is still ringing is let go in a third of a second.
+  left: {},
+  turnTo(id, gain) {
+    const P = this.cur, T = SONGS[id].turn[P.id], C = P.C, now = this.ac.currentTime;
+    let s = (now + 0.1 - P.base) / P.sx + (P.looped ? C.loopAt : 0); if (P.looped && s < C.loopAt) s += C.total - C.loopAt;          // just before the loop: the base is already the next round's
+    const before = P.looped && now + 0.1 < P.base, at = C.halves.find(h => h >= s - 1e-6) ?? C.total, t0 = before ? P.base - (C.total - at) * P.sx : P.base + (at - (P.looped ? C.loopAt : 0)) * P.sx;
+    let n = 0; while (n + 1 < C.starts.length && C.starts[n + 1] <= at - 1e-6) n++; this.left[P.id] = n;
+    for (const [w, g] of P.bus.live || []) if (w >= t0 - 0.02) g.disconnect();
+    for (const g of [P.bus.dry.gain, P.bus.wet.gain]) { const v = g.value; g.cancelScheduledValues(now); g.setValueAtTime(v, now); g.setValueAtTime(v, t0); g.linearRampToValueAtTime(0, t0 + 0.35); }
+    P.stopAt = t0; P.dieAt = t0 + 0.4; this.old.push(P);
+    const R = this.player(id, 'turn:' + P.id, t0, gain), N = this.player(id, 'song', 0, gain), to = [].concat(T.to ?? 0), k = to.find(x => x > (this.left[id] ?? -1)) ?? to[0], from = N.C.starts[k];
+    N.base = t0 + R.C.total * R.sx - from * N.sx; N.i = N.C.ev.findIndex(e => e.t >= from - 1e-6); N.rise = R; N.to = id; this.cur = N;
+  },
   // Where the current song is, in sixteenths from its start (for the listening page's display)
   pos() { const P = this.cur; if (!P) return -1; const s = (this.ac.currentTime - P.base) / P.sx; return P.looped ? P.C.loopAt + s : s; },
 
+  asked: {},          // the songs fetched ahead of time (S.next)
   // What the game (or the listening page) wants playing now: null for silence. Switching fades one out and the
   // next in; into a song's phase 2 the rise plays first, timed so phase 2 lands on its end.
   want(id, ac, out) {
     if (!ac) return;
     if (this.ac !== ac) { this.ac = ac; this.hall = this.makeHall(ac, out); this.cur = null; this.old = []; }
     const cur = this.cur, have = cur && (cur.rise ? cur.to : cur.id);
-    if (have === id) return;
+    if (have === id) {
+      const next = !this.loading && SONGS[id] && (SONGS[id].next || []).find(n => SONGS[n] && !this.asked[n]);
+      if (next) { this.asked[next] = true; this.loading = next; this.need(next).catch(e => console.warn('score:', e.message)).finally(() => { this.loading = null; }); }
+      return;
+    }
     if (!id) { if (cur) { this.fadeOut(cur, SCORE.fade); if (cur.rise) this.fadeOut(cur.rise, 0.5); } this.cur = null; return; }
     const S = SONGS[id]; if (!S) return;
     if (!this.ready(id)) { if (!this.loading) { this.loading = id; this.need(id).catch(e => { console.warn('score:', e.message); this.failed = true; }).finally(() => { this.loading = null; }); } return; }
@@ -451,6 +475,7 @@ const Score = {
       cur.dieAt = t0 + riseLen; this.old.push(cur);
       next.rise = R; next.to = id; this.cur = next; return;
     }
+    if (cur && S.turn && S.turn[cur.id]) { if (!cur.rise) this.turnTo(id, gain); return; }          // (still on its way in: it lands first, and then turns back)
     // S.cut: the old song stops almost at once (a boss falls); a song's own 'out' is how slowly it leaves (a fight
     // ebbing back to the floor's hush); S.in is how slowly a song swells in
     const leave = S.cut ? 0.2 : (cur && SONGS[cur.id] && SONGS[cur.id].out) || SCORE.fade;
@@ -463,8 +488,9 @@ const Score = {
   update() {
     if (!this.ac) return;
     const until = this.ac.currentTime + (document.hidden ? SCORE.aheadAway : SCORE.ahead), now = this.ac.currentTime;
-    if (this.cur) { if (this.cur.rise) this.run(this.cur.rise, until); this.run(this.cur, until); }
+    if (this.cur) { const B = this.cur.bus; if (B.live && B.live.length > 400) B.live = B.live.filter(q => q[0] > now - 0.1); if (this.cur.rise) this.run(this.cur.rise, until); this.run(this.cur, until); }
     this.old = this.old.filter(P => {
+      if (P.bus.live && P.bus.live.length > 200) P.bus.live = P.bus.live.filter(q => q[0] > now);
       if (now < P.dieAt) { if (P.part !== 'song' || now < P.dieAt - 0.5) this.run(P, Math.min(until, P.dieAt)); return true; }
       setTimeout(() => { try { P.bus.dry.disconnect(); P.bus.wet.disconnect(); } catch (e) {} }, 4000); return false;
     });

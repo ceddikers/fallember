@@ -615,7 +615,7 @@ The user: "some cards that arent focused on a face are a bit blurry, make sure t
 **The screens.** The code is in three files: `threepots-ui.js` (the stage and the pieces), `threepots-match.js` (a match) and `threepots-menus.js` (the rest, and the start).
 - **It fits the window.** The old page was one 640 by 360 picture, stretched. Now the stage takes the window's shape: wide (table left, side panel right) or tall (one column, for a phone). A unit is a whole number of the screen's dots wherever that leaves the words big enough.
 - **It says what to do.** One strip between the table and your hand gives whose turn it is and the next step. Tips and warnings show there too.
-- **It shows the result first.** With a card chosen, each pot shows the totals and chips it would have, and AHEAD, BEHIND or TIED. A pot you can't use says FULL or BLOCKED.
+- **It shows the result first,** but only in the pot a card is held over (changed 2026-12-22, see "dragging a card" below). A pot you can't use says FULL or BLOCKED.
 - **The score** is what each side would win if the pots were counted now, worked out by the rules code itself.
 - **Any way in:** click, tap, drag a card onto a pot, or keys. Hold a card to see it large. On a touch screen the deck reads on the first tap and changes on the second, or with the button.
 - **STAND and FOLD ask twice.** STAND asks only if you aren't winning, or in your first three games.
@@ -861,3 +861,45 @@ The user: "instead of showing text to show what happened, can we instead take he
 - **A face-down card of theirs** shows only its back, in the line and when a sealed pot is folded.
 - **Kept in words:** a table trick's idea, and the hidden line for screen readers (`#say`).
 - **Checked:** 258,000 random moves with every card and house rule, at five screen sizes. The picture matched the table every time and always fitted the screen.
+
+## Added 2026-12-22: dragging a card, and seeing what it will do
+
+The user: "i want cards to be able to be dragged to their spots if possible and ONLY when a card is dragged to its location, it should show how it'd change on the field. currently clicking a card and seeing all 3 fields change is a bit confusing."
+
+- **Dragging is the main way to play.** The words, the rules and the first-game note all say "Drag a card to a pot". Clicking a card and then a pot still works, and so do the keys.
+- **Choosing a card changes no number.** It only outlines the places it can go.
+- **Hold it over a pot and the change shows there:** its place is marked (since 2026-12-23 the card itself stays in your hand, see below), each card it would change gets the same red burst or green badge as the line of past moves, and the totals read old, arrow, new (3 ▸ 6). Chips read +1 or -1. EATEN, FROZEN, COMES TOO and TO HAND are written on the card. Another pot changes only if the card really reaches it (Ash Painter, Saint, Roped Man).
+- **Let go to play it.** Let go anywhere else and it glides back to the hand. A full or blocked pot refuses it and says why.
+- **FOLD steps aside while a card is chosen.** On a phone it sat in the middle of the pot and caught taps meant to play a card. A tap on nothing puts the card back.
+- **On a touch screen** the card rides above the finger, and a finger still on the hand is over nothing, so a tap that slips can't play a card.
+- **How:** `would()` in `tools/threepots-match.js` plays the move on a copy of the table and reads it with `TPHist.record`, so a new card needs nothing added. A card in a sealed pot does nothing until the end, so nothing hidden can leak.
+- **Checked:** 120,000 previews against the real result, every card and house rule, all the same. Real mouse and touch drags at five sizes: over each pot, dropped, refused, cancelled, a Leaf, and a card held to read and then carried off.
+
+## Added 2026-12-23: how it feels
+
+The user: "i dont want it to lock in place, but just let me drop it on the slots and it can move itself over to it if i were to drop in the middle of a pot, can you do that? give the game good feel. overall."
+
+- **A held card is never pulled into place.** It hangs from where you took hold of it and swings as you move. The place it would take is marked by four corners. Let go anywhere in the pot and it flies there by itself. Let go elsewhere and it goes home.
+- **One motion system** (`tools/threepots-feel.js`). Every card has a place, a speed and a spring, so nothing jumps: the hand closes up when you carry a card off, pots make room, folded cards come back to your hand.
+- **Nothing happens before the card lands.** Then, a few hundredths of a second apart: the thump, what it does to itself, each cut and gain, the chips, the totals. `stage()` in `tools/threepots-match.js` sets the order. The rules are worked out first and only the showing waits, so moving again early is safe.
+- **Weight.** A heavier card lands harder: more dust, a deeper thump, a bigger nudge to its neighbours and the table. Special cards flash.
+- **Chips are thrown,** from your side, their side or another pot. At the end each pot's chips cross to the winner and the score climbs as they arrive.
+- **Their side is alive too:** a card lifts in their hand while they think, and turns over on its way to the table.
+- **Buttons** go down under the finger and spring back.
+- **Sounds.** This page never loaded the file with the road's card sounds, so laying a card, chips and standing had been silent. It now has its own soft set: card, felt and clay, and two knocks for a stand.
+- **Less motion:** a device set to "reduce motion" gets no shaking or leaning, and short flights.
+- **Checked:** about 800 random moves frame by frame, with every house rule: nothing changed before the card landed, and everything ended in its right place. Real mouse and touch drags at four sizes. Drawing takes the same time as before.
+
+## Added 2026-12-23: the song turns into a fight
+
+The user: "i like the song but i want, when choosing to start a fight, the song to turn into a more dramatic, battle-esque version of itself that flows seamlessly in and out based on if you're in a duel or not".
+
+- **High Stakes** (`cards-duel` in `js/songs/cards.js`) is Low Stakes as a fight: the same tune, chords, key and shuffle, half as fast again. The walking bass is a gallop, the violins and then the horns have the clarinet's tune, and the piano runs. It has a low part climbing on the tune's first four notes, First Light swung as the quiet part, and a climb into everybody.
+- **The way in.** When you sit down, the song goes on to its next half bar (about a second, a second and a half at most). Then one bar speeds up from the old speed to the new one, on the chord that pulls back to the tune, and the tune lands with the whole orchestra.
+- **The way out.** When the count is done, one last blow rings, the violins hand the line to the clarinet, and the song slows back to the table. It comes in at the part after the one it left, so you don't always hear the start.
+- **The Dealer's second game** keeps its own song, All In, joined on the same way.
+- **Puzzles** keep the calm song.
+- **How:** `turn` on a song and `turnTo` in `js/score.js`. The notes are laid most of a second ahead, so the ones past the join are taken back. `next` fetches the fight's instruments while the calm song plays.
+- **Loudness.** This page had never set the game's music level, so the song was squashed and hid the card sounds. The calm song is now about 5 dB lower, the fight about 6 dB over it, and the card sounds 5 dB higher.
+- **A hidden page** pauses the song, and it goes on from the same note.
+- **Checked:** 1,068 random switches with a pretend clock (every one on the beat, every written note played, no silence), recordings of both joins and the whole loop, and a real duel with the sound on.

@@ -136,6 +136,41 @@ The user: "do a check to make sure all animations look and do what theyre suppos
 - **Fields:** the Tide Court's floor and Sunfall's sky no longer burn to white.
 - **Small ones:** the Sweeper's heap could crash the picture with more than 5 HP; twelve moves had a broken number in a pose.
 
+<a id="three-pots-song-2026-12-23"></a>
+## Three Pots: the song turns into a fight (2026-12-23)
+
+The user: "i like the song but i want, when choosing to start a fight, the song to turn into a more dramatic, battle-esque version of itself that flows seamlessly in and out based on if you're in a duel or not". Verdict pending. The beta only (tools/threepots.html).
+
+- **High Stakes:** the table's song as a battle, with the same tune, half as fast again, for the whole orchestra.
+- **In and out on the beat:** one bar speeds up into it when you sit down to a duel, and one bar slows back down when the count is done. It never stops or starts over.
+- **The Dealer's second game** keeps All In, joined on the same way.
+- **Louder cards, quieter music:** the song had been far louder here than in the main game.
+- **The main game:** js/score.js can now turn one song into another. No song there uses it yet, so nothing sounds different.
+- **Details:** docs/plan/68-three-pots.md, last section.
+
+<a id="three-pots-feel-2026-12-23"></a>
+## Three Pots: loose cards and better feel (2026-12-23)
+
+The user: "i dont want it to lock in place, but just let me drop it on the slots and it can move itself over to it if i were to drop in the middle of a pot, can you do that? give the game good feel. overall." Verdict pending. The beta only (tools/threepots.html).
+
+- **A held card stays loose.** Drop it anywhere in a pot and it flies to its place by itself.
+- **It lands, then things happen:** the thump, each cut and gain, the chips, the totals, one after another.
+- **Everything moves with weight:** the hand, the pots, folded cards, thrown chips, the buttons, and the count at the end.
+- **Sounds:** cards, chips and standing had been silent on this page. They have sounds now.
+- **Details:** docs/plan/68-three-pots.md, last section.
+
+<a id="three-pots-drag-2026-12-22"></a>
+## Three Pots: drag a card to see what it will do (2026-12-22)
+
+The user: "i want cards to be able to be dragged to their spots if possible and ONLY when a card is dragged to its location, it should show how it'd change on the field. currently clicking a card and seeing all 3 fields change is a bit confusing." Verdict pending. The beta only (tools/threepots.html).
+
+- **Drag a card onto a pot to play it.** Clicking a card, then a pot, still works.
+- **Choosing a card changes no numbers.** Hold it over a pot and only then the change shows: on each card it would touch, and in the totals (3 ▸ 6).
+- **Other pots stay still** unless the card really reaches them.
+- **Let go elsewhere** and it glides back to your hand.
+- **FOLD hides while a card is chosen,** because on a phone it caught taps meant for the pot.
+- **Details:** docs/plan/68-three-pots.md, last section.
+
 <a id="three-pots-line-2026-12-22"></a>
 ## Three Pots: what happened, in pictures (2026-12-22)
 

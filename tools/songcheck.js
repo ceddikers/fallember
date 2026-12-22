@@ -4,8 +4,10 @@
 const fs = require('fs'), vm = require('vm'), path = require('path'), ROOT = path.join(__dirname, '..');
 const C = vm.createContext({ console, window: {}, document: {} });
 let src = fs.readFileSync(ROOT + '/js/score.js', 'utf8');
-// in the order the game loads them
-for (const m of fs.readFileSync(ROOT + '/index.html', 'utf8').matchAll(/src="(js\/songs\/[\w-]+\.js)/g)) src += '\n;' + fs.readFileSync(ROOT + '/' + m[1], 'utf8').replace(/^'use strict';/, '');
+// in the order the game loads them, then the ones it doesn't load yet
+const FILES = [...fs.readFileSync(ROOT + '/index.html', 'utf8').matchAll(/src="(js\/songs\/[\w-]+\.js)/g)].map(m => m[1]);
+for (const f of fs.readdirSync(ROOT + '/js/songs')) if (f.endsWith('.js') && !FILES.includes('js/songs/' + f)) FILES.push('js/songs/' + f);
+for (const f of FILES) src += '\n;' + fs.readFileSync(ROOT + '/' + f, 'utf8').replace(/^'use strict';/, '');
 vm.runInContext(src + '\n;window.SONGS = SONGS; window.Score = Score; window.Mu = Mu;', C);
 const { SONGS, Score, Mu } = C.window, INDEX = JSON.parse(fs.readFileSync(ROOT + '/music/samples/index.json', 'utf8'));
 const NAME = m => ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'][m % 12] + (Math.floor(m / 12) - 1);
@@ -14,7 +16,7 @@ for (const id of process.argv.slice(2)) {
   const S = SONGS[id], K = Score.compiled(id), sx = 15 / S.bpm, all = {};
   console.log(`${id}: ${S.sections.reduce((a, s) => a + s.bars, 0)} bars, ${(K.total * sx).toFixed(1)} s, loops back to ${(K.loopAt * sx).toFixed(1)} s, ${K.ev.length} notes, ${K.insts.length} instruments`);
   for (const i of K.insts) { if (!INDEX[i]) { console.log('  NO INSTRUMENT', i); bad++; } if (S.mix[i] == null) { console.log('  no level for', i); bad++; } }
-  S.sections.forEach((sec, n) => {
+  [...S.sections, ...Object.entries(S.turn || {}).map(([from, t]) => ({ name: 'THE TURN FROM ' + from, ...t }))].forEach((sec, n) => {
     const bl = sec.barLen || S.barLen || 16, end = sec.bars * bl, ev = sec.build(), out = {}, clash = {};
     for (const e of ev) {
       if (!isFinite(e.t) || !isFinite(e.len) || e.t < 0 || e.t > end - 0.4) out[`starts outside the section: ${e.inst} at ${e.t}`] = 1;

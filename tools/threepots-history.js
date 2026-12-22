@@ -64,6 +64,15 @@ const TPHist = (() => {
     const g = UI.g, cut = n < 0, P = (r, q) => { g.beginPath(); if (cut) for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10 - 0.16, d = (i % 2 ? 0.68 : i % 4 ? 0.92 : 1.08) * r; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * d * 1.12, y + Math.sin(a) * d); } else for (const [a, b] of [[-1.05, 0], [-0.5, -0.86], [0.5, -0.86], [1.05, 0], [0.5, 0.86], [-0.5, 0.86]]) g.lineTo(x + a * r, y + b * r); g.closePath(); g.fillStyle = q; g.fill(); };
     P(17 * z, INK); P(15 * z, cut ? HOT[1] : GOOD); P(13.2 * z, cut ? RED : '#1f5a3a'); num(g, (cut ? '' : '+') + n, x, y - (z < 0.7 ? 4 : 9), z < 0.7 ? 1 : 2, cut ? '#fff2cc' : '#d8ffe4', { align: 'center' });
   }
+  // The same marks on the table itself, while a card is held over a pot (vis: how much of the card shows, where they lie over each other; i: which one it is)
+  function mark(q, x, y, z, k, vis, i, tags) {
+    if (k < 0.05) return; const thin = vis < 30, b = q.dark ? [] : [q.cut ? -q.cut : 0, q.up].filter(Boolean), cx = x + (thin ? vis / 2 + 2 : CW * z / 2), cy = y + CH * z * 0.56 + (thin && i % 2 ? 13 : 0), two = b.length > 1;
+    b.forEach((n, j) => badge(n, cx + (two && !thin ? (j ? 11 : -11) * z : 0), cy + (two && thin ? j * 15 - 7 : 0), (thin ? 0.62 : Math.min(1, z)) * k));
+    const s = q.gone === 'eaten' ? 'EATEN' : q.gone ? 'TO HAND' : q.froze ? 'FROZEN' : q.came ? 'COMES TOO' : ''; if (!s) return;
+    // (on a card mostly under another, the word goes just below its number and over everything else)
+    const under = thin && tags, w = uiTextW(s) + 8, tx = Math.round(under ? x - 1 : x + CW * z / 2 - w / 2), ty = Math.round(under ? y + 16 : y + CH * z - 13), f = () => { slab(UI.g, tx, ty, w, 11, 3, INK); slab(UI.g, tx, ty + 10, w, 1, 0, HOT[2]); uiText(s, tx + w / 2 + 1, ty + 8, { color: HOT[0], align: 'center' }); };
+    if (under) tags.push(f); else f();
+  }
   const arrow = (x, y, s, col) => { const g = UI.g; g.fillStyle = col; g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s * 1.1, y); g.lineTo(x, y + s); g.fill(); };
   // the number it had and the number it has
   function fromTo(a, b, cx, y) { const wa = uiTextW(String(a)), wb = uiTextW(String(b)), x = Math.round(cx - (wa + wb + 11) / 2); uiText(String(a), x, y, { color: HY.dim }); arrow(x + wa + 3, y - 3.5, 3, HY.dim); uiText(String(b), x + wa + 11, y, { color: b > a ? GOOD : b < a ? BAD : CREAM }); }
@@ -102,5 +111,5 @@ const TPHist = (() => {
     else if (r.t === 'stand' && !r.none) uiText('No more turns.', x + 11, yy + 8, { color: CREAM });
     g.globalAlpha = 1; return { x, y, w, h, z };
   }
-  return { look, record, stood, line, step, draw, TW };
+  return { look, record, stood, line, step, draw, mark, arrow, TW };
 })();

@@ -4,7 +4,7 @@
 // It fits any screen     The stage takes the window's own shape. One unit is always a whole number of the screen's dots where that can be done, so
 //                        nothing is blurred by stretching. Two shapes: wide (table left, a side panel right) and tall (a phone held upright: one column).
 // It says what to do     One strip between the table and your hand always says whose turn it is and what to do next. It is the only place for it.
-// It shows the result    Hold or choose a card and every pot shows what the totals would become, and whether you would be ahead. No sums to do.
+// It shows the result    Carry a card over a pot and that pot shows what the totals would become, and whether you would be ahead. No sums to do.
 // Any way in             Click, tap, drag, or keys. Pointing at a card reads it; on a touch screen, holding it does.
 // The look stays         docs/ui-kit.md: coal, ember, cream, leaning slabs, one hot choice. Cards and table are smooth, words are the game's own letters.
 if (typeof App === 'undefined') window.App = {};          // (js/main.js's, when the whole game is there)
@@ -36,7 +36,7 @@ const TPUI = (() => {
   function tap(x, y, w, h, id, click, o = {}) {
     if (Stage.touch) { const q = o.pad == null ? 3 : o.pad; x -= q; y -= q; w += q * 2; h += q * 2; }
     if (CLIP) { const [a, b, c, d] = CLIP, x2 = Math.min(x + w, a + c), y2 = Math.min(y + h, b + d); x = Math.max(x, a); y = Math.max(y, b); w = x2 - x; h = y2 - y; if (w <= 0 || h <= 0) return; }
-    Mouse.hits.push({ x, y, w, h, id, click, to: o.to || noop, drag: o.drag, hold: o.hold });
+    Mouse.hits.push({ x, y, w, h, id, click, to: o.to || noop, drag: o.drag, hold: o.hold, press: o.press });
   }
   const over = (x, y, w, h) => !Drag && !(Peek && Peek.stay) && mouseIn(x, y, w, h) && (!CLIP || mouseIn(...CLIP));
   // a list that scrolls: returns how far down it is. Draw between list() and done()
@@ -52,10 +52,12 @@ const TPUI = (() => {
     down(e) {
       try { Sfx.start(); } catch (x) {} Stage.touch = e.pointerType === 'touch'; [Mouse.x, Mouse.y] = at(e); if (e.button > 0) return; e.preventDefault();
       const h = hitAt(Mouse.x, Mouse.y); Press = { h, x: Mouse.x, y: Mouse.y, t: Proto.t, id: e.pointerId, list: lists.find(q => mouseIn(q.bx, q.by, q.bw, q.bh)) }; if (Press.list) { Press.y0 = Press.list.y; Press.list.v = 0; }
-      try { App.canvas.setPointerCapture(e.pointerId); } catch (x) {}
+      if (h && h.press && window.TPFeel) TPFeel.say('tpPress'); try { App.canvas.setPointerCapture(e.pointerId); } catch (x) {}
     },
     move(e) {
       if (Press && e.pointerId !== Press.id) return; const y1 = Mouse.y; [Mouse.x, Mouse.y] = at(e); const P = Press;
+      // (held long enough to be read, then carried off all the same)
+      if (P && P.held && P.h && P.h.drag && Math.hypot(Mouse.x - P.x, Mouse.y - P.y) > 7) { P.held = false; P.moved = true; Peek = null; Drag = P.h.drag; Drag.start(); }
       if (P && !P.moved && !P.held && Math.hypot(Mouse.x - P.x, Mouse.y - P.y) > (Stage.touch ? 6 : 4)) { P.moved = true; if (P.h && P.h.drag && !(P.list && Math.abs(Mouse.y - P.y) > Math.abs(Mouse.x - P.x))) { Drag = P.h.drag; Drag.start(); } }
       if (P && P.moved && !Drag && P.list) { P.list.y = clamp(P.y0 - (Mouse.y - P.y), 0, P.list.max); P.list.v = (y1 - Mouse.y) * 60; }
       if (!P || !P.moved) { const h = hitAt(Mouse.x, Mouse.y); if (h && h.id !== Mouse.hoverId && !Proto.trans && !Stage.touch) h.to(); Mouse.hoverId = h ? h.id : null; }
@@ -79,14 +81,17 @@ const TPUI = (() => {
   const mark = (suit, x, y, n, col) => CardFace.mark(UI.g, suit, x, y, n, col), SUITCOL = { blade: '#f0764a', cup: '#ffc062', leaf: '#6cc08c', stone: '#cbb9a6' };
   const lines = (s, w) => uiWrapLines(s, w, {}).length, nameOf = id => NICK[id] || DEFS[id].name, verb = () => (Stage.touch ? 'Tap' : 'Click'), proper = n => n.toLowerCase().replace(/(^|\s)(?!the\b)[a-z]/g, m => m.toUpperCase());          // (THE CHARM-MAKER in the middle of a sentence: the Charm-maker)
   // a leaning button. o: click, hot (the one to press), off, red, tip, sub (a small line under the word), id
+  // (it leans out a little as you point at it, goes down under the finger, and springs back)
+  const felt = {};
   function btn(x, y, w, h, word, o = {}) {
-    const g = UI.g, ov = !o.off && over(x, y, w, h), on = !o.off && (ov || o.hot), dn = ov && Press && !Press.moved ? 1 : 0, lean = Math.min(7, Math.round(h / 4)); x = Math.round(x); y = Math.round(y) + dn; w = Math.round(w - lean); h = Math.round(h);
-    if (!dn) slab(g, x + 3, y + 3, w, h, lean, SHADE);
+    const g = UI.g, ov = !o.off && over(x, y, w, h), on = !o.off && (ov || o.hot), F = felt[o.id || word] || (felt[o.id || word] = { x: 0, y: 0, v: 0, t: 0 }), dtb = clamp(Proto.t - F.t, 0, 0.05), dp = ov && Press && !Press.moved ? 2 : 0; F.t = Proto.t; F.x += ((ov && !Stage.touch ? 2 : 0) - F.x) * (1 - Math.exp(-dtb * 24)); if (dp) { F.y = 2; F.v = 0; } else for (let s = dtb; s > 0; s -= 1 / 120) { const q = Math.min(s, 1 / 120); F.v += (-F.y * 1100 - F.v * 26) * q; F.y += F.v * q; } const dn = Math.round(F.y), x9 = x, y9 = y; x += F.x;
+    const lean = Math.min(7, Math.round(h / 4)); x = Math.round(x); y = Math.round(y) + dn; w = Math.round(w - lean); h = Math.round(h);
+    if (dn < 2) slab(g, x + 3, y + 3, w, h, lean, SHADE);
     if (o.red) slab(g, x, y, w, h, lean, RED); else if (on) blade(g, x, y, w, h, lean, 0, steel); else { slab(g, x, y, w, h, lean, SLAB); g.fillStyle = o.off ? '#3a2a26' : HOT[3]; g.fillRect(x + lean + 1, y + 4, 2, h - 8); }
     const col = o.off ? '#6a5a54' : on || o.red ? HOT[0] : STILL, T = bigText(word, o.n || 1, col, { outline: on ? HOT[4] : COAL[0] }), mid = x + (w + lean) / 2 + 1;
     if (T.tw > w - 12 || o.small) uiText(word, mid, y + h / 2 + 3, { color: col, align: 'center' }); else drawT(g, T, mid - T.tw / 2, y + (h - T.th) / 2 - (o.sub ? 5 : 0) + 1);
     if (o.sub) uiText(o.sub, mid, y + h - 5, { color: o.off ? '#6a5a54' : HY.dim, align: 'center' });
-    if (!o.off) tap(x, y, w + lean, h, o.id || 'b:' + word, o.click, { pad: o.pad }); if (ov && o.tip) TIP = o.tip;
+    if (!o.off) tap(x9, y9, w + lean, h, o.id || 'b:' + word, o.click, { pad: o.pad, press: true }); if (ov && o.tip) TIP = o.tip;
   }
   // a panel: coal, leaning a little, with a hot edge along its foot
   function panel(x, y, w, h, o = {}) { const g = UI.g; x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h); slab(g, x + 4, y + 4, w, h, 6, SHADE); if (o.hot === false) slab(g, x, y, w, h, 6, SLAB); else blade(g, x, y, w, h, 6, 0, steel); }

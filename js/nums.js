@@ -310,11 +310,16 @@ const Nums = {
     for (const e of live) { const s = slot(e), over = minY - (s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2); if (over > (down[e.u.id] || 0)) down[e.u.id] = over; }
     // (2026-12-23) an enemy standing high (the Duskwing): its numbers came down on the party's health; they start under it instead
     if (typeof plateFloor === 'function') for (const e of live) if (e.u.side === 'enemy') { const s = slot(e), v = View.of(e.u), top = s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2, fl = plateFloor(View.F, s.x, top, s.y, v.tag ? View.toUI(v.tag.x, v.tag.y).y : 0); if (fl && fl - top > (down[e.u.id] || 0)) down[e.u.id] = fl - top; }
+    if (typeof tagFloor === 'function') for (const u of new Set(live.filter(e => e.u.side === 'enemy').map(e => e.u))) {
+      const L = live.filter(e => e.u === u).map(e => { const s = slot(e); return { x: s.x, a: s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2, b: s.y }; }), d = down[u.id] || 0, a = Math.min(...L.map(q => q.a)), fl = tagFloor(u, L[0].x, a + d, Math.max(...L.map(q => q.b)) + d);
+      if (fl && fl - a > d) down[u.id] = fl - a;
+    }
     for (const e of live) {
       const q = t - e.t0, s = slot(e), N = e.spec;
       if (q > e.life - 0.16 && Math.floor(q * 30) % 2 && !N.kin) continue;                              // it goes out in a flicker
-      // (2026-12-23: while the plates are away for a finisher too: a number went up to the top of the screen and was on the party's health as they came back. A shift is eased, not a jump)
-      { const to = down[e.u.id] || 0, dt = clamp(t - (e.dnT === undefined ? t : e.dnT), 0, 0.1); e.dn = e.dn === undefined ? to : Math.abs(to - e.dn) < 1 ? to : e.dn + (to - e.dn) * Math.min(1, dt * 14); e.dnT = t; s.y += Math.round(e.dn); }
+      // (2026-12-23: while the plates are away for a finisher too: a number went up to the top of the screen and was on the party's health as they came back. A shift is eased, not a jump:
+      // the place it is let down to holds still while the camera moves; only a jump in that place is eased)
+      { const to = s.y + (down[e.u.id] || 0), dt = clamp(t - (e.dnT === undefined ? t : e.dnT), 0, 0.1); e.err = (e.err || 0) * Math.exp(-dt * 14); if (e.toY !== undefined && Math.abs(to - e.toY) > 8) e.err += e.toY - to; if (Math.abs(e.err) < 1) e.err = 0; e.toY = to; e.dnT = t; s.y = Math.round(to + e.err); }
       // the jump from the point of contact to its place, in an arc, then a slow drift up
       const k = uiMotion() ? easeOut(q / 0.2) : 1, from = e.from ? View.toUI(e.from.x, e.from.y) : s;
       let x = lerp(from.x, s.x, k), y = lerp(from.y, s.y, k) - (e.from ? Math.sin(Math.PI * k) * 9 : 0) - Math.round(3 * smooth((q - 0.2) / 0.5));

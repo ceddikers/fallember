@@ -815,11 +815,14 @@ function cardClear(u, cx, top) {
 const TAG_ROW = [], TAG_SIDE = {};
 function tagSide(u, cx, top) {
   const now = plateClock(), S = TAG_SIDE[u.id] || (TAG_SIDE[u.id] = { dx: 0, w: now }), dt = clamp(now - S.w, 0, 0.1); S.w = now;
-  let want = 0; for (let k = 0; k < 3; k++) { const o = TAG_ROW.find(o => o.u !== u && Math.abs(o.x - cx - want) < 73 && Math.abs(o.y - top) < 21); if (!o) break; want = o.x - 74 - cx; }
-  if (Math.abs(want) > 130 || cx + want < 32) want = 0;
+  let want = 0; for (let k = 0; k < 3; k++) { const o = TAG_ROW.find(o => o.u !== u && Math.abs(o.x - cx - want) < 80 && Math.abs(o.y - top) < 28); if (!o) break; want = o.x - 81 - cx; }
+  if (Math.abs(want) > 230 || cx + want < 32) want = 0;          // (three names in a row are two steps, 162: the Ash Mother and her copies)
   S.dx += (want - S.dx) * Math.min(1, dt * 14); if (Math.abs(want - S.dx) < 0.5) S.dx = want;
-  TAG_ROW.push({ u, x: cx + want, y: top }); return Math.round(S.dx);
+  TAG_ROW.push({ u, x: cx + want, y: top }); TAG_AT[u.id] = { x: cx + S.dx, y: top, w: now }; return Math.round(S.dx);
 }
+// where each name was last drawn, for the numbers (js/nums.js): on a tall enemy a stack of them, let down from the top of the screen, lay across its name
+const TAG_AT = {};
+function tagFloor(u, x, top, bottom) { const T = TAG_AT[u.id]; return T && plateClock() - T.w < 0.5 && Math.abs(x - T.x) < 60 && top < T.y + 15 && bottom > T.y - 11 ? T.y + 20 : 0; }
 // how far down the numbers over an enemy must start so they don't cover the party's plates: under them, and under its own name if that is there too
 function plateFloor(F, x, top, bottom, tagY) {
   const n = F ? F.units.filter(q => q.side === 'hero').length : 0; if (n < 2 || x + 38 < PLATE.x) return 0;

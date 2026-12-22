@@ -17,7 +17,7 @@ const SideFX = {
   watch(s, v) {
     const w = App.wall, key = s.seed + ':' + s.n + ':' + (s.at || '');
     if (this.key !== key || w - this.seen > 0.6 || !App.live) { this.pops = []; this.last = null; this.key = key; }
-    this.seen = w; const a = this.last; this.last = v; if (!a || !uiMotion()) return;
+    this.seen = w; const a = this.last; this.last = v; if (!a || !uiMotion() || (typeof RestScene !== 'undefined' && RestScene.on)) return;          // (a rest counts its own healing up beside each bar: js/restscene.js)
     const add = (what, d, i = 0) => { if (d) this.pops.push({ what, d, t0: w + i * 0.05, s: Math.random() * 9 }); };
     const gold = v.gold - a.gold, emb = v.embers - a.embers; add('gold', gold); add('embers', emb);
     let up = false; this.kinds(s).forEach((k, i) => { const d = Math.round((v.hp[k] || 0) - (a.hp[k] === undefined ? v.hp[k] : a.hp[k])); add(k, d, i); if (d > 0) up = true; });

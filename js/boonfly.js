@@ -9,6 +9,7 @@ const BoonFly = {
   L: [], hold: null,
   // where the card stands now: the row lit on this screen, else the middle of it (training and events have no card)
   from(e) {
+    if (this.at) { const r = this.at; this.at = null; return r; }          // (where it was just told: training, js/trainreel.js)
     try {
       if (App.screen !== 'run' || !['reward', 'shop'].includes(RunUI.mode)) return null;
       const rows = RunUI.rows(), L = RunUI.layout(); let i = rows.findIndex(r => r.boon === e); if (i < 0) i = clamp(RunUI.sel, 0, rows.length - 1);

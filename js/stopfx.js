@@ -13,8 +13,8 @@ const StopFX = {
   start(o, then) {
     if (!App.live || !uiMotion() || App.screen !== 'run') return false;
     if (typeof ForgeShow !== 'undefined') ForgeShow.on = null;          // (one at a time)
-    this.on = Object.assign({ t0: UIA.now(), then, life: { ring: 1.75, heal: 1.25, embers: 1.25, whet: 1.05, shrine: 0.94, shrineOut: 0.42, got: o.kind === 'got' && gearOfItem(o.id) ? 3.4 : 1.2 }[o.kind], full: false }, o); this.bits = []; this.last = UIA.now();
-    if (o.kind === 'got') Sfx.play(gearOfItem(o.id) ? 'lvJackpot' : 'lvBright', 0.12); else if (o.kind !== 'whet' && !/^shrine/.test(o.kind)) Sfx.play(o.kind === 'heal' ? 'mend' : 'flare');
+    this.on = Object.assign({ t0: UIA.now(), then, life: { ring: 1.75, heal: 1.25, embers: 1.25, whet: 1.05, shrine: 0.94, train: 4.2, shrineOut: 0.42, got: o.kind === 'got' && gearOfItem(o.id) ? 3.4 : 1.2 }[o.kind], full: false }, o); this.bits = []; this.last = UIA.now();
+    if (o.kind === 'got') Sfx.play(gearOfItem(o.id) ? 'lvJackpot' : 'lvBright', 0.12); else if (o.kind !== 'whet' && !/^(shrine|train)/.test(o.kind)) Sfx.play(o.kind === 'heal' ? 'mend' : 'flare');
     return true;
   },
   t() { return UIA.now() - this.on.t0; },
@@ -22,7 +22,7 @@ const StopFX = {
   // it was half drawn (a frame of bare road)
   end() { const o = this.on; if (!o || o.over) return; if (o.then && this.drawing) { o.over = true; this.due = o; return; } this.on = null; if (o.then) o.then(); },
   next() { const o = this.due; this.due = null; if (o && this.on === o) { this.on = null; o.then(); } },
-  key(code) { if (!this.on.then) return false; if ((ACT_KEYS.has(code) || DODGE_KEYS.has(code)) && this.t() > 0.25) this.end(); return true; },
+  key(code) { if (!this.on.then) return false; if (this.on.kind === 'train') { if (ACT_KEYS.has(code) || DODGE_KEYS.has(code)) TrainReel.press(); return true; } if ((ACT_KEYS.has(code) || DODGE_KEYS.has(code)) && this.t() > 0.25) this.end(); return true; },
   // sparks: up from (x, y), falling (g > 0) or rising (g < 0)
   burst(x, y, n, o = {}) { for (let i = 0; i < n; i++) { const a = o.up ? -Math.PI * (0.1 + 0.8 * Math.random()) : Math.random() * TAU, v = (o.v || 90) * (0.35 + Math.random()); this.bits.push({ x: x + (Math.random() - 0.5) * (o.w || 4), y: y + (Math.random() - 0.5) * (o.h || 4), vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: o.g === undefined ? 220 : o.g, a: -Math.random() * (o.late || 0), l: 0.35 + Math.random() * 0.5, c: o.c || ['#ffffff', '#ffd27a', '#f0801c'] }); } },
   step() {
@@ -37,6 +37,7 @@ const StopFX = {
     let t = this.t(); const g = UI.g, X = 395, Y = 176, a = uiEase(t, 0.14) * (o.then ? 1 : clamp((o.life - t) / 0.2, 0, 1));
     if (t >= o.life) { this.end(); if (!o.over) return; t = o.life - 0.001; }          // (its last picture stays until the next screen is there)
     if (/^shrine/.test(o.kind)) return ShrineView.fx(o, t);          // (js/shrineview.js)
+    if (o.kind === 'train') return TrainReel.fx(o, t);          // (js/trainreel.js)
     g.save(); g.globalAlpha = a;
     if (o.kind === 'ring') {
       g.fillStyle = 'rgba(8,5,7,0.8)'; g.fillRect(0, 0, UW, UH);

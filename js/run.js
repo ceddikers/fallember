@@ -741,7 +741,8 @@ const RunUI = {
       const rk = typeof restShare === 'function' ? restShare(s, REST_HEAL + (s.restMore || 0)) : REST_HEAL + (s.restMore || 0);          // (plan 37: Burning Pact, nothing)
       const heal = Math.round(s.hpMax * rk), party = (s.party || []).length;
       return [{ label: party ? `Rest: everyone heals ${Math.round(rk * 100)}% of max HP` : `Rest: heal ${heal} HP`, heal: rk, act: () => RestScene.start('rest', rk) },          // (2026-12-15: played at the fire, js/restscene.js)
-        { label: 'Train: learn a boon', sub: 'One at random', act: () => { const o = Run.offer(1, false); let got = null; if (o.length) { Run.gain(o[0]); got = { text: 'Learned ' + boonNameOf(o[0], Run.owns(o[0])) + (boonWho(o[0]) ? ' (' + KITS[boonWho(o[0])].name + ')' : ' (party)'), t0: App.wall }; } this.open('map'); this.msg = got; } }]
+        { label: 'Train: learn a boon', sub: 'One at random', act: () => { const o = Run.offer(1, false), learn = () => { let got = null; if (o.length) { Run.gain(o[0]); got = { text: 'Learned ' + boonNameOf(o[0], Run.owns(o[0])) + (boonWho(o[0]) ? ' (' + KITS[boonWho(o[0])].name + ')' : ' (party)'), t0: App.wall }; } this.open('map'); this.msg = got; };
+          if (!(o.length && typeof TrainReel !== 'undefined' && TrainReel.start(o[0], () => { BoonFly.at = { x: 195, y: 222, w: 400, h: 44 }; learn(); BoonFly.at = null; }))) learn(); } }]
         // (2026-12-13) the skills each fighter carries, free as well
         .concat(runArtsChoice(s) ? [{ label: 'Skills', act: () => CampSkills.open() }] : [])
         // (v0.45.0) a word from everyone at the fire: free, and the rest goes on after it

@@ -22,11 +22,11 @@ Object.assign(FIGHT_MODS, {
 MOD_KIND.chargeStag = 'mul';
 const ASH_GEAR = {
   ashCoat:   { name: 'Ash Coat', slot: 'armor', rar: 3, stat: { hp: 150, def: 14, res: 10 },
-    fx: { burnLess: 0.33 }, text: 'Burn hurts the wearer a third less.', fx5: { burnLess: 0.5 }, text5: 'Burn hurts the wearer half as much.',
+    fx: { burnLess: 0.5 }, text: 'Burn hurts the wearer half as much.', fx5: { burnLess: 0.75 }, text5: 'Burn hurts the wearer a quarter as much.',
     needs: [['burntCloth', 4], ['singedPelt', 3], ['maskShard', 1]], embers: 200 },
   waxCoat:   { name: 'Wax Coat', slot: 'armor', rar: 3, stat: { hp: 130, def: 10, res: 18 },
     fx: { grounded: 1 }, text: "The wearer can't have more than 2 Static, so it never Stuns them.", fx5: { grounded: 2 }, text5: "The wearer can't have more than 1 Static, so it never Stuns them.",
-    needs: [['chargedWool', 4], ['glassEye', 2], ['wireTail', 2]], embers: 200 },
+    needs: [['chargedWool', 4], ['glassEye', 1], ['wireTail', 2]], embers: 200 },
   scaleVest: { name: 'Scale Vest', slot: 'armor', rar: 3, stat: { hp: 160, def: 24 },
     fx: { placeLess: 1 }, text: 'A burning place under the wearer goes out after 1 turn.', fx5: { placeLess: 2 }, text5: "Burning places can't light under the wearer.",
     needs: [['softScale', 4], ['stovePlate', 3], ['milkFang', 1]], embers: 200 },

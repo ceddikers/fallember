@@ -36,7 +36,7 @@ const BOONS = {
   // the run, and about their own gauge.
   deepBreath:  { tier: 1, name: 'Deep Breath',    text: 'Bracing heals 8% of max HP.', mod: { braceHeal: 0.08 } },
   hammerWrist: { tier: 1, name: 'Hammer Wrist',   text: 'Counters fill stagger 50% more.', mod: { counterStag: 1.5 }, mul: true },
-  gambit:      { tier: 2, name: 'Opening Gambit', text: 'The first clean hit on each enemy is a critical hit.', mod: { openCrit: 1 }, set: true },
+  gambit:      { tier: 2, name: 'Opening Gambit', text: "Each fighter's first clean hit on each enemy is a critical hit.", mod: { openCrit: 1 }, set: true },
   hotStreak:   { tier: 2, name: 'Hot Streak',     text: 'A critical hit gives 1 Focus, once per turn.', mod: { critFocus: 1 }, set: true },
   slipstream:  { tier: 2, name: 'Slipstream',     text: 'A dodge in time gives Haste for 1 turn.', mod: { dodgeHaste: 1 }, set: true },
   stoneGuard:  { tier: 2, name: 'Stone Guard',    text: 'A clean block heals 3% of max HP.', mod: { blockHeal: 0.03 } },
@@ -69,7 +69,7 @@ const BOONS = {
   bloodPrice:  { tier: 1, name: 'Blood Price',    text: 'A critical hit heals 3% of max HP, once per turn.', mod: { critHeal: 0.03 } },
   rattle:      { tier: 1, name: 'Rattling Guard', text: "Clean blocks fill the attacker's stagger bar twice as much.", mod: { blockStag: 2 }, set: true },
   grief:       { tier: 2, name: 'Grief into Fire', text: 'When a fighter falls, the others get 2 Focus and deal 20% more damage for the rest of the fight.', mod: { fallFocus: 2, fallMul: 0.2 }, set: true, party: true },
-  barbs:       { tier: 1, name: 'Barbed Guard',   text: 'Blocking a hit in time hurts the attacker for 40% of its damage.', mod: { thorn: 0.4 } },
+  barbs:       { tier: 1, name: 'Barbed Guard',   text: 'Blocking a hit in time hurts the attacker for 75% of its damage.', mod: { thorn: 0.75 } },
   tailwind:    { tier: 1, name: 'Tailwind',       text: 'Haste lasts 1 turn longer.', mod: { hasteMore: 1 }, set: true },
   mercy:       { tier: 2, name: 'Mercy Stroke',   text: 'Hits on an enemy below 25% HP deal 40% more damage.', mod: { lowFoeMul: 0.4 }, set: true },
   layered:     { tier: 1, name: 'Layered Wards',  text: 'Wards she makes are 33% stronger.', mod: { wardMul: 1.33 }, set: true, for: ['mage', 'healer', 'archer'] },

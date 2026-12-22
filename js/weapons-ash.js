@@ -19,13 +19,13 @@ const ASH_WEAPONS = {
   // ---- the mage
   glassFolio: { name: 'Glass Folio', slot: 'weapon', who: 'mage', rar: 3, stat: { mag: 22, crit: 4 },
     fx: { stormMark: 0.25 }, text: 'Her storm spells leave a mark. Her next spell on that enemy does 25% more.', fx5: { stormMark: 0.4 }, text5: 'Her storm spells leave a mark. Her next spell on that enemy does 40% more.',
-    needs: [['caughtBolt', 1], ['glassEye', 2], ['kiteSkin', 2]], embers: 220 },
+    needs: [['stormBarb', 1], ['glassEye', 1], ['kiteSkin', 2]], embers: 220 },
   ashAtlas: { name: 'The Ash Atlas', slot: 'weapon', who: 'mage', rar: 5, stat: { mag: 38, res: 10 },
     fx: { freeSkill: 1 }, text: 'Her first spell each fight costs no Focus.', fx5: { freeSkill: 1, startFocus: 1 }, text5: 'Her first spell each fight costs no Focus, and she starts with 1 more Focus.',
     needs: [['dragonCoal', 1], ['maskShard', 2], ['herdersCord', 1]], embers: 420 },
   // ---- the duelist
   wirepoint: { name: 'Wirepoint', slot: 'weapon', who: 'duelist', rar: 3, stat: { str: 20, spd: 2, crit: 4 },
-    fx: { parrySpark: 0.5 }, text: 'A clean block sends a spark back at the attacker, for half the hit.', fx5: { parrySpark: 0.8 }, text5: 'A clean block sends a spark back at the attacker, for 80% of the hit.',
+    fx: { parrySpark: 1.5 }, text: 'His clean blocks send a spark back at the attacker, for 150% of what the hit would have done.', fx5: { parrySpark: 2.2 }, text5: 'His clean blocks send a spark back at the attacker, for 220% of what the hit would have done.',
     needs: [['copperWire', 3], ['wireTail', 2], ['stormBarb', 1]], embers: 220 },
   coalNeedle: { name: 'Coal Needle', slot: 'weapon', who: 'duelist', rar: 5, stat: { str: 34, crit: 10 },
     fx: { markBurn: 1 }, text: 'When he spends Marks, the enemy also gets 1 Burn.', fx5: { markBurn: 2 }, text5: 'When he spends Marks, the enemy also gets 2 Burn.',

@@ -69,13 +69,16 @@ const RELIC_CHANCE = 0.06, RELIC_TREASURE = 0.15;
 const DROP_TABLE = {
   normal: { common: [0.70, 1], rare: 0.15, epic: 0.02, print: 0.01, embers: [3, 5] },
   steppe: { common: [0.70, 1], rare: 0.25, epic: 0.08, print: 0.01, embers: [3, 5] },          // (2026-12-13) area 2's common enemies, below
+  ash:    { common: [0.9, 2], rare: 0.4, epic: 0.15, print: 0.01, embers: [3, 5] },
   elite:  { common: [1, 2], rare: 0.60, epic: 0.20, legend: 0.03, print: 0.15, relic: RELIC_CHANCE, embers: [12, 16] },
   boss:   { rare: 1, epic: 0.50, legend: 0.15, mythic: 0.02, print: 1, trophy: true, embers: [40, 40] },
 };
 // (2026-12-13) Every weapon of the steppe wants one of these enemies' epic parts. At 2% each, whole runs of area 2 beat the
 // dragon with their blueprints in hand and nothing made (tools/autorun.html?area=2).
 const STEPPE_FOES = ['jackal', 'beetle', 'ashwalker', 'gleaner', 'kite', 'ram', 'rodbearer', 'whelp', 'brazier', 'coaltoad', 'stiltwalker', 'hollowmail', 'doorman', 'strider', 'cairn', 'cinderpicker', 'glowmaw', 'chainwarden', 'beadcounter', 'lamptail', 'sweeper', 'ropedman', 'glutton', 'anchorman', 'roothanger', 'titheman', 'coldblades', 'chaingang', 'skiffman', 'surveyor', 'diver', 'sleeper', 'onefell', 'twostayed', 'snuffer', 'cantor', 'ringwalker', 'swordplanter', 'quiet'];
-const dropRow = (kind, tier) => DROP_TABLE[tier === 'normal' && STEPPE_FOES.includes(kind) ? 'steppe' : tier];
+// (2026-12-23) area 2's own common enemies: about ten kinds share few fights, so its recipes took 10 to 17 runs; they drop more of each
+const ASH_FOES = new Set(STEPPE_FOES.slice(0, STEPPE_FOES.indexOf('cinderpicker')));
+const dropRow = (kind, tier) => DROP_TABLE[tier !== 'normal' ? tier : ASH_FOES.has(kind) ? 'ash' : STEPPE_FOES.includes(kind) ? 'steppe' : tier];
 // Playing well raises the odds, so the reward follows the hands and not only the dice:
 const DROP_SKILL = {
   broken: 2,        // an enemy defeated while broken: its rare and epic chances are multiplied by this
@@ -91,7 +94,7 @@ function itemInfo(id) {
   const G = I.gear && typeof GEAR !== 'undefined' ? GEAR[I.gear] : null;
   if (I.kind === 'print' && G) return 'Teaches the smith to make ' + G.name + ' (' + G.slot + '). It needs ' + (G.needs || []).map(n => n[1] + ' ' + ITEMS[n[0]].name).join(', ') + '.';
   if (I.kind === 'relic' && G) return 'A finished ' + G.name + ' (' + G.slot + '), ready to equip.';
-  const what = I.kind === 'part' && I.from ? RARITY[I.rar].name + ' material from the ' + KITS[I.from].name + '.' : I.kind === 'essence' ? 'An essence, found in treasure.' : I.kind === 'trophy' ? 'A boss trophy.' : RARITY[I.rar].name + ' material, very hard to find.';
+  const what = I.where ? RARITY[I.rar].name + ' material. ' + I.where : I.kind === 'part' && I.from ? RARITY[I.rar].name + ' material from the ' + KITS[I.from].name + '.' : I.kind === 'essence' ? 'An essence, found in treasure.' : I.kind === 'trophy' ? 'A boss trophy.' : RARITY[I.rar].name + ' material, very hard to find.';
   const known = id2 => typeof Bank === 'undefined' || !Bank.knows || Bank.knows(id2) || (typeof Run !== 'undefined' && Run.s && Run.s.pack && Run.s.pack['bp_' + id2]);
   const uses = typeof GEAR === 'undefined' ? [] : Object.keys(GEAR).filter(g => known(g) && (GEAR[g].needs || []).some(n => n[0] === id));
   return what + ' ' + (uses.length ? 'Used in: ' + uses.slice(0, 4).map(g => GEAR[g].name).join(', ') + (uses.length > 4 ? ', and more' : '') + '.' : 'No piece you know uses it yet.');
@@ -123,6 +126,12 @@ const dropsOfFoe = kind => (DROPS_OF[kind] || []).filter(id => dropChance(kind, 
 // roll, which never gives a second trophy; have: the pieces whose blueprint or relic is already owned or
 // in the pack, added to as more drop). Every chance takes one number from r whether it hits or not, so
 // one roll always uses the same count of numbers.
+// A First Flame (2026-12-23): 1 boss in 50 gave one, so a Mythic weapon took about 15 cleared areas. The last boss of an area
+// always gives one the first time the area is cleared, and 3 times in 10 after that.
+function flameChance(tier, usual) {
+  const s = typeof Run !== 'undefined' && Run.s; if (tier !== 'boss' || !s || !s.act || s.act % 3) return usual;
+  return Bank.story['cleared' + Math.ceil(s.act / 3)] ? 0.3 : 1;
+}
 function dropRoll(r, kind, tier, o = {}) {
   const T = dropRow(kind, tier), D = DROPS_OF[kind] || [], out = [], k = o.broken ? DROP_SKILL.broken : 1;
   const x = [r(), r(), r(), r(), r(), r(), r(), r(), r()], have = o.have || {};
@@ -133,7 +142,7 @@ function dropRoll(r, kind, tier, o = {}) {
   if (T.rare && x[1] < T.rare * k + DROP_SKILL.counter * (o.counters || 0) && D[1]) out.push([D[1], 1]);
   if (T.epic && x[2] < T.epic * k && D[2]) out.push([D[2], 1]);
   if (T.legend && x[3] < T.legend) out.push(['heartstone', 1]);
-  if (T.mythic && x[4] < T.mythic) out.push(['firstFlame', 1]);
+  if (T.mythic && x[4] < flameChance(tier, T.mythic)) out.push(['firstFlame', 1]);
   if (T.trophy && !o.again) out.push(['bossTrophy', 1]);
   return out;
 }
@@ -322,7 +331,7 @@ const TOWN_WAITS = {
 // line. Never into Mythic." Only a monster's parts have a line, so nothing reaches Legendary this way.
 const TRADE_N = 3;
 function tradeOf(id) {
-  const I = ITEMS[id], L = I && I.kind === 'part' ? DROPS_OF[I.from] : null, i = L ? L.indexOf(id) : -1;
+  const I = ITEMS[id], L = I && I.kind === 'part' ? I.line || DROPS_OF[I.from] : null, i = L ? L.indexOf(id) : -1;
   return i >= 0 && i < L.length - 1 ? L[i + 1] : null;
 }
 

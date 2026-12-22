@@ -101,7 +101,7 @@ const BOON_LV2 = {
   firstLight: 'The first attack of each fight deals 100% more damage.',
   reapersDue: 'Knocking out an enemy gives 2 Focus and heals 10% of max HP.',
   bloodPrice: 'A critical hit heals 6% of max HP, once per turn.',
-  barbs: 'Blocking a hit in time hurts the attacker for 80% of its damage.',
+  barbs: 'Blocking a hit in time hurts the attacker for 150% of its damage.',
 };
 for (const id in BOON_LV2) if (BOONS[id]) BOONS[id].lv = [BOONS[id].text, BOON_LV2[id]];
 // (section 5) the trim

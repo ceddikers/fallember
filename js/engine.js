@@ -193,7 +193,7 @@ const FIGHT_MODS = {
   hasteMore: 0,       // actions added to any Haste the hero earns
   critFocus: 0,       // Focus for a critical hit, once an action
   critBroken: 0,      // 1: a clean press on a broken enemy is always a critical hit
-  openCrit: 0,        // 1: the first clean blow on each enemy is a critical hit
+  openCrit: 0,        // 1: a fighter's first clean blow on each enemy is a critical hit
   dodgeHaste: 0,      // actions of Haste for a dodge in time
   blockHeal: 0,       // the share of his health a perfect block restores
   reflect: 0,         // the share of the blows blocked that a counter gives back, on top
@@ -414,7 +414,12 @@ const FIGHT_MODS = {
 const PARTY_MODS = ['nextHit', 'takeHalf', 'pairKeep', 'fullTurn', 'fullMul', 'giveBack', 'benchNap', 'startRegen', 'wish', 'starFall', 'lastPiece', 'starMend', 'followThru', 'comesBack', 'shutDoor', 'snag', 'caughtYou', 'neverTwice', 'stuckFast', 'lastWord', 'spareRound', 'bankShot', 'steadyDraw', 'coinFlip', 'foeLate', 'lastStand', 'fallFocus', 'fallMul', 'streakMul', 'streakCap', 'glassMul', 'glassTight', 'coverFocus'];
 const modsOf = (F, u) => (u && u.mods) || F.mods;
 const MOD_KIND = { skillMul: 'mul', counterMul: 'mul', stagMul: 'mul', counterStag: 'mul', goodBlock: 'min', swiftDelay: 'min', breakMult: 'max', critBroken: 'max', openCrit: 'max', glassMul: 'mul', takeMul: 'mul', glassTight: 'min', lastStand: 'max', streakCap: 'max', breakMarks: 'max', blockStag: 'mul', wardMul: 'mul', nonCritMul: 'mul', steadyKeep: 'max', echoStart: 'max' };
+// (polish, 2026-12-23) Counts ("every 4th hit"). Two of the same used to add up: the Thunderhead sword (every 4th) with
+// Breaker (every 5th) fired every 9th. Now the sooner one counts, and holding both makes it one sooner still. (Twin Bond's
+// own changes are less than 0 and still add.)
+const MOD_COUNTS = new Set(['breakEvery', 'shieldEvery', 'thrifty', 'jumpSpark', 'quiver', 'thirdSpell', 'tenth', 'drum', 'steadyHand', 'sixth', 'countThree']);
 function modAdd(m, k, v) {
+  if (MOD_COUNTS.has(k) && m[k] > 0 && v > 0) { m[k] = Math.max(2, Math.min(m[k], v) - 1); return m; }
   const kind = MOD_KIND[k];
   m[k] = m[k] === undefined ? v : kind === 'mul' ? m[k] * v : kind === 'min' ? Math.min(m[k], v) : kind === 'max' ? Math.max(m[k], v) : m[k] + v;
   return m;
@@ -1753,7 +1758,7 @@ function fightResolve(F, a, b) {
     const boost = (fightKin(a.actor) && fightKin(a.actor).mul || 1) * (M.streakMul ? 1 + M.streakMul * Math.min(M.streakCap, F.streak || 0) : 1) * M.glassMul * (M.firstMul && !a.actor.acted ? 1 + M.firstMul : 1)
       * (M.lowMul && a.actor.hp < a.actor.hpMax / 3 ? 1 + M.lowMul : 1) * (1 + a.primed) * (1 + (a.paid || 0)) * (attacking && M.fuseTurn && a.actor.turnN === M.fuseTurn && !a.free ? 2 : 1) * (attacking && M.calmMul ? 1 + M.calmMul * Math.max(0, (a.actor.calm || 0) - 1) : 1)
       * (M.lowFoeMul && a.target.hp < a.target.hpMax / 4 ? 1 + M.lowFoeMul : 1) * (M.fallMul ? 1 + M.fallMul * (F.fallen || 0) : 1) * cqBoost(F, a, b, beat) * nmBoost(F, a, b, beat) * qnBoost(F, a, b, beat) * twBoost(F, a, b, beat) * upBoost(F, a);
-    const sure = (a.veilShot && g !== 'miss') || (KITS[a.target.kind].stare && typeof hoSure === 'function' && hoSure(F, a, g)) || (a.target.softBack && g !== 'miss' && (b.def.str || 0) > (b.def.mag || 0)) || clean && ((M.critBroken && a.target.broken) || (M.openCrit && !a.target.opened) || (a.actor.steadyMax && a.actor.steady >= a.actor.steadyMax) || (b.def.sureAt && a.target.marks >= b.def.sureAt) || b.def.sureCrit);          // (plan 30) softBack: a Rockjaw turned away, any blow in time crits          // (v0.82.0) a.veilShot: her shot out of the mist crits on any hit that lands          // (v0.62.1) sureCrit: Hawk Dive, from above
+    const sure = (a.veilShot && g !== 'miss') || (KITS[a.target.kind].stare && typeof hoSure === 'function' && hoSure(F, a, g)) || (a.target.softBack && g !== 'miss' && (b.def.str || 0) > (b.def.mag || 0)) || clean && ((M.critBroken && a.target.broken) || (M.openCrit && !(a.target.opened && a.target.opened[a.actor.kind])) || (a.actor.steadyMax && a.actor.steady >= a.actor.steadyMax) || (b.def.sureAt && a.target.marks >= b.def.sureAt) || b.def.sureCrit);          // (plan 30) softBack: a Rockjaw turned away, any blow in time crits          // (v0.82.0) a.veilShot: her shot out of the mist crits on any hit that lands          // (v0.62.1) sureCrit: Hawk Dive, from above
     // (v0.26.0) Marks: a finisher takes them all, and hits harder for each
     // (v0.27.2) a golden Mark counts as GOLD_MARK of them
     const worth = markWorth(F, a.target), gold0 = a.target.gold || 0;
@@ -1792,8 +1797,8 @@ function fightResolve(F, a, b) {
     if (!evaded && inTime && M.sixth && !beat && (b.def.str || b.def.mag) && fightCount(F, a.actor, 'sixth', M.sixth)) b.big = true;
     crit = !evaded && inTime && (sure || first || b.big || fightCrit(F, a.actor, clean));
     if (first && crit) fightBoonOnce(F, a, a.actor, 'steadyDraw');
-    if (clean && !evaded && M.openCrit && !a.target.opened) fightBoonOnce(F, a, a.actor, 'openCrit');
-    if (clean && !evaded) a.target.opened = true;
+    if (clean && !evaded && M.openCrit && !(a.target.opened && a.target.opened[a.actor.kind])) fightBoonOnce(F, a, a.actor, 'openCrit');
+    if (clean && !evaded) (a.target.opened = a.target.opened || {})[a.actor.kind] = true;          // (2026-12-23: each fighter has their own first clean hit; an ally hitting first used to take it)
     dmg = evaded ? 0 : fightDamage(b.def.partner && a.partner ? a.partner : a.actor, a.target, b.def, m, boost * (m.cost ? M.skillMul : 1) * timing * reap * (crit ? critMul(a.actor) : M.nonCritMul) * (a.target.broken ? M.breakMult : 1) * upPrey(F, a, a.target) * spread, F.K);
     if (!evaded && dmg > 0) dmg = sigPreHit(F, a, b, dmg, phys, beat);          // (plan 35, Brittle: a chilled enemy shatters)
     if (crit && fullSteady && dmg > 0) { dmg = Math.round(dmg * (1 + M.steadyPierce)); fightBoonOnce(F, a, a.actor, 'steadyPierce'); }

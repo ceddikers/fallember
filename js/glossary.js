@@ -271,7 +271,7 @@ const GLOSSARY = [
   { id: 'stagger', name: 'Stagger and Broken', short: 'Fill it to break the enemy.',
     full: 'Clean presses, clean blocks and counters fill the enemy\'s stagger bar. When it\'s full, the enemy is broken: it skips its next turn, takes more damage, and can\'t dodge.' },
   { id: 'elements', name: 'Elements', short: 'Weak: takes more. Resists: takes less.',
-    full: 'Spells have an element: fire, frost, storm, water, earth or wind. An enemy weak to it takes 50% more damage. One that resists it takes half. Analyze shows what you\'ve found out.' },
+    full: 'Many moves have an element: fire, frost, storm, water, earth, wind or light. An enemy weak to it takes 50% more damage, and WEAK! comes up over it. One that resists it takes half. Analyze shows what you\'ve found out.' },
   // (plan 16, Bell Wardens)
   { id: 'songUndo', name: 'Bell effects', when: () => typeof Bank !== 'undefined' && Object.keys(Bank.seen || {}).some(k => /^bw/.test(k) && Bank.seen[k].met), short: 'Any song of Celestia\'s takes them off.',
     full: 'The Bell Wardens ring bad effects onto you with their bells, like Sleep, Silence and Weakened. Any song Celestia sings takes off every bad effect they rang, on the whole party. They never ring a bad effect onto her.' },

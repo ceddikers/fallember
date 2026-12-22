@@ -1111,7 +1111,9 @@ const View = {
     }
     // BREAK! stands beside the number of the blow that did it, for as long as that number stays
     const with_ = kind === 'break' ? this.nums.filter(n => n.u === u && Math.abs(n.t0 - t) < 0.09 && n.spec.n > 1).pop() : null;
-    if (!with_) for (const n of this.nums) if (n.u === u && t < n.t0 + n.life) { n.liftFrom = n.lift; n.liftT = t; n.lift += spec.h; }
+    // (2026-12-23) what comes in under a number with a line below it leaves room for the line: TURN PUSHED BACK looked struck through
+    const lined = with_ ? 0 : Math.max(0, ...this.nums.filter(n => n.u === u && t < n.t0 + n.life && !n.lift && n.spec.cut).map(n => n.spec.n * 3));
+    if (!with_) for (const n of this.nums) if (n.u === u && t < n.t0 + n.life) { n.liftFrom = n.lift; n.liftT = t; n.lift += spec.h + lined; }
     const e = { u, text: String(text), kind, spec, t0: t, life: with_ ? with_.t0 + with_.life - t : spec.life, lift: 0, h: spec.h, from: x === null ? null : { x, y }, beside: with_ };
     this.nums.push(e);
     return e;

@@ -206,8 +206,7 @@ const MageFx = {
     if (d.ult === 'fall') this.knotLands(V, e);
     // (v0.14.4) k: how big the release is, from how well the charge went; fz: most keys missed, it fizzles
     const c = V.contactAt(a), cast = m.kind === 'cast', k = cast ? mfxPower(a) : hit ? 1 : 0.4, fz = cast && k < MFX_FIZZLE, tx = a.target.x, ty = a.target.y;
-    const el = fightElement(a.target, d, m);
-    if (cast && el !== 1) V.num(a.target, null, 0, el > 1 ? 'WEAK!' : 'RESISTED', el > 1 ? 'weak' : 'resist', T + 0.05);
+    // (WEAK! and RESISTED: js/weakhit.js says them for everybody's blows)
     if (d.bolt) {
       // a burst of cold light where the comet strikes
       if (hit) Fx.kind('mageBreak', { x: c.x, y: c.y, el: 'wisp', r: d.bolt === 2 ? 28 : 15, life: 0.26, t0: T });
@@ -403,7 +402,7 @@ const MageFx = {
     [a.target].concat((e.splash || []).map(s => s.unit)).forEach((u, j) => {
       const y = u.y - (V.of(u).art.hitY || 25), t0 = T + j * 0.02, x = fightElement(u, d, a.move);
       if (!hit) { Fx.sparks({ x: u.x, y, dx: 0, dy: 1, n: 3, speed: 60, t0, tones: MFX.ash.slice(2) }); return; }
-      if (x !== 1) V.num(u, null, 0, x > 1 ? 'WEAK!' : 'RESISTED', x > 1 ? 'weak' : 'resist', T + 0.05);
+      WeakHit.show(V, u, el, x, T, a);
       if (el === 'frost') {
         Fx.kind('shards', { x: u.x, y, n: Math.round(6 + 8 * k), life: 0.5, t0, speed: 170, spread: 1.6, ang: -90, cols });
         Fx.kind('frostBloom', { x: u.x, y: u.y, n: Math.round(3 + 3 * k), r: 14, t0: t0 + 0.03, life: 0.9, seed: 3 + u.id });

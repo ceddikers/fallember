@@ -638,11 +638,11 @@
         { who: 'hero', mood: 'neutral', text: "...My sword's pulling that way too." },
       ],
       choices: [
-        { label: "Hide and watch", sub: "Nothing gained, nothing lost",
+        { label: "Hide and watch", sub: "Lie down for an hour. Everyone heals 20% of max HP", fx: s => RE.all(s, 0.2),
           after: [
             { say: "It takes an hour for the line to pass. The last one stops, looks straight at their rock, and walks on." },
             { who: 'duelist', mood: 'cold', text: "It knew we were here." },
-          ] },
+          ], gain: "Everyone heals 20% of max HP" },
         { label: "Follow at a distance", sub: "+2 materials", fx: s => RE.parts(s, 2),
           after: [
             { say: "They take a path nobody would ever find on their own. Bits of slag fall off the braziers as they go." },

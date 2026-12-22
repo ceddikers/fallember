@@ -55,7 +55,7 @@ const Flats = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     raced: [
       { id: 'stop', who: 'archer', mood: 'neutral', text: "There's the stone. So where's..." },
       { id: 'hi', who: 'outrider', text: "Hi! How are your feet?" },
-      { who: 'hero', mood: 'tired', text: 'They still hurt, actually.' },
+      { who: 'hero', mood: 'hurt', text: 'They still hurt, actually.' },
       { id: 'race', who: 'outrider', text: "So do mine. I've been walking him since breakfast. Care to race again? Or you could try stopping him this time." },
     ],
     walked: [
@@ -80,12 +80,12 @@ const Flats = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   ],
   END0: [
     { id: 'got', who: 'outrider', text: "You made it! I gave him an apple while we were waiting." },
-    { who: 'duelist', mood: 'tired', text: "I think... I'm going to be sick." },
+    { who: 'duelist', mood: 'hurt', text: "I think... I'm going to be sick." },
     { id: 'drink', who: 'outrider', text: "Not near him, please. Here, have some water. That's one for us on the stone!" },
   ],
   END1: [
     { id: 'got', who: 'outrider', text: "That wasn't bad! I had to ask him to try a bit, near the end." },
-    { who: 'hero', mood: 'tired', text: "He wasn't... trying?" },
+    { who: 'hero', mood: 'worried', text: "He wasn't... trying?" },
     { id: 'drink', who: 'outrider', text: "He was thinking about lunch. Here, have some water. And that's one for us on the stone." },
   ],
   END2: [

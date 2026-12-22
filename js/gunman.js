@@ -120,7 +120,7 @@ ROAD_EVENTS.gunman = {
           const s = Run.s, S = gunScore(), L = [
             S.won > 1 ? { name: gunHim, text: "And I'm sitting down again! That's a proper win, that is. I thought I had you this time." }
               : { name: gunHim, text: "Well, I'm sitting down! That's a proper win, that is. I haven't lost one of those since I was twelve." },
-            { who: 'hero', mood: 'tired', text: 'Are you all right?' },
+            { who: 'hero', mood: 'worried', text: 'Are you all right?' },
             { name: gunHim, text: "Just the hat. Give me a hand up, will you? I owe you a notch on that post." },
             { say: S.won > 1 ? `He cuts another notch on the left side of the post. That makes ${S.won} for you.` : 'He cuts a notch in the fence post, on the left side. The right side is for him.' },
           ];

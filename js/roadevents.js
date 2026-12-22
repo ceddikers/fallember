@@ -1529,12 +1529,7 @@ const RoadEv = {
         uiText(l.text, 198 + l.nw, y, { color: l.last ? '#fff2cc' : HY.body, edge: 'line' });
       });
     }
-    if (this.phase === 'done' && this.out) {
-      const gw = Math.min(410, uiTextW(this.out.gain || 'Nothing gained.', { font: 'M' }) + 50);
-      r2Panel(UI.g, Math.round(403 - gw / 2), 124, gw, 26, { lean: 8 });
-      if (this.out.gain) uiText(this.out.gain, 406, 141, { color: HY.gold, align: 'center', font: 'M' });
-      else uiText('Nothing gained.', 406, 141, { color: HY.dim, align: 'center' });
-    }
+    if (this.phase === 'done' && this.out) RoadGain.draw(this.out, open);          // (js/sidefx.js: each gain lands as its own chip)
     if (this.phase !== 'talk') return;
     // a line in the slab: the face on the speaker's side (the hero left, everyone else right); the narrator has none
     const L = this.lines[this.i]; if (!L) return;

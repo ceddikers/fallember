@@ -1397,9 +1397,9 @@ const RunUI = {
       uiWrap(itemInfo(r.item), L.X + 16, y + 24, L.W - 30, { color: HY.body }, 10);
     }
     const road = m === 'event' && this.event.road && RoadEv.busy();
-    const rule = this.rule(), say = this.footSay(rule ? rule + '.' : m === 'event' ? 'Choose what to do.' : m === 'over' && rows[0] && rows[0].keep ? 'Choose what to carry home.' : '');
+    const rule = this.rule(), say = this.footSay(rule ? rule + '.' : m === 'event' ? (rows.length > 1 ? 'Choose what to do.' : '') : m === 'over' && rows[0] && rows[0].keep ? 'Choose what to carry home.' : '');
     const game = road && RoadEv.phase === 'game';
-    const keys = game ? [[RoadEv.KEYS.map(q => keyName(keyOf(q))).join(' '), 'light a candle']] : road ? [['SPACE', 'next'], ['SHIFT', 'skip']] : [['ARROWS', 'choose'], ['SPACE', m === 'over' && !(rows[0] && rows[0].keep) ? 'go' : 'take']].concat(this.hubOn && this.hubOn() && this.sub ? [['SHIFT', 'back']] : [], this.fighters().length > 1 ? [['Q E', 'stats']] : [], [['ESC', 'options']]);
+    const keys = game ? [[RoadEv.KEYS.map(q => keyName(keyOf(q))).join(' '), 'light a candle']] : road ? [['SPACE', 'next'], ['SHIFT', 'skip']] : (rows.length > 1 ? [['ARROWS', 'choose']] : []).concat([['SPACE', m === 'over' && !(rows[0] && rows[0].keep) ? 'go' : rows.length > 1 ? 'take' : 'go on']]).concat(this.hubOn && this.hubOn() && this.sub ? [['SHIFT', 'back']] : [], this.fighters().length > 1 ? [['Q E', 'stats']] : [], [['ESC', 'options']]);
     r2Foot(game ? 'Light the candles in the order they lit.' : road ? '' : say.say, keys, say);
   },
   // one choice's words, over its slab (or blade, when chosen). q: how long it has been showing (a rare one's glint)

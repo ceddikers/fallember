@@ -715,21 +715,21 @@ const RunUI = {
         .concat([{ label: 'Leave', act: () => this.open('map') }]);
     // (v0.84.0) the Ember Well: one of its gifts, then on
     if (this.mode === 'well') {
-      const out = [], P = runParty(s), em = WELL_EMBERS[actNo(s)] || 30, then = text => { this.open('map'); this.msg = { text, t0: App.wall }; Sfx.play('flare'); };
+      const out = [], P = runParty(s), em = WELL_EMBERS[actNo(s)] || 30, then = (text, fx) => { const go = () => { this.open('map'); this.msg = { text, t0: App.wall }; }; if (typeof StopFX === 'undefined' || !StopFX.start(fx, go)) { go(); Sfx.play('flare'); } };          // (2026-12-23: seen before the map comes back, js/stopfx.js)
       for (const k of Run.field()) {
         const o = k === 'hero' ? s : s.party.find(p => p.kind === k);
-        if (o && KITS[k].ult && (o.od || 0) < OD_MAX) out.push({ label: `Fill ${KITS[k].name}'s ultimate ring`, sub: `Now at ${Math.floor(o.od || 0)}%. It starts the next fight full`, act: () => { o.od = OD_MAX; then(KITS[k].name + "'s ultimate is ready"); } });
+        if (o && KITS[k].ult && (o.od || 0) < OD_MAX) out.push({ label: `Fill ${KITS[k].name}'s ultimate ring`, sub: `Now at ${Math.floor(o.od || 0)}%. It starts the next fight full`, act: () => { const from = (o.od || 0) / OD_MAX; o.od = OD_MAX; then(KITS[k].name + "'s ultimate is ready", { kind: 'ring', who: k, from }); } });
       }
-      out.push({ label: `Drink: everyone heals ${Math.round(WELL_HEAL * 100)}% of max HP`, heal: WELL_HEAL, act: () => { for (const p of P) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * WELL_HEAL))); then('Everyone heals'); } });
-      out.push({ label: `Draw embers: +${em}`, sub: 'Embers for the Forge, kept even if the run is lost', act: () => { s.embers += em; then('+' + em + ' embers'); } });
+      out.push({ label: `Drink: everyone heals ${Math.round(WELL_HEAL * 100)}% of max HP`, heal: WELL_HEAL, act: () => { for (const p of P) p.set(Math.min(p.hpMax, p.hp + Math.round(p.hpMax * WELL_HEAL))); then('Everyone heals', { kind: 'heal', text: 'EVERYONE HEALS' }); } });
+      out.push({ label: `Draw embers: +${em}`, sub: 'Embers for the Forge, kept even if the run is lost', act: () => { s.embers += em; then('+' + em + ' embers', { kind: 'embers', text: '+' + em + ' EMBERS' }); } });
       return out.concat([{ label: 'Leave', act: () => this.open('map') }]);
     }
     // (v0.84.0) the Smith: temper worn pieces for gold, for this run only; or a free edge for the next fight
     if (this.mode === 'smith') {
       const out = (this.smith || []).map(o => { const G = GEAR[o.p.id], cost = smithCost(o.p); return {
         label: `Temper ${KITS[o.kind].name}'s ${G.name} to +${o.p.lv + 1}`, price: cost,
-        act: () => { if (s.gold < cost) return this.no('Not enough gold'); s.gold -= cost; Run.temper(o.kind, o.p); this.smith = this.smith.filter(q => q !== o); this.sel = 0; Sfx.play('temper'); this.msg = { text: G.name + ' is now +' + o.p.lv, t0: App.wall }; } }; });
-      if (!this.smithEdge) out.push({ label: "Sharpen everyone's weapons", sub: 'Free. Skills and ultimates deal 15% more in the next fight', act: () => { this.smithEdge = true; RE.next(s, 'all', { skillMul: 1.15 }); this.sel = 0; Sfx.play('brace'); this.msg = { text: 'Sharpened for the next fight', t0: App.wall }; } });
+        act: () => { if (s.gold < cost) return this.no('Not enough gold'); s.gold -= cost; Run.temper(o.kind, o.p); this.smith = this.smith.filter(q => q !== o); this.sel = 0; if (typeof ForgeShow === 'undefined' || !ForgeShow.start({ id: o.p.id, lv: o.p.lv, temper: true })) Sfx.play('temper'); this.msg = { text: G.name + ' is now +' + o.p.lv, t0: App.wall }; } }; });
+      if (!this.smithEdge) out.push({ label: "Sharpen everyone's weapons", sub: 'Free. Skills and ultimates deal 15% more in the next fight', act: () => { this.smithEdge = true; RE.next(s, 'all', { skillMul: 1.15 }); this.sel = 0; if (typeof StopFX === 'undefined' || !StopFX.start({ kind: 'whet', L: Run.field().map(k => ((k === 'hero' ? s.gear : (s.party.find(p => p.kind === k) || {}).gear) || []).map(p => p.id).find(id => GEAR[id] && GEAR[id].slot === 'weapon')).filter(Boolean) })) Sfx.play('brace'); this.msg = { text: 'Sharpened for the next fight', t0: App.wall }; } });
       return out.concat([{ label: 'Leave', act: () => { this.smithEdge = false; this.open('map'); } }]);
     }
     if (this.mode === 'rest' && s.actCamp) {

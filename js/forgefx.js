@@ -7,7 +7,7 @@
 const ForgeShow = {
   on: null, sparks: [],
   start(o) {
-    const G = GEAR[o.id]; if (!App.live || !uiMotion() || App.screen !== 'town') return false;
+    const G = GEAR[o.id]; if (!App.live || !uiMotion() || (App.screen !== 'town' && !(App.screen === 'run' && o.temper))) return false;          // (on the road too: the smith's temper)
     const n = o.temper ? 1 : G.rar >= 4 ? 3 : 2, at = Array.from({ length: n }, (_, i) => (o.temper ? 0.2 : 0.42 + i * 0.36));
     this.on = Object.assign({ G, at, last: at[n - 1], hit: 0, t0: UIA.now(), col: (RARITY[G.rar] || RARITY[1]).col }, o); this.sparks = []; this.lastW = UIA.now();
     return true;

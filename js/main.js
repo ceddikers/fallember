@@ -1537,6 +1537,7 @@ const Menu = {
         const M = this.mem[F.turn.kind] || { row: 0, skillRow: 0 }; this.memFor = F.turn.id;
         this.row = Math.min(M.row, this.rows().length - 1); this.skillRow = Math.min(M.skillRow, this.skills().length); this.itemRow = M.itemRow || 0; this.loreRow = M.loreRow || 0;
       }
+      if (this.ahead) { const Q = this.ahead.filter(q => App.wall - q.w < 1.2); this.ahead = null; for (const q of Q) if (this.mode && this.mode !== 'target') this.key(q.code); }
       if (this.memFor === F.turn.id) this.mem[F.turn.kind] = { row: this.row, skillRow: this.skillRow, itemRow: this.itemRow, loreRow: this.loreRow };
     }
     else if (this.mode) this.mode = null;
@@ -2469,6 +2470,7 @@ function boot() {
     Menu.update();
     if (e.code === 'Tab' && App.screen === 'fight' && App.auto) { App.auto = false; App.autoAt = null; Sfx.play('uiBack'); return; }          // (v0.33.0)
     if (Menu.mode && Menu.key(e.code)) return;
+    if (!Menu.mode && /^(Digit|Numpad)[1-9]$/.test(e.code) && !App.F.over && !App.auto) { Menu.ahead = (Menu.ahead || []).filter(q => App.wall - q.w < 1.2).slice(-2).concat({ code: e.code, w: App.wall }); return; }          // (2026-12-23) numbers pressed as the last blow lands: kept, and picked as the menu opens (they were lost)
     if (e.code === 'Escape' || e.code === 'KeyO') { Options.open = true; Sfx.play('ui'); }
     else if (!App.runKind && App.F.over && (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3' || e.code === 'Digit4') && practiceOK(FIGHT_ORDER[+e.code.slice(5) - 1])) { App.fight = FIGHT_ORDER[+e.code.slice(5) - 1]; App.overAt = 0; newFight(); }
     else if (e.code === 'KeyP') { Settings.practice = !Settings.practice; Store.save(); Sfx.play('ui'); }

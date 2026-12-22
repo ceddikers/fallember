@@ -201,6 +201,7 @@ const Bank = {
       // nothing, and the next save wrote over it. The last good one is kept beside it now, and comes back.
       let raw = localStorage.getItem(this.key), s = null;
       try { s = JSON.parse(raw || 'null'); } catch (e) { s = JSON.parse(localStorage.getItem(this.key + '.bak') || 'null'); raw = null; this.mended = !!s; }
+      if (!s && !raw) { s = JSON.parse(localStorage.getItem(this.key + '.bak') || 'null'); this.mended = !!s; }          // (written as nothing at all: the same. A slot that's erased has its spare erased too)
       if (s && raw && Store.canWrite) try { localStorage.setItem(this.key + '.bak', raw); } catch (e) { /* no room: go on without */ }
       if (!s) { this.story.lessons86 = true; this.story.metFx = {}; this.story.looked = { _gloss: true }; return; }          // (v0.86.0) a new save starts on the new lessons
       for (const id in s.items || {}) if (ITEMS[id] && !ITEMS[id].gear && s.items[id] > 0) this.items[id] = Math.floor(s.items[id]);

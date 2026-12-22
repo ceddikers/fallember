@@ -29,7 +29,10 @@ const PRE = `window.requestAnimationFrame = () => 0; Object.defineProperty(docum
     await send('Page.addScriptToEvaluateOnNewDocument', { source: PRE }, sessionId);
     const loaded = new Promise(r => on[sessionId] = d => { if (d.method === 'Page.loadEventFired') r(); });
     await send('Page.navigate', { url: page }, sessionId); await loaded;
+    // PROF=<folder>: the browser's own profiler over the whole job, one file a tab (tools/audit/longframes.js reads them)
+    if (process.env.PROF) { await send('Profiler.enable', {}, sessionId); await send('Profiler.setSamplingInterval', { interval: 1000 }, sessionId); await send('Profiler.start', {}, sessionId); }
     const r = await send('Runtime.evaluate', { expression: `(async () => { Store.canWrite = false; try { Settings.music = Settings.sound = false; } catch (e) {} (0, eval)(${JSON.stringify(LIB)}); const J = ${src.replace(/^\s*(\/\/[^\n]*\n\s*)*/, '').replace(/;\s*$/, '')}; const R = await J(${s}, ${n}, ${args}); return JSON.stringify({ R, errs: __errs }); })()`, awaitPromise: true, returnByValue: true }, sessionId);
+    if (process.env.PROF) { const q = await send('Profiler.stop', {}, sessionId); fs.mkdirSync(process.env.PROF, { recursive: true }); fs.writeFileSync(path.join(process.env.PROF, 'tab' + s + '.json'), JSON.stringify(q.result.profile)); }
     const x = r.result && r.result.exceptionDetails; if (x || !r.result) { bad++; console.error('tab ' + s + ': ' + (x ? (x.exception && x.exception.description || x.text) : JSON.stringify(r).slice(0, 400))); return []; }
     const v = JSON.parse(r.result.result.value); if (v.errs.length) { bad++; console.error('tab ' + s + ' page errors: ' + [...new Set(v.errs)].join(' | ')); }
     return v.R || [];

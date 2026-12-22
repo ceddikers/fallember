@@ -386,7 +386,7 @@ const Town = {
     // nothing in the list there is nothing to choose. (plan 40) The footer also says what the row does, in plain words.
     const rows = this.rows(), cur = rows[this.sel] || {}, none = !rows.length;
     const verb = none ? null : { town: 'enter', gate: cur.dest ? 'choose' : cur.go ? 'set out' : 'gear', dest: 'choose', kit: 'change', pick: 'equip', charge: 'use it', arts: 'open', art: 'take or leave', party: partyOf().includes(cur.member) ? 'send home' : 'take along', forge: 'open', stall: 'open', craft: 'craft', trade: 'trade', temper: 'temper', break: this.arm ? 'break it' : 'break down', yard: cur.course ? 'start' : 'fight' }[m];
-    const pairs = m === 'home' ? [['SPACE', 'go on']] : m === 'store' || m === 'hearth' ? [['SHIFT', 'back'], ['ESC', 'options']] : (none ? [] : [['ARROWS', 'choose']]).concat(verb ? [['SPACE', verb]] : [], this.up() ? [['SHIFT', 'back']] : [['ESC', 'options']]);
+    const pairs = m === 'home' ? [['SPACE', 'go on']] : m === 'store' ? [['ARROWS', 'look'], ['SHIFT', 'back'], ['ESC', 'options']] : m === 'hearth' ? [['SHIFT', 'back'], ['ESC', 'options']] : (none ? [] : [['ARROWS', 'choose']]).concat(verb ? [['SPACE', verb]] : [], this.up() ? [['SHIFT', 'back']] : [['ESC', 'options']]);
     if (tabs) pairs.splice(1, 0, ['Q', ''], ['E', 'tabs']);
     const say = m === 'home' ? 'Home again. Space goes out to the street.' : m === 'store' ? 'Everything you have brought home.' : m === 'hearth' ? 'The fire, and the tale so far.' : townSay(this, m, none ? null : cur);
     TK.foot(say, pairs, this.denyT);

@@ -242,7 +242,7 @@ const FOE_TELLS = {
   stiltShoe: '{N} swings the broken shoe at one of you. It burns',
   hmailArm: '{N} swings its sword at one of you from over there',
   hmailMarch: '{N} sends its legs to kick one of you, then lands on them',
-  hmailHelm: '{N} bowls its helmet at all of you, one after another',
+  hmailHelm: '{N} takes off its helmet and bowls it',
   hmailOrder: '{N} gets up and cuts one of you, very hard',
   hmailFetch: '{N} goes to get the piece you knocked off',
   awRide: '{N} rides the Strider past all of you, swinging',

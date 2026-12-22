@@ -16,7 +16,7 @@
 //   hmailArm    Long Arm     Its arm comes off at the shoulder with the sword and comes down on somebody from right across the stage (1.85).
 //   hmailMarch  March        The greaves walk over without it, kick somebody twice (1.95, 2.42) and stand on their foot. Then the
 //                            rest of it arrives from above (3.75).
-//   hmailHelm   Helm Toss    Takes its head off, looks at it, and bowls it. From one to the next to the next (2.05, 2.65, 3.25).
+//   hmailHelm   Helm Toss    Takes its head off, looks at it, and bowls it at one of them. It bounces up off them and comes down on them twice more (2.05, 2.72, 3.2; 2026-12-23: it went from one to the next to the next).
 //   hmailOrder  Last Order   Kneels. For one breath there's a man in it. He gets up and makes one proper cut (3.42).
 //   hmailFetch  Fetch        No attack: the smoke reaches out for the piece that's lying there.
 
@@ -38,12 +38,12 @@ Object.assign(MOVES, {
     tail: [[0.42, 'hlDropS', 0], [0.8, 'hlTurn', 0.38], [1.8, 'hlHome', 1.0, 'lin'], [2.12, 'idle', 0.32]], end: 2.14,
   },
   hmailHelm: {
-    name: 'Helm Toss', who: 'hollowmail', ranged: true, spread: 'row', mix: true, delay: 1.3, loses: 'helm',
+    name: 'Helm Toss', who: 'hollowmail', ranged: true, delay: 1.3, loses: 'helm',
     lead: [[0.3, 'hlHands', 0.28], [0.56, 'hlTwist', 0.2, 'in'], [0.9, 'hlLook', 0.3], [1.16, 'hlLookB', 0.2], [1.5, 'hlBowlB', 0.3], [1.66, 'hlBowl', 0.14, 'in'], [1.85, 'hlBowlF', 0.16, 'out']],
     blows: [
-      { at: 2.05, input: 'guard', wt: 7, str: 1.0, body: true, keys: [[0.2, 'hlWatch', 0.3]] },
-      { at: 2.65, input: 'guard', wt: 7, str: 1.0, body: true, keys: [[0.1, 'hlWatchB', 0.2]] },
-      { at: 3.25, input: 'guard', wt: 8, str: 1.1, body: true, keys: [[0.1, 'hlWatch', 0.2]] }],
+      { at: 2.05, input: 'guard', wt: 7, str: 0.8, body: true, keys: [[0.2, 'hlWatch', 0.3]] },
+      { at: 2.72, input: 'guard', wt: 7, str: 0.7, body: true, keys: [[0.1, 'hlWatchB', 0.2]] },
+      { at: 3.2, input: 'guard', wt: 8, str: 0.8, body: true, keys: [[0.1, 'hlWatch', 0.2]] }],
     tail: [[0.46, 'hlOpen', 0.3], [0.64, 'hlCatch', 0.12, 'in'], [0.98, 'hlRoll', 0.32], [1.1, 'hlNod', 0.1, 'out'], [1.45, 'idle', 0.3]], end: 1.5,
   },
   hmailOrder: {

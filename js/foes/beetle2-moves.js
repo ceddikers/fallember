@@ -40,13 +40,13 @@ Object.assign(MOVES, {
     ],
     tail: [[0.4, 'bwSpent', 0.3], [0.85, 'idle', 0.4, 'out']], end: 0.9,
   },
-  // ---- Slag Ball: lands 1.80, 2.45, 2.95 along the row, nearest first (each bounce sooner; a ring closes 0.9 s ahead)
+  // ---- Slag Ball: lands 1.80, 2.45, 2.95 on one of them, bouncing up off them (2026-12-23: it hopped along the row; each bounce sooner; a ring closes 0.9 s ahead)
   //   gather   turns its back on them (0.1-0.46), stands on its head with the ball under its hind feet (0.62-0.82),
   //            rolls it twice (0.84-1.16), and draws its legs in (1.3), held
   //   strike   the kick at 1.38: the ball flies one path, planned as the move starts (its own clock: beetle2-fx.js)
   //   follow   watches it go on its head; comes down off its head (2.0-2.45), turns back round
   cbSlag: {
-    name: 'Slag Ball', who: 'beetle', ranged: true, spread: 'row', delay: 1.3, cbBall: { kick: 1.38 },
+    name: 'Slag Ball', who: 'beetle', ranged: true, delay: 1.3, cbBall: { kick: 1.38 },
     lead: [[0.1, 'sbSet', 0.1], [0.46, 'sbTurn', 0.36], [0.62, 'sbDig', 0.16], [0.82, 'sbHand', 0.2, 'out'], [1.0, 'sbRoll1', 0.18], [1.16, 'sbRoll2', 0.16], [1.3, 'sbCoil', 0.14, 'out']],
     blows: [
       { at: 1.8, input: 'guard', wt: 6, str: 0.55, wind: -0.42, sfx: 'cbKick',

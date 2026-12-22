@@ -12,8 +12,8 @@ const StopFX = {
   // o: { kind: 'ring' | 'heal' | 'embers' | 'whet', who, from }, then(): what comes after; false if nothing plays (no motion, the checking tools)
   start(o, then) {
     if (!App.live || !uiMotion() || App.screen !== 'run') return false;
-    this.on = Object.assign({ t0: UIA.now(), then, life: { ring: 1.75, heal: 1.25, embers: 1.25, whet: 1.05 }[o.kind], full: false }, o); this.bits = []; this.last = UIA.now();
-    if (o.kind !== 'whet') Sfx.play(o.kind === 'heal' ? 'mend' : 'flare');
+    this.on = Object.assign({ t0: UIA.now(), then, life: { ring: 1.75, heal: 1.25, embers: 1.25, whet: 1.05, got: o.kind === 'got' && gearOfItem(o.id) ? 3.4 : 1.2 }[o.kind], full: false }, o); this.bits = []; this.last = UIA.now();
+    if (o.kind === 'got') Sfx.play(gearOfItem(o.id) ? 'lvJackpot' : 'lvBright', 0.12); else if (o.kind !== 'whet') Sfx.play(o.kind === 'heal' ? 'mend' : 'flare');
     return true;
   },
   t() { return UIA.now() - this.on.t0; },
@@ -44,6 +44,19 @@ const StopFX = {
         g.fillRect(Math.round(X + i * pop), Math.round(Y + j * pop), full && f > 0 ? 2 : 1, full && f > 0 ? 2 : 1);
       }
       if (full) { const s = KITS[o.who].name.toUpperCase() + ': ULTIMATE READY', b = uiBack(since, 0.26), T = bigText(s, 2, '#fff4dc', { outline: INK, ow: 2, shear: -0.05 }); g.save(); g.globalAlpha = a * clamp(since / 0.1, 0, 1); drawT(g, T, Math.round(X - T.tw / 2), Math.round(Y + 66 + (1 - b) * 14)); g.restore(); }
+    } else if (o.kind === 'got') {
+      // bought: it drops into view, hits, and shows what it is (a finished piece stays until Space, a few seconds at most)
+      const G = gearOfItem(o.id), rar = G ? G.rar : ITEMS[o.id].rar, col = RARITY[rar].col, im = itemArt(o.id, true, G ? 4 : 3), s = t - 0.14, y0 = G ? 128 : 168;
+      g.fillStyle = 'rgba(8,5,7,0.86)'; g.fillRect(184, 66, UW - 184, 262);
+      if (s > 0 && !o.full) { o.full = true; this.burst(X, y0, 22 + rar * 9, { v: 170, w: 30, h: 30, g: 160, c: ['#ffffff', col, '#8a4a1c'] }); }
+      if (s > 0) { const G2 = g.createRadialGradient(X, y0, 6, X, y0, 130), f = 0.22 + 0.5 * Math.max(0, 1 - s / 0.25); G2.addColorStop(0, `rgba(255,214,140,${f})`); G2.addColorStop(1, 'rgba(120,50,10,0)'); g.fillStyle = G2; g.fillRect(X - 130, Math.max(66, y0 - 130), 260, 328 - Math.max(66, y0 - 130)); }
+      const k = s < 0 ? 2.2 - 1.2 * Math.pow(t / 0.14, 2) : 1 + 0.14 * Math.max(0, 1 - s / 0.14); g.save(); g.imageSmoothingEnabled = false; g.translate(X, y0); g.scale(k, k); g.drawImage(im, -Math.round(im.width / 2), -Math.round(im.height / 2)); g.restore();
+      if (s > 0.06) {
+        g.save(); g.globalAlpha *= clamp((s - 0.06) / 0.12, 0, 1); const nm = ITEMS[o.id].name.replace(/^Relic: /, '') + (o.n > 1 ? ' x' + o.n : ''), T = bigText(nm.toUpperCase(), 2, '#fff4dc', { outline: INK, ow: 2, shear: -0.05 }), ty = y0 + Math.round(im.height / 2) + 8;
+        drawT(g, T, Math.round(X - T.tw / 2), ty); uiGems(X + (rar - 1) * 5 - Math.round((rar - 1) * 2.5), ty + T.th + 6, rar);
+        if (G) { uiText((G.who ? 'For ' + KITS[G.who].name : 'For anyone') + '. It is in your pack', X, ty + T.th + 25, { color: HY.gold, align: 'center' }); uiWrapLines(gearText(G) || '', 330).forEach((l, i) => uiText(l, X, ty + T.th + 39 + i * 11, { color: CREAM, align: 'center' })); r2Foot('', [['SPACE', 'next']]); }
+        g.restore();
+      }
     } else if (o.kind === 'whet') {
       const W = o.L, n = W.length, gap = 58, x0 = X - (n - 1) * gap / 2; g.fillStyle = 'rgba(8,5,7,0.72)'; g.fillRect(184, 66, UW - 184, 262);
       W.forEach((id, i) => {

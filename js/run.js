@@ -755,7 +755,7 @@ const RunUI = {
     }
     if (this.mode === 'pack') return [{ label: 'Back to the map', act: () => this.open('map') }];
     if (this.mode === 'event' && this.event.road) return RoadEv.rows();
-    if (this.mode === 'event') return this.event.choices.map(c => ({ label: c.label, sub: c.sub, tall: true, act: () => c.act(s) }));
+    if (this.mode === 'event') return this.event.choices.map(c => ({ label: c.label, sub: c.sub, art: c.art, cost: c.cost, tall: true, act: () => c.act(s) }));
     return [];
   },
   // (v0.86.1) the user: stops should say "choose and continue on", so it's clear how many you may pick. One short line
@@ -1297,7 +1297,7 @@ const RunUI = {
   layout() {
     const rows = this.rows(), X = 192, W = 418, m = this.mode;
     const bH = r => { const B = boonOf(r.boon), who = boonWho(r.boon), nf = who && who !== 'any' ? 1 : B.pair ? B.pair.length : 0, n = uiWrapLines(boonTextOf(r.boon, Run.owns(r.boon) + 1), W - 46 - (r.price ? 76 : 16) - (nf ? nf * 22 + 4 : 0), {}).length; return Math.max(38, 28 + n * 10); };          // (2026-12-11, polish: a two-line text gets room under it, not 0 px)
-    const h = rows.map(r => (r.boon ? bH(r) : r.face ? 24 : r.item ? 15 : r.tall ? 22 + 10 * Math.max(1, uiWrapLines(r.sub || '', W - 42).length) : r.sub && uiTextW(r.label) + uiTextW(r.sub) + 48 > W ? 30 : 22));
+    const h = rows.map(r => (r.boon ? bH(r) : r.face ? 24 : r.item ? 15 : r.tall ? Math.max(r.art ? 36 : 0, 22 + 10 * Math.max(1, uiWrapLines(r.sub || '', W - 42 - (r.art ? 32 : 0)).length)) : r.sub && uiTextW(r.label) + uiTextW(r.sub) + 48 > W ? 30 : 22));
     const gap = rows[0] && rows[0].small ? 2 : 4, total = h.reduce((a, b) => a + b + gap, 0) - gap;
     if (m === 'event' && this.event.road) RoadEv.rowsH = total;          // (so what was said leaves room for the choices)
     const dropRows = m === 'reward' && this.reward.drops && this.reward.drops.length ? Math.ceil(this.reward.drops.length / 4) : 0;
@@ -1451,9 +1451,12 @@ const RunUI = {
       uiText(FR.text, x + w - 14, y + at(x + w - 40) + 11, { color: on && !FR.who ? CREAM : FR.col, align: 'right' });
     } else if (r.tall || h > 24) {
       // an event's choice: what you do, and under it what it does (plan 02: the effect on the button)
-      const sub = uiWrapLines(r.sub || '', w - 42), ty = y + at(x + 20 + Math.max(uiTextW(r.label), ...sub.map(q => uiTextW(q))) / 2);
-      uiText(r.label, x + 20, ty + 12, { color: fg });
-      sub.forEach((q, j) => uiText(q, x + 26, ty + 25 + j * 10, { color: on ? HY.gold : r.dim || poor ? HY.dim : HY.body }));
+      const ax = r.art ? 32 : 0, sub = uiWrapLines(r.sub || '', w - 42 - ax), ty = y + at(x + 20 + ax + Math.max(uiTextW(r.label), ...sub.map(q => uiTextW(q))) / 2), broke = r.cost && s.gold < r.cost;
+      // (2026-12-23) something for sale: its picture, its name in the colour of its rarity, its price at the end
+      if (r.art) { const G = gearOfItem(r.art), rar = G ? G.rar : ITEMS[r.art].rar; UI.g.drawImage(itemArt(r.art, true, 2), x + 14, ty + 4); if (broke) { UI.g.fillStyle = 'rgba(12,8,9,0.6)'; UI.g.fillRect(x + 13, ty + 3, 30, 30); }
+        uiText(r.label, x + 20 + ax, ty + 12, { color: on ? HOT[0] : RARITY[rar].col }); uiGems(x + 28 + ax + uiTextW(r.label) + (rar - 1) * 5, ty + 6, rar); } else uiText(r.label, x + 20, ty + 12, { color: fg });
+      if (r.cost) uiText(r.cost + ' gold', x + w - 14, y + at(x + w - 30) + 12, { color: broke ? '#ff6a4a' : HY.gold, align: 'right' });
+      sub.forEach((q, j) => uiText(q, x + 26 + (ax ? ax - 6 : 0), ty + 25 + j * 10, { color: on ? HY.gold : r.dim || poor ? HY.dim : HY.body }));
     } else if (r.face) {          // (2026-12-15) someone to give a general boon to: their face, their name
       const ty = y + at(x + 40); slab(UI.g, x + 14, ty + 1, 22, 20, 0, '#0a0607'); uiPic(r2Face(r.face, on ? 'ready' : null), x + 15, ty + 1);
       uiText(r.label, x + 44, ty + 14, { color: r.ok === false ? HY.dim : fg }); if (r.sub) uiText(r.sub, x + w - 14, ty + 14, { color: on ? CREAM : HY.dim, align: 'right' });

@@ -2563,7 +2563,7 @@ function sigAfter(F, a, b, c) {
       // (relic: Wyrmchain Foil) every third clean cut of one of his attacks strikes another enemy too
       if (M.chainThird && c.g === 'clean' && !c.beat && !c.evaded && c.dmg > 0) {
         a.cleanN = (a.cleanN || 0) + 1;
-        if (a.cleanN % 3 === 0) { const o = sigOther(F, t); if (o) send(Object.assign({ id: 'chain', unit: o, from: u, at0: t }, sigHit(F, o, c.dmg * M.chainThird))); }
+        if (a.cleanN % 3 === 0) { const o = sigOther(F, t) || (t.down ? null : t); if (o) { send(Object.assign({ id: 'chain', unit: o, from: u, at0: t }, sigHit(F, o, c.dmg * M.chainThird))); fightBoonOnce(F, a, u, 'chainThird'); } }
       }
     }
     // ---- the archer: a shot

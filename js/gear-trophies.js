@@ -34,7 +34,7 @@ const TROPHY_GEAR = {
     fx5: { copyStep: 1, dodgeFocus: 1 }, text5: 'A clean dodge leaves a copy of the wearer behind. It takes the next hit for them. One copy per enemy attack. A dodge in time gives 1 Focus.',
     needs: [['ribbonSilk', 2]], embers: 140 },
   eelCoat:     { of: ['cloudeel'], name: 'Eelskin Coat', slot: 'armor', rar: 3, stat: { hp: 130, def: 10, res: 16, spd: 2 },
-    fx: { jumpSpark: 4 }, text: 'Every 4th hit the wearer lands, a spark jumps to another enemy for half the damage.', fx5: { jumpSpark: 3 }, text5: 'Every 3rd hit the wearer lands, a spark jumps to another enemy for half the damage.',
+    fx: { jumpSpark: 4 }, text: 'Every 4th hit the wearer lands, a spark jumps to another enemy for half the damage. A lone enemy takes it itself.', fx5: { jumpSpark: 3 }, text5: 'Every 3rd hit the wearer lands, a spark jumps to another enemy for half the damage. A lone enemy takes it itself.',
     needs: [['eelSkin', 2]], embers: 140 },
   knightPlate: { of: ['thknight'], name: "Knight's Breastplate", slot: 'armor', rar: 3, stat: { hp: 170, def: 24 },
     fx: { shieldEvery: 3 }, text: 'Every 3rd clean block gives the wearer a ward worth 15% of their max HP.', fx5: { shieldEvery: 2 }, text5: 'Every 2nd clean block gives the wearer a ward worth 15% of their max HP.',

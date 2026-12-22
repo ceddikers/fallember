@@ -181,7 +181,7 @@ function r2Boons(x, y, perRow, maxRows) {
   RunUI.icons = RunUI.icons || [];
   show.forEach((id, i) => {
     const n = Run.owns(id), fresh = UIA.since('run.boon.' + id, n), bx = x + (i % perRow) * 24, by = y + Math.floor(i / perRow) * 25;
-    boonIconDraw(boonId(id), bx, by, { on: (fresh < 0.25 && Math.floor(fresh * 16) % 2) || RunUI.tipBoon === id });
+    if (!(typeof BoonFly !== 'undefined' && BoonFly.hides(id, n))) boonIconDraw(boonId(id), bx, by, { on: (fresh < 0.25 && Math.floor(fresh * 16) % 2) || RunUI.tipBoon === id });
     if (n > 1) uiText(boonMaxOf(id) > 1 ? BOON_ROMAN_OF(n) : 'x' + n, bx + 23, by + 23, { color: HY.gold, edge: 'line', align: 'right' });
     if (boonWho(id)) uiText(KITS[boonWho(id)].name.charAt(0), bx + 1, by + 7, { color: typeof IT_WHO !== 'undefined' && IT_WHO[boonWho(id)] ? IT_WHO[boonWho(id)][1] : '#ffffff', edge: 'line' });
     RunUI.icons.push({ id, x: bx, y: by });

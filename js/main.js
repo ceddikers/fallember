@@ -720,6 +720,7 @@ function drawHud(t) {
   // (v0.33.0) Auto-battle is on
   if (App.auto && !F.over) { uiText('Tab: stop', AW - 10, 16, { color: HY.faint, align: 'right' }); uiText('AUTO', AW - 58, 16, { font: 'M', n: 1, color: Math.floor(App.wall * 2) % 2 ? '#ffe08c' : '#ffc062', edge: 'line', align: 'right' }); }
   // the prompt, or how the fight ended
+  if (typeof Spoils !== 'undefined') Spoils.draw();          // (polish) what the fallen drop, on the ground and then to the party
   LevelShow.update(); LevelShow.draw();          // (v0.41.0) a level being shown, over the stage
   // (v0.85.0) as a level-up starts, the banner and its lines fade and lift away while the camera moves in, not gone at once
   const bnGo = LevelShow.on ? 1 - clamp((App.wall - LevelShow.t0) / 0.35, 0, 1) : 1;

@@ -169,3 +169,44 @@ FX_KINDS.thCloud = (q, e, u, dt, t) => {
     for (let i = 0; i < 18; i++) { const an = -Math.PI / 2 + (hash2(i, e.seed, 8) - 0.5) * 2.4, sp = 80 + hash2(i, e.seed, 9) * 120, x = e.tx + Math.cos(an) * sp * dt, y = e.ty - 2 + Math.sin(an) * sp * dt + 280 * dt * dt; if (y > e.ty + 1 || (u > 0.6 && i % 2)) continue; fxPx(q, Math.round(x), Math.round(y), i % 3 ? S[5] : '#ffffff'); if (i % 3 === 0) fxPx(q, Math.round(x) + 1, Math.round(y), S[4]); }
   };
 }
+
+// Knell's bell. It was thin dotted lines over each enemy. A great brass bell swings out behind the whole row as the arrow strikes, tolls once, hard, and
+// rings itself slower; on a clean shot it stops dead where it hangs and goes dark, and that is the Silence. It goes in specks. (Drawn on the floor's layer, behind them.)
+LoreBig.BELL = { C: ['#1c1006', '#4a2e10', '#85602a', '#b88c3e', '#dcb866', '#f6e6b4'], W: 132, H: 122, at: new Map(), DEG: [-26, -21, -16, -11, -6, 0, 6, 11, 16, 21, 26] };
+LoreBig.bell = function (k, dark) {
+  const B = this.BELL, key = k + (dark ? 'd' : ''); if (B.at.has(key)) return B.at.get(key);
+  const { W, H, C } = B, c = this.canvas(W, H), buf = new Uint8ClampedArray(W * H * 4), an = B.DEG[k] * Math.PI / 180, ca = Math.cos(an), sa = Math.sin(an), RGB = C.map(h => [1, 3, 5].map(q => parseInt(h.slice(q, q + 2), 16)));
+  // its half-width, y down from the crown: a round shoulder, a waist that hardly narrows, and the lip thrown out wide
+  const half = y => y < 0 || y > 92 ? -1 : y < 16 ? 30 * Math.sqrt(1 - ((16 - y) / 16) ** 2) : y < 62 ? 30 + (y - 16) * 0.06 : y < 84 ? 32.8 + ((y - 62) / 22) ** 1.8 * 13 : 45.8 + (y - 84) * 0.25;
+  const tone = (x, y) => {
+    if (y < 0) { const r = Math.hypot(x, y + 7); return r < 8.5 && r > 4 ? (r > 7.6 || r < 4.8 ? 0 : x < -1 ? 4 : 2) : -1; }          // (the loop it hangs by)
+    const h = half(y); if (h < 0 || Math.abs(x) > h) return -1; if (h - Math.abs(x) < 1.3 || y > 90.8) return 0;
+    const s = x / h; let n = s < -0.82 ? 3 : s < -0.62 ? 4 : s < -0.42 ? 5 : s < -0.2 ? 4 : s < 0.28 ? 3 : s < 0.66 ? 2 : s < 0.9 ? 1 : 2;          // (round: a bright streak on the left, dark on the right, a thin light back off the edge)
+    if ((y > 22 && y < 24.4) || (y > 60 && y < 62.4)) n = Math.max(0, n - 2); else if ((y >= 24.4 && y < 26) || (y >= 62.4 && y < 64)) n = Math.min(5, n + 1);          // (two bands, cut in)
+    if (y > 83) n = Math.min(5, n + 1);          // (the lip catches the light)
+    const fx = x + 1, fy = y - 44, fl = Math.abs(fx) < 7 * (1 - Math.max(0, -fy) / 15) * (fy > 6 ? 1 - (fy - 6) / 5 : 1) && fy > -14 && fy < 10; if (fl) n = Math.abs(fx) < 2.4 && fy > -3 ? Math.max(0, n - 1) : Math.max(0, n - 2);          // (a flame cut into its side)
+    if (hash2(Math.round(x), Math.round(y), 81) < 0.05 && n > 1) n--; return n;
+  };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x - W / 2, Y = y - 16, u = X * ca + Y * sa, v = -X * sa + Y * ca; let n = tone(u, v); if (n < 0) continue; if (dark) n = Math.max(0, n - 2); const i = (y * W + x) * 4; buf.set(RGB[n], i); buf[i + 3] = 255; }
+  c.getContext('2d').putImageData(new ImageData(buf, W, H), 0, 0); B.at.set(key, c); return c;
+};
+LoreBig.swing = (dt, hush) => { const K = [[0, -26], [0.05, -26], [0.13, 26], [0.3, -19], [0.47, 13], [0.62, hush ? 0 : -9], [0.78, hush ? 0 : 6], [2, 0]]; for (let i = 1; i < K.length; i++) if (dt < K[i][0]) { const [a, x] = K[i - 1], [b, y] = K[i], k = (dt - a) / (b - a); return lerp(x, y, i === 2 ? k * k : (1 - Math.cos(Math.PI * k)) / 2); } return 0; };
+FX_FLOOR.add('knBell');
+FX_KINDS.knBell = (q, e, u, dt) => {
+  const B = LoreBig.BELL, C = B.C, HUSH = 0.62, dark = e.hush && dt > HUSH, out = clamp((dt - (e.hush ? 0.8 : 0.66)) / 0.36, 0, 1), inn = clamp(dt / 0.05, 0, 1); if (out >= 1) return;
+  const at = LoreBig.swing(dt, e.hush), k = B.DEG.reduce((b, d, i) => Math.abs(d - at) < Math.abs(B.DEG[b] - at) ? i : b, 0), c = LoreBig.bell(k, dark), x0 = Math.round(e.x - B.W / 2), y0 = Math.round(e.y - 112);
+  const jolt = dark && dt < HUSH + 0.06 ? (Math.floor(dt * 60) % 2 ? 1 : -1) : 0;
+  // where it swung from: two fainter bells in the air, only while it goes fast
+  if (dt > 0.06 && dt < 0.2) for (const [b, a] of [[0.035, 0.5], [0.018, 0.75]]) { const p = LoreBig.swing(dt - b, e.hush), j = B.DEG.reduce((m, d, i) => Math.abs(d - p) < Math.abs(B.DEG[m] - p) ? i : m, 0); if (j === k) continue; mfxQuarter(q, a * 0.5); q.drawImage(LoreBig.bell(j, false), x0, y0); q.globalAlpha = 1; }
+  // the clapper, seen under the lip, a beat behind the bell
+  { const p = LoreBig.swing(dt - 0.05, e.hush) * Math.PI / 180 * 1.5, L = 88, X = e.x - Math.sin(p) * L, Y = y0 + 16 + Math.cos(p) * L; if (!out) { for (let j = -5; j <= 5; j++) { const w = Math.round(Math.sqrt(30 - j * j)); q.fillStyle = C[dark ? 0 : j < -1 ? 3 : 1]; q.fillRect(Math.round(X - w), Math.round(Y + j), w * 2 + 1, 1); } } }
+  if (inn < 1 || out > 0) {          // it comes, and goes, in rows of specks
+    const kk = inn < 1 ? inn : 1 - out; for (let y = 0; y < B.H; y += 2) { const r = hash2(y, 3, 82); if (r > kk * 1.15) continue; const lift = out ? Math.round(out * out * 14 * r) : 0; q.drawImage(c, 0, y, B.W, 2, x0 + (out ? Math.round((hash2(y, 4, 83) - 0.5) * 10 * out) : 0), y0 + y - lift, B.W, out > 0.5 && y % 4 ? 1 : 2); }
+  } else q.drawImage(c, x0 + jolt, y0);
+  // the toll: its lip goes white, and the sound comes off both sides of it in three hard strokes
+  const T = dt - 0.13; if (T >= 0 && T < 0.34) {
+    const a = B.DEG[k] * Math.PI / 180, lx = e.x - Math.sin(a) * 90, ly = y0 + 16 + Math.cos(a) * 90;
+    if (T < 0.05) for (let i = -46; i <= 46; i++) { const X = Math.round(lx + i * Math.cos(a)), Y = Math.round(ly + i * Math.sin(a)); fxPx(q, X, Y, '#ffffff'); fxPx(q, X, Y - 1, '#ffffff'); fxPx(q, X, Y - 2, C[5]); }
+    for (const sd of [-1, 1]) for (let j = 0; j < 3; j++) { const s = T - j * 0.045; if (s < 0 || s > 0.24) continue; const R = 54 + s * 190, n = 22 - j * 4; for (let i = -n; i <= n; i++) { const an2 = i / 46 * 1.15, X = Math.round(e.x + sd * Math.cos(an2) * R), Y = Math.round(ly - 26 + Math.sin(an2) * R * 0.8); if (s > 0.15 && (i + j) % 2) continue; const w = Math.max(1, Math.round((1 - Math.abs(i) / n) * 3 * (1 - s / 0.26))); q.fillStyle = s < 0.07 ? '#ffffff' : C[4]; q.fillRect(sd > 0 ? X - w : X, Y, w, 1); } }
+  }
+};

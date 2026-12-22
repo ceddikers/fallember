@@ -1206,7 +1206,7 @@ const Z = LoreBig.box(a.target), LIFE = g === 'clean' ? 1.7 : 1.1;
   const KN_FLY = 0.1;
   function knAct(V, a, t, due, dir) {
     const [b0] = a.blows, R = a.kn = a.kn || {};
-    for (const [k, at] of [['knT1', a.t0 + 0.22], ['knT2', a.t0 + 0.36]]) if (due(k, at)) { Sfx.play('ting', at - t); Fx.kind('knTing', { u: a.actor, t0: at, life: 0.35 }); }
+    for (const [k, at] of [['knT1', a.t0 + 0.22], ['knT2', a.t0 + 0.36]]) if (due(k, at)) { Sfx.play('ting', at - t); Fx.kind('knTing', { u: a.actor, t0: at, life: 0.35 }); if (k === 'knT1') for (let i = 0; i < 11; i++) LoreBig.bell(i, false); else LoreBig.bell(5, true); }          // (its bell is cast now)
     if (!R.s1 && !stillDrawn(b0) && (b0.pressT != null || b0.over != null || t >= b0.L - KN_FLY)) {
       const v = V.of(a.actor), c = contactOf(V, a.target, dir);
       R.s1 = b0.over != null ? b0.over : goAt(b0, KN_FLY); R.dir = dir; R.from = V.bladeAt(v); R.to = b0.over != null ? { x: c.x, y: c.y - 20 } : c;
@@ -1220,11 +1220,12 @@ const Z = LoreBig.box(a.target), LIFE = g === 'clean' ? 1.7 : 1.1;
     const all = [a.target, ...(e.splash || []).map(s => s.unit)].filter(Boolean), c = contactOf(V, a.target, R.dir);
     Sfx.play('bellHit', 0); Sfx.play('bell', 0.12);
     Fx.kind('knStrike', { x: c.x, y: c.y, big: g === 'clean', t0: t, life: 0.6 });
+    { const X = all.map(u => u.x), x = (Math.min(...X) + Math.max(...X)) / 2; Fx.kind('knBell', { x: Math.min(x, AW - 74), y: Math.min(...all.map(u => u.y)) + 4, hush: g === 'clean', t0: t, life: 1.2 }); V.lights.push({ x, y: a.target.y - 50, r: 110, col: [255, 214, 130], a: 0.34, t0: t + 0.12, life: 0.45 }); if (g === 'clean') Sfx.play('thud', 0.62); }          // (js/plus/lore-big.js)
     all.forEach((u, i) => {
       const A = V.artOf(u), at = t + (u === a.target ? 0 : 0.08 + i * 0.05);
       Fx.kind('knHum', { u, h: (A.tall || 46), w: Math.max(12, (A.w || 40) * 0.5), hush: g === 'clean', from: u === a.target ? null : c, t0: at, life: 1.1 });
     });
-    V.shake = { t0: t, amp: 2, dir: R.dir, len: 0.4 };
+    V.shake = { t0: t + 0.12, amp: 3.2, dir: R.dir, len: 0.4 };
     V.punch = { t0: t, amp: 0.05, x: c.x, y: c.y };
   }
   // a tap on the bow: a tiny bright ting at the head, two short lines either side

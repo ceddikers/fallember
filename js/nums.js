@@ -266,6 +266,7 @@ function kinWordBurn(g, e, N, bx, by, q, t) {
 }
 
 const Nums = {
+  cueSide: {},          // how far aside of the keys each fighter's stack stands
   // What a number or word of this kind looks like. by: the art name of whoever caused it ('hero' for Ash): its style.
   // h: the room it takes in the stack. life: seconds it stays.
   spec(kind, by) {
@@ -326,19 +327,37 @@ const Nums = {
   draw(t, o = {}) {
     const g = UI.g, minY = o.minY || 36, live = View.nums.filter(e => t >= e.t0 && t < e.t0 + e.life && View.of(e.u));          // (2026-12-12: not over someone who swapped out on the same frame: Burn at a turn's start, then auto-battle's swap, stopped the drawing)
     // where each one belongs: over its fighter, stacked; a stack that would run off the top is let down
-    const slot = e => {
+    const slot = (e, raw) => {
       const v = View.of(e.u), tg = v.tag ? View.toUI(v.tag.x, v.tag.y) : { x: e.u.x, y: e.u.y - 60 };
       const base = e.u.side === 'hero' || o.hidden ? 3 : 24 + (e.u.broken ? 10 : 0);          // (over the name, and over BROKEN when that is up)
       const lift = e.liftT !== undefined ? lerp(e.liftFrom, e.lift, easeOut((t - e.liftT) / 0.12)) : e.lift;          // (making room is eased, not a jump)
-      return { x: tg.x, y: tg.y - base - lift };
+      const C = !raw && this.cueSide[e.u.id]; return { x: tg.x + (C ? Math.round(C.x) : 0), y: tg.y - base - lift };
     };
-    const down = {};
-    for (const e of live) { const s = slot(e), over = minY - (s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2); if (over > (down[e.u.id] || 0)) down[e.u.id] = over; }
+    const down = {}, topOf = e => slot(e).y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2;
+    // (2026-12-23) out of room at the top, a stack lets go of its oldest number: the whole pile used to come down over the enemy at every third hit of a string, and go back up
+    for (const u of new Set(live.filter(e => e.u.side === 'enemy' && !e.beside).map(e => e.u))) {
+      const L = live.filter(e => e.u === u && !e.beside && t < e.t0 + e.life - 0.1).sort((p, q) => q.lift - p.lift);
+      while (L.length > 1 && topOf(L[0]) < minY && t - L[0].t0 > 0.32) { const e = L.shift(); e.life = t - e.t0 + 0.09; e.going = true; }
+    }
+    for (const e of live) if (!e.going) { const s = slot(e), over = minY - (s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2); if (over > (down[e.u.id] || 0)) down[e.u.id] = over; }
     // (2026-12-23) an enemy standing high (the Duskwing): its numbers came down on the party's health; they start under it instead
-    if (typeof plateFloor === 'function') for (const e of live) if (e.u.side === 'enemy') { const s = slot(e), v = View.of(e.u), top = s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2, fl = plateFloor(View.F, s.x, top, s.y, v.tag ? View.toUI(v.tag.x, v.tag.y).y : 0); if (fl && fl - top > (down[e.u.id] || 0)) down[e.u.id] = fl - top; }
-    if (typeof tagFloor === 'function') for (const u of new Set(live.filter(e => e.u.side === 'enemy').map(e => e.u))) {
-      const L = live.filter(e => e.u === u).map(e => { const s = slot(e); return { x: s.x, a: s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2, b: s.y }; }), d = down[u.id] || 0, a = Math.min(...L.map(q => q.a)), fl = tagFloor(u, L[0].x, a + d, Math.max(...L.map(q => q.b)) + d);
+    if (typeof plateFloor === 'function') for (const e of live) if (e.u.side === 'enemy' && !e.going) { const s = slot(e), v = View.of(e.u), top = s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2, fl = plateFloor(View.F, s.x, top, s.y, v.tag ? View.toUI(v.tag.x, v.tag.y).y : 0); if (fl && fl - top > (down[e.u.id] || 0)) down[e.u.id] = fl - top; }
+    if (typeof tagFloor === 'function') for (const u of new Set(live.filter(e => e.u.side === 'enemy' && !e.going).map(e => e.u))) {
+      const L = live.filter(e => e.u === u && !e.going).map(e => { const s = slot(e); return { x: s.x, a: s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2, b: s.y }; }), d = down[u.id] || 0, a = Math.min(...L.map(q => q.a)), fl = tagFloor(u, L[0].x, a + d, Math.max(...L.map(q => q.b)) + d);
       if (fl && fl - a > d) down[u.id] = fl - a;
+    }
+    // (2026-12-23) and never across the keys while there's one still to press (Simon's bar had his last number over it half the time): beside them,
+    // for as long as the move lasts, or under them where there's no room
+    const cue = typeof CUE_BOX !== 'undefined' && plateClock() - CUE_BOX.t < 0.1, act = View.F && View.F.act;
+    for (const u of new Set(live.map(e => e.u))) {
+      const L = live.filter(e => e.u === u).map(e => { const s = slot(e, 1), S = e.spec; return { x: s.x, a: s.y - S.n * FONTS[S.font || 'M'].cap - 2, b: s.y, w: S.kin ? 30 : S.n * String(e.text).length * 3.4 + (S.tag ? 22 : 0) }; }), d = down[u.id] || 0, a = Math.min(...L.map(q => q.a)) + d, b = Math.max(...L.map(q => q.b)) + d, w = Math.min(48, Math.max(...L.map(q => q.w)));
+      let C = this.cueSide[u.id]; if (C && (C.F !== View.F || t < C.t || t - C.t > 0.3)) C = null;
+      if (cue && !(C && C.to && C.act === act) && L[0].x + w > CUE_BOX.x0 && L[0].x - w < CUE_BOX.x1 && a < CUE_BOX.y1 + 4 && b > CUE_BOX.y0 - 2) {
+        const to = CUE_BOX.x1 + 14 + w - L[0].x;
+        if (to < 100 && L[0].x + to + w < AW - 6) C = { F: View.F, act, x: C ? C.x : L.length < 2 ? to : 0, to }; else down[u.id] = d + CUE_BOX.y1 + 5 - a;
+      }
+      if (C) { if (C.act !== act) C.to = 0; C.x += (C.to - C.x) * (C.t === undefined ? 0 : Math.min(1, clamp(t - C.t, 0, 0.1) * 16)); C.t = t; if (Math.abs(C.x) < 1 && !C.to) C = null; }
+      this.cueSide[u.id] = C;
     }
     // (2026-12-23) two enemies side by side, both hit: their numbers lay over each other. Each one's stack steps aside until they are clear
     const aside = Nums.apart(live, t, slot, down);

@@ -20,7 +20,7 @@ function foreseeDamage(F, me, u, m) {
   if (typeof upPredict === 'function') whole *= upPredict(F, me, u, m);
   let chill = u.chill ? u.chill.k : 0;
   for (const b of blows) {
-    const auto = b.input === 'auto';
+    const auto = b.input === 'auto' || !!(m.scene || m.pair && m.pair.area);          // (a move whose keys all come first: nothing builds up while it plays)
     if (b.beat || !(b.str || b.mag)) continue;
     if (b.hop != null && L[(at + b.hop) % L.length] !== u) continue;          // (a jump to somebody else)
     let k = DMG_MULT.clean * whole * skill;

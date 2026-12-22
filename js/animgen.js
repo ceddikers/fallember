@@ -247,6 +247,11 @@ if (typeof document !== 'undefined' && typeof HeroFx !== 'undefined') (function 
     act1.call(this, V, a, t, (k, at) => (/^u-/.test(k) ? false : due(k, at)), dir, strike);
     AnimGen.act(G, V, a, t, due);
   };
-  HeroFx.land = function (V, e) { const G = mine(e.act); if (!G) return land1.apply(this, arguments); AnimGen.land(G, V, e); };
+  HeroFx.land = function (V, e) {
+    const G = mine(e.act); if (!G) return land1.apply(this, arguments);
+    // (2026-12-23) its total, as every other ultimate's: Furnace Heart hit 27 times and never said what it did
+    const U = this.ult; if (e.act.move.ult && U && U.a === e.act) U.tally(e);
+    AnimGen.land(G, V, e);
+  };
   HeroFx.chargeKey = function (V, e) { const G = mine(e.act); if (!G) return key1.apply(this, arguments); AnimGen.land(G, V, e); };
 })();

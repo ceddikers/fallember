@@ -35,7 +35,7 @@ const PressFeel = {
   },
   // where the word goes, for the styles that have no key row
   spot(a) {
-    const A = { x: Math.round(AW / 2) - 34, y: View.cueSpot().y + 30 };          // (under the bar or the notes)
+    const c = View.cueSpot(), A = { x: c.x - 34, y: c.y + 30 };          // (under the bar or the notes)
     if (a.move.sweep || a.call || (KITS[a.actor.kind] || {}).steady || a.actor.kind === 'archer') return A;
     return a.ringAt ? { x: Math.min(AW - 90, a.ringAt.x + 30), y: Math.max(40, a.ringAt.y - 38) } : A;
   },

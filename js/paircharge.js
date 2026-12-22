@@ -75,6 +75,7 @@ const PairCharge = {
     g.save(); g.globalAlpha = 1 - fade;
     // the slab: cut on a slant at both ends, its top edge in the leader's colour and its bottom in the partner's
     const L = x0 - 22, R = x0 + w + 6, sy = y - 14, H = 30, slide = Math.round((1 - inn) * 40);
+    if (typeof cueBox === 'function') cueBox(Math.min(L, cx - uiTextW(a.move.name) * 1.2), R + 12, sy - 18, y + 24);          // (2026-12-23: enemies' names stuck out from under it)
     for (let j = 0; j < H; j++) {
       const off = Math.round((H - j) * 0.35), c = j === 0 ? A[2] : j === H - 1 ? B[2] : j === 1 ? A[3] : j === H - 2 ? B[3] : '#0c0812';
       uiBox(L + off - slide, sy + j, R - L, 1, c);

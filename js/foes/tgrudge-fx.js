@@ -52,7 +52,14 @@ function tkBubble(q, V, v, u, t) {
   const out = lost ? clamp((t - m.lostT - 1.2) / 0.4, 0, 1) : 0;
   if (out >= 1) return;
   const rg = Math.min(2, m.rage || 0), [fill, rim] = TK_RAGE[rg], head = V.toUI(v.x - 40, v.y - 46), hx = head.x, hy = head.y, up = V.toUI(v.x, v.y - 84);
-  const bx = Math.round(up.x - 68), by = Math.round(up.y - 4), R = Math.round(13 * pop * (1 - out));
+  // (2026-12-23) beside its own name bar, or over the left end of it when a neighbour's name is there: at a set distance from its back it stood on the next enemy, who seemed to be the one with the grudge
+  let bx = Math.round(up.x - 68), by = Math.round(up.y - 4);
+  const TG = typeof TAG_AT !== 'undefined' && TAG_AT[u.id], hw = w => Math.max(32, uiTextW(w.name) / 2 + 4);
+  if (TG && plateClock() - TG.w < 0.5) {
+    bx = Math.round(TG.x - hw(u) - 17); by = Math.round(TG.y + 2);
+    if (V.F.units.some(o => { const Z = o !== u && o.side === 'enemy' && !o.down && TAG_AT[o.id]; return Z && plateClock() - Z.w < 0.5 && Z.x + hw(o) > bx - 16 && Z.x - hw(o) < bx + 16 && Math.abs(Z.y - by) < 24; })) { bx = Math.round(TG.x - hw(u) + 12); by = Math.round(TG.y - 24); }
+  }
+  const R = Math.round(13 * pop * (1 - out));
   if (R < 2) return;
   const blob = (cx, cy, r, c, e) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const d = dx * dx + dy * dy; if (d > r * r) continue; q.fillStyle = d > (r - 1.2) * (r - 1.2) ? e : c; q.fillRect(Math.round(cx + dx), Math.round(cy + dy), 1, 1); } };
   // the three puffs rising from its head to the cloud

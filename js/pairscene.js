@@ -521,7 +521,7 @@ const PairScene = {
     const nk = clamp((c - 0.12) / 0.12, 0, 1) * (1 - outK);
     if (nk > 0) {
       g.save(); g.globalAlpha = nk;
-      if (!S.P.stay) uiText(a.move.name.toUpperCase(), AW / 2, 172, { font: 'M', n: 2, color: '#fff0b8', edge: 'line', align: 'center', track: 3 });
+      uiText(a.move.name.toUpperCase(), AW / 2, 172, { font: 'M', n: 2, color: '#fff0b8', edge: 'line', align: 'center', track: 3 });
       if (dmg > 0) uiText(dmg.toLocaleString('en-US') + ' DAMAGE', AW / 2, 194, { font: 'M', n: 1, color: '#ffc062', edge: 'line', align: 'center', track: 2 });
       g.restore();
     }

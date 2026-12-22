@@ -289,7 +289,7 @@ const MageFx = {
     Sfx.play(hit ? 'runeHit' : 'runeBad', 0, SPELL_KEYS.indexOf(b.input));
     if (hit) Sfx.play({ frost: 'mgFrostKey', storm: 'mgStormKey', water: 'mgWaterKey', earth: 'mgEarthKey', wind: 'mgWindKey' }[d.el] || 'mgFrostKey', 0, d.el === 'earth' ? 2 : d.el === 'water' ? 0 : 1);
     const U = HeroFx.ult;
-    if (U && U.a === a) { if (hit) U.hits++; U.said.push({ t: T, g }); }
+    if (U && U.a === a) U.said.push({ t: T, g });          // (its hits: ultTally, js/skillfx.js)
     const W = this.weave && this.weave.a === a ? this.weave : null;
     if (W) W.rings.push({ i: b.i, n: W.rings.length, el: d.el, g, t0: T });
     const at = mageCrystalAt(V, a, T), Tn = hit ? mfxTones(d.el) : MFX.ash;

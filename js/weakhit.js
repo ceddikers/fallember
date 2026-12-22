@@ -21,7 +21,9 @@ const WeakHit = {
     const k = u.id + ':' + el, id = u.kind + ':' + el; if (this.said.has(k)) return; this.said.add(k);
     const found = !Bank.aff[id] && !this.seen.has(id); this.seen.add(id);
     if (x < 1) { V.num(u, null, 0, found ? 'RESISTS ' + el.toUpperCase() : 'RESISTED', 'resist', t + 0.05); return; }
-    V.num(u, null, 0, found ? 'WEAK TO ' + el.toUpperCase() + '!' : 'WEAK!', (found ? 'wkf:' : 'wk:') + (this.RAMP[el] ? el : 'light'), t + 0.05);
+    // (as long as the number it goes with: left alone, it hopped about over the name for half a second)
+    const N = V.nums.filter(n => n.u === u && typeof n.life === 'number' && Math.abs(n.t0 - t) < 0.12 && /^\d/.test(n.text)).pop(); if (N && found) N.life = Math.max(N.life, 1.45);
+    const w = V.num(u, null, 0, found ? 'WEAK TO ' + el.toUpperCase() + '!' : 'WEAK!', (found ? 'wkf:' : 'wk:') + (this.RAMP[el] ? el : 'light'), t + 0.05); if (N && w) w.life = Math.max(0.5, N.t0 + N.life - w.t0);
     if (first || found) Sfx.play('weakHit', 0.02, found ? 1 : 0);
     const v = V.of(u), y = u.y - ((v && v.art.hitY) || 25), T = (this.RAMP[el] || this.RAMP.light).fill;
     Fx.sparks({ x: u.x, y, dx: V.dirOf(act.actor) * 0.4, dy: -1, n: found ? 18 : 10, speed: found ? 150 : 120, t0: t + 0.03, tones: T.slice(0, 4) });

@@ -54,7 +54,7 @@ const UltReady = {
       const i = hs.indexOf(q.u), w = App.wall - q.w0; if (i < 0 || w < 0 || q.u.down) continue; const P = plateAt(i), T = this.tones(q.u), still = !uiMotion(), cx = P.x + 20, cy = P.y + 12;
       if (w < 0.34 && !still) { const k = easeOut(w / 0.34), r = 12 + 9 * k; g.globalAlpha = 1 - k; g.fillStyle = w < 0.08 ? '#ffffff' : T[1]; for (let j = 0; j < 44; j++) { const a = j / 44 * 6.283; g.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r), 2, 2); } }
       const a = still ? (w < 1.5 ? 1 : 0) : w < 0.09 ? w / 0.09 : w > 1.5 ? 1 - (w - 1.5) / 0.14 : 1; if (a <= 0 || w > 1.64) { g.globalAlpha = 1; continue; }
-      g.globalAlpha = 1; const W = Math.round(104 * a), lit = w < 0.16; slab(g, P.x + 33, P.y + 1, W, 12, 4, lit ? T[1] : '#0e0a0b'); if (!lit) { g.fillStyle = T[2]; g.fillRect(P.x + 33, P.y + 12, W - 4, 1); }
+      g.globalAlpha = 1; const W = Math.round(112 * a), lit = w < 0.16; slab(g, P.x + 25, P.y + 1, W, 12, 4, lit ? T[1] : '#0e0a0b'); if (!lit) { g.fillStyle = T[2]; g.fillRect(P.x + 25, P.y + 12, W - 4, 1); }
       if (a >= 1) { const sh = still ? -1 : Math.floor((w - 0.16) / 0.5 * 14); 'ULTIMATE READY'.split('').reduce((x, c, n) => { uiText(c, x, P.y + 10, { color: lit ? '#1a0c0a' : n === sh || n === sh - 1 ? '#ffffff' : T[1], edge: lit ? undefined : 'line' }); return x + (c === ' ' ? 5 : uiTextW(c, { track: 1 }) + 1); }, P.x + 40); }
     }
     g.globalAlpha = 1;

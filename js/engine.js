@@ -496,6 +496,9 @@ function makeFight(def, o = {}) {
   // (2026-12-15, Bag of Marbles) a random enemy starts Vulnerable
   for (const u of F.units) if (u.side === 'hero' && modsOf(F, u).startVuln) { const L = F.units.filter(q => q.side === 'enemy' && !q.down && !q.off); if (L.length) { fightAfflict(F, L[Math.floor(F.rng() * L.length)], 'vuln', { n: modsOf(F, u).startVuln, by: u }); fightBoon(F, u, 'startVuln'); } }
   for (const u of F.units) if (u.side === 'hero' && modsOf(F, u).firstSoon) { u.next -= (100 / u.spd) * modsOf(F, u).firstSoon; fightBoon(F, u, 'firstSoon'); }          // (Head Start)
+  // (polish, 2026-12-23) a common enemy on its own takes its first turn right after your first fighter's. It used to start behind all three, was
+  // staggered by the second or third move, and was beaten without ever having done anything: half of such fights had no enemy turn at all
+  if (def.loneSoon && !mods.foeLate) { const E = F.units.filter(u => u.side === 'enemy' && !u.down && !u.off && !u.passive), H = F.units.filter(u => u.side === 'hero' && !u.down).map(u => u.next).sort((a, b) => a - b); if (E.length === 1 && H.length > 1 && E[0].next > H[0] + 0.01) E[0].next = H[0] + 0.01; }
   if (mods.starMend) for (const u of F.units) if (u.side === 'hero' && !u.down && u.hp < u.hpMax / 2) { const n = Math.ceil(u.hpMax * mods.starMend); u.hp += n; fightEmit(F, 'heal', { unit: u, heal: n }); fightBoon(F, u, 'starMend'); }          // (plan 48, Road Star)
   if (mods.startRegen) { for (const u of F.units) if (u.side === 'hero' && !u.down) fightAfflict(F, u, 'regen', { n: mods.startRegen }); fightBoon(F, null, 'startRegen'); }          // (plan 49, Her Blanket)
   // (plan 44) the time the party spent standing still for the painter: every enemy goes before any of them

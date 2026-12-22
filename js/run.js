@@ -348,6 +348,7 @@ const Run = {
     if (typeof ACTS !== 'undefined' && ACTS[s.act] && ACTS[s.act].rule && !enc.calm) def.rule = ACTS[s.act].rule;          // (plan 27 step 6) the act's rule: Static on the Storm Ridge (plan 48: enc.calm, the one night there is no storm)
     def.act = typeof actNo === 'function' ? actNo(s) : s.act || 1; def.area = typeof areaOf === 'function' ? areaOf(s) : 1;          // (v0.66.0: area 2's acts count 1 to 3 again, with def.area)
     // (plan 16, monsters learn) old monsters have learned moves in later acts (js/foes/learn-moves.js)
+    if (kind === 'fight') def.loneSoon = true;          // (2026-12-23, js/engine.js)
     startRunFight(this.dress(def), (s.seed * 131 + s.n * 7919) >>> 0, this.mods(), kind);
   },
 

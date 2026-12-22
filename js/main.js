@@ -734,7 +734,8 @@ function drawHud(t) {
       if (won && typeof NewBest !== 'undefined') NewBest.draw(F, age, GoodLoot.get(F).length ? 172 : 144);          // (2026-12-23: js/newbest.js) a record beaten
     } else
     uiText(F.qsAwayEnd ? 'IT GOT AWAY' : won ? 'VICTORY' : 'DEFEATED', AW / 2, 120, { font: 'M', n: 3, color: F.qsAwayEnd ? '#c8d4e4' : won ? '#ffc062' : '#e8503a', edge: 'line', align: 'center', track: 3, cut: true });
-    uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won || (Run.s && (Run.s.duel || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : App.backTo === 'town' ? 'back to the Yard' : 'back to the map']].concat(!App.runKind && !F.qsAwayEnd ? [['R', won ? 'fight it again' : 'try again']] : []), AW / 2, typeof UI2 === 'undefined' ? 144 : won && typeof GoodLoot !== 'undefined' && GoodLoot.get(F).length ? (F.loreNew && F.loreNew.length ? 294 : 184 + (typeof NewBest !== 'undefined' && NewBest.get(F) ? 28 : 0)) : 156 + (won && typeof NewBest !== 'undefined' && NewBest.get(F) ? 28 : 0));
+    uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won || (Run.s && (Run.s.duel || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : App.backTo === 'town' ? 'back to the Yard' : 'back to the map']].concat(!App.runKind && !F.qsAwayEnd ? [['R', won ? 'fight it again' : 'try again']] : [], !won && typeof HowClose !== 'undefined' && HowClose.offer() ? [['R', 'easier timing']] : []), AW / 2, typeof UI2 === 'undefined' ? 144 : won && typeof GoodLoot !== 'undefined' && GoodLoot.get(F).length ? (F.loreNew && F.loreNew.length ? 294 : 184 + (typeof NewBest !== 'undefined' && NewBest.get(F) ? 28 : 0)) : 156 + (won && typeof NewBest !== 'undefined' && NewBest.get(F) ? 28 : 0));
+    if (!won && typeof HowClose !== 'undefined' && HowClose.tookLine()) uiText(HowClose.tookLine(), AW / 2, 174, { color: HY.gold, edge: 'line', align: 'center' });
     // (v0.44.0) lore the archer learned in this fight: its name in her green, and what she makes of it
     if (won && F.loreNew && F.loreNew.length) LoreShow.draw(F);          // (2026-12-23: js/loreshow.js)
     UI.g.restore();
@@ -2478,6 +2479,7 @@ function boot() {
     else if (e.code === 'KeyM') { Settings.sound = !Settings.sound; Store.save(); Sfx.play('ui'); }
     else if (e.code === 'KeyN') { Settings.music = !Settings.music; Store.save(); Sfx.play('ui'); }
     else if (QWER_KEYS[e.code] && keyedNow()) gamePress(QWER_KEYS[e.code], e.timeStamp);
+    else if (e.code === 'KeyR' && App.runKind && typeof HowClose !== 'undefined' && HowClose.easier()) { /* (2026-12-23) a step easier, from the DEFEATED screen */ }
     // (v0.56.0) asked first, unless the fight is already over
     else if (e.code === 'KeyR' && !App.runKind) { const go = () => { App.overAt = 0; newFight(); }; if (App.F.over) go(); else Confirm.ask('Start this fight again?', go); }
     else if (e.code === 'KeyT' && !App.runKind) { const go = () => { Sfx.play('uiBack'); leavePractice(); }; if (App.F.over) go(); else Confirm.ask('Leave this fight for town?', go); }

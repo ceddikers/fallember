@@ -717,7 +717,8 @@ function menuFocus(F, u, x, y, t, need, res) {
 drawParty = function (t, off) {
   const F = App.F, hs = F.units.filter(q => q.side === 'hero'), g = UI.g, AIM = View.aimOf(F), aimed = AIM && !(View.slowK(t) > 0) ? AIM.units : [];
   const inK = uiEase(UIA.since('fight', F) - 0.3, 0.18), blink = Math.floor(t * 5) % 2, cost = Menu.previewCost();
-  const sc = Math.max(View.sceneHide ? View.sceneHide(F, t) : 0, clamp((off || 0) / 76, 0, 1)); off = 0;          // (a scene has the screen: out to the right, not down across it. 2026-12-23: a finisher and a counter too: it slid down through the enemies and their numbers, from when it stood at the bottom)
+  const lost = F.over === 'lost' && App.overAt ? clamp((App.wall - App.overAt - overWait(F)) / 0.3, 0, 1) : 0;          // (2026-12-23: with three of them it showed through behind the DEFEATED banner's words)
+  const sc = Math.max(View.sceneHide ? View.sceneHide(F, t) : 0, clamp((off || 0) / 76, 0, 1), lost); off = 0;          // (a scene has the screen: out to the right, not down across it. 2026-12-23: a finisher and a counter too: it slid down through the enemies and their numbers, from when it stood at the bottom)
   g.save(); g.translate(Math.round(Math.max(1 - inK, sc) * 240), off || 0);
   const busy = plateBusy(F, t, off || 0);
   hs.forEach((u, i) => {

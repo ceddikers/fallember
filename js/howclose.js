@@ -10,7 +10,7 @@ const HowClose = {
   left(u) { const h = clamp(Math.max(0, u.hp) / u.hpMax, 0, 1), n = /^nobody/.test(u.kind) ? KITS[u.kind].four ? 4 : KITS[u.kind].form || 1 : 0; return n ? (4 - n + h) / 4 : h; },
   get(F) {
     if (!F || F.over !== 'lost' || F.nobFake) return null; if (this.F === F) return this.P;
-    this.F = F; this.P = null; this.hit = false; const yard = typeof YardBoss !== 'undefined' && !!YardBoss.on, run = !!Run.s && !!App.runKind && App.runKind !== 'lesson' && !yard; if (!run && !yard) return null;
+    this.F = F; this.P = null; this.hit = false; this.took = 0; const yard = typeof YardBoss !== 'undefined' && !!YardBoss.on, run = !!Run.s && !!App.runKind && App.runKind !== 'lesson' && !yard; if (!run && !yard) return null;
     const E = F.units.filter(u => u.side === 'enemy' && KITS[u.kind]), rank = u => foeRank(u.kind, App.yardKind || App.runKind || ''), top = Math.max(0, ...E.map(rank)), L = top ? E.filter(u => rank(u) === top) : E, up = L.filter(u => u.hp > 0); if (!up.length) return null;
     const all = L.reduce((s, u) => s + u.hpMax, 0), share = L.reduce((s, u) => s + this.left(u) * u.hpMax, 0) / all, pct = Math.max(1, Math.round(share * 100)), id = sameFoe(up[0].kind), S = Bank.story, H = F.stats && F.stats.hurtBy;
     const P = this.P = { k: up[0].kind, name: up.length === 1 ? KITS[up[0].kind].name : up.length + ' of ' + L.length + ' still standing', share, pct, top, was: 0, best: false, hurt: H && MOVES[H[0]] && F.stats.hurt > 0 ? [MOVES[H[0]].name, F.stats.hurt] : null };
@@ -19,8 +19,15 @@ const HowClose = {
       if (run) { const T = S.tries = S.tries || {}; T[id] = (T[id] || 0) + 1; }
       Bank.save();
     }
+    if (run && S && this.ends()) { S.lostRow = (S.lostRow || 0) + 1; Bank.save(); }
     return P;
   },
+  // Easier timing, offered: nothing in the game said the setting was there. After two runs lost in a row, one key on this screen makes the press windows a step wider (R).
+  EASIER: { strict: 'normal', normal: 'generous', generous: 'assist' },
+  ends() { const s = Run.s; return !!s && !s.duel && !s.roadAfter; },
+  offer() { const F = App.F; return !!F && F.over === 'lost' && !!App.runKind && App.runKind !== 'lesson' && this.ends() && this.F === F && ((Bank.story && Bank.story.lostRow) || 0) >= 2 && !!this.EASIER[Settings.windows] && !this.took; },
+  easier() { if (!this.offer()) return false; Settings.windows = this.EASIER[Settings.windows]; Store.save(); this.took = App.wall; Sfx.play('ui'); return true; },
+  tookLine() { return this.took && this.F === App.F ? 'Timing windows: ' + Settings.windows[0].toUpperCase() + Settings.windows.slice(1) + '. You can change this in Options.' : ''; },
   // the line on the end screen (js/runend.js)
   line(P) { return P ? (/standing$/.test(P.name) ? P.name.replace(/^(\d+) of (\d+)/, (m, a, b) => a + ' of ' + b + ' enemies were') + '.' : P.name + ' had ' + P.pct + '% health left.') : ''; },
   draw(F, age) {
@@ -46,7 +53,7 @@ const HowClose = {
     const h = clamp((q - 0.25) / 0.2, 0, 1); if (P.hurt && h > 0) { const rx = AW - 22 + Math.round((1 - easeOut(h)) * 14); g.save(); g.globalAlpha *= h; uiText('HURT MOST BY', rx, y + 9, { color: HY.dim, edge: 'line', track: 1, align: 'right' }); uiText(P.hurt[0], rx, y + 22, { color: '#ffb08a', edge: 'line', align: 'right' }); uiText(P.hurt[1] + ' damage in one go', rx, y + 35, { color: HY.body, edge: 'line', align: 'right' }); g.restore(); }
   },
 };
-{ const af = Run.afterFight; Run.afterFight = function (F, kind) { const P = HowClose.get(F); if (P && this.s) this.s.fellTo = HowClose.line(P); return af.apply(this, arguments); }; }
+{ const af = Run.afterFight; Run.afterFight = function (F, kind) { const P = HowClose.get(F); if (P && this.s) this.s.fellTo = HowClose.line(P); if (F.over === 'won' && kind === 'boss' && Bank.story) Bank.story.lostRow = 0; return af.apply(this, arguments); }; }
 Object.assign(SOUNDS, {
   closeTick(S, t, v) { S.tone(t, { f: 150 + 190 * (v || 0), dur: 0.05, gain: 0.05, type: 'triangle' }); },
   closeEnd(S, t, best) { S.thump(t, { f0: 130, f1: 52, dur: 0.2, gain: 0.22 }); if (best) [0, 5, 9].forEach((n, i) => S.pluck(t + 0.08 + i * 0.07, { f: sfxNote(494, n), gain: 0.05, dur: 0.6 })); },

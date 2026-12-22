@@ -635,7 +635,8 @@ const View = {
     let z = zm, x = hx + (AW / 2 - CAM.heroAt) / zm;
     // (plan 16, Thing on the Roof) an enemy that hangs high (art.camTall: art pixels above its feet that must stay seen)
     // keeps the camera from coming in so close that its body leaves the top of the screen
-    const tall = Math.max(0, ...es.map(v => v.art.camTall || 0)), zTall = tall ? Math.max(1, 270 / tall) : CAM.z;
+    // (2026-12-23: and a flier that goes up to attack from there, for as long as its move is on: the move's own camTall)
+    const tall = Math.max(0, ...es.map(v => Math.max(v.art.camTall || 0, shown && shown.actor === v.u && shown.move.camTall || 0))), zTall = tall ? Math.max(1, 270 / tall) : CAM.z;
     z = Math.min(z, zTall);
     // (no more than 0.3 closer for a move than for the menu, so a wide fight does not pump in and out)
     if (!menu) {

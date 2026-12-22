@@ -58,7 +58,7 @@ Object.assign(MOVES, {
   // next quick beat; then it rears higher than before, wings right up, and brings both down with its whole body: a wall
   // of grit that breaks over him.
   dwGale: {
-    name: 'Gale', who: 'duskwing', ranged: true, delay: 1.3,
+    name: 'Gale', who: 'duskwing', ranged: true, delay: 1.3, camTall: 240,
     lead: [[0.24, 'gaLift', 0.24], [0.62, 'gaRear', 0.38, 'out'], [0.92, 'gaBeat0', 0.26, 'in'], [1.3, 'gaRise0', 0.38]],
     blows: [
       { at: 2.3, input: 'guard', wt: 3, str: 0.35, wind: -0.66, sfx: 'dScreech',

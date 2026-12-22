@@ -1057,7 +1057,8 @@ function unitStatuses(F, u) {
   // (v0.30.3) which effects it has and their turns; what each is called and does comes from the glossary (GLOSS),
   // short for the hover notes and Analyze, in full on the glossary's page
   // (v0.31.0) per: what a tick does each turn (set when it was laid, so the note can say it: Bleeding, Poison, Burn, Regen)
-  const L = [], add = (id, n, per) => { const G = GLOSS[id]; glossMet(id); L.push({ id, icon: G.icon, n: n || 0, name: G.name, desc: G.short, unit: G.unit, per }); };
+  const L = [], add = (id, n0, per) => { const G = GLOSS[id], n = n0 && typeof n0 === 'object' ? n0.n : n0; glossMet(id);          // (2026-12-23: the Eel's loops, the Knight's storm, the Lancer's breaths and the Keeper's treasure come as { n }: they were written "[object Object]")
+    L.push({ id, icon: G.icon, zero: n0 && typeof n0 === 'object' && n0.n === 0, n: n || 0, name: G.name, desc: G.short, unit: G.unit, per }); };
   if (u.side === 'enemy') {
     const base = u.st.eva || 0;
     if (u.studied) add('studied');          // (v0.44.0) the archer studied it
@@ -1149,13 +1150,13 @@ const FX_ORDER = ['doom', 'poison', 'burn', 'sleep', 'frozen', 'encased', 'stun'
 // (v0.31.0) maxW: the room it has. What doesn't fit becomes "+N", whose hover note names the rest (Analyze shows all).
 // A row that would run off the right of the screen starts further left.
 function statusRow(F, u, x, y, dy = 0, maxW = 96) {          // (dy: how far the panel it sits in is shifted, for the hover areas)
-  const L = unitStatuses(F, u), wOf = S => (S.n ? 13 : 8) + 2, all = L.reduce((n, S) => n + wOf(S), 0);
+  const L = unitStatuses(F, u), wOf = S => (S.n || S.zero ? 13 : 8) + 2, all = L.reduce((n, S) => n + wOf(S), 0);
   let room = maxW, shown = L;
   if (all > maxW) { room = maxW - 14; shown = []; let w = 0; for (const S of L) { if (w + wOf(S) > room) break; shown.push(S); w += wOf(S); } }
   const rowW = shown.reduce((n, S) => n + wOf(S), 0) + (shown.length < L.length ? 14 : 0);
   x = Math.min(x, AW - 6 - rowW);
   for (const S of shown) {
-    if (S.icon === 'bleed') bleedMark(x + 3, y, S.n); else { statusIcon(S.icon, x + 3, y); if (S.n) uiText(String(S.n), x + 7, y + 3, { color: S.id === 'doom' ? '#ff9a9a' : '#e2ccff', edge: 'line' }); }
+    if (S.icon === 'bleed') bleedMark(x + 3, y, S.n); else { statusIcon(S.icon, x + 3, y); if (S.n || S.zero) uiText(String(S.n), x + 7, y + 3, { color: S.id === 'doom' ? '#ff9a9a' : '#e2ccff', edge: 'line' }); }
     if (S.noCure) { uiBox(x - 1, y - 5, 4, 1, '#0a0607'); uiBox(x - 1, y - 5, 1, 4, '#0a0607'); uiBox(x, y - 4, 3, 1, '#c8a040'); uiBox(x, y - 4, 1, 3, '#c8a040'); }          // (v0.87.5) a gold corner: can't be cured
     const w = wOf(S) - 2;
     Tips.add(x - 1, y - 4 + dy, w, 9, S.name, S.desc, S.id, leftOf(S));

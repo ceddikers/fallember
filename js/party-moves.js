@@ -135,7 +135,7 @@ Object.assign(MOVES, {
   coup: {
     name: 'Coup', who: 'duelist', reach: 46, cost: 2, delay: 1.2, kind: 'press', string: true, noCut: true, blink: 1.91,
     hint: 'Deals medium damage to one enemy.',
-    note: 'Uses up all Marks: the last hit deals +35% damage for each. With 4 or more, finish every key and it always crits.',
+    note: 'Uses up all Marks: the last hit deals +50% damage for each. With 4 or more, finish every key and it always crits.',
     lead: [[0.08, 'ready', 0.07], [0.42, 'hfCoil', 0.26]],
     blows: [
       { at: 0.5, input: 'string', beat: true, wt: 0, keys: [[0, 'hfCoil', 0.05]] },
@@ -156,7 +156,7 @@ Object.assign(MOVES, {
       // (v0.29.1) through, the skid to a stop, the blade brought up and flicked down: the hanging cuts burst as the
       // flick ends (pop: seconds after the blow). (v0.29.3) He holds still 0.75 s with every cut hanging, raises the
       // blade slowly, then flicks: the user wanted the delayed burst to wait longer, for the drama
-      { at: 2.12, input: 'auto', wt: 10, str: 1.25, reap: 0.35, sureAt: 4, wind: -0.5, sfx: 'windC', thrust: true, lunge: true, pass: true, pop: 1.41,
+      { at: 2.12, input: 'auto', wt: 10, str: 1.25, reap: 0.5, sureAt: 4, wind: -0.5, sfx: 'windC', thrust: true, lunge: true, pass: true, pop: 1.41,
         keys: [[-0.5, 'coupG', 0.02], [0, 'coup', 0.04, 'in'], [0.05, 'coupRun', 0.035, 'in'], [0.24, 'coupSk', 0.19, 'out'], [0.38, 'coupSt', 0.14], [1.35, 'coupFlG', 0.4, 'out'], [1.41, 'coupFl', 0.06, 'in']] },
     ],
     tail: [[0.3, 'ready', 0.14]], end: 2.31,
@@ -260,7 +260,7 @@ Object.assign(MOVES, {
   // violet curtain behind them (fold, partyfx.js dCurtain); he walks off through them, bows with his back turned, and the
   // cut over his shoulder opens the whole curtain from end to end. No time, key or number is changed.
   lastCurtain: {
-    name: 'Last Curtain', who: 'duelist', reach: 44, cost: 6, delay: 1.6, kind: 'ult', ult: true, noCut: true, keyed: true, ultWord: 'THRUST',
+    name: 'Last Curtain', who: 'duelist', reach: 44, cost: 6, delay: 1.6, power: ULT_POWER.duelist, kind: 'ult', ult: true, noCut: true, keyed: true, ultWord: 'THRUST',
     hint: 'Deals massive damage to one enemy in 5 hits. Press one key to start, then each key as the mask reaches it.',
     note: 'The first 4 hits add Marks. The last uses them all up: +30% damage for each.',
     dashAt: 1.4,
@@ -312,7 +312,7 @@ Object.assign(MOVES, {
   },
   // Gale Shot: an arrow with the wind wound round it. In time the wind stays at her back: Haste.
   galeShot: {
-    name: 'Gale Shot', who: 'archer', ranged: true, cost: 2, delay: 1, kind: 'hold', el: 'wind',
+    name: 'Gale Shot', who: 'archer', ranged: true, cost: 2, delay: 1, power: 1.25, kind: 'hold', el: 'wind',
     hint: 'Deals heavy damage to one enemy.',
     note: 'A clean hit gives Haste for 2 turns, a good one for 1.',
     lead: [[0.12, 'nock', 0.1]],
@@ -366,7 +366,7 @@ Object.assign(MOVES, {
   // Gore Shot (the tusker's gore): down on one knee, one heavy arrow into one enemy. (v0.57.2: was through every
   // enemy, the same job as Piercing Shot; now the one that breaks a single foe open.)
   goreShot: {
-    name: 'Gore Shot', who: 'archer', lore: 'tusker', ranged: true, cost: 3, delay: 1.3, kind: 'hold',
+    name: 'Gore Shot', who: 'archer', lore: 'tusker', ranged: true, cost: 3, delay: 1.3, power: 1.2, kind: 'hold',
     hint: 'Deals medium damage to one enemy. Fills the stagger bar fast.',
     note: 'A clean shot makes it Vulnerable for 2 turns: it takes 30% more damage.',
     lead: [[0.14, 'nock', 0.12], [0.36, 'goreCr', 0.2]],
@@ -415,7 +415,7 @@ Object.assign(MOVES, {
   // Falling Star: her first ultimate, kept modest. Two keys as she draws (the arrowhead catches light), four
   // arrows loosed in a run, a key each; the last, drawn long, comes down on them from above.
   fallingStar: {
-    name: 'Falling Star', who: 'archer', ranged: true, cost: 6, delay: 1.6, kind: 'ult', ult: true, noCut: true, keyed: true, ultWord: 'ARROW',
+    name: 'Falling Star', who: 'archer', ranged: true, cost: 6, delay: 1.6, power: ULT_POWER.archer, kind: 'ult', ult: true, noCut: true, keyed: true, ultWord: 'ARROW',
     hint: 'Deals massive damage to one enemy in 5 hits. Press two keys as she draws, then each of the four keys as its square closes.',
     note: 'Hit the charge keys in time for full power.',
     qte: { groups: [[0, 1], [2, 3, 4, 5], [6]] },
@@ -534,7 +534,7 @@ Object.assign(MOVES, {
   // Daybreak: her first ultimate, kept modest. Five tolls (a key each), and dawn comes up out of the lantern:
   // the fallen stand, the party is mended, and the light breaks over every enemy. It spends her Resonance.
   daybreak: {
-    name: 'Daybreak', who: 'healer', ranged: true, cost: 6, delay: 1.4, kind: 'ult', ult: true, noCut: true, keyed: true, all: true, ultWord: 'TOLL',
+    name: 'Daybreak', who: 'healer', ranged: true, cost: 6, delay: 1.4, power: ULT_POWER.healer, kind: 'ult', ult: true, noCut: true, keyed: true, all: true, ultWord: 'TOLL',
     hint: 'Deals medium damage to every enemy. Heals the whole party and brings back fallen allies. Press each key as the little sun reaches it.',
     note: 'If no key is missed, also cures all curable effects. Uses up all her Resonance.',
     qte: { groups: [[0, 1, 2, 3, 4]], style: 'arc' },

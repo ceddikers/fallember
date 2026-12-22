@@ -83,7 +83,7 @@ Object.assign(MOVES, {
   deathSpiral: {
     name: 'Death Spiral', who: 'duelist', reach: 44, cost: 3, delay: 1.2, kind: 'press', string: true, noCut: true, dashAt: -2, blink: 0.7,
     hint: 'Deals medium damage to one enemy.',
-    note: 'Uses up all Marks: the last hit deals +35% damage for each. Finish every key to make the enemy Vulnerable for 2 turns.',
+    note: 'Uses up all Marks: the last hit deals +50% damage for each. Finish every key to make the enemy Vulnerable for 2 turns.',
     lead: [[0.08, 'ready', 0.07], [0.44, 'dsGl', 0.3, 'out'], [0.66, 'dsIn', 0.16]],
     blows: [
       // the keys; the last one in, he spins up, faster and faster, arms out then pulled in, and stops dead
@@ -94,7 +94,7 @@ Object.assign(MOVES, {
       ...DS_PASS.map((p, j) => ({ at: DS_PASS_AT[j], input: 'auto', wt: 2, str: 0.12, wind: -0.04, sfx: 'whoosh', blink: true, dsCut: j,
         keys: (j ? [] : [[-0.34, 'dsCoil', 0.1, 'out']]).concat([[-0.035, p.g, 0.02], [0, p.t, 0.03, 'in']]) })),
       // he lands behind it, skids, comes up and salutes with his back to it as every cut closes in and bursts
-      { at: DS_FIN, input: 'auto', wt: 10, str: 1.45, reap: 0.35, inflict: { id: 'vuln', n: 2 }, cleanOnly: true, wind: -0.3, sfx: 'windC', dsBurst: true, body: true,
+      { at: DS_FIN, input: 'auto', wt: 10, str: 1.45, reap: 0.5, inflict: { id: 'vuln', n: 2 }, cleanOnly: true, wind: -0.3, sfx: 'windC', dsBurst: true, body: true,
         keys: [[-0.5, 'dsLand', 0.05, 'out'], [-0.34, 'dsSkid', 0.12, 'out'], [-0.14, 'dsSalG', 0.12], [0, 'dsSal', 0.05, 'in'], [0.4, 'dsSal2', 0.2]] },
     ],
     tail: [[0.2, 'ready', 0.14]], end: 0.96,

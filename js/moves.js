@@ -40,6 +40,10 @@
 // Rule for the data: the next blow's first key may not begin until 0.16 s after the previous landing,
 // because a late press can still arrive until then. The beat-strip page checks this.
 
+// (polish, 2026-12-23) How hard each fighter's ultimate hits. The gauge takes two or three fights to fill, and an ultimate
+// with every key in time dealt less than Rising Ember, a 2 Focus skill (3031 to 3348 at level 20, tools/audit/movepower.js).
+// Now one is worth three to four plain attacks.
+const ULT_POWER = { hero: 2, mage: 1.8, duelist: 1.75, archer: 1.9, healer: 1.7 };
 const MOVES = {
   // milestone 0's test move: three cuts with uneven gaps, the last one heavy
   testChain: {
@@ -140,7 +144,7 @@ const MOVES = {
   // cut stays hanging in the air, and the fifth sets them all off and splits the screen); a missed cut
   // still lands, weak and dull, and the combo goes on (noCut).
   lastEmber: {
-    name: 'Last Ember', who: 'hero', reach: 56, cost: 6, delay: 1.8, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
+    name: 'Last Ember', who: 'hero', reach: 56, cost: 6, delay: 1.8, power: ULT_POWER.hero, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
     hint: 'Deals massive damage to one enemy in 5 hits. Press the two charge keys, then each cut key as the ember lands on it.',
     note: 'Hit both charge keys in time for full power.',
     // (dashAt: when he pushes off: after the charge)
@@ -293,7 +297,7 @@ const MOVES = {
   // enemy, a node a key; then she throws the book up and down and the net drops. Heavy.
   stormLattice: {
     name: 'Storm Lattice', who: 'mage', ranged: true, cost: 4, delay: 1.4, kind: 'cast', el: 'storm', noCut: true, seq: 'QAWSE', echo: 'storm', uses: 'water',
-    power: 1.2,          // (v0.80.0) at 4 Focus it dealt less over time than Chain Spark at 3; now more
+    power: 1.5,          // (v0.80.0) at 4 Focus it dealt less over time than Chain Spark at 3; now more
     // (v0.15.8, the user: "a set for the build of the lattice and a press to execute") Q A W S burst up
     // together and build the net, a node a key, in a quick run; a second later E comes up alone and drops it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'burst' },
@@ -372,7 +376,7 @@ const MOVES = {
   // Then she looses them as one beam of five twisted strands: each strand strikes as well as its key was
   // pressed (from), with its own element (weaknesses count), and they end in a knot of all five.
   spiralWeave: {
-    name: 'Spiral Weave', who: 'mage', ranged: true, cost: 6, delay: 1.4, kind: 'ult', ult: true, noCut: true, keyed: 'spell', uses: 'all',
+    name: 'Spiral Weave', who: 'mage', ranged: true, cost: 6, delay: 1.4, power: ULT_POWER.mage, kind: 'ult', ult: true, noCut: true, keyed: 'spell', uses: 'all',
     // (v0.15.3, no row: "i don't want the row") all five keys come up in an arc round her, one after
     // another, and are pressed in order round it
     qte: { groups: [[0, 1, 2, 3, 4]], style: 'arc' },

@@ -32,7 +32,7 @@ Object.assign(MOVES, {
   // under the stage; she points, and the arrow bursts up under the target with a fan of broken slabs and a choking cloud.
   // (Two blows: the shot into the floor is judged; the burst lands on its own as well as it went.)
   burrowShot: {
-    name: 'Burrow Shot', who: 'archer', lore: 'rockjaw', ranged: true, cost: 2, delay: 1, kind: 'hold', noCut: true, bs: true,
+    name: 'Burrow Shot', who: 'archer', lore: 'rockjaw', ranged: true, cost: 2, delay: 1, power: 1.2, kind: 'hold', noCut: true, bs: true,
     hint: 'Deals medium damage to one enemy.',
     note: "Can't be dodged. A clean shot Blinds the enemy for 3 turns.",
     lead: [[0.14, 'bsStep', 0.14]],
@@ -120,7 +120,7 @@ Object.assign(MOVES, {
   // it on an arrow, and shoots it at the target. The weights swing round it and wrap it in coils, the line goes taut,
   // and she sets her heel and drags it down.
   snareLine: {
-    name: 'Snare Line', who: 'archer', lore: 'roof', ranged: true, cost: 2, delay: 1.1, kind: 'hold', noCut: true, sn: true,
+    name: 'Snare Line', who: 'archer', lore: 'roof', ranged: true, cost: 2, delay: 1.1, power: 1.25, kind: 'hold', noCut: true, sn: true,
     hint: 'Deals medium damage to one enemy.',
     note: 'Pulls a flying or climbing enemy down for 2 turns. If it is already down, delays its next turn.',
     lead: [[0.12, 'snWhirl', 0.12], [0.3, 'snWhirl2', 0.1], [0.46, 'snWhirl', 0.1], [0.62, 'snWhirl2', 0.1]],
@@ -191,7 +191,7 @@ Object.assign(MOVES, {
   // The Kite drops lightning on you from above. Hers: she shoots straight up into the sky. A dark cloud boils up over the
   // target, flickering; she brings her arm down at it like a judge, and a branching bolt comes down.
   thunderhead: {
-    name: 'Thunderhead', who: 'archer', lore: 'kite', ranged: true, cost: 3, delay: 1.3, kind: 'hold', noCut: true, el: 'storm', th: true,
+    name: 'Thunderhead', who: 'archer', lore: 'kite', ranged: true, cost: 3, delay: 1.3, power: 1.4, kind: 'hold', noCut: true, el: 'storm', th: true,
     hint: 'Deals medium damage to one enemy.',
     note: 'A clean shot Stuns the enemy: it loses its next turn.',
     lead: [[0.12, 'thSet', 0.14]],

@@ -1171,6 +1171,8 @@ function fightUpdate(F) {
 }
 
 function fightHurt(F, u, dmg) {
+  // (2026-12-23) one missed block never knocks out a fighter who was at full health: about 60 enemy moves could, for a party a level or two early
+  if (u.side === 'hero' && !u.down && u.hp > 1 && u.hp >= u.hpMax * 0.98 && dmg >= u.hp) dmg = u.hp - 1;
   // (v0.27.0, Second Wind: once a fight a hero stands through the blow that would fell them)
   if (F.mods.lastStand && u.side === 'hero' && !u.stood && dmg > 0 && u.hp > 1 && u.hp - dmg <= 0) { u.stood = true; u.hp = 1; fightEmit(F, 'stand', { unit: u }); fightBoon(F, u, 'lastStand'); return; }
   // (plan 44, His Coin) once a fight: it goes up for whoever would fall. Heads, they stay on 1 HP (its own dice: F.coinRng)

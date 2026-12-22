@@ -1809,7 +1809,7 @@ const Menu = {
       const ly = AH - 80 - this.lift();
       uiSlab(this.X + dx, ly, 160, 20);
       uiText(m.name, this.X + 8 + dx, ly + 14, { color: HY.cream });
-      uiText(m.self ? 'Herself' : m.party ? 'The whole party' : m.all ? 'Every enemy' : m.ally ? 'Choose who' : 'Choose a target', this.X + 148 + dx, ly + 14, { color: HY.dim, align: 'right' });
+      uiText(m.self ? (this.hero() && ['hero', 'duelist'].includes(this.hero().kind) ? 'Himself' : 'Herself') : m.party ? 'The whole party' : m.all ? 'Every enemy' : m.ally ? 'Choose who' : 'Choose a target', this.X + 148 + dx, ly + 14, { color: HY.dim, align: 'right' });
       if (u) this.drawTarget(u, m, t);
       return;
     }

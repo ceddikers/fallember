@@ -963,7 +963,7 @@ Menu.rowAt = function (x, y) {
       const bx = 12 - Math.round((1 - k) * 120), bw = T.tw + 50;
       slab(g, bx + 4, ly + 4, bw, 30, 10, '#05040a'); blade(g, bx, ly, bw, 30, 10, 10, steel);
       popWord(g, word, bx + 22, ly + (n > 1 ? 5 : 10), n, open, HOT[0], null, { outline: HOT[4] });
-      uiText(m.self ? 'HERSELF' : m.party ? 'THE WHOLE PARTY' : m.all ? 'EVERY ENEMY' : m.ally ? 'CHOOSE WHO' : 'CHOOSE A TARGET', bx + 14, ly - 5, { color: HOT[1], track: 1 });
+      uiText(m.self ? (u && ['hero', 'duelist'].includes(u.kind) ? 'HIMSELF' : 'HERSELF') : m.party ? 'THE WHOLE PARTY' : m.all ? 'EVERY ENEMY' : m.ally ? 'CHOOSE WHO' : 'CHOOSE A TARGET', bx + 14, ly - 5, { color: HOT[1], track: 1 });
       const tu = F.units.find(q => q.id === this.targetId());
       if (tu) { g.save(); g.translate(-(AW - 196) + 6, 0); this.drawTarget(tu, m, t); g.restore(); MENU2.corners(tu, w); }
       return;

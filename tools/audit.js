@@ -35,6 +35,8 @@ const PRE = `window.requestAnimationFrame = () => 0; Object.defineProperty(docum
     return v.R || [];
   };
   const all = [].concat(...await Promise.all(Array.from({ length: n }, (_, s) => one(s))));
+  // pictures (AU.shot): written to SHOTS (a folder), their rows left out of what is printed
+  for (let i = all.length - 1; i >= 0; i--) if (all[i] && all[i].shot) { const d = process.env.SHOTS || os.tmpdir(); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, all[i].shot + '.jpg'), Buffer.from(all[i].png.split(',')[1], 'base64')); all.splice(i, 1); }
   if (out) fs.writeFileSync(out, JSON.stringify(all, null, 1));
   if (process.env.SHOW !== '0') for (const r of all) console.log(typeof r === 'string' ? r : JSON.stringify(r));
   console.error(all.length + ' rows, ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s'); S.close(); bye(bad ? 1 : 0);

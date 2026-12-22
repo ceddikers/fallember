@@ -76,7 +76,7 @@ async (S, N, A) => {
   // (dealt out by fight number, so every tab has some of each)
   const mine = cells.filter((c, i) => (i * 7 + Math.floor(i / N)) % N === S), out = {};
   for (const [R, skill, i] of mine) {
-    const key = R.act + '|' + R.st + '|' + R.name + '|' + skill, seed = A.seed0 + i + 1, LV = R.set[0] + A.lv;
+    const key = R.act + '|' + R.st + '|' + R.name + '|' + skill, seed = A.seed0 + i + 1, LV = (A.lvAt && A.lvAt[R.name]) || R.set[0] + A.lv;
     const O = out[key] = out[key] || { act: R.act, st: R.st, name: R.name, skill, lv: LV, gear: A.gear != null ? A.gear : R.set[1], boons: Math.round(R.set[2] * A.boons), won: [], t: [], turns: [], ht: [], hp: [], ko: [], hit: [], foe: [], one: [], big: {}, long: 0, err: [] };
     try {
       party(R.act, LV, O.gear, O.boons, Math.round(R.set[3] * A.boons), seed * 13 + R.act * 1000);
@@ -89,7 +89,7 @@ async (S, N, A) => {
       while (!F.over && F.t < A.cap) {
         botStep(B); const hp = F.units.map(u => u.hp); F.step();
         if (t0 == null && F.stats.turns) t0 = F.t; if (F.turn !== last || F.stats.turns !== O.tn) { if (F.stats.turns !== O.tn && F.turn && F.turn.side === 'hero') heroTurns++; O.tn = F.stats.turns; last = F.turn; }
-        for (const v of F.events) if (v.type === 'land' && v.act.actor.side === 'enemy') { const u = v.blow.struckU || v.blow.tgt || v.act.target; if (u && u.side === 'hero' && v.dmg / u.hpMax > big) { big = v.dmg / u.hpMax; bigBy = v.act.id + ' on ' + u.kind + ' (' + v.grade + ')'; } const j = F.units.indexOf(u); if (u && u.side === 'hero' && v.dmg / u.hpMax >= 0.5) { const q = v.act.id + ' ' + v.grade; (O.big[q] = O.big[q] || []).push([u.kind, +(v.dmg / u.hpMax).toFixed(2), j >= 0 && hp[j] >= u.hpMax * 0.98 ? 1 : 0, i, u.st ? Object.keys(u.st).filter(k => u.st[k]).join('+') : '']); } if (u && u.side === 'hero' && j >= 0 && hp[j] >= u.hpMax * 0.98 && u.down) O.one.push(v.act.id + ' on ' + u.kind + ' (' + v.grade + ') ' + Math.round(100 * v.dmg / u.hpMax) + '%'); }
+        for (const v of F.events) if (v.type === 'land' && v.act.actor.side === 'enemy') { const u = v.blow.struckU || v.blow.tgt || v.act.target; if (u && u.side === 'hero' && v.dmg / u.hpMax > big) { big = v.dmg / u.hpMax; bigBy = v.act.id + ' on ' + u.kind + ' (' + v.grade + ')'; } const j = F.units.indexOf(u); if (u && u.side === 'hero' && v.dmg / u.hpMax >= 0.5) { const q = v.act.id + ' ' + v.grade; (O.big[q] = O.big[q] || []).push([u.kind, +(v.dmg / u.hpMax).toFixed(2), j >= 0 && hp[j] >= u.hpMax * 0.98 ? 1 : 0, i, v.dmg / u.hpMax >= 1.4 ? (Run.s.boons || []).map(b => b.id || b).join('+') + ' |fx ' + Object.keys(u.fx || {}).join('+') : '']); } if (u && u.side === 'hero' && j >= 0 && hp[j] >= u.hpMax * 0.98 && u.down) O.one.push(v.act.id + ' on ' + u.kind + ' (' + v.grade + ') ' + Math.round(100 * v.dmg / u.hpMax) + '%'); }
         F.events.length = 0; for (const u of F.units) if (u.side === 'hero' && u.down) down.add(u.kind);
         if (F.over) F.nobDone = true;
       }

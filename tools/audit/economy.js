@@ -5,7 +5,8 @@ async (S, N, A) => {
   for (const area of [1, 2, 3]) {
     const G = got[area] = {}, T = sum[area] = { fights: 0, elites: 0, treasure: 0, shops: 0, rests: 0, events: 0, other: 0, gold: 0, embers: 0, prints: 0, relics: 0, boons: 0 };
     for (let k = 0; k < M; k++) {
-      const r = makeRng(k * 77 + area), s = AU.run({ act: 1, area, party: area > 1 ? ['mage', 'duelist'] : ['mage'], bench: area > 1 ? ['archer', 'healer'] : [] }); Bank.story.metMage = true;
+      const r = makeRng(k * 77 + area), s = AU.run({ act: 1, area, party: area > 1 ? ['mage', 'duelist'] : ['mage'], bench: area > 1 ? ['archer', 'healer'] : [] }); Bank.story.metMage = true; if (!A.first) Bank.story['cleared' + area] = true;          // (A.first: the set maps of a first visit)
+     
       s.seed = k * 131 + 17; s.r = makeRng(s.seed);
       for (const act of [1, 2, 3]) {
         s.act = 3 * (area - 1) + act; const map = actMap(s); s.map = map; s.at = null;

@@ -40,4 +40,8 @@ window.AU = {
   },
   // a fight in one number: health left when won; minus the enemy's health left when lost
   score: r => (r.won ? r.hp : -r.foe),
+  // the game's own frames for secs seconds (the page's clock is off), then a picture of the screen: return it from the job
+  now: 1000,
+  frames(secs) { for (let i = 0; i < secs * 60; i++) { AU.now += 1000 / 60; frame(AU.now); } },
+  shot(name, secs = 1, scale = 1) { AU.frames(secs); const c = App.canvas; let d = c; if (scale !== 1) { d = document.createElement('canvas'); d.width = c.width * scale; d.height = c.height * scale; d.getContext('2d').drawImage(c, 0, 0, d.width, d.height); } return { shot: name, png: d.toDataURL('image/jpeg', 0.88) }; },
 };

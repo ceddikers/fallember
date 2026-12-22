@@ -761,7 +761,7 @@ const PartyFx = {
   // in its own colours (a rose Potion, a gold Focus Draught, a blue Clearwater, ember Rising Ash).
   item(V, e) {
     const it = e.item, I = POUCH[it.id], a = e.act.actor, u = it.unit, fly = a === u ? 0.2 : 0.32, t1 = e.t + fly;
-    const dir = u.x >= a.x ? 1 : -1, T = I.tones;
+    const dir = u.x >= a.x ? 1 : -1, T = I.tones, uv = V.of(u); if (it.heal && uv) uv.hpHold = { hp: u.hp - it.heal, t0: e.t, until: t1 };
     Fx.kind('pBottle', { x0: a.x + dir * 8, y0: a.y - 34, x1: u.x, y1: u.y - 30, fly, h: a === u ? 18 : 26, T, t0: e.t, life: fly });
     Sfx.play('whoosh', 0.02);
     Fx.sparks({ x: u.x, y: u.y - 30, dx: 0, dy: -1, n: 8, speed: 46, t0: t1, tones: [T[0], T[1], T[2]] });

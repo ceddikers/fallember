@@ -743,8 +743,8 @@ drawParty = function (t, off) {
     const nw = uiText(name, x + 36, y + 9, { color: u.down ? HY.faint : pulse ? '#ff5a4a' : mine ? HOT[0] : low ? '#ff9a8a' : CREAM, track: 1 });
     if (u.down) uiText('DOWN', x + 42 + (nw || uiTextW(name, { track: 1 })), y + 9, { color: '#e8503a' });
     else statusRow(F, u, x + 42 + (nw || uiTextW(name, { track: 1 })), y + 6, off || 0, 58);
-    uiText(u.hp + ' / ' + u.hpMax, x + w - 12, y + 9, { color: u.down ? HY.faint : u.hp / u.hpMax < 0.3 ? '#ff8a6e' : HOT[0], align: 'right' });
-    uiBar(x + 36, y + 12, w - 50, 3, u.hp / u.hpMax, low ? '#ff6a5a' : HY.hp, v ? v.hpLag / u.hpMax : u.hp / u.hpMax);
+    const hpNow = shownHp(u, v, t); uiText(hpNow + ' / ' + u.hpMax, x + w - 12, y + 9, { color: u.down ? HY.faint : u.hp / u.hpMax < 0.3 ? '#ff8a6e' : HOT[0], align: 'right' });
+    uiBar(x + 36, y + 12, w - 50, 3, hpNow / u.hpMax, low ? '#ff6a5a' : HY.hp, v ? (hpNow < u.hp ? hpNow : v.hpLag) / u.hpMax : u.hp / u.hpMax);
     lowHpPulse(u, x + 36, y + 12, w - 50, 3, t);
     // Kindle: a thin line under their health in their colour
     if (F.kindle && !u.down && KINDLE[u.kind]) {
@@ -769,6 +769,8 @@ drawParty = function (t, off) {
 // Every key cap and blow ring says where it stood (cueKey, cueRing; qteDraw too, skillfx.js QTE_SEEN). The HUD draws
 // the plates before the cues, so a frame's plates go by the frame before's keys; a stamp older than 0.2 s (the plates
 // were hidden a while) is dropped.
+// (2026-12-23) a thrown bottle heals when it breaks on them, not as it leaves the hand: until then their HP is shown as it was (partyfx.js item)
+const shownHp = (u, v, t) => (v && v.hpHold && t < v.hpHold.until && t > v.hpHold.t0 - 0.1 ? Math.min(u.hp, v.hpHold.hp) : u.hp);
 const PLATE_SEEN = [];
 const plateClock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
 function plateSeen(x, y, r) { if (PLATE_SEEN.length < 200) PLATE_SEEN.push({ x, y, r: r || 16, w: plateClock() }); }
@@ -863,7 +865,8 @@ Menu.lift = function () { return 0; };
 const MENU2 = {
   at(mode, n) {
     const main = mode === 'main', step = main ? 19 : 18, at = { x: 12, step, stag: main ? 6 : 4, slope: main ? -0.08 : -0.06, side: 1, n: 1, n2: 2, minW: main ? 112 : 170 };
-    Object.assign(at, { punch: 8, pad: 36, selTag: main });          // (2026-12-12) a shorter blade: it ran over the fighters
+    Object.assign(at, { punch: 8, pad: 36, selTag: main || mode === 'items' || mode === 'swap' || mode === 'swapOut' });          // (2026-12-23: how many are left and how hurt they are belong to the row, not beside the Focus of whoever's turn it is)
+             // (2026-12-12) a shorter blade: it ran over the fighters
     const extra = Math.max(0, 12 * at.n2 + 6 - 14 - (step - 14) + 6);
     at.extra = extra; at.y = AH - 64 - ((n - 1) * step + Math.max(extra + 14, 27));
     return at;
@@ -994,7 +997,7 @@ Menu.rowAt = function (x, y) {
     const fx = u ? menuFocus(F, u, lw + deny, at.y - 27, t, pm && pm.cost ? F.costOf(pm) : 0, (pm && pm.resCost && F.resOf(pm)) || 0) : 0;
     // what the chosen one costs, after it: its blade keeps clear of the party, so the note isn't on it (left out where it would
     // run over one of them: the card says it too)
-    if (u && this.mode !== 'main' && this.mode !== 'lore' && K[sel] && K[sel].tag && fx + 8 + uiTextW(K[sel].tag) <= MENU2.clear(at.y - 27, at.y - 14) + 6) uiText(K[sel].tag, fx + 8, at.y - 17, { color: K[sel].dim ? '#ff8a7a' : HY.gold, edge: 'line' });
+    if (u && !at.selTag && this.mode !== 'lore' && K[sel] && K[sel].tag && fx + 8 + uiTextW(K[sel].tag) <= MENU2.clear(at.y - 27, at.y - 14) + 6) uiText(K[sel].tag, fx + 8, at.y - 17, { color: K[sel].dim ? '#ff8a7a' : HY.gold, edge: 'line' });
     if (this.mode === 'lore') uiText('LORE  ·  ' + this.lore().length + ' learned', 14 + (u ? 70 : 0), at.y - 14, { color: '#b8f08a' });
     const tip = cmdList(K, at, sel, UIK.t - ps, open);
     if (tip && deny) { /* the refused buzz moves the whole list a little */ }

@@ -673,8 +673,8 @@ function drawHud(t) {
       const hh = u.heatMax ? 12 : 0;                  // (a row for his Heat, v0.16.1)
       uiSlab(0, AH - 58 - hh, 172, 42 + hh, { lean: 14 });
       uiText('HP', 12, AH - 43 - hh, { color: HY.dim });
-      uiText(u.hp + ' / ' + u.hpMax, 142, AH - 43 - hh, { color: u.hp / u.hpMax < 0.3 ? '#ff8a6e' : HY.cream, edge: 'line', align: 'right' });
-      uiBar(12, AH - 38 - hh, 134, 4, u.hp / u.hpMax, HY.hp, v.hpLag / u.hpMax);
+      const hpNow = shownHp(u, v, t); uiText(hpNow + ' / ' + u.hpMax, 142, AH - 43 - hh, { color: u.hp / u.hpMax < 0.3 ? '#ff8a6e' : HY.cream, edge: 'line', align: 'right' });
+      uiBar(12, AH - 38 - hh, 134, 4, hpNow / u.hpMax, HY.hp, (hpNow < u.hp ? hpNow : v.hpLag) / u.hpMax);
       lowHpPulse(u, 12, AH - 38 - hh, 134, 4, t);
       uiText('FOCUS', 12, AH - 22 - hh, { color: HY.dim });
       const cost = Menu.previewCost(), blink = Math.floor(t * 5) % 2;
@@ -1403,9 +1403,9 @@ function drawStrip(t) {
   const words = pushedW || (later ? (gave ? `Enemies get ${gave} more turn${gave === 1 ? '' : 's'} before yours` : 'Your next turn comes later') : sooner ? 'Your next turn comes sooner' : sc.n < 3 ? 'Next turn stays put. The one after comes sooner' : sc.n > 3 ? 'Next turn stays put. The one after comes later' : 'Your next turn stays where it is');
   // (v0.83.0) on a small slab of its own, like every other line of the interface (it floated on the sky, outlined)
   // (v0.87.3, the user: "we dont need that HEAVY thing - its obvious from just seeing it") just the sentence, centred under the strip
-  const ww = uiTextW(words), sw = ww + 22, sx = Math.round(AW / 2 - sw / 2), wy = Math.max(ay + (pushSet.size ? 10 : 4), typeof App !== 'undefined' && App.F && App.F.units.some(u => u.side === 'enemy' && !u.down && (KITS[u.kind].boss || KITS[u.kind].topBar)) ? 64 : 0);          // (under a boss's long bar, which used to cover it)
+  const ww = uiTextW(words), sw = ww + 22, sx = Math.round(Math.min(AW / 2 - sw / 2, (App.F && App.F.units.filter(q => q.side === 'hero').length > 1 ? PLATE.x - 8 : AW) - sw)), wy = Math.max(ay + (pushSet.size ? 10 : 4), typeof App !== 'undefined' && App.F && App.F.units.some(u => u.side === 'enemy' && !u.down && (KITS[u.kind].boss || KITS[u.kind].topBar)) ? 64 : 0);          // (under a boss's long bar, which used to cover it)
   uiSlab(sx, wy, sw, 14, { lean: 6, hot: 'dull' });
-  uiText(words, AW / 2, wy + 10, { color: HY.cream, align: 'center' });
+  uiText(words, sx + Math.round(sw / 2), wy + 10, { color: HY.cream, align: 'center' });          // (2026-12-23: a long one ran in under the party's panel)
   if (pushSet.size) uiText('a miss leaves it here', x0 + B + gap - 2, y + 35, { color: HY.dim, edge: 'line', align: 'right' });
 }
 
@@ -1453,7 +1453,18 @@ const Menu = {
   subRow: 0, swapIn: null, itemRow: 0, moreRow: 0,
   pouchLeft() { const P = fightPouch(App.F) || {}; return POUCH_ORDER.reduce((n, id) => n + (P[id] || 0), 0); },
   // (v0.48.0) can this bottle be used now: one left, and someone it can go to
-  itemOk(id) { const P = fightPouch(App.F) || {}; return (P[id] || 0) > 0 && App.F.units.some(u => u.side === 'hero' && pouchFits(id, u)); },
+  itemOk(id) { const P = fightPouch(App.F) || {}; return (P[id] || 0) > 0 && App.F.units.some(u => u.side === 'hero' && this.itemHelps(id, u)); },
+  // (2026-12-23) would it do anything for u: a Potion thrown to someone at full HP was spent, and the turn with it, though the card had said so
+  itemHelps(id, u) {
+    const I = POUCH[id]; if (!pouchFits(id, u)) return false; if (I.raise) return true;
+    const live = App.F.living('hero');
+    return !!((I.heal && u.hp < u.hpMax) || (I.focus && u.focus < FOCUS_MAX) || (I.cleanse && (Object.keys(u.fx || {}).some(fxCurable) || u.slow || u.bleed)) || (I.unburn && live.some(h => h.place || (h.fx && h.fx.burn))) || (I.unstatic && u.static > 0));
+  },
+  // who needs it most, for where the aim starts
+  itemFor(id, L) {
+    const I = POUCH[id], want = u => (this.itemHelps(id, u) ? 10 : 0) + (I.heal ? 1 - u.hp / u.hpMax : I.focus ? 1 - u.focus / FOCUS_MAX : I.unstatic ? (u.static || 0) / 10 : 0);
+    return L.reduce((b, u, j) => (want(u) > want(L[b]) ? j : b), 0);
+  },
   // what a bottle would do to u, for the aiming slab
   itemSays(id, u) {
     const I = POUCH[id];
@@ -1554,7 +1565,7 @@ const Menu = {
   can(c) {
     if (c.locked) return false;          // (v0.45.0) lore not learned yet
     if (c.id === 'item') return this.itemOk(c.item);          // (v0.48.0)
-    if (c.id === 'items') return POUCH_ORDER.some(id => this.itemOk(id));
+    if (c.id === 'items') return this.pouchLeft() > 0;
     if (c.id === 'swap') return !!(App.F.bench && App.F.bench.length) && (!App.F.canSwap || App.F.canSwap());          // (one swap a turn)
     if (c.id === 'in') return !c.u.down;          // (v0.38.0) the fallen can't come in
     if (c.id === 'whistle') return whistleOk(App.F);          // (plan 56) Her Whistle, once a fight
@@ -1600,6 +1611,7 @@ const Menu = {
     this.flashR = this.selRect && this.mode !== 'analyze' && this.mode !== 'target' ? { r: this.selRect.slice(), t: UIA.now() } : null;
     if (this.mode === 'analyze') { this.back(); return; }
     if (this.mode === 'target') {
+      if (this.pick.item && !this.itemHelps(this.pick.item, F.units[this.targetId()])) { Sfx.play('deny'); this.denyT = UIA.now(); return; }
       const ok = F.choose(Object.assign({}, this.pick.choice, { target: this.targetId() }));
       Sfx.play(ok ? 'ui' : 'uiMove');
       if (ok) { if (!this.pick.move.ally) this.lastTarget = this.targetId(); this.mode = null; }
@@ -1614,7 +1626,7 @@ const Menu = {
       if (!this.can(c)) { Sfx.play('deny'); this.denyT = UIA.now(); return; }
       this.pick = { from: 'items', item: c.item, move: Object.assign({}, MOVES.useItem, { name: POUCH[c.item].name, pouch: c.item }), choice: { cmd: 'item', item: c.item } };
       this.mode = 'target'; Sfx.play('ui');
-      const f = this.foes(); this.tIndex = f.length ? f.reduce((b, u, j) => (u.hp / u.hpMax < f[b].hp / f[b].hpMax ? j : b), 0) : 0;
+      const f = this.foes(); this.tIndex = f.length ? this.itemFor(c.item, f) : 0;
       return;
     }
     if (c.id === 'lore') { this.mode = 'lore'; this.loreRow = Math.min(this.loreRow || 0, Math.max(0, this.rows().length - 1)); Sfx.play('ui'); return; }
@@ -1794,6 +1806,7 @@ const Menu = {
     const E = (c ? (c.up || []).concat(c.echo) : []).flatMap(e => { const L = uiWrapLines(e.s, w - 20 - (e.tag ? uiTextW(e.tag) + 10 : 0), o); return L.map((s, i) => ({ s, on: e.on, in: i ? 8 : 0, tag: i === L.length - 1 ? e.tag : '' })); });
     const n = (head ? 1 : 0) + A.length + B.length + E.length;
     if (!n) return;
+    if (!m && A.length === 1) w = Math.min(w, uiTextW(A[0]) + 26);          // (2026-12-23: 'Simon comes in from the bench' had a panel as wide as a move's, over Sophie's head)
     const h = 8 + n * 11;
     uiSlab(x, y - h - 3, w, h, { lean: 8, hot: 'dull' }); this.cardAt = App.wall; this.cardTop = y - h - 3;
     let yy = y - h + 7;
@@ -2039,9 +2052,12 @@ const Options = {
     else if (code === 'Tab') this.turn(App.shift ? -1 : 1);
     else if (code === 'ArrowUp' || code === 'KeyW') { this.row = (this.row + n - 1) % n; Sfx.play('uiMove'); }
     else if (code === 'ArrowDown' || code === 'KeyS') { this.row = (this.row + 1) % n; Sfx.play('uiMove'); }
-    else if (code === 'ArrowLeft' || code === 'KeyA') this.change(-1);
-    else if (code === 'ArrowRight' || code === 'KeyD' || code === 'Enter' || code === 'Space') this.change(1);
+    else if (code === 'Enter' || code === 'Space') this.change(1);
+    else if (code === 'ArrowLeft' || code === 'KeyA' || code === 'ArrowRight' || code === 'KeyD') { if (!this.does()) this.change(code === 'ArrowLeft' || code === 'KeyA' ? -1 : 1); }
   },
+  // (2026-12-23) a row that does something and has nothing to turn up or down (Back to title, Restart this fight) goes by Space, Enter or a click alone: left
+  // or right on it carried it out, and one press too many while turning the sound down left for the title
+  does(r = this.cur()) { return r.get() === '' || r.label === 'Hero\'s name'; },
   // the tabs across the top: where each label sits (centred as a group)
   tabs() {
     const ws = OPT_TABS.map(([, n]) => uiTextW(n.toUpperCase(), { track: 1 })), gap = 18, all = ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1);
@@ -2053,7 +2069,7 @@ const Options = {
   click(x, y, button) {
     if (Controls.open) { Controls.click(x, y, button); return; }
     const t = this.tabAt(x, y); if (t) { this.pick(t); return; }
-    const i = this.rowAt(x, y); if (i >= 0) { this.row = i; this.change(button === 2 ? -1 : 1); return; }
+    const i = this.rowAt(x, y); if (i >= 0) { this.row = i; if (button !== 2 || !this.does()) this.change(button === 2 ? -1 : 1); return; }
     // (2026-12-10) a click outside the panel, or a right click off the rows, closes it (as Esc does)
     if (button === 2 || x < this.X || x > this.X + this.W || y < this.Y || y > this.Y + this.H) { this.open = false; Sfx.play('ui'); }
   },

@@ -976,7 +976,7 @@ function fightStart(F, actor, moveId, target) {
     primed: actor.primed || 0,  // (v0.27.0, Riposte Primer: this action deals that much more)
     // (v0.59.1) A tester: "I just missed every QTE the first time I did any move". The first try of each move (the page
     // says which: F.firstTry) gets wider timing windows (FIRST_K)
-    first: actor.side === 'hero' && !!(F.firstTry && F.firstTry(actor.kind, moveId)),
+    first: actor.side === 'hero' && moveId !== 'useItem' && moveId !== 'brace' && moveId !== 'whistle' && !!(F.firstTry && F.firstTry(actor.kind, moveId)),
   };
   actor.primed = 0;
   if (a.paid) { actor.paid = 0; fightBoon(F, actor, 'payback'); }

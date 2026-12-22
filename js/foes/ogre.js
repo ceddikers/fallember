@@ -258,7 +258,7 @@ const OG_POSES = (function () {
 
 ART.ogre = {
   rest: 'idle', facing: 'left', poses: OG_POSES, mass: 3, stride: 20, stepSfx: 'ogStep', stepShake: 1,
-  hitY: 40, hitX: 10, front: 10, tall: 74, face: { x: 14, y: -58 },
+  hitY: 40, hitX: 10, front: 10, tall: 74, face: { x: 21, y: -54, size: 28 },
   shoulder: p => ({ x: p.rHx, y: p.rHy }),
   hurt: (h, p) => ({ lean: p.lean - 5, tip: p.tip - 12, drop: p.drop + 2 }),
   // Standing by: the club on his shoulder, breathing slow and deep. Now and then he scratches his belly; once in a

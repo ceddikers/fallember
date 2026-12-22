@@ -137,7 +137,7 @@ function gltJaws(G, p, R) {
   const dk = p.sag > 0.8; prPart(); prNoRim(); if (p.sl > 0.5) prLine(U(l * 0.16, -t * 0.22), U(l * 0.34, -t * 0.12), GLT_T[0]); else { prLine(U(l * 0.16, -t * 0.28), U(l * 0.36, -t * 0.12), dk ? GLT_T[4] : CLB_G[3]); if (!dk) prDot(U(l * 0.3, -t * 0.16), CLB_G[4]); } prLine(U(l * 0.1, -t * 0.46), U(l * 0.4, -t * 0.26), GLT_T[0]); prDot(U(l * 0.93, -t * 0.1), GLT_T[0]);
 }
 ART.glutton = {
-  rest: 'idle', facing: 'left', poses: GLT_POSES, mass: 3, stride: 30, stepSfx: 'gltStep', noSwing: true, hz: 60, hitY: 36, hitX: 26, front: 52, tall: 92, wide: 168, face: { x: 70, y: -58 },
+  rest: 'idle', facing: 'left', poses: GLT_POSES, mass: 3, stride: 30, stepSfx: 'gltStep', noSwing: true, hz: 60, hitY: 36, hitX: 26, front: 52, tall: 92, wide: 168, face: { x: 74, y: -56, size: 42 },
   shoulder: () => ({ x: 24, y: -60 }),
   hurt: (h, p) => ({ bx: p.bx - 5, pit: p.pit - 4, sq: p.sq + 0.12, na: p.na - 14, hd: p.hd - 12, jaw: Math.max(p.jaw, 0.7), mn: 1 }),
   // Standing by: it breathes, and all of it goes up and down. Its eyes shut; it nods; it wakes itself up with a hiccup that jumps through its whole belly.

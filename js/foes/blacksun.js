@@ -251,7 +251,7 @@ const BLK_POSES = {
   down: blkPose({ a: 34, b: 112, c: -18, look: -44, jaw: 10, nS: 30, nE: -20, fS: 10, tA: -4, heat: 0.22, eye: 0, rr: 0.55, rh: 0, rx: 40, ry: 70, gone: 7 }),
 };
 ART.blackSun = {
-  rest: 'idle', mirror: true, poses: BLK_POSES, mass: 4, stride: 0, noSwing: true, hitY: 62, hitX: 10, front: 34, wide: 96, tall: 168, tagUp: 172, camTall: 205, face: { x: 14, y: -138, size: 40 },
+  rest: 'idle', mirror: true, poses: BLK_POSES, mass: 4, stride: 0, noSwing: true, hitY: 62, hitX: 10, front: 34, wide: 96, tall: 168, tagUp: 172, camTall: 205, face: { x: 27, y: -138, size: 44 },
   draw: blkDraw, shoulder: p => blkAt(p, J => J.near.s), edge: p => { const J = blkJoints(p); return [J.H, J.mouth]; },
   hurt: h => (h.down ? { y: 0, a: 14, b: 46, c: 24, look: 12, jaw: 20, tA: -8, nS: -20, fS: -30, rx: -14, ry: 10, rr: 0.9 }
     : { a: -16, b: -26, c: -20, look: -26, jaw: 26, tA: 12, tC: 14, nS: -34, nE: -26, nC: 1, fS: -30, fE: -20, fC: 1, rx: -10, ry: -5, rs: -14, rh: 1.3, heat: 1.2 }),

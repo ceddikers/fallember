@@ -212,7 +212,7 @@ const ajEyes = p => { const R = ajRig(p); return [ajScreen(R.T, R.H(2.6, -0.9), 
 
 ART.jackal = {
   rest: 'idle', facing: 'left', stepSfx: 'step', poses: AJ_POSES, mass: 0.8,
-  hitY: 30, hitX: 14, front: 18, face: { x: -30, y: -50 },
+  hitY: 30, hitX: 14, front: 18, face: { x: -24, y: -42, size: 32 },
   shoulder: p => ({ x: -16, y: -36 + Math.round(p.crouch || 0) }),
   // struck: its head thrown up and back, jaws wide, ears flat, rocked back on its haunches; from above, driven down
   hurt: h => (h.down ? { lean: 14, crouch: 5, neck: -30, head: -8, ear: 1, tail: -10, jaw: 0.6 }

@@ -91,7 +91,7 @@ edgArt('chaingang', CGN_POSES, p => {
   PR.ox += d; const a = clbOff(one ? G.back.F : G.front.F, d, -1); cgnCuff(a, R); if (out) return; if (!S) S = cgnShort(p);
   const sag = p.cgnTight > 0.5 ? 0 : Math.abs(S.back.x - a.x) > 60 ? 8 : one ? 2 : 5, fl = k => Math.max(-0.5, -0.5 - p.sy * k); clbChain(clbHang(a, S.back, sag, 18).map((q, i) => ({ x: q.x, y: Math.min(q.y, fl(i / 18)) })), R.chain, 0.75); if (p.sr < 0.15) cgnCuff(S.back, R);
 }, {
-  hitY: 36, rim: '#ffd8b0', art: { tall: 82, wide: 64, hitY: 36, hitX: 12, front: 26, face: { x: -6, y: -52 } }, wants: v => !!v.u.cgnHalf, wantPose: () => 'lateIdle',
+  hitY: 36, rim: '#ffd8b0', art: { tall: 82, wide: 64, hitY: 36, hitX: 12, front: 26, face: { x: -9, y: -45 } }, wants: v => !!v.u.cgnHalf, wantPose: () => 'lateIdle',
   // The Short one never stops: he shifts his feet, looks up, says something. The Long one nods, a good while later. Alone, he only breathes
   live(p, q, still, v) {
     const half = v && v.u.cgnHalf; p.drop += 0.9 + 0.9 * Math.sin(q * 1.5); p.rHy += 1.2 * Math.sin(q * 1.5 - 0.6); p.sdrop += 0.7 + 0.7 * Math.sin(q * 3); p.srHy += 1.2 * Math.sin(q * 3 - 0.5); if (half) return;

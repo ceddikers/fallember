@@ -79,7 +79,7 @@ function lmtRig(p) {
   return { S, r, h, ha, wing, mouth: h(17, 2), lamp: { x: e.x + (e.x - b.x) / L * 5, y: Math.min(-5, e.y + (e.y - b.y) / L * 5) }, mid: S[10] };
 }
 ART.lamptail = {
-  rest: 'idle', facing: 'left', poses: LMT_POSES, mass: 0.7, floats: true, hz: 60, hitY: 30, hitX: 6, front: 20, tall: 92, wide: 70, tagUp: 34, face: { x: 24, y: -66 }, noSwing: true,
+  rest: 'idle', facing: 'left', poses: LMT_POSES, mass: 0.7, floats: true, hz: 60, hitY: 30, hitX: 6, front: 20, tall: 92, wide: 70, tagUp: 34, face: { x: 34, y: -77, size: 32 }, noSwing: true,
   shoulder: p => ({ x: -4, y: -p.hov - 18 }),
   hurt: (h, p) => ({ pit: p.pit - 20, hd: p.hd + 22, jw: 1, wa: p.wa + 0.8, wl: 1.2, st: p.st * 0.6, wv: 2, fa: 0.2 }),
   // Lying on the warm air: it rises and sinks with it, its coils slide round after each other, and now and then it turns its head to look at its own light

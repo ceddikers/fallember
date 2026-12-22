@@ -240,7 +240,7 @@ const ewHide = (x, y) => { const r = x > 4 ? 7.2 : x < -9 ? 6.2 : 6.6, dy = y + 
 
 ART.whelp = {
   rest: 'idle', facing: 'left', poses: EW_POSES, stepSfx: 'ewStep', stride: 18, mass: 1.4,
-  hitY: 26, hitX: 14, front: 22, wide: 60, face: { x: -34, y: -44 },
+  hitY: 26, hitX: 14, front: 22, wide: 60, face: { x: -22, y: -38, size: 30 },
   shoulder: p => ({ x: -14, y: -30 + Math.round(p.crouch || 0) - Math.round((p.rise || 0) * EW_S) }),
   // struck: its big head thrown up and back, jaws wide, wings flung open, the embers flaring; from above, driven down
   hurt: h => (h.down ? { lean: 14, crouch: 5, neck: -22, head: -18, jaw: 0.7, fold: 0.1, wing: 95, spread: 0.6, tail: 30, heat: 0.9 }

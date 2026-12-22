@@ -47,7 +47,7 @@ edgArt('diver', DVR_POSES, p => {
   prPart(); prPoly([h(-12, 9), h(-12, -4), h(-6, -11), h(6, -11), h(13, -4), h(13, 7), h(8, 10)], R.plate, 1); prPart(); prCap(h(-12, 9), h(10, 10), 2, 2, R.brass); for (const s of [-8, -3, 2, 7]) prDot(h(s, 8), R.brass.h); for (const [x, y, r] of [[7, -1, 4], [-3, -2, 3], [2, -8, 2]]) edgPort(h(x, y), r, R, lit);
   prPart(); prCap(sR, eR, 6, 5.4, R.plate); prPart(); prEll(clbOff(sR, -1, -1), 7, 6.4, R.brass); edgClaw(eR, hR, R, R.plate, p.op);
 }, {
-  hitY: 36, rim: '#ffd8a0', art: { tall: 80, wide: 64, hitY: 36, hitX: 8, front: 24, face: { x: 8, y: -46 }, mass: 2, stepSfx: 'dvrStep' }, wants: v => pulUpNow(v.u), wantPose: () => 'dvHang',
+  hitY: 36, rim: '#ffd8a0', art: { tall: 80, wide: 64, hitY: 36, hitX: 8, front: 24, face: { x: 14, y: -48, size: 32 }, mass: 2, stepSfx: 'dvrStep' }, wants: v => pulUpNow(v.u), wantPose: () => 'dvHang',
   // He breathes, slowly, and the whole of him lifts with it and the windows get brighter. A claw opens and shuts. The helmet turns a little to look at you
   live(p, q, still) { const s = Math.sin(q * 1.1); p.drop += 1 - s; p.bt += 1.6 * s; p.hot += 0.3 * s; p.rHy += 1.6 * Math.sin(q * 1.1 - 0.6); p.lHy += 1.6 * Math.sin(q * 1.1 - 0.9); const c = q % 7, k = castBump(c, 2.2, 4, 0.2, 0.2) * still; p.op += 14 * k * Math.abs(Math.sin(q * 5)); p.lHy -= 5 * k; const n = castBump(c, 4.8, 6.6, 0.5, 0.5) * still; p.tip += 9 * n; },
   state(v, p, t, a, w) {

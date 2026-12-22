@@ -55,20 +55,22 @@ const YardBoss = {
       if (q.enc.kinds[0] === 'collector' && typeof collPicks === 'function') def.cqPicks = collPicks(s);
       def.act = actNo(s); def.area = areaOf(s);
       FIGHTS.rematch = def; App.fight = 'rematch'; App.runKind = null; App.yardKind = q.kind;
-      beginFight(Run.dress(def), seed, Run.mods());
+      beginFight(Run.dress(def), seed, Run.mods()); App.F.pouch = Object.assign({}, Bank.pouch);          // (its own bottles: what is drunk here isn't gone)
     } finally { this.busy = false; }
   },
   // what was learned stays learned (effects seen, moves tried, lessons); what a fight writes down about the story (the Rival's count,
   // what was said at the nest) goes back as it was: this one didn't happen
   KEEP: /^(metFx|od|ups|tried|bestRow|taught.*|lesson.*|coach.*|seen.*)$/,
   end() {
-    if (!this.on) return; const was = JSON.parse(this.story || '{}'), S = Bank.story; this.on = null;
+    if (!this.on) return; const was = JSON.parse(this.story || '{}'), S = Bank.story, owed = this.owed; this.on = null; this.owed = false;
     for (const k of new Set(Object.keys(S).concat(Object.keys(was)))) if (!this.KEEP.test(k) && JSON.stringify(S[k]) !== JSON.stringify(was[k])) { if (k in was) S[k] = was[k]; else delete S[k]; }
-    App.yardKind = null; Run.s = this.kept; this.kept = null; delete FIGHTS.rematch; if (App.fight === 'rematch') App.fight = FIGHT_ORDER[0];
+    App.yardKind = null; Run.s = this.kept; this.kept = null; delete FIGHTS.rematch; if (App.fight === 'rematch') App.fight = FIGHT_ORDER[0]; if (owed) Bank.save();
   },
 };
 
 {
+  // (nothing is written to the save during one: the Nest's fall in it would have opened Kindle for good if the game was closed right then)
+  const sv0 = Bank.save; Bank.save = function () { if (YardBoss.on) { YardBoss.owed = true; return; } return sv0.apply(this, arguments); };
   // R starts the same one again; any other fight, the town or the title ends it
   const nf = newFight; newFight = function () { if (YardBoss.on && App.fight === 'rematch') return YardBoss.start(YardBoss.on); YardBoss.end(); return nf.apply(this, arguments); };
   const to = Town.open; Town.open = function () { YardBoss.end(); return to.apply(this, arguments); };

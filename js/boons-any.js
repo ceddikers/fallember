@@ -73,7 +73,9 @@ for (const id in ANY_TWIN) { const base = BOONS[id].text; Object.defineProperty(
 // ---------------------------------------------------------------- the run
 // everyone who has joined (the field and the bench)
 const anyWho = s => ['hero'].concat((s.party || []).map(p => p.kind));
-const anyFree = (s, id) => anyWho(s).filter(k => !s.boons.includes(id + '@' + k));
+// (2026-12-23: and not one whose own gear already does just this, which a second time does nothing: Dancer's Bells and Copy Step)
+const anyWorn = (s, id, k) => { const m = (ANY_BOONS[id] || {}).mod || {}, x = m.copyStep ? 'copyStep' : m.oneMore ? 'oneMore' : null, L = k === 'hero' ? s.gear : ((s.party || []).find(p => p.kind === k) || {}).gear; return !!x && (L || []).some(p => GEAR[p.id] && GEAR[p.id].fx && GEAR[p.id].fx[x]); };
+const anyFree = (s, id) => anyWho(s).filter(k => !s.boons.includes(id + '@' + k) && !anyWorn(s, id, k));
 {
   // the party's card after a fight: sometimes one of these (one that someone can still take). Not in an elite's or a
   // treasure's rare pick, and never in place of a pair move that is ready
@@ -146,10 +148,10 @@ function anyRows(UI) {
   if (R.copyFor) { const k = R.copyFor; return bpCands(s, k).map(id => ({ boon: id + '@' + k, act: () => { R.copyFor = R.whoFor = null; R.taken(id + '@' + k); } })).concat([back(() => { R.copyFor = null; })]); }
   const id = R.whoFor, bp = id === 'blueprint';
   return anyWho(s).map((k, i) => {
-    const has = !bp && s.boons.includes(id + '@' + k), nc = bp ? bpCands(s, k).length : 0, ok = bp ? nc > 0 : !has;
+    const worn = !bp && anyWorn(s, id, k), has = worn || !bp && s.boons.includes(id + '@' + k), nc = bp ? bpCands(s, k).length : 0, ok = bp ? nc > 0 : !has;
     const holds = s.boons.filter((e, j) => (boonWho(e) === k || BOONS[boonId(e)] && BOONS[boonId(e)].who === k) && s.boons.indexOf(e) === j);
-    return { label: KITS[k].name, face: k, ok, holds, sub: bp ? (nc ? `Can copy ${nc} boon${nc > 1 ? 's' : ''}` : 'Nothing to copy') : has ? 'Has it already' : [anySub(s, id, k, P[i]), typeof BoonFit !== 'undefined' ? BoonFit.sub(id, k, holds) : ''].filter(Boolean).join('   '),
-      act: () => { if (!ok) return UI.no(bp ? 'Nothing to copy' : 'Has it already'); if (bp) { R.copyFor = k; UI.sel = 0; Sfx.play('ui'); return; } R.whoFor = null; R.taken(id + '@' + k); } };
+    return { label: KITS[k].name, face: k, ok, holds, sub: bp ? (nc ? `Can copy ${nc} boon${nc > 1 ? 's' : ''}` : 'Nothing to copy') : worn ? 'Their gear does this already' : has ? 'Has it already' : [anySub(s, id, k, P[i]), typeof BoonFit !== 'undefined' ? BoonFit.sub(id, k, holds) : ''].filter(Boolean).join('   '),
+      act: () => { if (!ok) return UI.no(bp ? 'Nothing to copy' : worn ? 'Their gear does this already' : 'Has it already'); if (bp) { R.copyFor = k; UI.sel = 0; Sfx.play('ui'); return; } R.whoFor = null; R.taken(id + '@' + k); } };
   }).concat([back(() => { R.whoFor = null; })]);
 }
 

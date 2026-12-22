@@ -417,9 +417,10 @@ const MOD_KIND = { skillMul: 'mul', counterMul: 'mul', stagMul: 'mul', counterSt
 // (polish, 2026-12-23) Counts ("every 4th hit"). Two of the same used to add up: the Thunderhead sword (every 4th) with
 // Breaker (every 5th) fired every 9th. Now the sooner one counts, and holding both makes it one sooner still. (Twin Bond's
 // own changes are less than 0 and still add.)
-const MOD_COUNTS = new Set(['breakEvery', 'shieldEvery', 'thrifty', 'jumpSpark', 'quiver', 'thirdSpell', 'tenth', 'drum', 'steadyHand', 'sixth', 'countThree']);
+const MOD_COUNTS = new Set(['breakEvery', 'shieldEvery', 'thrifty', 'jumpSpark', 'quiver', 'thirdSpell', 'tenth', 'drum', 'steadyHand', 'sixth', 'countThree', 'fuseTurn']);
 function modAdd(m, k, v) {
   if (MOD_COUNTS.has(k) && m[k] > 0 && v > 0) { m[k] = Math.max(2, Math.min(m[k], v) - 1); return m; }
+  if (MOD_COUNTS.has(k) && m[k] > 0 && v < 0) { m[k] = Math.max(Math.min(2, m[k]), m[k] + v); return m; }          // (Twin Bond's one sooner: never every single time)
   const kind = MOD_KIND[k];
   m[k] = m[k] === undefined ? v : kind === 'mul' ? m[k] * v : kind === 'min' ? Math.min(m[k], v) : kind === 'max' ? Math.max(m[k], v) : m[k] + v;
   return m;
@@ -498,7 +499,7 @@ function makeFight(def, o = {}) {
   for (const u of F.units) if (u.side === 'hero' && modsOf(F, u).firstSoon) { u.next -= (100 / u.spd) * modsOf(F, u).firstSoon; fightBoon(F, u, 'firstSoon'); }          // (Head Start)
   // (polish, 2026-12-23) a common enemy on its own takes its first turn right after your first fighter's. It used to start behind all three, was
   // staggered by the second or third move, and was beaten without ever having done anything: half of such fights had no enemy turn at all
-  if (def.loneSoon && !mods.foeLate) { const E = F.units.filter(u => u.side === 'enemy' && !u.down && !u.off && !u.passive), H = F.units.filter(u => u.side === 'hero' && !u.down).map(u => u.next).sort((a, b) => a - b); if (E.length === 1 && H.length > 1 && E[0].next > H[0] + 0.01) E[0].next = H[0] + 0.01; }
+  if (def.loneSoon && !mods.foeLate) { const E = F.units.filter(u => u.side === 'enemy' && !u.down && !u.off && !u.passive), H = F.units.filter(u => u.side === 'hero' && !u.down).map(u => u.next).sort((a, b) => a - b); if (E.length === 1 && !KITS[E[0].kind].runaway && H.length > 1 && E[0].next > H[0] + 0.01) E[0].next = H[0] + 0.01; }
   if (mods.starMend) for (const u of F.units) if (u.side === 'hero' && !u.down && u.hp < u.hpMax / 2) { const n = Math.ceil(u.hpMax * mods.starMend); u.hp += n; fightEmit(F, 'heal', { unit: u, heal: n }); fightBoon(F, u, 'starMend'); }          // (plan 48, Road Star)
   if (mods.startRegen) { for (const u of F.units) if (u.side === 'hero' && !u.down) fightAfflict(F, u, 'regen', { n: mods.startRegen }); fightBoon(F, null, 'startRegen'); }          // (plan 49, Her Blanket)
   // (plan 44) the time the party spent standing still for the painter: every enemy goes before any of them
@@ -1291,7 +1292,7 @@ function fightOdLand(F, a, b, o) {
     if (o.reaped) fightOd(F, u, 'finisher', G.mark * (o.reaped + (o.reapedGold || 0)), o.reaped);
     if (o.bled) fightOd(F, u, 'tactician', G.status);
     if (o.exposed) fightOd(F, u, 'tactician', G.status);
-    if (o.tempo && o.tempo.unit && o.tempo.unit.side === 'enemy' && ['freeze', 'push', 'slow'].includes(o.tempo.kind)) fightOd(F, u, 'tactician', G.status);
+    if (o.tempo && o.tempo.unit && o.tempo.unit.side === 'enemy' && ['freeze', 'push', 'slow'].includes(o.tempo.kind) && o.tempo.n > 0) fightOd(F, u, 'tactician', G.status);
     if (o.sunder > 0) fightOd(F, u, 'tactician', G.status / 2 * o.sunder, o.sunder);
     const healed = (o.heal > 0 && a.target.side === 'hero' ? [{ unit: a.target, heal: o.heal }] : []).concat(o.heals || []);
     for (const h of healed) if (h.heal > 0) fightOd(F, u, 'healer', Math.min(G.healCap, h.heal / h.unit.hpMax * G.heal));
@@ -2117,7 +2118,7 @@ function fightResolve(F, a, b) {
   const S = F.stats;
   if (attacking) { S.dealt += dmg; if (dmg > S.best) { S.best = dmg; S.bestBy = [a.actor.kind, a.id]; } }
   else { S.taken += dmg; if (g === 'clean' && b.key === 'act') { S.perfect++; fightKindleGain(F, a.target, KINDLE_GUARD); } if (b.key === 'dodge' && (g === 'clean' || g === 'good')) S.dodges++; }
-  if (counter) { S.counters++; S.dealt += counter; S.best = Math.max(S.best, counter); }
+  if (counter) { S.counters++; S.dealt += counter; if (counter > S.best) { S.best = counter; S.bestBy = [partyCounter ? 'party' : a.target.kind, 'counter']; } }
   if (crit) S.crits++;
   a.bi++; a.lastL = b.L;
   if (m.seal) inkSealNext(F, a);          // (plan 44)
@@ -2504,7 +2505,7 @@ function sigOverheal(F, from, to, over, a) {
 function sigHit(F, o, n) {
   if (!o || o.down || n <= 0) return { dmg: 0, killed: false };
   n = Math.max(1, Math.round(n));
-  fightHurt(F, o, n); F.stats.dealt += n; F.stats.best = Math.max(F.stats.best, n);
+  fightHurt(F, o, n); F.stats.dealt += n; if (n > F.stats.best) { F.stats.best = n; F.stats.bestBy = null; }
   return { dmg: n, killed: !!o.down };
 }
 const sigOther = (F, t) => F.living('enemy').filter(q => q !== t && !q.off).sort((p, q) => Math.abs(p.x - t.x) - Math.abs(q.x - t.x) || p.id - q.id)[0] || null;

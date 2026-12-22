@@ -156,7 +156,7 @@ if (typeof withParty === 'function') FIGHTS.kegrunnerAct = withParty(FIGHTS.kegr
     const a = F.phase === 'act' ? F.act : null;
     if (a && a.krHome && F.t >= a.krHome) {
       const u = a.actor, K = krOf(u), n = Math.round(u.hpMax * (KR_BANG + KR_BANG_EACH * K.n)), had = K.n; a.krHome = null; K.n = 0;
-      fightHurt(F, u, n); F.stats.dealt += n; F.stats.counters++; F.stats.best = Math.max(F.stats.best, n); krDaze(F, u); fightEmit(F, 'krHome', { unit: u, dmg: n, kegs: had, by: a.krBy, act: a }); krLight(F, false);
+      fightHurt(F, u, n); F.stats.dealt += n; F.stats.counters++; if (n > F.stats.best) { F.stats.best = n; F.stats.bestBy = a.target ? [a.target.kind, 'counter'] : null; } krDaze(F, u); fightEmit(F, 'krHome', { unit: u, dmg: n, kegs: had, by: a.krBy, act: a }); krLight(F, false);
     }
     if (a && a.krFire && F.t >= a.krFire[0]) { a.krFire = null; krLight(F, true); }
     if (a && a.krSpill && F.t >= a.krSpill) { a.krSpill = null; F.krPowder = { by: a.actor.id, t: F.t }; fightEmit(F, 'krPowder', { unit: a.actor }); }

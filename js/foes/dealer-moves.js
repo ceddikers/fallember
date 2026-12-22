@@ -236,7 +236,7 @@ KITS.dealer = { pickY: 34, topBar: true, name: 'The Dealer', art: 'dealer', boss
     if (k === 'show') {
       const n = b.def.dlPart, how = clean ? 'back' : r.inTime ? 'tie' : 'house';
       if (clean) {
-        const was = u.hp; F.dlQuiet = true; fightHurt(F, u, n); F.dlQuiet = false; const d = was - u.hp; F.stats.dealt += d; F.stats.best = Math.max(F.stats.best, d);
+        const was = u.hp; F.dlQuiet = true; fightHurt(F, u, n); F.dlQuiet = false; const d = was - u.hp; F.stats.dealt += d; if (d > F.stats.best) { F.stats.best = d; F.stats.bestBy = [a.target.kind, 'counter']; }
         if (!u.down && u.stagMax && !u.broken) u.stag = Math.min(u.stagMax - 0.01, u.stag + u.stagMax * DL_STAG / b.def.dlOf);          // (the block itself adds a little more, and that can daze him)
       }
       if (how !== 'tie') { const left = F.dlPot - n, k = left / Math.max(1, F.dlPot); F.dlPot = left; if (left <= 0) F.dlSeat = {}; else for (const i in F.dlSeat) F.dlSeat[i] = Math.round(F.dlSeat[i] * k); }

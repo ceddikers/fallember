@@ -1950,7 +1950,7 @@ const Menu = {
     }
     const fin = (m.blows || [])[(m.blows || []).length - 1] || {};
     const range = dmg === most ? String(dmg) : dmg + '-' + most, each = m.all || m.party || (m.blows || []).some(q => q.healParty || q.ward) ? ' each' : '', heals = (m.blows || []).some(q => q.heal || q.healParty);          // (2026-12-23: said for what it is, js/foresee.js; every heal, ward and blessing used to say 'already whole')
-    uiText(m.pouch ? this.itemSays(m.pouch, u) : fin.ward ? `wards ${range} each` : m.ally || m.party ? (heals ? (dmg ? `heals ${range}` + each : 'Already at full HP') : foreseeGift(m, u)) : dmg ? (u.side === 'enemy' && dmg >= u.hp ? 'beats it if clean' : `clean ${range}` + each) : '', R, Y + 41, { color: HY.gold, align: 'right' });
+    uiText(m.pouch ? this.itemSays(m.pouch, u) : fin.ward ? `wards ${range} each` : m.ally || m.party ? (heals ? (dmg ? `heals ${range}` + each : 'Already at full HP') : foreseeGift(m, u)) : dmg ? (u.side === 'enemy' && u.minHp > 0 && u.hp <= u.minHp ? 'It can\'t fall yet' : u.side === 'enemy' && dmg >= u.hp && (!(u.minHp > 0) || (KITS[u.kind].yields && !KITS[u.kind].holds)) ? 'beats it if clean' : `clean ${range}` + each) : '', R, Y + 41, { color: HY.gold, align: 'right' });
     // a spell's element against it: learned by trying, '?' until then
     if (m.el && u.side === 'enemy') {
       const k = Bank.affOf(u.kind, m.el, F), word = k === 'weak' ? 'WEAK TO ' + m.el.toUpperCase() : k === 'resist' ? 'RESISTS ' + m.el.toUpperCase() : k === 'normal' ? m.el.toUpperCase() + ': NORMAL DAMAGE' : m.el.toUpperCase() + ': ?';

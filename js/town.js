@@ -696,7 +696,7 @@ const Town = {
       head('GET 1');
       item(r.to, y); uiText('have ' + (Bank.items[r.to] || 0), x + tw, y, { color: HY.dim, align: 'right' }); y += 18;
       line();
-      y = uiWrap('Both come from the ' + KITS[A.from].name.replace(/^The /, '') + '. A trade costs no embers and cannot be undone.', x, y, tw, { color: HY.body }) + 8;
+      y = uiWrap((A.from && KITS[A.from] ? 'Both come from the ' + KITS[A.from].name.replace(/^The /, '') : 'Both are found in area 3') + '. A trade costs no embers and cannot be undone.', x, y, tw, { color: HY.body }) + 8;
       // the pieces that ask for what he would get
       const uses = Object.keys(GEAR).filter(id => Bank.knows(id) && (GEAR[id].needs || []).some(n => n[0] === r.to));
       if (uses.length) { head('USED IN'); y += 2; for (const id of uses.slice(0, 7)) { this.pieceName(id, 0, x, y, false); y += 13; } }

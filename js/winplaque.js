@@ -3,6 +3,9 @@
 // banner beside the word, with its name and FIRST WIN the first time, or how many times it has been beaten; across from it, how long
 // the fight took, and whether that is your fastest against it. The times are kept in the save (story.fast), from runs only.
 
+// the same enemy in another form (an older look, half of a pair) is one; the Stranger of area 1 and of area 3 share a name and are two
+const sameFoe = k => k.replace(/(Old|Half)$/, '');
+
 const WinPlaque = {
   F: null, P: null,
   make(F) {
@@ -10,8 +13,8 @@ const WinPlaque = {
     const u = E.slice().sort((a, b) => rank(b) - rank(a))[0]; if (!u || !rank(u) || F.qsAwayEnd || F.nobFake) return;
     const k = u.kind, name = KITS[k].name, run = !!Run.s && !!App.runKind && App.runKind !== 'lesson' && !(typeof YardBoss !== 'undefined' && YardBoss.on), secs = Math.max(1, Math.round(F.t));
     // (this win is only written down as the fight is left: those before it, at home and in this run, and this one)
-    const count = S => Object.keys(S || {}).filter(q => KITS[q] && KITS[q].name === name).reduce((s, q) => s + (S[q].felled || 0), 0), n = run ? count(Bank.seen) + count(Run.s.seen) + 1 : 0;
-    let best = 0; if (run && Bank.story) { const T = Bank.story.fast = Bank.story.fast || {}; best = T[name] || 0; if (!best || secs < best) { T[name] = secs; Bank.save(); } }
+    const id = sameFoe(k), count = S => Object.keys(S || {}).filter(q => KITS[q] && sameFoe(q) === id).reduce((s, q) => s + (S[q].felled || 0), 0), n = run ? count(Bank.seen) + count(Run.s.seen) + 1 : 0;
+    let best = 0; if (run && Bank.story) { const T = Bank.story.fast = Bank.story.fast || {}; best = T[id] || 0; if (!best || secs < best) { T[id] = secs; Bank.save(); } }
     this.P = { k, name, n, secs, best, fast: run && best > 0 && secs < best, rank: rank(u), first: n === 1 && !best };
   },
   clock: s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'),

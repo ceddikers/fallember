@@ -8,11 +8,11 @@ const Trophies = {
   // bosses first, then elites, in the order of the road (one for each name)
   list() {
     const key = Object.keys(Bank.seen || {}).reduce((n, k) => n + 1 + (Bank.seen[k].felled || 0) * 1000, 0); if (this.key === key && this.for === Bank.seen) return this.L;
-    const seen = {}, felled = k => Object.keys(Bank.seen).filter(q => KITS[q] && KITS[q].name === KITS[k].name).reduce((n, q) => n + (Bank.seen[q].felled || 0), 0);
-    const L = bookSorted().filter(k => (KITS[k].boss || ROAD_BOSS[k] || ELITE_KIND[k]) && !seen[KITS[k].name] && (seen[KITS[k].name] = true)).map(k => ({ k, n: felled(k), rank: ROAD_BOSS[k] ? 2 : KITS[k].boss ? 1 : 0 })).filter(q => q.n > 0);
+    const seen = {}, felled = k => Object.keys(Bank.seen).filter(q => KITS[q] && sameFoe(q) === sameFoe(k)).reduce((n, q) => n + (Bank.seen[q].felled || 0), 0);
+    const L = bookSorted().filter(k => (KITS[k].boss || ROAD_BOSS[k] || ELITE_KIND[k]) && !seen[sameFoe(k)] && (seen[sameFoe(k)] = true)).map(k => ({ k, n: felled(k), rank: ROAD_BOSS[k] ? 2 : KITS[k].boss ? 1 : 0 })).filter(q => q.n > 0);
     this.key = key; this.for = Bank.seen; return (this.L = L.filter(q => q.rank).concat(L.filter(q => !q.rank)));
   },
-  recs() { const R = (Bank.story && Bank.story.records) || {}, out = []; if (R.hit) out.push(['Hardest hit', R.hit, R.by && KITS[R.by[0]] ? KITS[R.by[0]].name + (MOVES[R.by[1]] ? ', ' + MOVES[R.by[1]].name : '') : '']); if ((Bank.story || {}).bestRow >= 5) out.push(['Most clean in a row', Bank.story.bestRow, '']); if (R.blocks) out.push(['Most clean blocks in a fight', R.blocks, '']); return out; },
+  recs() { const R = (Bank.story && Bank.story.records) || {}, out = []; if (R.hit) out.push(['Hardest hit', R.hit, R.by && R.by[0] === 'party' ? 'the whole party, counter' : R.by && KITS[R.by[0]] ? KITS[R.by[0]].name + (MOVES[R.by[1]] ? ', ' + MOVES[R.by[1]].name : R.by[1] === 'counter' ? ', counter' : '') : '']); if ((Bank.story || {}).bestRow >= 5) out.push(['Most clean in a row', Bank.story.bestRow, '']); if (R.blocks) out.push(['Most clean blocks in a fight', R.blocks, '']); return out; },
   any() { return this.list().length > 0 || this.recs().length > 0; },
   // as a fight of a run ends
   record(F) {

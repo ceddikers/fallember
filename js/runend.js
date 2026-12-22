@@ -11,7 +11,7 @@ const RunEnd = {
   items() { const H = Run.s.home; return ((H && H.items) || []).slice().sort((a, b) => ITEMS[b[0]].rar - ITEMS[a[0]].rar); },
   dealt: i => 1.25 + i * 0.045,
   end() { return this.dealt(this.items().length) + 0.3; },
-  stats() { const s = Run.s, H = s.home || {}; return [['FIGHTS WON', s.fights || 0], ['BOONS', s.boons.length], ['STOPS', s.at && Run.node(s.at) ? Run.node(s.at).row + 1 : 0], ['EMBERS', H.embers || 0]]; },
+  stats() { const s = Run.s, H = s.home || {}; return [['FIGHTS WON', s.fights || 0], ['BOONS', s.boons.length], ['STOPS', s.n || 0], ['EMBERS', H.embers || 0]]; },
   draw(t) {
     const s = Run.s, won = s.result === 'won', home = s.result === 'home', g = UI.g, open = this.age(), w = UIA.now(), title = won ? 'AREA CLEARED' : home ? 'HOME AGAIN' : 'THE RUN ENDS';
     r2Ground(won ? 'CLEARED' : home ? 'HOME' : 'RUN', open, { wordX: 230, wordY: 70 });

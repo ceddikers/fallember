@@ -58,7 +58,7 @@ const DROPS_OF = {
   shellbeast: ['shellScale', 'tidePlate', 'brineHeart'],
   quickscale: ['quicksilverScale'],          // (plan 30: one, every time it is caught; never from the tables)
 };
-const ELITE_KIND = { golem: true, smith: true };          // (plan 27: the Ember Smith, area 2 act 1's elite)
+const ELITE_KIND = { golem: true, smith: true, pilgrim: true, sweeper: true, ropedman: true, glutton: true, skiffman: true, surveyor: true, diver: true, sleeper: true, onefell: true, twostayed: true };          // (plan 27: the Ember Smith, area 2 act 1's elite)
 
 // The chances, for each enemy defeated. common: [chance, how many]. embers: [least, most]. print: a
 // blueprint the smith doesn't have yet (plan 04, section 6: 1%, 15%, and always from a boss while any is

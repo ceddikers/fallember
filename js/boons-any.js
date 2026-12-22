@@ -130,10 +130,10 @@ const anyFree = (s, id) => anyWho(s).filter(k => !s.boons.includes(id + '@' + k)
   // Empty Bowl: "Take nothing" heals the party
   const rw = RunUI.rows;
   RunUI.rows = function () {
-    const R = rw.apply(this, arguments), s = Run.s;
+    const R = rw.apply(this, arguments), s = Run.s, R0 = this.reward;
     if (this.mode === 'reward' && s && s.boons.includes('emptyBowl') && !this.reward.whoFor && !this.reward.copyFor) {
       const i = R.findIndex(r => r.label === 'Take nothing');
-      if (i >= 0) { const a0 = R[i].act; R[i] = Object.assign({}, R[i], { sub: 'Everyone heals 10%', act: () => { for (const p of runParty(s)) if (p.hp > 0) p.set(Math.min(p.hpMax, p.hp + Math.ceil(p.hpMax * 0.1))); Sfx.play('mend'); a0(); } }); }
+      if (i >= 0) { const a0 = R[i].act; R[i] = Object.assign({}, R[i], { sub: 'Everyone heals 10%', act: () => { R0.sure = true; for (const p of runParty(s)) if (p.hp > 0) p.set(Math.min(p.hpMax, p.hp + Math.ceil(p.hpMax * 0.1))); Sfx.play('mend'); a0(); } }); }
     }
     return R;
   };
@@ -147,7 +147,8 @@ function anyRows(UI) {
   const id = R.whoFor, bp = id === 'blueprint';
   return anyWho(s).map((k, i) => {
     const has = !bp && s.boons.includes(id + '@' + k), nc = bp ? bpCands(s, k).length : 0, ok = bp ? nc > 0 : !has;
-    return { label: KITS[k].name, face: k, ok, sub: bp ? (nc ? `Can copy ${nc} boon${nc > 1 ? 's' : ''}` : 'Nothing to copy') : has ? 'Has it already' : anySub(s, id, k, P[i]),
+    const holds = s.boons.filter((e, j) => (boonWho(e) === k || BOONS[boonId(e)] && BOONS[boonId(e)].who === k) && s.boons.indexOf(e) === j);
+    return { label: KITS[k].name, face: k, ok, holds, sub: bp ? (nc ? `Can copy ${nc} boon${nc > 1 ? 's' : ''}` : 'Nothing to copy') : has ? 'Has it already' : anySub(s, id, k, P[i]),
       act: () => { if (!ok) return UI.no(bp ? 'Nothing to copy' : 'Has it already'); if (bp) { R.copyFor = k; UI.sel = 0; Sfx.play('ui'); return; } R.whoFor = null; R.taken(id + '@' + k); } };
   }).concat([back(() => { R.whoFor = null; })]);
 }
@@ -156,9 +157,9 @@ function anyRows(UI) {
 const ANY_STAT = { str: 'STR', mag: 'MAG', def: 'DEF', res: 'RES', spd: 'SPD', crit: 'CRIT' };
 function anySub(s, id, k, P) {
   const B = ANY_BOONS[id], st = k === 'hero' ? Run.stats() : Run.statsOf(k), pc = x => (x === 'crit' ? '%' : '');
-  if (!B) return `${P.hp} / ${P.hpMax} HP`;
+  if (!B) return '';
   if (B.stat) return Object.keys(B.stat).map(x => `${ANY_STAT[x]} ${st[x] || 0}${pc(x)} > ${(st[x] || 0) + B.stat[x]}${pc(x)}`).join('   ');
-  return `${P.hp} / ${P.hpMax} HP`;
+  return '';          // (2026-12-23: their HP stood here, and stands at the left already)
 }
 
 // ---------------------------------------------------------------- their pictures (js/boonicons.js: 15 x 15, a letter a material)

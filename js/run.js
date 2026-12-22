@@ -704,7 +704,8 @@ const RunUI = {
     if (this.mode === 'reward' && (this.reward.whoFor || this.reward.copyFor)) return anyRows(this);          // (2026-12-15) a general boon taken: who gets it (js/boons-any.js)
     if (this.mode === 'reward') { this.reward.taken = this.reward.taken || (e => { Run.gain(e); const R = this.reward, nx = R.again && R.again(); if (nx && nx.length) { R.again = null; R.boons = nx; this.open('reward'); return; } this.open('map'); }); }
     if (this.mode === 'reward') return this.reward.boons.map(id => ({ boon: id, act: () => { if (boonWho(id) === 'any') { this.reward.whoFor = boonId(id); this.sel = Math.max(0, anyRows(this).findIndex(r => r.ok)); Sfx.play('ui'); return; } Run.gain(id); const R = this.reward, nx = R.again && R.again(); if (nx && nx.length) { R.again = null; R.boons = nx; this.open('reward'); return; } this.open('map'); } }))          // (plan 51: again, a second pick)
-      .concat([{ label: 'Take nothing', act: () => this.open('map') }]);
+      // (polish, 2026-12-23) asked first: one press on the wrong row used to lose the boon
+      .concat([{ label: 'Take nothing', act: () => { const go = () => this.open('map'); if (this.reward.boons.length && !this.reward.sure && App.live && !App.auto) Confirm.ask(this.reward.boons.length > 1 ? 'Leave all of these behind?' : 'Leave this behind?', go); else go(); } }]);
     if (this.mode === 'shop') return this.shop.map(id => ({ boon: id, price: boonPrice(id), ok: Run.owns(id) < boonMaxOf(id),
       act: () => { const p = boonPrice(id); if (s.gold < p) return this.no('Not enough gold'); s.gold -= p; Run.gain(id); Sfx.play('buy'); this.shop = this.shop.filter(b => b !== id); this.sel = clamp(this.sel, 0, Math.max(0, this.shop.length - 1)); this.msg = { text: boonNameOf(id, Run.owns(id)) + ' is yours', t0: App.wall }; } }))
       .concat([{ label: `Heal ${MEND.hp} HP` + ((s.party || []).length ? ' each' : ''), price: MEND.gold, act: () => { const P = runParty(s); if (s.gold < MEND.gold) return this.no('Not enough gold'); if (P.every(p => p.hp >= p.hpMax)) return this.no('Already at full HP'); s.gold -= MEND.gold; for (const p of P) p.set(Math.min(p.hpMax, p.hp + MEND.hp)); Sfx.play('buy'); } }])
@@ -902,7 +903,7 @@ const RunUI = {
     if (this.mode === 'map') this.drawMap(t);
     else if (this.mode === 'pack') this.drawMenu(t);
     else this.drawChoices(t);
-    if (this.tipBoon && Run.s.boons.includes(this.tipBoon)) { const ic = this.icons.find(q => q.id === this.tipBoon); if (ic) r2BoonTip(this.tipBoon, ic.x + 26, ic.y); }
+    if (this.tipBoon && Run.s.boons.includes(this.tipBoon)) { const m = App.mouse || [-9, -9], ic = this.icons.find(q => q.id === this.tipBoon && m[0] >= q.x && m[0] < q.x + 23 && m[1] >= q.y && m[1] < q.y + 23) || this.icons.find(q => q.id === this.tipBoon); if (ic) r2BoonTip(this.tipBoon, ic.x + 26, ic.y); }
     if (this.tipItem && (this.itemHits || []).some(q => q.id === this.tipItem.id)) r2ItemTip(this.tipItem.id, this.tipItem.x, this.tipItem.y + 2);
     r2NotesDraw();
     this.itemHits0 = this.itemHits || []; this.itemHits = [];          // (drawn again next frame; the cursor reads the last frame's)
@@ -1299,7 +1300,7 @@ const RunUI = {
     const gap = rows[0] && rows[0].small ? 2 : 4, total = h.reduce((a, b) => a + b + gap, 0) - gap;
     if (m === 'event' && this.event.road) RoadEv.rowsH = total;          // (so what was said leaves room for the choices)
     const dropRows = m === 'reward' && this.reward.drops && this.reward.drops.length ? Math.ceil(this.reward.drops.length / 4) : 0;
-    const top = m === 'over' ? (rows[0] && rows[0].item ? 130 : 228) : m === 'event' ? (this.event.road ? RoadEv.top() : 150) : m === 'rest' ? 318 - total : m === 'smith' ? 116 : m === 'shop' ? 106 : m === 'well' ? 104 : dropRows ? 116 + dropRows * 12 : 108;
+    const top = m === 'over' ? (rows[0] && rows[0].item ? 130 : 228) : m === 'event' ? (this.event.road ? RoadEv.top() : 150) : m === 'rest' ? 318 - total : m === 'smith' ? 116 : m === 'shop' ? 106 : m === 'well' ? 104 : m === 'reward' && this.reward.whoFor ? 134 : dropRows ? 116 + dropRows * 12 : 108;
     // (2026-12-12) a treasure or reward with long boons ran on under the footer and hid Take nothing: its rows close up to fit
     let gp = gap; const over = m === 'reward' ? top + total - 316 : 0;
     if (over > 0) {
@@ -1347,14 +1348,17 @@ const RunUI = {
       if (!R.plain && pop && !R.popped) { R.popped = true; Sfx.play('ui'); }
       // how the fight went: the presses and guards the run rewards you for mastering
       if (R.keep && BOONS[R.keep]) this.keepLine(R.keep, CX, open - C0 - CL * 0.5);          // (2026-12-13) what the elite's keepsake does
-      else if (st) {
+      else if (R.whoFor) {          // (2026-12-23) before the fight's numbers: after a fight they stood here instead, and nothing on the screen said what was being given. With what it does
+        const B = BOONS[R.whoFor], tw = uiTextW(B.name) + 28, bx = Math.round(CX - tw / 2); boonIconDraw(R.whoFor, bx, 92); uiText(B.name, bx + 28, 107, { color: HY.gold, edge: 'line' });
+        uiText(boonTextOf(R.whoFor, 1), CX, 124, { color: HY.body, edge: 'line', align: 'center' });
+      } else if (st) {
         const parts = [`${st.clean} clean` + (st.row >= 5 ? ` (${st.row} in a row)` : '')].concat(st.crits ? [`${st.crits} crit${st.crits > 1 ? 's' : ''}`] : [], [`${st.perfect} clean blocks`], st.counters ? [`${st.counters} counter${st.counters > 1 ? 's' : ''}`] : [], [`best hit ${st.best}`, st.taken ? `took ${st.taken}` : 'untouched']);
         uiText(parts.join('  ·  '), CX, 96, { color: st.taken ? HY.dim : '#fff2cc', edge: 'line', align: 'center' });
-      } else if (R.whoFor) { const B = BOONS[R.whoFor], tw = uiTextW(B.name) + 30; boonIconDraw(R.whoFor, Math.round(CX - tw / 2), 85); uiText(B.name, Math.round(CX - tw / 2) + 28, 100, { color: HY.gold, edge: 'line' }); }
+      }
       else uiText(R.plain || (R.pact ? 'Pick a boss boon: big power, with a cost' : 'Choose a boon'), CX, 96,          // (2026-12-15) R.plain: no gold line, its own words (shop services, shrine, trader, the start)
  { color: R.pact ? '#ffd27a' : HY.body, edge: 'line', align: 'center' });          // (plan 37)
       // what dropped, each with its gems, dealt in one after another (after the count)
-      if (R.drops && R.drops.length) uiItems(R.drops, CX, 108, { center: true, w: L.W, t: open - C0 - CL });
+      if (R.drops && R.drops.length && !R.whoFor) uiItems(R.drops, CX, 108, { center: true, w: L.W, t: open - C0 - CL });
     } else if (m === 'shop') { if (!(this.hubOn && this.hubOn() && this.sub)) line(`You have ${s.gold} gold`, 88, HY.gold); }
     else if (m === 'well') line('Embers rise from a stone well. Take one gift from it.', 88);          // (v0.84.0)
     else if (m === 'smith') { line('A smith at a roadside forge. Tempers last for this run.', 88); line(`You have ${s.gold} gold`, 100, HY.gold); }
@@ -1452,6 +1456,8 @@ const RunUI = {
     } else if (r.face) {          // (2026-12-15) someone to give a general boon to: their face, their name
       const ty = y + at(x + 40); slab(UI.g, x + 14, ty + 1, 22, 20, 0, '#0a0607'); uiPic(r2Face(r.face, on ? 'ready' : null), x + 15, ty + 1);
       uiText(r.label, x + 44, ty + 14, { color: r.ok === false ? HY.dim : fg }); if (r.sub) uiText(r.sub, x + w - 14, ty + 14, { color: on ? CREAM : HY.dim, align: 'right' });
+      // (2026-12-23) the boons they hold already, so a new one can go where it fits
+      (r.holds || []).slice(0, 9).forEach((id, j) => { const hx = x + 104 + j * 24, hy = y + at(x + 114 + j * 24) + 1; boonIconDraw(boonId(id), hx, hy, { on: this.tipBoon === id }); (this.icons = this.icons || []).push({ id, x: hx, y: hy }); });
     } else {
       uiText(r.label, x + 20, y + at(x + w / 2) + (h < 20 ? 12 : 14), { color: fg });
       if (r.sub) uiText(r.sub, x + w - (r.price ? 70 : 14), y + at(x + w / 2) + (h < 20 ? 12 : 14), { color: on ? CREAM : r.dim || poor ? HY.dim : HY.body, align: 'right' });

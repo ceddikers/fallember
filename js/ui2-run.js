@@ -197,7 +197,7 @@ function r2Boons(x, y, perRow, maxRows) {
     if (boonWho(id)) uiText(r2Initial(boonWho(id)), bx + 1, by + 7, { color: typeof IT_WHO !== 'undefined' && IT_WHO[boonWho(id)] ? IT_WHO[boonWho(id)][1] : '#ffffff', edge: 'line' });
     RunUI.icons.push({ id, x: bx, y: by });
   });
-  if (show.length < seen.length) { const i = show.length, bx = x + (i % perRow) * 24, by = y + Math.floor(i / perRow) * 25; uiText('+' + (seen.length - show.length), bx + 11, by + 15, { color: HY.dim, align: 'center' }); }
+  if (show.length < seen.length) { const i = show.length, bx = x + (i % perRow) * 24, by = y + Math.floor(i / perRow) * 25; uiText('+' + (seen.length - show.length), bx + 11, by + 15, { color: HY.dim, align: 'center' }); const more = seen.slice(0, seen.length - show.length); r2Note(bx, by, 23, 23, 'You also have', more.map(id => boonNameOf(id, Run.owns(id)) + (boonWho(id) ? ' (' + KITS[boonWho(id)].name + ')' : '')).join(', ') + '.'); }
   return seen.length;
 }
 

@@ -503,13 +503,13 @@
               { name: 'A SHEPHERD', text: 'That\'s the quietest night we\'ve had all month.' },
               { say: 'The kids fall asleep on Simon, and he doesn\'t move until morning.' },
             ], gain: '+40 gold  ·  +2 materials' } },
-        { label: 'Sophie grounds the roof', sub: 'Everyone heals 20% of max HP. Sophie is worn out: she starts the next 2 fights with half Focus', fx: s => { RE.weary(s, 'mage'); RE.all(s, 0.2); },
+        { label: 'Sophie grounds the roof', sub: 'Everyone heals 50% of max HP. Sophie is worn out: she starts the next 2 fights with half Focus', fx: s => { RE.weary(s, 'mage'); RE.all(s, 0.5); },
           after: [
             { who: 'mage', mood: 'casting', text: 'If I can get stone over the whole roof...' },
             { say: 'Stone grows up the walls and over the roof. The next bolt hits it and goes straight into the ground.' },
             { who: 'mage', mood: 'flustered', text: 'I need a really long nap.' },
             { name: 'A SHEPHERD', text: 'Sleep here. All of you.' },
-          ], gain: 'Everyone heals 20% of max HP  ·  Sophie: half Focus for 2 fights' },
+          ], gain: 'Everyone heals 50% of max HP  ·  Sophie: half Focus for 2 fights' },
         { label: 'Stay the night with them', sub: 'Everyone heals 30% of max HP', fx: s => RE.all(s, 0.3),
           after: [
             { say: 'Nothing gets through the door. They sleep in a pile with the sheep.' },
@@ -673,13 +673,13 @@
         { who: 'mage', mood: 'determined', text: 'Or I could freeze some stepping stones. Like three of them, in a row.' },
       ],
       choices: [
-        { label: "Sophie freezes stepping stones", sub: "50/50: everyone crosses and +1 material, or everyone loses 15% of max HP", odds: 0.5,
-          win: { fx: s => RE.parts(s, 1),
+        { label: "Sophie freezes stepping stones", sub: "50/50: everyone crosses and +3 materials, or everyone loses 15% of max HP", odds: 0.5,
+          win: { fx: s => RE.parts(s, 3),
             after: [
               { who: 'mage', mood: 'casting', text: "One, two, three!" },
               { say: "Three white stones hiss up out of the river, and everyone gets across dry." },
               { who: 'mage', mood: 'giggle', text: 'I was so sure the middle one would go.' },
-            ], gain: "+1 material" },
+            ], gain: "+3 materials" },
           lose: { fx: s => RE.all(s, -0.15),
             after: [
               { say: "The middle stone melts while they're on it, and everyone burns a foot." },

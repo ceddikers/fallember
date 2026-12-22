@@ -238,11 +238,11 @@
             { who: 'hero', mood: 'neutral', text: 'That was really good, you know.' },
             { who: 'mage', mood: 'flustered', text: 'I know. Don\'t talk to me for a bit.' },
           ], gain: 'Everyone heals 15% of max HP  ·  Sophie: no Focus next fight' },
-        { label: 'Share what\'s left and keep going', sub: 'Everyone loses 10% of max HP', fx: s => RE.all(s, -0.1),
+        { label: 'Share what\'s left and keep going', sub: 'Everyone loses 10% of max HP. Tess and Simon: bond +3', fx: s => { RE.all(s, -0.1); RE.bond(s, 'archer', 'duelist', 3); },
           after: [
             { say: 'Celestia pours it out, one cap each. Simon gives his cap to Tess when he thinks nobody is looking.' },
             { who: 'healer', mood: 'tired', text: 'I saw that.' },
-          ], gain: 'Everyone -10% HP' },
+          ], gain: 'Tess and Simon: bond +3  ·  Everyone -10% HP' },
       ],
     },
   });

@@ -138,6 +138,8 @@ Object.assign(FX_KINDS, {
 
 // ---------------------------------------------------------------- its sounds
 Object.assign(SOUNDS, {
+  // (polish, 2026-12-23) one shove against its horns: feet digging in, the weight meeting it (it asked for a sound that was never made)
+  rmShoveS(S, t) { S.thump(t, { f0: 130, f1: 58, dur: 0.18, gain: 0.32 }); S.burst(t, { dur: 0.05, f: 720, q: 1.4, gain: 0.2 }); S.scrape(t + 0.03, { dur: 0.16, f0: 420, f1: 260, q: 3, gain: 0.05, flutter: 18, peak: 0.3 }); },
   // blade on horn: a hard clack with a ring in it, and a snap of static
   rmClash(S, t) {
     S.burst(t, { dur: 0.03, f: 2600, q: 2, gain: 0.2 });

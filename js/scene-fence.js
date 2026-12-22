@@ -332,7 +332,7 @@ const Fence = Object.assign(Object.create(Painter), {
   // the key goes down: she draws. It comes up: she lets go
   draw1() {
     const G = this.game, t = this.clock(); if (!G || this.phase !== 'cups' || G.st !== 'wait' || t < G.at) return;
-    G.shots.push({ a: t, D: FN_DRAW[G.n] }); G.st = 'draw'; Sfx.play('bowDraw'); if (G.n === 4) { Sfx.play('sixCloth', 0.06); Sfx.play('sixFlick', 0.14); } this.himKeys();
+    G.shots.push({ a: t, D: FN_DRAW[G.n] }); G.st = 'draw'; Sfx.play('draw'); if (G.n === 4) { Sfx.play('sixCloth', 0.06); Sfx.play('sixFlick', 0.14); } this.himKeys();
   },
   letGo(at) {
     const G = this.game; if (!G || this.phase !== 'cups' || G.st !== 'draw') return;
@@ -344,7 +344,7 @@ const Fence = Object.assign(Object.create(Painter), {
     q.to = q.hit ? c : d < 0 ? { x: lerp(m[0], c.x, 0.72), y: 291 } : { x: c.x + 90, y: c.y - 26 };
     if (!q.hit && G.n === 4) q.to = d < 0 ? { x: c.x - 22, y: c.y + 60 } : { x: c.x + 70, y: c.y - 90 };
     q.land = t + q.fly; q.end = q.land;
-    Sfx.play('twang'); if (q.hit) { G.hits++; Sfx.play('sixPing', q.fly); Sfx.play('sixTink', q.fly + 0.5); if (q.clean) Sfx.play('ting', q.fly); } else if (d < 0 && G.n < 4) Sfx.play('sixWood', q.fly); else Sfx.play('whiff', 0.05);
+    Sfx.play('twang'); if (q.hit) { G.hits++; Sfx.play('sixPing', q.fly); Sfx.play('sixTink', q.fly + 0.5); if (q.clean) Sfx.play('ting', q.fly); } else if (d < 0 && G.n < 4) Sfx.play('sixWood', q.fly); else Sfx.play('whoosh', 0.05);
     if (!q.hit && G.n === 4) Sfx.play('sixTink', 0.75);
     q.say = q.hit ? FN_HEARD[G.n] : FN_MISS[G.n]; G.next = q.land + (G.n === 4 ? 1.5 : 1.15); this.himKeys();
   },

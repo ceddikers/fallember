@@ -603,7 +603,7 @@ function drawHud(t) {
         if (u.aso && typeof asoBars === 'function') asoBars(bx, by, BW, u, v, t); else uiBar(bx, by, BW, 5, u.hp / u.hpMax, HY.scarf, v.hpLag / u.hpMax);          // (plan 50) two lives, two bars
         if (Settings.foeHp) uiText(Math.ceil(v.hpLag) + ' / ' + u.hpMax, bx + BW / 2, by - 4, { color: '#e8d8c4', edge: 'line', align: 'center' });          // (v0.86.0) the numbers, if asked for
         if (!u.aso) uiBox(bx + Math.round(BW / 2), by - 1, 1, 7, '#0a0607');          // the half mark: where it changes
-        if (u.stagMax) uiBar(bx, by + 7, Math.round(BW * 0.6), 2, u.broken ? 1 : u.stag / u.stagMax, u.broken ? (blink ? '#fff6dc' : '#ffc860') : HY.hot[2]);
+        if (u.stagMax) { uiBar(bx, by + 7, Math.round(BW * 0.6), 2, u.broken ? 1 : u.stag / u.stagMax, u.broken ? (blink ? '#fff6dc' : '#ffc860') : HY.hot[2]); Tips.add(bx - 2, by + 5, Math.round(BW * 0.6) + 4, 6, u.broken ? 'BROKEN' : 'STAGGER ' + Math.floor(100 * u.stag / u.stagMax) + '%', u.broken ? 'It takes more damage and can\'t dodge.' : 'Fill it to break the enemy. Clean presses, clean blocks and counters fill it.', 'stagger'); }
         if (KITS[u.kind].bar2) KITS[u.kind].bar2(bx, by, BW, u, v, t);          // (plan 64) a boss's own gauge in the stagger's place (the Master's Guard)
         if (u.broken) uiText('BROKEN', bx + BW, by - 4, { color: blink ? '#ffe08c' : '#ffb060', edge: 'line', align: 'right', track: 1 });
         // (v0.30.1) the Marks on it and its status icons, under the stagger gauge
@@ -636,6 +636,7 @@ function drawHud(t) {
         if (u.stagMax) {
           const blink = Math.floor(t * 8) % 2;
           uiBar(x, top + 7, 44, 2, u.broken ? 1 : u.stag / u.stagMax, u.broken ? (blink ? '#fff6dc' : '#ffc860') : HY.hot[2]);
+          Tips.add(x - 2, top + 5, 47, 6, u.broken ? 'BROKEN' : 'STAGGER ' + Math.floor(100 * u.stag / u.stagMax) + '%', u.broken ? 'It takes more damage and can\'t dodge.' : 'Fill it to break the enemy. Clean presses, clean blocks and counters fill it.', 'stagger');
           if (u.broken) uiText('BROKEN', cx, top - 15, { color: blink ? '#ffe08c' : '#ffb060', edge: 'line', align: 'center', track: 1 });
         }
         // Plate (v0.8.3): a small plate and its number beside the gauge; dark and at 0 while broken
@@ -1346,7 +1347,7 @@ function drawStrip(t) {
     for (let j = -1; j <= s; j++) uiBox(x + Math.round(lean * (1 - j / s)) - 1, yy + j, s + 2, 1, '#0a0607');
     g.save(); g.beginPath(); g.moveTo(x + lean, yy); g.lineTo(x + lean + s, yy); g.lineTo(x + s, yy + s); g.lineTo(x, yy + s); g.closePath(); g.clip();
     uiBox(x, yy, s + lean, s, hero ? '#2a1418' : '#453642');          // (polish: a lighter ground under an enemy's face; dark ones could not be told apart)
-    Tips.add(x, yy, s + lean, s, u.name, i === 0 ? 'Their turn now' : hero ? 'Party. ' + u.hp + ' / ' + u.hpMax + ' HP' : u.broken ? 'Enemy. Staggered: it takes more damage' : 'Enemy. HP ' + Math.ceil(100 * u.hp / u.hpMax) + '%');
+    Tips.add(x, yy, s + lean, s, u.name, i === 0 ? 'Their turn now' : hero ? 'Party. ' + u.hp + ' / ' + u.hpMax + ' HP' : u.broken ? 'Enemy. Broken: it takes more damage' : 'Enemy. HP ' + Math.ceil(100 * u.hp / u.hpMax) + '%');
     if (u.dlStrip) dlStripDraw(x + Math.round(lean / 2), yy, s); else Portraits.draw(u, x + Math.round(lean / 2), yy, s);          // (plan 56, the Dealer) the Showdown's own card
     // the flash on landing: the card goes white twice, then keeps a slow glow
     if (mine && fq >= 0 && fq < 0.34 && Math.floor(fq * 12) % 2 === 0) { g.globalAlpha = 0.8; uiBox(x, yy, s + lean, s, '#fff6dc'); g.globalAlpha = 1; }

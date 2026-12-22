@@ -79,7 +79,7 @@ if (typeof View !== 'undefined' && typeof SigFx !== 'undefined') {
       const h = V.of(from), b = c(), T = 0.46, go = t + 0.1, L = go + T, X = clamp((h ? h.x : from.x) + 4, b.x - 96, b.x - 62), Y = u.y - 26;          // (from where he cut, or near it: never so far off that it falls short)
       Fx.kind('nwSword', { x: X, y: Y, a0: -205, a1: Math.atan2(b.y - Y, Math.max(30, b.x - X)) / D2R, T, fy: u.y + 4, floor: true, life: T + 0.54, t0: go, seed: sd });
       Fx.kind('nwCut', { x: b.x, y: b.y, r: 46, an: 14, hitBehind: true, life: 0.34, t0: L, seed: sd }); Fx.kind('sgShards', { x: b.x + 14, y: u.y - 2, floorY: u.y + 3, n: 14, speed: 120, tones: ['#1a1620', '#3a3444', '#6a6074', '#a89cb0', '#e8e0ea'], life: 0.8, t0: L, seed: sd + 1 });
-      lit(b.x, b.y, L); V.shake = { t0: L, amp: 6, dir: 1, len: 0.3 }; Sfx.play('nobBig', d(0.1)); Sfx.play('hitClean', d(0.1 + T)); V.num(u, null, 0, 'ONE MORE', 'word', L + 0.05); this.struck(V, e, L, from, 'good', 1); return;
+      lit(b.x, b.y, L); V.shake = { t0: L, amp: 6, dir: 1, len: 0.3 }; Sfx.play('nobSwing', d(0.3)); Sfx.play('hitClean', d(0.1 + T)); V.num(u, null, 0, 'ONE MORE', 'word', L + 0.05); this.struck(V, e, L, from, 'good', 1); return;
     }
     if (e.id === 'nobWrite') { const v = V.of(u); if (v) { v.nwBook = t; v.nwEl = e.el; } Sfx.play('nobPage', d(0.1)); return; }
     if (e.id === 'nobRead') {
@@ -94,10 +94,10 @@ if (typeof View !== 'undefined' && typeof SigFx !== 'undefined') {
     }
     if (e.id === 'nobBack') {
       const b = c(), life = 0.78, k1 = 0.2, k2 = 0.62, go = t + 0.02, L = go + life * (k2 + (1 - k2) * 0.36);
-      Fx.kind('nwArrow', { x: b.x, y: b.y, k1, k2, life, t0: go, seed: sd }); Fx.kind('nwCut', { x: b.x, y: b.y, r: 30, an: -8, hitBehind: true, life: 0.28, t0: L, seed: sd }); lit(b.x, b.y, L); Sfx.play('whoosh', d(0.02)); Sfx.play('nobFlick', d(life * k2)); Sfx.play('hitClean', d(L - t)); V.num(u, null, 0, 'RETURN TO SENDER', 'word', L + 0.05); this.struck(V, e, L, from, 'good', -1); return;
+      Fx.kind('nwArrow', { x: b.x, y: b.y, k1, k2, life, t0: go, seed: sd }); Fx.kind('nwCut', { x: b.x, y: b.y, r: 30, an: -8, hitBehind: true, life: 0.28, t0: L, seed: sd }); lit(b.x, b.y, L); Sfx.play('whoosh', d(0.02)); Sfx.play('nobFlickS', d(life * k2)); Sfx.play('hitClean', d(L - t)); V.num(u, null, 0, 'RETURN TO SENDER', 'word', L + 0.05); this.struck(V, e, L, from, 'good', -1); return;
     }
     if (e.id === 'nobGo') {
-      const p = this.feet(V, u), o = { x: p.x, y: p.y + 2, life: 0.7, t0: t + 0.06, seed: sd }; Fx.kind('nwRing', Object.assign({ floor: true }, o)); Fx.kind('nwRing', o); this.light(V, p.x, p.y - 20, 46, [190, 210, 255], 0.3, t + 0.1, 0.5); Sfx.play('nobRing', d(0.06)); Sfx.play('turnUp', d(0.5)); V.num(u, null, 0, 'GO ON, THEN', 'word', t + 0.3); return;
+      const p = this.feet(V, u), o = { x: p.x, y: p.y + 2, life: 0.7, t0: t + 0.06, seed: sd }; Fx.kind('nwRing', Object.assign({ floor: true }, o)); Fx.kind('nwRing', o); this.light(V, p.x, p.y - 20, 46, [190, 210, 255], 0.3, t + 0.1, 0.5); Sfx.play('nobTouch', d(0.06)); Sfx.play('turnUp', d(0.5)); V.num(u, null, 0, 'GO ON, THEN', 'word', t + 0.3); return;
     }
     return sig0.call(this, V, e);
   };

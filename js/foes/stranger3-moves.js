@@ -436,7 +436,7 @@ function cwAskWho(F) {
 const CW_TB = {
   sleep: (ride) => ({ input: 'guard', wt: 5, str: 0, mag: 0.32, wind: -0.6, body: true, shock: true, inflict: { id: 'smother', n: ride ? 2 : 3 }, sfx: 'cwHush',
     keys: [[-0.6, 'clOpen', 0.3, 'out'], [0, 'askHand', 0.1, 'in'], [0.3, 'askHandF', 0.3, 'out']] }),
-  swap: () => ({ input: 'guard', wt: 5, str: 0.3, mag: 0, wind: -0.52, body: true, shock: true, sfx: 'cwCall',
+  swap: () => ({ input: 'guard', wt: 5, str: 0.3, mag: 0, wind: -0.52, body: true, shock: true, sfx: 'cwCallS',
     keys: [[-0.52, 'clOpen', 0.26, 'out'], [0, 'clBeckon', 0.1, 'in'], [0.3, 'clBeckonF', 0.3, 'out']] }),
   ask: () => ({ input: 'auto', wt: 0, str: 0, mag: 0, keys: [[-0.9, 'askOpen', 0.5, 'out'], [0, 'askHand', 0.1, 'in'], [0.4, 'askHandF', 0.4, 'out']] }),
   keep: () => ({ input: 'auto', wt: 0, str: 0, mag: 0, keys: [[-0.6, 'bkCup2', 0.3, 'out'], [0, 'bkShut', 0.1, 'in'], [0.3, 'bkShutF', 0.3, 'out']] }),

@@ -49,7 +49,7 @@ const TK = {
     g.fillStyle = HOT[3]; g.fillRect(x + 8, y + 5, 2, 16); g.fillStyle = '#3a1a16'; g.fillRect(x, y + 26, w - 8, 1);
     uiEmber(x + 20, y + 13, HOT[2]);
     uiText('EMBERS', x + 28, y + 17, { color: HY.dim });
-    drawT(g, T, x + w - 10 - T.tw, y + 6);
+    drawT(g, T, x + w - 10 - T.tw, y + 4);
   },
   // the footer: what the choice does in plain words (two lines when it is long), and the keys as buttons.
   // pairs: [[KEY, what]] as uiKeys took them; deny: when a choice was refused (the words shake)

@@ -978,6 +978,7 @@ function fightStart(F, actor, moveId, target) {
     // says which: F.firstTry) gets wider timing windows (FIRST_K)
     first: actor.side === 'hero' && moveId !== 'useItem' && moveId !== 'brace' && moveId !== 'whistle' && !!(F.firstTry && F.firstTry(actor.kind, moveId)),
   };
+  if (actor.side === 'enemy' && typeof foeRhythm === 'function') foeRhythm(F, a);          // (js/foerhythm.js: the waits between its hits are not the same every time)
   actor.primed = 0;
   if (a.paid) { actor.paid = 0; fightBoon(F, actor, 'payback'); }
   if (actor.side === 'hero') upStart(F, a);          // (plan 70)

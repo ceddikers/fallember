@@ -7,10 +7,38 @@
 <style>
   html, body { margin: 0; height: 100%; background: #05040a; overflow: hidden; }
   canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; outline: none; }
+  /* the loading screen (polish, 2026-12-23): the whole game is one long list of files, and until the last was in the page was plain black */
+  #load { position: fixed; inset: 0; background: #05040a; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; transition: opacity .5s; z-index: 5; }
+  #load.off { opacity: 0; }
+  #load .fire { width: 96px; height: 132px; overflow: hidden; margin-top: -40px; }
+  #load .fire canvas { display: block; width: 768px; height: 132px; animation: burn .8s steps(8) infinite; will-change: transform; }
+  #load .bar { width: 240px; height: 6px; background: #1c1210; margin-top: 14px; transform: skewX(-24deg); overflow: hidden; }
+  #load .bar i { display: block; height: 100%; background: linear-gradient(90deg, #8a2410, #e0641c 60%, #ffd27a); transform-origin: 0 0; transform: scaleX(0); transition: transform .4s cubic-bezier(.2,.7,.3,1); }
+  #load p { color: #f4e6cc; font: 15px Consolas, Menlo, monospace; height: 20px; margin: 22px 0 0; }
+  @keyframes burn { to { transform: translateX(-768px); } }
 </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%237a1c10' d='M8 0h1v2h1v2h1v1h1v2h1v2h1v4h-1v2h-2v1H5v-1H3v-2H2V9h1V7h1V5h1v1h1V4h1V2h1z'/%3E%3Cpath fill='%23e0641c' d='M8 3h1v2h1v2h1v2h1v4h-1v1H5v-1H4V9h1V7h1v1h1V6h1z'/%3E%3Cpath fill='%23ffb648' d='M8 7h1v2h1v4H9v1H7v-1H6v-3h1V9h1z'/%3E%3Cpath fill='%23fff2cc' d='M8 11h1v2H7v-1h1z'/%3E%3C/svg%3E">
 </head>
 <body>
 <canvas id="game" tabindex="0" aria-label="Game"></canvas>
+<div id="load" data-kb="41224" role="progressbar" aria-label="Loading"><div class="fire"><canvas width="256" height="44"></canvas></div><div class="bar"><i></i></div><p></p></div>
+<script>
+(function () {
+  var L = document.getElementById('load'), g = L.querySelector('canvas').getContext('2d'), bar = L.querySelector('i'), P = Math.PI * 2, N = 8, C = [['#7a1c10', 1, 1], ['#b83a14', .84, .96], ['#f0781e', .64, .82], ['#ffc25a', .42, .6], ['#fff2cc', .2, .38]];
+  // eight pictures of one flame, one body that leans as it burns and breaks up at the top; the row of them slides by in steps
+  for (var f = 0; f < N; f++) for (var j = 0; j < 36; j++) {
+    var k = j / 36, a = P * f / N, half = (k < .2 ? .66 + k * 1.7 : Math.pow(1 - (k - .2) / .8, 1.15)) * 11 + Math.sin(a * 3 + j * .9) * k * 1.6, x = f * 32 + 16 + (Math.sin(a - k * 4.4) * 3.6 + Math.sin(a * 2 - k * 9.5) * 1.4) * k;
+    for (var c = 0; c < 5; c++) { if (k > C[c][2]) continue; var w = half * C[c][1] * (c > 1 ? 1 - Math.pow(k / C[c][2], 3) * .7 : 1); if (w < .5) continue; g.fillStyle = C[c][0]; g.fillRect(Math.round(x - w), 43 - j, Math.max(1, Math.round(w * 2)), 1); }
+    if (j < 3) { var u = (f / N + j / 3) % 1, s = u < .5 ? 2 : 1; g.fillStyle = u < .4 ? '#f0781e' : '#b83a14'; g.fillRect(Math.round(f * 32 + 16 + Math.sin(a + j * 2) * 4), Math.round(9 - u * 9), s, s + 1); }
+  }
+  // how much of it is in: by size where the browser says, else by count
+  var kb = +L.dataset.kb || 1, n = 0, got = 0, all = 700, show = function () { bar.style.transform = 'scaleX(' + Math.min(1, Math.max(got / kb, got ? 0 : n / all)).toFixed(3) + ')'; };
+  try { new PerformanceObserver(function (q) { q.getEntries().forEach(function (e) { if (/\.js(\?|$)/.test(e.name)) { n++; got += (e.decodedBodySize || 0) / 1024; } }); show(); }).observe({ type: 'resource', buffered: true }); } catch (e) { /* the flame alone */ }
+  var bad = false;
+  addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT' && !bad) { bad = true; L.querySelector('p').textContent = "Part of the game didn't load. Refresh the page to try again."; } }, true);
+  addEventListener('load', function () { if (bad) return; bar.style.transform = 'scaleX(1)'; setTimeout(function () { L.className = 'off'; setTimeout(function () { L.remove(); }, 600); }, 120); });
+})();
+</script>
 <script src="js/core.js?v=0.88.2"></script>
 <script src="js/pix.js?v=0.88.2"></script>
 <script src="js/gc/hunter.js?v=0.88.2"></script>

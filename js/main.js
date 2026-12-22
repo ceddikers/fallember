@@ -705,7 +705,7 @@ function drawHud(t) {
   const ks = View.kinSay;
   // (plan 18, stranger) what an enemy says out loud: over it, in its colour, for a while (View.sayLines)
   if (typeof inkBenchDraw === 'function') inkBenchDraw(View, t);          // (plan 44) the Seal's blow to the bench
-  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const p = View.toUI(View.of(s.u).x, s.u.y - (ART[artOf(s.u.kind)].tall || 60) - 8), sy = s.under || (p.y > 100 && p.y < 172) ? (s.plain || s.under ? Math.min(AH - 46, View.toUI(View.of(s.u).x, s.u.y + 12).y) : 174) : p.y;          /* (2026-12-12: her Echo's line goes under her feet; at 174 it ran across her face) */ const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6, up = View.sayLines.slice(0, View.sayLines.indexOf(s)).filter(o => o.u === s.u && t >= o.t0 && t < o.t0 + o.life).length; /* (2026-12-13: two at once stand one over the other, they were printed on the same spot) */ uiText(q, Math.max(hw, Math.min(AW - hw, p.x)), sy - up * 11, { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
+  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const p = View.toUI(View.of(s.u).x, s.u.y - (ART[artOf(s.u.kind)].tall || 60) - 8), sy = s.under || (p.y > 100 && p.y < 172) ? (s.plain || s.under ? Math.min(AH - 46, View.toUI(View.of(s.u).x, s.u.y + 12).y) : 174) : p.y;          /* (2026-12-12: her Echo's line goes under her feet; at 174 it ran across her face) */ const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6, up = View.sayLines.slice(0, View.sayLines.indexOf(s)).filter(o => o.u === s.u && t >= o.t0 && t < o.t0 + o.life).length; /* (2026-12-13: two at once stand one over the other, they were printed on the same spot) */ uiText(q, Math.max(Menu.mode && !F.over && sy > 140 ? 196 + hw : hw, Math.min(AW - hw, p.x)), sy - up * 11, { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
   if (ks && t >= ks.t0 && t < ks.t0 + 2.2) { const p = View.toUI(View.of(ks.u).x, ks.u.y - (KIN_WORD[ks.u.kind] && KIN_WORD[ks.u.kind].cut ? 37 : 40)), T = KINDLE[ks.u.kind].tones; uiText('"' + ks.text + '"', p.x, p.y, { color: T[1], edge: 'line', align: 'center' }); }
   lowHpEdge(t);
   if (Menu.mode && !F.over) Menu.draw(t);
@@ -2311,7 +2311,7 @@ const Glossary = {
       if (on) uiRow(X + 26 - Math.round(3 * uiBack(ps, 0.09)), ry - 9, 150, 12, true, w, { sweep: uiEase(ps, 0.12) });
       glossIcon(r.e.icon, X + 40, ry - 3);
       uiText(r.e.name, X + 50, ry, { color: on ? '#ffffff' : HY.body });
-      { const fk = glossFreshKey(r.e); if (Fresh.is(fk)) Fresh.draw(X + 174, ry); if (on) Fresh.look(fk); }          // (v0.86.0) new since the last look
+      { const fk = glossFreshKey(r.e); if (Fresh.is(fk)) { if (uiTextW(r.e.name) > 96) uiBox(X + 171, ry - 5, 3, 3, '#ffb84a'); else Fresh.draw(X + 174, ry); } if (on) Fresh.look(fk); }          // (v0.86.0) new since the last look (2026-12-23: a long name gets the tabs' dot, the tag covered its end)
     }
     // (v0.83.0) small ember arrows where the list goes on past the panel
     const arrow = (ax, ay, d) => { for (let i = 0; i < 3; i++) uiBox(ax - i, ay + (d > 0 ? -i : i), 1 + 2 * i, 1, HY.hot[2]); };

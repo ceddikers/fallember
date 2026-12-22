@@ -133,8 +133,8 @@ NEW_WEAPONS.seamcutter = { name: 'Seamcutter', slot: 'weapon', who: 'duelist', r
 // found whole, like the others (their rules: js/engine.js sigAfter; their moments on screen: js/sigfx.js)
 Object.assign(NEW_WEAPONS, {
   stormLens:   { name: 'Stormglass Lens', slot: 'weapon', who: 'mage', rar: 4, relic: true, stat: { mag: 26, crit: 6 },
-    fx: { lensBreak: 0.33 }, text: 'When one of her spells breaks an enemy, lightning jumps to every other enemy and fills its stagger bar by a third.',
-    fx5: { lensBreak: 0.5 }, text5: 'When one of her spells breaks an enemy, lightning jumps to every other enemy and fills its stagger bar by half.', embers: 200 },
+    fx: { lensBreak: 0.33 }, text: 'When one of her spells breaks an enemy, lightning fills every other enemy\'s stagger bar by a third. If it is alone, its next bar starts a third full.',
+    fx5: { lensBreak: 0.5 }, text5: 'When one of her spells breaks an enemy, lightning fills every other enemy\'s stagger bar by half. If it is alone, its next bar starts half full.', embers: 200 },
   wyrmchain:   { name: 'Wyrmchain Foil', slot: 'weapon', who: 'duelist', rar: 4, relic: true, stat: { str: 26, crit: 8 },
     fx: { chainThird: 1 }, text: 'Every third clean hit in one of his attacks strikes another enemy too, just as hard. A lone enemy gets hit twice.',
     fx5: { chainThird: 1.5 }, text5: 'Every third clean hit in one of his attacks strikes another enemy too, for 50% more. A lone enemy gets hit twice.', embers: 200 },

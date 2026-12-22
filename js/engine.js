@@ -2058,7 +2058,8 @@ function fightResolve(F, a, b) {
     left = Math.round(left * F.mods.bankShot);
     if (o && left > 0) { const r = sigHit(F, o, left); fightBoon(F, a.actor, 'bankShot'); fightEmit(F, 'boonHit', { unit: o, from: a.target, dmg: r.dmg, kind: 'bank' }); }
   }
-  if (counter) { fightHurt(F, a.actor, counter); a.actor.countered = (a.actor.countered || 0) + 1; if (M.counterAll) for (const o of F.living('enemy')) if (o !== a.actor && !o.off) { const r = sigHit(F, o, (partyCounter ? partyCounter[0].dmg : counter) * M.counterAll); fightEmit(F, 'boonHit', { unit: o, from: a.actor, dmg: r.dmg, kind: 'round' }); fightBoonOnce(F, a, b.struckU, 'counterAll'); } }          // (plan 45, the Crescent Edge)
+  if (counter) { fightHurt(F, a.actor, counter); a.actor.countered = (a.actor.countered || 0) + 1; if (M.counterAll) for (const o of F.living('enemy')) if (o !== a.actor && !o.off) { const r = sigHit(F, o, (partyCounter ? partyCounter[0].dmg : counter) * M.counterAll); fightEmit(F, 'boonHit', { unit: o, from: a.actor, dmg: r.dmg, kind: 'round' }); fightBoonOnce(F, a, b.struckU, 'counterAll'); }
+    if (M.counterAll && !a.actor.down && !F.living('enemy').some(o => o !== a.actor && !o.off)) { const r = sigHit(F, a.actor, (partyCounter ? partyCounter[0].dmg : counter) * M.counterAll / 2); fightEmit(F, 'boonHit', { unit: a.actor, from: a.actor, dmg: r.dmg, kind: 'round' }); fightBoonOnce(F, a, b.struckU, 'counterAll'); } }          // (plan 45, the Crescent Edge; 2026-12-23: alone, the enemy takes the edge again, at half that)
   if (shatter) { fightHurt(F, a.actor, shatter); F.stats.dealt += shatter; }
   if (thorn) { fightHurt(F, a.actor, thorn); F.stats.dealt += thorn; }
   if (zap) { fightHurt(F, a.actor, zap); F.stats.dealt += zap; }
@@ -2394,8 +2395,9 @@ function fightNextTurn(F) {
   if (u.open) { u.open = false; fightPlates(u); fightEmit(F, 'shut', { unit: u }); }   // its lifted plates close as its turn comes
   if (u.broken) {
     // the turn after: it gets up, the gauge empty, and acts
-    u.broken = false; u.stag = 0;
+    u.broken = false; u.stag = 0; const keep = u.stagKeep || 0; u.stagKeep = 0;
     u.stagMax0 = u.stagMax0 || u.stagMax; u.dazes = (u.dazes || 0) + 1; u.stagMax = Math.round(u.stagMax0 * (1 + STAG_GROW * u.dazes));          // (v0.87.4) harder each time
+    if (keep) u.stag = Math.round(u.stagMax * keep);          // (Stormglass Lens, an enemy on its own)
     if (KITS[u.kind].grounded) u.grounded = KITS[u.kind].grounded;          // (plan 16, Thing on the Roof) it gets up on the floor
     fightEmit(F, 'recover', { unit: u });
   }
@@ -2603,6 +2605,7 @@ function sigAfter(F, a, b, c) {
         const br = o.stag >= o.stagMax; if (br) { o.broken = true; o.skip = true; o.stance = null; inkBroken(F, o); }
         hits.push({ unit: o, broke: br });
       }
+      if (!hits.length && !c.broke.down && !F.living('enemy').some(o => o !== c.broke)) { c.broke.stagKeep = M.lensBreak; hits.push({ unit: c.broke, broke: false, self: true }); }          // (2026-12-23) alone: its next bar starts part full
       if (hits.length) send({ id: 'lens', unit: c.broke, from: u, hits });
     }
     // (relic: Hunter's Hourglass) a knockout, and the next turn comes at once

@@ -810,8 +810,8 @@ const ShrineAfterScene = Object.assign(Object.create(SceneA), {
   SCRIPT: [
     // (2026-12-14) the Hunter's scar (the nest, area 2): "At the shrine. I was there." Nobody had said it at the shrine
     { id: 'eye', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: 'Did you see the huge one? You got her right across the eye, and she just flew off!' },
-    { id: 'saw', who: 'hero', mood: 'half', text: "Yeah. I thought she'd come back round." },
-    { id: 'thanks', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: "So did I. Thanks for helping me. Where are you headed?" },
+    { id: 'saw', who: 'hero', mood: 'half', text: '...I saw.' },
+    { id: 'thanks', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: 'Oh. Right. Thanks for helping me! Where are you headed?' },
     { id: 'up', who: 'hero', mood: 'neutral', text: 'Up the road. All the way to the top.' },
     { id: 'top', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: "You mean up to the hole?" },
     { id: 'yeah', who: 'hero', mood: 'neutral', text: 'Yeah.' },

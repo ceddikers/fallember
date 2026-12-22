@@ -1,5 +1,5 @@
 'use strict';
-// Made by tools/vfxrefs.js (2026-12-13): the references the VFX generator draws on, 1588 in all.
+// Made by tools/vfxrefs.js (2026-12-13): the references the VFX generator draws on, 1586 in all.
 // kind: fx (an effect in the game, reusable by name), sheet (a sprite-library picture sheet), libcode (sprite-library effect
 // code), picture (a reference picture in docs/look). tags: the generator parts each is like, its element, whose it is.
 const VG_REFS = [
@@ -806,7 +806,6 @@ const VG_REFS = [
   {"id":"epStaveF","kind":"fx","file":"js/foes/stranger2-epic.js","line":325,"tags":["vgLines","foe"],"note":"five lines of light from his mouth across the hall, rippling, fading from his end at the last"},
   {"id":"epNoteRingF","kind":"fx","file":"js/foes/stranger2-epic.js","line":336,"tags":["vgBits","vgRing","lantern","foe"],"note":"a ring of small notes bursting out where a note lands"},
   {"id":"epSnapF","kind":"fx","file":"js/foes/stranger2-epic.js","line":375,"tags":["vgShatter","vgAura","foe"],"note":"the thread breaking: two whipping ends flying back toward each side"},
-  {"id":"vgCueF","kind":"fx","file":"js/foes/stranger2-fx.js","line":213,"tags":["foe"],"note":""},
   {"id":"vgCensF","kind":"fx","file":"js/foes/stranger2-fx.js","line":226,"tags":["vgDash","vgLantern","lantern","foe"],"note":"---------------------------------------------------------------- effects the lantern on its chain (Censer), drawn in front of him (behind him it is drawBack's), with its trail"},
   {"id":"vgShaftF","kind":"fx","file":"js/foes/stranger2-fx.js","line":236,"tags":["vgShaft","foe"],"note":""},
   {"id":"vgThreadF","kind":"fx","file":"js/foes/stranger2-fx.js","line":257,"tags":["vgShot","wind","gold","foe"],"note":"his light thrown up to the window (Window Light's lift): a gold thread running up"},
@@ -840,7 +839,6 @@ const VG_REFS = [
   {"id":"vgWheelF","kind":"fx","file":"js/foes/stranger2-fx.js","line":1076,"tags":["foe"],"note":""},
   {"id":"vgCometF","kind":"fx","file":"js/foes/stranger2-fx.js","line":1104,"tags":["vgShot","vgDash","vgLantern","lantern","foe"],"note":"a lantern thrown down off the wheel at one of them: a curving dive, a trail in a soul's colour"},
   {"id":"vgHeartF","kind":"fx","file":"js/foes/stranger2-fx.js","line":1113,"tags":["vgBits","vgDusk","fire","foe"],"note":"a fighter's own ember, glowing in their chest in the dark"},
-  {"id":"vgCloseRingF","kind":"fx","file":"js/foes/stranger2-fx.js","line":1118,"tags":["vgRing","vgDusk","foe"],"note":"the ring of light closing on whoever he will step out beside next (the cue in the dark)"},
   {"id":"vgBlinkF","kind":"fx","file":"js/foes/stranger2-fx.js","line":1123,"tags":["vgBits","vgShot","vgDash","vgDusk","storm","foe"],"note":"where he steps out of the dark: a slit of light opening and shutting, sparks thrown off it"},
   {"id":"vgChargeF","kind":"fx","file":"js/foes/stranger2-fx.js","line":1136,"tags":["vgBits","vgShaft","vgWisp","foe"],"note":"the staff charging, held level at their side: motes drawn in along it, a knot of light at its head that grows and shivers, the shaft lit from inside"},
   {"id":"vgPushF","kind":"fx","file":"js/foes/stranger2-fx.js","line":1150,"tags":["vgBeam","foe"],"note":"the push: a wedge of light driven off the staff's head through them, streaks running ahead of it"},

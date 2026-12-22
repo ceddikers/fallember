@@ -205,21 +205,8 @@ function vgNotePx(q, x, y, a = 1, s = 1, T = KS_GLOW) {
   N(1, -1, T[1]); N(1, -2, T[2]); N(1, -3, T[2]); N(1, -4, T[1]); N(2, -4, T[1]); N(3, -3, T[2]);
 }
 
-// ---------------------------------------------------------------- the beat cue: a gold ring closing on whoever is next
-// Every party-wide move: each fighter's hit is shown 0.9 s ahead by a ring on the floor round them, closing, still for its
-// last quarter second; a small gold cross on them as it lands.
-const VG_CUE = 0.9;
-FX_FLOOR.add('vgCueF');
-FX_KINDS.vgCueF = function (q, e) {
-  const { x, y } = e, k = clamp(e.k / 0.72, 0, 1), r = lerp(22, 9, smooth(k)), n = Math.round(r * 6), a = 0.35 + 0.6 * e.k;
-  for (let i = 0; i < n; i++) { const an = i / n * TAU; const cx = x + Math.cos(an) * r, cy = y + Math.sin(an) * r * 0.36; vgPx(q, cx, cy + 1, '#140c04', a * 0.6); vgPx(q, cx, cy, e.k > 0.85 ? '#ffffff' : i % 3 ? '#ffd98a' : '#fff4cc', a); }
-};
-function vgCue(a, t, lead = VG_CUE, only) {
-  for (const b of a.blows) {
-    if (b.grade || !b.tgt || b.tgt.down || (only && !only(b)) || t < b.L - lead || t >= b.L + 0.02) continue;
-    Fx.kind('vgCueF', { x: Math.round(b.tgt.x), y: Math.round(b.tgt.y), k: clamp((t - (b.L - lead)) / lead, 0, 1), t0: t, life: 1 / 30 });
-  }
-}
+// (2026-12-22, the user: the ring that closed on whoever was next is gone from both his fights. Who gets hit is marked by the
+// game's own arrows and red ring; when it lands is the player's to read, from the move itself.)
 
 // ---------------------------------------------------------------- effects
 // the lantern on its chain (Censer), drawn in front of him (behind him it is drawBack's), with its trail
@@ -503,7 +490,6 @@ function vgCensPath(a) {
 VG_PLACE.vgCenser = function (V, a, t, v, p) { const W = vgCensPath(a); if (W) vgWalkTo(v, p, t, W.K, W.Ky); };
 VG_AFTER.vgCenser = function (V, a, t, v, p) {
   const C = a.vgC; if (!C) return;
-  vgCue(a, t);
   if (t < C.ws - 0.05 || t > C.end + 0.05) { v.vgCens = null; return; }
   // the chain from his raised crook; the lantern round him on it, and its trail
   p.lean += Math.cos(vgCsTh(C, t)) * 4; p.tip += Math.sin(vgCsTh(C, t)) * 5;
@@ -595,7 +581,6 @@ VG_FX.vgKind = function (V, a, t, due, dir) {
   if (b1 && due('touch', b1.L)) { const P = vgMid(V, tg); vgStrike(V, tg, b1.L, { s: 0.7, T: ['#ffffff', '#c8c8f0', '#6a6ab0'] }); V.lights.push({ x: P.x, y: P.y, r: 40, col: [200, 200, 255], a: 0.3, t0: b1.L, life: 0.4 }); }
 };
 // ---- Verse
-VG_AFTER.vgVerse = function (V, a, t) { vgCue(a, t); };
 VG_FX.vgVerse = function (V, a, t, due, dir) {
   const av = vgTv(V, a.actor);
   if (due('sing', a.t0 + 0.9)) Sfx.play('vgSing', a.t0 + 0.9 - t);
@@ -606,7 +591,6 @@ VG_FX.vgVerse = function (V, a, t, due, dir) {
   });
 };
 // ---- The Vigil
-VG_AFTER.vgVigil = function (V, a, t) { vgCue(a, t); };
 VG_FX.vgVigil = function (V, a, t, due, dir) {
   const W = a.vgVig; if (!W) return;
   if (due('hush', W.dark)) Sfx.play('vgVigilHush', W.dark - t);
@@ -642,7 +626,6 @@ VG_FX.vgKeep = function (V, a, t, due, dir) {
   if (due('hit', b.L)) { const P = vgMid(V, b.tgt || a.target); vgStrike(V, b.tgt || a.target, b.L, { s: 0.9 }); V.lights.push({ x: P.x, y: P.y, r: 50, col: KS_LIGHT, a: 0.45, t0: b.L, life: 0.3 }); }
 };
 // ---- Procession
-VG_AFTER.vgProcess = function (V, a, t) { vgCue(a, t); };
 VG_FX.vgProcess = function (V, a, t, due, dir) {
   a.blows.forEach((b, i) => {
     const u = b.tgt, pool = b.L - 1.4, drop = b.L - 1.1;
@@ -740,7 +723,6 @@ function vgHymnPath(a) {
   return { K: [[a.t0, u.x], [e + 0.7, u.x], [e + 2.2, W.x + 30, 'lin'], [e + 2.9, W.x], [e + 3.6, W.x], [e + 4.9, u.x]], Ky: [[a.t0, u.y], [e + 2.2, u.y - 10], [e + 3.6, u.y + 8], [e + 4.9, u.y]] };
 }
 VG_PLACE.vgHymn = function (V, a, t, v, p) { const W = vgHymnPath(a); vgWalkTo(v, p, t, W.K, W.Ky); };
-VG_AFTER.vgHymn = function (V, a, t) { vgCue(a, t); };
 VG_FX.vgHymn = function (V, a, t, due, dir) {
   const av = vgTv(V, a.actor);
   vgHalo(V, a, t, a.t0 + 0.5, a.t0 + 1.2, a.t0 + 1.8, ['#ffffff', '#c8c8f0', '#6a6ab0']);
@@ -876,7 +858,6 @@ FX_KINDS.vgGreatLampF = function (q, e, u, dt, t) {
 // the lantern's seam, the one light left in the black after it is shut
 FX_KINDS.vgSeamF = function (q, e, u) { const A = u < 0.5 ? 1 : Math.floor(u * 14) % 2 ? 0.75 : 0.5; vgRect(q, e.x - 3, e.y, 7, 1, KS_GLOW[1], A); vgPx(q, e.x, e.y, '#ffffff', A); vgBloom(q, e.x, e.y, 6, 0.3 * A); };
 
-VG_AFTER.vgUlt = function (V, a, t) { vgCue(a, t, VG_CUE); };
 VG_FX.vgUlt = function (V, a, t, due, dir) {
   const U = a.vgU; if (!U) return;
   const av = vgTv(V, a.actor), L = () => ksLampAt(av), hs = a.blows.map(b => b.tgt).filter(Boolean);
@@ -1006,7 +987,7 @@ Object.assign(SOUNDS, {
 //                  opposite ways, spokes of light between (the Wheel of Souls)
 //   the comets     the wheel throws its lanterns down at them, two each, on curving trails
 //   the dark       every light goes out but their own embers, glowing in their chests; he steps out of the dark beside each
-//                  of them in turn (a ring of light closes on whoever is next) and strikes with an open palm
+//                  of them in turn and strikes with an open palm
 //   the sun        back at the wheel's middle, he draws every lantern left into one sun over his head; holds it; brings it
 //                  down on all of them: a dome of light over the party, the last landing in slow motion
 //   the end        embers like snow; he sinks to his knees, the light going out of him. If one of them stands, he yields
@@ -1067,7 +1048,6 @@ VG_PLACE.vgDesp = vgDespPlace;
 const VG_REACH = 80;
 VG_AFTER.vgDesp = function (V, a, t, v, p) {
   const D = a.vgD; if (!D) return;
-  vgCue(a, t, VG_CUE);
   // his own ember, lighting him from inside, from the crush to the end
   const gw = t < D.crush ? 0 : t < D.sink ? 1 : 1 - clamp((t - D.sink) / 1.2, 0, 1);
   p.vgGlow = gw;
@@ -1113,11 +1093,6 @@ FX_KINDS.vgCometF = function (q, e, u, dt) {
 FX_KINDS.vgHeartF = function (q, e, u, dt) {
   const A = u < 0.08 ? u / 0.08 : u > 0.9 ? (1 - u) / 0.1 : 1, b = Math.floor(dt * 2.6) % 2 ? 1 : 0.75;
   vgBloom(q, e.x, e.y, 7 * b, 0.4 * A, e.col); vgRect(q, e.x - 1, e.y - 1, 3, 3, e.col, A); vgPx(q, e.x, e.y, '#ffffff', A);
-};
-// the ring of light closing on whoever he will step out beside next (the cue in the dark)
-FX_KINDS.vgCloseRingF = function (q, e, u) {
-  const r = lerp(34, 6, easeIn(u)), n = Math.round(r * 5);
-  for (let i = 0; i < n; i++) { const an = i / n * TAU + u * 2; vgPx(q, e.x + Math.cos(an) * r, e.y + Math.sin(an) * r * 0.35, i % 3 ? KS_GLOW[1] : '#ffffff', 0.5 + 0.5 * u); }
 };
 // where he steps out of the dark: a slit of light opening and shutting, sparks thrown off it
 FX_KINDS.vgBlinkF = function (q, e, u, dt) {
@@ -1231,7 +1206,6 @@ VG_FX.vgDesp = function (V, a, t, due, dir) {
     if (due('f' + j, go)) { Fx.kind('vgCometF', { x0: from.x, y0: from.y - 40, x1: S.x, y1: S.y - 40, bend: (j % 2 ? 1 : -1) * 60, col: '#fff0c0', seed: 30 + j, t0: go, life: 0.6 }); Sfx.play('vgFall', go - t); }
     if (due('b' + j, b.L - 1.5)) { Fx.kind('vgBlinkF', { x: S.x, y: S.y, seed: j + 2, t0: b.L - 1.5, life: 0.45 }); Fx.ring({ x: S.x, y: S.y - 30, r0: 4, r1: 46, ry: 0.9, life: 0.4, t0: b.L - 1.5, tones: KS_GLOW }); Sfx.play('vgBlink', b.L - 1.5 - t); }
     if (due('ch' + j + 'c', b.L - 1.2)) { Fx.kind('vgChargeF', { u: b.actor || a.actor, bL: b.L, seed: j, t0: b.L - 1.2, life: 1.2 }); Sfx.play('vgCharge', b.L - 1.2 - t); }
-    if (due('r' + j, b.L - 0.85)) { const tv = vgTv(V, b.tgt); Fx.kind('vgCloseRingF', { x: tv.x, y: tv.y - 22, t0: b.L - 0.85, life: 0.85 }); }
     if (due('bh' + j, b.L)) {
       const P = vgMid(V, b.tgt), tv = vgTv(V, b.tgt);
       Fx.kind('vgPushF', { x: S.x - 60, y: S.y - 34, x1: tv.x - 50, seed: j, t0: b.L, life: 0.6 });

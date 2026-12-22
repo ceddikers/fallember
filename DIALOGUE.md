@@ -21,6 +21,17 @@ Use this guide alongside [the original writing notes](docs/plan/14-writing-style
 - **Let a joke end.** Keep the funny misunderstanding or embarrassing detail. Cut the extra comeback, the explanation of the joke and the third person declaring how typical that was. If the characters keep going, give them a reason to care about the answer.
 - **Read it aloud without the speaker labels.** Listen for identical sentence lengths, tidy speeches, repeated fragments, polished little life lessons and everyone trading clever reversals. Use ordinary contractions. Save stammers, ellipses and interruptions for places where someone actually hesitates or gets cut off.
 
+## Keep the rhythm uneven
+
+Most scenes that didn't flow had the same fault: every line was a useful, medium-length sentence, and everyone took a turn. See [the check against FFX](docs/dialogue-check-ffx.md).
+
+1. **After a line that matters, let someone just react.** One to three words, or a look. Then carry on.
+2. **Pick two people to carry the scene.** The others speak only if they'd interrupt.
+3. **Don't link lines with chores.** If someone asks to be passed something, it should matter to the scene.
+4. **Never write three medium lines in a row.** Make one tiny, or let one run long.
+5. **Echoing a word is fine** when the person is surprised by it.
+6. **Before changing a line, search for later scenes that refer back to it.** Sophie's "It's still not finished" stopped making sense when the earlier "It's not finished!" was reworded.
+
 ## Voices under pressure
 
 These are tendencies. Check the relationship and how far along it is before choosing a response.

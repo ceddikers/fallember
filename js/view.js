@@ -1207,7 +1207,7 @@ const View = {
     if (e.type === 'lost') {
       // its turn comes and goes while it lies dazed
       const v = this.of(e.unit), A = v.art;
-      this.num(e.unit, null, 0, FX_LOST_WORD[e.why] || 'DAZED', e.why ? 'slow' : 'word', e.t);          // (statuses sit with the tempo words, v0.31.0)
+      this.num(e.unit, null, 0, FX_LOST_WORD[e.why] || 'LOST TURN', e.why ? 'slow' : 'word', e.t);          // (statuses sit with the tempo words, v0.31.0)
       // (paralyze) the body locks: yellow-white sparks crawling over it, twice
       if (e.why === 'paralyze') {
         const hy = e.unit.y - (A.hitY || 25);

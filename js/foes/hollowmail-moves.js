@@ -144,10 +144,10 @@ function hmailStatuses(F, u, add) {
   if (F.hmSmoke && F.hmSmoke.to === u) add('hmailDrift'); if (u.hmWorn) add('hmailWorn', u.hmWorn.n);
 }
 if (typeof GLOSSARY !== 'undefined') for (const e of [
-  ['hmailIn', 'Living Smoke', 'If you beat it before its friends, its smoke gives one of them its armour. Beat it last.', 'Only smoke is wearing this armour. If you beat it while a friend is still standing, the smoke comes out and gives that friend two pieces of armour. Beat it last and that can\'t happen.'],
-  ['hmailLost', 'Missing Piece', 'You knocked a piece off. It will spend its next turn getting it back.', 'A perfect block knocks a piece of the Hollow Mail flying. It spends its next turn getting it back, so it doesn\'t attack.'],
-  ['hmailDrift', 'Smoke Coming', 'After its next attack it gets two pieces of armour. A water spell or a perfect block puts the smoke out.', 'The smoke from the Hollow Mail is going to this enemy. After its next attack, it gets two pieces of armour. Use any water spell, or block one hit of that attack perfectly, and the smoke goes out.'],
-  ['hmailWorn', 'Borrowed Armor', 'Each piece: 20% less damage taken, 14% more damage dealt. Hit it or block perfectly to knock them off.', 'It\'s wearing pieces of the Hollow Mail. Each one means it takes 20% less damage and hits 14% harder. A piece falls off when it loses 7% of its health, or when you block one of its attacks perfectly.'],
+  ['hmailIn', 'Living Smoke', 'If you beat it before its friends, its smoke gives one of them its armor. Beat it last.', 'Only smoke is wearing this armor. If you beat it while a friend is still standing, the smoke comes out and gives that friend two pieces of armor. Beat it last and that can\'t happen.'],
+  ['hmailLost', 'Missing Piece', 'You knocked a piece off. It will spend its next turn getting it back.', 'A clean block knocks a piece of the Hollow Mail flying. It spends its next turn getting it back, so it doesn\'t attack.'],
+  ['hmailDrift', 'Smoke Coming', 'After its next attack it gets two pieces of armor. A water spell or a clean block puts the smoke out.', 'The smoke from the Hollow Mail is going to this enemy. After its next attack, it gets two pieces of armor. Use any water spell, or block one hit of that attack CLEAN, and the smoke goes out.'],
+  ['hmailWorn', 'Borrowed Armor', 'Each piece: 20% less damage taken, 14% more damage dealt. Hit it or block CLEAN to knock them off.', 'It\'s wearing pieces of the Hollow Mail. Each one means it takes 20% less damage and hits 14% harder. A piece falls off when it loses 7% of its health, or when you block one of its attacks CLEAN.'],
 ]) { const g = { id: e[0], name: e[1], icon: e[0], short: e[2], full: e[3] }; GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function hmailIcons() {
   if (typeof STATUS_ART === 'undefined' || STATUS_ART.hmailIn) return;

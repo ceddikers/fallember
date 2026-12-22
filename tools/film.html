@@ -564,7 +564,8 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="lead62-boss-c.js"></script>
 <script src="lead62-beasts-a.js"></script>
 <script src="lead62-beasts-b.js"></script>
-<script src="../js/outrider-gifts.js"></script><script src="../js/magistrate-gifts.js"></script><script src="../js/dealer-gifts.js"></script><script src="../js/foes/coldswords.js?v=0.88.2"></script><script src="../js/foes/stranger3-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-fx.js?v=0.88.2"></script>
+<script src="../js/outrider-gifts.js"></script><script src="../js/magistrate-gifts.js"></script><script src="../js/dealer-gifts.js"></script><script src="../js/foes/coldswords.js?v=0.88.2"></script><script src="../js/foes/stranger3-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-fx.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-fx.js?v=0.88.2"></script>
+<script src="../js/foes/sister.js"></script><script src="../js/foes/sister-moves.js"></script><script src="../js/foes/sister-fx.js"></script>
 <script>
 'use strict';
 // Films a real fight on the real stage: the press bot plays it, and frames are taken at set times of
@@ -607,7 +608,8 @@ const F = App.F = makeFight(PARTY ? withParty(FIGHTS[Q.get('fight') || 'golem'],
 if (Q.get("kin")) for (const k of Q.get("kin").split(",")) { const u = F.units.find(q => q.kind === k); if (u) { u.kin = KINDLE_MAX; u.next = 0.005; } }
 let swapped = false;
 // &field=cliff|tidecourt|yard: the field (v0.36.0); otherwise the one the fight would have
-Stage.use(Q.get('field') || fieldFor({ enemies: F.units.filter(u => u.side === 'enemy').map(u => ({ kind: u.kind })) }, null));
+if (Q.get('met') === '1') window.s3Shown = true;          // (&arrive=1&met=1: the Stranger's second fight straight after the scene before it)
+Stage.use(Q.get('field') || (FIGHTS[Q.get('fight')] && FIGHTS[Q.get('fight')].field) || fieldFor({ enemies: F.units.filter(u => u.side === 'enemy').map(u => ({ kind: u.kind })) }, null));
 // &gilt=1: every clean sweep lays a golden Mark (to film the gold colours)
 if (Q.get("gilt") === "1") F.mods.perfectMore = 9;
 if (Q.get('copy') === '1') F.mods.copyStep = 1; if (Q.get('copyon') === '1') F.units[0].copy = true;          // (2026-12-15) &copy=1: Copy Step for the whole party (js/boons-any.js)
@@ -684,6 +686,7 @@ if (EM && EM !== 'huEnter') for (const u of F.units) if (u.off) { u.off = false;
 // (an art from the Arts screen: put it in his kit first)
 // (v0.68.0) &bonds=1: every pair move learned (to see the PAIR MOVE READY badge in the menu)
 if (Q.get('bonds')) { Bank.story.bonds = Bank.story.bonds || {}; Bank.story.bonds.moves = Object.keys(PAIR_MOVES); }
+if (Q.get('cwsw') && typeof cwSwFor === 'function') { const L = Q.get('cwsw').split(','); cwSwFor = F => L.filter(s => cwStanding(F).includes(s)); }          // (the Stranger's second fight: which swords a filmed move uses, e.g. cwsw=heavy,hook)
 if (Q.get('move') && MOVES[Q.get('move')] && MOVES[Q.get('move')].who === 'hero') { const id = Q.get('move'); if (MOVES[id].ult) KITS.hero.ult = id; else if (id !== KITS.hero.basic && !KITS.hero.skills.includes(id)) KITS.hero.skills.push(id); }
 const MV = Q.get('move'), only = MV ? (MV === 'brace' ? { cmd: 'brace' } : MV === KITS.hero.basic ? { cmd: 'attack' } : MV === KITS.hero.ult ? { cmd: 'ult' } : { cmd: 'skill', move: MV }) : null;
 if (only && MOVES[MV] && MOVES[MV].ally) only.target = F.units[0].id;          // (plan 33, Hearthguard) a move for the party is aimed at him
@@ -771,6 +774,7 @@ for (const k of ['mage', 'duelist', 'archer', 'healer']) FAILS[k] = fails('mfail
 F.press = (k, t) => {
   const a = F.act, fl = a && !a.done && FAILS[a.actor.kind];
   if (fl) { const n = a.blows.slice(0, a.bi + 1).filter(q => q.input !== 'auto').length - 1; if (fl === 'all' || fl.includes(n)) return; }
+  if (Q.get('noguard') === '1' && a && !a.done && a.actor.side === 'enemy') return;          // (&noguard=1: the party lets every enemy blow land, to film the hit itself)
   if (Q.get('dodge') === '1' && a && a.actor.side === 'enemy' && k !== 'release') k = 'dodge';          // (v0.56.0) &dodge=1: every defence is a dodge, to film the sidestep
   if (Q.get('dodge') === '0' && k === 'dodge') k = 'act';          // (&dodge=0: never a dodge)
   press0(k, t); pend.push([k, t]); PRESSES.push([k, t]);

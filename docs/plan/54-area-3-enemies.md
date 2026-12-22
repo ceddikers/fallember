@@ -114,7 +114,7 @@ give the usual counter. The blades lock.**
 - **He talks across the blades.** One line each lock, in order, so the story of the fight is told inside it. There are
   six, and the sixth only comes in the last round. Drafts, to be rewritten in his voice with you:
   1. "Turn round. I'm asking nicely."
-  2. "I've been up there. Twice."
+  2. "I've been up there. You haven't."
   3. "Ask your sword what it wants. Go on."
   4. "It's not a hole. That's all I'm saying."
   5. (after his ember speaks) "Don't you take his side."
@@ -546,7 +546,7 @@ As areas 1 and 2: every elite and boss threatens at 40% timing and is beaten mos
    and moves 1 to 6 (js/foes/coldswords.js, stranger3-moves.js, stranger3-fx.js; balance in tools/strangerbal.js).
    His four tricks (7 to 10) and Her Song, Wrong (11) built the same day. The sword moves remade as set pieces
    ("much better"). The half (12 Every One of Them, 13 The Bearer's Cut) built, verdict pending.
-   Next: Sing It Back (14), The Thin Sword (15), his two songs, then the end and the twist.
+   **The rest built 2026-12-22, waiting on a verdict:** 14, 15, his last stand, the songs, the end and the twist (changelog #stranger-end-2026-12-22).
 6. Balance, with whole runs.
 
 Before any of it is drawn: every move here is checked against the 735 moves already in the game, as plan 25's

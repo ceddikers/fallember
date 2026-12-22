@@ -301,13 +301,14 @@ const CardFrame = (() => {
     return (g, fx, fy, t, B) => { live(g, fx, fy, t, B); petals(g, fx - 0, fy + 196, t * 0.6); };          // (the dragon's eyes and wings; now and then a petal falls from the flower)
   };
 
+  const fineOf = B => { if (!B.fine || B.fineAt !== CardFace.DD) { B.fine = CardFace.smooth(B.over, { near: 30, pass: 1 }); B.fineAt = CardFace.DD; } };          // (made again when the screen's own dots change)
   function over(g, x, y, t, suit, style) {
     const B = build(style, suit), fx = x - OX, fy = y - OY;
-    g.drawImage(B.over, fx, fy);
+    if (typeof CardFace !== 'undefined' && CardFace.smooth && g.getTransform && g.getTransform().a > 1) { fineOf(B); CardFace.put(g, B.fine, fx, fy); } else g.drawImage(B.over, fx, fy);          // (on a finer stage, the finer copy)
     if (B.anim) B.anim(g, fx, fy, t, B);
     const q = ((t / B.every) % 1) * (FW + FH) * (B.every / 2.4) - 40;          // (one thin shine across the main material, every few seconds)
     if (q < FW + FH) for (let j = 0; j < FH; j++) { const a = Math.max(0, Math.round(q - j * 0.55)), b = Math.min(FW, a + 4); if (b > a) g.drawImage(B.shine, a, j, b - a, 1, fx + a, fy + j, b - a, 1); }
     for (const [sx, sy, ph, col] of B.lights) if (Math.sin(t * 1.6 + ph) > 0.7) { g.fillStyle = col; g.fillRect(fx + Math.round(sx) - 2, fy + Math.round(sy) - 1, 2, 2); }          // (the stones, each on its own beat)
   }
-  return { FW, FH, OX, OY, STYLES, build, over };
+  return { FW, FH, OX, OY, STYLES, build, over, ready: suit => fineOf(build('drake', suit)) };
 })();

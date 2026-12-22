@@ -159,7 +159,7 @@ cqMove('cqCoil', {
 
 // ---------------------------------------------------------------- its words, its sounds
 cqWord('cqWhip', 'Chain Whip', 'He goes for whoever moved last.',
-  "With the chain whip, the Collector always goes for the fighter who took the last turn. When he hits the whole party, that fighter is the first one he hits. Let someone who can take it act right before his turn. Break his guard to knock the whip away.",
+  "With the chain whip, the Collector always goes for the fighter who took the last turn. When he hits the whole party, that fighter is the first one he hits. Let someone who can take it act right before his turn. Fill his stagger bar to knock the whip away.",
   { pal: { a: '#ffffff', b: '#c8ccd8', c: '#7c8294', d: '#8a5428', e: '#2caca0' }, rows: ['.bcb...', 'c...c..', 'b.bc.b.', 'c.c..c.', '.b..b..', '...c...', 'dd..bca'] });
 Object.assign(SOUNDS, {
   cqPour(S, t, o = {}) { const up = o && o.n; for (let i = 0; i < 9; i++) cqClink(S, t + 0.028 * i + 0.012 * Math.random(), (up ? 1100 + 90 * i : 1900 - 90 * i) + 300 * Math.random(), 0.045); },

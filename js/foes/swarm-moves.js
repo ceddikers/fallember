@@ -183,15 +183,15 @@ function flkStatuses(F, u, add) {
 }
 if (typeof GLOSSARY !== 'undefined') for (const e of [
   { id: 'flkCloud', name: 'Cloud of Bats', icon: 'flkCloud', short: 'One big hit goes through it and does a quarter of its damage. Moves with three or more hits do full damage.',
-    full: 'The bats open up around a heavy blow. A move that hits once does a quarter of its damage, and one that hits twice does half. A move that hits three or more times does full damage, and so does one that hits every enemy.' },
+    full: 'The bats open up around one big hit. A move that hits once does a quarter of its damage, and one that hits twice does half. A move that hits three or more times does full damage, and so does one that hits every enemy.' },
   { id: 'flkHold', name: 'Holding a Shape', icon: 'flkHold', short: 'The bats are packed tight. The next move that hits them does full damage, even one big hit.',
     full: 'After the Hand or the Jaw the bats stay packed together. The next move that hits them does full damage, even if it only hits once. After that they are a cloud again.' },
   { id: 'flkLost', name: 'Scattered', icon: 'flkLost', short: 'It loses its next turn. Every hit does full damage until it attacks again.',
-    full: 'Block every hit of one of its attacks perfectly and the bats scatter. They spend their next turn finding each other, and every hit does full damage until they attack again.' },
+    full: 'Block every hit of one of its attacks CLEAN and the bats scatter. They spend their next turn finding each other, and every hit does full damage until they attack again.' },
   { id: 'flkDark', name: 'Lights Out', icon: 'flkDark', short: 'Bats are covering the lamp. Its next attack comes in the dark and hits a third less hard. Watch its eyes.',
     full: 'The bats have covered the lamp. Their next attack comes in the dark, and it hits a third less hard. Their red eyes show you what shape they are in. The light comes back after that attack.' },
   { id: 'flkRing', name: 'Ring of Bats', icon: 'flkRing', short: 'Attacks aimed at it hit the Swarm instead. Hurt the Swarm to break the ring.',
-    full: 'Bats are flying circles around it. An attack aimed at it hits the Swarm instead. The ring breaks once the Swarm has lost a tenth of its health, or when it is scattered or dazed. Moves that hit every enemy still hit both.' },
+    full: 'Bats are flying circles around it. An attack aimed at it hits the Swarm instead. The ring breaks once the Swarm has lost a tenth of its health, or when it is scattered or Broken. Moves that hit every enemy still hit both.' },
 ]) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }
 function flkIcons() {
   if (typeof STATUS_ART === 'undefined' || STATUS_ART.flkCloud) return;

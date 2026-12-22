@@ -143,7 +143,7 @@ function mapRoadDraw(g, R, cx, look, k = 0) {
 // Each kind: its word, what it gives in plain words, and its colour
 const RUN_STOP = {
   fight:    { k: 'FIGHT',      say: 'Gold, and a boon.', col: '#f4e6cc' },
-  elite:    { k: 'ELITE',      say: 'A strong foe. More gold, and a rare boon.', col: '#e8503a' },
+  elite:    { k: 'ELITE',      say: 'A strong enemy. More gold, and a rare boon.', col: '#e8503a' },
   event:    { k: 'EVENT',      say: 'Something happens, and you choose.', col: '#ffc062' },
   rest:     { k: 'REST',       say: 'Heal, or train a new boon.', col: '#ff7a2a' },
   shop:     { k: 'SHOP',       say: 'Spend gold on boons and healing.', col: '#ffd27a' },

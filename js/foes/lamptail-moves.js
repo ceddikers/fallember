@@ -80,7 +80,7 @@ KITS.lamptail = { name: 'The Lamp-tail', art: 'lamptail', hp: 1250, stats: { str
   };
 }
 if (typeof GLOSSARY !== 'undefined') {
-  const g = { id: 'lmtWary', name: 'Wary', icon: 'lmtWary', short: 'Its next dive will stop short, then bite. Tail lit: it\'s coming. Tail dark: wait.', full: 'You\'ve blocked the Lamp-tail perfectly twice, so its next dive is a fake. It stops in front of you, waits for you to block, and then bites. Look at its tail: if the light is on, the dive is real. If it\'s dark, wait for the bite.' };
+  const g = { id: 'lmtWary', name: 'Wary', icon: 'lmtWary', short: 'Its next dive will stop short, then bite. Tail lit: it\'s coming. Tail dark: wait.', full: 'You\'ve blocked the Lamp-tail CLEAN twice, so its next dive is a fake. It stops in front of you, waits for you to block, and then bites. Look at its tail: if the light is on, the dive is real. If it\'s dark, wait for the bite.' };
   GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g;
 }
 function lmtStatuses(F, u, add) { if (u.wary >= LMT_WARY && !u.down && lmtIs(u)) add('lmtWary'); }

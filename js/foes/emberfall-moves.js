@@ -121,6 +121,6 @@ if (typeof autoChoose === 'function') {
 }
 
 if (typeof GLOSSARY !== 'undefined') {
-  const g = { id: 'embers', name: 'Falling Embers', icon: 'burn', short: 'Catch one on your turn for Focus, before a foe gets it.', full: 'Embers fall between you and the foes, one at the start and one more each round. On your turn, catch one with a press: a clean press gives 2 Focus, a press in time gives 1. It doesn\'t use up your turn, and you can do it once a turn. Some foes pick them up or eat them, so an ember you leave can come back at you.' };
+  const g = { id: 'embers', name: 'Falling Embers', icon: 'burn', short: 'Catch one on your turn for Focus, before an enemy gets it.', full: 'Embers fall between you and the enemies, one at the start and one more each round. On your turn, catch one with a press: a clean press gives 2 Focus, a press in time gives 1. It doesn\'t use up your turn, and you can do it once a turn. Some enemies pick them up or eat them, so an ember you leave can come back at you.' };
   GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g;
 }

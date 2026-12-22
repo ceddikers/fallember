@@ -72,7 +72,7 @@ function rjAuto(F, u, id, m, t) {
 function rjStatuses(F, u, add) { if (u.kind === 'rockjaw' && u.softBack && !u.down) add('softBack'); }
 if (typeof GLOSSARY !== 'undefined') {
   const e = { id: 'softBack', name: 'Back Turned', icon: 'softBack', short: 'Its soft back is turned to you. Every hit on it is a sure crit.',
-    full: 'After its Lunge Bite or Burrow, a Rockjaw stands with its back to you until its next turn. Its back is soft fur, so every blow that lands on it is a sure crit. Save your strongest hit for this.' };
+    full: 'After its Lunge Bite or Burrow, a Rockjaw stands with its back to you until its next turn. Its back is soft fur, so every hit that lands on it is a sure crit. Save your strongest hit for this.' };
   GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e;
 }
 function rjIcons() {

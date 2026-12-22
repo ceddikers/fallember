@@ -22,7 +22,7 @@ Object.assign(MOVES, {
   // Passata: his basic string. Two thrusts, a breath, a falling cut and a thrust over it. Uneven on purpose:
   // the gap before the cut is the one to learn.
   duelChain: {
-    name: 'Passata', who: 'duelist', reach: 44, hint: 'Two thrusts, a breath, a cut and a thrust at the targeted enemy. Clean cuts leave Marks on it.',
+    name: 'Passata', who: 'duelist', reach: 44, hint: 'Hits one enemy 4 times.', note: 'Each clean hit adds 1 Mark.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.5, input: 'press', wt: 3, str: 0.55, mark: 1, wind: -0.16, sfx: 'windA', thrust: true, lunge: true,
@@ -47,7 +47,7 @@ Object.assign(MOVES, {
   // nothing; a miss ends the string. The last is a heavier thrust. Filling the enemy with Marks takes his mask off.
   duelString: {
     name: 'Passata', who: 'duelist', reach: 44, sweep: true, markBuild: true,
-    hint: 'Four moves at the targeted enemy. The last one leaves a Mark.',
+    hint: 'Hits one enemy 4 times.', note: 'A clean last hit adds 1 Mark.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.55, input: 'q', wt: 3, str: 0.72, mark: 0, wind: -0.18, sfx: 'windA', thrust: true, lunge: true, glide: true,
@@ -72,8 +72,8 @@ Object.assign(MOVES, {
   // turn is pushed back, and two Marks.
   feint: {
     name: 'Feint', who: 'duelist', reach: 44, cost: 1, delay: 0.6, kind: 'press',
-    hint: 'A false start, then the real thrust at the targeted enemy.',
-    note: "Time it right for 2 Marks. The target's next turn also comes later.",
+    hint: 'Deals light damage to one enemy. He fakes first, so wait for the real hit.',
+    note: "A clean hit adds 2 Marks. Delays the enemy's next turn.",
     lead: [[0.08, 'ready', 0.07], [0.24, 'dash', 0.15, 'out']],
     blows: [
       { at: 0.98, input: 'press', wt: 5, str: 1.3, mark: 2, push: { clean: 0.7, good: 0.35 }, wind: -0.5,          // (v0.87.3: was 0.35/0.15)
@@ -89,8 +89,8 @@ Object.assign(MOVES, {
   // Remise: two slow crossings, a wide gold core (perfectK). The steady one.
   remise: {
     name: 'Remise', who: 'duelist', reach: 44, cost: 1, delay: 0.8, kind: 'press', sweep: true, markBuild: true, perfectK: 0.55,
-    hint: 'Two moves at the targeted enemy. Each one leaves a Mark.',
-    note: 'Up to 2 Marks. The gold zone is wide, so golden Marks are easier.',
+    hint: 'Deals medium damage to one enemy in 2 hits.',
+    note: 'Each clean hit adds 1 Mark. Golden Marks are easier to get.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.7, input: 'q', wt: 4, str: 0.98, mark: 1, wind: -0.18, sfx: 'windA', thrust: true, lunge: true, glide: true,
@@ -107,8 +107,8 @@ Object.assign(MOVES, {
   // place on the bar (zone: where, as a share of the half-bar), so the eye has to go there first.
   tierce: {
     name: 'Tierce', who: 'duelist', reach: 44, cost: 2, delay: 1.0, kind: 'press', sweep: true, markBuild: true, perfectK: 0.3,
-    hint: 'Three moves at the targeted enemy. Each one has its own spot on the bar, not the middle.',
-    note: 'Up to 3 Marks. The spot moves along the bar, and the gold zone is narrow.',
+    hint: 'Deals heavy damage to one enemy in 3 hits.',
+    note: 'Each clean hit adds 1 Mark. Harder timing: the spot to press moves each time.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.62, input: 'q', zone: -0.5, wt: 4, str: 0.88, mark: 1, wind: -0.16, sfx: 'windA', thrust: true, lunge: true,
@@ -134,8 +134,8 @@ Object.assign(MOVES, {
   // through. It takes every Mark and hits harder for each; on four or more, a full string is a sure crit.
   coup: {
     name: 'Coup', who: 'duelist', reach: 46, cost: 2, delay: 1.2, kind: 'press', string: true, noCut: true, blink: 1.91,
-    hint: 'He cuts through the targeted enemy from every side.',
-    note: 'Uses up all Marks. Each Mark adds damage, and golden Marks add double. More Marks means more keys. With 4 or more, finish every key for a sure crit.',
+    hint: 'Deals medium damage to one enemy.',
+    note: 'Uses up all Marks: the last hit deals +35% damage for each. With 4 or more, finish every key and it always crits.',
     lead: [[0.08, 'ready', 0.07], [0.42, 'hfCoil', 0.26]],
     blows: [
       { at: 0.5, input: 'string', beat: true, wt: 0, keys: [[0, 'hfCoil', 0.05]] },
@@ -167,8 +167,8 @@ Object.assign(MOVES, {
   // through any armour, and each golden Mark breaks one of its plates.
   rend: {
     name: 'Rend', who: 'duelist', reach: 44, cost: 2, delay: 1.1, kind: 'press', string: true, noCut: true, blink: 0.5,
-    hint: 'He cuts the targeted enemy open in crosses.',
-    note: "Uses up all Marks. The target bleeds for 3 turns, and armor doesn't stop it. Each Mark makes it bleed harder. Each golden Mark adds a turn.",
+    hint: 'Deals medium damage to one enemy.',
+    note: 'Uses up all Marks to make it bleed for 3 turns. Each Mark makes the bleed stronger. Each golden Mark adds 1 turn.',
     lead: [[0.08, 'ready', 0.07], [0.42, 'hfCoil', 0.26]],
     blows: [
       { at: 0.5, input: 'string', beat: true, wt: 0, keys: [[0, 'hfCoil', 0.05]] },
@@ -193,8 +193,8 @@ Object.assign(MOVES, {
   // Expose: a beat on their blade, and the point into the gap it opens. The Marks become crits for his next attacks.
   expose: {
     name: 'Expose', who: 'duelist', reach: 44, cost: 1, delay: 0.8, kind: 'press', string: true, noCut: true, blink: 0.4,
-    hint: "He finds the gaps in the targeted enemy's guard, from every side.",
-    note: 'Uses up all Marks. His next 2 attacks crit more often. Golden Marks make those crits hit harder.',
+    hint: 'Deals light damage to one enemy.',
+    note: "Uses up all Marks: his next 2 attacks get +8% crit chance for each. The enemy can't dodge for 2 turns.",
     lead: [[0.08, 'ready', 0.07], [0.42, 'hfCoil', 0.26]],
     blows: [
       { at: 0.5, input: 'string', beat: true, wt: 0, keys: [[0, 'hfCoil', 0.05]] },
@@ -212,8 +212,8 @@ Object.assign(MOVES, {
   // Blade Waltz: six blows in threes, ONE two three, ONE two three. A Mark for each clean one.
   waltz: {
     name: 'Blade Waltz', who: 'duelist', reach: 44, cost: 3, delay: 1.4, kind: 'press',
-    hint: 'Six hits on the targeted enemy, in two sets of three.',
-    note: 'Each clean hit leaves a Mark.',
+    hint: 'Deals heavy damage to one enemy in 6 hits.',
+    note: 'Each clean hit adds 1 Mark.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.5, input: 'press', wt: 3, str: 0.6, mark: 1, wind: -0.16, sfx: 'windA', thrust: true, lunge: true, glide: true,          // (v0.89.1, plan 43: danced round them: a glide, a turn, a rising cut that carries him over their head; the same from behind, and back over)
@@ -238,8 +238,8 @@ Object.assign(MOVES, {
   // A Mark on each enemy for each clean one. (v0.28.0: out of his list for now; he is single target)
   veil: {
     name: 'Crescent Veil', who: 'duelist', reach: 46, cost: 3, delay: 1.2, kind: 'press', all: true,
-    hint: 'A flat sweep, then a rising cut, through every enemy.',
-    note: 'Hits every enemy. Each cut leaves a Mark on each one.',
+    hint: 'Deals medium damage to every enemy in 2 hits.',
+    note: 'Each clean hit adds 1 Mark to every enemy.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.62, input: 'press', wt: 5, str: 0.7, mark: 1, wind: -0.24, sfx: 'windB', veil: 1,
@@ -261,8 +261,8 @@ Object.assign(MOVES, {
   // cut over his shoulder opens the whole curtain from end to end. No time, key or number is changed.
   lastCurtain: {
     name: 'Last Curtain', who: 'duelist', reach: 44, cost: 6, delay: 1.6, kind: 'ult', ult: true, noCut: true, keyed: true, ultWord: 'THRUST',
-    hint: 'Press one key to start. Then press each key as the mask reaches it.',
-    note: 'Hits the targeted enemy. The last cut uses up all Marks and hits harder for each one.',
+    hint: 'Deals massive damage to one enemy in 5 hits. Press one key to start, then each key as the mask reaches it.',
+    note: 'The first 4 hits add Marks. The last uses them all up: +30% damage for each.',
     dashAt: 1.4,
     qte: { groups: [[0], [1, 2, 3, 4], [5]] },
     lead: [[0.14, 'ulCall', 0.12]],
@@ -287,7 +287,7 @@ Object.assign(MOVES, {
   // Every shot of hers is a hold: the key goes down as she draws and comes up as the arrowhead flares.
   // Loose: her basic attack. A quick arrow, then a full draw.
   bowShot: {
-    name: 'Loose', who: 'archer', ranged: true, noCut: true, hint: 'Two arrows at the targeted enemy. Clean releases build Steady.',
+    name: 'Loose', who: 'archer', ranged: true, noCut: true, hint: 'Hits one enemy 2 times.', note: 'Each clean hit adds 1 Steady: +8% damage for her shots.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 0.86, input: 'hold', wt: 5, str: 1.2, wind: -0.62, sfx: 'draw', arrow: 1,
@@ -300,8 +300,8 @@ Object.assign(MOVES, {
   // Pinning Shot (Swift): a low arrow through the foot. In time, its next turn is pushed back.
   pinShot: {
     name: 'Pinning Shot', who: 'archer', ranged: true, cost: 1, delay: 0.6, kind: 'hold',
-    hint: 'A low, fast arrow at the targeted enemy.',
-    note: "Time it right and the target's next turn comes later.",
+    hint: 'Deals medium damage to one enemy.',
+    note: "Delays the enemy's next turn.",
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 0.8, input: 'hold', wt: 6, str: 1.69, push: { clean: 0.9, good: 0.45 },          // (v0.87.3: was 0.45/0.2)
@@ -313,8 +313,8 @@ Object.assign(MOVES, {
   // Gale Shot: an arrow with the wind wound round it. In time the wind stays at her back: Haste.
   galeShot: {
     name: 'Gale Shot', who: 'archer', ranged: true, cost: 2, delay: 1, kind: 'hold', el: 'wind',
-    hint: 'Wind gathers on the arrow as she draws, then it flies at the targeted enemy.',
-    note: 'Wind. Time it right to get Haste: 2 turns for a clean release, 1 for a good one.',
+    hint: 'Deals heavy damage to one enemy.',
+    note: 'A clean hit gives Haste for 2 turns, a good one for 1.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 1.2, input: 'hold', wt: 8, str: 2.08, mag: 1.56, haste: { clean: 2, good: 1 }, wind: -0.9, sfx: 'draw', arrow: 2, gale: true,
@@ -325,8 +325,8 @@ Object.assign(MOVES, {
   // Heartseeker (Heavy): down on one knee, the longest draw she has. The arrow goes through plate.
   heartseeker: {
     name: 'Heartseeker', who: 'archer', ranged: true, cost: 3, delay: 1.4, kind: 'hold',
-    hint: 'She kneels and draws long, for one strong shot at the targeted enemy.',
-    note: "Gets through half of the target's Plate.",
+    hint: 'Deals heavy damage to one enemy in 1 hit.',
+    note: "Ignores 50% of the enemy's Plate.",
     lead: [[0.14, 'nock', 0.12], [0.36, 'knDraw', 0.2]],
     blows: [
       { at: 1.8, input: 'hold', wt: 18, str: 4.76, mag: 0.84, plateCut: 0.5, wind: -1.3, sfx: 'draw', arrow: 3,
@@ -338,8 +338,7 @@ Object.assign(MOVES, {
   // good as the release.
   arrowRain: {
     name: 'Arrow Rain', who: 'archer', ranged: true, cost: 3, delay: 1.2, kind: 'hold', all: true, noCut: true,
-    hint: 'She aims at the sky. The arrows fall by themselves.',
-    note: 'Hits every enemy three times.',
+    hint: 'Deals medium damage to every enemy in 3 hits.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 1.1, input: 'hold', beat: true, wt: 0, wind: -0.8, sfx: 'draw', arrow: 0, sky: true,
@@ -354,8 +353,8 @@ Object.assign(MOVES, {
   // for the rest of the fight; anything else is a weak arrow that studies nothing.
   study: {
     name: 'Study', who: 'archer', ranged: true, cost: 1, delay: 0.8, kind: 'hold',
-    hint: 'She watches the targeted enemy down the arrow, then lets fly. A clean release studies it.',
-    note: 'A clean release lets her study the target. If it then uses its lore move, she learns it after the fight.',
+    hint: 'Deals light damage to one enemy.',
+    note: 'A clean shot makes it Studied. If it then uses its special move, she learns that move after the fight.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 1.1, input: 'hold', wt: 4, str: 0.6, study: true, wind: -0.8, sfx: 'draw', arrow: 1,
@@ -368,8 +367,8 @@ Object.assign(MOVES, {
   // enemy, the same job as Piercing Shot; now the one that breaks a single foe open.)
   goreShot: {
     name: 'Gore Shot', who: 'archer', lore: 'tusker', ranged: true, cost: 3, delay: 1.3, kind: 'hold',
-    hint: 'Down on one knee, one heavy arrow at the targeted enemy.',
-    note: 'Fills the stagger bar fast. A clean shot makes the target take more damage for 2 turns.',
+    hint: 'Deals medium damage to one enemy. Fills the stagger bar fast.',
+    note: 'A clean shot makes it Vulnerable for 2 turns: it takes 30% more damage.',
     lead: [[0.14, 'nock', 0.12], [0.36, 'goreCr', 0.2]],
     blows: [
       { at: 1.7, input: 'hold', wt: 22, str: 2.4, wind: -1.2, sfx: 'draw', arrow: 3, gore: true, inflict: { id: 'vuln', n: 2 }, cleanOnly: true,
@@ -380,8 +379,8 @@ Object.assign(MOVES, {
   // Wingbeat (the duskwing's raking wings): a gust shot that hits them all and knocks their turns back.
   wingbeat: {
     name: 'Wingbeat', who: 'archer', lore: 'duskwing', ranged: true, cost: 2, delay: 1, kind: 'hold', all: true, el: 'wind',
-    hint: 'Wind gathers on the arrow and hits every enemy.',
-    note: 'Wind. Hits every enemy. Time it right and their next turns come later.',
+    hint: 'Deals light damage to every enemy.',
+    note: "Delays every enemy's next turn.",
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 1.2, input: 'hold', wt: 6, str: 0.9, mag: 0.8, pushAll: 0.35, wind: -0.9, sfx: 'draw', arrow: 2, gale: true, wing: true,
@@ -392,8 +391,8 @@ Object.assign(MOVES, {
   // Stoneskin (the golem's stone body, seen in its haymaker): an arrow planted at an ally's feet, and the stone climbs them.
   stoneskin: {
     name: 'Stoneskin', who: 'archer', lore: 'golem', ranged: true, cost: 2, delay: 0.8, kind: 'hold', ally: true, noCut: true,
-    hint: 'She shoots an arrow at an ally\'s feet and stone armor grows over them.',
-    note: 'Time it right to give one ally Protect.',
+    hint: 'Gives one ally Protect for 3 turns.',
+    note: 'Protect: they take 33% less physical damage. Fails if you miss the timing.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 0.8, input: 'hold', wt: 0, grant: { id: 'protect' }, wind: -0.56, sfx: 'draw', stone: true,
@@ -404,8 +403,8 @@ Object.assign(MOVES, {
   // Shell Ward (the Shell Beast's plates): an arrow into the sky that comes down as a ward over the whole party.
   shellWard: {
     name: 'Shell Ward', who: 'archer', lore: 'shellbeast', ranged: true, cost: 3, delay: 1.1, kind: 'hold', ally: true, party: true, noCut: true,
-    hint: 'She shoots one arrow at the sky, and a shell comes down over the whole party.',
-    note: 'Puts a ward on each ally until her next turn.',
+    hint: 'Gives each ally a ward that blocks damage.',
+    note: 'Lasts until it breaks or her next turn comes.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 1.1, input: 'hold', wt: 0, ward: 2.6, wind: -0.8, sfx: 'draw', sky: true, shellw: true,
@@ -417,8 +416,8 @@ Object.assign(MOVES, {
   // arrows loosed in a run, a key each; the last, drawn long, comes down on them from above.
   fallingStar: {
     name: 'Falling Star', who: 'archer', ranged: true, cost: 6, delay: 1.6, kind: 'ult', ult: true, noCut: true, keyed: true, ultWord: 'ARROW',
-    hint: 'Press two keys as she draws. Then press each of the four keys as its square closes.',
-    note: 'Hits one enemy. Hit the charge keys in time for full power.',
+    hint: 'Deals massive damage to one enemy in 5 hits. Press two keys as she draws, then each of the four keys as its square closes.',
+    note: 'Hit the charge keys in time for full power.',
     qte: { groups: [[0, 1], [2, 3, 4, 5], [6]] },
     lead: [[0.14, 'nock', 0.12]],
     blows: [
@@ -439,7 +438,7 @@ Object.assign(MOVES, {
   // a bar later from memory (Space on each note). Each clean answer adds a Resonance, which her heals spend.
   // The last answer sends the lantern's light at the enemy (light damage, by how well the song was answered).
   lanternToll: {
-    name: 'Lantern Song', who: 'healer', ranged: true, noCut: true, hint: 'Her lantern rings at the targeted enemy. Clean answers build Resonance.',
+    name: 'Lantern Song', who: 'healer', ranged: true, noCut: true, hint: 'Hits one enemy with light.', note: 'Each clean note adds 1 Resonance: +6% to her heals.',
     song: { start: 0.45, rest: 0.5, pats: [[0, 0.5, 0.75, 1.0], [0, 0.25, 0.5, 1.0], [0, 0.5, 1.0, 1.25], [0, 0.25, 0.75, 1.0]], notes: [[74, 78, 81, 86], [81, 78, 74, 78], [74, 76, 78, 81], [86, 81, 78, 74]] },
     lead: [[0.14, 'ready', 0.12]],
     blows: [
@@ -454,8 +453,8 @@ Object.assign(MOVES, {
   // Mending Light: a call of three, answered, then light poured over one of the party. Spends 2 Resonance.
   mendLight: {
     name: 'Mending Light', who: 'healer', ranged: true, cost: 0, resCost: 2, delay: 0.8, kind: 'song', noCut: true, ally: true,
-    hint: 'Heals one of the party. Spends 2 Resonance. A song of three notes.',
-    note: 'A strong heal. Better timing heals more. If no note is missed, it also cures the newest curable effect on them.',
+    hint: 'Heals one ally for a large amount. Costs 2 Resonance.',
+    note: 'If no note is missed, also cures their newest curable effect.',
     song: { start: 0.4, rest: 0.5, pats: [[0, 0.25, 0.5], [0, 0.5, 0.75], [0, 0.25, 0.75]], notes: [[78, 81, 86], [86, 81, 78], [74, 78, 81]] },
     lead: [[0.14, 'ready', 0.12]],
     blows: [
@@ -469,8 +468,8 @@ Object.assign(MOVES, {
   // Benediction: a call of four, answered, then light over the whole party. Spends 4 Resonance.
   benediction: {
     name: 'Benediction', who: 'healer', ranged: true, cost: 0, resCost: 4, delay: 1, kind: 'song', noCut: true, ally: true, party: true,
-    hint: 'Heals the whole party. Spends 4 Resonance. A song of four notes.',
-    note: 'Heals the whole party. Better timing heals more. If no note is missed, it also cures every curable effect on the party.',
+    hint: 'Heals the whole party. Costs 4 Resonance.',
+    note: 'If no note is missed, also cures all their curable effects.',
     song: { start: 0.4, rest: 0.5, pats: [[0, 0.25, 0.5, 1.0], [0, 0.5, 0.75, 1.0], [0, 0.25, 0.75, 1.25]], notes: [[74, 78, 81, 86], [86, 81, 78, 81], [78, 81, 86, 90]] },
     lead: [[0.14, 'ready', 0.12]],
     blows: [
@@ -486,8 +485,8 @@ Object.assign(MOVES, {
   // attacks hit harder for their next two. Builds Resonance like a song.
   blessing: {
     name: "Lantern's Blessing", who: 'healer', ranged: true, cost: 2, delay: 0.8, kind: 'song', noCut: true, ally: true,
-    hint: 'One of the party hits harder. A song of three quick notes.',
-    note: 'If no press is missed, they hit harder for 2 attacks, or 3 if every press is clean.',
+    hint: 'Gives one ally +30% damage for their next 2 attacks.',
+    note: '3 attacks if every note is clean. Fails if you miss a note.',
     song: { start: 0.4, rest: 0.4, pats: [[0, 0.25, 0.5], [0, 0.25, 0.75]], notes: [[81, 83, 86], [86, 83, 81]] },
     lead: [[0.14, 'ready', 0.12]],
     blows: [
@@ -502,8 +501,8 @@ Object.assign(MOVES, {
   // pushes their turns back. Builds Resonance like a song.
   dazzle: {
     name: 'Dazzle', who: 'healer', ranged: true, cost: 2, delay: 1, kind: 'song', noCut: true, all: true,
-    hint: 'A song of three notes, then the lantern flares over every enemy.',
-    note: 'Hits every enemy. Time it right and their next turns come later.',
+    hint: 'Deals medium damage to every enemy.',
+    note: "Delays every enemy's next turn.",
     song: { start: 0.4, rest: 0.5, pats: [[0, 0.5, 0.75], [0, 0.25, 0.5]], notes: [[86, 90, 93], [93, 90, 86]] },
     lead: [[0.14, 'ready', 0.12]],
     blows: [
@@ -518,8 +517,8 @@ Object.assign(MOVES, {
   // Resonance.
   vigil: {
     name: 'Vigil', who: 'healer', ranged: true, cost: 0, resCost: 5, delay: 1.4, kind: 'song', noCut: true, ally: true, party: true,
-    hint: 'The fallen stand again. Spends 5 Resonance. A song of five notes.',
-    note: 'Brings back every fallen ally.',
+    hint: 'Brings back every fallen ally with up to 40% HP. Costs 5 Resonance.',
+    note: 'Clean notes bring them back with more HP.',
     song: { start: 0.45, rest: 0.6, pats: [[0, 0.5, 1.0, 1.25, 1.5], [0, 0.25, 0.5, 1.0, 1.5]], notes: [[74, 78, 81, 78, 86], [86, 81, 78, 81, 74]] },
     lead: [[0.14, 'ready', 0.12]],
     blows: [
@@ -536,8 +535,8 @@ Object.assign(MOVES, {
   // the fallen stand, the party is mended, and the light breaks over every enemy. It spends her Resonance.
   daybreak: {
     name: 'Daybreak', who: 'healer', ranged: true, cost: 6, delay: 1.4, kind: 'ult', ult: true, noCut: true, keyed: true, all: true, ultWord: 'TOLL',
-    hint: 'Press each of the five keys as the little sun swings up to it. The rest plays out by itself.',
-    note: 'Brings back fallen allies, heals the party, and hits every enemy. If no key is missed, it also cures every curable effect on the party.',
+    hint: 'Deals medium damage to every enemy. Heals the whole party and brings back fallen allies. Press each key as the little sun reaches it.',
+    note: 'If no key is missed, also cures all curable effects. Uses up all her Resonance.',
     qte: { groups: [[0, 1, 2, 3, 4]], style: 'arc' },
     lead: [[0.14, 'ready', 0.12]],
     blows: [
@@ -591,7 +590,7 @@ const SPAR_ORDER = ['duel', 'bow', 'heal'];
 // (v0.27.0) the unmasked string: the old Passata, with no Marks
 // (2026-12-16, the user: "i think his unmasked should still be the q qte like mask on") unmasked, his basic is the same
 // Q string on the needle bar as masked; it just leaves no Marks (so no gold band either)
-MOVES.duelChainBare = Object.assign({}, MOVES.duelString, { name: 'Passata (unmasked)', markBuild: false, hint: 'Unmasked: four moves at the targeted enemy. No Marks.', blows: MOVES.duelString.blows.map(b => Object.assign({}, b, { mark: 0 })) });
+MOVES.duelChainBare = Object.assign({}, MOVES.duelString, { name: 'Passata (unmasked)', markBuild: false, hint: 'Hits one enemy 4 times.', note: 'Adds no Marks while his mask is off.', blows: MOVES.duelString.blows.map(b => Object.assign({}, b, { mark: 0 })) });
 MOVES.feint.markBuild = true; MOVES.waltz.markBuild = true;
 // (v0.89.1, plan 43) her songs' poses: she sways while the bell calls, and answers it on one side and then the other, riding
 // up off each toll. Only poses: every note is where it was.

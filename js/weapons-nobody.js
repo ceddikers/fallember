@@ -5,15 +5,15 @@
 // Their looks first (drawn, then shown to the user); what they do in a fight comes after. Loads after weapons-ash.js; touches nothing at load.
 const NOB_WEAPONS = {
   nobHero:    { name: 'One More', slot: 'weapon', rar: 5, relic: true, sable: true, nobody: true, stat: { str: 40, crit: 8, spd: 2 },
-    fx: { nobAgain: 1 }, text: 'Land every press of a skill and he does its last hit again.', fx5: { nobAgain: 1 }, text5: 'Land every press of a skill and he does its last hit again.', embers: 420 },
+    fx: { nobAgain: 1 }, text: 'Land every press of a skill CLEAN and its last hit lands again.', fx5: { nobAgain: 1 }, text5: 'Land every press of a skill CLEAN and its last hit lands again.', embers: 420 },
   nobMage:    { name: 'Read It Again', slot: 'weapon', who: 'mage', rar: 5, relic: true, sable: true, nobody: true, stat: { mag: 42, res: 8 },
-    fx: { nobTwice: 1 }, text: 'A perfect spell goes off a second time at the start of her next turn.', fx5: { nobTwice: 1 }, text5: 'A perfect spell goes off a second time at the start of her next turn.', embers: 420 },
+    fx: { nobTwice: 1 }, text: 'A spell with every key CLEAN goes off a second time at the start of her next turn.', fx5: { nobTwice: 1 }, text5: 'A spell with every key CLEAN goes off a second time at the start of her next turn.', embers: 420 },
   nobDuelist: { name: 'Keep the Change', slot: 'weapon', who: 'duelist', rar: 5, relic: true, sable: true, nobody: true, stat: { str: 38, crit: 8, spd: 3 },
-    fx: { nobChange: 0.5 }, text: 'A finisher with no misses gives back half the Marks he spent.', fx5: { nobChange: 0.5 }, text5: 'A finisher with no misses gives back half the Marks he spent.', embers: 420 },
+    fx: { nobChange: 0.5 }, text: 'A finisher with every press CLEAN gives back half the Marks he spent.', fx5: { nobChange: 0.5 }, text5: 'A finisher with every press CLEAN gives back half the Marks he spent.', embers: 420 },
   nobArcher:  { name: 'Return to Sender', slot: 'weapon', who: 'archer', rar: 5, relic: true, sable: true, nobody: true, stat: { str: 38, crit: 10 },
-    fx: { nobBack: 1 }, text: 'A perfect shot goes through, turns round and hits again on the way back.', fx5: { nobBack: 1 }, text5: 'A perfect shot goes through, turns round and hits again on the way back.', embers: 420 },
+    fx: { nobBack: 1 }, text: 'A shot with every press CLEAN goes through, turns around and hits again on the way back.', fx5: { nobBack: 1 }, text5: 'A shot with every press CLEAN goes through, turns around and hits again on the way back.', embers: 420 },
   nobHealer:  { name: 'Go On, Then', slot: 'weapon', who: 'healer', rar: 5, relic: true, sable: true, nobody: true, stat: { mag: 36, hp: 120, res: 8 },
-    fx: { nobGo: 1 }, text: 'After a perfect song, whoever she sang to takes their next turn right away.', fx5: { nobGo: 1 }, text5: 'After a perfect song, whoever she sang to takes their next turn right away.', embers: 420 },
+    fx: { nobGo: 1 }, text: 'After a song with every press CLEAN, whoever she sang to takes their next turn right away.', fx5: { nobGo: 1 }, text5: 'After a song with every press CLEAN, whoever she sang to takes their next turn right away.', embers: 420 },
 };
 if (typeof GEAR !== 'undefined') Object.assign(GEAR, NOB_WEAPONS);
 // the shine: the same colours as on his metal, and they move

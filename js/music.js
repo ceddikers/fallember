@@ -41,7 +41,9 @@ const Music = {
     if (has('handR') || has('handL')) return this.turned(F) ? 'boss-hands-2' : 'boss-hands';          // (plan 54) "Right and Left", then "Both Hands"
     if (has('rival') || (Run.s && Run.s.duel)) return area2 ? (this.turned(F) ? 'boss-rival-b-2' : 'boss-rival-b') : this.turned(F) ? 'boss-rival-2' : 'boss-rival';
     // (plan 18, stranger) his lamps going out doesn't turn it: his second phase does (72% of his health)
-    if (has('strangerII')) return 'boss-stranger';          // (plan 54, his second fight: his theme until its own song is written)
+    // (plan 54) his second fight: "Carefully", then "Every One of Them" from his own sword coming out of the floor, then "The Right Note" once Celestia has sung it back right (js/songs/boss-stranger2.js)
+    const s2 = has('strangerII');
+    if (s2) return s2.mem && s2.mem.cwSung ? 'boss-stranger2-sung' : s2.cwDrawn && F.t >= s2.cwDrawn.t0 ? 'boss-stranger2-all' : 'boss-stranger2';
     const sg = has('stranger');
     const vg = sg && sg.mem && sg.mem.vgVigilAt;          // (plan 22, stranger) rebuilt: "The Vigil" from the moment the Vigil's lanterns rise, to the end
     if (sg && KITS[sg.kind] && KITS[sg.kind].vgNew) return vg && (vg.filmed || F.t >= vg.rise) ? 'boss-stranger-vigil' : 'boss-stranger';
@@ -120,7 +122,7 @@ const Music = {
   },
   // (v0.53.x) a cutscene's song: the opening keeps "First Light"; a scene that comes off an event keeps the event's
   // music under it; the stranger has his own theme, the ember its own; the rest play the story theme
-  SCENES: { intro: 'title', shrine: 'event', duelistMeet: 'event', rivalMeet: 'event', stranger: 'lantern', bearerAfter: 'lantern', ember: 'ember', strangerAbbey: 'lantern', strangerThanks: 'lantern' },
+  SCENES: { intro: 'title', shrine: 'event', duelistMeet: 'event', rivalMeet: 'event', stranger: 'lantern', bearerAfter: 'lantern', ember: 'ember', strangerAbbey: 'lantern', strangerThanks: 'lantern', strangerSwords: 'lantern', area3Truth: 'truth' },
   scene() { const id = typeof Cutscene !== 'undefined' && Cutscene.id; return (id && this.SCENES[id]) || 'story'; },
   // (v0.24.0) the run's map plays the road; each stop on it has its own song, and an opened chest its jingle
   stop() {
@@ -141,7 +143,7 @@ const Music = {
     return foes.some(u => u.down) || hp <= max / 2;
   },
   // What may come next from each song, loaded ahead so a fight never starts in silence
-  NEXT: { opening: ['title', 'street', 'menu', 'yard', 'story'], title: ['street', 'menu', 'yard', 'story'], street: ['menu', 'road', 'fight', 'yard'], menu: ['street', 'road', 'fight', 'yard'], road: ['fight', 'won', 'fallen', 'elite', 'elite-ogre', 'elite-stag', 'elite-roof', 'elite-wardens', 'elite-smith', 'fight-ash', 'fight-climb', 'fight-edge', 'fight-wound', 'elite-sweeper', 'elite-ropedman', 'elite-glutton', 'elite-skiffman', 'elite-surveyor', 'elite-diver', 'elite-sleeper', 'elite-onefell', 'elite-twostayed', 'boss-rival-b', 'boss', 'boss-shell', 'shop', 'rest', 'event', 'treasure', 'fight-mist', 'fight-deep', 'boss-trio', 'boss-duskwing', 'boss-stranger', 'boss-sable', 'boss-inkmaster', 'boss-blacksun', 'boss-bearer', 'bells', 'camp', 'story', 'ember'],
+  NEXT: { opening: ['title', 'street', 'menu', 'yard', 'story'], title: ['street', 'menu', 'yard', 'story'], street: ['menu', 'road', 'fight', 'yard'], menu: ['street', 'road', 'fight', 'yard'], road: ['fight', 'won', 'fallen', 'elite', 'elite-ogre', 'elite-stag', 'elite-roof', 'elite-wardens', 'elite-smith', 'fight-ash', 'fight-climb', 'fight-edge', 'fight-wound', 'elite-sweeper', 'elite-ropedman', 'elite-glutton', 'elite-skiffman', 'elite-surveyor', 'elite-diver', 'elite-sleeper', 'elite-onefell', 'elite-twostayed', 'boss-rival-b', 'boss', 'boss-shell', 'shop', 'rest', 'event', 'treasure', 'fight-mist', 'fight-deep', 'boss-trio', 'boss-duskwing', 'boss-stranger', 'boss-stranger2', 'boss-sable', 'boss-inkmaster', 'boss-blacksun', 'boss-bearer', 'bells', 'camp', 'story', 'ember'],
     fight: ['won', 'fallen', 'road'], elite: ['won', 'fallen'], 'elite-ogre': ['won', 'fallen'], 'elite-stag': ['won', 'fallen'], 'elite-roof': ['won', 'fallen'], 'elite-wardens': ['won', 'fallen'], 'fight-mist': ['won', 'fallen'], 'fight-deep': ['won', 'fallen'], bells: ['won', 'fallen'], yard: ['won', 'story', 'street'],
     boss: ['boss-2', 'won', 'fallen'], 'boss-2': ['won', 'fallen'], 'boss-shell': ['boss-shell-2', 'won', 'fallen'], 'boss-shell-2': ['won', 'fallen', 'lantern'],
     'boss-trio': ['boss-trio-2', 'won', 'fallen'], 'boss-trio-2': ['won', 'fallen', 'lantern'], 'boss-rival': ['boss-rival-2', 'won', 'fallen', 'story'], 'boss-rival-2': ['won', 'fallen', 'story'],
@@ -162,10 +164,11 @@ const Music = {
     'boss-blacksun': ['won', 'fallen'], 'boss-blacksun-sky': ['boss-blacksun-dead', 'won', 'fallen'], 'boss-blacksun-dead': ['won', 'fallen'], 'boss-blacksun-2': ['won', 'fallen', 'story'],
     'boss-sable': ['boss-sable-2', 'won', 'fallen', 'road'], 'boss-bearer': ['boss-bearer-2', 'won', 'fallen', 'lantern'], 'boss-bearer-2': ['won', 'fallen', 'lantern'], 'boss-sable-2': ['won', 'fallen', 'road'],
     'boss-stranger': ['boss-stranger-vigil', 'won', 'fallen', 'lantern'], 'boss-stranger-vigil': ['won', 'fallen', 'lantern'],          // (plan 22, stranger: the Vigil)
+    'boss-stranger2': ['boss-stranger2-all', 'won', 'fallen', 'truth'], 'boss-stranger2-all': ['boss-stranger2-sung', 'won', 'fallen', 'truth'], 'boss-stranger2-sung': ['won', 'fallen', 'truth'], truth: ['road', 'title', 'camp'],          // (plan 54)
     'boss-duskwing': ['boss-duskwing-2', 'won', 'fallen'], 'boss-duskwing-2': ['won', 'fallen'],
     won: ['road', 'story', 'camp'], fallen: ['ember', 'story', 'road'],
     shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'boss-rival-c', 'boss-inkmaster', 'boss-sixshot', 'boss-drummer', 'boss-reaper', 'boss-outrider', 'boss-magistrate', 'boss-dealer', 'boss-collector', 'boss-shroud', 'boss-saint', 'boss-asone', 'story'], treasure: ['road'],
-    story: ['road', 'street', 'menu'], lantern: ['road', 'camp'], ember: ['road', 'fallen'] },
+    story: ['road', 'street', 'menu'], lantern: ['road', 'camp', 'boss-stranger2'], ember: ['road', 'fallen'] },
 
   // (plan 41 step 5) how loud the music is under a menu that keeps the song playing: the run's menu (Tab or I) lowers
   // the field's song to half rather than changing it, and it comes back up on closing (the 0.15 s glide below)

@@ -85,8 +85,8 @@ MOVES.tideHymn = (function () {
   B.sort((p, q) => p.at - q.at);
   return {
     name: 'Tide Hymn', who: 'mage', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, charged: true, el: 'water', hops: true, ranged: true,
-    hint: "With Celestia. Press the keys while you both charge up. A cathedral of water rises round the enemies, pours into a whirlpool, and shoots them up in a geyser. Then Sophie rides a huge wave down onto them.",
-    note: "Needs both ultimate rings full, and empties them. Once a fight. Heals the party and takes one bad effect off each. Takes Celestia's turn too. Both must be in the front three.",
+    hint: 'With Celestia. Deals massive damage across all enemies. Press the keys while you both charge up.',
+    note: "Heals the whole party and cures 1 bad effect on each. Once per fight. Uses both full ultimate rings and Celestia's turn. Both must be in the front three.",
     lead: [[0.14, 'gather', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [TH.pose - 0.25, 'gather', 0.1], [TH.pose, 'hold', 0.08, 'in'], [TH.pose + 0.3, 'ready', 0.15]],
     blows: B,
     tail: [[TH.finish - TH.heal - 0.6, 'idle', 0.3]], end: 0.9,

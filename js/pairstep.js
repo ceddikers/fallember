@@ -94,8 +94,8 @@ MOVES.arrowstep = (function () {
   B.push({ at: AS.drill + 0.18, input: 'auto', from: her, hop: 0, all: true, wt: 10, str: 1.1, reap: 1, asProc: true, keys: [] });
   return {
     name: 'Arrowstep', who: 'duelist', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, hops: true,
-    hint: "With Tess. Her keys and yours in turns; her fan of arrows, then your key; in turns again; your spin, then her shot through it.",
-    note: "Needs both ultimate rings full, and empties them. Once a fight. Takes Tess's turn too. Both must be in the front three.",
+    hint: 'With Tess. Deals massive damage across all enemies. Press each key as it comes up.',
+    note: "Adds Marks, then uses them all up: the last hit deals +100% damage for each. Once per fight. Uses both full ultimate rings and Tess's turn. Both must be in the front three.",
     qte: { groups: Array.from({ length: 19 }, (_, i) => [i]) },
     lead: [[0.14, 'salute', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [AS.pose - 0.1, 'salute', 0.14, 'out'], [AS.step[0] + AS.meet - 0.45, 'ready', 0.3]],
     blows: B,

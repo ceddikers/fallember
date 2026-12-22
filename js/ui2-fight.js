@@ -689,7 +689,7 @@ function ownGauge(F, u, gx, y, t, off) {
   if (u.markMax) {
     const mt = F.living('enemy').reduce((b, e) => (e.marks || 0) > (b ? b.marks || 0 : 0) ? e : b, null), mk = mt ? mt.marks : 0, gd = mt ? Math.min(mk, mt.gold || 0) : 0;
     for (let q = 0; q < u.markMax; q++) gaugeDiamond(gx + q * 9, gy, q < mk ? (q < gd ? GOLD_TONES : PFX.duelist) : null, mk >= u.markMax && Math.floor(t * 6) % 3 === 0);
-    Tips.add(gx - 4, y - 1 + off, u.markMax * 9, 9, mt ? marksTitle(mt) : 'Marks', mt ? marksNote(F, mt) : 'None laid yet.', 'marks');
+    Tips.add(gx - 4, y - 1 + off, u.markMax * 9, 9, mt ? marksTitle(mt) : 'Marks', mt ? marksNote(F, mt) : 'None yet.', 'marks');
   }
 }
 // (2026-12-13, the user: "on the skill menu, maybe you could have a little ui that shows your focus closer to that side of
@@ -887,15 +887,10 @@ const MENU2 = {
 // (the Skills screen colours them: the purple of his Marks for builders, a warm red for spenders)
 const MARK_ROLE_COL = { build: '#b080ff', spend: '#ff9a62', both: '#ffd08a' };
 function markRole(m) {
-  const adds = (m.blows || []).some(q => q.mark), uses = /uses up all marks/i.test(m.note || '') || (m.blows || []).some(q => q.reap);
+  const adds = (m.blows || []).some(q => q.mark), uses = (m.blows || []).some(q => q.reap || q.rend || q.expose);
   return adds && uses ? 'both' : adds ? 'build' : uses ? 'spend' : '';
 }
 function markWord(m) { return { both: 'BUILDS + SPENDS', build: 'BUILDS MARKS', spend: 'SPENDS MARKS' }[markRole(m)] || ''; }
-// the line at the top of his skill card on the Skills screen
-function markLine(m) {
-  return { build: 'Builder: puts Marks on the enemy. Your spenders use them up.', spend: 'Spender: uses up the Marks on the enemy. Build some first.',
-    both: 'Puts Marks on the enemy, then uses them all up at the end.' }[markRole(m)] || '';
-}
 Menu.cells = function () {
   const rows = this.rows(), sel = this.curRow(), R = MENU2.rects(this.mode, rows, sel);
   return R.map(([x, y, w, h]) => [x, y + MENU2.lean(this.mode, rows, x + w / 2), w, h]);          // (for the lessons' spotlight: placed with the lean at its middle)
@@ -966,7 +961,7 @@ Menu.rowAt = function (x, y) {
     if (sr && open > 0.1) this.drawCard(sr.move, 12, at.y - 31, 300, keyWords(this.prompt()));
     if (C) this.selRect = C;
     // hover notes on the tags that need one
-    if (C && sr && sr.move && !sr.ult) { const sc = speedClass(sr.move.delay); Tips.add(C[0], C[1], C[2], C[3], sr.label.toUpperCase(), 'Speed: ' + sc.name + '. ' + (sr.move.hint || ''), 'speed'); }
+    if (C && sr && sr.move && !sr.ult) Tips.add(C[0], C[1], C[2], C[3], sr.label.toUpperCase(), sr.move.hint || '', 'speed');
   };
 }
 MENU2.sparks = function () {

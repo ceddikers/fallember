@@ -17,18 +17,18 @@ const B37_CHANGE = {
   emberHeart:  { text: 'Their first skill in each fight costs no Focus.', mod: { freeSkill: 1 }, set: true, mul: false },
   lastLight:   { text: 'The first time they drop below a third of their HP in a fight, their ultimate ring fills halfway.', mod: { lowRing: 0.5 }, set: true },
   deepBreath:  { text: 'Bracing heals 15% of max HP.', mod: { braceHeal: 0.15 } },
-  stoneGuard:  { text: 'Every 3rd clean block gives them a shield worth 15% of their max HP.', mod: { shieldEvery: 3 }, set: true },
+  stoneGuard:  { text: 'Every 3rd clean block gives them a ward worth 15% of their max HP.', mod: { shieldEvery: 3 }, set: true },
   bloodPrice:  { text: 'A critical hit heals 8% of max HP, once per turn.', mod: { critHeal: 0.08 } },
   trueFlight:  { text: "When Tess shoots at full Steady, the shot can't be dodged and its critical hit deals 50% more.", mod: { steadyPierce: 0.5 }, set: true },
   rhythm:      { text: 'Each clean press in a row, by anyone, makes the party hit 3% harder (up to 30%). A miss, or a hit you fail to block, starts it over.', mod: { streakMul: 0.03 } },
   heavyFall:   { text: 'A broken enemy stays down 1 turn longer.', mod: { brokeMore: 1 } },
   primer:      { text: "After a counter, that fighter's next turn comes a third of a turn sooner.", mod: { primeTurn: 0.33 } },
   hourLock:    { text: 'In every fight, enemies wait more than half a turn longer before their first move.' },
-  bankedFire:  { text: '{hero} starts each fight with 2 Heat.' },
-  shellWill:   { text: 'Bracing also gives a shield worth 10% of max HP until their next turn.' },
+  bankedFire:  { text: '{hero} starts each fight with 1 ember of Heat.' },
+  shellWill:   { text: 'Bracing also gives a ward worth 10% of max HP until their next turn.' },
 };
 for (const id in B37_CHANGE) if (BOONS[id]) Object.assign(BOONS[id], B37_CHANGE[id]);
-if (BOONS.kTempered) BOONS.kTempered.text = "{hero}'s blows hit 10% harder after each perfect block, up to three times. Taking a hit resets it.", BOONS.kTempered.mod = { tempered: 0.1 };
+if (BOONS.kTempered) BOONS.kTempered.text = "{hero}'s attacks hit 10% harder after each clean block, up to three times. Taking a hit resets it.", BOONS.kTempered.mod = { tempered: 0.1 };
 
 // ---- new: counters (a count you watch fill on the party panel, then something big happens)
 Object.assign(BOONS, {

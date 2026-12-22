@@ -25,14 +25,14 @@ const ASH_WEAPONS = {
     needs: [['dragonCoal', 1], ['maskShard', 2], ['herdersCord', 1]], embers: 420 },
   // ---- the duelist
   wirepoint: { name: 'Wirepoint', slot: 'weapon', who: 'duelist', rar: 3, stat: { str: 20, spd: 2, crit: 4 },
-    fx: { parrySpark: 0.5 }, text: 'A perfect parry sends a spark back at the attacker, for half the hit.', fx5: { parrySpark: 0.8 }, text5: 'A perfect parry sends a spark back at the attacker, for 80% of the hit.',
+    fx: { parrySpark: 0.5 }, text: 'A clean block sends a spark back at the attacker, for half the hit.', fx5: { parrySpark: 0.8 }, text5: 'A clean block sends a spark back at the attacker, for 80% of the hit.',
     needs: [['copperWire', 3], ['wireTail', 2], ['stormBarb', 1]], embers: 220 },
   coalNeedle: { name: 'Coal Needle', slot: 'weapon', who: 'duelist', rar: 5, stat: { str: 34, crit: 10 },
     fx: { markBurn: 1 }, text: 'When he spends Marks, the enemy also gets 1 Burn.', fx5: { markBurn: 2 }, text5: 'When he spends Marks, the enemy also gets 2 Burn.',
     needs: [['dragonCoal', 1], ['coalTooth', 2], ['emberEye', 1]], embers: 420 },
   // ---- the archer
   ramhornBow: { name: 'Ramhorn Bow', slot: 'weapon', who: 'archer', rar: 3, stat: { str: 21, def: 4 },
-    fx: { chargeStag: 1.3 }, text: 'A full charge fills the break bar 30% more.', fx5: { chargeStag: 1.5 }, text5: 'A full charge fills the break bar 50% more.',
+    fx: { chargeStag: 1.3 }, text: 'A full charge fills the stagger bar 30% more.', fx5: { chargeStag: 1.5 }, text5: 'A full charge fills the stagger bar 50% more.',
     needs: [['splitHorn', 2], ['chargedWool', 3], ['thunderCore', 1]], embers: 220 },
   pinionBow: { name: 'Pinion Bow', slot: 'weapon', who: 'archer', rar: 5, stat: { str: 36, crit: 8 },
     fx: { secondMark: 1 }, text: 'She can hold her shot a little longer for a second mark, and a second hit.', fx5: { secondMark: 1.5 }, text5: 'She can hold her shot longer for a second mark, and a stronger second hit.',

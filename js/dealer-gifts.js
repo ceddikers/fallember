@@ -45,7 +45,7 @@ Object.assign(FIGHT_MODS, {
 if (typeof BOONS !== 'undefined') Object.assign(BOONS, {
   houseEdge:  { party: true, tier: 2, set: true, own: 'THE DEALER', name: 'House Edge', text: 'A clean block or dodge gives that fighter 2 Focus.', mod: { houseEdge: 2 } },
   doubleDown: { party: true, tier: 2, set: true, own: 'THE DEALER', name: 'Double Down', text: "After a skill with every press clean, that fighter's next skill deals 50% more damage.", mod: { doubleDown: 0.5 } },
-  lastCard:   { party: true, tier: 2, set: true, own: 'THE DEALER', name: 'Last Card', text: 'Once each fight, a fighter who would fall stays up on 1 HP, if their block or dodge before that blow was clean.', mod: { lastCard: 1 } },
+  lastCard:   { party: true, tier: 2, set: true, own: 'THE DEALER', name: 'Last Card', text: 'Once each fight, a fighter who would fall stays up with 1 HP, if their last block or dodge before that hit was clean.', mod: { lastCard: 1 } },
   kDeck:      { party: true, keep: true, set: true, tier: 2, name: 'The Deck', text: 'Once each run, when you are offered three boons, you can deal three new ones instead.', mod: { deck: 1 } },
 });
 const DEALER_BOONS = ['houseEdge', 'doubleDown', 'lastCard'];

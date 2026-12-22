@@ -868,7 +868,7 @@ if (typeof GLOSSARY !== 'undefined' && typeof GLOSS !== 'undefined' && !GLOSS.pr
   add({ id: 'practised', name: 'Practised', icon: 'practised', short: 'He blocks one of your skills, even in time. The number: how many more times.',
     full: 'The rival remembers the skill you used most on him last time. He blocks it every time, in time or not, until he has blocked it three times. Then it works on him again.' });
   add({ id: 'emberLit', name: 'His ember', icon: 'emberLit', short: 'A second blade fights for him. It has its own turns.',
-    full: 'Below half HP his ember fights beside him: a blade of light behind you. It takes its own turns and joins some of his moves. Break his stagger and it goes out until he gets up.' });
+    full: 'Below half HP his ember fights beside him: a blade of light behind you. It takes its own turns and joins some of his moves. Fill his stagger bar and it goes out until he gets up.' });
 }
 if (typeof document !== 'undefined') {
   const late = () => {

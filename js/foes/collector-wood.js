@@ -234,11 +234,11 @@ FX_KINDS.cqSnatch = (q, e, u, dt) => {
 if (typeof Menu !== 'undefined') {
   const can0 = Menu.can, why0 = Menu.whyNot, mine = c => c && c.move && !c.pairRow && App.F && App.F.turn && cqLocked(App.F.turn, c.id);
   Menu.can = function (c) { return mine(c) ? false : can0.apply(this, arguments); };
-  Menu.whyNot = function (c) { return mine(c) ? 'The Collector took this skill. Guard his version perfectly, or knock a weapon out of his hands, to get it back' : why0.apply(this, arguments); };
+  Menu.whyNot = function (c) { return mine(c) ? 'The Collector took this skill. Block his version CLEAN, or knock a weapon out of his hands, to get it back' : why0.apply(this, arguments); };
 }
 
 // ---------------------------------------------------------------- its words
-cqWord('cqHand', 'Open Hand', 'If a weapon skill misses a press, he takes that skill.', "The Collector holds his free hand open until his next turn. If a weapon skill you use on him misses a press, he takes that skill and its fighter can't use it. Attacks, spells, songs, items and ultimates are safe. He can hold two. He uses his own version of each with the wooden sword. Guard that perfectly, or knock a weapon out of his hands, and you get it back.",
+cqWord('cqHand', 'Open Hand', 'If a weapon skill misses a press, he takes that skill.', "The Collector holds his free hand open until his next turn. If a weapon skill you use on him misses a press, he takes that skill and its fighter can't use it. Attacks, spells, songs, items and ultimates are safe. He can hold two. He uses his own version of each with the wooden sword. Block that CLEAN, or knock a weapon out of his hands, and you get it back.",
   { pal: { a: '#f0d8b0', b: '#c08a5e', c: '#744a34' }, rows: ['.a.a.a.', '.a.a.a.', '.a.a.ab', 'aababab', 'abbbbbb', '.bbbbc.', '..ccc..'] });
 cqWord('cqWoodS', 'Wooden Sword', 'No tricks. Watch his front foot: it comes up before every cut.', "The first sword the Collector ever had. There is no trick to it. His front foot comes up before every cut, even when he waits. If he has taken any of your skills, he uses them now.",
   { pal: { a: '#f0dcb8', b: '#c09c68', c: '#744a34' }, rows: ['.....ab', '....ab.', '...ab..', '..ab...', 'c.b....', '.cc....', 'c.c....'] });

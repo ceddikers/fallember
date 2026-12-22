@@ -350,14 +350,14 @@ const G2 = {
     if (r && (r.piece || r.off)) {
       const slot = T.tab, was = Bank.wornPiece(slot);
       if (r.piece) {
-        y = T.drawPiece(r.piece.id, r.piece.lv, x, y, tw) + 4;
+        y = T.drawPiece(r.piece.id, r.piece.lv, x, y, tw, { who }) + 4;
         const by = Bank.wearer(r.piece.uid), same = was && was.uid === r.piece.uid;
         uiText(same ? 'Equipped now.' : by && by !== who ? 'On ' + KITS[by].name + ' now: equipping moves it here.' : was ? 'Replaces ' + gearName(was) + '.' : 'Nothing equipped here now.', x, y, { color: same ? HY.gold : HY.dim }); y += 14;
       } else { uiText('Take off ' + gearName(was) + '.', x, y, { color: HY.body }); y += 14; }
       // the fighter as they would set out with it: every stat, the changes in green and red
       const set = SLOTS.map(s => (s === slot ? (r.piece || null) : Bank.wornPiece(s))).filter(Boolean).map(p => ({ id: p.id, lv: p.lv }));
       TK.head(r.piece && was && was.uid === r.piece.uid ? 'STATS' : 'IF EQUIPPED', x, y); y += 12;
-      this.stats(x, y, tw, fighterWith(who, wornNow()), fighterWith(who, set));
+      this.stats(x, y, tw, fighterWith(who, wornNow()), fighterWith(who, set), who);
     } else if (r && r.odMode) {
       TK.head(OD_MODES[r.odMode].name.toUpperCase(), x, y); y += 14;
       y = uiWrap(OD_MODES[r.odMode].short, x, y, tw, { color: HY.body }) + 8;
@@ -366,13 +366,13 @@ const G2 = {
     } else if (r && r.fit) Fits.card(who, r.on, X, Y, W, H, x, y, tw);
     else if (T.tab !== 'charge') {
       TK.head('STATS', x, y); y += 12;
-      const H0 = fighterWith(who, wornNow()); this.stats(x, y, tw, H0, H0);
+      const H0 = fighterWith(who, wornNow()); this.stats(x, y, tw, H0, H0, who);
     }
     g.restore();
   },
-  stats(x, y, w, cur, alt) {
+  stats(x, y, w, cur, alt, who) {
     const val = (H, k) => (k === 'hp' ? H.hp : H.st[k]), fmt = (k, v) => (k === 'cdmg' ? 'x' + (CRIT_BASE + v / 100).toFixed(2) : v + (k === 'crit' ? '%' : ''));
-    for (const k of ['hp', 'str', 'mag', 'def', 'res', 'spd', 'crit', 'cdmg']) {
+    for (const k of ['hp', 'str', 'mag', 'def', 'res', 'spd', 'crit', 'cdmg']) if (lvUses(who, k)) {
       const a = val(cur, k), b = val(alt, k);
       uiText(STAT_NAME[k], x, y, { color: HY.dim });
       if (a !== b) {
@@ -450,10 +450,10 @@ const G2 = {
     if (sel && sel.id) {
       const M = MOVES[sel.id];
       txt(g, M.name.toUpperCase(), x + 18, by + 8, 2, CREAM, { outline: INK });
-      uiText(M.ult ? 'ULTIMATE' : M.cost + ' FOCUS', x + bw - 16, by + 16, { color: HOT[1], align: 'right', track: 1 });
+      uiText(M.ult ? 'ULTIMATE' : M.cost + ' FOCUS', x + bw - 16, by + 16, { color: HOT[1], align: 'right', track: 1 }); if (scaleStat(M)) uiText('SCALES WITH ' + scaleStat(M), x + bw - 16, by + 28, { color: HY.dim, align: 'right', track: 1 });
       let ty = by + 40;
-      const ml = M.who === 'duelist' && !M.ult ? markLine(M) : '';          // (plan 58) builder or spender, first
-      if (ml) ty = uiWrap(ml, x + 18, ty, bw - 40, { color: MARK_ROLE_COL[markRole(M)] }) + 1;
+      const ml = M.who === 'duelist' && !M.ult ? markWord(M) : '';          // (plan 58) builder or spender, beside the name
+      if (ml) uiText(ml, x + 18 + bigText(M.name.toUpperCase(), 2, CREAM, { outline: INK }).tw + 16, by + 22, { color: MARK_ROLE_COL[markRole(M)], track: 1 });
       ty = uiWrap(M.hint || '', x + 18, ty, bw - 40, { color: HY.body });
       if (M.note) ty = uiWrap(M.note, x + 18, ty + 1, bw - 40, { color: HY.gold });
       // (2026-12-12) her Echoes: what it leaves beside the name, what it consumes under the rest

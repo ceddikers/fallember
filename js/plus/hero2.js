@@ -558,8 +558,8 @@ const HERO2_SPECS = {
   // takes him off the floor, and the stored fire blasts out through it as a column. The slow-down comes in on the blast.
   // A clean blast Stuns.
   backdraft: { name: 'Backdraft', who: 'hero', el: 'fire', size: 'skill', seed: 3, cost: 2, reach: 50,
-    hint: 'He pulls the fire into his blade, then blasts it out through the targeted enemy. Press as each cut lands.',
-    note: 'A clean blast stuns the target: it loses its next turn.',
+    hint: 'Deals heavy damage to one enemy in 2 hits.',
+    note: 'A clean second hit Stuns the enemy: it loses its next turn.',
     beats: [
       { at: 0.08, do: 'gather', on: 'self', dur: 0.42, w: 0.8, style: 'heat' },
       { at: 0.14, do: 'blaze', shape: 'blade', on: 'self', dur: 1.0, len: 12, r: 3, a: 0.85, grow: true },   // the blade drinks it in
@@ -575,8 +575,8 @@ const HERO2_SPECS = {
   // cut), then up off the floor, the blade catching fire as he rises, and down on it from above: the brand. The fire
   // won't stay put: it leaps off it to every enemy and stands up on each of them burning.
   wildfire: { name: 'Wildfire Relay', who: 'hero', el: 'fire', size: 'skill', seed: 5, cost: 3, reach: 50, foes: 3,
-    hint: 'Through the targeted enemy, back through it, then down on it from above; the fire leaps to every enemy. Press as each cut lands.',
-    note: 'Sets every enemy on fire (Burn) if any cut lands.',
+    hint: 'Deals heavy damage to one enemy in 3 hits, then light damage to every enemy.',
+    note: 'The last hit Burns every enemy.',
     beats: [
       { at: 0.58, body: 'pass', poses: ['brDart', 'brPassA', 'brSkidA'], strikeIn: 0.075, wind: 0.08, arc: [160, -10], do: 'strike', w: 0.5, style: 'heavy', press: { wt: 5, str: 0.95, mag: 0.34 } },
       { at: 1.02, body: 'pass', poses: ['brDart', 'brPassA', 'brSkidA'], strikeIn: 0.075, wind: 0.1, spin: 0.5, bk: [1.02, 0.4, -0.12], arc: [-170, 20], do: 'strike', w: 0.5, style: 'heavy', press: { wt: 5, str: 0.95, mag: 0.34 } },
@@ -596,8 +596,8 @@ const HERO2_SPECS = {
   // and a column of fire stands up round each of the party, and stays on them as Protect.
   hearthguard: { name: 'Hearthguard', who: 'hero', el: 'fire', size: 'skill', seed: 2, cost: 3, ranged: true,
     move: { ally: true, party: true },
-    hint: 'He drives his sword into the floor and fire rises round the whole party. Press as the sword goes in, then as he tears it up.',
-    note: 'Protect on the whole party for 3 turns: they take less physical damage.',
+    hint: 'Gives the whole party Protect for 3 turns.',
+    note: 'Protect: they take 33% less physical damage.',
     beats: [
       { at: 0.06, body: 'draw', hold: 0.04 },
       { at: 0.06, do: 'gather', on: 'self', dur: 0.36, w: 0.6, style: 'heat' },
@@ -615,8 +615,8 @@ const HERO2_SPECS = {
   // so every body here keeps air 0.
   furnace: { name: 'Furnace Heart', who: 'hero', el: 'fire', size: 'ult', seed: 7, ranged: true, foes: 3,
     move: { kind: 'ult', ult: true, keyed: true, all: true, cost: 6, delay: 1.8, scene: FH_SCENE },
-    hint: 'Press the keys in order while he charges. The better the string, the harder it all lands.',
-    note: 'Hits every enemy, and sets them all on fire (Burn).',
+    hint: 'Deals massive damage to every enemy. Press the keys in order while he charges.',
+    note: 'Burns every enemy.',
     beats: [
       { at: 0.0, do: 'screen', kind: 'dusk', dur: FH.finish },
       { at: 0.1, body: '=ulCall', hold: 0.3 },

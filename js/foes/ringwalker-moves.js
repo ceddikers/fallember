@@ -74,8 +74,8 @@ KITS.ringwalker = { name: 'The Ring Walker', art: 'ringwalker', hp: 1400, stats:
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
   { id: 'rgwNear', name: 'Near Side', icon: 'rgwNear', short: 'It can only hit whoever is on the stage.', full: 'The Ring Walker is on your side of the ring, so it fights whoever is on the stage. Walk Round and Cross the Ring take it to the far side.' },
-  { id: 'rgwFar', name: 'Far Side', icon: 'rgwFar', short: 'It can reach your bench. Block for them.', full: 'The Ring Walker is on the far side of the ring, behind you. Its Reach Behind goes for someone resting on the bench, and only a block by the fighter in front stops it. A perfect block stops all of it.' },
-  { id: 'rgwBar', name: 'In the Way', icon: 'rgwBar', short: 'Nobody can be swapped until its next turn.', full: 'The Ring Walker is standing between you and your bench. Nobody can be swapped in or out until its next turn, or until you daze it.' },
+  { id: 'rgwFar', name: 'Far Side', icon: 'rgwFar', short: 'It can reach your bench. Block for them.', full: 'The Ring Walker is on the far side of the ring, behind you. Its Reach Behind goes for someone resting on the bench, and only a block by the fighter in front stops it. A clean block stops all of it.' },
+  { id: 'rgwBar', name: 'In the Way', icon: 'rgwBar', short: 'Nobody can be swapped until its next turn.', full: 'The Ring Walker is standing between you and your bench. Nobody can be swapped in or out until its next turn, or until you fill its stagger bar.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function rgwStatuses(F, u, add) { if (!rgwIs(u) || u.down) return; add(rgwFar(u) ? 'rgwFar' : 'rgwNear'); if (u.rgwBar) add('rgwBar'); }
 function rgwAuto(F, u, id, m, t) { return rgwIs(t) && !m.ally && rgwFar(t) ? 10 : 0; }

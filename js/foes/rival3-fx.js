@@ -937,7 +937,7 @@ function rv3OneFx(V, a, t, due, dir, { light, shake, snd }) {
 }
 
 // ================================================================ 5. locks and One Cut
-const RV3_SAYS = ['Turn round. I\'m asking nicely.', 'I\'ve been up there. Twice.', 'Ask your sword what it wants. Go on.', 'It\'s not a hole. That\'s all I\'m saying.', 'Don\'t you take his side.', '...Mine wants to stop. I don\'t know how to let it.'];
+const RV3_SAYS = ['Turn round. I\'m asking nicely.', 'I\'ve been up there. You haven\'t.', 'Ask your sword what it wants. Go on.', 'It\'s not a hole. That\'s all I\'m saying.', 'Don\'t you take his side.', '...Mine wants to stop. I don\'t know how to let it.'];
 function rv3LockLine(R) {
   if (R.round === 3 && !R.said6) { R.said6 = true; return RV3_SAYS[5]; }
   if (R.round === 2 && !R.said5) { R.said5 = true; return RV3_SAYS[4]; }
@@ -1182,8 +1182,8 @@ if (typeof GLOSSARY !== 'undefined' && typeof GLOSS !== 'undefined' && !GLOSS.rv
     full: 'The rival poses after an attack. If his free hand is on the scabbard, it\'s a trap. Make your first press clean and it breaks for big damage. Anything less and he catches your sword and hits back twice. Spells don\'t set it off.' });
   add({ id: 'rvBridge', name: 'The bridge', icon: 'rvBridge', short: 'The lanterns at the top show how much bridge is behind you. Run out and you lose.',
     full: 'Hits you don\'t block push you back along the bridge. Clean strings, won locks, broken traps and filling his stagger gauge push him back. Run out of lanterns behind you and the fight is lost. Push him to the last one and he can\'t set traps, and his stagger gauge fills faster.' });
-  add({ id: 'rvLock', name: 'Blade lock', icon: 'rvLock', short: 'Block his big last hit perfectly and the swords lock. Win two of three presses.',
-    full: 'Block the last heavy hit of his attack perfectly and your swords lock. Three presses come, each one sooner. Get two clean and you throw him back a lantern. Otherwise he pushes you back one.' });
+  add({ id: 'rvLock', name: 'Blade lock', icon: 'rvLock', short: 'Block his big last hit CLEAN and the swords lock. Win two of three presses.',
+    full: 'Block the last heavy hit of his attack CLEAN and your swords lock. Three presses come, each one sooner. Get two clean and you throw him back a lantern. Otherwise he pushes you back one.' });
 }
 if (typeof document !== 'undefined') {
   const late = () => {

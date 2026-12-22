@@ -149,7 +149,7 @@ function swpPut(F, u, n, from) {
   if (typeof dropsFor === 'function') { const df0 = dropsFor; dropsFor = function (r, units, ...rest) { return df0(r, units.filter(u => u.kind !== 'swpile'), ...rest); }; }
 }
 if (typeof GLOSSARY !== 'undefined') {
-  const g = { id: 'swpHeap', name: 'Heap of Embers', icon: 'swpHeap', short: 'At 5 she hits it all across at you. Each blow on it knocks an ember out for you to catch.', full: 'The Sweeper sweeps every ember off the floor onto this heap. With 5 on it, her next move is Bonfire, fire over all of you. Attack the heap: each blow knocks one ember back out onto the floor, where you can catch it for Focus.' };
+  const g = { id: 'swpHeap', name: 'Heap of Embers', icon: 'swpHeap', short: 'At 5 she hits it all across at you. Each hit on it knocks an ember out for you to catch.', full: 'The Sweeper sweeps every ember off the floor onto this heap. With 5 on it, her next move is Bonfire, fire over all of you. Attack the heap: each hit knocks one ember back out onto the floor, where you can catch it for Focus.' };
   GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g;
 }
 function swpStatuses(F, u, add) { if (u.kind === 'swpile' && !u.down) add('swpHeap', u.hp); }

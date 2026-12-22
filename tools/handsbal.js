@@ -4,7 +4,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path'), root = pat
 const src = fs.readFileSync(path.join(__dirname, 'area3bal.js'), 'utf8').split('\r\n').join('\n'), cut = src.indexOf('for (const solo of');
 const body = `
 const SC = (process.env.SCALE || '1,1').split(',').map(Number), def0 = { name: 'Hands', heroes: [Object.assign({ kind: 'hero', x: 232, y: FIGHT_Y }, dress(at('hero', LV)))], enemies: [{ kind: 'handR', x: 486, y: FIGHT_Y }, { kind: 'handL', x: 470, y: FIGHT_Y - 162 }] };
-for (const e of def0.enemies) { const K = KITS[e.kind]; e.hp = e.hpMax = Math.round(K.hp * SC[0]); e.stats = Object.assign({}, STATS0, K.stats); e.stats.str = Math.round(e.stats.str * SC[1]); e.stats.mag = Math.round(e.stats.mag * SC[1]); }
+for (const e of def0.enemies) { const K = KITS[e.kind]; e.hpMax = Math.round(K.hp * SC[0]); e.stats = Object.assign({}, STATS0, K.stats); e.stats.str = Math.round(e.stats.str * SC[1]); e.stats.mag = Math.round(e.stats.mag * SC[1]); }
 const def = withParty(def0, ON.map(k => dress(at(k, LV))), BENCH.map(k => dress(at(k, LV)))); def.act = 1; def.area = 3;
 if (process.env.HITS) { for (const id of Object.keys(MOVES).filter(i => /^hnd/.test(i) && MOVES[i].blows.length)) { const F = makeFight(def, { seed: 3, windows: 'normal' }), H = F.units.filter(u => u.side === 'hero'), h0 = H.map(u => u.hp); for (const u of H) u.hp = u.hpMax = 1e6; F.phase = 'gap'; fightStart(F, hndOf(F, MOVES[id].who), id, H[0]); let n = 0; while (F.act && F.act.id === id && n++ < 2000) F.step(); console.log(id.padEnd(10) + H.map((u, i) => u.kind + ' ' + Math.round((1e6 - u.hp) / h0[i] * 100) + '%').join('  ')); } }
 for (const SKILL of SKILLS) {

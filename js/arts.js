@@ -11,8 +11,8 @@ Object.assign(MOVES, {
   // hits softer for two turns. (v0.57.2: was a push, the same job as Rising Ember's slam; now a different one.)
   searBrand: {
     name: 'Searing Brand', who: 'hero', reach: 58, cost: 2, delay: 1, kind: 'press',
-    hint: 'Two cuts at the targeted enemy, close together. Press as each lands.',
-    note: 'Time the second cut right to make the target Weakened for 2 turns.',
+    hint: 'Deals heavy damage to one enemy in 2 hits.',
+    note: 'The second hit makes it Weakened for 2 turns: it deals 30% less damage.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.56, input: 'press', wt: 5, str: 1.22, mag: 0.41, wind: -0.24, sfx: 'windA',
@@ -28,8 +28,8 @@ Object.assign(MOVES, {
   // where Last Ember has five: each one carries more, so a missed key costs more and a clean set is simpler.
   twinEmbers: {
     name: 'Twin Embers', who: 'hero', reach: 56, cost: 6, delay: 1.8, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
-    hint: 'First press the two keys by him to charge. Then press each cut key as the ember lands on it.',
-    note: 'Hits the targeted enemy. Fewer, heavier cuts than Last Ember.',
+    hint: 'Deals massive damage to one enemy in 3 hits. Press the two charge keys, then each cut key as the ember lands on it.',
+    note: 'Hit both charge keys in time for full power.',
     dashAt: 2.5,          // (v0.56.0: 0.5 s later, after the slower charge keys)
     qte: { groups: [[0, 1], [2, 3, 4]] },
     lead: [[0.14, 'ulCall', 0.12]],
@@ -55,8 +55,8 @@ Object.assign(MOVES, {
   estoc: {
     markBuild: true,
     name: 'Estoc', who: 'duelist', reach: 46, cost: 2, delay: 1, kind: 'press',
-    hint: 'One stiff thrust at the targeted enemy. Press as it lands.',
-    note: "Gets through most of the target's Plate. Time it right for 1 Mark.",
+    hint: 'Deals medium damage to one enemy. Ignores 60% of its Plate.',
+    note: 'A clean hit adds 1 Mark.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.78, input: 'press', wt: 8, str: 2.03, mark: 1, plateCut: 0.6, wind: -0.3, sfx: 'windC', thrust: true, lunge: true,

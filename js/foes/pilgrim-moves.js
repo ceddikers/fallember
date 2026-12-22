@@ -204,9 +204,9 @@ function pgAuto(F, u, id, m, t) {
 if (typeof GLOSSARY !== 'undefined' && typeof GLOSS !== 'undefined' && !GLOSS.pgAsh) {
   for (const e of [
     { id: 'pgAsh', name: 'Ash cloud', icon: 'pgAsh', short: 'Each Ash: he takes 10% less damage. At 3 it charges. Wind blows it away, water takes 2.',
-      full: "The Ash Pilgrim carries a cloud of ash. He gains 1 Ash as each of his turns ends, and 1 more when fire hits him. Each Ash makes him take 10% less damage. At 3 the cloud is charged with lightning. Any wind move blows all of it away, a water move takes 2, and breaking his guard knocks it all off." },
+      full: "The Ash Pilgrim carries a cloud of ash. He gains 1 Ash as each of his turns ends, and 1 more when fire hits him. Each Ash makes him take 10% less damage. At 3 the cloud is charged with lightning. Any wind move blows all of it away, a water move takes 2, and filling his stagger bar knocks it all off." },
     { id: 'pgCharged', name: 'Charged cloud', icon: 'pgCharged', short: 'His next attack is Dirty Thunder, on all of you. Blow it away with wind first.',
-      full: "His ash cloud is full and charged. His next attack is Dirty Thunder: lightning through the sword and on to each of you. Use a wind move, a water move or break his guard before his turn, and it never comes." },
+      full: "His ash cloud is full and charged. His next attack is Dirty Thunder: lightning through the sword and on to each of you. Use a wind or water move, or fill his stagger bar, before his turn, and it never comes." },
   ]) { GLOSSARY.push(e); GLOSS[e.id] = e; }
 }
 function pgIcons() {          // (as the page is ready, or the first time one is asked for: the film and check pages ask sooner)

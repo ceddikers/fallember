@@ -134,7 +134,7 @@ cqMove('cqAnswer', {
 
 // ---------------------------------------------------------------- its words, its sounds
 cqWord('cqStaff', 'Iron Staff', 'A skill he has already seen does a quarter of its damage, and he hits back right away.',
-  "With the iron staff, the Collector remembers every attack and skill each fighter uses on him. Use the same one again and it does a quarter of its damage, and he hits that fighter back right away. Ultimates and pair moves always work. Break his guard to knock the staff away.",
+  "With the iron staff, the Collector remembers every attack and skill each fighter uses on him. Use the same one again and it does a quarter of its damage, and he hits that fighter back right away. Ultimates and pair moves always work. Fill his stagger bar to knock the staff away.",
   { pal: { a: '#ffffff', b: '#c8ccd8', c: '#5c6474', d: '#20242c' }, rows: ['.......', '..bbb..', '.baaab.', 'ba.d.ab', '.baaab.', '..bbb..', '.......'] });
 Object.assign(SOUNDS, {
   cqStaffS(S, t, o = {}) { const n = (o && o.n) || 0, big = o && o.big, f = [880, 988, 1175, 1319, 1480, 1760][n % 6]; S.thump(t, { f0: big ? 210 : 240, f1: big ? 48 : 84, dur: big ? 0.26 : 0.12, gain: big ? 0.6 : 0.36 }); S.burst(t, { dur: 0.02, f: 3000, q: 1.8, gain: 0.28 }); S.tone(t, big ? 1.1 : 0.55, { type: 'sine', f0: f, f1: f * 0.998, gain: big ? 0.12 : 0.08, attack: 0.001, air: 0.3 }); S.tone(t, big ? 0.7 : 0.34, { type: 'sine', f0: f * 2.76, f1: f * 2.75, gain: 0.035, attack: 0.001 }); },

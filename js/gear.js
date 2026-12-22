@@ -90,8 +90,8 @@ const GEAR = {
     fx: { blockHeal: 0.02 }, text: 'A clean block heals you for 2% of your max HP.', fx5: { blockHeal: 0.03 }, text5: 'A clean block heals you for 3% of your max HP.',
     needs: [['ironBand', 3], ['runeCore', 1]], embers: 200 },
   mirrorMail:   { name: 'Mirror Mail', slot: 'armor', rar: 4, stat: { hp: 160, def: 18, res: 14 },
-    fx: { reflect: 0.5 }, text: 'A counter also adds 50% of the damage you blocked.',
-    fx5: { reflect: 1 }, text5: 'A counter also adds all of the damage you blocked.',
+    fx: { reflect: 0.5 }, text: 'Counters do extra damage: 50% of what you just blocked.',
+    fx5: { reflect: 1 }, text5: 'Counters do extra damage: all of what you just blocked.',
     needs: [['lightMote', 2], ['runeCore', 1], ['heartstone', 1]], embers: 500 },
   // ---- charms
   tuskToken:   { name: 'Tusk Token', slot: 'charm', rar: 1, known: true, stat: { crit: 4 },
@@ -107,7 +107,7 @@ const GEAR = {
     needs: [['emberShard', 2], ['redCrest', 1]], embers: 180 },
   // (plan 30) made from the Quickscale's scale: known from the start, so catching one is all it takes
   quickstep:   { name: 'Quickstep Boots', slot: 'charm', rar: 3, known: true, stat: { spd: 5, crit: 2 },
-    fx: { sidestep: 0.12 }, text: "An enemy blow you don't block or dodge in time misses you 12% of the time.", fx5: { sidestep: 0.18 }, text5: "An enemy blow you don't block or dodge in time misses you 18% of the time.",
+    fx: { sidestep: 0.12 }, text: "When you don't block or dodge a hit in time, it still misses you 12% of the time.", fx5: { sidestep: 0.18 }, text5: "When you don't block or dodge a hit in time, it still misses you 18% of the time.",
     needs: [['duskFeather', 3], ['quicksilverScale', 1], ['bristleHide', 2]], embers: 120 },
   // ---- relics: found whole (about 1 in 40 elite kills and treasure stops), never made
   dawnsplitter: { name: 'Dawnsplitter', slot: 'weapon', rar: 4, relic: true, stat: { str: 18, cdmg: 15 },

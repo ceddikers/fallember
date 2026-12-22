@@ -87,8 +87,8 @@ const MOVES = {
   // speeding you up"): two actions on a clean press, one on a good one.
   quickSlash: {
     name: 'Quick Slash', who: 'hero', reach: 58, cost: 1, delay: 0.6, kind: 'press',
-    hint: 'One light cut at the targeted enemy. Press as it lands.',
-    note: 'Time it right to get Haste: 2 turns for a clean press, 1 for a good one.',
+    hint: 'Deals medium damage to one enemy.',
+    note: 'A clean hit gives Haste for 2 turns, a good one for 1.',
     lead: [[0.08, 'ready', 0.07], [0.24, 'dash', 0.15, 'out']],
     blows: [
       { at: 0.48, input: 'press', wt: 4, str: 1.6, haste: { clean: 2, good: 1 }, wind: -0.2, sfx: 'windA',
@@ -102,8 +102,8 @@ const MOVES = {
   risingEmber: {
     name: 'Rising Ember', who: 'hero', reach: 56, cost: 2, delay: 1.4, kind: 'press', el: 'fire',
     power: 1.1,          // (v0.80.0) it dealt less over time than Blazing Rush (same cost, which also Burns); now a little more
-    hint: 'An uppercut, then a plunging slam, on the targeted enemy. Press as each lands.',
-    note: "Time the slam right and the target's next turn comes later.",
+    hint: 'Deals heavy damage to one enemy in 2 hits.',
+    note: "The second hit delays the enemy's next turn.",
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.62, input: 'press', wt: 7, str: 1.75, mag: 0.42, wind: -0.22, sfx: 'windB',
@@ -123,7 +123,7 @@ const MOVES = {
   // heartfire": no stand-and-charge before a press. He runs straight into the thrust; its damage is the same.)
   heartfire: {
     name: 'Heartfire', who: 'hero', reach: 60, cost: 3, delay: 1.5, kind: 'press', el: 'fire',
-    hint: 'One big thrust through the targeted enemy. Press as it lands.',
+    hint: 'Deals massive damage to one enemy in 1 hit.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.6, input: 'press', wt: 22, str: 5.76, mag: 1.92, wind: -0.24, sfx: 'windC', pierce: true,
@@ -141,8 +141,8 @@ const MOVES = {
   // still lands, weak and dull, and the combo goes on (noCut).
   lastEmber: {
     name: 'Last Ember', who: 'hero', reach: 56, cost: 6, delay: 1.8, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
-    hint: 'First press the two keys by him to charge. Then press each of the five cut keys as the ember lands on it.',
-    note: 'Hits the targeted enemy. Hit both charge keys in time for full power.',
+    hint: 'Deals massive damage to one enemy in 5 hits. Press the two charge keys, then each cut key as the ember lands on it.',
+    note: 'Hit both charge keys in time for full power.',
     // (dashAt: when he pushes off: after the charge)
     dashAt: 2.5,          // (v0.56.0: 0.5 s later, after the slower charge keys)
     // (v0.15.3, the user: "two buttons can be at the initial charge but the rest can be while attacking and
@@ -184,8 +184,7 @@ const MOVES = {
   // the same blow lands on each). Weaker on one enemy than Rising Ember, far better on three.
   cinderWheel: {
     name: 'Cinder Wheel', who: 'hero', reach: 56, cost: 3, delay: 1.4, kind: 'press', el: 'fire', all: true,
-    hint: 'A low sweep, then a rising cut. Each sends fire through every enemy. Press as each lands.',
-    note: 'Hits every enemy.',
+    hint: 'Deals medium damage to every enemy in 2 hits.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.62, input: 'press', wt: 6, str: 0.88, mag: 0.31, wind: -0.22, sfx: 'windB', wheel: 1,
@@ -224,7 +223,7 @@ const MOVES = {
   wispBolts: {
     // (echo: v0.17.1, the motes linger like dew: three in time leave a water Echo, so her basic attack sets up
     // the freezing Lance and the arcing Lattice; in the bot fights a twist came up about once a fight)
-    name: 'Wisp Bolts', who: 'mage', ranged: true, noCut: true, hint: 'Three bits of frost, thrown at the targeted enemy. Clean presses earn Focus.', echo: 'water',
+    name: 'Wisp Bolts', who: 'mage', ranged: true, noCut: true, hint: 'Hits one enemy 3 times.', note: 'Clean presses earn Focus.', echo: 'water',
     // (v0.85.1) the user: "mage auto should be a Q Q Q instead of space": three Q keys over her book, like her spells
     qKeys: true, seq: 'QQQ', qte: { groups: [[0, 1, 2]] },
     lead: [[0.12, 'ready', 0.1]],
@@ -252,8 +251,8 @@ const MOVES = {
   // Frost Lance: E W Q. Ice grows on the book through the keys, then she throws it through one enemy.
   frostLance: {
     name: 'Frost Lance', who: 'mage', ranged: true, cost: 2, delay: 1, kind: 'cast', el: 'frost', noCut: true, seq: 'EWQ', echo: 'frost', uses: 'water',
-    hint: 'A spear of ice, thrown at the targeted enemy.',
-    note: 'Hit every key in time for full power. Breaks 2 plates off a shelled enemy (1 if a key isn\'t clean).',
+    hint: 'Deals heavy damage to one enemy.',
+    note: "Breaks 2 plates off a shelled enemy, or 1 if a key isn't clean.",
     // (v0.15.7) one steady row: E W Q come up together, evenly spaced
     qte: { groups: [[0, 1, 2]] },
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
@@ -277,8 +276,8 @@ const MOVES = {
     // (v0.15.3: each spell's keys have their own rhythm, the user: "i want each abilities qte to feel
     // unique") a ripple: R, and E welling up after it, then a quick double tap
     qte: { groups: [[0, 1]], style: 'ripple' },
-    hint: 'Rain that heals one of the party.',
-    note: 'Heals one ally. Hit every key in time for a full heal.',
+    hint: 'Heals one ally for a large amount.',
+    note: 'Clean keys heal more.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.92, input: 'r', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
@@ -298,8 +297,8 @@ const MOVES = {
     // (v0.15.8, the user: "a set for the build of the lattice and a press to execute") Q A W S burst up
     // together and build the net, a node a key, in a quick run; a second later E comes up alone and drops it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'burst' },
-    hint: 'A net of lightning, dropped on the targeted enemy.',
-    note: 'Hit every key in time for full power. Clean keys also break a plate off a shelled enemy.',
+    hint: 'Deals heavy damage to one enemy.',
+    note: 'Clean keys also break 1 plate off a shelled enemy.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     // (2026-12-13) its four keys 0.28 s apart, not 0.22: the spark had no time to be seen landing
     blows: [
@@ -330,8 +329,8 @@ const MOVES = {
     name: 'Stone Ward', who: 'mage', ranged: true, cost: 3, delay: 1, kind: 'cast', el: 'earth', noCut: true, ally: true, party: true, seq: 'WRQ', echo: 'earth', uses: 'frost',
     // (v0.15.3) heavy stamps, slow and wide apart; (v0.15.7) all three big keys come up as one set
     qte: { groups: [[0, 1, 2]], style: 'stamp' },
-    hint: 'Stones circle the whole party and block hits.',
-    note: 'Puts a ward on each ally until her next turn.',
+    hint: 'Gives each ally a ward that blocks damage.',
+    note: 'Lasts until it breaks or her next turn comes.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.74, input: 'w', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
@@ -352,8 +351,8 @@ const MOVES = {
     name: 'Tailwind', who: 'mage', ranged: true, cost: 2, delay: 0.8, kind: 'cast', el: 'wind', noCut: true, ally: true, seq: 'QW', echo: 'wind', uses: 'storm',
     // (v0.15.3) a flick: Q and W come up at once and go as one fast roll
     qte: { groups: [[0, 1]], style: 'flick' },
-    hint: 'Haste on one of the party.',
-    note: 'Gives Haste for 1 turn if no key is missed, or 2 turns if every key is clean.',
+    hint: 'Gives one ally Haste.',
+    note: 'Lasts 2 turns if every key is clean, 1 turn if no key is missed.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.96, input: 'q', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
@@ -377,8 +376,7 @@ const MOVES = {
     // (v0.15.3, no row: "i don't want the row") all five keys come up in an arc round her, one after
     // another, and are pressed in order round it
     qte: { groups: [[0, 1, 2, 3, 4]], style: 'arc' },
-    hint: 'Five elements, one after another, all thrown at the targeted enemy.',
-    note: 'Hits the target with five elements, one at a time, then all five at once.',
+    hint: 'Deals massive damage to one enemy in 6 hits, using all five elements.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.9, input: 'press', beat: true, wt: 0, el: 'frost', wind: -0.1, sfx: 'rune', ult: 'charge', keys: [[-0.06, 'trA', 0.05], [0, 'trAh', 0.04, 'in']] },

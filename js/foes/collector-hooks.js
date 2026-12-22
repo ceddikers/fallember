@@ -158,8 +158,8 @@ FX_KINDS.cqTaken = (q, e, u) => { const G = CQ_R.green, k = smooth(clamp(u / 0.8
   Fx.kind('cqTaken', Object.assign({ t0: t + (took ? 0.05 : 0.2), life: 0.6, seed: 3, x: A.x, y: A.y, took, him: B })); Sfx.play(took ? 'cqTakenS' : 'cqGiven', took ? 0.05 : 0.2); this.num(e.unit, null, 0, took ? (e.id ? n + ' TAKEN' : '-' + e.focus + ' FOCUS') : n + ' BACK', took ? 'slow' : 'heal', t + (took ? 0.12 : 0.75)); return r; }; }
 
 // ---------------------------------------------------------------- its words, its sounds
-cqWord('cqHooks', 'Hooked Blades', "A hit you don't guard takes one of your good statuses, and he gets it.",
-  "When the Collector hits a fighter with his hooked blades and they don't guard in time, he takes one good status from them, like Haste or Regen, and has it himself. If they have none, he takes 2 of their Focus. Break his guard to knock the blades away, and everyone gets back what he took.",
+cqWord('cqHooks', 'Hooked Blades', "A hit you don't block takes one of your good effects, and he gets it.",
+  "When the Collector hits a fighter with his hooked blades and they don't block in time, he takes one good effect from them, like Haste or Regen, and keeps it. If they have none, he takes 2 of their Focus. Fill his stagger bar to knock the blades away, and everyone gets back what he took.",
   { pal: { a: '#ffffff', b: '#c8ccd8', c: '#7c8294', d: '#e4b468', e: '#3cb45c' }, rows: ['bb...bb', 'b.b.b.b', '..b.b..', '..bab..', '..b.b..', '.dd.dd.', '.e...e.'] });
 Object.assign(SOUNDS, {
   cqLinkS(S, t) { cqClink(S, t, 1240, 0.1); cqClink(S, t + 0.07, 1560, 0.08); },

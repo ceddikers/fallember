@@ -74,7 +74,7 @@ function splSet(F, n, how, unit) { const was = splN(F); F.spl = clamp(n, 0, SPL_
   };
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'splHas', name: 'Planted Swords', icon: 'splHas', short: 'Each one adds a blow to his friends\' moves. A move that hits every foe knocks them over.', full: 'The Sword Planter has swords standing in the floor, three at most. Each one adds one more small blow at the end of every move his friends make, and makes his own Pull One Up hit 20% harder. Any move of yours that hits every foe knocks them all over.' },
+  { id: 'splHas', name: 'Planted Swords', icon: 'splHas', short: 'Each one adds a hit to his friends\' moves. A move that hits every enemy knocks them over.', full: 'The Sword Planter has swords standing in the floor, three at most. Each one adds one more small hit at the end of every move his friends make, and makes his own Pull One Up hit 20% harder. Any move of yours that hits every enemy knocks them all over.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function splStatuses(F, u, add) { if (splIs(u) && !u.down && splN(F)) add('splHas', splN(F)); }
 function splAuto(F, u, id, m, t) { const n = splN(F); return n && m.all ? 14 * n : splIs(t) && !m.ally && F.living('enemy').length > 1 ? 10 : 0; }

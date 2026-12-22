@@ -18,8 +18,7 @@
 Object.assign(MOVES, {
   piercingShot: {
     name: 'Piercing Shot', who: 'archer', ranged: true, cost: 2, delay: 1, kind: 'hold', all: true, noCut: true, pc: true,
-    hint: 'One long draw. The arrow flies through every enemy in its line.',
-    note: 'Hits every enemy once.',
+    hint: 'Deals medium damage to every enemy.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 1.32, input: 'hold', wt: 9, str: 1.82, wind: -1.0, sfx: 'draw', notch: 0.74, pc: true, fly: 0.035,
@@ -30,8 +29,8 @@ Object.assign(MOVES, {
   // (ranged: she stays on her own spot, and springs straight up from it)
   hawkDive: {
     name: 'Hawk Dive', who: 'archer', ranged: true, cost: 2, delay: 1, kind: 'hold', noCut: true, hd: true,
-    hint: 'She backflips straight up and shoots the targeted enemy upside down from the top.',
-    note: 'A clean shot from above is always a critical hit.',
+    hint: 'Deals heavy damage to one enemy.',
+    note: 'A clean shot is always a critical hit.',
     lead: [[0.16, 'hdSet', 0.14]],
     blows: [
       { at: 1.76, input: 'hold', wt: 8, str: 2.76, sureCrit: true, wind: -0.64, sfx: 'draw', notch: 0.6, hd: true, fly: 0.05,
@@ -43,8 +42,8 @@ Object.assign(MOVES, {
   },
   quickdraw: {
     name: 'Quickdraw', who: 'archer', ranged: true, cost: 3, delay: 1.4, kind: 'hold', noCut: true, qd: true,
-    hint: 'Five arrows at the targeted enemy, each drawn faster than the last.',
-    note: 'Each clean arrow builds Steady.',
+    hint: 'Deals heavy damage to one enemy in 5 hits.',
+    note: 'Each clean hit adds 1 Steady.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 1.0, input: 'hold', qd: 1, wt: 3, str: 0.69, wind: -0.72, sfx: 'draw', arrow: 1, notch: 0.72,
@@ -73,8 +72,8 @@ Object.assign(LEARN.archer, { piercingShot: { lv: 7 }, hawkDive: { lv: 9 }, quic
 // that kicks her off her feet), and each that lands leaves a star over them (pin, partyfx.js aPins); the arrow she sends up
 // joins the four into one, and that is what falls. No time, key or number is changed.
 Object.assign(MOVES.fallingStar, {
-  hint: 'Two long draws. The first looses four arrows, the second brings a star down. Let go on each bright notch.',
-  note: 'Hits the targeted enemy. Time both draws right for full power.',
+  hint: 'Deals massive damage to one enemy in 5 hits. Two long draws: let go on each bright notch.',
+  note: 'Time both draws right for full power.',
   keyed: false, qte: undefined, ultWord: 'DRAW',
   blows: [
     { at: 1.2, input: 'hold', wt: 4, str: 0.8, wind: -0.9, sfx: 'draw', ult: 'cut', arrow: 1, pin: 1, body: true, notch: 0.56,

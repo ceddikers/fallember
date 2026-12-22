@@ -91,8 +91,8 @@ KITS.chainwarden = { name: 'The Chain Warden', art: 'chainwarden', hp: 1700, sta
   fightSwap = function (F, out, inn) { if (out && F.units.includes(out) && cwdBy(F, out)) { fightEmit(F, 'cwdNo', { unit: out }); return false; } return sw0(F, out, inn); };
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'cwdKey', name: 'Lock and Chain', icon: 'cwdKey', short: 'He has one of you locked up and hits nobody else. Block Yank perfectly to open the lock.', full: 'The Chain Warden has locked one fighter to his chain. He only attacks that fighter, and they can\'t be swapped out. Block his Yank perfectly and the lock opens. Dazing him opens it too.' },
-  { id: 'cwdLocked', name: 'Locked Up', icon: 'cwdLocked', short: 'Can\'t be swapped out, and the Chain Warden only hits you. Block Yank perfectly to get free.', full: 'This fighter is locked to the Chain Warden\'s chain. They can\'t be swapped out, and he only attacks them. Block his Yank perfectly and the lock opens. Dazing him opens it too.' },
+  { id: 'cwdKey', name: 'Lock and Chain', icon: 'cwdKey', short: 'He has one of you locked up and hits nobody else. Block Yank CLEAN to open the lock.', full: 'The Chain Warden has locked one fighter to his chain. He only attacks that fighter, and they can\'t be swapped out. Block his Yank CLEAN and the lock opens. Filling his stagger bar opens it too.' },
+  { id: 'cwdLocked', name: 'Locked Up', icon: 'cwdLocked', short: 'Can\'t be swapped out, and the Chain Warden only hits you. Block Yank CLEAN to get free.', full: 'This fighter is locked to the Chain Warden\'s chain. They can\'t be swapped out, and he only attacks them. Block his Yank CLEAN and the lock opens. Filling his stagger bar opens it too.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function cwdStatuses(F, u, add) { if (u.down) return; if (cwdIs(u) && cwdHeld(F, u)) add('cwdKey'); if (u.side === 'hero' && cwdBy(F, u)) add('cwdLocked'); }
 function cwdAuto(F, u, id, m, t) { return t && cwdIs(t) && cwdHeld(F, t) && t.stagMax ? 14 * clamp((t.stag || 0) / t.stagMax, 0, 1) : 0; }

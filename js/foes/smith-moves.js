@@ -262,8 +262,8 @@ if (typeof GLOSSARY !== 'undefined') {
       full: 'The Ember Smith\'s hammer shows how hot its iron is: gray is cold, red is hot, white is the hottest. Each of his attacks heats it one step. Bellows Kick heats it two.' },
     { id: 'esRed', name: 'Red Iron', icon: 'esRed', short: 'His hammer is red hot. One more attack and it is white. Water or frost now only cools it.',
       full: 'Red hot iron. Water or frost on it now only cools it back to gray. Wait for white.' },
-    { id: 'esWhite', name: 'White Iron', icon: 'esWhite', short: 'White hot: his blows hit 25% harder and burn, even through a good block. Water or frost now cracks it.',
-      full: 'White hot iron. His blows hit 25% harder, lay Burn, and only a perfect block stops the Burn. Hit him with water or frost now: that spell does 50% more, the iron cracks and goes cold, and he loses his next turn. If you don\'t, he draws a great blade from the forge on his next turn.' },
+    { id: 'esWhite', name: 'White Iron', icon: 'esWhite', short: 'White hot: his attacks hit 25% harder and burn, even through a good block. Water or frost now cracks it.',
+      full: 'White hot iron. His attacks hit 25% harder, cause Burn, and only a clean block stops the Burn. Hit him with water or frost now: that spell does 50% more, the iron cracks and goes cold, and he loses his next turn. If you don\'t, he draws a great blade from the forge on his next turn.' },
     { id: 'esForge', name: 'Forge Open', icon: 'esForge', short: 'The forge door is open. His iron never cools below red.',
       full: 'Below half HP the Ember Smith kicks his forge door open. From then his iron never cools below red, and he can tip the forge over (Slag Wave).' },
   ];
@@ -309,7 +309,7 @@ if (typeof ITEMS !== 'undefined' && typeof DROPS_OF !== 'undefined') {
 // it. The mod (tempered: the share for each) is read off the hero's own mods; u.esTmp counts his perfect blocks.
 if (typeof FIGHT_MODS !== 'undefined') FIGHT_MODS.tempered = 0;
 if (typeof BOONS !== 'undefined')
-  BOONS.kTempered = { party: true, keep: true, set: true, tier: 2, name: 'Tempered', text: "{hero}'s blows hit 6% harder after each perfect block, up to three times. Taking a hit resets it.", mod: { tempered: 0.06 } };
+  BOONS.kTempered = { party: true, keep: true, set: true, tier: 2, name: 'Tempered', text: "{hero}'s attacks hit 6% harder after each clean block, up to three times. Taking a hit resets it.", mod: { tempered: 0.06 } };
 if (typeof BOON_ICONS !== 'undefined') BOON_ICONS.kTempered = [          // (an anvil, a white-hot blade on it, a spark)
   '..........y....', '.........yfy...', '..........y....', '...............', '..wwwwwwwwwf...', '.sssssssssssf..', 'SSSSSSSSSSSS...',
   '.dSSSSSSSSSd...', '...dSSSSSd.....', '....dSSSd......', '....dSSSd......', '...dSSSSSd.....', '..dSSSSSSSd....', '..ddddddddd....', '...............'];

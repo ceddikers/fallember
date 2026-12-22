@@ -61,7 +61,7 @@ const CraftTabs = {
     const was = Bank.piece(Bank.wornOf(who).weapon), now = fighterWith(who, wornNowOf(who));
     const set = SLOTS.map(s => (s === 'weapon' ? { id, lv } : Bank.piece(Bank.wornOf(who)[s]))).filter(Boolean).map(p => ({ id: p.id, lv: p.lv })), alt = fighterWith(who, set);
     const val = (H, k) => (k === 'hp' ? H.hp : H.st[k]), fmt = (k, v) => (k === 'cdmg' ? 'x' + (CRIT_BASE + v / 100).toFixed(2) : v + (k === 'crit' ? '%' : ''));
-    const D = ['hp', 'str', 'mag', 'def', 'res', 'spd', 'crit', 'cdmg'].filter(k => val(now, k) !== val(alt, k));
+    const D = ['hp', 'str', 'mag', 'def', 'res', 'spd', 'crit', 'cdmg'].filter(k => val(now, k) !== val(alt, k) && lvUses(who, k));
     uiBox(x, y - 4, w, 1, HY.hot[4]); y += 9;
     uiText(was ? 'COMPARED WITH ' + gearName(was).toUpperCase() : 'WITH IT EQUIPPED', x, y, { color: HY.hot[2], track: 1 }); y += 13;
     if (!D.length) { uiText(was && was.id === id ? 'Equipped now.' : 'The same stats.', x, y, { color: HY.dim }); return y + 11; }

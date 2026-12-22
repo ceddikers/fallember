@@ -253,8 +253,8 @@ Object.assign(MOVES, {
   cwCut: { name: "The Bearer's Cut", who: 'strangerII', reach: 54, delay: 1.0, cwMove: true,
     lead: CW_BEARER,
     blows: [{ at: 2.5, input: 'guard', wt: 13, str: 1.45, wind: -0.5, sfx: 'cwBearer', body: true, cwBearer: true,
-      keys: [[-0.5, 'cwBUp', 0.45, 'out'], [0, 'cwBCut', 0.07, 'in'], [0.24, 'cwBF', 0.22, 'out']] }],
-    tail: [[0.6, 'cwBF', 0.3], [1.1, 'glideB', 0.5, 'in'], [1.7, 'home', 0.5, 'out']], end: 2.0 },
+      keys: [[-0.5, 'cwBUp', 0.45, 'out'], [-0.2, 'cwBLoad', 0.16, 'out'], [-0.055, 'cwBDrive', 0.09, 'in'], [0, 'cwBCut', 0.055, 'lin'], [0.1, 'cwBF', 0.1, 'out'], [0.34, 'cwBLand', 0.2, 'out']] }],          // (held high a beat; the load; then one stroke of 0.145 s, his weight first and the blade last)
+    tail: [[0.6, 'cwBLand', 0.2], [1.1, 'glideB', 0.5, 'in'], [1.7, 'home', 0.5, 'out']], end: 2.0 },
   cwRaise: { name: 'Stand Them Up', who: 'strangerII', ranged: true, delay: 0.8, calm: true, plan: cwRaisePlan, cwMove: true, cwNoHit: true,
     lead: [[0.6, 'cwLook', 0.6], [1.4, 'cwLow', 0.8, 'in'], [2.2, 'cwCall', 0.8, 'out']], blows: [{ at: 2.6, input: 'auto', wt: 0, str: 0, mag: 0, cwStandUp: true, keys: [[0, 'cwCall', 0.3, 'out']] }], tail: CW_HOME, end: 1.35 },
 });
@@ -582,3 +582,6 @@ function cwStatuses(F, u, add) {
   if (u.kind === 'strangerII' && u.cwOpen && !u.down) add('cwOpen', 0);
   if (u.kind.startsWith('csw') && u.cwLit && !u.down) add('cwLit', 0);
 }
+
+// the boss of area 3's act 3 (put in from here because js/area3.js loads before his kinds exist)
+if (typeof ACTS !== 'undefined' && ACTS[9]) ACTS[9].enc.boss = [{ name: 'The Stranger', kinds: ['strangerII', 'cswfrost', 'cswlong', 'cswpair', 'cswhook', 'cswheavy', 'cswthin', 'cswplain', 'cwlamp'], afterCut: 'area3Truth' }];

@@ -84,7 +84,7 @@ function bdcAdd(F, u, n, why) { const o = u.beads || 0; u.beads = clamp(o + n, 0
   fightUpdate = function (F) { const r = fu0(F); for (const u of F.units) if (u.beads > 0 && u.broken && bdcIs(u)) bdcAdd(F, u, -BDC_MAX, 'daze'); return r; };
 }
 if (typeof GLOSSARY !== 'undefined') {
-  const g = { id: 'bdcBeads', name: 'Counted Beads', icon: 'bdcBeads', short: 'Each press of yours that isn\'t clean lights one. Reckoning Up hits harder for every lit bead. An all-clean move puts 3 out.', full: 'The Bead Counter lights a bead for every press your party makes that isn\'t clean, blocks too, up to 10. At 6 or more her next move is Reckoning Up, one blow that hits harder for each lit bead. A move with every press clean puts 3 out, and dazing her puts them all out.' };
+  const g = { id: 'bdcBeads', name: 'Counted Beads', icon: 'bdcBeads', short: 'Each press of yours that isn\'t clean lights one. Reckoning Up hits harder for every lit bead. An all-clean move puts 3 out.', full: 'The Bead Counter lights a bead for every press your party makes that isn\'t clean, blocks too, up to 10. At 6 or more her next move is Reckoning Up, one hit that is stronger for each lit bead. A move with every press clean puts 3 out, and filling her stagger bar puts them all out.' };
   GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g;
 }
 function bdcStatuses(F, u, add) { if (u.beads > 0 && !u.down && bdcIs(u)) add('bdcBeads', u.beads); }

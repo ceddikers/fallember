@@ -6,7 +6,7 @@
 //
 // Everything is drawn on the 640 x 360 sheet (UI.g) and shown without smoothing.
 
-const W = AW, H = AH;
+let W = AW, H = AH;          // (let, 2026-12-22: tools/threepots-ui.js sets them to the shape of the window. Everything else leaves them alone)
 const COAL = HY.coal, HOT = HY.hot, RED = '#b0361c', CREAM = '#f4e6cc', INK = '#120d0e';
 const PARTY_KINDS = ['hero', 'mage', 'duelist', 'archer', 'healer'];
 

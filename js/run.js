@@ -61,7 +61,7 @@ const BOONS = {
   wallBack:    { tier: 2, name: 'Back to the Wall', text: 'Below 33% HP, hits deal 35% more damage.', mod: { lowMul: 0.35 }, set: true },
   coverCall:   { tier: 1, name: 'Covering Call',  text: 'When one hero counters, everyone else gains 1 Focus.', mod: { coverFocus: 1 }, set: true, party: true },
   // one each for the hero and the three newest (the duelist's about his string's gamble)
-  bankedFire:  { tier: 1, name: 'Banked Fire',    text: 'Starts each fight with 2 Heat.', mod: { heatStart: 2 }, set: true, for: 'hero' },
+  bankedFire:  { tier: 1, name: 'Banked Fire',    text: 'Starts each fight with 1 ember of Heat.', mod: { heatStart: 2 }, set: true, for: 'hero' },
   hedge:       { tier: 1, name: 'Gilded Edge',    text: "Simon's gold zone (where a press lays a golden Mark) is 50% wider.", mod: { perfectMore: 0.2 }, set: true, for: 'duelist' },
   allIn:       { tier: 2, name: 'Golden Hour',    text: "Simon's golden Marks count as 3 Marks in a finisher, not 2.", mod: { goldMark: 1 }, set: true, for: 'duelist' },
   pitch:       { tier: 1, name: 'Perfect Pitch',  text: "When every press in one of Celestia's songs is clean, she gets 1 more Resonance.", mod: { songMore: 1 }, set: true, for: 'healer' },
@@ -86,7 +86,7 @@ const BOONS = {
   // her powers: time, gravity and the void
   hourLock:    { party: true, tier: 2, sable: true, name: 'Hour Lock',   text: 'In every fight, enemies take their first turn later.', mod: { foeLate: 0.6 }, set: true },
   heavyFall:   { party: true, tier: 2, sable: true, name: 'Heavy Fall',  text: "Blocks and counters fill an enemy's stagger bar 60% faster.", mod: { blockStag: 1.6, counterStag: 1.6 }, set: true },
-  voidMantle:  { party: true, tier: 2, sable: true, name: 'Void Mantle', text: 'Everyone starts each fight with a shield worth 20% of their max HP.', mod: { startWard: 0.2 }, set: true },
+  voidMantle:  { party: true, tier: 2, sable: true, name: 'Void Mantle', text: 'Everyone starts each fight with a ward worth 20% of their max HP.', mod: { startWard: 0.2 }, set: true },
 };
 const SABLE_BOONS = ['hourLock', 'heavyFall', 'voidMantle'];
 
@@ -125,7 +125,7 @@ const NODE = {
   fight:    { name: 'Fight',    text: 'Normal enemies. Gold and a boon.' },
   elite:    { name: 'Elite',    text: 'A tough enemy. More gold, a stronger boon.' },
   rest:     { name: 'Rest',     text: 'Heal, or train a new boon.' },
-  shop:     { name: 'Shop',     text: 'Spend gold on boons and mending.' },
+  shop:     { name: 'Shop',     text: 'Spend gold on boons and healing.' },
   treasure: { name: 'Treasure', text: 'Gold, and a choice of strong boons.' },
   event:    { name: 'Event',    text: 'Something on the road.' },
   boss:     { name: 'Boss',     text: 'The end of the area.' },
@@ -706,7 +706,7 @@ const RunUI = {
       .concat([{ label: 'Take nothing', act: () => this.open('map') }]);
     if (this.mode === 'shop') return this.shop.map(id => ({ boon: id, price: boonPrice(id), ok: Run.owns(id) < boonMaxOf(id),
       act: () => { const p = boonPrice(id); if (s.gold < p) return this.no('Not enough gold'); s.gold -= p; Run.gain(id); this.shop = this.shop.filter(b => b !== id); this.sel = 0; } }))
-      .concat([{ label: `Heal ${MEND.hp} HP` + ((s.party || []).length ? ' each' : ''), price: MEND.gold, act: () => { const P = runParty(s); if (s.gold < MEND.gold) return this.no('Not enough gold'); if (P.every(p => p.hp >= p.hpMax)) return this.no('Already whole'); s.gold -= MEND.gold; for (const p of P) p.set(Math.min(p.hpMax, p.hp + MEND.hp)); Sfx.play('buy'); } }])
+      .concat([{ label: `Heal ${MEND.hp} HP` + ((s.party || []).length ? ' each' : ''), price: MEND.gold, act: () => { const P = runParty(s); if (s.gold < MEND.gold) return this.no('Not enough gold'); if (P.every(p => p.hp >= p.hpMax)) return this.no('Already at full HP'); s.gold -= MEND.gold; for (const p of P) p.set(Math.min(p.hpMax, p.hp + MEND.hp)); Sfx.play('buy'); } }])
         // (plan 27) on the steppe the ash trader also sells bottles for the pouch, 15 gold each (they stay in the pouch, home too)
         .concat(typeof areaOf === 'function' && areaOf(s) >= 2 ? ['potion', 'clear', actNo(s) === 2 ? 'pin' : 'rain'].map(id => ({ label: 'Bottle: ' + POUCH[id].name, sub: POUCH[id].hint, price: (typeof shopPrice === 'function' ? shopPrice(15) : 15), act: () => { const pr = typeof shopPrice === 'function' ? shopPrice(15) : 15; if (s.gold < pr) return this.no('Not enough gold'); if ((Bank.pouch[id] || 0) >= POUCH_MAX) return this.no('The pouch holds ' + POUCH_MAX); s.gold -= pr; Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; Bank.save(); Sfx.play('buy'); } })) : [])
         .concat([{ label: 'Leave', act: () => this.open('map') }]);
@@ -1242,7 +1242,7 @@ const RunUI = {
         const G = GEAR[p.id], y = 214 + i * 37, fx = gearText(G, p.lv);
         r2Slab(g, 284, y - 4, 344, 34, { lean: 6 });
         Town.pieceName(p.id, p.lv, 296, y + 6, false);
-        uiText(Object.entries(gearStat(G, p.lv)).map(e => statText(e[0], e[1])).join('  ·  '), 616, y + 6, { color: CREAM, align: 'right' });
+        uiText(Object.entries(gearStat(G, p.lv)).filter(e => lvUses(wk, e[0])).map(e => statText(e[0], e[1])).join('  ·  '), 616, y + 6, { color: CREAM, align: 'right' });
         uiWrap(fx || 'No special effect.', 302, y + 18, 314, { color: fx ? HY.gold : HY.faint }, 10);
       });
       r2Foot('Everything about ' + K.name + ' on this run.', (F.length > 1 ? [['Q E', 'fighter']] : []).concat([['SHIFT', 'back'], ['ESC', 'options']]));
@@ -1333,7 +1333,7 @@ const RunUI = {
       // how the fight went: the presses and guards the run rewards you for mastering
       if (R.keep && BOONS[R.keep]) uiText(BOONS[R.keep].text, CX, 96, { color: '#ffd27a', edge: 'line', align: 'center' });          // (2026-12-13) what the elite's keepsake does
       else if (st) {
-        const parts = [`${st.clean} clean`].concat(st.crits ? [`${st.crits} crit${st.crits > 1 ? 's' : ''}`] : [], [`${st.perfect} perfect blocks`], st.counters ? [`${st.counters} counter${st.counters > 1 ? 's' : ''}`] : [], [`best hit ${st.best}`, st.taken ? `took ${st.taken}` : 'untouched']);
+        const parts = [`${st.clean} clean`].concat(st.crits ? [`${st.crits} crit${st.crits > 1 ? 's' : ''}`] : [], [`${st.perfect} clean blocks`], st.counters ? [`${st.counters} counter${st.counters > 1 ? 's' : ''}`] : [], [`best hit ${st.best}`, st.taken ? `took ${st.taken}` : 'untouched']);
         uiText(parts.join('  ·  '), CX, 96, { color: st.taken ? HY.dim : '#fff2cc', edge: 'line', align: 'center' });
       } else if (R.whoFor) { const B = BOONS[R.whoFor], tw = uiTextW(B.name) + 30; boonIconDraw(R.whoFor, Math.round(CX - tw / 2), 85); uiText(B.name, Math.round(CX - tw / 2) + 28, 100, { color: HY.gold, edge: 'line' }); }
       else uiText(R.plain || (R.pact ? 'Pick a boss boon: big power, with a cost' : 'Choose a boon'), CX, 96,          // (2026-12-15) R.plain: no gold line, its own words (shop services, shrine, trader, the start)

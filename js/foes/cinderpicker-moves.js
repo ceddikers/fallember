@@ -89,6 +89,6 @@ function cdrSpill(F, u, n, at) {
   while (n-- > 0 && u.pan > 0) { u.pan--; emfDrop(F, p, 'spill'); } fightEmit(F, 'cdrSpill', { unit: u, at: p });
 }
 if (typeof GLOSSARY !== 'undefined') {
-  const g = { id: 'cdrPan', name: 'Ember Pan', icon: 'cdrPan', short: 'Embers in the pan. They get thrown at you on the next turn. Daze the Picker and they spill.', full: 'The Cinder Picker scoops up embers from the floor and throws them on the next turn, one for each ember in the pan. Catch the ember first, or block Scoop perfectly to knock it back out. Daze the Picker and the whole pan spills.' };
+  const g = { id: 'cdrPan', name: 'Ember Pan', icon: 'cdrPan', short: 'Embers in the pan. They get thrown at you on the next turn. Fill its stagger bar and they spill.', full: 'The Cinder Picker scoops up embers from the floor and throws them on the next turn, one for each ember in the pan. Catch the ember first, or block Scoop CLEAN to knock it back out. Fill its stagger bar and the whole pan spills.' };
   GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g;
 }

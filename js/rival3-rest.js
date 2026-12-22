@@ -12,7 +12,7 @@ function rv3RestLines(s) {
   const has = k => rv2Has(s, k), L = [], add = (id, who, mood, text) => L.push({ id, who, mood, text, hold: -0.45 });          // (quick talk: each line goes a little sooner than in the other scenes)
   const any = ['archer', 'mage', 'healer', 'duelist'].some(has), sc = rv2Score(), him = sc.him, you = sc.you;
   add('okay', 'rival', 'laughing', 'Okay, okay, I\'m done! You got me!');
-  add('score', 'rival', 'grin', him > you ? `So that's ${R3N(him)} to ${R3N(you)}. I'm still up, by the way.` : him === you ? `That's ${R3N(you)} all. Ugh, I hate a tie.` : `That's ${R3N(you)} to ${R3N(him)}, you. Don't be weird about it.`);
+  add('score', 'rival', 'grin', him > you ? `So that's ${R3N(him)} to ${R3N(you)}. I'm still up, by the way.` : him === you ? `That's ${R3N(you)} all. So technically nobody won.` : `That's ${R3N(you)} to ${R3N(him)}, you. It was really close, though.`);
   add('floor', 'hero', 'deadpan', 'You\'re literally on the floor.');
   add('sat', 'rival', 'annoyed', 'I sat down. People sit down.');
   // (the sky lets go: a chain breaks, the bridge lurches)

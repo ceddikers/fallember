@@ -198,7 +198,7 @@ function mjChargesPlan(F, a) {
 }
 const mjDocked = F => (F.mjDock && !F.mjDock.down && F.units.includes(F.mjDock) ? F.mjDock : null);
 Object.assign(MOVES, {
-  mjLaw: { name: 'The Law', who: 'magistrate', hint: 'A law for this round', ranged: true, bare: true, delay: 1, blows: [], prep: mjLawPrep, lead: MJ_LEAD.law(0), tail: [], end: MJ_LAW_LEN },
+  mjLaw: { name: 'The Law', who: 'magistrate', hint: 'He makes a rule for this round', ranged: true, bare: true, delay: 1, blows: [], prep: mjLawPrep, lead: MJ_LEAD.law(0), tail: [], end: MJ_LAW_LEN },
   mjSentence: {
     name: 'The Sentence', who: 'magistrate', ranged: true, delay: 1, plan: mjSentPlan,
     lead: [[0.36, 'sPoint', 0.34], [0.86, 'sPoint', 0], [1.06, 'dWind', 0.2], [MJ_SENT.throw, 'dThrow', 0.12, 'in'], [MJ_SENT.catch + 0.02, 'dThrow', 0], [1.62, 'sPull', 0.3, 'out'], [2.02, 'sLift', 0.4], [2.3, 'sHang', 0.28], [2.44, 'sHang', 0]],

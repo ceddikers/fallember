@@ -97,8 +97,8 @@ MOVES.dawnbreak = (function () {
   });
   return {
     name: 'Dawnbreak', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true,
-    hint: 'With Celestia. Her notes, your cut after each song; her last four; your key to swing the beam down; then your four keys inside it.',
-    note: "Needs both ultimate rings full, and empties them. Once a fight. Heals the party too. Takes Celestia's turn as well. Both must be in the front three.",
+    hint: 'With Celestia. Deals massive damage across all enemies. Press each key as it comes up.',
+    note: "Heals the whole party. Once per fight. Uses both full ultimate rings and Celestia's turn. Both must be in the front three.",
     qte: { groups: [[0, 1, 2], [3], [4, 5, 6], [7], [8, 9, 10], [11], [12, 13, 14, 15], [16], [17], [18], [19], [20]] },
     lead: [[0.14, 'ulCall', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [DB.pose, 'ulCall', 0.16, 'out'], [DB.pose + 0.9, 'ready', 0.3]],
     blows: B,

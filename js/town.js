@@ -58,7 +58,7 @@ const HEARTH_LINES = [
   { id: 'elite', who: 'charm', mood: 'holdup', opens: 'stall', when: c => c.elites >= 1, text: 'Word got around that one of the big ones on the road is dead. A charm-maker came up from the valley to see it for herself, and she opened a stall by the Gate.' },
   { id: 'print', who: 'smith', mood: 'appraise', when: c => c.prints >= 1, text: 'A blueprint came home in the pack. The smith read it twice and didn\'t give it back.' },
   { id: 'relic', who: 'hero', mood: 'surprised', when: c => c.relics >= 1, text: 'Something old came home in one piece. Nobody in town knows who made it.' },
-  { id: 'clear', who: 'scholar', mood: 'excited', opens: 'archive', when: c => c.wins >= 1, text: 'The road is safe as far as the first rise now. A scholar came down it to write about everything that lives up there, and opened the Archive.' },
+  { id: 'clear', who: 'scholar', mood: 'excited', opens: 'archive', when: c => c.wins >= 1, text: 'The road is safe as far as the first rise now. A scholar came to town to write about everything that lives up there, and opened the Archive.' },
   { id: 'fall3', who: 'hero', mood: 'determined', when: c => c.falls >= 3, text: 'He\'s fallen three times now. At least he knows where the monsters on the road are waiting.' },
   { id: 'clear3', who: 'hero', mood: 'smirk', when: c => c.wins >= 3, text: 'He\'s cleared the first rise three times now, and the road keeps going up past it.' },
 ];
@@ -339,7 +339,7 @@ const Town = {
       const kind = r.face;
       TK.head(KITS[kind].name.toUpperCase(), x, y); y += 13;
       y = this.drawLevel(kind, x, y, tw) + 2;
-      y = this.drawHero(x, y, fighterWith(kind, wornNowOf(kind))) + 4;
+      y = this.drawHero(x, y, fighterWith(kind, wornNowOf(kind)), null, kind) + 4;
       for (const s of SLOTS) {
         const p = Bank.piece(Bank.wornOf(kind)[s]);
         uiText((s === 'weapon' ? WEAPON_NAME[kind] : SLOT_NAME[s]).toUpperCase(), x, y, { color: HOT[2], track: 1 });
@@ -478,7 +478,8 @@ const Town = {
     y += 2;
     y += 27;
     for (const k in S) {
-      uiText(statText(k, S[k]), x, y, { color: HY.cream });
+      const idle = o.who && !lvUses(o.who, k);          // (2026-12-22: a charm's stat this fighter has no use for)
+      uiText(statText(k, S[k]) + (idle ? '   ' + KITS[o.who].name + ' does not use it' : ''), x, y, { color: idle ? HY.faint : HY.cream });
       if (N && N[k] !== S[k]) uiText('>  +' + N[k] + (k === 'crit' || k === 'cdmg' ? '%' : ''), x + 86, y, { color: HY.gold });
       y += 11;
     }
@@ -522,10 +523,10 @@ const Town = {
     return y + (G ? 25 : 14);
   },
 
-  drawHero(x, y, cur, alt) {          // (v0.86.1: GEAR_UP / GEAR_DOWN mark what a piece would change)
+  drawHero(x, y, cur, alt, who = Bank.who) {          // (v0.86.1: GEAR_UP / GEAR_DOWN mark what a piece would change)
     const val = (H, k) => (k === 'hp' ? H.hp : H.st[k]), fmt = (k, v) => (k === 'cdmg' ? 'x' + (CRIT_BASE + v / 100).toFixed(2) : v + (k === 'crit' ? '%' : ''));
     const base = heroWith([]);
-    ['hp', 'str', 'mag', 'def', 'res', 'spd', 'crit', 'cdmg'].forEach((k, i) => {
+    ['hp', 'str', 'mag', 'def', 'res', 'spd', 'crit', 'cdmg'].filter(k => lvUses(who, k)).forEach((k, i) => {
       const cx = x + (i % 2) * 150, cy = y + Math.floor(i / 2) * 11, a = val(cur, k), b = alt ? val(alt, k) : a;
       uiText(STAT_NAME[k], cx, cy, { color: HY.dim });
       // (v0.86.1) the user: a before/after when gear is put on or swapped, "green for + in a stat, red for -"
@@ -575,7 +576,7 @@ const Town = {
       const kind = r.face;
       head(KITS[kind].name.toUpperCase());
       y = this.drawLevel(kind, x, y, tw) + 2;
-      y = this.drawHero(x, y, fighterWith(kind, wornNowOf(kind))) + 6; line();
+      y = this.drawHero(x, y, fighterWith(kind, wornNowOf(kind)), null, kind) + 6; line();
       for (const s of SLOTS) {
         const p = Bank.piece(Bank.wornOf(kind)[s]);
         uiText((s === 'weapon' ? WEAPON_NAME[kind] : SLOT_NAME[s]).toUpperCase(), x, y, { color: HY.hot[2], track: 1 });

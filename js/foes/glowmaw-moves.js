@@ -98,7 +98,7 @@ KITS.glowmaw = { name: 'The Glowmaw', art: 'glowmaw', hp: 1500, stats: { str: 52
   };
 }
 if (typeof GLOSSARY !== 'undefined') {
-  const g = { id: 'glwRibs', name: 'Lit Ribs', icon: 'glwRibs', short: 'At 3, its next move is Flare, fire over all of you. Hit it with a move pressed all clean and it coughs one up.', full: 'Each ember the Glowmaw eats lights a rib, and each lit rib makes its bites hit 8% harder. With 3 lit it uses Flare: three breaths of fire over the whole party. Hit it with a move where every press is clean and it coughs an ember back up. Daze it and it coughs up all of them.' };
+  const g = { id: 'glwRibs', name: 'Lit Ribs', icon: 'glwRibs', short: 'At 3, its next move is Flare, fire over all of you. Hit it with a move pressed all clean and it coughs one up.', full: 'Each ember the Glowmaw eats lights a rib, and each lit rib makes its bites hit 8% harder. With 3 lit it uses Flare: three breaths of fire over the whole party. Hit it with a move where every press is clean and it coughs an ember back up. Fill its stagger bar and it coughs up all of them.' };
   GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g;
 }
 // the icons over them (js/main.js statusesOf) and what Auto knows about them (js/auto.js): spill a loaded pan, put a lit rib out

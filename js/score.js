@@ -439,6 +439,8 @@ const Score = {
     const S = SONGS[id]; if (!S) return;
     if (!this.ready(id)) { if (!this.loading) { this.loading = id; this.need(id).catch(e => { console.warn('score:', e.message); this.failed = true; }).finally(() => { this.loading = null; }); } return; }
     const now = ac.currentTime, gain = S.gain || 1;
+    // (2026-12-22) a second song can have a third (the Stranger's second fight): once its own rise is over it is a song like any other
+    if (cur && cur.rise && cur.rise.done && now >= cur.rise.endAt) cur.rise = null;
     if (cur && SONGS[cur.id] && SONGS[cur.id].p2 === id && S.rise && !cur.rise) {
       // into phase 2: start the rise on phase 1's next bar line (never mid-bar); phase 1 fades under it; phase 2
       // starts as it ends. A bar is at most a couple of seconds, so the game's phase scene still lines up.

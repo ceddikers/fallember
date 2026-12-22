@@ -101,7 +101,7 @@ Object.assign(Town, {
     // what the card pointed at holds
     let fy = y + Math.ceil(kinds.length / cols) * (ch + 4) + 10;
     uiBox(x, fy - 4, tw, 1, HY.hot[4]); fy += 9;
-    if (!lit) { uiWrap(met.length < kinds.length ? 'Point at a foe to see what it drops. A ? is a foe not met yet.' : 'Point at a foe to see what it drops.', x, fy, tw, { color: HY.dim }); return; }
+    if (!lit) { uiWrap(met.length < kinds.length ? 'Point at an enemy to see what it drops. A ? is an enemy you haven\'t met yet.' : 'Point at an enemy to see what it drops.', x, fy, tw, { color: HY.dim }); return; }
     if (!metKind(lit)) { uiText('? ? ?', x, fy, { color: HY.faint }); uiWrap('Not met yet. Its drops show once you fight it.', x, fy + 13, tw, { color: HY.faint }); return; }
     uiText(KITS[lit].name.toUpperCase(), x, fy, { color: HY.hot[2], track: 1 });
     const D = destDrops(lit);

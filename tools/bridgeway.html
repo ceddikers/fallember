@@ -51,6 +51,7 @@ window.requestAnimationFrame = () => 0;
 <script src="../js/songs/boss-reaper.js"></script>
 <script src="../js/songs/boss-outrider.js"></script><script src="../js/songs/boss-magistrate.js"></script><script src="../js/songs/boss-dealer.js"></script>
 <script src="../js/songs/boss-hands.js"></script>
+<script src="../js/songs/boss-stranger2.js"></script>
 <script src="../js/songs/boss-collector.js"></script>
 <script src="../js/songs/opening.js"></script>
 <script src="../js/songs/boss-shroud.js"></script>
@@ -652,7 +653,7 @@ window.requestAnimationFrame = () => 0;
 <script src="../js/anim62-beasts-b.js"></script>
 <script src="../js/anim63.js"></script>
 <script src="../js/anim62-react.js"></script>
-<script src="../js/anim62-life.js"></script><script src="../js/foes/coldswords.js"></script><script src="../js/foes/stranger3-moves.js"></script><script src="../js/foes/stranger3-fx.js"></script>
+<script src="../js/anim62-life.js"></script><script src="../js/foes/coldswords.js"></script><script src="../js/foes/stranger3-moves.js"></script><script src="../js/foes/stranger3-stand-moves.js"></script><script src="../js/foes/stranger3-fx.js"></script><script src="../js/foes/stranger3-stand-fx.js"></script><script src="../js/stranger3-story.js"></script><script src="../js/truth-home.js"></script>
 <script>
 const Q = new URLSearchParams(location.search), num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
 window.removeEventListener('load', boot);
@@ -665,7 +666,7 @@ if (typeof applyArts === 'function') applyArts();
 // duel 2, his side of it)   &score=him,you (before this scene)   &run=1 reached the way the game reaches it, &pick=0|1 the
 // event's choice after it (0 alone, 1 together)   &pics=1 the pictures instead (to compare what follows)
 const ID = Q.get('id') || 'way', party = (Q.has('party') ? Q.get('party') : 'mage,duelist,archer,healer').split(',').filter(Boolean);
-const CID = { rest: 'rivalRest', way: 'rivalBridge', wayagain: 'rivalBridge', score: 'rivalScore', again: 'rivalScore', together: 'rivalTogether', bowl: 'rivalBowl', after: 'rivalBowl' }[ID];
+const CID = { swords: 'strangerSwords', swordsagain: 'strangerSwords', swordsafter: 'strangerSwords', truth: 'area3Truth', home: 'area3Home', rest: 'rivalRest', way: 'rivalBridge', wayagain: 'rivalBridge', score: 'rivalScore', again: 'rivalScore', together: 'rivalTogether', bowl: 'rivalBowl', after: 'rivalBowl' }[ID];
 const won = Q.get('won') === '1', caught = Q.get('caught') === '1', alone = Q.get('alone') === '1';
 Run.start(4242); Run.s.act = 7;
 Run.s.party = party.map(kind => { const g = wornNowOf(kind), hp = fighterWith(kind, g).hp; return { kind, hp, hpMax: hp, gear: g }; });
@@ -701,7 +702,10 @@ if (viaRun) {
   }
 } else {
   Run.s.rv2Solo = alone;
-  if (ID === 'rest') CUTSCENES.rivalRest = rv3RestScene(Run.s);
+  if (/^swords/.test(ID)) { const how = ID.slice(6); CUTSCENES.strangerSwords = Object.assign(s3SwordsScene(Run.s, how), { how }); }
+  else if (ID === 'truth') CUTSCENES.area3Truth = s3TruthScene(Run.s);
+  else if (ID === 'home') { Bank.runs = num('falls', 31) + 6; Bank.wins = 6; CUTSCENES.area3Home = homeScene(Run.s); }
+  else if (ID === 'rest') CUTSCENES.rivalRest = rv3RestScene(Run.s);
   else if (/^way/.test(ID)) CUTSCENES.rivalBridge = rv3WayScene(Run.s, ID === 'wayagain');
   else if (ID === 'score') CUTSCENES.rivalScore = rv2ScoreScene(Run.s);
   else if (ID === 'again') CUTSCENES.rivalScore = rv2AgainScene(Run.s);

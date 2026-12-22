@@ -61,7 +61,7 @@ KITS.cantor = { name: 'The Cantor', art: 'cantor', hp: 1180, stats: { str: 58, m
   };
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'ctrRing', name: 'Ring Back', icon: 'ctrRing', short: 'He\'ll bring the fallen foe back on his next turn.', full: 'Any foe that falls while the Cantor is standing leaves an ember. On his next turn he rings his bell and they get up with 45% of their health. He can do it once for each of them. Beat him before that and they stay down.' },
+  { id: 'ctrRing', name: 'Ring Back', icon: 'ctrRing', short: 'He\'ll bring the fallen enemy back on his next turn.', full: 'Any enemy that falls while the Cantor is standing leaves an ember. On his next turn he rings his bell and they get up with 45% of their health. He can do it once for each of them. Beat him before that and they stay down.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function ctrStatuses(F, u, add) { if (ctrIs(u) && !u.down && ctrFallen(F).length) add('ctrRing'); }
 function ctrAuto(F, u, id, m, t) { if (!ctrIs(t) || m.ally) return 0; return F.living('enemy').length > 1 || ctrFallen(F).length ? 45 : 0; }

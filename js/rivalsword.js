@@ -9,8 +9,8 @@
 Object.assign(FIGHT_MODS, { rivalWave: 0 });
 if (typeof NEW_WEAPONS !== 'undefined') {
   GEAR.rivalSword = NEW_WEAPONS.rivalSword = { name: "The Rival's Sword", slot: 'weapon', rar: 4, relic: true, own: 'THE RIVAL', stat: { str: 32, spd: 2 },
-    fx: { rivalWave: 0.25 }, text: 'Land every press of an attack perfectly and the sword throws a wave of fire and lightning through every enemy, for 25% of the damage the attack did.',
-    fx5: { rivalWave: 0.4 }, text5: 'Land every press of an attack perfectly and the sword throws a wave of fire and lightning through every enemy, for 40% of the damage the attack did.', embers: 200 };
+    fx: { rivalWave: 0.25 }, text: 'Land every press of an attack CLEAN and the sword throws a wave of fire and lightning through every enemy, for 25% of the damage the attack did.',
+    fx5: { rivalWave: 0.4 }, text5: 'Land every press of an attack CLEAN and the sword throws a wave of fire and lightning through every enemy, for 40% of the damage the attack did.', embers: 200 };
   ITEMS.relic_rivalSword = { name: "Relic: The Rival's Sword", rar: 4, kind: 'relic', gear: 'rivalSword' };
 }
 const rsWorn = () => typeof Looks !== 'undefined' && Looks.id('hero') === 'rivalSword';

@@ -136,7 +136,7 @@ KITS.glutton = { name: 'The Glutton', art: 'glutton', elite: true, hp: 3600, sta
   fightResolve = function (F, a, b) { const s = b.gltSeen, r = fr0(F, a, b); b.gltSeen = !!b.grade; if (!s && b.grade === 'clean' && b.key !== 'dodge' && gltIs(a.actor) && !a.actor.down) gltCough(F, a.actor, 1, 'block'); return r; };
 }
 if (typeof GLOSSARY !== 'undefined') {
-  const g = { id: 'gltFed', name: 'Embers Eaten', icon: 'gltFed', short: 'Each one makes it hit 3% harder. Each perfect block makes it cough one up. Its fire moves burn 3.', full: 'You can count the embers in the Glutton\'s belly. Each one makes its hits 3% harder. Every perfect block makes it cough one up onto the floor, where you can catch it for Focus. Belch, Hot Breath and Heartburn each burn 3 of them, and with fewer than 3 it can\'t use them. Daze it and it coughs up 3 at once.' };
+  const g = { id: 'gltFed', name: 'Embers Eaten', icon: 'gltFed', short: 'Each one makes it hit 3% harder. Each clean block makes it cough one up. Its fire moves burn 3.', full: 'You can count the embers in the Glutton\'s belly. Each one makes its hits 3% harder. Every clean block makes it cough one up onto the floor, where you can catch it for Focus. Belch, Hot Breath and Heartburn each burn 3 of them, and with fewer than 3 it can\'t use them. Fill its stagger bar and it coughs up 3 at once.' };
   GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g;
 }
 function gltStatuses(F, u, add) { if (!u.down && gltIs(u) && gltFed(u) > 0) add('gltFed', gltFed(u)); }

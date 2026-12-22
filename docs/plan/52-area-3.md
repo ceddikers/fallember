@@ -227,6 +227,8 @@ The user: "i leave it to you and you make stuff and i'll approve". So I picked; 
 4. **The master** trained her and let her go up first, and has never forgiven himself.
 
 ## 13. Progress
+- 2026-12-22: scenes 13 and 15 and the twist built (js/stranger3-story.js), waiting on a verdict.
+- 2026-12-22: "Back at the Gate" (section 4) built as a scene in the Yard (js/truth-home.js), waiting on a verdict. Section 7's talks and spars are planned in full in plan 69, with the master's fight (the user said yes to the spars the same day).
 - **Step 1 built (2026-12-15):** js/area3.js. Area 3 opens at the Gate once area 2 is cleared (acts 7 to 9 inside the game,
   shown as Area 3 · Act 1 to 3, usual levels 15, 17, 19). Stand-ins for everything: area 2's foes made stronger, all
   three acts on the Torn Sky, three stand-in bosses (the rival made tougher, a knight and a dancer for the hands, the

@@ -15,6 +15,28 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 
 - Does the camera now stay in until each move has played out, and pull back gently as they head home? Does Simon stay in the shot when he goes through to the far side? (docs/changelog.md, camera-hold)
 
+## Plan 69: his sister, the talks and the master's fight (2026-12-22)
+
+- Her seven moves (films of each, 2026-12-22; `tools/film.html?fight=sister&emove=sisThree`): the cuts, the endings, the sun effects, and First Light draining the colour. Nobody has heard her sounds.
+- The three settings of how solid she is. (Her hair is picked: long and loose.)
+- The story in section 4: she let go for the same reason he did, she threw the sword home, and she asks the others in the wound.
+- The master's fight after the second talk, and his one idea: she calls his moves, and he can hear her.
+
+## The talk with the sparring master (2026-12-22)
+
+- The whole scene (films 36 to 39, or tools/bridgeway.html?id=home): the landing, "Six.", the wooden sword, his ears, and the lines.
+- Is it the right length? About three minutes if nobody presses anything.
+- The end: he keeps her sword for the night and tells her what she missed.
+- "Take me back up there, and ask me again" as the reason to go back to area 3.
+
+## The Stranger's second fight: the end of it (2026-12-22)
+
+- His last stand, and the clash with Ash (films 30, 31).
+- The scene before: the seven swords shown (32). The truth: the wound pulled shut, letting go, the way home (33 to 35), and all the lines.
+- The sister speaking for the first time, and how she sounds.
+- The three fight songs and the truth's song: nobody has heard them.
+- The length: 8 to 10 minutes for the test bot.
+
 ## The Stranger's second fight, first part (2026-12-21)
 
 - His first six moves with the swords. Do the swords read as people's swords, each cutting its own way?
@@ -297,5 +319,33 @@ Her look is approved. Play her at tools/playroad.html?event=moonmaid.
 - The UI polish of v0.83.0.
 - The Stranger remade, All Souls, the fire homecoming (v0.88.0).
 - The campfire scene's look; the party's idles; the weapon silhouettes (v0.42.0).
+
+## The Stranger's second fight: the long thrust and The Bearer's Cut redone (2026-12-21)
+A test pair after the blade study. Films: docs/look/foes/area3act3/23-long-thrust.gif, 24-bearers-cut.gif.
+- The long thrust: a lance of light, an ember outline of whoever carried the sword lunging behind it, a thin cut line on
+  the one it hits, and he stays in the frame until it lands.
+- The Bearer's Cut: held high a beat, a load, one stroke with his weight first and the blade last, the blade level at their
+  chest on the hit, a crescent behind the blade and one flash line across the screen.
+- To decide: whether the bearer's outline stays, and whether the pair, the hook and the heavy sword get the same treatment.
+
+## The Stranger's second fight: the pair, the hook and the heavy sword redone (2026-12-22)
+
+Films: docs/look/foes/area3act3/ 23 (long thrust, refilmed), 25 (pair), 26 (hook), 27 (heavy sword), 28 (Come Here, full party). Hit times unchanged.
+
+- Every sword's bearer is drawn the same way now: a dark shade, lit along its front edge, coming apart into embers at the hem.
+- The pair: two swings about the grips, and an X left hanging behind whoever is cut.
+- The hook: a wide swing that catches behind the neck, then a hard haul; whoever is hooked ends up on a knee.
+- The heavy sword: lands on them and is held a beat, then drives into the floor. A clean block throws it back up.
+- The camera keeps him in the frame until these land. Swords go behind whoever they hit, and snap home after.
+- Cold Front's slam no longer whites the screen out.
+- Fixed: after the hook dragged someone, the block ring, the contact spark and the hit marks stayed where they had stood; when a target fell mid-move, the swords went on cutting them while someone else took the damage.
+- The closing gold ring is gone from both Stranger fights, and the one in the dark part of his last stand (the user, 2026-12-22: "Remove the ring"). The red target rings and arrows still show who is next.
+
+- **Three Pots, all 52 cards and the rebuilt screens (2026-12-22, changelog #three-pots-screens-2026-12-22):** do the 34 new pictures read at a glance? Are the new screens easy to follow, on a computer and on a phone? `tools/threepots.html`.
+- **Three Pots, building a deck (2026-12-22, changelog #three-pots-decks-2026-12-22):** does a deck feel like one idea now? Eight new plain cards, a limit that goes up as you beat people, stars on cards that work together, BUILD FOR ME. `tools/threepots.html`, YOUR DECK.
+- **Three Pots, measured costs (2026-12-22, changelog #three-pots-lab-2026-12-22):** do the new costs feel right? Every card's cost now comes from 120,000 test games. The red tag is easy to read? `tools/threepots.html`, YOUR DECK.
+- **Three Pots, what happened in pictures (2026-12-22, changelog #three-pots-line-2026-12-22):** can you tell what a move did at a glance? Is the line easy to read on the left, and are its pictures big enough on a phone?
+- **Three Pots, house rules and the Dealer's second game (2026-12-22, changelog #three-pots-house-2026-12-22):** does each table feel different, and is its rule clear before you play? Is the Dealer's second game hard but beatable, and is All In fun to use? `tools/threepots.html`, PLAY. The second game opens after you have beaten all seven.
+- **Three Pots, opponents who think ahead (2026-12-22, changelog #three-pots-minds-2026-12-22):** is each person a fair fight when you meet them, and does the Magistrate feel hard but beatable? Do they take too long, or too little? `tools/threepots.html`, PLAY. To make one easier: `rash` up, in `FOES` (`tools/threepots.js`).
 - **Bigger effects for every enemy (2026-12-22, changelog #enemy-boost-2026-12-22):** do the shapes suit each enemy, and can you still see your presses coming? The biggest were toned down the same day (the Shell Beast's shell first): right size now? Before and after films sent. `?boost=old` shows the old look.
 - **One Cut's new sounds (2026-12-22, changelog #party-boost-2026-12-22)** are unheard. The look, and the party's bigger effects, were approved the same day ("wow they look amazing").

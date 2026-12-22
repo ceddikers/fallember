@@ -32,12 +32,12 @@ Object.assign(ANY_BOONS, {
   grandFinish: { tier: 1, name: 'Grand Finish',    text: 'When every press of one of their attacks is clean, it ends with a free extra hit for 30% of its damage.', mod: { grandFinish: 0.3 } },          // Hi-Fi Rush
   oneMore:     { tier: 1, name: 'One More!',       text: 'When they break an enemy, they take another turn right away.', mod: { oneMore: 1 } },          // Persona
   tagOut:      { tier: 1, name: 'Tag Out',         text: 'When they swap out to the bench, they heal 15% of max HP.', mod: { tagHeal: 0.15 } },          // Pokemon's Regenerator
-  glare:       { tier: 1, name: 'Glare',           text: 'When they swap in, the nearest enemy gets Weak for 2 turns.', mod: { glare: 2 } },          // Pokemon's Intimidate
+  glare:       { tier: 1, name: 'Glare',           text: 'When they swap in, the nearest enemy is Weakened for 2 turns.', mod: { glare: 2 } },          // Pokemon's Intimidate
   finalAct:    { tier: 1, name: 'Final Act',       text: 'When they are knocked out, they hit the attacker back once, as hard as a counter.', mod: { finalAct: 1 } },          // FF7's Final Attack
   copycat:     { tier: 1, name: 'Copycat Counter', text: 'After they counter, they hit again for half the damage of their last attack.', mod: { copyCounter: 0.5 } },          // FF7's Counter + Mime
   stickyCharge:{ tier: 1, name: 'Sticky Charge',   text: 'A clean hit sticks a charge on the enemy. It goes off when the enemy\'s next turn starts, for 60% of that hit.', mod: { sticky: 0.6 } },          // Risk of Rain's Sticky Bomb
-  longCurse:   { tier: 1, name: 'Long Curse',      text: 'Harmful statuses they put on enemies last 1 turn longer.', mod: { fxLonger: 1 } },          // Noita
-  aftershock:  { tier: 1, name: 'Aftershock',      text: 'Their first clean hit on an enemy sets an aftershock. At that enemy\'s 2nd turn after it, it takes half of all the damage it took since.', mod: { aftershock: 0.5 } },          // Hades' Doom
+  longCurse:   { tier: 1, name: 'Long Curse',      text: 'Bad effects they put on enemies last 1 turn longer.', mod: { fxLonger: 1 } },          // Noita
+  aftershock:  { tier: 1, name: 'Aftershock',      text: 'Their first clean hit on an enemy starts an aftershock. Two of its turns later, the enemy takes half of all the damage it took since then, all at once.', mod: { aftershock: 0.5 } },          // Hades' Doom
   spareChange: { tier: 1, name: 'Spare Change',    text: 'When they knock out an enemy, the damage past its last HP turns into gold: 1 for every 40, up to 15 a fight.', mod: { overGold: 1 } },          // Balatro
   blueprint:   { tier: 1, name: 'Blueprint',       text: 'Pick a fighter, then copy for them a general boon someone else has.' },          // Balatro's Blueprint
 });
@@ -62,7 +62,7 @@ const ANY_TWIN = {
   mercyKnife: { mod: { mercyCrit: 0.05 }, text: 'below 25% HP.' }, untouched: { mod: { calmMul: 0.02 }, text: '8% a turn, up to 32%.' },
   afterglow: { mod: { ultHeal: 0.05 }, text: 'heals 15%.' }, grandFinish: { mod: { grandFinish: 0.15 }, text: '45% of its damage.' },
   tagOut: { mod: { tagHeal: 0.1 }, text: 'heals 25%.' }, glare: { mod: { glare: 1 }, text: 'for 3 turns.' },
-  finalAct: { mod: { finalAct: 0.5 }, text: 'half again as hard.' }, copycat: { mod: { copyCounter: 0.25 }, text: '75% of it.' },
+  finalAct: { mod: { finalAct: 0.5 }, text: '50% harder.' }, copycat: { mod: { copyCounter: 0.25 }, text: '75% of it.' },
   stickyCharge: { mod: { sticky: 0.3 }, text: '90% of that hit.' }, aftershock: { mod: { aftershock: 0.25 }, text: '75% of it.' },
 };
 const anyTwinOn = (s, id) => !!s && s.boons.includes('twinBond') && anyWho(s).filter(k => s.boons.includes(id + '@' + k)).length >= 2;

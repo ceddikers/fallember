@@ -133,8 +133,8 @@ NEW_WEAPONS.seamcutter = { name: 'Seamcutter', slot: 'weapon', who: 'duelist', r
 // found whole, like the others (their rules: js/engine.js sigAfter; their moments on screen: js/sigfx.js)
 Object.assign(NEW_WEAPONS, {
   stormLens:   { name: 'Stormglass Lens', slot: 'weapon', who: 'mage', rar: 4, relic: true, stat: { mag: 26, crit: 6 },
-    fx: { lensBreak: 0.33 }, text: 'When one of her spells breaks an enemy, lightning jumps to every other enemy and fills its break bar by a third.',
-    fx5: { lensBreak: 0.5 }, text5: 'When one of her spells breaks an enemy, lightning jumps to every other enemy and fills its break bar by half.', embers: 200 },
+    fx: { lensBreak: 0.33 }, text: 'When one of her spells breaks an enemy, lightning jumps to every other enemy and fills its stagger bar by a third.',
+    fx5: { lensBreak: 0.5 }, text5: 'When one of her spells breaks an enemy, lightning jumps to every other enemy and fills its stagger bar by half.', embers: 200 },
   wyrmchain:   { name: 'Wyrmchain Foil', slot: 'weapon', who: 'duelist', rar: 4, relic: true, stat: { str: 26, crit: 8 },
     fx: { chainThird: 0.6 }, text: 'Every third clean hit in one of his attacks also strikes another enemy, for 60% of its damage.',
     fx5: { chainThird: 0.9 }, text5: 'Every third clean hit in one of his attacks also strikes another enemy, for 90% of its damage.', embers: 200 },

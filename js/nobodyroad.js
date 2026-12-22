@@ -19,7 +19,7 @@ Object.assign(FIGHT_MODS, { elseMul: 0, mineBack: 0, upAgain: 0 });
 PARTY_MODS.push('elseMul', 'mineBack', 'upAgain');
 Object.assign(BOONS, {
   nbElse: { party: true, tier: 2, set: true, own: '???', name: 'Do Something Else', text: "A fighter's skill deals 25% more damage when it isn't the one they used last.", mod: { elseMul: 0.25 } },
-  nbMine: { party: true, tier: 2, set: true, own: '???', name: 'Mine Now', text: 'Once each fight, when a fighter blocks every hit of an attack perfectly, the enemy takes all of its damage.', mod: { mineBack: 1 } },
+  nbMine: { party: true, tier: 2, set: true, own: '???', name: 'Mine Now', text: 'Once each fight, when a fighter blocks every hit of an attack CLEAN, the enemy takes all of its damage.', mod: { mineBack: 1 } },
   nbUp:   { party: true, tier: 2, set: true, own: '???', name: 'Five More Minutes', text: 'The first fighter knocked out in each fight gets back up after the next enemy turn, with 40% of their HP.', mod: { upAgain: 0.4 } },
 });
 const NOB_BOONS = ['nbElse', 'nbMine', 'nbUp'];

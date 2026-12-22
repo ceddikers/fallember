@@ -176,8 +176,8 @@ cqMove('cqHay', {
 });
 
 // ---------------------------------------------------------------- its words, its sounds
-cqWord('cqFork', 'War Fork', 'He throws fighters at each other. Guard in time as they land, and nobody is hurt.',
-  "The Collector picks up one fighter with his fork and throws them at another. The mark is on the one who has to catch. Guard in time as they land, and the two of them take no damage. In his ultimate, a guard in time lets a fighter jump off the fork and land safely.",
+cqWord('cqFork', 'War Fork', 'He throws fighters at each other. Block in time as they land, and nobody is hurt.',
+  "The Collector picks up one fighter with his fork and throws them at another. The mark is on the one who has to catch. Block in time as they land, and the two of them take no damage. In his ultimate, a block in time lets a fighter jump off the fork and land safely.",
   { pal: { a: '#ffffff', b: '#c8ccd8', c: '#7c8294', d: '#8a5428', e: '#f08428' }, rows: ['b..b..b', 'b..b..b', 'bc.b.cb', '.cbbbc.', '...d...', '..ede..', '...d...'] });
 Object.assign(SOUNDS, {
   cqScoop(S, t) { S.scrape(t, { dur: 0.2, f0: 160, f1: 520, q: 1.8, gain: 0.22, flutter: 46, peak: 0.7 }); S.swish(t + 0.08, { dur: 0.22, f0: 260, fp: 900, f1: 400, q: 0.9, gain: 0.16, peak: 0.4, pan: 0 }); },

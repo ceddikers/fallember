@@ -75,7 +75,7 @@ function cblArm(F, u, two) {
   const fs0 = fightStart; fightStart = function (F, actor, moveId, target) { if (MOVES[moveId] && MOVES[moveId].armTwo) actor.cblTwo = true; return fs0(F, actor, moveId, target); };
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'cblG', name: 'Covered', icon: 'cblG', short: 'The next move used on it is knocked aside, except for perfect hits.', full: 'A sword of the Cold Blades hangs in front of this foe. The next move you use on it does about a third of its damage, except for the hits you time perfectly. Those get through whole. One move uses it up, until the Cold Blades\' next turn.' },
+  { id: 'cblG', name: 'Covered', icon: 'cblG', short: 'The next move used on it is knocked aside, except for CLEAN hits.', full: 'A sword of the Cold Blades hangs in front of this enemy. The next move you use on it does about a third of its damage, except for your CLEAN hits. Those do full damage. One move uses it up, until the Cold Blades\' next turn.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function cblStatuses(F, u, add) { if (u.cblG > 0 && !u.down) add('cblG'); }
 function cblAuto(F, u, id, m, t) { if (!t || m.ally) return 0; return t.cblG > 0 ? (m.ult ? -90 : (m.cost || 0) >= 3 ? -40 : 8) : cblIs(t) ? 12 : 0; }

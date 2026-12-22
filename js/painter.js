@@ -200,7 +200,7 @@ ROAD_EVENTS.painter = {
             { name: PAINTER_HER, text: "Yes. Start with the pines. The top branches are good practice." });
           else L.push(
             { who: 'mage', mood: 'happy', text: "I've still got the brush you gave me. I can almost do that now." },
-            { name: PAINTER_HER, text: "Nearly? Keep your wrist loose. Here, a couple of Heartstones for your trouble." },
+            { name: PAINTER_HER, text: "Almost? Keep your wrist loose. Here, a couple of Heartstones for your trouble." },
             { say: "She drops two Heartstones into Sophie's palm." });
           return L;
         },

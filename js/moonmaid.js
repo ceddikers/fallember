@@ -50,8 +50,8 @@ if (typeof BOON_ICONS !== 'undefined') {
 // ---------------------------------------------------------------- New Moon, for the healer
 if (typeof NEW_WEAPONS !== 'undefined') {
   GEAR.newMoon = NEW_WEAPONS.newMoon = { name: 'New Moon', slot: 'weapon', who: 'healer', rar: 4, relic: true, own: 'THE MOON REAPER', stat: { mag: 26, hp: 30 },
-    fx: { moonClear: 3 }, text: 'Every 3rd heal with it also clears one bad status.',
-    fx5: { moonClear: 2 }, text5: 'Every 2nd heal with it also clears one bad status.', embers: 200 };
+    fx: { moonClear: 3 }, text: 'Every 3rd heal with it also cures one bad effect.',
+    fx5: { moonClear: 2 }, text5: 'Every 2nd heal with it also cures one bad effect.', embers: 200 };
   ITEMS.relic_newMoon = { name: 'Relic: New Moon', rar: 4, kind: 'relic', gear: 'newMoon' };
 }
 // its picture in the bags and shops: the sickle, and the lamp off the end of it
@@ -111,10 +111,10 @@ ROAD_EVENTS.moonmaid = {
       { who: 'mage', mood: 'worried', text: "Excuse me, are you cutting something? I can't see it." },
       { name: 'THE GIRL', text: "Just practising. This used to be wheat as far as you could see." },
       { name: mrpHer, text: "I'm Selka. I worked my way along this road every harvest. Thirty farms, if you count the little ones." },
-      { who: 'hero', mood: 'tired', text: "Thirty? We haven't seen a single farmhouse." },
-      { name: mrpHer, text: "They've been gone a long time. I had to find somewhere else to sow. Did you know wheat will grow on people?" },
+      { who: 'hero', mood: 'tired', text: "We haven't seen a single farm." },
+      { name: mrpHer, text: "No, they've been gone a long time. I had to find somewhere else to sow. Did you know wheat will grow on people?" },
       { name: mrpHer, text: "I could show you, if you'd let me. Just a handful of seed each. It hardly hurts." },
-      { who: 'archer', mood: 'surprised', text: "Which part hardly hurts? You're still holding that scythe." },
+      { who: 'archer', mood: 'surprised', text: "Then what's the scythe for?" },
       { name: mrpHer, text: "Oh, this is for when you're ripe. You can cut it back yourself before then, if you're quick." },
     ];
   },

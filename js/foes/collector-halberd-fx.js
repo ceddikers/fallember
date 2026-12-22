@@ -205,8 +205,8 @@ function cqClearK() {
 
 // ---------------------------------------------------------------- its words
 if (typeof GLOSSARY !== 'undefined' && typeof GLOSS !== 'undefined' && !GLOSS.cqHalberd) {
-  const g = { id: 'cqHalberd', name: 'Halberd', icon: 'cqHalberd', short: 'Each hit in a move is 15% stronger than the last. A perfect guard stops the blade.',
-    full: "The Collector's halberd is heavy, and it gets harder to stop as it swings. Each hit in one of his moves is 15% stronger than the one before it. If anyone guards a hit perfectly, the blade stops and the next hit is back to normal." };
+  const g = { id: 'cqHalberd', name: 'Halberd', icon: 'cqHalberd', short: 'Each hit in a move is 15% stronger than the last. A clean block stops the blade.',
+    full: "The Collector's halberd is heavy, and it gets harder to stop as it swings. Each hit in one of his moves is 15% stronger than the one before it. If anyone blocks a hit CLEAN, the blade stops and the next hit is back to normal." };
   GLOSSARY.push(g); GLOSS[g.id] = g;
 }
 const CQ_RULE = { 3: 'cqShield', 5: 'cqHooks', 6: 'cqFork', 7: 'cqStaff', 8: 'cqAxe', 9: 'cqWhip' };          // (the icon of each weapon's rule)

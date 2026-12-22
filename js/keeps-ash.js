@@ -25,7 +25,7 @@ Object.assign(BOONS, {
   kEelSkin:      KB('Eel Skin', 'A fighter deals 8% more damage for each Static on them.', { eelSkin: 0.08 }),
   kCountThree:   KB('Count of Three', 'Every third counter in a fight Stuns the enemy it hits.', { countThree: KEEP_STUN }, { count: true }),
   kTreatBag:     KB('Treat Bag', 'Good effects on your fighters, like Haste and Regen, last 1 turn longer.', { treatBag: 1, hasteMore: 1 }),
-  kFinders:      KB('Finders Keepers', 'Each perfect block pays 2 gold, up to 16 in one fight.', { finders: KEEP_GOLD }),
+  kFinders:      KB('Finders Keepers', 'Each clean block pays 2 gold, up to 16 in one fight.', { finders: KEEP_GOLD }),
   kThreeBreaths: KB('Three Breaths', "When a fighter hasn't been hurt for 3 turns, their next skill costs no Focus.", { threeBreaths: KEEP_BREATHS }),
 });
 if (typeof BOON_COUNTERS !== 'undefined') BOON_COUNTERS.push(['countThree', 0]);

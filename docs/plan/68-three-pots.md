@@ -8,7 +8,8 @@ have a small bonus effect beyond their suit".
 Four ideas were offered. The user picked Three Pots and has played a beta of it: "oh its actually pretty cool".
 
 **The beta is the reference for everything in sections 1, 8 and 9.** Run it before reading further:
-`tools/threepots.html` through a local server (file:// will not load its scripts), code in `tools/threepots.js`,
+`tools/threepots.html` through a local server (file:// will not load its scripts), rules in `tools/threepots.js`, screens in
+`tools/threepots-ui.js`, `threepots-match.js` and `threepots-menus.js` (rebuilt 2026-12-22, see the end of this file), deck building in `threepots-plans.js`,
 song in `js/songs/cards.js`. It is not wired into the game.
 
 Nothing here is copied from another game. Queen's Blood and Triple Triad are the bar for how easy it should be to learn.
@@ -63,7 +64,7 @@ The four suits:
 
 Never blue: the interface kit forbids it (`docs/ui-kit.md`).
 
-**Decks:** 12 cards, 40 points or fewer. A plain card costs its number. A special costs its number plus 1. At most 3 specials in a deck, so the plain set always matters.
+**Decks:** 12 cards, within a limit of cost. (Since 2026-12-22 every cost is measured, and the limit is 42 to 56: see the last section. As first written: 40 points or fewer. A plain card costs its number. A special costs its number plus 1.) At most 3 specials in a deck, so the plain set always matters.
 
 Why it works, measured in the beta: a game is about 18 turns (two to three minutes). Hands are small, so standing early with a lead forces them to spend cards chasing it. Folding is the trick new players miss: it gives up one pot to bring strong cards back for the other two.
 
@@ -79,23 +80,15 @@ Section 3 has all sixteen. This is the user's idea and the biggest change from t
 
 ### 2.2 House rules: every player in town changes one rule
 
-Each opponent plays at their own table with one rule that is different. It is stated on the screen before you sit down and shown in a slab during the match. It binds both sides. This is what makes the fifth opponent feel different from the first without new cards.
+Each opponent plays at their own table with one rule that is different. It is stated on the screen before you sit down and shown beside the match. It binds both sides. This is what makes the fifth opponent feel different from the first without new cards.
 
-| House rule | What changes |
-|---|---|
-| Open hands | Both hands are face up. (The Dealer's first table. Only his hand is open in the beta; make it both, so it is a rule and not a handicap) |
-| Rich middle | The middle pot starts with 5 chips |
-| Blind middle | Cards in the middle pot are face down until the count |
-| Short hands | 5 cards each, and you may throw one back for a new one before the first turn |
-| Hard table | Folded cards do not come back to your hand |
-| Last word | After both stand, each side may play one more card, the one behind in chips first |
-| Two places | Each pot holds two cards a side, not three |
+(Built 2026-12-22, with other rules than first planned here: see "Added 2026-12-22: house rules, and the Dealer's second game", at the end. Left from the first list and not built: short hands of 5 cards, folded cards that do not come back, one more card after both stand, two cards a side.)
 
-Build the first four. The last three are for later players and need the brain measured against them first.
+### 2.3 The Dealer's second game
 
-### 2.3 The Dealer stops showing his hand
+No hand is ever shown, his included (the user, 2026-12-22: "i dont think we should ever see the opponents hand"). The first time, he plays with a loose brain. After you have beaten every player in town, he offers a second game: a deck built from the specials you have seen, and a brain that looks two moves ahead. This is the card game's own secret boss. Beating it gives his second card and a card back nobody else has.
 
-The first time, he plays Open hands with a loose brain. After you have beaten every player in town, he offers a second game: hands closed, a deck built from the specials you have seen, and a brain that looks two moves ahead. This is the card game's own secret boss. Beating it gives his second card and a card back nobody else has.
+(Built 2026-12-22. He does not look two moves ahead but plays the game on in his head 1,200 times: see the end.)
 
 ### 2.4 Cards with a monster's own rule on them
 
@@ -112,7 +105,7 @@ Ideas I considered and left out so the game stays as simple as the user asked. D
 - **Raising:** putting chips you have already won back into a pot. Reads well in poker, adds a second resource to track here.
 - **A fourth pot,** or pots of different sizes. Three is what fits the screen and the head.
 - **Drawing cards** during a game. The fixed hand of 7 is why standing matters.
-- **Point-limit upgrades** in the shop. They make every later deck strictly better than every earlier one.
+- **Point-limit upgrades** in the shop. They make every later deck strictly better than every earlier one. (2026-12-22: the user asked for a limit that goes up. It is won, not bought: see "Added 2026-12-22: building a deck".)
 
 ---
 
@@ -171,7 +164,7 @@ Two cards change art from the beta. The Frozen Bearer is a boss, so it cannot be
 ### 4.1 The rules for making one
 
 - It has a suit and keeps that suit's effect, or replaces it with a stronger version of the same idea. A player must be able to guess roughly what a card does from its colour.
-- Its number is 2 to 5. It costs its number plus 1.
+- Its number is 2 to 5. (Its cost is measured: see the last section.)
 - Its extra rule is one line and comes from what the fight was about. **The builder reads the foe's own file before writing the rule**; the drafts below were written from names and plans, not from every kit.
 - Its frame is gold, and the glint crosses it (the beta does both).
 - Nothing a special does may remove a card from the game, look at a face-down hand for free, or take a turn away. Those are the three things that make a small card game feel unfair.
@@ -208,7 +201,7 @@ After the fight's normal rewards, one more beat: the card turns over on the rewa
 ### 5.1 The Dealer's table, act 1 (`js/table.js`, `js/scene-table.js`)
 
 - THE TABLE event gains a third choice beside fighting him and walking on: play cards.
-- The first game is the lesson (section 7). It is Open hands, and he plays loosely.
+- The first game is the lesson (section 7). He plays loosely.
 - You can play before the fight, after it, or instead of it. Playing cards does not use up the event's fight.
 - Beating him at cards the first time: his card, and the unlock for campfires and town. The scene after it is his to speak; write it under `DIALOGUE.md` and plan 14.
 - His score is already kept in `Bank.story.dealer`. Add the card game's own counts beside it, not inside the fight's.
@@ -233,9 +226,9 @@ After the fight's normal rewards, one more beat: the card turns over on the rewa
 | The Mason | Rich middle | Stone after stone. Never folds. (In the beta) |
 | The Grinder | Short hands | Blades and Leaves. Folds early and comes back. (In the beta) |
 | The Lamplighter | Blind middle | Cups and small cards. Bluffs the middle pot |
-| The Carter | Open hands | Leaves and Road Ogre. Moves late, after you have committed |
+| The Carter | Last word | Leaves and Road Ogre. Moves late, after you have committed |
 
-- After all four: the Dealer with his hands closed (§2.3).
+- After all four: the Dealer's second game (§2.3).
 - Each player needs a small portrait or bust for the list. They do not need battle sprites.
 
 ### 5.4 Stakes and what you win
@@ -296,13 +289,15 @@ Move the beta's screens into the game. They are already drawn with the interface
 
 ## 10. The opponents' brain
 
+(Built 2026-12-22, further than this plan: see "Added 2026-12-22: opponents who think ahead", at the end. What follows is as first written.)
+
 The beta's is in `judge()` and `choose()`: it tries every legal move on a copy of the game, scores the result, adds some noise, and picks the best. Because it plays moves on a copy, **knacks, specials and house rules need no extra brain code** so long as they are all inside the rules engine.
 
 What to add:
 
 - **Three levels.** Loose (the Dealer's first game: high noise), steady (town players: low noise), and deep (the Dealer with hands closed: for each of its moves it also tries your best reply).
 - **A manner for each player:** how readily they fold, how early they stand, which pot they favour. The beta has the fold bias; add the other two.
-- **Hidden cards.** When a hand is face down the brain must not read it. Have it judge against the cards it has seen plus an average for the rest. The beta's brain reads the player's hand; that is fine for Open hands and wrong everywhere else. **Fix this before any closed-hand player ships.**
+- **Hidden cards.** When a hand is face down the brain must not read it. Have it judge against the cards it has seen plus an average for the rest. The beta's brain reads the player's hand. No hand is ever shown to the player, so this is wrong at every table. **Fix this before the card game ships.**
 - **Measure every player** with the beta's `TP.sim`: the same steady brain in the player's seat with the starter deck. Targets: about 50% against the Dealer's first game, 40% against the middle players, 30% against the last, and under 20% against the Dealer with hands closed. The beta measured 51%, 40% and 26% for its three, before knacks.
 
 ---
@@ -370,7 +365,7 @@ rules below, and they replace sections 1 and 3 where they differ.** Each sits be
 
 | What the duels showed | What changed | Measured after (same deck, same brain both sides) |
 |---|---|---|
-| Whoever played first won 34 in 100 | The first player holds 8 cards (`RULES.firstExtra`) | First player wins 56 in 100 |
+| Whoever played first won 34 in 100 | The first player holds 8 cards (`RULES.firstExtra`) | First player wins 56 in 100. **Taken back 2026-12-22:** after the later rule changes, even hands give the first player 46 in 100 and the extra card 59, so hands are even again (7 each) |
 | Big numbers won; a 6 won 59 in 100 when dealt, a 1 won 44 | All sixteen knacks are in (`KNACK`), with the small cards' made stronger than section 3 had them | Spread is 45 to 56 |
 | A third of games ended 10 chips apart; ahead after 8 turns won 73 in 100 | Knacks | 22 in 100 end 10 apart; ahead after 8 turns wins 58 |
 | A Stone deck did no better against Blades than any other | Shell and Spar | Stone deck v the Grinder 49, starter deck 42; Blade deck v the Mason 36 |
@@ -435,14 +430,14 @@ The user asked for a unique card for every elite, boss and optional boss, a deck
 | From | Card | Rule | From the fight |
 |---|---|---|---|
 | The Dealer | Cup 3 The Old Hand | When played, the pot gets 2 more chips. | his table |
-| Shell Beast | Stone 4 Keystone | When played, +1 for each other card of its own suit you have in that pot. | plates lapped like roof tiles |
+| Shell Beast | Stone 4 Keystone | +1 each time you play another Stone into its pot. | plates lapped like roof tiles |
 | Frozen Bearer | Stone 5 | When played, freezes their strongest card in the pot: it can't move or go up. | Ice Coffin |
 | Black Sun | Blade 4 | Cuts every card in the pot by 1, yours too. Stones are spared. | The Sun Comes Down |
 | Giant's Hands | Stone 4 | Their Blades can't cut your other cards in its pot. | the stronger hand covers the weaker |
-| Hunter | Leaf 4 | When it moves, cuts their strongest card in the new pot by 2. | Out of the Storm |
+| Hunter | Leaf 4 | When it moves, sends their weakest card there back to their hand. | Out of the Storm |
 | Stranger | Stone 5 | If you lose its pot at the count, you still take 2 of its chips. | Kept Embers, What the Light Keeps |
 | Ink Master | Blade 3 | No cut when played. At the count, cuts each card of theirs in the pot by 1. | Wet Ink: the strokes wait for the seal |
-| Sable | Blade 4 | Cuts by 3, not 2, if it is their only card in the pot. | a duellist |
+| Sable | Blade 4 | Cuts their strongest card on the whole table by 2, whichever pot it is in. | a duellist |
 | Six-Shot | Blade 2 | Cuts by 1, six times: each time, their strongest card then. | Six Chambers |
 | Shrouded Man | Blade 4 | No cut when played. Each time they play into its pot, cuts their strongest by 1. | The Sword Shuts: he acts only when you do |
 | Collector | Stone 4 | When played, +1 for each other suit among your cards in the pot. | nine weapons |
@@ -453,14 +448,14 @@ The user asked for a unique card for every elite, boss and optional boss, a deck
 | Ash Painter | Blade 2 | Its cut also cuts their strongest card in each other pot by 1. | The Painted Line joins fighters |
 | Storm Dancer | Leaf 3 | When played, each Leaf of yours that has moved can move once more. | Turn the Wind |
 | Diver | Stone 3 | When played into a pot they are winning, +2. | the dive |
-| Cloud Eel | Leaf 4 | Can move twice, and gets +1 each time it moves. | loops of body, the charge running along them |
-| Glutton | Cup 4 | If you win its pot, take 1 chip more. | what it has eaten |
-| Hoard Keeper | Stone 4 | Blades can't cut your strongest other card in its pot. | the shell over the hoard |
+| Cloud Eel | Leaf 4 | When it moves, +1 for each other card in the new pot, theirs too. | loops of body, the charge running along them |
+| Glutton | Cup 4 | When played, eats your weakest card in the pot and gains its number. | what it has eaten |
+| Hoard Keeper | Stone 4 | When played, +1 for every 3 chips in the pot. | the shell over the hoard |
 | Scaled Lancer | Blade 4 | Also cuts their next strongest card by 1. | the Jump, lance first |
 | One Who Fell | Leaf 3 | When played, matches the number of their strongest card in the pot, if higher. | It Is Him: your own echo |
-| Ash Pilgrim | Cup 2 | Your next card played into its pot gets +2. | the ash cloud charging his next blow |
-| Roped Man | Stone 3 | Their Leaves can't move into or out of its pot. | He ties himself to you |
-| Skiff Man | Leaf 3 | When it moves, 1 chip goes with it to the new pot. | the ferry |
+| Ash Pilgrim | Cup 2 | +1 each time you play a card into another pot, 3 times at most. | the ash cloud charging his next blow |
+| Roped Man | Stone 3 | When played, pulls 1 chip out of each other pot into its own. | He ties himself to you |
+| Skiff Man | Leaf 3 | When it moves, takes your weakest card in the pot along with it. | the ferry |
 | Sleeper | Stone 3 | +3 the first time they play a card into its pot. | Noise wakes it |
 | Ember Smith | Blade 2 Whet Edge | Cuts by 1 more for each other Blade you have on the table. | Hot Iron heats with every blow |
 | Surveyor | Leaf 3 | When played, +1 for each empty place on their side of the pot. | she measures |
@@ -478,7 +473,7 @@ Giant's Hands no longer sends a card back to the hand; that broke rule 4.1 ("nev
 
 | Player | Opens after | Deck idea | Stakes |
 |---|---|---|---|
-| The Dealer | start | plain, hand face up | The Old Hand |
+| The Dealer | start | plain, plays loosely | The Old Hand |
 | The Gatekeeper | Dealer | Stones and Block, never folds | Roped Man |
 | The Smith | Dealer | Blades and Sweep, folds early | Whet Edge |
 | The Scholar | Gatekeeper | Cups, Saint, Collector | Ash Pilgrim |
@@ -492,6 +487,377 @@ Measured with the simulated brain playing the starter deck (800 duels each): Dea
 
 **Card strength, all 51 cards.** In random 12-card decks (2,400 duels) every card won between 31% and 63% of the games it was dealt in. Strongest: Hoard Keeper, Stranger, Sable, Two As One. Weakest: Lantern Moth (31%), Shrouded Man, Storm Kite, Giant's Hands, Nobody; the last three new ones were then raised by 1. The sample per card is small, so read only the two ends. The brain does not understand most of the one-off rules, so cards that need planning (Nobody, Storm Dancer, Sleeper, Shrouded Man) are likely better in a person's hands than these numbers say.
 
-**Standing by itself.** A side with no card to play and no Leaf that can move stands at once; the game does not wait for a Stand press (folding alone is no reason to wait). The plain Cup 3 card now reads "When played, your cut cards in the pot get their numbers back" in place of "heals", since nothing else in the game heals.
+**Standing by itself.** A side with no card to play and no Leaf that can move stands at once, and takes the first-to-stand chip if it is the first (it did not until 2026-12-22); the game does not wait for a Stand press (folding alone is no reason to wait). The plain Cup 3 card now reads "When played, your cut cards in the pot get their numbers back" in place of "heals", since nothing else in the game heals.
 
 **Leaving a cup match.** The first ESC in a cup match warns that leaving counts as a loss; a second ESC within 3 seconds leaves.
+
+---
+
+## Added 2026-12-21 (later): more fun, easier to pick up, and a mellower song
+
+The user: "can we continue developing this mode a bit to make it more fun and user friendly? song could also be a bit different, like a bit more mellow but cool", and "study other minigame card games like witcher 3 gwent, hearthstone, queens blood, etc. and figure out what people love the most about them and try to find a way to incorporate it into this game".
+
+**What players and critics say they love** (reviews and developer interviews; there are no player surveys):
+- **Queen's Blood** (FF7 Rebirth): simple rules with real depth on a lane board; opponents everywhere in the world, each new town bringing new players and cards; set challenges that teach. Reviewers called it the deepest minigame in the game and "addictive".
+- **Gwent** (Witcher 3): quick to learn but deep (card advantage, when to pass); rare cards won from the strongest players, so playing is tied to travelling the world; an AI tuned to seem to bluff. The common complaint: once you hold the strong cards it gets too easy.
+- **Hearthstone**: every action answered with feedback, clarity above all, quick games, and Arena, a draft mode where every run is a new deck.
+
+Three Pots already had the town players with their own decks, cards won from them, the cup, and plenty of feedback. What it lacked: a way to learn by doing, a mode where every run is different, and help when stuck.
+
+**What was added (tools/threepots.js):**
+
+| Feature | From | What it does |
+|---|---|---|
+| **Table Tricks** | Queen's Blood's challenges | 8 set tables. They have stood (with their 1 chip for it); you have 1 to 3 moves to win. Each teaches one thing: the cut, the Cup's lift, placing Stones, moving a Leaf, the order of play, folding to get cards back, two Blades together, special cards. A box before says what the trick is about; after, why the winning line works. Solving all 8 pays one card you don't have. Each was checked with a solver that tries every line: one or two lines win, standing at once loses, and from the third on the game's own brain doesn't find the way. |
+| **The Long Night** | Hearthstone's Arena | Pick 1 of 3 cards, 12 times, from every card in the game (owned or not), within the limit you start with (each offer holds only cards the deck can still afford). Then play the seven town players in order with that deck; three losses end the night. Cards you don't have are paid at the end: 1 for 2 wins, 2 for 4, 3 for 6, 4 for all seven. A tied table is played again. Without the points limit, always taking the biggest card cleared all seven tables in over half of 400 simulated nights; with it, nights end after 2 or 3 wins on average, and about 1 in 25 clears every table. |
+| **Hint** | general ease of use | H, or the HINT button beside RULES. At a table it suggests what the brain would do in your place: it picks the card, rings the pot in green, and says the move at the bottom. In a trick it gives the next step of a winning line, or says to start again if no win is left. |
+| **The title, tidied** | | Too many rows for one list, so the seven town players now sit behind THE TOWN TABLES. The main list: The Town Tables, The Ember Cup, The Long Night, Table Tricks, Your Deck, How to Play. Each row has a short line in the bottom bar and a longer one in the box. |
+
+**The song: "Low Stakes"** (`js/songs/cards.js`, `SONGS.cards`). A card room late at night: a slow shuffle (4 beats of 3), F minor with a seventh in every chord, the clarinet (the Dealer's own instrument) on a lazy swung tune over a walking bowed bass, off-beat piano, brushes and the chips' wood clicks. Then the cello takes the tune, the room warms into A-flat with the violins, First Light on the piano alone, and the clarinet again with a violin an octave above. No brass and no climb. About two notes a second at most (house rule 14). `node tools/songcheck.js` style check: no clashes. Peaks 0.21 to 0.56 (All In's were up to 0.92). The old song, "All In", is kept as `SONGS['cards-allin']` in case the cup's last round wants it.
+
+**Not done, and worth doing next:**
+- **The Magistrate** still wins about 4 games in 5 against the starter deck.
+
+## Added 2026-12-22: table talk
+
+The user: "yeah write the table talk for the town players". The lines are in `TALK` in tools/threepots.js; they were written to `DIALOGUE.md`.
+
+**When they talk.**
+- **As you sit down:** one line ("sit" the first time, "again" after that).
+- **During the game:** at most two lines, each answering what just happened on the table:
+  - your Blade cut their card, or theirs cut yours;
+  - you folded, or they did;
+  - they played their own card (always gets its line);
+  - you stood while they still hold cards.
+  The rest fire about 3 times in 5.
+- **At the end:** one line on the end screen under the title.
+
+Puzzles have no talk. A line shows for about 5 seconds in a green box at the top of the side panel.
+
+**Voices.** Each is taken from where the person already appears in the game:
+- **The Dealer** is calm, fair and pleased by good play: "That's the game", and the warm chair (js/table.js, js/scene-table.js).
+- **The Gatekeeper** (a woman; the beta's "nothing moves past him" is fixed) is still on watch.
+- **The Smith** has the forge on his hands.
+- **The Scholar** is halfway through an Archive page (no pronoun given anywhere, so none is used).
+- **The Sparring Master** says as little as will do (js/area2-story.js): "Sit up straight", "Again", "Better".
+- **The Charm-maker** never stops selling.
+- **The Magistrate** writes it all down with the real time, in words: "Seated, ten past four" (js/scene-court.js).
+
+Nobody says the hero's name, because the player can change it.
+
+**Checked in the page.** Every table was played; the opening, middle and end lines fired and fit; nothing showed in the puzzles. When the lines were read in play order, four didn't follow from the move before and were rewritten:
+- The Gatekeeper said she was "used to waiting" when you stand, but she's the one who plays on.
+- The Smith promised to come back to a pot he had given up.
+- The Magistrate said "cut by two", which isn't true of every one of his Blades.
+- The Gatekeeper's "the one card that wasn't stone" isn't true when she has several.
+
+## Added 2026-12-22: a second look, against everything the user had asked for
+
+The user: "really see if things are okay based on what ive had you change before".
+
+| Found | Now |
+|---|---|
+| Nine special cards did only what a plain card does (left over from shared keywords), against "every optional boss/boss/elite have a unique card". Roped Man and Skiff Man were weaker than the plain card at the same cost | Each has its own rule, taken from its fight (the card table above). Checked: no two cards share a rule |
+| A side that stood by itself did not get the first-to-stand chip; in 1 game in 4 it went to whoever stood second | Any stand counts |
+| The Dealer's note said he never folds; he folds in about 4 games in 10 | "A bit of everything, played loose." |
+| The Scholar's book was "open at the Shell Beasts" (there is one Shell Beast, a boss) | "the Cinder Beetles", a card in that deck |
+| The beta page loaded `coldswords.js` without `clb-body.js` | Loaded first, as in the game |
+
+The Gatekeeper's Leaf is now a second Golem, since the new Keystone made her easier. Her line for the Roped Man changed with his rule: "Rope's on. It all comes to that pot now." Her own card's line can be crowded out if two others have been said.
+
+**Starter deck, one-move brain, win rate:** Dealer 56, Gatekeeper 46, Smith 39, Scholar 53, Sparring Master 41, Charm-maker 39, Magistrate 23. **A player who plays each move out 12 times, guessing the hidden hand (60 games each):** Dealer 98, Gatekeeper 92 (before her deck change), Magistrate 92. So the later tables need a brain that looks ahead. Cards dealt from random decks win between 41 and 64 in 100 (33 to 66 before).
+
+## Added 2026-12-22: the cards redrawn
+
+The user: "redesign the art ... i want it to look great, look at references for other card games and design based on that". On the first pass: "i like the designs but could they be less ugly and more cool".
+
+- **The card** (`tools/cardface.js`): the picture runs edge to edge, the number sits in a socket shaped by the suit (Blade a slant, Cup a coin, Leaf a leaf, Stone a cut block), the words are cream on coal, and horns, wings and weapons cross the frame. The back is ember with three pots.
+- **The pictures** (`tools/cardpaint.js`, `cardpaint-set.js` to `set4.js`): the 16 plain cards, Ember Drake and The Old Hand. The small card is painted at its own size, never shrunk. `tools/cardpaint.html` shows them all.
+- **What the second pass changed:** no big noses, gaping grins or mud. Sleek outlines, bodies mostly dark, eyes burning in shadow, one strong light behind. The later cards should follow this.
+- The other 34 specials were repainted the same day (below). `threepots.html?old` is gone.
+
+## Added 2026-12-22: every effect, read again
+
+The user: "make sure the effects make sense go through them all and make sure the language is easy and simple too". Every line was read against what the code did.
+
+**How a line is written.** The full list is above `FX` in `tools/threepots.js`.
+- "here" is the pot the card is in, "there" is the pot it moves to.
+- "When played:" happens once, "When it moves:" each time it moves, "At the end:" when the pots are counted. With none of these, it is true for as long as the card lies there.
+- "cut" is the one word for a number going down, "+1" the one way to say it goes up.
+- A card whose rule replaces its suit's rule says so: "not just one by 2", "No cut when played".
+
+**Rules that changed, because they did not make sense:**
+
+| Card | Now |
+|---|---|
+| Nobody | A cut on it goes back to the card that made it, not to some other card |
+| Sparring Golem | Grows only when *they* cut one of your cards, not when your own Black Sun does |
+| Glutton | Eats first, then gives its +1, so it gains the number you saw |
+| Ash Painter | Cuts in the other pots even when there is nothing to cut in its own |
+| Skiff Man | Can't take a frozen card with it |
+| Gleaner | Two of them give 2 chips |
+| Ash Walker | Burns 1 chip and adds none, as its text says |
+| TWO CUPS (puzzle) | The order now matters, as its text says |
+
+**Win rate of the starter deck, one-move brain, before and after:** Dealer 58.8 to 55.9, Gatekeeper 43.6 to 44.7, Smith 39.7 to 42.7, Scholar 50.3 to 49.4, Sparring Master 38.2 to 38.3, Charm-maker 35.5 to 35.1, Magistrate 20.6 to 22.8.
+
+**Checked:** 88 checks, at least one for every card, and every puzzle solved by trying every line. None is won by standing at once.
+
+## Added 2026-12-22: 34 cards repainted, and the screens rebuilt
+
+The user: "some cards that arent focused on a face are a bit blurry, make sure the cards are easy to understand" and "can we do a full ui rehaul too to make it easy to understand, responsive, etc". Verdict pending.
+
+**The pictures.**
+- The 34 specials that still had their old pictures are close-ups now (`tools/cardpaint-sp1.js` to `sp4.js`), so all 52 are painted.
+- **They are kept as files** in `tools/cardpics/` (3.7 MB, four dots to a unit). A painting takes one or two seconds of hard work, too much to do in the page. **After changing a painting, run `node tools/bake-cards.js <id>`**, or the game shows the old one. It needs Chrome.
+- `cardface.js` loads them four at a time and asks again if one fails. The preview server turned some away when all were asked for at once.
+
+**The screens.** The code is in three files: `threepots-ui.js` (the stage and the pieces), `threepots-match.js` (a match) and `threepots-menus.js` (the rest, and the start).
+- **It fits the window.** The old page was one 640 by 360 picture, stretched. Now the stage takes the window's shape: wide (table left, side panel right) or tall (one column, for a phone). A unit is a whole number of the screen's dots wherever that leaves the words big enough.
+- **It says what to do.** One strip between the table and your hand gives whose turn it is and the next step. Tips and warnings show there too.
+- **It shows the result first.** With a card chosen, each pot shows the totals and chips it would have, and AHEAD, BEHIND or TIED. A pot you can't use says FULL or BLOCKED.
+- **The score** is what each side would win if the pots were counted now, worked out by the rules code itself.
+- **Any way in:** click, tap, drag a card onto a pot, or keys. Hold a card to see it large. On a touch screen the deck reads on the first tap and changes on the second, or with the button.
+- **STAND and FOLD ask twice.** STAND asks only if you aren't winning, or in your first three games.
+- **The first games point things out** once each (`NOTES` in `threepots-match.js`, remembered in `SAVE.seen`).
+- **The page is light:** it used to load the whole game (250 files, 23 MB, 1.2 s). Now about 60 files, 1.5 MB, 0.1 s, plus large pictures as they are needed.
+
+**Checked:** every screen at 1280x720, 1366x650, 1024x768, 768x1024, 390x780, 360x640 and 812x375; a whole match by mouse and one by touch, with drags, a Leaf move and a hold; keys; the window changing shape in the middle of a match; 116 frames a second; no page errors. Not tried on a real phone.
+
+## Added 2026-12-22: building a deck
+
+The user: "maybe add more plain cards and a way to increase deck limit? idk it feels like deck building is a bit disjointed." Verdict pending.
+
+**What was wrong, measured.** A deck built round one suit won no more than the mixed starter deck: against the starter, Blades won 48 in 100, Cups 41, Leaves 35, Stones 49. Each suit had four plain cards, and most specials work alone. So picking a theme earned nothing.
+
+**Eight more plain cards (24 in all).** Two to a suit: one worth more the more of its suit you play, one that ties the suit to something else. All are the road's own common monsters. You own them from the start, and old saves get them.
+
+| Card | Rule |
+|---|---|
+| Cold Blades, Blade 2 | Each time you play another Blade: cuts their strongest card here by 2 |
+| Cinder Picker, Blade 3 | When played: +2 if one of their cards here was already cut |
+| Lamp-tail, Cup 2 | When played: +1 for each other Cup you have on the table |
+| Brazier Bearer, Cup 3 | Your cards here that are 3 or less get +2, not +1 |
+| Thunder Ram, Leaf 3 | +2 each time another Leaf of yours moves |
+| Coal Toad, Leaf 2 | When it moves: your other cards there get +2 |
+| Cairn, Stone 2 | When played: +1 for each other Stone you have on the table |
+| Hollow Mail, Stone 3 | The first time you have 3 cards here: +2 |
+
+**Three weak Leaves made stronger:** Storm Kite gets +2 each move (was +1). Storm Dancer also gives the Leaves that moved +2. Skiff Man's passenger gets +2.
+
+**The limit goes up.** A deck may cost 40, and 2 more for each person in town you have beaten, up to 54 (42 to 56 since the costs were measured, next section). It is worked out from `SAVE.won` (`deckMax`), so nothing new is saved. It is the cost and not the number of cards: you hold 7 of your 12 and draw no more, so a bigger deck would only bury the cards it is built on. The Long Night stays at 40.
+
+**The deck screen shows what goes together.**
+- While you read a card, the ones it works with have a star (measured since: next section).
+- The suit tabs count how many of each suit are in the deck.
+- **BUILD FOR ME** makes a deck from the cards you have, round one of five plans: Cut Them Down (Blades), Build Them Up (Cups), Keep Moving (Leaves), Stand Firm (Stones), A Bit of Everything. MY LAST DECK puts the old one back.
+
+**The town's decks** have no doubles any more. Four of them held two or three of the same card, because there were too few plain ones.
+
+**Measured after** (one-move brain on both sides, average over the seven tables, 400 games a table; the key card rule came just after and moved nothing by more than 2):
+
+| Deck | Plain cards only, limit 40 | Every card, limit 54 |
+|---|---|---|
+| Starter deck | 46 | 46 |
+| Blades | 60 | 80 |
+| Cups | 61 | 81 |
+| Leaves | 60 | 83 |
+| Stones | 62 | 83 |
+| A bit of everything | 61 | 83 |
+
+Starter deck table by table, before and after: Dealer 57 to 59, Gatekeeper 45 to 53, Smith 41 to 46, Scholar 54 to 51, Sparring Master 39 to 50, Charm-maker 36 to 36, Magistrate 19 to 24.
+
+**After changing what a card does,** run the lab again: next section.
+
+**Found in the last check of the screens:** late in a Long Night draft an offer can be two cards, and choosing the empty third place with the keys broke the deck. Fixed, and the screen says why there are only two.
+
+**Not done, worth thinking about:** swapping a card or two before the first turn, as Gwent does. You see 7 of 12, so a plan sometimes stays in the box.
+
+## Added 2026-12-22: the lab, and what a card should cost
+
+The user: "I want you to develop a system and engine to help determine what a card should cost after tons of testing. The cards shouldn't have arbitrary costs associated with them but rather costs that truly are determined by their effectiveness and make sense so deck building is a cohesive experience". Verdict pending.
+
+**What was wrong.** A card cost its number, and a special one 1 more, so what was written on it was free. One Who Fell (a 3) plays better than Mire Stalker (a 4) and both cost 4.
+
+**How a cost is found** (`tools/threepots-lab.js`; the top of that file says how to run it):
+1. **A yardstick.** Ten blank cards, 0 to 9, with no suit and no text. One point of cost is what one more on a blank card's number is worth. Blanks of 0, 1 and 2 are as bad as each other, so that is where cost starts: 0 is a card that does nothing for you.
+2. **A good player.** It takes its best few moves and plays each out to the end many times, against hands it can only guess at. It beats the game's own brain more than 9 times in 10. The game's brain looks one move ahead, so it thinks little of a card that pays later.
+3. **Games.** Any seven cards against any seven, more than half of the hands leaning to one suit as real decks do. 120,000 games by the good player, and 1.2 million by the quick one, which are only used to spot which pairs of cards go together.
+4. **Worth.** All the games are weighed at once: what each card adds by itself, and what each two add together.
+5. **The cost.** Right when the best deck with a card is as good as the best deck without it. Then a whole number.
+
+**What came out.** Costs run from 1 (Duskwing) to 6 (Glutton, Rockjaw). The full list is `tools/threepots-costs.js`, which the lab writes and the game reads. Nobody types a cost in.
+
+| Moved most | Number | Was | Now |
+|---|---|---|---|
+| Storm Kite | 2 | 2 | 4 |
+| Saint, Six-Shot | 2 | 3 | 5 |
+| Glutton, Sleeper, One Who Fell | 4, 3, 3 | 5, 4, 4 | 6, 5, 5 |
+| Sweeper, Hunter | 3, 4 | 4, 5 | 2, 3 |
+| Roped Man | 3 | 4 | 2 |
+| Black Sun | 4 | 5 | 3 |
+
+**Does it work?** 14,400 new games between good players, with decks the costs were not made from (`prove`).
+
+| Question | Old costs | New costs |
+|---|---|---|
+| How much of a deck's strength does its cost explain? Decks thrown together | 37% | 80% |
+| The same, decks with a suit in mind | 44% | 90% |
+| The best deck money can buy, against ordinary decks of the same cost: wins in 100 | 70 to 76 | 63 to 66 |
+| Put in a card you like whatever its cost: games in 100 it loses you, at worst | 6.6 | 3.1 |
+| Cards that lose you more than 3 in 100 | 17 | 2 |
+
+The best deck should win a little more than half: with costs that were exactly fair and not rounded it would still win about 60, because some cards go together, and finding them is the point of building a deck. The new costs are about 4 above that. That is the rounding to whole numbers. Costs in halves would take off about half of it (worked out, not played), and whole numbers are easier to add up.
+
+The tool also prints a figure for decks built as well as can be (68% and 99%). Leave it out of any comparison: those decks were built by the new costs.
+
+**In town** (`town`): a careless player with the first deck beats the Dealer 61 times in 100 and the Magistrate 23 to 27. With a deck of 54, which is what you can have by the time you reach the Magistrate, 55 to 65. So the raised limit is felt and the last table is still a fight. A good player beat everyone nearly always, because the people in town played with the game's one-move brain. They think ahead now: next section.
+
+**The rest follows from the same numbers.**
+- **Limits:** the deck you start with costs 41, so the limit starts at 42, and still goes up by 2 for each person beaten, to 56. The best twelve cards in the game cost about 61.
+- **Stars:** two cards have a star if the games say having both is worth at least a quarter of a point more than having each. (They were my reading of the cards before.) A few cards have none: they are as good in any deck.
+- **BUILD FOR ME** picks by what cards are worth, alone and together, within the limit.
+- **The Long Night** starts from the same limit, keeps enough back that there are always three cards to choose from, down to the last pick (12,000 drafts tried), and no longer offers a card you already picked.
+- **On the screens,** a red tag shows the cost on every small card wherever a deck is being built, because it is no longer the number on the card.
+
+**A pair that looked like a fault and is not:** Roped Man with Saint or Glutton is the strongest pair in the game. He pulls the chips into one great pot, both sides fill it to three cards, and those two are the ones that can still add to a full pot: the Saint from another pot, the Glutton by eating a card there.
+
+**How sure it is.**
+- A card's worth is known to within about 0.1 of a point. Priced twice, each time from a different half of the games, 52 of the 59 cards got the same cost and the other 7 were 1 apart.
+- An even stronger player (it wins about 6 in 10 against the good one) played 7,560 games of its own. Its worths match the good player's (0.98 out of 1 once luck is taken off), and no card is off by more than 0.8. The game's own brain only manages 0.83: it thinks far too little of Roped Man, The Old Hand and Glutton.
+- All of these are programs playing, not people. A card that is hard to play well may feel weaker than its cost.
+
+**Running the lab after this:** add a card or change what one does, then `play` (about 45 minutes), `price`, `prove`, `town`. A new card costs its number until then. The games are kept in `tools/threepots-lab-games` (git leaves it alone), in a folder for each set of rules, so games played with an old version of a card are never mixed in. Changing only the words on a card changes nothing.
+
+## Added 2026-12-22: opponents who think ahead
+
+The user, asked whether the later opponents should be smarter: "Smarter, think moves ahead and react". Verdict pending. The code is `tools/threepots-brain.js`.
+
+**How they think.** For each move they play the game on in their head: their move, your likely answers, their answers to those, then quickly to the end. They do it up to 600 times, and try what goes well more often. (Monte Carlo tree search.) Cards and rules need no code of their own here, because it plays by the real rules.
+
+**They never look at your hand.** Each time they deal you a hand you might be holding. Tested: 649 moves asked twice, the second time with your hidden cards swapped for others, and all 649 stayed the same.
+
+**They react.**
+- Every move is worked out from the table as it is after yours.
+- They guess your hand from what you show. If you play Stones, they expect more Stones.
+- When you fold, they remember the cards you took back.
+- They remember the cards you brought last time you played them, for two games (`SAVE.met`; not in the Long Night). The list in town says so once it is true.
+
+What that is worth, honestly: with 5 of your cards shown, they guess 10% of the rest of your hand right instead of 5%, and 15% if they have met your deck. It wins them perhaps 1 to 3 games in 100 (51 and 52 against 50, give or take 2). Most of what feels like an answer is the thinking ahead.
+
+**Everyone is someone.** `mind` in `FOES`: how many times they play it on (`think`), how often they don't and just play what looks best (`rash`), how near the best a move must look to be played now and then (`slip`), and a taste for folding (`fold`) or moving Leaves (`roam`).
+
+(As it was before the house rules. Four of these `rash` numbers have changed since: see the last section.)
+
+| | think | rash | |
+|---|---|---|---|
+| Dealer, until you beat him | no | always | as he was, a loose first game |
+| Dealer after that | 80 | 8 in 10 | |
+| Gatekeeper | 80 | 45 in 100 | never folds |
+| Smith | 100 | 5 in 10 | likes to fold early |
+| Scholar | 200 | 4 in 10 | |
+| Sparring Master | 200 | 45 in 100 | likes to move Leaves, about 3 times a game |
+| Charm-maker | 300 | 1 in 10 | |
+| Magistrate | 600 | 1 in 10 | |
+
+**The ladder.** Wins in 100 for three kinds of player, each with a deck they could have by then (`node tools/threepots-lab.js town`; add `--before` for the old brain). Good to about 5 either way.
+
+| | Dealer, 1st game | Dealer | Gatekeeper | Smith | Scholar | Sparring Master | Charm-maker | Magistrate |
+|---|---|---|---|---|---|---|---|---|
+| Careless (a beginner, one move ahead) | 71 | 35 | 54 | 27 | 21 | 21 | 21 | 13 |
+| before | 66 | 68 | 73 | 57 | 63 | 71 | 74 | 45 |
+| Thoughtful (looks ahead half the time, and slips) | 91 | 66 | 79 | 78 | 64 | 60 | 50 | 40 |
+| before | 89 | 88 | 95 | 97 | 95 | 93 | 93 | 85 |
+| Strong (looks 400 games ahead every move) | 99 | 90 | 94 | 99 | 91 | 90 | 91 | 69 |
+| before | 98 | 100 | 100 | 100 | 98 | 100 | 100 | 98 |
+
+These are programs, not people. If a table feels too hard or too easy, change that person's `rash` first: up is easier. The Long Night and the Ember Cup use the same people, so both are harder too.
+
+**How hard it could be.** At 800 it beats the lab's strong player 78 times in 100, and the old brain 98. Even 60 beats the lab's player 62 times in 100. So `rash` and not `think` is the way to make someone easier.
+
+**At the table.** They think 8 thousandths of a second in each frame (6 on a phone), so nothing stops moving. An easy choice takes 0.7 seconds and a close one up to 1.5. A slow phone stops at 2.2 seconds and plays what looks best by then (tried in a browser slowed to a quarter: 66 to 480 looks a move, and with only 80 the Magistrate is a little easier at most). Not tried on a real phone. HINT uses the same thinking, at full strength and without looking at their hand. Following only the hints won 5 of 6 games with the Dealer.
+
+**The rest:**
+- The cup's other tables are still played by the quick brain. They only decide who you meet.
+- The lab's costs did not change: the lab's own player set them, and it is not this one. This one is stronger, so the next full run could use it.
+- The table's copy function is written out by hand now and is four times as fast. A new field on a card must be added there. `node tools/threepots-lab.js check` finds it if you forget.
+
+## Added 2026-12-22: house rules, and the Dealer's second game
+
+The user, on what to build next: "yes build the house rules, then the dealer's second game". Verdict pending. Both are in the beta only.
+
+### The house rules
+
+One rule is different at each table, for both sides. `HOUSE` in `tools/threepots.js`; a game carries its rule in `S.house`.
+
+| Table | Rule | What it says |
+|---|---|---|
+| Dealer (not in your first game with him) | RICH MIDDLE | The middle pot starts with 5 chips, not 2. |
+| Gatekeeper | NO FOLDING | Nobody can fold. A card that moves gets 2 weaker. |
+| Smith | BACK IN THE FIRE | When you fold a pot, your cards come back with +1 each. |
+| Scholar | FOUR A SIDE | You can each have 4 cards in a pot, not 3. |
+| Sparring Master | LIGHT FEET | Every card can move to another pot once, like a Leaf. |
+| Charm-maker | LUCKY SUIT | One suit is lucky, a new one each game. Its cards get +1. |
+| Magistrate | SEALED POT | Cards in the middle pot stay face down until the end. Only their numbers count. |
+
+- **Where they hold:** in town and in the Long Night, which goes from table to table. Not in the Ember Cup.
+- **Where you see them:** in the list in town, on a banner before the first card (it waits for DEAL the first time you meet a rule, and closes itself after that), beside the match, and at the top of RULES.
+- **The sealed pot:** nothing in it does anything and nothing is done to it. You see the numbers of your own cards there and nothing of theirs. It is turned over last. Their brain guesses your cards there as it guesses your hand; swapping the hidden cards changed none of its moves.
+
+**Are they fair?** `node tools/threepots-lab.js houses`: the decks BUILD FOR ME makes for the five plans, against each other, both sides the thoughtful player. Wins in 100, 800 games a line (600 for NO FOLDING), good to about 4.
+
+| | who begins | Blade | Cup | Leaf | Stone | mix |
+|---|---|---|---|---|---|---|
+| plain rules | 48 | 50 | 51 | 51 | 48 | 50 |
+| RICH MIDDLE | 45 | 44 | 50 | 47 | 56 | 52 |
+| NO FOLDING | 44 | 41 | 58 | 57 | 43 | 51 |
+| BACK IN THE FIRE | 47 | 51 | 51 | 49 | 55 | 44 |
+| FOUR A SIDE | 51 | 48 | 49 | 46 | 54 | 53 |
+| LIGHT FEET | 48 | 50 | 52 | 43 | 51 | 55 |
+| LUCKY SUIT | 48 | 52 | 49 | 47 | 51 | 51 |
+| SEALED POT | 48 | 41 | 44 | 50 | 55 | 59 |
+
+NO FOLDING was not fair at first: Leaf decks won 68, because moving was the only way to take back a mistake. 3 chips for standing first did not help (69). 1 weaker for moving gave 64, and 2 weaker gave 57.
+
+### The Dealer's second game
+
+It opens once you have beaten all seven, and the title screen says so. He is the last row in town: THE DEALER, FOR REAL. `BOSS` in `tools/threepots.js`, apart from `FOES`, because the cup, the Long Night and the deck's limit are about the town's seven.
+
+- **Dealer's choice.** He picks one of the seven house rules each game, never the same one twice running.
+- **His deck** is the seven cards you won in town, All In and four strong ones (Stranger, Frozen Bearer, Glutton, Rockjaw). It costs 45; yours may cost 56 by then. The strongest deck the lab could find for him (54) was too much: a thoughtful player won 12 in 100.
+- **He thinks** hard: he plays the game on in his head up to 1,200 times for each choice, twice the Magistrate's 600, and he never plays in a hurry. He takes 0.8 to 1.4 seconds a move at the table.
+- **His song** is "All In".
+- **You win** his second card and the back of his cards. The back shows while your hand is dealt, and on your cards in a sealed pot. He is the only other one who has it.
+- **All In** (Leaf 4, costs 3): "When it moves: doubles the chips there." You see it lie there and know what is coming. No draft and no prize gives it away (`only` in `DEFS`). Its cost is measured, from 7,560 new games with it in one of the hands. Every other card kept its cost.
+- **The picture** is painted in `tools/cardpaint-sp5.js`.
+
+### The ladder with house rules
+
+Wins in 100 (`node tools/threepots-lab.js town`), as in the section above. Good to about 5 either way.
+
+| | Dealer, 1st game | Dealer | Gatekeeper | Smith | Scholar | Sparring Master | Charm-maker | Magistrate | Dealer, for real |
+|---|---|---|---|---|---|---|---|---|---|
+| Careless | 70 | 43 | 41 | 22 | 22 | 23 | 20 | 15 | 9 |
+| Thoughtful | 86 | 67 | 71 | 65 | 66 | 66 | 48 | 36 | 33 |
+| Strong | 100 | 97 | 94 | 96 | 89 | 97 | 91 | 55 | 65 |
+
+The house rules made four of them harder than meant, so they play in a hurry more often now. `rash`: Gatekeeper 0.65, Scholar 0.6, Charm-maker 0.2, Magistrate 0.35. An earlier 120 games with the same Dealer gave the thoughtful player 23 and not 33, so take him as about 29: as hard as the Magistrate, or a little harder.
+
+### Also new
+- Your hand is dealt face down and turned over card by card.
+- **To try the second game at once:** press B on the PLAY list. It marks all seven as beaten. (A on the deck screen gives every card, as before.)
+- BACK after a match in town goes to the list of people, not to the title.
+- On a phone, a full row of 4 cards is a little smaller, so that every number shows.
+- **One new card, without the 40-minute run:** `node tools/threepots-lab.js add <card> --from <the last rules- folder>`, then `price --only <card>`. It keeps the old games and every other cost, and takes 6 minutes.
+- `threepots-lab.js houses` tests the rules, `town --at <who>` tests one table, and `check` covers the house rules too.
+
+## Added 2026-12-22: what happened, in pictures
+
+The user: "instead of showing text to show what happened, can we instead take hearthstone's approach and make it like show the cards in a vertical line and then show what the card did to itself and others when hovered over?"
+
+- **The line** (`tools/threepots-history.js`) stands down the left of the table, newest on top, and scrolls. Each card played or moved is a small picture; a fold or a stand is a thin tag. Yours are ember with the thick edge underneath, theirs are green with it on top. A small arrow means the card moved. It took the place of the WHAT HAPPENED text.
+- **Point at one** (or tap it, or use the up and down keys) and that move opens over the table: the card, then every other card it changed, theirs above and yours below. A red burst is a cut, a green badge a gain, and under each card is the old number and the new. It also shows cards eaten, frozen, brought along or sent back to a hand, and the chips that went in or out. The card's own words are read beside the table (under it on a phone), as always.
+- **It is not written card by card.** The table is looked at before and after each move, and what changed is shown. A new card or house rule needs nothing added.
+- **A face-down card of theirs** shows only its back, in the line and when a sealed pot is folded.
+- **Kept in words:** a table trick's idea, and the hidden line for screen readers (`#say`).
+- **Checked:** 258,000 random moves with every card and house rule, at five screen sizes. The picture matched the table every time and always fitted the screen.

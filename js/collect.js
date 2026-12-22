@@ -19,10 +19,10 @@ const COLLECT_BOON = { 1: 'followThru', 2: 'comesBack', 3: 'shutDoor', 5: 'snag'
     followThru: B('Follow Through', 'Each hit after the first in one move does 8% more damage than the hit before it.', { followThru: 0.08 }),
     comesBack: B('Comes Back', "Each fighter's first attack in a fight hits again at the start of their next turn, for half the damage.", { comesBack: 0.5 }),
     shutDoor: B('Shut the Door', 'Each fighter takes 15% less damage from the enemy they attacked last.', { shutDoor: 0.15 }),
-    snag: B('Snag', 'A perfect guard takes one good status off the enemy. If it has none, that fighter gets 1 Focus. Once per enemy move.', { snag: 1 }),
+    snag: B('Snag', 'A clean block takes one good effect off the enemy. If it has none, that fighter gets 1 Focus. Once per enemy move.', { snag: 1 }),
     caughtYou: B('Caught You', 'Once each fight, when a hit would make a fighter fall, the friend with the most HP takes it for them, at half damage.', { caughtYou: 0.5 }),
     neverTwice: B('Never Twice', "A move does 15% more damage if that fighter didn't use it on their last turn.", { neverTwice: 0.15 }),
-    stuckFast: B('Stuck', "Once each fight, a perfect guard on the last hit of an enemy's move makes it lose its next turn. A boss's next turn comes later instead.", { stuckFast: 0.5 }),
+    stuckFast: B('Stuck', "Once each fight, a clean block on the last hit of an enemy's move makes it lose its next turn. A boss's next turn comes later instead.", { stuckFast: 0.5 }),
     lastWord: B('Last Word', 'Whoever acts right before an enemy does 20% more damage.', { lastWord: 0.2 }),
   });
 }
@@ -154,7 +154,7 @@ ROAD_EVENTS.collector = {
             P.won > 2 ? { name: collHim, text: "I watched your feet that time and I still missed it. Would you show me the last step again?" }
               : P.won > 1 ? { name: collHim, text: "You caught me on the same side twice. How did you get round my guard?" }
                 : { name: collHim, text: "I haven't had to sit down like this in eleven years. How did you get past me at the end?" },
-            { who: 'duelist', mood: 'tired', text: "I wish I knew. I saw the blade coming and got out of the way." },
+            { who: 'duelist', mood: 'tired', text: 'Honestly? No idea.' },
             { name: collHim, text: "I'll try it slowly later. You've more than paid your toll." },
           ];
           if (w === 'crescentEdge') L.push({ name: collHim, text: 'Please take this, it was the end of my halberd. I cut it down to a sword while you were getting your breath back.' }, { who: 'hero', mood: 'surprised', text: "Don't you need it?" }, { name: collHim, text: 'I still have the pole. I can put something else on that.' });

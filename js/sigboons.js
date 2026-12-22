@@ -69,9 +69,9 @@ const SIG_BOONS = {
     'When every answer in her song is clean, the last note also hits the front enemy, for 75% of the damage of her Lantern Song.',
     'When every answer in her song is clean, the last note also hits the front enemy, as hard as her Lantern Song.'] },
   overflowingCup: { for: 'healer', move: 'Heals', kind: 'song', name: 'Overflowing Cup', mod: { sigCup: 1 }, lv: [
-    'When her heal is more than someone needs, half of the extra becomes a shield on them (up to 30% of their max HP).',
-    'When her heal is more than someone needs, 75% of the extra becomes a shield on them (up to 30% of their max HP).',
-    'When her heal is more than someone needs, all of the extra becomes a shield on them (up to 30% of their max HP).'] },
+    'When her heal is more than someone needs, half of the extra becomes a ward on them (up to 30% of their max HP).',
+    'When her heal is more than someone needs, 75% of the extra becomes a ward on them (up to 30% of their max HP).',
+    'When her heal is more than someone needs, all of the extra becomes a ward on them (up to 30% of their max HP).'] },
   bellToll: { for: 'healer', move: 'Songs', kind: 'song', name: 'Bell Toll', mod: { sigToll: 1 }, lv: [
     'Her third song in a fight rings for everyone: each fighter gets 1 Focus.',
     'Her third song in a fight rings for everyone: each fighter gets 2 Focus.',
@@ -86,7 +86,7 @@ const PAIR_BOONS = {
   huntingMark: { party: true, pair: ['duelist', 'archer'], needs: { duelist: ['riposteStep', 'encore', 'afterimage'], archer: ['ricochet', 'pinned', 'fireArrows'] }, move: 'Shots', name: 'Hunting Mark', mod: { pairHunt: 1 },
     text: "Her shots that land on an enemy he has Marked add 1 more Mark." },
   lanternFire: { party: true, pair: ['hero', 'healer'], needs: { hero: ['burningGround', 'returnCut', 'flare'], healer: ['ringingNote', 'overflowingCup', 'bellToll'] }, move: 'Heals', name: 'Lantern Fire', mod: { pairLantern: 1 },
-    text: "Her heals also give {hero} 1 Heat." },
+    text: "Her heals also give {hero} half an ember of Heat." },
 };
 for (const id in PAIR_BOONS) Object.assign(PAIR_BOONS[id], { tier: 2, set: true });
 Object.assign(BOONS, SIG_BOONS, PAIR_BOONS);

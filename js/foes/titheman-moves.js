@@ -76,7 +76,7 @@ function tthBack(F, u, why) { const n = tthN(u); if (!n) return; const L = []; f
   fightDamage = function (from, to, d, m, mul, K) { return fd0(from, to, d, m, tthIs(from) && m === MOVES.tthWeigh ? mul * (1 + TTH_HEAVY * tthN(from)) : mul, K); };
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'tthHas', name: 'Collected', icon: 'tthHas', short: 'Focus he has taken. Daze or beat him to get it back.', full: 'The Tithe Man is holding Focus he took from your party. The more he has, the harder his scales hit. Daze him or beat him and it goes back to whoever he took it from. If he throws it at you first, it\'s gone.' },
+  { id: 'tthHas', name: 'Collected', icon: 'tthHas', short: 'Focus he has taken. Fill his stagger bar or beat him to get it back.', full: 'The Tithe Man is holding Focus he took from your party. The more he has, the harder his scales hit. Fill his stagger bar or beat him, and it goes back to whoever he took it from. If he throws it at you first, it\'s gone.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function tthStatuses(F, u, add) { if (tthIs(u) && !u.down && tthN(u)) add('tthHas', tthN(u)); }
 function tthAuto(F, u, id, m, t) { return tthIs(t) && !m.ally ? Math.min(40, tthN(t) * 8) : 0; }

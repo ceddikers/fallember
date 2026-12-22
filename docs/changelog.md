@@ -4,6 +4,64 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="no-speed-word-2026-12-22"></a>
+## No speed word on the fight cards (2026-12-22)
+
+The user: "i dont think we need heavy speed etc." SWIFT / QUICK / NORMAL / HEAVY / CRUSHING SPEED is gone from the move cards and from the hover note on a move. The turn bar still shows where the next turn lands. A card with nothing else to say on that line starts at its description. The speed lesson and its Glossary page told players to look at bars beside each move, which the current menu never draws: both now point at the turn order. Nothing about how speed works changed.
+
+
+<a id="party-text-2026-12-22"></a>
+## Everyone's moves and the pair moves written the same way as Simon's (2026-12-22)
+
+The user, on Simon's: "yeah do everyone else and the pair moves the same way". Ash, Sophie, Tess (her lore moves too), Celestia and the ten pair moves. Words only.
+
+- **White line**: damage, target and number of hits, or who is healed or helped. **Gold line**: the effects, with the real numbers (Protect 33%, Vulnerable 30%, Revive 25% HP, Steady +8%, Resonance +6%)
+- **The damage words** go by STR and MAG scaling times the fighter's own stats, at level 1: light under 40, medium 40 to 80, heavy 80 to 160, massive over 160. Simon's Last Curtain counts the Marks it adds itself
+- How to press is left to the prompts in the fight, except for ultimates and pair moves
+- **Corrected**: Lullaby said the enemy in front falls asleep when no note is missed. It is the target
+- Every move except the pair moves and Ash's four in js/plus/hero2.js was played in a test fight, and its effects matched its words. Those were checked against their data only
+
+
+<a id="simon-text-2026-12-22"></a>
+## Simon's moves written like other games' abilities (2026-12-22)
+
+The user: "i wish they sounded like other game ability descriptions to get the point across". Simon first, as the pattern for the rest. No number, timing or name changed.
+
+- **White line**: "Deals [light / medium / heavy / massive] damage to [one enemy / every enemy] in N hits." What each word means is in the section above
+- **Gold line**: what it does with Marks, with the real numbers ("+35% damage for each")
+- It says now that a Mark takes a **clean** hit, which his text left out
+- **Fixed**: Rend and Expose had lost their orange SPENDS MARKS label. It was read from the words of the gold line, and the ability text pass earlier the same day moved those words. markRole now goes by what the move does (reap, rend, expose)
+- The Skills screen shows BUILDS MARKS or SPENDS MARKS beside the move's name, in place of a sentence on its own line
+
+
+<a id="ability-text-2026-12-22"></a>
+## Ability text says what the ability does (2026-12-22)
+
+The user: "i dont want vague/cryptic sounding abilities". About 70 skills, ultimates, lore moves and pair moves had a first line that described how the move looks ("The fallen stand again"). Words only: no number, timing, rule or name changed.
+
+- **The order for every ability**: what it does, then how to press it, then (the gold line) the extras. An effect's name comes with its meaning where there is room ("Vulnerable: it takes more damage")
+- Expose now says its target can't dodge for 2 turns. It always did that, and the text never said so
+- **Ash's sister**: her seven moves have a line for the plate under the move's name (js/foetells.js). She isn't in the game yet, so they only show once she is
+- The Magistrate's The Law says "He makes a rule for this round"
+
+To check: the pair moves' cards in a fight, the longest ones.
+
+
+<a id="menu-text-2026-12-22"></a>
+## Menu, item and ability text made plainer (2026-12-22)
+
+The user: "menu and item text needs a check for readability and stuff!! please all items and aiblities no weird text". Items, gear, moves, boons, the glossary, enemy notes, menu lines and event choices. Words only: no number, timing or rule changed.
+
+- **One word for one thing.** A well-timed block is a clean block (the screen says CLEAN), never a perfect block or guard. PERFECT is only Simon's gold zone and level-ups. The bar is the stagger bar and a full one makes the enemy Broken (not break bar, guard or dazed). Ward, not shield. Weakened, not Weak. Effects, not statuses. Enemy, not foe
+- **Heat is counted in embers**, as the bar shows it (5 embers, each worth 2 points in the code). Banked Fire said 2 Heat for what shows as 1 ember
+- **"Half as hard again"** and "half as much damage again" read as half damage. They now say 50% harder and 50% more
+- **Pair moves** described as a list of keys (Rime Spiral had ten) are sentences now
+- **Glossary**: the Stranger's swords, the Bell Wardens, the Stag's crown, Study, Bonds and the bonus wheel are reworded
+- When a broken enemy loses its turn, the pop-up says LOST TURN (it said DAZED)
+
+To check: how the pair moves read in their menu, and whether "Fill his stagger bar" is clear in the enemy notes.
+
+
 <a id="enemy-boost-2026-12-22"></a>
 ## Bigger effects for bosses, elites and regular enemies (2026-12-22)
 
@@ -40,6 +98,19 @@ The user: "make animations/vfx updated like that" (like the Rival's and Sophie's
 - tools/movecheck.js: --after (pictures round a hit), --hit, --q, One Cut filmed in its own round, Vigil with someone down.
 - **To check:** One Cut's new sounds, which nobody has heard.
 
+<a id="dialogue-flow-2026-12-22"></a>
+## Conversations rewritten to flow (2026-12-22)
+
+The user: "i had an issue with convos not feeling like they flow well", then "Do a full rewrite fix". Verdict pending. Why: docs/dialogue-check-ffx.md.
+
+- **What was wrong.** Most lines were the same medium length, everyone took a turn in a circle, and few people just reacted.
+- **Rewritten:** the road events in both areas, the road bosses' talk (Clear Night, Lights Out, the Fence, the Toll, a little of the Flats and Two Nights), the lantern man, the frozen bearer, the mine, the crossroads, the first three camps, the nest, the night before the dragon and the Abbey.
+- **Left alone:** bond talks, the campfire supper, the rival at the fire, the last duel and the ending, the Painter, Nobody, the court, the card table.
+- **Story:** Sophie's "It's not finished!" is back at the camp before the nest, so the later line about it makes sense. At the Abbey, Sophie knows the lantern man, and he lets them go instead of saying he was beaten.
+- **Read again for sense.** Seven lines fixed where a word the next line needed had been cut or never fitted: Clear Night (the stars Ash is counting), the sword in the ground, the burial, the ash camp, the buried caravan, the camp after the mine, the candle door. Also one word in js/painter.js ("Almost?").
+- **Then area 3, the town, the last duel and the lantern man's last scenes.** Eight lines changed. The lantern man: "the wound" is named twice where it wasn't clear what was being left open or let through, his no-healer line at half health no longer repeats the scene before the fight, and Ash's sister says "carried". The rival: he no longer says he went up twice just before Ash says "you told us you went up once", and his tied and losing scores now lead into "You're literally on the floor." The town: the scholar came to town, not down from the mountain.
+- **To check:** the Abbey before and after the fight, the camp after the mine, a few road events in each area.
+
 <a id="rival-and-sophie-boost-2026-12-22"></a>
 ## Bigger effects for the Rival, Sophie and every sword cut (2026-12-22)
 
@@ -64,6 +135,108 @@ The user: "do a check to make sure all animations look and do what theyre suppos
 - **Camera:** a fighter high up or far off stays sharp. The Ember Smith's and the Tall Warden's close shots keep the ones they hit on the screen. The camera stays in until the last enemy is down.
 - **Fields:** the Tide Court's floor and Sunfall's sky no longer burn to white.
 - **Small ones:** the Sweeper's heap could crash the picture with more than 5 HP; twelve moves had a broken number in a pose.
+
+<a id="three-pots-line-2026-12-22"></a>
+## Three Pots: what happened, in pictures (2026-12-22)
+
+The user: "instead of showing text to show what happened, can we instead take hearthstone's approach and make it like show the cards in a vertical line and then show what the card did to itself and others when hovered over?" Verdict pending. The beta only (tools/threepots.html).
+
+- **A line of cards down the left,** newest on top, instead of the WHAT HAPPENED text. Ember is yours, green is theirs.
+- **Point at one to see that move:** the card, what it did to itself, and each card it changed, with the cut or gain on its face and the old and new number under it. Tap it on a phone, or use the up and down keys.
+- **Folds and stands** are thin tags on the same line. Their face-down cards show only a back.
+- **Details:** docs/plan/68-three-pots.md, last section.
+
+<a id="three-pots-house-2026-12-22"></a>
+## Three Pots: house rules, and the Dealer's second game (2026-12-22)
+
+The user: "yes build the house rules, then the dealer's second game". Verdict pending. The beta only (tools/threepots.html).
+
+- **House rules.** Each table in town has one rule of its own, for both of you: a rich middle pot, no folding, folded cards that come back stronger, four cards a side, every card can move, a lucky suit, a face-down middle pot. Your first game with the Dealer and the Ember Cup keep the plain rules.
+- **You always know the rule:** in the list, on a banner before the first card, beside the match and on the RULES page.
+- **Tested for fairness.** With thoughtful players, no kind of deck wins fewer than 41 or more than 59 in 100 at any table.
+- **The Dealer, for real.** Beat all seven and he wants to play you again. He picks a new rule each game, brings every card you won in town, thinks twice as far ahead as the Magistrate, and has his own song.
+- **What you win:** All In, a new card ("When it moves: doubles the chips there."), and the back of his cards.
+- **The ladder:** a thoughtful player wins 86 in 100 in the first game, 36 against the Magistrate and about 29 against the Dealer for real.
+- **Small:** your hand is dealt face down and turned over. Four cards in a row fit on a phone.
+- **Details:** docs/plan/68-three-pots.md, last section.
+
+<a id="three-pots-minds-2026-12-22"></a>
+## Three Pots: opponents who think ahead (2026-12-22)
+
+The user, asked whether the later opponents should be smarter: "Smarter, think moves ahead and react". Verdict pending. The beta only (tools/threepots.html).
+
+- **They think ahead.** For every move they play the game on in their head, up to 600 times: their move, your answers, their answers to those (tools/threepots-brain.js).
+- **They react.** They guess your hand from what you show, remember the cards you took back when you folded, and remember the cards you brought last time. They never look at your real hand (tested).
+- **Each one is harder than the last**, from the Dealer's easy first game to the Magistrate. A thoughtful player used to win 85 to 97 in 100 against everyone. Now it is 91 for the first game and 40 against the Magistrate.
+- **They keep their habits.** The Gatekeeper never folds, the Smith folds early, the Sparring Master keeps the Leaves moving.
+- **Time:** an easy choice takes them 0.7 seconds, a close one up to 1.5, and the table never stops moving.
+- **HINT** thinks ahead the same way.
+- **Details:** docs/plan/68-three-pots.md, last section.
+
+<a id="three-pots-lab-2026-12-22"></a>
+## Three Pots: the lab, and measured costs (2026-12-22)
+
+The user: "I want you to develop a system and engine to help determine what a card should cost after tons of testing. The cards shouldn't have arbitrary costs associated with them but rather costs that truly are determined by their effectiveness and make sense so deck building is a cohesive experience". Verdict pending. The beta only (tools/threepots.html).
+
+- **The lab** (tools/threepots-lab.js) plays the game with a player that beats the game's own brain 9 times in 10, and works out from 120,000 games what each card is worth, alone and with every other card.
+- **Every cost is measured.** Right when the best deck with a card is as good as the best deck without it. Costs run from 1 to 6. The lab writes them (tools/threepots-costs.js); nobody types them in.
+- **Tested on 14,400 new games:** a deck's cost explains 80 to 90% of how strong it is (it was 37 to 44%). The best deck there is wins about 64 in 100 against ordinary decks of the same cost (it was 74; perfectly fair costs would give about 60, because some cards go together).
+- **Limits:** 42 at the start, 2 more for each person beaten, 56 at the end.
+- **Stars and BUILD FOR ME** use the same measurements.
+- **A red tag** shows the cost on every small card wherever a deck is being built.
+- **The Long Night** no longer offers a card you already picked, and always leaves enough to finish the deck.
+- **Details, and how to run it after a card changes:** docs/plan/68-three-pots.md, last section.
+
+
+<a id="three-pots-decks-2026-12-22"></a>
+## Three Pots: decks that hang together (2026-12-22)
+
+The user: "maybe add more plain cards and a way to increase deck limit? idk it feels like deck building is a bit disjointed." Verdict pending. The beta only (tools/threepots.html).
+
+- **Eight new plain cards,** two a suit, that pay you for keeping to a plan: Cold Blades, Cinder Picker, Lamp-tail, Brazier Bearer, Thunder Ram, Coal Toad, Cairn, Hollow Mail.
+- **The deck limit goes up** by 2 the first time you beat each person in town: 40 to 54.
+- **The deck screen** stars the cards that work with the one you are reading, and BUILD FOR ME makes a deck round one of five plans.
+- **Measured:** a deck of one suit used to win no more than the starter deck. Now all four win about 60 in 100 with plain cards alone, and the starter 46.
+- **Fixed:** a Long Night draft could break when only two cards were left to offer.
+- **Details:** docs/plan/68-three-pots.md, last section.
+
+
+<a id="three-pots-screens-2026-12-22"></a>
+## Three Pots: every card repainted, every effect read again, and new screens (2026-12-22)
+
+The user: "make sure the effects make sense", "some cards that arent focused on a face are a bit blurry", "can we do a full ui rehaul too to make it easy to understand, responsive, etc". Verdict pending. The beta only (tools/threepots.html); nothing in the game itself changed.
+
+- **Cards:** the last 34 specials are painted as close-ups. Pictures are files now (tools/cardpics/); run tools/bake-cards.js after changing a painting.
+- **Effects:** seven card rules and one puzzle were put right, and every line is written the same plain way.
+- **Screens:** fit any window, computer or phone, upright or sideways. One line always says what to do, and a chosen card shows what each pot would become. Click, tap, drag or keys.
+- **Details, balance numbers and what was checked:** docs/plan/68-three-pots.md, the last two sections.
+
+
+<a id="master-talk-2026-12-22"></a>
+## The talk with the sparring master, after the truth (2026-12-22)
+
+The user: "yeah do that", to writing and building the talk the truth scene leads to. Verdict pending. Films: docs/look/foes/area3act3/36 to 39.
+
+- **The scene** (js/truth-home.js, `area3Home`). The fire that left the wound comes down in the Yard, where the master is standing. He counts them as they come out of it, and the voice in the sword adds one more. His practice sword slides out of his hand. Ash asks how long he has known; his ears go red. Celestia sends the others indoors.
+- **What the player learns:** she was his best student and he told her she was ready; her sword came back alone, stuck in the Yard and lit; he gave it to Ash because Ash was going up anyway. This is what he nearly said at the Gate before area 3. She doesn't know yet what she wants. More comes back to her every time they go up, so she asks to be taken back up: the reason to return to area 3.
+- **When it plays:** once a save, straight after the truth. A save that has seen the truth but not this gets it the next time he is beaten. Ash is home already, so the ball of fire in the street doesn't fall again on that one return (js/homefall.js is unchanged).
+- **It follows the party:** the count, who holds on to Ash, who is sent in. "Thirty-one times, so far" is the player's own number of falls.
+- **One line changed in the truth scene:** the party has heard the sword speak at the nest, so it is now "That's the voice we heard in the storm!" instead of "Did your sword just talk?". Saves that never heard it keep the old line.
+- **Checked:** played through index.html three ways (first time, truth already seen, both already seen) with no errors; every party's lines and poses in code; on film with everyone, with Simon and Celestia, and alone.
+- **Not built:** the three talks at the top, and what area 3's last fight is once the truth is known (plan 52 section 7; needs the user's yes).
+
+<a id="stranger-end-2026-12-22"></a>
+## The Stranger's second fight finished: its last moves, songs, and the truth (2026-12-22)
+
+The user: "finish this fight and make it epic". Verdict pending. Films: docs/look/foes/area3act3/30 to 35.
+
+- **He was never in the game before this.** js/area3.js loads before his files, so his fight was dropped from area 3's act 3 and the act used the Giant's Hands again. js/foes/stranger3-moves.js now puts it in itself.
+- **Three moves** (js/foes/stranger3-stand-moves.js, stranger3-stand-fx.js): Her Song, Wrong Again (Celestia sings the last note right with one clean press, and every sword falls), The Thin Sword (a free turn at a quarter), and His Own Sword at 1 health (six cuts from both sides, then one from high over Ash). He stops only if somebody is still standing after it.
+- **Two scenes** (js/stranger3-story.js). Before the fight he asks for the wound to be left open and shows the swords; it is shorter on a repeat, and friendly once the truth is known. After the first win he says what the embers are, Ash starts to pull the wound shut, and his sister shouts from the sword. Viewer: tools/bridgeway.html?id=swords, swordsagain, swordsafter, truth.
+- **Three songs** (js/songs/boss-stranger2.js) that change at the half and when she sings it back, and one for the truth. Nobody has listened to them yet. js/score.js: a finished rise no longer blocks the next one.
+- **Balance** at full health, level 15, auto-battle: 40% timing 0 of 10, 60% 14 of 20, 80% 10 of 10, 8 to 10 minutes. 10% less health changed neither the odds nor the length. The old numbers started him at 40% health (tools/strangerbal.js, fixed); tools/handsbal.js had the same fault.
+- **Checked:** the whole path in index.html with no errors, first time and repeat; both scenes for every party size in code, and on film with two and four companions.
+- The talk with the sparring master that the scene leads to: #master-talk-2026-12-22, above.
 
 <a id="hit-sync-2026-12-22"></a>
 ## Every hit lands when it looks like it lands (2026-12-22)
@@ -13794,3 +13967,6 @@ why the bosses fall more often in the runs than here.)
   fewer perfect guards, so the human spread may be flatter than this. A real 80% playtest would say more than
   more bot runs.
 
+
+- Three Pots (beta page only): new card design, 18 new card paintings and a new card back.
+- Fixed there: on the Long Night's pick screen the chosen special dropped down the screen; on the deck screen the large card is drawn over the heading.

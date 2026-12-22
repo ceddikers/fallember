@@ -759,12 +759,12 @@ function drawHud(t) {
     : a && a.move.qKeys ? 'Press Q each time the light lands'
     : a && a.str ? (!a.blows[0].grade && !a.done ? 'Press the keys in order before the bar runs out' : '')
     : a && a.move.sweep ? (a.move.blows.some(q => q.zone) ? 'Q as the blade reaches each outline on the bar' : 'Q as the blade reaches its outline')
-    : kind ? 'Press as each blow lands'
+    : kind ? 'Press as each hit lands'
     : enemyTurn && !a.blows.length && !(a.move.blows || []).length && !a.move.item ? a.move.hint || ''          // (plan 46, the Cairn) a turn with no attack in it: what it does instead
     : enemyTurn && a.move.calm ? ''          // (plan 30, Quickscale) a turn with no blow in it
     : enemyTurn && party ? `${(typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind]) || 'It'} goes for ${a.blows[a.bi] && a.blows[a.bi].def.crash ? 'all of you at once' : a.target.kind === 'hero' ? KITS.hero.name : a.target.name}  ·  Space: block  ·  Shift: dodge`
     : enemyTurn && a.move.hint ? a.move.hint          // (plan 46) a move whose perfect block does something else
-    : enemyTurn ? 'Space: block  ·  block every blow clean to counter  ·  Shift: dodge' : '';
+    : enemyTurn ? 'Space: block  ·  block every hit clean to counter  ·  Shift: dodge' : '';
   // (v0.30.2: centred in the room right of the party's panel, so a long hint no longer runs over its gauges)
   // (a long move hint wraps, its last line on the usual row and the rest above it)
   line = keyWords(line);          // (v0.56.0: the player's own keys)
@@ -866,7 +866,7 @@ function drawParty(t, offBot) {
     if (u.markMax) {
       const mt = F.living('enemy').reduce((b, e) => (e.marks || 0) > (b ? b.marks || 0 : 0) ? e : b, null), mk = mt ? mt.marks : 0, gd = mt ? Math.min(mk, mt.gold || 0) : 0;
       for (let k = 0; k < u.markMax; k++) gaugeDiamond(100 + k * 9, y + 12, k < mk ? (k < gd ? GOLD_TONES : PFX.duelist) : null, mk >= u.markMax && Math.floor(t * 6) % 3 === 0);
-      Tips.add(95, y + 8 + up, u.markMax * 9, 9, mt ? marksTitle(mt) : 'Marks', mt ? marksNote(F, mt) : 'None laid yet.', 'marks');
+      Tips.add(95, y + 8 + up, u.markMax * 9, 9, mt ? marksTitle(mt) : 'Marks', mt ? marksNote(F, mt) : 'None yet.', 'marks');
     }
   });
   g.restore();
@@ -1730,7 +1730,7 @@ const Menu = {
     if (this.mode === 'lore' && c.move) return 'From the ' + LORE[c.from].name + '. ' + c.move.hint;          // (v0.32.0: what stops it, in place of what it does)
     if (this.mode === 'items') return c.id === 'back' ? 'Back to the commands' : POUCH[c.item].name + ': ' + POUCH[c.item].hint + ' No press. Quick';
     if (c.id === 'items') return 'Items: use something from the pouch on one of the party. No press';
-    if (c.id === 'whistle') return 'Whistle: her horse runs down every enemy and pushes their turns back. Once a fight';
+    if (c.id === 'whistle') return 'Whistle: her horse runs over every enemy and pushes their turns back. Once a fight';
     if (c.id === 'more') return 'More: Swap, Brace and Analyze';
     if (this.mode === 'more' && c.id === 'back') return 'Back to the commands';
     if (this.mode === 'swap') return c.id === 'back' ? 'Back to the commands' : c.u.down ? 'Down: they can\'t fight right now' : 'Swap: ' + c.u.name + ' comes in from the bench';
@@ -1740,11 +1740,11 @@ const Menu = {
     if (this.mode === 'skills' || this.mode === 'lore') return c.move ? c.move.hint : c.id === 'back' && this.mode === 'lore' ? 'Back to her skills' : 'Back to the commands';
     if (c.id === 'lore') return 'Lore: moves she learned by watching monsters. Study one, then watch what it does';
     if (c.id === 'attack' && c.move.hint) return 'Attack: ' + c.move.hint;
-    if (c.id === 'ult') return this.can(c) ? 'Ultimate: ' + c.move.hint : (App.F.odOn ? 'Ultimate: ' + this.whyNot(c) : `Ultimate: needs ${c.move.cost} Focus. Clean presses and clean guards earn it`);
+    if (c.id === 'ult') return this.can(c) ? 'Ultimate: ' + c.move.hint : (App.F.odOn ? 'Ultimate: ' + this.whyNot(c) : `Ultimate: needs ${c.move.cost} Focus. Clean presses and clean blocks earn it`);
     if (c.id === 'analyze') return 'Analyze: look an enemy over (its stats, good and bad effects). It costs no turn';
     if (c.id === 'auto') return 'Auto: the party picks its own moves. You still press. Tab stops it';
-    return c.id === 'brace' ? 'Brace: take less damage until your next turn, and gain Focus' : c.id === 'skills' ? 'Skills spend Focus. Clean presses and clean guards earn it'
-      : 'Attack: three cuts. Clean presses earn Focus';
+    return c.id === 'brace' ? 'Brace: take less damage until your next turn, and gain Focus' : c.id === 'skills' ? 'Skills spend Focus. Clean presses and clean blocks earn it'
+      : 'Attack: hits one enemy 3 times. Clean presses earn Focus';
   },
   // What the chosen move would do to the aimed enemy with every press clean and no crits: the least and
   // the most (v0.8.3: every blow has a small spread), from the engine's own sum, so Plate is counted.
@@ -1768,7 +1768,7 @@ const Menu = {
     else if (nb && !m.ult) groups.push({ s: nb + (m.kind === 'cast' ? ' keys' : ' presses') + ' to charge, then', n: 1 });
     for (const b of (m.blows || []).filter(b => !b.beat)) { const s = of(b), g = groups[groups.length - 1]; if (g && g.s === s) g.n++; else groups.push({ s, n: 1 }); }
     const scale = groups.map(g => g.s + (g.n > 1 ? ' x' + g.n : '')).join(', then ').replace('then, then', 'then');
-    const tags = [(m.blows || []).length ? '' : 'NO ATTACK', m.self ? 'SELF' : m.party ? 'WHOLE PARTY' : m.ally ? 'ALLY' : '', m.all ? 'EVERY ENEMY' : '', m.el ? m.el.toUpperCase() : '', speedClass(m.delay).name + ' SPEED'].filter(Boolean).join('  ·  ');
+    const tags = [(m.blows || []).length ? '' : 'NO ATTACK', m.self ? 'SELF' : m.party ? 'WHOLE PARTY' : m.ally ? 'ALLY' : '', m.all ? 'EVERY ENEMY' : '', m.el ? m.el.toUpperCase() : ''].filter(Boolean).join('  ·  ');
     // (2026-12-12) her Echoes get a line each under the note (magefx.js echoLines), lit when she holds the one it consumes
     const u = App.F && App.F.turn;
     return { scale, tags, note: m === MOVES.brace ? `Half damage until your next turn. +${BRACE_FOCUS} Focus.` : m.note || '', echo: echoLines(m, (u && u.echoes) || []) };
@@ -1776,19 +1776,20 @@ const Menu = {
   // (v0.83.0) the card also carries the chosen row's description (hint), which used to sit bottom-centre, far from
   // the menu being read; a row with no move (Items, More, Back) gets a card with its description alone
   drawCard(m, x, y, w, hint) {
-    const c = m ? this.card(m) : null, o = { color: HY.cream }, on = { color: HY.gold };
+    const c = m ? this.card(m) : null, ro = m && m.who === 'duelist' && !m.ult && typeof markRole === 'function' ? markRole(m) : '', sc = m && m.hint ? scaleStat(m) : '', head = !!(c && (c.tags || ro || sc)), o = { color: HY.cream }, on = { color: HY.gold };
     // (v0.28.1) the user: "I don't want it to say the damage formula": the card keeps its tags and what it does
     const A = hint ? uiWrapLines(hint, w - 20, o) : [], B = c && c.note ? uiWrapLines(c.note, w - 20, on) : [];
     const E = (c ? c.echo : []).flatMap(e => { const L = uiWrapLines(e.s, w - 20 - (e.tag ? uiTextW(e.tag) + 10 : 0), o); return L.map((s, i) => ({ s, on: e.on, in: i ? 8 : 0, tag: i === L.length - 1 ? e.tag : '' })); });
-    const n = (c ? 1 : 0) + A.length + B.length + E.length;
+    const n = (head ? 1 : 0) + A.length + B.length + E.length;
     if (!n) return;
     const h = 8 + n * 11;
     uiSlab(x, y - h - 3, w, h, { lean: 8, hot: 'dull' });
     let yy = y - h + 7;
-    if (c) { uiText(c.tags, x + 12, yy, { color: HY.hot[2], track: 1 });
+    if (head) { if (c.tags) uiText(c.tags, x + 12, yy, { color: HY.hot[2], track: 1 });          // (2026-12-22, the user: "i dont think we need heavy speed etc.": no speed word; the turn bar shows it)
       // (2026-12-16) Simon's: what it does with Marks, in the colour of its diamond in the list
-      const ro = m.who === 'duelist' && !m.ult && typeof markRole === 'function' ? markRole(m) : '';
-      if (ro) uiText('·  ' + markWord(m), x + 12 + uiTextW(c.tags, { track: 1 }) + 8, yy, { color: MARK_ROLE_COL[ro], track: 1 });
+      if (ro) uiText((c.tags ? '·  ' : '') + markWord(m), x + 12 + (c.tags ? uiTextW(c.tags, { track: 1 }) + 8 : 0), yy, { color: MARK_ROLE_COL[ro], track: 1 });
+      // (2026-12-22, the user: "add a 'scales with ___ stat'") the stat that makes it stronger
+      if (sc) uiText('SCALES WITH ' + sc, x + w - 12, yy, { color: HY.dim, track: 1, align: 'right' });
       yy += 11; }
     for (const l of A) { uiTextTint(l, x + 12, yy, o); yy += 11; }
     for (const l of B) { uiTextTint(l, x + 12, yy, on); yy += 11; }          // (v0.59.0) Echo words in their element's colour
@@ -1977,7 +1978,7 @@ const Options = {
   rows: [
     { label: 'Back to title', tab: null, only: () => App.screen === 'town', get: () => '', step() { Options.open = false; Bank.save(); Title.open(); }, hint: 'Go back to the title screen to change save slot. Everything is saved.' },          // (2026-12-10: save slots)
     { label: 'Stop the lesson', tab: null, only: () => App.screen === 'fight' && App.runKind === 'lesson' && typeof Tutorial !== 'undefined' && Tutorial.course && Tutorial.leavable(), get: () => '', step() { Options.open = false; Sfx.play('uiBack'); Tutorial.done(); }, hint: 'Leave this lesson and go back to the Yard.' },          // (2026-12-10: Escape no longer stops it)
-    { label: 'Timing windows', tab: 'battle', get: () => Settings.windows[0].toUpperCase() + Settings.windows.slice(1), step(d) { const L = ['strict', 'normal', 'generous', 'assist']; Settings.windows = L[clamp(L.indexOf(Settings.windows) + d, 0, 3)]; }, hint: () => Settings.windows === 'assist' ? 'Assist: presses count as in time much further from the landing. The clean window stays as tight as Generous.' : 'How close to the landing a press must be.' },
+    { label: 'Timing windows', tab: 'battle', get: () => Settings.windows[0].toUpperCase() + Settings.windows.slice(1), step(d) { const L = ['strict', 'normal', 'generous', 'assist']; Settings.windows = L[clamp(L.indexOf(Settings.windows) + d, 0, 3)]; }, hint: () => Settings.windows === 'assist' ? 'Assist: you can press much earlier or later and it still counts. A CLEAN press is as hard as on Generous.' : 'How exact your presses have to be.' },
     { label: 'Timing offset', tab: 'battle', get: () => (Settings.offset > 0 ? '+' : '') + Settings.offset + ' ms', step(d) { Settings.offset = clamp(Settings.offset + d * 5, -150, 150); }, hint: 'Raise it if well-timed presses are judged late.' },
     { label: 'Time to read keys', tab: 'battle', get: () => ({ off: 'Off', short: 'Short' })[Settings.prep] || 'Normal', step(d) { const L = ['off', 'short', 'normal'], i = Math.max(0, L.indexOf(Settings.prep || 'normal')); Settings.prep = L[(i + d + 3) % 3]; }, hint: 'Extra time to read the keys of spells and ultimates.' },          // (2026-12-13: F.readT, engine.js readRoom)
     { label: 'Battle speed', tab: 'battle', get: () => ({ slow: 'Slow', calm: 'Calm', normal: 'Normal' })[Settings.pace] || 'Calm', step(d) { const L = ['slow', 'calm', 'normal'], i = L.indexOf(Settings.pace); Settings.pace = L[clamp((i < 0 ? 1 : i) + d, 0, 2)]; }, hint: 'How fast attacks play out. Slower gives you more time to press.' },          // (v0.56.0)

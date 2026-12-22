@@ -35,8 +35,14 @@
   add('cwBGlide', 10, -40, -86, { adv: 1, lean: 2, sl: 82, lHx: 10, lHy: -40, lg: 0.6, pw: 140 });
   add('cwBGuard', 10, -40, -84, { adv: 1, lean: 3, tip: 2, ff: 6, fb: -4, lHx: 18, lHy: -46, lg: 0.6, pw: 188 });
   add('cwBUp', 7, -44, -100, { adv: 1, lean: -10, tip: -10, ff: 3, fb: -9, lHx: -6, lHy: -76, lg: 0.9, pw: 302 });
-  add('cwBCut', 12, -36, -70, { adv: 1, lean: 16, tip: 10, drop: 5, ff: 12, fb: -3, lHx: 28, lHy: -30, lg: 0.5, pw: 148 });
-  add('cwBF', 12, -35, -70, { adv: 1, lean: 12, tip: 8, drop: 4, ff: 12, fb: -3, lHx: 24, lHy: -18, lg: 0.5, pw: 122 });
+  // (2026-12-21, the cut redone as one stroke in order) the load: sunk back over his rear foot, the sword further back still.
+  // The drive: his weight thrown out over the front foot, the hand following, the blade still high. The cut: the blade
+  // level, on them, at their chest. Through: low in front of him. Landed: he sinks into it and stays down
+  add('cwBLoad', 6, -45, -104, { adv: 1, lean: -14, tip: -12, drop: 3, ff: 1, fb: -11, lHx: -11, lHy: -72, lg: 0.9, pw: 326 });
+  add('cwBDrive', 10, -40, -84, { adv: 1, lean: 12, tip: 4, drop: 5, ff: 12, fb: -4, lHx: 8, lHy: -58, lg: 0.6, pw: 272 });
+  add('cwBCut', 12, -36, -70, { adv: 1, lean: 17, tip: 9, drop: 6, ff: 14, fb: -3, lHx: 27, lHy: -27, lg: 0.5, pw: 183 });
+  add('cwBF', 12, -34, -68, { adv: 1, lean: 15, tip: 10, drop: 7, ff: 14, fb: -3, lHx: 20, lHy: -13, lg: 0.5, pw: 126 });
+  add('cwBLand', 12, -33, -68, { adv: 1, lean: 13, tip: 13, drop: 9, ff: 14, fb: -3, lHx: 18, lHy: -11, lg: 0.45, pw: 120 });
 }
 
 // ---------------------------------------------------------------- where each sword is
@@ -49,11 +55,22 @@ const cwEio = k => (k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k));
 const cwAngTo = (a0, a1, k) => { let d = ((a1 - a0) % 360 + 540) % 360 - 180; return a0 + d * k; };
 // a fighter where they are now (dragged by the hook, or where they stood); its middle
 function cwHeroAt(V, a, h, t) { const o = cwDrag(V, a, h, t), x = h.x + (o ? o.dx : 0); return { x, y: h.y, mid: { x, y: h.y - 22 } }; }
+// who a sword is going for, and where they are at T. When whoever it was meant for goes down before its blow lands, the
+// blow goes to someone else (js/engine.js), and the sword turns to them on its way (it kept cutting the one who had fallen)
+function cwAim(a, f, t) {
+  if (!['thrust', 'cross', 'hook', 'drop'].includes(f.kind)) return;
+  const b = a.blows.find(q => q.def.cwSw === f.sw && q.tgt && !q.grade && t < q.L); if (!b || b.tgt === f.tgt || b.tgt.down) return;          // (still down: the engine has not chosen who it goes to yet)
+  f.was = { tgt: f.tgt, t }; f.tgt = b.tgt;
+}
+function cwTgtAt(V, a, f, T) {
+  const n = cwHeroAt(V, a, f.tgt, T); if (!f.was || T >= f.was.t + 0.24) return n;
+  const o = cwHeroAt(V, a, f.was.tgt, T), k = smooth(clamp((T - f.was.t) / 0.24, 0, 1)), x = lerp(o.x, n.x, k), y = lerp(o.y, n.y, k); return { x, y, mid: { x, y: y - 22 } };
+}
 // the hook's pull: how far a fighter has been dragged toward him at t (only if the hook took them)
 function cwDrag(V, a, h, t) {
   if (!a || !a.cwFl || a.cwPulled !== h) return null;
   const f = a.cwFl.find(q => q.kind === 'hook' && q.tgt === h); if (!f || t < f.L) return null;
-  const go = smooth(clamp((t - f.L) / 0.5, 0, 1)), home = a.cwEnd + 0.5, back = smooth(clamp((t - home) / 0.6, 0, 1));
+  const go = 1 - (1 - clamp((t - f.L - 0.07) / 0.3, 0, 1)) ** 3, home = a.cwEnd + 0.5, back = smooth(clamp((t - home) / 0.6, 0, 1));
   return { dx: f.drag * go * (1 - back) };
 }
 // a flight's start of the way home: when its own part is over
@@ -95,21 +112,20 @@ function cwFlAt(V, a, f, t) {
   if (FP) { const u = clamp((t - f.up - 0.4) / 0.45, 0, 1), k = cwOver(u); hov = { x: lerp(hov.x, FP.x, k), y: lerp(hov.y, FP.y, k) }; ha = cwAngTo(90, FP.ang, smooth(u)); }
   // its own part: where it is at time T (between go and free)
   const own = T => {
-    const tg = f.tgt ? cwHeroAt(V, a, f.tgt, T) : null, P = tg ? tg.mid : null;
+    const tg = f.tgt ? cwTgtAt(V, a, f, T) : null, P = tg ? tg.mid : null;
     if (f.kind === 'thrust') {          // drawn back level the length of the stage, pulled back hard, and through them
-      const A = { x: P.x + 16, y: P.y }, R = { x: Math.min(452, P.x + 150), y: P.y - 2 };          // (kept on the screen: the camera shows up to about x 500)
-      return [at(cwStrike(T, { H: hov, a0: ha, R, A, go: f.go, L: f.L, ang: 180, back: 22, thr: 6, snap: 0.1, cock: 0.24, arc: 18, hold: 0.16 }))];
+      const A = { x: P.x + 13, y: P.y }, R = { x: Math.min(452, P.x + 150), y: P.y - 2 };          // (kept on the screen: the camera shows up to about x 500)
+      return [at(cwStrike(T, { H: hov, a0: ha, R, A, go: f.go, L: f.L, ang: 180, back: 24, thr: 5, snap: CW_LANCE_SNAP / 0.75, cock: 0.26, arc: 18, hold: 0.22 }))];
     }
-    if (f.kind === 'cross') {          // two blades, one slash each, the second right on the first's heels
-      return [0, 1].map(j => {
-        const L = j ? f.L2 : f.L, Q = { x: P.x + 22, y: P.y + (j ? 14 : -22) }, Rr = { x: P.x - 20, y: P.y + (j ? -18 : 12) }, mv = Math.atan2(Rr.y - Q.y, Rr.x - Q.x) / D2R;
-        const pre = { x: Q.x + 10, y: Q.y + (j ? 6 : -8) };
-        return Object.assign(cwStrike(T, { H: { x: hov.x + (j ? 4 : -4), y: hov.y }, a0: ha, R: pre, A: Rr, go: f.go + j * 0.08, L, ang: mv - 50, aE: mv - 125, tilt: -14, back: 12, thr: 8, snap: 0.11, cock: 0.2, hold: 0.1, spin: j ? -200 : 200 }), { id: 'pair' });
-      });
+    if (f.kind === 'cross') {          // (2026-12-22) the dancer's two cuts: each blade turns about its grip, the first down across them, the second up from under it; both stay in them, an X, until they are torn out together
+      const S = cwDancerAt(f, P, T), rel = f.L2 + 0.14;
+      return [0, 1].map(j => Object.assign(cwSwing(T, j
+        ? { H: { x: hov.x + 4, y: hov.y }, a0: ha, G0: { x: S.x + 5, y: S.y + 11 }, G1: { x: S.x - 15, y: S.y + 9 }, G2: { x: S.x - 14, y: S.y + 4 }, aR: 92, aB: 66, aC: 210, aE: 228, go: f.go + 0.08, L: f.L2, len: CW_LEN.pair, snap: CW_SNAP.cross, rel, spin: -200 }
+        : { H: { x: hov.x - 4, y: hov.y }, a0: ha, G0: { x: S.x + 3, y: S.y - 9 }, G1: { x: S.x - 16, y: S.y + 5 }, G2: { x: S.x - 15, y: S.y + 9 }, aR: 255, aB: 275, aC: 150, aE: 135, go: f.go, L: f.L, len: CW_LEN.pair, snap: CW_SNAP.cross, rel, spin: 200 }), { id: 'pair' }));
     }
-    if (f.kind === 'hook') {          // up behind them, cocked, and swung in; then it holds on and pulls
-      const B1 = { x: P.x - 20, y: P.y - 36 }, C = { x: P.x - 6, y: P.y - 4 };
-      return [at(cwStrike(T, { H: hov, a0: ha, R: B1, A: C, go: f.go, L: f.L, ang: 245, aE: 300, tilt: -16, back: 14, thr: 2, snap: 0.12, cock: 0.22, stay: true }))];
+    if (f.kind === 'hook') {          // (2026-12-22) swung from over the bearer's shoulder in a wide sickle, over them and down behind them; it catches, and is hauled on
+      const G1 = { x: P.x + 17, y: P.y + 2 };          // (its hook past them, behind their neck)
+      return [Object.assign(cwSwing(T, { H: hov, a0: ha, G0: { x: tg.x + 38, y: P.y - 24 }, G1, G2: { x: G1.x + 2, y: G1.y }, aR: 285, aB: 312, aC: 190, aE: 183, go: f.go, L: f.L, len: CW_LEN.hook, snap: CW_SNAP.hook, cock: 0.22, fol: 0.2, rel: f.L + 9, stay: true }), { id: f.sw })];
     }
     if (f.kind === 'onice') {
       const W = cwWaveSpot(V, a), X = W.x - 26, Y = W.y, D = { x: X, y: Y - 84 }, D2 = { x: X + 2, y: Y - 96 }, G = { x: X, y: Y - 7 }, s0 = f.L - 0.42;
@@ -123,11 +139,14 @@ function cwFlAt(V, a, f, t) {
       const d = T - f.L, b = d < 0.2 ? Math.sin(d / 0.2 * Math.PI) * 6 : d < 0.34 ? Math.sin((d - 0.2) / 0.14 * Math.PI) * 1.5 : 0;          // (it bounces once and settles)
       return [at({ x: G.x, y: G.y - b }, 180 + 5 * Math.exp(-d * 7) * Math.sin(d * 30))];
     }
-    if (f.kind === 'drop') {          // high over them, flat; it rises a little more, and slams; one bounce
-      const X = P.x + 12, Y = f.tgt.y, D = { x: X, y: Y - 84 }, G = { x: X, y: Y - 7 };
-      if (T < f.L) return [at(cwStrike(T, { H: hov, R: D, A: G, go: f.go, L: f.L, a0: ha, ang: 180, tilt: 0, back: 16, thr: 0, snap: 0.11, cock: 0.26, arc: 20 }))];
-      const d = T - f.L, b = d < 0.2 ? Math.sin(d / 0.2 * Math.PI) * 6 : d < 0.34 ? Math.sin((d - 0.2) / 0.14 * Math.PI) * 1.5 : 0;
-      return [at({ x: G.x, y: G.y - b }, 180 + 5 * Math.exp(-d * 7) * Math.sin(d * 30))];
+    if (f.kind === 'drop') {          // (2026-12-22) high over them; hauled up; down flat onto them and held there a beat, so they are seen under it; then on into the floor as they are thrown clear. A clean block throws it back up
+      const X = P.x + 5, Y = tg.y, D = { x: X, y: Y - 88 }, C = { x: X, y: Y - 41 }, G = { x: X + 9, y: Y - 7 }, way = cwDropWay(a, f), d = T - f.L;
+      if (d < 0) return [at(cwStrike(T, { H: hov, R: D, A: C, go: f.go, L: f.L, a0: ha, ang: 180, tilt: -14, back: 12, thr: 0, snap: CW_SNAP.drop / 0.75, cock: 0.26, arc: 20 }))];          // (its point tipped up as it is hauled back; flat again as it lands)
+      if (way === 'block') { const k = 1 - Math.exp(-Math.max(0, d - 0.05) * 9); return [at({ x: C.x + 30 * k, y: C.y + Math.sin(Math.min(1, d / 0.05) * Math.PI) * 2 - 34 * k }, 180 + 70 * k)]; }
+      const hold = way === 'miss' ? 0 : CW_HEAVY_HOLD, u = clamp((d - hold) / (CW_HEAVY_FALL - CW_HEAVY_HOLD), 0, 1), e = d - hold - (CW_HEAVY_FALL - CW_HEAVY_HOLD);
+      if (e < 0) return [at({ x: lerp(C.x, G.x, u), y: lerp(C.y, G.y, u * u) + (d < hold ? Math.sin(d * 90) * 0.8 : 0) }, 180 + 6 * Math.sin(u * Math.PI))];
+      const bn = e < 0.16 ? Math.sin(e / 0.16 * Math.PI) * 5 : e < 0.28 ? Math.sin((e - 0.16) / 0.12 * Math.PI) * 1.5 : 0;
+      return [at({ x: G.x, y: G.y - bn }, 180 + 5 * Math.exp(-e * 7) * Math.sin(e * 30))];
     }
     if (f.kind === 'wave') {
       const W = cwWaveSpot(V, a), G = { x: W.x, y: W.y - 15 }, c = { x: lerp(hov.x, G.x, 0.55), y: Math.min(hov.y, G.y) - 26 };
@@ -172,7 +191,7 @@ function cwFlAt(V, a, f, t) {
     return [at({ x: lerp(o.x, H.x, k), y: lerp(o.y, H.y, k) - Math.sin(k * Math.PI) * 14 }, cwAngTo(o.ang, 90, k))];
   }
   // home: from where its part ended, back over its place, and down into the floor point first
-  const E = own(free), e0 = E[0], dn = f.back - 0.22, k = cwEio(clamp((t - free) / Math.max(0.1, dn - free), 0, 1));
+  const E = own(free), e0 = E[0], dn = f.back - 0.22, k = 1 - (1 - clamp((t - free) / clamp(dn - free, 0.1, 0.36), 0, 1)) ** 3;          // (2026-12-22: snapped back over its place, not carried)
   if (t < dn) return E.map((e, j) => ({ x: lerp(e.x, H.x + (E.length > 1 ? (j ? 4 : -4) : 0), k), y: lerp(e.y, H.y, k) - Math.sin(k * Math.PI) * 18, ang: cwAngTo(e.ang, 90, k), id: e.id }));
   const k2 = (t - dn) / 0.22; void e0;
   return [at(cwMixP(H, S, k2 * k2), 90)];
@@ -186,6 +205,31 @@ const cwOver = u => { const c = 1.5, k = u - 1; return 1 + (c + 1) * k * k * k +
 // One strike with weight (2026-12-21, the user: the moves had no "oomph"): over to its ready spot, turning to aim at
 // them; pulled back hard and held a moment, shaking; snapped through, faster all the way in (cubic: it never slows into
 // a hit); in them, quivering; then it rebounds out the way it came (or stays, stuck: o.stay). Returns { x, y, ang }.
+const CW_HEAVY_HOLD = 0.08, CW_HEAVY_FALL = 0.15;          // (the heavy sword: how long it is held on them, and when after the blow it is in the floor)
+// what became of the heavy sword's blow: blocked clean, stepped out from under, or taken
+function cwDropWay(a, f) { const b = a.blows.find(q => q.def.cwSw === 'heavy' && q.tgt === f.tgt); return !b || b.grade !== 'clean' ? 'hit' : b.key === 'dodge' ? 'miss' : 'block'; }
+const CW_LANCE_SNAP = 0.12;
+const CW_SNAP = { cross: 0.12, hook: 0.13, drop: 0.112, onice: 0.1 };          // (how long each sword's stroke is: long enough to be seen go)
+// A sword swung by a hand (2026-12-22): it turns about its grip. To its ready place; hauled back, shaking; one stroke, the
+// hand first and the blade last, never slowing into the hit (aC: the blade's angle in them); on through (aE); held; then
+// torn out at o.rel. Returns { x, y, ang, g: the grip }.
+function cwSwing(T, o) {
+  const { H, G0, G1, G2, go, L } = o, cock = o.cock || 0.2, snap = o.snap || 0.12, fol = o.fol == null ? 0.07 : o.fol, hl = o.len / 2 - 3;
+  const c0 = L - snap - cock, tA = Math.min(c0, go + 0.36), a0 = o.a0 == null ? 90 : o.a0;
+  const out = (g, ang) => { const r = ang * D2R; return { x: g.x + Math.cos(r) * hl, y: g.y + Math.sin(r) * hl, ang, g }; };
+  const Gb = { x: G0.x + (G0.x - G1.x) * 0.3, y: G0.y + (G0.y - G1.y) * 0.3 };
+  if (T < tA) { const k = cwEio(clamp((T - go) / Math.max(0.05, tA - go), 0, 1)), R = out(G0, o.aR); return { x: lerp(H.x, R.x, k), y: lerp(H.y, R.y, k) - Math.sin(k * Math.PI) * 14, ang: cwAngTo(a0, o.aR, smooth(k)), g: G0 }; }
+  if (T < c0) return out({ x: G0.x, y: G0.y + Math.sin(T * 5) }, o.aR);
+  if (T < L - snap) { const u = (T - c0) / cock, k = 1 - (1 - u) * (1 - u), sh = u > 0.45 ? Math.sin(T * 110) * 1.4 * (u - 0.3) : 0; return out({ x: lerp(G0.x, Gb.x, k) + sh, y: lerp(G0.y, Gb.y, k) }, lerp(o.aR, o.aB, k)); }
+  if (T < L) { const u = (T - L + snap) / snap; return out(cwMixP(Gb, G1, u * u), lerp(o.aB, o.aC, u * u * u)); }
+  const d = T - L, rel = o.rel == null ? L + 0.14 : o.rel, kf = fol > 0 ? 1 - (1 - clamp(d / fol, 0, 1)) ** 2 : 1, wob = o.stay ? 5 * Math.exp(-d * 12) * Math.sin(d * 60) : 0;
+  const p = out(cwMixP(G1, G2, kf), lerp(o.aC, o.aE, kf) + wob);
+  if (T < rel) return p;
+  const r = T - rel, k = 1 - Math.exp(-r * 10);
+  return { x: p.x + 26 * k, y: p.y - 24 * k, ang: p.ang + (o.spin == null ? 360 : o.spin) * (1 - Math.exp(-r * 7)), g: p.g };
+}
+// the dancer's shoulders at T: beside whoever they cut, sinking into the first cut and rising with the second
+function cwDancerAt(f, P, T) { const k1 = smooth(clamp((T - f.L + 0.12) / 0.12, 0, 1)), k2 = smooth(clamp((T - f.L2 + 0.12) / 0.12, 0, 1)); return { x: P.x + 28 - 3 * k1 + k2, y: P.y - 12 + 3 * k1 - 4 * k2 }; }          // (the long thrust's snap: long enough to be seen go)
 function cwStrike(T, o) {
   const { H, R, A, go, L } = o, cock = (o.cock || 0.2) * 1.3, snap = (o.snap || 0.09) * 0.75, ang = o.ang, a0 = o.a0 == null ? 90 : o.a0, tilt = o.tilt == null ? 8 : o.tilt;
   const n = Math.hypot(A.x - R.x, A.y - R.y) || 1, ux = (A.x - R.x) / n, uy = (A.y - R.y) / n, back = (o.back == null ? 18 : o.back) * 1.6, thr = (o.thr == null ? 6 : o.thr) * 1.5;
@@ -238,12 +282,18 @@ function cwHidden(su, t) {
 // ---------------------------------------------------------------- effects
 const CW_EMB = ['#ffffff', '#fff2b8', '#ffc450', '#f07818', '#a83408'], CW_ICE = ['#ffffff', '#bfe8ff', '#5aa8dc', '#2a6ca8', '#163a64'];          // (deep blues: pale ice burns out on this bright floor)
 const CW_LIGHT_E = [255, 170, 90], CW_LIGHT_I = [150, 210, 255];
+// one of a kind on the screen: in slow motion a thing drawn fresh each frame was still there from the frames before (a row
+// of swords along the thrust); only the newest of each is drawn
+const CW_ONE = {};
+const cwOnce = (type, key, o) => { o.one = key; o.sq = CW_ONE[key] = (CW_ONE[key] || 0) + 1; return Fx.kind(type, o); };
+const cwStale = e => e.one != null && CW_ONE[e.one] !== e.sq;
 function cwPx(q, x, y, c, a = 1) { const A = Math.round(clamp(a, 0, 1) * 4) / 4; if (A <= 0) return; q.globalAlpha = A; q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); q.globalAlpha = 1; }
 function cwLn(q, x0, y0, x1, y1, c, a = 1) { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0))); for (let i = 0; i <= n; i++) cwPx(q, lerp(x0, x1, i / n), lerp(y0, y1, i / n), c, a); }
 // a sword in the air: its streak (ember lines off its point and pommel the way it came), then the sword
 FX_KINDS.cwSwF = function (q, e) {
+  if (cwStale(e)) return;
   if (e.prev) { const d = Math.hypot(e.x - e.prev.x, e.y - e.prev.y); if (d > 3) { const L = CW_LEN[e.id] * 0.5, u = castAt(e, e.ang); for (const s of [L, -L * 0.6]) { const p = u(s), p0 = castAt(e.prev, e.pang)(s); cwLn(q, p0.x, p0.y, p.x, p.y, d > 9 ? CW_EMB[2] : CW_EMB[3], d > 9 ? 0.75 : 0.5); } } }
-  if (e.prev) { const d = Math.hypot(e.x - e.prev.x, e.y - e.prev.y); if (d > 8 && d < 40) {          // (fast: ghosts of the blade along the way it came; faster than that, the streak shows it)
+  if (e.prev) { const d = Math.hypot(e.x - e.prev.x, e.y - e.prev.y); if (d > 8 && d < 40 && !e.ng) {          // (fast: ghosts of the blade along the way it came; faster than that, the streak shows it)
     const n = Math.min(4, Math.floor(d / 8)), A0 = q.globalAlpha;
     for (let i = n; i >= 1; i--) { const k = i / (n + 1); q.globalAlpha = A0 * (0.5 - 0.35 * k); cswDraw(q, e.id, lerp(e.x, e.prev.x, k), lerp(e.y, e.prev.y, k), cwAngTo(e.ang, e.pang, k), 'lit', e.t0); }
     q.globalAlpha = A0; } }
@@ -322,10 +372,162 @@ FX_KINDS.cwSpikesF = function (q, e, u) {
   }
 };
 // where a sword goes back into the floor, or lands: a ring of stone chips
+// (chips of the floor thrown out low to both sides, behind the fighters: thrown up over whoever was hit, they read as holes in them)
+FX_FLOOR.add('cwChipF');
+FX_KINDS.cwChipF = function (q, e, u) {
+  const T = u * e.life;
+  for (let i = 0; i < 14; i++) {
+    const H = j => hash2(i, j, e.seed || 5), s = i % 2 ? 1 : -1, vy = 50 + 90 * H(2), x = e.x + s * (10 + (50 + 110 * H(1)) * Math.min(T, vy / 210)), y = e.y - Math.max(0, vy * T - 210 * T * T) + (H(6) - 0.5) * 5, r = H(3) > 0.7 ? 2 : 1, A = 1 - Math.max(0, u - 0.6) / 0.4;
+    for (let j = 0; j < r; j++) { cwPx(q, x + j, y - r, '#b8a8d0', A); cwPx(q, x + j, y - r + 1, '#3a2c50', A); if (r > 1) cwPx(q, x + j, y, '#241a34', A); }
+  }
+};
 function cwKnock(V, x, y, T, big) {
   Fx.dust({ x, y, dir: 1, n: big ? 7 : 4, t0: T }); Fx.dust({ x, y, dir: -1, n: big ? 6 : 3, t0: T });
-  if (big) { Fx.kind('edgLumps', { x, y, n: 10, w: 30, sp: 220, seed: Math.round(T * 10) % 31, t0: T, life: 0.9 }); V.shake = { t0: T, amp: 5, down: true, len: 0.35 }; }
+  if (big) { Fx.kind('cwChipF', { x, y, seed: Math.round(T * 10) % 31, t0: T, life: 0.8 }); V.shake = { t0: T, amp: 5, down: true, len: 0.35 }; }
 }
+
+// ---------------------------------------------------------------- (2026-12-21) the long thrust: a lance of light, and whoever carried it
+// The lance: one solid shape from where the sword was pulled back to its point, widest at the point; on the hit a needle
+// of light runs on past whoever it struck. Behind the fighters.
+FX_FLOOR.add('cwLanceF');
+FX_KINDS.cwLanceF = function (q, e) {
+  if (cwStale(e)) return;
+  const n = Math.max(1, Math.round(e.x0 - e.x1));
+  for (let i = 0; i <= n; i++) {
+    const k = i / n, w = Math.round(3.4 * Math.pow(1 - k, 0.7)), x = e.x1 + i;
+    for (let j = -w; j <= w; j++) cwPx(q, x, e.y + j, Math.abs(j) === w && w > 0 ? CW_EMB[2] : Math.abs(j) === w - 1 && w > 1 ? CW_EMB[1] : '#ffffff', e.a * (1 - 0.5 * k));
+  }
+  for (let i = 1; i <= e.past; i++) { const k = i / Math.max(1, e.past); cwPx(q, e.x1 - i, e.y, '#ffffff', e.a); if (k < 0.5) { cwPx(q, e.x1 - i, e.y - 1, CW_EMB[1], e.a * 0.75); cwPx(q, e.x1 - i, e.y + 1, CW_EMB[2], e.a * 0.75); } }
+};
+// A cut on someone: one thin bright line across them, drawn in the way the blade went, held, then thinning out. Over them,
+// but a line: they stay in sight.
+FX_KINDS.cwCutF = function (q, e, u) {
+  const k = clamp(u / 0.1, 0, 1), A = u < 0.55 ? 1 : 1 - (u - 0.55) / 0.45, r = e.ang * D2R, ux = Math.cos(r), uy = Math.sin(r), h = e.len / 2;
+  const x0 = e.x - ux * h, y0 = e.y - uy * h, x1 = x0 + ux * e.len * k, y1 = y0 + uy * e.len * k;
+  if (u < 0.6) cwLn(q, x0 + uy, y0 - ux + 1, x1 + uy, y1 - ux + 1, CW_EMB[3], A * 0.75);
+  cwLn(q, x0, y0, x1, y1, u < 0.3 ? '#ffffff' : CW_EMB[1], A);
+};
+// (2026-12-22) The bearers, all of them drawn the same way: a dark shade of whoever carried the sword, lit along its
+// front edge by the heat of the blow and coming apart into embers at the hem. The figure is laid down as a shape first
+// (limb, blob), then painted: so its light runs round the whole of it and never round each limb.
+const CW_FIG = { w: 112, h: 96, m: new Uint8Array(112 * 96) };
+function cwFigure(q, e, build) {
+  const { w, h, m } = CW_FIG, ox = Math.round(e.cx) - (w >> 1), oy = Math.round(e.fy) - h + 4; m.fill(0);
+  const dot = (x, y, r) => { for (let j = -Math.ceil(r); j <= r; j++) for (let i = -Math.ceil(r); i <= r; i++) if (i * i + j * j <= r * r + 0.3) { const X = Math.round(x + i) - ox, Y = Math.round(y + j) - oy; if (X >= 0 && Y >= 0 && X < w && Y < h) m[Y * w + X] = 1; } };
+  const limb = (a, b, r0, r1 = r0) => { const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y))); for (let i = 0; i <= n; i++) dot(lerp(a.x, b.x, i / n), lerp(a.y, b.y, i / n), lerp(r0, r1, i / n)); };
+  build(limb, dot);
+  const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && m[y * w + x], tk = Math.floor(e.t0 * 24), hem = e.hem - oy, A = e.a;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!on(x, y)) continue;
+    const low = clamp((y - hem) / Math.max(6, h - 4 - hem), 0, 1), back = clamp((x + ox - e.cx - 8) / 16, 0, 1), gone = Math.max(low * 0.6, back * 0.85);
+    if (hash2(x + ox, y + oy + (tk >> 1), 17) < gone) { if (hash2(x, y, tk) > 0.93) cwPx(q, x + ox + 2, y + oy - 3, CW_EMB[3], A * 0.8); continue; }          // (coming apart; a spark goes up from where it did)
+    const lit = !on(x - 1, y) || !on(x - 1, y - 1), top = !on(x, y - 1), in2 = !on(x - 2, y);
+    cwPx(q, x + ox, y + oy, lit ? CW_EMB[2] : top ? CW_EMB[3] : in2 ? CW_EMB[4] : '#2c0e14', lit || top ? A : A * 0.9);
+  }
+}
+// S: the shoulders, hip, f1 and f2 (front and back foot), hands (one or two grips), wide: how broad; cape: [dx, dy, length]
+const cwFigOf = (e, limb, dot) => {
+  const { S, hip, f1, f2, wide: W } = e, k = (f, fw) => ({ x: (hip.x + f.x) / 2 + fw, y: (hip.y + f.y) / 2 - 1 }), k1 = k(f1, -3), k2 = k(f2, -1), cp = e.cape || [1, 0.5, 12];
+  limb(hip, k2, 2.4, 2); limb(k2, f2, 1.8, 1.2); limb(f2, { x: f2.x - 2, y: f2.y }, 1);
+  limb(hip, k1, 2.6, 2.2); limb(k1, f1, 2, 1.3); limb(f1, { x: f1.x - 3, y: f1.y }, 1);
+  limb(S, hip, W, W - 0.6);          // (the body, and the coat over it to the thighs)
+  limb(hip, { x: hip.x + 2, y: hip.y + 5 }, W, W + 1.2);
+  for (let i = 0; i < 4; i++) { const o = i / 3, wv = Math.sin(e.t0 * 22 + i * 1.4) * 1.6; limb({ x: S.x + 2, y: S.y + 1 + i * 3 }, { x: S.x + 2 + cp[0] * cp[2] * (1 - o * 0.35), y: S.y + 1 + i * 3 + cp[1] * cp[2] + wv }, 1.8, 0.6); }
+  const hd = { x: S.x - 2.5, y: S.y - 6.5 }; dot(hd.x, hd.y, 3.4); limb({ x: hd.x + 1, y: hd.y - 2 }, { x: hd.x + 4, y: hd.y + 2 }, 1.6, 2); limb(hd, S, 2, 2.6);          // (a hood, hanging a little behind the neck)
+  for (const H of e.hands) { const El = { x: (S.x + H.x) / 2 + 1.5, y: (S.y + H.y) / 2 + 3 }; limb(S, El, 2.1, 1.7); limb(El, H, 1.6, 1.2); }
+};
+FX_FLOOR.add('cwGhostF');
+FX_KINDS.cwGhostF = function (q, e) {
+  if (cwStale(e)) return;
+  cwFigure(q, Object.assign(e, { cx: e.hip.x, hem: e.hip.y + 2 }), (limb, dot) => cwFigOf(e, limb, dot));
+  const ex = e.S.x - 5, ey = e.S.y - 7; cwPx(q, ex, ey, CW_EMB[1], e.a); cwPx(q, ex + 1, ey, CW_EMB[2], e.a);          // (the eyes: one hot line, looking at whoever they cut)
+  for (const H of e.hands) { cwPx(q, H.x, H.y, CW_EMB[1], e.a); cwPx(q, H.x + 1, H.y, CW_EMB[2], e.a); }
+};
+function cwLanceFx(V, a, f, p, t) {
+  const hl = CW_LEN.long / 2, sn = CW_LANCE_SNAP, s0 = f.L - sn, c0 = s0 - 0.26 * 1.3;
+  // the bearer: fades in as the sword is pulled back, there for the thrust, gone soon after
+  const ba = t < c0 ? 0 : t < s0 ? 0.5 * (t - c0) / (s0 - c0) : t < f.L + 0.1 ? 0.75 : 0.75 * (1 - (t - f.L - 0.1) / 0.22);
+  if (ba > 0.1) {          // (drawn back with the sword at the hip; then all of them behind it, one long line from the back foot to the point)
+    const k = clamp((t - s0) / sn, 0, 1) ** 2, H = { x: Math.round(p.x + hl + 1), y: Math.round(p.y) }, fy = cwTgtAt(V, a, f, t).y + 1, S = { x: H.x + lerp(4, 15, k), y: H.y - lerp(9, 3, k) }, hip = { x: S.x + lerp(5, 11, k), y: Math.min(fy - 9, S.y + 13) };
+    cwOnce('cwGhostF', 'bearer', { S, hip, f1: { x: hip.x - lerp(8, 20, k), y: fy }, f2: { x: hip.x + lerp(9, 19, k), y: fy }, hands: [H], wide: 3, cape: [1, lerp(0.7, 0.12, k), lerp(9, 20, k)], fy, a: ba, t0: t, life: 1 / 30 });
+  }
+  if (t < s0 + 0.02 || t > f.L + 0.3) return;
+  const S0 = cwFlAt(V, a, f, s0); if (!S0) return;
+  const k = clamp((t - f.L + 0.02) / 0.3, 0, 1), tail = lerp(S0[0].x + hl, p.x + hl, k * k), d = t - f.L;
+  cwOnce('cwLanceF', 'lance', { x0: Math.round(tail), x1: Math.round(p.x - hl + 4), y: Math.round(p.y), past: d >= 0 && d < 0.2 ? Math.round(70 * Math.min(1, d / 0.03) * (d < 0.1 ? 1 : 1 - (d - 0.1) / 0.1)) : 0, a: 1 - 0.7 * k, t0: t, life: 1 / 30 });
+}
+
+// ---------------------------------------------------------------- (2026-12-22) the pair, the hook and the heavy sword: a smear and a bearer each
+// The smear: one shape from where the blade has been in the last moment, white at the blade, burning down to ember behind
+// and thinning from the inside (a crescent).
+FX_FLOOR.add('cwArcF');
+FX_KINDS.cwArcF = function (q, e) {
+  if (cwStale(e)) return;
+  const P = e.pts;
+  for (let i = 1; i < P.length; i++) {
+    const A = P[i - 1], B = P[i], d = Math.max(Math.hypot(B.tip.x - A.tip.x, B.tip.y - A.tip.y), Math.hypot(B.inn.x - A.inn.x, B.inn.y - A.inn.y)), n = Math.max(1, Math.ceil(d * 1.5));
+    for (let j = 0; j < n; j++) {
+      const k = j / n, age = (e.now - lerp(A.t, B.t, k)) / e.span; if (age >= 1 || age < 0) continue;
+      const tx = lerp(A.tip.x, B.tip.x, k), ty = Math.min(e.fy, lerp(A.tip.y, B.tip.y, k)), mx = lerp(A.inn.x, B.inn.x, k), my = Math.min(e.fy, lerp(A.inn.y, B.inn.y, k)), col = age < 0.2 ? '#ffffff' : age < 0.42 ? CW_EMB[1] : age < 0.68 ? CW_EMB[2] : CW_EMB[3];
+      const in0 = Math.min(0.9, 0.12 + age * 1.05); cwLn(q, lerp(tx, mx, in0), lerp(ty, my, in0), tx, ty, col, 1 - age * 0.6); cwPx(q, tx, ty, age < 0.5 ? '#ffffff' : CW_EMB[1], 1 - age * 0.5);
+    }
+  }
+};
+// The heavy sword coming down: one sheet of heat torn off its upper edge, as wide as the blade there and closing to a
+// ragged top (never a solid block: that read as a beam of light; nor a row of flames). It burns out from the top.
+FX_FLOOR.add('cwFallF');
+FX_KINDS.cwFallF = function (q, e) {
+  if (cwStale(e)) return;
+  for (let i = -e.w; i <= e.w; i++) {
+    const c = 1 - (i / (e.w + 1)) ** 2, g = 0.5 + 0.3 * Math.sin(i * 0.55 + 1) + 0.2 * Math.sin(i * 1.7 + e.t0 * 30), n = Math.round(e.len * (0.16 + 0.84 * c * (0.45 + 0.55 * g)));
+    for (let y = 0; y < n; y++) { const k = y / n; cwPx(q, e.x + i, e.y - y, (k + 0.12 * Math.sin(i * 0.9)) < 0.1 ? CW_EMB[1] : k < 0.36 + 0.08 * Math.sin(i * 1.3) ? CW_EMB[2] : k < 0.68 + 0.08 * Math.sin(i * 0.8) ? CW_EMB[3] : CW_EMB[4], e.a * 0.9 * (1 - k * k * 0.75)); }
+  }
+};
+// The pair's cut, left hanging on whoever it cut: a gash of light, fat in the middle and drawn out to a hair at both ends,
+// longer than they are tall and behind them, so it crosses them and they are still seen. Two of them make the X.
+FX_FLOOR.add('cwGashF');
+FX_KINDS.cwGashF = function (q, e, u) {
+  const T = u * e.life, k = clamp(T / 0.05, 0, 1), out = clamp((T - e.stay) / (e.life - e.stay), 0, 1), r = e.ang * D2R, ux = Math.cos(r), uy = Math.sin(r), n = Math.round(e.len * k), fat = 3.2 * (1 - out) * (T < 0.06 ? 1.3 : 1);
+  for (let i = 0; i <= n; i++) {
+    const s = i / e.len, w = fat * Math.pow(Math.sin(Math.PI * clamp(s, 0, 1)), 0.8), x = e.x + ux * (i - e.len / 2), y = e.y + uy * (i - e.len / 2);
+    if (y > e.fy) continue;
+    for (let j = -Math.ceil(w); j <= Math.ceil(w); j++) { const o = Math.abs(j) / Math.max(0.5, w); if (o > 1 && j) continue; cwPx(q, x - uy * j, y + ux * j, o > 0.75 ? CW_EMB[3] : o > 0.4 ? CW_EMB[2] : T < 0.16 ? '#ffffff' : CW_EMB[1], 1 - out); }
+  }
+};
+// each frame of one of those three in the air: its smear through the stroke, and its bearer (in as it is hauled back,
+// there for the blow, gone soon after)
+const CW_REACH = { cross: 1.75, hook: 1.1 };          // (how far past the blade its smear runs: the pair are short, and their cuts were lost behind whoever they hit)
+function cwSwingFx(V, a, f, i, P, t) {
+  const hl = CW_LEN[f.sw] / 2, snap = CW_SNAP[f.kind], block = f.kind === 'drop' || f.kind === 'onice', Ls = f.kind === 'cross' ? [f.L, f.L2] : [f.L];
+  const tg = f.tgt ? cwTgtAt(V, a, f, t) : null, fy = (tg ? tg.y : cwWaveSpot(V, a).y) + 1;
+  if (block) {
+    const s0 = f.L - snap, S0 = cwFlAt(V, a, f, s0), p = P[0], d = t - f.L;
+    if (S0 && t > s0 && d < 0.2) { const k = clamp(d / 0.2, 0, 1); cwOnce('cwFallF', 'fall' + i, { x: Math.round(p.x), y: Math.round(p.y) - 7, w: Math.round(hl * 0.95), len: Math.max(0, (p.y - S0[0].y) * 1.05) * (1 - k * k), a: 1 - 0.6 * k, t0: t, life: 1 / 30 }); }
+  } else Ls.forEach((L, j) => {
+    const s0 = L - snap; if (t <= s0 || t > L + 0.3) return;
+    const pts = [], t1 = Math.min(t, L + 0.2), R = CW_REACH[f.kind];
+    for (let k = 0; k <= 16; k++) { const T = lerp(s0, t1, k / 16), p = (cwFlAt(V, a, f, T) || [])[j]; if (!p || j && p.ang < 118) continue; const r = p.ang * D2R, c = Math.cos(r) * hl, s = Math.sin(r) * hl; pts.push({ t: T, tip: { x: p.x + c * R, y: p.y + s * R }, inn: { x: p.x + c * 0.1, y: p.y + s * 0.1 } }); }
+    if (pts.length > 1) cwOnce('cwArcF', 'arc' + i + '.' + j, { pts, now: t, span: 0.17, fy, t0: t, life: 1 / 30 });
+  });
+  const L0 = f.L, L1 = f.kind === 'cross' ? f.L2 : f.L, s0 = L0 - snap, c0 = s0 - (f.kind === 'cross' ? 0.2 : f.kind === 'hook' ? 0.22 : f.kind === 'drop' ? 0.34 : 0.3), end = L1 + (f.kind === 'hook' ? 0.36 : f.kind === 'drop' ? 0.2 : 0.1);
+  const ba = t < c0 ? 0 : t < s0 ? 0.65 * (t - c0) / (s0 - c0) : t < end ? 0.92 : 0.92 * (1 - (t - end) / 0.2);
+  if (ba <= 0.1) return;
+  const k = clamp((t - s0) / snap, 0, 1) ** 2;
+  let e = null;
+  if (f.kind === 'cross') {          // the dancer: light on their feet beside whoever they cut, a blade in each hand; down into the first, up on their toes with the second
+    const S = cwDancerAt(f, tg.mid, t), k2 = clamp((t - f.L2 + snap) / snap, 0, 1);
+    e = { S, hip: { x: S.x + 4 - 2 * k2, y: S.y + 14 }, f1: { x: S.x - 7 + 3 * k2, y: fy }, f2: { x: S.x + 13 - 4 * k2, y: fy - 5 * k2 }, hands: P.map(p => p.g).filter(Boolean), wide: 2.4, cape: [1, 0.55 - 0.9 * k2, 12] };
+  } else if (f.kind === 'hook') {          // the one with the hook: up over them; then dug in on their heels and leaning right back, hauling
+    const back = smooth(clamp((t - L0) / 0.14, 0, 1)), x0 = tg.x, y0 = tg.y - 34;
+    e = { S: { x: x0 + 37 - 3 * k * (1 - back) + 9 * back, y: y0 + 5 * back }, hip: { x: x0 + 41 - back, y: y0 + 15 + 4 * back }, f1: { x: x0 + 31 - 3 * back, y: fy }, f2: { x: x0 + 51 - 2 * back, y: fy }, hands: P[0].g ? [P[0].g, { x: P[0].g.x + 4, y: P[0].g.y }] : [], wide: 3, cape: [1, 0.6 - 0.9 * back, 13] };
+  } else {          // the heavy one: up in the air under their sword, and down with it, onto a knee
+    const p = P[0], r = p.ang * D2R, g = { x: p.x - Math.cos(r) * (hl - 2), y: p.y - Math.sin(r) * (hl - 2) }, dn = f.kind === 'drop' ? smooth(clamp((t - L0 - CW_HEAVY_HOLD) / 0.1, 0, 1)) * (cwDropWay(a, f) === 'block' ? 0 : 1) : k;
+    const S = { x: g.x + lerp(8, 12, k), y: Math.min(fy - 17, g.y + lerp(8, -8, dn)) }, hip = { x: S.x + lerp(3, 6, k), y: Math.min(fy - 7, S.y + lerp(14, 11, dn)) };
+    e = { S, hip, f1: { x: hip.x + lerp(-5, -9, k), y: Math.min(fy, hip.y + lerp(9, 16, k)) }, f2: { x: hip.x + lerp(7, 11, k), y: Math.min(fy, hip.y + lerp(6, 14, k)) }, hands: [g, { x: g.x + 3, y: g.y + 1 }], wide: 4, cape: t > s0 && t < L0 + 0.15 ? [1, -0.3, 13] : [1, 0.6, 11] };
+  }
+  cwOnce('cwGhostF', 'gh' + i, Object.assign(e, { fy, a: ba, t0: t, life: 1 / 30 }));
+}
+const CW_SWUNG = { thrust: 1, cross: 1, hook: 1, drop: 1, onice: 1 };
 
 // ---------------------------------------------------------------- each frame of one of his moves
 const CW_FX = {};
@@ -340,25 +542,31 @@ function cwMoveFx(V, a, t, due, dir) {
     // (2026-12-21, the user: in Round the swords must show whether they're in front of him or behind) a spoke is a prop
     // sorted by depth with him and the party: on the far side of its circle it goes behind him, on the near side in front
     if (f.kind === 'spoke') { if (!f.cwProp) cwSpokeProp(V, a, f); if (due('sp' + i, f.go)) Sfx.play('cwSpin', f.go - t); continue; }
+    cwAim(a, f, t);
     const P = cwFlAt(V, a, f, t); if (!P) continue;
     const P0 = cwFlAt(V, a, f, t - 1 / 30) || P;
-    const gh = !(f.kind === 'rain' && t < f.L - 0.3);          // (all of them going up together: their ghosts made a comb)
-    P.forEach((p, j) => Fx.kind('cwSwF',{ id: p.id, x: Math.round(p.x), y: Math.round(p.y), ang: p.ang, prev: gh && P0[j] ? { x: P0[j].x, y: P0[j].y } : null, pang: P0[j] ? P0[j].ang : p.ang, t0: t, life: 1 / 30 }));
+    const gh = !(f.kind === 'rain' && t < f.L - 0.3) && !(f.kind === 'thrust' && t > f.L - CW_LANCE_SNAP - 0.02 && t < f.L + 0.24) && !(CW_SNAP[f.kind] && t > f.L - CW_SNAP[f.kind] - 0.02 && t < (f.L2 || f.L) + 0.24);          // (all of them going up together: their ghosts made a comb)
+    P.forEach((p, j) => cwOnce('cwSwF', 'sw' + i + '.' + j, { id: p.id, x: Math.round(p.x), y: Math.round(p.y), ang: p.ang, prev: gh && P0[j] ? { x: P0[j].x, y: P0[j].y } : null, pang: P0[j] ? P0[j].ang : p.ang, ng: t >= cwFree(a, f), floor: CW_SWUNG[f.kind] && f.kind !== 'onice' && t > (f.kind === 'cross' ? f.L2 + 0.12 : f.L - 0.03) && t < cwFree(a, f) + 0.12, t0: t, life: 1 / 30 }));          // (behind whoever they are in, and as they are torn out: whoever is hit stays in sight)
+             // (ng: on its way home, its streak only: ghosts of a sword snapped back made a comb)
     // each kind's own moments
+    if (f.kind === 'thrust') cwLanceFx(V, a, f, P[0], t);
+    if (CW_SNAP[f.kind]) cwSwingFx(V, a, f, i, P, t);
     if (f.kind === 'wave') {
       const W = cwWaveSpot(V, a);
       if (due('pl' + i, f.plunge)) { Sfx.play('cwStick', f.plunge - t); Sfx.play('cwIceRun', f.plunge - t + 0.05); cwKnock(V, W.x, W.y, f.plunge, false); V.lights.push({ x: W.x, y: W.y - 10, r: 60, col: CW_LIGHT_I, a: 0.4, t0: f.plunge, life: 0.5 }); }
       const segs = t < cwFree(a, f) + 0.5 ? cwWaveSegs(V, a, f, t) : [];
       if (segs.length) Fx.kind('cwIceF', { segs, thick: !!f.still, fade: clamp((cwFree(a, f) + 0.5 - t) / 0.5, 0, 1), t0: t, life: 1 / 30 });
     }
-    if ((f.kind === 'drop' || f.kind === 'onice') && due('dr' + i, f.L)) {
-      const G = cwFlAt(V, a, f, f.L + 0.01); if (G) cwKnock(V, G[0].x, G[0].y + 7, f.L, true);
+    const dL = f.kind === 'drop' ? f.L + (t >= f.L && cwDropWay(a, f) === 'miss' ? CW_HEAVY_FALL - CW_HEAVY_HOLD : CW_HEAVY_FALL) : f.L;          // (when the heavy sword is in the floor)
+    if ((f.kind === 'drop' && t >= f.L && cwDropWay(a, f) !== 'block' || f.kind === 'onice') && due('dr' + i, dL)) {
+      const G = cwFlAt(V, a, f, dL + 0.01); if (G) cwKnock(V, G[0].x, G[0].y + 7, dL, true);
+      if (f.kind === 'drop' && G) Fx.kind('cwCutF', { x: G[0].x, y: G[0].y + 8, ang: 180, len: 60, floor: true, t0: dL, life: 0.4 });          // (a line along the floor where it came down)
       if (f.kind === 'onice' && G) {          // (the slam: the ice bursts up round it, shards everywhere, a cold flash)
         Sfx.play('cwSlam', f.L - t); Sfx.play('cwIceBreak', f.L - t + 0.05); Sfx.play('cwIceBreak', f.L - t + 0.18);
         const gx = G[0].x, gy = G[0].y + 7;
         Fx.kind('cwSpikesF', { x: gx, y: gy, n: 9, h: 30, w: 40, big: true, seed: 41, t0: f.L, life: 1.0 });
         Fx.kind('cwShardF', { x: gx, y: gy - 4, n: 26, seed: 13, t0: f.L, life: 0.9 });
-        V.lights.push({ x: gx, y: gy - 14, r: 110, col: CW_LIGHT_I, a: 0.65, t0: f.L, life: 0.45 });
+        V.lights.push({ x: gx, y: gy - 14, r: 80, col: CW_LIGHT_I, a: 0.32, t0: f.L, life: 0.35 });
         V.shake = { t0: f.L, amp: 7, down: true, len: 0.45 };
       }
     }
@@ -394,8 +602,8 @@ function cwMoveFx(V, a, t, due, dir) {
     if (!b.tgt || b.def.cwSw === 'frost' || !b.def.cwSw) continue;
     const f = (a.cwFl || []).find(q => q.sw === b.def.cwSw); if (!f) continue;
     const near = T => { const P = cwFlAt(V, a, f, T); if (!P) return null; const h = cwHeroAt(V, a, b.tgt, b.L).mid; return P.slice().sort((p, q) => Math.hypot(p.x - h.x, p.y - h.y) - Math.hypot(q.x - h.x, q.y - h.y))[0]; };
-    if (due('gl' + b.i, b.L - 0.14)) { const p = near(b.L - 0.14); if (p) { Fx.star({ x: p.x, y: p.y, t0: b.L - 0.14, size: 7, life: 0.16 }); Sfx.play('cwGlint', b.L - 0.14 - t); } }
-    if (due('st' + b.i, b.L)) { const pts = []; for (let k = 0; k <= 8; k++) { const p = near(b.L - 0.09 + 0.09 * k / 8); if (p) pts.push({ x: p.x, y: p.y }); } if (pts.length > 1) Fx.kind('cwStreakF', { pts, t0: b.L, life: 0.22 }); }
+    const gT = b.L - (CW_SWUNG[f.kind] ? 0.22 : 0.14); if (due('gl' + b.i, gT)) { const p = near(gT); if (p) { Fx.star({ x: p.x, y: p.y, t0: gT, size: CW_SWUNG[f.kind] ? 5 : 7, life: CW_SWUNG[f.kind] ? 0.09 : 0.16 }); Sfx.play('cwGlint', b.L - 0.14 - t); } }
+    if (!CW_SWUNG[f.kind] && due('st' + b.i, b.L)) { const pts = []; for (let k = 0; k <= 8; k++) { const p = near(b.L - 0.09 + 0.09 * k / 8); if (p) pts.push({ x: p.x, y: p.y }); } if (pts.length > 1) Fx.kind('cwStreakF', { pts, t0: b.L, life: 0.22 }); }
   }
   for (const b of a.blows) {
     if (!b.tgt || !due('b' + b.i, b.L)) continue;
@@ -406,12 +614,17 @@ function cwMoveFx(V, a, t, due, dir) {
     const big = b.def.wt >= 9, tones = ice ? CW_ICE.slice(0, 3) : ['#ffffff', CW_EMB[1], CW_EMB[2]];
     Fx.sparks({ x: h.x, y: h.y, dx: dir, dy: -0.5, n: big ? 26 : 16, speed: big ? 260 : 210, t0: b.L, tones });
     Fx.sparks({ x: h.x, y: h.y, dx: dir, dy: 0.2, n: big ? 12 : 8, speed: 120, t0: b.L + 0.02, tones });
-    Fx.star({ x: h.x, y: h.y - 3, t0: b.L, size: big ? 11 : 8 });
-    V.lights.push({ x: h.x, y: h.y, r: big ? 64 : 50, col: ice ? CW_LIGHT_I : CW_LIGHT_E, a: 0.38, t0: b.L, life: 0.26 });          // (not so bright it washes out whoever is hit)
+    const lance = b.def.cwCut === 'long';          // (the long thrust: a thin cut line on them, no burst over them)
+    const cut = b.def.cwCut, thin = lance || cut === 'pair' || cut === 'hook' || cut === 'heavy';          // (2026-12-22: the same for the pair, the hook and the heavy sword)
+    if (lance) Fx.kind('cwCutF', { x: h.x + 2, y: h.y, ang: 180, len: 34, t0: b.L, life: 0.36 });
+    else if (cut === 'pair') { const one = a.blows.find(q => q.def.cwCut === 'pair' && q.tgt === b.tgt) === b; Fx.kind('cwGashF', { x: h.x, y: h.y - 2, ang: one ? 128 : 232, len: 76, fy: h.y + 24, stay: one ? 0.6 : 0.16, t0: b.L, life: one ? 0.85 : 0.42 }); }          // (the first cut's line is still there when the second crosses it)
+    else if (cut === 'hook') Fx.sparks({ x: h.x - 12, y: h.y, dx: 1, dy: -0.4, n: 8, speed: 130, t0: b.L + 0.06, tones });          // (dragged off the hook as it bites)
+    else if (cut === 'heavy') Fx.kind('cwCutF', { x: h.x + 4, y: h.y - 12, ang: 180, len: 40, t0: b.L, life: 0.2 });          // (its edge, where it meets them)
+    else Fx.star({ x: h.x, y: h.y - 3, t0: b.L, size: big ? 11 : 8 });
+    V.lights.push({ x: h.x, y: h.y, r: thin ? 38 : big ? 64 : 50, col: ice ? CW_LIGHT_I : CW_LIGHT_E, a: thin ? 0.2 : 0.38, t0: b.L, life: 0.26 });          // (not so bright it washes out whoever is hit)
     V.shake = big ? { t0: b.L, amp: 6, down: true, len: 0.34 } : { t0: b.L, amp: 3, dir, len: 0.18 };          // (every blow lands with a jolt)
     V.punch = { t0: b.L, x: h.x, y: h.y, amp: big ? 0.07 : 0.035 };
   }
-  vgCue(a, t);
 }
 // (Stand Them Up: he goes round, a hand on each, and each one comes up out of the floor in turn)
 function cwRaiseFx(V, a, t, due) {
@@ -435,11 +648,22 @@ CW_FX.cwCut = function (V, a, t, due, dir) {
     const m = cwHeroAt(V, a, h, b.L).mid, tv = V.of(h), fy = tv ? tv.y : h.y;
     Fx.sparks({ x: m.x, y: m.y, dx: dir, dy: -0.4, n: 34, speed: 300, t0: b.L, tones: ['#ffffff', CW_EMB[1], CW_EMB[2]] });
     Fx.sparks({ x: m.x, y: m.y, dx: dir, dy: 0.5, n: 14, speed: 150, t0: b.L + 0.02, tones: ['#ffffff', CW_EMB[1], CW_EMB[3]] });
-    Fx.star({ x: m.x, y: m.y - 4, t0: b.L, size: 14 });
-    V.lights.push({ x: m.x, y: m.y, r: 80, col: CW_LIGHT_E, a: 0.42, t0: b.L, life: 0.3 });
+    Fx.kind('cwFlashF', { x: m.x, y: m.y, ang: 112, len: 460, t0: b.L, life: 0.5 });          // (one line across the screen, the way the blade went)
+    Fx.kind('cwCutF', { x: m.x, y: m.y, ang: 112, len: 40, t0: b.L, life: 0.5 });
+    V.lights.push({ x: m.x, y: m.y, r: 60, col: CW_LIGHT_E, a: 0.22, t0: b.L, life: 0.3 });
     cwKnock(V, m.x, fy, b.L, true);
     V.shake = { t0: b.L, amp: 8, down: true, len: 0.45 };
     V.punch = { t0: b.L, x: m.x, y: m.y, amp: 0.09 };
+  }
+};
+// the cut's flash: one thin line across the whole screen through whoever is cut, run out along the cut in a moment, fat
+// for a few frames, then a hair
+FX_KINDS.cwFlashF = function (q, e, u) {
+  const k = clamp(u / 0.08, 0, 1), fat = u < 0.3, A = u < 0.5 ? 1 : 1 - (u - 0.5) / 0.5, r = e.ang * D2R, ux = Math.cos(r), uy = Math.sin(r), h = e.len / 2, n = Math.round(e.len * k);
+  for (let i = 0; i <= n; i++) {
+    const s = i / e.len, x = e.x + ux * (i - h), y = e.y + uy * (i - h), mid = 1 - Math.abs(s - 0.5) * 2;
+    if (fat && mid > 0.25) { cwPx(q, x - 1, y, CW_EMB[1], A); cwPx(q, x + 1, y, CW_EMB[2], A); if (mid > 0.6) cwPx(q, x + 2, y, CW_EMB[3], A * 0.75); }
+    cwPx(q, x, y, '#ffffff', A * (fat ? 1 : 0.75));
   }
 };
 // where his own sword is in his far hand (pose channel pw), and while he draws it, on its way up out of the floor
@@ -455,13 +679,25 @@ function cwHeldAt(v, p, t) {
 }
 // once drawn, it is always in his hand: a prop sorted just in front of him (behind him his robe and the one he cuts hid it), with a bright trail on a fast swing
 function cwHeldProp(V, v) {
-  const F = V.F; v.cwHeld = F; let last = null;
+  const F = V.F; v.cwHeld = F; let H = [];
   (V.props || (V.props = [])).push({ F, t0: 0, t1: Infinity, y: () => v.y + 2, draw: (q, t) => {
-    const P = cwHeldAt(v, v.p, t); if (!P) { last = null; return; }
-    const ok = last && t > last.t && t - last.t < 0.1, p0 = ok ? last : P;
-    FX_KINDS.cwSwF(q, { id: 'plain', x: Math.round(P.x), y: Math.round(P.y), ang: P.ang, prev: null, pang: p0.ang, t0: t }, 0);          // (no ghosts: a turning blade in a hand made a fan of them; the trail below shows the swing)
-    if (ok) { const d = Math.hypot(P.tip.x - last.tip.x, P.tip.y - last.tip.y); if (d > 7) for (let i = 0; i <= 4; i++) { const k = i / 4; cwLn(q, lerp(last.tip.x, P.tip.x, k), lerp(last.tip.y, P.tip.y, k), lerp(last.x, P.x, k), lerp(last.y, P.y, k), i % 2 ? CW_EMB[1] : '#ffffff', 0.25 + 0.5 * k); } }
-    if (!last || last.t !== t) last = { x: P.x, y: P.y, ang: P.ang, tip: P.tip, t };
+    const P = cwHeldAt(v, v.p, t); if (!P) { H = []; return; }
+    const lastH = H[H.length - 1];
+    if (lastH && (t < lastH.t || t - lastH.t > 0.1)) H = [];
+    if (!H.length || H[H.length - 1].t !== t) H.push({ t, ang: P.ang, tip: P.tip, mid: { x: lerp(P.x, P.tip.x, 0.1), y: lerp(P.y, P.tip.y, 0.1) } });
+    while (H.length && t - H[0].t > 0.15) H.shift();
+    // (2026-12-21) the swing: one crescent from where the blade's outer half has been in the last moment, white at the
+    // blade and its outer rim, burning down to ember behind (no ghosts: a turning blade in a hand made a fan of them)
+    let far = 0; for (let i = 1; i < H.length; i++) far += Math.abs(H[i].ang - H[i - 1].ang);          // (only a turning blade: carried along as he glides in, it left a ribbon behind him)
+    if (far > 30) for (let i = 1; i < H.length; i++) {
+      const A = H[i - 1], B = H[i], d = Math.hypot(B.tip.x - A.tip.x, B.tip.y - A.tip.y), n = Math.max(1, Math.ceil(d * 1.5));
+      for (let j = 0; j < n; j++) {
+        const k = j / n, age = (t - lerp(A.t, B.t, k)) / 0.15, tx = lerp(A.tip.x, B.tip.x, k), ty = lerp(A.tip.y, B.tip.y, k), mx = lerp(A.mid.x, B.mid.x, k), my = lerp(A.mid.y, B.mid.y, k), in0 = Math.min(0.85, age * 1.1);
+        cwLn(q, lerp(tx, mx, in0), lerp(ty, my, in0), tx, ty, age < 0.25 ? '#ffffff' : age < 0.5 ? CW_EMB[1] : age < 0.75 ? CW_EMB[2] : CW_EMB[3], 1 - age * 0.6);          // (it thins from the inside as it ages: a crescent, not a fan)
+        cwPx(q, tx, ty, age < 0.6 ? '#ffffff' : CW_EMB[1], 1 - age * 0.5);
+      }
+    }
+    FX_KINDS.cwSwF(q, { id: 'plain', x: Math.round(P.x), y: Math.round(P.y), ang: P.ang, prev: null, pang: P.ang, t0: t }, 0);
   } });
 }
 CW_FX.cwRaise = cwRaiseFx;
@@ -491,12 +727,19 @@ CW_FX.cwRaise = cwRaiseFx;
   const r0 = View.reset; View.reset = function () { hook(); return r0.apply(this, arguments); }; if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', hook);
 }
 // knocked down, stood up, open
+REACT.cwHooked = { life: 0.8, keys: [[0, 'hurt'], [0.08, 'hurt'], [0.24, 'kneel'], [0.5, 'kneel'], [0.8, 'idle']] };          // (hauled in onto a knee: nothing throws them back off the hook)
 {
+  const ct0 = View.contactAt;          // (where a blow meets them: on whoever the hook dragged, where they are now)
+  View.contactAt = function (a) { const c = ct0.apply(this, arguments), d = a && a.cwPulled && a.target === a.cwPulled && !this.cwShift && this.F && cwDrag(this, a, a.target, this.F.t); return d ? Object.assign({}, c, { x: c.x + d.dx }) : c; };
   const on0 = View.on;
   View.on = function (e) {
-    on0.call(this, e);
+    // (whoever the hook dragged: the game's own marks go where they are now, not on the empty floor where they stood)
+    const ac = e.act, th = ac && ac.cwPulled && ac.target === ac.cwPulled ? ac.target : null, d0 = th && cwDrag(this, ac, th, e.t != null ? e.t : this.F.t), x0 = th && th.x;
+    if (d0) { th.x = Math.round(x0 + d0.dx); this.cwShift = true; }
+    try { on0.call(this, e); } finally { if (d0) { th.x = x0; this.cwShift = false; } }
     if (!this.F || !cwOn(this.F)) return;
     const t = e.t != null ? e.t : this.F.t, u = e.unit;
+    if (e.type === 'cwPulled') { const v = this.of(u); if (v && v.react && /hurt|flinch|thrown|braced/.test(v.react.kind)) v.react.kind = 'cwHooked'; }
     if (e.type === 'cwKnocked') { Sfx.play('cwKnock', 0.05); cwKnock(this, u.x, u.y, t + 0.05, false); Fx.sparks({ x: u.x, y: u.y - 16, dx: -1, dy: -0.6, n: 10, speed: 120, t0: t + 0.05, tones: ['#ffffff', '#c8d4e4', '#6c7a8c'] }); this.num(u, null, 0, 'DOWN', 'word', t + 0.1); }
     if (e.type === 'cwStood') { cwKnock(this, u.x, u.y, t, false); }
     if (e.type === 'cwOpen') this.num(u, null, 0, 'OPEN', 'word', t + 0.2);
@@ -711,7 +954,11 @@ Object.assign(SOUNDS, {
     else if (a.cwSong) go(win(t, a.t0 + 0.3, a.cwSong.r0 - 0.7, 0.5, 0.45), B.x - 30, B.y - 62, 1.45);
     else if (lay) { go(win(t, a.t0 + 0.3, lay.go + 0.3, 0.5, 0.3), B.x - 36, B.y - 60, 1.45); go(win(t, lay.go + 0.3, lay.L + 0.55, 0.5, 0.45), lay.tgt.x + 34, lay.tgt.y - 30, 1.75); }
     else go(win(t, a.t0 + 0.3, first(a), 0.5, 0.35), B.x - 40, B.y - 40, 1.5);
-    const G = bigOf(V, a); if (G) go(win(t, G.L - 0.4, G.L + 0.5, 0.18, 0.35), G.x, G.y, 1.45);
+    const G = bigOf(V, a);
+    const own = G && (a.cwFl || []).find(f => ['thrust', 'cross', 'hook', 'drop'].includes(f.kind) && (Math.abs(f.L - G.L) < 0.01 || Math.abs((f.L2 || -9) - G.L) < 0.01));
+    if (own) {          // (the thrust: him and whoever it is for, both in the frame, until it lands; then in on them)
+      go(win(t, (own.kind === 'cross' ? own.L : G.L) - 0.9, G.L, 0.3, 0.08), (B.x + G.x) / 2 - 8, G.y - (own.kind === 'drop' ? 30 : 6), 1.22); go(win(t, G.L - 0.01, G.L + 0.55, 0.07, 0.35), G.x + 8, G.y, 1.45);
+    } else if (G) go(win(t, G.L - 0.4, G.L + 0.5, 0.18, 0.35), G.x, G.y, 1.45);
     return c;
   };
   ART.stranger.cineDark = function (V, a, t) {

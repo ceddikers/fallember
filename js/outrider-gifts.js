@@ -54,7 +54,7 @@ Object.assign(BOONS, {
   spur:     { party: true, tier: 2, set: true, own: 'THE OUTRIDER', name: 'Spur', text: 'Each turn a fighter takes makes them 8% faster, up to 24%. They lose it when they lose HP.', mod: { spur: 0.08 } },
   saddle:   { party: true, tier: 2, set: true, own: 'THE OUTRIDER', name: 'Back in the Saddle', text: 'The first time each fighter drops below 40% HP in a fight, they heal 35% and get their next turn right away.', mod: { saddle: 0.4 } },
   runStart: { party: true, tier: 2, set: true, own: 'THE OUTRIDER', name: 'Running Start', text: "A fighter who has just swapped in deals 50% more damage with their first attack.", mod: { runStart: 0.5 } },
-  kWhistle: { party: true, keep: true, set: true, tier: 2, name: 'Her Whistle', text: "Once each fight, anyone can use their turn to whistle (under More). Her horse runs down every enemy and pushes their turns back.", mod: { whistle: 1 } },
+  kWhistle: { party: true, keep: true, set: true, tier: 2, name: 'Her Whistle', text: "Once each fight, anyone can use their turn to whistle (under More). Her horse runs over every enemy and pushes their turns back.", mod: { whistle: 1 } },
 });
 const OUTRIDER_BOONS = ['spur', 'saddle', 'runStart'];
 if (typeof BOON_ICONS !== 'undefined') {
@@ -135,7 +135,7 @@ if (typeof autoSwap === 'function') {
 // horse reaches the first of them; the rest are struck as it gets to them (View.splashLands, below).
 const OU_CALL = { blow: 0.34, hit: 1.5, v: 430 };
 for (const [id, stat] of [['whistle', 'str'], ['whistleM', 'mag']]) MOVES[id] = {
-  name: 'Whistle', who: 'hero', ranged: true, all: true, noCut: true, delay: 1, whistle: true, hint: 'Her horse runs down every enemy and pushes their turns back. Once a fight',
+  name: 'Whistle', who: 'hero', ranged: true, all: true, noCut: true, delay: 1, whistle: true, hint: 'Her horse runs over every enemy and pushes their turns back. Once a fight',
   lead: [[0.16, 'whstW', 0.16], [0.3, 'whst', 0.1], [0.95, 'whst', 0], [1.15, 'idle', 0.2]],
   blows: [{ at: OU_CALL.hit, input: 'auto', wt: 12, [stat]: 2.2, pushAll: WHISTLE_PUSH, keys: [] }], tail: [], end: 2.3,
 };

@@ -47,7 +47,7 @@ Object.assign(GEAR.hollowbrand, { text: 'While he is Kindled, each cut in time p
 Object.assign(GEAR.pinionBow, { fx: { secondMark: 1 }, text: 'Her basic attack shoots a third arrow.', fx5: { secondMark: 1.5 }, text5: 'Her basic attack shoots a third arrow, and it hits 50% harder.' });
 Object.assign(GEAR.glassFolio, { text: 'Her storm spells mark the enemy. Her next spell on it deals 25% more.', text5: 'Her storm spells mark the enemy. Her next spell on it deals 40% more.' });
 Object.assign(GEAR.ramhornBow, { text: 'Her clean shots fill the stagger bar 30% more.', text5: 'Her clean shots fill the stagger bar 50% more.' });
-Object.assign(GEAR.wirepoint, { text: 'A perfect block sends a spark back at the attacker, for half of what the hit would have done.', text5: 'A perfect block sends a spark back at the attacker, for 80% of what the hit would have done.' });
+Object.assign(GEAR.wirepoint, { text: 'A clean block sends a spark back at the attacker, for half of what the hit would have done.', text5: 'A clean block sends a spark back at the attacker, for 80% of what the hit would have done.' });
 
 // ---------------------------------------------------------------- where they come from
 // Their blueprints drop only on the steppe, and there they come up first. Hollowbrand and the other Dragon's Coal pieces

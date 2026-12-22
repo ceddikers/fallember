@@ -13,13 +13,13 @@ const ASH_BOONS = {
   wetCloaks:   { party: true, tier: 1, set: true, name: 'Wet Cloaks',      text: 'Burn on your fighters lasts 1 turn less.', mod: { wetCloaks: 1 } },
   goodCompany: { party: true, tier: 1, set: true, name: 'Good Company',    text: 'Fights you win count double toward bonds for the rest of this run.', run: { bondTwice: 1 } },
   grounded:    { party: true, tier: 1, set: true, name: 'Grounded',        text: 'Static on your fighters never goes past 2, so it never stuns them.', mod: { grounded: 1 } },
-  groundStake: { party: true, tier: 2, set: true, name: 'Ground Stake',    text: 'When you throw Static back with a perfect block, it hits their stagger bar twice as hard.', mod: { groundStake: 1 } },
+  groundStake: { party: true, tier: 2, set: true, name: 'Ground Stake',    text: 'When you throw Static back with a clean block, it hits their stagger bar twice as hard.', mod: { groundStake: 1 } },
   longKindle:  { party: true, tier: 2, set: true, name: 'Long Kindle',     text: 'Kindle lasts 1 more turn.', mod: { longKindle: 1 } },
   twoByTwo:    { party: true, tier: 2, set: true, name: 'Two by Two',      text: 'Pair moves hit 15% harder.', mod: { twoByTwo: 0.15 } },
   brightProud: { party: true, tier: 2, set: true, name: 'Bright and Proud', text: 'A Kindled fighter takes 15% less damage.', mod: { brightProud: 0.15 } },
   hotHands:    { for: 'hero',    tier: 2, set: true, name: 'Hot Hands',  text: '{hero} hits 8% harder for each Burn on him.', mod: { hotHands: 0.08 } },
   rainCharm:   { for: 'mage',    tier: 2, set: true, name: 'Rain Charm', text: "Sophie's water spells put out Burn on the whole party when they land in time.", mod: { rainCharm: 1 } },
-  conductor:   { for: 'duelist', tier: 2, set: true, name: 'Conductor',  text: 'When Simon blocks a hit perfectly, the attacker gets a Mark.', mod: { conductor: 1 } },
+  conductor:   { for: 'duelist', tier: 2, set: true, name: 'Conductor',  text: 'When Simon blocks a hit CLEAN, the attacker gets a Mark.', mod: { conductor: 1 } },
   coolHands:   { for: 'healer',  tier: 1, set: true, name: 'Cool Hands', text: 'Each heal from Celestia also takes 1 Burn or 1 Static off whoever she heals.', mod: { coolHands: 1 } },
 };
 for (const id in ASH_BOONS) BOONS[id] = Object.assign({ area: 2 }, ASH_BOONS[id]);

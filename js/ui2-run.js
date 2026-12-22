@@ -166,7 +166,8 @@ function r2ItemTip(id, x, y) {
 // a fighter's stats in this run, two to a line, ones a boon raised in gold
 function r2Stats(kind, x, y, colW = 70, o = {}) {
   const st = kind === 'hero' ? Run.stats() : Run.statsOf(kind), base = KITS[kind].stats;
-  R2_STATS.forEach(([name, k, unit], i) => {
+  R2_STATS.filter(r => lvUses(kind, r[1])).forEach(([name, k, unit], n) => {
+    const i = k === 'cdmg' ? 6 : n;          // (its long name has a line of its own)
     const cx = x + (i % 2) * colW, cy = y + Math.floor(i / 2) * (o.lh || 11), up = st[k] > (base[k] || 0), fresh = UIA.since('run.stat.' + kind + k, st[k]);
     uiText(name, cx, cy, { color: HY.dim });
     uiText(k === 'cdmg' ? 'x' + (CRIT_BASE + st[k] / 100).toFixed(2) : st[k] + (unit || ''), k === 'cdmg' ? x + colW + colW - 14 : cx + colW - 14, cy, { color: up && fresh < 0.3 && Math.floor(fresh * 16) % 2 ? '#ffffff' : up ? HY.gold : CREAM, align: 'right' });

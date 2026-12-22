@@ -356,6 +356,7 @@ function ksDrawB(p, st, o = {}) {
   prLine(HP(4, 2), HP(6, 2), R.sash.m);          // (the tie)
   prLine(HP(0, -2), HP(-2, -1), R.hairB.l); prLine(HP(7, -3), HP(9, -4), R.hairB.m); prLine(HP(1, 1), HP(-1, 3), R.hairB.m);
   // ---- the pole: red wood, a brass foot, the crossbar at the top and its brass band; the lantern on its chain
+  if ((p.ns || 0) < 0.5) {          // (ns: his staff is out of his hand, planted in the floor: js/foes/stranger3-stand-fx.js)
   prPart(); prCap(G.butt, { x: G.top.x + G.su.x * 3.5, y: G.top.y + G.su.y * 3.5 }, 1.4, 1.3, R.pole);
   prLine({ x: G.butt.x + G.sn.x, y: G.butt.y + G.sn.y }, { x: G.top.x + G.sn.x, y: G.top.y + G.sn.y }, R.pole.l, true);
   prPart(); prCap(G.butt, { x: G.butt.x + G.su.x * 3.5, y: G.butt.y + G.su.y * 3.5 }, 1.6, 1.6, R.brass);
@@ -364,6 +365,7 @@ function ksDrawB(p, st, o = {}) {
   prLine(Cb(2.6, 0), Cb(2.6, -9.4), R.pole.l, true);
   prPart(); prCap(Cb(0.8, 0), Cb(2.8, 0), 1.7, 1.7, R.brass);
   ksLantern({ x: G.hook.x + G.lu.x * 10.5, y: G.hook.y + G.lu.y * 10.5 }, G.lu, R, lg, 1.18, 'B');
+  }
   // ---- the near arm in its wide sleeve, the hand round the pole
   ksSleeveB(G.sR, G.elR, G.hand, R.over, R.lining, R.skin, R.emb, 3.6, R.cream);
   if ((p.open || 0) > 0.5) { prPart(); prEll({ x: G.handL.x + 1, y: G.handL.y - 0.5 }, 1.8, 1.4, R.skinF); }
@@ -909,30 +911,29 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
     { pic: 'abbey-hall', desc: 'The great hall of the Lantern Abbey at night: hundreds of small paper lamps hanging in the dark under a high roof, a huge green bronze bell up in the rafters. In the middle of the stone floor the tall man in grey stands with his crooked staff and its paper lantern; three big lamps hang above him. The swordsman, the mage, the masked fencer, the archer and the hooded healer come in through the doors.',
       lines: [
         { who: 'stranger', mood: 'smile', text: "You made it. How was the ice on the way back?" },
-        { who: 'hero', mood: 'neutral', text: "It held. Did you get his sword up here all right?" },
-        { who: 'stranger', mood: 'smile', text: "Yes. It's through those doors, with the others. Would you like to see it?" },
-        { who: 'healer', mood: 'smile', text: "You still keep them in the old choir hall?" },
-        { who: 'stranger', mood: 'smile', text: "Yes, Celestia. And I still keep your seat for you.", with: 'healer' },
-        { who: 'mage', mood: 'surprised', with: 'healer', text: "Oh! Is he the one who taught you to sing?" },
-        { who: 'healer', mood: 'smile', with: 'mage', text: "Every song I know. He runs the Abbey." },
-        { who: 'hero', mood: 'neutral', text: "I'd like to see the swords. Can we go on up from there? We're trying to get to the wound and close it." },
-        { who: 'stranger', mood: 'sad', text: "You'd have to go through this hall. I was hoping you'd come to see the swords and go home again." },
-        { who: 'archer', mood: 'determined', alt: ['duelist', 'mage', 'healer', 'hero'], text: "Go home? There'll still be monsters coming down that road tomorrow." },
+        { who: 'mage', mood: 'surprised', text: "It's you! This is him, the man with the lantern!" },
+        { who: 'healer', mood: 'surprised', with: 'mage', text: "...You're the one who fixed her arm?" },
+        { who: 'stranger', mood: 'smile', with: 'healer', text: "Hello, Celestia. I still keep your seat for you." },
+        { who: 'healer', mood: 'smile', text: "He taught me every song I know." },
+        { who: 'hero', mood: 'neutral', text: "Can we get up to the wound from here?" },
+        { who: 'stranger', mood: 'sad', text: "Only through this hall. I was hoping you'd come to see the swords and go home again." },
+        { who: 'archer', mood: 'determined', alt: ['duelist', 'mage', 'healer', 'hero'], text: "There'll be monsters on that road again tomorrow." },
         { who: 'stranger', mood: 'sad', text: "I know. I used to pray somebody would close it. Then I learned what else we'd lose." },
         { who: 'duelist', mood: 'cold', alt: ['mage', 'healer', 'archer', 'hero'], text: "What would we lose?" },
-        { who: 'stranger', mood: 'sad', text: "I can't bear to ask you to make that choice here. Please, let me show you the swords, and then turn back." },
-        { who: 'hero', mood: 'determined', text: "And if we keep going?" },
-        { who: 'stranger', mood: 'lantern', text: "Then I'll have to stop you. If you get past me, I promise I'll meet you at the wound and tell you everything." },
+        { who: 'stranger', mood: 'lantern', text: "Please don't ask me that here. If you get past me, I'll meet you at the wound and tell you everything. I promise." },
+        { who: 'healer', mood: 'worried', alt: ['hero'], text: "...Past you?" },
+        { who: 'stranger', mood: 'sad', with: 'healer', text: "I'm sorry, Celestia." },
       ] },
   ],
   strangerThanks: [
     { pic: 'abbey-after', desc: 'The Abbey hall, quieter: the three big lamps are dark, the great bell hangs still. The tall man in grey lowers his lantern and gives a small bow. The party stands breathing hard, weapons still up.',
       lines: [
-        { who: 'stranger', mood: 'thankful', text: "Enough, please. You've beaten me. I'll open the way." },
-        { who: 'hero', mood: 'neutral', text: "And you'll be there when we reach it?" },
-        { who: 'stranger', mood: 'smile', text: "You have my word." },
-        { who: 'healer', mood: 'sad', text: 'Why didn\'t you ever say you wanted it open?' },
-        { who: 'stranger', mood: 'sad', with: 'healer', text: 'Because you would have asked me to change my mind, and I would have had to say no to you. I didn\'t want to do that.' },
+        { who: 'stranger', mood: 'thankful', text: "Thank you. That's enough. You're a good deal stronger than I hoped you would be." },
+        { who: 'mage', mood: 'surprised', alt: ['duelist', 'archer'], text: "Wait, that's it? You're just letting us go?" },
+        { who: 'stranger', mood: 'smile', text: "You got past me. The road is open now, and I'll be at the end of it, like I said." },
+        { who: 'healer', mood: 'sad', text: "Why didn't you ever say you wanted it open?" },
+        { who: 'stranger', mood: 'sad', with: 'healer', text: "Because you would have asked me to change my mind, and I would have had to say no to you. I didn't want to do that." },
+        { who: 'healer', mood: 'sad', text: "..." },
         { who: 'hero', mood: 'neutral', text: 'We\'re still going to close it.' },
         { who: 'stranger', mood: 'smile', text: 'I know. Do get some sleep first, all of you.' },
       ] },

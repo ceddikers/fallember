@@ -11,7 +11,7 @@ if (typeof document !== 'undefined') (function payoffDuelist() {
   const px = (q, x, y, c) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); };
   // what a move does with Marks (as markRole in js/ui2-fight.js, which a film page may not load)
   const role = m => {
-    const adds = (m.blows || []).some(q => q.mark), uses = /uses up all marks/i.test(m.note || '') || (m.blows || []).some(q => q.reap);
+    const adds = (m.blows || []).some(q => q.mark), uses = (m.blows || []).some(q => q.reap || q.rend || q.expose);
     return adds && uses ? 'both' : adds ? 'build' : uses ? 'spend' : '';
   };
   // how many Marks a spender's set piece took (they are gone from the target by the time its blow has landed)

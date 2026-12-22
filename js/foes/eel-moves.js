@@ -155,7 +155,7 @@ function ceAuto(F, u, id, m, t) {
 function ceStatuses(F, u, add) { if (!u.down && ceIs(u)) add('ceLoops', { n: ceN(u) }); }
 if (typeof GLOSSARY !== 'undefined') {
   const e = { id: 'ceLoops', name: 'Loops', icon: 'ceLoops', short: 'Its lightning runs down its body to its head, and then it strikes. More loops mean a longer wait and a harder hit.',
-    full: 'The Cloud Eel lets one, two or three loops of its body hang down. Before some of its moves a light runs along its body to its head, and it strikes when the light gets there. Each extra loop makes that take longer and hit 25% harder. At three loops it can use Discharge. Break its stagger and the loops go back up.' };
+    full: 'The Cloud Eel lets one, two or three loops of its body hang down. Before some of its moves a light runs along its body to its head, and it strikes when the light gets there. Each extra loop makes that take longer and hit 25% harder. At three loops it can use Discharge. Fill its stagger bar and the loops go back up.' };
   GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e;
 }
 

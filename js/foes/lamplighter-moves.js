@@ -201,7 +201,7 @@ function wickStatuses(F, u, add) {
 }
 if (typeof GLOSSARY !== 'undefined') for (const e of [
   { id: 'wickFlames', name: 'Flames on the Pole', icon: 'wickFlames', short: 'Each flame makes his attacks 10% harder. Snuff takes a good effect off you and adds it here.',
-    full: 'Each flame on his pole makes his attacks 10% harder. Snuff takes one good effect off a fighter and lights it here, where it helps him instead. If you have none, it takes 1 Focus. Block every hit of one of his attacks perfectly and one flame goes back to its owner. Any water spell puts one out. Daze him and they all go back. With no flames left he loses a turn lighting his pole again.' },
+    full: 'Each flame on his pole makes his attacks 10% harder. Snuff takes one good effect off a fighter and lights it here, where it helps him instead. If you have none, it takes 1 Focus. Block every hit of one of his attacks CLEAN and one flame goes back to its owner. Any water spell puts one out. Fill his stagger bar and they all go back. With no flames left he loses a turn lighting his pole again.' },
   { id: 'wickNone', name: 'Out', icon: 'wickNone', short: 'No flames left on his pole. He spends his next turn lighting it again.', full: 'The Lamplighter has no flames left on his pole. He has to spend his next turn lighting it again, so he won\'t attack.' },
   { id: 'wickMoth', name: 'Lantern Lit', icon: 'wickMoth', short: 'The moth hangs low, so every attack reaches it. Its next attack is a Lantern Drop that hits 40% harder.', full: 'The Lamplighter lit the moth\'s lantern. It hangs low until it has attacked, so every attack does full damage to it. Its next attack is a Lantern Drop that hits 40% harder.' },
 ]) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }

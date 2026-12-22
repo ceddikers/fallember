@@ -61,8 +61,8 @@ const COACH = {
     { say: 'A strong one. MORE, then ANALYZE, shows its HP, its stats and every effect on it. It does not use your turn.', at: 'menu:more' },
   ] },
   speed: { who: 'master', face: 'lesson', title: 'SPEED', pages: [
-    'Every move has a speed. The bars beside a move in the menu show it.',
-    'Quick moves bring your next turn sooner. Heavy ones push it back. Light up a move and watch the turn order at the top.',
+    'After a quick move, your next turn comes sooner. After a slow one, it comes later.',
+    'Highlight a move and watch the turn order at the top. It shows where your next turn will land.',
   ] },
   evasion: { who: 'master', face: 'eyeopen', title: 'EVASION', pages: [
     'That one is quick. Evasion is a chance that a hit misses it.',
@@ -144,7 +144,7 @@ const COACH = {
   // (plan 27 step 6) the Storm Ridge's Static: the first time one of the party has it; the first throw-back after
   static: { who: 'archer', face: 'worried', title: 'STATIC', pages: [
     "That's Static. Storm hits hurt more for each one. At 3, they stun you.",
-    'Block one perfectly and it all goes back at them. Or swap out, and it goes away.',
+    'Block one CLEAN and it all goes back at them. Or swap out, and it goes away.',
   ] },
   staticBack: { who: 'duelist', face: 'grin', title: 'THROWN BACK', pages: [
     "See? Now it's their problem.",
@@ -206,7 +206,7 @@ const COACH = {
   openHand: { who: 'duelist', face: 'smirk', title: 'THE OPEN HAND', urgent: true, pages: [
     { say: "His free hand is open. He wants one of our skills.", at: 'foe:collector' },
     "If you miss a press on a weapon skill now, he takes it, and you can't use it. Attacks and spells are safe.",
-    'If he takes one, guard it perfectly when he uses it and you get it back. Or fill his stagger bar, and he drops everything he took.',
+    'If he takes one, block it CLEAN when he uses it and you get it back. Or fill his stagger bar, and he drops everything he took.',
   ] },
   // (plan 49, the Saint) the first time one of them is wearing her halo
   saiHalo: { who: 'archer', face: 'grin', title: 'THE HALO', urgent: true, pages: [
@@ -247,10 +247,10 @@ const COACH = {
   lvRoll: { who: 'master', face: 'lesson', title: 'LEVELS', pages: [
     { say: 'Winning gives experience (XP). The bench gets half. You keep it even if the run ends.', at: 'lv:xp' },
     { say: 'Each level, every stat rolls. The ones that win go up by 1 to 3. Each fighter grows best in their own stats.', at: 'lv:stats' },
-    { say: 'More stats up, better level: GOOD, GREAT, or PERFECT when all seven rise. A PERFECT level gets a second bonus spin.', at: 'lv:tier' },
+    { say: 'The more points you get, the better the word: GOOD, then GREAT. PERFECT means every stat went up, and by a lot. It gets a second bonus spin.', at: 'lv:tier' },
   ] },
   lvBonus: { who: 'master', face: 'lesson', title: 'THE BONUS', pages: [
-    { say: 'Now pick one stat for a bonus. "Up to +" says the most it can get.', at: 'lv:bonus' },
+    { say: 'Now pick one stat for a bonus. The line at the bottom says what each stat does. "Up to +" says the most it can get.', at: 'lv:bonus' },
     { say: 'A stat that is behind for this level can get more.', at: 'lv:bonus' },
   ] },
   lvWheel: { who: 'master', face: 'lesson', title: 'THE WHEEL', pages: [

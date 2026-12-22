@@ -30,7 +30,7 @@ const KR_BOWL = [0.66, 1.06, 1.46];          // when each of the three leaves hi
 const KR_BLAST = 1.86;          // when the one he's sitting on goes off
 Object.assign(MOVES, {
   krServe: {
-    name: 'Serve', who: 'kegrunner', ranged: true, delay: 1, kegs: 1, hint: 'Space: block  ·  a perfect block sends the keg back  ·  Shift: dodge', aimAt: () => null,
+    name: 'Serve', who: 'kegrunner', ranged: true, delay: 1, kegs: 1, hint: 'Space: block  ·  a clean block sends the keg back  ·  Shift: dodge', aimAt: () => null,
     lead: [[0.3, 'svReach', 0.3], [0.5, 'svTake', 0.18], [0.78, 'svLight', 0.26, 'out'], [0.96, 'svLight', 0], [1.1, 'svDrop', 0.14], [1.36, 'svCoil', 0.26], [1.5, 'svHit', 0.12, 'in'], [1.64, 'svFollow', 0.14, 'out'], [1.98, 'svWatch', 0.3]],
     blows: [{ at: KR_SERVED + KR_FLY[0], input: 'guard', wt: 8, str: 1.2, keg: 0, keys: [[0, 'svWatch', 0.05]] }],
     tail: [[0.3, 'svGood', 0.24], [0.75, 'svGood', 0], [1.1, 'idle', 0.34]], end: 1.12,
@@ -194,12 +194,12 @@ function krStatuses(F, u, add) {
   if (F.krPowder && krIs(u)) add('krPowder');
 }
 if (typeof GLOSSARY !== 'undefined') for (const e of [
-  { id: 'krKegs', name: 'Kegs Left', icon: 'krKegs', short: 'How many kegs he has on his back. Block his Serve perfectly twice and they all go off on him.',
-    full: 'How many kegs he still has on his back. When he bats one at you, a perfect block sends it back. He hits it again, faster. Block that one perfectly too and it goes off on him, with every keg on his back, and leaves him Dazed. The more he has left, the more it hurts. With none left he spends a turn getting more.' },
+  { id: 'krKegs', name: 'Kegs Left', icon: 'krKegs', short: 'How many kegs he has on his back. Block his Serve CLEAN twice and they all go off on him.',
+    full: 'How many kegs he still has on his back. When he bats one at you, a clean block sends it back. He hits it again, faster. Block that one CLEAN too and it goes off on him, with every keg on his back, and leaves him Broken. The more he has left, the more it hurts. With none left he spends a turn getting more.' },
   { id: 'krPowder', name: 'Powder on the Floor', icon: 'krPowder', short: 'The next fire from anyone burns everyone, both sides. A water attack washes it away.',
     full: 'There is black powder all over the floor. The next fire lights it, whether it is yours or his, and everyone standing in it loses 8% of their health. Enemies in the air are safe. A water attack washes it away.' },
-  { id: 'krFed', name: 'Ate a Keg', icon: 'krFed', short: 'Its next attack hits half as hard again and blows up. Knock it out first and it blows up beside its friends.',
-    full: 'This crawler has swallowed a lit keg. Its next attack hits half as hard again, and then the keg goes off. If you knock it out first, the keg goes off beside the other enemies instead.' },
+  { id: 'krFed', name: 'Ate a Keg', icon: 'krFed', short: 'Its next attack hits 50% harder and blows up. Knock it out first and it blows up beside its friends.',
+    full: 'This crawler has swallowed a lit keg. Its next attack hits 50% harder, and then the keg goes off. If you knock it out first, the keg goes off beside the other enemies instead.' },
 ]) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }
 function krIcons() {
   if (typeof STATUS_ART === 'undefined' || STATUS_ART.krKegs) return;

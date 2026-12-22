@@ -57,6 +57,6 @@ KITS.quiet = { name: 'The Quiet', art: 'quiet', hp: 1360, stats: { str: 61, mag:
   if (typeof withParty === 'function') FIGHTS.quietAct = withParty(FIGHTS.quiet, two, []);
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'qutHush', name: 'No Sound', icon: 'qutHush', short: 'You can\'t hear it. Its raised finger drops just before every blow.', full: 'The Quiet makes no sound at all, and the music drops away on its turn. Watch its body instead. Its raised finger goes down just before every blow, and always by the same length of time.' },
+  { id: 'qutHush', name: 'No Sound', icon: 'qutHush', short: 'You can\'t hear it. Its raised finger drops just before every hit.', full: 'The Quiet makes no sound at all, and the music drops away on its turn. Watch its body instead. Its raised finger goes down just before every hit, and always by the same length of time.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function qutStatuses(F, u, add) { if (qutIs(u) && !u.down) add('qutHush'); }

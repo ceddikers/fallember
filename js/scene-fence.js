@@ -59,15 +59,15 @@ const Fence = Object.assign(Object.create(Painter), {
   FIRST: [
     { id: 'quiet', who: 'mage', mood: 'neutral', text: "It's really quiet out here." },
     { id: 'what', who: 'hero', mood: 'surprised', text: 'Was that a shot?' },
-    { id: 'him', who: 'archer', mood: 'neutral', text: "See the man on the fence? He's shooting without looking." },
+    { id: 'him', who: 'archer', mood: 'neutral', text: "That man on the fence. He's not even looking." },
     { id: 'four', who: 'sixshot', text: 'Four left! Good morning!' },
     { id: 'five', who: 'sixshot', text: "Oh, there's five of you! That's a lot better than the morning I was having." },
-    { who: 'mage', mood: 'worried', text: "That went right past my ear! What are you aiming at?" },
-    { id: 'no', who: 'sixshot', text: "The cups! Sorry, I didn't see you coming. I've been here a month waiting for somebody faster than me." },
-    { who: 'duelist', mood: 'smirk', text: "How do you tell if someone's faster? We haven't got guns." },
-    { id: 'bet', who: 'sixshot', text: "Use whatever you've got! First one to make the other sit down wins." },
-    { who: 'archer', mood: 'neutral', text: "What if I can hit those cups from here with an arrow?" },
-    { id: 'cold', who: 'sixshot', text: "From there? I'd put money on that. Let me set them up." },
+    { who: 'mage', mood: 'worried', text: 'Were you shooting at us?' },
+    { id: 'no', who: 'sixshot', text: "No, no, at the cups! I've been on this road a month looking for somebody faster than me, and cups is all there is." },
+    { who: 'duelist', mood: 'smirk', text: 'Faster at what?' },
+    { id: 'bet', who: 'sixshot', text: 'Anything you like! First one to make the other sit down wins.' },
+    { who: 'archer', mood: 'neutral', text: 'I could hit those cups.' },
+    { id: 'cold', who: 'sixshot', text: "Could you? Well, there's four left and I've got all day." },
   ],
   AGAIN: {
     won: [
@@ -105,9 +105,9 @@ const Fence = Object.assign(Object.create(Painter), {
   },
   BET: [
     { id: 'ok', who: 'hero', mood: 'determined', text: "All right, you're on.", pre: 0.3 },
-    { id: 'rule', who: 'sixshot', text: "Count my shots. After six I've got to stop to reload. That's your best chance to get close." },
-    { who: 'mage', mood: 'surprised', text: "You want us to win?" },
-    { id: 'hat', who: 'sixshot', text: "I want a good long match! Go on, spread out. I'll shut my eyes till you're ready." },
+    { id: 'rule', who: 'sixshot', text: "Good! So I get six shots, and then I have to stop and load. That's when you want to come at me." },
+    { who: 'mage', mood: 'surprised', text: 'Why are you telling us that?' },
+    { id: 'hat', who: 'sixshot', text: "It's no fun if you don't know! Go on, spread out. I'll shut my eyes till you're ready." },
   ],
   BET2: [
     { id: 'ok', who: 'hero', mood: 'determined', text: "You're on.", pre: 0.3 },
@@ -118,12 +118,12 @@ const Fence = Object.assign(Object.create(Painter), {
   CUPS: [
     { id: 'me', who: 'archer', mood: 'determined', text: "I'll shoot your cups.", pre: 0.2 },
     { id: 'deal', who: 'sixshot', text: "Twenty gold says you can't hit four. I'll throw the fifth one if you get that far." },
-    { id: 'look', who: 'archer', mood: 'neutral', text: "You're closing your eyes? How'll you know if I hit them?" },
-    { id: 'hear', who: 'sixshot', text: "Same way I know when I hit one. Listen to that ring." },
+    { id: 'look', who: 'archer', mood: 'neutral', text: "Aren't you going to watch?" },
+    { id: 'hear', who: 'sixshot', text: "I can hear a cup. Go on, whenever you're ready." },
   ],
   CUPS5: [
-    { id: 'all', who: 'sixshot', text: "All five! I've never seen anybody hit the one I throw. Here, seventy gold." },
-    { who: 'archer', mood: 'happy', text: "Can you throw it again? I want to see if I can do it twice." },
+    { id: 'all', who: 'sixshot', text: "All five! Nobody gets the one I throw. Here, seventy gold. I'm not even cross." },
+    { who: 'archer', mood: 'happy', text: 'You look a bit cross.' },
   ],
   CUPS4: [
     { id: 'all', who: 'sixshot', text: "That's four! Forty gold to the bow. I should have bet you five." },

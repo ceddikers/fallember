@@ -210,8 +210,8 @@ FX_KINDS.cqFallen = (q, e, u, dt) => { for (let i = 0; i < 24; i++) { const z = 
 }
 
 // ---------------------------------------------------------------- its words, its sounds
-cqWord('cqAxe', 'Long Axe', 'Guard the last hit of his move perfectly, and he loses his next turn.',
-  "The Collector swings the long axe so hard that it can get stuck. Guard the last hit of any of his axe moves perfectly, and the axe comes out of the ground with a lump of rock on it. He loses his next turn knocking the rock off.",
+cqWord('cqAxe', 'Long Axe', 'Block the last hit of his move CLEAN, and he loses his next turn.',
+  "The Collector swings the long axe so hard that it can get stuck. Block the last hit of any of his axe moves CLEAN, and the axe comes out of the ground with a lump of rock on it. He loses his next turn knocking the rock off.",
   { pal: { a: '#ffffff', b: '#c8ccd8', c: '#7c8294', d: '#8a5428', e: '#b8a8c0' }, rows: ['..bbcd.', '.abbbd.', 'abbbcd.', '.abbcd.', '..bb.d.', '...eed.', '.....d.'] });
 Object.assign(SOUNDS, {
   cqSpit(S, t) { S.burst(t, { dur: 0.05, f: 2600, q: 1.4, gain: 0.16 }); S.burst(t + 0.16, { dur: 0.05, f: 2300, q: 1.4, gain: 0.12 }); },

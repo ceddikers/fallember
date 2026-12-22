@@ -107,7 +107,7 @@ function swAuto(F, u, id, m, t) {
 function swStatuses(F, u, add) { if (swStill(u)) add('stillWater'); }
 if (typeof GLOSSARY !== 'undefined') {
   const e = { id: 'stillWater', name: 'Still Water', icon: 'stillWater', short: 'It stands still in its mist. Hit it up close and it lunges back at once. Spells and arrows are safe.',
-    full: 'A Mire Stalker in its mist stands on one leg and does not move. A blow from up close that lands on it is answered at once with its Spear Lunge, before its own turn. Spells and arrows do not wake it. Or wait: it comes out of the mist on its next turn.' };
+    full: 'A Mire Stalker in its mist stands on one leg and does not move. Hit it up close and it strikes back right away with its Spear Lunge, before its own turn. Spells and arrows are safe. You can also wait: it comes out of the mist on its next turn.' };
   GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e;
 }
 function swIcons() {

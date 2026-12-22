@@ -34,8 +34,8 @@ const CUTSCENES = {
   shrineAfter: [
     { pic: 'shrine-together', desc: 'The swordsman and the girl mage back to back on the cliff road at sunset, his blade burning, her book open; the Duskwings scatter.',
       lines: [{ who: 'mage', mood: 'surprised', name: 'THE GIRL', text: 'Did you see the huge one? You got her right across the eye, and she just flew off!' },
-        { who: 'hero', mood: 'neutral', text: "Yeah. I thought she'd come back round." },
-        { who: 'mage', mood: 'surprised', name: 'THE GIRL', text: "So did I. Thanks for helping me. Where are you headed?" },
+        { who: 'hero', mood: 'neutral', text: '...I saw.' },
+        { who: 'mage', mood: 'surprised', name: 'THE GIRL', text: 'Oh. Right. Thanks for helping me! Where are you headed?' },
         { who: 'hero', mood: 'neutral', text: 'Up the road. All the way to the top.' },
         { who: 'mage', mood: 'determined', name: 'THE GIRL', text: "Up to the hole? Hang on, I'm going that way. I can do magic, if that helps. I'm Sophie." },
         { who: 'hero', mood: 'half', text: '{hero}. Come on, then.' }] },

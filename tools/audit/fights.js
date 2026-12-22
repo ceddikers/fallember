@@ -3,7 +3,7 @@
 // The party is set up as a run brings it there (SET below: level, gear, number of boons, bonds), the fight goes through Run.fight (or Run.duel), so scale,
 // places, act rules, boons, gear, upgrades and the ultimate's own gauge are the game's. Played by the auto-battle AI with a set share of clean presses (botMake).
 // A: areas, stages (early late elite boss opt), only (part of a name), skills, n, seed0, lv (added to the level), boons (times the usual number), gear (tier, in place of the usual),
-//    fresh (true: full health and an empty gauge; otherwise the gauge starts between 0 and full, as a run carries it), tweak (code run before the fights, e.g. "KITS.dealer.hp = 9000"), cap (seconds before a fight counts as endless), hits (true: also the biggest unguarded blows)
+//    fresh (true: full health and an empty gauge; otherwise the gauge starts between 0 and full, as a run carries it), tweak (code run before the fights, e.g. "KITS.dealer.hp = 9000"), front (only these two come along, nobody waiting: ['archer','healer']), cap (seconds before a fight counts as endless), hits (true: also the biggest unguarded blows)
 async (S, N, A) => {
   A = Object.assign({ areas: [1, 2, 3], stages: ['early', 'late', 'elite', 'boss', 'opt'], only: '', skills: [0.4, 0.6, 0.8], n: 24, seed0: 0, lv: 0, boons: 1, gear: null, cap: 1500, tweak: '' }, A || {});
   // nothing here is saved for good (the browser's profile is thrown away), and a fight made while writing is off gets the old Focus-paid ultimates (F.odOn, js/engine.js)
@@ -55,7 +55,7 @@ async (S, N, A) => {
     App.area = area; App.pickAct = act; App.seed = seed; Bank.who = 'hero'; Run.start(seed);
     const s = Run.s; s.act = act;
     for (const kind of who) if (!s.party.some(p => p.kind === kind)) { const g = wornNowOf(kind), hp = fighterWith(kind, g).hp; s.party.push({ kind, hp, hpMax: hp, gear: g }); }
-    s.party.sort((a, b) => ALL.indexOf(a.kind) - ALL.indexOf(b.kind)); s.at = Object.keys(s.map.nodes)[1]; s.path = [s.at, s.at]; s.n = 3 + seed % 11; s.gold = 60;
+    s.party.sort((a, b) => ALL.indexOf(a.kind) - ALL.indexOf(b.kind)); if (A.front) s.party = s.party.filter(p => A.front.includes(p.kind)); s.at = Object.keys(s.map.nodes)[1]; s.path = [s.at, s.at]; s.n = 3 + seed % 11; s.gold = 60;
     // the boons it has picked up: each a choice out of what the game would have offered, strong ones as after an elite or in a chest
     const r = rng(seed * 77 + act); for (let i = 0; i < boons; i++) { const P = Run.pick(i < strong).filter(Boolean); if (P.length) { const e = P[Math.floor(r() * P.length)]; try { Run.gain(e); } catch (x) {} } }
     for (const p of runParty(s)) p.set(p.hpMax);

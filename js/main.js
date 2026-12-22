@@ -564,7 +564,7 @@ function drawHud(t) {
     const lie = a && a.rv2call && a.rv2call.lie, called = a && typeof a.move.call === 'string';
     const tell = a && a.actor.side === 'enemy' && Settings.foeTells !== false && typeof foeTell === 'function' ? foeTell(a, lie || a.id) : null, hold = tell ? 2.3 : 1.5;
     if (a && a.actor.side === 'enemy' && !a.move.banner && !a.move.noName && a.move.name && (tell || !called) && q < hold && !F.over && cutK <= 0) {
-      const boss = KITS[a.actor.kind].boss || KITS[a.actor.kind].topBar, y = (boss || F.rv3 || les ? 84 : 60) + offTop, al = Math.min(1, Math.floor(q / 0.12 * 3) / 3, q > hold - 0.2 ? Math.ceil((hold - q) / 0.2 * 3) / 3 : 1);
+      const boss = KITS[a.actor.kind].boss || KITS[a.actor.kind].topBar || a.actor.aso /* (2026-12-23: the Two as One: their bars cut its name off) */, y = (boss || F.rv3 || les ? 84 : 60) + offTop, al = Math.min(1, Math.floor(q / 0.12 * 3) / 3, q > hold - 0.2 ? Math.ceil((hold - q) / 0.2 * 3) / 3 : 1);
       const txt = called && tell ? '' : a.move.name.toUpperCase(), lines = tell ? uiWrapLines(tell, 330) : [];
       const w = Math.max(txt ? uiTextW(txt, { track: 1 }) : 0, ...lines.map(l => uiTextW(l))) + 18, h = (txt ? 13 : 2) + lines.length * 11, ly = txt ? y + 11 : y;
       if (!les && typeof PLATE !== 'undefined') MX = Math.min(MX, Math.round(PLATE.x - 18 - w / 2));          // (2026-12-23) a long line ran under the party's plates and was cut off

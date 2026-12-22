@@ -342,7 +342,7 @@ const GlossNote = {
     if (!this.cur && this.q.length) { this.cur = this.q.length > 2 ? this.q.splice(0).length : this.q.shift(); this.t0 = now; }
     if (!this.cur) return;
     // (2026-12-13) never behind the keys of a move: it waits, or starts over once they are gone
-    if (App.screen === 'fight' && App.F && App.F.act && App.F.act.actor.side === 'hero' && (!App.F.act.done || App.F.t < App.F.act.lastL + 0.65)) { this.t0 = now; return; }
+    if (App.screen === 'fight' && App.F && App.F.act && App.F.act.actor.side === 'hero' && (!App.F.act.done || App.F.t < App.F.act.lastL + 0.65)) { if (now - this.t0 > 1.1) this.cur = null; /* (2026-12-23: it had been read; it used to start over after the move) */ this.t0 = now; return; }
     const t = now - this.t0, life = 2.6;
     if (t > life) { this.cur = null; return; }
     const many = typeof this.cur === 'number', e = many ? { name: this.cur + ' pages' } : GLOSS[this.cur]; if (!e) { this.cur = null; return; }

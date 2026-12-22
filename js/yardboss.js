@@ -12,7 +12,7 @@ const YardBoss = {
   // the optional bosses: the act they are met in, and their place
   ROAD: [
     { act: 1, name: 'The Dealer', kinds: ['dealer'], field: 'cliff' },
-    { act: 2, name: 'The Painter', kinds: ['inkmaster'] },
+    { act: 2, name: 'The Ink Master', kinds: ['inkmaster'] },
     { act: 3, name: 'Sable', kinds: ['sable'] },
     { act: 4, name: 'Six-Shot', kinds: ['sixshot'] },
     { act: 4, name: 'The Storm Drummer', kinds: ['drummer'], field: 'steppe' },

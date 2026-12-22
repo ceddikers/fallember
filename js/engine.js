@@ -449,7 +449,7 @@ function makeFight(def, o = {}) {
     const K = KITS[u.kind], n = F.units.length, st = Object.assign({}, STATS0, K.stats || {}, u.stats || {}), hpMax = u.hpMax || K.hp;
     const um = Object.assign({}, mods); for (const k in (side === 'hero' && u.mods) || {}) modAdd(um, k, u.mods[k]);          // (v0.58.0) its own boons and pieces
     F.units.push({ id: n, side, kind: u.kind, name: u.name || K.name, hp: u.hp != null ? u.hp : hpMax, hpMax, x: u.x, y: u.y, down: false, passive: !!K.passive, mem: {}, mods: um,
-      st, spd: st.spd, brace: false, stag: 0, stagMax: K.stagger || 0, broken: false,
+      st, spd: st.spd, brace: false, stag: 0, stagMax: u.stagMax || K.stagger || 0, broken: false,
       // (v0.25.0) shell plates (a kit's plates: { n, each }): each whole plate is worth `each` Plate; a spell's
       // Sunder breaks them, Plate up grows them back. open: they are lifted (Deepwake), worth nothing, until
       // its next turn. stance: a pose it holds between turns (reared up for Tidebreak), lost when it is broken.

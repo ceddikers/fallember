@@ -289,6 +289,11 @@ const EVENTS = {
   },
 };
 
+const LATE_ELITE = { from: 5, spd: 1.15, stag: 1.6 };
+const lateElite = (e, enc, kind, s) => {
+  if (kind !== 'elite' || (s.act || 1) < LATE_ELITE.from || !actPool(s, 'elite').some(q => q.name === enc.name)) return e;          // (an optional boss has numbers of its own)
+  const K = KITS[e.kind]; e.stats = Object.assign({}, e.stats, { spd: Math.round(((K.stats || {}).spd || STATS0.spd) * LATE_ELITE.spd) }); if (K.stagger) e.stagMax = Math.round(K.stagger * LATE_ELITE.stag); return e;
+};
 const Run = {
   s: null,
 
@@ -331,6 +336,8 @@ const Run = {
     if (kind === 'mage') { Bank.story.metMage = true; Bank.save(); }
     else { Bank.story['met' + kind.charAt(0).toUpperCase() + kind.slice(1)] = true; Bank.save(); }          // (v0.47.0) met in their act, for good
   },
+  // (2026-12-23) the elites of the late acts fell after two turns of their own, their best moves never seen: from area 2's second
+  // act on they are quicker and take longer to break. Their health and strength are as they were
   // A fight of the run: enc, an encounter ({ name, kinds }); kind, the stop's kind (fight, elite, boss).
   fight(enc, kind) {
     const s = this.s;
@@ -339,7 +346,7 @@ const Run = {
     // (v0.56.0) an encounter may scale its enemies (scale: { hp, str }), for a stand-in boss tuned to the party's levels
     // (v0.77.1) an act may scale its common fights too (foeScale: area 2's later acts, whose monsters meet a stronger party)
     const sc = enc.scale || (kind === 'fight' && typeof ACTS !== 'undefined' && ACTS[s.act] && ACTS[s.act].foeScale) || null;
-    const foes = placeEnemies(enc.kinds).map(e => !sc ? e : Object.assign(e, { hpMax: Math.round(KITS[e.kind].hp * (sc.hp || 1)), stats: { str: Math.round(KITS[e.kind].stats.str * (sc.str || 1)) } }));
+    const foes = placeEnemies(enc.kinds).map(e => !sc ? e : Object.assign(e, { hpMax: Math.round(KITS[e.kind].hp * (sc.hp || 1)), stats: { str: Math.round(KITS[e.kind].stats.str * (sc.str || 1)) } })).map(e => lateElite(e, enc, kind, s));
     const def = withParty({ name: enc.name, heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y, hp: s.hp, hpMax: s.hpMax, stats: this.stats(), od: s.od || 0 }], enemies: foes },
       all.slice(0, PARTY_MAX), all.slice(PARTY_MAX));          // (v0.38.0) the first two on the stage, the rest on the bench
     if ((s.act || 1) > 1 && typeof actField === 'function') def.field = actField(s, kind);          // (v0.47.0) acts 2 and 3 have their own places

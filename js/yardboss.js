@@ -48,7 +48,7 @@ const YardBoss = {
       Run.s = { seed, r: makeRng(seed), map: { nodes: {}, edges: {}, rows: 9 }, story: false, at: null, path: [], hp, hpMax: hp, gold: 0, boons: [], fights: 9, n: 5, result: 'practice', practice: true, gear, act: q.act,
         party: order.map(kind => { const g = wornNowOf(kind), h = fighterWith(kind, g).hp; return { kind, hp: h, hpMax: h, gear: g }; }), pack: {}, embers: 0, home: null, seen: {}, elites: 0, before: null };
       const s = Run.s, enc = q.enc, all = (enc.solo ? [] : s.party).map(p => ({ kind: p.kind, hp: p.hp, hpMax: p.hpMax, stats: Run.statsOf(p.kind), od: OD_MAX })), sc = enc.scale;
-      const foes = placeEnemies(enc.kinds).map(e => (!sc ? e : Object.assign(e, { hpMax: Math.round(KITS[e.kind].hp * (sc.hp || 1)), stats: { str: Math.round(KITS[e.kind].stats.str * (sc.str || 1)) } })));
+      const foes = placeEnemies(enc.kinds).map(e => (!sc ? e : Object.assign(e, { hpMax: Math.round(KITS[e.kind].hp * (sc.hp || 1)), stats: { str: Math.round(KITS[e.kind].stats.str * (sc.str || 1)) } }))).map(e => (q.road ? e : lateElite(e, enc, q.kind, s)));
       const def = withParty({ name: enc.name, heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y, hp, hpMax: hp, stats: Run.stats(), od: OD_MAX }], enemies: foes }, all.slice(0, PARTY_MAX), all.slice(PARTY_MAX));
       def.field = enc.field || (q.act > 1 ? actField(s, q.kind) : q.kind === 'boss' ? 'tidecourt' : 'shrine');
       if (ACTS[q.act].rule && !enc.calm) def.rule = ACTS[q.act].rule;

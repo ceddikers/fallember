@@ -561,7 +561,7 @@ const View = {
         c = { z: lerp(c.z, Math.max(c.z, sz), k), x: lerp(c.x, sx, k), y: lerp(c.y, sy, k) };
       }
     }
-    if (!h) c = this.keepInShot(c, t);
+    if (!h) c = this.holdHit(this.keepInShot(c, t), t);
     const lc = typeof LevelShow !== 'undefined' && LevelShow.cam(c);          // (v0.41.0) a level shown: in on them
     if (lc) c = lc;
     const hw = AW / 2 / c.z, hh = AH / 2 / c.z;
@@ -584,6 +584,19 @@ const View = {
     if (x1 - x0 + edge * 2 > hw * 2) { z = Math.max(1, AW / (x1 - x0 + edge * 2)); hw = AW / 2 / z; }
     const x = clamp(c.x, x1 + edge - hw, x0 - edge + hw);
     return x === c.x && z === c.z ? c : { x, y: c.y, z };
+  },
+  // (2026-12-23) Whoever an enemy's blow is about to land on is in the picture as it lands, head to foot, whatever has the camera: a
+  // boss's close shot, or a chase after its body, could leave them past the edge or under the bottom of the screen (measured over every
+  // move: the Two as One's pull, the Magistrate's Sentence, the Bell Wardens' Peal). It eases across over a quarter of a second.
+  holdHit(c, t) {
+    const F = this.F, a = F && F.act; if (!a || !a.actor || a.actor.side !== 'enemy' || !a.blows) return c;
+    for (const b of a.blows) {
+      if (!isFinite(b.L) || t < b.L - 0.5 || t > b.L + 0.4 || (b.def && b.def.beat)) continue; const v = this.of(b.struckU || b.tgt || a.target); if (!v || v.u.side !== 'hero' || v.alpha === 0) continue;
+      const w = smooth(clamp((t - b.L + 0.5) / 0.28, 0, 1)) * (1 - smooth(clamp((t - b.L - 0.2) / 0.2, 0, 1))), y = v.y + (v.lift || 0), x0 = v.x - 28, x1 = v.x + 28, y0 = y - 58, y1 = y + 14; if (w <= 0) continue;
+      const hw = AW / 2 / c.z, hh = AH / 2 / c.z, x = x1 - x0 > hw * 2 ? (x0 + x1) / 2 : clamp(c.x, x1 - hw, x0 + hw), yy = y1 - y0 > hh * 2 ? (y0 + y1) / 2 : clamp(c.y, y1 - hh, y0 + hh);
+      if (x !== c.x || yy !== c.y) c = { z: c.z, x: lerp(c.x, x, w), y: lerp(c.y, yy, w) };
+    }
+    return c;
   },
   // (2026-12-22) The one whose move it is, and the ones it is about to strike, are never out of focus: the lens softens the
   // top of the picture, and it took whoever was up there with it (Tess at the top of her Hawk Dive, anyone in the far lane).

@@ -23,7 +23,7 @@ const RunEnd = {
     const k = r2In(open - 0.1, 0.3), X = this.X; g.save(); g.translate(-Math.round((1 - k) * 340), 0);
     r2Panel(g, X, this.Y, this.W, 216, { lean: 12 });
     let y = this.Y + 18;
-    uiText(won ? `Area ${areaOf(s)} is cleared${s.firstClear ? ' for the first time!' : '.'}` : home ? 'They head home with everything they found.' : (s.party || []).length ? 'The party falls. The run is over.' : 'He falls. The run is over.', X + 18, y, { color: won || home ? '#ffe08c' : '#ff8a7a' });
+    uiText(won ? `Area ${areaOf(s)} is cleared${s.firstClear ? ' for the first time!' : '.'}` : home ? 'They head home with everything they found.' : s.fellTo || ((s.party || []).length ? 'The party falls. The run is over.' : 'He falls. The run is over.'), X + 18, y, { color: won || home ? '#ffe08c' : '#ff8a7a' });
     // the four numbers, counted up one after another
     this.stats().forEach(([name, n], i) => {
       const q = uiEase(open - 0.35 - i * 0.18, 0.35), x = X + 20 + i * 74, v = Math.round(n * q), done = open - 0.7 - i * 0.18; if (q <= 0) return;

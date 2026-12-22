@@ -4,12 +4,12 @@
 // the fight took, and whether that is your fastest against it. The times are kept in the save (story.fast), from runs only.
 
 // the same enemy in another form (an older look, half of a pair) is one; the Stranger of area 1 and of area 3 share a name and are two
-const sameFoe = k => k.replace(/(Old|Half)$/, '');
+const sameFoe = k => k.replace(/(Old|Half)$/, '').replace(/^nobody\d$/, 'nobody');
 // as the Archive and the wall at the Hearth count them: one page for each name, but the two Strangers have one each, told apart by where they are met
 const samePage = (a, b) => KITS[a].name === KITS[b].name && (a === 'strangerII') === (b === 'strangerII');
 const foeLabel = k => KITS[k].name + (k === 'strangerII' ? ', area 3' : k === 'stranger' && Bank.seen.strangerII && Bank.seen.strangerII.met ? ', area 1' : '');
 // how much of an enemy it is: 3 an optional boss, 2 a boss, 1 an elite. The Rival ends two acts (stop: what kind of stop this fight is), and nothing said so
-const foeRank = (k, stop = 'boss') => (typeof ROAD_BOSS !== 'undefined' && ROAD_BOSS[k] ? 3 : KITS[k].boss || (k === 'rival' && stop === 'boss') ? 2 : ELITE_KIND[k] ? 1 : 0);
+const foeRank = (k, stop = 'boss') => (typeof ROAD_BOSS !== 'undefined' && ROAD_BOSS[sameFoe(k)] ? 3 : KITS[k].boss || (k === 'rival' && stop === 'boss') ? 2 : ELITE_KIND[k] ? 1 : 0);
 
 const WinPlaque = {
   F: null, P: null,
@@ -20,7 +20,7 @@ const WinPlaque = {
     // (this win is only written down as the fight is left: those before it, at home and in this run, and this one)
     const id = sameFoe(k), count = S => Object.keys(S || {}).filter(q => KITS[q] && sameFoe(q) === id).reduce((s, q) => s + (S[q].felled || 0), 0), n = run ? count(Bank.seen) + count(Run.s.seen) + 1 : 0;
     let best = 0; if (run && Bank.story) { const T = Bank.story.fast = Bank.story.fast || {}; best = T[id] || 0; if (!best || secs < best) { T[id] = secs; Bank.save(); } }
-    this.P = { k, name, n, secs, best, fast: run && best > 0 && secs < best, rank: rank(u), first: n === 1 && !best };
+    const tries = run && Bank.story && Bank.story.tries && Bank.story.tries[id] || 0; this.P = { k, name, tries, n, secs, best, fast: run && best > 0 && secs < best, rank: rank(u), first: n === 1 && !best };
   },
   clock: s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'),
   draw(F, age) {
@@ -36,7 +36,7 @@ const WinPlaque = {
     const t = clamp((q - 0.16) / 0.16, 0, 1), tx = x + S + 10; if (t <= 0) return;
     g.save(); g.globalAlpha *= t; const slide = still ? 0 : Math.round((1 - easeOut(t)) * -10);
     uiText(P.name, tx + slide, y + 13, { font: 'M', color: HY.cream, edge: 'line' });
-    if (P.first) uiText('FIRST WIN', tx + slide, y + 28, { color: '#ffe08c', track: 1, edge: 'line' }); else if (P.n > 1) uiText('Beaten ' + P.n + ' times', tx + slide, y + 28, { color: '#c8b8b0', edge: 'line' });
+    if (P.first) uiText('FIRST WIN' + (P.tries ? '  ·  TRY ' + (P.tries + 1) : ''), tx + slide, y + 28, { color: '#ffe08c', track: 1, edge: 'line' }); else if (P.n > 1) uiText('Beaten ' + P.n + ' times', tx + slide, y + 28, { color: '#c8b8b0', edge: 'line' });
     uiText(this.clock(P.secs), AW - 22 - slide, y + 13, { font: 'M', color: HY.cream, edge: 'line', align: 'right' });
     if (P.fast) uiText('YOUR FASTEST', AW - 22 - slide, y + 28, { color: '#ffe08c', track: 1, edge: 'line', align: 'right' }); else if (P.best) uiText('Fastest ' + this.clock(P.best), AW - 22 - slide, y + 28, { color: '#c8b8b0', edge: 'line', align: 'right' });
     g.restore();

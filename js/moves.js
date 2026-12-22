@@ -663,7 +663,7 @@ const PARTY_HP = 1.6, PARTY_STR = 1.9, PARTY_SPD = 1.0;
 const PARTY3_HP = 2.5, PARTY3_STR = 2.9;
 // (v0.38.0) Where the party stands: he is at the front in the middle, the other two behind him, one up and one down
 // (the user's sketch). Whoever else has joined waits off the stage (bench) and can be swapped in.
-const PARTY_SLOTS = [{ dx: -10, dy: -40 }, { dx: 22, dy: 42 }], HERO_SLOT = { dx: 32, dy: 1 };          // (v0.38.0: clear of the command menu above and the party panel below; 2026-12-10: the front one 10 px right, it stood on the panel's edge)
+const PARTY_SLOTS = [{ dx: -10, dy: -40 }, { dx: -12, dy: 42 }], HERO_SLOT = { dx: 32, dy: 1 };          // (v0.38.0: clear of the command menu above and the party panel below; 2026-12-10: the front one 10 px right, it stood on the panel's edge; polish, 2026-12-23: 34 px left of that, a wedge with Ash at its point: the front one stood on his legs in every fight of three, and the menu of now is narrow there)
 function withParty(def, party, bench) {
   if (!party || !party.length) return def;
   const h = def.heroes[0], out = Object.assign({}, def, { party: true });

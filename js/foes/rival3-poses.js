@@ -316,9 +316,17 @@ function rv3Path(V, a, t) {
 // him: true, his place; false, the hero's
 const RV3_ONE = { pass: 320, end: 148 };
 function rv3OneAt(V, a, t, him) {
-  const q = t - a.t0, u = a.actor, h = a.target, s = him ? 1 : -1, home = him ? u.x : h.x, far = RV3_ONE.pass + s * RV3_ONE.end, past = RV3_ONE.pass - s * RV3_ONE.end * 0.72, y = u.y;
-  const L = 5.0, tail = a.done ? a.lastL + (a.tailLate || 0) - a.t0 : 99, K = [[0.9, home, y, 0], [2.5, far, y, 0], [L - 0.34, far, y, 0], [L - 0.04, RV3_ONE.pass + s * 12, y, 0, 'in'], [L + 0.06, RV3_ONE.pass - s * 12, y, 0, 'lin'], [L + 0.34, past, y, 0, 'out']];
   const won = a.rv3one === 'won';
+  const q = t - a.t0, u = a.actor, h = a.target, s = him ? 1 : -1, home = him ? u.x : h.x, far = RV3_ONE.pass + s * RV3_ONE.end, past = RV3_ONE.pass - s * RV3_ONE.end * (won ? 0.88 : 0.72), y = u.y;
+  const L = 5.0, tail = a.done ? a.lastL + (a.tailLate || 0) - a.t0 : 99;
+  // Load the back foot, pass at sword reach, then slide to a planted stop.
+  const K = [[0.9, home, y, 0], [2.5, far, y, 0], [4.36, far, y, 0],
+    [4.65, far + 5 * s, y, 0], [4.82, far - 42 * s, y, 0, 'in', 3],
+    [4.97, RV3_ONE.pass + s * 19, y, 0, 'lin', 2],
+    [L, RV3_ONE.pass + s * 14, y, 0, 'out'],
+    [won ? 5.08 : 5.055, RV3_ONE.pass - s * 10, y, 0, 'in'],
+    [won ? 5.28 : 5.18, past + s * 14, y, 0, 'out', 2],
+    [won ? 5.48 : 5.38, past - s * 3, y, 0, 'out'], [5.68, past, y, 0]];
   // a win holds there to the end; else each walks home past the other
   if (!a.done || won) K.push([999, past, y, 0]); else K.push([tail + 2.2, past, y, 0], [tail + 3.1, home, y, 0]);
   return rv3Track(K, q);
@@ -344,8 +352,16 @@ function rv3Body(V, v, p, t, a) {
     if (m.star && q > 0.26 && q < 1.86) rv3Legs(p, (q - 0.26) * 8.6, 6.5, 2.4, Math.min(1, (q - 0.26) / 0.15, (1.86 - q) / 0.3));
     if (m.one && q > 1.0 && q < 2.5) rv3Legs(p, (q - 1.0) * 8.2, 6.5, 2.4, Math.min(1, (q - 1.0) / 0.2, (2.5 - q) / 0.25));
     if (m.one && a.done && a.rv3one !== 'won' && q > 7.3 && q < 8.0) rv3Legs(p, q * 12, 7, 3, 1);
-    // pressed blade to blade: he trembles with the strain, more as it goes on
-    const K = a.rv3lock; if (K && K.won == null && t > K.t0 + 0.2) { p.rHx += Math.floor(t * 30) % 2 ? 0.5 : -0.5; p.lean += Math.floor(t * 15) % 2 ? 0.5 : 0; }
+    if (m.one && q > 4.3 && q < 6.5) {
+      const coil = bump(q, 4.3, 0.4), skid = bump(q, 5.13, 0.49);
+      if (q > 4.66 && q < 4.96) rv3Legs(p, (q - 4.66) * 28, 15, 7, bump(q, 4.66, 0.3));
+      p.drop += 3 * coil + 4 * skid;
+      p.lean += 3 * skid - 2 * coil;
+      p.fb -= 5 * skid;
+      p.wa -= 22 * bump(q, 5.04, 0.48);
+      p.lHx -= 4 * skid;
+      p.tip += 7 * bump(q, 5.36, 1.1);
+    }
     // Borrowed Thunder: more than he can hold
     if (m.thunder && q > 1.14 && q < 2.5) { const j = Math.floor(t * 30); p.rHx += (j % 2 ? 1 : -1) * 0.8; p.rHy += (j % 3 ? 0.6 : -0.8); p.wa += (j % 2 ? 4 : -4); }
     // a false call, from the fall on: his fire won't go along with it

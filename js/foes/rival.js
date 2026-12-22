@@ -585,6 +585,15 @@ FX_KINDS.rvBlade = function (q, e, u, dt, t) {
 // light stands up off the spot for a moment.
 FX_KINDS.rvBurst = function (q, e, u, dt, t) {
   const r = 10 + 38 * easeOut(Math.min(1, dt / 0.18)), lv = trLvl(dt, 0.7), re = Math.floor(dt * 21) >= 3 ? 1 : 0;
+  // The landing kicks up a fan of gold splinters on either side of the boots.
+  for (let i = 0; i < 12; i++) {
+    const age = u / (0.52 + 0.46 * hash2(i, e.seed, 51));
+    if (age >= 1) continue;
+    const dx = (i % 2 ? 1 : -1) * (15 + 44 * hash2(i, e.seed, 52));
+    const h = 11 + 29 * hash2(i, e.seed, 53);
+    const x = e.x + dx * age, y = e.y - 4 * h * age * (1 - age);
+    rvShard(q, x, y, Math.atan2(4 * h * (2 * age - 1), dx), 2 + 8 * (1 - age), 1 - age * age);
+  }
   if (dt < 0.16) { const a = 1 - dt / 0.16, h = 34 * (1 - dt / 0.3); for (let j = -2; j <= 2; j++) rvGlowLine(q, e.x + j, e.y, e.x + j, e.y - h, a * (1 - Math.abs(j) * 0.3)); }
   if (lv <= 0) return;
   for (let i = 0; i < 4; i++) {
@@ -632,10 +641,54 @@ FX_KINDS.rvLine = function (q, e, u, dt, t) {
 };
 // ...and erupting under them: a column of light straight up out of the floor, past their head, bolts writhing in it,
 // narrowing as it goes, in steps
+// A lance of light, with a white spine, amber bevel and pointed ends.
+// The tip is anchored so it can also ride a turning wheel.
+function rvFinBlade(q, x, y, a, len, width, alpha, tones = RV_HOT) {
+  if (alpha < 0.125 || len < 1) return;
+  const c = Math.cos(a), s = Math.sin(a);
+  for (let j = 0; j < len; j++) {
+    const f = j / len, w = Math.round(width * Math.min(f * 3, (1 - f) * 1.5));
+    for (let i = -w; i <= w; i++) {
+      const tone = !i ? 0 : i === w ? 4 : i < 0 ? 1 : 2;
+      rvPx(q, x - c * j - s * i, y - s * j + c * i, tones[tone], alpha);
+    }
+  }
+}
+
+// Segmented gold rim. A bright point leads each trailing arc.
+function rvFinOrbit(q, x, y, r, ry, phase, count, alpha) {
+  if (r < 2 || alpha < 0.125) return;
+  const steps = Math.ceil(TAU * r / count);
+  for (let i = 0; i < count; i++) {
+    const a = phase + TAU * i / count;
+    for (let j = 0; j < steps * 0.78; j++) {
+      const b = a - j / r, c = Math.cos(b), s = Math.sin(b) * ry;
+      rvPx(q, x + c * r, y + s * r, RV_HOT[j < steps * 0.4 ? 1 : 3], alpha);
+      if (j < steps * 0.48) rvPx(q, x + c * (r + 2), y + s * (r + 2), RV_HOT[2], alpha);
+    }
+    const X = x + r * Math.cos(a), Y = y + r * ry * Math.sin(a);
+    rvGlowLine(q, X - 2, Y, X + 2, Y, alpha);
+    rvGlowLine(q, X, Y - 4, X, Y + 4, alpha);
+  }
+}
+
 FX_KINDS.rvPillar = function (q, e, u, dt, t) {
   const grow = easeOut(Math.min(1, dt / 0.06)), k = 1 - smooth(Math.min(1, u / 0.7)), tq = Math.floor(t * 30);
   if (k <= 0.04) return;
   const w = Math.max(1, Math.round(e.w * grow * (0.35 + 0.65 * k))), h = Math.round((52 + e.w * 2) * grow), fl = tq % 2 ? 1 : 0.82;
+  // Starfall's blades rise in pairs, then break away from the column.
+  const big = e.w >= 14, scale = big ? 1 : 0.62;
+  for (let i = 0; i < (big ? 4 : 2); i++) {
+    const age = (dt - i * 0.035) / (big ? 0.56 : 0.36);
+    if (age <= 0 || age >= 1) continue;
+    const rise = easeOut(age / 0.55), fade = 1 - smooth((age - 0.42) / 0.58);
+    for (const side of [-1, 1]) {
+      const a = -Math.PI / 2 + side * (0.24 + i * 0.245 + age * 0.16);
+      const r = scale * ((115 - i * 11) * rise + 24 * age);
+      rvFinBlade(q, e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, a, r * 0.74 * fade, 5 * scale, fade);
+    }
+  }
+  if (big) rvFinOrbit(q, e.x, e.y - 12 - 80 * u, 52 * easeOut(u / 0.25), 0.28, u * 4, 6, k);
   for (let x = -w - 2; x <= w + 2; x++) {
     const z = Math.abs(x) / (w + 2);
     q.globalAlpha = k * fl * (z > 0.8 ? 0.3 : z > 0.45 ? 0.6 : 0.95);
@@ -655,6 +708,14 @@ FX_KINDS.rvStreak = function (q, e, u, dt, t) {
   const k = 1 - u, tq = Math.floor(t * 30), y0 = e.y0 ?? e.y, y1 = e.y1 ?? e.y;
   if (k <= 0.05) return;
   const L = Math.hypot(e.x1 - e.x0, y1 - y0) || 1, nx = -(y1 - y0) / L, ny = (e.x1 - e.x0) / L, h = Math.min(1, u * 1.6);
+  // Chips of the dash drift off the line as the bright core closes up.
+  const angle = Math.atan2(y1 - y0, e.x1 - e.x0);
+  for (let i = 0; i < Math.min(16, Math.floor(L / 10)); i++) {
+    const p = lerp(hash2(i, e.seed, 71), 1, u * 0.52);
+    const off = (i % 2 ? 1 : -1) * (3 + 18 * u) * (0.5 + hash2(i, e.seed, 72));
+    rvShard(q, lerp(e.x0, e.x1, p) + nx * off, lerp(y0, y1, p) + ny * off,
+      angle, 2 + 9 * k * hash2(i, e.seed, 73), k);
+  }
   for (let j = -1; j <= 1; j++) {
     const a = k * (j ? 0.4 : 1), o = j * 6;
     rvGlowLine(q, lerp(e.x0, e.x1, h) + nx * o, lerp(y0, y1, h) + ny * o, e.x1 + nx * o * 0.6, y1 + ny * o * 0.6, j ? a * 0.6 : a);
@@ -683,6 +744,7 @@ FX_KINDS.rvMark = function (q, e, u, dt, t) {
 FX_KINDS.rvRing = function (q, e, u, dt, t) {
   const r = 10 + 34 * easeOut(Math.min(1, dt / 0.22)), a = 1 - smooth(u), ry = r * 0.28, n = Math.ceil(r * 4);
   if (a <= 0.03) return;
+  rvFinOrbit(q, e.x, e.y - 12 * u, r + 7, 0.32, u * 2.2, 5, a);
   for (let i = 0; i < n; i++) {
     const th = i / n * TAU, x = Math.round(e.x + Math.cos(th) * r), y = Math.round(e.y + Math.sin(th) * ry), front = Math.sin(th) > 0;
     q.globalAlpha = a * (front ? 1 : 0.5); q.fillStyle = front ? RV_EL[4] : RV_EL[3]; q.fillRect(x, y, 1, 1);
@@ -698,6 +760,18 @@ FX_KINDS.rvRing = function (q, e, u, dt, t) {
 // ends. After: rvScar, the cross burned into the floor as cracks that cool from white to gold to brown, a spark still
 // jumping off them now and then.
 const RV_HOT = ['#ffffff', '#fff6d0', '#ffd860', '#e8a020', '#8a5410', '#3a2208'];
+// A hot bevel and a dark underside keep each chip legible against the sky.
+function rvShard(q, x, y, angle, length, alpha) {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  for (let i = 0; i <= length; i++) {
+    const px = x - i * c, py = y - i * s, f = i / length;
+    if (f > 0.12 && f < 0.72) {
+      rvPx(q, px - s, py + c, RV_HOT[4], alpha);
+      rvPx(q, px + s, py - c, RV_HOT[2], alpha);
+    }
+    rvPx(q, px, py, RV_HOT[f < 0.45 ? 0 : f < 0.75 ? 2 : 3], alpha);
+  }
+}
 function rvPx(q, x, y, c, a = 1) { const A = Math.round(clamp(a, 0, 1) * 4) / 4; if (A <= 0) return; q.globalAlpha = A; q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); q.globalAlpha = 1; }
 // a soft warm glow in stepped rings, added onto what's under it
 function rvBloom(q, x, y, r, a, ry = 1) {
@@ -718,6 +792,33 @@ FX_KINDS.rvArc = function (q, e, u, dt, t) {
   drawSlash(q, e, u);
   const span = e.a1 - e.a0, head = easeOut(clamp(u / 0.3, 0, 1)), tail = smooth(clamp((u - 0.22) / 0.78, 0, 1));
   if (head <= tail) return;
+  // Two narrow crescents separate from the cutting edge. Each breaks
+  // into tapered segments so the blade and the fighter remain visible.
+  const heat = 1 - smooth((u - 0.38) / 0.58);
+  for (const band of [0, 1]) {
+    const radius = e.r + 5 + band * 5 + u * (8 + band * 10);
+    const steps = Math.ceil(Math.abs(span) * D2R * radius * (head - tail) * 1.4);
+    for (let j = 0; j < steps; j++) {
+      const p = j / steps, f = (p * (band ? 5 : 3) + band * 0.4) % 1;
+      if (f > (band ? 0.54 : 0.85)) continue;
+      const a = (e.a0 + span * lerp(tail, head, p)) * D2R;
+      const dx = Math.cos(a) * e.dir, dy = -Math.sin(a) * ry;
+      const r = radius - f * 4;
+      rvPx(q, e.x + dx * (r + 1), e.y + dy * (r + 1), RV_HOT[4], heat);
+      rvPx(q, e.x + dx * r, e.y + dy * r, RV_HOT[band ? 2 : 0], heat);
+      if (!band && f > 0.27) rvPx(q, e.x + dx * (r - 1), e.y + dy * (r - 1), RV_HOT[2], heat);
+    }
+  }
+  for (let i = 0; i < 10; i++) {
+    const p = (i + hash2(i, e.seed, 82)) / 10;
+    const age = (u - 0.3 * (1 - Math.cbrt(1 - p))) / 0.68;
+    if (age <= 0 || age >= 1) continue;
+    const a = (e.a0 + span * p) * D2R, c = Math.cos(a), s = Math.sin(a);
+    const dx = -s * e.dir * Math.sign(span), dy = -c * ry * Math.sign(span);
+    const travel = easeOut(age) * (12 + 22 * hash2(i, e.seed, 83));
+    rvShard(q, e.x + c * e.dir * (e.r + 4) + dx * travel, e.y - s * ry * (e.r + 4) + dy * travel + 9 * age * age,
+      Math.atan2(dy, dx), 3 + 8 * (1 - age), 1 - age * age);
+  }
   const P = s => { const A = (e.a0 + span * s) * D2R, rr = e.r - e.w * 0.35; return [e.x + Math.cos(A) * rr * e.dir, e.y - Math.sin(A) * rr * ry]; };
   const lv = u < 0.35 ? 3 : u < 0.7 ? 2 : 1;
   for (let i = 0; i < 3; i++) {
@@ -737,6 +838,23 @@ function rvSlash(o) { return Fx.kind('rvArc', Object.assign({ life: 0.3, ry: 0.9
 FX_KINDS.rvX = function (q, e, u, dt, t) {
   const s = e.s || 1, L = (14 + 24 * easeOut(Math.min(1, dt / 0.09))) * s, k = 1 - smooth(clamp((dt - 0.06) / Math.max(0.05, e.life - 0.06), 0, 1));
   if (k <= 0.02) return;
+  if (e.wheel) {
+    const r = 18 + 48 * easeOut(u / 0.6), phase = 1.8 * easeOut(u);
+    rvFinOrbit(q, e.x, e.y, r, 0.86, phase, 8, k);
+    for (let i = 0; i < 8; i++) {
+      const a = phase + i * TAU / 8;
+      rvFinBlade(q, e.x + r * Math.cos(a), e.y + 0.86 * r * Math.sin(a), a + 0.86, 29 * k, 3, k);
+    }
+  }
+  // The four ends of a heavy cross splinter past the beams.
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    for (let i = -1; i <= 1; i++) {
+      const angle = ((e.ang ?? 38) + i * 12) * D2R;
+      const dx = sx * Math.cos(angle), dy = sy * Math.sin(angle);
+      const r = L + s * (i ? 14 : 28) * easeOut(u / 0.65);
+      rvShard(q, e.x + dx * r, e.y + dy * r, Math.atan2(dy, dx), (i ? 9 : 16) * s * k, k);
+    }
+  }
   // the flash: a white-gold bloom in the first frames
   if (dt < 0.12) rvBloom(q, e.x, e.y, (18 * (1 - dt / 0.12) + 6) * s, 0.9 * (1 - dt / 0.12));
   // the star of rays round it, long and short, thrown out and pulled back as it cools
@@ -1053,7 +1171,7 @@ ART.rivalGC.actFx = function (V, a, t, due, dir) {
       const x = strike.x + dir * 22;
       Sfx.play('rvBoom', b.L - t);
       Fx.kind('rvBurst', { x, y: y + 1, t0: b.L, life: 0.9, seed: i });
-      Fx.kind('rvX', { x, y: y - 18, s: 1.1, ang: 40, floorY: y + 2, t0: b.L, life: 0.45, seed: 15 + i });          // (v0.89.1, plan 43)
+      Fx.kind('rvX', { x, y: y - 18, s: 1.1, ang: 40, wheel: a.id === 'rvWheel' || a.id === 'rvSun', floorY: y + 2, t0: b.L, life: 0.45, seed: 15 + i });
       Fx.kind('rvScar', { x, y: y + 1, w: 30, t0: b.L, life: 1.6, seed: 15 + i });
       Fx.ring({ x, y, t0: b.L, r0: 4, r1: 44, life: 0.4, tones: RV_TONES.slice(0, 3) });
       Fx.sparks({ x, y: y - 3, dx: 0, dy: -1, n: 16, speed: 150, t0: b.L, tones: RV_TONES });

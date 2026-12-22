@@ -4,6 +4,17 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="rival-and-sophie-boost-2026-12-22"></a>
+## Bigger effects for the Rival, Sophie and every sword cut (2026-12-22)
+
+Made by the user with Codex, 2026-12-21 and 22. The timing of every hit and press is unchanged.
+
+- **Sword cuts** (js/fx.js, drawSlashWake): a broken inner arc follows the blade, and chips leave the edge along the swing.
+- **Sophie** (js/magefx.js): a seal of her element round each rune she gets right, and one big shape at the hit: an ice bloom, linked lightning, water petals, golden plates, wings of wind. The user: "these look nicer".
+- **The Rival's attacks** (js/foes/rival.js, rival2-fx.js, rival3-fx.js): a fan of blades on Starfall Waltz, a wheel of blades on the Golden Wheel, a turning star on Heaven's Applause, a crown on Sundown, splinters off his dashes and landings.
+- **The clash:** both fighters lean into the locked swords and give ground.
+- **One Cut, won:** a longer pass, a cut right across the screen, a held moment under a red moon, then the scene splits along the cut. The user: "looking better yes more epic please".
+
 <a id="animation-check-2026-12-22"></a>
 ## Every animation looked at (2026-12-22)
 

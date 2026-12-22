@@ -184,7 +184,7 @@ const MageFx = {
     if (m.kind === 'cast' && !auto) {
       // every key: its rune thrown up off the book, and a chime
       const at = mageCrystalAt(V, a, T);
-      Fx.kind('rune', { x: at.x, y: at.y - 6, key: b.key && SPELL_KEYS.includes(b.key) ? b.key : b.input, g, t0: T, life: 0.5, tones, seed: b.i });
+      Fx.kind('rune', { x: at.x, y: at.y - 6, key: b.key && SPELL_KEYS.includes(b.key) ? b.key : b.input, g, t0: T, life: 0.5, tones, el: m.el, seed: b.i });
       Sfx.play(hit ? 'runeHit' : 'runeBad', 0, SPELL_KEYS.indexOf(b.input));
       // (2026-12-16) the element building with each key, over the chime (Tidemend, Stone Ward and Tailwind: in buildKey)
       if (hit && d.beat && (m.name === 'Frost Lance' || m.name === 'Storm Lattice')) Sfx.play(m.name === 'Frost Lance' ? 'mgFrostKey' : 'mgStormKey', 0, a.blows.filter(q => q.def.beat).indexOf(b));
@@ -210,6 +210,7 @@ const MageFx = {
     if (cast && el !== 1) V.num(a.target, null, 0, el > 1 ? 'WEAK!' : 'RESISTED', el > 1 ? 'weak' : 'resist', T + 0.05);
     if (d.bolt) {
       // a burst of cold light where the comet strikes
+      if (hit) Fx.kind('mageBreak', { x: c.x, y: c.y, el: 'wisp', r: d.bolt === 2 ? 28 : 15, life: 0.26, t0: T });
       // (v0.89.1, plan 43: the frost breaks on it; it was a round burst of rays)
       if (!hit) Fx.kind('wispBurst', { x: c.x, y: c.y, t0: T, life: 0.16, n: 4, r: 5, tones: MFX.ash, seed: b.i * 7 });
       else Fx.kind('wispFrost', { x: c.x + 2, y: c.y + [-5, 6, 0][d.from], a: [0.35, -0.4, 0][d.from], r: d.bolt === 2 ? 30 : 18, n: d.bolt === 2 ? 11 : 7, t0: T, life: d.bolt === 2 ? 0.75 : 0.5, seed: b.i * 7 });
@@ -225,6 +226,7 @@ const MageFx = {
       // the bigger the ice explosion should be")
       const k = mfxLanceHeld(V, a, T).g, fz = k <= 0;
       Sfx.play(fz ? 'runeBad' : 'mgLanceHit', 0, k);
+      if (!fz) Fx.kind('mageBreak', { x: c.x, y: c.y, el: 'frost', r: 17 + 34 * k, life: 0.46, t0: T });
       const F = MFX.frost, cols = [F[0], F[1], F[2], F[3], F[4], F[4]];
       Fx.kind('shards', { x: c.x, y: c.y, n: fz ? 6 : Math.round(8 + 20 * k), life: fz ? 0.45 : 0.7, t0: T, speed: fz ? 110 : 230, spread: 1.8, ang: -20, cols, floorY: ty + 4 });
       Fx.kind('iceField', { x: tx + 6, y: ty, n: fz ? 2 : Math.round(4 + 13 * k), w: fz ? 8 : 12 + 44 * k, h: fz ? 7 : 10 + 36 * k, t0: T + 0.02, life: fz ? 0.8 : 1.4, seed: (a.t0 * 100) | 0 });
@@ -240,6 +242,7 @@ const MageFx = {
       // (v0.15.2: as big as the net that was built, a fifth for each node; none built, it fizzles)
       const k = mfxShare(a, T), fz = k <= 0;
       Sfx.play(fz ? 'zap' : 'mgLatticeHit', 0, k);
+      if (!fz) Fx.kind('mageBreak', { x: tx, y: c.y, el: 'storm', r: 22 + 33 * k, life: 0.48, t0: T });
       const S = MFX.storm;
       Fx.kind('stormPillar', { x: tx, fy: ty, t0: T - 0.04, life: fz ? 0.4 : 0.7, k, fizzle: fz, seed: 11 });
       // (v0.89.0, plan 42: the storm sheet) the burst of violet out of the floor where it strikes, and the sparks left
@@ -326,6 +329,7 @@ const MageFx = {
   // short drizzle from just over them.
   mendLands(V, e) {
     const a = e.act, T = e.t, u = a.target, W = MFX.water, B = mfxBuilt(a, T), pool = (B[0] || 0) >= 1, cloud = (B[1] || 0) >= 1, k = mfxShare(a, T), fz = k <= 0;
+    if (!fz) Fx.kind('mageBlessing', { x: u.x, y: u.y, el: 'water', h: V.of(u).art.tall || 40, k, life: 0.68, t0: T + 0.28 });
     Sfx.play(cloud ? 'mgRain' : 'mgCrown', 0.02, fz ? 0.2 : k); if (cloud && pool) Sfx.play('mgCrown', 0.24, k); Sfx.play('mgHeal', 0.35, fz ? 0 : k);          // (2026-12-16)
     if (cloud) Fx.kind('rainColumn', { x: u.x, y: u.y, w: pool ? 20 : 15, n: pool ? 40 : 26, t0: T, life: 0.95, seed: 5, top: u.y - MFX_CLOUD + 10 });
     else if (pool) Fx.kind('waterSwirl', { x: u.x, y: u.y, t0: T, life: 0.6, seed: 5 });
@@ -348,6 +352,7 @@ const MageFx = {
     V.F.units.filter(u => u.side === 'hero' && !u.down).forEach((u, i) => {
       const T1 = T + i * 0.06;
       this.risen[u.id] = { B };
+      if (k > 0) Fx.kind('mageBlessing', { x: u.x, y: u.y, el: 'earth', h: V.of(u).art.tall || 40, k, life: 0.48, t0: T1 });
       if (B[2]) Fx.ring({ x: u.x, y: u.y - 10, t0: T1, r0: 26, r1: 34, ry: 0.24, life: 0.35, tones: [G[4], G[3], G[1]] });
       if (k <= 0) { Fx.dust({ x: u.x - 6, y: u.y, dir: -1, n: 2, t0: T1 }); Fx.dust({ x: u.x + 6, y: u.y, dir: 1, n: 2, t0: T1 }); }
       V.lights.push({ x: u.x, y: u.y - 16, r: 20 + 20 * k, col: MFX_LIT.earth, a: 0.06 + 0.12 * k, t0: T1, life: 0.4 });
@@ -374,6 +379,7 @@ const MageFx = {
   // gust)
   flickLands(V, e) {
     const a = e.act, T = e.t, u = a.target, tv = V.of(u), B = mfxBuilt(a, T), ring = (B[0] || 0) >= 1, curl = (B[1] || 0) >= 1, k = mfxShare(a, T);
+    if (curl || ring) Fx.kind('mageBlessing', { x: u.x, y: u.y, el: 'wind', h: curl ? (tv.art.tall || 40) + 8 : 16, k, life: 0.55, t0: T });
     Sfx.play('mgTornado', 0, curl ? k : ring ? 0.4 : 0);          // (2026-12-16: it had no sound of its own)
     if (curl) Fx.kind('tornado', { x: u.x, y: u.y, h: ((tv.art.tall || 40) + 18) * (ring ? 1 : 0.8), n: ring ? 10 : 6, s: ring ? 1 : 0.75, t0: T, life: ring ? 0.85 : 0.7, seed: 17 });
     // (v0.89.0, plan 42: the wind sheet's last row) its bands loosening and torn leaves drifting down after it
@@ -844,7 +850,126 @@ function mfxBolt(q, x0, y0, x1, y1, T, seed, w) {
   fxPx(q, Math.round(x0), Math.round(y0), T[4]);
 }
 
+// Tapered pixel ribbon along a quadratic curve. The two edges catch
+// different amounts of light, with a white seam down the middle.
+function mfxRibbon(q, T, x, y, cx, cy, ex, ey, width) {
+  const steps = Math.ceil(Math.hypot(cx - x, cy - y) + Math.hypot(ex - cx, ey - cy));
+  for (let i = 0; i < steps; i++) {
+    const t = i / steps, dx = lerp(cx - x, ex - cx, t), dy = lerp(cy - y, ey - cy, t);
+    const len = Math.hypot(dx, dy) || 1;
+    const px = lerp(lerp(x, cx, t), lerp(cx, ex, t), t);
+    const py = lerp(lerp(y, cy, t), lerp(cy, ey, t), t);
+    const w = Math.round(width * 4 * t * (1 - t));
+    for (let j = -w; j <= w; j++) {
+      fxPx(q, Math.round(px - j * dy / len), Math.round(py + j * dx / len),
+        T[j === 0 ? 4 : j === w ? 1 : j < 0 ? 3 : 2]);
+    }
+  }
+}
+
 Object.assign(FX_KINDS, {
+  // A short, bright contact followed by a hollow silhouette around the target.
+  mageBreak(q, e, u) {
+    const T = MFX[e.el], x = Math.round(e.x), y = Math.round(e.y);
+    const storm = e.el === 'storm', wisp = e.el === 'wisp';
+    const reach = e.r * (0.24 + 0.94 * easeOut(u / 0.55) + 0.12 * u);
+    const n = storm ? 8 : wisp ? 3 : 6;
+    mfxQuarter(q, 1 - smooth((u - 0.58) / 0.42));
+    for (let i = 0; i < n; i++) {
+      const a = TAU * i / n + (storm ? 0.38 : wisp ? u * 2.8 : -0.25);
+      const c = Math.cos(a), s = Math.sin(a);
+      const r = reach * (storm && i % 2 ? 0.78 : 1);
+      if (wisp) {
+        // Three curling comets peel off the last point of contact.
+        const start = r * smooth(u);
+        mfxRibbon(q, T, x + c * start, y + s * start,
+          x + (c + s) * r * 0.84, y + (s - c) * r * 0.84, x + c * r, y + s * r, 2 * (1 - u));
+        pfSpark(q, x + c * r, y + s * r, 3, 4, T);
+      } else if (storm) {
+        // The discharge forks, then jumps between the separated tips.
+        const frame = Math.floor(u * 8), b = a + TAU / n;
+        const X = Math.round(x + r * c), Y = Math.round(y + r * s);
+        const gap = smooth(u / 0.6) * 0.74;
+        // Charged nodes hold their position between jumps of the current.
+        if (u > 0.08) {
+          const size = i % 2 ? 3 : 5;
+          for (let j = -size; j <= size; j++) {
+            const w = size - Math.abs(j);
+            mfxRow(q, X - w, X + w, Y + j, T[1]);
+            if (w > 0) mfxRow(q, X - w + 1, X + w - 1, Y + j, T[2]);
+          }
+          pfSpark(q, X, Y, size + 3, size * 2, T);
+        }
+        mfxBolt(q, Math.round(x + gap * r * c), Math.round(y + gap * r * s), X, Y, T, i + 17 * frame, u < 0.4 ? 2 : 1);
+        if (u > 0.15 && (i + frame) % 2) {
+          const next = reach * (i % 2 ? 1 : 0.78);
+          mfxBolt(q, X, Y, Math.round(x + next * Math.cos(b)), Math.round(y + next * Math.sin(b)), T, i + frame, 1);
+        }
+      } else {
+        // A six-point frost bloom splits at the joints and sheds its tips.
+        const split = smooth((u - 0.32) / 0.68), root = r * smooth(u);
+        mfxCrystal(q, x + c * root, y + s * root, a, r - root, 13 * (1 - u), i, T, 0.2);
+        for (const side of [-1, 1]) {
+          const b = a + side * (0.98 + split * 0.6), joint = r * (0.51 + split * 0.38);
+          mfxCrystal(q, x + c * joint, y + s * joint, b, r * 0.43 * (1 - split), 6 * (1 - u), i, T);
+        }
+        if (u > 0.14) pfSpark(q, x + c * r, y + s * r, 4, 6, T);
+      }
+    }
+    if (u < 0.28) pfSpark(q, x, y, Math.round(reach * (1 - u / 0.28)), Math.round(7 * (1 - u / 0.28)), T);
+    q.globalAlpha = 1;
+  },
+
+  // Two fronts climb the sides of the recipient, leaving the face clear.
+  mageBlessing(q, e, u) {
+    const stone = e.el === 'earth', wind = e.el === 'wind';
+    const T = stone ? MFX.light : MFX[e.el], w = 12 + 9 * e.k;
+    const head = Math.min(1, u / 0.68), tail = smooth((u - 0.24) / 0.76);
+    mfxQuarter(q, 1 - smooth((u - 0.7) / 0.3));
+    for (const side of [-1, 1]) {
+      const open = easeOut(u / 0.44), lift = e.h * smooth(u) * 0.32;
+      if (wind) {
+        // Swept flight feathers fan upward with the vortex.
+        for (let i = 0; i < 3; i++) {
+          const dx = side * w, y = e.y - e.h * 0.32 - lift + 5 * i;
+          mfxRibbon(q, T, e.x + dx * 0.62, y, e.x + dx * 1.65, y + 2,
+            e.x + dx * (0.8 + open * (1.65 - i * 0.35)), y - open * (24 - i * 6), 3 * (1 - tail));
+        }
+      } else if (stone) {
+        // Lock overlapping golden plates into a pointed shield.
+        for (let i = 0; i < 3; i++) {
+          const dx = side * w * (1.4 - open * 0.32), y = e.y - 6 - i * 10 - lift * 0.4;
+          mfxRibbon(q, T, e.x + dx * 0.54, y + 4, e.x + dx * 1.3, y,
+            e.x + dx, y - 15 * open, 4 * (1 - tail));
+        }
+      } else {
+        // A pair of cupped water petals lift free of the pool.
+        for (let i = 0; i < 2; i++) {
+          const dx = side * w * (1.7 - i * 0.48), y = e.y - lift;
+          const ex = e.x + dx * open, ey = y - (17 + i * 17) * open;
+          mfxRibbon(q, T, e.x, y, ex, y + 6, ex, ey, 4 * (1 - tail));
+          mfxBit(q, 'water', ex, ey - 6 * u, 0, 1.2, i, 0);
+        }
+      }
+      let last;
+      for (let j = 0; j <= 32; j++) {
+        const t = lerp(tail, head, j / 32);
+        const bend = stone ? Math.min(1, 0.35 + 4 * t, 5 * (1 - t)) :
+          wind ? 0.9 + 0.25 * Math.sin(10 * t) : 0.62 + 0.5 * Math.sin(Math.PI * t);
+        const x = Math.round(e.x + side * w * bend), y = Math.round(e.y - (e.h + 4) * t);
+        if (last) {
+          fxLine(q, last.x + side, last.y, x + side, y, T[1]);
+          fxLine(q, last.x, last.y, x, y, T[j > 26 ? 4 : j > 12 ? 3 : 2]);
+        }
+        if (j === 32) pfSpark(q, x, y, 3, 5, T);
+        else if (j % 10 === 4 && u > 0.1 && u < 0.85)
+          mfxBit(q, e.el, x + side * 4, y, -1.57, 0.8, j, Math.floor(u * 10));
+        last = { x, y };
+      }
+    }
+    q.globalAlpha = 1;
+  },
+
   // ice growing on the crystal: chips drawn in from round it, freezing into a spike that lengthens
   iceForm(q, e, u, dt, t) {
     const at = e.fixed || mageCrystalAt(e.V, e.act, t), T = MFX.frost, L = Math.round(3 + 9 * u);
@@ -889,6 +1014,7 @@ Object.assign(FX_KINDS, {
     const art = RUNE_ART[e.key] || RUNE_ART[SPELL_KEYS[(e.seed || 0) % 8]], ok = e.g === 'clean' || e.g === 'good', T = ok ? e.tones : MFX.ash;
     if (!art) return;
     const lift = Math.round(easeOut(Math.min(1, dt / 0.3)) * 8), x0 = Math.round(e.x - 3), y0 = Math.round(e.y - 3 - lift);
+    if (ok && MFX_ELS.includes(e.el)) mfxRuneSeal(q, e, x0 + 3, y0 + 3, u);
     mfxQuarter(q, u < 0.5 ? 1 : 1 - (u - 0.5) * 2);
     art.forEach((row, j) => { for (let i = 0; i < 7; i++) {
       if (row[i] !== '#') continue;
@@ -1594,6 +1720,40 @@ function mfxBud(q, x, y, s, f) {
 }
 // One bit of an element, going along at angle a (s: its size; i: which; f: a frame count): a splinter of ice, a fork of
 // static, a drop, a stone, a leaf.
+// Leave the middle clear for the seven-pixel rune. Each spoke carries
+// the same elemental piece the player will see again in Spiral Weave.
+function mfxRuneSeal(q, e, x, y, u) {
+  const clean = e.g === 'clean', el = e.el, T = e.tones;
+  const k = u / (clean ? 0.8 : 0.58);
+  if (k >= 1) return;
+  const n = { frost: 6, storm: 3, earth: 4, water: 4, wind: 3 }[el];
+  const bloom = easeOut(k / 0.46), r = 7 + bloom * (clean ? 5 : 3);
+  const spin = el === 'wind' ? 3 * k : el === 'water' ? -1.4 * k :
+    el === 'earth' ? Math.PI / 4 : el === 'storm' ? 0.25 * Math.floor(k * 6) : 0.35 * bloom;
+  const frame = Math.floor(k * 8), fade = 1 - smooth((k - 0.42) / 0.58);
+  mfxQuarter(q, fade * (clean ? 1 : 0.75));
+  for (let i = 0; i < n; i++) {
+    const a = spin + TAU * i / n - Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+    const radius = r + (el === 'water' ? 1.5 * Math.sin(9 * k + i * 3) : 0);
+    const px = x + radius * c, py = y + radius * s;
+    if (clean) {
+      // Cut corners for stone and ice, curved wakes for air and water.
+      for (let j = 1; j <= 14; j++) {
+        const t = j / 20, b = a + TAU / n;
+        let dx = Math.cos(a + t * TAU / n), dy = Math.sin(a + t * TAU / n);
+        if (el === 'earth' || el === 'frost') {
+          dx = lerp(c, Math.cos(b), t);
+          dy = lerp(s, Math.sin(b), t);
+        }
+        const d = el === 'storm' ? r + 3 * (hash2(i, j >> 1, frame) - 0.5) : r;
+        fxPx(q, Math.round(x + dx * d), Math.round(y + dy * d), T[j < 5 ? 3 : 2]);
+      }
+    }
+    const size = (clean ? 0.78 : 0.55) * (0.65 + 0.35 * bloom);
+    mfxBit(q, el, px, py, el === 'frost' ? a : a + Math.PI / 2, size, i, frame);
+  }
+}
+
 function mfxBit(q, el, x, y, a, s, i, f) {
   const T = mfxTones(el), ca = Math.cos(a), sa = Math.sin(a);
   if (el === 'frost') mfxCrystal(q, x - ca * 4.5 * s, y - sa * 4.5 * s, a, 9 * s, 4 * s, i, T, 0.2);

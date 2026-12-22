@@ -497,6 +497,13 @@ FX_KINDS.rv2StarEdge = function (q, e, u, dt, t) {
 FX_KINDS.rv2StarFull = function (q, e, u, dt, t) {
   if (dt > e.pull + 0.1) return;
   const k = dt > e.pull ? 1 - (dt - e.pull) / 0.1 : Math.min(1, dt / 0.25), n = 64, drawn = Math.min(1, dt / 0.3) * n;
+  // The eight sword strokes wind up like a clock and collapse into the bolt.
+  const turn = dt * 1.5, r = (e.R + 16) * (1 - smooth((dt - e.pull) / 0.1));
+  rvFinOrbit(q, e.cx, e.cy, r, 1, turn, 8, k);
+  for (let i = 0; i < 8; i++) {
+    const a = turn + i * TAU / 8, length = (i % 2 ? 12 : 23) * k;
+    rvFinBlade(q, e.cx + Math.cos(a) * (r + length), e.cy + Math.sin(a) * (r + length), a, length, 3, k);
+  }
   for (let i = 0; i < drawn; i++) {
     const a = i / n * TAU - Math.PI / 2, x = Math.round(e.cx + Math.cos(a) * (e.R + 5)), y = Math.round(e.cy + Math.sin(a) * (e.R + 5));
     q.globalAlpha = k * (i % 2 ? 0.55 : 0.85); q.fillStyle = i > drawn - 3 ? '#ffffff' : RV_EL[3]; q.fillRect(x, y, 1, 1);
@@ -538,6 +545,14 @@ FX_KINDS.rv2Wide = function (q, e, u, dt, t) {
   const ct = e.act && e.act.rv2caught ? e.act.rv2caughtT - e.t0 : null;
   const k = (1 - smooth(Math.max(0, (dt - 0.12) / (e.life - 0.12)))) * (ct != null ? 1 - clamp((dt - ct - 0.04) / 0.08, 0, 1) : 1), tq = Math.floor(t * 30), w = Math.round(e.w * (dt < 0.05 ? dt / 0.05 : 1) * (0.5 + 0.5 * k));
   if (k <= 0.03) return;
+  // Rings travel down the lightning channel and spread at the ground.
+  for (let i = 0; i < 3; i++) {
+    const age = (dt - i * 0.085) / 0.44;
+    if (age < 0 || age > 1) continue;
+    const fall = easeOut(age / 0.72);
+    rvFinOrbit(q, e.x, e.y - 170 * (1 - fall) - 6, 20 + 58 * age * age,
+      0.26, age * 2 + i, 6, k * (1 - smooth((age - 0.66) / 0.34)));
+  }
   for (let x = -w - 3; x <= w + 3; x++) { const z = Math.abs(x) / (w + 3); q.globalAlpha = k * (z > 0.85 ? 0.35 : z > 0.6 ? 0.7 : 1); q.fillStyle = z < 0.4 ? '#ffffff' : z < 0.7 ? RV_EL[3] : RV_EL[2]; q.fillRect(Math.round(e.x + x), e.y - 320, 1, 320); }
   q.globalAlpha = 1;
   for (const sd of [-1, 1]) trBoltDraw(q, e.x + sd * (w + 2), e.y - 260, e.x + sd * (w + 4), e.y, 2700 + sd + (tq >> 1), trLvl(dt, e.life), 1, { forks: 0.5, floorY: e.y + 2, pal: RV_EL });

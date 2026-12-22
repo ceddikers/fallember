@@ -119,11 +119,43 @@ function drawStreak(q, e, u) {
 
 const fxPx = (q, x, y, c) => { q.fillStyle = c; q.fillRect(x, y, 1, 1); };
 
+// A broken inner arc follows the blade. Chips leave the outer edge on
+// tangents at the instant the sweep reaches them (inverse cubic ease-out).
+function drawSlashWake(q, e, u, head, tail) {
+  const span = (e.a1 - e.a0) * Math.PI / 180, start = e.a0 * Math.PI / 180;
+  const r = e.r - e.w - 2, count = Math.min(12, Math.ceil(e.r * Math.abs(span) / 14));
+  const steps = Math.ceil(r * Math.abs(span) * 1.5);
+  for (let j = Math.ceil(tail * steps); j < head * steps; j++) {
+    const s = j / steps, k = (s - tail) / (head - tail);
+    if (k < 0.09 || (k > 0.26 && k < 0.33) || k > 0.76) continue;
+    const a = start + s * span, radius = r + 3 * k;
+    const x = Math.round(e.x + e.dir * radius * Math.cos(a));
+    const y = Math.round(e.y - e.ry * radius * Math.sin(a));
+    if (u < 0.48 || bayer(x, y) > (u - 0.48) * 2.5)
+      fxPx(q, x, y, e.tones[k > 0.5 && u < 0.45 ? 1 : 2]);
+  }
+  for (let i = 0; i < count; i++) {
+    const s = (i + hash2(i, e.seed, 21)) / count;
+    const age = (u - 0.3 * (1 - Math.cbrt(1 - s))) / (0.4 + 0.36 * hash2(i, e.seed, 22));
+    if (age <= 0 || age >= 1) continue;
+    const a = start + s * span, c = Math.cos(a), h = Math.sin(a);
+    const travel = e.r * (0.22 + 0.31 * hash2(i, e.seed, 23));
+    const d = travel * (2 - age) * age, len = Math.min(d, 5 * (1 - age) ** 2);
+    const dx = -e.dir * h * Math.sign(span), dy = -e.ry * c * Math.sign(span);
+    const x = e.x + e.dir * c * (e.r + 2) + dx * d;
+    const y = e.y - e.ry * h * (e.r + 2) + dy * d + 5 * age * age;
+    fxLine(q, Math.round(x - dx * len), Math.round(y - dy * len), Math.round(x), Math.round(y), e.tones[age < 0.35 ? 1 : 2]);
+    if (age < 0.7) fxPx(q, Math.round(x), Math.round(y), e.tones[age < 0.28 ? 0 : 1]);
+  }
+}
+
 function drawSlash(q, e, u) {
   const span = e.a1 - e.a0, R = e.r, W = e.w * (1 - 0.45 * u);
   // the leading end sweeps across in the first third; the trailing end follows it
   const head = easeOut(u / 0.3), tail = smooth((u - 0.22) / 0.78);
   if (head <= tail) return;
+  if (e.type === 'slash' && R >= 20 && e.w >= 4 && R > e.w + 5)
+    drawSlashWake(q, e, u, head, tail);
   const cx = Math.round(e.x), cy = Math.round(e.y), fade = u > 0.78 ? 2 : u > 0.56 ? 1 : 0;
   for (let y = -R - 1; y <= R + 1; y++) {
     for (let x = -R - 1; x <= R + 1; x++) {

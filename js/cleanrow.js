@@ -40,6 +40,7 @@ const CleanRow = {
   see(F) {
     const s = F.streak || 0;
     if (F !== this.F) { this.F = F; this.n = s; this.gone = null; this.t0 = -9; this.best = null; }
+    if (F.over && !F.recorded) { F.recorded = true; if (typeof Trophies !== 'undefined') Trophies.record(F); }
     if (s > this.n) { if (s >= 2) this.ring(s, 0); this.t0 = App.wall; this.gone = null; this.record(F, s); }
     else if (s < this.n && this.n >= this.FROM) this.gone = { n: this.n, t0: App.wall };
     this.n = s;

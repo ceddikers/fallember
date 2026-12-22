@@ -388,7 +388,7 @@ function sgDissolve(k, tint, seed) {
 // ---------------------------------------------------------------- the art
 ART.stag = {
   rest: 'idle', facing: 'left', poses: SG_POSES,
-  hitY: 52, hitX: 30, front: 30, wide: 70, face: { x: -30, y: -65, size: 30 }, mass: 2,
+  hitY: 52, hitX: 30, front: 30, wide: 70, face: { x: -33, y: -61, size: 28 }, mass: 2,
   stride: 28, stepSfx: 'sgHoof',
   shoulder: p => ({ x: -14, y: -Math.round(44 - (p.crouch || 0)) }),
   // struck: the head thrown up and back, the forelegs leaving the floor, ears flat, the flag up; a blow from above

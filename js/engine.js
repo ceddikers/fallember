@@ -2097,7 +2097,7 @@ function fightResolve(F, a, b) {
   // the other enemies a sweeping blow struck: hurt, and their own gauges filled (by their own weaknesses)
   for (const s of splash) {
     fightHurt(F, s.unit, s.dmg);
-    F.stats.dealt += s.dmg; F.stats.best = Math.max(F.stats.best, s.dmg);
+    F.stats.dealt += s.dmg; if (s.dmg > F.stats.best) { F.stats.best = s.dmg; F.stats.bestBy = [a.actor.kind, a.id]; }
     const o = s.unit, k = (cast ? (inTime ? b.def.wt * timing / DMG_MULT.clean : 0) : g === 'clean' ? b.def.wt : g === 'good' ? b.def.wt * STAG_GOOD : 0) * (fightElement(o, b.def, m) > 1 ? 2 : 1) * cylOpen(o, CYL_STAG);
     if (k && o.stagMax && !o.broken && !o.down) {
       o.stag = Math.min(o.stagMax, o.stag + k * M.stagMul * STAG_TAKE);
@@ -2107,7 +2107,7 @@ function fightResolve(F, a, b) {
   if (!auto) F.stats[g]++;
   // the fight's tally, for the summary after it (nothing reads these during the fight)
   const S = F.stats;
-  if (attacking) { S.dealt += dmg; S.best = Math.max(S.best, dmg); }
+  if (attacking) { S.dealt += dmg; if (dmg > S.best) { S.best = dmg; S.bestBy = [a.actor.kind, a.id]; } }
   else { S.taken += dmg; if (g === 'clean' && b.key === 'act') { S.perfect++; fightKindleGain(F, a.target, KINDLE_GUARD); } if (b.key === 'dodge' && (g === 'clean' || g === 'good')) S.dodges++; }
   if (counter) { S.counters++; S.dealt += counter; S.best = Math.max(S.best, counter); }
   if (crit) S.crits++;

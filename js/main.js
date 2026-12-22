@@ -559,18 +559,20 @@ function drawHud(t) {
     const a = F.act, q = a ? F.t - a.t0 : 9;
     // (2026-12-10) a fighter who shouts his moves (the rival: move.call) already says the name, so the plate keeps only the
     // line; when he lies (duel 2: a.rv2call.lie), the line is the move he called, so the plate lies with him
+    // (2026-12-23) in the master's lessons his card is where the plate goes, and it hid the first enemy move a player ever sees: beside the card there
+    const les = typeof Tutorial !== 'undefined' && Tutorial.on(), MX = les ? 482 : AW / 2;
     const lie = a && a.rv2call && a.rv2call.lie, called = a && typeof a.move.call === 'string';
     const tell = a && a.actor.side === 'enemy' && Settings.foeTells !== false && typeof foeTell === 'function' ? foeTell(a, lie || a.id) : null, hold = tell ? 2.3 : 1.5;
     if (a && a.actor.side === 'enemy' && !a.move.banner && !a.move.noName && a.move.name && (tell || !called) && q < hold && !F.over && cutK <= 0) {
-      const boss = KITS[a.actor.kind].boss || KITS[a.actor.kind].topBar, y = (boss || F.rv3 ? 84 : 60) + offTop, al = Math.min(1, Math.floor(q / 0.12 * 3) / 3, q > hold - 0.2 ? Math.ceil((hold - q) / 0.2 * 3) / 3 : 1);
+      const boss = KITS[a.actor.kind].boss || KITS[a.actor.kind].topBar, y = (boss || F.rv3 || les ? 84 : 60) + offTop, al = Math.min(1, Math.floor(q / 0.12 * 3) / 3, q > hold - 0.2 ? Math.ceil((hold - q) / 0.2 * 3) / 3 : 1);
       const txt = called && tell ? '' : a.move.name.toUpperCase(), lines = tell ? uiWrapLines(tell, 330) : [];
       const w = Math.max(txt ? uiTextW(txt, { track: 1 }) : 0, ...lines.map(l => uiTextW(l))) + 18, h = (txt ? 13 : 2) + lines.length * 11, ly = txt ? y + 11 : y;
       G.save(); G.globalAlpha = al;
-      if (typeof UI2 !== 'undefined') { const sx = Math.round(AW / 2 - w / 2) - 10; slab(G, sx + 4, y - 7, w + 20, h + 2, 8, HY.hot[4]); slab(G, sx, y - 11, w + 20, h + 2, 8, 'rgba(18,13,14,0.94)'); uiBox(sx + 8, y - 11, w + 10, 1, '#e8503a'); }          // (plan 40) a struck slab, red-hot under it
-      else { uiBox(Math.round(AW / 2 - w / 2), y - 9, w, h, 'rgba(10,6,7,0.78)');
-      uiBox(Math.round(AW / 2 - w / 2), y - 10, w, 1, '#e8503a'); }
-      if (txt) uiText(txt, AW / 2, y, { color: '#ffd8c8', edge: 'line', align: 'center', track: 1 });
-      lines.forEach((l, i) => uiText(l, AW / 2, ly + i * 11, { color: '#f4e6cc', edge: 'line', align: 'center' }));
+      if (typeof UI2 !== 'undefined') { const sx = Math.round(MX - w / 2) - 10; slab(G, sx + 4, y - 7, w + 20, h + 2, 8, HY.hot[4]); slab(G, sx, y - 11, w + 20, h + 2, 8, 'rgba(18,13,14,0.94)'); uiBox(sx + 8, y - 11, w + 10, 1, '#e8503a'); }          // (plan 40) a struck slab, red-hot under it
+      else { uiBox(Math.round(MX - w / 2), y - 9, w, h, 'rgba(10,6,7,0.78)');
+      uiBox(Math.round(MX - w / 2), y - 10, w, 1, '#e8503a'); }
+      if (txt) uiText(txt, MX, y, { color: '#ffd8c8', edge: 'line', align: 'center', track: 1 });
+      lines.forEach((l, i) => uiText(l, MX, ly + i * 11, { color: '#f4e6cc', edge: 'line', align: 'center' }));
       G.restore();
     }
   }

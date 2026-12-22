@@ -129,3 +129,5 @@ function artsToggle(kind, id) {
   applyArts(); Bank.save();
   return true;
 }
+// (polish, 2026-12-23) what a move costs, in the words of the action menu. Celestia's heals said "0 FOCUS" everywhere but in a fight: they cost Resonance
+const moveCostTag = M => (M.ult ? 'ULTIMATE' : M.cost ? M.cost + ' FOCUS' : M.resCost ? M.resCost + ' RESONANCE' : 'FREE');

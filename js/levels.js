@@ -870,7 +870,7 @@ const LevelShow = {
     popWord(g, nm, X + 26, 122 + Math.round((48 - 12 * n) / 2), n, a - 0.1, '#ffffff', HOT[1], { outline: INK });
     const L = uiWrapLines(M.hint || '', W - 50), N = M.note ? uiWrapLines(M.note, W - 50) : [];
     g.save(); g.globalAlpha *= ease(a - 0.12, 0.2); r2Panel(g, X + 6, 178, W - 14, 38 + (L.length + N.length) * 11, { lean: 10 });
-    uiText(M.ult ? 'ULTIMATE' : M.cost + ' FOCUS', X + 24, 195, { color: HOT[1], track: 1 }); if (scaleStat(M)) uiText('SCALES WITH ' + scaleStat(M), X + W - 28, 195, { color: HY.dim, track: 1, align: 'right' });
+    uiText(moveCostTag(M), X + 24, 195, { color: HOT[1], track: 1 }); if (scaleStat(M)) uiText('SCALES WITH ' + scaleStat(M), X + W - 28, 195, { color: HY.dim, track: 1, align: 'right' });
     let y = 210; for (const [T, c] of [[L, CREAM], [N, HY.gold]]) for (const s of T) { uiText(s, X + 24, y, { color: c }); y += 11; }
     g.restore();
   },
@@ -894,7 +894,7 @@ const LevelShow = {
   // the same when their skills are full: the new one above, those they carry under it, and what the lit one does
   drawSwap(g, M, a, out) {
     const G = this.geo(), S = this.swap, k = uiMotion() ? back(a, 0.26) : 1, dx = Math.round((1 - k) * 340 + ease(out, 1) * 360), X = G.X - 14 + dx, W = 320, nm = M.name.toUpperCase(), n = lettersOf(nm, FONT_E, 1).w * 3 > W - 54 ? 2 : 3;
-    uiText('NEW SKILL', X + 20, 103, { color: HOT[1], track: 3, edge: 'line' }); uiText((scaleStat(M) ? 'SCALES WITH ' + scaleStat(M) + '   ' : '') + M.cost + ' FOCUS', X + W - 8, 103, { color: HOT[1], track: 1, align: 'right', edge: 'line' });
+    uiText('NEW SKILL', X + 20, 103, { color: HOT[1], track: 3, edge: 'line' }); uiText((scaleStat(M) ? 'SCALES WITH ' + scaleStat(M) + '   ' : '') + moveCostTag(M), X + W - 8, 103, { color: HOT[1], track: 1, align: 'right', edge: 'line' });
     slab(g, X + 5, 111, W, 36, 11, '#05040a', 14); blade(g, X, 107, W, 36, 11, 14, steel);
     if (a < 0.3) { g.save(); g.globalAlpha *= 1 - a / 0.3; slab(g, X, 107, W, 36, 11, '#ffffff', 14); g.restore(); }
     popWord(g, nm, X + 24, 107 + Math.round((36 - 12 * n) / 2), n, a - 0.1, '#ffffff', HOT[1], { outline: INK });
@@ -909,7 +909,7 @@ const LevelShow = {
       if (on) r2Blade(g, x - 2, b.y - 1, b.w + 4, b.h + 2, App.wall - this.selT, { lean: 5, tip: 6, mark: false });
       else if (now) { slab(g, x + 2, b.y + 2, b.w, b.h, 5, '#05040a'); blade(g, x, b.y, b.w, b.h, 5, 5, steel); }
       else { slab(g, x, b.y, b.w, b.h, 5, '#1c1416'); g.fillStyle = HOT[b.id ? 2 : 4]; g.fillRect(x + 5, b.y + 4, 2, b.h - 8); }
-      uiText(m ? m.name : 'Not now', x + 14, b.y + 11, { color: on || now ? '#ffffff' : CREAM }); if (m) uiText(m.cost + ' FOCUS', x + b.w - 8, b.y + 11, { color: on || now ? HOT[0] : HY.dim, align: 'right', track: 1 });
+      uiText(m ? m.name : 'Not now', x + 14, b.y + 11, { color: on || now ? '#ffffff' : CREAM }); if (m) uiText(moveCostTag(m), x + b.w - 8, b.y + 11, { color: on || now ? HOT[0] : HY.dim, align: 'right', track: 1 });
       if (gone) { if (sq > 0.2 && sq < 0.38) { g.save(); g.globalAlpha *= 1 - (sq - 0.2) / 0.18; slab(g, x - 2, b.y - 1, b.w + 4, b.h + 2, 5, '#ffffff'); g.restore(); } lvSlash(g, x + b.w / 2, b.y + 8, 100, sq, 0.16, 0.26); }
     });
     // what the lit one does, so the two can be compared

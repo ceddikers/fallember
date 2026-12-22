@@ -667,7 +667,7 @@ const Town = {
       } else if (M) {
         const A = ARTS[r.who], L = artsOf(r.who);
         head(M.name.toUpperCase());
-        uiText(M.ult ? 'ultimate' : M.cost + ' focus', x + tw, y - 13, { color: HY.dim, align: 'right' });
+        uiText(moveCostTag(M).toLowerCase(), x + tw, y - 13, { color: HY.dim, align: 'right' });
         y = uiWrap(M.hint || '', x, y, tw, { color: HY.body }) + 4;
         if (M.note) y = uiWrap(M.note, x, y, tw, { color: HY.gold }) + 4;
         for (const e of echoLines(M)) for (const l of uiWrapLines(e.s, tw)) { uiTextTint(l, x, y, { color: HY.cream }); y += 11; }

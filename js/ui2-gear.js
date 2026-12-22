@@ -432,8 +432,8 @@ const G2 = {
   // the skills tab: NOT EQUIPPED on the left, EQUIPPED on the right, and the chosen one in full underneath
   skills(T, who, x, y, open, TH) {
     const g = UI.g, [Lc, Rc] = this.cols(who), A = ARTS[who], W = 196, gap = 3, D = this.drag;
-    const head = (s, hx, n) => { TK.head(s, hx, y + 6); if (n) uiText(n, hx + W, y + 6, { color: HY.dim, align: 'right' }); };
-    head('NOT EQUIPPED', x, Lc.length ? '' : 'none');
+    const head = (s, hx, n) => { TK.head(s, hx, y + 6); if (n) uiText(n, hx + W - (hx === x + 8 ? 8 : 0), y + 6, { color: HY.dim, align: 'right' }); };
+    head('NOT EQUIPPED', x + 8, Lc.length ? '' : 'none');
     head('EQUIPPED', x + W + 20, artsOf(who).skills.length + ' / ' + A.max + ' skills');
     const top = y + 14, bot = 238;
     // the columns' areas (dropping a skill on one moves it there)
@@ -450,7 +450,7 @@ const G2 = {
         const k = back(open - 0.035 * i - col * 0.05, 0.22), rx = cx + Math.round((1 - k) * (col ? 40 : -40)), lean = 6 * TH.lean;
         const key = 'art:' + e.id, fl = UIA.now() - (this.flashes[key] || -9), lifted = D && D.moved && D.from === col && D.i === i;
         if (col === 1 && e.slot === 'ult') uiText('ULTIMATE', cx, ry - 3, { color: HOT[2], track: 2 });
-        if (col === 0 && e.ult && !(C[i - 1] || {}).ult) uiText('ULTIMATES', cx, ry - 3, { color: HOT[2], track: 2 });
+        if (col === 0 && e.ult && !(C[i - 1] || {}).ult) uiText('ULTIMATES', cx + 8, ry - 3, { color: HOT[2], track: 2 });
         if (!e.id) {          // an empty slot: an outline waiting for a skill
           g.fillStyle = on ? HOT[2] : '#3a2a2c';
           for (let q = 0; q < W; q += 4) { g.fillRect(rx + q, ry, 2, 1); g.fillRect(rx + q, ry + rh - 1, 2, 1); }
@@ -462,7 +462,7 @@ const G2 = {
           if (fl < 0.4) { g.save(); g.globalAlpha = 1 - fl / 0.4; slab(g, rx, ry, W + 8, rh, lean, HOT[0]); g.restore(); }
           const M = MOVES[e.id], tx = rx + 12 + Math.max(0, lean), mid = ry + Math.round(rh / 2) + 4;
           uiText(M.name, tx, mid, { color: on ? '#ffffff' : e.ult ? '#ffd08a' : col ? CREAM : HY.body });
-          const tag = M.ult ? 'ULTIMATE' : M.cost + ' FOCUS';
+          const tag = moveCostTag(M);
           uiText(tag, rx + W - 6, mid, { color: on ? HOT[0] : HY.dim, align: 'right', track: 1 });
           // (plan 58) Simon's: whether it builds Marks or spends them, in its own colour, before the cost
           const ro = M.who === 'duelist' && !M.ult ? markRole(M) : '', rw = ro ? { build: 'BUILDS', spend: 'SPENDS', both: 'BOTH' }[ro] : '';
@@ -494,7 +494,7 @@ const G2 = {
     if (sel && sel.id) {
       const M = MOVES[sel.id];
       txt(g, M.name.toUpperCase(), x + 18, by + 8, 2, CREAM, { outline: INK });
-      uiText(M.ult ? 'ULTIMATE' : M.cost + ' FOCUS', x + bw - 16, by + 16, { color: HOT[1], align: 'right', track: 1 }); if (scaleStat(M)) uiText('SCALES WITH ' + scaleStat(M), x + bw - 16, by + 28, { color: HY.dim, align: 'right', track: 1 });
+      uiText(moveCostTag(M), x + bw - 16, by + 16, { color: HOT[1], align: 'right', track: 1 }); if (scaleStat(M)) uiText('SCALES WITH ' + scaleStat(M), x + bw - 16, by + 28, { color: HY.dim, align: 'right', track: 1 });
       let ty = by + 40;
       const ml = M.who === 'duelist' && !M.ult ? markWord(M) : '';          // (plan 58) builder or spender, beside the name
       if (ml) uiText(ml, x + 18 + bigText(M.name.toUpperCase(), 2, CREAM, { outline: INK }).tw + 16, by + 22, { color: MARK_ROLE_COL[markRole(M)], track: 1 });

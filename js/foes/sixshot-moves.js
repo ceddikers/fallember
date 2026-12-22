@@ -172,7 +172,7 @@ function sixAi(F, u) {
 }
 KITS.sixshot = { name: 'Six-Shot', art: 'sixshot', bossy: true, rounds: sxRounds,
   // (step 14: node tools/area2bal.js 120 six-shot; tools/humanrun.html?fight=sixshot&lv=10&party=mage,duelist&bench=archer,healer)
-  hp: 10500, stats: { str: 50, mag: 14, def: 18, res: 18, spd: 40, eva: 0 }, stagger: 50, weak: [], resist: [],
+  hp: 20500, stats: { str: 78, mag: 22, def: 18, res: 18, spd: 57, eva: 0 }, stagger: 50, weak: [], resist: [],
   moves: ['sxOne', 'sxTwo', 'sxThree', 'sxSmoke', 'sxBlank', 'sxShave', 'sxTail', 'sxCoins', 'sxReload'], ai: sixAi,
   // dazed with the cylinder open: he fumbles, and half the rounds are on the floor
   onBroken(F, u) {

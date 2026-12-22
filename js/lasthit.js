@@ -12,7 +12,7 @@ const LastHit = {
   TIER: [{ hold: 0.02, rate: 0.16, out: 0.05, len: 0.2, dark: 0, zoom: 0.03 }, { hold: 0.05, rate: 0.13, out: 0.12, len: 0.6, dark: 0.4, zoom: 0.1 }, { hold: 0.095, rate: 0.12, out: 0.18, len: 1.05, dark: 0.66, zoom: 0.2 }],
   // the line of the blow, by who strikes it: his rising cut, his fencer's steep one, her light from above, her arrow's flat line
   ANGLE: { hero: -0.52, duelist: 1.02, mage: 1.46, archer: 0.05, healer: 1.62 },
-  tierOf(F) { const E = F.units.filter(u => u.side === 'enemy'); return E.some(u => KITS[u.kind] && (KITS[u.kind].boss || KITS[u.kind].topBar) || typeof ROAD_BOSS !== 'undefined' && ROAD_BOSS[u.kind]) ? 2 : E.some(u => ELITE_KIND[u.kind]) ? 1 : 0; },
+  tierOf(F) { const E = F.units.filter(u => u.side === 'enemy'); return E.some(u => KITS[u.kind] && (KITS[u.kind].boss || KITS[u.kind].topBar) || typeof ROAD_BOSS !== 'undefined' && ROAD_BOSS[u.kind] || KITS[u.kind] && foeRank(u.kind, App.yardKind || App.runKind || '') > 1) ? 2 : E.some(u => ELITE_KIND[u.kind]) ? 1 : 0; },
   watch(V, t) {
     const F = V.F; if (!F || this.F === F || F.living('enemy').length || !F.units.some(u => u.side === 'enemy')) return;
     this.F = F; this.on = null; const a = F.act || F.lastAct, m = a && a.move;

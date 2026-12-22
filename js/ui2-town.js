@@ -201,8 +201,8 @@ function townRow(T, m, r, x, y, w, h, on) {
     uiText(r.label, tx, y + 11, { color: on ? '#ffffff' : HY.cream });
     uiText('area ' + Math.ceil(r.rematch.act / 3) + '  ·  ' + (r.rematch.road ? 'optional boss' : r.rematch.kind), R, y + 11, { color: r.rematch.road ? HY.gold : on ? HY.cream : HY.dim, align: 'right' });
   } else if (r.kind) {
-    uiText(r.met ? KITS[r.kind].name : '? ? ?', tx, y + 11, { color: !r.met ? HY.faint : on ? '#ffffff' : HY.cream });
-    uiText(r.met ? (ELITE_KIND[r.kind] ? 'elite  ·  ' : KITS[r.kind].boss || ROAD_BOSS[r.kind] ? 'boss  ·  ' : '') + 'beaten ' + r.met.felled : 'not met', R, y + 11, { color: r.met ? (on ? HY.cream : HY.dim) : HY.faint, align: 'right' });
+    uiText(r.met ? foeLabel(r.kind) : '? ? ?', tx, y + 11, { color: !r.met ? HY.faint : on ? '#ffffff' : HY.cream });
+    uiText(r.met ? ['', 'elite  ·  ', 'boss  ·  ', 'boss  ·  '][foeRank(r.kind)] + 'beaten ' + r.met.felled : 'not met', R, y + 11, { color: r.met ? (on ? HY.cream : HY.dim) : HY.faint, align: 'right' });
   } else if (r.odMode) {
     const use = odModeOf(Bank.who) === r.odMode;
     uiText(OD_MODES[r.odMode].name, tx, y + 11, { color: use ? '#ffd08a' : col });

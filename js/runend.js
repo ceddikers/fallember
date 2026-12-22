@@ -9,11 +9,13 @@ const RunEnd = {
   on() { const s = Run.s; return RunUI.mode === 'over' && !!s && !(s.home && s.home.pick > 0); },
   age() { return this.skip === RunUI.n ? 99 : UIA.since('run.screen', RunUI.n); },
   items() { const H = Run.s.home; return ((H && H.items) || []).slice().sort((a, b) => ITEMS[b[0]].rar - ITEMS[a[0]].rar); },
+  // a name that fits its column: without its first word if need be (the picture shows it's a blueprint), then cut short
+  fit(s, tail, w, bare) { if (bare || uiTextW(s + tail) > w) s = s.replace(/^(Blueprint|Relic): /, ''); if (uiTextW(s + tail) > w) { while (s.length > 4 && uiTextW(s + '..' + tail) > w) s = s.slice(0, -1); s = s.trimEnd() + '..'; } return s + tail; },
   dealt: i => 1.25 + i * 0.045,
   end() { return this.dealt(this.items().length) + 0.3; },
   stats() { const s = Run.s, H = s.home || {}; return [['FIGHTS WON', s.fights || 0], ['BOONS', s.boons.length], ['STOPS', s.n || 0], ['EMBERS', H.embers || 0]]; },
   draw(t) {
-    const s = Run.s, won = s.result === 'won', home = s.result === 'home', g = UI.g, open = this.age(), w = UIA.now(), title = won ? 'AREA CLEARED' : home ? 'HOME AGAIN' : 'THE RUN ENDS';
+    const s = Run.s, won = s.result === 'won', home = s.result === 'home', g = UI.g, open = uiMotion() ? this.age() : 99, w = uiMotion() ? UIA.now() : 0, title = won ? 'AREA CLEARED' : home ? 'HOME AGAIN' : 'THE RUN ENDS';
     r2Ground(won ? 'CLEARED' : home ? 'HOME' : 'RUN', open, { wordX: 230, wordY: 70 });
     if (won) this.light(g, w, uiEase(open - 0.2, 0.9));
     this.party(g, open, won, home);
@@ -30,14 +32,14 @@ const RunEnd = {
       uiText(name, x, y + 40, { color: HY.dim });
     });
     // what comes home: dealt out as pictures, rarest first
-    y += 60; const L = this.items(), named = L.length <= 12, per = named ? 2 : Math.floor((this.W - 40) / this.PX), px = named ? 146 : this.PX, py = named ? 17 : this.PX + 1, rows = Math.min(named ? 6 : 5, Math.ceil(L.length / per)), show = L.slice(0, rows * per); this.cells = [];          // (a dozen kinds or fewer: with their names)
+    y += 60; const L = this.items(), named = L.length <= 12, per = named ? 2 : Math.floor((this.W - 40) / this.PX), px = named ? 146 : this.PX, py = named ? 17 : this.PX + 1, rows = Math.min(named ? 6 : 5, Math.ceil(L.length / per)), show = L.slice(0, rows * per); this.cells = []; const bare = named && L.some(([id, n]) => uiTextW(ITEMS[id].name + (n > 1 ? '  x' + n : '')) > 122);          // (a dozen kinds or fewer: with their names)
     uiText('COMES HOME', X + 18, y, { color: HOT[2], track: 2 }); uiText(L.length ? `${L.length} kind${L.length > 1 ? 's' : ''}` : 'Only the embers', X + this.W - 22, y, { color: HY.dim, align: 'right' });
     show.forEach(([id, n], i) => {
       const a = open - this.dealt(i); if (a <= 0) return; const x = X + 18 + (i % per) * px, yy = y + 6 + Math.floor(i / per) * py, R = ITEMS[id].rar || 1, dy = Math.round((1 - uiEase(a, 0.16)) * -10);
       if (a < 0.05 && this.dealtN !== i && open < 90) { this.dealtN = i; Sfx.play(R >= 4 ? 'flare' : 'uiMove'); }
       if (R >= 4) { g.save(); g.globalAlpha *= 0.35 + 0.3 * Math.sin(w * 4 + i); g.fillStyle = RARITY[R].col; g.fillRect(x - 2, yy - 2, 19, 19); g.restore(); }
       g.drawImage(itemArt(id, true), x, yy + dy); if (a < 0.12) { g.save(); g.globalAlpha *= 0.8 * (1 - a / 0.12); g.fillStyle = '#ffffff'; g.fillRect(x, yy + dy, 15, 15); g.restore(); }
-      if (named) uiText(ITEMS[id].name + (n > 1 ? '  x' + n : ''), x + 20, yy + dy + 11, { color: RARITY[R].col });
+      if (named) uiText(this.fit(ITEMS[id].name, n > 1 ? '  x' + n : '', 122, bare), x + 20, yy + dy + 11, { color: RARITY[R].col });
       else if (n > 1) uiText(String(n), x + 16, yy + dy + 16, { color: HY.cream, align: 'right', edge: '#0a0605' });
       this.cells.push({ id, x, y: yy });
     });

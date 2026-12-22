@@ -301,7 +301,7 @@ const G2 = {
     txt(g, KITS[who].name.toUpperCase(), X + 18, ny + 4, 2, CREAM, { outline: INK });
     // (2026-12-13) and what they are, over it (his name is the player's own, and can be long)
     if (who !== 'hero' && typeof CAST_ROLES !== 'undefined') uiText(CAST_ROLES[who].toUpperCase(), X + w - 18, ny + 10, { color: HY.body, align: 'right' });
-    uiText('LV ' + Levels.level(who), X + w - 22, ny + (who === 'hero' ? 15 : 20), { color: HOT[0], align: 'right', track: 1 });
+    uiText('LV ' + Levels.level(who), X + w - 22, ny + (who === 'hero' ? (X + 18 + bigText(KITS[who].name.toUpperCase(), 2, CREAM, {}).tw > X + w - 62 ? -4 : 15) : 20), { color: HOT[0], align: 'right', track: 1 });
   },
 
   // the tabs: one leaning blade each, the open one heated steel

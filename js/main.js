@@ -732,7 +732,7 @@ function drawHud(t) {
       if (won && typeof GoodLoot !== 'undefined') GoodLoot.draw(F, age, 143);          // (2026-12-23: js/goodloot.js) what they did that makes the drops better
     } else
     uiText(F.qsAwayEnd ? 'IT GOT AWAY' : won ? 'VICTORY' : 'DEFEATED', AW / 2, 120, { font: 'M', n: 3, color: F.qsAwayEnd ? '#c8d4e4' : won ? '#ffc062' : '#e8503a', edge: 'line', align: 'center', track: 3, cut: true });
-    uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won || (Run.s && (Run.s.duel || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : 'back to the map']], AW / 2, typeof UI2 === 'undefined' ? 144 : won && typeof GoodLoot !== 'undefined' && GoodLoot.get(F).length ? (F.loreNew && F.loreNew.length ? 294 : 184) : 156);
+    uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won || (Run.s && (Run.s.duel || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : App.backTo === 'town' ? 'back to the Yard' : 'back to the map']], AW / 2, typeof UI2 === 'undefined' ? 144 : won && typeof GoodLoot !== 'undefined' && GoodLoot.get(F).length ? (F.loreNew && F.loreNew.length ? 294 : 184) : 156);
     // (v0.44.0) lore the archer learned in this fight: its name in her green, and what she makes of it
     if (won && F.loreNew && F.loreNew.length) LoreShow.draw(F);          // (2026-12-23: js/loreshow.js)
     UI.g.restore();

@@ -5,11 +5,16 @@
 
 // the same enemy in another form (an older look, half of a pair) is one; the Stranger of area 1 and of area 3 share a name and are two
 const sameFoe = k => k.replace(/(Old|Half)$/, '');
+// as the Archive and the wall at the Hearth count them: one page for each name, but the two Strangers have one each, told apart by where they are met
+const samePage = (a, b) => KITS[a].name === KITS[b].name && (a === 'strangerII') === (b === 'strangerII');
+const foeLabel = k => KITS[k].name + (k === 'strangerII' ? ', area 3' : k === 'stranger' && Bank.seen.strangerII && Bank.seen.strangerII.met ? ', area 1' : '');
+// how much of an enemy it is: 3 an optional boss, 2 a boss, 1 an elite. The Rival ends two acts (stop: what kind of stop this fight is), and nothing said so
+const foeRank = (k, stop = 'boss') => (typeof ROAD_BOSS !== 'undefined' && ROAD_BOSS[k] ? 3 : KITS[k].boss || (k === 'rival' && stop === 'boss') ? 2 : ELITE_KIND[k] ? 1 : 0);
 
 const WinPlaque = {
   F: null, P: null,
   make(F) {
-    this.F = F; this.P = null; this.hit = false; const E = F.units.filter(u => u.side === 'enemy' && u.kind && KITS[u.kind]), rank = u => (typeof ROAD_BOSS !== 'undefined' && ROAD_BOSS[u.kind] ? 3 : KITS[u.kind].boss ? 2 : ELITE_KIND[u.kind] ? 1 : 0);
+    this.F = F; this.P = null; this.hit = false; const E = F.units.filter(u => u.side === 'enemy' && u.kind && KITS[u.kind]), rank = u => foeRank(u.kind, App.yardKind || App.runKind || '');
     const u = E.slice().sort((a, b) => rank(b) - rank(a))[0]; if (!u || !rank(u) || F.qsAwayEnd || F.nobFake) return;
     const k = u.kind, name = KITS[k].name, run = !!Run.s && !!App.runKind && App.runKind !== 'lesson' && !(typeof YardBoss !== 'undefined' && YardBoss.on), secs = Math.max(1, Math.round(F.t));
     // (this win is only written down as the fight is left: those before it, at home and in this run, and this one)

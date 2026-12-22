@@ -72,10 +72,10 @@ for (const k of ['sable', 'hunterNest', 'gleaner', 'pilgrim', 'ashmother', 'ashp
 function bookKinds() {
   const names = {}, nest = Bank.seen.hunterNest && Bank.seen.hunterNest.met;          // (the Hunter at the nest is the fuller page)
   return Object.keys(DROPS_OF).concat(Object.keys(Bank.seen)).filter((k, i, L) => L.indexOf(k) === i && KITS[k] && Bank.seen[k] && Bank.seen[k].met && !(k === 'hunter' && nest) && !KITS[k].passive && (KITS[k].moves || []).length && !ROSTER.includes(k) && k !== 'hero' && !DEST_SKIP[k])          // (nor a rod, a lamp or a heap they fight beside)
-    .filter(k => { const n = KITS[k].name; if (names[n]) return false; return (names[n] = true); });
+    .filter(k => { const n = KITS[k].name + (k === 'strangerII' ? 2 : ''); if (names[n]) return false; return (names[n] = true); });
 }
 // (polish, 2026-12-23) in the order they are met on the road, and where that is: 'Area 1, act 2' (nothing for one met everywhere)
-const bookActs = kind => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => ACTS[n] && typeof destKinds === 'function' && destKinds(n).some(k => KITS[k].name === KITS[kind].name));
+const bookActs = kind => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => ACTS[n] && typeof destKinds === 'function' && destKinds(n).some(k => samePage(k, kind)));
 const bookPlace = kind => { const L = bookActs(kind); return L.length && L.length < 3 ? 'Area ' + Math.ceil(L[0] / 3) + ', act ' + ((L[0] - 1) % 3 + 1) : L.length ? 'Area ' + Math.ceil(L[0] / 3) : ''; };
 // its face, large (twice its size, or as it is for one whose head is big): the same spot the turn order shows
 function bookFace(kind, x, y, w, h) {
@@ -85,7 +85,7 @@ function bookFace(kind, x, y, w, h) {
 }
 function bookSorted() {
   const key = Bank.seen && Object.keys(Bank.seen).length; if (bookSorted.key === key && bookSorted.for === Bank.seen) return bookSorted.L;          // (asked every frame)
-  const at = {}, L = bookKinds(); for (const k of L) { const A = bookActs(k); at[k] = (A[0] || 10) * 100 + (KITS[k].boss || ROAD_BOSS[k] ? 60 : ELITE_KIND[k] ? 50 : 0); }
+  const at = {}, L = bookKinds(); for (const k of L) { const A = bookActs(k); at[k] = (A[0] || 10) * 100 + (foeRank(k) > 1 ? 60 : ELITE_KIND[k] ? 50 : 0); }
   bookSorted.key = key; bookSorted.for = Bank.seen; return (bookSorted.L = L.map((k, i) => [k, i]).sort((a, b) => at[a[0]] - at[b[0]] || a[1] - b[1]).map(q => q[0]));
 }
 // where the blueprint of a piece is found, by its rarity
@@ -707,7 +707,7 @@ const Town = {
         uiWrap('Not met yet. A page is written the first time he fights it.', x, y, tw, { color: HY.faint });
       } else {
         // (polish, 2026-12-23) its picture at the top right, and where it is met; the numbers stand beside it
-        const AN = typeof archerNote === 'function' && archerNote(r.kind), PW = 56, at = bookPlace(r.kind), nw = tw - PW - 10, boss = K.boss || ROAD_BOSS[r.kind];
+        const AN = typeof archerNote === 'function' && archerNote(r.kind), PW = 56, at = bookPlace(r.kind), nw = tw - PW - 10, boss = foeRank(r.kind) > 1;
         slab(g, x + tw - PW + 3, y - 7, PW, 48, 5, HY.hot[4]); slab(g, x + tw - PW, y - 10, PW, 48, 5, '#453642');
         g.save(); g.beginPath(); g.moveTo(x + tw - PW + 5, y - 10); g.lineTo(x + tw + 5, y - 10); g.lineTo(x + tw, y + 38); g.lineTo(x + tw - PW, y + 38); g.closePath(); g.clip(); bookFace(r.kind, x + tw - PW, y - 11, PW + 4, 50); g.restore();
         if (boss || ELITE_KIND[r.kind]) uiText(boss ? 'BOSS' : 'ELITE', x + tw - PW + 7, y - 1, { color: boss ? '#ff9a6a' : HY.gold, edge: 'line' });
@@ -735,11 +735,13 @@ const Town = {
         y += (els.length > 3 ? 11 : 0) + (AN ? 9 : 14); line(); head('ITS MOVES');
         // (two columns once it has more than five: a boss has many)
         const mv = K.moves.filter((id, i, L) => L.findIndex(q => MOVES[q].name === MOVES[id].name) === i);          // (a move with two versions is one line)
+        const more = mv.length > 16 ? mv.length - 15 : 0; if (more) mv.length = 15;          // (the Collector and everything he has borrowed)
         const two = mv.length > (AN ? 4 : 5), half = Math.ceil(mv.length / 2), cw = two ? Math.floor(tw / 2) - 6 : tw, lh = two ? 10 : 11;
         mv.forEach((id, i) => {
           const cx = x + (two && i >= half ? cw + 12 : 0), cy = y + (two ? (i >= half ? i - half : i) : i) * lh;
           uiText(MOVES[id].name, cx, cy, { color: HY.cream }); uiText(foeHits(id), cx + cw, cy, { color: HY.dim, align: 'right' });
         });
+        if (more) uiText('and ' + more + ' more', x + cw + 12, y + (half - 1) * lh, { color: HY.dim });
         y += (two ? half : mv.length) * lh + (AN ? 0 : 3);
         // (v0.44.0) the lore the archer can learn from it: its name once she has it, "? ? ?" until then
         const LO = typeof LORE !== 'undefined' && LORE[r.kind];

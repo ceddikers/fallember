@@ -750,7 +750,7 @@ const RunUI = {
     }
     if (this.mode === 'over') {
       // a fallen run: first choose what to carry home (the rarest nine are offered)
-      if (s.home && s.home.pick > 0) return itemList(s.pack).slice(0, 8).map(([id, n]) => ({ item: id, n, small: true, keep: true, act: () => { Run.carryHome(id); this.sel = 0; this.t0 = App.wall; } }));
+      if (s.home && s.home.pick > 0) return itemList(s.pack).slice(0, 8).map(([id, n]) => ({ item: id, n, small: true, keep: true, act: () => { Run.carryHome(id); this.sel = 0; this.t0 = App.wall; if (!(s.home.pick > 0)) this.n = (this.n || 0) + 1; } }));          // (the last one picked: the end's own count starts now)
       return [{ label: 'Return to town', act: () => Town.home() }];
     }
     if (this.mode === 'pack') return [{ label: 'Back to the map', act: () => this.open('map') }];
@@ -1077,8 +1077,8 @@ const RunUI = {
       uiText(`${Math.round(hp)}/${p.hpMax}`, x + 24, yy + 36, { color: p.hp / p.hpMax < 0.3 ? '#ff8a7a' : lit ? HOT[0] : HY.body, align: 'center' });
     });
     // gold, embers and the pack, beside them
-    { const gold = Math.round(UIA.tween('run.gold', s.gold, 0.4, 0.15)), emb = Math.round(UIA.tween('run.embers', s.embers, 0.4, 0.15)), packN = itemCount(s.pack), x = 16 + F.length * 47;
-      [[gold, 'GOLD', gold !== s.gold ? '#fff2cc' : HY.gold], [emb, 'EMBERS', emb !== s.embers ? '#fff2cc' : HOT[2]], packN ? [packN, packN > 1 ? 'ITEMS' : 'ITEM', CREAM] : null].filter(Boolean).forEach(([n, w, col], i) => { r2Note(x + i * 50 - 3, 46, 48, 34, i === 2 ? 'PACK' : w, i === 0 ? R2_GOLD : i === 1 ? R2_EMBERS : 'Materials found on this run. Tab opens the menu, where you can look through them.'); uiText(w, x + i * 50, 54, { color: HY.dim }); txt(g, String(n), x + i * 50, 60, 2, col, { outline: INK }); }); }
+    { const gold = Math.round(UIA.tween('run.gold', s.gold, 0.4, 0.15)), emb = Math.round(UIA.tween('run.embers', s.embers, 0.4, 0.15)), packN = itemCount(s.pack), x0 = 16 + F.length * 47; let x = x0;          // (each column after the number before it: 1300 gold ran into the embers)
+      [[gold, 'GOLD', gold !== s.gold ? '#fff2cc' : HY.gold], [emb, 'EMBERS', emb !== s.embers ? '#fff2cc' : HOT[2]], packN ? [packN, packN > 1 ? 'ITEMS' : 'ITEM', CREAM] : null].filter(Boolean).forEach(([n, w, col], i) => { r2Note(x - 3, 46, 48, 34, i === 2 ? 'PACK' : w, i === 0 ? R2_GOLD : i === 1 ? R2_EMBERS : 'Materials found on this run. Tab opens the menu, where you can look through them.'); uiText(w, x, 54, { color: HY.dim }); txt(g, String(n), x, 60, 2, col, { outline: INK }); x += Math.max(50, bigText(String(n), 2, CREAM, {}).tw + 14); }); }
     // the boons held, top right (pointing at one says what it does)
     if (s.boons.length) { uiText('BOONS', 274, 26, { color: HOT[2], track: 1 }); r2Boons(312, 12, 13, 1); }          // (2026-12-15, the user: "boons could probably stretch to show more": from just past the act's blade, 12 and a count)
     // the chosen stop's card: what it is, what it gives, who may be there, and where it leads (not once the cursor has

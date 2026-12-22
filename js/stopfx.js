@@ -12,6 +12,7 @@ const StopFX = {
   // o: { kind: 'ring' | 'heal' | 'embers' | 'whet', who, from }, then(): what comes after; false if nothing plays (no motion, the checking tools)
   start(o, then) {
     if (!App.live || !uiMotion() || App.screen !== 'run') return false;
+    if (typeof ForgeShow !== 'undefined') ForgeShow.on = null;          // (one at a time)
     this.on = Object.assign({ t0: UIA.now(), then, life: { ring: 1.75, heal: 1.25, embers: 1.25, whet: 1.05, got: o.kind === 'got' && gearOfItem(o.id) ? 3.4 : 1.2 }[o.kind], full: false }, o); this.bits = []; this.last = UIA.now();
     if (o.kind === 'got') Sfx.play(gearOfItem(o.id) ? 'lvJackpot' : 'lvBright', 0.12); else if (o.kind !== 'whet') Sfx.play(o.kind === 'heal' ? 'mend' : 'flare');
     return true;
@@ -29,7 +30,8 @@ const StopFX = {
   // the ring's own dots, once: [x, y, angle from the top, how far out]
   ringDots() { if (this.dots) return this.dots; const L = []; for (let j = -52; j <= 52; j++) for (let i = -52; i <= 52; i++) { const d = Math.hypot(i, j); if (d >= 44 && d <= 51.4) L.push([i, j, (Math.atan2(i, -j) + TAU) % TAU / TAU, d]); } return (this.dots = L); },
   draw() {
-    const o = this.on; if (!o) return; const g = UI.g, t = this.t(), X = 395, Y = 176, a = uiEase(t, 0.14) * (o.then ? 1 : clamp((o.life - t) / 0.2, 0, 1));
+    const o = this.on; if (!o) return; if (Options.open) { o.t0 += UIA.now() - this.last; this.last = UIA.now(); }          // (it waits while the options are open)
+    const g = UI.g, t = this.t(), X = 395, Y = 176, a = uiEase(t, 0.14) * (o.then ? 1 : clamp((o.life - t) / 0.2, 0, 1));
     if (t >= o.life) { this.end(); return; }
     g.save(); g.globalAlpha = a;
     if (o.kind === 'ring') {
@@ -53,7 +55,7 @@ const StopFX = {
       const k = s < 0 ? 2.2 - 1.2 * Math.pow(t / 0.14, 2) : 1 + 0.14 * Math.max(0, 1 - s / 0.14); g.save(); g.imageSmoothingEnabled = false; g.translate(X, y0); g.scale(k, k); g.drawImage(im, -Math.round(im.width / 2), -Math.round(im.height / 2)); g.restore();
       if (s > 0.06) {
         g.save(); g.globalAlpha *= clamp((s - 0.06) / 0.12, 0, 1); const nm = ITEMS[o.id].name.replace(/^Relic: /, '') + (o.n > 1 ? ' x' + o.n : ''), T = bigText(nm.toUpperCase(), 2, '#fff4dc', { outline: INK, ow: 2, shear: -0.05 }), ty = y0 + Math.round(im.height / 2) + 8;
-        drawT(g, T, Math.round(X - T.tw / 2), ty); uiGems(X + (rar - 1) * 5 - Math.round((rar - 1) * 2.5), ty + T.th + 6, rar);
+        drawT(g, T, Math.round(X - T.tw / 2), ty); uiGems(X + (rar - 1) * 5 - Math.round((rar - 1) * 2.5), ty + T.th + 6 + (T.extra || 0), rar);
         if (G) { uiText((G.who ? 'For ' + KITS[G.who].name : 'For anyone') + '. It is in your pack', X, ty + T.th + 25, { color: HY.gold, align: 'center' }); uiWrapLines(gearText(G) || '', 330).forEach((l, i) => uiText(l, X, ty + T.th + 39 + i * 11, { color: CREAM, align: 'center' })); r2Foot('', [['SPACE', 'next']]); }
         g.restore();
       }
@@ -72,7 +74,7 @@ const StopFX = {
       const heal = o.kind === 'heal', C = heal ? ['#ffffff', '#ffe9a8', '#8adf7a'] : ['#ffffff', '#ffd27a', '#f0801c'];
       g.fillStyle = `rgba(8,5,7,0.55)`; g.fillRect(184, 66, UW - 184, 262);
       { const G = g.createRadialGradient(X, 300, 8, X, 300, 150), L = 0.5 * Math.sin(Math.PI * clamp(t / o.life, 0, 1)); G.addColorStop(0, heal ? `rgba(255,236,170,${L})` : `rgba(255,150,60,${L})`); G.addColorStop(1, 'rgba(120,30,10,0)'); g.fillStyle = G; g.fillRect(X - 150, 150, 300, 178); }
-      if (t < 0.7) for (let i = 0; i < 2; i++) this.bits.push({ x: X + (Math.random() - 0.5) * 60, y: 306, vx: heal ? (Math.random() - 0.5) * 60 : -150 - Math.random() * 190, vy: -90 - Math.random() * 90, g: heal ? -60 : -10, a: 0, l: 0.7 + Math.random() * 0.4, c: C });
+      if (t < 0.7) for (let i = 0, n = (this.owe = (this.owe || 0) + 120 * clamp(UIA.now() - this.last, 0, 0.05)) | 0; i < n; i++, this.owe--) this.bits.push({ x: X + (Math.random() - 0.5) * 60, y: 306, vx: heal ? (Math.random() - 0.5) * 60 : -150 - Math.random() * 190, vy: -90 - Math.random() * 90, g: heal ? -60 : -10, a: 0, l: 0.7 + Math.random() * 0.4, c: C });
       const T = bigText(o.text, 2, '#fff4dc', { outline: INK, ow: 2, shear: -0.05 }); drawT(g, T, Math.round(X - T.tw / 2), Math.round(180 + (1 - uiBack(t - 0.08, 0.26)) * 14));
     }
     this.step(); g.restore();

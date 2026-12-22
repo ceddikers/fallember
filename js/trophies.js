@@ -8,8 +8,8 @@ const Trophies = {
   // bosses first, then elites, in the order of the road (one for each name)
   list() {
     const key = Object.keys(Bank.seen || {}).reduce((n, k) => n + 1 + (Bank.seen[k].felled || 0) * 1000, 0); if (this.key === key && this.for === Bank.seen) return this.L;
-    const seen = {}, felled = k => Object.keys(Bank.seen).filter(q => KITS[q] && sameFoe(q) === sameFoe(k)).reduce((n, q) => n + (Bank.seen[q].felled || 0), 0);
-    const L = bookSorted().filter(k => (KITS[k].boss || ROAD_BOSS[k] || ELITE_KIND[k]) && !seen[sameFoe(k)] && (seen[sameFoe(k)] = true)).map(k => ({ k, n: felled(k), rank: ROAD_BOSS[k] ? 2 : KITS[k].boss ? 1 : 0 })).filter(q => q.n > 0);
+    const felled = k => Object.keys(Bank.seen).filter(q => KITS[q] && samePage(q, k)).reduce((n, q) => n + (Bank.seen[q].felled || 0), 0);
+    const L = bookSorted().filter(k => foeRank(k) > 0).map(k => ({ k, n: felled(k), rank: foeRank(k) - 1 })).filter(q => q.n > 0);
     this.key = key; this.for = Bank.seen; return (this.L = L.filter(q => q.rank).concat(L.filter(q => !q.rank)));
   },
   recs() { const R = (Bank.story && Bank.story.records) || {}, out = []; if (R.hit) out.push(['Hardest hit', R.hit, R.by && R.by[0] === 'party' ? 'the whole party, counter' : R.by && KITS[R.by[0]] ? KITS[R.by[0]].name + (MOVES[R.by[1]] ? ', ' + MOVES[R.by[1]].name : R.by[1] === 'counter' ? ', counter' : '') : '']); if ((Bank.story || {}).bestRow >= 5) out.push(['Most clean in a row', Bank.story.bestRow, '']); if (R.blocks) out.push(['Most clean blocks in a fight', R.blocks, '']); return out; },
@@ -22,7 +22,8 @@ const Trophies = {
     if (S.perfect > (R.blocks || 0)) R.blocks = S.perfect;
   },
   draw(x, y, w, open) {
-    const g = UI.g, L = this.list(), S = 26, gap = 5, cols = Math.floor((w + gap) / (S + gap)), m = App.mouse, recs = this.recs(); let tip = null;
+    const g = UI.g, L = this.list(), m = App.mouse, recs = this.recs(), room = 288 - y - 8 - (recs.length ? 27 + recs.length * 11 : 0); let tip = null, S = 26, gap = 5, cols = 1;
+    for (; ; S -= 2) { gap = S > 22 ? 5 : 3; cols = Math.floor((w + gap) / (S + gap)); if (S <= 14 || Math.ceil(L.length / cols) * (S + gap + 1) <= room) break; }          // (smaller faces once there are many, so the records under them keep their place)
     if (L.length) {
       uiText('BEATEN', x, y, { color: HY.hot[2], track: 2 }); y += 8;
       L.forEach((q, i) => {
@@ -40,10 +41,10 @@ const Trophies = {
     }
     if (recs.length && y < 270) {
       y = Math.max(y, 80); uiText('RECORDS', x, y, { color: HY.hot[2], track: 2 }); y += 13;
-      for (const [name, n, by] of recs) { if (y > 282) break; uiText(name, x, y, { color: HY.body }); uiText(String(n), x + w, y, { color: '#ffd27a', align: 'right' }); if (by) uiText(by, x + w - uiTextW(String(n)) - 8, y, { color: HY.dim, align: 'right' }); y += 11; }
+      for (const [name, n, by] of recs) { uiText(name, x, y, { color: HY.body }); uiText(String(n), x + w, y, { color: '#ffd27a', align: 'right' }); if (by) uiText(by, x + w - uiTextW(String(n)) - 8, y, { color: HY.dim, align: 'right' }); y += 11; }
     }
     if (tip) {
-      const [q, cx, cy] = tip, at = bookPlace(q.k), t1 = KITS[q.k].name, t2 = [q.rank === 2 ? 'Optional boss' : q.rank ? 'Boss' : 'Elite', at].filter(Boolean).join('  ·  '), t3 = q.n === 1 ? 'Beaten once.' : 'Beaten ' + q.n + ' times.', W = Math.max(uiTextW(t1), uiTextW(t2), uiTextW(t3)) + 20, tx = clamp(cx, 4, UW - W - 8);
+      const [q, cx, cy] = tip, at = bookPlace(q.k), t1 = foeLabel(q.k), t2 = [q.rank === 2 ? 'Optional boss' : q.rank ? 'Boss' : 'Elite', at].filter(Boolean).join('  ·  '), t3 = q.n === 1 ? 'Beaten once.' : 'Beaten ' + q.n + ' times.', W = Math.max(uiTextW(t1), uiTextW(t2), uiTextW(t3)) + 20, tx = clamp(cx, 4, UW - W - 8);
       r2Panel(g, tx, cy + S + 5, W, 40, { lean: 6, col: '#120d0e' }); uiText(t1, tx + 10, cy + S + 17, { color: HY.gold }); uiText(t2, tx + 10, cy + S + 28, { color: HY.dim }); uiText(t3, tx + 10, cy + S + 38, { color: HY.body });
     }
   },

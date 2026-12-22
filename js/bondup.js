@@ -6,7 +6,9 @@
 const BondUp = {
   life: 3.8, W: 316, H: 46,
   at(u, age) {
-    const g = UI.g, [a, b] = u.pair.split('+'), MEET = 0.26, s = age - MEET, W = this.W, H = this.H, x = Math.round(188 + (AW - 188 - W) / 2), y = AH - 90;
+    if (!uiMotion()) age = clamp(age, 1.2, this.life - 0.31);          // (reduced motion: simply there)
+    // (2026-12-23: where nothing is being chosen: the top right, or over the key to the map. It lay on the fourth boon and on Take nothing)
+    const g = UI.g, [a, b] = u.pair.split('+'), MEET = 0.26, s = age - MEET, W = this.W, H = this.H, map = RunUI.mode === 'map', x = UW - W - (map ? 2 : 8), y = map ? AH - 92 : 7;
     const out = clamp((this.life - age) / 0.3, 0, 1), inn = uiEase(age, 0.14), kick = s > 0 && s < 0.16 ? Math.round(Math.sin(s * 70) * 2 * (1 - s / 0.16)) : 0;
     g.save(); g.globalAlpha *= inn * out; r2Panel(g, x, y, W, H, { lean: 10 });
     // in from both sides, slow then fast, and stopped dead against each other
@@ -17,7 +19,7 @@ const BondUp = {
       if (s < 0.3) { g.save(); g.globalCompositeOperation = 'lighter'; const f = 1 - s / 0.3, G = g.createRadialGradient(mx, my + 16, 1, mx, my + 16, 46); G.addColorStop(0, `rgba(255,240,200,${0.9 * f})`); G.addColorStop(1, 'rgba(255,160,60,0)'); g.fillStyle = G; g.fillRect(mx - 46, my - 30, 92, 92); g.restore(); }
       for (let i = 0; i < 22; i++) { const an = -Math.PI / 2 + (hash2(i, u.rank, 3) - 0.5) * 2.6, v = 50 + 90 * hash2(i, u.rank, 7), l = 0.35 + 0.4 * hash2(i, u.rank, 9), t = s / l; if (t >= 1) continue; g.fillStyle = t < 0.25 ? '#ffffff' : t < 0.7 ? col[i % 2] : '#8a4a1c'; const z = t < 0.5 ? 2 : 1; g.fillRect(Math.round(mx + Math.cos(an) * v * s), Math.round(my + 16 + Math.sin(an) * v * s + 130 * s * s), z, z); }
       const tx = x + 92, k = clamp((s - 0.04) / 0.14, 0, 1); g.save(); g.globalAlpha *= k;
-      uiText(bondNames(u.pair).toUpperCase() + '  ·  BOND ' + u.rank, tx, y + 15, { color: CREAM, edge: 'line', track: 1 });
+      uiText(bondNames(u.pair).toUpperCase(), tx, y + 15, { color: CREAM, edge: 'line', track: 1 });
       for (let i = 0; i < 5; i++) { const lit = i < u.rank, fresh = i === u.rank - 1, px = x + W - 62 + i * 10, on = lit && (!fresh || s > 0.3), pop = fresh && s > 0.3 && s < 0.5 ? 1 : 0; for (let j = -4 - pop; j <= 4 + pop; j++) { const w = 4 + pop - Math.abs(j); uiBox(px - w, y + 12 + j, w * 2 + 1, 1, !on ? (Math.abs(j) === 4 || w < 1 ? '#5a4844' : '#241a1c') : pop ? '#ffffff' : j < 0 ? '#ffe39a' : '#e0802a'); } }
       uiWrapLines(u.says, W - 112).slice(0, 2).forEach((l, i) => uiText(l, tx, y + 27 + i * 10, { color: i ? HY.body : HY.gold }));
       g.restore();

@@ -21,7 +21,7 @@ const LoreShow = {
     const px = x + 8, py = y + 46, arrow = (tip, a) => { g.save(); g.globalAlpha *= a; uiBox(tip - 44, py - 1, 40, 2, '#8a6a42'); uiBox(tip - 44, py - 1, 40, 1, '#d8b078'); for (let i = 0; i < 6; i++) uiBox(tip - 6 + i, py - 3 + (i >> 1), 2, 6 - (i >> 1) * 2, i > 3 ? '#ffffff' : '#c6d8d0'); for (let i = 0; i < 4; i++) { uiBox(tip - 46 + i * 3, py - 4 + (i >> 1), 2, 3, C[1]); uiBox(tip - 46 + i * 3, py + 1 - (i >> 1), 2, 3, C[2]); } g.restore(); };
     if (s < 0) { const q = clamp(t / HIT, 0, 1), tip = lerp(-20, px, q * q); g.fillStyle = 'rgba(184,240,138,0.5)'; g.fillRect(tip - 150, py, 110, 1); arrow(tip, 1); return; }
     if (!this.hit) { this.hit = true; Sfx.play('guardClean'); Sfx.play('lvJackpot', 0.05); if (uiMotion()) for (let i = 0; i < 44; i++) { const a = Math.random() * TAU, v = 40 + Math.random() * 190; this.bits.push({ x: px, y: py, vx: Math.cos(a) * v + 40, vy: Math.sin(a) * v - 30, a: 0, l: 0.35 + Math.random() * 0.6, k: i }); } }
-    const k = s < 0.18 ? Math.sin(s * 60) * 4 * (1 - s / 0.18) : 0, wide = uiEase(s, 0.12);
+    const k = s < 0.18 && uiMotion() ? Math.sin(s * 60) * 4 * (1 - s / 0.18) : 0, wide = uiEase(s, 0.12);
     g.save(); g.translate(Math.round(k), 0); g.save(); g.beginPath(); g.rect(x - 20, y - 6, (W + 50) * wide, H + 12); g.clip();
     r2Panel(g, x, y, W, H, { lean: 12 }); uiBox(x + 14, y + H - 1, W - 30, 1, C[1]);
     uiPortrait('archer', 'smile', x + 20, y + 14, 64);

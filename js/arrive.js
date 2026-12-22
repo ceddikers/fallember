@@ -8,7 +8,7 @@ const ARR = { V: 42, NAME: 1.15, LEN: 3.5, Y: 74 };
 const ActArrive = Object.assign(Object.create(Crossroads), {
   on: false, s: null, word: '', small: '',
   // is this run about to see an act for the first time?
-  due(s, mode) { return !!s && !s.over && !s.result && App.live && !App.auto && Settings.motion !== 'reduced' && (mode === 'map' || mode === 'event' || mode === 'reward') && !(s.path || []).length && s.at == null && !s.campNext && s.arrived !== s.act; },
+  due(s, mode) { return !!s && !s.over && !s.result && App.live && Settings.motion !== 'reduced' && (mode === 'map' || mode === 'event' || mode === 'reward') && !(s.path || []).length && s.at == null && !s.campNext && s.arrived !== s.act; },
   begin(s) {
     const here = ['hero'].concat((s.party || []).map(p => p.kind));
     this.kinds = XR_ORDER.filter(k => here.includes(k)); this.here = k => this.kinds.includes(k);
@@ -60,7 +60,7 @@ const ActArrive = Object.assign(Object.create(Crossroads), {
     }
     if (t > 0.8) { g.save(); g.globalAlpha *= clamp((t - 0.8) / 0.4, 0, 1) * 0.8; uiText('Space: go on', AW - 14, AH - B + 7, { font: 'S', color: HY.dim || '#9a98ae', align: 'right' }); g.restore(); }
   },
-  leave() { if (!this.on) return; this.on = false; this.s.arrived = this.s.act; uiSettleStart(FADE); RunUI.t0 = App.wall; RunUI.n = (RunUI.n || 0) + 1; },
+  leave() { if (!this.on) return; this.on = false; this.s.arrived = this.s.act; if (RunUI.mode === 'map') RunSave.write({ kind: 'map' }); uiSettleStart(FADE); RunUI.t0 = App.wall; RunUI.n = (RunUI.n || 0) + 1; },
 });
 popWord.w = (s, n) => lettersOf(s, FONT_E, 1).w * n;
 {

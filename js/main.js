@@ -729,14 +729,7 @@ function drawHud(t) {
     uiText(F.qsAwayEnd ? 'IT GOT AWAY' : won ? 'VICTORY' : 'DEFEATED', AW / 2, 120, { font: 'M', n: 3, color: F.qsAwayEnd ? '#c8d4e4' : won ? '#ffc062' : '#e8503a', edge: 'line', align: 'center', track: 3, cut: true });
     uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won || (Run.s && (Run.s.duel || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : 'back to the map']], AW / 2, typeof UI2 !== 'undefined' ? 156 : 144);
     // (v0.44.0) lore the archer learned in this fight: its name in her green, and what she makes of it
-    if (won && F.loreNew && F.loreNew.length && App.wall > App.overAt + 1.4) {
-      if (!F.loreSaid) { F.loreSaid = true; Sfx.play('ui'); }
-      F.loreNew.forEach((id, j) => {
-        const y = 176 + j * 30, k = loreOf(id);
-        uiText('LORE: ' + MOVES[id].name.toUpperCase(), AW / 2, y, { font: 'M', n: 1, color: '#b8f08a', edge: 'line', align: 'center', track: 1 });
-        uiText(KITS.archer.name + ': "' + LORE[k].says + '"', AW / 2, y + 14, { color: HY.cream, edge: 'line', align: 'center' });
-      });
-    }
+    if (won && F.loreNew && F.loreNew.length) LoreShow.draw(F);          // (2026-12-23: js/loreshow.js)
     UI.g.restore();
   }
   const a = F.act, enemyTurn = a && a.actor.side === 'enemy', kind = a && !enemyTurn ? a.move.kind || (a.blows.length ? 'press' : '') : '';

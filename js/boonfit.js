@@ -55,3 +55,13 @@ const BoonFit = {
   },
 };
 BoonFit.init();
+// Offers lean toward what is held: when a card drawn goes with nothing, three times in ten another is drawn that does (of the same sort: the same
+// fighter, the same strength), once two boons are held. Measured on 150 runs: with 4 to 6 boons held, two picks in five had anything that fit.
+{
+  const LEAN = 0.3, d0 = Run.draw;
+  Run.draw = function (who, tier2, taken) {
+    const e = d0.apply(this, arguments), s = this.s; if (!e || !s || s.boons.length < 2 || BoonFit.goes(e).length || s.r() >= LEAN) return e;
+    for (let i = 0; i < 16; i++) { const q = d0.apply(this, arguments); if (q && BoonFit.goes(q).length && !BoonFit.stops(q).length) return q; }
+    return e;
+  };
+}

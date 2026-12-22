@@ -798,6 +798,18 @@ const Town = {
         uiText(R.embers + ' embers', x, y, { color: learned ? HY.dim : HY.hot[2] }); y += 12;
         uiItems(Object.entries(R.items || {}), x, y, { w: tw, cols: 1 });
       } else uiWrap(learned ? 'Learned.' : 'No reward: this is the first lesson.', x, y, tw, { color: HY.dim });
+    } else if (m === 'yard' && r && r.rematch) {
+      // (polish, 2026-12-23) one of the elites and bosses met, as the Archive shows it (js/yardboss.js)
+      const q = r.rematch, k = q.enc.kinds[0], K = KITS[k], S = Object.assign({}, STATS0, K.stats), PW = 56, sc = q.enc.scale || {}, seen = Bank.seen[k] || {};
+      slab(g, x + tw - PW + 3, y - 7, PW, 48, 5, HY.hot[4]); slab(g, x + tw - PW, y - 10, PW, 48, 5, '#453642');
+      g.save(); g.beginPath(); g.moveTo(x + tw - PW + 5, y - 10); g.lineTo(x + tw + 5, y - 10); g.lineTo(x + tw, y + 38); g.lineTo(x + tw - PW, y + 38); g.closePath(); g.clip(); bookFace(k, x + tw - PW, y - 11, PW + 4, 50); g.restore();
+      uiText(r.label.toUpperCase(), x, y, { color: HY.hot[2], track: 2 });
+      uiText('Area ' + Math.ceil(q.act / 3) + ', act ' + ((q.act - 1) % 3 + 1) + '  ·  ' + (q.road ? 'optional boss' : q.kind), x, y + 11, { color: HY.dim });
+      uiText('met ' + (seen.met || 0) + '  ·  beaten ' + (seen.felled || 0), x, y + 22, { color: HY.dim }); y += 44; line();
+      const c3 = Math.floor(tw / 3);
+      [['HP', Math.round(K.hp * (sc.hp || 1))], ['STR', Math.round(S.str * (sc.str || 1))], ['DEF', S.def], ['RES', S.res], ['SPD', S.spd], ['Stagger', K.stagger]].forEach(([a, b], i) => { const cx = x + (i % 3) * c3, cy = y + Math.floor(i / 3) * 11; uiText(a, cx, cy, { color: HY.dim }); uiText(String(b), cx + c3 - 12, cy, { color: HY.cream, align: 'right' }); });
+      y += 27; line();
+      uiWrap('A rematch: the whole party as it is now, with its gear and skills, and every ultimate ready. No boons. Nothing is won or lost.', x, y, tw, { color: HY.body });
     } else if (m === 'yard' && r) {
       const def = FIGHTS[r.fight], kinds = [];
       for (const e of def.enemies) if (!kinds.includes(e.kind)) kinds.push(e.kind);

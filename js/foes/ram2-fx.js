@@ -263,11 +263,11 @@ if (A1FX.on) {
   FX_KINDS.trWalk = (q, e, u, dt) => {
     const n = e.n || 6;
     for (let i = 0; i < n; i++) {
-      const k = (i + 0.6) / n, s = dt - k * e.dur; if (s < 0 || s > 0.13 || (s > 0.05 && s < 0.07)) continue; const x = lerp(e.x0, e.x1, k), H = (e.big ? 74 : 46) * (0.8 + 0.4 * hash2(i, 1, e.seed)), fr = s < 0.06 ? 0 : 1, z = j => hash2(i * 11 + j, fr, e.seed), P = [[x + (z(40) - 0.5) * 16, e.y - H]], m = e.big ? 7 : 5;
-      for (let j = 1; j < m; j++) P.push([lerp(P[0][0], x, j / m) + (j % 2 ? 1 : -1) * (3 + 4.5 * z(j)), e.y - H * (1 - (j + (z(j + 9) - 0.5) * 0.7) / m)]); P.push([x, e.y]);
+      const k = (i + 0.6) / n, s = dt - k * e.dur; if (s < 0 || s > 0.13 || (s > 0.05 && s < 0.07)) continue; const x = lerp(e.x0, e.x1, k), Y = lerp(e.y, e.y1 != null ? e.y1 : e.y, k), H = (e.big ? 74 : 46) * (0.8 + 0.4 * hash2(i, 1, e.seed)), fr = s < 0.06 ? 0 : 1, z = j => hash2(i * 11 + j, fr, e.seed), P = [[x + (z(40) - 0.5) * 16, Y - H]], m = e.big ? 7 : 5;
+      for (let j = 1; j < m; j++) P.push([lerp(P[0][0], x, j / m) + (j % 2 ? 1 : -1) * (3 + 4.5 * z(j)), Y - H * (1 - (j + (z(j + 9) - 0.5) * 0.7) / m)]); P.push([x, Y]);
       for (const [w, c] of [[fr ? 2.6 : 4, EL[1]], [fr ? 1.6 : 2.6, EL[2]], [1, EL[4]]]) for (let j = 0; j < P.length - 1; j++) A1FX.ln(q, P[j][0], P[j][1], P[j + 1][0], P[j + 1][1], c, 1, w);
       const f = P[2]; A1FX.ln(q, f[0], f[1], f[0] + (z(20) < 0.5 ? -9 : 9), f[1] + 10, EL[2], 1, 1.4);
-      if (!fr) { A1FX.ln(q, x - 4, e.y, x + 4, e.y, EL[3], 1, 2); A1FX.ln(q, x - 9, e.y - 3, x - 3, e.y, EL[2], 1, 1); A1FX.ln(q, x + 9, e.y - 3, x + 3, e.y, EL[2], 1, 1); }
+      if (!fr) { A1FX.ln(q, x - 4, Y, x + 4, Y, EL[3], 1, 2); A1FX.ln(q, x - 9, Y - 3, x - 3, Y, EL[2], 1, 1); A1FX.ln(q, x + 9, Y - 3, x + 3, Y, EL[2], 1, 1); }
     }
   };
   FX_KINDS.trCracks = (q, e, u, dt) => A1FX.cracks(q, { x: e.x, y: e.y, n: e.n || 7, r: e.r || 24, a0: 15, grow: 0.1, hot: 1, seed: e.seed || 3 }, u, dt, [EL[4], EL[3], EL[2], EL[1]]);
@@ -295,7 +295,7 @@ if (A1FX.on) {
     if (id === 'trStamp') a.blows.forEach((b, i) => {
       if (a.done && i >= a.bi) return; const big = i === 2, tr = big ? 0.16 : 0.14, T = b.L - tr, st = V.strikeAt(a), fx = trFore(ART.ram.poses[a.move.blows[i].keys.find(k => k[0] < 0 && k[0] > -0.2)[1]]).x * (av.flip ? -1 : 1), x0 = av.x + fx;
       if (big && due('43up', b.L - 0.5)) { Fx.kind('trCrown', { v: av, t0: b.L - 0.5, life: 0.36 }); bank({ x: av.x - dir * 12, y: U.y, w: 26, r: 8, t0: b.L - 0.5, life: 1 }); }
-      if (due('43st' + i, T)) { blast({ x: x0, y: U.y, R: big ? 36 : 22, sq: 0.7, n: big ? 12 : 8, t0: T, seed: 1 + i, life: big ? 0.95 : 0.6 }); Fx.kind('trCracks', { x: x0, y: U.y + 1, r: big ? 36 : 20, n: big ? 9 : 6, t0: T, life: big ? 2 : 1.3, seed: 3 + i }); soil(x0, U.y - 2, U.y, 0, T, big ? 10 : 5); Fx.kind('trWalk', { x0: x0 + dir * 8, x1: a.target.x - dir * 6, y: U.y + 1, dur: tr, n: big ? 8 : 6, big, t0: T, life: tr + 0.2, seed: 4 + i * 5 }); }
+      if (due('43st' + i, T)) { blast({ x: x0, y: U.y, R: big ? 36 : 22, sq: 0.7, n: big ? 12 : 8, t0: T, seed: 1 + i, life: big ? 0.95 : 0.6 }); Fx.kind('trCracks', { x: x0, y: U.y + 1, r: big ? 36 : 20, n: big ? 9 : 6, t0: T, life: big ? 2 : 1.3, seed: 3 + i }); soil(x0, U.y - 2, U.y, 0, T, big ? 10 : 5); Fx.kind('trWalk', { x0: x0 + dir * 8, x1: (b.tgt || a.target).x - dir * 6, y: U.y + 1, y1: (b.tgt || a.target).y + 1, dur: tr, n: big ? 8 : 6, big, t0: T, life: tr + 0.2, seed: 4 + i * 5 }); }
       if (due('43sh' + i, b.L)) { const c = A1FX.hit(V, a, b, dir, 8, 0); if (c) { blast({ x: c.x, y: c.fy, R: big ? 36 : 23, n: big ? 12 : 9, t0: b.L, seed: 2 + i % 2, life: big ? 0.95 : 0.65 }); if (big) { curls({ x: c.x, y: c.fy - 24 }, 1.2, b.L, 0.4); Fx.kind('trCracks', { x: c.fx, y: c.fy + 1, r: 26, t0: b.L, life: 1.8, seed: 9 }); } } }
     });
     const run = id === 'trCharge' || id === 'rmCharge' ? 0.5 : id === 'rmPoint' ? 0.34 : 0;

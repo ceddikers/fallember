@@ -95,7 +95,7 @@ const FLK_SH = {
 // grip: how hard each bat pulls for its place. seen: the share of them drawn as bats and not just as dark. wob: how much they drift
 function flkWant(v, p, t, a) {
   const u = v.u, F = View.F, dir = View.dirOf(u), fwd = (v.x - u.x) * dir, o = { t, sc: p.sc, gx: fwd + p.gx, gy: p.gy, ju: p.ju, jl: p.jl }, W = { grip: 8, seen: 0.36, wob: 3.6, flow: 0.02 }, X = x => (x - u.x) * dir, mine = a && a.actor === u, q = mine ? t - a.t0 : 0;
-  const set = (key, shape, w) => Object.assign(W, w, { key, S: shape });
+  const set = (key, shape, w) => Object.assign(W, w, { key, S: shape }); W.lane = 0;          // (lane: how far below its own floor line the one it rolls over stands)
   if (v.flkFall != null) {
     const f = t - v.flkFall; if (f < 1.15) { o.k = smooth(clamp((f - 0.55) / 0.4, 0, 1)); o.gy = 0; return set('man', FLK_SH.man(o), { grip: 13, seen: 0.5, lite: 0.6, wob: 3 + 4 * smooth(clamp((f - 0.9) / 0.25, 0, 1)), flow: 0 }); }
     W.leave = f - 1.15; return set('cloud', FLK_SH.cloud(o), { grip: 4, wob: 12, seen: 1 });
@@ -119,7 +119,7 @@ function flkWant(v, p, t, a) {
     const b = a.blows[0], L0 = b.L - a.t0, L1 = a.blows[1].L - a.t0, h = View.of(b.tgt || a.target), tx = X(h ? h.u.x : 232), ty = h ? h.u.y - u.y : 0, wall = X(26), tight = smooth(clamp((q - 0.5) / 0.75, 0, 1)), G = L0 - 0.36;
     o.R = lerp(34, 27, tight); o.th = lerp(10, 7, tight); v.flkSpin = (v.flkSpinT != null ? (v.flkSpin || 0) + clamp(t - v.flkSpinT, 0, 0.05) * lerp(5, 19, tight) : 0); v.flkSpinT = t; o.rot = v.flkSpin;
     const dist = Math.abs(wall - tx), sp = Math.max(1, tx) / 0.36, E = L0 + dist / sp;
-    if (q < E) { const k = q < G ? 0 : (q - G) / 0.36, back = 16 * smooth(clamp((q - (G - 0.3)) / 0.24, 0, 1)) * (1 - clamp((q - G) / 0.06, 0, 1)), x = q < G ? -back : tx * k; o.gx = x; o.gy = lerp(-46, -37, tight) + ty * Math.min(1, k) - 7 * bump(q, L0 + 0.03, 0.14); v.flkAt = { x, y: o.gy }; W.spin = o.rot / TAU; W.arms = 1; return set('wheel', FLK_SH.wheel(o), { grip: q < 0.7 ? 11 : 44, seen: 0.55, wob: 1, flow: 0 }); }
+    W.lane = Math.max(0, ty); if (q < E) { const k = q < G ? 0 : (q - G) / 0.36, back = 16 * smooth(clamp((q - (G - 0.3)) / 0.24, 0, 1)) * (1 - clamp((q - G) / 0.06, 0, 1)), x = q < G ? -back : tx * k; o.gx = x; o.gy = lerp(-46, -37, tight) + ty * smooth(clamp(k * 1.6, 0, 1)) - 7 * bump(q, L0 + 0.03, 0.14); v.flkAt = { x, y: o.gy }; W.spin = o.rot / TAU; W.arms = 1; return set('wheel', FLK_SH.wheel(o), { grip: q < 0.7 ? 11 : 44, seen: 0.55, wob: 1, flow: 0 }); }
     // up the wall, and back past them
     W.burst = { s: q - E, x: wall, y: ty, back: q - (L1 - 0.42), tx, ty, home: q - (L1 + 0.1) }; return set('cloud', FLK_SH.cloud(o), { grip: q > L1 + 0.1 ? 7 : 13, seen: 1, wob: 4 });
   }
@@ -149,7 +149,8 @@ function flkFly(v, W, t, dt) {
     if (ring && i % 2) { const k = t * 3.1 + i * 2.399, d = 46 + 9 * C.k; tx = X(ring.x) + Math.cos(k) * d; ty = ring.y - u.y + (ring.lift || 0) - 72 + Math.sin(k) * d * 0.3 + (C.out - 0.5) * 9; w = 20; wob = 1; b.ring = 1; } else b.ring = 0;
     if (wob) { const q = t * C.jf * (wob > 6 ? 1.4 : 2.1); tx += wob * Math.sin(q + C.jx); ty += wob * 0.8 * Math.sin(q * 1.27 + C.jy); }
     if (hr > 1 && !b.lamp && !b.ring) { const dx = tx - H.x, dy = ty - H.y, d = Math.hypot(dx, dy) || 1; if (d < hr) { const k = hr + 4 * C.k; tx = H.x + dx / d * k; ty = H.y + dy / d * k; w = Math.max(w, 30); } }
-    const low = W.key === 'hand' && v.flkTips ? floor + Math.max(0, ...v.flkTips.map(q => q.y)) : floor; if (ty > low) ty = low - 2 * C.k;          // (the hand's fingers reach whoever stands nearer than it does) if (w > 44) w = 44;          // (any harder and the spring overshoots for good)
+    const low = W.key === 'hand' && v.flkTips ? floor + Math.max(0, ...v.flkTips.map(q => q.y)) : floor + (W.lane || 0); if (ty > low) ty = low - 2 * C.k;          // (the hand's fingers reach whoever stands nearer than it does)
+    if (w > 44) w = 44;          // (any harder and the spring overshoots for good)
     b.vx += ((tx - b.x) * w * w - b.vx * 2 * w * 0.86) * dt; b.vy += ((ty - b.y) * w * w - b.vy * 2 * w * 0.86) * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.off = Math.hypot(tx - b.x, ty - b.y);
   }
 }

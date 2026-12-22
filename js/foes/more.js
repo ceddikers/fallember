@@ -76,7 +76,7 @@ const mrPuff = o => { if (FX_KINDS.sgMist) Fx.kind('sgMist', Object.assign({ pal
 FX_KINDS.mrGust = function (q, e, u, dt, t) {
   if (!FX_KINDS.sgMist) return;
   const k = clamp(dt / e.dur, 0, 1), m = k * k * (1.6 - 0.6 * k);
-  FX_KINDS.sgMist(q, Object.assign({}, e, { x: lerp(e.x0, e.x1, m) + (dt > e.dur ? (e.x1 - e.x0) * 0.15 * (dt - e.dur) : 0), w: lerp(e.w0, e.w1, k), h: lerp(e.h0, e.h1, k) }), u, dt, t);
+  FX_KINDS.sgMist(q, Object.assign({}, e, { x: lerp(e.x0, e.x1, m) + (dt > e.dur ? (e.x1 - e.x0) * 0.15 * (dt - e.dur) : 0), w: lerp(e.w0, e.w1, k), h: lerp(e.h0, e.h1, k), y: lerp(e.y, e.y1 != null ? e.y1 : e.y, m), ground: lerp(e.ground, e.y1 != null ? e.y1 + 1 : e.ground, m) }), u, dt, t);          // (2026-12-23: y1, the floor under whoever it is for: it blew along the enemy's own line, past them)
 };
 function mrChain(art, fn) {
   if (!art) return;
@@ -139,7 +139,7 @@ mrChain(ART.duskwing, (V, a, t, due, dir) => {
     // a gust: released by the downstroke at `from`, it rolls low across the floor and breaks over him as the blow lands
     const gust = (key, from, L, big) => {
       if (due(key + 's', from)) { Sfx.play('dwGust', from - t, big ? 1 : 0); beat(key + 'b', from, big ? 7 : 4); }
-      if (due(key + 'g', from)) Fx.kind('mrGust', { x0: av.x + dir * 10, x1: tv.x + dir * 4, y: ground - 1, ground, dur: L - from, w0: big ? 16 : 12, w1: big ? 44 : 28, h0: big ? 14 : 10, h1: big ? 38 : 24, n: big ? 9 : 7, life: L - from + (big ? 0.7 : 0.45), grow: 0.1, hold: (L - from) / (L - from + (big ? 0.7 : 0.45)), rise: 3, drift: dir * 12, dens: big ? 1.25 : 1.05, pal: MR_DUST, t0: from, seed: 330 + key.length * 7 + (big ? 40 : 0) });
+      if (due(key + 'g', from)) Fx.kind('mrGust', { x0: av.x + dir * 10, x1: tv.x + dir * 4, y: ground - 1, y1: tv.u.y, ground, dur: L - from, w0: big ? 16 : 12, w1: big ? 44 : 28, h0: big ? 14 : 10, h1: big ? 38 : 24, n: big ? 9 : 7, life: L - from + (big ? 0.7 : 0.45), grow: 0.1, hold: (L - from) / (L - from + (big ? 0.7 : 0.45)), rise: 3, drift: dir * 12, dens: big ? 1.25 : 1.05, pal: MR_DUST, t0: from, seed: 330 + key.length * 7 + (big ? 40 : 0) });
       if (due(key + 'h', L)) {
         mrPuff({ x: tv.x, y: tv.y - (big ? 6 : 4), ground: tv.y + 1, w: big ? 22 : 14, h: big ? 24 : 14, n: 7, life: big ? 1.3 : 0.8, grow: 0.14, hold: 0.4, rise: big ? 10 : 6, drift: dir * 10, dens: 1, t0: L, seed: 390 + key.length });
         Fx.dust({ x: tv.x - dir * 12, y: tv.y, dir: -dir, n: big ? 7 : 4, t0: L });

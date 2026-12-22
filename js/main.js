@@ -582,7 +582,7 @@ function drawHud(t) {
   // the camera moves: what is drawn over a fighter goes where the camera shows it
   if (typeof TAG_ROW !== 'undefined') TAG_ROW.length = 0;
   for (const v of View.vis) {
-    const u = v.u;
+    const u = v.u; let g0 = null;
     if (u.side === 'enemy') {
       if (v.alpha <= 0 || cutK > 0 || !v.tag || (v.qsGone && t >= v.qsGone) || (v.art.noTag && v.art.noTag(v, t))) continue;          // (qsGone: the Quickscale has run off the stage)
       // name and health over each enemy's head: they follow it when it walks or flies over (v0.8.5 left
@@ -622,6 +622,7 @@ function drawHud(t) {
           uiText(String(fightPlate(u)), bx + BW, by + 13, { color: fightPlate(u) ? '#dfe6f4' : '#3ee0b8', edge: 'line', align: 'right' });
         }
       } else {
+        g0 = UI.g; g0.save(); g0.globalAlpha *= tagAct(F, u, v, t);          // (2026-12-23) while it attacks its own name lay over its head, its weapon, or the very finger you are told to watch
         if (typeof UI2 !== 'undefined') { const pw = Math.max(74, uiTextW(u.name.toUpperCase()) + 18), px = cx - Math.round(pw / 2) - 2; slab(UI.g, px, top - 13, pw, 19 + (u.stagMax ? 4 : 0), 5, aimed ? 'rgba(40,22,18,0.92)' : 'rgba(14,10,11,0.82)'); uiBox(px + 5, top - 13, pw - 6, 1, aimed ? HY.hot[0] : HY.hot[3]); }          // (plan 40)
         uiText(typeof UI2 !== 'undefined' ? u.name.toUpperCase() : u.name, cx, top - 5, { color: aimed ? '#ffe08c' : HY.cream, edge: 'line', align: 'center' });
         uiBar(x, top, 56, 3, u.hp / u.hpMax, KITS[u.kind].barCol || HY.scarf, v.hpLag / u.hpMax);          // (plan 56: barCol, a bar that isn't health)
@@ -654,6 +655,7 @@ function drawHud(t) {
         if (u.marks > 0) Tips.add(x - 1, ry - 3, u.marks * 7 + 1, 7, marksTitle(u), marksNote(F, u), 'marks');
         statusRow(F, u, x + (u.marks > 0 ? u.marks * 7 + 3 : 0) - 1, ry);
       }
+      if (g0) g0.restore();
       if (u.cyl && !u.down && typeof sixCylDraw === 'function') sixCylDraw(F, u, v, cx + 58, top + 2, t);          // (plan 44, Six-Shot) the six rounds in his pistol
       if (aimed) {
         // the target cursor: a gold arrow bobbing over it
@@ -1205,6 +1207,11 @@ const Tips = {
 const marksNote = (F, u) => GLOSS.marks.short;
 const marksTitle = u => `Marks ${u.marks}` + (u.gold ? ` (${u.gold} golden)` : '');
 // A Focus pip: one small ember, lit or cold.
+// how much of an enemy's name and gauges shows (2026-12-23): faint from when its attack starts until its last blow has landed, then back, in time for a counter's damage
+function tagAct(F, u, v, t) {
+  const a = F.act, on = !!a && !a.done && a.actor === u && u.side === 'enemy' && a.blows.length && t > a.t0 + 0.12 && t < a.blows[a.blows.length - 1].L + 0.12, S = v.tagK || (v.tagK = { k: 1, t });
+  const dt = clamp(t - S.t, 0, 0.1); S.t = t; S.k += ((on ? 0.12 : 1) - S.k) * Math.min(1, dt * (on ? 9 : 12)); if (Math.abs(S.k - (on ? 0.12 : 1)) < 0.02) S.k = on ? 0.12 : 1; return S.k;
+}
 // (v0.85.1) a fighter under a quarter of their health: the bar's edge pulses red (a heartbeat: two beats, a rest)
 function lowHpPulse(u, x, y, w, h, t) {
   if (u.down || u.hp / u.hpMax >= 0.25) return;

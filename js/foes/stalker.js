@@ -492,17 +492,17 @@ FX_KINDS.msMistBank = (q, e, u, dt, t) => {
 // at tB (the blow), rolls on past him a little, and tears apart where it stops. Tall and boiling at its front,
 // thin and low behind. x0 -> x1, y the floor.
 FX_KINDS.msSheet = (q, e, u, dt, t) => {
-  const span = e.x1 - e.x0, sd = Math.sign(span) || 1, k = (t - e.tA) / (e.tB - e.tA), fade = clamp((dt - (e.life - 0.5)) / 0.5, 0, 1), P = [];
+  const span = e.x1 - e.x0, sd = Math.sign(span) || 1, dy = e.y1 != null ? e.y1 - e.y : 0, k = (t - e.tA) / (e.tB - e.tA), fade = clamp((dt - (e.life - 0.5)) / 0.5, 0, 1), P = [];          // (dy: down or up to the floor under them)
   for (let i = 0; i < 44; i++) {
     const hh = j => hash2(i, j, e.seed), o = (i / 44) * 0.75 + hh(1) * 0.04, s = Math.min(k, 1.1) - o;
     if (s < 0) continue;
     const near = 1 - o / 0.75, ch = t * (3 + hh(2) * 2) + hh(3) * TAU;
     const x = e.x0 + span * s + Math.sin(ch) * 2 * near + sd * fade * hh(4) * 14;
-    const y = e.y - 4 - (2 + hh(5) * hh(9) * 26 * near) * (0.6 + 0.4 * Math.min(1, s * 3)) + Math.cos(ch) * 1.5 - fade * (3 + hh(6) * 8);
+    const y = e.y + dy * clamp(s, 0, 1) - 4 - (2 + hh(5) * hh(9) * 26 * near) * (0.6 + 0.4 * Math.min(1, s * 3)) + Math.cos(ch) * 1.5 - fade * (3 + hh(6) * 8);
     P.push([x, y, (6 + hh(7) * 10 + near * 6) * (1 + fade * 0.3), (0.5 + 0.45 * near) * (1 - fade * (0.55 + 0.45 * hh(8)))]);
   }
   const xa = Math.min(e.x0, e.x1) - 40, W = Math.ceil(Math.abs(span) + 80);
-  msFog(q, P, xa, e.y - 44, W + (W & 1), 52, e.seed, t);
+  msFog(q, P, xa, Math.round(e.y - 44 + Math.min(0, dy)), W + (W & 1), 52 + 2 * Math.ceil(Math.abs(dy) / 2), e.seed, t);
 };
 // Spray off the water: a crown of drops, each a short streak along its flight (bright at its head), falling back
 // and gone in steps. e: x, y, n, s (size), seed.
@@ -570,7 +570,7 @@ ART.stalker.actFx = function (V, a, t, due, dir) {
     const tA = b.L - 0.2;
     if (due('g' + i, tA - 0.04)) {
       const x0 = a.actor.x + dir * 22, x1 = tv.x - dir * 18;
-      Fx.kind('msSheet', { x0, x1, y: av.y, tA, tB: b.L, t0: tA - 0.04, life: 1.1, seed: 31 + i * 17 + (a.actor.id || 0) });
+      Fx.kind('msSheet', { x0, x1, y: av.y, y1: tv.u.y, tA, tB: b.L, t0: tA - 0.04, life: 1.1, seed: 31 + i * 17 + (a.actor.id || 0) });
       Sfx.play('gust', tA - t); Sfx.play('msFlap', tA - 0.04 - t);
       V.lights.push({ follow: tv, x: tv.x, y: tv.y - 14, r: 40, col: [150, 220, 255], a: 0.22, t0: b.L - 0.04, life: 0.4 });
     }

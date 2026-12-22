@@ -996,7 +996,9 @@ const View = {
     let ni = a.bi; while (a.blows[ni] && a.blows[ni + 1] && a.blows[ni].L <= F.t) ni++;
     for (let i = ni; i < a.blows.length; i++) { const u = a.blows[i].tgt || a.target; if (u && u.side === 'hero' && !u.down && !order.includes(u)) order.push(u); }
     const nb = a.blows[ni], now = (nb && nb.tgt && !nb.tgt.down ? nb.tgt : null) || a.target, nextL = nb ? nb.L : null;
-    if (m.spread && hs.length >= 2) return { units: hs, now, whole: true, order, nextL, all: !!(nb && nb.def.crash) };          // (all: the next blow is for every one of them at once)
+    // (2026-12-23: 'whole party' was said of any move that can wander along the row, though three hits reach all three of them about one time in seven: only when they do)
+    const reach = m.spread && (a.reachAll != null ? a.reachAll : (a.reachAll = hs.every(h => a.blows.some(b => b.def && b.def.crash || (b.tgt || a.target) === h))));
+    if (reach && hs.length >= 2) return { units: hs, now, whole: true, order, nextL, all: !!(nb && nb.def.crash) };          // (all: the next blow is for every one of them at once)
     return order.length ? { units: order, now, whole: false, order, nextL } : null;
   },
   // On the floor under them, under the fighters: a red ring that turns round each one aimed at, the next one's brightest;

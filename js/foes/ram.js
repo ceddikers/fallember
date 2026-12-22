@@ -381,7 +381,7 @@ FX_KINDS.trBolt = (q, e, u, dt) => {
 // splay along it and a few that leap up; where it reaches him it climbs him (bolts up his legs to his middle).
 // e: x0, x1, y, dur, big, seed
 // (the floor seen at a slant: the channel wanders far side to side across it, so its offsets are squashed upright)
-function trFloorPath(e) { return trPath(e.x0, e.y, e.x1, e.y, e.seed, 1.5).map(([x, y]) => [x, e.y + (y - e.y) * 0.4]); }
+function trFloorPath(e) { const y1 = e.y1 != null ? e.y1 : e.y; return trPath(e.x0, e.y, e.x1, e.y, e.seed, 1.5).map(([x, y]) => [x, lerp(e.y, y1, clamp((x - e.x0) / ((e.x1 - e.x0) || 1), 0, 1)) + (y - e.y) * 0.4]); }          // (y1: the floor at its far end)
 FX_KINDS.trCrawl = (q, e, u, dt) => {
   const P = e.pal || TR_EL, head = clamp(dt / e.dur, 0, 1), L = trFloorPath(e), n = L.length - 1, reach = head * n, tq = Math.floor(dt * 30), keep = e.big ? 0.13 : 0.09;
   // the channel just behind its head, flickering; it is gone a moment after the head has passed (a running spark,
@@ -454,7 +454,7 @@ ART.ram.actFx = function (V, a, t, due, dir) {
     if (a.done && i >= a.bi) return;
     const big = i === 2, travel = big ? 0.16 : 0.14, T = b.L - travel, [fx] = at(a.move.blows[i].keys.find(k => k[0] < 0 && k[0] > -0.2)[1], trFore);
     if (due('s' + i, T)) {
-      const e = { x0: av.x + (fx - st.x), x1: tv.x + 8, y: av.y + 1, dur: travel, big, seed: 60 + i * 13, t0: T };
+      const e = { x0: av.x + (fx - st.x), x1: tv.x + 8, y: av.y + 1, y1: tv.u.y + 1, dur: travel, big, seed: 60 + i * 13, t0: T };
       Fx.dust({ x: e.x0, y: av.y, dir: 1, n: big ? 8 : 5, t0: T }); Fx.dust({ x: e.x0, y: av.y, dir: -1, n: big ? 6 : 3, t0: T });
       Fx.kind('trCrawl', Object.assign({ life: travel + 0.22 }, e));
       Fx.kind('trScorch', { x: e.x0, y: av.y + 1, n: big ? 6 : 4, k: big ? 1.4 : 1, seed: 70 + i, t0: T, life: big ? 1.1 : 0.8 });

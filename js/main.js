@@ -526,7 +526,7 @@ function drawHud(t) {
       const bx = 8 + i * 24, by = 22, n = Run.owns(id), w = boonWho(id);
       boonIconDraw(boonId(id), bx, by, { on: App.fightTip === id });
       if (n > 1) uiText(boonMaxOf(id) > 1 ? BOON_ROMAN_OF(n) : 'x' + n, bx + 23, by + 23, { color: HY.gold, edge: 'line', align: 'right' });
-      if (w && KITS[w]) uiText(KITS[w].name.charAt(0), bx + 1, by + 7, { color: typeof IT_WHO !== 'undefined' && IT_WHO[w] ? IT_WHO[w][1] : '#ffffff', edge: 'line' });
+      if (w && KITS[w]) uiText(r2Initial(w), bx + 1, by + 7, { color: typeof IT_WHO !== 'undefined' && IT_WHO[w] ? IT_WHO[w][1] : '#ffffff', edge: 'line' });
       App.fightBoonHits.push({ id, x: bx, y: by + offTop });
     });
     if (show.length < seen.length) uiText('+' + (seen.length - show.length), 8 + show.length * 24 + 11, 37, { color: HY.dim, edge: 'line', align: 'center' });
@@ -1344,7 +1344,8 @@ function drawStrip(t) {
     // a slanted card, cut like everything else
     for (let j = -1; j <= s; j++) uiBox(x + Math.round(lean * (1 - j / s)) - 1, yy + j, s + 2, 1, '#0a0607');
     g.save(); g.beginPath(); g.moveTo(x + lean, yy); g.lineTo(x + lean + s, yy); g.lineTo(x + s, yy + s); g.lineTo(x, yy + s); g.closePath(); g.clip();
-    uiBox(x, yy, s + lean, s, hero ? '#2a1418' : '#181213');
+    uiBox(x, yy, s + lean, s, hero ? '#2a1418' : '#453642');          // (polish: a lighter ground under an enemy's face; dark ones could not be told apart)
+    Tips.add(x, yy, s + lean, s, u.name, i === 0 ? 'Their turn now' : hero ? 'Party. ' + u.hp + ' / ' + u.hpMax + ' HP' : u.broken ? 'Enemy. Staggered: it takes more damage' : 'Enemy. HP ' + Math.ceil(100 * u.hp / u.hpMax) + '%');
     if (u.dlStrip) dlStripDraw(x + Math.round(lean / 2), yy, s); else Portraits.draw(u, x + Math.round(lean / 2), yy, s);          // (plan 56, the Dealer) the Showdown's own card
     // the flash on landing: the card goes white twice, then keeps a slow glow
     if (mine && fq >= 0 && fq < 0.34 && Math.floor(fq * 12) % 2 === 0) { g.globalAlpha = 0.8; uiBox(x, yy, s + lean, s, '#fff6dc'); g.globalAlpha = 1; }
@@ -1449,7 +1450,7 @@ const Menu = {
   itemSays(id, u) {
     const I = POUCH[id];
     if (I.raise) return 'back up with ' + Math.max(1, Math.round(u.hpMax * I.raise)) + ' HP';
-    if (I.heal) { const n = Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * I.heal)); return n ? 'heals ' + n : 'already whole'; }
+    if (I.heal) { const n = Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * I.heal)); return n ? 'heals ' + n : 'Already at full HP'; }
     if (I.focus) { const n = Math.min(FOCUS_MAX - u.focus, I.focus); return n ? '+' + n + ' Focus' : 'Focus already full'; }
     if (I.unburn) return App.F.living('hero').some(h => h.place || (h.fx && h.fx.burn)) ? 'puts the fire out for everyone' : 'nothing is burning';
     if (I.unstatic) return u.static ? '-' + u.static + ' Static, +' + Math.min(FOCUS_MAX - u.focus, u.static) + ' Focus' : 'no Static on them';
@@ -1731,7 +1732,7 @@ const Menu = {
     if (this.mode === 'items') return c.id === 'back' ? 'Back to the commands' : POUCH[c.item].name + ': ' + POUCH[c.item].hint + ' No press. Quick';
     if (c.id === 'items') return 'Items: use something from the pouch on one of the party. No press';
     if (c.id === 'whistle') return 'Whistle: her horse runs over every enemy and pushes their turns back. Once a fight';
-    if (c.id === 'more') return 'More: Swap, Brace and Analyze';
+    if (c.id === 'more') { const F = App.F, L = (F.bench && F.bench.length ? ['Swap'] : []).concat(F.mods.whistle ? ['Whistle'] : [], ['Brace', 'Analyze'], autoOpen() ? ['Auto'] : []); return 'More: ' + L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1]; }
     if (this.mode === 'more' && c.id === 'back') return 'Back to the commands';
     if (this.mode === 'swap') return c.id === 'back' ? 'Back to the commands' : c.u.down ? 'Down: they can\'t fight right now' : 'Swap: ' + c.u.name + ' comes in from the bench';
     if (this.mode === 'swapOut') return c.id === 'back' ? 'Back' : c.u === App.F.turn ? 'Swap them out. ' + this.swapIn.name + ' takes this turn' : 'Swap them out. It costs no turn';
@@ -1977,7 +1978,6 @@ const OPT_TABS = [['battle', 'Battle'], ['display', 'Display'], ['sound', 'Sound
 const Options = {
   open: false, row: 0, tab: 'battle',
   rows: [
-    { label: 'Back to title', tab: null, only: () => App.screen === 'town', get: () => '', step() { Options.open = false; Bank.save(); Title.open(); }, hint: 'Go back to the title screen to change save slot. Everything is saved.' },          // (2026-12-10: save slots)
     { label: 'Stop the lesson', tab: null, only: () => App.screen === 'fight' && App.runKind === 'lesson' && typeof Tutorial !== 'undefined' && Tutorial.course && Tutorial.leavable(), get: () => '', step() { Options.open = false; Sfx.play('uiBack'); Tutorial.done(); }, hint: 'Leave this lesson and go back to the Yard.' },          // (2026-12-10: Escape no longer stops it)
     { label: 'Timing windows', tab: 'battle', get: () => Settings.windows[0].toUpperCase() + Settings.windows.slice(1), step(d) { const L = ['strict', 'normal', 'generous', 'assist']; Settings.windows = L[clamp(L.indexOf(Settings.windows) + d, 0, 3)]; }, hint: () => Settings.windows === 'assist' ? 'Assist: you can press much earlier or later and it still counts. A CLEAN press is as hard as on Generous.' : 'How exact your presses have to be.' },
     { label: 'Timing offset', tab: 'battle', get: () => (Settings.offset > 0 ? '+' : '') + Settings.offset + ' ms', step(d) { Settings.offset = clamp(Settings.offset + d * 5, -150, 150); }, hint: 'Raise it if well-timed presses are judged late.' },
@@ -2002,10 +2002,11 @@ const Options = {
     { label: 'Mute in background', tab: 'sound', get: () => (Settings.bgQuiet ? 'On' : 'Off'), step() { Settings.bgQuiet = !Settings.bgQuiet; }, hint: 'Silence the game while you are in another tab.' },
     { label: 'Fullscreen', tab: 'display', get: () => (document.fullscreenElement ? 'On' : 'Off'), step() { toggleFullscreen(); }, hint: 'Fill the screen (F). Esc stays in the game; hold Esc to leave.' },
     { label: 'Glossary', tab: 'help', get: () => '', step() { Options.open = false; Glossary.show(); }, hint: 'Every effect and battle rule, explained (G).' },
+    { label: 'Back to title', tab: null, only: () => App.screen === 'town', get: () => '', step() { Options.open = false; Bank.save(); Title.open(); }, hint: 'Go back to the title screen to change save slot. Everything is saved.' },          // (2026-12-10: save slots)
     { label: 'Close', tab: null, get: () => '', step() { Options.open = false; }, hint: '' },
 
   ],
-  X: 160, Y: 58, W: 320, H: 244, RH: 16, TY: 46, LY: 60,
+  X: 160, Y: 50, W: 320, H: 260, RH: 16, TY: 46, LY: 60,
 
   list() { return this.rows.filter(r => (r.tab === this.tab || r.tab === null) && (!r.only || r.only())); },          // (v0.83.0: only, rows for a practice fight alone)
   cur() { const L = this.list(); this.row = clamp(this.row, 0, L.length - 1); return L[this.row]; },
@@ -2078,10 +2079,13 @@ const Options = {
 // fight waits while it is up. Arrows or the mouse pick Yes or No (No first); Space takes it; Esc, Shift or a right
 // click is No.
 const Confirm = {
-  open: false, text: '', yes: null, row: 1, X: 220, Y: 140, W: 200, H: 74,
-  ask(text, yes) { this.open = true; this.text = text; this.yes = yes; this.row = 1; this.n = (this.n || 0) + 1; Sfx.play('ui'); },
+  open: false, text: '', yes: null, row: 1, X: 220, Y: 140, W: 200, H: 74, L: [],
+  // (polish) the box is as wide as its words (up to 300), and taller for a second line: "Go home now?" ran out of both sides
+  fit(text) { this.L = uiWrapLines(text, 264, {}); for (let w = 256, n = this.L.length; n > 1 && w > 120; w -= 8) { const T = uiWrapLines(text, w, {}); if (T.length > n) break; this.L = T; }          // (lines of about the same length, no word left alone)
+    this.W = clamp(Math.max(...this.L.map(l => uiTextW(l))) + 44, 200, 308); this.H = 64 + this.L.length * 11; this.X = Math.round((AW - this.W) / 2); this.Y = Math.round((AH - this.H) / 2) - 3; },
+  ask(text, yes) { this.open = true; this.text = text; this.fit(text); this.yes = yes; this.row = 1; this.n = (this.n || 0) + 1; Sfx.play('ui'); },
   close(take) { const y = this.yes; this.open = false; this.yes = null; if (take && y) y(); else Sfx.play('uiBack'); },
-  rowAt(x, y) { const ry = this.Y + 38; if (y < ry || y >= ry + 18) return -1; const mid = this.X + this.W / 2; return x >= this.X + 14 && x < mid ? 0 : x >= mid && x < this.X + this.W - 14 ? 1 : -1; },
+  rowAt(x, y) { const ry = this.Y + this.H - 36; if (y < ry || y >= ry + 18) return -1; const mid = this.X + this.W / 2; return x >= this.X + 14 && x < mid ? 0 : x >= mid && x < this.X + this.W - 14 ? 1 : -1; },
   key(code) {
     if (code === 'Escape' || DODGE_KEYS.has(code) || code === 'Backspace') this.close(false);
     else if (code.startsWith('Arrow') || code === 'KeyA' || code === 'KeyD') { this.row = 1 - this.row; Sfx.play('uiMove'); }
@@ -2095,11 +2099,11 @@ const Confirm = {
     uiBox(0, 0, AW, AH, 'rgba(10,5,5,' + (0.55 * Math.min(1, k * 1.5)).toFixed(3) + ')');
     UI.g.save(); UI.g.globalAlpha *= Math.min(1, k * 1.3);
     uiSlab(X, Y, W, H);
-    uiText(this.text, X + W / 2, Y + 22, { color: '#fff3d6', align: 'center', edge: 'line' });
+    this.L.forEach((l, i) => uiText(l, X + W / 2, Y + 22 + i * 11, { color: '#fff3d6', align: 'center', edge: 'line' }));
     ['Yes', 'No'].forEach((s, i) => {
       const bx = i === 0 ? X + 14 : X + W / 2, bw = W / 2 - 14, on = i === this.row;
-      uiRow(bx, Y + 38, bw - 4, 18, on, w);
-      uiText(s, bx + bw / 2, Y + 51, { color: on ? '#ffffff' : HY.body, align: 'center' });
+      uiRow(bx, Y + H - 36, bw - 4, 18, on, w);
+      uiText(s, bx + bw / 2, Y + H - 23, { color: on ? '#ffffff' : HY.body, align: 'center' });
     });
     UI.g.restore();
   },
@@ -2454,7 +2458,7 @@ function boot() {
       else if (e.code === 'Escape' && !(RunUI.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) ) {          // (2026-12-10: Escape is always Options; Shift goes back)
         Options.open = true; Sfx.play('ui'); }          // (v0.45.0: at the fire, Escape skips the talk)
       // (2026-12-19) 1 to 4 no longer start a practice fight from the map: practice is the Yard's (js/town.js)
-      else if (stopCardBusy()) return;          // (v0.86.1) a stop's card still up: a press would choose on the screen behind it
+      else if (stopCardBusy()) { if (ACT_KEYS.has(e.code)) uiCardHurry(); return; }          // (v0.86.1) a stop's card still up: a press would choose on the screen behind it
       else RunUI.key(e.code);
       return;
     }
@@ -2504,7 +2508,7 @@ function boot() {
         App.mapDrag = { x, y, y0: y, look0: RunUI.lookY != null ? RunUI.lookY : RunUI.camY, moved: false }; return;
       }
     }
-    if (App.screen !== 'fight') { if (Coach.on && App.screen !== 'title' && App.screen !== 'cutscene') { if (e.button === 0) Coach.key('Space'); return; } if (App.screen === 'run' && stopCardBusy()) return; RunUI.click(...artXY(e), e.button); return; }
+    if (App.screen !== 'fight') { if (Coach.on && App.screen !== 'title' && App.screen !== 'cutscene') { if (e.button === 0) Coach.key('Space'); return; } if (App.screen === 'run' && stopCardBusy()) uiCardHurry(); if (App.screen === 'run' && stopCardBusy()) return; RunUI.click(...artXY(e), e.button); return; }
     if (Coach.on) { if (e.button === 0) Coach.key('Space'); return; }
     if (e.button === 0 && Tutorial.key('Space')) return;
     if (LevelShow.on) { LevelShow.click(...artXY(e), e.button); return; }

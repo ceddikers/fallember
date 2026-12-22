@@ -444,9 +444,9 @@ const G2 = {
       g.save(); g.globalAlpha = a; slab(g, ax, top - 2, W + 12, bot - top + 4, 0, HOT[2]); g.restore();
     }
     const drawCol = (C, cx, col) => {
-      const n = Math.max(1, C.length + (col === 1 ? 1 : 0)), rh = Math.min(20, Math.floor((bot - top - (col === 1 ? 10 : 0)) / n) - gap);
+      const n = Math.max(1, C.length + (col === 1 ? 1 : 0)), rh = Math.min(20, Math.floor((bot - top - (col === 1 || C.some(e => e.ult) ? 12 : 0)) / n) - gap);
       C.forEach((e, i) => {
-        const ry = top + i * (rh + gap) + (col === 1 && e.slot === 'ult' ? 10 : 0) + (col === 0 && e.ult && !(C[i - 1] || {}).ult ? 8 : 0), on = T.col === col && T.sel === i && !(D && D.moved);
+        const ry = top + i * (rh + gap) + (col === 1 && e.slot === 'ult' ? 10 : 0) + (col === 0 && e.ult ? 12 : 0), on = T.col === col && T.sel === i && !(D && D.moved);
         const k = back(open - 0.035 * i - col * 0.05, 0.22), rx = cx + Math.round((1 - k) * (col ? 40 : -40)), lean = 6 * TH.lean;
         const key = 'art:' + e.id, fl = UIA.now() - (this.flashes[key] || -9), lifted = D && D.moved && D.from === col && D.i === i;
         if (col === 1 && e.slot === 'ult') uiText('ULTIMATE', cx, ry - 3, { color: HOT[2], track: 2 });

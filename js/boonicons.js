@@ -42,6 +42,16 @@ const BOON_LETTER = {
 const BOON_MID = 'sgrbnvmaoI';
 
 const BOON_ICONS = {
+  // (polish, 2026-12-23) Sable's own three: they were empty slabs
+  // Hour Lock: a clock in violet glass, its hands held by a gold lock
+  hourLock: [
+    '.....ggggg.....', '...ggvvvvvgg...', '..gvvvvnvvvvg..', '.gvvvvvnvvvvvg.', '.gvvvvvnvvvvvg.', 'gvvvvvvnvvvvvvg', 'gvnvvvggGvvvnvg', 'gvvvvgy.gGvvvvg', '.gvvvyggggvvvg.', '.gvvvgyggGvvvg.', '..gvvggXgGvvg..', '...ggggXgGgg...', '.....GGGGG.....', '...............'],
+  // Heavy Fall: a dark weight coming down hard, the ground breaking under it
+  heavyFall: [
+    '..v....v....v..', '..v....v....v..', '..V....V....V..', '.....ddddd.....', '....dvvvVVd....', '...dvvVVVVXd...', '...dvVVVVXXd...', '...dVVVVXXXd...', '....dVXXXXd....', '.....ddddd.....', 'o.....XXX.....o', '.oo..o.X.o..oo.', 'oOoooOo.oOooOoo', '.OOOOO.O.OOOOO.'],
+  // Void Mantle: a cloak of night, clasped in gold, stars in its lining
+  voidMantle: [
+    '.....VVVVV.....', '....VvvvvvV....', '...VvvXXXvvV...', '..VvvXXXXXvvV..', '..VvvgyXygvvV..', '.VvvVXgygXVvvV.', '.VvVXXXgXXXVvV.', '.VvVXXXXXiXVvV.', 'VvvVXiXXXXXVvvV', 'VvVXXXXXXXXXVvV', 'VvVXXXXiXXXXVvV', 'VvVXXXXXXXXXVvV', 'VVVVXXXXXXXVVVV', '.VV.VVXXXVV.VV.'],
   // (v0.84.0) the keepsakes: boons only events give (js/roadevents.js)
   kRoadStone: [
     '.......b.......', '......b.b......', '......b.b......', '.......b.......', '.....ooooo.....', '...ooooooooo...', '..ooooooooooo..', '..oooo...oooo..', '.oooo.....oooo.', '.oooo.....oooo.', '..oooo...oooo..', '..ooooooooooo..', '...ooooooooO...', '.....OOOOO.....', '...............'],

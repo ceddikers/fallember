@@ -65,7 +65,7 @@ const RestScene = {
       g.restore();
     });
     const say = R.kind === 'sleep' ? 'Everyone sleeps through the night.' : 'Everyone rests by the fire.';
-    r2Foot(say, [['SHIFT', 'skip']]);
+    r2Foot(say, [['SPACE', 'next']]);
   },
 };
 
@@ -85,8 +85,8 @@ const RestScene = {
   const R = RunUI, b = { draw: R.draw, key: R.key, click: R.click, hover: R.hover, healShown: R.healShown, open: R.open };
   R.draw = function (t) { if (RestScene.on) { RestScene.tick(); if (RestScene.on) return RestScene.draw(); } return b.draw.apply(this, arguments); };
   // while it plays only the skip key does anything (a held Shift, through HoldSkip; a click on the hint)
-  R.key = function (code) { if (RestScene.on) { if (DODGE_KEYS.has(code)) RestScene.finish(); return true; } return b.key.apply(this, arguments); };
-  R.click = function () { if (RestScene.on) return; return b.click.apply(this, arguments); };
+  R.key = function (code) { if (RestScene.on) { if (DODGE_KEYS.has(code) || (ACT_KEYS.has(code) && RestScene.clock() > 0.7)) RestScene.finish(); return true; } return b.key.apply(this, arguments); };
+  R.click = function () { if (RestScene.on) { if (RestScene.clock() > 0.7) RestScene.finish(); return; } return b.click.apply(this, arguments); };
   if (b.hover) R.hover = function () { if (RestScene.on) return; return b.hover.apply(this, arguments); };
   R.healShown = function () { return RestScene.on ? 0 : b.healShown.apply(this, arguments); };
   // anything else that moves the screen on ends it first, so it never hangs over another screen

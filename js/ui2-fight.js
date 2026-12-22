@@ -725,7 +725,7 @@ drawParty = function (t, off) {
     const fa = plateFade(u, busy(P), t); if (fa < 1) g.globalAlpha = fa;
     const x = Math.round(P.x - k * 10), y = P.y, w = P.w, h = P.h, v = View.of(u), name = (u.kind === 'hero' ? KITS.hero.name : u.name).toUpperCase();
     slab(g, x + 3, y + 3, w, h, 8, 'rgba(5,4,10,0.85)');
-    if (mine) blade(g, x, y, w, h, 8, 0, steel); else slab(g, x, y, w, h, 8, 'rgba(14,10,11,0.92)');
+    if (mine) blade(g, x, y - 1, w, h + 4, 8, 0, steel); else slab(g, x, y, w, h, 8, 'rgba(14,10,11,0.92)');
     if (aimed.includes(u)) slab(g, x - 7, y + 3, 4, h - 6, 3, blink ? '#ff5a4a' : '#c8283a');          // an enemy goes for them
     // the face, and the ultimate's ring round it (FFX's gauge)
     const fx = x + 10, fy = y + 2;

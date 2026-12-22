@@ -149,7 +149,7 @@ function r2BoonTip(id, x, y) {
   x = clamp(x, 4, UW - W0 - 8); y = clamp(y, 4, 322 - H0);
   r2Panel(g, x, y, W0, H0, { lean: 6, col: '#120d0e' });
   uiText(boonNameOf(id, Run.owns(id)), x + 10, y + 12, { color: B.sig || B.pair ? '#ffd27a' : B.tier === 2 ? '#ff9a4a' : CREAM });
-  uiText(w ? 'FOR ' + KITS[w].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'PARTY', x + W0 - 8, y + 12, { color: w ? HY.gold : HY.dim, align: 'right' });
+  uiText(w ? 'FOR ' + KITS[w].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'WHOLE PARTY', x + W0 - 8, y + 12, { color: w ? HY.gold : HY.dim, align: 'right' });
   boonWords(boonTextOf(id, Run.owns(id)), x + 10, y + 25, W0 - 18, false);
 }
 // (2026-12-15) an item's note, under where it is pointed at: its name, who it is for, and what it is (a relic: what it does)
@@ -163,6 +163,15 @@ function r2ItemTip(id, x, y) {
   uiText(f.text, x + 10, y + 24, { color: f.col || HY.dim });
   lines.forEach((ln, i) => uiText(ln, x + 10, y + 36 + i * 10, { color: HY.body }));
 }
+// (polish) a plain note under whatever is pointed at on the run's screens (gold, embers, the map's legend): r2Note says where it is, r2NotesDraw shows it
+function r2Note(x, y, w, h, title, text) { (RunUI.notes = RunUI.notes || []).push({ x, y, w, h, title, text }); }
+function r2NotesDraw() {
+  const L = RunUI.notes || [], m = App.mouse; RunUI.notes = []; if (!m || RunUI.tipBoon || RunUI.tipItem || Options.open || Confirm.open || Glossary.open) return;
+  const q = L.find(n => m[0] >= n.x && m[0] < n.x + n.w && m[1] >= n.y && m[1] < n.y + n.h); if (!q) return;
+  const g = UI.g, lines = uiWrapLines(q.text, 186, {}), W = Math.min(206, Math.max(uiTextW(q.title), ...lines.map(l => uiTextW(l))) + 20), H = 21 + lines.length * 10, x = clamp(q.x, 4, UW - W - 8), below = q.y + q.h + 3, y = below + H < 322 ? below : q.y - H - 3;
+  r2Panel(g, x, y, W, H, { lean: 6, col: '#120d0e' }); uiText(q.title, x + 10, y + 12, { color: HY.gold }); lines.forEach((l, i) => uiText(l, x + 10, y + 24 + i * 10, { color: HY.body }));
+}
+const R2_GOLD = 'Pays for boons, healing and the smith on this run. What is left at the end is lost.', R2_EMBERS = 'For the Forge in town. They come home even if you fall.';
 // a fighter's stats in this run, two to a line, ones a boon raised in gold
 function r2Stats(kind, x, y, colW = 70, o = {}) {
   const st = kind === 'hero' ? Run.stats() : Run.statsOf(kind), base = KITS[kind].stats;
@@ -173,6 +182,8 @@ function r2Stats(kind, x, y, colW = 70, o = {}) {
     uiText(k === 'cdmg' ? 'x' + (CRIT_BASE + st[k] / 100).toFixed(2) : st[k] + (unit || ''), k === 'cdmg' ? x + colW + colW - 14 : cx + colW - 14, cy, { color: up && fresh < 0.3 && Math.floor(fresh * 16) % 2 ? '#ffffff' : up ? HY.gold : CREAM, align: 'right' });
   });
 }
+// (polish) a fighter's letter on a boon: Sophie and Simon both start with S, so names that share a letter show two
+function r2Initial(k) { const n = KITS[k].name, all = ['hero', 'mage', 'duelist', 'archer', 'healer'].filter(q => q !== k && KITS[q] && KITS[q].name.charAt(0) === n.charAt(0)); return n.slice(0, all.length ? 2 : 1); }
 // the boons held: their pictures in rows of perRow (the newest that fit, and a count of the rest); fills RunUI.icons
 function r2Boons(x, y, perRow, maxRows) {
   const s = Run.s, seen = [];
@@ -183,7 +194,7 @@ function r2Boons(x, y, perRow, maxRows) {
     const n = Run.owns(id), fresh = UIA.since('run.boon.' + id, n), bx = x + (i % perRow) * 24, by = y + Math.floor(i / perRow) * 25;
     if (!(typeof BoonFly !== 'undefined' && BoonFly.hides(id, n))) boonIconDraw(boonId(id), bx, by, { on: (fresh < 0.25 && Math.floor(fresh * 16) % 2) || RunUI.tipBoon === id });
     if (n > 1) uiText(boonMaxOf(id) > 1 ? BOON_ROMAN_OF(n) : 'x' + n, bx + 23, by + 23, { color: HY.gold, edge: 'line', align: 'right' });
-    if (boonWho(id)) uiText(KITS[boonWho(id)].name.charAt(0), bx + 1, by + 7, { color: typeof IT_WHO !== 'undefined' && IT_WHO[boonWho(id)] ? IT_WHO[boonWho(id)][1] : '#ffffff', edge: 'line' });
+    if (boonWho(id)) uiText(r2Initial(boonWho(id)), bx + 1, by + 7, { color: typeof IT_WHO !== 'undefined' && IT_WHO[boonWho(id)] ? IT_WHO[boonWho(id)][1] : '#ffffff', edge: 'line' });
     RunUI.icons.push({ id, x: bx, y: by });
   });
   if (show.length < seen.length) { const i = show.length, bx = x + (i % perRow) * 24, by = y + Math.floor(i / perRow) * 25; uiText('+' + (seen.length - show.length), bx + 11, by + 15, { color: HY.dim, align: 'center' }); }

@@ -290,7 +290,7 @@ const uiBack = (q, d) => { if (!uiMotion()) return 1; const k = clamp(q / d, 0, 
 const uiDeny = q => (q >= 0 && q < 0.1 ? (Math.floor(q * 30) % 2 ? 2 : -2) : 0);
 
 const HY = { coal: ['#0b0809', '#120d0e', '#181213', '#201819'], hot: ['#fff2cc', '#ffc062', '#ff7a2a', '#c8401c', '#6a1c10'],
-  cream: '#f4e6cc', body: '#d8c8b4', dim: '#a8988a', faint: '#6a5a54', scarf: '#c8283a', gold: '#ffc062', hp: '#e8c070' };
+  cream: '#f4e6cc', body: '#d8c8b4', dim: '#a8988a', faint: '#85766c', scarf: '#c8283a', gold: '#ffc062', hp: '#e8c070' };
 const uiPx = (x, y, c) => uiBox(x, y, 1, 1, c);
 
 // A slab: o.cut 'right' (default) or 'left' is the sliced edge, leaning by o.lean pixels over its height;
@@ -491,6 +491,11 @@ function uiStopCard(title, sub) {
   if (!uiMotion() || !App.live) return false;
   uiWipeStart(STOP_CARD.hold, { title, sub });
   return !!UIA.wipeCard;
+}
+// (polish) Space while the card is up: the doors open now, and what was timed to them comes forward with them
+function uiCardHurry() {
+  const e = UIA.now() - UIA.wipeT - (UIA.wipeClose || 0); if (!UIA.wipeCard || e < 0.12 || e > UIA.wipeHold - 0.05) return;
+  const d = UIA.wipeHold - e; UIA.wipeHold = e; for (const k of ['run.screen', 'run.side']) if (UIA.t[k] > UIA.now()) UIA.t[k] -= d; Sfx.play('wipe');
 }
 // when a screen opened now should start its entrance (behind the doors, as they part)
 const uiWipeOpensAt = () => (UIA.wipeT || 0) + (UIA.wipeClose || 0) + (UIA.wipeHold || 0);

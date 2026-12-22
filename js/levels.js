@@ -344,7 +344,20 @@ function lvSlash(g, x, y, len, q, lean = 0.35, d = 0.2) {
 
 const LevelShow = {
   on: false, q: [], i: 0, t0: 0, phase: '', sel: 0, done: null, parts: [], jolt: null,
-  start(q, done) { this.on = true; this.q = q; this.i = 0; this.done = done; this.begin(); },
+  // (polish) five fighters levelling at once is half a minute. Holding Shift plays the rest by itself: each spins for what they hit with, stops
+  // the wheel at a fair moment and keeps the number. It still waits where there is something to choose for good (a new skill, an upgrade)
+  hurry() {
+    const P = this.phase, w = App.wall, d = clamp(w - (this.hurryW || w), 0, 0.05); this.hurryW = w; if (P === 'brake') { this.brakeT -= d * 2.5; return; } if (P === 'land') this.landT -= d * 1.5;
+    if (P === 'up' && !this.upHas) return; if (P === 'skill' && this.swap && !this.swap.out) return;
+    if (P === 'show') { if (w - this.t0 < 0.35) return; if (w - this.t0 < this.tierAt() + 0.6) { this.t0 = w - this.tierAt() - 0.6; this.settle(); } this.toPick(); }
+    else if (P === 'pick') { if (w - this.selT > 0.15) this.spin(); }
+    else if (P === 'wheel') { if (!this.fastAt || this.fastAt < this.wheelT) this.fastAt = this.wheelT + 0.12 + Math.random() * 0.3; if (w > this.fastAt) this.brake(); }
+    else if (P === 'risk') { this.riskSel = 0; this.riskTake(); }
+    else if (P === 'land') { if (this.offers()) this.offer(); else if (w - this.landT > 1.2) this.onward(); }
+    else if (P === 'skill') { if (w - (this.swap ? this.swapT : this.skillT) > 0.6) this.onward(); }
+    else if (P === 'up' && w - this.upAt > 0.6) this.onward();
+  },
+  start(q, done) { this.fast = false; this.on = true; this.q = q; this.i = 0; this.done = done; this.begin(); },
   get E() { return this.q[this.i]; },
   get S() { return lvStats(this.E ? this.E.kind : 'hero'); },          // (2026-12-22) the stats this fighter uses: seven, or six
   begin() {
@@ -456,6 +469,7 @@ const LevelShow = {
   key(code) {
     // up to now first (a page that isn't drawing, like the test bot's, has only its keys to move this on)
     const was = this.phase; this.update(); if (!this.on || this.phase !== was || (typeof Coach !== 'undefined' && Coach.on)) return;
+    if (DODGE_KEYS.has(code)) { if (this.q.length > 1 && !this.fast) { this.fast = true; Sfx.play('ui'); } return; }
     const up = code === 'ArrowUp' || code === 'KeyW', dn = code === 'ArrowDown' || code === 'KeyS', go = ACT_KEYS.has(code), q = App.wall - this.t0;
     if (this.phase === 'show') { if (go) { if (q < this.tierAt() + 0.6) { this.t0 = App.wall - this.tierAt() - 0.6; this.settle(); } else this.toPick(); } return; }
     if (this.phase === 'pick') {
@@ -550,7 +564,7 @@ const LevelShow = {
     const held = typeof Coach !== 'undefined' && Coach.on;
     if (held && this.lastW) { const d = App.wall - this.lastW; for (const k of ['t0', 'wheelT', 'brakeT', 'landT', 'skillT', 'selT', 'outT', 'riskT', 'swapT', 'upT', 'upAt']) this[k] += d; }          // (v0.59.0) a lesson up: the show waits
     this.lastW = App.wall; if (held) { this.upLock = App.wall; return; }
-    this.stepParts();
+    this.stepParts(); if (this.fast && this.phase !== 'out') this.hurry();
     const E = this.E, q = App.wall - this.t0, L = LV_STONE, G = this.geo();
     if (this.phase === 'out') { if (App.wall - this.outT > 0.24) this.next(); return; }
     if (this.phase === 'wheel' || this.phase === 'brake') {
@@ -678,7 +692,7 @@ const LevelShow = {
       : P === 'up' ? (this.upHas ? [KITS[E.kind].name + ' has this in every run. You can change it for free in town.', [['SPACE', this.i < this.q.length - 1 ? 'next' : 'go on']]] : ['Pick one to keep in every run. You can change it for free in town.', [['LEFT RIGHT', 'choose'], ['SPACE', 'pick']]])
       : P === 'skill' && this.swap && !this.swap.out ? ['', [['ARROWS', 'choose'], ['SPACE', this.swap.sel < this.swap.list.length ? 'swap it out' : 'not now']]]
       : (P === 'land' && lt > 1.35) || P === 'skill' ? ['', [['SPACE', more ? 'next' : 'go on']]] : ['', []];
-    g.save(); g.translate(0, Math.round((1 - ease(qs, 0.2) + out) * 36)); g.fillStyle = COAL[0]; g.fillRect(-12, 346, AW + 24, 60); r2Foot(K[0], K[1]); g.restore();
+    g.save(); g.translate(0, Math.round((1 - ease(qs, 0.2) + out) * 36)); g.fillStyle = COAL[0]; g.fillRect(-12, 346, AW + 24, 60); r2Foot(this.fast && !K[0] ? 'Skipping ahead. It stops for anything you need to choose.' : K[0], show && !this.fast && this.q.length - this.i > 1 ? K[1].concat([['SHIFT', 'skip']]) : K[1]); g.restore();
   },
   // the screen cut open along a leaning line: the stage goes dark under coal, with their own colour in a band behind them
   drawGround(g, E, qs, out) {

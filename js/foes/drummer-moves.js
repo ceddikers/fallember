@@ -118,4 +118,4 @@ function thdIcons() {
   if (typeof STATUS_ART === 'undefined' || STATUS_ART.thdLit) return;
   STATUS_ART.thdLit = { pal: { k: '#1a1208', g: '#a0701c', G: '#ffd860', w: '#fff8d8', r: '#a02c34' }, rows: ['..kkk..', '.kGwGk.', 'kGwwwGk', 'kGwGwGk', 'kGGwGGk', '.kGGGk.', '..rrr..'] };
 }
-thdIcons();
+thdIcons(); if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', thdIcons);          // (2026-12-23: the icon table is made after this file; with the drums lit, the health row had nothing to draw and stopped the picture)

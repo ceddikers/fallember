@@ -77,7 +77,9 @@ const Chest = {
         g.fillStyle = `rgba(255,214,130,${0.07 * a})`; g.beginPath(); g.moveTo(cx, mouth);
         g.lineTo(cx + Math.cos(ang - w) * len, mouth + Math.sin(ang - w) * len); g.lineTo(cx + Math.cos(ang + w) * len, mouth + Math.sin(ang + w) * len); g.closePath(); g.fill();
       }
-      if (u < 0.35) { const k = u / 0.35; g.fillStyle = `rgba(255,246,214,${0.55 * (1 - k)})`; g.beginPath(); g.arc(cx, mouth, 24 + 110 * k, 0, Math.PI * 2); g.fill(); }
+      // (2026-12-23: it was a flat disc) warm light out of the box: a burst as the lid goes, then a steady glow standing over it
+      { const k = clamp(u / 0.5, 0, 1), R = 70 + 150 * easeOut(k), A = 0.34 + 0.66 * (1 - k), G = g.createRadialGradient(cx, mouth, 2, cx, mouth, R); G.addColorStop(0, `rgba(255,238,180,${0.85 * A})`); G.addColorStop(0.35, `rgba(255,180,80,${0.36 * A})`); G.addColorStop(1, 'rgba(160,70,20,0)'); g.fillStyle = G; g.fillRect(cx - R, mouth - R, R * 2, R * 2); }
+      { const k = clamp(u / 0.12, 0, 1), S = g.createLinearGradient(0, mouth, 0, mouth - 210); S.addColorStop(0, `rgba(255,220,140,${0.3 * k * (u < 0.5 ? 1.5 - u : 1)})`); S.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = S; g.beginPath(); g.moveTo(cx - 44, mouth); g.lineTo(cx - 84, mouth - 210); g.lineTo(cx + 84, mouth - 210); g.lineTo(cx + 44, mouth); g.closePath(); g.fill(); }
       g.restore();
     }
     // the light leaking under the lid while it rattles
@@ -94,6 +96,16 @@ const Chest = {
       }
       g.globalAlpha = 1;
     }
+    // and coins, which come down on the road and bounce
+    if (t >= C.open && this.items.some(it => it.gold)) {
+      const u = t - C.open, r = makeRng(77);
+      for (let i = 0; i < 18; i++) {
+        const vx = (r() < 0.5 ? -1 : 1) * (46 + r() * 110), vy = -120 - r() * 120, d = r() * 0.1, G0 = 420, y0 = mouth - 4, yf = by - 2 + r() * 14; let q = u - d; if (q < 0) continue;
+        const T1 = (-vy + Math.sqrt(vy * vy + 2 * G0 * (yf - y0))) / G0, T2 = 0.26, T3 = 0.14; let x = cx + (r() - 0.5) * 60 + vx * Math.min(q, T1) + (q > T1 ? vx * 0.4 * Math.min(q - T1, T2 + T3) : 0), y = q < T1 ? y0 + vy * q + G0 / 2 * q * q : q < T1 + T2 ? yf - 13 * Math.sin((q - T1) / T2 * Math.PI) : q < T1 + T2 + T3 ? yf - 4 * Math.sin((q - T1 - T2) / T3 * Math.PI) : yf, air = q < T1 + T2 + T3, w = air ? 1 + Math.round(1.5 + 1.5 * Math.cos(q * 22 + i)) : 4;
+        if (q >= T1 && !(this.rang || (this.rang = {}))[i] && i % 4 === 0) { this.rang[i] = true; if (q - T1 < 0.1) Sfx.play('coin'); }
+        x = Math.round(x); y = Math.round(y); g.fillStyle = '#5a3c0c'; g.fillRect(x - (w >> 1) - 1, y - (air ? 3 : 1), w + 2, air ? 6 : 4); g.fillStyle = '#f4c44c'; g.fillRect(x - (w >> 1), y - (air ? 2 : 0), w, air ? 4 : 2); g.fillStyle = '#fff2b8'; g.fillRect(x - (w >> 1), y - (air ? 2 : 0), Math.max(1, w - 2), 1);
+      }
+    }
     // what was inside
     const n = this.items.length, gap = n > 3 ? 112 : 136, y0 = 118;
     this.items.forEach((it, i) => {
@@ -109,9 +121,10 @@ const Chest = {
         const name = it.gold ? '+' + amt + ' GOLD' : (ITEMS[it.id].name.replace(/^Relic: /, '') + (it.n > 1 ? ' x' + it.n : '')).toUpperCase();
         const col = it.gold ? '#ffd27a' : RARITY[ITEMS[it.id].rar] ? RARITY[ITEMS[it.id].rar].col : '#e8dcc8';
         let T = bigText(name, 2, col, { outline: '#140a08' }); if (T.tw > gap - 10) T = bigText(name, 1, col, { outline: '#140a08' });
-        drawT(g, T, Math.round(tx - T.tw / 2), y0 + (it.relic ? 44 : 34));
         const gr = it.relic && GEAR[ITEMS[it.id].gear], sub = it.gold ? 'For the shops on the road' : gr && gr.text ? gr.text : itemFor(it.id).text || 'Material';          // (a relic: what it does)
-        uiText(sub, tx, y0 + (it.relic ? 44 : 34) + T.th + 12, { color: it.relic ? '#ffd27a' : HY.dim, align: 'center' });
+        { const w = Math.max(T.tw, uiTextW(sub)) + 22, yt = y0 + (it.relic ? 44 : 34) - 5; slab(g, Math.round(tx - w / 2), yt, w, T.th + 24, 7, 'rgba(12,7,9,0.8)'); g.fillStyle = col; g.fillRect(Math.round(tx - w / 2 + 7), yt, w - 7, 1); }          // (its words on a dark slab: they lay on the fence and the lake)
+        drawT(g, T, Math.round(tx - T.tw / 2), y0 + (it.relic ? 44 : 34));
+        uiText(sub, tx, y0 + (it.relic ? 44 : 34) + T.th + 12, { color: it.relic ? '#ffd27a' : HY.body, align: 'center' });
         if (it.relic) uiText('RELIC', tx, y0 - 40, { color: '#ffe08c', align: 'center', track: 2 });
         if (this.lent) uiText(KITS[this.lent.who].name + ' wears it until the run ends.', tx, y0 + 44 + T.th + 30, { color: HY.dim, align: 'center' });
         g.restore();

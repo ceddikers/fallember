@@ -13,12 +13,15 @@ const StopFX = {
   start(o, then) {
     if (!App.live || !uiMotion() || App.screen !== 'run') return false;
     if (typeof ForgeShow !== 'undefined') ForgeShow.on = null;          // (one at a time)
-    this.on = Object.assign({ t0: UIA.now(), then, life: { ring: 1.75, heal: 1.25, embers: 1.25, whet: 1.05, got: o.kind === 'got' && gearOfItem(o.id) ? 3.4 : 1.2 }[o.kind], full: false }, o); this.bits = []; this.last = UIA.now();
-    if (o.kind === 'got') Sfx.play(gearOfItem(o.id) ? 'lvJackpot' : 'lvBright', 0.12); else if (o.kind !== 'whet') Sfx.play(o.kind === 'heal' ? 'mend' : 'flare');
+    this.on = Object.assign({ t0: UIA.now(), then, life: { ring: 1.75, heal: 1.25, embers: 1.25, whet: 1.05, shrine: 0.94, shrineOut: 0.42, got: o.kind === 'got' && gearOfItem(o.id) ? 3.4 : 1.2 }[o.kind], full: false }, o); this.bits = []; this.last = UIA.now();
+    if (o.kind === 'got') Sfx.play(gearOfItem(o.id) ? 'lvJackpot' : 'lvBright', 0.12); else if (o.kind !== 'whet' && !/^shrine/.test(o.kind)) Sfx.play(o.kind === 'heal' ? 'mend' : 'flare');
     return true;
   },
   t() { return UIA.now() - this.on.t0; },
-  end() { const o = this.on; this.on = null; if (o && o.then) o.then(); },
+  // what comes after runs before the next picture is begun, not in the middle of this one: the screens fade into each other, and the one held for
+  // it was half drawn (a frame of bare road)
+  end() { const o = this.on; if (!o || o.over) return; if (o.then && this.drawing) { o.over = true; this.due = o; return; } this.on = null; if (o.then) o.then(); },
+  next() { const o = this.due; this.due = null; if (o && this.on === o) { this.on = null; o.then(); } },
   key(code) { if (!this.on.then) return false; if ((ACT_KEYS.has(code) || DODGE_KEYS.has(code)) && this.t() > 0.25) this.end(); return true; },
   // sparks: up from (x, y), falling (g > 0) or rising (g < 0)
   burst(x, y, n, o = {}) { for (let i = 0; i < n; i++) { const a = o.up ? -Math.PI * (0.1 + 0.8 * Math.random()) : Math.random() * TAU, v = (o.v || 90) * (0.35 + Math.random()); this.bits.push({ x: x + (Math.random() - 0.5) * (o.w || 4), y: y + (Math.random() - 0.5) * (o.h || 4), vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: o.g === undefined ? 220 : o.g, a: -Math.random() * (o.late || 0), l: 0.35 + Math.random() * 0.5, c: o.c || ['#ffffff', '#ffd27a', '#f0801c'] }); } },
@@ -31,8 +34,9 @@ const StopFX = {
   ringDots() { if (this.dots) return this.dots; const L = []; for (let j = -52; j <= 52; j++) for (let i = -52; i <= 52; i++) { const d = Math.hypot(i, j); if (d >= 44 && d <= 51.4) L.push([i, j, (Math.atan2(i, -j) + TAU) % TAU / TAU, d]); } return (this.dots = L); },
   draw() {
     const o = this.on; if (!o) return; if (Options.open) { o.t0 += UIA.now() - this.last; this.last = UIA.now(); }          // (it waits while the options are open)
-    const g = UI.g, t = this.t(), X = 395, Y = 176, a = uiEase(t, 0.14) * (o.then ? 1 : clamp((o.life - t) / 0.2, 0, 1));
-    if (t >= o.life) { this.end(); return; }
+    let t = this.t(); const g = UI.g, X = 395, Y = 176, a = uiEase(t, 0.14) * (o.then ? 1 : clamp((o.life - t) / 0.2, 0, 1));
+    if (t >= o.life) { this.end(); if (!o.over) return; t = o.life - 0.001; }          // (its last picture stays until the next screen is there)
+    if (/^shrine/.test(o.kind)) return ShrineView.fx(o, t);          // (js/shrineview.js)
     g.save(); g.globalAlpha = a;
     if (o.kind === 'ring') {
       g.fillStyle = 'rgba(8,5,7,0.8)'; g.fillRect(0, 0, UW, UH);
@@ -56,7 +60,7 @@ const StopFX = {
       if (s > 0.06) {
         g.save(); g.globalAlpha *= clamp((s - 0.06) / 0.12, 0, 1); const nm = ITEMS[o.id].name.replace(/^Relic: /, '') + (o.n > 1 ? ' x' + o.n : ''), T = bigText(nm.toUpperCase(), 2, '#fff4dc', { outline: INK, ow: 2, shear: -0.05 }), ty = y0 + Math.round(im.height / 2) + 8;
         drawT(g, T, Math.round(X - T.tw / 2), ty); uiGems(X + (rar - 1) * 5 - Math.round((rar - 1) * 2.5), ty + T.th + 6 + (T.extra || 0), rar);
-        if (G) { uiText((G.who ? 'For ' + KITS[G.who].name : 'For anyone') + '. It is in your pack', X, ty + T.th + 25, { color: HY.gold, align: 'center' }); uiWrapLines(gearText(G) || '', 330).forEach((l, i) => uiText(l, X, ty + T.th + 39 + i * 11, { color: CREAM, align: 'center' })); r2Foot('', [['SPACE', 'next']]); }
+        if (G) { uiText((G.who ? 'For ' + KITS[G.who].name : 'For anyone') + '. It is in your pack', X, ty + T.th + 25 + (T.extra || 0), { color: HY.gold, align: 'center' }); uiWrapLines(gearText(G) || '', 330).forEach((l, i) => uiText(l, X, ty + T.th + 39 + (T.extra || 0) + i * 11, { color: CREAM, align: 'center' })); r2Foot('', [['SPACE', 'next']]); }
         g.restore();
       }
     } else if (o.kind === 'whet') {
@@ -106,7 +110,7 @@ const TradeFX = {
   const R = RunUI, b = { draw: R.draw, key: R.key, click: R.click, hover: R.hover, open: R.open };
   R.draw = function () {
     const r = b.draw.apply(this, arguments);
-    if (StopFX.on && App.screen === 'run') StopFX.draw();
+    if (StopFX.on && App.screen === 'run') { StopFX.drawing = true; try { StopFX.draw(); } finally { StopFX.drawing = false; } }
     if (typeof ForgeShow !== 'undefined' && ForgeShow.on && App.screen === 'run') { if (this.mode === 'smith') ForgeShow.draw(); else ForgeShow.on = null; }
     return r;
   };
@@ -114,6 +118,7 @@ const TradeFX = {
   R.click = function (x, y, button) { if (StopFX.on && StopFX.on.then) return StopFX.key('Space'); return b.click.apply(this, arguments); };
   if (b.hover) R.hover = function () { if (StopFX.on && StopFX.on.then) return; return b.hover.apply(this, arguments); };
   R.open = function () { if (StopFX.on) StopFX.on = null; return b.open.apply(this, arguments); };
+  const rr = renderRun; renderRun = function () { if (StopFX.due) StopFX.next(); return rr.apply(this, arguments); };
   const tr = Town.trade, dr = Town.draw;
   Town.trade = function (id) { const to = tradeOf(id), n = Bank.items[to] || 0, r = tr.apply(this, arguments); this.flash = null; if ((Bank.items[to] || 0) > n) { TradeFX.start(id, to); if (TradeFX.on) this.msg = null; } return r; };
   Town.draw = function () { const r = dr.apply(this, arguments); if (TradeFX.on) TradeFX.draw(); return r; };

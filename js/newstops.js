@@ -93,9 +93,9 @@ function altarPick(title) {
 function altarEvent(s) {
   const C = [{ label: 'Give blood', sub: `Everyone loses ${Math.round(ALTAR.hp * 100)}% of their max HP for this run. Pick a strong boon`, act: s => {
     for (const p of runParty(s)) { const cut = Math.max(1, Math.round(p.hpMax * ALTAR.hp)); p.grow(-cut); p.set(p.hp > 0 ? Math.max(1, p.hp - cut) : 0); }          // (never below 1 from this)
-    altarPick('THE SHRINE');
+    ShrineView.give(false, () => altarPick('THE SHRINE'));
   } }];
-  if (s.gold >= ALTAR.gold) C.push({ label: 'Leave gold', sub: `Pay ${ALTAR.gold} gold. Pick a strong boon`, act: s => { s.gold -= ALTAR.gold; Sfx.play('coin'); altarPick('THE SHRINE'); } });
+  if (s.gold >= ALTAR.gold) C.push({ label: 'Leave gold', sub: `Pay ${ALTAR.gold} gold. Pick a strong boon`, act: s => { s.gold -= ALTAR.gold; Sfx.play('coin'); ShrineView.give(true, () => altarPick('THE SHRINE')); } });
   C.push({ label: 'Walk on', sub: 'Leave it alone', act: () => RunUI.open('map') });
   return { title: 'A SHRINE', altar: true, lines: ['A stone shrine by the road. A flame burns on top with nothing to feed it.', 'Travellers leave something here, and the flame gives something back.'], choices: C };
 }

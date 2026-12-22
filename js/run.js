@@ -1361,7 +1361,7 @@ const RunUI = {
       // what dropped, each with its gems, dealt in one after another (after the count)
       if (R.drops && R.drops.length && !R.whoFor) uiItems(R.drops, CX, 108, { center: true, w: L.W, t: open - C0 - CL });
     } else if (m === 'shop') { if (!(this.hubOn && this.hubOn() && this.sub)) line(`You have ${s.gold} gold`, 88, HY.gold); }
-    else if (m === 'well') line('Embers rise from a stone well. Take one gift from it.', 88);          // (v0.84.0)
+    else if (m === 'well') { if (typeof WellView !== 'undefined') WellView.draw(g, open, L.ys[L.ys.length - 1] + 20); line('Embers rise from a stone well. Take one gift from it.', 88); }          // (v0.84.0)
     else if (m === 'smith') { line('A smith at a roadside forge. Tempers last for this run.', 88); line(`You have ${s.gold} gold`, 100, HY.gold); }
     else if (m === 'rest' && !(this.hubOn && this.hubOn())) line(s.actCamp ? 'The act is done. Sleep, and set out at first light.' : 'A quiet fire. Rest a while, or train.', 88, CREAM);
     else if (m === 'event' && this.event.road) RoadEv.draw(open);
@@ -1369,6 +1369,7 @@ const RunUI = {
       // (v0.18.0) the scene in a few lines, and its picture to the right where there is one
       const E = this.event;
       E.lines.forEach((ln, i) => { if (open > 0.15 + i * 0.25 || !App.live) uiText(ln, L.X + 6, 88 + i * 14, { color: i === E.lines.length - 1 ? '#fff2cc' : HY.body, edge: 'line' }); });
+      if (E.altar && typeof ShrineView !== 'undefined') ShrineView.draw(g, open);          // (js/shrineview.js)
       if (E.pic && PicArt.has(E.pic)) { const S = PicArt.size(E.pic), k = uiEase(open - 0.3, 0.3); uiPic(E.pic, Math.round(UW - 8 - S.w), Math.round(318 - S.h + (1 - k) * 6), { alpha: k }); }
     } else if (m === 'over') {
       const won = s.result === 'won', H = s.home || { items: [], embers: 0, pick: 0 }, up = H.pick > 0 ? 6 : 0;          // (a little higher over the list to pick from)

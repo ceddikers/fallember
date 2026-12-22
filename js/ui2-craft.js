@@ -51,6 +51,7 @@ const CraftTabs = {
       }
       if (on) { g.fillStyle = hot[0]; g.fillRect(X - 1, Y + 32, w + 2, 1); }
       if (this.fresh(T, k)) { g.fillStyle = INK; g.fillRect(X + pw - 8, Y + 1, 7, 7); g.fillStyle = '#ffb84a'; g.fillRect(X + pw - 7, Y + 2, 5, 5); g.fillStyle = '#fff2cc'; g.fillRect(X + pw - 7, Y + 2, 2, 2); }
+      else if (T.mode === 'craft' && typeof TownReady !== 'undefined' && TownReady.look()[T.from === 'stall' ? 'stall' : 'forge'].some(id => this.of(id) === k)) { g.fillStyle = INK; g.fillRect(X + pw - 8, Y + 1, 7, 7); g.fillStyle = GEAR_UP; g.fillRect(X + pw - 7, Y + 2, 5, 5); g.fillStyle = '#e0ffd8'; g.fillRect(X + pw - 7, Y + 2, 2, 2); }          // (2026-12-23) something new here can be made
       if (live) this.rects.push([X, Y, w, 34, k]);
       x += w + 3;
     });

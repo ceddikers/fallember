@@ -472,7 +472,7 @@ const Town = {
     if (m === 'kit') items = rows.map(r => r.slot ? { k: (r.slot === 'weapon' ? WEAPON_NAME[Bank.who] : SLOT_NAME[r.slot]).toUpperCase(), tag: r.piece ? gearName(r.piece) : 'nothing equipped' }
       : r.artsRow ? { k: 'SKILLS', tag: Fresh.any('art.') ? 'NEW' : artsOf(Bank.who).skills.length + ' equipped' }
       : { k: 'ULTIMATE CHARGE', tag: OD_MODES[odModeOf(Bank.who)].name });
-    else items = rows.map(r => ({ k: r.label.toUpperCase(), tag: r.party && typeof Ups !== 'undefined' && Ups.waiting().length ? 'PICK AN UPGRADE' : r.label === 'Craft' && Fresh.keys().some(k => k.startsWith('print.') && Fresh.is(k) && (GEAR[k.slice(6)].slot === 'charm') === (m === 'stall')) ? 'NEW' : '' }));          // (v0.86.0)
+    else items = rows.map(r => ({ k: r.label.toUpperCase(), tag: r.party && typeof Ups !== 'undefined' && Ups.waiting().length ? 'PICK AN UPGRADE' : r.label === 'Craft' && Fresh.keys().some(k => k.startsWith('print.') && Fresh.is(k) && (GEAR[k.slice(6)].slot === 'charm') === (m === 'stall')) ? 'NEW' : typeof TownReady !== 'undefined' ? TownReady.tag(r.label, m) : '' }));          // (v0.86.0)
     // the fighter being outfitted, standing under their list
     if (m === 'kit') { const nm = `full.${Bank.who}.stand`, im = pic(nm, 1); if (im) { const k = back(open - 0.2, 0.3); posed(UI.g, nm, 1, Math.round(206 - im.width / 2 - (1 - k) * 60), 320 - im.height, {}); } }
     TK.cmd(items, { x: 22, y: 70, step: 38, stag: 8, slope: -0.05, side: 1, n: 2, n2: m === 'kit' ? 2 : 3, minW: 190, maxW: 286 }, this.sel, selT, open);

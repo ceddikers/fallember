@@ -614,6 +614,7 @@ const Run = {
     // (2026-12-12) and under each foe of this fight that can drop it: many share another's material (a Lantern Moth drops
     // Dusk Feathers), and their own Archive pages said "Nothing yet" for ever
     for (const [id] of D.items) for (const u of foes) if (u.kind && dropChance(u.kind, id) > 0) know(u.kind).drops[id] = true;
+    if (typeof BigFind !== 'undefined') BigFind.note(D.items, foes, kind);          // (js/bigfind.js: a relic, a blueprint or a boss's best gets the screen first)
     const bottles = pouchDrops(makeRng((s.seed * 613 + s.n * 17) >>> 0), kind); Bank.save();          // (v0.48.0) for the Item command
     if (kind === 'boss' && (s.act || 1) % 3 === 0) {
       s.result = 'won'; this.endRun();

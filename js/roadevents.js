@@ -1020,7 +1020,7 @@ Object.assign(ROAD_EVENTS, {
       { name: 'THE TRADER', text: 'Fifty. Yes or no?' },
     ],
     choices: [
-      { label: 'Buy it', sub: '-50 gold. Something rare for the Forge', need: s => s.gold >= 50, fx: s => { RE.gold(s, -50); RE.rare(s); },
+      { label: 'Buy it', sub: '-50 gold. Something rare', need: s => s.gold >= 50, fx: s => { RE.gold(s, -50); RE.rare(s); },
         after: [
           { who: 'mage', mood: 'worried', text: "It's not stolen, is it?" },
           { say: 'Inside, rolled up in an old shirt, is something worth a lot more than fifty gold. The trader is already gone.' },

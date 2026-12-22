@@ -39,7 +39,7 @@ Object.assign(ANY_BOONS, {
   longCurse:   { tier: 1, name: 'Long Curse',      text: 'Bad effects they put on enemies last 1 turn longer.', mod: { fxLonger: 1 } },          // Noita
   aftershock:  { tier: 1, name: 'Aftershock',      text: 'Their first clean hit on an enemy starts an aftershock. Two of its turns later, the enemy takes half of all the damage it took since then, all at once.', mod: { aftershock: 0.5 } },          // Hades' Doom
   spareChange: { tier: 1, name: 'Spare Change',    text: 'When they knock out an enemy, the damage past its last HP turns into gold: 1 for every 25, up to 25 a fight.', mod: { overGold: 1 } },          // Balatro
-  blueprint:   { tier: 1, name: 'Blueprint',       text: 'Pick a fighter, then copy for them a general boon someone else has.' },          // Balatro's Blueprint
+  blueprint:   { tier: 1, name: 'Blueprint',       text: 'Pick a fighter, then give them a copy of a boon you picked for someone else.' },          // Balatro's Blueprint
 });
 for (const id in ANY_BOONS) BOONS[id] = Object.assign({ any: true, set: true }, ANY_BOONS[id]);
 // and four for the whole party: they change the run more than the fight. Three are run-changers (js/boons37.js),
@@ -47,7 +47,7 @@ for (const id in ANY_BOONS) BOONS[id] = Object.assign({ any: true, set: true }, 
 const ANY_PARTY = {
   openHand:    { party: true, tier: 3, change: true, set: true, name: 'Open Hand',    text: 'Every boon pick after a fight shows one more choice.' },          // Hades' Exclusive Access
   emptyBowl:   { party: true, tier: 1, set: true, name: 'Empty Bowl',   text: 'Taking nothing after a fight heals everyone 10% of max HP.' },          // Slay the Spire's Singing Bowl
-  twinBond:    { party: true, tier: 3, change: true, set: true, name: 'Twin Bond',    text: 'When two fighters hold the same general boon, it gets stronger for both.' },          // Hades' Duo boons
+  twinBond:    { party: true, tier: 3, change: true, set: true, name: 'Twin Bond',    text: 'When two fighters hold the same boon, it gets stronger for both. Works on boons where you pick who.' },          // Hades' Duo boons
   darkBargain: { party: true, tier: 3, change: true, set: true, name: 'Dark Bargain', text: 'For the next 2 fights, everyone takes 25% more damage. After that, everyone deals 20% more damage for the rest of the run.' },          // Hades' Chaos
 };
 for (const id in ANY_PARTY) BOONS[id] = ANY_PARTY[id];

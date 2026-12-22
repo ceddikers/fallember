@@ -1175,6 +1175,7 @@ function fightUpdate(F) {
 }
 
 function fightHurt(F, u, dmg) {
+  u.hp0 = Math.max(0, u.hp);          // (what was there to lose: the most a blow is said to have done, js/howclose.js)
   // (2026-12-23) one missed block never knocks out a fighter who was at full health: about 60 enemy moves could, for a party a level or two early
   if (u.side === 'hero' && !u.down && u.hp > 1 && u.hp >= u.hpMax * 0.98 && dmg >= u.hp) dmg = u.hp - 1;
   // (v0.27.0, Second Wind: once a fight a hero stands through the blow that would fell them)
@@ -2117,7 +2118,7 @@ function fightResolve(F, a, b) {
   // the fight's tally, for the summary after it (nothing reads these during the fight)
   const S = F.stats;
   if (attacking) { S.dealt += dmg; if (dmg > S.best) { S.best = dmg; S.bestBy = [a.actor.kind, a.id]; } }
-  else { S.taken += dmg; a.took = (a.took || 0) + dmg; if (a.took > (S.hurt || 0)) { S.hurt = a.took; S.hurtBy = [a.id, a.target.kind]; }          // (the move that hurt the party most, all its hits together: js/howclose.js)
+  else { S.taken += dmg; a.took = (a.took || 0) + Math.min(dmg, a.target.hp0 != null ? a.target.hp0 : dmg); if (a.took > (S.hurt || 0)) { S.hurt = a.took; S.hurtBy = [a.id, a.target.kind]; }          // (the move that hurt the party most, all its hits together: js/howclose.js)
     if (g === 'clean' && b.key === 'act') { S.perfect++; fightKindleGain(F, a.target, KINDLE_GUARD); } if (b.key === 'dodge' && (g === 'clean' || g === 'good')) S.dodges++; }
   if (counter) { S.counters++; S.dealt += counter; if (counter > S.best) { S.best = counter; S.bestBy = [partyCounter ? 'party' : a.target.kind, 'counter']; } }
   if (crit) S.crits++;

@@ -160,7 +160,7 @@ function townSay(T, m, r) {
   if (!r) return { town: 'Every place in town you can go into.', pick: 'Nothing to equip here yet.', craft: 'No blueprints yet. They drop from monsters on the road.', trade: 'No materials to trade yet.', archive: 'No monsters met yet.', temper: 'You own no gear yet. Craft a piece first.', break: Bank.gear.length ? 'Nothing here can be broken down. Base gear and relics are kept. Craft a piece first.' : 'You own no gear yet. Craft a piece first.' }[m] || '';
   if (m === 'town') return r.place.text;
   if (m === 'gate') {
-    if (r.party) { const k = T.figAt && T.figAt(); return k ? 'Click: open ' + KITS[k].name + "'s gear and skills." : 'Gear and skills for everyone. Tab there goes from one fighter to the next.'; }
+    if (r.party) { const k = T.figAt && T.figAt(); return k ? 'Click: open ' + KITS[k].name + "'s gear and skills." : partyOf().length ? 'Gear and skills for everyone. Tab there goes from one fighter to the next.' : 'His gear and skills.'; }
     if (r.dest) return 'Choose which act Set out goes to.';
     return 'Leave town and start the run. Equipped gear stays as it is for the whole run.';
   }
@@ -276,11 +276,14 @@ function gateGoCard(T, r, x, y, tw) {
   if (A) { txt(UI.g, A.name.toUpperCase(), x, y, 2, CREAM, { outline: INK }); y += 34; }
   // (2026-12-11, polish) the act's usual level against the hero's, and a strip of its foes (? until met)
   const id = 3 * (area - 1) + an, par = typeof lvPar === 'function' ? lvPar(an, area) : 0, hl = Levels.level('hero');
-  uiText('Usual level ' + par, x, y, { color: HY.body });
-  uiText(KITS.hero.name + ', level ' + hl, x + 90, y, { color: hl < par - 1 ? '#ff9a6a' : hl > par + 2 ? HY.dim : HY.gold });
+  // (2026-12-23) the very first time out there's nothing to compare yet: a level he can't have, nine question marks and a "None" were all it said
+  const first = !Bank.runs;
+  if (first) { y = uiWrap('Fights and other stops along the road, and a boss at the end of it.', x, y, tw, { color: HY.body }) + 2; }
+  else { uiText('Usual level ' + par, x, y, { color: HY.body }); uiText(KITS.hero.name + ', level ' + hl, x + 90, y, { color: hl < par - 1 ? '#ff9a6a' : hl > par + 2 ? HY.dim : HY.gold }); }
   y += 10;
-  if (typeof destKinds === 'function') {
-    const kinds = destKinds(id), bw = 26, bh = 22, n = Math.min(kinds.length, Math.floor((tw + 4) / (bw + 4))), g = UI.g;
+  const met = typeof destKinds === 'function' ? destKinds(id).filter(metKind) : [], unmet = typeof destKinds === 'function' ? destKinds(id).length - met.length : 0;
+  if (met.length) {
+    const kinds = met, bw = 26, bh = 22, n = Math.min(kinds.length, Math.floor((tw + 4) / (bw + 4))), g = UI.g;
     kinds.slice(0, n).forEach((k, i) => {
       const bx = x + i * (bw + 4), seen = metKind(k), k0 = uiEase(UIA.since('town.screen', T.n) - 0.15 - i * 0.03, 0.18);
       if (k0 <= 0) return;
@@ -293,11 +296,12 @@ function gateGoCard(T, r, x, y, tw) {
     });
     if (kinds.length > n) uiText('+' + (kinds.length - n), x + n * (bw + 4), y + 14, { color: HY.dim });
     y += bh + 4;
+    if (unmet) { uiText(unmet > 1 ? unmet + ' more you haven\'t met' : 'One more you haven\'t met', x, y + 7, { color: HY.dim }); y += 9; }
   }
-  y += 8; TK.head('SPECIAL EFFECTS', x, y); y += 13;
   const fx = [];
   for (const kind of ['hero'].concat(partyOf())) for (const q of wornNowOf(kind)) { const s = gearText(GEAR[q.id], q.lv); if (s) fx.push(KITS[kind].name + ': ' + s); }
-  if (!fx.length) uiWrap('None. Only rare gear and better has one.', x, y, tw, { color: HY.faint });
+  if (!fx.length) return;
+  y += 8; TK.head('SPECIAL EFFECTS', x, y); y += 13;
   let shown = 0;
   for (const s of fx) { if (y + uiWrapLines(s, tw).length * 11 > 196) break; y = uiWrap(s, x, y, tw, { color: HY.gold }) + 2; shown++; }
   if (shown < fx.length) uiText('and ' + (fx.length - shown) + ' more', x, y + 2, { color: HY.dim });

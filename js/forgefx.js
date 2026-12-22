@@ -16,7 +16,7 @@ const ForgeShow = {
   t() { return UIA.now() - this.on.t0; },
   shown() { return this.on ? this.t() - this.on.last - (this.on.temper ? 0.06 : 0.2) : -1; },
   // who could put it on now: a weapon's fighter, when they have joined and it isn't on them already
-  wearer() { const o = this.on; if (o.temper || o.G.slot !== 'weapon' || !o.uid) return null; const k = o.G.who || 'hero'; return rosterOpen(k) && !Bank.wearer(o.uid) ? k : null; },
+  wearer() { const o = this.on; if (o.temper || o.G.slot !== 'weapon' || !o.uid) return null; const k = o.G.who || 'hero'; return (k === 'hero' || rosterOpen(k)) && !Bank.wearer(o.uid) ? k : null; },
   key(code) {
     const o = this.on; if (!o) return false;
     const go = ACT_KEYS.has(code), back = DODGE_KEYS.has(code) || code === 'Backspace';

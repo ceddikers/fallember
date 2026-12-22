@@ -30,7 +30,7 @@ const CampNight = Object.assign(Object.create(CampScene), {
     { who: 'hero', mood: 'neutral', text: "You know they're both duskwings, right?" },
     { who: 'mage', mood: 'pout', text: 'I know what they are. I\'m still calling it Pip.' },
     { who: 'mage', mood: 'neutral', text: "Pip's been following me since the shrine. Have you been up this road before?", pre: 0.9 },
-    { who: 'hero', mood: 'neutral', text: "First time." },
+    { who: 'hero', mood: 'neutral', text: "Second time up." },
     { who: 'mage', mood: 'surprised', text: "How'd you learn to hit them in midair? I can barely see them." },
     { who: 'hero', mood: 'half', text: "I watch where they're going. If I try to follow them, I miss.", cps: 14 },
     { who: 'hero', mood: 'smirk', text: "Here. Try a little first." },
@@ -42,10 +42,10 @@ const CampNight = Object.assign(Object.create(CampScene), {
     { who: 'mage', mood: 'flustered', text: "Just a little bit! Don't look yet. I haven't got your face right." },
   ],
 
-  // Count each departure from the Yard.
+  // Count each departure from the Yard, and the climb before the game begins (the opening: "So I'll just go back up"; the master: "same as last time").
   setup() {
-    const n = (typeof Bank !== 'undefined' ? Bank.runs : 0) + 1;
-    this.LINES[4].text = n <= 1 ? 'First time.' : n < CN_ORD.length ? CN_ORD[n] + ' time up.' : 'This makes ' + n + '.';
+    const n = (typeof Bank !== 'undefined' ? Bank.runs : 0) + 2;
+    this.LINES[4].text = n < CN_ORD.length ? CN_ORD[n] + ' time up.' : 'This makes ' + n + '.';
     this.S = null; this.seats = {}; this.P = {}; this.bowl = null;
     this.plan();
   },

@@ -283,8 +283,8 @@ const EVENTS = {
     title: 'A SHRINE ON THE ROAD', pic: 'full.mage.action', cut: 'shrine', scene: 'shrineMeet',     // (cut: a cutscene before the choice, js/cutscene.js)
     lines: ['Duskwings are diving at a shrine by the road. Someone is inside.', 'A girl is holding them off with an open book. Frost comes off the pages.', 'There are too many for her.'],
     choices: [
-      { label: 'Step in beside her', sub: 'Fight them together. She joins you', act: s => { Run.join('mage'); s.afterCut = 'shrineAfter'; Run.fight({ name: 'At the shrine', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
-      { label: 'Draw them off her', sub: 'Fight them alone. She follows after', act: s => { s.joinAfter = 'mage'; s.afterCut = 'shrineAfter'; Run.fight({ name: 'At the shrine', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
+      { label: 'Step in beside her', sub: 'Fight them together. She joins you', act: s => { Run.join('mage'); s.afterCut = 'shrineAfter'; Run.fight({ name: 'At the shrine', kinds: ['duskwing', 'duskwing'], field: 'shrine' }, 'fight'); } },
+      { label: 'Draw them off her', sub: 'Fight them alone. She follows after', act: s => { s.joinAfter = 'mage'; s.afterCut = 'shrineAfter'; Run.fight({ name: 'At the shrine', kinds: ['duskwing', 'duskwing'], field: 'shrine' }, 'fight'); } },
     ],
   },
 };
@@ -458,9 +458,11 @@ const Run = {
     // (home as it was, so the town can say what is new when he walks back in: town.js, Town.home)
     s.before = { open: { stall: townOpen('stall'), archive: townOpen('archive') }, prints: Object.assign({}, Bank.prints), relics: Bank.gear.filter(p => GEAR[p.id].relic).map(p => p.id), kinds: Object.keys(Bank.seen).filter(k => Bank.seen[k].met) };
     // what was learned comes home whether he won or fell
+    // (2026-12-23) the first run home can always pay for a first weapon at the Forge (25): 22 was a common haul, and there was nothing to do in town with it
+    if (!Bank.runs && s.fights > 0) s.embers = Math.max(s.embers, 30);
     Bank.elites += s.elites;
     for (const k in s.seen) { const o = Bank.know(k), e = s.seen[k]; o.met += e.met; o.felled += e.felled; Object.assign(o.drops, e.drops); }
-    Bank.runs++; Bank.embers += s.embers;
+    Bank.runs++; Bank.embers += s.embers; if (home) Bank.homes = (Bank.homes || 0) + 1;
     if (won && typeof Ember !== 'undefined') Ember.clear();          // (v0.49.0) a clear wakes it a little too
     if (won) { Bank.wins++; Bank.story['cleared' + (typeof areaOf === 'function' ? areaOf(s) : 1)] = true; }
     if (all) for (const id in s.pack) Bank.add(id, s.pack[id]);
@@ -809,7 +811,8 @@ const RunUI = {
     if (!rows.length) return false;
     if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowLeft' || code === 'KeyA') { this.sel = (this.sel + rows.length - 1) % rows.length; Sfx.play('uiMove'); }
     else if (code === 'ArrowDown' || code === 'KeyS' || code === 'ArrowRight' || code === 'KeyD') { this.sel = (this.sel + 1) % rows.length; Sfx.play('uiMove'); }
-    else if (ACT_KEYS.has(code)) { if (App.wall - this.t0 < 0.3) return true; Sfx.play('ui'); rows[clamp(this.sel, 0, rows.length - 1)].act(); }
+    else if (ACT_KEYS.has(code)) { if (App.wall - this.t0 < (this.mode === 'reward' && uiMotion() ? 0.65 : 0.3)) return true; Sfx.play('ui');          // (polish, 2026-12-23: a boon was taken unread by the last tap through the win)
+      rows[clamp(this.sel, 0, rows.length - 1)].act(); }
     else return false;
     return true;
   },
@@ -1110,9 +1113,13 @@ const RunUI = {
           const nm = ((KITS[kd] && KITS[kd].name) || kd).toUpperCase().replace(/^THE /, '');
           uiText(uiTextW(nm) > 50 ? nm.split(' ').pop() : nm, bx + 4, by + 49 + oy, { color: INK });
         });
-      } else uiText(type === 'unknown' ? 'IT TURNS OVER WHEN YOU GO' : type === 'moon' ? 'A HARD FIGHT, IF YOU WANT IT' : type === 'trader' ? 'BUY WHAT YOU CAN PAY FOR' : 'NO FIGHT HERE', x + 24, y + 96, { color: HY.faint, track: 1 });
+      } else uiText(type === 'unknown' ? 'IT TURNS OVER WHEN YOU GO' : type === 'moon' ? 'A HARD FIGHT, IF YOU WANT IT' : type === 'trader' ? 'BUY WHAT YOU CAN PAY FOR' : type === 'event' ? 'IT MAY COME TO A FIGHT' : 'NO FIGHT HERE', x + 24, y + 96, { color: HY.faint, track: 1 });
       const after = [...new Set((M.edges[cur.id] || []).map(id => (RUN_STOP[this.shownType(M.nodes[id])] || RUN_STOP.fight).k))];
-      uiText(after.length ? 'THEN  ' + after.join('  OR  ') : 'THE END OF THE ACT', x + 24, y + 150, { color: HY.dim });
+      { // (2026-12-23) three or four kinds ahead ran off the card's edge: closer together, and the last ones on a line of their own when they still don't fit
+        const J = q => q.join(' / '), room = cw - 42; let L = after.length ? ['THEN  ' + J(after)] : ['THE END OF THE ACT'];
+        if (uiTextW(L[0]) > room && after.length > 1) { let n = after.length - 1; while (n > 1 && uiTextW('THEN  ' + J(after.slice(0, n)) + ' /') > room) n--; L = ['THEN  ' + J(after.slice(0, n)) + ' /', J(after.slice(n))]; }
+        L.forEach((l, i) => uiText(l, x + 24 + (i ? uiTextW('THEN  ') : 0), y + (L.length > 1 ? 145 : 150) + i * 10, { color: HY.dim }));
+      }
       hit(x, y, cw, ch, () => {}, { id: 'mapcard', click: () => { if (!T && Run.next().includes(cur)) this.go(cur); } });
     }
     // the legend: every kind of stop on this map, the chosen one's lit
@@ -1288,8 +1295,16 @@ const RunUI = {
       uiText(`${s.embers} embers`, 596, 98, { color: HY.gold, align: 'right' }); if (P.length > 27) uiText(`Page ${(this.pPage || 0) + 1} of ${Math.ceil(P.length / 27)}`, 325, 98, { color: HY.dim, align: 'center' });
       const per = 27, pages = Math.max(1, Math.ceil(P.length / per)); this.pPages = pages; this.pPage = clamp(this.pPage || 0, 0, pages - 1);
       if (P.length) uiItems(P.slice(this.pPage * per, (this.pPage + 1) * per), 52, 116, { w: 546, cols: 3 }); else uiText('Nothing yet. Enemies drop materials when they fall.', 52, 118, { color: HY.faint });
+      { // (2026-12-23) the bottles for the Item command were nowhere to be seen outside a fight
+        const own = typeof POUCH_ORDER !== 'undefined' ? POUCH_ORDER.filter(id => (Bank.pouch[id] || 0) > 0) : []; let bx = 52;
+        uiText('BOTTLES', bx, 236, { color: HOT[2], track: 2 }); bx += uiTextW('BOTTLES', { track: 2 }) + 14;
+        if (!own.length) uiText('None left. Use them in a fight with ITEM.', bx, 236, { color: HY.faint });
+        let say = null; const words = own.map(id => POUCH[id].name + ' ×' + Bank.pouch[id]), all = words.reduce((a, q) => a + uiTextW(q) + 11, 0), gap = clamp(Math.floor((590 - bx - all) / Math.max(1, own.length - 1)), 4, 16);
+        own.forEach((id, i) => { const w = uiTextW(words[i]) + 11, on = mouseIn(bx - 2, 224, w + 2, 15); if (on) say = POUCH[id]; bottleIcon(bx, 226, POUCH[id].tones || ['#ffffff', '#c8c0e0', '#8a80a8']); uiText(words[i], bx + 11, 236, { color: on ? '#ffffff' : HY.cream }); bx += w + gap; });
+        this.pouchSay = say && say.name + ': ' + say.hint;
+      }
       uiWrap('Clear the area or go home and the whole pack comes with you. If you fall, the embers and common materials come home, and you choose a few more things to carry.', 52, 256, 540, { color: HY.dim }, 10);
-      r2Foot('What you have found on this run.', (pages > 1 ? [['ARROWS', 'page']] : []).concat([['SHIFT', 'back'], ['ESC', 'options']]));
+      r2Foot(this.pouchSay || 'What you have found on this run.', (pages > 1 ? [['ARROWS', 'page']] : []).concat([['SHIFT', 'back'], ['ESC', 'options']]));
     }
     if (r2FlowOn()) r2Flow(true); else if (uiMotion() && !(this.flow && this.flow.dir > 0)) coverOpen(age, 1);
   },
@@ -1375,7 +1390,7 @@ const RunUI = {
     } else if (m === 'over') {
       const won = s.result === 'won', H = s.home || { items: [], embers: 0, pick: 0 }, up = H.pick > 0 ? 6 : 0;          // (a little higher over the list to pick from)
       uiText(won ? 'Act 3 is done. Area ' + areaOf(s) + ' is cleared.' : H.home ? 'They head home with everything they found.' : (s.party || []).length ? 'The party falls. The run is over.' : 'He falls. The run is over.', CX, 86 - up, { color: won || H.home ? '#ffe08c' : '#ff8a7a', edge: 'line', align: 'center' });
-      uiText(`Fights won: ${s.fights}  ·  reached stop ${s.at ? Run.node(s.at).row + 1 : 0} of ${mapRows(s.map)}  ·  boons: ${s.boons.length}`, CX, 100 - up, { color: HY.body, edge: 'line', align: 'center' });
+      uiText(`Fights won: ${s.fights}  ·  ${s.at && Run.node(s.at).type === 'boss' ? 'reached the boss' : `reached stop ${s.at ? Run.node(s.at).row + 1 : 0} of ${mapRows(s.map) - 1}`}  ·  boons: ${s.boons.length}`, CX, 100 - up, { color: HY.body, edge: 'line', align: 'center' });
       if (H.pick > 0) {
         // fallen, with a pack: the embers are safe; one item may be carried home
         uiText(`${H.embers} embers` + (H.items.length ? ` and every common material (${itemCount(Object.fromEntries(H.items))})` : '') + ' come home.', CX, 112 - up, { color: HY.gold, edge: 'line', align: 'center' });

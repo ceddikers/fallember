@@ -47,9 +47,9 @@ const BoonFit = {
   // the words after its name, in the room there is
   draw(r, x, y, room, on) {
     const bad = this.stops(r.boon), L = bad.length ? bad : this.goes(r.boon); if (on) { this.on = L; this.at = UIA.now(); this.now = r.boon; } if (!L.length) return;
-    const c = bad.length ? '#ff7a5a' : '#a8e6a0', name = e => boonNameOf(e) + (boonWho(e) && boonWho(e) !== 'any' && !boonOf(e).sig ? ' (' + KITS[boonWho(e)].name + ')' : ''), pre = bad.length ? 'stops ' : 'goes with ';
+    const c = bad.length ? '#ff7a5a' : '#a8e6a0', name = e => boonNameOf(e) + (boonWho(e) && boonWho(e) !== 'any' && !boonOf(e).sig ? ' (' + KITS[boonWho(e)].name + ')' : ''), mine = bad.length && !!BOON_CLASH[boonId(r.boon)], pre = bad.length ? (mine ? 'stops ' : 'stopped by ') : 'goes with ';
     let s = ''; for (let n = Math.min(2, L.length); n > 0 && !s; n--) { const q = pre + L.slice(0, n).map(name).join(', ') + (L.length > n ? ' +' + (L.length - n) : ''); if (uiTextW(q) + 10 <= room) s = q; }
-    if (!s) { const q = pre + boonNameOf(L[0]); s = uiTextW(q) + 10 <= room ? q : bad.length ? 'stops ' + bad.length : 'fits ' + L.length; if (uiTextW(s) + 10 > room) return; }
+    if (!s) { const q = pre + boonNameOf(L[0]); s = uiTextW(q) + 10 <= room ? q : bad.length ? pre + bad.length : 'fits ' + L.length; if (uiTextW(s) + 10 > room) return; }
     const k = on && uiMotion() ? 0.5 + 0.5 * Math.sin(UIA.now() * 6) : 0; for (let i = -2; i <= 2; i++) uiBox(x + 2 - (2 - Math.abs(i)), y - 4 + i, (2 - Math.abs(i)) * 2 + 1, 1, k > 0.5 ? '#ffffff' : c);
     uiText(s, x + 9, y, { color: c });
   },

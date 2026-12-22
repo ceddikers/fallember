@@ -51,7 +51,7 @@ Object.assign(MOVES, {
 });
 const oflIs = u => !!u && u.kind === 'onefell';
 const oflWorn = () => ['heroChain'].concat((KITS.hero.skills || []).filter(id => OFL_SKILLS.includes(id))).map(oflId).filter(id => MOVES[id]);
-const oflLost = () => (typeof Bank !== 'undefined' && Bank ? Math.max(0, (Bank.runs || 0) - (Bank.wins || 0)) : 0);
+const oflLost = () => (typeof Bank !== 'undefined' && Bank ? Bank.falls() : 0);
 KITS.onefell = { name: 'The One Who Fell', art: 'onefell', elite: true, hp: 2650, stats: { str: 68, mag: 70, def: 22, res: 20, spd: 30 }, stagger: 56, weak: ['water', 'frost'], resist: ['fire'],
   wound: true, get moves() { return OFL_SKILLS.map(oflId).filter(id => MOVES[id]).concat(['oflFirst', 'oflHome', 'oflNot']); },
   ai: (F, u) => {

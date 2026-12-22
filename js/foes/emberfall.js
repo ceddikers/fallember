@@ -102,12 +102,12 @@ const emfMenu = () => {
 };
 if (typeof Menu !== 'undefined') emfMenu(); else document.addEventListener('DOMContentLoaded', () => { if (typeof Menu !== 'undefined') emfMenu(); });
 if (typeof COACH !== 'undefined') {
-  COACH.embers = { who: 'hero', title: 'FALLING EMBERS', pages: [
+  COACH.fallingEmbers = { who: 'hero', title: 'FALLING EMBERS', pages: [
     'Embers come down between us and them. On your turn, press C to catch one. It doesn\'t use up the turn.',
     'A clean press gives 2 Focus. If we leave them lying there, the enemies get them.',
   ] };
-  if (typeof COACH_SHOWN !== 'undefined') COACH_SHOWN.add('embers');
-  const up0 = Coach.update; Coach.update = function (F) { const r = up0.call(this, F); if (!this.on && F && !F.over && !App.auto && F.phase === 'menu' && Menu.mode === 'main' && App.runKind && App.runKind !== 'lesson' && emfCan(F, F.turn)) this.tryF(F, 'embers'); return r; };
+  if (typeof COACH_SHOWN !== 'undefined') COACH_SHOWN.add('fallingEmbers');
+  const up0 = Coach.update; Coach.update = function (F) { const r = up0.call(this, F); if (!this.on && F && !F.over && !App.auto && F.phase === 'menu' && Menu.mode === 'main' && App.runKind && App.runKind !== 'lesson' && emfCan(F, F.turn)) this.tryF(F, 'fallingEmbers'); return r; };
 }
 
 Object.assign(SOUNDS, {

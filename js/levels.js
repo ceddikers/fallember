@@ -766,7 +766,7 @@ const LevelShow = {
   },
   // the seven stats: coal rows; a blade strikes through each one that rose, and its number jumps
   drawRows(g, E, q, qs, away, lt) {
-    const G = this.geo(), show = this.phase === 'show', base = fighterWith(E.kind, []), picking = this.phase === 'pick';
+    const G = this.geo(), show = this.phase === 'show', base = fighterWith(E.kind, typeof Run !== 'undefined' && Run.s ? (E.kind === 'hero' ? Run.s.gear : ((Run.s.party || []).find(p => p.kind === E.kind) || {}).gear) || [] : []), picking = this.phase === 'pick';
     this.S.forEach((k, i) => {
       const R1 = this.rungs[i], up = E.ups[k] || 0, got = E.first && E.first.k === k ? E.first : E.bonus && E.bonus.k === k ? E.bonus : null, b = got ? got.add : 0, n = up / (LV_UNIT[k] || 1), pc = k === 'crit' ? '%' : '';
       const now = k === 'hp' ? base.hp : base.st[k], mid = now - b, was = mid - up, a = show ? q - R1.t - 0.05 : 9, inK = uiMotion() ? back(qs - 0.3 - i * 0.045, 0.28) : 1;

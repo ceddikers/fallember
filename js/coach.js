@@ -38,6 +38,10 @@ const COACH = {
     { say: 'SKILLS are special moves. Most cost Focus: the small pips under the HP bar.', at: 'menu:skills' },
     { say: 'CLEAN presses in Attack and CLEAN blocks earn Focus. It is there to be spent.', at: 'party:turn' },
   ] },
+  brace: { who: 'master', face: 'lesson', title: 'BRACE', pages: [
+    { say: 'BRACE is a turn spent on guard. Half damage until your next turn, and 2 Focus.', at: 'menu:more' },
+    'Use it when a big hit is coming, or when you\'re one Focus short. Some boons add to it.',
+  ] },
   counter: { who: 'master', face: 'impressed', title: 'COUNTER', pages: [
     'Every hit of that attack blocked CLEAN, so you hit back. That is a counter.',
     'A counter is always a critical hit.',
@@ -313,7 +317,12 @@ function coachRect(at) {
 // fight's commands and timing, each new member's way of fighting (ROSTER, below), the boss tricks a fight can't be won
 // without (plates, the lit blade, hot iron), a road boss's own rule (wet ink, the six rounds), the ultimate, and the bench. The rest are offered by the note.
 const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder', 'thdDrums', 'mrpWheat', 'ouHorse', 'mjLaws', 'dlPot', 'openHand', 'bridgeGround', 'rivalTrap', 'openSword', 'saiHalo', 'twoSides', 'lvWheel', 'lvRisk', 'lvUp', 'upTown']);
-const TIP_LIFE = 6, TIP_GAP = 45;
+// (2026-12-23) what every fight runs on. A first player had lost two runs before hearing what Focus is for, how to dodge or what the stagger bar
+// does: these were in one line with Analyze and turn speed, one a fight, 45 seconds apart. They come first now, 12 seconds apart, two a fight.
+const COACH_CORE = new Set(['skills', 'boons', 'heat', 'stagger', 'dodge', 'brace', 'counter', 'elements', 'items']);
+const TIP_LIFE = 6, TIP_GAP = 45, CORE_GAP = 12;
+// does anyone here hold a boon that works off Brace
+function braceBoon(k) { return typeof Run !== 'undefined' && !!Run.s && (Run.s.boons || []).some(e => { const B = boonOf(e), w = typeof boonWho === 'function' ? boonWho(e) : null; return B && /\bbrac/i.test(boonTextOf(e, 1) || '') && (!w || w === 'any' || w === k); }); }
 const Coach = {
   on: null,          // { id, i, t0, f0, pages }
   tip: null,         // { id, t0 }: the note offering a lesson just filed
@@ -328,13 +337,13 @@ const Coach = {
   // file it in the glossary and offer it with the note
   offer(id) {
     const member = typeof ROSTER !== 'undefined' && ROSTER.includes(id);
-    if (!member && (this.tip || App.wall - this.tipAt < TIP_GAP)) return false;
+    if (!member && (this.tip || App.wall - this.tipAt < (COACH_CORE.has(id) ? CORE_GAP : TIP_GAP))) return false;
     Bank.story['taught.' + id] = true;
     Bank.save();
     this.tip = { id, t0: App.wall }; this.tipAt = App.wall; Sfx.play('uiMove');
     return true;
   },
-  tipLive() { return !!this.tip && App.wall - this.tip.t0 < TIP_LIFE; },
+  tipLive() { return !!this.tip && !(typeof LevelShow !== 'undefined' && LevelShow.on) && App.wall - this.tip.t0 < TIP_LIFE; },
   // G while the note is up: the lesson now (in a fight, at the next menu, where it can point at things)
   takeTip() {
     if (!this.tipLive() || this.on) return false;
@@ -359,8 +368,10 @@ const Coach = {
     const C = COACH[id]; if (!C) return false;
     // a member's own lesson comes even after another lesson, unless another member was taught in this fight
     const member = ROSTER.includes(id), urgent = C.urgent || (member && !ROSTER.includes(F.coached));
-    if (F.coached && C.after !== F.coached && !urgent) return false;
-    if (!this.start(id)) return false;
+    const second = COACH_CORE.has(id) && COACH_CORE.has(F.coached) && !F.coached2;
+    if (F.coached && C.after !== F.coached && !urgent && !second) return false;
+    const had = F.coached; if (!this.start(id)) return false;
+    if (had && second) F.coached2 = id;
     F.coached = id; return true;
   },
   // each frame of a fight: the menu and timing first, a member at their first turn, then whatever comes up
@@ -407,13 +418,14 @@ const Coach = {
       if (F.stats && F.stats.counters > 0 && go('counter')) return;
       if (T.hp < T.hpMax / 2 && Menu.pouchLeft() > 0 && go('items')) return;
       if (foes.some(q => q.stagMax && q.stag >= q.stagMax / 2) && go('stagger')) return;
+      if (won >= 1 && go('dodge')) return;
+      { const B = ['hero'].concat(partyOf()).some(k => braceBoon(k)); if ((B || T.hp < T.hpMax * 0.6) && T.kind === 'hero' && go('brace')) return; }
       if (foes.some(q => fightEva(F, q) > 0) && go('evasion')) return;
       if (T.kind === 'mage' && coachTaught('mage') && go('elements')) return;
       if (T.kind === 'duelist' && T.bare && go('unmask')) return;
       if (T.kind === 'archer' && coachTaught('archer') && go('study')) return;
       if (['hero'].concat(partyOf()).some(k => typeof artsChoice === 'function' && artsChoice(k)) && go('arts')) return;
       if (won >= 1 && go('speed')) return;
-      if (won >= 2 && go('dodge')) return;
       return;
     }
     if (App.auto && F.phase === 'gap') { const k = this.owed(F); if (k) this.tryF(F, k); }
@@ -469,6 +481,7 @@ const Coach = {
   // the note: who teaches it, the lesson's name, and G to open it; it slides in, a bar runs down, and it slides away
   drawTip() {
     if (!this.tip) return;
+    if (typeof LevelShow !== 'undefined' && LevelShow.on) { this.tip.t0 = App.wall; return; }          // (2026-12-23) it lay over the new level's numbers
     const k0 = App.wall - this.tip.t0;
     if (k0 >= TIP_LIFE) { this.tip = null; return; }
     if (typeof Glossary !== 'undefined' && Glossary.open) return;
@@ -505,8 +518,10 @@ const Coach = {
     let x, y;
     if (R) {
       const cx = R[0] + R[2] / 2, cy = R[1] + R[3] / 2;
-      if (R[2] > AW * 0.55) { x = AW / 2 - w / 2; y = cy > AH / 2 ? R[1] - h - 22 : R[1] + R[3] + 12; }
-      else { x = cx > AW / 2 ? R[0] - w - 18 : R[0] + R[2] + 18; y = cy - h / 2; }
+      // (2026-12-23) a window with no room for the card on either side (a boss's bar) takes it under or over: PLATES was drawn across the very squares it was about
+      const fitL = R[0] - w - 18 >= 6, fitR = R[0] + R[2] + 18 + w <= AW - 6;
+      if (R[2] > AW * 0.55 || !(fitL || fitR)) { x = (R[2] > AW * 0.55 ? AW / 2 : cx) - w / 2; y = cy > AH / 2 ? R[1] - h - 22 : R[1] + R[3] + 12; }
+      else { x = (cx > AW / 2 ? fitL : !fitR) ? R[0] - w - 18 : R[0] + R[2] + 18; y = cy - h / 2; }
       x = Math.round(clamp(x, 6, AW - w - 6)); y = Math.round(clamp(y, 30, AH - h - 22));
     } else if (lv) { x = 6; y = 60; }
     else { x = AW / 2 - w / 2 + 10; y = P.pic ? 88 : 112; }

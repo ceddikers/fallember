@@ -173,7 +173,7 @@ for (const id in GEAR) {
 // The blueprints an enemy of this tier can still drop: Rare ones from normal enemies, Rare and Epic from
 // elites, and from a boss the rarest kinds first (Epic and up; anything left when those are all found).
 function printPool(tier, have = {}) {
-  const left = Object.keys(GEAR).filter(id => !GEAR[id].known && !GEAR[id].relic && !GEAR[id].base && !have[id]);
+  const left = Object.keys(GEAR).filter(id => !GEAR[id].known && !GEAR[id].relic && !GEAR[id].base && !have[id] && (!GEAR[id].who || GEAR[id].who === 'hero' || typeof rosterOpen !== 'function' || rosterOpen(GEAR[id].who)));          // (2026-12-23) a bow's came before the archer had joined, and the Forge had no page for it
   if (tier === 'boss') { const top = left.filter(id => GEAR[id].rar >= 3); return top.length ? top : left; }
   return left.filter(id => GEAR[id].rar === 2 || (tier === 'elite' && GEAR[id].rar === 3));
 }

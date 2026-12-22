@@ -44,7 +44,7 @@ const ITEMS = {
   stormGlass:  { name: 'Storm Glass', rar: 2, kind: 'essence' },
   lightMote:   { name: 'Light Mote', rar: 2, kind: 'essence' },
   // (v0.25.0: the first boss is the shell beast, and this is its trophy)
-  bossTrophy:  { name: 'Shell Beast Crest', rar: 3, kind: 'trophy' },
+  bossTrophy:  { name: 'Boss Crest', rar: 3, kind: 'trophy' },
   heartstone:  { name: 'Heartstone', rar: 4, kind: 'core' },
   firstFlame:  { name: 'First Flame', rar: 5, kind: 'core' },
 };
@@ -179,7 +179,7 @@ const itemCount = pile => Object.values(pile).reduce((a, n) => a + n, 0);
 // parts it has been seen to drop }), elites (elite fights won), told (the Hearth's lines already heard).
 // These are things known, not things carried: they come home from a fallen run too.
 const Bank = {
-  key: 'hyuugame.bank', items: {}, embers: 0, runs: 0, wins: 0,
+  key: 'hyuugame.bank', items: {}, embers: 0, runs: 0, wins: 0, homes: 0,          // (homes: runs ended by going home by choice)
   gear: [], prints: {}, uid: 1,
   // (v0.26.0) everyone has their own three slots. who: whose are being looked at (the Gate's outfitting);
   // worn is theirs, so what was written for the hero's slots serves them all. wornOf(kind): anyone's.
@@ -205,7 +205,7 @@ const Bank = {
       if (s && raw && Store.canWrite) try { localStorage.setItem(this.key + '.bak', raw); } catch (e) { /* no room: go on without */ }
       if (!s) { this.story.lessons86 = true; this.story.metFx = {}; this.story.looked = { _gloss: true }; return; }          // (v0.86.0) a new save starts on the new lessons
       for (const id in s.items || {}) if (ITEMS[id] && !ITEMS[id].gear && s.items[id] > 0) this.items[id] = Math.floor(s.items[id]);
-      for (const k of ['embers', 'runs', 'wins', 'elites']) if (typeof s[k] === 'number') this[k] = Math.max(0, Math.floor(s[k]));
+      for (const k of ['embers', 'runs', 'wins', 'homes', 'elites']) if (typeof s[k] === 'number') this[k] = Math.max(0, Math.floor(s[k]));
       for (const p of s.gear || []) if (p && GEAR[p.id]) { this.gear.push({ uid: this.uid++, id: p.id, lv: clamp(Math.floor(p.lv || 0), 0, TEMPER_MAX) }); if (p.worn) this.wornOf(typeof p.by === 'string' && KITS[p.by] ? p.by : 'hero')[GEAR[p.id].slot] = this.uid - 1; }
       for (const id in s.prints || {}) if (GEAR[id]) this.prints[id] = true;
       for (const k in s.seen || {}) { const e = s.seen[k]; if (DROPS_OF[k] && e) { const o = this.know(k); o.met = Math.max(0, Math.floor(e.met || 0)); o.felled = Math.max(0, Math.floor(e.felled || 0)); for (const id in e.drops || {}) if (ITEMS[id]) o.drops[id] = true; } }
@@ -229,6 +229,7 @@ const Bank = {
       if (this.story.cleared1) this.story.beatShell = true;          // (v0.47.0) a save that beat the Shell Beast when it ended the area
     } catch (e) { /* no storage: start empty */ }
   },
+  falls() { return Math.max(0, this.runs - this.wins - (this.homes || 0)); },          // (2026-12-23) runs lost: going home by choice counted as one
   save() {
     if (!Store.canWrite) return;
     Store.writes++;
@@ -237,7 +238,7 @@ const Bank = {
   // everything saved, as one object (2026-12-15: also kept with a run's save, js/runsave.js)
   data() {
     const gear = this.gear.map(p => { const by = this.wearer(p.uid); return by ? { id: p.id, lv: p.lv, worn: 1, by } : { id: p.id, lv: p.lv, worn: 0 }; });
-    return { at: Date.now(), items: this.items, embers: this.embers, runs: this.runs, wins: this.wins, gear, prints: this.prints, seen: this.seen, elites: this.elites, told: this.told, aff: this.aff, story: this.story, party: this.party, arts: this.arts, lv: this.lv, lore: this.lore, pouch: this.pouch };
+    return { at: Date.now(), items: this.items, embers: this.embers, runs: this.runs, wins: this.wins, homes: this.homes, gear, prints: this.prints, seen: this.seen, elites: this.elites, told: this.told, aff: this.aff, story: this.story, party: this.party, arts: this.arts, lv: this.lv, lore: this.lore, pouch: this.pouch };
   },
   // Something comes home. A blueprint is learned and a relic becomes a piece owned; the rest is stored.
   add(id, n = 1) {

@@ -203,8 +203,10 @@ const Town = {
     return [];
   },
 
-  craft(id) {
+  craft(id, sure) {
     if (!Bank.knows(id)) return this.no('No blueprint for it yet');
+    // (2026-12-23) one Space too many after forging a sword forged it again, and the embers were gone
+    { const have = Bank.gear.filter(p => p.id === id).length; if (have && !sure && !Forge.short(GEAR[id].needs, GEAR[id].embers) && typeof Confirm !== 'undefined') { Confirm.ask('You have ' + (have > 1 ? have : 'one') + ' already. Make another ' + GEAR[id].name + '?', () => this.craft(id, true)); return; } }
     const no = Forge.craft(id);
     if (no) return this.no(no);
     if (!(App.live && uiMotion())) Sfx.play('forge');          // (else each blow sounds as it lands: js/forgefx.js)
@@ -241,7 +243,7 @@ const Town = {
       for (const id of prints) news.push({ gear: id, text: 'Blueprint learned' });
       for (const id of relics) news.push({ gear: id, text: 'A relic, ready to equip' });
       if (kinds.length && townOpen('archive')) news.push({ text: 'Written into the Archive: ' + kinds.map(k => KITS[k].name).join(', ') });
-      const c = { won: s.result === 'won', home: s.result === 'home', met: !!Bank.story.metMage, runs: Bank.runs, wins: Bank.wins, falls: Bank.runs - Bank.wins, elites: Bank.elites, prints: Object.keys(Bank.prints).length, relics: Bank.gear.filter(p => GEAR[p.id].relic).length };
+      const c = { won: s.result === 'won', home: s.result === 'home', met: !!Bank.story.metMage, runs: Bank.runs, wins: Bank.wins, falls: Bank.falls(), elites: Bank.elites, prints: Object.keys(Bank.prints).length, relics: Bank.gear.filter(p => GEAR[p.id].relic).length };
       const due = HEARTH_LINES.filter(L => !Bank.told[L.id] && L.when(c)), now = L => (L.opens && news.some(n => n.open === L.opens) ? (PLACES.some(P => P.id === L.opens) ? 0 : 1) : 2);          // (2026-12-10) a place that just opened is explained first; the rest wait for the next homecoming
       for (const L of due.sort((a, b) => now(a) - now(b)).slice(0, 2).sort((a, b) => HEARTH_LINES.indexOf(a) - HEARTH_LINES.indexOf(b))) { Bank.told[L.id] = true; lines.push(L); }
       if (lines.length) Bank.save();
@@ -349,7 +351,7 @@ const Town = {
         if (typeof Ups !== 'undefined' && Ups.owed(kind).length) uiText('PICK UPGRADE', x + tw - 4, y, { color: Math.sin(UIK.t * 5) > -0.3 ? '#ffb84a' : HY.gold, align: 'right', track: 1 });          // (plan 70)
         y += 15;
       }
-      uiWrap(typeof Ups !== 'undefined' && Ups.waiting().length ? 'Someone has an upgrade to pick. Space opens their page.' : 'Space opens their gear and skills. Tab there goes to the next one.', x, Math.max(y + 4, 176), tw, { color: HY.dim });
+      uiWrap(typeof Ups !== 'undefined' && Ups.waiting().length ? 'Someone has an upgrade to pick. Space opens their page.' : partyOf().length ? 'Space opens their gear and skills. Tab there goes to the next one.' : 'Space opens his gear and skills.', x, Math.max(y + 4, 176), tw, { color: HY.dim });
     } else if (r.face) {
       const kind = r.face;
       TK.head(KITS[kind].name.toUpperCase(), x, y); y += 13;
@@ -871,12 +873,15 @@ const Town = {
       if (N.length) {
         y += 4; uiBox(x, y - 4, tw, 1, HY.hot[4]); y += 10;
         uiText('NEW IN TOWN', x, y, { color: HY.hot[2], track: 2 }); y += 15;
-        N.forEach((n, i) => {
+        // (2026-12-23) a good run learns more than there's room for, and what was past the edge was never mentioned: the best first, and the rest counted
+        const room = Math.max(1, Math.floor((312 - y) / 12) + 1), S = N.length > room ? N.map((n, i) => [n, (n.open ? 100 : n.gear ? 10 + (GEAR[n.gear].rar || 0) * 5 : 1) - i * 0.01]).sort((a, b) => b[1] - a[1]).map(e => e[0]) : N;
+        const V = N.length > room ? S.slice(0, room - 1).concat([{ text: 'and ' + (N.length - room + 1) + ' more: the Forge and the Archive have them all', more: true }]) : N;
+        V.forEach((n, i) => {
           const q = open - t0 - i * 0.14;
-          if (q <= 0 || y > 312) return;
+          if (q <= 0) return;
           const fresh = q < 0.12;
           if (n.gear) { const tx = this.pieceName(n.gear, 0, x, y, fresh); uiText(n.text, x + tw, y, { color: HY.dim, align: 'right' }); }
-          else uiText(n.text, x, y, { color: fresh ? '#ffffff' : n.open ? '#ffd08a' : HY.cream });
+          else uiText(n.text, x, y, { color: fresh ? '#ffffff' : n.more ? HY.dim : n.open ? '#ffd08a' : HY.cream });
           y += 12;
         });
       }
@@ -884,7 +889,7 @@ const Town = {
       const met = bookKinds().length;
       uiBox(x, 288, W - 64, 1, HY.hot[4]);
       uiText('THE ROAD SO FAR', x, 300, { color: HY.hot[2], track: 2 });
-      uiText(`Runs ${Bank.runs}  ·  areas cleared ${Bank.wins}  ·  falls ${Bank.runs - Bank.wins}  ·  elites beaten ${Bank.elites}  ·  kinds of enemy met ${met}`, x, 312, { color: HY.body });
+      uiText(`Runs ${Bank.runs}  ·  areas cleared ${Bank.wins}  ·  falls ${Bank.falls()}  ·  elites beaten ${Bank.elites}  ·  kinds of enemy met ${met}`, x, 312, { color: HY.body });
     }
     g.restore();
   },

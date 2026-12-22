@@ -97,7 +97,7 @@ function altarEvent(s) {
   } }];
   if (s.gold >= ALTAR.gold) C.push({ label: 'Leave gold', sub: `Pay ${ALTAR.gold} gold. Pick a strong boon`, act: s => { s.gold -= ALTAR.gold; Sfx.play('coin'); ShrineView.give(true, () => altarPick('THE SHRINE')); } });
   C.push({ label: 'Walk on', sub: 'Leave it alone', act: () => RunUI.open('map') });
-  return { title: 'A SHRINE', altar: true, lines: ['A stone shrine by the road. A flame burns on top with nothing to feed it.', 'Travellers leave something here, and the flame gives something back.'], choices: C };
+  return { title: 'A SHRINE', altar: true, lines: ['A stone shrine by the road. A flame burns on top with nothing to feed it.', 'Travelers leave something here, and the flame gives something back.'], choices: C };
 }
 
 // ---------------------------------------------------------------- the Travelling trader

@@ -61,6 +61,13 @@ const HEARTH_LINES = [
   { id: 'clear', who: 'scholar', mood: 'excited', opens: 'archive', when: c => c.wins >= 1, text: 'The road is safe as far as the first rise now. A scholar came to town to write about everything that lives up there, and opened the Archive.' },
   { id: 'fall3', who: 'hero', mood: 'determined', when: c => c.falls >= 3, text: 'He\'s fallen three times now. At least he knows where the monsters on the road are waiting.' },
   { id: 'clear3', who: 'hero', mood: 'smirk', when: c => c.wins >= 3, text: 'He\'s cleared the first rise three times now, and the road keeps going up past it.' },
+  // (2026-12-23) nothing was said here after area 1. Small things, from the fires and the people who come by; the big ones have scenes of their own
+  { id: 'fall10', who: 'hero', mood: 'hurt', when: c => c.falls >= 10, text: 'He\'s fallen ten times now. Somebody leaves soup by the fire for when he wakes up. Nobody will say who.' },
+  { id: 'painter', who: 'smith', mood: 'appraise', when: c => c.felled('inkmaster'), text: 'There\'s a picture of them nailed up outside the Forge. They look ten feet tall in it. The painter was sitting on the ground at the time.' },
+  { id: 'dealer', who: 'mage', mood: 'happy', when: c => c.met && c.felled('dealer'), text: 'He keeps a deck of cards by the fire now. Sophie has beaten him nine times in a row.' },
+  { id: 'drummer', who: 'hero', mood: 'smirk', when: c => c.felled('drummer'), text: 'Everybody at the fire had to shout tonight. The ringing from those drums still hasn\'t gone away.' },
+  { id: 'court', who: 'smith', mood: 'appraise', when: c => c.felled('magistrate'), text: 'He told the smith they\'d been to court and got off. The smith didn\'t ask what for.' },
+  { id: 'reaper', who: 'scholar', mood: 'excited', when: c => c.felled('reaper'), text: 'Something\'s growing in the cracks by the door, right where they knock the mud off their boots. The scholar has asked everyone to step over it.' },
 ];
 // the elements the Archive lists on a page, with the colour each is marked in
 const ARCHIVE_ELS = [['fire', 'Fire', '#ff8a2e'], ['frost', 'Frost', '#8fd8ff'], ['storm', 'Storm', '#c9a0ff'], ['water', 'Water', '#4fa8e8'], ['earth', 'Earth', '#b08a58'], ['wind', 'Wind', '#9ee0b0']];
@@ -244,7 +251,7 @@ const Town = {
       for (const id of prints) news.push({ gear: id, text: 'Blueprint learned' });
       for (const id of relics) news.push({ gear: id, text: 'A relic, ready to equip' });
       if (kinds.length && townOpen('archive')) news.push({ text: 'Written into the Archive: ' + kinds.map(k => KITS[k].name).join(', ') });
-      const c = { won: s.result === 'won', home: s.result === 'home', met: !!Bank.story.metMage, runs: Bank.runs, wins: Bank.wins, falls: Bank.falls(), elites: Bank.elites, prints: Object.keys(Bank.prints).length, relics: Bank.gear.filter(p => GEAR[p.id].relic).length };
+      const c = { won: s.result === 'won', home: s.result === 'home', met: !!Bank.story.metMage, runs: Bank.runs, wins: Bank.wins, falls: Bank.falls(), elites: Bank.elites, prints: Object.keys(Bank.prints).length, relics: Bank.gear.filter(p => GEAR[p.id].relic).length, felled: k => !!(Bank.seen[k] && Bank.seen[k].felled) };
       const due = HEARTH_LINES.filter(L => !Bank.told[L.id] && L.when(c)), now = L => (L.opens && news.some(n => n.open === L.opens) ? (PLACES.some(P => P.id === L.opens) ? 0 : 1) : 2);          // (2026-12-10) a place that just opened is explained first; the rest wait for the next homecoming
       for (const L of due.sort((a, b) => now(a) - now(b)).slice(0, 2).sort((a, b) => HEARTH_LINES.indexOf(a) - HEARTH_LINES.indexOf(b))) { Bank.told[L.id] = true; lines.push(L); }
       if (lines.length) Bank.save();
@@ -693,16 +700,18 @@ const Town = {
       y = uiWrap('A recipe is a blueprint, materials and embers. What comes out is always the same: the luck is in finding the materials, never in the forge.', x, y, tw, { color: HY.body }) + 6;
       y = uiWrap('He knows the common pieces. Every other blueprint has to be found on a run and brought home.', x, y, tw, { color: HY.dim }) + 4;
       y = uiWrap(townOpen('stall') ? 'Swords and armor are made here. Charms are made at the stall by the Gate.' : 'Until the charm-maker comes, he makes charms too.', x, y, tw, { color: HY.dim }) + 8;
+      line(); y = this.drawMade(x, y, tw, G => G.slot !== 'charm' || !townOpen('stall'));
       line(); head('AT HOME');
-      const B = itemList(Bank.items);
-      if (B.length) uiItems(B.slice(0, 16), x, y, { w: tw, cols: 2 }); else uiWrap('No materials yet. Monsters drop them. Clear the area, or go home with H on the map, to bring them all back. If you fall, you keep the common materials and one more item.', x, y, tw, { color: HY.faint });
+      const B = itemList(Bank.items), fit = Math.max(2, Math.floor((318 - y) / 14)) * 2;
+      if (B.length) { uiItems(B.slice(0, B.length > fit ? fit - 1 : fit), x, y, { w: tw, cols: 2 }); if (B.length > fit) uiText('and ' + (B.length - fit + 1) + ' more', x + Math.floor(tw / 2), y + (fit / 2 - 1) * 14, { color: HY.dim }); } else uiWrap('No materials yet. Monsters drop them. Clear the area, or go home with H on the map, to bring them all back. If you fall, you keep the common materials and one more item.', x, y, tw, { color: HY.faint });
     } else if (m === 'stall') {
       head('THE CHARM-MAKER');
       y = uiWrap('Charms fit anyone. They are made here from a blueprint, materials and embers, as at the Forge. Tempering and breaking down are still the smith\'s work.', x, y, tw, { color: HY.body }) + 6;
       y = uiWrap(TRADE_N + ' materials of one monster can be traded for one of its next grade: common for rare, rare for epic. Nothing trades into the rarest materials.', x, y, tw, { color: HY.dim }) + 8;
+      line(); y = this.drawMade(x, y, tw, G => G.slot === 'charm');
       line(); head('AT HOME');
-      const B = itemList(Bank.items);
-      if (B.length) uiItems(B.slice(0, 16), x, y, { w: tw, cols: 2 }); else uiWrap('No materials yet.', x, y, tw, { color: HY.faint });
+      const B = itemList(Bank.items), fit = Math.max(2, Math.floor((318 - y) / 14)) * 2;
+      if (B.length) { uiItems(B.slice(0, B.length > fit ? fit - 1 : fit), x, y, { w: tw, cols: 2 }); if (B.length > fit) uiText('and ' + (B.length - fit + 1) + ' more', x + Math.floor(tw / 2), y + (fit / 2 - 1) * 14, { color: HY.dim }); } else uiWrap('No materials yet.', x, y, tw, { color: HY.faint });
     } else if (m === 'trade' && r) {
       const A = ITEMS[r.trade], Z = ITEMS[r.to], have = Bank.items[r.trade] || 0, item = (id, yy) => itemLabel(id, x, yy, { tile: true });
       head('GIVE ' + TRADE_N);
@@ -847,6 +856,12 @@ const Town = {
 
   // The Hearth, and the homecoming: the fire's lines on one slab. At the Hearth, every line heard so far
   // and the road's tally; coming home, the new lines and what is new in town, dealt in one at a time.
+  // (2026-12-23) how many of the pieces the smith knows are owned: a bar to fill, of what has been found and nothing else
+  drawMade(x, y, w, of) {
+    const K = Object.keys(GEAR).filter(id => !GEAR[id].base && !GEAR[id].relic && GEAR[id].needs && of(GEAR[id]) && Bank.knows(id)), have = K.filter(id => Bank.gear.some(p => p.id === id)).length, all = K.length > 0 && have === K.length;
+    uiText(all ? 'ALL OF THEM OWNED' : 'PIECES OWNED', x, y, { color: all ? '#ffe08c' : HY.hot[2], track: 2 }); uiText(have + ' of the ' + K.length + ' known', x + w, y, { color: all ? '#ffe08c' : HY.cream, align: 'right' });
+    uiBar(x, y + 5, w, 3, K.length ? have / K.length : 0, all ? '#ffe08c' : HY.hot[2]); return y + 18;
+  },
   drawHearth(open) {
     const g = UI.g, X = 18, W = 604, home = this.mode === 'home', wall = !home && typeof Trophies !== 'undefined' && Trophies.any(), x = X + 30, tw = wall ? 250 : W - 64;
     g.save(); g.translate(0, Math.round((1 - ease(open - 0.04, 0.24)) * 30));

@@ -509,6 +509,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
   // a soft round puff, stepped in quarters of strength (no smooth fades: the game's look)
   const puff = (q, x, y, r, col, a) => {
     if (r < 1 || a <= 0) return;
+    if (ROCK.includes(col) && typeof LoreBig !== 'undefined') return LoreBig.dust(q, x, y, r, a);          // (2026-12-23: dust has a lit top and a dark foot, and falls to bits as it goes; it was a see-through disc)
     mfxQuarter(q, a); q.fillStyle = col;
     for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r - j * j)); q.fillRect(Math.round(x - w), Math.round(y + j), w * 2 + 1, 1); }
     q.globalAlpha = 1;
@@ -1037,7 +1038,8 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
   function rcAct(V, a, t, due, dir) {
     const [b0] = a.blows, R = a.rc = a.rc || {};
     // her breath on the head: a little cloud, frost running down the shaft in her hand
-    if (due('rcBreath', a.t0 + 0.24)) { const v = V.of(a.actor); Fx.kind('rcBreath', { u: a.actor, dir, t0: a.t0 + 0.24, life: 0.7 }); Sfx.play('frost', a.t0 + 0.24 - t); }
+    if (due('rcBreath', a.t0 + 0.24)) { const v = V.of(a.actor); Fx.kind('rcBreath', { u: a.actor, dir, t0: a.t0 + 0.24, life: 0.7 }); { const Z = LoreBig.box(a.target); LoreBig.ice(...LoreBig.size(Z), 5); }          // (its ice is made now, while she breathes on the arrow)
+      Sfx.play('frost', a.t0 + 0.24 - t); }
     if (!R.s1 && !stillDrawn(b0) && (b0.pressT != null || b0.over != null || t >= b0.L - RC_FLY)) {
       const v = V.of(a.actor), c = contactOf(V, a.target, dir);
       R.s1 = b0.over != null ? b0.over : goAt(b0, RC_FLY); R.dir = dir; R.from = V.bladeAt(v); R.to = b0.over != null ? { x: c.x, y: c.y + 16 } : c;
@@ -1050,10 +1052,12 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
     if (!R || !(g === 'clean' || g === 'good')) return;
     const A = V.artOf(a.target), c = contactOf(V, a.target, R.dir);
     Sfx.play('fbIce', 0); Sfx.play('ting', 0.3);
-    Fx.kind('rcCoffin', { x: a.target.x, y: a.target.y, hx: c.x, hy: c.y, w: Math.max(16, (A.w || 40) * 0.5 + 4), h: (A.tall || 46) + 8, dir: R.dir, shut: g === 'clean', seed: 5, t0: t, life: g === 'clean' ? 1.5 : 1.0 });
+const Z = LoreBig.box(a.target), LIFE = g === 'clean' ? 1.7 : 1.1;
+    Fx.kind('rcCoffin', { x: a.target.x, y: a.target.y, mid: Math.round((Z.l + Z.r) / 2), hx: c.x, hy: c.y, w: LoreBig.size(Z)[0], h: LoreBig.size(Z)[1], dir: R.dir, shut: g === 'clean', seed: 5, t0: t, life: LIFE });
+    if (g === 'clean') { Sfx.play('fbSlam', 0.24); Sfx.play('ting', 0.26); Sfx.play('fbIce', LIFE - 0.62); Sfx.play('crack', LIFE - 0.62); V.lights.push({ x: a.target.x, y: a.target.y - Z.h * 0.5, r: 70, col: [190, 235, 255], a: 0.34, t0: t + 0.24, life: 0.3 }); }
     V.lights.push({ x: c.x, y: c.y, r: 40, col: KITS.archer.glow, a: 0.16, t0: t, life: 0.3 });
     V.punch = { t0: t, amp: 0.05, x: c.x, y: c.y };
-    V.shake = { t0: t, amp: 2.4, dir: R.dir, len: 0.18 };
+    V.shake = g === 'clean' ? { t0: t + 0.24, amp: 3.4, dir: 0, len: 0.22 } : { t0: t, amp: 2.4, dir: R.dir, len: 0.18 };
   }
   // her breath: a small pale cloud off her lips, curling forward, with a glitter of frost in it
   FX_KINDS.rcBreath = (q, e, u, dt) => {
@@ -1083,51 +1087,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
       for (let s2 = 15; s2 < 40; s2++) if (hash2(s2, Math.floor(dt * 120), 4) > s2 / 50) fxPx(q, Math.round(x - nx * s2), Math.round(y - ny * s2), ICE[3]);
     }
   };
-  // the coffin: frost lines branch out over it from the hit; pillars of ice grow up round it from the floor, middle
-  // first, leaning in, with a glassy front over it; shut (a clean shot), a lid of ice closes over its head with a white
-  // seam; then it cracks and flakes away (the Frozen status keeps its own look)
-  FX_KINDS.rcCoffin = (q, e, u, dt) => {
-    // the frost lines, in the first moments
-    if (dt < 0.6) {
-      mfxQuarter(q, dt < 0.4 ? 1 : (0.6 - dt) / 0.2);
-      for (let b = 0; b < 7; b++) {
-        let x = e.hx, y = e.hy, an = b / 7 * TAU + hash2(b, e.seed, 1);
-        const L = Math.min(1, dt / 0.18) * (10 + hash2(b, e.seed, 2) * 14);
-        for (let s = 0; s < L; s++) { x += Math.cos(an); y += Math.sin(an); if (s % 4 === 3) an += (hash2(s, b, 3) - 0.5) * 1.4; fxPx(q, Math.round(x), Math.round(y), s < 4 ? ICE[4] : ICE[3]); if (s === 6) { fxPx(q, Math.round(x + Math.cos(an + 1) * 2), Math.round(y + Math.sin(an + 1) * 2), ICE[3]); fxPx(q, Math.round(x + Math.cos(an - 1) * 2), Math.round(y + Math.sin(an - 1) * 2), ICE[3]); } }
-      }
-      q.globalAlpha = 1;
-    }
-    const grow = clamp((dt - 0.08) / 0.3, 0, 1), crack = clamp((u * e.life - (e.life - 0.45)) / 0.45, 0, 1);
-    if (grow <= 0) return;
-    const n = 7, w = e.w, H = e.h;
-    // the glassy front: a thin wash between the pillars
-    const fh = Math.round(H * grow * (1 - crack));
-    if (fh > 2) { mfxQuarter(q, 0.3); q.fillStyle = ICE[3]; q.fillRect(Math.round(e.x - w), Math.round(e.y - fh), Math.round(w * 2), fh); q.globalAlpha = 1; }
-    for (let i = 0; i < n; i++) {
-      const s = (i - (n - 1) / 2) / ((n - 1) / 2), stag = Math.abs(s) * 0.35, g = clamp((grow - stag) / (1 - stag), 0, 1);
-      const x = e.x + s * w + (hash2(i, e.seed, 7) - 0.5) * 6, ph = H * (0.62 + 0.25 * (1 - Math.abs(s))) * (0.9 + hash2(i, e.seed, 4) * 0.15) * g, lean = -s * 5 * g;
-      if (ph < 2) continue;
-      // a pillar: a narrow crystal, facets pale on the light side, a dark edge, a bright point; dropping when it cracks
-      const drop = crack * (20 + hash2(i, e.seed, 5) * 20), cx = x + s * crack * 10;
-      for (let r = 0; r < ph; r++) {
-        const k = r / ph, hw = Math.max(1, Math.round((2 + hash2(i, e.seed, 8) * 3) * (1 - k * k * 0.8))), X = Math.round(cx + lean * k), Y = Math.round(e.y - r + drop);
-        if (crack > 0 && hash2(r, i, Math.floor(crack * 8)) < crack * 0.5) continue;
-        mfxQuarter(q, 0.75);
-        for (let j = -hw; j <= hw; j++) fxPx(q, X + j, Y, j === -hw || j === hw ? ICE[1] : j === -hw + 1 ? ICE[4] : (r + j * 3) % 11 === 0 ? ICE[4] : j < 1 ? ICE[3] : ICE[2]);
-        q.globalAlpha = 1;
-      }
-      fxPx(q, Math.round(cx + lean), Math.round(e.y - ph + drop) - 1, '#ffffff');
-    }
-    // shut: the lid closes over its head, two sheets meeting with a white seam and a glint
-    if (e.shut && grow >= 1 && crack < 1) {
-      const lk = clamp((dt - 0.38) / 0.12, 0, 1), top = Math.round(e.y - H * 1.0);
-      for (const sd of [-1, 1]) for (let r = 0; r < Math.round(w * lk); r++) { const X = Math.round(e.x + sd * (w - r)), Y = top + Math.round(r * 0.35); if (crack > 0 && hash2(r, sd + 4, Math.floor(crack * 8)) < crack) continue; fxPx(q, X, Y, ICE[4]); fxPx(q, X, Y + 1, ICE[2]); fxPx(q, X, Y + 2, ICE[1]); }
-      if (lk >= 1 && dt < 0.7) { const gl = 4 - Math.round((dt - 0.5) * 16); for (let s = 0; s <= gl; s++) { fxPx(q, Math.round(e.x) + s, top + Math.round(w * 0.35), '#ffffff'); fxPx(q, Math.round(e.x) - s, top + Math.round(w * 0.35), '#ffffff'); fxPx(q, Math.round(e.x), top + Math.round(w * 0.35) - s, '#ffffff'); } }
-    }
-    // breath of cold rolling off its foot
-    puff(q, e.x - w - 4 - dt * 10, e.y - 2, Math.round(3 + dt * 4), ICE[3], 0.35 * (1 - u));
-    puff(q, e.x + w + 4 + dt * 10, e.y - 2, Math.round(3 + dt * 4), ICE[3], 0.35 * (1 - u));
-  };
+  // (the coffin itself: js/plus/lore-big.js)
 
   // ---------------------------------------------------------------- Snare Line
   // The line whirled over her head, the hand circling (two poses, back and forth); set on the arrow and drawn; the loose;
@@ -1526,7 +1486,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
     if (!R.s1 && !stillDrawn(b0) && (b0.pressT != null || b0.over != null || t >= b0.L - 0.02)) {
       const v = V.of(a.actor), A = V.artOf(a.target);
       R.s1 = b0.over != null ? b0.over : goAt(b0, 0.02); R.from = V.bladeAt(v); R.dir = dir;
-      R.cloud = { x: a.target.x, y: a.target.y - (A.tall || 46) - 40 }; R.tB = b1.L;
+      R.cloud = { x: a.target.x, y: a.target.y - Math.min(120, LoreBig.box(a.target).h) - 26 }; R.floor = a.target.y; R.tB = b1.L;
       Sfx.play('twang', R.s1 - t); Sfx.play('whoosh', R.s1 + 0.01 - t);
       Fx.kind('thUp', { a, t0: R.s1, life: 0.2 });
       Fx.kind('thCloud', { a, seed: 4, t0: R.s1 + 0.12, life: R.tB - R.s1 + 0.8 });
@@ -1551,38 +1511,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
     shaftPx(q, R.from.x, y, 0, -1);
     for (let s = 14; s < 60; s++) if (hash2(s, Math.floor(dt * 80), 3) > s / 70 + u) fxPx(q, Math.round(R.from.x), Math.round(y + s), s < 30 ? T[4] : T[3]);
   };
-  // the cloud: dark puffs boiling together over the target, lit from inside now and then; it grows until the bolt,
-  // then thins and drifts apart
-  FX_KINDS.thCloud = (q, e, u, dt, t) => {
-    const R = e.a.th; if (!R) return;
-    const grow = clamp(dt / 0.4, 0, 1), after = clamp((t - R.tB) / 0.6, 0, 1), k = grow * (1 - after);
-    if (k <= 0) return;
-    // two layers: a dark, heavy underside, then lit tops rolling over it
-    for (let L = 0; L < 2; L++) for (let i = 0; i < 14; i++) {
-      const an = i / 14 * TAU + dt * (0.4 + hash2(i, e.seed + L, 1) * 0.6) * (L ? -1 : 1), r = (8 + hash2(i, e.seed + L, 2) * 30) * grow + after * 16;
-      const x = R.cloud.x + Math.cos(an) * r * 1.5, y = R.cloud.y - L * 7 + Math.sin(an) * r * 0.3;
-      puff(q, x, y, Math.round((7 + hash2(i, e.seed + L, 3) * 6) * (0.5 + grow * 0.5)), L ? (i % 3 === 0 ? STORM[2] : STORM[1]) : STORM[0], (L ? 0.75 : 0.9) * k);
-    }
-    // ragged wisps hanging off its underside
-    for (let i = 0; i < 8; i++) { const x = R.cloud.x + (i - 3.5) * 9 * grow, L2 = Math.round((4 + hash2(i, e.seed, 9) * 7) * k); for (let s2 = 0; s2 < L2; s2++) fxPx(q, Math.round(x + Math.sin(dt * 3 + s2 * 0.5 + i) * 1.5), Math.round(R.cloud.y + 8 + s2), STORM[1]); }
-    // flickers inside
-    if (t < R.tB && hash2(Math.floor(t * 18), e.seed, 5) < 0.35 * grow) { const x = R.cloud.x + (hash2(Math.floor(t * 18), e.seed, 6) - 0.5) * 40; puff(q, x, R.cloud.y, 6, STORM[3], 0.5); for (let s = 0; s < 6; s++) fxPx(q, Math.round(x + (hash2(s, Math.floor(t * 18), 7) - 0.5) * 8), Math.round(R.cloud.y + s), STORM[4]); }
-  };
-  // the bolt: a jagged path down from the cloud to its feet, two branches off it; a white core, a blue edge; struck
-  // three times in a blink, a new path each time; a splash of light and sparks at the bottom
-  const thPath = (x0, y0, x1, y1, seed) => { const pts = [{ x: x0, y: y0 }]; const N = 9; for (let i = 1; i < N; i++) { const s = i / N; pts.push({ x: lerp(x0, x1, s) + (hash2(i, seed, 1) - 0.5) * 22 * Math.sin(Math.PI * s), y: lerp(y0, y1, s) }); } pts.push({ x: x1, y: y1 }); return pts; };
-  const thLine = (q, pts, w) => { for (let i = 0; i < pts.length - 1; i++) { const A = pts[i], B = pts[i + 1], n = Math.ceil(Math.hypot(B.x - A.x, B.y - A.y)); for (let s = 0; s <= n; s++) { const x = Math.round(lerp(A.x, B.x, s / n)), y = Math.round(lerp(A.y, B.y, s / n)); for (let j = -w; j <= w; j++) fxPx(q, x + j, y, Math.abs(j) === w && w ? STORM[3] : '#ffffff'); fxPx(q, x - w - 1, y, STORM[2]); fxPx(q, x + w + 1, y, STORM[2]); } } };
-  FX_KINDS.thBolt = (q, e, u, dt) => {
-    const strike = Math.floor(dt / 0.05);
-    if (strike < 3 && dt % 0.05 < 0.035) {
-      const pts = thPath(e.x, e.y, e.tx, e.ty, e.seed + strike);
-      thLine(q, pts, e.big && strike === 0 ? 1 : 0);
-      for (const bi of [3, 6]) { const p = pts[bi], br = thPath(p.x, p.y, p.x + (hash2(bi, e.seed + strike, 4) - 0.5) * 50, p.y + 26, e.seed + bi + strike * 7); thLine(q, br.slice(0, 6), 0); }
-    }
-    // the ground splash: a flat burst of light and sparks at its feet
-    if (u < 0.6) { const r = Math.round(6 + dt * 80); for (let i = 0; i < 20; i++) { const an = i / 20 * TAU; if (i % 3 === 2) continue; fxPx(q, Math.round(e.tx + Math.cos(an) * r), Math.round(e.ty + Math.sin(an) * r * 0.25), i % 2 ? STORM[3] : STORM[4]); } }
-    for (let i = 0; i < 14; i++) { const an = -Math.PI / 2 + (hash2(i, e.seed, 8) - 0.5) * 2.6, sp = 70 + hash2(i, e.seed, 9) * 90, x = e.tx + Math.cos(an) * sp * dt, y = e.ty - 2 + Math.sin(an) * sp * dt + 260 * dt * dt; if (y > e.ty + 1 || (u > 0.6 && i % 2)) continue; fxPx(q, Math.round(x), Math.round(y), i % 3 ? STORM[3] : '#ffffff'); }
-  };
+  // (the cloud and the bolt: js/plus/lore-big.js)
 
   // ---------------------------------------------------------------- hooked into her effects (js/partyfx.js)
   // (each move's flag: its effects while it plays, and as each blow lands)

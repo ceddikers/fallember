@@ -21,11 +21,14 @@ function pulRise(v, t) {
 {
   const ct0 = View.camTarget;
   View.camTarget = function (t) {
-    const T = ct0.apply(this, arguments), F = this.F; if (!pulOn(F) || F.over || !(T.z > 1) || typeof PLATE === 'undefined') return T;
-    const L = this.vis.filter(v => v.u.side === 'enemy' && !v.u.down && pulHigh(v.u)); if (!L.length) return T;
+    const T = ct0.apply(this, arguments), F = this.F; if (!F || F.over || !(T.z > 1) || typeof PLATE === 'undefined') return T;
+    // (and one thrown up there by a move of the party's: Tess's Pop Fly shot it up behind the plates and hit it again where nobody could see)
+    const on = pulOn(F), up = v => Math.min(0, v.lift || 0), L = this.vis.filter(v => v && v.u.side === 'enemy' && !v.u.down && (on && pulHigh(v.u) || F.act && F.act.actor.side === 'hero' && F.act.target === v.u && (F.act.pf || F.act.sn || F.act.th && F.act.th.cloud))); if (!L.length) return T;
+    if (F.act && (F.act.pf || F.act.sn)) for (const v of L) v.thrown = Math.min(F.act === v.thrownIn ? v.thrown : 0, up(v), F.act.pf && F.act.pf.H ? -F.act.pf.H : 0); if (F.act && F.act.th && F.act.th.cloud) for (const v of L) { v.thrownIn = F.act; v.thrown = -52; }          // (and the cloud she calls up over them)
+    for (const v of L) { if (v.thrownIn !== F.act) { v.thrownIn = F.act; v.thrown = up(v); } }
     const n = F.units.filter(q => q.side === 'hero').length, low = PLATE.y + (n - 1) * PLATE.step + PLATE.h + 4, least = F.act ? 1.1 : 1; if (T.z <= least) return T;
     const at = z => { const feet = lerp(FIGHT_Y, CAM.feet, Math.min(1, (z - 1) / (CAM.z - 1))); return { x: T.x, y: FIGHT_Y - (feet - AH / 2) / z, z }; };
-    const hid = c => L.some(v => { const hw = AW / 2 / c.z, x = clamp(c.x, hw - LPAD / APX, AW - hw + LPAD / APX), tall = v.art.tall || 60; return (v.u.x - x + (v.art.wide || 34) * 0.7) * c.z + AW / 2 > PLATE.x && (v.u.y - tall - c.y) * c.z + AH / 2 < low; });
+    const hid = c => L.some(v => { const hw = AW / 2 / c.z, x = clamp(c.x, hw - LPAD / APX, AW - hw + LPAD / APX), tall = v.art.tall || 60; return (v.u.x - x + (v.art.wide || 34) * 0.7) * c.z + AW / 2 > PLATE.x && (v.u.y + (v.thrown || 0) - tall - c.y) * c.z + AH / 2 < low; });
     let z = T.z; while (z > least && hid(at(z))) z = Math.max(least, z - 0.04); return z === T.z ? T : at(z);
   };
 }

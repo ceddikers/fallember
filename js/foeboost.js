@@ -299,7 +299,7 @@ const enFloorTones = () => {
 const FOE_SHAPES = {}, FOE_TONES = {};
 // EN_COUNT: these keep one shape for the whole move
 const EN_COUNT = new Set(['enFlake', 'enClock', 'enCylinder', 'enTomoe']);
-const EN_FLOOR = new Set(['enSlab', 'enSplash', 'enFlare', 'enCloud']), EN_LIFE = { enClaw: 0.55, enSlab: 0.85, enCrack: 0.62, enGore: 0.72, enPierce: 0.5, enCut: 0.6, enFire: 0.78, enFlare: 0.85, enSplash: 0.8, enIce: 0.85, enBolt: 0.55, enGust: 0.72, enCloud: 0.85, enBlot: 0.95, enToll: 0.72, enChain: 0.72, enWings: 0.85, enPlume: 0.95, enWhorl: 0.85, enFlake: 0.78, enClock: 0.72, enCylinder: 0.66, enSeal: 0.9, enCards: 0.9, enDice: 0.95, enShoe: 0.62, enCoins: 0.9, enHand: 0.85, enEclipse: 0.95, enTomoe: 0.68, enFan: 0.72, enAntlers: 0.85, enAnchor: 0.9, enEnso: 0.95 };
+const EN_FLOOR = new Set(['enSlab', 'enSplash', 'enFlare', 'enCloud']), EN_LIFE = { enClaw: 0.55, enSlab: 0.85, enCrack: 0.62, enGore: 0.72, enPierce: 0.5, enCut: 0.6, enFire: 0.78, enFlare: 0.85, enSplash: 0.8, enIce: 0.85, enBolt: 0.55, enGust: 0.72, enCloud: 0.85, enBlot: 0.95, enToll: 0.72, enChain: 0.72, enWings: 0.7, enPlume: 0.8, enWhorl: 0.64, enFlake: 0.58, enClock: 0.56, enCylinder: 0.52, enSeal: 0.7, enCards: 0.9, enDice: 0.95, enShoe: 0.62, enCoins: 0.9, enHand: 0.68, enEclipse: 0.76, enTomoe: 0.52, enFan: 0.72, enAntlers: 0.85, enAnchor: 0.9, enEnso: 0.95 };
 const FoeBoost = {
   quiet: [],
   // the gold star and the ring on the floor many enemies' own moves add to every blow: not next to a shape (Fx.add asks)
@@ -360,11 +360,11 @@ Object.assign(FOE_SHAPES, {
   brSlam: ['enIce', { R: 50, T: EN.frost }], brSmash: ['enIce', { R: 56, T: EN.frost, n: 9 }], brPound: ['enFire', { R: 48 }], brBarrage: [['enCut', { T: EN.frost, a: -0.5 }], ['enCut', { T: EN.frost, a: 0.6, flip: true }], ['enIce', { R: 54, T: EN.frost }]],
   gore: ['enGore', { R: 50, T: EN.bone }], charge: ['enSlab', { R: 46, half: true, T: EN.earth }], rear: ['enSlab', { R: 46, T: EN.earth }], frenzy: ['enGore', { R: 48, T: EN.bone }],
   stGore: ['enGore', { R: 52, T: EN.frost, n: 3 }], stCharge: ['enGust', { R: 50, T: EN.mist }], stFrenzy: [['enCrack', { R: 44, T: EN.frost }], ['enCrack', { R: 44, T: EN.frost }], ['enIce', { R: 54, T: EN.frost }]], tkRip: ['enGore', { R: 50, T: EN.bone }], tkFeint: ['enCrack', { R: 48, T: EN.bone }],
-  rake: ['enClaw', { R: 48 }], dive: ['enWings', { R: 42, skin: true, dy: -6 }], flurry: ['enClaw', { R: 46, n: 3 }], huDive: ['enWings', { R: 46, skin: true, dy: -6, T: EN.storm }], huFlurry: [['enClaw', { n: 3, T: EN.storm }], ['enClaw', { n: 3, a: 2.2, T: EN.storm }], ['enBolt', { R: 52 }]], dwSnap: ['enCrack', { R: 46 }],
+  rake: ['enClaw', { R: 48 }], dive: ['enWings', { R: 38, skin: true, dy: -6 }], flurry: ['enClaw', { R: 46, n: 3 }], huDive: ['enWings', { R: 40, skin: true, dy: -6, T: EN.storm }], huFlurry: [['enClaw', { n: 3, T: EN.storm }], ['enClaw', { n: 3, a: 2.2, T: EN.storm }], ['enBolt', { R: 52 }]], dwSnap: ['enCrack', { R: 46 }],
   shSnap: ['enCrack', { R: 50, T: EN.iron }], shClaw: ['enClaw', { R: 46, n: 3 }],
   rjLunge: ['enCrack', { R: 52 }], rjGrit: ['enCloud', { R: 44 }], rjButt: ['enCrack', { R: 48 }], rjHammer: ['enSlab', { R: 52 }],
   sgRush: ['enAntlers', { R: 48 }], sgHooks: ['enGore', { R: 48, n: 2 }], sgStrike: ['enIce', { R: 48, n: 7 }], sgMist: ['enGust', { R: 48, T: EN.mist }], sg2Rut: ['enAntlers', { R: 54 }],
-  msKicks: ['enClaw', { R: 46, n: 3, a: 1.2 }], msLunge: ['enPierce', { R: 50 }], swLunge: ['enPierce', { R: 50 }], lmBuffet: ['enWings', { R: 44 }], lmDust: ['enCloud', { R: 44 }], lmDart: ['enPierce', { R: 44 }],
+  msKicks: ['enClaw', { R: 46, n: 3, a: 1.2 }], msLunge: ['enPierce', { R: 50 }], swLunge: ['enPierce', { R: 50 }], lmBuffet: ['enWings', { R: 39 }], lmDust: ['enCloud', { R: 44 }], lmDart: ['enPierce', { R: 44 }],
   ajNip: ['enClaw', { R: 46, n: 2, T: EN.bone, bend: 0.5 }], ajHam: ['enClaw', { R: 46, n: 3 }], ajLeap: ['enClaw', { R: 54, n: 5, a: 1.15 }], ajAsh: ['enCloud', { R: 46, T: EN.ash, C: BX_FIRE }],
   cbHeave: ['enGore', { R: 52, n: 1 }], cbShove: ['enCrack', { R: 46 }], cbFlick: ['enFire', { R: 44, n: 4 }],
   awMatch: ['enFlare', { R: 44 }], awMill: ['enCut', { R: 48 }], awVault: ['enSlab', { R: 46 }], awHook: ['enCut', { R: 46, a: 0.9 }],
@@ -372,17 +372,17 @@ Object.assign(FOE_SHAPES, {
   rbWhip: ['enBolt', { R: 48 }], rbSwing: ['enBolt', { R: 56, n: 8 }],
   pgMill: ['enCrack', { R: 46, T: EN.stone }], pgYoke: ['enCut', { R: 48, a: 0.05, w: 0.3 }], pgDrop: ['enSlab', { R: 50 }], pgGrave: ['enSlab', { R: 48, T: EN.stone }],
   glPick: ['enPierce', { R: 44 }], glSpill: ['enCloud', { R: 44 }], glSnatch: ['enChain', { R: 44, T: EN.bronze }], glScatter: ['enCoins', { R: 40, n: 16, T: EN.bronze }], glJab: ['enPierce', { R: 48 }],
-  dcStep: ['enFan', { R: 44 }], dcTurn: ['enGust', { R: 50 }], dcNeedle: ['enPierce', { R: 44 }], dcRain: ['enPierce', { R: 42, a: 1.1 }], dcStoop: ['enFan', { R: 52 }], dcThrow: ['enFan', { R: 46, a: 0.4 }], dcClap: ['enFan', { R: 56 }],
+  dcStep: ['enFan', { R: 44 }], dcTurn: ['enGust', { R: 50 }], dcNeedle: ['enPierce', { R: 44 }], dcRain: ['enPierce', { R: 42, a: 1.1 }], dcStoop: ['enFan', { R: 46 }], dcThrow: ['enFan', { R: 46, a: 0.4 }], dcClap: ['enFan', { R: 48 }],
   ktGlide: ['enGust', { R: 50 }], ktBolt: ['enBolt', { R: 48 }], ktLash: ['enCut', { R: 46, w: 0.24 }], trButt: ['enCrack', { R: 52 }], trHooks: ['enGore', { R: 48 }],
-  ewBite: ['enClaw', { R: 44, n: 2, bend: 0.5 }], ewClaw: ['enClaw', { R: 44, n: 3 }], ewFan: ['enWings', { R: 42, skin: true }],
+  ewBite: ['enClaw', { R: 44, n: 2, bend: 0.5 }], ewClaw: ['enClaw', { R: 44, n: 3 }], ewFan: ['enWings', { R: 38, skin: true }],
 });
 // ---------------------------------------------------------------- the second area
 Object.assign(FOE_TONES, { bwtall: EN.gold, bwquick: EN.bronze, slamp: EN.lamp, quarryox: EN.stone, sackhead: EN.stone, miller: EN.bone, ogre: EN.earth, hushowl: EN.dusk, netter: EN.sea, sawyers: EN.gun, kegrunner: EN.coal, swarm: EN.ink, lamplighter: EN.lamp, brazier: EN.coal, coaltoad: EN.coal });
 Object.assign(FOE_SHAPES, {
   bwStrike: ['enToll', { R: 52 }], bw2Wrong: ['enToll', { R: 48, n: 5 }], bwSwing: ['enToll', { R: 50 }], bwLeap: ['enSlab', { R: 50 }], slLull: ['enToll', { R: 46, n: 3 }],
-  qxSpin: ['enCrack', { R: 50 }], qxDrive: ['enSlab', { R: 56 }], qxButt: ['enCrack', { R: 48 }], qxSplit: ['enSlab', { R: 50 }], sqRoll: ['enSlab', { R: 46, half: true }], sqFling: ['enCrack', { R: 54 }], mlLever: ['enSlab', { R: 48, T: EN.earth }], mlDrop: ['enSlab', { R: 50, T: EN.earth }],
+  qxSpin: ['enCrack', { R: 50 }], qxDrive: ['enSlab', { R: 52 }], qxButt: ['enCrack', { R: 48 }], qxSplit: ['enSlab', { R: 50 }], sqRoll: ['enSlab', { R: 46, half: true }], sqFling: ['enCrack', { R: 54 }], mlLever: ['enSlab', { R: 48, T: EN.earth }], mlDrop: ['enSlab', { R: 50, T: EN.earth }],
   ogSweep: ['enCrack', { R: 54, T: EN.bone }], ogRang: ['enCut', { R: 50, w: 0.4 }], ogBat: ['enCrack', { R: 50, T: EN.bone }],
-  hoCloak: ['enPlume', { R: 50, T: ['#120c0a', '#38281c', '#6a4e34', '#a08058', '#e8d4a8'] }], hoStep: ['enClaw', { R: 46, n: 3, a: 1.3, T: EN.bone }], hoNotYou: ['enClaw', { R: 52, n: 4, T: EN.bone }],
+  hoCloak: ['enPlume', { R: 42, T: ['#120c0a', '#38281c', '#6a4e34', '#a08058', '#e8d4a8'] }], hoStep: ['enClaw', { R: 46, n: 3, a: 1.3, T: EN.bone }], hoNotYou: ['enClaw', { R: 52, n: 4, T: EN.bone }],
   ntHaul: ['enChain', { R: 46, T: EN.iron }], ntGig: ['enPierce', { R: 50, a: 0.3 }], ntEel: ['enBolt', { R: 48 }], ntCast: ['enSplash', { R: 42 }],
   syCross: ['enClaw', { R: 48, n: 5, a: 0.1, bend: 0.08 }], sySpring: ['enSlab', { R: 48, T: EN.earth }], syTimber: ['enSlab', { R: 50, T: EN.earth }],
   flkHand: ['enWings', { R: 40, skin: true, T: EN.dusk }], flkJaw: ['enBlot', { R: 46, T: EN.dusk }], flkWheel: ['enCut', { R: 48, T: EN.dusk, w: 0.44 }], wickSnuff: ['enCloud', { R: 44, T: EN.ash }], wickHook: ['enCut', { R: 48, a: 0.7 }], wickRules: ['enPierce', { R: 46 }],
@@ -401,10 +401,10 @@ Object.assign(FOE_SHAPES, {
   glwSnap: ['enClaw', { R: 46, n: 3, T: EN.bone, bend: 0.4 }], glwGulp: ['enCrack', { R: 50 }], glwBarge: ['enFlare', { R: 44 }],
   cwdLock: ['enChain', { R: 48, T: EN.iron }], cwdYank: ['enChain', { R: 46, T: EN.iron }], cwdSlack: ['enCrack', { R: 48 }], cwdRail: ['enSlab', { R: 52 }], cwdDrop: ['enChain', { R: 50, T: EN.iron }],
   bdcCount: ['enPierce', { R: 44 }], bdcKneel: ['enPierce', { R: 44 }], bdcTell: ['enCut', { R: 46, w: 0.22 }], bdcReckon: ['enChain', { R: 48, mk: 'bead', T: EN.rust }],
-  lmtDive: ['enPlume', { R: 48 }], lmtPull: ['enClaw', { R: 48, a: -1.1 }], lmtClip: ['enCut', { R: 48 }], lmtCircle: ['enClaw', { R: 46, n: 3 }], lmtOut: ['enFlare', { R: 46 }],
+  lmtDive: ['enPlume', { R: 41 }], lmtPull: ['enClaw', { R: 48, a: -1.1 }], lmtClip: ['enCut', { R: 48 }], lmtCircle: ['enClaw', { R: 46, n: 3 }], lmtOut: ['enFlare', { R: 46 }],
   swpTidy: ['enCloud', { R: 42 }], swpSwat: ['enClaw', { R: 44, n: 5, a: 1.2, bend: 0.1 }], swpFeet: ['enCloud', { R: 42 }], swpPan: ['enCloud', { R: 44, T: EN.ash, C: BX_FIRE }], swpShove: ['enCrack', { R: 44 }], swpHandle: ['enPierce', { R: 46 }], swpMop: ['enSplash', { R: 44, T: EN.sea }], swpSpring: ['enClaw', { R: 46, n: 5, bend: 0.1 }],
   rmpTie: ['enChain', { R: 48, mk: 'rope', T: EN.earth }], rmpSlack: ['enChain', { R: 46, mk: 'rope', T: EN.earth }], rmpAxes: ['enCut', { R: 46, T: EN.frost }], rmpPeg: ['enPierce', { R: 48, T: EN.stone }], rmpHook: ['enCut', { R: 48, a: 1.1, T: EN.frost }], rmpSwing: ['enCrack', { R: 46 }], rmpBelay: ['enGust', { R: 46 }], rmpDrop: ['enIce', { R: 52, T: EN.frost }], rmpRock: ['enCrack', { R: 46, T: EN.stone }],
-  gltSwallow: ['enBlot', { R: 44, T: EN.coal }], gltPaw: ['enClaw', { R: 50 }], gltFlop: ['enSlab', { R: 56, T: EN.stone }], gltLick: ['enBlot', { R: 38, T: EN.blood }], gltRoll: ['enSlab', { R: 50, T: EN.stone }], gltSecond: ['enSlab', { R: 48, T: EN.dusk }],
+  gltSwallow: ['enBlot', { R: 44, T: EN.coal }], gltPaw: ['enClaw', { R: 50 }], gltFlop: ['enSlab', { R: 52, T: EN.stone }], gltLick: ['enBlot', { R: 38, T: EN.blood }], gltRoll: ['enSlab', { R: 50, T: EN.stone }], gltSecond: ['enSlab', { R: 48, T: EN.dusk }],
   ancDrop: ['enAnchor', { R: 40, T: ['#0c0e16', '#262c3c', '#465064', '#7c889c', '#dce6f4'] }], ancHaul: ['enSlab', { R: 46, own: true, T: EN.void }], ancSweep: ['enCut', { R: 50, w: 0.44, a: 0.2 }], ancWeight: ['enCrack', { R: 54 }],
   rtgWhip: ['enCut', { R: 48, w: 0.24 }], rtgDrip: ['enBlot', { R: 38 }], rtgReach: ['enCrack', { R: 48, T: EN.earth }], rtgFall: ['enSlab', { R: 52, T: EN.moss }],
   tthPay: ['enCoins', { R: 38, n: 16 }], tthWeigh: ['enCrack', { R: 48 }], tthShort: ['enCoins', { R: 40, n: 20 }], tthReceipt: ['enCut', { R: 52 }],
@@ -417,7 +417,7 @@ Object.assign(FOE_SHAPES, {
   rgwRound: ['enCut', { R: 48 }], rgwCross: ['enCut', { R: 48, a: 1.0 }], rgwReach: ['enClaw', { R: 48 }], rgwStand: ['enIce', { R: 52 }],
   splPlant: ['enSlab', { R: 48 }], splAnother: ['enPierce', { R: 46, a: 1.2 }], splLean: ['enCrack', { R: 48 }], splPull: ['enCut', { R: 54, a: -1.0 }],
   qutStep: ['enPierce', { R: 48, a: 1.2 }], qutStab: ['enPierce', { R: 54 }], qutStill: ['enIce', { R: 54 }], qutTwo: ['enPierce', { R: 48, a: 1.0 }], qutGone: ['enIce', { R: 48 }],
-  slpEar: ['enGust', { R: 48 }], slpFoot: ['enSlab', { R: 50 }], slpSigh: ['enGust', { R: 46, T: EN.mist }], slpWide: ['enSlab', { R: 48 }], slpLeap: ['enSlab', { R: 60 }], slpBox: ['enCrack', { R: 48, T: EN.bone }], slpDrum: ['enSlab', { R: 46 }], slpBoth: ['enCrack', { R: 58, T: EN.bone }], slpDown: ['enSlab', { R: 50 }],
+  slpEar: ['enGust', { R: 48 }], slpFoot: ['enSlab', { R: 50 }], slpSigh: ['enGust', { R: 46, T: EN.mist }], slpWide: ['enSlab', { R: 48 }], slpLeap: ['enSlab', { R: 53 }], slpBox: ['enCrack', { R: 48, T: EN.bone }], slpDrum: ['enSlab', { R: 46 }], slpBoth: ['enCrack', { R: 58, T: EN.bone }], slpDown: ['enSlab', { R: 50 }],
   oflHeroChain: ['enCut', { R: 48 }], oflQuickSlash: ['enCut', { R: 48, a: 0.5 }], oflRisingEmber: ['enFlare', { R: 46 }], oflHeartfire: ['enPierce', { R: 54 }], oflCinderWheel: ['enFire', { R: 48, n: 6 }], oflSearBrand: ['enCrack', { R: 48, T: EN.coal }], oflBlazingRush: ['enCut', { R: 48, a: 0.1, w: 0.42 }], oflFirst: ['enIce', { R: 58 }],
   twsHand: ['enCut', { R: 50, w: 0.4 }], twsStep: ['enCut', { R: 48, a: 0.7 }], twsCatch: ['enIce', { R: 54, T: EN.frost }], twsWait: ['enFlare', { R: 46 }], twsYours: ['enPierce', { R: 48 }], twsDance: ['enCut', { R: 48, w: 0.4 }],
 });

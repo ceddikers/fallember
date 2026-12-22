@@ -15,19 +15,20 @@ const enHandMaps = {}, enSealMaps = {};
 const enCount = (e, t) => { let n = 0; for (const h of e.hits) if (t >= h) n++; return n; };
 
 Object.assign(FX_KINDS, {
-  // The Shell Beast: the whorl of a great shell, turned out of brine, ridge by ridge from the middle; it winds shut and bursts
+  // The Shell Beast: the whorl of a shell, turned out of brine, ridge by ridge from the middle; it winds shut and bursts.
+  // (Toned down the same day, the user: it was a solid disc three fighters tall. The fight shows between its ridges now)
   enWhorl(q, e, u, dt) {
-    const T = e.T, g = easeOut(clamp(dt / 0.13, 0, 1)), fade = bxFade(u, 0.52), rot = e.dir * (0.6 + 1.3 * u), N = 150, turns = 2.35, wide = [], R = e.R * (1 + 0.12 * u);
-    for (let i = 0; i <= N; i++) { const k = i / N; if (k > g) break; const a = rot + e.dir * k * turns * TAU, r = R * 0.06 * Math.pow(17.5, k), w = r * 0.38; wide.push([e.x + Math.cos(a) * (r - w * 0.4), e.y + Math.sin(a) * (r - w * 0.4) * 0.94, w, a, k]); }
+    const T = e.T, g = easeOut(clamp(dt / 0.13, 0, 1)), fade = bxFade(u, 0.4), rot = e.dir * (0.6 + 1.7 * u), N = 150, turns = 2.35, wide = [], R = e.R * (1 + 0.05 * u);
+    for (let i = 0; i <= N; i++) { const k = i / N; if (k > g) break; const a = rot + e.dir * k * turns * TAU, r = R * 0.06 * Math.pow(17.5, k), w = r * 0.34 * (k > 0.76 ? Math.sqrt((1 - k) / 0.24) : 1); wide.push([e.x + Math.cos(a) * (r - w * 0.4), e.y + Math.sin(a) * (r - w * 0.4) * 0.94, w, a, k]); }
     for (let i = 1; i < wide.length; i++) {
       const [x0, y0, w0, a0, k0] = wide[i - 1], [x1, y1] = wide[i], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.3)), m = Math.ceil(w0 * 1.35), rib = Math.floor(k0 * 52) % 2;
-      for (let s = 0; s < n; s++) { const x = lerp(x0, x1, s / n), y = lerp(y0, y1, s / n); for (let j = -m; j <= m; j++) { const f = m ? j / m : 0, X = Math.round(x + Math.cos(a0) * j / 1.35), Y = Math.round(y + Math.sin(a0) * j / 1.35); if (!bxKeep(X, Y, fade, e.seed)) continue; fxPx(q, X, Y, f > 0.84 ? T[4] : f > 0.6 ? T[3] : f < -0.8 ? T[0] : rib ? T[1] : T[2]); } }
+      for (let s = 0; s < n; s++) { const x = lerp(x0, x1, s / n), y = lerp(y0, y1, s / n); for (let j = -m; j <= m; j++) { const f = m ? j / m : 0, X = Math.round(x + Math.cos(a0) * j / 1.35), Y = Math.round(y + Math.sin(a0) * j / 1.35); if (!bxKeep(X, Y, fade, e.seed)) continue; const lit = Math.sin(a0) < 0.15; if (rib && k0 > 0.3 && f < 0.74 && f > -0.8 && (f < 0.1 || (X + Y) & 1)) continue; fxPx(q, X, Y, f > 0.86 ? (lit && !rib ? T[4] : T[3]) : f > 0.62 ? (lit ? T[3] : T[2]) : f < -0.8 ? T[0] : rib ? T[1] : T[2]); } }
     }
-    bxChips(q, e.x, e.y, 0, 6.28, 18, R * 0.7, R * 0.8, dt - 0.14, 0.45, T, e.seed + 4, 80);
+    bxChips(q, e.x, e.y, 0, 6.28, 18, R * 0.7, R * 0.9, dt - 0.14, 0.42, T, e.seed + 4, 80);
   },
   // The Frozen Bearer: one snowflake, six arms. Every cut of the move grows it by another ring of branches
   enFlake(q, e, u, dt, t) {
-    const T = e.T, n = Math.max(1, enCount(e, t)), last = e.hits[Math.min(n, e.hits.length) - 1], d = t - last, g = bxPop(d, 0.09), done = e.end && t >= e.end ? t - e.end : 0, brk = Math.max(0, done - 0.24), fade = done ? clamp((done - 0.3) / 0.36, 0, 1) : 0, out = e.R * 0.9 * (1 - Math.exp(-brk * 4)), rot = 0.26 + 0.25 * (t - e.t0); if (fade >= 1) return;
+    const T = e.T, n = Math.max(1, enCount(e, t)), last = e.hits[Math.min(n, e.hits.length) - 1], d = t - last, g = bxPop(d, 0.09), done = e.end && t >= e.end ? t - e.end : 0, brk = Math.max(0, done - 0.17), fade = done ? clamp((done - 0.22) / 0.34, 0, 1) : 0, out = e.R * 0.9 * (1 - Math.exp(-brk * 4)), rot = 0.26 + 0.25 * (t - e.t0); if (fade >= 1) return;
     const full = e.R * (0.55 + 0.45 * (e.of > 1 ? (n - 1) / (e.of - 1) : 1)), prev = n > 1 ? e.R * (0.55 + 0.45 * (n - 2) / (e.of - 1)) : 0, L = lerp(prev, full, Math.min(1, g)) * (g > 1 ? g : 1);
     for (let i = 0; i < 6; i++) {
       const a = rot + i * TAU / 6 + brk * (i % 2 ? 1.4 : -1.4), ca = Math.cos(a), sa = Math.sin(a), X = e.x + ca * (out + 2), Y = e.y + sa * (out + 2) + 50 * brk * brk;
@@ -35,15 +36,15 @@ Object.assign(FX_KINDS, {
       const B = 1 + Math.min(3, n); for (let b = 0; b < B; b++) { const at = L * (0.3 + 0.19 * b), l = L * (0.4 - 0.085 * b); for (const s of [-1, 1]) bxShard(q, X + ca * at, Y + sa * at, a + s * 1.02, l, L * 0.05, T, fade, e.seed + i * 7 + b); }
     }
     for (let i = 0; i < 6; i++) { const a = rot + (i + 0.5) * TAU / 6, r = L * 0.3 + out; bxShard(q, e.x + Math.cos(a) * r * 0.2, e.y + Math.sin(a) * r * 0.2, a, r, L * 0.06, [T[0], T[0], T[1], T[2], T[3]], fade, e.seed + 60 + i); }
-    bxChips(q, e.x, e.y, 0, 6.28, 20, L * 0.5, e.R, done - 0.22, 0.5, T, e.seed + 8, 50);
+    bxChips(q, e.x, e.y, 0, 6.28, 20, L * 0.5, e.R, done - 0.15, 0.42, T, e.seed + 8, 50);
   },
   // Sable: a clock. Every blow drives its long hand on by a quarter; the last stops it, cracked across, and the face falls apart
   enClock(q, e, u, dt, t) {
-    const T = e.T, n = enCount(e, t), last = e.hits[Math.max(0, n - 1)], d = t - last, R = e.R * bxPop(dt, 0.08), done = e.end && t >= e.end ? t - e.end : 0, go = Math.max(0, done - 0.2), fade = done ? clamp((done - 0.28) / 0.36, 0, 1) : 0, sp = 26 * (1 - Math.exp(-go * 4)); if (fade >= 1 || R < 4) return;
+    const T = e.T, n = enCount(e, t), last = e.hits[Math.max(0, n - 1)], d = t - last, R = e.R * bxPop(dt, 0.08), done = e.end && t >= e.end ? t - e.end : 0, go = Math.max(0, done - 0.14), fade = done ? clamp((done - 0.2) / 0.34, 0, 1) : 0, sp = 26 * (1 - Math.exp(-go * 4)); if (fade >= 1 || R < 4) return;
     const big = -Math.PI / 2 + (n - 1 + easeOut(clamp(d / 0.07, 0, 1)) * 1.06 - 0.06 * smooth(clamp((d - 0.07) / 0.1, 0, 1))) * TAU / 4 * e.dir, small = -Math.PI / 2 + n * TAU / 12 * e.dir, cr = -0.55;
     const half = (x, y) => (x * Math.sin(cr) - y * Math.cos(cr) + 3 * Math.sin(x * 0.4) > 0 ? 1 : -1), ox = h => (go ? h * sp * 0.6 : 0), oy = h => (go ? -h * sp * 0.35 + 70 * go * go : 0);
     const P = (x, y, c) => { const h = half(x, y), X = Math.round(e.x + x + ox(h)), Y = Math.round(e.y + y + oy(h)); if (bxKeep(X, Y, fade, e.seed)) fxPx(q, X, Y, c); };
-    for (let j = -Math.ceil(R); j <= R; j++) for (let i = -Math.ceil(R); i <= R; i++) { const r = Math.hypot(i, j); if (r > R) continue; const near = Math.abs(i * Math.sin(cr) - j * Math.cos(cr) + 3 * Math.sin(i * 0.4)); if (done && near < 1) P(i, j, T[4]); else if (r > R - 1.4) P(i, j, T[4]); else if (r > R - 3.6) P(i, j, T[1]); else if (r > R - 4.6) P(i, j, T[3]); else if ((i + j) & 1 || go || r > R * 0.72) P(i, j, r > R * 0.72 ? T[1] : T[0]); }
+    for (let j = -Math.ceil(R); j <= R; j++) for (let i = -Math.ceil(R); i <= R; i++) { const r = Math.hypot(i, j); if (r > R) continue; const near = Math.abs(i * Math.sin(cr) - j * Math.cos(cr) + 3 * Math.sin(i * 0.4)); if (done && near < 1) P(i, j, T[4]); else if (r > R - 1.4) P(i, j, T[4]); else if (r > R - 3.6) P(i, j, T[1]); else if (r > R - 4.6) P(i, j, T[3]); else if ((i + j) & 1) P(i, j, r > R * 0.72 ? T[1] : T[0]); }
     for (let k = 0; k < 12; k++) { const a = k / 12 * TAU, c = Math.cos(a), s = Math.sin(a), l = k % 3 ? 3 : 7; for (let b = 0; b < l; b++) for (let w = k % 3 ? 0 : -1; w <= (k % 3 ? 0 : 1); w++) P(c * (R - 7 - b) - s * w, s * (R - 7 - b) + c * w, k % 3 ? T[3] : T[4]); }
     for (const [a, l, w] of [[small, 0.44, 2.2], [big, 0.76, 1.8]]) for (let s = -R * 0.14; s < R * l; s += 0.6) { const ww = w * (1 - Math.max(0, s) / (R * l)) + 0.5; for (let j = -ww; j <= ww; j += 0.7) P(Math.cos(a) * s - Math.sin(a) * j, Math.sin(a) * s + Math.cos(a) * j, j < 0 ? T[4] : T[3]); }
     if (d < 0.16) for (let s = 0; s < 10; s++) { const a = big - e.dir * s * 0.11; if (hash2(s, 2, e.seed) < d * 5) continue; for (let r = R * 0.3; r < R * 0.76; r += 1.3) P(Math.cos(a) * r, Math.sin(a) * r, s < 3 ? T[3] : T[2]); }          // (the sweep of the hand)
@@ -51,7 +52,7 @@ Object.assign(FX_KINDS, {
   },
   // Six-Shot: the cylinder of the gun behind them, turning a chamber on for every shot, each one lit as it goes off
   enCylinder(q, e, u, dt, t) {
-    const T = e.T, n = enCount(e, t), last = e.hits[Math.max(0, n - 1)], d = t - last, R = e.R * bxPop(dt, 0.08) * (1 + 0.05 * bump(clamp(d / 0.12, 0, 1))), done = e.end && t >= e.end ? t - e.end : 0, go = Math.max(0, done - 0.16), fade = done ? clamp((done - 0.24) / 0.34, 0, 1) : 0; if (fade >= 1 || R < 4) return;
+    const T = e.T, n = enCount(e, t), last = e.hits[Math.max(0, n - 1)], d = t - last, R = e.R * bxPop(dt, 0.08) * (1 + 0.05 * bump(clamp(d / 0.12, 0, 1))), done = e.end && t >= e.end ? t - e.end : 0, go = Math.max(0, done - 0.1), fade = done ? clamp((done - 0.16) / 0.34, 0, 1) : 0; if (fade >= 1 || R < 4) return;
     const rot = -Math.PI / 2 - (n - 1 + easeOut(clamp(d / 0.09, 0, 1))) * TAU / 6 * e.dir + go * 9 * e.dir;
     enFill(q, e.x, e.y, R, R, 0, (x, y, X, Y) => {
       const r = Math.hypot(x, y); if (r > R || !bxKeep(X, Y, fade, e.seed)) return null; const a = Math.atan2(y, x) - rot, s = Math.round(a / (TAU / 6)), m = Math.abs(a / (TAU / 6) - Math.floor(a / (TAU / 6)) - 0.5);
@@ -66,7 +67,7 @@ Object.assign(FX_KINDS, {
   // The Magistrate: his seal in red wax, pressed on the air behind them, a pair of scales in it. It cracks as he takes the stamp away.
   // sq: the Ink Master's, a square one
   enSeal(q, e, u, dt) {
-    const T = e.T, press = clamp(dt / 0.06, 0, 1), R = e.R * (1.28 - 0.28 * press), go = Math.max(0, dt - 0.3), fade = Math.max(1 - press * 1.6, bxFade(u, 0.62)), sp = 16 * (1 - Math.exp(-go * 5)), turn = e.sq ? -0.14 * e.dir : -0.1 * e.dir, L = R * 0.075;
+    const T = e.T, press = clamp(dt / 0.06, 0, 1), R = e.R * (1.28 - 0.28 * press), go = Math.max(0, dt - 0.22), fade = Math.max(1 - press * 1.6, bxFade(u, 0.5)), sp = 16 * (1 - Math.exp(-go * 5)), turn = e.sq ? -0.14 * e.dir : -0.1 * e.dir, L = R * 0.075;
     const figure = (x, y) => { const X = x / R, Y = y / R, ax = Math.abs(X);          // (the figure cut in it)
       if (e.sq) return (Math.abs(ax - 0.5) < 0.085 && Y > -0.62 && Y < 0.66) || (Math.abs(Y + 0.56) < 0.08 && ax < 0.6) || (Math.abs(Y - 0.02) < 0.07 && ax < 0.42) || (ax < 0.08 && Y > -0.56 && Y < 0.7);
       if (ax < 0.05 && Y > -0.6 && Y < 0.5) return true; if (Math.abs(Y - 0.52) < 0.06 && ax < 0.28) return true; if (Math.abs(Y + 0.4 - 0.12 * X * e.dir) < 0.055 && ax < 0.58) return true;
@@ -137,12 +138,12 @@ Object.assign(FX_KINDS, {
   },
   // The Storm Drummer: the mark painted on his drums, three commas chasing each other. Each beat lights one and turns the wheel
   enTomoe(q, e, u, dt, t) {
-    const T = e.T, n = enCount(e, t), last = e.hits[Math.max(0, n - 1)], d = t - last, R = e.R * bxPop(dt, 0.08) * (1 + 0.1 * Math.exp(-d * 9) * Math.cos(d * 46)), done = e.end && t >= e.end ? t - e.end : 0, fade = done ? clamp((done - 0.2) / 0.4, 0, 1) : 0, rot = e.dir * ((n - 1 + easeOut(clamp(d / 0.16, 0, 1))) * TAU / 3 + 1.6 * done); if (fade >= 1 || R < 4) return;
+    const T = e.T, n = enCount(e, t), last = e.hits[Math.max(0, n - 1)], d = t - last, R = e.R * bxPop(dt, 0.08) * (1 + 0.1 * Math.exp(-d * 9) * Math.cos(d * 46)), done = e.end && t >= e.end ? t - e.end : 0, fade = done ? clamp((done - 0.14) / 0.36, 0, 1) : 0, rot = e.dir * ((n - 1 + easeOut(clamp(d / 0.16, 0, 1))) * TAU / 3 + 1.6 * done); if (fade >= 1 || R < 4) return;
     enFill(q, e.x, e.y, R, R, 0, (x, y, X, Y) => {
       const r = Math.hypot(x, y) / R; if (r > 1 || !bxKeep(X, Y, fade, e.seed)) return null; if (r > 0.93) return T[4]; if (r > 0.86) return T[1];
       for (let i = 0; i < 3; i++) { const a = rot + i * TAU / 3, hx = Math.cos(a) * 0.36, hy = Math.sin(a) * 0.36, h = Math.hypot(x / R - hx, y / R - hy), lit = i < n % 3 || n >= 3; if (h < 0.235) return h > 0.19 ? T[4] : lit ? T[3] : T[2]; let b = (Math.atan2(y, x) - a) * -e.dir; b = ((b % TAU) + TAU) % TAU; if (b < 2.5) { const mid = 0.42 + 0.33 * Math.min(1, b / 1.7), w = 0.17 * (1 - b / 2.5); if (Math.abs(r - mid) < w) return Math.abs(r - mid) > w - 1.4 / R ? T[4] : lit ? T[3] : T[2]; } }
-      return (Math.round(x) + Math.round(y)) & 1 || r > 0.6 ? T[1] : null; });
-    for (let k = 0; k < 2; k++) { const p = (d - 0.04 * k) / 0.34; if (p > 0 && p < 1 && !fade) { const rr = R * (1.05 + 0.5 * easeOut(p)), m = Math.ceil(rr * 6.3); for (let s = 0; s < m; s++) if ((s * 12 / m | 0) % 2 === k && hash2(s >> 2, k, e.seed) > p) { const a = s / m * TAU; fxPx(q, Math.round(e.x + Math.cos(a) * rr), Math.round(e.y + Math.sin(a) * rr), T[3]); } } }
+      return null; });
+    for (let k = 0; k < 2; k++) { const p = (d - 0.04 * k) / 0.34; if (p > 0 && p < 1 && !fade) { const rr = R * (1.05 + 0.28 * easeOut(p)), m = Math.ceil(rr * 6.3); for (let s = 0; s < m; s++) if ((s * 12 / m | 0) % 2 === k && hash2(s >> 2, k, e.seed) > p) { const a = s / m * TAU; fxPx(q, Math.round(e.x + Math.cos(a) * rr), Math.round(e.y + Math.sin(a) * rr), T[3]); } } }
   },
   // The Storm Dancer: a folding fan is snapped open behind them, waves painted across it, and shut again
   enFan(q, e, u, dt) {
@@ -180,36 +181,36 @@ Object.assign(FOE_TONES, {
 });
 Object.assign(FOE_SHAPES, {
   // the Shell Beast
-  sbShear: ['enCut', { R: 54, w: 0.42 }], sbSnap: [['enCrack', { R: 46 }], ['enCrack', { R: 46 }], ['enWhorl', { R: 50 }]], sbDeep: ['enSplash', { R: 48 }], sbDeep2: ['enSplash', { R: 48 }], sbBrine: ['enWhorl', { R: 46 }], sbPounce: ['enWhorl', { R: 54 }], sbTideFall: [['enSplash', { R: 46 }], ['enSplash', { R: 46 }], ['enWhorl', { R: 60 }]], sbPound: ['enSlab', { R: 50 }],
+  sbShear: ['enCut', { R: 54, w: 0.42 }], sbSnap: [['enCrack', { R: 46 }], ['enCrack', { R: 46 }], ['enWhorl', { R: 36 }]], sbDeep: ['enSplash', { R: 48 }], sbDeep2: ['enSplash', { R: 48 }], sbBrine: ['enWhorl', { R: 34 }], sbPounce: ['enWhorl', { R: 38 }], sbTideFall: [['enSplash', { R: 46 }], ['enSplash', { R: 46 }], ['enWhorl', { R: 42 }]], sbPound: ['enSlab', { R: 50 }],
   // the Nest's dragon
-  huRake: ['enClaw', { R: 50 }], huStorm: ['enBolt', { R: 50 }], huSky: ['enBolt', { R: 64, n: 9 }], huEnter: ['enWings', { R: 54, skin: true, dy: -8 }], huLash: ['enCut', { R: 50 }], huSnatch: ['enClaw', { R: 52, n: 3, bend: 0.5 }], huLet: ['enSlab', { R: 54, T: EN.stone }], huFeint: ['enWings', { R: 50, skin: true, dy: -8 }],
-  hnPounce: ['enClaw', { R: 54, n: 5 }], hnTail: ['enSlab', { R: 58, T: EN.stone }], hnToss: ['enCrack', { R: 52, T: EN.earth }], hnWing: ['enWings', { R: 54, skin: true, dy: -8 }],
+  huRake: ['enClaw', { R: 50 }], huStorm: ['enBolt', { R: 50 }], huSky: ['enBolt', { R: 64, n: 9 }], huEnter: ['enWings', { R: 42, skin: true, dy: -8 }], huLash: ['enCut', { R: 50 }], huSnatch: ['enClaw', { R: 52, n: 3, bend: 0.5 }], huLet: ['enSlab', { R: 54, T: EN.stone }], huFeint: ['enWings', { R: 40, skin: true, dy: -8 }],
+  hnPounce: ['enClaw', { R: 54, n: 5 }], hnTail: ['enSlab', { R: 52, T: EN.stone }], hnToss: ['enCrack', { R: 52, T: EN.earth }], hnWing: ['enWings', { R: 42, skin: true, dy: -8 }],
   // the Frozen Bearer
-  fbThree: ['enFlake', { R: 54 }], fbThreeF: ['enFire', { R: 48, n: 6 }], fbRise: ['enFlake', { R: 54 }], fbCharge: ['enIce', { R: 58 }], fbEmber: ['enFire', { R: 42, n: 5 }], fbSkate: ['enCut', { R: 50, a: 0.1 }], fbStorm: ['enFlake', { R: 58 }], fbBerg: ['enIce', { R: 48 }],
+  fbThree: ['enFlake', { R: 46 }], fbThreeF: ['enFire', { R: 48, n: 6 }], fbRise: ['enFlake', { R: 46 }], fbCharge: ['enIce', { R: 58 }], fbEmber: ['enFire', { R: 42, n: 5 }], fbSkate: ['enCut', { R: 50, a: 0.1 }], fbStorm: ['enFlake', { R: 50 }], fbBerg: ['enIce', { R: 48 }],
   // the one on the roof
   rfRain: ['enBlot', { R: 38 }], rfLob: ['enBlot', { R: 50 }], rfSnatch: ['enClaw', { R: 50, n: 3, bend: 0.5 }], rfSweep: ['enCut', { R: 52, w: 0.42, a: 0.15 }], rfFall: ['enSlab', { R: 50, T: EN.stone }], rfVault: ['enClaw', { R: 52, a: -1.1 }],
   // Sable: time stops, turns back, runs on; and weight
-  saFang: ['enClaw', { R: 48, n: 2, bend: 0.4 }], saFang2: ['enClaw', { R: 48, n: 2, bend: 0.4 }], saReturn: ['enPierce', { R: 52 }], saSpear: ['enPierce', { R: 48 }], saStop: ['enClock', { R: 52 }], saRewind: ['enClock', { R: 52 }], saDelay: ['enClock', { R: 52 }], saPend: ['enClock', { R: 52 }], saCrush: ['enSlab', { R: 54, own: true }], saWell: ['enBlot', { R: 44 }], saWorld: ['enCrack', { R: 54 }],
+  saFang: ['enClaw', { R: 48, n: 2, bend: 0.4 }], saFang2: ['enClaw', { R: 48, n: 2, bend: 0.4 }], saReturn: ['enPierce', { R: 52 }], saSpear: ['enPierce', { R: 48 }], saStop: ['enClock', { R: 43 }], saRewind: ['enClock', { R: 43 }], saDelay: ['enClock', { R: 43 }], saPend: ['enClock', { R: 43 }], saCrush: ['enSlab', { R: 54, own: true }], saWell: ['enBlot', { R: 44 }], saWorld: ['enCrack', { R: 54 }],
   // the Ink Master
-  ikBroad: ['enEnso', { R: 48 }], ikCoat: ['enEnso', { R: 48, a: 0.4 }], ikTiger: ['enClaw', { R: 54, n: 5 }], ikCrane: ['enPlume', { R: 50 }], ikCarp: ['enSplash', { R: 50 }], ikRain: ['enBlot', { R: 48 }], ikSign: ['enSeal', { R: 44, sq: true, T: EN_WAX }],
+  ikBroad: ['enEnso', { R: 48 }], ikCoat: ['enEnso', { R: 48, a: 0.4 }], ikTiger: ['enClaw', { R: 54, n: 5 }], ikCrane: ['enPlume', { R: 42 }], ikCarp: ['enSplash', { R: 50 }], ikRain: ['enBlot', { R: 48 }], ikSign: ['enSeal', { R: 36, sq: true, T: EN_WAX }],
   // Six-Shot
-  sxOne: ['enCylinder', { R: 46, T: EN_GUNMETAL }], sxTwo: ['enCylinder', { R: 46, T: EN_GUNMETAL }], sxThree: ['enCylinder', { R: 46, T: EN_GUNMETAL }], sxBlank: ['enCylinder', { R: 46, T: EN_GUNMETAL }], sxJam: ['enCylinder', { R: 46, T: EN_GUNMETAL }], sxFan: ['enCylinder', { R: 54, T: EN_GUNMETAL }], sxShave: ['enPierce', { R: 46 }], sxTail: ['enCut', { R: 50, T: EN.blood }], sxCoins: ['enCoins', { R: 40, T: EN.gold }], sxBow: ['enCrack', { R: 50 }], sxPinch: ['enCoins', { R: 36, n: 12, T: EN.gold }], sxChange: ['enCoins', { R: 42, T: EN.gold }],
+  sxOne: ['enCylinder', { R: 36, T: EN_GUNMETAL }], sxTwo: ['enCylinder', { R: 36, T: EN_GUNMETAL }], sxThree: ['enCylinder', { R: 36, T: EN_GUNMETAL }], sxBlank: ['enCylinder', { R: 36, T: EN_GUNMETAL }], sxJam: ['enCylinder', { R: 36, T: EN_GUNMETAL }], sxFan: ['enCylinder', { R: 40, T: EN_GUNMETAL }], sxShave: ['enPierce', { R: 46 }], sxTail: ['enCut', { R: 50, T: EN.blood }], sxCoins: ['enCoins', { R: 40, T: EN.gold }], sxBow: ['enCrack', { R: 50 }], sxPinch: ['enCoins', { R: 36, n: 12, T: EN.gold }], sxChange: ['enCoins', { R: 42, T: EN.gold }],
   // the Outrider and the horse
   ouPass: ['enCut', { R: 54, a: 0.1, w: 0.4, T: BX_STEEL }], ouRear: ['enShoe', { R: 48 }], ouRing: ['enGust', { R: 48 }], ouHeels: ['enShoe', { R: 50 }], ouDraw: ['enCut', { R: 52, T: BX_STEEL }], ouRope: ['enChain', { R: 48, mk: 'rope', T: EN.earth }], ouLong: [['enShoe', { R: 46 }], ['enShoe', { R: 46 }], ['enShoe', { R: 46 }], ['enShoe', { R: 46 }], ['enCut', { R: 60, a: 0.1, w: 0.44, T: BX_STEEL }]], ouVault: ['enSlab', { R: 50 }], ohKick: ['enShoe', { R: 54 }], ohTrample: ['enShoe', { R: 46 }],
   // the Collector
-  cqFirst: ['enCut', { R: 48 }], cqSecond: ['enPierce', { R: 48 }], cqLast: [['enCut', { R: 48 }], ['enCut', { R: 48, a: 0.6, flip: true }], ['enPierce', { R: 48 }], ['enSlab', { R: 58, T: EN.stone }]], cqGlide: ['enCut', { R: 50, a: 0.1, T: EN.rose }], cqAnswer: ['enCrack', { R: 52 }], cqFirew: ['enCrack', { R: 50, T: EN.earth }],
+  cqFirst: ['enCut', { R: 48 }], cqSecond: ['enPierce', { R: 48 }], cqLast: [['enCut', { R: 48 }], ['enCut', { R: 48, a: 0.6, flip: true }], ['enPierce', { R: 48 }], ['enSlab', { R: 52, T: EN.stone }]], cqGlide: ['enCut', { R: 50, a: 0.1, T: EN.rose }], cqAnswer: ['enCrack', { R: 52 }], cqFirew: ['enCrack', { R: 50, T: EN.earth }],
   // the Magistrate
-  mjSentence: ['enSeal', { R: 46, T: EN_WAX }], mjOrder: ['enCrack', { R: 56, T: EN.bronze }], mjCross: ['enCrack', { R: 48, T: EN.stone }], mjCharges: ['enSeal', { R: 38, T: EN_WAX }], mjDock: ['enChain', { R: 48, T: EN.bronze }], mjRuling: [['enCrack', { R: 48, T: EN.stone }], ['enCrack', { R: 48, T: EN.stone }], ['enCrack', { R: 50, T: EN.stone }], ['enSeal', { R: 56, T: EN_WAX }]],
+  mjSentence: ['enSeal', { R: 38, T: EN_WAX }], mjOrder: ['enCrack', { R: 56, T: EN.bronze }], mjCross: ['enCrack', { R: 48, T: EN.stone }], mjCharges: ['enSeal', { R: 34, T: EN_WAX }], mjDock: ['enChain', { R: 48, T: EN.bronze }], mjRuling: [['enCrack', { R: 48, T: EN.stone }], ['enCrack', { R: 48, T: EN.stone }], ['enCrack', { R: 50, T: EN.stone }], ['enSeal', { R: 42, T: EN_WAX }]],
   // the Dealer
   dlDeal: ['enCards', { R: 44, n: 5 }], dlCut: ['enCards', { R: 48, n: 7 }], dlBones: ['enDice', { R: 44 }], dlPalm: ['enCrack', { R: 50, T: EN.gold }], dlShow: ['enCards', { R: 54, n: 7 }], dlHouse: ['enCards', { R: 50, n: 9 }],
   // the Storm Drummer
-  thdTap: ['enTomoe', { R: 50 }], thdClap: ['enTomoe', { R: 56 }], thdRoll: ['enTomoe', { R: 50 }], thdDive: ['enTomoe', { R: 56 }],
+  thdTap: ['enTomoe', { R: 42 }], thdClap: ['enTomoe', { R: 46 }], thdRoll: ['enTomoe', { R: 42 }], thdDive: ['enTomoe', { R: 46 }],
   // the Giant's Hands
-  hndFlick: ['enPierce', { R: 56 }], hndDrum: ['enCrack', { R: 50, T: EN.earth }], hndHammer: ['enHand', { R: 70, T: EN_PALM }], hndSweep: ['enGust', { R: 54, T: EN_PALM }], hndPinch: ['enCrack', { R: 52, T: EN_PALM }], hndWalk: ['enSlab', { R: 48, T: EN.earth }], hndSq1: ['enCrack', { R: 42, T: EN_PALM }], hndSq2: ['enCrack', { R: 48, T: EN_PALM }], hndSq3: ['enCrack', { R: 58, T: EN_PALM, n: 12 }], hndClap: ['enHand', { R: 70, T: EN_PALM }],
+  hndFlick: ['enPierce', { R: 56 }], hndDrum: ['enCrack', { R: 50, T: EN.earth }], hndHammer: ['enHand', { R: 54, T: EN_PALM }], hndSweep: ['enGust', { R: 54, T: EN_PALM }], hndPinch: ['enCrack', { R: 52, T: EN_PALM }], hndWalk: ['enSlab', { R: 48, T: EN.earth }], hndSq1: ['enCrack', { R: 42, T: EN_PALM }], hndSq2: ['enCrack', { R: 48, T: EN_PALM }], hndSq3: ['enCrack', { R: 58, T: EN_PALM, n: 12 }], hndClap: ['enHand', { R: 54, T: EN_PALM }],
   // the wanderer: he hardly moves, and the air breaks
   nobFlick: ['enCrack', { R: 60, n: 10, T: EN_GLASS }], nobTake: ['enPierce', { R: 48, T: EN_GLASS }], nobPebble: ['enPierce', { R: 48, T: EN_GLASS }], nobStones: ['enCrack', { R: 46, T: EN_GLASS }], nobMine: ['enCrack', { R: 46, T: EN_GLASS }],
   // the Black Sun
-  blkFangs: ['enEclipse', { R: 44 }], blkAnswer: ['enEclipse', { R: 50 }], blkHeart: ['enEclipse', { R: 46 }], blkCoil: ['enEclipse', { R: 48 }],
+  blkFangs: ['enEclipse', { R: 37 }], blkAnswer: ['enEclipse', { R: 42 }], blkHeart: ['enEclipse', { R: 38 }], blkCoil: ['enEclipse', { R: 40 }],
   // the third area's elites
   tmLash: ['enCut', { R: 48, w: 0.22 }], tmGoad: ['enPierce', { R: 50 }], tmDance: ['enCut', { R: 46, w: 0.22 }], dkSnap: ['enClaw', { R: 50, bend: 0.4 }], dkHammer: ['enSlab', { R: 54, T: EN.stone }], dkSlam: ['enGust', { R: 52, T: EN.ash }], dkRampage: ['enCrack', { R: 52, T: EN.stone }], dkThrash: ['enClaw', { R: 50 }], amFangs: ['enClaw', { R: 50, n: 3, bend: 0.4 }], amRing: ['enClaw', { R: 48 }],
   ceWhip: ['enCut', { R: 50 }], ceLash: ['enCut', { R: 46, w: 0.22 }], ceCoil: ['enBolt', { R: 50 }], tnSweep: ['enCut', { R: 54, w: 0.42, a: 0.1, T: EN.stone }], tnGrip: ['enBolt', { R: 52 }], tnRust: ['enCloud', { R: 46, T: ['#1c0e0a', '#4e2616', '#8c4a24', '#b06a34', '#e8b880'] }],

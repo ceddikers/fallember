@@ -297,5 +297,5 @@ Her look is approved. Play her at tools/playroad.html?event=moonmaid.
 - The UI polish of v0.83.0.
 - The Stranger remade, All Souls, the fire homecoming (v0.88.0).
 - The campfire scene's look; the party's idles; the weapon silhouettes (v0.42.0).
-- **Bigger effects for every enemy (2026-12-22, changelog #enemy-boost-2026-12-22):** do the shapes suit each enemy, and can you still see your presses coming? Before and after films sent. `?boost=old` shows the old look.
+- **Bigger effects for every enemy (2026-12-22, changelog #enemy-boost-2026-12-22):** do the shapes suit each enemy, and can you still see your presses coming? The biggest were toned down the same day (the Shell Beast's shell first): right size now? Before and after films sent. `?boost=old` shows the old look.
 - **One Cut's new sounds (2026-12-22, changelog #party-boost-2026-12-22)** are unheard. The look, and the party's bigger effects, were approved the same day ("wow they look amazing").

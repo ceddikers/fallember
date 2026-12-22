@@ -701,7 +701,9 @@ const View = {
   // don't like how the QTE will move around with the character... maybe it's better if the QTE is stationary so that
   // the player doesn't have to move their eyes to follow it". Each cue used to hang over its fighter's head, through the
   // camera, so it slid with every dash, leap and zoom.
-  cueSpot() { return { x: Math.round(AW / 2), y: 108 }; },
+  // (2026-12-23: in a move for the party the camera is on the party, and the middle of the screen is whoever is doing it: Celestia's bell stood on
+  // her head. To the right of them, where Sophie's keys already were)
+  cueSpot() { const m = this.F && this.F.act && this.F.act.move; return m && m.ally && !m.ult && !m.pair ? { x: 430, y: 152 } : { x: Math.round(AW / 2), y: 108 }; },
   toUI(x, y) {
     const c = this.camNow;
     return c ? { x: Math.round(AW / 2 + (x - c.x) * c.z), y: Math.round(AH / 2 + (y - c.y) * c.z) } : { x: Math.round(x), y: Math.round(y) };
@@ -1159,6 +1161,7 @@ const View = {
       this.num(u, null, 0, 'KINDLED', 'kindle', e.t + 0.2, { by: u });
       return;
     }
+    if (e.type === 'veiled') { this.num(e.unit, null, 0, 'HIDDEN', 'word', e.t + 0.2); return; }          // (2026-12-23) Mist Veil: nothing said it had worked
     if (e.type === 'kindleEnd') { this.num(e.unit, null, 0, 'KINDLE OVER', 'slow', e.t + 0.05); return; }
     if (e.type === 'land') {
       if (e.act.actor.side === 'hero') { const bd = e.blow.def;
@@ -1167,6 +1170,8 @@ const View = {
         // (v0.26.0) a blow of the later party members' laid on the party (a mend, a blessing, the fallen raised)
         else if (typeof PartyFx !== 'undefined' && PartyFx.of(e.act.actor) && !bd.beat && (bd.heal || bd.healParty || bd.bless || bd.raise || bd.calm)) { PartyFx.ally(this, e); if (e.act.move.ult && HeroFx.ult && HeroFx.ult.a === e.act) { /* (nothing to tally) */ } if (typeof Boost !== 'undefined') Boost.ally(this, e); }          // (plan 17, Lullaby, Sanctuary: calm, a blow that strikes no one)
         else this.heroLands(e);
+        // (2026-12-23) Tess's shields (Shell Ward) say how much they stop, as Sophie's do
+        if (e.ward > 0 && !(typeof MageFx !== 'undefined' && MageFx.caster(e.act.actor))) this.F.units.filter(u => u.side === 'hero' && !u.down).forEach((u, i) => this.num(u, null, 0, e.ward, 'ward', e.t + 0.16 + i * 0.06, { by: e.act.actor }));
       }
       else this.enemyLands(e);
       // a stagger gauge filled: the break lands with the blow (with a counter's strike, when it comes)
@@ -1369,7 +1374,7 @@ const View = {
       if (this.shake.t0 === e.t) this.shake.amp += 1.5; else this.shake = { t0: e.t, amp: 3.5, dir, len: 0.24 };
     }
     // (an ultimate's single elements show only WEAK! or RESISTED; their damage adds to the cutscene's tally)
-    if (dd.ult !== 'star') this.num(a.target, c.x, c.y, e.dmg, e.crit ? 'crit' : g, e.t, { by: a.actor });
+    if (dd.ult !== 'star' && !(a.target.side === a.actor.side && !e.dmg)) this.num(a.target, c.x, c.y, e.dmg, e.crit ? 'crit' : g, e.t, { by: a.actor });
     // a heavy blow that lands punches the camera in on it
     if (landed && W > 0.5) this.punch = { t0: e.t, amp: (0.03 + 0.035 * Math.min(1.3, W)) * (g === 'clean' ? 1 : 0.6), x: c.x, y: c.y };
     // (2026-12-15) his last blow pressed clean (a.cleanStand, js/engine.js: he then holds the follow-through a beat). The user:

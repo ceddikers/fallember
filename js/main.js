@@ -742,6 +742,7 @@ function drawHud(t) {
   const party = F.units.filter(q => q.side === 'hero').length > 1;
   // (v0.83.0) an open list's description is on the card over the menu; only aiming and Analyze keep it down here
   let line = F.over ? '' : Menu.mode ? (Menu.mode === 'target' || Menu.mode === 'analyze' ? Menu.prompt() : '')
+    : !a && View.kinSay && View.kinSay.u.kindled && t >= View.kinSay.t0 && t < View.kinSay.t0 + 2.2 ? `Kindled for ${KINDLE_TURNS} turns: ${KINDLE_DOES[View.kinSay.u.kind] || 'stronger'}`          // (2026-12-23) only a quote said it, never what it does
     : a && !enemyTurn && typeof a.move.prompt === 'function' ? a.move.prompt(a, F)          // (plan 17, Ricochet) a move's own words for its presses
     : kind === 'hold' ? (KITS[a.actor.kind].steady ? 'Hold Space or the left button as she draws · let go as the arrowhead flares' : 'Hold Space or the left button · let go as the blade flares')
     : a && a.call ? (F.t < a.answer0 - 0.3 ? 'Listen to the bell, then answer it' : 'Ring it back from memory: Space or the left button on each note')
@@ -752,6 +753,7 @@ function drawHud(t) {
     : a && a.move.qKeys ? 'Press Q each time the light lands'
     : a && a.str ? (!a.blows[0].grade && !a.done ? 'Press the keys in order before the bar runs out' : '')
     : a && a.move.sweep ? (a.move.blows.some(q => q.zone) ? 'Q as the blade reaches each outline on the bar' : 'Q as the blade reaches its outline')
+    : a && a.move.ally ? 'Press as the ring closes'          // (2026-12-23: nothing hits anybody)
     : kind ? 'Press as each hit lands'
     : enemyTurn && !a.blows.length && !(a.move.blows || []).length && !a.move.item ? a.move.hint || ''          // (plan 46, the Cairn) a turn with no attack in it: what it does instead
     : enemyTurn && a.move.calm ? ''          // (plan 30, Quickscale) a turn with no blow in it
@@ -986,6 +988,7 @@ const STATUS_ART = {
   brace:   { pal: { a: '#eef2fa', b: '#aab4c8', c: '#6a7488' }, rows: ['aaaaaab', 'abbbbbc', 'abbbbbc', 'abbbbbc', '.abbbc.', '..abc..', '...c...'] },
   ward:    { pal: { a: '#e8d8b8', b: '#b08a58', c: '#6a5030' }, rows: ['..aab..', '.abbbb.', 'abbabbc', 'abbbbbc', 'abbabbc', '.bbbbc.', '..bcc..'] },
   wardIce: { pal: { a: '#ffffff', b: '#8fd8ff', c: '#3a78b8' }, rows: ['..aab..', '.abbbb.', 'abbabbc', 'abbbbbc', 'abbabbc', '.bbbbc.', '..bcc..'] },
+  veiled:  { pal: { a: '#f0f4f8', b: '#a8b8c4', c: '#5a6c7c', d: '#2a3640', e: '#d8f8c0' }, rows: ['..aab..', '.abbbc.', 'abebecc', '.bbbcc.', 'aabbccd', '.bbccd.', 'abcc.cd'] },          // (2026-12-23) two eyes in a bank of mist
   bless:   { pal: { a: '#fff6dc', b: '#ffc062', c: '#c87a24' }, rows: ['...a...', '...b...', '.abbbc.', 'abbabbc', '.bbbbc.', '...c...', '...c...'] },
   keen:    { pal: { a: '#ffffff', b: '#c8a8ff', c: '#7a50c8' }, rows: ['...a...', '.abbbc.', '.b...c.', 'ab.a.bc', '.b...c.', '.cbbbc.', '...c...'] },
   unmasked:{ pal: { a: '#ffffff', b: '#d8d0e8', c: '#8a80a0', v: '#a060ff' }, rows: ['.aaaab.', 'abvbbbc', 'avcbcbc', 'abvbbbc', '.bbvbc.', '..bbc..', '.......'] },
@@ -1094,6 +1097,7 @@ function unitStatuses(F, u) {
   } else {
     if (u.brace) add('brace');
     if (u.ward && u.ward.n > 0) add(u.ward.ice ? 'wardIce' : 'ward');
+    if (u.veiled) add('veiled');          // (2026-12-23) Tess in her mist
     if (u.bless > 0) add('bless', u.bless);
     if (u.xp) add('keen', u.xp.n);
     if (u.bare) add('unmasked', u.bareTurns);
@@ -1526,7 +1530,7 @@ const Menu = {
       return;
     }
     if (F.phase === 'menu' && !F.over) {
-      if (!this.mode && F.turn.kindled === KINDLE_TURNS && F.turn.kinT != null && F.t < F.turn.kinT + 1.15) return;          // (v0.52.0) Kindle's moment first
+      if (!this.mode && F.turn.kindled === KINDLE_TURNS && F.turn.kinT != null && F.t < F.turn.kinT + 1.6) return;          // (v0.52.0) Kindle's moment first
       if (!this.mode) {
         this.mode = 'main'; Sfx.play('ui');
         // (v0.56.0) by who they are (kept from fight to fight), with their item and lore rows too

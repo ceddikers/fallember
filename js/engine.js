@@ -1325,6 +1325,8 @@ const KINDLE = {
   healer:  { party: true, tones: ['#ffffff', '#ffe9a8', '#e89a28'], says: 'Everyone, behind me.' },
 };
 const KINDLE_SAYS = { hero: 'he hits 30% harder and his clean hits Burn', mage: 'she hits 25% harder and her spells cost no Focus', archer: 'her arrows also hit every other enemy for half, or hit an enemy on its own 30% harder,', duelist: 'he leaves 1 extra Mark', healer: 'Mending Light heals everyone' };
+// the same in a few words, for the moment it happens
+const KINDLE_DOES = { hero: '30% more damage, and clean hits Burn', mage: '25% more damage, and spells cost no Focus', archer: 'her arrows hit every enemy, or one alone 30% harder', duelist: 'each clean cut leaves 1 more Mark', healer: 'Mending Light heals everyone' };
 const kindleSays = k => 'Fills as they get hurt, block clean, or see an ally fall. When it is full, ' + (KINDLE_SAYS[k] || 'they get stronger') + ' for three turns.';
 const fightKin = u => (u.kindled && KINDLE[u.kind]) || null;
 // (2026-12-23) how much harder a kindled fighter hits. The archer's arrows went on to every other enemy, which did nothing against a boss on its own

@@ -123,6 +123,8 @@ const GLOSSARY = [
     full: 'A shield that takes the damage before HP does. It lasts until it breaks or the caster\'s next turn.' },
   { id: 'wardIce', name: 'Ice ward', icon: 'wardIce', short: 'Blocks damage, then hits back.',
     full: 'An ice shield that takes damage first. When it breaks, the ice hits whoever broke it.' },
+  { id: 'veiled', name: 'Hidden', icon: 'veiled', short: 'Enemies attack someone else until her next turn.',
+    full: 'Tess is in the mist. While anyone else is standing, enemies attack them instead. Her next shot is a critical hit if it lands. Lasts until her next turn.' },
   { id: 'bless', name: 'Blessed', icon: 'bless', unit: 'action', short: 'Deals more damage.',
     full: 'Deals more damage with its attacks.' },
   { id: 'keen', name: 'Keen', icon: 'keen', unit: 'attack', short: 'Lands more crits.',

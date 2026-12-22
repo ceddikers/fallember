@@ -1209,7 +1209,7 @@ const marksTitle = u => `Marks ${u.marks}` + (u.gold ? ` (${u.gold} golden)` : '
 // A Focus pip: one small ember, lit or cold.
 // how much of an enemy's name and gauges shows (2026-12-23): faint from when its attack starts until its last blow has landed, then back, in time for a counter's damage
 function tagAct(F, u, v, t) {
-  const a = F.act, on = !!a && !a.done && a.actor === u && u.side === 'enemy' && a.blows.length && t > a.t0 + 0.12 && t < a.blows[a.blows.length - 1].L + 0.12, S = v.tagK || (v.tagK = { k: 1, t });
+  const a = F.act, on = !!a && a.actor === u && u.side === 'enemy' && a.blows.length && t > a.t0 + 0.12 && (t < a.blows[a.blows.length - 1].L + 0.12 || Math.abs(v.x - u.x) > 30 && !(v.flashT > a.blows[0].L)), S = v.tagK || (v.tagK = { k: 1, t });
   const dt = clamp(t - S.t, 0, 0.1); S.t = t; S.k += ((on ? 0.12 : 1) - S.k) * Math.min(1, dt * (on ? 9 : 12)); if (Math.abs(S.k - (on ? 0.12 : 1)) < 0.02) S.k = on ? 0.12 : 1; return S.k;
 }
 // (v0.85.1) a fighter under a quarter of their health: the bar's edge pulses red (a heartbeat: two beats, a rest)

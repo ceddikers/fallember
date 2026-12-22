@@ -23,7 +23,8 @@
 const lcIs = u => !!u && u.kind === 'lancer', lcB = (at, keys, o) => Object.assign({ at, input: 'guard', keys }, o), LC_MAX = 3, LC_PIN = 0.25;
 // the two skips in, and the two back
 const LC_IN = [[0.2, 'lcCr', 0.18], [0.42, 'lcSk', 0.22, 'out'], [0.62, 'lcSkL', 0.2, 'in']], LC_OUT = t => [[t, 'lcHop', 0.2, 'out'], [t + 0.2, 'lcHopL', 0.2, 'in'], [t + 0.46, 'lcHop2', 0.22, 'out'], [t + 0.66, 'lcHopE', 0.2, 'in'], [t + 1, 'idle', 0.34, 'out']];
-const LC_UP = [[0.5, 'lcJpW', 0.44], [0.68, 'lcJpW', 0], [1, 'lcUp', 0.3, 'out'], [1.5, 'lcDv', 0.4, 'lin']], LC_DN = L => [[-0.19, 'lcDv', 0], [0, 'lcJp', 0.19, 'in'], [0.14, 'lcJpH', 0.1, 'out']], LC_BACK = [[0.2, 'lcJpH', 0], [0.46, 'lcOff', 0.26, 'out'], [0.7, 'lcHopL', 0.24, 'in'], [0.96, 'lcHop2', 0.22, 'out'], [1.16, 'lcHopE', 0.2, 'in'], [1.5, 'idle', 0.34, 'out']];
+// (2026-12-23: he was on the screen for 0.05 s before he landed. He falls at one speed now, seen for the last fifth of a second, with the whistle ahead of him)
+const LC_UP = [[0.5, 'lcJpW', 0.44], [0.68, 'lcJpW', 0], [1, 'lcUp', 0.3, 'out'], [1.5, 'lcDv', 0.4, 'lin']], LC_DN = L => [[-0.42, 'lcDv', 0], [0, 'lcJp', 0.42, 'lin'], [0.14, 'lcJpH', 0.1, 'out']], LC_BACK = [[0.2, 'lcJpH', 0], [0.46, 'lcOff', 0.26, 'out'], [0.7, 'lcHopL', 0.24, 'in'], [0.96, 'lcHop2', 0.22, 'out'], [1.16, 'lcHopE', 0.2, 'in'], [1.5, 'idle', 0.34, 'out']];
 Object.assign(MOVES, {
   lcJump: {
     name: 'Jump', who: 'lancer', reach: 32, delay: 1.2, jump: true, plan: (F, a) => lcPinPlan(F, a), lead: LC_UP,

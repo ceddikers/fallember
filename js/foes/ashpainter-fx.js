@@ -279,7 +279,7 @@ ART.ashpainter.actFx = function (V, a, t, due, dir) {
     if (c && live(i) && due('h' + i, L)) { play('apSlap', L, { i }); splat(c, L, 22, { n: 9 }); blaze(c, L + 0.03, { h: 34, r: 8, life: 0.45 }); sparks(c.x, c.y, L, 10); light(c.x, c.y, 90, L, 0.35, 0.5); shake(L, 2, 0.16); }
   });
   if (id === 'apSky' && B.length > 1) {
-    const who = a.apPics || [], K = B.filter(b => b.def.cut != null), mid = (V.F.units.filter(u => u.side === 'hero').reduce((s, u, i, L) => s + u.x / L.length, 0)) + 72;
+    const who = a.apPics || [], K = B.filter(b => b.def.cut != null), mid = (V.F.units.filter(u => u.side === 'hero').reduce((s, u, i, L) => s + u.x / L.length, 0)) + 34;          // (2026-12-23: 72: the last picture was painted behind the party's panel)
     if (due('sk', T0 + AP_SKY.p0)) { const o = { V, a, who: who.map(u => u.kind), mid, Lf: E.L, cuts: K.map(b => ({ i: b.def.pic, j: b.def.cut, L: b.L })), t0: T0 + AP_SKY.p0 }; Fx.kind('apSky', Object.assign({ life: E.L - T0 - AP_SKY.p0 + 0.1 }, o)); Fx.kind('apSpray', Object.assign({ life: 3 }, o)); a.apO = o; light(mid, 90, 260, T0 + 0.7, 3, 0.2); }
     who.forEach((u, i) => { for (let j = 0; j < 3; j++) { const T = T0 + AP_SKY.p0 + i * AP_SKY.gap + j * 0.27; if (due('st' + i + j, T)) play('apWet', T, { i: (i + j) % 3, sky: true }); } }); trail(0, T0 + 0.5, T0 + 3.3, { tail: 0.4, life: 3.4 });
     K.forEach((b, i) => {

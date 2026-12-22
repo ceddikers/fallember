@@ -51,6 +51,8 @@ out.push('moves checked: ' + Object.keys(MOVES).length);
 // (2026-12-10) every move an enemy uses has its line of words (js/foetells.js); old kits (...Old) are left out
 { const PARTY = ['hero', 'mage', 'duelist', 'archer', 'healer'], miss = new Set(), extra = [];
   for (const k in KITS) if (!PARTY.includes(k) && !/Old$/.test(k) && k !== 'puppet') for (const id of [].concat(KITS[k].moves || [])) if (typeof id === 'string' && MOVES[id] && !FOE_TELLS[id]) miss.add(id);
+  if (typeof FOE_LEARN !== 'undefined') for (const k in FOE_LEARN) for (const act in FOE_LEARN[k]) for (const id of FOE_LEARN[k][act].moves || []) if (!FOE_TELLS[id]) miss.add(id);          // (2026-12-23: the ones it learns later were never looked at)
+  if (typeof FP_IDS !== 'undefined') for (const id of FP_IDS) if (!FOE_TELLS[id]) miss.add(id);
   for (const id in FOE_TELLS) if (!MOVES[id]) extra.push(id);
   if (miss.size) out.push('FOE TELLS missing: ' + [...miss].join(', '));
   if (extra.length) out.push('FOE TELLS for no move: ' + extra.join(', ')); }

@@ -786,6 +786,14 @@ function plateBusy(F, t, off) {
         const p = View.toUI(v.x, v.y + (v.lift || 0) - ((v.art && v.art.tall) || 40));
         pts.push({ x: p.x, y: p.y, r: 22 });
       }
+      // (2026-12-23) the whole body of an enemy that is attacking, not its head alone: a wing or a leap from the top right
+      // went behind the plates, and that is the thing being watched
+      const A = a.actor.side !== 'hero' && !a.done && View.of(a.actor);
+      if (A && A.art) {
+        const hov = A.art.floats && A.p && A.p.hov ? A.p.hov * 1.25 : 0, PP = typeof Portraits !== 'undefined' ? Portraits.of(A.u) : null, h = hov ? (A.art.tagUp || 46) : clamp(A.art.tall || (PP ? -PP.oy : 40), 24, 130);
+        const w = clamp(A.art.wide || (PP ? PP.w * 0.4 : h * 0.5), 14, 90), y = A.y + Math.min(0, A.lift || 0) - (A.p && A.p.jy || 0) - hov, T = View.toUI(A.x, y - h), C = View.toUI(A.x + w, y), rw = Math.abs(C.x - T.x);
+        for (let i = 0; i <= 3; i++) for (const k of [-0.7, 0, 0.7]) pts.push({ x: T.x + rw * k, y: lerp(T.y, C.y, i / 3), r: Math.max(8, rw * 0.3) });
+      }
     }
   }
   PLATE_SEEN.length = 0;

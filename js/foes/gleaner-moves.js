@@ -17,7 +17,7 @@
 //   glHand    Hand Off         (with an Ashwalker whose blade is cold) It reaches up into the lamp for its brightest
 //                              ember, holds it up, and tosses it in a high arc onto the Ashwalker's blade, which
 //                              catches. No blow: the Ashwalker's blade is lit (the same lit as Strike the Match).
-//   glJab     Hand Off         (alone) It holds the tongs up in the lamp until their tips glow (the tell), runs in,
+//   glJab     Hot Tongs        (alone) It holds the tongs up in the lamp until their tips glow (the tell), runs in,
 //                              pulls the hot tongs back over its shoulder (facing the party) and jabs. Burn 1.
 //   glScatter Scatter          It swats the lamp's basket from below with the tongs (the tell: the tongs cocked
 //                              under it): a spray of embers goes up high, and it scurries back out from under them
@@ -67,7 +67,7 @@ Object.assign(MOVES, {
   },
   // ---- Hand Off, alone (40 off): the tongs in the lamp 0.3 to 0.9 (their tips heat), the run, the jab at 1.42
   glJab: {
-    name: 'Hand Off', who: 'gleaner', reach: 40, delay: 1.0,
+    name: 'Hot Tongs', who: 'gleaner', reach: 40, delay: 1.0,
     lead: [[0.3, 'jbUp', 0.3, 'out'], [0.6, 'jbHeat', 0.3], [0.9, 'jbHeat2', 0.3], [1.0, 'jbDown', 0.1, 'out'], [1.08, 'jbRun', 0.08, 'lin']],
     blows: [
       { at: 1.42, input: 'guard', wt: 6, str: 0.6, wind: -0.2, jab: true, inflict: { id: 'burn', n: 1 },

@@ -8,6 +8,10 @@
 // body still has to be watched. {N} / {n} are the enemy's name at the start / in the middle of a line.
 // A move with no line here shows its name alone. tools/check.js lists every enemy move without one.
 const FOE_TELLS = {
+  // ---- two enemies in one move (js/foes/foepair-moves.js)
+  fpTickbird: 'The Duskwing hops on the Tusker for a ride',
+  fpBankShot: 'The two of them are up to something with that millstone',
+  fpWedge: 'The Quarry Ox lifts the floor so the wheel has a ramp',
   // ---- Ash's sister (plan 69)
   sisThree: '{N} attacks the way Ash does',
   sisElbow: '{N} walks up and throws an elbow',
@@ -143,6 +147,8 @@ const FOE_TELLS = {
   tkUproot: '{N} tears into the ground',
   tkRampage: '{N} has had enough',
   tkDirt: '{N} plays with some dirt',
+  tkFeint: '{N} acts like it will charge',
+  tkTrample: '{N} gallops at whoever is in the back',
   // ---- Duskwing
   rake: '{N} swoops in claws first',
   dive: '{N} takes to the sky',
@@ -152,6 +158,7 @@ const FOE_TELLS = {
   dwFeathers: '{N} ruffles its feathers',
   dwStorm: '{N} fills the air with feathers',
   dwBlade: '{N} sharpens its wing',
+  dwMist: '{N} hides in the mist',
   // ---- Shell Beast
   sbShear: '{N} opens its jaws wide',
   sbWheel: '{N} swings its tail around',
@@ -410,6 +417,7 @@ const FOE_TELLS = {
   ffSnap: '{N} nips at you',
   ffLunge: '{N} stalks closer',
   ffHowl: '{N} howls',
+  ffLull: '{N} howls something sleepy',
   ffFade: '{N} melts into the fog',
   ffRelay: 'The pack closes in',
   ffRelay1: '{N} circles you',
@@ -526,6 +534,7 @@ const FOE_TELLS = {
   rjBurrow: '{N} goes underground',
   rjLunge: '{N} lunges',
   rjHammer: '{N} rears its head back',
+  rjDeep: '{N} digs toward whoever is in the back',
   // ---- the Thing on the Roof
   rfRake: '{N} swings closer',
   rfRain: '{N} drips venom',
@@ -567,6 +576,7 @@ const FOE_TELLS = {
   shSnap: '{N} snaps',
   shClaw: '{N} swipes with its claws',
   shRoll: '{N} curls up',
+  shBounce: '{N} curls up and starts bouncing',
   shSlam: '{N} climbs up tall',
   shSpin: '{N} flips over',
   shShell: '{N} patches up its shell',

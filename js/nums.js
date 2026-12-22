@@ -308,6 +308,8 @@ const Nums = {
     };
     const down = {};
     for (const e of live) { const s = slot(e), over = minY - (s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2); if (over > (down[e.u.id] || 0)) down[e.u.id] = over; }
+    // (2026-12-23) an enemy standing high (the Duskwing): its numbers came down on the party's health; they start under it instead
+    if (!o.hidden && typeof plateFloor === 'function') for (const e of live) if (e.u.side === 'enemy') { const s = slot(e), v = View.of(e.u), top = s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2, fl = plateFloor(View.F, s.x, top, s.y, v.tag ? View.toUI(v.tag.x, v.tag.y).y : 0); if (fl && fl - top > (down[e.u.id] || 0)) down[e.u.id] = fl - top; }
     for (const e of live) {
       const q = t - e.t0, s = slot(e), N = e.spec;
       if (q > e.life - 0.16 && Math.floor(q * 30) % 2 && !N.kin) continue;                              // it goes out in a flicker

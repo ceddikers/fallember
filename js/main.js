@@ -560,17 +560,19 @@ function drawHud(t) {
     // (2026-12-10) a fighter who shouts his moves (the rival: move.call) already says the name, so the plate keeps only the
     // line; when he lies (duel 2: a.rv2call.lie), the line is the move he called, so the plate lies with him
     // (2026-12-23) in the master's lessons his card is where the plate goes, and it hid the first enemy move a player ever sees: beside the card there
-    const les = typeof Tutorial !== 'undefined' && Tutorial.on(), MX = les ? 482 : AW / 2;
+    const les = typeof Tutorial !== 'undefined' && Tutorial.on(); let MX = les ? 482 : AW / 2;
     const lie = a && a.rv2call && a.rv2call.lie, called = a && typeof a.move.call === 'string';
     const tell = a && a.actor.side === 'enemy' && Settings.foeTells !== false && typeof foeTell === 'function' ? foeTell(a, lie || a.id) : null, hold = tell ? 2.3 : 1.5;
     if (a && a.actor.side === 'enemy' && !a.move.banner && !a.move.noName && a.move.name && (tell || !called) && q < hold && !F.over && cutK <= 0) {
       const boss = KITS[a.actor.kind].boss || KITS[a.actor.kind].topBar, y = (boss || F.rv3 || les ? 84 : 60) + offTop, al = Math.min(1, Math.floor(q / 0.12 * 3) / 3, q > hold - 0.2 ? Math.ceil((hold - q) / 0.2 * 3) / 3 : 1);
       const txt = called && tell ? '' : a.move.name.toUpperCase(), lines = tell ? uiWrapLines(tell, 330) : [];
       const w = Math.max(txt ? uiTextW(txt, { track: 1 }) : 0, ...lines.map(l => uiTextW(l))) + 18, h = (txt ? 13 : 2) + lines.length * 11, ly = txt ? y + 11 : y;
+      if (!les && typeof PLATE !== 'undefined') MX = Math.min(MX, Math.round(PLATE.x - 18 - w / 2));          // (2026-12-23) a long line ran under the party's plates and was cut off
       G.save(); G.globalAlpha = al;
       if (typeof UI2 !== 'undefined') { const sx = Math.round(MX - w / 2) - 10; slab(G, sx + 4, y - 7, w + 20, h + 2, 8, HY.hot[4]); slab(G, sx, y - 11, w + 20, h + 2, 8, 'rgba(18,13,14,0.94)'); uiBox(sx + 8, y - 11, w + 10, 1, '#e8503a'); }          // (plan 40) a struck slab, red-hot under it
       else { uiBox(Math.round(MX - w / 2), y - 9, w, h, 'rgba(10,6,7,0.78)');
       uiBox(Math.round(MX - w / 2), y - 10, w, 1, '#e8503a'); }
+      FOE_CARD.x = MX - w / 2 - 10; FOE_CARD.w = w + 24; FOE_CARD.y = y - 11; FOE_CARD.h = h + 6; FOE_CARD.t = plateClock();          // (2026-12-23: the names over the enemies keep clear of it)
       if (txt) uiText(txt, MX, y, { color: '#ffd8c8', edge: 'line', align: 'center', track: 1 });
       lines.forEach((l, i) => uiText(l, MX, ly + i * 11, { color: '#f4e6cc', edge: 'line', align: 'center' }));
       G.restore();
@@ -578,13 +580,14 @@ function drawHud(t) {
   }
   if (hide < 1) drawAimMarks(t);          // (v0.62.0) who an enemy goes for, in every fight
   // the camera moves: what is drawn over a fighter goes where the camera shows it
+  if (typeof TAG_ROW !== 'undefined') TAG_ROW.length = 0;
   for (const v of View.vis) {
     const u = v.u;
     if (u.side === 'enemy') {
       if (v.alpha <= 0 || cutK > 0 || !v.tag || (v.qsGone && t >= v.qsGone) || (v.art.noTag && v.art.noTag(v, t))) continue;          // (qsGone: the Quickscale has run off the stage)
       // name and health over each enemy's head: they follow it when it walks or flies over (v0.8.5 left
       // them at home), and stay on the screen
-      const tg = View.toUI(v.tag.x, v.tag.y), top0 = v.art.tagFoot ? View.toUI(v.x, u.y + 11).y : Math.max(58, tg.y), cx = typeof tagClear === 'function' ? tagClear(F, u, clamp(tg.x, 36, AW - 36), top0) : clamp(tg.x, 36, AW - 36), top =v.art.tagFoot ? View.toUI(v.x, u.y + 11).y : Math.max(58, tg.y), x = cx - 28, aimed = Menu.aims(u);
+      const tg = View.toUI(v.tag.x, v.tag.y), top0 = v.art.tagFoot ? View.toUI(v.x, u.y + 11).y : Math.max(58, tg.y), cx0 = typeof tagClear === 'function' ? tagClear(F, u, clamp(tg.x, 36, AW - 36), top0) : clamp(tg.x, 36, AW - 36), top = top0 + (typeof cardClear === 'function' ? cardClear(u, cx0, top0) : 0), cx = cx0 + (typeof tagSide === 'function' && !(KITS[u.kind].boss || u.aso || KITS[u.kind].topBar) ? tagSide(u, cx0, top) : 0), x = cx - 28, aimed = Menu.aims(u);
       if (KITS[u.kind].boss || u.aso || KITS[u.kind].topBar) {          // (plan 56: topBar, an optional boss who rides about too much for a tag over her head)
         // (v0.25.0) a boss: its name, health, stagger and plates in one long bar under the turn strip, where
         // they can be read at a glance (it slides away with the strip when a cutscene takes the camera)
@@ -705,7 +708,7 @@ function drawHud(t) {
   const ks = View.kinSay;
   // (plan 18, stranger) what an enemy says out loud: over it, in its colour, for a while (View.sayLines)
   if (typeof inkBenchDraw === 'function') inkBenchDraw(View, t);          // (plan 44) the Seal's blow to the bench
-  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const p = View.toUI(View.of(s.u).x, s.u.y - (ART[artOf(s.u.kind)].tall || 60) - 8), sy = s.under || (p.y > 100 && p.y < 172) ? (s.plain || s.under ? Math.min(AH - 46, View.toUI(View.of(s.u).x, s.u.y + 12).y) : 174) : p.y;          /* (2026-12-12: her Echo's line goes under her feet; at 174 it ran across her face) */ const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6, up = View.sayLines.slice(0, View.sayLines.indexOf(s)).filter(o => o.u === s.u && t >= o.t0 && t < o.t0 + o.life).length; /* (2026-12-13: two at once stand one over the other, they were printed on the same spot) */ uiText(q, Math.max(Menu.mode && !F.over && sy > 140 ? 196 + hw : hw, Math.min(AW - hw, p.x)), sy - up * 11, { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
+  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const p = View.toUI(View.of(s.u).x, s.u.y - (ART[artOf(s.u.kind)].tall || 60) - 8), sy = s.under || (p.y > 100 && p.y < 172) || (s.plain && p.y <= 100 && p.x < 170 && View.of(s.u).y - s.u.y > -20) ? (s.plain || s.under ? Math.min(AH - 46, View.toUI(View.of(s.u).x, s.u.y + 12).y) : 174) : p.y;          /* (2026-12-12: her Echo's line goes under her feet; at 174 it ran across her face) */ const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6, up = View.sayLines.slice(0, View.sayLines.indexOf(s)).filter(o => o.u === s.u && t >= o.t0 && t < o.t0 + o.life).length; /* (2026-12-13: two at once stand one over the other, they were printed on the same spot) */ uiText(q, Math.max(Menu.mode && !F.over && sy > 140 ? 196 + hw : hw, Math.min(AW - hw, p.x)), Math.min(AH - 40, sy - up * 11 + (typeof BoonPop !== 'undefined' ? BoonPop.clear(p.x, sy - up * 11, hw, t) : 0)), { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
   if (ks && t >= ks.t0 && t < ks.t0 + 2.2) { const p = View.toUI(View.of(ks.u).x, ks.u.y - (KIN_WORD[ks.u.kind] && KIN_WORD[ks.u.kind].cut ? 37 : 40)), T = KINDLE[ks.u.kind].tones; uiText('"' + ks.text + '"', p.x, p.y, { color: T[1], edge: 'line', align: 'center' }); }
   lowHpEdge(t);
   if (Menu.mode && !F.over) Menu.draw(t);
@@ -1773,7 +1776,7 @@ const Menu = {
     const n = (head ? 1 : 0) + A.length + B.length + E.length;
     if (!n) return;
     const h = 8 + n * 11;
-    uiSlab(x, y - h - 3, w, h, { lean: 8, hot: 'dull' });
+    uiSlab(x, y - h - 3, w, h, { lean: 8, hot: 'dull' }); this.cardAt = App.wall; this.cardTop = y - h - 3;
     let yy = y - h + 7;
     if (head) { if (c.tags) uiText(c.tags, x + 12, yy, { color: HY.hot[2], track: 1 });          // (2026-12-22, the user: "i dont think we need heavy speed etc.": no speed word; the turn bar shows it)
       // (2026-12-16) Simon's: what it does with Marks, in the colour of its diamond in the list

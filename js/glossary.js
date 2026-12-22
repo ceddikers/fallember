@@ -344,7 +344,7 @@ const GlossNote = {
     if (t > life) { this.cur = null; return; }
     const many = typeof this.cur === 'number', e = many ? { name: this.cur + ' pages' } : GLOSS[this.cur]; if (!e) { this.cur = null; return; }
     const k = Math.min(uiEase(t, 0.2), uiEase(life - t, 0.25)), name = many ? e.name : e.name.toUpperCase(), rest = ' added to the Glossary';
-    const w = (e.icon ? 14 : 0) + uiTextW(name, { track: 1 }) + uiTextW(rest) + 16, x = Math.round(AW / 2 - w / 2), y = (App.screen === 'fight' ? (typeof Tutorial !== 'undefined' && Tutorial.on() ? 134 : 96) : 4) - Math.round((1 - k) * 8);          // (in a fight, under the turn line; elsewhere above the screen's title, 2026-12-10: it covered AREA CLEARED)
+    const w = (e.icon ? 14 : 0) + uiTextW(name, { track: 1 }) + uiTextW(rest) + 16, x = Math.round(AW / 2 - w / 2), y = (App.screen === 'fight' ? (typeof Tutorial !== 'undefined' && Tutorial.on() ? 134 : Menu.mode && Menu.cardAt >= App.wall - 0.1 ? clamp(Menu.cardTop - 19, 62, 96) : 96) : 4) - Math.round((1 - k) * 8);          // (in a fight, under the turn line; elsewhere above the screen's title, 2026-12-10: it covered AREA CLEARED)
     UI.g.save(); UI.g.globalAlpha = k;
     if (typeof UI2 !== 'undefined') uiSlab(x - 4, y, w + 8, 15, { lean: 5 });          // (plan 40)
     else { uiBox(x, y, w, 15, 'rgba(14,7,6,0.88)'); uiBox(x, y, w, 1, HY.hot[2]); uiBox(x, y + 14, w, 1, HY.coal[3]); }

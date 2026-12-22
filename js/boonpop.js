@@ -50,6 +50,8 @@ const BoonPop = {
   },
   // (plan 70) a close-up hides the pops: an upgrade that still has its name to show waits for it to end
   wait(t) { let n = 0; for (const p of this.pops) if (p.named && p.id.startsWith('up.')) p.t0 = Math.max(p.t0, t + 0.05 + n++ * 0.22); },
+  // a line of text at (x, y) that a boon's name would cover: how far down it goes to be clear of it (main.js, View.sayLines)
+  clear(x, y, hw, t) { let d = 0; for (const p of this.pops) if (p.at && p.at[3] === t && Math.abs(p.at[0] - x) < hw + 40 && y + d > p.at[1] - 1 && y + d - 9 < p.at[2]) d = p.at[2] + 10 - y; return d; },
   draw(t) {
     const V = View, F = V.F; if (!F) return;
     this.pops = this.pops.filter(p => t < p.t0 + 1.4);
@@ -57,7 +59,7 @@ const BoonPop = {
       const k = t - p.t0; if (k < 0) continue;
       const a = Math.min(uiEase(k, 0.12), 1 - clamp((k - 1.0) / 0.4, 0, 1)), at = this.spot(V, p.u), x = Math.round(at.x), y = Math.round(at.y - Math.min(k, 0.5) * 16);
       const g = UI.g; g.save(); g.globalAlpha = a;
-      const pop = k < 0.1 ? 1 + (0.1 - k) * 4 : 1;
+      const pop = k < 0.1 ? 1 + (0.1 - k) * 4 : 1; p.at = [x, y - 12, y + (p.named ? 26 : 14), t];
       boonIconDraw(p.id, x - 11, y - 11 - Math.round((pop - 1) * 6), { on: k < 0.25 });
       if (p.named) { const nm = this.name(p.id).toUpperCase(), nw = uiTextW(nm, { track: 1 }) + 14; slab(UI.g, Math.round(x - nw / 2), y + 13, nw, 12, 4, 'rgba(18,13,14,0.88)'); UI.g.fillStyle = HOT[3]; UI.g.fillRect(Math.round(x - nw / 2 + 4), y + 13, nw - 4, 1); uiText(nm, x, y + 22, { color: BOONS[p.id] && BOONS[p.id].tier >= 3 ? '#ffd27a' : HY.cream, edge: 'line', align: 'center', track: 1 }); }
       g.restore();

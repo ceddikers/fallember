@@ -803,6 +803,29 @@ function tagClear(F, u, cx, top) {
   if (Math.abs(want - S.dx) < 0.5) S.dx = want;
   return Math.round(cx + S.dx);
 }
+// (2026-12-23) the same for the card that names an enemy's move (main.js drawHud): a name tag under it glides down until it is clear, and back
+const FOE_CARD = { x: 0, y: 0, w: 0, h: 0, t: -9 }, CARD_CLEAR = {};
+function cardClear(u, cx, top) {
+  const C = FOE_CARD, S = CARD_CLEAR[u.id] || (CARD_CLEAR[u.id] = { dy: 0, w: plateClock() }), now = plateClock(), dt = clamp(now - S.w, 0, 0.1); S.w = now;
+  const want = now - C.t < 0.1 && now >= C.t && cx + 34 > C.x && cx - 34 < C.x + C.w && top - 12 < C.y + C.h && top + 16 > C.y ? C.y + C.h + 12 - top : 0;
+  S.dy += (want - S.dy) * Math.min(1, dt * 20); if (Math.abs(want - S.dy) < 0.5) S.dy = want;
+  return Math.round(S.dy);
+}
+// two names that would land on the same spot (both slid clear of the plates): the later one glides left of the other
+const TAG_ROW = [], TAG_SIDE = {};
+function tagSide(u, cx, top) {
+  const now = plateClock(), S = TAG_SIDE[u.id] || (TAG_SIDE[u.id] = { dx: 0, w: now }), dt = clamp(now - S.w, 0, 0.1); S.w = now;
+  let want = 0; for (let k = 0; k < 3; k++) { const o = TAG_ROW.find(o => o.u !== u && Math.abs(o.x - cx - want) < 73 && Math.abs(o.y - top) < 21); if (!o) break; want = o.x - 74 - cx; }
+  if (Math.abs(want) > 130 || cx + want < 32) want = 0;
+  S.dx += (want - S.dx) * Math.min(1, dt * 14); if (Math.abs(want - S.dx) < 0.5) S.dx = want;
+  TAG_ROW.push({ u, x: cx + want, y: top }); return Math.round(S.dx);
+}
+// how far down the numbers over an enemy must start so they don't cover the party's plates: under them, and under its own name if that is there too
+function plateFloor(F, x, top, bottom, tagY) {
+  const n = F ? F.units.filter(q => q.side === 'hero').length : 0; if (n < 2 || x + 38 < PLATE.x) return 0;
+  const y1 = PLATE.y + (n - 1) * PLATE.step + PLATE.h + 3; if (top >= y1) return 0;
+  return tagY - 12 >= y1 - 8 && tagY < y1 + 40 ? tagY + 14 : y1;
+}
 const PLATE_FADE = {};
 function plateFade(u, hid, t) {
   const S = PLATE_FADE[u.id] || (PLATE_FADE[u.id] = { k: 1, t });

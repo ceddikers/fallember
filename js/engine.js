@@ -1092,7 +1092,8 @@ function fightStart(F, actor, moveId, target) {
       const row = actor.side === 'enemy' ? foeRow(F, hs, a) : hs.slice().sort((p, q) => p.x - q.x);
       a.blows = a.blows.filter(b => b.def.slot < row.length);
       a.blows.forEach((b, i) => { b.i = i; b.tgt = row[b.def.pass % 2 ? row.length - 1 - b.def.slot : b.def.slot]; b.open = Math.max(b.L - Math.max(OPEN_MIN, F.win.good + 0.08), i ? a.blows[i - 1].L + 0.02 : t0); });
-    } else if (m.spread === 'row') { const row = actor.side === 'enemy' ? foeRow(F, hs, a) : hs.slice().sort((p, q) => p.x - q.x);
+    } else if (m.spread === 'row') { const row = actor.side === 'enemy' ? foeRow(F, hs, m.pass ? null : a) :          // (2026-12-23: m.pass, one thing that goes through all of them on one way across, a wheel or a skipped stone: nearest first, whoever was picked)
+        hs.slice().sort((p, q) => p.x - q.x);
       // (2026-12-12) the user: "make sure targeting is random". m.mix: a shot of its own for each of them, so after the one it
       // chose (already random) the rest come in any order. Moves that travel along the row keep nearest first.
       if (m.mix && actor.side === 'enemy') for (let i = row.length - 1; i > 1; i--) { const j = 1 + Math.floor(sr() * i); [row[i], row[j]] = [row[j], row[i]]; }

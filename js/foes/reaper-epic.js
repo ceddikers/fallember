@@ -133,7 +133,8 @@ FX_KINDS.mreCross = (q, e, u, dt) => {
   for (const [a, late] of [[e.an, 0], [e.an + 74, 0.045]]) FX_KINDS.mrpNick(q, { x: e.x, y: e.y, an: a, r: e.r, w: e.w, life: e.life - late }, u, Math.max(0, dt - late));
   for (let i = 0; i < 22; i++) { const H = j => mrfH(i, j, e.seed), a = H(1) * TAU, v = 70 + 170 * H(2), s = dt; if (s > 0.2 + 0.2 * H(3)) continue; const r = v * s * (1 - s), c = Math.cos(a), z = Math.sin(a) * 0.8; mrfLine(q, { x: e.x + c * (r + 10), y: e.y + z * (r + 10) }, { x: e.x + c * (r + 14 + 5 * H(4)), y: e.y + z * (r + 14 + 5 * H(4)) }, 1, MRM[s < 0.12 ? 0 : s < 0.22 ? 1 : 2]); }
 };
-// a column of light out of the ground
+// a column of light out of the ground. (2026-12-23) It stands behind the whole party (mreRear): up from Simon it went through Sophie
+const mreRear = u => View.F.units.filter(h => h.side === 'hero' && !h.off).reduce((p, h) => (h.y < p.y ? h : p), u);
 FX_KINDS.mrePillar = (q, e, u, dt) => {
   const g = easeOut(clamp(dt / 0.08, 0, 1)), f = clamp((dt - 0.1) / (e.life - 0.1), 0, 1), w = e.w * (1 - f) * (1 - f * 0.4), H = e.h * g, C = e.gold ? [MRG[0], MRG[1], MRG[2]] : [MRM[0], MRM[1], MRM[2]]; if (w < 0.5) return;
   q.save(); q.globalCompositeOperation = 'lighter'; for (const [m, a, c] of [[1.7, 0.16, C[2]], [1, 0.26, C[1]], [0.42, 0.5, C[0]]]) for (let y = 0; y < H; y += 4) { q.globalAlpha = a * (1 - y / H) * (1 - f * 0.5) * (y < 56 ? 0.22 : y < 72 ? 0.6 : 1); const ww = w * m * (1 + 0.12 * Math.sin(y * 0.2 + dt * 30)); mrfPx(q, e.x - ww, e.y - y - 4, ww * 2, 4, c); } q.restore();
@@ -208,7 +209,7 @@ ART.reaper.drawOver = function (q, v, t) {
       if (due('eJ', T0 + 0.97)) Fx.kind('mreLeap', { x: v.u.x, y: v.u.y, d: dir, t0: T0 + 0.97, life: 0.65 });
       if (due('eG', T0 + 1.45)) { Fx.kind('mreGreat', { v, S: 3, hits: B.map(b => b.L), S2: 2, at2: L + 0.12, at3: B[2] ? B[2].L : 1e9, W: 1.15, in: 0.55, t0: T0 + 1.45, life: end - T0 - 1.05, hitBehind: v.u }); play('mrpHum', T0 + 1.45, { d: 0.7 }); play('mreGlint', T0 + 2.0); }
       if (due('eC', L - 0.02)) { MR_MOON.split = L; Fx.kind('mreLine', { x: (MR_MOON.x + a.target.x) / 2, y: (MR_MOON.y + a.target.y) / 2, an: Math.atan2(a.target.y - MR_MOON.y, a.target.x - MR_MOON.x) / D2R - 180, len: 300, w: 8, d: dir, keep: { x: a.target.x, y: a.target.y }, t0: L - 0.04, life: 0.5 }); play('mreSky', L, { big: 1 }); }
-      B.forEach((b, i) => { const g = tv(b); if (g && live(i) && due('eP' + i, b.L)) { Fx.kind('mrePillar', { x: g.u.x, y: g.u.y + 2, w: i === 1 ? 15 : i ? 17 : 24, h: i === 1 ? 190 : 260, gold: true, seed: 31 + i, t0: b.L, life: 0.6, hitBehind: g.u }); light(g.u.x, g.u.y - 40, 150, b.L, 0.12, 0.35, true); } });
+      B.forEach((b, i) => { const g = tv(b); if (g && live(i) && due('eP' + i, b.L)) { Fx.kind('mrePillar', { x: g.u.x, y: g.u.y + 2, w: i === 1 ? 15 : i ? 17 : 24, h: i === 1 ? 190 : 260, gold: true, seed: 31 + i, t0: b.L, life: 0.6, hitBehind: mreRear(g.u) }); light(g.u.x, g.u.y - 40, 150, b.L, 0.12, 0.35, true); } });
       if (B[2] && tv(B[2]) && live(2) && due('eZ', B[2].L)) { const g = tv(B[2]); Fx.kind('mreShoots', { x: g.u.x, y: g.u.y + 3, r: 34, n: 26, h: 64, C: MRE_GOLD, seed: 63, t0: B[2].L, life: 0.9, hitBehind: g.u }); play('mreSky', B[2].L, { big: 1 }); }
       if (due('eR', L + 0.1)) Fx.kind('mreGrain', { n: 120, t0: L + 0.1, life: 3.2 });
     }
@@ -223,11 +224,11 @@ ART.reaper.drawOver = function (q, v, t) {
       if (due('eH', T0 + 0.1)) Fx.kind('mreHand', { v, dir, t0: T0 + 0.1, life: 0.54 });
       if (due('eC', T0 + 0.6)) Fx.kind('mreSwirl', { v, end: end - T0 - 0.5, t0: T0 + 0.6, life: end - T0 });
       B.forEach((b, i) => { const h = tv(b); if (!h || !live(i)) return;
-        if (due('eB' + i, b.L)) { Fx.kind('mreShoots', { x: h.u.x, y: h.u.y + 2, r: 13, n: 19, h: 58, seed: 21 + i * 4, t0: b.L, life: 0.7, hitBehind: h.u }); Fx.kind('mrePillar', { x: h.u.x, y: h.u.y + 2, w: 10, h: 110, seed: 8 + i, t0: b.L, life: 0.36, hitBehind: h.u }); light(h.u.x, h.u.y - 20, 90, b.L, 0.24, 0.26); } });
+        if (due('eB' + i, b.L)) { Fx.kind('mreShoots', { x: h.u.x, y: h.u.y + 2, r: 13, n: 19, h: 58, seed: 21 + i * 4, t0: b.L, life: 0.7, hitBehind: h.u }); Fx.kind('mrePillar', { x: h.u.x, y: h.u.y + 2, w: 10, h: 110, seed: 8 + i, t0: b.L, life: 0.36, hitBehind: mreRear(h.u) }); light(h.u.x, h.u.y - 20, 90, b.L, 0.24, 0.26); } });
     }
     if (id === 'rise' && B[0]) {
       const h = tv(B[0]); if (due('eS', T0 + 0.35)) Fx.kind('mreSuck', { v, t0: T0 + 0.35, life: 0.6 });
-      if (h && live(0) && due('eM', L)) { Fx.kind('mreMoons', { x: h.u.x, y: h.u.y, d: dir, t0: L - 0.02, life: 0.75, hitBehind: h.u }); Fx.kind('mrePillar', { x: h.u.x + dir * 4, y: h.u.y + 2, w: 18, h: 230, seed: 6, t0: L, life: 0.42, hitBehind: h.u }); Fx.kind('mrpFlash', { a: 0.08, t0: L, life: 0.12 }); play('mreGlint', L + 0.06); }
+      if (h && live(0) && due('eM', L)) { Fx.kind('mreMoons', { x: h.u.x, y: h.u.y, d: dir, t0: L - 0.02, life: 0.75, hitBehind: h.u }); Fx.kind('mrePillar', { x: h.u.x + dir * 4, y: h.u.y + 2, w: 18, h: 230, seed: 6, t0: L, life: 0.42, hitBehind: mreRear(h.u) }); Fx.kind('mrpFlash', { a: 0.08, t0: L, life: 0.12 }); play('mreGlint', L + 0.06); }
     }
     if (id === 'mill') {
       if (due('eW', T0 + 0.55)) Fx.kind('mreWheel', { v, t0: T0 + 0.55, life: end - T0 - 0.15, hitBehind: v.u });
@@ -361,7 +362,7 @@ function mreBlackMoon(q, x, y, k, T) {
         if (i < 2 && due('tn' + i, b.L + 0.34)) { Fx.kind('mreTurn', { x: x + d * (i ? 108 : 100), y: y + 3, d, seed: 5 + i, t0: b.L + 0.34, life: 0.6 }); dust(x + d * 106, y + 3, b.L + 0.34, 4, 8, i); play('mrpStep', b.L + 0.36, { run: 1 }); }
         if (!due('b' + i, b.L)) return; play('mrpCut', b.L, { i, big: i === 2 }); light(x, y - 24, i < 2 ? 80 : 190, b.L, i < 2 ? 0.2 : 0.14, 0.26); shake(b.L, i < 2 ? 4 : 10, i < 2 ? 0.12 : 0.32);
         if (i < 2) Fx.kind('mreLine', { x, y: y - 20, an: 0, len: 150, w: 3, d, keep: { x, y }, t0: b.L - 0.01, life: 0.26 });
-        else { Fx.kind('mreCross', { x, y: y - 25, an: dir > 0 ? 40 : 140, r: 62, w: 7, seed: 9, t0: b.L, life: 0.4, hitBehind: h.u }); Fx.kind('mrePillar', { x, y: y + 2, w: 20, h: 250, seed: 14, t0: b.L, life: 0.5, hitBehind: h.u }); Fx.kind('mreShoots', { x, y: y + 2, r: 24, n: 23, h: 56, seed: 33, t0: b.L, life: 0.7, hitBehind: h.u }); Fx.kind('mrpTear', { x, y: y + 2, d: dir, seed: 7, t0: b.L, life: 1.6 }); dust(x, y + 5, b.L, 7, 9, 4); play('mreSky', b.L); play('mreGlint', b.L + 0.05); }
+        else { Fx.kind('mreCross', { x, y: y - 25, an: dir > 0 ? 40 : 140, r: 62, w: 7, seed: 9, t0: b.L, life: 0.4, hitBehind: h.u }); Fx.kind('mrePillar', { x, y: y + 2, w: 20, h: 250, seed: 14, t0: b.L, life: 0.5, hitBehind: mreRear(h.u) }); Fx.kind('mreShoots', { x, y: y + 2, r: 24, n: 23, h: 56, seed: 33, t0: b.L, life: 0.7, hitBehind: h.u }); Fx.kind('mrpTear', { x, y: y + 2, d: dir, seed: 7, t0: b.L, life: 1.6 }); dust(x, y + 5, b.L, 7, 9, 4); play('mreSky', b.L); play('mreGlint', b.L + 0.05); }
       });
       if (B[2] && live(2) && due('jp', B[2].L - 0.5)) { play('mrpLeap', B[2].L - 0.5); dust(v.x, v.y + 1, B[2].L - 0.5, 5, 8, 8); }
     }
@@ -448,7 +449,8 @@ FX_KINDS.mreMoonTrail = (q, e, u, dt, t) => {
   if (Settings.motion !== 'reduced' && n > 2) {
     const T = []; for (let i = 1; i < n; i++) { const v = Math.hypot(H[i].P[8].x - H[i - 1].P[8].x, H[i].P[8].y - H[i - 1].P[8].y) / Math.max(1e-3, H[i].t - H[i - 1].t); if (v < 420 || H[i].t > e.stop) { T.length = 0; continue; } const w = [H[Math.max(0, i - 2)], H[i - 1], H[i], H[Math.min(n - 1, i + 1)]]; for (let m = 0; m < 5; m++) T.push({ w, f: (m + 1) / 5, t: lerp(H[i - 1].t, H[i].t, (m + 1) / 5) }); }
     q.globalCompositeOperation = 'source-over'; const at = (o, l) => { const Z = o.w.map(h => pt(h, l)); return { x: cr(Z[0].x, Z[1].x, Z[2].x, Z[3].x, o.f), y: cr(Z[0].y, Z[1].y, Z[2].y, Z[3].y, o.f) }; };
-    for (const [len, w, c] of [[0.19, 0.5, '#7c1c2c'], [0.16, 0.36, '#b87428'], [0.12, 0.17, '#d0b47c']]) { const U = T.filter(o => t - o.t < len); if (U.length < 3) continue; q.fillStyle = c; q.beginPath(); U.forEach((o, i) => { const p = at(o, 7.99); if (i) q.lineTo(p.x, p.y); else q.moveTo(p.x, p.y); }); for (let i = U.length - 1; i >= 0; i--) { const p = at(U[i], 7.99 * (1 - w * Math.pow(1 - (t - U[i].t) / len, 0.8))); q.lineTo(p.x, p.y); } q.fill(); }
+    for (const [len, w, c, al] of [[0.19, 0.42, '#a8402c', 0.3], [0.16, 0.26, '#e09a3c', 0.5], [0.12, 0.1, '#fff0c8', 0.9]]) { q.globalAlpha = al;          // (2026-12-23: light you can see through, brightest at the edge. It was three flat bands of brown)
+      const U = T.filter(o => t - o.t < len); if (U.length < 3) continue; q.fillStyle = c; q.beginPath(); U.forEach((o, i) => { const p = at(o, 7.99); if (i) q.lineTo(p.x, p.y); else q.moveTo(p.x, p.y); }); for (let i = U.length - 1; i >= 0; i--) { const p = at(U[i], 7.99 * (1 - w * Math.pow(1 - (t - U[i].t) / len, 0.8))); q.lineTo(p.x, p.y); } q.fill(); }
   }
   q.restore(); q.globalAlpha = 1;
 };

@@ -88,7 +88,7 @@ const NOB_WAY = {
   },
 };
 // how high the road threw everybody (One Leg), at T
-const nobLegUp = (S, T) => Math.max(0, nobArc(clamp(T - S.L, 0, 2.05), 2.05, 0, 0, 190));
+const nobLegUp = (S, T) => Math.max(0, nobArc(clamp(T - S.L, 0, 2.05), 2.05, 0, 0, 120));          // (2026-12-23: 190 threw whoever stands at the back up behind the turn order, and the kick up there was out of sight)
 function nobWhere(a, T) {
   const M = NOB_WAY[a.id]; if (!M || T < a.t0 || !(a.st || a.leg || a.hf || a.dr || a.nb)) return null; if (!a.done || a.dr || a.nb && a.nb.own || T <= a.lastL) return M(a, T);
   const E = M(a, a.lastL), s = T - a.lastL - (a.nb && a.nb.wait && !a.nobBrk ? a.nb.wait : 0), d = View.dirOf(a.actor), H = a.actor, B = !!a.nobBrk, off = B ? 46 : E.up ? 30 : 0, D = B ? 0.3 : 0.34, S = { x: E.x - d * off, y: E.y }, k = clamp(s / D, 0, 1), h = B ? smooth(clamp((s - 0.92) / 0.4, 0, 1)) : clamp((s - 0.85) / 2.0, 0, 1);

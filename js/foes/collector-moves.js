@@ -148,7 +148,7 @@ Object.assign(MOVES, {
     tail: [[0.4, 'chCatch', 0.24], [0.62, 'chCatch2', 0.2], [1.0, 'idleH', 0.3]], end: 1.1,
   },
   cqSkip: {
-    name: 'Skipping Stone', who: 'collector', ranged: true, delay: 1.2, spread: 'row', mix: true, plan: cqSkipPlan,
+    name: 'Skipping Stone', who: 'collector', ranged: true, delay: 1.2, spread: 'row', pass: true, plan: cqSkipPlan,
     lead: [[0.2, 'chUp', 0.2], [0.6, 'chSkA', 0.4], [1.04, 'chSkHigh', 0.34, 'out']],
     blows: [
       cqB(1.4, [[-0.2, 'chSkDown', 0.13, 'in'], [0, 'chSkUp', 0.18, 'out'], [0.12, 'chSkUp', 0.1]], { wt: 7, str: 0.72, wind: -0.3, cq: 'chin' }),

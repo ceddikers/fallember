@@ -116,10 +116,13 @@ FX_KINDS.asoHull = (q, e, u, dt, t) => {
 function asoBoatK(a) {
   if (a.asoK) return a.asoK; const t = a.t0, u = a.actor, L = a.blows.map(b => b.L), N = t + ASM_BOAT[4], X = asoMidX(a), K = [[t + 0.6, u.x, u.y, 0], [t + 2.3, u.x + 10, u.y - 30, 86, 'io']]; let d = -1;
   a.blows.slice(0, 4).forEach((b, i) => { if (b.def.grp || !b.tgt) return; const w = b.tgt, y = w.y - 4, l = L[i], out = d < 0 ? -110 : 700; if (i) K.push([l - 0.34, d < 0 ? 700 : -110, y, 96, 'lin']); else K.push([l - 0.4, u.x + 30, y, 96, 'io']); K.push([l - 0.06, w.x - d * 74, y, 44, 'lin'], [l + 0.06, w.x + d * 60, y, 44, 'lin'], [l + 0.3, out, y, 128, 'lin']); d = -d; });
-  K.push([N - 1.15, d < 0 ? 700 : -110, u.y, 150, 'lin'], [N - 1.1, X + 1, u.y - 20, 420, 'lin'], [N - 0.62, X, u.y - 20, 158, 'out'], [N - 0.14, X, u.y - 20, 166, 'lin'], [N, X, u.y - 20, 10, 'in'], [N + 0.16, X, u.y - 20, -230, 'lin'], [N + 0.17, 1400, u.y - 20, -230, 'lin'], [N + 0.7, 1400, u.y, 330, 'lin'], [N + 0.71, u.x, u.y, 330, 'lin'], [N + 1.5, u.x, u.y, 14, 'out'], [N + 2, u.x, u.y, 0, 'io']); return (a.asoK = K);
+            // (2026-12-23: down behind them, not on top of Sophie, who was gone from sight as she was hit)
+  const yb = asoFolk().reduce((m, h) => Math.min(m, h.y), u.y) - 6, yo = yb - (u.y - 20); K.push([N - 1.15, d < 0 ? 700 : -110, u.y, 150, 'lin'], [N - 1.1, X + 1, yb, 420 + yo, 'lin'], [N - 0.62, X, yb, 158 + yo, 'out'], [N - 0.14, X, yb, 166 + yo, 'lin'], [N, X, yb, 10 + yo, 'in'], [N + 0.16, X, yb, -230 + yo, 'lin'], [N + 0.17, 1400, yb, -230 + yo, 'lin'], [N + 0.7, 1400, u.y, 330, 'lin'], [N + 0.71, u.x, u.y, 330, 'lin'], [N + 1.5, u.x, u.y, 14, 'out'], [N + 2, u.x, u.y, 0, 'io']); return (a.asoK = K);
 }
 // a light from each wing, left behind it on the way
 FX_KINDS.asoWingTrail = (q, e, u, dt) => { const a = e.a, T = saiDT(e, dt), K = asoBoatK(a); if (asoRun(a) && T > asoLast(a) + 0.4) return; for (let m = 0; m < 7; m++) { let o = asoRoad(K, T); for (let j = 1; j < 26; j++) { const p = asoRoad(K, T - j * 0.011), D = Math.hypot(p.x - o.x, p.y - p.up - o.y + o.up); if (D > 110) break; const n = Math.ceil(D); if (n > 2) for (let i = 0; i < n; i++) { if (hash2(i + j * 50, m, 3) < j / 27) continue; const f = i / n, h = 40 + m * 14 + 4 * Math.sin(j * 0.5 + m); saiPx(q, lerp(o.x, p.x, f), lerp(o.y - o.up, p.y - p.up, f) - h, asoHot(0.8 + j * 0.14, m % 2 === 1), 1, j < 8 && m % 3 === 0 ? 3 : 1); } o = p; } } }; FX_FLOOR.add('asoWingTrail');
+// (drawn before the party while it drops through them: they float higher than the row they stand on, so their own rows can't say it)
+{ const d0 = View.draw; View.draw = function (q, t) { for (const v of this.vis || []) if (v && v.asoUnder && this.F && this.F.act && this.F.act.id === 'asoBoat') v.ord = { t, y: 0 }; return d0.apply(this, arguments); }; }
 ASO_ACTS.asoBoat = {
   fx(c) {
     const { a, due, play, live, light, shake, sd, B, at, u } = c, N = at(ASM_BOAT[4]), G = B.findIndex(b => b.def.grp), X = asoMidX(a);
@@ -134,7 +137,7 @@ ASO_ACTS.asoBoat = {
     }
     if (a.done && due('ld', asoBoatM(a, 1e9).end)) { const T = asoBoatM(a, 1e9).end; asoFolk().forEach(h => { for (const d of [-1, 1]) Fx.dust({ x: h.x, y: h.y, dir: d, n: 5, t0: T }); }); play('saiStep', T); shake(T, 3, 0.2); }
   },
-  at(v, T, a) { if (v.u === a.actor) { const K = asoBoatK(a), n = a.t0 + ASM_BOAT[4]; return asoMe(a, K, v, T, P => (Math.abs(P.vx) > 60 && T < n - 0.5 ? P.vx < 0 : null)); } return v.u.side === 'hero' ? asoAfloat(a, v.u, T) : null; },
+  at(v, T, a) { if (v.u === a.actor) { const K = asoBoatK(a), n = a.t0 + ASM_BOAT[4]; if (T > n - 1.1 && T < n + 0.4) v.asoUnder = true; else v.asoUnder = false; return asoMe(a, K, v, T, P => (Math.abs(P.vx) > 60 && T < n - 0.5 ? P.vx < 0 : null)); } return v.u.side === 'hero' ? asoAfloat(a, v.u, T) : null; },
   cam(s, f, c) { return f(c.win(s, 0.4, c.E + 0.5, 0.9, 0.8), 300, 182, 1 + 0.06 * saiS(s, c.E - 0.6, c.E)); },
 };
 // a line from the top of the sky to the bottom, his and hers side by side, gone thread by thread

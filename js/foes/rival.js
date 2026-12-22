@@ -264,10 +264,11 @@ const RV_POSES_ALL = (function () {
   // them") his slashes, each its own take. turn: the whole body turned (degrees, forward positive; blended the short
   // way round, so a flip ends at 360 and goes on from 0).
   // The reverse grip: the blade hanging point-down behind his fist up by his far shoulder (rgG), the fist punched out
-  // and the edge dragged through after it (rg, rgF)
+  // and the blade swung under it and up through them (rg, rgF). (2026-12-22: it used to trail behind him, on his far side,
+  // so the cut landed with the sword nowhere near them)
   P.rgG = Object.assign({}, at, { ff: 8, fb: -7, drop: 3, lean: -2, tip: -4, rEx: -2, rEy: -22, rHx: -6, rHy: -28, wa: 170, lEx: 6, lEy: -19, lHx: 10, lHy: -20, fire: 1.3 });
-  P.rg = Object.assign({}, at, { ff: 14, fb: -11, drop: 4, lean: 7, tip: 4, rEx: 7, rEy: -21, rHx: 15, rHy: -24, wa: 150, lEx: -7, lEy: -19, lHx: -12, lHy: -20, fire: 1.5 });
-  P.rgF = Object.assign({}, P.rg, { rHx: 13, rHy: -21, wa: 138, lean: 6 });
+  P.rg = Object.assign({}, at, { ff: 14, fb: -11, drop: 4, lean: 7, tip: 4, rEx: 7, rEy: -21, rHx: 15, rHy: -23, wa: 26, lEx: -7, lEy: -19, lHx: -12, lHy: -20, fire: 1.5 });
+  P.rgF = Object.assign({}, P.rg, { rHx: 12, rHy: -28, wa: -34, lean: 5 });
   // The no-look: turned away from them, chin up, a wink, the free hand on his hip; the blade swung back behind him
   // into them without a glance (nlG, nl, nlF). f: in front of them (turned away = fl 0); b: behind them (fl 1)
   const NL_G = { ff: 4, fb: -4, lean: -1, tip: -8, rEx: 5, rEy: -22, rHx: 9, rHy: -27, wa: -40, lEx: 7, lEy: -18, lHx: 3, lHy: -15, fire: 1.3, face: 1 };
@@ -868,7 +869,8 @@ FX_KINDS.rvX = function (q, e, u, dt, t) {
     const dx = Math.cos(A) * L, dy = Math.sin(A) * L;
     for (let j = -th - 1; j <= th + 1; j++) {
       const nx = -Math.sin(A) * j, ny = Math.cos(A) * j, edge = Math.abs(j) > th, hot = Math.abs(j) <= th * 0.5 && dt < 0.22;
-      rvGlowLine(q, e.x - dx + nx, e.y - dy + ny, e.x + dx + nx, e.y + dy + ny, k * (edge ? 0.45 : 1), edge ? RV_HOT[2] : hot ? '#ffffff' : RV_HOT[1], RV_HOT[3]);
+      const z = 1 - 0.62 * Math.abs(j) / (th + 1);          // (each beam comes to a point)
+      rvGlowLine(q, e.x - dx * z + nx, e.y - dy * z + ny, e.x + dx * z + nx, e.y + dy * z + ny, k * (edge ? 0.45 : 1), edge ? RV_HOT[2] : hot ? '#ffffff' : RV_HOT[1], RV_HOT[3]);
     }
   }
   // bolts off the beams' four ends, restriking

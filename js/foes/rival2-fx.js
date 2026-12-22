@@ -432,7 +432,7 @@ FX_KINDS.rv2Cage = function (q, e, u, dt, t) {
 // the cage shuts: a white burst at its middle, the bars' light thrown in and out
 FX_KINDS.rv2Shut = function (q, e, u, dt, t) {
   const k = 1 - u;
-  if (dt < 0.1) { q.globalAlpha = 1 - dt / 0.1; q.fillStyle = '#ffffff'; const r = Math.round(10 + 30 * dt / 0.1); q.fillRect(e.x - r, e.y - 30 - Math.round(r * 0.8), 2 * r, Math.round(r * 1.6)); q.globalAlpha = 1; }
+  if (dt < 0.1) { q.globalAlpha = 1 - dt / 0.1; q.fillStyle = '#ffffff'; const r = Math.round(10 + 30 * dt / 0.1), my = Math.round(e.y) - 30; for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r - j * j)); q.fillRect(Math.round(e.x) - w, my + Math.round(j * 0.8), 2 * w, 1); } q.globalAlpha = 1; }
   for (let i = 0; i < 12; i++) { const A = i / 12 * TAU, L = 10 + 40 * easeOut(Math.min(1, dt / 0.2)); rvGlowLine(q, e.x + Math.cos(A) * L * 0.4, e.y - 24 + Math.sin(A) * L * 0.4, e.x + Math.cos(A) * L, e.y - 24 + Math.sin(A) * L * 0.7, k * 0.8); }
 };
 // the ember's cut: a gold line left through them, flickering, and gone
@@ -447,8 +447,8 @@ FX_KINDS.rv2Line = function (q, e, u, dt, t) {
 FX_KINDS.rv2Cross = function (q, e, u, dt, t) {
   const k = 1 - smooth(u), L = 22 + 22 * easeOut(Math.min(1, dt / 0.12));
   if (k <= 0.03) return;
-  for (const A of [36, -36]) { const a = A * D2R, dx = Math.cos(a) * L, dy = Math.sin(a) * L; for (let j = -1; j <= 1; j++) rvGlowLine(q, e.x - dx, e.y - dy + j * 2, e.x + dx, e.y + dy + j * 2, k * (j ? 0.4 : 1), j ? RV_EL[3] : '#ffffff'); }
-  if (dt < 0.08) { q.globalAlpha = 1 - dt / 0.08; q.fillStyle = '#ffffff'; q.fillRect(e.x - 6, e.y - 6, 12, 12); q.globalAlpha = 1; }
+  for (const A of [36, -36]) { const a = A * D2R, dx = Math.cos(a) * L, dy = Math.sin(a) * L; for (let j = -2; j <= 2; j++) { const z = 1 - Math.abs(j) * 0.36; rvGlowLine(q, e.x - dx * z, e.y - dy * z + j, e.x + dx * z, e.y + dy * z + j, k * (j ? 0.55 : 1), j ? RV_EL[3] : '#ffffff'); } }
+  if (dt < 0.08) { q.globalAlpha = 1 - dt / 0.08; q.fillStyle = '#ffffff'; for (let j = -7; j <= 7; j++) { const w = 7 - Math.abs(j); q.fillRect(Math.round(e.x) - w, Math.round(e.y) + j, 2 * w + 1, 1); } q.globalAlpha = 1; }
 };
 // Heaven's Applause: the sky gone dark gold (a wash over the stage), and the bolts that clap down round it
 FX_KINDS.rv2Sky = function (q, e, u, dt, t) {
@@ -556,7 +556,7 @@ FX_KINDS.rv2Wide = function (q, e, u, dt, t) {
   for (let x = -w - 3; x <= w + 3; x++) { const z = Math.abs(x) / (w + 3); q.globalAlpha = k * (z > 0.85 ? 0.35 : z > 0.6 ? 0.7 : 1); q.fillStyle = z < 0.4 ? '#ffffff' : z < 0.7 ? RV_EL[3] : RV_EL[2]; q.fillRect(Math.round(e.x + x), e.y - 320, 1, 320); }
   q.globalAlpha = 1;
   for (const sd of [-1, 1]) trBoltDraw(q, e.x + sd * (w + 2), e.y - 260, e.x + sd * (w + 4), e.y, 2700 + sd + (tq >> 1), trLvl(dt, e.life), 1, { forks: 0.5, floorY: e.y + 2, pal: RV_EL });
-  if (dt < 0.3) { q.globalAlpha = 0.6 * (1 - dt / 0.3); q.fillStyle = RV_EL[3]; q.fillRect(e.x - 60, e.y - 2, 120, 5); q.globalAlpha = 1; }
+  if (dt < 0.3) { q.globalAlpha = 0.6 * (1 - dt / 0.3); for (let j = -9; j <= 9; j++) { const w = Math.round((62 + 40 * dt) * Math.pow(Math.max(0, 1 - Math.abs(j) / 10), 1.6)); q.fillStyle = Math.abs(j) < 3 ? '#ffffff' : RV_EL[3]; q.fillRect(Math.round(e.x) - w, Math.round(e.y) + j, 2 * w, 1); } q.globalAlpha = 1; }
 };
 
 // (the catch) Every blow of a move blocked clean is a counter (view.js counterOf): the hero dashes in and cuts. Here

@@ -385,7 +385,7 @@ if (typeof fightResolve === 'function' && !fightResolve.rv3) {
       let out; try { out = fr0(F, a, b); } finally { F.mods.ironWill = iw; }
       a.rv3one = g1 === 'clean' ? 'won' : g1 === 'good' ? 'both' : 'lost';
       if (a.rv3one === 'lost') rv3Ground(F, R, -rv3PushOf(a, b), 'one');
-      if (a.rv3one === 'won') { u.minHp = 0; R.done = true; a.move = Object.create(a.move, { tail: { value: [[1.6, 'ocHold', 1.0], [2.5, 'ocKnee', 0.5], [3.4, 'ocKnee2', 0.6]] }, end: { value: 3.6 } }); a.endT = b.L + 3.6; }
+      if (a.rv3one === 'won') { u.minHp = 0; R.done = true; a.move = Object.create(a.move, { tail: { value: [[1.6, 'ocHold', 1.0], [2.5, 'ocKnee', 0.5], [3.4, 'ocKnee2', 0.6]] }, end: { value: 3.6 } }); a.endT = b.L + 3.6; if (typeof OneCut !== 'undefined' && OneCut.on()) { a.move = Object.create(a.move, { tail: { value: OneCut.tail }, end: { value: OCW.end } }); a.endT = b.L + OCW.end; } }
       fightEmit(F, 'rv3one', { act: a, how: a.rv3one });
       return out;
     }

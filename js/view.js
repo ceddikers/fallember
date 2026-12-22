@@ -1163,7 +1163,7 @@ const View = {
         if (e.item && typeof PartyFx !== 'undefined') PartyFx.item(this, e);          // (v0.48.0) a bottle from the pouch, whoever threw it
         else if (typeof MageFx !== 'undefined' && MageFx.caster(e.act.actor)) MageFx.land(this, e);
         // (v0.26.0) a blow of the later party members' laid on the party (a mend, a blessing, the fallen raised)
-        else if (typeof PartyFx !== 'undefined' && PartyFx.of(e.act.actor) && !bd.beat && (bd.heal || bd.healParty || bd.bless || bd.raise || bd.calm)) { PartyFx.ally(this, e); if (e.act.move.ult && HeroFx.ult && HeroFx.ult.a === e.act) { /* (nothing to tally) */ } }          // (plan 17, Lullaby, Sanctuary: calm, a blow that strikes no one)
+        else if (typeof PartyFx !== 'undefined' && PartyFx.of(e.act.actor) && !bd.beat && (bd.heal || bd.healParty || bd.bless || bd.raise || bd.calm)) { PartyFx.ally(this, e); if (e.act.move.ult && HeroFx.ult && HeroFx.ult.a === e.act) { /* (nothing to tally) */ } if (typeof Boost !== 'undefined') Boost.ally(this, e); }          // (plan 17, Lullaby, Sanctuary: calm, a blow that strikes no one)
         else this.heroLands(e);
       }
       else this.enemyLands(e);
@@ -1390,6 +1390,7 @@ const View = {
     if (a.move.kind !== 'cast' && e.blow.input !== 'auto') this.readout.push({ i: e.blow.i, d: e.d, grade: g, what: e.blow.input === 'hold' ? 'release' : caster ? (a.move.ult ? 'star ' : 'bolt ') + (e.blow.i + 1) : 'cut' });
     if (this.readout.length > 3) this.readout.shift();
     if (typeof HeroFx !== 'undefined') HeroFx.land(this, e);
+    if (typeof Boost !== 'undefined') Boost.land(this, e);          // (2026-12-22) the move's own big shape, js/boost.js
     tv.hit.hold = this.warp ? this.warp.hold : 0;          // the recoil waits out the freeze on contact
     if (a.target.down) { tv.fallT = e.t; Sfx.play('down', 0.05); }
     this.splashLands(e);
@@ -1427,6 +1428,7 @@ const View = {
       if (foe && b.input === 'guard' && u.side === 'hero') {
         b.touch = true;
         v.react = { kind: ANIM63 ? H63.partyReact(H63.cls(W, a, b)) : 'hurt', t0: b.L, w: W, hold: 1 }; v.flashT = b.L;
+        if (typeof FoeBoost !== 'undefined') FoeBoost.touch(this, a, b);          // (2026-12-22) the move's own big shape, js/foeboost.js
       } else if (!foe && b.input === 'press' && u.side === 'enemy' && !a.move.charged && !a.move.ranged && !a.move.pair) {
         b.touch = true;
         v.hit = { t0: b.L, amp: 1.2 * (0.8 + 0.55 * W), dir: this.dirOf(a.actor), fl: 0.14 };
@@ -1512,6 +1514,7 @@ const View = {
       this.lights.push({ x: c.x, y: c.y, r: 34, col: [255, 120, 100], a: 0.18, t0: e.t, life: 0.14 });
       this.num(a.target, c.x, c.y, e.dmg, 'taken', e.t, { by: b.def.partner && a.partner ? a.partner : a.actor });          // (plan 30) a foe pair move: the partner's blow in its numbers
     }
+    if (typeof FoeBoost !== 'undefined') FoeBoost.land(this, e);          // (2026-12-22) js/foeboost.js
     // (v0.57.2) a gust (b.def.gust, the hunter's Wing Buffet): whoever it reaches is shoved back across the floor, a
     // perfect block least, taken most, dust torn off their heels; a dodge steps out of it
     if (b.def.gust && !dodge && !e.counter && hv.react && (hv.react.kind === 'braced' || hv.react.kind === 'hurt')) {

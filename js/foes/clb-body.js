@@ -78,10 +78,18 @@ const clbWorld = v => { const d = View.dirOf(v.u) * (v.flip ? 1 : -1); return q 
 function clbTrail(v, t, a, b) { const L = v.clbTr || (v.clbTr = []); L.push({ t, a, b, f: v.flip }); while (L.length && (L[0].t < t - 0.25 || L[0].t > t)) L.shift(); }
 // the streak: e.v whose, e.T its tones light to dark, e.wide how much of the edge shows (1: all of it)
 FX_KINDS.clbStreak = (q, e, u, dt, t) => {
-  const L = e.v.clbTr; if (!L || L.length < 2) return; const life = e.hold || 0.13;
+  // a crescent: a bright edge where the weapon's end went, thinning inward and back along its path, streaked the way it moved
+  const L = e.v.clbTr; if (!L || L.length < 2) return; const life = e.hold || 0.13, N = e.T.length - 1;
   for (let i = 1; i < L.length; i++) {
-    const a = L[i - 1], b = L[i], age = (t - b.t) / life, far = Math.hypot(b.b.x - a.b.x, b.b.y - a.b.y); if (age > 1 || age < 0 || b.t < e.t0 || a.f !== b.f || far < 2.2) continue;
-    const n = Math.ceil(far / 1.6); for (let j = 0; j < n; j++) { const k = j / n, A = clbMix(a.a, b.a, k), B = clbMix(a.b, b.b, k), m = clbMix(B, A, (e.wide || 0.6) * (1 - age) * (0.55 + 0.45 * hash2(i, j, 3))); A1FX.ln(q, B.x, B.y, m.x, m.y, e.T[Math.min(e.T.length - 1, 1 + Math.floor(age * (e.T.length - 1)))], 0.8 - 0.5 * age, 2); if (age < 0.6) A1FX.px(q, B.x, B.y, e.T[0]); }
+    const a = L[i - 1], b = L[i], age1 = (t - b.t) / life, age0 = Math.min(1, (t - a.t) / life), far = Math.hypot(b.b.x - a.b.x, b.b.y - a.b.y); if (age1 > 1 || age1 < 0 || b.t < e.t0 || a.f !== b.f || far < 2.2) continue;
+    const n = Math.ceil(far * 1.2); for (let j = 0; j < n; j++) {
+      const k = j / n, age = lerp(age0, age1, k), A = clbMix(a.a, b.a, k), B = clbMix(a.b, b.b, k), len = Math.hypot(A.x - B.x, A.y - B.y), wd = len * (e.wide || 0.6) * Math.pow(1 - age, 0.8) * Math.min(1, 0.4 + age * 3); if (len < 1) continue;
+      for (let d = 0; d <= wd; d++) {
+        const z = d / Math.max(1, wd), x = Math.round(B.x + (A.x - B.x) * d / len), y = Math.round(B.y + (A.y - B.y) * d / len), streak = hash2(d, e.T.length, 5);
+        if (z > 0.35 && bayer(x, y) < (z - 0.35) * 0.95 + (streak < 0.35 ? 0.3 : 0)) continue; if (age > 0.55 && bayer(x, y) < (age - 0.55) * 1.9) continue;
+        const c = z * 0.75 + age * 0.55 + (streak - 0.5) * 0.18; fxPx(q, x, y, e.T[d < 1.5 && age < 0.7 ? 0 : clamp(Math.round(c * N), 0, N)]);
+      }
+    }
   }
 };
 // the little tools of an effects file: clbDo(V, a, t, due, dir)

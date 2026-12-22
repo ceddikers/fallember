@@ -7,7 +7,7 @@
 // left lying about, and what the move did (who it hurt, healed, gave a status). The second takes pictures as the player sees them
 // (no HUD): the wind-up, just before the hit, the hit, after it, and once everyone is home. OUTDIR gets moves.json and pics/ID.jpg.
 // Enemies meet three of the party and nobody blocks (--block: everyone does). --life: every enemy's way in, idle, hurt, broken and beaten instead of its moves. --big: pictures twice the size; --full: the whole screen (the others leave out the top quarter and the edges);
-// --at: pictures at these seconds into the move instead. Read it with tools/movecheck-report.js.
+// --at: pictures at these seconds into the move instead. --after: at these seconds round its last hit (--hit=0: its first). --q=boost=old: anything to add to the page's address. Read it with tools/movecheck-report.js.
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os'), url = require('url');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ROOT = path.resolve(__dirname, '..');
 
@@ -44,7 +44,7 @@ function install(ids, block, pics, lifeOf) {
       f = makeFight(withParty(move.all || move.spread ? FIGHTS.three : FIGHTS.golem, mates.map(kind => ({ kind })), []), { seed: 1 });
       u = f.units.find(q => q.kind === move.who); tgt = f.living('enemy')[0];
       for (const e of f.living('enemy')) e.hp = e.hpMax = 1000000;
-      if (move.ally) { tgt = f.living('hero').find(q => q !== u) || u; for (const h of f.living('hero')) h.hp = Math.round(h.hpMax * 0.4); if (move.item === 'ash' || move.raise) { tgt.down = true; tgt.hp = 0; } }
+      if (move.ally) { tgt = f.living('hero').find(q => q !== u) || u; for (const h of f.living('hero')) h.hp = Math.round(h.hpMax * 0.4); const fell = tgt; if (move.party) tgt = u; if (move.item === 'ash' || move.raise || JSON.stringify(move).includes('"raise"')) { fell.down = true; fell.hp = 0; } }
     } else {
       let def = FIGHTS[setups[id]] || FIGHTS[move.who + 'Act'] || FIGHTS[move.who] || { heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: move.who, x: 452, y: FIGHT_Y }] };
       if (id === 'cwSwap') def = withParty(def, [{ kind: 'mage' }, { kind: 'duelist' }], [{ kind: 'archer' }]);
@@ -52,7 +52,7 @@ function install(ids, block, pics, lifeOf) {
       if (nobK) def = FIGHTS[nobK];
       if (move.who === 'handL' || move.who === 'handR') def = FIGHTS.hands;
       const nest = KITS.hunterNest.moves.includes(id); if (nest) def = FIGHTS.nest;
-      if (move.who === 'rival') def = FIGHTS[id.startsWith('rv3') ? 'rival3' : id.startsWith('rv2') ? 'rival2' : 'rival'];
+      if (move.who === 'rival') def = FIGHTS[id === 'rv3One' ? 'rival3d' : id.startsWith('rv3') ? 'rival3' : id.startsWith('rv2') ? 'rival2' : 'rival'];
       if (def.heroes && def.heroes.length === 1) def = withParty(def, [{ kind: 'mage' }, { kind: 'archer' }], []);
       f = makeFight(def, { seed: 1, windows: 'normal' });
       u = f.units.find(q => q.kind === (nest ? 'hunterNest' : nobK || move.who)); tgt = f.living('hero')[0];
@@ -90,7 +90,7 @@ function install(ids, block, pics, lifeOf) {
       for (; n < 60 * 60; n++) {
         if (f.act === act && !act.done) {
           if (bot) botStep(bot);
-          else if (block) { const b = act.blows[act.bi]; if (b && b.input === 'guard' && !b.grade && !pressed.has(b) && f.t + STEP >= b.L + 0.034) { f.press('act', b.L + 0.034); pressed.add(b); } }
+          else if (block) { const b = act.blows[act.bi]; const late = b && b.def.oneCut ? 0 : 0.034; if (b && b.input === 'guard' && !b.grade && !pressed.has(b) && f.t + STEP >= b.L + late) { f.press('act', b.L + late); pressed.add(b); } }
         }
         if (f.act !== act && end === null) end = f.t;
         if (end !== null) { for (const q of f.units) q.next = q.side === 'hero' && !q.down && q === f.living('hero')[0] ? 0 : 1e9; if (f.t > end + 1.35) break; }
@@ -163,6 +163,7 @@ function install(ids, block, pics, lifeOf) {
   // what each picture is of
   function plan(o) {
     if (window.MC_AT) return window.MC_AT.map(t => t + o.t0);
+    if (window.MC_AFTER) { const H = o.L.filter(b => b[1] && b[2]), z = (H.length ? H : o.L)[window.MC_HIT == null ? Math.max(0, (H.length || o.L.length) - 1) : Math.min(window.MC_HIT, (H.length || o.L.length) - 1)]; return window.MC_AFTER.map(t => t + o.t0 + (z ? z[0] : 0)); }
     const E = (o.len || 2), M = o.L.filter(b => b[1] && b[2]).map(b => b[0]), L = M.length ? M : o.L.map(b => b[0]);
     let T; if (!L.length) T = [0.15, 0.35, 0.55, 0.75, 0.95].map(k => k * E).concat(E + 1.1);
     else { const a = L[0], z = L[L.length - 1], tail = [Math.min(z + 0.32, E + 0.3), E + 1.1];
@@ -237,11 +238,11 @@ function run(at, n) { return new Promise((ok, no) => {
     .replace('new URLSearchParams(location.search)', 'new URLSearchParams("fight=golem&hud=0")')
     .replace('for (const T of times) {', `const all = ${arg.includes('--life')} ? Object.keys(KITS).filter(k => !['hero', 'mage', 'archer', 'duelist', 'healer', 'puppet'].includes(k) && !/Old$/.test(k) && (${JSON.stringify(who || '')} === '' || ${JSON.stringify((who || '').split(','))}.includes(k))) : Object.keys(MOVES).filter(k => (${JSON.stringify(who || '')} === '' || ${JSON.stringify((who || '').split(','))}.includes(MOVES[k].who)) && (${JSON.stringify(only || '')} === '' || ${JSON.stringify((only || '').split(','))}.includes(k)));
       if (typeof FOE_TELLS === 'undefined') try { (0, eval)(${JSON.stringify(fs.readFileSync(path.join(ROOT, 'js/foetells.js'), 'utf8').replace('const FOE_TELLS', 'var FOE_TELLS'))}); } catch (e) { console.log(String(e)); }
-      window.MC_HOME = ${JSON.stringify(homes())}; window.MC_BIG = ${arg.includes('--big')}; window.MC_FULL = ${arg.includes('--full')}; window.MC_AT = ${opt('at') ? JSON.stringify(opt('at').split(',').map(Number)) : 'null'}; const recs = (${install})(all.slice(${at}, ${at + n}), ${arg.includes('--block')}, ${!arg.includes('--nopics')}, ${arg.includes('--life')});
+      window.MC_HOME = ${JSON.stringify(homes())}; window.MC_BIG = ${arg.includes('--big')}; window.MC_FULL = ${arg.includes('--full')}; window.MC_AT = ${opt('at') ? JSON.stringify(opt('at').split(',').map(Number)) : 'null'}; window.MC_AFTER = ${opt('after') ? JSON.stringify(opt('after').split(',').map(Number)) : 'null'}; window.MC_HIT = ${opt('hit') || 'null'}; const recs = (${install})(all.slice(${at}, ${at + n}), ${arg.includes('--block')}, ${!arg.includes('--nopics')}, ${arg.includes('--life')});
       const out = document.createElement('pre'); out.id = 'mc'; out.textContent = JSON.stringify({ total: all.length, recs }); document.body.appendChild(out); return;
       for (const T of times) {`);
   fs.writeFileSync(page, src);
-  let so = ''; const ch = spawn(CHROME, ['--headless=new', '--allow-file-access-from-files', '--window-size=1280,807', '--mute-audio', '--user-data-dir=' + path.join(dir, 'p'), '--virtual-time-budget=20000', '--dump-dom', url.pathToFileURL(page).href], { stdio: ['ignore', 'pipe', 'ignore'], timeout: arg.some(a => a.startsWith('--only')) ? 45000 : 400000 });          // (now and then a headless Chrome sits there doing nothing: stopped, and tried once more)
+  let so = ''; const ch = spawn(CHROME, ['--headless=new', '--allow-file-access-from-files', '--window-size=1280,807', '--mute-audio', '--user-data-dir=' + path.join(dir, 'p'), '--virtual-time-budget=20000', '--dump-dom', url.pathToFileURL(page).href + '?' + (arg.find(a => a.startsWith('--q=')) || '').slice(4)], { stdio: ['ignore', 'pipe', 'ignore'], timeout: arg.some(a => a.startsWith('--only')) ? 45000 : 400000 });          // (now and then a headless Chrome sits there doing nothing: stopped, and tried once more)
   ch.stdout.setEncoding('utf8'); ch.stdout.on('data', d => so += d); ch.on('close', () => {
     try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); } catch (e) {}
     const m = /<pre id="mc">(.*?)<\/pre>/s.exec(so); if (!m) return no(Error('no result: ' + (so.match(/<title>[^<]*/) || [''])[0]));
@@ -252,5 +253,6 @@ function run(at, n) { return new Promise((ok, no) => {
   await Promise.all(Array.from({ length: jobs }, async () => { while (next < total) { const at = next; next += chunk; for (let k = 0; ; k++) try {
     const r = await run(at, chunk); total = Math.min(total, r.total); for (const o of r.recs) if (o.pic) { fs.writeFileSync(path.join(OUT, 'pics', o.id + '.jpg'), Buffer.from(o.pic.split(',')[1], 'base64')); o.pic = 1; }
     parts[at / chunk] = r.recs; save(); console.log(Math.min(at + chunk, total) + '/' + total, Math.round((Date.now() - t0) / 1000) + ' s'); break; } catch (e) { if (k) { bad++; console.log('chunk', at, String(e)); break; } } } }));
-  save(); console.log(parts.flat().filter(Boolean).length, 'moves', bad, 'chunks failed', Math.round((Date.now() - t0) / 1000) + ' s');
+  save(); const broke = parts.flat().filter(o => o && (o.fail || o.stuck)); for (const o of broke) console.log('BROKE:', o.id, o.fail || 'never finished');          // (an error inside a move, which ends it there)
+  save(); console.log(parts.flat().filter(Boolean).length, 'moves', broke.length, 'broke', bad, 'chunks failed', Math.round((Date.now() - t0) / 1000) + ' s');
 })();

@@ -4,6 +4,41 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="enemy-boost-2026-12-22"></a>
+## Bigger effects for bosses, elites and regular enemies (2026-12-22)
+
+The user, after the party's: "keep going". The same idea on the other side: each enemy move has one big shape at its hit, behind whoever is hit. 401 moves of the enemies in all three areas. No hit time, press, damage number or camera changed.
+
+- **Regular enemies and elites** (js/foeboost.js) share a set of shapes, in each enemy's own colours: rakes, horns, a burst of splinters, thrown water, slabs torn out of that field's own floor, ice, fire, lightning, smoke, wind, a net of chain, turns of rope, a string of beads, feathered wings, skin wings.
+- **Bosses and road bosses** (js/foeboost-boss.js) have their own: the Shell Beast's shell whorl, the Forge-Bearer's snowflake, Sable's clock face, the Ink Master's seal and brush circle, Six-Shot's cylinder with a chamber spent for each shot, the Outrider's horseshoe, the Magistrate's wax seal, the Dealer's cards and dice, the Giant's palm print, the Black Sun's eclipse, the Storm Drummer's drum mark.
+- **Some shapes last the whole move** and each blow adds to them: the snowflake grows, the clock cracks, the cylinder turns.
+- **Blocks:** a good block shows a smaller shape, a perfect one a smaller one still, turned back at the enemy. A block just in time folds the shape away.
+- **Quieter:** the gold star and the ring on the floor that many enemies added to every blow are gone next to a shape. The white cross and the red body when hurt stay as they were.
+- **The Rival:** his rising first cut (Golden Wheel, Starfall Waltz, Twin Suns) goes through the fighter now; it stopped short in front of them. His left-hand trail, crossed beams and the light under his pillar come to points; they were plain yellow bars.
+- **The streak behind a swing in area 3** (js/foes/clb-body.js) thins out along its path. It was three flat blocks of colour with a square end.
+- **Left as they were**, because their own effects are already strong: the Moon Reaper, the Shrouded Man, most of the Thunder Knight's, the Cloud Eel's and Nobody's moves. The Stranger and the sister are being worked on elsewhere.
+- **Speed:** the shapes are painted into a block of pixels and laid down in one go (EnPaint), 2 to 10 times quicker than pixel by pixel. Lightning and fire are drawn straight, being partly see-through.
+- **Checked:** all 433 moves (the Rival's too) played open or blocked against the old look, hit times the same; two moves of every shape with reduced motion and with late blocks; press cues and key timing. tools/movecheck.js now names any move that breaks part-way (BROKE).
+- **To see the old ones:** add ?boost=old to the address.
+
+<a id="party-boost-2026-12-22"></a>
+## Bigger effects for the party, and One Cut's new ending (2026-12-22)
+
+The user: "make animations/vfx updated like that" (like the Rival's and Sophie's, #rival-and-sophie-boost-2026-12-22). Approved the same day from before and after films: "wow they look amazing". No hit, press, damage number or camera of a party move changed.
+
+- **One shape for each hit** (js/boost.js), behind whoever is hit. The white flash that every party hit shared is gone from these moves; it hid everything else. A clean press draws the full shape, a good one a smaller one, a miss nothing.
+  - **Ash:** a crest of fire, a phoenix, a sun breaking open, a brand, a cone of flame, a ring of embers, a crown of fire.
+  - **Simon:** panes of violet ice, his mask, a figure eight, a glass rose, crescent moons, a mirror, a torn seam, a broken guard, a spiral, a bow.
+  - **Tess:** curling leaves, thorns, a whirl of wind, a heart of leaves, two tusks, a hawk, a star of arrows, grass and spears out of the floor.
+  - **Celestia:** a bell, a lotus on whoever she heals, wings, a crown, stars, a ring of candles round the fallen, a moon over each sleeper, a stained-glass window. The white pole of light over every clean song is gone from these.
+- **Left as they were:** Heartfire and Cinder Wheel only lost the white flash. Last Curtain, Wingbeat, Falling Star, Daybreak, Tess's lore moves, Sophie and the pair moves are untouched.
+- **One Cut, won clean** (js/foes/rival3-onecut.js, from One-Cut-Finale-Plan.txt): in close as the Rival settles, a gold light along Ash's blade, one frame of black ink on ivory, then a brushstroke that tears the storm open round the moon. The rain hangs and the music stops. Ash lowers his sword, it clicks, and the moon slides apart. The Rival goes down on one knee in a puddle with the cut moon in it. The fight ends 1.8 s later than it did. The guard, the draw, the loss and the damage are the same.
+- **Fixed:** the Rival and Ash turned round to face the other way for a second after a won One Cut.
+- **Reduced motion:** no ink frame, no fast camera (one slow step back instead), no slow clock; the moon opens and parts gently.
+- **To see the old ones:** add ?boost=old to the address.
+- tools/movecheck.js: --after (pictures round a hit), --hit, --q, One Cut filmed in its own round, Vigil with someone down.
+- **To check:** One Cut's new sounds, which nobody has heard.
+
 <a id="rival-and-sophie-boost-2026-12-22"></a>
 ## Bigger effects for the Rival, Sophie and every sword cut (2026-12-22)
 

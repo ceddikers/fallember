@@ -54,7 +54,8 @@ if (typeof document !== 'undefined') (function payoffHealer() {
       if (!u) return;
       const t0 = e.t + 0.02 + i * GAP, seed = (V.F.n || 1) * 11 + u.id * 5 + 1;
       // (behind the one it lands on, while they are still drawn: one who falls to it just has it over the floor)
-      Fx.kind('ceShaft', { x: Math.round(u.x), y: Math.round(u.y), T, hitBehind: u.down ? undefined : u, t0, life: APPEAR + HOLD + FADE, seed });
+      // (2026-12-22: not where the song has a shape of its own, js/boost.js: the shaft stood in front of it and hid it)
+      if (!(typeof Boost !== 'undefined' && Boost.has(a.id))) Fx.kind('ceShaft', { x: Math.round(u.x), y: Math.round(u.y), T, hitBehind: u.down ? undefined : u, t0, life: APPEAR + HOLD + FADE, seed });
       Fx.kind('cePool', { x: Math.round(u.x), y: Math.round(u.y), T, t0: t0 + APPEAR * 0.7, life: APPEAR * 0.3 + HOLD + FADE + 0.08, seed });
       V.lights.push({ x: u.x, y: u.y - 24, r: 36, col: glow, a: 0.16, t0: t0 + APPEAR * 0.5, life: HOLD + FADE * 0.7 });
     });

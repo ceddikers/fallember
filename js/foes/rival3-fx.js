@@ -30,6 +30,7 @@ function rv3Stage(V, t) {
   if ((R && R.round >= 2 && !(m && m.fall)) || (!R && (F.def.rv3round || 1) >= 2)) storm();
   if (R && !(m && m.fall)) S.to = clamp(R.g, 0, R.gMax);
   if (Stage.field === 'bridgestorm') S.tilt += 2.4 * Math.sin(t * 0.55);
+  if (typeof OneCut !== 'undefined') OneCut.span(S, t);
   // the run: lantern after lantern going by (a whole number of them, so it ends where it began), easing to a stop on the
   // planted foot
   if (m && m.run && q > 0.46 && q < 3.25) {
@@ -119,6 +120,7 @@ function rv3HeroPose(v, a, t) {
     p.bPitch += 0.48 * bump(q, 5.07, 0.36) - 0.27 * bump(q, 5.43, 1.12);
     p.headYaw -= 0.48 * bump(q, 5.56, 1.0);
   }
+  if (a.ocw != null) p = OneCut.body(p, t - a.ocw);          // (2026-12-22, js/foes/rival3-onecut.js) the swing held, then the blade let down
   p.adv = 0; return p;
 }
 function rv3HeroLegs(p, ph, on, r, up) {
@@ -229,7 +231,7 @@ if (typeof View !== 'undefined' && !View.poseOf.rv3) {
       }
     }
     if (!o || !one || W) return o;
-    if (a.done) { const b = a.lastL + (a.tailLate || 0) + 2.2; if (t > b && t < b + 0.9) o.flip = v.u.side === 'hero'; }          // (walking home, facing the way they go)
+    if (a.done && a.rv3one !== 'won') { const b = a.lastL + (a.tailLate || 0) + 2.2; if (t > b && t < b + 0.9) o.flip = v.u.side === 'hero'; }          // (walking home, facing the way they go)
     return o;
   };
   const hook = () => {
@@ -382,14 +384,12 @@ FX_KINDS.rv3Spear = function (q, e, u, dt, t) {
 };
 // a left-hand cut's trail along where the blade really went. calm: a clean curve; else it is fighting him, bent and shaking
 FX_KINDS.rv3Bent = function (q, e, u, dt, t) {
-  const n = e.P.length - 1; if (n < 1) return;
-  const h = clamp(dt / 0.09, 0, 1) * n, tl = smooth(clamp((dt - 0.1) / (e.life - 0.1), 0, 1)) * n, tq = Math.floor(t * 24), jit = e.calm ? 1 : 4.5;
-  let A = null;
-  for (let s = tl; s <= h; s += 0.34) {
-    const i = Math.min(n - 1, Math.floor(s)), f = s - i, z = Math.round(s * 3), x = lerp(e.P[i][0], e.P[i + 1][0], f) + (hash2(z, tq, 3431) - 0.5) * jit, y = lerp(e.P[i][1], e.P[i + 1][1], f) + (hash2(z, tq, 3432) - 0.5) * jit, w = Math.sin(Math.PI * clamp(s / n, 0, 1)) * (e.w || 5);
-    if (A) for (let j = 0; j < Math.max(1, w); j++) rvGlowLine(q, A[0], A[1] - j, x, y - j, 1 - u * 0.6, j < 1 ? '#ffffff' : j < w * 0.5 ? '#fff6d8' : '#f0d488', '#b8862a');
-    A = [x, y];
-  }
+  const n = e.P.length - 1; if (n < 2 || typeof bxStroke !== 'function') return;          // (bxStroke: js/boost.js)
+  const h = clamp(dt / 0.09, 0, 1) * n, tl = smooth(clamp((dt - 0.06) / (e.life - 0.06), 0, 1)) * n, tq = Math.floor(t * 24), jit = e.calm ? 0 : 2.6; if (h - tl < 0.2) return;
+  const W = (e.w || 5) * 1.25, fade = clamp((u - 0.45) / 0.55, 0, 1), at = s => { const i = Math.min(n - 1, Math.floor(s)), f = s - i, p = j => e.P[clamp(j, 0, n)], a = p(i - 1), b = p(i), c = p(i + 1), d = p(i + 2); return [0, 1].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * f + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * f * f + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * f * f * f)); };
+  const line = (off, wide, T, seed) => { const pts = []; for (let s = tl; s <= h; s += 0.2) { const k = (s - tl) / (h - tl), z = Math.round(s * 2), [x, y] = at(s), [x1, y1] = at(Math.min(n, s + 0.05)), l = Math.hypot(x1 - x, y1 - y) || 1; pts.push([x + (y1 - y) / l * off + (hash2(z, tq, seed) - 0.5) * jit, y - (x1 - x) / l * off + (hash2(z, tq, seed + 1) - 0.5) * jit, wide * Math.pow(Math.sin(Math.PI * Math.pow(k, 1.5)), 0.8)]); } if (pts.length > 1) bxStroke(q, pts, T, fade, seed); };
+  line(-W * 0.9, W * 0.3, [RV_HOT[5], RV_HOT[4], RV_HOT[4], RV_HOT[3], RV_HOT[2]], 3431); line(0, W, [RV_HOT[5], RV_HOT[4], RV_HOT[3], RV_HOT[2], '#ffffff'], 3433);
+  if (!e.calm) for (let i = 0; i < 3; i++) { const s0 = lerp(tl, h, hash2(i, tq, 3437)), s1 = Math.min(h, s0 + n * 0.16), A = at(s0), B = at(s1); trBoltDraw(q, A[0], A[1], B[0], B[1], 3440 + i * 5 + tq, u < 0.5 ? 2 : 1, 1, { thin: true, forks: 0.4, pal: RV_EL }); }
 };
 // a grey thread of smoke
 FX_KINDS.rv3Smoke = function (q, e, u, dt) {
@@ -910,6 +910,9 @@ function rv3OneFx(V, a, t, due, dir, { light, shake, snd }) {
   if (due('ocsay', t0 + 1.1)) rv2Say(V, u, 'One more. Just one.', t0 + 1.1, 1.5, { under: true });
   for (const s of [3.5, 4.2]) if (due('ocb' + s, t0 + s)) snd('rv3Heart', t0 + s);
   if (due('ocg', L - 0.34)) { for (const s of [-1, 1]) { const x = X + s * RV3_ONE.end; Fx.dust({ x, y, dir: s, n: 8, t0: L - 0.34 }); Fx.kind('rv3Chips', { x, y, n: 6, seed: Math.round(x), t0: L - 0.34, life: 0.5 }); } snd('rvDash', L - 0.34); }
+  const big = typeof OneCut !== 'undefined' && OneCut.on(); if (big) OneCut.prep();          // (2026-12-22) the clean win, staged bigger: js/foes/rival3-onecut.js
+  if (big && Settings.motion !== 'reduced' && due('ocGl', t0 + 4.18)) Fx.kind('ocGleam', { v: V.of(a.target), t0: t0 + 4.18, life: 0.5 });
+  if (big && how === 'won') { if (due('ocx', L)) OneCut.cross(V, a, t, { shake, snd }); if (a.ocw != null) OneCut.fx(V, a, t, due, { light, shake, snd }); return; }
   if (how && due('ocx', L)) {
     if (Settings.motion !== 'reduced') {
       if (how === 'won') Fx.kind('rv3Horizon', { x: X, y: y - 28, open: 0.95, floor: true, t0: t, life: 2.65 });
@@ -956,7 +959,7 @@ if (!ART.rivalGC.cineCam.rv3) {
   const cc0 = ART.rivalGC.cineCam, cd0 = ART.rivalGC.cineDark, fade = (q, s, n) => smooth(clamp((q - s) / n, 0, 1));
   ART.rivalGC.cineCam = function (V, a, t, c) {
     if (!rv3Of(a.actor)) return cc0.call(this, V, a, t, c);
-    if (Settings.motion === 'reduced') return null;
+    if (Settings.motion === 'reduced') return a.id === 'rv3One' && a.ocw != null && typeof OneCut !== 'undefined' && OneCut.on() ? OneCut.still(c, t - a.ocw) : null;
     const q = t - a.t0, mix = (A, B, k) => ({ x: lerp(A.x, B.x, k), y: lerp(A.y, B.y, k), z: lerp(A.z, B.z, k) });
     const track = K => { let i = 0; while (i < K.length - 2 && q >= K[i + 1][0]) i++; return mix(K[i][1] || c, K[i + 1][1] || c, fade(q, K[i][0], K[i + 1][0] - K[i][0])); };
     const k = rv3LockK(a, t);
@@ -968,7 +971,8 @@ if (!ART.rivalGC.cineCam.rv3) {
     const h = V.of(a.target), r = V.of(a.actor), hx = a.target.x, hy = a.target.y, ux = a.actor.x, uy = a.actor.y, mid = (hx + ux) / 2;
     if (a.id === 'rv3One') {          // (both of them are on his lane)
       const L = 5.0, H = { x: h.x + 14, y: uy - 34, z: 2.3 }, H2 = { x: h.x + 14, y: uy - 34, z: 2.6 }, X = { x: RV3_ONE.pass, y: uy - 40, z: 1.7 }, X2 = { x: RV3_ONE.pass, y: uy - 40, z: 1.52 }, W = { x: AW / 2, y: AH / 2 + 10, z: 1.05 }, N = { x: r.x + 4, y: uy - 26, z: 2.1 }, B2 = { x: (h.x + r.x) / 2, y: uy - 34, z: 1.35 };          // (won: on him while he goes down, then back until both are in it)
-      const duel = { x: X.x, y: uy - 27, z: 2.75 };
+      const duel = { x: X.x, y: uy - 27, z: 2.75 }, big = typeof OneCut !== 'undefined' && OneCut.on();
+      if (big) return track(OneCut.lead(h, r, uy, L, X).concat(a.ocw != null ? OneCut.cam(r, uy, a.ocw - a.t0, duel) : [[L, duel], [L + 0.08, duel], [L + 0.22, X2], [L + 0.76, B2], [L + 1.2, W], [L + 2.2, W], [L + 3.1, null], [99, null]]));
       return track([[0.4, null], [1.4, W], [2.7, W], [3.5, H], [L - 0.36, H2], [L - 0.13, X],
         [L, duel], [L + 0.08, duel], [L + 0.22, X2], [L + 0.76, B2]].concat(a.rv3one === 'won' ? [
           [L + 1.0, B2], [L + 1.33, { x: X.x, y: uy - 79, z: 1.1 }],
@@ -992,6 +996,7 @@ if (!ART.rivalGC.cineCam.rv3) {
     if (!rv3Of(a.actor)) return cd0.call(this, V, a, t);
     const q = t - a.t0, k = rv3LockK(a, t); if (k > 0) return 0.42 * k;
     if (a.id === 'rv3One') {
+      if (a.ocw != null && t > a.ocw + 0.1) return OneCut.dark(t - a.ocw);
       const eclipse = Settings.motion === 'reduced' ? 0 : 0.46 * fade(q, 4.65, 0.3) * (1 - fade(q, 5.16, 0.42));
       const dusk = a.rv3one === 'won' && Settings.motion !== 'reduced' ? 0.44 * fade(q, 5.65, 0.6) * (1 - fade(q, 6.68, 0.65)) : 0;
       return (0.5 * fade(q, 2.6, 0.8) + eclipse) * (1 - fade(q, 5.5, 0.6)) + dusk;
@@ -1008,7 +1013,8 @@ if (typeof View !== 'undefined' && !View.rate0.rv3) {
     const a = rv3Act(this.F); let k = 1;
     if (a && Settings.motion !== 'reduced') {
       const q = t - a.t0;
-      if (a.id === 'rv3One' && a.rv3one) k = a.rv3one === 'won'
+      if (a.id === 'rv3One' && a.ocw != null) k = OneCut.rate(a, t);
+      else if (a.id === 'rv3One' && a.rv3one) k = a.rv3one === 'won'
         ? Math.min(dip(q, 5.0, 5.29, 0.16, 0.02, 0.29), dip(q, 5.95, 6.48, 0.62, 0.1, 0.35))
         : dip(q, 5.0, 5.36, 0.2, 0.03, 0.3);          // (the press first, at full speed: then slow)
       if (a.id === 'rv3Down') k = dip(q, 3.9, 5.36, 0.66, 0.15, 0.2);

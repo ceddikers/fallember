@@ -219,7 +219,7 @@ function autoValue(F, u, id, cmd, t, ctx) {
         if (b.ground && dmg < e.hp) v += KITS[e.kind].aloft && !(e.grounded > 0) ? 160 + threat * 0.6 : threat * 0.35 * (before.includes(e) ? 1.2 : 0.6);
         // (plan 27, her steppe lore) a copper arrow: worth it while someone here has storm moves to send at it; a Snatch:
         // what it takes off them and what she gets for it
-        if (b.rod && !e.rodArrow && dmg < e.hp) v += heroes.some(q => (KITS[q.kind].skills || []).some(id => MOVES[id] && MOVES[id].el === 'storm')) ? 70 + Math.min(e.hp, autoBasic(F, u, e) * 3) * 0.5 : 10;
+        if (b.rod && !e.rodArrow && dmg < e.hp) v += heroes.some(q => (KITS[q.kind].skills || []).some(id => MOVES[id] && MOVES[id].el === 'storm')) ? 70 + Math.min(e.hp, autoBasic(F, u, e) * 3) * (ROD_MORE + 0.2) : 10;
         if (b.nab && typeof nabFind === 'function') { const g = nabFind(e); v += !g ? 50 : g.id === 'haste' ? 90 + threat * 0.7 : g.id === 'revive' ? 260 + threat : 100 + threat * 0.3; }
         // (v0.87.4) nothing for a status it can't take (immune, or a boss's guard after a Stun or Freeze)
         if (b.inflict && !fxHas(e, b.inflict.id) && !fxBlocked(e, b.inflict.id)) v += ['frozen', 'stun', 'sleep'].includes(b.inflict.id) ? 80 + threat * 0.8
@@ -262,7 +262,7 @@ function autoValue(F, u, id, cmd, t, ctx) {
       if ((m.blows || []).some(b => b.reap || b.rend || b.expose)) {
         if (!t.marks) v -= 400;
         else if (t.marks < 3 && !u.bare && !dmgKills(F, u, m, t)) v -= 150 * (3 - t.marks);
-        if ((m.blows || []).some(b => b.expose)) v += (t.st.eva || 0) >= EVA_HIGH ? 220 : markWorth(F, t) * autoBasic(F, u, t) * 0.35 - 120;
+        if ((m.blows || []).some(b => b.expose)) v += (t.st.eva || 0) >= EVA_HIGH ? 220 : (Math.min(100, (u.st.crit || 0) + EXPOSE_CRIT * markWorth(F, t)) - Math.min(100, u.st.crit || 0)) / 100 * (critMul(u) - 1) * EXPOSE_N * autoBasic(F, u, t) - 20;          // (what the surer crits on his next attacks add)
         if ((m.blows || []).some(b => b.rend) && (t.plates || t.st.plate)) v += 150;          // (bleeding goes through armour)
       }
     }

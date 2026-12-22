@@ -194,7 +194,7 @@ Object.assign(MOVES, {
   expose: {
     name: 'Expose', who: 'duelist', reach: 44, cost: 1, delay: 0.8, kind: 'press', string: true, noCut: true, blink: 0.4,
     hint: 'Deals light damage to one enemy.',
-    note: "Uses up all Marks: his next 2 attacks get +8% crit chance for each. The enemy can't dodge for 2 turns.",
+    note: "Uses up all Marks: his next 2 attacks get +20% crit chance for each. The enemy can't dodge for 2 turns.",
     lead: [[0.08, 'ready', 0.07], [0.42, 'hfCoil', 0.26]],
     blows: [
       { at: 0.5, input: 'string', beat: true, wt: 0, keys: [[0, 'hfCoil', 0.05]] },

@@ -117,7 +117,7 @@ const PERFECT_K = 0.4, GOLD_MARK = 2, BARE_TURNS = 4;
 // below), Bleed (Rend: BLEED_TURNS ticks as the enemy's turns come, each BLEED_K of his STR per Mark, through
 // any defence), or crits (Expose: EXPOSE_CRIT more CRIT per Mark and EXPOSE_CDMG more CDMG per golden Mark, for
 // his next EXPOSE_N attacks).
-const BARE_CDMG = 40, BLEED_TURNS = 3, BLEED_K = 0.25, EXPOSE_CRIT = 8, EXPOSE_CDMG = 15, EXPOSE_N = 2;
+const BARE_CDMG = 40, BLEED_TURNS = 3, BLEED_K = 0.32, EXPOSE_CRIT = 20, EXPOSE_CDMG = 15, EXPOSE_N = 2;
 // The key string (the user: "the Auron idea of you have a string of buttons and you gotta press them all in the
 // right order and then the animation plays. If you can't press them all in the right order within the time
 // limit, it deals reduced damage."): STR_MIN keys and one more for every two Marks it spends, at most STR_MAX;

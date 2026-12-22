@@ -53,7 +53,9 @@ const CleanRow = {
   },
   draw(hide) {
     const F = App.F, g = UI.g; if (!F) return; this.see(F);
-    const y0 = 76, x0 = 10 - Math.round(hide * 90), G = this.gone;
+    // (a boss's move card can reach this far left: the count glides down under it, and back)
+    const C = typeof FOE_CARD !== 'undefined' && plateClock() - FOE_CARD.t >= 0 && plateClock() - FOE_CARD.t < 0.1 && FOE_CARD.x < 96 && FOE_CARD.y < 104 && FOE_CARD.y + FOE_CARD.h > 72 ? FOE_CARD.y + FOE_CARD.h + 6 - 76 : 0, cd = clamp(App.wall - (this.dyAt || 0), 0, 0.1); this.dyAt = App.wall; this.dy = (this.dy || 0) + (C - (this.dy || 0)) * Math.min(1, cd * 18);
+    const y0 = 76 + Math.round(this.dy), x0 = 10 - Math.round(hide * 90), G = this.gone;
     if (G) {
       const a = App.wall - G.t0; if (a > 0.45) this.gone = null;
       else { g.save(); g.globalAlpha = 1 - a / 0.45; txt(g, G.n, x0, y0 + Math.round(90 * a * a), G.n >= 10 ? 3 : 2, '#8d7f80', { outline: '#120d0e', shear: -0.1 }); g.restore(); }

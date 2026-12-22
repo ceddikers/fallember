@@ -333,6 +333,9 @@ const GlossNote = {
     for (const id in GLOSS_KNOW) if (!glossSeen(id) && GLOSS[id] && (!GLOSS[id].when || GLOSS[id].when())) { let ok = false; try { ok = GLOSS_KNOW[id](); } catch (e) {} if (ok) glossMet(id); }
     for (const e of GLOSSARY) if (e.id && e.when && !e.lesson && !glossSeen(e.id) && e.when()) glossMet(e.id);
   },
+  // (2026-12-23) a boss's move card is where the note sits: it glides down under it, and back
+  dy: 0, dyAt: 0,
+  under(now) { const C = typeof FOE_CARD !== 'undefined' && FOE_CARD, dt = clamp(now - this.dyAt, 0, 0.1), up = C && plateClock() - C.t >= 0 && plateClock() - C.t < 0.1 && C.y + C.h > 92 ? C.y + C.h + 5 - 96 : 0; this.dyAt = now; if (now - this.t0 < 0.05) this.dy = up; this.dy += (up - this.dy) * Math.min(1, dt * 18); return Math.round(this.dy); },
   draw(now) {
     if (typeof Coach !== 'undefined' && (Coach.on || Coach.tipLive())) return;          // (waits until a lesson, or the note offering one, is gone)
     // (three or more met at once, as in the first lesson, make one note: "4 pages added to the Glossary")
@@ -344,7 +347,7 @@ const GlossNote = {
     if (t > life) { this.cur = null; return; }
     const many = typeof this.cur === 'number', e = many ? { name: this.cur + ' pages' } : GLOSS[this.cur]; if (!e) { this.cur = null; return; }
     const k = Math.min(uiEase(t, 0.2), uiEase(life - t, 0.25)), name = many ? e.name : e.name.toUpperCase(), rest = ' added to the Glossary';
-    const w = (e.icon ? 14 : 0) + uiTextW(name, { track: 1 }) + uiTextW(rest) + 16, x = Math.round(AW / 2 - w / 2), y = (App.screen === 'fight' ? (typeof Tutorial !== 'undefined' && Tutorial.on() ? 134 : Menu.mode && Menu.cardAt >= App.wall - 0.1 ? clamp(Menu.cardTop - 19, 62, 96) : 96) : 4) - Math.round((1 - k) * 8);          // (in a fight, under the turn line; elsewhere above the screen's title, 2026-12-10: it covered AREA CLEARED)
+    const w = (e.icon ? 14 : 0) + uiTextW(name, { track: 1 }) + uiTextW(rest) + 16, x = Math.round(AW / 2 - w / 2), y = (App.screen === 'fight' ? (typeof Tutorial !== 'undefined' && Tutorial.on() ? 134 : Menu.mode && Menu.cardAt >= App.wall - 0.1 ? clamp(Menu.cardTop - 19, 62, 96) : 96 + this.under(now)) : 4) - Math.round((1 - k) * 8);          // (in a fight, under the turn line; elsewhere above the screen's title, 2026-12-10: it covered AREA CLEARED)
     UI.g.save(); UI.g.globalAlpha = k;
     if (typeof UI2 !== 'undefined') uiSlab(x - 4, y, w + 8, 15, { lean: 5 });          // (plan 40)
     else { uiBox(x, y, w, 15, 'rgba(14,7,6,0.88)'); uiBox(x, y, w, 1, HY.hot[2]); uiBox(x, y + 14, w, 1, HY.coal[3]); }

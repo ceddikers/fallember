@@ -14,7 +14,7 @@ function foreseeDamage(F, me, u, m) {
   let heat = me.heat || 0, steady = me.steady || 0, marks = u.marks || 0, gold = u.gold || 0, sum = 0, n = 0, cutTo = null;
   const goldK = markWorth(F, { marks: 0, gold: 1 });
   // what holds for the whole move
-  let whole = (kin.mul || 1) * M.glassMul * (M.firstMul && !me.acted ? 1 + M.firstMul : 1) * (M.lowMul && me.hp < me.hpMax / 3 ? 1 + M.lowMul : 1) * (M.fuseTurn && me.turnN === M.fuseTurn ? 2 : 1)
+  let whole = fightKinMul(F, me) * M.glassMul * (M.firstMul && !me.acted ? 1 + M.firstMul : 1) * (M.lowMul && me.hp < me.hpMax / 3 ? 1 + M.lowMul : 1) * (M.fuseTurn && me.turnN === M.fuseTurn ? 2 : 1)
     * (M.calmMul ? 1 + M.calmMul * Math.max(0, (me.calm || 0) - 1) : 1) * (M.lowFoeMul && u.hp < u.hpMax / 4 ? 1 + M.lowFoeMul : 1) * (M.fallMul ? 1 + M.fallMul * (F.fallen || 0) : 1)
     * (me.bless ? BLESS_MUL : 1) * (u.broken ? M.breakMult : 1) * (1 + (me.primed || 0));
   if (typeof upPredict === 'function') whole *= upPredict(F, me, u, m);

@@ -1316,13 +1316,15 @@ const KINDLE_MAX = 100, KINDLE_TURNS = 3, KINDLE_HURT = 120, KINDLE_GUARD = 6, K
 const KINDLE = {
   hero:    { mul: 1.3, burn: true, tones: ['#fff6dc', '#ffb04a', '#e0502a'], says: 'Not yet.' },
   mage:    { mul: 1.25, free: true, tones: ['#ffffff', '#ffc4e4', '#d868a8'], says: 'Okay. Okay! My turn.' },
-  archer:  { pierce: 0.5, tones: ['#ffffff', '#d8f8c0', '#6ab83a'], says: "Now I'm awake." },
+  archer:  { pierce: 0.5, lone: 1.3, tones: ['#ffffff', '#d8f8c0', '#6ab83a'], says: "Now I'm awake." },
   duelist: { mark: 1, tones: ['#ffffff', '#e2ccff', '#9a58f0'], says: 'Ah. There it is.' },
   healer:  { party: true, tones: ['#ffffff', '#ffe9a8', '#e89a28'], says: 'Everyone, behind me.' },
 };
-const KINDLE_SAYS = { hero: 'he hits 30% harder and his clean hits Burn', mage: 'she hits 25% harder and her spells cost no Focus', archer: 'her arrows also hit every other enemy for half', duelist: 'he leaves 1 extra Mark', healer: 'Mending Light heals everyone' };
+const KINDLE_SAYS = { hero: 'he hits 30% harder and his clean hits Burn', mage: 'she hits 25% harder and her spells cost no Focus', archer: 'her arrows also hit every other enemy for half, or hit an enemy on its own 30% harder,', duelist: 'he leaves 1 extra Mark', healer: 'Mending Light heals everyone' };
 const kindleSays = k => 'Fills as they get hurt, block clean, or see an ally fall. When it is full, ' + (KINDLE_SAYS[k] || 'they get stronger') + ' for three turns.';
 const fightKin = u => (u.kindled && KINDLE[u.kind]) || null;
+// (2026-12-23) how much harder a kindled fighter hits. The archer's arrows went on to every other enemy, which did nothing against a boss on its own
+const fightKinMul = (F, u) => { const k = fightKin(u); return !k ? 1 : (k.mul || 1) * (k.lone && F.living('enemy').length === 1 ? k.lone : 1); };
 function fightKindleGain(F, u, n) {
   if (!F.kindle || u.side !== 'hero' || u.down || u.kindled || !(n > 0)) return;
   const was = u.kin || 0; u.kin = Math.min(KINDLE_MAX, was + n);
@@ -1762,7 +1764,7 @@ function fightResolve(F, a, b) {
     // (gear: a clean press that is certain to crit takes no roll, and leaves the luck tally alone)
     const clean = cast ? fightPresses(a).every(q => q.grade === 'clean') : g === 'clean';
     // (v0.27.0 boons) the streak, Glass Edge, the first attack, low health, a counter's primer
-    const boost = (fightKin(a.actor) && fightKin(a.actor).mul || 1) * (M.streakMul ? 1 + M.streakMul * Math.min(M.streakCap, F.streak || 0) : 1) * M.glassMul * (M.firstMul && !a.actor.acted ? 1 + M.firstMul : 1)
+    const boost = fightKinMul(F, a.actor) * (M.streakMul ? 1 + M.streakMul * Math.min(M.streakCap, F.streak || 0) : 1) * M.glassMul * (M.firstMul && !a.actor.acted ? 1 + M.firstMul : 1)
       * (M.lowMul && a.actor.hp < a.actor.hpMax / 3 ? 1 + M.lowMul : 1) * (1 + a.primed) * (1 + (a.paid || 0)) * (attacking && M.fuseTurn && a.actor.turnN === M.fuseTurn && !a.free ? 2 : 1) * (attacking && M.calmMul ? 1 + M.calmMul * Math.max(0, (a.actor.calm || 0) - 1) : 1)
       * (M.lowFoeMul && a.target.hp < a.target.hpMax / 4 ? 1 + M.lowFoeMul : 1) * (M.fallMul ? 1 + M.fallMul * (F.fallen || 0) : 1) * cqBoost(F, a, b, beat) * nmBoost(F, a, b, beat) * qnBoost(F, a, b, beat) * twBoost(F, a, b, beat) * upBoost(F, a);
     const sure = (a.veilShot && g !== 'miss') || (KITS[a.target.kind].stare && typeof hoSure === 'function' && hoSure(F, a, g)) || (a.target.softBack && g !== 'miss' && (b.def.str || 0) > (b.def.mag || 0)) || clean && ((M.critBroken && a.target.broken) || (M.openCrit && !(a.target.opened && a.target.opened[a.actor.kind])) || (a.actor.steadyMax && a.actor.steady >= a.actor.steadyMax) || (b.def.sureAt && a.target.marks >= b.def.sureAt) || b.def.sureCrit);          // (plan 30) softBack: a Rockjaw turned away, any blow in time crits          // (v0.82.0) a.veilShot: her shot out of the mist crits on any hit that lands          // (v0.62.1) sureCrit: Hawk Dive, from above

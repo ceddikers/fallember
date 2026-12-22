@@ -1873,7 +1873,8 @@ const View = {
     }
     C.t += steps / 60;
     const f = Math.floor(t * 30);
-    if (f !== C.f || !C.snap) {
+    let fresh = f !== C.f || !C.snap; if (!fresh) for (const k in spec) if (!C.snap[k]) { fresh = true; break; }          // (2026-12-23: a piece that came in between two snapshots, the Outrider's horse coming loose, was not in it: the picture stopped)
+    if (fresh) {
       C.f = f; C.snap = { key: '' };
       for (const k in C.ch) {
         C.snap[k] = C.ch[k].map(q => ({ x: Math.round((q.x - ox) * 2) / 2, y: Math.round((q.y - oy) * 2) / 2 }));

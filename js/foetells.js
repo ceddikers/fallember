@@ -882,6 +882,9 @@ const FOE_WORD = { strangerII: 'He', dealer: 'He', magistrate: 'He', drummer: 'H
 function foeTellName(kind, start) {
   const n = (KITS[kind] && KITS[kind].name) || 'It';
   if (FOE_PROPER.has(kind)) return n;
+  // (2026-12-23) a name with a title after it goes by the name alone ("The Selka, the Moon Reaper swings low"), and someone's own thing keeps whose it is ("The His Lantern")
+  if (/^[^,]+, the /.test(n)) return n.split(',')[0];
+  if (/^(His|Her|Ash's|\{hero\}'s) /.test(n)) return (start ? n[0] : n[0] === 'H' ? 'h' : n[0]) + n.slice(1).replace(/ ([A-Z])/, (m, c) => ' ' + c.toLowerCase());
   const the = /^The /.test(n) ? n.slice(4) : n;
   return (start ? 'The ' : 'the ') + the;
 }

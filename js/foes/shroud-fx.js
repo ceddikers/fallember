@@ -49,7 +49,8 @@ function shrSweep(q, C, T, tail, o = {}) {
         const P = at(a, u), Q = at(b, u), X = Math.round((P.x + (Q.x - P.x) * f - x0) / z), Y = Math.round((P.y + (Q.y - P.y) * f - y0) / z); if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
         const d = (1 - u) * len / sc, rim = 2.6 * v + 0.6, g = (u - in0) / Math.max(0.01, 1 - in0), ns = hash2(X >> 1, Y, 4); let c;          // (d: how far in from the tip's path)
         if (d < rim) c = Math.round((1 - v) * 3.2 + d / rim * 1.2); else if (d < rim + 3.4 * v) c = Math.round(2.2 + (1 - v) * 2.4 + (d - rim) / 3.4 + ns * 0.6);
-        else if (now && g > 0.1 && (z < 2 || f > 0.7)) c = 9; else { if (ns > v * 1.9 + g * 0.5) continue; const st = hash2(Math.round(X + x0 / z), Math.round(Y + y0 / z), 12); c = st < 0.022 ? 0 : st < 0.05 ? 3 : g < 0.16 ? 4 : 10 + clamp(Math.floor(g * 2.6 + ns * 1.2), 0, 3); }
+        else if (now && g > 0.1 && g < 0.75 && ns > 0.25 + g && (z < 2 || f > 0.7)) c = 9;          // (2026-12-23: streaks of light off the edge. It was solid all the way in: a blunt cream block on whoever was hit)
+         else { if (ns > v * 1.9 + g * 0.5) continue; const st = hash2(Math.round(X + x0 / z), Math.round(Y + y0 / z), 12); c = st < 0.022 ? 0 : st < 0.05 ? 3 : g < 0.16 ? 4 : 10 + clamp(Math.floor(g * 2.6 + ns * 1.2), 0, 3); }
         A[Y * w + X] = clamp(c, 0, 13);
       }
     }

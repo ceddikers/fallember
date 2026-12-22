@@ -205,7 +205,7 @@ function sb2DrawTide(q, V, u, t) {
 }
 
 // ---------------------------------------------------------------- effects
-FX_FLOOR.add('sb2Rush'); FX_FLOOR.add('sb2Ripple');
+FX_FLOOR.add('sb2Rush'); FX_FLOOR.add('sb2Drain'); FX_FLOOR.add('sb2Ripple');
 FX_FLOOR.add('sb2Swell'); FX_FLOOR.add('sb2Wall');          // (2026-12-13) the big waves go behind the fighters: they hid whoever they hit
 Object.assign(FX_KINDS, {
   // the swell (Call the Tide): a body of water rolling across the court. Each floor row (far to near) is a slice of
@@ -274,6 +274,18 @@ Object.assign(FX_KINDS, {
       const s = dt - d0; if (s < 0) continue;
       const x = e.x - 40 + s * sp, w = 6 + 14 * hash2(i, 4, e.seed);
       sb2Q(q, fade * (i % 3 ? 0.5 : 0.75)); q.fillStyle = i % 4 ? SBW[4] : SBW[5]; q.fillRect(Math.round(x), y, Math.round(w), 1);
+    }
+    sb2Q(q, 1);
+  },
+  // (2026-12-23: the whole sea going out was a few thin lines at each fighter's feet) the water off the whole road, running back to it: long ragged
+  // streaks of it over the stones, thick at first and thinner as there is less, faster each time it takes somebody's feet
+  sb2Drain(q, e, u, dt, t) {
+    const inn = clamp(dt / 0.5, 0, 1), left = 1 - smooth(clamp((u - 0.72) / 0.28, 0, 1)), hit = e.at.reduce((m, L) => (t > L - 0.2 ? Math.max(m, 1 - Math.abs(t - L) / 0.4) : m), 0);
+    let run = dt * 230; for (const L of e.at) run += 70 * smooth(clamp((t - L + 0.2) / 0.5, 0, 1));
+    for (let i = 0; i < 150; i++) {
+      const h = j => hash2(i, j, 77), y = 232 + Math.floor(i / 150 * 116), k = 0.6 + 0.7 * h(1), W = AW + 240, x = ((h(2) * W + run * k * (0.8 + (y - 232) / 260)) % W) - 120, L = (26 + 74 * h(3)) * (0.7 + 0.5 * hit), show = h(4) < (0.86 - 0.5 * u) * inn * left + 0.3 * hit; if (!show) continue;
+      const Y = y + Math.round(1.5 * Math.sin(x * 0.05 + i)), thick = h(5) < 0.28; sb2Q(q, 0.5 + 0.2 * h(6)); q.fillStyle = SB2_SEA[thick ? 1 : 0]; q.fillRect(Math.round(x), Y, Math.round(L), thick ? 3 : 2);
+      sb2Q(q, 0.85); q.fillStyle = SB2_SEA[2]; q.fillRect(Math.round(x + L * 0.35), Y, Math.round(L * 0.65), 1); if (h(7) < 0.5) { q.fillStyle = SB2_SEA[3]; q.fillRect(Math.round(x + L * 0.8), Y, Math.round(L * 0.2) + 2, thick ? 2 : 1); }
     }
     sb2Q(q, 1);
   },
@@ -399,7 +411,7 @@ const sb2Path = (pts, v) => T => { if (T <= pts[0][0]) return pts[0][1]; for (le
     // The Sea Goes Out: its bellow; the water streams out from under each of them on their beat
     if (a.id === 'sbEbb') {
       if (due('roar', t0 + 2.1)) { Sfx.play('sbRoar', t0 + 2.1 - t); V.shake = { t0: t0 + 2.1, amp: 3 }; V.lights.push({ follow: av, r: 90, col: [90, 240, 200], a: 0.3, t0: t0 + 2.1, life: 0.6 }); }
-      if (due('drain', t0 + 2.3)) Sfx.play('sbDrain', t0 + 2.3 - t);
+      if (due('drain', t0 + 2.3)) { Sfx.play('sbDrain', t0 + 2.3 - t); const E = a.blows.length ? a.blows[a.blows.length - 1].L : t0 + 4.9; Fx.kind('sb2Drain', { at: a.blows.map(b => b.L), t0: t0 + 2.3, life: E + 0.9 - t0 - 2.3 }); }
       a.blows.forEach((b, i) => {
         const tv = V.of(b.tgt || a.target);
         if (due(i + 'rush', b.L - 0.25)) Fx.kind('sb2Rush', { x: tv.x, y: tv.y, t0: b.L - 0.25, life: 0.9, seed: 21 + i });

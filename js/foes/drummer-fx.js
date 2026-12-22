@@ -55,7 +55,12 @@ FX_KINDS.thdWind = (q, e, u, dt) => {
 };
 // one gust of it at somebody: it is on them at e.L, and goes by
 FX_KINDS.thdGust = (q, e, u, dt) => {
-  const X = e.x1 - e.x0, Y = e.y1 - e.y0;
+  const X = e.x1 - e.x0, Y = e.y1 - e.y0, sg = X > 0 ? 1 : -1;
+  // (2026-12-23) its front: three bows of pressed air, one behind the other, opening as they go. It was only loose dashes
+  for (let m = 0; m < 3; m++) {
+    const k = dt / e.go - 0.12 * m; if (k <= 0 || k > 1.3) continue; const R = Math.round((8 + 20 * Math.min(1, k)) * (1 - 0.14 * m)), x = e.x0 + X * k, y = e.y0 + Y * Math.min(1, k); q.globalAlpha = Math.min(1, 5 * k) * clamp((1.3 - k) / 0.3, 0, 1) * (1 - 0.22 * m);
+    for (let j = -R; j <= R; j++) { const z = j / R, w = Math.round((m ? 2 : 5) * Math.sqrt(1 - z * z)) + 1; if (m && thfH(j >> 1, m, e.seed) < 0.3) continue; thfPx(q, x - sg * z * z * R * 0.95 - (sg > 0 ? w : 0), y + j, w, 1, m === 0 ? (Math.abs(z) < 0.7 ? '#ffffff' : THF[1]) : m === 1 ? THF[1] : '#d8d4e4'); }
+  }
   for (let i = 0; i < 34; i++) { const H = j => thfH(i, j, e.seed), k = (dt - H(1) * 0.09) / e.go; if (k <= 0 || k >= 1.35) continue; const w = (H(2) - 0.5) * (14 + 26 * Math.min(1, k)), x = e.x0 + X * k, y = e.y0 + Y * Math.min(1, k) + w, L = 12 + 22 * H(3); q.globalAlpha = Math.min(1, 4 * k) * clamp((1.35 - k) / 0.35, 0, 1) * 0.95; thfPx(q, x - (X > 0 ? L : 0), y, L, H(4) < 0.35 ? 2 : 1, H(5) < 0.4 ? THF[1] : H(5) < 0.7 ? '#ffffff' : '#d8d4e4'); }
   q.globalAlpha = 1;
 };

@@ -30,7 +30,7 @@ const COACH = {
   // the timing grades, right after (the one fight allowed two lessons)
   grades: { who: 'master', face: 'lesson', title: 'TIMING', after: 'menu', pages: [
     { say: 'Every hit asks for a press. Press Space as the blade lands, not as it winds up.', pic: 'grades' },
-    { say: 'CLEAN: right on time. The most damage, and it earns Focus. GOOD: a little off. MISS: far off, half damage.', pic: 'grades' },
+    { say: 'CLEAN: right on time. The most damage, and in ATTACK it earns Focus. GOOD: a little off. MISS: far off. Half damage, and most sword attacks stop there.', pic: 'grades' },
     { say: 'When an enemy swings, press Space as each of its hits lands. That blocks. A CLEAN block takes no damage.', pic: 'grades' },
   ] },
   // (v0.86.0, plan 34) each of these at the first fight where it matters
@@ -70,7 +70,7 @@ const COACH = {
   ] },
   swap: { who: 'master', face: 'lesson', title: 'THE BENCH', pages: [
     { say: 'Someone is on the bench now. MORE, then SWAP, brings them in.', at: 'menu:more' },
-    'Swap out the one whose turn it is, and the one coming in takes that turn.',
+    'Swap out the one whose turn it is, and the one coming in takes that turn. You always stay in yourself.',
   ] },
   arts: { who: 'master', face: 'impressed', title: 'SKILLS', pages: [
     'There are more moves now than can be carried. At the Gate in town, SKILLS chooses which ones come along.',
@@ -94,7 +94,7 @@ const COACH = {
   ] },
   boons: { who: 'master', face: 'lesson', title: 'BOONS', run: true, pages: [
     'Pick one boon. It lasts until this run ends.',
-    'Each is for the fighter named on the right, or for the whole party.',
+    'The right side says who it is for. Some let you pick who.',
   ] },
   embers: { who: 'master', face: 'lesson', title: 'EMBERS', run: true, pages: [
     'Gold stays on the road. Embers come home with you.',
@@ -118,11 +118,11 @@ const COACH = {
   archer: { who: 'archer', face: 'grin', title: 'HOW SHE FIGHTS', pages: [
     { say: 'My shots say HOLD. Hold Space while I draw. The shot slides along a bar. Let go when it meets its outline.', at: 'menu:skills' },
     { say: 'CLEAN shots build Steady: the diamonds under my HP bar. More Steady, more damage.', at: 'gauge:archer' },
-    { say: 'At full Steady the shot always crits. Then it starts over. A MISS loses all of it.', at: 'gauge:archer' },
+    { say: 'At full Steady, a CLEAN shot always crits. Then it starts over. A MISS loses all of it, and getting hit costs me one.', at: 'gauge:archer' },
   ] },
   healer: { who: 'healer', face: 'smile', title: 'HOW SHE FIGHTS', pages: [
     { say: 'Her skills say SONG. Her bell plays a short rhythm first. Then press Space in the same rhythm, from memory.', at: 'menu:skills' },
-    { say: 'CLEAN answers build Resonance: the diamonds under her HP bar. More Resonance means bigger heals.', at: 'gauge:healer' },
+    { say: 'CLEAN answers build Resonance: the diamonds under her HP bar. More of it means bigger heals, but most of them use some up.', at: 'gauge:healer' },
     { say: 'Keep her on the field when the party is hurt. You can bring her in from the bench with Swap, under More.', at: 'menu:more' },
   ] },
   // (v0.86.0) the user: a tutorial at the area 1 act 1 boss, explaining plating, with the mage going "oh!! let me hit
@@ -139,7 +139,7 @@ const COACH = {
   // (v0.77.0, plan 27) the first time one of the party has Burn 2 in area 2
   burn: { who: 'mage', face: 'worried', title: 'BURN', pages: [
     'Burn stacks up to 3. Each one hurts more at the start of their turn.',
-    'Swap them out to the bench. They come back with no Burn.',
+    'Swap them out to the bench and it goes out. {hero} always stays in, so give him Clearwater.',
   ] },
   // (plan 27 step 6) the Storm Ridge's Static: the first time one of the party has it; the first throw-back after
   static: { who: 'archer', face: 'worried', title: 'STATIC', pages: [
@@ -157,7 +157,7 @@ const COACH = {
   ] },
   // (plan 66, the Storm Drummer) the first drum he lights
   thdDrums: { who: 'archer', face: 'neutral', title: 'FIVE DRUMS', urgent: true, pages: [
-    { say: "He lit a drum. Every hit that gets through lights one, and he hits harder for each.", at: 'foe:drummer' },
+    { say: "He lit a drum. Block an attack CLEAN and he can't light one. He hits harder for each.", at: 'foe:drummer' },
     "When all five are lit he plays Five Thunders on everybody.",
     "A CLEAN block puts a drum out. Break him and they all go out.",
   ] },
@@ -170,7 +170,7 @@ const COACH = {
   rivalTrap: { who: 'duelist', face: 'neutral', title: 'THE TRAP', urgent: true, pages: [
     { say: 'See his free hand? It\'s on the scabbard. That pose is a trap.', at: 'foe:rival' },
     'Your first press has to be CLEAN, or he catches your sword and hits back twice. Get it CLEAN and you go right through him.',
-    'Quick Slash is safest, since it has the fewest presses. Spells don\'t set it off.',
+    'Only the first press matters. Spells don\'t set it off.',
   ] },
   // (plan 67, the Moon Reaper) the first wheat she plants
   mrpWheat: { who: 'archer', face: 'neutral', title: 'WHEAT', urgent: true, pages: [
@@ -230,7 +230,7 @@ const COACH = {
   // that has had its lesson already.
   litBlade: { who: 'archer', face: 'grin', title: 'THE LIT BLADE', urgent: true, pages: [
     { say: 'It dragged that blade on the ground and lit it. Every cut from it burns now.', at: 'foe:ashwalker' },
-    'Water or frost puts it out. Then it has to light it again, and that costs it a turn.',
+    'Water or frost puts it out. Its cuts stop burning until it lights the blade again.',
   ] },
   // (plan 27 step 2) the Ember Smith's hot iron: the first time his hammer glows. His own rule, like the lit blade.
   esHeat: { who: 'mage', face: 'worried', title: 'HOT IRON', urgent: true, pages: [

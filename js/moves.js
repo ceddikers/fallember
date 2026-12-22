@@ -106,7 +106,7 @@ const MOVES = {
   risingEmber: {
     name: 'Rising Ember', who: 'hero', reach: 56, cost: 2, delay: 1.4, kind: 'press', el: 'fire',
     power: 1.1,          // (v0.80.0) it dealt less over time than Blazing Rush (same cost, which also Burns); now a little more
-    hint: 'Deals heavy damage to one enemy in 2 hits.',
+    hint: 'Deals massive damage to one enemy in 2 hits.',
     note: "The second hit delays the enemy's next turn.",
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
@@ -301,7 +301,7 @@ const MOVES = {
     // (v0.15.8, the user: "a set for the build of the lattice and a press to execute") Q A W S burst up
     // together and build the net, a node a key, in a quick run; a second later E comes up alone and drops it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'burst' },
-    hint: 'Deals heavy damage to one enemy.',
+    hint: 'Deals massive damage to one enemy.',
     note: 'Clean keys also break 1 plate off a shelled enemy.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     // (2026-12-13) its four keys 0.28 s apart, not 0.22: the spark had no time to be seen landing

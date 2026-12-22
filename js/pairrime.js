@@ -133,7 +133,7 @@ MOVES.rimeSpiral = (function () {
   const presses = B.filter(b => b.input === 'press').length;
   return {
     name: 'Rime Spiral', who: 'mage', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'frost', hops: true,
-    hint: 'With Simon. Deals massive damage across all enemies. Press each key as it comes up.',
+    hint: 'With Simon. Deals massive damage across all enemies. Press the keys while you both charge up.',
     note: "Adds Marks, then uses them all up: the last hit deals +100% damage for each. It can Freeze every enemy for 1 turn. Once per fight. Uses both full ultimate rings and Simon's turn. Both must be in the front three.",
     qte: { groups: Array.from({ length: presses }, (_, i) => [i]) },
     lead: [[0.14, 'gather', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [RS.pose - 0.25, 'stormUp', 0.14, 'out'], [RS.pose, 'flOpen', 0.04, 'in'], [RS.pose + 0.25, 'flOpen', 0.1], [RS.pose + 0.7, 'ready', 0.25]],

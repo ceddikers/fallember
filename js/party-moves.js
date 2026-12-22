@@ -535,7 +535,7 @@ Object.assign(MOVES, {
   // the fallen stand, the party is mended, and the light breaks over every enemy. It spends her Resonance.
   daybreak: {
     name: 'Daybreak', who: 'healer', ranged: true, cost: 6, delay: 1.4, power: ULT_POWER.healer, kind: 'ult', ult: true, noCut: true, keyed: true, all: true, ultWord: 'TOLL',
-    hint: 'Deals medium damage to every enemy. Heals the whole party and brings back fallen allies. Press each key as the little sun reaches it.',
+    hint: 'Deals heavy damage to every enemy. Heals the whole party and brings back fallen allies. Press each key as the little sun reaches it.',
     note: 'If no key is missed, also cures all curable effects. Uses up all her Resonance.',
     qte: { groups: [[0, 1, 2, 3, 4]], style: 'arc' },
     lead: [[0.14, 'ready', 0.12]],

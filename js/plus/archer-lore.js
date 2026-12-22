@@ -122,7 +122,7 @@ Object.assign(MOVES, {
   snareLine: {
     name: 'Snare Line', who: 'archer', lore: 'roof', ranged: true, cost: 2, delay: 1.1, power: 1.25, kind: 'hold', noCut: true, sn: true,
     hint: 'Deals medium damage to one enemy.',
-    note: 'Pulls a flying or climbing enemy down for 2 turns. If it is already down, delays its next turn.',
+    note: 'Pulls a flying or climbing enemy down for 2 turns. Any other enemy: delays its next turn.',
     lead: [[0.12, 'snWhirl', 0.12], [0.3, 'snWhirl2', 0.1], [0.46, 'snWhirl', 0.1], [0.62, 'snWhirl2', 0.1]],
     blows: [
       { at: 1.45, input: 'hold', wt: 10, str: 2.0, shaft: true, sn: 1, fly: 0.11, ground: 2, wind: -0.64, sfx: 'draw', notch: 0.52,

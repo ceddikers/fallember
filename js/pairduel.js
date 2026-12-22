@@ -74,7 +74,7 @@ const cfTag = k => [
 
 MOVES.crossfire = {
   name: 'Crossfire', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true,
-  hint: 'With Simon. Deals massive damage across all enemies. Press each key as it comes up.',
+  hint: 'With Simon. Deals massive damage across all enemies. Press the keys while you both charge up.',
   note: "Once per fight. Uses both full ultimate rings and Simon's turn. Both must be in the front three.",
   // the keys: in turns, his over him and the hero's over the hero; the tornado; his string; the strike from the air
   qte: { groups: [[0], [1], [2], [3], [4], [5], [6], [7], [8, 9, 10], [11, 12, 13, 14], [15]] },
@@ -909,7 +909,7 @@ const cfTag = k => [
 
 MOVES.crossfire = {
   name: 'Crossfire', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true,
-  hint: 'With Simon. Deals massive damage across all enemies. Press each key as it comes up.',
+  hint: 'With Simon. Deals massive damage across all enemies. Press the keys while you both charge up.',
   note: "Once per fight. Uses both full ultimate rings and Simon's turn. Both must be in the front three.",
   // the keys: in turns, his over him and the hero's over the hero; the tornado; his string; the strike from the air
   qte: { groups: [[0], [1], [2], [3], [4], [5], [6], [7], [8, 9, 10], [11, 12, 13, 14], [15]] },

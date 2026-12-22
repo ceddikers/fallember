@@ -749,7 +749,7 @@ drawParty = function (t, off) {
     if (F.kindle && !u.down && KINDLE[u.kind]) {
       const T = KINDLE[u.kind].tones, kk = clamp((u.kin || 0) / KINDLE_MAX, 0, 1), hot = u.kindled || kk >= 1, KW = w - 50;
       uiBox(x + 36, y + 16, KW, 1, '#2a2030'); if (kk > 0) uiBox(x + 36, y + 16, Math.round(KW * kk), 1, hot && Math.floor(t * 6) % 2 ? T[0] : T[2]);
-      Tips.add(x + 36, y + 14 + (off || 0), KW, 4, u.kindled ? 'Kindled: ' + u.kindled + ' turns left' : 'Kindle ' + Math.floor(kk * 100) + '%', 'Fills as they get hurt, block clean, or see an ally fall. Full: their moves get stronger for three turns.');
+      Tips.add(x + 36, y + 14 + (off || 0), KW, 4, u.kindled ? 'Kindled: ' + u.kindled + ' turns left' : 'Kindle ' + Math.floor(kk * 100) + '%', kindleSays(u.kind));
     }
     // Focus (what the chosen move would spend blinks), then their own gauge
     for (let q = 0; q < FOCUS_MAX; q++) {

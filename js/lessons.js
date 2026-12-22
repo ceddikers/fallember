@@ -50,7 +50,7 @@ const LESSONS = [
     setup: F => { const h = lessonHero(F); h.focus = Math.max(h.focus, F.costOf(MOVES.quickSlash)); },
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'hero' ? (e.act.move.cost && !e.act.move.ult ? 'done' : 'fail') : null },
   { id: 'heat', mood: 'eyeopen', turn: null,
-    say: 'Hit true and don\'t get hit, and the blade warms. That\'s Heat: every cut bites harder. Take a blow and it cools.',
+    say: 'Land them clean and don\'t get hit, and the blade warms. That\'s Heat: every cut bites harder. Take a blow and it cools.',
     goal: 'Build Heat to two embers.', turns: 8,
     judge: F => (lessonHero(F).heat >= 4 ? 'done' : null) },
   { id: 'break', mood: 'lesson', turn: null,

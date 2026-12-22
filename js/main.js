@@ -835,7 +835,7 @@ function drawParty(t, offBot) {
     if (F.kindle && !u.down && KINDLE[u.kind]) {
       const T = KINDLE[u.kind].tones, k = clamp((u.kin || 0) / KINDLE_MAX, 0, 1), hot = u.kindled || k >= 1;
       uiBox(12, y + 7, 131, 2, '#2a2030'); if (k > 0) { const w = Math.round(131 * k); uiBox(12, y + 7, w, 2, T[2]); uiBox(12, y + 7, w, 1, hot && Math.floor(t * 6) % 2 ? T[0] : T[1]); }
-      Tips.add(12, y + 6 + up, 134, 3, u.kindled ? 'Kindled: ' + u.kindled + ' turns left' : 'Kindle ' + Math.floor(k * 100) + '%', 'Fills as they get hurt, block clean, or see an ally fall. Full: their moves get stronger for three turns.');
+      Tips.add(12, y + 6 + up, 134, 3, u.kindled ? 'Kindled: ' + u.kindled + ' turns left' : 'Kindle ' + Math.floor(k * 100) + '%', kindleSays(u.kind));
     }
     // their own Focus, under their health (what the highlighted choice would spend blinks, on their row)
     for (let k = 0; k < FOCUS_MAX; k++) {
@@ -1444,7 +1444,7 @@ const Menu = {
   itemSays(id, u) {
     const I = POUCH[id];
     if (I.raise) return 'back up with ' + Math.max(1, Math.round(u.hpMax * I.raise)) + ' HP';
-    if (I.heal) { const n = Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * I.heal)); return n ? 'heals ' + n : 'Already at full HP'; }
+    if (I.heal) { const n = Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * I.heal)); const fo = I.focus ? Math.min(FOCUS_MAX - u.focus, I.focus) : 0; return [n ? 'heals ' + n : '', fo > 0 ? '+' + fo + ' Focus' : ''].filter(Boolean).join(', ') || 'Already at full HP'; }
     if (I.focus) { const n = Math.min(FOCUS_MAX - u.focus, I.focus); return n ? '+' + n + ' Focus' : 'Focus already full'; }
     if (I.unburn) return App.F.living('hero').some(h => h.place || (h.fx && h.fx.burn)) ? 'puts the fire out for everyone' : 'nothing is burning';
     if (I.unstatic) return u.static ? '-' + u.static + ' Static, +' + Math.min(FOCUS_MAX - u.focus, u.static) + ' Focus' : 'no Static on them';
@@ -1564,10 +1564,10 @@ const Menu = {
     if (u.bare && m.markBuild) return 'Unmasked: no new Marks right now';
     if (c.id !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return 'Silenced: no spells or songs right now';
     if (c.id !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return 'Smothered: no fire skills right now';
-    if (m.resCost && u.chime < App.F.resOf(m, u)) return `Needs ${App.F.resOf(m, u)} Resonance (you have ${u.chime}). Her songs build it`;
+    if (m.resCost && u.chime < App.F.resOf(m, u)) return `Needs ${App.F.resOf(m, u)} Resonance (you have ${u.chime}). Her attack and songs build it`;
     if (m.ult && App.F.odOn) return 'Not ready: its ring is at ' + Math.floor(u.od) + '%. ' + OD_MODES[u.odMode].name + ': ' + OD_MODES[u.odMode].short;          // (v0.62.0)
     const cost = App.F.costOf(m);
-    if (cost > u.focus) return `Needs ${cost} Focus (you have ${u.focus}). Clean presses and clean blocks earn it`;
+    if (cost > u.focus) return `Needs ${cost} Focus (you have ${u.focus}). Clean presses in Attack and clean blocks earn it`;
     return null;
   },
   // (v0.85.1) the row just chosen: a white flash over it, pushed a few pixels forward, its frame opening out, gone in 0.16 s
@@ -1715,6 +1715,7 @@ const Menu = {
   },
   prompt() {
     if (this.mode === 'analyze') return 'Arrows or mouse: look at another enemy  ·  Shift: back';
+    { const pm = this.mode === 'target' && this.pick && this.pick.move; if (pm && (pm.all || pm.party)) return 'Space or click: ' + (this.casting() ? 'cast' : 'go') + '  ·  Shift: back'; }          // (2026-12-23: it lands on all of them, nobody to choose)
     if (this.mode === 'target') return this.casting() ? 'Arrows or mouse: choose a target  ·  Space or click: cast  ·  Shift: back'
       : 'Arrows or mouse: choose a target  ·  Space or click: go  ·  Shift: back';
     const c = this.cur();
@@ -1735,11 +1736,11 @@ const Menu = {
     if (this.mode === 'skills' || this.mode === 'lore') return c.move ? c.move.hint : c.id === 'back' && this.mode === 'lore' ? 'Back to her skills' : 'Back to the commands';
     if (c.id === 'lore') return 'Lore: moves she learned by watching monsters. Study one, then watch what it does';
     if (c.id === 'attack' && c.move.hint) return 'Attack: ' + c.move.hint;
-    if (c.id === 'ult') return this.can(c) ? 'Ultimate: ' + c.move.hint : (App.F.odOn ? 'Ultimate: ' + this.whyNot(c) : `Ultimate: needs ${c.move.cost} Focus. Clean presses and clean blocks earn it`);
+    if (c.id === 'ult') return this.can(c) ? 'Ultimate: ' + c.move.hint : (App.F.odOn ? 'Ultimate: ' + this.whyNot(c) : `Ultimate: needs ${c.move.cost} Focus. Clean presses in Attack and clean blocks earn it`);
     if (c.id === 'analyze') return 'Analyze: look an enemy over (its stats, good and bad effects). It costs no turn';
     if (c.id === 'auto') return 'Auto: the party picks its own moves. You still press. Tab stops it';
-    return c.id === 'brace' ? 'Brace: take less damage until your next turn, and gain Focus' : c.id === 'skills' ? 'Skills spend Focus. Clean presses and clean blocks earn it'
-      : 'Attack: hits one enemy 3 times. Clean presses earn Focus';
+    return c.id === 'brace' ? 'Brace: take less damage until your next turn, and gain Focus' : c.id === 'skills' ? 'Skills spend Focus. Clean presses in Attack and clean blocks earn it'
+      : 'Attack: hits one enemy 3 times, 4 if every press is clean. Clean presses earn Focus';
   },
   // What the chosen move would do to the aimed enemy with every press clean and no crits: the least and
   // the most (v0.8.3: every blow has a small spread), from the engine's own sum, so Plate is counted.
@@ -1844,7 +1845,7 @@ const Menu = {
       if (rc) {
         const cx = b.x + b.w - 60 - (rc > 4 ? (rc - 4) * 9 : 0) + dx;
         for (let k = 0; k < rc; k++) focusPip(cx + k * 9, y + 3, ok ? (lit && Math.floor(t * 8 - k) % 8 === 0 ? '#fff6dc' : '#ffd27a') : '#5a5060');
-        Tips.add(cx - 3, y + 1, rc * 9 + 2, 12, 'FOCUS: ' + rc, ok ? 'What it costs. ' + GLOSS.focus.short : 'Not enough Focus yet. Clean presses earn it.', 'focus');
+        Tips.add(cx - 3, y + 1, rc * 9 + 2, 12, 'FOCUS: ' + rc, ok ? 'What it costs. ' + GLOSS.focus.short : 'Not enough Focus yet. Clean presses in Attack earn it.', 'focus');
         // the kind of press, or what is missing when it can't be afforded (in red: red means "can't")
         const tag = r.move.string ? 'KEYS' : r.move.sweep ? 'SWEEP' : r.move.kind.toUpperCase();
         uiText(ok ? tag : `NEED ${rc}`, cx - 6, y + 10, { color: ok ? '#c8a080' : '#e8503a', align: 'right' });
@@ -1884,7 +1885,7 @@ const Menu = {
         } else {
         const rc = App.F.costOf(r.move), x0 = cx + cw - 8 - (rc - 1) * 8;
         for (let q = 0; q < rc; q++) focusPip(x0 + q * 8, cy + 5, ok ? (lit && Math.floor(t * 8 - q) % 8 === 0 ? '#fff6dc' : '#ffd27a') : q < (u ? u.focus : 0) ? '#a88a5a' : '#5a5060');
-        Tips.add(x0 - 3, cy + 2, rc * 8 + 2, 12, 'FOCUS: ' + rc, ok ? 'What it costs. ' + GLOSS.focus.short : 'Not enough Focus yet. Clean presses earn it.', 'focus');
+        Tips.add(x0 - 3, cy + 2, rc * 8 + 2, 12, 'FOCUS: ' + rc, ok ? 'What it costs. ' + GLOSS.focus.short : 'Not enough Focus yet. Clean presses in Attack earn it.', 'focus');
         }
       }
       if (r.id === 'attack' && r.move) { const sc = speedClass(r.move.delay); uiSpeed(cx + cw - 14, cy + 5, sc.n); Tips.add(cx + cw - 18, cy + 2, 16, 12, 'SPEED: ' + sc.name, GLOSS.speed.short, 'speed'); }
@@ -1948,10 +1949,11 @@ const Menu = {
       uiBar(X + 62, Y + 36, 50, 2, u.broken ? 1 : u.stag / u.stagMax, HY.hot[2]);
     }
     const fin = (m.blows || [])[(m.blows || []).length - 1] || {};
-    uiText(m.pouch ? this.itemSays(m.pouch, u) : fin.quicken ? 'Haste: 2 turns if clean' : fin.ward ? `wards ${dmg}-${most} each` : dmg ? (m.ally ? `heals ${dmg}-${most}` : `clean ${dmg}-${most}` + (m.all ? ' each' : '')) : m.ally ? 'already whole' : '', R, Y + 41, { color: HY.gold, align: 'right' });
+    const range = dmg === most ? String(dmg) : dmg + '-' + most, each = m.all || m.party || (m.blows || []).some(q => q.healParty || q.ward) ? ' each' : '', heals = (m.blows || []).some(q => q.heal || q.healParty);          // (2026-12-23: said for what it is, js/foresee.js; every heal, ward and blessing used to say 'already whole')
+    uiText(m.pouch ? this.itemSays(m.pouch, u) : fin.ward ? `wards ${range} each` : m.ally || m.party ? (heals ? (dmg ? `heals ${range}` + each : 'Already at full HP') : foreseeGift(m, u)) : dmg ? (u.side === 'enemy' && dmg >= u.hp ? 'beats it if clean' : `clean ${range}` + each) : '', R, Y + 41, { color: HY.gold, align: 'right' });
     // a spell's element against it: learned by trying, '?' until then
     if (m.el && u.side === 'enemy') {
-      const k = Bank.affOf(u.kind, m.el, F), word = k === 'weak' ? 'WEAK TO ' + m.el.toUpperCase() : k === 'resist' ? 'RESISTS ' + m.el.toUpperCase() : k === 'normal' ? m.el.toUpperCase() + ': NO EFFECT' : m.el.toUpperCase() + ': ?';
+      const k = Bank.affOf(u.kind, m.el, F), word = k === 'weak' ? 'WEAK TO ' + m.el.toUpperCase() : k === 'resist' ? 'RESISTS ' + m.el.toUpperCase() : k === 'normal' ? m.el.toUpperCase() + ': NORMAL DAMAGE' : m.el.toUpperCase() + ': ?';
       uiText(word, X + 16, Y + (plate ? 65 : 53), { color: k === 'weak' ? '#ff9a6a' : k === 'resist' ? '#9a98ae' : HY.dim });
     }
     // Plate: what it takes off, and that a break knocks it loose

@@ -29,7 +29,7 @@ Object.assign(MOVES, {
   lullaby: {
     name: 'Lullaby', who: 'healer', ranged: true, cost: 2, delay: 1, kind: 'song', noCut: true, all: true,
     hint: 'Puts every enemy to Sleep for 2 turns if every note is clean.',
-    note: 'If no note is missed, only the target sleeps. Clean notes add Resonance.',
+    note: 'If a note is only good, just the nearest enemy sleeps. Clean notes add Resonance.',
     song: { start: 0.5, rest: 0.7, pats: [[0, 0.6, 1.2], [0, 0.4, 1.2], [0, 0.8, 1.2]], notes: [[69, 66, 62], [62, 66, 69], [66, 69, 62]], callKeys: HPL_LULL_CALL },
     lead: [[0.14, 'lulReady', 0.12]],
     blows: [

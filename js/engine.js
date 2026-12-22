@@ -1239,7 +1239,7 @@ const OD_MODES = {
   slayer:    { name: 'Slayer',    short: 'Fills when they finish off an enemy.' },
   ally:      { name: 'Ally',      short: 'Fills a little every turn they get.' },
   echo:      { name: 'Echo',      short: 'Fills when she uses an Echo, and when she casts with every key in time.' },
-  tactician: { name: 'Tactician', short: 'Fills when they put a bad effect on an enemy, or push its turn back.' },
+  tactician: { name: 'Tactician', short: 'Fills when they put a bad effect on an enemy, push its turn back, or break its plates.' },
   dancer:    { name: 'Dancer',    short: 'Fills when they dodge an attack in time (Shift).' },
   finisher:  { name: 'Finisher',  short: 'Fills for every Mark a finisher uses up. Golden Marks fill it twice as much.' },
   daredevil: { name: 'Daredevil', short: 'Fills a lot on each turn they start under half HP.' },
@@ -1291,7 +1291,7 @@ function fightOdLand(F, a, b, o) {
     if (o.reaped) fightOd(F, u, 'finisher', G.mark * (o.reaped + (o.reapedGold || 0)), o.reaped);
     if (o.bled) fightOd(F, u, 'tactician', G.status);
     if (o.exposed) fightOd(F, u, 'tactician', G.status);
-    if (o.tempo && o.tempo.kind === 'freeze') fightOd(F, u, 'tactician', G.status);
+    if (o.tempo && o.tempo.unit && o.tempo.unit.side === 'enemy' && ['freeze', 'push', 'slow'].includes(o.tempo.kind)) fightOd(F, u, 'tactician', G.status);
     if (o.sunder > 0) fightOd(F, u, 'tactician', G.status / 2 * o.sunder, o.sunder);
     const healed = (o.heal > 0 && a.target.side === 'hero' ? [{ unit: a.target, heal: o.heal }] : []).concat(o.heals || []);
     for (const h of healed) if (h.heal > 0) fightOd(F, u, 'healer', Math.min(G.healCap, h.heal / h.unit.hpMax * G.heal));
@@ -1320,6 +1320,8 @@ const KINDLE = {
   duelist: { mark: 1, tones: ['#ffffff', '#e2ccff', '#9a58f0'], says: 'Ah. There it is.' },
   healer:  { party: true, tones: ['#ffffff', '#ffe9a8', '#e89a28'], says: 'Everyone, behind me.' },
 };
+const KINDLE_SAYS = { hero: 'he hits 30% harder and his clean hits Burn', mage: 'she hits 25% harder and her spells cost no Focus', archer: 'her arrows also hit every other enemy for half', duelist: 'he leaves 1 extra Mark', healer: 'Mending Light heals everyone' };
+const kindleSays = k => 'Fills as they get hurt, block clean, or see an ally fall. When it is full, ' + (KINDLE_SAYS[k] || 'they get stronger') + ' for three turns.';
 const fightKin = u => (u.kindled && KINDLE[u.kind]) || null;
 function fightKindleGain(F, u, n) {
   if (!F.kindle || u.side !== 'hero' || u.down || u.kindled || !(n > 0)) return;

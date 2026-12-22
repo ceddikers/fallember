@@ -148,7 +148,7 @@ function anyRows(UI) {
   return anyWho(s).map((k, i) => {
     const has = !bp && s.boons.includes(id + '@' + k), nc = bp ? bpCands(s, k).length : 0, ok = bp ? nc > 0 : !has;
     const holds = s.boons.filter((e, j) => (boonWho(e) === k || BOONS[boonId(e)] && BOONS[boonId(e)].who === k) && s.boons.indexOf(e) === j);
-    return { label: KITS[k].name, face: k, ok, holds, sub: bp ? (nc ? `Can copy ${nc} boon${nc > 1 ? 's' : ''}` : 'Nothing to copy') : has ? 'Has it already' : anySub(s, id, k, P[i]),
+    return { label: KITS[k].name, face: k, ok, holds, sub: bp ? (nc ? `Can copy ${nc} boon${nc > 1 ? 's' : ''}` : 'Nothing to copy') : has ? 'Has it already' : [anySub(s, id, k, P[i]), typeof BoonFit !== 'undefined' ? BoonFit.sub(id, k, holds) : ''].filter(Boolean).join('   '),
       act: () => { if (!ok) return UI.no(bp ? 'Nothing to copy' : 'Has it already'); if (bp) { R.copyFor = k; UI.sel = 0; Sfx.play('ui'); return; } R.whoFor = null; R.taken(id + '@' + k); } };
   }).concat([back(() => { R.whoFor = null; })]);
 }

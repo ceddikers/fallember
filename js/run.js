@@ -1440,6 +1440,7 @@ const RunUI = {
       uiText(tag, x + w - 14 - (r.price ? 0 : fx0), ry + 11, { color: who || B.pair ? (on ? HY.gold : CREAM) : B.tier === 2 ? '#ff9a4a' : HY.body, align: 'right' });
       const bw = w - 46 - (r.price ? 76 : 16) - fx0, ty = y + at(x + 46 + boonWordsW(bt, bw) / 2);
       nameAt(ty);
+      if (!r.held && typeof BoonFit !== 'undefined') { const nw = uiTextW(boonNameOf(r.boon, own + 1)), tx1 = x + w - 14 - (r.price ? 0 : fx0) - uiTextW(tag); BoonFit.draw(r, x + 46 + nw + 10, ty + 11, tx1 - (x + 46 + nw + 10) - 8, on); }          // (2026-12-23) what it goes with, of those held
       boonWords(bt, x + 46, ty + 22, bw, on);
       faces.forEach((k, j) => boonFace(k, fX + j * 22, ry + (r.price ? 14 : 15), on, ps, UIA.now()));
       if (own && mx <= 1) uiText('owned', x + w - 14, ry + 33, { color: HY.dim, align: 'right' });

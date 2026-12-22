@@ -2,259 +2,44 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0b0809">
 <title>Three Pots (beta)</title>
 <!-- THREE POTS, a beta to try the rules (2026-12-21). The Dealer's card game, drawn with the interface kit (docs/ui-kit.md, tools/proto/kit.js).
-     Stands alone: nothing here is wired into the game. The rules and the screens are in threepots.js. -->
+     Stands alone: nothing here is wired into the game.
+     threepots.js the rules · threepots-costs.js what each card costs, written by threepots-lab.js · threepots-brain.js how the people in town think · threepots-plans.js building a deck · threepots-ui.js the stage and the pieces · threepots-match.js a match · threepots-menus.js everything else, and the start.
+     (2026-12-22: it used to load the whole game, 23 MB, for sixteen names and the Dealer's body. Those are kept here now, and it loads what it uses.) -->
 <style>
-  html, body { margin: 0; height: 100%; background: #05040a; overflow: hidden; }
-  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; image-rendering: pixelated; outline: none; }
-  #err { position: fixed; left: 0; top: 0; color: #ff8a7a; background: #000; margin: 0; padding: 4px; font-size: 12px; z-index: 9; }
+  html, body { margin: 0; height: 100%; background: #0b0809; overflow: hidden; overscroll-behavior: none; }
+  canvas { display: block; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #err { position: fixed; left: 0; top: 0; color: #ff8a7a; background: #000; margin: 0; padding: 4px; font-size: 12px; z-index: 9; white-space: pre-wrap; }
 </style>
-<script>window.addEventListener('error', e => { if (!/\/tools\//.test(e.filename || '')) { console.warn('not this page\'s own file:', e.message, e.filename, e.lineno); return; } const p = document.createElement('pre'); p.id = 'err'; p.textContent = 'ERROR ' + (e.message || '') + ' ' + (e.filename || '') + ':' + (e.lineno || ''); document.documentElement.appendChild(p); });</script>
+<script>window.addEventListener('error', e => { if (!e.message) return; const p = document.createElement('pre'); p.id = 'err'; p.textContent = 'ERROR ' + e.message + ' ' + (e.filename || '').split('/').pop() + ':' + e.lineno; document.body.appendChild(p); });</script>
 </head>
 <body>
-<canvas id="game" width="1280" height="720" tabindex="0" aria-label="Three Pots"></canvas>
+<canvas id="game" tabindex="0" aria-label="Three Pots, a card game"></canvas>
+<div id="say" aria-live="polite"></div>
 <script src="../js/core.js"></script>
 <script src="../js/pix.js"></script>
-<script src="../js/gc/hunter.js"></script>
-<script src="../js/lens.js"></script>
 <script src="../js/names.js"></script>
 <script src="../js/ui.js"></script>
-<script src="../js/portraits-data.js"></script>
-<script src="../js/logo-data.js"></script>
-<script src="../js/cutscenes-data.js"></script>
-<script src="../js/portraits.js"></script>
-<script src="../js/title.js"></script>
-<script src="../js/cutscene.js"></script>
 <script src="../js/sfx.js"></script>
 <script src="../js/score.js"></script>
 <script src="../js/songs/house.js"></script>
 <script src="../js/songs/epic.js"></script>
-<script src="../js/songs/cards.js"></script>
-<script src="../js/music.js"></script>
-<script src="../js/chimes.js"></script>
-<script src="../js/stage.js"></script>
-<script src="../js/fieldlight.js"></script>
-<script src="../js/fields.js"></script>
-<script src="../js/fields2.js"></script>
-<script src="../js/fields-lit.js"></script>
-<script src="../js/fields-anim.js"></script>
-<script src="../js/fields-lit-a.js"></script>
-<script src="../js/fields-lit-b.js"></script>
-<script src="../js/fields-ring.js"></script>
-<script src="../js/fields-ridge.js"></script>
-<script src="../js/fields-nest.js"></script>
-<script src="../js/fields-hills.js"></script>
-<script src="../js/fx.js"></script>
-<script src="../js/skillfx.js"></script>
-<script src="../js/camp.js"></script>
-<script src="../js/camp-lit.js"></script>
-<script src="../js/engine.js"></script>
-<script src="../js/moves.js"></script>
-<script src="../js/items.js"></script>
-<script src="../js/slots.js"></script>
-<script src="../js/lessons.js"></script>
-<script src="../js/coach.js"></script>
-<script src="../js/gear.js"></script>
-<script src="../js/weapons.js"></script>
-<script src="../js/run.js"></script>
-<script src="../js/stophub.js"></script>
-<script src="../js/acts.js"></script>
-<script src="../js/roadevents.js"></script>
-<script src="../js/runmap.js"></script>
-<script src="../js/boonicons.js"></script>
-<script src="../js/sigboons.js"></script>
-<script src="../js/town.js"></script>
-<script src="../js/destfoes.js"></script>
-<script src="../js/street.js"></script>
-<script src="../js/street-lit.js"></script>
-<script src="../js/homefall.js"></script>
-<script src="../js/keepers.js"></script>
-<script src="../js/puppet.js"></script>
-<script src="../js/hero.js"></script>
-<script src="../js/hero-gc.js"></script>
-<script src="../js/mage.js"></script>
-<script src="../js/magefx.js"></script>
-<script src="../js/cast.js"></script>
-<script src="../js/duelist.js"></script>
-<script src="../js/archer.js"></script>
-<script src="../js/healer.js"></script>
-<script src="../js/partyfx.js"></script>
-<script src="../js/victory.js"></script>
-<script src="../js/golem.js"></script>
-<script src="../js/tusker.js"></script>
-<script src="../js/duskwing.js"></script>
-<script src="../js/monsters-gc.js"></script>
-<script src="../js/wyvern.js"></script>
-<script src="../js/nums.js"></script>
-<script src="../js/shellbeast-moves.js"></script>
-<script src="../js/shellbeast.js"></script>
-<script src="../js/party-moves.js"></script>
-<script src="../js/auto.js"></script>
-<script src="../js/arts.js"></script>
-<script src="../js/levels.js"></script>
-<script src="../js/plus/hero.js"></script>
-<script src="../js/plus/mage.js"></script>
-<script src="../js/plus/duelist.js"></script>
-<script src="../js/plus/archer.js"></script>
-<script src="../js/plus/archer-lore.js"></script>
-<script src="../js/plus/healer.js"></script>
-<script src="../js/vfxgen.js"></script>
-<script src="../js/animgen.js"></script>
-<script src="../js/plus/hero2.js"></script>
-<script src="../js/view.js"></script>
-<script src="../js/glossary.js"></script>
-<script src="../js/sigfx.js"></script>
-<script src="../js/campscene.js"></script>
-<script src="../js/campnight.js"></script>
-<script src="../js/crossroads.js"></script>
-<script src="../js/camptalk.js"></script>
-<script src="../js/ember.js"></script>
-<script src="../js/stranger.js"></script>
-<script src="../js/act2.js"></script>
-<script src="../js/foes/shellback-moves.js"></script>
-<script src="../js/foes/shellback.js"></script>
-<script src="../js/foes/rockjaw-moves.js"></script>
-<script src="../js/foes/rockjaw.js"></script>
-<script src="../js/foes/stag-moves.js"></script>
-<script src="../js/foes/stag.js"></script>
-<script src="../js/foes/stag2-moves.js"></script>
-<script src="../js/foes/stag2-fx.js"></script>
-<script src="../js/foes/fogfang-moves.js"></script>
-<script src="../js/foes/fogfang.js"></script>
-<script src="../js/foes/stalker-moves.js"></script>
-<script src="../js/foes/stalker.js"></script>
-<script src="../js/foes/moth-moves.js"></script>
-<script src="../js/foes/moth.js"></script>
-<script src="../js/foes/crawler-moves.js"></script>
-<script src="../js/foes/crawler.js"></script>
-<script src="../js/foes/jackal-moves.js"></script>
-<script src="../js/foes/jackal.js"></script>
-<script src="../js/foes/jackal2-moves.js"></script>
-<script src="../js/foes/jackal2-fx.js"></script>
-<script src="../js/foes/beetle-moves.js"></script>
-<script src="../js/foes/beetle.js"></script>
-<script src="../js/foes/beetle2-moves.js"></script>
-<script src="../js/foes/beetle2-fx.js"></script>
-<script src="../js/foes/ashwalker-moves.js"></script>
-<script src="../js/foes/ashwalker.js"></script>
-<script src="../js/foes/smith-moves.js"></script>
-<script src="../js/foes/smith.js"></script>
-<script src="../js/foes/smith-fx.js"></script>
-<script src="../js/foes/rodbearer-moves.js"></script>
-<script src="../js/foes/rodbearer.js"></script>
-<script src="../js/foes/pilgrim-moves.js"></script>
-<script src="../js/foes/gleaner-moves.js"></script>
-<script src="../js/foes/gleaner.js"></script>
-<script src="../js/foes/dancer-moves.js"></script>
-<script src="../js/foes/dancer.js"></script>
-<script src="../js/foes/kite-moves.js"></script>
-<script src="../js/foes/kite.js"></script>
-<script src="../js/foes/ram-moves.js"></script>
-<script src="../js/foes/ram.js"></script>
-<script src="../js/foes/whelp-moves.js"></script>
-<script src="../js/foes/whelp.js"></script>
-<script src="../js/foes/bearer-moves.js"></script>
-<script src="../js/foes/bearer.js"></script>
-<script src="../js/foes/roof-moves.js"></script>
-<script src="../js/foes/roof.js"></script>
-<script src="../js/foes/learn-moves.js"></script>
-<script src="../js/foes/learn.js"></script>
-<script src="../js/foes/warden-moves.js"></script>
-<script src="../js/foes/warden.js"></script>
-<script src="../js/foes/warden2-moves.js"></script>
-<script src="../js/foes/warden2-fx.js"></script>
-<script src="../js/foes/stranger-moves.js"></script>
-<script src="../js/foes/stranger.js"></script>
-<script src="../js/foes/stranger2-moves.js"></script>
-<script src="../js/foes/stranger2-fx.js"></script>
-<script src="../js/foes/stranger2-epic.js"></script>
-<script src="../js/foes/more-moves.js"></script>
-<script src="../js/foes/more.js"></script>
-<script src="../js/foes/hunter-moves.js"></script>
-<script src="../js/foes/hunter.js"></script>
-<script src="../js/foes/rival-moves.js"></script>
-<script src="../js/foes/rival.js"></script>
-<script src="../js/foes/rival2-moves.js"></script>
-<script src="../js/foes/rival2-fx.js"></script>
-<script src="../js/rival2-story.js"></script>
-<script src="../js/foes/sable-moves.js"></script>
-<script src="../js/foes/sable.js"></script>
-<script src="../js/foes/sable-fx.js"></script>
-<script src="../js/foes/bearer2-moves.js"></script>
-<script src="../js/foes/bearer2-fx.js"></script>
-<script src="../js/foes/sb2-moves.js"></script>
-<script src="../js/foes/sb2-fx.js"></script>
-<script src="../js/foes/sackhead-moves.js"></script>
-<script src="../js/foes/sackhead.js"></script>
-<script src="../js/foes/quarryox-moves.js"></script>
-<script src="../js/foes/quarryox.js"></script>
-<script src="../js/foes/miller-moves.js"></script>
-<script src="../js/foes/miller.js"></script>
-<script src="../js/foes/ogre-moves.js"></script>
-<script src="../js/foes/ogre.js"></script>
-<script src="../js/foes/volley-moves.js"></script>
-<script src="../js/foes/volley.js"></script>
-<script src="../js/foes/nest-body.js"></script>
-<script src="../js/foes/nest-moves.js"></script>
-<script src="../js/foes/nest.js"></script>
-<script src="../js/foes/tuskdirt-moves.js"></script>
-<script src="../js/foes/tuskdirt.js"></script>
-<script src="../js/foes/tgrudge-moves.js"></script>
-<script src="../js/foes/tgrudge-fx.js"></script>
-<script src="../js/foes/rockjaw2-moves.js"></script>
-<script src="../js/foes/rockjaw2-fx.js"></script>
-<script src="../js/foes/quarryox2-moves.js"></script>
-<script src="../js/foes/quarryox2-fx.js"></script>
-<script src="../js/foes/stalker2-moves.js"></script>
-<script src="../js/foes/stalker2-fx.js"></script>
-<script src="../js/foes/crawler2-moves.js"></script>
-<script src="../js/foes/crawler2-fx.js"></script>
-<script src="../js/foes/moth2-moves.js"></script>
-<script src="../js/foes/moth2-fx.js"></script>
-<script src="../js/foes/foepair-moves.js"></script>
-<script src="../js/foes/foepair-fx.js"></script>
-<script src="../js/foes/quickscale-moves.js"></script>
-<script src="../js/foes/quickscale.js"></script>
-<script src="../js/foes/quickscale-fx.js"></script>
-<script src="../js/foes/whelp2-moves.js"></script>
-<script src="../js/foes/whelp2-fx.js"></script>
-<script src="../js/foes/whelp-brand.js"></script>
-<script src="../js/foes/ram2-moves.js"></script>
-<script src="../js/foes/ram2-fx.js"></script>
-<script src="../js/foes/kite2-moves.js"></script>
-<script src="../js/foes/kite2-fx.js"></script>
-<script src="../js/foes/acts-foes.js"></script>
-<script src="../js/burnplace.js"></script>
-<script src="../js/area2.js"></script>
-<script src="../js/area2-events.js"></script>
-<script src="../js/area2-events2.js"></script>
-<script src="../js/bonds.js"></script>
-<script src="../js/foetells.js"></script>
-<script src="../js/nest-story.js"></script>
-<script src="../js/main.js"></script>
-<script src="../js/pairmoves.js"></script>
-<script src="../js/pairduel.js"></script>
-<script src="../js/pairarcher.js"></script>
-<script src="../js/pairhealer.js"></script>
-<script src="../js/pairstep.js"></script>
-<script src="../js/pairrime.js"></script>
-<script src="../js/pairnight.js"></script>
-<script src="../js/pairthunder.js"></script>
-<script src="../js/pairbell.js"></script>
-<script src="../js/pairtide.js"></script>
-<script src="../js/pairfields.js"></script>
-<script src="../js/pairfields2.js"></script>
-<script src="../js/pairscene.js"></script>
-<script src="../js/paircharge.js"></script>
-<script src="../js/boons37.js"></script>
-<script src="../js/boons-ash.js"></script>
-<script src="../js/boonpop.js"></script>
-<script src="../js/foes/dealer.js"></script><script src="../js/foes/coldswords.js"></script><script src="../js/foes/stranger3-moves.js"></script><script src="../js/foes/stranger3-fx.js"></script>
-<script src="proto/kit.js"></script>
-<script src="cardart.js?v=13"></script>
-<script src="cardart-elites.js?v=10"></script>
-<script src="cardframe.js?v=10"></script>
-<script src="threepots.js?v=46"></script>
+<script src="../js/songs/cards.js?v=3"></script>
+<script src="proto/kit.js?v=2"></script>
+<script src="dealer-pic.js"></script>
+<script src="cardpics/index.js?v=2"></script>
+<script src="cardframe.js?v=30"></script>
+<script src="cardface.js?v=31"></script>
+<script src="threepots-costs.js?v=2"></script>
+<script src="threepots.js?v=98"></script>
+<script src="threepots-brain.js?v=3"></script>
+<script src="threepots-plans.js?v=4"></script>
+<script src="threepots-ui.js?v=5"></script>
+<script src="threepots-match.js?v=9"></script>
+<script src="threepots-menus.js?v=12"></script>
 </body>
 </html>

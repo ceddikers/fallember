@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Three Pots: the paintings</title>
+<!-- Every painting made with tools/cardpaint.js, at both of its sizes. ?ids=b3,c3 shows only those; ?n=4 sets the scale. -->
+<style>body{margin:0;background:#1b1516;color:#f4e6cc;font:13px system-ui}main{display:flex;flex-wrap:wrap;gap:14px;padding:14px}figure{margin:0}canvas{image-rendering:pixelated;display:block}</style></head>
+<body><main></main><script src="cardpaint.js?v=22"></script><script src="cardpaint-set.js?v=22"></script><script src="cardpaint-set2.js?v=22"></script><script src="cardpaint-set3.js?v=22"></script><script src="cardpaint-set4.js?v=22"></script>
+<script src="cardpaint-sp1.js?v=1"></script>
+<script src="cardpaint-sp2.js?v=1"></script>
+<script src="cardpaint-sp3.js?v=1"></script>
+<script src="cardpaint-sp4.js?v=1"></script>
+<script src="cardpaint-new1.js?v=1"></script>
+<script src="cardpaint-new2.js?v=1"></script>
+<script>
+const Q = new URLSearchParams(location.search), n = +(Q.get('n') || 3), ids = Q.get('ids') ? Q.get('ids').split(',') : Object.keys(CardPaint.SCENES);
+for (const id of ids) { const t = performance.now(), A = CardPaint.large(id), t2 = performance.now(), B = CardPaint.little(id, 40, 52), t3 = performance.now(), { MX, MT, UW } = CardPaint, c = document.createElement('canvas'); c.width = UW + MX * 2 + 48; c.height = MT + 140; c.style.width = c.width * n + 'px';
+  const g = c.getContext('2d'); g.fillStyle = '#123622'; g.fillRect(0, 0, c.width, c.height); g.drawImage(A.art, MX, MT); if (A.over) g.drawImage(A.over, 0, 0); g.drawImage(B, UW + MX * 2 + 2, MT);
+  const f = document.createElement('figure'); f.append(c, id + '  ' + Math.round(t2 - t) + ' ms, ' + Math.round(t3 - t2) + ' ms'); document.querySelector('main').append(f); }
+document.title = 'ready';
+</script></body></html>

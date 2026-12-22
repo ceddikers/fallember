@@ -1,0 +1,187 @@
+'use strict';
+// THE CARD ITSELF (2026-12-22): the edge, the number's socket, the panel under the picture, the back. The pictures are cardpaint.js's.
+//   the picture is the card        it runs from edge to edge, behind the name; there is no window and no paper box
+//   one big number                 in a socket that breaks the corner; nothing else at the top competes with it
+//   the suit has a shape           Blade is cut on the slant, Cup is a coin, Leaf is a leaf, Stone is a cut block. The socket, the mark and the
+//                                  corners of the card all take it, so a suit reads without its colour
+//   coal under the words           cream on coal, like every other panel in the game (docs/ui-kit.md)
+const CardFace = (() => {
+  const W = 136, H = 192, CW = 44, CH = 56, AW = 128, AH = 184, MG = 5;          // (MG: the room round the little card for its socket)
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), css = q => `rgb(${q[0]},${q[1]},${q[2]})`, mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
+  const INK = rgb('#0b0809'), COAL = ['#0f0b0c', '#171112', '#211819', '#31241f'].map(rgb);
+  const METAL = {          // (dark to light)
+    blade: ['#3a0e0c', '#7a2014', '#b83a1c', '#e8683a', '#ffc09a'], cup: ['#4a240a', '#96581a', '#d8922a', '#ffc862', '#fff4c8'],
+    leaf: ['#0c2618', '#1e5234', '#348456', '#62b880', '#c8f0c0'], stone: ['#25222a', '#4a464e', '#7a747a', '#aca6a4', '#ece6da'] };
+  for (const k in METAL) METAL[k] = METAL[k].map(rgb);
+
+  // (2026-12-22, the user: "more smooth design". The card is drawn at DD dots to a unit now, twice as fine as the interface round it, and every edge is
+  // worked out DD times finer still and brought down, so nothing on it is stepped or speckled. threepots.js gives the stage the dots to show it.)
+  // (Then the same day, "make it ... responsive": DD follows the screen, 2 to 4 dots to a unit, so a card is as sharp as the glass it is on. dots(n) sets it
+  // and lets go of everything made for the old size.)
+  let DD = 2, Q = 3;
+  const kept = [], store = () => { const o = {}; kept.push(o); return o; };          // (everything made once and kept, so dots() can empty it)
+  function dots(n) { n = Math.max(2, Math.min(4, n)); if (n === DD) return; DD = n; Q = n > 2 ? 2 : 3; for (const o of kept) for (const k in o) delete o[k]; }
+  const bring = (px, w, h) => {          // (px: [r, g, b, a] at w*Q x h*Q -> a canvas of w x h, averaged in light rather than in number)
+    const [c, g] = make(w, h), im = g.createImageData(w, h), d = im.data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let r = 0, e = 0, b = 0, a = 0; for (let v = 0; v < Q; v++) for (let u = 0; u < Q; u++) { const o = ((y * Q + v) * w * Q + x * Q + u) * 4, t = px[o + 3]; if (t) { r += px[o] * px[o] * t; e += px[o + 1] * px[o + 1] * t; b += px[o + 2] * px[o + 2] * t; a += t; } }
+      const o = (y * w + x) * 4; if (a) { d[o] = Math.sqrt(r / a); d[o + 1] = Math.sqrt(e / a); d[o + 2] = Math.sqrt(b / a); d[o + 3] = a / Q / Q; } } g.putImageData(im, 0, 0); return c; };
+  // ---- a shape becomes a piece of metal: how far in from its edge each dot is, lit by which way that edge faces. inside(x, y) is in units
+  function forge(w, h, inside, M, rings, mid) {
+    const R = DD * Q, W2 = w * R, H2 = h * R, N = W2 * H2, inn = new Uint8Array(N), d = new Float32Array(N), [ra, rm, rb] = rings.map(v => v * R), px = new Uint8ClampedArray(N * 4), far = 1e6;
+    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) inn[y * W2 + x] = inside((x + 0.5) / R - 0.5, (y + 0.5) / R - 0.5) ? 1 : 0;
+    // (distance to the edge, swept twice: 3-4 chamfer, near enough to true)
+    const at = (x, y) => (x < 0 || y < 0 || x >= W2 || y >= H2 ? 0 : d[y * W2 + x]);
+    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) { const i = y * W2 + x; d[i] = inn[i] ? Math.min(far, at(x - 1, y) + 0.955, at(x, y - 1) + 0.955, at(x - 1, y - 1) + 1.369, at(x + 1, y - 1) + 1.369) : 0; }
+    for (let y = H2 - 1; y >= 0; y--) for (let x = W2 - 1; x >= 0; x--) { const i = y * W2 + x; if (inn[i]) d[i] = Math.min(d[i], at(x + 1, y) + 0.955, at(x, y + 1) + 0.955, at(x + 1, y + 1) + 1.369, at(x - 1, y + 1) + 1.369); }
+    const tone = v => { const f = Math.max(0, Math.min(3.999, v)), i = Math.floor(f); return mix(M[i], M[i + 1], f - i); };
+    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) { const i = y * W2 + x, k = d[i]; if (!inn[i]) continue; let q;
+      if (k <= ra) q = INK; else if (k <= ra + rm) { const gx = at(x + 2, y) - at(x - 2, y), gy = at(x, y + 2) - at(x, y - 2), l = Math.hypot(gx, gy) || 1, u = (k - ra) / rm, f = u < 0.45 ? 1 : -0.7 * (u - 0.45) / 0.55;          // (a rounded bar: its outer half faces out, its inner half turns away)
+        q = tone(1.9 + f * (gx / l * 0.5 + gy / l * 0.86) * 1.7 + (u < 0.45 ? 0.45 : -0.35)); }
+      else if (k <= ra + rm + rb) q = INK; else q = mid ? mid((x + 0.5) / R - 0.5, (y + 0.5) / R - 0.5) : null;
+      if (!q) continue; const o = i * 4; px[o] = q[0]; px[o + 1] = q[1]; px[o + 2] = q[2]; px[o + 3] = 255; }
+    const all = new Uint8ClampedArray(N * 4); for (let i = 0; i < N; i++) if (inn[i]) all[i * 4 + 3] = 255;
+    return { c: bring(px, w * DD, h * DD), hold: bring(all, w * DD, h * DD), w, h };          // (hold: the whole shape filled, to cut a picture to it)
+  }
+  // ---- the four shapes, for a socket: u and v run -1 to 1
+  const SHAPE = {
+    blade: (u, v) => Math.abs(u + v * 0.3) <= 0.74 && Math.abs(v) <= 0.98 && u + v * 0.3 - v * 0.55 < 1.14 && u + v * 0.3 - v * 0.55 > -1.14,
+    cup: (u, v) => u * u + v * v <= 0.98,
+    leaf: (u, v) => { const p = (u - v) * 0.7071, q = (u + v) * 0.7071; return Math.abs(q) <= 0.96 * (1 - Math.pow(Math.abs(p) / 1.36, 2.3)); },
+    stone: (u, v) => Math.abs(v) <= 0.96 && Math.abs(u) * 0.86 + Math.abs(v) * 0.42 <= 0.9 };
+  const sockets = store();
+  function socket(suit, n, fill, rings) { const key = suit + n + fill + rings; if (sockets[key]) return sockets[key]; const f = SHAPE[suit], r = (n - 1) / 2, M = METAL[suit], dk = mix(M[0], INK, 0.45), top = mix(M[1], INK, 0.35);
+    return (sockets[key] = forge(n, n, (x, y) => f((x - r) / (r + 0.35), (y - r) / (r + 0.35)), M, rings, (x, y) => (fill ? mix(M[2], M[1], Math.max(0, Math.min(1, (y / n - 0.25) * 2))) : mix(top, dk, Math.max(0, Math.min(1, (y / n - 0.15) * 2.2))))).c); }
+  // ---- the card's outline: k is how much of a corner the shape takes
+  const outline = (suit, w, h, k) => (x, y) => { const a = Math.min(x, w - 1 - x), b = Math.min(y, h - 1 - y);
+    if (suit === 'blade') { const tr = x > w / 2 === y < h / 2; return a + b >= (tr ? k * 1.7 : k * 0.4); }          // (cut on the slant: two corners off, two sharp)
+    if (suit === 'cup') { const r = k * 1.35; if (a >= r || b >= r) return true; return Math.hypot(r - a - 0.5, r - b - 0.5) <= r; }
+    if (suit === 'leaf') { const tl = x > w / 2 === y > h / 2, r = tl ? k * 2.1 : k * 0.35; if (a >= r || b >= r) return true; return Math.hypot(r - a - 0.5, r - b - 0.5) <= r; }          // (a leaf: round two ways, pointed the other two)
+    return !(a < k * 0.5 && b < k) && !(a < k && b < k * 0.5); };          // (stone: a step cut from each corner)
+  const cut = (g, F) => { g.save(); g.globalCompositeOperation = 'destination-in'; g.drawImage(F.hold, 0, 0, F.w, F.h); g.restore(); };
+  const sheet = (w, h) => { const [c, g] = make(w * DD, h * DD); g.scale(DD, DD); return [c, g]; };          // (a canvas drawn on in units)
+  const put = (g, c, x, y) => { const s = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, x, y, c.width / DD, c.height / DD); g.imageSmoothingEnabled = s; };
+
+  // ---- an old picture, drawn a dot at a time, made as fine as the new ones: near tones run together (which takes out the weave), then each corner is
+  // rounded by its neighbours, twice (Scale2x), and the result brought down to DD dots
+  function smooth(A, o = {}) {
+    const w = A.width, h = A.height, src = A.getContext('2d').getImageData(0, 0, w, h).data, rg = o.near || 26, n = o.pass == null ? 2 : o.pass; let a = new Float32Array(src);
+    const soft = (d, r) => { const G = []; for (let i = -r; i <= r; i++) G.push(Math.exp(-i * i / (r * r * 0.7))); let q = d; for (const [ux, uy] of [[1, 0], [0, 1]]) { const b = new Float32Array(q.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; let m = 0; const s = [0, 0, 0]; for (let k = -r; k <= r; k++) { const X = x + ux * k, Y = y + uy * k; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = (Y * w + X) * 4; if (q[j + 3] < 8) continue; const t = G[k + r]; for (let e = 0; e < 3; e++) s[e] += q[j + e] * t; m += t; } if (m) for (let e = 0; e < 3; e++) b[i + e] = s[e] / m; b[i + 3] = q[i + 3]; } q = b; } return q; };
+    for (let k = 0; k < n; k++) { const U = soft(a, 2), b = new Float32Array(a.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; b[i + 3] = a[i + 3]; if (a[i + 3] < 8) continue; let m = 0, m4 = 0; const s = [0, 0, 0]; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const X = x + u, Y = y + v; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = (Y * w + X) * 4; if (a[j + 3] < 8) continue; const c = Math.hypot(U[i] - U[j], U[i + 1] - U[j + 1], U[i + 2] - U[j + 2]) / rg, t = Math.exp(-c * c - (u * u + v * v) / 3.6); for (let e = 0; e < 3; e++) s[e] += a[j + e] * t; m += t; }
+        // (a dot that stands far off its softened surroundings is drawn, not woven: an eye, a spark, a bright edge. It is kept)
+        const f = [s[0] / m, s[1] / m, s[2] / m], off = Math.hypot(a[i] - f[0], a[i + 1] - f[1], a[i + 2] - f[2]), kp = Math.max(0, Math.min(1, (off - (o.keep || 62)) / 40)); for (let e = 0; e < 3; e++) b[i + e] = f[e] + (a[i + e] - f[e]) * kp; } a = b; }
+    let W = w, H = h, cur = a; const same = (d, i, j) => Math.abs(d[i] - d[j]) + Math.abs(d[i + 1] - d[j + 1]) + Math.abs(d[i + 2] - d[j + 2]) + Math.abs(d[i + 3] - d[j + 3]) < 42;
+    for (let k = 0; k < 2; k++) { const nw = W * 2, nh = H * 2, d = new Float32Array(nw * nh * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const E = (y * W + x) * 4, B = y ? E - W * 4 : E, C = y < H - 1 ? E + W * 4 : E, L = x ? E - 4 : E, R = x < W - 1 ? E + 4 : E, p = [E, E, E, E];
+        if (!same(cur, B, C) && !same(cur, L, R)) { if (same(cur, L, B)) p[0] = L; if (same(cur, B, R)) p[1] = R; if (same(cur, L, C)) p[2] = L; if (same(cur, C, R)) p[3] = R; }
+        for (let q = 0; q < 4; q++) { const t = ((y * 2 + (q >> 1)) * nw + x * 2 + (q & 1)) * 4; for (let e = 0; e < 4; e++) d[t + e] = cur[p[q] + e]; } } cur = d; W = nw; H = nh; }
+    const zm = o.zoom || 1, ow = Math.round(w * DD * zm), oh = Math.round(h * DD * zm), [c, g] = make(ow, oh), im = g.createImageData(ow, oh), f = W / ow, rr = Math.max(1.2, f * 1.05);          // (each dot takes in a little more than itself, so a slope reads as a line)
+    const tap = n => { const L = []; for (let x = 0; x < n; x++) { const q = (x + 0.5) * f, l = []; for (let k = Math.floor(q - rr); k <= q + rr; k++) { const t = 1 - Math.abs(k + 0.5 - q) / rr; if (t > 0) l.push([k, t]); } L.push(l); } return L; }, tx = tap(ow), ty = tap(oh);
+    for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) { let r = 0, e = 0, bb = 0, al = 0, m = 0; for (const [Y0, wy] of ty[y]) { const Y = Math.max(0, Math.min(H - 1, Y0)); for (const [X0, wx] of tx[x]) { const i = (Y * W + Math.max(0, Math.min(W - 1, X0))) * 4, t = wx * wy, z = t * cur[i + 3] / 255; r += cur[i] * z; e += cur[i + 1] * z; bb += cur[i + 2] * z; al += z; m += t; } } const o2 = (y * ow + x) * 4; if (al) { const up = o.lift ? 1.05 + 0.6 * Math.pow(1 - Math.min(1, Math.max(r, e, bb) / al / 255), 2.2) : 1; im.data[o2] = r / al * up; im.data[o2 + 1] = e / al * up; im.data[o2 + 2] = bb / al * up; im.data[o2 + 3] = al / m * 255; } }
+    g.putImageData(im, 0, 0); return c;
+  }
+
+  // ---- the pictures (2026-12-22). Each is painted by cardpaint.js and kept as a file in cardpics/, four dots to a unit: a painting takes a second or two of hard
+  // work, which is too much to ask of a phone fifty times over. tools/bake-cards.js makes the files again after a painting is changed. A card with no file
+  // is painted here and now, if cardpaint.js is on the page. The small ones load with the page; a large one loads when it is first wanted, or by fetch().
+  const FILES = typeof CARD_PICS !== 'undefined' ? CARD_PICS : { ids: [], over: [], v: 0, dir: 'cardpics/' }, pics = {}, lits = {}, live = typeof CardPaint !== 'undefined';
+  // (Four at a time: asked for fifty at once, a small server turns some of them away. One that fails is asked for again, a little later each time.
+  // The small ones go first, then a card somebody is looking at, then those being made ready.)
+  const queue = []; let busy = 0;
+  function next() {
+    if (busy >= 4 || !queue.length) return; queue.sort((a, b) => b.rank - a.rank); const q = queue.shift(), im = new Image(), over = ok => { busy--; if (ok) q.done(im); else if (++q.tries < 6) setTimeout(() => { queue.push(q); next(); }, 250 * q.tries); else console.warn('no card picture', q.name); next(); };
+    busy++; im.onload = () => over(true); im.onerror = () => over(false); im.src = `${FILES.dir}${q.name}.webp?v=${FILES.v}${q.tries ? '&again=' + q.tries : ''}`; next();
+  }
+  const load = (name, done, rank = 1) => { queue.push({ name, done, rank, tries: 0 }); next(); };
+  const lose = id => { delete faces[id]; for (const k in bigs) if (k.startsWith(id + ':')) delete bigs[k]; };
+  function lit(id) {
+    if (!lits[id]) { const q = lits[id] = { im: null }; if (FILES.ids.includes(id)) load(id + '-s', im => { q.im = im; lose(id); }, 3); else if (live && CardPaint.has(id)) q.im = CardPaint.littleFine(id, CW - 4, CH - 4); }
+    return lits[id].im;
+  }
+  function pic(id, ready) {
+    if (pics[id] && !ready) for (const q of queue) if (q.name === id || q.name === id + '-o') q.rank = 2;
+    if (!pics[id]) { const q = pics[id] = { art: null, over: null }; if (FILES.ids.includes(id)) { load(id, im => { q.art = im; lose(id); }, ready ? 1 : 2); if (FILES.over.includes(id)) load(id + '-o', im => { q.over = im; lose(id); }, ready ? 1 : 2); } else if (live && CardPaint.has(id)) Object.assign(q, CardPaint.bigFine(id)); }
+    return pics[id];
+  }
+  const fetch = ids => ids.forEach(id => { lit(id); pic(id, true); });          // (have these ready: your deck, the hand across the table)
+
+  // ---- the large card, without its words. seam: where the picture gives way to the panel, from the top of the card
+  const bigs = store(), edges = store();
+  function big(id, suit, seam, sig) {
+    const key = id + ':' + seam; if (bigs[key]) return bigs[key];
+    const [c, g] = sheet(W, H), M = METAL[suit], P = pic(id), soft = q => { q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; }; soft(g);
+    g.fillStyle = css(COAL[1]); g.fillRect(0, 0, W, H); if (P.art) g.drawImage(P.art, 4, 4, AW, AH); else { const G = g.createRadialGradient(68, 70, 6, 68, 80, 110); G.addColorStop(0, css(M[1])); G.addColorStop(1, css(INK)); g.fillStyle = G; g.fillRect(4, 4, AW, AH); mark(g, suit, 44, 46, 6, css(M[2])); }          // (not here yet: its suit, for the moment it takes)
+    // the picture darkens into the panel, and the panel's top edge leans like the game's own slabs
+    const G = g.createLinearGradient(0, seam - 22, 0, seam + 8); G.addColorStop(0, 'rgba(15,11,12,0)'); G.addColorStop(1, 'rgba(15,11,12,0.72)'); g.fillStyle = G; g.fillRect(4, seam - 22, W - 8, 32);
+    const y0 = seam + 8, y1 = y0 - (W - 8) * 0.045, slope = (dy, h, q) => { g.fillStyle = css(q); g.beginPath(); g.moveTo(4, y0 + dy); g.lineTo(W - 4, y1 + dy); g.lineTo(W - 4, y1 + dy + h); g.lineTo(4, y0 + dy + h); g.fill(); };
+    slope(0, H, COAL[1]); slope(0, 3, COAL[0]); slope(0, 1, M[1]);
+    g.fillStyle = css(COAL[2]); g.fillRect(4, H - 18, W - 8, 14); g.fillStyle = css(COAL[3]); g.fillRect(4, H - 18, W - 8, 0.5);
+    if (!sig) { const F = edges['b' + suit] || (edges['b' + suit] = forge(W, H, outline(suit, W, H, 6), M, [1, 2, 1], null)); cut(g, F); put(g, F.c, 0, 0); }
+    return (bigs[key] = { c, over: sig ? null : P.over });
+  }
+  // the bar the name sits on: leaning, its suit's metal, longer than the card is wide
+  const plates = store();
+  function plate(g, x, y, w, suit) {
+    const h = 16, key = suit + w; if (!plates[key]) { const M = METAL[suit], [c, q] = sheet(w + 12, h + 4), lean = h * 0.35;
+      const bar = (d, fill) => { q.fillStyle = fill; q.beginPath(); q.moveTo(3 + lean - d, 2 - d); q.lineTo(3 + lean + w + d, 2 - d); q.lineTo(3 + w + d, 2 + h + d); q.lineTo(3 - d, 2 + h + d); q.fill(); };
+      bar(1, css(INK)); const G = q.createLinearGradient(0, 2, 0, 2 + h); G.addColorStop(0, css(M[4])); G.addColorStop(0.07, css(M[4])); G.addColorStop(0.1, css(M[3])); G.addColorStop(0.45, css(mix(M[3], M[2], 0.6))); G.addColorStop(0.8, css(M[2])); G.addColorStop(1, css(M[1])); bar(0, G);
+      q.save(); q.beginPath(); q.moveTo(3 + lean, 2); q.lineTo(3 + lean + w, 2); q.lineTo(3 + w, 2 + h); q.lineTo(3, 2 + h); q.clip(); q.fillStyle = css(M[1]); for (const [e, t] of [[-9, 2], [-5, 1]]) { q.beginPath(); q.moveTo(3 + lean + w + e, 2 + 3); q.lineTo(3 + lean + w + e + t, 2 + 3); q.lineTo(3 + w + e + t + 1, 2 + h - 2); q.lineTo(3 + w + e + 1, 2 + h - 2); q.fill(); } q.restore(); plates[key] = c; }
+    put(g, plates[key], x - 3, y - 2);
+  }
+
+  // ---- the suits' marks: shapes, not dots. n units to one of the old eight-by-eight dots
+  const marks = store();
+  const MARK = {
+    blade: g => { g.save(); g.translate(4, 4); g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(0, -5.5); g.quadraticCurveTo(1.35, -3.9, 1.15, 1.5); g.lineTo(-1.15, 1.5); g.quadraticCurveTo(-1.35, -3.9, 0, -5.5); g.fill(); g.fillRect(-2.3, 1.9, 4.6, 1.05); g.fillRect(-0.6, 2.9, 1.2, 1.7); g.beginPath(); g.arc(0, 4.8, 0.85, 0, 7); g.fill(); g.restore(); },
+    cup: g => { g.beginPath(); g.moveTo(0.3, 0.2); g.lineTo(7.7, 0.2); g.bezierCurveTo(7.7, 3.4, 6.2, 4.5, 4.75, 4.8); g.lineTo(4.75, 6.3); g.bezierCurveTo(5.4, 6.6, 6.5, 6.8, 6.7, 7.9); g.lineTo(1.3, 7.9); g.bezierCurveTo(1.5, 6.8, 2.6, 6.6, 3.25, 6.3); g.lineTo(3.25, 4.8); g.bezierCurveTo(1.8, 4.5, 0.3, 3.4, 0.3, 0.2); g.fill(); },
+    leaf: g => { g.beginPath(); g.moveTo(8, 0); g.bezierCurveTo(8.5, 4.4, 6.2, 7.4, 1.9, 6.3); g.lineTo(0.7, 7.9); g.lineTo(0, 7.3); g.lineTo(1.3, 5.7); g.bezierCurveTo(-0.2, 2.4, 3, -0.4, 8, 0); g.fill(); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 0.55; g.beginPath(); g.moveTo(1.7, 6); g.quadraticCurveTo(3.4, 3.6, 6.3, 1.7); g.stroke(); g.globalCompositeOperation = 'source-over'; },
+    stone: g => { g.beginPath(); g.moveTo(2.4, 0.3); g.lineTo(5.9, 0.3); g.lineTo(7.9, 3); g.lineTo(7.3, 6.4); g.lineTo(5.2, 7.8); g.lineTo(1.9, 7.6); g.lineTo(0.1, 5); g.lineTo(0.5, 2.2); g.closePath(); g.fill(); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(2.4, 0.3); g.lineTo(3.3, 3); g.lineTo(7.9, 3); g.moveTo(3.3, 3); g.lineTo(1.9, 7.6); g.stroke(); g.globalCompositeOperation = 'source-over'; } };
+  function mark(g, suit, x, y, n, col) { const key = suit + n + col; if (!marks[key]) { const [c, q] = make((8 * n + 2) * DD, (8 * n + 2) * DD); q.scale(DD * n, DD * n); q.translate(1 / n, 1 / n); q.fillStyle = q.strokeStyle = col; MARK[suit](q); marks[key] = c; } put(g, marks[key], x - 1, y - 1); }
+
+  // ---- the little card, 44 x 56 with MG round it
+  const faces = store();
+  function face(id, suit, sig, ink) {
+    if (faces[id]) return faces[id];
+    const [c, g] = sheet(CW + MG * 2, CH + MG * 2), [k, q] = sheet(CW, CH), M = METAL[suit], A = lit(id);
+     q.fillStyle = css(COAL[1]); q.fillRect(0, 0, CW, CH); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; if (A) q.drawImage(A, 2, 2, CW - 4, CH - 4); else { q.fillStyle = css(M[0]); q.fillRect(2, 2, CW - 4, CH - 4); mark(q, suit, 14, 20, 2, css(M[2])); }
+    const F = edges['s' + suit + !!sig] || (edges['s' + suit + !!sig] = forge(CW, CH, outline(suit, CW, CH, 3), sig ? [M[2], M[3], M[4], M[4], M[4]] : M, [1, 1.5, 0.5], null)); cut(q, F); put(q, F.c, 0, 0); put(g, k, MG, MG);
+    put(g, socket(suit, 21, false, [1, 1.5, 0.5]), MG - 3, MG - 3); put(g, socket(suit, 15, true, [1, 1, 0]), MG + CW - 14, MG + CH - 14); mark(g, suit, MG + CW - 10.5, MG + CH - 10.5, 1, ink);
+    return (faces[id] = c);
+  }
+  // the little crown a special wears on its top edge
+  const crowns = store();
+  function crown(g, x, y, suit, dim) {
+    const key = suit + !!dim; if (!crowns[key]) { const [c, q] = sheet(15, 9), M = METAL[suit]; q.translate(7.5, 1.5); const path = () => { q.beginPath(); q.moveTo(-5, 0); q.lineTo(-2.2, 2.2); q.lineTo(0, -0.8); q.lineTo(2.2, 2.2); q.lineTo(5, 0); q.lineTo(3.8, 5.6); q.lineTo(-3.8, 5.6); q.closePath(); };
+      q.lineJoin = 'round'; q.strokeStyle = css(INK); q.lineWidth = 2.4; path(); q.stroke(); const G = q.createLinearGradient(0, 0, 0, 6); G.addColorStop(0, '#fff2cc'); G.addColorStop(0.45, css(M[3])); G.addColorStop(1, css(M[2])); q.fillStyle = dim ? css(M[1]) : G; path(); q.fill(); q.fillStyle = dim ? css(M[0]) : '#fff2cc'; for (const u of [-1.8, 1.8]) { q.beginPath(); q.arc(u, 4, 0.7, 0, 7); q.fill(); } crowns[key] = c; }
+    put(g, crowns[key], x - 7.5, y - 1);
+  }
+  // a frozen card: frost grown in from its edges, and a flake where the eye goes
+  const ices = store();
+  function frost(g, x, y) {
+    if (!ices.c) { const [c, q] = sheet(CW, CH), rnd = (i, s) => { const n = Math.sin(i * 127.1 + s * 311.7) * 43758.5; return n - Math.floor(n); };
+      q.save(); q.beginPath(); q.rect(1, 1, CW - 2, CH - 2); q.clip(); q.fillStyle = 'rgba(214,232,234,0.16)'; q.fillRect(0, 0, CW, CH);
+      q.strokeStyle = 'rgba(244,250,248,0.7)'; q.lineCap = 'round'; const twig = (px, py, a, l, d) => { const ex = px + Math.cos(a) * l, ey = py + Math.sin(a) * l; q.lineWidth = d ? 0.5 : 0.9; q.beginPath(); q.moveTo(px, py); q.lineTo(ex, ey); q.stroke(); if (d < 2) for (const u of [0.4, 0.7]) for (const s of [-1, 1]) twig(px + (ex - px) * u, py + (ey - py) * u, a + s * 1.05, l * 0.36, d + 1); };
+      for (let i = 0; i < 13; i++) { const e = i % 4, u = rnd(i, 1), px = e < 2 ? u * CW : e === 2 ? 0 : CW, py = e === 0 ? 0 : e === 1 ? CH : u * CH; twig(px, py, Math.atan2(CH / 2 - py, CW / 2 - px) + (rnd(i, 2) - 0.5), 5 + rnd(i, 3) * 5, 0); } q.restore();
+q.translate(11, CH - 11); q.fillStyle = 'rgba(11,8,9,0.8)'; q.beginPath(); q.arc(0, 0, 8, 0, 7); q.fill(); q.strokeStyle = '#f4faf8'; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; q.lineWidth = 1.1; q.beginPath(); q.moveTo(0, 0); q.lineTo(Math.cos(a) * 5.8, Math.sin(a) * 5.8); q.stroke(); q.lineWidth = 0.8; for (const d of [-0.75, 0.75]) { q.beginPath(); q.moveTo(Math.cos(a) * 3.4, Math.sin(a) * 3.4); q.lineTo(Math.cos(a) * 3.4 + Math.cos(a + d) * 2.1, Math.sin(a) * 3.4 + Math.sin(a + d) * 2.1); q.stroke(); } }
+      ices.c = c; }
+    put(g, ices.c, x, y);
+  }
+  // ---- the back: ember on coal, three pots
+  const backs = store();
+  function pot(g, x, y, s) {          // (a pot of chips, 9 units wide at s = 1)
+    g.save(); g.translate(x, y); g.scale(s, s); const body = d => { g.beginPath(); g.moveTo(-2.6 - d, -2.4); g.bezierCurveTo(-6 - d, -0.6, -5.2 - d, 4 + d, -2.4, 4 + d); g.lineTo(2.4, 4 + d); g.bezierCurveTo(5.2 + d, 4 + d, 6 + d, -0.6, 2.6 + d, -2.4); g.closePath(); g.fill(); };
+    g.fillStyle = css(INK); body(1); g.beginPath(); g.ellipse(0, -3, 4.6, 1.9, 0, 0, 7); g.fill(); const G = g.createLinearGradient(-4, 0, 5, 3); G.addColorStop(0, '#ffd890'); G.addColorStop(0.35, '#ffb04a'); G.addColorStop(1, '#a8501a'); g.fillStyle = G; body(0);
+    g.fillStyle = '#ffd890'; g.beginPath(); g.ellipse(0, -3, 3.7, 1.1, 0, 0, 7); g.fill(); g.fillStyle = '#6a2410'; g.beginPath(); g.ellipse(0, -2.9, 2.7, 0.6, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,242,204,0.9)'; g.beginPath(); g.ellipse(-2.2, 0.4, 0.6, 1.5, 0.35, 0, 7); g.fill(); g.restore();
+  }
+  function back(w = CW, h = CH) {
+    const key = w + 'x' + h; if (backs[key]) return backs[key];
+    const [c, g] = sheet(w, h), S = w < 30, M = ['#4a140c', '#8e2c14', '#d0541e', '#ff9a40', '#fff2cc'].map(rgb), n = S ? 4 : 7;
+    g.fillStyle = '#3c100c'; g.fillRect(0, 0, w, h); g.fillStyle = '#54180f'; for (let i = -12; i < 24; i += 2) { g.beginPath(); g.moveTo(i * n, 0); g.lineTo(i * n + n, 0); g.lineTo(i * n + n - h * 0.45, h); g.lineTo(i * n - h * 0.45, h); g.fill(); }
+    const G = g.createRadialGradient(w / 2, h / 2, w * 0.2, w / 2, h / 2, h * 0.66); G.addColorStop(0, 'rgba(11,8,9,0)'); G.addColorStop(1, 'rgba(11,8,9,0.75)'); g.fillStyle = G; g.fillRect(0, 0, w, h);
+    const F = forge(w, h, outline('stone', w, h, S ? 1.4 : 3), M, S ? [1, 1, 0] : [1, 1.5, 0.5], null);
+    if (S) for (const [x, y] of [[9, 8.6], [5.8, 15], [12.2, 15]]) pot(g, x, y, 0.55);
+    else { const D = forge(w, h, (x, y) => Math.abs(x - w / 2 + 0.5) + Math.abs(y - h / 2 + 0.5) * 0.86 <= 20.5, M, [1, 1, 0.5], () => COAL[1]); put(g, D.c, 0, 0); for (const [x, y] of [[w / 2, h / 2 - 7.4], [w / 2 - 6.6, h / 2 + 5], [w / 2 + 6.6, h / 2 + 5]]) pot(g, x, y, 1); }
+    cut(g, F); put(g, F.c, 0, 0); return (backs[key] = c);
+  }
+  // the edges take a moment to forge, so they are made one at a time while the title is up
+  function warm() { const L = []; for (const s of ['blade', 'cup', 'leaf', 'stone']) L.push(() => face('-' + s, s, false, '#fff'), () => face('+' + s, s, true, '#fff'), () => big('-' + s, s, 120, false), () => typeof CardFrame !== 'undefined' && CardFrame.ready(s)); const n = DD, one = () => { if (DD !== n) return; const f = L.shift(); if (f) { f(); setTimeout(one, 40); } }; setTimeout(one, 300); }
+  return { get DD() { return DD; }, dots, put, mark, crown, frost, smooth, W, H, MG, METAL, big, plate, socket, face, back, warm, fetch, pic, lit, FILES };
+})();

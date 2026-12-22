@@ -28,6 +28,58 @@ The user: "do a check to make sure all animations look and do what theyre suppos
 - **Camera:** a fighter high up or far off stays sharp. The Ember Smith's and the Tall Warden's close shots keep the ones they hit on the screen. The camera stays in until the last enemy is down.
 - **Fields:** the Tide Court's floor and Sunfall's sky no longer burn to white.
 - **Small ones:** the Sweeper's heap could crash the picture with more than 5 HP; twelve moves had a broken number in a pose.
+<a id="three-pots-minds-2026-12-22"></a>
+## Three Pots: opponents who think ahead (2026-12-22)
+
+The user, asked whether the later opponents should be smarter: "Smarter, think moves ahead and react". Verdict pending. The beta only (tools/threepots.html).
+
+- **They think ahead.** For every move they play the game on in their head, up to 600 times: their move, your answers, their answers to those (tools/threepots-brain.js).
+- **They react.** They guess your hand from what you show, remember the cards you took back when you folded, and remember the cards you brought last time. They never look at your real hand (tested).
+- **Each one is harder than the last**, from the Dealer's easy first game to the Magistrate. A thoughtful player used to win 85 to 97 in 100 against everyone. Now it is 91 for the first game and 40 against the Magistrate.
+- **They keep their habits.** The Gatekeeper never folds, the Smith folds early, the Sparring Master keeps the Leaves moving.
+- **Time:** an easy choice takes them 0.7 seconds, a close one up to 1.5, and the table never stops moving.
+- **HINT** thinks ahead the same way.
+- **Details:** docs/plan/68-three-pots.md, last section.
+
+<a id="three-pots-lab-2026-12-22"></a>
+## Three Pots: the lab, and measured costs (2026-12-22)
+
+The user: "I want you to develop a system and engine to help determine what a card should cost after tons of testing. The cards shouldn't have arbitrary costs associated with them but rather costs that truly are determined by their effectiveness and make sense so deck building is a cohesive experience". Verdict pending. The beta only (tools/threepots.html).
+
+- **The lab** (tools/threepots-lab.js) plays the game with a player that beats the game's own brain 9 times in 10, and works out from 120,000 games what each card is worth, alone and with every other card.
+- **Every cost is measured.** Right when the best deck with a card is as good as the best deck without it. Costs run from 1 to 6. The lab writes them (tools/threepots-costs.js); nobody types them in.
+- **Tested on 14,400 new games:** a deck's cost explains 80 to 90% of how strong it is (it was 37 to 44%). The best deck there is wins about 64 in 100 against ordinary decks of the same cost (it was 74; perfectly fair costs would give about 60, because some cards go together).
+- **Limits:** 42 at the start, 2 more for each person beaten, 56 at the end.
+- **Stars and BUILD FOR ME** use the same measurements.
+- **A red tag** shows the cost on every small card wherever a deck is being built.
+- **The Long Night** no longer offers a card you already picked, and always leaves enough to finish the deck.
+- **Details, and how to run it after a card changes:** docs/plan/68-three-pots.md, last section.
+
+
+<a id="three-pots-decks-2026-12-22"></a>
+## Three Pots: decks that hang together (2026-12-22)
+
+The user: "maybe add more plain cards and a way to increase deck limit? idk it feels like deck building is a bit disjointed." Verdict pending. The beta only (tools/threepots.html).
+
+- **Eight new plain cards,** two a suit, that pay you for keeping to a plan: Cold Blades, Cinder Picker, Lamp-tail, Brazier Bearer, Thunder Ram, Coal Toad, Cairn, Hollow Mail.
+- **The deck limit goes up** by 2 the first time you beat each person in town: 40 to 54.
+- **The deck screen** stars the cards that work with the one you are reading, and BUILD FOR ME makes a deck round one of five plans.
+- **Measured:** a deck of one suit used to win no more than the starter deck. Now all four win about 60 in 100 with plain cards alone, and the starter 46.
+- **Fixed:** a Long Night draft could break when only two cards were left to offer.
+- **Details:** docs/plan/68-three-pots.md, last section.
+
+
+<a id="three-pots-screens-2026-12-22"></a>
+## Three Pots: every card repainted, every effect read again, and new screens (2026-12-22)
+
+The user: "make sure the effects make sense", "some cards that arent focused on a face are a bit blurry", "can we do a full ui rehaul too to make it easy to understand, responsive, etc". Verdict pending. The beta only (tools/threepots.html); nothing in the game itself changed.
+
+- **Cards:** the last 34 specials are painted as close-ups. Pictures are files now (tools/cardpics/); run tools/bake-cards.js after changing a painting.
+- **Effects:** seven card rules and one puzzle were put right, and every line is written the same plain way.
+- **Screens:** fit any window, computer or phone, upright or sideways. One line always says what to do, and a chosen card shows what each pot would become. Click, tap, drag or keys.
+- **Details, balance numbers and what was checked:** docs/plan/68-three-pots.md, the last two sections.
+
+
 
 <a id="hit-sync-2026-12-22"></a>
 ## Every hit lands when it looks like it lands (2026-12-22)

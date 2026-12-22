@@ -297,3 +297,8 @@ Her look is approved. Play her at tools/playroad.html?event=moonmaid.
 - The UI polish of v0.83.0.
 - The Stranger remade, All Souls, the fire homecoming (v0.88.0).
 - The campfire scene's look; the party's idles; the weapon silhouettes (v0.42.0).
+
+- **Three Pots, all 52 cards and the rebuilt screens (2026-12-22, changelog #three-pots-screens-2026-12-22):** do the 34 new pictures read at a glance? Are the new screens easy to follow, on a computer and on a phone? `tools/threepots.html`.
+- **Three Pots, building a deck (2026-12-22, changelog #three-pots-decks-2026-12-22):** does a deck feel like one idea now? Eight new plain cards, a limit that goes up as you beat people, stars on cards that work together, BUILD FOR ME. `tools/threepots.html`, YOUR DECK.
+- **Three Pots, measured costs (2026-12-22, changelog #three-pots-lab-2026-12-22):** do the new costs feel right? Every card's cost now comes from 120,000 test games. The red tag is easy to read? `tools/threepots.html`, YOUR DECK.
+- **Three Pots, opponents who think ahead (2026-12-22, changelog #three-pots-minds-2026-12-22):** is each person a fair fight when you meet them, and does the Magistrate feel hard but beatable? Do they take too long, or too little? `tools/threepots.html`, PLAY. To make one easier: `rash` up, in `FOES` (`tools/threepots.js`).

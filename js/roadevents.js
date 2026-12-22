@@ -1513,7 +1513,7 @@ const RoadEv = {
       if (bad) uiBox(x - 4, y - 8, 9, 3, '#8a8a9a');
       // (plan 40) its key on a small slab under it, heated steel while it burns
       if (lit) blade(UI.g, x - 13, y + 38, 26, 16, 4, 0, steel); else slab(UI.g, x - 13, y + 38, 26, 16, 4, '#191213');
-      uiText(keyName(keyOf(this.KEYS[k])), x + 1, y + 50, { color: lit ? HOT[0] : CREAM, align: 'center', font: 'M' });
+      uiText(keyLabel(this.KEYS[k]), x + 1, y + 50, { color: lit ? HOT[0] : CREAM, align: 'center', font: 'M' });
     }
     const say = t < show ? 'Watch the candles.' : G.end ? '' : 'Now light them in the same order.';
     if (say) { r2Panel(UI.g, cx - 110, 146, 220, 20, { lean: 8 }); uiText(say, cx + 4, 160, { color: CREAM, align: 'center' }); }

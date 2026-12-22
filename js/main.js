@@ -2134,7 +2134,7 @@ function keyName(code) {
 }
 // The key an action is on now (for the letters drawn on runes and key strings)
 const keyOf = a => { const K = Settings.keys || {}, d = KEY_ACTIONS.find(q => q[0] === a); return K[a] || (d ? d[2] : a); };
-const keyLabel = a => keyName(keyOf(a));
+const keyLabel = a => { const d = App.padUsed && KEY_ACTIONS.find(q => q[0] === a); return (d && PAD_NAME[d[2]]) || keyName(keyOf(a)); };          // (polish, 2026-12-23) with a controller in hand, its button (js/padfeel.js)
 // (v0.56.0) The keys printed in hints follow the player: a key they moved shows where it is now, and after a gamepad
 // button is used, the pad's buttons are shown (until a key or the mouse is used again). shownKey takes a hint's usual
 // label (SPACE, SHIFT, Q, ESC...); keyWords rewrites "Space:" and "Shift:" in a sentence.

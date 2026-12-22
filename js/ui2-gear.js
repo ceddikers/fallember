@@ -308,7 +308,7 @@ const G2 = {
   tabsRow(T, who, x, y, open) {
     const g = UI.g, L = this.tabs(who), k = ease(open - 0.1, 0.25);
     let X = x + Math.round((1 - k) * 30);
-    if (!this.only) { uiText('Q', X, y + 13, { color: HY.dim }); X += 10; }
+    if (!this.only) { const q = shownKey('Q'); uiText(q, X, y + 13, { color: HY.dim }); X += uiTextW(q) + 6; }
     // (plan 70) with every tab open they no longer fit the row: a shorter word and less room round each
     const room = 392, wide = L.reduce((n, tab) => n + uiTextW(this.tabName(tab, who), { track: 1 }) + 26, 0) > room, nameOf = tab => (wide && tab === 'charge' ? 'CHARGE' : this.tabName(tab, who));
     const pad = wide ? Math.max(8, Math.min(22, Math.floor((room - L.reduce((n, tab) => n + uiTextW(nameOf(tab), { track: 1 }) + 4, 0)) / L.length))) : 22;
@@ -322,7 +322,7 @@ const G2 = {
       this.rect(X, y, w, 20, { k: 'tab', tab });
       X += w + 4;
     }
-    if (!this.only) uiText('E', X + 2, y + 13, { color: HY.dim });
+    if (!this.only) uiText(shownKey('E'), X + 2, y + 13, { color: HY.dim });
   },
 
   // (plan 70) the level upgrades: the levels down the side, and the lit level's two cards

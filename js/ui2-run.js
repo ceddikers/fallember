@@ -74,7 +74,7 @@ const r2Code = k => R2_CODE[k] || (/^[A-Z]$/.test(k) ? 'Key' + k : null);
 // keys: [[key, what], ...], right-aligned at xr. Each key is a small coal slab; ones that are one key press are buttons
 function r2Keys(keys, xr, y) {
   const g = UI.g, parts = keys.map(([k0, what]) => {
-    const toks = String(k0).split(' ').filter(Boolean).map(k => ({ k0: k, k: typeof shownKey === 'function' && r2Code(k) ? shownKey(k) : k }));
+    const toks = String(k0).split(' ').filter(Boolean).map(k => ({ k0: k, k: typeof shownKey === 'function' ? shownKey(k) : k }));
     toks.forEach(q => { q.w = uiTextW(q.k) + 8; });
     return { toks, what, w: toks.reduce((a, q) => a + q.w + 2, 0) + 3 + uiTextW(what) };
   });

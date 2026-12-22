@@ -27,9 +27,9 @@ Object.assign(MOVES, {
   // Twin Embers (hero, his second ultimate): the same charge, then two heavy cuts and the fall. Three keys
   // where Last Ember has five: each one carries more, so a missed key costs more and a clean set is simpler.
   twinEmbers: {
-    name: 'Twin Embers', who: 'hero', reach: 56, cost: 6, delay: 1.8, power: ULT_POWER.hero, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
+    name: 'Twin Embers', who: 'hero', reach: 56, cost: 6, delay: 0.8, power: ULT_POWER.hero, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
     hint: 'Deals massive damage to one enemy in 3 hits. Press the two charge keys, then each cut key as the ember lands on it.',
-    note: 'Hit both charge keys in time for full power.',
+    note: 'Hit both charge keys in time for full power. A short wait: his next turn comes much sooner than after Last Ember.',
     dashAt: 2.5,          // (v0.56.0: 0.5 s later, after the slower charge keys)
     qte: { groups: [[0, 1], [2, 3, 4]] },
     lead: [[0.14, 'ulCall', 0.12]],
@@ -54,12 +54,12 @@ Object.assign(MOVES, {
   // leaves a Mark. Weaker than Coup on a marked enemy; the answer to a plated one.
   estoc: {
     markBuild: true,
-    name: 'Estoc', who: 'duelist', reach: 46, cost: 2, delay: 1, power: 1.35, kind: 'press',
-    hint: 'Deals medium damage to one enemy. Ignores 60% of its Plate.',
+    name: 'Estoc', who: 'duelist', reach: 46, cost: 2, delay: 1, power: 1.87, kind: 'press',
+    hint: 'Deals heavy damage to one enemy. Ignores 60% of its Plate.',
     note: 'A clean hit adds 1 Mark.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
-      { at: 0.78, input: 'press', wt: 8, str: 2.03, mark: 1, plateCut: 0.6, wind: -0.3, sfx: 'windC', thrust: true, lunge: true,
+      { at: 0.78, input: 'press', wt: 8, str: 2.8, mark: 1, plateCut: 0.6, wind: -0.3, sfx: 'windC', thrust: true, lunge: true,
         keys: [[-0.3, 'coupG', 0.12], [0, 'coup', 0.045, 'in'], [0.14, 'coupF', 0.1, 'out']] },
     ],
     tail: [[0.26, 'settle', 0.1], [0.48, 'home', 0.2]], end: 0.5,

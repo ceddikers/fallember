@@ -22,7 +22,7 @@ Object.assign(MOVES, {
   // Passata: his basic string. Two thrusts, a breath, a falling cut and a thrust over it. Uneven on purpose:
   // the gap before the cut is the one to learn.
   duelChain: {
-    name: 'Passata', who: 'duelist', reach: 44, hint: 'Hits one enemy 4 times.', note: 'Each clean hit adds 1 Mark.',
+    name: 'Passata', who: 'duelist', reach: 44, hint: 'Hits one enemy 4 times. A miss ends it.', note: 'Each clean hit adds 1 Mark.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.5, input: 'press', wt: 3, str: 0.55, mark: 1, wind: -0.16, sfx: 'windA', thrust: true, lunge: true,
@@ -47,7 +47,7 @@ Object.assign(MOVES, {
   // nothing; a miss ends the string. The last is a heavier thrust. Filling the enemy with Marks takes his mask off.
   duelString: {
     name: 'Passata', who: 'duelist', reach: 44, sweep: true, markBuild: true,
-    hint: 'Hits one enemy 4 times.', note: 'A clean last hit adds 1 Mark.',
+    hint: 'Hits one enemy 4 times. A miss ends it.', note: 'A clean last hit adds 1 Mark.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.55, input: 'q', wt: 3, str: 0.72, mark: 0, wind: -0.18, sfx: 'windA', thrust: true, lunge: true, glide: true,
@@ -73,10 +73,10 @@ Object.assign(MOVES, {
   feint: {
     name: 'Feint', who: 'duelist', reach: 44, cost: 1, delay: 0.6, kind: 'press',
     hint: 'Deals light damage to one enemy. He fakes first, so wait for the real hit.',
-    note: "A clean hit adds 2 Marks. Delays the enemy's next turn.",
+    note: "A clean hit adds 2 Marks. Delays the enemy's next turn a lot.",
     lead: [[0.08, 'ready', 0.07], [0.24, 'dash', 0.15, 'out']],
     blows: [
-      { at: 0.98, input: 'press', wt: 5, str: 1.3, mark: 2, push: { clean: 0.7, good: 0.35 }, wind: -0.5,          // (v0.87.3: was 0.35/0.15)
+      { at: 0.98, input: 'press', wt: 5, str: 1.3, mark: 2, push: { clean: 1.1, good: 0.55 }, wind: -0.5,          // (v0.87.3: was 0.35/0.15)
       sfx: 'windA', thrust: true,
         lunge: true, sham: 0.52, turn: 0.2,          // (v0.89.1, plan 43: sham, when the false thrust is thrown)
         keys: [[-0.6, 'fnG', 0.1], [-0.52, 'fnA', 0.06, 'in'], [-0.44, 'fnA', 0.05], [-0.28, 'fnB', 0.14, 'out'], [-0.17, 'fnC', 0.07], [-0.08, 'psG', 0.05], [0, 'ps', 0.045, 'in'], [0.12, 'psF', 0.07, 'out']] },
@@ -590,7 +590,7 @@ const SPAR_ORDER = ['duel', 'bow', 'heal'];
 // (v0.27.0) the unmasked string: the old Passata, with no Marks
 // (2026-12-16, the user: "i think his unmasked should still be the q qte like mask on") unmasked, his basic is the same
 // Q string on the needle bar as masked; it just leaves no Marks (so no gold band either)
-MOVES.duelChainBare = Object.assign({}, MOVES.duelString, { name: 'Passata (unmasked)', markBuild: false, hint: 'Hits one enemy 4 times.', note: 'Adds no Marks while his mask is off.', blows: MOVES.duelString.blows.map(b => Object.assign({}, b, { mark: 0 })) });
+MOVES.duelChainBare = Object.assign({}, MOVES.duelString, { name: 'Passata (unmasked)', markBuild: false, hint: 'Hits one enemy 4 times. A miss ends it.', note: 'Adds no Marks while his mask is off.', blows: MOVES.duelString.blows.map(b => Object.assign({}, b, { mark: 0 })) });
 MOVES.feint.markBuild = true; MOVES.waltz.markBuild = true;
 // (v0.89.1, plan 43) her songs' poses: she sways while the bell calls, and answers it on one side and then the other, riding
 // up off each toll. Only poses: every note is where it was.

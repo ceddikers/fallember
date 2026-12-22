@@ -1296,7 +1296,9 @@ function fightOdLand(F, a, b, o) {
     if (o.tempo && o.tempo.unit && o.tempo.unit.side === 'enemy' && ['freeze', 'push', 'slow'].includes(o.tempo.kind) && o.tempo.n > 0) fightOd(F, u, 'tactician', G.status);
     if (o.sunder > 0) fightOd(F, u, 'tactician', G.status / 2 * o.sunder, o.sunder);
     const healed = (o.heal > 0 && a.target.side === 'hero' ? [{ unit: a.target, heal: o.heal }] : []).concat(o.heals || []);
-    for (const h of healed) if (h.heal > 0) fightOd(F, u, 'healer', Math.min(G.healCap, h.heal / h.unit.hpMax * G.heal));
+    // (2026-12-23) not from an ultimate, and 50 at most from one move: Daybreak on a hurt party filled its own ring again before it was over
+    if (m.ult) { if (F.odCount) F.odCount[u.kind + ':healer'] = (F.odCount[u.kind + ':healer'] || 0) + healed.filter(h => h.heal > 0).length; }
+    else for (const h of healed) if (h.heal > 0) { const n = Math.min(G.healCap, h.heal / h.unit.hpMax * G.heal, 50 - (a.odHeal || 0)); if (n > 0) { a.odHeal = (a.odHeal || 0) + n; fightOd(F, u, 'healer', n); } }
   }
   // a dodge in time
   if (!o.attacking && a.target.side === 'hero' && b.key === 'dodge' && (o.g === 'clean' || o.g === 'good')) fightOd(F, a.target, 'dancer', G.dodge);

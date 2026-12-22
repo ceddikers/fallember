@@ -13,30 +13,30 @@
 const SIG_BOONS = {
   // ---- the hero
   burningGround: { for: 'hero', move: 'Three cuts', kind: 'fire', name: 'Burning Ground', mod: { sigGround: 1 }, lv: [
-    'The last of his Three cuts sets fire under the enemy. It gets Burn at the start of its turn. The fire lasts 1 turn.',
     'The last of his Three cuts sets fire under the enemy. It gets Burn at the start of its turn. The fire lasts 2 turns.',
-    'The last of his Three cuts sets fire under the enemy. It gets Burn at the start of its turn. The fire lasts 3 turns.'] },
+    'The last of his Three cuts sets fire under the enemy. It gets Burn at the start of its turn. The fire lasts 3 turns.',
+    'The last of his Three cuts sets fire under the enemy. It gets Burn at the start of its turn. The fire lasts 4 turns.'] },
   returnCut: { for: 'hero', move: 'Counter', kind: 'blade', name: 'Return Cut', mod: { sigReturn: 1 }, lv: [
     "After his counter he cuts once more, free, for half of the counter's damage.",
     "After his counter he cuts once more, free, for 75% of the counter's damage.",
     "After his counter he cuts once more, free, for the counter's full damage."] },
   flare: { for: 'hero', move: 'Three cuts', kind: 'fire', name: 'Flare', mod: { sigFlare: 1 }, lv: [
-    'When all three of his Three cuts are clean, the last one bursts and hits every other enemy for a third of its damage.',
     'When all three of his Three cuts are clean, the last one bursts and hits every other enemy for half of its damage.',
-    'When all three of his Three cuts are clean, the last one bursts and hits every other enemy for two thirds of its damage.'] },
+    'When all three of his Three cuts are clean, the last one bursts and hits every other enemy for three quarters of its damage.',
+    'When all three of his Three cuts are clean, the last one bursts and hits every other enemy just as hard.'] },
   // ---- the mage
   overflow: { for: 'mage', move: 'Attack spells', kind: 'spell', name: 'Overflow', mod: { sigOverflow: 1 }, lv: [
-    "When every key of her spell is clean, a smaller copy hits another enemy for 30% of the spell's damage (the same one, if it's alone).",
-    "When every key of her spell is clean, a smaller copy hits another enemy for 45% of the spell's damage (the same one, if it's alone).",
-    "When every key of her spell is clean, a smaller copy hits another enemy for 60% of the spell's damage (the same one, if it's alone)."] },
+    "When every key of her spell is clean, a smaller copy hits another enemy for 40% of the spell's damage (the same one, if it's alone).",
+    "When every key of her spell is clean, a smaller copy hits another enemy for 60% of the spell's damage (the same one, if it's alone).",
+    "When every key of her spell is clean, a smaller copy hits another enemy for 80% of the spell's damage (the same one, if it's alone)."] },
   brittle: { for: 'mage', move: 'Frost spells', kind: 'frost', name: 'Brittle', mod: { sigBrittle: 1 }, lv: [
-    'Her frost spells leave Chill. The next physical hit on a chilled enemy shatters it and deals 40% more.',
-    'Her frost spells leave Chill. The next physical hit on a chilled enemy shatters it and deals 60% more.',
-    'Her frost spells leave Chill. The next physical hit on a chilled enemy shatters it and deals 80% more.'] },
+    'Her frost spells leave Chill. The next physical hit on a chilled enemy shatters it and deals 80% more.',
+    'Her frost spells leave Chill. The next physical hit on a chilled enemy shatters it and deals 120% more.',
+    'Her frost spells leave Chill. The next physical hit on a chilled enemy shatters it and deals 160% more.'] },
   springRain: { for: 'mage', move: 'Water spells', kind: 'water', name: 'Spring Rain', mod: { sigRain: 1 }, lv: [
-    'Her water spells also heal the fighter with the lowest HP, for 6% of their max HP.',
-    'Her water spells also heal the fighter with the lowest HP, for 9% of their max HP.',
-    'Her water spells also heal the fighter with the lowest HP, for 12% of their max HP.'] },
+    'Her water spells also heal the fighter with the lowest HP, for 8% of their max HP.',
+    'Her water spells also heal the fighter with the lowest HP, for 12% of their max HP.',
+    'Her water spells also heal the fighter with the lowest HP, for 16% of their max HP.'] },
   // ---- the duelist
   riposteStep: { for: 'duelist', move: 'Dodge', kind: 'marks', name: 'Riposte Step', mod: { sigStep: 1 }, lv: [
     "When he dodges an enemy's attack in time, he leaves 1 Mark on it.",
@@ -47,9 +47,9 @@ const SIG_BOONS = {
     'If his finisher knocks an enemy out, all the Marks it used jump to the next enemy, gold ones too.',
     'If his finisher knocks an enemy out, all the Marks it used jump to the next enemy, gold ones too, and 1 more.'] },
   afterimage: { for: 'duelist', move: 'Passata', kind: 'marks', name: 'Afterimage', mod: { sigEcho: 1 }, lv: [
-    'A copy of him repeats the last cut of his Passata, for 50% of its damage.',
-    'A copy of him repeats the last cut of his Passata, for 70% of its damage.',
-    'A copy of him repeats the last cut of his Passata, for 90% of its damage.'] },
+    'A copy of him repeats the last cut of his Passata, for 80% of its damage.',
+    'A copy of him repeats the last cut of his Passata, for 110% of its damage.',
+    'A copy of him repeats the last cut of his Passata, for 140% of its damage.'] },
   // ---- the archer
   ricochet: { for: 'archer', move: 'Shots', kind: 'arrow', name: 'Ricochet', mod: { sigRicochet: 1 }, lv: [
     "A clean release bounces to another enemy for 40% of the shot's damage (back into the same one, if it's alone).",
@@ -65,9 +65,9 @@ const SIG_BOONS = {
     'Her shots set 3 Burn (the most) on an enemy {hero} hit on his last turn.'] },
   // ---- the healer
   ringingNote: { for: 'healer', move: 'Songs', kind: 'song', name: 'Ringing Note', mod: { sigRing: 1 }, lv: [
-    'When every answer in her song is clean, the last note also hits the front enemy, for half the damage of her Lantern Song.',
-    'When every answer in her song is clean, the last note also hits the front enemy, for 75% of the damage of her Lantern Song.',
-    'When every answer in her song is clean, the last note also hits the front enemy, as hard as her Lantern Song.'] },
+    'When every answer in her song is clean, the last note also hits the front enemy, as hard as her Lantern Song.',
+    'When every answer in her song is clean, the last note also hits the front enemy, one and a half times as hard as her Lantern Song.',
+    'When every answer in her song is clean, the last note also hits the front enemy, twice as hard as her Lantern Song.'] },
   overflowingCup: { for: 'healer', move: 'Heals', kind: 'song', name: 'Overflowing Cup', mod: { sigCup: 1 }, lv: [
     'When her heal is more than someone needs, half of the extra becomes a ward on them (up to 30% of their max HP).',
     'When her heal is more than someone needs, 75% of the extra becomes a ward on them (up to 30% of their max HP).',
@@ -86,7 +86,7 @@ const PAIR_BOONS = {
   huntingMark: { party: true, pair: ['duelist', 'archer'], needs: { duelist: ['riposteStep', 'encore', 'afterimage'], archer: ['ricochet', 'pinned', 'fireArrows'] }, move: 'Shots', name: 'Hunting Mark', mod: { pairHunt: 1 },
     text: "Her shots that land on an enemy he has Marked add 1 more Mark." },
   lanternFire: { party: true, pair: ['hero', 'healer'], needs: { hero: ['burningGround', 'returnCut', 'flare'], healer: ['ringingNote', 'overflowingCup', 'bellToll'] }, move: 'Heals', name: 'Lantern Fire', mod: { pairLantern: 1 },
-    text: "Her heals also give {hero} half an ember of Heat." },
+    text: "Her heals also give {hero} an ember of Heat." },
 };
 for (const id in PAIR_BOONS) Object.assign(PAIR_BOONS[id], { tier: 2, set: true });
 Object.assign(BOONS, SIG_BOONS, PAIR_BOONS);
@@ -98,10 +98,10 @@ const BOON_LV2 = {
   dressing: 'Everyone heals 100 HP after each won fight.',
   deepBreath: 'Bracing heals 16% of max HP.',
   hammerWrist: 'Counters fill stagger 125% more.',
-  firstLight: 'The first attack of each fight deals 50% more damage.',
+  firstLight: 'The first attack of each fight deals 100% more damage.',
   reapersDue: 'Knocking out an enemy gives 2 Focus and heals 10% of max HP.',
   bloodPrice: 'A critical hit heals 6% of max HP, once per turn.',
-  barbs: 'Blocking a hit in time hurts the attacker for 50% of its damage.',
+  barbs: 'Blocking a hit in time hurts the attacker for 80% of its damage.',
 };
 for (const id in BOON_LV2) if (BOONS[id]) BOONS[id].lv = [BOONS[id].text, BOON_LV2[id]];
 // (section 5) the trim

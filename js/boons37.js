@@ -24,10 +24,13 @@ const B37_CHANGE = {
   heavyFall:   { text: 'A broken enemy stays down 1 turn longer.', mod: { brokeMore: 1 } },
   primer:      { text: "After a counter, that fighter's next turn comes a third of a turn sooner.", mod: { primeTurn: 0.33 } },
   hourLock:    { text: 'In every fight, enemies wait more than half a turn longer before their first move.' },
-  bankedFire:  { text: '{hero} starts each fight with 1 ember of Heat.' },
+  bankedFire:  { text: '{hero} starts each fight with 2 embers of Heat.' },
   shellWill:   { text: 'Bracing also gives a ward worth 10% of max HP until their next turn.' },
 };
 for (const id in B37_CHANGE) if (BOONS[id]) Object.assign(BOONS[id], B37_CHANGE[id]);
+// (their level texts, js/sigboons.js, still said the numbers from before: 8% and 16% for a brace that heals 15% and 30%)
+BOONS.deepBreath.lv = [BOONS.deepBreath.text, 'Bracing heals 30% of max HP.'];
+BOONS.bloodPrice.lv = [BOONS.bloodPrice.text, 'A critical hit heals 16% of max HP, once per turn.'];
 if (BOONS.kTempered) BOONS.kTempered.text = "{hero}'s attacks hit 10% harder after each clean block, up to three times. Taking a hit resets it.", BOONS.kTempered.mod = { tempered: 0.1 };
 
 // ---- new: counters (a count you watch fill on the party panel, then something big happens)
@@ -35,8 +38,8 @@ Object.assign(BOONS, {
   tenthBlade:  { party: true, tier: 2, set: true, count: true, name: 'Tenth Blade', text: 'Every 10th hit your party lands deals double damage.', mod: { tenth: 10 } },
   drumbeat:    { party: true, tier: 1, set: true, count: true, name: 'Drumbeat',    text: 'Every 4th clean block in a fight gives everyone 1 Focus.', mod: { drum: 4 } },
   thirdSpell:  { for: 'mage',    tier: 2, set: true, count: true, name: 'Third Spell', text: 'Every 3rd spell Sophie casts in a fight strikes twice.', mod: { thirdSpell: 3 } },
-  fullQuiver:  { for: 'archer',  tier: 2, set: true, count: true, name: 'Full Quiver', text: 'Every 5th shot Tess takes hits every enemy.', mod: { quiver: 5 } },
-  longSong:    { for: 'healer',  tier: 2, set: true, count: true, name: 'Long Song',   text: 'Every 3rd song Celestia sings brings back a fallen fighter with 20% of their HP (once a fight).', mod: { longSong: 3 } },
+  fullQuiver:  { for: 'archer',  tier: 2, set: true, count: true, name: 'Full Quiver', text: 'Every 4th shot Tess takes hits every enemy.', mod: { quiver: 4 } },
+  longSong:    { for: 'healer',  tier: 2, set: true, count: true, name: 'Long Song',   text: 'Every 3rd song Celestia sings brings back a fallen fighter with 40% of their HP (once a fight).', mod: { longSong: 3 } },
 });
 
 // ---- new: run-changers (tier 3): only after an elite or a boss, on a gold card. Each changes a rule.
@@ -45,16 +48,16 @@ Object.assign(BOONS, {
   mirrorStep:  { party: true, tier: 3, set: true, change: true, name: 'Mirror Step',  text: 'Dodging in time counts as a clean block, so a dodge can start a counter too.', mod: { mirrorStep: 1 } },
   openPouch:   { party: true, tier: 3, set: true, change: true, name: 'Open Pouch',   text: 'After you win a fight, your items refill so you have at least 2 of every item.', run: { pouchFill: 2 } },
   handToHand:  { party: true, tier: 3, set: true, change: true, name: 'Hand to Hand', text: 'When a fighter ends their turn with Focus left over, the next fighter in your turn order gets 1 Focus.', mod: { passFocus: 1 } },
-  emberTongue: { party: true, tier: 3, set: true, change: true, name: 'Ember Tongue', text: 'When a fire attack hits an enemy, the enemy next to it also gets Burn.', mod: { fireSpread: 1 } },
+  emberTongue: { party: true, tier: 3, set: true, change: true, name: 'Ember Tongue', text: 'When a fire attack hits an enemy, every other enemy gets Burn too.', mod: { fireSpread: 1 } },
   cleanSlate:  { party: true, tier: 3, set: true, change: true, name: 'Clean Slate',  text: "Each turn, a fighter's first missed press counts as a good press instead.", mod: { slate: 1 } },
 });
 
 // ---- new: boss boons (tier 4): after an act's boss, three of these instead of the usual pick. Take one or none.
 Object.assign(BOONS, {
   burningPact: { party: true, tier: 4, set: true, pact: true, name: 'Burning Pact', text: "Every fighter's ultimate ring starts each fight full.", cost: 'Rests heal nothing.', mod: { odStart: 1 }, run: { restNone: 1 } },
-  heavyCrown:  { party: true, tier: 4, set: true, pact: true, name: 'Heavy Crown',  text: 'Everyone gets 1 Focus at the start of each of their turns.', cost: 'Enemies have 20% more HP.', mod: { turnFocus: 1 }, run: { foeHp: 0.2 } },
+  heavyCrown:  { party: true, tier: 4, set: true, pact: true, name: 'Heavy Crown',  text: 'Everyone gets 1 Focus at the start of each of their turns.', cost: 'Enemies have 10% more HP.', mod: { turnFocus: 1 }, run: { foeHp: 0.1 } },
   ironWill:    { party: true, tier: 4, set: true, pact: true, name: 'Iron Will',    text: 'A missed block counts as a good block.', cost: 'Clean blocks no longer start counters.', mod: { ironWill: 1 } },
-  glassHeart:  { party: true, tier: 4, set: true, pact: true, name: 'Glass Heart',  text: 'Every clean press heals that fighter 2% of their max HP.', cost: "Everyone's max HP is 30% lower.", mod: { cleanHeal: 0.02 }, run: { hpCut: 0.3 } },
+  glassHeart:  { party: true, tier: 4, set: true, pact: true, name: 'Glass Heart',  text: 'Every clean press heals that fighter 3% of their max HP.', cost: "Everyone's max HP is 30% lower.", mod: { cleanHeal: 0.03 }, run: { hpCut: 0.3 } },
   goldTooth:   { party: true, tier: 4, set: true, pact: true, name: 'Gold Tooth',   text: 'Double gold from everything.', cost: 'Heals and items in shops cost double.', run: { goldMore: 1, priceUp: 1 } },
   notYet:      { party: true, tier: 4, set: true, pact: true, name: 'Not Yet',      text: 'Once this run, when your whole party would fall, everyone gets back up with half their HP.', cost: 'Boon picks show 2 choices from now on.', mod: { lastEmber: 1 }, run: { fewer: 1 } },
 });
@@ -249,7 +252,7 @@ Object.assign(RE, {
     // Long Song: the song that brings someone back, when someone is down
     if (m.song && ready('longSong') && !F.songRaised && F.units.some(h => h.side === 'hero' && h.down)) v += 400;
     // Ember Tongue: Burn on the enemy beside the one hit
-    if (M.fireSpread && hurt > 0 && t && t.side === 'enemy' && foes.length > 1) v += 25;
+    if (M.fireSpread && hurt > 0 && t && t.side === 'enemy' && foes.length > 1) v += 25 * (foes.length - 1);
     return v;
   };
 }

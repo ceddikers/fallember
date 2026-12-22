@@ -14,7 +14,7 @@ Object.assign(BOONS, {
   qnFull:  { party: true, tier: 2, set: true, own: 'THE SAINT', count: true, name: 'Full Moon', text: "On every 4th turn a fighter takes, their attacks deal 75% more damage.", mod: { fullTurn: 4, fullMul: 0.75 } },
   qnGive:  { party: true, tier: 2, set: true, own: 'THE SAINT', name: 'Give It Back', text: "When a hit takes more than 20% of a fighter's max HP, their next attack deals 50% more damage.", mod: { giveBack: 0.5 } },
   qnNap:   { party: true, tier: 2, set: true, own: 'THE SAINT', name: 'Sleep It Off', text: 'Each time one of your fighters starts a turn, everyone on the bench heals 5% of their max HP.', mod: { benchNap: 0.05 } },
-  kBlanket: { party: true, keep: true, set: true, tier: 2, name: 'Her Blanket', text: 'Everyone starts each fight with Regen for 2 turns.', mod: { startRegen: 2 } },
+  kBlanket: { party: true, keep: true, set: true, tier: 2, name: 'Her Blanket', text: 'Everyone starts each fight with Regen for 3 turns.', mod: { startRegen: 3 } },
 });
 const QUIET_BOONS = ['qnFull', 'qnGive', 'qnNap'];
 if (typeof BOON_ICONS !== 'undefined') {

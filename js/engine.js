@@ -280,7 +280,7 @@ const FIGHT_MODS = {
   oneFlame: 0,        // One Flame: the party shares one Focus pool
   mirrorStep: 0,      // Mirror Step: dodges in time count as clean blocks toward a counter
   passFocus: 0,       // Hand to Hand: a turn ended with Focus left gives the next fighter 1
-  fireSpread: 0,      // Ember Tongue: a fire hit sets Burn on the enemy beside the target
+  fireSpread: 0,      // Ember Tongue: a fire hit sets Burn on every other enemy
   slate: 0,           // Clean Slate: each turn, a fighter's first missed press counts as good
   odStart: 0,         // Burning Pact (and Bottled Ember in boss fights): ultimate rings start full
   turnFocus: 0,       // Heavy Crown: Focus at the start of each fighter's turn
@@ -696,7 +696,7 @@ function fightBoonEnd(F, a, u) {
   }
   if (a.longSong && !F.songRaised) {
     const f = F.units.find(q => q.side === 'hero' && q.down);
-    if (f) { F.songRaised = true; f.down = false; f.hp = Math.max(1, Math.round(f.hpMax * 0.2)); f.next = F.now + 100 / f.spd; f.stag = 0; f.haste = f.slow = 0; f.fx = {}; fightEmit(F, 'boonRise', { unit: f, heal: f.hp, from: u }); fightBoon(F, u, 'longSong'); }
+    if (f) { F.songRaised = true; f.down = false; f.hp = Math.max(1, Math.round(f.hpMax * 0.4)); f.next = F.now + 100 / f.spd; f.stag = 0; f.haste = f.slow = 0; f.fx = {}; fightEmit(F, 'boonRise', { unit: f, heal: f.hp, from: u }); fightBoon(F, u, 'longSong'); }
   }
   if (F.mods.passFocus && u.focus > 0 && !u.down && !F.mods.oneFlame) {
     const nx = F.forecast(8).find((q, i) => i > 0 && q.side === 'hero' && q !== u);
@@ -1803,8 +1803,9 @@ function fightResolve(F, a, b) {
     // (plan 44, Wet Ink) each fighter's first hit on each enemy leaves ink on it; the next ally to hit it deals more
     if (!evaded && dmg > 0 && F.mods.wetInk && !beat && !m.ally) {
       const t = a.target, w = t.wetBy, by = (b.def.partner && a.partner ? a.partner : a.actor).id; t.wetSeen = t.wetSeen || {};
-      if (w != null && w !== by) { dmg = Math.round(dmg * (1 + F.mods.wetInk)); t.wetBy = null; b.wetPop = true; fightEmit(F, 'boonHit', { unit: t, dmg: 0, kind: 'wetPop' }); fightBoonOnce(F, a, a.actor, 'wetInk'); }
-      if (!t.wetSeen[by] && t.wetBy == null && !b.wetPop) { t.wetSeen[by] = true; t.wetBy = by; fightEmit(F, 'boonHit', { unit: t, dmg: 0, kind: 'wetOn' }); }
+      if (a.wetOn === t.id) dmg = Math.round(dmg * (1 + F.mods.wetInk));          // (the rest of the same attack: the card says the next ally deals 50% more, and it was only their first blow)
+      else if (w != null && w !== by) { a.wetOn = t.id; dmg = Math.round(dmg * (1 + F.mods.wetInk)); t.wetBy = null; b.wetPop = true; fightEmit(F, 'boonHit', { unit: t, dmg: 0, kind: 'wetPop' }); fightBoonOnce(F, a, a.actor, 'wetInk'); }
+      if (!t.wetSeen[by] && t.wetBy == null && a.wetOn !== t.id) { t.wetSeen[by] = true; t.wetBy = by; fightEmit(F, 'boonHit', { unit: t, dmg: 0, kind: 'wetOn' }); }
     }
     if (typeof rivalGuard === 'function' && KITS[a.target.kind].parry) dmg = rivalGuard(F, a, b, dmg, inTime, phys);
     if (typeof sableSwallow === 'function' && KITS[a.target.kind].voidOrbs) dmg = sableSwallow(F, a, b, m, dmg, phys);          // (plan 21, Sable) his orbs swallow a spell, to throw it back          // (plan 18, rival) out-of-time cuts parried; his poses are openings
@@ -1868,7 +1869,7 @@ function fightResolve(F, a, b) {
       if (marked && clean && M.markMore) P('markMore'); if (reaped && M.reapMore) P('reapMore'); if (reapedGold && M.goldMark) P('goldMark');
       if (gilded && M.perfectMore) P('perfectMore');
       if (g === 'clean' && M.cleanHeal && !u.down) { const n = Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * M.cleanHeal)); if (n) { u.hp += n; fightEmit(F, 'heal', { unit: u, heal: n }); P('cleanHeal'); } }
-      if ((b.def.el || m.el) === 'fire' && F.mods.fireSpread && !evaded && dmg > 0 && !a.spread) { a.spread = true; const o = sigOther(F, a.target); if (o) { fightAfflict(F, o, 'burn', { n: 2, by: u }); fightEmit(F, 'boonHit', { unit: o, from: a.target, dmg: 0, kind: 'spread' }); P('fireSpread'); } }
+      if ((b.def.el || m.el) === 'fire' && F.mods.fireSpread && !evaded && dmg > 0 && !a.spread) { a.spread = true; const L = F.living('enemy').filter(o => o !== a.target && !o.off); for (const o of L) { fightAfflict(F, o, 'burn', { n: 2, by: u }); fightEmit(F, 'boonHit', { unit: o, from: a.target, dmg: 0, kind: 'spread' }); } if (L.length) P('fireSpread'); }          // (every other one: it was only the nearest, little for a gold card)
     }
   } else {
     const stormy = b.stormy = fightStormy(F, a, b);
@@ -2436,21 +2437,21 @@ const freezeOf = (g, w) => g === 'clean' ? 0.07 + 0.06 * w : g === 'good' ? 0.04
 // while a blow lands waits in F.sigQ and goes out just after that blow's 'land', so the view has seen the blow first.
 // Every default changes nothing.
 const SIG = {
-  ground: [1, 2, 3],          // Burning Ground: how many of the enemy's turns the fire lasts
+  ground: [2, 3, 4],          // Burning Ground: how many of the enemy's turns the fire lasts
   ret: [0.5, 0.75, 1],        // Return Cut: the second cut, a share of the counter
-  flare: [1 / 3, 1 / 2, 2 / 3],          // Flare: what the burst does to every other enemy, a share of the last cut
-  overflow: [0.3, 0.45, 0.6], // Overflow: the copy, a share of the spell
-  brittle: [0.4, 0.6, 0.8],   // Brittle: added to the physical hit that shatters the Chill
-  rain: [0.06, 0.09, 0.12],   // Spring Rain: the share of max HP it heals
+  flare: [1 / 2, 3 / 4, 1],              // Flare: what the burst does to every other enemy, a share of the last cut
+  overflow: [0.4, 0.6, 0.8],  // Overflow: the copy, a share of the spell
+  brittle: [0.8, 1.2, 1.6],   // Brittle: added to the physical hit that shatters the Chill
+  rain: [0.08, 0.12, 0.16],   // Spring Rain: the share of max HP it heals
   step: [1, 2, 3],            // Riposte Step: Marks for a dodge in time (once an enemy move)
-  echo: [0.5, 0.7, 0.9],      // Afterimage: the copy's cut, a share of the last cut
+  echo: [0.8, 1.1, 1.4],      // Afterimage: the copy's cut, a share of the last cut
   ricochet: [0.4, 0.6, 0.8],  // Ricochet: the bounce, a share of the shot
   pin: [0.3, 0.5, 0.7],       // Pinned: how far the enemy's next turn is pushed back, a share of its wait
   fireArrow: [1, 2, 3],       // Fire Arrows: Burn stacks
-  ring: [0.45, 0.68, 0.9],    // Ringing Note: the note's MAG scaling (half, three quarters and all of her Lantern Song's hit)
+  ring: [0.9, 1.35, 1.8],     // Ringing Note: the note's MAG scaling (once, one and a half times and twice her Lantern Song's hit)
   cup: [0.5, 0.75, 1],        // Overflowing Cup: the share of the overflow that becomes a shield
   toll: [1, 2, 2],            // Bell Toll: Focus to everyone (III: on every third song)
-  steam: 0.7, cupCap: 0.3,    // Steam's MAG scaling on each enemy; the Cup's shield at most this share of max HP
+  steam: 1, cupCap: 0.3,    // Steam's MAG scaling on each enemy; the Cup's shield at most this share of max HP
 };
 const sigLv = (arr, L) => arr[clamp(Math.round(L), 1, arr.length) - 1];
 // what an enemy blow aimed at a hero in time looks like: (Oathbell) the first blocks of a fight with any press at all
@@ -2503,7 +2504,7 @@ function sigAfter(F, a, b, c) {
     if (t.side === 'enemy' && u.side === 'hero') {
       if (M.mercyCrit && b.crit && hit && !t.down && !fightBossy(t) && !t.minHp && t.hp < t.hpMax * M.mercyCrit) send(Object.assign({ id: 'anyMercy', unit: t, from: u }, sigHit(F, t, t.hp))), fightBoon(F, u, 'mercyCrit');
       if (M.poisonClean && c.g === 'clean' && hit && c.dmg > 0 && !t.down && !fxHas(t, 'poison') && fightAfflict(F, t, 'poison', { n: M.poisonClean, by: u })) { send({ id: 'anyNail', unit: t, from: u }); fightBoon(F, u, 'poisonClean'); }
-      if (M.jumpSpark && hit && c.dmg > 0 && fightCount(F, u, 'jumpSpark', M.jumpSpark)) { const o = sigOther(F, t); if (o) send(Object.assign({ id: 'anySpark', unit: o, from: u, at0: t }, sigHit(F, o, c.dmg * 0.3))); fightBoon(F, u, 'jumpSpark'); }
+      if (M.jumpSpark && hit && c.dmg > 0 && fightCount(F, u, 'jumpSpark', M.jumpSpark)) { const o = sigOther(F, t) || (!t.down ? t : null); if (o) { send(Object.assign({ id: 'anySpark', unit: o, from: u, at0: t }, sigHit(F, o, c.dmg * 0.5))); fightBoon(F, u, 'jumpSpark'); } }          // (alone, it was counted and nothing jumped)
       if (M.oilKill && !c.wasDown && t.down) { const L = F.living('enemy').filter(o => !o.off && fightAfflict(F, o, 'burn', { by: u })); if (L.length) send({ id: 'anyOil', unit: t, from: u, hits: L }); fightBoon(F, u, 'oilKill'); }
     }          // (for Fire Arrows: the hero's latest action struck it)
     // ---- the hero: the last of his Three cuts
@@ -2578,7 +2579,7 @@ function sigAfter(F, a, b, c) {
       }
       if (M.pairLantern && !a.lanterned && (c.heal > 0 || (c.heals || []).some(h => h.heal > 0))) {
         const h = F.living('hero').find(q => q.kind === 'hero' && q.heatMax);
-        if (h) { a.lanterned = true; h.heat = Math.min(h.heatMax, h.heat + 1); send({ id: 'lantern', unit: h, from: u }); }
+        if (h) { a.lanterned = true; h.heat = Math.min(h.heatMax, h.heat + 2); send({ id: 'lantern', unit: h, from: u }); }
       }
     }
     // (relic: Stormglass Lens) her spell breaks an enemy: lightning to every other one, filling its break bar

@@ -22,7 +22,7 @@ Object.assign(BOONS, {
   kLitEyes:      KB('Lit Eyes', 'In each fight, the first 2 times you block or dodge too early, it doesn\'t count. You can press again.', { litEyes: KEEP_LIT }),
   kPaintedLine:  KB('Painted Line', 'In each fight, the two fighters with the least HP are joined by a line of paint. When one is healed, the other gets a third as much.', { paintLine: 1 / 3 }),
   kTailWind:     KB('Tail Wind', "While no one in the party has Static, everyone's turns come 8% sooner.", { tailWind: 0.08 }),
-  kEelSkin:      KB('Eel Skin', 'A fighter deals 8% more damage for each Static on them.', { eelSkin: 0.08 }),
+  kEelSkin:      KB('Eel Skin', 'A fighter deals 12% more damage for each Static on them.', { eelSkin: 0.12 }),
   kCountThree:   KB('Count of Three', 'Every third counter in a fight Stuns the enemy it hits.', { countThree: KEEP_STUN }, { count: true }),
   kTreatBag:     KB('Treat Bag', 'Good effects on your fighters, like Haste and Regen, last 1 turn longer.', { treatBag: 1, hasteMore: 1 }),
   kFinders:      KB('Finders Keepers', 'Each clean block pays 2 gold, up to 16 in one fight.', { finders: KEEP_GOLD }),

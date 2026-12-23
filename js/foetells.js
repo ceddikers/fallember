@@ -801,6 +801,7 @@ const FOE_TELLS = {
   nobWristA: 'He has your wrist. Three taps, then the throw',
   nobKeep: 'You dropped the rally. He goes from one of you to the next without landing',
   nobWhole: 'He takes you all the way down. Stop the big hit in each place and the last one hurts less',
+  nobLast: 'Five cuts, then he waits. Every one you block CLEAN makes the last hit weaker',
   // ---- area 3 act 3, inside the wound (2026-12-20)
   slpEar: '{N} flops an ear over in its sleep. Two taps, one after the other',
   slpFoot: '{N} is running in a dream. Watch the knock cross the floor',

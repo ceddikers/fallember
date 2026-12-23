@@ -5,7 +5,7 @@
 // what lands differs from its blows. 0: it does no damage.
 const FOE_HITS = {
   dwStorm: 4, sg2Sweep: 3, bwPeal: 5, bw2Wrong: 3, sxNoon: 5, cqSling: 7, cqHay: 9, nobLeg1: 6, nobHandful: 11, nobBat: 5, nobBig: 12, nobHang: 7,
-  nobDrop: 9, nobEdge: 15, nobPalmA: 3, nobWhole: 27, cdrFling: 1, amFangs: 2, cwHere: 4, cwAll: 5, cwKeep: 0, cwThin: 0, fgMirror: 1, bw2Last: 3,
+  nobDrop: 9, nobEdge: 15, nobPalmA: 3, nobWhole: 27, nobLast: 8, cdrFling: 1, amFangs: 2, cwHere: 4, cwAll: 5, cwKeep: 0, cwThin: 0, fgMirror: 1, bw2Last: 3,
   vgKind: 1, nobBluff: 0, nobRug: 9, nobBook: 9, nobCut: 3, nobBack: 10, toadBelch: 1, mrpReap: 1, cwTwo: 4, cwRound: 4, cwLast: 7, sg2Herd: 4,
   saCrush: 3, saSeam: 6, sxTwo: 2, sxChange: 1, nobPebble: 4, nobMine: 3, nobRoad: 9, nobMay: 11, nobRide: 6, nobSeat: 12, nobKeep: 21, wickRules: 3,
   ouPass: '1 to 3', cwGuard: 3, cwRest: 4, cwRaise: 0, cwAsk: 0, dwFeathers: 3, sg2Breath: 3, rbCall: 1, bw2Pend: 3, saHorizon: 11, saWell: 6,

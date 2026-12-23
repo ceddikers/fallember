@@ -1926,7 +1926,7 @@ function fightResolve(F, a, b) {
     }
       // the last blow of a string, and every blow of it blocked perfectly: a counter, always a crit
       // (plan 37) Mirror Step: dodges in time count as clean blocks; Iron Will: clean blocks start no counters
-      // (2026-12-23, a.allIn: every third hit back in ???'s rally. Only the last of it has to be clean, and everybody strikes: js/foes/nobody4f-moves.js)
+      // (2026-12-23, a.allIn: every second hit back in ???'s rally. Only the last of it has to be clean, and everybody strikes: js/foes/nobody4f-moves.js)
       if (b.i === a.blows.length - 1 && !F.mods.ironWill && !m.noCounter && (a.allIn && b.grade === 'clean' && b.key === 'act' && !b.copyTook || a.blows.every(q => q.grade === 'clean' && !q.copyTook && (q.key === 'act' || (F.mods.mirrorStep && q.key === 'dodge'))))) {
         if (F.mods.mirrorStep && a.blows.some(q => q.key === 'dodge')) fightBoon(F, a.target, 'mirrorStep');
         const hero = a.target, more = a.blows.length - 1, HK = KITS[hero.kind];

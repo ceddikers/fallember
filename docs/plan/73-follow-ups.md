@@ -176,7 +176,7 @@ Steady Draw and Double Up as well, and Open Target at level 30, she shot 8 times
 fire burns round their feet. More of it on Ash. It comes up and burns down over half a second. It replaces the ring of small flames at their feet.
 No tall pointed flame round them and no glow: both were turned down before.
 
-**Not solved:** Ash is only at full Heat in long fights. Black Sun: 53% of the time with 90% clean presses, 7% with 60%. A common fight (Whelp, Ram and Kite)
+**Not solved then (see section 12):** Ash is only at full Heat in long fights. Black Sun: 53% of the time with 90% clean presses, 7% with 60%. A common fight (Whelp, Ram and Kite)
 ended before he got there 32 times of 32, so Keep Warm did nothing in it.
 
 ## 11. Her own CRIT makes her jump in (2026-12-23)
@@ -204,3 +204,25 @@ shot after 60 of 120 attacks, and never waited more than 3 in a row. The attack 
 damage) is the first thing to look at, not how often she jumps in.
 
 **Where it is:** fuEyes in js/engine.js. It is asked once, as the attack's last blow lands, so the picture and the rules always agree.
+
+## 12. Keep Warm starts Ash with some Heat (2026-12-23)
+
+The user: "let keep warm start ash with some heat too".
+
+**Keep Warm now:** "Ash starts each fight with 4 embers of Heat. While his Heat is full, the whole party deals 15% more damage." He can hold 5, so two clean
+presses fill it. The boon Banked Fire (2 embers) adds to it: with both he starts full, and the fire comes up once everyone has walked in.
+
+**Why 4.** How much of a short fight is spent at full Heat (four kinds of common fight, 40 fights each, level 30, the left upgrades):
+
+| He starts with | 60% clean presses | 90% clean presses |
+|---|---|---|
+| nothing, as before | 0% | 0% |
+| 2 embers | 0% | 0% |
+| 3 embers | 4% | 3% |
+| **4 embers** | **34%** | **60%** |
+
+In elite and boss fights it goes from 13% to 49%, and with 90% clean presses from 28% to 81%.
+
+**How strong:** by itself about 11% more damage, over two common fights and the Black Sun. The other level 30 upgrades tried the same way gave 0 to 6%, so it
+is the strongest of them for damage. A 10% bonus for the party instead of 15% made no difference that could be measured, so that stays: most of it is Ash's own
+Heat, which makes his hits stronger and Burn more often.

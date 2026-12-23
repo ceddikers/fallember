@@ -453,7 +453,7 @@ if (typeof document !== 'undefined') (function followFx() {
     heatOn: null, body(g, st, x, y, o) { const H = this.heatOn, v = H && H.get(st); if (!v || !st.w || o.roll || (o.alpha != null && o.alpha < 0.6)) return; const on = this.heat(H.t), big = !!v.u.heatMax; g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = on > 0.4 ? 1 : on > 0.2 ? 0.75 : 0.5; g.drawImage(heatPic(st, H.t, v.u.id, v.art.tall || 46, on, big, !!o.flip), Math.round(x) - HEAT_X, Math.round(y) - HEAT_Y); g.restore(); },
     warm: F => F.units.some(q => q.side === 'hero' && !q.down && q.heatMax && q.heat >= q.heatMax && q.mods && q.mods.upKeep),
     party(V, t) {
-      const F = V.F, on = this.warm(F) && !F.over;
+      const F = V.F, here = !(F.intro && t < F.intro.end) && !(V.arriving && V.arriving()), on = this.warm(F) && !F.over && (this.hot > 0 || here);          // (with Banked Fire he can start full: not before everyone is in)
       if (on && !this.hot) {
         this.hot = t; const h = F.units.find(q => q.side === 'hero' && q.heatMax && q.mods.upKeep), T = FIRE; if (!h) return;
         Fx.kind('fuWave', { x: h.x, y: h.y, R: 96, seed: 1, t0: t + 0.1, life: 0.55 }); this.glow(V, h.x, h.y - 20, 80, LIT.fire, 0.45, t + 0.1, 0.4); Sfx.play('ignite', 0.1); Sfx.play('flare', 0.15);

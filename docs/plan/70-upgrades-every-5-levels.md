@@ -44,7 +44,7 @@ so 30 leaves room for almost two more areas. Levels 35 and 40 are written below 
 | 15 | **Warm Inside**: At full Heat, Ash heals 4% of his max HP at the start of each turn. | **Over Here!**: When Ash Braces, enemies attack him until his next turn. Attacks that hit everyone, and a few special ones, ignore this. |
 | 20 | **Leave It Burning**: Ash's ultimate puts the most Burn on every enemy. | **Everything He Has**: Ash's ultimate uses up his Heat. It deals 12% more damage for each ember. |
 | 25 | **Set It Off**: When Heartfire lands, it uses up all Burn on the enemy and deals double that Burn's damage at once. | **Last Block**: Ash counters when he blocks the last hit of an attack clean, even if he missed the hits before it. |
-| 30 | **Keep Warm**: While Ash has full Heat, the whole party deals 15% more damage. | **On My Way**: Once per fight, when an ally drops below 30% HP, Ash takes the next turn. |
+| 30 | **Keep Warm**: Ash starts each fight with 4 embers of Heat. While his Heat is full, the whole party deals 15% more damage. | **On My Way**: Once per fight, when an ally drops below 30% HP, Ash takes the next turn. |
 | 35 | **Still Hot**: Ash keeps half of his Heat for the next fight. | **Break Through**: When Ash breaks an enemy, his next skill costs no Focus. |
 | 40 | **White Hot**: At full Heat, Heartfire costs no Focus. It uses up all his Heat instead. | **Big Counter**: Ash's counters always crit and delay the enemy's next turn. |
 

@@ -21,6 +21,8 @@ Plan 73. The user: "Yes to all please". Reload with Ctrl+F5.
 - **Keep Warm's fire** is on the whole team now: everyone's outline burns, wisps come off their backs, and it burns down when Ash spends his Heat. Numbers in plan 73, section 10
 - **Tess's own CRIT** makes her jump in now. After an ally's attack with no critical hit, the chance that she shoots is the same as her CRIT. Built for CRIT, she shoots about twice as often. Her arrow is a little weaker (100% of her STR, not 120%). Numbers in plan 73, section 11
 - **To check**: with Tess built for CRIT on the bench, does she jump in often enough now? Is she too strong?
+- **Keep Warm starts Ash with 4 embers of Heat**, so the fire comes up in short fights too. With Banked Fire he starts full. Numbers in plan 73, section 12
+- **To check**: is the fire there too often now?
 - **To check**: does the fire on the team look good, or is it too much in a long boss fight?
 - **To check**: do follow-ups feel like a team, or do they get in the way? Is Tess on the bench worth building for? Is the stop at the end too long?
 

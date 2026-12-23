@@ -410,6 +410,7 @@ const FIGHT_MODS = {
   upSet: 0,           // Set It Off: Heartfire uses up its Burn for this many times what the Burn had left to deal
   upLast: 0,          // Last Block: the last hit blocked clean is enough for a counter
   upKeep: 0,          // Keep Warm: with Ash at full Heat, the party deals this much more
+  upHeat: 0,          // ... and he starts each fight with this much Heat (2 is an ember), on top of Banked Fire's
   upRush: 0,          // On My Way: once a fight, an ally drops below this share of HP and his turn comes at once
   upFreeEcho: 0,      // Free Echo: this many of her Echoes a fight aren't used up
   upSore: 0,          // Sore Spot: a spell of hers with no key missed also fills this share of the stagger bar (twice it on a weakness)
@@ -500,7 +501,7 @@ function makeFight(def, o = {}) {
       fx: {},               // (v0.31.0) its statuses (FX): { id: { n, ... } }
       focus: side === 'hero' ? clamp(FOCUS_START + um.startFocus, 0, FOCUS_MAX) : 0,   // their own Focus
       od: side === 'hero' ? Math.max(0, Math.min(OD_MAX, u.od || 0)) : 0, odMode: side === 'hero' ? u.odMode || odModeOf(u.kind) : null,          // (v0.62.0) the ultimate's gauge, and how it fills
-      heat: Math.min(K.heat || 0, um.heatStart || 0), heatMax: K.heat || 0,                                                      // his Heat (only a kit with heat)
+      heat: Math.min(K.heat || 0, (um.heatStart || 0) + (um.upHeat || 0)), heatMax: K.heat || 0,                                                      // his Heat (only a kit with heat)
       echoes: K.echoes && um.echoStart ? [um.echoStart] : [], echoMax: K.echoes ? K.echoes + (side === 'hero' ? um.upEchoMax : 0) : 0,                                                 // her Echoes, oldest first
       // (v0.26.0) the later party members' own gauges. marks: the duelist's Marks on an enemy (markMax on him:
       // how many one enemy can carry); steady: the archer's Steady; chime: the healer's Resonance; bless: actions
@@ -531,6 +532,7 @@ function makeFight(def, o = {}) {
   for (const u of F.units) if (u.side === 'hero') {
     const M = modsOf(F, u);
     for (const k of ['startFocus', 'heatStart', 'echoStart', 'steadyStart', 'chimeStart', 'startWard']) if (M[k] && !PARTY_MODS.includes(k)) fightBoon(F, u, k);
+    if (M.upHeat && u.heatMax) { if (u.heat < u.heatMax) fightBoon(F, u, 'upHeat'); upWarmth(F, u); }          // (Keep Warm; with Banked Fire he can start full)
     if (M.odStart && F.odOn && u.od < OD_MAX * Math.min(1, M.odStart)) { u.od = OD_MAX * Math.min(1, M.odStart); fightBoon(F, u, 'odStart'); }
   }
   if (mods.foeLate) fightBoon(F, null, 'foeLate');

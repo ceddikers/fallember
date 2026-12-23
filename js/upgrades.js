@@ -38,7 +38,7 @@ const UPGRADES = {
   everythingHeHas: { name: 'Everything He Has', text: "Ash's ultimate uses up his Heat. It deals 12% more damage for each ember.", mod: { upAllHeat: 0.12 }, on: 'ult', says: 'uses up his Heat for 12% more damage per ember.' },
   setItOff: { name: 'Set It Off', text: "When Heartfire lands, it uses up all Burn on the enemy and deals double that Burn's damage at once.", mod: { upSet: 2 }, on: ['heartfire'], says: "uses up all Burn on the enemy and deals double that Burn's damage at once.", need: 'heartfire' },
   lastBlock: { name: 'Last Block', text: 'Ash counters when he blocks the last hit of an attack clean, even if he missed the hits before it.', mod: { upLast: 1 } },
-  keepWarm: { name: 'Keep Warm', text: 'While Ash has full Heat, the whole party deals 15% more damage.', mod: { upKeep: 0.15 } },
+  keepWarm: { name: 'Keep Warm', text: 'Ash starts each fight with 4 embers of Heat. While his Heat is full, the whole party deals 15% more damage.', mod: { upKeep: 0.15, upHeat: 8 } },
   onMyWay: { name: 'On My Way', text: 'Once per fight, when an ally drops below 30% HP, Ash takes the next turn.', mod: { upRush: 0.3 } },
   // ---- Sophie
   boltEcho: { name: 'Bolt Echo', text: 'When every Wisp Bolt is clean, Sophie also gets an Echo of the last element she used.', mod: { upBolt: 1 }, on: ['wispBolts'], says: 'all clean, it also leaves an Echo of the last element she used.' },

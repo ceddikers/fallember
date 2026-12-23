@@ -357,6 +357,55 @@ The user: "do a check to make sure all animations look and do what theyre suppos
 - **Fields:** the Tide Court's floor and Sunfall's sky no longer burn to white.
 - **Small ones:** the Sweeper's heap could crash the picture with more than 5 HP; twelve moves had a broken number in a pose.
 
+<a id="three-pots-words-and-drag-2026-12-23"></a>
+## Three Pots: every card reworded, and cards are only dragged (2026-12-23)
+
+The user: "i want is for the game to like say instead of "their" i want it to be like "your opponent's" etc", "do an extensive study on hearthstone and marvel snap card effects to make sure these cards are consistent too", "i also want movement and placing of the cards to be hover ONLY hover drag only / no select and then select the pot, causes too much confusion", "if a card isnt actively being hovered it shouldnt be selected or shown on the side either".
+
+- **Play it**: tools/threepots.html
+- **Every card reworded**: all 66 card lines, the four suits, the house rules, the puzzles, the messages, the history and the end screen now say "your opponent". What a card does is the same
+- **One way to say each thing**: highest and lowest instead of strongest and weakest, "this" for the card itself, the condition before the effect. The rules, the numbers from 8,039 real cards and every line before and after are in docs/card-wording.md. tools/cardwords.js checks them
+- **Cards are only dragged**: a card lifts as you press on it. A click picks nothing and tells you to drag. Pots can't be clicked. The arrow keys and 1, 2, 3 no longer play cards; S, H, R, M, Up, Down and Esc still work
+- **The side shows a card only while you point at it** or drag it. The card your opponent just played no longer pops up there; the line at the left still has it
+- **A hint shows the move** with a pale copy of the card sliding to its pot, and picks nothing up
+- **Right-click a card** to see its whole picture. That was the ART tag, which needed a chosen card. On a phone the tag is still in the deck screen
+- **Fixed on the way**: a lost pot is red on the end screen, as it is on the table
+- **Tested**: whole games played by dragging at three sizes with random clicks in between (no click ever played a card), 66 random games, 6,000 games by the rules check
+- **On your phone**: https://ceddikers.github.io/three-pots/ has all of this too
+- **The suit notes under a card** say just Blade, Cup, Leaf or Stone, not "every Blade" (the user: "i dont think it needs 'every ____'")
+- **Fixed: a special card's number, name and words faded in and out** (the user: "the outline freaks out on the menu"). The glow in the crest's eyes multiplied the transparency and divided it back. In browsers that round that number, the result can be a hair over 1, which is refused, and the rest of the card stayed faded. tools/cardcrest.js now puts the old value back. With the rounding copied in a test, 5,842 of 8,600 frames were faded before and none after, on all 43 special cards
+- Verdict pending
+
+
+<a id="three-pots-boss-cards-2026-12-23"></a>
+## Three Pots: seven boss cards, harder opponents, and drawn art (2026-12-23)
+
+The user: "can we make sure nothing looks tacky, including art and animation, or 'beta' but all polished and release worthy", "can we get these cards made too, and if the rival doesnt have a name, id love to have his name reveal be on his card, which is Steven lol", "but the rival should never have his name on anything he says except that card", "I want the other player's decks to include these special cards too not just basic cards, and some should be actually hard to fight etc", "can we make the art look like actual anime artwork somehow?" Reload with Ctrl+F5.
+
+- **Play it**: tools/threepots.html
+- **Seven new cards**, each with its own landing and sound: Moon Reaper, Storm Drummer, Outrider, Magistrate, Climber, Juggler and the Rival. Their costs come from test games like every other card's
+- **Steven**: you win the Rival's card with your first Ember Cup. It lands as THE RIVAL, fire hits the name plate, and it says STEVEN. His name is nowhere else, and he is in nobody's deck
+- **Everyone in town now plays special cards**, from 5 in the Dealer's deck to 11 in the Magistrate's. The Sparring Master and the Charm-maker are marked HARD, the Magistrate and the Dealer's second game VERY HARD
+- **The Magistrate's card** locks the other player out of a pot for 2 turns. An iron frame round the pot counts them down
+- **Drawn art**: the Rival, Sable and the Stranger have real anime pictures now, cut from the user's own earlier art. The other 65 still have the pictures drawn by code. Six ready prompts for all of them are in docs/look/cards/PROMPTS.md
+- **SVG art, a try**: the user then said "no i wanted you to [try] doing the art but like SVG? and make them look nice". The Moon Reaper, One Who Fell and Fogfang are drawn as SVG in a flat anime style (tools/cardsvg). Verdict pending; the other 62 wait for it
+- **Five styles to pick from**: the user asked for "5 options to choose from to pick a style". The Moon Reaper is drawn five ways (tools/cardsvg/s1_hoyo.py to s5_poster.py): 1 Hoyo, 2 inked like Demon Slayer, 3 dark and glowing, 4 90s TV anime, 5 Persona-style poster. Picture: docs/look/cards/five-styles.png. None of the five is in the game yet; the pick is pending.
+- **The five redrawn on a studied face**: the user asked to "study how to draw an anime style face", compare, learn and redraw. The old faces were measured against official art: the eyes were half as far apart as they should be and a third too tall, the nose was twice too far off centre, and the hair was too narrow, with bangs all one size. New head in tools/cardsvg/head.py, the Moon Reaper in reaper2.py, the five styles in v1_hoyo.py to v5_poster.py. Pictures: docs/look/cards/five-styles-2.png and faces-before-after.png.
+- **Back to prompts**: the user then said "lets just do the prompts lol", so they make the card pictures themselves. docs/look/cards/PROMPTS.md is rewritten: six sheets for all 68 cards, the main characters first, in clean modern anime art, with five other looks to paste in. The old paintings are given only as rough drafts, and the finished sheet 1 is attached to the rest so that they match. tools/card-art.py now finds the lines between pictures by itself, uses the newest picture of a card, and says which ones are small.
+- **Sheet 1 is in the game**: the user's twelve anime pictures (Moon Reaper, the rival, Sable, Stranger, Climber, Juggler, One Who Fell, Ink Master, Saint, the Old Hand, Six-Shot, Storm Drummer). Two small cards show another part of their picture so that the number doesn't cover the face (SMALL in tools/card-art.py).
+- **Looks**: softer brushes in the big effects, new frames and light round special cards, a cup that catches fire when you win it, more room in the menus. "Beta" is gone from the page
+- **Fixed**: Table Tricks crashed on opening a puzzle (only since the lock was added, never on GitHub)
+- **To check**: do the hard opponents feel hard but fair? Does the Steven reveal land? Is the drawn art the look you want for every card?
+- **More of the art on every card**: the user asked "is there any way we can see more of the art on the cards?" The black text box is gone. The picture now runs to the bottom of the big card, and the words lie on smoked glass that it shows through. The name bar sits lower, the suit is a mark on it, the cost hangs on the bottom edge, and the RARE and LEGENDARY tags are gone (the dragon or the gem on the frame already says it). Click the big card (it has an ART tag) to see the whole picture with no words. Small cards have a smaller number, further into the corner
+- **Sheet 2 is in the game**: Duskwing, Ash Jackal, Ash Walker, Mire Stalker, Cold Blades, Cinder Picker, Lantern Moth, Gleaner, White Stag, Millstone Man, Brazier Bearer and Lamp-tail. Seven of them show a wider part of the picture on the small card, so that nothing important is cut off
+- **The Rival's hair**: the user asked "is the rival off? his hair color". It was: the card had it bright red, because the prompt said red-gold. It is golden orange now, matched to his portrait in the game. Only the hair was recoloured; the sheet itself is untouched and the new picture is docs/look/cards/xRival.png
+- **The prompts for sheets 3 to 6 rewritten from the game's own sprites**: after the Rival's hair, every remaining card was checked against its character. The old card paintings had drifted (the Sleeper is a giant hare, not a wolf; the Hunter is a wyvern, not a hawk-woman; the Sweeper is an old woman), and the prompts with them. All 44 are written again, and the pictures to attach now show the real sprites. Sheet 7 is optional: Cold Blades, Lamp-tail, Gleaner and Brazier Bearer again, closer to the game
+- **Sheet 7 is in the game**: the user made Cold Blades (a bird of swords), Lamp-tail (a teal serpent with its light on its tail), Gleaner and Brazier Bearer again, and they look like the game's now. The first try came out bolder than sheets 1 and 2, so the prompts now ask for soft thin lines and go with sheet 2 attached, and the user made these four once more that way: the second try is the one in the game
+- **Sheet 3 is in the game**: Storm Kite, Tusker, Fogfang, Ember Whelp, Ember Drake, Thunder Ram, Coal Toad, Cinder Beetle, Road Ogre, Sparring Golem, Rockjaw and Cairn. Drawn from the real sprites, and the same soft style as sheet 1.
+- **Sheets 4, 5 and 6 are in the game, so every card has drawn art now**: all 68. Each of the 32 was checked against its character's sprite and all of them match. 19 show another part of their picture on the small card, so that no face or hand is cut off or under the number. Picture: docs/look/cards/sheets-4-5-6-in-game.png
+- Verdict pending
+
+
 <a id="three-pots-ending-2026-12-23"></a>
 ## Three Pots: a new ending, an easier deck screen, and options (2026-12-23)
 
@@ -417,53 +466,6 @@ The user: "fix". The beta only (tools/threepots.html).
 - **Details:** docs/plan/68-three-pots.md, last section.
 
 <a id="three-pots-song-2026-12-23"></a>
-<a id="three-pots-words-and-drag-2026-12-23"></a>
-## Three Pots: every card reworded, and cards are only dragged (2026-12-23)
-
-The user: "i want is for the game to like say instead of "their" i want it to be like "your opponent's" etc", "do an extensive study on hearthstone and marvel snap card effects to make sure these cards are consistent too", "i also want movement and placing of the cards to be hover ONLY hover drag only / no select and then select the pot, causes too much confusion", "if a card isnt actively being hovered it shouldnt be selected or shown on the side either".
-
-- **Play it**: tools/threepots.html
-- **Every card reworded**: all 66 card lines, the four suits, the house rules, the puzzles, the messages, the history and the end screen now say "your opponent". What a card does is the same
-- **One way to say each thing**: highest and lowest instead of strongest and weakest, "this" for the card itself, the condition before the effect. The rules, the numbers from 8,039 real cards and every line before and after are in docs/card-wording.md. tools/cardwords.js checks them
-- **Cards are only dragged**: a card lifts as you press on it. A click picks nothing and tells you to drag. Pots can't be clicked. The arrow keys and 1, 2, 3 no longer play cards; S, H, R, M, Up, Down and Esc still work
-- **The side shows a card only while you point at it** or drag it. The card your opponent just played no longer pops up there; the line at the left still has it
-- **A hint shows the move** with a pale copy of the card sliding to its pot, and picks nothing up
-- **Right-click a card** to see its whole picture. That was the ART tag, which needed a chosen card. On a phone the tag is still in the deck screen
-- **Fixed on the way**: a lost pot is red on the end screen, as it is on the table
-- **Tested**: whole games played by dragging at three sizes with random clicks in between (no click ever played a card), 66 random games, 6,000 games by the rules check
-- **On your phone**: https://ceddikers.github.io/three-pots/ has all of this too
-- Verdict pending
-
-
-<a id="three-pots-boss-cards-2026-12-23"></a>
-## Three Pots: seven boss cards, harder opponents, and drawn art (2026-12-23)
-
-The user: "can we make sure nothing looks tacky, including art and animation, or 'beta' but all polished and release worthy", "can we get these cards made too, and if the rival doesnt have a name, id love to have his name reveal be on his card, which is Steven lol", "but the rival should never have his name on anything he says except that card", "I want the other player's decks to include these special cards too not just basic cards, and some should be actually hard to fight etc", "can we make the art look like actual anime artwork somehow?" Reload with Ctrl+F5.
-
-- **Play it**: tools/threepots.html
-- **Seven new cards**, each with its own landing and sound: Moon Reaper, Storm Drummer, Outrider, Magistrate, Climber, Juggler and the Rival. Their costs come from test games like every other card's
-- **Steven**: you win the Rival's card with your first Ember Cup. It lands as THE RIVAL, fire hits the name plate, and it says STEVEN. His name is nowhere else, and he is in nobody's deck
-- **Everyone in town now plays special cards**, from 5 in the Dealer's deck to 11 in the Magistrate's. The Sparring Master and the Charm-maker are marked HARD, the Magistrate and the Dealer's second game VERY HARD
-- **The Magistrate's card** locks the other player out of a pot for 2 turns. An iron frame round the pot counts them down
-- **Drawn art**: the Rival, Sable and the Stranger have real anime pictures now, cut from the user's own earlier art. The other 65 still have the pictures drawn by code. Six ready prompts for all of them are in docs/look/cards/PROMPTS.md
-- **SVG art, a try**: the user then said "no i wanted you to [try] doing the art but like SVG? and make them look nice". The Moon Reaper, One Who Fell and Fogfang are drawn as SVG in a flat anime style (tools/cardsvg). Verdict pending; the other 62 wait for it
-- **Five styles to pick from**: the user asked for "5 options to choose from to pick a style". The Moon Reaper is drawn five ways (tools/cardsvg/s1_hoyo.py to s5_poster.py): 1 Hoyo, 2 inked like Demon Slayer, 3 dark and glowing, 4 90s TV anime, 5 Persona-style poster. Picture: docs/look/cards/five-styles.png. None of the five is in the game yet; the pick is pending.
-- **The five redrawn on a studied face**: the user asked to "study how to draw an anime style face", compare, learn and redraw. The old faces were measured against official art: the eyes were half as far apart as they should be and a third too tall, the nose was twice too far off centre, and the hair was too narrow, with bangs all one size. New head in tools/cardsvg/head.py, the Moon Reaper in reaper2.py, the five styles in v1_hoyo.py to v5_poster.py. Pictures: docs/look/cards/five-styles-2.png and faces-before-after.png.
-- **Back to prompts**: the user then said "lets just do the prompts lol", so they make the card pictures themselves. docs/look/cards/PROMPTS.md is rewritten: six sheets for all 68 cards, the main characters first, in clean modern anime art, with five other looks to paste in. The old paintings are given only as rough drafts, and the finished sheet 1 is attached to the rest so that they match. tools/card-art.py now finds the lines between pictures by itself, uses the newest picture of a card, and says which ones are small.
-- **Sheet 1 is in the game**: the user's twelve anime pictures (Moon Reaper, the rival, Sable, Stranger, Climber, Juggler, One Who Fell, Ink Master, Saint, the Old Hand, Six-Shot, Storm Drummer). Two small cards show another part of their picture so that the number doesn't cover the face (SMALL in tools/card-art.py).
-- **Looks**: softer brushes in the big effects, new frames and light round special cards, a cup that catches fire when you win it, more room in the menus. "Beta" is gone from the page
-- **Fixed**: Table Tricks crashed on opening a puzzle (only since the lock was added, never on GitHub)
-- **To check**: do the hard opponents feel hard but fair? Does the Steven reveal land? Is the drawn art the look you want for every card?
-- **More of the art on every card**: the user asked "is there any way we can see more of the art on the cards?" The black text box is gone. The picture now runs to the bottom of the big card, and the words lie on smoked glass that it shows through. The name bar sits lower, the suit is a mark on it, the cost hangs on the bottom edge, and the RARE and LEGENDARY tags are gone (the dragon or the gem on the frame already says it). Click the big card (it has an ART tag) to see the whole picture with no words. Small cards have a smaller number, further into the corner
-- **Sheet 2 is in the game**: Duskwing, Ash Jackal, Ash Walker, Mire Stalker, Cold Blades, Cinder Picker, Lantern Moth, Gleaner, White Stag, Millstone Man, Brazier Bearer and Lamp-tail. Seven of them show a wider part of the picture on the small card, so that nothing important is cut off
-- **The Rival's hair**: the user asked "is the rival off? his hair color". It was: the card had it bright red, because the prompt said red-gold. It is golden orange now, matched to his portrait in the game. Only the hair was recoloured; the sheet itself is untouched and the new picture is docs/look/cards/xRival.png
-- **The prompts for sheets 3 to 6 rewritten from the game's own sprites**: after the Rival's hair, every remaining card was checked against its character. The old card paintings had drifted (the Sleeper is a giant hare, not a wolf; the Hunter is a wyvern, not a hawk-woman; the Sweeper is an old woman), and the prompts with them. All 44 are written again, and the pictures to attach now show the real sprites. Sheet 7 is optional: Cold Blades, Lamp-tail, Gleaner and Brazier Bearer again, closer to the game
-- **Sheet 7 is in the game**: the user made Cold Blades (a bird of swords), Lamp-tail (a teal serpent with its light on its tail), Gleaner and Brazier Bearer again, and they look like the game's now. The first try came out bolder than sheets 1 and 2, so the prompts now ask for soft thin lines and go with sheet 2 attached, and the user made these four once more that way: the second try is the one in the game
-- **Sheet 3 is in the game**: Storm Kite, Tusker, Fogfang, Ember Whelp, Ember Drake, Thunder Ram, Coal Toad, Cinder Beetle, Road Ogre, Sparring Golem, Rockjaw and Cairn. Drawn from the real sprites, and the same soft style as sheet 1.
-- **Sheets 4, 5 and 6 are in the game, so every card has drawn art now**: all 68. Each of the 32 was checked against its character's sprite and all of them match. 19 show another part of their picture on the small card, so that no face or hand is cut off or under the number. Picture: docs/look/cards/sheets-4-5-6-in-game.png
-- Verdict pending
-
-
 ## Three Pots: the song turns into a fight (2026-12-23)
 
 The user: "i like the song but i want, when choosing to start a fight, the song to turn into a more dramatic, battle-esque version of itself that flows seamlessly in and out based on if you're in a duel or not". Verdict pending. The beta only (tools/threepots.html).

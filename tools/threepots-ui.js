@@ -222,7 +222,7 @@ const TPUI = (() => {
   function note(suit, x, y, w) {
     if (Array.isArray(suit)) { for (const s of suit) { note(s, x, y, w); y += noteH(s, w) + 5; } return; }
     const g = UI.g, S = SUIT[suit], h = noteH(suit, w); x = Math.round(x); y = Math.round(y); g.fillStyle = 'rgba(5,4,10,0.7)'; g.fillRect(x + 3, y + 3, w, h); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = '#231a1b'; g.fillRect(x, y, w, h); g.fillStyle = S.col; g.fillRect(x, y, w, 14); g.fillStyle = 'rgba(255,242,204,0.35)'; g.fillRect(x, y, w, 1);
-    mark(suit, x + 5, y + 3, 1, S.ink); barText(`EVERY ${S.name.toUpperCase()}`, x + 18, y + 11, S.ink); uiWrap(S.text, x + 7, y + 25, w - 14, { color: CREAM }, 10);
+    mark(suit, x + 5, y + 3, 1, S.ink); barText(S.name.toUpperCase(), x + 18, y + 11, S.ink); uiWrap(S.text, x + 7, y + 25, w - 14, { color: CREAM }, 10);
   }
   function strip(list, x, y, w) { const g = UI.g, two = list.length > 1, lh = two ? 8 : 9; x = Math.round(x); y = Math.round(y); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, stripH(list, w) + 2); for (const suit of list) { const S = SUIT[suit], L = uiWrapLines((two && BRIEF[suit]) || S.text, w - 28, {}), h = rowH(suit, w, two); g.fillStyle = '#231a1b'; g.fillRect(x, y, w, h); g.fillStyle = S.col; g.fillRect(x, y, 18, h); mark(suit, x + 4, y + (h - 10) / 2, 1, S.ink); L.forEach((s, i) => uiText(s, x + 24, y + (two ? 9 : 11) + i * lh, { color: CREAM })); y += h; if (two) { g.fillStyle = INK; g.fillRect(x, y - 1, w, 1); } } }
   // where the large card does not fit (a phone on its side): the small one made bigger, and its words under it

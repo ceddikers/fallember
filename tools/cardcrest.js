@@ -107,7 +107,8 @@ const CardCrest = (() => {
     // one band of light across the metal
     const every = kind === 'gem' ? 9 : 6.5, q = (t % every) / 1.5; if (q < 1) { const u = -40 + q * (W + H + 110), f = (d, w, al) => { g2.save(); g2.beginPath(); g2.moveTo(x + u + d, y - OY); g2.lineTo(x + u + d + w, y - OY); g2.lineTo(x + u + d + w - FH * 0.62, y - OY + FH); g2.lineTo(x + u + d - FH * 0.62, y - OY + FH); g2.clip(); g2.globalAlpha *= al; g2.drawImage(B.shine, x - OX, y - OY, FW, FH); g2.restore(); }; f(0, 5, 0.42); f(8, 2, 0.26); f(-3, 11, 0.14); }
     // the eyes, or the stone, breathing
-    const k = 0.5 + 0.5 * Math.sin(t * 1.7), glow = (cx, cy, r, c, a) => { const G = g2.createRadialGradient(cx, cy, 0, cx, cy, r); G.addColorStop(0, c); G.addColorStop(1, 'rgba(0,0,0,0)'); g2.globalAlpha *= a; g2.globalCompositeOperation = 'lighter'; g2.fillStyle = G; g2.fillRect(cx - r, cy - r, r * 2, r * 2); g2.globalCompositeOperation = 'source-over'; g2.globalAlpha /= a; };
+    // (the transparency is put back as it was, never divided back: some browsers round it, a hair over 1 is refused, and the rest of the card stayed faded)
+    const k = 0.5 + 0.5 * Math.sin(t * 1.7), was = g2.globalAlpha, glow = (cx, cy, r, c, a) => { const G = g2.createRadialGradient(cx, cy, 0, cx, cy, r); G.addColorStop(0, c); G.addColorStop(1, 'rgba(0,0,0,0)'); g2.globalAlpha = was * a; g2.globalCompositeOperation = 'lighter'; g2.fillStyle = G; g2.fillRect(cx - r, cy - r, r * 2, r * 2); g2.globalCompositeOperation = 'source-over'; g2.globalAlpha = was; };
     if (kind === 'gem') glow(x + CX, y - 4.4, 11, J[suit][1], 0.22 + 0.3 * k); else for (const z of [-1, 1]) glow(x + CX + 7 * z, y - 11.2, 6.5, EYE[z > 0 && suit2 ? suit2 : suit][0], 0.3 + 0.42 * k); glow(x + CX, y + H + 1.4, 6, J[suit][1], 0.15 + 0.25 * k);
     g2.imageSmoothingEnabled = s;
   }

@@ -1926,7 +1926,8 @@ function fightResolve(F, a, b) {
     }
       // the last blow of a string, and every blow of it blocked perfectly: a counter, always a crit
       // (plan 37) Mirror Step: dodges in time count as clean blocks; Iron Will: clean blocks start no counters
-      if (b.i === a.blows.length - 1 && !F.mods.ironWill && !m.noCounter && a.blows.every(q => q.grade === 'clean' && !q.copyTook && (q.key === 'act' || (F.mods.mirrorStep && q.key === 'dodge')))) {
+      // (2026-12-23, a.allIn: every third hit back in ???'s rally. Only the last of it has to be clean, and everybody strikes: js/foes/nobody4f-moves.js)
+      if (b.i === a.blows.length - 1 && !F.mods.ironWill && !m.noCounter && (a.allIn && b.grade === 'clean' && b.key === 'act' && !b.copyTook || a.blows.every(q => q.grade === 'clean' && !q.copyTook && (q.key === 'act' || (F.mods.mirrorStep && q.key === 'dodge'))))) {
         if (F.mods.mirrorStep && a.blows.some(q => q.key === 'dodge')) fightBoon(F, a.target, 'mirrorStep');
         const hero = a.target, more = a.blows.length - 1, HK = KITS[hero.kind];
         // (a caster's counter is a spell: on MAG, against RES)
@@ -1941,7 +1942,7 @@ function fightResolve(F, a, b) {
         // together (the user: "if its full party then they should do a full party counter"), each with their own
         // counter, PARTY_COUNTER_K of it each
         const hit = [...new Set(a.blows.map(q => q.tgt).filter(Boolean))];
-        if ((m.spread || m.seal) && hit.length >= 2) {
+        if ((m.spread || m.seal) && hit.length >= 2 || a.allIn && F.living('hero').length > 1) {
           partyCounter = F.living('hero').map(h => {
             const K2 = KITS[h.kind];
             return { unit: h, dmg: fightDamage(h, a.actor, K2.counterMag ? { mag: K2.counterMag + COUNTER_PER_BLOW * more } : { str: (K2.counter || 0) + COUNTER_PER_BLOW * more }, null,

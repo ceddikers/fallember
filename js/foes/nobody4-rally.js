@@ -3,14 +3,15 @@
 // harder you hit for it. It jumps every time it goes up, the line under it fills from both ends, and when you drop it, it falls apart. After that it says so while he lets you have one.
 const N4_RLY = { t: -9, n: 0, was: 0, how: '', calm: -9 };
 {
-  const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }, Y = 56, pic = {};
+  const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }, pic = {}; let Y = 56, Yt = 0;          // (Y: it moves down out of the way while the line about his move is up, which it used to cover the start of)
   const word = n => pic[n] || (pic[n] = bigText('RALLY ' + n, 2, CREAM, { outline: INK }));
   const draw = t => {
-    const F = View.F, g = UI.g, Q = F && F.rally; if (!Q || F.over || F.nobFake) return; const m = F.act && F.act.move; if (m && (m.ult || m.pair || m.scene || m.banner && t < F.act.t0 + 2)) return; const s = t - N4_RLY.t, X = 80, up = N4_RLY.how === 'up';
+    const F = View.F, g = UI.g, Q = F && F.rally; if (!Q || F.over || F.nobFake) return; const m = F.act && F.act.move; if (m && (m.ult || m.pair || m.scene || m.banner && t < F.act.t0 + 2)) return; const s = t - N4_RLY.t, X = 80, up = N4_RLY.how === 'up', low = F.act && F.act.actor.side === 'enemy' && !F.act.done; Y += ((low ? 82 : 56) - Y) * (1 - Math.exp(-clamp(t - Yt, 0, 0.1) * 14)); if (Math.abs(t - Yt) > 1) Y = low ? 82 : 56; Yt = t;
     if (Q.n > 0) {
       const W = word(Q.n), k = s < 0.16 ? 1 + 0.7 * (1 - easeOut(clamp(s / 0.16, 0, 1))) : 1, sh = s < 0.3 ? Math.round(3 * Math.exp(-12 * s) * Math.cos(s * 60)) : 0, w = 124 + 2 * Q.n, f = Q.n / RALLY.most; slab(g, X - w / 2 + sh, Y - 4, w, 44, 11, 'rgba(10,8,14,0.82)');
       g.save(); g.translate(X + sh, Y + 9); g.scale(k, k); g.imageSmoothingEnabled = false; g.drawImage(W.c, -Math.round(W.tw / 2) - 2, -9); g.restore(); const T = '+' + Math.round(100 * RALLY.up * Q.n) + '% damage'; uiText(T, X - uiTextW(T, { font: 'S' }) / 2, Y + 34, { font: 'S', color: '#ffd890', edge: 'line' });
       const L = (w / 2 - 8) * lerp(N4_RLY.was / RALLY.most, f, easeOut(clamp(s / 0.25, 0, 1))); R(g, '#1c1624', X - w / 2 + 8, Y + 38, w - 16, 2); for (let i = 0; i < L; i += 2) { const c = s < 0.12 ? '#ffffff' : N4.oil((i - t * 40) / 12); R(g, c, X - w / 2 + 8 + i, Y + 38, 2, 2); R(g, c, X + w / 2 - 10 - i, Y + 38, 2, 2); }
+      if (typeof n4RushAt === 'function' && n4RushAt(Q.n + 1) && Q.n < RALLY.most && F.phase === 'menu') { const T2 = 'Block the next one CLEAN: everyone strikes', w2 = uiTextW(T2, { font: 'S' }), k2 = easeOut(clamp((s - 0.2) / 0.2, 0, 1)), x2 = X + w / 2 + 6 - 14 * (1 - k2); if (k2 > 0) { g.save(); g.globalAlpha = k2; slab(g, x2, Y + 8, w2 + 24, 17, 6, 'rgba(10,8,14,0.82)'); uiText(T2, x2 + 12, Y + 20, { font: 'S', color: '#ffd890', edge: 'line' }); g.restore(); } }
       if (up && s < 0.32) for (let i = 0; i < 12; i++) { const z = i % 2 ? 1 : -1, l = (20 + 46 * hash2(i, Q.n, 2)) * (1 - s / 0.32); R(g, i % 4 === 0 ? N4.oil(i) : '#ffffff', X + z * (w / 2 + 4 + 190 * s * (0.6 + hash2(i, 3, 3))) - (z < 0 ? l : 0), Y + 2 + i * 2.2, l, 1); } return;
     }
     // dropped: what it said, in pieces

@@ -902,7 +902,7 @@ function foeTellName(kind, start) {
 // The line for an enemy's action (a: F.act), with its name put in; null when the move has none. id: another move's line
 // (the rival's lies: the move he called, not the one he does)
 function foeTell(a, id) {
-  const s = a && FOE_TELLS[id || a.id];
+  const s = a && (!id && typeof n4RushTell === 'function' && n4RushTell(a) || FOE_TELLS[id || a.id]);          // (n4RushTell: ???'s rally, when catching this one brings everybody in)
   if (!s) return null;
   return s.replace(/\{N\}/g, () => foeTellName(a.actor.kind, true)).replace(/\{n\}/g, () => foeTellName(a.actor.kind, false));
 }

@@ -23,6 +23,18 @@ The ones marked * touch lines that a later change also touched, so taking them o
 - 6eecfef Easier timing is offered after two lost runs in a row; the Shell Beast is a little lighter
 - 4ceb37e*, 1bbfad6, 6ab26d8, 16d933d* hold smaller rule changes among their fixes
 
+## The ??? update (2026-12-23, asked for on its own)
+
+The user: "can we actually a ??? update and make him even cooler/enhancing his effects etc. or whatever you think he needs". Later ones build on earlier ones, so drop them from the bottom up.
+
+- 33ed02c The Last Cut, his new final move, at a tenth of his health. Form 3's cut slides the place apart
+- 583813b He can't be beaten before The Whole Road (a quarter of his health) and The Last Cut (a tenth)
+- d8c6839 The rally's payoff: everybody strikes back, and the sixth catch breaks his guard. His swords speed up and more join in
+- 0c7f5f2 His own marks for kicks, throws and drops in forms 1 to 3: black glass, a door, pages, and his eye opening behind you
+- 02d7ea3 **Rules:** his last form does a third more damage, and everybody strikes back every second catch
+- 818715e A guard for the two cuts, in case there is no picture to slide
+- 864019c Form 3's cut goes through the pillars and slides further, so you can see it
+
 ## Things that are new to see
 
 - 420be08* A new story beat: the huge one is seen flying over the plaza after the shrine fight

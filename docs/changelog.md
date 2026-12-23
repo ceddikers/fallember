@@ -4,6 +4,21 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="nobody-update-2026-12-23"></a>
+## The ??? update: a last ultimate, a rally that pays, and his own marks (2026-12-23)
+
+The user: "can we actually a ??? update and make him even cooler/enhancing his effects etc. or whatever you think he needs". On the branch `polish-pass`.
+
+- **The Last Cut, form 4** (js/foes/nobody4e-moves.js, nobody4-last.js): once, at a tenth of his health, after The Whole Road. Three swords into one, five cuts, a wait with his back to you, and the place breaks. Each cut blocked clean takes a tenth off the last hit. Stop all of it and it can finish him
+- **He always gets that far**: a floor under his health until each of the two has begun. Everybody striking back at the end of the road used to kill him there
+- **The rally** (nobody4f-moves.js, nobody4-heat.js): every second catch, everybody strikes back; the sixth breaks his guard. The swords round him speed up and more join in
+- **Forms 1 to 3** (nobody-hits.js): his kicks, throws and drops leave black glass. Knock Knock's door comes in, the book loses pages, and his eye opens behind you on the last hit, wider in each form
+- **Form 3's cut** slides the place apart. It never had: it copied an empty layer
+- **Difficulty**: form 4 hits a third harder (NOB_HARD). 40 fights each at level 16: at 60% clean he is never beaten for good, at 80% 42% of the time, at 95% 90%. In another 10 to 12% he gets bored and leaves, which counts as a win
+- **Checked**: tools/check.js exit 0, every move of his in movecheck (none broke) and hitsync, each form played on the real screen, him beaten by the last hit of The Last Cut
+- **To check**: the new sounds, which nobody has heard. The Whole Road's pillar still passes over Ash for a moment, and ??? hides Simon for about a second there
+
+
 <a id="polish-pass-2026-12-23"></a>
 ## The polish pass: the whole game checked and fixed (2026-12-22 and 23)
 

@@ -4,6 +4,19 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="polish-pass-2026-12-23"></a>
+## The polish pass: the whole game checked and fixed (2026-12-22 and 23)
+
+The user: "do a comprehensive check across many of the systems in the game ... find issues with it, find weak points with it, and continuously just fix them ... mostly the thing i want the most is fun and dopamine/satisfaction". Done on its own branch, `polish-pass`, so each part can be kept or dropped. The whole list, commit by commit, is docs/polish-pass-2026-12-23.md.
+
+- **Harder where it was asked for**: "optional bosses should be very hard and act bosses decently". Late elites last long enough to show their best moves
+- **Worth using**: ultimates, pair moves, weak skills, weak boons and weak gear all measured in fights and raised. Seventeen new pieces of gear
+- **More to feel**: the last hit of a fight, a fighter going down, an ultimate being ready, clean presses in a row, big finds, forging, boons, a new act, a beaten boss
+- **Enemy attacks**: every move filmed. Fixed: hits that missed, hid someone, were off screen, burnt out in light or came from nothing. Ash steps out of an enemy's way
+- **Fixed**: two boss fights that could stop dead, silent and blank things, words that covered each other, wrong numbers on cards
+- **What to check**: the list at the top of that file, the changes to how the game plays
+
+
 <a id="area4-plan-2026-12-23"></a>
 ## Area 4 planned, and three secret bosses for it (2026-12-23)
 

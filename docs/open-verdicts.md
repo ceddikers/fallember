@@ -3,6 +3,13 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## The polish pass (2026-12-22 and 23)
+
+- Keep it, or which parts to drop? Every change is in docs/polish-pass-2026-12-23.md, the ones that change how the game plays first.
+- The Ink Master and Six-Shot are harder than the versions approved on 2026-12-12 (20f4ff1).
+- Does the brighter fire keep the look of the game (234a908)?
+- The new story beat after the shrine fight (420be08), and the six new lines by the fire (5e485f7).
+
 ## Area 4 and its three secret bosses (2026-12-23)
 
 - Area 4, the four decisions (docs/plan/71-area-4.md, section 13): a drained sea with a harbour town; the giant as a harbour worker pulling people up by hand; his sister solid and along for the whole area; the ending, where they jump and she goes up past him.

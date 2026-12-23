@@ -357,6 +357,21 @@ The user: "do a check to make sure all animations look and do what theyre suppos
 - **Fields:** the Tide Court's floor and Sunfall's sky no longer burn to white.
 - **Small ones:** the Sweeper's heap could crash the picture with more than 5 HP; twelve moves had a broken number in a pose.
 
+<a id="three-pots-ending-2026-12-23"></a>
+## Three Pots: a new ending, an easier deck screen, and options (2026-12-23)
+
+The user, asked what else to polish: "yes build the new ending and fix the small faults / 2. nah / 3. nah / 4. yes / 5. yes make it more easy to understand/sort / 6 yes". Verdict pending. The beta only (tools/threepots.html).
+
+- **The count ends on the pot that decides it.** Before, pots were always counted left to right, and in about half of all duels the last one couldn't change anything. Now the closest call comes last, after a short wait.
+- **The cards that win a pot strike,** and the others are knocked back. The Gleaner throws its own extra chip, so you can see where the +1 comes from. Click during the count to speed it up.
+- **The card you win comes down large,** with its own effect, and PUT IT IN MY DECK takes you straight to the swap. Its picture no longer moves over the words.
+- **After a first win the main button is the next person.** The screen also says when something opens: the Ember Cup and the Long Night after the Dealer, and the Dealer's second game.
+- **Your deck is easier to sort and read.** Sort by suit, cost, number, special cards or new. Bars show how many cards you have at each cost. New cards are marked until you read them.
+- **A full deck asks which card comes out.** Cards that make enough room stay bright and the others go dark.
+- **Three decks to switch between.** A new one starts as a copy. The list of people to play has a button to your deck.
+- **Options:** sound, music, how fast the others play, and the keys (or what to do with a finger). From the title, or from RULES in a duel.
+- **Fixed on phones:** the hot line under a chosen row ran through its words, a scroll bar cut through YOUR CARDS in the tricks, and some screens said "point" or "click" where you tap. The Long Night now says COST like everywhere else.
+
 <a id="three-pots-plain-2026-12-23"></a>
 ## Three Pots: small moves for the plain cards (2026-12-23)
 

@@ -125,8 +125,9 @@ const TPUI = (() => {
   }
   // a list of choices. R: [{ k, say, tag, dim, card }]; S: the screen, with sel and selT; go(i): what choosing one does
   function menu(R, x, y, w, h, S, go) {
-    const g = UI.g, t = Proto.t, card0 = R.some(r => r.card) && !Stage.wide, most = Math.max(...R.map(r => bigText(r.k, 2, CREAM).tw + (r.tag ? uiTextW(r.tag) + 12 : 0) + (r.rule && Stage.wide ? uiTextW(r.rule) + 16 : 0))), sub = !Stage.wide && R.some(r => r.rule) ? 10 : 0, tw = w - 40 - (card0 ? 52 : 0), words = 8 + sub + Math.max(...R.map(r => (r.say ? lines(r.say, tw) * 10 + 2 : 0))), n = most <= w - 44 - (card0 ? 50 : 0) && h / R.length >= 22 + words ? 2 : 1;
-    const need = n * 11 + words, rh = clamp(Math.floor(h / R.length), Math.max(need, card0 ? 64 : 0), Math.max(need, card0 ? 72 : 56)), L = list('menu' + Proto.name + (S.town || ''), 0, y - 4, x + w + 14, h + 6, rh * R.length + 6);
+    const g = UI.g, t = Proto.t, card0 = R.some(r => r.card) && !Stage.wide, most = Math.max(...R.map(r => bigText(r.k, 2, CREAM).tw + (r.tag ? uiTextW(r.tag) + 12 : 0) + (r.rule && Stage.wide ? uiTextW(r.rule) + 16 : 0))), sub = !Stage.wide && R.some(r => r.rule) ? 10 : 0, tw = w - 40 - (card0 ? 52 : 0), words = 8 + sub + Math.max(...R.map(r => (r.say ? lines(r.say, tw) * 10 + 2 : 0))), n = most <= w - 44 - (card0 ? 50 : 0) && h / R.length >= 24 + words ? 2 : 1;
+    const need = n * 11 + words + (n > 1 ? 2 : 5),          // (room under the words for the hot edge of the chosen one: on a phone on its side it ran through them)
+      rh = clamp(Math.floor(h / R.length), Math.max(need, card0 ? 64 : 0), Math.max(need, card0 ? 72 : 56)), L = list('menu' + Proto.name + (S.town || ''), 0, y - 4, x + w + 14, h + 6, rh * R.length + 6);
     R.forEach((r, i) => {
       const inK = back(Proto.age - 0.06 - i * 0.03, 0.3), on = i === S.sel && !r.dim, a = on ? ease(t - S.selT, 0.12) : 0, xx = Math.round(x + (Stage.wide ? i * 3 : 0) - (1 - inK) * 240 + a * 6), yy = Math.round(y + i * rh - L.y), bh = rh - 5, ww = w - (Stage.wide ? R.length * 3 : 0);
       if (yy > y + h || yy + rh < y - 4) return;

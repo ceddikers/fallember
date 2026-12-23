@@ -1,0 +1,194 @@
+"""Three Pots: drawn pictures for the cards (2026-12-23, the user: "can we make the art look like actual anime artwork somehow? or like just having an art style instead of this weird art from code?")
+
+  python tools/card-art.py refs     writes docs/look/cards/: ref-1 to ref-7 (what to draw, laid out as the finished sheet should be) and PROMPTS.md. From sheet 3 on they show the game's own
+                                    sprites (docs/look/cards/sprites), and every description was written from those: the old card paintings had drifted from them (a wolf for the hare, a man for the old woman)
+  python tools/card-art.py in       cuts every finished sheet-1 to sheet-7 there (png, webp or jpg) into cards and puts them in the game. Run it again at any time
+
+One card can also have a picture of its own, docs/look/cards/<id>.png. The newest picture of a card is the one used. Cards without a drawn picture keep the one painted by code (tools/bake-cards.js leaves the drawn ones alone).
+"""
+import json, os, re, sys, time
+import numpy as np
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__)); PICS = os.path.join(HERE, 'cardpics'); LOOK = os.path.join(HERE, '..', 'docs', 'look', 'cards'); IDX = os.path.join(PICS, 'index.js')
+CELL = (516, 688); CARD = (512, 736); LITTLE = (160, 208)
+# sheet: how many across and down, then each card from the top left: id, and what it shows
+SHEETS = [
+ (4, 3, [
+  ('xReaper', 'a pale teenage girl with long silver hair in two tails tied with red bows, blue eyes, small calm smile, white sailor collar with a red bow over a dark coat, a giant scythe curving over her head, wheat, big moon at dusk'),
+  ('xRival', 'a cocky grinning young swordsman with messy golden-orange hair (not red), a red coat with gold trim, a burning sword wrapped in lightning over his shoulder'),
+  ('xSable', 'a tall proud woman with long silver-white hair and blank white eyes, a buttoned black coat, black fire edged in white all around her'),
+  ('xStranger', 'a gentle older traveller with lavender-grey hair tied up, light stubble, a pale patterned shawl, smiling at a glowing paper lantern'),
+  ('xClimber', 'a cocky teenage boy with messy blond hair and green eyes, bandaged hands, climbing over a ledge with a huge pack and a lantern, green scarf, sunrise'),
+  ('xJuggler', 'a young woman juggler with a long violet ponytail and a half smile, red marks under her eyes, a torch, a knife and a plate in the air, amber stage light'),
+  ('xFell', 'a young man made of blue ice with short blue hair, a red scarf blowing in the wind, sad calm eyes, snow falling, a sword on his back'),
+  ('xInk', 'a calm swordsman in a wide straw hat, eyes hidden, holding a big brush, a black ink dragon painted in the air behind him, cream paper background'),
+  ('xSaint', 'a blindfolded saint in a white veil with a gold crescent crown, calm face, small moons in a ring around her head, deep blue night'),
+  ('xDealer', 'an old card dealer with a white beard, a pipe with curling smoke and green glasses, holding up a fan of cards with a gold card in front'),
+  ('xSix', 'a gunslinger in a wide brown hat aiming a big revolver straight at the viewer, burning eyes, red scarf, orange sunset'),
+  ('xDrummer', 'a laughing storm drummer with wild white-green hair, red face paint, two drumsticks raised, a ring of drums behind him, a gold lightning bolt')]),
+ (4, 3, [
+  ('b1', 'a purple wyvern diving straight at the viewer, wings spread, jaws open, in front of a huge red sunset sun'),
+  ('b2', 'a lean brown jackal in profile, ears up, one glowing orange eye, teeth bared, red sunset'),
+  ('b3', 'a hooded traveller in a wide ash-covered hat, face in shadow, thin beard, holding up a red lantern, red dusk'),
+  ('b4', 'a giant blue-grey heron monster in profile, long dagger beak, small angry red eye, reeds and a low sun behind'),
+  ('bCold', 'five old blue steel swords hanging in the air point down, nobody holding them, cold glow on the edges, blood-red sky'),
+  ('bPick', 'a scavenger in goggles and a red headscarf, scarf over the lower face, carrying an iron pan of glowing coals'),
+  ('c1', 'a big dusty brown moth seen from the front, eye spots on its wings, a glowing lantern hanging under it'),
+  ('c2', 'an old hooded farmer in a moss-green cloak, long white beard, a sickle in one hand and a small lamp in the other, wheat behind'),
+  ('c3', 'a noble white stag from the front, golden antlers, calm glowing eyes, warm light behind its head'),
+  ('c4', 'a huge bearded man with wild red hair and closed eyes, a round millstone behind his head like a halo, beads in his white beard'),
+  ('cFire', 'a guard in a hood and a plain metal mask carrying a tall burning brazier, bright fire on one side of the face'),
+  ('cLamp', 'a black and gold sea-dragon with a fin crest, its long tail curling over its head with a glowing lamp at the tip')]),
+ (4, 3, [
+  ('l2', 'a storm ray gliding through rain like a kite, dark storm-blue back with small thorns down the spine, two small pale eyes, blue-white lightning along the edges of its wide wings, a long barbed whip tail'),
+  ('l3', 'a charging giant boar, dark red-brown bristles, a tall rust-red mane standing up along its back, small amber eyes, curved ivory tusks, forest at night'),
+  ('l4', 'a lean grey wolf with a frost-grey coat and near-black legs, glowing teal-green eyes, snarling at the viewer out of thick fog between dark pines'),
+  ('l5', 'a young dragon, dark charcoal-brown plates with glowing ember cracks between them, a round skull with two stubby horns swept back, a blunt snout, small folded wings, curious amber eyes'),
+  ('l5x', 'the same dragon full grown, breathing fire, charcoal-brown plates with wide glowing ember cracks, long swept-back horns, big wings open'),
+  ('lRam', 'a black ram head-on, thick curly black wool with grey streaks, huge ridged bronze-grey horns with pale lightning jumping between them, white glowing eyes, a dark hilltop under a storm'),
+  ('lToad', 'a wide toad made of dark cracked stone plates with glowing orange coals in the cracks, half-closed amber eyes, its throat puffed out and glowing like a furnace'),
+  ('s3', 'a big near-black beetle, one long horn sweeping up from its head, glowing ember lines on its wing cases, seen low from the front, a dark hill behind'),
+  ('s4', 'a hulking green ogre with a small head set low and forward, a heavy brow, small amber eyes, two tusks, a black topknot tied with rust-red cord, a spiked iron shoulder plate, a huge wooden club full of nails over his shoulder'),
+  ('s5', 'a hunched giant golem of pale grey stone with moss on its back, two short glowing orange slits for eyes, a glowing orange rune on its chest, a heavy iron chain across it, one huge fist raised toward the viewer'),
+  ('s6', 'a giant mole-like digging beast bursting out of the ground, a broad shovel of slate-grey stone plates over its skull and snout, a collar of stone spikes, dark velvet fur, long claws, tiny amber eyes and amber glowing in the seams of the plates'),
+  ('sCairn', 'a creature made of flat dark slate stones stacked with gaps between them, blue light shining out of the gaps, moss on the top and bottom stones, one round golden eye and two small blue ones, a torn red scarf and an old boot caught between the stones')]),
+ (4, 3, [
+  ('sMail', 'an empty suit of black armour with gold edges, its pieces held apart by drifting grey-violet smoke, a helmet with no face in it, smoke streaming back from it like a plume, a glowing ember in its chest, a notched silver sword'),
+  ('xAllIn', 'an old card dealer with swept-back white hair and a full white beard, a worn dark coat with green patches, a pipe with a red ember, leaning in and pushing tall stacks of red, white and gold chips toward the viewer'),
+  ('xAsOne', 'one tall pale figure made of two people: long black and silver-white hair, one rose-red eye, the other eye hidden under a gold band, a steel hand and a bare hand, one huge wing of black feathers with stars in it, a great pale crescent moon behind'),
+  ('xAshMother', 'a long lean near-black fox-like beast with a pale mask of ash on its face, one ear torn, burning orange eyes, teeth showing, three long pale plumes of ash for tails rising behind it'),
+  ('xBearer', 'a towering heavy knight in black plate, frozen, thick white-blue ice over one shoulder and one side of his closed helmet, a torn dark red cape, a huge dark sword held over his shoulder, pale blue light'),
+  ('xCollector', 'a huge calm old soldier with white hair and a long white braided beard, a worn brown leather coat with dark steel plates, a great fan of nine different weapons strapped to his back, coloured tassels on them, a tall red-shafted halberd in one hand'),
+  ('xDancer', 'a storm dancer, a young woman with black hair in a high bun with a long silver pin, a dark blue-black jacket with a high collar, a folded black kite rising behind her like two tall wings, two open steel war fans with white-blue edges in front of her'),
+  ('xDiver', 'a hulking diving suit of dark riveted iron with brass bands, three round windows glowing hot orange in the helmet and no face behind them, a thick hose going up, two big brass claws reaching for the viewer, deep teal water'),
+  ('xDrake', 'a lean young black drake with a long neck, swept-back bronze horns, an iron muzzle and collar with a broken chain flying, a furnace glowing orange between its ribs, dark red sky'),
+  ('xEel', 'the head and long neck of a giant sky eel coming down out of storm clouds, dark blue scales, a long jaw of needle teeth, a bright pale-blue eye, frilled fins behind the jaw, light glowing under its skin along its body'),
+  ('xGlutton', 'a huge old lizard-like beast, dark grey-violet scales and spines, a wide grinning jaw of teeth, a great round belly worn so thin that it glows orange and shows the shapes of swords and shields it has swallowed'),
+  ('xGrinder', 'a broad towering blacksmith in a dark leather hood with a scarf over the mouth, two fire-lit eyes, an iron stove strapped to their back with a glowing grate and a bent chimney smoking above, a hammer with a red-hot head')]),
+ (4, 3, [
+  ('xHands', "a giant's armoured hand coming down toward the viewer out of the dark, built from old armour: knights' helmets for knuckles with orange light in their eye slits, long silver swords for claws, torn red banners hanging from the wrist"),
+  ('xHoard', "a low heavy dragon buried in its own hoard, a shell of melted gold coins and dead men's swords standing up out of it, a narrow horned skull with long ridged horns, a golden eye, long pale claws in front"),
+  ('xHunter', 'a huge blue-black wyvern diving straight at the viewer through a storm, long thin swept-back horns, a scar across one eye, ragged wings spread wide, lightning in the clouds'),
+  ('xKnight', 'a knight in heavy rusted steel plate scorched with branching lightning marks, bright white-blue light in the eye slit, a tall iron spike on the helmet, a torn navy banner on a pole at his back, both hands on a wide sword planted in front of him, storm'),
+  ('xLancer', "a warrior in a helmet made from a young dragon's skull with long swept-back horns, a plain clay mask under it, armour of dark red scales over a burnt black coat, a long lance with a hollow steel head pointed at the viewer, three glowing orange vials on the belt"),
+  ('xMagistrate', 'a broad stern man with brown hair and a short brown beard, tired golden eyes, dark violet-brown robes over old steel armour, a big ring of gold keys, carved stone tablets on a wooden frame on his back, both hands on the long handle of a maul with a square stone head banded in gold'),
+  ('xMason', 'an ancient giant beast from the front, low and heavy, its back covered in overlapping blue-black plates like roof tiles with silver edges and thorns, a narrow armoured head with glowing pale-green eyes, a dark cave'),
+  ('xNobody', 'a quiet young man with messy slate-blue hair falling over one eye, the other eye glowing green, a long black coat with the collar up over his mouth, both hands in his pockets, something long wrapped in old pale cloth on his back, a dark empty field'),
+  ('xOutrider', 'a woman with a long black braid and pale blue eyes riding a dark brown horse at full gallop, an ash-grey and black coat, low behind its neck, a lance with a sky-blue pennant, dawn, dust'),
+  ('xPainter', 'a very tall thin painter in a square mask of plain fired clay and a dark hood and wraps, a brush as long as a spear with a burning head, three hanging cloths behind painted with a fiery bird, horse and bull'),
+  ('xPilgrim', 'a huge figure in burnt dark brown wraps and a deep hood, the lower face wrapped, two ember eyes, a broad notched slab of black iron with a glowing orange crack down it carried across the back of the neck with both wrists over it, ash drifting'),
+  ('xRoped', 'a thin mountain climber with grey windblown hair, goggles with glowing gold lenses, a thick red scarf over the mouth, wound in coils of straw-coloured rope from neck to waist, an ice axe in each hand, snow')]),
+ (4, 2, [
+  ('xShroud', 'a tall still man with very long black hair over half his face, one rose-red eye, a torn black-violet cloak with its collar buckled over his mouth, a steel hand, a dark sword made of five pieces with rose light in the gaps between them'),
+  ('xSkiff', "a ferryman in a flat straw hat with a white cloth over his nose and mouth, a dark teal coat, standing in a black boat that floats in the air with water dripping from it, a long pole with a hook, a glowing lantern on the boat's curled prow, moonlit clouds"),
+  ('xSleeper', 'a brown hare the size of a house asleep with its head on its front paws, black-tipped ears laid flat along its back, one amber eye just opening, long whiskers, pale moon and tall grass'),
+  ('xSun', 'a giant near-black dragon serpent reared up with blade-sharp scales, fire glowing in the cracks between them, long swept-back horns, and behind its head a thin burning ring of fire with silver swords standing round it like the rays of a sun'),
+  ('xSurveyor', 'a young woman with a short dark bob and round gold glasses, a long navy coat with gold buttons and a satchel of rolled maps, very sure of herself, holding a red and white striped measuring staff taller than she is, a brass plumb line hanging from her other hand'),
+  ('xSweeper', 'a tiny bent old woman in a red headscarf with narrow amber eyes and grey hair, a fringed teal shawl and an apron, holding a straw broom twice her height tied with red cord, sparks and ash flying off it'),
+  ('xTamer', "a fierce woman with a young dragon's skull and its long horns worn as a hood, a mane of pale hair coming out of the back, a dark leather vest and a red cloth on one arm, cracking a whip made of tail bones, embers behind her"),
+  ('xTwo', 'a man made of gold fire and a woman made of pale blue fire dancing slowly, holding each other, eyes closed, foreheads close, sparks of both colours going round them in the dark')]),
+ # (the user said "I'll remake them": four cards of sheet 2 that came out beautiful but unlike the ones in the game)
+ (2, 2, [
+  ('bCold', 'a tall bird made entirely of swords, icy blue blades for feathers, neck and legs, gold sword hilts for its joints, a shining blade for a beak, dark red sky'),
+  ('cLamp', 'a teal river serpent rearing up, pale fan-shaped fins behind its head, a big orange eye, needle teeth, whiskers, and a round golden light glowing at the tip of its long curling tail, dark water'),
+  ('c2', 'a bent old man in a ragged near-black hood and robe, narrow eyes, a pan of burning coals held high on a crooked pole above him, a long charred club dragging behind, ash fields at dusk'),
+  ('cFire', 'a broad heavy figure in thick charcoal wraps and a knitted hood, narrow ember eyes, hugging a big iron basket of roaring fire in both arms, an iron shovel across the back, night')]),
+]
+# the look. The first one is in every prompt; the others can be pasted over it
+LOOKS = [
+ ('Modern anime game art', 'a finished illustration like the character art of a modern big-budget anime game. Clean thin coloured lines, smooth cel shading in two or three clear tones with soft blends, glossy hair in big flowing locks, large expressive eyes with a detailed iris, small nose and mouth, fine cloth, leather and metal detail, a bright rim light, a softly painted background a little out of focus with drifting specks of light. Not pixel art, not 3D, not a photo.'),
+ ('Inked action', 'a key frame from a modern sword-fighting anime. Thick black brush outlines round each figure and thin lines inside, flat colours with one hard shadow, big round eyes with a ringed iris, fire, wind and water drawn as bold swirling shapes like an old woodblock print. Not pixel art, not 3D, not a photo.'),
+ ('Dark and glowing', 'a poster for a dark modern action anime. Thin sharp lines, muted colours, half of each face or body in flat black shadow, narrow intense eyes that glow, one strong cold or red light, thrown ink and dry brush marks in the background. Not pixel art, not 3D, not a photo.'),
+ ('90s TV anime', 'a hand-painted cel from a 1990s TV anime. Soft dark lines, flat paint with one hard shadow, tall shiny eyes with big highlights, simple bands of shine in the hair, an airbrushed pastel sky, slight film grain. Not pixel art, not 3D, not a photo.'),
+ ('Bold poster', 'a bold graphic poster of anime characters in black, white and red with one extra colour for each picture. Sharp angular shadows, heavy black shapes, a white cut-out edge round each figure, dots, stars and slashes of colour behind. Not pixel art, not 3D, not a photo.'),
+ ('Pixel art, like the talking faces in Fallember', 'detailed 16-bit pixel art drawn like a high-end anime. Clean dark coloured outlines, crisp cel shading in three or four tones, lively hair and cloth in clear shapes, sharp expressive eyes, one strong light from behind or the side with a bright rim.')]
+PROMPT = """Make one finished sheet of {n} anime trading card pictures: a grid {c} across and {r} down, every picture the same size, tall, 3:4.
+
+{use}
+
+Style, the same in every picture: {look}
+
+Drawing: correct anatomy, natural hands with five fingers, both eyes level and matching, faces turned a little and never flat. Monsters and animals look powerful and believable, in the same lines and shading as the people. Dramatic poses and camera angles, a different one in each picture. Most faces look toward the viewer or a little to one side with both eyes clear, and only one or two look up.
+
+Each picture: one subject, large, from the chest up unless it says otherwise. The face or head is in the middle, about a third of the way down, with a little room above it and at both sides. Keep faces out of the top left corner, where a number covers the picture. Everything important is in the top 70%. Words lie over the rest, but the picture shows through them and can be opened on its own, so finish it right down to the bottom edge: clothing, body, hands or ground. The background fills the picture to its edges.
+
+No words, numbers, borders, frames, logos or signatures. A thin straight black line between the pictures.
+
+From the top left, row by row:
+{list}"""
+SPRITES = 'The attached sheet shows these characters as they look in my game, in small pixel art, each in its own place. Keep who they are: the shape of the body, the hair, face covering, clothes, gear and colours. Do not copy the pixels, the plain backgrounds or the small standing poses: draw every one again from nothing as a large, detailed picture.'
+DRAFT = 'The attached sheet is a rough draft. Use it only for who is in each place, what they wear or carry, and their colours. Do not copy how it is drawn: draw every face, hand, body and animal again from nothing, much better.'
+MATCH = ' The other attached picture is a finished sheet from the same set. Match its style exactly: the same thin soft lines in dark colours, gentle painted shading, natural colours, eyes and finish. No thick black outlines, no neon colours, no hard comic book shading.'
+def index():
+    s = open(IDX, encoding='utf-8').read(); return json.loads(re.search(r'CARD_PICS = (\{.*\});', s)[1])
+# a character as it is in the game (docs/look/cards/sprites, transparent, one dot a dot), as large as its place has room for
+def sprite(id):
+    s = Image.open(os.path.join(LOOK, 'sprites', id + '.png')).convert('RGBA'); k = min((CELL[0] - 36) / s.width, (CELL[1] - 60) / s.height); k = min(7, k); z = int(k) + 1; s = s.resize((s.width * z, s.height * z), Image.NEAREST).resize((max(1, round(s.width * k)), max(1, round(s.height * k))), Image.LANCZOS)
+    a = Image.new('RGB', CELL, '#6f6a68'); a.paste(s, ((CELL[0] - s.width) // 2, (CELL[1] - s.height) // 2), s); a.paste('#0b0809', (0, 0, CELL[0], 2)); a.paste('#0b0809', (0, 0, 2, CELL[1])); return a
+def refs():
+    os.makedirs(LOOK, exist_ok=True); md = ['# Three Pots card pictures', '', 'All 68 cards in six sheets. Sheets 1 and 2 are done. From sheet 3 on, the `ref` pictures show the real characters from the game.', '',
+      '1. Start with **sheet 1**, the main characters. Attach `ref-1.jpg`, paste the prompt, and ask for a square picture as large as it can make.', '2. If you like the look, do sheets 2 to 6. Attach that sheet\'s `ref` picture **and your finished sheet 2** (it has both people and monsters), so that they all match.', '3. Send the pictures to Claude, or save them in this folder as `sheet-1.png`, `sheet-2.png` and so on. Claude cuts them up and puts them in the game.', '',
+      'Do them in any order after the first, a few at a time. Cards without a new picture keep the old one.', '', '- **Don\'t like the look?** Paste another style from [the end of this page](#other-looks) over the "Style" paragraph and make sheet 1 again.', '- **One card came out badly?** Ask for that card alone, as one tall 3:4 picture, and save it under its short name, such as `xSix.png`. The newest picture of a card is the one used.', '- **The rival, Sable and the Stranger** have pixel pictures already. Sheet 1 replaces them so that the whole set matches. Say so if you want the old ones kept.', '']
+    for n, (c, r, cards) in enumerate(SHEETS, 1):
+        W = Image.new('RGB', (c * CELL[0], r * CELL[1]))
+        real = n > 2          # (the game's own sprites: the old paintings had drifted from them, and the first prompts with them)
+        for i, (id, _) in enumerate(cards):
+            if real: a = sprite(id); W.paste(a, (i % c * CELL[0], i // c * CELL[1])); continue
+            a = Image.open(os.path.join(PICS, id + '.webp')).convert('RGB'); a = a.resize((CELL[0], round(a.height * CELL[0] / a.width)), Image.LANCZOS).crop((0, 0, *CELL)); W.paste(a, (i % c * CELL[0], i // c * CELL[1]))
+        W.save(os.path.join(LOOK, f'ref-{n}.jpg'), quality=93)
+        md += [f'## Sheet {n}' + (' (four cards of sheet 2 again)' if n == 7 else ''), ''] + (['Four cards of sheet 2 look great but not like the ones in the game. This makes them again.', ''] if n == 7 else []) + [ 'Attach `ref-%d.jpg`%s. Ask for a %s picture.' % (n, '' if n == 1 else ' and your finished sheet %d' % (1 if n == 2 else 2), 'square' if r == 3 else 'tall (3:4)' if c == r else 'wide (3:2)'), '', '```text', PROMPT.format(c=c, r=r, n=len(cards), use=(SPRITES if real else DRAFT) + (MATCH if n > 1 else ''), look=LOOKS[0][1], list='\n'.join(f'{i}. {t[0].upper() + t[1:]}.' for i, (_, t) in enumerate(cards, 1))), '```', '', 'Short names, in order: ' + ', '.join(f'`{id}`' for id, _ in cards), '']
+    md += ['## Other looks', '', 'The prompts use "%s". To try another, paste one of these over the paragraph that starts with "Style".' % LOOKS[0][0].lower(), '']
+    for t, x in LOOKS[1:]: md += ['### ' + t, '', '```text', 'Style, the same in every picture: ' + x, '```', ''] + (['Attach `style.png` too, and ask it to match that line work and shading.', ''] if t.startswith('Pixel') else [])
+    open(os.path.join(LOOK, 'PROMPTS.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(md)); print('written:', os.path.normpath(LOOK))
+def find(name):
+    for e in ('png', 'webp', 'jpg', 'jpeg'):
+        p = os.path.join(LOOK, name + '.' + e)
+        if os.path.exists(p): return p
+# the plain dark lines round a picture are cut away, up to 4% of a side
+def trim(im):
+    g = im.convert('L'); w, h = g.size; box = [0, 0, w, h]; dark = lambda b: g.crop(b).resize((32, 32)).getextrema()[1] < 26
+    for _ in range(round(w * 0.04)):
+        if dark((box[0], 0, box[0] + 1, h)): box[0] += 1
+        if dark((box[2] - 1, 0, box[2], h)): box[2] -= 1
+    for _ in range(round(h * 0.04)):
+        if dark((0, box[1], w, box[1] + 1)): box[1] += 1
+        if dark((0, box[3] - 1, w, box[3])): box[3] -= 1
+    return im.crop(box)
+def cuts(S, n, down):
+    """where a sheet's pictures meet: the darkest straight line close to where it should be, or that place itself"""
+    g = S.convert('L'); g = g.resize((g.width, 64), Image.BOX) if not down else g.resize((64, g.height), Image.BOX).transpose(Image.TRANSPOSE); L = g.width; px = g.load(); out = [0]
+    for k in range(1, n):
+        c = L * k / n; d = round(L / n * 0.05); best = min(range(round(c) - d, round(c) + d + 1), key=lambda x: (max(px[x, y] for y in range(64)), abs(x - c))); out.append(best if max(px[best, y] for y in range(64)) < 48 else round(c))
+    return out + [L]
+def cover(im, size, top=0.0, side=0.5):
+    k = max(size[0] / im.width, size[1] / im.height); im = im.resize((max(size[0], round(im.width * k)), max(size[1], round(im.height * k))), Image.LANCZOS); x = round((im.width - size[0]) * side); y = round((im.height - size[1]) * top); return im.crop((x, y, x + size[0], y + size[1]))
+# which part of a picture a small card shows (left, top, width), where the usual one puts the face under the number
+SMALL = {'xFell': (0, 0, 420), 'xJuggler': (40, 96, 410), 'b2': (0, 24, 430), 'b4': (92, 20, 420), 'bCold': (0, 36, 512), 'c1': (0, 0, 512), 'c3': (16, 0, 480), 'cFire': (50, 10, 450), 'c2': (92, 0, 420),
+         'l2': (20, 20, 472), 'l4': (100, 50, 412), 'l5': (40, 20, 440), 'l5x': (70, 0, 430), 'lRam': (0, 30, 512), 'lToad': (20, 0, 472), 's3': (14, 0, 498), 's4': (80, 30, 420), 's5': (30, 60, 440), 's6': (30, 40, 460), 'sCairn': (30, 0, 470), 'cLamp': (0, 0, 512),
+         'sMail': (30, 10, 450), 'xAllIn': (84, 10, 428), 'xBearer': (40, 10, 430), 'xDiver': (10, 10, 490), 'xDrake': (20, 10, 430), 'xEel': (80, 30, 432), 'xGlutton': (60, 0, 440), 'xGrinder': (90, 20, 422),
+         'xHands': (80, 20, 432), 'xHoard': (10, 20, 450), 'xKnight': (70, 0, 410), 'xLancer': (50, 0, 430), 'xMagistrate': (80, 10, 432), 'xMason': (56, 110, 400), 'xNobody': (112, 0, 380), 'xRoped': (40, 10, 440),
+         'xShroud': (96, 20, 416), 'xSkiff': (0, 0, 480), 'xSleeper': (92, 20, 420)}
+# a picture is a little wider than the card. Which side to keep, where something reaches an edge (0 the left, 1 the right; the middle if it is not here)
+SIDE = {'bCold': 1, 'cLamp': 0.6, 'c2': 1, 'cFire': 0.3, 's3': 0.7, 'sCairn': 0.3, 'xSleeper': 1, 'xGrinder': 0.8}
+# for a sheet that comes out bolder than the others: put its number in SOFTEN. The first sheet 7 needed it (colours a third stronger, four times as much black; the user, shown both: "yes soften"), its remake does not
+SOFTEN = set()
+def soften(im):
+    a = np.asarray(im).astype(float) / 255; L = (a * [.299, .587, .114]).sum(2, keepdims=True); a = L + (a - L) * 0.80; lift = np.array([.115, .085, .115]); a = lift + a * (1 - lift); a += (a - 0.5) * 0.03
+    return Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype('uint8'))
+def put(id, im):
+    big = cover(im, CARD, 0, SIDE.get(id, 0.5)); big.save(os.path.join(PICS, id + '.webp'), quality=92, method=6); x, y, w = SMALL.get(id, (56, 34, 400))
+    big.crop((x, y, x + w, y + w * LITTLE[1] // LITTLE[0])).resize(LITTLE, Image.LANCZOS).save(os.path.join(PICS, id + '-s.webp'), quality=94, method=6)
+def bring():
+    D = index(); done = []; small = []
+    for n, (c, r, cards) in enumerate(SHEETS, 1):
+        p = find(f'sheet-{n}'); S = Image.open(p).convert('RGB') if p else None; X, Y = (cuts(S, c, 0), cuts(S, r, 1)) if S else (0, 0)
+        for i, (id, _) in enumerate(cards):
+            own = find(id)          # the newest picture of a card wins
+            if own and S and os.path.getmtime(p) > os.path.getmtime(own): own = None
+            if own: im = Image.open(own).convert('RGB')
+            elif S: im = trim(S.crop((X[i % c], Y[i // c], X[i % c + 1], Y[i // c + 1]))); im = soften(im) if n in SOFTEN else im
+            else: continue
+            put(id, im); done.append(id); im.width < 380 and small.append(id)
+    D['drawn'] = sorted(set(D.get('drawn', [])) | set(done)); D['over'] = [i for i in D['over'] if i not in D['drawn']]; D['ids'] = sorted(set(D['ids']) | set(done)); D['v'] = int(time.time() * 1000)
+    open(IDX, 'w', encoding='utf-8', newline='\n').write("// made by tools/bake-cards.js and tools/card-art.py: which cards have a picture here (over: those with something that stands out past the card's edge. drawn: those with a drawn picture, from docs/look/cards)\nconst CARD_PICS = " + json.dumps(D, separators=(',', ':')) + ';\n'); print(len(done), 'cards:', ' '.join(done)); small and print('a little small, may look soft up close:', ' '.join(small))
+if __name__ == '__main__': {'refs': refs, 'in': bring}[sys.argv[1] if len(sys.argv) > 1 else 'in']()

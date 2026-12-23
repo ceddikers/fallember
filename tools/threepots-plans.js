@@ -12,9 +12,9 @@ const TPPlans = (() => {
   const STAR = 0.25, goes = (a, b) => a !== b && both(a, b) >= STAR;
 
   const PLANS = [
-    { id: 'blade', name: 'CUT THEM DOWN', say: 'Lots of Blades. Cut their best cards down to nothing.', card: 'bCold' },
+    { id: 'blade', name: 'CUT THEM DOWN', say: "Lots of Blades. Cut your opponent's best cards down to nothing.", card: 'bCold' },
     { id: 'cup', name: 'BUILD THEM UP', say: 'Lots of Cups. Each one makes your other cards bigger.', card: 'cFire' },
-    { id: 'leaf', name: 'KEEP MOVING', say: 'Lots of Leaves. Move to the pots where they are weak.', card: 'lRam' },
+    { id: 'leaf', name: 'KEEP MOVING', say: 'Lots of Leaves. Move to the pots where your opponent is weak.', card: 'lRam' },
     { id: 'stone', name: 'STAND FIRM', say: "Lots of Stones. They can't be cut, and they help each other.", card: 'sCairn' },
     { id: 'mix', name: 'A BIT OF EVERYTHING', say: 'Good cards from every suit.', card: 'c4' },
   ];

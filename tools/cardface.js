@@ -111,7 +111,8 @@ const CardFace = (() => {
   }
   const fetch = ids => ids.forEach(id => { lit(id); pic(id, true); });          // (have these ready: your deck, the hand across the table)
 
-  // ---- the large card, without its words. seam: where the picture gives way to the panel, from the top of the card
+  // ---- the large card, without its words. The picture runs to all four edges (2026-12-23, the user: "is there any way we can see more of the art on the cards?"), and the words lie on a
+  // smoked panel that it shows through. seam: where that panel starts, from the top of the card (none: the picture alone)
   const bigs = store(), edges = store();
   const bigEdge = suit => forging(W, H, outline(suit, W, H, 6), METAL[suit], [1, 2, 1], null), smallEdge = (suit, sig) => { const M = METAL[suit]; return forging(CW, CH, outline(suit, CW, CH, 3), sig ? [M[2], M[3], M[4], M[4], M[4]] : M, [1, 1.5, 0.5], null); };
   // (a special card's picture is not in c: it is art, and whoever draws the card lays it under c, so that it can move)
@@ -121,11 +122,8 @@ const CardFace = (() => {
     const key = id + ':' + seam; if (bigs[key]) return bigs[key];
     const [c, g] = sheet(W, H), M = METAL[suit], P = pic(id), soft = q => { q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; }; soft(g);
     const loose = !!(sig && P.art); if (!loose) { g.fillStyle = css(COAL[1]); g.fillRect(0, 0, W, H); } if (loose); else if (P.art) g.drawImage(P.art, 4, 4, AW, AH); else { const G = g.createRadialGradient(68, 70, 6, 68, 80, 110); G.addColorStop(0, css(M[1])); G.addColorStop(1, css(INK)); g.fillStyle = G; g.fillRect(4, 4, AW, AH); mark(g, suit, 44, 46, 6, css(M[2])); }          // (not here yet: its suit, for the moment it takes)
-    // the picture darkens into the panel, and the panel's top edge leans like the game's own slabs
-    const G = g.createLinearGradient(0, seam - 22, 0, seam + 8); G.addColorStop(0, 'rgba(15,11,12,0)'); G.addColorStop(1, 'rgba(15,11,12,0.72)'); g.fillStyle = G; g.fillRect(4, seam - 22, W - 8, 32);
-    const y0 = seam + 8, y1 = y0 - (W - 8) * 0.045, slope = (dy, h, q) => { g.fillStyle = css(q); g.beginPath(); g.moveTo(4, y0 + dy); g.lineTo(W - 4, y1 + dy); g.lineTo(W - 4, y1 + dy + h); g.lineTo(4, y0 + dy + h); g.fill(); };
-    slope(0, H, COAL[1]); slope(0, 3, COAL[0]); slope(0, 1, M[1]);
-    g.fillStyle = css(COAL[2]); g.fillRect(4, H - 18, W - 8, 14); g.fillStyle = css(COAL[3]); g.fillRect(4, H - 18, W - 8, 0.5);
+    // the panel's top edge leans like the game's own slabs
+    if (seam != null) { const y0 = seam + 8, y1 = y0 - (W - 8) * 0.045, slope = (dy, y2, q) => { g.fillStyle = q; g.beginPath(); g.moveTo(4, y0 + dy); g.lineTo(W - 4, y1 + dy); g.lineTo(W - 4, y2 == null ? y1 + dy + 1 : y2); g.lineTo(4, y2 == null ? y0 + dy + 1 : y2); g.fill(); }, G = g.createLinearGradient(0, y1, 0, H - 4); G.addColorStop(0, 'rgba(15,11,12,0.56)'); G.addColorStop(1, 'rgba(15,11,12,0.74)'); slope(0, H - 4, G); slope(0, null, css(M[1])); }
     if (!sig) { const F = now(edges, 'b' + suit, () => bigEdge(suit)); cut(g, F); put(g, F.c, 0, 0); }
     return (bigs[key] = { c, over: P.over, art: loose ? P.art : null });
   }
@@ -157,7 +155,7 @@ const CardFace = (() => {
     const [c, g] = sheet(CW + MG * 2, CH + MG * 2), [k, q] = sheet(CW, CH), M = METAL[suit], A = lit(id);
     if (!bare) { q.fillStyle = css(COAL[1]); q.fillRect(0, 0, CW, CH); } q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; if (bare); else if (A) q.drawImage(A, 2, 2, CW - 4, CH - 4); else { q.fillStyle = css(M[0]); q.fillRect(2, 2, CW - 4, CH - 4); mark(q, suit, 14, 20, 2, css(M[2])); }
     const edge = s => now(edges, 's' + s + !!sig, () => smallEdge(s, sig)), E = edge(suit), E2 = two && edge(two), F = two ? { c: joined(E.c, E2.c), hold: joined(E.hold, E2.hold), w: E.w, h: E.h } : E; if (!bare) cut(q, F); put(q, F.c, 0, 0); put(g, k, MG, MG);
-    put(g, socket(suit, 21, false, [1, 1.5, 0.5]), MG - 3, MG - 3); const m2 = two || suit; put(g, socket(m2, 15, true, [1, 1, 0]), MG + CW - 14, MG + CH - 14); mark(g, m2, MG + CW - 10.5, MG + CH - 10.5, 1, two === 'cup' ? '#120d0e' : two ? '#f4e6cc' : ink);
+    put(g, socket(suit, 19, false, [1, 1.5, 0.5]), MG - 4, MG - 4); const m2 = two || suit; put(g, socket(m2, 15, true, [1, 1, 0]), MG + CW - 13, MG + CH - 13); mark(g, m2, MG + CW - 9.5, MG + CH - 9.5, 1, two === 'cup' ? '#120d0e' : two ? '#f4e6cc' : ink);
     return (faces[key] = c);
   }
   // the little crown a special wears on its top edge
@@ -212,7 +210,7 @@ q.translate(11, CH - 11); q.fillStyle = 'rgba(11,8,9,0.8)'; q.beginPath(); q.arc
   function warm(first = []) {
     const L = first.concat(() => back(18, 24), () => back()), n = DD; let job = null;
     for (const s of ['blade', 'cup', 'leaf', 'stone']) L.push(...[[21, false, [1, 1.5, 0.5]], [15, true, [1, 1, 0]], [37, false, [1, 2, 1]]].map(a => () => slowly(sockets, s + a.join(''), () => socketing(s, ...a))), () => slowly(edges, 's' + s + false, () => smallEdge(s)), () => slowly(edges, 's' + s + true, () => smallEdge(s, true)),
-      () => face('-' + s, s, false, '#fff'), () => face('+' + s, s, true, '#fff'), () => slowly(edges, 'b' + s, () => bigEdge(s)), () => big('-' + s, s, 120, false), () => typeof CardFrame !== 'undefined' && CardFrame.ready(s), () => typeof CardFrame !== 'undefined' && CardFrame.ready(s, 'gem'));
+      () => face('-' + s, s, false, '#fff'), () => face('+' + s, s, true, '#fff'), () => slowly(edges, 'b' + s, () => bigEdge(s)), () => big('-' + s, s, 120, false), () => typeof CardCrest !== 'undefined' && CardCrest.ready(s), () => typeof CardCrest !== 'undefined' && CardCrest.ready(s, 'gem'));
     jobs = L; const one = () => {
       if (DD !== n) return; if (!job) { if (!L.length) { if (jobs === L) jobs = null; return; } const r = L.shift()(); job = r && r.next ? r : null; }
       for (const t = performance.now(); job && performance.now() - t < SLICE;) if (job.next().done) job = null; setTimeout(one, SLICE); };

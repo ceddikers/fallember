@@ -1,0 +1,1 @@
+{"cards>cards-duel":{"file":"cards-to-cards-duel","total":2.65038,"to":[1]},"cards>cards-allin":{"file":"cards-to-cards-allin","total":4.97608,"to":[1]},"cards-duel>cards":{"file":"cards-duel-to-cards","total":2.65038,"to":[1,2,3,5]},"cards-allin>cards":{"file":"cards-allin-to-cards","total":2.48804,"to":[1,2,3,5]}}

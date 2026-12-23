@@ -1035,3 +1035,77 @@ The user, asked what else to polish: "yes build the new ending and fix the small
 **The options** (`Options`) are kept in `SAVE.opt`: `sound` and `music` from 0 to 10 (8 is how loud it was made), `on` for the M key, and `speed`. `pace()` runs their moves a little faster or slower, and the time they think changes more (1.7 times as long, as before, or 0.4).
 
 **Checked:** films of the count and the result on a wide screen and both phone shapes, with a win, a loss, the cup, a trick's prize and the Dealer's second game. Random duels at six screen sizes, with sound and with reduced motion, comparing the chips shown with the chips won. More than 600 random clicks and keys in every menu. No errors. The rules check agreed on 6,000 games, and all eight puzzle hints still win. The deck screen takes as long to draw as before. Not tried on a real phone.
+
+## Added 2026-12-23: seven boss cards, harder opponents, drawn art
+
+What the user asked for is quoted in the changelog (#three-pots-boss-cards-2026-12-23). Verdict pending.
+
+**The cards**: Juggler (cost 1), Outrider 2, Storm Drummer 2, the Rival 3, Climber 4, Moon Reaper 4, Magistrate 5.
+- **The Magistrate** first locked a pot for the whole game. That measured a fair cost of 9, above the limit of 7, so it is 2 of their turns now. `P.locked` is `[n, n]`, the turns left for each side. Every place that makes a pot must set it.
+- **Steven**: `DEFS.xRival.name` answers "Steven" only once the card is owned, and `TP.parts.hush(true)` holds it back until the fire hits the plate (`Cup.reveal` in `tools/threepots-menus.js`). `only: true` keeps the card out of the prizes and the Long Night. Never put it in an opponent's deck, and never write his name anywhere he speaks.
+
+**The opponents**: how often a thoughtful player wins, 60 to 200 games each.
+
+| Dealer, first game | Dealer | Gatekeeper | Smith | Scholar | Sparring Master | Charm-maker | Magistrate | Dealer again |
+|---|---|---|---|---|---|---|---|---|
+| 89 | 71 | 65 | 61 | 52 | 36 | 33 | 22 | 23 |
+
+To make one easier, raise `rash` in `FOES` (`tools/threepots.js`). `hard: 1` or `2` puts HARD or VERY HARD on their row.
+
+**The art**
+- Code can't draw anime. The cards load picture files (`tools/cardpics/`), so real pictures go straight in.
+- `python tools/card-art.py refs` writes the reference sheets and prompts. `python tools/card-art.py in` cuts finished sheets into cards. `docs/look/cards/<id>.png` is a picture for one card and beats its sheet.
+- Cards with a drawn picture are listed under `drawn` in `tools/cardpics/index.js`, and `tools/bake-cards.js` leaves them alone unless asked for by name.
+
+**SVG art** (`tools/cardsvg`): `kit.py` has the ink, hair and face tools; each card is its own file. `python tools/cardsvg/make.py reaper` writes the SVG and a picture of it. Copy that to `docs/look/cards/<id>.png` and run `python tools/card-art.py in`. Lessons: thin coloured ink, never thick black; hair as a few big clumps with one jagged band of light; light from behind on the outer edges only; keep the face between 200 and 400 down, because the crest and the name plate cover the rest.
+
+**Five styles, pick pending (2026-12-23).** `girl.py` holds one shared figure (`figure(a, look)`), and `s1_hoyo.py`, `s2_slayer.py`, `s3_dark.py`, `s4_cel.py`, `s5_poster.py` each give it their own eyes, line, colours, face outline and background. The user picks one; then the other cards get redrawn in it. Learned: at scale 1.08 the whole head clears the frame's crest; foam drawn as thin curls reads as noodles, so use a few big pointed tongues instead; light trails must run outward from both eyes, never across the nose.
+
+**Decided 2026-12-23: the user makes the card pictures from prompts** ("lets just do the prompts lol"). Six sheets in `docs/look/cards/PROMPTS.md`, written by `python tools/card-art.py refs`; `python tools/card-art.py in` cuts finished sheets into the game. Sheet 1 arrived the same day and is in the game; the look is modern anime game art. Sheet 2 is in too, and the Rival's hair is recoloured to match the game (`docs/look/cards/xRival.png`, golden orange). Sheets 3 and 7 are in as well. Until sheets 4 to 6 arrive the other cards keep what they have. Their prompts are written from the game's own sprites (`docs/look/cards/sprites`), never from the old card paintings, which had drifted from the characters. Each finished sheet: run `in`, look at the cards in the big frame, in the hand and in the deck screen, and move a small crop with `SMALL` if the number covers a face. No more SVG card art unless asked.
+
+**The big card shows its art (2026-12-23, "is there any way we can see more of the art on the cards?").** The picture covers the whole card, and the words lie on a see-through panel (`big` in `tools/cardface.js`, `bigCard` in `tools/threepots-ui.js`). The clear part is the top 70% with a two-line rule, about 65% with three lines. The ART tag shows only where the mouse can reach the big card: a chosen card, a card they just played, the deck screen, the list of opponents, a prize.
+
+**Faces studied and redrawn (2026-12-23).** The user asked to study anime faces, compare, learn and redraw. `head.py` is the new head and `reaper2.py` puts the Moon Reaper on it; `v1_hoyo.py`, `v2_ink.py`, `v3_dark.py`, `v4_cel.py`, `v5_poster.py` replace the `s1` to `s5` drawings (kept only until the pick). Use `head.py` for every new face.
+
+Shares of the face's width at the eyes:
+
+| | official art | old faces | new head |
+|---|---|---|---|
+| gap between the eyes | 0.31 to 0.39 | 0.17 to 0.19 | 0.30 |
+| an eye's height | 0.19 to 0.22 | 0.28 to 0.39 | 0.20 |
+| nose off the middle, head turned a little | 0.07 | 0.12 to 0.14 | 0.03 |
+| hair's width | 1.57 to 1.90 | 1.27 to 1.37 | about 1.5 |
+
+(The new head's numbers are for style 1. Style 4 has taller eyes on purpose, style 3 narrower ones.)
+
+Rules learned:
+- Place every feature on a turned ball, never by eye on a flat face, so the far eye narrows and the nose, mouth and chin agree.
+- The upper lid carries the weight and cuts the iris flat; the lower lid is a thin line with a few lashes at the outer corner. Two shines at most.
+- The nose is a dot or one short line a third of the way from eyes to chin, the mouth two thirds.
+- The near jaw needs a corner; a straight line from ear to chin looks wrong at once.
+- The fringe is four big clumps over smaller ones, with uneven gaps. A row of equal points looks like teeth.
+- Lines must run out from the crown, or the top of the head looks like an egg. The shine is a few thin broken pieces, not a band of blocks.
+- The neck is in shadow under the chin, and the collar touches the neck.
+
+**Checked:** 40 random duels at six screen sizes, more than 1,500 random clicks at three, all eight puzzles, the lock in a real match and the reveal on three shapes, no errors left. The rules check agreed on 6,000 games and 200 more by each house rule.
+
+---
+
+## Wording and dragging (2026-12-23)
+
+- **Words**: "your opponent", never a bare "their". All the rules are in `docs/card-wording.md`; run `node tools/cardwords.js` after changing a line.
+- **Cards are only dragged, and only read while pointed at.** There is no chosen card. `M.sel` in `tools/threepots-match.js` is the card in your hand while you drag it. The user: "no select and then select the pot, causes too much confusion".
+- **The art is finished**: all 68 cards are drawn, from seven sheets. `SMALL` and `SIDE` in `tools/card-art.py` say which part a small card shows.
+
+---
+
+## The phone version, on its own page (2026-12-23)
+
+The user: "can you make a fully playable version of three pots for phone users and give it its own github page".
+It is live at https://ceddikers.github.io/three-pots/ (repo ceddikers/three-pots, kept beside this project in `../three-pots`).
+
+- **It is the same game.** The page is built from `tools/threepots*.js`. Change things here, never in that repo.
+- **To update it**: `node tools/threepots-app/build.js`, then commit and push in `../three-pots`.
+- **Its songs are recordings** in `tools/threepots-app/music`. After a change to `js/songs/cards.js`, make them again with
+  `tools/threepots-app/render-music.js` (about 7 minutes a song), one part at a time.
+- **Not tried yet on a real iPhone.** It was tested in Chrome set up as a phone.

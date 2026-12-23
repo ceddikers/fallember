@@ -1,0 +1,14 @@
+// node tools/cardwords.js : reads every line on the cards of Three Pots (the suits, the cards and the house rules) and checks it against docs/card-wording.md
+// (written 2026-12-23. Exits with 1 when a line breaks a rule, so it can stand in front of a commit)
+const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, 'threepots.js'), 'utf8');
+const get = (from, to) => src.slice(src.indexOf(from), src.indexOf(to, src.indexOf(from))), un = q => (q[0] === '"' ? JSON.parse(q) : q.slice(1, -1).replace(/\\'/g, "'")), STR = `('(?:[^'\\\\]|\\\\.)*'|"(?:[^"\\\\]|\\\\.)*")`;
+const L = []; for (const [name, a, b] of [['suit', 'const SUIT = {', '\n  };'], ['card', 'const FX = {', '\n  };'], ['house rule', 'const HOUSE = {', '\n  };']]) { const part = get(a, b); if (part.length < 50) { console.log(`Could not find the ${name}s in tools/threepots.js`); process.exit(1); } for (const m of part.matchAll(new RegExp(`(?:\\b(\\w+): \\{[^{}\\n]*?|id: '(\\w+)'[^{}\\n]*?)\\btext: ${STR}`, 'g'))) L.push({ kind: name, id: m[1] || m[2], s: un(m[3]) }); }
+// [what a line may not hold, why]
+const NO = [
+  [/\b(they|them|theirs|themselves)\b/i, 'name who: "your opponent"', q => q.kind === 'card' || q.kind === 'suit' ? !/Leaves that have moved .*They can move again/.test(q.s) : false],
+  [/\btheir\b/i, '"their" only right after "your opponent" in the same line', q => q.kind !== 'house rule' && !/your opponent\b.*\btheir\b/i.test(q.s)],
+  [/\b(strongest|weakest|biggest|smallest)\b/i, 'highest, lowest'], [/\bcannot\b/i, "can't"], [/\b(two|three|four|five|six) (times|cards|chips|turns)\b/i, 'a digit'], [/\b(one|two) times\b/i, 'once, twice'], [/\bfor every\b(?! \d)/i, 'for each'],
+  [/\b(gets?|gains?|loses?) [+-]\d/i, 'give X +1, or just +1 for the card itself', q => q.kind !== 'house rule' && !/both get/.test(q.s)], [/When played: (it )?(cuts|gives|adds|removes|brings|moves|undoes)\b/, 'an order: cut, give, add'], [/\b(when|if|each time|after) it\b/i, '"this" is the card itself'],
+  [/\b(enemy|enemies|foe|rival's|player's)\b/i, '"your opponent"'], [/[—–;]/, 'two short sentences'], [/\. (If|When) [^.]*\bplayed\b/, 'the trigger comes first'], [/[^.)]$/, 'a full stop at the end']];
+let bad = 0; for (const q of L) for (const [re, why, only] of NO) if (re.test(q.s) && (!only || only(q))) { bad++; console.log(`${q.kind} ${q.id}: ${q.s}\n    ${why}`); }
+const words = L.filter(q => q.kind === 'card').map(q => q.s.split(/\s+/).length).sort((a, b) => a - b), at = p => words[Math.floor((words.length - 1) * p)]; console.log(`${L.length} lines read (${L.filter(q => q.kind === 'card').length} cards). ${bad ? bad + ' to put right' : 'All of them keep to the rules'}. Words on a card: ${at(0.5)} in the middle, ${at(0.9)} or fewer on 9 in 10, ${at(1)} at most.`); process.exit(bad ? 1 : 0);

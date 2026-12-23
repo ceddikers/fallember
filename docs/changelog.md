@@ -9,6 +9,7 @@ These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting o
 
 The user: "can we actually a ??? update and make him even cooler/enhancing his effects etc. or whatever you think he needs". **Verdict 2026-12-23:** "yeah they all look good".
 
+- **The Whole Road, nobody hidden (2026-12-23, asked for by the user).** What goes by in front of everybody stays below their feet now: pews in the Abbey, dry grass on the Steppe, low ice on the Mere, ferns in the hollow. Before, a whole pillar crossed Ash as the third sword hit him. On the ice ??? cuts Simon from beside him and then slips past behind him, on all three cuts; he used to skate across in front. The knee in the mist no longer covers the one it hits. The times of the blows and their damage are the same.
 - **The Last Cut, form 4** (js/foes/nobody4e-moves.js, nobody4-last.js): once, at a tenth of his health, after The Whole Road. Three swords into one, five cuts, a wait with his back to you, and the place breaks. Each cut blocked clean takes a tenth off the last hit. Stop all of it and it can finish him
 - **He always gets that far**: a floor under his health until each of the two has begun. Everybody striking back at the end of the road used to kill him there
 - **The rally** (nobody4f-moves.js, nobody4-heat.js): every second catch, everybody strikes back; the sixth breaks his guard. The swords round him speed up and more join in

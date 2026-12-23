@@ -6,7 +6,7 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 ## The ??? update (2026-12-23)
 
 - The new sounds: nobody has heard them.
-- The Whole Road: a pillar passes over Ash for a moment, and ??? hides Simon for about a second. Not fixed yet.
+- The Whole Road: the pillar no longer covers Ash and ??? no longer hides Simon (2026-12-23). Does it look right in play?
 
 ## Area 4 and its three secret bosses (2026-12-23)
 

@@ -1,0 +1,121 @@
+'use strict';
+// AREA 5, ACT 2: THE RAFT (docs/plan/76-area-5.md, sections 2 and 6; a first painting, 2026-12-24). Not in the game yet: only the test pages load it.
+// The one idea: a town where every house is a boat, and every boat goes up and down at its own time. Eleven hundred of them, tied up side by side.
+// Light: no one lamp. Sixty small ones on strings, and lit windows, so the light is warm, low and everywhere, and the sky stays dark blue above the smoke.
+//   FIELDS.raftmarket   a square made of four decks lashed together: a stall, a garden in a rowing boat, washing, cats asleep in the way
+const RAFT = {
+  hz: 112, sky: ['#070a1c', '#0b1028', '#121a38', '#1e2648', '#342f52', '#523a54', '#744a50', '#96604c'],
+  // the strings of lanterns: from, to, how far they sag, how many
+  strings: [[-20, 34, 172, 58, 26, 9], [172, 58, 396, 40, 34, 12], [396, 40, 660, 66, 32, 13], [96, 86, 300, 98, 16, 9], [420, 96, 600, 92, 15, 8]],
+  // the decks of the square, by where their edges lie across it
+  edge: [-214, 58, 262],
+};
+const rkLamps = () => { if (RAFT.L) return RAFT.L; const L = []; RAFT.strings.forEach(([a, b, x, y, s, n], i) => { for (let j = 1; j < n; j++) { const k = j / n; L.push([lerp(a, x, k), lerp(b, y, k) + s * 4 * k * (1 - k), hash2(i, j, 5301), i]); } }); return (RAFT.L = L); };
+const RK_COL = [[255, 184, 96], [255, 150, 74], [255, 208, 130], [255, 110, 84], [150, 220, 170]];
+const rkHue = h => (h < 0.46 ? 0 : h < 0.66 ? 1 : h < 0.84 ? 2 : h < 0.94 ? 3 : 4);
+
+function rkPaint(S) {
+  const F = FIELDS.raftmarket, c = fieldCanvas(), { put } = c, base = 206, HZ = RAFT.hz; flMats(); FL.begin(c, F.lit);
+  const N = (n, b, q = {}) => matGet('raft' + n, b, q), P = RAFT.sky.map(PK), xs = f => { for (let x = -c.M; x < AW + c.M; x++) f(x); };
+  const WD = N('Wood', '#7c5438'), WD2 = N('Wood2', '#664430'), WD3 = N('Wood3', '#946846'), GREY = N('Grey', '#77706c'), ROPE = N('Rope', '#ab8e60', { light: '#fff0cc' }), IRON = N('Iron', '#4a4e5c', { cold: true });
+  const RED = N('Red', '#ac3c32', { light: '#ffcf9a' }), OCH = N('Ochre', '#c48a36', { light: '#fff0b8' }), BLU = N('Blue', '#365e88', { light: '#d8ecff' }), CRM = N('Cream', '#cdbb98', { light: '#fff6dc' }), TEAL = N('Teal', '#357a74', { light: '#d8f4dc' }), PLUM = N('Plum', '#6c3e64'), GRN = N('Green', '#54823e', { light: '#eaf4a0' }), EARTH = N('Earth', '#4c3428'), GOLD = N('Gold', '#c8963c', { light: '#fff4c0', glow: 0.5 });
+  // whatever fn paints, lifted off as a picture of its own, so it can move
+  const lift = fn => {
+    const b4 = c.P.slice(), om = FL.om.slice(); fn(); let x0 = c.W, x1 = 0, y0 = c.H, y1 = 0; for (let i = 0; i < c.P.length; i++) if (c.P[i] !== b4[i]) { const x = i % c.W, y = (i / c.W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const cv = document.createElement('canvas'); cv.width = Math.max(1, x1 - x0 + 1); cv.height = Math.max(1, y1 - y0 + 1); const g = cv.getContext('2d'), im = g.createImageData(cv.width, cv.height), Q = new Uint32Array(im.data.buffer); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * c.W + x; if (c.P[i] !== b4[i]) Q[(y - y0) * cv.width + x - x0] = c.P[i]; } g.putImageData(im, 0, 0); c.P.set(b4); FL.om.set(om); return { cv, x: x0 - c.M, y: y0 - c.M };
+  };
+  const line = (a, b, R, w = 1, o = {}) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; for (let i = 0; i <= L * 1.5; i++) { const k = i / L / 1.5, x = lerp(a[0], b[0], k), y = lerp(a[1], b[1], k) + (o.sag || 0) * 4 * k * (1 - k); for (let j = 0; j < w; j++) FL.px(x + (o.v ? j : 0), y + (o.v ? 0 : j), R, [o.v ? (j / Math.max(1, w - 1) - 0.5) * 1.4 : 0.1, 0.5 - (o.v ? 0 : j / w), 0.7], { depth: o.depth, bias: (o.rope && Math.floor(i / 3) % 3 === 0 ? -0.9 : 0) + (o.bias || 0) }); } };
+  // a sheet of old sailcloth between four corners (top left, top right, bottom right, bottom left), patched and sewn
+  const cloth = (q, R, o = {}) => { const [A, B, C, D] = q, W = Math.max(Math.hypot(B[0] - A[0], B[1] - A[1]), Math.hypot(C[0] - D[0], C[1] - D[1])), H = Math.max(Math.hypot(D[0] - A[0], D[1] - A[1]), Math.hypot(C[0] - B[0], C[1] - B[1])), nu = o.nu || Math.max(2, Math.round(W / 17)), nv = o.nv || Math.max(1, Math.round(H / 15)), alt = o.alt || [CRM, OCH, BLU], sd = o.seed || 1; for (let i = 0; i <= W * 1.4; i++) for (let j = 0; j <= H * 1.4; j++) {
+    const u = i / W / 1.4, v = j / H / 1.4, sg = (o.sag || 0) * 4 * u * (1 - u) * (1 - v * 0.4), x = lerp(lerp(A[0], B[0], u), lerp(D[0], C[0], u), v), y = lerp(lerp(A[1], B[1], u), lerp(D[1], C[1], u), v) + sg, cu = Math.floor(u * nu), cv = Math.floor(v * nv), h = hash2(cu, cv, 5311 + sd), fu = u * nu - cu, fv = v * nv - cv, st = o.stripe ? (Math.floor(u * o.stripe) % 2 ? CRM : R) : h < 0.2 ? alt[Math.floor(h * 5 * alt.length) % alt.length] : R, seam = !o.stripe && (fu * W / nu < 1 || fv * H / nv < 1), fold = Math.sin(u * W * 0.32 + v * 2 + sd) * 0.6 + Math.sin(u * W * 0.13 + sd * 2) * 0.5;
+    if (o.scallop && v > 0.86 && Math.abs(((u * o.stripe) % 1) - 0.5) > 0.5 - (v - 0.86) * 0.1 / 0.14 * 2.4) continue;
+    FL.px(x, y, st, [fold * 0.45, o.ny ?? 0.45, 0.7], { depth: o.depth, bias: (seam ? ((i + j) % 3 ? -1.2 : 0.4) : 0) + (h - 0.5) * 0.8 + (v < 0.04 ? 0.6 : 0) + (o.bias || 0) }); } };
+  // a hull from the side: u -1 the stern .. 1 the bow. dir: which way the bow is
+  const hull = (X, Y, w, h, R, o = {}) => { const dir = o.dir || 1, tr = o.trim || CRM; for (let x = Math.round(X - w - 14); x <= X + w + 14; x++) { const u0 = (x - X) / w * dir, top = Y - (u0 > 0 ? 13 * Math.pow(Math.max(0, u0), 2.4) : 6 * u0 * u0) * (o.sheer ?? 1); for (let y = Math.floor(top); y < Y + h; y++) { const d = y - top, k = clamp((y - Y) / h, 0, 1), far = 1 + 0.1 * (1 - k) - 0.16 * k * k; if (u0 > far || u0 < -0.97 + 0.1 * k) continue; const pl = Math.floor(d / 5), jn = d > 3 && Math.floor((d - 1) / 5) !== pl, id = hash2(Math.floor((x + pl * 23) / 21), pl, 5321 + (o.seed || 1)); FL.px(x, y, d < 3 ? WD3 : d < 7 && d > 4 ? tr : id > 0.9 ? GREY : R, [u0 * dir * 0.5, d < 1 ? 1 : 0.24 - k * 0.7, 0.75], { depth: o.depth, bias: (jn ? -1.2 : 0) + (id - 0.5) * 0.9 - k * 0.7 + (d < 1 ? 0.8 : 0) }); } } };
+  const pane = (x, y, r, a = 1) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = Math.hypot(i, j); if (d > r + 0.4) continue; put(x + i, y + j, PK(d > r - 0.8 ? '#4a3428' : i === 0 || j === 0 ? '#7a4a2c' : d < r * 0.45 ? '#fff0b4' : '#ffc060')); } for (let q = 1; q < 5; q++) for (let i = -r - q; i <= r + q; i++) for (const s of [-1, 1]) fieldShade(c, x + i, y + s * (r + q), 0.2 * a * (1 - q / 5), [255, 180, 96]); };
+  // a cabin on a deck, a sail for its roof
+  const cabin = (X, Y, w, h, R, roof, o = {}) => { flBox(Math.round(X - w / 2), Math.round(Y - h), w, h, R, { topH: 0, depth: o.depth }); for (let i = 0; i < w; i += 6) for (let y = 1; y < h; y++) FL.px(X - w / 2 + i, Y - y, R, [0, 0, 1], { depth: o.depth, bias: -1.2 }); const e = 7, r = o.rise ?? 17; cloth([[X - w * 0.2, Y - h - r], [X + w * 0.24, Y - h - r - 1], [X + w / 2 + e, Y - h + 5], [X - w / 2 - e, Y - h + 5]], roof, { seed: o.seed || 1, sag: 1.4, depth: o.depth, ny: 0.7, alt: o.alt }); for (let i = -w / 2 - e; i <= w / 2 + e; i++) fieldShade(c, X + i, Y - h + 6, 0.5, [12, 8, 22]); for (const [px, py, pr] of o.win || []) pane(Math.round(X + px), Math.round(Y - py), pr); if (o.door != null) { for (let y = 0; y < 21; y++) for (let i = -5; i <= 5; i++) if (y < 17 || Math.hypot(i, y - 16) < 5.6) put(X + o.door + i, Y - y, PK(Math.abs(i) > 4 || y > 19 ? '#3a2620' : (i + 20) % 4 === 0 ? '#5c2c24' : '#8a4230')); put(X + o.door + 3, Y - 9, PK('#ffd890')); } };
+  const mast = (X, y0, y1, w = 3, d = 0) => line([X, y0], [X, y1], WD3, w, { v: true, depth: d });
+
+  // ---- the night above the smoke
+  for (let y = -c.M; y < base + 8; y++) xs(x => { const k = clamp((y + c.M) / (HZ + c.M + 14), 0, 1), n = 0.6 * flbNoise(x / 70 + y / 40, y / 13, 5303) + 0.4 * flbNoise(x / 24, y / 7, 5305); put(x, y, P[clamp(Math.round(-0.3 + 7.2 * Math.pow(k, 1.7) + (n - 0.5) * 2.4 * k + (bayer(x, y) - 0.5) * 0.95), 0, 7)]); });
+  for (let i = 0; i < 190; i++) { const x = hash2(i, 1, 5307) * (AW + 60) - 30, y = hash2(i, 2, 5307) * 92 - 40, k = hash2(i, 3, 5307); if (y > 20 && k < (y - 20) / 40) continue; put(x, y, PK(k < 0.14 ? '#f4f8ff' : k < 0.5 ? '#8ea2ca' : '#56688e')); }
+  // ---- how far it goes: rows and rows of masts, sails and lit windows, smaller and paler behind
+  for (let r = 0; r < 4; r++) { const dp = 0.76 - r * 0.15, Y = HZ + 3 + r * 12, n = 30 - r * 5, sz = 0.42 + r * 0.17; for (let i = 0; i < n; i++) {
+    const h = q => hash2(i, q, 5331 + r * 7), X = (i + 0.2 + 0.6 * h(1)) / n * (AW + 100) - 50, R = [RED, OCH, BLU, CRM, TEAL][Math.floor(h(2) * 5)], w = (15 + 13 * h(3)) * sz, mh = (34 + 40 * h(4)) * sz;
+    if (h(5) < 0.66) { const s = h(6) < 0.5 ? -1 : 1; mast(X, Y - mh, Y, 1 + (r > 1), dp); cloth([[X, Y - mh + 2], [X + s * 2, Y - mh + 3], [X + s * w * 1.1, Y - 7 * sz], [X, Y - 5 * sz]], R, { depth: dp, seed: i + r * 40, nu: 2, nv: 3, sag: 1 }); }
+    for (let x = -w; x <= w; x++) { const u = x / w, t = Y - 3 * u * u * sz; for (let y = Math.floor(t); y < Y + 8 * sz + 4; y++) FL.px(X + x, y, y - t < 1.4 ? WD3 : WD2, [u * 0.5, y - t < 1 ? 0.9 : -0.1, 0.7], { depth: dp, bias: -0.3 }); } if (h(7) < 0.7) { const bw = Math.round(w * 0.8); for (let j = 0; j < 9 * sz; j++) for (let x = 0; x < bw; x++) FL.px(X - bw / 2 + x, Y - 2 - j, j > 9 * sz - 2.4 ? R : GREY, [0, j > 9 * sz - 2.4 ? 0.8 : 0, 0.7], { depth: dp }); }
+    for (let q = 0; q < 2 + r; q++) if (h(10 + q) < 0.75) { const x = X + (h(20 + q) - 0.5) * w * 1.5, y = Y - 3 - h(30 + q) * 9 * sz; put(x, y, PK(h(40 + q) < 0.3 ? '#fff0b4' : '#ffb45c')); if (r > 1) put(x + 1, y, PK('#e08a44')); }
+  } for (let x = -c.M; x < AW + c.M; x++) for (let j = 0; j < 7; j++) fieldShade(c, x, Y + 2 + j, 0.32 * (1 - j / 7), [116, 74, 78]); }
+  // ---- the water between them all, black and full of lamps
+  for (let y = 158; y < base + 8; y++) xs(x => { const n = flbNoise(x / 22, y / 1.6, 5341), k = (y - 158) / 48; put(x, y, PK(n > 0.74 ? '#5a4450' : n > 0.6 ? '#2c2c48' : n > 0.36 ? '#141a34' : '#0b1026')); if (n > 0.8 && hash2(x >> 1, y, 5343) < 0.4 + 0.3 * k) put(x, y, PK('#ffb868')); });
+  // ================ the houses round the square, each its own boat (they're drawn moving, in play)
+  F.parts = [];
+  const part = (amp, clk, ph, fn) => F.parts.push(Object.assign(lift(fn), { amp, clk, ph }));
+  part(1.6, 0.8, 0, () => { mast(232, 26, 176, 3); cloth([[236, 32], [240, 36], [296, 150], [236, 156]], OCH, { seed: 3, sag: 2, bias: -0.3 }); line([233, 28], [180, 176], ROPE, 1, { v: true, rope: true, bias: -0.8 }); hull(226, 180, 62, 30, RED, { seed: 2, dir: -1, trim: CRM }); cabin(214, 178, 54, 30, WD, BLU, { seed: 5, win: [[-13, 17, 4], [14, 17, 4]], door: 0 }); flBox(196, 128, 5, 12, IRON, { topH: 1 }); });
+  part(2.2, 0.62, 2, () => { mast(436, 18, 176, 3); cloth([[432, 24], [430, 28], [372, 146], [432, 152]], RED, { seed: 8, sag: 2, bias: -0.2 }); line([437, 22], [500, 176], ROPE, 1, { v: true, rope: true, bias: -0.8 }); hull(430, 182, 74, 28, TEAL, { seed: 4, trim: OCH }); cabin(452, 180, 62, 34, WD2, OCH, { seed: 9, win: [[-18, 20, 5], [18, 20, 4]], door: 1, alt: [RED, BLU, CRM] }); flBox(474, 118, 5, 14, IRON, { topH: 1 }); });
+  part(1.4, 0.95, 4, () => { hull(330, 188, 46, 22, WD3, { seed: 6, trim: BLU, sheer: 0.7 }); for (let i = 0; i < 5; i++) { const x = 300 + i * 13; for (let j = 0; j < 7; j++) for (let q = -6; q <= 6; q++) if (Math.hypot(q / 6.4, (j - 3) / 4) < 1) FL.px(x + q, 178 + j, i % 2 ? GRN : TEAL, [q / 8 + 0.3 * Math.sin(q * 2 + j), 0.8 - j * 0.16, 0.6], { bias: 0.4 * Math.sin(q * 1.9 + j * 1.3) }); } });
+  part(2, 0.7, 1, () => { hull(600, 176, 70, 36, BLU, { seed: 7, dir: -1, trim: CRM }); cabin(612, 174, 66, 40, PLUM, RED, { seed: 12, rise: 22, win: [[-20, 24, 5], [6, 24, 5]], alt: [OCH, CRM, BLU] }); mast(566, 44, 172, 3); line([567, 46], [640, 90], ROPE, 1, { rope: true, bias: -0.8 }); });
+  part(1.8, 0.74, 3, () => { hull(40, 178, 80, 34, OCH, { seed: 11, trim: RED }); cabin(20, 176, 74, 42, WD, TEAL, { seed: 14, rise: 20, win: [[20, 25, 5]], alt: [CRM, OCH, RED] }); mast(98, 40, 176, 3); cloth([[95, 46], [93, 50], [44, 118], [95, 128]], BLU, { seed: 16, sag: 2, bias: -0.3 }); });
+
+  // ================ the square itself
+  const sc = y => 0.62 + 1.1 * clamp((y - base) / 154, 0, 1.1), row = (v, k) => Math.log(0.5 + 1.35 * clamp((v - 206) / 168, 0, 1.1)) * k;
+  const DK = [{ R: [WD, WD2, WD3], a: 1 }, { R: [WD3, WD, WD3], a: 0 }, { R: [GREY, WD2, GREY], a: 1 }, { R: [WD, WD3, WD2], a: 0 }];
+  for (let y = base; y < AH + c.M; y++) { const s = sc(y), v = row(y, 11), rw = Math.floor(v), ln = Math.floor(row(y - 1, 11)) !== rw; xs(x => {
+    const wx = (x - 320) / s, wv = 7 * Math.sin(y * 0.021), e = RAFT.edge; let d = 0; while (d < 3 && wx > e[d] + wv * (d - 1)) d++; const lo = d ? wx - e[d - 1] - wv * (d - 2) : 99, hi = d < 3 ? e[d] + wv * (d - 1) - wx : 99, g = Math.min(lo, hi);
+    if (g < 4.4) { const n = flbNoise(x / 6, y / 2.4, 5351); put(x, y, PK(g > 3.2 ? '#1c1420' : n > 0.66 ? '#7c5a4c' : n > 0.45 ? '#1c2444' : '#0a0e22')); return; }
+    const D = DK[d], X = wx + 900 + hash2(rw, d, 5353) * 120, W = 96, col = D.a ? Math.floor(X / W) : Math.floor(wx / 13), fx = D.a ? X - col * W : (wx - col * 13), id = hash2(col, D.a ? rw : d * 9, 5355), seam = D.a ? fx < 1.2 / s : fx < 1.1 / s, gr = D.a ? flbNoise(X / 28, rw * 7 + (v - rw) * 3, 5357) : flbNoise(wx / 2.6, y / 22, 5357), wet = flbNoise(x / 64, y / 14, 5359);
+    if (D.a && ln || !D.a && seam) { put(x, y, PK('#1a121c')); return; }
+    FL.px(x, y, D.R[id < 0.4 ? 0 : id < 0.72 ? 1 : 2], [0, 1, 0.3], { flat: true, noMark: true, bias: -0.7 + (seam ? -1.6 : 0) + (id - 0.5) * 1.1 + (gr - 0.5) * 1.5 + (g < 7.4 ? 1.3 : 0) + (d === 1 ? 0.2 : 0) }); if (wet > 0.62) fieldShade(c, x, y, clamp((wet - 0.62) * 1.5, 0, 0.3), [150, 110, 120]);
+  }); }
+  // the ropes that hold the decks together, over the gaps
+  RAFT.edge.forEach((e, d) => { for (const y of [222, 262, 318]) { const s = sc(y), X = 320 + (e + 7 * Math.sin(y * 0.021) * (d - 1)) * s; for (let q = 0; q < 3; q++) for (let i = -13 * s; i <= 13 * s; i++) FL.px(X + i, y + q * 2.4 * s - 2.4 * s * (1 - Math.pow(i / 13 / s, 2)), ROPE, [i / 30, 0.8, 0.5], { bias: Math.floor((i + q * 2) / 2) % 3 === 0 ? -1 : 0.4 }); for (const k of [-1, 1]) { fieldPool(c, X + k * 14 * s, y + 4 * s, 6 * s, 2.4 * s, [10, 8, 18], 0.6); for (let j = -5 * s; j <= 3 * s; j++) for (let i = -2.4 * s; i <= 2.4 * s; i++) FL.px(X + k * 14 * s + i, y + j, IRON, [i / 3 / s, 0.5, 0.6], { bias: j < -3.6 * s ? 1 : 0 }); } } });
+  const before = c.P.slice();
+  // ---- a low rail along the back, made of other boats' rails
+  for (const [x0, x1, R, h] of [[-40, 118, WD2, 15], [168, 268, CRM, 13], [268, 408, WD3, 16], [462, 680, BLU, 14]]) { for (let x = x0; x < x1; x += 11) flBox(x + 3, base - h + 2, 3, h, R, { topH: 0 }); for (let x = x0; x < x1; x++) for (let j = 0; j < 3; j++) FL.px(x, base - h + j, R, [0, j < 1 ? 1 : -0.4, 0.6], { bias: j < 1 ? 0.8 : -0.4 }); }
+  // ---- the stall: an awning, a counter, what's for swapping today
+  { for (const x of [14, 124]) flBox(x, 136, 4, 78, WD, { topH: 1 }); flBox(12, 190, 118, 24, WD2, { topH: 6, topR: WD3 }); for (let x = 12; x < 130; x += 9) for (let y = 191; y < 213; y++) FL.px(x, y, WD, [0, 0, 1], { bias: -1.3 }); fieldPool(c, 70, 217, 76, 6, [10, 8, 18], 0.6);
+    const heap = (X, Y, n, r, R, sd) => { flBox(X - 13, Y - 1, 27, 6, WD3, { topH: 1 }); for (let q = 0; q < n; q++) { const lv = q < 5 ? 0 : q < 9 ? 1 : 2, k = q < 5 ? q - 2 : q < 9 ? q - 6.5 : q - 9.5, cx = X + k * r * 1.8, cy = Y - 2 - lv * r * 1.3; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.hypot(i, j) <= r + 0.2) FL.px(cx + i, cy + j, R, [i / r * 0.8, -j / r * 0.8, 0.6], { bias: 0.4 + (R === GRN ? 0.8 * Math.sin(i * 2.1 + sd + q) : 0) }); } };
+    heap(32, 184, 10, 3, GRN, 1); heap(64, 184, 10, 2.6, OCH, 2); heap(94, 185, 9, 2.8, RED, 3); for (let i = 0; i < 4; i++) { const x = 28 + i * 9; for (let j = 0; j < 14; j++) { const w = j < 10 ? 2.4 * Math.sin((j + 1) / 11 * Math.PI) : (j - 9) * 0.7; for (let q = -w; q <= w; q++) FL.px(x + q, 156 + j, IRON, [q / 3, 0.3, 0.6], { bias: 1.2 + (j === 2 && q > 0 ? -2 : 0) }); } put(x, 155, PK('#ab8e60')); }
+    cloth([[22, 128], [120, 126], [138, 148], [4, 151]], RED, { stripe: 11, scallop: true, ny: 0.8, sag: 1.6 }); }
+  // ---- a barrel, crates with somebody's whole kitchen on them, a plank up to the next boat
+  { const X = 542, Y = 180; for (let y = 0; y < 32; y++) { const w = 10 + 2.2 * Math.sin(y / 32 * Math.PI), hp = y < 2 || (y > 8 && y < 11) || (y > 21 && y < 24) || y > 29; for (let i = -w; i <= w; i++) FL.px(X + i, Y + y, hp ? IRON : WD2, [i / w * 0.95, 0, 0.5], { bias: hp ? 0.3 : Math.floor((i + 20) / 4) % 2 ? 0.3 : -0.3 }); } for (let j = -3; j <= 2; j++) for (let i = -10; i <= 10; i++) if (Math.hypot(i / 10, j / 3) < 1) FL.px(X + i, Y - 1 + j, WD3, [0, 1, 0.3], {}); fieldPool(c, X, 214, 17, 4, [10, 8, 18], 0.6);
+    flBox(574, 186, 34, 26, WD3, { topH: 4 }); flBox(602, 176, 26, 36, WD, { topH: 4 }); fieldPool(c, 600, 215, 38, 5, [10, 8, 18], 0.6); for (const [x, y, w] of [[574, 190, 34], [574, 204, 34], [602, 182, 26], [602, 202, 26]]) for (let i = 0; i < w; i++) FL.px(x + i, y, WD2, [0, 0.4, 0.7], { bias: -0.6 }); for (let y = 0; y < 8; y++) for (let i = -6; i <= 6; i++) if (y < 7 || Math.abs(i) < 5) FL.px(588 + i, 174 + y, TEAL, [i / 7, y < 1 ? 0.9 : 0, 0.6], {}); line([594, 176], [599, 173], TEAL, 2); for (let y = 0; y < 5; y++) for (let i = -4; i <= 4; i++) FL.px(612 + i, 167 + y, CRM, [i / 5, 0.2, 0.6], {}); }
+  for (let k = 0; k <= 1; k += 0.004) { const x = lerp(404, 466, k), y = lerp(212, 188, k); for (let j = 0; j < 7; j++) FL.px(x, y + j, WD3, [0, j < 5 ? 0.9 : -0.6, 0.5], { bias: (Math.floor(k * 11) !== Math.floor((k - 0.004) * 11) ? 1.2 : 0) + (j > 4 ? -0.8 : 0) }); }
+  // ---- the cats: one on the awning, one on the barrel, both in the way
+  const CAT = ['...............k...k..', '..............klk.klk.', '.....kkkkkk...kllkllk.', '...kklOloOokk.kloooook', '..klOooOooOookkooooook', '.kloOooOooOoooookookok', '.kooOooOoooooooooowook', 'kooooooooooooooooowwk.', 'kookkoooooookwwwkkkk..', 'koOoookkkkoooowwwwk...', '.kkOookOokkkkkkkkk....', '...kkkkkk.............'];
+  const cat = (X, Y, C, flip) => { const K = { k: PK(C[0]), O: PK(C[1]), o: PK(C[2]), l: PK(C[3]), w: PK(C[4]) }; CAT.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (K[r[i]] !== undefined) put(X + (flip ? -1 : 1) * (i - 11), Y - CAT.length + 1 + j, K[r[i]]); }); };
+  cat(92, 128, ['#4a2814', '#9a5424', '#d88c3c', '#f8c078', '#fff0d4']); cat(541, 180, ['#14141e', '#2c2c3a', '#4c4c60', '#8a8aa2', '#e4e4ee'], true);
+  // what stands in front, by itself, to lay over the boats behind
+  { const cv = document.createElement('canvas'); cv.width = c.W; cv.height = 214 + c.M; const g = cv.getContext('2d'), im = g.createImageData(cv.width, cv.height), Q = new Uint32Array(im.data.buffer); for (let i = 0; i < Q.length; i++) if (c.P[i] !== before[i] || i >= (base + c.M) * c.W) Q[i] = c.P[i]; g.putImageData(im, 0, 0); F.near = cv; }
+  // ---- the washing (its own picture: it blows about)
+  F.wash = lift(() => { const wear = [[298, CRM, 0], [318, BLU, 1], [337, OCH, 2], [356, RED, 0], [376, CRM, 1]]; for (const [x, R, k] of wear) { const kx = (x - 234) / 202, Y = lerp(112, 110, kx) + 15 * 4 * kx * (1 - kx) * 0.6; const px = (i, j, n, b = 0) => FL.px(x + i, Y + j, R, n, { bias: b }); if (k === 0) for (let j = 0; j < 19; j++) for (let i = -9; i <= 9; i++) { if (j < 6 ? Math.abs(i) > 9 - (j < 1 ? 3 : 0) : Math.abs(i) > 5.4) continue; if (j < 2 && Math.abs(i) < 2) continue; px(i, j, [Math.sin(i * 0.9) * 0.5, 0.2, 0.7], j > 17 ? -0.8 : 0.2); } else if (k === 1) for (let j = 0; j < 21; j++) for (let i = -5; i <= 5; i++) { if (j > 6 && Math.abs(i) < 1) continue; px(i, j, [Math.sin(i * 1.2) * 0.5, 0.2, 0.7], j < 2 ? 0.6 : 0); } else for (let j = 0; j < 9; j++) for (const s of [-4, 3]) for (let i = 0; i < 3 + (j > 6 ? 2 : 0); i++) px(s + i, j, [0.2, 0.2, 0.7], j < 2 ? 0.8 : 0); put(x - 3, Y - 1, PK('#e8d4a8')); put(x + 3, Y - 1, PK('#e8d4a8')); } });
+  F.lineAt = [[234, 112], [436, 110]];
+  for (let y = -c.M; y < AH + c.M; y++) xs(x => { const d = Math.hypot((x - 320) / 430, (y - 230) / 250), a = clamp((d - 0.72) * 0.9, 0, 0.5); if (a > 0.03) fieldShade(c, x, y, a, [8, 7, 20]); });
+  flToStage(F); F.lanterns = []; F.feet = [];
+  F.lights = [{ x: 172, y: 120, r: 190, col: [255, 186, 110], a: 0.3 }, { x: 440, y: 116, r: 200, col: [255, 178, 104], a: 0.3 }, { x: 320, y: 250, r: 330, ry: 0.42, col: [255, 200, 140], a: 0.34 }];
+  S.bg = c.done(); S.front = fieldCanvas().done();
+}
+FIELDS.raftmarket = {
+  name: 'The Raft', sun: { x: 320, y: 130 }, sunCol: [170, 120, 90], amb: [0.58, 0.55, 0.7], lanterns: [], paint: rkPaint,
+  lit: { key: { dir: [0.1, 0.8, 0.6], col: [255, 196, 130], k: 0.42 }, sky: [112, 116, 160], ground: [110, 80, 84], amb: 0.7, tint: 0.55, haze: [84, 62, 82], shadowCol: [12, 8, 24], shadowA: 0.45, shadowFrom: [320, 90],
+    points: [[60, 92], [172, 84], [284, 92], [396, 74], [520, 96], [620, 90]].map(([x, y]) => ({ x, y, fy: 232, r: 150, col: [255, 184, 104], k: 0.72, z: 24 })).concat([{ x: 70, y: 160, fy: 216, r: 90, col: [255, 190, 110], k: 0.6, z: 18 }]) },
+};
+if (typeof FIELD_DETAIL !== 'undefined') FIELD_DETAIL.raftmarket = null;
+if (typeof FIELD_ANIM !== 'undefined') FIELD_ANIM.raftmarket = {
+  back(q, t) {
+    const F = FIELDS.raftmarket; if (!F.parts) return;
+    // lamps lying on the black water, broken up by it
+    for (let i = 0; i < 46; i++) { const x = hash2(i, 1, 5361) * AW, y = 164 + 40 * hash2(i, 2, 5361), n = Math.sin(t * (1.4 + hash2(i, 3, 5361)) + i); if (n < 0) continue; q.globalAlpha = 0.7 * n; q.fillStyle = i % 4 ? '#c87a44' : '#ffc67c'; q.fillRect(Math.round(x + Math.sin(t + i)), Math.round(y), 2 + (i % 4), 1); } q.globalAlpha = 1;
+    F.parts.forEach(p => { p.dy = p.amp * Math.sin(t * p.clk + p.ph); q.drawImage(p.cv, p.x, Math.round(p.y + p.dy)); });
+    // smoke from the stoves
+    for (const [sx, sy, k, s] of [[198, 126, 0, 0], [476, 116, 1, 3]]) for (let i = 0; i < 9; i++) { const T = 5.4, u = ((t + i * 0.6 + s) % T) / T, r = 2 + u * 7; q.globalAlpha = 0.5 * (1 - u) * Math.min(1, u * 8); q.fillStyle = i % 2 ? '#98808a' : '#bca09c'; const x = sx + u * u * 34 + 3 * Math.sin(u * 7 + i), y = sy - u * 62 + (F.parts[k].dy || 0); for (let j = -r; j <= r; j++) { const w = Math.sqrt(r * r - j * j); q.fillRect(Math.round(x - w), Math.round(y + j), Math.round(w * 2), 1); } } q.globalAlpha = 1;
+    q.drawImage(F.near, -Stage.M, -Stage.M);
+    // the washing, row by row, further out the lower it hangs
+    { const [[ax, ay], [bx, by]] = F.lineAt; q.fillStyle = '#8a7450'; for (let x = ax; x <= bx; x++) { const k = (x - ax) / (bx - ax); q.fillRect(x, Math.round(lerp(ay, by, k) + 15 * 4 * k * (1 - k) * 0.6 - 1), 1, 1); } const W = F.wash, gust = 0.5 + 0.5 * Math.sin(t * 0.5); for (let j = 0; j < W.cv.height; j++) q.drawImage(W.cv, 0, j, W.cv.width, 1, W.x + Math.round((0.6 + 2.4 * gust) * j / W.cv.height * (0.7 + 0.6 * Math.sin(t * 2.1 - j * 0.16))), W.y + j, W.cv.width, 1); }
+    // sixty lanterns, swinging a little on their strings
+    RAFT.strings.forEach(([a, b, x, y, s]) => { q.fillStyle = '#3a2c34'; const n = Math.round(Math.abs(x - a)); for (let i = 0; i <= n; i++) { const k = i / n; q.fillRect(Math.round(lerp(a, x, k)), Math.round(lerp(b, y, k) + s * 4 * k * (1 - k)), 1, 1); } });
+    for (const [x, y, h] of rkLamps()) { const C = RK_COL[rkHue(h)], sw = Math.round(1.1 * Math.sin(t * 1.3 + h * 20)), X = Math.round(x) + sw, Y = Math.round(y) + 2; q.fillStyle = '#2c2028'; q.fillRect(X - 1, Y - 1, 3, 1); q.fillRect(X - 1, Y + 6, 3, 1); q.fillStyle = `rgb(${C.map(v => Math.round(v * 0.86)).join()})`; q.fillRect(X - 2, Y, 5, 6); q.fillStyle = `rgb(${C.join()})`; q.fillRect(X - 1, Y, 3, 6); q.fillStyle = '#fff6d4'; q.fillRect(X, Y + 2, 1, 3); }
+  },
+  glow(g, t) { for (const [x, y, h] of rkLamps()) { const f = 0.88 + 0.12 * Math.sin(t * 3 + h * 40); faBlob(g, x, y + 5, 15, RK_COL[rkHue(h)], 0.2 * f); } },
+};

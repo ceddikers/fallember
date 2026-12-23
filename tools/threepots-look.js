@@ -27,7 +27,7 @@ const TPLook = (() => {
   // which one a screen lies in: the table's, the one of whoever is chosen on the list, or the screen's own
   function where() {
     const n = Proto.name, M = window.TPMatch || (typeof TPMatch !== 'undefined' && TPMatch), S = Proto.screens; if (n === 'tpMatch' || (n === 'tpRules' && S.tpRules.from === 'tpMatch')) return M.trick ? 'tricks' : M.mode === 'cup' ? 'cup' : M.foe && PLACE[M.foe.id] ? M.foe.id : 'dealer';
-    if (n === 'tpTown') { const f = TP.parts.foeAt(S.tpTown.sel); return f && PLACE[f.id] ? f.id : 'dealer'; }
+    if (n === 'tpTown') { const f = S.tpTown.all()[S.tpTown.sel]; return f && PLACE[f.id] ? f.id : 'dealer'; }
     return { tpTitle: 'title', tpCup: 'cup', tpNight: 'night', tpDeck: 'deck', tpPlans: 'deck', tpTricks: 'tricks', tpRules: 'rules', tpOptions: 'options' }[n] || 'title';
   }
   // three soft passes over a few thousand dots: the same as a wide lens, on any browser (canvas has a blur of its own, but not in every phone)
@@ -67,7 +67,7 @@ const TPLook = (() => {
     if (Proto.name !== 'tpMatch' && t - since > 0.25) { const f = next(id); if (f) ready(U.layout(f[1]), f[0]); }
   }
   // the table you are likely to sit down at next, from this screen, and how many cards a side it holds
-  function next(id) { const n = Proto.name, S = Proto.screens, P = TP.parts, F = n === 'tpTown' ? P.foeAt(S.tpTown.sel) : n === 'tpTitle' ? TP.FOES.find(f => !TP.save.won[f.id]) || TP.BOSS : n === 'tpNight' && TP.save.night ? P.foeAt(TP.save.night.wins) : null; if (F) return PLACE[F.id] ? [F.id, F.house === 'four' && !(F.easy && !TP.save.won[F.id]) ? 4 : undefined] : null; return n === 'tpCup' || n === 'tpTricks' ? [id] : null; }
+  function next(id) { const n = Proto.name, S = Proto.screens, P = TP.parts, F = n === 'tpTown' ? S.tpTown.all()[S.tpTown.sel] : n === 'tpTitle' ? (TP.host && TP.host.at !== 'town' ? TP.FOES[0] : TP.FOES.find(f => !TP.save.won[f.id] && P.seated(f)) || TP.BOSS) : n === 'tpNight' && TP.save.night ? P.foeAt(TP.save.night.wins) : null; if (F) return PLACE[F.id] ? [F.id, F.house === 'four' && !(F.easy && !TP.save.won[F.id]) ? 4 : undefined] : null; return n === 'tpCup' || n === 'tpTricks' ? [id] : null; }
 
   // ---------------------------------------------------------------- slabs and blades with light on them
   // (their edges are cut clean now. In steps, as the kit cuts them, they looked rough beside the pictures)

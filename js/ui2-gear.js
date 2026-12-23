@@ -38,24 +38,25 @@ const G2 = {
   tabs(who) {
     if (this.only) return [this.only];
     const od = OD_KITS[who] && OD_KITS[who].filter(id => odKnown(who, id)).length > 1;
-    return SLOTS.concat(ARTS[who] ? ['skills'] : [], od ? ['charge'] : [], typeof Ups !== 'undefined' && UPS[who] && Levels.level(who) >= UP_LEVELS[0] ? ['upgrades'] : [], typeof Fits !== 'undefined' && Fits.owns(who) ? ['outfit'] : []);          // (plan 70: the level upgrades, from level 5)
+    return SLOTS.concat(typeof Strap !== 'undefined' && Strap.has() ? ['charm2'] : [], ARTS[who] ? ['skills'] : [], od ? ['charge'] : [], typeof Ups !== 'undefined' && UPS[who] && Levels.level(who) >= UP_LEVELS[0] ? ['upgrades'] : [], typeof Fits !== 'undefined' && Fits.owns(who) ? ['outfit'] : []);          // (plan 70: the level upgrades, from level 5)
           // (plan 51: an outfit, once one is won: js/outfits.js)
   },
-  tabName(tab, who) { return tab === 'weapon' ? WEAPON_NAME[who].toUpperCase() : tab === 'skills' ? 'SKILLS' : tab === 'charge' ? 'ULTIMATE CHARGE' : tab === 'outfit' ? 'OUTFIT' : tab === 'upgrades' ? 'UPGRADES' : SLOT_NAME[tab].toUpperCase(); },
+  tabName(tab, who) { return tab === 'weapon' ? WEAPON_NAME[who].toUpperCase() : tab === 'skills' ? 'SKILLS' : tab === 'charge' ? 'ULTIMATE CHARGE' : tab === 'outfit' ? 'OUTFIT' : tab === 'upgrades' ? 'UPGRADES' : tab === 'charm2' ? 'SPARE STRAP' : SLOT_NAME[tab].toUpperCase(); },
+  slot: tab => SLOTS.includes(tab) || tab === 'charm2',
 
   // ---------------------------------------------------------------- what is on each tab
 
   rows(T) {
     const who = Bank.who, tab = T.tab || 'weapon';
-    if (SLOTS.includes(tab)) {
-      const L = T.owned(tab).filter(p => fitsWho(GEAR[p.id], who)).map(p => ({ piece: p, act: () => this.wear(T, tab, p) }));
+    if (this.slot(tab)) {
+      const L = T.owned(tab === 'charm2' ? 'charm' : tab).filter(p => fitsWho(GEAR[p.id], who)).map(p => ({ piece: p, act: () => this.wear(T, tab, p) }));
       if (Bank.wornPiece(tab)) L.push({ off: true, act: () => this.wear(T, tab, null) });
       return L;
     }
     if (tab === 'charge') return (OD_KITS[who] || []).filter(id => odKnown(who, id)).map(id => ({ odMode: id, act: () => {
       if (odModeOf(who) === id) { T.say('Already in use.'); Sfx.play('uiMove'); return; }
       odSaved().pick[who] = id; Bank.save(); Sfx.play('brace'); this.flash('od:' + id); } }));
-    if (tab === 'outfit') return [false, true].map(on => ({ fit: true, on, act: () => { if (Fits.worn(who) === on) { T.say('Already wearing it.'); Sfx.play('uiMove'); return; } Fits.wear(who, on); snd2('equip', 'brace'); this.flash('fit:' + on); } }));
+    if (tab === 'outfit') return Fits.list(who).map(on => ({ fit: true, on, act: () => { if (Fits.now(who) === on) { T.say('Already wearing it.'); Sfx.play('uiMove'); return; } Fits.wear(who, on); snd2('equip', 'brace'); this.flash('fit:' + on); } }));
     if (tab === 'upgrades') return UP_LEVELS.map(lv => ({ up: lv, act: () => this.pickUp(T, who, lv, T.col || 0) }));
     if (tab === 'skills') return this.cols(who)[T.col || 0].map(e => Object.assign({ act: () => this.actSkill(T, e) }, e));
     return [];
@@ -85,7 +86,7 @@ const G2 = {
   wear(T, slot, p) {
     const was = Bank.wornPiece(slot);
     if (p && was && was.uid === p.uid) { T.say('Already equipped.'); Sfx.play('uiMove'); return; }
-    Forge.wear(slot, p ? p.uid : null);
+    const no = Forge.wear(slot, p ? p.uid : null); if (no) return T.no(no + '.');
     snd2(p ? 'equip' : 'unequip', p ? 'brace' : 'uiBack');
     this.flash(p ? 'gear:' + p.uid : 'off');
     if (!p) T.sel = 0;
@@ -140,8 +141,8 @@ const G2 = {
   enterTab(T) {
     T.col = 0; T.hold = null; T.gfirst = 0;
     const tab = T.tab;
-    if (SLOTS.includes(tab)) { const w = Bank.wornPiece(tab), i = T.rows().findIndex(r => r.piece && w && r.piece.uid === w.uid); T.sel = Math.max(0, i); }
-    else if (tab === 'outfit') T.sel = Fits.worn(Bank.who) ? 1 : 0;
+    if (this.slot(tab)) { const w = Bank.wornPiece(tab), i = T.rows().findIndex(r => r.piece && w && r.piece.uid === w.uid); T.sel = Math.max(0, i); }
+    else if (tab === 'outfit') T.sel = Math.max(0, Fits.list(Bank.who).indexOf(Fits.now(Bank.who)));
     else if (tab === 'upgrades') { const ow = Ups.owed(Bank.who)[0], top = UP_LEVELS.filter(n => n <= Levels.level(Bank.who)).pop(); T.sel = Math.max(0, UP_LEVELS.indexOf(ow || top)); this.upSide(T); }
     else if (tab === 'charge') T.sel = Math.max(0, T.rows().findIndex(r => r.odMode === odModeOf(Bank.who)));
     else { T.sel = 0; if (!this.cols(Bank.who)[0].length) T.col = 1; }
@@ -351,10 +352,10 @@ const G2 = {
   // a gear tab or the charge tab: a list (scrolls by wheel, keys or its arrows) and the chosen one's card
   // (2026-12-23) are its stats better or worse than what they have equipped there: 1, -1, or 0 for much the same. How hard they would hit
   // times how much they could take; what a piece does besides is on its card. Thirty pieces in a list had nothing to tell them apart by
-  versus(who, p) {
-    const W = Bank.wornOf(who), key = who + ':' + Levels.level(who) + ':' + SLOTS.map(s => { const q = Bank.piece(W[s]); return q ? q.id + q.lv : '-'; }).join() + '|' + p.id + p.lv, C = this.vsC || (this.vsC = {}); if (key in C) return C[key];
+  versus(who, p, slot = GEAR[p.id].slot) {
+    const W = Bank.wornOf(who), key = who + ':' + Levels.level(who) + ':' + SLOTS.concat('charm2').map(s => { const q = Bank.piece(W[s]); return q ? q.id + q.lv : '-'; }).join() + '|' + slot + p.id + p.lv, C = this.vsC || (this.vsC = {}); if (key in C) return C[key];
     const now = wornNowOf(who), worth = f => { const s = f.st; return Math.log(Math.max(s.str, s.mag) * (1 + Math.min(100, s.crit) / 100 * (0.5 + (s.cdmg || 0) / 100))) + Math.log(f.hp * (1 + (s.def + s.res) / 200)) + 0.5 * Math.log(s.spd); };
-    const a = worth(fighterWith(who, now)), b = worth(fighterWith(who, now.filter(q => GEAR[q.id].slot !== GEAR[p.id].slot).concat({ id: p.id, lv: p.lv }))), d = b - a; return (C[key] = d > 0.01 ? 1 : d < -0.01 ? -1 : 0);
+    const a = worth(fighterWith(who, now)), b = worth(fighterWith(who, wearSlots(who).filter(s => s !== slot).map(s => Bank.piece(W[s])).filter(Boolean).concat({ id: p.id, lv: p.lv }))), d = b - a; return (C[key] = d > 0.01 ? 1 : d < -0.01 ? -1 : 0);
   },
   list(T, who, x, y, open, TH) {
     const g = UI.g, rows = T.rows(), n = rows.length, rh = 18, gap = 3, W = 196, bot = 318, fit = Math.floor((bot - y + gap) / (rh + gap));
@@ -373,16 +374,18 @@ const G2 = {
       if (r.piece) {
         const p = r.piece, G = GEAR[p.id], by = Bank.wearer(p.uid);
         itemLabel(p.id, tx, ry + 12, { lv: p.lv, tile: true, col: on ? '#ffffff' : undefined, gems: !by });          // (2026-12-13: its picture; its gems are on its card too)
-        if (by === who) uiText('EQUIPPED', R, ry + 12, { color: on ? HOT[0] : HY.gold, align: 'right', track: 1 });
+        const at2 = by === who && (Bank.wornOf(who).charm2 === p.uid) !== (T.tab === 'charm2');          // (it's on them, in the other of the two places a charm can go)
+        if (at2) uiText(T.tab === 'charm2' ? 'in the charm slot' : 'on the strap', R, ry + 12, { color: HY.dim, align: 'right' });
+        else if (by === who) uiText('EQUIPPED', R, ry + 12, { color: on ? HOT[0] : HY.gold, align: 'right', track: 1 });
         else if (by) uiText('on ' + KITS[by].name, R, ry + 12, { color: HY.dim, align: 'right' });
-        else { const d = this.versus(who, p); if (d) for (let q = 0; q < 4; q++) { g.fillStyle = d > 0 ? '#8fe07a' : '#d8654a'; g.fillRect(R - 4 - q, d > 0 ? ry + 6 + q : ry + 12 - q, 1 + q * 2, 1); } }
+        else { const d = this.versus(who, p, T.tab); if (d) for (let q = 0; q < 4; q++) { g.fillStyle = d > 0 ? '#8fe07a' : '#d8654a'; g.fillRect(R - 4 - q, d > 0 ? ry + 6 + q : ry + 12 - q, 1 + q * 2, 1); } }
       } else if (r.odMode) {
         const use = odModeOf(who) === r.odMode;
         uiText(OD_MODES[r.odMode].name, tx, ry + 12, { color: on ? '#ffffff' : use ? HY.gold : HY.body });
         if (use) uiText('IN USE', R, ry + 12, { color: on ? HOT[0] : HY.gold, align: 'right', track: 1 });
       } else if (r.fit) {
-        const use = Fits.worn(who) === r.on;
-        uiText(r.on ? Fits.NAME[who] : 'Usual clothes', tx, ry + 12, { color: on ? '#ffffff' : use ? HY.gold : HY.body });
+        const use = Fits.now(who) === r.on;
+        uiText(Fits.label(who, r.on), tx, ry + 12, { color: on ? '#ffffff' : use ? HY.gold : HY.body });
         if (use) uiText('WEARING', R, ry + 12, { color: on ? HOT[0] : HY.gold, align: 'right', track: 1 });
       } else uiText('Take it off', tx, ry + 12, { color: on ? '#ffffff' : HY.dim });
       this.rect(rx, ry, W + 8, rh, { k: 'row', i, col: 0, key });
@@ -404,10 +407,10 @@ const G2 = {
       if (r.piece) {
         y = T.drawPiece(r.piece.id, r.piece.lv, x, y, tw, { who }) + 4;
         const by = Bank.wearer(r.piece.uid), same = was && was.uid === r.piece.uid;
-        uiText(same ? 'Equipped now.' : by && by !== who ? 'On ' + KITS[by].name + ' now: equipping moves it here.' : was ? 'Replaces ' + gearName(was) + '.' : 'Nothing equipped here now.', x, y, { color: same ? HY.gold : HY.dim }); y += 14;
+        uiText(same ? 'Equipped now.' : by && by !== who ? 'On ' + KITS[by].name + ' now: equipping moves it here.' : by === who ? (slot === 'charm2' ? 'Already in the charm slot.' : 'On the strap: equipping moves it here.') : slot === 'charm2' && Strap.on() && Strap.on() !== who ? 'The strap is on ' + KITS[Strap.on()].name + '. Equip to move it.' : was ? 'Replaces ' + gearName(was) + '.' : 'Nothing equipped here now.', x, y, { color: same ? HY.gold : HY.dim }); y += 14;
       } else { uiText('Take off ' + gearName(was) + '.', x, y, { color: HY.body }); y += 14; }
       // the fighter as they would set out with it: every stat, the changes in green and red
-      const set = SLOTS.map(s => (s === slot ? (r.piece || null) : Bank.wornPiece(s))).filter(Boolean).map(p => ({ id: p.id, lv: p.lv }));
+      const set = SLOTS.concat('charm2').map(s => (s === slot ? (r.piece || null) : r.piece && Bank.worn[s] === r.piece.uid ? null : Bank.wornPiece(s))).filter(Boolean).map(p => ({ id: p.id, lv: p.lv }));
       TK.head(r.piece && was && was.uid === r.piece.uid ? 'STATS' : 'IF EQUIPPED', x, y); y += 12;
       this.stats(x, y, tw, fighterWith(who, wornNow()), fighterWith(who, set), who);
     } else if (r && r.odMode) {

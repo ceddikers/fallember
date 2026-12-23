@@ -190,7 +190,7 @@ function seenMend(B) {
   const own = id => !!B.prints[id] || B.gear.some(p => p.id === id), st = B.story;
   if (typeof ROAD_GIVES !== 'undefined') for (const k in ROAD_GIVES) for (const i of ROAD_GIVES[k]) { const G = ITEMS[i] && ITEMS[i].gear; if (G && GEAR[G] && (GEAR[G].own || GEAR[G].sable) && own(G)) sure(k); }
   for (const k in st.fast || {}) sure(k);
-  if (typeof ACTS !== 'undefined') for (const n of [7, 8, 9]) if ((st.cleared3 || (+st.reach3 || 1) > n - 6) && ACTS[n] && ACTS[n].enc) for (const f of ACTS[n].enc.boss || []) for (const k of f.kinds || []) sure(k);
+  if (typeof ACTS !== 'undefined') for (const n of [7, 8, 9, 10, 11, 12]) if ((n > 9 ? st.cleared4 || (+st.reach4 || 1) > n - 9 : st.cleared3 || (+st.reach3 || 1) > n - 6) && ACTS[n] && ACTS[n].enc) for (const f of ACTS[n].enc.boss || []) for (const k of f.kinds || []) sure(k);
 }
 const Bank = {
   key: 'hyuugame.bank', items: {}, embers: 0, runs: 0, wins: 0, homes: 0,          // (homes: runs ended by going home by choice)
@@ -220,7 +220,7 @@ const Bank = {
       if (!s) { this.story.lessons86 = true; this.story.metFx = {}; this.story.looked = { _gloss: true }; return; }          // (v0.86.0) a new save starts on the new lessons
       for (const id in s.items || {}) if (ITEMS[id] && !ITEMS[id].gear && s.items[id] > 0) this.items[id] = Math.floor(s.items[id]);
       for (const k of ['embers', 'runs', 'wins', 'homes', 'elites']) if (typeof s[k] === 'number') this[k] = Math.max(0, Math.floor(s[k]));
-      for (const p of s.gear || []) if (p && GEAR[p.id]) { this.gear.push({ uid: this.uid++, id: p.id, lv: clamp(Math.floor(p.lv || 0), 0, TEMPER_MAX) }); if (p.worn) this.wornOf(typeof p.by === 'string' && KITS[p.by] ? p.by : 'hero')[GEAR[p.id].slot] = this.uid - 1; }
+      for (const p of s.gear || []) if (p && GEAR[p.id]) { this.gear.push({ uid: this.uid++, id: p.id, lv: clamp(Math.floor(p.lv || 0), 0, TEMPER_MAX) }); if (p.worn) this.wornOf(typeof p.by === 'string' && KITS[p.by] ? p.by : 'hero')[p.two ? 'charm2' : GEAR[p.id].slot] = this.uid - 1; }
       for (const id in s.prints || {}) if (GEAR[id]) this.prints[id] = true;
       for (const k in s.seen || {}) { const e = s.seen[k]; if (foeKept(k) && e) { const o = this.know(k); o.met = Math.max(0, Math.floor(e.met || 0)); o.felled = Math.max(0, Math.floor(e.felled || 0)); for (const id in e.drops || {}) if (ITEMS[id]) o.drops[id] = true; } }
       for (const id in s.told || {}) this.told[id] = true;
@@ -252,7 +252,7 @@ const Bank = {
   },
   // everything saved, as one object (2026-12-15: also kept with a run's save, js/runsave.js)
   data() {
-    const gear = this.gear.map(p => { const by = this.wearer(p.uid); return by ? { id: p.id, lv: p.lv, worn: 1, by } : { id: p.id, lv: p.lv, worn: 0 }; });
+    const gear = this.gear.map(p => { const by = this.wearer(p.uid); return by ? (this.wornAll[by].charm2 === p.uid ? { id: p.id, lv: p.lv, worn: 1, by, two: 1 } : { id: p.id, lv: p.lv, worn: 1, by }) : { id: p.id, lv: p.lv, worn: 0 }; });
     return { at: Date.now(), items: this.items, embers: this.embers, runs: this.runs, wins: this.wins, homes: this.homes, gear, prints: this.prints, seen: this.seen, elites: this.elites, told: this.told, aff: this.aff, story: this.story, party: this.party, arts: this.arts, lv: this.lv, lore: this.lore, pouch: this.pouch };
   },
   // Something comes home. A blueprint is learned and a relic becomes a piece owned; the rest is stored.

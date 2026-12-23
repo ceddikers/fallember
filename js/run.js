@@ -99,6 +99,7 @@ function placeEnemies(kinds) {
   const at = kinds.length === 1 ? [[452, 0]] : kinds.length === 2 ? [[440, 14], [522, -14]] : kinds[2] === 'hunter' ? [[418, 14], [468, -24], [522, 2]] : [[430, 12], [490, -22], [556, 2]];          // (plan 18, hunter: she is big; she comes in nearer, so her tail stays on the screen)
   if (kinds[0] === 'drake' && kinds[1] === 'tamer') { at[0] = [424, 10]; at[1] = [544, -12]; }          // (plan 25 2.3) she stands well behind him, the chain between them
   if (kinds[0] === 'handR') { at[0] = [486, 0]; at[1] = [470, -162]; }          // (plan 54) one on the floor, one in the sky (HND_AT, js/foes/hands.js)
+  { const i = kinds.indexOf('linewalker'); if (i >= 0) { at[i] = [kinds.length > 1 ? 396 : 384, -4]; if (kinds.length === 2) at[1 - i] = [502, 12]; } }          // (plan 75) up on a rope, his face was behind the party's panels: he stands in nearer, and the other one goes behind
   if (kinds[0] === 'outrider') at[1] = at[0] = [452, 0];          // (plan 56) she is sitting on it
   return kinds.map((k, i) => ({ kind: k, x: at[i][0], y: FIGHT_Y + at[i][1] + (k === 'duskwing' ? -6 : 0) })).map(e => (e.kind === 'shellbeast' ? Object.assign(e, { x: 430 }) : e));   // (the shell beast is long: it stands further in)
 }

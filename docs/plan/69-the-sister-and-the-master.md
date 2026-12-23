@@ -221,6 +221,21 @@ the other two, half a second each. So it's three presses against a party of thre
 Win or lose, she stops, sits down, and the talk happens. Winning is for the prize. If the party falls, the climb still
 counts and she can be sparred again next time.
 
+**Spar 1 as built** (2026-12-23, `tools/spar.html`; not in the game yet). The rule and the timing are in js/foes/sister-spar-moves.js, the look in
+js/foes/sister-spar.js, and `node tools/sparcheck.js` plays it and checks every rule.
+
+- **There is one fire and somebody has it.** She pulls it out of Ash's sword at the start and forms out of it. His sword goes dark.
+- **While she has it** she does 20% more damage, and the last hits of her three moves are made of fire. Block one of those CLEAN and it jumps to you.
+  Blocking late or dodging keeps you safe but doesn't take it.
+- **While one of you has it**, for two of their turns: they do 30% more damage and set her on Burn, and she only goes for them. She's violet
+  and quick then: three short versions of the same moves, with no last cut, no wheel of fire and no star.
+- **It goes back to her** when the two turns are over, when one of her quick cuts gets through on them, or when they fall. Swap out and whoever comes in gets it.
+- **Ash's sword is dark** while anyone else has it. His fire skills still hit and still build Heat, but they don't count as fire, and what they throw is ash.
+- The line under her move's name says how to take it, until it's been done twice.
+- She laughs when she's been hit hard, goes down on one knee off balance, and at 1 health she staggers back, sits down laughing and one spark goes home to his sword.
+- 23000 health and 70 strength before the party's own scaling. At 60% timing: full party 48 of 60 won in about 2 min 50 s, Ash alone 53 of 60 in about 1 min 15 s.
+- **Left for step 4:** losing still ends on DEFEATED (she should stop and sit down then too), the prize, and the talk. **Step 13:** her song.
+
 **First Light fills a gap.** Plan 52 says Ash's late ultimate needs a new idea since the two swords were dropped. She
 teaches it to him by using it on him. In the true last fight she's no longer in the sword, and he still has it.
 
@@ -364,8 +379,8 @@ The test, side by side with the Ink Master in one film: his three stances, his w
 |---|---|---|---|
 | 1 | Her look. **Done:** long and loose | No | **The look** |
 | 2 | Her body, and all seven moves. **Built, and all seven made again; First Light and Off the Roof once more on the user's notes, verdict pending** | No | **The films** |
-| 3 | Spar 1: the one fire, on three of the moves | No | A fight to play |
-| 4 | Talk 1, and the first climb in the game from start to end | **Yes** | The lines, then the scene |
+| 3 | Spar 1: the one fire, on three of the moves. **Built 2026-12-23 as a practice fight, verdict pending** | No | A fight to play |
+| 4 | Talk 1, and the first climb in the game from start to end. **Lines written 2026-12-23 ([69-first-talk.md](69-first-talk.md)), remade once ("the talks feel weird"), waiting for a yes** | **Yes** | The lines, then the scene |
 | 5 | **The master's body, his walk and From the Floor, beside the Ink Master** | No | **A yes, or the fight stops here** |
 | 6 | Spar 2: two more moves | No | Films |
 | 7 | Talk 2 | **Yes** | The lines, then the scene |

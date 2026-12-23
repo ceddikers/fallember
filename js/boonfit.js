@@ -5,13 +5,13 @@
 // A theme is a list of boons that all do more with each other there. Leave a boon out if you are not sure: this must never be wrong.
 
 const BOON_THEMES = {
-  counter: 'riposte hammerWrist primer coverCall returnCut copycat kCountThree mirrorStep',
+  counter: 'riposte hammerWrist primer coverCall returnCut copycat kCountThree mirrorStep petalByPetal goodPosture',
   crit: 'gambit loadedDice luckyCharm steadyDraw hotStreak bloodPrice mercyKnife kStormGlass',
   stagger: 'breaker hammerWrist rattle kStormGlass crushing heavyFall oneMore nmFall shatter',
   burn: 'burningGround emberTongue oilFlask fireArrows kWhelpScale steam longCurse',
   static: 'kEelSkin grounded', dodge: 'lightStep slipstream riposteStep mirrorStep houseEdge kKiteString copyStep',
-  haste: 'tailwind slipstream kKiteString kTreatBag', brace: 'deepBreath shellWill patience kSketch',
-  block: 'stoneGuard rattle barbs drumbeat kThdStick kFinders kTempered snag houseEdge conductor stuckFast nbMine mirrorStep',
+  haste: 'tailwind slipstream kKiteString kTreatBag', brace: 'deepBreath shellWill patience kSketch goodPosture',
+  block: 'stoneGuard rattle barbs drumbeat kThdStick kFinders kTempered snag houseEdge conductor stuckFast nbMine mirrorStep petalByPetal',
   marks: 'flourish executioner allIn hedge encore afterimage riposteStep huntingMark conductor shatter',
   heat: 'bankedFire wildfire lanternFire', water: 'springRain rainCharm steam wellspring', spell: 'overflow thirdSpell',
   steady: 'heldBreath trueFlight calmBreath', shot: 'ricochet fullQuiver fireArrows huntingMark kHawkFeather',
@@ -25,7 +25,7 @@ const BOON_THEMES = {
 // the same thing twice, or no help to each other, though they share a theme
 const BOON_NOFIT = ['gambit steadyDraw', 'kKiteString riposteStep', 'burningPact kBottledEmber', 'purse goldTooth', 'longCurse steam', 'pennyPinch emberHeart'];
 // a boon that switches others off
-const BOON_CLASH = { ironWill: 'riposte hammerWrist primer coverCall returnCut copycat kCountThree' };
+const BOON_CLASH = { ironWill: 'riposte hammerWrist primer coverCall returnCut copycat kCountThree petalByPetal goodPosture' };
 
 const BoonFit = {
   of: {},

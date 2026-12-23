@@ -27,7 +27,8 @@ const SIS_PATH = {
 const SIS_AT = {}, SIS_TURN = {}, SIS_CAM = {}, SIS_ACT = {}, SIS_FLOORLIT = {}, SIS_SKY = {};
 SIS_CAM.three = a => { const L = a.blows.map(b => b.L), z = L[3], g = a.target, X = g.x, Y = g.y; return [[a.t0 + 0.34, 'h', -4, -26, 2.1, 1], [a.t0 + 0.86, 'h', -4, -26, 2.45, 1], [L[0] - 0.12, 'x', X + 12, Y - 28, 1.6, 1], [L[0] + 0.3, 'x', X - 8, Y - 30, 1.65, 1], [L[1] - 0.04, 'x', X - 2, Y - 38, 1.6, 1], [L[1] + 0.3, 'x', X + 8, Y - 58, 1.55, 1], [L[2] - 0.08, 'x', X + 8, Y - 52, 1.55, 1], [L[2] + 0.12, 'x', X + 6, Y - 32, 1.8, 1], [L[2] + 0.55, 'h', -14, -28, 2.0, 1], [Math.max(L[2] + 0.56, z - 0.42), 'h', -14, -28, 2.35, 1], [z - 0.06, 'x', X + 2, Y - 34, 1.5, 1], [z + 0.1, 'x', X, Y - 38, 1.42, 1], [z + 0.6, 'x', X, Y - 46, 1.5, 1], [z + 1.12, 'h', -10, -30, 1.7, 1], [z + 1.4, 'h', -10, -28, 2.4, 1], [z + 2.0, 'h', -12, -28, 2.6, 1], [z + 2.42, 'h', 0, -22, 1.2, 0]]; };
 // (the last blow's freeze puts the rest of her keys off a little, a.tailLate: everything after it goes by the same clock)
-function sisT(a, T) { const l = a.done && slWhole(a) ? a.tailLate || 0 : 0, z = a.blows[a.blows.length - 1].L + 0.1; return l > 0 && T > z ? Math.max(z, T - l) : T; }
+function sisT(a, T) { if (!a.blows.length) return T;          // (Enough: she stops the spar, there is no blow in it)
+  const l = a.done && slWhole(a) ? a.tailLate || 0 : 0, z = a.blows[a.blows.length - 1].L + 0.1; return l > 0 && T > z ? Math.max(z, T - l) : T; }
 function sisPathAt(a, T) {
   const f = SIS_PATH[a.move.sis]; if (!f) return null; const g = a.target, u = a.actor;
   if (!slWhole(a)) { const s = a.lastL, k = smooth(clamp((T - s - 0.1) / 0.5, 0, 1)), p = sisPathRaw(a, Math.min(T, s)); return { x: lerp(p.x, u.x, k), y: lerp(p.y, u.y, k), up: p.up * (1 - k) + 30 * 4 * k * (1 - k) }; }          // (stopped part-way: straight home)

@@ -8,6 +8,7 @@
 //   - PLAY HIM FOR REAL: {hero} gets up again. He squares the deck against the table (he always does) and the fight starts;
 //   - ONE HAND FOR COIN: three cards dealt face down: the ace, the king, a three. The player picks one. He turns it over, then the other
 //     two, so you can see he played it straight;
+//   - PLAY CARDS WITH HIM (2026-12-24, js/cards.js): his own game, Three Pots. It opens over the scene; when they get up he says how it went, and the same choices are still there;
 //   - WALK ON: they go; he calls after them that the chair is still warm;
 //   - met before: his table has kept the score, and he says so. Chips stacked on his side for each fight he won, a notch cut in the edge
 //     for each one he lost.
@@ -34,7 +35,7 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'no', who: 'hero', mood: 'tired', text: "Sophie, we really don't have time for cards.", sit: true },
     { id: 'sat', who: 'mage', mood: 'surprised', text: '{hero}, you just sat down.' },
     { id: 'legs', who: 'hero', mood: 'half', text: "My legs were tired. That's all this is." },
-    { id: 'rules', who: 'dealer', text: 'I can play you one hand for coins. Or we can play the long way.' },
+    { id: 'rules', who: 'dealer', text: 'I can play you one hand for coins. Or a proper game. Or we can play the long way.' },
     { id: 'long', who: 'mage', mood: 'neutral', text: "What's the long way?" },
     { id: 'way', who: 'dealer', text: 'I throw the cards at you. Every hit goes in the pot, and one card decides who takes it.' },
   ],
@@ -59,6 +60,44 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'nice', who: 'mage', mood: 'happy', text: "He seemed nice. I wish we'd played one hand." },
     { id: 'took', who: 'hero', mood: 'tired', text: "He'd have had all our money by lunch." },
   ],
+  // (they have just played cards with him: nobody wishes they had)
+  WALKED: [
+    { id: 'go', who: 'hero', mood: 'half', text: 'We should get moving. Thanks for the game.', pre: 0.2 },
+    { id: 'fine', who: 'dealer', text: "Thank you for sitting down. Mind the edge, it's a long way down." },
+    { id: 'warm', who: 'dealer', text: "The chair's still warm, if you change your mind!", cps: 34 },
+    { id: 'nice', who: 'mage', mood: 'happy', text: 'I want to play him next time.' },
+    { id: 'took', who: 'hero', mood: 'tired', text: "You'd tell him which cards you were holding." },
+  ],
+  // a proper game of cards: the first time; once they have played before; once he has been beaten
+  CARDS: {
+    first: [
+      { id: 'cGo', who: 'hero', mood: 'half', text: 'A proper game, then.', pre: 0.2 },
+      { id: 'cDeck', who: 'dealer', text: "Good. This one's called Three Pots. You can borrow a deck." },
+      { id: 'cHelp', who: 'mage', mood: 'happy', text: 'Can I help?' },
+      { id: 'cYes', who: 'dealer', text: "You can tell him when he's about to do something silly." },
+      { id: 'cDo', who: 'mage', mood: 'happy', text: 'I already do that.' },
+    ],
+    more: [{ id: 'cGo', who: 'hero', mood: 'half', text: 'Can we play cards again?', pre: 0.2 }, { id: 'cDeck', who: 'dealer', text: 'We can. Let me shuffle first.' }],
+    beat: [{ id: 'cGo', who: 'hero', mood: 'smirk', text: 'Another game?', pre: 0.2 }, { id: 'cDeck', who: 'dealer', text: 'Yes. And go easy on me this time.' }],
+  },
+  // and how it went
+  PLAYED: {
+    first: [
+      { id: 'pWell', who: 'dealer', text: "Well played. I didn't see that coming.", pre: 0.5 },
+      { id: 'pWon', who: 'mage', mood: 'surprised', text: 'You won! Do we get his chips?' },
+      { id: 'pCard', who: 'dealer', text: 'You get one of my cards. Put it in your deck, and keep the deck.' },
+      { id: 'pReal', who: 'hero', mood: 'surprised', text: 'We can just have it?' },
+      { id: 'pFire', who: 'dealer', text: "You'll need it. When I see your campfire tonight, I'm coming over to win that card back." },
+    ],
+    win: [{ id: 'pWell', who: 'dealer', text: 'That was a good game. I need to change my deck.', pre: 0.5 }],
+    lose: [
+      { id: 'pMine', who: 'dealer', text: 'My game. You had me worried for a while.', pre: 0.5 },
+      { id: 'pNums', who: 'mage', mood: 'neutral', text: 'What if you only played the big numbers?' },
+      { id: 'pTold', who: 'hero', mood: 'tired', text: 'I ran out of big numbers, Sophie.' },
+    ],
+    draw: [{ id: 'pEven', who: 'dealer', text: "A tie. I don't get many of those.", pre: 0.5 }],
+    none: [{ id: 'pLeft', who: 'dealer', text: 'We can finish it another time.', pre: 0.5 }],
+  },
   // what he says to the card turned up
   END: {
     ace: [
@@ -90,7 +129,7 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     else if (P.how === 'hand') { say('hi', 'One more hand? Or are you ready for the long way?'); talk('sit', 'hero', 'half', 'Let me sit down first.', { sit: true }); }
     else { say('hi', "The chair's still warm."); talk('said', 'hero', 'tired', 'You said that last time.'); say('sit', 'And it still is. Sit down.', { sit: true }); }
     if (n >= TABLE_ANTE) say('ante', n === TABLE_ANTE ? "Three notches. If we play for real, I'll put my own chips in first." : "If we play for real, I'll put my own chips in first again.");
-    say('rules', 'Same as before. One hand for coins, or the long way.');
+    say('rules', 'Same as before. One hand for coins, a proper game, or the long way.');
     return L;
   },
 
@@ -99,14 +138,14 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     const here = ['hero'].concat((s.party || []).map(p => p.kind));
     this.kinds = ['hero', 'mage'].filter(k => here.includes(k)).concat('dealer'); this.here = k => this.kinds.includes(k);
     this.then = then; this.sel = 0; this.go = null; this.picked = null; this.cues = {}; this.cutN = null; this.seats = {}; this.P = {}; this.bowl = null; this.fx0 = Fx.list; Fx.list = [];
-    this.hand = tableDeal(s); this.bsel = 1; this.bpick = null; this.rects = []; s.tableCard = null; this.score = tableScore();
+    this.played = false; this.hand = tableDeal(s); this.bsel = 1; this.bpick = null; this.rects = []; s.tableCard = null; this.score = tableScore();
     const past = tablePast(); this.first = !(past && past.how);
     this.LINES = this.cast(this.first ? this.FIRST : this.again(past)); this.plan(); this.phase = 'intro'; this.t0 = App.wall;
   },
   li(id) { return this.LINES.findIndex(l => l.id === id); }, St(id) { const i = this.li(id); return i < 0 ? Infinity : this.S[i]; }, En(id) { const i = this.li(id); return i < 0 ? Infinity : this.E[i]; },
   plan() {
     this.S = []; this.E = []; this.C = []; const T = this.T = {}; T.walk = 0.6; T.arrive = T.walk + 150 / XR.V + 0.4;
-    T.sit = T.b = T.deal = T.bet = T.pick = T.o1 = T.o2 = T.pay = T.up = T.leave = T.on = T.sq = T.turn = T.run = Infinity;
+    T.sit = T.b = T.deal = T.bet = T.pick = T.o1 = T.o2 = T.pay = T.up = T.leave = T.on = T.sq = T.turn = T.run = T.cards = T.back = Infinity;
     const iD = this.LINES.findIndex(l => l.who === 'dealer'), iS = this.LINES.findIndex(l => l.sit);
     this.wait = (i, t) => {
       if (i === this.li('see')) return Math.max(t, this.first ? 2.2 : T.arrive - 2.4);
@@ -122,11 +161,12 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     const [x, y] = TBP.stop.hero, [sx, sy] = TBP.seat; T.sat = T.sit + Math.hypot(sx - x, sy - y) / 30 + 0.45;
   },
   branch(go) {
-    const t = this.clock(), T = this.T, i0 = this.LINES.length; this.go = go; T.b = t; this.LINES = this.LINES.concat(this.cast({ fight: this.STAND, hand: this.HAND, walk: this.WALK }[go])); const at = id => this.li(id);
+    const t = this.clock(), T = this.T, i0 = this.LINES.length; this.go = go; T.b = t; this.LINES = this.LINES.concat(this.cast({ fight: this.STAND, hand: this.HAND, walk: this.played ? this.WALKED : this.WALK, cards: go === 'cards' && this.CARDS[Cards.beat() ? 'beat' : (Cards.save() || {}).games ? 'more' : 'first'] }[go])); const i1 = i0 + this.LINES.slice(i0).findIndex(l => l.id === 'cDeck'), at = id => this.li(id);
     this.wait = (i, u) => {
       if (go === 'hand' && i === at('deal')) T.deal = u + 1.3;
       if (go === 'fight' && i === at('good')) T.up = u + 1.2;
       if (go === 'fight' && i === at('is')) T.sq = u + 1.3;
+      if (go === 'cards' && i === i1) T.sq = u + 0.9;
       if (go === 'walk' && i === at('fine')) { T.up = u - 0.5; T.leave = u + 1.6; }
       if (go === 'walk' && i === at('warm')) return Math.max(u, T.leave + 3.2);
       if (go === 'walk' && i === at('took')) T.on = u + 0.4;
@@ -134,8 +174,17 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     };
     const end = this.times(i0, t); this.phase = 'branch';
     if (go === 'hand') { T.bet = Math.max(end - 0.3, T.deal + 1.4); this.out = this.len = Infinity; }
+    else if (go === 'cards') { T.cards = Math.max(end, T.sq + 1.2); this.out = this.len = Infinity; }
     else if (go === 'fight') { this.out = Math.max(end, T.sq + 1.4); this.len = this.out + 1; }
     else { this.out = Math.max(end, T.on + 3.4); this.len = this.out + 1; }
+  },
+  // his card game, over the scene (js/cards.js); then what he has to say about it, and back to the same choices
+  cardsBegin() {
+    this.phase = 'away'; if (!Cards.start('road', r => { this.played = this.played || !!r.res; this.cardsOver(r); })) this.cardsOver({ failed: true });
+  },
+  cardsOver(r) {
+    const t = this.clock(), T = this.T, i0 = this.LINES.length; this.phase = 'branch'; T.cards = Infinity; T.b = t; this.wait = (i, u) => u;
+    this.LINES = this.LINES.concat(r.failed ? [] : this.cast(this.PLAYED[r.first ? 'first' : r.res || 'none'])); T.back = r.failed ? t : this.times(i0, t);
   },
   // the card picked: turned over, then he turns over the other two; and what he says to it
   pickCard(i) {
@@ -218,7 +267,8 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     k(T.arrive - 2.4, 0, 0, 0); k(T.arrive + 0.4, ...ALL);
     const d0 = this.LINES.find(l => l.who === 'dealer'); if (d0) { k(this.St(d0.id) - 0.4, ...ALL); k(this.St(d0.id) + 0.6, ...TAB); k(this.En(d0.id) + 0.4, ...TAB); }
     if (this.first) { k(this.St('lose') + 0.4, ...HIM); k(this.En('five'), ...HIM); k(this.St('how') + 0.5, ...ALL); }
-    k(T.sit, ...ALL); k(T.sat + 1, ...ALL); k(T.choice - 0.2, ...ALL); k(T.choice + 0.8, ...W); if (this.go) k(T.b, ...W);
+    k(T.sit, ...ALL); k(T.sat + 1, ...ALL); k(T.choice - 0.2, ...ALL); k(T.choice + 0.8, ...W); k(T.again, ...ALL); k(T.again + 1, ...W); if (this.go) k(T.b, ...(this.go === 'cards' && isFinite(T.back) ? ALL : W));
+    if (this.go === 'cards') { k(T.b + 0.8, ...ALL); if (!isFinite(T.back)) { k(T.sq - 0.6, ...ALL); k(T.sq + 0.5, ...HIM); } }
     if (this.go === 'hand') { k(T.b + 0.8, ...ALL); k(T.deal - 0.5, ...ALL); k(T.deal + 0.5, ...TAB); if (isFinite(this.out)) k(this.out, ...TAB); }
     if (this.go === 'fight') { k(T.b + 0.8, ...ALL); k(T.sq - 1, ...ALL); k(T.sq, ...HIM); k(this.out + 0.4, 418, 258, 2.6); }
     if (this.go === 'walk') { k(T.b + 0.8, ...ALL); k(T.leave, ...ALL); k(T.leave + 2.6, ...GONE); k(T.on + 0.4, ...GONE); k(this.out, 300, 250, 1.6); }
@@ -296,6 +346,8 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   draw(ctx) {
     const t = this.t = this.clock(), T = this.T; if (this.phase === 'intro' && t >= T.choice) { this.phase = 'choose'; this.chooseT = App.wall; Sfx.play('uiMove'); } if (this.phase === 'branch' && t >= this.len) { this.end(); return; }
     if (this.go === 'hand' && this.bpick == null && this.phase === 'branch' && t >= T.bet) { this.phase = 'bet'; this.betT = App.wall; Sfx.play('uiMove'); }
+    if (this.go === 'cards' && this.phase === 'branch' && t >= T.cards) this.cardsBegin();
+    if (this.go === 'cards' && this.phase === 'branch' && t >= T.back) { this.go = null; T.again = t; T.b = T.sq = T.back = Infinity; this.sel = 0; this.phase = 'choose'; this.chooseT = App.wall; Sfx.play('uiMove'); }
     this.sounds(t);
     const sp = {}; for (const k of this.kinds) { if (k !== 'hero') this.P[k] = this.place(k, t); sp[k] = this.sprite(k, t); }
     // (the camera before the lens opens: it reads Cam when it begins)
@@ -311,8 +363,9 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     Lens.chunky(q => Fx.draw(q, t)); Stage.drawFront(g); Lens.end(ctx, { tilt: 0.85 }); Lens.focus = f0; uiBegin(); this.drawUI(t); uiEnd(ctx);
   },
   drawUI(t) { this.drawCards(t); Crossroads.drawUI.call(this, t); },
-  keysNow() { return this.phase === 'bet' ? [['ARROWS', 'choose'], ['SPACE', 'pick']] : null; },
+  keysNow() { return this.phase === 'bet' ? [['ARROWS', 'choose'], ['SPACE', 'pick']] : this.phase === 'away' ? [] : null; },
   key(code) {
+    if (this.phase === 'away') return true;
     if (this.phase === 'bet') {
       if (code === 'ArrowLeft' || code === 'KeyA' || code === 'ArrowUp' || code === 'KeyW') { this.bsel = (this.bsel + 2) % 3; Sfx.play('uiMove'); }
       else if (code === 'ArrowRight' || code === 'KeyD' || code === 'ArrowDown' || code === 'KeyS') { this.bsel = (this.bsel + 1) % 3; Sfx.play('uiMove'); }
@@ -320,11 +373,11 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
       return true;
     }
     // (before the hand is picked, nothing skips past the deal)
-    const o = this.out; if (this.go === 'hand' && this.bpick == null) this.out = this.T.bet; const r = Crossroads.key.call(this, code); this.out = o; return r;
+    const o = this.out; if (this.go === 'hand' && this.bpick == null) this.out = this.T.bet; else if (this.go === 'cards' && this.phase === 'branch') this.out = Math.min(this.T.cards, this.T.back); const r = Crossroads.key.call(this, code); this.out = o; return r;
   },
   cardAt(x, y) { const r = this.rects.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); return r ? r.i : -1; },
   hover(x, y) { if (this.phase === 'bet') { const i = this.cardAt(x, y); if (i >= 0 && i !== this.bsel) { this.bsel = i; Sfx.play('uiMove'); } return; } Crossroads.hover.call(this, x, y); },
-  click(x, y, button) { if (this.phase === 'bet') { const i = this.cardAt(x, y); if (i >= 0) { this.bsel = i; this.pickCard(i); } return; } Crossroads.click.call(this, x, y, button); },
+  click(x, y, button) { if (this.phase === 'away') return; if (this.phase === 'bet') { const i = this.cardAt(x, y); if (i >= 0) { this.bsel = i; this.pickCard(i); } return; } Crossroads.click.call(this, x, y, button); },
   pick(i) { if (App.wall - this.chooseT < 0.35) return; if (this.CHOICES[i].dim) { Sfx.play('deny'); return; } Crossroads.pick.call(this, i); },
   end() { Fx.list = this.fx0 || []; Crossroads.end.call(this); },
 }));
@@ -334,6 +387,7 @@ Object.defineProperty(Table, 'CHOICES', { configurable: true, get() {
   return [
     { label: 'Play him for real', sub: 'Fight the Dealer. You keep going whether you win or lose', go: 'fight' },
     { label: 'Play one hand for coin', sub: poor ? `You need ${TABLE_BET} gold` : `${TABLE_BET} gold to play. Pick one of three cards`, go: 'hand', dim: poor },
+  ].concat(typeof Cards !== 'undefined' ? [{ label: 'Play cards with him', sub: 'A game of Three Pots. Losing costs you nothing, and you can still fight him after', go: 'cards' }] : [], [
     { label: 'Walk on', sub: 'Nothing gained, nothing lost', go: 'walk' },
-  ];
+  ]);
 } });

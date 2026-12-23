@@ -1,8 +1,8 @@
 'use strict';
 // THE JUGGLER, on the road (docs/plan/72-the-far-secret-bosses.md, sections 3.7 to 3.10, step 7; 2026-12-23): TONIGHT ONLY. An optional boss.
 // How she is met: js/scene-square.js. The fight: js/foes/juggler*.js. What she gives: js/juggler-gifts.js. The place: js/fields-square.js.
-// She belongs in area 4's harbour town (plan 71). Until that is built, a piece of it with her still on it hangs in the last act of area 3,
-// and she is brought down to that act's strength (SQUARE_SCALE).
+// She is in the harbour town: area 4's second act (js/area4.js), at her full strength. (Until 2026-12-24 a piece of the town hung in area 3's last act with
+// her on it, at 0.68 of her health and 0.74 of her strength.)
 //   SIT DOWN AND WATCH   the fight, in the square.
 //   ASK FOR A LESSON     no fight. {hero} catches what she throws; three on the ground end it. A gold for each caught, up to SQUARE_PAY.
 //   WALK PAST            free. She starts again from the beginning.
@@ -10,7 +10,7 @@
 //   best: the most caught in a lesson; came: how many people were sitting there at the end of the last fight.
 // Her voice: huge on the stage, shy off it.
 
-const SQUARE_PAY = 40, SQUARE_CHANCE = 0.6, SQUARE_ACT = 9, SQUARE_SCALE = { hp: 0.68, str: 0.74 };
+const SQUARE_PAY = 40, SQUARE_CHANCE = 0.6, SQUARE_ACT = 11, SQUARE_SCALE = { hp: 1, str: 1 };
 const squarePast = () => (typeof Bank !== 'undefined' && Bank.story && Bank.story.juggler) || null;
 function squareKeep(how) {
   const P = squarePast() || {}, s = Run.s, add = k => (P[k] || 0) + (how === k ? 1 : 0), F = typeof App !== 'undefined' ? App.F : null, fought = how === 'won' || how === 'lost';
@@ -29,7 +29,7 @@ ROAD_EVENTS.juggler = {
   talk: [],
   choices: [
     { label: 'Sit down and watch', go: 'fight',
-      fight: { name: 'The Juggler', kinds: ['juggler'], kind: 'elite', field: 'nightsquare', scale: SQUARE_SCALE },
+      fight: { name: 'The Juggler', kinds: ['juggler'], kind: 'elite', field: typeof FIELDS !== 'undefined' && FIELDS.townsquare ? 'townsquare' : 'nightsquare', scale: SQUARE_SCALE },
       won: { fx: squareSpoils,
         get after() {
           const P = squarePast() || {}, s = Run.s, L = [

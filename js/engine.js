@@ -704,7 +704,7 @@ function makeFight(def, o = {}) {
 
 // (plan 44, The Long Brush) how much less a spell costs her for being another element than her last one
 const mixOff = (F, m, u) => (u && u.side === 'hero' && m.kind === 'cast' && m.el && u.lastEl && u.lastEl !== m.el ? modsOf(F, u).mixEl || 0 : 0);
-function fightEmit(F, type, data) { F.events.push(Object.assign({ type, t: F.t }, data)); }
+function fightEmit(F, type, data) { if (F.fxHold != null) F.fxHold = Math.max(F.fxHold, turnFxTime(type, data || {})); F.events.push(Object.assign({ type, t: F.t }, data)); }
 // (plan 37) A boon did something: the view pops its icon over the fighter it helped (u: null for the whole party).
 // key: the mod that fired (the view finds which of the run's boons holds it). Once: only the first time in this action.
 function fightBoon(F, u, key) { fightEmit(F, 'boon', { unit: u, key }); }
@@ -1215,7 +1215,7 @@ function fightUpdate(F) {
     }
     if (a.done && F.t >= a.endT) fightEndAction(F);
   // (v0.20.0) a script (the master's lessons, js/lessons.js) can hold the fight between turns
-  } else if (F.phase === 'gap' && F.t >= F.gapT && !(F.script && F.script.hold(F)) && !(typeof Coach !== 'undefined' && Coach.holds(F))) fightNextTurn(F);          // (v0.59.0) a member's first lesson holds it
+  } else if (F.phase === 'gap' && F.t >= F.gapT && !(F.script && F.script.hold(F)) && !(typeof Coach !== 'undefined' && Coach.holds(F)) && !fightTurnFx(F)) fightNextTurn(F);          // (v0.59.0) a member's first lesson holds it
 }
 
 function fightHurt(F, u, dmg) {
@@ -2414,13 +2414,93 @@ function fightSwap(F, out, inn) {
   return true;
 }
 
-function fightNextTurn(F) {
-  // the living fighter whose next turn comes first (by speed and by the weight of what it last did)
+// ---------------------------------------------------------------- what happens as a turn starts
+// (2026-12-24, the user: "any sort of 'start of turn' effect should have that few seconds to do what its supposed to before the
+// enemy acts/player acts") What a turn starts with plays on its own, before the menu opens or the enemy moves: fightTurnFx does
+// the next step of TURN_STEPS for whoever is up, and when a step did something you can see, the gap goes on for TURN_FX_T
+// seconds before the next one. A turn with nothing at its start begins at once, as before.
+// To add one: emit it from a step (or wrap turnMends / anyFoeTurn) and give its event a time in turnFxTime.
+const TURN_FX_T = { cut: 2.3, blow: 1.3, tick: 1.2, mend: 1.0, kindle: 1.25 };
+function turnFxTime(type, d) {
+  if (type === 'bleed' || type === 'fxTick' && d.dmg) return TURN_FX_T.tick;
+  if (type === 'heal' || type === 'fxTick') return TURN_FX_T.mend;
+  if (type === 'kindle') return TURN_FX_T.kindle;
+  if (type === 'boonHit' || type === 'fxEnd' && d.how === 'fall') return TURN_FX_T.blow;
+  if (type === 'sig') return d.id === 'hgCut' ? TURN_FX_T.cut : ['anyBoom', 'anyShockBoom', 'groundBurn', 'nobRead'].includes(d.id) ? TURN_FX_T.blow : 0;
+  return 0;
+}
+// the living fighter whose next turn comes first (by speed and by the weight of what it last did)
+function turnPick(F) {
   let u = null;
   for (const c of F.units) if (!c.down && !c.passive && (!u || c.next < u.next - 1e-9)) u = c;
   // (v0.20.0) a script can say whose turn it is: the others wait until after it, so the clock never runs back
   const f = F.script && F.script.next(F);
   if (f && !f.down && f !== u) { for (const c of F.units) if (c !== f && !c.down && !c.passive && c.next <= f.next) c.next = f.next + 0.001 * (c.id + 1); u = f; }
+  return u;
+}
+function turnReady(F) {}          // before anyone is picked (js/outrider-gifts.js wraps it)
+// what mends or warms a fighter as their turn comes
+function turnMends(F, u) {
+  // (v0.26.0) her lantern's glow: as her turn comes, whoever of the party is lowest is mended a little, more with her Resonance
+  if (u.chimeMax && u.chime > 0 && modsOf(F, u).glowMore) {          // (v0.27.0) only with Warm Lantern now: she is no longer a mend every turn
+    const low = F.living('hero').filter(q => q.hp < q.hpMax).sort((p, q) => p.hp / p.hpMax - q.hp / q.hpMax || p.id - q.id)[0];
+    if (low) { const n = Math.min(low.hpMax - low.hp, Math.max(1, Math.round(GLOW_HEAL * u.st.mag * DMG_K * u.chime))); low.hp += n; fightEmit(F, 'heal', { unit: low, heal: n, glow: u }); fightBoon(F, u, 'glowMore'); }
+  }
+  if (u.side === 'hero' && u.heatMax && u.heat >= u.heatMax && u.hp < u.hpMax && modsOf(F, u).upWarm) { const n = Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * modsOf(F, u).upWarm)); u.hp += n; fightEmit(F, 'heal', { unit: u, heal: n }); fightBoon(F, u, 'upWarm'); }          // (plan 70, Warm Inside)
+}
+// one at a time, each with its own moment. S.fr: what the turn is lost to ('' if it isn't)
+const TURN_STEPS = [
+  (F, u) => { if (u.side === 'enemy' && typeof anyFoeTurn === 'function') anyFoeTurn(F, u); },          // (Sticky Charge, Aftershock: js/boons-any.js; the Gate Sword's petals: js/haru-gifts.js)
+  (F, u, S) => {
+    // (v0.28.0) Bleed: as its turn comes, it bleeds (through any defence), until the ticks run out
+    if (u.bleed && u.bleed.n > 0) {
+      const n = Math.min(u.hp, u.bleed.dmg), by = F.units[u.bleed.by];
+      // (v0.30.4) anyone can bleed (the user: "enemies will def be able to apply bleeding later"): what the party bleeds
+      // isn't damage dealt, and the last of the party bleeding out loses the fight
+      fightHurt(F, u, n); if (u.side === 'enemy') F.stats.dealt += n;
+      if (--u.bleed.n <= 0) u.bleed = null;
+      fightEmit(F, 'bleed', { unit: u, dmg: n, by });
+      if (u.down) return;
+    }
+    if (u.side === 'enemy') sigTurnStart(F, u);          // (plan 35) Burning Ground under it, a pin coming loose
+    S.fr = fxTurnStart(F, u);          // (v0.31.0) its statuses: the ticks, doom, the turns left, and whether it loses this turn
+  },
+  (F, u, S) => {
+    if (S.fr || u.skip) return;
+    turnMends(F, u);
+    // (v0.52.0) Kindle: a full gauge kindles them now; kindled, it burns down a third each turn, then goes out
+    if (F.kindle && u.side === 'hero') {
+      if (u.kindled) { if (--u.kindled <= 0) { u.kindled = 0; u.kin = 0; fightEmit(F, 'kindleEnd', { unit: u }); } else u.kin = Math.round(KINDLE_MAX * u.kindled / KINDLE_TURNS); }
+      else if ((u.kin || 0) >= KINDLE_MAX) { u.kindled = KINDLE_TURNS; u.kinT = F.t; F.stats.kindles = (F.stats.kindles || 0) + 1; fightEmit(F, 'kindle', { unit: u }); }
+    }
+  },
+  (F, u, S) => { if (!S.fr && !u.skip && u.side === 'hero' && u.nobRead) nobReadBack(F, u); },          // (plan 51, Read It Again) the spell she kept goes off again, and that may have been the last of them
+  (F, u, S) => { if (!S.fr && !u.skip && u.side === 'hero' && u.cqBack) cqComeBack(F, u); },          // (plan 45, Comes Back) and it may have been the last of them
+];
+// they fell to it: the fight may be over. True when the turn goes no further
+function turnFell(F, u) {
+  if (F.over) return true;
+  if (!u.down) return false;
+  u.tsFx = null;
+  if (!F.living('enemy').length) { fightOdWin(F); F.over = 'won'; F.phase = 'over'; fightEmit(F, 'over', { result: 'won' }); }
+  else if (!F.living('hero').length) { F.over = 'lost'; F.phase = 'over'; fightEmit(F, 'over', { result: 'lost' }); }
+  else { F.phase = 'gap'; F.gapT = Math.max(F.gapT, F.t + TURN_GAP + 0.3); }
+  return true;
+}
+// The gap before a turn is up: play what it starts with. True while there is something to watch; false when the turn can begin.
+function fightTurnFx(F) {
+  if (F.over || F.carry) return false;
+  F.fxHold = 0; turnReady(F);
+  for (const c of F.units) if (c.down) c.tsFx = null;
+  const u = turnPick(F);
+  if (u && !u.off && !F.fxHold) { const S = u.tsFx || (u.tsFx = { i: 0, fr: '' }); while (S.i < TURN_STEPS.length && !F.fxHold && !u.down && !F.over) TURN_STEPS[S.i++](F, u, S); }
+  const T = F.fxHold; F.fxHold = null;
+  if (u && turnFell(F, u)) { if (!F.over) F.gapT = Math.max(F.gapT, F.t + T); return true; }
+  if (!T) return false;
+  F.phase = 'gap'; F.gapT = Math.max(F.gapT, F.t + T); return true;
+}
+function fightNextTurn(F) {
+  const u = turnPick(F);
   F.turn = u; F.now = u.next; F.stats.turns++;
   u.pushed = 0;          // (v0.87.3) its turn came: it can be pushed back again
   if (u.lockGuard > 0) u.lockGuard--;          // (v0.87.4) a boss's guard against Stun and Frozen wears off, one of its turns at a time
@@ -2430,29 +2510,11 @@ function fightNextTurn(F) {
   if (u.bare && --u.bareTurns <= 0) fightMask(F, u);
   u.brace = false;
   if (u.exposed > 0) u.exposed--;          // (v0.30.0) Exposed wears off as its turns come
-  // (v0.28.0) Bleed: as its turn comes, it bleeds (through any defence), until the ticks run out
-  if (u.bleed && u.bleed.n > 0) {
-    const n = Math.min(u.hp, u.bleed.dmg), by = F.units[u.bleed.by];
-    // (v0.30.4) anyone can bleed (the user: "enemies will def be able to apply bleeding later"): what the party bleeds
-    // isn't damage dealt, and the last of the party bleeding out loses the fight
-    fightHurt(F, u, n); if (u.side === 'enemy') F.stats.dealt += n;
-    if (--u.bleed.n <= 0) u.bleed = null;
-    fightEmit(F, 'bleed', { unit: u, dmg: n, by });
-    if (u.down) {
-      if (!F.living('enemy').length) { fightOdWin(F); F.over = 'won'; F.phase = 'over'; fightEmit(F, 'over', { result: 'won' }); return; }
-      if (!F.living('hero').length) { F.over = 'lost'; F.phase = 'over'; fightEmit(F, 'over', { result: 'lost' }); return; }
-      F.phase = 'gap'; F.gapT = F.t + TURN_GAP + 0.3; return;
-    }
-  }
-  if (u.side === 'enemy' && typeof anyFoeTurn === 'function' && anyFoeTurn(F, u)) return;          // (2026-12-15, Sticky Charge, Aftershock: js/boons-any.js)
-  if (u.side === 'enemy') sigTurnStart(F, u);          // (plan 35) Burning Ground under it, a pin coming loose
-  // (v0.31.0) its statuses: the ticks, doom, the turns left, and whether it loses this turn
-  const fr = fxTurnStart(F, u);
-  if (fr === 'down') {
-    if (!F.living('enemy').length) { fightOdWin(F); F.over = 'won'; F.phase = 'over'; fightEmit(F, 'over', { result: 'won' }); return; }
-    if (!F.living('hero').length) { F.over = 'lost'; F.phase = 'over'; fightEmit(F, 'over', { result: 'lost' }); return; }
-    F.phase = 'gap'; F.gapT = F.t + TURN_GAP + 0.3; return;
-  }
+  // what the turn starts with has been played by now (fightTurnFx); anything left of it (a check that calls this itself) goes at once
+  const S = u.tsFx || { i: 0, fr: '' }; u.tsFx = null;
+  while (S.i < TURN_STEPS.length && !u.down && !F.over) TURN_STEPS[S.i++](F, u, S);
+  if (turnFell(F, u)) return;
+  const fr = S.fr;
   // a ward lasts until its caster's next turn
   for (const h of F.units) if (h.ward && h.ward.by === u.id) h.ward = null;
   if (u.skip) {
@@ -2479,23 +2541,10 @@ function fightNextTurn(F) {
     if (KITS[u.kind].grounded) u.grounded = KITS[u.kind].grounded;          // (plan 16, Thing on the Roof) it gets up on the floor
     fightEmit(F, 'recover', { unit: u });
   }
-  // (v0.26.0) her lantern's glow: as her turn comes, whoever of the party is lowest is mended a little, more with her Resonance
-  if (u.chimeMax && u.chime > 0 && modsOf(F, u).glowMore) {          // (v0.27.0) only with Warm Lantern now: she is no longer a mend every turn
-    const low = F.living('hero').filter(q => q.hp < q.hpMax).sort((p, q) => p.hp / p.hpMax - q.hp / q.hpMax || p.id - q.id)[0];
-    if (low) { const n = Math.min(low.hpMax - low.hp, Math.max(1, Math.round(GLOW_HEAL * u.st.mag * DMG_K * u.chime))); low.hp += n; fightEmit(F, 'heal', { unit: low, heal: n, glow: u }); fightBoon(F, u, 'glowMore'); }
-  }
-  // (v0.52.0) Kindle: a full gauge kindles them now; kindled, it burns down a third each turn, then goes out
-  if (F.kindle && u.side === 'hero') {
-    if (u.kindled) { if (--u.kindled <= 0) { u.kindled = 0; u.kin = 0; fightEmit(F, 'kindleEnd', { unit: u }); } else u.kin = Math.round(KINDLE_MAX * u.kindled / KINDLE_TURNS); }
-    else if ((u.kin || 0) >= KINDLE_MAX) { u.kindled = KINDLE_TURNS; u.kinT = F.t; F.stats.kindles = (F.stats.kindles || 0) + 1; fightEmit(F, 'kindle', { unit: u }); }
-  }
   if (u.side === 'hero') { u.slateUsed = false; if (F.mods.turnFocus) { fightGain(u, F.mods.turnFocus); fightBoon(F, u, 'turnFocus'); } }          // (plan 37)
-  if (u.side === 'hero' && u.heatMax && u.heat >= u.heatMax && u.hp < u.hpMax && modsOf(F, u).upWarm) { const n = Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * modsOf(F, u).upWarm)); u.hp += n; fightEmit(F, 'heal', { unit: u, heal: n }); fightBoon(F, u, 'upWarm'); }          // (plan 70, Warm Inside)
   nmTurn(F, u);          // (plan 48, the Five-Piece Sword)
   qnTurn(F, u);          // (plan 49, Full Moon, Sleep It Off)
   fightEmit(F, 'turn', { unit: u });
-  if (u.side === 'hero' && u.nobRead && nobReadBack(F, u)) return;          // (plan 51, Read It Again) the spell she kept goes off again, and that may have been the last of them
-  if (u.side === 'hero' && u.cqBack && cqComeBack(F, u)) return;          // (plan 45, Comes Back) and it may have been the last of them
   if (u.side === 'hero') F.phase = 'menu';
   else {
     // an enemy goes for one hero; with a party, which one comes from its own dice

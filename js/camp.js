@@ -413,7 +413,7 @@ const Camp = {
     for (const s of sit) campSprite(g, s.st, s.seat.x, s.seat.y, I);
     // fireflies drifting by the trees and over the grass, glowing and going dark
     const flies = [];
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 12 && !this.away; i++) {          // (away: a camp out of the woods, js/camp4.js)
       const cx = [214, 230, 434, 420, 200, 446, 250, 400, 380, 270, 226, 440][i], cy = [200, 222, 204, 226, 230, 236, 206, 210, 196, 200, 250, 254][i];
       const x = cx + Math.sin(t * (0.21 + 0.03 * i) + i * 2.1) * 14 + Math.sin(t * 0.53 + i) * 4, y = cy + Math.sin(t * (0.17 + 0.02 * i) + i) * 7;
       const lit = Math.max(0, Math.sin(t * (0.9 + 0.13 * i) + i * 1.7));
@@ -432,11 +432,11 @@ const Camp = {
     blob(L.x, L.y + 2, 12, [255, 200, 120], 0.35); blob(L.x, L.y + 2, 4, [255, 230, 180], 0.3);
     blob(CAMP.candle.x, CAMP.candle.y - 3, 6, [255, 200, 120], 0.3);
     if (this.seatOf('mage')) blob(this.SEATS.mage.x - 6, this.SEATS.mage.y - 10, 8, [160, 200, 255], 0.07 + 0.03 * Math.sin(t * 1.7));
-    blob(408, 128, 20, [150, 160, 220], 0.12);
+    if (!this.away) blob(408, 128, 20, [150, 160, 220], 0.12);
     for (const f of flies) blob(f.x, f.y, 5, [200, 255, 120], 0.22 * f.a);
     g.restore();
     // grass close to the camera, dark against the light, framing the bottom
-    Lens.chunky(q => {
+    if (!this.away) Lens.chunky(q => {
       for (let k = 0; k < 110; k++) {
         const x = Math.round(150 + hash2(k, 1, 31) * 340), base = 300, h = 8 + Math.round(hash2(k, 2, 31) * 14), lean = (hash2(k, 3, 31) - 0.5) * 0.8 + 0.12 * Math.sin(t * 0.8 + k);
         q.fillStyle = hash2(k, 4, 31) < 0.5 ? '#0a0e10' : '#10161a';

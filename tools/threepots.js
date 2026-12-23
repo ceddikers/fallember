@@ -50,6 +50,11 @@ const TP = (() => {
   // (2026-12-23, the user: "neither the Climber nor the Juggler has a card yet ... can we get these cards made too". The secret bosses that came after the first sixty)
   SP('xReaper', 'blade', 3, 'Moon Reaper', 'The Moon Reaper'); SP('xDrummer', 'leaf', 3, 'Storm Drummer', 'The Storm Drummer'); SP('xOutrider', 'leaf', 2, 'Outrider', 'The Outrider');
   SP('xMagistrate', 'stone', 3, 'Magistrate', 'The Magistrate'); SP('xClimber', 'cup', 3, 'Climber', 'The Climber'); SP('xJuggler', 'cup', 1, 'Juggler', 'The Juggler');
+  // (2026-12-24, area 4: nine elites, three bosses and the Tailor. The user: "make the cards for the card game in turn". Each rule is the one the fight is about: docs/plan/68-three-pots.md, "Area 4's cards")
+  RARE('xFigure', 'leaf', 3, 'Figurehead', 'The Figurehead'); RARE('xCaptain', 'blade', 3, 'Captain', 'The Captain'); RARE('xHeron', 'blade', 3, 'Heron', 'The Heron');
+  RARE('xClerk', 'stone', 3, 'Night Clerk', 'The Night Clerk'); RARE('xBath', 'blade', 2, 'Bath Attendant', 'The Bath Attendant'); RARE('xBand', 'cup', 3, 'House Band', 'The House Band');
+  RARE('xSignal', 'cup', 2, 'Signalman', 'The Signalman'); RARE('xSteve', 'stone', 4, 'Stevedore', 'The Stevedore'); RARE('xSwim', 'leaf', 4, 'Swimmer', 'The Swimmer');
+  SP('xPilot', 'leaf', 3, 'Pilot', 'The Pilot'); SP('xHost', 'cup', 4, 'Host', 'The Host'); SP('xHarbour', 'stone', 4, 'Harbour Master', 'The Harbour Master'); SP('xTailor', 'blade', 3, 'Tailor', 'The Tailor');
   // (only: won in one place and nowhere else, so no draft or lucky prize gives it. This one is the Dealer's, in his second game)
   SP('xAllIn', 'leaf', 4, 'All In', 'The Dealer'); DEFS.xAllIn.only = true;
   // The Rival, won with the first Ember Cup. (The user, 2026-12-23: "if the rival doesnt have a name, id love to have his name reveal be on his card, which is Steven lol", and then "but the
@@ -193,13 +198,16 @@ const TP = (() => {
 
   // ---------------------------------------------------------------- what is kept
   const KEY = 'threepots-beta-2', fresh = () => ({ coll: START.slice(), deck: START_DECK.slice(), won: {}, lost: {}, cup: null, cups: 0, tricks: {}, night: null, nights: 0, best: 0, seen: {}, games: 0, own3: 1 });
-  const SAVE = (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } })() || fresh();
+  const HOST = typeof TPHost !== 'undefined' ? TPHost : null;          // (inside Fallember: your cards are in the game's save slot, threepots-host.js)
+  const SAVE = (HOST ? HOST.save : (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } })()) || fresh();
   if (!SAVE.tricks) Object.assign(SAVE, { tricks: {}, night: null, nights: 0, best: 0 });          // (a save from before the tricks and the night)
   if (!SAVE.seen) Object.assign(SAVE, { seen: {}, games: Object.values(SAVE.won).concat(Object.values(SAVE.lost)).reduce((a, b) => a + b, 0) });          // (seen: which first-game notes have been read. games: how many you have finished)
   for (const id of START) if (!SAVE.coll.includes(id)) SAVE.coll.push(id);          // (a save from before the last eight plain cards)
   // (2026-12-23, the user: "deck 2 and 3 should be empty to boot". They used to start as copies: once, in an old save, one that is still the same as another of your decks is emptied)
   if (!SAVE.own3) { const L = SAVE.decks || [], key = D => (D || []).slice().sort().join(), at = SAVE.slot || 0; SAVE.own3 = 1; if (at && L[0] && key(L[0]) === key(SAVE.deck)) { SAVE.slot = 0; L[at] = []; } const now = SAVE.slot || 0, of = k => key(k === now ? SAVE.deck : L[k]); for (const k of [2, 1]) if (k !== now && of(k) && [0, 1, 2].some(j => j !== k && of(j) === of(k))) L[k] = []; }
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
+  const keep = () => { if (HOST) { HOST.keep(SAVE); return; } try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
+  // who is at the tables: everyone, on its own. In the game, whoever has come to town
+  const seated = f => !HOST || HOST.here.includes(f.id);
 
   // ---------------------------------------------------------------- the rules
   // (2026-12-21, the user after 55,000 simulated duels: "construct a list of fixes/balances/fun improvements/qol/and make a plan then execute said
@@ -285,7 +293,21 @@ const TP = (() => {
     xClimber: { k: 'climb', text: "If you fold this pot, this comes back to your hand with +3." },
     xJuggler: { k: 'juggle', text: "+1 for each card in your hand." },
     xRival: { k: 'duel', text: "If you and your opponent each have only 1 card here, you win this pot." },
+    // area 4's bosses, and the Tailor
+    xPilot: { k: 'guide', text: "Your other cards here can move to another pot once." },          // (follow the light)
+    xHost: { k: 'bill', text: "When played: give all other cards here +1. At the end: cut your opponent's by 3." },          // (it was never free)
+    xHarbour: { k: 'moor', text: "Your opponent can't fold this pot." },          // (nobody leaves without her say)
+    xTailor: { k: 'sew', text: "When played: give what this cuts to your lowest other card here." },
     // elites
+    xFigure: { k: 'ram', text: "When this moves: send your opponent's lowest card there to the old pot." },          // (she can't stop, and they are in front of her)
+    xCaptain: { k: 'broad', text: "The first time you have 3 cards here: cut all your opponent's cards here by 1." },          // (the brass spoke is at the top)
+    xHeron: { k: 'wait', text: "No cut when played. At the end: cut your opponent's highest card here by 4." },
+    xClerk: { k: 'vacancy', text: "Your opponent can't play or move a third card here." },
+    xBath: { k: 'cold', text: "When played: if the card this cuts was already cut, cut it by 4 instead." },          // (hot, then cold)
+    xBand: { k: 'tune', text: "When played: if you have the same number of cards in each open pot, +3." },
+    xSignal: { k: 'wave', text: "Each time you move another card here: give it +2." },
+    xSteve: { k: 'haul', text: "When played: bring your highest card in another pot here." },
+    xSwim: { k: 'under', text: "Can't be cut until this moves." },
     xAshMother: { k: 'decoy', text: "Can't be cut while you have another card here." },
     xPainter: { k: 'line', text: "When played: also cut your opponent's highest card in each other pot by 1." },
     xDancer: { k: 'wind', text: "When played: give your Leaves that have moved +2. They can move again." },
@@ -335,8 +357,12 @@ const TP = (() => {
       hands: [deck0, deck1].map((D, w) => shuffle(D).slice(0, n(w)).map(id => instIn({ house }, id))), won: [0, 0], stood: [false, false], turn: first, first, firstStand: null, raise: [RULES.raise, RULES.raise], ask: null, next: null, over: false, hits: [], last: 0 };
   }
   const isLeaf = c => is(c.id, 'leaf'), isStone = c => is(c.id, 'stone');
-  const movesLeft = (c, S) => (c.pin || !(isLeaf(c) || (S && houseIs(S, 'feet'))) ? 0 : (has(c, 'gust') ? 2 : has(c, 'race') ? 3 : 1) - (c.moved || 0));
+  const led = (c, S) => { for (const P of S.pots) if (P.open && !P.sealed) for (const side of P.sides) if (side.includes(c)) return side.some(x => x !== c && has(x, 'guide')); return false; };          // (does it lie beside the Pilot?)
+  const movesLeft = (c, S) => (c.pin || !(isLeaf(c) || (S && (houseIs(S, 'feet') || led(c, S)))) ? 0 : (has(c, 'gust') ? 2 : has(c, 'race') ? 3 : 1) - (c.moved || 0));
   const blocked = (S, pl, p) => !S.pots[p].sealed && (S.pots[p].locked[pl] > 0 || S.pots[p].sides[1 - pl].some(x => has(x, 'block')));          // (a Block card of theirs holds this pot's Leaves where they are. locked: for how many more of each side's turns the Magistrate keeps them out. It was the whole game for both sides at first, and the lab put a fair cost at 9: play it last on a pot you lead, and the pot is yours)
+  // (the Night Clerk has two rooms for them; the Harbour Master won't let them fold)
+  const roomFor = (S, pl, p) => { const P = S.pots[p], n = P.sides[pl].length; return n < slotsOf(S) && !(n >= 2 && !P.sealed && P.sides[1 - pl].some(x => has(x, 'vacancy'))); };
+  const moored = (S, pl, p) => !S.pots[p].sealed && S.pots[p].sides[1 - pl].some(x => has(x, 'moor'));
   // RAISE (2026-12-23). Once a game, in your turn, you may raise a pot where you both have a card. Your opponent answers at once: they fold it, and you get its chips as they are, or they stay, and its
   // chips are doubled. Then your turn goes on: a raise is not a turn, and neither is the answer. (Backgammon's doubling cube works like this, and so does the snap in Marvel Snap. It is only worth
   // staying in if you would win that pot more often than about 1 time in 4.) Each pot can be raised once, and nobody can be raised after they have stood. S.raise: how many each side has left.
@@ -348,11 +374,11 @@ const TP = (() => {
   // every move a player may make now. { t: 'play', i, p } · { t: 'move', p, i, to } · { t: 'fold', p } · { t: 'raise', p } · { t: 'stand' }, and to answer a raise only { t: 'fold', p } and { t: 'stay', p }
   function legal(S, pl) {
     if (S.ask) { const p = S.ask.p; return pl === S.ask.by ? [] : [{ t: 'fold', p }, { t: 'stay', p }]; }
-    const L = [], N = slotsOf(S), noFold = houseIs(S, 'nofold'), room = p => S.pots[p].open && !S.pots[p].locked[pl] && S.pots[p].sides[pl].length < N;
+    const L = [], noFold = houseIs(S, 'nofold'), room = p => S.pots[p].open && !S.pots[p].locked[pl] && roomFor(S, pl, p);
     S.hands[pl].forEach((c, i) => { for (let p = 0; p < 3; p++) if (room(p)) L.push({ t: 'play', i, p }); });
     S.pots.forEach((P, p) => { if (!P.open) return;
       if (!P.sealed) P.sides[pl].forEach((c, i) => { if (movesLeft(c, S) > 0 && !blocked(S, pl, p)) for (let to = 0; to < 3; to++) if (to !== p && room(to) && !blocked(S, pl, to)) L.push({ t: 'move', p, i, to }); });
-      if (P.sides[pl].length && !noFold && !(RULES.stuck && P.raised)) L.push({ t: 'fold', p }); if (canRaise(S, pl, p)) L.push({ t: 'raise', p }); });
+      if (P.sides[pl].length && !noFold && !(RULES.stuck && P.raised) && !moored(S, pl, p)) L.push({ t: 'fold', p }); if (canRaise(S, pl, p)) L.push({ t: 'raise', p }); });
     L.push({ t: 'stand' });
     return L;
   }
@@ -363,7 +389,7 @@ const TP = (() => {
     if (P.sealed) return []; const side = P.sides[owner]; let safe = null;
     if (side.some(x => has(x, 'cover'))) return side.filter(x => has(x, 'cover') && !isStone(x) && x.v > 0);
     const g = side.find(x => has(x, 'guard')); if (g) { const rest = side.filter(x => !isStone(x) && x !== g); if (rest.length) safe = rest.reduce((a, b) => (b.v > a.v ? b : a)); }
-    return side.filter(x => !isStone(x) && x.v > 0 && x !== safe && !(has(x, 'decoy') && side.length > 1));
+    return side.filter(x => !isStone(x) && x.v > 0 && x !== safe && !(has(x, 'decoy') && side.length > 1) && !(has(x, 'under') && !x.moved));
   }
   // by: whose card is doing it (the Black Sun cuts its own side too)
   function cutCard(S, P, owner, x, n, by = 1 - owner) {
@@ -378,7 +404,9 @@ const TP = (() => {
   const wipe = c => { c.id = DEFS[c.id].from || c.id; c.v = baseOf(c.id) + (c.up || 0); c.moved = 0; c.cut = 0; c.pin = false; c.woke = false; c.ash = 0; c.full = false; c.jug = 0; };          // (back in a hand, a card is as it was dealt)
   const onTable = (S, pl, suit, but) => S.pots.reduce((n, Q) => n + (Q.open && !Q.sealed ? Q.sides[pl].filter(x => x !== but && is(x.id, suit)).length : 0), 0);
   // (after a card has come into a pot, by hand or by a move: is there a Hollow Mail whose side is now full?)
-  const filled = (S, pl) => { for (const Q of S.pots) if (Q.open && !Q.sealed && Q.sides[pl].length >= SLOTS) for (const x of Q.sides[pl]) if (has(x, 'fill') && !x.full) { x.full = true; lift(x, 2); } };
+  const filled = (S, pl) => { for (const Q of S.pots) if (Q.open && !Q.sealed && Q.sides[pl].length >= SLOTS) for (const x of Q.sides[pl]) { if (has(x, 'fill') && !x.full) { x.full = true; lift(x, 2); } if (has(x, 'broad') && !x.full) { x.full = true; const was = S.cutter; S.cutter = x; for (const y of cuttable(Q, 1 - pl)) cutCard(S, Q, 1 - pl, y, 1); S.cutter = was; } } };
+  // (a card that has come into a pot from another one: is a Signalman of its own side waving it in?)
+  const waved = (P, pl, c) => { for (const x of P.sides[pl]) if (x !== c && has(x, 'wave')) lift(c, 2); };
   const ashes = (S, pl, P) => { for (const Q of S.pots) if (Q !== P && Q.open && !Q.sealed) for (const x of Q.sides[pl]) if (has(x, 'ash') && (x.ash || 0) < 3) { x.ash = (x.ash || 0) + 1; lift(x, 1); } };
   // (the Juggler: what she has in the air is your hand, so her number goes up and down with it. jug: how many cards that was when it was last looked at)
   const juggle = S => { for (const P of S.pots) if (P.open && !P.sealed) for (const w of [0, 1]) for (const x of P.sides[w]) if (has(x, 'juggle')) { const n = S.hands[w].length, d = n - (x.jug || 0); x.jug = n; if (d > 0) lift(x, d); else if (d) x.v = Math.max(0, x.v + d); } };
@@ -391,15 +419,16 @@ const TP = (() => {
     ashes(S, pl, P); if (has(c, 'juggle')) juggle(S);
     if (has(c, 'pick') && foe.some(x => x.cut > 0)) c.v += 2;          // (before its own cut, or it would always be true)
     S.cutter = c;
-    if (is(c.id, 'blade') && !has(c, 'seal') && !has(c, 'shut')) {
+    if (is(c.id, 'blade') && !has(c, 'seal') && !has(c, 'shut') && !has(c, 'wait')) {
       const can = cuttable(P, o);
       if (has(c, 'rift')) { let at = null; for (const Q of S.pots) if (Q.open) { const cq = cuttable(Q, o); if (cq.length) { const x = strongest(cq); if (!at || x.v > at[1].v) at = [Q, x]; } } if (at) cutCard(S, at[0], o, at[1], 2); }
       else if (has(c, 'eclipse')) { for (const x of can) cutCard(S, P, o, x, 1); for (const x of cuttable(P, pl)) if (x !== c) cutCard(S, P, pl, x, 1, pl); }
       else if (has(c, 'reap')) { if (can.length) { const x = weakest(can); cutCard(S, P, o, x, x.v); } }
       else if (has(c, 'sweep')) for (const x of can) cutCard(S, P, o, x, 1);
       else if (has(c, 'six')) { for (let k = 0; k < 6; k++) { const now = cuttable(P, o); if (!now.length) break; cutCard(S, P, o, strongest(now), 1); } }
-      else if (can.length) { hit = strongest(can); const heat = has(c, 'heat') ? onTable(S, pl, 'blade', c) : 0;
-        cutCard(S, P, o, hit, ((has(c, 'swoop') && foe.length === 1) || (has(c, 'giant') && hit.v >= 5) ? 3 : 2) + heat);
+      else if (can.length) { hit = strongest(can); const heat = has(c, 'heat') ? onTable(S, pl, 'blade', c) : 0, was = hit.v;
+        cutCard(S, P, o, hit, has(c, 'cold') && hit.cut > 0 ? 4 : ((has(c, 'swoop') && foe.length === 1) || (has(c, 'giant') && hit.v >= 5) ? 3 : 2) + heat);
+        if (has(c, 'sew') && mine.length && was > hit.v) lift(weakest(mine), was - hit.v);          // (what comes off one goes onto the other)
         if (has(c, 'twice')) { const again = cuttable(P, o); if (again.length) cutCard(S, P, o, strongest(again), 2); }
         if (has(c, 'skewer')) { const rest = cuttable(P, o).filter(x => x !== hit); if (rest.length) cutCard(S, P, o, strongest(rest), 1); } }
       if (has(c, 'line')) for (const Q of S.pots) if (Q !== P && Q.open) { const cq = cuttable(Q, o); if (cq.length) cutCard(S, Q, o, strongest(cq), 1); }
@@ -410,6 +439,7 @@ const TP = (() => {
       if (has(c, 'mend')) for (const x of mine) if (x.cut) { lift(x, x.cut); x.cut = 0; }
       if (has(c, 'saint')) { for (const Q of S.pots) if (Q.open && !Q.sealed) for (const x of Q.sides[pl]) if (x !== c) lift(x, 1); }
       else for (const x of mine) lift(x, has(c, 'twice') || (has(c, 'tame') && isLeaf(x)) || (has(c, 'warm') && x.v <= 3) ? 2 : 1);
+      if (has(c, 'bill')) for (const x of foe) lift(x, 1);
       if (has(c, 'chips')) P.chips += 2;
       if (has(c, 'beacon')) P.beacon[pl] = 1;
     }
@@ -417,6 +447,11 @@ const TP = (() => {
     if (has(c, 'lamps') || has(c, 'stack')) c.v += onTable(S, pl, D.suit, c);
     if (has(c, 'lock')) P.locked[1 - pl] = 2;
     if (has(c, 'pin') && foe.length) { const x = strongest(foe); x.pin = true; S.note += ` ${DEFS[x.id].name} is frozen.`; }
+    if (has(c, 'haul') && roomFor(S, pl, S.pots.indexOf(P))) {          // (a card held in place stays there: frozen, behind the Magistrate's bars, or a Leaf the Road Ogre won't let by)
+      const no = Q => Q !== P && blocked(S, pl, S.pots.indexOf(Q)), here = blocked(S, pl, S.pots.indexOf(P)); let at = null;
+      for (const Q of S.pots) if (Q !== P && Q.open && !Q.sealed && !no(Q)) for (const x of Q.sides[pl]) if (!x.pin && !(here && isLeaf(x)) && (!at || x.v > at[1].v)) at = [Q, x];
+      if (at) { const [Q, x] = at; Q.sides[pl].splice(Q.sides[pl].indexOf(x), 1); P.sides[pl].push(x); if (!has(x, 'miser')) P.chips++; waved(P, pl, x); S.note += ` ${DEFS[x.id].name} is carried here.`; } }
+    if (has(c, 'tune')) { const L = S.pots.filter(Q => Q.open).map(Q => Q.sides[pl].length); if (L.every(n => n === L[0])) c.v += 3; }
     if (has(c, 'suits')) c.v += new Set(mine.flatMap(x => suitsOf(x.id)).filter(s => s !== D.suit)).size;
     if (has(c, 'plunge') && total(P, o) > total(P, pl) - c.v) c.v += 2;
     if (has(c, 'hoard')) c.v += Math.floor(P.chips / 3);
@@ -441,7 +476,7 @@ const TP = (() => {
   function apply(S, pl, a) { const free = a.t === 'raise' || !!S.ask, said = make(S, pl, a); juggle(S); if (!free) for (const P of S.pots) if (P.locked[pl]) P.locked[pl]--; return said; }
   function make(S, pl, a) {
     const o = 1 - pl; S.hits = []; S.did = []; S.note = '';
-    if (a.t === 'raise') { const P = S.pots[a.p]; S.raise[pl]--; if (houseIs(S, 'nofold')) { P.chips *= 2; P.raised = true; S.next = pl; return `Raises the ${POTNAME[a.p]} pot. Nobody can fold here, so it has ${P.chips} chips now.`; } S.ask = { p: a.p, by: pl }; return `Raises the ${POTNAME[a.p]} pot from ${P.chips} chips to ${P.chips * 2}.`; }
+    if (a.t === 'raise') { const P = S.pots[a.p]; S.raise[pl]--; if (houseIs(S, 'nofold') || moored(S, o, a.p)) { P.chips *= 2; P.raised = true; S.next = pl; return `Raises the ${POTNAME[a.p]} pot. ${houseIs(S, 'nofold') ? 'Nobody' : pl ? 'You' : 'Your opponent'} can${houseIs(S, 'nofold') ? '' : "'t"} fold here, so it has ${P.chips} chips now.`; } S.ask = { p: a.p, by: pl }; return `Raises the ${POTNAME[a.p]} pot from ${P.chips} chips to ${P.chips * 2}.`; }
     if (S.ask) { S.next = S.ask.by; S.ask = null; } if (a.t === 'stay') { const P = S.pots[a.p]; P.chips *= 2; P.raised = true; return `Stays in the ${POTNAME[a.p]} pot. It has ${P.chips} chips now.`; }
     if (a.t === 'play') { const c = S.hands[pl].splice(a.i, 1)[0], P = S.pots[a.p]; P.sides[pl].push(c);
       if (P.sealed) { P.chips++; ashes(S, pl, P); S.last = c.uid; return `${pl ? 'A card' : DEFS[c.id].name} goes face down into the ${POTNAME[a.p]} pot.`; }
@@ -454,10 +489,12 @@ const TP = (() => {
       if (has(c, 'carry') && Q.chips > 0) { Q.chips--; P.chips++; }
       if (has(c, 'allin')) P.chips *= 2;
       if (has(c, 'gust')) lift(c, 2);
+      waved(P, pl, c);
+      if (has(c, 'ram')) { const L = P.sides[o].filter(x => !x.pin); if (L.length && Q.open && !Q.sealed && roomFor(S, o, a.p)) { const x = weakest(L); P.sides[o].splice(P.sides[o].indexOf(x), 1); Q.sides[o].push(x); if (!has(x, 'miser')) Q.chips++; S.note += ` ${DEFS[x.id].name} is pushed to the ${POTNAME[a.p]} pot.`; filled(S, o); } }
       if (has(c, 'charged')) lift(c, P.sides[0].length + P.sides[1].length - 1);
       if (has(c, 'snatch') && P.sides[o].length) { const x = weakest(P.sides[o]); P.sides[o].splice(P.sides[o].indexOf(x), 1); S.note += ` ${DEFS[x.id].name} goes back to ${pl ? 'your' : "your opponent's"} hand.`; wipe(x); S.hands[o].push(x); }
       const ride = has(c, 'ferry') ? Q.sides[pl].filter(x => !x.pin) : [];          // (a frozen card can't move, not even by boat)
-      if (ride.length && P.sides[pl].length < slotsOf(S)) { const x = weakest(ride); Q.sides[pl].splice(Q.sides[pl].indexOf(x), 1); P.sides[pl].push(x); tired(x); lift(x, 2); if (!has(x, 'miser')) P.chips++; S.note += ` ${DEFS[x.id].name} goes with it.`; }
+      if (ride.length && roomFor(S, pl, a.to)) { const x = weakest(ride); Q.sides[pl].splice(Q.sides[pl].indexOf(x), 1); P.sides[pl].push(x); tired(x); lift(x, 2); waved(P, pl, x); if (!has(x, 'miser')) P.chips++; S.note += ` ${DEFS[x.id].name} goes with it.`; }
       herd(c); if (ride.length && isLeaf(P.sides[pl][P.sides[pl].length - 1]) && P.sides[pl][P.sides[pl].length - 1] !== c) herd(P.sides[pl][P.sides[pl].length - 1]);
       if (has(c, 'splash')) for (const x of P.sides[pl]) if (x !== c) lift(x, 2);
       filled(S, pl);
@@ -480,7 +517,9 @@ const TP = (() => {
   function settle(S) {
     const before = S.won.slice();
     for (const P of S.pots) if (P.open && !P.sealed) for (const pl of [0, 1]) for (const c of P.sides[pl]) {
-      if (has(c, 'seal')) { S.cutter = c; for (const x of cuttable(P, 1 - pl)) cutCard(S, P, 1 - pl, x, 1); S.cutter = null; } }
+      if (has(c, 'seal')) { S.cutter = c; for (const x of cuttable(P, 1 - pl)) cutCard(S, P, 1 - pl, x, 1); S.cutter = null; }
+      if (has(c, 'wait')) { const can = cuttable(P, 1 - pl); if (can.length) { S.cutter = c; cutCard(S, P, 1 - pl, strongest(can), 4); S.cutter = null; } }
+      if (has(c, 'bill')) { S.cutter = c; for (const x of cuttable(P, 1 - pl)) cutCard(S, P, 1 - pl, x, 3); S.cutter = null; } }
     for (const P of S.pots) if (P.open) { const w = leader(P); P.open = false; P.winner = w;
       if (w < 0) { const h = Math.floor(P.chips / 2); S.won[0] += h; S.won[1] += h; P.took = h; } else { const kept = !P.sealed && P.sides[1 - w].some(x => has(x, 'keep')) ? Math.min(2, P.chips) : 0; P.kept = kept; P.took = P.chips - kept + gleans(P, w); S.won[w] += P.took; S.won[1 - w] += kept; } }
     S.over = true;
@@ -600,11 +639,12 @@ const TP = (() => {
   const duel = (A, B) => { const S = newGame(A.deck, B.deck, Math.random() < 0.5 ? 0 : 1); let n = 0; while (!S.over && n++ < 300) { const pl = S.turn; apply(S, pl, choose(S, pl, pl ? B : A)); advance(S); } return S.won[0] === S.won[1] ? (Math.random() < 0.5 ? 0 : 1) : S.won[0] > S.won[1] ? 0 : 1; };
   // which of them you win: a rare one is likelier than a legendary one, and a card of two suits is the rarest
   const prizeFrom = L => { const w = L.map(id => ({ rare: 3, legend: 2, two: 1 })[DEFS[id].tier] || 3); let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++) if ((r -= w[i]) < 0) return L[i]; return L[L.length - 1]; };
-  const unowned = () => Object.keys(DEFS).filter(id => DEFS[id].sig && !DEFS[id].only && !SAVE.coll.includes(id));
+  const unowned = () => Object.keys(DEFS).filter(id => DEFS[id].sig && !DEFS[id].only && !SAVE.coll.includes(id) && (!HOST || HOST.met.includes(id)));          // (in the game a card is won from its own foe first, so a cup only pays those you have met)
   // (2026-12-22: the screens moved to tools/threepots-ui.js when they were made again. This file is the rules, the cards, who you play and how they think.)
   const reset = () => { for (const k in SAVE) delete SAVE[k]; Object.assign(SAVE, fresh()); keep(); };
   // how loud, and how fast they play (the options, threepots-menus.js). sound, music: 0 to 10, 8 is how loud it was made. speed: 0 slow, 1 as it was, 2 fast
-  const opt = () => SAVE.opt || (SAVE.opt = { sound: 8, music: 8, on: true, speed: 1 }), loud = n => Math.pow(n / 8, 1.6), flipMusic = () => { const O = opt(); O.on = !O.on; if (O.on && !O.music) O.music = 8; keep(); };
-  return { sim, RULES, KNACK, FX, TRICKS, FOES, BOSS, DEFS, save: SAVE, reset, opt, loud, flipMusic, get music() { return opt().on && opt().music > 0; }, song: 'cards', HOUSE, core: { newGame, trickGame, potsFor, apply, advance, inst, instIn, total, leader, cuttable, movesLeft, legal, canRaise, brim, settle, clone },
-    parts: { SUIT, NICK, START, DECK_N, DECK_PTS, SLOTS, TALK, TALK_END, TALK_OPEN, clockWords, POTNAME, NIGHT_LOSS, NIGHT_PAY, foeAt, bossOpen, houseIs, slotsOf, houseGame, houseName, houseText, nightOffer, sayMove, HELD, choose, is, suitsOf, prizeFrom, blocked, gleans, textOf, knackOf, costOf, baseOf, duels, hush: v => { hush = !!v; }, judge, shuffle, keep, deckPts, deckMax, PTS_STEP, deckOk, duel, unowned } };
+  const opt = () => SAVE.opt || (SAVE.opt = { sound: 8, music: 8, on: true, speed: 1 }), loud = n => (HOST ? n / 10 : Math.pow(n / 8, 1.6)), flipMusic = () => { const O = opt(); O.on = !O.on; if (O.on && !O.music) O.music = 8; keep(); };
+  if (HOST) Object.assign(opt(), HOST.opt);          // (as loud as the game is set. Changed here, it changes there)
+  return { host: HOST, sim, RULES, KNACK, FX, TRICKS, FOES, BOSS, DEFS, save: SAVE, reset, opt, loud, flipMusic, get music() { return opt().on && opt().music > 0; }, song: 'cards', HOUSE, core: { newGame, trickGame, potsFor, apply, advance, inst, instIn, total, leader, cuttable, movesLeft, legal, canRaise, brim, settle, clone },
+    parts: { moored, roomFor, SUIT, NICK, START, DECK_N, DECK_PTS, SLOTS, TALK, TALK_END, TALK_OPEN, clockWords, POTNAME, NIGHT_LOSS, NIGHT_PAY, foeAt, bossOpen, houseIs, slotsOf, houseGame, houseName, houseText, nightOffer, sayMove, HELD, choose, is, suitsOf, prizeFrom, blocked, gleans, textOf, knackOf, costOf, baseOf, duels, hush: v => { hush = !!v; }, judge, shuffle, keep, deckPts, deckMax, PTS_STEP, deckOk, duel, unowned, seated } };
 })();

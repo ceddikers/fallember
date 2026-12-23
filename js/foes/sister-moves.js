@@ -19,7 +19,7 @@
 //   sisLight  First Light                a whole night: the dark, a lake, the sky under it, one line; and it is morning ends: a stretch, and a hop home
 // Where she is, how she is turned, the dark, the camera and the moments of each: sister-light.js (the first, and how it works), sister-suns.js (the rest), sister-dawn.js (First Light)
 
-const sisIs = u => !!u && u.kind === 'sister';
+const sisIs = u => !!u && (u.kind === 'sister' || u.kind === 'sister1');          // (sister1: the first spar, sister-spar-moves.js)
 if (typeof sisPose === 'function') {          // (the rules' own check loads this file without her body)
   const P = sisPose, TAU2 = Math.PI * 2, PI = Math.PI;
   // ---------------------------------------------------------------- shared: the ways home

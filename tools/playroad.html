@@ -17,8 +17,10 @@
      tools/playroad.html?event=gunman   (Six-Shot: level 10, all five, 60 gold; &past=won|lost|cups|cupsLost|walked &won=2&lost=1 to meet him again)
      tools/playroad.html?event=outrider (the Outrider: level 11, all five; &past=won|lost|raced|walked &won=1&lost=1&raced=2&thrown=1 to meet her again)
      tools/playroad.html?fight=juggler&lv=25&act=6 (the Juggler, just the fight: they have no scene on the road yet; &hp=0.62 they start just above their half; &auto=1 the game picks the moves; they have the stats of good gear, as in tools/jugglercheck.js, or &gear=0 for none)
+     tools/playroad.html?event=thread (the Tailor: level 25, all five; &past=won|lost|mended|left &won=1&lost=1 to meet them again, &runs=5,2w,0w for what's in their notebook; &map=1 starts on the map, with the scratch to find)
      tools/playroad.html?event=dealer (the Dealer: level 5, the hero and Sophie; &past=won|lost|hand|walked &won=3&lost=1&card=ace to meet him again)
      tools/playroad.html?event=magistrate (the Magistrate: level 19, all five; &past=won|lost|paid|left &won=1&lost=1&book=archer.mend.hit,hero.plain.clean&cracked=plain to meet him again)
+     tools/playroad.html?event=haru (Lord Haru: level 16, all five; &past=won|lost|letter|walked &won=1&lost=1&letter=1 to meet him again)
      tools/playroad.html?event=drumman (the Storm Drummer: level 10, all five; &past=won|lost|walked &won=1&lost=1 to meet him again)
      tools/playroad.html?event=collector   (the Collector: level 15, all five; &past=won|lost|paid|free &won=2&lost=1&beat=1,5 to meet him again)
      tools/playroad.html?event=twonight (the two as one: level 16, all five; &him= &her=won|lost|held|slept: how each was left; &past=won|lost|back &won=2&lost=1)
@@ -70,6 +72,7 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/songs/boss-magistrate.js"></script>
 <script src="../js/songs/boss-dealer.js"></script>
 <script src="../js/songs/boss-juggler.js"></script>
+<script src="../js/songs/boss-climber.js"></script>
 <script src="../js/songs/boss-hands.js"></script>
 <script src="../js/songs/boss-stranger2.js"></script>
 <script src="../js/songs/boss-collector.js"></script>
@@ -91,6 +94,8 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/songs/wound.js"></script>
 <script src="../js/songs/menu.js?v=0.88.2"></script>
 <script src="../js/songs/renew.js"></script>
+<script src="../js/songs/a4parts.js"></script>
+<script src="../js/songs/area4.js"></script>
 <script src="../js/music.js?v=0.88.2"></script>
 <script src="../js/chimes.js?v=0.88.2"></script>
 <script src="../js/stage.js?v=0.88.2"></script>
@@ -112,6 +117,8 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/fields-top.js"></script>
 <script src="../js/fields-court.js"></script>
 <script src="../js/fields-square.js"></script>
+<script src="../js/fields-seafloor.js"></script>
+<script src="../js/fields-gate.js"></script>
 <script src="../js/fields-vault.js"></script>
 <script src="../js/fx.js?v=0.88.2"></script>
 <script src="../js/skillfx.js?v=0.88.2"></script>
@@ -536,9 +543,118 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/foes/juggler-ult.js"></script>
 <script src="../js/foes/climber-moves.js"></script>
 <script src="../js/foes/climber2-moves.js"></script>
+<script src="../js/foes/climber2-ult-moves.js"></script>
 <script src="../js/foes/climber.js"></script>
 <script src="../js/foes/climber-fx.js"></script>
 <script src="../js/foes/climber2-fx.js"></script>
+<script src="../js/foes/climber2-ult-place.js"></script>
+<script src="../js/foes/climber2-ult.js"></script>
+<script src="../js/foes/a4-kit.js"></script>
+<script src="../js/foes/wetsand-moves.js"></script>
+<script src="../js/foes/wetsand.js"></script>
+<script src="../js/foes/offers-moves.js"></script>
+<script src="../js/foes/offers.js"></script>
+<script src="../js/foes/heave-moves.js"></script>
+<script src="../js/foes/heave.js"></script>
+<script src="../js/foes/flatfoot-moves.js"></script>
+<script src="../js/foes/flatfoot.js"></script>
+<script src="../js/foes/flatfoot-fx.js"></script>
+<script src="../js/foes/lampcrab-moves.js"></script>
+<script src="../js/foes/lampcrab.js"></script>
+<script src="../js/foes/lampcrab-fx.js"></script>
+<script src="../js/foes/barnacle-moves.js"></script>
+<script src="../js/foes/barnacle.js"></script>
+<script src="../js/foes/barnacle-fx.js"></script>
+<script src="../js/foes/sandray-moves.js"></script>
+<script src="../js/foes/sandray.js"></script>
+<script src="../js/foes/sandray-fx.js"></script>
+<script src="../js/foes/gull-moves.js"></script>
+<script src="../js/foes/gull.js"></script>
+<script src="../js/foes/gull-fx.js"></script>
+<script src="../js/foes/figurehead-moves.js"></script>
+<script src="../js/foes/figurehead.js"></script>
+<script src="../js/foes/figurehead-fx.js"></script>
+<script src="../js/foes/captain-moves.js"></script>
+<script src="../js/foes/captain.js"></script>
+<script src="../js/foes/captain-fx.js"></script>
+<script src="../js/foes/heron-moves.js"></script>
+<script src="../js/foes/heron.js"></script>
+<script src="../js/foes/heron-fx.js"></script>
+<script src="../js/foes/porter-moves.js"></script>
+<script src="../js/foes/porter.js"></script>
+<script src="../js/foes/porter-fx.js"></script>
+<script src="../js/foes/laundress-moves.js"></script>
+<script src="../js/foes/laundress.js"></script>
+<script src="../js/foes/laundress-fx.js"></script>
+<script src="../js/foes/bellboy-moves.js"></script>
+<script src="../js/foes/bellboy.js"></script>
+<script src="../js/foes/bellboy-fx.js"></script>
+<script src="../js/foes/cook-moves.js"></script>
+<script src="../js/foes/cook.js"></script>
+<script src="../js/foes/cook-fx.js"></script>
+<script src="../js/foes/barber-moves.js"></script>
+<script src="../js/foes/barber.js"></script>
+<script src="../js/foes/barber-fx.js"></script>
+<script src="../js/foes/nightclerk-moves.js"></script>
+<script src="../js/foes/nightclerk.js"></script>
+<script src="../js/foes/nightclerk-fx.js"></script>
+<script src="../js/foes/bathhand-moves.js"></script>
+<script src="../js/foes/bathhand.js"></script>
+<script src="../js/foes/bathhand-fx.js"></script>
+<script src="../js/foes/band-moves.js"></script>
+<script src="../js/foes/band.js"></script>
+<script src="../js/foes/band-fx.js"></script>
+<script src="../js/foes/emptyboat-moves.js"></script>
+<script src="../js/foes/emptyboat.js"></script>
+<script src="../js/foes/emptyboat-fx.js"></script>
+<script src="../js/foes/seals-moves.js"></script>
+<script src="../js/foes/seals.js"></script>
+<script src="../js/foes/seals-fx.js"></script>
+<script src="../js/foes/oilman-moves.js"></script>
+<script src="../js/foes/oilman.js"></script>
+<script src="../js/foes/oilman-fx.js"></script>
+<script src="../js/foes/linewalker-moves.js"></script>
+<script src="../js/foes/linewalker.js"></script>
+<script src="../js/foes/linewalker-fx.js"></script>
+<script src="../js/foes/ticketman-moves.js"></script>
+<script src="../js/foes/ticketman.js"></script>
+<script src="../js/foes/ticketman-fx.js"></script>
+<script src="../js/foes/signalman-moves.js"></script>
+<script src="../js/foes/signalman.js"></script>
+<script src="../js/foes/signalman-fx.js"></script>
+<script src="../js/foes/stevedore-moves.js"></script>
+<script src="../js/foes/stevedore.js"></script>
+<script src="../js/foes/stevedore-fx.js"></script>
+<script src="../js/foes/swimmer-moves.js"></script>
+<script src="../js/foes/swimmer.js"></script>
+<script src="../js/foes/swimmer-fx.js"></script>
+<script src="../js/foes/pilot-moves.js"></script>
+<script src="../js/foes/pilot.js"></script>
+<script src="../js/foes/pilot-fx.js"></script>
+<script src="../js/foes/pilot2-moves.js"></script>
+<script src="../js/foes/pilot2.js"></script>
+<script src="../js/foes/pilot2-fx.js"></script>
+<script src="../js/foes/host-moves.js"></script>
+<script src="../js/foes/host.js"></script>
+<script src="../js/foes/host-fx.js"></script>
+<script src="../js/foes/host2-moves.js"></script>
+<script src="../js/foes/host2.js"></script>
+<script src="../js/foes/host2-fx.js"></script>
+<script src="../js/foes/harbourmaster-moves.js"></script>
+<script src="../js/foes/harbourmaster.js"></script>
+<script src="../js/foes/harbourmaster-fx.js"></script>
+<script src="../js/foes/harbourmaster2-moves.js"></script>
+<script src="../js/foes/harbourmaster2.js"></script>
+<script src="../js/foes/harbourmaster2-fx.js"></script>
+<script src="../js/foes/tailor-moves.js"></script>
+<script src="../js/foes/tailor.js"></script>
+<script src="../js/foes/tailor-fx.js"></script>
+<script src="../js/foes/tailor2-moves.js"></script>
+<script src="../js/foes/tailor2.js"></script>
+<script src="../js/foes/tailor2-fx.js"></script>
+<script src="../js/foes/tailor3-moves.js"></script>
+<script src="../js/foes/tailor3.js"></script>
+<script src="../js/foes/tailor3-fx.js"></script>
 <script src="../js/foes/outrider-onfoot-moves.js"></script>
 <script src="../js/foes/outrider-onfoot-fx.js"></script>
 <script src="../js/foes/outrider-ride-moves.js"></script>
@@ -592,9 +708,26 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/area3-events.js?v=0.88.2"></script>
 <script src="../js/bonds.js?v=0.88.2"></script>
 <script src="../js/foetells.js?v=0.88.2"></script>
+<script src="../js/foes/haru.js"></script>
+<script src="../js/foes/haru-moves.js"></script>
+<script src="../js/foes/haru-fx.js"></script>
+<script src="../js/foes/haru2-moves.js"></script>
+<script src="../js/foes/haru2-fx.js"></script>
+<script src="../js/foes/haru3-moves.js"></script>
+<script src="../js/foes/haru3-fx.js"></script>
+<script src="../js/foes/haru4-moves.js"></script>
+<script src="../js/foes/haru4-fx.js"></script>
+<script src="../js/foes/haru5-moves.js"></script>
+<script src="../js/foes/haru5-fx.js"></script>
 <script src="../js/nest-story.js?v=0.88.2"></script>
 <script src="../js/area2-story.js?v=0.88.2"></script>
 <script src="../js/area3.js"></script>
+<script src="../js/fields-shore.js"></script>
+<script src="../js/fields-town.js"></script>
+<script src="../js/fields-square2.js"></script>
+<script src="../js/fields-pier.js"></script>
+<script src="../js/fields-workroom.js"></script>
+<script src="../js/area4.js"></script>
 <script src="../js/rival3-story.js"></script>
 <script src="../js/rival3-rest.js"></script>
 <script src="../js/scene-vault.js"></script>
@@ -648,6 +781,8 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/magistrate-gifts.js"></script>
 <script src="../js/dealer-gifts.js"></script>
 <script src="../js/juggler-gifts.js"></script>
+<script src="../js/climber-gifts.js"></script>
+<script src="../js/haru-gifts.js"></script>
 <script src="../js/gear-trophies.js"></script>
 <script src="../js/storehouse.js"></script>
 <script src="../js/runend.js"></script>
@@ -658,6 +793,8 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/flats.js"></script>
 <script src="../js/court.js"></script>
 <script src="../js/square.js"></script>
+<script src="../js/roomfortwo.js"></script>
+<script src="../js/uppergate.js"></script>
 <script src="../js/table.js"></script>
 <script src="../js/scene-fence.js?v=0.88.2"></script>
 <script src="../js/collect.js"></script>
@@ -671,21 +808,26 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/scene-flats.js"></script>
 <script src="../js/scene-court.js"></script>
 <script src="../js/scene-square.js"></script>
+<script src="../js/scene-room.js"></script>
+<script src="../js/scene-gate.js"></script>
 <script src="../js/scene-table.js"></script>
 <script src="../js/scene-nobody.js"></script>
 <script src="../js/nobodyroad.js"></script>
 <script src="../js/outfits.js"></script>
+<script src="../js/nightcloaks.js"></script>
 <script src="../js/secretbosses.js"></script>
 <script src="../js/newstops.js"></script>
 <script src="../js/boons-follow.js"></script>
 <script src="../js/startpick.js"></script>
 <script src="../js/boonswap.js"></script>
 <script src="../js/redball.js"></script>
+<script src="../js/climber-cards.js"></script>
 <script src="../js/runsave.js"></script>
 <script src="../js/holdskip.js"></script>
 <script src="../js/restscene.js"></script>
 <script src="../js/chestopen.js"></script>
 <script src="../js/bigfind.js"></script>
+<script src="../js/cards.js"></script>
 <script src="../js/herofin.js"></script>
 <script src="../js/payoff.js"></script>
 <script src="../js/payoff-duelist.js"></script>
@@ -713,6 +855,16 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/foeboost.js"></script>
 <script src="../js/foeboost-boss.js"></script>
 <script src="../js/foeboost-things.js"></script>
+<script src="../js/foes/shore-hooks.js"></script>
+<script src="../js/foes/town-hooks.js"></script>
+<script src="../js/foes/pier-hooks.js"></script>
+<script src="../js/foes/a4boss-hooks.js"></script>
+<script src="../js/area4-gear.js"></script>
+<script src="../js/area4-events.js"></script>
+<script src="../js/area4-story.js"></script>
+<script src="../js/sistercarry.js"></script>
+<script src="../js/loosethread.js"></script>
+<script src="../js/scene-thread.js"></script>
 <script src="../js/foes/nobody-hits.js"></script>
 <script src="../js/followfx.js"></script>
 <script src="../js/sixfx.js"></script>
@@ -753,39 +905,53 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/hugeone.js"></script>
 <script src="../js/yardboss.js"></script>
 <script src="../js/sfxlevels.js"></script>
+<script src="../js/foes/sister.js"></script>
+<script src="../js/foes/sister-moves.js"></script>
+<script src="../js/foes/sister-fx.js"></script>
+<script src="../js/foes/sister-light.js"></script>
+<script src="../js/foes/sister-suns.js"></script>
+<script src="../js/foes/sister-dawn.js"></script>
+<script src="../js/foes/sister-day.js"></script>
+<script src="../js/sisterstep.js"></script>
+<script src="../js/camp4.js"></script>
+<script src="../js/sisteralong.js"></script>
 
 <!-- Plan 16's new monsters (js/foes/), built and checked v0.53.0. stag.js before fogfang.js (it borrows its mist). -->
 <script>
 SCORE.packs = '../music/packs/';          // (this page is one folder down: without it there was no music here)
 window.addEventListener('load', () => {          // (after the game's own boot)
-  const Q = new URLSearchParams(location.search), ID = Q.get('event') || 'painter', GNT = ID === 'drumman', MOO = ID === 'moonmaid', OUT = ID === 'outrider', MAG = ID === 'magistrate', DLR = ID === 'dealer', JGL = ID === 'juggler', SIX = !!Q.get('fight') || ID === 'gunman' || GNT || MOO || OUT || MAG || JGL, COL = ID === 'collector', NMN = ID === 'nightman', SNT = ID === 'saintnight', TWO = ID === 'twonight', LV = +(Q.get('lv') || (DLR ? 5 : MAG ? 19 : JGL ? 20 : TWO ? 16 : NMN ? 14 : SNT ? 15 : COL ? 15 : MOO ? 13 : OUT ? 11 : SIX ? 10 : 6)), ACT = +(Q.get('act') || (DLR ? 1 : MAG ? 8 : JGL ? 9 : NMN || MOO ? 5 : COL || SNT || TWO ? 6 : SIX ? 4 : 2));
-  const party = (Q.get('party') || (DLR ? 'mage' : SIX || COL || NMN || SNT || TWO ? 'mage,duelist,archer,healer' : 'mage,duelist')).split(',').filter(Boolean), cap = k => k.charAt(0).toUpperCase() + k.slice(1);
+  const Q = new URLSearchParams(location.search), ID = Q.get('event') || 'painter', GNT = ID === 'drumman', MOO = ID === 'moonmaid', OUT = ID === 'outrider', MAG = ID === 'magistrate', DLR = ID === 'dealer', JGL = ID === 'juggler', HRU = ID === 'haru', CLM = ID === 'climber', THR = ID === 'thread', A4 = THR || +(Q.get('act') || 0) > 9, SIX = !!Q.get('fight') || ID === 'gunman' || GNT || MOO || OUT || MAG || JGL || CLM || HRU, COL = ID === 'collector', NMN = ID === 'nightman', SNT = ID === 'saintnight', TWO = ID === 'twonight', LV = +(Q.get('lv') || (A4 ? 25 : DLR ? 5 : MAG ? 19 : JGL ? 20 : CLM ? 18 : HRU ? 16 : TWO ? 16 : NMN ? 14 : SNT ? 15 : COL ? 15 : MOO ? 13 : OUT ? 11 : SIX ? 10 : 6)), ACT = +(Q.get('act') || (THR ? 12 : DLR ? 1 : MAG ? 8 : JGL ? 9 : CLM || HRU ? 7 : NMN || MOO ? 5 : COL || SNT || TWO ? 6 : SIX ? 4 : 2));
+  const party = (Q.get('party') || (DLR ? 'mage' : SIX || A4 || COL || NMN || SNT || TWO ? 'mage,duelist,archer,healer' : 'mage,duelist')).split(',').filter(Boolean), cap = k => k.charAt(0).toUpperCase() + k.slice(1);
   for (const k of party) Bank.story['met' + cap(k)] = true;
   if (ACT > 3) { Bank.story.cleared1 = true; Bank.story.reach2 = ACT - 3; App.area = 2; Bank.pouch = { potion: 3, draught: 2, clear: 1, ash: 1 }; } else Bank.story.reach1 = ACT;
-  if (COL && Q.get('past')) Bank.story.collector = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), beat: (Q.get('beat') || '').split(',').filter(Boolean).map(Number) };
+  if (A4) { Object.assign(Bank.story, { cleared1: true, cleared2: true, cleared3: true, gateTop: true, reach3: 3, reach4: ACT - 9, faced: { climber: { won: 1, lost: 0 }, juggler: { won: 1, lost: 0 } } }); App.area = 4; if (THR && Q.get('past')) Bank.story.tailor = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), mended: 0, left: 0 }; if (THR && Q.get('runs') && Bank.story.tailor) { Bank.story.tailor.runs = Q.get('runs').split(',').map(r => ({ n: parseInt(r), w: /w/.test(r) ? 1 : 0 })); if (/w/.test(Q.get('runs'))) Bank.story.tailor.best = 251; } }          // (area 4: ?event=thread, the Tailor; or ?event=NAME&act=10|11|12; &gear=0 for none)
+  else if (COL && Q.get('past')) Bank.story.collector = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), beat: (Q.get('beat') || '').split(',').filter(Boolean).map(Number) };
   else if (NMN) { Bank.story.cleared2 = true; if (Q.get('past')) { const w = +(Q.get('won') || 0), l = +(Q.get('lost') || 0); Bank.story.nightman = { how: Q.get('past'), won: w, lost: l, sky: 'w'.repeat(w) + 'l'.repeat(l) }; } }
   else if (TWO) { Bank.story.cleared2 = true; if (Q.get('past')) Bank.story.twoTogether = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0) }; }
   else if (SNT) { Bank.story.cleared2 = true; if (Q.get('past')) Bank.story.saintMet = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0) }; }
   else if (MOO) { Bank.story.cleared2 = true; if (Q.get('past')) Bank.story.moonmaid = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), clean: 0 }; }
   else if (MAG) { Bank.story.cleared2 = true; App.area = 3; Bank.story.gateTop = true; if (Q.get('past')) Bank.story.magistrate = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), paid: +(Q.get('paid') || 0), left: +(Q.get('left') || 0), book: (Q.get('book') || '').split(',').filter(Boolean).map(b => { const [who, law, how] = b.split('.'); return { who, law, how }; }), cracked: (Q.get('cracked') || '').split(',').filter(Boolean) }; }
+  else if (HRU) { Bank.story.cleared2 = true; App.area = 3; Bank.story.gateTop = true; if (Q.get('past')) Bank.story.haru = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), letter: +(Q.get('letter') || 0), walked: 0 }; }          // (plan 74: &past=won&won=1)
+  else if (CLM) { Bank.story.cleared2 = true; App.area = 3; Bank.story.gateTop = true; Bank.runs = +(Q.get('runs') || 11); if (Q.get('past')) Bank.story.climber = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), soup: +(Q.get('soup') || 0), walked: 0, at: Bank.runs - 1, cards: (Q.get('cards') || '').split(',').filter(Boolean), lent: null }; if (Q.get('strap')) Bank.story.strap = true; }          // (plan 72: &past=won&cards=hotSoles,hoarder&runs=30)
   else if (JGL) { Bank.story.cleared2 = true; App.area = 3; Bank.story.gateTop = true; if (Q.get('past')) Bank.story.juggler = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), lesson: +(Q.get('lesson') || 0), walked: 0, best: +(Q.get('best') || 0), came: +(Q.get('came') || 0) }; }
   else if (DLR) { if (Q.get('past')) Bank.story.dealer = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), hand: +(Q.get('hand') || 0), walked: 0, aces: 0, card: Q.get('card') || null }; }
   else if (OUT) { if (Q.get('past')) Bank.story.outrider = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), raced: +(Q.get('raced') || 0), thrown: Q.get('thrown') === '1' }; }
   else if (GNT) { if (Q.get('past')) Bank.story.drumman = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), quiet: 0 }; }
   else if (Q.get('past')) Bank.story.gunman = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0) };
   Bank.lv = {};
-  for (const k of ['hero'].concat(party)) { const gain = {}; for (const st of LV_STATS) gain[st] = lvAvgGain(k, st, LV); if (Q.get('fight') && Q.get('gear') !== '0') for (const [st, n] of Object.entries({ hp: 260, str: 26, mag: 18, def: 26, res: 20, crit: 6 })) gain[st] = (gain[st] || 0) + n; Bank.lv[k] = { lv: LV, xp: 0, gain }; }
+  for (const k of ['hero'].concat(party)) { const gain = {}; for (const st of LV_STATS) gain[st] = lvAvgGain(k, st, LV); if ((Q.get('fight') || A4) && Q.get('gear') !== '0') for (const [st, n] of Object.entries({ hp: 260, str: 26, mag: 18, def: 26, res: 20, crit: 6 })) gain[st] = (gain[st] || 0) + n; Bank.lv[k] = { lv: LV, xp: 0, gain }; }
   // every lesson known but the one about this boss
-  for (const id in COACH) if (id !== 'wetInk' && id !== 'cylinder' && id !== 'thdDrums' && id !== 'mrpWheat' && id !== 'ouHorse' && id !== 'openHand' && id !== 'openSword' && id !== 'saiHalo' && id !== 'twoSides' && id !== 'jgCatch') Bank.story['taught.' + id] = true;
+  for (const id in COACH) if (id !== 'wetInk' && id !== 'cylinder' && id !== 'thdDrums' && id !== 'mrpWheat' && id !== 'ouHorse' && id !== 'openHand' && id !== 'openSword' && id !== 'saiHalo' && id !== 'twoSides' && id !== 'jgCatch' && !/^cl[A-Z]/.test(id)) Bank.story['taught.' + id] = true;
   if (typeof baseGearGive === 'function') baseGearGive(); applyArts();
   if (typeof Ember !== 'undefined') Ember.start = then => then();
   App.seed = 1 + Math.floor(Math.random() * 99999); App.pickAct = ACT; Run.start(App.seed);
   const s = Run.s; if (Q.get('gold') || SIX || DLR) s.gold = +(Q.get('gold') || 60);
   for (const kind of party) if (!s.party.some(p => p.kind === kind)) { const g = wornNowOf(kind), hp = fighterWith(kind, g).hp; s.party.push({ kind, hp, hpMax: hp, gear: g }); }          // (one who only joins during this act)
   if (TWO) s.twoMet = { him: Q.get('him') || 'won', her: Q.get('her') || 'won' };
+  if (Q.get('map')) { App.screen = 'run'; RunUI.open('map'); return; }
   const n = Object.values(s.map.nodes).filter(q => q.row === 4)[0];
   if (Q.get('fight')) { if (Q.get('auto')) App.auto = true; s.path = []; Run.fight({ name: FIGHTS[Q.get('fight')].name, kinds: FIGHTS[Q.get('fight')].enemies.map(e => e.kind) }, 'elite'); if (Q.get('hp')) for (const u of App.F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * +Q.get('hp'))); return; }          // (plan 72) one that has no scene on the road yet
-  App.screen = 'run'; n.type = 'event'; n.road = true; n.event = ID; s.path = []; Run.enter(n);
+  App.screen = 'run'; if (THR) { s.threadDone = true; RoadEv.begin('thread'); return; } n.type = 'event'; n.road = true; n.event = ID; s.path = []; Run.enter(n);
 });
 </script>
 </body>

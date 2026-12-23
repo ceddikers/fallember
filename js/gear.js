@@ -17,7 +17,7 @@
 // Nothing here touches the page: tools/check.js loads it.
 
 const SLOTS = ['weapon', 'armor', 'charm'];
-const SLOT_NAME = { weapon: 'Sword', armor: 'Armor', charm: 'Charm' };
+const SLOT_NAME = { weapon: 'Sword', armor: 'Armor', charm: 'Charm', charm2: 'Strap' };          // (charm2, plan 72: a second charm on the Spare Strap, js/climber-gifts.js)
 // (v0.26.0) "Characters will each have their own unique item type for weapons": a weapon is its owner's kind
 // (GEAR who; none: the hero's swords). Armor and charms fit anyone.
 const WEAPON_NAME = { hero: 'Sword', mage: 'Grimoire', duelist: 'Rapier', archer: 'Bow', healer: 'Lantern' };
@@ -277,8 +277,10 @@ const Forge = {
   },
   wear(slot, uid) {
     // (a piece someone else has on comes off them)
-    if (uid) { const by = Bank.wearer(uid); if (by && by !== Bank.who) Bank.wornOf(by)[slot] = null; }
+    if (slot === 'charm2') return Strap.wear(uid);
+    if (uid) { const by = Bank.wearer(uid); if (by) { const W = Bank.wornOf(by); for (const s in W) if (W[s] === uid && (by !== Bank.who || s !== slot)) W[s] = null; } }
     Bank.worn[slot] = uid;
+    if (slot === 'charm' && uid && Bank.worn.charm2 && Bank.piece(Bank.worn.charm2).id === Bank.piece(uid).id) Bank.worn.charm2 = null;          // (never two of the same)
     Bank.save();
   },
   // three of a part for one of its monster's next grade (items.js)
@@ -294,7 +296,8 @@ const Forge = {
 };
 
 // The pieces worn now, as plain data a run can keep: [{ id, lv }].
-const wornNowOf = kind => SLOTS.map(s => Bank.piece(Bank.wornOf(kind)[s])).filter(Boolean).map(p => ({ id: p.id, lv: p.lv }));
+const wearSlots = kind => (Bank.wornOf(kind).charm2 ? SLOTS.concat('charm2') : SLOTS);          // (the slots they have something in or could)
+const wornNowOf = kind => wearSlots(kind).map(s => Bank.piece(Bank.wornOf(kind)[s])).filter(Boolean).map(p => ({ id: p.id, lv: p.lv }));
 const wornNow = () => wornNowOf(Bank.who);
 // The hero's health and stats with a set of pieces on (no boons): { hp, st }.
 function heroWith(pieces) { return fighterWith('hero', pieces); }

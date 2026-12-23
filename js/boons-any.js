@@ -391,10 +391,10 @@ function anyFoeTurn(F, u) {
         return;
       }
       case 'anyMime': {          // Copycat Counter: a violet copy of the hit lands again
-        const b = this.body(V, u), T = t + 0.22;
-        Fx.ring({ x: b.x, y: b.y, t0: t + 0.05, r0: 26, r1: 4, life: 0.2, tones: SG_VIOLET.slice(2) });
+        const b = this.body(V, u), T = t + SLOW.hit + 0.17;          // (2026-12-24: just after the counter's own hit. It was before it)
+        Fx.ring({ x: b.x, y: b.y, t0: T - 0.17, r0: 26, r1: 4, life: 0.2, tones: SG_VIOLET.slice(2) });
         Fx.kind('sgBloom', { x: b.x, y: b.y, r: 18, n: 12, core: 4, tones: SG_VIOLET, life: 0.3, t0: T, seed: sd });
-        Sfx.play('hitGood', d(0.22)); V.num(u, null, 0, 'COPYCAT', 'word', T + 0.04);
+        Sfx.play('hitGood', d(SLOW.hit + 0.17)); V.num(u, null, 0, 'COPYCAT', 'word', T + 0.04);
         this.struck(V, e, T, from, 'good', 1);
         return;
       }

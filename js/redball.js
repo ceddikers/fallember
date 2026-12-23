@@ -10,9 +10,10 @@ const RedBall = {
   on: false,
   has() { return typeof Run !== 'undefined' && !!Run.s && Run.owns('kRedBall') && (Run.s.party || []).length > 0; },
   // where a pair of hands is, round the fire
-  hand(k) { const S = Camp.SEATS[k]; return { x: S.x + S.dir * 9, y: S.y - 27 }; },
+  hand(k) { const S = Camp.SEATS[k]; return { x: S.x + S.dir * 9, y: S.y - (S.up || 27) }; },
   start() {
-    const s = Run.s; this.on = true; CampTalk.on = true; CampTalk.kind = 'ball'; this.ring = RB_ORDER.filter(k => Camp.seatOf(k)); this.r = makeRng(((s.seed || 1) * 733 + (s.n || 0) * 17 + (s.balls = (s.balls || 0) + 1) * 101) >>> 0);
+    const s = Run.s; this.on = true; CampTalk.on = true; CampTalk.kind = 'ball'; this.ring = RB_ORDER.filter(k => Camp.seatOf(k)); if (typeof Camp4 !== 'undefined' && Camp4.act() && Camp4.sister()) this.ring.splice(1, 0, 'sister');          // (area 4: his sister plays too, js/camp4.js)
+    this.r = makeRng(((s.seed || 1) * 733 + (s.n || 0) * 17 + (s.balls = (s.balls || 0) + 1) * 101) >>> 0);
     const t = App.wall; this.t0 = t; this.n = 0; this.over = null; this.from = 'hero'; this.got = {}; this.last = {}; this.best = rbBest(); this.T = t + 0.9; this.aim('hero', t + 0.9); Sfx.play('ui');
   },
   // the next throw: from whoever has it, at T

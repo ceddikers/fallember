@@ -18,6 +18,8 @@ const Fits = {
   worn(k) { return this.force && k in this.force ? !!this.force[k] : !!(this.data().own[k] && this.data().on[k]); },
   wear(k, on) { const D = this.data(); if (!D.own[k]) return false; D.on[k] = !!on; Bank.save(); return true; },
   any() { return Object.keys(this.data().own).length > 0; },
+  // what there is to pick from, which of them is on, and what each is called (js/nightcloaks.js adds the cloaks: 'night')
+  list(k) { return [false, true]; }, now(k) { return this.worn(k); }, label(k, on) { return on ? this.NAME[k] : 'Usual clothes'; },
 };
 // won: theirs if they don't have it yet, else one that somebody else is missing; null when all of them are owned. It is put on at once
 function fitGive(k) { const D = Fits.data(), id = !D.own[k] ? k : null; if (!id) return false; D.own[id] = D.on[id] = true; return true; }
@@ -164,7 +166,7 @@ const FIT_MAGE = { torso: ['..cCDd.K.dDCc...', '..cCDdgKgdDCc...', '.cCdDdvtvdDd
 Fits.card = function (who, on, X, Y, W, H, x, y, tw) {
   const g = UI.g, A = who === 'hero' ? ART.heroGC : ART[who], t = App.wall, S = this.S = this.S || {}, id = who + on, v = S[id] = S[id] || { x: 0, y: 0, lift: 0, art: A, st: {}, t0: t, u: { id: 0, kind: who } };
   if (t - (v.last || 0) > 0.3) v.t0 = t; v.last = t; const u = t - v.t0, p = vicPose(who, u), f0 = this.force;
-  TK.head((on ? this.NAME[who] : 'Usual clothes').toUpperCase(), x, y);
+  TK.head(this.label(who, on).toUpperCase(), x, y);
   this.force = { [who]: on }; const wp = Bank.piece(Bank.wornOf(who).weapon); if (wp && WEAPON_LOOKS[wp.id]) Looks.over[who] = wp.id;
   try {
     const live = A.live ? A.live(v, p, u, true) : null, cloth = live ? null : View.clothOf.call(View, v, p, u);
@@ -172,5 +174,5 @@ Fits.card = function (who, on, X, Y, W, H, x, y, tw) {
   } finally { this.force = f0; delete Looks.over[who]; }
   const cx = Math.round(X + W / 2 + 2), fy = Y + H - 44, rg = g.createRadialGradient(cx, fy - 50, 4, cx, fy - 50, 74); rg.addColorStop(0, on ? 'rgba(120,150,255,0.24)' : 'rgba(255,190,120,0.2)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(cx - 76, fy - 126, 152, 152);
   uiBox(cx - 32, fy - 2, 64, 3, '#05030a'); g.save(); g.scale(3, 3); sprDraw(g, v.st, Math.round(cx / 3), Math.round(fy / 3), {}); g.restore();
-  uiText(this.worn(who) === on ? 'Wearing it now.' : 'Space or click: wear it.', x, Y + H - 18, { color: this.worn(who) === on ? HY.gold : HY.dim });
+  uiText(this.now(who) === on ? 'Wearing it now.' : 'Space or click: wear it.', x, Y + H - 18, { color: this.now(who) === on ? HY.gold : HY.dim });
 };

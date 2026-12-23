@@ -18,7 +18,12 @@ B = {
     ('A   The Fitter', 'silver hair, glasses on a chain, a tape round the neck', 'Cut to Fit: a blade on each side of you'),
     ('B   The Dressmaker', 'a skirt sewn from night, sea, sunset and storm', 'On the Bias: the shears apart, a cut left open in the air'),
     ('C   The Apprentice', 'a hood with the sky inside it, hair to the knees', 'Running Stitch: over, under, and the thread behind')]),
+  'blossom': ('Lord Haru', 'Plan 74. Area 3, act 1. The gate with no wall. The one bright colour is the blossom.', 'bs', 'laststair', [
+    ('A   The Lord', 'long loose black hair, a plum coat with a pink lining', 'Excuse Me: one step past you, cutting on the way'),
+    ('B   The Bare Branch', 'hair tied with a white cord, one bare branch on the robe', 'The drawn cut, after "Bloom.": the branch flowers, the hair is down'),
+    ('C   The Long Watch', 'a straw hat with petals on it, armour on one shoulder', 'Watch the Branch: he cuts it off and rides it down')]),
 }
+OUTS = {'blossom': HERE.parent / 'docs/look/foes/blossom'}
 def shot(q):
     prof = tempfile.mkdtemp(prefix='mkfar-'); url = (HERE / 'roadboss.html').as_uri() + '?' + q
     dom = subprocess.run([CHROME, '--headless=new', '--disk-cache-size=1', f'--user-data-dir={prof}', '--virtual-time-budget=60000', '--dump-dom', url], capture_output=True, timeout=120).stdout.decode('utf8', 'replace')
@@ -35,6 +40,6 @@ def sheet(n):
     im = Image.new('RGB', (W, H), (8, 7, 14)); d = ImageDraw.Draw(im)
     d.text((18, 12), title, font=F('segoeuib.ttf', 38), fill=(255, 250, 240)); d.text((20, 60), sub, font=F('segoeui.ttf', 20), fill=(190, 186, 204))
     for i, (a, b, c) in enumerate(L): d.text((i * 620 + 18, y1 + 2), a, font=F('segoeuib.ttf', 26), fill=(255, 240, 220)); d.text((i * 620 + 18, y1 + 35), b, font=F('segoeui.ttf', 18), fill=(190, 186, 204)); d.text((i * 620 + 18, y2 + 5), c, font=F('segoeui.ttf', 18), fill=(255, 214, 180))
-    im.paste(idle, (0, y1 + 64)); im.paste(act, (1, y2 + 34)); d.text((18, y3 + 8), 'Beside Ash, on a stage (area 4 has none yet, so this one is from area 3)', font=F('segoeui.ttf', 18), fill=(190, 186, 204)); im.paste(st, (0, y3 + 40))
-    p = OUT / f'{n}-looks.png'; im.save(p, optimize=True); print(p, im.size)
+    im.paste(idle, (0, y1 + 64)); im.paste(act, (1, y2 + 34)); d.text((18, y3 + 8), 'Beside Ash, on the last climb' if n == 'blossom' else 'Beside Ash, on a stage (area 4 has none yet, so this one is from area 3)', font=F('segoeui.ttf', 18), fill=(190, 186, 204)); im.paste(st, (0, y3 + 40))
+    o = OUTS.get(n, OUT); o.mkdir(parents=True, exist_ok=True); p = o / f'{n}-looks.png'; im.save(p, optimize=True); print(p, im.size)
 for n in sys.argv[1:] or list(B): sheet(n)

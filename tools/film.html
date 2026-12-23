@@ -61,7 +61,11 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/fields-hollow.js?v=0.88.2"></script>
 <script src="../js/fields-bridge.js"></script>
 <script src="../js/fields-top.js"></script>
-<script src="../js/fields-court.js"></script><script src="../js/fields-square.js"></script>
+<script src="../js/fields-shore.js"></script>
+<script src="../js/fields-town.js"></script>
+<script src="../js/fields-pier.js"></script><script src="../js/fields-opensea.js"></script><script src="../js/fields-raft.js"></script><script src="../js/fields-lamproom.js"></script><script src="../js/fields-whaleback.js"></script><script src="../js/fields-raftcanal.js"></script><script src="../js/fields-lightrock.js"></script><script src="../js/fields-towerstair.js"></script>
+<script src="../js/fields-workroom.js"></script>
+<script src="../js/fields-court.js"></script><script src="../js/fields-square.js"></script><script src="../js/fields-square2.js"></script><script src="../js/fields-seafloor.js"></script><script src="../js/fields-gate.js"></script>
 <script src="../js/fx.js?v=0.63.0"></script>
 <script src="../js/skillfx.js?v=0.63.0"></script>
 <script src="../js/engine.js?v=0.63.0"></script><script src="../js/foerhythm.js"></script>
@@ -427,9 +431,119 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/juggler-ult.js"></script>
 <script src="../js/foes/climber-moves.js"></script>
 <script src="../js/foes/climber2-moves.js"></script>
+<script src="../js/foes/climber2-ult-moves.js"></script>
 <script src="../js/foes/climber.js"></script>
 <script src="../js/foes/climber-fx.js"></script>
 <script src="../js/foes/climber2-fx.js"></script>
+<script src="../js/foes/climber2-ult-place.js"></script>
+<script src="../js/foes/climber2-ult.js"></script>
+<script src="../js/foes/a4-kit.js"></script>
+<script src="../js/foes/wetsand-moves.js"></script>
+<script src="../js/foes/wetsand.js"></script>
+<script src="../js/foes/offers-moves.js"></script>
+<script src="../js/foes/offers.js"></script>
+<script src="../js/foes/heave-moves.js"></script>
+<script src="../js/foes/heave.js"></script>
+<script src="../js/foes/flatfoot-moves.js"></script>
+<script src="../js/foes/flatfoot.js"></script>
+<script src="../js/foes/flatfoot-fx.js"></script>
+<script src="../js/foes/lampcrab-moves.js"></script>
+<script src="../js/foes/lampcrab.js"></script>
+<script src="../js/foes/lampcrab-fx.js"></script>
+<script src="../js/foes/barnacle-moves.js"></script>
+<script src="../js/foes/barnacle.js"></script>
+<script src="../js/foes/barnacle-fx.js"></script>
+<script src="../js/foes/sandray-moves.js"></script>
+<script src="../js/foes/sandray.js"></script>
+<script src="../js/foes/sandray-fx.js"></script>
+<script src="../js/foes/gull-moves.js"></script>
+<script src="../js/foes/gull.js"></script>
+<script src="../js/foes/gull-fx.js"></script>
+<script src="../js/foes/figurehead-moves.js"></script>
+<script src="../js/foes/figurehead.js"></script>
+<script src="../js/foes/figurehead-fx.js"></script>
+<script src="../js/foes/captain-moves.js"></script>
+<script src="../js/foes/captain.js"></script>
+<script src="../js/foes/captain-fx.js"></script>
+<script src="../js/foes/heron-moves.js"></script>
+<script src="../js/foes/heron.js"></script>
+<script src="../js/foes/heron-fx.js"></script>
+<script src="../js/foes/porter-moves.js"></script>
+<script src="../js/foes/porter.js"></script>
+<script src="../js/foes/porter-fx.js"></script>
+<script src="../js/foes/laundress-moves.js"></script>
+<script src="../js/foes/laundress.js"></script>
+<script src="../js/foes/laundress-fx.js"></script>
+<script src="../js/foes/bellboy-moves.js"></script>
+<script src="../js/foes/bellboy.js"></script>
+<script src="../js/foes/bellboy-fx.js"></script>
+<script src="../js/foes/cook-moves.js"></script>
+<script src="../js/foes/cook.js"></script>
+<script src="../js/foes/cook-fx.js"></script>
+<script src="../js/foes/barber-moves.js"></script>
+<script src="../js/foes/barber.js"></script>
+<script src="../js/foes/barber-fx.js"></script>
+<script src="../js/foes/nightclerk-moves.js"></script>
+<script src="../js/foes/nightclerk.js"></script>
+<script src="../js/foes/nightclerk-fx.js"></script>
+<script src="../js/foes/bathhand-moves.js"></script>
+<script src="../js/foes/bathhand.js"></script>
+<script src="../js/foes/bathhand-fx.js"></script>
+<script src="../js/foes/band-moves.js"></script>
+<script src="../js/foes/band.js"></script>
+<script src="../js/foes/band-fx.js"></script>
+<script src="../js/foes/emptyboat-moves.js"></script>
+<script src="../js/foes/emptyboat.js"></script>
+<script src="../js/foes/emptyboat-fx.js"></script>
+<script src="../js/foes/seals-moves.js"></script>
+<script src="../js/foes/seals.js"></script>
+<script src="../js/foes/seals-fx.js"></script>
+<script src="../js/foes/oilman-moves.js"></script>
+<script src="../js/foes/oilman.js"></script>
+<script src="../js/foes/oilman-fx.js"></script>
+<script src="../js/foes/linewalker-moves.js"></script>
+<script src="../js/foes/linewalker.js"></script>
+<script src="../js/foes/linewalker-fx.js"></script>
+<script src="../js/foes/ticketman-moves.js"></script>
+<script src="../js/foes/ticketman.js"></script>
+<script src="../js/foes/ticketman-fx.js"></script>
+<script src="../js/foes/signalman-moves.js"></script>
+<script src="../js/foes/signalman.js"></script>
+<script src="../js/foes/signalman-fx.js"></script>
+<script src="../js/foes/stevedore-moves.js"></script>
+<script src="../js/foes/stevedore.js"></script>
+<script src="../js/foes/stevedore-fx.js"></script>
+<script src="../js/foes/swimmer-moves.js"></script>
+<script src="../js/foes/swimmer.js"></script>
+<script src="../js/foes/swimmer-fx.js"></script>
+<script src="../js/foes/pilot-moves.js"></script>
+<script src="../js/foes/pilot.js"></script>
+<script src="../js/foes/pilot-fx.js"></script>
+<script src="../js/foes/pilot2-moves.js"></script>
+<script src="../js/foes/pilot2.js"></script>
+<script src="../js/foes/pilot2-fx.js"></script>
+<script src="../js/foes/host-moves.js"></script>
+<script src="../js/foes/host.js"></script>
+<script src="../js/foes/host-fx.js"></script>
+<script src="../js/foes/host2-moves.js"></script>
+<script src="../js/foes/host2.js"></script>
+<script src="../js/foes/host2-fx.js"></script>
+<script src="../js/foes/harbourmaster-moves.js"></script>
+<script src="../js/foes/harbourmaster.js"></script>
+<script src="../js/foes/harbourmaster-fx.js"></script>
+<script src="../js/foes/harbourmaster2-moves.js"></script>
+<script src="../js/foes/harbourmaster2.js"></script>
+<script src="../js/foes/harbourmaster2-fx.js"></script>
+<script src="../js/foes/tailor-moves.js"></script>
+<script src="../js/foes/tailor.js"></script>
+<script src="../js/foes/tailor-fx.js"></script>
+<script src="../js/foes/tailor2-moves.js"></script>
+<script src="../js/foes/tailor2.js"></script>
+<script src="../js/foes/tailor2-fx.js"></script>
+<script src="../js/foes/tailor3-moves.js"></script>
+<script src="../js/foes/tailor3.js"></script>
+<script src="../js/foes/tailor3-fx.js"></script>
+<script src="../js/foetells.js"></script><script src="../js/foes/haru.js"></script><script src="../js/foes/haru-moves.js"></script><script src="../js/foes/haru-fx.js"></script><script src="../js/foes/haru2-moves.js"></script><script src="../js/foes/haru2-fx.js"></script><script src="../js/foes/haru3-moves.js"></script><script src="../js/foes/haru3-fx.js"></script><script src="../js/foes/haru4-moves.js"></script><script src="../js/foes/haru4-fx.js"></script><script src="../js/foes/haru5-moves.js"></script><script src="../js/foes/haru5-fx.js"></script>
 <script src="../js/foes/pilgrim.js"></script>
 <script src="../js/foes/pilgrim-fx.js"></script>
 <script src="../js/foes/tamer-moves.js"></script>
@@ -571,6 +685,14 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/boost.js"></script>
 <script src="../js/foeboost.js"></script>
 <script src="../js/foeboost-boss.js"></script><script src="../js/foeboost-things.js"></script>
+<script src="../js/foes/shore-hooks.js"></script>
+<script src="../js/foes/town-hooks.js"></script>
+<script src="../js/foes/pier-hooks.js"></script>
+<script src="../js/foes/a4boss-hooks.js"></script>
+<script src="../js/area4-gear.js"></script>
+<script src="../js/area4-events.js"></script>
+<script src="../js/area4-story.js"></script>
+<script src="../js/loosethread.js"></script>
 <script src="../js/foes/nobody-hits.js"></script>
 <script src="../js/anim62-react.js"></script>
 <script src="../js/anim62-life.js"></script>
@@ -580,8 +702,9 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="lead62-boss-c.js"></script>
 <script src="lead62-beasts-a.js"></script>
 <script src="lead62-beasts-b.js"></script>
-<script src="../js/outrider-gifts.js"></script><script src="../js/magistrate-gifts.js"></script><script src="../js/dealer-gifts.js"></script><script src="../js/juggler-gifts.js"></script><script src="../js/foes/coldswords.js?v=0.88.2"></script><script src="../js/foes/stranger3-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-fx.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-fx.js?v=0.88.2"></script>
-<script src="../js/foes/sister.js"></script><script src="../js/foes/sister-moves.js"></script><script src="../js/foes/sister-fx.js"></script><script src="../js/foes/sister-light.js"></script><script src="../js/foes/sister-suns.js"></script><script src="../js/foes/sister-dawn.js"></script><script src="../js/foes/sister-day.js"></script><script src="../js/foepulled.js"></script><script src="../js/giveway.js"></script>
+<script src="../js/outrider-gifts.js"></script><script src="../js/magistrate-gifts.js"></script><script src="../js/dealer-gifts.js"></script><script src="../js/juggler-gifts.js"></script><script src="../js/climber-gifts.js"></script><script src="../js/haru-gifts.js"></script><script src="../js/foes/coldswords.js?v=0.88.2"></script><script src="../js/foes/stranger3-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-fx.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-fx.js?v=0.88.2"></script>
+<script src="../js/foes/sister.js"></script><script src="../js/foes/sister-moves.js"></script><script src="../js/foes/sister-fx.js"></script><script src="../js/foes/sister-light.js"></script><script src="../js/foes/sister-suns.js"></script><script src="../js/foes/sister-dawn.js"></script><script src="../js/foes/sister-day.js"></script><script src="../js/foes/sister-spar-moves.js"></script><script src="../js/foes/sister-spar.js"></script>
+<script src="../js/sisterstep.js"></script><script src="../js/foepulled.js"></script><script src="../js/giveway.js"></script><script src="../js/outfits.js"></script><script src="../js/nightcloaks.js"></script>
 <script>
 'use strict';
 // Films a real fight on the real stage: the press bot plays it, and frames are taken at set times of
@@ -602,6 +725,7 @@ App.canvas = c; App.ctx = c.getContext('2d'); view.s = 1; view.ox = 0; view.oy =
 FIGHTS.showTusker = { name: 'A Tusker', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'tusker', x: 452, y: FIGHT_Y }] };
 FIGHTS.showDusk = { name: 'A Duskwing', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'duskwing', x: 452, y: FIGHT_Y - 6 }] };
 App.noHud = Q.get('hud') === '0';
+if (Q.get('fits')) Fits.force = Object.fromEntries(Q.get('fits').split(',').map(k => k.split(':')).map(([k, v]) => [k, v === 'night' ? 'night' : v !== '0']));          // &fits=hero:night,mage:1: who wears a cloak of the Tailor's, or the ??? outfit
 if (Q.get('wide') === '1') View.camera = () => null;          // (v0.89.1, plan 43) &wide=1: the camera stays out on the whole field (to film the sky)
 // (plan 61) &pairwide=1: a pair move filmed with the camera held out on the whole stage (no shots, zooms, kicks or split
 // screens), to judge the fighters' motion and weight
@@ -620,7 +744,7 @@ const BENCH = Q.get('bench') ? Q.get('bench').split(',').map(kind => ({ kind }))
 // (plan 33) &fight=three: three tuskers, to see a move that strikes every enemy
 FIGHTS.three = { name: 'Three Tuskers', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'tusker', name: 'Tusker A', x: 430, y: FIGHT_Y + 14, hpMax: 9000 }, { kind: 'tusker', name: 'Tusker B', x: 500, y: FIGHT_Y - 16, hpMax: 9000 }, { kind: 'tusker', name: 'Tusker C', x: 560, y: FIGHT_Y + 6, hpMax: 9000 }] };
 const F = App.F = makeFight(PARTY ? withParty(FIGHTS[Q.get('fight') || 'golem'], COMP.split(',').map(kind => ({ kind })), BENCH) : FIGHTS[Q.get('fight') || 'golem'], { seed: num('seed', 1), windows: 'normal', kindle: Q.has('kin') || Q.get('kindle') === '1' });
-if (Q.has('hold')) for (const u of F.units) if (u.kind === 'sister') u.sisHold = num('hold', 0);          // (plan 69) &hold=0..: which of her waits
+if (Q.has('hold')) for (const u of F.units) if (sisIs(u)) u.sisHold = num('hold', 0);          // (plan 69) &hold=0..: which of her waits
 // (v0.52.0) &kin=hero,mage: those start with a full Kindle gauge, so they kindle as their first turn comes
 if (Q.get("kin")) for (const k of Q.get("kin").split(",")) { const u = F.units.find(q => q.kind === k); if (u) { u.kin = KINDLE_MAX; u.next = 0.005; } }
 let swapped = false;
@@ -693,7 +817,7 @@ if (Q.get('ink')) { Q.get('ink').split(',').forEach((n, i) => { const u = F.unit
 if (Q.get('inkhalf')) for (const u of F.units) if (u.kind === 'inkmaster') { u.mem.red = u.mem.scrolled = true; u.mem.redNow = Q.get('redmove') === '1'; if (Q.get('inkhalf') === '2') u.mem.paperAt = -9; }
 if (Q.get('shrwing')) for (const u of F.units) if (u.kind === 'shroud') { u.shrWing = true; if (Q.get('shrwing') === '2') u.mem.lastStar = true; }          // (plan 48) the Shrouded Man after his change
 // (plan 44) &aimat=1.2,3.4: the player aims at the enemy between those seconds; &missat=1: the enemy has just missed (Six-Shot looks at his pistol)
-if (Q.get('aimat') || Q.get('missat')) { const [a0, a1] = (Q.get('aimat') || '9e9,9e9').split(',').map(Number), m0 = num('missat', 9e9), up0 = View.update; let done = false; View.update = function (t) { for (const v of this.vis) if (v && v.u.side === 'enemy') { v.mjAimTest = v.dlAimTest = v.ikAimTest = v.sxAimTest = t >= a0 && t < a1; if (!done && t >= m0) { done = true; v.sxMiss = t; } } return up0.apply(this, arguments); }; }
+if (Q.get('aimat') || Q.get('missat')) { const [a0, a1] = (Q.get('aimat') || '9e9,9e9').split(',').map(Number), m0 = num('missat', 9e9), up0 = View.update; let done = false; View.update = function (t) { for (const v of this.vis) if (v && v.u.side === 'enemy') { v.mjAimTest = v.hrAimTest = v.dlAimTest = v.ikAimTest = v.sxAimTest = t >= a0 && t < a1; if (!done && t >= m0) { done = true; v.sxMiss = t; } } return up0.apply(this, arguments); }; }
   if (typeof OU_TEST !== "undefined") { OU_TEST.horse = new URLSearchParams(location.search).get("orhit") === "horse"; const gt = Q.get("gait");          // &orhit=horse: the blow lands on the horse; &arrive=1&gait=walk|canter|gallop: the Outrider crosses the stage at that gait
     if (gt === "mount") ARRIVE.outrider = { len: 3.2, star: true, there: true, cam: { z: 0.625, dx: -132, dy: -118 }, keys: [[0, "fLean"], [1.2, "fLean"]].concat(OU_MOUNT.map(k => [k[0] + 1.2].concat(k.slice(1)))) };
     else if (gt) { const sp = { walk: 40, canter: 236, gallop: 350 }[gt], d0 = gt === "walk" ? 60 : 160; ARRIVE.outrider = { len: 30, star: true, cam: { z: 0.625, dx: -132, dy: -118 }, keys: [[0, { walk: "idle", canter: "ride", gallop: "couch" }[gt]]], at(v, s, p) { const D = sp * s; ouRide(v, p, gt, D); return { dx: d0 - D }; } }; } }
@@ -746,6 +870,8 @@ if (Q.get('rswear')) for (const u of F.units) if (u.kind === 'hero') { Looks.ove
 // (plan 51, step 9) &nobwear=1: everyone carries his weapon (=2: at +5)
 if (Q.get('scales')) for (const u of F.units) if (u.kind === 'healer') { Looks.over.healer = 'fairScales'; u.mods = Object.assign({}, F.mods, u.mods || {}, { healCure: 1 }); } else if (u.side === 'hero') fightAfflict(F, u, 'poison', { by: F.living('enemy')[0] });          // (plan 56) &scales=1: she carries the Fair Scales, they work, and the others start poisoned
 if (Q.has('ltwear')) for (const u of F.units) if (u.kind === 'archer') { Looks.over.archer = 'longThrow'; u.mods = Object.assign({}, F.mods, u.mods || {}, { longThrow: 0.4 }); u.ltN = +Q.get('ltwear'); if (u.ltN) View.on({ type: 'ltUp', unit: u, n: u.ltN, t: -1 }); }          // (plan 72) &with=archer&ltwear=3: she carries the Long Throw, 3 arrows up already
+if (Q.get('gswear')) for (const u of F.units) if (u.kind === 'hero') { Looks.over.hero = 'gateSword'; u.mods = Object.assign({}, F.mods, u.mods || {}, { gateMul: 0.4, gatePetal: 0.3 }); }          // (plan 74) &gswear=1: Ash carries the Gate Sword
+if (Q.has('petals')) { F.mods.petalByPetal = 0.12; for (const u of F.units) { if (u.mods) u.mods.petalByPetal = 0.12; if (u.side === 'enemy') { u.hgN = +Q.get('petals'); for (let i = 1; i <= u.hgN; i++) SigFx.on(View, { type: 'sig', id: 'hgLeaf', unit: u, from: F.units[0], n: i, t: -2 }); } } }          // &petals=6: Petal by Petal, that many left on them already
 if (Q.get('nobwear')) for (const u of F.units.concat(F.bench || [])) { const id = Object.keys(NOB_WEAPONS).find(k => (NOB_WEAPONS[k].who || 'hero') === u.kind); if (id && u.side === 'hero') { Looks.over[u.kind] = id; Object.assign(u.mods, Q.get('nobwear') === '2' ? NOB_WEAPONS[id].fx5 : NOB_WEAPONS[id].fx); } }
 if (Q.has('eyes') && typeof nobMind === 'function') nobMind(F).v = num('eyes', 5);          // (plan 51) &eyes=4: how many of his eyes are open
 if (Q.get("nyou")) { const u = F.units.find(q => KITS[q.kind].art === "nobody"); u.mem.you = F.units.find(q => q.kind === Q.get("nyou")); u.mem.youT = 0; }          // (plan 51, form 2) whoever he has picked

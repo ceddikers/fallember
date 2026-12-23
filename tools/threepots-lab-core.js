@@ -45,7 +45,7 @@ function deep(S, pl, o = NOTE) {
     if (a.t === 'play') { const Q = S.pots[a.p]; if (!Q.sides[0].length && !Q.sides[1].length) { const key = a.i + ':' + Q.chips; if (seen.has(key)) continue; seen.add(key); } }
     const T = C.clone(S); C.apply(T, pl, a); M.push({ a, q: P.judge(T, pl) - (a.t === 'fold' ? 0.3 : a.t === 'move' ? 0.25 : 0), s: 0, n: 0 });
   }
-  M.sort((x, y) => y.q - x.q); let K = M.slice(0, o.k); const st = M.find(m => m.a.t === 'stand'); if (!K.includes(st)) K.push(st);
+  M.sort((x, y) => y.q - x.q); let K = M.slice(0, o.k); const st = M.find(m => m.a.t === 'stand'); if (st && !K.includes(st)) K.push(st);          // (answering a raise, there is no standing)
   const foe = 1 - pl, out = new Set([...S.hands[pl], ...S.pots.flatMap(Q => Q.sides[0].concat(Q.sides[1]))].map(c => c.id)), pool = CARDS.filter(i => !out.has(i)), n = S.hands[foe].length;
   for (let r = 0; r < o.runs.length && K.length > 1; r++) {
     for (let k = 0; k < o.runs[r]; k++) {

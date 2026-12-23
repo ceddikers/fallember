@@ -1,11 +1,12 @@
 // Does every move look right and do what it should? Plays every move in the game on the real engine and the real screen.
 //
-//   node tools/movecheck.js OUTDIR [--only=id,id] [--who=kind,kind] [--chunk=40] [--jobs=5] [--block] [--nopics] [--life] [--big] [--full] [--at=1.2,1.3]
+//   node tools/movecheck.js OUTDIR [--only=id,id] [--who=kind,kind] [--chunk=40] [--jobs=5] [--block] [--nopics] [--life] [--says] [--big] [--full] [--at=1.2,1.3]
 //
 // Two passes a move. The first only measures: hidden errors, poses that don't exist, places that aren't numbers, parts that jump
 // in one frame, fighters out of the camera's shot, bodies that don't come home or don't settle back into their stance, effects
 // left lying about, and what the move did (who it hurt, healed, gave a status). The second takes pictures as the player sees them
 // (no HUD): the wind-up, just before the hit, the hit, after it, and once everyone is home. OUTDIR gets moves.json and pics/ID.jpg.
+// --says: only the enemies' lines (js/foetells.js): any move without one, and any that always hits everyone whose line doesn't say so (10 s: --chunk=300 --jobs=4).
 // Enemies meet three of the party and nobody blocks (--block: everyone does). --life: every enemy's way in, idle, hurt, broken and beaten instead of its moves. --big: pictures twice the size; --full: the whole screen (the others leave out the top quarter and the edges);
 // --at: pictures at these seconds into the move instead. --after: at these seconds round its last hit (--hit=0: its first). --q=boost=old: anything to add to the page's address. Read it with tools/movecheck-report.js.
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os'), url = require('url');
@@ -36,8 +37,8 @@ function install(ids, block, pics, lifeOf) {
   floatShadow = function () { if (!far) return fs0.apply(this, arguments); };
   const dress = () => { for (const v of View.vis) { const A = v && v.art; if (A && A.draw && !seen.has(A)) { seen.add(A); const d0 = A.draw; A.draw = function (p, st, o) { if (far && st && st.w) return; return d0.call(this, p, st, o); }; } } };
   const fresh = () => { for (const v of View.vis) if (v) { v.key = ''; if (v.gst) for (const g of v.gst) if (g) g.key = null; } };
-  const setups = { clFeet: 'climberFeetAct', clRound: 'climberRoundAct', clOver: 'climberOverAct', clBackIn: 'climberBackInAct', clBackUp: 'climberBackInAct', clRise: 'climberRise', rmpSlack: 'ropedmanTied', rmpBelay: 'ropedmanTied', ancHaul: 'anchormanUp', skfAboard: 'skiffmanUp', skfBail: 'skiffmanIn', dvrPend: 'diverUp', snfCap: 'snufferDown', ctrBack: 'cantorDown', rgwReach: 'ringwalkerFar', splPull: 'swordplanterTwo', oflNot: 'onefellLow', fpBankShot: 'fpBankShot', fpWedge: 'fpWedge', fpTickbird: 'fpTickbird', dkFinale: 'tamerLoose', awRide: 'strdWalker', ohKick: 'ouLoose', ohTrample: 'ouLoose' };
-  function setup(id, move) {
+  const setups = { clFeet: 'climberFeetAct', clRound: 'climberRoundAct', clOver: 'climberOverAct', clUlt: 'climberUltAct', clBackIn: 'climberBackInAct', clBackUp: 'climberBackInAct', clRise: 'climberRise', rmpSlack: 'ropedmanTied', rmpBelay: 'ropedmanTied', ancHaul: 'anchormanUp', skfAboard: 'skiffmanUp', skfBail: 'skiffmanIn', dvrPend: 'diverUp', snfCap: 'snufferDown', ctrBack: 'cantorDown', rgwReach: 'ringwalkerFar', splPull: 'swordplanterTwo', oflNot: 'onefellLow', fpBankShot: 'fpBankShot', fpWedge: 'fpWedge', fpTickbird: 'fpTickbird', dkFinale: 'tamerLoose', awRide: 'strdWalker', ohKick: 'ouLoose', ohTrample: 'ouLoose' };
+  function setup(id, move, seed0) {
     let f, u, tgt;
     if (PARTY.includes(move.who)) {
       const mates = [...new Set([move.who, move.pair && move.pair.who, 'mage', 'duelist'])].filter(k => k && k !== 'hero').slice(0, 2);
@@ -54,7 +55,7 @@ function install(ids, block, pics, lifeOf) {
       const nest = KITS.hunterNest.moves.includes(id); if (nest) def = FIGHTS.nest;
       if (move.who === 'rival') def = FIGHTS[id === 'rv3One' ? 'rival3d' : id.startsWith('rv3') ? 'rival3' : id.startsWith('rv2') ? 'rival2' : 'rival'];
       if (def.heroes && def.heroes.length === 1) def = withParty(def, [{ kind: 'mage' }, { kind: 'archer' }], []);
-      f = makeFight(def, { seed: 1, windows: 'normal' });
+      f = makeFight(def, { seed: seed0 || 1, windows: 'normal' });
       u = f.units.find(q => q.kind === (nest ? 'hunterNest' : nobK || move.who)); tgt = f.living('hero')[0];
       if (!u) throw Error('no ' + move.who + ' in its fight');
       if (id !== 'oflNot') u.hp = u.hpMax = 1000000;
@@ -217,6 +218,11 @@ function install(ids, block, pics, lifeOf) {
     if (errs.length) o.errs = [...new Set(errs)].slice(0, 5); R.push(o); }
   else for (const id of ids) {
     const move = MOVES[id]; errs = []; let o;
+    if (window.MC_SAYS) {          // (--says) does its line say so when it always reaches every fighter? Ten fights each, none of them played out
+      if (PARTY.includes(move.who)) continue; o = { id, who: move.who, says: FOE_TELLS[id] || null, tot: 0, all: 0 }; R.push(o); let line = null;
+      for (let sd = 1; sd <= 10; sd++) try { const Q = setup(id, move, sd * 7); Q.f.step(); fightStart(Q.f, Q.u, id, Q.tgt); const A = Q.f.act, hs = Q.f.living('hero'); if (!A) continue; line = foeTell(A); if (!A.blows.length) continue; o.tot++; if (hs.every(h => A.blows.some(b => b.def && b.def.crash || (b.tgt || A.target) === h))) o.all++; } catch (e) { o.err = String(e); }
+      o.line = line; o.kits = Object.keys(KITS).filter(k => !/Old$/.test(k) && [].concat(KITS[k].moves || []).includes(id)); o.wide = move.banner && line ? uiTextW(line) - (AW - 16) : 0; o.rows = line && !move.banner ? uiWrapLines(line, 330).length : 1; continue;
+    }
     try { o = play(id, move, null); } catch (e) { o = { id, who: move.who, fail: (e.stack || String(e)).slice(0, 300) }; }
     o.name = move.name; o.says = (typeof FOE_TELLS !== 'undefined' && FOE_TELLS[id]) || [move.hint, move.note].filter(Boolean).join(' ') || ''; if (move.pair) o.pair = move.pair.who;
     if (P && o.L) try {
@@ -238,7 +244,7 @@ function run(at, n) { return new Promise((ok, no) => {
     .replace('new URLSearchParams(location.search)', 'new URLSearchParams("fight=golem&hud=0")')
     .replace('for (const T of times) {', `const all = ${arg.includes('--life')} ? Object.keys(KITS).filter(k => !['hero', 'mage', 'archer', 'duelist', 'healer', 'puppet'].includes(k) && !/Old$/.test(k) && (${JSON.stringify(who || '')} === '' || ${JSON.stringify((who || '').split(','))}.includes(k))) : Object.keys(MOVES).filter(k => (${JSON.stringify(who || '')} === '' || ${JSON.stringify((who || '').split(','))}.includes(MOVES[k].who)) && (${JSON.stringify(only || '')} === '' || ${JSON.stringify((only || '').split(','))}.includes(k)));
       if (typeof FOE_TELLS === 'undefined') try { (0, eval)(${JSON.stringify(fs.readFileSync(path.join(ROOT, 'js/foetells.js'), 'utf8').replace('const FOE_TELLS', 'var FOE_TELLS'))}); } catch (e) { console.log(String(e)); }
-      window.MC_HOME = ${JSON.stringify(homes())}; window.MC_BIG = ${arg.includes('--big')}; window.MC_FULL = ${arg.includes('--full')}; window.MC_AT = ${opt('at') ? JSON.stringify(opt('at').split(',').map(Number)) : 'null'}; window.MC_AFTER = ${opt('after') ? JSON.stringify(opt('after').split(',').map(Number)) : 'null'}; window.MC_HIT = ${opt('hit') || 'null'}; const recs = (${install})(all.slice(${at}, ${at + n}), ${arg.includes('--block')}, ${!arg.includes('--nopics')}, ${arg.includes('--life')});
+      window.MC_SAYS = ${arg.includes('--says')}; window.MC_HOME = ${JSON.stringify(homes())}; window.MC_BIG = ${arg.includes('--big')}; window.MC_FULL = ${arg.includes('--full')}; window.MC_AT = ${opt('at') ? JSON.stringify(opt('at').split(',').map(Number)) : 'null'}; window.MC_AFTER = ${opt('after') ? JSON.stringify(opt('after').split(',').map(Number)) : 'null'}; window.MC_HIT = ${opt('hit') || 'null'}; const recs = (${install})(all.slice(${at}, ${at + n}), ${arg.includes('--block')}, ${!arg.includes('--nopics')}, ${arg.includes('--life')});
       const out = document.createElement('pre'); out.id = 'mc'; out.textContent = JSON.stringify({ total: all.length, recs }); document.body.appendChild(out); return;
       for (const T of times) {`);
   fs.writeFileSync(page, src);
@@ -254,5 +260,10 @@ function run(at, n) { return new Promise((ok, no) => {
     const r = await run(at, chunk); total = Math.min(total, r.total); for (const o of r.recs) if (o.pic) { fs.writeFileSync(path.join(OUT, 'pics', o.id + '.jpg'), Buffer.from(o.pic.split(',')[1], 'base64')); o.pic = 1; }
     parts[at / chunk] = r.recs; save(); console.log(Math.min(at + chunk, total) + '/' + total, Math.round((Date.now() - t0) / 1000) + ' s'); break; } catch (e) { if (k) { bad++; console.log('chunk', at, String(e)); break; } } } }));
   save(); const broke = parts.flat().filter(o => o && (o.fail || o.stuck)); for (const o of broke) console.log('BROKE:', o.id, o.fail || 'never finished');          // (an error inside a move, which ends it there)
+  if (arg.includes('--says')) {
+    const L = parts.flat().filter(Boolean), W = /every(one|body)|all of (you|your)|all over you|you all|each of you/i, say = (t, l) => console.log(t + ': ' + (l.length ? l.map(o => '\n  ' + o.who + ' ' + o.id + ': ' + o.says).join('') : 'none'));
+    say('NO LINE', L.filter(o => !o.says && o.kits.length)); say("ALWAYS HITS EVERYONE, LINE DOESN'T SAY SO", L.filter(o => o.says && o.tot && o.all === o.tot && !W.test(o.says)));
+    say('SAYS EVERYONE, NOT ALWAYS TRUE', L.filter(o => o.says && o.all < o.tot && W.test(o.says))); say('TOO LONG FOR THE SCREEN', L.filter(o => o.wide > 0 || o.rows > 2)); say("COULDN'T START", L.filter(o => o.err && !o.tot));
+  }
   save(); console.log(parts.flat().filter(Boolean).length, 'moves', broke.length, 'broke', bad, 'chunks failed', Math.round((Date.now() - t0) / 1000) + ' s');
 })();

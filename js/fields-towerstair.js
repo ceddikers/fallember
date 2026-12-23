@@ -1,0 +1,77 @@
+'use strict';
+// AREA 5, ACT 3'S FIGHTS: INSIDE THE LIGHT (docs/plan/76-area-5.md, section 6; a first painting, 2026-12-24). Not in the game yet: only the test pages load it.
+// The one idea: one round white room with no ceiling. The stair goes round and round the wall until you can't see it, and down the middle hangs the weight of a clock as big as a house.
+// Everything here is kept beautifully clean. Now and then what light there is comes back down the stairwell from the great glass at the top, and goes round the floor.
+//   FIELDS.towerstair
+const TS5 = { cx: 320, half: 372, base: 204, sconce: [[180, 92], [460, 72]], win: [[92, 96], [548, 96], [320, 60]], chain: 320, turn: 134 };
+const tsU = x => clamp((x - TS5.cx) / TS5.half, -1, 1), tsLon = x => Math.asin(tsU(x) * 0.985);          // where round the wall a point of the picture is (-1.4 .. 1.4)
+const tsCourse = (x, y) => y + (128 - y) * 0.2 * (1 - Math.sqrt(1 - Math.pow(tsU(x), 2) * 0.96));          // level lines round a round room bend up above your eye and down below it
+const tsStair = (x, k) => 190 - k * TS5.turn - (x - TS5.cx + 300) / 600 * 62 - 14 * Math.cos(tsU(x) * 1.5);          // the k-th time round, climbing to the right (the far half of it: the near half would be behind you)
+
+function tsPaint(S) {
+  const F = FIELDS.towerstair, c = fieldCanvas(), { put } = c, base = TS5.base; flMats(); FL.begin(c, F.lit);
+  const N = (n, b, q = {}) => matGet('ts5' + n, b, q), xs = f => { for (let x = -c.M; x < AW + c.M; x++) f(x); };
+  const PL = N('Plaster', '#96949a', { light: '#fff8e8', shadow: '#22263c' }), PL2 = N('Plaster2', '#888892', { light: '#fff4e0', shadow: '#20243a' }), DADO = N('Dado', '#2f5e58', { light: '#ecffe8', shadow: '#0e1a28' }), DADO2 = N('Dado2', '#274e4c', { light: '#dcffe8', shadow: '#0e1826' }), BRS = N('Brass', '#b88c40', { light: '#fff6c8', shadow: '#2c1c20', glow: 0.5 }), STN = N('Stone', '#7c808c', { light: '#fff4e0', shadow: '#181c30' }), STN2 = N('Stone2', '#6c707e', { light: '#fff0d8', shadow: '#181c30' }), WD = N('Wood', '#80553a'), WD2 = N('Wood2', '#684530'), WD3 = N('Wood3', '#986c4a'), IRN = N('Iron', '#3e4250', { cold: true }), LEAD = N('Lead', '#6a7080', { cold: true, light: '#f0f4ff', glow: 0.4 }), RED = N('Red', '#9a3c3a'), WHT = N('Tile', '#b6b4ae', { light: '#fffaf0', shadow: '#2a2c42' }), GRN = N('TileG', '#3c6a60', { light: '#e8ffee', shadow: '#101c28' });
+
+  // ================ the wall: plaster, going up for ever, with a green dado and a brass line round it
+  for (let y = -c.M; y < base + 4; y++) xs(x => { const u = tsU(x), lon = tsLon(x), v = tsCourse(x, y), up = clamp((70 - y) / 150, 0, 1), n = [-u * 0.92, 0.06, Math.sqrt(1 - u * u * 0.84)], row = Math.floor((v + 300) / 15), jy = (v + 300) % 15, col = lon / 0.17 + (row & 1) * 0.5, jx = col - Math.floor(col), id = hash2(Math.floor(col), row, 5803), pt = flbNoise(lon * 14, y / 14, 5805);
+    if (v > 152) { const pn = (lon / 0.115 + 100) % 1, e = v - 152; FL.px(x, y, e < 5 ? BRS : (e > 9 && e < 44 && pn > 0.14 && pn < 0.86) ? DADO : DADO2, e < 5 ? [n[0], 0.8 - e * 0.35, 0.6] : n, { depth: 0.04, bias: e < 5 ? 0.2 : (Math.abs(pn - 0.14) < 0.03 || Math.abs(e - 9) < 1 ? -1.2 : Math.abs(pn - 0.86) < 0.03 || Math.abs(e - 44) < 1 ? 1 : 0) - (e > 46 ? 0.7 : 0) }); return; }
+    FL.px(x, y, id < 0.5 ? PL : PL2, n, { depth: 0.05 + 0.5 * up, bias: (jy < 1 || jx < 0.03 ? -0.75 : jy < 2 ? 0.35 : 0) + (id - 0.5) * 0.55 + (pt - 0.5) * 0.9 - 1.8 * up }); });
+  // ---- windows, deep in the wall, with the weather going past behind them
+  F.panes = []; for (const [i, [wx, wy]] of TS5.win.entries()) { const w = i === 2 ? 15 : 13, h = i === 2 ? 27 : 25, sk = -tsU(wx) * 5; for (let y = -h - w - 6; y <= h + 8; y++) for (let x = -w - 7; x <= w + 7; x++) { const top = -h - Math.sqrt(Math.max(0, w * w - x * x)) * 0.95, tO = -h - Math.sqrt(Math.max(0, (w + 5) ** 2 - x * x)) * 0.98; if (y < tO || (Math.abs(x) > w + 5 && y < h)) continue; if (y >= h) { if (y < h + 5) FL.px(wx + x, wy + y, STN, [x / 40, y < h + 2 ? 1 : 0, 0.5], { bias: y < h + 2 ? 1 : -0.5 }); else if (hash2(x, y, 5807) < 0.6) fieldShade(c, wx + x, wy + y, 0.4, [16, 18, 34]); continue; }
+      const inn = Math.abs(x) <= w && y > top; if (!inn) { FL.px(wx + x, wy + y, STN, [x < -w ? 0.6 : x > w ? -0.6 : 0, y < -h ? -0.5 : 0, 0.7], { bias: (Math.floor((y + 80) / 9) % 2 ? 0.3 : -0.1) }); continue; } const dx = x - sk, rev = Math.abs(dx) > w - 3 || y > h - 3 || y < top + 3; if (rev) { FL.px(wx + x, wy + y, PL, [dx < 0 ? 0.9 : -0.9, y > h - 3 ? 1 : 0, 0.3], { bias: -0.6 }); continue; } const bar = Math.abs(x - sk) < 1 || Math.abs(y + h * 0.25) < 1 || Math.abs(y - h * 0.38) < 1; if (bar) put(wx + x, wy + y, PK('#191c28')); else { put(wx + x, wy + y, PK('#101a30')); F.panes.push(wx + x, wy + y); } } }
+  // ---- brass pipes and the bell pull, up the left; a speaking tube and a row of hooks with oilskins, right
+  for (const [x, w] of [[236, 2], [243, 1.4]]) for (let y = -c.M; y < 154; y++) for (let i = -w; i <= w; i++) FL.px(x + i, y, BRS, [i / w * 0.9, 0, 0.6], { bias: (y + 40) % 46 < 4 ? 0.9 : (y + 40) % 46 === 4 ? -1.2 : -0.2, depth: 0.35 * clamp((60 - y) / 130, 0, 1) });
+  for (const [x, C, l] of [[474, N('Oil', '#c8983c'), 34], [490, N('Oil2', '#b88830'), 38], [506, N('Coat', '#d8d6d0'), 30]]) { for (let j = 0; j < l; j++) { const w = 3 + 4.6 * Math.pow(j / l, 0.6); for (let i = -w; i <= w; i++) FL.px(x + i, 150 + j, C, [i / w * 0.9 + 0.3 * Math.sin(i * 1.4 + j * 0.05), 0.3, 0.6], { bias: Math.sin(i * 1.5) > 0.6 ? -0.9 : j > l - 2 ? -0.8 : 0.1 }); } for (let i = -2; i <= 2; i++) for (let j = -3; j < 1; j++) FL.px(x + i, 149 + j, BRS, [i / 3, 0.6, 0.6], {}); }
+
+  // ================ the stair: round and round, each turn further up and further into the dark
+  const flight = k => { const dk = 0.55 * clamp(k / 1.7, 0, 1); for (let n = 0; n < 40; n++) { const l0 = -1.36 + n / 40 * 2.72, x0 = TS5.cx + Math.sin(l0) / 0.985 * TS5.half, x1 = TS5.cx + Math.sin(l0 + 0.068) / 0.985 * TS5.half, xm = (x0 + x1) / 2, u = tsU(xm), y = Math.round(tsStair(xm, k)), out = 12 + 13 * Math.abs(u), und = clamp((90 - y) / 60, 0, 1), T = Math.round(5 + 9 * und); if (y > base - 4) continue;
+      for (let x = Math.round(x0); x < Math.round(x1) + 1; x++) { for (let j = 0; j < 5; j++) FL.px(x, y + j, j < 2 ? STN : STN2, [-u * 0.6, j < 1 ? 1 : 0.1, 0.6], { depth: dk, bias: (j < 1 ? 0.9 : 0) + (x === Math.round(x0) ? -1.2 : 0) }); for (let j = 5; j < 5 + T; j++) { const w = (j - 5) / T; if (x < lerp(x0, x1, w * 0.35)) continue; FL.px(x, y + j, STN2, [-u * 0.5, -0.8, 0.5], { depth: dk, bias: -1 - w * 0.6 }); } for (let j = 5 + T; j < 16 + T; j++) fieldShade(c, x, y + j, 0.42 * (1 - (j - 5 - T) / 11), [14, 16, 34]); }
+      const pp = (X, Y, h, M, w = 1) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) FL.px(X + i, Y - j, M, [-0.4, 0.2, 0.8], { depth: dk, bias: j > h - 3 ? 0.6 : -0.1 }); }; if (n % 2 === 0) pp(Math.round(xm), y - 1, 23, IRN); }
+    for (let x = -c.M; x < AW + c.M; x++) { if (Math.abs(tsU(x)) > 0.965) continue; const y = Math.round(tsStair(x, k)) - 24; if (y > base - 30) continue; for (let j = 0; j < 3; j++) FL.px(x, y + j, BRS, [-tsU(x) * 0.5, 0.9 - j * 0.6, 0.6], { depth: dk * 0.8, bias: j < 1 ? 0.8 : -0.4 }); } };
+  for (const k of [2, 1, 0]) flight(k);
+  // the dark at the top of it
+  for (let y = -c.M; y < 40; y++) xs(x => fieldShade(c, x, y, 0.72 * Math.pow(clamp((40 - y) / 82, 0, 1), 1.3), [8, 10, 24]));
+
+  // ================ the floor: tiles in rings round a brass grating, because everything here is round
+  const CY = 270, sq = 0.4; for (let y = base; y < AH + c.M; y++) xs(x => { const dy = (y - CY) / sq / (0.86 + 0.28 * clamp((y - base) / 154, 0, 1.1)), dx = x - TS5.cx, r = Math.hypot(dx, dy), an = Math.atan2(dy, dx), ring = Math.floor(r / 34), rf = r / 34 - ring, cnt = Math.max(8, ring * 6 + 6), a = (an / TAU + 1) * cnt + (ring & 1) * 0.5, af = a - Math.floor(a), id = hash2(Math.floor(a) % cnt, ring, 5809), jn = rf < 0.05 || af * TAU * r / cnt < 1.7, n = flbNoise(x / 9, y / 4, 5811), sh = flbNoise(x / 60, y / 9, 5813); let M = (Math.floor(a) + ring) & 1 ? WHT : GRN, b = M === WHT ? -1.7 : -1.1; if (ring === 5) { M = id < 0.5 ? BRS : BRS; b = -1.9; } if (ring === 0) { const gr = (Math.floor(dx / 5) + Math.floor(dy / 5)) & 1; put(x, y, PK(Math.abs(rf - 0.93) < 0.07 ? '#e0b860' : gr ? '#8a6a34' : '#0c0e18')); return; }
+    FL.px(x, y, M, [0, 1, 0.3], { flat: true, noMark: true, bias: b + (jn ? -1.5 : 0) + (rf > 0.05 && rf < 0.1 ? 0.5 : 0) + (id - 0.5) * 0.7 + (n - 0.5) * 0.7 }); if (sh > 0.5) fieldShade(c, x, y, clamp((sh - 0.5) * 1.1, 0, 0.2), [196, 188, 178]); });
+  for (let y = base; y < base + 7; y++) xs(x => fieldShade(c, x, y, 0.6 * (1 - (y - base) / 7), [12, 14, 30]));
+  // a mop and a bucket, standing ready; a stack of oil cans; the first step, with a pair of outdoor shoes beside it
+  { const X = 566, Y = 216; fieldPool(c, X, Y + 1, 22, 4, [10, 12, 28], 0.6); for (let j = 0; j < 70; j++) for (let i = 0; i < 2; i++) FL.px(X + 14 - j * 0.16 + i, Y - j, WD3, [i ? 0.6 : -0.6, 0, 0.7], {}); for (let j = 0; j < 15; j++) { const w = 9 + j * 0.25; for (let i = -w; i <= w; i++) FL.px(X + i, Y - j, j === 13 || j === 4 ? BRS : LEAD, [i / w * 0.95, j > 13 ? 1 : 0, 0.6], { bias: j > 13 ? 0.7 : 0 }); } }
+  { const X = 60, Y = 218; fieldPool(c, X + 8, Y + 1, 36, 5, [10, 12, 28], 0.6); for (const [x, y] of [[X - 12, Y], [X + 10, Y + 2], [X + 32, Y], [X, Y - 18], [X + 22, Y - 17]]) for (let j = 0; j < 17; j++) for (let i = -9; i <= 9; i++) FL.px(x + i, y - j, j > 5 && j < 12 ? RED : BRS, [i / 9.5, j > 15 ? 1 : 0, 0.6], { bias: (j === 5 || j === 12 ? -1 : j > 15 ? 0.6 : 0) }); }
+  // ---- and the round of dark at the edges
+  for (let y = -c.M; y < AH + c.M; y++) xs(x => { const d = Math.hypot((x - 320) / 430, (y - 210) / 270), a = clamp((d - 0.68) * 1, 0, 0.55); if (a > 0.03) fieldShade(c, x, y, a, [8, 9, 22]); });
+  // ---- the weight, kept apart, because it goes up and down
+  { const cv = document.createElement('canvas'); cv.width = 60; cv.height = 104; const g = cv.getContext('2d'), P = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); }, LD = ['#20242f', '#333846', '#4a5162', '#687083', '#8c95a8', '#bcc6d6', '#eef4ff'], BR = ['#3a2420', '#6a4828', '#987038', '#c89a48', '#f0cc78', '#fff4c0'];
+    for (let y = 0; y < 104; y++) for (let x = 0; x < 60; x++) { const u = (x - 29.5) / 25, bandy = (y >= 20 && y < 27) || (y >= 92 && y < 99), cap = y < 20, w = cap ? (y < 8 ? 0.12 : 0.12 + 0.88 * Math.pow((y - 8) / 12, 0.6)) : y >= 99 ? 1 - (y - 98) * 0.06 : bandy ? 1.06 : 1; if (Math.abs(u) > w) continue; const s = u / w, l = 0.52 + 0.42 * Math.cos((s + 0.42) * 2.1) + 0.12 * (s > 0.72 ? (s - 0.72) * 4 : 0) + (hash2(x >> 1, y >> 2, 5815) - 0.5) * 0.08 + (bayer(x, y) - 0.5) * 0.1, R = bandy || cap ? BR : LD; P(x, y, R[clamp(Math.floor(l * R.length * 0.92), 0, R.length - 1)]); if (Math.abs(s) > 0.95) P(x, y, R[0]); if (bandy && (y === 20 || y === 92)) P(x, y, R[5]); if (y === 27 || y === 99) P(x, y, LD[0]); }
+    // a small brass plate on it, which has been polished until you can't read it
+    g.fillStyle = BR[0]; g.fillRect(17, 50, 28, 15); g.fillStyle = BR[3]; g.fillRect(18, 51, 26, 13); g.fillStyle = BR[5]; g.fillRect(18, 51, 26, 1); g.fillRect(21, 52, 5, 12); g.fillStyle = BR[2]; g.fillRect(28, 55, 13, 1); g.fillRect(28, 59, 9, 1); F.weight = cv; }
+  flToStage(F); F.lanterns = []; F.feet = [];
+  F.lights = TS5.sconce.map(([x, y]) => ({ x, y, r: 190, col: [255, 204, 146], a: 0.26 })).concat([{ x: 320, y: 262, r: 330, ry: 0.44, col: [255, 232, 196], a: 0.4 }]);
+  S.bg = c.done(); S.front = fieldCanvas().done();
+}
+FIELDS.towerstair = {
+  name: 'Inside the Light', sun: { x: 320, y: 40 }, sunCol: [190, 180, 150], amb: [0.6, 0.6, 0.72], lanterns: [], paint: tsPaint,
+  lit: { key: { dir: [0, 0.75, 0.66], col: [255, 228, 180], k: 0.4 }, sky: [128, 136, 166], ground: [110, 100, 100], amb: 0.7, tint: 0.5, haze: [20, 24, 46], shadowCol: [14, 14, 32], shadowA: 0.42, shadowFrom: [320, 40],
+    points: TS5.sconce.map(([x, y]) => ({ x, y, fy: 226, r: 210, col: [255, 196, 124], k: 0.5, z: 30 })) },
+};
+if (typeof FIELD_DETAIL !== 'undefined') FIELD_DETAIL.towerstair = null;
+// the light that comes back down from the top: a quarter of a minute to go round, and it only finds the floor for part of it
+const tsBeam = t => { const T = ((t % 12) + 12) % 12, u = (T - 2) / 6; return u < 0 || u > 1 ? null : { x: lerp(150, 500, 0.5 - 0.5 * Math.cos(Math.PI * u)), a: Math.min(1, u * 5, (1 - u) * 5) }; };
+if (typeof FIELD_ANIM !== 'undefined') FIELD_ANIM.towerstair = {
+  back(q, t) {
+    const F = FIELDS.towerstair; if (!F.weight) return; const fl = Math.max(0, Math.sin(t * 0.9 + 2)) > 0.985 ? 1 : 0;
+    // the storm in the windows
+    for (let i = 0; i < F.panes.length; i += 2) { const x = F.panes[i], y = F.panes[i + 1], n = flbNoise(x / 12 - t * 1.4, y / 7, 5821); let c = n > 0.62 ? '#33486a' : n > 0.46 ? '#1f3050' : null; if (hash2(x + Math.floor(t * 16) * 3, (y + Math.floor(t * 30) * 5) >> 2, 5823) < 0.05) c = '#a4c0dc'; if (fl) c = n > 0.4 ? '#c4d8f8' : '#7c98c8'; if (c) { q.fillStyle = c; q.fillRect(x, y, 1, 1); } }
+    // the chain, and the weight coming down it a tooth at a time
+    const tick = Math.floor(t * 2), k = Math.min(1, (t * 2 - tick) * 5), drop = ((tick - 1 + smooth(k)) * 0.9) % 34, wy = 40 + drop + (k < 1 ? 1.2 * Math.sin(k * Math.PI * 2) * (1 - k) : 0), x = TS5.chain; for (let y = -30, i = 0; y < wy + 2; y += 5, i++) { const Y = Math.round(y + (drop % 10)); if (Y > wy) break; if (i & 1) { q.fillStyle = '#2a2430'; q.fillRect(x - 3, Y, 6, 7); q.fillStyle = '#a07a3c'; q.fillRect(x - 3, Y, 2, 7); q.fillRect(x + 1, Y, 2, 7); q.fillRect(x - 2, Y, 4, 2); q.fillRect(x - 2, Y + 5, 4, 2); q.fillStyle = '#f0d088'; q.fillRect(x - 3, Y + 1, 1, 4); } else { q.fillStyle = '#6a4c28'; q.fillRect(x - 1, Y - 1, 3, 7); q.fillStyle = '#d8b060'; q.fillRect(x - 1, Y - 1, 1, 7); } }
+    q.save(); q.globalAlpha = 0.34; q.fillStyle = '#0c0e1e'; q.beginPath(); q.ellipse(x, 262, 25, 7, 0, 0, TAU); q.fill(); q.restore(); q.drawImage(F.weight, x - 30, Math.round(wy) - 1);
+    // the two wall lamps, polished every morning
+    for (const [i, [lx, ly]] of TS5.sconce.entries()) { const box = (a, b, w, h, c) => { q.fillStyle = c; q.fillRect(lx + a, ly + b, w, h); }; box(-6, 12, 13, 4, '#6a4828'); box(-6, 12, 13, 1, '#f0cc78'); box(-2, 16, 5, 9, '#8a6430'); box(-2, 16, 1, 9, '#e0b860'); box(-5, 2, 11, 10, '#c89a48'); box(-5, 2, 2, 10, '#fff0b8'); box(4, 2, 2, 10, '#6a4828'); box(-3, -12, 7, 14, '#ffca70'); box(-2, -11, 5, 12, '#ffe8a8'); box(-1, -8 + Math.round(Math.sin(t * 7 + i)), 3, 8, '#fffdf0'); box(-4, -13, 9, 2, '#a8843c'); box(-4, -12, 1, 13, '#e8f0ec'); }
+  },
+  glow(g, t) {
+    for (const [i, [x, y]] of TS5.sconce.entries()) { const f = faFlick(t, i * 9); faBlob(g, x, y - 4, 20, [255, 214, 140], 0.26 * f); faBlob(g, x, y - 4, 84, [255, 190, 116], 0.055 * f); }
+    const b = tsBeam(t); if (b) { g.save(); const X = b.x, G = g.createLinearGradient(0, -20, 0, 280); G.addColorStop(0, `rgba(255,240,200,${0.05 * b.a})`); G.addColorStop(1, `rgba(255,232,180,${0.24 * b.a})`); g.fillStyle = G; for (const w of [1, 0.62]) { g.beginPath(); g.moveTo(320 - 9 * w, -30); g.lineTo(320 + 9 * w, -30); g.lineTo(X + 62 * w, 278); g.quadraticCurveTo(X, 278 + 26 * w, X - 62 * w, 278); g.fill(); } g.translate(X, 278); g.scale(1, 0.34); faBlob(g, 0, 0, 92, [255, 236, 190], 0.4 * b.a); g.restore(); }
+  },
+};

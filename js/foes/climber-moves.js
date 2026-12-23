@@ -104,7 +104,7 @@ function clAi(F, u) {
   const L = Object.entries(W).map(([id, w]) => [id, clCostOf(id) > n ? 0 : w * (id === m.last ? 0.12 : id === m.prev ? 0.6 : 1) * (m.seen && m.seen[id] ? 1 : 2)]);
   let r = F.rng() * L.reduce((s, q) => s + q[1], 0); for (const [id, w] of L) { r -= w; if (r < 0) return out(id); } return out('clWalk');
 }
-KITS.climber = { pickY: 34, topBar: true, name: 'The Climber', art: 'climber', bossy: true, hp: 50000, stats: { str: 190, mag: 190, def: 26, res: 26, spd: 41, eva: 3 }, stagger: 130, weak: [], resist: [], immune: ['sleep', 'frozen', 'confused', 'doom'],
+KITS.climber = { pickY: 34, topBar: true, name: 'The Climber', art: 'climber', bossy: true, hp: 52000, stats: { str: 172, mag: 172, def: 26, res: 26, spd: 41, eva: 3 }, stagger: 130, weak: [], resist: [], immune: ['sleep', 'frozen', 'confused', 'doom'],
   moves: ['clWalk', 'clStrap', 'clBack', 'clLeap', 'clCarry', 'clTea'], ai: clAi,
   onLand(F, a, b, r) {
     const u = a.actor, t = a.target, clean = r.g === 'clean' && b.key === 'act', dodged = b.key === 'dodge' && r.inTime, hit = !r.inTime && !b.sidestep; if (clean || dodged) a.clSafe = (a.clSafe || 0) + 1;

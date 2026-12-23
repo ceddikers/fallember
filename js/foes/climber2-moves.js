@@ -47,7 +47,7 @@ function clDealCards(F, u) { const L = CL_CARD_IDS.filter(id => clCanGet(F, u, i
 function clTake(F, id) {
   const u = clOf(F), P = F.clPick; if (!u || !P || !P.ids.includes(id)) return false; u.clC.push(id); u.clGot = id; fightEmit(F, 'clCard', { unit: u, id, ids: P.ids.slice() });
   if (id === 'roomToGrow') u.clGrow = true; if (id === 'earlyStart') u.clEarly = 2;
-  if (P.left > 1) { u.clGrow = false; const rest = P.ids.filter(q => q !== id), M = CL_CARD_IDS.filter(q => clCanGet(F, u, q) && !rest.includes(q)); if (M.length) rest.push(M[Math.floor(F.rng() * M.length)]); F.clPick = { ids: rest, left: P.left - 1, t0: F.t }; return true; }
+  if (P.left > 1) { u.clGrow = false; const rest = P.ids.filter(q => q !== id), M = CL_CARD_IDS.filter(q => clCanGet(F, u, q) && !rest.includes(q)); if (M.length) rest.push(M[Math.floor(F.rng() * M.length)]); if (rest.length) F.clPick = { ids: rest, left: P.left - 1, t0: F.t }; if (rest.length) return true; }          // (they already have the rest: js/roomfortwo.js, their cards for good)
   F.clPick = null; u.clStage = (u.clStage || 0) + 1; clMin(F, u); F.phase = 'gap'; F.gapT = F.t + CL_READ; return true;
 }
 const CL_READ = 2.1;          // (they read it, and it goes on the pack)

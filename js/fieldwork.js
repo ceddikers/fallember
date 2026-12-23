@@ -41,7 +41,7 @@ if (typeof document === 'undefined') {
 } else {
   // ---------------------------------------------------------------- the page
   globalThis.FieldWork = {
-    SRC: /\/(core|pix|stage|fields[^/]*|fieldlight|pair[^/]*)\.js/,          // what the painting needs (a script that fails there is passed over)
+    SRC: /\/(core|pix|stage|street-lit|fields[^/]*|fieldlight|pair[^/]*)\.js/,          // what the painting needs (a script that fails there is passed over)
     w: null, state: 'off', busy: null, failed: {}, me: document.currentScript ? document.currentScript.src : '',
 
     // once the player has pressed something (the pages that only test the game never do)

@@ -198,18 +198,19 @@ const TPDeed = (() => {
       const selfUp = self ? self.up - (lit ? 2 : 0) : 0, X = W && W.of ? { G, L, r, pl, a, me, lost, P: G.pots[r.p], ally: G.pots[r.p].sides[pl].filter(c => c !== me), foe: G.pots[r.p].sides[1 - pl], cx: o.cx, get t() { return t; } } : null;
       for (const g of mine) cut(g);
       if (W) {
-        const eaten = list.find(q => q.gone === 'eaten'), sent = a.t === 'move' && list.find(q => q.gone === 'hand' && q.w !== pl), froze = list.find(q => q.froze), cup = a.t === 'play' ? suitsOf(id).includes('cup') || id === 'xDancer' : !!W.leaps;
+        const eaten = list.find(q => q.gone === 'eaten'), sent = a.t === 'move' && list.find(q => q.gone === 'hand' && q.w !== pl), froze = list.find(q => q.froze), cup = a.t === 'play' ? suitsOf(id).includes('cup') || id === 'xDancer' || id === 'xTailor' : !!W.leaps;
         if (W.sign) { const T = W.of.sign.src(X); if (T.length) act(me.uid, 'sign', W.sign, T); }
         if (W.burn && r.chips[r.p] < 0) [burnT] = act(me.uid, 'burn', W.burn, W.of.burn.src(X));
         if (W.eat && eaten) { const [s] = act(me.uid, 'eat', W.eat, [{ uid: eaten.uid, n: 2, was: spot(eaten) }]); add(eaten.uid, { t: s }); selfT = s + 0.2; }
         if (W.grab && sent) { const [s] = act(me.uid, 'grab', W.grab, [{ uid: sent.uid, n: 2, was: spot(sent) }]); add(sent.uid, { t: s }); }
-        if (W.give && cup) { const T = list.filter(q => q.uid !== me.uid && q.w === pl && q.up > 0 && !q.gone && (id === 'xSaint' || id === 'xDancer' || q.p === r.p)).map(q => ({ uid: q.uid, n: q.up - (fills(q) ? 2 : 0) })).filter(q => q.n > 0); if (T.length) act(me.uid, 'give', W.give, T).forEach((s, i) => add(T[i].uid, { t: s, up: T[i].n })); }
+        if (W.give && cup) { const T = list.filter(q => q.uid !== me.uid && (q.w === pl || id === 'xHost') && q.up > 0 && !q.gone && (id === 'xSaint' || id === 'xDancer' || q.p === r.p)).map(q => ({ uid: q.uid, n: q.up - (fills(q) ? 2 : 0) })).filter(q => q.n > 0); if (T.length) act(me.uid, 'give', W.give, T).forEach((s, i) => add(T[i].uid, { t: s, up: T[i].n })); }
         if (W.pin && froze) { const [s] = act(me.uid, 'pin', W.pin, [{ uid: froze.uid, n: 1 }]); add(froze.uid, { t: s }); }
         if (W.self && self && (selfUp > 0 || self.id !== self.was)) [selfT] = act(me.uid, 'self', W.self, [{ uid: me.uid }]);
         if (W.pull && self && selfUp > 0) {
           const P = G.pots[r.p], foe = P.sides[1 - pl], ally = P.sides[pl].filter(c => c !== me), mid = { x: L.px(r.p) + L.pw / 2 - 18, y: L.mid, s: 1 }, u = c => ({ uid: c.uid }); let T;
           if (X) T = W.of.pull.src(X); else if (W.from === 'chips') T = Array.from({ length: min(6, selfUp) }, () => ({ at: mid })); else if (W.from === 'empty') { T = []; const N = L.n || 3; for (let i = foe.length; i < N; i++) { const z = L.zOf(N), q = L.slot(r.p, 1 - pl, i, N); T.push({ at: { x: q[0] + CW * z / 2, y: q[1] + CH * z / 2, s: z } }); } }
-          else if (id === 'xFell') T = foe.length ? [u(foe.reduce((x, y) => (y.v > x.v ? y : x)))] : []; else if (id === 'xCollector') { const seen = new Set(suitsOf(id)); T = []; for (const c of ally) for (const s of suitsOf(c.id)) if (!seen.has(s)) { seen.add(s); T.push(u(c)); } } else T = ally.concat(foe).map(u);
+          else if (id === 'xFell') T = foe.length ? [u(foe.reduce((x, y) => (y.v > x.v ? y : x)))] : []; else if (id === 'xCollector') { const seen = new Set(suitsOf(id)); T = []; for (const c of ally) for (const s of suitsOf(c.id)) if (!seen.has(s)) { seen.add(s); T.push(u(c)); } } else if (id === 'xBand') T = G.pots.map(Q => Q.open && Q.sides[pl].find(c => c !== me)).filter(Boolean).map(u); else T = ally.concat(foe).map(u);          // (the House Band: one from each pot)
+         
           if (T.length) { const H = act(me.uid, 'pull', W.pull, T); if (H.length === selfUp) H.forEach(s => add(me.uid, { t: s, up: 1 })); else selfT = H[H.length - 1]; } }
         if (W.reel) { const T = [0, 1, 2].filter(p => p !== r.p && r.chips[p] < 0).map(p => ({ p, at: { x: L.px(p) + L.pw / 2 - 18, y: L.mid, s: 1 } })); if (T.length) act(me.uid, 'reel', W.reel, T).forEach((s, i) => { reelT[T[i].p] = s + 0.1; }); }
       }
@@ -249,6 +250,6 @@ const TPDeed = (() => {
   };
   if (typeof SOUNDS !== 'undefined') for (const k in MINE) if (!SOUNDS[k]) SOUNDS[k] = MINE[k];
 
-  return { WORK, KIND, plan, finale, draw, clear, _: { get on() { return on; } } };
+  return { WORK, KIND, plan, finale, draw, clear, _: { get on() { return on; }, streak, smear, pace, sparks } };
 })();
 window.TPDeed = TPDeed;

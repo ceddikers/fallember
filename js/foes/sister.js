@@ -145,19 +145,21 @@ const sisPose = (n, a, x = {}) => { SIS_POSES[n] = gcFlat(ashPose(...a), Object.
 Object.defineProperty(SIS_POSES, '_blend', { value: ashBlend }); Object.defineProperty(SIS_POSES, '_who', { value: 'sister' });
 
 // how solid she is (section 2 of the plan): 1 only fire, 2 herself from the belt up, 3 all of her with a little fire at the hem, 0 plain
-const SIS_FIRE = ['#3a0f16', '#8a2a1c', '#e2662a', '#ffb04c', '#ffe6a4', '#fffbe8'], SIS_FRGB = SIS_FIRE.map(hexRGB);
-function sisSolid(st, k, tick) {
+const SIS_FIRE = ['#3a0f16', '#8a2a1c', '#e2662a', '#ffb04c', '#ffe6a4', '#fffbe8'], SIS_FRGB = SIS_FIRE.map(hexRGB), SIS_CRGB = ['#0a0720', '#1a1544', '#30297a', '#4c48ae', '#7f82da', '#dfe2ff'].map(hexRGB);          // (SIS_CRGB: what is left of her while somebody else has the fire)
+// cold: how far gone the fire is, 0 to 1. grow: how much of her has formed, from the floor up
+function sisSolid(st, k, tick, cold = 0, grow = 1) {
+  const pal = cold > 0 ? SIS_FRGB.map((p, i) => p.map((c, j) => Math.round(lerp(c, SIS_CRGB[i][j], cold)))) : SIS_FRGB;
   const c = st.c, W = c.width, w = st.w, h = c.height, g = c.getContext('2d'), I = g.getImageData(0, 0, w, h), D = I.data, S = D.slice(), at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : S[(y * w + x) * 4 + 3]);
   const feet = -st.oy, n = (x, y) => { const v = Math.sin(x * 0.55 + tick * 0.5 + Math.sin(y * 0.4 + tick * 0.7)) + Math.sin(x * 0.23 - y * 0.31 + tick * 0.4); return v * 0.25 + 0.5; };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = (y * w + x) * 4, up = feet - y, line = k === 1 ? 999 : k === 2 ? 13 + n(x, 0) * 7 : 2 + n(x, 0) * 3; if (up >= line) continue;
+    const i = (y * w + x) * 4, up = feet - y, line = k === 1 ? 999 : k === 2 ? 13 + n(x, 0) * 7 : 2 + n(x, 0) * 3; if (up >= line) continue; const top = grow < 1 ? up - grow * 58 - n(x * 1.3, 1) * 9 + 6 : -99; if (top > 0) { D[i + 3] = 0; continue; }
     D[i + 3] = 0; const sway = Math.round((n(y * 0.9, 3) - 0.5) * (k === 1 ? 2.2 : 3) * clamp((line - up) / 14, 0, 1)); if (!at(x + sway, y)) continue;
     const s = (y * w + clamp(x + sway, 0, w - 1)) * 4, L = (S[s] * 0.35 + S[s + 1] * 0.45 + S[s + 2] * 0.2) / 255; let rim = 9; for (let r = 1; r <= 3 && rim === 9; r++) if (!at(x + sway - r, y) || !at(x + sway + r, y) || !at(x + sway, y - r)) rim = r;
     if (up < 7 && n(x * 1.7, y * 2.2) > 0.32 + up * 0.09) continue;
     let v = 1.1 + L * 3.4 + (rim === 1 ? 1.5 : rim === 2 ? 0.8 : 0) + (n(x, y) - 0.5) * 1.2; if (k > 1) v += clamp((up - line + 5) / 5, 0, 1) * 0.6; if (k === 1 && L < 0.12 && up > 22 && up < 34 && rim > 1) v = 0;
-    const b = SIS_FRGB[clamp(Math.round(v), 0, 5)]; D[i] = b[0]; D[i + 1] = b[1]; D[i + 2] = b[2]; D[i + 3] = 255;
+    if (top > -9) v += (top + 9) / 4; const b = pal[clamp(Math.round(v), 0, 5)]; D[i] = b[0]; D[i + 1] = b[1]; D[i + 2] = b[2]; D[i + 3] = 255;
   }
-  g.putImageData(I, 0, 0); void W;
+  g.putImageData(I, 0, 0); const y0 = grow < 1 ? 0 : clamp(Math.ceil(feet) + 2, 0, h); if (y0 < h) for (let q = 1; q * w < W; q++) { const E = g.getImageData(q * w, y0, w, h - y0), Z = E.data, o = y0 * w * 4; for (let i = 3; i < Z.length; i += 4) if (!D[i + o]) Z[i] = 0; g.putImageData(E, q * w, y0); }          // (her edges and light are kept beside it: none of those either, where she hasn't formed or where her sword goes into the floor)
 }
 
 // ---------------------------------------------------------------- the art
@@ -176,7 +178,7 @@ ART.sister = {
     }
     L.t += steps / 60; if (steps) { L.x = v.x; L.up = up; }
     const rate = act || p.stOn > 0.5 ? 60 : 20, tick = Math.floor(L.t * rate + 1e-6);
-    if (L.tick !== tick || L.rate !== rate || !L.out) { L.tick = tick; L.rate = rate; const f = gcFrameInfo(p, r.J, t, act, L.mem); L.out = { J: r.J, f, t, H: L.C.map(q => ({ x: q.x - L.C[0].x, y: q.y - L.C[0].y })), fl: L.fl, key: rate + ':' + tick + (v.u.sisLit != null ? '|' + v.u.sisLit : ''), lit: v.u.sisLit, solid: v.u.sisSolid }; }
+    if (L.tick !== tick || L.rate !== rate || !L.out) { L.tick = tick; L.rate = rate; const f = gcFrameInfo(p, r.J, t, act, L.mem); L.out = { J: r.J, f, t, H: L.C.map(q => ({ x: q.x - L.C[0].x, y: q.y - L.C[0].y })), fl: L.fl, key: rate + ':' + tick + (v.u.sisLit != null ? '|' + v.u.sisLit : '') + (v.u.sisGrow != null ? '|g' + Math.round(v.u.sisGrow * 40) : ''), lit: v.u.sisLit, solid: v.u.sisSolid, cold: v.u.sisCold, grow: v.u.sisGrow }; }
     return L.out;
   },
   // one sixtieth of a second of her hair. at: where her feet are, along the way she faces, and up
@@ -203,7 +205,7 @@ ART.sister = {
       else { if (h.nearL && !(f.dB === 6)) sisCuff(st.hand, st.shoulder2 || { x: st.at.cx - (h.L.x - st.at.cx) * 0.1, y: st.at.cy - 6 }, pals.R, 0.66); if (h.nearR && !o.noBlade) sisCuff(st.handAt, st.shoulder, pals.R, 0.7); }
       if (path) prSweep(path, o.smear.tail, SIS_SMEAR, o.smear.seed);
     } });
-    if (lv && lv.solid) sisSolid(st, lv.solid, Math.floor(t * 10) + 3);
+    if (lv && lv.solid) sisSolid(st, lv.solid, Math.floor(t * 10) + 3, lv.cold || 0, lv.grow == null ? 1 : lv.grow);
     if (p.air) st.oy -= Math.round(p.air * 0.8); if (ghost && p.jy) st.oy -= Math.round(p.jy);
     SIS.cur = null;
   },

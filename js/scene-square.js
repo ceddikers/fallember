@@ -2,7 +2,7 @@
 // TONIGHT ONLY (plan 72, section 3.7; 2026-12-23): how the Juggler is met. Built on the crossroads scene (js/crossroads.js). What each way
 // through it gives: js/square.js. Her body: js/foes/juggler.js. The place: js/fields-square.js.
 //
-//   - half a harbour square is hanging in the wound with its lamps still lit. Somebody is doing a show in it, very loudly, to empty chairs.
+//   - a square in area 4's harbour town (js/fields-square2.js; before 2026-12-24 a piece of it hung in the wound), its lamps lit. Somebody is doing a show in it, very loudly, to empty chairs.
 //     She finishes on the knives, nobody claps, and she bows to the chairs;
 //   - SIT DOWN AND WATCH: all five sit. She sees them and doesn't know what to do with herself. Then she does the whole show properly. It
 //     goes on after the bow, if somebody will catch things. That is the fight;
@@ -29,8 +29,8 @@ function sqCount(g, x, y, n, word, best, pop) {
 const Square = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   NAMES: castTags({ juggler: 'THE JUGGLER' }),
   FIRST: [
-    { id: 'see', who: 'mage', mood: 'surprised', text: 'Is that a whole town?' },
-    { id: 'half', who: 'hero', mood: 'half', text: "It's about half of one." },
+    { id: 'see', who: 'mage', mood: 'surprised', text: 'Is there a show on?' },
+    { id: 'half', who: 'hero', mood: 'half', text: "I can't see anyone watching it." },
     { id: 'part', who: 'juggler', text: 'AND NOW, LADIES AND GENTLEMEN, THE PART WITH THE KNIVES!', cps: 26 },
     { id: 'who', who: 'archer', mood: 'neutral', text: "Who's she talking to?" },
     { id: 'chairs', who: 'duelist', mood: 'neutral', text: 'The chairs, I think.' },
@@ -72,7 +72,7 @@ const Square = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'from', who: 'juggler', text: 'AND NOW, LADIES AND GENTLEMEN, FROM THE BEGINNING!', cps: 26 },
     { id: 'seen', who: 'mage', mood: 'worried', text: "I think she's seen us." },
     { id: 'keep', who: 'archer', mood: 'neutral', text: "She hasn't. Keep walking." },
-    { id: 'five', who: 'juggler', text: "THERE'S ROOM AT THE FRONT FOR ALL FIVE OF YOU!", cps: 26 },
+    { id: 'five', who: 'juggler', text: "THERE'S ROOM AT THE FRONT FOR ALL OF YOU!", cps: 26 },
     { id: 'fast', who: 'hero', mood: 'embarrassed', text: 'Okay, faster.' },
   ],
   // what she says to the number caught: the first of these it reaches
@@ -326,7 +326,7 @@ const Square = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     if (this.go === 'lesson' && !this.G && t >= T.play) this.startGame(); this.sounds(t);
     const sp = {}; for (const k of this.kinds) { if (k !== 'hero') this.P[k] = this.place(k, t); sp[k] = this.sprite(k, t); } this.P.juggler = this.place('juggler', t); if (this.G) this.runGame(t);
     const c = this.camera(t), SX = 640, SY = 324, f0 = Lens.focus; c.z = Math.max(c.z, 1); c.x = clamp(c.x, AW / 2 / c.z, AW - AW / 2 / c.z); c.y = clamp(c.y, SY / APX / c.z, AH - (AH - SY / APX) / c.z);
-    Cam.zoom = c.z; Cam.ox = SX - VW / 2 - (c.x * APX - VW / 2) * c.z; Cam.oy = SY - VH / 2 - (c.y * APX - VH / 2) * c.z; Stage.use('nightsquare');
+    Cam.zoom = c.z; Cam.ox = SX - VW / 2 - (c.x * APX - VW / 2) * c.z; Cam.oy = SY - VH / 2 - (c.y * APX - VH / 2) * c.z; Stage.use(FIELDS.townsquare ? 'townsquare' : 'nightsquare');
     const g = Lens.begin(), v = this.v;          // (after the camera: the lens reads Cam when it begins)
     Stage.draw(g); Light.build(App.wall, []); Light.apply(g); Lens.chunky(q => { Fx.drawFloor(q, t); this.drawBill(q); jgFolkDraw(q, v, t); q.fillStyle = 'rgba(5,4,10,0.35)'; q.fillRect(SQP.trunk[0] - 13, SQP.trunk[1] + 11, 27, 1); jgShow(q, 'trunk', SQP.trunk[0], SQP.trunk[1], 0, { f: this.lid(t) }); q.globalAlpha = 1; });
     const all = this.kinds.map(k => ({ k, at: this.P[k], st: sp[k] })).filter(s => s.st && s.st.w), up = clamp(1 + v.lift / 60, 0.3, 1);

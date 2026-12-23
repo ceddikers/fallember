@@ -12,8 +12,9 @@ const DEST_EXTRA = { 1: ['quickscale'], 2: ['hunter', 'rival', 'quickscale'], 3:
 // (plan 44) what a road boss hands over when beaten, instead of materials: all of it is found with the first win
 const ROAD_GIVES = { inkmaster: ['relic_longBrush', 'heartstone'], sixshot: ['relic_sixer', 'heartstone'], shroud: ['relic_fivePiece', 'heartstone'], saint: ['relic_nightLamp', 'heartstone'], asone: ['relic_halfMoon', 'heartstone'] };
 const ROAD_BOSS = { inkmaster: true, sixshot: true, shroud: true, saint: true, asone: true, sable: true, nobody: true, collector: true, drummer: true };
-const destDrops = k => dropsOfFoe(k).concat(ROAD_GIVES[k] || []);
-const destGot = (k, i) => { const s = Bank.seen[k]; return !!(s && ((s.drops && s.drops[i]) || ((ROAD_GIVES[k] || []).includes(i) && s.felled))); };
+const giftsOf = k => ROAD_GIVES[k] || (typeof A4_GIVES !== 'undefined' && A4_GIVES[k]) || [];          // (area 4's act bosses give a weapon too, js/area4-gear.js)
+const destDrops = k => dropsOfFoe(k).concat(giftsOf(k));
+const destGot = (k, i) => { const s = Bank.seen[k]; return !!(s && ((s.drops && s.drops[i]) || (giftsOf(k).includes(i) && s.felled))); };
 const destItem = i => (ITEMS[i].gear ? GEAR[ITEMS[i].gear].name : ITEMS[i].name);
 const DEST_SKIP = { slamp: true };          // (the Stranger's lamps: part of his fight)
 

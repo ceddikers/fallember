@@ -72,6 +72,9 @@ const Music = {
     if (dlr) return dlr.mem && dlr.mem.dlFull ? 'boss-dealer-2' : 'boss-dealer';
     // (plan 72) the Juggler: "Tonight Only", "The Second Half" from her finger going up, "Everything at Once" from the lights going out
     const jgl = has('juggler');
+    // (plan 72) the Climber: "One More Time", then "Nothing to Carry" from the pack coming off
+    const clb = has('climber');
+    if (clb) return clb.clOff ? 'boss-climber-2' : 'boss-climber';
     if (jgl) return jgl.mem && jgl.mem.dark ? 'boss-juggler-3' : jgl.mem && jgl.mem.half ? 'boss-juggler-2' : 'boss-juggler';
     if (mgs) return F.mjCourt && F.mjCourt.t3 != null ? 'boss-magistrate-2' : 'boss-magistrate';
     const six = has('sixshot');
@@ -102,6 +105,10 @@ const Music = {
     // (v0.53.x) the Hunter dropping into a fight takes it over: "Wings at Dusk", "Into the Storm" from her half health
     const hu = has('hunter');
     if (hu) return hu.down || hu.hp <= hu.hpMax / 2 ? 'boss-duskwing-2' : 'boss-duskwing';
+    // (plan 75) area 4's bosses and the Tailor: a second song from the moment each one's second half starts (js/songs/area4.js)
+    for (const [k, half] of [['pilot', 'pltHalf'], ['host', 'hstHalf'], ['harbourmaster', 'hbmHalf'], ['tailor', '']]) { const u = has(k); if (u) return (half ? u[half] : u.hp <= u.hpMax / 2) || u.down ? 'boss-' + k + '-2' : 'boss-' + k; }
+    if (F.units.some(u => /^band(fiddle|cello|drum)$/.test(u.kind))) return 'elite-band';          // (plan 75) and its elites
+    for (const k of ['figurehead', 'captain', 'heron', 'nightclerk', 'bathhand', 'signalman', 'stevedore', 'swimmer']) if (has(k)) return 'elite-' + k;
     // (v0.64.1) each elite has its own theme (js/songs/elites.js); before the Abbey's bells, so the Wardens play theirs
     if (has('smith')) return 'elite-smith';          // (plan 25) the Ember Smith, "Hammer Song" (js/songs/area2.js)
     { const z = has('sleeper'); if (z) return z.slpUp && !z.down ? 'elite-sleeper-2' : 'elite-sleeper'; }          // (plan 54) a lullaby until it wakes, and again when it lies back down
@@ -119,13 +126,14 @@ const Music = {
     if (typeof Run !== 'undefined' && Run.s && Run.s.act === 7 && (App.runKind || App.yardKind) !== 'boss') return 'fight-climb';          // (plan 54) the last climb, "Thin Air"
     if (typeof Run !== 'undefined' && Run.s && Run.s.act === 8 && (App.runKind || App.yardKind) !== 'boss') return 'fight-edge';          // (plan 54) the torn edge, "Hold On to Something"
     if (typeof Run !== 'undefined' && Run.s && Run.s.act === 9 && (App.runKind || App.yardKind) !== 'boss') return 'fight-wound';          // (plan 54) inside the wound, "Nobody's Talking"
+    if (typeof Run !== 'undefined' && Run.s && Run.s.act >= 10 && Run.s.act <= 12 && (App.runKind || App.yardKind) !== 'boss') return ['fight-shore', 'fight-town4', 'fight-pier'][Run.s.act - 10];          // (plan 75) "Low Tide", "Make Yourself at Home", "All Together, Pull"
     if (field === 'mine') return 'fight-deep';
     if (field === 'mistpine' || field === 'mere') return 'fight-mist';
     return 'fight';
   },
   // (v0.53.x) a cutscene's song: the opening keeps "First Light"; a scene that comes off an event keeps the event's
   // music under it; the stranger has his own theme, the ember its own; the rest play the story theme
-  SCENES: { intro: 'title', shrine: 'event', duelistMeet: 'event', rivalMeet: 'event', stranger: 'lantern', bearerAfter: 'lantern', ember: 'ember', strangerAbbey: 'lantern', strangerThanks: 'lantern', strangerSwords: 'lantern', area3Truth: 'truth' },
+  SCENES: { intro: 'title', shrine: 'event', duelistMeet: 'event', rivalMeet: 'event', stranger: 'lantern', bearerAfter: 'lantern', ember: 'ember', strangerAbbey: 'lantern', strangerThanks: 'lantern', strangerSwords: 'lantern', area3Truth: 'truth', a4Edge: 'ember', a4Sea: 'title' },
   scene() { const id = typeof Cutscene !== 'undefined' && Cutscene.id; return (id && this.SCENES[id]) || 'story'; },
   // (v0.24.0) the run's map plays the road; each stop on it has its own song, and an opened chest its jingle
   stop() {
@@ -159,7 +167,10 @@ const Music = {
     'boss-outrider': ['boss-outrider-2', 'won', 'fallen', 'road'], 'boss-outrider-2': ['won', 'fallen', 'road'],          // (plan 56)
     'boss-magistrate': ['boss-magistrate-2', 'won', 'fallen', 'road'], 'boss-magistrate-2': ['won', 'fallen', 'road'],          // (plan 56)
     'boss-dealer': ['boss-dealer-2', 'won', 'fallen', 'road'], 'boss-dealer-2': ['won', 'fallen', 'road'],          // (plan 56)
-    'boss-juggler': ['boss-juggler-2', 'won', 'fallen', 'road'], 'boss-juggler-2': ['boss-juggler-3', 'won', 'fallen', 'road'], 'boss-juggler-3': ['won', 'fallen', 'road'],          // (plan 72)
+    'boss-juggler': ['boss-juggler-2', 'won', 'fallen', 'road'], 'boss-juggler-2': ['boss-juggler-3', 'won', 'fallen', 'road'], 'boss-juggler-3': ['won', 'fallen', 'road'], 'boss-climber': ['boss-climber-2', 'won', 'fallen', 'road'], 'boss-climber-2': ['won', 'fallen', 'road'],          // (plan 72)
+    road4: ['fight-shore', 'fight-town4', 'fight-pier', 'elite-figurehead', 'elite-captain', 'elite-heron', 'elite-nightclerk', 'elite-bathhand', 'elite-band', 'elite-signalman', 'elite-stevedore', 'elite-swimmer', 'won', 'fallen', 'shop', 'rest', 'event', 'treasure', 'boss-pilot', 'boss-host', 'boss-harbourmaster', 'boss-tailor', 'camp', 'story', 'ember', 'boss-climber', 'boss-juggler'],
+    'fight-shore': ['won', 'fallen', 'road'], 'fight-town4': ['won', 'fallen', 'road'], 'fight-pier': ['won', 'fallen', 'road'], 'elite-figurehead': ['won', 'fallen'], 'elite-captain': ['won', 'fallen'], 'elite-heron': ['won', 'fallen'], 'elite-nightclerk': ['won', 'fallen'], 'elite-bathhand': ['won', 'fallen'], 'elite-band': ['won', 'fallen'], 'elite-signalman': ['won', 'fallen'], 'elite-stevedore': ['won', 'fallen'], 'elite-swimmer': ['won', 'fallen'],
+    'boss-pilot': ['boss-pilot-2', 'won', 'fallen', 'road'], 'boss-pilot-2': ['won', 'fallen', 'road'], 'boss-host': ['boss-host-2', 'won', 'fallen', 'road'], 'boss-host-2': ['won', 'fallen', 'road'], 'boss-harbourmaster': ['boss-harbourmaster-2', 'won', 'fallen', 'road'], 'boss-harbourmaster-2': ['won', 'fallen', 'road'], 'boss-tailor': ['boss-tailor-2', 'won', 'fallen', 'road'], 'boss-tailor-2': ['won', 'fallen', 'road'],          // (plan 75)
     'boss-reaper': ['boss-reaper-2', 'won', 'fallen', 'road'], 'boss-reaper-2': ['won', 'fallen', 'road'],          // (plan 67)
     'boss-sixshot': ['boss-sixshot-2', 'won', 'fallen', 'road'], 'boss-sixshot-2': ['won', 'fallen', 'road'],
     'boss-shroud': ['boss-shroud-2', 'won', 'fallen', 'road'], 'boss-shroud-2': ['won', 'fallen', 'road'], 'boss-saint': ['boss-saint-2', 'won', 'fallen', 'road'], 'boss-saint-2': ['won', 'fallen', 'road'], 'boss-asone': ['boss-asone-2', 'won', 'fallen', 'road'], 'boss-asone-2': ['won', 'fallen', 'road'],          // (plans 48, 49)
@@ -171,7 +182,7 @@ const Music = {
     'boss-stranger2': ['boss-stranger2-all', 'won', 'fallen', 'truth'], 'boss-stranger2-all': ['boss-stranger2-sung', 'won', 'fallen', 'truth'], 'boss-stranger2-sung': ['won', 'fallen', 'truth'], truth: ['road', 'title', 'camp'],          // (plan 54)
     'boss-duskwing': ['boss-duskwing-2', 'won', 'fallen'], 'boss-duskwing-2': ['won', 'fallen'],
     won: ['road', 'story', 'camp'], fallen: ['ember', 'story', 'road'],
-    shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'boss-rival-c', 'boss-inkmaster', 'boss-sixshot', 'boss-drummer', 'boss-reaper', 'boss-outrider', 'boss-magistrate', 'boss-dealer', 'boss-juggler', 'boss-collector', 'boss-shroud', 'boss-saint', 'boss-asone', 'story'], treasure: ['road'],
+    shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'boss-rival-c', 'boss-inkmaster', 'boss-sixshot', 'boss-drummer', 'boss-reaper', 'boss-outrider', 'boss-magistrate', 'boss-dealer', 'boss-juggler', 'boss-climber', 'boss-collector', 'boss-shroud', 'boss-saint', 'boss-asone', 'story'], treasure: ['road'],
     story: ['road', 'street', 'menu'], lantern: ['road', 'camp', 'boss-stranger2'], ember: ['road', 'fallen'] },
 
   // (plan 41 step 5) how loud the music is under a menu that keeps the song playing: the run's menu (Tab or I) lowers
@@ -189,7 +200,7 @@ const Music = {
     Score.want(SONGS[id] ? id : null, ac, this.out);
     Score.update();
     if (id && Score.ready(id) && !Score.loading && !this.preloading) {
-      const more = (this.NEXT[id] || []).filter(k => SONGS[k] && !Score.ready(k));
+      const far = id === 'road' && typeof Run !== 'undefined' && Run.s && Run.s.act >= 10, more = (this.NEXT[far ? 'road4' : id] || []).filter(k => SONGS[k] && !Score.ready(k));
       if (more.length) { this.preloading = true; Score.need(more[0]).catch(() => {}).finally(() => { this.preloading = false; }); }
     }
   },

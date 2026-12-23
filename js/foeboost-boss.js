@@ -189,8 +189,9 @@ Object.assign(FOE_TONES, {
 {
   FOE_TONES.climber = ['#0c2810', '#1c5c2c', '#3c9c30', '#8cec4c', '#eaffd0'];
   const CL_SH = { low: ['enCut', { R: 34, a: 0.05 }], high: ['enCut', { R: 38, a: -0.3 }], round: ['enCut', { R: 42, a: 0.15 }], strap: ['enSlab', { R: 48 }], back: ['enSlab', { R: 40 }], hand: ['enCrack', { R: 28 }], kick: ['enPierce', { R: 38 }], pack: ['enSlab', { R: 46 }], boots: ['enSlab', { R: 34 }],
+    uRock: ['enCrack', { R: 34 }], uShin: ['enCut', { R: 38, a: 0.05 }], uBlown: ['enSlab', { R: 42 }], uBoots: ['enPierce', { R: 40 }], uChop: ['enSlab', { R: 50 }], uCut: ['enCut', { R: 56, a: 0.05 }],
     bomb: ['enWhorl', { R: 36 }], fkick: ['enPierce', { R: 38 }], fpass: ['enCut', { R: 38, a: 0.05 }], fheel: ['enCut', { R: 40, a: -0.7 }], fslide: ['enCut', { R: 36, a: 0.1 }], lap: ['enCut', { R: 32, a: 0.2 }], brake: ['enCut', { R: 42, a: -0.15 }], over: ['enCut', { R: 46, a: 1.2 }], under: ['enSlab', { R: 44 }] };
-  for (const id of ['clWalk', 'clStrap', 'clBack', 'clLeap', 'clCarry', 'clBomb', 'clFeet', 'clRound', 'clOver']) FOE_SHAPES[id] = (V, o) => { const S = CL_SH[o.b.def.cl]; if (S) o.put(S[0], S[1]); };
+  for (const id of ['clWalk', 'clStrap', 'clBack', 'clLeap', 'clCarry', 'clBomb', 'clFeet', 'clRound', 'clOver', 'clUlt']) FOE_SHAPES[id] = (V, o) => { const S = CL_SH[o.b.def.cl]; if (S) o.put(S[0], S[1]); };
 }
 Object.assign(FOE_SHAPES, {
   // the Shell Beast

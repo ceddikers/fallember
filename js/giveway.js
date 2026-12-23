@@ -9,11 +9,13 @@ const GiveWay = {
     const u = v.u, av = V.of(a.actor); if (!av || av.alpha === 0) return false; const hw = clamp(+av.art.front || 26, 18, 40), up = -(av.lift || 0) - (av.p && av.p.by > 0 ? av.p.by : 0);
     if (Math.abs(av.x - av.u.x) < 24 || up > 70 || Math.abs(av.y - u.y) > GIVE.near) return false; const x1 = av.x + clamp(av._gvx || 0, -400, 400) * 0.22, lo = Math.min(av.x, x1) - hw, hi = Math.max(av.x, x1) + hw; return u.x + 14 > lo && u.x - 14 < hi;
   },
+  // held where they are: in the Barber's chair, in the Chain Warden's lock, buried in ash, under the Tailor's pin or the Lancer's lance. They can't hop anywhere (the chair was left standing empty, 2026-12-24)
+  held(F, u) { return !!(u.brbIn || u.amBury || u.tlrPin || u.lcPin || (typeof cwdBy === 'function' && cwdBy(F, u))); },
   step(V, t) {
     const F = V.F, a = F && F.act; for (const v of V.vis) { if (!v) continue; const dt = t - (v._gt == null ? t : v._gt); if (dt > 0) { v._gvx = (v.x - (v._gx == null ? v.x : v._gx)) / dt; v._gx = v.x; } if (dt !== 0 || v._gt == null) v._gt = t; }
     for (const v of V.vis) {
       if (!v || v.u.side !== 'hero') continue; const u = v.u, G = v.give || (v.give = { on: false, t0: -9, k0: 0, k: 0 }); let want = false;
-      if (a && a.actor && a.actor.side === 'enemy' && a.blows && !u.down && v.fallT == null && Settings.motion !== 'reduced' && !a.move.scene) {
+      if (a && a.actor && a.actor.side === 'enemy' && a.blows && !u.down && v.fallT == null && Settings.motion !== 'reduced' && !a.move.scene && !this.held(F, u)) {
         // (their own blow: home by then, and not off again until it has been felt)
         const own = a.blows.some(b => (b.struckU || b.tgt || a.target) === u && (!isFinite(b.L) || (t > b.L - 0.62 && t < b.L + 0.5))); if (!own) { if (this.taken(V, a, v, t)) { G.seen = t; G.dy = V.of(a.actor).y > u.y + 12 ? -GIVE.dy : 0; } want = G.seen != null && t - G.seen >= 0 && t - G.seen < 0.55; }
       }

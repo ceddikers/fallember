@@ -96,9 +96,12 @@ if (typeof STATUS_ART !== 'undefined') Object.assign(STATUS_ART, {
   const tb0 = twBoost; twBoost = function (F, a, b, beat) { return tb0(F, a, b, beat) * giftBoost(F, a, b, beat); };
 
   const faster = (u, n) => { if (u.spurSpd == null) u.spurSpd = u.spd; u.spurN = n; return u.spurSpd; };
-  const nt0 = fightNextTurn; fightNextTurn = function (F) {
+  const tr0 = turnReady; turnReady = function (F) {
+    tr0(F);
     // (a hit can land in the middle of their own move, which sets their next turn as it ends, so it is put right here)
     for (const h of F.units) if (h.saddleUp) { h.saddleUp = false; if (!h.down && h.side === 'hero') { h.next = Math.min(h.next, F.now - 1e-6); const n = Math.min(h.hpMax - h.hp, Math.round(h.hpMax * SADDLE_HEAL)); h.hp += n; fightEmit(F, 'fxTick', { unit: h, id: 'regen', heal: n }); } }
+  };
+  const nt0 = fightNextTurn; fightNextTurn = function (F) {
     const out = nt0.apply(this, arguments), u = F.turn;
     if (u && u.side === 'hero' && !u.down && F.mods.spur && (u.spurN || 0) < SPUR_MAX) { const n = (u.spurN || 0) + 1; u.spd = Math.round(faster(u, n) * (1 + F.mods.spur * n)); if (n === SPUR_MAX) fightBoon(F, u, 'spur'); }
     return out;

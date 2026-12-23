@@ -1153,3 +1153,63 @@ The Gatekeeper was left alone. In 536 games with the same hands each time, a pla
 - **`strip`** is the picture in a row of a list, **`glass`** and **`wash`** are for panels with little on them.
 
 **Speed**, in a slow test browser at phone size, half of all frames under: title 39 ms (was 47), town 41 (57), deck 39 (56), rules 34 (53), table 34 (48). Not tried on a real phone.
+
+## Added 2026-12-24: in the game itself
+
+The user: "can we connect this to the main game now". The card page is opened over the game in a frame that fills the window, and the game stands still behind it. Nothing of the card game was copied, so the page on its own, the phone page and the one in the game are the same files.
+
+| File | What it does |
+|---|---|
+| `js/cards.js` | the game's end: opening and closing, what you own, gold, his seat at the fire and his table in town |
+| `tools/threepots-host.js` | the card page's end. On its own or on the phone `TPHost` is null and nothing changes |
+| `js/scene-table.js` | the fourth choice at his table on the road, and what is said before and after |
+
+**Where you play**
+- **The road**: PLAY CARDS WITH HIM, beside fighting him, his one hand for coin, and walking on. It never uses the fight up: you come back to the same choices. The first game is the lesson
+- **Campfires**: a Cards tile. A quick game or a best of 3, for gold. One sitting at each fire, counted from the first card dealt, and you can still rest or train. A tie is played again. If you leave a best of 3 it is lost, and he asks first
+- **Town**: his table is on the street between the Forge and the stall, and in the town's list. The Dealer, the Gatekeeper, the Smith and the Sparring Master are always there. The Scholar comes with the Archive, the Charm-maker with her stall, the Magistrate once you have met them
+- **The Ember Cup** has four seats until all seven are in town, then eight. The Long Night waits for all seven
+
+**What opens it**: beating him at cards, or beating him in the fight. Either one is enough for the campfires and the town.
+
+**What you win**
+- **Gold**: 10 for a quick game, 30 for a best of 3 (`CARD_PAY`). An ordinary fight pays 10 to 16
+- **Boss cards**: each elite, optional boss and boss who has a card gives it the first time (`CARD_FOES`). It is shown right after the fight, before the rewards. They start once you have beaten him at cards. Those already beaten are all handed over on one screen after that first win
+- Prizes for tricks and cups are never a card whose monster you have not met
+
+**What is saved**: the card game's own save sits in the save slot, `Bank.story.cards`. A run that is opened again puts the town back as it was when the run last saved (`js/runsave.js`); cards you won are kept through that, and the gold from the same sitting is not, because the stop starts over.
+
+**Not built**
+- The Dealer's shop (section 6)
+- Changing cards between the games of a best of 3 (section 2.5)
+- Playing a card with a controller. Its menus work with one, but cards are only dragged, as the user asked
+
+**Testing it**: `tools/playroad.html?event=dealer` opens his table on the road (`&past=won&won=1` for later meetings). That page never saves.
+
+## Added 2026-12-24: area 4's cards
+
+Thirteen new cards, one for each elite and boss of area 4 and one for the Tailor. You get each one the first time you beat its owner, like the other boss cards (`js/cards.js`, `CARD_FOES`).
+
+| Card | Suit and number | Cost | What it does | From |
+|---|---|---|---|---|
+| **The Figurehead** | Leaf 3 | 2 | When this moves: send your opponent's lowest card there to the old pot. | act 1 elite |
+| **The Captain** | Blade 3 | 3 | The first time you have 3 cards here: cut all your opponent's cards here by 1. | act 1 elite |
+| **The Heron** | Blade 3 | 4 | No cut when played. At the end: cut your opponent's highest card here by 4. | act 1 elite |
+| **The Pilot** | Leaf 3 | 3 | Your other cards here can move to another pot once. | act 1 boss |
+| **The Night Clerk** | Stone 3 | 7 | Your opponent can't play or move a third card here. | act 2 elite |
+| **The Bath Attendant** | Blade 2 | 1 | When played: if the card this cuts was already cut, cut it by 4 instead. | act 2 elite |
+| **The House Band** | Cup 3 | 4 | When played: if you have the same number of cards in each open pot, +3. | act 2 elite |
+| **The Host** | Cup 4 | 6 | When played: give all other cards here +1. At the end: cut your opponent's by 3. | act 2 boss |
+| **The Signalman** | Cup 2 | 2 | Each time you move another card here: give it +2. | act 3 elite |
+| **The Stevedore** | Stone 4 | 4 | When played: bring your highest card in another pot here. | act 3 elite |
+| **The Swimmer** | Leaf 4 | 3 | Can't be cut until this moves. | act 3 elite |
+| **The Harbour Master** | Stone 4 | 5 | Your opponent can't fold this pot. | act 3 boss |
+| **The Tailor** | Blade 3 | 4 | When played: give what this cuts to your lowest other card here. | optional boss |
+
+**Costs** came from the lab, not by hand: 19,880 games with these thirteen in the pile (`tools/threepots-costs.js`). The words were checked with `node tools/cardwords.js`.
+
+**How each one comes in and is played** is its own small scene, in `tools/threepots-area4.js`.
+
+**Pictures**: these are stand-ins, made from the game's own figures. The two sheets to draw from are in `docs/look/cards/PROMPTS.md`: sheet 8 (the nine elites) and sheet 9 (the three bosses and the Tailor), with `ref-8.jpg` and `ref-9.jpg`. Until they're drawn, the cards look softer than the rest.
+
+**Seen on the real table**: the Heron's cut at the count, and the Captain moved in later. **Not looked at yet**: the Harbour Master's tied-up pot and "NO ROOM".

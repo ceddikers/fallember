@@ -1339,7 +1339,7 @@ function roadPick(s) {
   const own = all.filter(id => ROAD_EVENTS[id].act === act), area = all.filter(id => ROAD_EVENTS[id].area), any = all.filter(id => ROAD_EVENTS[id].any);
   const ids = own.length && s.r() < 0.6 ? own : area.length && s.r() < 0.6 ? area : any.length ? any : all;
   if (!ids.length) return null;
-  const id = (all.includes('sable') && !Bank.story.sableMet) ? 'sable' : all.includes('saintnight') ? 'saintnight' : all.includes('nightman') ? 'nightman' : all.includes('painter') ? 'painter' : all.includes('gunman') ? 'gunman' : all.includes('dealer') ? 'dealer' : all.includes('outrider') ? 'outrider' : all.includes('magistrate') ? 'magistrate' : all.includes('juggler') ? 'juggler' : ids[Math.floor(s.r() * ids.length)];          // (her first time is sure: the first act 3 road stop is hers)
+  const id = (all.includes('sable') && !Bank.story.sableMet) ? 'sable' : all.includes('saintnight') ? 'saintnight' : all.includes('nightman') ? 'nightman' : all.includes('painter') ? 'painter' : all.includes('gunman') ? 'gunman' : all.includes('dealer') ? 'dealer' : all.includes('outrider') ? 'outrider' : all.includes('magistrate') ? 'magistrate' : all.includes('juggler') ? 'juggler' : all.includes('haru') && !(all.includes('climber') && s.seed % 2) ? 'haru' : all.includes('climber') ? 'climber' : ids[Math.floor(s.r() * ids.length)];          // (her first time is sure: the first act 3 road stop is hers)
   if (id === 'sable') Bank.story.sableMet = true;
   if (ROAD_EVENTS[id].once) Bank.story['ev_' + id] = true;
   met.push(id);

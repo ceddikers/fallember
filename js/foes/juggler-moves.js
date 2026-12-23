@@ -285,6 +285,11 @@ if (typeof withParty === 'function') for (const id of ['juggler', 'jg5']) FIGHTS
   };
   // every so much of their health shakes one loose: the last in the row
   const fh0 = fightHurt;
+  // (2026-12-24) burn, poison or petals at the start of her turn can knock the last thing out of the air as well: that dazes her too
+  const tf0 = fightTurnFx; fightTurnFx = function (F) {
+    const u = F.jgOn && F.units.find(jgIs), n = u ? jgThings(u).length : 0, r = tf0(F);
+    if (n && !F.over && !u.down && !u.broken && !jgThings(u).length) { if (u.jgAir.length) { const o = u.jgAir[0]; u.jgAir = []; jgDown(F, u, o, 'fell'); } jgDrop(F, u); } return r;
+  };
   fightHurt = function (F, u, dmg) {
     const was = u.hp, r = fh0(F, u, dmg); if (!F.jgOn || !jgIs(u) || u.down || u.broken) return r;
     u.jgHurt += Math.max(0, was - u.hp); const lim = u.hpMax * JG_LOOSE;

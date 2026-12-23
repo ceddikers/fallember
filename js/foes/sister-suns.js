@@ -18,7 +18,7 @@ const slK = (T, t0, d) => smooth(clamp((T - t0) / d, 0, 1));
 {
   const turnOf = (V, v, t) => { const a = V.F && V.F.act, f = a && a.actor === v.u && a.move && SIS_TURN[a.move.sis]; return f && t >= a.t0 ? p => f(a, sisT(a, V.dispTime(a, t)), p) : null; };
   const po = View.poseOf; View.poseOf = function (v, t) { const r = po.call(this, v, t), f = turnOf(this, v, t); if (f && r && r.p) r.p = f(r.p); return r; };
-  const go = View.ghostsOf; View.ghostsOf = function (v, t) { let L = go.call(this, v, t); if (L.length && v.u.kind === 'sister' && this.posHook) { const p = this.posHook(v, t), q = this.posHook(v, t - 0.05); if (p && q && Math.hypot(p.x - q.x, p.y - p.up - q.y + q.up) < 15) return []; }          // (walking, she leaves none)
+  const go = View.ghostsOf; View.ghostsOf = function (v, t) { let L = go.call(this, v, t); if (L.length && sisIs(v.u) && this.posHook) { const p = this.posHook(v, t), q = this.posHook(v, t - 0.05); if (p && q && Math.hypot(p.x - q.x, p.y - p.up - q.y + q.up) < 15) return []; }          // (walking, she leaves none)
     if (L.length && turnOf(this, v, t)) for (const g of L) { const f = turnOf(this, v, t - g.k * GHOST_GAP); if (f) { g.p = f(g.p); g.flip = (g.p.fl || 0) > 0.5; } }
     return L; };
 }

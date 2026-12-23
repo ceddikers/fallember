@@ -6,9 +6,14 @@ the entire movesets developed. these can be for maybe area 4?"
 
 Area 4 is planned in **plan 71**. Names are stand-ins; you name everyone.
 
+**Status (2026-12-24): all three are built.** Area 4 exists now, so the Climber turns up in its first act and the Juggler in its second,
+not in area 3. **The Tailor is finished** (look B): fight, ultimate, workroom, meeting, songs and The Uncut Book
+(`tools/playroad.html?event=thread`). The cloaks lined with night sky (js/nightcloaks.js, an outfit for each of the five, put on straight after the first win),
+the needle on a small shelf at the Gate, and the notebook you can read when you come back (4.9) are built too.
+
 **Status (2026-12-23):** on "go build more" I took my own picks, B, B and B. **The Juggler is finished**: her fight, new ultimate (approved, "yeah thats
-great"), meeting, songs and rewards. She can turn up in area 3's last act until area 4 exists. **The Climber's fight is started**: the rules, the body
-and moves 1 to 5 plus Tea Break (section 7). The Tailor isn't started.
+great"), meeting, songs and rewards. She can turn up in area 3's last act until area 4 exists. **The Climber is finished**: fight, ultimate,
+meeting, songs and rewards. They can turn up in area 3's first act until area 4 exists. The Tailor isn't started.
 
 | | Where | Their rule in one line | What you'll remember |
 |---|---|---|---|
@@ -659,21 +664,28 @@ What can be mixed: any coat, hair or prop from one can go on another.
 ## 7. Order to build
 Each step ends with films or something to play, and waits for you.
 
-**Where it is (2026-12-23): the Juggler is finished (steps 1 to 7). The Climber has steps 1 to 5.**
+**Where it is (2026-12-23): the Juggler and the Climber are finished (steps 1 to 7). The Tailor is next.**
 
 **The Climber,** from look B, the Kid:
 
-- **Play it:** open `tools/playroad.html?fight=climber&lv=23&act=6` in Chrome. It's only the fight. They aren't on the road yet
+- **Play it:** open `tools/playroad.html?fight=climber&lv=23&act=6` in Chrome. It's only the fight. The whole meeting: `tools/playroad.html?event=climber`
 - **Built:** Focus and the two blocks on a panel under their name, sinking and getting stuck, Walk-In, Strap, Shoulder Check, Leapfrog, Carry Me, Tea Break, how
   they're found (eating on the pack) and how they leave (the ember carries them off, waving)
 - **Built since:** Bottle Bomb, Drink Up, all twelve cards and the screen you pick them on, the pack coming off and standing as a target, Light Feet, Round the Houses,
   Over and Under, Back in a Minute, getting back up once with the feather
-- **Next:** The Short Way Up, then the meeting, song and rewards
-- **Where:** rules and timing in `js/foes/climber-moves.js`, the body and the pack in `climber.js`, movement and effects in `climber-fx.js`. The second half: `climber2-moves.js` and `climber2-fx.js`.
-  `node tools/climbercheck.js` plays it out. One move at a time in films: `fight=climberStrap`, `climberLeap` and so on, `climberSunk` to see them get stuck
-- **Numbers so far, for level 23:** 50000 health, 190 strength. 60 fights each at 60, 70, 80 and 95% timing. Full party: 4, 29, 48 and 60 wins. Ash alone: 6, 23, 50 and 60.
+- **The Short Way Up is built.** It differs from 2.6 in three ways. They stamp through the ground first, so everyone falls past all the places before running back up through them.
+  It takes about 14 seconds, not nine, so each place can be seen and each hit read. And a fighter who is down comes along on the bit of road they were lying on
+- **The meeting, songs and rewards are built.** Three things differ from 2.9:
+  - **Packed Lunch** heals 15% and gives 2 Focus on each fighter's third turn. The planned one, 2 more Focus at the start, is what the boon Kindling already does
+  - **Travel Light** gives everyone 12% more Speed when a fight starts with 3 items or fewer. The planned one needed a fighter with no charm, and nobody goes that far without one
+  - The first win gives the Spare Strap and 1 Heartstone. Later wins give 2
+- **On the road, in area 3's first act:** 66% health and 72% strength (`ROOM_SCALE`, js/roomfortwo.js). 16 fights each at level 18: 7 won at 70% timing, 13 at 80%. Three cards: 7 at 80%. Ten cards: 3 at 80%, 12 at 90%
+- **Where the meeting is:** `js/scene-room.js` (the scene), `js/fields-seafloor.js` (the sea floor and camp), `js/roomfortwo.js` (the event), `js/climber-gifts.js` (boons, strap), `js/climber-cards.js` (card pick, trade), `js/songs/boss-climber.js`. `node tools/climbgiftcheck.js` checks the gifts
+- **Where:** rules and timing in `js/foes/climber-moves.js`, the body and the pack in `climber.js`, movement and effects in `climber-fx.js`. The second half: `climber2-moves.js` and `climber2-fx.js`. The ultimate: `climber2-ult-moves.js`, `climber2-ult-place.js` (the places going by) and `climber2-ult.js`.
+  `node tools/climbercheck.js` plays it out. One move at a time in films: `fight=climberStrap`, `climberLeap` and so on, `climberSunk` to see them get stuck, `climberUltAct` and `climberUltOffAct` for the ultimate with and without the pack
+- **Numbers, for level 23:** 52000 health, 172 strength. 60 fights each at 60, 70, 80 and 95% timing. Full party: 5, 17, 42 and 60 wins. Ash alone: 3, 16, 45 and 60. With a card from the start: at 80%, from 22 to 42 of 60.
   About five minutes with a party, a minute and a half alone. One in four at 60% and six in ten at 80% can't both be had: anything that takes 80% down takes 60% to nothing
-  (docs/changelog.md found the same for other bosses). They get their final numbers after the ultimate
+  (docs/changelog.md found the same for other bosses)
 - **Changed from the plan:** Walk-In and Light Feet give them 1 Focus. Without it a good player starved them so badly that Strap and Carry Me almost never came. All first hits
   come about 0.4 seconds later than the tables say, so the walk up has time to look like one
 

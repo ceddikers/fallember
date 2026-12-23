@@ -4,6 +4,174 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="area-4-built"></a>
+## Area 4 built, areas 5 and 6 planned (night of 2026-12-24)
+
+The user, going to sleep: "Area 4-6 ... I want Area 5 completely planned out, bosses, setpieces, epic moments, new events, new equipment, everything. If Area 4
+isn't done, finish it. Don't wait for me for any decisions." Everything here was chosen by Claude. Verdict pending on all of it. Nothing pushed.
+
+**How to get there**: from the Gate once area 3 is cleared, or straight in with `tools/playroad.html?act=10`, `11` or `12`.
+
+- **Act 1, the dry sea** (rule: wet sand). Flatfoot, Lamp Crab, the Barnacle Man, Sand Ray, Thief Gull. Elites: the Figurehead, the Captain, the Heron. Boss: **the Pilot**
+- **Act 2, the harbour town** (rule: kind offers with a catch). Porter, Laundress, Cook, Barber, Bell Boy. Elites: the Night Clerk, the Bath Attendant, the House Band. Boss: **the Host**
+- **Act 3, the long pier** (rule: heave, the ropes pull once a round). Empty Boat, Seals, Oil Man, Line Walker, Ticket Man. Elites: the Signalman, the Stevedore, the Swimmer. Boss: **the Harbour Master**, and the giant behind him
+- Every elite has a finisher. Every boss has a second half with its own song, and an ultimate
+- **Secret bosses**: the Climber is now in act 1 and the Juggler in act 2, both at full strength. **The Tailor** is new, in act 3 (`tools/playroad.html?event=thread`): cuts pieces off your side of the screen and sews them on their coat; hit the coat to get them back
+- **His sister** walks with you the whole area: in the scenes, at the fires, and once a fight you can have her take a turn with any of her seven moves (under More; js/sisterstep.js). If you lose, she carries Ash out (js/sistercarry.js)
+- **Story**: 13 scenes (js/area4-story.js), 9 short talks at the fires (js/camp4.js), 17 events (js/area4-events.js), all viewable in `tools/area4story.html?id=...`
+- **Gear** (js/area4-gear.js): 12 materials, 10 weapons, 3 armors, 3 charms, 2 Mythics. The Tailor gives **The Uncut Book**
+- **Songs**: 20 (js/songs/area4.js). Nobody has heard them. Rendered and measured, they're as loud as the older ones; the piano's top octave ran past the end of its recordings and now drops down instead
+- **Three Pots**: 13 new cards with stand-in pictures. The two sheets to draw are sheets 8 and 9 in docs/look/cards/PROMPTS.md
+- **Pace**: measured in the simulator, elites were getting two or three turns in a hundred seconds, so most of their moves were never seen. They are quicker now and hit less hard for it (js/area4.js, PACE). At average skill they win about one fight in ten
+- **Fixed on the way**, in every area: Kindle's line could be said again at the same second of the next fight, and stop the game if that fighter wasn't there (js/view.js, reset)
+- **New tools**: tools/shorebal.js (balance for acts 10 to 12), tools/area4story.html, tools/threadfilm.html, tools/autorun-area4.js
+- **The Red Ball at area 4's fires**: his sister is in the circle now, between Ash and Tess, and it's thrown to her like anyone else (js/redball.js, js/camp4.js)
+- **Asleep, not down**: a fighter who took the Host's bed now says ASLEEP in blue on the party panel and in the swap list, and doesn't get the grey "is down" moment (js/ui2-fight.js, js/main.js, js/partyfall.js)
+- **A second polish of every enemy** in the area, from films of every move: each elite and boss has hit shapes of its own instead of borrowed ones, whites are softer, and nobody's finisher leaves the picture. Bugs found on the way: the Captain's cannons went off when nothing was fired, Flatfoot's stripes could fill the screen, the Empty Boat's second oar could hit a neighbour, the seals all froze while one moved, and the Tailor's hole over Swap never showed
+- **Held fighters stay put** (js/giveway.js): a fighter who can't move no longer hops aside when an enemy walks through them. The Barber's chair was left standing empty. The same goes for the Chain Warden's lock, Ash Burial, the Tailor's pin and the Lancer's spear.
+- **The Line Walker is in view** (js/run.js, js/foes/linewalker.js): up on his rope, his face was behind the party's panels. He stands nearer now, his partner goes behind him, and the camera stays out.
+- **The Tailor's other gifts** (js/nightcloaks.js): the first time you beat them, all five get a cloak with night sky sewn inside, and the stars stay still while the cloth moves. Change outfits at the Gate as before. You see all five wearing them as they're handed over. Come back and you can read their notebook: everyone's measurements, how many pieces they took in each fight, and your best time. Their needle is on a small shelf at the Gate
+- **Area 5** (docs/plan/76, 77) is planned in full, with a first painting of all seven of its places (js/fields-opensea.js, -whaleback, -raft, -raftcanal, -lightrock, -towerstair, -lamproom; docs/look/fields/area5/) and drawings of its three act bosses, three secret bosses, nine elites and fifteen common enemies (tools/area5looks.html; docs/look/foes/area5/). The game doesn't load any of it yet. **Area 6** (docs/plan/78) is an outline
+
+
+<a id="three-pots-in-the-game-2026-12-24"></a>
+## Three Pots, in the game itself (2026-12-24)
+
+The user: "can we connect this to the main game now". Verdict pending. How it is put together: the end of docs/plan/68-three-pots.md.
+
+- **On the road** (js/scene-table.js): Play cards with him, a fourth choice at the Dealer's table. Losing costs nothing, and you can still fight him after. The first game teaches it
+- **At campfires**: once you have beaten him, at cards or in the fight, he sits down at every fire. A quick game pays 10 gold and a best of 3 pays 30. One sitting at each fire, and you can still rest or train
+- **In town**: his table is on the street by the Forge. The people who have come to town play there
+- **Boss cards**: elites, optional bosses and bosses give their card the first time you beat them, right after the fight. The ones you had already beaten are handed over together, after your first win at cards
+- **One save**: cards, decks and wins are kept in the save slot. What you had on the card page alone is not carried over
+- **New**: js/cards.js, tools/threepots-host.js. The page on its own and the phone page play as before
+- **Not built**: his shop, changing cards between the games of a best of 3, and playing a card with a controller
+
+
+<a id="turn-start-2026-12-24"></a>
+## Turn starts get their own moment, and new petals (2026-12-24)
+
+The user: "i want the petal animation to look more elegant, like actual sakura petals flowing around them", and "any sort of start of turn effect should have that few seconds to do what its supposed to before the enemy acts/player acts". Verdict pending.
+
+- **Turn starts** (js/engine.js, fightTurnFx): what a turn starts with plays by itself first, on both sides, then the menu opens or the enemy moves. Burn, poison, bleed, regen, doom, Burning Ground, Sticky Charge, Aftershock, the Gate Sword's petals, mending boons, Packed Lunch, Kindle, and spells or weapons that come back. About 1 second each, 2.3 for the Gate Sword. Poison, burn and bleed on the same one tick together. A turn with nothing at its start is as quick as before
+- **Petals** (js/haru-gifts.js): real petal shapes with the nick in the tip, that turn over as they fall, behind and in front of the enemy. Waiting ones come down round them as if from a tree. The Gate Sword: a breeze winds them up round the enemy, one long thin cut, and they drift to the ground. Petal by Petal: one small thin cut each, then a long one
+- **Juggler**: a burn that knocks the last thing out of the air as her turn starts now dazes her, like any other hit
+- **Checked**: tools/turnfxcheck.js puts these on everybody in 541 fights and fails if anyone acts early. tools/turncheck.js takes 1/3, 2/3, 3/3 to run in parts
+
+
+<a id="gate-sword-2026-12-24"></a>
+## Lord Haru: what he gives (2026-12-24)
+
+The user: "keep going, build his rewards next". js/haru-gifts.js, given out in js/uppergate.js. Verdict pending.
+
+- **The Gate Sword**, for Ash, the first win: very long, thin and curved. His counters deal 40% more damage (60% at +5) and leave petals on the enemy; when its next turn starts they cut it for 30% of the counter (45% at +5). Anyone who beat him before it was made gets it on their next win. It was inside the bar across his gate, and he hands it over in the talk after
+- **One of three boons each win**: Petal by Petal (each clean block leaves a petal on that enemy, up to 10; the next counter sets them all off, 12% of the counter each), Good Posture (after Brace, the next counter deals double), Long Afternoon (from a fighter's 5th turn, 5% more damage every turn, up to 40%)
+- **Changed from the plan**: Long Afternoon counted rounds; the game has none anyone can see, so it counts each fighter's own turns
+- **Copycat Counter fixed**: its second hit landed before the counter's own; now just after
+- **Checked**: tools/harugiftcheck.js (every rule, and whole fights). Petal by Petal is worth about as much as Riposte. The auto-battle never chose Brace for Good Posture in the fights tested, so it does nothing there
+- **Films**: docs/look/foes/blossom/17-the-gate-sword.gif, 18-petal-by-petal.gif, 19-reward-icons.png. `&gswear=1` and `&petals=8` on tools/film.html
+- **Still to come**: his songs, the ten-block duel, the sign that counts days
+
+
+<a id="please-knock-2026-12-23"></a>
+## Lord Haru: how he's met (2026-12-23)
+
+The user: "keep going, build his meeting next".
+
+- **He's in the real game now**: road stops of area 3's first act, from the fourth row on. After he has been fought he has his own icon on the map (his hat) and a sure stop, like the other optional bosses
+- **The scene** (js/scene-gate.js): a shut gate with no wall, and a man on a bench who says it's closed. Simon strolls round the end of it and knocks from the other side
+- **Ask for a match**: the fight. Win or lose, the run goes on
+- **Read him his letter**: Sophie reads out his mother's letter while he stands at the tree. Then he sharpens one weapon you pick: 12% more damage for the next 3 fights. Each fighter has their own talk with him, and there are three letters
+- **Go round the gate**: free. He looks at the tree until they're gone
+- **Met before**: different talk after a win, a loss, a letter or walking round
+- **Flow (2026-12-24)**: the user: "yeah its fun and cute, just make sure it flows naturally. improve the flow". Every version of the talk rewritten where a line didn't come out of the one before (why open a gate you can walk round, where the letters came from, what he tells you on repeat visits, how he gets to the question), and answers come quicker
+- **Still to come**: his songs (a shared boss song plays for now)
+
+To check: does it flow now, is it too long (the first talk is about 100 seconds if nothing is pressed), is the 12% worth skipping the fight for. Play it: tools/playroad.html?event=haru (&past=won&won=1 and so on to meet him again). Films: docs/look/foes/blossom/13 to 16.
+
+<a id="upper-gate-2026-12-23"></a>
+## Lord Haru: the Upper Gate, and better visuals (2026-12-23)
+
+The user: "keep going, build his place next", then "make visuals look better for this fight".
+
+- **His place**: a shut red gate in front of the wound, broken stairs, raked gravel round his tree, a stuffed letterbox, a rake, a notice on the door
+- **After "Bloom."**: the lanterns go out and the place turns to a clear moonlit night, with pink light from the tree and petals lying in drifts. It used to be one dark purple sheet over everything
+- **Petals**: every wave, river and rope of petals has a light top and a dark underside, so it reads as one solid thing. Quicker to draw than before
+- **Fixed**: his darkening was drawn over his own petals and made them dull
+- **Check**: is anybody hard to see? Is the change of place at "Bloom." clear?
+
+
+<a id="party-lines-2026-12-23"></a>
+## The line under a move says when it's for everyone (2026-12-23)
+
+The user: "put in his like flavor text for the attack that its gonna be for the whole party similar to how clair obscur does", "every attack the enemy does should have some flavor text", "i dont like the "whole party" indicator thing".
+
+- **Gone**: the red WHOLE PARTY sign over the party, and the one big ring round all of them. The arrow and small ring on each fighter stay
+- **Lines**: every move enemies use has one. Moves that always hit everyone now say so ("The Stormdancer turns the wind on all of you")
+- Lord Haru's lines are shorter, with no counts in them
+- `node tools/movecheck.js OUT --says` finds a move without a line, or one that hits everyone and doesn't say so
+- **Check**: is it clear enough without the sign? Do too many lines sound the same?
+
+<a id="counter-hit-2026-12-23"></a>
+## Enemies react to a counter when it hits them (2026-12-23)
+
+The user, on Lord Haru: "make sure the boss's hit animation is only played" when the counter hits him, "it looks early"; then "yeah of course please other enemies wait too!" Every enemy used to be thrown back on the block, about a third of a second (slowed down) before the counter reached it. Now it holds the end of its own attack, and the tip back starts with the counter's hit (`staggerOf` in js/view.js; Ash's, Sophie's, the party's and the rival's counters all use it).
+
+- **Check**: block a whole attack cleanly against anything. Does the counter feel like it lands harder?
+- An attack that is still moving (a roll, a swing on a rope) carries on until the hit. The Doorman still gets his own door in the face first
+
+<a id="climber-room-2026-12-23"></a>
+## The Climber's meeting, songs and rewards: Room for Two (2026-12-23)
+
+The user: "yeah go build their meeting, song and rewards". The Climber is finished. The meeting is in js/scene-room.js and js/fields-seafloor.js, the road event in js/roomfortwo.js, the boons and the strap in js/climber-gifts.js, the card pick and the trade in js/climber-cards.js, the songs in js/songs/boss-climber.js. Reload with Ctrl+F5.
+
+- **Play it**: tools/playroad.html?event=climber
+- **Where**: area 3's first act, on an event stop from the fourth row on, once all five have joined. About a 60% chance each run until area 4 exists. After you have fought them once they have their own stop on the map
+- **The meeting**: a tent beside a wrecked boat on the dry sea floor, with soup on. The number painted on the boat is how many runs they've done, 412 the first time and one more for each of yours. They ask for yours, and Ash gives the real number from your save
+- **Three choices**: fight them; share the soup (everyone heals 20% of max HP, and they mark the ? stops ahead on your map with what's really there); or walk on. If you walk on they pack up the camp in four seconds and are waiting at the next place, where you can still fight them
+- **They remember**: what they say next time depends on whether you won, lost, ate or walked past, and on the last card you gave them
+- **Songs**: "One More Time" for the fight, in seven beats to the bar, with First Light whistled over it. "Nothing to Carry" from when the pack comes off, faster and with the whole orchestra
+- **First win**: the Spare Strap, for good. One fighter can wear two charms (its own tab on the gear screen). Also 1 Heartstone, then 2 for each win after that
+- **One of three boons each win**: Climbers' Rule (after an elite or a boss, give up one boon and pick one of three in its place), Packed Lunch (on each fighter's third turn, heal 15% of max HP and gain 2 Focus), Travel Light (start a fight with 3 items or fewer and everyone gets 12% more Speed)
+- **You pick a card for them** after each win. It stays on their pack for good, up to ten, so each fight is harder than the last
+- **If you lose**, they borrow one of your boons for the next fight. You keep yours
+- **How hard on the road**: 66% health and 72% strength, because area 3 comes earlier than the level 23 they're made for. 16 fights each at level 18: 7 won at 70% timing, 13 at 80%. With three cards on their pack, 7 at 80%. With ten, 3 at 80% and 12 at 90%
+- Closing the game on the reward screens is safe: nothing is lost or given twice
+- **Checks**: tools/climbgiftcheck.js for the boons, the strap and the cards. Films: tools/roomfilm.html?part=meet, fight, soup, walk, second, fight2, pass2 or cards
+- **To check**: does the scene work? Is the soup worth taking over the fight? Is two charms on one fighter too strong? Do the two songs fit?
+
+
+<a id="spar1-2026-12-23"></a>
+## The first spar with Ash's sister (2026-12-23)
+
+The user: "yeah start on the first spar". A practice fight on its own page, tools/spar.html. She isn't in the game yet. Rules in js/foes/sister-spar-moves.js, the look in js/foes/sister-spar.js.
+
+- **There's one fire, and you take turns with it.** She pulls it out of Ash's sword. Block the last hit of her move CLEAN and it jumps to you for two turns: 30% more damage, and your hits set her on Burn
+- **Without it she's violet and quick**, and only goes for whoever has it. If a hit gets through on them, she has it back
+- **Ash's sword goes dark** while somebody else has the fire, and his fire skills throw ash
+- **Three moves with the fire** (Three Cuts and One More, Elbow, Off the Roof) and a short version of each without it
+- Her own way in, laugh, kneel and ending
+- At 60% timing: full party 48 of 60 won, about 2 min 50 s. Ash alone 53 of 60, about 1 min 15 s
+- **To check**: is taking the fire fun? Is two turns right? Can you always tell who has it?
+
+
+<a id="climber-ult-2026-12-23"></a>
+## The Climber's ultimate: The Short Way Up (2026-12-23)
+
+The user: "yeah go build their ultimate". Rules in js/foes/climber2-ult-moves.js, the places in js/foes/climber2-ult-place.js, the body, camera and effects in js/foes/climber2-ult.js. Reload with Ctrl+F5.
+
+- **They stamp a hole in the ground and everyone falls past the whole game**, down to the first road. Then they run back up through it with you: the cliff road, the burning steppe, the storm ridge, the last stair, the hanging hills, and back here. The green fire throws everyone up to the next place. No cuts
+- **Six hits, one for each place**: a kicked rock, a slide at the shins, blown over by the wind and landing pack first, boots off a chain rail, a drop from upside down, and one big cut. The music stops for the last run
+- **The first five go to anyone. The last goes to whoever has blocked the most CLEAN**
+- **All six CLEAN**: the party's counter, then they fall over their own feet. They take 50% more damage until their next turn
+- **Their ring** sits beside their name, like yours, with a boot in it. It fills when they're hurt, and when you don't block CLEAN or dodge. Breaking them empties part of it. Once with the pack, once without. Without it everything comes a bit sooner
+- **Anyone knocked out** comes along on the bit of road they were lying on
+- **The whole fight is a little gentler**: 172 strength (was 190) and 52000 health (was 50000). 60 fights each at 60, 70, 80 and 95% timing. Full party: 5, 17, 42 and 60 wins. Ash alone: 3, 16, 45 and 60
+- What an enemy says goes above it if it has something tall on its back (`sayTall`, js/main.js)
+- **To check**: can you follow who is next while everything moves? Is 15 seconds too long the second time? Is the wait before the last cut fair?
+- **Not built yet**: their meeting, song and rewards. The films use the glass lake as the place you fight them, because the dry sea floor isn't drawn
+
+
 <a id="follow-ups-2026-12-23"></a>
 ## Follow-ups, and Tess from the bench (2026-12-23)
 

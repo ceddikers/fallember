@@ -150,6 +150,7 @@ function nobLetGo(F) { const a = F.nobFake && F.nobFake.a; if (!a || F.act !== a
     if (!F.nobTick) F.nobGrab = { t: F.t, a, hp: u.hp }; u.hp = 1;
   };
   const fn0 = fightNextTurn; fightNextTurn = function (F) { F.nobTick = true; try { return fn0(F); } finally { F.nobTick = false; } };
+  const tf0 = fightTurnFx; fightTurnFx = function (F) { F.nobTick = true; try { return tf0(F); } finally { F.nobTick = false; } };
   const mineOf = G => G.a && G.a.actor.side === 'hero' && !nobLong(G.a.move);
   const em0 = fightEmit; fightEmit = function (F, type, data) { const G = F.nobGrab; if (type === 'land' && G && G.t === F.t && data.act === G.a && mineOf(G)) { data.nobCaught = true; data.dmg = 0; data.finale = data.broke = false; } return em0(F, type, data); };
   const fu1 = fightUpdate; fightUpdate = function (F) {

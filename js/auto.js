@@ -428,7 +428,7 @@ function autoSwap(F) {
 function autoChoose(F) {
   const u = F.turn;
   if (autoSwap(F) && F.turn !== u) return { cmd: 'swap' };          // the one whose turn it was went to the bench
-  for (const c of autoOptions(F)) { const o = { cmd: c.cmd, target: c.target }; if (c.move && (c.cmd === 'skill' || c.cmd === 'lore')) o.move = c.move; if (c.item) o.item = c.item; if (F.choose(o)) return c; }
+  for (const c of autoOptions(F)) { const o = { cmd: c.cmd, target: c.target }; if (c.move && (c.cmd === 'skill' || c.cmd === 'lore' || c.cmd === 'sister')) o.move = c.move; if (c.item) o.item = c.item; if (F.choose(o)) return c; }
   return F.choose({ cmd: 'attack', target: F.living('enemy')[0].id }) ? { cmd: 'attack' } : null;
 }
 

@@ -11,7 +11,7 @@ const PartyFall = {
     for (const v of V.vis) {
       if (!v || v.u.side !== 'hero') continue; const u = v.u; if (!u.down) { delete this.seen[u.id]; continue; }
       if (v.fallT === null || t < v.fallT + 0.05 || this.seen[u.id]) continue; this.seen[u.id] = true;
-      if (F.over || u.yielded || !F.living('hero').length || t > v.fallT + 0.6) continue;
+      if (F.over || u.yielded || u.ofrBed || !F.living('hero').length || t > v.fallT + 0.6) continue;
       const a = F.act, more = !!(a && a.actor.side === 'enemy' && a.blows && a.blows.some(b => b.grade === null && b.L > t - 0.02));
       this.on = { F, t0: t, w0: App.wall, u, more, slow: !more && Settings.motion !== 'reduced' && !App.auto, x: v.x, y: v.y, col: boonTone(u.kind) };
       Sfx.play('allyDown'); V.num(u, null, 0, (u.kind === 'hero' ? KITS.hero.name : u.name).toUpperCase() + ' IS DOWN', 'word', t + 0.12);

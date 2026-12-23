@@ -1,7 +1,7 @@
 'use strict';
 // THREE POTS, everything round the match (2026-12-22): the title, the town, the tricks, the cup, the long night, your deck, the rules, and starting it all.
 (() => {
-  const U = TPUI, { SUIT, DECK_N, DECK_PTS, SLOTS, NIGHT_LOSS, NIGHT_PAY, nightOffer, textOf, costOf, shuffle, keep, deckPts, deckMax, PTS_STEP, deckOk, duel, unowned, prizeFrom, suitsOf, knackOf, baseOf, houseIs, slotsOf, houseName, houseText, foeAt, bossOpen } = TP.parts, { PLANS, goes, build } = TPPlans, { DEFS, FOES, BOSS, TRICKS, save: SAVE } = TP;
+  const U = TPUI, { SUIT, DECK_N, DECK_PTS, SLOTS, NIGHT_LOSS, NIGHT_PAY, nightOffer, textOf, costOf, shuffle, keep, deckPts, deckMax, PTS_STEP, deckOk, duel, unowned, prizeFrom, suitsOf, knackOf, baseOf, houseIs, slotsOf, houseName, houseText, foeAt, bossOpen, seated } = TP.parts, { PLANS, goes, build } = TPPlans, { DEFS, FOES, BOSS, TRICKS, save: SAVE, host: HOST } = TP;
   const { Stage, tap, over, btn, panel, head, foot, menu, upDown, card, bigCard, note, noteH, reading, readout, num, mark, lines, nameOf, verb, list, GOOD, BAD, SHADE, SLAB, STILL, CW, CH, BW, BH } = U, G0 = () => UI.g;
   const s1 = n => (n === 1 ? '' : 's'), KEY = code => () => Proto.key(code), FULL = Object.keys(DEFS).filter(id => !DEFS[id].from);
   const start = () => { U.TIP = null; U.HOVER = null; };
@@ -9,24 +9,29 @@
   // ---------------------------------------------------------------- the title
   const Title = {
     sel: 0, selT: -9, deny: -9, fan: null,
-    ROWS() { const won = FOES.filter(f => SAVE.won[f.id]).length, first = !SAVE.games, open = !!SAVE.won.dealer, L = 'Beat the Dealer first.'; return [
-      { id: 'tpTown', k: 'PLAY', say: first ? 'Start here. The Dealer will show you how.' : bossOpen() && !SAVE.won.boss ? 'The Dealer wants to play you again, for real.' : 'Play the people in town and win their cards.', tag: first || (bossOpen() && !SAVE.won.boss) ? 'NEW' : SAVE.won.boss ? `${won + 1}/${FOES.length + 1}` : `${won}/${FOES.length}`, hot: first || (bossOpen() && !SAVE.won.boss), art: foeAt(Math.max(0, bossOpen() ? FOES.length : FOES.findIndex(f => !SAVE.won[f.id]))).prize },
-      { id: 'tpCup', k: 'THE EMBER CUP', say: open ? 'Win three games in a row. No house rules.' : L, dim: !open, art: 'c3', tag: SAVE.cups ? 'WON ' + SAVE.cups : '' },
+    // (inside the game: at the road table and at a campfire there is only the Dealer to play. In town, whoever has come to town by now; the cup and the night wait until they can be played)
+    ROWS() {
+      const D = { id: 'tpDeck', k: 'YOUR DECK', say: `Choose ${DECK_N} cards, or let the game build a deck.`, art: 'b1', tag: newN() ? `${newN()} NEW` : HOST ? `${SAVE.coll.length} CARD${SAVE.coll.length === 1 ? '' : 'S'}` : `${SAVE.coll.length}/${FULL.length}`, hot: newN() > 0 }, R = { id: 'tpRules', k: 'HOW TO PLAY', say: 'The rules on one page.', art: 'b4' }, P = HOST && HOST.pay;
+      if (HOST && HOST.at === 'road') return [{ id: 'sit', k: 'PLAY THE DEALER', say: SAVE.won.dealer ? 'One more game. Losing costs you nothing.' : 'Losing costs you nothing. Beat him for his card.', art: 'xDealer', hot: true }, D, R];
+      if (HOST && HOST.at === 'fire') return (HOST.sat ? [] : [{ id: 'one', k: 'QUICK GAME', say: `One game. Win it for ${P.one} gold.`, art: 'xDealer', hot: true }, { id: 'three', k: 'BEST OF 3', say: `Win 2 games for ${P.three} gold. Losing costs you nothing.`, art: 'c2' }]).concat(D, R);
+      const F = FOES.filter(seated), all = F.length === FOES.length, L = this.rows0(F, D, R); return HOST ? L.filter(r => !(r.id === 'tpNight' && !all) && !((r.id === 'tpCup' || r.id === 'tpNight') && !SAVE.won.dealer)) : L; },
+    rows0(F, D, R) { const won = F.filter(f => SAVE.won[f.id]).length, first = !SAVE.games, open = !!SAVE.won.dealer, L = 'Beat the Dealer first.', nx = F.find(f => !SAVE.won[f.id]); return [
+      { id: 'tpTown', k: 'PLAY', say: first ? 'Start here. The Dealer will show you how.' : bossOpen() && !SAVE.won.boss ? 'The Dealer wants to play you again, for real.' : 'Play the people in town and win their cards.', tag: first || (bossOpen() && !SAVE.won.boss) ? 'NEW' : SAVE.won.boss ? `${won + 1}/${FOES.length + 1}` : `${won}/${F.length}`, hot: first || (bossOpen() && !SAVE.won.boss), art: (bossOpen() ? BOSS : nx || F[0]).prize },
+      { id: 'tpCup', k: 'THE EMBER CUP', say: open ? `Win ${F.length < 7 ? 'two' : 'three'} games in a row. No house rules.` : L, dim: !open, art: 'c3', tag: SAVE.cups ? 'WON ' + SAVE.cups : '' },
       { id: 'tpNight', k: 'THE LONG NIGHT', say: open ? 'Build a new deck, then play at every table.' : L, dim: !open, art: 'cLamp', tag: SAVE.night && !SAVE.night.done ? 'GOING' : SAVE.best ? 'BEST ' + SAVE.best : '' },
       { id: 'tpTricks', k: 'TABLE TRICKS', say: 'Short puzzles that teach the game.', art: 'c1', tag: `${TRICKS.filter(z => SAVE.tricks[z.name]).length}/${TRICKS.length}` },
-      { id: 'tpDeck', k: 'YOUR DECK', say: `Choose ${DECK_N} cards, or let the game build a deck.`, art: 'b1', tag: newN() ? `${newN()} NEW` : `${SAVE.coll.length}/${FULL.length}`, hot: newN() > 0 },
-      { id: 'tpRules', k: 'HOW TO PLAY', say: 'The rules on one page.', art: 'b4' }]; },
+      D, R]; },
     enter() { this.selT = Proto.t; playable(); if (!this.fan) { const own = SAVE.coll.filter(id => DEFS[id].sig); this.fan = shuffle(own.length > 2 ? own : ['b1', 's4', 'l4', 'c3', 'b2', 'c4']).slice(0, 3); } CardFace.fetch(this.fan.concat(this.ROWS().map(r => r.art))); CardFace.fetch(SAVE.deck); },
-    go(i) { const r = this.ROWS()[i]; if (r.dim) { this.deny = Proto.t; snd('deny'); return; } if (r.id === 'tpRules') Proto.screens.tpRules.from = 'tpTitle'; snd('ok'); Proto.go(r.id, r.id === 'tpDeck' ? { from: 'tpTitle' } : null, 'cut'); },
-    key(code) { if (code === 'KeyM') TP.flipMusic(); else if (code === 'KeyO') options('tpTitle'); else if (!upDown(this, 6, code) && (code === 'Enter' || code === 'Space')) this.go(this.sel); },
+    go(i) { const r = this.ROWS()[i]; if (r.dim) { this.deny = Proto.t; snd('deny'); return; } if (r.id === 'tpRules') Proto.screens.tpRules.from = 'tpTitle'; snd('ok'); if (HOST && /^(sit|one|three)$/.test(r.id)) { if (!playable()) Proto.go('tpDeck', { from: 'tpTitle', need: 1 }, 'cut'); else Proto.go('tpMatch', { foe: 0, fire: { one: 1, three: 3 }[r.id] || 0 }, 'flash'); return; } Proto.go(r.id, r.id === 'tpDeck' ? { from: 'tpTitle' } : null, 'cut'); },
+    key(code) { if (code === 'Escape' && HOST) TPMatch.out(); else if (code === 'KeyM') TP.flipMusic(); else if (code === 'KeyO') options('tpTitle'); else if (!upDown(this, this.ROWS().length, code) && (code === 'Enter' || code === 'Space')) this.go(this.sel); },
     draw() {
       start(); const g = G0(), wide = Stage.wide, t = Proto.t; backdrop(1, wide ? '' : 'THREE POTS', Proto.age, 190, { wordN: 7 });
       // three of your cards, fanned out, breathing a little
       const lw = wide ? Math.min(330, Math.round(W * 0.52)) : W - 14, k = back(Proto.age - 0.1, 0.45), room = W - lw - 30, under = 40 + 6 * 58, tall = !wide && H - 34 - under > 90;
       if ((wide && room > 150) || tall) { TPLook.glow(wide ? lw + 14 + room / 2 : W / 2, wide ? H / 2 : under + (H - 34 - under) / 2, wide ? 190 : 150); const cx = wide ? lw + 14 + room / 2 - BW / 2 : (W - BW) / 2, cy = wide ? Math.max(26, H / 2 - BH / 2 - 4) : under + Math.max(16, (H - 34 - under - BH) / 2), dx = wide ? Math.min(56, (room - BW - 74) / 2) : Math.min(90, (W - BW) / 2 - 2);
         this.fan.forEach((id, i) => { const a = (i - 1) * 0.17 * k + Math.sin(t * 0.6 + i) * 0.008; bigCard({ id }, cx + (i - 1) * dx * k, cy + Math.abs(i - 1) * 12 + (1 - k) * 200 + Math.sin(t * 0.9 + i * 2) * 2, { still: true, rot: a }); }); }
-      const y0 = head('THREE POTS'), y1 = foot(wide ? 'Three pots of chips. Win more than your opponent.' : '', [{ k: 'OPTIONS', id: 'options', click: () => options('tpTitle') }]);
-      menu(this.ROWS(), 8, y0 + 4, lw, y1 - y0 - 10, this, i => this.go(i));
+      const y0 = head('THREE POTS'), y1 = foot(wide ? 'Three pots of chips. Win more than your opponent.' : '', [{ k: 'OPTIONS', id: 'options', click: () => options('tpTitle') }].concat(HOST ? [{ k: HOST.BACK, id: 'out', click: KEY('Escape') }] : []));
+      this.sel = Math.min(this.sel, this.ROWS().length - 1); menu(this.ROWS(), 8, y0 + 4, lw, y1 - y0 - 10, this, i => this.go(i));
     },
   };
 
@@ -34,13 +39,14 @@
   const Town = {
     sel: 0, selT: -9, town: 1,
     // (the Dealer's second game is not on the list until it is open)
-    all() { return bossOpen() ? FOES.concat(BOSS) : FOES; },
+    // (in the game, neither is anyone who has not come to town, nor anyone you would have to beat them to reach)
+    all() { const by = f => seated(f) && (!f.need || by(FOES.find(q => q.id === f.need))), L = HOST ? FOES.filter(by) : FOES; return bossOpen() ? L.concat(BOSS) : L; }, at(i) { const F = this.all()[i] || this.all()[0]; return F === BOSS ? FOES.length : FOES.indexOf(F); },
     enter() { this.selT = Proto.t; const L = this.all(), i = L.findIndex(f => !SAVE.won[f.id] && !(f.need && !SAVE.won[f.need])); if (i >= 0) this.sel = i; this.sel = Math.min(this.sel, L.length - 1); CardFace.fetch(L.map(f => f.prize)); },
-    go(i) { const F = foeAt(i); if (F.need && !SAVE.won[F.need]) { snd('deny'); return; } if (!playable()) { Proto.go('tpDeck', { from: 'tpTown', need: 1 }, 'cut'); return; } Proto.go('tpMatch', { foe: i }, 'flash'); },
-    key(code) { if (code === 'KeyB' && !bossOpen() && !window.TP_APP) { for (const f of FOES) SAVE.won[f.id] = SAVE.won[f.id] || 1; keep(); snd('ok'); this.enter(); return; }          // (for trying the Dealer's second game: everyone in town beaten at once)
+    go(i) { const F = this.all()[i]; if (!F) return; i = this.at(i); if (F.need && !SAVE.won[F.need]) { snd('deny'); return; } if (!playable()) { Proto.go('tpDeck', { from: 'tpTown', need: 1 }, 'cut'); return; } Proto.go('tpMatch', { foe: i }, 'flash'); },
+    key(code) { if (code === 'KeyB' && !bossOpen() && !window.TP_APP && !HOST) { for (const f of FOES) SAVE.won[f.id] = SAVE.won[f.id] || 1; keep(); snd('ok'); this.enter(); return; }          // (for trying the Dealer's second game: everyone in town beaten at once)
       if (code === 'Escape') Proto.go('tpTitle', null, 'wipe'); else if (!upDown(this, this.all().length, code) && (code === 'Enter' || code === 'Space')) this.go(this.sel); },
     draw() {
-      start(); const wide = Stage.wide; backdrop(1, 'THE TOWN', Proto.age, 230, { wordN: 7 }); const y0 = head('PLAY'), F = foeAt(this.sel), locked = f => !!(f.need && !SAVE.won[f.need]), side = wide ? BW + 34 : 0;
+      start(); const wide = Stage.wide; backdrop(1, 'THE TOWN', Proto.age, 230, { wordN: 7 }); const y0 = head('PLAY'), F = foeAt(this.at(this.sel)), locked = f => !!(f.need && !SAVE.won[f.need]), side = wide ? BW + 34 : 0;
       const rule = f => (f.house && !(f.easy && !SAVE.won[f.id]) ? { id: f.house } : null), hr = !locked(F) && rule(F);
       const y1 = foot(hr && wide ? `House rule: ${houseText(hr)}` : wide ? `The first time you beat someone, you win their card, and your deck can cost ${PTS_STEP} more.` : (F === BOSS ? 'First win: you get his card, and the back of his cards.' : `First win: you get their card, and your deck can cost ${PTS_STEP} more.`), [{ k: `DECK ${(SAVE.slot || 0) + 1}`, id: 'todeck', click: () => { snd('ok'); Proto.go('tpDeck', { from: 'tpTown' }, 'cut'); } }, { k: 'BACK', click: KEY('Escape') }]);
       if (wide) { const x = W - BW - 16, own = SAVE.coll.includes(F.prize); reading({ id: F.prize }, x, H < 330 ? 14 : 20, y1, true); uiText(own ? 'YOU HAVE THIS CARD' : 'WIN THIS CARD', x + BW / 2, 12, { color: own ? HY.dim : HOT[1], align: 'center' }); }
@@ -90,7 +96,7 @@
       const y1 = foot(N.done ? `Your best night: ${SAVE.best} win${s1(SAVE.best)}.` : 'If you leave a match, you lose it.', [{ k: 'BACK', click: KEY('Escape') }, { k: N.done ? 'NEW NIGHT' : 'PLAY', id: 'go', hot: true, click: () => this.next() }]), dy = y1 - CH - 8, lw = wide ? Math.min(240, W * 0.4) : W - 12, avail = (wide ? dy : dy - 100) - y0 - 8, rh = Math.min(28, avail / FOES.length); this.deck(dy);
       FOES.forEach((F, i) => { const done = i < N.wins, now = i === N.wins && !N.done, k = back(Proto.age - 0.1 - i * 0.04, 0.3), x = 6 - (1 - k) * 200, y = y0 + 6 + i * rh; slab(g, x, y, lw, rh - 4, 6, now ? HOT[3] : done ? '#2c2022' : SLAB); uiText(F.name, x + 14, y + rh / 2 + 1, { color: now ? HOT[0] : done ? HOT[2] : HY.dim }); if (done || now) uiText(done ? 'BEATEN' : 'NEXT', x + lw - 6, y + rh / 2 + 1, { color: now ? HOT[0] : HOT[2], align: 'right' }); });
       const x = wide ? lw + 26 : 6, y = wide ? y0 + 6 : y0 + 10 + rh * FOES.length, w = W - x - 14, h = (wide ? dy : dy) - y - 8; panel(x, y, w, h); uiText('WINS', x + 14, y + 17, { color: HY.dim }); num(g, N.wins, x + 42, y + 8, 1, HOT[0]); uiText('LOSSES', x + 74, y + 17, { color: HY.dim }); for (let i = 0; i < NIGHT_LOSS; i++) { g.fillStyle = i < N.losses ? '#e05a4a' : '#3a2a26'; g.fillRect(x + 114 + i * 13, y + 9, 9, 9); }
-      if (N.done) { uiText(N.wins >= FOES.length ? 'YOU BEAT EVERYONE!' : 'THE NIGHT IS OVER', x + 14, y + 34, { color: HOT[1] }); if (!N.paid.length) uiText(NIGHT_PAY[N.wins] ? 'You already have every card.' : 'No cards this time.', x + 14, y + 46, { color: CREAM }); N.paid.forEach((id, i) => { const cx = x + 14 + i * 50, cy = y + 42 + (1 - back(t - this.gotT, 0.35)) * 30; if (cy + CH > y + h + 6) return; U.live(g, { id }, cx, cy, { lit: true }, !U.Peek, 'pd' + id); if (over(cx, cy, CW, CH)) U.HOVER = { id }; tap(cx, cy, CW, CH, 'pd' + i, () => { U.Peek = { c: { id }, t, stay: true }; }, { hold: { id } }); }); }
+      if (N.done) { uiText(N.wins >= FOES.length ? 'YOU BEAT EVERYONE!' : 'THE NIGHT IS OVER', x + 14, y + 34, { color: HOT[1] }); if (!N.paid.length) uiText(NIGHT_PAY[N.wins] ? (HOST ? 'You have every card there is to win here for now.' : 'You already have every card.') : 'No cards this time.', x + 14, y + 46, { color: CREAM }); N.paid.forEach((id, i) => { const cx = x + 14 + i * 50, cy = y + 42 + (1 - back(t - this.gotT, 0.35)) * 30; if (cy + CH > y + h + 6) return; U.live(g, { id }, cx, cy, { lit: true }, !U.Peek, 'pd' + id); if (over(cx, cy, CW, CH)) U.HOVER = { id }; tap(cx, cy, CW, CH, 'pd' + i, () => { U.Peek = { c: { id }, t, stay: true }; }, { hold: { id } }); }); }
       else { let yy = uiWrap(`Next: ${U.proper(FOES[N.wins].name)}. ${FOES[N.wins].trait}`, x + 14, y + 34, w - 26, { color: CREAM }, 10); { const h = { id: FOES[N.wins].house }; uiText(houseName(h), x + 14, yy + 3, { color: HOT[1] }); yy = uiWrap(houseText(h), x + 14, yy + 14, w - 26, { color: CREAM }, 10); } if (yy + 20 < y + h) uiWrap(`Lose ${NIGHT_LOSS} times and the night is over. You win new cards at the end: 1 for 2 wins, 2 for 4 wins, 3 for 6 wins, 4 for all seven.`, x + 14, yy + 4, w - 26, { color: HY.dim }, 10); }
       if (wide && U.HOVER) reading(U.HOVER, W - BW - 12, 10, dy);
     },
@@ -100,7 +106,9 @@
   // ---------------------------------------------------------------- the cup: eight at the table, three rounds, lose once and you are out
   const PI2 = Math.PI / 2, Cup = {
     deny: -9, got: [], gotT: -9,
-    fresh() { SAVE.cup = { rounds: [shuffle(['you'].concat(FOES.map(f => f.id)))], out: false, done: false, won: [] }; keep(); },
+    fresh() { SAVE.cup = { rounds: [shuffle(['you'].concat(this.field()))], out: false, done: false, won: [] }; keep(); },
+    // (everyone in town, eight with you. In the game, until all of them are there, a smaller one: four)
+    field() { const L = FOES.filter(seated).map(f => f.id); return L.length === FOES.length ? L : shuffle(L).slice(0, 3); },
     name(id) { return id === 'you' ? 'YOU' : FOES.find(f => f.id === id).name.replace(/^THE /, ''); }, foe(id) { return FOES.find(f => f.id === id); },
     mine() { const C = SAVE.cup, R = C.rounds[C.rounds.length - 1], i = R.indexOf('you'); return i < 0 ? null : R[i ^ 1]; },
     pay(n) { const got = []; for (let k = 0; k < n; k++) { const L = unowned(); if (!L.length) break; const id = prizeFrom(L); SAVE.coll.push(id); gained(id); SAVE.cup.won.push(id); got.push(id); } this.got = got; this.gotT = Proto.t; },
@@ -135,11 +143,11 @@
       B.lined(P([[-16.5, -17], [16.5, -17], [16.5, -14], [-16.5, -14]]), K[3], K[0]);
     },
     draw() {
-      start(); if (this.nameT != null) { this.unveil(); return; } const g = G0(), C = SAVE.cup, age = Proto.age, t = Proto.t, wide = Stage.wide, ROUND = ['ROUND 1', 'ROUND 2', 'THE FINAL']; backdrop(1, 'THE CUP', age, 250, { wordN: 7 }); const y0 = head('THE EMBER CUP', { n: 2 });
+      start(); if (this.nameT != null) { this.unveil(); return; } const g = G0(), C = SAVE.cup, age = Proto.age, t = Proto.t, wide = Stage.wide, N0 = C.rounds[0].length, RN = Math.log2(N0), ROUND = N0 < 8 ? ['ROUND 1', 'THE FINAL'] : ['ROUND 1', 'ROUND 2', 'THE FINAL']; backdrop(1, 'THE CUP', age, 250, { wordN: 7 }); const y0 = head('THE EMBER CUP', { n: 2 });
       const say = C.done ? (C.out ? 'You are out. You can start a new cup.' : `You won the cup!${SAVE.cups > 1 ? ` That is ${SAVE.cups} so far.` : ''}`) : !deckOk() ? 'Your deck is not ready yet.' : `You play ${U.proper(this.foe(this.mine()).name)} next. No house rules. Lose once and you are out.`, y1 = foot(say, [{ k: 'BACK', click: KEY('Escape') }, { k: C.done ? 'NEW CUP' : deckOk() ? 'PLAY' : 'FIX DECK', id: 'go', hot: true, click: () => this.next() }]);
-      if (wide) { const gap = 26, cw = Math.min(150, (W - 24 - gap * 3) / 4), top = y0 + 16, hh = y1 - top - 6, h0 = Math.min(22, hh / 8 - 5), X = r => 10 + r * (cw + gap), Y = (r, i) => top + (i + 0.5) * (hh / (8 >> r)) - h0 / 2;
-        for (let r = 0; r < 4; r++) { if (ROUND[r]) uiText(ROUND[r], X(r) + 6, top - 4, { color: r === C.rounds.length - 1 ? HOT[1] : HY.dim }); for (let i = 0; i < 8 >> r; i++) { const id = C.rounds[r] && C.rounds[r][i], k = back(age - 0.1 - r * 0.1 - i * 0.02, 0.3), x = X(r) + (1 - k) * 60, y = Y(r, i); if (r < 3) { const my = Y(r + 1, i >> 1) + h0 / 2, cy = y + h0 / 2, on = id && C.rounds[r + 1] && C.rounds[r + 1].includes(id); g.fillStyle = on ? HOT[2] : '#3a2a2a'; g.fillRect(x + cw, cy, 12, 1); g.fillRect(x + cw + 12, Math.min(cy, my), 1, Math.abs(my - cy) + 1); g.fillRect(x + cw + 12, my, gap - 12, 1); } this.seat(id, r, x, y, cw, h0); if (r === 3 && id) uiText(id === 'you' ? 'YOU WIN THE CUP' : 'WINS THE CUP', x + 6, y - 5, { color: id === 'you' ? HOT[1] : HY.dim }); } } }
-      else { const w = (W - 26) / 2, hr = Math.min(38, (y1 - y0 - 70) / 7.6); let y = y0 + 12; for (let r = 0; r < 3; r++) { uiText(ROUND[r], 8, y + 6, { color: r === C.rounds.length - 1 ? HOT[1] : HY.dim }); y += 10; for (let i = 0; i < 4 >> r; i++) { const R = C.rounds[r] || []; this.seat(R[i * 2], r, 5, y, w, hr - 5); uiText('v', W / 2, y + hr / 2, { color: HY.dim, align: 'center' }); this.seat(R[i * 2 + 1], r, W - w - 9, y, w, hr - 5); y += hr; } y += 6; } }
+      if (wide) { const gap = 26, cw = Math.min(150, (W - 24 - gap * 3) / 4), top = y0 + 16, hh = (y1 - top - 6) * (N0 < 8 ? 0.7 : 1), h0 = Math.min(22, hh / 8 - 5), X = r => 10 + r * (cw + gap), Y = (r, i) => top + (i + 0.5) * (hh / (N0 >> r)) - h0 / 2;
+        for (let r = 0; r <= RN; r++) { if (ROUND[r]) uiText(ROUND[r], X(r) + 6, top - 4, { color: r === C.rounds.length - 1 ? HOT[1] : HY.dim }); for (let i = 0; i < N0 >> r; i++) { const id = C.rounds[r] && C.rounds[r][i], k = back(age - 0.1 - r * 0.1 - i * 0.02, 0.3), x = X(r) + (1 - k) * 60, y = Y(r, i); if (r < RN) { const my = Y(r + 1, i >> 1) + h0 / 2, cy = y + h0 / 2, on = id && C.rounds[r + 1] && C.rounds[r + 1].includes(id); g.fillStyle = on ? HOT[2] : '#3a2a2a'; g.fillRect(x + cw, cy, 12, 1); g.fillRect(x + cw + 12, Math.min(cy, my), 1, Math.abs(my - cy) + 1); g.fillRect(x + cw + 12, my, gap - 12, 1); } this.seat(id, r, x, y, cw, h0); if (r === RN && id) uiText(id === 'you' ? 'YOU WIN THE CUP' : 'WINS THE CUP', x + 6, y - 5, { color: id === 'you' ? HOT[1] : HY.dim }); } } }
+      else { const w = (W - 26) / 2, hr = Math.min(38, (y1 - y0 - 70) / 7.6); let y = y0 + 12; for (let r = 0; r < RN; r++) { uiText(ROUND[r], 8, y + 6, { color: r === C.rounds.length - 1 ? HOT[1] : HY.dim }); y += 10; for (let i = 0; i < N0 / 2 >> r; i++) { const R = C.rounds[r] || []; this.seat(R[i * 2], r, 5, y, w, hr - 5); uiText('v', W / 2, y + hr / 2, { color: HY.dim, align: 'center' }); this.seat(R[i * 2 + 1], r, W - w - 9, y, w, hr - 5); y += hr; } y += 6; } }
       if (wide) { const cw = Math.min(150, (W - 24 - 78) / 4), mid = y0 + 16 + (y1 - y0 - 22) / 2, won = C.done && !C.out, k = back(age - 0.45, 0.4); this.trophy(W - 14 - cw / 2, mid - 62 + (1 - k) * 30, 1.25, won); }
       if (this.got.length) { const n = this.got.length, sp = wide ? 45 : 50, w = wide ? Math.max(118, n * sp + 14) : Math.max(150, n * 50 + 24), x = W - w - (wide ? 6 : 10), y = y1 - CH - 34; panel(x, y, w, CH + 26); uiText(n > 1 ? `YOU WON ${n} CARDS` : 'YOU WON A CARD', x + 14, y + 12, { color: HOT[1] }); this.got.forEach((id, i) => { const cx = x + (wide ? 9 : 14) + i * sp, cy = y + 18; U.live(g, { id }, cx, cy, { lit: true }, !U.Peek, 'gt' + id); if (over(cx, cy, CW, CH)) U.HOVER = { id }; tap(cx, cy, CW, CH, 'gt' + i, () => { U.Peek = { c: { id }, t, stay: true }; }, { hold: { id } }); }); }
       if (wide && U.HOVER) reading(U.HOVER, W / 2 - BW, 8, y1);
@@ -188,7 +196,7 @@
     plans() { snd('ok'); Proto.go('tpPlans', null, 'cut'); },
     // (you can leave with a deck half made: it is kept, and you play with one that is finished. With none, the town and the cup send you back here)
     done() { if (this.swap) { this.cancel(); return; } playable(); keep(); Proto.go(this.from, null, 'wipe'); },
-    key(code) { if (code === 'KeyA') { for (const id of FULL) if (!SAVE.coll.includes(id)) SAVE.coll.push(id); keep(); snd('ok'); return; }          // (for trying cards: every card at once)
+    key(code) { if (code === 'KeyA' && !HOST) { for (const id of FULL) if (!SAVE.coll.includes(id)) SAVE.coll.push(id); keep(); snd('ok'); return; }          // (for trying cards: every card at once)
       if (code === 'KeyB') { this.plans(); return; } if (/^Digit[123]$/.test(code)) { this.use(+code.slice(5) - 1); return; }
       if (code === 'Escape') { this.done(); return; } const L = this.swap ? SAVE.deck.slice().sort((a, b) => costOf(a) - costOf(b)) : this.mine(), i = L.indexOf(this.at), n = this.swap ? 1 : this.cols || 8; if (/^Arrow/.test(code)) { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[code]; this.at = L[clamp(i < 0 ? 0 : i + d, 0, L.length - 1)]; this.atT = Proto.t; snd('uiMove'); } else if ((code === 'Enter' || code === 'Space') && this.at) this.toggle(this.at); },
     // a small tab: on, or not. Returns its width
@@ -312,7 +320,31 @@
   // the sound's own level (the song's is set where it is played, below)
   const level = () => { if (Sfx.out) Sfx.out.gain.value = TP.loud(TP.opt().sound); };
 
-  Object.entries({ tpTitle: Title, tpTown: Town, tpTricks: Tricks, tpNight: Night, tpCup: Cup, tpDeck: Deck, tpPlans: Plans, tpRules: Rules, tpOptions: Options, tpMatch: TPMatch }).forEach(([k, s]) => Proto.add(k, s)); Object.assign(TP, { match: TPMatch, cup: Cup, ui: U });
+  // ---------------------------------------------------------------- inside the game: a card from a fight you won, given to you
+  // One comes down the way the rival's does after the cup. A lot of them (you beat half the road before you ever sat down with the Dealer) are dealt out in rows, and any can be read there.
+  const Found = {
+    L: [], one: false, landed: 0, then: 'out',
+    enter(a) { this.L = HOST.owed.splice(0).filter(([id]) => DEFS[id] && !SAVE.coll.includes(id)); for (const [id] of this.L) { SAVE.coll.push(id); gained(id); } this.one = this.L.length === 1; this.landed = 0; this.then = (a && a.then) || 'out'; CardFace.fetch(this.L.map(q => q[0])); if (this.L.length) keep(); else this.on(); },
+    on() { if (this.then === 'out') HOST.leave(); else Proto.go(this.then, null, 'wipe'); },
+    // (a press before it has all landed lands it; the next one goes on)
+    key(code) { if (!/^(Enter|Space|Escape)$/.test(code)) return; const end = this.one ? 0.9 : 0.5 + this.L.length * this.gap(); if (Proto.age < end) { Proto.openT = Proto.t - end; return; } snd('ok'); this.on(); },
+    gap() { return Math.min(0.09, 1.6 / this.L.length); },
+    draw() {
+      start(); const g = G0(), s = Proto.age - 0.15, cx = W / 2, calm = TPFeel.calm; g.fillStyle = '#0b0708'; g.fillRect(0, 0, W, H); const gl = g.createRadialGradient(cx, H * 0.46, 10, cx, H * 0.46, Math.max(W, H) * 0.6); gl.addColorStop(0, '#5a2410'); gl.addColorStop(1, 'rgba(11,7,8,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H); if (!this.L.length) return;
+      const say = `${verb()} anywhere to go on.`; tap(0, 0, W, H, 'found', KEY('Enter'), { pad: 0 });
+      if (this.one) {
+        const [id, who] = this.L[0], LAND = 0.36, z = Math.min(1.5, Math.floor((H - 80) / BH * 4) / 4, (W - 20) / BW), cy = (H - 34) / 2 + 8, k = calm ? 1 : clamp(s / LAND, 0, 1), jolt = calm ? 0 : s > LAND ? Math.max(0, 1 - (s - LAND) / 0.3) : 0, fx = L => { if (calm || s < LAND) return; g.save(); g.translate(cx, cy); g.scale(2.6, 2.6); g.translate(-cx, -cy); TPLegend.scene(id, cx, cy, s - LAND, L); g.restore(); };
+        if (s >= LAND && !this.landed) { this.landed = 1; snd('dlTable'); TPLegend.show(id); TPFeel.buzz(40); } fx(0);
+        if (s > 0) { g.save(); g.globalAlpha = Math.min(1, k * 2); const e = k * k, zz = z * (1 + (1 - e) * 1.1 + jolt * 0.06); g.translate(cx + Math.sin(s * 70) * jolt * 4, cy - (1 - e) * 150); g.rotate((1 - e) * -0.35); g.scale(zz, zz); bigCard({ id }, -BW / 2, -BH / 2, { still: true }); g.restore(); } fx(1);
+        if (s > LAND + 0.1) { const what = { rare: 'A RARE CARD', legend: 'A LEGENDARY CARD', two: 'A TWO-SUIT CARD' }[DEFS[id].tier] || 'A NEW CARD'; uiText(`${what}, FOR BEATING ${who.toUpperCase()}`, cx, H - 23, { color: HOT[0], align: 'center' }); } if (s > 0.9) uiText(say, cx, H - 11, { color: HY.dim, align: 'center' }); return;
+      }
+      const T = bigText('CARDS YOU HAVE EARNED', Stage.wide ? 2 : 1, CREAM, { outline: INK, ow: 2, shear: -0.06 }), ty = Math.round(8 + T.th + T.tw * 0.06 + 12), room = H - ty - 32, n = this.L.length, per = Math.min(n, Math.max(4, Math.min(10, Math.floor((W - 24) / (CW + 12))))), rows = Math.ceil(n / per), z = Math.min(1.5, room / (rows * (CH + 10)), (W - 24) / (per * (CW + 12))), sx = (CW + 12) * z, sy = (CH + 10) * z, y0 = Math.round(ty + 10 + (room - rows * sy) / 2); drawT(g, T, Math.round(cx - T.tw / 2), 8); uiText('One for each big fight you have already won.', cx, ty, { color: HOT[1], align: 'center' });
+      this.L.forEach(([id], i) => { const t0 = 0.2 + i * this.gap(), u = calm ? 1 : back(s - t0, 0.26), r = Math.floor(i / per), m = r === rows - 1 ? n - r * per : per; if (s < t0) return; if (i >= this.landed) { this.landed = i + 1; snd('dlLay'); } const x = cx - m * sx / 2 + (i - r * per) * sx + 6 * z, y = y0 + r * sy + (1 - u) * 60; card(g, { id }, x, y, { z }); if (over(x, y, CW * z, CH * z)) U.HOVER = { id }; });
+      uiText(say, cx, H - 11, { color: HY.dim, align: 'center' }); if (U.HOVER && Stage.wide) reading(U.HOVER, Mouse.x > cx ? 14 : W - BW - 16, 14, H - 20);
+    },
+  };
+
+  Object.entries({ tpTitle: Title, tpFound: Found, tpTown: Town, tpTricks: Tricks, tpNight: Night, tpCup: Cup, tpDeck: Deck, tpPlans: Plans, tpRules: Rules, tpOptions: Options, tpMatch: TPMatch }).forEach(([k, s]) => Proto.add(k, s)); Object.assign(TP, { match: TPMatch, cup: Cup, ui: U });
 
   // ================================================================ start
   if (typeof Store !== 'undefined') Store.canWrite = false;
@@ -323,12 +355,18 @@
     const P = U.Pointer; c.addEventListener('pointerdown', e => P.down(e)); c.addEventListener('pointermove', e => P.move(e)); c.addEventListener('pointerup', e => P.up(e)); c.addEventListener('pointercancel', () => P.off()); c.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !U.Press) P.off(); });
     c.addEventListener('wheel', e => { P.wheel(e); e.preventDefault(); }, { passive: false }); c.addEventListener('contextmenu', e => { e.preventDefault(); if (e.pointerType === 'touch' || Stage.touch || U.Drag || Proto.trans) return; if (U.HOVER && !U.Peek) { U.Peek = { c: Object.assign({}, U.HOVER), t: Proto.t, stay: true, bare: true }; snd('uiMove'); } else Proto.key('Escape'); });          // (on a card: its picture alone. Anywhere else: back)
     // the card held up, over any screen
-    const draw = Proto.draw; const present0 = uiEnd; uiEnd = () => { present0(); if (U.Peek) U.peek(); }; Proto.swap('tpTitle');
+    const draw = Proto.draw; const present0 = uiEnd; uiEnd = () => { present0(); if (U.Peek) U.peek(); };
+    // inside the game: straight to the table for your first game on the road, to the cards you just won, or to the first screen
+    if (HOST && HOST.at === 'cards') Proto.swap('tpFound'); else if (HOST && HOST.at === 'road' && !SAVE.games && deckOk()) Proto.swap('tpMatch', { foe: 0 }); else if (HOST && SAVE.won.dealer && HOST.owed.length) Proto.swap('tpFound', { then: 'tpTitle' }); else Proto.swap('tpTitle');
+    // (keys pressed on a gamepad reach the game's page, which passes them on)
+    if (HOST) { try { Sfx.start(); } catch (x) {} addEventListener('message', e => { if (e.source !== window.parent || !e.data || !e.data.key) return; const k = e.data.key; if (U.Peek) U.Peek = null; else Proto.key(k); }); }
     let last = performance.now(); SCORE.packs = '../music/packs/'; SCORE.level = 0.4;          // (about the game's own level, js/music.js: at full level the song was squashed flat and the cards couldn't be heard over it)
-    const tune = () => { const ac = Sfx.ac; if (!ac) return; if (tune.ac !== ac) { tune.ac = ac; tune.out = ac.createGain(); tune.out.connect(ac.destination); level(); } tune.out.gain.value = 0.9 * TP.loud(TP.opt().music); Score.want(TP.music && !Score.failed && SONGS[TP.song] ? TP.song : null, ac, tune.out); Score.update(); };
+    const tune = () => { const ac = Sfx.ac; if (!ac) return; if (tune.ac !== ac) { tune.ac = ac; tune.out = ac.createGain(); tune.out.connect(ac.destination); level(); } tune.out.gain.value = 0.9 * TP.loud(TP.opt().music) * (HOST && HOST.gone ? Math.max(0, 1 - (performance.now() - HOST.gone) / 280) : 1); Score.want(TP.music && !Score.failed && SONGS[TP.song] ? TP.song : null, ac, tune.out); Score.update(); };
     // the song waits while the page is hidden, and goes on from the same note (no frames run then, so its notes would all come at once on the way back)
     document.addEventListener('visibilitychange', () => { const ac = Sfx.ac; if (ac) { if (document.hidden) ac.suspend(); else ac.resume(); } });
-    const loop = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; P.step(dt); U.lists.length = 0; Proto.step(dt * (Proto.name === 'tpMatch' ? TPMatch.pace() : 1)); draw.call(Proto); { const h = U.Drag ? null : hitAt(Mouse.x, Mouse.y); if (U.Drag) c.style.cursor = 'grabbing'; else if (h && h.drag) c.style.cursor = 'grab'; } try { tune(); } catch (e) { console.warn('music', e); TP.opt().on = false; } requestAnimationFrame(loop); };
+    // (in the game the page behind it waits until this has drawn, and so do the clocks here: nothing is dealt before you can see it)
+    let warm = 0; const waits = now => { if (!HOST || warm < 0) return false; warm = warm || now; const L = Proto.name === 'tpMatch' ? SAVE.deck : HOST.at === 'cards' ? Found.L.map(q => q[0]) : [], ok = L.every(id => CardFace.lit(id)); if (now - warm < 120 || (!ok && now - warm < 2500)) return true; warm = -1; HOST.ready(); return false; };
+    const loop = now => { const dt = waits(now) ? 0 : Math.min(0.05, (now - last) / 1000); last = now; P.step(dt); U.lists.length = 0; Proto.step(dt * (Proto.name === 'tpMatch' ? TPMatch.pace() : 1)); draw.call(Proto); { const h = U.Drag ? null : hitAt(Mouse.x, Mouse.y); if (U.Drag) c.style.cursor = 'grabbing'; else if (h && h.drag) c.style.cursor = 'grab'; } try { tune(); } catch (e) { console.warn('music', e); TP.opt().on = false; } requestAnimationFrame(loop); };
     requestAnimationFrame(loop); c.focus();
   });
 })();

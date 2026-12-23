@@ -70,6 +70,8 @@ How to check: run `python tools/mkstrip.py` and look at the frames one by one.
 - [ ] **Moves that hit the whole party stay in one place.** Unless the body itself hits each fighter, it stays in one spot
       and turns toward each one (`a.multi`). Moves that do walk the row are marked `walks: true`, and a single blow that
       goes to its fighter is marked `goes: true`.
+- [ ] **It reacts when the counter hits, not on the block.** Until the counter reaches it, it holds the end of its own attack: no hurt pose,
+      knock back or slide before that. ("the boss's hit animation ... it looks early")
 - [ ] **Who is hit always reads.** The player can tell who's next from the body and the head, as well as the marks.
 - [ ] **Few team attacks, and each one doable.** Bosses use few whole-party moves. In any that stay, blows on
       different fighters are at least 0.45 s apart, and the next target reads before the hit. Check with the human-like
@@ -96,7 +98,9 @@ How to check: run `python tools/aimcheck.py`, then again with each of `ko=1`, `a
 
 ## Readability and words
 
-- [ ] **A foe tell line for every move,** in the foetells style ("The Tusker throws an angry combo").
+- [ ] **A foe tell line for every move,** in the foetells style ("The Tusker throws an angry combo"). All of them live in
+      js/foetells.js. A move that always hits everyone says so in the line ("all of you", "everyone", "each of you"); there's no
+      WHOLE PARTY sign any more. Run `node tools/movecheck.js OUT --says --nopics --chunk=300 --jobs=4`: every list must be "none".
 - [ ] **Statuses are icons.** Statuses show as icons with a hover, never as text.
 - [ ] **Plain words.** Move names and lines use plain words a middle schooler can read: no AI tells, no stand-ins for
       plain words.
@@ -135,3 +139,4 @@ Each of these was missing on some enemy when everything was gone over, and nothi
 
 - [ ] **Film every move.** Make a GIF of each move (one mkgif at a time) and send them to the user.
 - [ ] **Clean up after.** Close your headless Chromes, and delete the films once the user has seen them.
+- **Anything that happens as a turn starts** goes in TURN_STEPS, turnMends or anyFoeTurn (js/engine.js), with its time in turnFxTime, so it plays before anyone acts. Run tools/turnfxcheck.js

@@ -60,7 +60,7 @@ const CraftTabs = {
   compare(T, id, lv, x, y, w) {
     const who = this.who(T); if (!who || GEAR[id].slot !== 'weapon') return y;
     const was = Bank.piece(Bank.wornOf(who).weapon), now = fighterWith(who, wornNowOf(who));
-    const set = SLOTS.map(s => (s === 'weapon' ? { id, lv } : Bank.piece(Bank.wornOf(who)[s]))).filter(Boolean).map(p => ({ id: p.id, lv: p.lv })), alt = fighterWith(who, set);
+    const set = wearSlots(who).map(s => (s === 'weapon' ? { id, lv } : Bank.piece(Bank.wornOf(who)[s]))).filter(Boolean).map(p => ({ id: p.id, lv: p.lv })), alt = fighterWith(who, set);
     const val = (H, k) => (k === 'hp' ? H.hp : H.st[k]), fmt = (k, v) => (k === 'cdmg' ? 'x' + (CRIT_BASE + v / 100).toFixed(2) : v + (k === 'crit' ? '%' : ''));
     const D = ['hp', 'str', 'mag', 'def', 'res', 'spd', 'crit', 'cdmg'].filter(k => val(now, k) !== val(alt, k) && lvUses(who, k));
     uiBox(x, y - 4, w, 1, HY.hot[4]); y += 9;

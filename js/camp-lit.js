@@ -127,6 +127,7 @@ Camp.build = function () {
   // the waymarker stone across the road, an old ember mark cut in it
   flBox(384, 203, 5, 5, STONE, { topH: 1 }); put(386, 205, '#b04a2a');
 
+  const P0 = P.slice();          // (2026-12-24, js/camp4.js: the place, before their things are put down in it)
   // ---- the tent behind the hero: two canvas faces on a ridge pole (the one toward the fire bright, the far side in
   // its own shade), its door open on dark, guy ropes pegged out
   const AX = 252, AY = 190, BL = [234, 226], BR = [270, 226], back = [-12, -5];
@@ -213,6 +214,8 @@ Camp.build = function () {
   }
   for (const s of this.stones) if (!s.front) for (let j = -2; j <= 0; j++) for (let i = -s.w; i <= s.w; i++) FL.px(s.x + i, s.y + j, STONE, nrm([i / (s.w + 1) - (s.x - F.x) * 0.03, j === -2 ? 0.8 : 0, 0.7]), { ao: j === 0 ? 0.3 : 0 });
 
+  // (their things alone, for a camp somewhere else)
+  { const im = new ImageData(W, H), Q = new Uint32Array(im.data.buffer); for (let i = 0; i < Q.length; i++) if (P[i] !== P0[i]) Q[i] = P[i]; const cv = this.things = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(im, 0, 0); }
   // ---- branches reaching into the top of the picture from the trunks, leaves in clumps lit from under by the fire
   for (const [x0, y0, x1, y1, t] of [[214, 150, 300, 118, 2], [434, 160, 380, 116, 2]]) line(x0, y0, x1, y1, (x, y, u) => { for (let j = 0; j < t; j++) FL.px(x, y + j, BARK, [0, j ? -0.8 : 0.6, 0.6]); });
   flCrown([[236, 134, 9], [262, 124, 10], [292, 112, 9], [208, 148, 8], [226, 112, 9], [252, 104, 8], [420, 138, 9], [400, 120, 8], [446, 152, 9], [440, 120, 10], [380, 106, 7]], LEAF);

@@ -74,7 +74,7 @@
       }
       if (!F.logged) {
         F.logged = 1;
-        R.fights.push({ name: F.def && F.def.name, over: F.over, t: Math.round(F.t - fightAt), lv: Levels.level('hero'), duel: F.def && F.def.name === 'The Rival, round two' ? R.duel : undefined, act: (Run.s && Run.s.act) || 1,
+        R.fights.push({ name: F.def && F.def.name, over: F.over, t: Math.round(F.t - fightAt), lv: Levels.level('hero'), duel: F.def && F.def.name === 'The Rival, round two' ? R.duel : undefined, act: (Run.s && Run.s.act) || 1, sis: F.sisUsed ? 1 : undefined,
           hp: F.units.filter(u => u.side === 'hero').map(u => Math.max(0, u.hp) + '/' + u.hpMax).join(' '),
           foe: F.units.filter(u => u.side === 'enemy').map(u => Math.round(100 * Math.max(0, u.hp) / u.hpMax)).join(' ') });
       }
@@ -157,9 +157,9 @@
       else if (RoadEv.id === 'twonight') { const w = Q.get('two') || (avg >= 15 ? 'fight' : 'back'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.twonight = SC.CHOICES[SC.sel].go; }          // (plan 50: built for level 16; &two=fight|back)
       else if (RoadEv.id === 'collector') { const w = Q.get('toll') || (avg >= 13 ? 'fight' : 'pay'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.collector = SC.CHOICES[SC.sel].go; }          // (plan 45: built for level 15; &toll=fight|pay|wood)
       // (plan 56 step 20) the three of plan 56: fight by default, or &dealer=hand|walk, &outrider=race|walk, &magistrate=pay|walk
-      else if (RoadEv.id === 'dealer' || RoadEv.id === 'outrider' || RoadEv.id === 'magistrate' || RoadEv.id === 'juggler') { const w = Q.get(RoadEv.id) || 'fight'; let i = SC.CHOICES.findIndex(c => c.go === w); if (i < 0 || SC.CHOICES[i].dim) i = 0; SC.sel = i; R[RoadEv.id] = SC.CHOICES[i].go; }
+      else if (RoadEv.id === 'dealer' || RoadEv.id === 'outrider' || RoadEv.id === 'magistrate' || RoadEv.id === 'juggler' || RoadEv.id === 'climber' || RoadEv.id === 'haru') { let w = Q.get(RoadEv.id) || 'fight'; if (RoadEv.id === 'climber') w = SC.phase2 ? (w === 'walk' ? 'pass2' : w) : /2$/.test(w) ? 'walk' : w; let i = SC.CHOICES.findIndex(c => c.go === w); if (i < 0 || SC.CHOICES[i].dim) i = 0; SC.sel = i; R[RoadEv.id] = SC.CHOICES[i].go; }
       else if (her) SC.sel = Q.get('painter') ? (Q.get('painter') === 'fight' ? 1 : 0) : avg >= 6 ? 1 : 0; else SC.sel = Q.get('sable') === '1' || avg >= 8 ? 0 : 1;
-      if (him || RoadEv.id === 'dealer' || RoadEv.id === 'outrider' || RoadEv.id === 'magistrate' || RoadEv.id === 'juggler' || RoadEv.id === 'collector' || RoadEv.id === 'nightman' || RoadEv.id === 'saintnight' || RoadEv.id === 'twonight' || RoadEv.id === 'nobody') { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
+      if (him || RoadEv.id === 'dealer' || RoadEv.id === 'outrider' || RoadEv.id === 'magistrate' || RoadEv.id === 'juggler' || RoadEv.id === 'climber' || RoadEv.id === 'haru' || RoadEv.id === 'collector' || RoadEv.id === 'nightman' || RoadEv.id === 'saintnight' || RoadEv.id === 'twonight' || RoadEv.id === 'nobody') { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
     }
     // (plan 56 step 20) the candles on the random maps: once they have been shown, light them in order
     if (App.screen === 'run' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'game' && RoadEv.game && RoadEv.game.seq && !RoadEv.game.end) { const G = RoadEv.game; if (App.wall - G.t0 > G.seq.length * 0.55 + 0.5) RoadEv.gameKey(keyOf(RoadEv.KEYS[G.seq[G.at]])); }

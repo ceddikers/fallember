@@ -376,7 +376,7 @@ const Town = {
       TK.head(KITS[kind].name.toUpperCase(), x, y); y += 13;
       y = this.drawLevel(kind, x, y, tw) + 2;
       y = this.drawHero(x, y, fighterWith(kind, wornNowOf(kind)), null, kind) + 4;
-      for (const s of SLOTS) {
+      for (const s of wearSlots(kind)) {
         const p = Bank.piece(Bank.wornOf(kind)[s]);
         uiText((s === 'weapon' ? WEAPON_NAME[kind] : SLOT_NAME[s]).toUpperCase(), x, y, { color: HOT[2], track: 1 });
         if (p) this.pieceName(p.id, p.lv, x + 70, y, false); else uiText('nothing', x + 70, y, { color: HY.faint });
@@ -599,7 +599,7 @@ const Town = {
         uiText(a, x, y, { color: HY.body }); uiText(String(b), x + 150, y, { color: HY.cream, align: 'right' }); y += 11;
       });
       y += 6; line(); head('EQUIPPED');
-      for (const s of SLOTS) {
+      for (const s of wearSlots(Bank.who)) {
         const p = Bank.wornPiece(s);
         uiText(SLOT_NAME[s], x, y, { color: HY.dim });
         if (p) this.pieceName(p.id, p.lv, x + 46, y, false); else uiText('nothing', x + 46, y, { color: HY.faint });
@@ -613,7 +613,7 @@ const Town = {
       head(KITS[kind].name.toUpperCase());
       y = this.drawLevel(kind, x, y, tw) + 2;
       y = this.drawHero(x, y, fighterWith(kind, wornNowOf(kind)), null, kind) + 6; line();
-      for (const s of SLOTS) {
+      for (const s of wearSlots(kind)) {
         const p = Bank.piece(Bank.wornOf(kind)[s]);
         uiText((s === 'weapon' ? WEAPON_NAME[kind] : SLOT_NAME[s]).toUpperCase(), x, y, { color: HY.hot[2], track: 1 });
         if (p) this.pieceName(p.id, p.lv, x + 70, y, false); else uiText('nothing', x + 70, y, { color: HY.faint });

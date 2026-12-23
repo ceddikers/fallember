@@ -27,13 +27,17 @@ FIELDS.nightsquare = {
       { x: 612, y: 112, r: 60, col: [255, 176, 104], k: 0.8, z: 10, pool: false, stage: false }, { x: 84, y: 92, r: 54, col: [255, 178, 104], k: 0.5, z: 10, pool: false, stage: false },
     ],
   },
-  paint(S) {
-    const c = fieldCanvas(), { put } = c, F = FIELDS.nightsquare, [CX, CY, RX, RY] = SQ_RING, [SX0, SX1, SY0, SY1] = SQ_STG; flMats(); FL.begin(c, F.lit);
+  paint(S) { sqPaint(S, FIELDS.nightsquare, null); },
+};
+// (2026-12-24) WH: the same square whole, in the harbour town it belongs to (js/fields-square2.js: its sky, and a house where this one is cut open)
+function sqPaint(S, F, WH) {
+    const c = fieldCanvas(), { put } = c, [CX, CY, RX, RY] = SQ_RING, [SX0, SX1, SY0, SY1] = SQ_STG; flMats(); FL.begin(c, F.lit);
     const N = (n, b, o = {}) => matGet('sq' + n, b, { light: '#ffdca8', shadow: '#140e34', ...o });
     const W = [N('Teal', '#3c6470'), N('Rose', '#8a5458'), N('Ochre', '#8c6c48'), N('Slate', '#56608c')], TRIM = N('Trim', '#a89c98'), ST = N('Stone', '#605c78'), ST2 = N('Stone2', '#6e6884'), ST3 = N('Stone3', '#524e6c'), JT = N('Joint', '#2a2648');
     const RED = N('Red', '#c03c54', { light: '#ffc0a0', shadow: '#2a0a30', glow: 0.4 }), GOLD = N('Gold', '#c8963a', { light: '#fff4c0', shadow: '#3a1838', glow: 0.5 }), WD = N('Wood', '#7a5238', { shadow: '#1c0e2c' }), CR = N('Cream', '#c0ac98', { shadow: '#2c1c40' }), NAVY = N('Navy', '#2c3468', { shadow: '#0c0a2a' });
 
     // ---- the dark they hang in: the same folds of light as the rest of the wound, a long way off, and the embers caught in them
+    if (WH) WH.sky(c); else {
     const P = ['#6a5c88', '#564c7c', '#463e70', '#383262', '#2c2854', '#221f46', '#1a1838', '#12112c'].map(PK), LX = 296, LY = 128;
     const fold = (x, y) => { const d = (x - LX) / (1 + Math.max(0, y) * 0.0018), q = d / 27 + Math.sin(y * 0.011 + d * 0.013) * 0.9; return 0.65 * flbNoise(q + 50, y / 300, 2811) + 0.35 * flbNoise(q * 2.3 + 90, y / 160, 2813); };
     for (let y = -c.M; y < AH + c.M; y++) for (let x = -c.M; x < AW + c.M; x++) {
@@ -42,6 +46,7 @@ FIELDS.nightsquare = {
     }
     const emb = (x, y, b, s) => { put(x, y, PK(b < 0.4 ? '#ffe0a0' : '#f0a058')); if (s > 0) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(x + i, y + j, PK(s > 1 ? '#ffb858' : '#b85c50')); const R = s > 1 ? 6 : s ? 4 : 2; for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const d = Math.hypot(i, j) / R; if (d < 1 && (i || j)) fieldShade(c, Math.round(x) + i, Math.round(y) + j, Math.pow(1 - d, 2) * 0.35, [255, 160, 90]); } };
     for (let i = 0; i < 5200; i++) { const x = -c.M + hash2(i, 1, 2815) * (AW + 32), y = -c.M + hash2(i, 2, 2815) * (AH + 32), cl = flbNoise(x / 38, y / 26, 2817); if (hash2(i, 3, 2815) > (cl > 0.56 ? 0.5 : 0.1)) continue; const b = hash2(i, 4, 2815); emb(x, y, b, b < 0.01 ? 2 : b < 0.07 ? 1 : 0); }
+    }
     FL.om.fill(0);
 
     // ---- the harbour, between the houses and the stage: three masts, leaning, with their lines, and the quay's edge
@@ -78,7 +83,7 @@ FIELDS.nightsquare = {
     const lamp = (x, y) => { fieldPool(c, x, y + 1, 9, 3, [16, 10, 40], 0.6); for (let j = 0; j < 62; j++) for (let i = -1; i <= 1; i++) FL.px(x + i, y - j, MAT.iron, [i * 0.7, 0, 0.7], { bias: -0.2 }); for (const [dy, r] of [[0, 4], [2, 3], [30, 2], [58, 3]]) for (let i = -r; i <= r; i++) FL.px(x + i, y - dy, MAT.iron, [i / r * 0.7, 0.6, 0.6], { bias: 0.6 }); flsLantern(x, y - 68, true, {}); };
 
     // ---- the house that is cut open: two rooms, one over the other, with the lamps still lit in them
-    { const [x0, x1, top] = SQ_CUT, FLRS = [112, 157, 207], rub = x => top + (hash2(x >> 2, 1, 2831) * 14 + hash2(x >> 1, 2, 2831) * 5) + (x < x0 + 8 ? -6 : 0);
+    if (WH) WH.houses(house, W); else { const [x0, x1, top] = SQ_CUT, FLRS = [112, 157, 207], rub = x => top + (hash2(x >> 2, 1, 2831) * 14 + hash2(x >> 1, 2, 2831) * 5) + (x < x0 + 8 ? -6 : 0);
       for (let y = top - 8; y < 207; y++) for (let x = x0; x < x1 + c.M; x++) {
         if (y < rub(x)) continue; const wall = x < x0 + 7, fl = FLRS.find(q => y >= q - 5 && y < q && q < 207), room = y < 112 ? 0 : y < 157 ? 1 : 2;
         if (wall) { const row = Math.floor((y - top) / 4), jn = (y - top) % 4 === 3 || (x + row * 3) % 6 === 0; FL.px(x, y, W[1], [x < x0 + 2 ? -0.7 : 0.4, 0, 0.8], { bias: jn ? -1.4 : (hash2(x >> 1, row, 2833) - 0.5) * 0.8, ao: 0.1 }); continue; }
@@ -113,7 +118,7 @@ FIELDS.nightsquare = {
     // (in the middle of it, a painted board with a star)
     for (let j = -14; j <= 7; j++) for (let i = -23; i <= 23; i++) { const r = Math.hypot(i / 23, j < -4 ? (j + 4) / 11 : (j + 4) / 12); if (r > 1) continue; FL.px(452 + i, SY0 - 1 + j, r > 0.84 ? GOLD : NAVY, [r > 0.84 ? i / 26 : 0, r > 0.84 ? -j / 14 : 0, 0.8], { bias: r > 0.84 ? 0.7 : 1.1 }); } for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const a = Math.atan2(j, i) + Math.PI / 2, r = Math.hypot(i, j), z = Math.abs(((a / (Math.PI * 2) * 5) % 1 + 1) % 1 - 0.5) * 2; if (r < 2.6 + 3.6 * z * z) FL.px(452 + i, SY0 - 5 + j, GOLD, [i / 8, -j / 8, 0.8], { bias: 1.2 }); }
     // ---- the paving: small old setts, laid in fans of rows, worn paler where people walk; the round carpet on it
-    flsPave(c, sqEdge, [ST, ST2, ST3], JT);
+    flsPave(c, WH ? () => 9999 : sqEdge, [ST, ST2, ST3], JT);
     for (let x = SX0 - 6; x < SX1 + 8; x++) for (let j = 0; j < 7; j++) fieldShade(c, x, SY1 + 9 + j, 0.55 * (1 - j / 7), [16, 10, 40]);
     flBox(SX0 - 8, SY1 - 2, SX1 - SX0 + 16, 12, WD, { topR: WD, topH: 4 }); for (let x = SX0 - 8; x < SX1 + 8; x++) for (let j = 0; j < 8; j++) { const fd = Math.sin(x * 0.42); FL.px(x, SY1 + 2 + j, x % 34 < 2 ? GOLD : RED, [fd * 0.6, 0, 0.8], { bias: fd * 0.6 - 0.7 - (j > 6 ? 0.7 : 0) }); }
     for (let x = SX0 + 4; x < SX1; x += 22) for (let j = 0; j < 4; j++) for (let i = -3; i <= 3; i++) if (Math.abs(i) <= 3 - (j > 2 ? 1 : 0)) put(x + i, SY1 - 2 - j, PK(j < 1 ? '#8a5a2c' : Math.abs(i) < 2 ? '#fff0c0' : '#e8a048'));          // (a row of small lamps along its front)
@@ -125,15 +130,14 @@ FIELDS.nightsquare = {
     for (let a = 0; a < 720; a++) { const q = a / 360 * Math.PI, x = CX + Math.cos(q) * (RX + 1), y = CY + Math.sin(q) * (RY + 1); if (Math.sin(q) > 0) { fieldShade(c, Math.round(x), Math.round(y), 0.5, [16, 10, 40]); fieldShade(c, Math.round(x), Math.round(y) + 1, 0.3, [16, 10, 40]); } }
     table(132, 220, 22); table(172, 224, 22); lamp(262, 214); lamp(30, 226);
     // where the paving broke off: the setts' own depth, earth and roots under them, going back into the dark
-    for (let x = -c.M; x < AW + c.M; x++) { const e = Math.floor(sqEdge(x)), th = 9 + flbNoise(x / 9, 4, 2851) * 12 + flbNoise(x / 3, 5, 2851) * 5; for (let j = 0; j < th; j++) { const b = hash2(Math.floor((x + (j >> 2) * 5) / 6), j >> 2, 2853); FL.px(x, e + j + 1, j < 4 ? ST : j < 7 ? ST3 : WD, [(b - 0.5) * 1.1, j < 1 ? 0.8 : 0, 0.8], { ao: 0.1 + j / th * 0.7, bias: (b - 0.5) * 0.9 - 0.6 - (j > 6 ? 0.8 : 0) }); } }
+    if (!WH) for (let x = -c.M; x < AW + c.M; x++) { const e = Math.floor(sqEdge(x)), th = 9 + flbNoise(x / 9, 4, 2851) * 12 + flbNoise(x / 3, 5, 2851) * 5; for (let j = 0; j < th; j++) { const b = hash2(Math.floor((x + (j >> 2) * 5) / 6), j >> 2, 2853); FL.px(x, e + j + 1, j < 4 ? ST : j < 7 ? ST3 : WD, [(b - 0.5) * 1.1, j < 1 ? 0.8 : 0, 0.8], { ao: 0.1 + j / th * 0.7, bias: (b - 0.5) * 0.9 - 0.6 - (j > 6 ? 0.8 : 0) }); } }
     // ---- the lamps on their strings
     for (const s of SQ_STR) for (let k = 0; k <= 1; k += 0.0025) { const [x, y] = sqOn(s, k); put(x, y, PK('#1c1434')); }
     sqLamps().forEach(([x, y], i) => { const C = [['#fff4d0', '#ffd070', '#c87830'], ['#ffe0d0', '#ff9878', '#b84850'], ['#e8fff0', '#a0e0c0', '#4c9090']][i % 3]; put(x, y + 1, PK('#4a3428')); for (let j = 0; j < 4; j++) for (let q = -1; q <= 1; q++) put(x + q, y + 2 + j, PK(j === 3 ? C[2] : q ? C[1] : C[0])); });
     flRim([452, 150], [255, 206, 140], 0.3, { y0: 60, y1: 214, w: 1 });
     flToStage(F); F.lanterns = [{ x: 262, y: 146 }, { x: 30, y: 158 }]; F.lights = [{ x: 452, y: 262, r: 210, ry: 0.5, col: [255, 200, 130], a: 0.34 }, { x: 452, y: 150, r: 200, col: [255, 190, 120], a: 0.18 }, { x: 262, y: 220, r: 130, ry: 0.45, col: [255, 186, 110], a: 0.2 }, { x: 612, y: 176, r: 90, col: [255, 184, 112], a: 0.2 }, { x: 60, y: 200, r: 130, col: [255, 180, 104], a: 0.14 }]; F.feet = [];
     S.bg = c.done(); S.front = fieldCanvas().done();
-  },
-};
+}
 // a low wall with a lit top
 function flsBoxish(x, y, w, h, R, T) { flBox(x, y, w, h, R, { topR: T, topH: 3 }); for (let i = 0; i < w; i += 13) for (let j = 3; j < h; j++) FL.px(x + i, y + j, R, [0, 0, 1], { bias: -1.8, ao: 0.4 }); for (const i of [22, 86]) { flBox(x + i, y - 7, 7, 8, MAT.iron, { topH: 2 }); flBox(x + i - 1, y - 8, 9, 2, MAT.iron, { topH: 1 }); } }          // (two iron posts for tying up to)
 // small setts, in rows that grow toward the camera, each one rounded; edge(x): where they stop

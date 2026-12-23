@@ -742,7 +742,7 @@ drawParty = function (t, off) {
     // name; effects after it; health on the right
     const low = !u.down && u.hp < u.hpMax * 0.25, pulse = low && Math.floor(t * 3) % 2 === 0;
     const nw = uiText(name, x + 36, y + 9, { color: u.down ? HY.faint : pulse ? '#ff5a4a' : mine ? HOT[0] : low ? '#ff9a8a' : CREAM, track: 1 });
-    if (u.down) uiText('DOWN', x + 42 + (nw || uiTextW(name, { track: 1 })), y + 9, { color: '#e8503a' });
+    if (u.down) uiText(u.ofrBed ? 'ASLEEP' : 'DOWN', x + 42 + (nw || uiTextW(name, { track: 1 })), y + 9, { color: u.ofrBed ? '#9ab4e8' : '#e8503a' });
     else statusRow(F, u, x + 42 + (nw || uiTextW(name, { track: 1 })), y + 6, off || 0, 58);
     const hpNow = shownHp(u, v, t); uiText(hpNow + ' / ' + u.hpMax, x + w - 12, y + 9, { color: u.down ? HY.faint : u.hp / u.hpMax < 0.3 ? '#ff8a6e' : HOT[0], align: 'right' });
     uiBar(x + 36, y + 12, w - 50, 3, hpNow / u.hpMax, low ? '#ff6a5a' : HY.hp, v ? (hpNow < u.hp ? hpNow : v.hpLag) / u.hpMax : u.hp / u.hpMax);

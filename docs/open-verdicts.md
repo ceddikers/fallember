@@ -8,13 +8,53 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 - The new sounds: nobody has heard them.
 - The Whole Road: the pillar no longer covers Ash and ??? no longer hides Simon (2026-12-23). Does it look right in play?
 
-## Area 4 and its three secret bosses (2026-12-23)
+## Lord Haru, plan 74 (2026-12-23)
 
-- Area 4, the four decisions (docs/plan/71-area-4.md, section 13): a drained sea with a harbour town; the giant as a harbour worker pulling people up by hand; his sister solid and along for the whole area; the ending, where they jump and she goes up past him.
-- **The Juggler's fight** (`tools/playroad.html?fight=juggler&lv=25&act=6`): is catching things fun? Can you tell the eight objects apart, and how each one falls? Is it hard enough? Does look B move well? (docs/changelog.md, juggler)
+- **How he's met** (tools/playroad.html?event=haru; films 13 to 16 in docs/look/foes/blossom): the talk at the gate, the letter, the sharpening, going round, and the four ways he greets you again. "Fun and cute"; the flow improved 2026-12-24 on their word, that part pending
+
+- **His place and the new visuals** (`tools/blossom.html`; films 11 and 12): do you like the gate before the flowering, and the moonlit night after it? Are the petals solid enough now, and still soft enough? Is anybody hard to see?
+- His body: the entrance, standing, hurt and the fall (docs/look/foes/blossom/, 1 to 4). Is he still enough, and does the missed scabbard read? Delete the films once seen.
+- **Enemy lines say when a move is for everyone** (js/foetells.js), and the WHOLE PARTY sign is gone. Clear enough? Too samey?
+- **His ultimate, "Thank You for Coming"** (`tools/blossom.html`, the last gold button, or "Skip to the end"; film 10): second version (every leaf flies off the tree; ride, rope, ball, shark fin, last cut). Varied enough now? Is the fin funny? Can each hit be seen coming? Does the last cut feel like the end of something? Nobody has heard its sounds.
+- **Tea Break, Long Reach and Closing Time** (`tools/blossom.html`, the last three gold buttons; films 7 to 9): creative enough, easy enough to read? Is Tea Break funny now (the user's version, with the copy and the thrown cup)? Is being hit from behind on the way back fair? How do they sound?
+- **"Bloom." and the four attacks with sword and petals together** (`tools/blossom.html`, "Skip to Bloom."; the buttons with gold edges): is that the mix wanted? Is the second him easy to follow? Is the flowering worth its five seconds? How does it sound?
+- **"Fall." and the four petal attacks** (`tools/blossom.html`, "Skip to Fall."): flashy enough? Can you see each hit coming through the petals? Does he look right without the hat? How do the sounds sound? (The five plain ones: "looks fun so far".)
+- **His rewards (2026-12-24)**: the Gate Sword's look and what it does, the three boons (Petal by Petal, Good Posture, Long Afternoon), their icons, and the lines where he hands the sword over. Films 17 to 19 in docs/look/foes/blossom; sounds unheard
+- **The petals made again, and turn starts (2026-12-24)**: do they look like real sakura now (films 17 and 18)? Is the wait right for the Gate Sword's cut (2.3 s) and for burn, poison and bleed (1.2 s), or does it slow long fights?
+
+## Area 4, built overnight (2026-12-24)
+
+Everything in it was chosen by Claude. What is in it and how to open each part: docs/changelog.md, area-4-built.
+
+- **The whole area** (`tools/playroad.html?act=10`, `11`, `12`): is it too hard or too easy? Do the three rules (wet sand, offers, heave) make sense without being told twice?
+- **The nine elites and their finishers, the three bosses and their ultimates**: which look right, which don't? (films in docs/look/foes/area4bosses and docs/look/foes/area4act3)
+- **His sister along for the ride**: she walks with you, sits at the fires, and steps into a fight once. Is she cute? Does she step in at the right times?
+- **The story** (`tools/area4story.html?id=a4Up`): 13 scenes, 9 short talks at the fires, 17 events. Do they sound like people?
+- **The Tailor** (`tools/playroad.html?event=thread`): can you tell what they've cut, and what hitting the coat gives back?
+- **The Tailor's cloaks**, one for each of the five, with night sky sewn inside: docs/look/outfits/night-cloaks.png. Also the notebook you can read when you come back, and the needle on a shelf at the Gate.
+- **The 20 new songs**: nobody has heard them. (Measured: as loud as the older ones, no silent gaps, no notes the instruments can't play.)
+- **The new gear**: 10 weapons, 3 armors, 3 charms, 2 Mythics, The Uncut Book. Is each weapon's shape good?
+- **13 new cards for Three Pots**: rules and costs. Their pictures are stand-ins until you draw them.
+- **The four decisions**, as taken in docs/plan/75-area-4-enemies.md, section 1. The biggest: the ending has moved to area 6.
+
+## Area 5 and area 6, plans only (2026-12-24)
+
+- All seven of area 5's places, first paintings: the open sea on your own boat (and the deck leaning), the whale's back, the Raft, the canal between the two flagships, the rock with your boat broken on it, the tower's stair, the lamp room. docs/look/fields/area5/
+- Area 5's three act bosses, standing and in one move each: the Whaler, the Two Admirals, the Keeper. docs/look/foes/area5/ (the on-stage pictures show each in their own place)
+- Area 5's three secret bosses, the same way: Fair and Foul, the Model Maker, the Lodger. Same folder.
+- Area 5's nine elites, standing: `elites-act1.png`, `elites-act2.png`, `elites-act3.png` in the same folder. The Eight are very wide and may need a special spot on the stage.
+- Area 5's fifteen common enemies, standing: `common-act1.png`, `common-act2.png`, `common-act3.png`, same folder.
+- The four decisions in docs/plan/76-area-5.md, section 15: she offers to be the lighthouse's light and Ash says no; hitting in the light burns her; the boat you named sinks; the Stranger's wife is already across.
+- The enemies, bosses and secret bosses in docs/plan/77-area-5-enemies.md, and the outline of the ending in docs/plan/78-area-6.md.
+
+## The Climber and the Juggler (2026-12-23)
+
+- **The Juggler's fight** (`tools/playroad.html?fight=juggler&lv=25&act=11`): is catching things fun? Can you tell the eight objects apart, and how each one falls? Is it hard enough? Does look B move well? (docs/changelog.md, juggler)
 - **The Juggler's meeting, lesson, songs and rewards** (`tools/playroad.html?event=juggler`): does the scene work? Is the lesson too easy? Is the Red Ball worth stopping for? (docs/changelog.md, juggler-tonight-only)
-- **The Climber's fight so far** (`tools/playroad.html?fight=climber&lv=23&act=6`): is the pack fun to fight around? Do you see why an attack went into it? Is picking their card fun? When the pack comes off, is it too fast to follow? Everything but their ultimate, meeting, song and rewards is built. (docs/changelog.md, climber)
-- The looks: I took B, B and B from "go build more". The Climber's and the Tailor's can still change, since neither is started (docs/look/foes/area4/).
+- **The Climber's fight so far** (`tools/playroad.html?fight=climber&lv=23&act=10`): is the pack fun to fight around? Do you see why an attack went into it? Is picking their card fun? When the pack comes off, is it too fast to follow? (docs/changelog.md, climber)
+- **The Climber's ultimate, The Short Way Up**: can you follow who is next while everything moves? Is 15 seconds too long the second time? Is the wait before the last cut fair? (docs/changelog.md, climber-ult)
+- **The Climber's meeting, songs and rewards** (`tools/playroad.html?event=climber`): does the scene work? Is the soup worth taking over the fight? Is two charms on one fighter too strong? Do the two songs fit? Two of the boons aren't the ones in the plan. (docs/changelog.md, climber-room)
+- The looks: I took B, B and B from "go build more" (docs/look/foes/area4/).
 - Is the Tailor the one who cut the sky? (docs/plan/72-the-far-secret-bosses.md, section 4)
 - Their movesets (plan 72, sections 2 to 4), and their voices.
 
@@ -32,6 +72,8 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 
 ## Plan 69: his sister, the talks and the master's fight (2026-12-22)
 
+- **The lines for the first climb with her** (2026-12-23, docs/plan/69-first-talk.md): before the spar, and the talk after it. No scene is built until these get a yes.
+- **The first spar** (2026-12-23, `tools/spar.html`, or `?party=` for Ash alone): is it fun to take the fire and keep it? Is two turns the right length? Can you tell who has it without looking at the icons? Is she violet enough without it? Her way in, her laugh and how she sits down at the end. All her sounds, which nobody has heard.
 - Her other six moves, made again on 2026-12-23 like Three Cuts, and One More ("looks great"): Elbow, Made You Look, Full Circle and Up (`tools/film.html?fight=sister&emove=sisElbow`, sisScarf, sisUp; `fight=sisterAct` for sisCircle). Nobody has heard her sounds.
 - First Light's new climax after the sunrise (2026-12-23, `tools/film.html?fight=sisterAct&emove=sisLight`): round the sun, the hoop, and one swing with the whole sun in it that hits everybody at once. Then, on "the new part should be a bit easier to understand when or who the hit is", everybody stays in the picture while she gets ready, and each hit takes the same time to land once she moves. A light on whoever it was for was turned down ("i didnt mean she needs to be a lighthouse on them"), so now each attack goes to and touches the one it hits, with the same arrows and text as any other enemy. The user: "i just thought that final part looked a bit hard to track but if its ok lets just keep it ok". Kept. The whole move is about 29 seconds. Too long?
 - Off the Roof, now that she flies in from the star (`fight=sisterAct&emove=sisRoof`). Does she grow enough on the way in, and does the landing hit hard enough?
@@ -358,6 +400,7 @@ Films: docs/look/foes/area3act3/ 23 (long thrust, refilmed), 25 (pair), 26 (hook
 - Fixed: after the hook dragged someone, the block ring, the contact spark and the hit marks stayed where they had stood; when a target fell mid-move, the swords went on cutting them while someone else took the damage.
 - The closing gold ring is gone from both Stranger fights, and the one in the dark part of his last stand (the user, 2026-12-22: "Remove the ring"). The red target rings and arrows still show who is next.
 
+- **Three Pots, in the game itself (2026-12-24, changelog #three-pots-in-the-game-2026-12-24):** is it easy to find on the road, at a campfire and in town? Is the gold worth sitting down for (10 for a quick game, 30 for a best of 3)? Is it right that beating him in the fight also brings him to the campfires and the town? `tools/playroad.html?event=dealer`, or the game itself.
 - **Three Pots, all 52 cards and the rebuilt screens (2026-12-22, changelog #three-pots-screens-2026-12-22):** do the 34 new pictures read at a glance? Are the new screens easy to follow, on a computer and on a phone? `tools/threepots.html`.
 - **Three Pots, building a deck (2026-12-22, changelog #three-pots-decks-2026-12-22):** does a deck feel like one idea now? Eight new plain cards, a limit that goes up as you beat people, stars on cards that work together, BUILD FOR ME. `tools/threepots.html`, YOUR DECK.
 - **Three Pots, measured costs (2026-12-22, changelog #three-pots-lab-2026-12-22):** do the new costs feel right? Every card's cost now comes from 120,000 test games. The red tag is easy to read? `tools/threepots.html`, YOUR DECK.

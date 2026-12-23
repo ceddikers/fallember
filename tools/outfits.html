@@ -81,7 +81,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/fields-hollow.js?v=0.88.2"></script>
 <script src="../js/fields-vault.js"></script>
 <script src="../js/fields-top.js"></script>
-<script src="../js/fields-court.js"></script><script src="../js/fields-square.js"></script>
+<script src="../js/fields-court.js"></script><script src="../js/fields-square.js"></script><script src="../js/fields-seafloor.js"></script>
 <script src="../js/fx.js?v=0.88.2"></script>
 <script src="../js/skillfx.js?v=0.88.2"></script>
 <script src="../js/camp.js?v=0.88.2"></script>
@@ -570,21 +570,22 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/scene-twonight.js"></script>
 <script src="../js/scene-nobody.js"></script>
 <script src="../js/nobodyroad.js"></script>
-<script src="../js/outfits.js"></script><script src="../js/foes/coldswords.js?v=0.88.2"></script><script src="../js/foes/stranger3-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-fx.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-fx.js?v=0.88.2"></script>
+<script src="../js/outfits.js"></script><script src="../js/nightcloaks.js"></script><script src="../js/foes/coldswords.js?v=0.88.2"></script><script src="../js/foes/stranger3-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-fx.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-fx.js?v=0.88.2"></script>
 <script>
 'use strict';
-// The outfits (js/outfits.js): &who=hero|mage|... (all of them if left out) &poses=a,b,c &z=4 &pair=1 (each pose without it, then with it)
+// The outfits (js/outfits.js): &who=hero|mage|... (all of them if left out) &poses=a,b,c &z=4 &pair=1 (each pose without it, then with it) &night=1 (the Tailor's cloaks instead)
 window.removeEventListener('load', boot); Store.canWrite = false;
 if (new URLSearchParams(location.search).get('sword')) Looks.over.hero = new URLSearchParams(location.search).get('sword');          // &sword=rivalSword: Ash holds this one
-const Q = new URLSearchParams(location.search), Z = +(Q.get('z') || 4), KS = (Q.get('who') || 'hero,mage,duelist,archer,healer').split(','), cells = [];
+const Q = new URLSearchParams(location.search), ON = Q.get('night') ? 'night' : true, Z = +(Q.get('z') || 4), KS = (Q.get('who') || 'hero,mage,duelist,archer,healer').split(','), cells = [];
 const art = k => (k === 'hero' ? ART.heroGC : ART[k]);
-for (const k of KS) { const N = Q.get('poses') === 'all' ? Object.keys(art(k).poses) : (Q.get('poses') || 'idle,ready,guard,hurt,kneel').split(',').filter(n => art(k).poses[n]); if (!Q.get('poses')) cells.push([k, 'idle', false]); for (const n of N) { if (Q.get('pair')) cells.push([k, n, false]); cells.push([k, n, true]); } }
+for (const k of KS) { const N = Q.get('poses') === 'all' ? Object.keys(art(k).poses) : (Q.get('poses') || 'idle,ready,guard,hurt,kneel').split(',').filter(n => art(k).poses[n]); if (!Q.get('poses')) cells.push([k, 'idle', false]); for (const n of N) { if (Q.get('pair')) cells.push([k, n, false]); cells.push([k, n, ON]); } }
 const COLS = +(Q.get('cols') || 6), W = +(Q.get('w') || 84), H = 76, ox = W * 0.45 | 0;
 const sh = document.createElement('canvas'); sh.width = COLS * W * Z; sh.height = Math.ceil(cells.length / COLS) * H * Z; const g = sh.getContext('2d'); g.imageSmoothingEnabled = false;
 const t = document.createElement('canvas'); t.width = W; t.height = H; const tg = t.getContext('2d');
 cells.forEach(([k, n, on], i) => { Fits.force = { [k]: on }; tg.fillStyle = Q.get('bg') || '#5a5464'; tg.fillRect(0, 0, W, H); tg.fillStyle = '#6e6672'; tg.fillRect(0, 64, W, 12); let e = '';
   try { const st = {}, p = Object.assign({}, art(k).poses[n]); art(k).draw(p, st, {}); sprDraw(tg, st, ox - Math.round(8 * (p.adv || 0)), 66, {}); } catch (x) { e = x.message + (x.stack || '').split('\n')[1]; }
   const X = (i % COLS) * W * Z, Y = (i / COLS | 0) * H * Z; g.drawImage(t, X, Y, W * Z, H * Z); g.fillStyle = '#fff'; g.font = '12px monospace'; g.fillText(k + ' ' + n + ' ' + e, X + 4, Y + 12); });
+if (Q.get('sky')) { sh.width = sh.height = 768; g.imageSmoothingEnabled = false; g.drawImage(ncSky(), 0, 0, 768, 768); }          // (&sky=1: the lining's sky by itself)
 const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = sh.toDataURL('image/png'); document.body.appendChild(pre);
 </script>
 </body></html>

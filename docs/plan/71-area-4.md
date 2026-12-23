@@ -7,8 +7,19 @@ last fight that has no place to happen in. This plan gives it one. It is area 4'
 what it is, the acts and their rules, the story scene by scene, the enemies as first ideas, the bosses, and the order to
 build. The three secret bosses are in **plan 72**, move by move.
 
-Nothing here is built. Every story choice is mine until you say yes. Places are described and people have stand-in names;
-you name them.
+**Status (2026-12-24): built, all three acts, waiting on your verdict.** You asked for it to be finished overnight and for me to
+choose. Plan 75 settles the four decisions in section 13 and designs the 24 enemies and the three bosses; `docs/changelog.md`
+(area-4) says what is in the game and how to open it. Where the build differs from this plan:
+
+- **The ending is not here.** There are areas 5 and 6 now, so area 4 ends with the hand letting go, the sea coming back and a boat
+  (scene `a4Sea`). The ending of section 9 moves to the end of area 6 (plan 78).
+- **Act 3's boss is the Harbour Master,** who has the giant pull for him. The Stranger speaks but doesn't fight.
+- **No five fighters on stage.** His sister steps in once a fight instead.
+- "Room for one more" is an event in act 3: the rival walks with you for a while, then goes his own way.
+- The Climber and the Juggler have moved here from area 3, to acts 1 and 2. The Tailor is act 3's.
+
+Everything below is the plan as first written. Every story choice is mine until you say yes. Places are described and people have
+stand-in names; you name them.
 
 ---
 

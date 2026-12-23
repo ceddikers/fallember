@@ -714,7 +714,7 @@ function drawHud(t) {
   const ks = View.kinSay;
   // (plan 18, stranger) what an enemy says out loud: over it, in its colour, for a while (View.sayLines)
   if (typeof inkBenchDraw === 'function') inkBenchDraw(View, t);          // (plan 44) the Seal's blow to the bench
-  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const uy = s.plain && s.u.side === 'hero' ? View.of(s.u).y : s.u.y /* (2026-12-23: a fighter out at an enemy had the note across them: it was written where they stand at home) */, p = View.toUI(View.of(s.u).x, uy - (ART[artOf(s.u.kind)].tall || 60) - 8), sy = s.under || (p.y > 100 && p.y < 172) || (s.plain && p.y <= 100 && p.x < 170 && View.of(s.u).y - s.u.y > -20) ? (s.plain || s.under ? Math.min(AH - 46, View.toUI(View.of(s.u).x, uy + 12).y) : 174) : p.y;          /* (2026-12-12: her Echo's line goes under her feet; at 174 it ran across her face) */ const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6, foot = View.toUI(View.of(s.u).x, uy + 12).y, side = s.plain && s.u.side === 'hero' && foot > AH - 46; if (side) { p.x += p.x - hw * 2 - 22 > (Menu.mode && !F.over ? 196 : 0) ? -hw - 22 : hw + 22; } /* (2026-12-23: the front fighter's feet are at the foot of the picture, and over their head it ran across the one behind: beside them) */ const up = View.sayLines.slice(0, View.sayLines.indexOf(s)).filter(o => o.u === s.u && t >= o.t0 && t < o.t0 + o.life).length; /* (2026-12-13: two at once stand one over the other, they were printed on the same spot) */ uiText(q, Math.max(Menu.mode && !F.over && sy > 140 ? 196 + hw : hw, Math.min(AW - hw, p.x)), Math.min(AH - 40, (side ? foot - 14 : sy) - up * 11 + (typeof BoonPop !== 'undefined' ? BoonPop.clear(p.x, sy - up * 11, hw, t) : 0)), { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
+  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const uy = s.plain && s.u.side === 'hero' ? View.of(s.u).y : s.u.y /* (2026-12-23: a fighter out at an enemy had the note across them: it was written where they stand at home) */, p = View.toUI(View.of(s.u).x, uy - (ART[artOf(s.u.kind)].sayTall || ART[artOf(s.u.kind)].tall || 60) - 8), sy = s.under || (p.y > 100 && p.y < 172) || (s.plain && p.y <= 100 && p.x < 170 && View.of(s.u).y - s.u.y > -20) ? (s.plain || s.under ? Math.min(AH - 46, View.toUI(View.of(s.u).x, uy + 12).y) : 174) : p.y;          /* (2026-12-12: her Echo's line goes under her feet; at 174 it ran across her face) */ const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6, foot = View.toUI(View.of(s.u).x, uy + 12).y, side = s.plain && s.u.side === 'hero' && foot > AH - 46; if (side) { p.x += p.x - hw * 2 - 22 > (Menu.mode && !F.over ? 196 : 0) ? -hw - 22 : hw + 22; } /* (2026-12-23: the front fighter's feet are at the foot of the picture, and over their head it ran across the one behind: beside them) */ const up = View.sayLines.slice(0, View.sayLines.indexOf(s)).filter(o => o.u === s.u && t >= o.t0 && t < o.t0 + o.life).length; /* (2026-12-13: two at once stand one over the other, they were printed on the same spot) */ uiText(q, Math.max(Menu.mode && !F.over && sy > 140 ? 196 + hw : hw, Math.min(AW - hw, p.x)), Math.min(AH - 40, (side ? foot - 14 : sy) - up * 11 + (typeof BoonPop !== 'undefined' ? BoonPop.clear(p.x, sy - up * 11, hw, t) : 0)), { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
   if (ks && t >= ks.t0 && t < ks.t0 + 2.2) { const p = View.toUI(View.of(ks.u).x, ks.u.y - (KIN_WORD[ks.u.kind] && KIN_WORD[ks.u.kind].cut ? 37 : 40)), T = KINDLE[ks.u.kind].tones; uiText('"' + ks.text + '"', p.x, p.y, { color: T[1], edge: 'line', align: 'center' }); }
   lowHpEdge(t);
   if (Menu.mode && !F.over) Menu.draw(t);
@@ -765,7 +765,7 @@ function drawHud(t) {
     : kind ? 'Press as each hit lands'
     : enemyTurn && !a.blows.length && !(a.move.blows || []).length && !a.move.item ? a.move.hint || ''          // (plan 46, the Cairn) a turn with no attack in it: what it does instead
     : enemyTurn && a.move.calm ? ''          // (plan 30, Quickscale) a turn with no blow in it
-    : enemyTurn && party ? `${(typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind]) || 'It'} ${typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind] === 'They' ? 'go' : 'goes'} for ${a.blows[a.bi] && a.blows[a.bi].def.crash ? 'all of you at once' : a.target.kind === 'hero' ? KITS.hero.name : a.target.name}  ·  Space: block  ·  Shift: dodge`
+    : enemyTurn && party ? `${(typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind]) || 'It'} ${typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind] === 'They' ? 'go' : 'goes'} for ${a.blows[a.bi] && a.blows[a.bi].def.crash ? 'all of you at once' : (a.target.kind === 'hero' ? KITS.hero.name : a.target.name) + (a.blows.some((b, i) => i > a.bi && (b.def.crash || b.tgt && b.tgt !== a.target)) ? ' next' : '')}  ·  Space: block  ·  Shift: dodge`
     : enemyTurn && a.move.hint ? a.move.hint          // (plan 46) a move whose perfect block does something else
     : enemyTurn ? 'Space: block  ·  block every hit clean to counter  ·  Shift: dodge' : '';
   // (v0.30.2: centred in the room right of the party's panel, so a long hint no longer runs over its gauges)
@@ -835,7 +835,7 @@ function drawParty(t, offBot) {
     const low = !u.down && u.hp < u.hpMax * 0.25, pulse = low && Math.floor(t * 3) % 2 === 0;
     uiText(name, 12, y, { color: u.down ? HY.faint : pulse ? '#ff5a4a' : mine ? '#ffffff' : low ? '#ff9a8a' : HY.dim, track: 1 });
     // (v0.30.2) buffs and debuffs as icons after the name (hover for each); DOWN stays a word
-    if (u.down) uiText('DOWN', 58, y, { color: '#e8503a' });
+    if (u.down) uiText(u.ofrBed ? 'ASLEEP' : 'DOWN', 58, y, { color: u.ofrBed ? '#9ab4e8' : '#e8503a' });          // (put to bed in the harbour town: js/foes/offers-moves.js)
     else statusRow(F, u, 56, y - 3, up, 44);          // (room up to their health numbers)
     uiText(u.hp + ' / ' + u.hpMax, 142, y, { color: u.down ? HY.faint : u.hp / u.hpMax < 0.3 ? '#ff8a6e' : HY.cream, edge: 'line', align: 'right' });
     uiBar(12, y + 4, 134, 3, u.hp / u.hpMax, HY.hp, v.hpLag / u.hpMax);
@@ -906,16 +906,7 @@ function drawAimMarks(t) {
     for (let i = 0; i < 9; i++) uiBox(ax - 9 + i, ay2 - 3 + i, 19 - i * 2, 1, '#2a0608');
     for (let i = 0; i < 8; i++) uiBox(ax - 8 + i, ay2 - 3 + i, 17 - i * 2, 1, now ? (i < 2 ? '#ffffff' : i < 5 ? (hot ? '#ff6a4a' : '#ffb0a0') : '#e8402e') : (i < 2 ? '#ff9a8a' : '#c8283a'));
   }
-  // a move at the whole party says so, over the middle of them
-  if (AIM && AIM.whole && aimed.length) {
-    const tags = aimed.map(u => View.of(u)).filter(v => v.tag).map(v => View.toUI(v.tag.x, v.tag.y));
-    if (tags.length) {
-      const cx = Math.round(tags.reduce((n, p) => n + p.x, 0) / tags.length), top = Math.max(52, Math.min(...tags.map(p => p.y)) - 18), w = uiTextW('WHOLE PARTY', { track: 1 }) + 12;
-      uiBox(cx - Math.round(w / 2), top - 8, w, 11, 'rgba(42,6,8,0.86)');
-      uiBox(cx - Math.round(w / 2), top - 9, w, 1, Math.floor(t * 6) % 2 ? '#ff5a3a' : '#c8283a');
-      uiText('WHOLE PARTY', cx, top, { color: '#ffd8c8', edge: 'line', align: 'center', track: 1 });
-    }
-  }
+  // (2026-12-23) no WHOLE PARTY sign over them: the line under the move's name says it (js/foetells.js)
 }
 
 // (v0.16.1) His Heat: deep red embers, the lit ones flickering; at full Heat they burn white at the tips.
@@ -1449,7 +1440,7 @@ const Menu = {
     if (this.mode === 'more') return (App.F.bench && App.F.bench.length ? [{ id: 'swap', label: 'Swap' }] : []).concat(App.F.mods.whistle ? [{ id: 'whistle', label: 'Whistle', move: MOVES[whistleMove(this.hero())] }] : []).concat([{ id: 'brace', label: 'Brace', move: MOVES.brace }, { id: 'analyze', label: 'Analyze' }])          // (v0.86.0, plan 34) Swap only once someone is on the bench
       .concat(autoOpen() ? [{ id: 'auto', label: 'Auto' }] : []).concat([{ id: 'back', label: 'Back' }]);
     // (v0.38.0) the swap: first who comes in from the bench, then who leaves the stage
-    const F = App.F, hpOf = u => (u.down ? 'DOWN' : u.hp + ' / ' + u.hpMax);
+    const F = App.F, hpOf = u => (u.down ? (u.ofrBed ? 'ASLEEP' : 'DOWN') : u.hp + ' / ' + u.hpMax);
     if (this.mode === 'swap') return (F.bench || []).map(u => ({ id: 'in', u, label: u.name, note: hpOf(u) })).concat([{ id: 'back', label: 'Back' }]);
     if (this.mode === 'swapOut') return F.units.filter(u => u.side === 'hero' && u.kind !== 'hero').map(u => ({ id: 'out', u, label: u.name + (u === F.turn ? ' (now)' : ''), note: hpOf(u) })).concat([{ id: 'back', label: 'Back' }]);
     // (v0.61.0) the user: "turn it into allowing side by side options and make it Attack Skills / Items (whatever else) /

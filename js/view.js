@@ -77,6 +77,7 @@ const View = {
   reset(F) {
     this.F = F; this.wonT = undefined;
     this.sayLines = [];          // (2026-12-10) the lines over heads were kept from fight to fight ("First try" showed twice)
+    this.kinSay = this.kinCam = null;          // (2026-12-24) so was what somebody says as they Kindle: the same second of the next fight said it again, and failed if they were not in it
     if (typeof Chimes !== "undefined" && F.units.some(u => u.kind === "healer")) Chimes.want();          // (v0.27.0) her bells, from the music library
     this.vis = F.units.map(u => this.mkVis(u));
     this.plateHit = null; this.warp = null; this.nums = []; this.lights = []; this.readout = []; this.shake = { t0: -9, amp: 0 }; this.flare = null; this.banner = null; this.slowmo = null; this.pcq = null; this.pcCine = null;
@@ -1017,8 +1018,7 @@ const View = {
     if (reach && hs.length >= 2) return { units: hs, now, whole: true, order, nextL, all: !!(nb && nb.def.crash) };          // (all: the next blow is for every one of them at once; m.aimEach: it picks its own few, so it's them that are marked)
     return order.length ? { units: order, now, whole: false, order, nextL } : null;
   },
-  // On the floor under them, under the fighters: a red ring that turns round each one aimed at, the next one's brightest;
-  // a move at the whole party draws one great ring round all of them as well.
+  // On the floor under them, under the fighters: a red ring that turns round each one aimed at, the next one's brightest.
   drawAimFloor(q, t) {
     const A = this.aimOf(this.F);
     if (!A || this.slowK(t) > 0) return;
@@ -1039,10 +1039,7 @@ const View = {
     }
     // (2026-12-11) no ring closing in on the next one: the user, "i dont want the red circle under the character to tell you
     // when the enemy hits, thats the player's job". The marks say who, never when
-    if (A.whole) {
-      const vs = A.units.map(u => this.of(u)), x0 = Math.min(...vs.map(v => v.x)), x1 = Math.max(...vs.map(v => v.x)), y0 = Math.min(...vs.map(fy)), y1 = Math.max(...vs.map(fy));
-      if (!air) ring((x0 + x1) / 2, (y0 + y1) / 2 + 2, (x1 - x0) / 2 + 26, (y1 - y0) / 2 + 9, 120, true, pulse ? '#ff5a3a' : '#e8402e', '#8a1420');
-    }
+    // (2026-12-23) nor one great ring round all of them, nor a WHOLE PARTY sign: the move's line says it (js/foetells.js)
   },
   // Behind the fighters while the counter plays: the stage darkens, deepest at the edges.
   drawSlowBack(g, t) {
@@ -1065,19 +1062,21 @@ const View = {
     }
     g.restore();
   },
-  // An enemy thrown off balance by the counter's block: knocked back, rocked back on its heels with its
-  // head flung up, wobbling there while he prepares; after the hit it comes back (the hit's own recoil
-  // throws it further). Added to its pose like the recoil.
+  // An enemy thrown off balance by a counter: knocked back, rocked back on its heels with its head flung up, then it comes
+  // back (the hit's own recoil throws it further). Added to its pose like the recoil. (2026-12-23) it starts as the counter
+  // reaches it, not on the block: the user, "make sure the boss's hit animation is only played" on the hit, "it looks early".
+  // Until then it holds the end of its own attack.
   staggerOf(v, t) {
     const S = v.stagger;
     if (!S || t < S.t0) return null;
     const q = Math.floor((t - S.t0) * 60) / 60, m = v.art.mass || 1;
     if (q > S.hitAt + 0.7) { v.stagger = null; return null; }
-    const out = q < 0.1 ? easeOut(q / 0.1) : 1, back = q < S.hitAt + 0.15 ? 1 : 1 - smooth((q - S.hitAt - 0.15) / 0.55);
-    const wob = q < S.hitAt ? Math.sin(q * 26) * Math.exp(-q * 3) : 0, k = out * back;
+    if (q < S.hitAt) return null;
+    const out = easeOut(clamp((q - S.hitAt) / 0.05, 0, 1)), back = q < S.hitAt + 0.15 ? 1 : 1 - smooth((q - S.hitAt - 0.15) / 0.55);
+    const k = out * back;
     return {
       dx: Math.round(S.dir * 18 / Math.sqrt(m) * k), dy: v.art.floats ? -Math.round(8 * k) : 0,
-      tilt: (-8 - 1.8 * wob) / Math.sqrt(m) * k, head: (-12 - 3 * wob) / Math.sqrt(m) * k, sink: Math.round(3 * k),
+      tilt: -8 / Math.sqrt(m) * k, head: -12 / Math.sqrt(m) * k, sink: Math.round(3 * k),
     };
   },
 

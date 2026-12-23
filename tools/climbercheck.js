@@ -31,7 +31,7 @@ for (const [label, comp, bench] of [['Ash alone', [], []], ['three + bench', ['m
         if (e.type === 'clBlocked') { T.pack++; if (u.clOff) no('no blocks with the pack off', s); if (++blk > 3 || blk > CL_BLOCKS && !clHas(u, 'thickSocks')) no('never more than two blocks', s); }
         if (e.type === 'actEnd' && e.act.actor.side === 'hero' && e.act.clSaw && !e.act.clPack && e.act.blows.some(b => b.dmg > 0)) T.round++;
         if (e.type === 'actEnd' && e.act.actor.side === 'hero' && !e.act.clSaw && !u.down) T.open++;
-        if (e.type === 'clStuck') { T.mired++; stuckT = 1; lost = 0; } if (e.type === 'lost' && e.unit === u && stuckT) lost++; if (e.type === 'clOut' && e.unit === u) { if (lost !== 1 && !u.dazes) no('stuck costs exactly one turn', s + ' ' + lost); stuckT = 0; }
+        if (e.type === 'clStuck') { T.mired++; stuckT = 1; lost = 0; } if (e.type === 'lost' && e.unit === u && stuckT) lost++; if (e.type === 'clOut' && e.unit === u) { if (stuckT && lost !== 1 && !u.dazes) no('stuck costs exactly one turn', s + ' ' + lost); stuckT = 0; }
         if (e.type === 'clSunk' && e.unit.side === 'hero') T.hs++;
         if (e.type === 'clCard' && e.id === 'earlyStart') u.chkEarly = 1; if (e.type === 'clCard') T.picks[e.id] = (T.picks[e.id] || 0) + 1; if (e.type === 'clToppled') T.topple++; if (e.type === 'clKnocked') T.knock++; if (e.type === 'clDropped') T.drop++; if (e.type === 'clFelled') T.rise++; if (e.type === 'clPackOff') { tOff = F.t; T.offN++; }
         if (e.type === 'clSunk' && e.unit === u && u.clOff) no('they do not sink with the pack off', s); if (e.type === 'clCard' && u.clC.length > 3) no('three cards at most', s);

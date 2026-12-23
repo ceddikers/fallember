@@ -9,7 +9,7 @@
 // The sounds                           are made here (the road's card sounds live in js/foes/dealer.js, which this page does not load, so until now a card was laid without a sound).
 // People who ask for less motion       (prefers-reduced-motion) get no shaking, no lean and short flights.
 const TPFeel = (() => {
-  const U = TPUI, { Stage, CW, CH, card } = U, calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const U = TPUI, { Stage, CW, CH, card } = U, calm = !!((TP.host && TP.host.calm) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
   let last = 0, dt = 0, bodies = new Map(), jobs = [], bits = [], chips = [], ghosts = [], thump = 0, thumpV = 0;
 
   // ---------------------------------------------------------------- time

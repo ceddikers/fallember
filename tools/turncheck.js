@@ -3,9 +3,9 @@
 // frame, the beat between turns), compares the forecast's next turn with the turn that really comes.
 // Mismatches print with the events between; some are expected: someone falls mid-action, a push the preview here
 // doesn't pass in (the menu does), the Rival's counters, the Stalker waking.
-// node tools/turncheck.js [N=3 seeds] [only]
+// node tools/turncheck.js [N=3 seeds] [only]          (only: part of a fight's name, or 1/4 for the first quarter of them: run the four at once)
 const fs = require('fs'), vm = require('vm'), path = require('path'); const root = path.join(__dirname, '..');
-const ctx = { console, Math, process, ART: new Proxy({}, { get: () => ({}) }), EVENTS: {} }; vm.createContext(ctx);
+const ctx = { console, Math, process, ART: new Proxy({}, { get: () => ({}) }), EVENTS: {}, D2R: Math.PI / 180 }; vm.createContext(ctx);
 for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', ...fs.readdirSync(path.join(root, 'js', 'foes')).filter(n => n.endsWith('-moves.js')).map(n => 'foes/' + n.slice(0, -3)), 'party-moves', 'arts', 'items', 'gear', 'weapons', 'levels', 'plus/hero', 'plus/mage', 'plus/duelist', 'plus/archer', 'plus/archer-lore', 'plus/healer', 'lessons', 'glossary', 'auto', 'acts']) { try { vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8').replace(/^const /gm, 'var ').replace(/^let /gm, 'var '), ctx); } catch (e) { console.log('load', f, e.message); } }
 ctx.N = +process.argv[2] || 3; ctx.ONLY = process.argv[3] || '';
 vm.runInContext(`
@@ -20,7 +20,7 @@ const realNext = fightNextTurn; let turns = [];
 fightNextTurn = function (F) { realNext(F); if (F.turn) turns.push(F.turn); };
 let fights = 0;
 for (const id of Object.keys(FIGHTS)) {
-  if (ONLY && !id.includes(ONLY)) continue;
+  if (/^\\d+\\/\\d+$/.test(ONLY) ? Object.keys(FIGHTS).indexOf(id) % ONLY.split('/')[1] !== ONLY.split('/')[0] - 1 : ONLY && !id.includes(ONLY)) continue;
   for (let s = 1; s <= N; s++) {
     let def; try { def = withParty(FIGHTS[id], [at('mage', 6), at('duelist', 6)], [at('archer', 6), at('healer', 6)]); } catch (e) { def = FIGHTS[id]; }
     let F, B; try { F = makeFight(def, { seed: s, windows: 'normal' }); B = botMake(F, { seed: s, skill: 0.7, auto: true }); } catch (e) { note('setup fail', id + ' ' + e.message); break; }

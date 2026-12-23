@@ -432,6 +432,7 @@ const FIGHT_MODS = {
   fuFan: 0,           // Fan the Flames: an ally attacks an enemy with Burn, and Ash cuts it too
   fuBlade: 0,         // Second Blade: ... with FU_MARKS Marks, and Simon does
   fuOpen: 0,          // Open Shot: an ally lands a critical hit, and Tess shoots it (from the bench too)
+  fuEye: 0,           // ... and with no critical hit, this much of her own CRIT is the chance that she shoots anyway (fuEyes)
   fuEcho: 0,          // Loose Magic: an ally's skill hits, and one of Sophie's Echoes does too
   fuLight: 0,         // Answering Light: Celestia healed an ally, and a beam follows their next attack
   // and what boosts them all, for the whole party
@@ -2883,7 +2884,7 @@ const FOLLOW = {
 };
 const FU_MARKS = 3, FU_BURN_MAX = 4, FU_WARD_MAX = 3, FU_TWICE_GAP = 0.2;
 // what each fighter does when Everyone In calls them: their own follow-up's id, and how hard without its boon (STR, or MAG)
-const FU_OWN = { hero: ['fanFlames', 'fuFan', 1.5], duelist: ['secondBlade', 'fuBlade', 1.5], archer: ['openShot', 'fuOpen', 1.2], mage: ['looseMagic', 'fuEcho', 1.3], healer: ['answerLight', 'fuLight', 1.5] };
+const FU_OWN = { hero: ['fanFlames', 'fuFan', 1.5], duelist: ['secondBlade', 'fuBlade', 1.5], archer: ['openShot', 'fuOpen', 1], mage: ['looseMagic', 'fuEcho', 1.3], healer: ['answerLight', 'fuLight', 1.5] };
 // has anyone in the party got a follow-up? (the ten boosts are only offered then; js/boons-follow.js asks the run the same)
 const FU_KEYS = ['upCut', 'upVolley', 'fuFan', 'fuBlade', 'fuOpen', 'fuEcho', 'fuLight'];
 const fuAble = q => !!q && q.side === 'hero' && !q.down && !q.off && !fxHelpless(q);
@@ -3005,9 +3006,20 @@ function upCoverShot(F, a) {
   if (!a || !a.upHit || a.counter || a.actor.side !== 'hero') return null;
   const w = fuTess(F); if (!fuAble(w) || w === a.actor || w === a.partner) return null;
   const pick = (S, f) => (!S ? null : S.has(a.target) && f(a.target) ? a.target : [...S].find(f) || null), up = o => !o.down && !o.off, L = [];
-  if (w.mods.fuOpen) { const t = pick(a.upCrit, up); if (t) L.push({ id: 'openShot', key: 'fuOpen', str: w.mods.fuOpen, w, t }); }
+  if (w.mods.fuOpen) { const t = pick(a.upCrit, up) || (a.fuEye ? pick(a.upHit, up) : null); if (t) L.push({ id: 'openShot', key: 'fuOpen', str: w.mods.fuOpen, w, t }); }
   if (w.mods.upVolley) { const t = pick(a.upHit, o => up(o) && o.studied); if (t) L.push({ id: 'coverFire', key: 'upVolley', str: w.mods.upVolley, w, t }); }
   return L.sort((p, q) => q.str - p.str)[0] || null;
+}
+// (Open Shot, 2026-12-23) The user: "let tess's own crit make her jump in more". Nobody still standing took a critical hit
+// from this attack, so her own CRIT is the chance that she shoots one it hit anyway. Asked once, as the attack's last blow
+// lands: the picture (fuShotAt) and the rules read the same answer. Evened out like critical hits (fightCrit), on her own tally
+function fuEyes(F, a) {
+  if (!a.upHit || a.counter || a.actor.side !== 'hero') return;
+  const w = fuTess(F), up = o => !o.down && !o.off; if (!fuAble(w) || !w.mods.fuEye || w === a.actor || w === a.partner) return;
+  if (![...a.upHit].some(up) || a.upCrit && [...a.upCrit].some(up)) return;
+  const p = critChance(w, false) * w.mods.fuEye; if (p <= 0) return;
+  if (w.eyeLuck == null) w.eyeLuck = LUCK_START;
+  a.fuEye = F.critRng() < clamp(LUCK_K * p * (1 + w.eyeLuck), 0, 1); w.eyeLuck += p - (a.fuEye ? 1 : 0);
 }
 // (Cover Fire) who covers t against this attack: a Studied enemy's, on an ally who was below half HP as it began
 const upCoverBy = (F, a, t) => (a.upLow && t && t.side === 'hero' && a.upLow.includes(t) && F.living('hero').find(q => q !== t && q.mods && q.mods.upCover && !q.off && !fxHelpless(q))) || null;
@@ -3056,7 +3068,7 @@ function upAfter(F, a, b, c) {
     if (end && M.upLook && a.id === 'dazzle' && c.noMiss) { if (foes().filter(o => fightAfflict(F, o, 'vuln', { n: M.upLook, by: u })).length) fightBoon(F, u, 'upLook'); }
     upWarmth(F, u);
     if (a.done && !a.upOver) {
-      a.upOver = true;
+      a.upOver = true; fuEyes(F, a);
       if (M.upFollow && a.id === 'quickSlash') u.upNext = true;
       if (M.upSet && a.id === 'heartfire' && c.noMiss && c.inTime && !a.target.down && a.target.fx && a.target.fx.burn) {          // (Set It Off)
         const t = a.target, B = t.fx.burn, n = B.dmg * B.n * M.upSet; delete t.fx.burn; fightEmit(F, 'fxEnd', { unit: t, id: 'burn', how: 'over' });

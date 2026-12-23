@@ -52,7 +52,7 @@ Each is a boon. Tess and Simon can have theirs beside their upgrade.
 |---|---|---|---|
 | **Ash** | **Fan the Flames** | After an ally attacks an enemy with Burn, Ash cuts it too. | He dashes through it in one line of fire and slides to a stop |
 | **Simon** | **Second Blade** | After an ally attacks an enemy with 3 or more Marks, Simon cuts it too. This doesn't use up the Marks. | He vanishes, appears behind it, and one thin purple cut opens a moment later |
-| **Tess** | **Open Shot** | After an ally lands a critical hit, Tess shoots the same enemy. | Her three new shots: the spin, the hop and the kneel |
+| **Tess** | **Open Shot** | After an ally lands a critical hit, Tess shoots the same enemy. (Her own CRIT counts too now: section 11) | Her three new shots: the spin, the hop and the kneel |
 | **Sophie** | **Loose Magic** | After an ally's skill hits an enemy, one of Sophie's Echoes hits it too. The Echo isn't used up. | The Echo flies out by itself in its own element while she keeps reading |
 | **Celestia** | **Answering Light** | After Celestia heals an ally, that ally's next attack is followed by a beam of light. | She lifts her lantern and the beam comes down on the enemy |
 
@@ -178,3 +178,29 @@ No tall pointed flame round them and no glow: both were turned down before.
 
 **Not solved:** Ash is only at full Heat in long fights. Black Sun: 53% of the time with 90% clean presses, 7% with 60%. A common fight (Whelp, Ram and Kite)
 ended before he got there 32 times of 32, so Keep Warm did nothing in it.
+
+## 11. Her own CRIT makes her jump in (2026-12-23)
+
+The user: "yeah let tess's own crit make her jump in more".
+
+**Open Shot now:** "After an ally's critical hit, Tess follows up with an arrow. After their other attacks, the chance is the same as her CRIT. It works from
+the bench." It works the same when she is on the field. Like for critical hits, the chance counts up to 75%, and the game evens it out: with 50% CRIT she
+shot after 60 of 120 attacks, and never waited more than 3 in a row. The attack has to leave somebody standing, as before.
+
+**Her arrow is a little weaker:** 100% of her STR, not 120%. At 120% this one boon did as much as ten usual ones.
+
+| Area 2, 24 fights each, everyone at level 20 | Shots a fight | Damage a second |
+|---|---|---|
+| No boon | 0 | 273 |
+| Normal Tess, before | 9.3 | 283 |
+| Normal Tess, now | 12.0 | 289 |
+| Tess built for CRIT, before | 8.8 | 313 |
+| Tess built for CRIT, now | 17.3 | 353 |
+| ... and nine more boons that suit her, before | 9.1 | 469 |
+| ... and nine more boons that suit her, now | 14.9 | 537 |
+| Ten usual boons | 0 | 367 |
+
+**To watch:** a full bench Tess build is the strongest party measured here. It was before this too. If it makes bosses too easy, Better Together (double
+damage) is the first thing to look at, not how often she jumps in.
+
+**Where it is:** fuEyes in js/engine.js. It is asked once, as the attack's last blow lands, so the picture and the rules always agree.

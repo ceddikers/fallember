@@ -10,7 +10,7 @@ const FU_COL = '#7fd8ff', FU_CHANCE = 0.3;          // (their own colour in the 
 const FU_BOONS = {
   fanFlames:   { for: 'hero',     tier: 2, name: 'Fan the Flames',  text: 'After an ally attacks an enemy that has Burn, Ash follows up with a fire slash. That Burn lasts 1 turn longer.', mod: { fuFan: 1.5 } },
   secondBlade: { for: 'duelist',  tier: 2, name: 'Second Blade',    text: 'After an ally attacks an enemy with 3 or more Marks, Simon follows up with a slash. The Marks stay.', mod: { fuBlade: 2 } },
-  openShot:    { for: 'archer',   tier: 2, name: 'Open Shot',       text: 'After an ally lands a critical hit, Tess follows up with an arrow. She does this from the bench too.', mod: { fuOpen: 1.2 } },
+  openShot:    { for: 'archer',   tier: 2, name: 'Open Shot',       text: "After an ally's critical hit, Tess follows up with an arrow. After their other attacks, the chance is the same as her CRIT. It works from the bench.", mod: { fuOpen: 1, fuEye: 1 } },
   looseMagic:  { for: 'mage',     tier: 2, name: 'Loose Magic',     text: "After an ally hits with a skill, one of Sophie's Echoes follows up on the same enemy. She keeps the Echo.", mod: { fuEcho: 1.4 } },
   answerLight: { for: 'healer',   tier: 2, name: 'Answering Light', text: "After Celestia sings to an ally, their next attack is followed up by a beam of light.", mod: { fuLight: 1.8 } },
   teamSpirit:  { party: true, boost: true, tier: 1, name: 'Team Spirit',   text: 'Follow-ups deal 30% more damage.', mod: { fuMore: 0.3 } },

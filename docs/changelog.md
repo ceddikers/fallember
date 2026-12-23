@@ -19,6 +19,8 @@ Plan 73. The user: "Yes to all please". Reload with Ctrl+F5.
 - **Ash's level 10 upgrade** Follow Up is now Quick Start
 - **Later the same day**, after a run built on Tess's critical hits from the bench: Open Shot is offered within the first four picks while she is there (it came at fight 11 on average, and in 2 runs of 5 never), and her follow-ups count for her own Open Target, as Celestia's beam does for Follow the Light
 - **Keep Warm's fire** is on the whole team now: everyone's outline burns, wisps come off their backs, and it burns down when Ash spends his Heat. Numbers in plan 73, section 10
+- **Tess's own CRIT** makes her jump in now. After an ally's attack with no critical hit, the chance that she shoots is the same as her CRIT. Built for CRIT, she shoots about twice as often. Her arrow is a little weaker (100% of her STR, not 120%). Numbers in plan 73, section 11
+- **To check**: with Tess built for CRIT on the bench, does she jump in often enough now? Is she too strong?
 - **To check**: does the fire on the team look good, or is it too much in a long boss fight?
 - **To check**: do follow-ups feel like a team, or do they get in the way? Is Tess on the bench worth building for? Is the stop at the end too long?
 

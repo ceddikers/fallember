@@ -985,3 +985,28 @@ The user: "id love if special cards had their own special play animation and hov
 **Checked:** each two-suit rule by hand, and the game's own code against its slow plain version on 6,000 games. 125 random duels at six screen sizes, most of the cards special, entrances skipped at random: no errors, and every score right. A full duel with sound. Films on a wide screen and a phone's shape. Not tried on a real phone.
 
 **Checked again after the attack moves:** every card with a move filmed and looked at, some of them as the opponent's too. 91 more random duels at six screen sizes, with sound and with reduced motion: no errors, no number, total or card left out of place. The rules check agreed on 6,000 games, and every puzzle's hint still wins. A frame with a special card at work takes as long to draw as one with a plain card (3 to 7 thousandths of a second).
+
+## Added 2026-12-23: small moves for the plain cards
+
+The user: "yeah those are great, can we add some like smaller/less grand animations to the base cards too just so everything feels like it does something". Verdict pending.
+
+All 24 plain cards, and Ember Drake, have a small landing, a small move for what they do, and a light touch when held. All of it is in `tools/threepots-small.js` (`TPSmall`).
+
+**Smaller than a special card, always.** No going up over the table, no moving picture, no wake sound, and at most a card's width of drawing round the card. If a plain card's move is ever as big as a special card's, make the plain one smaller.
+
+| Suit | Landing | What its cards do |
+|---|---|---|
+| Blade | a glint and two sparks | go a short way over and hit once: claws, a bite, a beak. Lantern fire, the thrown sword and the coal are sent instead |
+| Cup | a ripple and drops | send something small to each card they help: light, grain, a leaf, flour, a coal |
+| Leaf | two arcs and leaves, and a trail of wind when it moves | act where they arrive: tusks, a splash, lightning, rising wind, teeth in fog |
+| Stone | dust and chips of rock | stay put: a shell round the guarded card, stakes along the pot, fists, steam, a chewed chip |
+
+- **`WORK`** has one entry a plain card. **`KIND`** in `tools/threepots-deeds.js` has six more ways of moving for them: `nip`, `dart`, `toss`, `sip`, `flex`, `tug`. `plan()` handles plain and special cards the same way, so numbers change as each hit lands here too.
+- **Lantern Moth.** Its light waits in the next empty place on that side for as long as the rule does (`beacon`), and goes into the card that takes the +2. This also shows with reduced motion on, because it tells you something. Before this, nothing on the table showed it.
+- **Cards that answer** (Thunder Ram, Sparring Golem, Hollow Mail) move when their own rule gives them something, not only when they are played.
+- **Face-down cards** (the sealed pot) get none of it.
+- **A new plain card** needs an entry in `WORK`. Without one it still lands in its suit's way.
+
+**Also fixed:** a pot that loses a chip shows it until the chip leaves (the Roped Man's pots too), and a floating +2 or -2 goes with its card if the card moves away.
+
+**Checked:** every one of the 24 filmed and looked at as the player's, eight as the opponent's too, and four on a phone's shape. 163 random duels at six screen sizes, a third of them with almost only plain cards, with sound and with reduced motion: no errors, no number, total or card left out of place. Every plain card laid face down looks the same as any other. The rules check agreed on 6,000 games, and every puzzle's hint still wins. A frame takes about 3 thousandths of a second to draw, as before. Not tried on a real phone.

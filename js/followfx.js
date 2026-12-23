@@ -111,6 +111,57 @@ if (typeof document !== 'undefined') (function followFx() {
       for (let j = -m; j <= m; j++) { const f = m ? Math.abs(j) / m : 0, PX = Math.round(X + nx * j / 1.3), PY = Math.round(Y + ny * j / 1.3); if (!bxKeep(PX, PY, fade, seed)) continue; fxPx(q, PX, PY, f < 0.16 && k < 0.42 ? T[4] : f < 0.44 && k < 0.72 ? T[3] : f < 0.8 && k < 0.93 ? T[2] : T[1]); }
     }
   };
+  // (Keep Warm) the heat coming off someone. Not a tall pointed flame round them and no glow: the user turned both down before.
+  // Two parts. Their own outline burns: the shape of their body pushed up behind them, every column by its own flickering
+  // amount, in three tones of fire, so it follows whatever they do. And wisps peel off their back, arms and shoulders, twist as
+  // they climb and burn out from the tail up, each in its own time and never the same one twice.
+  const HEAT_T = ['#6a1a14', '#d8501a', '#ffb040'];
+  // the body's shape in the three tones, kept until the sprite changes
+  const heatShape = st => {
+    if (st.heatC && st.heatK === st.drawn) return st.heatC; const w = st.w, h = st.h, c = st.heatC = st.heatC || document.createElement('canvas'); st.heatK = st.drawn;
+    if (c.width < w * 3 || c.height < h) { c.width = w * 3 + 24; c.height = h + 8; } const g = c.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height);
+    for (let i = 0; i < 3; i++) g.drawImage(st.c, w, 0, w, h, w * i, 0, w, h);
+    g.globalCompositeOperation = 'source-in'; g.fillStyle = HEAT_T[0]; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-atop'; for (let i = 1; i < 3; i++) { g.fillStyle = HEAT_T[i]; g.fillRect(w * i, 0, w, h); }
+    return c;
+  };
+  const heatNoise = (x, t, s) => { const i = Math.floor(x), j = Math.floor(t), f = x - i, g = t - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g); return lerp(lerp(hash2(i, j, s), hash2(i + 1, j, s), a), lerp(hash2(i, j + 1, s), hash2(i + 1, j + 1, s), a), b); };
+  const heatEdge = (q, v, x, y, t, id, on, big) => {
+    const st = v.st; if (!st || !st.w || (st.sc || 1) !== 1 || (v.p && v.p.turn)) return; const c = heatShape(st), w = st.w, h = st.h, X = Math.round(x) + (v.flip ? -st.ox - w : st.ox), Y = Math.round(y) + st.oy, A = (big ? 10 : 7.5) * on;
+    t = Math.floor(t * 20) / 20; const up = [];
+    for (let i = 0; i < w; i++) { const n = 0.62 * heatNoise(i * 0.42 + t * 1.1, t * 5.5, id * 9 + 1) + 0.38 * heatNoise(i * 0.95, t * 8, id * 9 + 2); up.push(A * Math.pow(clamp((n - 0.2) / 0.62, 0, 1), 1.5)); }
+    for (let p = 0; p < 3; p++) for (let i = 0; i < w; i++) {
+      const s = v.flip ? w - 1 - i : i, d = Math.round(p === 0 ? up[i] + 1.4 : p === 1 ? up[i] * 0.72 + 0.6 : up[i] * 0.4); if (p === 2 && d < 1) continue;
+      if (p < 2) { q.drawImage(c, w * p + s, 0, 1, h, X + i - 1, Y - (d >> 1), 1, h); q.drawImage(c, w * p + s, 0, 1, h, X + i + 1, Y - (d >> 1), 1, h); }
+      q.drawImage(c, w * p + s, 0, 1, h, X + i, Y - d, 1, h);
+    }
+  };
+  // x, y: their feet. tall: their height. back: the wisps behind them (most of it), or the few low ones in front. on: 0 to 1 as it
+  // comes up. big: more of it, for Ash himself
+  const heatOff = (q, x, y, t, id, tall, back, on, big) => {
+    const N = back ? (big ? 11 : 8) : (big ? 5 : 4), T = FIRE, L = []; t = Math.floor(t * 24) / 24;
+    for (let i = 0; i < N; i++) {
+      const sd = id * 31 + i * 7 + (back ? 0 : 400), per = 0.85 + 0.65 * hash2(i, sd, 1), c = t / per + hash2(i, sd, 2), n = Math.floor(c), u = c - n, r = k => hash2(n * 13 + k, sd, 5);
+      const side = (i + n) % 2 ? 1 : -1, low = back ? i < 3 : i < N - 1, h = low ? 0 : back ? 0.25 + 0.65 * r(1) : 0.1 + 0.2 * r(1);          // (h: how far up the body it starts; low: off the ground at their feet)
+      const x0 = x + side * (low ? 3 + 11 * r(2) : back ? (h > 0.75 ? 2 + 5 * r(2) : 6 + 4 * r(2)) : 4 + 6 * r(2)), y0 = low ? y + (back ? -2 - 2 * r(9) : 1 + 2 * r(9)) : y - tall * h, H = (low ? 7 + 8 * r(3) : back ? 14 + 12 * r(3) : 8 + 6 * r(3)) * (big ? 1.2 : 1) * (0.4 + 0.6 * on);
+      const head = Math.min(1, u * 1.5), tail = clamp((u - 0.3) / 0.7, 0, 1) ** 1.3; if (head - tail < 0.06) continue;
+      L.push({ x0, y0, H, head, tail, W: (low ? 1.4 + 0.9 * r(4) : back ? 1.3 + 1.1 * r(4) : 1.1 + 0.7 * r(4)) * (0.5 + 0.5 * on), ph: r(6) * TAU, sw: 1.6 + 1.8 * r(7), out: side * (1 + 2.5 * r(8)), u });
+    }
+    // every dark edge, then every body, then every heart, so they burn as one fire
+    for (let p = 0; p < 3; p++) for (const w of L) {
+      const a = Math.round(w.tail * w.H), b = Math.round(w.head * w.H), D = b - a || 1;
+      for (let s = a; s <= b; s++) {
+        const k = s / w.H, m = (s - a) / D, wd = w.W * Math.sin(Math.PI * Math.pow(0.1 + 0.9 * m, 0.75)) * (1 - 0.35 * w.u);
+        const X = w.x0 + Math.sin(k * 4.4 - w.u * 5 + w.ph) * w.sw * k + w.out * k * k - 3 * k * k, half = p === 0 ? wd + 1 : p === 1 ? wd : wd - 1.1; if (half < 0.3) continue;
+        const l = Math.round(X - half), g = Math.max(1, Math.round(X + half) - l);
+        q.fillStyle = p === 0 ? T[m > 0.8 || w.u > 0.7 ? 1 : 0] : p === 1 ? T[m > 0.72 || w.u > 0.62 ? 1 : 2] : T[w.u < 0.3 && m < 0.5 ? 4 : 3]; q.fillRect(l, Math.round(w.y0 - s), g, 1);
+      }
+    }
+    // and sparks let go of it, one pixel each
+    if (back) for (let i = 0; i < (big ? 7 : 5); i++) {
+      const sd = id * 17 + i, per = 1.1 + 0.7 * hash2(i, sd, 11), c = t / per + hash2(i, sd, 12), n = Math.floor(c), u = c - n, r = k => hash2(n * 7 + k, sd, 15); if (u > 0.85 * on) continue;
+      fxPx(q, Math.round(x + (r(1) - 0.5) * 24 + Math.sin(u * 7 + r(2) * 6) * 2.5 - 5 * u), Math.round(y - tall * (0.2 + 0.6 * r(3)) - 30 * u), u < 0.35 ? T[4] : u < 0.6 ? T[3] : T[2]);
+    }
+  };
   Object.assign(FX_KINDS, {
     // the drop: a blade of light from where he hung down to where the point went in, its top end chasing after it
     fuFall(q, e, u, dt) {
@@ -413,10 +464,10 @@ if (typeof document !== 'undefined') (function followFx() {
       const F = V.F; if (!F) return;
       for (const u of F.units) {
         if (u.side !== 'hero' || u.down || u.off) continue; const v = V.of(u); if (!v || !v.p) continue; const x = v.x, y = v.y, up = Math.min(0, v.lift || 0);
-        if (this.hot && t > this.hot + 0.2 && up > -12) for (let i = 0; i < 8; i++) {
-          const a = i / 8 * TAU + 0.2, s = Math.sin(a); if ((s < 0) !== back) continue;
-          const f = 0.55 + 0.45 * Math.sin(t * 9 + i * 2.4 + u.id), on = clamp((t - this.hot - 0.2) / 0.25, 0, 1); flame(q, x + Math.cos(a) * 14, y + s * 4 + 1, -Math.PI / 2, (4 + 7 * f) * on, 2.1, FIRE, 0, i + u.id * 3, t * 11 + i, 0);
-        }
+        // (Keep Warm) the heat coming off each of them, and low fire round their feet while they stand on the ground
+        // (Keep Warm) the heat coming off each of them, and low fire round their feet while they stand on the ground
+        const heat = this.hot && t > this.hot + 0.15 ? smooth(clamp((t - this.hot - 0.15) / 0.5, 0, 1)) : 0;
+        if (heat) { if (back) heatEdge(q, v, x, y + up, t, u.id, heat, !!u.heatMax); heatOff(q, x, y + up, t, u.id, v.art.tall || 46, back, heat, !!u.heatMax); }
         if (this.watch && u !== fuTess(F)) {          // (a leaf of hers, round and round)
           const a = t * 1.25 + u.id * 2.1, s = Math.sin(a); if ((s < 0) === back) { const X = x + Math.cos(a) * 19, Y = y + s * 6 - 8 + up + Math.sin(t * 2 + u.id) * 2; pfLeaf(q, X, Y, a + Math.PI / 2 + Math.sin(t * 3) * 0.4, 7, 2, [LEAF[1], LEAF[2], LEAF[4]]); }
         }

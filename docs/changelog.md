@@ -313,6 +313,22 @@ The user: "do a check to make sure all animations look and do what theyre suppos
 - **Fields:** the Tide Court's floor and Sunfall's sky no longer burn to white.
 - **Small ones:** the Sweeper's heap could crash the picture with more than 5 HP; twelve moves had a broken number in a pose.
 
+<a id="three-pots-plain-2026-12-23"></a>
+## Three Pots: small moves for the plain cards (2026-12-23)
+
+The user: "yeah those are great, can we add some like smaller/less grand animations to the base cards too just so everything feels like it does something". Verdict pending. The beta only (tools/threepots.html).
+
+- **All 24 plain cards now do something you can see.** Each lands with a small touch of its suit, then makes one small move for its effect: Duskwing swoops and claws, Ash Jackal bites, the Tusker charges, the Coal Toad splashes, the Road Ogre puts stakes along the pot, Rockjaw chews its chip.
+- **Smaller than the special cards on purpose:** shorter, quieter, drawn close to the card, with no big landing.
+- **Lantern Moth's light stays on the table.** It waits in the place where your next card will go, so you can see where the +2 is. The next card takes it.
+- **A Leaf that moves** leaves a short trail of wind.
+- **Pointed at or carried,** a plain card gives off a few specks of its suit.
+- **The opponent's plain cards** do it too. A face-down card shows nothing.
+- **Fixed on the way:** a pot that lost a chip to a Leaf showed the lower number before the chip had left.
+- **Reduced motion:** with that setting on, only Lantern Moth's light shows, and it stands still.
+- **No rule, number or cost changed.**
+- **Details:** docs/plan/68-three-pots.md, last section.
+
 <a id="three-pots-legends-2026-12-23"></a>
 ## Three Pots: legendary cards, two-suit cards and special attacks (2026-12-23)
 
@@ -323,7 +339,7 @@ The user: "id love if special cards had their own special play animation and hov
 - **Pointed at or held, all 36 come alive.** The picture moves inside its frame, and something happens round the card: Drake burns in two colours, the Hunter opens its wings. The same on the large card, on the deck screen and when you win one.
 - **Played, each one lands in its own way.** At first a legendary or two-suit card also had a big name band before it landed. The user: "i dont think they need the cut in, just the animation on placing". The band is gone, and the landing stays.
 - **Each one does its effect with its own move.** The user: "make them have a special animation when they do their effect too, like if they are blade, have them do a special attack animation over to it". Blades go over to the card they cut and strike it: Drake claws it, the Scaled Lancer charges through it, Sable steps out of a tear beside it, Six-Shot fires six shots. The others send something, take something or freeze: the Glutton bites its meal, the Dealer throws cards. The opponent's cards do it too.
-- **Numbers change as each hit lands,** one by one. Plain cards are as they were.
+- **Numbers change as each hit lands,** one by one.
 - **A card that is eaten or sent back to a hand** keeps its place in the row until you see it go.
 - **Costs from testing:** 18,000 more games. Two As One went from 3 to 6, Two Who Stayed from 4 to 7, Thunder Knight from 4 to 5 and Skiff Man from 3 to 4. Drake and Nobody stay at 5.
 - **The Charm-Maker** holds two of the new cards and had become harder, so they now slip a little more often. They are as hard as before.

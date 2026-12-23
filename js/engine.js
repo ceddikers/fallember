@@ -2880,6 +2880,10 @@ function fuAfter(F, u, t, r, crit) {
   }
   if (P.fuFocus && F.fuN % P.fuFocus === 0 && by && !by.down) { fightGain(by, 1); fightBoon(F, by, 'fuFocus'); }
   if (P.fuRing && F.odOn && u.od < OD_MAX) { u.od = Math.min(OD_MAX, u.od + OD_MAX * P.fuRing); fightBoonOnce(F, a, u, 'fuRing'); if (u.od >= OD_MAX && !fuBenched(F, u)) fightEmit(F, 'odFull', { unit: u }); }
+  // (Open Target, Follow the Light) a follow-up of theirs is a hit of theirs like any other, from the bench too
+  const M = modsOf(F, u);
+  if (M.upOpen && crit && !t.down) { if (!t.upOpen) fightBoonOnce(F, a, u, 'upOpen'); t.upOpen = u; }
+  if (M.upLight && !t.down) t.upLit = u;
   if (P.fuWeak && crit && !t.down && !fxHas(t, 'weak') && fightAfflict(F, t, 'weak', { n: P.fuWeak, by: u })) fightBoonOnce(F, a, u, 'fuWeak');
 }
 // (Cut In) someone broke it: Simon goes in at the end of the move. (Everyone In) and so does everyone else

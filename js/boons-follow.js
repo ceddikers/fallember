@@ -54,11 +54,18 @@ function fuCards(s, tier2) {
   };
   // and after a fight the party's card is sometimes a follow-up one, so a build of them can come together. Never in place of a
   // pair move that is ready, a run-changer or a boss boon
-  const pick0 = Run.pick;
+  const pick0 = Run.pick, F0 = () => Run.field();
   Run.pick = function (tier2) {
     const out = pick0.apply(this, arguments), s = this.s; if (this.pactPick || tier2) return out;
     const i = out.findIndex(e => !boonWho(e) || boonWho(e) === 'any'), B = i >= 0 && boonOf(out[i]);
-    if (i < 0 || B.pair || B.change || B.follow || s.r() >= FU_CHANCE) return out;
+    if (i < 0 || B.pair || B.change || B.follow) return out;
+    // (2026-12-23) Tess on the bench is never drawn a card of her own, so Open Shot came at fight 11 on average and in 2 runs of 5
+    // never did: a run built on her could not be planned. It is offered once within her first four picks there (1 in 4, 2, 3, then
+    // sure). Left on the table, it is one of the others again
+    if ((s.party || []).some(p => p.kind === 'archer') && !F0().includes('archer') && !Run.owns('openShot@archer') && !s.fuTess && !out.some(e => boonId(e) === 'openShot')) {
+      s.fuTessN = (s.fuTessN || 0) + 1; if (s.r() < s.fuTessN / 4) { s.fuTess = true; out[i] = 'openShot@archer'; return out; }
+    } else if (out.some(e => boonId(e) === 'openShot')) s.fuTess = true;
+    if (s.r() >= FU_CHANCE) return out;
     const L = fuCards(s, tier2).filter(e => !out.some(o => boonId(o) === boonId(e)));
     if (L.length) out[i] = L[Math.floor(s.r() * L.length)];
     return out;

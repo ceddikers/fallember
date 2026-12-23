@@ -220,7 +220,7 @@ FX_KINDS.clSteam = function (q, e, u, dt) { const v = e.v; if (View.F !== (e.F |
 }
 ART.climber.cineCam = function (V, a, t, c) {
   if (typeof Settings !== 'undefined' && Settings.motion === 'reduced') return null; const s = t - a.t0, B = (x0, x1, i = 0.5, o = 0.5) => smooth(clamp((s - x0) / i, 0, 1)) * (1 - smooth(clamp((s - x1) / o, 0, 1))); let k = 0, x = a.actor.x, y = a.actor.y - 34, z = 1.3;
-  if (a.id === 'clLeap' || a.id === 'clCarry') { const C = a.clL || a.clC, n = C.B.length - 1, g = C.W[n], L = C.B[n]; k = B(0.05, L + 0.05, 0.5, 0.45); return k <= 0 ? null : { z: lerp(c.z, 1.24, k), x: lerp(c.x, g.x + 84, k), y: lerp(c.y, g.y - 100, k) }; }
+  if (a.id === 'clLeap' || a.id === 'clCarry') { const C = a.clL || a.clC, n = C.B.length - 1, g = C.W[n], L = C.B[n]; k = B(0.05, L + 0.05, 0.5, 0.45); const low = Math.max(...V.F.units.filter(q => q.side === 'hero').map(q => q.y)) + 16; return k <= 0 ? null : { z: lerp(c.z, 1.24, k), x: lerp(c.x, g.x + 84, k), y: lerp(c.y, Math.max(g.y - 100, low - AH / 2 / 1.24), k) }; }          // (up after them, but never so far that anyone in the party is off the bottom)
   if (a.id === 'clTea') { k = B(0.3, 2.0, 0.5, 0.5); z = 1.35; } if (a.id === 'clStrap') { const C = a.clT; k = B(CL_ST.off - 0.1, C.up + 0.1, 0.4, 0.3); z = 1.22; x = C.g.x + 40; y = C.g.y - 46; } if (k <= 0) return null; return { z: lerp(c.z, Math.max(c.z, z), k), x: lerp(c.x, x, k), y: lerp(c.y, y, k) };
 };
 

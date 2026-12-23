@@ -257,7 +257,8 @@ if (typeof STATUS_ART !== 'undefined') clIcons2(); else if (typeof addEventListe
 // ---------------------------------------------------------------- test fights
 {
   const D = FIGHTS.climber, T = { Cards: { clHp: 0.655 }, Drop: { clHp: 0.325, clStage: 1 }, Off: { clHp: 0.33, clOff: true, clF: 4, clHas: ['hotSoles', 'nightLight'] }, Bomb: { clArm: 'bomb', clTry: 'clWalk' }, Drink: { clArm: 'potion', clTry: 'clWalk', clHp: 0.7 }, Dig: { clTry: 'clDig' },
-    Feet: { clOff: true, clTry: 'clFeet', clHp: 0.3 }, Round: { clOff: true, clTry: 'clRound', clHp: 0.3 }, Over: { clOff: true, clTry: 'clOver', clHp: 0.3 }, BackIn: { clOff: true, clHp: 0.3, clFell: true, clHas: ['hotSoles'] }, Rise: { clHp: 0.004, clStage: 2, clOff: true }, Stub: { clHp: 0.004, clStage: 2, clOff: true, clHas: ['stubborn'] }, All: { clHas: CL_CARD_IDS.slice(), clStage: 1 } };
+    Feet: { clOff: true, clTry: 'clFeet', clHp: 0.3 }, Round: { clOff: true, clTry: 'clRound', clHp: 0.3 }, Over: { clOff: true, clTry: 'clOver', clHp: 0.3 }, BackIn: { clOff: true, clHp: 0.3, clFell: true, clHas: ['hotSoles'] }, Rise: { clHp: 0.004, clStage: 2, clOff: true }, Stub: { clHp: 0.004, clStage: 2, clOff: true, clHas: ['stubborn'] }, All: { clHas: CL_CARD_IDS.slice(), clStage: 1 },
+    LongStraps: { clTry: 'clStrap', clHas: ['longStraps'] }, Bounce: { clTry: 'clCarry', clHas: ['extraBounce'] }, End: { clHp: 0.004, clStage: 2, clOff: true, clBag: { potion: 0, bomb: 0, feather: 0 } } };
   for (const id in T) FIGHTS['climber' + id] = Object.assign({}, D, { clF: 8 }, T[id]);
-  if (typeof withParty === 'function') for (const id of ['Cards', 'Drop', 'Off', 'Feet', 'Round', 'Over', 'BackIn']) FIGHTS['climber' + id + 'Act'] = withParty(FIGHTS['climber' + id], [{ kind: 'mage' }, { kind: 'duelist' }], [{ kind: 'archer' }, { kind: 'healer' }]);
+  if (typeof withParty === 'function') for (const id of ['Cards', 'Drop', 'Off', 'Feet', 'Round', 'Over', 'BackIn', 'LongStraps', 'Bounce', 'Walk', 'Strap', 'Back', 'Leap', 'Carry']) FIGHTS['climber' + id + 'Act'] = withParty(FIGHTS['climber' + id], [{ kind: 'mage' }, { kind: 'duelist' }], [{ kind: 'archer' }, { kind: 'healer' }]);
 }

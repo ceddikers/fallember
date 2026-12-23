@@ -46,10 +46,9 @@ function nobWholeBroke(F, a, b) {
     tail: [[0.3, 'rwRide', 0], [0.5, 'rwBrace', 0.2], [0.72, 'rwBrace', 0], [0.8, 'rwKneel', 0.08, 'in'], [2.5, 'rwKneel', 0], [2.9, 'n3Stand', 0.4], [3.2, 'n3Stand', 0], [3.34, 'n4Fly', 0.14], [3.9, 'n4Fly', 0], [4.06, 'n3Land', 0.12], [4.4, 'idle', 0.28]], end: 4.5 }, N4_OFF, { stopTail: [[0.3, 'n3Off', 0.1, 'out'], [0.72, 'n3Off', 0], [0.8, 'rwKneel', 0.08, 'in'], [2.5, 'rwKneel', 0], [2.9, 'n3Stand', 0.4], [3.2, 'n3Stand', 0], [3.4, 'n3Walk', 0.2], [4.1, 'n3Walk', 0], [4.4, 'idle', 0.28]], stopEnd: 4.5 });
   // (a big one that was stopped doesn't end it, all but the last)
   const fr0 = fightResolve; fightResolve = function (F, a, b) { if (!a.move.road || !b.def.end || b.def.last) return fr0(F, a, b); b.def.end = false; let r; try { r = fr0(F, a, b); } finally { b.def.end = true; } if (nobSafe(b)) nobWholeBroke(F, a, b); return r; };
-  // once, at a quarter; and nothing finishes him before it
+  // once, at a quarter; and nothing takes him under that before it (n4Floor, nobody4e-moves.js)
   const due = (F, B) => !!B && !!KITS[B.kind].four && !B.mem.road && !B.down && B.hp <= B.hpMax * N4_ROAD.at;
   const ai0 = KITS.nobody4.ai; KITS.nobody4.ai = (F, u) => { const m = u.mem; if (due(F, u)) { m.mine = m.ans = m.all = null; return 'nobWhole'; } if (F.nobLanded) { m.mine = m.ans = m.all = null; const L = N4_LAND.filter(k => k !== m.prev); return (m.prev = L[Math.floor(nobRoll(F, 131) * L.length)]); } return ai0(F, u); };
-  const fd0 = fightDamage; fightDamage = function (from, to) { const r = fd0.apply(this, arguments); return to && to.side === 'enemy' && KITS[to.kind].four && !to.mem.road ? Math.min(r, Math.max(0, to.hp - 1)) : r; };
   const fe0 = fightEndAction; fightEndAction = function (F) {
     const a = F.act, r = fe0(F), B = nobOf(F); if (!B || !KITS[B.kind].four || F.over) return r; if (a && a.id === 'nobWhole' && a.actor === B) { F.nobLanded = true; B.mem.mine = B.mem.ans = null; if (F.rally) { F.rally.n = 0; F.rally.calm = 0; F.rally.on = false; } }
     if (F.nobLanded) { B.mem.ans = B.mem.mine = null; return r; } if (due(F, B)) B.next = F.now; return r;

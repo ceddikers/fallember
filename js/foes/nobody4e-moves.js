@@ -25,8 +25,12 @@ function nobLastPlan(F, a) {
     tail: [[1.5, 'lsSet', 0], [1.8, 'lsUp2', 0.24], [2.2, 'lsUp2', 0], [2.44, 'n3Stand', 0.2], [2.6, 'n4Fly', 0.14], [3.1, 'n4Fly', 0], [3.26, 'n3Land', 0.12], [3.6, 'idle', 0.28]], end: 3.65 }, N4_OFF);
   const due = (F, B) => !!B && !!KITS[B.kind].four && !!B.mem.road && !!F.nobLanded && !B.mem.cut && !B.down && B.hp <= B.hpMax * N4_LAST.at;
   const ai0 = KITS.nobody4.ai; KITS.nobody4.ai = (F, u) => { if (due(F, u)) { u.mem.mine = u.mem.ans = u.mem.all = null; return 'nobLast'; } return ai0(F, u); };
-  // (nothing finishes him before it, and as soon as he is low enough it is his turn)
-  const fd0 = fightDamage; fightDamage = function (from, to) { const r = fd0.apply(this, arguments); return to && to.side === 'enemy' && KITS[to.kind].four && to.mem.road && !to.mem.cut ? Math.min(r, Math.max(0, to.hp - 1)) : r; };
+  // How far down he can go, whatever it is that hits him (minHp, js/engine.js): a quarter until The Whole Road, a tenth until this. Until 2026-12-23 it was only fightDamage that
+  // held him up, so everybody striking back at the end of the road went straight past it and he was dead with this never seen. While the road goes on, a little more than a
+  // tenth, so the two never come one straight after the other. Once this has started nothing holds him up: stop all of it, and that can be the end of him
+  const n4Floor = (F, u) => { const m = u.mem, k = !m.road ? N4_ROAD.at : m.cut ? 0 : F.nobLanded ? N4_LAST.at : N4_LAST.at + 0.07; return k ? Math.ceil(u.hpMax * k) - (k === N4_LAST.at + 0.07 ? 0 : 1) : 0; };
+  const fh0 = fightHurt; fightHurt = function (F, u) { if (u && u.side === 'enemy' && KITS[u.kind].four) u.minHp = Math.min(u.hp, n4Floor(F, u)); return fh0.apply(this, arguments); };
+  // (and as soon as he is low enough it is his turn)
   const fe0 = fightEndAction; fightEndAction = function (F) { const r = fe0(F), B = nobOf(F); if (B && !F.over && due(F, B)) B.next = F.now; return r; };
   // a cut that never touched you: the last one is that much weaker
   const fr0 = fightResolve; fightResolve = function (F, a, b) {

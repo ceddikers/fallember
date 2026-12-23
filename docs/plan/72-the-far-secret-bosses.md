@@ -659,19 +659,22 @@ What can be mixed: any coat, hair or prop from one can go on another.
 ## 7. Order to build
 Each step ends with films or something to play, and waits for you.
 
-**Where it is (2026-12-23): the Juggler is finished (steps 1 to 7). The Climber has steps 1 to 3.**
+**Where it is (2026-12-23): the Juggler is finished (steps 1 to 7). The Climber has steps 1 to 5.**
 
 **The Climber,** from look B, the Kid:
 
 - **Play it:** open `tools/playroad.html?fight=climber&lv=23&act=6` in Chrome. It's only the fight. They aren't on the road yet
 - **Built:** Focus and the two blocks on a panel under their name, sinking and getting stuck, Walk-In, Strap, Shoulder Check, Leapfrog, Carry Me, Tea Break, how
   they're found (eating on the pack) and how they leave (the ember carries them off, waving)
-- **Next:** Bottle Bomb and Drink Up, the three cards you pick from at 66% and 33%, the pack coming off, The Short Way Up, then the meeting, song and rewards
-- **Where:** rules and timing in `js/foes/climber-moves.js`, the body and the pack in `climber.js`, movement and effects in `climber-fx.js`.
+- **Built since:** Bottle Bomb, Drink Up, all twelve cards and the screen you pick them on, the pack coming off and standing as a target, Light Feet, Round the Houses,
+  Over and Under, Back in a Minute, getting back up once with the feather
+- **Next:** The Short Way Up, then the meeting, song and rewards
+- **Where:** rules and timing in `js/foes/climber-moves.js`, the body and the pack in `climber.js`, movement and effects in `climber-fx.js`. The second half: `climber2-moves.js` and `climber2-fx.js`.
   `node tools/climbercheck.js` plays it out. One move at a time in films: `fight=climberStrap`, `climberLeap` and so on, `climberSunk` to see them get stuck
-- **Numbers so far, for level 23:** 50000 health, 210 strength. Ash alone at 60, 80 and 95% timing: 0, 14 and 16 wins of 16. With a full party: 1 of 12, 15 of 16, 12 of 12.
-  Harder than planned for a weak player and easier for a good one. They get their final numbers once the second half of the fight exists
-- **Changed from the plan:** Walk-In gives them 1 Focus. Without it a good player starved them so badly that Strap and Carry Me almost never came. All first hits
+- **Numbers so far, for level 23:** 50000 health, 190 strength. 60 fights each at 60, 70, 80 and 95% timing. Full party: 4, 29, 48 and 60 wins. Ash alone: 6, 23, 50 and 60.
+  About five minutes with a party, a minute and a half alone. One in four at 60% and six in ten at 80% can't both be had: anything that takes 80% down takes 60% to nothing
+  (docs/changelog.md found the same for other bosses). They get their final numbers after the ultimate
+- **Changed from the plan:** Walk-In and Light Feet give them 1 Focus. Without it a good player starved them so badly that Strap and Carry Me almost never came. All first hits
   come about 0.4 seconds later than the tables say, so the walk up has time to look like one
 
 **The Juggler:**

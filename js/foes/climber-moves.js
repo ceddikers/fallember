@@ -113,7 +113,7 @@ KITS.climber = { pickY: 34, topBar: true, name: 'The Climber', art: 'climber', b
     if (b.def.sink && !clean && !dodged && !b.sidestep) clSinkHero(F, t);
     if (b.def.lands) a.clLands = true;
   } };
-KITS.clpack = { name: 'The Pack', art: 'clpack', pickY: 30, hp: 3000, stats: { str: 0, mag: 0, def: 20, res: 20, spd: 10, eva: 0 }, stagger: 0, passive: true, weak: [], resist: [], barCol: '#d8a468', immune: ['sleep', 'frozen', 'confused', 'doom', 'stun', 'poison', 'burn', 'bleed', 'slow', 'weak', 'blind', 'silence', 'vuln', 'chill', 'paralyze'], moves: [], ai: () => null };          // (hidden until it comes off them: climber2-moves.js)
+KITS.clpack = { name: 'The Pack', art: 'clpack', thing: true, pickY: 30, hp: 3000, stats: { str: 0, mag: 0, def: 20, res: 20, spd: 10, eva: 0 }, stagger: 0, passive: true, weak: [], resist: [], barCol: '#d8a468', immune: ['sleep', 'frozen', 'confused', 'doom', 'stun', 'poison', 'burn', 'bleed', 'slow', 'weak', 'blind', 'silence', 'vuln', 'chill', 'paralyze'], moves: [], ai: () => null };          // (hidden until it comes off them: climber2-moves.js)
 FIGHTS.climber = { name: 'The Climber', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'climber', x: 462, y: FIGHT_Y }, { kind: 'clpack', x: 462, y: FIGHT_Y }] };
 if (typeof withParty === 'function') FIGHTS.climberAct = withParty(FIGHTS.climber, [{ kind: 'mage' }, { kind: 'duelist' }], [{ kind: 'archer' }, { kind: 'healer' }]);
 for (const id of ['clWalk', 'clStrap', 'clBack', 'clLeap', 'clCarry', 'clTea']) FIGHTS['climber' + id.slice(2)] = Object.assign({}, FIGHTS.climber, { clTry: id, clF: 6 });          // (test fights: one move only)

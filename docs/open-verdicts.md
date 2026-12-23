@@ -13,7 +13,7 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 - Area 4, the four decisions (docs/plan/71-area-4.md, section 13): a drained sea with a harbour town; the giant as a harbour worker pulling people up by hand; his sister solid and along for the whole area; the ending, where they jump and she goes up past him.
 - **The Juggler's fight** (`tools/playroad.html?fight=juggler&lv=25&act=6`): is catching things fun? Can you tell the eight objects apart, and how each one falls? Is it hard enough? Does look B move well? (docs/changelog.md, juggler)
 - **The Juggler's meeting, lesson, songs and rewards** (`tools/playroad.html?event=juggler`): does the scene work? Is the lesson too easy? Is the Red Ball worth stopping for? (docs/changelog.md, juggler-tonight-only)
-- **The Climber's fight so far** (`tools/playroad.html?fight=climber&lv=23&act=6`): is the pack fun to fight around? Do you see why an attack went into it? Half the fight isn't built yet. (docs/changelog.md, climber)
+- **The Climber's fight so far** (`tools/playroad.html?fight=climber&lv=23&act=6`): is the pack fun to fight around? Do you see why an attack went into it? Is picking their card fun? When the pack comes off, is it too fast to follow? Everything but their ultimate, meeting, song and rewards is built. (docs/changelog.md, climber)
 - The looks: I took B, B and B from "go build more". The Climber's and the Tailor's can still change, since neither is started (docs/look/foes/area4/).
 - Is the Tailor the one who cut the sky? (docs/plan/72-the-far-secret-bosses.md, section 4)
 - Their movesets (plan 72, sections 2 to 4), and their voices.

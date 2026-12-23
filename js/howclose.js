@@ -11,7 +11,7 @@ const HowClose = {
   get(F) {
     if (!F || F.over !== 'lost' || F.nobFake) return null; if (this.F === F) return this.P;
     this.F = F; this.P = null; this.hit = false; this.took = 0; const yard = typeof YardBoss !== 'undefined' && !!YardBoss.on, run = !!Run.s && !!App.runKind && App.runKind !== 'lesson' && !yard; if (!run && !yard) return null;
-    const E = F.units.filter(u => u.side === 'enemy' && KITS[u.kind]), rank = u => foeRank(u.kind, App.yardKind || App.runKind || ''), top = Math.max(0, ...E.map(rank)), L = top ? E.filter(u => rank(u) === top) : E, up = L.filter(u => u.hp > 0); if (!up.length) return null;
+    const E = F.units.filter(u => u.side === 'enemy' && KITS[u.kind] && !KITS[u.kind].thing), rank = u => foeRank(u.kind, App.yardKind || App.runKind || ''), top = Math.max(0, ...E.map(rank)), L = top ? E.filter(u => rank(u) === top) : E, up = L.filter(u => u.hp > 0); if (!up.length) return null;
     const all = L.reduce((s, u) => s + u.hpMax, 0), share = L.reduce((s, u) => s + this.left(u) * u.hpMax, 0) / all, pct = Math.max(1, Math.round(share * 100)), id = sameFoe(up[0].kind), S = Bank.story, H = F.stats && F.stats.hurtBy;
     const P = this.P = { k: up[0].kind, name: up.length === 1 ? KITS[up[0].kind].name : up.length + ' of ' + L.length + ' still standing', share, pct, top, was: 0, best: false, hurt: H && MOVES[H[0]] && F.stats.hurt > 0 ? [MOVES[H[0]].name, F.stats.hurt] : null };
     if (top && S) {
@@ -55,6 +55,6 @@ const HowClose = {
 };
 { const af = Run.afterFight; Run.afterFight = function (F, kind) { const P = HowClose.get(F); if (P && this.s) this.s.fellTo = HowClose.line(P); if (F.over === 'won' && kind === 'boss' && Bank.story) Bank.story.lostRow = 0; return af.apply(this, arguments); }; }
 Object.assign(SOUNDS, {
-  closeTick(S, t, v) { S.tone(t, { f: 150 + 190 * (v || 0), dur: 0.05, gain: 0.05, type: 'triangle' }); },
+  closeTick(S, t, v) { S.tone(t, 0.05, { f0: 150 + 190 * (v || 0), gain: 0.05, type: 'triangle' }); },
   closeEnd(S, t, best) { S.thump(t, { f0: 130, f1: 52, dur: 0.2, gain: 0.22 }); if (best) [0, 5, 9].forEach((n, i) => S.pluck(t + 0.08 + i * 0.07, { f: sfxNote(494, n), gain: 0.05, dur: 0.6 })); },
 });

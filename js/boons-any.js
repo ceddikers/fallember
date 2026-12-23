@@ -9,13 +9,13 @@
 // after is beside it). Only Lucky Charm is a stat. What they do is in js/engine.js (FIGHT_MODS, by name), their effects below.
 const ANY_CHANCE = 0.35;
 const ANY_BOONS = {
-  luckyCharm: { tier: 1, name: 'Lucky Charm',     text: '+10% chance of a critical hit.', stat: { crit: 10 } },          // Darkest Dungeon's crit trinkets
+  luckyCharm: { tier: 1, name: 'Lucky Charm',     text: '+15% chance of a critical hit.', stat: { crit: 15 } },          // Darkest Dungeon's crit trinkets
   headStart:  { tier: 1, name: 'Head Start',      text: 'Their first turn in each fight comes half a turn sooner.', mod: { firstSoon: 0.5 } },          // FFX's First Strike
   payback:    { tier: 1, name: 'Payback',         text: 'After an enemy hurts them, their next attack deals 30% more.', mod: { payback: 0.3 } },          // Hades' Bad Blood, revenge boons
   pennyPinch: { tier: 1, name: 'Penny Pincher',   text: 'Every third skill they use gives back the Focus it cost.', mod: { thrifty: 3 } },          // Slay the Spire's Ink Bottle, a count
   phoenix:    { tier: 1, name: 'Phoenix Feather', text: 'Once per fight, when someone else would be knocked out, they get back up with 25% HP.', mod: { phoenix: 0.25 } },          // FFX's Auto-Phoenix
   tightSpot:  { tier: 1, name: 'Tight Spot',      text: 'The first time they drop below half HP in a fight, they get Protect and Shell for 2 turns.', mod: { tightSpot: 2 } },          // FFX's SOS Protect and SOS Shell
-  jumpSpark:  { tier: 1, name: 'Jumping Spark',   text: 'Every 4th hit they land, a spark jumps to another enemy for 30% of the damage.', mod: { jumpSpark: 4 } },          // Risk of Rain's Ukulele
+  jumpSpark:  { tier: 1, name: 'Jumping Spark',   text: 'Every 4th hit they land, a spark jumps to another enemy for 50% of the damage (the same one, if it\'s alone).', mod: { jumpSpark: 4 } },          // Risk of Rain's Ukulele
   oilFlask:   { tier: 1, name: 'Oil Flask',       text: 'When they knock out an enemy, every other enemy gets Burn.', mod: { oilKill: 1 } },          // Risk of Rain's Gasoline
   marbles:    { tier: 1, name: 'Bag of Marbles',  text: 'At the start of each fight, a random enemy is Vulnerable for 2 turns.', mod: { startVuln: 2 } },          // Slay the Spire's Bag of Marbles
   rustyNail:  { tier: 1, name: 'Rusty Nail',      text: 'Their clean hits poison the enemy for 2 turns, if it isn\'t poisoned already.', mod: { poisonClean: 2 } },          // Slay the Spire's Snecko Skull, Risk of Rain's Tri-Tip Dagger
@@ -24,7 +24,7 @@ const ANY_BOONS = {
   mercyKnife: { tier: 1, name: 'Mercy Knife',     text: 'A critical hit that leaves an enemy below 20% HP finishes it off. Not on bosses.', mod: { mercyCrit: 0.2 } },          // Darkest Dungeon 2's Murder Weapon
   untouched:  { tier: 1, name: 'Untouched',       text: 'Each turn in a row they take no damage, their hits deal 6% more, up to 24%. Getting hurt starts it over.', mod: { calmMul: 0.06 } },          // Balatro's Ride the Bus
   copyStep:   { tier: 1, name: 'Copy Step',       text: 'A clean dodge leaves a copy of them behind. It takes the next hit for them, as a clean dodge. One copy per enemy attack.', mod: { copyStep: 1 } },          // Hades' perfect-dash boons
-  afterglow:  { tier: 1, name: 'Afterglow',       text: 'When they use their ultimate, the whole party heals 10% of max HP.', mod: { ultHeal: 0.1 } },          // FF's limit breaks that heal
+  afterglow:  { tier: 1, name: 'Afterglow',       text: 'When they use their ultimate, the whole party heals 20% of max HP.', mod: { ultHeal: 0.2 } },          // FF's limit breaks that heal
 };
 // (2026-12-15) the rest of the boon study's highlights (docs/reference/boon-study.md, part 3). The user: "yeah now go make the rest of
 // them too". Some take a new name here: the study's were other games' names or ones Fallember already uses
@@ -38,8 +38,8 @@ Object.assign(ANY_BOONS, {
   stickyCharge:{ tier: 1, name: 'Sticky Charge',   text: 'A clean hit sticks a charge on the enemy. It goes off when the enemy\'s next turn starts, for 60% of that hit.', mod: { sticky: 0.6 } },          // Risk of Rain's Sticky Bomb
   longCurse:   { tier: 1, name: 'Long Curse',      text: 'Bad effects they put on enemies last 1 turn longer.', mod: { fxLonger: 1 } },          // Noita
   aftershock:  { tier: 1, name: 'Aftershock',      text: 'Their first clean hit on an enemy starts an aftershock. Two of its turns later, the enemy takes half of all the damage it took since then, all at once.', mod: { aftershock: 0.5 } },          // Hades' Doom
-  spareChange: { tier: 1, name: 'Spare Change',    text: 'When they knock out an enemy, the damage past its last HP turns into gold: 1 for every 40, up to 15 a fight.', mod: { overGold: 1 } },          // Balatro
-  blueprint:   { tier: 1, name: 'Blueprint',       text: 'Pick a fighter, then copy for them a general boon someone else has.' },          // Balatro's Blueprint
+  spareChange: { tier: 1, name: 'Spare Change',    text: 'When they knock out an enemy, the damage past its last HP turns into gold: 1 for every 25, up to 25 a fight.', mod: { overGold: 1 } },          // Balatro
+  blueprint:   { tier: 1, name: 'Blueprint',       text: 'Pick a fighter, then give them a copy of a boon you picked for someone else.' },          // Balatro's Blueprint
 });
 for (const id in ANY_BOONS) BOONS[id] = Object.assign({ any: true, set: true }, ANY_BOONS[id]);
 // and four for the whole party: they change the run more than the fight. Three are run-changers (js/boons37.js),
@@ -47,20 +47,20 @@ for (const id in ANY_BOONS) BOONS[id] = Object.assign({ any: true, set: true }, 
 const ANY_PARTY = {
   openHand:    { party: true, tier: 3, change: true, set: true, name: 'Open Hand',    text: 'Every boon pick after a fight shows one more choice.' },          // Hades' Exclusive Access
   emptyBowl:   { party: true, tier: 1, set: true, name: 'Empty Bowl',   text: 'Taking nothing after a fight heals everyone 10% of max HP.' },          // Slay the Spire's Singing Bowl
-  twinBond:    { party: true, tier: 3, change: true, set: true, name: 'Twin Bond',    text: 'When two fighters hold the same general boon, it gets stronger for both.' },          // Hades' Duo boons
+  twinBond:    { party: true, tier: 3, change: true, set: true, name: 'Twin Bond',    text: 'When two fighters hold the same boon, it gets stronger for both. Works on boons where you pick who.' },          // Hades' Duo boons
   darkBargain: { party: true, tier: 3, change: true, set: true, name: 'Dark Bargain', text: 'For the next 2 fights, everyone takes 25% more damage. After that, everyone deals 20% more damage for the rest of the run.' },          // Hades' Chaos
 };
 for (const id in ANY_PARTY) BOONS[id] = ANY_PARTY[id];
 // Twin Bond: what each general boon gains when two fighters hold it (mods add up: a count that goes down comes sooner)
 const ANY_TWIN = {
-  luckyCharm: { stat: { crit: 5 }, text: '+5% more.' }, headStart: { mod: { firstSoon: 0.25 }, text: 'three quarters of a turn sooner.' },
+  luckyCharm: { stat: { crit: 10 }, text: '+10% more.' }, headStart: { mod: { firstSoon: 0.25 }, text: 'three quarters of a turn sooner.' },
   payback: { mod: { payback: 0.15 }, text: '45% more.' }, pennyPinch: { mod: { thrifty: -1 }, text: 'every 2nd skill.' },
   phoenix: { mod: { phoenix: 0.15 }, text: 'up with 40% HP.' }, tightSpot: { mod: { tightSpot: 1 }, text: 'for 3 turns.' },
   jumpSpark: { mod: { jumpSpark: -1 }, text: 'every 3rd hit.' }, oilFlask: { mod: { oilKill: 1 }, text: '2 Burn each.' },
   marbles: { mod: { startVuln: 1 }, text: 'for 3 turns.' }, rustyNail: { mod: { poisonClean: 1 }, text: 'for 3 turns.' },
   wakeUp: { mod: { wakeFocus: 1 }, text: '3 Focus.' }, slowFuse: { mod: { fuseTurn: -1 }, text: 'on their 3rd turn.' },
   mercyKnife: { mod: { mercyCrit: 0.05 }, text: 'below 25% HP.' }, untouched: { mod: { calmMul: 0.02 }, text: '8% a turn, up to 32%.' },
-  afterglow: { mod: { ultHeal: 0.05 }, text: 'heals 15%.' }, grandFinish: { mod: { grandFinish: 0.15 }, text: '45% of its damage.' },
+  afterglow: { mod: { ultHeal: 0.1 }, text: 'heals 30%.' }, grandFinish: { mod: { grandFinish: 0.15 }, text: '45% of its damage.' },
   tagOut: { mod: { tagHeal: 0.1 }, text: 'heals 25%.' }, glare: { mod: { glare: 1 }, text: 'for 3 turns.' },
   finalAct: { mod: { finalAct: 0.5 }, text: '50% harder.' }, copycat: { mod: { copyCounter: 0.25 }, text: '75% of it.' },
   stickyCharge: { mod: { sticky: 0.3 }, text: '90% of that hit.' }, aftershock: { mod: { aftershock: 0.25 }, text: '75% of it.' },
@@ -73,7 +73,9 @@ for (const id in ANY_TWIN) { const base = BOONS[id].text; Object.defineProperty(
 // ---------------------------------------------------------------- the run
 // everyone who has joined (the field and the bench)
 const anyWho = s => ['hero'].concat((s.party || []).map(p => p.kind));
-const anyFree = (s, id) => anyWho(s).filter(k => !s.boons.includes(id + '@' + k));
+// (2026-12-23: and not one whose own gear already does just this, which a second time does nothing: Dancer's Bells and Copy Step)
+const anyWorn = (s, id, k) => { const m = (ANY_BOONS[id] || {}).mod || {}, x = m.copyStep ? 'copyStep' : m.oneMore ? 'oneMore' : null, L = k === 'hero' ? s.gear : ((s.party || []).find(p => p.kind === k) || {}).gear; return !!x && (L || []).some(p => GEAR[p.id] && GEAR[p.id].fx && GEAR[p.id].fx[x]); };
+const anyFree = (s, id) => anyWho(s).filter(k => !s.boons.includes(id + '@' + k) && !anyWorn(s, id, k));
 {
   // the party's card after a fight: sometimes one of these (one that someone can still take). Not in an elite's or a
   // treasure's rare pick, and never in place of a pair move that is ready
@@ -123,17 +125,17 @@ const anyFree = (s, id) => anyWho(s).filter(k => !s.boons.includes(id + '@' + k)
   // Spare Change: the gold of a fight won, added with the rest of the spoils
   const af = Run.afterFight;
   Run.afterFight = function (F, kind) {
-    const r = af.apply(this, arguments), s = this.s, g = F && F.over === 'won' && F.overGold ? Math.min(15, Math.floor(F.overGold / 40)) : 0;
+    const r = af.apply(this, arguments), s = this.s, g = F && F.over === 'won' && F.overGold ? Math.min(25, Math.floor(F.overGold / 25)) : 0;
     if (g && s && !s.result) { s.gold += g; if (typeof RunUI !== 'undefined' && RunUI.mode === 'reward' && RunUI.reward) RunUI.reward.gold = (RunUI.reward.gold || 0) + g; }
     return r;
   };
   // Empty Bowl: "Take nothing" heals the party
   const rw = RunUI.rows;
   RunUI.rows = function () {
-    const R = rw.apply(this, arguments), s = Run.s;
+    const R = rw.apply(this, arguments), s = Run.s, R0 = this.reward;
     if (this.mode === 'reward' && s && s.boons.includes('emptyBowl') && !this.reward.whoFor && !this.reward.copyFor) {
       const i = R.findIndex(r => r.label === 'Take nothing');
-      if (i >= 0) { const a0 = R[i].act; R[i] = Object.assign({}, R[i], { sub: 'Everyone heals 10%', act: () => { for (const p of runParty(s)) if (p.hp > 0) p.set(Math.min(p.hpMax, p.hp + Math.ceil(p.hpMax * 0.1))); Sfx.play('mend'); a0(); } }); }
+      if (i >= 0) { const a0 = R[i].act; R[i] = Object.assign({}, R[i], { sub: 'Everyone heals 10%', act: () => { R0.sure = true; for (const p of runParty(s)) if (p.hp > 0) p.set(Math.min(p.hpMax, p.hp + Math.ceil(p.hpMax * 0.1))); Sfx.play('mend'); a0(); } }); }
     }
     return R;
   };
@@ -146,9 +148,10 @@ function anyRows(UI) {
   if (R.copyFor) { const k = R.copyFor; return bpCands(s, k).map(id => ({ boon: id + '@' + k, act: () => { R.copyFor = R.whoFor = null; R.taken(id + '@' + k); } })).concat([back(() => { R.copyFor = null; })]); }
   const id = R.whoFor, bp = id === 'blueprint';
   return anyWho(s).map((k, i) => {
-    const has = !bp && s.boons.includes(id + '@' + k), nc = bp ? bpCands(s, k).length : 0, ok = bp ? nc > 0 : !has;
-    return { label: KITS[k].name, face: k, ok, sub: bp ? (nc ? `Can copy ${nc} boon${nc > 1 ? 's' : ''}` : 'Nothing to copy') : has ? 'Has it already' : anySub(s, id, k, P[i]),
-      act: () => { if (!ok) return UI.no(bp ? 'Nothing to copy' : 'Has it already'); if (bp) { R.copyFor = k; UI.sel = 0; Sfx.play('ui'); return; } R.whoFor = null; R.taken(id + '@' + k); } };
+    const worn = !bp && anyWorn(s, id, k), has = worn || !bp && s.boons.includes(id + '@' + k), nc = bp ? bpCands(s, k).length : 0, ok = bp ? nc > 0 : !has;
+    const holds = s.boons.filter((e, j) => (boonWho(e) === k || BOONS[boonId(e)] && BOONS[boonId(e)].who === k) && s.boons.indexOf(e) === j);
+    return { label: KITS[k].name, face: k, ok, holds, sub: bp ? (nc ? `Can copy ${nc} boon${nc > 1 ? 's' : ''}` : 'Nothing to copy') : worn ? 'Their gear does this already' : has ? 'Has it already' : [anySub(s, id, k, P[i]), typeof BoonFit !== 'undefined' ? BoonFit.sub(id, k, holds) : ''].filter(Boolean).join('   '),
+      act: () => { if (!ok) return UI.no(bp ? 'Nothing to copy' : worn ? 'Their gear does this already' : 'Has it already'); if (bp) { R.copyFor = k; UI.sel = 0; Sfx.play('ui'); return; } R.whoFor = null; R.taken(id + '@' + k); } };
   }).concat([back(() => { R.whoFor = null; })]);
 }
 
@@ -156,9 +159,9 @@ function anyRows(UI) {
 const ANY_STAT = { str: 'STR', mag: 'MAG', def: 'DEF', res: 'RES', spd: 'SPD', crit: 'CRIT' };
 function anySub(s, id, k, P) {
   const B = ANY_BOONS[id], st = k === 'hero' ? Run.stats() : Run.statsOf(k), pc = x => (x === 'crit' ? '%' : '');
-  if (!B) return `${P.hp} / ${P.hpMax} HP`;
+  if (!B) return '';
   if (B.stat) return Object.keys(B.stat).map(x => `${ANY_STAT[x]} ${st[x] || 0}${pc(x)} > ${(st[x] || 0) + B.stat[x]}${pc(x)}`).join('   ');
-  return `${P.hp} / ${P.hpMax} HP`;
+  return '';          // (2026-12-23: their HP stood here, and stands at the left already)
 }
 
 // ---------------------------------------------------------------- their pictures (js/boonicons.js: 15 x 15, a letter a material)
@@ -251,8 +254,8 @@ function anyEnemyHurt(F, u, dmg) {
   // who knocked it out: the one acting, or the hero it attacked (a counter)
   const X = F.act && F.act.actor, A = X && (X.side === 'hero' ? X : X === u && F.act.target && F.act.target.side === 'hero' ? F.act.target : null);
   if (u.hp > 0 && dmg > u.hp && !u.minHp && A && modsOf(F, A).overGold) {
-    const g0 = Math.min(15, Math.floor((F.overGold || 0) / 40)); F.overGold = (F.overGold || 0) + dmg - u.hp;
-    const n = Math.min(15, Math.floor(F.overGold / 40)) - g0;          // what this one adds to the fight's gold (it never passes 15)
+    const g0 = Math.min(25, Math.floor((F.overGold || 0) / 25)); F.overGold = (F.overGold || 0) + dmg - u.hp;
+    const n = Math.min(25, Math.floor(F.overGold / 25)) - g0;          // what this one adds to the fight's gold (it never passes 25)
     (F.sigQ = F.sigQ || []).push({ id: 'anyGold', unit: u, from: A, n }); fightBoon(F, A, 'overGold');
   }
 }

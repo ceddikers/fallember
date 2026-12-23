@@ -558,9 +558,16 @@ FX_KINDS.rvBlade = function (q, e, u, dt, t) {
   // (v0.89.1, plan 43, sheet C10 row 1) charged, a gold glow stands round the whole blade, wider the more it holds, and
   // the edge runs white-hot from the guard out
   if (k > 0.4) {
-    const g = Math.min(1, (k - 0.4) / 1.4), R = Math.round(2 + 4 * g);
-    q.save(); q.globalCompositeOperation = 'lighter'; q.globalAlpha = Math.round((0.06 + 0.1 * g) * 16) / 16; q.fillStyle = RV_EL[2];
-    for (let s = 0.06; s <= 1.001; s += 0.07) { const P = at(s); q.fillRect(Math.round(P[0]) - R, Math.round(P[1]) - R, R * 2 + 1, R * 2 + 1); }
+    // (2026-12-23) each pixel of it lit once, by how far it is from the edge, thinning to the point: it was a row of see-through squares laid
+    // over each other, which added up to a solid yellow brick over the sword and whoever it was in
+    const g = Math.min(1, (k - 0.4) / 1.4), R = 2.2 + 3 * g, lx = bx - ax, ly = by - ay, l2 = lx * lx + ly * ly || 1, x0 = Math.floor(Math.min(ax, bx) - R), x1 = Math.ceil(Math.max(ax, bx) + R), y1 = Math.ceil(Math.max(ay, by) + R);
+    q.save(); q.globalCompositeOperation = 'lighter'; q.fillStyle = RV_EL[2];
+    for (let y = Math.floor(Math.min(ay, by) - R); y <= y1; y++) for (let x = x0, run = 0, was = 0; x <= x1 + 1; x++) {
+      const s = clamp(((x - ax) * lx + (y - ay) * ly) / l2, 0.04, 1), d = Math.hypot(x - ax - lx * s, y - ay - ly * s) / (R * (1 - 0.55 * s * s)), lv = x > x1 || d > 1 ? 0 : d > 0.62 ? 1 : d > 0.3 ? 2 : 3;
+      if (lv === was) { run++; continue; }
+      if (was) { q.globalAlpha = (0.05 + 0.08 * g) * was; q.fillRect(x - run, y, run, 1); }
+      was = lv; run = 1;
+    }
     q.restore();
   }
   rvGlowLine(q, A[0], A[1], Bp[0], Bp[1], sheath, RV_EL[3], RV_EL[2]);

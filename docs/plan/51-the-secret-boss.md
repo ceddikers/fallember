@@ -519,3 +519,7 @@ This is the biggest boss so far, about the size of the Collector (plan 45). Step
 - **Mine could be too hard for an ordinary player.** With only a pacing boss and this rule, the auto-battle at 40% timing still wins but takes 14 minutes
   (4 minutes at 80%). So his health in form 1 has to come down once his real moves are in, or weak timing turns into a very long fight.
 - **Interest punishes a party with few moves.** Check it with the smallest set of skills a player could have in area 3.
+
+## The update of 2026-12-23
+
+A last ultimate for form 4 (The Last Cut), a payoff for the rally, marks of his own for his hits in forms 1 to 3, and his last form harder. What was built and measured: docs/changelog.md, "The ??? update".

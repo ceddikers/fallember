@@ -54,6 +54,7 @@ function nobGoes(a, T) {
 // up in the air for D seconds, from h0 to h1, at gravity G: how high after s
 const nobArc = (s, D, h0, h1, G) => h0 + (h1 - h0) * s / D + 0.5 * G * s * (D - s);
 // whoever he is kicking: x (px from where they stand), up, roll, pose
+let nobAnyToss = null;
 function nobTossOf(a, T, u) {
   if (!a || a.id !== 'nobStroll' || a.target !== u) return null; const d = View.dirOf(a.actor), B = {}; for (const b of a.blows) B[b.def.k] = b; const on = k => B[k] && B[k].nobT != null && T >= B[k].nobT;
   const free = T => {
@@ -88,7 +89,7 @@ const NOB_WAY = {
   },
 };
 // how high the road threw everybody (One Leg), at T
-const nobLegUp = (S, T) => Math.max(0, nobArc(clamp(T - S.L, 0, 2.05), 2.05, 0, 0, 190));
+const nobLegUp = (S, T) => Math.max(0, nobArc(clamp(T - S.L, 0, 2.05), 2.05, 0, 0, 120));          // (2026-12-23: 190 threw whoever stands at the back up behind the turn order, and the kick up there was out of sight)
 function nobWhere(a, T) {
   const M = NOB_WAY[a.id]; if (!M || T < a.t0 || !(a.st || a.leg || a.hf || a.dr || a.nb)) return null; if (!a.done || a.dr || a.nb && a.nb.own || T <= a.lastL) return M(a, T);
   const E = M(a, a.lastL), s = T - a.lastL - (a.nb && a.nb.wait && !a.nobBrk ? a.nb.wait : 0), d = View.dirOf(a.actor), H = a.actor, B = !!a.nobBrk, off = B ? 46 : E.up ? 30 : 0, D = B ? 0.3 : 0.34, S = { x: E.x - d * off, y: E.y }, k = clamp(s / D, 0, 1), h = B ? smooth(clamp((s - 0.92) / 0.4, 0, 1)) : clamp((s - 0.85) / 2.0, 0, 1);
@@ -124,6 +125,7 @@ function nobRock(q, x, y, n, sz) { const A = NOB_ROCK[sz ? 1 : 0], h = A.length,
     return o && (o.pose !== 'kneel' || typeof N3 !== 'undefined' && N3.is(a)) ? { x: c.x + o.x, y: c.y - o.up + (o.y == null ? 0 : o.y - a.target.y) } : c; };
   // (form 3's go by the clock the metal goes by, so whoever is on the end of it stays there)
   const nobAny = (a, t, u, L = 0) => (typeof N3 !== 'undefined' && N3.is(a) && a.blows.length ? NOB_TOSS[a.id](a, Math.max(L, View.dispTime(a, t)), u) : NOB_TOSS[a.id] ? ((a.st || a.leg || a.hf || a.fk || a.bt || a.dr || a.nb) && a.blows.length ? NOB_TOSS[a.id](a, t, u) : null) : nobTossOf(a, t, u));
+  nobAnyToss = nobAny;          // (where a fighter he is juggling is, whichever move it is: js/foes/nobody-hits.js asks)
   // (both are moved on from wherever the view has them already)
   const mine = (v, t) => { const a = act(); if (!a) return null; if (v.u === a.actor) { const W = nobWhere(a, View.dispTime(a, t)); if (W) return { x: Math.round(W.x + v.x - a.actor.x), y: Math.round(W.y), up: Math.round(W.up), flip: W.flip }; const g = nobGoes(a, View.dispTime(a, t)); return g ? { x: v.x + Math.round(View.dirOf(a.actor) * g), y: v.y, up: 0 } : null; } const o = nobAny(a, t, v.u); const q = o && (o.x || o.up || o.flip != null) ? { x: v.x + Math.round(o.x), y: o.y == null ? v.y : Math.round(o.y), up: Math.round(o.up), flip: o.flip } : null; return KITS[a.actor.kind].four ? soft(v, t, q) : q; };
   // (form 4: wherever a hit sends you, you are seen on the way there. Anything further than this in one picture is spread over two or three)

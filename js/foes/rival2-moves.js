@@ -42,7 +42,7 @@
 
 const RV2 = {
   hp: 12500, stats: { str: 78, mag: 36, def: 26, res: 20, spd: 32, eva: 0 }, stagger: 48,          // (2026-12-13, balance: 14000, 96, 40 were won 1 time in 7 at 60% timing, with ordinary gear)
-  partyHp: 2,             // (2026-12-10) the party may fight him together (js/rival2-story.js): then twice the health
+  partyHp: 2.6, partyStr: 1.5,          // (2026-12-10) the party may fight him together (js/rival2-story.js): then more health, and (2026-12-23) he hits harder: his duel's own numbers replaced the ones for a party, so he hit all of them as if he were alone with the hero
   remN: 3,                // the remembered skill: parried the first this many times
   emberDelay: 1.45,       // the ember's turns: a little less often than his own
   lieK: 0.3,              // from the first lie on, about one move in three is called as another
@@ -221,6 +221,7 @@ function rv2Init(F) {
     if (u.kind !== 'rival' || u.mem.rv2) continue;
     u.st = Object.assign({}, u.st, RV2.stats); u.spd = RV2.stats.spd;
     if (u.hp === u.hpMax) { const hp = Math.round(RV2.hp * (F.units.filter(q => q.side === 'hero').length > 1 ? RV2.partyHp : 1)); u.hpMax = hp; u.hp = hp; }
+    if (F.units.filter(q => q.side === 'hero').length > 1) { u.st.str = Math.round(u.st.str * RV2.partyStr); u.st.mag = Math.round(u.st.mag * RV2.partyStr); }
     u.stagMax = RV2.stagger;
     if (!F.stats.turns) u.next = (100 / u.spd) * 0.8;
     u.mem.rv2 = { rem: rv2Remembered(), remN: 0, remSaid: false, ember: { on: !!F.def.emberOn, next: F.def.emberOn ? (F.def.emberNext || 1.2) : Infinity, acting: false, out: false }, lies: 0 };

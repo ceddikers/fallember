@@ -522,7 +522,7 @@ ART.gleaner.actFx = function (V, a, t, due, dir) {
       a.glHeap = P.x + dir * 8;
     }
     if (due('roll', Tr) && a.blows.length) {
-      const stops = [[a.glHeap != null ? a.glHeap : av.x + dir * 30, Tr]].concat(a.blows.map(b => { const tv = V.of(b.tgt || a.target); return [tv ? tv.x - dir * 2 : av.x, b.L]; }));
+      const stops = [[a.glHeap != null ? a.glHeap : av.x + dir * 30, Tr, fy]].concat(a.blows.map(b => { const tv = V.of(b.tgt || a.target); return [tv ? tv.x - dir * 2 : av.x, b.L, tv ? tv.u.y + 1 : fy]; }));
       const end = a.blows[a.blows.length - 1].L;
       Fx.kind('glRoll', { stops, y: fy, dir, t0: Tr, life: end - Tr + 1.0, seed: 71 });
       Sfx.play('glRoll', Tr - t, { dur: end - Tr + 0.4 });
@@ -531,8 +531,8 @@ ART.gleaner.actFx = function (V, a, t, due, dir) {
       if (!live(i)) return;
       const tv = V.of(b.tgt || a.target);
       if (tv && due('sh' + i, b.L)) {
-        land(tv.x, fy - 3, b.L, 5, { dy: -1, sfx: 'glHitBurn' });
-        Fx.kind('glFlare', { x: tv.x, y: fy - 2, t0: b.L, life: 0.5, r: 4, w: 10, len: 12, I: 1, seed: 72 + i, wind: dir * 0.2 });
+        land(tv.x, tv.u.y - 2, b.L, 5, { dy: -1, sfx: 'glHitBurn' });
+        Fx.kind('glFlare', { x: tv.x, y: tv.u.y - 1, t0: b.L, life: 0.5, r: 4, w: 10, len: 12, I: 1, seed: 72 + i, wind: dir * 0.2 });
       }
     });
   }
@@ -745,8 +745,9 @@ if (A1FX.on) {
   // Spill's line: a low wave of coals tumbling over one another, one body of fire on its back, a burnt road behind it
   FX_KINDS.glRoll = (q, e, u, dt, t) => {
     const T = e.t0 + dt, Q = e.stops, last = Q[Q.length - 1], xAt = T => { if (T <= Q[0][1]) return Q[0][0]; for (let i = 1; i < Q.length; i++) if (T <= Q[i][1]) { const k = (T - Q[i - 1][1]) / (Q[i][1] - Q[i - 1][1]); return lerp(Q[i - 1][0], Q[i][0], 1 - (1 - k) * (1 - k)); } return last[0] + e.dir * 14 * easeOut(clamp((T - last[1]) / 0.5, 0, 1)); };
-    const x = xAt(T), die = clamp((T - last[1] - 0.25) / 0.6, 0, 1), y = e.y, n = Math.round(Math.abs(x - Q[0][0]));
-    for (let i = 0; i <= n; i++) { const px = Q[0][0] + e.dir * i, k = (n - i) / 90 + die * 0.7, w = (3 + 4 * A2FX.vn(px / 7, 1, e.seed)) * (1 - clamp(k - 0.5, 0, 0.5) * 1.6); if (k > 1.1 || w < 0.5) continue; const top = Math.round(y - w * 0.5), h = Math.max(1, Math.round(w)); q.globalAlpha = k > 0.8 ? 0.5 : 0.75; q.fillStyle = '#1c1210'; q.fillRect(Math.round(px), top, 1, h); const hot = 1 - k * 2.2 - (1 - A2FX.vn(px / 3, 4, e.seed)) * 0.5; if (hot > 0) { q.globalAlpha = 1; q.fillStyle = hot > 0.7 ? '#ffd070' : hot > 0.4 ? '#f47a1c' : '#b83208'; q.fillRect(Math.round(px), top + (h >> 1), 1, Math.max(1, Math.round(h * hot * 0.6))); } }
+    const yAt = x => { for (let i = 1; i < Q.length; i++) { const A = Q[i - 1], B = Q[i]; if ((x - A[0]) * (x - B[0]) <= 0 && A[0] !== B[0] && A[2] != null) return lerp(A[2], B[2], (x - A[0]) / (B[0] - A[0])); } return last[2] != null ? last[2] : e.y; };          // (2026-12-23: down the floor to each of them, not along its own line)
+    const x = xAt(T), die = clamp((T - last[1] - 0.25) / 0.6, 0, 1), y = yAt(x), n = Math.round(Math.abs(x - Q[0][0]));
+    for (let i = 0; i <= n; i++) { const px = Q[0][0] + e.dir * i, k = (n - i) / 90 + die * 0.7, w = (3 + 4 * A2FX.vn(px / 7, 1, e.seed)) * (1 - clamp(k - 0.5, 0, 0.5) * 1.6); if (k > 1.1 || w < 0.5) continue; const top = Math.round(yAt(px) - w * 0.5), h = Math.max(1, Math.round(w)); q.globalAlpha = k > 0.8 ? 0.5 : 0.75; q.fillStyle = '#1c1210'; q.fillRect(Math.round(px), top, 1, h); const hot = 1 - k * 2.2 - (1 - A2FX.vn(px / 3, 4, e.seed)) * 0.5; if (hot > 0) { q.globalAlpha = 1; q.fillStyle = hot > 0.7 ? '#ffd070' : hot > 0.4 ? '#f47a1c' : '#b83208'; q.fillRect(Math.round(px), top + (h >> 1), 1, Math.max(1, Math.round(h * hot * 0.6))); } }
     q.globalAlpha = 1; if (die >= 1) return; const S = [];
     for (let i = 0; i < 15; i++) { const z = j => hash2(i, j, e.seed), ph = (T * (1.6 + z(1)) + z(2)) % 1, cx = x - e.dir * (z(3) * 22 - 2) + e.dir * Math.cos(ph * TAU) * 3, cy = y + (z(4) - 0.5) * 5 - 2.4 - Math.max(0, Math.sin(ph * TAU)) * (5 - z(3) * 3) * (1 - die); S.push([cx, cy, z(4), z(5), ph]); }
     glBlaze(q, S.filter((s, i) => i < 9).map(s => [s[0], s[1] - 1, (1 - die) * (1 - Math.abs(s[0] - x) / 40)]), 6, 13, e.seed, t, -e.dir * 0.7); q.globalAlpha = 1;

@@ -197,7 +197,7 @@ const LM_POSES = {
 
 ART.moth = {
   rest: 'idle', facing: 'left', poses: LM_POSES, floats: true, mass: 0.6, stepSfx: 'lmFlap',
-  hitY: 76, hitX: 8, front: 10, tagUp: 40, face: { x: -16, y: -86 },
+  hitY: 76, hitX: 8, front: 10, tagUp: 40, face: { x: -6, y: -79, size: 32 },
   shoulder: p => ({ x: -4, y: -Math.round((p.hov + 2) * LM.k) }),
   beatAt: p => (p.beat || 0) * LM_BEAT.rate + (p.fly || 0),
   wingStride: LM_BEAT.stride,

@@ -453,7 +453,8 @@ SA_AFTER.saPull = function (V, a, t, v, p) {
   let k = 0, hop = 0;
   if (t >= s0 && t < s1) k = Math.pow((t - s0) / (s1 - s0), 2);
   else if (t >= s1 && (!b2 || t < b2.L)) k = 1;
-  else if (b2 && t >= b2.L && t < b2.L + 0.36) { const r = (t - b2.L) / 0.36; k = 1 - easeOut(r); hop = Math.sin(r * Math.PI) * 9; }
+  else if (b2 && t >= b2.L && t < b2.L + 0.54) { const r = Math.max(0, (t - b2.L - 0.18) / 0.36);          // (2026-12-23: held on her palm for the moment in which the hit shows, then thrown)
+    k = 1 - easeOut(r); hop = Math.sin(r * Math.PI) * 9; }
   if (k > 0 || hop) { tv.x = Math.round(lerp(a.target.x, front, k)); tv.lift = (tv.lift || 0) - Math.round(hop); }
   // the lens in her open hand, from the reach until the palm lands
   if (t > a.t0 + 0.25 && (!b2 || t < b2.L + 0.1)) {
@@ -1026,7 +1027,8 @@ function saOrbitAt(a, t) {
   if (t < p0) return null;
   if (t < p1) { const k = smooth((t - p0) / (p1 - p0)), o = orb(90); return { x: lerp(tx, o.x, k), lift: lerp(0, o.lift, k) - Math.sin(k * Math.PI) * 20 }; }
   if (t < fl) return orb(saKey([[p1, 90], [B[0].L, -180], [B[1].L, -540], [B[2].L, -900], [fl, -1260]], t));
-  if (t < fl + 0.42) { const k = easeOut((t - fl) / 0.42), o = orb(-1260); return { x: lerp(o.x, tx, k), lift: lerp(o.lift, 0, k) - Math.sin(k * Math.PI) * 18 }; }
+  if (t < fl + 0.18) return orb(-1260);          // (2026-12-23: they stay where the hit lands until it has shown)
+  if (t < fl + 0.6) { const k = easeOut((t - fl - 0.18) / 0.42), o = orb(-1260); return { x: lerp(o.x, tx, k), lift: lerp(o.lift, 0, k) - Math.sin(k * Math.PI) * 18 }; }
   return null;
 }
 SA_AFTER.saOrbit = function (V, a, t, v, p) {

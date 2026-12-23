@@ -330,7 +330,7 @@ const View = {
 
   // Called every frame with the fight clock's exact time, after the engine has stepped.
   update(t) {
-    const F = this.F;
+    const F = this.F; Fx.fr++;
     // (2026-12-10, the balance runs: about 1 run in 8 an event about a benched fighter had no picture, View.of(u) was
     // undefined, and the throw left F.events uncleared, so it threw again every frame and the fight froze.) Each event
     // now fails on its own: its effect is lost, the fight goes on.
@@ -462,7 +462,9 @@ const View = {
     this.touched(t);
     this.nums = this.nums.filter(n => t < n.t0 + n.life);
     if (this.vis.length > F.units.length) this.vis = this.vis.filter((v, i) => i < F.units.length || !v.runner || t < v.run.t0 + v.run.dur);          // (v0.38.0) runners gone off the stage
-    this.lights = this.lights.filter(l => t < l.t0 + l.life);
+    // (2026-12-23: a light made afresh every frame, as such effects are: no more of them at once in slow motion or on a fast screen, see Fx.add)
+    for (const l of this.lights) if (l.fr == null) l.fr = Fx.fr;
+    this.lights = this.lights.filter(l => t < l.t0 + l.life && (l.life > 0.06 || Fx.fr - l.fr < Math.max(1, Math.round(l.life * 60))));
     // (v0.52.0) Kindle: a light in their colour round whoever is kindled, and motes rising off them, renewed a few times a second
     for (const v of this.vis) if (v.u && v.u.kindled && !v.u.down && KINDLE[v.u.kind] && (v.kinT === undefined || t >= v.kinT)) {
       const T = KINDLE[v.u.kind].tones; v.kinT = t + 0.14;
@@ -561,7 +563,7 @@ const View = {
         c = { z: lerp(c.z, Math.max(c.z, sz), k), x: lerp(c.x, sx, k), y: lerp(c.y, sy, k) };
       }
     }
-    if (!h) c = this.keepInShot(c, t);
+    if (!h) c = this.holdHit(this.keepInShot(c, t), t);
     const lc = typeof LevelShow !== 'undefined' && LevelShow.cam(c);          // (v0.41.0) a level shown: in on them
     if (lc) c = lc;
     const hw = AW / 2 / c.z, hh = AH / 2 / c.z;
@@ -584,6 +586,19 @@ const View = {
     if (x1 - x0 + edge * 2 > hw * 2) { z = Math.max(1, AW / (x1 - x0 + edge * 2)); hw = AW / 2 / z; }
     const x = clamp(c.x, x1 + edge - hw, x0 - edge + hw);
     return x === c.x && z === c.z ? c : { x, y: c.y, z };
+  },
+  // (2026-12-23) Whoever an enemy's blow is about to land on is in the picture as it lands, head to foot, whatever has the camera: a
+  // boss's close shot, or a chase after its body, could leave them past the edge or under the bottom of the screen (measured over every
+  // move: the Two as One's pull, the Magistrate's Sentence, the Bell Wardens' Peal). It eases across over a quarter of a second.
+  holdHit(c, t) {
+    const F = this.F, a = F && F.act; if (!a || !a.actor || a.actor.side !== 'enemy' || !a.blows) return c;
+    for (const b of a.blows) {
+      if (!isFinite(b.L) || t < b.L - 0.5 || t > b.L + 0.4 || (b.def && b.def.beat)) continue; const v = this.of(b.struckU || b.tgt || a.target); if (!v || v.u.side !== 'hero' || v.alpha === 0) continue;
+      const w = smooth(clamp((t - b.L + 0.5) / 0.28, 0, 1)) * (1 - smooth(clamp((t - b.L - 0.2) / 0.2, 0, 1))), y = v.y + (v.lift || 0), x0 = v.x - 28, x1 = v.x + 28, y0 = y - 58, y1 = y + 14; if (w <= 0) continue;
+      const hw = AW / 2 / c.z, hh = AH / 2 / c.z, x = x1 - x0 > hw * 2 ? (x0 + x1) / 2 : clamp(c.x, x1 - hw, x0 + hw), yy = y1 - y0 > hh * 2 ? (y0 + y1) / 2 : clamp(c.y, y1 - hh, y0 + hh);
+      if (x !== c.x || yy !== c.y) c = { z: c.z, x: lerp(c.x, x, w), y: lerp(c.y, yy, w) };
+    }
+    return c;
   },
   // (2026-12-22) The one whose move it is, and the ones it is about to strike, are never out of focus: the lens softens the
   // top of the picture, and it took whoever was up there with it (Tess at the top of her Hawk Dive, anyone in the far lane).
@@ -622,7 +637,8 @@ const View = {
     let z = zm, x = hx + (AW / 2 - CAM.heroAt) / zm;
     // (plan 16, Thing on the Roof) an enemy that hangs high (art.camTall: art pixels above its feet that must stay seen)
     // keeps the camera from coming in so close that its body leaves the top of the screen
-    const tall = Math.max(0, ...es.map(v => v.art.camTall || 0)), zTall = tall ? Math.max(1, 270 / tall) : CAM.z;
+    // (2026-12-23: and a flier that goes up to attack from there, for as long as its move is on: the move's own camTall)
+    const tall = Math.max(0, ...es.map(v => Math.max(v.art.camTall || 0, shown && shown.actor === v.u && shown.move.camTall || 0))), zTall = tall ? Math.max(1, 270 / tall) : CAM.z;
     z = Math.min(z, zTall);
     // (no more than 0.3 closer for a move than for the menu, so a wide fight does not pump in and out)
     if (!menu) {
@@ -701,7 +717,9 @@ const View = {
   // don't like how the QTE will move around with the character... maybe it's better if the QTE is stationary so that
   // the player doesn't have to move their eyes to follow it". Each cue used to hang over its fighter's head, through the
   // camera, so it slid with every dash, leap and zoom.
-  cueSpot() { return { x: Math.round(AW / 2), y: 108 }; },
+  // (2026-12-23: in a move for the party the camera is on the party, and the middle of the screen is whoever is doing it: Celestia's bell stood on
+  // her head. To the right of them, where Sophie's keys already were)
+  cueSpot() { const m = this.F && this.F.act && this.F.act.move; return m && m.ally && !m.ult && !m.pair ? { x: 430, y: 152 } : { x: Math.round(AW / 2), y: 108 }; },
   toUI(x, y) {
     const c = this.camNow;
     return c ? { x: Math.round(AW / 2 + (x - c.x) * c.z), y: Math.round(AH / 2 + (y - c.y) * c.z) } : { x: Math.round(x), y: Math.round(y) };
@@ -994,7 +1012,9 @@ const View = {
     let ni = a.bi; while (a.blows[ni] && a.blows[ni + 1] && a.blows[ni].L <= F.t) ni++;
     for (let i = ni; i < a.blows.length; i++) { const u = a.blows[i].tgt || a.target; if (u && u.side === 'hero' && !u.down && !order.includes(u)) order.push(u); }
     const nb = a.blows[ni], now = (nb && nb.tgt && !nb.tgt.down ? nb.tgt : null) || a.target, nextL = nb ? nb.L : null;
-    if (m.spread && !m.aimEach && hs.length >= 2) return { units: hs, now, whole: true, order, nextL, all: !!(nb && nb.def.crash) };          // (all: the next blow is for every one of them at once; m.aimEach: it picks its own few, so it's them that are marked)
+    // (2026-12-23: 'whole party' was said of any move that can wander along the row, though three hits reach all three of them about one time in seven: only when they do)
+    const reach = m.spread && !m.aimEach && (a.reachAll != null ? a.reachAll : (a.reachAll = hs.every(h => a.blows.some(b => b.def && b.def.crash || (b.tgt || a.target) === h))));
+    if (reach && hs.length >= 2) return { units: hs, now, whole: true, order, nextL, all: !!(nb && nb.def.crash) };          // (all: the next blow is for every one of them at once; m.aimEach: it picks its own few, so it's them that are marked)
     return order.length ? { units: order, now, whole: false, order, nextL } : null;
   },
   // On the floor under them, under the fighters: a red ring that turns round each one aimed at, the next one's brightest;
@@ -1111,7 +1131,9 @@ const View = {
     }
     // BREAK! stands beside the number of the blow that did it, for as long as that number stays
     const with_ = kind === 'break' ? this.nums.filter(n => n.u === u && Math.abs(n.t0 - t) < 0.09 && n.spec.n > 1).pop() : null;
-    if (!with_) for (const n of this.nums) if (n.u === u && t < n.t0 + n.life) { n.liftFrom = n.lift; n.liftT = t; n.lift += spec.h; }
+    // (2026-12-23) what comes in under a number with a line below it leaves room for the line: TURN PUSHED BACK looked struck through
+    const lined = with_ ? 0 : Math.max(0, ...this.nums.filter(n => n.u === u && t < n.t0 + n.life && !n.lift && n.spec.cut).map(n => n.spec.n * 3));
+    if (!with_) for (const n of this.nums) if (n.u === u && t < n.t0 + n.life) { n.liftFrom = n.lift; n.liftT = t; n.lift += spec.h + lined; }
     const e = { u, text: String(text), kind, spec, t0: t, life: with_ ? with_.t0 + with_.life - t : spec.life, lift: 0, h: spec.h, from: x === null ? null : { x, y }, beside: with_ };
     this.nums.push(e);
     return e;
@@ -1157,6 +1179,7 @@ const View = {
       this.num(u, null, 0, 'KINDLED', 'kindle', e.t + 0.2, { by: u });
       return;
     }
+    if (e.type === 'veiled') { this.num(e.unit, null, 0, 'HIDDEN', 'word', e.t + 0.2); return; }          // (2026-12-23) Mist Veil: nothing said it had worked
     if (e.type === 'kindleEnd') { this.num(e.unit, null, 0, 'KINDLE OVER', 'slow', e.t + 0.05); return; }
     if (e.type === 'land') {
       if (e.act.actor.side === 'hero') { const bd = e.blow.def;
@@ -1165,6 +1188,8 @@ const View = {
         // (v0.26.0) a blow of the later party members' laid on the party (a mend, a blessing, the fallen raised)
         else if (typeof PartyFx !== 'undefined' && PartyFx.of(e.act.actor) && !bd.beat && (bd.heal || bd.healParty || bd.bless || bd.raise || bd.calm)) { PartyFx.ally(this, e); if (e.act.move.ult && HeroFx.ult && HeroFx.ult.a === e.act) { /* (nothing to tally) */ } if (typeof Boost !== 'undefined') Boost.ally(this, e); }          // (plan 17, Lullaby, Sanctuary: calm, a blow that strikes no one)
         else this.heroLands(e);
+        // (2026-12-23) Tess's shields (Shell Ward) say how much they stop, as Sophie's do
+        if (e.ward > 0 && !(typeof MageFx !== 'undefined' && MageFx.caster(e.act.actor))) this.F.units.filter(u => u.side === 'hero' && !u.down).forEach((u, i) => this.num(u, null, 0, e.ward, 'ward', e.t + 0.16 + i * 0.06, { by: e.act.actor }));
       }
       else this.enemyLands(e);
       // a stagger gauge filled: the break lands with the blow (with a counter's strike, when it comes)
@@ -1367,7 +1392,7 @@ const View = {
       if (this.shake.t0 === e.t) this.shake.amp += 1.5; else this.shake = { t0: e.t, amp: 3.5, dir, len: 0.24 };
     }
     // (an ultimate's single elements show only WEAK! or RESISTED; their damage adds to the cutscene's tally)
-    if (dd.ult !== 'star') this.num(a.target, c.x, c.y, e.dmg, e.crit ? 'crit' : g, e.t, { by: a.actor });
+    if (dd.ult !== 'star' && !(a.target.side === a.actor.side && !e.dmg)) this.num(a.target, c.x, c.y, e.dmg, e.crit ? 'crit' : g, e.t, { by: a.actor });
     // a heavy blow that lands punches the camera in on it
     if (landed && W > 0.5) this.punch = { t0: e.t, amp: (0.03 + 0.035 * Math.min(1.3, W)) * (g === 'clean' ? 1 : 0.6), x: c.x, y: c.y };
     // (2026-12-15) his last blow pressed clean (a.cleanStand, js/engine.js: he then holds the follow-through a beat). The user:
@@ -1873,7 +1898,8 @@ const View = {
     }
     C.t += steps / 60;
     const f = Math.floor(t * 30);
-    if (f !== C.f || !C.snap) {
+    let fresh = f !== C.f || !C.snap; if (!fresh) for (const k in spec) if (!C.snap[k]) { fresh = true; break; }          // (2026-12-23: a piece that came in between two snapshots, the Outrider's horse coming loose, was not in it: the picture stopped)
+    if (fresh) {
       C.f = f; C.snap = { key: '' };
       for (const k in C.ch) {
         C.snap[k] = C.ch[k].map(q => ({ x: Math.round((q.x - ox) * 2) / 2, y: Math.round((q.y - oy) * 2) / 2 }));
@@ -2088,6 +2114,9 @@ const View = {
       const k = (t - l.t0) / l.life, at = l.follow ? (l.dx != null ? { x: l.follow.x + l.dx, y: l.follow.y + Math.min(0, l.follow.lift || 0) - 28 } : this.bladeAt(l.follow)) : l;          // (dx: on their body, to one side: a rim from behind)
       return { x: at.x, y: at.y, r: l.r * (l.grow ? 0.4 + k * 0.6 : 1), col: l.col, a: l.a * (l.grow ? k : 1 - k) * dim };
     });
+    // (2026-12-23) lights on one spot add up only so far: three or four of them on one contact burnt whoever was hit away to white
+    for (const l of out) { let s = 0; for (const o of out) { const d = Math.hypot(o.x - l.x, o.y - l.y), R = Math.max(o.r, l.r) * 0.6; if (d < R) s += o.a * (1 - d / R); } l.k = s > 0.5 ? (0.5 + 0.25 * Math.min(1, s - 0.5)) / s : 1; }
+    for (const l of out) l.a *= l.k;
     // a braced hero glows faintly gold until his next turn
     for (const v of this.vis) if (v.u.brace && !v.u.down) out.push({ x: v.x, y: v.y - 20, r: 34, col: [255, 214, 140], a: 0.12 + 0.04 * Math.sin(t * 5) });
     lookGlows(this.vis, t, out);

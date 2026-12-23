@@ -66,7 +66,7 @@ Object.assign(MOVES, {
 const skfIs = u => !!u && u.kind === 'skiffman', skfOver = u => skfIs(u) && u.stance === 'skHang' && !u.down, skfGuest = (F, u) => (u && u.skfGuest && !u.skfGuest.down && F.units.includes(u.skfGuest) ? u.skfGuest : null), skfHost = (F, h) => F.units.find(u => skfIs(u) && !u.down && u.skfGuest === h) || null;
 function skfSet(F, u, high) { if (!pulOn(F) || !!u.high === high) return; u.high = high; pulPlace(u); fightEmit(F, 'skfTide', { unit: u, high }); }
 function skfFree(F, u, why) { const h = u.skfGuest; if (!h) return; u.skfGuest = null; h.skfT = 0; fightEmit(F, 'skfOff', { unit: u, hero: h, why }); if (pulUpNow(h)) pulLower(F, h, why === 'thrown' ? 'haul' : 'turn'); }
-KITS.skiffman = { name: 'The Skiff Man', art: 'skiffman', elite: true, hp: 3000, stats: { str: 64, mag: 78, def: 18, res: 20, spd: 29 }, stagger: 60, weak: ['fire'], resist: ['water'],
+KITS.skiffman = { name: 'The Skiff Man', art: 'skiffman', elite: true, hp: 4800, stats: { str: 64, mag: 78, def: 18, res: 20, spd: 30 }, stagger: 60, weak: ['fire'], resist: ['water'],
   pulls: true, rides: true, moves: ['skfPole', 'skfWake', 'skfAboard', 'skfBail', 'skfMoor', 'skfRam', 'skfCapsize'],
   ai: (F, u) => {
     const m = u.mem, say = id => { m.low = u.high ? 0 : (m.low || 0) + 1; return (m.last = id); }; if (skfGuest(F, u)) return say('skfBail');

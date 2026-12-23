@@ -75,7 +75,7 @@ const Ember = {
     let r = L.find(x => !said[x.id]);
     if (!r) { const again = L.filter(x => !x.reply); r = again[Math.floor(Math.random() * again.length)] || L[0]; }
     said[r.id] = true; Bank.save();
-    const c = { falls: Bank.runs - Bank.wins, wins: Bank.wins };
+    const c = { falls: Bank.falls(), wins: Bank.wins };
     return { text: typeof r.text === 'function' ? r.text(c) : r.text, reply: r.reply || null };
   },
   // the voice over the darkened blade, then on (then)

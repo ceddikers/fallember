@@ -6,8 +6,8 @@
 //   Snatch      (the Gleaner's Snatch the Stray)     takes a good effect off an enemy and keeps it
 // Data first (MOVES, LORE, the rules), then the page: poses, effects.
 
-const VENT_PER = 0.95;          // Vent Shot: STR scaling of the blast for each Burn it uses (0.35 of that with none)
-const ROD_TURNS = 3, ROD_MORE = 0.3;          // Rod Arrow: how many of the enemy's turns it stands, and what storm moves gain
+const VENT_PER = 1.3;          // Vent Shot: STR scaling of the blast for each Burn it uses (0.35 of that with none)
+const ROD_TURNS = 3, ROD_MORE = 0.4;          // Rod Arrow: how many of the enemy's turns it stands, and what storm moves gain
 const NAB_GOOD = ['shell', 'protect', 'regen', 'revive'];          // Snatch: what it can take, after Haste
 
 Object.assign(MOVES, {
@@ -35,12 +35,12 @@ Object.assign(MOVES, {
   rodArrow: {
     name: 'Rod Arrow', who: 'archer', lore: 'rodbearer', ranged: true, cost: 2, delay: 0.9, kind: 'hold', noCut: true, el: 'storm', ra: true,
     hint: 'Deals light damage to one enemy.',
-    note: 'For 3 turns, the enemy takes 30% more damage from storm moves.',
+    note: 'For 3 turns, the enemy takes 40% more damage from storm moves.',
     lead: [[0.16, 'raPick', 0.16], [0.36, 'raWind', 0.14]],
     blows: [
       { at: 1.15, input: 'hold', beat: true, wt: 0, ra: 1, wind: -0.66, sfx: 'draw', notch: 0.54,
         keys: [[-0.62, 'raDraw', 0.18], [-0.05, 'raFull', 0.46], [0, 'raLoose', 0.04, 'in'], [0.12, 'raLooseF', 0.1, 'out'], [0.36, 'raShade', 0.18]] },
-      { at: 1.95, input: 'auto', from: 0, wt: 6, str: 0.6, mag: 0.6, shaft: true, noEvade: true, ra: 2, rod: ROD_TURNS, tones: ['#ffffff', '#b8ccff', '#5a7ae0', '#e89a4a'],
+      { at: 1.95, input: 'auto', from: 0, wt: 6, str: 0.8, mag: 0.8, shaft: true, noEvade: true, ra: 2, rod: ROD_TURNS, tones: ['#ffffff', '#b8ccff', '#5a7ae0', '#e89a4a'],
         keys: [[-0.12, 'raPoint', 0.1, 'in'], [0.26, 'raPointF', 0.2]] },
     ],
     tail: [[0.46, 'idle', 0.22]], end: 0.52,

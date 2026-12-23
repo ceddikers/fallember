@@ -96,7 +96,7 @@ const LENS_FS = {
     gl_FragColor = vec4(c,1.); }`,
   final: LENS_HEAD + `uniform sampler2D tSoft, tB1, tB2;
     uniform vec2 res, size, ctr, q0; uniform float f, focus, tilt, scale, dim, sat;
-    uniform float rot, strobe, flash, under, uA, uHy, utime, split, fb, sOff, vig; uniform vec2 q0b, sN;
+    uniform float rot, strobe, flash, under, uA, uHy, utime, split, fb, sOff, vig; uniform vec2 q0b, sN; uniform float knee;
     void main(){
       vec2 q = vec2(uv.x, 1.-uv.y)*res;                       // the logical view, y down
       vec2 qv = q;
@@ -120,7 +120,11 @@ const LENS_FS = {
       float k = d < 0. ? smoothstep(0.2,0.5,-d) : smoothstep(0.24,0.52,d);
       c = mix(c, soft, k*tilt*(1.-under));
       vec3 bl = texture2D(tB1,su).rgb*0.5 + texture2D(tB2,su).rgb*0.55;
-      c += bl;
+      // (2026-12-23) the glow used to be simply added, and each colour stopped at full by itself: orange fire came out flat
+      // yellow-white, and on the red fields so did Sophie. What is bright already takes less of the glow, and what still goes past the
+      // top is brought down with its colour kept (white stays white)
+      { float m0 = max(c.r,max(c.g,c.b)); c += bl*(1. - knee*0.5*smoothstep(0.35,1.,m0));
+        float m1 = max(c.r,max(c.g,c.b)); if (knee > 0. && m1 > 0.8) { float y = 0.8 + 0.3*(1.-exp((0.8-m1)/0.3)); vec3 h = c*(y/m1); h = mix(h, vec3(y), 0.3*smoothstep(1.1,2.2,m1)); c = mix(c, h, knee); } }
       // (v0.70.6) the dark between lightning flashes: only what burns or shines is left
       if (strobe > 0.) c = mix(c, c*0.04 + bl*1.5, strobe);
       if (flash > 0.) c += flash*(vec3(0.82,0.8,1.)*0.3 + c*0.7);
@@ -238,6 +242,7 @@ function drawLensGL(L, S, tw, th, o) {
     gl.uniform1f(u.f, S.f); gl.uniform1f(u.scale, tw / VW);
     gl.uniform1f(u.focus, S.focus);
     gl.uniform1f(u.tilt, Settings.blur === false ? 0 : (o.tilt === undefined ? 0.85 : o.tilt) * (1 - Math.max(typeof sixClearK === 'function' ? sixClearK() : 0, typeof fnClearK === 'function' ? fnClearK() : 0, typeof cqClearK === 'function' ? cqClearK() : 0)));          // (plan 44) clear to the top while Six-Shot's coins or his sun are up there
+    gl.uniform1f(u.knee, Lens.knee == null ? 1 : Lens.knee);
     gl.uniform1f(u.dim, o.dim === undefined ? 1 : o.dim);
     gl.uniform1f(u.sat, o.sat === undefined ? 1.12 : o.sat);
     // (v0.70.6) a scene's camera tricks (Lens.fx): the camera turned, a split screen, under the ice, strobe dark

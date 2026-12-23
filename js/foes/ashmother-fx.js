@@ -473,7 +473,8 @@ function amNip(a, b, i, K, due, pack) {
   if (pack) for (let j = 0; j < 2; j++) Fx.kind('ajAshPuff', { x: c.x + 12 - j * 24, y: c.fy - 20 - j * 8, r: 18, t0: L - 0.02 + j * 0.03, life: 0.6, sd: 5 + i + j * 3 });
 }
 // their names and health step aside while they run through the party
-ART.ashmother.noTag = ART.amcopy.noTag = (v, t) => { const a = View.F && View.F.act; return !!a && (a.id === 'amPack' || a.id === 'amRing' || a.id === 'amTri' || a.id === 'amSwap') && a.actor.kind === 'ashmother' && t > a.t0 + 0.4; };
+ART.ashmother.noTag = ART.amcopy.noTag = (v, t) => { if (v.u.down && v.u.kind === 'amcopy') return true;          // (2026-12-23: the copies start the fight fallen, and their names stood over hers for its first two seconds)
+  const a = View.F && View.F.act; return !!a && (a.id === 'amPack' || a.id === 'amRing' || a.id === 'amTri' || a.id === 'amSwap') && a.actor.kind === 'ashmother' && t > a.t0 + 0.4; };
 // The Whole Pack: in on her as she howls; back for the ring; then onto the one pair of lit eyes in it, round with her, and in
 {
   const win = (s, a, b, i, o) => smooth(clamp((s - a) / i, 0, 1)) * (1 - smooth(clamp((s - b) / o, 0, 1))), R0 = View.rate0;

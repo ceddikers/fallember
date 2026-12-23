@@ -87,7 +87,7 @@ const UPGRADES = {
   lanternShield: { name: 'Lantern Shield', text: 'When Celestia blocks clean, the ally with the least HP gets a ward worth 10% of their max HP.', mod: { upLantern: 0.1 } },
   notDoneYet: { name: 'Not Done Yet', text: 'Once per fight, when an attack would knock Celestia out, she uses up all her Resonance and stays at 1 HP. Needs at least 1.', mod: { upNotYet: 1 } },
   longMorning: { name: 'Long Morning', text: 'Daybreak also gives everyone Regen and Protect for 2 turns.', mod: { upMorning: 2 }, on: ['daybreak'], says: 'also gives everyone Regen and Protect for 2 turns.' },
-  brightNoon: { name: 'Bright Noon', text: 'Daybreak deals massive damage instead of medium, but no longer brings back fallen allies.', mod: { upNoon: 2.3 }, on: ['daybreak'], says: 'massive damage, but nobody is brought back.' },
+  brightNoon: { name: 'Bright Noon', text: 'Daybreak deals massive damage instead of heavy, but no longer brings back fallen allies.', mod: { upNoon: 2.3 }, on: ['daybreak'], says: 'massive damage, but nobody is brought back.' },
   sharedBlessing: { name: 'Shared Blessing', text: "Lantern's Blessing goes on 2 allies.", mod: { upShare: 1 }, on: ['blessing'], says: 'also goes on a second ally.', need: 'blessing' },
   cantLookAway: { name: "Can't Look Away", text: 'If no note is missed, Dazzle also makes every enemy Vulnerable for 1 turn. They take 30% more damage.', mod: { upLook: 1 }, on: ['dazzle'], says: 'also makes every enemy Vulnerable for 1 turn if no note is missed.', need: 'dazzle' },
   fullHearts: { name: 'Full Hearts', text: 'Everyone in the party deals 10% more damage while at full HP.', mod: { upFull: 0.1 } },

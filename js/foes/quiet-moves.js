@@ -48,7 +48,7 @@ Object.assign(MOVES, {
   },
 });
 const qutIs = u => !!u && u.kind === 'quiet';
-KITS.quiet = { name: 'The Quiet', art: 'quiet', hp: 1360, stats: { str: 61, mag: 50, def: 14, res: 18, spd: 29 }, stagger: 38, weak: ['fire', 'lightning'], resist: ['water', 'frost'],
+KITS.quiet = { name: 'The Quiet', art: 'quiet', hp: 1360, stats: { str: 61, mag: 50, def: 14, res: 18, spd: 29 }, stagger: 38, weak: ['fire', 'storm'], resist: ['water', 'frost'],
   wound: true, moves: ['qutStep', 'qutStab', 'qutStill', 'qutTwo', 'qutGone'],
   ai: (F, u) => { const m = u.mem, L = ['qutStep', 'qutStab', 'qutStill', 'qutTwo'].concat(F.living('hero').length > 1 ? ['qutGone'] : []).filter(k => k !== m.last && k !== m.last2); m.last2 = m.last; return (m.last = L[Math.floor(F.rng() * L.length)]); } };
 {

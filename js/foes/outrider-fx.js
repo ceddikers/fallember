@@ -3,7 +3,7 @@
 // Her element is dust and speed: one rolling body of dust, a white streak down the lance, clods on every turn.
 
 // ---------------------------------------------------------------- the horse: a target of its own with no picture of its own (hers is of them both)
-ART.outhorse = { rest: 'idle', poses: OU_POSES, mirror: true, tagFoot: true, ownFall: true, hitY: 26, hitX: 14, front: 28, tall: 46, mass: 2.2, face: { x: 18, y: -50 },
+ART.outhorse = { rest: 'idle', poses: OU_POSES, mirror: true, tagFoot: true, ownFall: true, hitY: 26, hitX: 14, front: 28, tall: 46, mass: 2.2, face: { x: 36, y: -52, size: 30 },
   noTag(v, t) { const u = View.F && ouOf(View.F), a = View.F && View.F.act; return !!(u && (u.down || a && a.actor === u && a.move.ouRide)); },          // (its bar waits while they're riding)
   draw(p, st, o) { if (p.sl !== 3) return ART.outrider.draw(p.sl === 2 ? p : Object.assign({}, p, { sl: 2, rn: 0 }), st, o); prBegin(-2, -4, 2, 2); prPart(); prNoRim(); prDot(ouV(0, 0), castRamps(OU) && OU.R.horse.d); sprKeep(st, false); },
   hurt(h) { const H = OU_POSES.hurtH, o = {}; for (const c of OU_MOVED) o[c] = H[c]; return o; }, cloth(p, t) { return p.sl === 3 ? {} : { tail: ART.outrider.cloth(p, t).tail }; }, state(v, p) { v.shK = 0; v.alpha = 0.004; p.sl = 3; } };          // (loose, it has a body and a state of its own: outrider-onfoot-moves.js)

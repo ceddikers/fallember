@@ -43,7 +43,10 @@ function blkOn(C, s) {
 function blkWayAt(w, T, fix) {
   const s = w.S(T), at = d => { const q = blkOn(w.C, s - d); return fix ? fix(q) : q; };
   const P = BLK_S.map((b, i) => { const q = at(BLK_OFF[i]); q[2] = b[2]; return q; }), D = []; for (let d = BLK_LEN; d > 0.5; d -= 9) { const q = at(d); D.push([q[0], q[1], blkThick(d), q[3]]); } { const q = at(0); D.push([q[0], q[1], blkThick(0), q[3]]); }
-  if (!w.sky) for (const L of [P, D]) for (const q of L) q[1] = Math.min(q[1], 1.5 - q[2]);
+  // (on the ground: his belly no lower than the floor. 2026-12-23: which comes nearer on the way to someone standing in front (the coil):
+  // held to his own line, he lay behind them and never went round them)
+  const fl = x => (w.coil && w.gy > 0 ? (w.gy + 6) * smooth(clamp(x / Math.max(40, w.coil.x - 60), 0, 1)) : 0);
+  if (!w.sky) for (const L of [P, D]) for (const q of L) q[1] = Math.min(q[1], 1.5 - q[2] + fl(q[0]));
   const a = at(16), b = at(-2);
   return { P, D, ha: Math.atan2(b[1] - a[1], b[0] - a[0]), z: at(0)[3] };
 }
@@ -167,10 +170,10 @@ FX_KINDS.blkNear = (q, e, u, dt, t) => {
   const v = e.v, p = v.p, w = p && p.way; if (!w || !w.w.coil) return;
   const R = []; let r = null; for (const d of w.D) { if (d[3] > 0.12) { if (!r) R.push(r = []); r.push(d); } else r = null; } if (!R.some(x => x.length > 2) && w.z < 0.3) return;
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const L of R) for (const d of L) { x0 = Math.min(x0, d[0]); x1 = Math.max(x1, d[0]); y0 = Math.min(y0, d[1]); y1 = Math.max(y1, d[1]); } const J = blkJoints(p), tt = p.beat || t;
-  prBegin(Math.min(x0, J.H.x) - 46, Math.min(y0, J.H.y) - 46, Math.max(x1, J.H.x) + 46, Math.max(y1, J.H.y) + 30);
+  blkFloor(w); prBegin(Math.min(x0, J.H.x) - 46, Math.min(y0, J.H.y) - 46, Math.max(x1, J.H.x) + 46, Math.max(y1, J.H.y) + 30);
   for (const L of R) if (L.length > 2) { const D = dgSpline(L, 2); dhSpines(D, 0.1, 0.9, Math.max(1, Math.round(L.length / 2)), 10, 2.6); dhTube(D, { heat: s => p.heat * (0.5 + 0.12 * Math.sin(s / 14 - tt * 4)), vb: 0.36, Lp: 8 }); }
   if (w.z > 0.3) dhHead(J.H, J.ha, 0.96, J.jaw, tt, { heat: clamp(p.heat * 0.8, 0, 1.1), eye: p.eye });
-  const st = e.st || (e.st = {}); sprKeep(st, true, null, '#ffc890'); sprDraw(q, st, v.x, v.y + v.lift, { flip: v.flip });
+  const st = e.st || (e.st = {}); sprKeep(st, true, null, '#ffc890'); blkFloor(null); sprDraw(q, st, v.x, v.y + v.lift, { flip: v.flip });
 };
 
 // ---------------------------------------------------------------- his entrance

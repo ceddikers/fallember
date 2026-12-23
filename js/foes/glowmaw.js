@@ -109,7 +109,7 @@ function glwJaws(G, p, R) {
 }
 
 ART.glowmaw = {
-  rest: 'idle', facing: 'left', poses: GLW_POSES, mass: 1.5, stride: 26, stepSfx: 'glwStep', noSwing: true, hz: 60, hitY: 30, hitX: 14, front: 26, tall: 60, wide: 104, face: { x: 36, y: -42 },
+  rest: 'idle', facing: 'left', poses: GLW_POSES, mass: 1.5, stride: 26, stepSfx: 'glwStep', noSwing: true, hz: 60, hitY: 30, hitX: 14, front: 26, tall: 60, wide: 104, face: { x: 43, y: -46, size: 34 },
   shoulder: () => ({ x: 18, y: -38 }),
   hurt: (h, p) => ({ bx: p.bx - 6, pit: p.pit - 6, na: p.na - 16, hd: p.hd - 14, jaw: Math.max(p.jaw, 0.7), cr: p.cr + 3, tl: p.tl + 14, mn: 1 }),
   // Standing by: ribs going in and out, the tail low. Every so often it noses along the boards for something to eat. With an ember lying

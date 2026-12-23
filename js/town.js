@@ -27,7 +27,7 @@ const PLACES = [
   { id: 'stall', name: "The Charm-maker's Stall", text: 'Craft charms. Trade materials up.' },
   { id: 'store', name: 'The Storehouse', text: 'Everything you have brought home.' },
   { id: 'yard', name: 'The Yard', text: 'Practice against monsters you have met. Nothing is at stake.' },
-  { id: 'hearth', name: 'The Hearth', text: 'The fire, and the tale so far.' },
+  { id: 'hearth', name: 'The Hearth', text: 'News from town, everything you have beaten, and your records.' },
   { id: 'archive', name: 'The Archive', text: 'Every monster met: what it does, what it drops.' },
 ];
 // (v0.86.1) a stat a piece would raise, and one it would lower
@@ -61,6 +61,13 @@ const HEARTH_LINES = [
   { id: 'clear', who: 'scholar', mood: 'excited', opens: 'archive', when: c => c.wins >= 1, text: 'The road is safe as far as the first rise now. A scholar came to town to write about everything that lives up there, and opened the Archive.' },
   { id: 'fall3', who: 'hero', mood: 'determined', when: c => c.falls >= 3, text: 'He\'s fallen three times now. At least he knows where the monsters on the road are waiting.' },
   { id: 'clear3', who: 'hero', mood: 'smirk', when: c => c.wins >= 3, text: 'He\'s cleared the first rise three times now, and the road keeps going up past it.' },
+  // (2026-12-23) nothing was said here after area 1. Small things, from the fires and the people who come by; the big ones have scenes of their own
+  { id: 'fall10', who: 'hero', mood: 'hurt', when: c => c.falls >= 10, text: 'He\'s fallen ten times now. Somebody leaves soup by the fire for when he wakes up. Nobody will say who.' },
+  { id: 'painter', who: 'smith', mood: 'appraise', when: c => c.felled('inkmaster'), text: 'There\'s a picture of them nailed up outside the Forge. They look ten feet tall in it. The painter was sitting on the ground at the time.' },
+  { id: 'dealer', who: 'mage', mood: 'happy', when: c => c.met && c.felled('dealer'), text: 'He keeps a deck of cards by the fire now. Sophie has beaten him nine times in a row.' },
+  { id: 'drummer', who: 'hero', mood: 'smirk', when: c => c.felled('drummer'), text: 'Everybody at the fire had to shout tonight. The ringing from those drums still hasn\'t gone away.' },
+  { id: 'court', who: 'smith', mood: 'appraise', when: c => c.felled('magistrate'), text: 'He told the smith they\'d been to court and got off. The smith didn\'t ask what for.' },
+  { id: 'reaper', who: 'scholar', mood: 'excited', when: c => c.felled('reaper'), text: 'Something\'s growing in the cracks by the door, right where they knock the mud off their boots. The scholar has asked everyone to step over it.' },
 ];
 // the elements the Archive lists on a page, with the colour each is marked in
 const ARCHIVE_ELS = [['fire', 'Fire', '#ff8a2e'], ['frost', 'Frost', '#8fd8ff'], ['storm', 'Storm', '#c9a0ff'], ['water', 'Water', '#4fa8e8'], ['earth', 'Earth', '#b08a58'], ['wind', 'Wind', '#9ee0b0']];
@@ -71,8 +78,22 @@ const ARCHIVE_ELS = [['fire', 'Fire', '#ff8a2e'], ['frost', 'Frost', '#8fd8ff'],
 for (const k of ['sable', 'hunterNest', 'gleaner', 'pilgrim', 'ashmother', 'ashpainter']) if (!DROPS_OF[k]) DROPS_OF[k] = [];
 function bookKinds() {
   const names = {}, nest = Bank.seen.hunterNest && Bank.seen.hunterNest.met;          // (the Hunter at the nest is the fuller page)
-  return Object.keys(DROPS_OF).concat(Object.keys(Bank.seen)).filter((k, i, L) => L.indexOf(k) === i && KITS[k] && Bank.seen[k] && Bank.seen[k].met && !(k === 'hunter' && nest))
-    .filter(k => { const n = KITS[k].name; if (names[n]) return false; return (names[n] = true); });
+  return Object.keys(DROPS_OF).concat(Object.keys(Bank.seen)).filter((k, i, L) => L.indexOf(k) === i && KITS[k] && Bank.seen[k] && Bank.seen[k].met && !(k === 'hunter' && nest) && !KITS[k].passive && (KITS[k].moves || []).length && !ROSTER.includes(k) && k !== 'hero' && !DEST_SKIP[k])          // (nor a rod, a lamp or a heap they fight beside)
+    .filter(k => { const n = KITS[k].name + (k === 'strangerII' ? 2 : ''); if (names[n]) return false; return (names[n] = true); });
+}
+// (polish, 2026-12-23) in the order they are met on the road, and where that is: 'Area 1, act 2' (nothing for one met everywhere)
+const bookActs = kind => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => ACTS[n] && typeof destKinds === 'function' && destKinds(n).some(k => samePage(k, kind)));
+const bookPlace = kind => { const L = bookActs(kind); return L.length && L.length < 3 ? 'Area ' + Math.ceil(L[0] / 3) + ', act ' + ((L[0] - 1) % 3 + 1) : L.length ? 'Area ' + Math.ceil(L[0] / 3) : ''; };
+// its face, large (twice its size, or as it is for one whose head is big): the same spot the turn order shows
+function bookFace(kind, x, y, w, h) {
+  const st = Portraits.of({ kind }), A = ART[KITS[kind].art], f = A.face || { x: 0, y: -30 }, k = (f.size || 26) < 34 ? 2 : 1, sw = Math.round(w / k), sh = Math.round(h / k);
+  const sx = clamp(Math.round(f.x - st.ox - sw / 2), 0, Math.max(0, st.w - sw)), sy = clamp(Math.round(f.y - st.oy - sh / 2), 0, Math.max(0, st.h - sh)), g = UI.g; g.imageSmoothingEnabled = false;
+  g.drawImage(st.c, sx, sy, sw, sh, x, y, w, h);
+}
+function bookSorted() {
+  const key = Bank.seen && Object.keys(Bank.seen).length; if (bookSorted.key === key && bookSorted.for === Bank.seen) return bookSorted.L;          // (asked every frame)
+  const at = {}, L = bookKinds(); for (const k of L) { const A = bookActs(k); at[k] = (A[0] || 10) * 100 + (foeRank(k) > 1 ? 60 : ELITE_KIND[k] ? 50 : 0); }
+  bookSorted.key = key; bookSorted.for = Bank.seen; return (bookSorted.L = L.map((k, i) => [k, i]).sort((a, b) => at[a[0]] - at[b[0]] || a[1] - b[1]).map(q => q[0]));
 }
 // where the blueprint of a piece is found, by its rarity
 const PRINT_FROM = { 2: 'Its blueprint drops from any enemy, now and then, and from elites.', 3: 'Its blueprint drops from elites and bosses.', 4: 'Its blueprint drops from bosses.', 5: 'Its blueprint drops from bosses.' };
@@ -93,7 +114,7 @@ const Town = {
     App.screen = 'town'; App.runKind = null;
     if (mode !== this.mode) Fresh.clear();          // (v0.86.0) NEW tags looked at in the list just left come down
     if (mode === 'gate' && !['kit', 'dest', 'pick', 'art', 'charge'].includes(this.mode)) this.goDest = null;          // (a new visit: Set out goes to the newest act again)
-    this.mode = mode; this.n++; this.arm = null; this.t0 = App.wall;
+    this.mode = mode; this.n++; this.arm = null; this.t0 = App.wall; this.look = null; if (typeof Trophies !== 'undefined') Trophies.look = null;
     if (!['gate', 'kit', 'pick', 'art', 'charge'].includes(mode)) Bank.who = 'hero';          // (outfitting someone else is the Gate's business only)
     if (!['hero'].concat(partyOf()).includes(Bank.who)) Bank.who = 'hero';
     if (!keep) this.sel = 0;
@@ -175,7 +196,7 @@ const Town = {
     if (m === 'trade') return Object.keys(ITEMS).filter(id => tradeOf(id) && itemHad(id)).map(          // (v0.56.0: only parts come across)
       id => ({ trade: id, to: tradeOf(id), act: () => this.trade(id) }));
     // (v0.57.6) only the monsters met: nothing shown before it is found
-    if (m === 'archive') return bookKinds().map(kind => ({ kind, met: Bank.seen[kind], act: () => {} }));
+    if (m === 'archive') return bookSorted().map(kind => ({ kind, met: Bank.seen[kind], act: () => {} }));
     // (charms are the charm-maker's once the stall is open; until then the smith makes them too)
     // (v0.56.0) not another fighter's gear before they have joined
     // (v0.57.6) only what there is a blueprint for (the user: "this menu should not show what we cant craft yet")
@@ -189,18 +210,20 @@ const Town = {
     return [];
   },
 
-  craft(id) {
+  craft(id, sure) {
     if (!Bank.knows(id)) return this.no('No blueprint for it yet');
+    // (2026-12-23) one Space too many after forging a sword forged it again, and the embers were gone
+    { const have = Bank.gear.filter(p => p.id === id).length; if (have && !sure && !Forge.short(GEAR[id].needs, GEAR[id].embers) && typeof Confirm !== 'undefined') { Confirm.ask('You have ' + (have > 1 ? have : 'one') + ' already. Make another ' + GEAR[id].name + '?', () => this.craft(id, true)); return; } }
     const no = Forge.craft(id);
     if (no) return this.no(no);
-    Sfx.play('forge');
+    if (!(App.live && uiMotion())) Sfx.play('forge');          // (else each blow sounds as it lands: js/forgefx.js)
     this.flash = { t0: UIA.now() };
     this.say('Forged: ' + GEAR[id].name);
   },
   temper(p) {
     const no = Forge.temper(p.uid);
     if (no) return this.no(no);
-    Sfx.play('temper');
+    if (!(App.live && uiMotion())) Sfx.play('temper');
     this.flash = { t0: UIA.now() };
     this.say(gearName(p) + (p.lv >= TEMPER_MAX && GEAR[p.id].fx5 ? ': its effect grows' : ''));
   },
@@ -220,14 +243,15 @@ const Town = {
       s.before = null;
       const prints = Object.keys(Bank.prints).filter(id => !B.prints[id]), relics = Bank.gear.filter(p => GEAR[p.id].relic && !B.relics.includes(p.id)).map(p => p.id);
       const kinds = Object.keys(Bank.seen).filter(k => Bank.seen[k].met && !B.kinds.includes(k));
+      const next = s.firstClear && typeof RunEnd !== 'undefined' && RunEnd.next(s); if (next) news.push({ open: 'gate', join: true, text: `Area ${next.n} is open: ${next.name}` });
       for (const id of ['stall', 'archive']) if (!B.open[id] && townOpen(id)) news.push({ open: id, text: PLACES.find(P => P.id === id).name + ' has opened' });
-      if (!Bank.told.mage && partyOf().includes('mage')) news.push({ open: 'mage', text: KITS.mage.name + ' joins the party' });
+      if (!Bank.told.mage && partyOf().includes('mage')) news.push({ open: 'mage', join: true, text: KITS.mage.name + ' joins the party' });
       // (2026-12-10) the others who joined on this run, once each
-      for (const k of ['duelist', 'archer', 'healer']) if (!Bank.told['join_' + k] && rosterOpen(k) && Bank.story['met' + k.charAt(0).toUpperCase() + k.slice(1)]) { Bank.told['join_' + k] = true; news.push({ open: k, text: KITS[k].name + ' joins the party' }); }
+      for (const k of ['duelist', 'archer', 'healer']) if (!Bank.told['join_' + k] && rosterOpen(k) && Bank.story['met' + k.charAt(0).toUpperCase() + k.slice(1)]) { Bank.told['join_' + k] = true; news.push({ open: k, join: true, text: KITS[k].name + ' joins the party' }); }
       for (const id of prints) news.push({ gear: id, text: 'Blueprint learned' });
       for (const id of relics) news.push({ gear: id, text: 'A relic, ready to equip' });
       if (kinds.length && townOpen('archive')) news.push({ text: 'Written into the Archive: ' + kinds.map(k => KITS[k].name).join(', ') });
-      const c = { won: s.result === 'won', home: s.result === 'home', met: !!Bank.story.metMage, runs: Bank.runs, wins: Bank.wins, falls: Bank.runs - Bank.wins, elites: Bank.elites, prints: Object.keys(Bank.prints).length, relics: Bank.gear.filter(p => GEAR[p.id].relic).length };
+      const c = { won: s.result === 'won', home: s.result === 'home', met: !!Bank.story.metMage, runs: Bank.runs, wins: Bank.wins, falls: Bank.falls(), elites: Bank.elites, prints: Object.keys(Bank.prints).length, relics: Bank.gear.filter(p => GEAR[p.id].relic).length, felled: k => !!(Bank.seen[k] && Bank.seen[k].felled) };
       const due = HEARTH_LINES.filter(L => !Bank.told[L.id] && L.when(c)), now = L => (L.opens && news.some(n => n.open === L.opens) ? (PLACES.some(P => P.id === L.opens) ? 0 : 1) : 2);          // (2026-12-10) a place that just opened is explained first; the rest wait for the next homecoming
       for (const L of due.sort((a, b) => now(a) - now(b)).slice(0, 2).sort((a, b) => HEARTH_LINES.indexOf(a) - HEARTH_LINES.indexOf(b))) { Bank.told[L.id] = true; lines.push(L); }
       if (lines.length) Bank.save();
@@ -261,6 +285,16 @@ const Town = {
     const rows = this.rows(), n = rows.length;
     if (code === 'Escape') { Options.open = true; Sfx.play('ui'); return true; }          // (2026-12-10) Escape is always Options; Shift or Backspace goes back
     if (DODGE_KEYS.has(code) || code === 'Backspace') { this.back(); return true; }
+    // (2026-12-23) what could only be pointed at with a mouse: the faces at the Hearth, the enemies in Destination
+    const lr = code === 'ArrowLeft' || code === 'KeyA' ? -1 : code === 'ArrowRight' || code === 'KeyD' ? 1 : 0, ud = code === 'ArrowUp' || code === 'KeyW' ? -1 : code === 'ArrowDown' || code === 'KeyS' ? 1 : 0;
+    if (this.mode === 'hearth' && typeof Trophies !== 'undefined' && (lr || ud)) { if (Trophies.step(lr, ud)) Sfx.play('uiMove'); return true; }
+    if (this.mode === 'dest' && lr && this.lookN > 0) { this.look = this.look == null ? (lr > 0 ? 0 : this.lookN - 1) : (this.look + lr + this.lookN) % this.lookN; Sfx.play('uiMove'); return true; }
+    // (2026-12-23) the Archive runs to eighty pages: Q and E go from one act's enemies to the next
+    if (this.mode === 'archive' && (code === 'KeyQ' || code === 'KeyE') && n) {
+      const d = code === 'KeyE' ? 1 : -1, at = i => bookActs(rows[i].kind)[0] || 0; let i = clamp(this.sel, 0, n - 1); const was = at(i);
+      while (i + d >= 0 && i + d < n && at(i) === was) i += d;
+      if (d < 0) { const a = at(i); while (i > 0 && at(i - 1) === a) i--; } this.sel = i; Sfx.play('uiMove'); return true;
+    }
     if (!n) { if (ACT_KEYS.has(code)) this.back(); return true; }
     if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowLeft' || code === 'KeyA') { this.sel = (this.sel + n - 1) % n; this.arm = null; Sfx.play('uiMove'); }
     else if (code === 'ArrowDown' || code === 'KeyS' || code === 'ArrowRight' || code === 'KeyD') { this.sel = (this.sel + 1) % n; this.arm = null; Sfx.play('uiMove'); }
@@ -279,6 +313,7 @@ const Town = {
   },
   // (v0.56.0) the cursor lights the row under it, as the arrows would
   hover(x, y) {
+    this.look = null; if (typeof Trophies !== 'undefined') Trophies.look = null;
     if (this.mode === 'street' || !this.rows().length) return;
     const L = this.layout(), i = L.rowAt(x, y);
     if (i < 0 || i === this.sel) return;
@@ -308,7 +343,7 @@ const Town = {
   // the party standing in a leaning line at the right (pointing at one chooses them); the card above them shows the one
   // chosen (level, stats, what they wear) or where the run goes.
   drawGate(open, selT) {
-    const rows = this.rows(), r = rows[this.sel] || {}, two = rows.some(q => q.area === 2);
+    const rows = this.rows(), r = rows[this.sel] || {}, two = rows.some(q => q.area >= 2);
     const items = rows.map(q => {
       if (q.party) return { k: 'PARTY', tag: typeof Ups !== 'undefined' && Ups.waiting().length ? 'NEW UPGRADES' : (1 + partyOf().length) + (partyOf().length ? ' FIGHTERS' : ' FIGHTER') };
       if (q.dest) return { k: 'DESTINATION', tag: this.goDest ? 'CHOSEN' : this.dests().length + ' ACTS' };
@@ -331,11 +366,11 @@ const Town = {
         const w = Bank.piece(Bank.wornOf(kind).weapon), on = hov === kind;
         uiText(KITS[kind].name.toUpperCase(), x, y, { color: on ? '#ffffff' : HOT[2], track: 1 });
         uiText('LV ' + Levels.level(kind), x + 64, y, { color: on ? HY.cream : HY.dim });
-        if (w) this.pieceName(w.id, w.lv, x + 100, y, on); else uiText('no weapon', x + 100, y, { color: HY.faint });
-        if (typeof Ups !== 'undefined' && Ups.owed(kind).length) uiText('PICK UPGRADE', x + tw - 4, y, { color: Math.sin(UIK.t * 5) > -0.3 ? '#ffb84a' : HY.gold, align: 'right', track: 1 });          // (plan 70)
+        const owed = typeof Ups !== 'undefined' && Ups.owed(kind).length > 0;          // (2026-12-23: in place of the weapon: a long name ran under it)
+        if (owed) uiText('PICK UPGRADE', x + 100, y, { color: Math.sin(UIK.t * 5) > -0.3 ? '#ffb84a' : HY.gold, track: 1 }); else if (w) this.pieceName(w.id, w.lv, x + 100, y, on); else uiText('no weapon', x + 100, y, { color: HY.faint });
         y += 15;
       }
-      uiWrap(typeof Ups !== 'undefined' && Ups.waiting().length ? 'Someone has an upgrade to pick. Space opens their page.' : 'Space opens their gear and skills. Tab there goes to the next one.', x, Math.max(y + 4, 176), tw, { color: HY.dim });
+      uiWrap(typeof Ups !== 'undefined' && Ups.waiting().length ? 'Someone has an upgrade to pick. Space opens their page.' : partyOf().length ? 'Space opens their gear and skills. Tab there goes to the next one.' : 'Space opens his gear and skills.', x, Math.max(y + 4, 176), tw, { color: HY.dim });
     } else if (r.face) {
       const kind = r.face;
       TK.head(KITS[kind].name.toUpperCase(), x, y); y += 13;
@@ -385,10 +420,10 @@ const Town = {
     // (2026-12-10) the key bar names what Space does on the row chosen: a lesson starts, a destination sets out; with
     // nothing in the list there is nothing to choose. (plan 40) The footer also says what the row does, in plain words.
     const rows = this.rows(), cur = rows[this.sel] || {}, none = !rows.length;
-    const verb = none ? null : { town: 'enter', gate: cur.dest ? 'choose' : cur.go ? 'set out' : 'gear', dest: 'choose', kit: 'change', pick: 'equip', charge: 'use it', arts: 'open', art: 'take or leave', party: partyOf().includes(cur.member) ? 'send home' : 'take along', forge: 'open', stall: 'open', craft: 'craft', trade: 'trade', temper: 'temper', break: this.arm ? 'break it' : 'break down', yard: cur.course ? 'start' : 'fight' }[m];
-    const pairs = m === 'home' ? [['SPACE', 'go on']] : m === 'store' || m === 'hearth' ? [['SHIFT', 'back'], ['ESC', 'options']] : (none ? [] : [['ARROWS', 'choose']]).concat(verb ? [['SPACE', verb]] : [], this.up() ? [['SHIFT', 'back']] : [['ESC', 'options']]);
-    if (tabs) pairs.splice(1, 0, ['Q', ''], ['E', 'tabs']);
-    const say = m === 'home' ? 'Home again. Space goes out to the street.' : m === 'store' ? 'Everything you have brought home.' : m === 'hearth' ? 'The fire, and the tale so far.' : townSay(this, m, none ? null : cur);
+    const verb = none || (m === 'temper' && cur.piece && cur.piece.lv >= TEMPER_MAX) || (m === 'break' && cur.piece && this.isWorn(cur.piece)) ? null : { town: 'enter', gate: cur.dest ? 'choose' : cur.go ? 'set out' : 'gear', dest: 'choose', kit: 'change', pick: 'equip', charge: 'use it', arts: 'open', art: 'take or leave', party: partyOf().includes(cur.member) ? 'send home' : 'take along', forge: 'open', stall: 'open', craft: 'craft', trade: 'trade', temper: 'temper', break: this.arm ? 'break it' : 'break down', yard: cur.course ? 'start' : 'fight' }[m];
+    const pairs = m === 'home' ? [['SPACE', 'go on']] : m === 'store' ? [['ARROWS', 'look'], ['SHIFT', 'back'], ['ESC', 'options']] : m === 'hearth' ? (typeof Trophies !== 'undefined' && Trophies.list().length ? [['ARROWS', 'look']] : []).concat([['SHIFT', 'back'], ['ESC', 'options']]) : (none ? [] : [['ARROWS', 'choose']]).concat(verb ? [['SPACE', verb]] : [], this.up() ? [['SHIFT', 'back']] : [['ESC', 'options']]);
+    if (tabs) pairs.splice(1, 0, ['Q', ''], ['E', 'tabs']); else if (m === 'archive' && rows.length > 12) pairs.splice(1, 0, ['Q', ''], ['E', 'next act']); else if (m === 'dest' && this.lookN) pairs.splice(1, 0, ['A', ''], ['D', 'enemies']);
+    const say = m === 'home' ? 'Home again. Space goes out to the street.' : m === 'store' ? 'Everything you have brought home.' : m === 'hearth' ? 'News from town, everything you have beaten, and your records.' : townSay(this, m, none ? null : cur);
     TK.foot(say, pairs, this.denyT);
     TK.version();
     coverOpen(open, this.backDir ? -1 : 1);
@@ -458,7 +493,7 @@ const Town = {
     if (m === 'kit') items = rows.map(r => r.slot ? { k: (r.slot === 'weapon' ? WEAPON_NAME[Bank.who] : SLOT_NAME[r.slot]).toUpperCase(), tag: r.piece ? gearName(r.piece) : 'nothing equipped' }
       : r.artsRow ? { k: 'SKILLS', tag: Fresh.any('art.') ? 'NEW' : artsOf(Bank.who).skills.length + ' equipped' }
       : { k: 'ULTIMATE CHARGE', tag: OD_MODES[odModeOf(Bank.who)].name });
-    else items = rows.map(r => ({ k: r.label.toUpperCase(), tag: r.party && typeof Ups !== 'undefined' && Ups.waiting().length ? 'PICK AN UPGRADE' : r.label === 'Craft' && Fresh.keys().some(k => k.startsWith('print.') && Fresh.is(k) && (GEAR[k.slice(6)].slot === 'charm') === (m === 'stall')) ? 'NEW' : '' }));          // (v0.86.0)
+    else items = rows.map(r => ({ k: r.label.toUpperCase(), tag: r.party && typeof Ups !== 'undefined' && Ups.waiting().length ? 'PICK AN UPGRADE' : r.label === 'Craft' && Fresh.keys().some(k => k.startsWith('print.') && Fresh.is(k) && (GEAR[k.slice(6)].slot === 'charm') === (m === 'stall')) ? 'NEW' : typeof TownReady !== 'undefined' ? TownReady.tag(r.label, m) : '' }));          // (v0.86.0)
     // the fighter being outfitted, standing under their list
     if (m === 'kit') { const nm = `full.${Bank.who}.stand`, im = pic(nm, 1); if (im) { const k = back(open - 0.2, 0.3); posed(UI.g, nm, 1, Math.round(206 - im.width / 2 - (1 - k) * 60), 320 - im.height, {}); } }
     TK.cmd(items, { x: 22, y: 70, step: 38, stag: 8, slope: -0.05, side: 1, n: 2, n2: m === 'kit' ? 2 : 3, minW: 190, maxW: 286 }, this.sel, selT, open);
@@ -628,7 +663,7 @@ const Town = {
         y = uiWrap('Their ultimate costs no Focus. It has its own ring by their HP bar, and it is ready when the ring is full. The ring keeps its charge from fight to fight on a run.', x, y, tw, { color: HY.body }) + 6;
         uiText(OD_MODES[md].name.toUpperCase(), x, y, { color: '#ffd08a', track: 1 }); y += 12;
         y = uiWrap(OD_MODES[md].short, x, y, tw, { color: HY.gold }) + 6;
-        uiWrap('More ways to fill it are learned by fighting.', x, y, tw, { color: HY.dim });
+        uiWrap('Breaking an enemy, beating one and blocking clean fill it a little too. More ways to fill it are learned by fighting.', x, y, tw, { color: HY.dim });
       }
       else if (r && r.artsRow) {
         const A = artsOf(Bank.who);
@@ -653,7 +688,7 @@ const Town = {
       } else if (M) {
         const A = ARTS[r.who], L = artsOf(r.who);
         head(M.name.toUpperCase());
-        uiText(M.ult ? 'ultimate' : M.cost + ' focus', x + tw, y - 13, { color: HY.dim, align: 'right' });
+        uiText(moveCostTag(M).toLowerCase(), x + tw, y - 13, { color: HY.dim, align: 'right' });
         y = uiWrap(M.hint || '', x, y, tw, { color: HY.body }) + 4;
         if (M.note) y = uiWrap(M.note, x, y, tw, { color: HY.gold }) + 4;
         for (const e of echoLines(M)) for (const l of uiWrapLines(e.s, tw)) { uiTextTint(l, x, y, { color: HY.cream }); y += 11; }
@@ -665,16 +700,18 @@ const Town = {
       y = uiWrap('A recipe is a blueprint, materials and embers. What comes out is always the same: the luck is in finding the materials, never in the forge.', x, y, tw, { color: HY.body }) + 6;
       y = uiWrap('He knows the common pieces. Every other blueprint has to be found on a run and brought home.', x, y, tw, { color: HY.dim }) + 4;
       y = uiWrap(townOpen('stall') ? 'Swords and armor are made here. Charms are made at the stall by the Gate.' : 'Until the charm-maker comes, he makes charms too.', x, y, tw, { color: HY.dim }) + 8;
+      line(); y = this.drawMade(x, y, tw, G => G.slot !== 'charm' || !townOpen('stall'));
       line(); head('AT HOME');
-      const B = itemList(Bank.items);
-      if (B.length) uiItems(B.slice(0, 16), x, y, { w: tw, cols: 2 }); else uiWrap('No materials yet. Monsters drop them. Clear the area, or go home with H on the map, to bring them all back. If you fall, you keep the common materials and one more item.', x, y, tw, { color: HY.faint });
+      const B = itemList(Bank.items), fit = Math.max(2, Math.floor((318 - y) / 14)) * 2;
+      if (B.length) { uiItems(B.slice(0, B.length > fit ? fit - 1 : fit), x, y, { w: tw, cols: 2 }); if (B.length > fit) uiText('and ' + (B.length - fit + 1) + ' more', x + Math.floor(tw / 2), y + (fit / 2 - 1) * 14, { color: HY.dim }); } else uiWrap('No materials yet. Monsters drop them. Clear the area, or go home with H on the map, to bring them all back. If you fall, you keep the common materials and one more item.', x, y, tw, { color: HY.faint });
     } else if (m === 'stall') {
       head('THE CHARM-MAKER');
       y = uiWrap('Charms fit anyone. They are made here from a blueprint, materials and embers, as at the Forge. Tempering and breaking down are still the smith\'s work.', x, y, tw, { color: HY.body }) + 6;
       y = uiWrap(TRADE_N + ' materials of one monster can be traded for one of its next grade: common for rare, rare for epic. Nothing trades into the rarest materials.', x, y, tw, { color: HY.dim }) + 8;
+      line(); y = this.drawMade(x, y, tw, G => G.slot === 'charm');
       line(); head('AT HOME');
-      const B = itemList(Bank.items);
-      if (B.length) uiItems(B.slice(0, 16), x, y, { w: tw, cols: 2 }); else uiWrap('No materials yet.', x, y, tw, { color: HY.faint });
+      const B = itemList(Bank.items), fit = Math.max(2, Math.floor((318 - y) / 14)) * 2;
+      if (B.length) { uiItems(B.slice(0, B.length > fit ? fit - 1 : fit), x, y, { w: tw, cols: 2 }); if (B.length > fit) uiText('and ' + (B.length - fit + 1) + ' more', x + Math.floor(tw / 2), y + (fit / 2 - 1) * 14, { color: HY.dim }); } else uiWrap('No materials yet.', x, y, tw, { color: HY.faint });
     } else if (m === 'trade' && r) {
       const A = ITEMS[r.trade], Z = ITEMS[r.to], have = Bank.items[r.trade] || 0, item = (id, yy) => itemLabel(id, x, yy, { tile: true });
       head('GIVE ' + TRADE_N);
@@ -682,7 +719,7 @@ const Town = {
       head('GET 1');
       item(r.to, y); uiText('have ' + (Bank.items[r.to] || 0), x + tw, y, { color: HY.dim, align: 'right' }); y += 18;
       line();
-      y = uiWrap('Both come from the ' + KITS[A.from].name + '. A trade costs no embers and cannot be undone.', x, y, tw, { color: HY.body }) + 8;
+      y = uiWrap((A.from && KITS[A.from] ? 'Both come from the ' + KITS[A.from].name.replace(/^The /, '') : 'Both are found in area 3') + '. A trade costs no embers and cannot be undone.', x, y, tw, { color: HY.body }) + 8;
       // the pieces that ask for what he would get
       const uses = Object.keys(GEAR).filter(id => Bank.knows(id) && (GEAR[id].needs || []).some(n => n[0] === r.to));
       if (uses.length) { head('USED IN'); y += 2; for (const id of uses.slice(0, 7)) { this.pieceName(id, 0, x, y, false); y += 13; } }
@@ -692,35 +729,42 @@ const Town = {
         head('? ? ?');
         uiWrap('Not met yet. A page is written the first time he fights it.', x, y, tw, { color: HY.faint });
       } else {
-        // (v0.25.0) the tally sits beside the name: a boss's page needs the foot of the panel for its drops
-        uiText('met ' + r.met.met + '  ·  felled ' + r.met.felled, x + tw, y, { color: HY.dim, align: 'right' });
-        head(K.name.toUpperCase() + (ELITE_KIND[r.kind] ? '  ·  ELITE' : ''));
-        // (plan 40: three to a row, so a boss's page fits its card)
-        const c3 = Math.floor(tw / 3), AN = typeof archerNote === 'function' && archerNote(r.kind);          // (the archer's notes: the page is set tighter to fit them)
+        // (polish, 2026-12-23) its picture at the top right, and where it is met; the numbers stand beside it
+        const AN = typeof archerNote === 'function' && archerNote(r.kind), PW = 56, at = bookPlace(r.kind), nw = tw - PW - 10, boss = foeRank(r.kind) > 1;
+        slab(g, x + tw - PW + 3, y - 7, PW, 48, 5, HY.hot[4]); slab(g, x + tw - PW, y - 10, PW, 48, 5, '#453642');
+        g.save(); g.beginPath(); g.moveTo(x + tw - PW + 5, y - 10); g.lineTo(x + tw + 5, y - 10); g.lineTo(x + tw, y + 38); g.lineTo(x + tw - PW, y + 38); g.closePath(); g.clip(); bookFace(r.kind, x + tw - PW, y - 11, PW + 4, 50); g.restore();
+        if (boss || ELITE_KIND[r.kind]) uiText(boss ? 'BOSS' : 'ELITE', x + tw - PW + 7, y - 1, { color: boss ? '#ff9a6a' : HY.gold, edge: 'line' });
+        uiText(K.name.toUpperCase(), x, y, { color: HY.hot[2], track: 2 });
+        uiText((at ? at + '  ·  ' : '') + 'met ' + r.met.met + '  ·  beaten ' + r.met.felled, x, y + 11, { color: HY.dim }); y += 24;
+        const c3 = Math.floor(nw / 3);
         [['HP', K.hp], ['STR', S.str], ['DEF', S.def], ['RES', S.res], ['SPD', S.spd], ['Stagger', K.stagger]].forEach(([a, b], i) => {
           const cx = x + (i % 3) * c3, cy = y + Math.floor(i / 3) * 11;
-          uiText(a, cx, cy, { color: HY.dim }); uiText(String(b), cx + c3 - 12, cy, { color: HY.cream, align: 'right' });
+          uiText(a, cx, cy, { color: HY.dim }); uiText(String(b), cx + c3 - 10, cy, { color: HY.cream, align: 'right' });
         });
-        y += AN ? 23 : 28;
+        y += AN ? 23 : 27;
         // (v0.25.0) plates: how many, what each takes off a blow, and what breaks them
         if (K.plates) { uiText('Plates', x, y, { color: HY.dim }); uiText(K.plates.n + ', ' + K.plates.each + ' Plate each', x + 136, y, { color: HY.cream, align: 'right' }); uiText('broken by Sunder', x + tw, y, { color: HY.dim, align: 'right' }); y += 11; }
         // (v0.25.0, plan 04 section 8) its elements: what the party has found by trying them (Bank.aff, from
         // the engine's notes); an element never tried on it stays unknown
         line(); head('ITS ELEMENTS');
-        ARCHIVE_ELS.forEach(([el, name, col], i) => {
+        // (only the ones tried on it: no rows of question marks)
+        const els = ARCHIVE_ELS.filter(([el]) => Bank.affOf(r.kind, el));
+        if (!els.length) uiText('None tried on it yet.', x, y, { color: HY.faint });
+        els.forEach(([el, name, col], i) => {
           const k = Bank.affOf(r.kind, el), cx = x + (i % 3) * Math.floor(tw / 3), cy = y + Math.floor(i / 3) * 11;
-          uiBox(cx, cy - 6, 3, 6, k ? col : HY.faint);
-          uiText(name, cx + 6, cy, { color: k ? HY.cream : HY.faint });
-          uiText(k === 'weak' ? 'weak' : k === 'resist' ? 'resists' : k ? 'plain' : '?', cx + Math.floor(tw / 3) - 8, cy, { color: k === 'weak' ? '#ff9a6a' : k === 'resist' ? '#9a98ae' : HY.dim, align: 'right' });
+          uiBox(cx, cy - 6, 3, 6, col); uiText(name, cx + 6, cy, { color: HY.cream });
+          uiText(k === 'weak' ? 'weak' : k === 'resist' ? 'resists' : 'normal', cx + Math.floor(tw / 3) - 8, cy, { color: k === 'weak' ? '#ff9a6a' : k === 'resist' ? '#9a98ae' : HY.dim, align: 'right' });
         });
-        y += AN ? 20 : 25; line(); head('ITS MOVES');
+        y += (els.length > 3 ? 11 : 0) + (AN ? 9 : 14); line(); head('ITS MOVES');
         // (two columns once it has more than five: a boss has many)
         const mv = K.moves.filter((id, i, L) => L.findIndex(q => MOVES[q].name === MOVES[id].name) === i);          // (a move with two versions is one line)
+        const more = mv.length > 16 ? mv.length - 15 : 0; if (more) mv.length = 15;          // (the Collector and everything he has borrowed)
         const two = mv.length > (AN ? 4 : 5), half = Math.ceil(mv.length / 2), cw = two ? Math.floor(tw / 2) - 6 : tw, lh = two ? 10 : 11;
         mv.forEach((id, i) => {
-          const n = MOVES[id].blows.length, cx = x + (two && i >= half ? cw + 12 : 0), cy = y + (two ? (i >= half ? i - half : i) : i) * lh;
-          uiText(MOVES[id].name, cx, cy, { color: HY.cream }); uiText(n ? n + (n > 1 ? ' blows' : ' blow') : 'no blow', cx + cw, cy, { color: HY.dim, align: 'right' });
+          const cx = x + (two && i >= half ? cw + 12 : 0), cy = y + (two ? (i >= half ? i - half : i) : i) * lh;
+          uiText(MOVES[id].name, cx, cy, { color: HY.cream }); uiText(foeHits(id), cx + cw, cy, { color: HY.dim, align: 'right' });
         });
+        if (more) uiText('and ' + more + ' more', x + cw + 12, y + (half - 1) * lh, { color: HY.dim });
         y += (two ? half : mv.length) * lh + (AN ? 0 : 3);
         // (v0.44.0) the lore the archer can learn from it: its name once she has it, "? ? ?" until then
         const LO = typeof LORE !== 'undefined' && LORE[r.kind];
@@ -732,6 +776,9 @@ const Town = {
         }
         // (plan 27, lore pages) what the archer has to say about it, once she has studied one (js/archer-notes.js)
         if (AN) { line(); head(KITS.archer.name.toUpperCase() + "'S NOTES"); y = uiWrap(AN, x, y, tw, { color: '#b8f08a' }); }
+        // (2026-12-23) what an optional boss gives when it is beaten: a weapon of its own, not materials
+        const GV = typeof ROAD_GIVES !== 'undefined' && r.met.felled ? (ROAD_GIVES[r.kind] || []).filter(i => ITEMS[i] && ITEMS[i].gear) : [];
+        if (GV.length) { line(); head('THE FIRST TIME IT IS BEATEN'); for (const i of GV) { const own = Bank.gear.some(p => p.id === ITEMS[i].gear); itemLabel(i, x, y, { text: GEAR[ITEMS[i].gear].name }); uiText(own ? 'yours' : '', x + tw, y, { color: HY.dim, align: 'right' }); y += 13; } }
         if (D.length) { line(); head('IT DROPS'); }          // (the Rival drops nothing)
         if (D.length && !D.some(id => r.met.drops[id])) { uiText('Nothing yet.', x, y, { color: HY.faint }); y += 11; }
         for (const id of D.filter(id => r.met.drops[id])) {
@@ -779,6 +826,19 @@ const Town = {
         uiText(R.embers + ' embers', x, y, { color: learned ? HY.dim : HY.hot[2] }); y += 12;
         uiItems(Object.entries(R.items || {}), x, y, { w: tw, cols: 1 });
       } else uiWrap(learned ? 'Learned.' : 'No reward: this is the first lesson.', x, y, tw, { color: HY.dim });
+    } else if (m === 'yard' && r && r.rematch) {
+      // (polish, 2026-12-23) one of the elites and bosses met, as the Archive shows it (js/yardboss.js)
+      const q = r.rematch, k = q.enc.kinds[0], K = KITS[k], S = Object.assign({}, STATS0, K.stats), PW = 56, sc = q.enc.scale || {}, seen = Bank.seen[k] || {};
+      slab(g, x + tw - PW + 3, y - 7, PW, 48, 5, HY.hot[4]); slab(g, x + tw - PW, y - 10, PW, 48, 5, '#453642');
+      g.save(); g.beginPath(); g.moveTo(x + tw - PW + 5, y - 10); g.lineTo(x + tw + 5, y - 10); g.lineTo(x + tw, y + 38); g.lineTo(x + tw - PW, y + 38); g.closePath(); g.clip(); bookFace(k, x + tw - PW, y - 11, PW + 4, 50); g.restore();
+      uiText(r.label.toUpperCase(), x, y, { color: HY.hot[2], track: 2 });
+      uiText('Area ' + Math.ceil(q.act / 3) + ', act ' + ((q.act - 1) % 3 + 1) + '  ·  ' + (q.road ? 'optional boss' : q.kind), x, y + 11, { color: HY.dim });
+      uiText('met ' + (seen.met || 0) + '  ·  beaten ' + (seen.felled || 0), x, y + 22, { color: HY.dim }); y += 44; line();
+      const c3 = Math.floor(tw / 3);
+      [['HP', Math.round(K.hp * (sc.hp || 1))], ['STR', Math.round(S.str * (sc.str || 1))], ['DEF', S.def], ['RES', S.res], ['SPD', S.spd], ['Stagger', K.stagger]].forEach(([a, b], i) => { const cx = x + (i % 3) * c3, cy = y + Math.floor(i / 3) * 11; uiText(a, cx, cy, { color: HY.dim }); uiText(String(b), cx + c3 - 12, cy, { color: HY.cream, align: 'right' }); });
+      y += 27; line();
+      y = uiWrap('A rematch: the whole party as it is now, with its gear and skills, and every ultimate ready. No boons. Nothing is won or lost but your best time.', x, y, tw, { color: HY.body }) + 6;
+      { const F1 = ((Bank.story || {}).yardFast || {})[yardKey(q)], F2 = k === 'rival' ? 0 : ((Bank.story || {}).fast || {})[sameFoe(k)]; if (F1 || F2) line(); if (F1) { uiText('Fastest in the Yard', x, y, { color: HY.dim }); uiText(WinPlaque.clock(F1), x + tw, y, { color: '#ffe08c', align: 'right' }); y += 12; } if (F2) { uiText('Fastest on the road', x, y, { color: HY.dim }); uiText(WinPlaque.clock(F2), x + tw, y, { color: HY.cream, align: 'right' }); y += 12; } }
     } else if (m === 'yard' && r) {
       const def = FIGHTS[r.fight], kinds = [];
       for (const e of def.enemies) if (!kinds.includes(e.kind)) kinds.push(e.kind);
@@ -789,17 +849,24 @@ const Town = {
         y = uiWrap(K.moves.map(id => MOVES[id].name).join('  ·  '), x + 8, y, tw - 8, { color: HY.dim }) + 4;
       }
       y += 4; line();
-      uiWrap((FIGHTS[r.fight].with ? 'Practice with the ' + FIGHTS[r.fight].with + ' at your side. ' + ROSTER_ROLE[FIGHTS[r.fight].with] + ' No gear.' : 'Practice: he fights as he is, without his gear.') + ' Nothing is won or lost. P shows the timing ring, R starts the fight again, T comes back to town.', x, y, tw, { color: HY.body });
+      uiWrap((FIGHTS[r.fight].with ? 'Practice with the ' + FIGHTS[r.fight].with + ' at your side. ' + ROSTER_ROLE[FIGHTS[r.fight].with] + ' No gear.' : 'Practice: he fights as he is, without his gear.') + ' Nothing is won or lost. P shows how early or late you press, R starts the fight again, T comes back to town.', x, y, tw, { color: HY.body });
     }
     g.restore();
   },
 
   // The Hearth, and the homecoming: the fire's lines on one slab. At the Hearth, every line heard so far
   // and the road's tally; coming home, the new lines and what is new in town, dealt in one at a time.
+  // (2026-12-23) how many of the pieces the smith knows are owned: a bar to fill, of what has been found and nothing else
+  drawMade(x, y, w, of) {
+    const K = Object.keys(GEAR).filter(id => !GEAR[id].base && !GEAR[id].relic && GEAR[id].needs && of(GEAR[id]) && Bank.knows(id)), have = K.filter(id => Bank.gear.some(p => p.id === id)).length, all = K.length > 0 && have === K.length;
+    uiText(all ? 'ALL OF THEM OWNED' : 'PIECES OWNED', x, y, { color: all ? '#ffe08c' : HY.hot[2], track: 2 }); uiText(have + ' of the ' + K.length + ' known', x + w, y, { color: all ? '#ffe08c' : HY.cream, align: 'right' });
+    uiBar(x, y + 5, w, 3, K.length ? have / K.length : 0, all ? '#ffe08c' : HY.hot[2]); return y + 18;
+  },
   drawHearth(open) {
-    const g = UI.g, X = 18, W = 604, home = this.mode === 'home', x = X + 30, tw = W - 64;
+    const g = UI.g, X = 18, W = 604, home = this.mode === 'home', wall = !home && typeof Trophies !== 'undefined' && Trophies.any(), x = X + 30, tw = wall ? 250 : W - 64;
     g.save(); g.translate(0, Math.round((1 - ease(open - 0.04, 0.24)) * 30));
     TK.card(X, 60, W, 258, { color: 'rgba(20,14,15,0.86)' });
+    if (wall) Trophies.draw(X + 306, 80, W - 340, open);
     let y = 80;
     let lines = home ? this.news.lines : HEARTH_LINES.filter(L => Bank.told[L.id]);
     uiText('BY THE FIRE', x, y, { color: HY.hot[2], track: 2 }); y += 16;
@@ -837,20 +904,23 @@ const Town = {
       if (N.length) {
         y += 4; uiBox(x, y - 4, tw, 1, HY.hot[4]); y += 10;
         uiText('NEW IN TOWN', x, y, { color: HY.hot[2], track: 2 }); y += 15;
-        N.forEach((n, i) => {
+        // (2026-12-23) a good run learns more than there's room for, and what was past the edge was never mentioned: the best first, and the rest counted
+        const room = Math.max(1, Math.floor((312 - y) / 12) + 1), S = N.length > room ? N.map((n, i) => [n, (n.join ? 200 : n.open ? 100 : n.gear ? 10 + (GEAR[n.gear].rar || 0) * 5 : 1) - i * 0.01]).sort((a, b) => b[1] - a[1]).map(e => e[0]) : N;
+        const V = N.length > room ? S.slice(0, room - 1).concat([{ text: 'and ' + (N.length - room + 1) + ' more: the Forge and the Archive have them all', more: true }]) : N;
+        V.forEach((n, i) => {
           const q = open - t0 - i * 0.14;
-          if (q <= 0 || y > 312) return;
+          if (q <= 0) return;
           const fresh = q < 0.12;
           if (n.gear) { const tx = this.pieceName(n.gear, 0, x, y, fresh); uiText(n.text, x + tw, y, { color: HY.dim, align: 'right' }); }
-          else uiText(n.text, x, y, { color: fresh ? '#ffffff' : n.open ? '#ffd08a' : HY.cream });
+          else uiText(n.text, x, y, { color: fresh ? '#ffffff' : n.more ? HY.dim : n.open ? '#ffd08a' : HY.cream });
           y += 12;
         });
       }
     } else {
-      const met = bookKinds().length, open8 = PLACES.filter(P => townOpen(P.id)).length;
-      uiBox(x, 288, tw, 1, HY.hot[4]);
+      const met = bookKinds().length;
+      uiBox(x, 288, W - 64, 1, HY.hot[4]);
       uiText('THE ROAD SO FAR', x, 300, { color: HY.hot[2], track: 2 });
-      uiText(`Runs ${Bank.runs}  ·  areas cleared ${Bank.wins}  ·  falls ${Bank.runs - Bank.wins}  ·  elites felled ${Bank.elites}  ·  monsters met ${met}  ·  doors open ${open8} of ${PLACES.length}`, x, 312, { color: HY.body });
+      uiText(`Runs ${Bank.runs}  ·  areas cleared ${Bank.wins}  ·  falls ${Bank.falls()}  ·  elites beaten ${Bank.elites}  ·  kinds of enemy met ${met}`, x, 312, { color: HY.body });
     }
     g.restore();
   },

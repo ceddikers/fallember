@@ -167,7 +167,7 @@ function cePart(q, P, t, o = {}) {
 }
 
 ART.cloudeel = {
-  rest: 'idle', facing: 'left', poses: CE_POSES, mass: 2, floats: true, noSwing: true, hitY: 58, hitX: 50, front: 46, wide: 150, tall: 110, camTall: 250, tagUp: 30, stepSfx: 'ceSlide', face: { x: 60, y: -84 },
+  rest: 'idle', facing: 'left', poses: CE_POSES, mass: 2, floats: true, noSwing: true, hitY: 58, hitX: 50, front: 46, wide: 150, tall: 110, camTall: 250, tagUp: 30, stepSfx: 'ceSlide', face: { x: 66, y: -66, size: 44 },
   shoulder: p => ({ x: p.hx, y: p.hy }),
   hurt: (h, p) => ({ hx: p.hx - 14, hy: p.hy - 10, ha: p.ha - 24, jaw: Math.max(p.jaw, 22), sw: p.sw - 9, dp: p.dp - 10, fr: 1 }),
   // It is never still and never straight: the loops slide through the cloud, the skin with them. Every so often it leans down and

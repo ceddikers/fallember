@@ -136,7 +136,7 @@ function saiAi(F, u) {
   if (u.saiOpen) { if (!m.bag || !m.bag.length) m.bag = [...saiShuf(F, 3).map(i => ['saiPluck', 'saiPlay', 'saiBow'][i]), ...saiShuf(F, 3).map(i => ['saiMoon', 'saiLook', 'saiFive'][i])].filter(q => q !== m.last); return go(m.bag.shift()); }
   const ids = ['saiWheel', 'saiCradle', 'saiShade', 'saiWater'].filter(q => q !== m.last && q !== m.last2); return go(ids[Math.floor(F.rng() * ids.length)]);
 }
-KITS.saint = { name: 'The Saint', art: 'saint', bossy: true, hp: 28000, stats: { str: 153, mag: 129, def: 20, res: 20, spd: 38, eva: 0 }, stagger: 70, weak: [], resist: [], moves: ['saiWheel', 'saiCradle', 'saiShade', 'saiWater', 'saiLend', 'saiGive', 'saiEyes', 'saiMoon', 'saiLook', 'saiFive', 'saiPluck', 'saiPlay', 'saiBow', 'saiFull'], ai: saiAi };
+KITS.saint = { name: 'The Saint', art: 'saint', bossy: true, hp: 39000, stats: { str: 184, mag: 155, def: 20, res: 20, spd: 48, eva: 0 }, stagger: 70, weak: [], resist: [], moves: ['saiWheel', 'saiCradle', 'saiShade', 'saiWater', 'saiLend', 'saiGive', 'saiEyes', 'saiMoon', 'saiLook', 'saiFive', 'saiPluck', 'saiPlay', 'saiBow', 'saiFull'], ai: saiAi };
 FIGHTS.saint = { name: 'The Saint', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'saint', x: 452, y: FIGHT_Y }] };
 if (typeof withParty === 'function') FIGHTS.saintAct = withParty(FIGHTS.saint, [{ kind: 'mage' }, { kind: 'duelist' }], [{ kind: 'archer' }, { kind: 'healer' }]);
 

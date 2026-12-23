@@ -7,7 +7,8 @@
 // ---------------------------------------------------------------- paint (each shape filled pixel by pixel)
 const dgP = L => L.map(PK), DG_FIRE = dgP(['#2a0806', '#6a1606', '#b8340a', '#ee6a14', '#ffa63a', '#ffdc7c', '#fff8dc']);
 const DG_STEEL = dgP(['#15161d', '#2c2f3a', '#50566a', '#8a92a6', '#cdd4e0']), DG_BONE = dgP(['#3a2a22', '#6e5440', '#a88a68', '#dcc49a', '#fbf0d0']);
-const DG_FLOOR = 1;          // (nothing of it goes through the floor)
+let DG_FLOOR = 1;          // (nothing of it goes through the floor; lower down the picture while he is round someone standing nearer: blkFloor)
+const blkFloor = w => { DG_FLOOR = w && w.w && w.w.coil && w.w.gy > 0 ? w.w.gy + 8 : 1; };
 const dgFire = h => DG_FIRE[clamp(Math.round(h * 6), 0, 6)];
 const dgTone = (R, t) => R[clamp(Math.round(t), 0, R.length - 1)];
 const dgPt = (x, y) => ({ x, y }), dgOn = (o, a, x, y) => { const c = Math.cos(a), s = Math.sin(a); return { x: o.x + x * c - y * s, y: o.y + x * s + y * c }; };
@@ -221,8 +222,8 @@ function blkArm(A, spread, far, up) {
   dgEll(A.h, 4, 3.4, A.a, (u, v, l) => dhTone(R, l, 0.7)); dhClaws(dgOn(A.h, A.a, 2, 0), A.a - 0.25 - spread * 0.75, A.a + 0.65 + spread * 0.45, 4, 10 + spread * 3, 1.7);
 }
 function blkDraw(p, st, q = {}) {
-  const X = Math.round(p.x), Y = Math.min(0, Math.round(p.y)), J = blkJoints(p), t = p.beat || 0;
-  if (J.way) { let x0 = -165, y0 = -238 + Y, x1 = 190, y1 = 14; if (J.way.k > 0.98) { x0 = y0 = 1e9; x1 = y1 = -1e9; for (const [x, y] of J.way.D) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const R = J.ring.r + 58; x0 = Math.min(x0 - 34, J.ring.x - R); x1 = Math.max(x1 + 34, J.ring.x + R); y0 = Math.min(y0 - 34, J.ring.y - R); y1 = Math.min(40, Math.max(y1 + 30, J.ring.y + R)); y0 = Math.max(y0, Math.min(y1, 40) - PR.SH + 2, -332); x0 = Math.max(x0, -232); if (y1 <= y0) y1 = y0 + 2; if (x1 <= x0) x1 = x0 + 2; } prBegin(x0, y0, x1, y1); } else prBegin(-165 + X, -238 + Y, 190 + X, 14);
+  const X = Math.round(p.x), Y = Math.min(0, Math.round(p.y)), J = blkJoints(p), t = p.beat || 0; blkFloor(J.way);
+  if (J.way) { let x0 = -165, y0 = -238 + Y, x1 = 190, y1 = 14; if (J.way.k > 0.98) { x0 = y0 = 1e9; x1 = y1 = -1e9; for (const [x, y] of J.way.D) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const R = J.ring.r + 58; x0 = Math.min(x0 - 34, J.ring.x - R); x1 = Math.max(x1 + 34, J.ring.x + R); y0 = Math.min(y0 - 34, J.ring.y - R); y1 = Math.min(84, Math.max(y1 + 30, J.ring.y + R)); y0 = Math.max(y0, y1 - PR.SH + 2, -332);          /* (2026-12-23: 84, it was 40: the one in front stands lower than that, and his coils were cut off flat above them) */ x0 = Math.max(x0, -232); if (y1 <= y0) y1 = y0 + 2; if (x1 <= x0) x1 = x0 + 2; } prBegin(x0, y0, x1, y1); } else prBegin(-165 + X, -238 + Y, 190 + X, 14);
   const D = dgSpline(J.way && J.way.k > 0.98 ? J.way.D : J.P, 2), n = D.length - 1, T = D[n].s, inF = J.ring.k > 0.5;
   // his heart: the one place all the fire comes from, in the deep of his chest (where he can be hurt)
   let hs = 0, hd = 1e9; for (const q of D) { const d = Math.hypot(q.x - J.heart.x, q.y - J.heart.y); if (d < hd) { hd = d; hs = q.s; } }
@@ -242,7 +243,7 @@ function blkDraw(p, st, q = {}) {
   if (inF && J.ring.neck) blkRing(J, p, 2); else if (inF) { blkRing(J, p, 1); blkSwords(J, p); }
   dhHead(J.H, J.ha, 0.96, J.jaw, t, { heat: clamp(p.heat * 0.8 + p.glow * 0.6 * clamp(p.climb * 2 - 1, 0, 1), 0, 1.1), eye: p.eye });
   if (inF && !J.ring.neck) blkRing(J, p, 2);
-  sprKeep(st, true, q.tint, '#ffc890'); return st;
+  sprKeep(st, true, q.tint, '#ffc890'); blkFloor(null); return st;
 }
 
 // ---------------------------------------------------------------- his poses
@@ -251,7 +252,7 @@ const BLK_POSES = {
   down: blkPose({ a: 34, b: 112, c: -18, look: -44, jaw: 10, nS: 30, nE: -20, fS: 10, tA: -4, heat: 0.22, eye: 0, rr: 0.55, rh: 0, rx: 40, ry: 70, gone: 7 }),
 };
 ART.blackSun = {
-  rest: 'idle', mirror: true, poses: BLK_POSES, mass: 4, stride: 0, noSwing: true, hitY: 62, hitX: 10, front: 34, wide: 96, tall: 168, tagUp: 172, camTall: 205, face: { x: 14, y: -138, size: 40 },
+  rest: 'idle', mirror: true, poses: BLK_POSES, mass: 4, stride: 0, noSwing: true, hitY: 62, hitX: 10, front: 34, wide: 96, tall: 168, tagUp: 172, camTall: 205, face: { x: 27, y: -138, size: 44 },
   draw: blkDraw, shoulder: p => blkAt(p, J => J.near.s), edge: p => { const J = blkJoints(p); return [J.H, J.mouth]; },
   hurt: h => (h.down ? { y: 0, a: 14, b: 46, c: 24, look: 12, jaw: 20, tA: -8, nS: -20, fS: -30, rx: -14, ry: 10, rr: 0.9 }
     : { a: -16, b: -26, c: -20, look: -26, jaw: 26, tA: 12, tC: 14, nS: -34, nE: -26, nC: 1, fS: -30, fE: -20, fC: 1, rx: -10, ry: -5, rs: -14, rh: 1.3, heat: 1.2 }),

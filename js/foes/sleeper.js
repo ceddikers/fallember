@@ -80,7 +80,7 @@ edgArt('sleeper', SLP_POSES, (p, st, d) => {
   for (const [x, y] of [[22, 4], [23, 5], [22, 5], [21, 4]]) dot(x, y, T[1]); for (const [x, y] of [[31, 2.4], [32, 7], [30, 12]]) prLine(hd(20, 7), hd(x, y + Math.sin(p.tm * 1.3 + x) * 0.6), T[6]);
   for (const f of [G.paw(p1), G.paw(p2), G.toe(q1), G.toe(q2)]) for (const [a, b] of [[0, 0], [0, 1], [-3, -0.4], [-3, 0.8]]) prDot(clbOff(f, a, b), T[1]);
 }, {
-  hitY: 28, rim: '#f0e0c8', art: { tall: 66, hitY: 28, hitX: 12, front: 26, wide: 70, stride: 46, stepSfx: 'slpPad', face: { x: 32, y: -44, size: 60 }, hurt: (h, p) => ({ Kx: p.Kx - 4, Ky: p.Ky - 3, hr: p.hr - 12, e1: p.e1 - 14, e2: p.e2 - 14, Cx: p.Cx - 2 }) },
+  hitY: 28, rim: '#f0e0c8', art: { tall: 66, hitY: 28, hitX: 12, front: 26, wide: 70, stride: 46, stepSfx: 'slpPad', face: { x: 41, y: -32, size: 44 }, hurt: (h, p) => ({ Kx: p.Kx - 4, Ky: p.Ky - 3, hr: p.hr - 12, e1: p.e1 - 14, e2: p.e2 - 14, Cx: p.Cx - 2 }) },
   state(v, p, t, a, w) {
     const G = slpRig(p), id = a && a.id, e = slpEar(G.hd(-1, -8), p.e1, p.c1, 3, 22), e2 = slpEar(G.hd(-5, -8), p.e2, p.c2, 3, 22); v.slpNose = w(G.hd(24, 5)); v.slpEars = [w(e[3]), w(e2[3])];
     if (id === 'slpBox') { const f = p.p2x > p.p1x ? G.p2 : G.p1; clbTrail(v, t, w(clbMix(G.C, f, 0.5)), w(G.paw(f))); } else if (id === 'slpBoth') clbTrail(v, t, w(G.q1), w(G.toe(G.q1))); else if (id === 'slpLeap') clbTrail(v, t, w(clbOff(G.R, 0, -14)), w(G.paw(G.p1))); else if (p.e2 > -60 && p.e1 < -100) clbTrail(v, t, w(e2[1]), w(e2[3])); else clbTrail(v, t, w(e[1]), w(e[3]));

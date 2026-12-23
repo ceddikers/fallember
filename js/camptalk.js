@@ -191,7 +191,7 @@ const CampTalk = {
   context(s) {
     const P = s.party || [], low = k => P.some(p => p.kind === k && p.hp < p.hpMax * 0.4);
     return {
-      runs: Bank.runs, falls: Bank.runs - Bank.wins, fights: s.fights, gold: s.gold, boons: s.boons.length,
+      runs: Bank.runs, falls: Bank.falls(), fights: s.fights, gold: s.gold, boons: s.boons.length,
       heroLow: s.hp < s.hpMax * 0.4, mageLow: low('mage'), low, anyLow: s.hp < s.hpMax * 0.4 || P.some(p => p.hp < p.hpMax * 0.4),
       felled: k => (s.seen[k] && s.seen[k].felled) || 0, night: !!Bank.story.campNight,
       act: s.act || 1, between: !!s.actCamp, size: 1 + P.length,
@@ -251,7 +251,7 @@ const CampTalk = {
     if (t >= this.sc.len) { this.end(); Camp.draw(ctx, App.wall); return; }
     this.sc.draw(ctx, t);
     uiBegin();
-    uiText('Space: next  ·  Shift: skip', AW - 10, AH - 8, { color: HY.dim, align: 'right' });
+    uiKeys([['SPACE', 'next'], ['SHIFT', 'skip']], AW - 10, AH - 8, 'right');          // (2026-12-23: as every other scene, so Shift is held to skip; a tap of it lost the whole talk)
     uiEnd(ctx);
   },
   // a remark: the slab with the talk face, on the side of the fire they sit on
@@ -265,7 +265,7 @@ const CampTalk = {
     const rows = uiWrapLines(L.text, w, { color: HY.cream });
     let left = n;
     rows.forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), x, top + 30 + i * 12, { color: HY.cream, edge: 'line' }); left -= r.length + 1; });
-    uiText(this.script ? 'Space: next  ·  Shift: skip' : 'Space: next  ·  Shift: done', AW - 10, AH - 8, { color: HY.dim, align: 'right' });
+    uiKeys([['SPACE', 'next'], ['SHIFT', 'skip']], AW - 10, AH - 8, 'right');
     g.globalAlpha = 1;
   },
   // who is talking now (the camp has them look up)

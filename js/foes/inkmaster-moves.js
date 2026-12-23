@@ -148,7 +148,7 @@ function ikAi(F, u) {
 KITS.inkmaster = { name: 'The Ink Master', art: 'inkmaster', bossy: true, ink: true,
   // (step 7, at level 6 with hero, mage and duelist, no gear or boons: 40% timing wins about 1 in 20, 60% about 6 in 10, 80% always.
   // node tools/area1bal.js 60 ink)
-  hp: 10000, stats: { str: 24, mag: 14, def: 18, res: 18, spd: 44, eva: 0 }, stagger: 50,
+  hp: 14500, stats: { str: 33, mag: 19, def: 18, res: 18, spd: 57, eva: 0 }, stagger: 50,
   weak: [], resist: [], moves: ['ikBroad', 'ikTiger', 'ikCrane', 'ikCarp', 'ikRain', 'ikSign', 'ikBlank', 'ikScroll', 'ikCoat'], ai: ikAi,
   actEnd(F, u, a) {
     const M = u.mem;

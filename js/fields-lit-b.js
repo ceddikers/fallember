@@ -225,6 +225,7 @@ FIELDS.steppe = {
     flbFloorUnmark();
     c.fill(-c.M, FLOOR_TOP, AW + c.M * 2, 1, PK('#140808'));
 
+    flKnee(FLOOR_TOP, AH + c.M, 112, 0.35);          // (2026-12-23) the open ground held down: this red floor bloomed over everyone on it, and Sophie burnt out pink
     // ---- the glowing cracks: the far wall of each crack lit, a hot core, a dark near lip, and the ash round it
     // warmed in a soft falloff (the heat lighting its own ground)
     const crack = [], hot = [];

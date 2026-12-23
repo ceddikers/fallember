@@ -52,7 +52,7 @@ if (typeof BOON_ICONS !== 'undefined') {
 const COLLECT_WEAPONS = ['crescentEdge', 'hookFoil', 'ropeLantern'];
 if (typeof NEW_WEAPONS !== 'undefined') {
   const W = (id, o) => { GEAR[id] = NEW_WEAPONS[id] = Object.assign({ slot: 'weapon', rar: 4, relic: true, own: 'THE COLLECTOR', embers: 200 }, o); ITEMS['relic_' + id] = { name: 'Relic: ' + o.name, rar: 4, kind: 'relic', gear: id }; };
-  W('crescentEdge', { name: 'Crescent Edge', stat: { str: 30, def: 6 }, fx: { counterAll: 0.6 }, text: 'His counters also hit every other enemy, for 60% of the damage.', fx5: { counterAll: 1 }, text5: 'His counters also hit every other enemy, for full damage.' });
+  W('crescentEdge', { name: 'Crescent Edge', stat: { str: 30, def: 6 }, fx: { counterAll: 0.6 }, text: 'His counters also hit every other enemy, for 60% of the damage. A lone enemy takes 30% more.', fx5: { counterAll: 1 }, text5: 'His counters also hit every other enemy, for full damage. A lone enemy takes 50% more.' });
   W('hookFoil', { name: 'Hook Foil', who: 'duelist', stat: { str: 28, crit: 6 }, fx: { markStay: 1 }, text: 'When he uses up his Marks, 1 stays on the enemy.', fx5: { markStay: 2 }, text5: 'When he uses up his Marks, 2 stay on the enemy.' });
   W('ropeLantern', { name: 'Lantern on a Rope', who: 'healer', stat: { mag: 28, res: 8 }, fx: { healNext: 0.4 }, text: 'When she heals one fighter, the most hurt of the others is healed for 40% as much.', fx5: { healNext: 0.7 }, text5: 'When she heals one fighter, the most hurt of the others is healed for 70% as much.' });
 }

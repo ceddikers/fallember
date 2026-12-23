@@ -11,7 +11,7 @@
 const DEST_EXTRA = { 1: ['quickscale'], 2: ['hunter', 'rival', 'quickscale'], 3: ['hunter', 'sable', 'quickscale'] };
 // (plan 44) what a road boss hands over when beaten, instead of materials: all of it is found with the first win
 const ROAD_GIVES = { inkmaster: ['relic_longBrush', 'heartstone'], sixshot: ['relic_sixer', 'heartstone'], shroud: ['relic_fivePiece', 'heartstone'], saint: ['relic_nightLamp', 'heartstone'], asone: ['relic_halfMoon', 'heartstone'] };
-const ROAD_BOSS = { inkmaster: true, sixshot: true, shroud: true, saint: true, asone: true };
+const ROAD_BOSS = { inkmaster: true, sixshot: true, shroud: true, saint: true, asone: true, sable: true, nobody: true, collector: true, drummer: true };
 const destDrops = k => dropsOfFoe(k).concat(ROAD_GIVES[k] || []);
 const destGot = (k, i) => { const s = Bank.seen[k]; return !!(s && ((s.drops && s.drops[i]) || ((ROAD_GIVES[k] || []).includes(i) && s.felled))); };
 const destItem = i => (ITEMS[i].gear ? GEAR[ITEMS[i].gear].name : ITEMS[i].name);
@@ -61,11 +61,12 @@ function destBust(kind, W, H) {
 
 Object.assign(Town, {
   drawDest(id, x, y, tw, open) {
-    const kinds = destKinds(id), g = UI.g, m = App.mouse;
-    const met = kinds.filter(k => metKind(k)), drops = kinds.flatMap(k => destDrops(k).map(i => [k, i]));
+    // (2026-12-23) only those met so far: the rest were a row of question marks. The count says how many there are
+    const all = destKinds(id), kinds = all.filter(k => metKind(k)), g = UI.g, m = App.mouse, byKey = this.look != null && this.lookFor === id; this.lookN = kinds.length; if (this.lookFor !== id) { this.look = null; this.lookFor = id; }
+    const met = kinds, drops = all.flatMap(k => destDrops(k).map(i => [k, i]));
     const found = drops.filter(([k, i]) => destGot(k, i)).length;
-    uiText('FOES HERE', x, y, { color: HY.hot[2], track: 2 });
-    uiText('met ' + met.length + ' of ' + kinds.length + '  ·  drops found ' + found + ' of ' + drops.length, x + tw, y, { color: HY.dim, align: 'right' });
+    uiText('ENEMIES HERE', x, y, { color: HY.hot[2], track: 2 });
+    uiText('met ' + met.length + ' of ' + all.length + '  ·  drops found ' + found + ' of ' + drops.length, x + tw, y, { color: HY.dim, align: 'right' });
     y += 8;
     const cols = kinds.length > 10 ? 6 : 5, gap = 5,          // (a third row would push what it drops off the panel)
        cw = Math.floor((tw - gap * (cols - 1)) / cols), bh = 38, ch = bh + 11;
@@ -74,7 +75,7 @@ Object.assign(Town, {
       const cx = x + (i % cols) * (cw + gap), cy = y + Math.floor(i / cols) * (ch + 4), seen = metKind(k);
       const k0 = uiEase(open - 0.08 - i * 0.025, 0.18);
       if (k0 <= 0) return;
-      const over = m && m[0] >= cx && m[0] < cx + cw && m[1] >= cy && m[1] < cy + ch;
+      const over = byKey ? i === this.look : m && m[0] >= cx && m[0] < cx + cw && m[1] >= cy && m[1] < cy + ch;
       if (over) lit = k;
       g.save(); g.globalAlpha = k0;
       uiBox(cx - 1, cy - 1, cw + 2, bh + 2, over ? HY.hot[2] : '#0a0607');
@@ -85,7 +86,7 @@ Object.assign(Town, {
         g.fillStyle = gl; g.fillRect(cx, cy, cw, bh);
         const b = destBust(k, cw, bh);
         if (b) g.drawImage(b, cx, cy);
-      } else uiText('?', cx + cw / 2, cy + bh / 2 + 4, { font: 'M', color: over ? HY.cream : HY.faint, align: 'center' });
+      }
       const boss = KITS[k].boss || ROAD_BOSS[k];
       if (seen && (ELITE_KIND[k] || boss)) uiText(boss ? 'BOSS' : 'ELITE', cx + 3, cy + 8, { color: boss ? '#ff9a6a' : HY.gold, edge: 'line' });
       // one pip per drop: its colour once found
@@ -95,14 +96,12 @@ Object.assign(Town, {
         uiBox(px - 1, py - 1, 8, 8, '#0a0607');
         uiBox(px, py, 6, 6, destGot(k, id2) ? RARITY[ITEMS[id2].rar].col : '#2a2226');
       });
-      if (!seen) uiText('?', cx + cw / 2, cy + bh + 10, { color: HY.faint, align: 'center' });
       g.restore();
     });
     // what the card pointed at holds
     let fy = y + Math.ceil(kinds.length / cols) * (ch + 4) + 10;
     uiBox(x, fy - 4, tw, 1, HY.hot[4]); fy += 9;
-    if (!lit) { uiWrap(met.length < kinds.length ? 'Point at an enemy to see what it drops. A ? is an enemy you haven\'t met yet.' : 'Point at an enemy to see what it drops.', x, fy, tw, { color: HY.dim }); return; }
-    if (!metKind(lit)) { uiText('? ? ?', x, fy, { color: HY.faint }); uiWrap('Not met yet. Its drops show once you fight it.', x, fy + 13, tw, { color: HY.faint }); return; }
+    if (!lit) { uiWrap(met.length ? 'Point at an enemy to see what it drops, or walk to one with left and right.' : 'Everyone you meet here gets a picture, with what they drop.', x, fy, tw, { color: HY.dim }); return; }
     uiText(KITS[lit].name.toUpperCase(), x, fy, { color: HY.hot[2], track: 1 });
     const D = destDrops(lit);
     fy += 13;
@@ -110,7 +109,7 @@ Object.assign(Town, {
     if (!D.length) { uiText('Drops no materials.', x, fy, { color: HY.dim }); return; }
     for (const id2 of D) {
       const I = ITEMS[id2], s = destGot(lit, id2);
-      if (s) itemLabel(id2, x, fy, { text: destItem(id2) }); else { uiGems(x + (I.rar - 1) * 5, fy - 6, I.rar); uiText('? ? ?', x + I.rar * 5 + 4, fy, { color: HY.faint }); }
+      if (s) itemLabel(id2, x, fy, { text: destItem(id2) }); else { uiGems(x + (I.rar - 1) * 5, fy - 6, I.rar); uiText(RARITY[I.rar].name || 'A material', x + I.rar * 5 + 4, fy, { color: HY.faint }); }
       uiText(s ? (I.gear ? 'yours' : 'have ' + (Bank.items[id2] || 0)) : 'not found yet', x + tw, fy, { color: s ? HY.dim : HY.faint, align: 'right' });
       fy += s ? 13 : 11;
     }

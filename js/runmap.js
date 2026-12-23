@@ -191,6 +191,7 @@ function runLegend(g, x, y, kinds, on) {
   list.forEach((ty, i) => {
     const S = RUN_STOP[ty], lx = x + (i % cols) * cw, ly = y - 6 + Math.floor(i / cols) * rh, lit = ty === on;
     if (lit) blade(g, lx - 3, ly, cw - 2, 19, 4, 4, steel);
+    r2Note(lx - 3, ly, cw - 2, 19, S.k, S.say);
     g.drawImage(mapIcon(ty), lx - 2, ly - 1);
     uiText(ty === 'well' ? 'WELL' : ty === 'moon' ? 'MOON' : S.k, lx + 23, ly + 13, { color: lit ? HOT[0] : HY.body });
   });

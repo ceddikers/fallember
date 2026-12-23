@@ -42,7 +42,7 @@ Object.assign(MOVES, {
   },
 });
 const ctrIs = u => !!u && u.kind === 'cantor', ctrFallen = F => F.units.filter(q => q.side === 'enemy' && q.down && !q.ctrUsed && !q.yielded && !q.spent && !ctrIs(q)), ctrHere = F => F.units.some(u => ctrIs(u) && !u.down);
-KITS.cantor = { name: 'The Cantor', art: 'cantor', hp: 1180, stats: { str: 58, mag: 100, def: 13, res: 20, spd: 30 }, stagger: 37, weak: ['dark'], resist: ['light'],
+KITS.cantor = { name: 'The Cantor', art: 'cantor', hp: 1180, stats: { str: 58, mag: 100, def: 13, res: 20, spd: 30 }, stagger: 37, weak: ['storm'], resist: ['light'],
   wound: true, moves: ['ctrBack', 'ctrLow', 'ctrCarry', 'ctrStand'],
   ai: (F, u) => { const m = u.mem; if (ctrFallen(F).length) return (m.last = 'ctrBack'); const L = ['ctrCarry', 'ctrStand'].concat(F.living('hero').length > 1 ? ['ctrLow'] : []).filter(k => k !== m.last); return (m.last = L[Math.floor(F.rng() * L.length)]); } };
 {

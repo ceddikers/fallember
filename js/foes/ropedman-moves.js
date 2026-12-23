@@ -95,7 +95,7 @@ const RMP_OFF = [[0.1, 'jkPull', 0.1, 'in'], [0.34, 'jkDown', 0.22, 'in'], [0.9,
 
 const rmpIs = u => !!u && !!KITS[u.kind] && !!KITS[u.kind].tiesOn, rmpOn = (F, u) => (u && u.rmpOn && !u.rmpOn.down && F.units.includes(u.rmpOn) ? u.rmpOn : null), rmpBy = (F, h) => F.units.find(u => rmpIs(u) && !u.down && u.rmpOn === h) || null;
 function rmpLoose(F, u, why) { const h = u.rmpOn; if (!h) return; u.rmpOn = null; u.mem.free = 2; fightEmit(F, 'rmpLoose', { unit: u, hero: h, why }); }
-KITS.ropedman = { name: 'The Roped Man', art: 'ropedman', elite: true, hp: 3200, stats: { str: 66, mag: 60, def: 20, res: 18, spd: 29 }, stagger: 60, weak: ['fire'], resist: ['wind'],
+KITS.ropedman = { name: 'The Roped Man', art: 'ropedman', elite: true, hp: 4640, stats: { str: 66, mag: 60, def: 20, res: 18, spd: 30 }, stagger: 60, weak: ['fire'], resist: ['wind'],
   tiesOn: true, moves: ['rmpTie', 'rmpSlack', 'rmpAxes', 'rmpPeg', 'rmpHook', 'rmpSwing', 'rmpBelay', 'rmpDrop', 'rmpRock'],
   ai: (F, u) => {
     const m = u.mem, h = rmpOn(F, u), say = id => { m.n = (m.n || 0) + 1; m['t_' + id] = m.n; return (m.last = id); }, ago = id => (m['t_' + id] == null ? 99 : m.n - m['t_' + id]);

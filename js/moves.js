@@ -40,6 +40,10 @@
 // Rule for the data: the next blow's first key may not begin until 0.16 s after the previous landing,
 // because a late press can still arrive until then. The beat-strip page checks this.
 
+// (polish, 2026-12-23) How hard each fighter's ultimate hits. The gauge takes two or three fights to fill, and an ultimate
+// with every key in time dealt less than Rising Ember, a 2 Focus skill (3031 to 3348 at level 20, tools/audit/movepower.js).
+// Now one is worth three to four plain attacks.
+const ULT_POWER = { hero: 2, mage: 1.8, duelist: 1.75, archer: 1.9, healer: 1.7 };
 const MOVES = {
   // milestone 0's test move: three cuts with uneven gaps, the last one heavy
   testChain: {
@@ -102,7 +106,7 @@ const MOVES = {
   risingEmber: {
     name: 'Rising Ember', who: 'hero', reach: 56, cost: 2, delay: 1.4, kind: 'press', el: 'fire',
     power: 1.1,          // (v0.80.0) it dealt less over time than Blazing Rush (same cost, which also Burns); now a little more
-    hint: 'Deals heavy damage to one enemy in 2 hits.',
+    hint: 'Deals massive damage to one enemy in 2 hits.',
     note: "The second hit delays the enemy's next turn.",
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
@@ -140,7 +144,7 @@ const MOVES = {
   // cut stays hanging in the air, and the fifth sets them all off and splits the screen); a missed cut
   // still lands, weak and dull, and the combo goes on (noCut).
   lastEmber: {
-    name: 'Last Ember', who: 'hero', reach: 56, cost: 6, delay: 1.8, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
+    name: 'Last Ember', who: 'hero', reach: 56, cost: 6, delay: 1.8, power: ULT_POWER.hero, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
     hint: 'Deals massive damage to one enemy in 5 hits. Press the two charge keys, then each cut key as the ember lands on it.',
     note: 'Hit both charge keys in time for full power.',
     // (dashAt: when he pushes off: after the charge)
@@ -293,11 +297,11 @@ const MOVES = {
   // enemy, a node a key; then she throws the book up and down and the net drops. Heavy.
   stormLattice: {
     name: 'Storm Lattice', who: 'mage', ranged: true, cost: 4, delay: 1.4, kind: 'cast', el: 'storm', noCut: true, seq: 'QAWSE', echo: 'storm', uses: 'water',
-    power: 1.2,          // (v0.80.0) at 4 Focus it dealt less over time than Chain Spark at 3; now more
+    power: 1.5,          // (v0.80.0) at 4 Focus it dealt less over time than Chain Spark at 3; now more
     // (v0.15.8, the user: "a set for the build of the lattice and a press to execute") Q A W S burst up
     // together and build the net, a node a key, in a quick run; a second later E comes up alone and drops it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'burst' },
-    hint: 'Deals heavy damage to one enemy.',
+    hint: 'Deals massive damage to one enemy.',
     note: 'Clean keys also break 1 plate off a shelled enemy.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     // (2026-12-13) its four keys 0.28 s apart, not 0.22: the spark had no time to be seen landing
@@ -372,7 +376,7 @@ const MOVES = {
   // Then she looses them as one beam of five twisted strands: each strand strikes as well as its key was
   // pressed (from), with its own element (weaknesses count), and they end in a knot of all five.
   spiralWeave: {
-    name: 'Spiral Weave', who: 'mage', ranged: true, cost: 6, delay: 1.4, kind: 'ult', ult: true, noCut: true, keyed: 'spell', uses: 'all',
+    name: 'Spiral Weave', who: 'mage', ranged: true, cost: 6, delay: 1.4, power: ULT_POWER.mage, kind: 'ult', ult: true, noCut: true, keyed: 'spell', uses: 'all',
     // (v0.15.3, no row: "i don't want the row") all five keys come up in an arc round her, one after
     // another, and are pressed in order round it
     qte: { groups: [[0, 1, 2, 3, 4]], style: 'arc' },
@@ -659,7 +663,7 @@ const PARTY_HP = 1.6, PARTY_STR = 1.9, PARTY_SPD = 1.0;
 const PARTY3_HP = 2.5, PARTY3_STR = 2.9;
 // (v0.38.0) Where the party stands: he is at the front in the middle, the other two behind him, one up and one down
 // (the user's sketch). Whoever else has joined waits off the stage (bench) and can be swapped in.
-const PARTY_SLOTS = [{ dx: -10, dy: -40 }, { dx: 22, dy: 42 }], HERO_SLOT = { dx: 32, dy: 1 };          // (v0.38.0: clear of the command menu above and the party panel below; 2026-12-10: the front one 10 px right, it stood on the panel's edge)
+const PARTY_SLOTS = [{ dx: -10, dy: -40 }, { dx: -12, dy: 42 }], HERO_SLOT = { dx: 32, dy: 1 };          // (v0.38.0: clear of the command menu above and the party panel below; 2026-12-10: the front one 10 px right, it stood on the panel's edge; polish, 2026-12-23: 34 px left of that, a wedge with Ash at its point: the front one stood on his legs in every fight of three, and the menu of now is narrow there)
 function withParty(def, party, bench) {
   if (!party || !party.length) return def;
   const h = def.heroes[0], out = Object.assign({}, def, { party: true });

@@ -91,7 +91,7 @@ FX_KINDS.epConeF = function (q, e, u, dt) {
   const A = (u < 0.15 ? u / 0.15 : 1 - easeIn(clamp((u - 0.15) / 0.85, 0, 1))) * (e.a || 1), T = e.col || KS_GLOW, H = Math.max(1, e.y1 - e.y0);
   for (let y = Math.round(e.y0); y <= e.y1; y += 1) {
     const s = (y - e.y0) / H, cx = lerp(e.x0, e.x1, s), hw = Math.max(1, (e.w || 30) / 2 * (0.15 + 0.85 * s));
-    for (let x = -Math.ceil(hw); x <= hw; x++) { const d = Math.abs(x) / hw; if ((x + y) % 2 && d > 0.6) continue; vgPx(q, cx + x, y, d < 0.25 ? T[0] : d < 0.6 ? T[1] : T[2], A * (0.5 - 0.35 * d) * (0.4 + 0.6 * s)); }
+    for (let x = -Math.ceil(hw); x <= hw; x++) { const d = Math.abs(x) / hw; if ((x + y) % 2 && d > 0.6) continue; vgPx(q, cx + x, y, d < 0.25 ? T[0] : d < 0.6 ? T[1] : T[2], A * (0.26 - 0.24 * d) * (0.4 + 0.6 * s)); }          // (2026-12-23: thinner, and gone by its edge: whoever stood in it was a white shape in a hard triangle)
   }
   for (let i = 0; i < 14; i++) { const h = n => hash2(i, n, 1213), ph = (dt * 0.4 + h(1)) % 1, s = h(2), cx = lerp(e.x0, e.x1, s), hw = (e.w || 30) / 2 * (0.15 + 0.85 * s); vgPx(q, cx + (h(3) - 0.5) * hw * 2, lerp(e.y0, e.y1, s) - ph * 10, '#ffffff', A * (1 - ph)); }
 };

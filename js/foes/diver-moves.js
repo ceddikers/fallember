@@ -72,7 +72,7 @@ Object.assign(MOVES, {
   },
 });
 const dvrIs = u => !!u && u.kind === 'diver';
-KITS.diver = { name: 'The Diver', art: 'diver', elite: true, hp: 2700, stats: { str: 70, mag: 88, def: 34, res: 26, spd: 23 }, stagger: 70, weak: ['lightning', 'storm'], resist: ['water', 'frost'],
+KITS.diver = { name: 'The Diver', art: 'diver', elite: true, hp: 4320, stats: { str: 70, mag: 88, def: 34, res: 26, spd: 24 }, stagger: 70, weak: ['lightning', 'storm'], resist: ['water', 'frost'],
   pulls: true, pulOpen: DVR_OPEN, pushRes: 0.5, moves: ['dvrBoots', 'dvrBubble', 'dvrButt', 'dvrBends', 'dvrPend', 'dvrPress', 'dvrClaw', 'dvrCut'],
   ai: (F, u) => {
     const m = u.mem, row = F.living('hero').length > 1; if (pulUpNow(u)) return (m.last = 'dvrPend'); if (u.hp < u.hpMax * 0.4 && !u.pulNever) return (m.last = 'dvrCut');

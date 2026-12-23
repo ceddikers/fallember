@@ -154,6 +154,34 @@ The user, on building levels 5 to 20 with a cap of 30: "yeah go". All 40 are in 
 - **Fixed, Brace**: the picture stopped for a moment each time someone Braced (the camera looked for a target it doesn't have, since 2026-12-21)
 - **To check by playing**: do both cards ever feel worth picking, and is any upgrade one you never notice
 - **Next**: levels 25 and 30
+<a id="nobody-update-2026-12-23"></a>
+## The ??? update: a last ultimate, a rally that pays, and his own marks (2026-12-23)
+
+The user: "can we actually a ??? update and make him even cooler/enhancing his effects etc. or whatever you think he needs". **Verdict 2026-12-23:** "yeah they all look good".
+
+- **The Whole Road, nobody hidden (2026-12-23, asked for by the user).** What goes by in front of everybody stays below their feet now: pews in the Abbey, dry grass on the Steppe, low ice on the Mere, ferns in the hollow. Before, a whole pillar crossed Ash as the third sword hit him. On the ice ??? cuts Simon from beside him and then slips past behind him, on all three cuts; he used to skate across in front. The knee in the mist no longer covers the one it hits. The times of the blows and their damage are the same.
+- **The Last Cut, form 4** (js/foes/nobody4e-moves.js, nobody4-last.js): once, at a tenth of his health, after The Whole Road. Three swords into one, five cuts, a wait with his back to you, and the place breaks. Each cut blocked clean takes a tenth off the last hit. Stop all of it and it can finish him
+- **He always gets that far**: a floor under his health until each of the two has begun. Everybody striking back at the end of the road used to kill him there
+- **The rally** (nobody4f-moves.js, nobody4-heat.js): every second catch, everybody strikes back; the sixth breaks his guard. The swords round him speed up and more join in
+- **Forms 1 to 3** (nobody-hits.js): his kicks, throws and drops leave black glass. Knock Knock's door comes in, the book loses pages, and his eye opens behind you on the last hit, wider in each form
+- **Form 3's cut** slides the place apart. It never had: it copied an empty layer
+- **Difficulty**: form 4 hits a third harder (NOB_HARD). 40 fights each at level 16: at 60% clean he is never beaten for good, at 80% 42% of the time, at 95% 90%. In another 10 to 12% he gets bored and leaves, which counts as a win
+- **Checked**: tools/check.js exit 0, every move of his in movecheck (none broke) and hitsync, each form played on the real screen, him beaten by the last hit of The Last Cut
+- **To check**: the new sounds, which nobody has heard. The Whole Road's pillar still passes over Ash for a moment, and ??? hides Simon for about a second there
+
+
+<a id="polish-pass-2026-12-23"></a>
+## The polish pass: the whole game checked and fixed (2026-12-22 and 23)
+
+The user: "do a comprehensive check across many of the systems in the game ... find issues with it, find weak points with it, and continuously just fix them ... mostly the thing i want the most is fun and dopamine/satisfaction". Done on its own branch, `polish-pass`, so each part can be kept or dropped. The whole list, commit by commit, is docs/polish-pass-2026-12-23.md.
+
+- **Harder where it was asked for**: "optional bosses should be very hard and act bosses decently". Late elites last long enough to show their best moves
+- **Worth using**: ultimates, pair moves, weak skills, weak boons and weak gear all measured in fights and raised. Seventeen new pieces of gear
+- **More to feel**: the last hit of a fight, a fighter going down, an ultimate being ready, clean presses in a row, big finds, forging, boons, a new act, a beaten boss
+- **Enemy attacks**: every move filmed. Fixed: hits that missed, hid someone, were off screen, burnt out in light or came from nothing. Ash steps out of an enemy's way
+- **Fixed**: two boss fights that could stop dead, silent and blank things, words that covered each other, wrong numbers on cards
+- **Verdict 2026-12-23:** "yeah they all look good commit and push it all"
+- **What to check**: the list at the top of that file, the changes to how the game plays
 
 
 <a id="area4-plan-2026-12-23"></a>

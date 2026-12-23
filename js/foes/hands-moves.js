@@ -205,9 +205,9 @@ if (typeof clbStatuses === 'function') {
   const s0 = clbStatuses; clbStatuses = function (F, u, add) { s0(F, u, add); if (!F.hnd || u.down) return; if (hndUpNow(u)) add('hndUp'); if (hndIs(u) && hndBeh(F, u)) add('hndCov'); if (u.kind === 'handR' && F.hnd.fist) add('hndSpot', Math.max(1, Math.floor(100 * Math.min(1, F.hnd.spot / F.hnd.need)))); };
   const a0 = clbAuto; clbAuto = function (F, u, id, m, t) { let v = a0(F, u, id, m, t); if (F.hnd && hndIs(t)) { if (hndUpNow(u) && t.kind === 'handL') v += 60; const o = hndOther(F, t); if (o && hndShare(t) > hndShare(o) + 0.08) v += 30; if (hndBeh(F, t)) v -= 60; } return v; };
 }
-KITS.handR = { name: 'The Right Hand', title: 'The Giant\'s Hands', art: 'handR', boss: true, halfBar: 2, hp: 32000, stats: { str: 72, mag: 62, def: 30, res: 22, spd: 26 }, stagger: 80, weak: ['water'], resist: ['fire'],
+KITS.handR = { name: 'The Right Hand', title: 'The Giant\'s Hands', art: 'handR', boss: true, halfBar: 2, hp: 24000, stats: { str: 72, mag: 62, def: 30, res: 22, spd: 31 }, stagger: 80, weak: ['water'], resist: ['fire'],
   moves: ['hndDrum', 'hndFlick', 'hndHammer', 'hndSweep', 'hndPinch', 'hndWalk', 'hndCoverR', 'hndFist', 'hndSq1', 'hndSq2', 'hndSq3', 'hndClap'], ai: (F, u) => HND_AI.R(F, u) };
-KITS.handL = { name: 'The Left Hand', art: 'handL', boss: true, halfBar: 1, hp: 26000, stats: { str: 49, mag: 93, def: 22, res: 30, spd: 22 }, stagger: 70, weak: ['lightning'], resist: ['fire'], aloft: 0.5, aloftStag: true,
+KITS.handL = { name: 'The Left Hand', art: 'handL', boss: true, halfBar: 1, hp: 19500, stats: { str: 49, mag: 93, def: 22, res: 30, spd: 26 }, stagger: 70, weak: ['storm'], resist: ['fire'], aloft: 0.5, aloftStag: true,
   moves: ['hndStone', 'hndRain', 'hndPoint', 'hndCradle', 'hndCoverL'], ai: (F, u) => HND_AI.L(F, u) };
 {
   const H = [{ kind: 'hero', x: 232, y: FIGHT_Y }]; FIGHTS.hands = { name: 'The Giant\'s Hands', field: 'tornedge', heroes: H, enemies: [{ kind: 'handR', x: 486, y: FIGHT_Y }, { kind: 'handL', x: 470, y: FIGHT_Y - 162 }] };

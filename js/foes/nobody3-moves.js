@@ -156,6 +156,6 @@ function nobForm4(F) { F.nobKneel = null; for (const h of nobAll(F)) nobMend(F, 
 KITS.nobody4 = Object.assign({}, KITS.nobody3, { four: true });
 // How much harder he hits in each form (2026-12-15: raised, because real runs bring boons and 80% timing won 60% of the time).
 // No single hit takes more than NOB_MOST of anyone's health, so one missed press never kills a fighter who was full
-const NOB_HARD = { 1: 1.3, 2: 1.6, 3: 2.5, 4: 3 }, NOB_MOST = 0.75, nobHard = u => { const K = u && u.side === 'enemy' && KITS[u.kind]; return K && K.art === 'nobody' ? NOB_HARD[K.four ? 4 : K.form] || 1 : 1; };
+const NOB_HARD = { 1: 1.3, 2: 1.6, 3: 2.5, 4: 4 }, NOB_MOST = 0.75, nobHard = u => { const K = u && u.side === 'enemy' && KITS[u.kind]; return K && K.art === 'nobody' ? NOB_HARD[K.four ? 4 : K.form] || 1 : 1; };
 { const fd0 = fightDamage; fightDamage = function (from, to, d, m, mul, K) { const h = nobHard(from), n = fd0(from, to, d, m, mul * h, K); return h !== 1 && to.side === 'hero' ? Math.min(n, Math.round(to.hpMax * NOB_MOST)) : n; }; }
 FIGHTS.nobody4 = { name: '???', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'nobody4', x: 440, y: FIGHT_Y }] };

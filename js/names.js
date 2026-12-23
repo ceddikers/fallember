@@ -14,7 +14,7 @@ const CAST_BEFORE = { mage: 'THE GIRL', duelist: 'THE DUELIST', archer: 'THE ARC
 const CAST_ROLES = { mage: 'mage', duelist: 'duelist', archer: 'archer', healer: 'healer' };
 const HERO_DEFAULT = 'Ash', NAME_MAX = 8;
 const heroName = () => { const h = typeof Bank !== 'undefined' && Bank.story && Bank.story.heroName; return (h && typeof h.n === 'string' && h.n) || HERO_DEFAULT; };
-const nameIn = s => (typeof s === 'string' && s.indexOf('{') >= 0 ? s.replace(/\{hero\}/g, heroName()).replace(/\{HERO\}/g, () => heroName().toUpperCase()) : s);
+const nameIn = s0 => { const s = typeof padWords !== 'undefined' && App.padUsed && typeof s0 === 'string' ? padWords(s0) : s0; return typeof s === 'string' && s.indexOf('{') >= 0 ? s.replace(/\{hero\}/g, heroName()).replace(/\{HERO\}/g, () => heroName().toUpperCase()) : s; };          // (padWords: a key named in a sentence, as the controller's button: js/padfeel.js)
 const nameLine = l => (l && typeof l.text === 'string' && l.text.indexOf('{') >= 0 ? Object.assign({}, l, { text: nameIn(l.text) }) : l);
 // the names over the lines of a scene; more: the others in it
 function castTags(more) {

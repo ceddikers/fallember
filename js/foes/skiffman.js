@@ -56,7 +56,7 @@ edgArt('skiffman', SKF_POSES, p => {
   const l = clbOff(e, 9 - p.sw * 0.3, 1 + (q < 0 ? 12 : 0)); prPart(); prPoly([clbOff(l, -3.6, -5), clbOff(l, 3.6, -5), clbOff(l, 4.4, 4), clbOff(l, -4.4, 4)], R.iron, 0.7); for (let y = -3; y < 3; y++) for (let x = -2; x < 3; x++) prDot(clbOff(l, x, y), EDG_FIRE[Math.abs(x) + Math.abs(y) < 3 ? 3 : 2]);
   if (T > 0 && p.by > 6) edgDrip(h.B[3], h.B[10], 13, Math.min(26, p.by - 2), p.tm, 3);
 }, {
-  hitY: 48, rim: '#ffd8a0', art: { high: true, tall: 106, wide: 78, hitY: 48, front: 34, face: { x: 4, y: -78 }, stepSfx: 'skfCreak', mass: 1.3 },
+  hitY: 48, rim: '#ffd8a0', art: { high: true, tall: 106, wide: 78, hitY: 48, front: 34, face: { x: 4, y: -66 }, stepSfx: 'skfCreak', mass: 1.3 },
   // The boat rides a swell that isn't there, and he rides the boat. Now and then he lifts the pole out and sets it again
   live(p, q, still) { const s = Math.sin(q * 1.3); p.by += 3.4 * s; p.tl += 2.6 * Math.cos(q * 1.3); p.lean -= 1.8 * Math.cos(q * 1.3 - 0.3); p.tip += 2 * Math.sin(q * 1.3 - 0.8); const k = castBump(q % 6.5, 3, 4.8, 0.5, 0.4) * still; p.rHy -= 9 * k; p.lHy -= 7 * k; p.rHx += 3 * k; p.wa -= 14 * k; p.lean -= 3 * k; },
   state(v, p, t, a, w) {

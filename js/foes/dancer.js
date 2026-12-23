@@ -441,7 +441,7 @@ function sdTwist(p, G, headId) {
   }
 }
 ART.stormdancer = {
-  rest: 'idle', facing: 'left', poses: SD_POSES, mass: 0.8, stride: 18, stepSfx: 'dcBell', hitY: 34, hitX: 5, front: 5, tall: 78, face: { x: 5, y: -48 },
+  rest: 'idle', facing: 'left', poses: SD_POSES, mass: 0.8, stride: 18, stepSfx: 'dcBell', hitY: 34, hitX: 5, front: 5, tall: 78, face: { x: 3, y: -44 },
   // (v0.89.1, plan 43) no afterimages on Stoop: they were drawn at the ground, not up where she is
   get ghosts() { const a = typeof View !== 'undefined' && View.F && View.F.act; return !(a && a.id === 'dcStoop'); }, ghostTint: '#a8c8ff',
   shoulder: p => ({ x: p.rHx, y: p.rHy }),

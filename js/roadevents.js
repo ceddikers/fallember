@@ -22,8 +22,13 @@
 // ---------------------------------------------------------------- what a choice can do
 const RE = {
   has: (s, k) => k === 'hero' || (s.party || []).some(p => p.kind === k),
+  // (2026-12-23) a set amount is what it costs in area 1. The party has half as much HP again in area 2 and twice as much in area 3, where 40 HP
+  // for 40 gold was no price at all: it grows with them, and what the choice says grows with it (costText)
+  cost(s, n) { const a = typeof areaOf === 'function' && s ? areaOf(s) : 1; return a <= 1 ? n : Math.round(n * (a === 2 ? 1.5 : 2) / 5) * 5; },
+  costText(t, s) { return typeof t !== 'string' ? t : t.replace(/(\bloses? |\blose |-)(\d+)( HP\b)/g, (m, a, n, b) => a + RE.cost(s, +n) + b); },
   // a set amount off one of them (never below 1)
-  hurt(s, k, n) {
+  hurt(s, k, n0) {
+    const n = this.cost(s, n0);
     if (k === 'hero') { s.hp = Math.max(1, s.hp - n); return; }
     const p = (s.party || []).find(q => q.kind === k); if (p) p.hp = Math.max(1, p.hp - n);
   },
@@ -272,7 +277,7 @@ const ROAD_EVENTS = {
       { who: 'mage', mood: 'determined', text: 'But I can read you the rest. You light them when I say.' },
     ],
     choices: [
-      { label: 'Let her read them out', sub: 'Watch the candles light, then press their keys in that order', game: 'candles',
+      { label: 'Let her read them out', sub: 'Watch the candles light, then press their keys in that order. +2 materials and a Focus Draught', game: 'candles',
         win: { fx: s => { RE.parts(s, 2); RE.bottle('draught'); },
           after: [
             { who: 'mage', mood: 'surprised', text: "All four! It's open!" },
@@ -395,7 +400,7 @@ const ROAD_EVENTS = {
       { who: 'mage', mood: 'flustered', text: 'Both hands, and some of my hair.' },
     ],
     choices: [
-      { label: 'Pull her off', sub: 'Sophie loses 40 HP', fx: s => { RE.hurt(s, 'mage', 40); RE.parts(s, 1); },
+      { label: 'Pull her off', sub: 'Sophie loses 40 HP. +1 material for the Forge', fx: s => { RE.hurt(s, 'mage', 40); RE.parts(s, 1); },
         after: [
           { who: 'hero', mood: 'determined', text: 'On three. One.' },
           { who: 'mage', mood: 'hurt', text: 'Ow! You said three!' },
@@ -408,7 +413,7 @@ const ROAD_EVENTS = {
           { who: 'hero', mood: 'worried', text: 'Watch your fingers.' },
           { say: 'The frozen sap breaks off clean. She keeps the biggest lump of amber for the forge.' },
         ], gain: '+1 material for the Forge  ·  Cold hands next fight' },
-      { label: 'Wait for it to soften', sub: 'Everyone loses 10% of max HP to the cold', fx: s => { RE.all(s, -0.1); RE.bottle('honey'); },
+      { label: 'Wait for it to soften', sub: 'Everyone loses 10% of max HP to the cold. +1 Honey', fx: s => { RE.all(s, -0.1); RE.bottle('honey'); },
         after: [
           { who: 'hero', mood: 'neutral', text: 'It goes soft when it warms up. We just wait.' },
           { who: 'mage', mood: 'worried', text: 'How long?' },
@@ -587,7 +592,7 @@ const ROAD_EVENTS = {
           { who: 'duelist', mood: 'bow', text: 'Thank you. And thanks for clearing the road.' },
           { say: "The shortcut saves them half a day, and they don't see a single wolf." },
         ], gain: '-30 gold  ·  Everyone: +2 Focus next fight' },
-      { label: 'Step over the rope', sub: 'Fight the toll keepers’ wolves', fight: { name: 'The toll rope', kinds: ['fogfang', 'fogfang'] },
+      { label: 'Step over the rope', sub: 'Fight the toll keepers’ wolves. +30 gold after', fight: { name: 'The toll rope', kinds: ['fogfang', 'fogfang'] },
         after: [
           { who: 'hero', mood: 'neutral', text: "I'm stepping over it." },
           { name: 'THE TOLL SISTERS', text: 'Dogs!' },
@@ -1015,7 +1020,7 @@ Object.assign(ROAD_EVENTS, {
       { name: 'THE TRADER', text: 'Fifty. Yes or no?' },
     ],
     choices: [
-      { label: 'Buy it', sub: '-50 gold. Something rare for the Forge', need: s => s.gold >= 50, fx: s => { RE.gold(s, -50); RE.rare(s); },
+      { label: 'Buy it', sub: '-50 gold. Something rare', need: s => s.gold >= 50, fx: s => { RE.gold(s, -50); RE.rare(s); },
         after: [
           { who: 'mage', mood: 'worried', text: "It's not stolen, is it?" },
           { say: 'Inside, rolled up in an old shirt, is something worth a lot more than fifty gold. The trader is already gone.' },
@@ -1394,7 +1399,7 @@ const RoadEv = {
     const s = Run.s;
     if (res.fx) res.fx(s);
     Bank.save();
-    this.out = { gain: (typeof res.gain === 'function' ? res.gain(s) : res.gain) || '', boon: !!(boon || res.boon) };          // (v0.84.0: a gain line can be worked out)
+    this.out = { gain: RE.costText((typeof res.gain === 'function' ? res.gain(s) : res.gain) || '', s), boon: !!(boon || res.boon) };          // (v0.84.0: a gain line can be worked out)
     Sfx.play(res.gain ? 'coin' : 'ui');
     this.play(res.after, 'done');
   },
@@ -1407,7 +1412,7 @@ const RoadEv = {
     RunUI.event = { title: E.title, choices: [], road: true };
     if (A.won.fx) A.won.fx(s);
     if (A.won.gold) { RE.gold(s, A.won.gold); if (RunUI.reward) RunUI.reward.gold += A.won.gold; }          // (on the reward screen's gold too)
-    this.out = { gain: (typeof A.won.gain === 'function' ? A.won.gain(s) : A.won.gain) || '', toReward: true };
+    this.out = { gain: RE.costText((typeof A.won.gain === 'function' ? A.won.gain(s) : A.won.gain) || '', s), toReward: true };
     this.play(A.won.after, 'done');
     RunUI.open('event');
     return true;
@@ -1427,7 +1432,7 @@ const RoadEv = {
     this.E = E; this.id = A.id; this.log = []; this.game = null;
     RunUI.event = { title: E.title, choices: [], road: true };
     if (A.lost.fx) A.lost.fx(s);          // (plan 51) a fight lost can pay for how far it got
-    this.out = { gain: (typeof A.lost.gain === 'function' ? A.lost.gain(s) : A.lost.gain) || '', toReward: !!(A.lost.reward && A.lost.reward(s)) };
+    this.out = { gain: RE.costText((typeof A.lost.gain === 'function' ? A.lost.gain(s) : A.lost.gain) || '', s), toReward: !!(A.lost.reward && A.lost.reward(s)) };
     Bank.save();
     this.play(A.lost.after, 'done');
     RunUI.open('event');
@@ -1444,7 +1449,7 @@ const RoadEv = {
 
   rows() {
     const s = Run.s;
-    if (this.phase === 'choose') return this.E.choices.map(c => ({ label: c.label, sub: c.sub, tall: true, act: () => this.choose(c), dim: c.need && !c.need(s) }));
+    if (this.phase === 'choose') return this.E.choices.map(c => ({ label: c.label, sub: RE.costText(c.sub, s), tall: true, act: () => this.choose(c), dim: c.need && !c.need(s) }));
     if (this.phase === 'done') return [{ label: this.out && this.out.boon ? 'Choose a boon' : this.out && this.out.toReward ? 'On to the spoils' : 'On down the road', act: () => this.finish() }];
     return [];
   },
@@ -1508,7 +1513,7 @@ const RoadEv = {
       if (bad) uiBox(x - 4, y - 8, 9, 3, '#8a8a9a');
       // (plan 40) its key on a small slab under it, heated steel while it burns
       if (lit) blade(UI.g, x - 13, y + 38, 26, 16, 4, 0, steel); else slab(UI.g, x - 13, y + 38, 26, 16, 4, '#191213');
-      uiText(keyName(keyOf(this.KEYS[k])), x + 1, y + 50, { color: lit ? HOT[0] : CREAM, align: 'center', font: 'M' });
+      uiText(keyLabel(this.KEYS[k]), x + 1, y + 50, { color: lit ? HOT[0] : CREAM, align: 'center', font: 'M' });
     }
     const say = t < show ? 'Watch the candles.' : G.end ? '' : 'Now light them in the same order.';
     if (say) { r2Panel(UI.g, cx - 110, 146, 220, 20, { lean: 8 }); uiText(say, cx + 4, 160, { color: CREAM, align: 'center' }); }
@@ -1529,12 +1534,7 @@ const RoadEv = {
         uiText(l.text, 198 + l.nw, y, { color: l.last ? '#fff2cc' : HY.body, edge: 'line' });
       });
     }
-    if (this.phase === 'done' && this.out) {
-      const gw = Math.min(410, uiTextW(this.out.gain || 'Nothing gained.', { font: 'M' }) + 50);
-      r2Panel(UI.g, Math.round(403 - gw / 2), 124, gw, 26, { lean: 8 });
-      if (this.out.gain) uiText(this.out.gain, 406, 141, { color: HY.gold, align: 'center', font: 'M' });
-      else uiText('Nothing gained.', 406, 141, { color: HY.dim, align: 'center' });
-    }
+    if (this.phase === 'done' && this.out) RoadGain.draw(this.out, open);          // (js/sidefx.js: each gain lands as its own chip)
     if (this.phase !== 'talk') return;
     // a line in the slab: the face on the speaker's side (the hero left, everyone else right); the narrator has none
     const L = this.lines[this.i]; if (!L) return;

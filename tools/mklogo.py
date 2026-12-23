@@ -185,7 +185,7 @@ def look_c():
 
 def title_picture():
     src = open(os.path.join(ROOT, 'js', 'portraits-data.js'), encoding='utf-8').read()
-    b64 = re.search(r"'scene\.title': \[640, 360, 'data:image/png;base64,([^']+)'", src).group(1)
+    b64 = re.search(r"'scene\.title': \[640, 360, 'data:image/(?:png|webp);base64,([^']+)'", src).group(1)
     return Image.open(io.BytesIO(base64.b64decode(b64))).convert('RGBA')
 
 

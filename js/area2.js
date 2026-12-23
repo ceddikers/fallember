@@ -25,8 +25,8 @@
         { name: 'Jackal and Beetle', kinds: ['jackal', 'beetle'], scale: { hp: 0.85, str: 0.8 } },
         { name: 'Jackal pack', kinds: ['jackal', 'jackal', 'jackal'] },
         { name: 'An Ashwalker', kinds: ['ashwalker'] },          // (plan 27: the ash people, about one fight in four in act 1)
-        { name: 'The Strider', kinds: ['strider'] },          // (plan 46 5.1) alone first: scare it three times and it runs
-        { name: 'The Doorman', kinds: ['doorman'] },          // (plan 46 7.2) on his own first: the third one gets in
+        { name: 'The Strider', kinds: ['strider'], scale: { hp: 1.6, str: 1 } },          // (plan 46 5.1) alone first: scare it three times and it runs
+        { name: 'The Doorman', kinds: ['doorman'], scale: { hp: 2, str: 1 } },          // (plan 46 7.2) on his own first: the third one gets in
       ]),
       late: ok([
         { name: 'Two Cinder Beetles', kinds: ['beetle', 'beetle'], scale: { hp: 0.87, str: 0.87 } },          // (2026-12-13, the balance run: these two were lost half the time at 40% timing)
@@ -83,22 +83,22 @@
         { name: 'An Ember Whelp', kinds: ['whelp'] },
         { name: 'Whelp and Kite', kinds: ['whelp', 'kite'] },
         { name: 'Whelp and Jackal', kinds: ['whelp', 'jackal'] },
-        { name: 'Brazier Bearer and Whelp', kinds: ['whelp', 'brazier'] },          // (plan 25; approved 2026-12-12) it feeds the whelp
-        { name: 'The Coal Toad and a Whelp', kinds: ['coaltoad', 'whelp'] },          // (plan 46 7.3) it eats the whelp, and spits it at you
+        { name: 'Brazier Bearer and Whelp', kinds: ['whelp', 'brazier'], scale: { hp: 1.24, str: 1.5 } },          // (plan 25; approved 2026-12-12) it feeds the whelp
+        { name: 'The Coal Toad and a Whelp', kinds: ['coaltoad', 'whelp'], scale: { hp: 1.16, str: 1.5 } },          // (plan 46 7.3) it eats the whelp, and spits it at you
         { name: 'The Stilt Walker', kinds: ['stiltwalker'] },          // (plan 46 7.1) break the stilts by hand, or reach up there with a spell
-        { name: 'The Hollow Mail and a Whelp', kinds: ['whelp', 'hollowmail'] },          // (plan 46 7.2) beat it last, or its smoke dresses up the whelp
+        { name: 'The Hollow Mail and a Whelp', kinds: ['whelp', 'hollowmail'], scale: { hp: 1.24, str: 1.28 } },          // (plan 46 7.2) beat it last, or its smoke dresses up the whelp
       ]),
       late: ok([
         { name: 'Two Ember Whelps', kinds: ['whelp', 'whelp'] },
         { name: 'Whelp, Ram and Kite', kinds: ['whelp', 'ram', 'kite'], scale: { hp: 1.35, str: 1.3 } },          // (2026-12-13, balance: in place of the act's foeScale, as the next)
         { name: 'Whelp and two Jackals', kinds: ['whelp', 'jackal', 'jackal'], scale: { hp: 1.35, str: 1.3 } },
-        { name: 'Brazier Bearer and Whelp', kinds: ['whelp', 'brazier'] },
+        { name: 'Brazier Bearer and Whelp', kinds: ['whelp', 'brazier'], scale: { hp: 1.24, str: 1.5 } },
         { name: 'Brazier Bearer and Ram', kinds: ['ram', 'brazier'] },
         { name: 'Two Brazier Bearers', kinds: ['brazier', 'brazier'] },
         { name: 'The Coal Toad and a Brazier Bearer', kinds: ['coaltoad', 'brazier'] },          // (plan 46 7.3) fed two coals, it breathes twice
         { name: 'The Coal Toad and a Jackal', kinds: ['coaltoad', 'jackal'] },
-        { name: 'The Stilt Walker and a Brazier Bearer', kinds: ['stiltwalker', 'brazier'] },          // (plan 46 7.1) strides into the burning place at once
-        { name: 'The Stilt Walker and the Coal Toad', kinds: ['coaltoad', 'stiltwalker'] },
+        { name: 'The Stilt Walker and a Brazier Bearer', kinds: ['stiltwalker', 'brazier'], scale: { hp: 1.24, str: 1.5 } },          // (plan 46 7.1) strides into the burning place at once
+        { name: 'The Stilt Walker and the Coal Toad', kinds: ['coaltoad', 'stiltwalker'], scale: { hp: 1.24, str: 1.5 } },
         { name: 'The Hollow Mail and two Whelps', kinds: ['whelp', 'whelp', 'hollowmail'], scale: { hp: 0.95, str: 0.93 } },          // (plan 46 7.2)
       ]),
       // (plan 38) an elite of the act: the Ash Pilgrim (js/foes/pilgrim*.js); (plan 25 2.3) another: the Brood Tamer and her
@@ -181,7 +181,7 @@ const RIDGE_STOPS = [
 const HILLS_STOPS = [
   [0, 2, 'fight', { name: 'Whelp and Kite', kinds: ['whelp', 'kite'] }],
   [1, 2, 'event', 'helmet'],
-  [2, 1, 'fight', { name: 'Brazier Bearer and Whelp', kinds: ['whelp', 'brazier'] }],
+  [2, 1, 'fight', { name: 'Brazier Bearer and Whelp', kinds: ['whelp', 'brazier'], scale: { hp: 1.24, str: 1.5 } }],
   [2, 2, 'unknown'],
   [2, 3, 'fight'],
   [3, 2, 'rest'],

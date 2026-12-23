@@ -9,7 +9,7 @@ const SLOT_N = 3;
 const Slots = {
   keyOf: n => n === 1 ? 'hyuugame.bank' : 'hyuugame.bank.' + n,
   cur() { try { const n = parseInt(localStorage.getItem('hyuugame.slot'), 10); return n >= 1 && n <= SLOT_N ? n : 1; } catch (e) { return 1; } },
-  read(n) { try { return JSON.parse(localStorage.getItem(this.keyOf(n)) || 'null'); } catch (e) { return null; } },
+  read(n) { try { return JSON.parse(localStorage.getItem(this.keyOf(n)) || 'null'); } catch (e) { try { return JSON.parse(localStorage.getItem(this.keyOf(n) + '.bak') || 'null'); } catch (e2) { return null; } } },          // (.bak: the last good copy, js/items.js)
   used(n) { return !!this.read(n); },
   any() { for (let n = 1; n <= SLOT_N; n++) if (this.used(n)) return true; return false; },
   // what a slot's card says
@@ -35,7 +35,7 @@ const Slots = {
   use(n, fresh) {
     if (!Store.canWrite) return;
     try {
-      if (fresh) localStorage.removeItem(this.keyOf(n));
+      if (fresh) { localStorage.removeItem(this.keyOf(n)); localStorage.removeItem(this.keyOf(n) + '.bak'); }
       localStorage.setItem('hyuugame.slot', String(n));
       sessionStorage.setItem('hyuugame.go', '1');
     } catch (e) { /* no storage */ }
@@ -44,7 +44,7 @@ const Slots = {
   },
   remove(n) {
     if (!Store.canWrite) return;
-    try { localStorage.removeItem(this.keyOf(n)); } catch (e) { /* no storage */ }
+    try { localStorage.removeItem(this.keyOf(n)); localStorage.removeItem(this.keyOf(n) + '.bak'); } catch (e) { /* no storage */ }
     // the save in memory was this one: start clean on the title
     if (n === this.cur()) { Title.leaving = App.wall; setTimeout(() => location.reload(), 380); }
   },

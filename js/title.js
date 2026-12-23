@@ -198,7 +198,7 @@ const Title = {
       uiText('DELETE', dx + D.w / 2 + 2, dy + 11, { color: dOn ? '#ffd0b0' : HY.dim, align: 'center' });
     }
     titleSlab(this.mode === 'new' ? 'NEW GAME' : 'LOAD GAME', open, { n: 3 });
-    TK.foot(this.mode === 'new' ? 'Choose a slot for the new game.' : 'Choose a save to play.', [['ARROWS', 'choose'], ['SPACE', this.mode === 'new' ? 'start' : 'load'], ['DEL', 'delete'], ['SHIFT', 'back'], ['ESC', 'options']]);
+    TK.foot(this.mode === 'new' ? 'Choose a slot for the new game.' : 'Choose a save to play.', [['ARROWS', 'choose']].concat(this.mode === 'new' || Slots.info(this.slot) ? [['SPACE', this.mode === 'new' ? 'start' : 'load']] : [], Slots.info(this.slot) ? [['DEL', 'delete']] : [], [['SHIFT', 'back'], ['ESC', 'options']]));          // (polish: an empty slot has nothing to load or delete)
     coverOpen(open, 1);
   },
 };

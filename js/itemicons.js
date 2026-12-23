@@ -56,6 +56,7 @@ const MAT_SHAPE = [[/heart/i, 'heart'], [/eye/i, 'eye'], [/feather|plume/i, 'fea
   [/rope|cord|wire|chain|whisker|tail/i, 'coil'], [/bead|pearl|core/i, 'orb'], [/bolt/i, 'bolt'], [/bell/i, 'bell'], [/pot|cup|vial/i, 'pot'], [/coin/i, 'coin'], [/brush/i, 'brush'], [/glass|shard/i, 'gem'], [/stone|chip/i, 'stone']];
 const IT_GEAR = { hero: 'sword', mage: 'book', duelist: 'rapier', archer: 'bow', healer: 'lantern' }, IT_SPECIAL = { rivalSword: 'rivalsword', sixer: 'gun', longBrush: 'brush', oathbell: 'bell', clayMask: 'mask', ivoryBell: 'bell', jackalEye: 'eye' };
 
+const IT_PAL = {};          // a piece with its own colours: [edge, face, shade] (js/gear-trophies.js)
 const gearOfItem = id => (GEAR[id] ? GEAR[id] : ITEMS[id] && ITEMS[id].gear ? GEAR[ITEMS[id].gear] : null);
 // whose a piece is: a fighter's kind, or null for anyone
 const gearWho = G => (G.slot === 'weapon' ? G.who || 'hero' : G.who || null);
@@ -76,7 +77,7 @@ function itemArt(id, tile, n = 1) {
   let art, P;
   if (G) {
     const gid = GEAR[id] ? id : I.gear; art = IT_SPECIAL[gid] || (G.slot === 'weapon' ? IT_GEAR[who] : G.slot === 'armor' ? 'coat' : 'charm');
-    P = G.slot === 'weapon' ? IT_WHO[who] : [['#6a5a50', '#a8927e', '#46382f'], ['#8a5428', '#d08a4a', '#5c3416'], ['#a07a28', '#ecc860', '#6c5016'], ['#7a86a8', '#e0e8fa', '#505a78'], ['#a02430', '#ff6a70', '#6a121c']][rar - 1];
+    P = IT_PAL[gid] || (G.slot === 'weapon' ? IT_WHO[who] : [['#6a5a50', '#a8927e', '#46382f'], ['#8a5428', '#d08a4a', '#5c3416'], ['#a07a28', '#ecc860', '#6c5016'], ['#7a86a8', '#e0e8fa', '#505a78'], ['#a02430', '#ff6a70', '#6a121c']][rar - 1]);
   } else {
     const O = IT_OWN[id] || []; art = O[0] || (MAT_SHAPE.find(q => q[0].test(I.name)) || [0, 'stone'])[1]; P = O[1] ? O.slice(1) : IT_FROM[I.from] || ['#6a5a50', '#b8a08a', '#46382f'];
   }

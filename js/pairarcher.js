@@ -96,7 +96,7 @@ MOVES.sunfall = (function () {
   B.push({ at: SU.boom, input: 'auto', from: light, hop: 0, all: true, wt: 8, str: 1.6, mag: 0.6, el: 'fire', sfBoom: true, keys: [[-0.05, 'ulSlam', 0.05, 'in'], [0.12, 'ulSlamF', 0.12, 'out'], [0.9, 'settle', 0.2]] });
   return {
     name: 'Sunfall', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true,
-    hint: 'With Tess. Deals massive damage across all enemies. Press each key as it comes up.',
+    hint: 'With Tess. Deals massive damage across all enemies. Press the keys while you both charge up.',
     note: "Once per fight. Uses both full ultimate rings and Tess's turn. Both must be in the front three.",
     qte: { groups: [[0], [1], [2, 3, 4], [5], [6], [7], [8]] },
     lead: [[0.14, 'ulCall', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [SU.pose, 'ulCall', 0.16, 'out'], [SU.pose + 0.9, 'ready', 0.3]],

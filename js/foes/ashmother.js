@@ -310,7 +310,7 @@ function amState(v, p, t, cp) {
   const h = v.hit; if (h && !cp && !v.u.down && !(View.F.act && View.F.act.actor === v.u) && t >= h.t0 && t - h.t0 < 0.8) { const s = t - h.t0, k = smooth(clamp((s + 0.02) / 0.09, 0, 1)) * (1 - smooth(clamp((s - 0.35) / 0.45, 0, 1))); p.mane = Math.max(p.mane, 1.5 * k); p.lit = Math.max(p.lit, 1.4 * k); p.jaw = Math.max(p.jaw, 0.8 * k); }
 }
 const amArt = cp => ({
-  rest: 'idle', facing: 'left', hz: 60, stride: 26, stepSfx: 'amStep', mass: 2, hitY: 46, hitX: 18, front: 42, wide: 104, tall: 92, face: { x: -42, y: -62, size: 36 },
+  rest: 'idle', facing: 'left', hz: 60, stride: 26, stepSfx: 'amStep', mass: 2, hitY: 46, hitX: 18, front: 42, wide: 104, tall: 92, face: { x: -49, y: -43, size: 40 },
   poses: cp ? Object.fromEntries(Object.entries(AM_POSES).map(([k, P]) => [k, Object.assign({}, P, { mane: P.mane * 0.85 })])) : AM_POSES,
   shoulder: p => { const m = amSpot(p, 'mouth'); return { x: -m.x, y: m.y }; },
   hurt: (h, p) => { const H = AM_POSES.hurtA, o = {}; for (const c of ['lean', 'crouch', 'bx', 'neck', 'head', 'hyaw', 'jaw', 'ear', 'fnL', 'fn', 'fan']) o[c] = H[c]; if (h && h.dir < 0) o.hyaw = 20; return o; },

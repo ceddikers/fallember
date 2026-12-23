@@ -7,10 +7,38 @@
 <style>
   html, body { margin: 0; height: 100%; background: #05040a; overflow: hidden; }
   canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; outline: none; }
+  /* the loading screen (polish, 2026-12-23): the whole game is one long list of files, and until the last was in the page was plain black */
+  #load { position: fixed; inset: 0; background: #05040a; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; transition: opacity .5s; z-index: 5; }
+  #load.off { opacity: 0; }
+  #load .fire { width: 96px; height: 132px; overflow: hidden; margin-top: -40px; }
+  #load .fire canvas { display: block; width: 768px; height: 132px; animation: burn .8s steps(8) infinite; will-change: transform; }
+  #load .bar { width: 240px; height: 6px; background: #1c1210; margin-top: 14px; transform: skewX(-24deg); overflow: hidden; }
+  #load .bar i { display: block; height: 100%; background: linear-gradient(90deg, #8a2410, #e0641c 60%, #ffd27a); transform-origin: 0 0; transform: scaleX(0); transition: transform .4s cubic-bezier(.2,.7,.3,1); }
+  #load p { color: #f4e6cc; font: 15px Consolas, Menlo, monospace; height: 20px; margin: 22px 0 0; }
+  @keyframes burn { to { transform: translateX(-768px); } }
 </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%237a1c10' d='M8 0h1v2h1v2h1v1h1v2h1v2h1v4h-1v2h-2v1H5v-1H3v-2H2V9h1V7h1V5h1v1h1V4h1V2h1z'/%3E%3Cpath fill='%23e0641c' d='M8 3h1v2h1v2h1v2h1v4h-1v1H5v-1H4V9h1V7h1v1h1V6h1z'/%3E%3Cpath fill='%23ffb648' d='M8 7h1v2h1v4H9v1H7v-1H6v-3h1V9h1z'/%3E%3Cpath fill='%23fff2cc' d='M8 11h1v2H7v-1h1z'/%3E%3C/svg%3E">
 </head>
 <body>
 <canvas id="game" tabindex="0" aria-label="Game"></canvas>
+<div id="load" data-kb="28277" role="progressbar" aria-label="Loading"><div class="fire"><canvas width="256" height="44"></canvas></div><div class="bar"><i></i></div><p></p></div>
+<script>
+(function () {
+  var L = document.getElementById('load'), g = L.querySelector('canvas').getContext('2d'), bar = L.querySelector('i'), P = Math.PI * 2, N = 8, C = [['#7a1c10', 1, 1], ['#b83a14', .84, .96], ['#f0781e', .64, .82], ['#ffc25a', .42, .6], ['#fff2cc', .2, .38]];
+  // eight pictures of one flame, one body that leans as it burns and breaks up at the top; the row of them slides by in steps
+  for (var f = 0; f < N; f++) for (var j = 0; j < 36; j++) {
+    var k = j / 36, a = P * f / N, half = (k < .2 ? .66 + k * 1.7 : Math.pow(1 - (k - .2) / .8, 1.15)) * 11 + Math.sin(a * 3 + j * .9) * k * 1.6, x = f * 32 + 16 + (Math.sin(a - k * 4.4) * 3.6 + Math.sin(a * 2 - k * 9.5) * 1.4) * k;
+    for (var c = 0; c < 5; c++) { if (k > C[c][2]) continue; var w = half * C[c][1] * (c > 1 ? 1 - Math.pow(k / C[c][2], 3) * .7 : 1); if (w < .5) continue; g.fillStyle = C[c][0]; g.fillRect(Math.round(x - w), 43 - j, Math.max(1, Math.round(w * 2)), 1); }
+    if (j < 3) { var u = (f / N + j / 3) % 1, s = u < .5 ? 2 : 1; g.fillStyle = u < .4 ? '#f0781e' : '#b83a14'; g.fillRect(Math.round(f * 32 + 16 + Math.sin(a + j * 2) * 4), Math.round(9 - u * 9), s, s + 1); }
+  }
+  // how much of it is in: by size where the browser says, else by count
+  var kb = +L.dataset.kb || 1, n = 0, got = 0, all = 700, show = function () { bar.style.transform = 'scaleX(' + Math.min(1, Math.max(got / kb, got ? 0 : n / all)).toFixed(3) + ')'; };
+  try { new PerformanceObserver(function (q) { q.getEntries().forEach(function (e) { if (/\.js(\?|$)/.test(e.name)) { n++; got += (e.decodedBodySize || 0) / 1024; } }); show(); }).observe({ type: 'resource', buffered: true }); } catch (e) { /* the flame alone */ }
+  var bad = false;
+  addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT' && !bad) { bad = true; L.querySelector('p').textContent = "Part of the game didn't load. Refresh the page to try again."; } }, true);
+  addEventListener('load', function () { if (bad) return; bar.style.transform = 'scaleX(1)'; setTimeout(function () { L.className = 'off'; setTimeout(function () { L.remove(); }, 600); }, 120); });
+})();
+</script>
 <script src="js/core.js?v=0.88.2"></script>
 <script src="js/pix.js?v=0.88.2"></script>
 <script src="js/gc/hunter.js?v=0.88.2"></script>
@@ -94,7 +122,7 @@
 <script src="js/skillfx.js?v=0.88.2"></script>
 <script src="js/camp.js?v=0.88.2"></script>
 <script src="js/camp-lit.js?v=0.88.2"></script>
-<script src="js/engine.js?v=0.88.2"></script>
+<script src="js/engine.js?v=0.88.2"></script><script src="js/foerhythm.js"></script>
 <script src="js/moves.js?v=0.88.2"></script>
 <script src="js/items.js?v=0.88.2"></script>
 <script src="js/slots.js?v=0.88.2"></script>
@@ -145,7 +173,7 @@
 <script src="js/plus/mage.js?v=0.88.2"></script>
 <script src="js/plus/duelist.js?v=0.88.2"></script>
 <script src="js/plus/archer.js?v=0.88.2"></script>
-<script src="js/plus/archer-lore.js?v=0.88.2"></script>
+<script src="js/plus/archer-lore.js?v=0.88.2"></script><script src="js/plus/lore-big.js"></script>
 <script src="js/plus/healer.js?v=0.88.2"></script>
 <script src="js/vfxgen.js?v=0.88.2"></script>
 <script src="js/animgen.js?v=0.88.2"></script>
@@ -302,6 +330,8 @@
 <script src="js/foes/nobody4b-moves.js"></script>
 <script src="js/foes/nobody4c-moves.js"></script>
 <script src="js/foes/nobody4d-moves.js"></script>
+<script src="js/foes/nobody4e-moves.js"></script>
+<script src="js/foes/nobody4f-moves.js"></script>
 <script src="js/foes/nobody.js"></script>
 <script src="js/foes/nobody-links.js"></script>
 <script src="js/foes/nobody-hand.js"></script>
@@ -339,6 +369,8 @@
 <script src="js/foes/nobody4-rally.js"></script>
 <script src="js/foes/nobody4-place.js"></script>
 <script src="js/foes/nobody4-road.js"></script>
+<script src="js/foes/nobody4-last.js"></script>
+<script src="js/foes/nobody4-heat.js"></script>
 <script src="js/foes/nobody4-end.js"></script>
 <script src="js/foes/bearer2-moves.js?v=0.88.2"></script>
 <script src="js/foes/bearer2-fx.js?v=0.88.2"></script>
@@ -561,6 +593,7 @@
 <script src="js/area2.js?v=0.88.2"></script>
 <script src="js/area2-events.js?v=0.88.2"></script>
 <script src="js/area2-events2.js?v=0.88.2"></script>
+<script src="js/area3-events.js?v=0.88.2"></script>
 <script src="js/bonds.js?v=0.88.2"></script>
 <script src="js/foetells.js?v=0.88.2"></script>
 <script src="js/nest-story.js?v=0.88.2"></script>
@@ -607,13 +640,14 @@
 <script src="js/gear-ash.js"></script>
 <script src="js/plus/archer-lore2.js"></script>
 <script src="js/archer-notes.js"></script>
-<script src="js/boonpop.js?v=0.88.2"></script>
+<script src="js/boonpop.js?v=0.88.2"></script><script src="js/cleanrow.js"></script><script src="js/trophies.js"></script>
 <script src="js/painter.js?v=0.88.2"></script>
 <script src="js/scene-painter.js?v=0.88.2"></script>
 <script src="js/gunman.js?v=0.88.2"></script>
 <script src="js/drumman.js"></script>
 <script src="js/moonmaid.js"></script>
-<script src="js/outrider-gifts.js"></script><script src="js/magistrate-gifts.js"></script><script src="js/dealer-gifts.js"></script><script src="js/juggler-gifts.js"></script>
+<script src="js/outrider-gifts.js"></script><script src="js/magistrate-gifts.js"></script><script src="js/dealer-gifts.js"></script><script src="js/juggler-gifts.js"></script><script src="js/gear-trophies.js"></script><script src="js/storehouse.js"></script><script src="js/runend.js"></script>
+<script src="js/sidefx.js?v=0.88.2"></script><script src="js/boonfly.js"></script><script src="js/spoils.js"></script><script src="js/forgefx.js"></script>
 <script src="js/flats.js"></script>
 <script src="js/court.js"></script><script src="js/square.js"></script>
 <script src="js/table.js"></script>
@@ -640,7 +674,7 @@
 <script src="js/runsave.js"></script>
 <script src="js/holdskip.js"></script>
 <script src="js/restscene.js"></script>
-<script src="js/chestopen.js"></script>
+<script src="js/chestopen.js"></script><script src="js/bigfind.js"></script>
 <script src="js/herofin.js"></script>
 <script src="js/payoff.js"></script>
 <script src="js/payoff-duelist.js"></script>
@@ -666,11 +700,13 @@
 <script src="js/anim63.js"></script>
 <script src="js/boost.js"></script>
 <script src="js/foeboost.js"></script>
-<script src="js/foeboost-boss.js"></script>
+<script src="js/foeboost-boss.js"></script><script src="js/foeboost-things.js"></script>
+<script src="js/foes/nobody-hits.js"></script>
 <script src="js/followfx.js"></script>
 <script src="js/sixfx.js"></script>
 <script src="js/fiveweave.js"></script>
 <script src="js/anim62-react.js"></script>
-<script src="js/anim62-life.js"></script><script src="js/foes/coldswords.js?v=0.88.2"></script><script src="js/foes/stranger3-moves.js?v=0.88.2"></script><script src="js/foes/stranger3-stand-moves.js?v=0.88.2"></script><script src="js/foes/stranger3-fx.js?v=0.88.2"></script><script src="js/foes/stranger3-stand-fx.js?v=0.88.2"></script><script src="js/stranger3-story.js"></script><script src="js/truth-home.js"></script>
+<script src="js/anim62-life.js"></script><script src="js/foes/coldswords.js?v=0.88.2"></script><script src="js/foes/stranger3-moves.js?v=0.88.2"></script><script src="js/foes/stranger3-stand-moves.js?v=0.88.2"></script><script src="js/foes/stranger3-fx.js?v=0.88.2"></script><script src="js/foes/stranger3-stand-fx.js?v=0.88.2"></script><script src="js/stranger3-story.js"></script><script src="js/truth-home.js"></script><script src="js/stopfx.js"></script><script src="js/foresee.js"></script><script src="js/foehits.js"></script><script src="js/bondup.js"></script><script src="js/loreshow.js"></script><script src="js/townready.js"></script><script src="js/boonfit.js"></script><script src="js/lasthit.js"></script><script src="js/partyfall.js"></script><script src="js/foehitsnd.js"></script><script src="js/foepulled.js"></script><script src="js/giveway.js"></script><script src="js/arrive.js"></script><script src="js/winplaque.js"></script><script src="js/pairpower.js"></script><script src="js/goodloot.js"></script>
+<script src="js/newbest.js"></script><script src="js/weakhit.js"></script><script src="js/ultready.js"></script><script src="js/studymark.js"></script><script src="js/howclose.js"></script><script src="js/shrineview.js"></script><script src="js/trainreel.js"></script><script src="js/padfeel.js"></script><script src="js/hugeone.js"></script><script src="js/yardboss.js"></script><script src="js/sfxlevels.js"></script>
 </body>
 </html>

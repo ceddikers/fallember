@@ -22,11 +22,11 @@ Object.assign(FIGHT_MODS, {
 MOD_KIND.chargeStag = 'mul';
 const ASH_GEAR = {
   ashCoat:   { name: 'Ash Coat', slot: 'armor', rar: 3, stat: { hp: 150, def: 14, res: 10 },
-    fx: { burnLess: 0.33 }, text: 'Burn hurts the wearer a third less.', fx5: { burnLess: 0.5 }, text5: 'Burn hurts the wearer half as much.',
+    fx: { burnLess: 0.5 }, text: 'Burn hurts the wearer half as much.', fx5: { burnLess: 0.75 }, text5: 'Burn hurts the wearer a quarter as much.',
     needs: [['burntCloth', 4], ['singedPelt', 3], ['maskShard', 1]], embers: 200 },
   waxCoat:   { name: 'Wax Coat', slot: 'armor', rar: 3, stat: { hp: 130, def: 10, res: 18 },
     fx: { grounded: 1 }, text: "The wearer can't have more than 2 Static, so it never Stuns them.", fx5: { grounded: 2 }, text5: "The wearer can't have more than 1 Static, so it never Stuns them.",
-    needs: [['chargedWool', 4], ['glassEye', 2], ['wireTail', 2]], embers: 200 },
+    needs: [['chargedWool', 4], ['glassEye', 1], ['wireTail', 2]], embers: 200 },
   scaleVest: { name: 'Scale Vest', slot: 'armor', rar: 3, stat: { hp: 160, def: 24 },
     fx: { placeLess: 1 }, text: 'A burning place under the wearer goes out after 1 turn.', fx5: { placeLess: 2 }, text5: "Burning places can't light under the wearer.",
     needs: [['softScale', 4], ['stovePlate', 3], ['milkFang', 1]], embers: 200 },
@@ -47,7 +47,6 @@ Object.assign(GEAR.hollowbrand, { text: 'While he is Kindled, each cut in time p
 Object.assign(GEAR.pinionBow, { fx: { secondMark: 1 }, text: 'Her basic attack shoots a third arrow.', fx5: { secondMark: 1.5 }, text5: 'Her basic attack shoots a third arrow, and it hits 50% harder.' });
 Object.assign(GEAR.glassFolio, { text: 'Her storm spells mark the enemy. Her next spell on it deals 25% more.', text5: 'Her storm spells mark the enemy. Her next spell on it deals 40% more.' });
 Object.assign(GEAR.ramhornBow, { text: 'Her clean shots fill the stagger bar 30% more.', text5: 'Her clean shots fill the stagger bar 50% more.' });
-Object.assign(GEAR.wirepoint, { text: 'A clean block sends a spark back at the attacker, for half of what the hit would have done.', text5: 'A clean block sends a spark back at the attacker, for 80% of what the hit would have done.' });
 
 // ---------------------------------------------------------------- where they come from
 // Their blueprints drop only on the steppe, and there they come up first. Hollowbrand and the other Dragon's Coal pieces

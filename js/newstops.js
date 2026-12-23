@@ -93,11 +93,11 @@ function altarPick(title) {
 function altarEvent(s) {
   const C = [{ label: 'Give blood', sub: `Everyone loses ${Math.round(ALTAR.hp * 100)}% of their max HP for this run. Pick a strong boon`, act: s => {
     for (const p of runParty(s)) { const cut = Math.max(1, Math.round(p.hpMax * ALTAR.hp)); p.grow(-cut); p.set(p.hp > 0 ? Math.max(1, p.hp - cut) : 0); }          // (never below 1 from this)
-    altarPick('THE SHRINE');
+    ShrineView.give(false, () => altarPick('THE SHRINE'));
   } }];
-  if (s.gold >= ALTAR.gold) C.push({ label: 'Leave gold', sub: `Pay ${ALTAR.gold} gold. Pick a strong boon`, act: s => { s.gold -= ALTAR.gold; Sfx.play('coin'); altarPick('THE SHRINE'); } });
+  if (s.gold >= ALTAR.gold) C.push({ label: 'Leave gold', sub: `Pay ${ALTAR.gold} gold. Pick a strong boon`, act: s => { s.gold -= ALTAR.gold; Sfx.play('coin'); ShrineView.give(true, () => altarPick('THE SHRINE')); } });
   C.push({ label: 'Walk on', sub: 'Leave it alone', act: () => RunUI.open('map') });
-  return { title: 'A SHRINE', altar: true, lines: ['A stone shrine by the road. A flame burns on top with nothing to feed it.', 'Travellers leave something here, and the flame gives something back.'], choices: C };
+  return { title: 'A SHRINE', altar: true, lines: ['A stone shrine by the road. A flame burns on top with nothing to feed it.', 'Travelers leave something here, and the flame gives something back.'], choices: C };
 }
 
 // ---------------------------------------------------------------- the Travelling trader
@@ -105,18 +105,18 @@ function altarEvent(s) {
 const TRADER = { relic: 90, mats: 30, boon: 70 };
 function traderWares(s) {
   const r = makeRng((s.seed * 7177 + s.n * 43) >>> 0), W = [], id = relicPick(r(), Run.have());
-  if (id && ITEMS['relic_' + id]) W.push({ id: 'relic', price: TRADER.relic, item: 'relic_' + id, label: 'Buy ' + ITEMS['relic_' + id].name, sub: 'A finished piece of gear to keep' });
+  if (id && ITEMS['relic_' + id]) W.push({ id: 'relic', price: TRADER.relic, item: 'relic_' + id, label: ITEMS['relic_' + id].name.replace(/^Relic: /, ''), sub: (GEAR[id].who ? 'For ' + KITS[GEAR[id].who].name + '. ' : 'For anyone. ') + gearText(GEAR[id]) });
   const E = typeof areaOf === 'function' && areaOf(s) >= 2 ? ESSENCES.concat(['emberShard', 'stormGlass']).filter(q => ITEMS[q]) : ESSENCES, m = E[Math.floor(r() * E.length)];
-  W.push({ id: 'mats', price: TRADER.mats, item: m, n: 2, label: 'Buy 2 ' + ITEMS[m].name, sub: 'Materials for crafting, to take home' });
-  W.push({ id: 'boon', price: TRADER.boon, label: 'Buy a strong boon', sub: 'Pick one of three. Then you go on' });
+  W.push({ id: 'mats', price: TRADER.mats, item: m, n: 2, label: ITEMS[m].name + ' x2', sub: 'Materials for the Forge' });
+  W.push({ id: 'boon', price: TRADER.boon, label: 'A strong boon', sub: 'Pick one of three. Then you go on' });
   return W;
 }
 function traderEvent(s) {
   const T = s.trader || (s.trader = { at: s.at, wares: traderWares(s) });
-  const C = T.wares.filter(w => !w.sold).map(w => ({ label: w.label, sub: (s.gold >= w.price ? w.price + ' gold. ' : 'Not enough gold (' + w.price + '). ') + w.sub, ware: w, act: s => {
-    if (s.gold < w.price) { Sfx.play('deny'); return; }
+  const C = T.wares.filter(w => !w.sold).map(w => ({ label: w.label, sub: w.sub, art: w.item, cost: w.price, ware: w, act: s => {
+    if (s.gold < w.price) return RunUI.no('Not enough gold');
     s.gold -= w.price; w.sold = true; Sfx.play('coin');
-    if (w.item) { Run.stow({ [w.item]: w.n || 1 }, 0); RunUI.event = traderEvent(s); RunUI.open('event'); return; }
+    if (w.item) { Run.stow({ [w.item]: w.n || 1 }, 0); const go = () => { RunUI.event = traderEvent(s); RunUI.open('event'); }; if (typeof StopFX === 'undefined' || !StopFX.start({ kind: 'got', id: w.item, n: w.n || 1 }, go)) go(); return; }
     s.trader = null; RunUI.reward = { gold: 0, boons: Run.offer(3, true), title: 'THE TRADER', drops: [], embers: 0, plain: 'Choose a boon' }; RunUI.open('reward');
   } }));
   C.push({ label: 'Leave', sub: 'Go on down the road', act: () => { s.trader = null; RunUI.open('map'); } });

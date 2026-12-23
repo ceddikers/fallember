@@ -29,23 +29,25 @@
 // [time, how high, turned how far]: whoever he has got hold of, from the throw to the road
 const HF_UP = [[4.6, 0], [5.32, 98, easeOut], [5.75, 100], [6.12, 130, easeOut], [6.5, 108, k => k * k], [7.76, 98], [8.75, 94], [9.1, 72, easeOut], [9.5, 78, smooth], [9.95, -14, k => k * k * k]], HF_RO = [[4.6, 10], [5.32, 38], [5.75, 62], [6.45, 450, easeOut], [8.75, 450], [8.95, 474, easeOut], [9.4, 450, smooth], [9.95, 450]];
 const hfBody = t => { let dip = 0, rock = 0; HF.b.slice(5, 9).forEach((b, i) => { const s = t - b; if (s > 0 && s < 0.4) { dip += 7 * Math.sin(Math.min(1, s / 0.36) * Math.PI); rock += (i < 2 ? 1 : -1) * 7 * Math.exp(-7 * s) * Math.sin(s * 14); } }); return { up: nobKeyed(HF_UP, t) - dip, roll: nobKeyed(HF_RO, t) + rock }; };
+// (2026-12-23) and how far out over the open road, off the line of their own place: straight up from it, Simon was held right on top of Sophie
+const hfX = t => 44 * smooth(clamp((t - 4.7) / 0.6, 0, 1)) * (1 - smooth(clamp((t - 9.4) / 0.5, 0, 1)));
 NOB_WAY.nobHandful = function (a, T) {
-  const u = a.hf.R[0], d = View.dirOf(a.actor), H = a.actor, t = T - a.t0, g = { x: u.x - d * 21, y: u.y + 1, up: 0 }, B = HF.b, at = (o, up) => ({ x: u.x - d * o, y: u.y + 1, up }), mix = (p, q, k, h = 0) => ({ x: lerp(p.x, q.x, k), y: lerp(p.y, q.y, k), up: lerp(p.up, q.up, k) + h * 4 * k * (1 - k) });
+  const u = a.hf.R[0], d = View.dirOf(a.actor), H = a.actor, t = T - a.t0, g = { x: u.x - d * 21, y: u.y + 1, up: 0 }, B = HF.b, at = (o, up, q = 7) => ({ x: u.x - d * (o + hfX(q)), y: u.y + 1, up }), mix = (p, q, k, h = 0) => ({ x: lerp(p.x, q.x, k), y: lerp(p.y, q.y, k), up: lerp(p.up, q.up, k) + h * 4 * k * (1 - k) });
   if (t < 1.9) return mix(Object.assign({ up: 0 }, { x: H.x, y: H.y }), g, clamp((t - 0.15) / 1.7, 0, 1)); if (t < 5.14) return g;
   const K1 = at(17, 78), on = (i, q) => at([15, 5, -5, -14][i], hfBody(q).up + 25);
   if (t < B[4]) return mix(g, K1, easeOut(clamp((t - 5.14) / (B[4] - 5.14), 0, 1))); if (t < 5.95) return K1;
   for (let i = 0; i < 4; i++) { const L = B[5 + i], s0 = i ? B[4 + i] + 0.14 : 5.95; if (t < L) { const p = i ? on(i - 1, t) : K1; return t < s0 ? p : mix(p, on(i, t), smooth((t - s0) / (L - s0)), i ? 7 : 22); } }
   // off your far end, back over himself, and round to this side again with the heel up
   const O = at(20, hfBody(B[9]).up + 19); if (t < 7.96) return on(3, t); if (t < B[9]) return mix(on(3, 7.96), O, smooth((t - 7.96) / (B[9] - 7.96)), 34); if (t < 8.96) return O;
-  const pm = q => at(1, hfBody(q).up + 17); return t < 9.45 ? mix(O, pm(t), smooth((t - 8.96) / 0.49), 12) : pm(t);
+  const pm = q => at(1, hfBody(q).up + 17, q); return t < 9.45 ? mix(O, pm(t), smooth((t - 8.96) / 0.49), 12) : pm(t);
 };
 const hfRoll = (a, T) => { const t = T - a.t0, S = HF.b, E = a.done ? T - a.lastL : -1; let r = 0; if (t > 7.98 && t < S[9]) r = -360 * smooth(clamp((t - 7.98) / 0.6, 0, 1)); if (t > 8.96) r = 78 * smooth(clamp((t - 8.96) / 0.5, 0, 1)); if (E > 0) r *= 1 - smooth(clamp((E - (a.nobBrk ? 0 : 0.75)) / 0.3, 0, 1)); return r % 360; };
 NOB_TOSS.nobHandful = function (a, T0, u) {
-  if (a.hf.R[0] !== u) return null; const T = View.dispTime(a, T0), t = T - a.t0, d = View.dirOf(a.actor), B = a.blows, K = a.nobBrk, last = a.done ? B[a.bi - 1] : null, at = q => { const b = hfBody(q); return { x: 0, up: b.up, roll: d * b.roll, pose: 'hurt' }; };
+  if (a.hf.R[0] !== u) return null; const T = View.dispTime(a, T0), t = T - a.t0, d = View.dirOf(a.actor), B = a.blows, K = a.nobBrk, last = a.done ? B[a.bi - 1] : null, at = q => { const b = hfBody(q); return { x: -d * hfX(q), up: b.up, roll: d * b.roll, pose: 'hurt' }; };
   if (!a.done && t < HF.b[0] && t > HF.grab - 0.04) { const k = smooth(clamp((t - HF.grab + 0.04) / 0.12, 0, 1)), y = smooth(clamp((t - 2.46) / 0.16, 0, 1)); return { x: -d * 5 * y, up: 6 * k, roll: -d * 5 * y, pose: 'hurt', w: k }; }
-  if (K && T >= K.L) { const s = T - K.L, D = 0.42, p = at(K.L - a.t0), k = s / D; if (k >= 1 || K.def.k === 'up') return null; const full = Math.round(p.roll / 360) * 360; return { x: 0, up: Math.max(0, p.up * (1 - k * k)), roll: lerp(p.roll, full, smooth(k)), pose: k < 0.4 ? 'hurt' : null }; }
+  if (K && T >= K.L) { const s = T - K.L, D = 0.42, p = at(K.L - a.t0), k = s / D; if (k >= 1 || K.def.k === 'up') return null; const full = Math.round(p.roll / 360) * 360; return { x: p.x * (1 - smooth(k)), up: Math.max(0, p.up * (1 - k * k)), roll: lerp(p.roll, full, smooth(k)), pose: k < 0.4 ? 'hurt' : null }; }
   if (!B[3] || t < HF.b[3] || B[3].nobT == null) return null;
-  if (u.down && last) { const s = T - last.L, p = at(last.L - a.t0), D = 0.75; if (s < 0) return at(t); const k = s / D; return k >= 1 ? null : { x: 0, up: Math.max(0, p.up * (1 - k * k)), roll: lerp(p.roll, d * 720, smooth(k)), pose: 'hurt' }; }
+  if (u.down && last) { const s = T - last.L, p = at(last.L - a.t0), D = 0.75; if (s < 0) return at(t); const k = s / D; return k >= 1 ? null : { x: p.x * (1 - smooth(k)), up: Math.max(0, p.up * (1 - k * k)), roll: lerp(p.roll, d * 720, smooth(k)), pose: 'hurt' }; }
   const E = HF.b[10]; if (t < E) return at(t); const s = t - E, j = 6 * Math.max(0, Math.sin(Math.min(1, s / 0.2) * Math.PI)); if (s < 1.5) return { x: 0, up: -14 + j, roll: d * 450, pose: 'hurt' };
   const k = (s - 1.5) / 0.46; return k >= 1 ? null : { x: 0, up: -14 * (1 - k) + 20 * Math.sin(k * Math.PI), roll: d * lerp(450, 360, smooth(Math.min(1, k * 1.4))), pose: k < 0.5 ? 'hurt' : null };
 };
@@ -64,7 +66,7 @@ NOB_TOSS.nobFlick = function (a, T, u) {
 ART.nobody.cineCam = function (V, a, t, c) {
   if (Settings.motion === 'reduced' || !(a.fk || a.hf)) return null; const s = V.dispTime(a, t) - a.t0, f = (k, x, y, z) => (k <= 0.001 ? null : { x: lerp(c.x, x, k), y: lerp(c.y, y, k), z: lerp(c.z, z, k) }), d = V.dirOf(a.actor);
   if (a.fk) { const u = a.fk.R[0], L = a.fk.L - a.t0, k = smooth(clamp((s - 2.3) / 0.8, 0, 1)) * (1 - easeOut(clamp((s - L - 0.1) / 0.24, 0, 1))); return f(k, u.x - d * 11, u.y - 32, 1.9 + 0.35 * clamp((s - 3) / (L - 3), 0, 1)); }
-  const u = a.hf.R[0], E = a.done ? a.lastL - a.t0 : HF.b[10], k = smooth(clamp((s - 2) / 0.6, 0, 1)) * (1 - smooth(clamp((s - E - 0.55) / 0.7, 0, 1))), h = s < 4.6 || a.done ? 0 : hfBody(Math.min(s, 9.95)).up; return f(k, u.x - d * 8, u.y - 44 - 0.72 * Math.max(0, h), 1.55 - 0.2 * clamp(h / 100, 0, 1));
+  const u = a.hf.R[0], E = a.done ? a.lastL - a.t0 : HF.b[10], k = smooth(clamp((s - 2) / 0.6, 0, 1)) * (1 - smooth(clamp((s - E - 0.55) / 0.7, 0, 1))), h = s < 4.6 || a.done ? 0 : hfBody(Math.min(s, 9.95)).up; return f(k, u.x - d * (8 + 0.5 * (a.done ? 0 : hfX(s))), u.y - 44 - 0.72 * Math.max(0, h), 1.55 - 0.2 * clamp(h / 100, 0, 1));
 };
 
 // ---------------------------------------------------------------- his gesture, his turning over, and what comes off it
@@ -83,7 +85,7 @@ ART.nobody.cineCam = function (V, a, t, c) {
     if (e.type === 'land' && !e.evaded && form2(a.target) && a.actor.side === 'hero' && e.dmg > 0 && !a.nobHalf && a.target.mem.you && !a.move.pair) { a.nobHalf = true; const y = a.target.mem.you === a.actor; this.num(a.target, null, 0, y ? '+50%' : 'HALF', y ? 'haste' : 'slow', e.t + 0.16, { by: a.actor }); }
     if (a.actor.side !== 'enemy' || !(a.fk || a.hf)) return r; const u = a.target, d = this.dirOf(a.actor), v = this.of(a.actor), uv = this.of(u);
     if (e.type === 'act') { if (a.fk) { Fx.kind('nobFloat', { a, u, d, t0: a.t0 + 2.95, life: 4 }); } a.nc = 0; }
-    if (e.type !== 'land') return r; const k = e.blow.def.k, safe = nobSafe(e.blow), up = a.hf ? Math.max(0, hfBody(e.blow.L - a.t0).up) : 0, c = { x: u.x - d * 5, y: u.y - 24 - up };
+    if (e.type !== 'land') return r; const k = e.blow.def.k, safe = nobSafe(e.blow), up = a.hf ? Math.max(0, hfBody(e.blow.L - a.t0).up) : 0, c = { x: u.x - d * (5 + (a.hf ? hfX(e.blow.L - a.t0) : 0)), y: u.y - 24 - up };
     if (k === 'flick') {
       const T = e.t; Sfx.play('nobFlickS'); for (const road of [0, 1]) Fx.kind('nobBlast', { x: u.x + d * 6, y: u.y, d, road, thin: safe, t0: T + 0.03, life: (safe ? 0.6 : 0.95) + 1.3 * road, hang: safe ? 0 : FK.hang }); this.shake = { t0: T, amp: safe ? 4 : 2.5, dir: d, len: 0.3 };
       for (let i = 0; i < 5; i++) Fx.dust({ x: u.x + d * (10 + 30 * i), y: u.y + (i % 2 ? 5 : -5), dir: d, n: 5, t0: T + (safe ? 0.03 * i : FK.hang + 0.05 * i) });
@@ -126,7 +128,7 @@ Object.assign(FX_KINDS, {
   // a blow: the wind knocked out from behind whoever took it. Uneven, broken, more of it the way the blow went
   nobBurst(q, e, u) { const C = ['#ffffff', '#c8c4d4', '#7a7690'], an0 = e.an == null ? (e.d < 0 ? 180 : 0) : e.an; for (let i = 0; i < 13; i++) { const r = hash2(i, e.seed, 4), an = (an0 + (i - 6) * 17 + 8 * r) * D2R, L = e.r * (0.55 + 0.7 * r) * (1 - Math.abs(i - 6) * 0.08), a = 9 + L * smooth(clamp((u - 0.15) / 0.85, 0, 1)), b = 9 + L * easeOut(clamp(u / 0.4, 0, 1)); for (let k = a; k < b; k++) { if (hash2(Math.floor(k / 4), i, e.seed) < 0.2 + 0.4 * u) continue; q.fillStyle = i === 2 || i === 9 ? nobOilC(i + e.seed) : C[Math.min(2, Math.floor(u * 2.2 + Math.abs(i - 6) * 0.2))]; q.fillRect(Math.round(e.x + Math.cos(an) * k), Math.round(e.y + Math.sin(an) * k * 0.8), i === 6 && u < 0.5 ? 2 : 1, i % 3 === 0 && u < 0.4 ? 2 : 1); } } },
   // (Handful) all the way down: the sky going up past the two of them
-  nobFall(q, e, u, dt) { const a = e.a, s = View.dispTime(a, View.F.t) - a.t0; if (s < 9.5 || s > 9.97 || a.nobBrk || a.done && s < 9.94) return; const k = clamp((s - 9.5) / 0.45, 0, 1), b = hfBody(s), Y = e.u.y - b.up - 26; for (let i = 0; i < 15; i++) { const r = hash2(i, 8, 1), X = e.u.x + (i - 7) * 5.5 + 3 * r, L = (16 + 70 * r) * k * k * 1.3; for (let y = 10 * r; y < L; y++) { if (hash2(Math.floor(y / 7), i, 2) < 0.25) continue; q.fillStyle = i % 5 === 2 ? nobOilC(i) : y < L * 0.4 ? '#f4f2f6' : y < L * 0.7 ? '#a8a4b8' : '#5e5a72'; q.fillRect(Math.round(X), Math.round(Y - y), i % 4 === 0 ? 2 : 1, 1); } } },
+  nobFall(q, e, u, dt) { const a = e.a, s = View.dispTime(a, View.F.t) - a.t0; if (s < 9.5 || s > 9.97 || a.nobBrk || a.done && s < 9.94) return; const k = clamp((s - 9.5) / 0.45, 0, 1), b = hfBody(s), Y = e.u.y - b.up - 26; for (let i = 0; i < 15; i++) { const r = hash2(i, 8, 1), X = e.u.x - View.dirOf(a.actor) * hfX(s) + (i - 7) * 5.5 + 3 * r, L = (16 + 70 * r) * k * k * 1.3; for (let y = 10 * r; y < L; y++) { if (hash2(Math.floor(y / 7), i, 2) < 0.25) continue; q.fillStyle = i % 5 === 2 ? nobOilC(i) : y < L * 0.4 ? '#f4f2f6' : y < L * 0.7 ? '#a8a4b8' : '#5e5a72'; q.fillRect(Math.round(X), Math.round(Y - y), i % 4 === 0 ? 2 : 1, 1); } } },
 });
 for (const k of ['nobRing', 'nobBlast', 'nobBurst', 'nobFall']) FX_FLOOR.add(k);
 Object.assign(SOUNDS, {

@@ -15,7 +15,7 @@
 //   after:
 //     cgnShift  Double Shift     He does both jobs: the sledge one way (1.15), the pick back the other (1.7).
 //     cgnOwn    On His Own       The sledge goes up, and stays up, and comes down (2.1). It's their hardest single blow.
-//     cgnDrag   Trip Line        He slings the chain at you with his friend on the end of it, and drags him round for another go (1.5, 2.3, 3.1).
+//     cgnDrag   Chain Swing      He slings the chain at you with his friend on the end of it, and drags him round for another go (1.5, 2.3, 3.1).
 
 const CGN_STR = 1.28, CGN_SLOW = 0.8;
 Object.assign(MOVES, {
@@ -39,7 +39,7 @@ Object.assign(MOVES, {
     tail: [[0.3, 'cgTight', 0.16], [0.6, 'cgBackA', 0.3, 'lin'], [0.9, 'cgBackB', 0.3, 'lin'], [1.3, 'idle', 0.4, 'out']], end: 1.34,
   },
   cgnDrag: {
-    name: 'Trip Line', who: 'chaingang', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2,
+    name: 'Chain Swing', who: 'chaingang', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2,
     lead: [[0.4, 'cgLTake', 0.38], [0.9, 'cgLHaul', 0.46], [1.2, 'cgLHaul', 0]],
     blows: [1.5, 2.3, 3.1].map((at, i) => ({ at, input: 'guard', wt: 6, str: 0.72, keys: (i ? [[-0.22, 'cgLHaul', 0.36]] : []).concat([[0, 'cgLRound', 0.2, 'in'], [0.2, 'cgLRoundB', 0.2, 'lin']]) })),
     tail: [[0.5, 'cgLTake', 0.3], [1.0, 'lateIdle', 0.46]], end: 1.06,

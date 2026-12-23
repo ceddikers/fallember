@@ -123,6 +123,8 @@ const GLOSSARY = [
     full: 'A shield that takes the damage before HP does. It lasts until it breaks or the caster\'s next turn.' },
   { id: 'wardIce', name: 'Ice ward', icon: 'wardIce', short: 'Blocks damage, then hits back.',
     full: 'An ice shield that takes damage first. When it breaks, the ice hits whoever broke it.' },
+  { id: 'veiled', name: 'Hidden', icon: 'veiled', short: 'Enemies attack someone else until her next turn.',
+    full: 'Tess is in the mist. While anyone else is standing, enemies attack them instead. Her next shot is a critical hit if it lands. Lasts until her next turn.' },
   { id: 'bless', name: 'Blessed', icon: 'bless', unit: 'action', short: 'Deals more damage.',
     full: 'Deals more damage with its attacks.' },
   { id: 'keen', name: 'Keen', icon: 'keen', unit: 'attack', short: 'Lands more crits.',
@@ -188,7 +190,7 @@ const GLOSSARY = [
     full: 'When an enemy has all 5 Marks, he takes off his mask. His crits hit much harder and his basic attack changes, but he can\'t make new Marks. The mask goes back on when no enemy has Marks, or after a few turns.' },
   { tab: 'Characters', cat: 'Tess, archer' },
   { id: 'steady', name: 'Steady', icon: 'steady', short: 'Her shots hit harder. Full means a sure crit.',
-    full: 'Each clean release adds Steady. More Steady means more damage. A shot at full Steady is always a critical hit and uses it all up. A missed release loses it all.' },
+    full: 'Each clean release adds Steady. More Steady means more damage. A clean shot at full Steady is always a critical hit and uses it all up. A missed release loses it all, and getting hit takes 1 away.' },
   // (plan 70) what an upgrade leaves on someone
   { id: 'upOpen', name: 'Open Target', icon: 'upOpen', short: 'The next ally to attack it lands critical hits.',
     full: 'Tess landed a critical hit on it. The next ally to attack it lands critical hits too. From her Open Target upgrade.' },
@@ -200,17 +202,17 @@ const GLOSSARY = [
     full: 'Use Study with a clean release and Tess watches that enemy for the rest of the fight. If it uses its special move while she is in the fight and standing, she learns that move when you win. You find it under Skills, in Lore.' },
   { tab: 'Characters', cat: 'Celestia, healer' },
   { id: 'resonance', name: 'Resonance', icon: 'resonance', short: 'Her heals heal more.',
-    full: 'Her songs add Resonance. More Resonance means bigger heals. With the Warm Lantern, she also heals whoever has the lowest HP at the start of her turn.' },
+    full: 'Clean notes in her attack and her songs add Resonance, up to 6. Each one makes her heals 6% bigger. Most of her heals use some of it up. With the Warm Lantern, she also heals whoever has the lowest HP at the start of her turn.' },
 
   // ------------------------------------------------------------ Battle
   { tab: 'Battle', cat: 'Timing' },
   { id: 'presses', name: 'Clean and good', short: 'How good your timing was.',
-    full: 'Every attack and every block ends with a timed press, and each press gets one of three grades. CLEAN: right on time. The most damage, and it earns Focus. GOOD: a little early or late. Less damage, no Focus. MISS: too early, too late, or the wrong key. A clean block takes no damage. Block every hit of an attack clean to counter. (PERFECT only means one thing: Simon hitting the tiny gold zone in the middle of his bar.)' },
+    full: 'Every attack and every block ends with a timed press, and each press gets one of three grades. CLEAN: right on time. The most damage, and in a basic attack it earns Focus. GOOD: a little early or late. Less damage, no Focus. MISS: too early, too late, or the wrong key. Half damage, and most sword attacks stop there. A clean block takes no damage. Block every hit of an attack clean to counter. (PERFECT only means one thing: Simon hitting the tiny gold zone in the middle of his bar.)' },
   { id: 'effects', name: 'Effects from hits', short: 'Block in time to stop them.',
-    full: "Some attacks carry an effect, like Poison, Sleep, Haste or pushing a turn back. An enemy's effect only lands if you don't block or dodge in time. A party member's effects only happen if no press of the move is missed. One miss and the move only does its damage. Some moves need every press clean." },
+    full: "Some attacks carry an effect, like Poison, Sleep, Haste or pushing a turn back. An enemy's effect only lands if you don't block or dodge in time. A party member's effects only happen if no press of the move is missed. After a miss, the move only does damage. Some moves need every press clean." },
   // (v0.87.5, the user: "maybe some debuffs can have a 'curable' tag ... and we can glossary these terms")
   { id: 'curable', name: 'Curable', short: 'A bad effect that can be cured.',
-    full: "Most bad effects on the party can be cured: Poison, Burn, Sleep, Stun, Frozen, Blind, Silence, Confused, Weakened, Vulnerable, Frost, Slow and Bleeding. Clearwater, Benediction and Daybreak cure all of them. Mending Light and Tide Hymn cure only the newest one. A few effects can't be cured." },
+    full: "Most bad effects on the party can be cured: Poison, Burn, Sleep, Stun, Frozen, Paralyzed, Blind, Silence, Confused, Weakened, Vulnerable, Frost, Slow and Bleeding. Clearwater, Benediction and Daybreak cure all of them. Mending Light and Tide Hymn cure only the newest one. A few effects can't be cured." },
   { id: 'noCure', name: "Can't be cured", short: 'A bad effect that cures don\'t remove.',
     full: "Doom, and the effects some bosses use (Ice Coffin, Gloom, Smothered), can't be cured. On the party they show a gold corner on the icon. Wait them out, or end them the way the boss allows." },
   { id: 'crit', name: 'Critical hits', short: 'Extra damage sometimes.',
@@ -234,23 +236,23 @@ const GLOSSARY = [
     full: 'Most ultimates show a row of keys. A small shape moves along them, like an ember or a light. Press each key as it lands there. Some ultimates first ask for a key or two to charge up. Others give you all the keys at once: press them in order before the time runs out.' },
   { tab: 'How to play', cat: 'Your turn' },
   { id: 'ultimate', name: 'Ultimate', tag: 'ULT', short: 'A fighter\'s strongest move.',
-    full: 'Each fighter carries one ultimate, their strongest move. It costs no Focus. It has its own ring by their HP bar. When the ring is full, the ultimate glows gold in the menu and says READY. Once {hero} knows more than one ultimate, choose which he carries at the Gate, under Skills.' },
+    full: 'Each fighter carries one ultimate, their strongest move. It costs no Focus. It has its own ring around their face. When the ring is full, the ultimate glows gold in the menu and says READY. Once {hero} knows more than one ultimate, choose which he carries at the Gate, under Skills.' },
   { id: 'ultCharge', name: 'Ultimate charge', short: 'How the ultimate ring by their HP bar fills.',
-    full: 'Each fighter fills their ultimate ring in their own way, like landing hits or dodging in time. The ring keeps its charge from fight to fight on a run. Each fighter starts with one way and learns more by fighting. Choose which one they use at the Gate, under Ultimate charge.' },
+    full: 'Each fighter fills their ultimate ring in their own way, like landing hits or dodging in time. Breaking or beating an enemy fills everyone\'s ring a little. A clean block fills the blocker\'s. The ring keeps its charge from fight to fight on a run. Each fighter starts with one way and learns more by fighting. Choose which one they use at the Gate, under Ultimate charge.' },
   { id: 'block', name: 'Block and dodge', short: 'Space blocks. Shift dodges.',
     full: 'When an enemy attacks, press Space as each hit lands to block. A clean block takes no damage. A good block takes half. Or press Shift to dodge: a dodge in time takes no damage, but it never earns a counter.' },
   { id: 'counter', name: 'Counter', short: 'Block every hit clean to strike back.',
     full: 'Block every hit of an enemy\'s attack clean, and your fighter strikes back right away. Counters fill the enemy\'s stagger bar. Dodging never leads to a counter.' },
   { id: 'swap', name: 'Swap', short: 'Trade a fighter with one on the bench.',
-    full: 'Only some of the party fight at once. The rest wait on the bench. Swap trades a fighter for someone on the bench. If the one whose turn it is swaps out, the one coming in takes that turn. Swapping anyone else doesn\'t use the turn.' },
+    full: 'Only some of the party fight at once. The rest wait on the bench. Swap trades a fighter for someone on the bench. If the one whose turn it is swaps out, the one coming in takes that turn. Swapping anyone else doesn\'t use the turn. {hero} always stays in the fight.' },
   { id: 'items', name: 'Items', short: 'Your pouch. Anyone can use them.',
     full: 'You carry a pouch of bottles: up to 5 of each kind. It stays with you between runs. Anyone in the party can use one from the Item command. You find more after fights and on the road.' },
   { id: 'analyze', name: 'Analyze', short: 'Look at an enemy. Costs no turn.',
     full: 'Look over one enemy: its HP, stats, when it acts next, the elements you have found it weak to, and every effect on it. It doesn\'t use your turn.' },
-  { id: 'autoCmd', name: 'Auto', when: () => typeof autoOpen === 'function' && autoOpen(), short: 'The party fights by itself.',
-    full: 'The party picks moves and presses for you. Press Tab to take control back. Bosses still count: a loss ends the run.' },
+  { id: 'autoCmd', name: 'Auto', when: () => typeof autoOpen === 'function' && autoOpen(), short: 'The party picks its own moves.',
+    full: 'The party picks its own moves. You still make every press. Press Tab to take control back. Bosses still count: a loss ends the run.' },
   { id: 'kindle', name: 'Kindle', when: () => typeof Bank !== 'undefined' && Bank.story && Bank.story.kindle, short: 'A full Kindle bar powers a fighter up.',
-    full: 'Each fighter\'s Kindle bar fills when they take damage, make clean blocks, or see a friend fall. When it is full, they kindle as their next turn starts. For 3 of their turns, each gets a power-up of their own.' },
+    full: 'Each fighter\'s Kindle bar fills when they take damage, make clean blocks, or see a friend fall. When it is full, they kindle as their next turn starts. For 3 of their turns, each gets a power-up of their own. Point at a fighter\'s Kindle bar to see theirs.' },
   { tab: 'How to play', cat: 'The run' },
   { id: 'bonds', name: 'Bonds', when: () => typeof Bank !== 'undefined' && Bank.story && Bank.story.bonds, short: 'Fight together, grow closer, unlock pair moves.',
     full: 'Every pair in the party has a bond. A won fight with both on the field gives 1 point (an elite 2, a boss 3), and every event gives 1 to each pair in the party. Points raise the rank from 1 to 5. Ranks help while both are on the field. Rank 1: both start fights with 1 more Focus. Rank 2: their ultimate rings fill 10% faster. Rank 3: 2 more Focus. Rank 4: 20% faster. If a fighter has two bonds on the field, only the better one counts. Ranks 1, 3 and 5 open a bond talk at a rest, and the rank 5 talk teaches a pair move. A pair move needs the ultimate rings of both fighters full, and empties both. The pips by each name on the map show their bond with {hero}.' },
@@ -276,11 +278,11 @@ const GLOSSARY = [
   { id: 'speed', name: 'Speed', short: 'How soon you act again after a move.',
     full: 'After a quick move, your next turn comes sooner. After a slow one, it comes later. Highlight a move and the turn order at the top shows where your next turn would land.' },
   { id: 'focus', name: 'Focus', short: 'Pays for skills.',
-    full: 'Skills cost Focus. Each party member gets their own Focus from clean presses in their basic attack and from clean blocks.' },
+    full: 'Skills cost Focus. Each party member gets their own Focus from clean presses in their basic attack, from clean blocks, and from Brace.' },
   { id: 'stagger', name: 'Stagger and Broken', short: 'Fill it to break the enemy.',
     full: 'Clean presses, clean blocks and counters fill the enemy\'s stagger bar. When it\'s full, the enemy is broken: it skips its next turn, takes more damage, and can\'t dodge.' },
   { id: 'elements', name: 'Elements', short: 'Weak: takes more. Resists: takes less.',
-    full: 'Spells have an element: fire, frost, storm, water, earth or wind. An enemy weak to it takes 50% more damage. One that resists it takes half. Analyze shows what you\'ve found out.' },
+    full: 'Many moves have an element: fire, frost, storm, water, earth, wind or light. An enemy weak to it takes 50% more damage, and WEAK! comes up over it. One that resists it takes half. Analyze shows what you\'ve found out.' },
   // (plan 16, Bell Wardens)
   { id: 'songUndo', name: 'Bell effects', when: () => typeof Bank !== 'undefined' && Object.keys(Bank.seen || {}).some(k => /^bw/.test(k) && Bank.seen[k].met), short: 'Any song of Celestia\'s takes them off.',
     full: 'The Bell Wardens ring bad effects onto you with their bells, like Sleep, Silence and Weakened. Any song Celestia sings takes off every bad effect they rang, on the whole party. They never ring a bad effect onto her.' },
@@ -290,7 +292,7 @@ const GLOSSARY = [
 {
   const kin = k => (typeof KITS !== 'undefined' && KITS[k] ? KITS[k].name : k.charAt(0).toUpperCase() + k.slice(1));
   const LESSONS = [
-    ['First fights', [['menu', 'The commands'], ['grades', 'Timing'], ['skills', 'Skills'], ['counter', 'Counter'], ['heat', 'Heat'], ['stagger', 'Stagger'], ['items', 'Items'], ['speed', 'Speed'], ['dodge', 'Dodge'], ['evasion', 'Evasion'], ['analyze', 'Analyze'], ['ultReady', 'Ultimate ready'], ['plates', 'Plates'], ['swap', 'The bench']]],
+    ['First fights', [['menu', 'The commands'], ['grades', 'Timing'], ['skills', 'Skills'], ['brace', 'Brace'], ['counter', 'Counter'], ['heat', 'Heat'], ['stagger', 'Stagger'], ['items', 'Items'], ['speed', 'Speed'], ['dodge', 'Dodge'], ['evasion', 'Evasion'], ['analyze', 'Analyze'], ['ultReady', 'Ultimate ready'], ['plates', 'Plates'], ['swap', 'The bench']]],
     ['The run', [['map', 'The road'], ['boons', 'Boons'], ['embers', 'Embers'], ['arts', 'Skills']]],
     ['The party', [['mage', kin('mage') + ': how she fights'], ['elements', 'Elements'], ['duelist', kin('duelist') + ': how he fights'], ['unmask', 'Mask off'], ['archer', kin('archer') + ': how she fights'], ['study', 'Study'], ['healer', kin('healer') + ': how she fights']]],
     ['Levels', [['lvRoll', 'Levels'], ['lvBonus', 'The bonus'], ['lvWheel', 'The wheel'], ['lvRisk', 'Risk it'], ['lvSkill', 'New skills'], ['lvUp', 'Upgrades'], ['upTown', 'Upgrades in town']]],
@@ -342,18 +344,21 @@ const GlossNote = {
     for (const id in GLOSS_KNOW) if (!glossSeen(id) && GLOSS[id] && (!GLOSS[id].when || GLOSS[id].when())) { let ok = false; try { ok = GLOSS_KNOW[id](); } catch (e) {} if (ok) glossMet(id); }
     for (const e of GLOSSARY) if (e.id && e.when && !e.lesson && !glossSeen(e.id) && e.when()) glossMet(e.id);
   },
+  // (2026-12-23) a boss's move card is where the note sits: it glides down under it, and back
+  dy: 0, dyAt: 0,
+  under(now) { const C = typeof FOE_CARD !== 'undefined' && FOE_CARD, dt = clamp(now - this.dyAt, 0, 0.1), up = C && plateClock() - C.t >= 0 && plateClock() - C.t < 0.1 && C.y + C.h > 92 ? C.y + C.h + 5 - 96 : 0; this.dyAt = now; if (now - this.t0 < 0.05) this.dy = up; this.dy += (up - this.dy) * Math.min(1, dt * 18); return Math.round(this.dy); },
   draw(now) {
     if (typeof Coach !== 'undefined' && (Coach.on || Coach.tipLive())) return;          // (waits until a lesson, or the note offering one, is gone)
     // (three or more met at once, as in the first lesson, make one note: "4 pages added to the Glossary")
     if (!this.cur && this.q.length) { this.cur = this.q.length > 2 ? this.q.splice(0).length : this.q.shift(); this.t0 = now; }
     if (!this.cur) return;
     // (2026-12-13) never behind the keys of a move: it waits, or starts over once they are gone
-    if (App.screen === 'fight' && App.F && App.F.act && App.F.act.actor.side === 'hero' && (!App.F.act.done || App.F.t < App.F.act.lastL + 0.65)) { this.t0 = now; return; }
+    if (App.screen === 'fight' && App.F && App.F.act && App.F.act.actor.side === 'hero' && (!App.F.act.done || App.F.t < App.F.act.lastL + 0.65)) { if (now - this.t0 > 1.1) this.cur = null; /* (2026-12-23: it had been read; it used to start over after the move) */ this.t0 = now; return; }
     const t = now - this.t0, life = 2.6;
     if (t > life) { this.cur = null; return; }
     const many = typeof this.cur === 'number', e = many ? { name: this.cur + ' pages' } : GLOSS[this.cur]; if (!e) { this.cur = null; return; }
     const k = Math.min(uiEase(t, 0.2), uiEase(life - t, 0.25)), name = many ? e.name : e.name.toUpperCase(), rest = ' added to the Glossary';
-    const w = (e.icon ? 14 : 0) + uiTextW(name, { track: 1 }) + uiTextW(rest) + 16, x = Math.round(AW / 2 - w / 2), y = (App.screen === 'fight' ? 96 : 4) - Math.round((1 - k) * 8);          // (in a fight, under the turn line; elsewhere above the screen's title, 2026-12-10: it covered AREA CLEARED)
+    const w = (e.icon ? 14 : 0) + uiTextW(name, { track: 1 }) + uiTextW(rest) + 16, x = Math.round(AW / 2 - w / 2), y = (App.screen === 'fight' ? (typeof Tutorial !== 'undefined' && Tutorial.on() ? 134 : Menu.mode && Menu.cardAt >= App.wall - 0.1 ? clamp(Menu.cardTop - 19, 62, 96) : 96 + this.under(now)) : 4) - Math.round((1 - k) * 8);          // (in a fight, under the turn line; elsewhere above the screen's title, 2026-12-10: it covered AREA CLEARED)
     UI.g.save(); UI.g.globalAlpha = k;
     if (typeof UI2 !== 'undefined') uiSlab(x - 4, y, w + 8, 15, { lean: 5 });          // (plan 40)
     else { uiBox(x, y, w, 15, 'rgba(14,7,6,0.88)'); uiBox(x, y, w, 1, HY.hot[2]); uiBox(x, y + 14, w, 1, HY.coal[3]); }

@@ -41,7 +41,7 @@ function vlKeys(set, fire, o) {
 Object.assign(MOVES, {
   // ---- the Duskwing: Feather Volley (one of the party)
   dwFeathers: {
-    name: 'Feather Volley', who: 'duskwing', ranged: true, delay: 1.0,
+    name: 'Feather Volley', who: 'duskwing', ranged: true, delay: 1.0, camTall: 240,
     lead: [[0.24, 'gaLift', 0.24], [0.6, 'gaRear', 0.36, 'out']],
     volley: { start: 0.8, rest: 1.0, fly: 0.22,
       pats: [[0, 0.3, 0.6], [0, 0.2, 0.6], [0, 0.4, 0.6], [0, 0.3, 0.5, 0.8]],
@@ -55,7 +55,7 @@ Object.assign(MOVES, {
   },
   // ---- the Duskwing: Feather Storm (the whole party)
   dwStorm: {
-    name: 'Feather Storm', who: 'duskwing', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2,
+    name: 'Feather Storm', who: 'duskwing', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, camTall: 240,
     lead: [[0.24, 'gaLift', 0.24], [0.66, 'gaCock', 0.42, 'out']],
     volley: { start: 0.9, rest: 1.0, fly: 0.26,
       pats: [[0, 0.25, 0.5, 0.75], [0, 0.25, 0.5, 1.0], [0, 0.5, 0.75, 1.0], [0, 0.25, 0.75, 1.0]],

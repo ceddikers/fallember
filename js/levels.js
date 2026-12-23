@@ -344,7 +344,20 @@ function lvSlash(g, x, y, len, q, lean = 0.35, d = 0.2) {
 
 const LevelShow = {
   on: false, q: [], i: 0, t0: 0, phase: '', sel: 0, done: null, parts: [], jolt: null,
-  start(q, done) { this.on = true; this.q = q; this.i = 0; this.done = done; this.begin(); },
+  // (polish) five fighters levelling at once is half a minute. Holding Shift plays the rest by itself: each spins for what they hit with, stops
+  // the wheel at a fair moment and keeps the number. It still waits where there is something to choose for good (a new skill, an upgrade)
+  hurry() {
+    const P = this.phase, w = App.wall, d = clamp(w - (this.hurryW || w), 0, 0.05); this.hurryW = w; if (P === 'brake') { this.brakeT -= d * 2.5; return; } if (P === 'land') this.landT -= d * 1.5;
+    if (P === 'up' && !this.upHas) return; if (P === 'skill' && this.swap && !this.swap.out) return;
+    if (P === 'show') { if (w - this.t0 < 0.35) return; if (w - this.t0 < this.tierAt() + 0.6) { this.t0 = w - this.tierAt() - 0.6; this.settle(); } this.toPick(); }
+    else if (P === 'pick') { if (w - this.selT > 0.15) this.spin(); }
+    else if (P === 'wheel') { if (!this.fastAt || this.fastAt < this.wheelT) this.fastAt = this.wheelT + 0.12 + Math.random() * 0.3; if (w > this.fastAt) this.brake(); }
+    else if (P === 'risk') { this.riskSel = 0; this.riskTake(); }
+    else if (P === 'land') { if (this.offers()) this.offer(); else if (w - this.landT > 1.2) this.onward(); }
+    else if (P === 'skill') { if (w - (this.swap ? this.swapT : this.skillT) > 0.6) this.onward(); }
+    else if (P === 'up' && w - this.upAt > 0.6) this.onward();
+  },
+  start(q, done) { this.fast = false; this.on = true; this.q = q; this.i = 0; this.done = done; this.begin(); },
   get E() { return this.q[this.i]; },
   get S() { return lvStats(this.E ? this.E.kind : 'hero'); },          // (2026-12-22) the stats this fighter uses: seven, or six
   begin() {
@@ -456,6 +469,7 @@ const LevelShow = {
   key(code) {
     // up to now first (a page that isn't drawing, like the test bot's, has only its keys to move this on)
     const was = this.phase; this.update(); if (!this.on || this.phase !== was || (typeof Coach !== 'undefined' && Coach.on)) return;
+    if (DODGE_KEYS.has(code)) { if (this.q.length > 1 && !this.fast) { this.fast = true; Sfx.play('ui'); } return; }
     const up = code === 'ArrowUp' || code === 'KeyW', dn = code === 'ArrowDown' || code === 'KeyS', go = ACT_KEYS.has(code), q = App.wall - this.t0;
     if (this.phase === 'show') { if (go) { if (q < this.tierAt() + 0.6) { this.t0 = App.wall - this.tierAt() - 0.6; this.settle(); } else this.toPick(); } return; }
     if (this.phase === 'pick') {
@@ -550,7 +564,7 @@ const LevelShow = {
     const held = typeof Coach !== 'undefined' && Coach.on;
     if (held && this.lastW) { const d = App.wall - this.lastW; for (const k of ['t0', 'wheelT', 'brakeT', 'landT', 'skillT', 'selT', 'outT', 'riskT', 'swapT', 'upT', 'upAt']) this[k] += d; }          // (v0.59.0) a lesson up: the show waits
     this.lastW = App.wall; if (held) { this.upLock = App.wall; return; }
-    this.stepParts();
+    this.stepParts(); if (this.fast && this.phase !== 'out') this.hurry();
     const E = this.E, q = App.wall - this.t0, L = LV_STONE, G = this.geo();
     if (this.phase === 'out') { if (App.wall - this.outT > 0.24) this.next(); return; }
     if (this.phase === 'wheel' || this.phase === 'brake') {
@@ -678,7 +692,7 @@ const LevelShow = {
       : P === 'up' ? (this.upHas ? [KITS[E.kind].name + ' has this in every run. You can change it for free in town.', [['SPACE', this.i < this.q.length - 1 ? 'next' : 'go on']]] : ['Pick one to keep in every run. You can change it for free in town.', [['LEFT RIGHT', 'choose'], ['SPACE', 'pick']]])
       : P === 'skill' && this.swap && !this.swap.out ? ['', [['ARROWS', 'choose'], ['SPACE', this.swap.sel < this.swap.list.length ? 'swap it out' : 'not now']]]
       : (P === 'land' && lt > 1.35) || P === 'skill' ? ['', [['SPACE', more ? 'next' : 'go on']]] : ['', []];
-    g.save(); g.translate(0, Math.round((1 - ease(qs, 0.2) + out) * 36)); g.fillStyle = COAL[0]; g.fillRect(-12, 346, AW + 24, 60); r2Foot(K[0], K[1]); g.restore();
+    g.save(); g.translate(0, Math.round((1 - ease(qs, 0.2) + out) * 36)); g.fillStyle = COAL[0]; g.fillRect(-12, 346, AW + 24, 60); r2Foot(this.fast && !K[0] ? 'Skipping ahead. It stops for anything you need to choose.' : K[0], show && !this.fast && this.q.length - this.i > 1 ? K[1].concat([['SHIFT', 'skip']]) : K[1]); g.restore();
   },
   // the screen cut open along a leaning line: the stage goes dark under coal, with their own colour in a band behind them
   drawGround(g, E, qs, out) {
@@ -752,7 +766,7 @@ const LevelShow = {
   },
   // the seven stats: coal rows; a blade strikes through each one that rose, and its number jumps
   drawRows(g, E, q, qs, away, lt) {
-    const G = this.geo(), show = this.phase === 'show', base = fighterWith(E.kind, []), picking = this.phase === 'pick';
+    const G = this.geo(), show = this.phase === 'show', base = fighterWith(E.kind, typeof Run !== 'undefined' && Run.s ? (E.kind === 'hero' ? Run.s.gear : ((Run.s.party || []).find(p => p.kind === E.kind) || {}).gear) || [] : []), picking = this.phase === 'pick';
     this.S.forEach((k, i) => {
       const R1 = this.rungs[i], up = E.ups[k] || 0, got = E.first && E.first.k === k ? E.first : E.bonus && E.bonus.k === k ? E.bonus : null, b = got ? got.add : 0, n = up / (LV_UNIT[k] || 1), pc = k === 'crit' ? '%' : '';
       const now = k === 'hp' ? base.hp : base.st[k], mid = now - b, was = mid - up, a = show ? q - R1.t - 0.05 : 9, inK = uiMotion() ? back(qs - 0.3 - i * 0.045, 0.28) : 1;
@@ -856,7 +870,7 @@ const LevelShow = {
     popWord(g, nm, X + 26, 122 + Math.round((48 - 12 * n) / 2), n, a - 0.1, '#ffffff', HOT[1], { outline: INK });
     const L = uiWrapLines(M.hint || '', W - 50), N = M.note ? uiWrapLines(M.note, W - 50) : [];
     g.save(); g.globalAlpha *= ease(a - 0.12, 0.2); r2Panel(g, X + 6, 178, W - 14, 38 + (L.length + N.length) * 11, { lean: 10 });
-    uiText(M.ult ? 'ULTIMATE' : M.cost + ' FOCUS', X + 24, 195, { color: HOT[1], track: 1 }); if (scaleStat(M)) uiText('SCALES WITH ' + scaleStat(M), X + W - 28, 195, { color: HY.dim, track: 1, align: 'right' });
+    uiText(moveCostTag(M), X + 24, 195, { color: HOT[1], track: 1 }); if (scaleStat(M)) uiText('SCALES WITH ' + scaleStat(M), X + W - 28, 195, { color: HY.dim, track: 1, align: 'right' });
     let y = 210; for (const [T, c] of [[L, CREAM], [N, HY.gold]]) for (const s of T) { uiText(s, X + 24, y, { color: c }); y += 11; }
     g.restore();
   },
@@ -880,7 +894,7 @@ const LevelShow = {
   // the same when their skills are full: the new one above, those they carry under it, and what the lit one does
   drawSwap(g, M, a, out) {
     const G = this.geo(), S = this.swap, k = uiMotion() ? back(a, 0.26) : 1, dx = Math.round((1 - k) * 340 + ease(out, 1) * 360), X = G.X - 14 + dx, W = 320, nm = M.name.toUpperCase(), n = lettersOf(nm, FONT_E, 1).w * 3 > W - 54 ? 2 : 3;
-    uiText('NEW SKILL', X + 20, 103, { color: HOT[1], track: 3, edge: 'line' }); uiText((scaleStat(M) ? 'SCALES WITH ' + scaleStat(M) + '   ' : '') + M.cost + ' FOCUS', X + W - 8, 103, { color: HOT[1], track: 1, align: 'right', edge: 'line' });
+    uiText('NEW SKILL', X + 20, 103, { color: HOT[1], track: 3, edge: 'line' }); uiText((scaleStat(M) ? 'SCALES WITH ' + scaleStat(M) + '   ' : '') + moveCostTag(M), X + W - 8, 103, { color: HOT[1], track: 1, align: 'right', edge: 'line' });
     slab(g, X + 5, 111, W, 36, 11, '#05040a', 14); blade(g, X, 107, W, 36, 11, 14, steel);
     if (a < 0.3) { g.save(); g.globalAlpha *= 1 - a / 0.3; slab(g, X, 107, W, 36, 11, '#ffffff', 14); g.restore(); }
     popWord(g, nm, X + 24, 107 + Math.round((36 - 12 * n) / 2), n, a - 0.1, '#ffffff', HOT[1], { outline: INK });
@@ -895,7 +909,7 @@ const LevelShow = {
       if (on) r2Blade(g, x - 2, b.y - 1, b.w + 4, b.h + 2, App.wall - this.selT, { lean: 5, tip: 6, mark: false });
       else if (now) { slab(g, x + 2, b.y + 2, b.w, b.h, 5, '#05040a'); blade(g, x, b.y, b.w, b.h, 5, 5, steel); }
       else { slab(g, x, b.y, b.w, b.h, 5, '#1c1416'); g.fillStyle = HOT[b.id ? 2 : 4]; g.fillRect(x + 5, b.y + 4, 2, b.h - 8); }
-      uiText(m ? m.name : 'Not now', x + 14, b.y + 11, { color: on || now ? '#ffffff' : CREAM }); if (m) uiText(m.cost + ' FOCUS', x + b.w - 8, b.y + 11, { color: on || now ? HOT[0] : HY.dim, align: 'right', track: 1 });
+      uiText(m ? m.name : 'Not now', x + 14, b.y + 11, { color: on || now ? '#ffffff' : CREAM }); if (m) uiText(moveCostTag(m), x + b.w - 8, b.y + 11, { color: on || now ? HOT[0] : HY.dim, align: 'right', track: 1 });
       if (gone) { if (sq > 0.2 && sq < 0.38) { g.save(); g.globalAlpha *= 1 - (sq - 0.2) / 0.18; slab(g, x - 2, b.y - 1, b.w + 4, b.h + 2, 5, '#ffffff'); g.restore(); } lvSlash(g, x + b.w / 2, b.y + 8, 100, sq, 0.16, 0.26); }
     });
     // what the lit one does, so the two can be compared

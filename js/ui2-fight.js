@@ -717,7 +717,8 @@ function menuFocus(F, u, x, y, t, need, res) {
 drawParty = function (t, off) {
   const F = App.F, hs = F.units.filter(q => q.side === 'hero'), g = UI.g, AIM = View.aimOf(F), aimed = AIM && !(View.slowK(t) > 0) ? AIM.units : [];
   const inK = uiEase(UIA.since('fight', F) - 0.3, 0.18), blink = Math.floor(t * 5) % 2, cost = Menu.previewCost();
-  const sc = View.sceneHide ? View.sceneHide(F, t) : 0; if (sc > 0) off = 0;          // (a scene has the screen: out to the right, not down across it)
+  const lost = F.over === 'lost' && App.overAt ? clamp((App.wall - App.overAt - overWait(F)) / 0.3, 0, 1) : 0;          // (2026-12-23: with three of them it showed through behind the DEFEATED banner's words)
+  const sc = Math.max(View.sceneHide ? View.sceneHide(F, t) : 0, clamp((off || 0) / 76, 0, 1), lost); off = 0;          // (a scene has the screen: out to the right, not down across it. 2026-12-23: a finisher and a counter too: it slid down through the enemies and their numbers, from when it stood at the bottom)
   g.save(); g.translate(Math.round(Math.max(1 - inK, sc) * 240), off || 0);
   const busy = plateBusy(F, t, off || 0);
   hs.forEach((u, i) => {
@@ -725,13 +726,14 @@ drawParty = function (t, off) {
     const fa = plateFade(u, busy(P), t); if (fa < 1) g.globalAlpha = fa;
     const x = Math.round(P.x - k * 10), y = P.y, w = P.w, h = P.h, v = View.of(u), name = (u.kind === 'hero' ? KITS.hero.name : u.name).toUpperCase();
     slab(g, x + 3, y + 3, w, h, 8, 'rgba(5,4,10,0.85)');
-    if (mine) blade(g, x, y, w, h, 8, 0, steel); else slab(g, x, y, w, h, 8, 'rgba(14,10,11,0.92)');
+    if (mine) blade(g, x, y - 1, w, h + 4, 8, 0, steel); else slab(g, x, y, w, h, 8, 'rgba(14,10,11,0.92)');
     if (aimed.includes(u)) slab(g, x - 7, y + 3, 4, h - 6, 3, blink ? '#ff5a4a' : '#c8283a');          // an enemy goes for them
     // the face, and the ultimate's ring round it (FFX's gauge)
     const fx = x + 10, fy = y + 2;
     if (F.odOn && KITS[u.kind].ult && !u.down) {
-      const ring = clamp((u.od || 0) / OD_MAX, 0, 1), full = ring >= 1, hot = full && Math.floor(t * 6) % 2 === 0;
-      for (let q = 0; q < 40; q++) { const f = q / 40, an = -Math.PI / 2 + f * Math.PI * 2; g.fillStyle = f <= ring ? (hot ? '#ffffff' : full ? HOT[0] : HOT[2]) : '#2a1e1c'; g.fillRect(Math.round(fx + 10 + Math.cos(an) * 12), Math.round(fy + 10 + Math.sin(an) * 12), 2, 2); }
+      // (2026-12-23) what it gains runs round the ring, white-hot, and cools: a break fills everyone's at once and it was a jump nobody saw
+      const RG = ringGain(v, clamp((u.od || 0) / OD_MAX, 0, 1)), ring = RG.at, full = ring >= 1, hot = full && Math.floor(t * 6) % 2 === 0;
+      for (let q = 0; q < 40; q++) { const f = q / 40, an = -Math.PI / 2 + f * Math.PI * 2, nw = f <= ring && f > RG.from && RG.heat > 0; if (nw && RG.heat > 0.5) { g.fillStyle = HOT[1]; g.fillRect(Math.round(fx + 10 + Math.cos(an) * 13), Math.round(fy + 10 + Math.sin(an) * 13), 2, 2); } g.fillStyle = f <= ring ? (hot || (nw && RG.heat > 0.4) ? '#ffffff' : full || nw ? HOT[0] : HOT[2]) : '#2a1e1c'; g.fillRect(Math.round(fx + 10 + Math.cos(an) * 12), Math.round(fy + 10 + Math.sin(an) * 12), 2, 2); }
       Tips.add(fx - 3, fy - 3, 26, 26, 'ULTIMATE ' + (full ? 'READY' : Math.floor(u.od) + '%'), OD_MODES[u.odMode].name + ': ' + OD_MODES[u.odMode].short, 'ultimate');
     }
     g.fillStyle = '#05040a'; g.fillRect(fx, fy, 20, 20);
@@ -742,14 +744,14 @@ drawParty = function (t, off) {
     const nw = uiText(name, x + 36, y + 9, { color: u.down ? HY.faint : pulse ? '#ff5a4a' : mine ? HOT[0] : low ? '#ff9a8a' : CREAM, track: 1 });
     if (u.down) uiText('DOWN', x + 42 + (nw || uiTextW(name, { track: 1 })), y + 9, { color: '#e8503a' });
     else statusRow(F, u, x + 42 + (nw || uiTextW(name, { track: 1 })), y + 6, off || 0, 58);
-    uiText(u.hp + ' / ' + u.hpMax, x + w - 12, y + 9, { color: u.down ? HY.faint : u.hp / u.hpMax < 0.3 ? '#ff8a6e' : HOT[0], align: 'right' });
-    uiBar(x + 36, y + 12, w - 50, 3, u.hp / u.hpMax, low ? '#ff6a5a' : HY.hp, v ? v.hpLag / u.hpMax : u.hp / u.hpMax);
+    const hpNow = shownHp(u, v, t); uiText(hpNow + ' / ' + u.hpMax, x + w - 12, y + 9, { color: u.down ? HY.faint : u.hp / u.hpMax < 0.3 ? '#ff8a6e' : HOT[0], align: 'right' });
+    uiBar(x + 36, y + 12, w - 50, 3, hpNow / u.hpMax, low ? '#ff6a5a' : HY.hp, v ? (hpNow < u.hp ? hpNow : v.hpLag) / u.hpMax : u.hp / u.hpMax);
     lowHpPulse(u, x + 36, y + 12, w - 50, 3, t);
     // Kindle: a thin line under their health in their colour
     if (F.kindle && !u.down && KINDLE[u.kind]) {
       const T = KINDLE[u.kind].tones, kk = clamp((u.kin || 0) / KINDLE_MAX, 0, 1), hot = u.kindled || kk >= 1, KW = w - 50;
       uiBox(x + 36, y + 16, KW, 1, '#2a2030'); if (kk > 0) uiBox(x + 36, y + 16, Math.round(KW * kk), 1, hot && Math.floor(t * 6) % 2 ? T[0] : T[2]);
-      Tips.add(x + 36, y + 14 + (off || 0), KW, 4, u.kindled ? 'Kindled: ' + u.kindled + ' turns left' : 'Kindle ' + Math.floor(kk * 100) + '%', 'Fills as they get hurt, block clean, or see an ally fall. Full: their moves get stronger for three turns.');
+      Tips.add(x + 36, y + 14 + (off || 0), KW, 4, u.kindled ? 'Kindled: ' + u.kindled + ' turns left' : 'Kindle ' + Math.floor(kk * 100) + '%', kindleSays(u.kind));
     }
     // Focus (what the chosen move would spend blinks), then their own gauge
     for (let q = 0; q < FOCUS_MAX; q++) {
@@ -768,6 +770,15 @@ drawParty = function (t, off) {
 // Every key cap and blow ring says where it stood (cueKey, cueRing; qteDraw too, skillfx.js QTE_SEEN). The HUD draws
 // the plates before the cues, so a frame's plates go by the frame before's keys; a stamp older than 0.2 s (the plates
 // were hidden a while) is dropped.
+// (2026-12-23) a thrown bottle heals when it breaks on them, not as it leaves the hand: until then their HP is shown as it was (partyfx.js item)
+const shownHp = (u, v, t) => (v && v.hpHold && t < v.hpHold.until && t > v.hpHold.t0 - 0.1 ? Math.min(u.hp, v.hpHold.hp) : u.hp);
+// a ring's gain as it is shown: from (where it stood), at (how far it has run), heat (1 as it gains, 0 once it has cooled)
+function ringGain(v, od) {
+  if (!v) return { from: 1, at: od, heat: 0 }; const now = UIA.now(); let R = v.ringG;
+  if (!R || od < R.to) R = v.ringG = { from: od, to: od, t0: -9 };
+  else if (od > R.to + 0.001) { const s = clamp((now - R.t0) / 0.4, 0, 1); v.ringG = R = { from: s < 1 ? R.from : R.to, at0: R.from + (R.to - R.from) * s, to: od, t0: now }; }
+  const s = clamp((now - R.t0) / 0.4, 0, 1), a0 = R.at0 != null ? R.at0 : R.from; return { from: R.from, at: a0 + (R.to - a0) * (1 - (1 - s) * (1 - s)), heat: clamp(1 - (now - R.t0 - 0.45) / 0.5, 0, 1) * (R.t0 > 0 ? 1 : 0) };
+}
 const PLATE_SEEN = [];
 const plateClock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
 function plateSeen(x, y, r) { if (PLATE_SEEN.length < 200) PLATE_SEEN.push({ x, y, r: r || 16, w: plateClock() }); }
@@ -784,6 +795,14 @@ function plateBusy(F, t, off) {
         const v = View.of(u); if (!v) continue;
         const p = View.toUI(v.x, v.y + (v.lift || 0) - ((v.art && v.art.tall) || 40));
         pts.push({ x: p.x, y: p.y, r: 22 });
+      }
+      // (2026-12-23) the whole body of an enemy that is attacking, not its head alone: a wing or a leap from the top right
+      // went behind the plates, and that is the thing being watched
+      const A = a.actor.side !== 'hero' && !a.done && View.of(a.actor);
+      if (A && A.art) {
+        const hov = A.art.floats && A.p && A.p.hov ? A.p.hov * 1.25 : 0, PP = typeof Portraits !== 'undefined' ? Portraits.of(A.u) : null, h = hov ? (A.art.tagUp || 46) : clamp(A.art.tall || (PP ? -PP.oy : 40), 24, 130);
+        const w = clamp(A.art.wide || (PP ? PP.w * 0.4 : h * 0.5), 14, 90), y = A.y + Math.min(0, A.lift || 0) - (A.p && A.p.jy || 0) - hov, T = View.toUI(A.x, y - h), C = View.toUI(A.x + w, y), rw = Math.abs(C.x - T.x);
+        for (let i = 0; i <= 3; i++) for (const k of [-0.7, 0, 0.7]) pts.push({ x: T.x + rw * k, y: lerp(T.y, C.y, i / 3), r: Math.max(8, rw * 0.3) });
       }
     }
   }
@@ -803,6 +822,39 @@ function tagClear(F, u, cx, top) {
   if (Math.abs(want - S.dx) < 0.5) S.dx = want;
   return Math.round(cx + S.dx);
 }
+// (2026-12-23) the same for the card that names an enemy's move (main.js drawHud): a name tag under it glides down until it is clear, and back
+const FOE_CARD = { x: 0, y: 0, w: 0, h: 0, t: -9 }, CARD_CLEAR = {};
+// where the press cue is drawn (the bar, the bells, the keys): on a tall enemy its name lay right under it, and neither could be read
+const CUE_BOX = { x0: 0, x1: 0, y0: 0, y1: 0, t: -9 };
+function cueBox(x0, x1, y0, y1) { Object.assign(CUE_BOX, { x0, x1, y0, y1, t: plateClock() }); }
+function cueClear(u, cx, top, now) {
+  const Q = CUE_BOX, h = Math.max(34, uiTextW(u.name) / 2 + 6); if (now - Q.t > 0.1 || now < Q.t || cx + h < Q.x0 || cx - h > Q.x1 || top - 12 > Q.y1 || top + 16 < Q.y0) return 0;
+  const dn = Q.y1 + 14 - top, up = Q.y0 - 18 - top; return top + up > 56 && -up < dn ? up : dn;
+}
+function cardClear(u, cx, top) {
+  const C = FOE_CARD, S = CARD_CLEAR[u.id] || (CARD_CLEAR[u.id] = { dy: 0, w: plateClock() }), now = plateClock(), dt = clamp(now - S.w, 0, 0.1); S.w = now;
+  const want = now - C.t < 0.1 && now >= C.t && cx + 34 > C.x && cx - 34 < C.x + C.w && top - 12 < C.y + C.h && top + 16 > C.y ? C.y + C.h + 12 - top : cueClear(u, cx, top, now);
+  S.dy += (want - S.dy) * Math.min(1, dt * 20); if (Math.abs(want - S.dy) < 0.5) S.dy = want;
+  return Math.round(S.dy);
+}
+// two names that would land on the same spot (both slid clear of the plates): the later one glides left of the other
+const TAG_ROW = [], TAG_SIDE = {};
+function tagSide(u, cx, top) {
+  const now = plateClock(), S = TAG_SIDE[u.id] || (TAG_SIDE[u.id] = { dx: 0, w: now }), dt = clamp(now - S.w, 0, 0.1); S.w = now;
+  let want = 0; for (let k = 0; k < 3; k++) { const o = TAG_ROW.find(o => o.u !== u && Math.abs(o.x - cx - want) < 80 && Math.abs(o.y - top) < 28); if (!o) break; want = o.x - 81 - cx; }
+  if (Math.abs(want) > 230 || cx + want < 32) want = 0;          // (three names in a row are two steps, 162: the Ash Mother and her copies)
+  S.dx += (want - S.dx) * Math.min(1, dt * 14); if (Math.abs(want - S.dx) < 0.5) S.dx = want;
+  TAG_ROW.push({ u, x: cx + want, y: top }); TAG_AT[u.id] = { x: cx + S.dx, y: top, w: now }; return Math.round(S.dx);
+}
+// where each name was last drawn, for the numbers (js/nums.js): on a tall enemy a stack of them, let down from the top of the screen, lay across its name
+const TAG_AT = {};
+function tagFloor(u, x, top, bottom) { const T = TAG_AT[u.id]; return T && plateClock() - T.w < 0.5 && Math.abs(x - T.x) < 60 && top < T.y + 15 && bottom > T.y - 11 ? T.y + 20 : 0; }
+// how far down the numbers over an enemy must start so they don't cover the party's plates: under them, and under its own name if that is there too
+function plateFloor(F, x, top, bottom, tagY) {
+  const n = F ? F.units.filter(q => q.side === 'hero').length : 0; if (n < 2 || x + 38 < PLATE.x) return 0;
+  const y1 = PLATE.y + (n - 1) * PLATE.step + PLATE.h + 3; if (top >= y1) return 0;
+  return tagY - 12 >= y1 - 8 && tagY < y1 + 40 ? tagY + 14 : y1;
+}
 const PLATE_FADE = {};
 function plateFade(u, hid, t) {
   const S = PLATE_FADE[u.id] || (PLATE_FADE[u.id] = { k: 1, t });
@@ -821,7 +873,8 @@ Menu.lift = function () { return 0; };
 const MENU2 = {
   at(mode, n) {
     const main = mode === 'main', step = main ? 19 : 18, at = { x: 12, step, stag: main ? 6 : 4, slope: main ? -0.08 : -0.06, side: 1, n: 1, n2: 2, minW: main ? 112 : 170 };
-    Object.assign(at, { punch: 8, pad: 36, selTag: main });          // (2026-12-12) a shorter blade: it ran over the fighters
+    Object.assign(at, { punch: 8, pad: 36, selTag: main || mode === 'items' || mode === 'swap' || mode === 'swapOut' });          // (2026-12-23: how many are left and how hurt they are belong to the row, not beside the Focus of whoever's turn it is)
+             // (2026-12-12) a shorter blade: it ran over the fighters
     const extra = Math.max(0, 12 * at.n2 + 6 - 14 - (step - 14) + 6);
     at.extra = extra; at.y = AH - 64 - ((n - 1) * step + Math.max(extra + 14, 27));
     return at;
@@ -937,7 +990,7 @@ Menu.rowAt = function (x, y) {
       const bx = 12 - Math.round((1 - k) * 120), bw = T.tw + 50;
       slab(g, bx + 4, ly + 4, bw, 30, 10, '#05040a'); blade(g, bx, ly, bw, 30, 10, 10, steel);
       popWord(g, word, bx + 22, ly + (n > 1 ? 5 : 10), n, open, HOT[0], null, { outline: HOT[4] });
-      uiText(m.self ? 'HERSELF' : m.party ? 'THE WHOLE PARTY' : m.all ? 'EVERY ENEMY' : m.ally ? 'CHOOSE WHO' : 'CHOOSE A TARGET', bx + 14, ly - 5, { color: HOT[1], track: 1 });
+      uiText(m.self ? (u && ['hero', 'duelist'].includes(u.kind) ? 'HIMSELF' : 'HERSELF') : m.party ? 'THE WHOLE PARTY' : m.all ? 'EVERY ENEMY' : m.ally ? 'CHOOSE WHO' : 'CHOOSE A TARGET', bx + 14, ly - 5, { color: HOT[1], track: 1 });
       const tu = F.units.find(q => q.id === this.targetId());
       if (tu) { g.save(); g.translate(-(AW - 196) + 6, 0); this.drawTarget(tu, m, t); g.restore(); MENU2.corners(tu, w); }
       return;
@@ -952,7 +1005,7 @@ Menu.rowAt = function (x, y) {
     const fx = u ? menuFocus(F, u, lw + deny, at.y - 27, t, pm && pm.cost ? F.costOf(pm) : 0, (pm && pm.resCost && F.resOf(pm)) || 0) : 0;
     // what the chosen one costs, after it: its blade keeps clear of the party, so the note isn't on it (left out where it would
     // run over one of them: the card says it too)
-    if (u && this.mode !== 'main' && this.mode !== 'lore' && K[sel] && K[sel].tag && fx + 8 + uiTextW(K[sel].tag) <= MENU2.clear(at.y - 27, at.y - 14) + 6) uiText(K[sel].tag, fx + 8, at.y - 17, { color: K[sel].dim ? '#ff8a7a' : HY.gold, edge: 'line' });
+    if (u && !at.selTag && this.mode !== 'lore' && K[sel] && K[sel].tag && fx + 8 + uiTextW(K[sel].tag) <= MENU2.clear(at.y - 27, at.y - 14) + 6) uiText(K[sel].tag, fx + 8, at.y - 17, { color: K[sel].dim ? '#ff8a7a' : HY.gold, edge: 'line' });
     if (this.mode === 'lore') uiText('LORE  ·  ' + this.lore().length + ' learned', 14 + (u ? 70 : 0), at.y - 14, { color: '#b8f08a' });
     const tip = cmdList(K, at, sel, UIK.t - ps, open);
     if (tip && deny) { /* the refused buzz moves the whole list a little */ }

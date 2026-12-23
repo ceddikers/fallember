@@ -55,7 +55,12 @@ FX_KINDS.thdWind = (q, e, u, dt) => {
 };
 // one gust of it at somebody: it is on them at e.L, and goes by
 FX_KINDS.thdGust = (q, e, u, dt) => {
-  const X = e.x1 - e.x0, Y = e.y1 - e.y0;
+  const X = e.x1 - e.x0, Y = e.y1 - e.y0, sg = X > 0 ? 1 : -1;
+  // (2026-12-23) its front: three bows of pressed air, one behind the other, opening as they go. It was only loose dashes
+  for (let m = 0; m < 3; m++) {
+    const k = dt / e.go - 0.12 * m; if (k <= 0 || k > 1.3) continue; const R = Math.round((8 + 20 * Math.min(1, k)) * (1 - 0.14 * m)), x = e.x0 + X * k, y = e.y0 + Y * Math.min(1, k); q.globalAlpha = Math.min(1, 5 * k) * clamp((1.3 - k) / 0.3, 0, 1) * (1 - 0.22 * m);
+    for (let j = -R; j <= R; j++) { const z = j / R, w = Math.round((m ? 2 : 5) * Math.sqrt(1 - z * z)) + 1; if (m && thfH(j >> 1, m, e.seed) < 0.3) continue; thfPx(q, x - sg * z * z * R * 0.95 - (sg > 0 ? w : 0), y + j, w, 1, m === 0 ? (Math.abs(z) < 0.7 ? '#ffffff' : THF[1]) : m === 1 ? THF[1] : '#d8d4e4'); }
+  }
   for (let i = 0; i < 34; i++) { const H = j => thfH(i, j, e.seed), k = (dt - H(1) * 0.09) / e.go; if (k <= 0 || k >= 1.35) continue; const w = (H(2) - 0.5) * (14 + 26 * Math.min(1, k)), x = e.x0 + X * k, y = e.y0 + Y * Math.min(1, k) + w, L = 12 + 22 * H(3); q.globalAlpha = Math.min(1, 4 * k) * clamp((1.35 - k) / 0.35, 0, 1) * 0.95; thfPx(q, x - (X > 0 ? L : 0), y, L, H(4) < 0.35 ? 2 : 1, H(5) < 0.4 ? THF[1] : H(5) < 0.7 ? '#ffffff' : '#d8d4e4'); }
   q.globalAlpha = 1;
 };
@@ -75,7 +80,8 @@ ART.drummer.actFx = function (V, a, t, due, dir) {
   // the bolt it calls, on the one it is for
   const bolt = (b, i, big) => { const h = tv(b), L = b.L; if (!h || !live(i) || !due('b' + i, L)) return; const x = h.u.x, y = h.u.y; play('thdBolt', L, { big });
     Fx.kind('thdBolt', { x, y, big, seed: 5 + i * 3 + Math.round(T0 * 7) % 17, t0: L, life: 0.42 }); Fx.kind('thdSparks', { x, y: y - 6, fy: y, n: big ? 20 : 12, an: -90, v: 200, t0: L, life: 0.7, seed: 9 + i }); Fx.kind('thdScorch', { x, y: y + 1, r: big ? 16 : 11, seed: i, t0: L + 0.1, life: 2.2 });
-    Fx.kind('thdFlash', { a: big ? 0.4 : 0.2, t0: L, life: 0.16 }); light(x, y - 30, big ? 150 : 100, L, 0.5, 0.25); shake(L, big ? 8 : 4, big ? 0.24 : 0.14); };
+    Fx.kind('thdFlash', { a: big ? 0.15 : 0.08, t0: L, life: 0.16 }); light(x, y - 30, big ? 150 : 100, L, big ? 0.32 : 0.26, 0.25);          // (2026-12-23: the whole picture went flat yellow at each bolt and nobody could be seen being hit)
+     shake(L, big ? 8 : 4, big ? 0.24 : 0.14); };
   const hands = (i) => (i & 1 ? [1, 3] : [3, 1])[0];
   if (id === 'tap') { if (due('tw', T0 + 0.1)) play('thdTwirl', T0 + 0.1); B.forEach((b, i) => { beat('d' + i, b.L - 0.2, i ? 1 : 3); bolt(b, i, false); }); }
   if (id === 'clap' && B[0]) { const L = B[0].L; if (due('br', T0 + 0.5)) play('thdBreath', T0 + 0.5); if (due('hm', T0 + 1.0)) play('thdHum', T0 + 1.0, { d: 0.5 }); beat('d0', L - 0.26, 2, true); beat('d1', L - 0.26, 3, true); bolt(B[0], 0, true); }
@@ -83,7 +89,7 @@ ART.drummer.actFx = function (V, a, t, due, dir) {
   if (id === 'dive' && B[0]) {
     const L = B[0].L, h = tv(B[0]); if (due('cr', T0 + 0.3)) play('thdBreath', T0 + 0.3); if (due('jp', T0 + 0.62)) { play('thdJump', T0 + 0.62); Fx.kind('thdDust', { x: v.x, y: v.u.y, n: 6, r: 10, seed: 3, t0: T0 + 0.62, life: 0.6 }); }
     if (due('fl', L - 0.3)) play('thdWhoosh', L - 0.3);
-    if (h && live(0) && due('ld', L)) { const x = h.u.x, y = h.u.y; play('thdLand', L); play('thdBolt', L + 0.02, { big: 1 }); Fx.kind('thdBolt', { x: x + dir * 4, y, big: 1, seed: 21, t0: L, life: 0.42 }); Fx.kind('thdDust', { x, y, n: 9, r: 16, seed: 5, t0: L, life: 0.8 }); Fx.kind('thdSparks', { x, y: y - 8, fy: y, n: 22, an: -90, v: 220, t0: L, life: 0.7, seed: 4 }); Fx.kind('thdScorch', { x, y: y + 1, r: 16, seed: 2, t0: L + 0.1, life: 2.2 }); Fx.kind('thdFlash', { a: 0.35, t0: L, life: 0.16 }); light(x, y - 20, 150, L, 0.5, 0.25); shake(L, 8, 0.24); }
+    if (h && live(0) && due('ld', L)) { const x = h.u.x, y = h.u.y; play('thdLand', L); play('thdBolt', L + 0.02, { big: 1 }); Fx.kind('thdBolt', { x: x + dir * 4, y, big: 1, seed: 21, t0: L, life: 0.42 }); Fx.kind('thdDust', { x, y, n: 9, r: 16, seed: 5, t0: L, life: 0.8 }); Fx.kind('thdSparks', { x, y: y - 8, fy: y, n: 22, an: -90, v: 220, t0: L, life: 0.7, seed: 4 }); Fx.kind('thdScorch', { x, y: y + 1, r: 16, seed: 2, t0: L + 0.1, life: 2.2 }); Fx.kind('thdFlash', { a: 0.13, t0: L, life: 0.16 }); light(x, y - 20, 150, L, 0.32, 0.25); shake(L, 8, 0.24); }
   }
   if (id === 'front' && B[0]) {
     const S = T0 + 1.2; if (due('wd', T0 + 0.3)) play('thdBreath', T0 + 0.3); if (due('sp', T0 + 1.0)) play('thdWhoosh', T0 + 1.0, { big: 1 });

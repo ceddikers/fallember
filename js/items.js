@@ -44,7 +44,7 @@ const ITEMS = {
   stormGlass:  { name: 'Storm Glass', rar: 2, kind: 'essence' },
   lightMote:   { name: 'Light Mote', rar: 2, kind: 'essence' },
   // (v0.25.0: the first boss is the shell beast, and this is its trophy)
-  bossTrophy:  { name: 'Shell Beast Crest', rar: 3, kind: 'trophy' },
+  bossTrophy:  { name: 'Boss Crest', rar: 3, kind: 'trophy' },
   heartstone:  { name: 'Heartstone', rar: 4, kind: 'core' },
   firstFlame:  { name: 'First Flame', rar: 5, kind: 'core' },
 };
@@ -58,7 +58,7 @@ const DROPS_OF = {
   shellbeast: ['shellScale', 'tidePlate', 'brineHeart'],
   quickscale: ['quicksilverScale'],          // (plan 30: one, every time it is caught; never from the tables)
 };
-const ELITE_KIND = { golem: true, smith: true };          // (plan 27: the Ember Smith, area 2 act 1's elite)
+const ELITE_KIND = { golem: true, smith: true, pilgrim: true, sweeper: true, ropedman: true, glutton: true, skiffman: true, surveyor: true, diver: true, sleeper: true, onefell: true, twostayed: true };          // (plan 27: the Ember Smith, area 2 act 1's elite)
 
 // The chances, for each enemy defeated. common: [chance, how many]. embers: [least, most]. print: a
 // blueprint the smith doesn't have yet (plan 04, section 6: 1%, 15%, and always from a boss while any is
@@ -69,13 +69,16 @@ const RELIC_CHANCE = 0.06, RELIC_TREASURE = 0.15;
 const DROP_TABLE = {
   normal: { common: [0.70, 1], rare: 0.15, epic: 0.02, print: 0.01, embers: [3, 5] },
   steppe: { common: [0.70, 1], rare: 0.25, epic: 0.08, print: 0.01, embers: [3, 5] },          // (2026-12-13) area 2's common enemies, below
+  ash:    { common: [0.9, 2], rare: 0.4, epic: 0.15, print: 0.01, embers: [3, 5] },
   elite:  { common: [1, 2], rare: 0.60, epic: 0.20, legend: 0.03, print: 0.15, relic: RELIC_CHANCE, embers: [12, 16] },
   boss:   { rare: 1, epic: 0.50, legend: 0.15, mythic: 0.02, print: 1, trophy: true, embers: [40, 40] },
 };
 // (2026-12-13) Every weapon of the steppe wants one of these enemies' epic parts. At 2% each, whole runs of area 2 beat the
 // dragon with their blueprints in hand and nothing made (tools/autorun.html?area=2).
 const STEPPE_FOES = ['jackal', 'beetle', 'ashwalker', 'gleaner', 'kite', 'ram', 'rodbearer', 'whelp', 'brazier', 'coaltoad', 'stiltwalker', 'hollowmail', 'doorman', 'strider', 'cairn', 'cinderpicker', 'glowmaw', 'chainwarden', 'beadcounter', 'lamptail', 'sweeper', 'ropedman', 'glutton', 'anchorman', 'roothanger', 'titheman', 'coldblades', 'chaingang', 'skiffman', 'surveyor', 'diver', 'sleeper', 'onefell', 'twostayed', 'snuffer', 'cantor', 'ringwalker', 'swordplanter', 'quiet'];
-const dropRow = (kind, tier) => DROP_TABLE[tier === 'normal' && STEPPE_FOES.includes(kind) ? 'steppe' : tier];
+// (2026-12-23) area 2's own common enemies: about ten kinds share few fights, so its recipes took 10 to 17 runs; they drop more of each
+const ASH_FOES = new Set(STEPPE_FOES.slice(0, STEPPE_FOES.indexOf('cinderpicker')));
+const dropRow = (kind, tier) => DROP_TABLE[tier !== 'normal' ? tier : ASH_FOES.has(kind) ? 'ash' : STEPPE_FOES.includes(kind) ? 'steppe' : tier];
 // Playing well raises the odds, so the reward follows the hands and not only the dice:
 const DROP_SKILL = {
   broken: 2,        // an enemy defeated while broken: its rare and epic chances are multiplied by this
@@ -91,7 +94,7 @@ function itemInfo(id) {
   const G = I.gear && typeof GEAR !== 'undefined' ? GEAR[I.gear] : null;
   if (I.kind === 'print' && G) return 'Teaches the smith to make ' + G.name + ' (' + G.slot + '). It needs ' + (G.needs || []).map(n => n[1] + ' ' + ITEMS[n[0]].name).join(', ') + '.';
   if (I.kind === 'relic' && G) return 'A finished ' + G.name + ' (' + G.slot + '), ready to equip.';
-  const what = I.kind === 'part' && I.from ? RARITY[I.rar].name + ' material from the ' + KITS[I.from].name + '.' : I.kind === 'essence' ? 'An essence, found in treasure.' : I.kind === 'trophy' ? 'A boss trophy.' : RARITY[I.rar].name + ' material, very hard to find.';
+  const what = I.where ? RARITY[I.rar].name + ' material. ' + I.where : I.kind === 'part' && I.from ? RARITY[I.rar].name + ' material from the ' + KITS[I.from].name.replace(/^The /, '') + '.' : I.kind === 'essence' ? 'An essence, found in treasure.' : I.kind === 'trophy' ? 'A boss trophy.' : RARITY[I.rar].name + ' material, very hard to find.';
   const known = id2 => typeof Bank === 'undefined' || !Bank.knows || Bank.knows(id2) || (typeof Run !== 'undefined' && Run.s && Run.s.pack && Run.s.pack['bp_' + id2]);
   const uses = typeof GEAR === 'undefined' ? [] : Object.keys(GEAR).filter(g => known(g) && (GEAR[g].needs || []).some(n => n[0] === id));
   return what + ' ' + (uses.length ? 'Used in: ' + uses.slice(0, 4).map(g => GEAR[g].name).join(', ') + (uses.length > 4 ? ', and more' : '') + '.' : 'No piece you know uses it yet.');
@@ -123,6 +126,12 @@ const dropsOfFoe = kind => (DROPS_OF[kind] || []).filter(id => dropChance(kind, 
 // roll, which never gives a second trophy; have: the pieces whose blueprint or relic is already owned or
 // in the pack, added to as more drop). Every chance takes one number from r whether it hits or not, so
 // one roll always uses the same count of numbers.
+// A First Flame (2026-12-23): 1 boss in 50 gave one, so a Mythic weapon took about 15 cleared areas. The last boss of an area
+// always gives one the first time the area is cleared, and 3 times in 10 after that.
+function flameChance(tier, usual) {
+  const s = typeof Run !== 'undefined' && Run.s; if (tier !== 'boss' || !s || !s.act || s.act % 3) return usual;
+  return Bank.story['cleared' + Math.ceil(s.act / 3)] ? 0.3 : 1;
+}
 function dropRoll(r, kind, tier, o = {}) {
   const T = dropRow(kind, tier), D = DROPS_OF[kind] || [], out = [], k = o.broken ? DROP_SKILL.broken : 1;
   const x = [r(), r(), r(), r(), r(), r(), r(), r(), r()], have = o.have || {};
@@ -133,7 +142,7 @@ function dropRoll(r, kind, tier, o = {}) {
   if (T.rare && x[1] < T.rare * k + DROP_SKILL.counter * (o.counters || 0) && D[1]) out.push([D[1], 1]);
   if (T.epic && x[2] < T.epic * k && D[2]) out.push([D[2], 1]);
   if (T.legend && x[3] < T.legend) out.push(['heartstone', 1]);
-  if (T.mythic && x[4] < T.mythic) out.push(['firstFlame', 1]);
+  if (T.mythic && x[4] < flameChance(tier, T.mythic)) out.push(['firstFlame', 1]);
   if (T.trophy && !o.again) out.push(['bossTrophy', 1]);
   return out;
 }
@@ -169,8 +178,22 @@ const itemCount = pile => Object.values(pile).reduce((a, n) => a + n, 0);
 // v0.11.0, with the town's other doors: seen (each kind of monster met: { met: fights, felled, drops: the
 // parts it has been seen to drop }), elites (elite fights won), told (the Hearth's lines already heard).
 // These are things known, not things carried: they come home from a fallen run too.
+// (2026-12-23) who is written down as met and beaten: everyone who fights. It went by who drops something, so fourteen
+// bosses who drop nothing of their own (they give a weapon) had no page in the Archive, no face at the Hearth and no rematch.
+function foeKept(k) {
+  if (DROPS_OF[k]) return true; const K = KITS[k];
+  return !!K && !K.passive && (K.moves || []).length > 0 && !(typeof ROSTER !== 'undefined' && ROSTER.includes(k)) && !(typeof DEST_SKIP !== 'undefined' && DEST_SKIP[k]);
+}
+// a save from before that: those it can be sure of (the weapon only they give, a time against them, an area cleared) count as beaten once
+function seenMend(B) {
+  const sure = k => { if (!foeKept(k)) return; const o = B.know(k); if (!o.met) o.met = 1; if (!o.felled) o.felled = 1; };
+  const own = id => !!B.prints[id] || B.gear.some(p => p.id === id), st = B.story;
+  if (typeof ROAD_GIVES !== 'undefined') for (const k in ROAD_GIVES) for (const i of ROAD_GIVES[k]) { const G = ITEMS[i] && ITEMS[i].gear; if (G && GEAR[G] && (GEAR[G].own || GEAR[G].sable) && own(G)) sure(k); }
+  for (const k in st.fast || {}) sure(k);
+  if (typeof ACTS !== 'undefined') for (const n of [7, 8, 9]) if ((st.cleared3 || (+st.reach3 || 1) > n - 6) && ACTS[n] && ACTS[n].enc) for (const f of ACTS[n].enc.boss || []) for (const k of f.kinds || []) sure(k);
+}
 const Bank = {
-  key: 'hyuugame.bank', items: {}, embers: 0, runs: 0, wins: 0,
+  key: 'hyuugame.bank', items: {}, embers: 0, runs: 0, wins: 0, homes: 0,          // (homes: runs ended by going home by choice)
   gear: [], prints: {}, uid: 1,
   // (v0.26.0) everyone has their own three slots. who: whose are being looked at (the Gate's outfitting);
   // worn is theirs, so what was written for the hero's slots serves them all. wornOf(kind): anyone's.
@@ -188,13 +211,18 @@ const Bank = {
   story: {},        // (v0.18.0, plan 07) what has happened for good: intro (seen, v0.19.0), metMage, cleared1
   load() {
     try {
-      const s = JSON.parse(localStorage.getItem(this.key) || 'null');
+      // (polish, 2026-12-23) a save that can't be read (the browser or the computer stopped halfway through writing it) used to start the player from
+      // nothing, and the next save wrote over it. The last good one is kept beside it now, and comes back.
+      let raw = localStorage.getItem(this.key), s = null;
+      try { s = JSON.parse(raw || 'null'); } catch (e) { s = JSON.parse(localStorage.getItem(this.key + '.bak') || 'null'); raw = null; this.mended = !!s; }
+      if (!s && !raw) { s = JSON.parse(localStorage.getItem(this.key + '.bak') || 'null'); this.mended = !!s; }          // (written as nothing at all: the same. A slot that's erased has its spare erased too)
+      if (s && raw && Store.canWrite) try { localStorage.setItem(this.key + '.bak', raw); } catch (e) { /* no room: go on without */ }
       if (!s) { this.story.lessons86 = true; this.story.metFx = {}; this.story.looked = { _gloss: true }; return; }          // (v0.86.0) a new save starts on the new lessons
       for (const id in s.items || {}) if (ITEMS[id] && !ITEMS[id].gear && s.items[id] > 0) this.items[id] = Math.floor(s.items[id]);
-      for (const k of ['embers', 'runs', 'wins', 'elites']) if (typeof s[k] === 'number') this[k] = Math.max(0, Math.floor(s[k]));
+      for (const k of ['embers', 'runs', 'wins', 'homes', 'elites']) if (typeof s[k] === 'number') this[k] = Math.max(0, Math.floor(s[k]));
       for (const p of s.gear || []) if (p && GEAR[p.id]) { this.gear.push({ uid: this.uid++, id: p.id, lv: clamp(Math.floor(p.lv || 0), 0, TEMPER_MAX) }); if (p.worn) this.wornOf(typeof p.by === 'string' && KITS[p.by] ? p.by : 'hero')[GEAR[p.id].slot] = this.uid - 1; }
       for (const id in s.prints || {}) if (GEAR[id]) this.prints[id] = true;
-      for (const k in s.seen || {}) { const e = s.seen[k]; if (DROPS_OF[k] && e) { const o = this.know(k); o.met = Math.max(0, Math.floor(e.met || 0)); o.felled = Math.max(0, Math.floor(e.felled || 0)); for (const id in e.drops || {}) if (ITEMS[id]) o.drops[id] = true; } }
+      for (const k in s.seen || {}) { const e = s.seen[k]; if (foeKept(k) && e) { const o = this.know(k); o.met = Math.max(0, Math.floor(e.met || 0)); o.felled = Math.max(0, Math.floor(e.felled || 0)); for (const id in e.drops || {}) if (ITEMS[id]) o.drops[id] = true; } }
       for (const id in s.told || {}) this.told[id] = true;
       for (const k in s.aff || {}) if (['weak', 'resist', 'normal'].includes(s.aff[k])) this.aff[k] = s.aff[k];
       // (v0.49.0) flags come back as true; counts (reach1, emberWoke) and lists (emberSaid) as they were
@@ -213,8 +241,10 @@ const Bank = {
       if (this.runs > 0 && !this.story.lessons86) { for (const id of ['skills', 'counter', 'heat', 'stagger', 'items', 'dodge', 'analyze', 'speed', 'evasion', 'map', 'boons', 'embers']) this.story['taught.' + id] = true; if (this.story['taught.mage']) this.story['taught.elements'] = true; if (this.story['taught.duelist']) this.story['taught.unmask'] = true; if (this.story['taught.archer']) this.story['taught.study'] = true; }
       this.story.lessons86 = true;          // (v0.86.0, plan 34) a save from before statuses were met: its glossary keeps every page
       if (this.story.cleared1) this.story.beatShell = true;          // (v0.47.0) a save that beat the Shell Beast when it ended the area
+      seenMend(this);
     } catch (e) { /* no storage: start empty */ }
   },
+  falls() { return Math.max(0, this.runs - this.wins - (this.homes || 0)); },          // (2026-12-23) runs lost: going home by choice counted as one
   save() {
     if (!Store.canWrite) return;
     Store.writes++;
@@ -223,7 +253,7 @@ const Bank = {
   // everything saved, as one object (2026-12-15: also kept with a run's save, js/runsave.js)
   data() {
     const gear = this.gear.map(p => { const by = this.wearer(p.uid); return by ? { id: p.id, lv: p.lv, worn: 1, by } : { id: p.id, lv: p.lv, worn: 0 }; });
-    return { at: Date.now(), items: this.items, embers: this.embers, runs: this.runs, wins: this.wins, gear, prints: this.prints, seen: this.seen, elites: this.elites, told: this.told, aff: this.aff, story: this.story, party: this.party, arts: this.arts, lv: this.lv, lore: this.lore, pouch: this.pouch };
+    return { at: Date.now(), items: this.items, embers: this.embers, runs: this.runs, wins: this.wins, homes: this.homes, gear, prints: this.prints, seen: this.seen, elites: this.elites, told: this.told, aff: this.aff, story: this.story, party: this.party, arts: this.arts, lv: this.lv, lore: this.lore, pouch: this.pouch };
   },
   // Something comes home. A blueprint is learned and a relic becomes a piece owned; the rest is stored.
   add(id, n = 1) {
@@ -322,7 +352,7 @@ const TOWN_WAITS = {
 // line. Never into Mythic." Only a monster's parts have a line, so nothing reaches Legendary this way.
 const TRADE_N = 3;
 function tradeOf(id) {
-  const I = ITEMS[id], L = I && I.kind === 'part' ? DROPS_OF[I.from] : null, i = L ? L.indexOf(id) : -1;
+  const I = ITEMS[id], L = I && I.kind === 'part' ? I.line || DROPS_OF[I.from] : null, i = L ? L.indexOf(id) : -1;
   return i >= 0 && i < L.length - 1 ? L[i + 1] : null;
 }
 

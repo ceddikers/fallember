@@ -213,9 +213,12 @@ function huDraw(p, st, o = {}) {
   // the eyes: the near one under the scar, pale and dead; the far one gold (its light shows even when the skull hides it)
   // (depths in art pixels: her skull is about 8 across)
   const eN = PH(H(3.2, -1.5), 6.6), eF = PH(H(3.6, -1.6), -6.6), hy = p.hyaw || 0;
-  for (const [dx, du, c] of [[0, 0, HU.dead], [1, 0, HU.dead], [0, -1, HU.deadD], [1, -1, HU.deadD], [-1, 0, HU.deadD]]) M.dot({ ...eN, x: eN.x + dx, u: eN.u + du }, c, 4);
-  M.line(PH(H(1.2, -4.4), 7.2), PH(H(5.6, 2.0), 6.4), HU.scar[2], 3, true);
-  M.line(PH(H(1.8, -4.4), 7.0), PH(H(6.2, 1.8), 6.2), HU.scar[0], 3, true);
+  for (const [dx, du, c] of [[0, 0, HU.dead], [1, 0, HU.dead], [0, -1, HU.deadD], [1, -1, HU.deadD], [-1, 0, HU.deadD]]) M.dot({ ...eN, x: eN.x + dx, u: eN.u + du }, o.whole ? HU.gold[c === HU.dead ? 1 : 0] : c, 4);          // (whole: both eyes good, before the hero's cut: js/hugeone.js)
+  if (o.whole) M.glow(eN, 6, 0.4, HU.light.glow);
+  else {
+    M.line(PH(H(1.2, -4.4), 7.2), PH(H(5.6, 2.0), 6.4), HU.scar[2], 3, true);
+    M.line(PH(H(1.8, -4.4), 7.0), PH(H(6.2, 1.8), 6.2), HU.scar[0], 3, true);
+  }
   // the gold eye shows round the skull as her head turns (hyaw), and its light always does
   const hot = o.angry || (p.roar || 0) > 0.4 ? 1 : 0, gold = M.dot(eF, HU.gold[hot], 2.4 + Math.max(0, Math.abs(hy) - 12) * 0.35);
   if (gold) M.dot({ ...eF, x: eF.x - 1 }, HU.gold[0], 2.4 + Math.max(0, Math.abs(hy) - 12) * 0.35);
@@ -378,7 +381,7 @@ const HU_DROP = 0.5;
 // ---------------------------------------------------------------- the art
 ART.hunterHU = Object.assign({}, ART.duskwingGC3, {
   rest: 'idle', facing: 'left', floats: true, poses: HU_POSES,
-  hitY: 54, hitX: 14, front: 10, wide: 80, tall: 110, tagUp: 70, face: { x: -46, y: -106, size: 44 }, mass: 3,
+  hitY: 54, hitX: 14, front: 10, wide: 80, tall: 110, tagUp: 70, face: { x: -46, y: -90, size: 44 }, mass: 3,
   stepSfx: 'huBeat', wingStride: HU.stride,
   joints3: huJoints, draw: huDraw,
   edge: p => huEdge(p),

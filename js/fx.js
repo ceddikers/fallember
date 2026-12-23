@@ -4,10 +4,17 @@
 // change a fight, and the same moment always looks the same.
 
 const Fx = {
-  list: [], seed: 1,
+  list: [], seed: 1, fr: 0, newest: {},
 
   clear() { this.list.length = 0; },
-  add(o) { o.seed = this.seed++; if (!FX_HIDE) this.list.push(o); return o; },          // (plan 59: FX_HIDE, below)
+  // (2026-12-23) an effect made afresh every frame (a trail, a halo, a glow that follows something) lives 1/30 s of the fight's clock: two copies of
+  // it, one frame apart. In slow motion that clock crawls, and on a fast screen frames are shorter, so ten copies lay over each other and a soft
+  // glow burnt solid (the Stranger's Vault). fr counts the frames; copies older than their life at 60 a second go as a new one comes.
+  add(o) {
+    o.seed = this.seed++; if (FX_HIDE) return o;
+    if (o.life > 0.0002 && o.life <= 0.06) { const n = this.fr; o.fr = n; if (this.newest[o.type] !== n) { this.newest[o.type] = n; if (this.list.some(e => e.type === o.type && e.fr != null)) this.list = this.list.filter(e => e.type !== o.type || e.fr == null || n - e.fr < Math.max(1, Math.round(e.life * 60))); } }
+    this.list.push(o); return o;
+  },          // (plan 59: FX_HIDE, below)
 
   // A slash: a pixel crescent swept round (x, y) from angle a0 to a1 (degrees, 0 = forward, 90 = up).
   // dir: 1 facing right, -1 facing left. r: outer radius. w: thickness. tones: [edge, light, deep].

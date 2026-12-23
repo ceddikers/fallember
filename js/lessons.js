@@ -50,7 +50,7 @@ const LESSONS = [
     setup: F => { const h = lessonHero(F); h.focus = Math.max(h.focus, F.costOf(MOVES.quickSlash)); },
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'hero' ? (e.act.move.cost && !e.act.move.ult ? 'done' : 'fail') : null },
   { id: 'heat', mood: 'eyeopen', turn: null,
-    say: 'Hit true and don\'t get hit, and the blade warms. That\'s Heat: every cut bites harder. Take a blow and it cools.',
+    say: 'Land them clean and don\'t get hit, and the blade warms. That\'s Heat: every cut bites harder. Take a blow and it cools.',
     goal: 'Build Heat to two embers.', turns: 8,
     judge: F => (lessonHero(F).heat >= 4 ? 'done' : null) },
   { id: 'break', mood: 'lesson', turn: null,
@@ -148,7 +148,7 @@ const Tutorial = {
     const def = FIGHTS.lesson = lessonFight(c); App.fight = 'lesson'; App.runKind = 'lesson'; App.overAt = 0;
     beginFight(def, 7, {});
     this.L = App.F.script = makeLessons(App.F, c);
-    this.shown = -1; this.lt0 = App.wall;
+    this.shown = -1; this.said = null; this.lt0 = App.wall;
   },
   leavable() { return !!this.course && (!this.course.required || this.from === 'yard'); },          // (v0.56.0)
   on() { return App.runKind === 'lesson' && this.L && App.F && App.F.script === this.L; },
@@ -159,7 +159,8 @@ const Tutorial = {
     this.L.tick();
     if (F.t < this.speakAt(F)) { this.lt0 = App.wall; return; }          // (v0.34.0) his words wait for the way in, and a breath after it
     const L = this.L, key = L.i + ':' + L.phase + ':' + L.line;
-    if (key !== this.shown) { this.shown = key; this.lt0 = App.wall; if (L.phase !== 'do' || L.note) Sfx.play('uiMove'); }
+    if (key !== this.shown) { const said = L.i + ':' + L.line, read = said === this.said && L.phase === 'do'; this.said = said; this.shown = key; if (!read) this.lt0 = App.wall;          // (2026-12-23: read already, it typed itself out all over again as the fight went on)
+      if (L.phase !== 'do' || L.note) Sfx.play('uiMove'); }
     // the course is over: the reward, the first time every lesson in it was passed
     if (L.phase === 'end' && !this.paid) {
       const c = this.course, R = c.reward;

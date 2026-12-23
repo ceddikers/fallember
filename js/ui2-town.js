@@ -49,7 +49,7 @@ const TK = {
     g.fillStyle = HOT[3]; g.fillRect(x + 8, y + 5, 2, 16); g.fillStyle = '#3a1a16'; g.fillRect(x, y + 26, w - 8, 1);
     uiEmber(x + 20, y + 13, HOT[2]);
     uiText('EMBERS', x + 28, y + 17, { color: HY.dim });
-    drawT(g, T, x + w - 10 - T.tw, y + 6);
+    drawT(g, T, x + w - 10 - T.tw, y + 4);
   },
   // the footer: what the choice does in plain words (two lines when it is long), and the keys as buttons.
   // pairs: [[KEY, what]] as uiKeys took them; deny: when a choice was refused (the words shake)
@@ -160,7 +160,7 @@ function townSay(T, m, r) {
   if (!r) return { town: 'Every place in town you can go into.', pick: 'Nothing to equip here yet.', craft: 'No blueprints yet. They drop from monsters on the road.', trade: 'No materials to trade yet.', archive: 'No monsters met yet.', temper: 'You own no gear yet. Craft a piece first.', break: Bank.gear.length ? 'Nothing here can be broken down. Base gear and relics are kept. Craft a piece first.' : 'You own no gear yet. Craft a piece first.' }[m] || '';
   if (m === 'town') return r.place.text;
   if (m === 'gate') {
-    if (r.party) { const k = T.figAt && T.figAt(); return k ? 'Click: open ' + KITS[k].name + "'s gear and skills." : 'Gear and skills for everyone. Tab there goes from one fighter to the next.'; }
+    if (r.party) { const k = T.figAt && T.figAt(); return k ? 'Click: open ' + KITS[k].name + "'s gear and skills." : partyOf().length ? 'Gear and skills for everyone. Tab there goes from one fighter to the next.' : 'His gear and skills.'; }
     if (r.dest) return 'Choose which act Set out goes to.';
     return 'Leave town and start the run. Equipped gear stays as it is for the whole run.';
   }
@@ -168,14 +168,14 @@ function townSay(T, m, r) {
   if (m === 'kit') return r.slot ? (r.piece ? 'Space: choose another piece for this slot.' : 'Nothing equipped. Space: choose a piece.') : r.artsRow ? 'The skills and ultimate they take on a run.' : 'How their ultimate fills during a fight.';
   if (m === 'pick') return r.none ? 'Equip nothing in this slot.' : 'Space: equip it. Equipped gear stays for the whole run.';
   if (m === 'charge') return odModeOf(Bank.who) === r.odMode ? 'This is the one in use. More ways to fill it are learned by fighting.' : 'Space: fill the ultimate this way instead. More are learned by fighting.';
-  if (m === 'art') return artsKnown(r.who, r.art) ? 'Space: equip or unequip. It stays that way for the whole run.' : 'Not learned yet.';
+  if (m === 'art') return artsKnown(r.who, r.art) ? 'Space: equip or unequip. You can change it at campfires too.' : 'Not learned yet.';
   if (m === 'forge' || m === 'stall') return r.text;
   if (m === 'craft') return r.known ? 'Space: craft it from its blueprint, materials and embers.' : 'No blueprint for this piece yet.';
   if (m === 'temper') return r.piece.lv >= TEMPER_MAX ? 'Tempered as far as it goes.' : 'Space: temper it one step. More of its stats each step.';
   if (m === 'break') return T.isWorn(r.piece) ? 'It is equipped. Unequip it at the Gate first.' : T.arm === r.piece.uid ? 'Press again to break it down.' : r.piece.lv ? 'Half its materials come back. The tempering is lost with it.' : 'Half its materials come back. The embers are spent.';
   if (m === 'trade') return 'Space: trade ' + TRADE_N + ' for 1. A trade cannot be undone.';
   if (m === 'archive') return Bank.seen[r.kind] && r.kind !== 'quickscale' && dropsOfFoe(r.kind).some(id => Bank.seen[r.kind].drops[id] && dropChance(r.kind, id) < 1) ? 'Defeat it while it is broken to double its rare and epic drop chances. Win without losing HP and every drop gets a second try.' : 'Everything found out about it so far.';
-  if (m === 'yard') return r.course ? 'Space: start the lesson with the sparring master.' : 'Practice: nothing is won or lost. P shows the timing ring, R restarts, T comes back.';
+  if (m === 'yard') return r.course ? 'Space: start the lesson with the sparring master.' : r.rematch ? 'P shows how early or late you press, R restarts, T comes back.' : 'Practice: nothing is won or lost. P shows how early or late you press, R restarts, T comes back.';
   return '';
 }
 
@@ -197,9 +197,12 @@ function townRow(T, m, r, x, y, w, h, on) {
   } else if (r.course) {
     uiText(r.label, tx, y + 11, { color: col });
     if (r.tag) uiText(r.tag === 'learned' ? 'learned' : 'reward', R, y + 11, { color: r.tag === 'learned' ? HY.faint : HY.gold, align: 'right' });
+  } else if (r.rematch) {
+    uiText(r.label, tx, y + 11, { color: on ? '#ffffff' : HY.cream });
+    uiText('area ' + Math.ceil(r.rematch.act / 3) + '  ·  ' + (r.rematch.road ? 'optional boss' : r.rematch.kind), R, y + 11, { color: r.rematch.road ? HY.gold : on ? HY.cream : HY.dim, align: 'right' });
   } else if (r.kind) {
-    uiText(r.met ? KITS[r.kind].name : '? ? ?', tx, y + 11, { color: !r.met ? HY.faint : on ? '#ffffff' : HY.cream });
-    uiText(r.met ? (ELITE_KIND[r.kind] ? 'elite  ·  ' : '') + 'felled ' + r.met.felled : 'not met', R, y + 11, { color: r.met ? (on ? HY.cream : HY.dim) : HY.faint, align: 'right' });
+    uiText(r.met ? foeLabel(r.kind) : '? ? ?', tx, y + 11, { color: !r.met ? HY.faint : on ? '#ffffff' : HY.cream });
+    uiText(r.met ? ['', 'elite  ·  ', 'boss  ·  ', 'boss  ·  '][foeRank(r.kind)] + 'beaten ' + r.met.felled : 'not met', R, y + 11, { color: r.met ? (on ? HY.cream : HY.dim) : HY.faint, align: 'right' });
   } else if (r.odMode) {
     const use = odModeOf(Bank.who) === r.odMode;
     uiText(OD_MODES[r.odMode].name, tx, y + 11, { color: use ? '#ffd08a' : col });
@@ -273,11 +276,14 @@ function gateGoCard(T, r, x, y, tw) {
   if (A) { txt(UI.g, A.name.toUpperCase(), x, y, 2, CREAM, { outline: INK }); y += 34; }
   // (2026-12-11, polish) the act's usual level against the hero's, and a strip of its foes (? until met)
   const id = 3 * (area - 1) + an, par = typeof lvPar === 'function' ? lvPar(an, area) : 0, hl = Levels.level('hero');
-  uiText('Usual level ' + par, x, y, { color: HY.body });
-  uiText(KITS.hero.name + ', level ' + hl, x + 90, y, { color: hl < par - 1 ? '#ff9a6a' : hl > par + 2 ? HY.dim : HY.gold });
+  // (2026-12-23) the very first time out there's nothing to compare yet: a level he can't have, nine question marks and a "None" were all it said
+  const first = !Bank.runs;
+  if (first) { y = uiWrap('Fights and other stops along the road, and a boss at the end of it.', x, y, tw, { color: HY.body }) + 2; }
+  else { uiText('Usual level ' + par, x, y, { color: HY.body }); uiText(KITS.hero.name + ', level ' + hl, x + 90, y, { color: hl < par - 1 ? '#ff9a6a' : hl > par + 2 ? HY.dim : HY.gold }); }
   y += 10;
-  if (typeof destKinds === 'function') {
-    const kinds = destKinds(id), bw = 26, bh = 22, n = Math.min(kinds.length, Math.floor((tw + 4) / (bw + 4))), g = UI.g;
+  const met = typeof destKinds === 'function' ? destKinds(id).filter(metKind) : [], unmet = typeof destKinds === 'function' ? destKinds(id).length - met.length : 0;
+  if (met.length) {
+    const kinds = met, bw = 26, bh = 22, n = Math.min(kinds.length, Math.floor((tw + 4) / (bw + 4))), g = UI.g;
     kinds.slice(0, n).forEach((k, i) => {
       const bx = x + i * (bw + 4), seen = metKind(k), k0 = uiEase(UIA.since('town.screen', T.n) - 0.15 - i * 0.03, 0.18);
       if (k0 <= 0) return;
@@ -290,11 +296,12 @@ function gateGoCard(T, r, x, y, tw) {
     });
     if (kinds.length > n) uiText('+' + (kinds.length - n), x + n * (bw + 4), y + 14, { color: HY.dim });
     y += bh + 4;
+    if (unmet) { uiText(unmet > 1 ? unmet + ' more you haven\'t met' : 'One more you haven\'t met', x, y + 7, { color: HY.dim }); y += 9; }
   }
-  y += 8; TK.head('SPECIAL EFFECTS', x, y); y += 13;
   const fx = [];
   for (const kind of ['hero'].concat(partyOf())) for (const q of wornNowOf(kind)) { const s = gearText(GEAR[q.id], q.lv); if (s) fx.push(KITS[kind].name + ': ' + s); }
-  if (!fx.length) uiWrap('None. Only rare gear and better has one.', x, y, tw, { color: HY.faint });
+  if (!fx.length) return;
+  y += 8; TK.head('SPECIAL EFFECTS', x, y); y += 13;
   let shown = 0;
   for (const s of fx) { if (y + uiWrapLines(s, tw).length * 11 > 196) break; y = uiWrap(s, x, y, tw, { color: HY.gold }) + 2; shown++; }
   if (shown < fx.length) uiText('and ' + (fx.length - shown) + ' more', x, y + 2, { color: HY.dim });

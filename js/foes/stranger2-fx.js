@@ -191,6 +191,7 @@ function vgLampPx(q, x, y, lg = 1, s = 1, a = 1, tilt = 0) {
 }
 // a bloom of his light: a soft square-stepped glow (three rings of stepped alpha)
 function vgBloom(q, x, y, r, a = 1, c = '#fff4cc') {
+  if (r > 13) a *= Math.max(0.3, 1 - (r - 13) / 16);          // (2026-12-23: a big one thinner, or it is a solid ball over whoever is in it)
   for (const [k, al] of [[1, 0.25], [0.66, 0.5], [0.33, 0.75]]) {
     const R = Math.max(1, Math.round(r * k)), A = vgQ(al * a); if (A <= 0) continue;
     q.globalAlpha = A; q.fillStyle = c;
@@ -377,7 +378,7 @@ FX_KINDS.vgHaloF = function (q, e) {
 // a struck one: e: x, y (their middle), s (how big), T (tones, the window's colour or his gold), seed
 FX_KINDS.vgRingF = function (q, e, u, dt) {
   const s = e.s || 1, T = vgTones(e.T), tq = Math.floor(dt * 30);
-  if (dt < 0.14) { vgBloom(q, e.x, e.y, (16 + 10 * s) * (1 - dt / 0.14) + 4, 1, T[0] === '#ffffff' ? T[1] : T[0]); vgRect(q, e.x - 2, e.y - 2, 5, 5, '#ffffff', 1 - dt / 0.14); }
+  if (dt < 0.14) { vgBloom(q, e.x, e.y, (16 + 10 * s) * (1 - dt / 0.14) + 4, 0.55, T[0] === '#ffffff' ? T[1] : T[0]); vgRect(q, e.x - 2, e.y - 2, 5, 5, '#ffffff', 1 - dt / 0.14); }
   else if (u < 0.6) vgBloom(q, e.x, e.y, 10 * s, 0.6 * (1 - u / 0.6), T[1]);
   for (let i = 0; i < 3; i++) {
     const st = i * 0.07, k = clamp((dt - st) / Math.max(0.05, e.life - st), 0, 1); if (dt < st || k >= 1) continue;

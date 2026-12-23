@@ -319,8 +319,8 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
     // a line or two on what the lit tile does
     tileWords(tile) {
       const s = Run.s, r = tile.rows[0] || {};
-      if (tile.id === 'boons') return tile.rows.length ? [{ text: 'Boons for sale: ' + tile.rows.map(q => boonNameOf(q.boon, Run.owns(q.boon) + 1)).join(', ') }] : [{ text: 'Every boon here is bought' }];
-      if (tile.id === 'supplies') return [{ text: tile.rows.map(q => q.label).join('  ·  ') }];
+      if (tile.id === 'boons') return tile.rows.length ? uiWrapLines('Boons for sale: ' + tile.rows.map(q => boonNameOf(q.boon, Run.owns(q.boon) + 1)).join(', '), 380, {}).map(text => ({ text })) : [{ text: 'Every boon here is bought' }];
+      if (tile.id === 'supplies') return uiWrapLines(tile.rows.map(q => q.label.replace(/^Bottle: /, '')).join(', '), 380, {}).map(text => ({ text }));
       if (tile.id === 'leave') return [{ text: 'Back to the map. You can’t come back to this shop' }];
       if (tile.id === 'rest' || tile.id === 'sleep') {
         // (2026-12-13) how much is shown on the HP bars at the left (RunUI.healShown), so the words only say what happens

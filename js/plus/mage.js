@@ -44,7 +44,7 @@ Object.assign(MOVES, {
     tail: [[0.36, 'settle', 0.16], [0.72, 'idle', 0.26]], end: 0.76,
   },
   riptide: {
-    name: 'Riptide', who: 'mage', ranged: true, cost: 2, delay: 1, kind: 'cast', el: 'water', noCut: true, seq: 'ASASD', echo: 'water', uses: 'wind',
+    name: 'Riptide', who: 'mage', ranged: true, cost: 2, delay: 1, power: 1.1, kind: 'cast', el: 'water', noCut: true, seq: 'ASASD', echo: 'water', uses: 'wind',
     // four keys in a ripple (Tidemend's water rhythm) raise the swell; D alone, a moment later, sends it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'ripple' },
     hint: 'Deals heavy damage to one enemy.',
@@ -68,7 +68,7 @@ Object.assign(MOVES, {
     tail: [[0.8, 'settle', 0.12], [1.0, 'idle', 0.2]], end: 0.84,
   },
   chainSpark: {
-    name: 'Chain Spark', who: 'mage', ranged: true, cost: 3, delay: 1.2, kind: 'cast', el: 'storm', noCut: true, hops: true, seq: 'RFED', echo: 'storm', uses: 'frost',
+    name: 'Chain Spark', who: 'mage', ranged: true, cost: 3, delay: 1.2, power: 1.2, kind: 'cast', el: 'storm', noCut: true, hops: true, seq: 'RFED', echo: 'storm', uses: 'frost',
     // a quick burst of four (Storm Lattice's layout); each key sends the spark ahead to the next place it will strike
     qte: { groups: [[0, 1, 2, 3]], style: 'burst' },
     hint: 'Deals heavy damage in 4 hits that jump from enemy to enemy.',

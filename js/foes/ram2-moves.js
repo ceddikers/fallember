@@ -54,7 +54,7 @@ const RM_HEAVE = [[-0.22, 'rmCoil', 0.12], [0, 'rmHeave', 0.05, 'in'], [0.14, 'r
 const RM_TAIL = [[0.3, 'rmBack', 0.2], [0.6, 'rmHome', 0.25]];
 const RM_LOCK = {
   hero: { lead: RM_IN, kind: 'press',
-    blows: [0.85, 1.2, 1.55].map(at => ({ at, input: 'press', beat: true, wt: 0, wind: -0.08, sfx: 'block', rmShove: true, keys: RM_SHOVE }))
+    blows: [0.85, 1.2, 1.55].map(at => ({ at, input: 'press', beat: true, wt: 0, wind: -0.08, sfx: 'rmShoveS', rmShove: true, keys: RM_SHOVE }))
       .concat([{ at: 2.05, input: 'auto', wt: 8, str: 1.2, wind: -0.22, sfx: 'windC', rmHeave: true, keys: RM_HEAVE }]) },
   mage: { lead: RM_IN, kind: 'cast', seq: 'QWE', qte: { groups: [[0, 1, 2]] },
     blows: [['q', 0.85], ['w', 1.25], ['e', 1.65]].map(([k, at]) => ({ at, input: k, beat: true, wt: 0, wind: -0.08, sfx: 'rune', rmShove: true, keys: RM_SHOVE }))

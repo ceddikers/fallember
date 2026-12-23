@@ -113,7 +113,7 @@ Object.assign(MOVES, {
     tail: [[1.7, 'blkFly', 0], [2.2, 'idle', 0.5]], end: 2.2,
   },
   blkWheel: {
-    name: 'Burning Wheel', who: 'blackSun', ranged: true, delay: 1.5, spread: 'row', ownClock: true, signature: true,
+    name: 'Burning Wheel', who: 'blackSun', ranged: true, delay: 1.5, spread: 'row', pass: true, ownClock: true, signature: true,
     lead: [[0.4, 'blkWh1', 0.4], [1.15, 'blkWh2', 0.75, 'in'], [1.34, 'blkWhT', 0.16, 'in'], [1.6, 'blkWhF', 0.24, 'out']],
     blows: [2.1, 2.6, 3.1].map(at => blkBlow(at, [[0, 'blkWhF', 0.3]], { wt: 8, str: 0.6, sword: 1 })),
     tail: [[0.4, 'blkWhF', 0.1], [0.9, 'blkWhU', 0.4], [1.35, 'blkWhU', 0], [1.47, 'blkWhC', 0.1, 'in'], [2.1, 'idle', 0.6]], end: 2.1,

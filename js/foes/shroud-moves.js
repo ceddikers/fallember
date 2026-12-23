@@ -168,7 +168,7 @@ function shrAi(F, u) {
   m.n = (m.n || 0) + 1; if (m.n === 1) return go('shrReach'); if (m.n === 2) return go('shrWalk');
   const ids = ['shrWalk', 'shrReach', 'shrHand', 'shrWhich', 'shrStar', 'shrDark'].filter(q => q !== m.last && q !== m.last2); return go(ids[Math.floor(F.rng() * ids.length)]);
 }
-KITS.shroud = { name: 'The Shrouded Man', art: 'shroud', bossy: true, hp: 24000, stats: { str: 150, mag: 126, def: 20, res: 20, spd: 38, eva: 0 }, stagger: 70, weak: [], resist: [],
+KITS.shroud = { name: 'The Shrouded Man', art: 'shroud', bossy: true, hp: 36000, stats: { str: 172, mag: 145, def: 20, res: 20, spd: 49, eva: 0 }, stagger: 70, weak: [], resist: [],
   moves: ['shrWalk', 'shrReach', 'shrHand', 'shrWhich', 'shrStar', 'shrDark', 'shrAnswer', 'shrWing', 'shrNight', 'shrTwice', 'shrLow', 'shrLast'], ai: shrAi };
 FIGHTS.shroud = { name: 'The Shrouded Man', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'shroud', x: 452, y: FIGHT_Y }] };
 if (typeof withParty === 'function') FIGHTS.shroudAct = withParty(FIGHTS.shroud, [{ kind: 'mage' }, { kind: 'duelist' }], [{ kind: 'archer' }, { kind: 'healer' }]);

@@ -615,7 +615,7 @@ const SigFx = {
         const a = this.body(V, u);
         e.hits.forEach((h, i) => {
           const b = this.body(V, h.unit), T = t + 0.3 + i * 0.07;
-          Fx.kind('sgBolt', { x0: a.x, y0: a.y, x1: b.x, y1: b.y, tones: MFX.storm, life: 0.3, t0: T, seed: sd + i });
+          Fx.kind('sgBolt', { x0: h.self ? a.x - 18 : a.x, y0: h.self ? a.y - 120 : a.y, x1: b.x, y1: b.y, tones: MFX.storm, life: 0.3, t0: T, seed: sd + i });
           Fx.kind('sgBloom', { x: b.x, y: b.y, r: 12, n: 10, core: 3, tones: MFX.storm, life: 0.25, t0: T + 0.02, seed: sd + 4 + i });
           this.light(V, b.x, b.y, 46, [180, 150, 255], 0.35, T, 0.2);
           Sfx.play('zap', d(T - t));

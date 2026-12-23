@@ -487,8 +487,8 @@ if (typeof ART !== 'undefined' && ART.nestMother) {
       if (due('pull', t0 + 0.6)) { Fx.kind('hnDown', { t0: t0 + 1.0, life: (bl.length ? bl[bl.length - 1].L : t0 + 4) - t0 + 0.8 }); Sfx.play('hnPour', t0 + 1.0 - t); Sfx.play('huCry', t0 + 0.7 - t); }
       beat('rise', t0 + 0.3, ax, 10);
       if (due('white', t0 + 1.4)) { V.lights.push({ x: AW / 2, y: AH / 2, r: 700, col: [190, 190, 255], a: 0.22, t0: t0 + 1.4, life: 0.35 }); Sfx.play('huThunder', t0 + 1.4 - t); V.shake = { t0: t0 + 1.4, amp: 4, len: 0.6 }; }
-      bl.forEach((b, i) => { if (due('st' + i, b.L - 0.06)) Sfx.play('huBeat', b.L - 0.06 - t); if (due('rn' + i, b.L - 0.17)) Fx.kind('nvPour', { tgt: tvOf(b), x: at(b).x, y: at(b).y, hit: b.L, t0: b.L - 0.17, life: 0.5 });          // (v0.89.1, plan 43: each beat drags a whole sheet of rain down out of the cloud onto the one it hits)
-        if (due('hm' + i, b.L)) { const p = at(b); V.shake = { t0: b.L, amp: 2, down: true, len: 0.15 }; Fx.kind('nvWave', { x: p.x, y: p.y + 2, r0: 8, r1: 64, h: 16, t0: b.L, life: 0.5 }); Fx.spray({ x: p.x, y: p.y - 4, ang: 90, spread: 1.3, n: 18, speed: 210, life: 0.36, t0: b.L, tones: NV_RAIN.slice().reverse() }); puff(b.L, p.x, p.y, 38, 15, { life: 0.8 }); } });
+      bl.forEach((b, i) => { if (due('st' + i, b.L - 0.06)) Sfx.play('huBeat', b.L - 0.06 - t); if (due('rn' + i, b.L - 0.17)) Fx.kind('nvPour', { k: 1.35 + 0.45 * Math.floor(i / 3), tgt: tvOf(b), x: at(b).x, y: at(b).y, hit: b.L, t0: b.L - 0.17, life: 0.5 });          // (v0.89.1, plan 43: each beat drags a whole sheet of rain down out of the cloud onto the one it hits. 2026-12-23: wider and brighter, and heavier each time round: it is the one that fells them)
+        if (due('hm' + i, b.L)) { const p = at(b), rd = Math.floor(i / 3); V.shake = { t0: b.L, amp: 2 + 1.5 * rd, down: true, len: 0.15 + 0.05 * rd }; if (rd === 2) { V.lights.push({ x: p.x, y: 40, r: 420, col: [190, 190, 255], a: 0.2, t0: b.L, life: 0.3 }); Sfx.play('huThunder', b.L - t); } Fx.kind('nvWave', { x: p.x, y: p.y + 2, r0: 8, r1: 64 + 26 * rd, h: 16 + 8 * rd, t0: b.L, life: 0.5 }); Fx.spray({ x: p.x, y: p.y - 4, ang: 90, spread: 1.3, n: 18, speed: 210, life: 0.36, t0: b.L, tones: NV_RAIN.slice().reverse() }); puff(b.L, p.x, p.y, 38, 15, { life: 0.8 }); } });
       if (a.done) land('home', a.lastL + (a.tailLate || 0) + (a.move.nsShift || 0) + 1.15, ax, y, false);
     }
   };
@@ -1454,14 +1454,14 @@ Object.assign(FX_KINDS, {
   // The Storm Comes Down, one beat of her wings: a whole sheet of rain dragged out of the cloud onto the one it hits (from
   // up and toward her), lands with the blow (e.hit), pours for a moment and is past. Thin over them, so they are always seen
   nvPour(q, e, u, dt) {
-    const p = e.tgt ? hnAtU(e.tgt) : e, fall = e.hit - e.t0, T = NV_RAIN, sl = 0.42, top = -30, gy = p.y + 4;
+    const p = e.tgt ? hnAtU(e.tgt) : e, fall = e.hit - e.t0, T = NV_RAIN, W = e.k || 1, sl = 0.42, top = -30, gy = p.y + 4;
     const y1 = lerp(top, gy, Math.pow(clamp(dt / fall, 0, 1), 0.8)), y0 = lerp(top, gy, clamp((dt - fall - 0.08) / 0.16, 0, 1)); if (y0 >= gy) return;
     for (let y = Math.round(y0); y < y1; y++) {          // (its body: torn at the sides, let through in a pattern)
-      const n = efNoise(y * 0.06 - dt * 26, 3, e.seed), w = 15 + 20 * n, cx = p.x + (gy - y) * sl, low = gy - y < 60 ? 0.16 : 0.42;
-      for (let x = -w; x <= w; x++) { const s = efNoise(x * 0.3, y * 0.03 - dt * 22, e.seed + 2); if (s * (1.2 - Math.abs(x) / w) < 0.42 || bayer(cx + x, y) > low + s * 0.3) continue; hnPx(q, cx + x, y, s > 0.68 ? T[2] : T[1]); }
+      const n = efNoise(y * 0.06 - dt * 26, 3, e.seed), w = (15 + 20 * n) * W, cx = p.x + (gy - y) * sl, low = (gy - y < 60 ? 0.16 : 0.42) + 0.08 * (W - 1);
+      for (let x = -w; x <= w; x++) { const s = efNoise(x * 0.3, y * 0.03 - dt * 22, e.seed + 2); if (s * (1.2 - Math.abs(x) / w) < 0.42 || bayer(cx + x, y) > low + s * 0.3) continue; hnPx(q, cx + x, y, W > 1 && s > 0.8 ? T[3] : s > 0.68 ? T[2] : T[1]); }
     }
-    for (let i = 0; i < 46; i++) {
-      const h = j => hash2(i, j, e.seed + 9), L = 16 + 34 * h(1), v = (dt * (2.6 + h(2)) + h(3)) % 1, y = lerp(top, gy + 10, v), o = (h(4) - 0.5) * 78; if (y - L < y0 || y > y1) continue;
+    for (let i = 0; i < 46 * W; i++) {
+      const h = j => hash2(i, j, e.seed + 9), L = 16 + 34 * h(1), v = (dt * (2.6 + h(2)) + h(3)) % 1, y = lerp(top, gy + 10, v), o = (h(4) - 0.5) * 78 * W; if (y - L < y0 || y > y1) continue;
       if (Math.abs(o) < 14 && gy - y < 52 && i % 3) continue;
       const x = p.x + (gy - y) * sl + o; skLine(q, x, y, x + L * sl, y - L, i % 3 === 0 ? T[3] : i % 3 === 1 ? T[2] : T[1]);
     }

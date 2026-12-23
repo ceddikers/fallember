@@ -22,10 +22,23 @@ const TalkFaces = {
 };
 TalkFaces.get(64); TalkFaces.get(32);
 
+// (polish, 2026-12-23) Not every face was drawn for everyone: some forty lines asked for one the speaker doesn't have ("tired" for the
+// hero, "worried" for the duelist), and a blank look came up. The nearest one they do have now.
+const MOOD_NEAR = {
+  tired: ['deadpan', 'sulking', 'bored'], happy: ['grin', 'smirk', 'smile', 'half', 'laugh'], shout: ['angry', 'determined'], worried: ['concerned', 'sad'],
+  determined: ['stern', 'cold', 'firm', 'serious'], embarrassed: ['flustered', 'worried'], flustered: ['embarrassed', 'worried'], smile: ['happy', 'grin', 'half', 'smirk'],
+  laughing: ['laugh', 'giggle', 'amused', 'half'], angry: ['stern', 'pout', 'annoyed', 'firm'], serious: ['determined', 'stern', 'cold', 'firm'], sad: ['worried', 'quiet'], hurt: ['sad', 'worried'],
+};
+function moodCol(L, mood) {
+  let c = L.moods.indexOf(mood);
+  if (c < 0) for (const m of MOOD_NEAR[mood] || []) if ((c = L.moods.indexOf(m)) >= 0) break;
+  return Math.max(0, c);
+}
+
 function uiPortrait(who, mood, x, y, size, o = {}) {
   const L = PORTRAIT_LAYOUT[who];
   if (!L) return;
-  const g = UI.g, s = size === 32 ? 32 : 64, col = Math.max(0, L.moods.indexOf(mood));
+  const g = UI.g, s = size === 32 ? 32 : 64, col = moodCol(L, mood);
   x = Math.round(x); y = Math.round(y);
   // the frame: a dark square, lighter toward the top, and an ember line along the bottom
   uiBox(x - 1, y - 1, s + 2, s + 2, HY.coal[0]);
@@ -71,7 +84,7 @@ const TalkBust = {
     if (this.cache[key]) return this.cache[key];
     const L = this.layout()[who], im = this.sheet();
     if (!L || !im) return null;
-    const W = this.W, H = this.H, col = Math.max(0, L.moods.indexOf(mood)), c = document.createElement('canvas');
+    const W = this.W, H = this.H, col = moodCol(L, mood), c = document.createElement('canvas');
     c.width = W + 2; c.height = H + 1;
     const q = c.getContext('2d', { willReadFrequently: true });          // (2026-12-13: made in plain memory, so the huge sheet never goes to the graphics card)
     // the outline: the cut-out in near-black, one pixel out each way, then the picture over it

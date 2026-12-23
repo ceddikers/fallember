@@ -559,7 +559,7 @@ const HERO2_SPECS = {
   // A clean blast Stuns.
   backdraft: { name: 'Backdraft', who: 'hero', el: 'fire', size: 'skill', seed: 3, cost: 2, reach: 50,
     hint: 'Deals heavy damage to one enemy in 2 hits.',
-    note: 'A clean second hit Stuns the enemy: it loses its next turn.',
+    note: 'If no press is missed, a clean second hit Stuns the enemy: it loses its next turn.',
     beats: [
       { at: 0.08, do: 'gather', on: 'self', dur: 0.42, w: 0.8, style: 'heat' },
       { at: 0.14, do: 'blaze', shape: 'blade', on: 'self', dur: 1.0, len: 12, r: 3, a: 0.85, grow: true },   // the blade drinks it in
@@ -576,7 +576,7 @@ const HERO2_SPECS = {
   // won't stay put: it leaps off it to every enemy and stands up on each of them burning.
   wildfire: { name: 'Wildfire Relay', who: 'hero', el: 'fire', size: 'skill', seed: 5, cost: 3, reach: 50, foes: 3,
     hint: 'Deals heavy damage to one enemy in 3 hits, then light damage to every enemy.',
-    note: 'The last hit Burns every enemy.',
+    note: 'If no press is missed, the last hit Burns every enemy.',
     beats: [
       { at: 0.58, body: 'pass', poses: ['brDart', 'brPassA', 'brSkidA'], strikeIn: 0.075, wind: 0.08, arc: [160, -10], do: 'strike', w: 0.5, style: 'heavy', press: { wt: 5, str: 0.95, mag: 0.34 } },
       { at: 1.02, body: 'pass', poses: ['brDart', 'brPassA', 'brSkidA'], strikeIn: 0.075, wind: 0.1, spin: 0.5, bk: [1.02, 0.4, -0.12], arc: [-170, 20], do: 'strike', w: 0.5, style: 'heavy', press: { wt: 5, str: 0.95, mag: 0.34 } },

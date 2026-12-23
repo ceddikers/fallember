@@ -50,7 +50,7 @@ const fsPass = (k, extra) => Object.assign({ at: FS.passes[k], input: 'press', h
 
 MOVES.firestorm = {
   name: 'Firestorm', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true,
-  hint: 'With Sophie. Deals massive damage across all enemies. Press each key as it comes up.',
+  hint: 'With Sophie. Deals massive damage across all enemies. Press the keys while you both charge up.',
   note: "Once per fight. Uses both full ultimate rings and Sophie's turn. Both must be in the front three.",
   dashAt: FS.passes[0] - 0.08,
   // her three keys; his catch; his four dashes; her last key; his strike from the sky

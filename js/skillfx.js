@@ -545,10 +545,11 @@ function qteDraw(t, a, P, o0) {
       : style === 'ripple' ? { x: o.at.x + ox + (j - (n - 1) / 2) * (S + 3), y: o.at.y + (j % 2 ? 5 : -3) }
       : { x: o.at.x + ox + (j - (n - 1) / 2) * (S + (RS ? 11 : 5)), y: o.at.y };
     const keysOver = [];                                                 // (the keys, drawn over all the frames)
+    if (n > 1 && gDone === null && typeof cueBox === 'function') { const Y = B.map((_, j) => pos(j)); cueBox(Math.min(...Y.map(p => p.x)) - S / 2 - 3, Math.max(...Y.map(p => p.x)) + S / 2 + 3, Math.min(...Y.map(p => p.y)) - S / 2 - (RS ? 14 : 3), Math.max(...Y.map(p => p.y)) + S / 2 + 3); }          // (2026-12-23: numbers and names keep off them)
     B.forEach((b, j) => {
       const appear = show + j * POP, p = pos(j), judged = b.pressT != null ? b.pressT : b.at, graded = b.grade && judged != null, ok = b.grade === 'clean' || b.grade === 'good';
       if (t >= appear) right = Math.max(right, p.x + (deck ? 8 : 0));
-      if (graded && t - judged < CUE_WORD && (!word || judged > word.at)) word = { b, at: judged, y: p.y, x: RS ? pos(n - 1).x : null };          // (2026-12-13: said as the key is pressed; an early one used to wait for its moment)
+      if (graded && t - judged < CUE_WORD && (!word || judged > word.at)) word = { b, at: judged, y: p.y, x: RS ? pos(n - 1).x : null, lx: RS && n > 1 && a.move.ult && a.actor.side === 'hero' ? pos(0).x - S / 2 : null };          // (2026-12-23: lx, on the left of the row in an ultimate: the numbers go up on the right of it) (2026-12-13: said as the key is pressed; an early one used to wait for its moment)
       if (t < appear || t >= hideAt) return;
       if (graded && gDone !== null && Math.floor((t - gDone) * 30) % 2 && t - gDone > 0.18) return;          // (goes out in a flicker)
       const x = Math.round(p.x), y = Math.round(p.y - (graded && gDone !== null ? (t - gDone) * 20 : 0)), now = b === cur;
@@ -605,9 +606,15 @@ function qteDraw(t, a, P, o0) {
   }
   if (word && word.x === null) word.x = right;
   // how the last key was judged, out to the side, clear of the closing frame
-  if (word) cueWord(qteWord(word.b.grade), Math.round(word.x + 22), Math.round(word.y - 5), word.b.grade, t - word.at);
+  if (word) { const W = word.b.wordAt = word.b.wordAt || { t0: word.at }; W.grade = word.b.grade; const p = { x: Math.round(word.lx != null ? word.lx - 14 - bigText(qteWord(W.grade), W.grade === 'good' ? 1 : 2, CREAM, {}).tw : word.x + 22), y: Math.round(word.y - 5) }, q = typeof PressFeel !== 'undefined' && PressFeel.clearOf ? PressFeel.clearOf(W, p, t) : p; cueWord(qteWord(word.b.grade), q.x, q.y, word.b.grade, t - word.at); }
 }
 
+// what an ultimate has done so far. (2026-12-23: HITS counted the keys pressed: "2 HITS 0 DMG" while he was still charging, 7 for five cuts,
+// 2 for five arrows. It's the blows that hurt somebody, whoever pressed for them)
+function ultTally(e) {
+  const n = (e.dmg || 0) + (e.splash || []).reduce((s, q) => s + (q.dmg || 0), 0); this.dmg += n; if (n > 0 && e.act.actor.side !== e.act.target.side) this.hits++;
+  if (e.blow.input !== 'auto') this.said.push({ t: e.t, g: e.grade });
+}
 // the cutscene's colours for the later party members' ultimates (v0.26.0)
 const ULT_OWN = {
   duelist: { line: '#6a3ac8', rim: '#8a50f0', deep: '#1c0a34', band: '#0a0614', name: '#f0e4ff', tag: '#b890ff', floor: '#2a1450' },
@@ -660,7 +667,7 @@ const HeroFx = {
       if (a.actor.kind === 'hero' && typeof rsWorn === 'function' && rsWorn()) Fx.kind('rsLace', { accelerate: !!hit && hit[3] === 'in', pts: path.pts, k: path.k, t1: swing, t2: k1 ? Math.max(0.06, k1[0]) : 0.08, t0: b.L - swing, life: swing + 0.5, big: wt >= 8, seed: 31 + i * 7 });          // (lightning through the fire)
     });
     if (m.ult || m.pair) {          // (plan 24: a pair move plays as a cutscene too)
-      if (!this.ult || this.ult.a !== a) this.ult = { a, t0: a.t0, hits: 0, dmg: 0, said: [], mage: !!V.artOf(a.actor).caster, own };
+      if (!this.ult || this.ult.a !== a) this.ult = { a, t0: a.t0, hits: 0, dmg: 0, said: [], tally: ultTally, mage: !!V.artOf(a.actor).caster, own };
       // (a caster's ultimate shares the cutscene, bars and keys; its effects are her own: MageFx)
       if (this.ult.mage || own) return;
       const fall = a.blows.find(b => b.def.ult === 'fall');
@@ -789,7 +796,7 @@ const HeroFx = {
   chargeKey(V, e) {
     const a = e.act, g = e.grade, hit = g === 'clean' || g === 'good', T = e.t, U = this.ult;
     const hv = V.of(a.actor), d = e.blow.def;
-    if (U && U.a === a) { U.said.push({ t: T, g }); if (hit) U.hits++; }
+    if (U && U.a === a) U.said.push({ t: T, g });
     // (v0.70.8) a pair move: the partner's keys answer on the partner (m.pair.land draws them), so nothing here but
     // the sound; and with his sword out of his hands, nothing on him either
     // (v0.71.1) a pair move with beatLand: every key of either of them answers through m.pair.land (none of his fire)
@@ -817,7 +824,7 @@ const HeroFx = {
     if (typeof PartyFx !== 'undefined' && PartyFx.of(a.actor)) {
       // (theirs: js/partyfx.js; an ultimate's blows still count in the cutscene's tally)
       const U = this.ult;
-      if ((a.move.ult || a.move.pair) && U && U.a === a) { U.dmg += e.dmg + (e.splash || []).reduce((n, s) => n + s.dmg, 0); if (e.blow.input !== 'auto') { if (hit) U.hits++; U.said.push({ t: T, g }); } }
+      if ((a.move.ult || a.move.pair) && U && U.a === a) U.tally(e);
       PartyFx.land(V, e);
       return;
     }
@@ -865,8 +872,7 @@ const HeroFx = {
 
     // ---- the ultimate: every cut lands; a press in time makes it hit harder and look it
     const U = this.ult;
-    // (a blow that lands by itself adds its damage, never a press to the tally)
-    if (U && U.a === a) { U.dmg += e.dmg + (e.splash || []).reduce((n, s) => n + s.dmg, 0); if (e.blow.input !== 'auto') { if (hit) U.hits++; U.said.push({ t: T, g }); } }
+    if (U && U.a === a) U.tally(e);
     if (U && U.mage) return;
     // (v0.15.4) everything after the charge burns as hot as the charge keys made it (heat: 1 .. 0)
     const H = this.heat(a), w = 0.3 + 0.7 * H, tonesU = H > 0.5 ? [EMB[5], EMB[4], EMB[2]] : [EMB[4], EMB[3], EMB[1]];
@@ -1117,11 +1123,20 @@ const HeroFx = {
     uiBox(0, top - 1, AW, 1, edge); uiBox(0, top + hh, AW, 1, edge);
     });
   },
+  // the hits so far, and what they did: it runs up with each one, and jumps as it does
+  drawTally(U, t, y) {
+    if (!U.hits) return;
+    if (U.seen !== U.dmg) { U.from = U.shown || 0; U.seen = U.dmg; U.upT = t; }
+    const q = t - U.upT, k = uiMotion() ? easeOut(q / 0.22) : 1; U.shown = Math.round(lerp(U.from, U.dmg, k));
+    uiText(`${U.hits} HIT${U.hits === 1 ? '' : 'S'}`, AW - 14, y - 1, { color: '#ffd27a', edge: 'line', align: 'right', track: 1 });
+    uiText(U.shown.toLocaleString('en-US'), AW - 14, y + 17 - (uiMotion() && q < 0.07 ? 2 : 0), { font: 'M', n: 1, color: q < 0.07 ? '#ffffff' : '#ffb060', edge: 'line', align: 'right', track: 1 });
+  },
   // the prompts (v0.5.9, the user: pressing "QWER buttons in a certain order that appears on screen"; v0.15.3:
   // "buttons near him, i don't want the row"): the keys come up by the one pressing them (qteDraw), as the
   // move's qte says. The bar keeps a short label of what is being pressed and the hits so far.
   drawPrompts(t, H) {
     const U = this.ult, a = U.a, y = AH - H + 12;
+    if (H >= 30) this.drawTally(U, t, y);          // (2026-12-23: before the line below: a move with its keys all pressed first, Furnace Heart and the pair moves, had lost its running total)
     if (a.pc || (a.move.pair && !a.blows.some(b => b.input !== 'auto'))) return;          // (v0.74.0: a pair move's keys were all pressed before it began)
     const P = a.blows.filter(b => b.input !== 'auto'), cur = !a.done ? a.blows[a.bi] : null;
     const v = View.of(a.actor);
@@ -1145,11 +1160,6 @@ const HeroFx = {
         : U.mage ? `${cur.def.bind ? 'BIND' : (cur.def.el || '').toUpperCase()} ${P.indexOf(cur) + 1} / ${P.length}`
         : cur.def.toll ? `TOLL ${P.indexOf(cur) + 1} / ${P.length}` : cur.def.beat ? 'CHARGE' : `${U.a.move.ultWord || 'CUT'} ${cuts.indexOf(cur) + 1} / ${cuts.length}`;
       uiText(label, AW / 2, y + 10, { color: '#b9c0dc', align: 'center', track: 1 });
-    }
-    // the hits so far, and what they did
-    if (U.said.length) {
-      uiText(`${U.hits} HIT${U.hits === 1 ? '' : 'S'}`, AW - 14, y + 4, { font: 'M', n: 1, color: U.hits ? '#ffd27a' : '#8a8898', edge: 'line', align: 'right', track: 1 });
-      uiText(`${U.dmg} DMG`, AW - 14, y + 18, { color: '#ff9a6a', edge: 'line', align: 'right' });
     }
   },
 };

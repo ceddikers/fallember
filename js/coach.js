@@ -30,13 +30,17 @@ const COACH = {
   // the timing grades, right after (the one fight allowed two lessons)
   grades: { who: 'master', face: 'lesson', title: 'TIMING', after: 'menu', pages: [
     { say: 'Every hit asks for a press. Press Space as the blade lands, not as it winds up.', pic: 'grades' },
-    { say: 'CLEAN: right on time. The most damage, and it earns Focus. GOOD: a little off. MISS: far off, half damage.', pic: 'grades' },
+    { say: 'CLEAN: right on time. The most damage, and in ATTACK it earns Focus. GOOD: a little off. MISS: far off. Half damage, and most sword attacks stop there.', pic: 'grades' },
     { say: 'When an enemy swings, press Space as each of its hits lands. That blocks. A CLEAN block takes no damage.', pic: 'grades' },
   ] },
   // (v0.86.0, plan 34) each of these at the first fight where it matters
   skills: { who: 'master', face: 'lesson', title: 'SKILLS', pages: [
     { say: 'SKILLS are special moves. Most cost Focus: the small pips under the HP bar.', at: 'menu:skills' },
     { say: 'CLEAN presses in Attack and CLEAN blocks earn Focus. It is there to be spent.', at: 'party:turn' },
+  ] },
+  brace: { who: 'master', face: 'lesson', title: 'BRACE', pages: [
+    { say: 'BRACE is a turn spent on guard. Half damage until your next turn, and 2 Focus.', at: 'menu:more' },
+    'Use it when a big hit is coming, or when you\'re one Focus short. Some boons add to it.',
   ] },
   counter: { who: 'master', face: 'impressed', title: 'COUNTER', pages: [
     'Every hit of that attack blocked CLEAN, so you hit back. That is a counter.',
@@ -70,7 +74,7 @@ const COACH = {
   ] },
   swap: { who: 'master', face: 'lesson', title: 'THE BENCH', pages: [
     { say: 'Someone is on the bench now. MORE, then SWAP, brings them in.', at: 'menu:more' },
-    'Swap out the one whose turn it is, and the one coming in takes that turn.',
+    'Swap out the one whose turn it is, and the one coming in takes that turn. You always stay in yourself.',
   ] },
   arts: { who: 'master', face: 'impressed', title: 'SKILLS', pages: [
     'There are more moves now than can be carried. At the Gate in town, SKILLS chooses which ones come along.',
@@ -94,7 +98,7 @@ const COACH = {
   ] },
   boons: { who: 'master', face: 'lesson', title: 'BOONS', run: true, pages: [
     'Pick one boon. It lasts until this run ends.',
-    'Each is for the fighter named on the right, or for the whole party.',
+    'The right side says who it is for. Some let you pick who.',
   ] },
   embers: { who: 'master', face: 'lesson', title: 'EMBERS', run: true, pages: [
     'Gold stays on the road. Embers come home with you.',
@@ -118,11 +122,11 @@ const COACH = {
   archer: { who: 'archer', face: 'grin', title: 'HOW SHE FIGHTS', pages: [
     { say: 'My shots say HOLD. Hold Space while I draw. The shot slides along a bar. Let go when it meets its outline.', at: 'menu:skills' },
     { say: 'CLEAN shots build Steady: the diamonds under my HP bar. More Steady, more damage.', at: 'gauge:archer' },
-    { say: 'At full Steady the shot always crits. Then it starts over. A MISS loses all of it.', at: 'gauge:archer' },
+    { say: 'At full Steady, a CLEAN shot always crits. Then it starts over. A MISS loses all of it, and getting hit costs me one.', at: 'gauge:archer' },
   ] },
   healer: { who: 'healer', face: 'smile', title: 'HOW SHE FIGHTS', pages: [
     { say: 'Her skills say SONG. Her bell plays a short rhythm first. Then press Space in the same rhythm, from memory.', at: 'menu:skills' },
-    { say: 'CLEAN answers build Resonance: the diamonds under her HP bar. More Resonance means bigger heals.', at: 'gauge:healer' },
+    { say: 'CLEAN answers build Resonance: the diamonds under her HP bar. More of it means bigger heals, but most of them use some up.', at: 'gauge:healer' },
     { say: 'Keep her on the field when the party is hurt. You can bring her in from the bench with Swap, under More.', at: 'menu:more' },
   ] },
   // (v0.86.0) the user: a tutorial at the area 1 act 1 boss, explaining plating, with the mage going "oh!! let me hit
@@ -139,7 +143,7 @@ const COACH = {
   // (v0.77.0, plan 27) the first time one of the party has Burn 2 in area 2
   burn: { who: 'mage', face: 'worried', title: 'BURN', pages: [
     'Burn stacks up to 3. Each one hurts more at the start of their turn.',
-    'Swap them out to the bench. They come back with no Burn.',
+    'Swap them out to the bench and it goes out. {hero} always stays in, so give him Clearwater.',
   ] },
   // (plan 27 step 6) the Storm Ridge's Static: the first time one of the party has it; the first throw-back after
   static: { who: 'archer', face: 'worried', title: 'STATIC', pages: [
@@ -157,7 +161,7 @@ const COACH = {
   ] },
   // (plan 66, the Storm Drummer) the first drum he lights
   thdDrums: { who: 'archer', face: 'neutral', title: 'FIVE DRUMS', urgent: true, pages: [
-    { say: "He lit a drum. Every hit that gets through lights one, and he hits harder for each.", at: 'foe:drummer' },
+    { say: "He lit a drum. Block an attack CLEAN and he can't light one. He hits harder for each.", at: 'foe:drummer' },
     "When all five are lit he plays Five Thunders on everybody.",
     "A CLEAN block puts a drum out. Break him and they all go out.",
   ] },
@@ -170,7 +174,7 @@ const COACH = {
   rivalTrap: { who: 'duelist', face: 'neutral', title: 'THE TRAP', urgent: true, pages: [
     { say: 'See his free hand? It\'s on the scabbard. That pose is a trap.', at: 'foe:rival' },
     'Your first press has to be CLEAN, or he catches your sword and hits back twice. Get it CLEAN and you go right through him.',
-    'Quick Slash is safest, since it has the fewest presses. Spells don\'t set it off.',
+    'Only the first press matters. Spells don\'t set it off.',
   ] },
   // (plan 67, the Moon Reaper) the first wheat she plants
   mrpWheat: { who: 'archer', face: 'neutral', title: 'WHEAT', urgent: true, pages: [
@@ -242,7 +246,7 @@ const COACH = {
   // that has had its lesson already.
   litBlade: { who: 'archer', face: 'grin', title: 'THE LIT BLADE', urgent: true, pages: [
     { say: 'It dragged that blade on the ground and lit it. Every cut from it burns now.', at: 'foe:ashwalker' },
-    'Water or frost puts it out. Then it has to light it again, and that costs it a turn.',
+    'Water or frost puts it out. Its cuts stop burning until it lights the blade again.',
   ] },
   // (plan 27 step 2) the Ember Smith's hot iron: the first time his hammer glows. His own rule, like the lit blade.
   esHeat: { who: 'mage', face: 'worried', title: 'HOT IRON', urgent: true, pages: [
@@ -325,7 +329,12 @@ function coachRect(at) {
 // fight's commands and timing, each new member's way of fighting (ROSTER, below), the boss tricks a fight can't be won
 // without (plates, the lit blade, hot iron), a road boss's own rule (wet ink, the six rounds), the ultimate, and the bench. The rest are offered by the note.
 const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder', 'thdDrums', 'mrpWheat', 'ouHorse', 'mjLaws', 'dlPot', 'openHand', 'bridgeGround', 'rivalTrap', 'openSword', 'saiHalo', 'twoSides', 'lvWheel', 'lvRisk', 'lvUp', 'upTown']);
-const TIP_LIFE = 6, TIP_GAP = 45;
+// (2026-12-23) what every fight runs on. A first player had lost two runs before hearing what Focus is for, how to dodge or what the stagger bar
+// does: these were in one line with Analyze and turn speed, one a fight, 45 seconds apart. They come first now, 12 seconds apart, two a fight.
+const COACH_CORE = new Set(['skills', 'boons', 'heat', 'stagger', 'dodge', 'brace', 'counter', 'elements', 'items']);
+const TIP_LIFE = 6, TIP_GAP = 45, CORE_GAP = 12;
+// does anyone here hold a boon that works off Brace
+function braceBoon(k) { return typeof Run !== 'undefined' && !!Run.s && (Run.s.boons || []).some(e => { const B = boonOf(e), w = typeof boonWho === 'function' ? boonWho(e) : null; return B && /\bbrac/i.test(boonTextOf(e, 1) || '') && (!w || w === 'any' || w === k); }); }
 const Coach = {
   on: null,          // { id, i, t0, f0, pages }
   tip: null,         // { id, t0 }: the note offering a lesson just filed
@@ -340,13 +349,13 @@ const Coach = {
   // file it in the glossary and offer it with the note
   offer(id) {
     const member = typeof ROSTER !== 'undefined' && ROSTER.includes(id);
-    if (!member && (this.tip || App.wall - this.tipAt < TIP_GAP)) return false;
+    if (!member && (this.tip || App.wall - this.tipAt < (COACH_CORE.has(id) ? CORE_GAP : TIP_GAP))) return false;
     Bank.story['taught.' + id] = true;
     Bank.save();
     this.tip = { id, t0: App.wall }; this.tipAt = App.wall; Sfx.play('uiMove');
     return true;
   },
-  tipLive() { return !!this.tip && App.wall - this.tip.t0 < TIP_LIFE; },
+  tipLive() { return !!this.tip && !(typeof LevelShow !== 'undefined' && LevelShow.on) && App.wall - this.tip.t0 < TIP_LIFE; },
   // G while the note is up: the lesson now (in a fight, at the next menu, where it can point at things)
   takeTip() {
     if (!this.tipLive() || this.on) return false;
@@ -371,8 +380,10 @@ const Coach = {
     const C = COACH[id]; if (!C) return false;
     // a member's own lesson comes even after another lesson, unless another member was taught in this fight
     const member = ROSTER.includes(id), urgent = C.urgent || (member && !ROSTER.includes(F.coached));
-    if (F.coached && C.after !== F.coached && !urgent) return false;
-    if (!this.start(id)) return false;
+    const second = COACH_CORE.has(id) && COACH_CORE.has(F.coached) && !F.coached2;
+    if (F.coached && C.after !== F.coached && !urgent && !second) return false;
+    const had = F.coached; if (!this.start(id)) return false;
+    if (had && second) F.coached2 = id;
     F.coached = id; return true;
   },
   // each frame of a fight: the menu and timing first, a member at their first turn, then whatever comes up
@@ -421,13 +432,14 @@ const Coach = {
       if (F.stats && F.stats.counters > 0 && go('counter')) return;
       if (T.hp < T.hpMax / 2 && Menu.pouchLeft() > 0 && go('items')) return;
       if (foes.some(q => q.stagMax && q.stag >= q.stagMax / 2) && go('stagger')) return;
+      if (won >= 1 && go('dodge')) return;
+      { const B = ['hero'].concat(partyOf()).some(k => braceBoon(k)); if ((B || T.hp < T.hpMax * 0.6) && T.kind === 'hero' && go('brace')) return; }
       if (foes.some(q => fightEva(F, q) > 0) && go('evasion')) return;
       if (T.kind === 'mage' && coachTaught('mage') && go('elements')) return;
       if (T.kind === 'duelist' && T.bare && go('unmask')) return;
       if (T.kind === 'archer' && coachTaught('archer') && go('study')) return;
       if (['hero'].concat(partyOf()).some(k => typeof artsChoice === 'function' && artsChoice(k)) && go('arts')) return;
       if (won >= 1 && go('speed')) return;
-      if (won >= 2 && go('dodge')) return;
       return;
     }
     if (App.auto && F.phase === 'gap') { const k = this.owed(F); if (k) this.tryF(F, k); }
@@ -483,6 +495,7 @@ const Coach = {
   // the note: who teaches it, the lesson's name, and G to open it; it slides in, a bar runs down, and it slides away
   drawTip() {
     if (!this.tip) return;
+    if (typeof LevelShow !== 'undefined' && LevelShow.on) { this.tip.t0 = App.wall; return; }          // (2026-12-23) it lay over the new level's numbers
     const k0 = App.wall - this.tip.t0;
     if (k0 >= TIP_LIFE) { this.tip = null; return; }
     if (typeof Glossary !== 'undefined' && Glossary.open) return;
@@ -519,8 +532,10 @@ const Coach = {
     let x, y;
     if (R) {
       const cx = R[0] + R[2] / 2, cy = R[1] + R[3] / 2;
-      if (R[2] > AW * 0.55) { x = AW / 2 - w / 2; y = cy > AH / 2 ? R[1] - h - 22 : R[1] + R[3] + 12; }
-      else { x = cx > AW / 2 ? R[0] - w - 18 : R[0] + R[2] + 18; y = cy - h / 2; }
+      // (2026-12-23) a window with no room for the card on either side (a boss's bar) takes it under or over: PLATES was drawn across the very squares it was about
+      const fitL = R[0] - w - 18 >= 6, fitR = R[0] + R[2] + 18 + w <= AW - 6;
+      if (R[2] > AW * 0.55 || !(fitL || fitR)) { x = (R[2] > AW * 0.55 ? AW / 2 : cx) - w / 2; y = cy > AH / 2 ? R[1] - h - 22 : R[1] + R[3] + 12; }
+      else { x = (cx > AW / 2 ? fitL : !fitR) ? R[0] - w - 18 : R[0] + R[2] + 18; y = cy - h / 2; }
       x = Math.round(clamp(x, 6, AW - w - 6)); y = Math.round(clamp(y, 30, AH - h - 22));
     } else if (lv) { x = 6; y = 60; }
     else { x = AW / 2 - w / 2 + 10; y = P.pic ? 88 : 112; }

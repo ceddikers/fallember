@@ -63,7 +63,7 @@ Object.assign(MOVES, {
   },
 });
 const twsIs = u => !!u && u.kind === 'twostayed', twsLive = F => { const L = F && F.twsL; return L && F.units.includes(L[0]) && F.units.includes(L[1]) && !L[0].down && !L[1].down && F.units.some(u => twsIs(u) && !u.down) ? L : null; };
-KITS.twostayed = { name: 'The Two Who Stayed', art: 'twostayed', elite: true, hp: 2900, stats: { str: 67, mag: 72, def: 19, res: 22, spd: 29 }, stagger: 60, weak: ['dark'], resist: ['fire', 'light'],
+KITS.twostayed = { name: 'The Two Who Stayed', art: 'twostayed', elite: true, hp: 2900, stats: { str: 67, mag: 72, def: 19, res: 22, spd: 29 }, stagger: 60, weak: ['frost'], resist: ['fire', 'light'],
   wound: true, moves: ['twsHand', 'twsBack', 'twsStep', 'twsYours', 'twsCatch', 'twsWait', 'twsDance'],
   ai: (F, u) => {
     const m = u.mem, row = F.living('hero').length > 1; if (u.hp < u.hpMax * 0.5 && row && !(m.dance > 0)) { m.dance = 5; return (m.last = 'twsDance'); } if (m.dance > 0) m.dance--;

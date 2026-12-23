@@ -188,7 +188,7 @@ function ouAi(F, u) {
   m.g = g; const L = [['ouPass', 1.2], ['ouRear', 1], ['ouHeels', 1]]; if (H > 1) L.push(['ouRing', H > 2 ? 2 : 1]); if (m.rode) L.push(['ouRope', 1.8]);
   const P = L.filter(q => q[0] !== m.last); let r = F.rng() * P.reduce((s, q) => s + q[1], 0); for (const q of P) { r -= q[1]; if (r < 0) return go(q[0]); } return go(P[0][0]);
 }
-KITS.outrider = { pickY: 70, topBar: true, name: 'The Outrider', art: 'outrider', bossy: true, hp: 18000, stats: { str: 112, mag: 10, def: 16, res: 14, spd: 36, eva: 0 }, stagger: 55, weak: [], resist: [], immune: ['sleep', 'frozen', 'confused', 'doom'],
+KITS.outrider = { pickY: 70, topBar: true, name: 'The Outrider', art: 'outrider', bossy: true, hp: 28000, stats: { str: 134, mag: 12, def: 16, res: 14, spd: 50, eva: 0 }, stagger: 55, weak: [], resist: [], immune: ['sleep', 'frozen', 'confused', 'doom'],
   moves: ['ouPass', 'ouRear', 'ouRing', 'ouHeels', 'ouRest', 'ouDraw', 'ouVault', 'ouWhistle', 'ouRope', 'ouLong'], ai: ouAi,
   onLand(F, a, b, r) {
     if (b.def.late && r.g !== 'clean' && !(b.key === 'dodge' && r.inTime) && !a.target.down) a.ouLate = fightPush(F, a.target, OU_LATE);
@@ -257,7 +257,7 @@ const OU_ST = ['ouWalk', 'ouCanter', 'ouGallop'];
 for (const g of [
   { id: 'ouWalk', name: 'Walk', icon: 'ouWalk', short: 'The horse speeds up on each of her turns. The faster it goes, the harder she hits.', full: 'The horse goes from a Walk to a Canter to a Gallop, one step on each of her turns. Her attacks hit harder at each step, and the lance pass hits more times. Hit the horse to slow it down. Out of Wind, it drops back to a Walk.' },
   { id: 'ouCanter', name: 'Canter', icon: 'ouCanter', short: 'She hits 20% harder. On her next turn the horse gallops.', full: 'Her attacks hit 20% harder, and the horse kicks as she rides past. On her next turn it gets up to a Gallop, unless it runs out of Wind first.' },
-  { id: 'ouGallop', name: 'Gallop', icon: 'ouGallop', short: 'She hits 45% harder. Blades do half damage to her. Arrows and spells do full damage.', full: 'Her attacks hit 45% harder and the lance pass hits three times. Blades do half damage to her. Arrows, spells and any hit on the horse do full damage. Block the lance CLEAN and the horse loses a lot of Wind.' },
+  { id: 'ouGallop', name: 'Gallop', icon: 'ouGallop', short: 'She hits 45% harder. Blades do half damage to her. Arrows and spells do full damage.', full: 'Her attacks hit 45% harder and the lance pass hits three times. Blades do half damage to her. Arrows, spells and any hit on the horse do full damage. Block the lance CLEAN and it knocks her off the horse.' },
   { id: 'ouWindless', name: 'Out of Wind', icon: 'ouWindless', short: 'She takes 60% more damage and her stagger bar fills twice as fast. She spends her next turn letting the horse rest.', full: 'The horse has nothing left. Until she has let it rest for a turn, she takes 60% more damage and her stagger bar fills twice as fast. Then it starts again at a Walk, with more Wind than before.' },
   { id: 'ouWindBar', name: 'Wind', icon: 'ouWindBar', short: 'The horse can\'t be beaten, only tired out. At half it slows down. Empty this bar and it stops.', full: 'Hitting the horse doesn\'t hurt her. It wears down its Wind. At half it slows down one step. With no Wind left it drops to a Walk and she loses her next turn. It has more Wind each time it recovers.' },
 ]) if (typeof GLOSSARY !== 'undefined') { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }

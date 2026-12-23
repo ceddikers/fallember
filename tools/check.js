@@ -13,6 +13,26 @@
 // It loads core.js, engine.js, moves.js, items.js, gear.js and glossary.js (v0.31.2: so a typo there fails here): none of them touches the page.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const root = path.join(__dirname, '..'), N = +process.argv[2] || 60;
+// (2026-12-23) The parts run side by side, one process each, and print in the old order: the same checks in a third of the time.
+// CHECK_PART=fights runs one on its own (data, fights, gear, auto, party, lessons, catch).
+const PARTS = { data: 1, fights: 3, gear: 2, auto: 3, party: 2, lessons: 2, catch: 1 }, [PART, SHARD] = (process.env.CHECK_PART || '').split(':');          // (part: how many processes share its rows)
+if (!PART) {
+  const { spawn } = require('child_process'), jobs = [];
+  for (const p in PARTS) for (let k = 0; k < PARTS[p]; k++) jobs.push({ p, k });
+  // the long ones first, eight at a time at most
+  const LONG = ['auto', 'fights', 'gear', 'party', 'lessons', 'data', 'catch'], queue = jobs.slice().sort((a, b) => LONG.indexOf(a.p) - LONG.indexOf(b.p));
+  const run = J => new Promise(ok => { let o = ''; const c = spawn(process.execPath, [__filename, String(N)], { env: Object.assign({}, process.env, { CHECK_PART: J.p + ':' + J.k }) });
+    c.stdout.on('data', d => o += d); c.stderr.on('data', d => o += d); c.on('close', code => { J.o = o.replace(/\s+$/, '').split('\n'); J.code = code; ok(); }); });
+  const lane = async () => { while (queue.length) await run(queue.shift()); };
+  Promise.all(Array.from({ length: 8 }, lane)).then(() => {
+    let bad = 0;
+    for (const p in PARTS) { const S = jobs.filter(J => J.p === p), L = Math.max(...S.map(J => J.o.length));
+      for (const J of S) if (J.code) { process.exitCode = 1; console.log('PART ' + p + ':' + J.k + ' FAILED (' + J.code + ')\n' + J.o.join('\n')); }
+      for (let i = 0; i < L; i++) { const r = S.map(J => J.o[i]).filter(x => x != null && x !== '@skip'), b = r.length && /^@bad (\d+)/.exec(r[0]); if (b) { for (const x of r) bad += +x.slice(5); } else if (r.length) console.log(r[0]); } }
+    console.log('\npresses judged differently from what the bot meant: ' + bad); if (bad) process.exitCode = 1; });
+  return;
+}
+if (PART === 'catch') { console.log('\nSecret boss, the last hit:'); process.exit(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'catchcheck.js')], { stdio: 'inherit' }).status ? 1 : 0); }
 const ctx = { console, Math };
 vm.createContext(ctx);
 for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', ...fs.readdirSync(path.join(root, 'js', 'foes')).filter(n => n.endsWith('-moves.js')).map(n => 'foes/' + n.slice(0, -3)), 'party-moves', 'arts', 'items', 'gear', 'weapons', 'levels', 'upgrades', 'plus/hero', 'plus/mage', 'plus/duelist', 'plus/archer', 'plus/archer-lore', 'plus/healer', 'lessons', 'glossary', 'auto', 'foetells']) vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8').replace(/^const /gm, 'var ').replace(/^let /gm, 'var '), ctx);
@@ -21,14 +41,18 @@ for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', ...fs.readdirSyn
   const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(js|html)$/.test(e.name) && p !== __filename) fs.readFileSync(p, 'utf8').split('\n').forEach((l, i) => { if (OLD.test(l)) hits.push(path.relative(root, p) + ':' + (i + 1)); }); } };
   walk(path.join(root, 'js')); walk(path.join(root, 'tools'));
   if (hits.length) { console.log("ASH'S OLD DRAWING is named again (use ART.heroGC): " + hits.join(', ')); process.exit(1); } }
-ctx.N = N;
+ctx.N = N; ctx.PART = PART; ctx.SHARD = +SHARD || 0; ctx.SHARDS = PARTS[PART];
 vm.runInContext(`
-var out = [];
+var out = [], part = 'data', kept = [];          // part: whose turn it is; only the asked part's loops run and only its lines are kept
+const on = p => { if (part === PART) kept.push(...out); out.length = 0; part = p; N = p === PART ? ALLN : 0; row = 0; }, ALLN = N; on('data');
+var row = 0; const notMine = () => { const no = row++ % SHARDS !== SHARD; if (no) out.push('@skip'); return no; };
 for (const id in MOVES) { const b = checkMove(id); if (b.length) out.push('MOVE ' + id + ': ' + b.join('; ')); }
 out.push('moves checked: ' + Object.keys(MOVES).length);
 // (2026-12-10) every move an enemy uses has its line of words (js/foetells.js); old kits (...Old) are left out
 { const PARTY = ['hero', 'mage', 'duelist', 'archer', 'healer'], miss = new Set(), extra = [];
   for (const k in KITS) if (!PARTY.includes(k) && !/Old$/.test(k) && k !== 'puppet') for (const id of [].concat(KITS[k].moves || [])) if (typeof id === 'string' && MOVES[id] && !FOE_TELLS[id]) miss.add(id);
+  if (typeof FOE_LEARN !== 'undefined') for (const k in FOE_LEARN) for (const act in FOE_LEARN[k]) for (const id of FOE_LEARN[k][act].moves || []) if (!FOE_TELLS[id]) miss.add(id);          // (2026-12-23: the ones it learns later were never looked at)
+  if (typeof FP_IDS !== 'undefined') for (const id of FP_IDS) if (!FOE_TELLS[id]) miss.add(id);
   for (const id in FOE_TELLS) if (!MOVES[id]) extra.push(id);
   if (miss.size) out.push('FOE TELLS missing: ' + [...miss].join(', '));
   if (extra.length) out.push('FOE TELLS for no move: ' + extra.join(', ')); }
@@ -66,9 +90,11 @@ for (const crit of [5, 15, 30, 45]) {
 }
 
 // ---- bot fights
+on('fights');
 out.push('', 'BOT FIGHTS (' + N + ' each)');
 let bad = 0;
 for (const fight of ['golem', 'tuskers', 'pack', 'shellDuo']) for (const skill of [0.3, 0.6, 0.9]) {          // (shellDuo: the shell beast against the hero and the mage)
+  if (notMine()) continue;
   let won = 0, mm = 0, T = 0, hp = 0, turns = 0, skills = 0, crits = 0, blows = 0, list = [];
   for (let s = 1; s <= N; s++) {
     const r = botRun(FIGHTS[fight], { seed: s, skill, windows: 'normal' });
@@ -81,6 +107,7 @@ for (const fight of ['golem', 'tuskers', 'pack', 'shellDuo']) for (const skill o
   out.push('  ' + fight + ' at ' + pct(skill) + ' clean: won ' + won + '/' + N + ', ' + (T / N).toFixed(1) + ' s, health left ' + Math.round(hp / Math.max(1, won)) + ', turns ' + (turns / N).toFixed(1) + ', skills ' + (skills / N).toFixed(1) + ', crits ' + (crits / N).toFixed(1) + ', judged differently ' + mm + (list.length ? ' ' + JSON.stringify(list) : ''));
 }
 // ---- drops: 100000 kills of each
+on('data');
 out.push('', 'DROPS (share of kills that give at least one; 100000 kills each)');
 for (const [label, kind, node, o, untouched] of [['Tusker', 'tusker', 'fight', {}, false], ['Tusker, felled while broken', 'tusker', 'fight', { fellBroken: true }, false], ['Tusker, 2 counters', 'tusker', 'fight', { countered: 2 }, false], ['Tusker, untouched fight', 'tusker', 'fight', {}, true],
   ['Golem (elite)', 'golem', 'elite', {}, false], ['Golem, broken and untouched', 'golem', 'elite', { fellBroken: true }, true], ['Boss', 'golem', 'boss', {}, false]]) {
@@ -121,10 +148,12 @@ out.push('  recipes and effects that name something missing: ' + gearBad);
   let need = 0; for (let l = 1; l < LV_MAX; l++) need += lvNeed(l);
   out.push('  weapons: ' + kinds.map(k => k + ' ' + n[k]).join(', ') + '  ·  levels: ' + LV_MAX + ', ' + need + ' experience in all (a run is about ' + (6 * LV_XP.normal * 2 + LV_XP.elite + LV_XP.boss) + ')');
 }
+on('gear');
 const SETS = [['no gear', []], ['common set', [['hideEdge', 0], ['boarhideCoat', 0], ['tuskToken', 0]]], ['rare set', [['tuskblade', 0], ['bastionCoat', 0], ['duskCharm', 0]]],
   ['epic set at +5', [['runebreaker', 5], ['runeboundMail', 5], ['emberLocket', 5]]], ['the best, at +5', [['emberfall', 5], ['mirrorMail', 5], ['gamblersDie', 5]]]];
 out.push('', 'BOT FIGHTS IN GEAR (the golem, ' + N + ' each: won, seconds, health left of the maximum)');
 for (const [label, set] of SETS) {
+  if (notMine()) continue;
   const Hw = heroWith(set.map(e => ({ id: e[0], lv: e[1] }))), def = Object.assign({}, FIGHTS.golem, { heroes: [Object.assign({}, FIGHTS.golem.heroes[0], { hpMax: Hw.hp, stats: Hw.st })] });
   const cells = [];
   for (const skill of [0.3, 0.6, 0.9]) {
@@ -138,11 +167,13 @@ for (const [label, set] of SETS) {
 
 // ---- auto-battle (v0.33.0): the AI must value every move of every kit (a number, never NaN) and win with the whole
 // party at middling timing. When a move is added it must be taught to js/auto.js (memory: auto-battle-ai).
+on('auto');
 out.push('', 'AUTO-BATTLE (the whole party, ' + Math.min(N, 12) + ' each at 60% timing: won, seconds)');
 {
   let nan = 0;
   const orig = autoOptions, NA = Math.min(N, 12);
   for (const fight of ['golem', 'pack', 'shell']) {
+    if (notMine()) continue;
     const def = withParty(FIGHTS[fight], ['mage', 'duelist', 'archer', 'healer'].map(kind => ({ kind })));
     let won = 0, T = 0;
     for (let s = 1; s <= NA; s++) {
@@ -159,6 +190,7 @@ out.push('', 'AUTO-BATTLE (the whole party, ' + Math.min(N, 12) + ' each at 60% 
   if (nan) { bad++; out.push('AUTO: ' + nan + ' choices valued as not a number'); }
 }
 
+on('data');
 // ---- trading up (v0.11.0): three of a part for one of its monster's next grade, never into the rarest
 out.push('', 'TRADING UP: ' + TRADE_N + ' for 1');
 for (const id in ITEMS) {
@@ -181,8 +213,10 @@ for (const kind of ['tusker', 'duskwing', 'golem']) {
   out.push('    it hits her: ' + K.moves.map(id => MOVES[id].name + ' ' + MOVES[id].blows.map(b => { const d = fightDamage(E, Mg, b, MOVES[id], 1); return d + ' (' + pct(d / Mg.hp) + ')'; }).join(' + ')).join(',  '));
 }
 out.push('  Tidemend, every key clean: ' + Math.round(1.8 * Mg.st.mag * DMG_K) + ' (' + pct(1.8 * Mg.st.mag * DMG_K / H.hp) + ' of his health)');
+on('party');
 out.push('', 'PARTY BOT FIGHTS (the hero and the mage; enemies x' + PARTY_HP + ' health, x' + PARTY_STR + ' strength; ' + N + ' each)');
 for (const fight of ['golem', 'tuskers', 'pack']) for (const skill of [0.3, 0.6, 0.9]) for (const blind of [false]) {
+  if (notMine()) continue;
   let won = 0, mm = 0, T = 0, hp = [0, 0], turns = 0, spells = 0, heals = 0, list = [];
   const def = withParty(FIGHTS[fight], [{ kind: 'mage' }]);
   for (let s = 1; s <= N; s++) {
@@ -199,12 +233,14 @@ const dp = s => botRun(withParty(FIGHTS.pack, [{ kind: 'mage' }]), { seed: s, sk
 out.push('party replay digests equal: ' + (dp(5) === dp(5)) + ', differ by seed: ' + (dp(5) !== dp(6)));
 
 const d = s => botRun(FIGHTS.pack, { seed: s, skill: 0.6 }).F.digest;
-out.push('', 'presses judged differently from what the bot meant: ' + bad, 'replay digests equal: ' + (d(5) === d(5)) + ', differ by seed: ' + (d(5) !== d(6)));
+out.push('', 'replay digests equal: ' + (d(5) === d(5)) + ', differ by seed: ' + (d(5) !== d(6)));
 
 // ---- the master's lessons (v0.20.0, js/lessons.js; v0.20.1 in courses): the bot plays each course through,
 // reading each line at once. Per lesson: passed (P) or let go after three tries (G), and the tries it took.
+on('lessons');
 out.push('', 'LESSONS (bot, each line read at once)');
 for (const c of LESSON_COURSES) for (const skill of [0.3, 0.6, 0.9]) {
+  if (notMine()) continue;
   const pass = c.lessons.map(() => [0, 0, 0]);
   let ended = 0, T = 0, clean = 0;
   for (let s = 1; s <= N; s++) {
@@ -223,7 +259,6 @@ for (const c of LESSON_COURSES) for (const skill of [0.3, 0.6, 0.9]) {
   }
   out.push('  ' + c.id + ' at ' + pct(skill) + ': ended ' + ended + '/' + N + ', rewarded ' + clean + ', ' + (T / N).toFixed(0) + ' s  ·  ' + c.lessons.map((id, k) => id + ' P' + pass[k][0] + ' G' + pass[k][1] + ' tries ' + (pass[k][2] / N).toFixed(1)).join(', '));
 }
+out.push('@bad ' + bad); on('end');
 `, ctx);
-console.log(ctx.out.join('\n'));
-// (plan 51) the secret boss catches whatever lands the last hit: every move, new ones too
-console.log('\nSecret boss, the last hit:'); if (require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'catchcheck.js')], { stdio: 'inherit' }).status) process.exitCode = 1;
+console.log(ctx.kept.join('\n'));

@@ -29,8 +29,8 @@
   ENCOUNTERS.late.push(
     { name: 'Rockjaw and Tusker', kinds: ['rockjaw', 'tusker'] },
     { name: 'Two Shellbacks and a Duskwing', kinds: ['shellback', 'shellback', 'duskwing'] },
-    { name: 'Rockjaw and two Shellbacks', kinds: ['rockjaw', 'shellback', 'shellback'] },
-    { name: 'The Quarry', kinds: ['sackhead', 'quarryox'] },
+    { name: 'Rockjaw and two Shellbacks', kinds: ['rockjaw', 'shellback', 'shellback'], scale: { hp: 0.8, str: 1 } },
+    { name: 'The Quarry', kinds: ['sackhead', 'quarryox'], scale: { hp: 0.85, str: 1 } },
     { name: 'Quarry Ox and Shellback', kinds: ['shellback', 'quarryox'] },
     { name: 'Sackhead and Tusker', kinds: ['sackhead', 'tusker'] },
     { name: 'Millstone Man and Duskwing', kinds: ['miller', 'duskwing'] },
@@ -48,7 +48,7 @@
     { name: 'Hush Owl and Fogfang', kinds: ['fogfang', 'hushowl'] }, // (plan 46)
     { name: 'Eel-Netter and Fogfang', kinds: ['fogfang', 'netter'] },
     { name: 'The Sawyers', kinds: ['sawyers'] },
-    { name: 'A Mire Stalker', kinds: ['stalker'] },
+    { name: 'A Mire Stalker', kinds: ['stalker'], scale: { hp: 1.76, str: 1.1 } },
   ]);
   A2.late = ok([
     { name: 'Mire Stalker and two Fogfangs', kinds: ['stalker', 'fogfang', 'fogfang'] },
@@ -69,7 +69,7 @@
     { name: 'Two Lantern Moths', kinds: ['moth', 'moth'] },
     { name: 'The Keg Runner', kinds: ['kegrunner'] }, // (plan 46)
     { name: 'The Swarm', kinds: ['swarm'] },
-    { name: 'The Lamplighter and a Lantern Moth', kinds: ['moth', 'lamplighter'] },
+    { name: 'The Lamplighter and a Lantern Moth', kinds: ['moth', 'lamplighter'], scale: { hp: 0.83, str: 1.1 } },
   ]);
   A3.late = ok([
     { name: 'Lantern Moth and two Mine Crawlers', kinds: ['moth', 'crawler', 'crawler'] },
@@ -79,7 +79,7 @@
     { name: 'The Keg Runner and a Mine Crawler', kinds: ['crawler', 'kegrunner'] },
     { name: 'The Swarm and a Lantern Moth', kinds: ['swarm', 'moth'] },
     { name: 'The Lamplighter and a Rockjaw', kinds: ['rockjaw', 'lamplighter'] },
-    { name: 'The Lamplighter and the Swarm', kinds: ['swarm', 'lamplighter'], scale: { hp: 0.95, str: 1 } },
+    { name: 'The Lamplighter and the Swarm', kinds: ['swarm', 'lamplighter'], scale: { hp: 0.76, str: 1 } },
   ]);
   // plan 16, Thing on the Roof: the act-3 elite in Hollowdeep (replaces the 'two Golems' stand-in, as the Stag did in act 2)
   if (has('roof')) { A3.elite = [{ name: 'Elite: The Thing on the Roof', kinds: ['roof'] }]; if (typeof ELITE_KIND !== 'undefined') ELITE_KIND.roof = true; }          // (v0.56.0: it gave a normal fight's experience)

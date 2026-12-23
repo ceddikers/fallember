@@ -98,7 +98,7 @@ const Music = {
       if (bs.down || m.st === 3 || on === 'blkWake' || on === 'blkAnswer') return 'boss-blacksun-2';
       return m.dead ? 'boss-blacksun-dead' : m.st === 2 || on === 'blkSky' ? 'boss-blacksun-sky' : 'boss-blacksun';
     }
-    if (App.runKind === 'boss' && !has('hunter')) return this.turned(F) ? 'boss-2' : 'boss';          // (v0.66.0: the hunter's nest plays her theme)
+    if ((App.runKind || App.yardKind) === 'boss' && !has('hunter')) return this.turned(F) ? 'boss-2' : 'boss';          // (v0.66.0: the hunter's nest plays her theme)
     // (v0.53.x) the Hunter dropping into a fight takes it over: "Wings at Dusk", "Into the Storm" from her half health
     const hu = has('hunter');
     if (hu) return hu.down || hu.hp <= hu.hpMax / 2 ? 'boss-duskwing-2' : 'boss-duskwing';
@@ -114,11 +114,11 @@ const Music = {
     // (v0.53.x) the acts' places colour their fights: the Abbey's bells (the Bell Wardens), the mine, the mist
     const field = typeof Stage !== 'undefined' ? Stage.field : null;
     if (field === 'abbey') return 'bells';
-    if (App.runKind === 'elite') return 'elite';
-    if (area2 && Run.s.act === 4 && App.runKind !== 'boss') return 'fight-ash';          // (plan 25) the Ash Flats' fights, "Ash on the Wind"
-    if (typeof Run !== 'undefined' && Run.s && Run.s.act === 7 && App.runKind !== 'boss') return 'fight-climb';          // (plan 54) the last climb, "Thin Air"
-    if (typeof Run !== 'undefined' && Run.s && Run.s.act === 8 && App.runKind !== 'boss') return 'fight-edge';          // (plan 54) the torn edge, "Hold On to Something"
-    if (typeof Run !== 'undefined' && Run.s && Run.s.act === 9 && App.runKind !== 'boss') return 'fight-wound';          // (plan 54) inside the wound, "Nobody's Talking"
+    if ((App.runKind || App.yardKind) === 'elite') return 'elite';
+    if (area2 && Run.s.act === 4 && (App.runKind || App.yardKind) !== 'boss') return 'fight-ash';          // (plan 25) the Ash Flats' fights, "Ash on the Wind"
+    if (typeof Run !== 'undefined' && Run.s && Run.s.act === 7 && (App.runKind || App.yardKind) !== 'boss') return 'fight-climb';          // (plan 54) the last climb, "Thin Air"
+    if (typeof Run !== 'undefined' && Run.s && Run.s.act === 8 && (App.runKind || App.yardKind) !== 'boss') return 'fight-edge';          // (plan 54) the torn edge, "Hold On to Something"
+    if (typeof Run !== 'undefined' && Run.s && Run.s.act === 9 && (App.runKind || App.yardKind) !== 'boss') return 'fight-wound';          // (plan 54) inside the wound, "Nobody's Talking"
     if (field === 'mine') return 'fight-deep';
     if (field === 'mistpine' || field === 'mere') return 'fight-mist';
     return 'fight';

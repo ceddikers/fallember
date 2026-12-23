@@ -16,7 +16,7 @@ Object.assign(MOVES, {
   blazingRush: {
     name: 'Blazing Rush', who: 'hero', reach: 58, cost: 2, delay: 1, kind: 'press', el: 'fire', noCut: true,
     hint: 'Deals heavy damage to one enemy in 3 hits.',
-    note: 'A clean last hit Burns the enemy.',
+    note: 'If no press is missed, a clean last hit Burns the enemy.',
     dashAt: 0.36,
     lead: [[0.14, 'brCoil', 0.12]],
     blows: [
@@ -38,9 +38,9 @@ Object.assign(MOVES, {
   // for every cut. (noCut: a missed cut lands weak and the spiral goes on.) A clean slam pushes its next turn back.
   phoenixSpiral: {
     name: 'Phoenix Spiral', who: 'hero', reach: 46, cost: 3, delay: 1.4, kind: 'press', el: 'fire', noCut: true,
-    power: 1.05,          // (v0.80.0) closer to Heartfire's damage over time; it stays a little under, since it staggers far more
+    power: 1.25,          // (v0.80.0) closer to Heartfire's damage over time; it stays a little under, since it staggers far more
     hint: 'Deals massive damage to one enemy in 6 hits.',
-    note: "A clean last hit delays the enemy's next turn.",
+    note: "If no press is missed, a clean last hit delays the enemy's next turn.",
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.6, input: 'press', wt: 4, str: 0.52, mag: 0.2, wind: -0.22, sfx: 'windB',

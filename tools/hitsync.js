@@ -8,6 +8,7 @@
 // their names are kept (x), since for some moves (a pillar out of the floor) they are the attack.
 // --group: enemies against three of the party, the party against three enemies (a blow's timing can depend on who it is for).
 // --late=0.06: blocks come that many seconds after the landing.
+// --rhythm=1,0.3: from hit 1 on (the first is 0) an enemy's hits come 0.3 s later (js/foerhythm.js), to see whether its motion follows.
 // --nopress: nobody blocks, to see what is on screen when the damage of a blow let through comes (enemies only).
 // --shots=id.0,id.3: a strip of pictures of each of those blows (frames -6 -3 -1 0 1 3 7 from the landing), in OUT_shots/ (--wide: more of the stage).
 // Per blow: s[] the gap to the attacker's body and weapon, f[] to its effects, os[] of[] how many pixels overlap, frame -18..+8
@@ -109,10 +110,11 @@ function install(group, only, nopress, shots) {
 }
 
 const LATE = +(process.argv.find(a => a.startsWith('--late=')) || '').slice(7) || 0;
+const RHY = (process.argv.find(a => a.startsWith('--rhythm=')) || '').slice(9).split(',').map(Number).length === 2 ? process.argv.find(a => a.startsWith('--rhythm=')).slice(9).split(',').map(Number) : null;
 function run(query, group, only, nopress, shots) { return new Promise((ok, no) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hitsync-')), page = path.join(dir, 'page.html');
   const src = fs.readFileSync(path.join(ROOT, 'tools/film.html'), 'utf8')
-    .replace("document.title = 'Film done';", '').replace('<head>', '<head><base href="' + url.pathToFileURL(path.join(ROOT, 'tools')) + '/"><script>window.onerror=m=>document.title=m</script>')
+    .replace("document.title = 'Film done';", '').replace('<head>', '<head><base href="' + url.pathToFileURL(path.join(ROOT, 'tools')) + '/"><script>window.onerror=m=>document.title=m' + (RHY ? ';window.RHYTHM_TEST={i:' + RHY[0] + ',d:' + RHY[1] + '}' : '') + '</script>')
     .replace('new URLSearchParams(location.search)', 'new URLSearchParams(' + JSON.stringify(query) + ')')
     .replace('for (const T of times) {', `(${install})(${group}, ${JSON.stringify(only)}, ${nopress}, ${JSON.stringify(shots)});
       const report = (${auditContacts})(${LATE}, []);

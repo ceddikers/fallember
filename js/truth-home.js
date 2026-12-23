@@ -9,7 +9,7 @@
 const HOME_COUNT = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 // how often she has carried him home, as she'd say it
 function homeFalls() {
-  const n = typeof Bank !== 'undefined' ? Math.max(0, (Bank.runs || 0) - (Bank.wins || 0)) : 0;
+  const n = typeof Bank !== 'undefined' ? Bank.falls() : 0;
   return n === 0 ? 'He hasn\'t needed it yet.' : n === 1 ? 'I did. Once, so far.' : n === 2 ? 'I did. Twice, so far.' : 'I did. ' + inWords(n).replace(/^./, m => m.toUpperCase()) + ' times, so far.';
 }
 function homeLines(has) {

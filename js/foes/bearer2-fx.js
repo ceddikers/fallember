@@ -711,23 +711,30 @@ FX_KINDS.fb2Wall = function (q, e, u, dt) {
   const k = dt < 0.5 ? dt / 0.5 * 0.4 : u > 0.75 ? 0.4 + (u - 0.75) / 0.25 * 0.6 : 0.4;
   efSmoke(q, e, e.x, e.y, 25, 66, k, dt, ['#ffffff', '#e4e2de', '#b4b0b0', '#7c7c88'], e.seed, { n: 6 });
 };
+// a long splinter of ice lit gold: point at (x, y), the rest of it back along `an` (radians); one face in the light, one in its own shade, a bright
+// ridge between them. far: further off, dimmer
+function fb2Splint(q, x, y, an, L, w, far) {
+  const c = Math.cos(an), s = Math.sin(an), C = far ? ['#c89048', '#8a5a2c', '#5a3820'] : ['#fff4d0', '#ffc860', '#b0601c'];
+  for (let i = 0; i < L; i++) { const h = Math.min(i * 0.42, (L - i) * 0.7, w / 2); for (let j = -Math.ceil(h); j <= Math.ceil(h); j++) { if (Math.abs(j) > h + 0.4) continue; fxPx(q, Math.round(x - c * i - s * j), Math.round(y - s * i + c * j), i < 3 && !far ? '#ffffff' : j === 0 ? C[0] : j < 0 ? C[1] : C[2]); } }
+}
 // a shard of the ceiling lit gold, falling (Thaw): it glints a moment before it lands
 FX_KINDS.fb2Gold = function (q, e, u, dt) {
   // (2026-12-10) aimed at whoever its blow strikes now: if the one it fell toward went down first, it turns to the next
   if (e.b && e.b.tgt && dt <= e.hit - e.t0 + 0.02) { const tv = fb2Tv(View, e.b.tgt); e.x1 = tv.x + (e.jx || 0); e.y1 = tv.y - 26; }
   const fall = e.hit - e.t0;
   if (dt < fall) {
-    const r = dt / fall, x = lerp(e.x0, e.x1, r), y = lerp(e.y0, e.y1, r * r), L = 20;
+    const r = dt / fall, x = lerp(e.x0, e.x1, r), y = lerp(e.y0, e.y1, r * r), L = 38;
     const ang = Math.atan2(e.y1 - e.y0, e.x1 - e.x0), c = Math.cos(ang), s = Math.sin(ang);
     // the streak it leaves in the water, then the shard itself: a long gold-lit blade of ice, point first
     for (let i = 0; i < 26; i++) if (i % 3 !== 2) fxPx(q, Math.round(x - c * (L + i * 2)), Math.round(y - s * (L + i * 2)), i < 10 ? '#ffc060' : '#c08040');
-    for (let i = 0; i < L; i++) { const w = Math.min(i / 3, (L - i) / 4, 3); for (let j = -Math.floor(w); j <= Math.floor(w); j++) fxPx(q, Math.round(x - c * i - s * j), Math.round(y - s * i + c * j), i < 3 ? '#ffffff' : j === -Math.floor(w) ? '#fff4d0' : j === Math.floor(w) ? '#b0601c' : '#ffc860'); }
+    fb2Splint(q, x, y, ang, L, 6, 0);
     // the glint, 0.3 s before it lands
     if (dt > fall - 0.32 && dt < fall - 0.2) { for (let k = -8; k <= 8; k++) { fxPx(q, Math.round(x) + k, Math.round(y), '#ffffff'); fxPx(q, Math.round(x), Math.round(y) + k, '#ffffff'); } }
     return;
   }
   const a = dt - fall;
-  for (let i = 0; i < 8; i++) { const vx = (hash2(i, 1, e.seed) - 0.5) * 90, vy = -30 - 60 * hash2(i, 2, e.seed), x = e.x1 + vx * a, y = e.y1 + vy * a + 280 * a * a; if (a < 0.4) fxPx(q, Math.round(x), Math.round(y), i % 2 ? '#ffd080' : '#ffffff'); }
+  // (it breaks on them: its own pieces, turning over as they go)
+  if (a < 0.6) for (let i = 0; i < 13; i++) { const z = j => hash2(i, j, e.seed), vx = (z(1) - 0.5) * 210, vy = -40 - 130 * z(2), x = e.x1 + vx * a, y = e.y1 + vy * a + 420 * a * a, l = (5 + 9 * z(3)) * (1 - a / 0.6); if (l > 2) fb2Splint(q, x, y, z(4) * 6 + a * (z(5) - 0.5) * 24, l, 2.4, i % 3 ? 0 : 1); }
 };
 // the ceiling breaking: a gold crack runs along it, then shards all over the screen fall slowly, lit from below (only the
 // aimed ones, fb2Gold, hit anyone)
@@ -742,6 +749,17 @@ FX_KINDS.fb2Rain = function (q, e, u, dt) {
     if (((a * 6 + i) % 3) < 0.25) fxPx(q, Math.round(x) - 1, Math.round(y), '#ffffff');
   }
 };
+// (2026-12-23: "a thousand shards" was nine drops and some dust) and the big pieces of it, all over the road behind the party and in front of them, coming
+// down the whole time: each breaks where it lands
+FX_KINDS.fb2Slabs = function (q, e, u, dt) {
+  for (let i = 0; i < e.n; i++) {
+    const h = j => hash2(i, j, e.seed), st = 0.15 + (i + h(1)) / e.n * (e.life - 1.3), a = dt - st; if (a < 0) continue;
+    const fy = 236 + 108 * h(2), x = h(3) * AW, far = fy < 262, L = far ? 13 + 7 * h(4) : 20 + 20 * h(4), T = 0.62 + 0.2 * h(5), an = Math.PI / 2 + (h(6) - 0.5) * 0.36, w = L * 0.19;
+    if (a < T) { const y = lerp(FB2_W.ceil - 10, fy, Math.pow(a / T, 1.7)); for (let k = 0; k < L; k += 3) fxPx(q, Math.round(x - Math.cos(an) * (L + k)), Math.round(y - Math.sin(an) * (L + k)), far ? '#7a5030' : '#c08040'); fb2Splint(q, x, y, an, L, w, far ? 1 : 0); continue; }
+    const b = a - T; if (b > 0.55) continue; if (b < 0.08) { q.fillStyle = far ? '#c89048' : '#fff4d0'; q.fillRect(Math.round(x) - 7, Math.round(fy), 15, 1); q.fillRect(Math.round(x) - 3, Math.round(fy) - 1, 7, 1); }
+    for (let k = 0; k < (far ? 4 : 7); k++) { const z = j => hash2(i * 9 + k, j, e.seed + 3), X = x + (z(1) - 0.5) * 150 * b, Y = Math.min(fy, fy - (50 + 80 * z(2)) * b + 380 * b * b), l = (4 + 6 * z(3)) * (1 - b / 0.55); if (l > 1.6) fb2Splint(q, X, Y, z(4) * 6 + b * (z(5) - 0.5) * 22, l, 2, far ? 1 : 0); }
+  }
+}; FX_FLOOR.add('fb2Slabs');
 // a ring of water closing on someone: the cue under the ice (it reaches them as the blow lands)
 const fb2Ring = (x, y, L, lead = 0.9) => {
   for (const [d, r0] of [[0, 70], [0.12, 54]]) Fx.ring({ x, y, t0: L - lead + d, r0, r1: 4, ry: 0.32, life: lead - d, tones: FB2_WATER });
@@ -1073,7 +1091,7 @@ FB2_FX.fgThaw = function (V, a, t, due, dir) {
   const av = fb2Tv(V, a.actor);
   if (due('hold', a.t0 + 0.6)) Sfx.play('fgHeart', a.t0 + 0.6 - t);
   if (due('flare', T.flare)) { Sfx.play('fgEmber', T.flare - t); V.lights.push({ x: av.x - 5, y: a.actor.y - 40, r: 200, col: [255, 180, 90], a: 0.8, t0: T.flare, life: 1.0 }); V.flare = { v: V.of(a.actor), t0: T.flare }; }
-  if (due('shatter', T.shatter)) { Sfx.play('fgShatter', T.shatter - t); V.shake = { t0: T.shatter, amp: 6, len: 0.6 }; Fx.kind('fb2Rain', { t0: T.shatter, life: 4.5, seed: 962 }); V.lights.push({ x: AW / 2, y: FB2_W.ceil, r: 400, col: [255, 190, 110], a: 0.5, t0: T.shatter, life: 0.7 }); }
+  if (due('shatter', T.shatter)) { Sfx.play('fgShatter', T.shatter - t); V.shake = { t0: T.shatter, amp: 6, len: 0.6 }; Fx.kind('fb2Rain', { t0: T.shatter, life: 4.5, seed: 962 }); Fx.kind('fb2Slabs', { t0: T.shatter, life: Math.max(3, T.cross0 - T.shatter + 0.6), n: 130, seed: 971 }); V.lights.push({ x: AW / 2, y: FB2_W.ceil, r: 400, col: [255, 190, 110], a: 0.5, t0: T.shatter, life: 0.7 }); }
   a.blows.forEach((b, i) => {
     const tv = fb2Tv(V, b.tgt);
     if (b.def.fbShard != null) {

@@ -881,7 +881,7 @@ const Street = {
     }
     // the footer: the door he stands at in plain words, and the keys
     const PL = near && typeof PLACES !== 'undefined' ? PLACES.find(q => q.id === near.id) : null;
-    const say = near ? (near.open ? (PL ? near.name + ': ' + PL.text : near.name) : near.name + ': ' + (TOWN_WAITS[near.id] || 'closed for now') + '.') : 'Walk to a door, or click a building to go there.';
+    const say = near ? (near.open ? (typeof TownReady !== 'undefined' && TownReady.says(near.id) ? near.name + ': ' + TownReady.says(near.id) : PL ? near.name + ': ' + PL.text : near.name) : near.name + ': ' + (TOWN_WAITS[near.id] || 'closed for now') + '.') : 'Walk to a door, or click a building to go there.';
     TK.foot(say, [['ARROWS', Settings.townRun === false ? 'walk' : 'run'], ['SHIFT', Settings.townRun === false ? 'run' : 'walk']].concat(near && near.open ? [['SPACE', 'enter']] : [], [['TAB', 'list'], ['ESC', 'options']]));          // (2026-12-10) SPACE only at an open door
     TK.version();
   },

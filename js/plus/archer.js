@@ -587,7 +587,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
     if (alpha <= 0) return;
     let bx = Math.round(top.x), by = Math.round(top.y - 2);
     if (over != null && t - over < 0.3) bx += Math.round(Math.sin((t - over) * 90) * 2 * (1 - (t - over) / 0.3));          // (shakes)
-    const x0 = bx - BAR_A, X = f => Math.round(x0 + f * 2 * BAR_A);
+    const x0 = bx - BAR_A, X = f => Math.round(x0 + f * 2 * BAR_A); cueBox(x0 - 6, bx + BAR_A + 48, by - 16, by + 11);
     UI.g.save(); UI.g.globalAlpha = alpha;
     // the slab, the bed, the track
     uiBox(x0 - 4, by - 6, 2 * BAR_A + 9, 13, '#0a0607');

@@ -54,7 +54,7 @@ Object.assign(MOVES, {
   thdFront: {
     name: 'Storm Front', who: 'drummer', ranged: true, delay: 1.2, thd: 'front', spread: 'row', mix: true, wild: true, plan: (F, a) => thdTrim(F, a, 3),
     lead: [[0.5, 'fWind', 0.5], [0.85, 'fWind', 0], [1.05, 'fSpin', 0.2, 'in'], [1.2, 'fOut', 0.15, 'out']],
-    blows: thdRow(3, 1.5, 0.45, { wt: 5, str: 0.5, lit: true, keys: [[0, 'fOut', 0]] }),
+    blows: thdRow(3, 1.5, 0.45, { wt: 5, str: 0.5, keys: [[0, 'fOut', 0]] }).map((b, i) => Object.assign(b, { lit: i < 2 })),
     tail: [[0.4, 'fOut', 0], [1.0, 'idle', 0.6]], end: 1.05,
   },
   thdUlt: {
@@ -72,7 +72,7 @@ function thdSet(F, u, n, how, by) {
   if (n >= 5 && !u.down) fightEmit(F, 'thdFull', { unit: u });
 }
 
-KITS.drummer = { name: 'The Storm Drummer', art: 'drummer', bossy: true, hp: 10500, stats: { str: 64, mag: 30, def: 16, res: 18, spd: 34, eva: 6 }, stagger: 50, weak: [], resist: [],
+KITS.drummer = { name: 'The Storm Drummer', art: 'drummer', bossy: true, hp: 22000, stats: { str: 106, mag: 50, def: 16, res: 18, spd: 53, eva: 6 }, stagger: 50, weak: [], resist: [],
   immune: ['sleep', 'frozen', 'confused', 'doom'],
   moves: ['thdTap', 'thdClap', 'thdRoll', 'thdDive', 'thdFront', 'thdUlt'],
   ai: (F, u) => {
@@ -98,7 +98,7 @@ if (typeof withParty === 'function') for (const id of ['drummer', 'thd3', 'thd5'
     const r = em0(F, type, data);
     if (type === 'land' && data && data.act) {
       const a = data.act, u = a.actor, b = data.blow;
-      if (thdIs(u) && !u.down && a.id !== 'thdUlt' && b) { if (data.grade === 'clean') thdSet(F, u, (u.thdLit || 0) - 1, 'clean', b.tgt || a.target); else if (b.lit && !data.evaded) thdSet(F, u, (u.thdLit || 0) + 1, 'hit'); }
+      if (thdIs(u) && !u.down && a.id !== 'thdUlt' && b) { if (data.grade === 'clean') thdSet(F, u, (u.thdLit || 0) - 1, 'clean', b.tgt || a.target); else if (b.def.lit && !data.evaded) thdSet(F, u, (u.thdLit || 0) + 1, 'hit'); }
       if (data.broke && thdIs(data.broke)) thdSet(F, data.broke, 0, 'broke');
     }
     return r;
@@ -118,4 +118,4 @@ function thdIcons() {
   if (typeof STATUS_ART === 'undefined' || STATUS_ART.thdLit) return;
   STATUS_ART.thdLit = { pal: { k: '#1a1208', g: '#a0701c', G: '#ffd860', w: '#fff8d8', r: '#a02c34' }, rows: ['..kkk..', '.kGwGk.', 'kGwwwGk', 'kGwGwGk', 'kGGwGGk', '.kGGGk.', '..rrr..'] };
 }
-thdIcons();
+thdIcons(); if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', thdIcons);          // (2026-12-23: the icon table is made after this file; with the drums lit, the health row had nothing to draw and stopped the picture)

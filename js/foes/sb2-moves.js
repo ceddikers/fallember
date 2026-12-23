@@ -36,6 +36,8 @@ const sb2Each = (at, keys, o = {}) => Object.assign({ at, input: 'guard', wt: 6,
 // a row move's beats: one for each of the party standing (nearest first); the rest are dropped
 function sb2Row(F, a) {
   const row = foeRow(F, F.living('hero').filter(q => !q.off), a), each = a.blows.filter(b => b.def.sb2Each);
+  // (2026-12-23) a wave goes one way: it reaches whoever stands nearest first. In the order of the dice it washed over Simon, back to Ash and in again
+  if (a.move.sbTide || a.move.sbDeep) row.sort((p, q) => Math.abs(p.x - a.actor.x) - Math.abs(q.x - a.actor.x));
   a.blows = a.blows.filter(b => !b.def.sb2Each || each.indexOf(b) < row.length);
   let i = 0; for (const b of a.blows) if (b.def.sb2Each) b.tgt = row[i++];
   // (Deepwake's last blow, the shell, comes down on one of them by the dice)

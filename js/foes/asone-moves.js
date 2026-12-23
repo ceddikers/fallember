@@ -153,7 +153,7 @@ function asoAi(F, u) {
   if (w && !m.ult && u.hp <= u.hpMax * ASM.last) { m.ult = m.sky = true; return 'asoAll'; } if (w && !m.sky && u.hp <= u.hpMax * ASM.sky) { m.sky = true; return 'asoNew'; }
   m.n = (m.n || 0) + 1; const T = ASM_TWO[w]; if (A.dn == null && m.n % (w ? 3 : 4) === (w ? 2 : 3)) { m.two = (m.two == null ? -1 : m.two) + 1; return T[m.two % T.length]; } const s = asoNow(u), L = (s ? ASM_HERS : ASM_HIS)[w], k = 'i' + s; m[k] = m[k] == null ? 0 : m[k] + 1; return L[m[k] % L.length];
 }
-KITS.asone = { name: 'The Two as One', art: 'asone', bossy: true, hp: 25000, stats: { str: 130, mag: 119, def: 21, res: 21, spd: 40, eva: 0 }, stagger: 80, weak: [], resist: [], moves: ['asoCut', 'asoPull', 'asoShut', 'asoDrop', 'asoHalf', 'asoOpen', 'asoOrbit', 'asoSwing', 'asoSplit', 'asoBoat', 'asoNew', 'asoAll', 'asoBack'], ai: asoAi };
+KITS.asone = { name: 'The Two as One', art: 'asone', bossy: true, hp: 32500, stats: { str: 143, mag: 131, def: 21, res: 21, spd: 48, eva: 0 }, stagger: 80, weak: [], resist: [], moves: ['asoCut', 'asoPull', 'asoShut', 'asoDrop', 'asoHalf', 'asoOpen', 'asoOrbit', 'asoSwing', 'asoSplit', 'asoBoat', 'asoNew', 'asoAll', 'asoBack'], ai: asoAi };
 FIGHTS.asone = { name: 'The Two as One', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'asone', x: 452, y: FIGHT_Y }] };
 if (typeof withParty === 'function') FIGHTS.asoneAct = withParty(FIGHTS.asone, [{ kind: 'mage' }, { kind: 'duelist' }], [{ kind: 'archer' }, { kind: 'healer' }]);
 

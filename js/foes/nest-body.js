@@ -383,7 +383,7 @@ const NM_POSES = {
 // ---------------------------------------------------------------- the art
 ART.nestMother = {
   rest: 'idle', facing: 'left', floats: false, poses: NM_POSES,
-  hitY: 40, hitX: 12, front: 14, wide: 92, tall: 96, tagUp: 104, face: { x: -46, y: -84, size: 34 }, mass: 3,
+  hitY: 40, hitX: 12, front: 14, wide: 92, tall: 96, tagUp: 104, face: { x: -27, y: -62, size: 34 }, mass: 3,
   stepSfx: 'huBeat', wingStride: NM.stride,
   joints3: nmJ3, draw: nmDraw,
   // the line of whatever she strikes with: the near front foot, from the elbow to the talons

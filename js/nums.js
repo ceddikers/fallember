@@ -266,6 +266,7 @@ function kinWordBurn(g, e, N, bx, by, q, t) {
 }
 
 const Nums = {
+  cueSide: {},          // how far aside of the keys each fighter's stack stands
   // What a number or word of this kind looks like. by: the art name of whoever caused it ('hero' for Ash): its style.
   // h: the room it takes in the stack. life: seconds it stays.
   spec(kind, by) {
@@ -295,23 +296,77 @@ const Nums = {
     }
   },
 
+  // how far each enemy's stack of numbers steps aside (left or right) so that no two lie over each other; eased. Where they lie is
+  // guessed from their size, so that it is right from the first frame
+  SIDE: new Map(),
+  apart(live, t, slot, down) {
+    const G = [], out = {};
+    for (const u of new Set(live.filter(e => e.u.side === 'enemy' && !e.beside).map(e => e.u))) {
+      const B = { u, x: 0, l: 1e6, r: -1e6, a: 1e6, b: -1e6, n: 0 };
+      for (const e of live) if (e.u === u && !e.beside && e.spec) {
+        const s = slot(e), S = e.spec, w = S.kin ? 60 : numArt(e.text, S.style, S.n, { font: S.font, tone: S.tone, cut: S.cut, bold: S.bold }).w + (S.tag ? numArt(S.tag, S.tagStyle || S.style, 1, { font: 'S', tone: S.tagTone }).w : 0), y = s.y + (down[u.id] || 0);
+        B.x = s.x; B.l = Math.min(B.l, s.x - w / 2); B.r = Math.max(B.r, s.x + w / 2); B.a = Math.min(B.a, y - S.n * FONTS[S.font || 'M'].cap); B.b = Math.max(B.b, y + (S.cut ? S.n * 2 : 0));
+      }
+      G.push(B); out[u.id] = 0;
+    }
+    G.sort((p, q) => p.x - q.x || p.a - q.a);
+    for (let k = 0; k < 4; k++) for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) {
+      const p = G[i], q = G[j]; if (Math.min(p.b, q.b) - Math.max(p.a, q.a) <= 1) continue; const over = p.r + out[p.u.id] + 2 - (q.l + out[q.u.id]); if (over > 0) { out[p.u.id] -= over / 2; out[q.u.id] += over / 2; }
+    }
+    // the right edge of the screen holds: what can't go further right pushes the others left
+    for (let i = G.length - 1, wall = AW - 6; i >= 0; i--) { const p = G[i], d = p.r + out[p.u.id] - wall; if (d > 0) out[p.u.id] -= d; if (i && Math.min(p.b, G[i - 1].b) - Math.max(p.a, G[i - 1].a) > 1) wall = p.l + out[p.u.id] - 2; else wall = AW - 6; }
+    for (const p of G) {
+      const id = p.u.id, was = Nums.SIDE.get(p.u), to = clamp(out[id], -70, 70), dt = was ? clamp(t - was.t, 0, 0.2) : 1, x = !was || t - was.t > 0.3 || t < was.t ? to : Math.abs(to - was.x) < 1 ? to : was.x + (to - was.x) * Math.min(1, dt * 16);
+      Nums.SIDE.set(p.u, { x, t }); out[id] = x;
+    }
+    if (Nums.SIDE.size > 40) Nums.SIDE.clear(); return out;
+  },
+
   // Draws every number and word. o.hidden: the names and health over the enemies are put away (a counter
   // or an ultimate has the camera), so the numbers sit lower. o.minY: nothing goes above this line.
   draw(t, o = {}) {
     const g = UI.g, minY = o.minY || 36, live = View.nums.filter(e => t >= e.t0 && t < e.t0 + e.life && View.of(e.u));          // (2026-12-12: not over someone who swapped out on the same frame: Burn at a turn's start, then auto-battle's swap, stopped the drawing)
     // where each one belongs: over its fighter, stacked; a stack that would run off the top is let down
-    const slot = e => {
+    const slot = (e, raw) => {
       const v = View.of(e.u), tg = v.tag ? View.toUI(v.tag.x, v.tag.y) : { x: e.u.x, y: e.u.y - 60 };
       const base = e.u.side === 'hero' || o.hidden ? 3 : 24 + (e.u.broken ? 10 : 0);          // (over the name, and over BROKEN when that is up)
       const lift = e.liftT !== undefined ? lerp(e.liftFrom, e.lift, easeOut((t - e.liftT) / 0.12)) : e.lift;          // (making room is eased, not a jump)
-      return { x: tg.x, y: tg.y - base - lift };
+      const C = !raw && this.cueSide[e.u.id]; return { x: tg.x + (C ? Math.round(C.x) : 0), y: tg.y - base - lift };
     };
-    const down = {};
-    for (const e of live) { const s = slot(e), over = minY - (s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2); if (over > (down[e.u.id] || 0)) down[e.u.id] = over; }
+    const down = {}, topOf = e => slot(e).y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2;
+    // (2026-12-23) out of room at the top, a stack lets go of its oldest number: the whole pile used to come down over the enemy at every third hit of a string, and go back up
+    for (const u of new Set(live.filter(e => e.u.side === 'enemy' && !e.beside).map(e => e.u))) {
+      const L = live.filter(e => e.u === u && !e.beside && t < e.t0 + e.life - 0.1).sort((p, q) => q.lift - p.lift);
+      while (L.length > 1 && topOf(L[0]) < minY && t - L[0].t0 > 0.32) { const e = L.shift(); e.life = t - e.t0 + 0.09; e.going = true; }
+    }
+    for (const e of live) if (!e.going) { const s = slot(e), over = minY - (s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2); if (over > (down[e.u.id] || 0)) down[e.u.id] = over; }
+    // (2026-12-23) an enemy standing high (the Duskwing): its numbers came down on the party's health; they start under it instead
+    if (typeof plateFloor === 'function') for (const e of live) if (e.u.side === 'enemy' && !e.going) { const s = slot(e), v = View.of(e.u), top = s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2, fl = plateFloor(View.F, s.x, top, s.y, v.tag ? View.toUI(v.tag.x, v.tag.y).y : 0); if (fl && fl - top > (down[e.u.id] || 0)) down[e.u.id] = fl - top; }
+    if (typeof tagFloor === 'function') for (const u of new Set(live.filter(e => e.u.side === 'enemy' && !e.going).map(e => e.u))) {
+      const L = live.filter(e => e.u === u && !e.going).map(e => { const s = slot(e); return { x: s.x, a: s.y - e.spec.n * FONTS[e.spec.font || 'M'].cap - 2, b: s.y }; }), d = down[u.id] || 0, a = Math.min(...L.map(q => q.a)), fl = tagFloor(u, L[0].x, a + d, Math.max(...L.map(q => q.b)) + d);
+      if (fl && fl - a > d) down[u.id] = fl - a;
+    }
+    // (2026-12-23) and never across the keys while there's one still to press (Simon's bar had his last number over it half the time): beside them,
+    // for as long as the move lasts, or under them where there's no room
+    const cue = typeof CUE_BOX !== 'undefined' && plateClock() - CUE_BOX.t < 0.1, act = View.F && View.F.act;
+    for (const u of new Set(live.map(e => e.u))) {
+      const L = live.filter(e => e.u === u).map(e => { const s = slot(e, 1), S = e.spec; return { x: s.x, a: s.y - S.n * FONTS[S.font || 'M'].cap - 2, b: s.y, w: S.kin ? 30 : S.n * String(e.text).length * 3.4 + (S.tag ? 22 : 0) }; }), d = down[u.id] || 0, a = Math.min(...L.map(q => q.a)) + d, b = Math.max(...L.map(q => q.b)) + d, w = Math.min(48, Math.max(...L.map(q => q.w)));
+      let C = this.cueSide[u.id]; if (C && (C.F !== View.F || t < C.t || t - C.t > 0.3)) C = null;
+      if (cue && !(C && C.to && C.act === act) && L[0].x + w > CUE_BOX.x0 && L[0].x - w < CUE_BOX.x1 && a < CUE_BOX.y1 + 4 && b > CUE_BOX.y0 - 2) {
+        const to = CUE_BOX.x1 + 14 + w - L[0].x;
+        if (to < 100 && L[0].x + to + w < AW - 6) C = { F: View.F, act, x: C ? C.x : L.length < 2 ? to : 0, to }; else down[u.id] = d + CUE_BOX.y1 + 5 - a;
+      }
+      if (C) { if (C.act !== act) C.to = 0; C.x += (C.to - C.x) * (C.t === undefined ? 0 : Math.min(1, clamp(t - C.t, 0, 0.1) * 16)); C.t = t; if (Math.abs(C.x) < 1 && !C.to) C = null; }
+      this.cueSide[u.id] = C;
+    }
+    // (2026-12-23) two enemies side by side, both hit: their numbers lay over each other. Each one's stack steps aside until they are clear
+    const aside = Nums.apart(live, t, slot, down);
     for (const e of live) {
-      const q = t - e.t0, s = slot(e), N = e.spec;
+      const q = t - e.t0, s = slot(e), N = e.spec; s.x += Math.round(aside[e.u.id] || 0);
       if (q > e.life - 0.16 && Math.floor(q * 30) % 2 && !N.kin) continue;                              // it goes out in a flicker
-      s.y += down[e.u.id] || 0;
+      // (2026-12-23: while the plates are away for a finisher too: a number went up to the top of the screen and was on the party's health as they came back. A shift is eased, not a jump:
+      // the place it is let down to holds still while the camera moves; only a jump in that place is eased)
+      { const to = s.y + (down[e.u.id] || 0), dt = clamp(t - (e.dnT === undefined ? t : e.dnT), 0, 0.1); e.err = (e.err || 0) * Math.exp(-dt * 14); if (e.toY !== undefined && Math.abs(to - e.toY) > 8) e.err += e.toY - to; if (Math.abs(e.err) < 1) e.err = 0; e.toY = to; e.dnT = t; s.y = Math.round(to + e.err); }
       // the jump from the point of contact to its place, in an arc, then a slow drift up
       const k = uiMotion() ? easeOut(q / 0.2) : 1, from = e.from ? View.toUI(e.from.x, e.from.y) : s;
       let x = lerp(from.x, s.x, k), y = lerp(from.y, s.y, k) - (e.from ? Math.sin(Math.PI * k) * 9 : 0) - Math.round(3 * smooth((q - 0.2) / 0.5));
@@ -322,7 +377,7 @@ const Nums = {
       const B = crit ? numArt(e.text, N.style, N.n, { tone: 'gold', cut: N.cut }) : A;
       const G = N.tag ? numArt(N.tag, N.tagStyle || N.style, 1, { font: 'S', tone: N.tagTone }) : null;
       // the timing word sits at the number's upper left, tucked into its lean
-      const W = B.w + (G ? G.w : 0);
+      const W = B.w + (G ? G.w : 0); { const lx = clamp(Math.round(s.x), Math.ceil(W / 2) + 4, AW - Math.ceil(W / 2) - 6); e.land = { left: lx - Math.round(W / 2), right: lx + Math.round(W / 2), y: Math.max(Math.round(s.y) - 3, minY + B.h) }; }          // (where it will come to rest: the press word keeps off it, js/pressfeel.js)
       x = clamp(Math.round(x), Math.ceil(W / 2) + 4, AW - Math.ceil(W / 2) - 6); y = Math.max(Math.round(y), minY + B.h);
       // a word that came with a number (BREAK! with the blow that broke it) stands beside the number, on
       // its line, on whichever side has room

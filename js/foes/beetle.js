@@ -358,7 +358,7 @@ ART.beetle = {
   poses: CB_POSES,
   stepSfx: 'cbStep',
   hitY: 22, hitX: 16, front: 32, wide: 110, mass: 1.7,
-  face: { x: -30, y: -24 },
+  face: { x: -27, y: -27, size: 30 },
   shoulder: p => ({ x: -22, y: -Math.round(18 + (p.lift || 10)) }),
   // struck: the front thrown up, horn back, legs splayed
   hurt: h => (h.down ? { pitch: -9, lift: 4, horn: -14, splay: 0.6 } : { pitch: 13, lift: 13, fwd: -4, horn: 18, splay: 1, mand: 1 }),

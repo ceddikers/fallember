@@ -8,6 +8,10 @@
 // body still has to be watched. {N} / {n} are the enemy's name at the start / in the middle of a line.
 // A move with no line here shows its name alone. tools/check.js lists every enemy move without one.
 const FOE_TELLS = {
+  // ---- two enemies in one move (js/foes/foepair-moves.js)
+  fpTickbird: 'The Duskwing hops on the Tusker for a ride',
+  fpBankShot: 'The two of them are up to something with that millstone',
+  fpWedge: 'The Quarry Ox lifts the floor so the wheel has a ramp',
   // ---- Ash's sister (plan 69)
   sisThree: '{N} attacks the way Ash does',
   sisElbow: '{N} walks up and throws an elbow',
@@ -143,6 +147,8 @@ const FOE_TELLS = {
   tkUproot: '{N} tears into the ground',
   tkRampage: '{N} has had enough',
   tkDirt: '{N} plays with some dirt',
+  tkFeint: '{N} acts like it will charge',
+  tkTrample: '{N} gallops at whoever is in the back',
   // ---- Duskwing
   rake: '{N} swoops in claws first',
   dive: '{N} takes to the sky',
@@ -152,6 +158,7 @@ const FOE_TELLS = {
   dwFeathers: '{N} ruffles its feathers',
   dwStorm: '{N} fills the air with feathers',
   dwBlade: '{N} sharpens its wing',
+  dwMist: '{N} hides in the mist',
   // ---- Shell Beast
   sbShear: '{N} opens its jaws wide',
   sbWheel: '{N} swings its tail around',
@@ -235,7 +242,7 @@ const FOE_TELLS = {
   stiltShoe: '{N} swings the broken shoe at one of you. It burns',
   hmailArm: '{N} swings its sword at one of you from over there',
   hmailMarch: '{N} sends its legs to kick one of you, then lands on them',
-  hmailHelm: '{N} bowls its helmet at all of you, one after another',
+  hmailHelm: '{N} takes off its helmet and bowls it',
   hmailOrder: '{N} gets up and cuts one of you, very hard',
   hmailFetch: '{N} goes to get the piece you knocked off',
   awRide: '{N} rides the Strider past all of you, swinging',
@@ -259,7 +266,7 @@ const FOE_TELLS = {
   dmanLet: '{N} opens the door, and the jackals come through it running',
   bzPour: '{N} tips its firepot over',
   bzShovel: '{N} reaches for its shovel',
-  bzFeed: '{N} picks out a coal for the whelp',
+  bzFeed: '{N} picks out a coal to feed its friend',
   bzCough: '{N} eats a coal',
   bzWalk: '{N} puts its fire down',
   bzOffer: '{N} lifts its fire up',
@@ -410,6 +417,7 @@ const FOE_TELLS = {
   ffSnap: '{N} nips at you',
   ffLunge: '{N} stalks closer',
   ffHowl: '{N} howls',
+  ffLull: '{N} howls something sleepy',
   ffFade: '{N} melts into the fog',
   ffRelay: 'The pack closes in',
   ffRelay1: '{N} circles you',
@@ -425,7 +433,7 @@ const FOE_TELLS = {
   huFeint: '{N} flies out of sight again',
   // ---- the Hunter at her nest (plan 27 step 8)
   hnPounce: '{N} gets ready to pounce',
-  hnWing: '{N} swings a wing at all of you',
+  hnWing: '{N} swings a wing at one of you',
   hnTail: '{N} turns her back on you',
   hnBreath: '{N} breathes a storm across you',
   hnCarry: '{N} wants someone to carry off',
@@ -509,7 +517,7 @@ const FOE_TELLS = {
   rv2Applause: '{N} goes all out',
   rv3Row: '{N} knocks every lantern on the way',
   rv3Run: '{N} pushes you down the bridge',
-  rv3Star: '{N} throws his sword at you',
+  rv3Star: '{N} puts his sword away and walks past. Then the cuts land',
   rv3Shrike: '{N} drops in and shoves',
   rv3Catch: '{N} caught your sword',
   rv3Down: '{N} breaks the bridge',
@@ -526,6 +534,7 @@ const FOE_TELLS = {
   rjBurrow: '{N} goes underground',
   rjLunge: '{N} lunges',
   rjHammer: '{N} rears its head back',
+  rjDeep: '{N} digs toward whoever is in the back',
   // ---- the Thing on the Roof
   rfRake: '{N} swings closer',
   rfRain: '{N} drips venom',
@@ -567,6 +576,7 @@ const FOE_TELLS = {
   shSnap: '{N} snaps',
   shClaw: '{N} swipes with its claws',
   shRoll: '{N} curls up',
+  shBounce: '{N} curls up and starts bouncing',
   shSlam: '{N} climbs up tall',
   shSpin: '{N} flips over',
   shShell: '{N} patches up its shell',
@@ -634,7 +644,7 @@ const FOE_TELLS = {
   pgYoke: '{N} spins with the sword on his shoulders',
   pgGrave: '{N} throws his sword',
   pgGrind: '{N} drags the sword till it glows',
-  pgShake: '{N} shakes the ash off',
+  pgShake: '{N} shakes ash over you, and his own cloud gets thicker',
   pgThunder: '{N} lifts the sword into the storm',
   pgRoad: '{N} takes the sword in both hands',
   ewBackfire: '{N} tries to breathe fire',
@@ -773,10 +783,6 @@ const FOE_TELLS = {
   cqNine: '{N} throws the whole rack in the air',
   cqKnots: '{N} starts to wind the rope around himself',
   // ---- The Dragon (drafts, 2026-12-12)
-  drClaws: '{N} walks right up to you',
-  drBreath: '{N}\'s throat starts to glow',
-  drHammer: '{N} leaves the ground',
-  drFlame: '{N} takes a long breath in',
   blkFangs: '{N} slides up close and coils',
   blkBreath: 'The glow climbs {N}\'s neck',
   blkSwords: 'All of {N}\'s swords turn to point at you',
@@ -801,18 +807,18 @@ const FOE_TELLS = {
   nobTake: 'That was your move. Now it\'s his',
   nobMine: 'That was your move. Now it\'s his',
   nobFlick: 'One finger. Block CLEAN or you\'re gone',
-  nobBorrow: 'He takes your weapon and uses it on you. Block CLEAN to get it back',
-  nobRoad: 'He grabs your collar and runs. Block CLEAN to get loose',
+  nobBorrow: 'He takes your weapon and uses it on you. Block the last hit CLEAN to get it back',
+  nobRoad: 'He grabs your collar and runs. Block the big hits CLEAN to get loose',
   nobKnock: 'He knocks on each of you. Then it hits for real, last knock first',
   nobBat: 'He swings one of you at the others',
   nobRug: 'He shakes the road, then pulls it. Block as you land',
-  nobHandful: 'He\'s got you by the collar. Block CLEAN to get loose',
+  nobHandful: 'He\'s got you by the collar. Block the big hits CLEAN to get loose',
   nobBare: 'He pulls the cloth off',
-  nobBig: 'The sword is too big for the road. One clean block stops it',
-  nobBook: 'He writes a page for each of you, then shuts the book',
-  nobMay: 'He wants to dance. Block CLEAN to get your hand back',
-  nobUp: 'You go up, then you come down. Block CLEAN to stop it',
-  nobHang: 'He hangs you from a post. Block CLEAN to get down',
+  nobBig: 'The sword is too big for the road. Block the big hit CLEAN to stop it',
+  nobBook: 'He kicks a spell out of the book at each of you, then shuts it',
+  nobMay: 'He wants to dance. Block the big hits CLEAN to get your hand back',
+  nobUp: 'You go up, then you come down. Block the big hits CLEAN to stop it',
+  nobHang: 'He hangs you from a post. Block the big hits CLEAN to get down',
   nobCut: 'He walks away. Then one cut, for everyone',
   nobRide: 'He rides his sword through each of you, then over the top at everyone',
   nobHalf: 'Two swords, two cuts each. The last one comes late',
@@ -829,6 +835,7 @@ const FOE_TELLS = {
   nobWristA: 'He has your wrist. Three taps, then the throw',
   nobKeep: 'You dropped the rally. He goes from one of you to the next without landing',
   nobWhole: 'He takes you all the way down. Stop the big hit in each place and the last one hurts less',
+  nobLast: 'Five cuts, then he waits. Every one you block CLEAN makes the last hit weaker',
   // ---- area 3 act 3, inside the wound (2026-12-20)
   slpEar: '{N} flops an ear over in its sleep. Two taps, one after the other',
   slpFoot: '{N} is running in a dream. Watch the knock cross the floor',
@@ -847,7 +854,7 @@ const FOE_TELLS = {
   oflRisingEmber: 'Your own Rising Ember, from the other side',
   oflHeartfire: 'Your own Heartfire, from the other side',
   oflCinderWheel: 'Your own Cinder Wheel, from the other side',
-  oflSearBrand: 'Your own Sear Brand, from the other side',
+  oflSearBrand: 'Your own Searing Brand, from the other side',
   oflBlazingRush: 'Your own Blazing Rush, from the other side',
   twsHand: 'They run at you holding hands, then come back round and do it again',
   twsBack: 'They spin back to back through all of you',
@@ -876,7 +883,7 @@ const FOE_TELLS = {
   qutStep: '{N} steps on you. Watch the finger drop',
   qutStab: '{N} stabs with all its fingers. Watch the raised one drop first',
   qutStill: '{N} is just standing there. Wait for the finger',
-  qutTwo: '{N} takes one step, waits a long time, then takes another',
+  qutTwo: '{N} takes one step, waits, then takes another',
   qutGone: '{N} folds up, then hits three times. It can go for anybody each time',
   mjSentence: '{N} drags over whoever broke the law, and the maul comes down',
   mjOrder: '{N} lifts the maul and holds it there. Wait for it',
@@ -897,22 +904,22 @@ const FOE_TELLS = {
   dlFolded: 'Nobody is in. {N} heals from the pot',
   // (plan 54) the Stranger, fight 2: his swords (the lit ones are the next move)
   cwTwo: 'Two of his swords, one after the other',
-  cwGuard: 'The long sword thrusts at the back one, the short pair cuts the front one',
-  cwFront: 'Ice runs along the floor. The heavy sword drops on it and it breaks up under you',
-  cwHere: 'The hook drags one of you out. The others are waiting there',
-  cwRound: 'He walks through you with his swords turning round him',
-  cwRest: 'He lays one sword in front of you. The rest come down around it',
-  cwAll: 'At half. He draws his own sword, and every sword falls down the row, front to back. The last one is the heaviest',
-  cwCut: 'His own sword. He comes in and cuts once. No tricks, but it hits harder than anything else he has',
-  cwRaise: 'He stands his swords back up. Until his next turn he takes more damage',
+  cwGuard: 'The long sword for the back, the short pair for the front',
+  cwFront: 'Ice runs under you, then the heavy sword breaks it',
+  cwHere: 'The hook drags one of you over to the other swords',
+  cwRound: 'He walks through you, swords spinning round him',
+  cwRest: 'One sword lands in front of you, then the rest fall around it',
+  cwAll: 'Every sword falls, front to back. The last one hits hardest',
+  cwCut: 'One cut with his own sword. It hits very hard',
+  cwRaise: 'He stands his swords back up. He takes more damage until his next turn',
   cwSleep: 'He reaches for the hero\'s blade. Block it clean or its fire goes out',
   cwKeep: 'He takes a fallen fighter\'s ember into his lantern. Break it to get them back',
   cwSwap: 'He calls one of you out and one in. Block it clean to stay',
   cwAsk: 'He asks one of you a question. Make your next press clean',
-  cwSong: 'He rings one of Celestia\'s songs. The swords fall in its rhythm. The flat note comes late',
-  cwSing: 'He rings her song with the last note wrong. Celestia sings it right: press on that note, or the swords fall',
+  cwSong: 'The swords fall in time with her song. The flat note comes late',
+  cwSing: 'He gets her last note wrong. Press when Celestia sings it right',
   cwThin: 'He stops to look at the smallest sword. Nothing comes at you',
-  cwLast: 'His own sword, with the fire of all the others in it. Get through this and he stops',
+  cwLast: 'His own sword, with the fire of all the others. Get through this and he stops',
 };
 // Who, in words: "The Tusker" at the start of a sentence, "the Tusker" in the middle; a name of a person stays as it is.
 const FOE_PROPER = new Set(['sable', 'sixshot']);
@@ -920,13 +927,16 @@ const FOE_WORD = { climber: 'They', juggler: 'She', strangerII: 'He', dealer: 'H
 function foeTellName(kind, start) {
   const n = (KITS[kind] && KITS[kind].name) || 'It';
   if (FOE_PROPER.has(kind)) return n;
+  // (2026-12-23) a name with a title after it goes by the name alone ("The Selka, the Moon Reaper swings low"), and someone's own thing keeps whose it is ("The His Lantern")
+  if (/^[^,]+, the /.test(n)) return n.split(',')[0];
+  if (/^(His|Her|Ash's|\{hero\}'s) /.test(n)) return (start ? n[0] : n[0] === 'H' ? 'h' : n[0]) + n.slice(1).replace(/ ([A-Z])/, (m, c) => ' ' + c.toLowerCase());
   const the = /^The /.test(n) ? n.slice(4) : n;
   return (start ? 'The ' : 'the ') + the;
 }
 // The line for an enemy's action (a: F.act), with its name put in; null when the move has none. id: another move's line
 // (the rival's lies: the move he called, not the one he does)
 function foeTell(a, id) {
-  const s = a && FOE_TELLS[id || a.id];
+  const s = a && (!id && typeof n4RushTell === 'function' && n4RushTell(a) || FOE_TELLS[id || a.id]);          // (n4RushTell: ???'s rally, when catching this one brings everybody in)
   if (!s) return null;
   return s.replace(/\{N\}/g, () => foeTellName(a.actor.kind, true)).replace(/\{n\}/g, () => foeTellName(a.actor.kind, false));
 }

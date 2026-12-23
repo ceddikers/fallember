@@ -117,7 +117,7 @@ const HK_POSES = (function () {
 })();
 
 ART.hoard = {
-  rest: 'idle', facing: 'left', poses: HK_POSES, mass: 4, stride: 26, stepSfx: 'hkStep', stepShake: 0.9, noSwing: true, hitY: 44, hitX: 46, front: 50, tall: 96, wide: 120, camTall: 170, face: { x: 64, y: -54 },
+  rest: 'idle', facing: 'left', poses: HK_POSES, mass: 4, stride: 26, stepSfx: 'hkStep', stepShake: 0.9, noSwing: true, hitY: 44, hitX: 46, front: 50, tall: 96, wide: 120, camTall: 170, face: { x: 71, y: -54, size: 36 },
   shoulder: p => ({ x: p.nx, y: p.ny }), edge(p) { const G = hkRig(p); return [G.sh, G.n]; },
   hurt: (h, p) => ({ bx: p.bx - 4, tl: p.tl - 4, hx: p.hx - 7, hy: p.hy - 5, ha: p.ha - 12, jaw: Math.max(p.jaw, 0.5) }),
   // It breathes low. Its head goes slowly from one end of you to the other. Every so often one claw goes back and settles the shell, and

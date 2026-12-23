@@ -40,7 +40,7 @@ const RunSave = {
     const M = this.MARK, age = App.wall - this.shownAt - M.wait, end = M.in + M.hold + M.out;
     if (age < 0 || age > end || App.screen !== 'run') return;
     const a = age < M.in ? age / M.in : age > M.in + M.hold ? 1 - (age - M.in - M.hold) / M.out : 1;
-    const x = AW - 16, y = 7, sway = Math.round(Math.sin(App.wall * 9) * 0.8), lick = Math.sin(App.wall * 13) > 0.3 ? 1 : 0;
+    const x = AW - 16, y = 1, sway = Math.round(Math.sin(App.wall * 9) * 0.8), lick = Math.sin(App.wall * 13) > 0.3 ? 1 : 0;
     g.save(); g.globalAlpha = clamp(a, 0, 1);
     // the ember: a deep red edge, orange body, yellow heart and a white core; the tip sways
     const px = (dx, dy, w, h, c) => uiBox(x + dx, y + dy, w, h, c);

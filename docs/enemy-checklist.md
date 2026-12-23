@@ -112,6 +112,25 @@ How to check: run `python tools/aimcheck.py`, then again with each of `ko=1`, `a
 - [ ] **It works against any party.** Test it with one enemy and with a full party, with swaps, and with a fighter
       falling partway through a move.
 
+## Hooks a new enemy or move needs (2026-12-23)
+
+Each of these was missing on some enemy when everything was gone over, and nothing complained.
+
+- [ ] **Its face in the turn order and at the Hearth.** Look at it: a shoulder or an empty card is not a face.
+- [ ] **A shape of its own when it hits** (js/foeboost.js, js/foeboost-things.js) **and a sound of its own** (`FOE_HIT_SND`
+      in js/foehitsnd.js), timed to the contact.
+- [ ] **Varied waits.** A move whose hits come evenly goes in js/foerhythm.js, after
+      `node tools/hitsync.js OUT.json --only=ID --rhythm=1,0.3` shows its body follows the change.
+- [ ] **It lands on whoever it's aimed at, in any row.** Effects that run along the floor go to the target's own line, not the enemy's.
+- [ ] **The attacker and the one being hit are both in the picture.** A flier that attacks from high up has `camTall` on the
+      move. Look at the party panel's corner too.
+- [ ] **The number of hits the Archive shows** is right (`FOE_HITS` in js/foehits.js), if the move's length varies.
+- [ ] **A tell line for moves it learns later,** not just the first ones.
+- [ ] **Elites are in `ELITE_KIND`** (js/items.js); optional bosses are written down when beaten (no materials needed).
+- [ ] **A new status has an icon,** and the enemy's count on screen is a number, not an object. Run
+      `node tools/audit.js tools/audit/drawn.js "" 6` and `tools/audit/badtext.js`: they draw every fight and catch both.
+- [ ] **A file that changes motion or timing is in tools/film.html by hand.** `node tools/syncpages.js` does the other pages, not this one.
+
 ## Showing it
 
 - [ ] **Film every move.** Make a GIF of each move (one mkgif at a time) and send them to the user.

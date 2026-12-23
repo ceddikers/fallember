@@ -22,7 +22,7 @@ Object.assign(MOVES, {
   // Passata: his basic string. Two thrusts, a breath, a falling cut and a thrust over it. Uneven on purpose:
   // the gap before the cut is the one to learn.
   duelChain: {
-    name: 'Passata', who: 'duelist', reach: 44, hint: 'Hits one enemy 4 times.', note: 'Each clean hit adds 1 Mark.',
+    name: 'Passata', who: 'duelist', reach: 44, hint: 'Hits one enemy 4 times. A miss ends it.', note: 'Each clean hit adds 1 Mark.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.5, input: 'press', wt: 3, str: 0.55, mark: 1, wind: -0.16, sfx: 'windA', thrust: true, lunge: true,
@@ -47,7 +47,7 @@ Object.assign(MOVES, {
   // nothing; a miss ends the string. The last is a heavier thrust. Filling the enemy with Marks takes his mask off.
   duelString: {
     name: 'Passata', who: 'duelist', reach: 44, sweep: true, markBuild: true,
-    hint: 'Hits one enemy 4 times.', note: 'A clean last hit adds 1 Mark.',
+    hint: 'Hits one enemy 4 times. A miss ends it.', note: 'A clean last hit adds 1 Mark.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.55, input: 'q', wt: 3, str: 0.72, mark: 0, wind: -0.18, sfx: 'windA', thrust: true, lunge: true, glide: true,
@@ -73,10 +73,10 @@ Object.assign(MOVES, {
   feint: {
     name: 'Feint', who: 'duelist', reach: 44, cost: 1, delay: 0.6, kind: 'press',
     hint: 'Deals light damage to one enemy. He fakes first, so wait for the real hit.',
-    note: "A clean hit adds 2 Marks. Delays the enemy's next turn.",
+    note: "A clean hit adds 2 Marks. Delays the enemy's next turn a lot.",
     lead: [[0.08, 'ready', 0.07], [0.24, 'dash', 0.15, 'out']],
     blows: [
-      { at: 0.98, input: 'press', wt: 5, str: 1.3, mark: 2, push: { clean: 0.7, good: 0.35 }, wind: -0.5,          // (v0.87.3: was 0.35/0.15)
+      { at: 0.98, input: 'press', wt: 5, str: 1.3, mark: 2, push: { clean: 1.1, good: 0.55 }, wind: -0.5,          // (v0.87.3: was 0.35/0.15)
       sfx: 'windA', thrust: true,
         lunge: true, sham: 0.52, turn: 0.2,          // (v0.89.1, plan 43: sham, when the false thrust is thrown)
         keys: [[-0.6, 'fnG', 0.1], [-0.52, 'fnA', 0.06, 'in'], [-0.44, 'fnA', 0.05], [-0.28, 'fnB', 0.14, 'out'], [-0.17, 'fnC', 0.07], [-0.08, 'psG', 0.05], [0, 'ps', 0.045, 'in'], [0.12, 'psF', 0.07, 'out']] },
@@ -135,7 +135,7 @@ Object.assign(MOVES, {
   coup: {
     name: 'Coup', who: 'duelist', reach: 46, cost: 2, delay: 1.2, kind: 'press', string: true, noCut: true, blink: 1.91,
     hint: 'Deals medium damage to one enemy.',
-    note: 'Uses up all Marks: the last hit deals +35% damage for each. With 4 or more, finish every key and it always crits.',
+    note: 'Uses up all Marks: the last hit deals +50% damage for each. With 4 or more, finish every key and it always crits.',
     lead: [[0.08, 'ready', 0.07], [0.42, 'hfCoil', 0.26]],
     blows: [
       { at: 0.5, input: 'string', beat: true, wt: 0, keys: [[0, 'hfCoil', 0.05]] },
@@ -156,7 +156,7 @@ Object.assign(MOVES, {
       // (v0.29.1) through, the skid to a stop, the blade brought up and flicked down: the hanging cuts burst as the
       // flick ends (pop: seconds after the blow). (v0.29.3) He holds still 0.75 s with every cut hanging, raises the
       // blade slowly, then flicks: the user wanted the delayed burst to wait longer, for the drama
-      { at: 2.12, input: 'auto', wt: 10, str: 1.25, reap: 0.35, sureAt: 4, wind: -0.5, sfx: 'windC', thrust: true, lunge: true, pass: true, pop: 1.41,
+      { at: 2.12, input: 'auto', wt: 10, str: 1.25, reap: 0.5, sureAt: 4, wind: -0.5, sfx: 'windC', thrust: true, lunge: true, pass: true, pop: 1.41,
         keys: [[-0.5, 'coupG', 0.02], [0, 'coup', 0.04, 'in'], [0.05, 'coupRun', 0.035, 'in'], [0.24, 'coupSk', 0.19, 'out'], [0.38, 'coupSt', 0.14], [1.35, 'coupFlG', 0.4, 'out'], [1.41, 'coupFl', 0.06, 'in']] },
     ],
     tail: [[0.3, 'ready', 0.14]], end: 2.31,
@@ -194,7 +194,7 @@ Object.assign(MOVES, {
   expose: {
     name: 'Expose', who: 'duelist', reach: 44, cost: 1, delay: 0.8, kind: 'press', string: true, noCut: true, blink: 0.4,
     hint: 'Deals light damage to one enemy.',
-    note: "Uses up all Marks: his next 2 attacks get +8% crit chance for each. The enemy can't dodge for 2 turns.",
+    note: "Uses up all Marks: his next 2 attacks get +20% crit chance for each. The enemy can't dodge for 2 turns.",
     lead: [[0.08, 'ready', 0.07], [0.42, 'hfCoil', 0.26]],
     blows: [
       { at: 0.5, input: 'string', beat: true, wt: 0, keys: [[0, 'hfCoil', 0.05]] },
@@ -260,7 +260,7 @@ Object.assign(MOVES, {
   // violet curtain behind them (fold, partyfx.js dCurtain); he walks off through them, bows with his back turned, and the
   // cut over his shoulder opens the whole curtain from end to end. No time, key or number is changed.
   lastCurtain: {
-    name: 'Last Curtain', who: 'duelist', reach: 44, cost: 6, delay: 1.6, kind: 'ult', ult: true, noCut: true, keyed: true, ultWord: 'THRUST',
+    name: 'Last Curtain', who: 'duelist', reach: 44, cost: 6, delay: 1.6, power: ULT_POWER.duelist, kind: 'ult', ult: true, noCut: true, keyed: true, ultWord: 'THRUST',
     hint: 'Deals massive damage to one enemy in 5 hits. Press one key to start, then each key as the mask reaches it.',
     note: 'The first 4 hits add Marks. The last uses them all up: +30% damage for each.',
     dashAt: 1.4,
@@ -312,7 +312,7 @@ Object.assign(MOVES, {
   },
   // Gale Shot: an arrow with the wind wound round it. In time the wind stays at her back: Haste.
   galeShot: {
-    name: 'Gale Shot', who: 'archer', ranged: true, cost: 2, delay: 1, kind: 'hold', el: 'wind',
+    name: 'Gale Shot', who: 'archer', ranged: true, cost: 2, delay: 1, power: 1.25, kind: 'hold', el: 'wind',
     hint: 'Deals heavy damage to one enemy.',
     note: 'A clean hit gives Haste for 2 turns, a good one for 1.',
     lead: [[0.12, 'nock', 0.1]],
@@ -366,7 +366,7 @@ Object.assign(MOVES, {
   // Gore Shot (the tusker's gore): down on one knee, one heavy arrow into one enemy. (v0.57.2: was through every
   // enemy, the same job as Piercing Shot; now the one that breaks a single foe open.)
   goreShot: {
-    name: 'Gore Shot', who: 'archer', lore: 'tusker', ranged: true, cost: 3, delay: 1.3, kind: 'hold',
+    name: 'Gore Shot', who: 'archer', lore: 'tusker', ranged: true, cost: 3, delay: 1.3, power: 1.2, kind: 'hold',
     hint: 'Deals medium damage to one enemy. Fills the stagger bar fast.',
     note: 'A clean shot makes it Vulnerable for 2 turns: it takes 30% more damage.',
     lead: [[0.14, 'nock', 0.12], [0.36, 'goreCr', 0.2]],
@@ -415,7 +415,7 @@ Object.assign(MOVES, {
   // Falling Star: her first ultimate, kept modest. Two keys as she draws (the arrowhead catches light), four
   // arrows loosed in a run, a key each; the last, drawn long, comes down on them from above.
   fallingStar: {
-    name: 'Falling Star', who: 'archer', ranged: true, cost: 6, delay: 1.6, kind: 'ult', ult: true, noCut: true, keyed: true, ultWord: 'ARROW',
+    name: 'Falling Star', who: 'archer', ranged: true, cost: 6, delay: 1.6, power: ULT_POWER.archer, kind: 'ult', ult: true, noCut: true, keyed: true, ultWord: 'ARROW',
     hint: 'Deals massive damage to one enemy in 5 hits. Press two keys as she draws, then each of the four keys as its square closes.',
     note: 'Hit the charge keys in time for full power.',
     qte: { groups: [[0, 1], [2, 3, 4, 5], [6]] },
@@ -534,8 +534,8 @@ Object.assign(MOVES, {
   // Daybreak: her first ultimate, kept modest. Five tolls (a key each), and dawn comes up out of the lantern:
   // the fallen stand, the party is mended, and the light breaks over every enemy. It spends her Resonance.
   daybreak: {
-    name: 'Daybreak', who: 'healer', ranged: true, cost: 6, delay: 1.4, kind: 'ult', ult: true, noCut: true, keyed: true, all: true, ultWord: 'TOLL',
-    hint: 'Deals medium damage to every enemy. Heals the whole party and brings back fallen allies. Press each key as the little sun reaches it.',
+    name: 'Daybreak', who: 'healer', ranged: true, cost: 6, delay: 1.4, power: ULT_POWER.healer, kind: 'ult', ult: true, noCut: true, keyed: true, all: true, ultWord: 'TOLL',
+    hint: 'Deals heavy damage to every enemy. Heals the whole party and brings back fallen allies. Press each key as the little sun reaches it.',
     note: 'If no key is missed, also cures all curable effects. Uses up all her Resonance.',
     qte: { groups: [[0, 1, 2, 3, 4]], style: 'arc' },
     lead: [[0.14, 'ready', 0.12]],
@@ -590,7 +590,7 @@ const SPAR_ORDER = ['duel', 'bow', 'heal'];
 // (v0.27.0) the unmasked string: the old Passata, with no Marks
 // (2026-12-16, the user: "i think his unmasked should still be the q qte like mask on") unmasked, his basic is the same
 // Q string on the needle bar as masked; it just leaves no Marks (so no gold band either)
-MOVES.duelChainBare = Object.assign({}, MOVES.duelString, { name: 'Passata (unmasked)', markBuild: false, hint: 'Hits one enemy 4 times.', note: 'Adds no Marks while his mask is off.', blows: MOVES.duelString.blows.map(b => Object.assign({}, b, { mark: 0 })) });
+MOVES.duelChainBare = Object.assign({}, MOVES.duelString, { name: 'Passata (unmasked)', markBuild: false, hint: 'Hits one enemy 4 times. A miss ends it.', note: 'Adds no Marks while his mask is off.', blows: MOVES.duelString.blows.map(b => Object.assign({}, b, { mark: 0 })) });
 MOVES.feint.markBuild = true; MOVES.waltz.markBuild = true;
 // (v0.89.1, plan 43) her songs' poses: she sways while the bell calls, and answers it on one side and then the other, riding
 // up off each toll. Only poses: every note is where it was.

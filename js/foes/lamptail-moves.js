@@ -54,7 +54,7 @@ Object.assign(MOVES, {
 });
 
 const LMT_WARY = 2, lmtIs = u => !!u && !!KITS[u.kind] && !!KITS[u.kind].fakes;
-KITS.lamptail = { name: 'The Lamp-tail', art: 'lamptail', hp: 1250, stats: { str: 54, mag: 120, def: 12, res: 20, spd: 32 }, stagger: 36, weak: ['ice'], resist: ['storm'],
+KITS.lamptail = { name: 'The Lamp-tail', art: 'lamptail', hp: 1250, stats: { str: 54, mag: 120, def: 12, res: 20, spd: 32 }, stagger: 36, weak: ['frost'], resist: ['storm'],
   fakes: true, aloft: 0.75, moves: ['lmtDive', 'lmtPull', 'lmtClip', 'lmtCircle', 'lmtOut'],
   ai: (F, u) => {
     const m = u.mem; if (u.wary >= LMT_WARY && m.last !== 'lmtDive') return (m.last = 'lmtPull');

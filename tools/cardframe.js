@@ -13,7 +13,7 @@
 const CardFrame = (() => {
   const FW = 176, FH = 256, OX = 20, OY = 44, CWD = 136, CHT = 192;          // (the card sits at OX, OY inside the frame's own picture)
   const X0 = OX - 3, X1 = OX + CWD + 2, Y0 = OY - 3, Y1 = OY + CHT + 2;          // (the edge: seven wide, three outside the card and four over it)
-  const STYLES = ['dragon', 'royal', 'forge', 'thorn', 'tarot', 'briar', 'drake'];
+  const STYLES = ['dragon', 'royal', 'forge', 'thorn', 'tarot', 'briar', 'drake', 'gem'];
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), css = q => `rgb(${q[0]},${q[1]},${q[2]})`;
   const hash = (x, y, s = 0) => { let n = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; n = (n ^ (n >>> 13)) * 1274126177 | 0; return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
@@ -301,14 +301,32 @@ const CardFrame = (() => {
     return (g, fx, fy, t, B) => { live(g, fx, fy, t, B); petals(g, fx - 0, fy + 196, t * 0.6); };          // (the dragon's eyes and wings; now and then a petal falls from the flower)
   };
 
-  const fineOf = B => { if (!B.fine || B.fineAt !== CardFace.DD) { B.fine = CardFace.smooth(B.over, { near: 30, pass: 1 }); B.fineAt = CardFace.DD; } };          // (made again when the screen's own dots change)
-  function over(g, x, y, t, suit, style) {
-    const B = build(style, suit), fx = x - OX, fy = y - OY;
-    if (typeof CardFace !== 'undefined' && CardFace.smooth && g.getTransform && g.getTransform().a > 1) { fineOf(B); CardFace.put(g, B.fine, fx, fy); } else g.drawImage(B.over, fx, fy);          // (on a finer stage, the finer copy)
+  // THE GEM (2026-12-23): a rare card. The same scaled edge as the dragon's, so the two are one family, but nothing lives on it: a stone in a plain setting on the top edge.
+  DRAW.gem = T => {
+    const { M, fill, solid } = T; T.every = 16;
+    T.ring(M, (along, dd, light) => { const s = (along + (dd === 3 ? 2 : 0)) % 4; return s === 0 ? M[light ? 2 : 1] : s === 1 && dd === 2 && light ? M[5] : null; });
+    fill(poly([[82, Y1 - 2], [88, Y1 - 5], [94, Y1 - 2], [88, Y1 + 5]]), solid(M, { depth: 4 })); T.stone(88, Y1 - 1, 1.6, 4.2);
+    fill(both([[122, Y0 + 2], [122, Y0 - 1], [110, Y0 - 3], [98, Y0 - 7], [98, Y0 + 4]]), solid(M, { depth: 4 })); fill(poly([[74, Y0 + 2], [77, Y0 - 5], [83, Y0 - 11], [88, Y0 - 13], [93, Y0 - 11], [99, Y0 - 5], [102, Y0 + 2], [88, Y0 + 9]]), solid(M, { base: 0.76, depth: 7 }));
+    T.stone(88, Y0 - 2, 4.4, 0); return null; };
+  // TWO SUITS (2026-12-23): the dragon cast in both metals, one half each, joined down the middle of its face
+  const half = (a, b) => { const c = document.createElement('canvas'), w = c.width = a.width, h = c.height = a.height, m = w >> 1, g = c.getContext('2d'); g.drawImage(a, 0, 0, m, h, 0, 0, m, h); g.drawImage(b, m, 0, w - m, h, m, 0, w - m, h); return c; };
+  function pair(style, a, b) { const key = style + ':' + a + '+' + b; if (built[key]) return built[key]; const A = build(style, a), B = build(style, b); return (built[key] = Object.assign({}, A, { two: [A, B], over: half(A.over, B.over), shine: half(A.shine, B.shine), hot: half(A.hot, B.hot), lights: A.lights.filter(l => l[0] < FW / 2).concat(B.lights.filter(l => l[0] >= FW / 2)), fine: null, part: null })); }
+
+  // (the fine copy is made again when the screen's own dots change. ready() makes it a step at a time, for CardFace.warm(); fineOf() wants it now, and finishes what ready() began)
+  const begun = B => { if (!B.part || B.partAt !== CardFace.DD) { B.part = CardFace.smoothing(B.over, { near: 30, pass: 1 }); B.partAt = CardFace.DD; } return B.part; }, done = (B, c) => { B.fine = c; B.fineAt = CardFace.DD; B.part = null; };
+  const fineOf = B => { if (B.fine && B.fineAt === CardFace.DD) return; if (B.two) { B.two.forEach(fineOf); done(B, half(B.two[0].fine, B.two[1].fine)); } else done(B, CardFace.finish(begun(B))); };
+  const fresh = B => B.fine && B.fineAt === CardFace.DD;
+  function* refine(B) { if (B.two) { for (const q of B.two) yield* refine(q); fineOf(B); return; } while (!fresh(B)) { const r = begun(B).next(); if (r.done) done(B, r.value); else yield; } }
+  function* ready(suit, style = 'drake') { const B = build(style, suit); yield; yield* refine(B); }
+  // (wanted while the queue is still running: the plain copy for now, and the fine one is next. It used to be made on the spot, and the title stopped for a fifth of a second)
+  const later = B => { if (fresh(B)) return false; if (B.asked === CardFace.DD) return true; if (!CardFace.soon(() => refine(B))) return false; B.asked = CardFace.DD; return true; };
+  function over(g, x, y, t, suit, style, suit2) {
+    const B = suit2 ? pair(style, suit, suit2) : build(style, suit), fx = x - OX, fy = y - OY;
+    if (typeof CardFace !== 'undefined' && CardFace.smooth && g.getTransform && g.getTransform().a > 1 && !later(B)) { B.asked = 0; fineOf(B); CardFace.put(g, B.fine, fx, fy); } else g.drawImage(B.over, fx, fy);          // (on a finer stage, the finer copy)
     if (B.anim) B.anim(g, fx, fy, t, B);
     const q = ((t / B.every) % 1) * (FW + FH) * (B.every / 2.4) - 40;          // (one thin shine across the main material, every few seconds)
     if (q < FW + FH) for (let j = 0; j < FH; j++) { const a = Math.max(0, Math.round(q - j * 0.55)), b = Math.min(FW, a + 4); if (b > a) g.drawImage(B.shine, a, j, b - a, 1, fx + a, fy + j, b - a, 1); }
     for (const [sx, sy, ph, col] of B.lights) if (Math.sin(t * 1.6 + ph) > 0.7) { g.fillStyle = col; g.fillRect(fx + Math.round(sx) - 2, fy + Math.round(sy) - 1, 2, 2); }          // (the stones, each on its own beat)
   }
-  return { FW, FH, OX, OY, STYLES, build, over, ready: suit => fineOf(build('drake', suit)) };
+  return { FW, FH, OX, OY, STYLES, build, over, ready };
 })();

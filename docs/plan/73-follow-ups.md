@@ -1,0 +1,157 @@
+# 73 · Follow-up attacks, and a boon section for them (2026-12-23)
+
+The user: "can we create a plan to add followup attacks? think like star rail etc. do you think we need it/dont need it? could give boons an entirely
+new sub section. these followups wouldnt add to break but just be damage/can inflict status?"
+
+**Status: built (2026-12-23).** The user: "Yes to all please". All 15 boons, the menu section, the rename, and the extras below. What was built differs
+from the plan in places: section 9 has the list, and it wins where the two disagree. Still open: how it feels to play.
+
+## 1. Do we need it?
+
+**Need it, no. Worth adding, yes, if it stays small.**
+
+Why it's worth it:
+
+- **The party would feel like a team.** Right now one fighter acts and two stand still.
+- **Boons get a new kind of build.** Most boons today make a number bigger or give Focus. "Everyone helps on every attack" is a build you can see on the screen.
+- **It rewards kits you already have.** Each fighter's follow-up needs something the party sets up: Burn, Marks, Study, Echoes, Resonance.
+
+What to watch:
+
+- **Your key presses have to stay the main thing.** Star Rail has no timing, so follow-ups can be most of its damage. Here they are the extra.
+- **Fights could get longer to watch.** So follow-ups start while the last attacker is still walking home.
+- **The screen could get busy.** So there is a limit on how many can happen.
+
+**What the first test says:** Cover Fire now works this way. It dealt 10% of the party's damage, and fights got 6% shorter, not longer.
+
+## 2. What exists already
+
+Two level 30 upgrades use the same rules:
+
+| Upgrade | When | What happens |
+|---|---|---|
+| **Cut In** (Simon) | An ally breaks an enemy | Simon leaps over, stabs it and leaves 1 golden Mark |
+| **Cover Fire** (Tess) | An ally attacks a Studied enemy | Tess shoots it too |
+
+## 3. The rules
+
+1. **Free.** No keys, no Focus, no turn used. The turn order bar never changes because of one.
+2. **Damage and status effects only.** They never fill the stagger bar. They still hit broken enemies harder, like any attack.
+3. **A follow-up never starts another one.**
+4. **Each fighter follows up once per move, at most.** With three on the field, that is 2 follow-ups after any move.
+5. **They can't miss**, and they can land critical hits.
+6. **Fighters on the bench don't follow up, except Tess** (section 9). Neither does anyone stunned, asleep or knocked out.
+7. **They don't count as presses.** Boons that count clean presses or hits ignore them.
+8. **Short.** Each takes about half a second, and most of it overlaps the walk home.
+
+## 4. One follow-up for each fighter
+
+Each is a boon. Tess and Simon can have theirs beside their upgrade.
+
+| Fighter | Boon | What it does | How it looks |
+|---|---|---|---|
+| **Ash** | **Fan the Flames** | After an ally attacks an enemy with Burn, Ash cuts it too. | He dashes through it in one line of fire and slides to a stop |
+| **Simon** | **Second Blade** | After an ally attacks an enemy with 3 or more Marks, Simon cuts it too. This doesn't use up the Marks. | He vanishes, appears behind it, and one thin purple cut opens a moment later |
+| **Tess** | **Open Shot** | After an ally lands a critical hit, Tess shoots the same enemy. | Her three new shots: the spin, the hop and the kneel |
+| **Sophie** | **Loose Magic** | After an ally's skill hits an enemy, one of Sophie's Echoes hits it too. The Echo isn't used up. | The Echo flies out by itself in its own element while she keeps reading |
+| **Celestia** | **Answering Light** | After Celestia heals an ally, that ally's next attack is followed by a beam of light. | She lifts her lantern and the beam comes down on the enemy |
+
+Starting damage: about half of that fighter's basic attack. Sophie's also leaves her element's usual effect for 1 turn.
+
+## 5. The new boon section: Follow-ups
+
+It gets its own colour and heading in the boon list. **You only see the ten below once someone in your party has a follow-up**, from a boon above or from
+Cut In or Cover Fire. That way none of them is ever a wasted pick.
+
+| Boon | Tier | What it does |
+|---|---|---|
+| **Team Spirit** | Common | Follow-ups deal 30% more damage. |
+| **Safe Together** | Common | After a fighter follows up, they get a ward worth 5% of their max HP. |
+| **Standing By** | Common | Every 3rd follow-up gives the fighter who did it 1 Focus. |
+| **Charge Up** | Common | Follow-ups fill the ultimate ring a little. |
+| **Cheap Shot** | Rare | Follow-ups make the enemy Weakened for 1 turn. |
+| **Easy Target** | Rare | Follow-ups on broken enemies are always critical hits. |
+| **Pile On** | Rare | When two fighters follow up on the same move, the second one deals double damage. |
+| **Double Up** | Rare | The first follow-up after each enemy's turn happens twice. |
+| **Everyone In** | Epic | When an enemy breaks, everyone else on the field follows up on it. |
+| **Better Together** | Has a cost | Follow-ups deal double damage. The cost: all other attacks deal 15% less. |
+
+I checked these against every boon and upgrade in the game. The nearest are Jumping Spark, Grand Finish and Copycat Counter, but those add a hit to the
+fighter's **own** attack. These are all about **someone else** joining in.
+
+### Three builds it makes
+- **Firing line:** Tess with Cover Fire and Open Shot, Team Spirit, Pile On. Study first, then every ally's attack is two attacks.
+- **Burn crew:** Ash with Fan the Flames, Sophie with Loose Magic, Cheap Shot. Burn everyone and keep them Weakened.
+- **Break party:** Cut In, Everyone In, Easy Target. Save everything for the moment the enemy breaks.
+
+## 6. How strong it should be
+
+| | Target |
+|---|---|
+| One follow-up boon | 6 to 10% more party damage |
+| A full build (one or two fighters and three boosts) | Follow-ups are 25 to 30% of the party's damage, never more |
+| Fight length | The same or shorter |
+| Win rate | Level with a full build of today's boons |
+
+If it's too strong, the damage goes down first. The number of follow-ups stays, since seeing them is the fun part.
+
+## 7. Build order
+
+1. The shared rules in the engine, with a test for each rule in section 3.
+2. The five fighters' follow-ups with their animations, one at a time, each looked at on the screen.
+3. The ten boosts, the boon section, icons and glossary page.
+4. Balance runs, then a check on every boss. Bosses that punish being hit must not punish follow-ups.
+5. Your verdict on how it feels.
+
+## 8. What you decide
+
+| Question | My pick |
+|---|---|
+| Build it? | Yes, all 15 |
+| Limit of 2 follow-ups after a move? | Keep it. More looks messy and slows the fight |
+| Ash has a level 10 upgrade called **Follow Up** (a cheaper skill after Quick Slash), which will be confusing | Rename that one to **Quick Start** |
+| Names | Change any you don't like |
+
+## 9. What was built, and what changed
+
+The user: "id love if her followup damage worked even when shes not on the field ... its based on her damage and has a chance to crit etc. so people
+could realistically build her into a crit machine from the back", "make sure theres some sort of vfx/animation to show when the full party has the
+effect", and yes to the four extras.
+
+| | Now |
+|---|---|
+| **Tess from the bench** | Cover Fire and Open Shot both work while she is on the bench, with her own STR and CRIT. She leaps in from the edge of the stage, shoots and drops back out. So up to 3 fighters can follow one move. The half damage part of Cover Fire still needs her on the field |
+| **Critical hits** | Every follow-up uses that fighter's own CRIT |
+| **Fan the Flames** | Also makes that Burn last 1 turn longer |
+| **Loose Magic** | Skills only. Sophie sends the element the enemy is weak to if she has it. It leaves no extra status effect |
+| **Answering Light** | Any song to an ally counts, not only a heal |
+| **Safe Together** | The ward goes to the ally with the lowest HP. 5% each, up to 15% |
+| **Standing By** | The Focus goes to the fighter whose attack started the follow-up |
+| **Cheap Shot** | Needs a critical follow-up |
+| **Everyone In** | Works with no other follow-up. It comes from elites and bosses, like the other boons that change a run |
+| **Boosts** | They add together. Multiplied, a full set was too strong |
+
+**The extras:** Cut In goes from one broken enemy to the next. Spiral Weave has its own ending with an Echo of each of the five elements (needs Fifth
+Echo). Set It Off gets bigger with more Burn. A follow-up that wins the fight stops the picture on whoever landed it.
+
+**What shows the whole party has something:** Keep Warm puts Ash's fire at everyone's feet, with DAMAGE +15% as it starts. A leaf goes round each
+ally while Tess is ready to shoot. A small gold light hangs over whoever Celestia sang to.
+
+**Where it is:** rules in js/engine.js (FOLLOW, fuJobs), boons in js/boons-follow.js, how it looks in js/followfx.js, Spiral Weave's ending in
+js/fiveweave.js.
+
+**What the tests said** (24 fights each, six kinds of fight, a bot at 60% skill):
+
+| Party | Follow-ups' share of the damage | Damage a second |
+|---|---|---|
+| One follow-up boon | 4 to 11% | about the same or a little more |
+| Four follow-up boons | 22% | fights 76 s, against 91 s with four usual boons |
+| A full build of ten | 39% | 274, against 266 for ten usual boons |
+| The risky build (Better Together and Easy Target) | 56% | 327 |
+| Tess on the bench with +50 CRIT | 13%, 73% of her shots critical | 216, against 189 without her |
+
+Every party won 96 to 100% of its fights. A full build is over the 25 to 30% share in section 6, but it isn't stronger than ten usual boons, so it stays.
+Better Together with only two follow-ups gives nothing: it's for a full build.
+
+Every fight in the game (472, test fights included) also ran once with all follow-ups on: no errors. The Magistrate's law that hurts attackers doesn't count
+follow-up damage. After an enemy's own move, only Cut In and Everyone In can happen, when a counter or a block breaks it.

@@ -10,9 +10,12 @@
 
 const BoonPop = {
   pops: [],          // { id, u, t0, named }
+  own: {},           // (outside a run: what has shown its name)
+  name: id => (id.startsWith('up.') ? UPGRADES[id.slice(3)].name : BOONS[id].name),
   flash: {},         // a counter that just fired: key -> fight time
   // the run's boon holding this mod, for this fighter (or the party's)
   find(key, u) {
+    if (key.startsWith('up') && u && typeof upOfMod === 'function') { const id = upOfMod(key, u.kind); if (id) return 'up.' + id; }          // (plan 70) a level upgrade: theirs, run or not
     if (typeof Run === 'undefined' || !Run.s || !Run.s.boons || App.runKind === 'lesson') return null;
     for (const e of Run.s.boons) {
       const id = boonId(e), B = BOONS[id], who = boonWho(e);
@@ -23,7 +26,7 @@ const BoonPop = {
   },
   on(V, e) {
     const id = this.find(e.key, e.unit); if (!id || e.key === 'coinFlip') return;          // (Six-Shot's coin says its own name as it lands: js/gunman.js)
-    const S = Run.s, C = S.boonFired = S.boonFired || {}; C[id] = (C[id] || 0) + 1;
+    const S = Run.s || this.own, C = S.boonFired = S.boonFired || {}; C[id] = (C[id] || 0) + 1;
     // a boon that fires as the fight starts waits for the intro to end
     const F = V.F, t0 = Math.max(e.t, F && F.intro ? F.intro.end + 0.2 : 0);
     // the same boon on the same one, close together, makes one pop
@@ -35,11 +38,15 @@ const BoonPop = {
   },
   // where a pop stands: over the one it helped, or over the middle of the party
   spot(V, u) {
+    if (u && V.F && typeof fuBenched === 'function' && fuBenched(V.F, u)) { const H = V.F.living('hero'), b = H.reduce((m, q) => (q.x < m.x ? q : m), H[0] || u); return View.toUI(b.x - 34, Math.min(...H.map(q => q.y)) - 90); }          // (plan 73: Tess from the bench, where she leaps in)
     const hs = u ? [u] : (V.F ? V.F.living('hero') : []);
     if (!hs.length) return { x: AW / 2, y: 140 };
-    const x = hs.reduce((n, q) => n + (V.of(q) ? V.of(q).x : q.x), 0) / hs.length, top = Math.min(...hs.map(q => q.y - ((ART[artOf(q.kind)] || {}).tall || 60)));
+    const away = v => v.react && /^fu/.test(v.react.kind);          // (a follow-up: its name stays where he set off from)
+    const x = hs.reduce((n, q) => n + (V.of(q) && !away(V.of(q)) ? V.of(q).x : q.x), 0) / hs.length, top = Math.min(...hs.map(q => q.y - ((ART[artOf(q.kind)] || {}).tall || 60)));
     return View.toUI(x, top - 14);
   },
+  // (plan 70) a close-up hides the pops: an upgrade that still has its name to show waits for it to end
+  wait(t) { let n = 0; for (const p of this.pops) if (p.named && p.id.startsWith('up.')) p.t0 = Math.max(p.t0, t + 0.05 + n++ * 0.22); },
   draw(t) {
     const V = View, F = V.F; if (!F) return;
     this.pops = this.pops.filter(p => t < p.t0 + 1.4);
@@ -49,7 +56,7 @@ const BoonPop = {
       const g = UI.g; g.save(); g.globalAlpha = a;
       const pop = k < 0.1 ? 1 + (0.1 - k) * 4 : 1;
       boonIconDraw(p.id, x - 11, y - 11 - Math.round((pop - 1) * 6), { on: k < 0.25 });
-      if (p.named) { const nm = BOONS[p.id].name.toUpperCase(), nw = uiTextW(nm, { track: 1 }) + 14; slab(UI.g, Math.round(x - nw / 2), y + 13, nw, 12, 4, 'rgba(18,13,14,0.88)'); UI.g.fillStyle = HOT[3]; UI.g.fillRect(Math.round(x - nw / 2 + 4), y + 13, nw - 4, 1); uiText(nm, x, y + 22, { color: BOONS[p.id].tier >= 3 ? '#ffd27a' : HY.cream, edge: 'line', align: 'center', track: 1 }); }
+      if (p.named) { const nm = this.name(p.id).toUpperCase(), nw = uiTextW(nm, { track: 1 }) + 14; slab(UI.g, Math.round(x - nw / 2), y + 13, nw, 12, 4, 'rgba(18,13,14,0.88)'); UI.g.fillStyle = HOT[3]; UI.g.fillRect(Math.round(x - nw / 2 + 4), y + 13, nw - 4, 1); uiText(nm, x, y + 22, { color: BOONS[p.id] && BOONS[p.id].tier >= 3 ? '#ffd27a' : HY.cream, edge: 'line', align: 'center', track: 1 }); }
       g.restore();
     }
     this.drawCounters(t);
@@ -96,6 +103,73 @@ const BoonPop = {
         const a = SigFx.body(V, e.from);
         Fx.kind('sgComet', { x0: a.x, y0: a.y, x1: c.x, y1: c.y, h: 20, tones: SG_FIRE.slice(1), size: 2, fly: 1, life: 0.25, t0: t + 0.1, seed: Math.round(t * 89) & 1023, trail: 0.7 });
         Fx.ring({ x: c.x, y: c.y, t0: t + 0.35, r0: 3, r1: 16, life: 0.3, tones: [SG_FIRE[4], SG_FIRE[3], SG_FIRE[2]] });
+      } else if (e.kind === 'upPop') {
+        // (plan 70, Popping Ward) her ward bursts at the one who broke it
+        const a = SigFx.body(V, e.from), T = ['#0f3a4a', '#2a7a94', '#58c0dc', '#b8ecff', '#ffffff'];
+        Fx.ring({ x: a.x, y: a.y, t0: t, r0: 6, r1: 34, life: 0.3, tones: [T[4], T[3], T[2]] });
+        Fx.kind('sgComet', { x0: a.x, y0: a.y, x1: c.x, y1: c.y, h: 14, tones: T, size: 2.2, fly: 1, life: 0.22, t0: t + 0.05, seed: Math.round(t * 83) & 1023, trail: 0.7 });
+        V.lights.push({ x: c.x, y: c.y, r: 40, col: [120, 210, 255], a: 0.4, t0: t + 0.27, life: 0.3 });
+        SigFx.struck(V, { unit: u, dmg: e.dmg, killed: u.down }, t + 0.27, e.from, 'good', -1);
+        Sfx.play('flare', d(0.05));
+      } else if (e.kind === 'upSet') {
+        // (plan 70, Set It Off) all the fire on it goes up at once: sparks drawn in, then it bursts
+        // (2026-12-23, the user: "yes set it off") the more Burn it used up, the bigger: a ring drawn in for each stack, then a
+        // burst as wide as stacks x turns left (p: 0 to 1), with tongues of fire thrown up all round it when it was a lot
+        const T = SG_FIRE, q = V.of(u), y0 = q ? q.y : u.y, k = e.stacks || 1, p = clamp((k * (e.left || 1) - 1) / 11, 0, 1), w = 0.15 + 0.05 * k, sd = Math.round(t * 71) & 1023;
+        for (let i = 0; i < k; i++) Fx.ring({ x: c.x, y: c.y, t0: t + i * 0.05, r0: 34 + 9 * k, r1: 5, life: 0.2, tones: [T[4], T[3], T[2]] });
+        Fx.kind('sgBloom', { x: c.x, y: c.y, r: lerp(20, 54, p), n: Math.round(lerp(12, 28, p)), core: lerp(5, 12, p), tones: T, life: lerp(0.34, 0.6, p), t0: t + w, seed: sd });
+        for (let i = 0; i < 1 + Math.round(p * 2); i++) Fx.ring({ x: c.x, y: c.y, t0: t + w + i * 0.07, r0: 6, r1: lerp(40, 116, p) - i * 14, life: lerp(0.32, 0.5, p), tones: [T[5], T[3], T[2]] });
+        if (p > 0.3) Fx.kind('setTongues', { x: u.x, y: y0, n: Math.round(lerp(5, 11, p)), R: lerp(18, 46, p), h: lerp(20, 62, p), t0: t + w, life: lerp(0.5, 0.8, p), seed: sd & 63 });
+        Fx.kind('motes', { x: u.x, y: y0 - 6, w: lerp(16, 56, p), n: Math.round(lerp(10, 40, p)), tones: T.slice(1), t0: t + w + 0.04, life: 0.8 + 0.4 * p });
+        V.lights.push({ x: c.x, y: c.y, r: lerp(60, 150, p), col: [255, 150, 60], a: lerp(0.4, 0.7, p), t0: t + w, life: lerp(0.3, 0.55, p) });
+        V.shake = { t0: t + w, amp: lerp(3, 9, p), dir: 1, len: lerp(0.2, 0.4, p) }; if (p > 0.6) V.punch = { t0: t + w, amp: 0.07, x: c.x, y: c.y };
+        SigFx.struck(V, { unit: u, dmg: e.dmg, killed: u.down }, t + w, e.from, p > 0.6 ? 'counter' : 'taken', 1);
+        Sfx.play('ignite', d(0)); Sfx.play('flare', d(w)); if (p > 0.6) Sfx.play('crack', d(w));
+      } else if (e.kind === 'upSpread') {
+        // (Spread the Marks) a Mark flies from the one he marked to each of the others (at: once Cut In has landed)
+        const a = SigFx.body(V, e.from), t = e.t + (e.at || 0);
+        Fx.kind('sgComet', { x0: a.x, y0: a.y, x1: c.x, y1: c.y, h: 22, tones: SG_VIOLET, shape: 'mark', fly: 1, life: 0.26, t0: t + 0.06, seed: (Math.round(t * 53) + u.id) & 1023 });
+        Fx.ring({ x: c.x, y: c.y, t0: t + 0.32, r0: 3, r1: 16, life: 0.28, tones: [SG_VIOLET[4], SG_VIOLET[3], SG_VIOLET[2]] });
+        V.num(u, null, 0, '+1 MARK', 'word', t + 0.34);
+        Sfx.play('ting', d((e.at || 0) + 0.32));
+      } else if (e.kind === 'upWind') V.tempo({ unit: u, kind: 'haste', n: e.n }, t + 0.06 * (1 + (u.id % 3)));          // (Wind for All)
+      else if (e.kind === 'upBless') {
+        // (Shared Blessing) the same light comes down on the second one
+        const uv = V.of(u), T = SG_GOLD;
+        if (uv) for (const back of [true, false]) Fx.kind('hWreath', { v: uv, back, floor: back, T, t0: t, life: 0.95 });
+        Fx.ring({ x: u.x, y: u.y, t0: t + 0.62, r0: 5, r1: 26, life: 0.36, tones: [T[4], T[3], T[2]] });
+        V.lights.push({ x: u.x, y: u.y - 26, r: 44, col: [255, 220, 140], a: 0.35, t0: t + 0.2, life: 0.5 });
+        V.num(u, null, 0, 'BLESSED x' + e.n, 'word', t + 0.36);
+      } else if (e.kind === 'upPassOn') {
+        // (Pass It On) the Echo she passed on goes into their weapon
+        const T = ['#0f3a4a', '#2a7a94', '#58c0dc', '#b8ecff', '#ffffff'];
+        Fx.ring({ x: c.x, y: c.y, t0: t, r0: 30, r1: 5, life: 0.26, tones: [T[4], T[3], T[2]] });
+        Fx.kind('motes', { x: u.x, y: u.y - 4, w: 14, n: 12, tones: T, t0: t + 0.1, life: 0.7 });
+        V.lights.push({ x: c.x, y: c.y, r: 44, col: [120, 210, 255], a: 0.4, t0: t + 0.1, life: 0.4 });
+        V.num(u, null, 0, 'STRONGER', 'word', t + 0.2); Sfx.play('flare', d(0.1));
+      } else if (e.kind === 'upCover') {
+        // (Cover Fire) her arrow gets to the attacker first (js/followfx.js has her loose it as the blow comes; this one is for
+        // a blow it could not see coming)
+        if (V.F.act && V.F.act.fuCover) return;
+        const a = SigFx.body(V, e.from), fly = 0.14;
+        Fx.kind('sgArrow', { x0: a.x + 6, y0: a.y, x1: c.x, y1: c.y, tones: SG_GREEN, fly: 0.5, life: fly * 2, t0: t, seed: Math.round(t * 47) & 1023 });
+        Fx.kind('sgBloom', { x: c.x, y: c.y, r: 12, n: 9, core: 3, tones: SG_GREEN, life: 0.22, t0: t + fly, seed: Math.round(t * 43) & 1023 });
+        Sfx.play('twang', d(0)); Sfx.play('hitGood', d(fly));
+      } else if (e.kind === 'upLight') {
+        // (Follow the Light) her light comes off the enemy and into the one who hit it
+        const a = SigFx.body(V, e.from), T = SG_GOLD;
+        Fx.kind('sgComet', { x0: a.x, y0: a.y, x1: c.x, y1: c.y, h: 26, tones: T, size: 2, fly: 1, life: 0.32, t0: t, seed: Math.round(t * 41) & 1023, trail: 0.7 });
+        Fx.ring({ x: c.x, y: c.y, t0: t + 0.32, r0: 4, r1: 22, life: 0.35, tones: [T[4], T[3], T[2]] });
+        V.lights.push({ x: c.x, y: c.y, r: 40, col: [255, 220, 140], a: 0.35, t0: t + 0.32, life: 0.35 });
+        V.num(u, null, 0, '+' + e.heal, 'heal', t + 0.34); Sfx.play('mend', d(0.28));
+      } else if (e.kind === 'upMask' || e.kind === 'upNotYet') {
+        // (plan 70, Second Mask, Not Done Yet) still up, at 1 HP: a hard flash and a ring in their own colour
+        const T = e.kind === 'upMask' ? ['#5a1420', '#c03048', '#ff7a8a', '#ffffff'] : ['#6a4a10', '#d8a030', '#ffe08a', '#ffffff'];
+        Fx.ring({ x: c.x, y: c.y, t0: t, r0: 4, r1: 46, life: 0.45, tones: [T[3], T[2], T[1]] });
+        Fx.ring({ x: c.x, y: c.y, t0: t + 0.08, r0: 2, r1: 28, life: 0.4, tones: [T[3], T[1], T[0]] });
+        V.lights.push({ x: c.x, y: c.y, r: 70, col: e.kind === 'upMask' ? [255, 110, 130] : [255, 220, 130], a: 0.5, t0: t, life: 0.5 });
+        const B = (Run.s || BoonPop.own || {}).boonFired || {}; if ((B[e.kind === 'upMask' ? 'up.secondMask' : 'up.notDoneYet'] || 0) >= 3) V.num(u, null, 0, 'STILL UP', 'word', t + 0.1);          // (while the upgrade still shows its name there, that says it)
+        Sfx.play('bellHit', d(0));
       }
       return;
     }
@@ -144,7 +218,9 @@ const BoonPop = {
   View.reset = function (F) { BoonPop.pops = []; BoonPop.flash = {}; BoonPop.whelpT = null; return reset.call(this, F); };
   // (drawn with the damage numbers: the screen's own layer, over the stage)
   const nd = Nums.draw;
-  Nums.draw = function (t, o) { const r = nd.call(this, t, o); if (App.screen === 'fight' && !(o && o.hidden)) { try { BoonPop.draw(t); } catch (err) { console.error(err); } } return r; };
+  Nums.draw = function (t, o) { const r = nd.call(this, t, o); if (App.screen === 'fight' && !(o && o.hidden)) { try { BoonPop.draw(t); } catch (err) { console.error(err); } }
+    else if (App.screen === 'fight') BoonPop.wait(t);
+    return r; };
 })();
 // (Gold Tooth) gold from the road's events doubled too
 if (typeof RE !== 'undefined') { const g0 = RE.gold; RE.gold = function (s, n) { return g0.call(this, s, n > 0 && Run.runMod('goldMore') >= 1 ? n * 2 : n); }; }

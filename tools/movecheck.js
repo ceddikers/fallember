@@ -36,7 +36,7 @@ function install(ids, block, pics, lifeOf) {
   floatShadow = function () { if (!far) return fs0.apply(this, arguments); };
   const dress = () => { for (const v of View.vis) { const A = v && v.art; if (A && A.draw && !seen.has(A)) { seen.add(A); const d0 = A.draw; A.draw = function (p, st, o) { if (far && st && st.w) return; return d0.call(this, p, st, o); }; } } };
   const fresh = () => { for (const v of View.vis) if (v) { v.key = ''; if (v.gst) for (const g of v.gst) if (g) g.key = null; } };
-  const setups = { rmpSlack: 'ropedmanTied', rmpBelay: 'ropedmanTied', ancHaul: 'anchormanUp', skfAboard: 'skiffmanUp', skfBail: 'skiffmanIn', dvrPend: 'diverUp', snfCap: 'snufferDown', ctrBack: 'cantorDown', rgwReach: 'ringwalkerFar', splPull: 'swordplanterTwo', oflNot: 'onefellLow', fpBankShot: 'fpBankShot', fpWedge: 'fpWedge', fpTickbird: 'fpTickbird', dkFinale: 'tamerLoose', awRide: 'strdWalker', ohKick: 'ouLoose', ohTrample: 'ouLoose' };
+  const setups = { clFeet: 'climberFeetAct', clRound: 'climberRoundAct', clOver: 'climberOverAct', clBackIn: 'climberBackInAct', clBackUp: 'climberBackInAct', clRise: 'climberRise', rmpSlack: 'ropedmanTied', rmpBelay: 'ropedmanTied', ancHaul: 'anchormanUp', skfAboard: 'skiffmanUp', skfBail: 'skiffmanIn', dvrPend: 'diverUp', snfCap: 'snufferDown', ctrBack: 'cantorDown', rgwReach: 'ringwalkerFar', splPull: 'swordplanterTwo', oflNot: 'onefellLow', fpBankShot: 'fpBankShot', fpWedge: 'fpWedge', fpTickbird: 'fpTickbird', dkFinale: 'tamerLoose', awRide: 'strdWalker', ohKick: 'ouLoose', ohTrample: 'ouLoose' };
   function setup(id, move) {
     let f, u, tgt;
     if (PARTY.includes(move.who)) {

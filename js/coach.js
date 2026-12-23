@@ -178,6 +178,18 @@ const COACH = {
     "When it's grown she cuts it, and whoever is standing in it. No wheat, and the cut misses you.",
     "Land a CLEAN hit on her and your own wheat gets shorter. Block her CLEAN and she can't plant any.",
   ] },
+  // (plan 72, the Juggler) the first thing thrown
+  jgCatch: { who: 'archer', face: 'neutral', title: 'CATCH IT', urgent: true, pages: [
+    { say: "See what's going round up there? That's all coming at us, in that order.", at: 'foe:juggler' },
+    'Block one CLEAN and you catch it. She can\'t throw it again, and on your next turn it goes back at her.',
+    'Catch everything and she stops, dazed. Miss one and it goes right back up.',
+  ] },
+  // (plan 72, the Climber) the first attack that went into the pack
+  clPack: { who: 'archer', face: 'neutral', title: 'THE PACK', urgent: true, pages: [
+    { say: 'That went right into the pack. I think I hit a frying pan.', at: 'foe:climber' },
+    'Get every press CLEAN and your attack goes round it, for full damage.',
+    'They can only turn it round twice before their next turn. The two little packs by their name show what\'s left.',
+  ] },
   // (plan 56, the Outrider) the first time the horse speeds up
   ouHorse: { who: 'archer', face: 'neutral', title: 'THE HORSE', urgent: true, pages: [
     { say: 'Her horse just sped up. It does that every turn, and she hits harder each time.', at: 'foe:outrider' },
@@ -263,6 +275,15 @@ const COACH = {
   lvSkill: { who: 'master', face: 'impressed', title: 'NEW SKILL', pages: [
     { say: 'Some levels teach a new skill. It is in their Skills menu from the next fight. If their skills are full, pick one to swap out, or do it later at a campfire or the Gate.', at: 'lv:skill' },
   ] },
+  // (plan 70) one of two, every 5 levels up to 30
+  lvUp: { who: 'master', face: 'impressed', title: 'UPGRADES', pages: [
+    { say: 'Every 5 levels, up to level 30, you pick one of two upgrades. It works in every run from the next fight on.', at: 'lv:up', w: 256 },          // (w: narrow, so it never covers the cards)
+    { say: 'Pick the one that sounds fun. In town you can change it for free: go to the Gate, open Party, then Upgrades.', at: 'lv:up', w: 256 },
+  ] },
+  upTown: { who: 'master', face: 'lesson', title: 'UPGRADES', pages: [
+    { say: 'Fighters now pick an upgrade every 5 levels, up to level 30. It works in every run.' },
+    { say: 'Some of yours are high enough already. Go to the Gate and open Party to pick them. You can change them there for free.' },
+  ] },
 };
 const COACH_FACE = { mage: 'mage', duelist: 'duelist', archer: 'archer', healer: 'healer', master: 'master' };
 const coachTaught = id => !!(typeof Bank !== 'undefined' && Bank.story && Bank.story['taught.' + id]);
@@ -303,7 +324,7 @@ function coachRect(at) {
 // (2026-12-10, later) the user: "i think important, new mechanics, still open". So these open on their own: the first
 // fight's commands and timing, each new member's way of fighting (ROSTER, below), the boss tricks a fight can't be won
 // without (plates, the lit blade, hot iron), a road boss's own rule (wet ink, the six rounds), the ultimate, and the bench. The rest are offered by the note.
-const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder', 'thdDrums', 'mrpWheat', 'ouHorse', 'mjLaws', 'dlPot', 'openHand', 'bridgeGround', 'rivalTrap', 'openSword', 'saiHalo', 'twoSides', 'lvWheel', 'lvRisk']);
+const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder', 'thdDrums', 'mrpWheat', 'ouHorse', 'mjLaws', 'dlPot', 'openHand', 'bridgeGround', 'rivalTrap', 'openSword', 'saiHalo', 'twoSides', 'lvWheel', 'lvRisk', 'lvUp', 'upTown']);
 const TIP_LIFE = 6, TIP_GAP = 45;
 const Coach = {
   on: null,          // { id, i, t0, f0, pages }
@@ -378,6 +399,8 @@ const Coach = {
         { const r3 = typeof rv3In === 'function' && rv3In(F); if (r3 && !r3.down && ((r3.mem.rv3.trap && r3.stance && go('rivalTrap')) || go('bridgeGround'))) return; }          // (plan 54; he may fight alone, so whoever talks is at the rail)
         if (F.units.some(q => q.kind === 'drummer' && !q.down && q.thdLit) && has('archer') && go('thdDrums')) return;          // (plan 66)
         if (F.units.some(q => q.side === 'hero' && q.mrpW) && has('archer') && go('mrpWheat')) return;          // (plan 67)
+        if (F.jgOn && F.units.some(q => q.kind === 'juggler' && !q.down) && has('archer') && go('jgCatch')) return;          // (plan 72)
+        if (F.clOn && F.clHid && F.units.some(q => q.kind === 'climber' && !q.down) && has('archer') && go('clPack')) return;          // (plan 72)
         if (F.units.some(q => q.kind === 'outrider' && !q.down && !q.foot && !q.winded && q.gait > 0) && has('archer') && go('ouHorse')) return;          // (plan 56)
         if (F.mjLaws && F.mjLaws.length && F.units.some(q => q.kind === 'magistrate' && !q.down) && has('duelist') && go('mjLaws')) return;          // (plan 56)
         if (F.dlPot > 0 && F.units.some(q => q.kind === 'dealer' && !q.down) && has('mage') && go('dlPot')) return;          // (plan 56)
@@ -418,6 +441,7 @@ const Coach = {
       else if (RunUI.mode === 'reward' && RunUI.reward && (RunUI.reward.boons || []).length && App.wall - (RunUI.t0 || 0) > 0.8) this.start('boons');
     } else if (App.screen === 'town' && typeof Town !== 'undefined') {
       // (the Forge and the Stall explain themselves in their keepers' panels)
+      if (Town.mode === 'street' && Bank.runs > 0 && !coachTaught('lvUp') && typeof Ups !== 'undefined' && Ups.waiting().length && this.start('upTown')) return;          // (plan 70)
       if (Town.mode === 'street' && Bank.runs > 0 && Bank.embers > 0) this.start('embers');
     }
   },
@@ -486,7 +510,7 @@ const Coach = {
   draw(t) {
     if (!this.on) return this.drawTip();
     const g = UI.g, C = COACH[this.on.id], P = this.page(), lv = typeof LevelShow !== 'undefined' && LevelShow.on;
-    const R = coachRect(P.at), w = 320, h = P.pic ? 136 : 92, fade = clamp((App.wall - this.on.f0) / 0.2, 0, 1);
+    const R = coachRect(P.at), w = P.w || 320, h = P.pic ? 136 : 92, fade = clamp((App.wall - this.on.f0) / 0.2, 0, 1);
     g.save(); g.globalAlpha *= fade;
     if (R) { const pad = 3, rx = R[0] - pad, ry = R[1] - pad, rw = R[2] + pad * 2, rh = R[3] + pad * 2; this.sheet(rx, ry, rw, rh, 0.78); this.frame(rx, ry, rw, rh, t); }
     else { g.globalAlpha *= lv ? 0.45 : 0.6; uiBox(0, 0, AW, AH, '#05040a'); }

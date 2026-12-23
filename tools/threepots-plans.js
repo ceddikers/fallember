@@ -7,7 +7,7 @@
 // What a card is worth, and what two are worth together, comes from the lab (threepots-costs.js, written by threepots-lab.js), as the costs do. Until it was
 // built the stars were my reading of what is written on the cards, and the plans came from games played by the game's own brain, which plays badly.
 const TPPlans = (() => {
-  const { DEFS, save: SAVE } = TP, { costOf, deckMax, DECK_N } = TP.parts, { worth, pair } = TPCosts, both = (a, b) => (pair[a] && pair[a][b]) || 0;
+  const { DEFS, save: SAVE } = TP, { costOf, deckMax, DECK_N, is } = TP.parts, { worth, pair } = TPCosts, both = (a, b) => (pair[a] && pair[a][b]) || 0;
   // two cards go together if having both is worth this much more than having each: STAR points, a point being one more on a card's number
   const STAR = 0.25, goes = (a, b) => a !== b && both(a, b) >= STAR;
 
@@ -24,7 +24,7 @@ const TPPlans = (() => {
   // plan is about. It starts from any twelve and swaps one card at a time, taking a worse deck now and then early on so as not to stop at the first good one.
   // (The same cards and the same limit always give the same deck: the dice here are its own.)
   function build(id, own = SAVE.coll, max = deckMax()) {
-    const P = PLANS.find(p => p.id === id), L = own.filter(c => DEFS[c] && !DEFS[c].from), key = L.includes(P.card) ? P.card : null, suit = c => DEFS[c].suit === id; if (L.length < DECK_N) return null;
+    const P = PLANS.find(p => p.id === id), L = own.filter(c => DEFS[c] && !DEFS[c].from), key = L.includes(P.card) ? P.card : null, suit = c => is(c, id); if (L.length < DECK_N) return null;
     let r = 7; const dice = () => (r = (r * 16807) % 2147483647) / 2147483647, need = id === 'mix' ? 0 : Math.min(6, L.filter(suit).length), cost = D => D.reduce((s, c) => s + costOf(c), 0);
     // (over the limit, or short of the suit: how far off, at a price nothing is worth)
     const off = D => Math.max(0, cost(D) - max) * 3 + Math.max(0, need - D.filter(suit).length) * 4, legal = D => cost(D) <= max && D.filter(suit).length >= need; let top = null, topV = -1e9;

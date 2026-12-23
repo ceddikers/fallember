@@ -16,6 +16,7 @@
      tools/playroad.html?event=painter&lv=6&act=2&party=mage,duelist
      tools/playroad.html?event=gunman   (Six-Shot: level 10, all five, 60 gold; &past=won|lost|cups|cupsLost|walked &won=2&lost=1 to meet him again)
      tools/playroad.html?event=outrider (the Outrider: level 11, all five; &past=won|lost|raced|walked &won=1&lost=1&raced=2&thrown=1 to meet her again)
+     tools/playroad.html?fight=juggler&lv=25&act=6 (the Juggler, just the fight: they have no scene on the road yet; &hp=0.62 they start just above their half; &auto=1 the game picks the moves; they have the stats of good gear, as in tools/jugglercheck.js, or &gear=0 for none)
      tools/playroad.html?event=dealer (the Dealer: level 5, the hero and Sophie; &past=won|lost|hand|walked &won=3&lost=1&card=ace to meet him again)
      tools/playroad.html?event=magistrate (the Magistrate: level 19, all five; &past=won|lost|paid|left &won=1&lost=1&book=archer.mend.hit,hero.plain.clean&cracked=plain to meet him again)
      tools/playroad.html?event=drumman (the Storm Drummer: level 10, all five; &past=won|lost|walked &won=1&lost=1 to meet him again)
@@ -66,7 +67,8 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/songs/boss-drummer.js"></script>
 <script src="../js/songs/boss-reaper.js"></script>
 <script src="../js/songs/boss-outrider.js"></script>
-<script src="../js/songs/boss-magistrate.js"></script><script src="../js/songs/boss-dealer.js"></script>
+<script src="../js/songs/boss-magistrate.js"></script>
+<script src="../js/songs/boss-dealer.js"></script><script src="../js/songs/boss-juggler.js"></script>
 <script src="../js/songs/boss-hands.js"></script>
 <script src="../js/songs/boss-stranger2.js"></script>
 <script src="../js/songs/boss-collector.js"></script>
@@ -107,7 +109,7 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/fields-hollow.js?v=0.88.2"></script>
 <script src="../js/fields-bridge.js"></script>
 <script src="../js/fields-top.js"></script>
-<script src="../js/fields-court.js"></script>
+<script src="../js/fields-court.js"></script><script src="../js/fields-square.js"></script>
 <script src="../js/fields-vault.js"></script>
 <script src="../js/fx.js?v=0.88.2"></script>
 <script src="../js/skillfx.js?v=0.88.2"></script>
@@ -140,7 +142,7 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/hero.js?v=0.88.2"></script>
 <script src="../js/hero-gc.js?v=0.88.2"></script>
 <script src="../js/mage.js?v=0.88.2"></script>
-<script src="../js/magefx.js?v=0.88.2"></script>
+<script src="../js/magefx.js?v=0.88.2-fx2"></script>
 <script src="../js/cast.js?v=0.88.2"></script>
 <script src="../js/duelist.js?v=0.88.2"></script>
 <script src="../js/archer.js?v=0.88.2"></script>
@@ -159,6 +161,7 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/auto.js?v=0.88.2"></script>
 <script src="../js/arts.js?v=0.88.2"></script>
 <script src="../js/levels.js?v=0.88.2"></script>
+<script src="../js/upgrades.js?v=0.88.2"></script>
 <script src="../js/plus/hero.js?v=0.88.2"></script>
 <script src="../js/plus/mage.js?v=0.88.2"></script>
 <script src="../js/plus/duelist.js?v=0.88.2"></script>
@@ -248,12 +251,13 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/foes/hunter-moves.js?v=0.88.2"></script>
 <script src="../js/foes/hunter.js?v=0.88.2"></script>
 <script src="../js/foes/rival-moves.js?v=0.88.2"></script>
-<script src="../js/foes/rival.js?v=0.88.2"></script>
+<script src="../js/foes/rival.js?v=0.88.2-fx3"></script>
 <script src="../js/foes/rival2-moves.js?v=0.88.2"></script>
-<script src="../js/foes/rival2-fx.js?v=0.88.2"></script>
+<script src="../js/foes/rival2-fx.js?v=0.88.2-fx3"></script>
 <script src="../js/foes/rival3-moves.js"></script>
-<script src="../js/foes/rival3-poses.js"></script>
-<script src="../js/foes/rival3-fx.js"></script>
+<script src="../js/foes/rival3-poses.js?v=0.88.2-cut"></script>
+<script src="../js/foes/rival3-fx.js?v=0.88.2-cut"></script>
+<script src="../js/foes/rival3-onecut.js"></script>
 <script src="../js/rival2-story.js?v=0.88.2"></script>
 <script src="../js/foes/sable-moves.js?v=0.88.2"></script>
 <script src="../js/foes/sable.js?v=0.88.2"></script>
@@ -517,6 +521,16 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/foes/outrider.js"></script>
 <script src="../js/foes/outrider-moves.js"></script>
 <script src="../js/foes/outrider-fx.js"></script>
+<script src="../js/foes/juggler-moves.js"></script>
+<script src="../js/foes/juggler-ult-moves.js"></script>
+<script src="../js/foes/juggler.js"></script>
+<script src="../js/foes/juggler-fx.js"></script>
+<script src="../js/foes/juggler-ult.js"></script>
+<script src="../js/foes/climber-moves.js"></script>
+<script src="../js/foes/climber2-moves.js"></script>
+<script src="../js/foes/climber.js"></script>
+<script src="../js/foes/climber-fx.js"></script>
+<script src="../js/foes/climber2-fx.js"></script>
 <script src="../js/foes/outrider-onfoot-moves.js"></script>
 <script src="../js/foes/outrider-onfoot-fx.js"></script>
 <script src="../js/foes/outrider-ride-moves.js"></script>
@@ -620,9 +634,10 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/drumman.js"></script>
 <script src="../js/moonmaid.js"></script>
 <script src="../js/outrider-gifts.js"></script>
-<script src="../js/magistrate-gifts.js"></script><script src="../js/dealer-gifts.js"></script>
+<script src="../js/magistrate-gifts.js"></script>
+<script src="../js/dealer-gifts.js"></script><script src="../js/juggler-gifts.js"></script>
 <script src="../js/flats.js"></script>
-<script src="../js/court.js"></script>
+<script src="../js/court.js"></script><script src="../js/square.js"></script>
 <script src="../js/table.js"></script>
 <script src="../js/scene-fence.js?v=0.88.2"></script>
 <script src="../js/collect.js"></script>
@@ -634,7 +649,7 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/twonight.js"></script>
 <script src="../js/scene-twonight.js"></script>
 <script src="../js/scene-flats.js"></script>
-<script src="../js/scene-court.js"></script>
+<script src="../js/scene-court.js"></script><script src="../js/scene-square.js"></script>
 <script src="../js/scene-table.js"></script>
 <script src="../js/scene-nobody.js"></script>
 <script src="../js/nobodyroad.js"></script>
@@ -642,7 +657,7 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/secretbosses.js"></script>
 <script src="../js/newstops.js"></script>
 <script src="../js/startpick.js"></script>
-<script src="../js/boonswap.js"></script>
+<script src="../js/boonswap.js"></script><script src="../js/redball.js"></script>
 <script src="../js/runsave.js"></script>
 <script src="../js/holdskip.js"></script>
 <script src="../js/restscene.js"></script>
@@ -670,14 +685,24 @@ Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = funct
 <script src="../js/anim62-beasts-a.js"></script>
 <script src="../js/anim62-beasts-b.js"></script>
 <script src="../js/anim63.js"></script>
+<script src="../js/boost.js"></script>
+<script src="../js/foeboost.js"></script>
+<script src="../js/foeboost-boss.js"></script>
 <script src="../js/anim62-react.js"></script>
-<script src="../js/anim62-life.js"></script><script src="../js/foes/coldswords.js?v=0.88.2"></script><script src="../js/foes/stranger3-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-fx.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-fx.js?v=0.88.2"></script><script src="../js/stranger3-story.js"></script>
+<script src="../js/anim62-life.js"></script>
+<script src="../js/foes/coldswords.js?v=0.88.2"></script>
+<script src="../js/foes/stranger3-moves.js?v=0.88.2"></script>
+<script src="../js/foes/stranger3-stand-moves.js?v=0.88.2"></script>
+<script src="../js/foes/stranger3-fx.js?v=0.88.2"></script>
+<script src="../js/foes/stranger3-stand-fx.js?v=0.88.2"></script>
+<script src="../js/stranger3-story.js"></script>
+<script src="../js/truth-home.js"></script>
 
 <!-- Plan 16's new monsters (js/foes/), built and checked v0.53.0. stag.js before fogfang.js (it borrows its mist). -->
 <script>
 SCORE.packs = '../music/packs/';          // (this page is one folder down: without it there was no music here)
 window.addEventListener('load', () => {          // (after the game's own boot)
-  const Q = new URLSearchParams(location.search), ID = Q.get('event') || 'painter', GNT = ID === 'drumman', MOO = ID === 'moonmaid', OUT = ID === 'outrider', MAG = ID === 'magistrate', DLR = ID === 'dealer', SIX = ID === 'gunman' || GNT || MOO || OUT || MAG, COL = ID === 'collector', NMN = ID === 'nightman', SNT = ID === 'saintnight', TWO = ID === 'twonight', LV = +(Q.get('lv') || (DLR ? 5 : MAG ? 19 : TWO ? 16 : NMN ? 14 : SNT ? 15 : COL ? 15 : MOO ? 13 : OUT ? 11 : SIX ? 10 : 6)), ACT = +(Q.get('act') || (DLR ? 1 : MAG ? 8 : NMN || MOO ? 5 : COL || SNT || TWO ? 6 : SIX ? 4 : 2));
+  const Q = new URLSearchParams(location.search), ID = Q.get('event') || 'painter', GNT = ID === 'drumman', MOO = ID === 'moonmaid', OUT = ID === 'outrider', MAG = ID === 'magistrate', DLR = ID === 'dealer', JGL = ID === 'juggler', SIX = !!Q.get('fight') || ID === 'gunman' || GNT || MOO || OUT || MAG || JGL, COL = ID === 'collector', NMN = ID === 'nightman', SNT = ID === 'saintnight', TWO = ID === 'twonight', LV = +(Q.get('lv') || (DLR ? 5 : MAG ? 19 : JGL ? 20 : TWO ? 16 : NMN ? 14 : SNT ? 15 : COL ? 15 : MOO ? 13 : OUT ? 11 : SIX ? 10 : 6)), ACT = +(Q.get('act') || (DLR ? 1 : MAG ? 8 : JGL ? 9 : NMN || MOO ? 5 : COL || SNT || TWO ? 6 : SIX ? 4 : 2));
   const party = (Q.get('party') || (DLR ? 'mage' : SIX || COL || NMN || SNT || TWO ? 'mage,duelist,archer,healer' : 'mage,duelist')).split(',').filter(Boolean), cap = k => k.charAt(0).toUpperCase() + k.slice(1);
   for (const k of party) Bank.story['met' + cap(k)] = true;
   if (ACT > 3) { Bank.story.cleared1 = true; Bank.story.reach2 = ACT - 3; App.area = 2; Bank.pouch = { potion: 3, draught: 2, clear: 1, ash: 1 }; } else Bank.story.reach1 = ACT;
@@ -687,14 +712,15 @@ window.addEventListener('load', () => {          // (after the game's own boot)
   else if (SNT) { Bank.story.cleared2 = true; if (Q.get('past')) Bank.story.saintMet = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0) }; }
   else if (MOO) { Bank.story.cleared2 = true; if (Q.get('past')) Bank.story.moonmaid = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), clean: 0 }; }
   else if (MAG) { Bank.story.cleared2 = true; App.area = 3; Bank.story.gateTop = true; if (Q.get('past')) Bank.story.magistrate = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), paid: +(Q.get('paid') || 0), left: +(Q.get('left') || 0), book: (Q.get('book') || '').split(',').filter(Boolean).map(b => { const [who, law, how] = b.split('.'); return { who, law, how }; }), cracked: (Q.get('cracked') || '').split(',').filter(Boolean) }; }
+  else if (JGL) { Bank.story.cleared2 = true; App.area = 3; Bank.story.gateTop = true; if (Q.get('past')) Bank.story.juggler = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), lesson: +(Q.get('lesson') || 0), walked: 0, best: +(Q.get('best') || 0), came: +(Q.get('came') || 0) }; }
   else if (DLR) { if (Q.get('past')) Bank.story.dealer = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), hand: +(Q.get('hand') || 0), walked: 0, aces: 0, card: Q.get('card') || null }; }
   else if (OUT) { if (Q.get('past')) Bank.story.outrider = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), raced: +(Q.get('raced') || 0), thrown: Q.get('thrown') === '1' }; }
   else if (GNT) { if (Q.get('past')) Bank.story.drumman = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0), quiet: 0 }; }
   else if (Q.get('past')) Bank.story.gunman = { how: Q.get('past'), won: +(Q.get('won') || 0), lost: +(Q.get('lost') || 0) };
   Bank.lv = {};
-  for (const k of ['hero'].concat(party)) { const gain = {}; for (const st of LV_STATS) gain[st] = lvAvgGain(k, st, LV); Bank.lv[k] = { lv: LV, xp: 0, gain }; }
+  for (const k of ['hero'].concat(party)) { const gain = {}; for (const st of LV_STATS) gain[st] = lvAvgGain(k, st, LV); if (Q.get('fight') && Q.get('gear') !== '0') for (const [st, n] of Object.entries({ hp: 260, str: 26, mag: 18, def: 26, res: 20, crit: 6 })) gain[st] = (gain[st] || 0) + n; Bank.lv[k] = { lv: LV, xp: 0, gain }; }
   // every lesson known but the one about this boss
-  for (const id in COACH) if (id !== 'wetInk' && id !== 'cylinder' && id !== 'thdDrums' && id !== 'mrpWheat' && id !== 'ouHorse' && id !== 'openHand' && id !== 'openSword' && id !== 'saiHalo' && id !== 'twoSides') Bank.story['taught.' + id] = true;
+  for (const id in COACH) if (id !== 'wetInk' && id !== 'cylinder' && id !== 'thdDrums' && id !== 'mrpWheat' && id !== 'ouHorse' && id !== 'openHand' && id !== 'openSword' && id !== 'saiHalo' && id !== 'twoSides' && id !== 'jgCatch') Bank.story['taught.' + id] = true;
   if (typeof baseGearGive === 'function') baseGearGive(); applyArts();
   if (typeof Ember !== 'undefined') Ember.start = then => then();
   App.seed = 1 + Math.floor(Math.random() * 99999); App.pickAct = ACT; Run.start(App.seed);
@@ -702,6 +728,7 @@ window.addEventListener('load', () => {          // (after the game's own boot)
   for (const kind of party) if (!s.party.some(p => p.kind === kind)) { const g = wornNowOf(kind), hp = fighterWith(kind, g).hp; s.party.push({ kind, hp, hpMax: hp, gear: g }); }          // (one who only joins during this act)
   if (TWO) s.twoMet = { him: Q.get('him') || 'won', her: Q.get('her') || 'won' };
   const n = Object.values(s.map.nodes).filter(q => q.row === 4)[0];
+  if (Q.get('fight')) { if (Q.get('auto')) App.auto = true; s.path = []; Run.fight({ name: FIGHTS[Q.get('fight')].name, kinds: FIGHTS[Q.get('fight')].enemies.map(e => e.kind) }, 'elite'); if (Q.get('hp')) for (const u of App.F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * +Q.get('hp'))); return; }          // (plan 72) one that has no scene on the road yet
   App.screen = 'run'; n.type = 'event'; n.road = true; n.event = ID; s.path = []; Run.enter(n);
 });
 </script>

@@ -49,6 +49,8 @@
       } else this.made = forge();
       this.n++; App.area = 3; App.pickAct = Q.get('nob') ? 6 + +(Q.get('from') || 2) : null; Bank.who = 'hero'; App.seed = seed + this.n * 7919;
       Run.start(App.seed); this.from = Run.s.act;
+      // (plan 72) &road=juggler: every stop of the act's fourth row is that one
+      if (Q.get('road')) for (const n of Object.values(Run.s.map.nodes || {})) if (n.row === +(Q.get('row') || 4)) { n.type = 'event'; n.road = true; n.event = Q.get('road'); }
     },
     // a run is over: note it; true = play on
     again(R, why) {

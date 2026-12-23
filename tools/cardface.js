@@ -22,25 +22,31 @@ const CardFace = (() => {
   let DD = 2, Q = 3;
   const kept = [], store = () => { const o = {}; kept.push(o); return o; };          // (everything made once and kept, so dots() can empty it)
   function dots(n) { n = Math.max(2, Math.min(4, n)); if (n === DD) return; DD = n; Q = n > 2 ? 2 : 3; for (const o of kept) for (const k in o) delete o[k]; }
-  const bring = (px, w, h) => {          // (px: [r, g, b, a] at w*Q x h*Q -> a canvas of w x h, averaged in light rather than in number)
-    const [c, g] = make(w, h), im = g.createImageData(w, h), d = im.data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let r = 0, e = 0, b = 0, a = 0; for (let v = 0; v < Q; v++) for (let u = 0; u < Q; u++) { const o = ((y * Q + v) * w * Q + x * Q + u) * 4, t = px[o + 3]; if (t) { r += px[o] * px[o] * t; e += px[o + 1] * px[o + 1] * t; b += px[o + 2] * px[o + 2] * t; a += t; } }
-      const o = (y * w + x) * 4; if (a) { d[o] = Math.sqrt(r / a); d[o + 1] = Math.sqrt(e / a); d[o + 2] = Math.sqrt(b / a); d[o + 3] = a / Q / Q; } } g.putImageData(im, 0, 0); return c; };
+  // (2026-12-23. The slow ones, the edges and the smoothing, stop after every row, so warm() can make them a few thousandths of a second at a time and
+  // nothing on the screen waits. half: what is part done. now() is for whoever wants one this moment: it finishes what was begun)
+  const half = store(), finish = it => { let r; do r = it.next(); while (!r.done); return r.value; };
+  const now = (o, k, make) => { if (!o[k]) { o[k] = finish(half[k] || make()); delete half[k]; } return o[k]; };
+  function* slowly(o, k, make) { while (!o[k]) { const r = (half[k] = half[k] || make()).next(); if (r.done) { o[k] = r.value; delete half[k]; } else yield; } }
+  function* bring(px, w, h) {          // (px: [r, g, b, a] at w*Q x h*Q -> a canvas of w x h, averaged in light rather than in number)
+    const [c, g] = make(w, h), im = g.createImageData(w, h), d = im.data; for (let y = 0; y < h; y++, yield) for (let x = 0; x < w; x++) { let r = 0, e = 0, b = 0, a = 0; for (let v = 0; v < Q; v++) for (let u = 0; u < Q; u++) { const o = ((y * Q + v) * w * Q + x * Q + u) * 4, t = px[o + 3]; if (t) { r += px[o] * px[o] * t; e += px[o + 1] * px[o + 1] * t; b += px[o + 2] * px[o + 2] * t; a += t; } }
+      const o = (y * w + x) * 4; if (a) { d[o] = Math.sqrt(r / a); d[o + 1] = Math.sqrt(e / a); d[o + 2] = Math.sqrt(b / a); d[o + 3] = a / Q / Q; } } g.putImageData(im, 0, 0); return c; }
   // ---- a shape becomes a piece of metal: how far in from its edge each dot is, lit by which way that edge faces. inside(x, y) is in units
-  function forge(w, h, inside, M, rings, mid) {
+  const forge = (...a) => finish(forging(...a));
+  function* forging(w, h, inside, M, rings, mid) {
     const R = DD * Q, W2 = w * R, H2 = h * R, N = W2 * H2, inn = new Uint8Array(N), d = new Float32Array(N), [ra, rm, rb] = rings.map(v => v * R), px = new Uint8ClampedArray(N * 4), far = 1e6;
-    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) inn[y * W2 + x] = inside((x + 0.5) / R - 0.5, (y + 0.5) / R - 0.5) ? 1 : 0;
+    for (let y = 0; y < H2; y++, yield) for (let x = 0; x < W2; x++) inn[y * W2 + x] = inside((x + 0.5) / R - 0.5, (y + 0.5) / R - 0.5) ? 1 : 0;
     // (distance to the edge, swept twice: 3-4 chamfer, near enough to true)
     const at = (x, y) => (x < 0 || y < 0 || x >= W2 || y >= H2 ? 0 : d[y * W2 + x]);
-    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) { const i = y * W2 + x; d[i] = inn[i] ? Math.min(far, at(x - 1, y) + 0.955, at(x, y - 1) + 0.955, at(x - 1, y - 1) + 1.369, at(x + 1, y - 1) + 1.369) : 0; }
-    for (let y = H2 - 1; y >= 0; y--) for (let x = W2 - 1; x >= 0; x--) { const i = y * W2 + x; if (inn[i]) d[i] = Math.min(d[i], at(x + 1, y) + 0.955, at(x, y + 1) + 0.955, at(x + 1, y + 1) + 1.369, at(x - 1, y + 1) + 1.369); }
+    for (let y = 0; y < H2; y++, yield) for (let x = 0; x < W2; x++) { const i = y * W2 + x; d[i] = inn[i] ? Math.min(far, at(x - 1, y) + 0.955, at(x, y - 1) + 0.955, at(x - 1, y - 1) + 1.369, at(x + 1, y - 1) + 1.369) : 0; }
+    for (let y = H2 - 1; y >= 0; y--, yield) for (let x = W2 - 1; x >= 0; x--) { const i = y * W2 + x; if (inn[i]) d[i] = Math.min(d[i], at(x + 1, y) + 0.955, at(x, y + 1) + 0.955, at(x + 1, y + 1) + 1.369, at(x - 1, y + 1) + 1.369); }
     const tone = v => { const f = Math.max(0, Math.min(3.999, v)), i = Math.floor(f); return mix(M[i], M[i + 1], f - i); };
-    for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) { const i = y * W2 + x, k = d[i]; if (!inn[i]) continue; let q;
+    for (let y = 0; y < H2; y++, yield) for (let x = 0; x < W2; x++) { const i = y * W2 + x, k = d[i]; if (!inn[i]) continue; let q;
       if (k <= ra) q = INK; else if (k <= ra + rm) { const gx = at(x + 2, y) - at(x - 2, y), gy = at(x, y + 2) - at(x, y - 2), l = Math.hypot(gx, gy) || 1, u = (k - ra) / rm, f = u < 0.45 ? 1 : -0.7 * (u - 0.45) / 0.55;          // (a rounded bar: its outer half faces out, its inner half turns away)
         q = tone(1.9 + f * (gx / l * 0.5 + gy / l * 0.86) * 1.7 + (u < 0.45 ? 0.45 : -0.35)); }
       else if (k <= ra + rm + rb) q = INK; else q = mid ? mid((x + 0.5) / R - 0.5, (y + 0.5) / R - 0.5) : null;
       if (!q) continue; const o = i * 4; px[o] = q[0]; px[o + 1] = q[1]; px[o + 2] = q[2]; px[o + 3] = 255; }
     const all = new Uint8ClampedArray(N * 4); for (let i = 0; i < N; i++) if (inn[i]) all[i * 4 + 3] = 255;
-    return { c: bring(px, w * DD, h * DD), hold: bring(all, w * DD, h * DD), w, h };          // (hold: the whole shape filled, to cut a picture to it)
+    return { c: yield* bring(px, w * DD, h * DD), hold: yield* bring(all, w * DD, h * DD), w, h };          // (hold: the whole shape filled, to cut a picture to it)
   }
   // ---- the four shapes, for a socket: u and v run -1 to 1
   const SHAPE = {
@@ -49,8 +55,9 @@ const CardFace = (() => {
     leaf: (u, v) => { const p = (u - v) * 0.7071, q = (u + v) * 0.7071; return Math.abs(q) <= 0.96 * (1 - Math.pow(Math.abs(p) / 1.36, 2.3)); },
     stone: (u, v) => Math.abs(v) <= 0.96 && Math.abs(u) * 0.86 + Math.abs(v) * 0.42 <= 0.9 };
   const sockets = store();
-  function socket(suit, n, fill, rings) { const key = suit + n + fill + rings; if (sockets[key]) return sockets[key]; const f = SHAPE[suit], r = (n - 1) / 2, M = METAL[suit], dk = mix(M[0], INK, 0.45), top = mix(M[1], INK, 0.35);
-    return (sockets[key] = forge(n, n, (x, y) => f((x - r) / (r + 0.35), (y - r) / (r + 0.35)), M, rings, (x, y) => (fill ? mix(M[2], M[1], Math.max(0, Math.min(1, (y / n - 0.25) * 2))) : mix(top, dk, Math.max(0, Math.min(1, (y / n - 0.15) * 2.2))))).c); }
+  function socket(suit, n, fill, rings) { return now(sockets, suit + n + fill + rings, () => socketing(suit, n, fill, rings)); }
+  function* socketing(suit, n, fill, rings) { const f = SHAPE[suit], r = (n - 1) / 2, M = METAL[suit], dk = mix(M[0], INK, 0.45), top = mix(M[1], INK, 0.35);
+    return (yield* forging(n, n, (x, y) => f((x - r) / (r + 0.35), (y - r) / (r + 0.35)), M, rings, (x, y) => (fill ? mix(M[2], M[1], Math.max(0, Math.min(1, (y / n - 0.25) * 2))) : mix(top, dk, Math.max(0, Math.min(1, (y / n - 0.15) * 2.2)))))).c; }
   // ---- the card's outline: k is how much of a corner the shape takes
   const outline = (suit, w, h, k) => (x, y) => { const a = Math.min(x, w - 1 - x), b = Math.min(y, h - 1 - y);
     if (suit === 'blade') { const tr = x > w / 2 === y < h / 2; return a + b >= (tr ? k * 1.7 : k * 0.4); }          // (cut on the slant: two corners off, two sharp)
@@ -63,19 +70,20 @@ const CardFace = (() => {
 
   // ---- an old picture, drawn a dot at a time, made as fine as the new ones: near tones run together (which takes out the weave), then each corner is
   // rounded by its neighbours, twice (Scale2x), and the result brought down to DD dots
-  function smooth(A, o = {}) {
+  const smooth = (A, o) => finish(smoothing(A, o));
+  function* smoothing(A, o = {}) {
     const w = A.width, h = A.height, src = A.getContext('2d').getImageData(0, 0, w, h).data, rg = o.near || 26, n = o.pass == null ? 2 : o.pass; let a = new Float32Array(src);
-    const soft = (d, r) => { const G = []; for (let i = -r; i <= r; i++) G.push(Math.exp(-i * i / (r * r * 0.7))); let q = d; for (const [ux, uy] of [[1, 0], [0, 1]]) { const b = new Float32Array(q.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; let m = 0; const s = [0, 0, 0]; for (let k = -r; k <= r; k++) { const X = x + ux * k, Y = y + uy * k; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = (Y * w + X) * 4; if (q[j + 3] < 8) continue; const t = G[k + r]; for (let e = 0; e < 3; e++) s[e] += q[j + e] * t; m += t; } if (m) for (let e = 0; e < 3; e++) b[i + e] = s[e] / m; b[i + 3] = q[i + 3]; } q = b; } return q; };
-    for (let k = 0; k < n; k++) { const U = soft(a, 2), b = new Float32Array(a.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; b[i + 3] = a[i + 3]; if (a[i + 3] < 8) continue; let m = 0, m4 = 0; const s = [0, 0, 0]; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const X = x + u, Y = y + v; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = (Y * w + X) * 4; if (a[j + 3] < 8) continue; const c = Math.hypot(U[i] - U[j], U[i + 1] - U[j + 1], U[i + 2] - U[j + 2]) / rg, t = Math.exp(-c * c - (u * u + v * v) / 3.6); for (let e = 0; e < 3; e++) s[e] += a[j + e] * t; m += t; }
+    const soft = function* (d, r) { const G = []; for (let i = -r; i <= r; i++) G.push(Math.exp(-i * i / (r * r * 0.7))); let q = d; for (const [ux, uy] of [[1, 0], [0, 1]]) { const b = new Float32Array(q.length); for (let y = 0; y < h; y++, yield) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; let m = 0; const s = [0, 0, 0]; for (let k = -r; k <= r; k++) { const X = x + ux * k, Y = y + uy * k; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = (Y * w + X) * 4; if (q[j + 3] < 8) continue; const t = G[k + r]; for (let e = 0; e < 3; e++) s[e] += q[j + e] * t; m += t; } if (m) for (let e = 0; e < 3; e++) b[i + e] = s[e] / m; b[i + 3] = q[i + 3]; } q = b; } return q; };
+    for (let k = 0; k < n; k++) { const U = yield* soft(a, 2), b = new Float32Array(a.length); for (let y = 0; y < h; y++, yield) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; b[i + 3] = a[i + 3]; if (a[i + 3] < 8) continue; let m = 0, m4 = 0; const s = [0, 0, 0]; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const X = x + u, Y = y + v; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = (Y * w + X) * 4; if (a[j + 3] < 8) continue; const c = Math.hypot(U[i] - U[j], U[i + 1] - U[j + 1], U[i + 2] - U[j + 2]) / rg, t = Math.exp(-c * c - (u * u + v * v) / 3.6); for (let e = 0; e < 3; e++) s[e] += a[j + e] * t; m += t; }
         // (a dot that stands far off its softened surroundings is drawn, not woven: an eye, a spark, a bright edge. It is kept)
         const f = [s[0] / m, s[1] / m, s[2] / m], off = Math.hypot(a[i] - f[0], a[i + 1] - f[1], a[i + 2] - f[2]), kp = Math.max(0, Math.min(1, (off - (o.keep || 62)) / 40)); for (let e = 0; e < 3; e++) b[i + e] = f[e] + (a[i + e] - f[e]) * kp; } a = b; }
     let W = w, H = h, cur = a; const same = (d, i, j) => Math.abs(d[i] - d[j]) + Math.abs(d[i + 1] - d[j + 1]) + Math.abs(d[i + 2] - d[j + 2]) + Math.abs(d[i + 3] - d[j + 3]) < 42;
-    for (let k = 0; k < 2; k++) { const nw = W * 2, nh = H * 2, d = new Float32Array(nw * nh * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const E = (y * W + x) * 4, B = y ? E - W * 4 : E, C = y < H - 1 ? E + W * 4 : E, L = x ? E - 4 : E, R = x < W - 1 ? E + 4 : E, p = [E, E, E, E];
+    for (let k = 0; k < 2; k++) { const nw = W * 2, nh = H * 2, d = new Float32Array(nw * nh * 4); for (let y = 0; y < H; y++, yield) for (let x = 0; x < W; x++) { const E = (y * W + x) * 4, B = y ? E - W * 4 : E, C = y < H - 1 ? E + W * 4 : E, L = x ? E - 4 : E, R = x < W - 1 ? E + 4 : E, p = [E, E, E, E];
         if (!same(cur, B, C) && !same(cur, L, R)) { if (same(cur, L, B)) p[0] = L; if (same(cur, B, R)) p[1] = R; if (same(cur, L, C)) p[2] = L; if (same(cur, C, R)) p[3] = R; }
         for (let q = 0; q < 4; q++) { const t = ((y * 2 + (q >> 1)) * nw + x * 2 + (q & 1)) * 4; for (let e = 0; e < 4; e++) d[t + e] = cur[p[q] + e]; } } cur = d; W = nw; H = nh; }
     const zm = o.zoom || 1, ow = Math.round(w * DD * zm), oh = Math.round(h * DD * zm), [c, g] = make(ow, oh), im = g.createImageData(ow, oh), f = W / ow, rr = Math.max(1.2, f * 1.05);          // (each dot takes in a little more than itself, so a slope reads as a line)
     const tap = n => { const L = []; for (let x = 0; x < n; x++) { const q = (x + 0.5) * f, l = []; for (let k = Math.floor(q - rr); k <= q + rr; k++) { const t = 1 - Math.abs(k + 0.5 - q) / rr; if (t > 0) l.push([k, t]); } L.push(l); } return L; }, tx = tap(ow), ty = tap(oh);
-    for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) { let r = 0, e = 0, bb = 0, al = 0, m = 0; for (const [Y0, wy] of ty[y]) { const Y = Math.max(0, Math.min(H - 1, Y0)); for (const [X0, wx] of tx[x]) { const i = (Y * W + Math.max(0, Math.min(W - 1, X0))) * 4, t = wx * wy, z = t * cur[i + 3] / 255; r += cur[i] * z; e += cur[i + 1] * z; bb += cur[i + 2] * z; al += z; m += t; } } const o2 = (y * ow + x) * 4; if (al) { const up = o.lift ? 1.05 + 0.6 * Math.pow(1 - Math.min(1, Math.max(r, e, bb) / al / 255), 2.2) : 1; im.data[o2] = r / al * up; im.data[o2 + 1] = e / al * up; im.data[o2 + 2] = bb / al * up; im.data[o2 + 3] = al / m * 255; } }
+    for (let y = 0; y < oh; y++, yield) for (let x = 0; x < ow; x++) { let r = 0, e = 0, bb = 0, al = 0, m = 0; for (const [Y0, wy] of ty[y]) { const Y = Math.max(0, Math.min(H - 1, Y0)); for (const [X0, wx] of tx[x]) { const i = (Y * W + Math.max(0, Math.min(W - 1, X0))) * 4, t = wx * wy, z = t * cur[i + 3] / 255; r += cur[i] * z; e += cur[i + 1] * z; bb += cur[i + 2] * z; al += z; m += t; } } const o2 = (y * ow + x) * 4; if (al) { const up = o.lift ? 1.05 + 0.6 * Math.pow(1 - Math.min(1, Math.max(r, e, bb) / al / 255), 2.2) : 1; im.data[o2] = r / al * up; im.data[o2 + 1] = e / al * up; im.data[o2 + 2] = bb / al * up; im.data[o2 + 3] = al / m * 255; } }
     g.putImageData(im, 0, 0); return c;
   }
 
@@ -91,7 +99,7 @@ const CardFace = (() => {
     busy++; im.onload = () => over(true); im.onerror = () => over(false); im.src = `${FILES.dir}${q.name}.webp?v=${FILES.v}${q.tries ? '&again=' + q.tries : ''}`; next();
   }
   const load = (name, done, rank = 1) => { queue.push({ name, done, rank, tries: 0 }); next(); };
-  const lose = id => { delete faces[id]; for (const k in bigs) if (k.startsWith(id + ':')) delete bigs[k]; };
+  const lose = id => { delete faces[id]; delete faces[id + '*']; for (const k in bigs) if (k.startsWith(id + ':')) delete bigs[k]; };
   function lit(id) {
     if (!lits[id]) { const q = lits[id] = { im: null }; if (FILES.ids.includes(id)) load(id + '-s', im => { q.im = im; lose(id); }, 3); else if (live && CardPaint.has(id)) q.im = CardPaint.littleFine(id, CW - 4, CH - 4); }
     return lits[id].im;
@@ -105,22 +113,27 @@ const CardFace = (() => {
 
   // ---- the large card, without its words. seam: where the picture gives way to the panel, from the top of the card
   const bigs = store(), edges = store();
+  const bigEdge = suit => forging(W, H, outline(suit, W, H, 6), METAL[suit], [1, 2, 1], null), smallEdge = (suit, sig) => { const M = METAL[suit]; return forging(CW, CH, outline(suit, CW, CH, 3), sig ? [M[2], M[3], M[4], M[4], M[4]] : M, [1, 1.5, 0.5], null); };
+  // (a special card's picture is not in c: it is art, and whoever draws the card lays it under c, so that it can move)
+  // two: its second suit. The left half is made of the first suit's metal and the right half of the second's
+  const joined = (a, b, at = 0.5) => { const w = a.width, h = a.height, m = Math.round(w * at), [c, g] = make(w, h); g.drawImage(a, 0, 0, m, h, 0, 0, m, h); g.drawImage(b, m, 0, w - m, h, m, 0, w - m, h); return c; };
   function big(id, suit, seam, sig) {
     const key = id + ':' + seam; if (bigs[key]) return bigs[key];
     const [c, g] = sheet(W, H), M = METAL[suit], P = pic(id), soft = q => { q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; }; soft(g);
-    g.fillStyle = css(COAL[1]); g.fillRect(0, 0, W, H); if (P.art) g.drawImage(P.art, 4, 4, AW, AH); else { const G = g.createRadialGradient(68, 70, 6, 68, 80, 110); G.addColorStop(0, css(M[1])); G.addColorStop(1, css(INK)); g.fillStyle = G; g.fillRect(4, 4, AW, AH); mark(g, suit, 44, 46, 6, css(M[2])); }          // (not here yet: its suit, for the moment it takes)
+    const loose = !!(sig && P.art); if (!loose) { g.fillStyle = css(COAL[1]); g.fillRect(0, 0, W, H); } if (loose); else if (P.art) g.drawImage(P.art, 4, 4, AW, AH); else { const G = g.createRadialGradient(68, 70, 6, 68, 80, 110); G.addColorStop(0, css(M[1])); G.addColorStop(1, css(INK)); g.fillStyle = G; g.fillRect(4, 4, AW, AH); mark(g, suit, 44, 46, 6, css(M[2])); }          // (not here yet: its suit, for the moment it takes)
     // the picture darkens into the panel, and the panel's top edge leans like the game's own slabs
     const G = g.createLinearGradient(0, seam - 22, 0, seam + 8); G.addColorStop(0, 'rgba(15,11,12,0)'); G.addColorStop(1, 'rgba(15,11,12,0.72)'); g.fillStyle = G; g.fillRect(4, seam - 22, W - 8, 32);
     const y0 = seam + 8, y1 = y0 - (W - 8) * 0.045, slope = (dy, h, q) => { g.fillStyle = css(q); g.beginPath(); g.moveTo(4, y0 + dy); g.lineTo(W - 4, y1 + dy); g.lineTo(W - 4, y1 + dy + h); g.lineTo(4, y0 + dy + h); g.fill(); };
     slope(0, H, COAL[1]); slope(0, 3, COAL[0]); slope(0, 1, M[1]);
     g.fillStyle = css(COAL[2]); g.fillRect(4, H - 18, W - 8, 14); g.fillStyle = css(COAL[3]); g.fillRect(4, H - 18, W - 8, 0.5);
-    if (!sig) { const F = edges['b' + suit] || (edges['b' + suit] = forge(W, H, outline(suit, W, H, 6), M, [1, 2, 1], null)); cut(g, F); put(g, F.c, 0, 0); }
-    return (bigs[key] = { c, over: sig ? null : P.over });
+    if (!sig) { const F = now(edges, 'b' + suit, () => bigEdge(suit)); cut(g, F); put(g, F.c, 0, 0); }
+    return (bigs[key] = { c, over: P.over, art: loose ? P.art : null });
   }
   // the bar the name sits on: leaning, its suit's metal, longer than the card is wide
   const plates = store();
-  function plate(g, x, y, w, suit) {
-    const h = 16, key = suit + w; if (!plates[key]) { const M = METAL[suit], [c, q] = sheet(w + 12, h + 4), lean = h * 0.35;
+  function plate(g, x, y, w, suit, two) {
+    const h = 16, key = suit + w; if (two && !plates[key + two]) { plate(g, x, y, w, suit); plate(g, x, y, w, two); const at = 0.8, A = plates[key], [c, q] = make(A.width, A.height); q.drawImage(A, 0, 0); q.beginPath(); q.moveTo(A.width * at, 0); q.lineTo(A.width, 0); q.lineTo(A.width, A.height); q.lineTo(A.width * at - A.height * 0.35, A.height); q.clip(); q.clearRect(0, 0, A.width, A.height); q.drawImage(plates[two + w], 0, 0); plates[key + two] = c; }
+    if (two) { put(g, plates[key + two], x - 3, y - 2); return; } if (!plates[key]) { const M = METAL[suit], [c, q] = sheet(w + 12, h + 4), lean = h * 0.35;
       const bar = (d, fill) => { q.fillStyle = fill; q.beginPath(); q.moveTo(3 + lean - d, 2 - d); q.lineTo(3 + lean + w + d, 2 - d); q.lineTo(3 + w + d, 2 + h + d); q.lineTo(3 - d, 2 + h + d); q.fill(); };
       bar(1, css(INK)); const G = q.createLinearGradient(0, 2, 0, 2 + h); G.addColorStop(0, css(M[4])); G.addColorStop(0.07, css(M[4])); G.addColorStop(0.1, css(M[3])); G.addColorStop(0.45, css(mix(M[3], M[2], 0.6))); G.addColorStop(0.8, css(M[2])); G.addColorStop(1, css(M[1])); bar(0, G);
       q.save(); q.beginPath(); q.moveTo(3 + lean, 2); q.lineTo(3 + lean + w, 2); q.lineTo(3 + w, 2 + h); q.lineTo(3, 2 + h); q.clip(); q.fillStyle = css(M[1]); for (const [e, t] of [[-9, 2], [-5, 1]]) { q.beginPath(); q.moveTo(3 + lean + w + e, 2 + 3); q.lineTo(3 + lean + w + e + t, 2 + 3); q.lineTo(3 + w + e + t + 1, 2 + h - 2); q.lineTo(3 + w + e + 1, 2 + h - 2); q.fill(); } q.restore(); plates[key] = c; }
@@ -138,17 +151,20 @@ const CardFace = (() => {
 
   // ---- the little card, 44 x 56 with MG round it
   const faces = store();
-  function face(id, suit, sig, ink) {
-    if (faces[id]) return faces[id];
+  // (bare: without the picture, to lay over one that moves)
+  function face(id, suit, sig, ink, two, bare) {
+    const key = bare ? id + '*' : id; if (faces[key]) return faces[key];
     const [c, g] = sheet(CW + MG * 2, CH + MG * 2), [k, q] = sheet(CW, CH), M = METAL[suit], A = lit(id);
-     q.fillStyle = css(COAL[1]); q.fillRect(0, 0, CW, CH); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; if (A) q.drawImage(A, 2, 2, CW - 4, CH - 4); else { q.fillStyle = css(M[0]); q.fillRect(2, 2, CW - 4, CH - 4); mark(q, suit, 14, 20, 2, css(M[2])); }
-    const F = edges['s' + suit + !!sig] || (edges['s' + suit + !!sig] = forge(CW, CH, outline(suit, CW, CH, 3), sig ? [M[2], M[3], M[4], M[4], M[4]] : M, [1, 1.5, 0.5], null)); cut(q, F); put(q, F.c, 0, 0); put(g, k, MG, MG);
-    put(g, socket(suit, 21, false, [1, 1.5, 0.5]), MG - 3, MG - 3); put(g, socket(suit, 15, true, [1, 1, 0]), MG + CW - 14, MG + CH - 14); mark(g, suit, MG + CW - 10.5, MG + CH - 10.5, 1, ink);
-    return (faces[id] = c);
+    if (!bare) { q.fillStyle = css(COAL[1]); q.fillRect(0, 0, CW, CH); } q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; if (bare); else if (A) q.drawImage(A, 2, 2, CW - 4, CH - 4); else { q.fillStyle = css(M[0]); q.fillRect(2, 2, CW - 4, CH - 4); mark(q, suit, 14, 20, 2, css(M[2])); }
+    const edge = s => now(edges, 's' + s + !!sig, () => smallEdge(s, sig)), E = edge(suit), E2 = two && edge(two), F = two ? { c: joined(E.c, E2.c), hold: joined(E.hold, E2.hold), w: E.w, h: E.h } : E; if (!bare) cut(q, F); put(q, F.c, 0, 0); put(g, k, MG, MG);
+    put(g, socket(suit, 21, false, [1, 1.5, 0.5]), MG - 3, MG - 3); const m2 = two || suit; put(g, socket(m2, 15, true, [1, 1, 0]), MG + CW - 14, MG + CH - 14); mark(g, m2, MG + CW - 10.5, MG + CH - 10.5, 1, two === 'cup' ? '#120d0e' : two ? '#f4e6cc' : ink);
+    return (faces[key] = c);
   }
   // the little crown a special wears on its top edge
   const crowns = store();
-  function crown(g, x, y, suit, dim) {
+  function crown(g, x, y, suit, dim, tier, two) {
+    if (two) { const k2 = suit + two + !!dim; if (!crowns[k2]) { crown(g, x, y, suit, dim); crown(g, x, y, two, dim); crowns[k2] = joined(crowns[suit + !!dim], crowns[two + !!dim]); } put(g, crowns[k2], x - 7.5, y - 1); return; }
+    if (tier === 'rare') { const k1 = suit + !!dim + 'gem'; if (!crowns[k1]) { const [c, q] = sheet(15, 9), M = METAL[suit], gem = (d, f) => { q.fillStyle = f; q.beginPath(); q.moveTo(7.5, 0.6 - d); q.lineTo(11.3 + d, 4.6); q.lineTo(7.5, 8.4 + d); q.lineTo(3.7 - d, 4.6); q.fill(); }; q.translate(0, 0.1); gem(0.6, css(INK)); gem(-0.3, css(M[dim ? 1 : 3])); q.fillStyle = css(M[dim ? 0 : 4]); q.beginPath(); q.moveTo(7.5, 1.4); q.lineTo(7.5, 4.6); q.lineTo(4.6, 4.6); q.fill(); q.fillStyle = css(M[dim ? 0 : 2]); q.beginPath(); q.moveTo(7.5, 7.6); q.lineTo(7.5, 4.6); q.lineTo(10.4, 4.6); q.fill(); crowns[k1] = c; } put(g, crowns[k1], x - 7.5, y - 1); return; }
     const key = suit + !!dim; if (!crowns[key]) { const [c, q] = sheet(15, 9), M = METAL[suit]; q.translate(7.5, 1.5); const path = () => { q.beginPath(); q.moveTo(-5, 0); q.lineTo(-2.2, 2.2); q.lineTo(0, -0.8); q.lineTo(2.2, 2.2); q.lineTo(5, 0); q.lineTo(3.8, 5.6); q.lineTo(-3.8, 5.6); q.closePath(); };
       q.lineJoin = 'round'; q.strokeStyle = css(INK); q.lineWidth = 2.4; path(); q.stroke(); const G = q.createLinearGradient(0, 0, 0, 6); G.addColorStop(0, '#fff2cc'); G.addColorStop(0.45, css(M[3])); G.addColorStop(1, css(M[2])); q.fillStyle = dim ? css(M[1]) : G; path(); q.fill(); q.fillStyle = dim ? css(M[0]) : '#fff2cc'; for (const u of [-1.8, 1.8]) { q.beginPath(); q.arc(u, 4, 0.7, 0, 7); q.fill(); } crowns[key] = c; }
     put(g, crowns[key], x - 7.5, y - 1);
@@ -188,7 +204,18 @@ q.translate(11, CH - 11); q.fillStyle = 'rgba(11,8,9,0.8)'; q.beginPath(); q.arc
     else { const D = forge(w, h, (x, y) => Math.abs(x - w / 2 + 0.5) + Math.abs(y - h / 2 + 0.5) * 0.86 <= 20.5, M, [1, 1, 0.5], () => COAL[1]); put(g, D.c, 0, 0); for (const [x, y] of [[w / 2, h / 2 - 7.4], [w / 2 - 6.6, h / 2 + 5], [w / 2 + 6.6, h / 2 + 5]]) pot(g, x, y, 1); }
     cut(g, F); put(g, F.c, 0, 0); return (backs[key] = c);
   }
-  // the edges take a moment to forge, so they are made one at a time while the title is up
-  function warm() { const L = []; for (const s of ['blade', 'cup', 'leaf', 'stone']) L.push(() => face('-' + s, s, false, '#fff'), () => face('+' + s, s, true, '#fff'), () => big('-' + s, s, 120, false), () => typeof CardFrame !== 'undefined' && CardFrame.ready(s)); const n = DD, one = () => { if (DD !== n) return; const f = L.shift(); if (f) { f(); setTimeout(one, 40); } }; setTimeout(one, 300); }
-  return { get DD() { return DD; }, dots, put, mark, crown, frost, smooth, W, H, MG, METAL, big, plate, socket, face, back, warm, fetch, pic, lit, FILES };
+  // the edges take a moment to forge, so they are made while the title is up (first: what the page itself wants made, then the backs, which every duel opens on).
+  // One job at a time; a job that comes in steps gets SLICE ms and then the screen has its turn, so this can run on into a duel and nobody sees it
+  const SLICE = 6; let jobs = null;
+  // (something is wanted before its turn: it goes to the front. False when there is no queue any more, and then whoever asks makes it at once)
+  const soon = f => { if (!jobs) return false; jobs.unshift(f); return true; };
+  function warm(first = []) {
+    const L = first.concat(() => back(18, 24), () => back()), n = DD; let job = null;
+    for (const s of ['blade', 'cup', 'leaf', 'stone']) L.push(...[[21, false, [1, 1.5, 0.5]], [15, true, [1, 1, 0]], [37, false, [1, 2, 1]]].map(a => () => slowly(sockets, s + a.join(''), () => socketing(s, ...a))), () => slowly(edges, 's' + s + false, () => smallEdge(s)), () => slowly(edges, 's' + s + true, () => smallEdge(s, true)),
+      () => face('-' + s, s, false, '#fff'), () => face('+' + s, s, true, '#fff'), () => slowly(edges, 'b' + s, () => bigEdge(s)), () => big('-' + s, s, 120, false), () => typeof CardFrame !== 'undefined' && CardFrame.ready(s), () => typeof CardFrame !== 'undefined' && CardFrame.ready(s, 'gem'));
+    jobs = L; const one = () => {
+      if (DD !== n) return; if (!job) { if (!L.length) { if (jobs === L) jobs = null; return; } const r = L.shift()(); job = r && r.next ? r : null; }
+      for (const t = performance.now(); job && performance.now() - t < SLICE;) if (job.next().done) job = null; setTimeout(one, SLICE); };
+    setTimeout(one, 300); }
+  return { get DD() { return DD; }, dots, put, mark, crown, frost, smooth, smoothing, finish, W, H, MG, METAL, big, plate, socket, face, back, warm, soon, fetch, pic, lit, FILES };
 })();

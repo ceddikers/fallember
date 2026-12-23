@@ -659,6 +659,40 @@ const FOE_TELLS = {
   mrpReap: '{N} gets down low to cut all the wheat',
   mrpMoon: '{N} lifts the scythe to the sky',
   mrpHarvest: '{N} is cutting it all at once',
+  // ---- The Climber (plan 72)
+  clWalk: '{N} hops over, waving hello',
+  clStrap: '{N} takes the pack off to swing it at you',
+  clBack: '{N} is going to hit you with the pack',
+  clLeap: '{N} throws the pack up and runs under it',
+  clCarry: '{N} trusts the ember to catch them',
+  clTea: '{N} sits down. Your hits do more now',
+  clDig: '{N} is digging for something in the pack',
+  clBomb: '{N} kicks a bottle over. It blows up',
+  clDrink: '{N} drinks a potion to heal',
+  clCards: '{N} wants you to pick a card for them',
+  clDrop: '{N} is taking the pack off for real',
+  clFeet: '{N} is a lot faster without the pack',
+  clRound: '{N} runs right round you, cutting',
+  clOver: '{N} goes over you and the pack goes under',
+  clBackIn: '{N} is trying to stand the pack up again',
+  // ---- The Juggler (plan 72)
+  jgOpen: '{N} throws things at you, one at a time',
+  jgTop: '{N} stands on her hands to kick at you',
+  jgOver: '{N} throws them over you and gets behind you',
+  jgKnife: '{N} has a board and three knives',
+  jgWheel: '{N} gets on one wheel to ride at you',
+  jgLadder: '{N} runs up a ladder that\'s going to fall',
+  jgBox: '{N} is not in that trunk',
+  jgRally: '{N} wants to see you send the ball back',
+  jgHold: '{N} gives you a plate. Don\'t drop it',
+  jgHeads: '{N} is coming across on your heads',
+  jgBounce: '{N} gets on the rope to bounce',
+  jgTada: '{N} takes a bow. Your hits do more now',
+  jgGather: '{N} kicks the trunk to get more things up',
+  jgHalf: '{N} has a bigger show in that trunk',
+  jgDark: '{N} is putting the lights out',
+  jgVol: '{N} is looking for a volunteer',
+  jgUlt: '{N} throws it all up. It all comes down',
   // ---- The Outrider (plan 56)
   ouPass: '{N} rides off to come back with the lance',
   ouRear: '{N} rides up and the horse starts to rear',
@@ -882,7 +916,7 @@ const FOE_TELLS = {
 };
 // Who, in words: "The Tusker" at the start of a sentence, "the Tusker" in the middle; a name of a person stays as it is.
 const FOE_PROPER = new Set(['sable', 'sixshot']);
-const FOE_WORD = { strangerII: 'He', dealer: 'He', magistrate: 'He', drummer: 'He', snuffer: 'He', cantor: 'He', swordplanter: 'He', reaper: 'She', outrider: 'She', outhorse: 'The horse', sixshot: 'He', shroud: 'He', saint: 'She', collector: 'He', rival: 'He', sable: 'She', inkmaster: 'She' };          // (the line at the foot of the screen, js/main.js: 'He goes for the hero'; every other foe is 'It')
+const FOE_WORD = { climber: 'They', juggler: 'She', strangerII: 'He', dealer: 'He', magistrate: 'He', drummer: 'He', snuffer: 'He', cantor: 'He', swordplanter: 'He', reaper: 'She', outrider: 'She', outhorse: 'The horse', sixshot: 'He', shroud: 'He', saint: 'She', collector: 'He', rival: 'He', sable: 'She', inkmaster: 'She' };          // (the line at the foot of the screen, js/main.js: 'He goes for the hero'; every other foe is 'It')
 function foeTellName(kind, start) {
   const n = (KITS[kind] && KITS[kind].name) || 'It';
   if (FOE_PROPER.has(kind)) return n;

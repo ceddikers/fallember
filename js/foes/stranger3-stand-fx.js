@@ -141,7 +141,7 @@ function cwLostAt(u, t) {
 }
 // the thin sword while he holds it, and his own while it stands in the floor beside him
 function cwThinAt(V, a, t) {
-  const T = a.cwThin, su = cwSwU(V.F, 'thin'), v = V.of(a.actor); if (!su || !v || t < T.take || t >= T.put) return null;
+  const T = a.cwThin, su = cwSwU(V.F, 'thin'), v = V.of(a.actor); if (!su || !v || !v.p || t < T.take || t >= T.put) return null;
   const S = cwStandAt(su), G = ksRig(v.p), f = v.flip ? -1 : 1, H = { x: v.x + f * G.handL.x, y: v.y + G.handL.y }, pw = v.flip ? v.p.pw : 180 - v.p.pw, r = pw * D2R, len = CW_LEN.thin, C = { x: H.x + Math.cos(r) * (len / 2 + 1), y: H.y + Math.sin(r) * (len / 2 + 1) };
   const k = smooth(clamp((t - T.take) / 0.55, 0, 1)) * (1 - smooth(clamp((t - T.back) / (T.put - T.back), 0, 1)));
   return { x: lerp(S.x, C.x, k), y: lerp(S.y, C.y, k), ang: cwAngTo(90, pw, k) };

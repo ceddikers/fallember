@@ -903,3 +903,85 @@ The user: "i like the song but i want, when choosing to start a fight, the song 
 - **Loudness.** This page had never set the game's music level, so the song was squashed and hid the card sounds. The calm song is now about 5 dB lower, the fight about 6 dB over it, and the card sounds 5 dB higher.
 - **A hidden page** pauses the song, and it goes on from the same note.
 - **Checked:** 1,068 random switches with a pretend clock (every one on the beat, every written note played, no silence), recordings of both joins and the whole loop, and a real duel with the sound on.
+
+## Added 2026-12-23: the first duel opens without a freeze
+
+The screen froze for about 0.7 seconds as the first duel opened. The page's own code took only about 0.1 of that. There were two causes.
+
+- **New kinds of drawing.** The browser stops to make a small program the first time it meets a new kind of drawing, then keeps it for next time, so it was worst on a first visit. The two that cost most were a shape filled with a straight blend of colours (about 0.12 s) and one filled with a round blend (about 0.19 s). The table, its studs and the card backs use them. No menu does.
+- **`prime()`** in `tools/threepots-ui.js` puts a dab of each kind on the stage before the first frame, black on black, while the page is still opening. It holds only what the duel uses: every possible kind cost twice as much (774 ms against 348, once, on a first visit). If a screen brings in a new kind of drawing and stutters the first time, add a dab of it there.
+- **Slow pictures.** On a phone's sharp screen each special card's border takes about 0.3 s to make, or more on a busy machine. They were made one by one on timers, so one could land in the duel (a stop of about 1 s as the first card flew in).
+- **`CardFace.warm()`** now makes the edges, sockets and borders in slices of 6 ms, with the screen's turn between them. If a card is wanted before its picture is ready, `now()` finishes the one already begun. A new slow picture should be a `function*` that yields once a row.
+- **Checked,** first visits, old against new: wide screen, five deals, worst frame in the duel 680 to 884 ms before, 47 to 67 after. Phone shape, three deals, 739 to 838 before, 50 to 72 after. Every card picture is the same dot for dot at all three sharpness levels. The computer was busy, so times are rough. Not tried on a real phone.
+
+## Added 2026-12-23: legendary cards, cards with two suits, and special moves
+
+The user: "id love if special cards had their own special play animation and hovering/holding animation like hearthstone legendaries do (maybe we can reclassify cards as legendary etc) maybe we can even add some cross class cards like blade leaf? i think we have a leaf that behaves like a blade too, those would be super special cards". Verdict pending.
+
+**Three kinds of special card** (`tier` in `DEFS`, `tools/threepots.js`). The kind changes how a card looks and how often you win it. It never changes its cost: only the lab does that.
+
+| Kind | How many | On the card | Chance as a prize |
+|---|---|---|---|
+| Rare | 15 | a stone on top of its frame, a small gem on the little card | 3 |
+| Legendary | 15 | the dragon, a crown | 2 |
+| Two suits | 6 | the dragon and frame in two metals, a two-coloured crown | 1 |
+
+(The last column is a weight for each card: a rare is three times as likely as a two-suit card. `prizeFrom()`.)
+
+**The six with two suits.** A card with two suits does what both do, and counts as both for every other card, the deck screen's tabs and BUILD FOR ME. All six were already special cards of one suit; Drake is the Leaf that behaved like a Blade.
+
+| Card | Suits | Number | Cost before, now | What it alone does |
+|---|---|---|---|---|
+| Drake | Blade, Leaf | 4 | 5, 5 | When it moves: cuts all their cards there by 1. |
+| Two As One | Blade, Cup | 2 | 3, 6 | Cuts two times. Gives +2, not +1. |
+| Thunder Knight | Blade, Stone | 4 | 4, 5 | If the card it cuts is 5 or more, cuts it by 3. |
+| Skiff Man | Cup, Leaf | 3 | 3, 4 | When it moves: your weakest card here goes with it, and gets +2. |
+| Two Who Stayed | Cup, Stone | 3 | 4, 7 | When played: if you have exactly 1 other card here, both get +2. |
+| Nobody | Leaf, Stone | 4 | 5, 5 | If they cut one of your cards here, the card that did it gets cut instead. |
+
+- **The costs** come from 18,000 more test games with the six in them (`add`, then `price --only`). No card is a must now: going without any one loses 1.9 games in 100 at worst (7 at worst with the old costs). Two Who Stayed is the first card to cost 7.
+- **The Charm-Maker** holds Nobody and Two As One, which are both stronger now. A strong player won 79 in 100 instead of 91, so their `rash` went from 0.2 to 0.35: careless 18, thoughtful 53, strong 87 (before all this: 21, 50, 91). Everyone else is within the margin of the test.
+- **In the code:** `suit2` on a card; `is(id, suit)` asks if it has a suit, `suitsOf(id)` lists them. Never compare `.suit` for a rule.
+
+**How a special card behaves** (`tools/threepots-legend.js`, one entry in `SCENES` for each of the 36, with `hold` and `slam`).
+
+- **Pointed at, chosen or carried:** its picture moves inside its frame and leans away from the pointer, and something of its own happens round it (Drake burns in two colours, the Hunter opens its wings, the Stranger's lantern hangs beside him). The same on the large card, on the deck screen and on a card you have just won. The number and the words are never covered.
+- **Played:** it goes up over the table, and comes down in its own way. From letting go to landing: about 0.46 seconds for a legendary or two-suit card, 0.4 for a rare, 0.2 for a plain card. Then it does its effect (below).
+- **No band.** For a few hours a legendary or two-suit card had a band across the table first, with its eyes and its name. The user: "i dont think they need the cut in, just the animation on placing". Don't bring it back.
+- **The opponent's cards** do it too.
+- **Reduced motion** (a setting of the computer or phone) turns all of it off.
+- **A new special card** needs an entry in `SCENES`, and one in `WORK` if it does something to a card or a pot. Without them it is played as a plain card is.
+- **What to keep:** whole pixels, four or five tones, ragged edges, no soft fades, no large white flash. Every effect was filmed and looked at frame by frame; do that for a new one.
+
+**How a special card does its effect** (`tools/threepots-deeds.js`). The user: "make them have a special animation when they do their effect too, like if they are blade, have them do a special attack animation over to it".
+
+- **`WORK`** has one entry a card: which way of working it uses, and what that looks like. **`KIND`** has the ways: when each hit falls, and how the card itself moves for it.
+
+| Way | Who | What you see |
+|---|---|---|
+| `dash` | Scaled Lancer, Whet Edge, Two As One, Thunder Knight, Drake, Hunter, Glutton | draws back, goes over, strikes, springs home |
+| `paint` | Ash Painter | cuts one by hand, and drops from the brush fly to the others |
+| `sweep` | Sweeper | goes along their whole row |
+| `flare` | Black Sun | hangs over the table and burns every card in the pot, yours too |
+| `breath` | Drake, when it moves | fire along their row |
+| `shoot` | Six-Shot | six shots, one at a time |
+| `blink` | Sable, Shrouded Man, Nobody | gone from its place, out beside the card it cuts, and back |
+| `brush` | Ink Master | one stroke along their row, at the end of the duel, before the count |
+| `cast` | The Dealer, Ash Mother, Ash Pilgrim, Saint, Tamer, Skiff Man, Two Who Stayed, Storm Dancer | sends something to each card it helps |
+| `pull` | Collector, Hoard Keeper, Cloud Eel, One Who Fell, Surveyor, Keystone | calls something in from each card, chip or empty place it counts |
+| `reel` | Roped Man | a rope to each other pot, and the chips come back on it |
+| `frost` | Frozen Bearer | stamps, and ice runs to the card it freezes |
+
+- **Who did it.** `S.did` in the rules now also says which card made each cut. So a card that only answers (the Shrouded Man, Nobody) makes its own attack. The rules themselves did not change.
+- **The numbers** change at the moment each hit lands, card by card, and each pot's total when its own cards have settled. `plan()` works out those moments; `stage()` in `threepots-match.js` shows them.
+- **A card that is eaten or sent back to a hand** keeps its place in the row until that is seen (`gap`), so the Glutton lands beside its meal and not on it.
+- **No move of their own:** Giant's Hands, Stranger, Diver and All In, which change nothing on another card. The Sleeper, and the Ash Pilgrim as it gains, only wake for a moment.
+- **How long:** most are over in half a second to a second after the landing.
+
+**Also changed:** the reading panel and the large card explain both suits; HOW TO PLAY explains the three kinds; the last puzzle's answer has its new number (10 against 6).
+
+**Speed.** `CardFace.warm()` now has four more frames to make, so it runs longer. If a frame is wanted before its turn, the plain one is drawn for a moment and the fine one goes to the front of the queue (`CardFace.soon`). First visits were timed again: worst pause in the first duel 16 to 55 thousandths of a second, and holding or playing six of the cards for the first time, 40 at most. The shine that crosses a large special card was one more new kind of drawing (0.11 s, the first time one was shown large; older than this work), so `prime()` has a dab of it now.
+
+**Checked:** each two-suit rule by hand, and the game's own code against its slow plain version on 6,000 games. 125 random duels at six screen sizes, most of the cards special, entrances skipped at random: no errors, and every score right. A full duel with sound. Films on a wide screen and a phone's shape. Not tried on a real phone.
+
+**Checked again after the attack moves:** every card with a move filmed and looked at, some of them as the opponent's too. 91 more random duels at six screen sizes, with sound and with reduced motion: no errors, no number, total or card left out of place. The rules check agreed on 6,000 games, and every puzzle's hint still wins. A frame with a special card at work takes as long to draw as one with a plain card (3 to 7 thousandths of a second).

@@ -70,6 +70,9 @@ const Music = {
     // (plan 56) the Dealer: "Cut the Deck", then "Full House" from the turn he goes for it
     const dlr = has('dealer');
     if (dlr) return dlr.mem && dlr.mem.dlFull ? 'boss-dealer-2' : 'boss-dealer';
+    // (plan 72) the Juggler: "Tonight Only", "The Second Half" from her finger going up, "Everything at Once" from the lights going out
+    const jgl = has('juggler');
+    if (jgl) return jgl.mem && jgl.mem.dark ? 'boss-juggler-3' : jgl.mem && jgl.mem.half ? 'boss-juggler-2' : 'boss-juggler';
     if (mgs) return F.mjCourt && F.mjCourt.t3 != null ? 'boss-magistrate-2' : 'boss-magistrate';
     const six = has('sixshot');
     if (six) return six.down || (six.mem && (six.mem.fanned || six.mem.nooned)) ? 'boss-sixshot-2' : 'boss-sixshot';
@@ -156,6 +159,7 @@ const Music = {
     'boss-outrider': ['boss-outrider-2', 'won', 'fallen', 'road'], 'boss-outrider-2': ['won', 'fallen', 'road'],          // (plan 56)
     'boss-magistrate': ['boss-magistrate-2', 'won', 'fallen', 'road'], 'boss-magistrate-2': ['won', 'fallen', 'road'],          // (plan 56)
     'boss-dealer': ['boss-dealer-2', 'won', 'fallen', 'road'], 'boss-dealer-2': ['won', 'fallen', 'road'],          // (plan 56)
+    'boss-juggler': ['boss-juggler-2', 'won', 'fallen', 'road'], 'boss-juggler-2': ['boss-juggler-3', 'won', 'fallen', 'road'], 'boss-juggler-3': ['won', 'fallen', 'road'],          // (plan 72)
     'boss-reaper': ['boss-reaper-2', 'won', 'fallen', 'road'], 'boss-reaper-2': ['won', 'fallen', 'road'],          // (plan 67)
     'boss-sixshot': ['boss-sixshot-2', 'won', 'fallen', 'road'], 'boss-sixshot-2': ['won', 'fallen', 'road'],
     'boss-shroud': ['boss-shroud-2', 'won', 'fallen', 'road'], 'boss-shroud-2': ['won', 'fallen', 'road'], 'boss-saint': ['boss-saint-2', 'won', 'fallen', 'road'], 'boss-saint-2': ['won', 'fallen', 'road'], 'boss-asone': ['boss-asone-2', 'won', 'fallen', 'road'], 'boss-asone-2': ['won', 'fallen', 'road'],          // (plans 48, 49)
@@ -167,7 +171,7 @@ const Music = {
     'boss-stranger2': ['boss-stranger2-all', 'won', 'fallen', 'truth'], 'boss-stranger2-all': ['boss-stranger2-sung', 'won', 'fallen', 'truth'], 'boss-stranger2-sung': ['won', 'fallen', 'truth'], truth: ['road', 'title', 'camp'],          // (plan 54)
     'boss-duskwing': ['boss-duskwing-2', 'won', 'fallen'], 'boss-duskwing-2': ['won', 'fallen'],
     won: ['road', 'story', 'camp'], fallen: ['ember', 'story', 'road'],
-    shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'boss-rival-c', 'boss-inkmaster', 'boss-sixshot', 'boss-drummer', 'boss-reaper', 'boss-outrider', 'boss-magistrate', 'boss-dealer', 'boss-collector', 'boss-shroud', 'boss-saint', 'boss-asone', 'story'], treasure: ['road'],
+    shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'boss-rival-c', 'boss-inkmaster', 'boss-sixshot', 'boss-drummer', 'boss-reaper', 'boss-outrider', 'boss-magistrate', 'boss-dealer', 'boss-juggler', 'boss-collector', 'boss-shroud', 'boss-saint', 'boss-asone', 'story'], treasure: ['road'],
     story: ['road', 'street', 'menu'], lantern: ['road', 'camp', 'boss-stranger2'], ember: ['road', 'fallen'] },
 
   // (plan 41 step 5) how loud the music is under a menu that keeps the song playing: the run's menu (Tab or I) lowers

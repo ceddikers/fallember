@@ -348,6 +348,10 @@ function fastForward(F) {
   return !pressesDue(F);
 }
 // an attack is under way that still has a press (or a block) to come
+// an enemy's health as its bar shows it: a follow-up's damage is counted as it sets off, and shown as it lands (js/followfx.js)
+function foeHpShown(v, t) { let n = v.u.hp; for (const d of v.dues || []) if (t < d.T) n += d.n; return Math.min(n, v.hpLag); }
+// (Cut In) a name over an enemy's head steps aside while Simon is up there; a boss's bar at the top of the screen stays
+function tagAside(v, t) { const o = v.tagOff; return !!o && t >= o[0] && t < o[1] && !(KITS[v.u.kind].boss || KITS[v.u.kind].topBar || v.u.aso); }
 function pressesDue(F) { const a = F.act; return !(F.over || !a || a.done || (a.blows && a.blows.length && a.blows.every(b => b.grade))); }
 function frame(now) {
   requestAnimationFrame(frame);
@@ -504,7 +508,7 @@ function drawHud(t) {
   // names and health over the enemies go.
   // (v0.61.0) the user: "when a fight is won, the bottom left menu goes away like character status, action bar, etc. like clear
   // the screen basically": a won fight puts it all away (VICTORY and the level-ups have the screen to themselves)
-  const endK = F.over === 'won' && App.overAt ? clamp((App.wall - App.overAt - 0.3) / 0.35, 0, 1) : 0;
+  const endK = F.over === 'won' && App.overAt ? clamp((App.wall - App.overAt - 0.3 - fuWait(F)) / 0.35, 0, 1) : 0;
   const cam = View.camNow || View.camera(t), cutK = Math.max(HeroFx.cut(t), View.slowK(t), introHide(F, t), endK, View.sceneHide ? View.sceneHide(F, t) : 0), hide = uiMotion() ? cutK : cutK > 0 ? 1 : 0;
   const offTop = -Math.round(hide * 54), offBot = Math.round(hide * 76);
   G.save(); G.translate(0, offBot);
@@ -589,7 +593,7 @@ function drawHud(t) {
   for (const v of View.vis) {
     const u = v.u;
     if (u.side === 'enemy') {
-      if (v.alpha <= 0 || cutK > 0 || !v.tag || (v.qsGone && t >= v.qsGone) || (v.art.noTag && v.art.noTag(v, t))) continue;          // (qsGone: the Quickscale has run off the stage)
+      if (v.alpha <= 0 || cutK > 0 || !v.tag || (v.qsGone && t >= v.qsGone) || (v.art.noTag && v.art.noTag(v, t)) || tagAside(v, t)) continue;          // (qsGone: the Quickscale has run off the stage)
       // name and health over each enemy's head: they follow it when it walks or flies over (v0.8.5 left
       // them at home), and stay on the screen
       const tg = View.toUI(v.tag.x, v.tag.y), top0 = v.art.tagFoot ? View.toUI(v.x, u.y + 11).y : Math.max(58, tg.y), cx = typeof tagClear === 'function' ? tagClear(F, u, clamp(tg.x, 36, AW - 36), top0) : clamp(tg.x, 36, AW - 36), top =v.art.tagFoot ? View.toUI(v.x, u.y + 11).y : Math.max(58, tg.y), x = cx - 28, aimed = Menu.aims(u);
@@ -600,7 +604,7 @@ function drawHud(t) {
         if (typeof UI2 !== 'undefined') { slab(UI.g, bx - 14, by - 14, BW + 28, 26 + (u.platesMax ? 4 : 0), 8, 'rgba(14,10,11,0.88)'); uiBox(bx - 6, by - 14, BW + 18, 1, aimed ? HY.hot[0] : HY.hot[3]); }          // (plan 40) a leaning coal slab, hot along its top
         else uiBox(bx - 3, by - 2, BW + 6, 13, 'rgba(10,6,7,0.72)');
         uiText(u.name.toUpperCase(), bx, by - 4, { color: aimed ? '#ffe08c' : HY.cream, edge: 'line', track: 1 });
-        if (u.aso && typeof asoBars === 'function') asoBars(bx, by, BW, u, v, t); else uiBar(bx, by, BW, 5, u.hp / u.hpMax, HY.scarf, v.hpLag / u.hpMax);          // (plan 50) two lives, two bars
+        if (u.aso && typeof asoBars === 'function') asoBars(bx, by, BW, u, v, t); else uiBar(bx, by, BW, 5, foeHpShown(v, t) / u.hpMax, HY.scarf, v.hpLag / u.hpMax);          // (plan 50) two lives, two bars
         if (Settings.foeHp) uiText(Math.ceil(v.hpLag) + ' / ' + u.hpMax, bx + BW / 2, by - 4, { color: '#e8d8c4', edge: 'line', align: 'center' });          // (v0.86.0) the numbers, if asked for
         if (!u.aso) uiBox(bx + Math.round(BW / 2), by - 1, 1, 7, '#0a0607');          // the half mark: where it changes
         if (u.stagMax) uiBar(bx, by + 7, Math.round(BW * 0.6), 2, u.broken ? 1 : u.stag / u.stagMax, u.broken ? (blink ? '#fff6dc' : '#ffc860') : HY.hot[2]);
@@ -629,7 +633,7 @@ function drawHud(t) {
       } else {
         if (typeof UI2 !== 'undefined') { const pw = Math.max(74, uiTextW(u.name.toUpperCase()) + 18), px = cx - Math.round(pw / 2) - 2; slab(UI.g, px, top - 13, pw, 19 + (u.stagMax ? 4 : 0), 5, aimed ? 'rgba(40,22,18,0.92)' : 'rgba(14,10,11,0.82)'); uiBox(px + 5, top - 13, pw - 6, 1, aimed ? HY.hot[0] : HY.hot[3]); }          // (plan 40)
         uiText(typeof UI2 !== 'undefined' ? u.name.toUpperCase() : u.name, cx, top - 5, { color: aimed ? '#ffe08c' : HY.cream, edge: 'line', align: 'center' });
-        uiBar(x, top, 56, 3, u.hp / u.hpMax, KITS[u.kind].barCol || HY.scarf, v.hpLag / u.hpMax);          // (plan 56: barCol, a bar that isn't health)
+        uiBar(x, top, 56, 3, foeHpShown(v, t) / u.hpMax, KITS[u.kind].barCol || HY.scarf, v.hpLag / u.hpMax);          // (plan 56: barCol, a bar that isn't health)
         // (v0.86.0) its health as a number, if asked for: right of the bar, or left of it at the screen's edge
         if (Settings.foeHp && !u.down) { const s = String(Math.ceil(v.hpLag)), past = x + 59 + uiTextW(s) > AW - 2; uiText(s, past ? x - 3 : x + 59, top - 2, { color: '#e8d8c4', edge: 'line', align: past ? 'right' : 'left' }); }
         // the stagger gauge under it, amber; full and flashing while broken
@@ -762,7 +766,7 @@ function drawHud(t) {
     : kind ? 'Press as each hit lands'
     : enemyTurn && !a.blows.length && !(a.move.blows || []).length && !a.move.item ? a.move.hint || ''          // (plan 46, the Cairn) a turn with no attack in it: what it does instead
     : enemyTurn && a.move.calm ? ''          // (plan 30, Quickscale) a turn with no blow in it
-    : enemyTurn && party ? `${(typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind]) || 'It'} goes for ${a.blows[a.bi] && a.blows[a.bi].def.crash ? 'all of you at once' : a.target.kind === 'hero' ? KITS.hero.name : a.target.name}  ·  Space: block  ·  Shift: dodge`
+    : enemyTurn && party ? `${(typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind]) || 'It'} ${typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind] === 'They' ? 'go' : 'goes'} for ${a.blows[a.bi] && a.blows[a.bi].def.crash ? 'all of you at once' : a.target.kind === 'hero' ? KITS.hero.name : a.target.name}  ·  Space: block  ·  Shift: dodge`
     : enemyTurn && a.move.hint ? a.move.hint          // (plan 46) a move whose perfect block does something else
     : enemyTurn ? 'Space: block  ·  block every hit clean to counter  ·  Shift: dodge' : '';
   // (v0.30.2: centred in the room right of the party's panel, so a long hint no longer runs over its gauges)
@@ -1052,6 +1056,10 @@ const STATUS_ART = {
   cwKeeps: { pal: { a: '#fff4cc', b: '#ffc450', c: '#d88020', d: '#6a4410' }, rows: ['...d...', '..ddd..', '.dbabd.', '.dbabd.', '.dcbcd.', '..ddd..', '...d...'] },
   cwOpen:  { pal: { a: '#ffe8d0', b: '#d8a880', c: '#8a5a40', d: '#a8b4c4' }, rows: ['.a.a.a.', '.a.a.a.', 'aababa.', 'abbbbbc', '.bbbbc.', '..bbc..', 'ddddddd'] },
   kept:    { pal: { a: '#fff4cc', b: '#d8b874', c: '#6a4a20', d: '#3e2c1c', e: '#ffffff' }, rows: ['..ddd..', '.abbbc.', 'ab.e.bc', 'ab.a.bc', 'abbbbbc', '.bbbbc.', '..ddd..'] },
+  // (plan 70) left on a fighter by an upgrade: a target (Open Target), a lantern (Follow the Light), an Echo (Pass It On)
+  upOpen: { pal: { a: '#ffffff', b: '#d8f8c0', c: '#7ac84a', x: '#ff5a3a' }, rows: ['..ccc..', '.c.b.c.', 'c..b..c', 'cbbxbbc', 'c..b..c', '.c.b.c.', '..ccc..'] },
+  upLit: { pal: { a: '#ffffff', b: '#ffe9a8', c: '#f0a830', d: '#8a5a18' }, rows: ['...d...', '..ddd..', '.dbabd.', '.dbabd.', '.dcbcd.', '..ddd..', '.......'] },
+  upPassed: { pal: { a: '#ffffff', b: '#8fd8ff', c: '#3a78b8' }, rows: ['...a...', '..abb..', '.abbbc.', 'abbbbbc', '.bbbbc.', '..bbc..', '...c...'] },
 };
 function statusIcon(id, cx, y) {
   const A = STATUS_ART[id], R = A.rows, at = (i, j) => j >= 0 && j < 7 && i >= 0 && i < 7 && R[j][i] !== '.';
@@ -1104,6 +1112,7 @@ function unitStatuses(F, u) {
     if (u.bare) add('unmasked', u.bareTurns);
     if (F.mods.lastStand && !u.stood) add('secondWind');          // (v0.61.0) Second Wind, while it is still ready
   }
+  if (typeof upStatuses === 'function') upStatuses(F, u, add);          // (plan 70) what an upgrade has left on them
   if (typeof kgStatuses === 'function') kgStatuses(F, u, add);          // (plan 30, Storm Kite) its glide line, on it and on those under it
   if (typeof rmStatuses === 'function') rmStatuses(F, u, add);          // (plan 30, Thunder Ram) head to head, on it and on the one it faces
   if (typeof amStatuses === 'function') amStatuses(F, u, add);          // (plan 25, the Ash Mother) her copies are out
@@ -1463,7 +1472,7 @@ const Menu = {
   // (v0.87.4, the user: "the bar to be completely still until the action is chosen and targeting starts ... even for
   // spells like haste") nothing is previewed in the menus; from picking who it goes to, the move's speed, push and tempo
   previewDelay() { const m = this.mode === 'target' && this.previewMove(); return m ? App.F.delayOf(m) : undefined; },
-  previewFree() { const m = this.mode === 'target' && this.previewMove(), t = m && App.F.units[this.targetId()]; return !!m && (m.blows || []).some(b => b.haste || (b.quicken && t === App.F.turn)); },
+  previewFree() { const m = this.mode === 'target' && this.previewMove(), t = m && App.F.units[this.targetId()]; return !!m && (m.blows || []).some(b => b.haste || (b.quicken && (t === App.F.turn || modsOf(App.F, App.F.turn).upWind))); },
   // Haste or Slow the move gives with clean presses: Haste on the striker (haste), on the one aimed at (quicken), Slow on the enemy (slows)
   previewTempo() {
     const m = this.mode === 'target' && this.previewMove(), F = App.F, u = F.turn, t = m && F.units[this.targetId()]; if (!m || !m.blows || !u || !t) return undefined;
@@ -1474,7 +1483,7 @@ const Menu = {
       if (b.raise) for (const h of F.units) if (h.side === 'hero' && h.down) out.push([h, { raise: true }]);          // (Vigil: every fallen one, whoever it is sung to)
       if (b.cleanse) for (const h of b.healParty ? F.living('hero') : [t]) out.push([h, b.cleanse === 'last' ? { clearLast: true } : { clear: true }]);
       if (b.haste && b.haste.clean) out.push([u, { h: b.haste.clean + (modsOf(F, u).hasteMore || 0) }]);
-      if (b.quicken && t.side === 'hero') out.push([t, { h: 2 + (modsOf(F, t).hasteMore || 0) }]);
+      if (b.quicken && t.side === 'hero') for (const h of modsOf(F, u).upWind ? F.living('hero') : [t]) out.push([h, { h: (h === t ? 2 : modsOf(F, u).upWind) + (modsOf(F, h).hasteMore || 0) }]);          // (plan 70, Wind for All)
       if (b.slows && t.side === 'enemy' && !(KITS[t.kind].immune || []).includes('slow')) out.push([t, { s: fightBossy(t) ? Math.max(1, Math.ceil(b.slows / 2)) : b.slows }]);
     }
     return out.length ? out : undefined;
@@ -1489,7 +1498,7 @@ const Menu = {
     let one = 0, all = 0;
     for (const b0 of m.blows) {
       const b = echo && b0.twist && b0.twist[echo] ? Object.assign({}, b0, b0.twist[echo]) : b0;
-      if (b.push) one += b.push.clean || 0;
+      if (b.push) one += b.push.clean || 0; else if (b.study) one += modsOf(F, u).upStudy || 0;
       if (b.pushAll) all += b.pushAll;
       if (echo === 'water' && b.lance && b.input === 'auto') one += ECHO_FREEZE;
     }
@@ -1499,7 +1508,7 @@ const Menu = {
     return out.filter(r => r[1] > 0);
   },
   // what can be aimed at: the enemies, or the party for a move that aims at allies (a mend)
-  foes() { if (this.pick && this.pick.item && this.mode === 'target') return App.F.units.filter(u => u.side === 'hero' && pouchFits(this.pick.item, u)).sort((a, b) => a.x - b.x || a.y - b.y); return App.F.living(this.pick && this.pick.move && this.pick.move.ally && this.mode === 'target' ? 'hero' : 'enemy').slice().sort((a, b) => a.x - b.x || a.y - b.y); },
+  foes() { if (this.pick && this.pick.item && this.mode === 'target') return App.F.units.filter(u => u.side === 'hero' && pouchFits(this.pick.item, u)).sort((a, b) => a.x - b.x || a.y - b.y); return App.F.living(this.pick && this.pick.move && this.pick.move.ally && this.mode === 'target' ? 'hero' : 'enemy').slice().filter(h => !(this.mode === 'target' && this.pick && this.pick.move && this.pick.move.resCost && App.F.turn && h.side === 'hero' && !this.pick.move.party && App.F.turn.chime < App.F.resOf(this.pick.move, App.F.turn, h))).sort((a, b) => a.x - b.x || a.y - b.y); },          // (plan 70, Emergency Song: with too little Resonance, only those it is free on)
   // how far the menu stands above the party's panel
   // (v0.83.0) how far the menu sits above its usual place: so its foot clears the top of the party's slab by 6 (it
   // guessed 16 a fighter, while their slab grows 25 a row, and ran into it with three on the field)
@@ -1552,7 +1561,7 @@ const Menu = {
     if (u && u.bare && m.markBuild) return false;                            // (v0.27.0) unmasked: no Marks
     if (u && c.cmd !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return false;          // (v0.31.0) Silence
     if (u && c.cmd !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return false;          // (plan 18, stranger) Smother
-    if (m.resCost && (!u || u.chime < m.resCost)) return false;               // (v0.27.0) her heals spend Resonance
+    if (m.resCost && (!u || (u.chime < App.F.resOf(m, u) && !App.F.living('hero').some(h => u.chime >= App.F.resOf(m, u, h))))) return false;               // (v0.27.0) her heals spend Resonance
     if (m.ult && u) return fightUltReady(App.F, u);          // (v0.62.0) its own gauge
     return !m.cost || App.F.costOf(m) <= (u ? u.focus : 0);
   },
@@ -1569,7 +1578,7 @@ const Menu = {
     if (u.bare && m.markBuild) return 'Unmasked: no new Marks right now';
     if (c.id !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return 'Silenced: no spells or songs right now';
     if (c.id !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return 'Smothered: no fire skills right now';
-    if (m.resCost && u.chime < m.resCost) return `Needs ${m.resCost} Resonance (you have ${u.chime}). Her songs build it`;
+    if (m.resCost && u.chime < App.F.resOf(m, u)) return `Needs ${App.F.resOf(m, u)} Resonance (you have ${u.chime}). Her songs build it`;
     if (m.ult && App.F.odOn) return 'Not ready: its ring is at ' + Math.floor(u.od) + '%. ' + OD_MODES[u.odMode].name + ': ' + OD_MODES[u.odMode].short;          // (v0.62.0)
     const cost = App.F.costOf(m);
     if (cost > u.focus) return `Needs ${cost} Focus (you have ${u.focus}). Clean presses and clean blocks earn it`;
@@ -1754,7 +1763,8 @@ const Menu = {
     // (a mend: what it restores; a spell's beats land nothing)
     // (a ward: how much each shell takes; Quicken gives no number)
     if (m.ally) { const b = m.blows[m.blows.length - 1], h = k => Math.min(b.ward ? 1e9 : u.hpMax - u.hp, Math.round((b.heal || b.ward || 0) * me.st.mag * DMG_K * (m.cost ? M.skillMul : 1) * k)); return [h(1 - SPREAD), h(1 + SPREAD)]; }
-    const sum = k => (m.blows || []).reduce((n, b) => n + (b.beat ? 0 : fightDamage(me, u, b, m, mul * k, F.K)), 0);
+    const own = typeof upPredict === 'function' ? upPredict(F, me, u, m) : 1;          // (plan 70) their upgrades
+    const sum = k => (m.blows || []).reduce((n, b) => n + (b.beat ? 0 : fightDamage(me, u, b, m, mul * k * own, F.K)), 0);
     return [sum(1 - SPREAD), sum(1 + SPREAD)];
   },
   // A move's card (v0.8.0, plan 04 section 2): what each blow scales on, its element and speed class,
@@ -1771,7 +1781,7 @@ const Menu = {
     const tags = [(m.blows || []).length ? '' : 'NO ATTACK', m.self ? 'SELF' : m.party ? 'WHOLE PARTY' : m.ally ? 'ALLY' : '', m.all ? 'EVERY ENEMY' : '', m.el ? m.el.toUpperCase() : ''].filter(Boolean).join('  ·  ');
     // (2026-12-12) her Echoes get a line each under the note (magefx.js echoLines), lit when she holds the one it consumes
     const u = App.F && App.F.turn;
-    return { scale, tags, note: m === MOVES.brace ? `Half damage until your next turn. +${BRACE_FOCUS} Focus.` : m.note || '', echo: echoLines(m, (u && u.echoes) || []) };
+    return { scale, tags, up: u && typeof upLines === 'function' ? upLines(u.kind, m) : [], note: m === MOVES.brace ? `Half damage until your next turn. +${BRACE_FOCUS} Focus.` : m.note || '', echo: echoLines(m, (u && u.echoes) || []) };
   },
   // (v0.83.0) the card also carries the chosen row's description (hint), which used to sit bottom-centre, far from
   // the menu being read; a row with no move (Items, More, Back) gets a card with its description alone
@@ -1779,7 +1789,7 @@ const Menu = {
     const c = m ? this.card(m) : null, ro = m && m.who === 'duelist' && !m.ult && typeof markRole === 'function' ? markRole(m) : '', sc = m && m.hint ? scaleStat(m) : '', head = !!(c && (c.tags || ro || sc)), o = { color: HY.cream }, on = { color: HY.gold };
     // (v0.28.1) the user: "I don't want it to say the damage formula": the card keeps its tags and what it does
     const A = hint ? uiWrapLines(hint, w - 20, o) : [], B = c && c.note ? uiWrapLines(c.note, w - 20, on) : [];
-    const E = (c ? c.echo : []).flatMap(e => { const L = uiWrapLines(e.s, w - 20 - (e.tag ? uiTextW(e.tag) + 10 : 0), o); return L.map((s, i) => ({ s, on: e.on, in: i ? 8 : 0, tag: i === L.length - 1 ? e.tag : '' })); });
+    const E = (c ? (c.up || []).concat(c.echo) : []).flatMap(e => { const L = uiWrapLines(e.s, w - 20 - (e.tag ? uiTextW(e.tag) + 10 : 0), o); return L.map((s, i) => ({ s, on: e.on, in: i ? 8 : 0, tag: i === L.length - 1 ? e.tag : '' })); });
     const n = (head ? 1 : 0) + A.length + B.length + E.length;
     if (!n) return;
     const h = 8 + n * 11;
@@ -1857,7 +1867,7 @@ const Menu = {
       }
       // (v0.27.0) what it spends of her Resonance, as amber diamonds
       if (r.move && r.move.resCost) {
-        const n = r.move.resCost, have = App.F.turn ? App.F.turn.chime : 0, cx = b.x + b.w - 14 - (n - 1) * 7 + dx;
+        const n = App.F.resOf(r.move), have = App.F.turn ? App.F.turn.chime : 0, cx = b.x + b.w - 14 - (n - 1) * 7 + dx;
         for (let k = 0; k < n; k++) gaugeDiamond(cx + k * 7, y + 6, k < have ? PFX.healer : null, false);
         if (have < n) uiText(`NEED ${n}`, cx - 6, y + 10, { color: '#e8503a', align: 'right' });
       }
@@ -2356,7 +2366,8 @@ const DODGE_KEYS = new Set(['ShiftLeft', 'ShiftRight', 'KeyK', 'KeyX']);
 const QWER_KEYS = { KeyQ: 'q', KeyW: 'w', KeyE: 'e', KeyR: 'r', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyF: 'f' };
 // (the ultimate's keys are Q W E R; a spell's reach down to A S D F)
 // (plan 18, stranger) how long the end of a fight waits before VICTORY: longer when a boss yields, so he can bow and go
-const overWait = F => Math.max(F && F.units.some(u => u.yielded) ? (typeof VG_YIELD_LEN === 'number' ? VG_YIELD_LEN : 3.4) : 0.9, typeof View !== 'undefined' && View.fallsLeft ? View.fallsLeft() : 0);          // (plan 30: a foe's own fall plays out first)
+const fuWait = F => (F && F.fuWon ? F.fuWon + 0.6 : 0);          // (plan 73) a follow-up won it: it lands, and the picture stops on it, before the word
+const overWait = F => fuWait(F) + Math.max(F && F.units.some(u => u.yielded) ? (typeof VG_YIELD_LEN === 'number' ? VG_YIELD_LEN : 3.4) : 0.9, typeof View !== 'undefined' && View.fallsLeft ? View.fallsLeft() : 0);          // (plan 30: a foe's own fall plays out first)
 // (v0.86.1: qKeys too, the mage's Q Q Q basic attack: without it every Q press of hers was dropped)
 const keyedNow = () => { const F = App.F, a = F.act || F.lastAct; return !!a && (!!a.move.keyed || a.move.kind === 'cast' || !!a.move.qKeys || !!a.move.sweep || !!a.move.string) && !F.over && (F.act === a || F.t < a.endT + 1); };
 

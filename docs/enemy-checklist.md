@@ -74,6 +74,9 @@ How to check: run `python tools/mkstrip.py` and look at the frames one by one.
 - [ ] **Few team attacks, and each one doable.** Bosses use few whole-party moves. In any that stay, blows on
       different fighters are at least 0.45 s apart, and the next target reads before the hit. Check with the human-like
       test bot.
+- [ ] **Everyone is in the picture for the wind-up.** However big the scene, the camera has her and whoever is hit in it from before she
+      goes until it lands, and the mark is on them only. ("the new part should be a bit easier to understand when or who the hit is")
+- [ ] **Waits come before she goes.** Once she moves, it always takes the same time to land, so it can be learned.
 - [ ] **Marks show who, never when.** No rings or effects that count down to the hit. Timing is the player's job.
       ("i dont want the red circle under the character to tell you when the enemy hits, thats the player's job")
 - [ ] **Aim lines are right.** Blows aim about 20 px up the target; the party are all one height.

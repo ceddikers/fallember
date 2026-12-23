@@ -16,7 +16,7 @@
 //    ultimates come from bosses (or, later, blueprints).
 // The numbers and rules load in tools/check.js; the show only draws in the page.
 
-const LV_MAX = 40;
+const LV_MAX = 30;          // (plan 70, 2026-12-22: was 40; the user agreed to 30, six upgrades each)
 const LV_STATS = ['hp', 'str', 'mag', 'def', 'res', 'spd', 'crit'];
 const LV_RISE = { hp: 30, str: 3, mag: 3, def: 2, res: 2, spd: 1, crit: 1 };          // (v0.61.0: with LV_GROWTH, the points a level on average)
 const LV_UNIT = { hp: 10 };          // (v0.61.0) a step of a rise: HP in tens, the rest one point
@@ -159,7 +159,7 @@ const Levels = {
     R.lv++;
     for (const k in ups) R.gain[k] = (R.gain[k] || 0) + ups[k];
     // (2026-12-22) How good a level it was goes by the points gained against what this fighter usually gains (HP in tens), not by
-    // how many stats rose: that said GOOD! for two levels in three. GOOD about 1 in 3, GREAT about 1 in 7; PERFECT is every
+    // how many stats rose: that said GOOD! for two levels in three. GOOD about 1 in 3, GREAT about 1 in 6; PERFECT is every
     // stat, and by a lot (1 to 4 in 100: "Keep it rare").
     const n = Object.keys(ups).length, over = S.reduce((a, k) => a + (ups[k] || 0) / (LV_UNIT[k] || 1) - lvGrowPts(kind, k), 0);
     return { kind, from, to: R.lv, ups, n, tier: n >= S.length && over >= 2.4 ? 3 : over >= 2 ? 2 : over >= 0.8 ? 1 : 0, learned: this.learnedAt(kind, R.lv), bonus: null };
@@ -356,6 +356,7 @@ const LevelShow = {
     this.parts = []; this.jolt = null; this.artHit = -9; this.selT = App.wall; this.wheel = null; this.skillI = -1;
     this.second = false; this.secT = -9;
     this.risked = this.kept = false; this.riskT = this.swapT = 0; this.had = 0; this.swap = null;
+    this.upLv = typeof Ups !== 'undefined' && Ups.owed(E.kind, E.to).includes(E.to) ? E.to : 0; this.upT = this.upAt = 0; this.upSel = 0; this.upHas = null;          // (plan 70) this level's upgrade, still to pick
     // the close-up first (shorter for a second level of the same fighter, and for the bench); their victory as it starts
     const prev = this.i > 0 && this.q[this.i - 1].kind === E.kind;
     this.s0 = E.bench ? LV_T.bench : prev ? LV_T.again : LV_T.intro;
@@ -434,6 +435,14 @@ const LevelShow = {
     artsSwap(this.E.kind, out, id); S.out = out; this.swapT = App.wall;
     Sfx.play('lvCut'); Sfx.play('lvSlam', 0.22); this.shake(3, 0.3); this.artHit = App.wall + 0.2; this.sparks(B.x + B.w / 2, B.y + 8, 30, { v: 170 });
   },
+  // (plan 70) the level's two upgrades, side by side
+  upBoxes() { const X = this.geo().X - 16; return [0, 1].map(i => ({ x: X + i * 166, y: 138, w: 156, h: 180 })); },
+  upTake() {
+    const id = UPS[this.E.kind][this.upLv][this.upSel], B = this.upBoxes()[this.upSel];
+    Ups.set(this.E.kind, this.upLv, id); this.upHas = id; this.upAt = App.wall;
+    Sfx.play('lvCut'); Sfx.play('lvSlam', 0.08); Sfx.play('lvBright', 0.12); this.flash = { t0: App.wall, a: 0.45 }; this.shake(5, 0.35); this.artHit = App.wall; if (!this.E.bench) this.again = App.wall;
+    this.sparks(B.x + B.w / 2, B.y + 60, 60, { v: 220, l: 0.9 });
+  },
   boxAt(L, x, y) { return L.findIndex(b => x >= b.x - 3 && x < b.x + b.w + 3 && y >= b.y - 1 && y < b.y + b.h + 2); },
   land() {
     const s = this.wheel[this.won], L = LV_STONE;
@@ -471,6 +480,13 @@ const LevelShow = {
       else if (go && App.wall - this.skillT > 0.45) this.swapTake();
       return;
     }
+    if (this.phase === 'up') {
+      const lf = code === 'ArrowLeft' || code === 'KeyA', rt = code === 'ArrowRight' || code === 'KeyD';
+      if (this.upHas) { if (go && App.wall - this.upAt > 0.5) this.onward(); return; }
+      if (lf || rt) { const n = rt ? 1 : 0; if (n !== this.upSel) { this.upSel = n; this.selT = App.wall; Sfx.play('uiMove'); } }
+      else if (go && App.wall - this.upT > 0.7 && App.wall - (this.upLock || 0) > 0.6) this.upTake();          // (upLock: the lesson was up, so the Space that closes it never picks)
+      return;
+    }
     if (go && this.offers()) { if (App.wall - this.landT > 0.2) this.offer(); return; }
     if (this.phase === 'land' && go) { const t = App.wall - this.landT; if (t > 1.35) this.onward(); else if (t > 0.3) this.landT = App.wall - 1.36; return; }
     if (this.phase === 'skill' && go && App.wall - this.skillT > 0.45) this.onward();
@@ -482,12 +498,14 @@ const LevelShow = {
   hover(x, y) {
     if (this.phase === 'risk') { const i = this.boxAt(this.riskBoxes(), x, y); if (i >= 0 && i !== this.riskSel) { this.riskSel = i; this.selT = App.wall; Sfx.play('uiMove'); } return; }
     if (this.phase === 'skill' && this.swap && !this.swap.out) { const i = this.boxAt(this.swapBoxes(), x, y); if (i >= 0 && i !== this.swap.sel) { this.swap.sel = i; this.selT = App.wall; Sfx.play('uiMove'); } return; }
+    if (this.phase === 'up') { const i = this.upHas ? -1 : this.boxAt(this.upBoxes(), x, y); if (i >= 0 && i !== this.upSel) { this.upSel = i; this.selT = App.wall; Sfx.play('uiMove'); } return; }
     if (this.phase !== 'pick') return; const i = this.statAt(x, y); if (i >= 0 && i !== this.sel && !this.locked(i)) { this.sel = i; this.selT = App.wall; Sfx.play('uiMove'); }
   },
   click(x, y, button) {
     if (button !== 0) return;
     if (this.phase === 'risk') { const i = this.boxAt(this.riskBoxes(), x, y); if (i < 0) return; this.riskSel = i; }
     if (this.phase === 'skill' && this.swap && !this.swap.out) { const i = this.boxAt(this.swapBoxes(), x, y); if (i < 0) return; this.swap.sel = i; }
+    if (this.phase === 'up' && !this.upHas) { const i = this.boxAt(this.upBoxes(), x, y); if (i < 0) return; this.upSel = i; }
     if (this.phase === 'pick') { const i = this.statAt(x, y); if (i < 0 || this.locked(i)) return; this.sel = i; }
     this.key('Space');
   },
@@ -515,6 +533,12 @@ const LevelShow = {
       Sfx.play('lvCut'); Sfx.play('lvBright', 0.08); if (typeof Coach !== 'undefined') Coach.start('lvSkill');
       return;
     }
+    // (plan 70) every 5 levels up to 30: one of two upgrades, theirs in every run
+    if (this.upLv && !this.upHas) {
+      this.phase = 'up'; this.upT = this.selT = App.wall; this.flash = { t0: App.wall, a: 0.4 }; this.shake(4, 0.3); this.sparks(470, 120, 40, { v: 210, l: 0.8 });
+      Sfx.play('lvCut'); Sfx.play('lvBright', 0.08);
+      return;
+    }
     this.phase = 'out'; this.outT = App.wall; Sfx.play('wipe');
   },
   next() {
@@ -524,8 +548,8 @@ const LevelShow = {
   update() {
     if (!this.on) return;
     const held = typeof Coach !== 'undefined' && Coach.on;
-    if (held && this.lastW) { const d = App.wall - this.lastW; for (const k of ['t0', 'wheelT', 'brakeT', 'landT', 'skillT', 'selT', 'outT', 'riskT', 'swapT']) this[k] += d; }          // (v0.59.0) a lesson up: the show waits
-    this.lastW = App.wall; if (held) return;
+    if (held && this.lastW) { const d = App.wall - this.lastW; for (const k of ['t0', 'wheelT', 'brakeT', 'landT', 'skillT', 'selT', 'outT', 'riskT', 'swapT', 'upT', 'upAt']) this[k] += d; }          // (v0.59.0) a lesson up: the show waits
+    this.lastW = App.wall; if (held) { this.upLock = App.wall; return; }
     this.stepParts();
     const E = this.E, q = App.wall - this.t0, L = LV_STONE, G = this.geo();
     if (this.phase === 'out') { if (App.wall - this.outT > 0.24) this.next(); return; }
@@ -541,6 +565,7 @@ const LevelShow = {
       }
       return;
     }
+    if (this.phase === 'up') { if (App.wall - this.upT > 0.6 && !this.upHas && typeof Coach !== 'undefined') Coach.start('lvUp'); return; }
     if (this.phase === 'risk') { if (App.wall - this.riskT > 0.35 && typeof Coach !== 'undefined') Coach.start('lvRisk'); return; }
     if (this.phase === 'land') {
       if (this.offers()) { if (App.wall - this.landT >= LV_RISK.at) this.offer(); return; }
@@ -597,7 +622,7 @@ const LevelShow = {
     const { X, W, n, row, nx, bx } = this.geo(), L = LV_STONE, h = row(n) - row(0);          // (the stats' and the word's are wide, so the lesson's box sits over or under them)
     return { head: [bx - 8, 6, 280, 92], level: [nx - 48, 8, 98, 88], xp: [bx - 8, 58, 170, 34], stats: [X - 44, row(0) - 4, W + 62, h + 6],
       gain: [X + 84, row(0) - 4, 60, h + 6], bonus: [X + 200, row(0) - 4, W - 194, h + 6], tier: [X - 44, 246, W + 62, 78],
-      wheel: [L.cx - L.R - 10, L.cy - L.R - 24, L.R * 2 + 20, L.R * 2 + 34], skill: [X - 14, 104, W + 24, this.swap ? 236 : 176], risk: [L.cx + 38, 290, 120, 32] }[part] || null;
+      wheel: [L.cx - L.R - 10, L.cy - L.R - 24, L.R * 2 + 20, L.R * 2 + 34], skill: [X - 14, 104, W + 24, this.swap ? 236 : 176], risk: [L.cx + 38, 290, 120, 32], up: [X - 24, 128, 342, 196] }[part] || null;
   },
 
   // ---------------------------------------------------------------- drawing
@@ -632,23 +657,25 @@ const LevelShow = {
     this.drawGround(g, E, qs, out);
     this.drawArt(g, E, qs, out);
     this.drawHead(g, E, qs, out);
-    const lt = P === 'land' ? App.wall - this.landT : P === 'risk' ? LV_RISK.at : 0, taught = P === 'skill' || (P === 'out' && this.skillI >= 0);
+    const lt = P === 'land' ? App.wall - this.landT : P === 'risk' ? LV_RISK.at : 0, cards = P === 'up' || (P === 'out' && !!this.upHas), taught = P === 'skill' || (P === 'out' && this.skillI >= 0 && !cards);
     // the stats: there until the wheel comes, and back once it has stopped
-    const away = P === 'wheel' ? (this.risked ? 1 : ease(App.wall - this.wheelT, 0.18)) : P === 'brake' || P === 'risk' ? 1 : P === 'land' ? 1 - (uiMotion() ? back(lt - 0.62, 0.26, 1) : lt > 0.62 ? 1 : 0) : P === 'skill' ? ease(App.wall - this.skillT, 0.18) : taught ? 1 : 0;
+    const away = cards ? (P === 'up' && this.skillI < 0 ? ease(App.wall - this.upT, 0.18) : 1) : P === 'wheel' ? (this.risked ? 1 : ease(App.wall - this.wheelT, 0.18)) : P === 'brake' || P === 'risk' ? 1 : P === 'land' ? 1 - (uiMotion() ? back(lt - 0.62, 0.26, 1) : lt > 0.62 ? 1 : 0) : P === 'skill' ? ease(App.wall - this.skillT, 0.18) : taught ? 1 : 0;
     if (away < 1) { this.drawTier(g, E, q, show, away + out); this.drawRows(g, E, q, qs, away + out, lt); }
     if (P === 'wheel' || P === 'brake' || P === 'risk' || (P === 'land' && lt < 0.95)) this.drawStone(g, E, lt);
     if (P === 'risk') this.drawRisk(g);
     if (taught) this.drawSkill(g, E, P === 'skill' ? App.wall - this.skillT : 9, out);
+    if (cards) this.drawUps(g, E, App.wall - this.upT, out);
     this.drawParts(g);
     // the flash of a great moment: white for a perfect level and the +4, their own light for the rest
     if (this.flash) {
       const big = this.flash.a > 0.6, f = clamp(1 - (App.wall - this.flash.t0) / (big ? 0.55 : 0.3), 0, 1);
       if (f > 0) { g.save(); g.globalAlpha *= f * f * this.flash.a * (uiMotion() ? 1 : 0.4); uiBox(-12, -12, AW + 24, AH + 24, big ? '#ffffff' : HOT[0]); g.restore(); }
     }
-    const more = this.owed() || this.skillI < E.learned.length - 1 || this.i < this.q.length - 1;
+    const more = this.owed() || this.skillI < E.learned.length - 1 || (!!this.upLv && !this.upHas) || this.i < this.q.length - 1;
     const K = show ? ['', [['SPACE', 'skip']]] : P === 'pick' ? [STAT_NAME[this.S[this.sel]] + ': ' + lvSays(E.kind, this.S[this.sel]), [['UP DOWN', 'pick a stat'], ['SPACE', 'spin']]]
       : P === 'wheel' ? [this.risked ? 'Harder wheel. This number counts.' : 'Press early. The wheel slows down and passes a few more numbers.', [['SPACE', 'stop it']]]
       : P === 'risk' ? [this.riskSel ? 'One more spin, on a harder wheel. The new number counts, even if it is 0.' : 'Keep the number you have.', [['LEFT RIGHT', 'choose'], ['SPACE', this.riskSel ? 'risk it' : 'keep it']]]
+      : P === 'up' ? (this.upHas ? [KITS[E.kind].name + ' has this in every run. You can change it for free in town.', [['SPACE', this.i < this.q.length - 1 ? 'next' : 'go on']]] : ['Pick one to keep in every run. You can change it for free in town.', [['LEFT RIGHT', 'choose'], ['SPACE', 'pick']]])
       : P === 'skill' && this.swap && !this.swap.out ? ['', [['ARROWS', 'choose'], ['SPACE', this.swap.sel < this.swap.list.length ? 'swap it out' : 'not now']]]
       : (P === 'land' && lt > 1.35) || P === 'skill' ? ['', [['SPACE', more ? 'next' : 'go on']]] : ['', []];
     g.save(); g.translate(0, Math.round((1 - ease(qs, 0.2) + out) * 36)); g.fillStyle = COAL[0]; g.fillRect(-12, 346, AW + 24, 60); r2Foot(K[0], K[1]); g.restore();
@@ -832,6 +859,23 @@ const LevelShow = {
     uiText(M.ult ? 'ULTIMATE' : M.cost + ' FOCUS', X + 24, 195, { color: HOT[1], track: 1 }); if (scaleStat(M)) uiText('SCALES WITH ' + scaleStat(M), X + W - 28, 195, { color: HY.dim, track: 1, align: 'right' });
     let y = 210; for (const [T, c] of [[L, CREAM], [N, HY.gold]]) for (const s of T) { uiText(s, X + 24, y, { color: c }); y += 11; }
     g.restore();
+  },
+  // (plan 70) the level's upgrade: two cards, one of them to keep; the one left behind falls away
+  drawUps(g, E, a, out) {
+    const G = this.geo(), k = uiMotion() ? back(a, 0.26) : 1, dx = Math.round((1 - k) * 340 + ease(out, 1) * 380), X = G.X - 14 + dx, W = 320, has = this.upHas, q = App.wall - this.upAt;
+    slab(g, X + 5, 103, W, 30, 9, '#05040a', 12); blade(g, X, 99, W, 30, 9, 12, steel);
+    if (a < 0.3) { g.save(); g.globalAlpha *= 1 - a / 0.3; slab(g, X, 99, W, 30, 9, '#ffffff', 12); g.restore(); }
+    popWord(g, has ? 'UPGRADE PICKED' : 'PICK AN UPGRADE', X + 20, 103, 2, has ? q : a - 0.1, '#ffffff', HOT[1], { outline: INK });
+    uiText('LEVEL ' + this.upLv, X + W - 20, 118, { color: HOT[0], track: 1, align: 'right' });
+    this.upBoxes().forEach((b, i) => {
+      const id = UPS[E.kind][this.upLv][i], lit = this.upSel === i, kk = uiMotion() ? back(a - 0.12 - i * 0.08, 0.28) : 1, gone = has && !lit ? ease(q - 0.1, 0.35) : 0;
+      if (gone >= 1) return;
+      const y = b.y + Math.round((1 - kk) * 230 + gone * 60), x = b.x + dx + (has && lit ? Math.round((83 - i * 166) * (uiMotion() ? back(q - 0.3, 0.3) : 1)) : 0);          // (the one kept slides to the middle)
+      g.save(); g.globalAlpha *= 1 - gone; upCard(g, id, x, y, b.w, b.h, { on: lit, age: App.wall - this.selT, mine: !!has && lit, style: UPS[E.kind].styles[i] });
+      if (has && lit && q < 0.3) { g.globalAlpha *= 1 - q / 0.3; slab(g, x, y - 3, b.w, b.h, 8, '#ffffff'); }
+      g.restore();
+      if (has && !lit) lvSlash(g, b.x + dx + b.w / 2, y + 80, 150, q, 0.16, 0.26);
+    });
   },
   // the same when their skills are full: the new one above, those they carry under it, and what the lit one does
   drawSwap(g, M, a, out) {

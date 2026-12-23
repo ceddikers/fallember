@@ -8,7 +8,8 @@
 //   node tools/threepots-lab.js houses      the house rules: does going first matter, and is a deck of any one kind hopeless, or a sure thing, at some table?
 //   node tools/threepots-lab.js town        everyone in town: how often a careless, a thoughtful and a strong player beat them, with a deck they could have by then
 //   node tools/threepots-lab.js add xAllIn --from rules-298d281a   one new card, and nothing else changed: brings the old games over and plays 4 minutes with the new card in one of the
-//                                           two hands. Then price --only xAllIn, which leaves every other card's cost as it was
+//                                           two hands. Then price --only xAllIn, which leaves every other card's cost as it was. A few at once: add xDrake,xTwo and price --only xDrake,xTwo.
+//                                           The same for cards whose rule was changed
 //   node tools/threepots-lab.js cards       the last part of prove alone: is any card a must, or a waste? (half a minute)
 //   node tools/threepots-lab.js check       the game's quick way of copying the table gives the same games as the plain way (a minute at most)
 // Options: --mins 40 (play: longer is surer, and it adds to the games already there)  --workers 10  --games 160 (prove, town)  --before (town: with the old one-move brain)  --plain (town: without the house rules)  --only <a rule's id> (houses)  --at <a person's id>, --who careless, thoughtful or strong (town)  --dir <where the games are kept>
@@ -30,7 +31,7 @@ const files = k => (fs.existsSync(DIR) ? fs.readdirSync(DIR).filter(f => f.start
 const oldCost = CARDS.map(i => DEFS[i].val + (DEFS[i].sig ? 1 : 0)), newCost = () => CARDS.map(P.costOf);
 // what the games say. The quick player's millions of games say well which pairs go together; the good player's say how much. So the first is the starting guess for the second
 function learn(o = {}) {
-  const quick = files('quick'), deep = files('deep'); if (!deep.length) throw new Error('no games yet for the rules as they are now (' + DIR + '): run play first'); const N = L.ALL.length; let prior = null;
+  const quick = files('quick'), deep = files('deep'); if (!deep.length) throw new Error('no games yet for the rules as they are now (' + DIR + '): run play first'); const N = kept().length; let prior = null;
   if (quick.length) prior = F.fit(F.read(quick), N, { rounds: 2 }).pair;
   const buf = F.read(deep), R = F.fit(buf, N, { prior, keep: o.keep }); return { R, V: Q.points(R, L), buf };
 }
@@ -52,26 +53,27 @@ function favourites(V) {
 }
 
 // (which number stands for which card in the games kept here)
-const names = () => { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(path.join(DIR, 'cards.json'), JSON.stringify(L.ALL)); };
+// (after the cards of today come those that were changed, as they were: 'old:xDrake'. Their games still say what the other thirteen cards were worth)
+const kept = () => { try { return JSON.parse(fs.readFileSync(path.join(DIR, 'cards.json'), 'utf8')); } catch (e) { return L.ALL; } }, names = (old = kept().slice(L.ALL.length)) => { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(path.join(DIR, 'cards.json'), JSON.stringify(L.ALL.concat(old))); };
 const CMD = {
   async play() {
     names(); const mins = +arg('mins', 40), s = Date.now() % 1e5 | 0, q = await play({ brain: 'quick', secs: Math.min(180, mins * 12), seed: s, workers, file: path.join(DIR, `quick-${s}.bin`) }); console.log(`${q.games} quick games`);
     const d = await play({ brain: 'deep', secs: mins * 60, seed: s + 1, workers, file: path.join(DIR, `deep-${s}.bin`) }); console.log(`${d.games} good games, in ${DIR}`);
   },
-  // one new card. The old games are still true of every other card, so they are kept: each card's number in them is looked up by name (cards.json, beside the games) and written as it is now
+  // one new card, or a few with commas between them; a card that was in the old games and does something else now counts as new too. The old games are still true of every other card, so they are kept: each card's number in them is looked up by name (cards.json, beside the games) and written as it is now
   async add() {
-    const id = process.argv[3], from = path.join(path.dirname(DIR), String(arg('from', ''))), s = Date.now() % 1e5 | 0; if (!CARDS.includes(id)) throw new Error('no such card: ' + id);
-    if (arg('from')) { const was = JSON.parse(fs.readFileSync(path.join(from, 'cards.json'), 'utf8')), to = was.map(c => (L.IX[c] == null ? 255 : L.IX[c])); fs.mkdirSync(DIR, { recursive: true });
+    const list = process.argv[3].split(','), id = list.length > 1 ? list : list[0], from = path.join(path.dirname(DIR), String(arg('from', ''))), s = Date.now() % 1e5 | 0; for (const c of list) if (!CARDS.includes(c)) throw new Error('no such card: ' + c);
+    if (arg('from')) { const was = JSON.parse(fs.readFileSync(path.join(from, 'cards.json'), 'utf8')), old = was.filter(c => c.startsWith('old:') || list.includes(c)).map(c => (c.startsWith('old:') ? c : 'old:' + c)), to = was.map(c => { const k = old.indexOf(list.includes(c) ? 'old:' + c : c); return k >= 0 ? L.ALL.length + k : L.IX[c] == null ? 255 : L.IX[c]; }); names(old);
       for (const f of fs.readdirSync(from).filter(f => f.endsWith('.bin'))) { const b = F.read(path.join(from, f)), out = Buffer.from(b); for (let i = 0; i < b.length; i++) if (i % 16 < 14 && (out[i] = to[b[i]]) === 255) throw new Error('a card in the old games is gone: ' + was[b[i]]); fs.writeFileSync(path.join(DIR, f), out); console.log(f, b.length / 16, 'games brought over'); } }
-    names(); const d = await play({ brain: 'deep', must: id, secs: +arg('mins', 4) * 60, seed: s, workers, file: path.join(DIR, `deep-${id}-${s}.bin`) }); console.log(`${d.games} good games with ${DEFS[id].name}`);
+    names(); const d = await play({ brain: 'deep', must: id, secs: +arg('mins', 4) * 60, seed: s, workers, file: path.join(DIR, `deep-${list[0]}${list.length > 1 ? '-and-' + (list.length - 1) : ''}-${s}.bin`) }); console.log(`${d.games} good games with ${list.map(c => DEFS[c].name).join(', ')}`);
   },
   async price() {
     const { R, V } = learn(), B = price(V), zero = mean(V.blanks.slice(0, 3)), cost = Array.from(B.cost, c => Math.max(1, Math.round(c - zero)));
     console.log(`${R.games} good games. Blanks 0 to 9 are worth ${V.blanks.map(b => (b - zero).toFixed(1)).join(' ')} points. A card's worth is known to within ${V.se[0].toFixed(2)}, and the four balancings differ by ${B.wobble.toFixed(2)}`);
     const pad = (s, k) => String(s).padEnd(k); console.log(pad('card', 18), pad('number', 7), pad('alone', 6), pad('fair', 6), pad('cost', 5), 'was');
     for (const i of all.slice().sort((a, b) => B.cost[a] - B.cost[b])) console.log(pad(DEFS[CARDS[i]].name, 18), pad(DEFS[CARDS[i]].val, 7), pad((V.v[i] - zero).toFixed(1), 6), pad((B.cost[i] - zero).toFixed(1), 6), pad(cost[i], 5), oldCost[i]);
-    const only = arg('only') ? CARDS.indexOf(arg('only')) : -1; if (only >= 0) for (const i of all) if (i !== only) cost[i] = P.costOf(CARDS[i]);
-    if (only >= 0) console.log(`only ${DEFS[CARDS[only]].name} is priced: ${cost[only]}`); if (arg('dry')) return;
+    const only = arg('only') ? arg('only').split(',').map(c => CARDS.indexOf(c)) : []; if (only.length) for (const i of all) if (!only.includes(i)) cost[i] = P.costOf(CARDS[i]);
+    for (const i of only) console.log(`only priced: ${DEFS[CARDS[i]].name} ${cost[i]}`); if (arg('dry')) return;
     // (the pairs worth telling the game about: the ones that help by a fifth of a point or more, or get in each other's way by as much)
     const pairs = []; for (const a of all) for (const b of all) if (a < b && Math.abs(V.q[a][b]) >= 0.2) pairs.push([a, b, V.q[a][b]]); pairs.sort((x, y) => y[2] - x[2]);
     const row = (L, k) => { const out = []; for (let i = 0; i < L.length; i += k) out.push('    ' + L.slice(i, i + k).join(' ')); return out.join('\n'); };
@@ -81,7 +83,7 @@ const CMD = {
   // Three questions, asked of the costs before all this and of the ones in threepots-costs.js, with decks and games the costs were not made from
   async prove() {
     const { V } = learn(), old = Float64Array.from(oldCost), now = Float64Array.from(newCost()), sum = (c, D) => D.reduce((s, i) => s + c[i], 0), SU = ['blade', 'cup', 'leaf', 'stone'], k = +arg('games', 160); L.seed(Date.now());
-    const themed = (own = all) => { const s = SU[Math.random() * 4 | 0], A = P.shuffle(own.filter(i => DEFS[CARDS[i]].suit === s)), m = 6 + (Math.random() * 3 | 0); return A.slice(0, m).concat(P.shuffle(own.filter(i => !A.slice(0, m).includes(i))).slice(0, N12 - m)); }, N12 = 12;
+    const themed = (own = all) => { const s = SU[Math.random() * 4 | 0], A = P.shuffle(own.filter(i => P.is(CARDS[i], s))), m = 6 + (Math.random() * 3 | 0); return A.slice(0, m).concat(P.shuffle(own.filter(i => !A.slice(0, m).includes(i))).slice(0, N12 - m)); }, N12 = 12;
     // 1. does what a deck costs say how good it is? A hundred and twenty decks, some thrown together, some themed, some built with care from part of the cards, all against each other
     const D = []; for (let i = 0; i < 40; i++) { D.push(P.shuffle(all).slice(0, 12), themed()); const own = plain.concat(P.shuffle(sig).slice(0, 4 + Math.random() * 26 | 0)); D.push(Q.best(V, now, own, 12 * mean(Array.from(now)) - 9 + Math.random() * 18, { tries: 2 }).D); }
     const M = []; for (let r = 0; r < k; r++) { const O = P.shuffle(D.map((_, i) => i)); for (let i = 0; i + 1 < O.length; i += 2) M.push({ id: O[i] + ':' + O[i + 1], a: ids(D[O[i]]), b: ids(D[O[i + 1]]), n: 1 }); }

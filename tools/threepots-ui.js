@@ -9,9 +9,9 @@
 // The look stays         docs/ui-kit.md: coal, ember, cream, leaning slabs, one hot choice. Cards and table are smooth, words are the game's own letters.
 if (typeof App === 'undefined') window.App = {};          // (js/main.js's, when the whole game is there)
 const TPUI = (() => {
-  const { SUIT, NICK, DECK_N, DECK_PTS, SLOTS, TALK, TALK_END, TALK_OPEN, clockWords, POTNAME, NIGHT_LOSS, NIGHT_PAY, nightOffer, sayMove, choose, blocked, textOf, knackOf, costOf, baseOf, shuffle, keep, deckPts, deckOk, duel, unowned } = TP.parts;
+  const { SUIT, NICK, DECK_N, DECK_PTS, SLOTS, TALK, TALK_END, TALK_OPEN, clockWords, POTNAME, NIGHT_LOSS, NIGHT_PAY, nightOffer, sayMove, choose, blocked, textOf, knackOf, costOf, baseOf, suitsOf, shuffle, keep, deckPts, deckOk, duel, unowned } = TP.parts;
   const { DEFS, FOES, TRICKS, RULES, save: SAVE } = TP, { newGame, trickGame, apply, advance, total, movesLeft, settle, clone } = TP.core;
-  const CW = 44, CH = 56, BW = 136, BH = 192, GOOD = '#9af0b4', BAD = '#ff8a7a', SHADE = '#05040a', SLAB = '#191213', STILL = '#cbb9a6';
+  const CW = 44, CH = 56, BW = 136, BH = 192, AW = 128, AH = 184, GOOD = '#9af0b4', BAD = '#ff8a7a', SHADE = '#05040a', SLAB = '#191213', STILL = '#cbb9a6';
 
   // ================================================================ the stage
   const Stage = { k: 2, u: 2, wide: true, whole: true, touch: !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) };
@@ -23,8 +23,26 @@ const TPUI = (() => {
     if (k < 1 || (u < 1.9 && k / most < 0.88)) { u = most / r; k = Math.max(2, Math.ceil(most)); whole = false; }
     k = Math.min(k, 8); W = Math.ceil(cw / u - 0.01); H = Math.ceil(ch / u - 0.01); Object.assign(Stage, { k, u, wide, whole });
     c.width = W * k; c.height = H * k; c.style.width = W * u + 'px'; c.style.height = H * u + 'px'; UI.c = c; UI.g = c.getContext('2d');
-    const was = CardFace.DD; CardFace.dots(k); if (CardFace.DD !== was || !fit.warmed) { fit.warmed = 1; CardFace.warm(); }
+    const was = CardFace.DD; CardFace.dots(k); if (CardFace.DD !== was || !fit.warmed) { fit.warmed = 1; CardFace.warm([() => tableArt(layout())]); }
     tables.clear();
+  }
+  // (2026-12-23) A browser that meets a new kind of drawing stops while it makes a program for it, up to a fifth of a second each, and keeps it for next time. The
+  // first duel had several at once: the screen froze as you sat down, and again as their first card flew in. So the stage gets a dab of each before its first
+  // frame, black on black, while the page is still opening. Only what the duel draws and no menu does: every kind costs a slow computer something. (Solid and
+  // see-through are different kinds. So are plain and tilted, and square and rounded lines.)
+  function prime() {
+    const INKY = '#0b0809', INKY2 = '#0c090a', HALF = 'rgba(11,8,9,0.5)', [c, q] = mk(64, 64), g = uiBegin();
+    const lin = (g, n, to) => stops(g.createLinearGradient(0, 0, 0, 40), n, to), rad = (g, n, to) => stops(g.createRadialGradient(20, 20, 1, 20, 20, 20), n, to), stops = (G, n, to) => { for (let i = 0; i < n; i++) G.addColorStop(i / (n - 1), i % 2 ? to : INKY); return G; };
+    const box = (g, f) => { g.fillStyle = f; g.fillRect(4, 4, 30, 30); }, oval = (g, f) => { g.fillStyle = f; g.beginPath(); g.ellipse(20, 20, 16, 9, 0, 0, 7); g.fill(); }, slant = (g, f) => { g.fillStyle = f; g.beginPath(); g.moveTo(3, 9); g.lineTo(34, 4); g.lineTo(30, 33); g.lineTo(6, 30); g.fill(); }, round = (g, f) => { g.fillStyle = f; g.beginPath(); g.roundRect(4, 4, 30, 30, 5); g.fill(); };
+    const line = (g, col, w, join = 'miter', cap = 'butt') => { g.strokeStyle = col; g.lineWidth = w; g.lineJoin = join; g.lineCap = cap; g.beginPath(); g.moveTo(4, 4); g.lineTo(40, 12); g.lineTo(16, 34); g.closePath(); g.stroke(); }, ring = (g, col) => { g.strokeStyle = col; g.lineWidth = 0.8; g.beginPath(); g.ellipse(20, 20, 16, 9, 0, 0, 7); g.stroke(); };
+    const inside = (g, f, soft) => { g.save(); g.beginPath(); if (soft) g.roundRect(2, 2, 40, 40, 5); else g.rect(2, 2, 40, 40); g.clip(); f(); g.restore(); }, pic = (g, z, fine = true) => { g.imageSmoothingEnabled = fine; g.imageSmoothingQuality = 'high'; g.drawImage(c, 4, 4, 64 * z, 64 * z); };
+    // sheets of their own: the table, the backs, the marks and crowns
+    box(q, INKY); round(q, lin(q, 5, INKY2)); oval(q, lin(q, 3, INKY2)); slant(q, lin(q, 6, INKY2)); oval(q, rad(q, 3, INKY2)); oval(q, HALF); round(q, HALF); ring(q, HALF); line(q, HALF, 0.8); line(q, INKY, 2.4, 'round'); inside(q, () => line(q, HALF, 0.8, 'miter', 'round'));
+    inside(q, () => { box(q, rad(q, 3, HALF)); box(q, lin(q, 2, HALF)); box(q, HALF); line(q, HALF, 0.5); }, 1); inside(q, () => slant(q, INKY)); q.save(); q.rotate(0.8); oval(q, INKY); box(q, INKY); q.restore();
+    { const [, p] = mk(64, 64); box(p, INKY); p.globalCompositeOperation = 'destination-in'; pic(p, 1, false); pic(p, 0.6); p.globalCompositeOperation = 'destination-out'; line(p, INKY, 0.5); p.globalCompositeOperation = 'source-in'; box(p, INKY); g.drawImage(p.canvas, 0, 0); }
+    // the stage: chips, cards at rest and in the air, their shadows and shine, the line of past moves, the numbers that pop up
+    pic(g, 1 / Stage.k, false); pic(g, 0.3); pic(g, 1.7); oval(g, INKY); box(g, lin(g, 2, HALF)); box(g, lin(g, 5, HALF)); inside(g, () => { pic(g, 0.3); pic(g, 1.7); });          // (the blend of five is the shine that crosses a large special card)
+    for (const tilt of [0, 0.1]) { g.save(); g.rotate(tilt); inside(g, () => slant(g, HALF)); if (tilt) { pic(g, 0.3); slant(g, INKY); box(g, HALF); } g.globalAlpha = 0.5; round(g, INKY); box(g, INKY); pic(g, 0.3); g.restore(); } g.save(); g.globalAlpha = 0.5; pic(g, 1.7); inside(g, () => { box(g, HALF); box(g, INKY); slant(g, INKY); pic(g, 0.3); pic(g, 1.7); }); g.restore();
   }
   uiBegin = () => { const g = UI.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; g.fillStyle = COAL[0]; g.fillRect(0, 0, UI.c.width, UI.c.height); g.setTransform(Stage.k, 0, 0, Stage.k, 0, 0); return g; };
   uiEnd = () => {};          // (the stage is the page's own canvas)
@@ -138,9 +156,11 @@ const TPUI = (() => {
     if (o.back && !(o.turn > 0.5)) { CardFace.put(g, CardFace.back(CW, CH, o.back), 0, 0); if (o.n != null) { g.fillStyle = INK; g.beginPath(); g.arc(8.5, 7.5, 8, 0, 7); g.fill(); g.strokeStyle = HOT[2]; g.lineWidth = 1; g.beginPath(); g.arc(8.5, 7.5, 7, 0, 7); g.stroke(); num(g, o.n, 8, 2, 1, HOT[0], { align: 'center' }); } if (o.sel) { g.strokeStyle = HOT[0]; g.lineWidth = 2; g.strokeRect(0, 0, CW, CH); } g.restore(); return; }
     const D = DEFS[c.id], S = SUIT[D.suit], b = baseOf(c.id), v = c.v == null ? b : c.v;
     if (o.sel) { g.fillStyle = HOT[2]; g.fillRect(-2, -1, CW + 4, CH + 2); g.fillRect(-1, -2, CW + 2, CH + 4); g.fillStyle = HOT[0]; g.fillRect(-1, 0, CW + 2, CH); g.fillRect(0, -1, CW, CH + 2); }
-    CardFace.put(g, CardFace.face(c.id, D.suit, D.sig, S.ink), -CardFace.MG, -CardFace.MG); if (c.pin) CardFace.frost(g, 0, 0);
+    // (live, 0 to 1: a special card being held or pointed at. Its picture comes a little nearer and moves behind the edge. sway: which way)
+    const A = o.live > 0.01 && D.sig && CardFace.lit(c.id); if (A) { const n = 1 / (1 + 0.16 * o.live), [sx, sy] = o.sway || [0, 0], q = (1 - n) / 2; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(A, A.width * q * (1 + clamp(sx, -1, 1)), A.height * q * (1 + clamp(sy, -1, 1)), A.width * n, A.height * n, 2, 2, CW - 4, CH - 4); }
+    CardFace.put(g, CardFace.face(c.id, D.suit, D.sig, S.ink, D.suit2, !!A), -CardFace.MG, -CardFace.MG); if (c.pin) CardFace.frost(g, 0, 0);
     if (D.sig && !o.dim) { const q = (Proto.t * 46 + (c.uid || 0) * 17) % 170 - 30; if (q < 74) { g.save(); g.beginPath(); g.rect(2, 2, CW - 4, CH - 4); g.clip(); g.fillStyle = 'rgba(255,242,204,0.18)'; g.beginPath(); g.moveTo(q, 0); g.lineTo(q + 4, 0); g.lineTo(q + 4 - CH / 2, CH); g.lineTo(q - CH / 2, CH); g.fill(); g.restore(); } }
-    num(g, v, 8, 2, 1, v > b ? GOOD : v < b ? BAD : CREAM, { align: 'center' }); if (D.sig) CardFace.crown(g, CW / 2, -4, D.suit, o.dim);
+    num(g, v, 8, 2, 1, v > b ? GOOD : v < b ? BAD : CREAM, { align: 'center' }); if (D.sig) CardFace.crown(g, CW / 2, -4, D.suit, o.dim, D.tier, D.suit2);
     if (o.lit) { g.fillStyle = HOT[1]; g.fillRect(3, CH - 2, CW - 6, 1.5); }
     if (o.dim) { g.fillStyle = 'rgba(11,8,9,0.6)'; g.fillRect(0, 0, CW, CH); }
     if (o.cost) costTag(-2, CH - 12, c.id);
@@ -155,57 +175,64 @@ const TPUI = (() => {
     const T = pressed[s]; UI.g.drawImage(T.c, Math.round(x) + T.x, Math.round(y) + T.y);
   }
   // the large one, 136 x 192, as it is now. o: still (no arrival), rot (leaning, for the title)
-  let bigId = null, bigT = 0; const unread = () => { bigId = null; };
+  const TIER = { rare: 'RARE', legend: 'LEGENDARY', two: 'TWO SUITS' }; let bigId = null, bigT = 0; const unread = () => { bigId = null; };
   function bigCard(c, x, y, o = {}) {
     const g = UI.g, t = Proto.t, D = DEFS[c.id], S = SUIT[D.suit], b = baseOf(c.id), v = c.v == null ? b : c.v, key = c.id + ':' + (c.uid || 0);
     if (!o.still) { if (bigId !== key) { bigId = key; bigT = t; } x += (1 - back(t - bigT, 0.16, 1.6)) * 26; }
     const K = knackOf(c.id), rule = (K && K.text) || '', n = rule ? lines(rule, BW - 22) : 0, seam = BH - 18 - (n ? n * 10 + 6 : 0) - 15, B = CardFace.big(c.id, D.suit, seam, D.sig);
     g.save(); g.translate(snap(x), snap(y)); if (o.rot) { g.translate(BW / 2, BH); g.rotate(o.rot); g.translate(-BW / 2, -BH); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }
-    g.fillStyle = 'rgba(5,4,10,0.7)'; g.fillRect(6, 7, BW - 4, BH - 3); CardFace.put(g, B.c, 0, 0);
+    const legend = D.sig && typeof TPLegend !== 'undefined' ? TPLegend : null, age = t - (o.still ? -9 : bigT), box = { x: BW / 2, y: BH / 2, w: BW, h: BH, t, a: 1, n: 2.4, big: seam }, near = legend && !o.rot ? legend.near(x + BW / 2, y + BH / 2) : [0, 0], zm = 1.07, ox = AW * (1 - 1 / zm) / 2 * (1 + near[0]), oy = AH * (1 - 1 / zm) / 2 * (1 + near[1]);
+    if (legend && !o.rot) legend.hold(c.id, box, 0); g.fillStyle = 'rgba(5,4,10,0.7)'; g.fillRect(6, 7, BW - 4, BH - 3);
+    // (a special card's picture is a little larger than its window, and moves in it as you move)
+    if (B.art) { const q = B.art.width / AW; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(B.art, ox * q, oy * q, AW / zm * q, AH / zm * q, 4, 4, AW, AH); } CardFace.put(g, B.c, 0, 0);
     for (let i = 0; i < 6; i++) { const u = (t * (0.1 + hash2(i, 3, 9) * 0.08) + hash2(i, 5, 9)) % 1, mx = 6 + hash2(i, 7, 9) * (BW - 14) + Math.sin(t * 1.5 + i) * 3, my = 6 + (1 - u) * (seam - 14); g.fillStyle = u > 0.8 ? S.col : HOT[i % 2]; if (mx > 5 && mx < BW - 6) { g.globalAlpha = 0.7; g.fillRect(snap(mx), snap(my), 0.5, 1); g.globalAlpha = 1; } }
     if (D.sig) { const q = (t * 90) % 420 - 60; if (q < BW + 90) { const G = g.createLinearGradient(4 + q, 4, 30 + q, 15); for (const [e, al] of [[0, 0], [0.5, 0.15], [0.62, 0.06], [0.7, 0.09], [1, 0]]) G.addColorStop(e, `rgba(255,242,204,${al})`); g.fillStyle = G; g.fillRect(4, 4, BW - 8, seam + 2); } }
-    if (B.over) { const s = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(B.over, 4 - 22, 4 - 40, 128 + 44, 184 + 40); g.imageSmoothingEnabled = s; }
-    if (D.sig) CardFrame.over(g, 0, 0, t, D.suit, 'drake');
-    CardFace.plate(g, -6, seam - 6, BW - 6, D.suit); barText(nameOf(c.id).toUpperCase(), 10, seam + 6, S.ink);
+    if (B.over) { const s = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; if (B.art) g.drawImage(B.over, 4 - (22 + ox + near[0] * 1.5) * zm, 4 - (40 + oy + near[1] * 1.5) * zm, 172 * zm, 224 * zm); else g.drawImage(B.over, 4 - 22, 4 - 40, 128 + 44, 184 + 40); g.imageSmoothingEnabled = s; }
+    if (D.sig) CardFrame.over(g, 0, 0, t, D.suit, D.tier === 'rare' ? 'gem' : 'drake', D.suit2); if (legend && !o.rot) legend.hold(c.id, box, 1, age);
+    CardFace.plate(g, -6, seam - 6, BW - 6, D.suit, D.suit2); barText(nameOf(c.id).toUpperCase(), 10, seam + 6, S.ink); if (D.sig) { const w = TIER[D.tier], wd = uiTextW(w); slab(g, BW - wd - 17, 10, wd + 10, 11, 4, INK); uiText(w, BW - wd - 10, 18, { color: D.tier === 'rare' ? CREAM : HOT[1] }); }
     if (n) uiWrap(rule, 11, seam + 21, BW - 22, { color: CREAM }, 10);
-    mark(D.suit, 9, BH - 15, 1, S.col); uiText(S.name.toUpperCase(), 21, BH - 8, { color: SUITCOL[D.suit] }); if (D.from) uiText('GROWN FORM', BW - 10, BH - 8, { color: HY.dim, align: 'right' }); else costTag(BW - 13 - uiTextW(`COST ${costOf(c.id)}`) - 8, BH - 16, c.id, { word: 1 });
+    suitWords(D, 9, BH - 8); if (D.from) uiText('GROWN FORM', BW - 10, BH - 8, { color: HY.dim, align: 'right' }); else costTag(BW - 13 - uiTextW(`COST ${costOf(c.id)}`) - 8, BH - 16, c.id, { word: 1 });
     CardFace.put(g, CardFace.socket(D.suit, 37, false, [1, 2, 1]), -7, -7); num(g, v, 12, -1, 2, v > b ? GOOD : v < b ? BAD : CREAM, { align: 'center' });
     g.restore();
   }
+  // a card's suit, or both of them, with their marks
+  function suitWords(D, x, y) { for (const s of suitsOf(D.id)) { mark(s, x, y - 7, 1, SUIT[s].col); x += 11; if (!D.suit2) x += 1; const w = SUIT[s].name.toUpperCase(); uiText(w, x, y, { color: SUITCOL[s] }); x += uiTextW(w) + 4; } }
   // the suit's own rule, on a note of its own
-  const noteH = (suit, w) => 20 + lines(SUIT[suit].text, w - 14) * 10;
+  // (a card of two suits has both rules: give either of these a list. BRIEF: for the narrow strip, which then holds two)
+  const BRIEF = { leaf: 'Can move to another pot once.' }, noteH = (suit, w) => (Array.isArray(suit) ? suit.reduce((n, s) => n + noteH(s, w) + 5, -5) : 20 + lines(SUIT[suit].text, w - 14) * 10), rowH = (s, w, two) => (two ? Math.max(14, lines(BRIEF[s] || SUIT[s].text, w - 28) * 8 + 5) : Math.max(16, lines(SUIT[s].text, w - 28) * 9 + 7)), stripH = (list, w) => list.reduce((n, s) => n + rowH(s, w, list.length > 1), 0);
   function note(suit, x, y, w) {
+    if (Array.isArray(suit)) { for (const s of suit) { note(s, x, y, w); y += noteH(s, w) + 5; } return; }
     const g = UI.g, S = SUIT[suit], h = noteH(suit, w); x = Math.round(x); y = Math.round(y); g.fillStyle = 'rgba(5,4,10,0.7)'; g.fillRect(x + 3, y + 3, w, h); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = '#231a1b'; g.fillRect(x, y, w, h); g.fillStyle = S.col; g.fillRect(x, y, w, 14); g.fillStyle = 'rgba(255,242,204,0.35)'; g.fillRect(x, y, w, 1);
     mark(suit, x + 5, y + 3, 1, S.ink); barText(`EVERY ${S.name.toUpperCase()}`, x + 18, y + 11, S.ink); uiWrap(S.text, x + 7, y + 25, w - 14, { color: CREAM }, 10);
   }
-  function strip(suit, x, y, w) { const g = UI.g, S = SUIT[suit], L = uiWrapLines(S.text, w - 28, {}), h = Math.max(16, L.length * 9 + 7); x = Math.round(x); y = Math.round(y); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = '#231a1b'; g.fillRect(x, y, w, h); g.fillStyle = S.col; g.fillRect(x, y, 18, h); mark(suit, x + 4, y + (h - 10) / 2, 1, S.ink); L.forEach((s, i) => uiText(s, x + 24, y + 11 + i * 9, { color: CREAM })); }
+  function strip(list, x, y, w) { const g = UI.g, two = list.length > 1, lh = two ? 8 : 9; x = Math.round(x); y = Math.round(y); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, stripH(list, w) + 2); for (const suit of list) { const S = SUIT[suit], L = uiWrapLines((two && BRIEF[suit]) || S.text, w - 28, {}), h = rowH(suit, w, two); g.fillStyle = '#231a1b'; g.fillRect(x, y, w, h); g.fillStyle = S.col; g.fillRect(x, y, 18, h); mark(suit, x + 4, y + (h - 10) / 2, 1, S.ink); L.forEach((s, i) => uiText(s, x + 24, y + (two ? 9 : 11) + i * lh, { color: CREAM })); y += h; if (two) { g.fillStyle = INK; g.fillRect(x, y - 1, w, 1); } } }
   // where the large card does not fit (a phone on its side): the small one made bigger, and its words under it
   function stacked(c, x, y, w, h) {
-    const g = UI.g, K0 = knackOf(c.id), key = c.id + ':' + (c.uid || 0); if (bigId !== key) { bigId = key; bigT = Proto.t; } const grown = K0 && K0.into && Proto.t - bigT > 2, q = grown ? { id: K0.into } : c, D = DEFS[q.id], S = SUIT[D.suit], K = knackOf(q.id), rule = (K && K.text) || '', a = rule ? lines(rule, w - 12) * 10 + 3 : 0, b = lines(S.text, w - 23) * 10, z = zsnap(Math.min(2.5, (h - a - b - 30) / CH)), ch = CH * z, y1 = Math.round(y + Math.max(8, (h - ch - a - b - 18) / 2));
-    card(g, q, x + (w - CW * z) / 2, y1, { z }); let yy = y1 + ch + 14; uiText((grown ? 'GROWS INTO ' : '') + nameOf(q.id).toUpperCase(), x + w / 2, yy, { color: HOT[0], align: 'center' }); yy += 12; if (rule) yy = uiWrap(rule, x + 6, yy, w - 12, { color: CREAM }, 10) + 3; mark(D.suit, x + 6, yy - 7, 1, S.col); uiWrap(S.text, x + 18, yy, w - 23, { color: rule ? HY.dim : CREAM }, 10);
+    const g = UI.g, K0 = knackOf(c.id), key = c.id + ':' + (c.uid || 0); if (bigId !== key) { bigId = key; bigT = Proto.t; } const grown = K0 && K0.into && Proto.t - bigT > 2, q = grown ? { id: K0.into } : c, D = DEFS[q.id], S = SUIT[D.suit], K = knackOf(q.id), rule = (K && K.text) || '', a = rule ? lines(rule, w - 12) * 10 + 3 : 0, SS = suitsOf(q.id), said = s => (SS.length > 1 && BRIEF[s]) || SUIT[s].text, b = SS.reduce((n, s) => n + lines(said(s), w - 23) * 10 + 1, -1), z = zsnap(Math.min(2.5, (h - a - b - 30) / CH)), ch = CH * z, y1 = Math.round(y + Math.max(8, (h - ch - a - b - 18) / 2));
+    card(g, q, x + (w - CW * z) / 2, y1, { z }); let yy = y1 + ch + 14; uiText((grown ? 'GROWS INTO ' : '') + nameOf(q.id).toUpperCase(), x + w / 2, yy, { color: HOT[0], align: 'center' }); yy += 12; if (rule) yy = uiWrap(rule, x + 6, yy, w - 12, { color: CREAM }, 10) + 3; for (const s of SS) { mark(s, x + 6, yy - 7, 1, SUIT[s].col); yy = uiWrap(said(s), x + 18, yy, w - 23, { color: rule ? HY.dim : CREAM }, 10) + 1; }
   }
   // reading a card beside the table: the card, and its suit's rule under it (in a strip if there is no room for the whole note)
   function reading(c, x, y0, y1) {
-    const D = DEFS[c.id], K = knackOf(c.id), nh = noteH(D.suit, BW), sh = Math.max(16, lines(SUIT[D.suit].text, BW + 6 - 28) * 9 + 7), top = D.sig ? 36 : 5, room = y1 - y0 - top - BH, full = room >= nh + 12, tight = room >= sh + 4, y = Math.round(y0 + top + (full ? Math.min(30, (room - nh - 12) / 2) : 0)); if (!tight) { stacked(c, x - 6, y0 + 4, BW + 12, y1 - y0 - 6); return; } bigCard(c, x, y);
-    if (full) note(D.suit, x, y + BH + 9, BW); else strip(D.suit, x - 3, y + BH + 3, BW + 6);
+    const D = DEFS[c.id], K = knackOf(c.id), SS = suitsOf(c.id), nh = noteH(SS, BW), sh = stripH(SS, BW + 6), top = D.suit2 ? 33 : D.sig ? 36 : 5, room = y1 - y0 - top - BH, full = room >= nh + 12, tight = room >= sh + (D.suit2 ? 2 : 4), y = Math.round(y0 + top + (full ? Math.min(30, (room - nh - 12) / 2) : 0)); if (!tight) { stacked(c, x - 6, y0 + 4, BW + 12, y1 - y0 - 6); return; } bigCard(c, x, y);
+    if (full) note(SS, x, y + BH + 9, BW); else strip(SS, x - 3, y + BH + (D.suit2 ? 2 : 3), BW + 6);
     if (K && K.into && Proto.t - bigT > 1.6) { const x2 = x - BW - 18, y2 = Math.max(18, y); bigCard({ id: K.into }, x2, y2, { still: true }); const g = UI.g; slab(g, x2 + 10, y2 - 14, BW - 20, 13, 4, INK); uiText('GROWS INTO', x2 + BW / 2, y2 - 4, { color: HOT[0], align: 'center' }); }
   }
   // the same in words, for a tall screen: a small picture, its name and number (its cost instead where a deck is being built), what it does, and its suit's rule
   function readout(c, x, y, w, h, o = {}) {
     const g = UI.g, D = DEFS[c.id], S = SUIT[D.suit], K = knackOf(c.id), v = c.v == null ? baseOf(c.id) : c.v; panel(x, y, w, h, { hot: false }); g.fillStyle = S.col; g.fillRect(x + 2, y + h - 2, w - 2, 2);
     const z = zsnap(Math.min(1.5, (h - 10) / CH)), cw = h >= CH + 6 ? CW * z : 0; if (cw) card(g, c, x + 10, y + (h - CH * z) / 2, { z });
-    const tx = x + 16 + (cw || 0), wd = w - (tx - x) - 8, name = nameOf(c.id).toUpperCase(), T = bigText(name, 1, CREAM, { outline: INK }); let ty = y + 5; if (T.tw < wd - (o.cost ? 50 : 40)) drawT(g, T, tx, ty); else uiText(name, tx, ty + 9, { color: CREAM }); if (o.cost) costTag(x + w - uiTextW(`COST ${costOf(c.id)}`) - 18, ty, c.id, { word: 1 }); else uiText(`${S.name} ${v}`, x + w - 6, ty + 8, { color: SUITCOL[D.suit], align: 'right' }); ty += 24;
+    const tx = x + 16 + (cw || 0), wd = w - (tx - x) - 8, name = nameOf(c.id).toUpperCase(), T = bigText(name, 1, CREAM, { outline: INK }); let ty = y + 5; if (T.tw < wd - (o.cost ? 50 : 40)) drawT(g, T, tx, ty); else uiText(name, tx, ty + 9, { color: CREAM }); if (o.cost) costTag(x + w - uiTextW(`COST ${costOf(c.id)}`) - 18, ty, c.id, { word: 1 }); else { let rx = x + w - 6; uiText(String(v), rx, ty + 8, { color: CREAM, align: 'right' }); rx -= uiTextW(String(v)) + 4; if (D.suit2) for (const s of suitsOf(c.id).reverse()) { rx -= 9; mark(s, rx, ty + 1, 1, SUIT[s].col); rx -= 3; } else for (const s of suitsOf(c.id)) { uiText(SUIT[s].name, rx, ty + 8, { color: SUITCOL[s], align: 'right' }); rx -= uiTextW(SUIT[s].name) + 4; } } ty += 24;
     if (o.say) uiText(o.say, tx, ty - 2, { color: HOT[2] }), ty += 9;
     if (K && K.text) ty = uiWrap(K.text, tx, ty, wd, { color: CREAM }, 10) + 2;
-    if (!K || !K.text || ty + (lines(S.text, wd - 11) - 1) * 10 < y + h - 1) { mark(D.suit, tx, ty - 7, 1, S.col); uiWrap(S.text, tx + 11, ty, wd - 11, { color: K && K.text ? HY.dim : CREAM }, 10); }
+    for (const s of suitsOf(c.id)) { const said = (D.suit2 && BRIEF[s]) || SUIT[s].text; if (!K || !K.text || ty + (lines(said, wd - 11) - 1) * 10 < y + h - 1) { mark(s, tx, ty - 7, 1, SUIT[s].col); ty = uiWrap(said, tx + 11, ty, wd - 11, { color: K && K.text ? HY.dim : CREAM }, 10) + 1; } }
     tap(x, y, w, h, 'read', () => { Peek = { c, t: Proto.t, stay: true }; }, { pad: 0 });
   }
   // one card held up over everything
   function peek() {
-    const g = UI.g, c = Peek.c, K = knackOf(c.id), D = DEFS[c.id], a = ease(Proto.t - Peek.t, 0.12), late = K && K.into && Proto.t - Peek.t > 1.8, nw = BW + 8, nh = noteH(D.suit, nw), side = H < BH + nh + 50, zw = side ? BW + nw + 40 : BW + 26, zh = side ? BH + 60 : BH + nh + 66, z = zsnap(Math.min(2, W / zw, H / zh)); g.fillStyle = `rgba(5,4,10,${0.84 * a})`; g.fillRect(0, 0, W, H);
+    const g = UI.g, c = Peek.c, K = knackOf(c.id), D = DEFS[c.id], a = ease(Proto.t - Peek.t, 0.12), late = K && K.into && Proto.t - Peek.t > 1.8, nw = BW + 8, SS = suitsOf(c.id), nh = noteH(SS, nw), side = H < BH + nh + 50, zw = side ? BW + nw + 40 : BW + 26, zh = side ? BH + 60 : BH + nh + 66, z = zsnap(Math.min(2, W / zw, H / zh)); g.fillStyle = `rgba(5,4,10,${0.84 * a})`; g.fillRect(0, 0, W, H);
     // (as large as the screen has room for)
     g.save(); g.scale(z, z); const w = W / z, h = H / z, x = side ? (w - BW - nw - 10) / 2 : (w - BW) / 2, y = Math.max(38, (h - BH - (side ? 0 : nh + 12)) / 2 + (side ? 12 : 4)) + (1 - a) * 12, foot = side ? Math.min(h - 6, y + BH + 14) : y + BH + nh + 30; bigCard(late ? { id: K.into } : c, x, y, { still: true }); if (late) { slab(g, x + 10, y - 15, BW - 20, 13, 4, INK); uiText('GROWS INTO', x + BW / 2, y - 5, { color: HOT[0], align: 'center' }); }
-    if (side) note(D.suit, x + BW + 12, y + BH - nh - 8, nw); else note(D.suit, x - 4, y + BH + 12, nw); if (Peek.stay && foot < h - 2) uiText(`${verb()} anywhere to close.`, side ? x + BW + 12 + nw / 2 : w / 2, side ? y + BH + 4 : foot, { color: HY.dim, align: 'center' }); g.restore();
+    if (side) note(SS, x + BW + 12, y + BH - nh - 8, nw); else note(SS, x - 4, y + BH + 12, nw); if (Peek.stay && foot < h - 2) uiText(`${verb()} anywhere to close.`, side ? x + BW + 12 + nw / 2 : w / 2, side ? y + BH + 4 : foot, { color: HY.dim, align: 'center' }); g.restore();
   }
   // the Dealer's own body (js/foes/dealer.js draws him; his picture is kept in dealer-pic.js so this page need not load the game to show it)
   const dealerIm = new Image(); if (typeof DEALER_PIC !== 'undefined') dealerIm.src = DEALER_PIC; const tinted = {};
@@ -246,6 +273,14 @@ const TPUI = (() => {
     L.slot = (p, pl, i, n) => [L.px(p) + (L.pw - (lap && n > 3 ? L.pw - 3 : L.rowW)) / 2 + i * L.stepOf(n), pl ? L.py + edge : L.py + L.ph - edge - CH * L.zOf(n)]; L.m0 = L.py + edge + CH * L.z; L.m1 = L.py + L.ph - edge - CH * L.z; L.mid = (L.m0 + L.m1) / 2; L.gapMid = L.m1 - L.m0; return L;
   }
 
-  return { Stage, fit, Pointer, tap, over, list, lists, btn, panel, head, foot, menu, upDown, card, costTag, bigCard, unread, proper, barText, note, noteH, reading, stacked, readout, peek, dealer, tableArt, layout, num, mark, lines, nameOf, verb, snap, zsnap, GOOD, BAD, SHADE, SLAB, STILL, SUITCOL, CW, CH, BW, BH,
+  // a card that lies somewhere else than on the table (your cards, a card you have won): a special one comes alive there too when you point at it. key: which of them it is
+  const lives = {};
+  function live(g, c, x, y, o, on, key) {
+    const t = Proto.t, z = o.z || 1, sig = DEFS[c.id].sig, LG = typeof TPLegend === 'undefined' || typeof TPSmall === 'undefined' || DEFS[c.id].suit === 'blank' ? null : sig ? TPLegend : TPSmall, A = LG && (lives[key] = lives[key] || { a: 0, t: 0 }); if (A) { A.a = t - A.t > 0.3 && !on ? 0 : clamp(A.a + (on ? 1 : -1) * clamp(t - A.t, 0, 0.05) * 5, 0, 1); A.t = t; } if (!A || !A.a) { card(g, c, x, y, o); return; }
+    const q = { x: Math.round(x + CW * z / 2), y: Math.round(y + CH * z / 2), w: CW * z, h: CH * z, t, a: A.a, n: 1 }; LG.hold(c.id, q, 0); card(g, c, x, y, sig ? Object.assign({ live: A.a, sway: LG.near(q.x, q.y) }, o) : o); LG.hold(c.id, q, 1);
+  }
+  // half way down the table: who is on which side of it
+  const midY = () => { const M = TP.match; return M && M.L ? M.L.mid : H / 2; };
+  return { Stage, midY, live, fit, prime, Pointer, tap, over, list, lists, btn, panel, head, foot, menu, upDown, card, costTag, bigCard, unread, proper, barText, note, noteH, reading, stacked, readout, peek, dealer, tableArt, layout, num, mark, lines, nameOf, verb, snap, zsnap, GOOD, BAD, SHADE, SLAB, STILL, SUITCOL, CW, CH, BW, BH,
     get TIP() { return TIP; }, set TIP(v) { TIP = v; }, get HOVER() { return HOVER; }, set HOVER(v) { HOVER = v; }, get Peek() { return Peek; }, set Peek(v) { Peek = v; }, get Press() { return Press; }, get Drag() { return Drag; } };
 })();

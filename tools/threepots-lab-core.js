@@ -16,7 +16,7 @@ for (let n = 0; n <= 9; n++) { DEFS['n' + n] = { id: 'n' + n, suit: 'blank', val
 // which rules these are: a short name made from every card's suit, number and code, and the code that plays them (not the words on the cards, nor the notes). When it
 // changes, games already played say nothing sure about the cards as they are now, so the lab keeps each set of rules' games apart
 const part = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw new Error('threepots.js has changed, and the lab looks for: ' + a); return src.slice(i, j); };
-const RULESET = require('crypto').createHash('md5').update(JSON.stringify([CARDS.map(i => [i, DEFS[i].suit, DEFS[i].val, (TP.FX[i] || {}).k, (TP.FX[i] || {}).into]), TP.RULES]) + part('function newGame', '// ---------------------------------------------------------------- how they think').replace(/\/\/.*$/gm, '').replace(/\s+/g, '')).digest('hex').slice(0, 8);
+const RULESET = require('crypto').createHash('md5').update(JSON.stringify([CARDS.map(i => [i, DEFS[i].suit2 ? DEFS[i].suit + DEFS[i].suit2 : DEFS[i].suit, DEFS[i].val, (TP.FX[i] || {}).k, (TP.FX[i] || {}).into]), TP.RULES]) + part('function newGame', '// ---------------------------------------------------------------- how they think').replace(/\/\/.*$/gm, '').replace(/\s+/g, '')).digest('hex').slice(0, 8);
 const ALL = CARDS.concat(BLANKS), IX = Object.fromEntries(ALL.map((id, i) => [id, i]));
 
 // a seeded Math.random, so a run can be done again exactly

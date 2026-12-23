@@ -5,7 +5,11 @@ a plan for all of this and those talks after the dialogue update is done".
 
 This covers everything between the truth at the top (built, js/stranger3-story.js and js/truth-home.js) and the true last
 fight (plan 52 section 7, not planned here). Built so far: her look (docs/look/sister/4-soft.png), her body (js/foes/sister.js) and her
-seven moves (js/foes/sister-moves.js, js/foes/sister-fx.js), waiting on a verdict. None of it is in the game yet.
+seven moves (js/foes/sister-moves.js, sister-light.js, sister-suns.js, sister-dawn.js, sister-fx.js). The first seven were "pretty lackluster" (2026-12-23).
+Three Cuts, and One More was made again from the ground up: "looks great can you redo all her moves with the same love". The other six
+were made again the same way. On those (2026-12-23): "the yawn is cute i like first light", and more was asked of two of them, so First Light became ten
+blows in sections and Off the Roof comes from the star. Then First Light got a daytime climax (js/foes/sister-day.js) after "it looks so good but i still feel
+like the climax could be more epic after the sun comes out". Both wait on a verdict. None of it is in the game yet.
 
 **The dialogue update** is the full rewrite running in another session since 2026-12-22. Until it's finished, nothing here
 touches a script file it might be editing. Every spoken line in this plan waits for it, and is written from the
@@ -121,40 +125,88 @@ Names are stand-ins. "Holds" are the waits before the cut; she picks one each ti
 | Move | From | What it looks like | How it's blocked |
 |---|---|---|---|
 | **Three Cuts, and One More** | Spar 1 | Ash's own first move, done properly. The player has pressed this rhythm hundreds of times. Then a fourth cut he was never taught, off the back foot, spinning | Three presses in his own rhythm, slowed to 0.46 and 0.60 s so each can be blocked. The fourth comes 0.7, 0.95 or 1.2 s later |
-| **Elbow** | Spar 1 | She strolls in, knocks his guard aside with the flat, and cuts through the gap she made | Two presses: the light tap, then the real one after 0.5 or 0.85 s |
-| **Off the Roof** | Spar 1 | She jumps straight up out of the picture. The camera goes up with her, waits, and comes down with her, heel first and then the blade | One press as she lands. The hang is 0.9, 1.3 or 1.7 s. Her shadow shows who |
-| **Made You Look** | Spar 2 | She throws her scarf over a fighter's head and cuts through it. The two halves drop | One press as the cloth bulges. Lit, the cloth burns away first |
-| **Full Circle** | Spar 2 | She runs one lap round the party with the blade dragging, and a wall of fire stands up behind it. She skids to a stop and the circle closes | One press each as she passes, in the order she reaches them. Her one move that hits everybody |
-| **Up** | Spar 3 | She slides in under the guard and cuts straight up. They both leave the ground. Two more meetings of the blades in the air, then she kicks off and lands walking | Three presses, the last one in the air |
-| **First Light** | Spar 3, once, at a quarter health | Everything goes dark but the line of her blade. The line gets longer until it's a sunrise. One cut | One press each, 0.45 s apart. Beat by beat below |
+| **Elbow** | Spar 1 | She skips up humming, goes round him, knocks his guard in with an elbow and leans on him. Then one turn and a quarter round him at a run, and the cut opens as a wheel of seven flames | Two presses: the light tap, then the real one 0.8, 1.15 or 1.5 s later |
+| **Off the Roof** | Spar 1 | A hand over her eyes, and she jumps out of the picture. It's a clear night. One star is too bright: it's her, and she grows the whole way in until she's bigger than any of them. The ring of fire from her landing goes out over the others | One press as she lands, 0, 0.35, 0.7 or 1.05 s later, then one for each of the others as the ring gets to them, 0.5 s apart |
+| **Made You Look** | Spar 2 | Her scarf goes over his head. She peeks in under it, tiptoes round behind him, and cuts up through it from there. The scarf becomes a bird of fire | One press. The wait is 0, 0.35 or 0.7 s longer |
+| **Full Circle** | Spar 2 | Two or three times round the whole party with the sword dragging, and a wall of fire behind her that stands higher each time. When it closes they are standing on a sun | One press each as she passes on the last time round, in the order she reaches them. The number of times round is the surprise |
+| **Up** | Spar 3 | She slides in under the guard and cuts up, and takes him with her: round and round him into the stars, leaving a coil of light with him in it. She stops above him, thinks about it, and cuts it all down | Three presses. The last comes 0, 0.25 or 0.5 s later |
+| **First Light** | Spar 3, once, at a quarter health | A whole night in sections: the dark, a lake, the sky under the lake, and one line from edge to edge. Then the line opens, it's morning, and she plays with the sun and hits everybody at once with all of it | Thirteen presses against three of them, with ten waits in it that can change. The last press is for all of them. Section by section below |
 
-**As built (2026-12-22, verdict pending).** The user: "design her moves and make them amazing take inspo from hoyo games". What was taken is
-method, from the Zenless Zone Zero team's notes on Miyabi (hoyolab.com/article/35641363): cuts that last 12 to 20 pictures, a dead stop before
-the big one, an ending for every move that shows who she is, and a sign of her own in the effects. Hers is the sun and its flame-toothed edge.
+**How they're made (2026-12-23).** The first seven were called lackluster, and beside the Rival's films the trouble was the same in
+all of them: she is pale on a pale floor, she stood still while small arcs swung round her, her sword was hard to see, and her sun was a
+flat disc. Three Cuts was made again as the proof ("looks great"), and the other six now have the same:
 
-| Move | How it ends |
-|---|---|
-| Three Cuts, and One More | A half sun comes up behind the one she hit; a backflip and a curtsy |
-| Elbow | She leans on them, cuts her way round, and walks off waving |
-| Off the Roof | Lands with a pillar of light, kicks off, dusts off her skirt |
-| Made You Look | Half the scarf flies back to her hand and she ties it again |
-| Full Circle | The ring of fire flares and closes; a skid, and a click of the sword |
-| Up | A turn in the air, and she lands walking |
-| First Light | The colour drains out, one line of light, and her cut brings the colour back. A sun rises behind them all |
+- **Night.** The stage goes dark when she means it, and she and her blade are the light in it. The stage's own lamp goes out too.
+- **A blade of light**, half as long again as the steel, with a trail along the path it has really taken.
+- **She goes through them and round them.** Where she is comes from a path of her own (SIS_PATH, SIS_AT), and she turns with it (SIS_TURN).
+- **One big shape that belongs to that move only**, open, in five flat colours: rays, a wheel, a crown, a bird, a wall, a coil, a sunrise.
+- **An ending that shows who she is.** From the Zenless Zone Zero team's notes on Miyabi (hoyolab.com/article/35641363): cuts that last
+  12 to 20 pictures, a dead stop before the big one, and a fifth of the work in how a move ends. The method is theirs. No move is.
 
-Checked: all 17 hits land when they look like it (tools/hitsync.js), no hidden errors or missing poses (tools/movecheck.js). Not built: the one
-fire and who holds it, how solid she is in each spar as a rule of the fight, her numbers, her songs, and every line (names, calls, hints).
-
-**First Light, beat by beat:**
-
-| Time | Her | The picture |
+| Move | Its light | How it ends |
 |---|---|---|
-| 0.0 | She stops playing. Both hands on the sword for the first time | The song drops to one violin |
-| 0.8 | Back foot out, blade held level behind her | The stage dims from the edges. Embers stop, then start to rise |
-| 1.8 | Still | One thin gold line along the edge of the blade |
-| 2.6 | A breath in | The line runs out past the blade, floor to sky, both sides of the stage |
-| 3.4 to 4.6 | She goes. One step, one cut, through all of them | Slow motion for the step, full speed for the cut. One press each, 0.45 s apart |
-| 5.2 | Behind them, sword already lowered | Full daylight for a second. Then the colours come back |
+| Three Cuts, and One More | Four burning lines that turn out to be a sun | Blows out the last flame on her sword like a candle |
+| Elbow | A wheel of seven flames | Walks home without looking, waving, little suns where she steps |
+| Off the Roof | A star that turns out to be her, and the ring of fire where she lands | Dusts off her skirt. A tiny star lands on her head |
+| Made You Look | The scarf, burning, as a bird | It follows her home, sits on her head, and is a scarf again. It ties itself |
+| Full Circle | A wall of fire, and a sun lying on the floor | One tap of the sword and all of it goes out. There's one flame left, and she stamps on it |
+| Up | A coil round them, all the way to the stars | Skips down stairs that aren't there, a little sun under each foot, and curtsies |
+| First Light | Broken night, a split lake, a torn sky, one line, a sunrise, a ring round the sun, and a sword with the whole sun in it | A yawn and a stretch in the morning, and one long hop home across the sun |
+
+Checked: every hit lands when it looks like it (tools/hitsync.js; in Elbow and Full Circle she is already running past as the cut comes),
+no hidden errors and no missing poses with every wait forced in turn (tools/movecheck.js), and drawing them costs the same as the
+Rival's moves. Nobody has heard her sounds. Not built: the one fire and who holds it, how solid she is in each spar as a rule of the
+fight, her numbers, her songs, and every spoken line.
+
+**First Light, section by section.** The user liked the first one and asked for more: "lets make it more anime and more epic, add more set
+pieces to it, make it 10 or so hits with different sections to it" (2026-12-23). Then, on that one: "it looks so good but i still feel like the climax could be more epic after the sun comes out, like one
+more/few more cool hits?" So the sunrise isn't the end any more. It's now thirteen presses against a party of three (eleven against one, twelve
+against two) in about 29 seconds, up to 35 with the longest waits. The night is in js/foes/sister-dawn.js, the day in js/foes/sister-day.js. Seconds, with no extra wait:
+
+| Time | Section | What happens | Blows |
+|---|---|---|---|
+| 0.4 to 2.5 | **The dark** | Both hands on the sword. The sun behind her head goes out and runs down into the blade, and the stars go out one by one | |
+| 2.7 to 5.2 | **The night breaks** | Three pokes in the dark. Each cracks the air like glass, with something bright behind it. Then she knocks on it, and the whole night falls down in pieces | 1, 2, 3. Waits of 0 to 0.6 and 0 to 0.7 |
+| 5.3 to 9.3 | **The lake** | They're standing on a still lake under a blue sky. She skates across it and splits it open. She jumps up and sits on the moon she cut, and the one in the water cuts up from below without her. The two of them tap swords | 4, 5 |
+| 9.3 to 11.8 | **The fall** | She dives through the lake, and everybody falls into the sky under it, tumbling. One cut leaves a veil of fire. The next tears the sky open from top to bottom | 6, 7 |
+| 11.8 to 13.9 | **The dark again** | She drinks the light out of the whole sky with the sword. They land. Nothing. Then one line, from edge to edge | |
+| 13.9 to 14.8 | **One line** | One slow step through all of them, as before | One each, 0.44 s apart, after 0, 0.5 or 1 s |
+| 15.3 to 16.4 | **Morning** | The line opens, and it's the sunrise. She gets up and looks at the sun with a hand over her eyes, and it swells until half of it fills the sky | |
+| 16.4 to 19.3 | **Round the sun** | She jumps up onto it and runs over the top. Its rays stand up behind her, and each step is a note. She stops on its shoulder and points her sword at one of them. Then she crouches, flies off, and loops right round the outside of it, upside down through one of them, and leaves a ring of fire | 11, on one of them. Waits of 0 to 0.6 |
+| 19.3 to 21.7 | **The hoop** | On top of the sun she takes the ring on the end of her sword and spins under it. She stops with it held back over her shoulder, and throws it at another | 12, on a different one. Waits of 0 to 0.35 |
+| 21.7 to 24.3 | **The day** | She holds the sword up, and all the light in the sun runs up into it. The sun goes black and the stars come out. The sword is taller than the sky and too heavy for her: it falls over sideways and nearly takes her with it. She pulls at it, once, twice or three times. Then she jumps over everybody and swings it right across, and everywhere it has been, it's day | 13, on all of them at once, on one press. Waits of 0 to 0.7, one more pull for each |
+| 24.3 to 28.9 | **The yawn** | As before, in daylight. She yawns and stretches, and goes home in one hop across the sun. ("the yawn was really cute... its very impressive") | |
+
+Who each of the first seven blows is for is drawn from a bag, so everybody gets a turn and nobody can guess. Painting the lake, the sky under
+it, the morning and the day adds about 0.5 to 0.8 s when the fight loads. When she goes in the game that should be spread out behind the loading, like the fields.
+
+**Who and when** (2026-12-23). The user, on the new part: "the new part should be a bit easier to understand when or who the hit is". What was
+wrong: while she got ready for each of the three hits the camera was up on her and the sun, with the party off the bottom of the picture, and the
+game's own mark said WHOLE PARTY over hits that were for one of them. Now all three go the same way:
+
+1. She stops, and the camera goes out until she and all of the party are in it.
+2. **Who:** you see it from where the attack goes. The arrows and the text are the game's own, the same as for every other enemy (the user: "i just want her the same as other enemies for targeting is all"). (The first try shone a light from her sword on them and made everybody else darker. The user: "i didnt mean she needs to be a lighthouse on them, just make sure the animation is accurate with where it is going and what its hitting!" It's gone.)
+3. She waits there. This is the only place the time changes.
+4. **When:** as she moves her sword flashes with the same high note each time, and it lands. From her first move to the hit is always the same: 0.84 s round the sun, 0.54 s for the hoop, 0.6 s for the last swing (longer to look at, since that one is slowed down).
+
+Where each one goes:
+
+- **Round the sun:** down the outside of it, then level along the floor and through the middle of the one she's after. Before, she flew over Simon's head and her blade went through Ash.
+- **The hoop:** it comes down over one of them like a ring over a peg, getting smaller, and the fire goes up round them alone. Before, it opened out round everybody.
+- **The last swing:** by the time it lands the sword is as wide as the row of them, from the head of the one at the back to the feet of the one in front.
+- The first cut on the lake was moved too: the split in the water starts at the feet of the one she hits, not beside them.
+
+Her own health bar is put away while she is up there, because she stands right where it is. With Reduced Motion on, the camera holds one
+steady wide shot for this whole part, or she'd be off the top of the screen.
+
+Checked 2026-12-23: no hidden errors with any of the waits, 14 of 15 hits land when they look like it (tools/hitsync.js; the first cut on the lake shows
+less than a tenth of a second early), it works against two and three, the first two were filmed on other targets as well, one press counts for everybody on the last hit. The new part draws no slower than the rest.
+
+**Off the Roof, again** (2026-12-23). The user: "id love if it looked as if she was coming from that star, like progressively getting larger as
+she flies in from space to hit the team, and make sure the impacts reflect that". She is the star now: a dot, then a light with somebody in it,
+then her, head over heels, then feet first with a long flame behind her, bigger than any of them by the time she lands. She sheds rings of light
+all the way, the stars rush past her, and the landing lights the whole picture for a moment. She lands on one of them, and the ring of fire from the landing goes out over
+the other two, half a second each. So it's three presses against a party of three.
 
 ### Each spar
 
@@ -311,7 +363,7 @@ The test, side by side with the Ink Master in one film: his three stances, his w
 | # | Step | Waits for the dialogue update? | You approve |
 |---|---|---|---|
 | 1 | Her look. **Done:** long and loose | No | **The look** |
-| 2 | Her body, and all seven moves. **Built, verdict pending** | No | **The films** |
+| 2 | Her body, and all seven moves. **Built, and all seven made again; First Light and Off the Roof once more on the user's notes, verdict pending** | No | **The films** |
 | 3 | Spar 1: the one fire, on three of the moves | No | A fight to play |
 | 4 | Talk 1, and the first climb in the game from start to end | **Yes** | The lines, then the scene |
 | 5 | **The master's body, his walk and From the Floor, beside the Ink Master** | No | **A yes, or the fight stops here** |

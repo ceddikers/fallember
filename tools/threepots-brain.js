@@ -11,7 +11,7 @@
 //    FOES in threepots.js.
 // It works a little at a time (start, then step(ms) until it says true), so the table keeps moving while they think. The lab uses the same code.
 const TPBrain = (() => {
-  const { DEFS } = TP, { clone, apply, advance, legal, instIn } = TP.core, { judge, choose } = TP.parts;
+  const { DEFS } = TP, { clone, apply, advance, legal, instIn } = TP.core, { judge, choose, is, suitsOf } = TP.parts;
   const IDS = Object.keys(DEFS).filter(i => !DEFS[i].from), SUITS = ['blade', 'cup', 'leaf', 'stone'];
   // a move's name: by the card and not by its place in the hand, since the hand is another one each time
   const nameOf = (S, w, a) => (a.t === 'play' ? 'p' + a.p + S.hands[w][a.i].id : a.t === 'move' ? 'm' + a.p + a.to + S.pots[a.p].sides[w][a.i].id : a.t === 'fold' ? 'f' + a.p : 's');
@@ -29,8 +29,8 @@ const TPBrain = (() => {
   function guess(S, me, who) {
     const M = who.blind ? { uids: new Set(), ids: new Set() } : watch(S, me), seen = c => M.uids.has(c.uid), sp0 = S.pots.findIndex(P => P.sealed && P.open), down = sp0 < 0 ? [] : S.pots[sp0].sides[1 - me], foe = S.hands[1 - me], known = foe.filter(seen), n = foe.length + down.length - known.length - down.filter(seen).length, met = who.met || {};
     // (a card of theirs can be in your deck too, so only the cards of yours they have seen are ruled out. blind: takes no notice of anything, for the tests)
-    const shown = [...M.ids], N = shown.length, suit = Object.fromEntries(SUITS.map(s => [s, (shown.filter(i => DEFS[i].suit === s).length + 1) / (N + 4) * 4])), sp = (shown.filter(i => DEFS[i].sig).length + 0.7) / (N + 2);
-    const pool = IDS.filter(i => !M.ids.has(i)), wt = pool.map(i => (DEFS[i].sig ? sp / 35 : (1 - sp) / 24) * suit[DEFS[i].suit] * (met[i] ? 4 : 1)), sum = wt.reduce((a, b) => a + b, 0);
+    const shown = [...M.ids], N = shown.length, suit = Object.fromEntries(SUITS.map(s => [s, (shown.filter(i => is(i, s)).length + 1) / (N + 4) * 4])), sp = (shown.filter(i => DEFS[i].sig).length + 0.7) / (N + 2);
+    const pool = IDS.filter(i => !M.ids.has(i)), wt = pool.map(i => (DEFS[i].sig ? sp / 35 : (1 - sp) / 24) * Math.max(...suitsOf(i).map(s => suit[s])) * (met[i] ? 4 : 1)), sum = wt.reduce((a, b) => a + b, 0);
     const deal = () => { const got = []; let guard = 0; while (got.length < n && guard++ < 400) { let r = Math.random() * sum, i = 0; while (i < pool.length - 1 && (r -= wt[i]) >= 0) i++; if (!got.includes(pool[i])) got.push(pool[i]); } return got; };
     // puts a guess where your hidden cards are, on a copy of the table. (up: a card that went back in the fire is worth more, and they saw it go)
     // (a card is laid face down because of its number, so of two guesses the bigger one is the likelier to be lying there)

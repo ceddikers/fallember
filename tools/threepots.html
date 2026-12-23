@@ -7,7 +7,7 @@
 <title>Three Pots (beta)</title>
 <!-- THREE POTS, a beta to try the rules (2026-12-21). The Dealer's card game, drawn with the interface kit (docs/ui-kit.md, tools/proto/kit.js).
      Stands alone: nothing here is wired into the game.
-     threepots.js the rules · threepots-costs.js what each card costs, written by threepots-lab.js · threepots-brain.js how the people in town think · threepots-plans.js building a deck · threepots-ui.js the stage and the pieces · threepots-feel.js how it moves and sounds · threepots-history.js the line of what has happened · threepots-match.js a match · threepots-menus.js everything else, and the start.
+     threepots.js the rules · threepots-costs.js what each card costs, written by threepots-lab.js · threepots-brain.js how the people in town think · threepots-plans.js building a deck · threepots-ui.js the stage and the pieces · threepots-feel.js how it moves and sounds · threepots-legend.js how a special card is held and lands · threepots-deeds.js how it goes over and does its work · threepots-small.js the small moves of the plain cards · threepots-history.js the line of what has happened · threepots-match.js a match · threepots-menus.js everything else, and the start.
      (2026-12-22: it used to load the whole game, 23 MB, for sixteen names and the Dealer's body. Those are kept here now, and it loads what it uses.) -->
 <style>
   html, body { margin: 0; height: 100%; background: #0b0809; overflow: hidden; overscroll-behavior: none; }
@@ -32,16 +32,19 @@
 <script src="proto/kit.js?v=2"></script>
 <script src="dealer-pic.js"></script>
 <script src="cardpics/index.js?v=3"></script>
-<script src="cardframe.js?v=30"></script>
-<script src="cardface.js?v=33"></script>
-<script src="threepots-costs.js?v=3"></script>
-<script src="threepots.js?v=103"></script>
-<script src="threepots-brain.js?v=4"></script>
-<script src="threepots-plans.js?v=4"></script>
-<script src="threepots-ui.js?v=11"></script>
-<script src="threepots-feel.js?v=1"></script>
+<script src="cardframe.js?v=33"></script>
+<script src="cardface.js?v=37"></script>
+<script src="threepots-costs.js?v=4"></script>
+<script src="threepots.js?v=107"></script>
+<script src="threepots-brain.js?v=5"></script>
+<script src="threepots-plans.js?v=5"></script>
+<script src="threepots-ui.js?v=16"></script>
+<script src="threepots-feel.js?v=3"></script>
+<script src="threepots-legend.js?v=5"></script>
+<script src="threepots-deeds.js?v=3"></script>
+<script src="threepots-small.js?v=1"></script>
 <script src="threepots-history.js?v=2"></script>
-<script src="threepots-match.js?v=19"></script>
-<script src="threepots-menus.js?v=19"></script>
+<script src="threepots-match.js?v=26"></script>
+<script src="threepots-menus.js?v=23"></script>
 </body>
 </html>

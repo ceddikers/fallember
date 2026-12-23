@@ -705,7 +705,7 @@ function actionKeys(a) {
   // (v0.27.2) a move that filled an enemy with the duelist's Marks ends with him taking his mask off
   // (v0.29.0) a move that leaves him past the enemy (m.blink): he blinks home first, and the rest follows from there
   // (a pose that would send him back out to the strike point becomes one where he stands)
-  const bl = a.done && m.blink || 0;
+  const bl = a.done && m.blink ? m.blink + (a.blinkHold || 0) : 0;
   if (bl) add(a.lastL, [bl, 'home', 0.02, 'in']);
   // (v0.57.1) the engine knows a move is over only once its last blow is judged, a little after it lands; a tail that would
   // already be under way by then waits for that moment (it used to appear part done, and the pose jumped a frame)

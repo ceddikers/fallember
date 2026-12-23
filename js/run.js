@@ -374,6 +374,7 @@ const Run = {
     const P = (this.s.party || []).find(p => p.kind === kind), m = {}, G = gearTotals(kind === 'hero' ? this.s.gear : (P && P.gear) || []).mods;
     for (const k in G) if (!PARTY_MODS.includes(k)) modAdd(m, k, G[k]);
     for (const e of this.s.boons) if (boonWho(e) === kind) for (const k in boonOf(e).mod || {}) modAdd(m, k, boonOf(e).mod[k]);
+    if (typeof Ups !== 'undefined') Object.assign(m, Ups.mods(kind));          // (plan 70) their level upgrades, on keys of their own
     return m;
   },
   dress(def) {
@@ -1160,7 +1161,7 @@ const RunUI = {
     }
     return false;
   },
-  boonList() { const out = []; for (const id of Run.s.boons) if (!out.includes(id)) out.push(id); return out; },
+  boonList() { const out = []; for (const id of Run.s.boons) if (!out.includes(id)) out.push(id); const fu = id => !!boonOf(id).follow; return out.filter(id => !fu(id)).concat(out.filter(fu)); },          // (plan 73: the follow-up boons last, under a heading of their own)
   drawMenu(t) {
     const s = Run.s, g = UI.g, open = UIA.since('run.screen', this.n);
     if (this.page) return this.drawPage(t);
@@ -1245,6 +1246,7 @@ const RunUI = {
         uiText(Object.entries(gearStat(G, p.lv)).filter(e => lvUses(wk, e[0])).map(e => statText(e[0], e[1])).join('  ·  '), 616, y + 6, { color: CREAM, align: 'right' });
         uiWrap(fx || 'No special effect.', 302, y + 18, 314, { color: fx ? HY.gold : HY.faint }, 10);
       });
+      if (typeof upMini === 'function') upMini(g, wk, 470, 142);          // (plan 70) their level upgrades
       r2Foot('Everything about ' + K.name + ' on this run.', (F.length > 1 ? [['Q E', 'fighter']] : []).concat([['SHIFT', 'back'], ['ESC', 'options']]));
     } else if (this.page === 'boons') {
       const B = this.boonList(), sel = clamp(this.bSel || 0, 0, Math.max(0, B.length - 1));
@@ -1252,15 +1254,16 @@ const RunUI = {
       r2Title('BOONS', age, { flow: true });
       uiText(B.length ? `${B.length} ON THIS RUN` : '', 620, 30, { color: HY.dim, align: 'right' });
       if (!B.length) uiWrap('No boons yet. After each won fight you choose one.', 40, 100, 400, { color: HY.body });
-      const per = 6, top = clamp(sel - 2, 0, Math.max(0, B.length - per)), rows = B.slice(top, top + per);
-      const L = { X: 40, W: 560, ys: rows.map((_, i) => 82 + i * 40), h: rows.map(() => 37), slope: R2_LEVEL_TILT, level: true };
+      const fu = B.findIndex(id => boonOf(id).follow), HEAD = 17, per = fu < 0 ? 6 : 5, top = clamp(sel - 2, 0, Math.max(0, B.length - per)), rows = B.slice(top, top + per), cut = fu < 0 ? -1 : Math.max(0, fu - top);
+      const L = { X: 40, W: 560, ys: rows.map((_, i) => 82 + i * 40 + (cut >= 0 && i >= cut ? HEAD : 0)), h: rows.map(() => 37), slope: R2_LEVEL_TILT, level: true };
       r2List(L, rows, sel - top, age, UIA.since('run.bsel', sel), (id, i, x, y, w, h, on, p, at) => {
         const Bn = boonOf(id), who = boonWho(id), n = Run.owns(id), bt = boonTextOf(id, n), ty = y + at(x + 44 + boonWordsW(bt, w - 60) / 2);
         boonIconDraw(boonId(id), x + 14, y + at(x + 26) + 7, { on });
-        uiText(boonNameOf(id, n), x + 44, ty + 12, { color: on ? HOT[0] : Bn.sig || Bn.pair ? '#ffd27a' : Bn.tier === 2 ? '#ff9a4a' : CREAM });
+        uiText(boonNameOf(id, n), x + 44, ty + 12, { color: on ? HOT[0] : Bn.follow ? FU_COL : Bn.sig || Bn.pair ? '#ffd27a' : Bn.tier === 2 ? '#ff9a4a' : CREAM });
         uiText((who ? 'FOR ' + KITS[who].name.toUpperCase() : Bn.pair ? Bn.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'WHOLE PARTY') + (boonMaxOf(id) > 1 ? '  ·  LEVEL ' + n + ' OF ' + boonMaxOf(id) : n > 1 ? '  ·  x' + n : ''), x + w - 12, y + at(x + w - 60) + 12, { color: who ? HY.gold : HY.dim, align: 'right' });
         boonWords(bt, x + 44, ty + 23, w - 60, on);
       });
+      if (cut >= 0 && cut < rows.length) { const hy = L.ys[cut] - 5; uiText('FOLLOW-UPS', 44, hy, { color: FU_COL, track: 1 }); uiText('AN ALLY STEPS IN AND HITS TOO', 118, hy, { color: HY.dim }); uiBox(44, hy + 3, 552, 1, 'rgba(127,216,255,0.35)'); }
       rows.forEach((_, i) => hit(40, L.ys[i] - 4, 560, 38, () => { if (this.bSel !== top + i) { this.bSel = top + i; Sfx.play('uiMove'); } }, { id: 'boonrow' + (top + i), click: () => {} }));
       if (B.length > per) uiText(`${top + 1}-${top + rows.length} OF ${B.length}`, 600, 330 - 8, { color: HY.faint, align: 'right' });
       r2Foot('What each boon does, at the level you hold.', [['ARROWS', 'look'], ['SHIFT', 'back'], ['ESC', 'options']]);
@@ -1409,9 +1412,9 @@ const RunUI = {
       const iy = y + at(x + 28), ry = y + at(x + w - 60);
       boonIconDraw(boonId(r.boon), x + 16, iy + 5, { on });
       if (mx > 1) boonPips(x + 16, iy + 30, mx, own, on, UIA.now());
-      const nameAt = ty => uiText(boonNameOf(r.boon, own + 1), x + 46, ty + 11, { color: on ? HOT[0] : B.sig || B.pair || B.pact ? '#ffd27a' : B.tier === 2 ? '#ff9a4a' : CREAM });
+      const nameAt = ty => uiText(boonNameOf(r.boon, own + 1), x + 46, ty + 11, { color: on ? HOT[0] : B.follow ? FU_COL : B.sig || B.pair || B.pact ? '#ffd27a' : B.tier === 2 ? '#ff9a4a' : CREAM });
       // (v0.58.0) whose it is: their name, or the party's; a rare one says so after it; (plan 35) the move it changes
-      const tag = (who === 'any' ? 'YOU PICK WHO' : who ? 'FOR ' + KITS[who].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'WHOLE PARTY') + (B.move ? ' · ' + B.move.toUpperCase() : B.sable ? ' · SABLE' : B.own ? ' · ' + B.own : B.pact ? ' · WITH A COST' : B.tier === 2 ? ' · RARE' : '');
+      const tag = (who === 'any' ? 'YOU PICK WHO' : who ? 'FOR ' + KITS[who].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'WHOLE PARTY') + (B.follow ? ' · FOLLOW-UP' + (B.tier === 2 ? ' · RARE' : '') : B.move ? ' · ' + B.move.toUpperCase() : B.sable ? ' · SABLE' : B.own ? ' · ' + B.own : B.pact ? ' · WITH A COST' : B.tier === 2 ? ' · RARE' : '');
       // (2026-12-11, polish) a long text that would run past two lines beside the faces takes their room instead (the
       // tag already says whose it is), so it never spills out of its row
       const bt = boonTextOf(r.boon, own + 1), fit = n => uiWrapLines(bt, w - 46 - (r.price ? 76 : 16) - n).length <= 2;

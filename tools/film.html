@@ -61,7 +61,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/fields-hollow.js?v=0.88.2"></script>
 <script src="../js/fields-bridge.js"></script>
 <script src="../js/fields-top.js"></script>
-<script src="../js/fields-court.js"></script>
+<script src="../js/fields-court.js"></script><script src="../js/fields-square.js"></script>
 <script src="../js/fx.js?v=0.63.0"></script>
 <script src="../js/skillfx.js?v=0.63.0"></script>
 <script src="../js/engine.js?v=0.63.0"></script>
@@ -419,6 +419,16 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/reaper.js"></script>
 <script src="../js/foes/reaper-fx.js"></script>
 <script src="../js/foes/reaper-epic.js"></script>
+<script src="../js/foes/juggler-moves.js"></script>
+<script src="../js/foes/juggler-ult-moves.js"></script>
+<script src="../js/foes/juggler.js"></script>
+<script src="../js/foes/juggler-fx.js"></script>
+<script src="../js/foes/juggler-ult.js"></script>
+<script src="../js/foes/climber-moves.js"></script>
+<script src="../js/foes/climber2-moves.js"></script>
+<script src="../js/foes/climber.js"></script>
+<script src="../js/foes/climber-fx.js"></script>
+<script src="../js/foes/climber2-fx.js"></script>
 <script src="../js/foes/pilgrim.js"></script>
 <script src="../js/foes/pilgrim-fx.js"></script>
 <script src="../js/foes/tamer-moves.js"></script>
@@ -564,8 +574,8 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="lead62-boss-c.js"></script>
 <script src="lead62-beasts-a.js"></script>
 <script src="lead62-beasts-b.js"></script>
-<script src="../js/outrider-gifts.js"></script><script src="../js/magistrate-gifts.js"></script><script src="../js/dealer-gifts.js"></script><script src="../js/foes/coldswords.js?v=0.88.2"></script><script src="../js/foes/stranger3-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-fx.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-fx.js?v=0.88.2"></script>
-<script src="../js/foes/sister.js"></script><script src="../js/foes/sister-moves.js"></script><script src="../js/foes/sister-fx.js"></script>
+<script src="../js/outrider-gifts.js"></script><script src="../js/magistrate-gifts.js"></script><script src="../js/dealer-gifts.js"></script><script src="../js/juggler-gifts.js"></script><script src="../js/foes/coldswords.js?v=0.88.2"></script><script src="../js/foes/stranger3-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-fx.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-fx.js?v=0.88.2"></script>
+<script src="../js/foes/sister.js"></script><script src="../js/foes/sister-moves.js"></script><script src="../js/foes/sister-fx.js"></script><script src="../js/foes/sister-light.js"></script><script src="../js/foes/sister-suns.js"></script><script src="../js/foes/sister-dawn.js"></script><script src="../js/foes/sister-day.js"></script>
 <script>
 'use strict';
 // Films a real fight on the real stage: the press bot plays it, and frames are taken at set times of
@@ -604,6 +614,7 @@ const BENCH = Q.get('bench') ? Q.get('bench').split(',').map(kind => ({ kind }))
 // (plan 33) &fight=three: three tuskers, to see a move that strikes every enemy
 FIGHTS.three = { name: 'Three Tuskers', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'tusker', name: 'Tusker A', x: 430, y: FIGHT_Y + 14, hpMax: 9000 }, { kind: 'tusker', name: 'Tusker B', x: 500, y: FIGHT_Y - 16, hpMax: 9000 }, { kind: 'tusker', name: 'Tusker C', x: 560, y: FIGHT_Y + 6, hpMax: 9000 }] };
 const F = App.F = makeFight(PARTY ? withParty(FIGHTS[Q.get('fight') || 'golem'], COMP.split(',').map(kind => ({ kind })), BENCH) : FIGHTS[Q.get('fight') || 'golem'], { seed: num('seed', 1), windows: 'normal', kindle: Q.has('kin') || Q.get('kindle') === '1' });
+if (Q.has('hold')) for (const u of F.units) if (u.kind === 'sister') u.sisHold = num('hold', 0);          // (plan 69) &hold=0..: which of her waits
 // (v0.52.0) &kin=hero,mage: those start with a full Kindle gauge, so they kindle as their first turn comes
 if (Q.get("kin")) for (const k of Q.get("kin").split(",")) { const u = F.units.find(q => q.kind === k); if (u) { u.kin = KINDLE_MAX; u.next = 0.005; } }
 let swapped = false;
@@ -623,6 +634,9 @@ if (Q.has('hp')) for (const u of F.units) if (u.side === 'hero') u.hp = Math.rou
 if (Q.has('mjbeat')) F.mjBeat = +Q.get('mjbeat');          // (which of a move's rhythms, 0 up)
 if (F.dlSeat && Q.has('ehp')) { for (const u of F.units) if (u.side === 'enemy') u.hp = Math.max(1, Math.round(u.hpMax * num('ehp', 1))); dlNewCard(F); }          // (&fight=dealerBlade,... with &ehp=0.45: two cards on the table; &ehp=0.2: face down)
 if (Q.has('dlpot') && F.dlSeat) { F.dlSeat = { 0: +Q.get('dlpot') }; F.dlPot = +Q.get('dlpot'); } if (Q.has('dlbeat')) F.dlBeat = +Q.get('dlbeat'); if (Q.has('dlblind')) F.dlBlindAll = 1; if (Q.get('dlnow')) { F.units.forEach(u => F.dlDone.add(u.id)); if (Q.get('dlnow') === '2') F.units.forEach(u => u.side === 'hero' && F.dlFold.add(u.id)); }          // (plan 56, the Dealer) &fight=dealerCup&dlpot=200&dlnow=1: the Showdown at once; =2: everyone has folded; &dlbeat=0..2: which rhythm
+if (Q.has('jgdone')) for (const u of F.units) if (u.kind === 'juggler') { u.mem = u.mem || {}; u.mem.half = u.mem.dark = u.mem.ult0 = u.mem.ult1 = true; }          // (plan 72) &jgdone=1: the Juggler's second half, dark and ultimate already over (to film the fall); &jgseats=n: that many people sat down
+if (Q.has('jghalf')) for (const u of F.units) if (u.kind === 'juggler') { u.mem = u.mem || {}; u.mem.half = 1; }          // (plan 72) &jghalf=1: already in her second half, up on the rope
+if (Q.has('jgseats')) F.jgSeats = +Q.get('jgseats');
 if (Q.has('mjtry')) F.mjTry = Q.get('mjtry');          // (plan 56) &fight=mjLawPlain&mjtry=mjOrder: the Magistrate puts that law up, then does that move
 if (Q.has('coins')) for (const u of F.units) if (u.cyl) u.coins = Array.from({ length: +Q.get('coins') }, (_, i) => ({ x: 214 + 34 * i, y: FIGHT_Y + [6, 13, 3, 10][i % 4], at: 0 }));          // (plan 44) &coins=3: coins of his lying on the floor
 if (Q.has('legs')) for (const u of F.units) if (u.kind === 'stiltwalker') u.stilt = { n: +Q.get('legs'), wood: num('wood', 0) * stiltMax(u) };          // (plan 46) &legs=2|1|0: what the Stilt Walker still stands on; &wood=0..1: how far gone the next stilt is
@@ -725,6 +739,7 @@ if (Q.get('powder')) { const u = F.units.find(u => u.kind === 'kegrunner'); if (
 if (Q.get('rswear')) for (const u of F.units) if (u.kind === 'hero') { Looks.over.hero = 'rivalSword'; u.mods = u.mods || {}; u.mods = Object.assign({}, F.mods, u.mods, { rivalWave: Q.get('rswear') === '2' ? 0.4 : 0.25 }); }
 // (plan 51, step 9) &nobwear=1: everyone carries his weapon (=2: at +5)
 if (Q.get('scales')) for (const u of F.units) if (u.kind === 'healer') { Looks.over.healer = 'fairScales'; u.mods = Object.assign({}, F.mods, u.mods || {}, { healCure: 1 }); } else if (u.side === 'hero') fightAfflict(F, u, 'poison', { by: F.living('enemy')[0] });          // (plan 56) &scales=1: she carries the Fair Scales, they work, and the others start poisoned
+if (Q.has('ltwear')) for (const u of F.units) if (u.kind === 'archer') { Looks.over.archer = 'longThrow'; u.mods = Object.assign({}, F.mods, u.mods || {}, { longThrow: 0.4 }); u.ltN = +Q.get('ltwear'); if (u.ltN) View.on({ type: 'ltUp', unit: u, n: u.ltN, t: -1 }); }          // (plan 72) &with=archer&ltwear=3: she carries the Long Throw, 3 arrows up already
 if (Q.get('nobwear')) for (const u of F.units.concat(F.bench || [])) { const id = Object.keys(NOB_WEAPONS).find(k => (NOB_WEAPONS[k].who || 'hero') === u.kind); if (id && u.side === 'hero') { Looks.over[u.kind] = id; Object.assign(u.mods, Q.get('nobwear') === '2' ? NOB_WEAPONS[id].fx5 : NOB_WEAPONS[id].fx); } }
 if (Q.has('eyes') && typeof nobMind === 'function') nobMind(F).v = num('eyes', 5);          // (plan 51) &eyes=4: how many of his eyes are open
 if (Q.get("nyou")) { const u = F.units.find(q => KITS[q.kind].art === "nobody"); u.mem.you = F.units.find(q => q.kind === Q.get("nyou")); u.mem.youT = 0; }          // (plan 51, form 2) whoever he has picked
@@ -934,7 +949,8 @@ const REAL = Q.get('real') === '1', EVERY = num('every', 0.1), TO = num('to', 6)
 if (REAL) times.length = 1;
 const sheet = document.getElementById('sheet'), W = Math.round(cw * S), H = Math.round(ch * S);
 const NMAX = REAL ? Math.ceil((TO - times[0]) / EVERY / SLOW.rate) + 2 : times.length;
-if (JUMPS) { sheet.width = 1; sheet.height = 1; } else { sheet.width = W * Math.min(COLS, NMAX); sheet.height = Math.ceil(NMAX / COLS) * (H + 16); }
+if (JUMPS || DUMP) { sheet.width = 1; sheet.height = 1; } else {          // (2026-12-22: a film sent out picture by picture has no use for the sheet, and one 80,000 pixels tall made it hang)
+   sheet.width = W * Math.min(COLS, NMAX); sheet.height = Math.ceil(NMAX / COLS) * (H + 16); }
 if (LIVE || SCRUB) { sheet.width = 1; sheet.height = 1; document.documentElement.style.overflow = 'hidden'; document.getElementById('game').style.cssText = 'display:block;width:100vw;height:100vh;object-fit:contain;background:#05040a'; sheet.style.display = 'none'; }
 const g = sheet.getContext('2d');
 // (v0.31.0) &fx=poison,burn: lay those statuses on every enemy; &hfx=regen,protect: on every party member;
@@ -1033,6 +1049,8 @@ if (window.PERF) { const pre = document.createElement('pre'); pre.id = 'perf'; p
 if (window.CAMLOG) { const pre = document.createElement('pre'); pre.id = 'camlog'; pre.textContent = JSON.stringify(CAMLOG); document.body.appendChild(pre); }
 if (JUMPS) { const pre = document.createElement('pre'); pre.id = 'jumps'; pre.textContent = JSON.stringify(JUMPS); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
 if (Q.get('nobmsg') && NobTake.msg) { const p = document.createElement('pre'); p.id = 'nobmsg'; p.textContent = NobTake.msg; document.body.appendChild(p); }          // (&take: what went wrong while he did it, if anything)
+// (2026-12-22) &post=http://127.0.0.1:PORT (tools/mkgif.py): each picture is handed over by itself. Chrome prints a long page slower and slower: 27 MB took 6 s, 53 MB 36 s
+if (DUMP && Q.get('post')) { for (let k = 0; k < DUMP.length; k++) { try { await fetch(Q.get('post') + '/' + k, { method: 'POST', mode: 'no-cors', body: DUMP[k] }); DUMP[k] = ''; } catch (e) { break; } } if (DUMP.every(q => !q)) DUMP.length = 0; }
 if (DUMP) { const pre = document.createElement('pre'); pre.id = 'frames'; pre.textContent = DUMP.join(' '); document.body.appendChild(pre); sheet.width = 1; sheet.height = 1; }
 if (SCRUB) {
   await Promise.all(SCR.frames.map(f => f.p));

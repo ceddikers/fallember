@@ -3,6 +3,16 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## Area 4 and its three secret bosses (2026-12-23)
+
+- Area 4, the four decisions (docs/plan/71-area-4.md, section 13): a drained sea with a harbour town; the giant as a harbour worker pulling people up by hand; his sister solid and along for the whole area; the ending, where they jump and she goes up past him.
+- **The Juggler's fight** (`tools/playroad.html?fight=juggler&lv=25&act=6`): is catching things fun? Can you tell the eight objects apart, and how each one falls? Is it hard enough? Does look B move well? (docs/changelog.md, juggler)
+- **The Juggler's meeting, lesson, songs and rewards** (`tools/playroad.html?event=juggler`): does the scene work? Is the lesson too easy? Is the Red Ball worth stopping for? (docs/changelog.md, juggler-tonight-only)
+- **The Climber's fight so far** (`tools/playroad.html?fight=climber&lv=23&act=6`): is the pack fun to fight around? Do you see why an attack went into it? Half the fight isn't built yet. (docs/changelog.md, climber)
+- The looks: I took B, B and B from "go build more". The Climber's and the Tailor's can still change, since neither is started (docs/look/foes/area4/).
+- Is the Tailor the one who cut the sky? (docs/plan/72-the-far-secret-bosses.md, section 4)
+- Their movesets (plan 72, sections 2 to 4), and their voices.
+
 ## Every animation looked at (2026-12-22)
 
 - The Thunder Ram's new entrance and fall. The White Stag carrying someone on its antlers. The redrawn water, ash and notes. The camera staying in until the last enemy is down. (docs/changelog.md, animation-check)
@@ -17,7 +27,9 @@ section of docs/changelog.md (or the plan it belongs to) and take the line out o
 
 ## Plan 69: his sister, the talks and the master's fight (2026-12-22)
 
-- Her seven moves (films of each, 2026-12-22; `tools/film.html?fight=sister&emove=sisThree`): the cuts, the endings, the sun effects, and First Light draining the colour. Nobody has heard her sounds.
+- Her other six moves, made again on 2026-12-23 like Three Cuts, and One More ("looks great"): Elbow, Made You Look, Full Circle and Up (`tools/film.html?fight=sister&emove=sisElbow`, sisScarf, sisUp; `fight=sisterAct` for sisCircle). Nobody has heard her sounds.
+- First Light's new climax after the sunrise (2026-12-23, `tools/film.html?fight=sisterAct&emove=sisLight`): round the sun, the hoop, and one swing with the whole sun in it that hits everybody at once. Then, on "the new part should be a bit easier to understand when or who the hit is", everybody stays in the picture while she gets ready, and each hit takes the same time to land once she moves. A light on whoever it was for was turned down ("i didnt mean she needs to be a lighthouse on them"), so now each attack goes to and touches the one it hits, with the same arrows and text as any other enemy. The user: "i just thought that final part looked a bit hard to track but if its ok lets just keep it ok". Kept. The whole move is about 29 seconds. Too long?
+- Off the Roof, now that she flies in from the star (`fight=sisterAct&emove=sisRoof`). Does she grow enough on the way in, and does the landing hit hard enough?
 - The three settings of how solid she is. (Her hair is picked: long and loose.)
 - The story in section 4: she let go for the same reason he did, she threw the sword home, and she asks the others in the wound.
 - The master's fight after the second talk, and his one idea: she calls his moves, and he can hear her.
@@ -344,11 +356,11 @@ Films: docs/look/foes/area3act3/ 23 (long thrust, refilmed), 25 (pair), 26 (hook
 - **Three Pots, all 52 cards and the rebuilt screens (2026-12-22, changelog #three-pots-screens-2026-12-22):** do the 34 new pictures read at a glance? Are the new screens easy to follow, on a computer and on a phone? `tools/threepots.html`.
 - **Three Pots, building a deck (2026-12-22, changelog #three-pots-decks-2026-12-22):** does a deck feel like one idea now? Eight new plain cards, a limit that goes up as you beat people, stars on cards that work together, BUILD FOR ME. `tools/threepots.html`, YOUR DECK.
 - **Three Pots, measured costs (2026-12-22, changelog #three-pots-lab-2026-12-22):** do the new costs feel right? Every card's cost now comes from 120,000 test games. The red tag is easy to read? `tools/threepots.html`, YOUR DECK.
+- **Three Pots, legendary and two-suit cards (2026-12-23, changelog #three-pots-legends-2026-12-23):** do the landings and the attack moves feel special, or do they get slow after a few duels? Is it clear who hits whom? Is it clear what a two-suit card does? Are the right cards legendary? `tools/threepots.html`, YOUR DECK (point at a card with a crown or a gem), then PLAY.
 - **Three Pots, the song in a duel (2026-12-23, changelog #three-pots-song-2026-12-23):** does High Stakes still sound like the song you like? Is it dramatic enough? Do the speeding up and slowing down feel natural? Are the cards loud enough over it?
 - **Three Pots, how it feels (2026-12-23, changelog #three-pots-feel-2026-12-23):** does a dropped card fly and land the way you want? Are the shaking and the sounds right, or too much? Is the pace still quick enough?
 - **Three Pots, dragging a card (2026-12-22, changelog #three-pots-drag-2026-12-22):** does dragging feel good? Is it clear what a card will do when you hold it over a pot, and calm when you only click one?
 - **Three Pots, what happened in pictures (2026-12-22, changelog #three-pots-line-2026-12-22):** can you tell what a move did at a glance? Is the line easy to read on the left, and are its pictures big enough on a phone?
 - **Three Pots, house rules and the Dealer's second game (2026-12-22, changelog #three-pots-house-2026-12-22):** does each table feel different, and is its rule clear before you play? Is the Dealer's second game hard but beatable, and is All In fun to use? `tools/threepots.html`, PLAY. The second game opens after you have beaten all seven.
 - **Three Pots, opponents who think ahead (2026-12-22, changelog #three-pots-minds-2026-12-22):** is each person a fair fight when you meet them, and does the Magistrate feel hard but beatable? Do they take too long, or too little? `tools/threepots.html`, PLAY. To make one easier: `rash` up, in `FOES` (`tools/threepots.js`).
-- **Bigger effects for every enemy (2026-12-22, changelog #enemy-boost-2026-12-22):** do the shapes suit each enemy, and can you still see your presses coming? The biggest were toned down the same day (the Shell Beast's shell first): right size now? Before and after films sent. `?boost=old` shows the old look.
 - **One Cut's new sounds (2026-12-22, changelog #party-boost-2026-12-22)** are unheard. The look, and the party's bigger effects, were approved the same day ("wow they look amazing").

@@ -177,8 +177,21 @@ Object.assign(FX_KINDS, {
 // ---- which of the bosses' moves opens which (js/foeboost.js says how these are read)
 Object.assign(FOE_TONES, {
   shellbeast: EN.brine, hunter: EN.storm, hunterNest: EN.dusk, bearer: EN.frost, roof: EN.moss, sable: EN.void, inkmaster: EN.ink, sixshot: EN.gun, outrider: EN.earth, outhorse: EN.earth, collector: EN.bronze,
-  magistrate: EN.blood, dealer: EN.jade, drummer: EN.sun, handR: EN.bronze, handL: EN.bronze, blackSun: EN.sun, tamer: EN.coal, drake: EN.coal, ashmother: EN.coal, cloudeel: EN.storm, thknight: EN.storm, hoard: EN.gold, lancer: EN.rust,
+  juggler: ['#280810', '#6a1430', '#c02c50', '#ff7c88', '#ffe4dc'], magistrate: EN.blood, dealer: EN.jade, drummer: EN.sun, handR: EN.bronze, handL: EN.bronze, blackSun: EN.sun, tamer: EN.coal, drake: EN.coal, ashmother: EN.coal, cloudeel: EN.storm, thknight: EN.storm, hoard: EN.gold, lancer: EN.rust,
 });
+// (plan 72, the Juggler) what they throw is picked as they go, so the shape goes with the thing and not the move. All kept small.
+{
+  const JG_SH = { ball: ['enCrack', { R: 34 }], knife: ['enPierce', { R: 38, T: EN.mist }], knives: ['enPierce', { R: 42, T: EN.mist }], torch: ['enFire', { R: 38, T: EN.coal }], plate: ['enCut', { R: 36, T: EN.sea }], feather: ['enPlume', { R: 30, T: EN.bone }], iron: ['enSlab', { R: 44 }], chair: ['enCrack', { R: 38, T: EN.earth }], brolly: ['enWhorl', { R: 34 }], trunk: ['enSlab', { R: 48 }], ladder: ['enSlab', { R: 44 }], wheel: ['enWhorl', { R: 36 }], heel: ['enPierce', { R: 38 }],
+    box: ['enPierce', { R: 48 }], rally: ['enCrack', { R: 34 }], sweep: ['enCut', { R: 34, a: 0.1 }], hkick: ['enCut', { R: 42, a: -0.9 }], heads: ['enSlab', { R: 28 }], bounce: ['enSlab', { R: 50 }] };          // (jgUlt's last one has the ring's own floor: juFloor)
+  for (const id of ['jgOpen', 'jgTop', 'jgOver', 'jgKnife', 'jgWheel', 'jgLadder', 'jgBox', 'jgRally', 'jgHold', 'jgHeads', 'jgBounce', 'jgUlt']) FOE_SHAPES[id] = (V, o) => { const S = JG_SH[o.b.def.jg]; if (S) o.put(S[0], S[1]); };
+}
+// (plan 72, the Climber) spring green, and small: the pack is the big shape in these
+{
+  FOE_TONES.climber = ['#0c2810', '#1c5c2c', '#3c9c30', '#8cec4c', '#eaffd0'];
+  const CL_SH = { low: ['enCut', { R: 34, a: 0.05 }], high: ['enCut', { R: 38, a: -0.3 }], round: ['enCut', { R: 42, a: 0.15 }], strap: ['enSlab', { R: 48 }], back: ['enSlab', { R: 40 }], hand: ['enCrack', { R: 28 }], kick: ['enPierce', { R: 38 }], pack: ['enSlab', { R: 46 }], boots: ['enSlab', { R: 34 }],
+    bomb: ['enWhorl', { R: 36 }], fkick: ['enPierce', { R: 38 }], fpass: ['enCut', { R: 38, a: 0.05 }], fheel: ['enCut', { R: 40, a: -0.7 }], fslide: ['enCut', { R: 36, a: 0.1 }], lap: ['enCut', { R: 32, a: 0.2 }], brake: ['enCut', { R: 42, a: -0.15 }], over: ['enCut', { R: 46, a: 1.2 }], under: ['enSlab', { R: 44 }] };
+  for (const id of ['clWalk', 'clStrap', 'clBack', 'clLeap', 'clCarry', 'clBomb', 'clFeet', 'clRound', 'clOver']) FOE_SHAPES[id] = (V, o) => { const S = CL_SH[o.b.def.cl]; if (S) o.put(S[0], S[1]); };
+}
 Object.assign(FOE_SHAPES, {
   // the Shell Beast
   sbShear: ['enCut', { R: 54, w: 0.42 }], sbSnap: [['enCrack', { R: 46 }], ['enCrack', { R: 46 }], ['enWhorl', { R: 36 }]], sbDeep: ['enSplash', { R: 48 }], sbDeep2: ['enSplash', { R: 48 }], sbBrine: ['enWhorl', { R: 34 }], sbPounce: ['enWhorl', { R: 38 }], sbTideFall: [['enSplash', { R: 46 }], ['enSplash', { R: 46 }], ['enWhorl', { R: 42 }]], sbPound: ['enSlab', { R: 50 }],

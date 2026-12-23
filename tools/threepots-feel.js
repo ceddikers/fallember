@@ -34,7 +34,9 @@ const TPFeel = (() => {
     const t = Proto.t; let b = bodies.get(uid); if (!b) { b = { x: cx, y: cy, s: z, r: 0, q: 0, vx: 0, vy: 0, vs: 0, vr: 0, vq: 0, h: 0, fly: null, lit: -9, seen: t, t: -1 }; bodies.set(uid, b); }
     b.seen = t; if (b.t === t) return b; b.t = t; b.tx = cx; b.ty = cy; b.tz = z; const F = b.fly;
     if (F) {
-      const u = clamp((t - F.t0) / F.d, 0, 1); if (u >= 1) { b.fly = null; b.h = b.sh = 0; b.x = cx; b.y = cy; b.s = z; b.r = b.vx = b.vy = b.vs = b.vr = 0; b.q = calm ? 0 : -F.hit; b.vq = 0; if (F.land) F.land(b); return b; }
+      const u = clamp((t - F.t0) / F.d, 0, 1); if (u >= 1) { b.fly = null; b.h = b.sh = 0; b.x = cx; b.y = cy; b.s = z; b.r = b.vx = b.vy = b.vs = b.vr = 0; b.q = calm ? 0 : -F.hit; b.vq = 0; b.hide = false; if (F.land) F.land(b); return b; }
+      // (at work it has a way of its own: threepots-deeds.js)
+      if (F.path) { F.path(b, u, F, cx, cy, z); return b; }
       // (it leaves at once and arrives faster still: that is what makes it land and not just stop)
       const k = 0.55 * u + 0.45 * u * u * u, up = Math.sin(Math.pow(u, 0.8) * Math.PI); b.x = lerp(F.x, cx, k); b.y = lerp(F.y, cy, k); b.h = up * F.up; b.s = lerp(F.s, z, k) * (1 + up * F.big); b.r = F.r * (1 - k) + F.spin * up; b.sh = F.sh * (1 - u); b.turn = F.flip ? clamp(u / 0.75, 0, 1) : 1; return b;
     }
@@ -47,7 +49,7 @@ const TPFeel = (() => {
   const still = b => !b.fly && b.x === b.tx && b.y === b.ty && b.s === b.tz && !b.r && !b.q && !b.h;
   // draw it. oy: moved by so much for the screen's own coming in; up: how high it is held (its shadow falls that far away)
   function put(b, c, o = {}, oy = 0, up = 0) {
-    const g = UI.g, hi = b.h + up + (b.sh || 0), L = Proto.t - b.lit, x0 = b.x - CW * b.s / 2, y0 = b.y - CH * b.s / 2 + oy;
+    if (b.hide) return; const g = UI.g, hi = b.h + up + (b.sh || 0), L = Proto.t - b.lit, x0 = b.x - CW * b.s / 2, y0 = b.y - CH * b.s / 2 + oy;
     if (hi > 1) { const w = CW * b.s, h = CH * b.s, d = Math.min(16, hi * 0.7); g.save(); g.globalAlpha *= 0.42; g.fillStyle = '#05040a'; g.translate(b.x + d * 0.5, b.y + oy + d); g.rotate(b.r); g.beginPath(); if (g.roundRect) g.roundRect(-w / 2, -h / 2, w, h, 5); else g.rect(-w / 2, -h / 2, w, h); g.fill(); g.restore(); }
     if (still(b)) card(g, c, x0, y0, Object.assign({ z: b.s }, o));
     else { g.save(); g.translate(b.x, b.y + oy - b.h); if (b.r) g.rotate(b.r); g.scale(b.s * (1 - b.q * 0.7), b.s * (1 + b.q)); g.imageSmoothingEnabled = true; g.translate(-CW / 2, -CH / 2); loose(g, c, o); g.restore(); }
@@ -56,7 +58,9 @@ const TPFeel = (() => {
   // (a card in motion is not held to whole dots, or it would shiver)
   function loose(g, c, o) { const k = Stage.k; Stage.k = 64; try { card(g, c, 0, 0, Object.assign({}, o, { z: 1 })); } finally { Stage.k = k; } }
   // send it to its place. o: d (seconds), up (how high), flip (it turns face up on the way), hit (how flat it lands), land (what happens then)
-  function fly(uid, o) { const b = bodies.get(uid); if (!b) return 0; const d = calm ? Math.min(o.d, 0.14) : o.d; b.fly = { t0: Proto.t, d, x: b.x, y: b.y - (o.lift || 0), s: b.s, r: b.r, up: calm ? 0 : o.up, big: calm ? 0 : o.big == null ? 0.1 : o.big, spin: calm ? 0 : o.spin || 0, flip: o.flip, sh: o.sh || 0, hit: o.hit || 0.1, land: o.land }; b.turn = o.flip ? 0 : 1; b.h = 0; return d; }
+  function fly(uid, o) { const b = bodies.get(uid); if (!b) return 0; b.hide = false; const d = calm ? Math.min(o.d, 0.14) : o.d; b.fly = { t0: Proto.t, d, x: b.x, y: b.y - (o.lift || 0), s: b.s, r: b.r, up: calm ? 0 : o.up, big: calm ? 0 : o.big == null ? 0.1 : o.big, spin: calm ? 0 : o.spin || 0, flip: o.flip, sh: o.sh || 0, hit: o.hit || 0.1, land: o.land, path: calm ? null : o.path }; b.turn = o.flip ? 0 : 1; b.h = 0; return d; }
+  // (one of yours is carried off the table, back to your hand: it lies where it lay until d seconds from now)
+  function carry(uid, d) { const b = bodies.get(uid); if (!b || calm) return; const x = b.x, y = b.y, s = b.s, T = d + 0.34; fly(uid, { d: T, up: 0, hit: 0.08, path(b, u, f, cx, cy, z) { const k = clamp((u * T - d) / 0.34, 0, 1), e = k * k * (3 - 2 * k); b.x = lerp(x, cx, e); b.y = lerp(y, cy, e) - Math.sin(k * Math.PI) * 16; b.s = lerp(s, z, e); b.r = Math.sin(k * Math.PI) * 0.3; b.h = 0; b.sh = Math.sin(k * Math.PI) * 14; b.turn = 1; } }); }
   // put it somewhere at once (a card about to leave their hand)
   const seat = (uid, x, y, z) => { bodies.set(uid, { x, y, s: z, r: 0, q: 0, vx: 0, vy: 0, vs: 0, vr: 0, vq: 0, h: 0, fly: null, lit: -9, seen: Proto.t, t: -1 }); };
   const kick = (uid, vx, vy, vr = 0) => { const b = bodies.get(uid); if (b && !b.fly && !calm) { b.vx += vx; b.vy += vy; b.vr += vr; } };
@@ -112,6 +116,6 @@ const TPFeel = (() => {
   // (a phone gives a small tick under the finger, where it can)
   const buzz = ms => { if (Stage.touch && !calm && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} };
 
-  return { frame, later, clear, hurry, body, put, fly, seat, kick, hop, light, of, shake, spray, dust, drawBits, chipAt, toss, drawChips, ghost, drawGhosts, say, buzz, calm, get dy() { return U.snap(thump); }, get busy() { return jobs.length > 0; }, _: { get bodies() { return bodies; }, get ghosts() { return ghosts; }, get chips() { return chips; } } };
+  return { frame, later, clear, hurry, body, put, fly, carry, seat, kick, hop, light, of, shake, spray, dust, drawBits, chipAt, toss, drawChips, ghost, drawGhosts, say, buzz, calm, get dy() { return U.snap(thump); }, get busy() { return jobs.length > 0; }, _: { get bodies() { return bodies; }, get ghosts() { return ghosts; }, get chips() { return chips; } } };
 })();
 window.TPFeel = TPFeel;

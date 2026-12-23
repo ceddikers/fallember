@@ -68,7 +68,7 @@ function tkSetMark(F, u, h, why) {
         fightEmit(F, 'tkLost', { unit: actor, mark: h });
         m.mark = null; m.rage = 0;
       } else if (h && !M.all && !M.ally) {
-        target = h;
+        target = upTaunter(F) || h;          // (plan 70: Over Here! pulls it off its mark)
         m.rage = (m.rage || 0) + 1;
         if (m.rage >= 3 && tkRageOk(F) && moveId !== 'tkRampage') moveId = 'tkRampage';
       }

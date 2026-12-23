@@ -58,9 +58,9 @@ function sisRibbon(P, W, K, o = {}) {
 const SIS_N = 8, SIS_L = 28;          // (the chain her hair hangs on: links, and how long in all)
 // c.H: the chain now, each point from its root. c.b: which way behind her is on the picture, -1 left .. 1 right (in her own frame)
 function sisHairBack(st, c) {
-  const x = st.at.hx + 8, y = st.at.hy + 6, H = c.H, t = c.t, b = c.b, P = [], W = [], flat = clamp(Math.abs(H[SIS_N].x) / SIS_L, 0, 1);
-  for (let i = 0; i <= SIS_N; i++) { const u = i / SIS_N; P.push({ x: x + H[i].x + b * 2.6 * Math.sin(u * 2.2) * (1 - flat) + Math.sin(t * 2.6 - u * 3.2) * 0.9 * u, y: y + H[i].y }); W.push((7 + 2.2 * Math.sin(u * 2.3)) * (1 - 0.12 * flat - 0.5 * flat * u) * (1 + c.fl * 0.15 * u)); }
-  sisRibbon(P, W, 6, { ends: [0.88 - 0.12 * flat, 1, 0.95 - 0.16 * flat, 0.9 + 0.06 * flat, 0.84 - 0.1 * flat, 0.9] });
+  const x = st.at.hx + 8, y = st.at.hy + 6, H = c.H, t = c.t, b = c.b, P = [], W = [], flat = clamp(Math.abs(H[SIS_N].x) / SIS_L, 0, 1), fall = clamp(-H[SIS_N].y / SIS_L * 1.2, 0, 1);          // (fall: it is over her head, the way it goes when she comes down fast: it narrows, waves, and its ends come apart)
+  for (let i = 0; i <= SIS_N; i++) { const u = i / SIS_N; P.push({ x: x + H[i].x + b * 2.6 * Math.sin(u * 2.2) * (1 - flat) + Math.sin(t * 2.6 - u * 3.2) * 0.9 * u + Math.sin(t * 19 - u * 5.5) * 3.4 * u * fall, y: y + H[i].y }); W.push((7 + 2.2 * Math.sin(u * 2.3)) * (1 - 0.12 * flat - 0.5 * flat * u) * (1 + c.fl * 0.15 * u) * (1 - fall * (0.12 + 0.5 * u))); }
+  sisRibbon(P, W, 6, { ends: [0.88 - 0.12 * flat - 0.3 * fall, 1 - 0.12 * fall, 0.95 - 0.16 * flat - 0.05 * fall, 0.9 + 0.06 * flat + 0.1 * fall, 0.84 - 0.1 * flat - 0.08 * fall, 0.9 - 0.36 * fall] });
 }
 function sisHairFront(st, c) {
   const D = Math.sin(st.at.h * Math.PI / 4), cs = Math.cos(st.at.h * Math.PI / 4), m = cs < -0.1 ? -1 : 1; if (D < -0.3) return;
@@ -194,7 +194,8 @@ ART.sister = {
     const f = lv ? Object.assign({}, lv.f) : gcFrameInfo(p, J, t, posed, {}); if (!posed || o.noBlade) f.sheathed = 'down'; if (posed) { f.rest = 0; f.hot = true; }
     const dB = f.dB * Math.PI / 4, b = -Math.cos(dB), c = SIS.cur = { st, t, pals, posed, b, H: lv ? lv.H : this.hang(b), fl: lv ? lv.fl : 0, wide: posed ? clamp((Math.abs(p.sLf - p.sRf) - 14) * 0.12, 0, 2.4) : 0, lit: (lv && lv.lit != null ? lv.lit : 1) * (p.lit == null ? 1 : p.lit) };
     let path = null;
-    if (o.smear && !o.noBlade) { const n = 24, E = []; for (let i = 0; i <= n; i++) E.push(this.edge(o.smear.sample ? o.smear.sample(i / n) : poseMix(o.smear.from, p, i / n))); path = s => { const u = clamp(s, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), k = u - i; return E[i].map((q, j) => ({ x: lerp(q.x, E[i + 1][j].x, k), y: lerp(q.y, E[i + 1][j].y, k) })); }; SIS.cur = c; }
+    const A = View.F && View.F.act, own = lv && A && A.move && typeof SIS_PATH !== 'undefined' && SIS_PATH[A.move.sis];          // (these moves leave their own light: sister-light.js)
+    if (o.smear && !o.noBlade && !own) { const n = 24, E = []; for (let i = 0; i <= n; i++) E.push(this.edge(o.smear.sample ? o.smear.sample(i / n) : poseMix(o.smear.from, p, i / n))); path = s => { const u = clamp(s, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), k = u - i; return E[i].map((q, j) => ({ x: lerp(q.x, E[i + 1][j].x, k), y: lerp(q.y, E[i + 1][j].y, k) })); }; SIS.cur = c; }
     GC.hunterFrame(st, J, pals, f, { tint: o.tint, rim: '#fff0dc', post: (s, h) => {
       if (!posed) { sisSkirt(c); sisCuff(st.hand, { x: st.at.cx + 1, y: st.at.cy - 7 }, pals.R, 0.72); }
       if (Math.sin(f.dH * Math.PI / 4) > -0.3 && !((p.ns || 0) > 0.5)) sisWrap(st, pals.R); sisHairFront(st, c);

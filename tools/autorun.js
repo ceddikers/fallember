@@ -40,6 +40,7 @@
     R.lv = Object.fromEntries(Object.entries(Bank.lv || {}).map(([k, v]) => [k, v.lv]));
     R.party = (s.party || []).map(p => p.kind); R.newStops = Object.assign({ start: s.startTook }, s.newStops || {}); R.boons = (s.boons || []).length; R.anyGot = (s.boons || []).filter(e => BOONS[boonId(e)] && BOONS[boonId(e)].any); R.gold = s.gold;
     const all = store(); all.push(R); localStorage.setItem(KEY, JSON.stringify(all));
+    if (Q.get('say')) { console.log('RUN ' + JSON.stringify(R)); return; }          // (&say=1: one run, told in the console)
     document.title = 'autorun ' + TAG + ' ' + all.length + '/' + N;
     setTimeout(() => location.reload(), 50);
   }
@@ -48,6 +49,8 @@
     const st = App.screen + '|' + (App.screen === 'run' ? RunUI.mode : '') + (App.screen === 'fight' && App.F ? (App.F.over || '') : '');
     if (st !== state) { state = st; since = now; if (st === 'run|shop' && Run.s) (R.shops = R.shops || []).push(Run.s.act + ':' + Run.s.gold); }          // (plan 36) the gold each shop is reached with
     const stuck = now - since;
+    // (plan 72) &road=juggler&upto=1: the run is over once that stop is behind them
+    if (Q.get('upto') && R[Q.get('road')] && App.screen === 'run' && RunUI.mode === 'map' && Run.s && Run.s.n >= 4) { R.kept = { story: Bank.story[Q.get('road')], boons: Run.s.boons.slice(), drops: Object.keys(Run.s.loot || {}), gear: Bank.gear.map(q => q.id).slice(-4), items: Object.keys(Bank.items).filter(k => /relic|heartstone/.test(k)) }; finish('upto'); return; }
     if (App.screen === 'fight' && App.F) {
       const F = App.F;
       if (BF !== F) { BF = F; B = botMake(F, { seed: SEED * 31 + R.fights.length, skill: SKILL, auto: true }); App.auto = true; fightAt = F.t; }
@@ -154,12 +157,14 @@
       else if (RoadEv.id === 'twonight') { const w = Q.get('two') || (avg >= 15 ? 'fight' : 'back'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.twonight = SC.CHOICES[SC.sel].go; }          // (plan 50: built for level 16; &two=fight|back)
       else if (RoadEv.id === 'collector') { const w = Q.get('toll') || (avg >= 13 ? 'fight' : 'pay'); SC.sel = Math.max(0, SC.CHOICES.findIndex(c => c.go === w)); R.collector = SC.CHOICES[SC.sel].go; }          // (plan 45: built for level 15; &toll=fight|pay|wood)
       // (plan 56 step 20) the three of plan 56: fight by default, or &dealer=hand|walk, &outrider=race|walk, &magistrate=pay|walk
-      else if (RoadEv.id === 'dealer' || RoadEv.id === 'outrider' || RoadEv.id === 'magistrate') { const w = Q.get(RoadEv.id) || 'fight'; let i = SC.CHOICES.findIndex(c => c.go === w); if (i < 0 || SC.CHOICES[i].dim) i = 0; SC.sel = i; R[RoadEv.id] = SC.CHOICES[i].go; }
+      else if (RoadEv.id === 'dealer' || RoadEv.id === 'outrider' || RoadEv.id === 'magistrate' || RoadEv.id === 'juggler') { const w = Q.get(RoadEv.id) || 'fight'; let i = SC.CHOICES.findIndex(c => c.go === w); if (i < 0 || SC.CHOICES[i].dim) i = 0; SC.sel = i; R[RoadEv.id] = SC.CHOICES[i].go; }
       else if (her) SC.sel = Q.get('painter') ? (Q.get('painter') === 'fight' ? 1 : 0) : avg >= 6 ? 1 : 0; else SC.sel = Q.get('sable') === '1' || avg >= 8 ? 0 : 1;
-      if (him || RoadEv.id === 'dealer' || RoadEv.id === 'outrider' || RoadEv.id === 'magistrate' || RoadEv.id === 'collector' || RoadEv.id === 'nightman' || RoadEv.id === 'saintnight' || RoadEv.id === 'twonight' || RoadEv.id === 'nobody') { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
+      if (him || RoadEv.id === 'dealer' || RoadEv.id === 'outrider' || RoadEv.id === 'magistrate' || RoadEv.id === 'juggler' || RoadEv.id === 'collector' || RoadEv.id === 'nightman' || RoadEv.id === 'saintnight' || RoadEv.id === 'twonight' || RoadEv.id === 'nobody') { /* said above */ } else if (her) R.painter = SC.sel ? 'asked' : 'stood'; else if (!R.sable) R.sable = avg >= 8 ? 'fought' : 'went round';
     }
     // (plan 56 step 20) the candles on the random maps: once they have been shown, light them in order
     if (App.screen === 'run' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'game' && RoadEv.game && RoadEv.game.seq && !RoadEv.game.end) { const G = RoadEv.game; if (App.wall - G.t0 > G.seq.length * 0.55 + 0.5) RoadEv.gameKey(keyOf(RoadEv.KEYS[G.seq[G.at]])); }
+    // (plan 72) her lesson moves as it is drawn, and nothing is drawn here
+    if (App.screen === 'run' && RunUI.mode === 'event' && typeof RoadEv !== 'undefined' && RoadEv.id === 'juggler' && RoadEv.phase === 'scene' && RoadEv.scene().phase === 'game' && RoadEv.scene().G) { const SC = RoadEv.scene(); const t = SC.clock(); SC.P.hero = SC.place('hero', t); SC.herNow(t); SC.runGame(t); }
     // (2026-12-13) a campfire's skills page: out of it again, back to Rest or Sleep
     if (App.screen === 'run' && typeof CampSkills !== 'undefined' && CampSkills.on) { CampSkills.back(); RunUI.sel = 0; }
     if (now - lastKey > 900) {

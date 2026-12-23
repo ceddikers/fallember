@@ -8,7 +8,7 @@
 const KAPPA = 6 / 11, N = 12;
 // points: the straight line through the ten blanks turns a worth into a number of points
 function points(R, L) {
-  const b = L.BLANKS.map(i => R.main[L.IX[i]]), my = b.reduce((x, y) => x + y) / b.length, mx = (b.length - 1) / 2, k = b.reduce((s, y, x) => s + (x - mx) * (y - my), 0) / b.reduce((s, _, x) => s + (x - mx) ** 2, 0), n = L.ALL.length;
+  const b = L.BLANKS.map(i => R.main[L.IX[i]]), my = b.reduce((x, y) => x + y) / b.length, mx = (b.length - 1) / 2, k = b.reduce((s, y, x) => s + (x - mx) * (y - my), 0) / b.reduce((s, _, x) => s + (x - mx) ** 2, 0), n = Math.round(Math.sqrt(R.pair.length));
   return { k, blanks: b.map(v => mx + (v - my) / k), v: L.CARDS.map(i => mx + (R.main[L.IX[i]] - my) / k), se: L.CARDS.map(i => R.se[L.IX[i]] / k), q: L.CARDS.map(i => Float64Array.from(L.CARDS, j => R.pair[L.IX[i] * n + L.IX[j]] / k)) };
 }
 const worth = (V, D) => { let s = 0; for (let a = 0; a < D.length; a++) { s += V.v[D[a]]; for (let b = a + 1; b < D.length; b++) s += KAPPA * V.q[D[a]][D[b]]; } return s; };

@@ -63,7 +63,7 @@ function r2List(L, rows, sel, open, ps, draw, deny = 0) {
 }
 // What a boon does: bright on every row, with the parts people compare by (numbers, statuses, shares) in gold.
 const R2_LEVEL_TILT = -0.015;          // how much a list leans when its words are level
-const BOON_MARKS = [[/[+-]?\d+(?:st|nd|rd|th)?(?:%(?: of (?:their |its )?max HP)?)?(?: (?:more |golden )?(?:Focus|Heat|HP|Steady|Resonance|Marks?|turns?)\b)?|\b(?:Haste|Burn|Chill|Static|Kindled?|Marks?|[Dd]oubl(?:e|es|ed)|twice|half|halfway|a third|a quarter|shield|critical hit)\b/g, () => HY.gold]];
+const BOON_MARKS = [[/[+-]?\d+(?:st|nd|rd|th)?(?:%(?: of (?:their |its )?max HP)?)?(?: (?:more |golden )?(?:Focus|Heat|HP|Steady|Resonance|Marks?|turns?)\b)?|\b(?:Haste|Burn|Chill|Static|Kindled?|Marks?|[Dd]oubl(?:e|es|ed)|twice|half|halfway|a third|a quarter|shield|critical hit)\b/g, () => HY.gold], [/\b(?:[Ff]ollow-ups?|follow(?:s|ed) up)\b/g, () => FU_COL]];          // (plan 73: a follow-up in its own colour)
 const boonWordsW = (text, w) => Math.max(0, ...uiWrapLines(text, w).map(l => uiTextW(l)));
 function boonWords(text, x, y, w, on) { for (const line of uiWrapLines(text, w)) { uiTextTint(line, x, y, { color: on ? '#ffffff' : HY.cream }, BOON_MARKS); y += 10; } return y; }
 
@@ -148,7 +148,7 @@ function r2BoonTip(id, x, y) {
   const B = boonOf(id), w = boonWho(id), g = UI.g, W0 = 196, lines = uiWrapLines(boonTextOf(id, Run.owns(id)), W0 - 18, {}), H0 = 30 + lines.length * 10;
   x = clamp(x, 4, UW - W0 - 8); y = clamp(y, 4, 322 - H0);
   r2Panel(g, x, y, W0, H0, { lean: 6, col: '#120d0e' });
-  uiText(boonNameOf(id, Run.owns(id)), x + 10, y + 12, { color: B.sig || B.pair ? '#ffd27a' : B.tier === 2 ? '#ff9a4a' : CREAM });
+  uiText(boonNameOf(id, Run.owns(id)), x + 10, y + 12, { color: B.follow ? FU_COL : B.sig || B.pair ? '#ffd27a' : B.tier === 2 ? '#ff9a4a' : CREAM });
   uiText(w ? 'FOR ' + KITS[w].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'PARTY', x + W0 - 8, y + 12, { color: w ? HY.gold : HY.dim, align: 'right' });
   boonWords(boonTextOf(id, Run.owns(id)), x + 10, y + 25, W0 - 18, false);
 }

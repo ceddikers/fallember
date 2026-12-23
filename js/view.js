@@ -575,7 +575,7 @@ const View = {
     if (!a || !a.actor || a.actor.side !== 'hero' || a.move.pair || a.move.scene || Settings.motion === 'reduced') return c;
     const av = this.of(a.actor);
     if (!av || av.fallT != null) return c;
-    const b = a.blows && a.blows[Math.min(a.bi, a.blows.length - 1)], tv = this.of((b && b.tgt) || a.target);
+    const b = a.blows && a.blows[Math.min(a.bi, a.blows.length - 1)], tg = (b && b.tgt) || a.target, tv = tg && this.of(tg);          // (2026-12-23: Brace has no target, and this stopped the picture for as long as it lasted)
     const xs = [av.x - 22, av.x + 22];
     // (the one struck only once they are at it: a close shot on them alone, charging a key string, stays close)
     if (tv && tv !== av && tv.u.side !== 'hero' && Math.abs(tv.x - av.x) < 110 && !(tv.u.down && tv.fallT != null && F.t > tv.fallT + this.fallLen(tv))) xs.push(tv.x - 26, tv.x + 26);
@@ -994,7 +994,7 @@ const View = {
     let ni = a.bi; while (a.blows[ni] && a.blows[ni + 1] && a.blows[ni].L <= F.t) ni++;
     for (let i = ni; i < a.blows.length; i++) { const u = a.blows[i].tgt || a.target; if (u && u.side === 'hero' && !u.down && !order.includes(u)) order.push(u); }
     const nb = a.blows[ni], now = (nb && nb.tgt && !nb.tgt.down ? nb.tgt : null) || a.target, nextL = nb ? nb.L : null;
-    if (m.spread && hs.length >= 2) return { units: hs, now, whole: true, order, nextL, all: !!(nb && nb.def.crash) };          // (all: the next blow is for every one of them at once)
+    if (m.spread && !m.aimEach && hs.length >= 2) return { units: hs, now, whole: true, order, nextL, all: !!(nb && nb.def.crash) };          // (all: the next blow is for every one of them at once; m.aimEach: it picks its own few, so it's them that are marked)
     return order.length ? { units: order, now, whole: false, order, nextL } : null;
   },
   // On the floor under them, under the fighters: a red ring that turns round each one aimed at, the next one's brightest;
@@ -1259,7 +1259,7 @@ const View = {
     else if (e.type === 'mask' && !e.shown) { this.num(e.unit, null, 0, 'MASK ON', 'word', e.t + 0.05); Sfx.play('ui'); }
     else if (e.type === 'stand') { (this.haloGone || (this.haloGone = {}))[e.unit.id] = e.t; this.num(e.unit, null, 0, 'SECOND WIND', 'heal', e.t + 0.15); Sfx.play('bellHit'); }      // (v0.27.0 boon)
     else if (e.type === 'heal') this.num(e.unit, null, 0, '+' + e.heal, 'heal', e.t + 0.18);      // (gear: Brace that mends)
-    else if (e.type === 'over') Sfx.play(e.result === 'won' ? 'win' : 'lose', 0.5);
+    else if (e.type === 'over') Sfx.play(e.result === 'won' ? 'win' : 'lose', 0.5 + (this.F.fuWon || 0));
   },
 
   // (v0.57.7) The user: "if an enemy dies to burn or a special effect, they should still play their death effect". A
@@ -1745,7 +1745,7 @@ const View = {
     } else if (F.over === 'won' && v.u.side === 'hero' && !v.u.down && typeof VICTORY !== 'undefined' && VICTORY[v.u.kind]) {
       // (v0.27.0) the fight is won: each one standing does their victory, a beat apart, and holds the pose
       // (v0.41.0: set once; it used to be pushed 0.3 s ahead every frame, so the victories never began in a fight)
-      if (this.wonT === undefined || t < this.wonT - 0.35) this.wonT = t + 0.3;
+      if (this.wonT === undefined || t < this.wonT - 0.35 - (F.fuWon || 0)) this.wonT = t + 0.3 + (F.fuWon || 0);          // (a follow-up that wins it lands first)
       const again = typeof LevelShow !== 'undefined' ? LevelShow.againOf(v.u) : null;          // (v0.41.0) a great level: their victory again
       p = vicPose(v.u.kind, again !== null ? again : t - this.wonT - 0.25 * F.units.filter(u => u.side === 'hero').indexOf(v.u));
     } else {

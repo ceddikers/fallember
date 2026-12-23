@@ -49,7 +49,7 @@ function auditContacts(offset, atlas) {
       if(!j){ctx.fillStyle='white';ctx.font='11px monospace';ctx.fillText(a.id+' '+b.i,x,y+56);}
     }
   }
-  const setups = {
+  const setups = { clFeet: 'climberFeetAct', clRound: 'climberRoundAct', clOver: 'climberOverAct', clBackIn: 'climberBackInAct', clBackUp: 'climberBackInAct', clRise: 'climberRise',
     rmpSlack:'ropedmanTied', rmpBelay:'ropedmanTied', ancHaul:'anchormanUp',
     skfAboard:'skiffmanUp', skfBail:'skiffmanIn', dvrPend:'diverUp',
     snfCap:'snufferDown', ctrBack:'cantorDown', rgwReach:'ringwalkerFar',

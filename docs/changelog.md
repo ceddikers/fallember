@@ -4,6 +4,183 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="follow-ups-2026-12-23"></a>
+## Follow-ups, and Tess from the bench (2026-12-23)
+
+Plan 73. The user: "Yes to all please". Reload with Ctrl+F5.
+
+- **15 follow-up boons**: one for each fighter and ten that make follow-ups better. They have their own colour, tag and heading, and a glossary page. The ten only show up once someone has a follow-up
+- **Tess shoots from the bench**: Cover Fire and Open Shot, on her own STR and CRIT. She leaps in from the edge of the stage and back out
+- **The party's signs**: fire at everyone's feet with Keep Warm, a leaf round each ally while Tess is ready to shoot, a gold light over whoever Celestia sang to
+- **Cut In** goes from one broken enemy to the next
+- **Spiral Weave** has its own ending with all five Echoes, one of each element
+- **Set It Off** gets bigger with more Burn
+- **A follow-up that wins the fight** stops the picture on whoever landed it
+- **Ash's level 10 upgrade** Follow Up is now Quick Start
+- **To check**: do follow-ups feel like a team, or do they get in the way? Is Tess on the bench worth building for? Is the stop at the end too long?
+
+
+<a id="climber-2026-12-23"></a>
+## The Climber: the first half of the fight (2026-12-23)
+
+The user: "yeah thats great, continue building". The second secret boss of plan 72, look B, the Kid. Rules in js/foes/climber-moves.js, body in js/foes/climber.js, effects in js/foes/climber-fx.js.
+
+- **They play by your rules**: they have Focus, up to 8, shown under their name. Clean blocks and dodges give them none
+- **The pack blocks**: two attacks a turn go into it for half damage. An attack with every press clean goes round it
+- **Everyone sinks**: landing with the pack on, or taking a heavy clean hit, puts them a step deeper. At three they're stuck and lose a turn. Your fighters can sink too, and get out by running at them
+- **Six moves**: Walk-In, Strap, Shoulder Check, Leapfrog, Carry Me, Tea Break. Three rhythms for each attack
+- **The pack has weight**: it swings behind them, and everything tied to it swings too
+- **Walk-In redone the same day**, after "is that first attack gif for climber supposed to look derpy". It wasn't, mostly. They took nine tiny steps to cross the stage, stood on Ash's toes, turned by flipping the picture over, and wobbled for a second between hits. Now: three bounds in, a stop out of reach, a low lunge, right round with the pack passing in front, a second lunge. The long wait is a low skid with the pick held back. The third hit is a turn in the air. Same timing as before
+- **All their moves**: a proper run with both feet off the ground, and a face that no longer passes through "surprised" on its way to another one
+- **Not built yet**: their items, the cards you pick for them, the pack coming off, the ultimate, the meeting, the song and the rewards. Difficulty isn't final
+- **Play it**: tools/playroad.html?fight=climber&lv=23&act=6
+- **To check**: is the pack fun to fight around? Do you see why an attack went into it? Does Tea Break feel like an opening?
+
+
+<a id="juggler-tonight-only-2026-12-23"></a>
+## The Juggler: Tonight Only (2026-12-23)
+
+The rest of her: how you meet her, her songs and what she gives.
+
+- **The meeting**: a stage in a square at night, with nobody watching. Sit down and watch (the fight), ask for a lesson (no fight), or walk past. She remembers what you did last time
+- **The lesson**: she throws, you catch, one press each. Three on the ground end it. It pays 1 gold a catch, up to 40
+- **Her songs**: Tonight Only, The Second Half, Everything at Once
+- **Rewards**: one of three boons each time (Good Catch, Keep It Up, Hands Full). The first win also gives the Long Throw, a bow for Tess, and the Red Ball
+- **The Red Ball**: a game at any campfire. One press as it reaches each of you, faster and faster. 50 in a row gives a boon, once a run
+- **Where**: area 3's last act, in 6 of 10 runs, weaker than she'll be in area 4
+- **Play it**: tools/playroad.html?event=juggler
+- **Not built**: the coins the audience throws
+- **To check**: is she funny and a little sad, or only one of them? Is the lesson too easy? Is the Red Ball worth stopping for?
+
+
+<a id="follow-ups-2026-12-23"></a>
+## Follow-ups, and finishers with 6 Marks (2026-12-23)
+
+The user: "cut in could have a cool animation of simon heading over to hit the broken enemy, granting a free perfect mark maybe", "i'd love if tess cover fire could protect allies but also do follow up hits", "sixth mark should enhance/make the animations cooler if casting at 6 perfect marks". Rules in js/engine.js (FOLLOW), animations in js/followfx.js and js/sixfx.js.
+
+- **Cut In** (Simon, level 30): he leaps over the broken enemy, drops through it and springs home. It adds 1 golden Mark. If that Mark fills the set, his mask comes off. Three enemies broken at once means three leaps
+- **Cover Fire** (Tess, level 30): after an ally attacks a Studied enemy, she shoots it too, with one of three shots. Studied enemies deal half damage to allies below half HP, with no limit per fight, and her arrow hits the attacker just before the blow
+- **Follow-ups never fill the stagger bar**, use no turn and need no keys
+- **Finishers with 6 Marks** (Sixth Mark): any mix makes a six-pointed star of gold and purple. All 6 golden: six golden copies of Simon cut through first, then the whole star bursts. Coup, Rend, Expose and Last Curtain
+- **Sophie's second side** is now called Support
+- **Auto-battle** uses Study more when Tess has Cover Fire
+- **Balance** (auto-battle, 180 hard fights each, enemies made tougher for level 30): Cover Fire deals 10% of the party's damage, and fights are 6% shorter. Cut In is level with Shared Target
+- **Plan**: docs/plan/73-follow-ups.md, a boon section for follow-ups. Not built
+- **To check**: do the follow-ups feel good at full speed, or do they slow the fight? Is the golden finisher too long?
+
+
+<a id="level-upgrades-25-30-2026-12-23"></a>
+## Upgrades for levels 25 and 30 (2026-12-23)
+
+The user: "keep going with building". The last 20 of the 60, so every fighter now picks 1 of 2 at 5, 10, 15, 20, 25 and 30. All are in js/upgrades.js. The plan is docs/plan/70-upgrades-every-5-levels.md.
+
+- **Changed from the plan**:
+  - Set It Off deals double the Burn's damage. The same damage would have been no gain, since the Burn was going to deal it anyway
+  - Can't Look Away makes every enemy Vulnerable for 1 turn. The old one needed Blind, which only Too Bright gives her
+  - Cover Fire helps an ally below half HP, once for each ally per fight. "The ally with the least HP" was hard to follow
+  - Keep Warm went from 10% to 15%, Free Echo from 1 Echo to 2, Shared Target from 4% to 3% per Mark
+  - Mask Off says "uses up Marks", as the skills do
+- **The turn order bar** shows Wind for All's Haste before you pick a target. On My Way can't be shown early, since it depends on a hit that hasn't happened
+- **Small icons** in fights: a target (Open Target) and a lantern (Follow the Light) on an enemy, and a blue Echo (Pass It On) by a fighter's name. Each is in the glossary
+- **Pages**: the Upgrades page in town has six rows, and the fighter's page on a run fits six pictures
+- **Balance** (auto-battle on eight hard fights, 20 tries each): all six picks win 16 to 26 points more often than none with Ash, Sophie and Simon, and 6 to 11 more with Ash, Tess and Celestia. Those fights are made for levels 10 to 13. At level 25 those fights are won every time, but the road and secret bosses made for levels 14 to 19 are still hard
+- **Tried by auto-battle at levels 9 to 30** (the user: "ill let you try them and tell me how they are"):
+  - Wind for All isn't too strong, even with Tailwind used all the time
+  - Spread the Marks hardly ever did anything. Groups fell before Simon had Marks to spend, and a boss alone has nobody to spread to
+  - Sore Spot rarely did either. It used to delay an enemy hit on a weak spot. 13 of 43 kinds of enemy are weak to Frost Lance or Storm Lattice, and none of the road bosses. In 31 of 72 hits its name came up but the enemy couldn't be delayed any further
+  - Last Block, Mask Off and Cover Fire come up about once every 2 to 5 fights. Keep Warm needs somebody who blocks well
+- **Both reworked the same day** (the user: "yeah"):
+  - Spread the Marks: when Simon's attack puts Marks on an enemy, every other enemy gets 1 Mark too. It fires about once a group fight now. It was close to never. It still does nothing against a boss alone
+  - Sore Spot: if no key is missed, Sophie's spells also fill 10% of the enemy's stagger bar, or 20% on a weakness. Bosses get broken about twice as often with it (0.63 to 1.29 times a fight), and the fights take as long as before
+  - The right side's six picks win 96% of eight hard fights, and won 92% before (112 tries each). With weaker play it is 78% and 79%
+
+
+<a id="juggler-ultimate-2026-12-23"></a>
+## The Juggler: a new ultimate (2026-12-23)
+
+The user, on the five new moves: "yeah thats great, now give her that ultimate move she deserves".
+
+- **Everything at Once is new from start to finish.** She used to sway on the spot while things dropped. Now the stage goes dark and a tent of lamps lights up. She throws everything into the air and jumps up through it, kicking it at you. She runs back through the party and juggles all of you, then throws you down one by one. Then she swings across on a trapeze, lets everything go so it lands at once, and drops onto the trunk in the middle of you
+- **Your answer**: everyone who caught something throws it back together at the end
+- **Blocking**: each kick and each landing is one press. The last hit is one press for the whole party
+- **If you catch everything**, there are still at least four things for the finale, out of the trunk
+- **Marks**: each kick marks who it's for, nobody is marked while you're all up in the ring, and WHOLE PARTY shows for the last hit
+- **Difficulty is the same as before** (40 fights each, level 25): a full party wins 1, 25 and 39 at 60%, 80% and 95% timing, Ash alone 0, 30 and 40
+- **With reduced motion on**, the camera holds still and nothing slows down
+- **Verdict**: "yeah thats great, continue building" (2026-12-23)
+
+
+<a id="juggler-moves-2026-12-23"></a>
+## The Juggler: five more moves, and the rope put right (2026-12-23)
+
+The user: "keep building more fun moves and is she supposed to stand on the rope she spawns". She is.
+
+- **The rope**: she stands on it all through the second half now, in films as well as in the game. It bends under her feet, hums when she lands, and is left up while she's away from it. She hops back up onto it
+- **Fixed, the big one**: her hits landed on the wrong fighter. After the first hit of an attack, the rest went to that same fighter whoever they were thrown at, about half of them at a full party. Every other enemy was checked too (8700 hits): only hers did it
+- **Five new moves**: Nobody in Here (the trunk creeps up on bare feet), Keep It Going (every block sends the ball back), Hold This (keep the plate up and it's yours), Mind Your Heads (across the party on your heads), High Bounce (off the rope and out of sight). Timings in docs/plan/72-the-far-secret-bosses.md, 3.4
+- **Also fixed**: an object thrown at somebody who then goes down bends over to the one it hits. What Ash catches is held behind him, not in front of his face
+- **She**: the game says she and her for the Juggler
+- **Harder to wear down**: 46000 health to 52000, so more of her moves get seen
+- **Tools**: tools/film.html takes `&jghalf=1` (start on the rope). tools/jugglercheck.js checks that each hit lands on the one it was thrown at
+- **Verdict**: "yeah thats great"
+
+
+<a id="juggler-2026-12-23"></a>
+## The Juggler, the first of the three secret bosses for area 4 (2026-12-23)
+
+The user, after the plans and the looks: "go build more". Look B for each was taken from that. The plan is docs/plan/72-the-far-secret-bosses.md, section 3. Not in a run yet.
+
+- **The rule**: everything they throw stays in the air, and what's in the air is the next attack. Eight objects, each with its own fall. Block one clean and that fighter catches it, then throws it back on their turn. An empty sky breaks them
+- **Eight moves**, then the second half at 60%, lights out at 25%, and Everything at Once at 40% and 15%. In Volunteer, one of your party goes round in the air with the rest and still takes turns from up there
+- **Under their health**: a row of small pictures of what comes next, in order. Point at one for how it falls
+- **Their own** entrance, fall, sounds and hit shapes. The chairs fill as you block clean
+- **Fixed on the way**: their status pictures broke the fight's interface in the real game, though not in the films, because main.js loads after the enemies. tools/aimcheck.html had been broken for every enemy (scripts missing from it)
+- **Tools**: tools/jugglercheck.js plays the rule out; tools/playroad.html takes `?fight=` for an enemy with no scene on the road yet, with `&hp=` and `&auto=1`
+- **To check**: is catching fun, do the eight objects read, is it hard enough, does the dark work? Only the standard boss song plays for now
+
+
+<a id="level-upgrades-2026-12-23"></a>
+## Upgrades at levels 5, 10, 15 and 20, and the level cap is 30 (2026-12-23)
+
+The user, on building levels 5 to 20 with a cap of 30: "yeah go". All 40 are in js/upgrades.js. The plan is docs/plan/70-upgrades-every-5-levels.md.
+
+- **Picking**: after the wheel and any new skill, two cards come up. One is yours in every run. It starts working in the next fight
+- **In town**: the Gate, Party, Upgrades. Changing is free there, and can't be done during a run. Anyone who missed picks gets them there, and the street, the Gate and their face show it
+- **Where they show**: the skill's card in a fight and on the Skills page, the fighter's page during a run (point at a picture), their name over their head as they fire (the first 3 times in a run), two lessons and a Glossary page
+- **Words that changed from the plan**: Hot Wheel and Kind Water need no missed press. Follow Up is the next other skill. Wide Weave adds half damage to every other enemy (was 60% to each). Crater is a quarter on a boss. Over Here! says that a few special attacks ignore it (in the test, about 9 attacks in 10 went to Ash)
+- **Second Mask and Not Done Yet** hold until that attack is over, so its next hit can't waste them
+- **The Tusker** leaves its mark for Over Here!
+- **Balance** (Ash, Sophie and Simon, computer players that hit half their presses, 12 fights a row): with the upgrades a party has by then, wins moved by -2 to +3 points. With all four at once on 16 harder fights: +4 to +13. No enemy was changed
+- **Fixed, Brace**: the picture stopped for a moment each time someone Braced (the camera looked for a target it doesn't have, since 2026-12-21)
+- **To check by playing**: do both cards ever feel worth picking, and is any upgrade one you never notice
+- **Next**: levels 25 and 30
+
+
+<a id="area4-plan-2026-12-23"></a>
+## Area 4 planned, and three secret bosses for it (2026-12-23)
+
+The user: "develop a plan to make 3 new, all new, secret bosses ... if area 4 isnt planned yet, do that first! IN DEPTH!" Plans and drawings only. Nothing in the game changed.
+
+- **Area 4** (docs/plan/71-area-4.md): the other side of the wound, act by act, with its enemies, bosses, scenes, ending and what has to be built. Four decisions are the user's
+- **Three secret bosses** (docs/plan/72-the-far-secret-bosses.md): the Climber, the Juggler and the Tailor, with every move, their timing, second halves, ultimates, how you meet them and what they give
+- **Nine looks** to pick from (docs/look/foes/area4/), made with `python tools/mkfar.py`
+- **Next**: a look for each, then the Juggler's plain test with shapes and no body
+
+
+<a id="level-stats-2026-12-22"></a>
+## Level-ups: only stats they use, every wheel pick worth it, and "SCALES WITH" on moves (2026-12-22)
+
+The user, on a list of five changes: "true ok remove magic from non magic users and remove str from non str users (some may use both so keep) so maybe you can add a 'scales with ___ stat'". The look of the screen and the wheel are the same.
+
+- **Unused stats are gone** (LV_OFF in js/levels.js): MAG for Simon, STR for Sophie and Celestia. They don't rise, can't be picked and aren't shown on the level-up, gear, forge or run screens. Their growth went to HP and DEF. Ash and Tess keep both. A charm with a stat the fighter can't use says so. MAG or STR a save already gained there did nothing before and does nothing now
+- **SCALES WITH STR / MAG / STR + MAG** at the top right of every move card, on the Skills screen and on a new skill. It is worked out from the move itself (scaleStat). A move no stat changes has no label
+- **The wheel**: each number counts 3 for DEF and RES (was 1), and 2 for CRIT (was 1) with 4 CRIT DMG on top. In bot fights against four bosses, picking DEF went from about 66% won to about 79%, and CRIT from about 57% to about 64% and as fast as the main stat (12 to 14 fights each, so a rough guide). RES only helps against magic
+- **It says what each stat does** at the bottom while you pick, and it starts on the stat they hit with
+- **GOOD, GREAT, PERFECT** go by points gained against what that fighter usually gains, not by how many stats rose. GOOD is about 1 level in 3 (was 2 in 3), GREAT about 1 in 6, PERFECT 1 to 4 in 100 and needs every stat up. The plain one says "3 STATS UP", not "+3 STATS"
+- The level lessons and Glossary match, with a new Glossary page, Stats
+- **Next**: docs/plan/70-upgrades-every-5-levels.md, waiting for the user
+
+
 <a id="no-speed-word-2026-12-22"></a>
 ## No speed word on the fight cards (2026-12-22)
 
@@ -135,6 +312,34 @@ The user: "do a check to make sure all animations look and do what theyre suppos
 - **Camera:** a fighter high up or far off stays sharp. The Ember Smith's and the Tall Warden's close shots keep the ones they hit on the screen. The camera stays in until the last enemy is down.
 - **Fields:** the Tide Court's floor and Sunfall's sky no longer burn to white.
 - **Small ones:** the Sweeper's heap could crash the picture with more than 5 HP; twelve moves had a broken number in a pose.
+
+<a id="three-pots-legends-2026-12-23"></a>
+## Three Pots: legendary cards, two-suit cards and special attacks (2026-12-23)
+
+The user: "id love if special cards had their own special play animation and hovering/holding animation like hearthstone legendaries do (maybe we can reclassify cards as legendary etc) maybe we can even add some cross class cards like blade leaf? i think we have a leaf that behaves like a blade too, those would be super special cards". Verdict pending. The beta only (tools/threepots.html).
+
+- **Three kinds of special card:** 15 are rare, 15 are legendary, and 6 have two suits. Each kind has its own frame and its own mark on the small card. The better the kind, the harder it is to win.
+- **Six cards with two suits:** Drake (Blade and Leaf), Two As One (Blade and Cup), Thunder Knight (Blade and Stone), Skiff Man (Cup and Leaf), Two Who Stayed (Cup and Stone), Nobody (Leaf and Stone). Each does what both suits do, and has its own rule too.
+- **Pointed at or held, all 36 come alive.** The picture moves inside its frame, and something happens round the card: Drake burns in two colours, the Hunter opens its wings. The same on the large card, on the deck screen and when you win one.
+- **Played, each one lands in its own way.** At first a legendary or two-suit card also had a big name band before it landed. The user: "i dont think they need the cut in, just the animation on placing". The band is gone, and the landing stays.
+- **Each one does its effect with its own move.** The user: "make them have a special animation when they do their effect too, like if they are blade, have them do a special attack animation over to it". Blades go over to the card they cut and strike it: Drake claws it, the Scaled Lancer charges through it, Sable steps out of a tear beside it, Six-Shot fires six shots. The others send something, take something or freeze: the Glutton bites its meal, the Dealer throws cards. The opponent's cards do it too.
+- **Numbers change as each hit lands,** one by one. Plain cards are as they were.
+- **A card that is eaten or sent back to a hand** keeps its place in the row until you see it go.
+- **Costs from testing:** 18,000 more games. Two As One went from 3 to 6, Two Who Stayed from 4 to 7, Thunder Knight from 4 to 5 and Skiff Man from 3 to 4. Drake and Nobody stay at 5.
+- **The Charm-Maker** holds two of the new cards and had become harder, so they now slip a little more often. They are as hard as before.
+- **Reduced motion:** with that setting on, none of this moves.
+- **Details:** docs/plan/68-three-pots.md, last section.
+
+<a id="three-pots-freeze-2026-12-23"></a>
+## Three Pots: no more freeze as the first duel opens (2026-12-23)
+
+The user: "fix". The beta only (tools/threepots.html).
+
+- **What it was:** the first time a browser meets a new kind of drawing, it stops to get ready for it, then remembers it. The table, its studs and the card backs were new, so the screen froze for about 0.7 seconds as you sat down. On a phone, the special cards' borders were also slow to make, and one could stop the duel for about a second.
+- **The fix:** the page shows the browser those kinds of drawing before its first frame. The card pictures are now made in tiny slices, so none of them can hold up the screen.
+- **Measured:** the worst pause in a first duel went from about 700 thousandths of a second to about 60, on a wide screen and on a phone's shape. Not tried on a real phone.
+- **Nothing looks different.**
+- **Details:** docs/plan/68-three-pots.md, last section.
 
 <a id="three-pots-song-2026-12-23"></a>
 ## Three Pots: the song turns into a fight (2026-12-23)

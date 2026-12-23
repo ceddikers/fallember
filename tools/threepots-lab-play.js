@@ -3,10 +3,11 @@
 const { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), os = require('os'), fs = require('fs'), path = require('path');
 const SUITS = ['blade', 'cup', 'leaf', 'stone'];
 // a hand to test with: any seven cards, or seven that lean to one suit, as a hand from a deck built that way would. About one card in fourteen is a blank from the yardstick
-// (must: a card that has to be in it, for pricing one new card: see threepots-lab.js add)
+// (must: a card that has to be in it, or one of a few, for pricing new cards: see threepots-lab.js add)
 function hand(L, must) {
+  if (Array.isArray(must)) must = must[Math.random() * must.length | 0];
   const kind = Math.random() < 0.4 ? 0 : 1 + (Math.random() * 4 | 0), s = SUITS[kind - 1];
-  const w = id => (L.DEFS[id].suit === 'blank' ? 0.7 : kind && L.DEFS[id].suit === s ? 4 : 1); return [kind, must ? L.P.shuffle([must, ...L.draw(L.ALL.filter(i => i !== must), 6, w)]) : L.draw(L.ALL, 7, w)];
+  const w = id => (L.DEFS[id].suit === 'blank' ? 0.7 : kind && L.P.is(id, s) ? 4 : 1); return [kind, must ? L.P.shuffle([must, ...L.draw(L.ALL.filter(i => i !== must), 6, w)]) : L.draw(L.ALL, 7, w)];
 }
 if (isMainThread) {
   // play({ brain, secs, workers, seed, file, decks }) -> how many games. decks: pairs of decks to play instead of dealing hands (see threepots-lab.js prove)
@@ -24,5 +25,5 @@ if (isMainThread) {
   // (w: games the first deck won. f: games won by whoever began)
   if (o.decks) { parentPort.on('message', d => { if (!d || Date.now() > o.until) { parentPort.close(); return; } let w = 0, f = 0; for (let k = 0; k < d.n; k++) { const h = D => L.P.shuffle(D).slice(0, 7), m = L.game(h(d.a), h(d.b), (d.from + k) & 1, b, B[d.foe] || b, d.house); const r = m > 0 ? 1 : m ? 0 : 0.5; w += r; f += (d.from + k) & 1 ? 1 - r : r; } parentPort.postMessage({ out: { id: d.id, key: d.id + '|' + d.a + '|' + d.b + '|' + (d.house || ''), n: d.n, w, f }, next: 1 }); }); parentPort.postMessage({ next: 1 }); }
   else { const per = o.brain === 'quick' ? 4000 : 40; let R = [], first = o.me & 1;
-    while (Date.now() < o.until) { R = Buffer.alloc(per * 16); for (let k = 0; k < per; k++) { const [ka, a] = hand(L, o.must && !(k & 2) ? o.must : null), [kb, c] = hand(L, o.must && k & 2 ? o.must : null), d = L.game(a, c, first, b, b), at = k * 16; a.concat(c).forEach((id, j) => { R[at + j] = L.IX[id]; }); R[at + 14] = d + 64; R[at + 15] = first | ka << 1 | kb << 4; first ^= 1; } parentPort.postMessage({ buf: R }); } }
+    while (Date.now() < o.until) { R = Buffer.alloc(per * 16); for (let k = 0; k < per; k++) { const many = Array.isArray(o.must), [ka, a] = hand(L, o.must && (many || !(k & 2)) ? o.must : null), [kb, c] = hand(L, o.must && (many || k & 2) ? o.must : null), d = L.game(a, c, first, b, b), at = k * 16; a.concat(c).forEach((id, j) => { R[at + j] = L.IX[id]; }); R[at + 14] = d + 64; R[at + 15] = first | ka << 1 | kb << 4; first ^= 1; } parentPort.postMessage({ buf: R }); } }
 }

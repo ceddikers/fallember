@@ -134,7 +134,7 @@ effect", and yes to the four extras.
 **The extras:** Cut In goes from one broken enemy to the next. Spiral Weave has its own ending with an Echo of each of the five elements (needs Fifth
 Echo). Set It Off gets bigger with more Burn. A follow-up that wins the fight stops the picture on whoever landed it.
 
-**What shows the whole party has something:** Keep Warm puts Ash's fire at everyone's feet, with DAMAGE +15% as it starts. A leaf goes round each
+**What shows the whole party has something:** with Keep Warm, everyone's own outline burns and wisps of fire peel off them (section 10), with DAMAGE +15% as it starts. A leaf goes round each
 ally while Tess is ready to shoot. A small gold light hangs over whoever Celestia sang to.
 
 **Where it is:** rules in js/engine.js (FOLLOW, fuJobs), boons in js/boons-follow.js, how it looks in js/followfx.js, Spiral Weave's ending in
@@ -155,3 +155,26 @@ Better Together with only two follow-ups gives nothing: it's for a full build.
 
 Every fight in the game (472, test fights included) also ran once with all follow-ups on: no errors. The Magistrate's law that hurts attackers doesn't count
 follow-up damage. After an enemy's own move, only Cut In and Everyone In can happen, when a counter or a block breaks it.
+
+## 10. Tried: Tess's critical hits from the bench, and Ash's fire on the team (2026-12-23)
+
+The user: "try a bench tess crit run and tell me how it feels, maybe some fire/heat aura can appear on the team for ash".
+
+**The run.** Everyone at level 20, Tess's bonus wheel always on CRIT, Crest Bow and Gambler's Die: 82% CRIT (it counts up to 75%). Whole runs of area 2
+by the human-like bot, and fights played out on screen in a real run.
+
+| Found | Now |
+|---|---|
+| Open Shot came at fight 11 on average, and never in 2 runs of 5. Fighters on the bench are not dealt cards of their own | It is offered once within the first four picks after a fight while she is on the bench. Over 400 made-up runs: fight 2 on average, fight 5 at the latest |
+| Her critical follow-ups didn't count for her own upgrade Open Target, though its text says any critical hit of hers does. The same for Celestia's beam and Follow the Light | They count |
+
+**How it plays.** Common fights are 3 to 7 moves of the party: she shoots up to four times, most often once or twice, and in some not at all: up to 16% of the damage. Bosses: about 20 shots, 6 to 27%.
+A shot adds a third of a second. She needs her friends to land critical hits, and at level 20 Ash has 10% and Sophie 8%, Simon 30%. With Loaded Dice,
+Steady Draw and Double Up as well, and Open Target at level 30, she shot 8 times in the first 8 moves against the Black Sun, for up to 1,097.
+
+**Ash's fire (Keep Warm).** Each fighter's own outline burns, in three tones, and follows whatever they do. Wisps peel off their back and shoulders, and low
+fire burns round their feet. More of it on Ash. It comes up and burns down over half a second. It replaces the ring of small flames at their feet.
+No tall pointed flame round them and no glow: both were turned down before.
+
+**Not solved:** Ash is only at full Heat in long fights. Black Sun: 53% of the time with 90% clean presses, 7% with 60%. A common fight (Whelp, Ram and Kite)
+ended before he got there 32 times of 32, so Keep Warm did nothing in it.

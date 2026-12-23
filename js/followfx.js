@@ -119,20 +119,19 @@ if (typeof document !== 'undefined') (function followFx() {
   // the body's shape in the three tones, kept until the sprite changes
   const heatShape = st => {
     if (st.heatC && st.heatK === st.drawn) return st.heatC; const w = st.w, h = st.h, c = st.heatC = st.heatC || document.createElement('canvas'); st.heatK = st.drawn;
-    if (c.width < w * 3 || c.height < h) { c.width = w * 3 + 24; c.height = h + 8; } const g = c.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height);
-    for (let i = 0; i < 3; i++) g.drawImage(st.c, w, 0, w, h, w * i, 0, w, h);
-    g.globalCompositeOperation = 'source-in'; g.fillStyle = HEAT_T[0]; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-atop'; for (let i = 1; i < 3; i++) { g.fillStyle = HEAT_T[i]; g.fillRect(w * i, 0, w, h); }
+    if (c.width < w * 3 + 6 || c.height < h) { c.width = w * 3 + 30; c.height = h + 8; } const g = c.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height);
+    for (let i = 0; i < 3; i++) for (const d of i < 2 ? [-1, 1, 0] : [0]) g.drawImage(st.c, w, 0, w, h, (w + 2) * i + 1 + d, 0, w, h);          // (the two darker ones a pixel wider each side)
+    g.globalCompositeOperation = 'source-in'; g.fillStyle = HEAT_T[0]; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-atop'; for (let i = 1; i < 3; i++) { g.fillStyle = HEAT_T[i]; g.fillRect((w + 2) * i, 0, w + 2, h); }
     return c;
   };
   const heatNoise = (x, t, s) => { const i = Math.floor(x), j = Math.floor(t), f = x - i, g = t - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g); return lerp(lerp(hash2(i, j, s), hash2(i + 1, j, s), a), lerp(hash2(i, j + 1, s), hash2(i + 1, j + 1, s), a), b); };
-  const heatEdge = (q, v, x, y, t, id, on, big) => {
-    const st = v.st; if (!st || !st.w || (st.sc || 1) !== 1 || (v.p && v.p.turn)) return; const c = heatShape(st), w = st.w, h = st.h, X = Math.round(x) + (v.flip ? -st.ox - w : st.ox), Y = Math.round(y) + st.oy, A = (big ? 10 : 7.5) * on;
-    t = Math.floor(t * 20) / 20; const up = [];
-    for (let i = 0; i < w; i++) { const n = 0.62 * heatNoise(i * 0.42 + t * 1.1, t * 5.5, id * 9 + 1) + 0.38 * heatNoise(i * 0.95, t * 8, id * 9 + 2); up.push(A * Math.pow(clamp((n - 0.2) / 0.62, 0, 1), 1.5)); }
-    for (let p = 0; p < 3; p++) for (let i = 0; i < w; i++) {
-      const s = v.flip ? w - 1 - i : i, d = Math.round(p === 0 ? up[i] + 1.4 : p === 1 ? up[i] * 0.72 + 0.6 : up[i] * 0.4); if (p === 2 && d < 1) continue;
-      if (p < 2) { q.drawImage(c, w * p + s, 0, 1, h, X + i - 1, Y - (d >> 1), 1, h); q.drawImage(c, w * p + s, 0, 1, h, X + i + 1, Y - (d >> 1), 1, h); }
-      q.drawImage(c, w * p + s, 0, 1, h, X + i, Y - d, 1, h);
+  const heatEdge = (q, st, x, y, t, id, on, big, flip) => {
+    if ((st.sc || 1) !== 1) return; const c = heatShape(st), w = st.w, h = st.h, X = x + (flip ? -st.ox - w : st.ox) - 1, Y = y + st.oy, A = (big ? 10 : 8.5) * on;
+    const up = [], W = w + 2;
+    for (let i = 0; i < W; i++) { const n = 0.62 * heatNoise(i * 0.42 + t * 1.1, t * 5.5, id * 9 + 1) + 0.38 * heatNoise(i * 0.95, t * 8, id * 9 + 2); up.push(A * Math.pow(clamp((n - 0.2) / 0.62, 0, 1), 1.5)); }
+    for (let p = 0; p < 3; p++) for (let i = 0; i < W; i++) {
+      const d = Math.round(p === 0 ? up[i] + 1.4 : p === 1 ? up[i] * 0.72 + 0.6 : up[i] * 0.4); if (p === 2 && d < 1) continue;
+      q.drawImage(c, W * p + (flip ? W - 1 - i : i), 0, 1, h, X + i, Y - d, 1, h);
     }
   };
   // x, y: their feet. tall: their height. back: the wisps behind them (most of it), or the few low ones in front. on: 0 to 1 as it
@@ -161,6 +160,13 @@ if (typeof document !== 'undefined') (function followFx() {
       const sd = id * 17 + i, per = 1.1 + 0.7 * hash2(i, sd, 11), c = t / per + hash2(i, sd, 12), n = Math.floor(c), u = c - n, r = k => hash2(n * 7 + k, sd, 15); if (u > 0.85 * on) continue;
       fxPx(q, Math.round(x + (r(1) - 0.5) * 24 + Math.sin(u * 7 + r(2) * 6) * 2.5 - 5 * u), Math.round(y - tall * (0.2 + 0.6 * r(3)) - 30 * u), u < 0.35 ? T[4] : u < 0.6 ? T[3] : T[2]);
     }
+  };
+  // all of it for one of them, their feet at (HEAT_X, HEAT_Y) of a small picture: it burns at 20 steps a second and is kept in between
+  const HEAT_W = 240, HEAT_H = 190, HEAT_X = 120, HEAT_Y = 150, heatPics = new Map();
+  const heatPic = (st, t, id, tall, on, big, flip) => {
+    const n = Math.floor(t * 20), key = [n, st.drawn, flip ? 1 : 0, Math.round(on * 20)].join(); let H = heatPics.get(id); if (!H) { H = { c: document.createElement('canvas'), key: '' }; H.c.width = HEAT_W; H.c.height = HEAT_H; heatPics.set(id, H); }
+    if (H.key === key && H.st === st) return H.c; H.key = key; H.st = st; const g = H.c.getContext('2d'); g.clearRect(0, 0, HEAT_W, HEAT_H); g.imageSmoothingEnabled = false;
+    heatEdge(g, st, HEAT_X, HEAT_Y, n / 20, id, on, big, flip); heatOff(g, HEAT_X, HEAT_Y, n / 20, id, tall, true, on, big); return H.c;
   };
   Object.assign(FX_KINDS, {
     // the drop: a blade of light from where he hung down to where the point went in, its top end chasing after it
@@ -256,8 +262,8 @@ if (typeof document !== 'undefined') (function followFx() {
   });
 
   const FollowFx = {
-    q: [], n: 0, st: [{}, {}, {}], guest: null, frz: null, hot: 0, watch: 0,
-    reset() { this.q = []; this.guest = null; this.frz = null; this.hot = 0; this.watch = 0; },
+    q: [], n: 0, st: [{}, {}, {}], guest: null, frz: null, hot: 0, cool: 0, watch: 0,
+    reset() { this.q = []; this.guest = null; this.frz = null; this.hot = 0; this.cool = 0; this.watch = 0; },
     // an extra hit counted already but not landed yet: its health bar waits for the strike (js/main.js foeHpShown)
     due(v, T, n) { v.dues = (v.dues || []).filter(d => d.T > (View.F ? View.F.t : 0)).concat({ T, n }); },
     wait: (V, T) => Math.max(0, T - V.F.t),
@@ -441,6 +447,10 @@ if (typeof document !== 'undefined') (function followFx() {
 
     // ---- what the whole party has on it
     // Ash has full Heat with Keep Warm: his fire is at everyone's feet for as long as it lasts
+    // how far up Keep Warm's fire is (0 to 1): it comes up over half a second, and burns down as fast once the Heat is spent
+    heat(t) { return this.hot ? smooth(clamp((t - this.hot - 0.15) / 0.5, 0, 1)) : this.cool && t < this.cool + 0.5 ? 1 - smooth((t - this.cool) / 0.5) : 0; },
+    // the fire on one of them, drawn right before their body so it never trails behind (sprDraw, below)
+    heatOn: null, body(g, st, x, y, o) { const H = this.heatOn, v = H && H.get(st); if (!v || !st.w || o.roll || (o.alpha != null && o.alpha < 0.6)) return; const on = this.heat(H.t), big = !!v.u.heatMax; g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = on > 0.4 ? 1 : on > 0.2 ? 0.75 : 0.5; g.drawImage(heatPic(st, H.t, v.u.id, v.art.tall || 46, on, big, !!o.flip), Math.round(x) - HEAT_X, Math.round(y) - HEAT_Y); g.restore(); },
     warm: F => F.units.some(q => q.side === 'hero' && !q.down && q.heatMax && q.heat >= q.heatMax && q.mods && q.mods.upKeep),
     party(V, t) {
       const F = V.F, on = this.warm(F) && !F.over;
@@ -453,7 +463,7 @@ if (typeof document !== 'undefined') (function followFx() {
           V.num(q, null, 0, 'DAMAGE +' + Math.round(upParty(F, 'upKeep') * 100) + '%', 'word', at + 0.08);
         }
       }
-      if (!on) this.hot = 0;
+      if (!on && this.hot) { this.cool = this.heat(t) > 0.5 ? t : 0; this.hot = 0; }
       if (this.hot && t >= (this.hotT || 0)) { this.hotT = t + 0.16; for (const q of F.living('hero')) { const v = V.of(q); if (!v) continue; this.glow(V, v.x, v.y - 10, 26, LIT.fire, 0.13, t, 0.22); if (hash2(Math.round(t * 6), q.id, 3) < 0.4) Fx.kind('motes', { x: v.x, y: v.y - 2, w: 12, n: 1, tones: FIRE, t0: t, life: 0.9 }); } } else if (!this.hot) this.hotT = 0;
       // Tess has her eye on them: a gust of leaves over the party as it starts
       const w = !F.over && fuTess(F), seen = fuAble(w) && !(F.intro && t < F.intro.end) && !(V.arriving && V.arriving()); if (seen && !this.watch) { this.watch = t; for (const q of F.living('hero')) if (q !== w) { Fx.kind('fuBlow', { x: q.x - 60, y: q.y - 26, w: 110, h: 34, n: 8, dir: 1, t0: t + 0.08 * (q.id % 3), life: 1.0, seed: 51 + q.id }); } }
@@ -466,8 +476,8 @@ if (typeof document !== 'undefined') (function followFx() {
         if (u.side !== 'hero' || u.down || u.off) continue; const v = V.of(u); if (!v || !v.p) continue; const x = v.x, y = v.y, up = Math.min(0, v.lift || 0);
         // (Keep Warm) the heat coming off each of them, and low fire round their feet while they stand on the ground
         // (Keep Warm) the heat coming off each of them, and low fire round their feet while they stand on the ground
-        const heat = this.hot && t > this.hot + 0.15 ? smooth(clamp((t - this.hot - 0.15) / 0.5, 0, 1)) : 0;
-        if (heat) { if (back) heatEdge(q, v, x, y + up, t, u.id, heat, !!u.heatMax); heatOff(q, x, y + up, t, u.id, v.art.tall || 46, back, heat, !!u.heatMax); }
+        // (Keep Warm) the low fire round their feet, in front; the rest of it is drawn with their body (heatOn)
+        const heat = back ? 0 : this.heat(t); if (heat) heatOff(q, x, y + up, t, u.id, v.art.tall || 46, false, heat, !!u.heatMax);
         if (this.watch && u !== fuTess(F)) {          // (a leaf of hers, round and round)
           const a = t * 1.25 + u.id * 2.1, s = Math.sin(a); if ((s < 0) === back) { const X = x + Math.cos(a) * 19, Y = y + s * 6 - 8 + up + Math.sin(t * 2 + u.id) * 2; pfLeaf(q, X, Y, a + Math.PI / 2 + Math.sin(t * 3) * 0.4, 7, 2, [LEAF[1], LEAF[2], LEAF[4]]); }
         }
@@ -514,7 +524,10 @@ if (typeof document !== 'undefined') (function followFx() {
   View.reactAt = function (v, t) { const r = rat.call(this, v, t); if (r && r.p && r.p.air && v.react && /^fu(Cut|Blade)/.test(v.react.kind)) r.dy += r.p.air; return r; };
   View.on = function (e) { if (e.type === 'follow') { safe(() => FollowFx.on(this, e)); return; } if (e.type === 'fuLit') { safe(() => { const u = e.unit; Fx.kind('motes', { x: u.x, y: u.y - 20, w: 14, n: 8, tones: SUN, t0: e.t + 0.1, life: 0.8 }); }); return; } return on.call(this, e); };
   View.update = function (t) { const r = up.call(this, t); safe(() => FollowFx.tick(this, t)); return r; };
-  View.draw = function (g, t) { safe(() => FollowFx.trail(this, g, t)); safe(() => Lens.chunky(q => FollowFx.drawParty(this, q, t, true))); return draw.call(this, g, t); };
+  const spr0 = sprDraw; sprDraw = function (g, st, x, y, o = {}) { if (FollowFx.heatOn) safe(() => FollowFx.body(g, st, x, y, o)); return spr0(g, st, x, y, o); };
+  View.draw = function (g, t) {
+    FollowFx.heatOn = null; if (FollowFx.heat(t) && this.F) { const H = FollowFx.heatOn = new Map(); H.t = t; for (const v of this.vis) if (v.u.side === 'hero' && !v.u.down && !v.u.off) H.set(v.st, v); }
+    safe(() => FollowFx.trail(this, g, t)); safe(() => Lens.chunky(q => FollowFx.drawParty(this, q, t, true))); return draw.call(this, g, t); };
   View.drawFx = function (q, t) { const r = dfx.call(this, q, t); safe(() => FollowFx.drawParty(this, q, t, false)); return r; };
   View.drawSlowBack = function (g, t) { const r = slow.call(this, g, t); safe(() => FollowFx.freezeBack(g, t)); return r; };
   View.rate = function (t) { return FollowFx.held(t) != null ? 0 : rate.call(this, t); };

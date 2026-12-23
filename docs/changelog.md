@@ -11,12 +11,15 @@ Plan 73. The user: "Yes to all please". Reload with Ctrl+F5.
 
 - **15 follow-up boons**: one for each fighter and ten that make follow-ups better. They have their own colour, tag and heading, and a glossary page. The ten only show up once someone has a follow-up
 - **Tess shoots from the bench**: Cover Fire and Open Shot, on her own STR and CRIT. She leaps in from the edge of the stage and back out
-- **The party's signs**: fire at everyone's feet with Keep Warm, a leaf round each ally while Tess is ready to shoot, a gold light over whoever Celestia sang to
+- **The party's signs**: fire on everyone with Keep Warm, a leaf round each ally while Tess is ready to shoot, a gold light over whoever Celestia sang to
 - **Cut In** goes from one broken enemy to the next
 - **Spiral Weave** has its own ending with all five Echoes, one of each element
 - **Set It Off** gets bigger with more Burn
 - **A follow-up that wins the fight** stops the picture on whoever landed it
 - **Ash's level 10 upgrade** Follow Up is now Quick Start
+- **Later the same day**, after a run built on Tess's critical hits from the bench: Open Shot is offered within the first four picks while she is there (it came at fight 11 on average, and in 2 runs of 5 never), and her follow-ups count for her own Open Target, as Celestia's beam does for Follow the Light
+- **Keep Warm's fire** is on the whole team now: everyone's outline burns, wisps come off their backs, and it burns down when Ash spends his Heat. Numbers in plan 73, section 10
+- **To check**: does the fire on the team look good, or is it too much in a long boss fight?
 - **To check**: do follow-ups feel like a team, or do they get in the way? Is Tess on the bench worth building for? Is the stop at the end too long?
 
 

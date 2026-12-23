@@ -1010,3 +1010,28 @@ All 24 plain cards, and Ember Drake, have a small landing, a small move for what
 **Also fixed:** a pot that loses a chip shows it until the chip leaves (the Roped Man's pots too), and a floating +2 or -2 goes with its card if the card moves away.
 
 **Checked:** every one of the 24 filmed and looked at as the player's, eight as the opponent's too, and four on a phone's shape. 163 random duels at six screen sizes, a third of them with almost only plain cards, with sound and with reduced motion: no errors, no number, total or card left out of place. Every plain card laid face down looks the same as any other. The rules check agreed on 6,000 games, and every puzzle's hint still wins. A frame takes about 3 thousandths of a second to draw, as before. Not tried on a real phone.
+
+## Added 2026-12-23: the ending, the deck screen and the options
+
+The user, asked what else to polish: "yes build the new ending and fix the small faults / 2. nah / 3. nah / 4. yes / 5. yes make it more easy to understand/sort / 6 yes". Verdict pending.
+
+**Turned down the same day, so don't offer them again:** faces for the people at the table, and a look back after a loss at the move that cost you most.
+
+**The count** (`tellCount` in `tools/threepots-match.js`)
+- **`countOrder`** tries every order of the pots and takes the one in which the other side could still catch up for longest, then the one that leaves the closest pot for the end. A face-down pot is always last. In 3,000 duels between computer players, the winner was still open at the last pot in 52 of 100 counted left to right, and in 84 of 100 in this order.
+- **`tense`** is the wait before that last pot (half a second more), only when it really decides the duel.
+- **`strike`** moves the winning cards. **`pay`** throws the chips, for a fold too. What a Gleaner brings in (`glean`) leaves from the Gleaner.
+- **`rush`** is a click during the count: time runs three times as fast until the result.
+
+**The result** (`drawEnd`, `drawPrize`)
+- **The card lies under the words** once it has landed, so its moving picture passes behind them. Its landing is the one it has on the table (`TPLegend.scene`), at twice the size.
+- **`choices()`** gives the buttons, the main one first. Enter presses the main one. `nextFoe()` is the first person you have not beaten and may play.
+- **`toDeck()`** opens the deck screen with `{ put, from }`. It is not offered in the cup, because leaving the table there would lose the result.
+
+**The deck screen** (`Deck` in `tools/threepots-menus.js`)
+- **`swap`** is the card waiting to go in when the deck is full. `fits()` says which of the twelve make enough room. If none does, all of them can be chosen, and the screen says the deck will cost too much.
+- **Kept in the save:** `sort`, `fresh` (cards not read yet), `decks` and `slot`. The deck you play with is always `SAVE.deck`. The others are put away in `decks` when you switch, so older saves still work.
+
+**The options** (`Options`) are kept in `SAVE.opt`: `sound` and `music` from 0 to 10 (8 is how loud it was made), `on` for the M key, and `speed`. `pace()` runs their moves a little faster or slower, and the time they think changes more (1.7 times as long, as before, or 0.4).
+
+**Checked:** films of the count and the result on a wide screen and both phone shapes, with a win, a loss, the cup, a trick's prize and the Dealer's second game. Random duels at six screen sizes, with sound and with reduced motion, comparing the chips shown with the chips won. More than 600 random clicks and keys in every menu. No errors. The rules check agreed on 6,000 games, and all eight puzzle hints still win. The deck screen takes as long to draw as before. Not tried on a real phone.

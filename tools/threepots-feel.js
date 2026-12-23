@@ -108,6 +108,8 @@ const TPFeel = (() => {
     tpDeal(S, t) { S.burst(t, { dur: 0.02, f: 1900, q: 1.4, gain: 0.08, air: 0 }); S.swish(t, { dur: 0.06, f0: 1700, fp: 3000, f1: 1800, q: 1.2, gain: 0.03, peak: 0.3, pan: 0.05 }); },
     tpPress(S, t) { S.burst(t, { dur: 0.016, f: 1100, q: 1.4, gain: 0.17, air: 0 }); },
     tpKnock(S, t) { for (const d of [0, 0.11]) { S.burst(t + d, { dur: 0.03, f: 520, q: 2, gain: 0.2, air: 0.1 }); S.thump(t + d, { f0: 190, f1: 110, dur: 0.06, gain: 0.2 }); } },          // (standing: two knocks on the table)
+    // (the breath before the last pot: chips run through the fingers, faster and faster. d: how long)
+    tpRoll(S, t, d = 0.8) { const n = 11; for (let i = 0; i < n; i++) { const u = i / n, at = d * (1 - (1 - u) * (1 - u)) * 0.96; S.burst(t + at, { dur: 0.01, f: 2500 + 900 * u, q: 2, gain: 0.03 + 0.05 * u, air: 0 }); S.tone(t + at, 0.03, { type: 'triangle', f0: 1500 + 700 * u, f1: 1400 + 700 * u, gain: 0.012 + 0.02 * u, attack: 0.001 }); } },
     dlSquare(S, t) { S.burst(t, { dur: 0.025, f: 1500, q: 2, gain: 0.12 }); S.burst(t + 0.012, { dur: 0.04, f: 600, q: 1.5, gain: 0.08 }); },
     dlTable(S, t) { S.burst(t, { dur: 0.05, f: 380, q: 2.4, gain: 0.26 }); S.thump(t, { f0: 150, f1: 80, dur: 0.12, gain: 0.24 }); },
   };

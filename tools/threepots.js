@@ -548,6 +548,8 @@ const TP = (() => {
   const unowned = () => Object.keys(DEFS).filter(id => DEFS[id].sig && !DEFS[id].only && !SAVE.coll.includes(id));
   // (2026-12-22: the screens moved to tools/threepots-ui.js when they were made again. This file is the rules, the cards, who you play and how they think.)
   const reset = () => { for (const k in SAVE) delete SAVE[k]; Object.assign(SAVE, fresh()); keep(); };
-  return { sim, RULES, KNACK, FX, TRICKS, FOES, BOSS, DEFS, save: SAVE, reset, music: true, song: 'cards', HOUSE, core: { newGame, trickGame, potsFor, apply, advance, inst, instIn, total, leader, cuttable, movesLeft, legal, settle, clone },
+  // how loud, and how fast they play (the options, threepots-menus.js). sound, music: 0 to 10, 8 is how loud it was made. speed: 0 slow, 1 as it was, 2 fast
+  const opt = () => SAVE.opt || (SAVE.opt = { sound: 8, music: 8, on: true, speed: 1 }), loud = n => Math.pow(n / 8, 1.6), flipMusic = () => { const O = opt(); O.on = !O.on; if (O.on && !O.music) O.music = 8; keep(); };
+  return { sim, RULES, KNACK, FX, TRICKS, FOES, BOSS, DEFS, save: SAVE, reset, opt, loud, flipMusic, get music() { return opt().on && opt().music > 0; }, song: 'cards', HOUSE, core: { newGame, trickGame, potsFor, apply, advance, inst, instIn, total, leader, cuttable, movesLeft, legal, settle, clone },
     parts: { SUIT, NICK, START, DECK_N, DECK_PTS, SLOTS, TALK, TALK_END, TALK_OPEN, clockWords, POTNAME, NIGHT_LOSS, NIGHT_PAY, foeAt, bossOpen, houseIs, slotsOf, houseGame, houseName, houseText, nightOffer, sayMove, choose, is, suitsOf, prizeFrom, blocked, gleans, textOf, knackOf, costOf, baseOf, judge, shuffle, keep, deckPts, deckMax, PTS_STEP, deckOk, duel, unowned } };
 })();

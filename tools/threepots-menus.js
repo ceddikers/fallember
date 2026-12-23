@@ -211,8 +211,8 @@
     c.addEventListener('wheel', e => { P.wheel(e); e.preventDefault(); }, { passive: false }); c.addEventListener('contextmenu', e => { e.preventDefault(); if (e.pointerType !== 'touch' && !Stage.touch) Proto.key('Escape'); });
     // the card held up, over any screen
     const draw = Proto.draw; const present0 = uiEnd; uiEnd = () => { present0(); if (U.Peek) U.peek(); }; Proto.swap('tpTitle');
-    let last = performance.now(); SCORE.packs = '../music/packs/';
-    const tune = () => { const ac = Sfx.ac; if (!ac) return; if (tune.ac !== ac) { tune.ac = ac; tune.out = ac.createGain(); tune.out.gain.value = 0.7; tune.out.connect(ac.destination); } Score.want(TP.music && !Score.failed && SONGS[TP.song] ? TP.song : null, ac, tune.out); Score.update(); };
+    let last = performance.now(); SCORE.packs = '../music/packs/'; SCORE.level = 0.4;          // (about the game's own level, js/music.js: at full level the song was squashed flat and the cards couldn't be heard over it)
+    const tune = () => { const ac = Sfx.ac; if (!ac) return; if (tune.ac !== ac) { tune.ac = ac; tune.out = ac.createGain(); tune.out.gain.value = 0.9; tune.out.connect(ac.destination); if (Sfx.out) Sfx.out.gain.value = 1; } Score.want(TP.music && !Score.failed && SONGS[TP.song] ? TP.song : null, ac, tune.out); Score.update(); };
     // the song waits while the page is hidden, and goes on from the same note (no frames run then, so its notes would all come at once on the way back)
     document.addEventListener('visibilitychange', () => { const ac = Sfx.ac; if (ac) { if (document.hidden) ac.suspend(); else ac.resume(); } });
     const loop = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; P.step(dt); U.lists.length = 0; Proto.step(dt); draw.call(Proto); { const h = U.Drag ? null : hitAt(Mouse.x, Mouse.y); if (U.Drag) c.style.cursor = 'grabbing'; else if (h && h.drag) c.style.cursor = 'grab'; else if (h && h.id === 'away') c.style.cursor = 'default'; } try { tune(); } catch (e) { console.warn('music', e); TP.music = false; } requestAnimationFrame(loop); };

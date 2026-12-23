@@ -7,7 +7,7 @@ These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting o
 <a id="nobody-update-2026-12-23"></a>
 ## The ??? update: a last ultimate, a rally that pays, and his own marks (2026-12-23)
 
-The user: "can we actually a ??? update and make him even cooler/enhancing his effects etc. or whatever you think he needs". On the branch `polish-pass`.
+The user: "can we actually a ??? update and make him even cooler/enhancing his effects etc. or whatever you think he needs". **Verdict 2026-12-23:** "yeah they all look good".
 
 - **The Last Cut, form 4** (js/foes/nobody4e-moves.js, nobody4-last.js): once, at a tenth of his health, after The Whole Road. Three swords into one, five cuts, a wait with his back to you, and the place breaks. Each cut blocked clean takes a tenth off the last hit. Stop all of it and it can finish him
 - **He always gets that far**: a floor under his health until each of the two has begun. Everybody striking back at the end of the road used to kill him there
@@ -29,6 +29,7 @@ The user: "do a comprehensive check across many of the systems in the game ... f
 - **More to feel**: the last hit of a fight, a fighter going down, an ultimate being ready, clean presses in a row, big finds, forging, boons, a new act, a beaten boss
 - **Enemy attacks**: every move filmed. Fixed: hits that missed, hid someone, were off screen, burnt out in light or came from nothing. Ash steps out of an enemy's way
 - **Fixed**: two boss fights that could stop dead, silent and blank things, words that covered each other, wrong numbers on cards
+- **Verdict 2026-12-23:** "yeah they all look good commit and push it all"
 - **What to check**: the list at the top of that file, the changes to how the game plays
 
 
@@ -188,6 +189,18 @@ The user: "do a check to make sure all animations look and do what theyre suppos
 - **Camera:** a fighter high up or far off stays sharp. The Ember Smith's and the Tall Warden's close shots keep the ones they hit on the screen. The camera stays in until the last enemy is down.
 - **Fields:** the Tide Court's floor and Sunfall's sky no longer burn to white.
 - **Small ones:** the Sweeper's heap could crash the picture with more than 5 HP; twelve moves had a broken number in a pose.
+
+<a id="three-pots-song-2026-12-23"></a>
+## Three Pots: the song turns into a fight (2026-12-23)
+
+The user: "i like the song but i want, when choosing to start a fight, the song to turn into a more dramatic, battle-esque version of itself that flows seamlessly in and out based on if you're in a duel or not". Verdict pending. The beta only (tools/threepots.html).
+
+- **High Stakes:** the table's song as a battle, with the same tune, half as fast again, for the whole orchestra.
+- **In and out on the beat:** one bar speeds up into it when you sit down to a duel, and one bar slows back down when the count is done. It never stops or starts over.
+- **The Dealer's second game** keeps All In, joined on the same way.
+- **Louder cards, quieter music:** the song had been far louder here than in the main game.
+- **The main game:** js/score.js can now turn one song into another. No song there uses it yet, so nothing sounds different.
+- **Details:** docs/plan/68-three-pots.md, last section.
 
 <a id="three-pots-feel-2026-12-23"></a>
 ## Three Pots: loose cards and better feel (2026-12-23)

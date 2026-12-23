@@ -26,7 +26,7 @@ const knock = (tr, v = 0.6) => H.hammer(prog(CH, { tr }), 0, KNOCK, { v, mid: 72
 const chips = (bars, v = 0.7) => { const out = []; for (let b = 0; b < bars; b++) for (const s of [4, 10, 13]) out.push(hit('wood', 0, b, s, 'mp')); return out.map(e => ({ ...e, v: e.v * v })); };
 SONGS['cards-allin'] = E.song({
   title: 'THREE POTS', name: 'All In', info: 'C minor, First Light in E-flat · 4/4 · 132 bpm · a hook of three knocks and a long note over a 3 + 3 + 2 stride, the strings knocking back; piano all through; then everybody, a half step up',
-  bpm: 132, cut: false, hard: false, in: 0.6, gain: 0.8, mix: { wood: 0.35 },
+  bpm: 132, cut: false, hard: false, in: 0.6, gain: 0.62, mix: { wood: 0.35 },
   sections: [
     { name: 'THE ANTE', bars: 4, build: () => { const P = prog('Cm Ab Eb G7'); return [...E.bed(P, { riff: STRIDE, brass: 0, timp: 0, rv: 0.85, soft: 1, kit: 'pulse', kv: 0.7, crash: 0 }), ...chips(4), ...E.play('r.16 | r.16 | Eb5.3 Eb5.3 G5.2 Bb5.8 | G5.4 F5.4 D5.8<', 'clar-1', { dyn: 'mf' })]; } },
     { name: 'THE HOOK', bars: 8, build: () => [...hook(0, { who: 'vln vla-1*1.1 clar*.5', riff: STRIDE, brass: 0, timp: 0, rv: 0.9, kit: 'light', kv: 0.9, crash: 'mf' }), ...chips(8, 0.5)] },
@@ -142,10 +142,11 @@ const table = (P, v = 1) => [...H.drive(P, 'cb', 0, 'R..r..f..r..', { lo: 28, dy
 const lift = (bars = 1, tr = 0) => {
   const P = prog('C7 '.repeat(bars), { tr, barLen: BL }), len = bars * BL, x = { ...B12, tr }, scale = [0, 1, 4, 5, 7, 8, 10], n = len * 2, up = [];
   for (let i = 0; i < n; i++) { const k = Math.round(i * 13 / (n - 1)), m = 48 + tr + scale[k % 7] + 12 * Math.floor(k / 7), v = 0.3 + 0.7 * i / n; if (i % 2 === 0 || i >= n / 2) { up.push({ t: i / 2, inst: 'vlaspic', m, len: 1, v, swell: 0, o: {} }); if (i >= n / 3) up.push({ t: i / 2, inst: 'vlnspic', m: m + 12, len: 1, v: v * 0.9, swell: 0, o: {} }); } }
-  return H.hush([...table(P, 0.9), ...up,
+  // (the table as loud as it was in Low Stakes, whose own level is higher)
+  return H.hush([...table(P, 1.35), ...[...up,
     ...seq(`mp C3+G3.${len}<`, 'horn', 0, { ...x, attack: 0.25 }), ...seq(`mp C3+Bb3.${len}<`, 'tbn', 0, { ...x, attack: 0.3 }), ...seq(`p C2.${len}<`, 'tuba', 0, { ...x, attack: 0.3 }), ...seq(`p C3+E3.${len}<`, 'vctrem', 0, { ...x, attack: 0.2 }), ...seq(`mp E5+G5.${len}<`, 'vln', 0, { ...x, attack: 0.3, v: 0.55 }),
     hit('timproll', 0, 0, 0, 'mp', B12), hit('timproll', 1, bars - 1, 6, 'f', B12), hit('cym', 1, bars - 1, 0, 'mf', B12),
-    ...grow(drums('6.....6..7.8', 'odaiko', bars - 1, 1, { ...B12, v: 0.6 }), len, 0.7, 1), ...drums('......445678', 'snare', bars - 1, 1, { ...B12, v: 0.45 })], len - 0.8);
+    ...grow(drums('6.....6..7.8', 'odaiko', bars - 1, 1, { ...B12, v: 0.6 }), len, 0.7, 1), ...drums('......445678', 'snare', bars - 1, 1, { ...B12, v: 0.45 })].map(e => ({ ...e, v: e.v * 1.2 }))], len - 0.8);
 };
 // Down: one last blow that rings, the violins come off the top and hand the line to the clarinet, and the bass is walking again
 const ebb = () => {
@@ -159,7 +160,7 @@ const between = (bars, a, z, build) => ({ bars, barLen: BL, bpm: a, slow: [0, a 
 
 SONGS['cards-duel'] = E.song({
   title: 'THREE POTS', name: 'High Stakes', info: 'F minor, First Light in E-flat · the shuffle at 84, 4 beats of 3 · Low Stakes as a fight: the same tune over a gallop, violins and piano, then horns and trumpets; the bluff; the warm part wide open; First Light swung; up the stairs; everybody',
-  bpm: FAST, barLen: BL, cut: false, hard: false, in: 0.6, gain: 0.8, mix: { wood: 0.3 },
+  bpm: FAST, barLen: BL, cut: false, hard: false, in: 0.6, gain: 0.62, mix: { wood: 0.3 },
   sections: [
     { name: 'THE STAKES GO UP', bars: 1, build: () => lift() },
     { name: 'HIGH STAKES', bars: 8, build: () => { const P = prog(A, B12); return [...bed(P, { riff: GALLOP, run: 'vlaspic:60:1', rv: 1.15 }), ...kit('light', 8, { crash: 'ff', fill: true, v: 1.3 }), hit('gong', 1, 0, 0, 'mf', B12), hit('bdrum', 0, 0, 0, 'f', B12), ...line(TUNE, 'vln*.74 vln+1*.36 vc-1*.85 clar*.5'), ...keys(TUNE, P)]; } },

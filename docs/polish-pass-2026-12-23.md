@@ -1,7 +1,7 @@
 # The polish pass (2026-12-22 and 23): every change, and how to drop one
 
-Everything here is on the branch `polish-pass`. Nothing of it is in the main game folder or on GitHub.
-Each line is one commit. `git show HASH` shows it, and `git revert HASH` on this branch takes that one out again.
+Kept, all of it: "yeah they all look good commit and push it all" (the user, 2026-12-23). It was made on the branch `polish-pass` and is in `main` on GitHub.
+Each line is one commit. `git show HASH` shows it, and `git revert HASH` takes that one out again.
 The ones marked * touch lines that a later change also touched, so taking them out needs a little hand work.
 
 ## Look at these first: they change how the game plays

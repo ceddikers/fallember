@@ -889,3 +889,17 @@ The user: "i dont want it to lock in place, but just let me drop it on the slots
 - **Sounds.** This page never loaded the file with the road's card sounds, so laying a card, chips and standing had been silent. It now has its own soft set: card, felt and clay, and two knocks for a stand.
 - **Less motion:** a device set to "reduce motion" gets no shaking or leaning, and short flights.
 - **Checked:** about 800 random moves frame by frame, with every house rule: nothing changed before the card landed, and everything ended in its right place. Real mouse and touch drags at four sizes. Drawing takes the same time as before.
+
+## Added 2026-12-23: the song turns into a fight
+
+The user: "i like the song but i want, when choosing to start a fight, the song to turn into a more dramatic, battle-esque version of itself that flows seamlessly in and out based on if you're in a duel or not".
+
+- **High Stakes** (`cards-duel` in `js/songs/cards.js`) is Low Stakes as a fight: the same tune, chords, key and shuffle, half as fast again. The walking bass is a gallop, the violins and then the horns have the clarinet's tune, and the piano runs. It has a low part climbing on the tune's first four notes, First Light swung as the quiet part, and a climb into everybody.
+- **The way in.** When you sit down, the song goes on to its next half bar (about a second, a second and a half at most). Then one bar speeds up from the old speed to the new one, on the chord that pulls back to the tune, and the tune lands with the whole orchestra.
+- **The way out.** When the count is done, one last blow rings, the violins hand the line to the clarinet, and the song slows back to the table. It comes in at the part after the one it left, so you don't always hear the start.
+- **The Dealer's second game** keeps its own song, All In, joined on the same way.
+- **Puzzles** keep the calm song.
+- **How:** `turn` on a song and `turnTo` in `js/score.js`. The notes are laid most of a second ahead, so the ones past the join are taken back. `next` fetches the fight's instruments while the calm song plays.
+- **Loudness.** This page had never set the game's music level, so the song was squashed and hid the card sounds. The calm song is now about 5 dB lower, the fight about 6 dB over it, and the card sounds 5 dB higher.
+- **A hidden page** pauses the song, and it goes on from the same note.
+- **Checked:** 1,068 random switches with a pretend clock (every one on the beat, every written note played, no silence), recordings of both joins and the whole loop, and a real duel with the sound on.

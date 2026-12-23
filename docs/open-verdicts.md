@@ -3,18 +3,10 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
-## The polish pass (2026-12-22 and 23)
-
-- Keep it, or which parts to drop? Every change is in docs/polish-pass-2026-12-23.md, the ones that change how the game plays first.
-- The Ink Master and Six-Shot are harder than the versions approved on 2026-12-12 (20f4ff1).
-- Does the brighter fire keep the look of the game (234a908)?
-- The new story beat after the shrine fight (420be08), and the six new lines by the fire (5e485f7).
-
 ## The ??? update (2026-12-23)
 
-- The Last Cut, the rally's payoff, the marks his hits leave, and his eye opening behind you: right for him?
-- Is he hard enough, or too hard? Pressing 80% of everything clean beats him for good about 4 times in 10.
 - The new sounds: nobody has heard them.
+- The Whole Road: a pillar passes over Ash for a moment, and ??? hides Simon for about a second. Not fixed yet.
 
 ## Area 4 and its three secret bosses (2026-12-23)
 
@@ -364,6 +356,7 @@ Films: docs/look/foes/area3act3/ 23 (long thrust, refilmed), 25 (pair), 26 (hook
 - **Three Pots, all 52 cards and the rebuilt screens (2026-12-22, changelog #three-pots-screens-2026-12-22):** do the 34 new pictures read at a glance? Are the new screens easy to follow, on a computer and on a phone? `tools/threepots.html`.
 - **Three Pots, building a deck (2026-12-22, changelog #three-pots-decks-2026-12-22):** does a deck feel like one idea now? Eight new plain cards, a limit that goes up as you beat people, stars on cards that work together, BUILD FOR ME. `tools/threepots.html`, YOUR DECK.
 - **Three Pots, measured costs (2026-12-22, changelog #three-pots-lab-2026-12-22):** do the new costs feel right? Every card's cost now comes from 120,000 test games. The red tag is easy to read? `tools/threepots.html`, YOUR DECK.
+- **Three Pots, the song in a duel (2026-12-23, changelog #three-pots-song-2026-12-23):** does High Stakes still sound like the song you like? Is it dramatic enough? Do the speeding up and slowing down feel natural? Are the cards loud enough over it?
 - **Three Pots, how it feels (2026-12-23, changelog #three-pots-feel-2026-12-23):** does a dropped card fly and land the way you want? Are the shaking and the sounds right, or too much? Is the pace still quick enough?
 - **Three Pots, dragging a card (2026-12-22, changelog #three-pots-drag-2026-12-22):** does dragging feel good? Is it clear what a card will do when you hold it over a pot, and calm when you only click one?
 - **Three Pots, what happened in pictures (2026-12-22, changelog #three-pots-line-2026-12-22):** can you tell what a move did at a glance? Is the line easy to read on the left, and are its pictures big enough on a phone?
